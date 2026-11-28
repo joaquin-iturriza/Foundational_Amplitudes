@@ -31,14 +31,15 @@ def stats(v, b, c0=None):
         d["std_ln_c0"] = float(np.log(np.abs(c0)).std())
     return d
 import datagen
-EDGES = np.linspace(-3, 3, 121)
+EDGES = np.linspace(-8, 8, 161)
 def shape(name, r, rows):
     """for the figure: ln|r| - its median in EDGES, and the median ln|r| in 10 log bins of sqrt(s)"""
     lr = np.log(np.abs(r)); m = np.median(lr)
     q = rows[:, 0:4] + rows[:, 4:8]
     sq = np.sqrt(np.maximum(q[:, 0] ** 2 - (q[:, 1:] ** 2).sum(1), 0))
     be = np.geomspace(sq.min(), sq.max() * (1 + 1e-9), 11); k = np.digitize(sq, be) - 1
-    return {"hist": np.histogram(lr - m, EDGES)[0].tolist(), "median_ln": float(m), "sqrts_edges": be.tolist(),
+    return {"hist": np.histogram(np.clip(lr - m, EDGES[0] + 1e-9, EDGES[-1] - 1e-9), EDGES)[0].tolist(),   # beyond: in the edge bins
+            "n_beyond": int((np.abs(lr - m) > EDGES[-1]).sum()), "median_ln": float(m), "sqrts_edges": be.tolist(),
             "sqrts_median_ln": [float(np.median(lr[k == j])) if (k == j).any() else None for j in range(10)]}
 out = {"pools": {}, "sec_per_event": {}, "edges": EDGES.tolist(), "shape": {}}
 for f in sorted(glob.glob(os.path.join(vob, "*.npz"))):
