@@ -130,6 +130,10 @@ if os.environ.get("ZS_PARENT_COPY") != "deep":       # deep: the earlier path (a
 # the parent's training catalog, the reference of every probe's physics check (built once, from the entries' backends)
 _pcfg = OmegaConf.load(os.path.join(parent, "config.yaml"))
 _train_recipe = _pcfg.data.get("processes_file", None)
+# the coupling monomials the parent was trained with (its frozen stats' record, else read off the run): a probe takes
+# the same source, or its standardization is refused (_check_frozen_orders_source) and the order inputs could differ
+_orders_src = (json.load(open(os.path.join(parent, "data_stats.json"))).get("target_physics_orders_source")
+               or _AE._infer_orders_source(parent)[0])
 physics_ref = (pool_physics.TrainingReference(siteconf._expand_str(str(_train_recipe)))
                if _train_recipe and str(_train_recipe) != "None" else None)
 
@@ -170,6 +174,7 @@ def _read(recipe):
         atexit.register(shutil.rmtree, cfg.run_dir, True)  # a scratch run dir: nothing reads it after the process
         cfg.data.source = "recipes"
         cfg.data.processes_file = recipe
+        cfg.data.orders_from_diagrams = str(_orders_src) == "diagrams_highest_alphas"
         cfg.data.train_subsample = a.train_subsample
         cfg.data.memmap = False                      # one probe fits in memory; a memmap would build a cache per probe
         # the held-out val events per probe: 2000 unless --eval-subsample says otherwise, whatever the parent's own cap (hp58's

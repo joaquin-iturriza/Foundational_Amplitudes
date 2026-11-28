@@ -100,6 +100,8 @@ def collect(out):
         Z = {k: load(f) for k, f in reads.items()}
         for (kind, p), z in Z.items():
             key = f"{arm}|{kind}|{p}"
+            # N@H must be read from the relabelled pool, never N's own (AMP_FROZEN_DIR unset read N's own: 5ea1e7f6..b40f1d6d)
+            assert kind == "own" or str(z["pool"]).startswith(os.path.join(out, f"data_{p}_{kind}")), (key, str(z["pool"]))
             m = np.zeros(0, np.float32)
             if kind == "own" and z["pool_row"].size and str(z["pool"]):
                 rows = np.load(str(z["pool"]), mmap_mode="r")[np.asarray(z["pool_row"])]

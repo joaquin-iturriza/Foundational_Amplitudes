@@ -35,7 +35,7 @@ smoke)
     python $CC recipes "$OUT" || exit 1
     R="$OUT/recipes"; T0=$(date +%s)
     zs --layer-means events --save-dir "$OUT/$ARM/own" "$R/dc_gg_ttxh.yaml" "$R/dc_uux_ttxh.yaml" | grep -v ZERO_SHOT_HIST || exit 1
-    DATA_DIR="$OUT/data_dc_uux_ttxh_at_dc_gg_ttxh" zs --layer-means events --save-dir "$OUT/$ARM/at_dc_gg_ttxh" \
+    D="$OUT/data_dc_uux_ttxh_at_dc_gg_ttxh"; AMP_FROZEN_DIR="$D" DATA_DIR="$D" zs --layer-means events --save-dir "$OUT/$ARM/at_dc_gg_ttxh" \
         "$R/dc_uux_ttxh.yaml" | grep -v ZERO_SHOT_HIST || exit 1
     echo "SMOKE_TIME three 2000-event reads $(( $(date +%s) - T0 )) s"; T0=$(date +%s)
     ZS_WORKERS=1 zs --layer-means process --train-subsample 200 --eval-subsample 200 --save-dir "$OUT/$ARM/train_emb" \
@@ -46,7 +46,7 @@ smoke)
 pairs)
     zs --layer-means events --save-dir "$OUT/$ARM/own" $(cat "$OUT/recipes/$ARM.own") | grep -v ZERO_SHOT_HIST || exit 1
     for P in $(cat "$OUT/recipes/$ARM.at"); do       # <N>_at_<H>
-        DATA_DIR="$OUT/data_$P" zs --layer-means events --save-dir "$OUT/$ARM/at_${P#*_at_}" \
+        AMP_FROZEN_DIR="$OUT/data_$P" DATA_DIR="$OUT/data_$P" zs --layer-means events --save-dir "$OUT/$ARM/at_${P#*_at_}" \
             "$OUT/recipes/${P%%_at_*}.yaml" | grep -v ZERO_SHOT_HIST | sed -u "s/^/$P /" || exit 1
     done ;;
 train)
