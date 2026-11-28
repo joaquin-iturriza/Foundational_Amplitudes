@@ -13,7 +13,7 @@ tools: SendUserFile
     names; paper captions short (figure-style skill), captions sent to Joaquin full (CLAUDE.md);
   - readable but short: one short name per arm everywhere (`from scratch`, `fine-tuned`), $D_{\rm train}$ for the
     training-set size, one short name for a scanned parameter on its colour bar and axis, y label
-    `MSE$(\log|\mathcal{M}|^2)$` alone, one-line tick labels;
+    the error measure alone (the median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$ first; `MSE$(\log|\mathcal{M}|^2)$` only beside it), one-line tick labels;
   - the process label names the process only; strata, cuts, energies and counts go in the caption; no other text in
     a panel;
   - true against predicted distributions are drawn by `ps.true_pred_hist`: the ratio directly under its histogram on
