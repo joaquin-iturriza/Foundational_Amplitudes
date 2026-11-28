@@ -52051,7 +52051,14 @@ entries:
     - its validation against batch-size runs
   decisions:
   - D532
-  next: null
+  next:
+    4: 'D623 (first, before the meeting plan''s studies): write the finalized batch-size protocol as one rule in the canonical
+      setup (fa-canonical-setup) and par:cbs_protocol: pretraining on fresh data: the canonical batch from the short scan
+      (par:cbs_scan, B_crit 2500-6690 rising as loss falls; 4096-16384 within 12% in hours to -2.08), rescanned only when
+      the architecture, width, catalog or target changes, at 3 batches around the current one; repeated-data fine-tunes: batch
+      128 over 2048 (par:cbs_horizon, the gain persists at 50 epochs); no in-run noise-scale measure (par:cbs_update: NO);
+      the open value (16384 or 8192) set by Joaquin''s answer; then notes-editor on par:cbs_update, par:cbs_horizon and the
+      protocol paragraph, and close.'
   done_when: for l in sec:noisescale par:cbs_scan par:cbs_regimes par:cbs_update par:cbs_horizon; do grep -q "label{$l}" docs/results.tex
     || exit 1; done && test -s analysis/critical_batch/data/ft_bcrit_ep50.json && test -s analysis/critical_batch/figs/ft_ep50.pdf
   notes_ref: par:cbs_horizon
@@ -53410,6 +53417,13 @@ entries:
     was: done
     writeup: 4b744779f
     why: two open questions to Joaquin
+  step_why:
+    4:
+      feeds: the batch every later study runs at (D623, D532, D560)
+      if:
+      - 'Joaquin keeps 16384: protocol written with 16384'
+      - 'Joaquin picks 8192: config/ default and the sweep template changed to 8192, LR window re-read from the scan''s 8192
+        best'
 - id: cc_disk
   title: What uses disk on CC and what can be deleted
   question: 'What is using the disk on CC (checkout runs/sweeps, datasets, memmap caches, scratch, MG5 work dirs), against
