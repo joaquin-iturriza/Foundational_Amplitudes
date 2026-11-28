@@ -115,6 +115,8 @@ def summary(T):
     for tg, byD in T.items():
         pairs = {D: v for D, v in byD.items() if "ft" in v and "scr" in v}
         o = {}
+        # D <= 316 / D >= 1000: the grid's midpoint in log10 D (10..1e5); a geometric mean because the summed
+        # quantities are ratios (the log-scale mean); the per-D ratios are kept in per_D
         for lab, sel in (("small_D", lambda D: D <= 316.3), ("large_D", lambda D: D >= 999)):
             Ds = sorted(D for D in pairs if sel(D))
             o[lab] = {"D": Ds}

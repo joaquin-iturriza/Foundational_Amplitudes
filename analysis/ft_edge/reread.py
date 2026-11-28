@@ -26,7 +26,7 @@ from analysis.common.readers import split_pool  # noqa: E402
 # seed spread of one cell (Z+4g, readout.json zng4g_seed_spread), so subsampling the 1e6 Z+4g split changes no read
 N_MAX = 200000
 TOL = 1e-6        # source: the saved truth is float32 (relative resolution 2^-24 ~ 6e-8); 1e-6 is 16x that, still far
-                  # below the spacing of distinct |M|^2 values in a 1e4-row pool (seen: matched == n on every tree pool)
+                  # below the spacing of distinct |M|^2 values in a 1e4-row pool (chance nearest-value matches are ~1e-3 per event in a 1e4-row pool: negligible for the regions)
 CONST_TOL = 1e-5  # a derived target is a constant multiple of the pool column: float32 truth over float64 column varies
                   # by < 2 x 6e-8 (seen: e+e- -> t t~ one loop col/born ratio constant to 5e-8); 1e-5 leaves room
 MIN_SHARE = 0.5   # source: a real match covers every event (seen 0.999-1.0); a derived target gives chance hits only
