@@ -58753,6 +58753,17 @@ entries:
     sources: 'D640, D136, D229/D231, D208, D180/D183, D395 (smoke: stage A), fa-generation steps 1-5, lhe_rates.json, g12
       shard logs (FA-ccin2p3-d5f767ad, 4f79ef12, bc99d6fe), idr_quota_user 2026-11-29 00:07, df on CC 2026-11-28, IDRIS SCRATCH
       30-day purge rule.'
+    passed_at: '2026-11-28T23:09:22+00:00'
+    reviewer: 'Re-check after FIX: generation of Daniel''s 1491 processes in catalog_v4 conventions (D640) on Jean Zay CPU.
+      Widths now from site pick before each stage, targets max(slowest unit, core-time/cores), room only in --time (MadEvent
+      94 core-h, slowest pool 1023 core-s; trees 64 core-h at 170 core-s/pool; rates confirmed in lhe_rates.json pp13v4 2->3
+      mean 0.0076, max 0.031). Disk per role stated: 10437 files on WORK vs 32144 free inodes, the rest on SCRATCH with its
+      30-day purge and rebuild cost stated. Ordering by what each stage reads: check as gate and smoke, probe + held-out trees,
+      MadEvent, then training trees (confirmed: default_share_momenta raises on a missing ddsh_ source, mg5_pipeline_final.py:3312),
+      then sidecars. Not applicable to a generation batch: seed spread and measure response; test_v4_convention passes @5dd941bee.
+      Searched: catalog_daniel, dancat, dv4_, ddsh, daniel with massless/regenerate in results.tex and the plan; D629, D633,
+      D640, D136, D208, D229. The only prior work is the massive-b dc_ pools, which the design names. Cosmetic: stray half-sentence
+      in the measure''s stage B; the outcome''s ordering is authoritative.'
   step_why:
     1:
       feeds: both pretrainings scored on the same test events in one convention
