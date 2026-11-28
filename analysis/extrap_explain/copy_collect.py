@@ -60,14 +60,13 @@ def recipes(out):
     ok = {f"{p['N']}_at_{p['H']}" for p in pairs if "data_dir" in p}
     for arm, (_, prs, train, _) in ARMS.items():
         names = sorted({x for p in prs for x in p})
-        tr = [e for e in entries(train) if not e["name"].endswith("_nlo")]
-        for e in [pool[n] for n in names] + tr:
+        for e in [pool[n] for n in names]:
             f = os.path.join(r, e["name"] + ".yaml")
             if not os.path.exists(f):
                 yaml.safe_dump({"processes": [e]}, open(f, "w"))
         open(os.path.join(r, arm + ".own"), "w").write(" ".join(os.path.join(r, n + ".yaml") for n in names))
         open(os.path.join(r, arm + ".at"), "w").write(" ".join(f"{n}_at_{h}" for h, n in prs if f"{n}_at_{h}" in ok))
-        open(os.path.join(r, arm + ".train"), "w").write(" ".join(os.path.join(r, e["name"] + ".yaml") for e in tr))
+        open(os.path.join(r, arm + ".train"), "w").write(os.path.join(ROOT, train))   # one build of the whole list
     print(f"recipes: {len(os.listdir(r))} files; pairs built {sorted(ok)}")
 
 

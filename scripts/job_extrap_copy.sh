@@ -8,9 +8,9 @@
 # CPU only (extrap_explain step 1): the copy test and the representation read of existing pretrainings.
 #   site submit ccin2p3 FA scripts/job_extrap_copy.sh --item extrap_explain -- <stage> [arm]
 # stages: smoke   neighbour_pools.py for every pair, then DlessInOrd on g g -> t t~ H (own, and u u~ -> t t~ H at its
-#                 events) and 20 training probes, every parent checked, timing, df, collect (the dry run, D395)
+#                 events) and every training process in one build (its training recipe read once, val split, 200 events each), every parent checked, timing, df, collect (the dry run, D395)
 #         pairs   one arm: H and N on their own pools, N at H's events (needs the smoke's neighbour pools)
-#         train   one arm: every training process at 200 events, process-mean layer means (nearest neighbour)
+#         train   one arm: every training process at 200 events in one build of the arm's training recipe, process-mean layer means
 #         collect every arm's reads -> COLLECT json and arrays (analysis/extrap_explain/copy_collect.py)
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
@@ -36,9 +36,9 @@ smoke)
     DATA_DIR="$OUT/data_dc_uux_ttxh_at_dc_gg_ttxh" zs --layer-means events --save-dir "$OUT/$ARM/at_dc_gg_ttxh" \
         "$R/dc_uux_ttxh.yaml" | grep -v ZERO_SHOT_HIST || exit 1
     echo "SMOKE_TIME three 2000-event reads $(( $(date +%s) - T0 )) s"; T0=$(date +%s)
-    zs --layer-means process --eval-subsample 200 --save-dir "$OUT/$ARM/train_emb" $(cut -d' ' -f1-20 "$R/$ARM.train") \
-        | grep -v ZERO_SHOT_HIST || exit 1
-    echo "SMOKE_TIME 20 training probes at 200 events, $ZS_WORKERS workers: $(( $(date +%s) - T0 )) s"
+    ZS_WORKERS=1 zs --layer-means process --train-subsample 200 --eval-subsample 200 --save-dir "$OUT/$ARM/train_emb" \
+        "$(cat "$R/$ARM.train")" | grep -v ZERO_SHOT_HIST || exit 1
+    echo "SMOKE_TIME every training process at 200 events, one build: $(( $(date +%s) - T0 )) s"
     du -sh "$OUT"; df -h "$SCRATCH" | tail -1
     python $CC collect "$OUT" | head -c 20000; echo ;;
 pairs)
@@ -48,8 +48,8 @@ pairs)
             "$OUT/recipes/${P%%_at_*}.yaml" | grep -v ZERO_SHOT_HIST | sed -u "s/^/$P /" || exit 1
     done ;;
 train)
-    zs --layer-means process --eval-subsample 200 --save-dir "$OUT/$ARM/train_emb" $(cat "$OUT/recipes/$ARM.train") \
-        | grep -v ZERO_SHOT_HIST || exit 1 ;;
+    ZS_WORKERS=1 zs --layer-means process --train-subsample 200 --eval-subsample 200 --save-dir "$OUT/$ARM/train_emb" \
+        "$(cat "$OUT/recipes/$ARM.train")" | grep -v ZERO_SHOT_HIST || exit 1 ;;
 collect)
     python $CC collect "$OUT" ;;
 *) echo "unknown stage $STAGE"; exit 1 ;;

@@ -193,6 +193,8 @@ def _read(recipe):
         print("ZERO_SHOT " + json.dumps({"recipe": recipe, "parent": parent, "error": repr(e)[:300]}), flush=True)
         return
     stages["build"] = time.perf_counter() - _t0; _t = time.perf_counter()
+    if a.layer_means == "process":
+        return _process_means(exp, recipe)
     assert len(exp.cfg.data.dataset) == 1, f"{recipe}: one probe process per recipe"
     # the physics check, before anything is scored
     _spec = exp._recipe_specs[0]
@@ -362,6 +364,44 @@ def _read(recipe):
     stages["score_and_save"] = time.perf_counter() - _t
     rec["s_stages"] = {k: round(v, 4) for k, v in stages.items()}   # seconds per stage of this probe (timing only)
     print("ZERO_SHOT " + json.dumps(rec), flush=True)
+
+
+def _process_means(exp, recipe):
+    """--layer-means process: one build of a recipe of many processes (the parent's training list), its val split read
+    once; each process's mean over its events of the per-event mean token, per layer, written as <process>.npz (emb)."""
+    from models.transformer_lloca_mup import MuPTransformer
+    load_best_weights(exp.model, parent)
+    exp.model.to(exp.device, dtype=exp.dtype).eval()
+    tr_net = next(m for m in exp.model.modules() if isinstance(m, MuPTransformer))
+    cur = {}
+    hooks = [tr_net.register_forward_pre_hook(lambda m, ar, kw: cur.update(ptr=kw.get("ptr"), h=[]), with_kwargs=True),
+             tr_net.linear_in.register_forward_hook(lambda m, ar, o: cur["h"].append(o.reshape(-1, o.shape[-1])))]
+    hooks += [b.register_forward_hook(lambda m, ar, o: cur["h"].append(o.reshape(-1, o.shape[-1]))) for b in tr_net.blocks]
+    names = [str(x) for x in exp.cfg.data.dataset]
+    tot, cnt = None, torch.zeros(len(names))
+    with torch.no_grad():
+        for data in a_loader(exp):
+            exp._forward_lloca(data)
+            ptr = cur["ptr"].long().cpu(); nev = len(ptr) - 1
+            seg = torch.repeat_interleave(torch.arange(nev), ptr[1:] - ptr[:-1])
+            H = torch.stack(cur["h"], 1).float().cpu()
+            ev = torch.zeros(nev, *H.shape[1:]).index_add_(0, seg, H) / (ptr[1:] - ptr[:-1]).float()[:, None, None]
+            pid = torch.as_tensor(data[5]).long().reshape(-1).cpu()
+            assert len(pid) == nev, f"{len(pid)} process ids for {nev} events"
+            tot = torch.zeros(len(names), *ev.shape[1:]) if tot is None else tot
+            tot.index_add_(0, pid, ev); cnt += torch.bincount(pid, minlength=len(names)).float()
+    for h_ in hooks:
+        h_.remove()
+    for i, n in enumerate(names):
+        if cnt[i] > 0:
+            np.savez_compressed(os.path.join(a.save_dir, n + ".npz"), emb=(tot[i] / cnt[i]).numpy().astype(np.float32),
+                                n=np.array(int(cnt[i])))
+    print("PROCESS_MEANS " + json.dumps({"recipe": recipe, "processes": len(names), "read": int((cnt > 0).sum()),
+                                         "events": int(cnt.sum())}), flush=True)
+
+
+def a_loader(exp):
+    return scored_split(exp, a.split, None)[0]
 
 
 for _r in a.recipes:
