@@ -39,9 +39,9 @@ LAB = {"ee_ddbar": r"$e^+e^-\to d\bar d$", "ee_nnbar": r"$e^+e^-\to\nu_e\bar\nu_
 GROUPS = [["ee_ddbar", "ee_nnbar", "ee_ttbar", "ee_WW"], ["ee_dd_nlo", "ee_bb_nlo"],
           ["ee_Za", "ud_ud", "uubar_gg"], ["uubar_Zg", "uubar_Zgg", "uubar_Zggg"]]
 P12 = [p for g in GROUPS for p in g]
-ARMS = {"soft": ("ee_ddbarg", "soft/collinear emission"), "isr": ("uubar_Zg", "initial-state collinear"),
-        "deadcone": ("ee_ttbarg", "dead cone (massive collinear)"), "threshold": ("ee_ttbar_nlo_thr", r"$t\bar t$ threshold"),
-        "wpole": ("udbar_enu", r"$W$ pole"), "sudakovew": ("ee_dd_ew_nlo", "EW Sudakov logarithms")}
+ARMS = {"soft": ("ee_ddbarg", "soft emission"), "isr": ("uubar_Zg", "initial-state radiation"),
+        "deadcone": ("ee_ttbarg", "dead cone"), "threshold": ("ee_ttbar_nlo_thr", r"$t\bar t$ threshold"),
+        "wpole": ("udbar_enu", r"$W$ pole"), "sudakovew": ("ee_dd_ew_nlo", "EW Sudakov logs")}
 CHOSEN_ONLY = {"wpole", "sudakovew"}
 R1C = json.load(open(os.path.join(HERE, "r1_chosen.json")))
 KS = range(2, 9)
@@ -331,20 +331,20 @@ fig, axs = ps.figure(ncols=2, nrows=3)
 for ax, (arm, (p, what)) in zip(axs.flat, ARMS.items()):
     ax.plot(*curve(lambda k: m("star", p, "scratch", k)), "o-", color="k", label="from scratch")
     ax.plot(*curve(lambda k: m("star", p, "step1", k)), "o-", color=ps.C.blue, label="ladder step 1")
-    ax.plot(*curve(lambda k: m("star", p, arm, k)), "s--", color=ps.C.vermillion, label=f"step 1 + {what}")
+    ax.plot(*curve(lambda k: m("star", p, arm, k)), "s--", color=ps.C.vermillion, label=f"+ {what}")   # baseline-plus-one-change label: the baseline is "ladder step 1"
     logaxes(ax, YLAB)
     ps.process_label(ax, LAB[p])
     ps.legend(ax, "lower left")
 ps.save(fig, os.path.join(FIG, "relm_star"))
 
-fig, ax = ps.figure()
+fig, (ax, cell) = ps.figure(ncols=2)   # eight curves: the legend takes the second cell
 ax.plot(*curve(lambda k: m("star", "ee_ddbar", "scratch", k)), "o-", color="k", label="from scratch")
 ax.plot(*curve(lambda k: m("star", "ee_ddbar", "step1", k)), "o-", color=ps.C.blue, label="ladder step 1")
 for arm, (_, what) in ARMS.items():
-    ax.plot(*curve(lambda k: m("star", "ee_ddbar", arm, k)), "s--", color=ARM_C[arm], label=f"step 1 + {what}")
+    ax.plot(*curve(lambda k: m("star", "ee_ddbar", arm, k)), "s--", color=ARM_C[arm], label=f"+ {what}")   # baseline-plus-one-change label: the baseline is "ladder step 1"
 logaxes(ax, YLAB)
 ps.process_label(ax, LAB["ee_ddbar"])
-ps.legend(ax, "lower left")
+ps.legend_cell(cell, ax)
 ps.save(fig, os.path.join(FIG, "relm_star_ddbar"))
 
 fig, axs = ps.figure(ncols=2, nrows=2)
