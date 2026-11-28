@@ -56353,6 +56353,10 @@ entries:
       with kinematic distributions, one-shot and fine-tuned; 3d Jonas'' extrapolation adding one gluon at a time (Z+ng), with
       kinematic distributions, one-shot and fine-tuned. Every panel in median |Delta|, delta plots and kinematic distributions
       (D613).'
+    3: 'Code (CPU, worktree wt-asym-initial): extend wrappers._asym_terms to initial-state coloured legs (Catani-Seymour initial-final
+      and initial-initial dipoles, spin-averaged massless), so the asymptotic-factor arm can run on q qbar -> Z+ng and the
+      catalog''s pp classes (its docstring''s shortcut); tests: each dipole against its CS formula and its soft/collinear
+      limit on synthetic momenta; repo review'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -56369,6 +56373,11 @@ entries:
       - 'one candidate is best or level on every axis: adopted, and the studies that depend on the target are rerun with it'
       - 'candidates win on different axes: the compartmentalised combination (per structure) is tested as its own arm before
         adoption'
+    3:
+      feeds: the adopted preprocessing (D624, D625)
+      if:
+      - 'tests pass and review passes: the asymptotic-factor arms of the Z+ng and catalog settings can be configured'
+      - 'a dipole fails its limit test: fixed before any config is made'
   owner:
     agent: a231d80259adce7f9
     state: working
