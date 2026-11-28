@@ -18150,6 +18150,7 @@ entries:
   waiting_since: '2026-11-27T13:52:45+00:00'
   searched: 'site decisions: none on this diff; CLAUDE.md: hook registrations need his go'
   blocks_steps: *id001
+  checked_until: '2026-11-28T22:00:55+00:00'
 - id: error_correlates
   title: What correlates with the error and the predicted uncertainty
   question: Beyond the largest |eta| and the collinearity (smallest pair invariant over s_hat), which event and process quantities
