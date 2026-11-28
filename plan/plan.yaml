@@ -53426,6 +53426,10 @@ entries:
       checkout runs/sweeps of the last 2 days ccj_a92263be3b0c), delete our cheap-to-rebuild debris among it (D550 kinds;
       memmap only with no running job and no open-entry recipe reading it), read the prune pass ccj_d7c7455d61ad (prune_site.sh
       ccin2p3, D19), report freed GB by category, ack E9422'
+    4: 'D605: delete the stale zero-shot prediction dirs $SCRATCH/zz_v4_short_*, zz_v4_long_* (keep zz_v4_signext and any
+      dir an open entry or live job names) with scripts/job_delete_debris.sh DEBRIS_ARGS=''--classes preds'' DEBRIS_MANIFEST=deleted_preds.tsv
+      after merging cc-disk-preds (repo-reviewer) and the design review; the same class runs after every CC prune pass; report
+      df before/after and the kept dirs'
   done_when: null
   notes_ref: null
   match: cc_disk_*,zz_probe_*
@@ -54114,6 +54118,11 @@ entries:
       if:
       - 'debris plus prune reach the 60 GB floor: report and ack'
       - 'they fall short: list what holds the space by owner and entry, ask Joaquin for the costly part'
+    4:
+      feeds: whether CC reaches the 60 GB floor and the prediction dirs stop piling up
+      if:
+      - 'deleted about 27 GiB, df up by as much: report, then the write-up'
+      - 'the class is SKIPPED or most dirs are kept: report which entries name them'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
