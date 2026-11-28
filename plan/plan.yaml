@@ -55998,3 +55998,36 @@ entries:
     paths: []
   dead_ends: []
   asks: []
+- id: transfer_relmeasure
+  title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
+  question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
+    (D627), with the |Delta| distributions beside, do the ladder rungs and the star arms (sec:ladder: fig:ladder_transfer_all
+    and its loss figures, the star arms'' grids) give a conclusive transfer result per probe, beyond the seed spread (two
+    searches'' bests differ by up to 5x between seeds)? Feeds D613/D614 (relative measures for all results) and the meeting''s
+    call: if still inconclusive, narrow to transfer to loops, to extra legs and in phase space.'
+  status: running
+  quotes:
+  - said_at: '2026-11-28T19:09:37.356000+00:00'
+    text: Before changing gears, I'd really want to see all plots in terms of a relative measure instead of MSE, since it
+      became clear that the MSE plots were hiding a lot of what was happening behind the scenes.
+    decision: D627
+    covers:
+    - transfer_relmeasure (the ladder and star transfer-study plots redrawn in a relative measure)
+  decisions:
+  - D627
+  next: 'Inventory which cells have test predictions or Delta arrays (analysis/transfer/delta_audit*.json, delta_data/, collect_delta.py,
+    tools/eval_delta.py; Jean Zay runs rebuilt from their Delta arrays while the relay keeps Jean Zay down), rebuild the missing
+    ones with tools/eval_delta.py on CC (eval-only, REREAD=<run> under the original designs), then redraw every transfer-study
+    figure (gain = scratch over fine-tune in median |Delta|, the losses, delta plots per probe) with a seed-spread band from
+    the cells with two seeds; read each probe as gain / no gain / within spread. Prior: par:ladder_nlo_hists (Spearman 0.62/0.77
+    between the MSE and median-|Delta| rankings on the one-loop probes; MSE dominated by the Z pole), the Delta plots (D42,
+    D64) at D=10^4.'
+  done_when: null
+  notes_ref: null
+  match: trrel_*
+  evidence:
+    runs: []
+    commit: null
+    paths: []
+  dead_ends: []
+  asks: []
