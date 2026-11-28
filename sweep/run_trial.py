@@ -226,6 +226,15 @@ def _probe_classes(project_dir):
     return lambda probe: m.get("v4_" + probe.split("_", 1)[1], "v4_" + probe.split("_", 1)[1])
 
 
+def _claim(path):
+    """True when this call created `path` (mkdir is atomic, also on EOS and Lustre), False when it already existed."""
+    try:
+        os.mkdir(path)
+        return True
+    except FileExistsError:
+        return False
+
+
 def _zero_shot_objective(zs, run_dir, project_dir):
     """The trial's final model read zero-shot on `zs["recipe"]` (every probe, its `split`, default test) with
     tools/zero_shot_parent.py, as the job scripts read an axis: one recipe file per probe, --signed-magnitude.
@@ -571,9 +580,13 @@ def main():
         # A cold start never reuses a run dir: an earlier attempt at this point (one that failed at start-up, or a
         # trial moved here by rebalance.py) leaves its dir, and run.py refuses an existing one, so the rerun would die
         # in seconds. The old dir is kept (nothing is deleted) and this attempt takes the first free _r<k> name.
+        # Two jobs of one hp_idx starting together (a same-seed retrain) both saw the dir free and the second died in
+        # run.py; each name is now claimed by an atomic mkdir under runs/<sweep>/.claims before it is used.
+        claims = os.path.join(project_dir, "runs", sweep_name, ".claims")
+        os.makedirs(claims, exist_ok=True)
         k = 1
         base_run_dir = run_dir
-        while os.path.exists(run_dir):
+        while os.path.exists(run_dir) or not _claim(os.path.join(claims, os.path.basename(run_dir))):
             run_dir = f"{base_run_dir}_r{k}"
             k += 1
         if run_dir != base_run_dir:

@@ -68,3 +68,12 @@ if __name__ == "__main__":
     test_cells()
     test_failed_cell()
     print("ok")
+
+
+def test_claim_run_dir_once():
+    """Two cold starts of one hp_idx (a same-seed retrain): only the first claim of a run-dir name succeeds."""
+    import run_trial
+    d = tempfile.mkdtemp()
+    p = os.path.join(d, "trial_1860")
+    assert run_trial._claim(p) is True
+    assert run_trial._claim(p) is False
