@@ -156,7 +156,9 @@ if [ "$PROBE_SHARD" = list ]; then
         'p=$1 n=$2 s=${3%@*}; e=; case $3 in *@*) e="--energy ${3#*@}";; esac; shift 3; timeout '"$T"' python tools/lhe_probe.py run --process "$p" --events "$n" --seed "$s" $e --timeout '"$((T - 60))"' '"${PROBE_KEEP:+--keep $PROBE_KEEP}"' ${1:+--patch "$@"}' _
     echo "RUN_SUMMARY lhe_probe list rc=$?"; exit 0
 fi
-python tools/lhe_probe.py list --queue ${PROBE_QUEUES:?} | awk -v k="$PROBE_SHARD" -v n="${PROBE_NSHARDS:?}" 'NR % n == k' \
+# PROBE_PROCESSES_FILE (a recipe yaml) probes its processes instead of a queue's (a queue not planned yet)
+{ if [ -n "${PROBE_PROCESSES_FILE:-}" ]; then python -c "import sys,yaml; [print(p['name']) for p in yaml.safe_load(open(sys.argv[1]))['processes']]" "$PROBE_PROCESSES_FILE"
+  else python tools/lhe_probe.py list --queue ${PROBE_QUEUES:?}; fi; } | awk -v k="$PROBE_SHARD" -v n="${PROBE_NSHARDS:?}" 'NR % n == k' \
     | xargs -P "${SLURM_CPUS_PER_TASK:-1}" -I{} timeout 840 python tools/lhe_probe.py run --process {} \
         --events "${PROBE_EVENTS:-1000}" --timeout 780
 echo "RUN_SUMMARY lhe_probe shard $PROBE_SHARD rc=$?"

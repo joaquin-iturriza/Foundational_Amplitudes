@@ -1917,7 +1917,8 @@ def _load_catalog_v4():
     # the one-loop sign extension (gen_catalog_v4.py --write-loops-signext) too
     # and the multiplicity extension's trees (recipes/gen_catalog_v4_multext.py --write)
     for f in ("catalog_v4_processes.yaml", "catalog_v4_loops.yaml", "catalog_v4_loops_signext.yaml", "catalog_v4_loops_kit.yaml",
-              "catalog_v4_multext_processes.yaml"):
+              "catalog_v4_multext_processes.yaml",
+              "catalog_daniel_v4_processes.yaml"):     # Daniel's catalogue in catalog_v4's conventions (D640)
         path = os.path.join(here, f)
         if not os.path.exists(path):
             continue
@@ -1980,7 +1981,10 @@ def _load_catalog_2to4():
                                                 "catalog_v4_heldout_default_processes.yaml"))
                        # and of the one-loop held-out classes, H5 (Born events, one-loop labels: lhe label rule 'virt')
                        + _glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "recipes",
-                                                "catalog_v4_heldout_default_H5_processes.yaml"))):
+                                                "catalog_v4_heldout_default_H5_processes.yaml"))
+                       # Daniel's catalogue in catalog_v4's conventions: its default share and default test pools (D640)
+                       + _glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "recipes",
+                                                "catalog_daniel_v4_default_processes.yaml"))):
         with open(path) as f:
             d = _yaml.load(f, Loader=getattr(_yaml, "CSafeLoader", _yaml.SafeLoader)) or {}
         lhe = dict(d.get("lhe") or {})
