@@ -210,7 +210,7 @@ now checks every LO entry's sampling masses against the masses its card resolves
 % claim: census.v4.by.H=43
 % claim: census.v4.by.tau=19
 % allow: 0 1 2 3 4 5 8 0.118 4.7 172.5 because they are the generator's fixed inputs (alpha_s(M_Z), the b and t masses) and constants of the formulas
-\paragraph{What a one-loop target is (2026-11-28).}\label{par:loop_target_def} Every one-loop QCD pool is labelled by
+\paragraph{What a one-loop target is (2026-11-28).}\label{par:loop_target_def} Every QCD-virtual pool (a one-loop correction to a tree) is labelled by
 MadLoop's standalone (\code{[virt=QCD]}, model \code{loop\_sm}, \code{loop\_sm-no\_b\_mass} for catalog\_v4) through
 \code{tools/nlo\_virtual\_pipeline.py}, whose \code{GET\_ME\_FULL} returns at each event the Born $|\mathcal M_0|^2$ and
 the Laurent coefficients of the UV-renormalised interference,
@@ -231,21 +231,22 @@ with no $\alpha_s/2\pi$ (the $\alpha_s$-stripped target of Def.~\ref{def:coup}).
 the poles dropped, not a remainder after subtracting an $I$ operator, so it depends on the normalisation above: on
 $e^+e^-\to u\bar u$ it is the form-factor constant $C_F(\pi^2-8)$ at every event (par.~\ref{par:vob_pools}), and it
 reproduces the collaborators' GoSam values point by point (\code{tools/compare\_madloop\_vs\_dat.py}). $c_1$ is not
-kept; $c_2$ is checked at every event against the universal $-\sum_i C_i$ and the event redrawn when it is off
+kept; $c_2$ is checked at every event against the universal $-\sum_i C_i$ over the massless coloured legs, and the event
+redrawn when it is off or MadLoop flags the point unstable
 (Sec.~\ref{sec:catalog}). The Born in Eq.~\eqref{eq:loop_target} is evaluated at the fixed $\alpha_s=0.118$, not run
-to $\sqrt{\hat s}$: where the Born carries $\alpha_s^{k-1}$ ($q\bar qg$, $u\bar u\to gg$, the four-quark entries) the
-target carries it at that value, and the pool's per-event $\alpha_s$ file holds the constant
+to $\sqrt{\hat s}$: where the Born itself carries powers of $\alpha_s$ ($q\bar qg$, $u\bar u\to gg$, the four-quark entries) the
+target carries them at that value, and the pool's per-event $\alpha_s$ file holds the constant
 (\code{tools/write\_own\_alphas.py}). Only an $\alpha_s$ scan (\code{alphas\_prefactor}) restores the physical weight,
 $V\,\alpha_s(\sqrt{\hat s})/2\pi$ with the Born at the same running $\alpha_s$ (one-loop running, $n_f=5$). A
-loop-induced entry stores $|\mathcal M_1|^2$ at the running $\alpha_s$, an electroweak one stores its finite part over
+loop-induced entry (\code{[sqrvirt=...]}, no Born) stores $|\mathcal M_1|^2$ at the running $\alpha_s$, an electroweak one stores its finite part over
 $\alpha/2\pi$. The term $\delta=C_F\big(3\ln(\hat s/m^2)+5\big)$ converts a heavy-quark pair's on-shell result to the
 collaborators' $t\bar t$ reference (\code{heavy\_quark\_scheme\_shift}); the generator adds it with $m$ the first
 massive final of any kind (\code{scheme\_shift\_mass}). Of the $16$ hand-written QCD entries $7$ carry it: the top
 entries ($4$) at $m_t=172.5$\,GeV, $e^+e^-\to b\bar b$ and $b\bar bg$ at $m_b=4.7$\,GeV, and $u\bar u\to Zg$ at $M_Z$
 ($1$), where it is no heavy-quark term. catalog\_v3 carries it nowhere (D111). Of catalog\_v4's $267$ QCD entries $159$
 carry it, every one through a boson or a $\tau$, none through a heavy quark (the $b$ is massless, the KIT top pairs
-are marked \code{no\_shift}): $51$ by $M_W$, $46$ by $M_Z$, $43$ by $M_H$, $19$ by $m_\tau$, where it dominates the
-stored value (par.~\ref{par:v4_loop_born_events}). So the ladder's $e^+e^-\to b\bar b$ one-loop pool stores
+are marked \code{no\_shift}): $51$ by $M_W$, $46$ by $M_Z$, $43$ by $M_H$, $19$ by $m_\tau$; on these pools it dominates
+the stored value (par.~\ref{par:v4_loop_born_events}). So the ladder's $e^+e^-\to b\bar b$ one-loop pool stores
 $(c_0+\delta)|\mathcal M_0|^2$ with $\delta$ at $m_b=4.7$\,GeV and massive $b$ kinematics, while $e^+e^-\to d\bar d$
 stores $c_0|\mathcal M_0|^2$ with massless $d$ quarks. Light quarks ($u,d,s,c$) are massless everywhere; the $b$ is at
 $4.7$\,GeV in the hand-written table and catalog\_v3, massless in catalog\_v4; the top is at its pole mass $172.5$\,GeV
