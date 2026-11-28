@@ -56351,8 +56351,12 @@ entries:
   match: qnemb_*
   evidence:
     runs: []
-    commit: null
-    paths: []
+    commit: be095ac4c
+    paths:
+    - analysis/qn_embedding/encoding_audit.py
+    - analysis/qn_embedding/out/encoding_audit.json
+    - analysis/qn_embedding/out/encoding_table.tsv
+    - analysis/qn_embedding/out/qn_entry_audit.png
   dead_ends: []
   asks: []
   step_why:
