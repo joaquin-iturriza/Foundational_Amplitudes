@@ -56870,7 +56870,14 @@ entries:
     - analysis/zng_uq/benchmark.py
     - tests/test_antenna_target.py
     - tools/kit_zoom.py
-  dead_ends: []
+  dead_ends:
+  - tried: Working-point design of 2026-11-28T22:57 (819 GPU-h, 584 runs, ~36 h at CC's 37 GPUs, cost_model.py @4818d9c4e),
+      second design review
+    why: 'FIX on check 14: ~58 GB of run directories (56-100 MB per run, du on CC) against 16 GB free on CC''s /sps/lpnhe;
+      the kept size per run without predictions (kit_A_uq_zggg suprio_protocol: models 32 MB, sigma_stage 41, kit_benchmark
+      20, train_steps 6, plots 3) and the q qbar g-held-out catalog cell''s memmap cache (shared with FA-ccin2p3-804a65bc''s
+      or not, GB) were not stated, and no per-site layout fit'
+    at: '2026-11-28T23:00:33+00:00'
   asks:
   - ask: 'GPU budget: 1,630 GPU-h (full) or 384-961 GPU-h (smaller) above 30 with no decision covering it. Joaquin, which
       design of the preprocessing test runs once the critical batch protocol is final (D623)? Full: 10 target arms, an 8-trial
