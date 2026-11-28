@@ -1,0 +1,123 @@
+"""GPU cost and finish time of the preprocessing test (plan entry preproc_settle), full design against the smaller one.
+
+Each row: setting, stage, arms, runs per arm, hours per run, the run the hours come from. Hours per run are the
+registry's running-to-finished time of a named earlier run of the same setup (V100, batch 16384, ~/.local/share/
+ccorch/runs.db); rows marked "est" have no run of their own and say their assumption. All are re-read from the
+smokes or first jobs at critical_batch's finalized batch (D623) before the --time limits and the wall target are set.
+
+Finish time: stages run in order (searches: 3 sequential trial rounds, the template's 3 start-up trials then two
+batches; then the fresh-seed retrains; then the fine-tunes); a stage takes max(rounds x its longest run, its GPU-h /
+width), width = the GPUs `site pick FA` offers at once.
+
+Usage: python3 analysis/preproc_settle/cost_model.py [--width 37]
+"""
+import argparse
+
+# hours per run, with the run they come from
+T = {
+    "kit_uug": (1.29, "FA-ccin2p3-ac4868da, -c8ac36f0 (kit_protoA_scratch, e+e- -> u ubar g, 1e5, 8000 steps)"),
+    "kit_uugg": (1.51, "est: kit_uug + 0.22 h per added leg (the Z+ng per-gluon step, 1.43/1.65/1.88/2.07 h)"),
+    "kit_ft": (1.65, "FA-ccin2p3-e7dca162 (KIT A_ft from a parent, 8000 steps)"),
+    "cat": (2.67, "FA-ccin2p3-804a65bc (catalog_v4 1x width-8 cell, 4264 steps)"),
+    "zng_p1": (1.43, "FA-ccin2p3-394f20ac (zng A zg, 12500 steps)"),
+    "zng_p2": (1.65, "FA-ccin2p3-b4ebd88e (zng A zgg)"),
+    "zng_p3": (1.88, "FA-ccin2p3-ba9df01f (zng A zggg; the n<=3 parent taken at its largest n)"),
+    "zng_ft": (1.87, "FA-ccin2p3-82eb9944 / -966a6561 / -2d4d3709 (zng A_ft zgg 1.66, zggg 1.89, zgggg 2.07 h, mean; "
+                     "5e5 events, an upper bound for D_ft 1e3, 1e4)"),
+    "zng_ft4": (2.07, "FA-ccin2p3-2d4d3709 (zng A_ft zgggg)"),
+    "tt_tree": (1.07, "est: kit_uug - 0.22 h for one leg fewer (e+e- -> t tbar tree parent)"),
+    "loop_ft": (1.45, "FA-ccin2p3-95be8db2 1.31 h, -88b9334a 1.58 h (thrloop_ft, one-loop fine-tunes, mean)"),
+    "h5_ft": (1.45, "est: as loop_ft (catalog H5 one-loop fine-tune)"),
+}
+
+S, SEEDS = 8, 3  # trials per search (D633, D241), fresh seeds 43-45
+
+# (setting, stage, n_arms, runs per arm, time key); stage in search | seeds | ft
+FULL = [
+    # KIT: A0 A1 A2 A3 A4 L1 L3 (A5a, A5b identical to A1 on one fixed-energy process, A6 identical to A4)
+    ("KIT u ubar g from scratch", "search", 7, S, "kit_uug"),
+    ("KIT u ubar g from scratch", "seeds", 7, SEEDS, "kit_uug"),
+    ("KIT u ubar g g from scratch", "search", 7, S, "kit_uugg"),
+    ("KIT u ubar g g from scratch", "seeds", 7, SEEDS, "kit_uugg"),
+    ("KIT data ladder 1e4, 1e6 (both processes)", "seeds", 7, 2 * 2 * SEEDS, "kit_uugg"),
+    # catalog cell, q qbar g held out: A0 A1 A2 A3 A4 A5a A5b A6 L1 L3
+    ("catalog cell (H2, H2.5 zero-shot)", "search", 10, S, "cat"),
+    ("catalog cell (H2, H2.5 zero-shot)", "seeds", 10, SEEDS, "cat"),
+    ("KIT fine-tuned from catalog parents (2 processes, 1e5)", "ft", 10, 2 * SEEDS, "kit_ft"),
+    ("catalog H5 one-loop fine-tune (2 D_ft), + A5c", "ft", 11, 2 * SEEDS, "h5_ft"),
+    # loops, e+e- -> t tbar: parents A0 A1 A2 A3 A4 L1 L3; fine-tunes those + A5c, A6
+    ("t tbar tree parent", "search", 7, S, "tt_tree"),
+    ("t tbar tree parent", "seeds", 7, SEEDS, "tt_tree"),
+    ("t tbar one-loop fine-tune (2 D_ft)", "ft", 9, 2 * SEEDS, "loop_ft"),
+    # Z+ng: A0 A1 A2 A3 A4 A5a A6 L1 L3 (A5b identical: no s-channel resonance)
+    ("Z+ng n<=3 parent", "search", 9, S, "zng_p3"),
+    ("Z+ng n<=3 parent", "seeds", 9, SEEDS, "zng_p3"),
+    ("Z+ng chain parents n<=1", "seeds", 9, SEEDS, "zng_p1"),
+    ("Z+ng chain parents n<=2", "seeds", 9, SEEDS, "zng_p2"),
+    ("Z+ng fine-tunes n<=k -> k+1, k=1,2,3 (2 D_ft)", "ft", 9, 3 * 2 * SEEDS, "zng_ft"),
+    ("L-GATr-slim Z+ng n<=3 parent, A0 and winner", "search", 2, S, "zng_p3"),
+    ("L-GATr-slim Z+ng n<=3 parent, A0 and winner", "seeds", 2, SEEDS, "zng_p3"),
+    ("L-GATr-slim Z+ng -> n=4 fine-tune (2 D_ft)", "ft", 2, 2 * SEEDS, "zng_ft4"),
+]
+
+# smaller: arms A0 A1 A3 A4 A6 L1 (+ A2 when Suprio's code arrives), each at its setting's existing working-point HPs
+# (the CLAUDE.md feature rule: first at the baseline's best HPs); a search only for an arm that loses there (COND)
+SMALL = [
+    ("KIT u ubar g from scratch", "seeds", 5, SEEDS, "kit_uug"),  # A0 A1 A3 A4 L1 (A6 = A4 here)
+    ("KIT u ubar g g from scratch", "seeds", 5, SEEDS, "kit_uugg"),
+    ("KIT data ladder 1e4, 1e6 (u ubar g only)", "seeds", 5, 2 * SEEDS, "kit_uug"),
+    ("catalog cell (H2, H2.5 zero-shot)", "seeds", 6, SEEDS, "cat"),
+    ("KIT fine-tuned from catalog parents (2 processes, 1e5)", "ft", 6, 2 * SEEDS, "kit_ft"),
+    ("catalog H5 one-loop fine-tune (D_ft 1e4)", "ft", 6, SEEDS, "h5_ft"),
+    ("t tbar tree parent", "seeds", 5, SEEDS, "tt_tree"),  # A0 A1 A3 A4 L1; A6 = A4 + Born at the fine-tune
+    ("t tbar one-loop fine-tune (D_ft 1e4)", "ft", 6, SEEDS, "loop_ft"),
+    ("Z+ng n<=3 parent", "seeds", 6, SEEDS, "zng_p3"),
+    ("Z+ng n<=3 -> 4 fine-tune (D_ft 1e4)", "ft", 6, SEEDS, "zng_ft4"),
+    ("Z+ng chain parents n<=1, n<=2 (A1, A3 only)", "seeds", 2, SEEDS, "zng_p2"),
+    ("Z+ng chain fine-tunes k=1,2 (A1, A3, D_ft 1e4)", "ft", 2, 2 * SEEDS, "zng_ft"),
+    ("L-GATr-slim Z+ng n<=3 parent, A0 and winner", "seeds", 2, SEEDS, "zng_p3"),
+    ("L-GATr-slim Z+ng -> n=4 fine-tune (D_ft 1e4)", "ft", 2, SEEDS, "zng_ft4"),
+]
+# a conditional search: 8 trials of one arm on one setting, at that setting's longest parent time
+COND = {"KIT (per process)": "kit_uugg", "catalog cell": "cat", "t tbar tree": "tt_tree", "Z+ng n<=3": "zng_p3"}
+N_CELLS = 5 + 5 + 6 + 5 + 6  # arm x setting cells that could need their own search (KIT counted per process)
+
+ROUNDS = {"search": 3, "seeds": 1, "ft": 1}
+
+
+def table(rows, width):
+    tot, by, stage = 0.0, {}, {}
+    for name, st, arms, per, key in rows:
+        n = arms * per
+        h = n * T[key][0]
+        tot += h
+        by[name] = by.get(name, 0.0) + h
+        s = stage.setdefault(st, [0, 0.0, 0.0])
+        s[0] += n
+        s[1] += h
+        s[2] = max(s[2], T[key][0])
+    wall = sum(max(ROUNDS[k] * v[2], v[1] / width) for k, v in stage.items())
+    return tot, by, stage, wall
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--width", type=int, default=37, help="GPUs at once (site pick FA)")
+    a = ap.parse_args()
+    for label, rows in (("FULL design (2026-11-28T20:06)", FULL), ("SMALLER design", SMALL)):
+        tot, by, stage, wall = table(rows, a.width)
+        print(f"== {label}: {sum(v[0] for v in stage.values())} runs, {tot:.0f} GPU-h, "
+              f"~{wall:.0f} h of wall at {a.width} GPUs")
+        for k, v in by.items():
+            print(f"   {v:7.0f}  {k}")
+    cond = [S * T[k][0] for k in COND.values()]
+    lo, hi = min(cond), max(cond)
+    print(f"== SMALLER, conditional searches: {lo:.0f}-{hi:.0f} GPU-h per arm-setting cell that loses at the "
+          f"working point; all {N_CELLS} cells at most {N_CELLS * hi:.0f} GPU-h")
+    print("== hours per run and their source")
+    for k, (h, src) in T.items():
+        print(f"   {k:9s} {h:.2f} h  {src}")
+
+
+if __name__ == "__main__":
+    main()
