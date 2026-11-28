@@ -57947,6 +57947,9 @@ entries:
     2: 'Storyline 4b: the extrapolations of qn_embedding''s 4a setups (each conditioning) to t t~ H and multi-H, with kinematic
       distributions, zero-shot and fine-tuned; the ''two camps'' read on each: bulk accuracy and data saving (cross-section
       users) and the limits and low-data regime (pheno/KIT).'
+    3: 'Extra legs: the nearest-neighbour and copy read of the existing multiplicity probes (Z+ng, W+ng, the H H and t t~
+      H families) with the same tools (zero_shot_parent --layer-means, copy_collect nearest), once step 1''s collect shows
+      the CPU path reproduces the GPU reads'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -57962,6 +57965,11 @@ entries:
       if:
       - 'a conditioning fixes the copy-the-neighbour behaviour: it is the argument for it'
       - 'none does: reported with the closest-process analysis as the explanation'
+    3:
+      feeds: 'D632: what the network does when extrapolating to extra legs, which trained process it treats as closest'
+      if:
+      - 'a held-out n+1 process sits nearest its n-leg parent: the copy reading for legs'
+      - 'it does not: reported with the per-layer neighbours'
   owner:
     agent: a8559a3a5a0621a38
     state: working
