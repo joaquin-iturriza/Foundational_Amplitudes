@@ -56319,6 +56319,8 @@ entries:
   next:
     2: '1 source fix: the generator stores MadLoop''s own finite part on every one-loop entry (scheme_shift_mass returns 0,
       D111 for every pool); the old rule kept as stored_shift_mass for correcting pools already stored; tests'
+    3: '2 inventory: a CPU job lists every stored one-loop pool on each site whose entry stored_shift_mass gives m>0 (hand-written
+      7, catalog_v4 159; DATA_DIR and the train cache), with rows, Born sidecar present and matching, alphas_prefactor'
   done_when: null
   notes_ref: null
   match: ladcheck_*
@@ -56485,6 +56487,11 @@ entries:
       if:
       - 'tests pass: commit, go on to the inventory'
       - 'a caller needs the old value at generation: it reads stored_shift_mass, fixed in that turn'
+    3:
+      feeds: which pools need a Born re-evaluation before they can be corrected
+      if:
+      - 'every pool has a matching sidecar: correct all from sidecars'
+      - 'some lack one: MadLoop re-evaluation (born_of_pool) writes it, CPU jobs laid out by site pick'
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
