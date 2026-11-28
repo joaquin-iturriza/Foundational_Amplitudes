@@ -37242,9 +37242,9 @@ entries:
     - 4
   owner:
     agent: a4d6b61206a410633
-    state: stopped
+    state: working
     since: '2026-11-28T19:33:07+00:00'
-    state_at: '2026-11-28T20:24:29.885000+00:00'
+    state_at: '2026-11-28T22:31:47.069000+00:00'
     context: 188950
     context_at: '2026-11-28T22:35:02+00:00'
   step_waits:
@@ -52254,9 +52254,9 @@ entries:
       critical-batch protocol first'
   owner:
     agent: a1fe982f337784e08
-    state: stopped
+    state: working
     since: '2026-11-28T21:35:59.667000+00:00'
-    state_at: '2026-11-28T21:38:44.654000+00:00'
+    state_at: '2026-11-28T22:31:46.204000+00:00'
     context: 71298
     context_at: '2026-11-28T22:34:06+00:00'
   designs:
@@ -56370,7 +56370,7 @@ entries:
     agent: af5b376f3d5408fcd
     state: working
     since: '2026-11-28T22:05:17+00:00'
-    state_at: '2026-11-28T22:05:17+00:00'
+    state_at: '2026-11-28T22:31:42.097000+00:00'
     context: 91766
     context_at: '2026-11-28T22:32:38+00:00'
   designs:
@@ -56851,7 +56851,7 @@ entries:
     agent: aa82fbaba9d5a4e83
     state: working
     since: '2026-11-28T22:05:07+00:00'
-    state_at: '2026-11-28T22:05:07+00:00'
+    state_at: '2026-11-28T22:31:43.118000+00:00'
     context: 81681
     context_at: '2026-11-28T22:32:47+00:00'
   designs:
@@ -57344,7 +57344,7 @@ entries:
     agent: aa5d1808d632cf5ba
     state: working
     since: '2026-11-28T22:04:58+00:00'
-    state_at: '2026-11-28T22:04:58+00:00'
+    state_at: '2026-11-28T22:31:44.194000+00:00'
     context: 85340
     context_at: '2026-11-28T22:33:08+00:00'
   designs:
