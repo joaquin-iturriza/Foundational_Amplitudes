@@ -56057,6 +56057,11 @@ entries:
     paths: []
   dead_ends: []
   asks: []
+  owner:
+    agent: a1cfa5036fa7264f6
+    state: working
+    since: '2026-11-28T19:33:26+00:00'
+    state_at: '2026-11-28T19:33:26+00:00'
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
