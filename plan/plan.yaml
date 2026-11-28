@@ -54286,7 +54286,7 @@ entries:
       at 2853833f2 (manifest deleted_d606.tsv), read by detached d606_delete.'
   step_waits:
     '2': 'step 6''s D606 deletion: its df before/after and freed GiB go into the write-up (dry run ccj_cd7c21ee1fc4 first)'
-    '6': ccj_cd7c21ee1fc4 (dry run, detached reader d606_dry)
+    '6': ccj_92867486f0bd (D606 deletion, detached reader d606_delete)
   targets:
   - batch: disk_inventory
     wall_h: 1.0
