@@ -56950,8 +56950,6 @@ entries:
       fine-tunes): median |ln(|M|^2_pred/|M|^2_true)| (D636) with median |Delta| beside it, per region (bulk core, each limit''s
       strata), delta histograms and true-against-predicted kinematic distributions with ratio panels (D613/D614), from the
       runs'' saved predictions (kit_zoom.py and zng_uq/benchmark.py extended, not rewritten)'
-    8: Find a smaller design of the preprocessing test that still covers all four axes (current estimate 2,100-3,200 GPU-h);
-      bring both designs to Joaquin with their costs before anything runs
     9: 'Disk layout of the working-point design, then its third review: (a) du of one run without its per-event predictions
       (kit_benchmark/ and preds files) for the kept MB per run; (b) the q qbar g-held-out catalog cell''s memmap cache key
       against FA-ccin2p3-804a65bc''s (data_mmap.features_key_doc / a key test) and its GB; (c) df on CC, Jean Zay (up, hours-limited)
@@ -57041,11 +57039,6 @@ entries:
       if:
       - 'it reproduces sec:kit-emis''s median |Delta| on the existing runs: used for every arm'
       - 'it does not: fixed first'
-    8:
-      feeds: which preprocessing becomes the canonical target, at a GPU cost Joaquin approves
-      if:
-      - 'a smaller design covers all four axes: both go to Joaquin with costs, he picks'
-      - 'no smaller design covers them: the full one goes to Joaquin with its cost and why nothing smaller works'
     9:
       feeds: the adopted preprocessing (D624, D625)
       if:
