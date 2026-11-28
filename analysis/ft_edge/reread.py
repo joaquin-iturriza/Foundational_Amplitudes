@@ -8,7 +8,8 @@ best checkpoint, the run's reported model, D276), else $SCRATCH/zz_delta/<sweep>
 event (rtol 1e-6); its momenta give the regions. Per event: ln|M|^2_true, r = ln(pred/true), sqrt(s_hat) (the two
 incoming), y_min = min over final pairs of s_ij / s_hat, and the final-state particles' count.
 
-    site run --job ccin2p3 FA -- python analysis/ft_edge/reread.py <set> [<set> ...]
+    site run --job ccin2p3 FA -- python analysis/ft_edge/reread.py <set> [<set> ...]   (CC's runs of the sets)
+    site run lxplus FA -- python analysis/ft_edge/reread.py --site lxplus <set> ...       (lxplus's, a short read)
         prints FTEDGE <json>: {tag: {run_dir, split: {pool, n, arrays(b64 npz)}} | {missing}}
 """
 import base64, glob, io, json, os, sys
@@ -34,10 +35,12 @@ def candidates(rd, split):
     cfg = yaml.safe_load(open(os.path.join(rd, "config.yaml")))
     pf = str(cfg["data"].get("processes_file") or "").replace("${PROJECT_DIR}", ROOT)
     pf = pf if os.path.isabs(pf) else os.path.join(ROOT, pf)
-    names = [p["name"] for p in yaml.safe_load(open(pf))["processes"]] if os.path.exists(pf) else []
+    procs = yaml.safe_load(open(pf))["processes"] if os.path.exists(pf) else []
+    # the entry's pools and, for a load-time default-share mixture (mix_compose.py), its default_source's
+    names = [p["name"] for p in procs] + [p.get("sampling", {}).get("default_source") for p in procs]
     dd = os.environ["DATA_DIR"]
-    return sorted({f for n in names for f in glob.glob(os.path.join(dd, "**", f"{n}_*{split}*amplitudes.npy"),
-                                                          recursive=True)})
+    return sorted({f for n in names if n for f in glob.glob(os.path.join(dd, "**", f"{n}_*{split}*.npy"),
+                                                               recursive=True)})
 
 
 def features(rows):
@@ -57,15 +60,30 @@ def one(rd, split):
         return None
     z = np.load(f)
     t, q, row = z["raw_truth"].ravel().astype(np.float64), z["raw_pred"].ravel().astype(np.float64), z["pool_row"]
-    rec = {"preds": f, "n": int(len(t)), "pool": None}
+    rec = {"preds": f, "n": int(len(t))}
     arr = {"lnt": np.log(t).astype(np.float32), "r": np.log(q / t).astype(np.float32), "row": row.astype(np.int64)}
+    # each event found by its |M|^2 in the candidate pools (a composed mixture's rows index a pool built at load time,
+    # mix_compose.py, so pool_row does not reach a stored file); s_hat and s_ij are invariants, so the frame of a
+    # default-share row (the lhe pool's) does not matter
+    sq, ym = np.full(len(t), np.nan), np.full(len(t), np.nan)
+    hit = np.zeros(len(t), bool)
     for c in candidates(rd, split):
         a = np.load(c, mmap_mode="r")
-        if a.shape[0] > row.max() and np.allclose(a[row, -1], t, rtol=1e-6, atol=0):
-            sq, ym, nf = features(np.asarray(a[row]))
-            arr["sqrts"], arr["ymin"] = sq.astype(np.float32), ym.astype(np.float32)
-            rec["pool"], rec["n_final"] = c, int(nf)
-            break
+        if a.ndim != 2 or (a.shape[1] - 1) % 5:
+            continue
+        v = np.asarray(a[:, -1])
+        o = np.argsort(v)
+        vs = v[o]
+        k = np.clip(np.searchsorted(vs, t), 1, len(v) - 1)
+        k = np.where(np.abs(vs[k - 1] - t) < np.abs(vs[k] - t), k - 1, k)   # the nearest value
+        ok = ~hit & (np.abs(vs[k] / t - 1) < 1e-6)   # 1e-6: the saved truth may be float32
+        if ok.any():
+            x, y, nf = features(np.asarray(a[o[k[ok]]]))
+            sq[ok], ym[ok], hit[ok] = x, y, True
+            rec.setdefault("pools", []).append([c, int(ok.sum())])
+            rec["n_final"] = int(nf)
+    rec["matched"] = int(hit.sum())
+    arr["sqrts"], arr["ymin"] = sq.astype(np.float32), ym.astype(np.float32)
     b = io.BytesIO()
     np.savez_compressed(b, **arr)
     rec["arrays"] = base64.b64encode(b.getvalue()).decode()
@@ -77,8 +95,10 @@ def tag(c):
 
 
 if __name__ == "__main__":
+    args = sys.argv[1:]
+    site = args[args.index("--site") + 1] if "--site" in args else "ccin2p3"
     cells = [c for c in json.load(open(os.path.join(ROOT, "analysis", "ft_edge", "data", "cells.json")))
-             if c["set"] in sys.argv[1:] and c["site"] == "ccin2p3"]
+             if c["set"] in args and c["site"] == site]
     out = {}
     for c in cells:
         rd = os.path.join(ROOT, c["run_dir"])

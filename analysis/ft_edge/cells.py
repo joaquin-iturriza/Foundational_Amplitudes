@@ -34,11 +34,12 @@ def dsave():
 
 
 def restart():
+    site = {r["run_dir"]: r["site"] for r in json.load(open(os.path.join(A, "finetune_mechanism/data/restart_test_rows.json")))}
     for D, arms in json.load(open(os.path.join(A, "finetune_mechanism/data/restart_test.json")))["cells"].items():
         for arm, v in arms.items():
             if isinstance(v, dict) and v.get("best_run"):
                 yield dict(set="restart", target="bbx_zz", D=float(D), arm=arm, seed=42, run_dir=v["best_run"],
-                           site="ccin2p3")
+                           site=site[v["best_run"]])
 
 
 def zng4g():
