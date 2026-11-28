@@ -58585,7 +58585,7 @@ entries:
     since: '2026-11-28T20:35:23.560000+00:00'
     state_at: '2026-11-28T21:52:28.117000+00:00'
     context: 122844
-    context_at: '2026-11-28T22:04:07+00:00'
+    context_at: '2026-11-28T22:04:15+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
