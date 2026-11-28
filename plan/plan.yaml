@@ -54122,6 +54122,41 @@ entries:
       so give the dry run''s KEPT families checked against the readers listed in the prior). The rest holds: the preds re-check
       rule (pending steps only, _seedN folded), the flock, rc exit, the 2x guards (preds 27.6 from D605, run_outs 30.0 from
       scan ccj_c93fdd5812d0), the dry run read before the deletion, and the df cross-check against D550''s 1.4%.'
+  - at: '2026-11-28T18:27:19+00:00'
+    question: 'D606 (2026-11-28, ''Yes of course, do the re scan''), on CC: re-check the 98 zz_v4_short_/zz_v4_long_ per-event
+      zero-shot prediction dirs D605''s pass kept as ''named by an open plan entry'', and delete those no live job and no
+      open work reads, with a manifest; rebuild tool scripts/job_catalog_v3_short.sh MODE=eval (the eval-only REREAD that
+      wrote them, tools/zero_shot_parent.py --save-dir). Rule at the merge of cc-disk-d606 (0421f5d5b, 9dee7b148, 7ce38aa32):
+      a not-done entry keeps a dir when any field but its past-only ones (findings, history, evidence, dead_ends) names its
+      arm (an arm''s _seedN dir with it); a live job (scontrol + stdout) keeps. Chain of two CPU jobs: (1) scripts/job_delete_debris.sh
+      DEBRIS_ARGS=''--classes preds --dry-run'' DEBRIS_MANIFEST=listed_d606.tsv; (2) after reading (1), without --dry-run,
+      DEBRIS_MANIFEST=deleted_d606.tsv. Also fixed: newest() crashed on a file vanishing mid-walk (the 19:00 prune pass deleted
+      the D605 dirs under the manual job ccj_a88b95e2bac7), an flock serializes passes, the job exits with the tool''s rc.
+      Not in this design: run-dir outputs (preds_<split>.npz 27.6 GiB, eval plots 2.6 GiB): no committed tool remakes them
+      (design review FIX 2026-11-28), so D606 does not cover them until one is built and verified; lxplus and Jean Zay: D606
+      covers CC only, asked.'
+    prior: 'D605 deletion done by the 19:00 prune pass (ccj_61fcd80175d2): manifest SCRATCH/zz_cc_disk/preds_20261128_1901.tsv,
+      96 dirs 13.57 GiB, none left. D605 dry run ccj_fcf9f63352a7 kept 98 as named by an open entry (whole record). Pending
+      steps (next) name only v4_dimensionless_muon (held soft-minimum step) and v4_het_signhead_branch (catalog_coverage)
+      of the 98. Committed readers of the dirs (error_correlates, het_uncertainty, het_oneloop, ee_gain, length_h2p5, prop_width_check,
+      dan_per_process, job_v4_dipole_residual): finished reads whose outputs are committed data JSONs; D605 deleted dirs they
+      read, so code naming keeps nothing. Searched docs/results.tex, plan.yaml, site decisions (D605, D606, D556, D550).'
+    measure: '(1): KEPT lines per reason and ''listed preds: N, X GiB''; (2): df -B1M before/after, ''deleted preds: N, X
+      GiB'', manifest deleted_d606.tsv'
+    check: 'tests/test_delete_debris.py 5 passed @7ce38aa32: deleted when its arm is named only in an open entry''s findings
+      or by a done entry; kept when named in a held entry''s next step (with its _seed2 dir), in an open entry''s handoff,
+      or a live job''s stdout, when written today, zz_v4_signext; squeue unreadable keeps all'
+    fixed: only direct children of SCRATCH named zz_v4_short_*/zz_v4_long_*; no file newer than 7 days; whole-class globs
+      name no reader; 2x rule against preds=27.6 GiB; passes serialized by flock
+    control: 'none: a deletion; the df change against the manifest total is the cross-check'
+    seeds: none
+    outcome: 'yes: (1) lists the dirs only past fields named, each KEPT dir with its reason; (2) DEBRIS_DONE, rc 0, df free
+      up by about the deleted GiB; no: (1) keeps nearly all 98 (designs of held entries name the arms): report that the open
+      work holds them and delete nothing more; a reason wrong on read: fix the rule before (2); (2) rc != 0 or no DEBRIS_DONE:
+      the manifest says what was listed, a rerun lists only what is left'
+    sources: 'D606 (Joaquin''s ''Yes of course, do the re scan'', covers: outputs a committed tool remakes, not read by a
+      running job or open entry, delete with a manifest and report); D605 for the preds class; D550 for the tool and job;
+      7 days as D605''s design (measured 2026-11-25 inventory FA-ccin2p3-b949c4ee)'
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
