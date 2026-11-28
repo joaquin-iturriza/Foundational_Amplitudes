@@ -53432,10 +53432,6 @@ entries:
     2: 'Write the cc_disk result into docs/results.tex (what used CC''s /sps/lpnhe and what was freed: D550 debris 5.85 GiB,
       frees 8.1 GiB, D556 fine-tune models 15.0 GiB; every cache kept with its reader), % src: lines to the job logs and analysis/storage
       tools at their commits; then plan done cc_disk --writeup <commit>'
-    4: 'D605: delete the stale zero-shot prediction dirs $SCRATCH/zz_v4_short_*, zz_v4_long_* (keep zz_v4_signext and any
-      dir an open entry or live job names) with scripts/job_delete_debris.sh DEBRIS_ARGS=''--classes preds'' DEBRIS_MANIFEST=deleted_preds.tsv
-      after merging cc-disk-preds (repo-reviewer) and the design review; the same class runs after every CC prune pass; report
-      df before/after and the kept dirs'
     5: 'Not fixed by the preds class (repo review 2026-11-28): prune_site.sh''s non-CC branch does not run it (lxplus, Jean
       Zay prediction dirs still pile up); a pending reader job hard-coding arms no open entry names is not protected'
     6: 'D606 (''Yes of course, do the re scan'', 2026-11-28): after the zz_v4 deletion, re-scan CC $SCRATCH and runs/ for
@@ -54259,7 +54255,6 @@ entries:
       < 0.5 GB; Jean Zay WORK inodes 467,856/500,000 (93.6%), 483 GiB/5 TiB, SCRATCH fsn1 1%.'
   step_waits:
     '2': step 4's deletion numbers (deleted_preds.tsv, df after)
-    '4': ccj_a88b95e2bac7 (deletion, detached reader preds_delete)
     '5': step 6's rule (the same re-scan on lxplus and Jean Zay)
     '6': ccj_cd7c21ee1fc4 (dry run, detached reader d606_dry)
   targets:
@@ -54334,11 +54329,6 @@ entries:
       if:
       - 'written and the notes-editor passes: plan done'
       - 'the notes-editor blocks: fix its items, then plan done'
-    4:
-      feeds: whether CC reaches the 60 GB floor and the prediction dirs stop piling up
-      if:
-      - 'deleted about 27 GiB, df up by as much: report, then the write-up'
-      - 'the class is SKIPPED or most dirs are kept: report which entries name them'
     5:
       feeds: whether the prediction dirs stop piling up on every site
       if:
