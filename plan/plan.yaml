@@ -45565,7 +45565,8 @@ entries:
       resubmitted unchanged as FA-lxplus-db72ee14 (runs in trial_1860_r1); arm score FA-lxplus-8cd08dbe (seen + held out,
       EVENTS=1). The read''s dirs: arm = runs/llmcmp_c_level/trial_1860, retrain = trial_1860_r1 (from the job''s RESULT_JSON
       run_dir).'
-  step_waits: {}
+  step_waits:
+    '30': FA-lxplus-843c3778 FA-ccin2p3-72ade348
   handoff:
     state: 'Step 30 (step 28''s next attempt, split level: per-process level of log(|M|^2 F) = the 2x64 network''s mean of
       log|M|^2 + each pool''s own mean log F) design PASSED 2026-11-28 (after one FIX: --relevel sampling read in YES, disk).
