@@ -20,7 +20,8 @@ DATA, FIGS = os.path.join(HERE, "data"), os.path.join(HERE, "figs")
 from neighbour_pools import PAIRS  # noqa: E402
 
 ARM_NAMES = {"DlessIn": "diagrams", "DlessInNoDiag": "no diagrams", "DlessInOrd": "diagrams + orders",
-             "DlessInOrd_notop": "no top trained", "v4_trial1262": "catalog_v4 best"}
+             "DlessInOrd_notop": "no top trained", "v4_trial1262": "catalog_v4 best",
+             "v4_pid": "particle IDs", "v4_qn": "quantum numbers"}
 TEX = {"dc_gg_ttxh": r"$gg\to t\bar tH$", "dc_gg_ttxz": r"$gg\to t\bar tZ$", "dc_gg_ttxa": r"$gg\to t\bar t\gamma$",
        "dc_gg_gttx": r"$gg\to t\bar tg$", "v4_gg_httx": r"$gg\to t\bar tH$ (v4)", "v4_uux_wpwm": r"$u\bar u\to W^+W^-$"}
 
@@ -62,6 +63,27 @@ def boot_ratio(a, b, n=2000, seed=0):
     return [float(np.quantile(r, .025)), float(np.quantile(r, .975))]
 
 
+def boot_var_lo(d, n=2000, seed=0):
+    rng = np.random.default_rng(seed)
+    return float(np.quantile(d[rng.integers(0, len(d), (n, len(d)))].var(1), .025))
+
+
+# a conditioning (the one change between the two arms) changes the behaviour on a pair when the two arms' verdicts are
+# YES and NO, or their C intervals do not overlap; otherwise level at one seed
+CONTRASTS = [("DlessIn", "DlessInNoDiag"), ("v4_pid", "v4_qn"), ("DlessInOrd", "DlessInOrd_notop")]
+
+
+def contrasts(res):
+    out = {}
+    for a, b in CONTRASTS:
+        for k in {k.split("|", 1)[1] for k in res["pairs"]}:
+            ra, rb = res["pairs"].get(f"{a}|{k}"), res["pairs"].get(f"{b}|{k}")
+            if ra and rb:
+                apart = ra["C_95"][0] > rb["C_95"][1] or rb["C_95"][0] > ra["C_95"][1]
+                out[f"{a} vs {b}|{k}"] = "changes" if {ra["verdict"], rb["verdict"]} == {"YES", "NO"} or apart else "level"
+    return out
+
+
 def main():
     js = json.load(open(os.path.join(DATA, "copy_collect.json")))
     z = np.load(os.path.join(DATA, "copy_reads.npz"))
@@ -87,16 +109,21 @@ def main():
                  "N_own_shape": float(np.var(own[0] - own[1])) if own[0] is not None and own[0].size else None,
                  # the copy slope: (q - t_H) regressed on (t_N@H - t_H); 1 a pure copy of N's shape, 0 none
                  "slope": float(np.polyfit(tn - t, q - t, 1)[0]),
-                 # separable only when the two truths differ in shape more than H's own zero-shot shape error
-                 "separable": bool(np.var(t - tn) > np.var(q - t)),
+                  # separable when the two truths' shape difference (its bootstrap 2.5% bound) exceeds the network's
+                 # in-distribution shape error on the trained neighbour's own pool (no use of the held-out prediction)
+                 "relabel_true_lo": boot_var_lo(t - tn),
                  "med_abs_log": float(np.median(np.abs(q - t))), "med_abs_delta": float(np.median(np.abs(np.exp(q - t) - 1)))}
+            r["separable"] = r["N_own_shape"] is not None and r["relabel_true_lo"] > r["N_own_shape"]
+            r["verdict"] = ("not separable" if not r["separable"] else "YES" if r["C_95"][0] > 1
+                            else "NO" if r["C_95"][1] < 1 else "partial")
             res["pairs"][f"{arm}|{n}_at_{h}"] = r
+    res["contrasts"] = contrasts(res)
     json.dump(res, open(os.path.join(DATA, "copy_test.json"), "w"), indent=1)
     figures(res, g)
     print("COPY_TEST " + json.dumps(res))
 
 
-COL = {"DlessIn": "C0", "DlessInNoDiag": "C1", "DlessInOrd": "C2", "DlessInOrd_notop": "C3", "v4_trial1262": "C4"}
+COL = {"DlessIn": "C0", "DlessInNoDiag": "C1", "DlessInOrd": "C2", "DlessInOrd_notop": "C3", "v4_trial1262": "C4", "v4_pid": "C5", "v4_qn": "C6"}
 
 
 def figures(res, g):
