@@ -56162,6 +56162,11 @@ entries:
       - 'one candidate is best or level on every axis: adopted, and the studies that depend on the target are rerun with it'
       - 'candidates win on different axes: the compartmentalised combination (per structure) is tested as its own arm before
         adoption'
+  owner:
+    agent: a231d80259adce7f9
+    state: working
+    since: '2026-11-28T19:33:37+00:00'
+    state_at: '2026-11-28T19:33:37+00:00'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
