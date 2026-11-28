@@ -58025,6 +58025,24 @@ entries:
       and D633; Fig. 19 layout <- D643; disk per run and free disk <- du -sm and df/lfs quota/eos quota of 2026-11-29 (cost_model.py
       RUN_MB, SITE_OF); Z+ng working point <- analysis/zng_uq/data/zng_curves.json and docs/results.tex (Suprio''s protocol
       our best Z+ng arm); 50 epochs <- D563'
+    fix_at: '2026-11-28T23:29:27+00:00'
+    fix: 'Third review (design recorded 2026-11-28T23:27). Check 14 is now met. Kept per run without predictions: Z+ng 42
+      MB, KIT 37 MB, catalog parent 43 MB. Per site: CC 7.1 + 2.6 GB of 15; lxplus 11.3 + 3.7 GB of 21.6; Jean Zay fswork
+      5.4 GB and about 10,500 of 32,139 inodes, with the new 20.7 GB cell cache and zero-shot predictions on fsn1 (400 TB).
+      The fsn1 space holds the cache even if each arm built its own. Wall about 28 h, an estimate re-read from site pick.
+      Every check in my last two reviews still holds. A new change fails: Suprio''s target (A2) now also runs on the KIT cells,
+      through the crossed antenna (e+e- -> q qbar + n g, branch antenna-cross 54bd56ff3). (1) Its source is ''the main session''s
+      narrowing 2026-11-29''. The main session makes no design of its own (FA CLAUDE.md), and your own hand-off records ''crossing
+      to e+e- -> q qbar g is his call''. Joaquin''s specification (backups/suprio_target/joaquin_2026-11-28.txt) defines R
+      for q qbar -> Z + n g. Applied literally (s_ij = 2|p_i.p_j| on the outgoing q qbar line) it does give the standard e+e-
+      -> q qbar g antenna. Fix: either record that the crossing is that literal evaluation of his formula, a choice with one
+      correct answer, and source it in sources (not to the main session), or keep A2''s KIT cells waiting on Joaquin as the
+      previous design did. (2) The crossed code is on an unmerged branch with no repo-reviewer pass. Its launch path (A2 on
+      the KIT setup) is not in the D395 smoke list, which instead lists ''Suprio''s target on the catalog cell'', a cell that
+      waits on Joaquin. Fix: put A2 on KIT in the smoke list in place of the catalog-cell smoke, and require repo-review and
+      the merge into trunk before any A2 KIT job. If you take the ''wait on Joaquin'' option in (1), drop the A2 KIT cells
+      from this batch''s runs, cost and layout. Searched this round: site decisions D645 and later (none), the design''s text
+      for ''cross'', ''repo-reviewer'' and ''D395 smoke'', git branch --contains 54bd56ff3 (antenna-cross only).'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
