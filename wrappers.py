@@ -654,7 +654,7 @@ class AmplitudeLLoCaWrapper(nn.Module):
         m ~ 1e-4 sqrt(s_hat)); ``mean``/``scale``: the column's statistics over the massive train particles
         (experiment: dimless_mass_stats, frozen with the data stats; scale 1 when the table is not standardized)."""
         self.dimless_mass = True
-        self._dm_col = int(mass_col)
+        self._dm_col = None if mass_col is None else int(mass_col)
         self._dm_mean, self._dm_scale, self._dm_massless = float(mean), float(scale), float(massless_value)
         self.register_buffer("_dm_log10m", torch.as_tensor(raw_log10m, dtype=torch.float32), persistent=False)
         self.register_buffer("_dm_massive", torch.as_tensor(massive, dtype=torch.bool), persistent=False)
@@ -666,6 +666,8 @@ class AmplitudeLLoCaWrapper(nn.Module):
 
     def _apply_dimless_mass(self, raw_props, particle_type_indices, ptr, order_labels):
         """(raw_props with the mass column per event, order_labels without the log10 sqrt(s_hat) column)"""
+        if self._dm_col is None:              # the mass column dropped (data.drop_properties): only take lrs off
+            return raw_props, order_labels[:, :-1]
         lrs = order_labels[:, -1].repeat_interleave(ptr[1:] - ptr[:-1], dim=0)          # (N_total,)
         col = (self._dm_log10m[particle_type_indices] - lrs - self._dm_mean) / self._dm_scale
         col = torch.where(self._dm_massive[particle_type_indices], col, torch.full_like(col, self._dm_massless))

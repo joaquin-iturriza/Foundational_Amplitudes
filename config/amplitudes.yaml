@@ -95,6 +95,8 @@ data:
                            # generator's (u,d,s,c,e,mu massless), so generation is the only
                            # thing separating d from s and u from c; same-generation pairs
                            # (ud, cs) exchange a W, cross-generation ones (us) do not.
+ drop_properties: []       # built property columns removed by name or prefix* (plan qn_embedding ablation), e.g. [baryon_number, spin_is_*]
+ species_onehot: false     # every column but the mass ones replaced by a per-species token, through the same encoder
  prop_is_massless: true    # explicit "exactly massless" flag + neutralise mass sentinel
  standardize_props: true   # z-score the continuous property columns
  # Replace the frozen log10_mass_gev table column with each particle's on-shell mass
