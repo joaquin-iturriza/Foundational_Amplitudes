@@ -53176,6 +53176,34 @@ entries:
       16384; factor 3 <- a measured spread: 3x outside B_crit reaches batch 2048 or 32768, where hours to -2.08 rise 1.63-1.73x
       the best (par:cbs_scan); h=0.1 <- a measured spread: below the first reads'' turning points A/Q = 0.17-0.42 (data/pretrain_update_bdl.json),
       symmetric so the cubic term cancels; budget: ~1.9 h + 0.3 h smoke = 2.2 GPU-h, inside D560/D532''s 100 GPU-h (D536)'
+    fix_at: '2026-11-28T20:01:32+00:00'
+    fix: '(1) Measure not shown valid at its step, curvature reads (check 2, 4): curv_h=0.1 takes its source from the turning
+      points A/Q = 0.17-0.42 of the old momentum-0 reads, whose _update_map clipped g_b to norm 5 and, for Muon, normalised
+      it by newton_schulz. The new direction d = P g_b (_precond_map) is linear and leaves the clip out (''a common factor,
+      left out''), while v_hat and the Muon momentum_buffer (buf = 0.95 buf + g, optim/muon.py l.118) are built from clipped
+      gradients and the clip binds on 98.8% of steps (pre-clip norm median 21, rising 10 to 58). So |h d| relative to the
+      real step is uncontrolled and step-dependent: the AdamW part alone is about 4-12x the old step, putting h=0.1 at or
+      past those turning points, where the symmetric difference no longer gives 1/2 d.H d. Fix: apply the training clip factor
+      to g_b in the curvature direction as _update_map does (or normalise d to the real update''s norm), and add a quadratic
+      check: Q at h and h/2 at a few reads (e.g. the 4 brute steps), with the rule fixed before the run (a window whose two
+      Q disagree beyond the read-to-read spread is listed apart). (2) No outlier rule for the curvature reads, fixed before
+      the data (check 4): precond_read.py averages Q(b) over a window with no exploding-read filter, while the control run
+      FA-ccin2p3-3e856594 had exploding reads (|dL| or |A| up to 1e10) in 5 of 13 windows and its one fitted B_dL was set
+      by one. Fix: carry dl_read.py''s rule (max(|dL|,|A|) > 100x the median read flagged, the window listed apart; C<=0 windows
+      listed and counted) into precond_read.py with a selfcheck case, and say in the outcome that a crossing window listed
+      apart counts as ''no value'' at that target. (3) Wall-time target without a source (check 15): 1.9 h is not derived.
+      The control took 1.67 h with one dL evaluation per update read; this arm adds four (P and E directions at +h and -h),
+      the same count as the update_scales rerun the dead end costed at 3.3 GPU-h, plus an SVD of every Muon matrix and K+1
+      P-maps every 10 steps. Fix: derive the target from the control''s per-read times in its log and confirm it on the smoke''s
+      read times before sizing the full run''s --time. (4) Minor, fix with the above: the factor-2 source (trial bootstrap
+      2058-5263 at -2.08) sits in analysis/critical_batch/data/cbs_readout.json, modified but uncommitted on trunk: commit
+      it with cbs_read.py @bbc93ca72 named. P is built from momentum_buffer while Muon steps on the Nesterov m = g + 0.95
+      buf: state that P M = newton_schulz(M) holds for buf, not the stepped m, or use m. Checks that hold: one change against
+      the same-arm same-seed control (only precond=true, curv_h=0.1 differ, job_catalog_v3_short.sh l.449); HETEROSC; the
+      scan''s preprocessing kept because B_crit was measured on it; one seed as the control; outcome thresholds factor 2 /
+      3 sourced from the scan''s bootstrap and hours; no repeat (searched results.tex for noise scale, precondition, B_noise,
+      Hessian, curvature, momentum-aware, Muon; plan dead ends and findings; decisions D532, D560, D563, D623): the preconditioned
+      metric and curvature are untested, the prior names all earlier work.'
   step_waits:
     '5': design-reviewer a624bcdcffefefeee and repo-reviewer a19d018fbff10331e
   targets:
