@@ -53557,7 +53557,7 @@ entries:
     decision: D605
   owner:
     agent: a7580c28f015ad776
-    state: working
+    state: closed
     since: '2026-11-26T03:33:13+00:00'
     state_at: '2026-11-28T18:03:40.107000+00:00'
     context: 217490
@@ -54176,30 +54176,28 @@ entries:
     start: '2026-11-28T18:04:41+00:00'
     at: '2026-11-28T18:04:41+00:00'
   handoff:
-    state: 'CC /sps/lpnhe from 99% full (6.9 GiB free) to 34.5 GiB free on 2026-11-25. Freed: D550 debris 5.85 GiB (FA-ccin2p3-67887dff:
-      memmap format-2 keys 4.01, smokes 1.74, scratch dirs 0.10); no-ask frees 8.1 GiB (FA-ccin2p3-9cf1ce5d: lhe_queue gc
-      manifests gzipped 6868->297 MiB, D208 gc --parts 1.14 GB from hd_test_measured, D136 events 0.94 GB; runs/zz_smoke already
-      empty); D556 superseded fine-tune models 15.01 GiB (FA-ccin2p3-170b2eff: zz_catft, zz_catft_lowloss2, zz_catft_lowloss3,
-      432 files). Joaquin''s cache question answered from that job''s read: every cache is read, nothing deleted: memmap 522bb4e8
-      16.79 GiB catalog_v4 (all 1153 train pools of in-use recipes, 14 logs in 14 days), 99c164da 14.46 GiB Daniel''s catalog
-      (used today by llm_compare), b39fc80c 1.50 GiB Daniel''s held-out (0.7 d ago); amp_data_cache 58.73 GiB, 44,069 files,
-      all touched within 14 days. Kept by Joaquin''s yes to my list: model files under D149/D133 (prune tool finds 0 GB: trim_plan.tsv
-      of 2026-10-23 marks newer families open), zz_catft_sep/emafix/refit_emafix, zz_v4_* predictions 27.7 GiB, runs_from_lxplus
-      24.9 GB. Left: the results.tex write-up and plan done (next 5).'
-    decisions: 'Joaquin''s: D542, D550 (debris), D556 (yes to the list: delete the 15.1 GiB, the cache question; D557 is a
-      duplicate recorded by plan answer), D149/D133, D147, D208, D136, D122, D19. Mine: report apparent size (matches df);
-      keep checkout-root .out logs (committed analyses parse them; deviation from D550''s words); gzip, not delete, the lhe
-      gc manifests (nothing reads them, lossless); in-use recipes for caches = 14-day run/sweep configs plus whole-word or
-      family-glob names in the full plan.yaml records of not-done entries (errs towards keeping: 545 of 632 recipes); 14-day
-      recency window for caches (D147''s ''last days'', the inventory''s census window).'
-    ruled_out: 'long reads on CC''s login node (D544); a site run rm (permission check); deleting job .out logs; the in-use
-      list from plan show text (missed 14 recipes, dead end); stashing others'' files to sync (raced live writers: use site
-      sync --allow-dirty, which sends only commits)'
-    running: none
-    files: scripts/job_disk_inventory.sh, scripts/job_delete_debris.sh, scripts/job_storage_frees.sh, scripts/job_ccdisk_d556.sh,
-      tools/delete_debris.py, analysis/storage/{model_groups,cache_readers,cache_census,free_space}.py, tests/test_delete_debris.py,
-      tests/test_cache_readers.py; CC SCRATCH/zz_cc_disk/ (deleted*.tsv, cache_readers.txt, census_d556.tsv, free_manifest_*.tsv)
-    written: '2026-11-25T02:19:45+00:00'
+    state: '2026-11-28: CC /sps/lpnhe 99%, 6.6 GiB free before the D605 deletion. Fix merged (trunk 694fe5d65, branch cc-disk-preds,
+      worktree worktrees/wt-ccdisk-preds still to remove with scripts/remove_worktree.sh): tools/delete_debris.py --classes
+      preds deletes $SCRATCH/zz_v4_short_*/zz_v4_long_* dirs with no file newer than 7 days that no open plan entry (whole
+      record, arm-family globs; whole-class globs ignored) and no live job names; run after every CC prune pass by scripts/prune_site.sh;
+      tests/test_delete_debris.py 5 passed; repo-reviewer PASS at 202068c97, design PASS. Dry run ccj_fcf9f63352a7: 194 dirs,
+      96 listed 13.57 GiB, 98 kept as named by open entries (scratchpad kept.txt). Deletion ccj_a88b95e2bac7 submitted at
+      1531ca825 (manifest SCRATCH/zz_cc_disk/deleted_preds.tsv, df lines in its output); its read goes to a detached reader
+      (preds_delete) that posts DONE: report df before/after and GiB to the main session. Then step 6 (D606 re-scan), step
+      5 (other sites), step 2 (write-up, plan done). E9422/E9431/E9442/E9446 acked on 2026-11-26.'
+    decisions: 'Joaquin''s: D605 (delete the zz_v4 prediction dirs), D606 (re-scan for other remakeable outputs), D550, D556,
+      D19, D147, D136, D208. Mine: 7-day staleness for preds (2026-11-25 inventory: none written in 7 days); keep any dir
+      whose arm an open entry names (the coordinator''s narrowing; errs toward keeping 98 of 194: re-check in step 6 whether
+      those entries read the prediction dirs); merged only reviewed commits; site run --job for CC CPU jobs (site submit''s
+      placement guard had no CC quota and the data is only on CC); --allow-stale to read a job run at an older checkout'
+    ruled_out: 'local count of the keep rule against plan.yaml (the plan-files hook refuses python and cp on plan files: use
+      a CC dry run); site run without --quote (unquoted args: $SCRATCH empty, bash -c broken); deleting llm_compare''s runs
+      (open entry''s results); moving runs_from_lxplus to lxplus (EOS ~24 GB logical free on 2026-11-26)'
+    running: ccj_a88b95e2bac7 (CC CPU job, D605 preds deletion)
+    files: 'tools/delete_debris.py, scripts/prune_site.sh, scripts/job_delete_debris.sh, tests/test_delete_debris.py, analysis/storage/*,
+      scripts/job_disk_inventory.sh; CC SCRATCH/zz_cc_disk/{listed_preds.tsv (dry run lists nothing to manifest: dry-run still
+      writes rows), deleted_preds.tsv}; scratchpad dry_read.out, kept.txt'
+    written: '2026-11-28T18:06:13+00:00'
   step_why:
     2:
       feeds: the entry's write-up and close
