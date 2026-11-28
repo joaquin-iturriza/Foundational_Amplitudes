@@ -58221,6 +58221,19 @@ entries:
       and D633; Fig. 19 layout <- D643; disk per run and free disk <- du -sm and df/lfs quota/eos quota of 2026-11-29 (cost_model.py
       RUN_MB, SITE_OF); Z+ng working point <- analysis/zng_uq/data/zng_curves.json and docs/results.tex (Suprio''s protocol
       our best Z+ng arm); 50 epochs <- D563'
+    passed_at: '2026-11-28T23:32:07+00:00'
+    reviewer: 'Fourth review (design 2026-11-28T23:30), after three FIX rounds. Fine-tunes at 1e3/1e4 events for 50 epochs
+      (D563) are priced at 0.25 h and re-read from the smokes. Z+ng runs at Suprio''s protocol: zng_curves.json shows from
+      scratch n=3, 4 passing the curve test and n=1, 2 failing; the control is checked first on the n<=3 parent. One batch
+      per setting, with the control searched first at any new batch. Disk fits per site from du/df of 2026-11-29: CC 9.7 of
+      15 GB, lxplus 15 of 21.6 GB, Jean Zay about 10,500 of 32,139 inodes, the cache on fsn1. Suprio''s target on KIT is the
+      literal evaluation of his R (s_ij = 2|p_i.p_j|) sourced to his text, with a smoke on KIT u ubar g and no such job before
+      antenna-cross is reviewed and merged; tests/test_antenna_target.py prints OK on the branch (I ran it). Check 2: sec:kit-emis
+      median |Delta| in the u ubar g core 2.11e-3 vs 7.62e-3, deepest bins 0.028-0.415 vs 1.0. Check 3: seeds 43-45 for every
+      arm, the spread measured by them, all-three-below chance 1/20 per read and 1/400 on two reads. Searched: docs/results.tex
+      for Suprio, antenna, Z+ng, zng_uq, curve test, seed spread, dimensionless, GeV, Fig. 19, asymptotic factor, Breit-Wigner;
+      site decisions D623 onward; plan show critical_batch. Cost 845 GPU-h base, about 907 expected; above 100 GPU-h it needs
+      Joaquin''s go, and no GPU job before critical_batch''s protocol (D623).'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
