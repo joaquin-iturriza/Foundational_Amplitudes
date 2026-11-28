@@ -1817,8 +1817,9 @@ class BaseExperiment:
                 alpha = (sum(float((a.double() * b).sum()) for a, b in zip(mean, pm))
                          / sum(float(a.double().square().sum()) for a in mean))
                 rec["E_alpha"], rec["clip_factor"] = alpha, c
-                # the quadratic check (every 4th read): the pair also at h/2, Q(h/2) against Q(h)
-                hs = (h, -h, h / 2, -h / 2) if step % (4 * int(bs.get("update_every", 50))) == 0 else (h, -h)
+                # the quadratic check (every 4th read, the 2nd of each 4 so a 40-step smoke holds one): the pair also
+                # at h/2, Q(h/2) against Q(h)
+                hs = (h, -h, h / 2, -h / 2) if (step // int(bs.get("update_every", 50))) % 4 == 2 else (h, -h)
                 for pre, umap in (("P_", pmap), ("E_", lambda g, s: [alpha * x.double() for x in g])):
                     rec.update(self._noise_update(upd, sets, n / kk, dl=(base, chunk_losses), scales=hs,
                                                   umap=umap, prefix=pre))
