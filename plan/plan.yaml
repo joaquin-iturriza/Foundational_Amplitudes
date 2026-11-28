@@ -56160,6 +56160,38 @@ entries:
       so 1e-6 is five decades above it; 1e-3 <- measured spread: the local test pools'' bb/dd median ratios scatter 1-2% around
       the prediction while c0_d is analytic, 1e-3 is far looser than float64 noise; 5% above 200 GeV <- measured spread: the
       local test read is 1-2% off the prediction above 200 GeV'
+    fix_at: '2026-11-28T19:49:47+00:00'
+    fix: '(1, checks 0 and 15: the job cannot run as designed) The MadLoop standalones the design fixes (''the MadLoop standalones
+      and cards of their generation'') do not exist on CC: /sps/lpnhe/jiturrizaramirez01/mg5amcnlo (mg5_pipeline_final.WORK_DIR
+      there) has ee_ttbar_virt_standalone and ee_uu_virt_standalone but no ee_dd_virt_standalone or ee_bb_virt_standalone
+      (read 2026-11-28 with site run ls). tools/nlo_virtual_pipeline.py --born-of only loads a standalone (virt_evaluator
+      -> find_p0 raises FileNotFoundError) and never builds one. Fix: build and certify both in the job first (nlo_virtual_pipeline.py
+      ee_dd --build --certify, the same for ee_bb), and change ''fixed'' to say the evaluator is rebuilt at the current commit,
+      not the build used at generation (6418bd14); the 1e-6 reproduction then tests that rebuild. (2, check 15) No wall-time
+      target and no rate: the job is about 120k serial MadLoop evaluations (50k+5k+5k rows per pool, two pools) plus two standalone
+      builds under site_python''s 3600 s CPU-job limit, and no s/event for this evaluator has been measured (loop_born_events_cc.json
+      has none). The LDC readout, one base64 JSON line of every array, has not been shown written by this REMOTE script. Fix:
+      a CPU dry run of the exact script on one test pool (the builds plus --born-of) that prints the LDC line and the sec_per_event
+      that born_of_pool now reports; then size the limit from that rate and record the target with plan target. (3, Joaquin''s
+      ''parallelize what can be parallelized'', 2026-11-28) The six pool files run one after another in one loop, but they
+      do not depend on each other once the two standalones are built. The earlier job scripts/job_v4_loop_born.sh ran one
+      subprocess per pool on 17 CPUs. Fix: run the files as concurrent subprocesses on a multi-CPU job after the builds, or
+      state from the measured rate why one serial job finishes as early. Watch for virt_evaluator rewriting the shared standalone''s
+      param_card (restore_stale_card, massive_beam_params) when several processes start at once on one process: start them
+      one after another, or show that the rewrite is identical every time. (4, the ''read-only'' claim) With every row evaluated
+      and reproduced, born_of_pool writes <pool>.born.npy and <pool>.born.npy.json next to each pool, in DATA_DIR and in the
+      train cache /sps/lpnhe/jiturrizaramirez01/tmp/amp_data_cache (data.target_over_born reads them), and it rewrites the
+      standalone''s card. State these writes in the design (they are wanted, the sidecar is the per-event Born) or turn them
+      off. (5, checks 4 and 5) The 1e-3 bar on c0_d cites the 1-2% scatter of the bb/dd ratio. That is another quantity, and
+      it does not give 1e-3. The measured spread for this exact quantity exists: par:vob_pools gives V/B on e+e- -> u u~ as
+      the constant C_F(pi^2-8) with relative std 1.91e-12, and par:loop_target_def says the same. Cite it as the source of
+      the bar, and add par:vob_pools to ''prior'', which omits it. Searched: ladder_nlo_hists, ee_dd_nlo, ee_bb_nlo, born_of_pool/born-of,
+      v4_loop_born_events, loop_target_def, vob_pools, C_F(pi^2-8), ''ladder'', ''bb_nlo'' and ''b b~'' in site decisions.
+      Checks that hold: the measure moves, confirmed on analysis/transfer/data/ladder_nlo_hists.npz (4489 of 5000 test events
+      matched with |dcos| 3.3e-16; median bb/dd 28.58 against a prediction of 27.21 at 25-60 GeV, 84.1 against 83.22 at 500-1000
+      GeV; ratio over prediction falls from 1.059 to 1.011; the dd pool is cut at |cos theta|<0.9 (max 0.89993) and the bb
+      pool is not (max 0.99996)); seeds are not needed (deterministic); no training, HP or label issue; disk is fine (/sps/lpnhe
+      has 25G free).'
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
