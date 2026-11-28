@@ -57154,9 +57154,9 @@ entries:
       - 'FIX on a point of method, not of mechanics: Joaquin is asked with the reviewer''s points'
   owner:
     agent: ae90382808ab8ecc6
-    state: stopped
+    state: working
     since: '2026-11-28T19:32:43+00:00'
-    state_at: '2026-11-28T20:26:24.062000+00:00'
+    state_at: '2026-11-28T20:33:28.320000+00:00'
     context: 277454
     context_at: '2026-11-28T20:35:19+00:00'
   designs:
@@ -58396,12 +58396,10 @@ entries:
       - 'the swapped arm also copies: the copy is the network''s general behaviour'
       - 'it does not: the direction matters, reported with step 1'
   owner:
-    agent: a8559a3a5a0621a38
-    state: closed
-    since: '2026-11-28T19:34:40+00:00'
-    state_at: '2026-11-28T19:34:40+00:00'
-    context: 278922
-    context_at: '2026-11-28T20:28:57+00:00'
+    agent: af7e0f73bc6949f88
+    state: working
+    since: '2026-11-28T20:35:23.560000+00:00'
+    state_at: '2026-11-28T20:35:23.560000+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
