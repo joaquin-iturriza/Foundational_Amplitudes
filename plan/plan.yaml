@@ -56282,6 +56282,13 @@ entries:
       five decades below; 1e-3 <- measured spread of this quantity: V/B on ee->uu has relative std 1.91e-12 (par:vob_pools),
       so 1e-3 is a loose bar; 5% above 200 GeV <- measured spread: the local test read of the bb/dd ratio is 1-2% off the
       prediction above 200 GeV'
+  targets:
+  - batch: madloop_reread
+    wall_h: 0.25
+    jobs: 1
+    units: null
+    start: '2026-11-28T19:55:33+00:00'
+    at: '2026-11-28T19:55:33+00:00'
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
