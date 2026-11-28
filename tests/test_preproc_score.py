@@ -20,6 +20,15 @@ def test_measures_and_aggregate():
     assert out["X"]["H2"]["n_classes"] == 1
     assert out["X"]["H2"]["classes"]["a"]["lnmed"] == 3.0     # seed medians 2 and 4, their median 3
     assert "H1" not in out["X"]
+    assert out["X"]["H2"]["classes_not_in_every_seed"] == ["b"]
+    # a seed with no read of an axis the other seed has fails, never an arm with fewer seeds in silence
+    pd["s3"] = {"H1": {"a1": {"lnmed": 1.0, "relmed": 1, "mse": 1}}}
+    try:
+        score.aggregate_zs(pd, {"X": ["s1", "s3"]}, cls)
+    except SystemExit:
+        pass
+    else:
+        raise AssertionError("a seed missing H2 was not refused")
 
 
 if __name__ == "__main__":

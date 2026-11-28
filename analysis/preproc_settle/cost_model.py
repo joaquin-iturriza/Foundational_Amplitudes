@@ -97,9 +97,10 @@ _SUB = {"zng_p1": "sp_p1", "zng_p2": "sp_p2", "zng_p3": "sp_p3", "zng_ft": "ft_s
         "loop_ft": "ft_small", "h5_ft": "ft_small"}
 WP = [(n, st, a, per, _SUB.get(k, k)) for n, st, a, per, k in FULL if st != "search"] + \
     [("L-GATr-slim Z+ng n<=3 parent, A0 search", "search", 1, S, "sp_p3")]
-# Suprio's R: q qbar -> Z + n g and, crossed, e+e- -> q qbar + n g (data.target_physics_antenna, the main session's
-# narrowing 2026-11-29), so A2 runs on Z+ng and KIT from scratch; the catalog cell (classes without a q qbar line), the
-# KIT fine-tunes from its parents and t tbar (no gluon, massive quarks) do not run it: WP_NOW drops A2 there
+# Suprio's R, evaluated literally on the one massless q qbar line his formula is written on (his text,
+# backups/suprio_target/joaquin_2026-11-28.txt; design passed 2026-11-28T23:30): q qbar -> Z + n g and e+e- -> q qbar + n g,
+# so A2 runs on Z+ng and KIT from scratch; the catalog cell (classes without such a line), the KIT fine-tunes from its
+# parents and t tbar (massive quarks, no gluon) wait on Joaquin's answer to preproc_settle's open question: WP_NOW drops A2 there
 _A2_HELD = ("catalog", "t tbar", "KIT fine-tuned")
 WP_NOW = [(n, st, a - 1, per, k) if n.startswith(_A2_HELD) else (n, st, a, per, k) for n, st, a, per, k in WP]
 WP_CELLS = {"kit_uugg": 2 * 7, "cat": 10, "tt_tree": 7, "sp_p3": 9 + 1}  # arm x setting cells, KIT per process

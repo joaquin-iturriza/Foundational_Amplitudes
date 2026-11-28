@@ -16,9 +16,11 @@ mixture_ab.class_of); per axis: the median over its classes; an arm with several
         <run dir>: a run with evaluation.save_predictions; sigma_stage/preds_test.npz (a HETEROSC run's final model,
         D276) before preds_test.npz
     python analysis/preproc_settle/score.py fig19 <tag> <x arm> <y arm> [--measure lnmed|mse]
-        -> figs/fig19_<tag>_<x>_<y>.{png,pdf}: per held-out class, y arm's zero-shot measure against x arm's, coloured
-        held out within the pretrained multiplicities and energies (H1, H2, H3, H6, H7c), 2 -> 5 (H2p5), above the
-        pretrained energies (H7E), dashed y = x (D643's layout)
+        -> figs/fig19_<tag>_<x>_<y>.{png,pdf}: per held-out probe (median over seeds), y arm's zero-shot measure against
+        x arm's, coloured held out within the pretrained multiplicities and energies (every axis but H2p5, H7E), 2 -> 5
+        (H2p5), above the pretrained energies (H7E), dashed y = x: D643's layout through paper_sec3_figs.scatter_ax
+        Seeds or classes missing are listed (zs) or fail the read (a seed without an axis; ft: a seed without
+        preds_test.npz); fine-tunes carry the wrong-sign share beside |ln ratio|, which reads the magnitude.
 """
 import json, os, sys
 
@@ -29,7 +31,6 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT)
 DATA, FIGS = os.path.join(HERE, "data"), os.path.join(HERE, "figs")
 AXES = ("H1", "H2", "H2p5", "H3", "H5", "H6", "H7E", "H7c")
-GROUPS = (("within", ("H1", "H2", "H3", "H6", "H7c")), ("2to5", ("H2p5",)), ("energy", ("H7E",)))
 
 MEASURES = '''
 import numpy as np
@@ -44,11 +45,15 @@ import glob, json, os, sys
 axes = json.loads(sys.argv[1])
 out = {}
 for d in json.loads(sys.argv[2]):
-    o = out[d] = {}
+    o = out[d] = {"_skipped": {}, "_missing_axes": []}
     for ax in axes:
-        for f in sorted(glob.glob(os.path.join(d, ax, "*.npz"))):
+        fs = sorted(glob.glob(os.path.join(d, ax, "*.npz")))
+        if not fs:
+            o["_missing_axes"].append(ax)
+        for f in fs:
             z = np.load(f)
-            if z["q"].size == 0:           # a parent without a prediction for a new process (zero_shot_parent)
+            if z["q"].size == 0:           # a parent without a prediction for a new process (zero_shot_parent): counted
+                o["_skipped"].setdefault(ax, []).append(os.path.basename(f)[:-4])
                 continue
             keep = ~z["at_floor"].astype(bool) if z["at_floor"].size else np.ones(z["t"].size, bool)
             m = measures(z["q"][keep].astype(np.float64) - z["t"][keep].astype(np.float64))
@@ -67,12 +72,19 @@ for d in json.loads(sys.argv[1]):
         out[d] = {"missing": True}
         continue
     z = np.load(f)
-    t, p = np.abs(z["raw_truth"].reshape(-1).astype(np.float64)), np.abs(z["raw_pred"].reshape(-1).astype(np.float64))
+    ts, ps_ = z["raw_truth"].reshape(-1).astype(np.float64), z["raw_pred"].reshape(-1).astype(np.float64)
+    t, p = np.abs(ts), np.abs(ps_)
     pid, names = z["process_id"].reshape(-1), [str(x) for x in z["names"]]
+    # the sign: a sign-head run's own [pred, true] > 0 (experiment.py preds_<split>.npz "sign"), else the signs of the
+    # raw values; |ln ratio| reads the magnitude, so the wrong-sign share goes beside it on every process
+    sg = z["sign"].astype(bool) if "sign" in z.files else np.stack([ps_ > 0, ts > 0], 1)
     ok = (t > 0) & (p > 0)
-    out[d] = {"file": f, "procs": {names[i]: dict(measures(np.log(p[(pid == i) & ok]) - np.log(t[(pid == i) & ok])),
-                                                  nonpositive=int(((pid == i) & ~ok).sum()))
-                                   for i in sorted(set(pid.tolist()))}}
+    procs = {}
+    for i in sorted(set(pid.tolist())):
+        m = pid == i
+        procs[names[i]] = dict(measures(np.log(p[m & ok]) - np.log(t[m & ok])), nonpositive=int((m & ~ok).sum()),
+                               neg_truth_share=float(np.mean(~sg[m, 1])), wrong_sign=float(np.mean(sg[m, 0] != sg[m, 1])))
+    out[d] = {"file": f, "procs": procs}
 print("PSFT " + json.dumps(out))
 '''
 
@@ -102,11 +114,17 @@ def aggregate_zs(per_dir, arms, cls):
                 for probe, m in per_dir.get(d, {}).get(ax, {}).items():
                     by.setdefault(cls(probe), []).append(m)
                 per_seed.append({c: {k: _med([m[k] for m in ms]) for k in ("lnmed", "relmed", "mse")} for c, ms in by.items()})
-            common = set.intersection(*(set(s) for s in per_seed)) if per_seed and all(per_seed) else set()
-            if not common:
+            if not any(per_seed):
                 continue
+            # a seed without this axis or a class fails the read: listed, never dropped in silence
+            miss = [d for d, s in zip(dirs, per_seed) if not s]
+            if miss:
+                raise SystemExit(f"score zs: arm {arm} has no {ax} reads in {miss}")
+            common = set.intersection(*(set(s) for s in per_seed))
+            lost = sorted(set.union(*(set(s) for s in per_seed)) - common)
             classes = {c: {k: _med([s[c][k] for s in per_seed]) for k in ("lnmed", "relmed", "mse")} for c in sorted(common)}
-            o[ax] = {"n_classes": len(classes), "classes": classes,
+            o[ax] = {"n_classes": len(classes), "classes": classes, "classes_not_in_every_seed": lost,
+                     "skipped_probes": {d: per_dir.get(d, {}).get("_skipped", {}).get(ax, []) for d in dirs},
                      "axis": {k: _med([v[k] for v in classes.values()]) for k in ("lnmed", "relmed", "mse")}}
     return out
 
@@ -133,8 +151,15 @@ def ft(tag, specs):
     raw = site_python(REMOTE_FT, ["'" + json.dumps(dirs) + "'"], "PSFT", timeout=3000)
     agg = {}
     for arm, ds in arms.items():
-        procs = set.intersection(*(set(raw[d].get("procs", {})) for d in ds))
-        agg[arm] = {p: {k: _med([raw[d]["procs"][p][k] for d in ds]) for k in ("lnmed", "relmed", "mse")} for p in sorted(procs)}
+        miss = [d for d in ds if raw[d].get("missing")]
+        if miss:   # a seed without predictions fails the read: never an arm with fewer seeds in silence
+            raise SystemExit(f"score ft: arm {arm}: no preds_test.npz in {miss}")
+        procs = set.intersection(*(set(raw[d]["procs"]) for d in ds))
+        lost = sorted(set.union(*(set(raw[d]["procs"]) for d in ds)) - procs)
+        agg[arm] = {p: {k: _med([raw[d]["procs"][p][k] for d in ds]) for k in ("lnmed", "relmed", "mse", "wrong_sign")}
+                    for p in sorted(procs)}
+        if lost:
+            agg[arm]["_procs_not_in_every_seed"] = lost
     res = {"arms": arms, "per_dir": raw, "agg": agg}
     f = os.path.join(DATA, f"score_ft_{tag}.json")
     json.dump(res, open(f, "w"), indent=0)
@@ -143,30 +168,35 @@ def ft(tag, specs):
 
 
 def fig19(tag, xa, ya, measure="lnmed"):
+    """D643's layout as analysis/catalog_v4/paper_sec3_figs.target() draws it: one point per held-out probe (the
+    median over seeds), every axis but 2 -> 5 and the energy probes in one group, through its scatter_ax."""
     import plot_style as ps
-    r = json.load(open(os.path.join(DATA, f"score_zs_{tag}.json")))["agg"]
+    sys.path.insert(0, os.path.join(ROOT, "analysis", "catalog_v4"))
+    from paper_sec3_figs import scatter_ax
+    r = json.load(open(os.path.join(DATA, f"score_zs_{tag}.json")))
+    pd, arms = r["per_dir"], r["arms"]
+
+    def probes(arm, ax):
+        per = [pd[d].get(ax, {}) for d in arms[arm]]
+        common = set.intersection(*(set(x) for x in per)) if per else set()
+        return {p: float(np.median([x[p][measure] for x in per])) for p in common}
     lab = {"lnmed": r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
            "mse": r"MSE$(\ln|\mathcal{M}|^2)$"}[measure]
-    style = {"within": (ps.C.blue, "o", "within"), "2to5": (ps.C.orange, "^", r"$2\to5$"),
-             "energy": (ps.C.green, "s", r"$\sqrt{\hat s}>6$ TeV")}
-    fig, ax = ps.figure()
-    lo, hi = np.inf, 0.0
-    for g, axes in GROUPS:
+    groups = []
+    for grp, gl in ((None, "held out, multiplicity\nand energy as pretrained"),
+                    ("H2p5", "held out, $2\\to5$\n(pretrained $\\leq2\\to4$)"),
+                    ("H7E", "held out, $6\\!-\\!20$ TeV\n(pretrained $\\leq6$ TeV)")):
         xs, ys = [], []
-        for a in axes:
-            cx, cy = r[xa].get(a, {}).get("classes", {}), r[ya].get(a, {}).get("classes", {})
-            for c in sorted(set(cx) & set(cy)):
-                xs.append(cx[c][measure]); ys.append(cy[c][measure])
-        if not xs:
-            continue
-        col, mk, gl = style[g]
-        ax.plot(xs, ys, mk, mfc="none", color=col, label=gl)
-        lo, hi = min(lo, min(xs), min(ys)), max(hi, max(xs), max(ys))
-    ax.plot([lo, hi], [lo, hi], ls="--", color=ps.C.grey, label="$y=x$")
-    ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlabel(f"{lab}, {xa}"); ax.set_ylabel(f"{lab}, {ya}")
-    ps.legend(ax, "upper left")
-    ps.make_room(ax, max_growth=4)
+        for a in AXES:
+            if (a if a in ("H2p5", "H7E") else None) != grp:
+                continue
+            px, py = probes(xa, a), probes(ya, a)
+            for p in sorted(set(px) & set(py)):
+                xs.append(px[p]); ys.append(py[p])
+        groups.append((gl, np.array(xs), np.array(ys)))
+    fig, ax = ps.figure()
+    scatter_ax(ax, [g for g in groups if len(g[1])], f"zero-shot {lab},\n{xa}", f"zero-shot {lab},\n{ya}",
+               f"fig19_{tag}", legend="upper left")
     return ps.save(fig, os.path.join(FIGS, f"fig19_{tag}_{xa}_{ya}" + ("" if measure == "lnmed" else f"_{measure}")))
 
 
