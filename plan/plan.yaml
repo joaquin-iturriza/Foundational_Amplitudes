@@ -54175,6 +54175,16 @@ entries:
       x5, v4_het_ws_step3198_continue_optstate x3, v4_mse_warmsx_k533/k1066/k2132, v4_mse_cont_k*, v4_dimensionless_muon;
       named in held entries'' records, e.g. plan.yaml lines 6834, 273); df 6709 MiB free. Deletion ccj_a88b95e2bac7 submitted
       at 1531ca825 (DEBRIS_MANIFEST=deleted_preds.tsv). Kept list: scratchpad kept.txt'
+  - at: '2026-11-28T18:22:48+00:00'
+    text: '2026-11-28 D605 deletion done by the 19:00 CC prune pass (ccj_61fcd80175d2, slurm 65064414, prune_site.sh''s preds
+      class), not by the manual job: manifest SCRATCH/zz_cc_disk/preds_20261128_1901.tsv identical to the dry run''s listed_preds.tsv,
+      96 dirs 13.57 GiB apparent, none left (read 19:3x); 98 zz_v4_short_/long_ dirs remain. df free 6709 MiB (18:55, dry
+      run) -> 21655 MiB (19:16, scan job). The manual deletion ccj_a88b95e2bac7 walked the same dirs at 19:04 and crashed
+      (FileNotFoundError in newest() on zz_v4_short_v4_het_default25_seed2_rerun, deleted under it), its exit 0 came from
+      the script''s last df. Fixed on cc-disk-d606 0421f5d5b. Scan ccj_c93fdd5812d0 (SCRATCH/zz_cc_disk/runouts_1128.tsv):
+      in runs/ + runs_from_lxplus/ preds_train/test/val.npz 27.6 GiB in 1752 runs (13.22/8.11/6.26), plots histograms 1.88
+      + delta* 0.71 GiB, models 88.3 GiB. lxplus SCRATCH 133.6 GB of which amp_data_cache 97.0 + amp_mmap_cache 36.2 GB, debris
+      < 0.5 GB; Jean Zay WORK inodes 467,856/500,000 (93.6%), 483 GiB/5 TiB, SCRATCH fsn1 1%.'
   step_waits:
     '2': step 4's deletion numbers (deleted_preds.tsv, df after)
     '4': ccj_a88b95e2bac7 (deletion, detached reader preds_delete)
