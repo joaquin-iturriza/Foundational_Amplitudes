@@ -467,6 +467,7 @@ def features_key_doc(exp, names, want_offshell, sidecars):
                   orders_on, exp._target_orders_source() if orders_on else None]
                  # appended only when on, so every existing cache keeps its key
                  + (["iden"] if bool(cfg.data.get("target_physics_iden", False)) else [])
+                 + (["antenna"] if bool(cfg.data.get("target_physics_antenna", False)) else [])
                  if phys_on else None),
         "orders_in": _orders_inputs(exp, names) if orders_on else None,
         "offshell": ({
