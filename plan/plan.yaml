@@ -58388,10 +58388,13 @@ entries:
   match: catcase_*
   evidence:
     runs: []
-    commit: 9beadd3ce
+    commit: d155891b1
     paths:
     - analysis/catalog_case/data/existing_cross.json
     - analysis/catalog_case/existing_cross.py
+    - recipes/catalog_daniel_v4_train.yaml
+    - recipes/gen_catalog_daniel.py
+    - scripts/job_dancat_v4_gen.sh
   dead_ends: []
   asks:
   - ask: 'Scope: Daniel''s catalogue regenerated in our conventions instead of his published pools. Joaquin, for the catalog
