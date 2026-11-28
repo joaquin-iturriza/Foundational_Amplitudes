@@ -54042,6 +54042,16 @@ entries:
       (2) SKIPPED or no DEBRIS_DONE: the manifest says what was listed, a rerun lists only what is left'
     sources: 'D605 (Joaquin''s yes, quoted) for the deletion and the fix; D550 for the debris tool and job script; 7 days:
       measured 2026-11-25 (inventory FA-ccin2p3-b949c4ee, no zz_v4_* dir written in the last 7 days)'
+    passed_at: '2026-11-28T17:54:01+00:00'
+    reviewer: 'Re-check after FIX: 08621bc0f drops keep-globs whose literal part before ''*'' is a prefix of zz_v4_short_/zz_v4_long_
+      (zz_v4_*, zz_v4_short_*, zz_v4_long_* in cc_disk''s own record and catalog_coverage''s disk note kept all dirs at d58603c14);
+      tests 5 passed locally at 08621bc0f, with zz_v4_short_* and zz_v4_* in a held entry and the old unnamed dir still deleted.
+      Check 2: the dry run job (1) on CC reads the site''s plan.yaml, the real 194 dirs and the live jobs and prints KEPT
+      per reason plus listed GiB; deletion (2) waits only on that output (check 19 holds), outcome states the no-branch (most
+      kept: read the naming entries, fix rule). df vs manifest cross-check matched within 1.4% on the D550 job FA-ccin2p3-67887dff.
+      Check 3/1/17: n/a (deletion). Searched zz_v4, zz_v4_short, zz_v4_long, zz_v4_signext, prediction dir in plan.yaml and
+      site decisions (D605 approves; D556 kept them before). zz_v4_signext kept by prefix. Note: CC checkout must be synced
+      to the merge so its plan.yaml is current.'
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
