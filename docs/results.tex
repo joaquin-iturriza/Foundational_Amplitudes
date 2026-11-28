@@ -17222,6 +17222,65 @@ the shared test order, checked on the $9$ arms whose own predictions remain on C
 % allow: 2 because it is a power, not a result
 \end{figure}
 
+\paragraph{Why the one-loop $b\bar b$ target is fifty times the $d\bar d$ one (2026-11-28).}\label{par:ladder_data_check}
+The question, from the user: on the ladder's one-loop pools $e^+e^-\to d\bar d$ and $b\bar b$
+(\code{recipes/transfer\_probe\_ee\_\{dd,bb\}\_nlo.yaml}), why do the $|\mathcal M|^2$ differ by orders of magnitude when the
+$b$ is nearly massless at these energies, do the two pools share phase-space points, and is anything wrong in their
+generation? Design: MadLoop re-evaluates every event of the six pools (train, validation, test of each) with the
+evaluator that generated them, its two standalones rebuilt at the current commit; the stored target is compared with
+the recomputed one, and the finite coefficient $c_0$ of Eq.~\eqref{eq:loop_laurent} with its massless-limit
+expectation. The stored targets reproduce on all $120000$ events, to $4.1\times10^{-16}$ relative. The pools share
+their draws: one random stream per role gives both, so $53827$ of the $60000$ $d\bar d$ events have a $b\bar b$ twin at
+the same $\sqrt{\hat s}$ and angle. They differ in their kinematics only by the fiducial cuts, which the generator
+applies to massless finals alone: the $d\bar d$ pool stops at $|\cos\theta^*|=0.9$, while a fraction $0.101$ of the
+$b\bar b$ events lie beyond it. On the $d\bar d$ pool $c_0$ is the form-factor constant $C_F(\pi^2-8)=2.49$ at every
+event. On the $b\bar b$ pool the poles of the massive pair are soft only, and the collinear logarithms that the massless
+$d$ carries in its dropped poles stay in $c_0$: in the massless limit $c_0^{b}-c_0^{d}=C_F(L^2+L+4+\pi^2/6)$ with
+$L=\ln(\hat s/m_b^2)$, the one-loop massive-to-massless factor of two quark legs (Mitov and Moch,
+hep-ph/0612149). The measured $c_0^b$ exceeds this by a constant, $2.19$ above $500$\,GeV, which is
+$C_F\pi^2/6=2.19$, the $\zeta_2$ of the $(4\pi)^\epsilon/\Gamma(1-\epsilon)$ normalisation, and by $1.71$ below
+$40$\,GeV, where the mass corrections enter. On top, the generator adds the heavy-quark shift
+$\delta=C_F(3L+5)$ (par.~\ref{par:loop_target_def}) at $m_b=4.7$\,GeV: a median $44.2$, a median $0.24$ of the stored
+$c_0+\delta$. The Borns of the paired events agree (a median ratio $1.03$ below $60$\,GeV). So the ratio of the
+stored targets is a function of $\sqrt{\hat s}$ alone, a median $28.4$ at $25$ to $60$\,GeV and $84.4$ at $500$ to
+$1000$\,GeV, against $26.8$ and $83.5$ from the massless-limit expression with $\delta$, and $64.5$ at the top without
+$\delta$ (Fig.~\ref{fig:ladder_data_check}). The result took the design's yes branch: nothing in the generation
+departs from its specification. The gap is the scheme of the target: a bare finite part of a massive quark pair, about
+three quarters the $\ln^2(\hat s/m_b^2)$ term and one quarter $\delta$, set beside that of a massless one. Whether the $b$
+pool keeps $\delta$, which catalog\_v3 dropped, is the user's call; removing it needs no regeneration, the pools' Born
+sidecars written by this read give stored $-\,\delta|\mathcal M_0|^2$ exactly.
+% src: python3 analysis/transfer/ladder_data_check.py plot @6fce28bff
+% claim: n_events=120000
+% claim: max_rel=4.1e-16
+% claim: n_paired=53827
+% claim: n_dd=60000
+% claim: bb_beyond_09=0.101
+% claim: c0d=2.49
+% claim: c0b_res_hi=2.19
+% claim: cf_zeta2=2.19
+% claim: c0b_res_lo=1.71
+% claim: delta_med=44.2
+% claim: delta_share=0.24
+% claim: born_ratio_lo=1.03
+% claim: ratio.25_60.med=28.4
+% claim: ratio.500_1000.med=84.4
+% claim: ratio.25_60.pred=26.8
+% claim: ratio.500_1000.pred=83.5
+% claim: ratio.500_1000.noshift=64.5
+% allow: 0.9 2 8 4 6 3 5 4.7 1 500 40 60 25 1000 0612149 because they are the cut edge, the formulas' constants, the b mass, the bin edges and an arXiv number, not results
+
+\begin{figure}[H]
+\centering
+\includegraphics{../analysis/transfer/figs/ladder_data_check_ratio_cc.pdf}\\[1ex]
+\includegraphics{../analysis/transfer/figs/ladder_data_check_c0_cc.pdf}
+\caption{The one-loop $e^+e^-\to d\bar d$ and $b\bar b$ ladder pools, every role. Top: the ratio of the stored targets
+on events paired by their draw, against $\sqrt{\hat s}$ and $\cos\theta^*$, with the massless-limit expression; events
+against $\cos\theta^*$ in each pool. Bottom: $c_0$ per event against $\sqrt{\hat s}$; the stored target against its
+re-evaluation (exact agreement drawn at $10^{-17}$).}
+\label{fig:ladder_data_check}
+% allow: 10^{-17} because it is where exact zeros are drawn, not a result
+\end{figure}
+
 \paragraph{Weight interpolation between the finale and the add-$W$ run (2026-10-22, D31 item 1).} The best checkpoint on
 $W$ of the naive add-$W$ run at $1$k, $2$k and $4$k steps, mixed with the finale as $\theta(\alpha)=(1-\alpha)\,
 \theta_{\rm finale}+\alpha\,\theta_W$ (the parameters only), $\alpha=0,0.1,\ldots,1$, scored on the add-$W$ run's own
