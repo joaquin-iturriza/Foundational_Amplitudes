@@ -56955,7 +56955,7 @@ entries:
       - 'no layout fits: the disk gap and what frees it go to Joaquin with the cost'
   owner:
     agent: aa82fbaba9d5a4e83
-    state: working
+    state: closed
     since: '2026-11-28T22:05:07+00:00'
     state_at: '2026-11-28T22:31:43.118000+00:00'
     context: 81681
@@ -57773,35 +57773,32 @@ entries:
   step_waits:
     '2': critical_batch's finalized protocol (D623), then the design's re-review with the smokes' measured times
   handoff:
-    state: 'Design: re-recorded 2026-11-28 with every hour per run mapped to a named run (analysis/preproc_settle/cost_model.py
-      @8486d7681: registry running-to-finished times, V100, batch 16384; KIT u ubar g g, t tbar tree and catalog H5 fine-tunes
-      estimated) and a finish time; design-reviewer PASS (third review). Full test: 954 runs, 1,630 GPU-h (not 2,100), about
-      44 h of wall at the 37 GPUs site pick offered (CC; Jean Zay down). Step 8: the smaller design (6 arms at the working-point
-      HPs, a search only where an arm loses, D_ft 1e4 only, data ladder on u ubar g, one-gluon chain for emission scales and
-      dipoles only, 3 seeds, two reads per axis): 231 runs, 384 GPU-h plus 9-21 per losing cell (at most 961), about 10-20
-      h; both are in the open question to Joaquin (plan ask, holds steps 2 and 8). If he picks the smaller one it must be
-      recorded as a design and reviewed. Code merged into trunk and repo-reviewer PASS: Laplace loss (training.heterosc_dist=laplace,
-      beta=0 enforced, saved sigmas are the std sqrt(2) b), IDEN constants (data.target_physics_iden, checked against seven
-      matrix.f IDEN values), initial-state CS dipoles (model.input_asym_initial; final-initial, initial-final, initial-initial;
-      gluon emission only), the combination arm (model.input_asym_regular_target=emission: log F per event as the last order
-      column on both data paths, asym_logF0 buffer). The merge of asym_combo over asym_initial (72394141c) had conflicts resolved
-      by hand: it lands in the repo-reviewer''s next backlog. Step 7 (the readout tool) is ready and not started. No GPU job
-      before critical_batch''s protocol (D623); the times are re-read from the D395 smokes at its batch.'
-    decisions: 'Joaquin''s: D623 (no GPU before critical_batch''s protocol), D624-D626 (the test, proposals), D633 (HPOs around
-      working points, seeds), D636 (median |ln ratio|, Laplace arm), D637 (Breit-Wigner folded in). Mine: per-run hours from
-      the registry''s running-to-finished times of named runs (the plan targets include headroom); Z+ng fine-tune hours from
-      5e5-event runs as an upper bound for D_ft 1e3/1e4; the smaller design''s cuts (arms folded into the dumbest target,
-      the CLAUDE.md feature rule for HPs, one D_ft, ladder on one process) offered, not chosen; input_asym_initial and input_asym_regular_target
-      off by default so old checkpoints keep their behaviour; only gluon-emission initial dipoles (no g -> q qbar, q -> g
-      initial splittings: pp classes with those collinear limits get no term); log F centred by a model buffer so fine-tunes
-      keep the parent''s centre.'
-    ruled_out: per-parent HP searches on the Z+ng chain and per-size searches on the data ladder; counting the HPO's selected
-      trial as a seed; reading the cost off the plan targets' wall times
+    state: 'Redesign at the working points (Joaquin''s 2026-11-28 cost question): every arm at its setting''s existing working-point
+      HPs, seeds 43-45, an 8-trial search only for an arm that loses a read there; Z+ng under Suprio''s protocol (passes the
+      curve test at n=3, 4); fine-tunes at D_ft 1e3/1e4 for 50 epochs (D563); one batch per setting. Cost (cost_model.py @4818d9c4e):
+      819 GPU-h, 584 runs, ~36 h at CC''s 37 GPUs with A2 on Z+ng only; 869 GPU-h with A2 everywhere; +12-54 GPU-h per losing
+      cell. Design reviewer: FIX twice; items fine-tune cost, Z+ng working point, batch resolved; check 14 (disk) open: ~58
+      GB kept vs 16 GB free on CC -> dead end recorded, step 9 is the disk layout (kept MB per run without predictions: models
+      32 + sigma_stage 41 + train_steps 6 + plots 3 MB on kit_A_uq_zggg suprio_protocol; the q qbar g-held-out catalog cell''s
+      cache; per-site layout over CC, Jean Zay, lxplus, all up), then the third review with the same design-reviewer agent
+      (aea529be50a6d1039). Arm A2 (Suprio''s target, his text in backups/suprio_target/joaquin_2026-11-28.txt) is implemented
+      and merged: data.target_physics_antenna (trunk 487be68e1, repo-reviewer PASS), refusing anything but q qbar -> Z + n
+      g. Step 7 partly done: kit_zoom.py and zng_uq/benchmark.py score median |ln ratio| (2aad6900d); kit_zoom re-collected
+      (c3945d770), every earlier number unchanged, sec:kit-emis reproduces, |ln ratio| within 0.6% of |Delta| in the core;
+      catalog held-out per class, one-loop fine-tunes and the Fig. 19 layout (D643) are not yet in the scorer (analysis/catalog_v4/muon_long.per_class
+      is a starting point). Open ask: GPU budget 819 GPU-h plus Suprio''s R extension.'
+    decisions: 'Joaquin''s: D623, D624-D626, D633, D636, D637, D643 (Fig. 19 layout). Mine: working-point HPs first per the
+      CLAUDE.md feature rule (the main session''s narrowing); Z+ng working point Suprio''s protocol (the only Z+ng setup passing
+      the curve test at n=3, 4); fine-tune horizon 50 epochs from D563 (said for critical_batch''s 1e4 trainings, carried
+      here); fine-tune hours 0.25 h estimated from 1e4-event trials; n<=3 Suprio-protocol parent 4.9 h estimated from 2d84ce6c''s
+      step rate; A2 restricted to his text''s process (two reviewer rounds asked it; crossing to e+e- -> q qbar g is his call);
+      L-GATr-slim gets one A0 search (no Z+ng working point); disk per run 0.1 GB from du of three runs.'
+    ruled_out: up-front searches per arm and setting (Joaquin's cost question); pricing fine-tunes from 5e5-event runs; the
+      B1 12,500-step Z+ng runs as working point (7 of 8 fail the curve test); A2 with R=1 on undefined structures
     running: none
-    files: analysis/preproc_settle/cost_model.py, analysis/preproc_settle/factor_variance.py, tests/test_laplace_loss.py,
-      tests/test_iden_const.py, tests/test_asym_initial.py, tests/test_asym_combo.py, wrappers.py (_asym_terms, _asym_initial,
-      _asym_mu), data_mmap.py (MmapSource.gather logF), experiment.py (asym asserts, logF column)
-    written: '2026-11-28T21:01:19+00:00'
+    files: experiment.py (_antenna_log, _physics_logF), data_mmap.py (features_key_doc, format_fingerprint), tests/test_antenna_target.py,
+      tests/test_mmap_key.py, analysis/preproc_settle/cost_model.py, tools/kit_zoom.py, analysis/zng_uq/benchmark.py, analysis/kit_benchmark/data/kit_zoom.json
+    written: '2026-11-28T23:03:48+00:00'
   ask: 'GPU budget: 819 GPU-h above 30 with no decision covering it. Joaquin, do I run the redesigned preprocessing test once
     the critical-batch protocol is final (D623)? 584 training runs of 0.25-4.9 GPU-h each, about 36 h at the 37 GPUs CC offers:
     every target trained at each setting''s existing working-point HPs with three seeds, HPs searched only for a target that
