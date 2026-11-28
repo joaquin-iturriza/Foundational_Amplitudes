@@ -58901,3 +58901,9 @@ entries:
       been pruned (no compiled C++ driver). Fixed at cb403eda4 (label() rebuilds it with mg.lhe_prepare(madevent=False) first);
       smoke resubmitted as FA-ccin2p3-5ea1e7f6 (code cd5a025b0d, which also carries a7434f3b5''s one-build training means,
       so the smoke now exercises that path too).'
+  - at: '2026-11-28T21:58:03+00:00'
+    text: 'Dry run FA-ccin2p3-5ea1e7f6 exited 0 but every read failed: CC keeps no train pool of any process (ls of DATA_DIR:
+      0 *_train_* files), and the build fits the probe''s own target statistics on it. The labeller self-checks passed (selfcheck
+      0.0 on every pair, 6 pairs built, 81 s). Fixed at cd80c5ce7: every recipe is written with n_train 0, so the own statistics
+      come from the val pool (rebuild_run.stand_in_role; q and t do not depend on them); a ZERO_SHOT error line now fails
+      the stage; the error line names the missing file. Dry run resubmitted as FA-ccin2p3-eef7041a.'
