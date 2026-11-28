@@ -56263,6 +56263,11 @@ entries:
     paths: []
   dead_ends: []
   asks: []
+  owner:
+    agent: af8be22117786eec0
+    state: working
+    since: '2026-11-28T19:34:13+00:00'
+    state_at: '2026-11-28T19:34:13+00:00'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
