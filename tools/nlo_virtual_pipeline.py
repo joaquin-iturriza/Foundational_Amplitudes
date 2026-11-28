@@ -26,6 +26,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 import numpy as np
 
@@ -76,6 +77,9 @@ VIRT_PROCESSES = {
                    "pdg_ids": [11, -11, 2, -2], "m_finals": [0.0, 0.0]},
     "ee_mumu_ew": {"mg5": "generate e+ e- > mu+ mu- [virt=QED]", "model": "loop_qcd_qed_sm", "ew": True,
                    "pdg_ids": [11, -11, -13, 13], "m_finals": [0.0, 0.0]},
+    # e+e- -> Z Z has no QCD virtual; its one loop is electroweak (plan loop_transfer_uudd, the user 2026-11-28)
+    "ee_ZZ_ew":   {"mg5": "generate e+ e- > z z [virt=QED]", "model": "loop_qcd_qed_sm", "ew": True,
+                   "pdg_ids": [11, -11, 23, 23], "m_finals": [91.188, 91.188]},
     # LOOP-INDUCED (no tree): the target is |M_1|^2 itself, evaluated at the running
     # ([sqrvirt=...]: the [noborn=...] spelling trips an MG5 3.7.0 bug in `output standalone`)
     # alpha_s(sqrt s) like a tree; certification = the IR poles vanish. EW loops need
@@ -679,6 +683,7 @@ def generate_virt_dataset(process, sqrts_min, sqrts_max, n_events, out_file,
     born_store = np.empty(n_events)
 
     bad = 0
+    t0 = time.perf_counter()
     for i, (mom, _) in enumerate(events):
         mom = balanced(mom)
         value, usable = evaluate_point(mom, sqrts[i])
@@ -714,6 +719,7 @@ def generate_virt_dataset(process, sqrts_min, sqrts_max, n_events, out_file,
     np.save(born_path(out_file), born_store)
     print(f"[DATA] {process}: saved {arr.shape} -> {out_file}  "
           f"virt_e4 in [{amp.min():.3e},{amp.max():.3e}]  redrawn(exceptional/wrong pole)={bad}  "
+          f"MadLoop s/event={(time.perf_counter() - t0) / n_events:.4g}  "
           f"mass_shift={'off (catalog_v3)' if v3 else ('on(m=%.1f)'%heavy_m if (mass_shift and heavy_m and not ew) else 'off')}")
     return out_file
 
@@ -745,6 +751,7 @@ def born_of_pool(process, pool_file, n_events=None, seed=0, out=None, alphas_mz=
     evaluate_point, balanced, last, info = virt_evaluator(process, mass_shift, alphas_mz, alphas_prefactor)
     rec = {k: np.empty(len(idx)) for k in ("born", "c0", "shift", "value", "stored")}
     ok = np.zeros(len(idx), bool)
+    t0 = time.perf_counter()
     for j, i in enumerate(idx):
         row = np.asarray(d[i], dtype=np.float64)
         mom = row[:npart * 4].reshape(npart, 4)
@@ -758,7 +765,8 @@ def born_of_pool(process, pool_file, n_events=None, seed=0, out=None, alphas_mz=
     summary = {"process": process, "pool": os.path.basename(pool_file), "n_rows": int(n), "n_evaluated": int(len(idx)),
                "n_unusable": int((~ok).sum()), "max_rel": float(rel[ok].max()) if ok.any() else None,
                "median_rel": float(np.median(rel[ok])) if ok.any() else None,
-               "n_rel_above_1e-6": int((rel[ok] > 1e-6).sum()), **{k: v for k, v in info.items()}}
+               "n_rel_above_1e-6": int((rel[ok] > 1e-6).sum()),
+               "sec_per_event": (time.perf_counter() - t0) / max(len(idx), 1), **{k: v for k, v in info.items()}}
     if out:
         os.makedirs(os.path.dirname(os.path.abspath(out)) or ".", exist_ok=True)
         np.savez(out, idx=idx, rc_ok=ok, **rec)

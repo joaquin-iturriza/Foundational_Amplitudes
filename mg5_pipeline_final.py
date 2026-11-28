@@ -1753,6 +1753,9 @@ PROCESSES = {
     "ee_mumu_ew_nlo": {"kind": "virt", "virt": True, "virt_base": "ee_mumu_ew", "nfinal": 2, "n_loops": 1,
                        "alphas_power": 0, "order": [0, 1, 0, 2], "pdg_ids": [11, -11, -13, 13],
                        "m_finals": [0.0, 0.0], "param_card_patches": {}},
+    "ee_ZZ_ew_nlo": {"kind": "virt", "virt": True, "virt_base": "ee_ZZ_ew", "nfinal": 2, "n_loops": 1,
+                     "alphas_power": 0, "order": [0, 1, 0, 2], "pdg_ids": [11, -11, 23, 23],
+                     "m_finals": [91.188, 91.188], "param_card_patches": {}},
     # 2->3 qqg QCD-virtual (born ∝ α_s; target ∝ α_s² → amp_orders [1,2]).
     "ee_uug_nlo": {"kind": "virt", "virt": True, "virt_base": "ee_uug", "nfinal": 3,
                    "n_loops": 1, "alphas_power": 2, "pdg_ids": [11, -11, 2, -2, 21],

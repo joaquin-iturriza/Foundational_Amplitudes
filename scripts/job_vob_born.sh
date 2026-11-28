@@ -25,7 +25,8 @@ CACHE=$(python -c "import datagen; print(datagen.train_cache_dir())")
 FROZEN=$(python -c "import datagen; print(datagen.frozen_dir())")
 OUT="$SCRATCH/zz_vob_born_${SLURM_JOB_ID:-local}"
 mkdir -p "$OUT"
-SPECS=("$@"); [ ${#SPECS[@]} -gt 0 ] || SPECS=(ee_uu_nlo:25-1000 ee_ttbar_nlo:362-1000)
+SPECS=("$@"); [ ${#SPECS[@]} -gt 0 ] || read -ra SPECS <<< "${VOB_SPECS:-}"   # site submit passes no arguments: --env VOB_SPECS="p:lo-hi ..."
+[ ${#SPECS[@]} -gt 0 ] || SPECS=(ee_uu_nlo:25-1000 ee_ttbar_nlo:362-1000)
 PROCS=(); for s in "${SPECS[@]}"; do PROCS+=("${s%%:*}"); done
 [ "$(printf '%s\n' "${PROCS[@]}" | sort | uniq -d)" = "" ] || { echo "a process is named twice: ${PROCS[*]}"; exit 2; }
 # the MadLoop standalones are not kept between generations (D208): build and pole-certify each once; distinct
