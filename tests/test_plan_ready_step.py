@@ -64,3 +64,12 @@ def test_waiting_user_unchanged(tmp_path, monkeypatch):
                      waiting_since=plan.now().isoformat())
     assert acts(plan, d, st, t) == []
     assert [x for x in plan.entry_status(d, st, {}) if x[1] == "STALLED"] == []
+
+
+def test_no_step_with_open_question_not_ready(tmp_path, monkeypatch):
+    plan = load(tmp_path)
+    d, st, t = world(plan, monkeypatch, "stopped", next=None)
+    monkeypatch.setattr(plan, "runs_of", lambda e_, st_: [])
+    monkeypatch.setattr(plan, "open_question", lambda e_: True)
+    r = plan.entry_reason(d["entries"][0], st, [], t, d, {"ent": 0}, {})
+    assert not r or "ready step" not in r[0], r

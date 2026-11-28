@@ -1626,6 +1626,8 @@ def entry_reason(e, st, msgs, t, d, checks, sweeps):
         if k in held or k in (e.get("step_waits") or {}) or str(k) in (e.get("step_waits") or {}):
             continue
         r = why_moves(e, st, msgs, t, d, checks, sweeps, key=k)
+        if r and r[0].startswith("nothing in flight") and not nexts(e) and open_question(e):
+            continue                       # no step left (dropped) and a question open: nothing to take, the ask waits
         if r and r[0].startswith("nothing in flight"):
             # per step (2026-11-05): a step with no wait and no hold, nothing of its own in flight, is READY whatever
             # else the entry has live; a stopped owner that wrote after the switch-over date does not make it so
