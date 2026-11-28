@@ -30,6 +30,21 @@ T = {
     "h5_ft": (1.45, "est: as loop_ft (catalog H5 one-loop fine-tune)"),
 }
 
+# the working-point design's own rows (design review 2026-11-28): Z+ng parents under Suprio's protocol (Adam 1e-3, batch
+# 1024, plateau, early stopping, <= 2e5 steps), the best Z+ng setup and the one passing the curve test at n = 3, 4
+# (analysis/zng_uq/data/zng_curves.json); fine-tunes at D_ft <= 1e4 for ~50 epochs (D563)
+T.update({
+    "sp_p1": (3.61, "FA-ccin2p3-b988a809 (suprio_protocol A zg, 195,000 steps)"),
+    "sp_p2": (4.08, "FA-ccin2p3-cd7c6513 (suprio_protocol A zgg, 198,000 steps)"),
+    "sp_p3": (4.90, "est: FA-ccin2p3-2d84ce6c's step rate (suprio_protocol A zggg, 3.42 h for ~140,000 steps) at the full "
+                    "2e5 steps (the joint n<=3 parent assumed to run to the limit)"),
+    "ft_small": (0.25, "est: 1e4-event Z+4g fine-tune trials of tp_zng_d1e4_muon_b2048_zgggg ran 1953 steps in 0.03-0.20 h "
+                       "(registry, H100-V100; sweep/sweep_config_tp_zng_d1e4_muon_b2048_ep50_zgggg.yaml); 50 epochs of "
+                       "<= 1e4 events is <= 490 steps at batch 1024, plus the sigma stage"),
+})
+DISK_GB = (0.1, "du -sm on CC 2026-11-28: runs/kit/kit_A_uq_zggg_..._suprio_protocol 100 MB, kit_A_ft_uq_zgggg_..._suprio_protocol "
+                "97 MB, kit_A_ee_uug_..._t1831_* 56-67 MB")
+
 S, SEEDS = 8, 3  # trials per search (D633, D241), fresh seeds 43-45
 
 # (setting, stage, n_arms, runs per arm, time key); stage in search | seeds | ft
@@ -64,12 +79,15 @@ FULL = [
 # FULL, each at its setting's existing working-point HPs, 3 seeds (the CLAUDE.md feature rule: first at the baseline's
 # best HPs), no search up front; L-GATr-slim has no Z+ng working point, so one 8-trial search at A0 is kept; an arm
 # that loses at the working point gets its own 8-trial search plus 3 seeds (WP_COND)
-WP = [r for r in FULL if r[1] != "search"] + [("L-GATr-slim Z+ng n<=3 parent, A0 search", "search", 1, S, "zng_p3")]
+_SUB = {"zng_p1": "sp_p1", "zng_p2": "sp_p2", "zng_p3": "sp_p3", "zng_ft": "ft_small", "zng_ft4": "ft_small",
+        "loop_ft": "ft_small", "h5_ft": "ft_small"}
+WP = [(n, st, a, per, _SUB.get(k, k)) for n, st, a, per, k in FULL if st != "search"] + \
+    [("L-GATr-slim Z+ng n<=3 parent, A0 search", "search", 1, S, "sp_p3")]
 # Suprio's R is defined for q qbar -> Z + n g only (incoming massless quarks plus gluons); its KIT, catalog and t tbar
 # cells wait on Joaquin's call on extending it: WP_NOW drops A2 there (one arm fewer on those rows)
 _A2_HELD = ("catalog", "t tbar", "KIT")
 WP_NOW = [(n, st, a - 1, per, k) if n.startswith(_A2_HELD) else (n, st, a, per, k) for n, st, a, per, k in WP]
-WP_CELLS = {"kit_uugg": 2 * 7, "cat": 10, "tt_tree": 7, "zng_p3": 9 + 1}  # arm x setting cells, KIT per process
+WP_CELLS = {"kit_uugg": 2 * 7, "cat": 10, "tt_tree": 7, "sp_p3": 9 + 1}  # arm x setting cells, KIT per process
 
 # smaller: arms A0 A1 A3 A4 A6 L1 (+ A2 when Suprio's code arrives), each at its setting's existing working-point HPs
 # (the CLAUDE.md feature rule: first at the baseline's best HPs); a search only for an arm that loses there (COND)
@@ -130,6 +148,10 @@ def main():
     print(f"== WORKING-POINT, conditional searches: {min(per.values()):.0f}-{max(per.values()):.0f} GPU-h per losing "
           f"cell (8 trials + 3 seeds); all {sum(WP_CELLS.values())} cells at most "
           f"{sum(n * per[k] for k, n in WP_CELLS.items()):.0f} GPU-h")
+    tot, by, stage, wall = table(WP_NOW, a.width)
+    n = sum(v[0] for v in stage.values())
+    print(f"== WORKING-POINT disk: {n} runs x {DISK_GB[0]} GB = {n * DISK_GB[0]:.0f} GB kept, "
+          f"{a.width * DISK_GB[0]:.1f} GB in flight ({DISK_GB[1]})")
     print("== hours per run and their source")
     for k, (h, src) in T.items():
         print(f"   {k:9s} {h:.2f} h  {src}")
