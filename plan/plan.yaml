@@ -54265,7 +54265,7 @@ entries:
     '2': step 4's deletion numbers (deleted_preds.tsv, df after)
     '4': ccj_a88b95e2bac7 (deletion, detached reader preds_delete)
     '5': step 6's rule (the same re-scan on lxplus and Jean Zay)
-    '6': step 4's deletion ccj_a88b95e2bac7
+    '6': ccj_cd7c21ee1fc4 (dry run, detached reader d606_dry)
   targets:
   - batch: disk_inventory
     wall_h: 1.0
