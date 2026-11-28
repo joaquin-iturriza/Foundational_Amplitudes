@@ -53444,10 +53444,6 @@ entries:
       report each class, its size and its rebuild tool, df before/after. Keep models, checkpoints, generated data and anything
       a live or pending job may read. Also re-check the 98 zz_v4 dirs kept as ''named by an open plan entry'' (do those entries
       read the prediction dirs, or only the runs?)'
-    7: 'D606 run outputs: build a committed rebuild tool (run dir -> the checkpoint the original evaluation used, preds_<split>.npz
-      and eval plots, sigma_stage for HETEROSC), verify it reproduces an existing preds_<split>.npz to float tolerance on
-      one MSE and one HETEROSC run (two GPU jobs, under 1 GPU-h), then the run_outs class keeping runs without that checkpoint,
-      glob-aware naming, whole-run 7-day check; design review before the jobs'
   done_when: null
   notes_ref: null
   match: cc_disk_*,zz_probe_*
@@ -54353,11 +54349,6 @@ entries:
       if:
       - 'classes found: design, review, dry run, delete, report'
       - 'none beyond zz_v4: report and drop'
-    7:
-      feeds: freeing CC's 27.6 GiB of run-dir per-event predictions under D606
-      if:
-      - 'reproduces: run_outs class, dry run, delete'
-      - 'does not: report the outputs as not remakeable, keep them'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
