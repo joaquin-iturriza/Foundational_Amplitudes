@@ -45555,6 +45555,16 @@ entries:
       2 --mem 20G --hours 16 now: lxplus only (first start ~64 min, done ~33 h), CC probe timed out twice (site run there
       answers; /sps/lpnhe 5.2 GB free, below the 5 GB margin + 2 GB/run), Jean Zay in connection backoff and without the c_latest
       caches 99c164da/b39fc80c. No site can take them sooner now; they wait in lxplus''s queue.'
+  - at: '2026-11-28T17:53:07+00:00'
+    text: '2026-11-28 ~19:00 step 30: arm FA-lxplus-d4e83bb4 (trial 2860) clean, H100 NVL 6.1 h; main-stage val_loss_no_reg
+      (20 validations) -1.935 ... -4.474, -4.252 (one rise at validation 14), ... -5.962 best at the last, against c_best''s
+      -1.898 ... -5.997. Retrain FA-lxplus-bb0ec47a died at start: both jobs (same --hp-idx 1860) started within 1 min on
+      lxplus and both took run dir runs/llmcmp_c_level/trial_1860 (run_trial names detached dirs by hp_idx); the arm got it.
+      Fixed for every later run: run_trial.py claims a cold start''s dir by atomic mkdir under runs/<sweep>/.claims, drive.py
+      fetches the trial''s reported run_dir (7f1c38d6b, b32049f45, repo-reviewer PASS, merged 0b385db1a, synced). Retrain
+      resubmitted unchanged as FA-lxplus-db72ee14 (runs in trial_1860_r1); arm score FA-lxplus-8cd08dbe (seen + held out,
+      EVENTS=1). The read''s dirs: arm = runs/llmcmp_c_level/trial_1860, retrain = trial_1860_r1 (from the job''s RESULT_JSON
+      run_dir).'
   step_waits:
     '30': FA-lxplus-8cd08dbe FA-lxplus-db72ee14
   handoff:
