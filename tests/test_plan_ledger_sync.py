@@ -93,9 +93,19 @@ def test_close_item():
     assert st == "done", st
 
 
+def test_covers_name_leading_id_token():
+    import importlib.util, os
+    spec = importlib.util.spec_from_file_location("plan_tool", os.path.join(os.path.dirname(__file__), "..", "tools", "plan.py"))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    dd = {"covers": ["meeting_plan", "ladder_data_check (the plan of x", "kit: ladder one-loop"]}
+    assert m.covers_name(dd, "ladder_data_check") and m.covers_name(dd, "kit") and m.covers_name(dd, "meeting_plan")
+    assert not m.covers_name(dd, "ladder")
+
+
 if __name__ == "__main__":
     n = 0
     for k, f in list(globals().items()):
         if k.startswith("test_"):
             f(); n += 1; print("ok", k)
     print("%d passed" % n)
+

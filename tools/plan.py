@@ -1949,7 +1949,9 @@ def rollback(did, why):
 
 
 def covers_name(dd, eid):
-    return any(x == eid or (any(ch in x for ch in "*?[") and fnmatch.fnmatch(eid, x)) for x in dd["covers"])
+    # the ledger records covers as "<id> (<description>)" or "<id>: <description>": match the leading id token
+    ids = [(x.split() or [""])[0].split(":")[0].split("(")[0] for x in dd["covers"]]
+    return any(x == eid or (any(ch in x for ch in "*?[") and fnmatch.fnmatch(eid, x)) for x in ids)
 
 
 def trivial_check(cmd, timeout=120):
