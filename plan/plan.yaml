@@ -57084,15 +57084,12 @@ entries:
   decisions:
   - D628
   next:
-    1: 'CPU first: which pools exist (ladder rung 9 has one-loop e+e- -> u u~, u u~ -> d d~ and u u~ -> Z Z; ee_dd_nlo, ee_bb_nlo;
-      the EW one-loop ee_dd_ew_nlo), their coupling orders (is the u u~ -> d d~ virtual QCD-only, with the gluon-exchange
-      boxes, or EW-QCD?), whether e+e- -> Z Z has a one-loop pool at all (no QCD correction exists: it needs the EW virtual)
-      and its generation cost per event against u u~ -> d d~''s (MadLoop timings); measure V/B per event on each pool (ee_dd_nlo''s
-      QCD virtual is a constant times its Born, so it carries no loop shape). Then the design: arms scratch / tree-pretrained
-      / tree+cheap-loop-pretrained / cheap-loop-only, fine-tuned on u u~ -> d d~ at D in {10^2..10^4}, DyHPO around the ladder
-      fine-tune working point, 3 seeds; GPU-h estimate. Waits on preproc_settle''s choice only for the target (its loop axis
-      can run as one of preproc_settle''s arms). Prior: sec:ladder (one-loop probes gain 1.4-9.3x fine-tuned from e+e- ->
-      u u~, MSE), par:ladder_nlo_hists, par:v4_loop_levels/par:v4_loop_born, virtual_over_born.'
+    1: 'Transfer design (GPU): arms from scratch / tree-pretrained / tree + cheap-one-loop-pretrained / cheap-one-loop only,
+      fine-tuned on one-loop u u~ -> d d~ at D_train 10^2..10^4, DyHPO around the ladder fine-tune working point, 3 seeds,
+      read in median |log(pred/true)| with delta plots, kinematic distributions and per-region errors (D613/D614/D636); cheap
+      one-loop pools per step 1''s read: e+e- -> d d~ (QCD: constant V/B; EW: shape), e+e- -> Z Z EW (to be generated at 5e4,
+      3.5 ms/point), u u~ -> Z Z on c0; GPU-h estimate. Held by D623 (critical_batch protocol first) and preproc_settle''s
+      target, and by Joaquin''s answer on which loop of the cheap processes'
     2: 'Storyline 2a/2b figure: the corrected Fig. 23 (2->2 tree pretraining fine-tuned to one loop on e+e- -> d d~ and u
       u~ -> d d~) and the tree + one-loop combined pretraining fine-tuned on the expensive one-loop process, as fine-tuned
       against scratch L(D) in median |Delta| with delta plots and kinematic distributions; the draft owner (draft_rewrite)
@@ -57130,12 +57127,10 @@ entries:
         the actual problems'''
       - 'no saving beyond spread: reported as such with the V/B shape check that explains it'
     1:
-      feeds: which cheap one-loop pools carry a loop shape the target u u~ -> d d~ could use, and whether the target is the
-        expensive one (the premise of D628); the pretraining arms of the transfer design
+      feeds: whether cheap one-loop pretraining saves u u~ -> d d~ data beyond seed spread (D628)
       if:
-      - 'a cheap pool''s V/B varies (std ln|V/B| >= 1e-6): it enters the design as a one-loop pretraining pool'
-      - 'a cheap pool''s V/B is constant: it carries only a level; the design says so and Joaquin is asked whether the QCD
-        or the electroweak one loop of the cheap processes is meant'
+      - 'saving beyond seed spread: the paper''s ''targeted pretraining solves the actual problems'''
+      - 'no saving: reported with the V/B shape read that explains it'
   owner:
     agent: ae90382808ab8ecc6
     state: working
@@ -57411,7 +57406,6 @@ entries:
       uubar_ddbar, u u~ -> d d~, ee_ZZ / e+e- -> ZZ, per point / s/event, vertex correction, box; decisions D613, D628, D633;
       the entry''s three dead ends: no prior timing or V/B on these pools, no e+e- -> Z Z one-loop entry.'
   step_waits:
-    '1': a reviewer
     '2': critical_batch's finalized protocol (D623) and preproc_settle's target choice; GPU runs of the tree->one-loop fine-tunes
       on u u~ -> d d~
   targets:
