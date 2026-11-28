@@ -53432,12 +53432,6 @@ entries:
     2: 'Write the cc_disk result into docs/results.tex (what used CC''s /sps/lpnhe and what was freed: D550 debris 5.85 GiB,
       frees 8.1 GiB, D556 fine-tune models 15.0 GiB; every cache kept with its reader), % src: lines to the job logs and analysis/storage
       tools at their commits; then plan done cc_disk --writeup <commit>'
-    6: 'D606 (''Yes of course, do the re scan'', 2026-11-28): after the zz_v4 deletion, re-scan CC $SCRATCH and runs/ for
-      every other output of ours a committed tool remakes from a kept model or kept data (per-event predictions, scores, plots,
-      per-event CSVs) that no running or pending job and no open entry reads; dry run first, then delete with a manifest;
-      report each class, its size and its rebuild tool, df before/after. Keep models, checkpoints, generated data and anything
-      a live or pending job may read. Also re-check the 98 zz_v4 dirs kept as ''named by an open plan entry'' (do those entries
-      read the prediction dirs, or only the runs?)'
     7: 'runs_from_lxplus (17.3 GiB apparent on 2026-11-26, the only copy of lxplus sweeps'' trial dirs): once lxplus EOS has
       room for it (EOS ~24 GB logical free on 2026-11-26, too tight), copy it back with site copy FA ccin2p3 lxplus, verify
       file count and bytes on lxplus, then delete CC''s copy as our own duplicate, with a manifest'
@@ -54309,7 +54303,6 @@ entries:
       of 1.00 TB logical on 2026-11-28: no room for runs_from_lxplus (step 7).'
   step_waits:
     '2': 'step 6''s D606 deletion: its df before/after and freed GiB go into the write-up (dry run ccj_cd7c21ee1fc4 first)'
-    '6': ccj_92867486f0bd (D606 deletion, detached reader d606_delete)
     '7': '2026-12-05'
   targets:
   - batch: disk_inventory
@@ -54389,11 +54382,6 @@ entries:
       if:
       - 'written and the notes-editor passes: plan done'
       - 'the notes-editor blocks: fix its items, then plan done'
-    6:
-      feeds: how much of CC's disk is remakeable output, and freeing it
-      if:
-      - 'classes found: design, review, dry run, delete, report'
-      - 'none beyond zz_v4: report and drop'
     7:
       feeds: 'what can be deleted on CC: the runs_from_lxplus duplicate once its only copy is back on lxplus'
       if:
