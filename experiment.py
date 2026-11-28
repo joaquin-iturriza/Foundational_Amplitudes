@@ -2789,8 +2789,11 @@ class AmplitudeExperiment(BaseExperiment):
         per event log(N_c^(L + n_g) R), R = s_hat^(n+1) sum over the n! gluon orderings of 1/(s_{q g1} s_{g1 g2} ...
         s_{gn qbar}), s_ij = 2|p_i.p_j|, L the quark lines and n_g = n the external gluons; the target subtracts it.
         With dim_ref=shat, dim_only, orders and iden on, the target is his T' = log|M|^2 + (N-4) log s_hat - log K - log R.
-        His text defines R for one massless incoming q qbar pair plus gluons only: any other colour structure
-        (all-gluon, four-quark, colourless, a top, outgoing quarks) is refused until Joaquin decides how A2 extends to it. 0 when the option is off."""
+        His text writes R only in s_hat and the invariants s_ij = 2|p_i.p_j| of the chain q, g1..gn, qbar, so it is
+        evaluated literally on any process's one massless q qbar line: the beams (his q qbar -> Z + n g) or both quarks
+        outgoing from lepton beams (e+e- -> q qbar + n g, where it is the standard leading-colour antenna; design passed
+        2026-11-28T23:30). Any other colour structure (all-gluon, four-quark, colourless, a top, one quark in and one
+        out) is refused until Joaquin says how R extends there (preproc_settle's open question). 0 when the option is off."""
         if not bool(self.cfg.data.get("target_physics_antenna", False)):
             return 0.0
         import itertools
@@ -2801,8 +2804,9 @@ class AmplitudeExperiment(BaseExperiment):
         assert len(pdgs) == mom_phys.shape[1], (name, pdgs, mom_phys.shape)
         qs = [i for i, p in enumerate(pdgs) if 1 <= abs(p) <= 6]
         gs = [i for i, p in enumerate(pdgs) if p == 21]
-        # the quarks are the beams, as in his q qbar -> Z + n g; a crossed process (e+e- -> q qbar + n g) waits on Joaquin
-        assert qs == [0, 1] and all(abs(pdgs[i]) <= 5 for i in qs) and gs, (
+        # one massless q qbar pair, both beams (his q qbar -> Z + n g) or both outgoing (crossed: e+e- -> q qbar + n g)
+        assert len(qs) == 2 and pdgs[qs[0]] == -pdgs[qs[1]] and abs(pdgs[qs[0]]) <= 5 and gs and (
+            qs == [0, 1] or (qs[0] > 1 and all(abs(pdgs[i]) in (11, 13, 15) for i in (0, 1)))), (
             f"data.target_physics_antenna: {name} {pdgs} is not one massless quark line plus gluons, where Suprio's R "
             f"is defined (backups/suprio_target/joaquin_2026-11-28.txt)")
         out = np.full(mom_phys.shape[0], (1 + len(gs)) * np.log(3.0))

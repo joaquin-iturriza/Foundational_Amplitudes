@@ -30,6 +30,15 @@ def _direct(p, n):
     return math.log(3.0 ** (1 + n) * R)
 
 
+def _direct_line(p, iq, iqb, gl):
+    s = lambda i, j: 2.0 * abs(MET @ (p[i] * p[j]))
+    q = p[0] + p[1]
+    sh = MET @ (q * q)
+    R = sum(1.0 / np.prod([s(a, b) for a, b in zip([iq] + list(o), list(o) + [iqb])])
+            for o in itertools.permutations(gl)) * sh ** (len(gl) + 1)
+    return math.log(3.0 ** (1 + len(gl)) * R)
+
+
 def test_antenna():
     rng = np.random.default_rng(0)
     for n in (1, 2, 3, 4):
@@ -42,14 +51,24 @@ def test_antenna():
         assert np.allclose(got, want, rtol=1e-12, atol=1e-10), (n, got[:3], want[:3])
         # his K: the N_c power and D_in S_out = 36 n!; our target adds iden_log and subtracts the N_c power
         assert abs(iden_log(pdg) - math.log(36 * math.factorial(n))) < 1e-12
+    # crossed: e+e- -> u ubar + n g, the same chain between the outgoing quarks (slots 2, 3)
+    for n in (1, 2):
+        pdg = [11, -11, 2, -2] + [21] * n
+        fake = SimpleNamespace(cfg=OmegaConf.create({"data": {"target_physics_antenna": True}}),
+                               _slot_pdgs_by_name={"e": pdg})
+        p = _momenta(n + 1, rng)
+        got = AmplitudeExperiment._antenna_log(fake, "e", p)
+        want = np.array([_direct_line(e, 2, 3, list(range(4, 4 + n))) for e in p])
+        assert np.allclose(got, want, rtol=1e-12, atol=1e-10), (n, got[:3], want[:3])
     off = SimpleNamespace(cfg=OmegaConf.create({"data": {}}))
     assert AmplitudeExperiment._antenna_log(off, "z", _momenta(1, rng)) == 0.0
 
 
 def test_refused_structures():
-    """Outside one massless quark line plus gluons his R is not defined: refused."""
+    """Outside one massless q qbar line plus gluons (beams, or outgoing from colourless beams) his R is not defined: refused."""
     rng = np.random.default_rng(1)
-    for pdg in ([2, -2, 1, -1, 21], [11, -11, 22, 22], [21, 21, 21, 21, 21], [11, -11, 6, -6, 21], [1, -1, 23], [11, -11, 2, -2, 21]):
+    for pdg in ([2, -2, 1, -1, 21], [11, -11, 22, 22], [21, 21, 21, 21, 21], [11, -11, 6, -6, 21], [1, -1, 23], [2, 21, 2, 23],
+                [11, -11, 2, -1, 21], [11, -11, 2, -2]):
         fake = SimpleNamespace(cfg=OmegaConf.create({"data": {"target_physics_antenna": True}}),
                                _slot_pdgs_by_name={"x": pdg})
         try:
