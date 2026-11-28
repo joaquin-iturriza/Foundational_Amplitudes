@@ -57609,6 +57609,52 @@ entries:
       the pool builds (same-load timing beside the reads), costing ~20 min inside the 2.5 h limit. Searched results.tex for
       uubar_ddbar, u u~ -> d d~, ee_ZZ / e+e- -> ZZ, per point / s/event, vertex correction, box; decisions D613, D628, D633;
       the entry''s three dead ends: no prior timing or V/B on these pools, no e+e- -> Z Z one-loop entry.'
+  - at: '2026-11-28T22:39:14+00:00'
+    question: 'Steps 3 and D639''s pool (CPU, no training): why does ee_dd_ew_nlo''s stored one-loop target (2026-10-04) not
+      reproduce under today''s MadLoop (median rel 3.4e-6, max 5.8%, 89% of rows above 1e-6; FA-ccin2p3-29a954c0), and, fixed,
+      do its three pools and the new e+e- -> Z Z electroweak one-loop pools (ee_ZZ_ew_nlo, 192-1000 GeV, the ladder''s one-loop
+      sizes 5e4/5e3/5e3, D102) reproduce under today''s build, so both pretraining arms of D639 train on targets that reproduce?'
+    prior: 'card_width_audit.json (analysis/catalog_v4/data): until 7b00eb21 (2026-10-26) our patchers indented DECAY lines
+      and MadGraph used the compiled defaults: loop_qcd_qed_sm standalones ran at WZ 2.48883, WW 2.08465 instead of the card''s
+      2.441404, 2.0476 (harmless False, 8 ''other'' standalones); D145 and tools/width_regen.py rebuild such pools; today''s
+      ee_dd_ew standalone (built 2026-11-28, FA-ccin2p3-29a954c0, certified, double pole -2.2222 to 8.5e-14) reads DECAY 23
+      2.441404, DECAY 24 2.0476 in column 1 (read on CC 2026-11-28). The other code change since 2026-10-04 on this path:
+      the massive-beam rescue threshold 49f721495 (no-op for massless beams, e+e- here). Step 1''s finding: ee_ZZ_ew 500-event
+      probe certified, 3.5 ms/point, std ln|V/B| 0.45; ee_dd_ew 0.95 ms/point. prebuild_recipes --rebuild (f02c3d677, zng_ttv_rebuild)
+      regenerated val/test with old ones quarantined; extended here to train (--rebuild-roles, 1ebace9fe). No prior e+e- ->
+      Z Z one-loop pool (searched every recipe, the site data dirs).'
+    measure: 'One CPU job on CC: site submit ccin2p3 FA scripts/job_ltu_ew_pools.sh --item loop_transfer_uudd (@1ebace9fe,
+      8 CPUs, --time 03:00:00, recipe recipes/loop_transfer_uudd_ew_pools.yaml). (1) Cause: 200 rows (seed 0) of the stored
+      ee_dd_ew_nlo val pool re-read by born_of_pool with a copy of today''s standalone whose card has WZ 2.48883, WW 2.08465
+      (LTU_OLDW line: max_rel, median_rel, n_rel_above_1e-6). (2) prebuild_recipes.py with --rebuild ee_dd_ew_nlo --rebuild-roles
+      val,test,train (old pools, sidecars, chunk dirs moved to datasets/quarantine/ltu_ee_dd_ew_widths, never deleted) builds
+      both entries at today''s card. (3) born_of_pool re-reads every row of the six new pools (BORN_OF_POOL: max_rel, n_rel_above_1e-6,
+      n_unusable, sec_per_event) and writes each Born sidecar with its pool identity.'
+    check: 'The reproduction read moves with the card on existing data: today''s build against the stored ee_dd_ew pool gives
+      median 3.4e-6 and 89% above 1e-6, against the four other pools of FA-ccin2p3-29a954c0 (built at column-1 cards) 0 rows
+      above 1e-6; the width effect on a Z propagator at 500-1000 GeV is (Gamma_Z M_Z/s)^2 ~ 1e-6, the size of the median seen.
+      Deterministic: born_of_pool reproduces a pool to max rel 6e-11 when nothing changed (FA-ccin2p3-abcc856c).'
+    fixed: 'Momenta drawn by the recipe at seed 42 (same recipe_ids as the stored pools: ee_dd_ew_nlo val bfce7274a512d728
+      read on CC), entries'' MadLoop strings, the locked card of nlo_conventions.PARAM_CARD_PATCHES, mu^2 = s, alpha-stripped
+      finite part fin/(alpha/2pi), windows 500-1000 (ee_dd_ew as stored) and 192-1000 (ee_ZZ_ew: 1.05 x 2 M_Z, as uubar_ZZ_nlo).
+      Time: builds reused (both standalones exist, certified), 6e4 points x 3.5 ms + 6e4 x 0.95 ms = 4.5 core-min over 8 cores,
+      6 re-reads in parallel (largest 5e4 x 3.5 ms = 3 min): target 0.6 h, limit 3 h. Disk: ~30 MB pools + 45 MB standalone
+      copy against 16 GB free on /sps (98% full, read 2026-11-28), so prebuild''s 20 GB margin and 15 GB floor lowered to
+      2 and 5 GB in the job.'
+    control: 'Today''s build on the stored rows (step 1: 89% above 1e-6) is the negative control of check (1); the regenerated
+      pools'' re-read (3) is the positive control of today''s build (must be 0 rows above 1e-6, as the four other pools of
+      FA-ccin2p3-29a954c0).'
+    seeds: 'none: deterministic; pools at the recipe''s seed 42, the 200 check rows at seed 0'
+    outcome: '(1) old-width max_rel <= 1e-6: the cause is the ignored-width card (D145''s defect on data it missed), and the
+      regenerated pools are the fix; above: the card is not the (whole) cause, recorded with the numbers, and the regenerated
+      pools still replace the stored ones (they are at the card''s widths, which D145 requires), the cause left as a finding.
+      (3) every pool 0 rows above 1e-6 and 0 unusable: both arms'' pools enter the GPU transfer design with Born sidecars;
+      any row above, or the 2% pole-guard refusal: the pool is not used, the read is broken, fixed before anything trains
+      on it.'
+    sources: '1e-6 <- a measured noise: constant V/B rel std 1.9e-12 and reproduction max rel 6e-11 (FA-ccin2p3-abcc856c);
+      2% <- the pole guard''s refusal in nlo_virtual_pipeline, D102''s generation; sizes <- D102; arms <- D639 (Joaquin: ''Box
+      as target, verteces on each side as pretrainings, even if it''s not cheaper in time or whatever''); regenerate rather
+      than keep <- D145'
   step_waits:
     '2': critical_batch's finalized protocol (D623) and preproc_settle's target choice; GPU runs of the tree->one-loop fine-tunes
       on u u~ -> d d~
