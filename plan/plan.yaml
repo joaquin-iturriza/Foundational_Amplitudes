@@ -56788,7 +56788,12 @@ entries:
     runs: []
     commit: null
     paths: []
-  dead_ends: []
+  dead_ends:
+  - tried: step-1 CPU design (V/B and MadLoop cost on the transfer pools), revised once after a FIX
+    why: 'second FIX: electroweak pools have no c0 so the shape rule left them without an outcome; prior missed the EW Sudakov
+      check on ee_dd_ew (results.tex ~16758); cost ratio 1 had no timing spread and the two jobs timed on different nodes;
+      job B''s command and log names unstated'
+    at: '2026-11-28T20:02:42+00:00'
   asks: []
   step_why:
     2:
