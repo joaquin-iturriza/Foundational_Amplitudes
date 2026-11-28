@@ -56528,9 +56528,9 @@ entries:
   asks: []
   owner:
     agent: aaefa9212fa4e53c3
-    state: working
+    state: stopped
     since: '2026-11-28T20:53:01.499000+00:00'
-    state_at: '2026-11-28T21:30:34+00:00'
+    state_at: '2026-11-28T21:41:36+00:00'
     context: 167072
     context_at: '2026-11-28T21:35:54+00:00'
   designs:
