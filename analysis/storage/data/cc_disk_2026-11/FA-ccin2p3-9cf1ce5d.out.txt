@@ -1,0 +1,58 @@
+**********************************************************************
+*                         SLURM Batch System                         *
+*              IN2P3 Computing Centre, Villeurbanne FR               *
+**********************************************************************
+* Date:                 Wed Nov 25 02:01:53 AM CET 2026
+* Job name:             storage_frees
+* Job id:               64807751
+* User:                 jiturrizaramirez01
+* Account:              lpnhe
+* Submit host:          cca011
+* Partition:            htc
+* Quality of service:   normal
+* Nodelist:             ccwslurm0026
+* Operating System:     Red Hat Enterprise Linux release 9.9 (Plow)
+* Architecture:         x86_64
+**********************************************************************
+DF start ccisis-dt.in2p3.fr:/sps/lpnhe    524288 512973     11315  98% /sps/lpnhe
+GC_MANIFESTS before MiB 6868
+GC_MANIFESTS after MiB 297
+DF gzip ccisis-dt.in2p3.fr:/sps/lpnhe    524288 506212     18076  97% /sps/lpnhe
+GC_PARTS catalog_v4_default {"manifest": "/sps/lpnhe/jiturrizaramirez01/tmp/lhe_queue/catalog_v4_default/gc/parts_20261125_020702.json", "dry_run": false, "processes": 0, "files": 0, "gb": 0.0, "held_by_other_queue": 0, "freed_gb": 0.0}
+GC_PARTS catalog_v4_dsh_eea {"manifest": "/sps/lpnhe/jiturrizaramirez01/tmp/lhe_queue/catalog_v4_dsh_eea/gc/parts_20261125_020721.json", "dry_run": false, "processes": 0, "files": 0, "gb": 0.0, "held_by_other_queue": 0, "freed_gb": 0.0}
+GC_PARTS catalog_v4_eea {"manifest": "/sps/lpnhe/jiturrizaramirez01/tmp/lhe_queue/catalog_v4_eea/gc/parts_20261125_020733.json", "dry_run": false, "processes": 0, "files": 0, "gb": 0.0, "held_by_other_queue": 0, "freed_gb": 0.0}
+GC_PARTS catalog_v4_gridpack {"manifest": "/sps/lpnhe/jiturrizaramirez01/tmp/lhe_queue/catalog_v4_gridpack/gc/parts_20261125_020740.json", "dry_run": false, "processes": 0, "files": 0, "gb": 0.0, "held_by_other_queue": 46, "freed_gb": 0.0}
+GC_PARTS catalog_v4_gridpack_57 {"manifest": "/sps/lpnhe/jiturrizaramirez01/tmp/lhe_queue/catalog_v4_gridpack_57/gc/parts_20261125_020747.json", "dry_run": false, "processes": 0, "files": 0, "gb": 0.0, "held_by_other_queue": 39, "freed_gb": 0.0}
+GC_PARTS catalog_v4_gridpack_fix {"manifest": "/sps/lpnhe/jiturrizaramirez01/tmp/lhe_queue/catalog_v4_gridpack_fix/gc/parts_20261125_020750.json", "dry_run": false, "processes": 0, "files": 0, "gb": 0.0, "held_by_other_queue": 1, "freed_gb": 0.0}
+GC_PARTS catalog_v4_gridpack_last {"manifest": "/sps/lpnhe/jiturrizaramirez01/tmp/lhe_queue/catalog_v4_gridpack_last/gc/parts_20261125_020755.json", "dry_run": false, "processes": 0, "files": 0, "gb": 0.0, "held_by_other_queue": 12, "freed_gb": 0.0}
+GC_PARTS catalog_v4_gridpack_probed {"manifest": "/sps/lpnhe/jiturrizaramirez01/tmp/lhe_queue/catalog_v4_gridpack_probed/gc/parts_20261125_020759.json", "dry_run": false, "processes": 0, "files": 0, "gb": 0.0, "held_by_other_queue": 6, "freed_gb": 0.0}
+GC_PARTS catalog_v4_w2 {"manifest": "/sps/lpnhe/jiturrizaramirez01/tmp/lhe_queue/catalog_v4_w2/gc/parts_20261125_020805.json", "dry_run": false, "processes": 0, "files": 0, "gb": 0.0, "held_by_other_queue": 0, "freed_gb": 0.0}
+GC_PARTS catalog_v4_w3 {"manifest": "/sps/lpnhe/jiturrizaramirez01/tmp/lhe_queue/catalog_v4_w3/gc/parts_20261125_020814.json", "dry_run": false, "processes": 0, "files": 0, "gb": 0.0, "held_by_other_queue": 3, "freed_gb": 0.0}
+GC_PARTS hd_test_5body {"manifest": "/sps/lpnhe/jiturrizaramirez01/tmp/lhe_queue/hd_test_5body/gc/parts_20261125_020818.json", "dry_run": false, "processes": 0, "files": 0, "gb": 0.0, "held_by_other_queue": 0, "freed_gb": 0.0}
+GC_PARTS hd_test_5body_b {"manifest": "/sps/lpnhe/jiturrizaramirez01/tmp/lhe_queue/hd_test_5body_b/gc/parts_20261125_020822.json", "dry_run": false, "processes": 0, "files": 0, "gb": 0.0, "held_by_other_queue": 0, "freed_gb": 0.0}
+GC_PARTS hd_test_e20_aaccx {"manifest": "/sps/lpnhe/jiturrizaramirez01/tmp/lhe_queue/hd_test_e20_aaccx/gc/parts_20261125_020826.json", "dry_run": false, "processes": 0, "files": 0, "gb": 0.0, "held_by_other_queue": 1, "freed_gb": 0.0}
+GC_PARTS hd_test_e20_small_runs {"manifest": "/sps/lpnhe/jiturrizaramirez01/tmp/lhe_queue/hd_test_e20_small_runs/gc/parts_20261125_020830.json", "dry_run": false, "processes": 0, "files": 0, "gb": 0.0, "held_by_other_queue": 0, "freed_gb": 0.0}
+GC_PARTS hd_test_h5 {"manifest": "/sps/lpnhe/jiturrizaramirez01/tmp/lhe_queue/hd_test_h5/gc/parts_20261125_020835.json", "dry_run": false, "processes": 0, "files": 0, "gb": 0.0, "held_by_other_queue": 0, "freed_gb": 0.0}
+GC_PARTS hd_test_measured {"manifest": "/sps/lpnhe/jiturrizaramirez01/tmp/lhe_queue/hd_test_measured/gc/parts_20261125_020844.json", "dry_run": false, "processes": 106, "files": 516, "gb": 1.14, "held_by_other_queue": 0, "freed_gb": 1.14}
+GC_PARTS pp13v4_ddxgg {"manifest": "/sps/lpnhe/jiturrizaramirez01/tmp/lhe_queue/pp13v4_ddxgg/gc/parts_20261125_020849.json", "dry_run": false, "processes": 0, "files": 0, "gb": 0.0, "held_by_other_queue": 0, "freed_gb": 0.0}
+GC_PARTS pp13v4_rest {"manifest": "/sps/lpnhe/jiturrizaramirez01/tmp/lhe_queue/pp13v4_rest/gc/parts_20261125_020853.json", "dry_run": false, "processes": 0, "files": 0, "gb": 0.0, "held_by_other_queue": 0, "freed_gb": 0.0}
+GC_PARTS pp13v4_ud_dggu {"manifest": "/sps/lpnhe/jiturrizaramirez01/tmp/lhe_queue/pp13v4_ud_dggu/gc/parts_20261125_020857.json", "dry_run": false, "processes": 0, "files": 0, "gb": 0.0, "held_by_other_queue": 0, "freed_gb": 0.0}
+GC_PARTS skip specs_in: not a queue
+GC_PARTS zz_redesign_pp4_parts {"manifest": "/sps/lpnhe/jiturrizaramirez01/tmp/lhe_queue/zz_redesign_pp4_parts/gc/parts_20261125_020901.json", "dry_run": false, "processes": 0, "files": 0, "gb": 0.0, "held_by_other_queue": 6, "freed_gb": 0.0}
+DF gc_parts ccisis-dt.in2p3.fr:/sps/lpnhe    524288 505391     18897  97% /sps/lpnhe
+#BATCH	events	start 0	18 deleted	0 skipped	0.94 GB
+DF events ccisis-dt.in2p3.fr:/sps/lpnhe    524288 504631     19657  97% /sps/lpnhe
+DEBRIS_DONE
+DF smoke_models ccisis-dt.in2p3.fr:/sps/lpnhe    524288 504631     19657  97% /sps/lpnhe
+STORAGE_FREES_DONE
+****************************************************************
+*                      SLURM Batch System                      *
+*           IN2P3 Computing Centre, Villeurbanne FR            *
+****************************************************************
+Date: Wed Nov 25 02:23:56 AM CET 2026
+Job informations can be found using these commands:
+Accounting:
+sacct -j 64807751
+Efficiency:
+seff 64807751
+****************************************************************

@@ -1,0 +1,33 @@
+**********************************************************************
+*                         SLURM Batch System                         *
+*              IN2P3 Computing Centre, Villeurbanne FR               *
+**********************************************************************
+* Date:                 Wed Nov 25 12:53:10 AM CET 2026
+* Job name:             delete_debris
+* Job id:               64807067
+* User:                 jiturrizaramirez01
+* Account:              lpnhe
+* Submit host:          cca019
+* Partition:            htc
+* Quality of service:   normal
+* Nodelist:             ccwslurm0026
+* Operating System:     Red Hat Enterprise Linux release 9.9 (Plow)
+* Architecture:         x86_64
+**********************************************************************
+ccisis-dt.in2p3.fr:/sps/lpnhe    524288 517353      6935  99% /sps/lpnhe
+deleted mmap: 2 entries, 4.01 GiB apparent
+deleted scratch: 525734 entries, 0.10 GiB apparent
+deleted smoke: 38 entries, 1.74 GiB apparent
+DEBRIS_DONE
+ccisis-dt.in2p3.fr:/sps/lpnhe    524288 511441     12847  98% /sps/lpnhe
+****************************************************************
+*                      SLURM Batch System                      *
+*           IN2P3 Computing Centre, Villeurbanne FR            *
+****************************************************************
+Date: Wed Nov 25 01:23:01 AM CET 2026
+Job informations can be found using these commands:
+Accounting:
+sacct -j 64807067
+Efficiency:
+seff 64807067
+****************************************************************
