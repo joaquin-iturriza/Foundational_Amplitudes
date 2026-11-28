@@ -57874,8 +57874,9 @@ entries:
       the controls).'
   step_waits:
     '2': step 1's ablation result (which encoding stays) and preproc_settle's adopted target (D624); shared runs with catalog_case
-    '1': the design reviewer's verdict and the repo-reviewer of branch qn-ablation; then critical_batch's protocol (D623)
-      and preproc_settle's target (D624) before any job
+    '1': critical_batch's protocol (D623), preproc_settle's target (D624) and catalog_case's design review (its catalog_v4
+      QN and pID cells are the controls); design passed 2026-11-28T20:04, re-review once those are named; code on branch qn-ablation
+      @1a3fa92d1 (no findings) waits for the repo backlog's other blockers
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
