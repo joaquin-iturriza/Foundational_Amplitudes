@@ -56367,6 +56367,11 @@ entries:
     paths: []
   dead_ends: []
   asks: []
+  owner:
+    agent: a0f8c3602df46b6ba
+    state: working
+    since: '2026-11-28T19:34:27+00:00'
+    state_at: '2026-11-28T19:34:27+00:00'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
