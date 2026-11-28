@@ -10,10 +10,14 @@ prune="python sweep/prune.py --apply --submit-logs --caches --every 6 --exclude 
 # trials' logs (tools/prune_copies.py; the user, 2026-10-23, "aren't we supposed to be pruning ... the models that
 # don't win in a sweep?")
 copies='python tools/prune_copies.py runs_from_lxplus --apply | grep -E "^PRUNED_COPIES|^manifest" | sed "s/^/SUMMARY copies: /"'
+# per-event zero-shot prediction dirs nothing reads any more (tools/delete_debris.py preds: no file newer than 7 days, no
+# open plan entry or live job naming them; D605, 2026-11-28: "Then of course delete them, why would they even be there
+# in the first place?")
+preds='mkdir -p $SCRATCH/zz_cc_disk && python tools/delete_debris.py --classes preds --manifest $SCRATCH/zz_cc_disk/preds_$(date +%Y%m%d_%H%M).tsv | grep -E "^deleted|^SKIPPED" | sed "s/^/SUMMARY preds: /"'
 if [ "$site" = ccin2p3 ]; then
     # CC's login nodes are not for scripts (its support, 2026-11-24, D544): both as one CPU job, each supervisor pass
     # reading the job the previous pass started (exit 75 = not ended yet, passed on: the supervisor skips it)
-    timeout 300 site --timeout 4780 run --recurring --item '*' "$site" FA -- "$prune; rc=\$?; [ \$rc -eq 0 ] && { $copies; }; exit \$rc" > "$tmp" 2>&1
+    timeout 300 site --timeout 4780 run --recurring --item '*' "$site" FA -- "$prune; rc=\$?; [ \$rc -eq 0 ] && { $copies; $preds; }; exit \$rc" > "$tmp" 2>&1
     rc=$?
     if [ $rc -eq 75 ] && grep -q CCJ_NO_RESULT "$tmp"; then cat "$tmp"; rm -f "$tmp"; exit 75; fi
 else

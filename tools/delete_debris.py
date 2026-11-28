@@ -8,6 +8,11 @@ CPU job (scripts/job_delete_debris.sh), never on a login node. Classes, each re-
   smoke_models  the model files (WEIGHTS, anything under models/) of the launch-path smoke runs in runs/zz_smoke/
            (scripts/job_config_smoke.sh, 50 steps) with no file newer than --scratch-days and whose name no committed
            file names; their configs, logs and metrics stay (D550's "old smoke and probe runs")
+  preds    the per-event zero-shot prediction dirs scripts/job_catalog_v3_short.sh writes ($SCRATCH/zz_v4_short_*,
+           zz_v4_long_*, with their .prev_* copies) with no file newer than --pred-days, kept when an open plan entry
+           (not done or withdrawn, whole record) or a live slurm job of the user (scontrol record or stdout) names the
+           dir or its arm (D605, 2026-11-28: "Then of course delete them, why would they even be there in the first
+           place?"); run after every prune pass by scripts/prune_site.sh so they never pile up again
 Scheduler logs (*.out in the checkout root) are never deleted here: committed analyses parse them (ws_objective_check.py,
 cited as % src: in docs/results.tex; size_figs.py), so they are evidence, not debris (design review 2026-11-25).
 A class whose listed total exceeds 2x its expected size (--expect-gib) is skipped and reported. Writes the manifest (class, apparent bytes, path) to --manifest before deleting anything, then deletes and prints the
@@ -31,6 +36,7 @@ NAMED = ["zz_v3_smoke_Q_62382593", "zz_v3_smoke_Q_62382608", "zz_v3_smoke_baseli
          "zz_probe_long_w8_62932622"]
 NAMED += [n + ".recipe.yaml" for n in NAMED if n.startswith("zz_v3_smoke_")]
 WEIGHTS = (".pt", ".pt.gz", ".ckpt", ".pth")
+PRED_PREFIXES = ("zz_v4_short_", "zz_v4_long_")
 SCRATCH_PREFIXES = ("zeroshot_", "signed_ab_", "kshot_", "rebuild_", "f24net_run_", "kitprec_", "evalbest_")
 
 
@@ -47,7 +53,60 @@ def apparent(p):
     return t
 
 
-def candidates(scratch, scratch_days):
+def newest(p):
+    return max([os.lstat(p).st_mtime] + [os.lstat(os.path.join(d, f)).st_mtime for d, _, fs in os.walk(p) for f in fs])
+
+
+def live_text():
+    """the scontrol records and stdout contents of the user's live slurm jobs, joined; None when squeue is unreadable"""
+    try:
+        r = subprocess.run(["squeue", "-h", "-u", os.environ.get("USER", ""), "-o", "%i"], capture_output=True,
+                           text=True, timeout=60)
+    except Exception:
+        return None
+    if r.returncode:
+        return None
+    out = []
+    for j in r.stdout.split():
+        info = subprocess.run(["scontrol", "show", "job", "-o", j], capture_output=True, text=True).stdout
+        out.append(info)
+        m = re.search(r"StdOut=(\S+)", info)
+        try:
+            out.append(open(m.group(1).replace("%j", j), errors="replace").read()) if m else None
+        except OSError:
+            pass
+    return "\n".join(out)
+
+
+def pred_dirs(scratch, pred_days, plan):
+    """(path, None) for each prediction dir to delete, (path, why) for each kept one"""
+    import fnmatch, yaml
+    texts = [yaml.safe_dump(e) for e in yaml.safe_load(open(plan))["entries"]
+             if e.get("status") not in ("done", "withdrawn")]
+    words = set(re.findall(r"[A-Za-z0-9_.*-]+", "\n".join(texts)))
+    # a glob naming the whole class (zz_v4_*, zz_v4_short_*, written by this entry's own record) names no reader
+    globs = [w for w in words if "*" in w and len(w.replace("*", "")) >= 6
+             and not any(x.startswith(w.split("*")[0]) for x in PRED_PREFIXES)]
+    live = live_text()
+    now = time.time()
+    with os.scandir(scratch) as it:
+        for e in sorted(it, key=lambda e: e.name):
+            if not e.name.startswith(PRED_PREFIXES) or not e.is_dir(follow_symlinks=False):
+                continue
+            arm = e.name.split("_", 3)[3]          # zz_v4_short_<arm>, zz_v4_long_<arm...>
+            if live is None:
+                yield e.path, "squeue unreadable"
+            elif e.name in live or arm in live:
+                yield e.path, "named by a live job"
+            elif {e.name, arm} & words or any(fnmatch.fnmatch(n, g) for n in (e.name, arm) for g in globs):
+                yield e.path, "named by an open plan entry"
+            elif now - newest(e.path) <= pred_days * 86400:
+                yield e.path, "written within %g days" % pred_days
+            else:
+                yield e.path, None
+
+
+def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None):
     from data_mmap import MMAP_VERSION
     from cache_guard import site_users
     now = time.time()
@@ -77,6 +136,12 @@ def candidates(scratch, scratch_days):
         for f in files:
             if f.endswith(WEIGHTS) or "/models/" in f[len(r):]:
                 yield "smoke_models", f
+    if "preds" in classes:
+        for p, why in pred_dirs(scratch, pred_days, plan):
+            if why:
+                print("KEPT preds %s: %s" % (os.path.basename(p), why))
+            else:
+                yield "preds", p
 
 
 def main():
@@ -84,13 +149,15 @@ def main():
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--scratch-days", type=float, default=3.0)
     ap.add_argument("--classes", default="smoke,mmap,scratch,smoke_models")
-    ap.add_argument("--expect-gib", default="smoke=1.4,mmap=4.8,scratch=2.2,smoke_models=7.0",
+    ap.add_argument("--pred-days", type=float, default=7.0, help="preds: kept while any file is newer")
+    ap.add_argument("--plan", default=os.path.join(ROOT, "plan", "plan.yaml"))
+    ap.add_argument("--expect-gib", default="smoke=1.4,mmap=4.8,scratch=2.2,smoke_models=7.0,preds=27.6",
                     help="the inventory's apparent GiB per class (FA-ccin2p3-b949c4ee); a class listing over 2x is skipped")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     scratch = os.environ["SCRATCH"]
     keep = set(a.classes.split(","))
-    rows = [(c, apparent(p), p) for c, p in candidates(scratch, a.scratch_days) if c in keep]
+    rows = [(c, apparent(p), p) for c, p in candidates(scratch, a.scratch_days, keep, a.pred_days, a.plan) if c in keep]
     for c, _, p in rows:      # a direct child of SCRATCH or of its mmap cache root; a smoke model file under runs/zz_smoke/
         if c == "smoke_models":
             assert p.startswith(os.path.join(os.environ["PROJECT_DIR"], "runs", "zz_smoke") + "/") and os.path.isfile(p), p
@@ -104,9 +171,10 @@ def main():
     for c in sorted(over):       # the 2x margin rule: a class far above what was approved is a finding, not deleted
         print("SKIPPED %s: listed %.2f GiB, over 2x the expected %.2f" % (c, listed[c] / 2 ** 30, expect.get(c, 0)))
     rows = [r for r in rows if r[0] not in over]
-    with open(a.manifest, "w") as f:
-        for r in rows:
-            f.write("%s\t%d\t%s\n" % r)
+    if rows:                    # a recurring pass that finds nothing leaves no empty manifest
+        with open(a.manifest, "w") as f:
+            for r in rows:
+                f.write("%s\t%d\t%s\n" % r)
     tot = {}
     for c, b, p in rows:
         if not a.dry_run:

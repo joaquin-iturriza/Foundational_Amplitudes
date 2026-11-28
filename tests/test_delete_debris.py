@@ -83,3 +83,50 @@ def test_smoke_models_old_unnamed_only():
 
 if __name__ == "__main__":
     test_deletes_only_debris(); test_class_over_twice_expected_is_skipped(); test_smoke_models_old_unnamed_only(); print("ok")
+
+
+def _preds(t, s, b, live=True):
+    old = time.time() - 10 * 86400
+    for n in ("zz_v4_short_armold/EE4/arm.prev_1", "zz_v4_short_armnamed/H2", "zz_v4_short_armdone/H2",
+              "zz_v4_long_best_livejob/H2", "zz_v4_short_armnew/H2", "zz_v4_signext"):
+        d = os.path.join(s, n)
+        os.makedirs(d)
+        f = os.path.join(d, "p.npz")
+        open(f, "wb").write(b"\0" * 100)
+        if "armnew" not in n:
+            os.utime(f, (old, old))
+            x = d
+            while x != s:
+                os.utime(x, (old, old))
+                x = os.path.dirname(x)
+    plan = os.path.join(t, "plan.yaml")
+    open(plan, "w").write("entries:\n- id: a\n  status: held\n  next: {1: 'read runs/catalog_v4_short/armnamed; delete zz_v4_short_* and zz_v4_* when stale'}\n"
+                          "- id: b\n  status: done\n  next: {1: 'zz_v4_short_armdone'}\n")
+    out = os.path.join(t, "job.out")
+    open(out, "w").write("PRED=$SCRATCH/zz_v4_long_best_livejob\n")
+    for n, body in (("squeue", "echo 7" if live else "exit 1"), ("scontrol", "echo StdOut=%s" % out)):
+        open(os.path.join(b, n), "w").write("#!/bin/sh\n%s\n" % body)
+    return plan
+
+
+def test_preds_old_unnamed_only():
+    with tempfile.TemporaryDirectory() as t:
+        s, p, b = _tree(t)
+        out = _run(s, p, b, "--classes", "preds", "--plan", _preds(t, s, b))
+        left = set(os.listdir(s))
+        assert "zz_v4_short_armold" not in left and "zz_v4_short_armdone" not in left, out
+        for kept in ("zz_v4_short_armnamed", "zz_v4_long_best_livejob", "zz_v4_short_armnew", "zz_v4_signext",
+                     "zz_catft", "zeroshot_old1"):
+            assert kept in left, (kept, out)
+        assert "KEPT preds zz_v4_short_armnamed: named by an open plan entry" in out
+        assert "KEPT preds zz_v4_long_best_livejob: named by a live job" in out
+        assert "deleted preds: 2 entries" in out
+        assert len(open(os.path.join(s, "..", "m.tsv")).read().splitlines()) == 2
+
+
+def test_preds_kept_when_squeue_unreadable():
+    with tempfile.TemporaryDirectory() as t:
+        s, p, b = _tree(t)
+        out = _run(s, p, b, "--classes", "preds", "--plan", _preds(t, s, b, live=False))
+        assert "zz_v4_short_armold" in os.listdir(s) and "squeue unreadable" in out
+        assert not os.path.exists(os.path.join(s, "..", "m.tsv"))
