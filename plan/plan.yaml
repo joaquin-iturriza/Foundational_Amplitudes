@@ -56813,6 +56813,11 @@ entries:
       u~ -> d d~) and the tree + one-loop combined pretraining fine-tuned on the expensive one-loop process, as fine-tuned
       against scratch L(D) in median |Delta| with delta plots and kinematic distributions; the draft owner (draft_rewrite)
       takes the figure.'
+    3: 'Step-1 design, third attempt: EW pools read on std ln|V/B| (no shift there) as a second shape control; ee_dd_ew prior
+      cited, read here for cost and sidecar only; cost spread from the three roles per pool (job A) and the two reads in job
+      B, with u u~ -> d d~ val 500 rows timed in job B beside ee_ZZ on one node, a ratio inside the spread unresolved; job
+      B''s exact command with logs probe.log, born.log, uudd_born.log in $SCRATCH/zz_ltuudd_eeZZ; rate from FA-ccin2p3-abcc856c
+      (15 pools x 5e4 rows in 206 s)'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -56841,6 +56846,12 @@ entries:
       - 'a cheap pool''s V/B varies (std ln|V/B| >= 1e-6): it enters the design as a one-loop pretraining pool'
       - 'a cheap pool''s V/B is constant: it carries only a level; the design says so and Joaquin is asked whether the QCD
         or the electroweak one loop of the cheap processes is meant'
+    3:
+      feeds: which cheap one-loop pools carry a loop shape the target could use, and whether u u~ -> d d~ is the expensive
+        one (D628)
+      if:
+      - 'the design passes: submit jobs A and B together'
+      - 'FIX again: Joaquin is asked with the reviewer''s points'
   owner:
     agent: ae90382808ab8ecc6
     state: working
