@@ -54167,6 +54167,17 @@ entries:
     sources: 'D606 (Joaquin''s ''Yes of course, do the re scan'', covers: outputs a committed tool remakes, not read by a
       running job or open entry, delete with a manifest and report); D605 for the preds class; D550 for the tool and job;
       7 days as D605''s design (measured 2026-11-25 inventory FA-ccin2p3-b949c4ee)'
+    passed_at: '2026-11-28T18:28:20+00:00'
+    reviewer: 'Re-check after FIX: run_outs reverted (9dee7b148), lxplus/Jean Zay out and asked; scope is the D606 re-check
+      of the 98 zz_v4 prediction dirs, rebuilt by scripts/job_catalog_v3_short.sh MODE=eval (--eval path, PRED=$SCRATCH/zz_v4_*).
+      Rule at 7ce38aa32: a not-done entry keeps a dir through every field except findings, history, evidence, dead_ends (matches
+      plan.yaml''s real top-level keys; entries with no status count as open, so it errs toward keeping); a live job or unreadable
+      squeue keeps; 7-day staleness; flock; job exits with the tool''s rc. Check: tests/test_delete_debris.py 5 passed @7ce38aa32
+      (findings-only and done-entry names deleted; next step, _seed2, handoff, live job, today, signext kept). Measure: dry
+      run KEPT reasons read before the deletion; df cross-check against the manifest (D550 1.4%). 2x guard 27.6 GiB (D605
+      inventory). Seeds/control N/A (deletion). Searched docs/results.tex for preds_, save_predictions, remake, train=false;
+      site decisions D19, D149, D550, D556, D605, D606; sweep/prune.py rules 1 and 4 (they bear only on the dropped run_outs
+      class).'
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
