@@ -56743,6 +56743,38 @@ entries:
       and each cell''s own measured seed spread (no fixed factor: sec:kit-emis''s 30x bar was the one-seed spread of single-process
       reruns, D315); median |ln(pred/true)| <- D636; D_ft 1e3, 1e4 and training sizes 1e4-1e6 <- the existing fine-tune and
       data-saving ladders (sec:kit-heldout, pretrain_data_saving)'
+    fix_at: '2026-11-28T20:03:04+00:00'
+    fix: 'Check 3 (seeds): seed 42 of every cell is the HPO''s best trial, picked as the lowest of 8, so it is biased low
+      against seeds 43/44 and widens each arm''s range; retrain the best HPs at three fresh seeds (43, 44, 45) or state why
+      the selected trial counts as an unbiased seed. No seed spread of median |ln ratio| exists on any setting (KIT runs are
+      one seed, sec:kit-emis; the catalog spread 0.09-0.12 median |log10| seed ratio, results.tex ~l.1306, is for MSE): say
+      so and say the three seeds measure it. Check 4 (outcome): (a) three-seed range non-overlap has about a 10% chance (2/20)
+      of a false ''beats'' per pair under no effect; with ~10 arms x many regions x four axes, a spurious split is near certain,
+      so SPLIT is the expected outcome whatever happens; give a rule that holds the false-win rate down (e.g. a win needs
+      the gap to exceed the measured seed spread on every seed pair, or a per-axis count of regions) and cite the spread it
+      uses. (b) YES does not say what happens when several candidates are best-or-level everywhere (e.g. A1 and A3 level in
+      the bulk, A3 winning only in limits); state the tie-break (Joaquin''s notes: ''away from the singular limits we stick
+      to the simpler eikonal rescaling'' gives simplest-wins) and what ''every axis'' means against the per-region reads.
+      (c) D633 is cited as the source of range non-overlap; it says ''multiple seeds'', not that bar. (d) The outcome should
+      say which branch means ''both camps satisfied'' and which ''not feasible'' (notes: ''show that we can satisfy both camps,
+      or definitely show that this is not feasible''). Check 6/7 (fine-tuning on every axis): Joaquin''s notes ''all the results
+      and tests that I mention have to hold for fine tuning too'' (D631): the phase-space axis (KIT strata) and the bulk/data-savings
+      reads are from scratch only; add the KIT limits read after a fine-tune from a held-out parent (as sec:kit-heldout) per
+      arm, or say why that axis is answered elsewhere. Check 0 (smallest): Z+ng costs 816 GPU-h because every arm gets its
+      own 8-trial HPO at each parent n<=1,2,3; say why HPs searched at n<=3 cannot be reused at n<=1,2 (D633 asks ''HPOs around
+      the working points'', not one per parent), or cut those searches; the data ladder (126 GPU-h) does not say its seeds
+      or whether HPs are searched per size. Use the factor_variance.py result (spread of ln|M|^2 removed per factor per class)
+      that next 1 asked for to drop arms that remove nothing in a setting, and cite it. Check 1/11/17 (batch): critical_batch''s
+      protocol says the batch is ''rescanned only when the architecture, width, catalog or target changes''; every arm here
+      changes the target: state the batch per setting and whether the protocol requires a rescan per arm. Check 12: state
+      the sweep layout (3 start-up, two sequential batches, D244/D245) and when the whole test finishes. Check 14: no disk
+      per job or site free disk. Check 15: the wall times (KIT 1.5 h, Z+ng 3 h, fine-tune 1 h, catalog 3.6 h) name no source
+      runs at the same batch/pool; name them. The readout file of each new launch path (asymptotic factor with initial-state
+      dipoles on Z+ng, combination arm, Laplace loss, IDEN constants) is not shown: add the D395 smoke per new path before
+      the batch. Check 16: state how each read''s test events are drawn (KIT bulk/strata, the Zenodo Z+ng test split, catalog
+      held-out pools) against Joaquin''s words. Check 18: the setups named after runs (kit_hpo working point, the 1x width-8
+      catalog_v4 cell, the Z+ng parent, the e+e- -> t tbar one-loop fine-tune) carry no list of keys that differ from those
+      runs'' config.yaml; add it.'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
