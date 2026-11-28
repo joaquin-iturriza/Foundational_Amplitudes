@@ -53438,6 +53438,9 @@ entries:
       report each class, its size and its rebuild tool, df before/after. Keep models, checkpoints, generated data and anything
       a live or pending job may read. Also re-check the 98 zz_v4 dirs kept as ''named by an open plan entry'' (do those entries
       read the prediction dirs, or only the runs?)'
+    7: 'runs_from_lxplus (17.3 GiB apparent on 2026-11-26, the only copy of lxplus sweeps'' trial dirs): once lxplus EOS has
+      room for it (EOS ~24 GB logical free on 2026-11-26, too tight), copy it back with site copy FA ccin2p3 lxplus, verify
+      file count and bytes on lxplus, then delete CC''s copy as our own duplicate, with a manifest'
   done_when: null
   notes_ref: null
   match: cc_disk_*,zz_probe_*
@@ -54384,6 +54387,11 @@ entries:
       if:
       - 'classes found: design, review, dry run, delete, report'
       - 'none beyond zz_v4: report and drop'
+    7:
+      feeds: 'what can be deleted on CC: the runs_from_lxplus duplicate once its only copy is back on lxplus'
+      if:
+      - 'lxplus has room: copy, verify, delete on CC'
+      - 'no room: stays on CC'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
