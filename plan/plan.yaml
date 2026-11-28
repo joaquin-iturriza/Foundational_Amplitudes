@@ -57271,6 +57271,24 @@ entries:
       1e-6 reproduction <- measured, max rel 6e-11 over 15 pools (FA-ccin2p3-abcc856c); 2.49 <- measured on ee_uu_nlo (par:vob_pools);
       cost spread <- measured, the role-to-role spread of the same pool''s reads in these jobs; ratio 1 <- D628, Joaquin:
       ''uu to dd is more expensive to generate as opposed to the others'''
+    fix_at: '2026-11-28T20:11:59+00:00'
+    fix: '(1, ordering and check 19/14 shared state) Job B is not independent of job A: its u u~ -> d d~ read (nlo_virtual_pipeline.py
+      uubar_ddbar --born-of ...) loads the standalone $WORK/mg5amcnlo/uubar_ddbar_virt_standalone, which does not exist on
+      CC now (read 2026-11-28: only ee_dd_virt_standalone exists; uubar_ddbar, uubar_ZZ, ee_dd_ew, ee_ZZ_ew absent) and which
+      only job A builds (datagen.ensure_virt_backend); born_of_pool/virt_evaluator never builds. Sent together, job B either
+      fails on a missing P0 dir or loads a module job A is still compiling, and the '';'' runs it even after the ee_ZZ chain
+      fails. Fix with the smallest change: one job instead of two (job A''s script, or one CPU job), on one node: build+certify
+      every standalone including ee_ZZ_ew in the parallel build stage, then the ee_ZZ probe and Born read beside the pool
+      reads; this also puts every cost ratio, not only uudd/ee_ZZ, on the same node. Or keep two jobs with job B building
+      uubar_ddbar itself and job A submitted after it, the design naming the standalone as the output it waits on. (2, check
+      15) The seconds-per-point readout (BORN_OF_POOL sec_per_event) is not shown written by any saved output: FA-ccin2p3-abcc856c,
+      the cited rate source, has no sec_per_event field in its 15 BORN_OF_POOL lines (it predates the field). Show it with
+      a short CPU job of the exact command on the one existing standalone (nlo_virtual_pipeline.py ee_dd --born-of $DATA_DIR/ee_dd_nlo_25-1000GeV_val_amplitudes.npy
+      --n 5 --out $SCRATCH/zz_ltuudd_dry.npz) listing the line. (3, check 15 wording) The rate text says abcc856c read ''15
+      pools of 5e4 rows''; its log shows 5 processes x (train 5e4, val 5e3, test 5e3) = 3e5 rows in 206 s; restate (the targets
+      stay conservative). Checks 1-13, 16-18 hold: shape thresholds sourced (1.9e-12 constant, 0.132 smallest real spread),
+      controls ee_dd_nlo c0 constant and ee_dd_ew_nlo varying, prior now cites ew_sudakov_check, outcome yes/no/unresolved
+      stated, registry resolves all five entries at b68fdb18d, val pool exists at $DATA_DIR, no training.'
   step_waits:
     '1': a reviewer
     '2': critical_batch's finalized protocol (D623) and preproc_settle's target choice; GPU runs of the tree->one-loop fine-tunes
