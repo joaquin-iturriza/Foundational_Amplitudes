@@ -57083,7 +57083,43 @@ entries:
       2026-11-13T00:03, 2026-11-03T09:01, 2026-11-11T02:09, 2026-10-09T00:15, 2026-10-12T23:15, 2026-10-04T15:33 (other studies,
       drafts, slides, clusters): none approves this cost'
     blocks: the batch (step 2)
+    blocks_steps:
+    - 2
+  - ask: 'Scope: Daniel''s catalogue regenerated in our conventions instead of his published pools. Joaquin, for the catalog
+      comparison you asked for on 2026-11-28 ("design a test that properly shows that for the types of extrapolations that
+      we expect from a foundational model, our catalog shows a clear improvement that makes the switch worth it"): his catalogue
+      has a massive b (4.7 GeV); catalog_v4 a massless b, and other cuts and sampling. In the existing cross-read the b mass
+      alone costs our model up to 3 decades on his pools. I propose to pretrain on his process list regenerated in catalog_v4''s
+      conventions, so both networks are scored on the same test events and only the content of the catalogue differs, his
+      published catalogue read beside as the continuity reference. Is that acceptable as his catalog for the test, or do you
+      want his published pools as they are (the processes with a b then out of every cross read)? And the full catalog comparison
+      (both catalogues, each with both embeddings, each searched with 8 trials around its existing working point and its best
+      on 3 seeds, zero-shot reads and small fine-tunes on four held-out targets) is about 326 GPU-h, about 187 of them its
+      own (the catalog_v4 cells are shared with the embedding study); a cell whose 8 trials give no clean training gets 8
+      more (you said on 2026-11-12 that 8 is a compromise), up to about 195 GPU-h more if all four need it. It starts only
+      after the batch-size protocol and the preprocessing settle. Go at that cost? (GPU budget: about 326 GPU-h above 30 with
+      no decision covering it.) '
+    at: '2026-11-28T20:05:36+00:00'
+    searched: 'CLAUDE.md GPU budget and scope rules (a reference or pool other than the one he gave is his call; above 30
+      GPU-h, above 100 even under a naming decision); site decisions --project FA: D629 names the work with no cost, D45 generated
+      his catalogue with his setup (massive b, top 173.0), D114 holds it only for preprocessing-study entries, D633 HPOs around
+      working points and multiple seeds; none settles the convention or the cost. Joaquin''s messages read (UTC): 2026-10-26T00:51
+      (adapting the held Daniel studies waits until we settle whether to switch to catalog 4: this entry is that settling,
+      no convention or cost); 2026-11-17T12:19 (we do not train their networks: Suprio''s LLM, not this); 2026-11-12T18:42
+      (8 trials a compromise: the 8-more rule); 2026-11-20T02:29 (seeds of the best trial: as designed); 2026-11-20T15:11;
+      2026-11-28T19:09 (meeting notes: the test, not the convention or cost); 2026-11-17T15:41 (train comparably to his networks:
+      procedure); 2026-09-30T02:14 (MadGraph-identical datasets count as equal: the relabel rule); 2026-11-13T01:18 (read
+      the b mass from the notes); 2026-10-22T02:33 (true extrapolations vs twins: the grouping); 2026-10-14T16:48 (Deltas);
+      2026-11-06T22:31 (generation cost of hard regions); 2026-10-23T16:59 (level from physics); 2026-10-24T14:35; 2026-10-02T23:46;
+      2026-10-26T13:12 (switch to Muon); 2026-11-06T19:52, 2026-09-30T03:20, 2026-10-06T00:17, 2026-11-14T04:31, 2026-11-16T20:00,
+      2026-11-13T06:45, 2026-11-10T02:08, 2026-11-13T00:03, 2026-11-13T00:57, 2026-11-17T01:19, 2026-11-03T09:01, 2026-11-11T02:09,
+      2026-10-09T00:15, 2026-10-12T23:15, 2026-10-04T15:33, 2026-10-25T01:21, 2026-11-15T17:28, 2026-11-22T02:55, 2026-09-28T16:12,
+      2026-11-04T18:44, 2026-11-07T17:03, 2026-11-11T03:32, 2026-10-31T03:39, 2026-11-11T02:02, 2026-11-12T03:19, 2026-10-12T15:31,
+      2026-10-09T03:51, 2026-11-12T01:19, 2026-10-05T21:17 (other studies, drafts, slides, clusters, tooling): none settles
+      either'
+    blocks: the generation in our conventions (step 1) and the batch (step 2)
     blocks_steps: &id006
+    - 1
     - 2
   owner:
     agent: af8be22117786eec0
@@ -57171,23 +57207,38 @@ entries:
       if:
       - 'PASS and go: submit at site pick''s width, record the target'
       - 'FIX: revise once, else dead end'
-  ask: 'GPU budget: about 326 GPU-h above 30 with no decision covering it. Joaquin, the full catalog comparison (both catalogues,
-    each with both embeddings, each searched with 8 trials around its existing working point and its best on 3 seeds, zero-shot
-    reads and small fine-tunes on four held-out targets) is about 326 GPU-h, about 187 of them its own (the catalog_v4 cells
-    are shared with the embedding study); a cell whose 8 trials give no clean training gets 8 more (you said on 2026-11-12
-    that 8 is a compromise), up to about 195 GPU-h more if all four need it. It starts only after the batch-size protocol
-    and the preprocessing settle. Go at that cost?'
-  waiting_since: '2026-11-28T20:03:14+00:00'
-  searched: 'CLAUDE.md GPU budget (above 30 GPU-h; above 100 even under a naming decision); site decisions --project FA: D629
-    names the work with no cost, D633 HPOs around working points and multiple seeds. Joaquin''s messages read (UTC): 2026-11-12T18:42
-    (8 trials not enough when no cell trains well: built in as the 8-more rule, cost stated); 2026-11-20T02:29 (seeds of the
-    best trial, not of each: the design does that); 2026-11-20T15:11 (a design he never asked for: this one is his D629 request);
-    2026-11-28T19:09 (meeting notes: the test, no cost); 2026-10-24T14:35 (catalogs in use, no cost); 2026-10-02T23:46 (which
-    curve is better when they cross: the per-axis reading); 2026-11-06T19:52, 2026-09-30T03:20, 2026-09-30T02:14, 2026-10-06T00:17,
-    2026-10-14T16:48, 2026-11-14T04:31, 2026-11-16T20:00, 2026-11-13T06:45, 2026-11-10T02:08, 2026-11-13T00:03, 2026-11-03T09:01,
-    2026-11-11T02:09, 2026-10-09T00:15, 2026-10-12T23:15, 2026-10-04T15:33 (other studies, drafts, slides, clusters): none
-    approves this cost'
-  blocks: the batch (step 2)
+  ask: 'Scope: Daniel''s catalogue regenerated in our conventions instead of his published pools. Joaquin, for the catalog
+    comparison you asked for on 2026-11-28 ("design a test that properly shows that for the types of extrapolations that we
+    expect from a foundational model, our catalog shows a clear improvement that makes the switch worth it"): his catalogue
+    has a massive b (4.7 GeV); catalog_v4 a massless b, and other cuts and sampling. In the existing cross-read the b mass
+    alone costs our model up to 3 decades on his pools. I propose to pretrain on his process list regenerated in catalog_v4''s
+    conventions, so both networks are scored on the same test events and only the content of the catalogue differs, his published
+    catalogue read beside as the continuity reference. Is that acceptable as his catalog for the test, or do you want his
+    published pools as they are (the processes with a b then out of every cross read)? And the full catalog comparison (both
+    catalogues, each with both embeddings, each searched with 8 trials around its existing working point and its best on 3
+    seeds, zero-shot reads and small fine-tunes on four held-out targets) is about 326 GPU-h, about 187 of them its own (the
+    catalog_v4 cells are shared with the embedding study); a cell whose 8 trials give no clean training gets 8 more (you said
+    on 2026-11-12 that 8 is a compromise), up to about 195 GPU-h more if all four need it. It starts only after the batch-size
+    protocol and the preprocessing settle. Go at that cost? (GPU budget: about 326 GPU-h above 30 with no decision covering
+    it.) '
+  waiting_since: '2026-11-28T20:05:36+00:00'
+  searched: 'CLAUDE.md GPU budget and scope rules (a reference or pool other than the one he gave is his call; above 30 GPU-h,
+    above 100 even under a naming decision); site decisions --project FA: D629 names the work with no cost, D45 generated
+    his catalogue with his setup (massive b, top 173.0), D114 holds it only for preprocessing-study entries, D633 HPOs around
+    working points and multiple seeds; none settles the convention or the cost. Joaquin''s messages read (UTC): 2026-10-26T00:51
+    (adapting the held Daniel studies waits until we settle whether to switch to catalog 4: this entry is that settling, no
+    convention or cost); 2026-11-17T12:19 (we do not train their networks: Suprio''s LLM, not this); 2026-11-12T18:42 (8 trials
+    a compromise: the 8-more rule); 2026-11-20T02:29 (seeds of the best trial: as designed); 2026-11-20T15:11; 2026-11-28T19:09
+    (meeting notes: the test, not the convention or cost); 2026-11-17T15:41 (train comparably to his networks: procedure);
+    2026-09-30T02:14 (MadGraph-identical datasets count as equal: the relabel rule); 2026-11-13T01:18 (read the b mass from
+    the notes); 2026-10-22T02:33 (true extrapolations vs twins: the grouping); 2026-10-14T16:48 (Deltas); 2026-11-06T22:31
+    (generation cost of hard regions); 2026-10-23T16:59 (level from physics); 2026-10-24T14:35; 2026-10-02T23:46; 2026-10-26T13:12
+    (switch to Muon); 2026-11-06T19:52, 2026-09-30T03:20, 2026-10-06T00:17, 2026-11-14T04:31, 2026-11-16T20:00, 2026-11-13T06:45,
+    2026-11-10T02:08, 2026-11-13T00:03, 2026-11-13T00:57, 2026-11-17T01:19, 2026-11-03T09:01, 2026-11-11T02:09, 2026-10-09T00:15,
+    2026-10-12T23:15, 2026-10-04T15:33, 2026-10-25T01:21, 2026-11-15T17:28, 2026-11-22T02:55, 2026-09-28T16:12, 2026-11-04T18:44,
+    2026-11-07T17:03, 2026-11-11T03:32, 2026-10-31T03:39, 2026-11-11T02:02, 2026-11-12T03:19, 2026-10-12T15:31, 2026-10-09T03:51,
+    2026-11-12T01:19, 2026-10-05T21:17 (other studies, drafts, slides, clusters, tooling): none settles either'
+  blocks: the generation in our conventions (step 1) and the batch (step 2)
   blocks_steps: *id006
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
