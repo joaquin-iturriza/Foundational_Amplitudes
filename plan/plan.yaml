@@ -56208,6 +56208,11 @@ entries:
       - 'the cheap-loop pretraining saves u u~ -> d d~ data beyond seed spread: the paper''s ''targeted pretraining solves
         the actual problems'''
       - 'no saving beyond spread: reported as such with the V/B shape check that explains it'
+  owner:
+    agent: ae90382808ab8ecc6
+    state: working
+    since: '2026-11-28T19:32:43+00:00'
+    state_at: '2026-11-28T19:32:43+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
