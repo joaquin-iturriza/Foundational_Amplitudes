@@ -54137,6 +54137,7 @@ entries:
     '2': step 4's deletion numbers (deleted_preds.tsv, df after)
     '4': ccj_a88b95e2bac7 (deletion, detached reader preds_delete)
     '5': 'step 4''s deletion (ccj_fcf9f63352a7 then the delete job): then read lxplus and Jean Zay scratch for zz_v4_* dirs'
+    '6': step 4's deletion ccj_a88b95e2bac7
   targets:
   - batch: disk_inventory
     wall_h: 1.0
