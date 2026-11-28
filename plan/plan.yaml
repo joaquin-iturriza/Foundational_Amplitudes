@@ -57062,6 +57062,11 @@ entries:
       check on ee_dd_ew (results.tex ~16758); cost ratio 1 had no timing spread and the two jobs timed on different nodes;
       job B''s command and log names unstated'
     at: '2026-11-28T20:02:42+00:00'
+  - tried: step-1 CPU design, third attempt (two CPU jobs sent together)
+    why: 'third FIX: job B''s u u~ -> d d~ timing loads a standalone only job A builds (none but ee_dd''s is on CC), so the
+      jobs were not independent; the sec_per_event field was not shown written; the abcc856c rate sentence miscounted (5 processes
+      x 6e4 rows, not 15 pools)'
+    at: '2026-11-28T20:14:18+00:00'
   asks: []
   step_why:
     2:
