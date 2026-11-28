@@ -58055,8 +58055,13 @@ entries:
   match: ftedge_*
   evidence:
     runs: []
-    commit: null
-    paths: []
+    commit: 3198fe671
+    paths:
+    - analysis/ft_edge/cells.py
+    - analysis/ft_edge/data/cells.json
+    - analysis/ft_edge/readout.py
+    - analysis/ft_edge/reread.py
+    - analysis/ft_edge/step2_design.sh
   dead_ends: []
   asks: []
   owner:
