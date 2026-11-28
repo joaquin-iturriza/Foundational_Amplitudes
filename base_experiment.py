@@ -1806,14 +1806,21 @@ class BaseExperiment:
                                           scales=tuple(float(s) for s in bs.get("update_scales", [1.0]))))
             if pc is not None:   # the curvature along P g (P_) and along g at the same first-order step (E_)
                 h = float(bs.get("curv_h", 0.1))
-                pmap = lambda g, s: self._precond_map(g, s, pc)
                 mean = [sum(gs[i] for gs in upd) / len(upd) for i in range(len(upd[0]))]
+                # the step's clip factor on the batch gradient (one constant for every b): d = P (c g_b), the size
+                # of the linear momentum-0 update of the step the run takes
+                mx = self.cfg.training.get("clip_grad_norm", None)
+                gn = float(torch.stack([g.double().square().sum() for g in mean]).sum().sqrt())
+                c = min(1.0, float(mx) / (gn + 1e-6)) if mx is not None else 1.0
+                pmap = lambda g, s: self._precond_map([c * x for x in g], s, pc)
                 pm = pmap(mean, sets)
                 alpha = (sum(float((a.double() * b).sum()) for a, b in zip(mean, pm))
                          / sum(float(a.double().square().sum()) for a in mean))
-                rec["E_alpha"] = alpha
+                rec["E_alpha"], rec["clip_factor"] = alpha, c
+                # the quadratic check (every 4th read): the pair also at h/2, Q(h/2) against Q(h)
+                hs = (h, -h, h / 2, -h / 2) if step % (4 * int(bs.get("update_every", 50))) == 0 else (h, -h)
                 for pre, umap in (("P_", pmap), ("E_", lambda g, s: [alpha * x.double() for x in g])):
-                    rec.update(self._noise_update(upd, sets, n / kk, dl=(base, chunk_losses), scales=(h, -h),
+                    rec.update(self._noise_update(upd, sets, n / kk, dl=(base, chunk_losses), scales=hs,
                                                   umap=umap, prefix=pre))
         if step % 100 == 0:
             S = sum(noise_scale_terms(rec[f"{s}_g2_small"], rec[f"{s}_g2_big"], n / kk, n)[0] for s in terms)
@@ -1874,7 +1881,8 @@ class BaseExperiment:
         of `sets`, ("adam", lr / (sqrt(v_hat) + eps)) or, for a Muon matrix with momentum M = U S V^T (reshaped to rows
         x the rest), ("muon_l" | "muon_r", U or V, lr muon_scale f(S) / S): newton_schulz acts on each singular value
         alone (x -> the quintic iterated from S / |M|_F), so P M = newton_schulz(M) x lr muon_scale, P applied on the
-        shorter side. None before every parameter has its optimizer state (the first steps)."""
+        shorter side; M is the momentum buffer before the step (Muon steps on the Nesterov g + mu M, whose spectrum the
+        buffer carries: P M = newton_schulz(M), not of that sum). None before every parameter has its optimizer state."""
         from optim.muon import NS_COEFFS, muon_scale
         opt = self.optimizer
         inner = getattr(opt, "_adamw", None)

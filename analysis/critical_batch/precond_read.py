@@ -16,7 +16,11 @@ g_b the mean of m chunk gradients (b = 2048, 4096, 8192), H read on the other ch
 C and C B_noise from a least-squares line of the window's mean Q(b) in 1/b. Brute checks (16 independent batches):
 B_simple and B_P from the batches themselves, the reference for the chunk values. Each window is placed at the run's
 validation loss at its centre step (linear in the validation steps). Readout at the windows holding the run's own
-crossings of the scan's targets, each estimator over the scan's B_crit there."""
+crossings of the scan's targets, each estimator over the scan's B_crit there.
+Listed apart, never fitted (rules fixed before the run, dl_read.py's): a window holding a curvature read with
+max(|dL|, |A|) over its b above 100x the median of that over all reads of its prefix (an exploding read); a window
+with C <= 0; a window whose quadratic check fails (Q(h/2) / Q(h) outside [0.8, 1.25] at any b, read every 4th
+read). A target whose crossing window has no value for an estimator counts as no value there."""
 import argparse, json, os, sys
 
 import numpy as np
@@ -44,6 +48,20 @@ def curv(r, pre, h):
     return {b: -(r[k(h, b)] + r[k(-h, b)]) / (2 * h * h) for b in BS}
 
 
+def size(r, pre, h):
+    """max(|dL|, |A|) of one curvature read over its b and signs (the exploding-read measure)."""
+    return max(max(abs(r[f"{pre}dL_s{s:g}_b{b}"]) for s in (h, -h)) for b in BS) if curv(r, pre, h) else None
+
+
+def quad_ok(r, pre, h):
+    """The quadratic check of a read holding the h/2 pair: Q(h/2)/Q(h) in [0.8, 1.25] at every b; None without it."""
+    q2 = curv(r, pre, h / 2)
+    if q2 is None:
+        return None
+    q = curv(r, pre, h)
+    return all(q[b] != 0 and 0.8 <= q2[b] / q[b] <= 1.25 for b in BS)
+
+
 def b_noise(qs):
     """B_noise from the mean Q(b) of a window: the line Q = C + D / b, B_noise = D / C (None when C <= 0)."""
     q = np.array([[x[b] for b in BS] for x in qs]).mean(0)
@@ -61,6 +79,7 @@ def val_at(result, step):
 def read(recs, result, window, h):
     ch = [r for r in recs if r["kind"] == "chunk"]
     out = {"windows": [], "brute": []}
+    med = {pre: float(np.median([size(r, pre, h) for r in ch if curv(r, pre, h)] or [np.inf])) for pre in ("P_", "E_")}
     for i in range(0, len(ch) - window + 1, window):
         w = ch[i:i + window]
         row = {"step_lo": w[0]["step"], "step_hi": w[-1]["step"]}
@@ -72,9 +91,14 @@ def read(recs, result, window, h):
             a = np.array([st(r, tag) for r in w if (not tag or "muon_P_g2_small" in r)])
             row[name] = float(a[:, 0].mean() / a[:, 1].mean()) if len(a) and a[:, 1].mean() > 0 else None
         for pre, name in (("P_", "B_noise_P"), ("E_", "B_noise_E")):
-            qs = [q for q in (curv(r, pre, h) for r in w) if q]
-            row[name], row[f"Q_{pre[0]}"] = b_noise(qs) if qs else (None, None)
+            rs = [r for r in w if curv(r, pre, h)]
+            qs = [curv(r, pre, h) for r in rs]
             row[f"n_curv_{pre[0]}"] = len(qs)
+            row[f"exploding_{pre[0]}"] = sum(size(r, pre, h) > 100 * med[pre] for r in rs)
+            row[f"quad_fail_{pre[0]}"] = sum(quad_ok(r, pre, h) is False for r in rs)
+            bn, row[f"Q_{pre[0]}"] = b_noise(qs) if qs else (None, None)
+            row[f"C_le0_{pre[0]}"] = bool(qs) and bn is None
+            row[name] = None if row[f"exploding_{pre[0]}"] or row[f"quad_fail_{pre[0]}"] else bn
         out["windows"].append(row)
     for r in (r for r in recs if r["kind"] == "brute"):
         x = {"step": r["step"], "val": val_at(result, r["step"])}
@@ -140,6 +164,25 @@ def selfcheck():
            "adamw_g2_big": 0.0, "muon_P_g2_small": 6.0, "muon_P_g2_big": 2.5, "adamw_P_g2_small": 0.0,
            "adamw_P_g2_small": 0.0, "adamw_P_g2_big": 0.0}
     assert st(rec) == noise_scale_terms(3.0, 1.25, 10, 80) and st(rec, "_P") == noise_scale_terms(6.0, 2.5, 10, 80)
+    # the listed-apart rules: an exploding read and a failed quadratic check empty their window's B_noise
+    def rec_(q, h=0.1, A=3.0, half=None):
+        r = {"kind": "chunk", "step": 0, "b_small": 2048, "b_big": 16384}
+        for b in BS:
+            for s_ in (h, -h):
+                r[f"P_dL_s{s_:g}_b{b}"] = s_ * A - s_ * s_ * q(b)
+            if half is not None:
+                for s_ in (h / 2, -h / 2):
+                    r[f"P_dL_s{s_:g}_b{b}"] = s_ * A - s_ * s_ * half(b)
+        return r
+    good = lambda b: 2 * (1 + 500 / b)
+    res = {"validate_every": 10, "val_curve": [-1.0, -2.0]}
+    recs = [rec_(good) for _ in range(19)] + [rec_(good, A=1e6)]
+    w = read(recs, res, 20, 0.1)["windows"][0]
+    assert w["exploding_P"] == 1 and w["B_noise_P"] is None, w
+    w = read([rec_(good) for _ in range(19)] + [rec_(good, half=lambda b: 2 * good(b))], res, 20, 0.1)["windows"][0]
+    assert w["quad_fail_P"] == 1 and w["B_noise_P"] is None, w
+    w = read([rec_(good) for _ in range(19)] + [rec_(good, half=good)], res, 20, 0.1)["windows"][0]
+    assert w["quad_fail_P"] == 0 and abs(w["B_noise_P"] / 500 - 1) < 1e-6, w
     print("selfcheck OK")
 
 
@@ -164,5 +207,8 @@ if __name__ == "__main__":
             f"{k} {x[k]:.4g}" if x.get(k) is not None else f"{k} -" for k in ("B_simple", "B_P", "B_noise_E", "B_noise_P")))
     for x in out["brute"]:
         print("brute", x)
+    out["listed_apart"] = {k: sum(bool(x.get(k)) for x in out["windows"])
+                           for k in ("exploding_P", "exploding_E", "quad_fail_P", "quad_fail_E", "C_le0_P", "C_le0_E")}
+    print("LISTED_APART " + json.dumps(out["listed_apart"]))
     print("READOUT " + json.dumps(out["readout"]))
     draw(out, scan, a.name)
