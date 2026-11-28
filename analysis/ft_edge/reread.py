@@ -95,7 +95,9 @@ def one(rd, split):
                 mom.setdefault(rows.shape[1], np.full((len(t), rows.shape[1] - 1), np.nan, np.float32))[ok] = rows[:, :-1]
             rec.setdefault("pools", []).append([c, int(ok.sum())])
             rec["n_final"] = int(nf)
-    if not hit.any():
+    if hit.mean() < 0.5:   # chance coincidences only (one event on b b~ > Z Z one loop): the target is derived
+        sq[:], ym[:], hit[:] = np.nan, np.nan, False
+        mom.clear(); rec.pop("pools", None)
         # a target derived from the pool's column (one-loop pools are stored, never composed: pool_row indexes the
         # file): the candidate whose |M|^2 at pool_row, or that over its Born sidecar, is a constant multiple of the
         # saved truth on every event
@@ -116,7 +118,7 @@ def one(rd, split):
                     if len(t) <= 20000:
                         mom[rows.shape[1]] = rows[:, :-1].astype(np.float32)
                     break
-            if hit.any():
+            if hit.all():
                 break
     rec["matched"] = int(hit.sum())
     arr["sqrts"], arr["ymin"] = sq.astype(np.float32), ym.astype(np.float32)
