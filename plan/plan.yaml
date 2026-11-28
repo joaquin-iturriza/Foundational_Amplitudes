@@ -57909,6 +57909,13 @@ entries:
       u~ -> d d~) and the tree + one-loop combined pretraining fine-tuned on the expensive one-loop process, as fine-tuned
       against scratch L(D) in median |Delta| with delta plots and kinematic distributions; the draft owner (draft_rewrite)
       takes the figure.'
+    3: 'Transfer design (GPU), D628/D639: target the one-loop u u~ -> d d~ (box, uubar_ddbar_nlo 25-1000); pretraining arms
+      the electroweak one loops with a vertex on each side, ee_dd_ew_nlo 500-1000 and ee_ZZ_ew_nlo 192-1000 (both reproducing
+      with Born sidecars, FA-ccin2p3-e6b1a0f4), cost per point not a criterion (D639); arms from scratch / tree-pretrained
+      / tree + EW-one-loop-pretrained / EW-one-loop only, fine-tuned on u u~ -> d d~ at D_train 10^2..10^4, HPs around the
+      ladder fine-tune working point, 3 seeds (D633), read in median |log(pred/true)| with delta plots, kinematic distributions
+      and per-region errors (D613/D614/D636); check the loader takes the EW pools without an alpha_s sidecar (order [0,1,0,2]);
+      GPU-h estimate. Held by D623 (critical_batch protocol first) and preproc_settle''s target.'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -57944,6 +57951,11 @@ entries:
       - 'the cheap-loop pretraining saves u u~ -> d d~ data beyond seed spread: the paper''s ''targeted pretraining solves
         the actual problems'''
       - 'no saving beyond spread: reported as such with the V/B shape check that explains it'
+    3:
+      feeds: whether one-loop pretraining with a vertex on each side saves u u~ -> d d~ data beyond seed spread (D628, D639)
+      if:
+      - 'saving beyond seed spread: the paper''s ''targeted pretraining solves the actual problems'''
+      - 'no saving: reported with the V/B shape read that explains it'
   owner:
     agent: aa5d1808d632cf5ba
     state: working
