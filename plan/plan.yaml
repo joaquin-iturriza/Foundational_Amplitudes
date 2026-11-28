@@ -53579,6 +53579,8 @@ entries:
     state: working
     since: '2026-11-28T18:08:49+00:00'
     state_at: '2026-11-28T18:08:49+00:00'
+    context: 213960
+    context_at: '2026-11-28T18:41:52+00:00'
   designs:
   - at: '2026-11-24T14:30:34+00:00'
     question: 'What uses CC''s /sps/lpnhe group space (512 GiB, 98% used, 15 GB free on 2026-11-24) inside our area where
