@@ -181,7 +181,7 @@ def _div_form_inputs(p, ptr, n, cas, heavy):
 _ASYM_BOUND = 10.0
 
 
-def _asym_terms(p, ptr, n, cas, heavy, loops, sud_single=None):
+def _asym_terms(p, ptr, n, cas, heavy, loops, sud_single=None, initial=False):
     """The singular factors D_t of model.input_asym_factor (kit_benchmark step 18, D435), built from each particle's
     colour Casimir `cas` (0, C_F, C_A), `heavy` flag (table mass >= 1 GeV) and the event's QCD loop count `loops`,
     s = (p_0 + p_1)^2, s_ij = 2 p_i.p_j, final legs only (index >= 2):
@@ -200,7 +200,17 @@ def _asym_terms(p, ptr, n, cas, heavy, loops, sud_single=None):
       massive  per gluon j and coloured final pair i < k with a heavy leg (t t~ g): the massive eikonal (soft limit; the
                heavy emitter's collinear limit is mass-regulated), C_F s/2 (2 p_i.p_k/(p_i.p_j p_k.p_j) - m_i^2/(p_i.p_j)^2
                - m_k^2/(p_k.p_j)^2), positive everywhere
-    shortcut: no initial-state coloured leg, and a light emitter with a heavy spectator gets only the massive eikonal (no
+      initial  with `initial` (model.input_asym_initial), light coloured incoming legs a, b (index 0, 1, physical incoming
+               momenta) get Catani-Seymour's spin-averaged massless dipoles with a final gluon j emitted, D = s V/(s_xj x):
+               final-initial (i j final as above, spectator a): x = 1 - s_ij/(s_ia + s_ja), z = s_ia/(s_ia + s_ja),
+                 V_qg = C_F (2/(2 - z - x) - (1+z)), V_gg = C_A (1/(2 - z - x) + 1/(1 + z - x) - 2 + z(1-z));
+               initial-final (emitter a, spectator k final): x = 1 - s_jk/(s_aj + s_ak), u = s_aj/(s_aj + s_ak),
+                 V_qg = C_F (2/(1 - x + u) - (1+x)), V_gg = C_A (1/(1 - x + u) + (1-x)/x - 1 + x(1-x));
+               initial-initial (emitter a, spectator b): x = 1 - (s_aj + s_bj)/s_ab,
+                 V_qg = C_F (2/(1-x) - (1+x)), V_gg = C_A (x/(1-x) + (1-x)/x + x(1-x));
+               the C_A normalisation of the final-final g g term (the learned coefficient absorbs the constants); a term
+               exists only where its V > 0 (the final-initial and initial-final V turn negative far from every limit)
+    shortcut: a light emitter with a heavy spectator gets only the massive eikonal (no
     hard-collinear dipole); add them when a pp or a mixed light-heavy target (t b) is fit with the factor."""
     cnt = ptr[1:] - ptr[:-1]
     ar = torch.arange(n, device=p.device)
@@ -249,9 +259,43 @@ def _asym_terms(p, ptr, n, cas, heavy, loops, sud_single=None):
     sud = (2 * lg(lg(s[:, None] / m2[:, leg].clamp(min=1e-300))), hq[:, leg] & loop,
            torch.stack([leg, torch.full_like(leg, -1), torch.full_like(leg, -1)], 1))
     parts = (dip, mem_, cou, sud)
+    if initial:
+        parts += _asym_initial(sij, s, light, glu, qrk, n, dev, lg)
     if sud_single is not None:
         parts += ((lg(lg(s[:, None] / m2[:, leg].clamp(min=1e-300))) + sud_single.to(P.dtype).reshape(()),) + sud[1:],)
     return tuple(torch.cat(x, dim=d) for x, d in zip(zip(*parts), (1, 1, 0)))
+
+
+def _asym_initial(sij, s, light, glu, qrk, n, dev, lg):
+    """The (log D, on, members) of _asym_terms' initial-state dipoles (its docstring, `initial`): final-initial,
+    initial-final and initial-initial, each a light coloured emitter (q or g) radiating a final gluon j."""
+    L = torch.long
+    fin, ini = range(2, n), (0, 1)
+    out = []
+    # final-initial: emitter i, gluon j final (q -> q g, or g -> g g once per pair), spectator a initial
+    t = torch.tensor([(i, j, a) for i in fin for j in fin for a in ini if i != j], device=dev, dtype=L).reshape(-1, 3)
+    i, j, a = t[:, 0], t[:, 1], t[:, 2]
+    x = 1 - sij[:, i, j] / (sij[:, i, a] + sij[:, j, a])
+    z = sij[:, i, a] / (sij[:, i, a] + sij[:, j, a])
+    qg, gg = qrk[:, i] & glu[:, j], glu[:, i] & glu[:, j] & (i < j)
+    V = torch.where(qg, _CF * (2 / (2 - z - x) - (1 + z)), _CA * (1 / (2 - z - x) + 1 / (1 + z - x) - 2 + z * (1 - z)))
+    out.append((lg(V) + lg(s[:, None] / (sij[:, i, j] * x)), (qg | gg) & light[:, a] & (V > 0) & (x > 0), t))
+    # initial-final: emitter a, gluon j final, spectator k final
+    t = torch.tensor([(a, j, k) for a in ini for j in fin for k in fin if j != k], device=dev, dtype=L).reshape(-1, 3)
+    a, j, k = t[:, 0], t[:, 1], t[:, 2]
+    x = 1 - sij[:, j, k] / (sij[:, a, j] + sij[:, a, k])
+    u = sij[:, a, j] / (sij[:, a, j] + sij[:, a, k])
+    qg, gg = qrk[:, a] & glu[:, j], glu[:, a] & glu[:, j]
+    V = torch.where(qg, _CF * (2 / (1 - x + u) - (1 + x)), _CA * (1 / (1 - x + u) + (1 - x) / x - 1 + x * (1 - x)))
+    out.append((lg(V) + lg(s[:, None] / (sij[:, a, j] * x)), (qg | gg) & light[:, k] & (V > 0) & (x > 0), t))
+    # initial-initial: emitter a, gluon j final, spectator b the other incoming leg
+    t = torch.tensor([(a, j, 1 - a) for a in ini for j in fin], device=dev, dtype=L).reshape(-1, 3)
+    a, j, b = t[:, 0], t[:, 1], t[:, 2]
+    x = 1 - (sij[:, a, j] + sij[:, b, j]) / sij[:, a, b]
+    qg, gg = qrk[:, a] & glu[:, j], glu[:, a] & glu[:, j]
+    V = torch.where(qg, _CF * (2 / (1 - x) - (1 + x)), _CA * (x / (1 - x) + (1 - x) / x + x * (1 - x)))
+    out.append((lg(V) + lg(s[:, None] / (sij[:, a, j] * x)), (qg | gg) & light[:, b] & (V > 0) & (x > 0), t))
+    return tuple(out)
 
 
 def _asym_mu(mu_raw, alpha, ptr, n, logD, on, members, sd, out=None):
@@ -457,7 +501,8 @@ class AmplitudeLLoCaWrapper(nn.Module):
                  input_pair_threshold: bool = False, input_scalars_only: bool = False,
                  input_route_off: str = "", input_log_skip: int = 0, input_log_skip_linear: bool = False,
                  input_div_form: bool = False, input_asym_factor: bool = False,
-                 input_asym_sudakov_single: bool = False, input_soft_massless_only: bool = False,
+                 input_asym_sudakov_single: bool = False, input_asym_initial: bool = False,
+                 input_soft_massless_only: bool = False,
                  input_soft_x0: float = 1.0, input_soft_gate: float = 0.0, input_soft_skip_neutrinos: bool = False):
         super().__init__()
         self.net = net
@@ -498,6 +543,9 @@ class AmplitudeLLoCaWrapper(nn.Module):
         # input_asym_sudakov_single: the Sudakov single log beside the double log, kappa = log of their ratio (_asym_terms)
         assert not input_asym_sudakov_single or self.input_asym_factor, "input_asym_sudakov_single needs input_asym_factor"
         self.asym_kappa = nn.Parameter(torch.zeros(1)) if input_asym_sudakov_single else None
+        # input_asym_initial: the initial-state dipoles of coloured incoming legs (_asym_terms); off keeps old checkpoints
+        assert not input_asym_initial or self.input_asym_factor, "input_asym_initial needs input_asym_factor"
+        self.input_asym_initial = bool(input_asym_initial)
         if self.input_log_skip:
             assert self.input_pair_logs, "model.input_log_skip needs model.input_pair_logs (the event multiplicity)"
             self.log_skip_head = nn.Linear(d_particle_hidden, 2 * self.input_log_skip + 2)
@@ -1296,7 +1344,8 @@ class AmplitudeLLoCaWrapper(nn.Module):
             cnt = ptr[1:] - ptr[:-1]
             n = int(max(seq_lens)) if seq_lens is not None else int(cnt.max())
             logD, on, mem = _asym_terms(fourmomenta, ptr, n, G[particle_type_indices, 7],
-                                        G[particle_type_indices, 2] >= 0, loops, self.asym_kappa)
+                                        G[particle_type_indices, 2] >= 0, loops, self.asym_kappa,
+                                        self.input_asym_initial)
             mu = _asym_mu(pooled[:, 0], alpha, ptr, n, logD, on, mem, self.asym_sd, self.asym_out)
             pooled = torch.cat([mu[:, None].to(pooled.dtype), pooled[:, 1:]], dim=-1)
 
