@@ -44,6 +44,20 @@ T.update({
 })
 DISK_GB = (0.1, "du -sm on CC 2026-11-28: runs/kit/kit_A_uq_zggg_..._suprio_protocol 100 MB, kit_A_ft_uq_zgggg_..._suprio_protocol "
                 "97 MB, kit_A_ee_uug_..._t1831_* 56-67 MB")
+# per setting: (MB kept per run once its per-event predictions are scored and deleted, MB with them, files per run),
+# du -sm on CC 2026-11-29 without preds_*.npz, predictions.h5, sigma_ln.npy: Z+ng runs/kit/kit_A_uq_zggg(g)_..._suprio_protocol
+# 42/100 MB, 37 files; KIT runs/kit/kit_A_ee_uug_..._t1831_hpo_{emis_matched,asym_cont} 37/69 MB, 39 files; catalog
+# runs/catalog_v4_short/v4_het_control 43/128 MB, 36 files, plus its zero-shot predictions $SCRATCH/zz_v4_short_v4_het_control
+# 727 MB, 2326 files, on $SCRATCH (Jean Zay: fsn1, no inode limit in reach; scored by analysis/preproc_settle/score.py zs,
+# then deleted): 27 parents hold 19.6 GB there until scored
+RUN_MB = {"zng": (42, 100, 37), "kit": (37, 69, 39), "cat": (43, 128, 36)}
+# where each setting runs (the disk each site has, read 2026-11-29: CC /sps/lpnhe 15 GB free; lxplus EOS quota 21.6 GB
+# logical free, the Zenodo Z+ng files present; Jean Zay fswork 4.5 TB but 32,139 inodes free of 500,000, fsn1 scratch
+# 400 TB / 150M inodes, the Z+ng files present, catalog_v4 and the KIT files to copy; the catalog cell's new memmap cache
+# 20.7 GB (FA-ccin2p3-804a65bc's default25 cache 522bb4e8..., the cell with q qbar g held out has another key) fits only there)
+SITE_OF = {"KIT u": ("ccin2p3", "kit"), "KIT data": ("ccin2p3", "kit"), "t tbar": ("ccin2p3", "kit"),
+           "catalog": ("jeanzay", "cat"), "KIT fine-tuned": ("jeanzay", "kit"), "Z+ng": ("lxplus", "zng"),
+           "L-GATr": ("lxplus", "zng")}
 
 S, SEEDS = 8, 3  # trials per search (D633, D241), fresh seeds 43-45
 
@@ -83,9 +97,10 @@ _SUB = {"zng_p1": "sp_p1", "zng_p2": "sp_p2", "zng_p3": "sp_p3", "zng_ft": "ft_s
         "loop_ft": "ft_small", "h5_ft": "ft_small"}
 WP = [(n, st, a, per, _SUB.get(k, k)) for n, st, a, per, k in FULL if st != "search"] + \
     [("L-GATr-slim Z+ng n<=3 parent, A0 search", "search", 1, S, "sp_p3")]
-# Suprio's R is defined for q qbar -> Z + n g only (incoming massless quarks plus gluons); its KIT, catalog and t tbar
-# cells wait on Joaquin's call on extending it: WP_NOW drops A2 there (one arm fewer on those rows)
-_A2_HELD = ("catalog", "t tbar", "KIT")
+# Suprio's R: q qbar -> Z + n g and, crossed, e+e- -> q qbar + n g (data.target_physics_antenna, the main session's
+# narrowing 2026-11-29), so A2 runs on Z+ng and KIT from scratch; the catalog cell (classes without a q qbar line), the
+# KIT fine-tunes from its parents and t tbar (no gluon, massive quarks) do not run it: WP_NOW drops A2 there
+_A2_HELD = ("catalog", "t tbar", "KIT fine-tuned")
 WP_NOW = [(n, st, a - 1, per, k) if n.startswith(_A2_HELD) else (n, st, a, per, k) for n, st, a, per, k in WP]
 WP_CELLS = {"kit_uugg": 2 * 7, "cat": 10, "tt_tree": 7, "sp_p3": 9 + 1}  # arm x setting cells, KIT per process
 
@@ -134,7 +149,7 @@ def main():
     ap.add_argument("--width", type=int, default=37, help="GPUs at once (site pick FA)")
     a = ap.parse_args()
     for label, rows in (("FULL design (2026-11-28T20:06)", FULL), ("WORKING-POINT design", WP),
-                        ("WORKING-POINT, A2 on Z+ng only", WP_NOW), ("SMALLER design", SMALL)):
+                        ("WORKING-POINT, A2 on Z+ng and KIT", WP_NOW), ("SMALLER design", SMALL)):
         tot, by, stage, wall = table(rows, a.width)
         print(f"== {label}: {sum(v[0] for v in stage.values())} runs, {tot:.0f} GPU-h, "
               f"~{wall:.0f} h of wall at {a.width} GPUs")
@@ -152,6 +167,15 @@ def main():
     n = sum(v[0] for v in stage.values())
     print(f"== WORKING-POINT disk: {n} runs x {DISK_GB[0]} GB = {n * DISK_GB[0]:.0f} GB kept, "
           f"{a.width * DISK_GB[0]:.1f} GB in flight ({DISK_GB[1]})")
+    lay = {}
+    for name, st, arms, per, key in WP_NOW:
+        site, kind = next(v for k, v in SITE_OF.items() if name.startswith(k))
+        kept, full, files = RUN_MB[kind if key == "cat" or kind != "cat" else "kit"]   # H5 fine-tunes: a plain run
+        L = lay.setdefault(site, [0, 0.0, 0, 0.0])
+        L[0] += arms * per; L[1] += arms * per * kept / 1e3; L[2] += arms * per * files; L[3] += arms * per * T[key][0]
+    print("== WORKING-POINT layout (A2 on Z+ng and KIT): site, runs, GB kept, files, GPU-h")
+    for site, (n, gb, files, gh) in lay.items():
+        print(f"   {site:8s} {n:4d} runs  {gb:5.1f} GB kept  {files:6d} files  {gh:4.0f} GPU-h")
     print("== hours per run and their source")
     for k, (h, src) in T.items():
         print(f"   {k:9s} {h:.2f} h  {src}")
