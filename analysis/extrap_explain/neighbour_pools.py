@@ -30,6 +30,9 @@ TOL = 1e-6
 def label(process, m, alphas):
     """|M|^2 of `process` at momenta m (rows in its pdg_ids order), each event at its alpha_s."""
     if mg.is_lhe_pp(process):
+        # its standalone may have been pruned (D209, pool_physics prune-standalones): rebuilt here, no MadEvent dir
+        os.makedirs(os.path.join(OUT, "mg"), exist_ok=True)
+        mg.lhe_prepare(process, os.path.join(OUT, "mg"), os.path.join(OUT, "mg", process + ".log"), madevent=False)
         return mg.label_lhe_pp(process, m, alphas)
     cfg = mg.PROCESSES[process]
     sa = datagen.ensure_backend(process)
