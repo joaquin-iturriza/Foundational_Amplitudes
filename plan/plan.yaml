@@ -56527,6 +56527,27 @@ entries:
       ladder pools (par:ladder_data_check); 200 check rows <- the check guards a deterministic code path (an error would show
       on every row), so 200 of 5e3-1e5 rows is a choice of mine, not a statistical bar; D111 for removing delta, extended
       to every pool by the main session's narrowing
+    fix_at: '2026-11-28T22:49:25+00:00'
+    fix: '1 (common sense/scope) and 6: the recorded design still names 166 entries (7 hand-written + 159 catalog_v4); the
+      code at 9a2f16b22 corrects 217 (159 v4 + 51 catalog_v2-table bases + 7), and adds a memmap-cache listing to the inventory.
+      Re-record the design with the 217-entry set, say why the catalog_v2-table pools are in it against D106 (''catalog_v2
+      is not used further'': only those an open recipe reads, e.g. uubar_ZZ_nlo in recipes/transfer_ladder_r9.yaml and transfer_star_pools.yaml,
+      or all, with the reason), and the cache listing. 14 (disk): no disk per job and no site df. Each pool in flight holds
+      the pool + <pool>.shifted + a float64 copy in memory + the full re-evaluation npz in $SCRATCH/zz_unshift; state that
+      per pool from the inventory''s bytes, times 8 workers per job times concurrent jobs, against ''site run <site> FA --
+      df -h'' on DATA_DIR and SCRATCH at submission. 19/readers: the correction rewrites pools in place and changes their
+      recipe_id, so any running job or open sweep whose next data load reads a shifted process will either fail the recipe_id
+      check (datagen.py:539 ''not prebuilt'') or, if it already loaded, train on the old target; step 4 (readers) does not
+      need the correction''s output and should go out with the inventory: list running runs/sweeps reading these processes
+      (site runs + their recipes) before the correction batch, and state what happens to each. 15 (readout from the exact
+      job): tools/unshift_pools.py run and scripts/job_unshift_pools.sh have run only on a fake MadLoop (tests/test_born_sidecar.py);
+      the UNSHIFT_POOL manifest line and the per-pool time the batch is sized from are not yet seen from the real job. Fix:
+      alongside the inventory jobs (not behind them), run the job once on one real pool (the ladder ee_bb_nlo, whose expected
+      share 0.237 and 2.1e-7 agreement are known) as a CPU job; it is the smoke and gives sec/pool for the wall-time target.
+      Also state that --of N is per site (run re-inventories the local site, so parts are indexed within one site). Checks
+      2, 3, 4, 5 hold: reproduction 1.4e-11 over 17 v4 pools and 4.1e-16 on the ladder pools, 2.1e-7 corrected vs c0*Born
+      on 60000 ladder events; deterministic, no seeds; 1e-6 sourced; searched results.tex for unshift, scheme shift, mass-scheme
+      shift, stored_shift; site decisions for shift and D111 (found D106, D111, nothing prior on correcting stored pools).'
   targets:
   - batch: madloop_reread
     wall_h: 0.25
