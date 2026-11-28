@@ -57624,6 +57624,42 @@ entries:
     sources: Thresholds are the measured seed spread of these cells (3 seeds) and a process bootstrap; 'clear improvement
       that makes the switch worth it' is Joaquin's (D629); horizon and seeds D633; measures D613/D614/D635; SM-only probes
       D634.
+    fix_at: '2026-11-28T20:29:51+00:00'
+    fix: 'Premature and incomplete; the open dependencies are stated, but a design cannot pass while they are open. (a) Target,
+      loss and batch not settled (checks 9, 10, 11): the design names ''preproc_settle''s choice'' for the target and ''critical_batch''s
+      protocol'' for the batch (D623). preproc_settle has no adopted target yet (it may also bring the Laplace loss of D636),
+      and critical_batch''s protocol still waits on Joaquin''s choice of 16384 or 8192. The entry''s own step 2 says the review
+      comes after both settle. Re-record the design once they have, with the concrete target, loss and batch read from the
+      configs. (b) The physics convention and the cost are Joaquin''s open question (asked 2026-11-28T20:05: regenerate his
+      list in catalog_v4''s conventions, or use his published pools). The ''fixed'' field assumes the first answer. Record
+      the design that follows his answer. (c) Check 2 is shown only for zero-shot coverage on Daniel''s 2->2/2->3 split (confirmed:
+      0.54 vs 0.13 on the 34 only catalog_v4 saw, 28 lower; 4.23 vs 3.86 on the 9 neither saw). There is no data showing the
+      measure moves with the pretraining set after fine-tuning (set iii), and ft_edge exists because the pretraining edge
+      is lost in fine-tuning. There is also none for the 2->5, hard-region and precision-bulk axes. Cite a fine-tune read
+      where the pretraining changed the median |log ratio| at D_train 1e2-1e4, and the per-axis data, or say how the run measures
+      it. (d) Check 4: the 68% level of the process bootstrap has no source. On set (iii) a bootstrap over processes does
+      not apply (one target per axis), so give a per-target rule. ''The precision bulk'' is an axis of YES, but none of sets
+      (i)-(iii) defines its probes or its read: define it or drop it from the rule. (e) Check 16: say how the hard-region
+      test events are sampled (default-sampled pools hold few events at small y_min) and on which pools. Say that each fine-tune
+      target (one-loop u u~ > d d~, the e+e- and pp 2->4 trees, q q~ > t t~ h) is held out of both training sets, Daniel''s
+      list included (his pp 2->3 list may contain t t~ h). (f) Check 5: prior omits the Daniel''s-catalogue pretraining work
+      in docs/results.tex. That covers the pretraining sweep dancat_het_pre (D59, 37 GPU-h, its best hp58), the zero-shot
+      extrapolation of Daniel''s-catalogue pretrainings to 2->4 held-out probes made for it (2->4 zero-shot error 52 -> 2.2
+      with emission scales, par:kshot_level, catalog_extrap_heldout.py, D88''s 2->2 -> 2->3 multiplicity test) and par:v4_vs_v3
+      (the same kind of catalog-against-catalog test with its seed spreads 0.08-0.12 in median |log10| of the seed ratio).
+      Name them with their results. Say whether the Daniel-pretrained 2->4 reads already answer part of the legs axis and
+      why the new cells are needed anyway. (g) Checks 13-15: there is no layout, wall-time target or disk estimate for generating
+      1491 processes x (1e5+1e4+1e4) events, and none for the training memmap caches (dancat''s was 40 GB) against the site''s
+      free disk now. There is no step rate for the 4 x 8 trials at 17056 steps from a run at the same batch and pool size.
+      (h) Check 18: the cells are named after cov_v4_long_hpo8_cc_17056''s best, trial_1860 and the canonical fine-tune settings,
+      but the design does not list the keys that differ from each run''s config.yaml (target, batch, steps, embedding, events,
+      validation size), with reasons. (i) Check 1, state it: the two catalogues differ in process count and so in epochs per
+      process at 17056 steps, and in their recipe''s process weighting. This is part of the catalogue axis; say so in ''fixed''
+      or ''control''. Passed: matched control and the embedding cross (meeting notes 2026-11-27 line 52 ask for qn vs pIDs
+      on the interpolation split); HETEROSC; 8-trial DyHPO per cell (template rule); 3 seeds equal across cells; lr re-tuned
+      by each cell''s sweep; orderings name their outputs (target, batch, convention answer). Searched: daniel, Daniel''s
+      catalog, catalog_daniel, dancat, dan_zeroshot, pretrain on Daniel, interpolation, seed spread, catalog_v3 vs catalog_v4
+      in docs/results.tex; plan catalog_case, preproc_settle, critical_batch; site decisions D114, D613, D614, D623-D636.'
   step_why:
     1:
       feeds: whether the two pretrainings can be scored on the same test events (the convention fixed in the design)
