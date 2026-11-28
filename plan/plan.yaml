@@ -56537,15 +56537,14 @@ entries:
     - catalog_case (our catalog against Daniel's on foundation-model extrapolations)
   decisions:
   - D629
-  next: 'CPU first: collect what exists on both sides: dan_zeroshot_v4 (catalog_v4 trial 1262 zero-shot on Daniel''s held-out
-    split), llm_compare (LLoCa on Daniel''s catalogue: part (a) DyHPO, (c) our setup; Suprio''s LLM 0.321 seen / 0.721 held
-    out), sec:catv2-census and sec:catalog (catalog_v3 moved off Daniel''s catalog by D114; 96 of Daniel''s 149 held-out processes
-    are exact relabels of trained ones), par:v4_* held-out reads. Then the design: the same network and target, pretrained
-    on Daniel''s catalog and on catalog_v4 at matched compute, scored on (i) Daniel''s held-out split with relabels separated
-    from new processes, (ii) our held-out probes and hard-region strata, (iii) fine-tunes at small D on held-out targets (pp,
-    e+e-, one loop), both embeddings (pIDs and quantum numbers) as a crossed factor so qn_embedding shares the runs; GPU-h
-    estimate to Joaquin. Waits on preproc_settle''s target choice and critical_batch''s batch; runs in parallel with qn_embedding
-    (shared arms).'
+  next:
+    1: Generate Daniel's catalogue (his 1352 training + 139 held-out processes, his MadGraph default coupling orders) in catalog_v4's
+      conventions (massless b, MT 172.5, catalog_v4 cuts and sampling, 1e5/1e4/1e4 events), CPU generation per fa-generation
+      with its probe; on Joaquin's answer about the convention
+    2: 'Design review (design-reviewer) of the recorded design once preproc_settle has its target and critical_batch its protocol,
+      then the batch: 4 cells x 8-trial DyHPO at 17056 steps, best on 2 more seeds, zero-shot reads on Daniel''s split and
+      our probes, fine-tunes at D_train 1e2/1e3/1e4 on four held-out targets x 3 seeds; ~326 GPU-h in all, ~187 of it this
+      entry''s own (the catalog_v4 cells are qn_embedding''s too), on Joaquin''s go (above 100 GPU-h)'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -56631,6 +56630,18 @@ entries:
     sources: Thresholds are the measured seed spread of these cells (3 seeds) and a process bootstrap; 'clear improvement
       that makes the switch worth it' is Joaquin's (D629); horizon and seeds D633; measures D613/D614/D635; SM-only probes
       D634.
+  step_why:
+    1:
+      feeds: whether the two pretrainings can be scored on the same test events (the convention fixed in the design)
+      if:
+      - 'Joaquin keeps the convention-matched regeneration: generate, then the batch'
+      - 'Joaquin wants Daniel''s catalogue as published: no generation; revise the design to score each cell in its own convention
+        and drop the b processes from cross reads'
+    2:
+      feeds: 'the D629 answer: is catalog_v4 clearly better on the foundation-model extrapolations'
+      if:
+      - 'PASS and go: submit at site pick''s width, record the target'
+      - 'FIX: revise once, else dead end'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
