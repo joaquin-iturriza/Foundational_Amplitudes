@@ -53122,6 +53122,56 @@ entries:
       42 as the runs repeated). Terms searched: overshoot, step size, update, noise scale (results.tex); D532, D536, D560
       (decisions); plus the first-read data files above, which the prior names but does not carry through to the predicted
       B_dL.'
+  - at: '2026-11-28T19:55:18+00:00'
+    question: 'Joaquin 2026-11-28 (''Why are you not able to reproduce what they do and get me a reliable measure of the B_crit?'';
+      D623 finalized protocol; D560 ''what number to trust''): B_simple = tr Sigma/|G|^2 assumes SGD; our optimizer is MuonAdamW.
+      Measured in the optimizer''s own metric P (B_P = tr(P Sigma)/G.P G) and with curvature (B_noise,P = tr(PHP Sigma)/G.PHP
+      G; B_noise = tr(H Sigma)/G.H G, McCandlish eq. 2.7), does an in-run noise scale locate the batch-size scan''s B_crit
+      2500/4420/6690 at val -1.66/-2.08/-2.30?'
+    prior: 'sec:noisescale: B_simple (Euclidean) median 55.5 over 21 windows, brute 28-84; Muon set alone 232 (734 last window),
+      AdamW 37 (noise_read.py, FA-ccin2p3-225d38ea). par:cbs_scan: B_crit 2500/4420/6690 (scan_state.py @bbc93ca72: 5 batch
+      points per fit; trial-level bootstrap 16-84% at -2.08 2060-5260, leave-one-batch-out 3770-4870; warmup in steps equal
+      across batches, targets all in the stable phase): McCandlish''s empirical B_crit (S = S_min(1+B_crit/B) is (S/S_min-1)(E/E_min-1)=1
+      with E=BS). par:cbs_update: update reads at momentum 0 with NS of the chunk''s own gradient: B_A 28-111, B_q 48-137
+      (dead end: rerun at reduced step). Not tested before: a metric from the optimizer''s state (Muon''s momentum, which
+      averages ~20 steps, not the chunk gradient), and symmetric curvature. Searched docs/results.tex (noise scale, precondition,
+      Muon, B_crit, curvature), plan entry critical_batch (findings, dead ends), site decisions (D532, D536, D560, D563, D623).,'
+    measure: 'Run v4_het_update_precond (scripts/job_catalog_v3_short.sh, branch cbs_precond 728298fc4): every 10 steps, before
+      the update, the 8 chunk gradients of 2048 events also in the metric P frozen from the optimizer state (AdamW: lr/(sqrt
+      v_hat+eps); Muon matrix: U diag(lr muon_scale f(s)/s) U^T from its momentum M = U S V^T, f the NS quintic iterated on
+      s/|M|_F, so P M = the Muon update of M; shorter side): B_P per 200-step window from noise_scale_terms on <set>_P_g2_*;
+      at brute_at 50/700/1690/2700 the same from 16 independent batches (reference). Every 50 steps curvature reads Q(b) =
+      -(dL(+h)+dL(-h))/(2h^2), h=0.1, along d = P g_b and d = alpha g_b (alpha = G.PG/|G|^2 of the batch), b = 2048/4096/8192,
+      H read on the other chunks; per window B_noise from the line Q = C + D/b (D/C). Reader analysis/critical_batch/precond_read.py:
+      each window at the run''s val loss; readout = estimator/B_crit at the windows of the run''s own crossings of -1.66/-2.08/-2.30.
+      Figure figs/pretrain_precond: every estimator and the scan''s B_crit against val loss.'
+    check: 'Existing data moves with the metric: the Euclidean split of the same run already differs 6-20x by parameter set
+      (Muon 232-734 vs AdamW 37), so a reweighting inside each set by P can move B by that order; P''s weights f(s)/s span
+      the Muon momentum''s singular-value range. Known-answer tests (tests/test_noise_scale.py 14/14 at 728298fc4): P M equals
+      newton_schulz(M) lr muon_scale for wide and tall matrices and the AdamW part equals _update_map; noise_scale_terms on
+      the P terms recovers sum w sigma^2 and sum w G^2 within 5% (400 reps); the symmetric pair returns 1/2 u.H u exactly
+      on a quadratic. Reader selfcheck OK.'
+    fixed: 'Everything of the passed part-B pretraining arm FA-ccin2p3-3e856594 (v4_het_update_noise): catalog_v4 base, DIM
+      inputs, HETEROSC mean, MuonAdamW at the scan''s batch-16384 best hp 1333 (lr 8.246561e-3, muon_weight_decay 0.01451547,
+      reg 8.398127e-7, warmup_frac 0.089705, eta_min 1.127397e-8, ema 0.968325, validate every 85, frac 0), WSD cooldown 1/8,
+      batch 16384, clip 5, seed 42, BS_finding every 10, chunks 8, 16 brute batches at 50/700/1690/2700, update reads every
+      50 (s=1 kept), stop at -2.30, sigma stage off; added only BS_finding.precond=true, curv_h=0.1 (new run dir v4_het_update_precond).
+      Smoke (D395) one, the script''s smoke mode.'
+    control: 'FA-ccin2p3-3e856594 (same arm and seed, without the new reads): validation curve must match (reads do not touch
+      training) and its s=1 dL and Euclidean B_simple must repeat; references: the scan''s B_crit with its trial bootstrap
+      (data/cbs_readout.json) and B_simple of sec:noisescale.'
+    seeds: Seed 42, as the run it repeats; spread from the windows (4 curvature reads, 20 chunk reads per window) and the
+      brute checks.
+    outcome: 'YES (an in-run measure gives the critical batch: the protocol reads the batch from one pilot run with these
+      reads) if B_P or B_noise,P is within a factor 2 of B_crit at each of the three targets; NO if below B_crit/3 or above
+      3 B_crit at two or more targets, or no target window gives a value (the scan''s B_crit stays the number, the rule a
+      short scan); between: reported with its factor. Each estimator read alone; which one passes is reported, none chosen
+      after the data.'
+    sources: 'factor 2 <- a measured spread: the scan''s trial-level bootstrap of B_crit at -2.08 spans 2060-5260 (16-84%,
+      a factor ~2.1 around 4420; scan_state.py @bbc93ca72) and the V100 hours to -2.08 stay within 12% from batch 4096 to
+      16384; factor 3 <- a measured spread: 3x outside B_crit reaches batch 2048 or 32768, where hours to -2.08 rise 1.63-1.73x
+      the best (par:cbs_scan); h=0.1 <- a measured spread: below the first reads'' turning points A/Q = 0.17-0.42 (data/pretrain_update_bdl.json),
+      symmetric so the cubic term cancels; budget: ~1.9 h + 0.3 h smoke = 2.2 GPU-h, inside D560/D532''s 100 GPU-h (D536)'
   step_waits: {}
   targets:
   - batch: noise_smoke
