@@ -53282,6 +53282,21 @@ entries:
       model may err on Q, below the factor-2 bar; 100x <- a measured spread: the first pretraining read''s clean reads below
       10 in |dL|, the exploding ones 1e6-1e11; budget: ~1.9 h + 0.3 h smoke = 2.5 GPU-h (2.2 h run + 0.3 h smoke), inside
       D560/D532''s 100 GPU-h (D536)'
+    passed_at: '2026-11-28T20:10:11+00:00'
+    reviewer: 'Re-check after my FIX, code cbs_precond c6382285f. (1) The curvature direction is now P(c g_b), c = min(1,
+      5/|batch gradient|), one constant for every b, so D/C is unaffected. The AdamW part now matches the clipped momentum-0
+      step, whose turning points 0.17-0.42 set h=0.1. The Muon part is smaller (P from the buffer, which is about 1/(1-0.95)
+      times the clipped gradient). The h/2 pair on every 4th read lists a window apart if Q(h/2)/Q(h) falls outside [0.8,
+      1.25]. (2) precond_read.py lists a window apart for an exploding read (dL above 100x the median; the control''s clean
+      reads are under 10, its exploding ones 1e6-1e11), for C<=0, or for a failed quadratic check. Selfcheck OK. A crossing
+      window listed apart counts as no value in the outcome. (3) The 2.2 h target is derived: control 1.36 h, plus 70 evaluations
+      per update read at 0.72 s over 52 reads, plus P terms; 4 h limit, confirmed on the smoke within 1.5x. (4) cbs_readout.json
+      committed (eca9a22c6), trial bootstrap 2058-5263 at -2.08 against 4420 (factor 2.15), so the factor-2 bar holds. Check
+      2: the parameter-set split already moves 6-20x (Muon 232/734 against AdamW 37); P-metric estimator known-answer tests
+      pass 14/14 (I ran them at c6382285f). Check 3: window spread of B_simple, quartiles 40-95 (about 2x), against the 45-120x
+      gap tested. Control: same arm and seed FA-ccin2p3-3e856594, only precond and curv_h differ; HETEROSC; the scan''s preprocessing.
+      Searched docs/results.tex (noise scale, precondition, B_noise, Hessian, curvature, momentum-aware, Muon), the entry''s
+      findings and dead ends, decisions D532/D560/D563/D623: no repeat.'
   step_waits:
     '5': design-reviewer a624bcdcffefefeee and repo-reviewer a19d018fbff10331e
   targets:
