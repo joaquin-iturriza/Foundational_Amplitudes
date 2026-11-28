@@ -57543,6 +57543,152 @@ entries:
       3+3+2 DyHPO over the template''s space (12); config differences listed via tools/cfg_diff.py (18); no wait without a
       named output beyond D623 and the budget (19). Searched: docs/results.tex for Suprio, antenna, Z+ng, zng_uq, curve test,
       seed spread, dimensionless, GeV, Fig. 19; site decisions D623-D644; plan show critical_batch.'
+  - at: '2026-11-28T22:57:58+00:00'
+    question: 'Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625):
+      accuracy in the training region (bulk, and the training size each arm needs to reach a given bulk accuracy: data savings
+      at the high-precision end), extrapolation in phase space into the singular limits (the KIT benchmark strata), to more
+      legs (q qbar -> Z+ng: n<=3 -> 4 zero-shot and fine-tuned; one gluon at a time n<=k -> k+1, k=1,2,3; catalog_v4 multiplicity
+      axes H2/H2.5 held out) and to higher loops (tree e+e- -> t tbar parent fine-tuned on the one-loop virtual; the catalog''s
+      one-loop axis H5 fine-tuned), zero-shot as a fine-tune start and after fine-tuning (D631)? Arms (target or output factor
+      only; inputs, model, data, steps identical): A0 plain ln|M|^2; A1 emission scales + coupling orders (the adopted target,
+      sec:optrecap); A2 Suprio''s target, his text verbatim in backups/suprio_target/joaquin_2026-11-28.txt: T'' = ln|M|^2
+      + (N-4) ln s_hat - ln K - ln R, K = (4 pi alpha_s)^k (4 pi alpha_em)^(N-2-k) N_c^(L+n_g)/(D_in S_out), R = s_hat^(n+1)
+      sum over gluon orderings of 1/(s_{q g1} ... s_{gn qbar}) (data.target_physics_factor, dim_ref=shat, s0=1, dim_only,
+      orders, iden and the new data.target_physics_antenna, trunk 487be68e1, repo-reviewer PASS; tests/test_antenna_target.py
+      checks _physics_logF against his T'' for n=1..4; mu and sigma per multiplicity as his: the per-dataset standardization
+      of the Z+ng setting, one dataset per n; alpha_s each event''s own, which on the Zenodo Z+ng events is his fixed 0.13).
+      His R is defined for q qbar -> Z + n g only and the code refuses any other process (outgoing quarks, all-gluon, four-quark,
+      colourless, tops): A2 runs on Z+ng (the n<=3 parent, the one-gluon chain, all fine-tunes); its KIT, catalog, H5 and
+      t tbar cells wait on Joaquin''s call on how R extends there); A3 the asymptotic factor of the KIT draft''s Sec. 7 (Catani-Seymour
+      dipoles a la Maitre-Truong 2107.06625, massive eikonal, Coulomb 1/beta and Sudakov log^2 terms; initial-state dipoles
+      added for hadronic beams); A4 A3 with its regular part in A1''s units (dipoles combined with the better of A1/A2); A5a
+      A1 plus the exact per-process constants (initial spin-colour average and identical-final n!, MadGraph''s IDEN); A5b
+      A1 plus the Breit-Wigner factor of every s-channel resonance (D637, llm_compare step 26''s data.target_propagators);
+      A5c (loop settings only) A1 with the one-loop target taken relative to its Born event by event; A6 the dumbest target
+      of D626, everything known removed at once: A4 with A5a, A5b and (loops) A5c; L1, L3: A1 and A3 under the heteroscedastic
+      Laplace loss |ln ratio|/b + ln b (D636) instead of the Gaussian HETEROSC loss. Settings where an arm is identically
+      another (constants and Breit-Wigner on a single fixed-energy process without resonance) do not run it. Plus the L-GATr-slim
+      model at A0 and at the winner on Z+ng (storyline 3a, the draft''s Fig. 2 layout). HPs: every arm at its setting''s existing
+      working-point HPs, three seeds; an arm that loses a read there gets its own 8-trial search (the CLAUDE.md feature rule,
+      D633''s search around the working points). Cost 819 GPU-h, 584 runs now (869 GPU-h, 626 runs once A2''s held cells run),
+      about 36 h of wall at the 37 GPUs site pick FA offered (CC; Jean Zay down), plus 12-54 GPU-h per arm-setting cell that
+      loses at the working point (8 trials + 3 seeds; at most 1,148 if all 41 lose), analysis/preproc_settle/cost_model.py
+      @4818d9c4e (rows ''WORKING-POINT, A2 on Z+ng only'' and ''WORKING-POINT design'', each hour with the run it comes from:
+      KIT scratch 1.29 h (FA-ccin2p3-ac4868da), KIT fine-tunes at 1e5 events 1.65 h (-e7dca162), catalog cell 2.67 h (-804a65bc),
+      Z+ng parents under Suprio''s protocol 3.61 / 4.08 h for n<=1 / n<=2 (-b988a809, -cd7c6513, ~2e5 steps) and 4.90 h for
+      n<=3 (estimated: -2d84ce6c''s step rate at the full 2e5 steps); every fine-tune at D_ft 1e3 or 1e4 (Z+ng, t tbar one-loop,
+      H5) 0.25 h (estimated: 1e4-event Z+4g fine-tune trials ran 1953 steps in 0.03-0.20 h, sweep/sweep_config_tp_zng_d1e4_muon_b2048_ep50_zgggg.yaml;
+      50 epochs of 1e4 events is 490 steps at batch 1024); KIT u ubar g g 1.51 h and the t tbar tree parent 1.07 h estimated
+      as before). Per part (A2 on Z+ng only): KIT from scratch 50, data ladder 109, KIT fine-tuned from the catalog parents
+      89, catalog cell 72, H5 fine-tunes 15, t tbar parent 19 and one-loop fine-tunes 12, Z+ng parents 339, Z+ng fine-tunes
+      40, L-GATr-slim 71 (its A0 search 39). Above 100 GPU-h: on Joaquin''s go.'
+    prior: 'Searched docs/results.tex (asymptotic factor, emission scales, eikonal, dipole, Breit-Wigner, propagator, virtual
+      over Born, Suprio, Z+ng), plan show preproc_settle/llm_compare, site decisions D623-D637. sec:kit-emis: on KIT e+e-
+      -> u ubar g / u ubar g g from scratch (1e5 bulk, one seed) the factor beats emission scales at matched HPs everywhere
+      (core MSE 4.93e-5 vs 2.56e-3 on uug; median |Delta| core 2.11e-3 vs 7.62e-3, deepest bins 0.028-0.415 vs 1.0) and ties
+      the plain transformer in the core (2.95e-5). sec:kit-ttg: deepest soft MSE 1.19 / 21.5 / 402 (factor / emission / plain).
+      sec:kit-deepest: the factor lowers every deepest bin (uug soft 75.5 -> 0.0152). sec:kit-heldout: fine-tuned from a q
+      qbar g-held-out pretraining the factor network never beats scratch. par:dimless_qperp: emission scales cut the 2->4
+      zero-shot MSE 52 -> 2.2 (+g) but cost 1.6x on 43 new processes. par:emission_target_hists: emission scales narrow the
+      target 68% half-width 3.3 -> 1.9 (uug) to 3.6 -> 0.82 (Zggg) and overcorrect y_min on e+e- -> u ubar g(g). par:v4_dipole
+      / par:v4_prop: the dipole factor and the propagator product leave no readable share of the zero-shot residual (0.094,
+      0.106 of t). The ladder A/B: the Breit-Wigner factor widened the target and switching it off was better in all four
+      cells (ee -> d dbar, nu nubar); llm_compare step 26: in the target it fixes g g -> t b W (MSE 36.9 -> 1.16) at a 1.85x
+      seen cost at another arm''s HPs. par:v4_loop_born: the Born removed narrows the one-loop within-class spread 2.55 ->
+      1.01. zng_uq: our protocol fails the curve test at n>=2; Suprio''s protocol is our best Z+ng arm. analysis/preproc_settle/factor_variance.py
+      (this entry) measures each factor''s spread removed on catalog_v4. Differs from all of these: every candidate on all
+      four axes, own searched HPs, three seeds, read in median |ln ratio|. D643 (2026-11-28): the meeting''s Fig. 19 is the
+      zero-shot MSE per held-out process of two short pretrainings, ln|M|^2 in GeV against the dimensionless A* target, held
+      out within the pretrained multiplicities and energies, 2 -> 5, 1 to 10 TeV (storyline 3b). The passed design of 2026-11-28T20:42
+      (1,630 GPU-h) searched 8 trials per arm and setting up front; Joaquin''s 2026-11-28 question on its cost (''What are
+      you proposing to run? For how long and why?'') led to this redesign at the working points.'
+    measure: 'The median over test events of |ln(|M|^2_pred/|M|^2_true)| (D636), per region: KIT bulk core, whole bulk and
+      each limit''s strata (deepest bins named), from scratch AND fine-tuned (each arm''s catalog parent, trained with every
+      q qbar g class held out as in sec:kit-heldout, fine-tuned on the KIT u ubar g / u ubar g g bulk, 1e5 events: the phase-space
+      axis after fine-tuning, D631); per n on the Z+ng test split zero-shot and fine-tuned; per class on the catalog''s held-out
+      axes H2, H2.5, H5 (median over classes, per axis); on the one-loop test events after fine-tuning. Beside it median |Delta|,
+      the delta histograms and true-against-predicted kinematic distributions with ratio panels (D613/D614). Data savings:
+      per arm the bulk measure against the training size 1e4, 1e5, 1e6 (KIT u ubar g, u ubar g g). Test events, the same for
+      every arm: the KIT benchmark''s fixed bulk_test file and hard strata; the Zenodo 16793011 test split (1e6 per n); each
+      catalog held-out class''s frozen test pool (1e4); the KIT one-loop t tbar test file and the H5 test pools. Storyline
+      3b in the layout of the meeting''s Fig. 19 (D643): per held-out catalog class, zero-shot median |ln ratio| (MSE beside
+      it) of A1 (vertical) against A0 (horizontal), and of each other candidate against A1, coloured by held out within the
+      pretrained multiplicities and energies, the multiplicity axis H2, and the energy probes above the pretrained s_hat window
+      (catalog_v4''s 6-20 TeV probes), dashed y = x; eval only on the catalog cell''s parents.'
+    check: 'On existing runs the measure moves with the target: sec:kit-emis median |Delta| in the u ubar g core 2.11e-3 (factor)
+      against 7.62e-3 (emission scales, matched HPs) and 4.60e-3 (searched), u ubar g g 6.69e-3 against 0.0426; in the deepest
+      bins 0.028-0.415 against 1.0; sec:kit-ttg soft median |Delta| 1.25 against the plain network''s flat median. |ln ratio|
+      equals |Delta| to first order where errors are small and stays symmetric where they are not; the readout step re-reads
+      these runs in |ln ratio| before any submission.'
+    fixed: 'Per setting: the muP LLoCa network and the canonical setup (fa-canonical-setup), the HPs, inputs, data and steps
+      of the existing working point, named runs: KIT the kit_hpo working point (runs/kit/kit_A_ee_uug_me2_n100000_*, scripts/job_kit.sh);
+      Z+ng Suprio''s protocol (Adam at 1e-3, batch 1024, plateau decay, early stopping, up to 2e5 steps; runs/kit/kit_A_uq_*_t200000_suprio_protocol,
+      the Zenodo split, 5e5 training events per n), the best Z+ng setup (sec. Searched HPs, Suprio''s protocol and his network)
+      and the only one passing the curve test at n=3, 4 (analysis/zng_uq/data/zng_curves.json: from scratch n=3, 4 pass, n=1,
+      2 fail with the best checkpoint at 195,000-198,000 of 2e5 steps; the B1 runs at 12,500 steps fail in 7 of 8): its control
+      A1 on the joint n<=3 parent runs first (seed 43) and its curves are read (tools/kit_curves.py); if it fails the curve
+      test, an 8-trial search of A1 on the n<=3 parent comes before every other Z+ng arm, which then run at its best; catalog
+      the 1x width-8 catalog_v4 cell (FA-ccin2p3-804a65bc, 4264 steps) with every q qbar g class added to its held-out set;
+      loops the KIT one-loop e+e- -> t tbar data with a tree t tbar parent at the KIT trial-1831 HPs (as runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_*
+      already run) and the catalog''s H5 axis; L-GATr-slim on Z+ng has no working point: one 8-trial search at A0, the winner
+      arm at its best. Every config key that differs from config/ defaults or from the named run''s config.yaml (tools/cfg_diff.py,
+      Hydra --cfg job) is listed at config generation; the only intended differences are the arm keys (data.target_physics_*,
+      model.input_asym_factor and its new switches, training.heterosc_dist) and the q qbar g hold-out; any other is reset
+      before submission. Batch size: one per setting, shared by every arm: the one critical_batch''s finalized protocol (D623)
+      gives for the setting''s control A1; if it differs from the working point''s batch (16384; Z+ng 1024), the working point''s
+      lr was measured at another batch, so the control is searched first at the new batch (8 trials) and every arm runs at
+      its best; no GPU job before that protocol is final. HETEROSC loss except in L1/L3; best checkpoint by val_loss_no_reg
+      (a HETEROSC run''s final model after its sigma fit, D276); fine-tunes at the canonical fine-tune protocol, D_ft = 1e3,
+      1e4 events for 50 epochs (D563''s ~50 epochs at 1e4 events) with early stopping on val_loss_no_reg (KIT fine-tunes 1e5
+      events, the benchmark''s size, 8000 steps as FA-ccin2p3-e7dca162). Before the batch, one D395 smoke (~50 steps, one
+      GPU, every stage) per new launch path: initial-state dipoles on Z+ng, the combination arm, the Laplace loss, the IDEN
+      constants, the Breit-Wigner factor on the catalog cell, Suprio''s target (target_physics_antenna) on Z+ng and on the
+      catalog cell. Disk: 56-100 MB per run (du on CC 2026-11-28: runs/kit/kit_A_uq_zggg_..._suprio_protocol 100 MB, kit_A_ft_uq_zgggg_..._suprio_protocol
+      97 MB, kit_A_ee_uug_..._t1831_* 56-67 MB), so 584 runs keep ~58 GB and 37 in flight ~3.7 GB, against 16 GB free on CC''s
+      /sps/lpnhe (df, 2026-11-28): the batch is laid out by site pick over every site that is up, and each stage''s per-event
+      predictions are deleted once scored (tools/delete_debris.py --classes preds --manifest, D605; checkpoints kept); free
+      disk is read again at each submission and a stage that does not fit waits for disk, never shrinks. Times: the hours
+      above were measured at batch 16384; critical_batch''s protocol may set another batch, so before the rest is sized the
+      --time limits and the wall target (plan target) are read from the D395 smokes at the protocol''s batch (step rate x
+      the setting''s steps), and the cost and finish date are restated if they move.'
+    control: A0 (plain ln|M|^2) and A1 (the adopted emission scales + coupling orders), each at the setting's working-point
+      HPs (its own searched best if it loses a read there) on the same data, split and seeds; every fine-tune against the
+      same arm from scratch at the same D_ft and seeds.
+    seeds: 'Every arm at its setting''s working-point HPs (fixed field), seeds 43, 44, 45 (fresh: no earlier run''s seed is
+      counted). Conditional search, symmetric for controls and candidates: an arm that loses any read of an axis to another
+      arm at the working point gets an 8-trial single-fidelity DyHPO search over the template''s coupled space around the
+      working point (D633, D241; 3 start-up trials then two batches, D244/D245; seed 42), its best retrained at seeds 43-45,
+      and the read is redone best against best (CLAUDE.md feature rule). HPs searched once per setting and reused: the Z+ng
+      chain parents n<=1, n<=2 take the n<=3 HPs, the data ladder''s 1e4 and 1e6 the 1e5 HPs; a per-parent or per-size search
+      only if a reused point fails the curve test (validation falling steadily, no spike). Fine-tunes three seeds, one per
+      parent seed. No spread of median |ln ratio| exists yet: the three seeds measure it.'
+    outcome: 'Win rule, per read (a process''s region, a Z+ng n, a catalog axis): X beats Y when all three of X''s seeds lie
+      below all three of Y''s AND the ratio of their seed medians exceeds the larger of the two arms'' own max/min seed ratio;
+      level otherwise. Comparisons are each candidate against the two controls (A0, A1) and against the best other candidate;
+      an axis is won only when the win repeats on two independent reads of it (bulk: u ubar g and u ubar g g cores; limits:
+      the deepest strata of two processes; legs: Z+ng n=4 and catalog H2; loops: the t tbar one-loop fine-tune and catalog
+      H5) with no loss on any read of the axis. Axes: training region (bulk and data savings), phase space (from scratch and
+      fine-tuned), legs (zero-shot and fine-tuned), loops (fine-tuned). YES: one candidate is best or level on every axis:
+      adopted, and the studies that depend on the target rerun with it (Joaquin: ''if it does, then we use it''); a tie on
+      every axis goes to the simpler target (fewer factors: A0 < A1 < A5a < A3 < A4 < A5b < A6), Joaquin''s notes: ''away
+      from the singular limits we stick to the simpler eikonal rescaling''. SPLIT: candidates win on different axes: the compartmentalised
+      combination (each factor on only for the structure where it won) runs as its own arm under the same protocol; if it
+      is best or level on every axis, both camps (the cross-section users'' bulk and data savings, KIT''s limits) are satisfied
+      with one target; if it still loses an axis to a single-camp arm, that is reported as one target not serving both camps
+      (the notes'' ''definitely show that this is not feasible''). Laplace: adopted as the loss if L1/L3 beat or level A1/A3
+      on every axis and beat them on one. Data savings: the training size at which each arm reaches A0''s 1e5 bulk measure,
+      read off the ladder.'
+    sources: 'all-three-below and the median ratio beyond the arms'' own max/min seed ratio <- the measured three-seed spread
+      of each cell (none exists before this test, seeds field); chance rate: with no effect all three seeds of X below all
+      three of Y has probability 1/20, required on two independent reads 1/400, over about 80 candidate-versus-control comparisons
+      (10 arms, 2 controls, 4 axes) about 0.2 spurious axis wins expected, before the median-ratio condition lowers it further;
+      the tie-break to the simpler target <- Joaquin''s meeting notes 2026-11-28 (''away from the singular limits we stick
+      to the simpler eikonal rescaling''); ''multiple seeds'' <- D633; median |ln(pred/true)| <- D636; D_ft 1e3, 1e4, KIT
+      fine-tunes at 1e5 and training sizes 1e4-1e6 <- the existing fine-tune and data-saving ladders (sec:kit-heldout, pretrain_data_saving);
+      working-point HPs first, a search only for an arm that loses there <- CLAUDE.md ''A feature is judged against the existing
+      baseline ... first at the baseline''s best HPs, done if better; else the same sweep for the feature, best against best''
+      and D633; Fig. 19 layout <- D643; Z+ng working point <- analysis/zng_uq/data/zng_curves.json and docs/results.tex (Suprio''s
+      protocol our best Z+ng arm); 50 epochs <- D563'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
