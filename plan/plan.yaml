@@ -56732,8 +56732,10 @@ entries:
   match: preproc_*
   evidence:
     runs: []
-    commit: null
-    paths: []
+    commit: 5954476ab
+    paths:
+    - analysis/preproc_settle/data/factor_variance_summary.json
+    - analysis/preproc_settle/factor_variance.py
   dead_ends: []
   asks: []
   step_why:
