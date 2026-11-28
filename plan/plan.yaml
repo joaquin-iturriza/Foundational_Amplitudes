@@ -55964,9 +55964,10 @@ entries:
     - parallelized; the ee->dd vs ee->bb distributions check)
   decisions:
   - D622
-  next: Pass Joaquin's answers to the three open questions onto their entries (figure numbering -> preproc_settle step 2 and
-    loop_transfer_uudd step 2 layouts; e+e- -> Z Z at one loop -> loop_transfer_uudd step 1; Suprio's Z+ng eikonal extension
-    -> preproc_settle step 1's Suprio arm), then close the entry with its hand-off (the map is the finding of 2026-11-28).
+  next: Pass Joaquin's answers to the two open questions onto their entries (which figure is the notes' Fig. 19 -> preproc_settle
+    step 2's zero-shot figure layout; the loop type of e+e- -> Z Z / u u~ -> d d~ -> loop_transfer_uudd's arms), then close
+    the entry with its hand-off (the map is the finding of 2026-11-28). Suprio's Z+ng eikonal extension is a lookup for preproc_settle
+    (his repo supriodubey/lloca-experiments-uq, branch uq, cloned on CC by scripts/job_uq_ext.sh), not a question.
   done_when: null
   notes_ref: null
   match: zz_meeting_plan_*
