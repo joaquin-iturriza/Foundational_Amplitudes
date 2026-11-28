@@ -54121,6 +54121,12 @@ entries:
       llmcmp_b_width 10.9 + llmcmp_c_qperp 6.3 llm_compare; kit 9.2 kit_benchmark; muon_hp_ft 6.1; catalog_v4_long 5.6; data_saving
       4.4; tail ~56), runs_from_lxplus 17.3 (CC only copy, kept), .venv 5.8. 60 GB floor needs ~42 GiB more: only costly results,
       Joaquin''s call.'
+  - at: '2026-11-28T18:05:08+00:00'
+    text: '2026-11-28 D605 preds dry run ccj_fcf9f63352a7 (delete_debris.py @ce4808bdd): 194 zz_v4_short_/zz_v4_long_ dirs
+      in CC SCRATCH; listed 96 entries 13.57 GiB apparent; kept 98, all ''named by an open plan entry'' (arms such as v4_het_default25
+      x5, v4_het_ws_step3198_continue_optstate x3, v4_mse_warmsx_k533/k1066/k2132, v4_mse_cont_k*, v4_dimensionless_muon;
+      named in held entries'' records, e.g. plan.yaml lines 6834, 273); df 6709 MiB free. Deletion ccj_a88b95e2bac7 submitted
+      at 1531ca825 (DEBRIS_MANIFEST=deleted_preds.tsv). Kept list: scratchpad kept.txt'
   step_waits:
     '2': step 4's deletion numbers (deleted_preds.tsv, df after)
     '4': ccj_fcf9f63352a7 (dry run, detached reader preds_dry)
