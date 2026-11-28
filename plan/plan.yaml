@@ -57459,6 +57459,8 @@ entries:
     2026-11-12T01:19, 2026-10-05T21:17 (other studies, drafts, slides, clusters, tooling): none settles either'
   blocks: the generation in our conventions (step 1) and the batch (step 2)
   blocks_steps: *id006
+  step_waits:
+    '2': preproc_settle's target choice and critical_batch's finalized protocol (D623, D624), and Joaquin's answer
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
