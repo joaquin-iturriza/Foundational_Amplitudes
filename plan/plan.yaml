@@ -53536,6 +53536,13 @@ entries:
       explanations, LLM use)'
     blocks_steps:
     - 3
+    answered_at: '2026-11-28T18:55:40+00:00'
+    decision: D605
+    withdrawn_at: '2026-11-28T18:55:40+00:00'
+    withdrawn_why: 'its zz_v4 part was answered by Joaquin on 2026-11-28 (''Then of course delete them, why would they even
+      be there in the first place?'', D605) and done (96 + 25 dirs deleted under D605/D606); its runs_from_lxplus part is
+      not his call: the only copy stays on CC until lxplus EOS has room, then site copy back and delete CC''s duplicate (step
+      added)'
   - ask: 'Scope: deleting results beyond your D556 list (results on a site are deleted only under your decision). CC /sps/lpnhe
       has 18.0 GiB free; the 60 GB floor needs ~42 GiB more; our own debris is spent (<0.2 GB left) and the prune tool frees
       ~0.5 GiB a pass. May the zz_v4_* dirs be deleted: 27.6 GiB in 235 dirs of per-probe zero-shot predictions (npz) of catalog_v4
