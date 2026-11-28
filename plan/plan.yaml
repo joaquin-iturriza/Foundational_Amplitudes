@@ -57666,6 +57666,7 @@ entries:
     - analysis/loop_transfer_uudd/figs/vb_cost.png
     - analysis/loop_transfer_uudd/vb_cost.py
     - analysis/loop_transfer_uudd/vb_cost_fig.py
+    - recipes/loop_transfer_uudd_ew_pools.yaml
     - scripts/job_ltu_ew_pools.sh
     - scripts/job_vob_born.sh
   dead_ends:
