@@ -58223,6 +58223,72 @@ entries:
       change and used as the no-top twin''s control, the pid/qn pair added with its hold-out checked in the smoke, extra legs
       and the reverse direction named as later steps, the prior completed, trial 1262 on Daniel''s pools dropped. Minor: copy_test.py''s
       ARM_NAMES lacks v4_pid and v4_qn (legend names).'
+  - at: '2026-11-28T20:15:41+00:00'
+    question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
+      dependence (D632: ''is it just mimicking a close example?'')? CPU read of existing models, no training (D623 holds GPU
+      work). Pairs with the same external masses, H held out, N its neighbour: Daniel''s split g g -> t t~ H, t t~ Z, t t~
+      a, g t t~ (held out) against u u~ -> the same (trained; gg vs s-channel-gluon initial state, different threshold behaviour);
+      catalog_v4 u u~ -> W+ W- (held out, H1) against d d~ -> W+ W- and e+ e- -> W+ W- (trained), and g g -> h t t~ against
+      d d~ -> h t t~ (both held out: the no-trained-neighbour case in catalog_v4). Conditioning: diagrams on/off (DlessIn
+      vs DlessInNoDiag, Daniel''s split: the diagram encoder the only change), particle IDs vs quantum numbers (catalog_v4''s
+      fig:pidqn pair v4_het_default25_w8_x1_pidqn_pid / _qn: the embedding the only change, read on the catalog_v4 pairs),
+      the neighbour removed from training (DlessInOrd_notop against DlessInOrd: the training set the only change). DlessInOrd
+      changes the target (the coupling-order factor data.target_physics_orders), equal on both sides of every pair here, so
+      it is no conditioning arm, read as the notop twin''s matched control. Which trained process does the network treat as
+      closest (per-layer CKA, centred cosine nearest neighbour of process-mean tokens)? Not in this design, later steps: extra
+      legs (step 3, the nearest-neighbour read of existing multiplicity probes after this one), the reverse direction (u u~
+      held out, g g trained; needs training, held by D623, step 4).'
+    prior: 'Zero-shot g g -> t t~ H R^2 0.50 (catalog_v3 hp58 held-out split, sec:catv2-census), at most 0.53 in Suprio''s
+      draft section. Stored Daniel-split reads (analysis/catalog_daniel/data/*.npz, 2000 val events): g g -> t t~ H shape
+      error var(q-t) 0.342 DlessIn, 1.282 DlessInNoDiag, 0.385 DlessInOrd, 15.8 DlessInOrd_notop, against var(t) 0.73; trained
+      u u~ -> t t~ H 0.009; these hold no pool rows. Earlier representation work (results.tex): the intrinsic dimension of
+      the learned representation (tools/measure_id.py, ~l.15162), the linear readability of rung 7''s representation (~l.16263),
+      and the nearest training process''s own offset noted as not in those reads (~l.1980); none compares a held-out process''s
+      representation with its neighbours or tests a copy. Searched: CKA, mimic, closest process, nearest, neighbour, embedding
+      space, representation, attribution, explainab, copy, relabel, activation, ttxh, threshold behaviour, s-wave, uux_wpwm.
+      catalog_v4 holds out every top process (H3).'
+    measure: 'Per arm and pair, on H''s first 2000 val events (tools/zero_shot_parent.py, scored rows and momenta kept), all
+      in log|M|^2 (logF removed): (a) copy index C = var(q - t_H)/var(q - t_N@H), t_N@H = N''s exact |M|^2 at H''s events
+      (standalone, H''s alpha_s per event; analysis/extrap_explain/neighbour_pools.py), with its event bootstrap 95% interval,
+      and the copy slope b of (q - t_H) regressed on (t_N@H - t_H) (1 a pure copy of N''s shape, 0 none); MSE versions with
+      the level kept; (b) relabel: var(q_H - q_N@H) beside var(t_H - t_N@H); (c) per bin of sqrt(s_hat) - sum of final masses
+      and of cos theta of the top (W) in the partonic frame: events reweighted by pred/true and by N''s truth over H''s, normalised,
+      true against predicted (ps.true_pred_hist), per bin median |log(pred/true)| and median |pred/true - 1|; (d) per layer
+      linear CKA of the per-event mean token H@x vs N@x; (e) per layer centred cosine of H''s process-mean token against every
+      training process''s (200 val events each), 5 nearest and N''s rank.'
+    check: 'Stored reads: the shape error of g g -> t t~ H moves with diagrams (0.342 vs 1.282) and with the neighbour''s
+      presence (0.385 vs 15.8), against 0.009 on the trained neighbour. Dry run first (stage smoke, one CPU job, D395): neighbour_pools''
+      labeller reproduces each pool''s own labels (max rel. diff < 1e-6 on 200 events, else the pair is refused) for every
+      pair; DlessInOrd on g g -> t t~ H and u u~ -> t t~ H at the same events with --layer-means/--lap-pe on CPU: the npz
+      carry emb and pool_row, the H / N@H row overlap is 2000, the own read matches the stored GPU read per event (t equal,
+      rms q difference < 1e-3, else the CPU path is not trusted), seconds per probe and df printed, every parent''s config
+      read (processes_file, use_PIDs, the pid/qn pair''s recipe holding out u u~ -> W+ W-). Separability gate per pair, from
+      the network''s in-distribution error and not from the held-out prediction: a pair is read only when the 2.5% event-bootstrap
+      bound of var(t_H - t_N@H) exceeds var(q_N - t_N), the same arm''s shape error on the trained neighbour''s own pool (stored:
+      0.009 for u u~ -> t t~ H under DlessInOrd against var(t) 0.73 and 0.20 of the two truths); below it, reported as not
+      separable (copy_test.py @51977eb7a).'
+    fixed: 'Existing models as stored (sigma stage, best checkpoint): Daniel-split short arms DlessIn, DlessInNoDiag, DlessInOrd,
+      DlessInOrd_notop (runs/catalog_norm_short/<arm>/sigma_stage); catalog_v4 trial 1262 at 16x (best_cov_v4_long_hpo8_cc_68224_trial_1262,
+      read FA-ccin2p3-1a46f3e0) and the pid/qn pair (runs/catalog_v4_long/v4_het_default25_w8_x1_pidqn_{pid,qn}), catalog_v4
+      pairs only (trial 1262 on Daniel''s pools dropped: it adds nothing the no-top twin does not, under a physics mismatch);
+      2000 val events per read (200 per training process); parent shared statistics (q), the probe''s own (t); code at the
+      submit commit.'
+    control: 'Per pair: N read on its own pool (the network''s in-distribution error); DlessInOrd_notop against DlessInOrd
+      (neighbour absent vs present); the catalog_v4 top pair, both sides held out; C = 1 and slope 0 as the no-copy references.'
+    seeds: One per arm (existing runs). No valid seed spread exists for these arms (Dpair_seed1 is a rerun of a run that diverged),
+      so arm-to-arm differences are a single-seed reading, said so wherever shown; seed twins would need GPU training, a question
+      to Joaquin after D623.
+    outcome: 'Per separable pair and arm: YES (copies the neighbour) when C > 1 with its 95% event-bootstrap interval above
+      1, with the slope b and the binned profiles shown (the prediction following N''s threshold slope); NO when C < 1 with
+      the interval below 1; between: partial, with b. A pair failing the gate is reported as not separable. Conditioning (one
+      change per contrast: DlessIn vs DlessInNoDiag diagrams, v4_pid vs v4_qn the embedding, DlessInOrd vs DlessInOrd_notop
+      the neighbour in training): on a pair the conditioning changes the behaviour when the two arms'' verdicts are YES and
+      NO, or their C intervals do not overlap; otherwise the arms are level at one seed. The nearest training process per
+      layer as read; no threshold.'
+    sources: 'C = 1: the no-preference point of the comparison D632 asks (''is it just mimicking a close example?''); the
+      C interval and the gate''s 2.5% bound: the 2000 events'' bootstrap spread (measured noise); the gate''s level: the arm''s
+      shape error var(q_N - t_N) on the trained neighbour''s own pool (measured noise); the conditioning rule: non-overlap
+      of those measured intervals (measured noise)'
   step_waits:
     '1': the design reviewer (copy-test CPU read design recorded 2026-11-28T19:59)
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
