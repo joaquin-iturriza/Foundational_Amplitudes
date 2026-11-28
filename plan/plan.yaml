@@ -56239,3 +56239,45 @@ entries:
     paths: []
   dead_ends: []
   asks: []
+- id: extrap_explain
+  title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
+    legs, closest process, explainability'
+  question: 'When the network predicts a process it never trained on, what does it do with the kinematic distributions (D632):
+    does it copy a close trained process (e.g. q q~ -> t t~ H trained, g g -> t t~ H predicted, or the reverse: their threshold
+    behaviours differ, s-wave vs p-wave-like, so a copy gets the threshold wrong), does extra conditioning (quantum numbers,
+    diagrams) change that, can it be fixed, what happens with extra legs (Z+ng, W+ng, the multi-Higgs and t t~ H families:
+    storyline 4b), and which trained process does the network treat as closest (an established representation-similarity measure:
+    CKA or nearest neighbours of the per-process mean embedding, attribution), and in general how it organises processes,
+    classes and particles (explainable AI)?'
+  status: running
+  quotes:
+  - said_at: '2026-11-28T19:09:37.356000+00:00'
+    text: We want to see what the model does when extrapolating, in particular look at what it does with the kinematic distributions,
+      is it just mimicking  a close example?
+    decision: D632
+    covers:
+    - extrap_explain (what the model does when extrapolating (qq vs gg -> ttH thresholds
+    - extra legs
+    - closest process
+    - explainability))
+  decisions:
+  - D632
+  next: 'CPU first: list pairs with a known different threshold or shape behaviour where one side is trained and the other
+    held out in catalog_v4 (q q~ / g g -> t t~ H, t t~, Z H vs W H, H H families), and check which of them the held-out split
+    already contains; with the existing best catalog_v4 pretraining (dan_zeroshot_v4''s trial 1262 or the canonical model)
+    draw true against predicted distributions in sqrt(s-hat) near threshold and the angles, the zero-shot prediction against
+    the closest trained process''s truth (copy test: is the error smaller against the neighbour than against its own truth?),
+    and the per-process embedding similarity (CKA / cosine of mean token activations per layer) with its nearest trained process;
+    then design the conditioning arms (QN, diagrams) and extra-leg extrapolations with fine-tuning, shared with qn_embedding
+    and preproc_settle where possible. Prior: zero-shot on gg -> t t~ H R^2 0.50 (catalog_v3 hp58 held-out split, sec:catv2-census)
+    against at most 0.53 in Suprio''s draft section; no representation-similarity analysis found (searched results.tex: CKA,
+    activation, embedding space, closest process, attribution, explainab).'
+  done_when: null
+  notes_ref: null
+  match: xexpl_*
+  evidence:
+    runs: []
+    commit: null
+    paths: []
+  dead_ends: []
+  asks: []
