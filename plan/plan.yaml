@@ -57905,12 +57905,6 @@ entries:
   decisions:
   - D628
   next:
-    1: 'Transfer design (GPU): arms from scratch / tree-pretrained / tree + cheap-one-loop-pretrained / cheap-one-loop only,
-      fine-tuned on one-loop u u~ -> d d~ at D_train 10^2..10^4, DyHPO around the ladder fine-tune working point, 3 seeds,
-      read in median |log(pred/true)| with delta plots, kinematic distributions and per-region errors (D613/D614/D636); cheap
-      one-loop pools per step 1''s read: e+e- -> d d~ (QCD: constant V/B; EW: shape), e+e- -> Z Z EW (to be generated at 5e4,
-      3.5 ms/point), u u~ -> Z Z on c0; GPU-h estimate. Held by D623 (critical_batch protocol first) and preproc_settle''s
-      target, and by Joaquin''s answer on which loop of the cheap processes'
     2: 'Storyline 2a/2b figure: the corrected Fig. 23 (2->2 tree pretraining fine-tuned to one loop on e+e- -> d d~ and u
       u~ -> d d~) and the tree + one-loop combined pretraining fine-tuned on the expensive one-loop process, as fine-tuned
       against scratch L(D) in median |Delta| with delta plots and kinematic distributions; the draft owner (draft_rewrite)
@@ -57950,11 +57944,6 @@ entries:
       - 'the cheap-loop pretraining saves u u~ -> d d~ data beyond seed spread: the paper''s ''targeted pretraining solves
         the actual problems'''
       - 'no saving beyond spread: reported as such with the V/B shape check that explains it'
-    1:
-      feeds: whether cheap one-loop pretraining saves u u~ -> d d~ data beyond seed spread (D628)
-      if:
-      - 'saving beyond seed spread: the paper''s ''targeted pretraining solves the actual problems'''
-      - 'no saving: reported with the V/B shape read that explains it'
   owner:
     agent: aa5d1808d632cf5ba
     state: working
@@ -58294,8 +58283,6 @@ entries:
   step_waits:
     '2': critical_batch's finalized protocol (D623) and preproc_settle's target choice; GPU runs of the tree->one-loop fine-tunes
       on u u~ -> d d~
-    '1': critical_batch's finalized protocol (D623) and preproc_settle's target choice; the loop-choice question is in the
-      hand-off for the next owner to ask
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
