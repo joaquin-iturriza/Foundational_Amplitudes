@@ -56302,10 +56302,7 @@ entries:
     - parallelized; the ee->dd vs ee->bb distributions check)
   decisions:
   - D622
-  next: 'MadLoop re-read of every event of both pools, every role (CC CPU job scripts/job_ladder_data_check.sh, then analysis/transfer/ladder_data_check.py
-    fetch and plot): stored vs recomputed, c0_d against C_F(pi^2-8), c0_b - delta against the massless-limit C_F(L^2+L+4+pi^2/6),
-    pairing and kinematic ranges on all roles; local test-pool read already done (ratio 28.6-84.1 vs predicted 27.2-83.2;
-    dd cut |cos|<0.9, bb not)'
+  next: null
   done_when: null
   notes_ref: null
   match: ladcheck_*
@@ -56446,16 +56443,7 @@ entries:
     units: null
     start: '2026-11-28T19:55:33+00:00'
     at: '2026-11-28T19:55:33+00:00'
-  step_why:
-    1:
-      feeds: is anything wrong in how the dd and bb one-loop data are generated, and why their |M|^2 differ
-      if:
-      - 'all reproduce, c0 as predicted: the gap is the massive b''s quasi-collinear ln^2(s/m_b^2) finite part (~75%) plus
-        the scheme shift delta (~25%), and the pools differ in kinematics only by the cuts not applied to b; write it up and
-        hand Joaquin the figures'
-      - 'a pool does not reproduce or c0 departs: trace it in the generator (standalone build, card, shift) before any write-up'
-  step_waits:
-    '1': FA-ccin2p3-6cf5d8c6
+  step_waits: {}
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
