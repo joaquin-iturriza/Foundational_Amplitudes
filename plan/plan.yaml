@@ -56948,6 +56948,20 @@ entries:
       the tie-break to the simpler target <- Joaquin''s meeting notes 2026-11-28 (''away from the singular limits we stick
       to the simpler eikonal rescaling''); ''multiple seeds'' <- D633; median |ln(pred/true)| <- D636; D_ft 1e3, 1e4, KIT
       fine-tunes at 1e5 and training sizes 1e4-1e6 <- the existing fine-tune and data-saving ladders (sec:kit-heldout, pretrain_data_saving)'
+    fix_at: '2026-11-28T20:09:47+00:00'
+    fix: 'Re-check of the 20:06 design. The six earlier points are fixed: fresh seeds 43-45; a win rule whose false-win rate
+      is stated (1/20 per read, 1/400 on two reads, about 0.2 axis wins over about 80 comparisons, before the median-ratio
+      condition); the simpler-target tie-break from Joaquin''s notes; both-camps and not-feasible branches; fine-tuned phase-space
+      reads from q qbar g-held-out catalog parents; HPs reused across the Z+ng chain and the data ladder, with a curve-test
+      fallback; batch from critical_batch''s protocol; D395 smokes; test files; the cfg_diff key list; disk read at submission.
+      Two items remain. Check 15 (time per unit from the same setup): the cost uses 1.5, 3, 1 and 3.6 h per run while the
+      cited sources are 1.8 (kit_protoA_scratch), 2.0 (kit_aft), 2.6 (zng_train) and 3.6 h, with no mapping from source to
+      number. The batch will be whatever critical_batch''s protocol sets, so the named runs'' step rates may come from another
+      batch. Fix: map each per-run time to its source run and its batch and pool size, and state that the --time limits and
+      wall-time target come from the smokes or first jobs at the protocol''s batch before the rest is sized. Recompute the
+      2,100 GPU-h from the cited times (KIT at 1.8 h rather than 1.5 h, say). Check 12: state when the whole test finishes
+      (searches, then the fresh-seed retrains, then the fine-tunes, at the width site pick offers), so Joaquin''s go is given
+      against a date.'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
