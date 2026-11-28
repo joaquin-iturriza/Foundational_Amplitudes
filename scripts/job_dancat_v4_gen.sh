@@ -19,6 +19,7 @@
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export MG5_BIN="${MG5_BIN:-$WORK/mg5amcnlo/bin/mg5_aMC}"   # the install stays where setup.sh put it
 export MG5_WORK_DIR="${MG5_WORK_DIR:-$SCRATCH/mg5_work}"
 mkdir -p "$MG5_WORK_DIR"
 cd "$PROJECT_DIR"
