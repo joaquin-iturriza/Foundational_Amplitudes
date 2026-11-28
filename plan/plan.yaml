@@ -56562,6 +56562,10 @@ entries:
     6: 'Code (CPU): the exact per-process constants as a target option (data.target_physics_iden: |M|^2 times the initial
       spin-colour states and prod n! of identical finals, MadGraph''s IDEN divided out), the factor_variance.py avg term;
       test on catalog entries against MadGraph''s IDEN'
+    7: 'Readout tool (CPU): one scorer for every setting of the test (KIT strata, Z+ng per n, catalog held-out axes, one-loop
+      fine-tunes): median |ln(|M|^2_pred/|M|^2_true)| (D636) with median |Delta| beside it, per region (bulk core, each limit''s
+      strata), delta histograms and true-against-predicted kinematic distributions with ratio panels (D613/D614), from the
+      runs'' saved predictions (kit_zoom.py and zng_uq/benchmark.py extended, not rewritten)'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -56598,6 +56602,11 @@ entries:
       if:
       - 'it matches IDEN on the tested entries: the constants arm is configurable'
       - 'a mismatch: fixed first'
+    7:
+      feeds: the adopted preprocessing (D624, D625)
+      if:
+      - 'it reproduces sec:kit-emis''s median |Delta| on the existing runs: used for every arm'
+      - 'it does not: fixed first'
   owner:
     agent: a231d80259adce7f9
     state: working
