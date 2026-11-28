@@ -56566,6 +56566,8 @@ entries:
     units: null
     start: '2026-11-28T20:00:00+00:00'
     at: '2026-11-28T20:00:00+00:00'
+  step_waits:
+    '1': CC CPU jobs 65069858-65069867 (ccj_*, site run --job) and the Jean Zay sync detach relm_jzsync2, then 10 JZ CPU jobs
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
