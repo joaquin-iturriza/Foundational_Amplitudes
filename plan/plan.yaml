@@ -52243,7 +52243,7 @@ entries:
       critical-batch protocol first'
   owner:
     agent: a73d6c694d1b7694a
-    state: working
+    state: closed
     since: '2026-11-28T19:33:49+00:00'
     state_at: '2026-11-28T21:29:56.340000+00:00'
     context: 275622
@@ -53627,27 +53627,29 @@ entries:
       asks (2048 time limits, the D563 cell search twice) under D623. Designed (b): noise scale in the optimizer''s own metric
       P and curvature B_noise (branch cbs_precond 728298fc4), design and repo review launched.'
   handoff:
-    state: 'D560 part B written: par:cbs_update + fig:cbs_update (e05fc9e32, claims verified; NO: no in-run measure finds
-      B_crit, the scan''s B_crit stands, rule a short batch scan; momentum-aware measure not tested). D563 read done (ft_bcrit.py
-      ep50 ae99a4010, data 98cf81a0c, all 105 trials at design counts): best val MSE 50 vs 400 epochs, b2048/b128: Muon 0.0676
-      vs 0.0580 / 0.0147 vs 0.00888; Adam 0.235 vs 0.0503 / 0.0238 vs 0.0321; Fn 0.0219 vs 0.0214 / 0.0151 vs 0.0108; r50
-      4.60/9.86/1.45 against r400 6.53/1.57/1.98, all > 1.22: the batch-128 gain persists at 50 epochs. Fn 128 at the lower
-      lr edge (2% of window): a bound, question to Joaquin recorded (blocks nothing). Figure figs/ft_ep50.png, caption checked
-      OK, handed back 2026-11-26. Next: step 1 write par:cbs_horizon, then notes-editor on both paragraphs, then close.'
-    decisions: 'Joaquin''s: D532, D536, D560, D563. Mine, to re-justify: the D563 lost Muon b128 trial (hp515, FA-ccin2p3-516f820f)
-      recollected with drive.py --recollect rather than rerun (its log held RESULT_JSON; the driver read it too early); ft_bcrit
-      ep50 epoch axis from each result''s validate_every; Adam cells read over the whole run (no WSD cooldown); dl_read fixes
-      (exploding flag max(|dL|,|A|), Q<=0 listed apart) and figure changes (B_q in the left panel, --ref-label, exploding
-      markers at the bottom); par:cbs_update split into two paragraphs so each number has a claim from its own src; notes-editor
-      review batched with the D563 write-up; plus the previous owner''s list (lr windows by HPO rule 2, 100x exploding rule,
-      B_q from Q=A-dL(1), Jean Zay left out of D563, which was down throughout).'
-    ruled_out: the t-only lr_c(t) window; rerunning the update runs at reduced step sizes; extending an edge lr window inside
-      D563 without Joaquin; retrying the CC collection job in a loop while /sps is full
-    running: none
-    files: analysis/critical_batch/ft_bcrit.py, analysis/critical_batch/dl_read.py, analysis/critical_batch/data/ft_bcrit_ep50{,_raw}.json,
-      analysis/critical_batch/data/{pretrain,zng4g}_update_bdl.json, analysis/critical_batch/figs/{ft_ep50,pretrain_update_bdl,zng4g_update_bdl}.png,
-      docs/results.tex par:cbs_update, sweeps_local/*_ep50*, sweep/sweep_config_*_ep50*.yaml, tests/test_dl_read.py
-    written: '2026-11-26T03:53:41+00:00'
+    state: 'Joaquin 2026-11-28 question on B_crit. (a) is answered: the scan''s B_crit is McCandlish et al.''s empirical B_crit,
+      at 2500/4420/6690 at val -1.66/-2.08/-2.30. It is determined to within about 2x: trial bootstrap at -2.08 2060-5260,
+      leave-one-batch-out 3770-4870 (cbs_read.py bbc93ca72, data eca9a22c6). The finding is recorded. (b) The noise scale
+      in the optimizer''s metric (B_P, B_noise,P, B_noise) is merged in trunk 1bb13f1a5 (design PASS 2026-11-28T20:10, repo
+      PASS at c98e692ba). Smoke FA-ccin2p3-83b30f15 ran clean through every stage. Full run FA-ccin2p3-c973be2e (v4_het_update_precond,
+      CC, code 411fbca207, target 1.5 h, limit 3 h) is in flight; step 5 waits on it. Next: fetch noise_scale.json and result.json
+      (run dir runs/catalog_v4_short/v4_het_update_precond), run analysis/critical_batch/precond_read.py <noise> <result>,
+      look at figs/pretrain_precond.png, read the outcome by the passed design, report it with a caption checked by check_caption,
+      then write it in results.tex. (c) Step 4, the protocol, waits on step 5''s readout and on Joaquin''s canonical-batch
+      value (16384 or 8192, asked in the 11-28 hand-back).'
+    decisions: 'Joaquin''s: D532, D536, D560, D563, D623. Mine, to re-justify: P for Muon is built from the momentum buffer
+      before the step (P buf = NS(buf)); the curvature direction is taken at the step''s clip factor; h=0.1 with an h/2 check
+      every 4th update read; the listed-apart rules are dl_read''s 100x rule on the window median, C<=0, and Q(h/2)/Q(h) in
+      [0.8,1.25]; the full run''s target was reset from 2.2 h to 1.5 h because the smoke''s update reads took ~21 s against
+      an estimated ~56 s; the three superseded asks were withdrawn under D623; the cbs_precond worktree is kept until the
+      readout (remove it with scripts/remove_worktree.sh).'
+    ruled_out: rerunning the update reads at reduced step sizes (dead end); the momentum-0 NS-of-chunk update as the metric
+      (gave B_q 48-137)
+    running: FA-ccin2p3-c973be2e
+    files: base_experiment.py (_precond_state/_precond_map/_precond_terms, curvature reads), analysis/critical_batch/precond_read.py,
+      analysis/critical_batch/cbs_read.py, analysis/critical_batch/data/cbs_readout.json, scripts/job_catalog_v3_short.sh
+      (v4_het_update_precond), tests/test_noise_scale.py
+    written: '2026-11-28T21:33:12+00:00'
   checked_before: 8fb4916cb900b337b6aa8434704ad8126953100a
   history:
   - at: '2026-11-26T04:12:38+00:00'
