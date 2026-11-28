@@ -56482,6 +56482,25 @@ entries:
     state: working
     since: '2026-11-28T19:34:13+00:00'
     state_at: '2026-11-28T19:34:13+00:00'
+  findings:
+  - at: '2026-11-28T19:48:18+00:00'
+    text: 'Step 1 collection (CPU, no new run). What exists on both sides: (a) catalog_v4 trial 1262 (68224 steps, width 8)
+      zero-shot on Daniel''s 139 held-out pools (dan_zeroshot_v4, dan_per_process.json @9e02875a); (b) LLoCa pretrained on
+      Daniel''s catalogue: llm_compare part (a) trial5 (AdamW, his target) and part (c) best trial_1860 (latest setup, 60840
+      steps x 24576, pooled RMSE 0.053 seen, 0.068 on his 96 relabels, 2.116 on his 43 new; LLM 0.321/0.341/1.193); (c) sec:catalog:
+      Daniel''s catalogue is pp partons only, 2->2 and 2->3 trees only (no 2->4, no one loop, no e+e- beams), massive b, MadGraph
+      default orders; 96 of his held-out are relabels of his training; our catalog covers 81 of his 467 classes; (d) sec:catv2-census
+      is catalog_v2''s first pretraining census (no Daniel comparison in it); (e) par:v4_* held-out reads are all within catalog_v4
+      (H2 multiplicity, H2p5, one-loop H5, PP4/EE4 held-out default-sampled), none of a Daniel-pretrained model. No read of
+      a Daniel-pretrained model on our probes exists. New read (analysis/catalog_case/existing_cross.py @9beadd3ce, figs/existing_cross.png):
+      per process of Daniel''s 139 held-out, median |log(pred/true)| of trial_1860 (Daniel''s) and trial 1262 (ours), grouped
+      by which pretraining trained a relabel: seen by both (82): Daniel''s 0.0052, ours 0.99 (ours lower on 0; no b 0.0041
+      vs 0.24, with b 0.0053 vs 2.18); seen by Daniel''s only (14): 0.0047 vs 2.28; seen by ours only (34): 0.54 vs 0.13 (ours
+      lower on 28; no b 0.54 vs 0.081); seen by neither (9): 4.23 vs 3.86 (ours lower on 5; no b 0.66 vs 0.43). Median |Delta|
+      saturates near 1 for undershoots (seen by both: 0.0052 vs 0.64). Unmatched: target, steps, compute, events (test 1e4
+      vs val 2000; same pools, mean true log|M|^2 agree to 0.17), b mass. So the measure moves with the pretraining set, and
+      on a process class neither saw the two are level; the b convention and the ''relabel'' definition (catalog_v4 counts
+      relabels up to coupling orders and masses) dominate the seen-by-both gap.'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
