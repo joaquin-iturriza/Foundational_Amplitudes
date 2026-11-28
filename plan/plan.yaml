@@ -54102,6 +54102,26 @@ entries:
       running job or open entry, delete with a manifest and report); D605 for the preds class; D550 for the tool and job;
       7 days as D605''s design (measured 2026-11-25 inventory FA-ccin2p3-b949c4ee); 30.0 GiB run_outs expectation measured
       by scan ccj_c93fdd5812d0'
+    fix_at: '2026-11-28T18:24:43+00:00'
+    fix: '(a) Remakeability of the run_outs class is asserted, not shown (D606 covers only outputs ''a committed tool remakes
+      from a kept model''). run.py train=false reaches the model only through warm start, which loads models/model_run{warm_start_idx}.pt
+      (base_experiment.py ~l.432) live weights, while sweep/prune.py rule 1 deletes model_run<i>.pt of finished trials and
+      keeps only model_run<i>_best.pt, and the training-time evaluation that wrote preds_<split>.npz scored the best checkpoint
+      (load_best_previous / es_load_best_model, EMA weights with EMA on). A missing file is caught with a warning and evaluation
+      continues, so a ''rebuild'' can silently score another or an untrained model. The tool''s keep test (any weights file
+      in models/) does not check that the file the rebuild loads exists. No committed script runs this rebuild (git grep train=false:
+      only sweep/dyhpo_sampler.py). Fix: name a committed rebuild command (run dir in, the checkpoint the original evaluation
+      used, evaluation.save_predictions=true, plots on), run it on one MSE run and one HETEROSC run (sigma_stage/ preds) as
+      jobs, and show it reproduces an existing preds_<split>.npz (pred column to float tolerance) and its histograms/delta
+      pdfs before step (2). Then make run_outs keep any run without that checkpoint. (b) Scope: ''Then lxplus and Jean Zay
+      under the same rule'' goes beyond D606, which covers re-scanning CC only. Drop it, or ask Joaquin (step 5 is a reviewer''s
+      not-fixed note, not his words). (c) The prior misses two things. sweep/prune.py rule 4 (D19) already deletes plots and
+      preds_*.npz of the non-best trials of finished sweeps, and rule 1 deletes their last models. D149 says ''keep metrics,
+      curves, configs, predictions used by plots''. State how run_outs overlaps with prune rule 4, and that the repo-naming
+      keep rule is what meets D149 (a reader that builds family names from a format string is not caught by the token grep,
+      so give the dry run''s KEPT families checked against the readers listed in the prior). The rest holds: the preds re-check
+      rule (pending steps only, _seedN folded), the flock, rc exit, the 2x guards (preds 27.6 from D605, run_outs 30.0 from
+      scan ccj_c93fdd5812d0), the dry run read before the deletion, and the df cross-check against D550''s 1.4%.'
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
