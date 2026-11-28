@@ -56092,6 +56092,11 @@ entries:
     paths: []
   dead_ends: []
   asks: []
+  owner:
+    agent: a6b0d4ade4c5bc92f
+    state: working
+    since: '2026-11-28T19:32:57+00:00'
+    state_at: '2026-11-28T19:32:57+00:00'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
