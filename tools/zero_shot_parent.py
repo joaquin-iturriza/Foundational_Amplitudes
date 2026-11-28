@@ -184,7 +184,10 @@ def _read(recipe):
         cfg.data.shared_standardization = False
         cfg.data.affine_multiplicity_std = False
         cfg.fine_tune.pretrained_path = ckpt
-        cfg.fine_tune.target_stats = "own"
+        # --layer-means process reads tokens only (many processes: no one own standardization to map the head to)
+        cfg.fine_tune.target_stats = "parent" if a.layer_means == "process" else "own"
+        if not torch.cuda.is_available():   # the dense CPU attention mask is (tokens)^2: keep a batch small
+            cfg.evaluation.batchsize = min(int(cfg.evaluation.batchsize), 256)
         cfg.fine_tune.offshell_stats = "parent"
         clear_start_only(cfg.fine_tune)   # the parent's own scored model, as it was read
     try:

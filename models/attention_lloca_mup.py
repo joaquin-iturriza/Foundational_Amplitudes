@@ -15,7 +15,7 @@ from lloca.utils.misc import minimum_autocast_precision
 try:
     from xformers.ops import memory_efficient_attention
     from xformers.ops.fmha.attn_bias import BlockDiagonalMask, BlockDiagonalCausalMask
-    _XFORMERS_AVAILABLE = True
+    _XFORMERS_AVAILABLE = torch.cuda.is_available()   # xformers has no CPU kernel: a CPU job in the GPU env takes the dense mask
 except ImportError:
     _XFORMERS_AVAILABLE = False
 
