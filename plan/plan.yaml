@@ -56519,6 +56519,9 @@ entries:
     5: 'Code (CPU, worktree wt-laplace): the heteroscedastic Laplace loss of D636, L = |ln|M|^2_pred - ln|M|^2_true|/b + ln
       b with b predicted per event (training.loss=HETEROSC_LAPLACE beside HETEROSC), its sigma stage and scoring kept; test
       the loss''s optimum is the conditional median on a synthetic skewed sample; repo review'
+    6: 'Code (CPU): the exact per-process constants as a target option (data.target_physics_iden: |M|^2 times the initial
+      spin-colour states and prod n! of identical finals, MadGraph''s IDEN divided out), the factor_variance.py avg term;
+      test on catalog entries against MadGraph''s IDEN'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -56550,6 +56553,11 @@ entries:
       if:
       - 'tests pass: the Laplace arm is configurable'
       - 'the sigma stage or scoring breaks with it: fixed first'
+    6:
+      feeds: the adopted preprocessing (D624, D625)
+      if:
+      - 'it matches IDEN on the tested entries: the constants arm is configurable'
+      - 'a mismatch: fixed first'
   owner:
     agent: a231d80259adce7f9
     state: working
