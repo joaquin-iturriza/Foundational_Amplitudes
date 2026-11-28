@@ -55926,3 +55926,32 @@ entries:
     '1': a reviewer
     '2': a reviewer
   writeup: bdfa6fcf9
+- id: meeting_plan
+  title: Plan of the 2026-11-27 meeting notes
+  question: How is every item of Joaquin's 2026-11-27 meeting notes (backups/meeting_2026-11-27/joaquin_meeting_notes.txt)
+    mapped onto plan entries, in which order and which in parallel, so that none gets lost?
+  status: running
+  quotes:
+  - said_at: '2026-11-28T19:09:37.356000+00:00'
+    text: This is a lot, please make sure all of this doesn't get lost, and really think about how to do each thing, in which
+      order, parallelize what can be parallelized.
+    decision: D622
+    covers:
+    - meeting_plan
+    - ladder_data_check (the plan of the 2026-11-27 meeting notes
+    - 'backups/meeting_2026-11-27/joaquin_meeting_notes.txt: every item kept'
+    - ordered
+    - parallelized; the ee->dd vs ee->bb distributions check)
+  decisions:
+  - D622
+  next: Map every sentence of the notes onto existing or new entries (decisions D608-D622), with prior work found, order,
+    parallel groups, GPU-h, physics doubts and Joaquin's open calls; create the entries with plan add
+  done_when: null
+  notes_ref: null
+  match: zz_meeting_plan_*
+  evidence:
+    runs: []
+    commit: null
+    paths: []
+  dead_ends: []
+  asks: []
