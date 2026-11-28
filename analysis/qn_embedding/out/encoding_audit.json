@@ -1,0 +1,534 @@
+{
+ "catalog_v4": {
+  "species": [
+   "W-",
+   "nu_tau~",
+   "tau+",
+   "nu_mu~",
+   "mu+",
+   "nu_e~",
+   "e+",
+   "tbar",
+   "cbar",
+   "sbar",
+   "ubar",
+   "dbar",
+   "d",
+   "u",
+   "s",
+   "c",
+   "t",
+   "e-",
+   "nu_e",
+   "mu-",
+   "nu_mu",
+   "tau-",
+   "nu_tau",
+   "g",
+   "gamma",
+   "Z",
+   "W+",
+   "H",
+   "b",
+   "bbar",
+   "t(50)",
+   "tbar(50)",
+   "t(300)",
+   "tbar(300)",
+   "t(600)",
+   "tbar(600)"
+  ],
+  "columns": [
+   "charge",
+   "spin_is_0",
+   "spin_is_0.5",
+   "spin_is_1",
+   "spin_is_1.5",
+   "spin_is_2",
+   "spin_overflow",
+   "log10_mass_gev",
+   "weak_isospin_t3",
+   "baryon_number",
+   "lepton_number",
+   "color_is_0",
+   "color_is_1",
+   "color_is_2",
+   "color_is_3",
+   "color_overflow",
+   "gen_is_1",
+   "gen_is_2",
+   "gen_is_3",
+   "is_massless"
+  ],
+  "constant_columns": [
+   "spin_is_1.5",
+   "spin_is_2",
+   "spin_overflow",
+   "color_overflow"
+  ],
+  "rank_qn": 11,
+  "rank_pid": 35,
+  "entries": {
+   "Q": {
+    "columns": [
+     "charge"
+    ],
+    "unique_pairs": [],
+    "unexplained": 2.1303750772810025e-16,
+    "rank_without": 11
+   },
+   "spin": {
+    "columns": [
+     "spin_is_0",
+     "spin_is_0.5",
+     "spin_is_1",
+     "spin_is_1.5",
+     "spin_is_2",
+     "spin_overflow"
+    ],
+    "unique_pairs": [],
+    "unexplained": 0.1526511886385407,
+    "rank_without": 10
+   },
+   "mass": {
+    "columns": [
+     "log10_mass_gev",
+     "is_massless"
+    ],
+    "unique_pairs": [
+     [
+      "tbar",
+      "tbar(50)"
+     ],
+     [
+      "tbar",
+      "tbar(300)"
+     ],
+     [
+      "tbar",
+      "tbar(600)"
+     ],
+     [
+      "t",
+      "t(50)"
+     ],
+     [
+      "t",
+      "t(300)"
+     ],
+     [
+      "t",
+      "t(600)"
+     ],
+     [
+      "gamma",
+      "Z"
+     ],
+     [
+      "t(50)",
+      "t(300)"
+     ],
+     [
+      "t(50)",
+      "t(600)"
+     ],
+     [
+      "tbar(50)",
+      "tbar(300)"
+     ],
+     [
+      "tbar(50)",
+      "tbar(600)"
+     ],
+     [
+      "t(300)",
+      "t(600)"
+     ],
+     [
+      "tbar(300)",
+      "tbar(600)"
+     ]
+    ],
+    "unexplained": 0.6349367693620995,
+    "rank_without": 9
+   },
+   "T3": {
+    "columns": [
+     "weak_isospin_t3"
+    ],
+    "unique_pairs": [],
+    "unexplained": 3.139500106727406e-16,
+    "rank_without": 11
+   },
+   "B": {
+    "columns": [
+     "baryon_number"
+    ],
+    "unique_pairs": [],
+    "unexplained": 3.501986912512382e-30,
+    "rank_without": 11
+   },
+   "L": {
+    "columns": [
+     "lepton_number"
+    ],
+    "unique_pairs": [],
+    "unexplained": 9.941750729537962e-16,
+    "rank_without": 11
+   },
+   "colour rep.": {
+    "columns": [
+     "color_is_0",
+     "color_is_1",
+     "color_is_2",
+     "color_is_3",
+     "color_overflow"
+    ],
+    "unique_pairs": [
+     [
+      "g",
+      "gamma"
+     ]
+    ],
+    "unexplained": 0.41336567220416354,
+    "rank_without": 9
+   },
+   "generation": {
+    "columns": [
+     "gen_is_1",
+     "gen_is_2",
+     "gen_is_3"
+    ],
+    "unique_pairs": [
+     [
+      "nu_tau~",
+      "nu_mu~"
+     ],
+     [
+      "nu_tau~",
+      "nu_e~"
+     ],
+     [
+      "nu_mu~",
+      "nu_e~"
+     ],
+     [
+      "mu+",
+      "e+"
+     ],
+     [
+      "cbar",
+      "ubar"
+     ],
+     [
+      "sbar",
+      "dbar"
+     ],
+     [
+      "sbar",
+      "bbar"
+     ],
+     [
+      "dbar",
+      "bbar"
+     ],
+     [
+      "d",
+      "s"
+     ],
+     [
+      "d",
+      "b"
+     ],
+     [
+      "u",
+      "c"
+     ],
+     [
+      "s",
+      "b"
+     ],
+     [
+      "e-",
+      "mu-"
+     ],
+     [
+      "nu_e",
+      "nu_mu"
+     ],
+     [
+      "nu_e",
+      "nu_tau"
+     ],
+     [
+      "nu_mu",
+      "nu_tau"
+     ]
+    ],
+    "unexplained": 0.6399526664595662,
+    "rank_without": 9
+   }
+  },
+  "identical_pairs": [],
+  "removals": {
+   "none": {
+    "rank": 11,
+    "distinct": 36
+   },
+   "B": {
+    "rank": 11,
+    "distinct": 36
+   },
+   "B+L": {
+    "rank": 11,
+    "distinct": 36
+   },
+   "Q+B": {
+    "rank": 11,
+    "distinct": 36
+   },
+   "Q+L": {
+    "rank": 10,
+    "distinct": 32
+   },
+   "B+L+Q": {
+    "rank": 10,
+    "distinct": 32
+   }
+  },
+  "max_abs_Q_minus_T3_plus_halfBminusL": 5.551115123125783e-17,
+  "max_abs_B_minus_colourcharge_over_3": 0.0,
+  "n_species": 36
+ },
+ "sm_table_v3_b": {
+  "species": [
+   "W-",
+   "nu_tau~",
+   "tau+",
+   "nu_mu~",
+   "mu+",
+   "nu_e~",
+   "e+",
+   "tbar",
+   "bbar(4.7)",
+   "cbar",
+   "sbar",
+   "ubar",
+   "dbar",
+   "d",
+   "u",
+   "s",
+   "c",
+   "b(4.7)",
+   "t",
+   "e-",
+   "nu_e",
+   "mu-",
+   "nu_mu",
+   "tau-",
+   "nu_tau",
+   "g",
+   "gamma",
+   "Z",
+   "W+",
+   "H"
+  ],
+  "columns": [
+   "charge",
+   "spin_is_0",
+   "spin_is_0.5",
+   "spin_is_1",
+   "spin_is_1.5",
+   "spin_is_2",
+   "spin_overflow",
+   "log10_mass_gev",
+   "weak_isospin_t3",
+   "baryon_number",
+   "lepton_number",
+   "color_is_0",
+   "color_is_1",
+   "color_is_2",
+   "color_is_3",
+   "color_overflow",
+   "gen_is_1",
+   "gen_is_2",
+   "gen_is_3",
+   "is_massless"
+  ],
+  "constant_columns": [
+   "spin_is_1.5",
+   "spin_is_2",
+   "spin_overflow",
+   "color_overflow"
+  ],
+  "rank_qn": 11,
+  "rank_pid": 29,
+  "entries": {
+   "Q": {
+    "columns": [
+     "charge"
+    ],
+    "unique_pairs": [],
+    "unexplained": 2.2204461004011147e-16,
+    "rank_without": 11
+   },
+   "spin": {
+    "columns": [
+     "spin_is_0",
+     "spin_is_0.5",
+     "spin_is_1",
+     "spin_is_1.5",
+     "spin_is_2",
+     "spin_overflow"
+    ],
+    "unique_pairs": [],
+    "unexplained": 0.15408466551022904,
+    "rank_without": 10
+   },
+   "mass": {
+    "columns": [
+     "log10_mass_gev",
+     "is_massless"
+    ],
+    "unique_pairs": [
+     [
+      "gamma",
+      "Z"
+     ]
+    ],
+    "unexplained": 0.6335737088974214,
+    "rank_without": 9
+   },
+   "T3": {
+    "columns": [
+     "weak_isospin_t3"
+    ],
+    "unique_pairs": [],
+    "unexplained": 3.1456319477960685e-16,
+    "rank_without": 11
+   },
+   "B": {
+    "columns": [
+     "baryon_number"
+    ],
+    "unique_pairs": [],
+    "unexplained": 2.47798953416329e-31,
+    "rank_without": 11
+   },
+   "L": {
+    "columns": [
+     "lepton_number"
+    ],
+    "unique_pairs": [],
+    "unexplained": 8.388352146882098e-16,
+    "rank_without": 11
+   },
+   "colour rep.": {
+    "columns": [
+     "color_is_0",
+     "color_is_1",
+     "color_is_2",
+     "color_is_3",
+     "color_overflow"
+    ],
+    "unique_pairs": [
+     [
+      "g",
+      "gamma"
+     ]
+    ],
+    "unexplained": 0.5507335035161154,
+    "rank_without": 9
+   },
+   "generation": {
+    "columns": [
+     "gen_is_1",
+     "gen_is_2",
+     "gen_is_3"
+    ],
+    "unique_pairs": [
+     [
+      "nu_tau~",
+      "nu_mu~"
+     ],
+     [
+      "nu_tau~",
+      "nu_e~"
+     ],
+     [
+      "nu_mu~",
+      "nu_e~"
+     ],
+     [
+      "mu+",
+      "e+"
+     ],
+     [
+      "cbar",
+      "ubar"
+     ],
+     [
+      "sbar",
+      "dbar"
+     ],
+     [
+      "d",
+      "s"
+     ],
+     [
+      "u",
+      "c"
+     ],
+     [
+      "e-",
+      "mu-"
+     ],
+     [
+      "nu_e",
+      "nu_mu"
+     ],
+     [
+      "nu_e",
+      "nu_tau"
+     ],
+     [
+      "nu_mu",
+      "nu_tau"
+     ]
+    ],
+    "unexplained": 0.6390916448091686,
+    "rank_without": 9
+   }
+  },
+  "identical_pairs": [],
+  "removals": {
+   "none": {
+    "rank": 11,
+    "distinct": 30
+   },
+   "B": {
+    "rank": 11,
+    "distinct": 30
+   },
+   "B+L": {
+    "rank": 11,
+    "distinct": 30
+   },
+   "Q+B": {
+    "rank": 11,
+    "distinct": 30
+   },
+   "Q+L": {
+    "rank": 10,
+    "distinct": 26
+   },
+   "B+L+Q": {
+    "rank": 10,
+    "distinct": 26
+   }
+  },
+  "max_abs_Q_minus_T3_plus_halfBminusL": 5.551115123125783e-17,
+  "max_abs_B_minus_colourcharge_over_3": 0.0,
+  "n_species": 30
+ }
+}
