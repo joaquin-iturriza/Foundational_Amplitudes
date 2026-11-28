@@ -3733,7 +3733,9 @@ class AmplitudeExperiment(BaseExperiment):
             },
         }
         if sigmas is not None:
-            pull = (amp_truth_prepd - amp_pred_prepd) / sigmas
+            # the pull in units of the predicted std: a Laplace scale b has std sqrt(2) b (training.heterosc_dist)
+            std = sigmas * (np.sqrt(2.0) if str(self.cfg.training.get("heterosc_dist", "gaussian")) == "laplace" else 1.0)
+            pull = (amp_truth_prepd - amp_pred_prepd) / std
             amp["preprocessed"]["sigmas"] = sigmas
             amp["preprocessed"]["pull"]   = pull
 
@@ -3859,8 +3861,8 @@ class AmplitudeExperiment(BaseExperiment):
                 self.loss = RelL1Loss()
                 LOGGER.info("Using RelL1 loss")
             case "HETEROSC":
-                self.loss = HeteroscedasticLoss()
-                LOGGER.info("Using Heteroscedastic loss")
+                self.loss = HeteroscedasticLoss(str(self.cfg.training.get("heterosc_dist", "gaussian")))
+                LOGGER.info(f"Using Heteroscedastic loss ({self.loss.dist})")
             case _:
                 raise ValueError(f"Unknown loss function {self.cfg.training.loss}")
             
@@ -4318,7 +4320,12 @@ class AmplitudeExperiment(BaseExperiment):
             if bool(self.cfg.training.get("heterosc_sigma_only", False)):
                 y_pred = y_pred.detach()
             sigma_c = torch.clamp(sigma, min=1e-15, max=1e5)
-            elem = ((y - y_pred) ** 2) / (2 * sigma_c ** 2) + torch.log(sigma_c)
+            if str(self.cfg.training.get("heterosc_dist", "gaussian")) == "laplace":
+                # D636: the Laplace NLL |r|/b + ln b (b = sigma_c, the scale; std = sqrt(2) b), whose mu optimum is the
+                # conditional median of the target, the quantity the relative measure median |ln ratio| scores
+                elem = (y - y_pred).abs() / sigma_c + torch.log(sigma_c)
+            else:
+                elem = ((y - y_pred) ** 2) / (2 * sigma_c ** 2) + torch.log(sigma_c)
             # β-NLL (Seitzer 2022): scale each event's NLL by a DETACHED σ^{2β}. β=0 is
             # plain NLL; β>0 cancels the 1/σ² that starves μ's gradient where σ is large.
             beta = float(self.cfg.training.get("heterosc_beta", 0.0) or 0.0)
