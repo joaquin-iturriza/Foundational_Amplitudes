@@ -57006,6 +57006,7 @@ entries:
       the factor''s value is in the limits (sec:kit-emis), not variance.'
   step_waits:
     '5': repo-reviewer of branch laplace (worktrees/wt-laplace @e71115c06), then merge
+    '6': repo-reviewer of branch iden_const (worktrees/wt-iden @f6529cacb), then merge
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
