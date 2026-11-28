@@ -52083,13 +52083,11 @@ entries:
   decisions:
   - D532
   next:
-    4: 'D623 (first, before the meeting plan''s studies): write the finalized batch-size protocol as one rule in the canonical
-      setup (fa-canonical-setup) and par:cbs_protocol: pretraining on fresh data: the canonical batch from the short scan
-      (par:cbs_scan, B_crit 2500-6690 rising as loss falls; 4096-16384 within 12% in hours to -2.08), rescanned only when
-      the architecture, width, catalog or target changes, at 3 batches around the current one; repeated-data fine-tunes: batch
-      128 over 2048 (par:cbs_horizon, the gain persists at 50 epochs); no in-run noise-scale measure (par:cbs_update: NO);
-      the open value (16384 or 8192) set by Joaquin''s answer; then notes-editor on par:cbs_update, par:cbs_horizon and the
-      protocol paragraph, and close.'
+    4: 'D623 protocol (Joaquin 2026-11-28: a cheap, reliable way to get the batch per setting, not one canonical value; the
+      16384/8192 asks are withdrawn): write it as one rule in fa-canonical-setup and par:cbs_protocol from step 5''s readout
+      and its Z+4g validation: the per-setting procedure (in-run pilot measure if validated, else the cheapest scan shown
+      reliable), its cost in GPU-h and its spread; then notes-editor on par:cbs_update, par:cbs_horizon and the protocol paragraph,
+      and close.'
     5: 'Preconditioned noise-scale run FA-ccin2p3-c973be2e (v4_het_update_precond, design PASS 2026-11-28T20:10): fetch noise_scale.json
       and result.json, read with analysis/critical_batch/precond_read.py, figure figs/pretrain_precond (estimators and the
       scan''s B_crit against val loss), read by the passed design. Joaquin 2026-11-28: ''you are not giving me a reliable,
@@ -53662,11 +53660,10 @@ entries:
     why: two open questions to Joaquin
   step_why:
     4:
-      feeds: the batch every later study runs at (D623, D532, D560)
+      feeds: the batch-size protocol every later study uses (D623, D532, D560)
       if:
-      - 'Joaquin keeps 16384: protocol written with 16384'
-      - 'Joaquin picks 8192: config/ default and the sweep template changed to 8192, LR window re-read from the scan''s 8192
-        best'
+      - 'step 5 YES and Z+4g validated: protocol = one pilot run with the in-run reads, per setting'
+      - 'otherwise: protocol = the cheapest per-setting procedure shown to recover the measured batch effect, with its cost'
     5:
       feeds: whether an in-run measure gives a cheap, reliable per-setting batch (D623, Joaquin 2026-11-28)
       if:
