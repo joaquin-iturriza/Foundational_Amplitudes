@@ -33,6 +33,7 @@ def _shifted_entries():
     out = {}
     for name, cfg in mg.PROCESSES.items():
         vb = cfg.get("virt_base")
+        # catalog_v2-table entries too: the ladder and star recipes read some (uubar_ZZ_nlo, uubar_Zg_nlo)
         if cfg.get("kind") == "virt" and vb in nv.VIRT_PROCESSES:
             m = nv.stored_shift_mass(nv.VIRT_PROCESSES[vb])
             if m > 0:
@@ -77,6 +78,24 @@ def inventory():
                          "derived": bool(r.get("derived_from")), "corrected": r.get("mass_shift") == "none",
                          "sidecar": _sidecar_ok(pool), "bytes": os.path.getsize(pool)})
     return rows
+
+
+def caches():
+    """Each memmap cache (\$SCRATCH/amp_mmap_cache/<key>, data_mmap's key_doc.json) holding a process whose pools stored
+    the shift: its key, the shifted processes in it, its size in GiB. Its key is the pools' content identities, so after
+    the correction no run opens it again: a run on those pools needs a new prebuild."""
+    ent, out = _shifted_entries(), []
+    for kd in glob.glob(os.path.join(os.environ.get("SCRATCH", ""), "amp_mmap_cache", "*", "key_doc.json")):
+        try:
+            names = json.load(open(kd)).get("names", [])
+        except (OSError, ValueError):
+            continue
+        hit = sorted(set(names) & set(ent))
+        if hit:
+            d = os.path.dirname(kd)
+            gib = sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(d) for f in fs) / 2 ** 30
+            out.append({"key": os.path.basename(d), "shifted": hit, "n_names": len(names), "gib": round(gib, 2)})
+    return out
 
 
 def _factor(sq, pre, amz):
@@ -214,5 +233,6 @@ if __name__ == "__main__":
     if A.cmd == "inventory":
         inv = inventory()
         print("UNSHIFT_INV " + json.dumps(inv), flush=True)
+        print("UNSHIFT_CACHES " + json.dumps(caches()), flush=True)
     else:
         run(A.part, A.of, A.workers)
