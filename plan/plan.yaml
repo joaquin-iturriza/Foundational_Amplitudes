@@ -58599,6 +58599,7 @@ entries:
       - 'FIX: revise once, else dead end'
   step_waits:
     '2': preproc_settle's target choice and critical_batch's finalized protocol (D623, D624), and Joaquin's answer
+    '1': design-reviewer and repo-reviewer of the generation design and branch dancat_v4
   handoff:
     state: 'Step 1 collection done: finding + existing_cross.py @9beadd3ce (figs/existing_cross.png; median |log(pred/true)|
       on Daniel''s 139 held-out, grouped by which pretraining saw the class: ours-only 34 processes 0.54 Daniel''s vs 0.13
