@@ -156,6 +156,9 @@ def main():
                     help="regenerate this entry's frozen val and test pools: the stored ones, their sidecars and chunk "
                          "dir are moved to --quarantine-dir (default $WORK/datasets/quarantine; never deleted) first, "
                          "so the build makes them with today's code (a labelling fixed since they were made)")
+    ap.add_argument("--rebuild-roles", default="val,test",
+                    help="the roles --rebuild regenerates (comma-separated; add train for a pool whose train file was "
+                         "made with the same old labelling: it is quarantined like the frozen ones)")
     ap.add_argument("--auto-workers", action="store_true",
                     help="raise --workers up to ncpu when the cost estimate shows "
                          "more cores would shorten the prebuild (free on prepost)")
@@ -259,7 +262,7 @@ def main():
                                                role=role, seed=args.seed)
             out, rid = mg.recipe_output_path(recipe, dest), mg.recipe_id(recipe)
             pools[(name, role)] = out
-            if name in args.rebuild and role in ("val", "test"):
+            if name in args.rebuild and role in args.rebuild_roles.split(","):
                 qdir = args.quarantine_dir or os.path.join(datagen.frozen_dir(), "quarantine")
                 stamp = time.strftime(".%Y%m%d-%H%M%S")
                 for src in [out] + glob.glob(out[:-len(".npy")] + ".*") + [os.path.join(dest, f".chunks_{rid}")]:

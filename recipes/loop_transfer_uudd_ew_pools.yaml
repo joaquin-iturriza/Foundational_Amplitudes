@@ -1,0 +1,8 @@
+# plan loop_transfer_uudd (D628, D639): the electroweak one-loop pretraining pools with a vertex on each side, at the
+# ladder's one-loop sizes (D102). ee_dd_ew_nlo is regenerated (prebuild --rebuild): its 2026-10-04 pools were made
+# before 7b00eb21, so MadLoop used loop_qcd_qed_sm's compiled WZ 2.48883 / WW 2.08465, not the card's 2.441404 / 2.0476
+# (card_width_audit.json; D145 rebuilds such pools); ee_ZZ_ew_nlo is new (192 = 1.05 x 2 M_Z, as uubar_ZZ_nlo).
+sampling: {mode: mixture}
+processes:
+  - {name: ee_dd_ew_nlo, sqrts: [500, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: ee_ZZ_ew_nlo, sqrts: [192, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
