@@ -181,19 +181,24 @@ def plot():
     ps.legend_cell(axs[1][1], [a, c])
     tag = "cc" if os.path.exists(NPZ) else "test"
     print(json.dumps({"tag": tag, "n (dd, bb, matched) per role": n}))
+    R = {"n_paired": int(sum(v[2] for v in n.values())), "n_dd": int(sum(v[0] for v in n.values())),
+         "bb_beyond_09": round(float(np.mean(np.abs(cos_b) > 0.9)), 4), "ratio": {}}
     for lo, hi in [(25, 60), (60, 85), (85, 97), (97, 200), (200, 500), (500, 1000)]:
         m = (sq >= lo) & (sq < hi)
         Lm = np.log(sq[m] ** 2 / MB ** 2)
         pred = 1 + (mitov_moch(sq[m]) + CF * (3 * Lm + 5)) / c0d
         print(f"sqrt(s) {lo}-{hi}: n={m.sum()} median ratio {np.median(rat[m]):.2f}  predicted {np.median(pred):.2f}  "
               f"no-shift {np.median(1 + mitov_moch(sq[m]) / c0d):.2f}")
+        R["ratio"][f"{lo}_{hi}"] = {"med": float(np.median(rat[m])), "pred": float(np.median(pred)),
+                                    "noshift": float(np.median(1 + mitov_moch(sq[m]) / c0d))}
     print("cos range dd", np.abs(cos_d).max(), "bb", np.abs(cos_b).max(), "bb share |cos|>0.9", np.mean(np.abs(cos_b) > 0.9))
     ps.save(fig, os.path.join(figs, f"ladder_data_check_ratio_{tag}"))
     if tag == "cc":
-        plot_c0(P, ps, figs)
+        plot_c0(P, ps, figs, R)
+    print(json.dumps(R))
 
 
-def plot_c0(P, ps, figs):
+def plot_c0(P, ps, figs, R):
     """MadLoop's c0 per event (every role) against sqrt(s_hat): the d pool's, the b pool's without and with delta, the
     massless-limit predictions; and the stored target's relative difference from its re-evaluation."""
     cat = lambda name, k: np.concatenate([pp[name][2][k] for pp in P.values()])
@@ -226,6 +231,14 @@ def plot_c0(P, ps, figs):
         m = (sd[i] >= lo) & (sd[i] < hi)
         print(f"Born b/d {lo}-{hi} GeV (paired): median {np.median(bb[j][m] / bd[i][m]):.4f}  "
               f"c0_b/c0_d median {np.median(c0b[j][m] / c0d[i][m]):.2f}  delta/c0_d median {np.median(dl[j][m] / c0d[i][m]):.2f}")
+    res = c0b - CF * (np.pi ** 2 - 8) - mitov_moch(sb)
+    hi = sb >= 500
+    R.update(max_rel=float(rel.max()), n_events=int(len(rel)), n_above_1e6=int((rel > 1e-6).sum()),
+             c0d_maxdev=float(np.abs(c0d / (CF * (np.pi ** 2 - 8)) - 1).max()), c0d=float(CF * (np.pi ** 2 - 8)),
+             c0b_res_hi=float(np.median(res[hi])), cf_zeta2=float(CF * np.pi ** 2 / 6),
+             c0b_res_lo=float(np.median(res[sb < 40])),
+             delta_share=float(np.median(dl / (c0b + dl))), delta_med=float(np.median(dl)),
+             born_ratio_lo=float(np.median((bb[j] / bd[i])[sd[i] < 60])))
     print("max rel stored vs recomputed", float(rel.max()), "n above 1e-6", int((rel > 1e-6).sum()), "of", len(rel))
 
 
