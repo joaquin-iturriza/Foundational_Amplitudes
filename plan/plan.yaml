@@ -56419,6 +56419,18 @@ entries:
     state: working
     since: '2026-11-28T19:32:28+00:00'
     state_at: '2026-11-28T19:32:28+00:00'
+  findings:
+  - at: '2026-11-28T19:40:46+00:00'
+    text: 'Encoding audit (analysis/qn_embedding/encoding_audit.py @be095ac4c, canonical encoding, 36 catalog_v4 species incl.
+      massless b and t at 50/300/600): Q, T3, B, L are each an exact linear function of the others (Q = T3 + (B-L)/2 and B
+      = (n_3 - n_3bar)/3 hold to 1e-16 on every row), so with the linear embed two of them add nothing: rank 11 with or without
+      B and L, all 36 species still distinct. No pair is told apart by Q, T3, B, L or spin alone; mass alone separates gamma/Z
+      and the four top masses (13 pairs), colour alone g/gamma, generation alone 16 pairs (d/s/b, u/c, e/mu, the neutrinos).
+      spin carries 15% of its variance outside the others (the Higgs direction). 4 columns are zero on every species (spin_is_1.5,
+      spin_is_2, spin_overflow, color_overflow). C2(R) is no column in the canonical encoding (colour one-hot replaces it).
+      Coupling division (target_physics_orders, dim_only) removes alpha and alpha_s powers only, never Q_f^2 or the Z couplings
+      (T3 - Q sin^2 theta_W), so the target still depends on charge; the charge column is redundant only because T3, B, L
+      give it. QN rank 11 against 35 for a pID token: the QN embedding is a pID embedding constrained to 11 directions.'
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
