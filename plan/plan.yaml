@@ -57252,6 +57252,67 @@ entries:
       (9/10) Target and batch are deferred to preproc_settle (D624) and critical_batch (D623). That is a legitimate wait,
       but the design must name the concrete target, loss (HETEROSC or the Laplace arm D636 tests) and batch once they are
       set, and be re-reviewed then.'
+  - at: '2026-11-28T19:59:49+00:00'
+    question: Does each encoding entry earn its place (D630) and, with the redundant ones removed, does the quantum-number
+      (QN) encoding beat per-species tokens (pIDs) inside the SM (D633)? The CPU audit (analysis/qn_embedding/encoding_audit.py
+      @be095ac4c) shows B and one of Q/T3/L exactly linear in the rest (rank 11 kept, 36 species distinct), 4 all-zero columns,
+      spin separating no pair alone but adding the Higgs direction (1-R^2 0.15), mass, colour and generation each separating
+      pairs alone. This design adds removal and pIDs+mass arms to catalog_case's crossed catalog_v4 QN and pID cells, which
+      it shares and does not rerun.
+    prior: 'fig:pidqn (2026-11-12, runs FA-ccin2p3-1805e04b pid / FA-ccin2p3-65103811 qn, 4264 steps, one seed each, legacy
+      use_PIDs, MSE only): R = MSE_pid/MSE_qn 0.80 [0.74,0.87] pp training classes, 0.86 e+e-, 0.92 [0.85,1.01] held out,
+      0.77 HD4, 0.95 HD5, 1.14 [1.01,1.24] H3. catalog_case''s design (2026-11-28 19:51): {catalog_v4, Daniel''s catalogue}
+      x {QN, pIDs}, 8-trial DyHPO per cell at 17056 steps, best on 3 seeds, reads on Daniel''s 139 held-out split, our SM
+      probes, fine-tunes at D_train 1e2/1e3/1e4 on four held-out targets; its catalog_v4 QN and pID cells are this design''s
+      controls. catalog_case step 1 (existing_cross.py @9beadd3ce): median |log(pred/true)| moves with the pretraining set
+      (0.54 vs 0.13 on the 34 processes only catalog_v4 covers). sec:catv2-census: d=s before the generation column; tab:enc:
+      one-hot spin''s short-run +12% was noise. No single-entry ablation exists (searched results.tex: pidqn, use_PIDs, pIDs,
+      def:enc, tab:enc, quantum number, drop_generation; plan: qn_embedding, catalog_case; site decisions D613-D638).'
+    measure: 'Per arm and seed, at the final model after the sigma fit (D276): per process median |log(|M|^2_pred/|M|^2_true)|
+      (primary, D636), MSE(log|M|^2) beside; per axis the median over processes and its ratio to the control cell with a process-bootstrap
+      68% interval; axes as catalog_case''s catalog_v4 cells read them: (i) training classes'' test pools (pp, e+e-), (ii)
+      Daniel''s 139 held-out split (the interpolation read), grouped as existing_cross, (iii) our held-out SM probes: H2 2->4,
+      H2p5 2->5, one-loop H5, PP4/EE4 held-out, HD4/HD5, (iv) H3 (top at 50/300/600 GeV), (v) hard-region strata (catalog_case''s
+      y_min bins and top decile of |M|^2), (vi) fine-tunes at D_train 1e2/1e3/1e4 on catalog_case''s four held-out targets;
+      delta histograms and true-vs-predicted kinematic distributions (ps.true_pred_hist) for 3 representative processes per
+      axis. Test events: the first 1e4 test events per process (one-loop 5e3), Daniel''s split in catalog_case''s matched
+      convention. First job: an eval-only re-read of the prior pair FA-ccin2p3-1805e04b / 65103811 with tools/zero_shot_parent.py
+      --save-dir (2 x ~0.3 GPU-h) to put fig:pidqn in the median |log| measure.'
+    check: 'On existing data: fig:pidqn''s MSE moves with the encoding (0.80-0.86 on training classes, 1.14 on H3, against
+      a width-8 seed-pair spread of ~+-8%), and catalog_case''s existing_cross shows median |log| moving with what the pretraining
+      covered (0.54 -> 0.13). The re-read of the same pair in median |log| is this design''s first job; if pid and qn are
+      level there on every axis within the seed spread, the removal arms still run (D630 asks each entry be justified) and
+      the QN-vs-pID reading rests on catalog_case''s cells.'
+    fixed: 'Everything of catalog_case''s catalog_v4 cell: network (muP LLoCa, width 8 x 8 blocks, linear particle encoder,
+      d_particle_hidden 16), steps 17056, batch (critical_batch''s protocol, D623), optimizer MuonAdamW + WSD, target and
+      loss (preproc_settle''s choice, D624; HETEROSC unless it changes), recipe, pools, eval code, commit. Inherited keys
+      differing from the control cell''s config.yaml: only data.drop_properties and data.species_onehot (use_PIDs false for
+      the pID-path arms); everything else is the control''s own config, Hydra --cfg job diffed at submission and listed with
+      the submission.'
+    control: 'catalog_case''s catalog_v4 QN cell (canonical encoding) for the removal arms, at its best HPs and same seeds;
+      catalog_case''s catalog_v4 pID cell for the pID arms, at its best HPs. Arms: (b) QN minus B, L and the 4 zero columns
+      (drop_properties [baryon_number, lepton_number, spin_is_1.5, spin_is_2, spin_overflow, color_overflow]); (d) (b) minus
+      spin (spin_is_* too); (e) pIDs through the QN encoder path (species_onehot, mass columns dropped), bridging the legacy
+      one-hot pID cell to (f); (f) (e) plus the two mass columns (dimensionless log mass, massless flag). No own HPO: the
+      feature rule (CLAUDE.md), at the control''s best HPs; the controls'' lr centre is catalog_case''s DyHPO, fa-sweeps-and-hpo
+      rule 2 at (t=17056, D).'
+    seeds: 42, 43, 44 per arm, the control cells' seeds; fine-tunes 3 seeds each.
+    outcome: 'Level: the arm''s median-over-processes ratio to its control has a process-bootstrap 68% interval containing
+      1 and lies within the control''s seed spread (max/min over its 3 seeds), axis by axis. Removal arms (b), (d): level
+      on every axis -> the removed entries go (D630); worse beyond the spread on an axis -> kept, naming that axis. QN vs
+      pIDs (best of QN, b, d against best of pID cell, e, f): QN kept if better beyond the spread on at least one axis and
+      not worse beyond it on any (Joaquin 2026-11-27: the new-particle argument ''is not enough reason if we see a noticeable
+      disadvantage''); pIDs if the reverse; level on all -> pIDs, the simplest, unless the BSM test (nonsm, D634) separates
+      them; mixed (each better on some axis) -> per-axis figure to Joaquin, his call. Cost: 12 pretrainings at 17056 steps
+      (time per run from the control cells'' first jobs, est. ~4.5 GPU-h: ~54) + 144 fine-tunes (~0.1: ~14) + re-read 0.6
+      + one D395 smoke of the new flags (~50 steps through sigma fit, scoring, plots and one fine-tune) ~0.3: ~70 GPU-h, under
+      100 with D630 naming the work. Disk: per run as the control cells'' run dirs, x12, the memmap cache shared with catalog_case''s
+      cells (same recipe), checked against the site''s free disk at submission. Waits on critical_batch''s protocol (D623)
+      and preproc_settle''s target (D624); re-reviewed once they are named.'
+    sources: 'seed spread: measured on the control cells'' 3 seeds; process bootstrap 68%: a measured spread over processes
+      (catalog_case''s design uses the same); ''they go if they do nothing'': D630; ''noticeable disadvantage'': Joaquin''s
+      words, meeting notes 2026-11-27 (D630''s paragraph); level -> simplest unless BSM: D630, D634; measure D613, D614, D636;
+      GPU cap CLAUDE.md with D630.'
   step_waits:
     '2': step 1's ablation result (which encoding stays) and preproc_settle's adopted target (D624); shared runs with catalog_case
     '1': the design reviewer's verdict and the repo-reviewer of branch qn-ablation; then critical_batch's protocol (D623)
