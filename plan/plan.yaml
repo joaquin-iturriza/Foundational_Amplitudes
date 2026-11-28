@@ -56191,15 +56191,22 @@ entries:
     - qn_embedding (every quantum number justified or removed; shown inside the SM against pIDs)
   decisions:
   - D630
-  next: 'CPU first: the table of each entry''s values over the 21 species (particle_ids.py) with, per entry, the pairs of
-    particles only it separates; which entries the target''s preprocessing makes redundant (coupling orders and coupling division
-    in the emission-scale target: charge, T3; colour factors: C2(R) given the colour rep.); a list of removals with their
-    reason. Then the ablation design (full QN, QN minus each redundant group, pIDs, pIDs + mass column) on the catalog_v4
-    canonical short pretraining, DyHPO around the working point, 3 seeds, scored on training classes, held-out classes, HD4/HD5,
-    H3 (the top at 50/300/600 GeV) and small-D fine-tunes; shares arms with catalog_case. Prior: fig:pidqn (2026-11-12, one
-    seed each): pIDs lower on training classes (R = MSE_pid/MSE_qn 0.80 on pp, 0.86 on e+e-), level on held-out (0.92 [0.85,1.01]),
-    worse only on the multi-mass top H3 (1.14); par. ''The encoding does not tell d from s or u from c'' (sec:catv2-census);
-    optimizations_recap''s pID-vs-QN rerun; nonsm (held, D66) for the BSM test.'
+  next:
+    1: 'CPU first: the table of each entry''s values over the 21 species (particle_ids.py) with, per entry, the pairs of particles
+      only it separates; which entries the target''s preprocessing makes redundant (coupling orders and coupling division
+      in the emission-scale target: charge, T3; colour factors: C2(R) given the colour rep.); a list of removals with their
+      reason. Then the ablation design (full QN, QN minus each redundant group, pIDs, pIDs + mass column) on the catalog_v4
+      canonical short pretraining, DyHPO around the working point, 3 seeds, scored on training classes, held-out classes,
+      HD4/HD5, H3 (the top at 50/300/600 GeV) and small-D fine-tunes; shares arms with catalog_case. Prior: fig:pidqn (2026-11-12,
+      one seed each): pIDs lower on training classes (R = MSE_pid/MSE_qn 0.80 on pp, 0.86 on e+e-), level on held-out (0.92
+      [0.85,1.01]), worse only on the multi-mass top H3 (1.14); par. ''The encoding does not tell d from s or u from c'' (sec:catv2-census);
+      optimizations_recap''s pID-vs-QN rerun; nonsm (held, D66) for the BSM test.'
+    2: 'Storyline 4a (interpolation upscale to many processes): with the best preprocessing and architecture (L-GATr-slim
+      or LLoCa; not an LLM, the task is not autoregressive), compare (i) pIDs through an MLP, (ii) external-particle quantum-number
+      vectors, (iii) Feynman diagrams through the same MLP, (iv) any other conditioning (''magic''), and an LLM result for
+      reference (llm_compare''s runs), on catalog_v4 and Daniel''s interpolation split (shared with catalog_case), searched
+      HPs around the working points, 3 seeds; 4b''s extrapolations of the same setups (t t~ H, multi-H) with kinematic distributions
+      go to extrap_explain.'
   done_when: null
   notes_ref: null
   match: qnemb_*
@@ -56209,6 +56216,12 @@ entries:
     paths: []
   dead_ends: []
   asks: []
+  step_why:
+    2:
+      feeds: which conditioning the final foundation model uses (D630, D622)
+      if:
+      - 'one conditioning wins inside the SM beyond the seed spread: it is adopted'
+      - 'they are level within spread: the simplest (pIDs) unless BSM extrapolation (D634) separates them'
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
