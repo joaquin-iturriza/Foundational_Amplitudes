@@ -56810,12 +56810,10 @@ entries:
       - 'a smaller design covers all four axes: both go to Joaquin with costs, he picks'
       - 'no smaller design covers them: the full one goes to Joaquin with its cost and why nothing smaller works'
   owner:
-    agent: a4e1138a192771e5c
-    state: closed
-    since: '2026-11-28T20:32:12.278000+00:00'
-    state_at: '2026-11-28T20:47:57.052000+00:00'
-    context: 214645
-    context_at: '2026-11-28T20:52:56+00:00'
+    agent: aa82fbaba9d5a4e83
+    state: working
+    since: '2026-11-28T22:05:07+00:00'
+    state_at: '2026-11-28T22:05:07+00:00'
   designs:
   - at: '2026-11-28T19:58:30+00:00'
     question: 'Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625):
