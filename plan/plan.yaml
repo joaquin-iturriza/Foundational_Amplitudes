@@ -55968,8 +55968,9 @@ entries:
     - parallelized; the ee->dd vs ee->bb distributions check)
   decisions:
   - D622
-  next: Map every sentence of the notes onto existing or new entries (decisions D608-D622), with prior work found, order,
-    parallel groups, GPU-h, physics doubts and Joaquin's open calls; create the entries with plan add
+  next: Pass Joaquin's answers to the three open questions onto their entries (figure numbering -> preproc_settle step 2 and
+    loop_transfer_uudd step 2 layouts; e+e- -> Z Z at one loop -> loop_transfer_uudd step 1; Suprio's Z+ng eikonal extension
+    -> preproc_settle step 1's Suprio arm), then close the entry with its hand-off (the map is the finding of 2026-11-28).
   done_when: null
   notes_ref: null
   match: zz_meeting_plan_*
@@ -56014,6 +56015,12 @@ entries:
       qn_embedding ablation + 4a, catalog_case (crossed with qn_embedding), extrap_explain arms; ft_edge''s trajectory study
       independent of the target. transfer_relmeasure''s verdict decides whether star/ladder substructures beyond loops/legs/phase
       space continue.'
+  step_why:
+    1:
+      feeds: every item of the 2026-11-27 notes placed (D622)
+      if:
+      - 'answers given: recorded on the entries and meeting_plan closed'
+      - 'an answer changes an entry''s scope: the entry''s question is rewritten through its owner before its design'
 - id: ladder_data_check
   title: 'the one-loop e+e- -> d d~ and -> b b~ ladder pools: why their |M|^2 differ by orders of magnitude, and whether they
     share phase-space points'
