@@ -203,7 +203,7 @@ def plot_c0(P, ps, figs):
     fig, (a, b) = ps.figure(2, 1)
     a.scatter(sd, c0d, s=2, color=ps.C.blue, rasterized=True, label=r"$d\bar d$ pool, $c_0$")
     a.scatter(sb, c0b, s=2, color=ps.C.vermillion, rasterized=True, label=r"$b\bar b$ pool, $c_0$")
-    a.scatter(sb, c0b + dl, s=2, color=ps.C.green, rasterized=True, label=r"$b\bar b$ pool, $c_0+\delta$ (stored)")
+    a.scatter(sb, c0b + dl, s=2, color=ps.C.green, rasterized=True, label=r"$b\bar b$ pool, $c_0+\delta$ = stored/Born")
     g = np.geomspace(25, 1000, 200)
     a.plot(g, np.full_like(g, CF * (np.pi ** 2 - 8)), color="k", ls=":", label=r"massless, $C_F(\pi^2-8)$")
     a.plot(g, CF * (np.pi ** 2 - 8) + mitov_moch(g), color="k", ls="--", label=r"$b$ massless limit")
@@ -215,11 +215,17 @@ def plot_c0(P, ps, figs):
     b.set_xlabel(r"$\log_{10}|{\rm stored}/{\rm recomputed}-1|$"); b.set_ylabel("events")
     ps.save(fig, os.path.join(figs, "ladder_data_check_c0_cc"))
     for n, s, c in (("dd", sd, c0d), ("bb", sb, c0b)):
-        pred = CF * (np.pi ** 2 - 8) + (mitov_moch(s) if n == "bb" else 0)
+        pred = CF * (np.pi ** 2 - 8) + (mitov_moch(s) if n == "bb" else np.zeros_like(s))
         for lo, hi in [(25, 60), (60, 200), (200, 1000)]:
             m = (s >= lo) & (s < hi)
             print(f"{n} c0 {lo}-{hi} GeV: median {np.median(c[m]):.4f}  predicted {np.median(pred[m]):.4f}  "
                   f"median rel. residual {np.median(c[m] / pred[m] - 1):+.4f}")
+    bd, bb = cat("ee_dd_nlo", "born"), cat("ee_bb_nlo", "born")
+    i, j = match(sd, sb)
+    for lo, hi in [(25, 60), (60, 200), (200, 1000)]:
+        m = (sd[i] >= lo) & (sd[i] < hi)
+        print(f"Born b/d {lo}-{hi} GeV (paired): median {np.median(bb[j][m] / bd[i][m]):.4f}  "
+              f"c0_b/c0_d median {np.median(c0b[j][m] / c0d[i][m]):.2f}  delta/c0_d median {np.median(dl[j][m] / c0d[i][m]):.2f}")
     print("max rel stored vs recomputed", float(rel.max()), "n above 1e-6", int((rel > 1e-6).sum()), "of", len(rel))
 
 
