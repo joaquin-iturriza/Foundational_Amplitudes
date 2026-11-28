@@ -45544,6 +45544,15 @@ entries:
       so 20G asked with 7 CPUs. Submitted the arm FA-lxplus-d4e83bb4 (trial 2860) and same-seed retrain FA-lxplus-bb0ec47a
       (trial 2861), sweep/sweep_config_llmcmp_c_level.yaml @55929f1970, --hp-idx 1860 --t-steps 60840, trial_1860''s HPs,
       --time 22 h; smoke held-out score FA-ccin2p3-f45f4ea9.'
+  - at: '2026-11-28T08:44:36+00:00'
+    text: '2026-11-28 ~10:00 E9941: FA-lxplus-d4e83bb4/bb0ec47a (condor 13249126/7): better-analyze: RequestCpus 7, RequestMemory
+      21000 MB; of 5316 slots 1 matches and is willing, 46 would if drained; no requirement is unmeetable: the 57 V100 slots
+      (4 CPU/16000 MB) are excluded by the CPUs, the A100 (16c/118G, 56), H100 NVL, T4, H200 slots match but are claimed.
+      The request is the minimum the run fits on lxplus (3000 MB/CPU there; c_best''s MaxRSS 15.95 GiB under 16G on CC, sacct
+      64661586, so <=12000 MB with 4 CPUs would risk an OOM late in a 16 h run): kept, not resubmitted. site pick FA --jobs
+      2 --mem 20G --hours 16 now: lxplus only (first start ~64 min, done ~33 h), CC probe timed out twice (site run there
+      answers; /sps/lpnhe 5.2 GB free, below the 5 GB margin + 2 GB/run), Jean Zay in connection backoff and without the c_latest
+      caches 99c164da/b39fc80c. No site can take them sooner now; they wait in lxplus''s queue.'
   step_waits:
     '30': FA-lxplus-d4e83bb4 FA-lxplus-bb0ec47a FA-ccin2p3-f45f4ea9
   handoff:
