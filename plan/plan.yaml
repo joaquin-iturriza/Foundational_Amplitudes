@@ -52135,6 +52135,11 @@ entries:
       batch); 2026-10-06T16:02 (a forwarded colleague message)
     blocks: nothing
     blocks_steps: []
+    answered_at: '2026-11-28T19:27:30+00:00'
+    decision: D623
+    withdrawn_at: '2026-11-28T19:27:30+00:00'
+    withdrawn_why: 'Joaquin 2026-11-28: the 8192 vs 16384 wall-time comparison is not what he asks; D623 holds on a finalized
+      critical-batch protocol first'
   - ask: 'Scope: one extra 16-trial search of a single D563 cell, beyond the sibling cells'' counts. The fine-tune from the
       parent without the two input settings, at batch 128 and 50 epochs, has its best trial at the lower edge of its learning-rate
       window (lr 8.05e-3 at 2% of [7.67e-3, 6.90e-2] on a log scale), so its best (0.0151) is an upper bound. The batch-128
