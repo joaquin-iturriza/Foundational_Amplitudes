@@ -57093,8 +57093,10 @@ entries:
   match: ltuudd_*
   evidence:
     runs: []
-    commit: null
-    paths: []
+    commit: 788f273a8
+    paths:
+    - analysis/loop_transfer_uudd/vb_cost.py
+    - scripts/job_vob_born.sh
   dead_ends:
   - tried: step-1 CPU design (V/B and MadLoop cost on the transfer pools), revised once after a FIX
     why: 'second FIX: electroweak pools have no c0 so the shape rule left them without an outcome; prior missed the EW Sudakov
