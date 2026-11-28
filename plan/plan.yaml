@@ -57220,6 +57220,7 @@ entries:
     (the transfer study''s plan), 2026-11-25T01:10 (job time limits): none approves this cost or picks a design'
   blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds; the readout tool keeps moving
   blocks_steps: *id005
+  checked_until: '2026-11-28T22:01:04+00:00'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
