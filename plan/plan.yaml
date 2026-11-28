@@ -58388,7 +58388,7 @@ entries:
       - 'it does not: the direction matters, reported with step 1'
   owner:
     agent: a8559a3a5a0621a38
-    state: working
+    state: closed
     since: '2026-11-28T19:34:40+00:00'
     state_at: '2026-11-28T19:34:40+00:00'
     context: 278922
@@ -58664,3 +58664,29 @@ entries:
     units: null
     start: '2026-11-28T20:18:00+00:00'
     at: '2026-11-28T20:18:00+00:00'
+  handoff:
+    state: 'Step 1 (copy test on CPU, design passed 2026-11-28 third review): smoke FA-ccin2p3-41e98a01 submitted (code 90f3a8dd67:
+      neighbour_pools for all 7 pairs, DlessInOrd on dc_gg_ttxh own + dc_uux_ttxh at its events, 20 training probes the old
+      per-probe way, parent configs, df, collect). On its end read its log: NEIGHBOUR_POOLS self-checks (<1e-6), repro rms
+      vs stored GPU read (<1e-3, Daniel arms with evaluate_daniels_catalog lap_pe.json; v4 arms unknown), pool_row overlap
+      2000 (COLLECT cka n), SMOKE_TIME lines, check_parent processes_file of v4_pid/v4_qn (must hold u u~ -> W+ W- out). Then
+      the batch: per arm (copy_collect.py arms: DlessIn DlessInNoDiag DlessInOrd DlessInOrd_notop v4_trial1262 v4_pid v4_qn)
+      one ''pairs'' and one ''train'' CPU job (site submit ccin2p3 FA scripts/job_extrap_copy.sh --item extrap_explain --allow-dirty
+      -- <stage> <arm>), wall target from SMOKE_TIME (plan target), then ''collect'', then locally copy_test.py fetch <collect
+      run> and copy_test.py (figures copy_shape_errors, copy_kin_<H>; check_caption; median |log ratio| first, median |Delta|
+      beside, D613/D614/D636). The train stage''s one-build path (a7434f3b5, repo-reviewer a19d018fbff10331e asked to re-check)
+      is first run in the batch.'
+    decisions: 'Joaquin''s: D632 (the question), D623 (no GPU job before critical_batch''s protocol), D613/D614 (relative
+      measures, kinematic distributions). Mine: pairs restricted to equal external masses so the neighbour is labelled on
+      the same events (exact, no density issue); copy index C=var(q-t_H)/var(q-t_N@H) with bootstrap interval and copy slope;
+      separability gate on var(q_N-t_N) of the neighbour''s own pool (reviewer FIX 2); conditioning rule: verdicts YES vs
+      NO or non-overlapping C intervals; trial 1262 not read on Daniel''s pools (adds nothing over the no-top twin under physics
+      mismatch); 2000 events per read, 200 per training process for the nearest-neighbour means; single seed (no valid seed
+      twins: Dpair_seed1 reran a diverged run) - seed twins a question to Joaquin after D623.'
+    ruled_out: 'A trained/held-out t t~ H pair in catalog_v4: every top process is held out (H3). Stored Daniel-split reads
+      for kinematics: they keep no pool rows. A hand-built gate var(t_H-t_N@H)>var(q-t_H): it removes copying pairs (reviewer).'
+    running: FA-ccin2p3-41e98a01 (smoke, CPU, CC)
+    files: analysis/extrap_explain/neighbour_pools.py, analysis/extrap_explain/copy_collect.py, analysis/extrap_explain/copy_test.py,
+      scripts/job_extrap_copy.sh, tools/zero_shot_parent.py (--lap-pe, --layer-means events|process), evaluate_daniels_catalog/model/lap_pe.json,
+      analysis/catalog_daniel/data/catalog_short_*_sigstage.npz (stored reads)
+    written: '2026-11-28T20:30:49+00:00'
