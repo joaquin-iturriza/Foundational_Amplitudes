@@ -53469,6 +53469,17 @@ entries:
       / 1.66 worse, Adam 4.68 worse / 0.743 better, Fn 1.02 equal / 1.39 worse (bound) at 2048/128. Sweep-ended notice (cbs_b2048,
       cbs_b4096, cbs_b8192, cbs_b16384, cbs_b32768, cbs_smoke_b32768 on CC and lxplus): all read in par:cbs_scan (scan_state.py
       @8fb4916cb), nothing left to read. Next: notes-editor on par:cbs_update + par:cbs_horizon.'
+  - at: '2026-11-28T19:57:19+00:00'
+    text: '2026-11-28 (a) the scan''s B_crit is McCandlish et al.''s empirical B_crit: per batch the best of 8 DyHPO trials''
+      steps S to the target, fit S = S_min(1+B_crit/B), identical to their (S/S_min-1)(E/E_min-1)=1 with E = B S and B_crit
+      = E_min/S_min; warmup equal in steps across batches (hp1333: 382 steps at every B), every target crossed in the stable
+      phase (before the 7/8 WSD decay). How well determined (cbs_read.py/scan_state.py @bbc93ca72): 5 batch points per fit,
+      2 parameters; at -1.66/-2.08/-2.30 B_crit 2500/4420/6690, batch-point bootstrap 16-84% 1680-2950/3750-5030/5060-7890,
+      trial-level bootstrap (each batch''s best re-picked from its own resampled trials) 1600-3490/2060-5260/3400-7840, leave-one-batch-out
+      1700-2810/3770-4870/5120-7830: B_crit known to within about a factor 2 at each target. 16384 is 2.4-6.5x above B_crit
+      at the measured targets (within the order of magnitude); B_crit rises as the loss falls. Withdrew the three superseded
+      asks (2048 time limits, the D563 cell search twice) under D623. Designed (b): noise scale in the optimizer''s own metric
+      P and curvature B_noise (branch cbs_precond 728298fc4), design and repo review launched.'
   handoff:
     state: 'D560 part B written: par:cbs_update + fig:cbs_update (e05fc9e32, claims verified; NO: no in-run measure finds
       B_crit, the scan''s B_crit stands, rule a short batch scan; momentum-aware measure not tested). D563 read done (ft_bcrit.py
