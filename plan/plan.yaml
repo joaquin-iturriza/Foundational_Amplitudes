@@ -57510,6 +57510,39 @@ entries:
       working-point HPs first, a search only for an arm that loses there <- CLAUDE.md ''A feature is judged against the existing
       baseline ... first at the baseline''s best HPs, done if better; else the same sweep for the feature, best against best''
       and D633; Fig. 19 layout <- D643'
+    fix_at: '2026-11-28T22:51:27+00:00'
+    fix: '(1) Common sense against Joaquin''s cost question / time per unit from the same setup (checks 0, 15): the largest
+      line of the cost, the Z+ng fine-tunes (303 of 984 GPU-h), is priced at 1.87 h per run from the 5e5-event, 12,500-step
+      fine-tunes (FA-ccin2p3-82eb9944/-966a6561/-2d4d3709), while the design''s fine-tunes are at D_ft 1e3 and 1e4. The project''s
+      own D_ft 1e4 Z+4g fine-tunes ran 1953 steps in 0.03-0.20 h and 244 steps (50 epochs) in under 0.03 h (sweep/sweep_config_tp_zng_d1e4_muon_b2048_ep50_zgggg.yaml,
+      lines 1-14). That is a 10x or larger overstatement, and he asked exactly ''for how long and why''. The same applies
+      to the t tbar and H5 one-loop fine-tunes (loop_ft 1.45 h; check which D and steps the thrloop_ft runs used). Fix: state
+      the fine-tune horizon (steps or epochs at D_ft 1e3 and 1e4, the canonical fine-tune protocol and its source), price
+      the fine-tunes from runs at that horizon and pool size, and restate the totals in cost_model.py. (2) The Z+ng working
+      point is not a working point (checks 1, 2, 17; CLAUDE.md ''well trained'' rule): the fixed field puts every Z+ng arm
+      at the B1 HPs (runs/kit/kit_A_uq_*). docs/results.tex par. ''Against the q qbar -> Z+ng uncertainty benchmark'' (l.17545-17556)
+      says 7 of those 8 runs fail the curve test, best checkpoint at the last step. The searched HPs pass 3, 0, 0, 0 of 8
+      trials at n=1..4 (l.17580-17583). Your prior field quotes this (''our protocol fails the curve test at n>=2'') but the
+      design still compares targets there. About 440 GPU-h of Z+ng parents and fine-tunes would then rank targets by how each
+      copes with an under-trained setup. Also, the n<=3 joint parent has no run of its own: the cost uses the single-n Z+3g
+      run. Fix: name a Z+ng working point whose runs pass the curve test (Suprio''s protocol arm of l.17584 is our best Z+ng
+      setup; check its curves), or make one A1 search at the n<=3 parent the first Z+ng step, and say which. (3) Batch size
+      moves with the arm and the lr does not (checks 11, 17): the fixed field takes the batch ''for each setting and arm''
+      from critical_batch''s future protocol, and runs every arm at the working point''s lr, measured at batch 16384. If two
+      arms of one setting get different batches, the target and the batch move together. If the protocol batch differs from
+      16384, the working-point lr is carried across a batch change with no scaling rule. Fix: one batch per setting, the same
+      for every arm (for example the protocol''s batch for the control A1), and either an lr scaling rule with its source
+      or a statement that a batch other than 16384 triggers the A1 search first. (4) Disk (check 14): no disk per run is read.
+      Read it now from the named runs (site where, du on the KIT, Z+ng, catalog-cell and fine-tune run directories), multiply
+      by the jobs in flight at 37 GPUs, and state the check of free disk at submission. Checks that hold: matched controls
+      A0/A1 on the same data, split and seeds (1); the measure moves on existing runs, sec:kit-emis median |Delta| u ubar
+      g core 2.11e-3 vs 7.62e-3, deepest bins 0.028-0.415 vs 1.0 (2); three fresh seeds with the spread measured by them,
+      same seeds for every arm, all-three-below chance 1/20 per read and 1/400 on two reads (3, 4); every threshold sourced
+      (4); search terms below show no repeat (5); all four axes of D625 and the storyline items 1a/1b, 3a-3d and Fig. 19 (D643)
+      present (6, 7); HETEROSC default, L1/L3 as the D636 arm (9); the target is the tested axis (10); conditional 8-trial
+      3+3+2 DyHPO over the template''s space (12); config differences listed via tools/cfg_diff.py (18); no wait without a
+      named output beyond D623 and the budget (19). Searched: docs/results.tex for Suprio, antenna, Z+ng, zng_uq, curve test,
+      seed spread, dimensionless, GeV, Fig. 19; site decisions D623-D644; plan show critical_batch.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
