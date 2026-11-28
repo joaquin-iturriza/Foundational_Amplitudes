@@ -56691,7 +56691,7 @@ entries:
   asks: []
   owner:
     agent: aaefa9212fa4e53c3
-    state: working
+    state: closed
     since: '2026-11-28T20:53:01.499000+00:00'
     state_at: '2026-11-28T23:08:00+00:00'
     context: 193307
@@ -56870,26 +56870,31 @@ entries:
     '2': step 1's Delta arrays (delta_data/relm_*.npz)
     '3': 'D623: GPU jobs held until critical_batch has its finalized protocol'
   handoff:
-    state: 'Design PASSED (median |ln(pred/true)| per D636, seed band per probe). CPU eval of every cell lacking Delta: CC
-      batch 1 (lists ccin2p3_0..7, 168 runs) done: 147+ evaluated; 4 FAIL = runs_from_lxplus/tp3s_scr_ee_WW_d5..d8 (steered
-      ee->WW scratch; read the traceback: rerun eval_delta on one, likely its steered pool missing on CC); chunk 1 exit 0
-      but output cut before DONE (check its 21 outputs exist in $SCRATCH/zz_delta_relm). Batch 2: JZ runs copied to CC runs_from_jeanzay/runs
-      (JZ sync fails at bundle fetch), 10 CC CPU jobs 65072313-65072334 on lists ccjz_0..9. collect_delta job submitted: read
-      it with the identical command: site --timeout 1800 run --job --allow-stale --item transfer_relmeasure ccin2p3 FA --
-      "python analysis/transfer/collect_delta.py \$SCRATCH/zz_delta_relm 2>/dev/null", decode the base64 after __B64__ into
-      analysis/transfer/delta_data/relm_ccin2p3.npz (re-run collect after batch 2). Then run analysis/transfer/transfer_relmeasure.py
-      (verdicts, figs/relm_*), finish relmeasure_kin.py plot half (kinematics + per-region at D=10^2,10^4), look at each figure,
-      send figures only (no tables) with check_caption.py captions.'
-    decisions: 'Joaquin''s: D627 (redraw in relative measure), D636 (median |ln| is the measure), D623 (no GPU jobs: why evals
-      run on CPU and the 9 pruned step-1 cells wait). Mine: CPU fp32 eval with dense mask and batch 256 (commits 8d406e586,
-      106b4fc00; reproduction checked 0.986x on one CC scratch run; a cell outside 1.2x of recorded MSE is listed apart);
-      copying JZ runs to CC instead of evaluating on JZ (JZ sync fails); wrong-sign/non-finite scored inf and counted (repo-reviewer,
-      c9a56d0a6); seed band = max(per-probe fresh-seed spread, ee->nunu two-search ratio), pooled median where no reruns (design).'
-    ruled_out: GPU eval (D623); evaluating on JZ (sync fails at bundle fetch three times); xformers on CPU (no kernels)
-    running: CC CPU jobs 65072313-65072334 (eval, lists ccjz_0..9, ~1 h); collect_delta CPU job on CC
-    files: analysis/transfer/transfer_relmeasure.py, analysis/transfer/relmeasure_kin.py, analysis/transfer/relmeasure_lists/,
-      tools/eval_delta.py, scratchpad inventory /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/trm/inv3.json
-    written: '2026-11-28T20:51:31+00:00'
+    state: 'CPU Delta evals nearly complete. delta_data/relm_ccin2p3.npz (448 runs, collect 00:09 2026-11-29) read by transfer_relmeasure.py
+      (2962b1622): figs/relm_gain, relm_loss_ee/qcd, relm_hist_ee/qcd, relm_star, relm_star_ddbar, relm_new drawn; relm_gain
+      looked at (legend sits on the ee->WW curve at 10^1.5 in panel 1). Preliminary per-probe verdicts (median |ln|, majority
+      rule, seed band): gain for ee->dd (geomean G 2.3), ee->dd 1-loop (2.6), ee->bb 1-loop (3.7, d4/d6 missing); inconclusive
+      for the other nine (ee->nunu 1.24, ee->tt 1.09, ee->WW 0.96, ee->Za 1.1, ud->ud 1.94, uu->gg 1.1, uu->Zg 1.42, uu->Zgg
+      0.93, uu->Zggg 1.15); star arms: soft and ISR gain over step 1 and scratch, W pole gain over scratch (7.6x), ee->dd
+      from each arm mostly within spread (W pole arm loss). Seed band examples: ee->dd 10^4 7.7x, ee->tt 10^1.5 18x. Still
+      missing when written: 19 tp2_calib seed reruns (uu->gg d2,d3, uu->Zgg d2, uu->Zggg d2-d8; CC jobs 65078497-65078501,
+      3 h limit), 7 CC cells (scratch ee->bb 1-loop d4/d6, uu->Zggg d4/d6, ee->ddg d4/d6, ee->dd 1-loop high d2; jobs 65079389-65079391),
+      13 ee->dd 1-loop high-sqrt(s) cells copied from lxplus/JZ (jobs 65080275-65080277). Then: re-collect (site --timeout
+      1800 run --job --allow-stale --item transfer_relmeasure ccin2p3 FA -- "python analysis/transfer/collect_delta.py $SCRATCH/zz_delta_relm
+      2>/dev/null", decode after __B64__), check any run without preds_test on disk, rerun transfer_relmeasure.py, relmeasure_kin.py
+      collect then plot (plot half written, untested on data), look at each figure, captions via tools/check_caption.py, figures
+      only to Joaquin. uu->gg d7 seed1 listed apart (rebuilt MSE 2.4x recorded). 9 pruned step-1 star cells wait for D623
+      (step 3).'
+    decisions: 'Joaquin''s: D627, D636, D623 (as before). Mine: eval_delta one process per run (2G OOM, 19265f269, repo-reviewer
+      PASS); steered ee->WW train pool gone everywhere: val pool at n_val stands in, train preds not written (test read unaffected;
+      reproduction 1.06x on tp3s_scr_ee_WW_d5); steered val/test pools copied lxplus->CC datasets; star legends as ''+ <arm>''
+      against ''ladder step 1'' (legend overflow); seed key runs_from_lxplus__ for lxplus copies.'
+    ruled_out: GPU eval (D623); JZ eval (sync fails); one long list per 2G CPU job (OOM); 30 Zggg runs per 2 h job (timeout)
+    running: CC CPU jobs 65078497-65078501, 65079389-65079391, 65080275-65080277 (site run --job, read each with its identical
+      command); timed wake relm_final_due
+    files: analysis/transfer/transfer_relmeasure.py, analysis/transfer/relmeasure_kin.py, tools/eval_delta.py, analysis/transfer/relmeasure_lists/,
+      analysis/transfer/delta_data/relm_ccin2p3.npz, scratchpad trm/ (m.txt, need.txt, lx_hi.txt, jz_hi.txt)
+    written: '2026-11-28T23:21:32+00:00'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
