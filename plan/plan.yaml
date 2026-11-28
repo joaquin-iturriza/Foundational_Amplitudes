@@ -57826,6 +57826,22 @@ entries:
       2% <- the pole guard''s refusal in nlo_virtual_pipeline, D102''s generation; sizes <- D102; arms <- D639 (Joaquin: ''Box
       as target, verteces on each side as pretrainings, even if it''s not cheaper in time or whatever''); regenerate rather
       than keep <- D145'
+    passed_at: '2026-11-28T22:47:14+00:00'
+    reviewer: 'CPU job scripts/job_ltu_ew_pools.sh + recipes/loop_transfer_uudd_ew_pools.yaml @1ebace9fe read whole. Check
+      2: FA-ccin2p3-29a954c0 log read: ee_dd_ew_nlo train/val/test median_rel 3.40e-6/3.46e-6/3.51e-6, 44554/50000, 4462/5000,
+      4475/5000 rows above 1e-6, max 5.3-6.6%; every other pool (ee_dd_nlo, uubar_ddbar_nlo, uubar_ZZ_nlo, ee_ZZ_ew probe)
+      max_rel 0.0, so the read moves with the card and is exact when nothing changed. Old-width test is sound: nlo_madloop.load
+      reads <standalone>/Cards/param_card.dat at run time, virt_standalone_dir follows MG5_WORK_DIR, so the sed-edited copy
+      is what MadLoop sees; card_width_audit.json lists only WZ 2.48883 and WW 2.08465 as wrong for loop_qcd_qed_sm, the two
+      the job sets. Check 3: deterministic, no seeds; 1e-6 bar sits 4 orders above the 6e-11 reproduction noise. Order needed:
+      the old-width read uses the stored val pool before prebuild moves it; the re-reads use the new pools. Rates (0.95, 3.5
+      ms/point) and the BORN_OF_POOL line come from the same script on the same pools on CC. Disk ~0.1 GB against 16 GB free.
+      Sizes match D102, the arms match D639, regenerating matches D145. No running job or open entry reads ee_dd_ew_nlo (site
+      runs: two running, neither; plan status entries grepped). Searched: ee_ZZ_ew, ee\_ZZ, ee_dd_ew, ee\_dd\_ew, 2.48883,
+      card_width_audit, width_regen, reproduc MadLoop, relabel, ZZ nlo recipe names, in results.tex, recipes, mg5_pipeline_final,
+      plan, site decisions (D145, D102, D639). Found no e+e- -> Z Z one-loop entry; results.tex l.14868''s ee->ZZ one-loop
+      is catalog_v2, unused under D106. Note for the owner: regenerating can redraw momenta, unlike a label_events relabel.
+      Earlier ee_dd_ew_nlo results (Sudakov star, tp3 ladder) stay tied to the quarantined pools, so record that path.'
   step_waits:
     '2': critical_batch's finalized protocol (D623) and preproc_settle's target choice; GPU runs of the tree->one-loop fine-tunes
       on u u~ -> d d~
