@@ -59304,3 +59304,10 @@ entries:
       0.0 on every pair, 6 pairs built, 81 s). Fixed at cd80c5ce7: every recipe is written with n_train 0, so the own statistics
       come from the val pool (rebuild_run.stand_in_role; q and t do not depend on them); a ZERO_SHOT error line now fails
       the stage; the error line names the missing file. Dry run resubmitted as FA-ccin2p3-eef7041a.'
+  - at: '2026-11-28T22:49:15+00:00'
+    text: 'Dry run FA-ccin2p3-eef7041a: neighbour pools rebuilt (13 s). (1) Every single-process read failed in xformers memory_efficient_attention:
+      CC''s GPU env imports xformers, which has no CPU kernel. (2) The one-build training-process read hit the target_stats=own
+      head-map assert (parent scalar stats against 1352 per-process ones). Fixed at f6117ae7a: models/attention_lloca_mup.py
+      takes xformers only when CUDA is present (dense block mask otherwise); zero_shot_parent caps the CPU eval batch at 256
+      (the dense mask is tokens^2); --layer-means process keeps the parent''s target stats (it reads tokens only). Dry run
+      resubmitted as FA-ccin2p3-b40f1d6d.'
