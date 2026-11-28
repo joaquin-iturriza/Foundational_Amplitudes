@@ -57109,10 +57109,14 @@ entries:
   notes_ref: null
   match: ltuudd_*
   evidence:
-    runs: []
-    commit: 788f273a8
+    runs:
+    - FA-ccin2p3-29a954c0
+    commit: c740ecbb9
     paths:
+    - analysis/loop_transfer_uudd/data/vb_cost.json
+    - analysis/loop_transfer_uudd/figs/vb_cost.png
     - analysis/loop_transfer_uudd/vb_cost.py
+    - analysis/loop_transfer_uudd/vb_cost_fig.py
     - scripts/job_vob_born.sh
   dead_ends:
   - tried: step-1 CPU design (V/B and MadLoop cost on the transfer pools), revised once after a FIX
