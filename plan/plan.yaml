@@ -54058,6 +54058,50 @@ entries:
       Check 3/1/17: n/a (deletion). Searched zz_v4, zz_v4_short, zz_v4_long, zz_v4_signext, prediction dir in plan.yaml and
       site decisions (D605 approves; D556 kept them before). zz_v4_signext kept by prefix. Note: CC checkout must be synced
       to the merge so its plan.yaml is current.'
+  - at: '2026-11-28T18:22:15+00:00'
+    question: 'D606 (2026-11-28, ''Yes of course, do the re scan''): delete CC''s own outputs a committed tool remakes from
+      a kept model or kept data (predictions, scores, plots, per-event CSVs) that no running job or open entry reads, with
+      a manifest, and report each class, size, rebuild tool, df before/after. Two classes of tools/delete_debris.py at the
+      merge of cc-disk-d606 (0421f5d5b, 12283271e), as CPU jobs in a chain: (1) dry run scripts/job_delete_debris.sh DEBRIS_ARGS=''--classes
+      preds,run_outs --dry-run'' DEBRIS_MANIFEST=listed_d606.tsv; (2) after reading (1), the same without --dry-run, DEBRIS_MANIFEST=deleted_d606.tsv.
+      preds: the 98 zz_v4_short_/zz_v4_long_ dirs D605''s pass kept as ''named by an open plan entry'' re-checked: a dir is
+      now kept only when a pending step (next/asks) of a not-done entry names its arm (an arm''s _seedN dir with it) or a
+      live job names it; history, findings and designs name arms whose runs were used, not a read to come. run_outs: preds_<split>.npz
+      (evaluation.save_predictions; sigma_stage/ of HETEROSC runs) and plots_N/{histograms,delta,delta_prepd,delta_abs}.pdf
+      in run dirs of runs/, runs_from_lxplus/, runs_from_jeanzay/, rebuilt by run.py train=false evaluation.save_predictions=true
+      from the run''s models/. Then lxplus and Jean Zay under the same rule. Also fixed: newest() crashed on a file vanishing
+      mid-walk (the 19:00 prune pass deleted the D605 dirs while the manual job ccj_a88b95e2bac7 walked them), now an flock
+      serializes passes and the job script exits with the tool''s rc.'
+    prior: 'D605 deletion done by the 19:00 prune pass (ccj_61fcd80175d2, prune_site.sh''s preds class): manifest SCRATCH/zz_cc_disk/preds_20261128_1901.tsv,
+      96 dirs 13.57 GiB, none left; manual deletion ccj_a88b95e2bac7 crashed (FileNotFoundError in newest(), exit 0 hidden
+      by the job''s last df). Scan ccj_c93fdd5812d0 (runouts_1128.tsv, 102,502 files of runs/ and runs_from_lxplus/): preds_train/test/val.npz
+      13.22+8.11+6.26 = 27.6 GiB in 1752 runs; plots_N histograms 1.88, delta/delta_prepd/delta_abs 0.71 GiB; models 88.3
+      GiB; per_process_metrics.json 1.32 and train_steps.npz 0.65 kept (results, training history). Readers of preds_<split>.npz
+      (git grep): analysis/data_saving/*, catalog_v4/{size_figs,scaling_grid,het_oneloop}, catalog_v2/{signed_compare,residual_vs_target},
+      transfer/*, selective_rescale/uug_split, finetune_mechanism/parent_rerun_check, llm_compare/check_score_vs_preds: their
+      families stay by the repo-naming rule. Searched docs/results.tex, plan.yaml (next steps: only v4_dimensionless_muon
+      (held soft-minimum step, ''against the existing pair'') and v4_het_signhead_branch (catalog_coverage) of the 98 arms
+      appear in pending steps) and site decisions (D605, D606, D550, D556).'
+    measure: '(1): KEPT lines per reason (preds dirs; run_outs per family or run), ''listed preds: N, X GiB'', ''listed run_outs:
+      N, X GiB''; (2): df -B1M before/after, ''deleted <class>: N entries, X GiB'', manifest deleted_d606.tsv'
+    check: 'tests/test_delete_debris.py 6 passed @12283271e: preds deleted when named only in an open entry''s findings, kept
+      when its arm (and its _seed2 dir) is in a held entry''s next step or a live job''s stdout; run_outs deletes preds_<split>.npz
+      and histograms.pdf of an old run with a model in an unnamed family, keeps loss.pdf, per_process_metrics.json, train_steps.npz,
+      models, a run without a model file, and a family named in the repo (catalog_v4_short)'
+    fixed: files only under SCRATCH (preds dirs, direct children) or matching the run_outs pattern (assert per file, never
+      under models/); no file of the run or dir newer than 7 days; families named by any tracked file outside plan/ kept whole;
+      pending steps and live jobs (scontrol record + stdout) keep; squeue unreadable keeps all; 2x rule against preds=27.6
+      (D605) and run_outs=30.0 GiB (the scan's 27.6 + 2.6); passes serialized by flock
+    control: 'none: a deletion; the df change against the manifest total is the cross-check'
+    seeds: none
+    outcome: 'yes: (1) lists most of the ~13.5 GiB of the 98 preds dirs and a share of run_outs with each kept family''s reason;
+      (2) DEBRIS_DONE and df free up by about the deleted GiB (within a few %, as D550''s 1.4%); no: (1) a class SKIPPED over
+      2x or a kept reason wrong on read: fix the rule before (2); (2) no DEBRIS_DONE or rc != 0: the manifest says what was
+      listed, a rerun lists only what is left'
+    sources: 'D606 (Joaquin''s ''Yes of course, do the re scan'', covers: outputs a committed tool remakes, not read by a
+      running job or open entry, delete with a manifest and report); D605 for the preds class; D550 for the tool and job;
+      7 days as D605''s design (measured 2026-11-25 inventory FA-ccin2p3-b949c4ee); 30.0 GiB run_outs expectation measured
+      by scan ccj_c93fdd5812d0'
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
