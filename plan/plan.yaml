@@ -56758,9 +56758,6 @@ entries:
     5: 'Code (CPU, worktree wt-laplace): the heteroscedastic Laplace loss of D636, L = |ln|M|^2_pred - ln|M|^2_true|/b + ln
       b with b predicted per event (training.loss=HETEROSC_LAPLACE beside HETEROSC), its sigma stage and scoring kept; test
       the loss''s optimum is the conditional median on a synthetic skewed sample; repo review'
-    6: 'Code (CPU): the exact per-process constants as a target option (data.target_physics_iden: |M|^2 times the initial
-      spin-colour states and prod n! of identical finals, MadGraph''s IDEN divided out), the factor_variance.py avg term;
-      test on catalog entries against MadGraph''s IDEN'
     7: 'Readout tool (CPU): one scorer for every setting of the test (KIT strata, Z+ng per n, catalog held-out axes, one-loop
       fine-tunes): median |ln(|M|^2_pred/|M|^2_true)| (D636) with median |Delta| beside it, per region (bulk core, each limit''s
       strata), delta histograms and true-against-predicted kinematic distributions with ratio panels (D613/D614), from the
@@ -56800,11 +56797,6 @@ entries:
       if:
       - 'tests pass: the Laplace arm is configurable'
       - 'the sigma stage or scoring breaks with it: fixed first'
-    6:
-      feeds: the adopted preprocessing (D624, D625)
-      if:
-      - 'it matches IDEN on the tested entries: the constants arm is configurable'
-      - 'a mismatch: fixed first'
     7:
       feeds: the adopted preprocessing (D624, D625)
       if:
@@ -57174,7 +57166,6 @@ entries:
       the factor''s value is in the limits (sec:kit-emis), not variance.'
   step_waits:
     '5': repo-reviewer of branch laplace (worktrees/wt-laplace @e71115c06), then merge
-    '6': repo-reviewer of branch iden_const (worktrees/wt-iden @f6529cacb), then merge
     '3': the next owner of preproc_settle (ready CPU code step; hand-off written, previous owner closed at the context limit)
     '4': the next owner of preproc_settle (ready CPU code step; hand-off written, previous owner closed at the context limit)
     '7': the next owner of preproc_settle (ready CPU code step; hand-off written, previous owner closed at the context limit)
