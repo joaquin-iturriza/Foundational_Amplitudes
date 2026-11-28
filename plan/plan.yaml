@@ -58066,7 +58066,7 @@ entries:
   asks: []
   owner:
     agent: a0f8c3602df46b6ba
-    state: working
+    state: closed
     since: '2026-11-28T19:34:27+00:00'
     state_at: '2026-11-28T20:20:41.280000+00:00'
   step_why:
@@ -58196,6 +58196,42 @@ entries:
       2e5-event subsample of Z+4g's 1e6 <- median standard error ~0.3%, below the 1.01-1.40x seed spread (readout.json); matching
       tolerance 1e-6 <- 16x float32's 6e-8 resolution of the saved truth; rebuild check 1% <- re-reads agree to 7e-8, the
       off one by 255x
+  handoff:
+    state: 'Step 1 has been run on CPU against existing runs, with test-split predictions at each run''s best checkpoint (analysis/ft_edge/readout.py
+      @3198fe671, data/readout.json). Every fine-tune vs scratch cell has been re-read in median |ln(pred/true)|, median |Delta|
+      and MSE, overall and per region: pretrain_data_saving stage 2 (90 of 96 runs; 6 pruned, listed), the restart test (21
+      of 21) and Z+4g (22 of 24; F_b2048 s42 and S_b128 s42 have their models pruned). Recomputed MSE matches the recorded
+      value to 7e-8 for every run except dsave ee_ttbar_nlo D=1000 scratch: its eval_delta rebuild is 255x off and is excluded.
+      Result: the edge is not an MSE artefact. At D>=1000 the fine-tune is above scratch in median |ln| on b b~>ZZ in 3 of
+      3 cells (1.5-3.3x), on ee->tt one-loop (17x, 5.5x), on ee->uu in 3 of 5 cells, on its one loop in 3 of 4 cells and on
+      bbZZ one loop in 1 of 3. Only ee->tt tree keeps it (0.43-0.91x). MSE and the median disagree in direction on 17 of 41-42
+      pairs. On ee->uu, MSE showed a large fine-tune gain at large D (0.01-0.3x) while the median shows a loss. On ee->tt
+      tree it is the reverse (MSE 34-57x worse, median better). Median |ln| and median |Delta| are identical at these error
+      sizes. Z+4g in median |ln|: F/S 1.22x at batch 2048 and 2.0x at batch 128; Fn/S 0.51x and 1.28x. Figures are in analysis/ft_edge/figs/ft_edge_{dsave_abs,dsave_ratio,dsave_regions,dsave_delta_d3,dsave_delta_d4,dsave_kin_d3,dsave_kin_d4,restart,zng4g}.png.
+      abs, ratio, delta_d4, restart and zng4g were looked at; regions, kin and delta_d3 were redrawn after fixes and not yet
+      looked at. None has been handed back, so captions and check_caption are still to do. Step 1''s design (the re-read constants)
+      was recorded after the fact and is with the design-reviewer, at the repo-reviewer''s request; the repo-reviewer a19d018fbff10331e
+      has been asked to re-check 127215ea3 92e9ab139 29bae1570 050a91501 3198fe671. The step-2 trajectory design (text in
+      analysis/ft_edge/step2_design.sh) got FIX: cite and re-read the existing null-parent 2x2 (analysis/data_saving/data/nullparent_readout.json
+      @10a63eea, ee->tt one loop D=3162: the fine-tune at scratch''s HPs is 8.9x scratch, and fresh init through the fine-tune
+      path is 2.1x); add a fresh-init-through-the-fine-tune-path arm; list every swapped HP (muon_weight_decay, eta_min, training.lr
+      override) and every differing key; give readings for mixed cases and criteria with sources for explanations (a)-(e);
+      state the split read; state wall time (~0.29 GPU-h/run, ~7 GPU-h plus readout), disk for 25 checkpoints x 24 runs, and
+      the smoke run of the per-checkpoint reader (D395); say which weights EMA checkpoints hold and the Muon momentum; say
+      how critical_batch''s batch enters (cells train at batch 16384 = the whole D).'
+    decisions: 'D627 median |Delta| and Joaquin 2026-11-28 median |ln ratio| beside it: Joaquin''s. Mine (re-justify): test
+      split as the read; regions are top 10% |M|^2, bottom 50%, and the 10% smallest y_min = min over all leg pairs |s_ij|/s_hat
+      (t, u included); pools matched by |M|^2 value (composed mixtures), one-loop targets via pool_row with a constant col
+      or col/born ratio; Z+4g subsampled to 2e5; the ladder/transfer grid left to transfer_relmeasure; ft_harm''s first round
+      not re-readable (models deleted, D149); warm_start not re-read (it compares pretrainings, not a target fine-tune); step-2
+      targets are bbx_zz tree and ee_ttbar_nlo at D=3162.'
+    ruled_out: 'Lost edge as an artefact of MSE: no (it is lost in median |ln| at large D on 5 of 6 targets). Asymmetry of
+      median |Delta|: irrelevant at these error sizes (identical to median |ln|).'
+    running: Design-reviewer on step 1's design; repo-reviewer a19d018fbff10331e re-check. No jobs. GPU work waits on critical_batch
+      (D623).
+    files: analysis/ft_edge/{cells,reread,readout}.py, analysis/ft_edge/data/{readout.json,reread_*.npz}, analysis/ft_edge/figs/ft_edge_*.png,
+      analysis/ft_edge/step2_design.sh, analysis/data_saving/data/nullparent_readout.json
+    written: '2026-11-28T20:24:30+00:00'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
