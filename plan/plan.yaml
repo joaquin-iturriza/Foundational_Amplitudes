@@ -56470,6 +56470,35 @@ entries:
     sources: '1e-6 std <- a measured noise: a constant V/B reads at rel std 1.9e-12 on ee_uu_nlo (par:vob_pools), so 1e-6
       sits six decades above that rounding and below the smallest real spread measured, 0.132 on ee_ttbar_nlo; 1e-6 reproduction
       <- a measured noise: max rel 6e-11 over 15 pools (FA-ccin2p3-abcc856c); 2.49 <- measured on ee_uu_nlo (par:vob_pools)'
+    fix_at: '2026-11-28T19:50:44+00:00'
+    fix: '(1) Outcome (check 4): the 1e-6 bar on std ln|V/B| does not say which V/B it is read on. The stored target is (c0+delta)|M0|^2
+      (eq:loop_target) and delta = C_F(3 ln(s/m^2)+5) varies with s, so any pool carrying the shift (the prior itself says
+      uubar_ZZ_nlo may be mostly shift x Born; par:v4_loop_born_events: delta dominates where applied, median 24.9) passes
+      the bar with no loop shape at all. Fix: apply the bar to ln|c0| (shift removed), per pool, and state what a pool whose
+      stored V is shift-dominated means for the transfer design (it carries an s-dependent level, not the loop). The cost
+      read also needs its no branch: what it changes if u u~ -> d d~ is not the most expensive per point (D628''s premise
+      fails: reported to Joaquin as such, the study goes on since he asked for it, or a question to him), and what ratio counts
+      as more expensive. (2) Ordering (check 19): ''Then ee_ZZ_ew built, certified, generated'' reads none of the pool re-evaluation''s
+      outputs; build, certify and generate it in the same job, in parallel with the four pool reads. (3) Time per point from
+      one setup (check 15): the ee_ZZ_ew seconds per event come from generate_virt_dataset (timer over the event loop, redraws
+      of exceptional/wrong-pole points included), the four pools'' from born_of_pool (one evaluation per stored row, no redraws).
+      Compare like with like: also run born_of_pool on the 500 ee_ZZ events (same path, same one-core-per-process load), and,
+      since Joaquin''s premise is generation cost, report each pool''s redraw share where its generation log has it. (4) Wall-time
+      target and disk (checks 13-15): no wall-time target, cores layout or rate source is given; the script''s 1:15 default
+      was sized for 2->2 points at <=10 ms (estimate), not for the four-quark box virtual or an electroweak loop_qcd_qed_sm
+      build of e+e- -> Z Z. State the target (build times plus 5e4 rows at a per-point rate read from an earlier run of the
+      same standalone, or from its own first rows) and the --cpus-per-task (3 roles x 4 pools + the ee_ZZ process). Disk:
+      I read /sps/lpnhe at 24 GB free (96 percent used) today and all 12 pools present (train in SCRATCH/amp_data_cache, val/test
+      in datasets); write the disk need (npz ~2 MB per pool, five standalones) into the design. (5) Common sense (check 0):
+      two inherited choices are not justified. (a) u u~ -> Z Z is not in Joaquin''s words and its QCD one loop has a box (gluon
+      across the t-channel quark line), so it is not a ''vertex on each side'' cheap pool: give the reason it serves his question
+      (e.g. a cheaper box process) or cut it. (b) Every row (6e4 per pool) is re-evaluated: justified only if the Born sidecars
+      are what the transfer arms will train on (V/B target); else 2000 rows per pool (as par:v4_loop_born_events) answer std
+      ln|c0| and seconds per point. Passing checks: control ee_dd_nlo V/B = C_F(pi^2-8) = 2.49 is a sound positive control
+      (par:vob_pools, ee_uu rel std 1.91e-12); reproduction check confirmed (pretrain_data_saving finding 2026-11-10: 15 of
+      15 pools, max rel 6e-11); deterministic, no seeds needed; prior search (results.tex: uubar_ddbar, uubar_ZZ, ee_dd_nlo,
+      ee_dd_ew, ee_ZZ, V/B, vob_pools, mass-scheme shift, MadLoop timing; plan.yaml same terms; decisions: box, one loop,
+      V/B, D375, D111) found nothing the prior omits. No training, so loss/preprocessing/HPO checks do not apply.'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
