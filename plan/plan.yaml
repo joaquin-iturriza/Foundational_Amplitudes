@@ -56724,8 +56724,8 @@ entries:
     start: '2026-11-28T20:00:00+00:00'
     at: '2026-11-28T20:00:00+00:00'
   step_waits:
-    '1': 'until 2026-11-28T22:15 (UTC): CC CPU jobs 65073390 (one steered ee->WW run, stand-in test), 65073391 (the 9 OOM-lost
-      tp2_calib runs), 65072313-65072332 (lists ccjz_0..8)'
+    '1': 'until 2026-11-28T22:58 (UTC): CC CPU jobs 65072313, 65072314, 65072316 (lists ccjz_0..2, near their 2 h limit) and
+      65074949 (7 steered ee->WW runs)'
     '2': step 1's Delta arrays (delta_data/relm_*.npz)
     '3': 'D623: GPU jobs held until critical_batch has its finalized protocol'
   handoff:
