@@ -54156,6 +54156,12 @@ entries:
     units: null
     start: '2026-11-28T17:55:33+00:00'
     at: '2026-11-28T17:55:33+00:00'
+  - batch: preds_delete
+    wall_h: 0.5
+    jobs: 1
+    units: null
+    start: '2026-11-28T18:04:41+00:00'
+    at: '2026-11-28T18:04:41+00:00'
   handoff:
     state: 'CC /sps/lpnhe from 99% full (6.9 GiB free) to 34.5 GiB free on 2026-11-25. Freed: D550 debris 5.85 GiB (FA-ccin2p3-67887dff:
       memmap format-2 keys 4.01, smokes 1.74, scratch dirs 0.10); no-ask frees 8.1 GiB (FA-ccin2p3-9cf1ce5d: lhe_queue gc
