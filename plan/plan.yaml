@@ -52186,12 +52186,10 @@ entries:
     withdrawn_why: 'Joaquin 2026-11-28: the 8192 vs 16384 wall-time comparison is not what he asks; D623 holds on a finalized
       critical-batch protocol first'
   owner:
-    agent: acb8c25b26df20051
+    agent: a73d6c694d1b7694a
     state: working
-    since: '2026-11-26T05:11:47+00:00'
-    state_at: '2026-11-28T19:25:32.429000+00:00'
-    context: 52584
-    context_at: '2026-11-28T19:26:10+00:00'
+    since: '2026-11-28T19:33:49+00:00'
+    state_at: '2026-11-28T19:33:49+00:00'
   designs:
   - at: '2026-11-24T00:44:54+00:00'
     question: 'Step 1 of critical_batch (D532): what is the gradient noise scale B_simple = tr(Sigma)/|G|^2 (McCandlish et
