@@ -57671,6 +57671,18 @@ entries:
       (catalog_case''s design uses the same); ''they go if they do nothing'': D630; ''noticeable disadvantage'': Joaquin''s
       words, meeting notes 2026-11-27 (D630''s paragraph); level -> simplest unless BSM: D630, D634; measure D613, D614, D636;
       GPU cap CLAUDE.md with D630.'
+    passed_at: '2026-11-28T20:06:25+00:00'
+    reviewer: 'Design of 20:04 checked against D630/D633/D634/D613/D614/D636 and the 2026-11-27 meeting notes. Arms (b) and
+      (d) are removals, (e) and (f) are pIDs on the QN path; the controls are catalog_case''s catalog_v4 QN and pID cells
+      at their best HPs and seeds, 17056 steps, and only data.drop_properties and data.species_onehot differ. Check 2: fig:pidqn
+      MSE ratio 0.80 on pp and 1.14 on H3 against about +-8% seed spread, and catalog_case''s median |log| moving 0.54 to
+      0.13, with an eval-only median |log| re-read of the fig:pidqn pair as the first job. Check 3: 3 pretraining seeds per
+      arm as in the controls, and 3 fine-tune seeds per (arm, target, D_train) as in catalog_case. Outcome: nine named axes,
+      each WORSE or BETTER only if beyond the control''s max/min seed spread, the bootstrap 68% excludes 1, and 2 of 3 seeds
+      agree; a mixed result goes to Joaquin. Searched: pidqn, use_PIDs, pIDs, def:enc, tab:enc, quantum number, drop_generation,
+      Daniel in results.tex; the plan entries qn_embedding and catalog_case; site decisions D613-D638. To be re-reviewed when
+      preproc_settle''s target and critical_batch''s batch are named, or if catalog_case''s design changes (its cells are
+      the controls).'
   step_waits:
     '2': step 1's ablation result (which encoding stays) and preproc_settle's adopted target (D624); shared runs with catalog_case
     '1': the design reviewer's verdict and the repo-reviewer of branch qn-ablation; then critical_batch's protocol (D623)
