@@ -440,7 +440,10 @@ class Sweep:
                          error=(res or {}).get("error", "no RESULT_JSON in the log (%s)" % stt))
                 log("%s: trial %d on %s FAILED (%s): %s" % (self.name, t["idx"], t["site"], stt, t["error"][:120]))
             if a.fetch:
-                site("fetch", t["rid"], "--dir", "runs/%s/trial_%04d" % (self.name, t["hp_idx"]), timeout=600, check=False, quiet=True)
+                # the trial's own dir (a cold start may run in trial_XXXX_r<k>); trial_XXXX when its result is lost
+                rd = (res or {}).get("run_dir") or ""
+                rd = "runs/" + rd.split("/runs/", 1)[1] if "/runs/" in rd else "runs/%s/trial_%04d" % (self.name, t["hp_idx"])
+                site("fetch", t["rid"], "--dir", rd, timeout=600, check=False, quiet=True)
             self.save()
 
     def result_of(self, t):
