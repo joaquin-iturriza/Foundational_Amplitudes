@@ -14,4 +14,6 @@ cd "$PROJECT_DIR"
 mkdir -p "$SCRATCH/zz_cc_disk"
 df -B1M "$SCRATCH" | tail -1
 python tools/delete_debris.py --manifest "$SCRATCH/zz_cc_disk/${DEBRIS_MANIFEST:-deleted.tsv}" ${DEBRIS_ARGS:-}
+rc=$?
 df -B1M "$SCRATCH" | tail -1
+exit $rc
