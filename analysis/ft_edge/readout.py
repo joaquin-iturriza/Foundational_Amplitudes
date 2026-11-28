@@ -152,19 +152,31 @@ def fig_dsave(T, ps):
                     ax.plot(x, [byD[D]["ft"]["all"][m] / byD[D]["scr"]["all"][m] for D in x], marker=mk,
                             color=getattr(ps.C, col), label=lab)
                 ax.axhline(1, color="k", ls=":", label="equal error")
+                lo, hi = ax.get_ylim()
+                ax.set_ylim(min(lo, 0.5), max(hi, 2))   # the equal-error line always in the frame
                 ax.set_ylabel("fine-tuned / from scratch")
             else:
                 for (reg, lab), col in zip(REG.items(), ("vermillion", "blue", "green")):
                     for arm, ls in (("ft", "-"), ("scr", "--")):
                         x = [D for D in Ds if arm in byD[D] and reg in byD[D][arm]]
                         ax.plot(x, [byD[D][arm][reg]["med_r"] for D in x], ls=ls, marker="o" if arm == "ft" else "s",
-                                color=getattr(ps.C, col), label=f"{lab}, {ARM[arm][0]}")
+                                color=getattr(ps.C, col))
                 ax.set_ylabel(YR)
             ax.set_xscale("log"); ax.set_yscale("log")
             ax.set_xlabel(r"training events $D_{\rm train}$")
             ps.process_label(ax, TARGETS[tg])
-        ps.legend(axs.ravel()[0], "lower left")
+        if kind == "regions":   # colour = region, line = arm: one legend, in the panel whose lower left is empty
+            from matplotlib.lines import Line2D
+            h = [Line2D([], [], color=getattr(ps.C, c), label=l) for l, c in zip(REG.values(), ("vermillion", "blue", "green"))]
+            h += [Line2D([], [], color="k", marker="o", label="fine-tuned"),
+                  Line2D([], [], color="k", ls="--", marker="s", label="from scratch")]
+            ps.legend(axs.ravel()[-1], "lower left", handles=h)
+        else:
+            ps.legend(axs.ravel()[0], "lower left")
         ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_dsave_{kind}"))
+
+
+FLOOR = 2.0 ** -24   # float32 resolution of the saved predictions: a smaller |ln ratio| is drawn at it
 
 
 def fig_delta(R, ps, D=10000.0):
@@ -173,7 +185,7 @@ def fig_delta(R, ps, D=10000.0):
     fig, axs = ps.figure(2, 3)
     for ax, tg in zip(axs.ravel(), [t for t in TARGETS]):
         vs = {arm: R.get(f"dsave|{tg}|{D:g}|{arm}|s42") for arm in ARM}
-        vs = {a: np.log10(np.abs(v["r"].astype(float)) + 1e-12) for a, v in vs.items() if v is not None}
+        vs = {a: np.log10(np.maximum(np.abs(v["r"].astype(float)), FLOOR)) for a, v in vs.items() if v is not None}
         if not vs:
             continue
         lo, hi = min(v.min() for v in vs.values()), max(v.max() for v in vs.values())
@@ -227,7 +239,7 @@ def fig_zng4g(cells, ps):
             ax.set_xticks([])
             ax.set_xlabel(f"arm, batch {b}"); ax.set_ylabel(yl)
             ps.process_label(ax, r"$q\bar q\to Z+4g$")
-    ps.legend(axs[0][0], "lower left")
+    ps.legend(axs[0][0], "lower right")
     ps.save(fig, os.path.join(HERE, "figs", "ft_edge_zng4g"))
 
 
@@ -240,6 +252,18 @@ if __name__ == "__main__":
         meta, runs = load(s)
         out[s] = {"missing": {t: m["missing"] for t, m in meta.items() if m["missing"]},
                   "cells": {t: regions(v["lnt"], v["r"], v.get("ymin")) for t, v in runs.items()}}
+    # every re-read checked against the MSE the cell recorded (test split, stage2_readout.json): a rebuild that
+    # disagrees by more than 1% scores another model than the run's and is listed apart, never used
+    rec = {(c["target"], round(c["D"]), c["arm"]): c["test_ln"]
+           for c in json.load(open(os.path.join(ROOT, "analysis/data_saving/data/stage2_readout.json")))["cells"]}
+    off = {}
+    for t in list(out["dsave"]["cells"]):
+        _, tg, D, arm, _ = t.split("|")
+        m, r0 = out["dsave"]["cells"][t]["all"]["mse"], rec[(tg, round(float(D)), arm)]
+        if abs(m / r0 - 1) > 0.01:
+            off[t] = {"mse_reread": m, "mse_recorded": r0}
+            del out["dsave"]["cells"][t]
+    out["dsave"]["rebuild_off"] = off
     T = dsave_table(out["dsave"]["cells"])
     out["summary"] = summary(T)
     out["zng4g_seed_spread"] = seed_spread(out["zng4g"]["cells"])
@@ -253,6 +277,7 @@ if __name__ == "__main__":
         import plot_style as ps
         fig_dsave(T, ps)
         _, R = load("dsave")
+        R = {t: v for t, v in R.items() if t not in out["dsave"]["rebuild_off"]}
         for D in (1000.0, 10000.0):
             fig_delta(R, ps, D)
         fig_restart(out["restart"]["cells"], ps)
