@@ -58666,6 +58666,33 @@ entries:
       share 0.25), D208 (no MadGraph outputs kept), D180/D183 (MadEvent on node-local disk), D395 (smoke of a new launch path),
       fa-generation steps 1-5 (probe, KEPT_SAFETY 1.25, 2x rule, one wave), rates from analysis/catalog_v4/data/lhe_rates.json
       and the g12 shard logs, disk from df on CC 2026-11-28 and idr_quota_user on Jean Zay.
+    fix_at: '2026-11-28T23:06:41+00:00'
+    fix: 'Generation design for Daniel''s catalogue in catalog_v4''s conventions on Jean Zay. What holds: the list, roles,
+      sizes and conventions follow D640 and the step text (tests/test_catalog_daniel.py test_v4_convention passes on dancat_v4
+      @5dd941bee); prior work is named (catalog_daniel''s massive-b pools, catalog_v4''s regeneration, D136); thresholds come
+      from fa-generation (KEPT_SAFETY 1.25, the 2x rule). Fix these four. (1) Layout and targets (fa-generation step 4). Each
+      stage must be sized to the width site pick offers, and its target must be the time of the work, never padded. The design
+      assumes 8 probe jobs; it packs MadEvent into 2-4 jobs at 80 core-h each, a 2 h target against a slowest pool of about
+      1023 core-s (17 min); and it sets trees to a 1 h target for 13 min of work per shard (the 140-170 core-s per pool already
+      includes the compile, so the 4x room is counted twice). Fix: run site pick FA --allow-jeanzay --only jeanzay --gpus
+      0 --cpus 40 --hours H for each stage (Jean Zay was in connection backoff at review, so this could not be read). Set
+      each target to max(the slowest unit, total core-time / cores offered), put the room only in --hdr=--time=, and source
+      the 13 min per probe from catalog_v4''s probe logs. (2) Disk (rule 14). job_catalog_v4_regen.sh writes the train pools
+      to the cache under SCRATCH and val/test to DATA_DIR. The design says pools go to ''DATA_DIR or SCRATCH''. Jean Zay''s
+      SCRATCH deletes files not accessed for 30 days, and step 2 waits on preproc_settle, critical_batch and Joaquin''s go.
+      Fix: state where each role lands, and either keep the train pools on WORK or say how they survive until step 2 (or what
+      a purge costs to rebuild). Count the files per pool (tree npy + alpha_s sidecar + metadata, MadEvent pools, 1491 diagram
+      sidecars) against WORK''s free inodes, read at submission (the 467856/500000 figure is undated). Say where step 2 will
+      read both catalogs: catalog_v4''s pools are on CC, which has 15 GiB free, and if this batch takes about 13k of Jean
+      Zay WORK''s ~32k free inodes, catalog_v4''s pools may not fit beside it. Read the ~22 GB standalone estimate again from
+      the first jobs'' df lines before the rest of the stage runs. (3) Ordering (rule 19). The stages are listed 0-4 with
+      no statement of what each reads. Fix: state that the probe and the tree shards go out together once the check has written
+      v4_checked.json and the recipes are regenerated from it (the recipes now say ''MadGraph check: NOT RUN''), since trees
+      do not read the probe or the MadEvent pools (default shares are composed by the loader). MadEvent waits only on the
+      probe''s yields, and the diagram sidecars only on the trees'' standalones. (4) Common sense, risk to state. Jean Zay
+      has never run a generation job (site runs on jeanzay: only a failed job_probe.sh). The check job is the first end-to-end
+      use of MadGraph 3.6.7 there, so name it as the gate for the probe and trees, and keep the stated MadGraph 3.6.7 vs 3.7.0
+      difference in step 2''s design.'
   step_why:
     1:
       feeds: both pretrainings scored on the same test events in one convention
