@@ -57004,6 +57004,8 @@ entries:
       (N=5: 3.18 -> 2.71). Std of class means at N=6: raw 4.64, minus coupling constants 3.89, minus IDEN too 3.97; emission
       scales 4.34 after couplings. Energy/emission factors carry the within-class variance, couplings the level, IDEN nothing;
       the factor''s value is in the limits (sec:kit-emis), not variance.'
+  step_waits:
+    '5': repo-reviewer of branch laplace (worktrees/wt-laplace @e71115c06), then merge
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
