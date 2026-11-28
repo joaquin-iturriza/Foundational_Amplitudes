@@ -57520,6 +57520,13 @@ entries:
       (N=5: 3.18 -> 2.71). Std of class means at N=6: raw 4.64, minus coupling constants 3.89, minus IDEN too 3.97; emission
       scales 4.34 after couplings. Energy/emission factors carry the within-class variance, couplings the level, IDEN nothing;
       the factor''s value is in the limits (sec:kit-emis), not variance.'
+  - at: '2026-11-28T22:51:19+00:00'
+    text: '2026-11-28 step 7 (part): tools/kit_zoom.py and analysis/zng_uq/benchmark.py @2aad6900d score median |ln(|M|^2_pred/|M|^2_true)|
+      beside median |Delta|. Re-collected on CC (ccj_3b8c345c951c): every earlier number of kit_zoom.json unchanged (max relative
+      change 0), so sec:kit-emis reproduces: KIT u ubar g core median |Delta| 2.107e-3 asymptotic factor, 7.616e-3 emission
+      scales at matched HPs, 4.598e-3 searched; u ubar g g 6.693e-3 against 4.261e-2. Median |ln ratio| in the core agrees
+      with median |Delta| within 0.6% on all 31 arm-process cells (u ubar g 2.109e-3 / 7.610e-3; u ubar g g 6.693e-3 / 4.236e-2).
+      Not yet in the scorer: catalog held-out axes per class, one-loop fine-tunes, Fig. 19 layout.'
   step_waits:
     '2': critical_batch's finalized protocol (D623), then the design's re-review with the smokes' measured times
   handoff:
