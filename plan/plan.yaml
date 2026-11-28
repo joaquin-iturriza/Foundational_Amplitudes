@@ -57590,7 +57590,7 @@ entries:
   match: qnemb_*
   evidence:
     runs: []
-    commit: be095ac4c
+    commit: 42df392c7
     paths:
     - analysis/qn_embedding/encoding_audit.py
     - analysis/qn_embedding/out/encoding_audit.json
