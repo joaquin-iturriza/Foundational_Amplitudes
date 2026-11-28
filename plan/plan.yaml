@@ -57356,6 +57356,25 @@ entries:
       (catalog_case''s design uses the same); ''they go if they do nothing'': D630; ''noticeable disadvantage'': Joaquin''s
       words, meeting notes 2026-11-27 (D630''s paragraph); level -> simplest unless BSM: D630, D634; measure D613, D614, D636;
       GPU cap CLAUDE.md with D630.'
+    fix_at: '2026-11-28T20:02:54+00:00'
+    fix: 'Everything else of my earlier FIX is addressed: shared catalog_case controls, arm (c) cut, Daniel''s split and H3
+      read, the median |log| re-read of the fig:pidqn pair as the first job, the mixed-case rule, no own HPO, the D395 smoke,
+      the inherited keys, disk, test events, and a re-review once the target and batch are set. Two points remain.
+
+      (4, the ''level'' bar is stricter than Joaquin''s aim for the removals) A removal counts as level only if, on every
+      axis, the bootstrap 68% interval contains 1 AND the ratio is inside the control''s seed spread. Any single failure keeps
+      the entries. There are about 6 axes with sub-reads (pp, e+e-, the Daniel groups, H2, H2p5, H5, PP4/EE4, HD4/HD5, H3,
+      strata, 12 fine-tune cells). A 68% interval misses 1 about a third of the time by chance, so an exactly redundant column
+      (B, L) would almost surely be ''kept'' on noise. That works against D630''s ''if they don''t do anything, then they
+      go''. Fix: call an arm worse only where the ratio is beyond the control''s seed spread AND its bootstrap interval excludes
+      1 (both), on the named axes. Say up front which reads count as axes, and how one worse read among many is treated (for
+      example, it must recur on a second seed or a second read of the same axis). Apply the same rule to ''beyond the spread''
+      in the QN-vs-pIDs rule.
+
+      (3, fine-tune count) The seeds field says ''fine-tunes 3 seeds each'', but the cost counts 144 = 4 arms x 3 pretraining
+      seeds x 4 targets x 3 D_train, which is one fine-tune per pretraining seed. State which it is, and match catalog_case''s
+      fine-tune seeds (its design: 3 per fine-tune), since its cells are the controls. A different count from the sibling
+      cells is Joaquin''s call, not a design choice.'
   step_waits:
     '2': step 1's ablation result (which encoding stays) and preproc_settle's adopted target (D624); shared runs with catalog_case
     '1': the design reviewer's verdict and the repo-reviewer of branch qn-ablation; then critical_batch's protocol (D623)
