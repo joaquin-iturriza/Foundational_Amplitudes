@@ -56963,13 +56963,16 @@ entries:
   match: preproc_*
   evidence:
     runs: []
-    commit: c3945d770
+    commit: 034b87658
     paths:
     - analysis/preproc_settle/cost_model.py
     - analysis/preproc_settle/data/factor_variance_summary.json
+    - analysis/preproc_settle/data/score_zs_check.json
     - analysis/preproc_settle/factor_variance.py
+    - analysis/preproc_settle/score.py
     - analysis/zng_uq/benchmark.py
     - tests/test_antenna_target.py
+    - tests/test_preproc_score.py
     - tools/kit_zoom.py
   dead_ends:
   - tried: Working-point design of 2026-11-28T22:57 (819 GPU-h, 584 runs, ~36 h at CC's 37 GPUs, cost_model.py @4818d9c4e),
