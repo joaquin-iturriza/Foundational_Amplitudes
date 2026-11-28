@@ -52169,7 +52169,12 @@ entries:
       2026-11-14T04:31 (pasted SciPost template, text only) and 2026-10-02T11:24 (yes to a tf32 speed check, a precision question,
       not the batch) do not settle it.'
     blocks: nothing
-    blocks_steps: &id005 []
+    blocks_steps: []
+    answered_at: '2026-11-28T19:27:03+00:00'
+    decision: D623
+    withdrawn_at: '2026-11-28T19:27:03+00:00'
+    withdrawn_why: 'Joaquin 2026-11-28: the 8192 vs 16384 wall-time comparison is not what he asks; D623 holds on a finalized
+      critical-batch protocol first'
   owner:
     agent: acb8c25b26df20051
     state: working
@@ -53394,23 +53399,12 @@ entries:
       analysis/critical_batch/data/{pretrain,zng4g}_update_bdl.json, analysis/critical_batch/figs/{ft_ep50,pretrain_update_bdl,zng4g_update_bdl}.png,
       docs/results.tex par:cbs_update, sweeps_local/*_ep50*, sweep/sweep_config_*_ep50*.yaml, tests/test_dl_read.py
     written: '2026-11-26T03:53:41+00:00'
-  ask: 'Scope: the canonical batch: the batch-size scan finds 8192 about 10% faster in wall clock to validation loss -2.08
-    on V100 than the canonical 16384 (0.43 h against 0.48 h, best trial each). Keep 16384, or change it to 8192?'
-  waiting_since: '2026-11-26T04:13:27+00:00'
-  searched: 'site decisions --project FA: D532 (build the noise-scale measure so we stop worrying about whether the batch
-    is right) and D560 (''It''s clear that we should reduce the batch size'', about the fine-tunes at 128 vs 2048) name no
-    value for the canonical pretraining batch; plan show critical_batch has no other open ask on it. Joaquin''s messages 2026-11-14T04:31
-    (pasted SciPost template, text only) and 2026-10-02T11:24 (yes to a tf32 speed check, a precision question, not the batch)
-    do not settle it.'
   checked_before: 8fb4916cb900b337b6aa8434704ad8126953100a
   history:
   - at: '2026-11-26T04:12:38+00:00'
     was: done
     writeup: 4b744779f
     why: two open questions to Joaquin
-  blocks: nothing
-  blocks_steps: *id005
-  checked_until: '2026-11-26T18:21:15+00:00'
 - id: cc_disk
   title: What uses disk on CC and what can be deleted
   question: 'What is using the disk on CC (checkout runs/sweeps, datasets, memmap caches, scratch, MG5 work dirs), against
