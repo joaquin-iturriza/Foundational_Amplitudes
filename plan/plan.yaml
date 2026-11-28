@@ -56809,7 +56809,7 @@ entries:
       - 'no smaller design covers them: the full one goes to Joaquin with its cost and why nothing smaller works'
   owner:
     agent: a4e1138a192771e5c
-    state: working
+    state: closed
     since: '2026-11-28T20:32:12.278000+00:00'
     state_at: '2026-11-28T20:47:57.052000+00:00'
     context: 214645
@@ -57168,29 +57168,35 @@ entries:
     '7': the next owner of preproc_settle (ready CPU code step; hand-off written, previous owner closed at the context limit)
     '2': critical_batch's finalized protocol (D623), then the design's re-review with the smokes' measured times
   handoff:
-    state: 'Step 1 done: the factor list (in the owner''s report and the finding of 2026-11-28) and its measurement on catalog_v4,
-      analysis/preproc_settle/factor_variance.py read @5954476ab (CC CPU job ccj_06f1d6ca9106, 1718 classes). The test''s
-      design is recorded (2026-11-28T20:06) and got a second FIX from the design reviewer: only the wall times (map 1.5/3/1/3.6
-      h to their source runs kit_protoA_scratch 1.8 h, kit_aft 2.0 h, zng_train 2.6 h, step16_1x_w8_pair 3.6 h, at the protocol''s
-      batch; recompute the 2,100 GPU-h) and a finish date remain; revise with the smokes'' times once critical_batch''s protocol
-      is final. The GPU go (~2,100 to 3,200 GPU-h) goes to Joaquin via the main session (plan ask refused on the message-search
-      rule; not recorded). Code: Laplace loss on branch laplace (worktrees/wt-laplace @e71115c06, test tests/test_laplace_loss.py),
-      IDEN constants on branch iden_const (worktrees/wt-iden @f6529cacb, tests/test_iden_const.py; test_hybrid_blend, test_orders_source
-      pass): both await the repo reviewer, then merge. Steps 3 (initial-state CS dipoles in wrappers._asym_terms), 4 (combination
-      arm) and 7 (readout tool) are ready, not started. Step 1 is done but stays listed (drop-next did not apply).'
-    decisions: 'Joaquin''s: D624, D625, D626 (the test and proposals), D633 (HPO around working points, several seeds), D636
-      (median |ln ratio| picks winners; Laplace loss arm), D637 (Breit-Wigner factor folded in), D623 (no GPU before critical_batch''s
-      protocol). Mine: factor_variance measured on 5000 val events per class of catalog_v4 (cost; spread stable at that size);
-      the asymptotic factor''s terms read at unit coefficients there (a proxy for its variance, its value is in the limits);
-      training.heterosc_dist as a switch under training.loss=HETEROSC rather than a new loss name (HETEROSC is tested by string
-      in ~30 places); IDEN appended to the memmap feature key only when on (no cache invalidation); the arm list A0-A6, L1,
-      L3 and the win rule of the design (reviewer-checked).'
-    ruled_out: per-parent HP searches on the Z+ng chain and per-size searches on the data ladder (reuse, unless the curve
-      test fails); counting the HPO's selected trial as a seed
+    state: 'Design: re-recorded 2026-11-28 with every hour per run mapped to a named run (analysis/preproc_settle/cost_model.py
+      @8486d7681: registry running-to-finished times, V100, batch 16384; KIT u ubar g g, t tbar tree and catalog H5 fine-tunes
+      estimated) and a finish time; design-reviewer PASS (third review). Full test: 954 runs, 1,630 GPU-h (not 2,100), about
+      44 h of wall at the 37 GPUs site pick offered (CC; Jean Zay down). Step 8: the smaller design (6 arms at the working-point
+      HPs, a search only where an arm loses, D_ft 1e4 only, data ladder on u ubar g, one-gluon chain for emission scales and
+      dipoles only, 3 seeds, two reads per axis): 231 runs, 384 GPU-h plus 9-21 per losing cell (at most 961), about 10-20
+      h; both are in the open question to Joaquin (plan ask, holds steps 2 and 8). If he picks the smaller one it must be
+      recorded as a design and reviewed. Code merged into trunk and repo-reviewer PASS: Laplace loss (training.heterosc_dist=laplace,
+      beta=0 enforced, saved sigmas are the std sqrt(2) b), IDEN constants (data.target_physics_iden, checked against seven
+      matrix.f IDEN values), initial-state CS dipoles (model.input_asym_initial; final-initial, initial-final, initial-initial;
+      gluon emission only), the combination arm (model.input_asym_regular_target=emission: log F per event as the last order
+      column on both data paths, asym_logF0 buffer). The merge of asym_combo over asym_initial (72394141c) had conflicts resolved
+      by hand: it lands in the repo-reviewer''s next backlog. Step 7 (the readout tool) is ready and not started. No GPU job
+      before critical_batch''s protocol (D623); the times are re-read from the D395 smokes at its batch.'
+    decisions: 'Joaquin''s: D623 (no GPU before critical_batch''s protocol), D624-D626 (the test, proposals), D633 (HPOs around
+      working points, seeds), D636 (median |ln ratio|, Laplace arm), D637 (Breit-Wigner folded in). Mine: per-run hours from
+      the registry''s running-to-finished times of named runs (the plan targets include headroom); Z+ng fine-tune hours from
+      5e5-event runs as an upper bound for D_ft 1e3/1e4; the smaller design''s cuts (arms folded into the dumbest target,
+      the CLAUDE.md feature rule for HPs, one D_ft, ladder on one process) offered, not chosen; input_asym_initial and input_asym_regular_target
+      off by default so old checkpoints keep their behaviour; only gluon-emission initial dipoles (no g -> q qbar, q -> g
+      initial splittings: pp classes with those collinear limits get no term); log F centred by a model buffer so fine-tunes
+      keep the parent''s centre.'
+    ruled_out: per-parent HP searches on the Z+ng chain and per-size searches on the data ladder; counting the HPO's selected
+      trial as a seed; reading the cost off the plan targets' wall times
     running: none
-    files: analysis/preproc_settle/factor_variance.py, analysis/preproc_settle/data/factor_variance_summary.json, analysis/preproc_settle/data/factor_variance_lines.txt.gz,
-      worktrees/wt-laplace, worktrees/wt-iden, scratchpad design texts /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/design/
-    written: '2026-11-28T20:16:52+00:00'
+    files: analysis/preproc_settle/cost_model.py, analysis/preproc_settle/factor_variance.py, tests/test_laplace_loss.py,
+      tests/test_iden_const.py, tests/test_asym_initial.py, tests/test_asym_combo.py, wrappers.py (_asym_terms, _asym_initial,
+      _asym_mu), data_mmap.py (MmapSource.gather logF), experiment.py (asym asserts, logF column)
+    written: '2026-11-28T21:01:19+00:00'
   ask: 'GPU budget: 1,630 GPU-h (full) or 384-961 GPU-h (smaller) above 30 with no decision covering it. Joaquin, which design
     of the preprocessing test runs once the critical batch protocol is final (D623)? Full: 10 target arms, an 8-trial search
     per arm and setting, 3 seeds, 954 runs, about 44 h. Smaller: 6 arms at the existing working-point HPs (search only where
