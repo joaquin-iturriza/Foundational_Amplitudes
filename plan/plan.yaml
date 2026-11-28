@@ -56237,6 +56237,42 @@ entries:
       values fig:ladder_seeds draws); 1.2x reproduction tolerance <- the measured tf32off/recorded ratio of the 108 Jean Zay
       Delta evaluations (median 1.000, 98 within 1.2x, delta_data/jeanzay.npz _meta against delta_audit.json); majority rule
       <- 'conclusive transfer result per probe, beyond the seed spread' (D627 entry question)
+    fix_at: '2026-11-28T19:45:10+00:00'
+    fix: '1) Measure in force (checks 4, 9 spirit; CLAUDE.md line 99 and the feature rule, D636 2026-11-28T19:31, after D627):
+      every result is judged in the median of |log(|M|^2_pred/|M|^2_true)|, MSE(log|M|^2) beside it. The design judges the
+      gain G and every verdict on median |Delta| with |ln| only beside. Fix: G, S_k and the verdicts on median |ln(pred/true)|;
+      MSE beside (the old figures'' quantity); median |Delta| may stay as an extra column, not the verdict. 2) D613/D614 and
+      CLAUDE.md line 99 ask, with the relative measure, for delta plots AND kinematic distributions (true against predicted
+      with a ratio panel) AND per-region errors, methods side by side. The design has only |Delta| histograms. Fix: add the
+      true-vs-predicted distributions with ratio panel and per-region median |ln| for scratch against fine-tune per probe
+      (the smallest set: each probe at a low and a high D, say which), read from the same preds_test.npz, no extra jobs. 3)
+      Seed spread (check 3): S_k = the largest over seven probes of max/min over {seed 1, seed 2, search best} mixes the search-best
+      selection offset (results.tex sec:ladder: search best below the fresh seeds by a median 1.5x, up to 23x) into the noise,
+      although both compared values are search bests and the text itself says that selection cancels; and the max over probes
+      applies the noisiest 2->2 probe''s swing to every probe although results.tex says the noise is the process''s. Fix:
+      per probe, the spread of the two fresh seeds at fixed HPs (|ln| of their ratio of median |ln|), plus the existing search-to-search
+      spread (the two independent 8-trial ee->nunu searches, ''up to 5x'' in MSE, re-read in the new measure) as the best-vs-best
+      term; state what is used for the five probes with no seed reruns (ee->dd, ee->nunu, ee->WW, ee->dd and ee->bb at one
+      loop) and for the star arms, and keep the stated assumption that the fine-tune arm has the same spread. 4) The CPU readout
+      is not shown (check 15): tools/eval_delta.py''s docstring says ''Needs a GPU''; I found no saved CPU output of it (delta_data
+      meta, results.tex), and the 1.2x tolerance is sourced from GPU TF32 on/off re-evaluations, not CPU fp32. Fix: the batch''s
+      first CPU job (site run --job) runs eval_delta on a few cells (one scratch, one fine-tune, one TF32-trained, one HETEROSC
+      if any) and shows preds_test.npz written and the rebuilt val against the recorded one; size the rest from its time per
+      cell. 5) Layout and disk not stated (checks 13, 14): give the number of cells (ladder 12 probes x 2 arms x D grid, star
+      arms, rung_grid_new, the 101 seed reruns), CPU jobs and the time per cell from step 4, the wall-time target, and the
+      disk of the preds files per cell against CC''s free disk. 6) Missing cells (check 6, scope): the 9 pruned cells (ladder
+      step 1 at the two chosen points of the W-pole and EW-Sudakov arms'' probes, D=10^1, 10^1.5, 10^2.5, 10^3, 10^3.5) are
+      not in the design; list them as missing until the held GPU rerun, say that the star-arm ''arm over step 1'' read is
+      not made there (only arm over scratch), and list every cell whose checkpoint sits only on Jean Zay and has no Delta
+      array. 7) Prior (check 5) omits analysis/transfer/delta_d10_medians.json and delta_audit_d10.json (Delta evaluations
+      on the 32k grid at D=10^5 and 10^4.5), the HETEROSC delta data (delta_het_medians.json), and the ee->nunu two-search
+      spread; ''the Delta plots at D=10^4 only'' is not true of the record. Name them and say what this design adds. Passing
+      checks: control matched (scratch on the same target and test events); check 2 confirmed in delta_medians.json at D=10^4:
+      ee->bb one loop scratch 7.2e-4 against step 1 1.1e-4 (6.3x), ee->dd one loop 2.6e-4 against 1.5e-4; outcome stated for
+      yes and no and tied to Joaquin''s meeting words ''if the results are still inconclusive, then ... narrow down''; eval-only
+      so the loss, preprocessing, HPO, lr and inherited-config checks do not apply. Searched: median, relative measure, Delta,
+      delta_audit, delta_d10, seed spread, ladder_seeds, transfer_all, star_arms, rung_grid_new, ladder_nlo_hists in docs/results.tex,
+      analysis/transfer/, site decisions D613-D638.'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
