@@ -22,6 +22,9 @@ sys.path.insert(0, ROOT)
 from analysis.common.readers import split_pool  # noqa: E402
 
 
+N_MAX = 200000
+
+
 def preds(rd, split):
     for f in (os.path.join(rd, "sigma_stage", f"preds_{split}.npz"),
               os.path.join(os.environ["SCRATCH"], "zz_delta", "__".join(os.path.normpath(rd).split(os.sep)[-2:]),
@@ -60,6 +63,9 @@ def one(rd, split):
         return None
     z = np.load(f)
     t, q, row = z["raw_truth"].ravel().astype(np.float64), z["raw_pred"].ravel().astype(np.float64), z["pool_row"]
+    if len(t) > N_MAX:   # shortcut: a fixed random 2e5 of a larger split (Z+4g: 1e6); medians to ~0.3%, all if needed
+        keep = np.sort(np.random.default_rng(0).choice(len(t), N_MAX, replace=False))
+        t, q, row = t[keep], q[keep], row[keep]
     rec = {"preds": f, "n": int(len(t))}
     arr = {"lnt": np.log(t).astype(np.float32), "r": np.log(q / t).astype(np.float32), "row": row.astype(np.int64)}
     # each event found by its |M|^2 in the candidate pools (a composed mixture's rows index a pool built at load time,
