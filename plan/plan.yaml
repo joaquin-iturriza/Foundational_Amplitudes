@@ -58523,6 +58523,69 @@ entries:
       by each cell''s sweep; orderings name their outputs (target, batch, convention answer). Searched: daniel, Daniel''s
       catalog, catalog_daniel, dancat, dan_zeroshot, pretrain on Daniel, interpolation, seed spread, catalog_v3 vs catalog_v4
       in docs/results.tex; plan catalog_case, preproc_settle, critical_batch; site decisions D114, D613, D614, D623-D636.'
+  - at: '2026-11-28T23:01:53+00:00'
+    question: 'Step 1, generation (CPU, no GPU): Daniel''s catalogue (arXiv:2606.23791: his 1352 training and 139 held-out
+      2->2/2->3 pp partonic processes, his MadGraph default coupling orders) regenerated in catalog_v4''s conventions (D640:
+      massless b, MT = ymt 172.5, WT 1.4915, catalog_v4''s acceptance, sqrt(s_hat) window [v4_sqrts_lo, 6 TeV] log-uniform,
+      the V4_SAMPLING mixture, 1e5/1e4/1e4 events; training pools with catalog_v4''s default-sampled share 0.25 as catalog_v4_default25_train.yaml,
+      the recipe of trial 1262 and of preproc_settle''s catalog cell), so both pretrainings of step 2 are scored on the same
+      test events in one convention. Code: recipes/gen_catalog_daniel.py --v4 / --v4-check (branch dancat_v4 @ worktrees/wt-dancat-v4,
+      commits 9b4f67d21 + job script), job scripts/job_dancat_v4_gen.sh.'
+    prior: 'Searched docs/results.tex (par:v4_regen_time, sec:catalog, sec:cc_disk), plan catalog_case/cc_disk/catalog_coverage,
+      decisions D136, D208, D229, D231, D640. (a) catalog_daniel (9bbc825, 77cae08): his 1491 processes as MadEvent pools
+      with HIS cards (massive b 4.7, MT 173), dc_ pools on CC; this regenerates them in catalog_v4''s conventions instead.
+      (b) catalog_v4 regeneration: MadEvent pools 898 core-h for 3448 pools, pp13v4 rates median 0.0042 core-s/event at 2->2,
+      0.0071 at 2->3 (q99 0.025, max 0.031; analysis/catalog_v4/data/lhe_rates.json); tree pools: catalog_v4_g12_regen shards
+      on CC (e.g. FA-ccin2p3-d5f767ad, 4f79ef12, bc99d6fe: 45 tree classes of 1e5/1e4/1e4 incl. 2->4, none cached, 339-466
+      s on 16 cores = ~140-170 core-s per pool). (c) D136 dropped catalog_v4''s 34 b-Higgs trees with no diagram at massless
+      b; the same rule applies here (MadGraph''s verdict). (d) cc_disk: CC /sps/lpnhe 98% full, 15.2 GiB free read 2026-11-28
+      23:5x (df), 24 GiB at best after five deletion passes; Jean Zay WORK inodes 93.6% (467856/500000), its SCRATCH /lustre/fsn1
+      400 TB free; lxplus EOS 978/1000 GB.'
+    measure: 'Per stage, read from its own job logs: (0) MadGraph check: existence and the default WEIGHTED order of all 1491
+      strings under sm-no_b_mass (DANIEL_V4_CHECK line; v4_checked.json committed); (1) probe: one MadEvent run of 1000 events
+      per MadEvent pool (1491: ddsh_ default share of each training process, 27501/2750/2750 = 0.25 x 1.1 x 1e5/1e4/1e4; dhd_
+      default-sampled test of each held-out one, 2000), kept fraction after the pool''s window and cuts, s per event, run-dir
+      size (PROBE_JSON); lhe_probe kept --yields-out analysis/catalog_daniel/data/v4_probe_yields.json and its rates feed
+      --v4 --rates (run layout, RUN_CORE_S 1800) and lhe_parts plan --probe; (2) MadEvent queue dcv4; (3) tree pools of recipes/catalog_daniel_v4_train.yaml
+      and _heldout.yaml via job_catalog_v4_regen.sh (V4REGEN_RECIPES), per-event alpha_s written; (4) diagram sidecars (dump_diagrams
+      --prefix dv4_). Done when every pool of the four recipes is built with its recipe id, lhe_probe mixcheck passes on the
+      default share, and each pool''s events/role match the recipe.'
+    check: 'Recipe ids resolve locally for all four recipes (4056 train-recipe pools, 417 held-out, 4195 lhe, 139 default-test;
+      tests/test_catalog_daniel.py test_v4_convention: 1491 trees, b massless, top 172.5, sm-no_b_mass, his strings without
+      order suffix, f_default 0.25 with its own ddsh_ source on the 1352 training processes, none on the 139 held-out). The
+      same tools built catalog_v4''s 3448 MadEvent and ~1300 hadronic tree pools (prior b).'
+    fixed: 'Site: Jean Zay CPU (prepost, weight 0, no GPU allocation) because the output does not fit CC: trees 254 x 1.2e5
+      x 168 B + 1237 x 1.2e5 x 208 B = 36 GB, alpha_s sidecars 1.4 GB, MadEvent pools 1352 x 33001 x ~200 B = 8.9 GB, standalones
+      1491 x ~15 MB = ~22 GB (estimate: MadGraph standalone output, not measured here) = ~68 GB against CC''s 15 GiB free;
+      on JZ the MadGraph work dirs and queue go to SCRATCH (fsn1, 400 TB; the standalones'' thousands of files kept off the
+      inode-bound WORK), the pools to DATA_DIR (~13k files against ~32k free inodes) or SCRATCH. Jean Zay has MadGraph 3.6.7
+      where CC ran 3.7.0: same SM UFO and matrix-element generation; MadEvent events are unweighted to the same physical density,
+      so the pools'' distributions are the convention''s (stated, not a change of physics). Physics and sampling: as the question,
+      every role the same mixture; his process list and roles unchanged except processes with no diagram at massless b (D136
+      applied, listed); alpha_s power from MadGraph''s default order under sm-no_b_mass. Seed 42 (every catalog pool). Default
+      share sized for 0.25 only (catalog_v4''s dsh_ pools carry 0.5 for its arm B; a 0.25 share reads a prefix, so the events
+      read are catalog_v4''s rule).'
+    control: 'Not a comparison: the control of step 2 is catalog_v4''s own pools built by the same code path (gen_catalog_v4
+      tree entries, gen_catalog_v4_default lhe entries, V4_SAMPLING, catalog_v4_pp cards); this batch reuses those functions
+      (g4.common, g4.window, gd.lhe_entry, gd.run_layout) so only the process list and orders differ.'
+    seeds: One generation, seed 42 (the catalog's seed; per-role offsets and per-pool MadEvent iseeds as catalog_v4).
+    outcome: 'Layout and wall-time targets, each the slowest unit at its measured rate: (0) check: one job, 40 cores, ~1491
+      MadGraph sessions of ~10-30 s (estimate) = <= 20 min, limit 1 h. (1) probe: N_p = width site pick gives for 40-core
+      1 h jobs (target 8 jobs: 1491/(8x40) = 5 rounds of <= 13 min = 65 min; limit 1h30; the probe doubles as this launch
+      path''s smoke on Jean Zay, D395). (2) MadEvent: total 1352 x 33001 x 0.0076 core-s (pp13v4 2->3 mean) = ~94 core-h +
+      held-out ~0.6 core-h, largest pool ~0.031 x 33001 = 1023 core-s (one run inside RUN_CORE_S); workers at the width site
+      pick offers for 40-core 2 h jobs (~94 core-h / 80 core-h per job -> 2-4 jobs in one wave), target 2 h. (3) trees: 1491
+      pools x 140-170 core-s (g12 shards, includes compile) = ~60-70 core-h; shards = site pick width of 40-core 2 h jobs,
+      target 1 h at 8 shards (each ~190 pools x 170 s / 40 cores = 13 min, 4x room for 2->3 standalone compiles and the flat
+      part); limit 2 h. (4) sidecars: one job, ~1491 x ~5 s / 40 = 3 min. Each target recorded with plan target before its
+      submission; any stage past 2x its target is read (yields, run time, queue wait) before anything changes. YES: every
+      pool built, mixcheck passes, the dropped list is the no-diagram processes only -> step 2''s data. NO (a stage fails
+      or a process''s yield asks > 2x what it keeps): fixed per fa-generation (cuts on the card, resize from measured yield),
+      never dropped from his list without Joaquin.'
+    sources: D640 (his list in catalog_v4's conventions, regeneration), D136 (no-diagram drop at massless b), D229/D231 (default
+      share 0.25), D208 (no MadGraph outputs kept), D180/D183 (MadEvent on node-local disk), D395 (smoke of a new launch path),
+      fa-generation steps 1-5 (probe, KEPT_SAFETY 1.25, 2x rule, one wave), rates from analysis/catalog_v4/data/lhe_rates.json
+      and the g12 shard logs, disk from df on CC 2026-11-28 and idr_quota_user on Jean Zay.
   step_why:
     1:
       feeds: both pretrainings scored on the same test events in one convention
