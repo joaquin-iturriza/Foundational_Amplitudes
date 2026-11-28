@@ -56954,7 +56954,7 @@ entries:
   match: preproc_*
   evidence:
     runs: []
-    commit: 034b87658
+    commit: d4597e58b
     paths:
     - analysis/preproc_settle/cost_model.py
     - analysis/preproc_settle/data/factor_variance_summary.json
