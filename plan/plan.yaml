@@ -58697,3 +58697,9 @@ entries:
       scripts/job_extrap_copy.sh, tools/zero_shot_parent.py (--lap-pe, --layer-means events|process), evaluate_daniels_catalog/model/lap_pe.json,
       analysis/catalog_daniel/data/catalog_short_*_sigstage.npz (stored reads)
     written: '2026-11-28T20:30:49+00:00'
+  findings:
+  - at: '2026-11-28T20:36:53+00:00'
+    text: 'Smoke FA-ccin2p3-41e98a01 failed in neighbour_pools.py: the Daniel-catalog standalone dc_gg_ttxh_standalone had
+      been pruned (no compiled C++ driver). Fixed at cb403eda4 (label() rebuilds it with mg.lhe_prepare(madevent=False) first);
+      smoke resubmitted as FA-ccin2p3-5ea1e7f6 (code cd5a025b0d, which also carries a7434f3b5''s one-build training means,
+      so the smoke now exercises that path too).'
