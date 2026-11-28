@@ -54,6 +54,7 @@ def test_generation_keeps_born_and_reeval_reproduces(patched, tmp_path, process)
     assert born.shape == (30,) and np.all(born > 0)
     s = NV.born_of_pool(process, out, out=str(tmp_path / "re.npz"))
     assert s["n_unusable"] == 0 and s["n_rel_above_1e-6"] == 0 and s["max_rel"] < 1e-12
+    assert s["sec_per_event"] > 0   # the MadLoop cost per point the BORN_OF_POOL line carries (loop_transfer_uudd)
     z = np.load(tmp_path / "re.npz")
     np.testing.assert_array_equal(z["born"], born)
     np.testing.assert_array_equal(z["stored"], pool[:, -1])

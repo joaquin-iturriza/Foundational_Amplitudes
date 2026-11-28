@@ -2,11 +2,10 @@
 
 Reads, on CC (a CPU job through site_python), the npz files scripts/job_vob_born.sh wrote (born_of_pool: per row the
 Born B, c0, the mass-scheme shift, the recomputed and the stored V) and its per-pool BORN_OF_POOL lines (seconds per
-event), the e+e- -> Z Z electroweak probe (tools/nlo_virtual_pipeline.py ee_ZZ_ew --generate: its pool, Born sidecar
-and log), and the squared-order lists of the u u~ -> d d~ MadLoop standalone. Per pool: rows, the share of V < 0,
+event), the VOB_PROBE entry of the same job (e+e- -> Z Z electroweak: its generated rows, Born sidecar and logs), and the squared-order lists of the u u~ -> d d~ MadLoop standalone. Per pool: rows, the share of V < 0,
 std ln|V/B| with the stored V and with the shift taken out (c0 alone), median V/B, seconds per MadLoop point.
 
-    python3 analysis/loop_transfer_uudd/vb_cost.py <vob job dir> <eeZZ probe dir> [--cached]
+    python3 analysis/loop_transfer_uudd/vb_cost.py <vob job dir> [--cached]
         -> analysis/loop_transfer_uudd/data/vb_cost.json; the last line printed is that JSON.
 """
 import json, os, sys
@@ -22,7 +21,7 @@ import glob, json, os, re, sys
 import numpy as np
 sys.path.insert(0, os.getcwd())
 import mg5_pipeline_final as mg
-vob, zz = sys.argv[1], sys.argv[2]
+vob = sys.argv[1]
 def stats(v, b, c0=None):
     r = v / b
     d = {"n": int(v.size), "frac_V_neg": float((v < 0).mean()), "std_ln_VB": float(np.log(np.abs(r)).std()),
@@ -41,18 +40,14 @@ for f in sorted(glob.glob(os.path.join(vob, "*.log"))):
         if l.startswith("BORN_OF_POOL "):
             s = json.loads(l.split(" ", 1)[1])
             out["sec_per_event"][s["pool"]] = s.get("sec_per_event")
-p = os.path.join(zz, "ee_ZZ_ew_nlo_probe.npy")
-if os.path.exists(p):
+for p in sorted(glob.glob(os.path.join(vob, "probe", "*_probe.npy"))):   # VOB_PROBE: an entry with no pool
     a = np.load(p); b = np.load(p[:-4] + ".born.npy")
-    out["pools"]["ee_ZZ_ew_probe"] = stats(a[:, -1], b)
-    for f in sorted(glob.glob(os.path.join(zz, "*.log"))):
-        for l in open(f):
-            m = re.search(r"MadLoop s/event=(\S+)", l)
-            if m: out["sec_per_event"]["ee_ZZ_ew_probe_generate"] = float(m.group(1))
-            if l.startswith("BORN_OF_POOL "):   # job B: same node, ee_ZZ's 500 rows and 500 u u~ -> d d~ val rows
-                b = json.loads(l.split(" ", 1)[1])
-                out["sec_per_event"]["jobB:" + b["pool"]] = b.get("sec_per_event")
-            if "[CERTIFY]" in l: out.setdefault("ee_ZZ_certify", []).append(l.strip())
+    out["pools"][os.path.basename(p)[:-4]] = stats(a[:, -1], b)
+for f in sorted(glob.glob(os.path.join(vob, "probe_*_gen.log")) + glob.glob(os.path.join(vob, "build_*.log"))):
+    for l in open(f):
+        m = re.search(r"MadLoop s/event=(\S+)", l)
+        if m: out["sec_per_event"][os.path.basename(f)[:-4]] = float(m.group(1))
+        if "[CERTIFY]" in l: out.setdefault("certify", []).append(os.path.basename(f) + ": " + l.strip())
 sa = glob.glob(os.path.join(mg.WORK_DIR, "uubar_ddbar_virt_standalone", "SubProcesses", "P0_*"))
 if sa:
     lines = []

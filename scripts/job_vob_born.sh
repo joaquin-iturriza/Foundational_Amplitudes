@@ -38,6 +38,19 @@ for p in "${PROCS[@]}"; do
 done
 for b in "${bpids[@]}"; do wait "$b" || { tail -n 30 "$OUT"/build_*.log; exit 1; }; done
 pids=()
+# VOB_PROBE="<entry>:<lo>-<hi>:<n>" (plan loop_transfer_uudd): a one-loop entry with no pool, built with the others
+# with the pool reads on this node (built, certified, n events generated), then
+# its rows re-read by born_of_pool, so its seconds per point come from the same code path as the pools'
+if [ -n "${VOB_PROBE:-}" ]; then
+  IFS=: read -r pe pw pn <<< "$VOB_PROBE"
+  ( vb=$(python -c "import mg5_pipeline_final as mg; print(mg.PROCESSES['$pe']['virt_base'])") &&
+    python -c "import datagen; datagen.ensure_virt_backend('$pe')" > "$OUT/build_$pe.log" 2>&1 &&
+    python tools/nlo_virtual_pipeline.py "$vb" --generate --n "$pn" --sqrts-min "${pw%-*}" --sqrts-max "${pw#*-}" \
+      --out "$OUT/probe/${pe}_probe.npy" > "$OUT/probe_${pe}_gen.log" 2>&1 &&
+    python tools/nlo_virtual_pipeline.py "$vb" --born-of "$OUT/probe/${pe}_probe.npy" --n 100000000 \
+      --out "$OUT/probe/${pe}_probe.npz" > "$OUT/probe_${pe}_born.log" 2>&1 ) &
+  pids+=($!)
+fi
 for s in "${SPECS[@]}"; do
   p="${s%%:*}"; w="${s#*:}"
   base=$(python -c "import mg5_pipeline_final as mg; print(mg.PROCESSES['$p']['virt_base'])") || exit 1
