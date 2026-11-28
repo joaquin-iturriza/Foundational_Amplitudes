@@ -44335,9 +44335,9 @@ entries:
     - 29
   owner:
     agent: ab16c1214d96bc505
-    state: working
+    state: stopped
     since: '2026-11-28T08:34:50+00:00'
-    state_at: '2026-11-28T08:34:58+00:00'
+    state_at: '2026-11-28T08:45:03+00:00'
   step_why:
     29:
       feeds: 'D564: does the Breit-Wigner factor in the target, at its own best HPs, beat part (c)''s best on held out without
