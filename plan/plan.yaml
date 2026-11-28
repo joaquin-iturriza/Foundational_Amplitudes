@@ -37742,6 +37742,15 @@ entries:
     text: '2026-11-27 D604: Asymptotic factor paragraph in |M|^2 (Eq. asym |M|^2 = e^Lbar (e^r + sum e^c D), e^Lbar geometric
       mean, e^sigma geometric std over training events (preprocess_per_dataset true -> _train_raw), log only in the loss sentence);
       draft 7ff715d; fresh reviewer FIX (loss sentence) then PASS.'
+  - at: '2026-11-28T19:40:27+00:00'
+    text: '2026-11-28 step 5(a): docs/results.tex par:loop_target_def (FA 31dc26dd1, census tool nlo_conventions.py --census
+      @48af92122). Stored one-loop QCD target V=(c0+delta)|M0|^2: c0 the finite Laurent coefficient of MadLoop''s UV-renormalised
+      2Re(M0*M1) in units alpha_s/2pi |M0|^2, (4pi)^eps/Gamma(1-eps) out, mu_R^2=s_hat, poles dropped (not I-operator subtracted;
+      the step''s ''IR-subtracted'' wording was wrong), alpha_s/2pi stripped, Born at fixed alpha_s 0.118 (running only in
+      alpha_s scans), on-shell masses. delta=C_F(3ln(s/m^2)+5) added with m the first massive final: hand-written table 7/16
+      (t 4, b 2 incl. ladder ee_bb_nlo at m_b=4.7, Z 1: uubar_Zg), catalog_v3 0 (D111), catalog_v4 159/267 all via W 51, Z
+      46, H 43, tau 19, none via a heavy quark. ee_dd_nlo carries no shift: sent to ladder_data_check''s owner. Fresh notes-editor
+      review running.'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
