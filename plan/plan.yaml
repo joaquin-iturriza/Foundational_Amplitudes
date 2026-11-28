@@ -57018,6 +57018,28 @@ entries:
       this cost or extends Suprio''s target'
     blocks: the GPU batch of the test (also held by D623 and by the design's third review); A2's KIT, catalog, H5 and t tbar
       cells; the disk layout and the readout tool keep moving
+    blocks_steps:
+    - 2
+  - ask: 'GPU budget: 845 GPU-h (about 907 with the likely searches), above 30 with no decision covering it. Joaquin, do I
+      run the preprocessing test once the critical-batch protocol is final (D623)? 602 runs: every target at each setting''s
+      working-point HPs with three seeds, a search only for a target that loses there; spread over CC, lxplus and Jean Zay
+      so it fits their disk, about 28 h. Suprio''s target now also runs on e+e- -> q qbar + n g (his formula on the outgoing
+      quarks); say if you want that out. Should it extend to processes without a q qbar line, and how? Until you say, those
+      do not run it.'
+    at: '2026-11-28T23:38:23+00:00'
+    searched: 'CLAUDE.md GPU budget (above 100 GPU-h needs his go); site decisions --project FA through D644 (none from D645
+      on): none sets a budget for this test or says how Suprio''s R extends beyond a q qbar line (his text backups/suprio_target/joaquin_2026-11-28.txt).
+      His messages read: 2026-11-28T21:58 (item 4 asks why so many hours, the cost question this redesign answers, not a go;
+      items 1 and 5: not to ask what has a correct answer, why the literal crossing is made; Suprio''s target text, q qbar
+      -> Z + n g only); 2026-11-28T19:09 (meeting notes: the test, no compute); 2026-11-14T04:31 (SciPost template); 2026-11-10T02:08
+      (upload); 2026-11-13T06:45 (draft sections); 2026-10-27T02:14 (figure text); 2026-09-30T02:14 (process split); 2026-09-30T14:48,
+      2026-10-02T08:24, 2026-10-10T01:38, 2026-10-10T02:08, 2026-10-10T16:48, 2026-10-15T01:13 (Jean Zay allowed, its issues;
+      no budget); 2026-10-04T19:25 (moving other sweeps); 2026-11-11T15:19 (submitter scripts); 2026-11-22T02:55 (status request);
+      2026-11-25T11:59 (critical batch plot); 2026-10-29T19:44 (working continuously); 2026-11-11T02:02 (WSL boot); 2026-11-12T19:07
+      (sizing another test); 2026-11-23T22:35 (seeds of another study); 2026-09-28T17:00 (another check''s steps); 2026-10-06T00:17
+      (transfer plan): none approves this cost or extends Suprio''s target beyond a q qbar line'
+    blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds; A2's catalog, H5, t tbar and
+      KIT fine-tune cells
     blocks_steps: &id005
     - 2
   step_why:
@@ -58272,26 +58294,25 @@ entries:
     files: experiment.py (_antenna_log, _physics_logF), data_mmap.py (features_key_doc, format_fingerprint), tests/test_antenna_target.py,
       tests/test_mmap_key.py, analysis/preproc_settle/cost_model.py, tools/kit_zoom.py, analysis/zng_uq/benchmark.py, analysis/kit_benchmark/data/kit_zoom.json
     written: '2026-11-28T23:03:48+00:00'
-  ask: 'GPU budget: 819 GPU-h above 30 with no decision covering it. Joaquin, do I run the redesigned preprocessing test once
-    the critical-batch protocol is final (D623)? 584 training runs of 0.25-4.9 GPU-h each, about 36 h at the 37 GPUs CC offers:
-    every target trained at each setting''s existing working-point HPs with three seeds, HPs searched only for a target that
-    loses there (12-54 GPU-h per such case). Also, Suprio''s radiation factor R is defined in his text only for q qbar ->
-    Z + n g: should his target extend to e+e- -> q qbar + n g (by crossing), the catalog''s all-gluon, four-quark and colourless
-    processes and tops, and how? Until you say, it runs on Z+ng only; everywhere adds 50 GPU-h.'
-  waiting_since: '2026-11-28T23:03:19+00:00'
-  searched: 'CLAUDE.md GPU budget (above 100 GPU-h needs his go); site decisions --project FA D623-D644: none sets a budget
-    for this test or says how Suprio''s R extends (his text, backups/suprio_target/joaquin_2026-11-28.txt, defines it for
-    q qbar -> Z + n g only). His messages sharing terms, read: 2026-11-28T21:58 (item 4 asks why 1,630 GPU-h, a question;
-    item 6 is the extrapolation study''s seeds; item 9 Fig. 19), 2026-11-28T19:09 (meeting notes: asks for the test, no compute),
-    2026-11-14T04:31 (SciPost template), 2026-11-10T02:08 (upload), 2026-11-16T20:00 (writing skill), 2026-10-09T00:15 (synthetic
-    data), 2026-11-06T04:28 (GPU hours vs width, no budget), 2026-11-10T09:22 (KIT raw inputs result), 2026-10-26T04:17 (small-D
-    fine-tune framing), 2026-10-04T15:33 (another protocol''s trials), 2026-11-24T00:34 and 2026-11-25T11:59 (critical batch
-    study), 2026-11-25T01:10 (the gate''s job time limits), 2026-11-20T02:29 (seeds of another study''s best trial), 2026-11-03T09:01
-    (slides), 2026-09-30T23:06 (off-factor sweeps of another study), 2026-10-01T01:32 (steering issue), 2026-11-23T22:35 (subagent
-    speed), 2026-09-28T17:00 (another check), 2026-10-06T00:17 (transfer study plan): none approves this cost or extends Suprio''s
-    target'
-  blocks: the GPU batch of the test (also held by D623 and by the design's third review); A2's KIT, catalog, H5 and t tbar
-    cells; the disk layout and the readout tool keep moving
+  ask: 'GPU budget: 845 GPU-h (about 907 with the likely searches), above 30 with no decision covering it. Joaquin, do I run
+    the preprocessing test once the critical-batch protocol is final (D623)? 602 runs: every target at each setting''s working-point
+    HPs with three seeds, a search only for a target that loses there; spread over CC, lxplus and Jean Zay so it fits their
+    disk, about 28 h. Suprio''s target now also runs on e+e- -> q qbar + n g (his formula on the outgoing quarks); say if
+    you want that out. Should it extend to processes without a q qbar line, and how? Until you say, those do not run it.'
+  waiting_since: '2026-11-28T23:38:23+00:00'
+  searched: 'CLAUDE.md GPU budget (above 100 GPU-h needs his go); site decisions --project FA through D644 (none from D645
+    on): none sets a budget for this test or says how Suprio''s R extends beyond a q qbar line (his text backups/suprio_target/joaquin_2026-11-28.txt).
+    His messages read: 2026-11-28T21:58 (item 4 asks why so many hours, the cost question this redesign answers, not a go;
+    items 1 and 5: not to ask what has a correct answer, why the literal crossing is made; Suprio''s target text, q qbar ->
+    Z + n g only); 2026-11-28T19:09 (meeting notes: the test, no compute); 2026-11-14T04:31 (SciPost template); 2026-11-10T02:08
+    (upload); 2026-11-13T06:45 (draft sections); 2026-10-27T02:14 (figure text); 2026-09-30T02:14 (process split); 2026-09-30T14:48,
+    2026-10-02T08:24, 2026-10-10T01:38, 2026-10-10T02:08, 2026-10-10T16:48, 2026-10-15T01:13 (Jean Zay allowed, its issues;
+    no budget); 2026-10-04T19:25 (moving other sweeps); 2026-11-11T15:19 (submitter scripts); 2026-11-22T02:55 (status request);
+    2026-11-25T11:59 (critical batch plot); 2026-10-29T19:44 (working continuously); 2026-11-11T02:02 (WSL boot); 2026-11-12T19:07
+    (sizing another test); 2026-11-23T22:35 (seeds of another study); 2026-09-28T17:00 (another check''s steps); 2026-10-06T00:17
+    (transfer plan): none approves this cost or extends Suprio''s target beyond a q qbar line'
+  blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds; A2's catalog, H5, t tbar and KIT
+    fine-tune cells
   blocks_steps: *id005
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
