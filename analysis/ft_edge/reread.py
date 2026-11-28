@@ -95,6 +95,29 @@ def one(rd, split):
                 mom.setdefault(rows.shape[1], np.full((len(t), rows.shape[1] - 1), np.nan, np.float32))[ok] = rows[:, :-1]
             rec.setdefault("pools", []).append([c, int(ok.sum())])
             rec["n_final"] = int(nf)
+    if not hit.any():
+        # a target derived from the pool's column (one-loop pools are stored, never composed: pool_row indexes the
+        # file): the candidate whose |M|^2 at pool_row, or that over its Born sidecar, is a constant multiple of the
+        # saved truth on every event
+        for c in candidates(rd, split):
+            a = np.load(c, mmap_mode="r")
+            if a.ndim != 2 or (a.shape[1] - 1) % 5 or a.shape[0] <= row.max():
+                continue
+            rows = np.asarray(a[row])
+            born = c[:-len(".npy")] + ".born.npy"
+            for how, v in (("col", rows[:, -1]),) + ((("col/born", rows[:, -1] / np.load(born)[row]),)
+                                                     if os.path.exists(born) else ()):
+                q = t / v
+                if np.all(np.isfinite(q)) and q.min() > 0 and q.max() / q.min() - 1 < 1e-5:
+                    x, y, nf = features(rows)
+                    sq[:], ym[:], hit[:] = x, y, True
+                    rec["pools"] = [[c, int(len(t)), how, float(np.median(q))]]
+                    rec["n_final"] = int(nf)
+                    if len(t) <= 20000:
+                        mom[rows.shape[1]] = rows[:, :-1].astype(np.float32)
+                    break
+            if hit.any():
+                break
     rec["matched"] = int(hit.sum())
     arr["sqrts"], arr["ymin"] = sq.astype(np.float32), ym.astype(np.float32)
     if len(mom) == 1:
