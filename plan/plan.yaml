@@ -56346,6 +56346,65 @@ entries:
       so the loss, preprocessing, HPO, lr and inherited-config checks do not apply. Searched: median, relative measure, Delta,
       delta_audit, delta_d10, seed spread, ladder_seeds, transfer_all, star_arms, rung_grid_new, ladder_nlo_hists in docs/results.tex,
       analysis/transfer/, site decisions D613-D638.'
+  - at: '2026-11-28T19:54:41+00:00'
+    question: 'Per probe of the transfer study (the twelve probes fine-tuned from the factor-off ee->uu pretraining against
+      scratch, fig:ladder_transfer_all and fig:ladder_transfer_loss_ee/qcd; the six star arms on their own probes against
+      ladder step 1 and scratch, and ee->dd from every arm, fig:star_arms; the four new probes from scratch, step 1 and the
+      64k ee->uu, fig:rung_grid_new), D=10^1..10^4 on the 8k grid: judged in the median of |ln(|M|^2_pred/|M|^2_true)| on
+      the test events (D627, D636, CLAUDE.md results rule), does fine-tuning gain beyond the seed spread? Eval-only CPU re-reads
+      of each cell''s existing best trial (REREAD of the original sweep designs), no training.'
+    prior: 'par:ladder_nlo_hists (D598): one-loop ee->dd/bb at D=10^4, median |Delta| and MSE rank 13 ladder arms only roughly
+      alike (Spearman 0.62/0.77), MSE dominated by the Z pole. The Delta plots (D42, D64) of the 8k grid at D=10^4 (delta_audit.json,
+      delta_medians.json: e.g. ee->bb 1-loop scratch 7.17e-4 against step 1 1.15e-4), and of the 32k grid at D=10^5 and 10^4.5
+      (delta_audit_d10.json, delta_d10_medians.json), the het retrains'' (delta_het_medians.json). fig:ladder_transfer_all
+      (MSE): ee->dd gains 1.8-19x, ud->ud 5.5-16x from 10^2.5, one-loop probes 1.4-9.3x, the other eight geometric means 0.93-1.7,
+      cells 0.27-8x. fig:ladder_seeds (tp2_calib seed 1/2 at each cell''s best HPs, seven probes); fig:ladder_ab (seeded_ab,
+      three seeds, ee->dd/nunu at 10^3, 10^4, uu->gg, ee->Za at 10^4: ee->dd at 10^4 spans 75x over three seeds); two independent
+      8-trial ee->nunu searches (tp2_scr, tp_scr) differ up to 5x per cell in MSE. New here: every D of the 8k grid, the transfer_all
+      fine-tune arm (never Delta-evaluated before), the star arms below 10^4, and the seed spread in the same measure.'
+    measure: 'Per cell (probe, arm, D): median over the 5000 test events of |ln(pred/true)| (primary; D636), with median |Delta|
+      and MSE(log|M|^2) beside, from preds_test.npz of tools/eval_delta.py at the cell''s best trial (cells.py / star_arms.py
+      selection, lowest val_loss_no_reg, best checkpoint, EMA weights as validated). Gain G = m_scratch / m_fine-tune (star
+      arms: m_step1/m_arm and m_scratch/m_arm). Figures: G against D per probe (as fig:ladder_transfer_all) with the seed
+      band; m against D per probe, scratch and fine-tune (as the loss figures); |ln| histograms per probe at each D; true
+      against predicted distributions with ratio panels of log10|M|^2, sqrt(s_hat) and cos(theta*) (|M|^2-weighted, as ladder_nlo_hists.py),
+      and the median |ln| in ten equal-count bins of the same variables (per-region error), scratch against fine-tune at D=10^2
+      and 10^4, read from the same preds files (pool_row into the test pool), no extra jobs. A cell whose rebuilt validation
+      MSE is off the recorded one by more than 1.2x is listed apart (precision mismatch) and not read.'
+    check: 'delta_medians.json at D=10^4: ee->bb 1-loop scratch 7.17e-4 against step 1 1.15e-4 (6.3x), ee->dd 1-loop 2.58e-4
+      against 1.54e-4: the relative measure separates arms on one probe; median |ln| equals median |Delta| to first order
+      where |Delta|<<1. CPU readout shown: CC CPU job 65069526-class run of tools/eval_delta.py at 106b4fc00 on runs/tp3_scrh_ee_ttbar_d2/trial_0015
+      wrote preds_test/val/train.npz in ~100 s and rebuilt the validation loss at 0.986x the recorded one (0.013544 against
+      0.013738).'
+    fixed: Every cell's trial, checkpoint, pool and test split as trained; the selection rules of cells.py (8k grid, extended
+      searches folded, ee->WW steered pool from 10^2.5) and star_arms.py (W-pole, EW-Sudakov arms and step 1 on their two
+      chosen points); fp32 CPU evaluation (D623 holds GPU jobs), evaluation batch 256 on CPU (forward-only, per-event outputs).
+    control: Scratch search on the same target (cells.ARM, equal prepd_std asserted), same D, same test events; for the star
+      arms ladder step 1 (the arm without its structure) and scratch.
+    seeds: 'One search per cell (seed 42). Noise of G per probe and D: s_seed(p,k) = max/min of m over the two fresh-seed
+      reruns at the best HPs (tp2_calib seed1/2: uu->gg, uu->Zg, ee->Za, ud->ud, uu->Zgg, uu->Zggg, ee->tt, every D); for
+      ee->dd and ee->nunu at 10^3, 10^4 max/min over the three factor-off seeded_ab seeds; s_search(k) = the ratio of the
+      two independent ee->nunu search bests (tp2_scr against tp_scr) at D_k, the best-against-best term (the search-selection
+      offset cancels in G, both sides being search bests). Band S(p,k) = max(s_seed(p,k), s_search(k)); where p has no seed
+      reruns at D_k (ee->WW, both one-loop probes, ee->dd and ee->nunu below 10^3, the star arms'' probes) s_seed is the median
+      over the seven probes at D_k, stated as an assumption. The fine-tune arm is assumed to share scratch''s spread (not
+      measured, stated).'
+    outcome: 'Cell: gain if G > S(p,k), loss if G < 1/S(p,k), within spread otherwise. Probe: gain if most of its cells are
+      gain and none loss; loss if most are loss and none gain; inconclusive otherwise. Yes (conclusive) for a probe read gain
+      or loss; if most probes are inconclusive, it feeds the meeting''s call to narrow to transfer to loops, extra legs and
+      phase space. Missing cells: ladder step 1 on the two chosen points of the W-pole and EW-Sudakov probes at D=10^1, 10^1.5,
+      10^2.5, 10^3, 10^3.5 (9 cells, checkpoints pruned; GPU rerun held by D623): there only arm over scratch is read, step
+      1 drawn where present. Layout: 468 runs (168 on CC incl. 75 copied from lxplus into runs_from_lxplus, 37 seeded_ab,
+      14 ee->nunu search bests; 299 on Jean Zay incl. 101 seed reruns, the cells whose checkpoints are only there and have
+      no Delta array), CPU jobs of 1 core (site run --job): CC 8 jobs of 21 runs, JZ 10 of 30, ~100 s per run measured on
+      CC, target 1 h per job (JZ CPU speed taken equal), time limit 2 h; disk ~1 MB of preds per run, ~0.5 GB in all, in each
+      site''s $SCRATCH.'
+    sources: S(p,k) <- the measured spread of fresh seeds at fixed HPs (tp2_calib seed1/2, seeded_ab seeds) and the measured
+      best-against-best ratio of two independent ee->nunu searches (docs/results.tex sec:ladder 'differ by up to 5x per cell');
+      1.2x reproduction tolerance <- the measured tf32off/recorded ratio of the 108 Jean Zay Delta evaluations (median 1.000,
+      98 within 1.2x); majority rule <- D627 entry question 'a conclusive transfer result per probe, beyond the seed spread';
+      D=10^2 and 10^4 for the kinematic figures <- the low and high ends where fig:ladder_transfer_all reads gains, D=10^4
+      also the D42/D64 Delta-plot setting
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
