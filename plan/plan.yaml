@@ -56282,6 +56282,18 @@ entries:
       five decades below; 1e-3 <- measured spread of this quantity: V/B on ee->uu has relative std 1.91e-12 (par:vob_pools),
       so 1e-3 is a loose bar; 5% above 200 GeV <- measured spread: the local test read of the bb/dd ratio is 1-2% off the
       prediction above 200 GeV'
+    passed_at: '2026-11-28T19:57:00+00:00'
+    reviewer: 'Re-check of the 19:54 design at ac480bd78. The job now builds ee_dd and ee_bb virt standalones (absent on CC,
+      confirmed by listing mg5amcnlo) via datagen.ensure_backends (ee_dd_nlo/ee_bb_nlo virt_base ee_dd/ee_bb), then runs six
+      born_of_pool subprocesses concurrently on 6 CPUs, 20 s apart; writes (standalones, Born sidecars, SCRATCH/zz_ldc) stated.
+      Rate <=3.4 ms/event from the pools'' own generation by the same evaluator, so 50k train events take ~3 min plus ~10
+      min of builds against a 1 h limit (4x the 0.25 h target). Per-pool npz files are read home by fetch. Check 2: on ladder_nlo_hists.npz,
+      4489/5000 test events matched (|dcos| 3.3e-16); median bb/dd 28.58 against 27.21 predicted (25-60 GeV) and 84.1 against
+      83.22 (500-1000), the ratio to prediction falling 1.059 to 1.011; dd cut at |cos|<0.9, bb to 0.99996. Check 3: deterministic,
+      no seeds. Thresholds: 1e-6 from 1.4e-11 (par:v4_loop_born_events), 1e-3 from relative std 1.91e-12 (par:vob_pools),
+      5% from the 1-2% off-prediction above 200 GeV. Searched: ladder_nlo_hists, ee_dd_nlo, ee_bb_nlo, born_of_pool/born-of,
+      v4_loop_born_events, loop_target_def, vob_pools, C_F(pi^2-8); ladder/bb_nlo/b b~ in site decisions. Not dry-run: the
+      readout path; a failure costs one CPU job.'
   targets:
   - batch: madloop_reread
     wall_h: 0.25
