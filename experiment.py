@@ -1686,7 +1686,8 @@ class AmplitudeExperiment(BaseExperiment):
                                ("target_physics_hybrid", False), ("target_physics_hybrid_blend", 0.0),
                                ("target_physics_s0", 289.0),
                                ("target_physics_dim_ref", "shat"), ("target_physics_couplings", None),
-                               ("target_physics_alpha_inv", 132.507), ("target_physics_iden", False)):
+                               ("target_physics_alpha_inv", 132.507), ("target_physics_iden", False),
+                               ("target_physics_antenna", False)):
                     # stats written before the key were fitted at its default
                     _a, _b = stats.get(_k, _d), self.cfg.data.get(_k, _d)
                     _same = (abs(float(_a) - float(_b)) < 1e-9 * max(1.0, abs(float(_a)))
@@ -2462,6 +2463,8 @@ class AmplitudeExperiment(BaseExperiment):
                                     bool(d_.get("target_physics_orders", False))]
                             assert not bool(d_.get("target_physics_iden", False)), \
                                 "data.level_file with data.target_physics_iden: the level files do not record it"
+                            assert not bool(d_.get("target_physics_antenna", False)), \
+                                "data.level_file with data.target_physics_antenna: the level files do not record it"
                             assert lt is not None and [lt[0], lt[3], lt[4], lt[8]] == want, \
                                 f"data.level_file {lp}: levels of target {lt}, the run's factor is {want}"
                         else:
@@ -2748,9 +2751,14 @@ class AmplitudeExperiment(BaseExperiment):
         n_eik, leik = 0, 0.0
         if bool(self.cfg.data.get("target_physics_eikonal", False)):
             n_eik, leik = self._eikonal_logS(name, mom_phys)
+        lant = self._antenna_log(name, mom_phys)
+        assert n_eik == 0 or not bool(self.cfg.data.get("target_physics_antenna", False)), \
+            "target_physics_antenna with target_physics_eikonal: the soft factors would be divided out twice"
         if lref is None:
             from physics_scales import qperp_logs
             assert n_eik == 0, "target_physics_dim_ref=qperp: the eikonal factor would count the emissions twice"
+            assert not bool(self.cfg.data.get("target_physics_antenna", False)), \
+                "target_physics_dim_ref=qperp: the antenna would count the emissions twice"
             # qperp_soft: the soft minimum over candidates (tau = data.target_physics_qperp_tau, default 0.3), no kink
             # where the minimising pair changes (2026-10-24, analysis/catalog_daniel/shape_learn.py)
             soft = float(self.cfg.data.get("target_physics_qperp_tau", 0.3)) if str(ref) == "qperp_soft" else None
@@ -2774,7 +2782,37 @@ class AmplitudeExperiment(BaseExperiment):
                 from physics_scales import hybrid_blend
                 lcp = lcp + hybrid_blend(mom_phys, self._phys_cp[name], _lam)
         # the eikonal factors carry mass dimension -2 each, so the dimension factor's power grows by one per factor
-        return -((4 - mom_phys.shape[1] + n_eik) * (lref - self._phys_ls0) + leik + lord + self._phys_logc[name]) + lcp + self._iden_log(name)
+        return -((4 - mom_phys.shape[1] + n_eik) * (lref - self._phys_ls0) + leik + lord + self._phys_logc[name]) + lcp + self._iden_log(name) - lant
+
+    def _antenna_log(self, name, mom_phys):
+        """data.target_physics_antenna (preproc_settle arm A2, Suprio's target, backups/suprio_target/joaquin_2026-11-28.txt):
+        per event log(N_c^(L + n_g) R), R = s_hat^(n+1) sum over the n! gluon orderings of 1/(s_{q g1} s_{g1 g2} ...
+        s_{gn qbar}), s_ij = 2|p_i.p_j|, L the quark lines and n_g = n the external gluons; the target subtracts it.
+        With dim_ref=shat, dim_only, orders and iden on, the target is his T' = log|M|^2 + (N-4) log s_hat - log K - log R.
+        His text defines R for one massless quark line plus gluons only: any other colour structure (all-gluon,
+        four-quark, colourless, a top) is refused until Joaquin decides how A2 extends to it. 0 when the option is off."""
+        if not bool(self.cfg.data.get("target_physics_antenna", False)):
+            return 0.0
+        import itertools
+        pdgs = getattr(self, "_slot_pdgs_by_name", {}).get(name)
+        if pdgs is None:
+            import mg5_pipeline_final as mg
+            pdgs = [int(x) for x in mg.PROCESSES[name]["pdg_ids"]]
+        assert len(pdgs) == mom_phys.shape[1], (name, pdgs, mom_phys.shape)
+        qs = [i for i, p in enumerate(pdgs) if 1 <= abs(p) <= 6]
+        gs = [i for i, p in enumerate(pdgs) if p == 21]
+        assert len(qs) == 2 and all(abs(pdgs[i]) <= 5 for i in qs) and gs, (
+            f"data.target_physics_antenna: {name} {pdgs} is not one massless quark line plus gluons, where Suprio's R "
+            f"is defined (backups/suprio_target/joaquin_2026-11-28.txt)")
+        out = np.full(mom_phys.shape[0], (1 + len(gs)) * np.log(3.0))
+        pp = mom_phys.astype(np.float64)
+        g = np.clip(2.0 * np.abs(np.einsum("npc,nqc->npq", pp * np.array([1.0, -1.0, -1.0, -1.0]), pp)), 1e-300, None)
+        q = pp[:, 0] + pp[:, 1]
+        ls = np.log(q[:, 0] ** 2 - (q[:, 1:] ** 2).sum(axis=1))
+        # log of the sum over orderings, each term a product of n+1 invariants divided into s_hat^(n+1)
+        terms = [ls * (len(gs) + 1) - sum(np.log(g[:, a, b]) for a, b in zip((qs[0],) + o, o + (qs[1],)))
+                 for o in itertools.permutations(gs)]
+        return out + np.logaddexp.reduce(np.stack(terms), axis=0)
 
     def _iden_log(self, name):
         """data.target_physics_iden (preproc_settle, D626): log of MadGraph's IDEN of `name`, the number of initial
@@ -3011,6 +3049,7 @@ class AmplitudeExperiment(BaseExperiment):
                 "target_physics_hybrid_blend": float(self.cfg.data.get("target_physics_hybrid_blend", 0.0)),
                 "target_physics_alpha_inv": float(self.cfg.data.get("target_physics_alpha_inv", 132.507)),
                 "target_physics_iden": bool(self.cfg.data.get("target_physics_iden", False)),
+                "target_physics_antenna": bool(self.cfg.data.get("target_physics_antenna", False)),
                 "dimensionless_inputs": bool(self.cfg.data.get("dimensionless_inputs", False)),
                 "dimless_mass_stats": getattr(self, "_dimless_mass_stats", None),
                 "target_physics_dim_ref": str(self.cfg.data.get("target_physics_dim_ref", "shat")),

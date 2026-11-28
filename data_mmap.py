@@ -71,7 +71,8 @@ def format_fingerprint():
     E = experiment.AmplitudeExperiment
     me = sys.modules[__name__]
     parts = [inspect.getsource(getattr(me, n)) for n in ("_build_base", "_build_features", "_alloc")]
-    parts += [inspect.getsource(f) for f in (E._boost_com, E._physics_logF, E._eikonal_logS, E._setup_offshell_masks)]
+    parts += [inspect.getsource(f) for f in (E._boost_com, E._physics_logF, E._eikonal_logS, E._antenna_log, E._iden_log,
+                                                E._setup_offshell_masks)]
     return hashlib.sha256("\n".join(parts).encode()).hexdigest()
 CHUNK = 1 << 22            # elements per streamed chunk (a multiple of the 8192-element reduction block)
 NP_BLOCK = 8192            # numpy's pairwise-sum block over a contiguous float reduction (NPY_BUFSIZE)
@@ -467,6 +468,7 @@ def features_key_doc(exp, names, want_offshell, sidecars):
                   orders_on, exp._target_orders_source() if orders_on else None]
                  # appended only when on, so every existing cache keeps its key
                  + (["iden"] if bool(cfg.data.get("target_physics_iden", False)) else [])
+                 + (["antenna"] if bool(cfg.data.get("target_physics_antenna", False)) else [])
                  if phys_on else None),
         "orders_in": _orders_inputs(exp, names) if orders_on else None,
         "offshell": ({
