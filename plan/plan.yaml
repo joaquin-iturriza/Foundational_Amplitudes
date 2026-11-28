@@ -58598,7 +58598,8 @@ entries:
       - 'PASS and go: submit at site pick''s width, record the target'
       - 'FIX: revise once, else dead end'
   step_waits:
-    '2': preproc_settle's target choice and critical_batch's finalized protocol (D623, D624), and Joaquin's answer
+    '2': preproc_settle's adopted target and critical_batch's protocol (the design is re-recorded on them, then reviewed,
+      then the GPU ask)
     '1': design-reviewer and repo-reviewer of the generation design and branch dancat_v4
   handoff:
     state: 'Step 1 collection done: finding + existing_cross.py @9beadd3ce (figs/existing_cross.png; median |log(pred/true)|
