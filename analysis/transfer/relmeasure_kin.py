@@ -4,8 +4,11 @@ with their momenta, read from tools/eval_delta.py's preds_test.npz (pool_row int
 |M|^2 at pool_row is the saved truth on every event, as ladder_nlo_hists.py finds it).
 
     python analysis/transfer/relmeasure_kin.py collect   # site reads (CC as a CPU job: call again to read) -> data/relmeasure_kin.npz
-(plot: the next step, figs/relm_kin_<probe>: true against predicted log10|M|^2, sqrt(s_hat), cos(theta*), and the
-median |ln(pred/true)| in ten equal-count bins of each)
+    python analysis/transfer/relmeasure_kin.py plot      # figs/relm_kin_dist_<probe>, figs/relm_kin_reg_<probe>
+dist: true against predicted log10|M|^2, and sqrt(s_hat), cos(theta*) weighted by true / predicted |M|^2, with the
+pred/true ratio under each (ps.true_pred_hist, as ladder_nlo_hists.py); reg: the median |ln(pred/true)| in ten
+equal-count bins of each of the three (per-region error). Four curves per panel: from scratch and fine-tuned at
+D_train = 10^2 and 10^4.
 """
 import base64, io, json, os, sys
 import numpy as np
@@ -74,5 +77,91 @@ def collect():
     np.savez_compressed(NPZ, **have)
 
 
+def kin(mom):
+    """sqrt(s_hat) = the invariant mass of the two incoming partons (rows 0, 1), and cos(theta*) = the angle of the
+    first outgoing particle (row 2) to incoming particle 0 in their centre-of-mass frame (boosted along the summed
+    incoming momentum: a hadronic pool's partons are not in it)."""
+    P = mom[:, 0] + mom[:, 1]
+    sq = np.sqrt(np.maximum(P[:, 0] ** 2 - (P[:, 1:] ** 2).sum(1), 0))
+    b = P[:, 1:] / P[:, :1]
+
+    def boost(p):
+        b2 = (b ** 2).sum(1, keepdims=True)
+        g = 1 / np.sqrt(1 - b2)
+        bp = (b * p[:, 1:]).sum(1, keepdims=True)
+        e = g * (p[:, :1] - bp)
+        x = p[:, 1:] + ((g - 1) * bp / np.where(b2 > 0, b2, 1) - g * p[:, :1]) * b
+        return np.concatenate([e, x], 1)
+    a, q = boost(mom[:, 0])[:, 1:], boost(mom[:, 2])[:, 1:]
+    return sq, (a * q).sum(1) / np.linalg.norm(a, axis=1) / np.linalg.norm(q, axis=1)
+
+
+def binned_median(v, x, nb=10):
+    """Median of x in nb equal-count bins of v: (bin centres, medians)."""
+    e = np.quantile(v, np.linspace(0, 1, nb + 1))
+    k = np.clip(np.digitize(v, e[1:-1]), 0, nb - 1)
+    return 0.5 * (e[1:] + e[:-1]), np.array([np.median(x[k == i]) for i in range(nb)])
+
+
+def plot():
+    import matplotlib.pyplot as plt
+    import plot_style as ps
+    from common.readers import split_pool
+    import transfer_relmeasure as T
+    z = np.load(NPZ)
+    LM = r"$\log_{10}|\mathcal{M}|^2$"
+    STY = {("scratch", 4): dict(color=ps.C.blue, linestyle="--"), ("scratch", 8): dict(color=ps.C.blue),
+           ("fine-tune", 4): dict(color=ps.C.vermillion, linestyle="--"), ("fine-tune", 8): dict(color=ps.C.vermillion)}
+    NAME = {"scratch": "from scratch", "fine-tune": "fine-tuned"}
+    for p in T.P12:
+        R = {}
+        for (g, q, a, k), c in T.CELLS.items():
+            if g != "transfer" or q != p or k not in KS or c is None:
+                continue
+            t = next((f"{s}__trial_{c['hp']:04d}" for s in (c["sweep"], c["sweep"] + "_002")
+                      if f"{s}__trial_{c['hp']:04d}/true" in z.files), None)
+            if t is None or not str(z[f"{t}/pool"]):
+                print(f"{p} {a} d{k}: no kinematics collected"); continue
+            pool = z[f"pool/{z[f'{t}/pool']}"]
+            mom = split_pool(pool[z[f"{t}/row"]], (pool.shape[1] - 1) // 5)[0]
+            tr, pr = z[f"{t}/true"].astype(np.float64), z[f"{t}/pred"].astype(np.float64)
+            sq, c_ = kin(mom)
+            R[a, k] = dict(true=tr, pred=pr, sqrts=sq, cos=c_, lm=np.log10(tr), ad=T.abs_ln(pr / tr - 1))
+        if not R:
+            continue
+        keys = [x for x in STY if x in R]
+        lab = lambda x: f"{NAME[x[0]]}, $D_{{\\rm train}}=10^{x[1] // 2}$"
+        fig, axs = ps.figure(2, 2); axs = axs.ravel()
+        r0 = R[keys[0]]
+        ql = [np.log10(np.where(R[x]["pred"] > 0, R[x]["pred"], np.nan)) for x in keys]
+        el = np.linspace(min([r0["lm"].min()] + [np.nanmin(v) for v in ql]), max([r0["lm"].max()] + [np.nanmax(v) for v in ql]), 41)
+        for ax, (v, xl, e) in zip(axs[:3], [("lm", LM, el),
+                                            ("sqrts", r"$\sqrt{\hat s}$ [GeV]", np.linspace(r0["sqrts"].min(), r0["sqrts"].max(), 41)),
+                                            ("cos", r"$\cos\theta^*$ (first outgoing to first incoming)", np.linspace(-1, 1, 41))]):
+            models = []
+            for x, lq in zip(keys, ql):
+                r = R[x]
+                if v == "lm":
+                    ht, hq = np.histogram(r["lm"], e)[0], np.histogram(lq[np.isfinite(lq)], e)[0]
+                else:
+                    ht, hq = np.histogram(r[v], e, weights=r["true"])[0], np.histogram(r[v], e, weights=r["pred"])[0]
+                models.append(dict(label=lab(x), edges=e, pred=hq, truth=ht, style=STY[x]))
+            ps.true_pred_hist(ax, models, xlabel=xl)
+            if v != "lm":
+                ax.set_ylabel(r"$\sum|\mathcal{M}|^2$ per bin")
+        ps.process_label(axs[0], T.LAB[p])
+        ps.legend_cell(axs[3], axs[0])
+        ps.save(fig, os.path.join(T.FIG, f"relm_kin_dist_{p}")); plt.close(fig)
+        fig, axs = ps.figure(2, 2); axs = axs.ravel()
+        for ax, (v, xl) in zip(axs[:3], [("lm", LM + " (true)"), ("sqrts", r"$\sqrt{\hat s}$ [GeV]"),
+                                          ("cos", r"$\cos\theta^*$ (first outgoing to first incoming)")]):
+            for x in keys:
+                ax.plot(*binned_median(R[x][v], R[x]["ad"]), marker="o", label=lab(x), **STY[x])
+            ax.set_yscale("log"); ax.set_xlabel(xl); ax.set_ylabel(T.YLAB)
+        ps.process_label(axs[0], T.LAB[p])
+        ps.legend_cell(axs[3], axs[0])
+        ps.save(fig, os.path.join(T.FIG, f"relm_kin_reg_{p}")); plt.close(fig)
+
+
 if __name__ == "__main__":
-    {"collect": collect}[sys.argv[1]]()
+    {"collect": collect, "plot": plot}[sys.argv[1]]()

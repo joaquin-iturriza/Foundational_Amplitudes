@@ -179,8 +179,10 @@ SAB = json.load(open(os.path.join(HERE, "seeded_ab.json")))
 
 
 def seed_m(name, rec):
+    # a rerun evaluated on its own site is keyed runs__<name>; one copied from lxplus to CC, runs_from_lxplus__<name>
+    key = next((f"{r}__{name}" for r in ("runs", "runs_from_lxplus") if f"{r}__{name}" in DELTA), f"runs__{name}")
     return None if rec is None else (lambda d: None if d is None else stats(d)["med_abs_ln"])(
-        delta_of(f"runs__{name}", rec, f"seed {name}"))
+        delta_of(key, rec, f"seed {name}"))
 
 
 SEEDS = {}   # (probe, k) -> [m of each fresh seed]
