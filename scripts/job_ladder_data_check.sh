@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=ladder_data_check
 #SBATCH --cpus-per-task=6
-#SBATCH --time=02:00:00
+#SBATCH --time=01:00:00
 #SBATCH --output=ladder_data_check_%j.out
 #SBATCH --error=ladder_data_check_%j.out
 #
