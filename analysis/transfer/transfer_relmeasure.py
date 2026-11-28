@@ -109,15 +109,19 @@ def cell_delta(b, cell):
 
 
 def abs_ln(delta):
-    """|ln|pred/true||; a sign-changing target (the EW one-loop probe) can give pred/true <= 0: its |ratio| is taken,
-    an exact 0 is inf (kept: the median is robust to it)."""
-    with np.errstate(divide="ignore"):
-        return np.abs(np.log(np.abs(1.0 + delta[np.isfinite(delta)].astype(np.float64))))
+    """|ln(pred/true)| per event. pred/true <= 0 (a wrong sign, possible on the sign-changing EW one-loop target) and a
+    non-finite Delta have no log ratio: both are scored inf, the worst error, never dropped, and counted by stats()."""
+    r = 1.0 + delta.astype(np.float64)
+    out = np.full(r.shape, np.inf)
+    ok = np.isfinite(r) & (r > 0)
+    out[ok] = np.abs(np.log(r[ok]))
+    return out
 
 
 def stats(delta):
-    a = abs_ln(delta)
-    return {"med_abs_ln": float(np.median(a)), "med_abs_delta": float(np.median(np.abs(delta)))}
+    r = 1.0 + delta.astype(np.float64)
+    return {"med_abs_ln": float(np.median(abs_ln(delta))), "med_abs_delta": float(np.median(np.where(np.isfinite(r), np.abs(r - 1), np.inf))),
+            "frac_wrong_sign": float(np.mean(np.isfinite(r) & (r <= 0))), "n_nonfinite": int((~np.isfinite(r)).sum())}
 
 
 def scr_names(p, k, steered=True):
@@ -221,6 +225,14 @@ OUT = {"seed_spread": {f"{p} d{k}": v for (p, k), v in sorted(S_SEED.items())},
        "search_spread": {f"d{k}": v for k, v in S_SEARCH.items()}, "probes": {}, "skipped": SKIPPED}
 
 
+def flags(name, k):
+    """The wrong-sign share and non-finite count of the cells behind one gain, printed where any is non-zero."""
+    p = name.split()[0]
+    bad = [f"{a}:{100 * c['frac_wrong_sign']:.2g}% wrong sign, {c['n_nonfinite']} non-finite"
+           for (g, q, a, kk), c in CELLS.items() if q == p and kk == k and c and (c["frac_wrong_sign"] or c["n_nonfinite"])]
+    return f" [{'; '.join(sorted(set(bad)))}]" if bad else ""
+
+
 def read(name, cells):
     """cells: [(k, num, den)] -> gains, the band per cell, the verdict; printed."""
     gs, rows = [], []
@@ -232,7 +244,7 @@ def read(name, cells):
         G = num / den
         if s is not None:
             gs.append((G, s))
-        rows.append(f"d{k}: G={G:.2f} S={s:.2f}{'' if own else '*'}" if s else f"d{k}: G={G:.2f} S=?")
+        rows.append((f"d{k}: G={G:.2f} S={s:.2f}{'' if own else '*'}" if s else f"d{k}: G={G:.2f} S=?") + flags(name, k))
     v, cl = verdict(gs)
     gm = float(np.exp(np.mean([np.log(G) for G, _ in gs]))) if gs else None
     print(f"{name:34s} {v:12s} geomean G {gm if gm is None else round(gm, 2)} | " + "  ".join(rows))
@@ -262,7 +274,8 @@ json.dump(OUT, open(os.path.join(HERE, "relmeasure_cells.json"), "w"), indent=1)
 
 # ---- figures ------------------------------------------------------------------------------------------------------
 def logaxes(ax, ylabel):
-    ax.set_xscale("log"); ax.set_yscale("log")
+    if ax.has_data():   # shortcut: a panel with no cell evaluated yet stays linear, until the evaluations are in
+        ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(ylabel)
 
 
