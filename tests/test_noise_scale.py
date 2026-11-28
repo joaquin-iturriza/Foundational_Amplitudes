@@ -265,3 +265,78 @@ def test_dl_losses_share_the_rng_state():
     b = BaseExperiment._noise_dl_losses(exp, None, 4, seed=17)
     assert a == b and len(set(a)) == 4
     assert torch.equal(torch.random.get_rng_state(), before)
+
+
+def test_precond_map_is_the_optimizer_metric():
+    # Muon matrices (wide and tall): P applied to the momentum M is newton_schulz(M) x lr x muon_scale; AdamW
+    # parameters: P g = g lr / (sqrt(v_hat) + eps), i.e. _update_map's AdamW part
+    from optim.muon import MuonAdamW, newton_schulz, muon_scale
+    torch.manual_seed(7)
+    Ww = torch.nn.Parameter(torch.randn(4, 7, dtype=torch.float64))
+    Wt = torch.nn.Parameter(torch.randn(7, 4, dtype=torch.float64))
+    bvec = torch.nn.Parameter(torch.randn(4, dtype=torch.float64))
+    opt = MuonAdamW([Ww, Wt, bvec], lr=0.01, momentum=0.9, nesterov=True, muon_weight_decay=0.0, mup=False,
+                    muon_filter=lambda p: p.ndim == 2)
+    exp = SimpleNamespace(optimizer=opt, model=torch.nn.Module(),
+                          cfg=OmegaConf.create({"training": {"clip_grad_norm": None, "clip_grad_value": None}}))
+    sets = {"muon": [Ww, Wt], "adamw": [bvec]}
+    loss = lambda: (Ww.square().sum() + (Wt @ torch.arange(4.0, dtype=torch.float64)).square().sum()
+                    + (bvec * torch.arange(4.0, dtype=torch.float64)).square().sum())
+    assert BaseExperiment._precond_state(exp, sets) is None        # no optimizer state yet
+    for _ in range(3):
+        opt.zero_grad(); loss().backward(); opt.step()
+    st = BaseExperiment._precond_state(exp, sets)
+    M = [opt.state[p]["momentum_buffer"].double() for p in (Ww, Wt)]
+    PM = BaseExperiment._precond_map(exp, M + [torch.zeros_like(bvec)], sets, st)
+    for p, m, pm in zip((Ww, Wt), M, PM):
+        want = newton_schulz(m, 5).double() * (0.01 * muon_scale(p, 0.2, False))
+        assert torch.allclose(pm, want, rtol=1e-4, atol=1e-8), (pm, want)
+    opt.zero_grad(); loss().backward()
+    g = [Ww.grad.clone(), Wt.grad.clone(), bvec.grad.clone()]
+    u = BaseExperiment._update_map(exp, g, sets)
+    assert torch.allclose(BaseExperiment._precond_map(exp, g, sets, st)[2], u[2])
+
+
+def test_precond_terms_known_answer():
+    # per-example gradient G + xi, xi ~ N(0, diag sigma^2), metric P = diag(w): with b examples per gradient and K
+    # gradients, noise_scale_terms of the P terms gives tr(P Sigma) = sum w sigma^2 and G.P G = sum w G^2
+    import math
+    torch.manual_seed(8)
+    D, b, K, reps = 100, 16, 8, 400
+    G = torch.cat([torch.full((5,), 1.0), torch.full((D - 5,), 0.3)]).double()
+    sig = torch.linspace(0.5, 2.0, D, dtype=torch.float64)
+    w = torch.linspace(0.1, 10.0, D, dtype=torch.float64)
+    x = torch.nn.Parameter(torch.zeros(D, dtype=torch.float64))
+    sets = {"all": [x]}
+    exp = SimpleNamespace(_precond_map=lambda gs, s, st: [g * w for g in gs])
+    S = G2 = 0.0
+    for _ in range(reps):
+        per = [[G + sig * torch.randn(D, dtype=torch.float64) / math.sqrt(b)] for _ in range(K)]
+        r = BaseExperiment._precond_terms(exp, per, sets, None)
+        s_, g_ = noise_scale_terms(r["all_P_g2_small"], r["all_P_g2_big"], b, K * b)
+        S, G2 = S + s_ / reps, G2 + g_ / reps
+    assert abs(S / float((w * sig ** 2).sum()) - 1) < 0.05, S
+    assert abs(G2 / float((w * G ** 2).sum()) - 1) < 0.05, G2
+
+
+def test_curvature_reads_prefix_and_sign():
+    # the curvature read: dL at +h and -h along a linear map, keys under the prefix; on a quadratic
+    # L = 1/2 sum hh (w - w*)^2 the symmetric pair gives -(dL(h) + dL(-h)) / (2 h^2) = 1/2 u.H u exactly
+    torch.manual_seed(9)
+    D, K, h = 20, 4, 0.1
+    hh = torch.linspace(0.5, 2.0, D, dtype=torch.float64)
+    w_star = torch.randn(D, dtype=torch.float64)
+    w = torch.nn.Parameter(w_star + torch.randn(D, dtype=torch.float64))
+    sets = {"all": [w]}
+    L = lambda: [float(0.5 * (hh * (w.detach() - w_star).square()).sum())] * K
+    per = [[hh * (w.detach() - w_star) + 0.1 * torch.randn(D, dtype=torch.float64)] for _ in range(K)]
+    exp = SimpleNamespace(_update_map=None)
+    rec = BaseExperiment._noise_update(exp, per, sets, 8, dl=(L(), L), scales=(h, -h),
+                                       umap=lambda g, s: [0.3 * x for x in g], prefix="P_")
+    assert set(rec) == {"P_all_A_b8", "P_all_A_b16", f"P_dL_s{h:g}_b8", f"P_dL_s{-h:g}_b8",
+                        f"P_dL_s{h:g}_b16", f"P_dL_s{-h:g}_b16"}, rec.keys()
+    for m in (1, 2):
+        u = [0.3 * sum(per[j][0] for j in range(i * m, (i + 1) * m)) / m for i in range(K // m)]
+        want = sum(float(0.5 * (hh * x.square()).sum()) for x in u) / len(u)
+        got = -(rec[f"P_dL_s{h:g}_b{8 * m}"] + rec[f"P_dL_s{-h:g}_b{8 * m}"]) / (2 * h * h)
+        assert abs(got / want - 1) < 1e-6, (m, got, want)
