@@ -56119,3 +56119,42 @@ entries:
     paths: []
   dead_ends: []
   asks: []
+- id: catalog_case
+  title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
+  question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
+    content, to more legs, to one loop, in phase space toward the hard regions, and at the high-precision end that saves data
+    for cross sections), does pretraining on our catalog_v4 give a clear improvement over pretraining on Daniel''s catalog
+    (arXiv:2606.23791''s MadGraph-default catalogue, the continuity choice) that makes the switch worth it (D629), on a test
+    both camps accept: Daniel''s own ''interpolation'' held-out split (which tests whether the network understands relations
+    between particles; expected to favour the quantum-number embedding over pIDs) and our held-out probes, each pretraining
+    at its own searched HPs around the working points, several seeds (D633), read in median |Delta|, delta plots and kinematic
+    distributions (D613), zero-shot and after fine-tuning?'
+  status: running
+  quotes:
+  - said_at: '2026-11-28T19:09:37.356000+00:00'
+    text: I do believe that his dataset is too narrow and not useful for the use cases we care about, but we should design
+      a test that properly shows that for the types of extrapolations that we expect from a foundational model, our catalog
+      shows a clear improvement that makes the switch worth it.
+    decision: D629
+    covers:
+    - catalog_case (our catalog against Daniel's on foundation-model extrapolations)
+  decisions:
+  - D629
+  next: 'CPU first: collect what exists on both sides: dan_zeroshot_v4 (catalog_v4 trial 1262 zero-shot on Daniel''s held-out
+    split), llm_compare (LLoCa on Daniel''s catalogue: part (a) DyHPO, (c) our setup; Suprio''s LLM 0.321 seen / 0.721 held
+    out), sec:catv2-census and sec:catalog (catalog_v3 moved off Daniel''s catalog by D114; 96 of Daniel''s 149 held-out processes
+    are exact relabels of trained ones), par:v4_* held-out reads. Then the design: the same network and target, pretrained
+    on Daniel''s catalog and on catalog_v4 at matched compute, scored on (i) Daniel''s held-out split with relabels separated
+    from new processes, (ii) our held-out probes and hard-region strata, (iii) fine-tunes at small D on held-out targets (pp,
+    e+e-, one loop), both embeddings (pIDs and quantum numbers) as a crossed factor so qn_embedding shares the runs; GPU-h
+    estimate to Joaquin. Waits on preproc_settle''s target choice and critical_batch''s batch; runs in parallel with qn_embedding
+    (shared arms).'
+  done_when: null
+  notes_ref: null
+  match: catcase_*
+  evidence:
+    runs: []
+    commit: null
+    paths: []
+  dead_ends: []
+  asks: []
