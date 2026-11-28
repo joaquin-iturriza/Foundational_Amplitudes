@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""Remove the mass-scheme shift from stored one-loop pools (D111 on every pool; plan ladder_data_check).
+
+Pools generated before the fix store (c0 + delta) x Born [x alpha_s/2pi with a prefactor], delta = C_F(3 ln(s/m^2)+5)
+with m = nlo_virtual_pipeline.stored_shift_mass of the entry. The corrected pool stores stored - delta x Born [x the
+same factor]: MadLoop's own c0 x Born, what the generator writes now.
+
+    inventory                 every pool on this site (DATA_DIR and the train cache) of an entry that stored the shift:
+                              one UNSHIFT_INV JSON line (path, rows, prefactor, sidecar state, corrected or not)
+    run --part K --of N       on a site, the K-th of N shares of the inventory's uncorrected pools: build the entry's
+                              MadLoop standalone, write the Born sidecar where none matches (born_of_pool with the
+                              shift the pool stores: every row must reproduce to 1e-6), correct the pool, re-evaluate
+                              N_CHECK rows of the corrected pool with the fixed evaluator (no shift) against it; the
+                              original is kept beside as <pool>.shifted until that check passes, then deleted; one
+                              manifest line per pool in $SCRATCH/zz_unshift/manifest_<K>.jsonl
+"""
+import argparse, glob, hashlib, json, os, subprocess, sys, time
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+for p in (ROOT, HERE):
+    if p not in sys.path:
+        sys.path.insert(0, p)
+
+N_CHECK, TOL = 200, 1e-6     # TOL: par:v4_loop_born_events, re-evaluation reproduces to 1.4e-11
+
+
+def _shifted_entries():
+    import mg5_pipeline_final as mg
+    import nlo_virtual_pipeline as nv
+    out = {}
+    for name, cfg in mg.PROCESSES.items():
+        vb = cfg.get("virt_base")
+        if cfg.get("kind") == "virt" and vb in nv.VIRT_PROCESSES:
+            m = nv.stored_shift_mass(nv.VIRT_PROCESSES[vb])
+            if m > 0:
+                out[name] = (vb, m)
+    return out
+
+
+def _roots():
+    import siteconf, datagen
+    return [siteconf.DATA_DIR, datagen.train_cache_dir()]
+
+
+def _sidecar_ok(pool):
+    from keyed_aug import pool_identity
+    from nlo_virtual_pipeline import born_path
+    b = born_path(pool)
+    if not (os.path.exists(b) and os.path.exists(b + ".json")):
+        return False
+    rec = json.load(open(b + ".json"))
+    return rec.get("pool_identity") == pool_identity(pool)
+
+
+def inventory():
+    ent = _shifted_entries()
+    rows, seen = [], set()
+    for root in _roots():
+        for side in glob.glob(os.path.join(root, "**", "*.recipe.json"), recursive=True):
+            pool = side[:-len(".recipe.json")]
+            if not pool.endswith(".npy") or not os.path.exists(pool) or os.path.realpath(pool) in seen:
+                continue
+            try:
+                r = json.load(open(side))
+            except (OSError, ValueError):
+                continue
+            if r.get("process") not in ent:
+                continue
+            seen.add(os.path.realpath(pool))
+            n = int(np.load(pool, mmap_mode="r").shape[0])
+            rows.append({"pool": pool, "process": r["process"], "virt_base": ent[r["process"]][0],
+                         "m": ent[r["process"]][1], "rows": n, "role": r.get("role"),
+                         "prefactor": bool(r.get("alphas_prefactor")), "alphas_mz": float(r.get("alphas_mz", 0.118)),
+                         "derived": bool(r.get("derived_from")), "corrected": r.get("mass_shift") == "none",
+                         "sidecar": _sidecar_ok(pool), "bytes": os.path.getsize(pool)})
+    return rows
+
+
+def _factor(sq, pre, amz):
+    import mg5_pipeline_final as mg
+    return mg.compute_alphas(sq, alphas_mz=amz) / (2 * np.pi) if pre else np.ones_like(sq)
+
+
+def _born_of(vb, pool, out, **kw):
+    a = [sys.executable, os.path.join(HERE, "nlo_virtual_pipeline.py"), vb, "--born-of", pool, "--out", out]
+    if kw.get("n"):
+        a += ["--n", str(kw["n"]), "--seed", "0"]
+    else:
+        a += ["--n", str(10 ** 12)]
+    if kw.get("stored_shift"):
+        a.append("--stored-shift")
+    if kw.get("pre"):
+        a.append("--alphas-prefactor")
+    if abs(kw.get("amz", 0.118) - 0.118) > 1e-12:
+        a += ["--alphas-mz", str(kw["amz"])]
+    r = subprocess.run(a, capture_output=True, text=True)
+    line = [l for l in r.stdout.splitlines() if l.startswith("BORN_OF_POOL ")]
+    if r.returncode or not line:
+        raise RuntimeError(f"born_of rc {r.returncode}: {(r.stderr or r.stdout)[-800:]}")
+    return json.loads(line[-1][len("BORN_OF_POOL "):])
+
+
+def _sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for c in iter(lambda: f.read(1 << 22), b""):
+            h.update(c)
+    return h.hexdigest()
+
+
+def unshift(d, born, m, pre, amz):
+    """(the pool with its target column corrected, the median share |delta x Born x f / stored| removed)."""
+    import nlo_conventions as C
+    p = d[:, :8].reshape(-1, 2, 4).sum(1)
+    s = p[:, 0] ** 2 - (p[:, 1:] ** 2).sum(1)          # nlo_madloop.evaluate's s, from the incoming pair
+    add = C.CF * (3.0 * np.log(s / m ** 2) + 5.0) * born * _factor(np.sqrt(s), pre, amz)
+    new = np.array(d, dtype=np.float64, copy=True)
+    new[:, -1] = d[:, -1] - add
+    return new, float(np.median(np.abs(add / d[:, -1])))
+
+
+def correct(e, workdir):
+    """One pool: sidecar, correction, check; returns its manifest record."""
+    import mg5_pipeline_final as mg
+    from keyed_aug import pool_identity
+    from nlo_virtual_pipeline import born_path
+    pool, vb, m = e["pool"], e["virt_base"], e["m"]
+    rec = {"pool": pool, "process": e["process"], "m": m, "t0": time.time()}
+    tag = os.path.join(workdir, os.path.basename(pool)[:-len(".npy")])
+    if not _sidecar_ok(pool):
+        s = _born_of(vb, pool, tag + ".full.npz", stored_shift=True, pre=e["prefactor"], amz=e["alphas_mz"])
+        rec["reproduce"] = {k: s.get(k) for k in ("n_unusable", "max_rel", "n_rel_above_1e-6")}
+        if not s.get("sidecar"):
+            rec["status"] = "no_sidecar"      # the stored pool does not reproduce: left as it is, traced by hand
+            return rec
+    d = np.load(pool)
+    born = np.load(born_path(pool))
+    assert born.shape == (d.shape[0],), (born.shape, d.shape)
+    new, share = unshift(d, born, m, e["prefactor"], e["alphas_mz"])
+    rec.update(sha_shifted=_sha(pool), n=int(d.shape[0]), median_shift_share=share)
+    side = pool + ".recipe.json"
+    r = json.load(open(side))
+    # the sidecar's recipe must give its own id back, or the new id written below would not be the generator's
+    assert mg.recipe_id(r) == r["recipe_id"], f"{side}: recipe_id does not recompute"
+    orig = pool + ".shifted"
+    os.replace(pool, orig)
+    tmp = pool + ".tmp.npy"
+    np.save(tmp, new)
+    os.replace(tmp, pool)
+    r["mass_shift"] = "none"
+    r["recipe_id"] = mg.recipe_id(r)
+    if isinstance(r.get("provenance"), dict):
+        r["provenance"]["unshifted"] = {"by": "tools/unshift_pools.py", "m": m, "sha256_shifted": rec["sha_shifted"],
+                                        "date": time.strftime("%Y-%m-%d")}
+    json.dump(r, open(side + ".tmp", "w"), indent=1)
+    os.replace(side + ".tmp", side)
+    json.dump({"pool_identity": pool_identity(pool), "n_rows": int(d.shape[0])}, open(born_path(pool) + ".json", "w"))
+    rec["recipe_id"] = r["recipe_id"]
+    c = _born_of(vb, pool, tag + ".check.npz", n=N_CHECK, pre=e["prefactor"], amz=e["alphas_mz"])
+    rec["check"] = {k: c.get(k) for k in ("n_evaluated", "n_unusable", "max_rel", "n_rel_above_1e-6")}
+    if c["n_unusable"] == 0 and c["n_rel_above_1e-6"] == 0:
+        os.remove(orig)
+        rec["status"] = "corrected"
+    else:
+        rec["status"] = "check_failed"        # corrected pool kept beside its original (.shifted) for tracing
+    rec["wall_s"] = time.time() - rec.pop("t0")
+    return rec
+
+
+def run(part, of, workers):
+    import datagen
+    from concurrent.futures import ThreadPoolExecutor
+    todo = sorted((e for e in inventory() if not e["corrected"]), key=lambda e: e["pool"])[part::of]
+    workdir = os.path.join(os.environ["SCRATCH"], "zz_unshift")
+    os.makedirs(workdir, exist_ok=True)
+    print(f"UNSHIFT part {part}/{of}: {len(todo)} pools", flush=True)
+    datagen.ensure_backends(sorted({e["process"] for e in todo}), workers=workers)
+    man = os.path.join(workdir, f"manifest_{part}.jsonl")
+    by_base = {}
+    for e in todo:
+        by_base.setdefault(e["virt_base"], []).append(e)
+
+    def one_base(es):
+        # one standalone at a time per base (each born_of start rewrites its param card, restore_stale_card)
+        out = []
+        for e in es:
+            try:
+                out.append(correct(e, workdir))
+            except Exception as x:   # one pool's failure is reported, the others go on
+                out.append({"pool": e["pool"], "status": "error", "error": repr(x)[-800:]})
+            with open(man, "a") as fh:
+                fh.write(json.dumps(out[-1]) + "\n")
+            print("UNSHIFT_POOL " + json.dumps(out[-1]), flush=True)
+        return out
+
+    with ThreadPoolExecutor(workers) as ex:
+        res = [r for rs in ex.map(one_base, by_base.values()) for r in rs]
+    print("UNSHIFT_DONE " + json.dumps({k: sum(r["status"] == k for r in res)
+                                        for k in ("corrected", "no_sidecar", "check_failed", "error")}), flush=True)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("inventory")
+    r = sub.add_parser("run")
+    r.add_argument("--part", type=int, default=0)
+    r.add_argument("--of", type=int, default=1)
+    r.add_argument("--workers", type=int, default=int(os.environ.get("SLURM_CPUS_PER_TASK", "4")))
+    A = ap.parse_args()
+    if A.cmd == "inventory":
+        inv = inventory()
+        print("UNSHIFT_INV " + json.dumps(inv), flush=True)
+    else:
+        run(A.part, A.of, A.workers)

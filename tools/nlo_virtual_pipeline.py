@@ -11,10 +11,10 @@ Mirrors the LO pipeline (mg5_pipeline_final.py) but for the one-loop virtual:
   generate_virt_dataset(proc..) -> 21-col virt_e4 dataset by phase-space sampling
 
 Amplitude column stored (matches the existing *_nlo_virt_e4.npy semantics):
-    virt_e4 = ( c0 + mass_scheme_shift ) * born_MG
-            = finite_MG / (alpha_s/2pi) + shift * born_MG
+    virt_e4 = c0 * born_MG   (pools before the D111 fix: (c0 + mass_scheme_shift) * born_MG)
+            = finite_MG / (alpha_s/2pi)
 i.e. the absolute one-loop finite part (NO alpha_s prefactor), MadGraph couplings,
-with the heavy-quark pole->references mass-scheme shift applied for massive finals.
+MadLoop's own finite part, no mass-scheme shift on any leg (D111; stored_shift_mass for older pools).
 
 Reuses mg5_pipeline_final for: RAMBO sampler, alpha_s, MG5_BIN/WORK_DIR.
 CPU-only (login-node safe). Build is a one-time cost per process.
@@ -536,16 +536,23 @@ def pole_certify(process, n=100, seed=7):
 
 
 def scheme_shift_mass(cfg):
-    """The heavy mass m of the mass-scheme shift C_F(3 ln(s/m^2) + 5) that virt_evaluator's evaluate_point adds to c0
-    for this VIRT_PROCESSES entry (with mass_shift on), 0 where it adds none: catalog_v3 (_v3), loop-induced and
-    electroweak entries never shift; otherwise m is the first massive final of any kind (a W, Z, H or tau too)."""
+    """The mass m of the mass-scheme shift C_F(3 ln(s/m^2) + 5) that virt_evaluator adds to c0: 0 for every entry.
+    Every one-loop pool stores MadLoop's own finite part, no shift on any leg (D111, extended to every pool); pools
+    generated before this stored the shift by stored_shift_mass's rule and are corrected from their Born sidecars."""
+    return 0.0
+
+
+def stored_shift_mass(cfg):
+    """The m of the shift C_F(3 ln(s/m^2) + 5) that pools of this entry generated before the D111 fix carry (their
+    stored target is (c0 + shift) * Born): 0 for catalog_v3 (_v3), loop-induced, electroweak and no_shift entries,
+    otherwise the first massive final of any kind (a W, Z, H or tau too). Read only to correct those pools."""
     # no_shift: MadLoop's own finite part (D111), kit_benchmark's one-loop top pairs, in the KIT target's convention
     if cfg.get("_v3") or cfg.get("loopind") or cfg.get("ew") or cfg.get("no_shift"):
         return 0.0
     return next((m for m in cfg["m_finals"] if m and m > 0), 0.0)
 
 
-def virt_evaluator(process, mass_shift=True, alphas_mz=0.118, alphas_prefactor=False):
+def virt_evaluator(process, mass_shift=True, alphas_mz=0.118, alphas_prefactor=False, stored_shift=False):
     """The one-loop point evaluator generate_virt_dataset stores its target with, shared with born_of_pool so a pool's
     events are re-evaluated by the same code. Loads the process's MadLoop module (chdir into its P0 directory).
     Returns (evaluate_point, balanced, last, info): evaluate_point(mom_rows, sqrts) -> (stored value, usable) for one
@@ -565,7 +572,8 @@ def virt_evaluator(process, mass_shift=True, alphas_mz=0.118, alphas_prefactor=F
     # correct and simpler"). The line above takes the first massive final of any kind (a W, Z, H or tau too); it
     # shaped catalog_v2's one-loop pools.
     v3 = bool(cfg.get("_v3"))
-    m_shift = scheme_shift_mass(cfg)   # the shift's m (0 for _v3: no shift)
+    # 0: no shift on any entry (D111); stored_shift: the rule of pools generated before the fix, to re-evaluate them
+    m_shift = stored_shift_mass(cfg) if stored_shift else scheme_shift_mass(cfg)
 
     sa = virt_standalone_dir(process)
     restore_stale_card(os.path.join(sa, "Cards", "param_card.dat"))
@@ -731,7 +739,7 @@ def born_path(pool_file):
 
 
 def born_of_pool(process, pool_file, n_events=None, seed=0, out=None, alphas_mz=0.118, alphas_prefactor=False,
-                 mass_shift=True):
+                 mass_shift=True, stored_shift=False):
     """Re-evaluate an existing one-loop pool's events with the evaluator that generated it (virt_evaluator) and return
     per event MadLoop's Born, c0 and the mass-scheme shift, with the stored target recomputed from them, so the
     Born-relative target log|c0 + shift| (par:v4_loop_born) is available on pools generated before the Born was kept.
@@ -740,7 +748,8 @@ def born_of_pool(process, pool_file, n_events=None, seed=0, out=None, alphas_mz=
     point its stability rescue treats differently shows here). Writes an npz (out) with idx, born, c0, shift, value,
     stored, rc_ok; with every row evaluated, also the row-aligned sidecar born_path(pool_file). The pool is not
     modified. alphas_mz / alphas_prefactor / mass_shift as the pool was generated (datagen passes the first two only
-    with a prefactor; the default is the stripped virtual at 0.118 with the shift rule of the entry)."""
+    with a prefactor; the default is the stripped virtual at 0.118 with no shift; stored_shift: a pool generated
+    before the D111 fix, re-evaluated with the shift it stores, stored_shift_mass)."""
     cfg = VIRT_PROCESSES[process]
     npart = len(cfg["pdg_ids"])
     d = np.load(pool_file, mmap_mode="r")
@@ -748,7 +757,8 @@ def born_of_pool(process, pool_file, n_events=None, seed=0, out=None, alphas_mz=
     idx = np.arange(n) if (n_events is None or n_events >= n) else \
         np.sort(np.random.default_rng(seed).choice(n, n_events, replace=False))
     pool_file = os.path.abspath(pool_file)
-    evaluate_point, balanced, last, info = virt_evaluator(process, mass_shift, alphas_mz, alphas_prefactor)
+    evaluate_point, balanced, last, info = virt_evaluator(process, mass_shift, alphas_mz, alphas_prefactor,
+                                                          stored_shift)
     rec = {k: np.empty(len(idx)) for k in ("born", "c0", "shift", "value", "stored")}
     ok = np.zeros(len(idx), bool)
     t0 = time.perf_counter()
@@ -831,6 +841,8 @@ def main():
                     help="RNG seed (per-chunk seed when driven by the prebuild)")
     ap.add_argument("--out", default=None)
     ap.add_argument("--no-mass-shift", action="store_true")
+    ap.add_argument("--stored-shift", action="store_true",
+                    help="--born-of a pool generated before the D111 fix: re-evaluate with the shift it stores")
     ap.add_argument("--alphas-mz", type=float, default=0.118,
                     help="reference α_s(M_Z) for the per-event running (scan knob)")
     ap.add_argument("--sqrts-measure", default=None,
@@ -854,7 +866,7 @@ def main():
         import json
         s = born_of_pool(args.process, args.born_of, n_events=args.n, seed=args.seed, out=args.out,
                          alphas_mz=args.alphas_mz, alphas_prefactor=args.alphas_prefactor,
-                         mass_shift=not args.no_mass_shift)
+                         mass_shift=not args.no_mass_shift, stored_shift=args.stored_shift)
         print("BORN_OF_POOL " + json.dumps(s), flush=True)
         return
     if args.build or args.force_build:

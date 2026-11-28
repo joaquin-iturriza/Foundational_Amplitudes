@@ -147,7 +147,7 @@ def heavy_quark_scheme_shift(s, m_heavy):
 
 def shift_census():
     """Per one-loop table (hand-written, catalog_v3, catalog_v4) the QCD-virtual entries and those whose stored target
-    carries heavy_quark_scheme_shift, by the particle whose mass sets it (nlo_virtual_pipeline.scheme_shift_mass)."""
+    carries heavy_quark_scheme_shift, by the particle whose mass sets it (nlo_virtual_pipeline.stored_shift_mass: pools generated before the D111 fix)."""
     import os, sys
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import nlo_virtual_pipeline as V
@@ -159,7 +159,7 @@ def shift_census():
             continue  # catalog_v2 is not used (D106); loop-induced and electroweak entries never shift
         d = out.setdefault(fam, {"qcd": 0, "shifted": 0, "by": {}})
         d["qcd"] += 1
-        m = V.scheme_shift_mass(cfg)
+        m = V.stored_shift_mass(cfg)
         if m:
             p = next(abs(int(q)) for q, mm in zip(cfg["pdg_ids"][2:], cfg["m_finals"]) if mm == m)
             d["shifted"] += 1
