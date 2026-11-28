@@ -56548,6 +56548,59 @@ entries:
       2, 3, 4, 5 hold: reproduction 1.4e-11 over 17 v4 pools and 4.1e-16 on the ladder pools, 2.1e-7 corrected vs c0*Born
       on 60000 ladder events; deterministic, no seeds; 1e-6 sourced; searched results.tex for unshift, scheme shift, mass-scheme
       shift, stored_shift; site decisions for shift and D111 (found D106, D111, nothing prior on correcting stored pools).'
+  - at: '2026-11-28T23:05:36+00:00'
+    question: 'Can every stored one-loop pool that carries the mass-scheme shift delta=C_F(3 ln(s/m^2)+5) be corrected exactly
+      to MadLoop''s own finite part, stored - delta*Born (x alpha_s/2pi on a prefactor pool), as D111 asks for every pool
+      (main session narrowing; CLAUDE.md c94abea82)? The pool set: every PROCESSES one-loop entry whose VIRT base has stored_shift_mass
+      m>0, 217 entries: 7 hand-written bases (ee_bb, ee_bbg, ee_ttbar, ee_ttbarg, uubar_ttbar, udbar_tbbar, uubar_Zg), 159
+      catalog_v4, 51 catalog_v2-table bases; every role, every site'
+    prior: 'par:ladder_data_check (FA-ccin2p3-6cf5d8c6): ladder ee_bb_nlo reproduces to 4.1e-16, Born sidecars written, delta
+      a median 0.24 of the stored target. par:v4_loop_born_events: born_of_pool reproduces catalog_v4 one-loop pools to 1.4e-11
+      (17 of 17); delta a median 24.9 on the 10 shifted ones. par:loop_target_def: census 7 hand-written, 159 catalog_v4 shifted
+      bases, none in catalog_v3 (D111). D106 holds catalog_v2 out of further use, but 62 recipes under recipes/ hold a shifted
+      entry, among them the ladder and star recipes reading catalog_v2-table bases (uubar_ZZ_nlo in transfer_ladder_r9.yaml,
+      transfer_star_pools.yaml; the narrowing names u u~ -> Z Z): all 51 are included because the narrowing says every pool
+      and each costs only CPU, not only those an open recipe reads. No earlier correction of stored pools (searched results.tex
+      for unshift, scheme shift, stored_shift; the plan; site decisions for shift, D111).'
+    measure: 'per pool: (a) the Born sidecar matches the pool (pool_identity), else born_of_pool with the stored shift re-evaluates
+      every row, which must reproduce to 1e-6 before a sidecar is written; (b) corrected column = stored - delta(s from the
+      incoming pair)*Born*f; (c) 200 rows (seed 0) of the corrected pool re-evaluated by born_of_pool --no-mass-shift: n_rel_above_1e-6
+      = 0, no unusable point; the median share |delta*Born*f/stored| removed, per pool. Sequence: (1) now, together: tools/unshift_pools.py
+      inventory as a CPU job on ccin2p3, jeanzay, lxplus (pools with rows, bytes, sidecar state; memmap caches holding a shifted
+      process; recipes and run/sweep configs naming one: the readers), and the smoke, scripts/job_unshift_pools.sh with UNSHIFT_ONLY=ee_bb_nlo
+      on CC (its three pools end to end through the real MadLoop, the manifest line, its time per pool; expected share 0.237,
+      agreement to c0*Born 2.1e-7 per the ladder npz). (2) The source switch (scheme_shift_mass 0, mass_shift=none in the
+      shifted entries'' recipes: a new recipe_id) sits on branch unshift_switch, merged only with the full batch, after FA-ccin2p3-c973be2e
+      (catalog_v4_base_train.yaml, held-out predictions read in new processes after training) has ended: merged earlier, its
+      new recipe_id would make that job''s held-out reads refuse. (3) The full batch, laid out by site pick from the inventory,
+      per site (--of N splits that site''s own inventory).'
+    check: 'on the ladder ee_bb_nlo npz of FA-ccin2p3-6cf5d8c6 (60000 events, every role): delta from sqrt(s) equals MadLoop''s
+      per-event shift to 5.9e-8 relative (float32-shipped sqrt(s)), stored - delta*Born equals c0*Born to 2.1e-7 on every
+      event, share removed a median 0.237; tests/test_born_sidecar.py (6 pass) on trunk and on unshift_switch: unshift restores
+      c0*Born on a fake MadLoop, stripped and prefactor; the 7 other failing tests of the touched set fail identically at
+      c94abea82'
+    fixed: 'momenta, ids, Born sidecars and every other column; virt_evaluator at the commit; alpha_s and prefactor as each
+      recipe.json records; originals kept as <pool>.shifted until (c) passes, then deleted; one manifest line per pool (path,
+      sha256 of the shifted file, n, m, share, check) in $SCRATCH/zz_unshift; recipe.json gets mass_shift=none and the recomputed
+      recipe_id (refused when the old id does not recompute). Disk: one-loop pools are at most 5e4 rows x (5 particles x 5
+      + 1) x 8 B = 10.4 MB (the ladder''s pools 13 MB, du on CC); per pool in flight the .shifted original plus the new file
+      plus the full-re-evaluation npz (5 floats/row, 2 MB) is under 25 MB; 8 workers per job hold under 0.2 GB, x the jobs
+      at once (from site pick at the batch) against df at submission: /sps/lpnhe has 16 GB free (df on CC, 2026-11-29); the
+      in-memory float64 copy is under 25 MB per worker'
+    control: the stored column itself (reproduction (a) before, re-evaluation (c) after); the ladder npz c0*Born
+    seeds: none (deterministic); check rows drawn with seed 0
+    outcome: 'yes: every pool corrected and passing (c); no: a pool whose stored column does not reproduce (no sidecar, left
+      as is) or whose check fails (kept with its .shifted original), each traced in the generator. Readers before the batch:
+      running now FA-ccin2p3-c973be2e (catalog_v4_base_train.yaml: loaded its data at start, so its results carry the shifted
+      target; the batch waits for it), FA-ccin2p3-72ade348 (catalog_daniel_all.yaml, no shifted entry), FA-ccin2p3-e6b1a0f4
+      (electroweak pools, never shifted); the inventory''s reader list adds the rest; every result read on a shifted pool
+      is listed as such for its owner. Smoke wall-time target 0.5 h (two standalone builds ~10 min, 60000 events at <=3.4
+      ms each where no sidecar matches), limit 1 h; inventory 0.25 h, limit 0.5 h; the batch''s target set from the smoke''s
+      per-pool time and the inventory'
+    sources: '1e-6 <- measured noise of the re-evaluation, 1.4e-11 over 17 pools (par:v4_loop_born_events) and 4.1e-16 on
+      the ladder pools (par:ladder_data_check); 200 check rows <- measured noise: the re-evaluation is deterministic to 4.1e-16
+      on all 60000 ladder rows (par:ladder_data_check), so a wrong correction shows on every row and 200 rows see it; D111
+      for removing delta, extended to every pool by the main session''s narrowing; 16 GB free <- measured: df on CC 2026-11-29'
   targets:
   - batch: madloop_reread
     wall_h: 0.25
