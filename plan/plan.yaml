@@ -56138,6 +56138,46 @@ entries:
     state: working
     since: '2026-11-28T19:32:57+00:00'
     state_at: '2026-11-28T19:32:57+00:00'
+  designs:
+  - at: '2026-11-28T19:40:00+00:00'
+    question: 'Per probe of the transfer study (the twelve probes fine-tuned from the factor-off ee->uu pretraining against
+      scratch, fig:ladder_transfer_all and its loss figures; the six star arms on their own probes against ladder step 1 and
+      scratch, and ee->dd from every arm, fig:star_arms; the four new probes from scratch, step 1 and the 64k ee->uu, fig:rung_grid_new),
+      D=10^1..10^4 on the 8k grid: measured in median |Delta| = median over the 5000 test events of ||M|^2_pred/|M|^2_true
+      - 1| instead of MSE(log|M|^2) (D627), does fine-tuning gain beyond the seed spread? Eval-only re-reads of each cell''s
+      existing best trial (REREAD), no training.'
+    prior: 'par:ladder_nlo_hists (D598): on the one-loop ee->dd/bb probes at D=10^4 the median |Delta| and the MSE rank the
+      13 ladder arms only roughly alike (Spearman 0.62/0.77), MSE dominated by the Z pole (48-95% of it from 2% of events);
+      the Delta plots (D42, D64) at D=10^4 only, delta_medians.json; fig:ladder_transfer_all (MSE): ee->dd gains 1.8-19x,
+      ud->ud 5.5-16x from 10^2.5, the one-loop probes 1.4-9.3x, the other eight geometric means 0.93-1.7 with cells 0.27-8x;
+      fig:ladder_seeds: scratch seed reruns (tp2_calib seed1/2) at each cell''s best HPs on seven probes. This design differs:
+      every D (not only 10^4), the transfer_all fine-tune arm (never Delta-evaluated), and a seed band in the same measure.'
+    measure: 'Per cell (probe, arm, D): median |Delta| and, beside it, median |ln(pred/true)| (symmetric, Joaquin 2026-11-28)
+      on the test split of the cell''s best trial (the cells.py / star_arms.py selection: lowest MSE val_loss_no_reg of the
+      search, best checkpoint, EMA weights as validated; tools/eval_delta.py); the gain G = med|Delta|_scratch / med|Delta|_fine-tune
+      (star arms: arm over step 1, and over scratch). The rebuilt validation MSE must reproduce the recorded one within 1.2x,
+      else the cell is listed apart (precision mismatch) and not read. Per-probe |Delta| histograms per D for each arm.'
+    check: 'Existing Delta arrays at D=10^4 (delta_medians.json, par:ladder_nlo_hists): the median |Delta| of the arms on
+      one probe spans 1.1e-4 to 7.2e-4 on ee->bb (1-loop), 1.3e-4 to 2.2e-3 on ee->dd (1-loop), so it separates arms by more
+      than the factor the decision needs.'
+    fixed: Every cell's trial, checkpoint, data pool and test split as trained (no retraining); the selection rule of cells.py
+      (8k grid, extended searches folded) and star_arms.py (W-pole and EW-Sudakov arms and step 1 on their two chosen points);
+      fp32 evaluation on CPU (CC and JZ CPU jobs; D623 holds GPU jobs), TF32-trained runs kept only where the rebuilt val
+      MSE reproduces.
+    control: 'Scratch search on the same target (cells.ARM: equal prepd_std asserted), same D, same test events; for the star
+      arms ladder step 1 (the arm without its structure) and scratch.'
+    seeds: 'One search per cell (seed 42). Seed spread from the 101 existing scratch reruns at each cell''s best HPs with
+      seeds 1 and 2 (tp2_calib_*_seed1/2, seven probes, D=10^1..10^4), evaluated the same way: per D, S_k = the largest over
+      those probes of max/min of med|Delta| over {seed 1, seed 2, search best}; the fine-tune arm assumed to have the same
+      spread (not measured, stated).'
+    outcome: 'Cell: gain if G > S_k, loss if G < 1/S_k, within spread otherwise. Probe: gain if most of its cells are gain
+      and none loss; loss if most are loss and none gain; inconclusive otherwise. Yes (conclusive transfer result) for a probe
+      that is gain or loss; if most probes are inconclusive, that feeds the meeting''s call to narrow to transfer to loops,
+      extra legs and phase space.'
+    sources: S_k <- the measured seed spread of the scratch reruns (tp2_calib seed1/2 and the search best, the same three
+      values fig:ladder_seeds draws); 1.2x reproduction tolerance <- the measured tf32off/recorded ratio of the 108 Jean Zay
+      Delta evaluations (median 1.000, 98 within 1.2x, delta_data/jeanzay.npz _meta against delta_audit.json); majority rule
+      <- 'conclusive transfer result per probe, beyond the seed spread' (D627 entry question)
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
