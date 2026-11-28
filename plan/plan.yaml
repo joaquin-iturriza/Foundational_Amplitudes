@@ -56428,6 +56428,13 @@ entries:
       - 'the cheap-loop pretraining saves u u~ -> d d~ data beyond seed spread: the paper''s ''targeted pretraining solves
         the actual problems'''
       - 'no saving beyond spread: reported as such with the V/B shape check that explains it'
+    1:
+      feeds: which cheap one-loop pools carry a loop shape the target u u~ -> d d~ could use, and whether the target is the
+        expensive one (the premise of D628); the pretraining arms of the transfer design
+      if:
+      - 'a cheap pool''s V/B varies (std ln|V/B| >= 1e-6): it enters the design as a one-loop pretraining pool'
+      - 'a cheap pool''s V/B is constant: it carries only a level; the design says so and Joaquin is asked whether the QCD
+        or the electroweak one loop of the cheap processes is meant'
   owner:
     agent: ae90382808ab8ecc6
     state: working
