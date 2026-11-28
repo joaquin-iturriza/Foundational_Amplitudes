@@ -53422,10 +53422,6 @@ entries:
     2: 'Write the cc_disk result into docs/results.tex (what used CC''s /sps/lpnhe and what was freed: D550 debris 5.85 GiB,
       frees 8.1 GiB, D556 fine-tune models 15.0 GiB; every cache kept with its reader), % src: lines to the job logs and analysis/storage
       tools at their commits; then plan done cc_disk --writeup <commit>'
-    3: 'E9422 (2026-11-26 04:29, /sps/lpnhe 100%, 446 MB free): find what grew since 2026-11-25 (SCRATCH top entries ccj_4f7a6e6248e3,
-      checkout runs/sweeps of the last 2 days ccj_a92263be3b0c), delete our cheap-to-rebuild debris among it (D550 kinds;
-      memmap only with no running job and no open-entry recipe reading it), read the prune pass ccj_d7c7455d61ad (prune_site.sh
-      ccin2p3, D19), report freed GB by category, ack E9422'
     4: 'D605: delete the stale zero-shot prediction dirs $SCRATCH/zz_v4_short_*, zz_v4_long_* (keep zz_v4_signext and any
       dir an open entry or live job names) with scripts/job_delete_debris.sh DEBRIS_ARGS=''--classes preds'' DEBRIS_MANIFEST=deleted_preds.tsv
       after merging cc-disk-preds (repo-reviewer) and the design review; the same class runs after every CC prune pass; report
@@ -54054,8 +54050,6 @@ entries:
       Joaquin''s call.'
   step_waits:
     '2': step 4's deletion numbers (deleted_preds.tsv, df after)
-    '3': 'ccj_f90b0e0a28bb (detached reader scr_read2): SCRATCH top entries and 2-day growth; prune pass of 04:xx read (0.5
-      GiB)'
     '4': design-reviewer (cc_disk design of 2026-11-28) and repo-reviewer a6345cf58780f151b on branch cc-disk-preds
   targets:
   - batch: disk_inventory
@@ -54113,11 +54107,6 @@ entries:
       if:
       - 'written and the notes-editor passes: plan done'
       - 'the notes-editor blocks: fix its items, then plan done'
-    3:
-      feeds: whether CC can run jobs again (60 GB floor)
-      if:
-      - 'debris plus prune reach the 60 GB floor: report and ack'
-      - 'they fall short: list what holds the space by owner and entry, ask Joaquin for the costly part'
     4:
       feeds: whether CC reaches the 60 GB floor and the prediction dirs stop piling up
       if:
