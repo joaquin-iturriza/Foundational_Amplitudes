@@ -57298,6 +57298,55 @@ entries:
       stay conservative). Checks 1-13, 16-18 hold: shape thresholds sourced (1.9e-12 constant, 0.132 smallest real spread),
       controls ee_dd_nlo c0 constant and ee_dd_ew_nlo varying, prior now cites ew_sudakov_check, outcome yes/no/unresolved
       stated, registry resolves all five entries at b68fdb18d, val pool exists at $DATA_DIR, no training.'
+  - at: '2026-11-28T20:16:14+00:00'
+    question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
+      GeV, the target, ladder rung 9; e+e- -> d d~ QCD virtual 25-1000 GeV and electroweak virtual 500-1000 GeV; u u~ -> Z
+      Z QCD virtual 192-1000 GeV, the existing QCD analogue of e+e- -> Z Z (one tree equality class) in rung 9; e+e- -> Z
+      Z, which has no QCD virtual and no pool, at its electroweak virtual, new entry ee_ZZ_ew), does each one-loop finite
+      part carry a shape beyond its Born, and what does one MadLoop point cost per process (is u u~ -> d d~ the expensive
+      one, D628)?'
+    prior: 'par:vob_pools: ee_uu_nlo V/B = C_F(pi^2-8) = 2.49 at every event (rel std 1.9e-12), ee_ttbar_nlo std ln|V/B| 0.132;
+      pretrain_data_saving step 6 (vb_spread.py, plan note 2026-11-10): v4 pools std ln|V/B| 2e-12 to 0.97; D375 (constant-V/B
+      targets train on V); plan note 2026-11-26: uubar_ddbar_nlo 31.1% negative V; par:v4_loop_born_events: the catalog_v2-era
+      generator adds the mass-scheme shift C_F(3 ln(s/m^2)+5) on W/Z/H finals, dominant where applied (median 24.9); results.tex
+      EW Sudakov redesign (ew_sudakov_check.json, ~l.16758-16774): on ee_dd_ew the finite part over the Born runs -6% at 200
+      GeV to -29% at 3 TeV, negative on 65-92% of events, the Sudakov star arm fine-tuned on ee_dd_ew_nlo 1.1x below rung
+      1: ee_dd_ew is read here for its cost and Born sidecar. No V/B or MadLoop timing on uubar_ddbar_nlo, uubar_ZZ_nlo, ee_dd_nlo;
+      no e+e- -> Z Z one-loop entry anywhere (searched PROCESSES, VIRT_PROCESSES, every recipe, the site data dirs). Three
+      earlier attempts of this design were sent back on mechanics (dead ends on the entry).'
+    measure: 'One CPU job on CC, one node: site submit ccin2p3 FA scripts/job_vob_born.sh --item loop_transfer_uudd --env
+      VOB_SPECS=''uubar_ddbar_nlo:25-1000 ee_dd_nlo:25-1000 ee_dd_ew_nlo:500-1000 uubar_ZZ_nlo:192-1000'' --env VOB_PROBE=ee_ZZ_ew_nlo:192-1000:500
+      --hdr --cpus-per-task=14 --hdr --time=02:30:00 --hdr --job-name=ltuudd_vob_born (@788f273a8). The four standalones are
+      built and pole-certified in its parallel build stage (datagen.ensure_virt_backend), then every row of each pool''s train
+      5e4, val 5e3, test 5e3 is re-read by born_of_pool (all rows: the sidecars are what the V/B arms train on, data.target_over_born),
+      and in parallel with those reads, on the same node, ee_ZZ_ew is built, certified, 500 events generated (seed 42) and
+      re-read by born_of_pool, so every cost comes from the same code path on one node. Per row B, c0, shift, V; seconds per
+      point per read (BORN_OF_POOL sec_per_event, asserted in tests/test_born_sidecar.py). Read: python3 analysis/loop_transfer_uudd/vb_cost.py
+      $SCRATCH/zz_vob_born_<job>: per pool std ln|c0| (QCD, shift out), std ln|V/B| (all; EW pools have no c0 and no shift),
+      V<0 share, median shift, seconds per point; the u u~ -> d d~ standalone''s squared-order list.'
+    check: 'Deterministic recomputation: born_of_pool writes a sidecar only if every row reproduces to 1e-6 relative (every
+      row of 5 processes x 6e4 rows in FA-ccin2p3-abcc856c, max rel 6e-11); the shape read moves with the process on existing
+      data: constant on massless ee->qq (ee_uu 1.9e-12), 0.13-0.97 elsewhere, -6% to -29% across energy on ee_dd_ew (ew_sudakov_check).'
+    fixed: 'Pools as generated, entries'' MadLoop strings, locked card, mu = sqrt(s). Rate: FA-ccin2p3-abcc856c ran 5 processes
+      x 6e4 rows plus their builds in at most 206 s from submission to finish; allowing 10x per point for the four-quark box
+      and the EW loops, the reads take <= 35 min, the builds ~20 min and the EW e+e- -> Z Z build, certify and 1000 points
+      ~30 min in parallel: target 1.0 h, --time 02:30:00, 14 CPUs (3 per pool process, 2 for the probe chain). Disk under
+      0.1 GB (24 GB free on /sps/lpnhe).'
+    control: 'Two: ee_dd_nlo, whose c0 must be the constant C_F(pi^2-8) = 2.49 (par:vob_pools); ee_dd_ew_nlo, whose V/B must
+      vary (std ln|V/B| >= 1e-6; ew_sudakov_check''s -6% to -29%).'
+    seeds: 'none: deterministic re-evaluation; the 500 e+e- -> Z Z events at seed 42.'
+    outcome: 'Shape: a QCD pool on std ln|c0| (shift out), an EW pool on std ln|V/B|; >= 1e-6 -> its loop has a shape beyond
+      its Born and it enters the transfer design as a one-loop pretraining pool; below -> a constant times its Born, only
+      a level, reported and named in the question to Joaquin (expected for ee_dd QCD, whose massless vertex correction is
+      a constant: the EW one loop is what carries a vertex on each side). A QCD pool with median shift above median |c0| is
+      shift-dominated, reported, and trained on c0 in the design. Cost: per pool the ratio of u u~ -> d d~''s seconds per
+      point to the pool''s (ee_ZZ: its born_of_pool re-read); the spread is the max/min over each pool''s three role reads;
+      a ratio above 1 beyond that spread: the premise of D628 holds; inside: unresolved; below: it does not hold, sent to
+      Joaquin with the numbers, the design running as he asked. Either control fails -> the read is broken, nothing reported.'
+    sources: '1e-6 <- a measured noise: constant V/B reads rel std 1.9e-12 (par:vob_pools), smallest real spread 0.132 (ee_ttbar_nlo);
+      1e-6 reproduction <- measured, max rel 6e-11 (FA-ccin2p3-abcc856c); 2.49 <- measured on ee_uu_nlo (par:vob_pools); cost
+      spread <- measured, the role-to-role spread of the same pool''s reads in this job; ratio 1 <- D628, Joaquin: ''uu to
+      dd is more expensive to generate as opposed to the others'''
   step_waits:
     '1': a reviewer
     '2': critical_batch's finalized protocol (D623) and preproc_settle's target choice; GPU runs of the tree->one-loop fine-tunes
