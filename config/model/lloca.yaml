@@ -54,6 +54,8 @@ input_div_form: false
 input_asym_factor: false
 # input_asym_sudakov_single: with input_asym_factor, exp(c)(L^2 + exp(kappa) L) per heavy leg of a loop target, kappa learned
 input_asym_sudakov_single: false
+# input_asym_initial: with input_asym_factor, Catani-Seymour's initial-state dipoles for coloured incoming legs (q qbar -> Z+ng, pp)
+input_asym_initial: false
 context_dim: 0
 context_dropout: 0.5
 context_names_file: null
