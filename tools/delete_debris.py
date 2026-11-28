@@ -13,10 +13,6 @@ CPU job (scripts/job_delete_debris.sh), never on a login node. Classes, each re-
            plan entry (next/asks of one not done or withdrawn; D606) or a live slurm job of the user (scontrol record or stdout) names the
            dir or its arm (D605, 2026-11-28: "Then of course delete them, why would they even be there in the first
            place?"); run after every prune pass by scripts/prune_site.sh so they never pile up again
-  run_outs the final-model per-event predictions (preds_<split>.npz) and per-event plots (plots_N/histograms,
-           delta*) in run dirs under runs/, runs_from_lxplus/, runs_from_jeanzay/ that run.py (train=false) remakes from
-           the run's kept model, in families no tracked file, pending step or live job names (D606, 2026-11-28: "Yes of
-           course, do the re scan"); run_outs() lists what keeps each family
 Scheduler logs (*.out in the checkout root) are never deleted here: committed analyses parse them (ws_objective_check.py,
 cited as % src: in docs/results.tex; size_figs.py), so they are evidence, not debris (design review 2026-11-25).
 A class whose listed total exceeds 2x its expected size (--expect-gib) is skipped and reported. Writes the manifest (class, apparent bytes, path) to --manifest before deleting anything, then deletes and prints the
@@ -91,73 +87,14 @@ def live_text():
     return "\n".join(out)
 
 
-def pending_words(plan):
-    """the words of the pending steps (next, asks) of every plan entry not done or withdrawn"""
-    import yaml
-    # D606 (2026-11-28): an entry reads an output only through work still to do, so only the pending steps of a
-    # not-done entry count (its history and designs name arms whose runs it used, not a read to come)
-    texts = [yaml.safe_dump([e.get("next"), e.get("asks"), e.get("ask")]) for e in yaml.safe_load(open(plan))["entries"]
-             if e.get("status") not in ("done", "withdrawn")]
-    return set(re.findall(r"[A-Za-z0-9_.*-]+", "\n".join(texts)))
-
-
-RUN_OUTS = re.compile(r"(preds_(train|val|test)\.npz|plots_\d+/(histograms|delta|delta_prepd|delta_abs)\.pdf)$")
-
-
-def run_outs(roots, days, plan):
-    """(path, None) for each run output to delete, (family, why) once per kept family: a final-model evaluation's
-    per-event predictions (preds_<split>.npz, evaluation.save_predictions; sigma_stage/ of a HETEROSC run) and its
-    per-event plots (histograms, delta*), which run.py with train=false remakes from the run's models/; kept per family
-    (runs/<family>) when a tracked file outside plan/ (an analysis, tool, job script, docs/results.tex) names it, a
-    pending step or a live job names it or its run, the run holds no model file, or a file of the run is newer than days"""
-    g = subprocess.run(["git", "-C", ROOT, "grep", "-h", "-o", "-I", "-E", r"[A-Za-z0-9_.-]{3,}", "--", ".",
-                        ":!plan/", ":!tools/delete_debris.py", ":!tests/test_delete_debris.py"],
-                       capture_output=True, text=True)
-    assert g.returncode in (0, 1), "git grep failed (%d): no family can be shown unnamed" % g.returncode
-    code = set(g.stdout.split())
-    words, live = pending_words(plan), live_text()
-    now = time.time()
-    for root in roots:
-        if not os.path.isdir(root):
-            continue
-        for fam in sorted(os.listdir(root)):
-            top = os.path.join(root, fam)
-            if not os.path.isdir(top) or os.path.islink(top):
-                continue
-            why = ("squeue unreadable" if live is None else "named by a live job" if fam in live
-                   else "named in the repo" if fam in code else "named by an open entry's pending step" if fam in words
-                   else None)
-            if why:
-                yield top, why
-                continue
-            runs = {}                      # run dir (holds config.yaml) -> its outputs
-            for d, ds, fs in os.walk(top):
-                ds[:] = [x for x in ds if x != "models"]
-                for f in fs:
-                    q = os.path.join(d, f)
-                    if RUN_OUTS.search(q):
-                        r = d
-                        while r != top and not os.path.isdir(os.path.join(r, "models")):
-                            r = os.path.dirname(r)
-                        runs.setdefault(r, []).append(q)
-            for r, fs in sorted(runs.items()):
-                name = os.path.basename(r)
-                m = os.path.join(r, "models")
-                if not os.path.isdir(m) or not any(x.endswith(WEIGHTS) for x in os.listdir(m)):
-                    yield r, "no model file to remake them from"
-                elif name in live or name in words:
-                    yield r, "run named by a live job or a pending step"
-                elif now - newest(r) <= days * 86400:
-                    yield r, "written within %g days" % days
-                else:
-                    for q in fs:
-                        yield q, None
-
-
 def pred_dirs(scratch, pred_days, plan):
     """(path, None) for each prediction dir to delete, (path, why) for each kept one"""
-    import fnmatch
-    words = pending_words(plan)
+    import fnmatch, yaml
+    # D606 (2026-11-28): an entry reads a prediction dir only through work still to do, so only the pending steps of
+    # a not-done entry count (its history and designs name arms whose runs it used, not a read to come)
+    texts = [yaml.safe_dump([e.get("next"), e.get("asks"), e.get("ask")]) for e in yaml.safe_load(open(plan))["entries"]
+             if e.get("status") not in ("done", "withdrawn")]
+    words = set(re.findall(r"[A-Za-z0-9_.*-]+", "\n".join(texts)))
     # a glob naming the whole class (zz_v4_*, zz_v4_short_*, written by this entry's own record) names no reader
     globs = [w for w in words if "*" in w and len(w.replace("*", "")) >= 6
              and not (w.split("*")[0] and any(x.startswith(w.split("*")[0]) for x in PRED_PREFIXES))]
@@ -211,13 +148,6 @@ def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None):
         for f in files:
             if f.endswith(WEIGHTS) or "/models/" in f[len(r):]:
                 yield "smoke_models", f
-    if "run_outs" in classes:
-        roots = [os.path.join(os.environ["PROJECT_DIR"], x) for x in ("runs", "runs_from_lxplus", "runs_from_jeanzay")]
-        for p, why in run_outs(roots, pred_days, plan):
-            if why:
-                print("KEPT run_outs %s: %s" % (os.path.relpath(p, os.environ["PROJECT_DIR"]), why))
-            else:
-                yield "run_outs", p
     if "preds" in classes:
         for p, why in pred_dirs(scratch, pred_days, plan):
             if why:
@@ -233,7 +163,7 @@ def main():
     ap.add_argument("--classes", default="smoke,mmap,scratch,smoke_models")
     ap.add_argument("--pred-days", type=float, default=7.0, help="preds: kept while any file is newer")
     ap.add_argument("--plan", default=os.path.join(ROOT, "plan", "plan.yaml"))
-    ap.add_argument("--expect-gib", default="smoke=1.4,mmap=4.8,scratch=2.2,smoke_models=7.0,preds=27.6,run_outs=30.0",
+    ap.add_argument("--expect-gib", default="smoke=1.4,mmap=4.8,scratch=2.2,smoke_models=7.0,preds=27.6",
                     help="the inventory's apparent GiB per class (FA-ccin2p3-b949c4ee); a class listing over 2x is skipped")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
@@ -247,8 +177,6 @@ def main():
     for c, _, p in rows:      # a direct child of SCRATCH or of its mmap cache root; a smoke model file under runs/zz_smoke/
         if c == "smoke_models":
             assert p.startswith(os.path.join(os.environ["PROJECT_DIR"], "runs", "zz_smoke") + "/") and os.path.isfile(p), p
-        elif c == "run_outs":
-            assert os.path.isfile(p) and not os.path.islink(p) and RUN_OUTS.search(p) and "/models/" not in p, p
         else:
             assert os.path.dirname(p) in (scratch, os.path.join(scratch, "amp_mmap_cache")), p
     expect = {k: float(v) for k, v in (x.split("=") for x in a.expect_gib.split(","))}

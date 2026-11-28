@@ -133,33 +133,3 @@ def test_preds_kept_when_squeue_unreadable():
         out = _run(s, p, b, "--classes", "preds", "--plan", _preds(t, s, b, live=False))
         assert "zz_v4_short_armold" in os.listdir(s) and "squeue unreadable" in out
         assert not os.path.exists(os.path.join(s, "..", "m.tsv"))
-
-
-def test_run_outs_remakeable_only():
-    with tempfile.TemporaryDirectory() as t:
-        s, p, b = _tree(t)
-        plan = _preds(t, s, b)
-        old = time.time() - 10 * 86400
-        fam = "famq" + "unnamed"           # built here: a literal family name in this tracked file would count as named
-        files = {fam + "/r1": ("models/model_run0.pt", "sigma_stage/preds_val.npz", "preds_test.npz", "plots_0/histograms.pdf",
-                               "plots_0/loss.pdf", "plots_0/per_process_metrics.json", "train_steps.npz", "config.yaml"),
-                 fam + "/r2": ("preds_val.npz", "config.yaml"),                          # no model: not remakeable
-                 "catalog_v4_short/r3": ("models/model_run0.pt", "preds_val.npz")}       # family named in the repo
-        for r, fs in files.items():
-            for f in fs:
-                q = os.path.join(p, "runs", r, f)
-                os.makedirs(os.path.dirname(q), exist_ok=True)
-                open(q, "wb").write(b"\0" * 100)
-        for d, ds, fs in os.walk(os.path.join(p, "runs")):
-            for f in fs + ds:
-                os.utime(os.path.join(d, f), (old, old))
-        out = _run(s, p, b, "--classes", "run_outs", "--plan", plan)
-        r1 = os.path.join(p, "runs", fam, "r1")
-        for gone in ("sigma_stage/preds_val.npz", "preds_test.npz", "plots_0/histograms.pdf"):
-            assert not os.path.exists(os.path.join(r1, gone)), (gone, out)
-        for kept in ("models/model_run0.pt", "plots_0/loss.pdf", "plots_0/per_process_metrics.json", "train_steps.npz"):
-            assert os.path.exists(os.path.join(r1, kept)), (kept, out)
-        assert os.path.exists(os.path.join(p, "runs", fam, "r2", "preds_val.npz"))
-        assert os.path.exists(os.path.join(p, "runs", "catalog_v4_short", "r3", "preds_val.npz"))
-        assert "no model file to remake them from" in out and "catalog_v4_short: named in the repo" in out, out
-        assert "deleted run_outs: 3 entries" in out, out
