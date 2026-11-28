@@ -57542,6 +57542,8 @@ entries:
   step_waits:
     '2': critical_batch's finalized protocol (D623) and preproc_settle's target choice; GPU runs of the tree->one-loop fine-tunes
       on u u~ -> d d~
+    '1': critical_batch's finalized protocol (D623) and preproc_settle's target choice; the loop-choice question is in the
+      hand-off for the next owner to ask
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
