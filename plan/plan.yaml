@@ -57017,6 +57017,7 @@ entries:
     '3': the next owner of preproc_settle (ready CPU code step; hand-off written, previous owner closed at the context limit)
     '4': the next owner of preproc_settle (ready CPU code step; hand-off written, previous owner closed at the context limit)
     '7': the next owner of preproc_settle (ready CPU code step; hand-off written, previous owner closed at the context limit)
+    '2': critical_batch's finalized protocol (D623), then the design's re-review with the smokes' measured times
   handoff:
     state: 'Step 1 done: the factor list (in the owner''s report and the finding of 2026-11-28) and its measurement on catalog_v4,
       analysis/preproc_settle/factor_variance.py read @5954476ab (CC CPU job ccj_06f1d6ca9106, 1718 classes). The test''s
