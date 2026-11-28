@@ -58103,6 +58103,38 @@ entries:
       |ln| per arm 1.01-1.40x, analysis/ft_edge/data/readout.json); 24 checkpoints and 21 alphas <- resolution of the curves,
       settings; D_train = 3162 <- the stage-2 grid point where the fine-tune loses most clearly on both targets in step 1
       (bbx_zz 3.25x, ee_ttbar_nlo 17x).
+    fix_at: '2026-11-28T20:21:28+00:00'
+    fix: '1) Prior is wrong (not a repeat check): the null-parent 2x2 was RUN, not ''designed, never run'': pretrain_data_saving
+      finding 2026-11-12T09:58, analysis/data_saving/data/nullparent_readout.json @10a63eea (16 runs, runs/dsave_diag_hmap_ft_*).
+      It already holds F@S for e+e- > t t~ one loop at D=3162 (parent weights through the fine-tune configs at scratch''s
+      best HPs: val mu-MSE 1.44e-7 vs scratch 1.62e-8, 8.9x; fresh init through the same path 3.39e-8, 2.1x). Cite it, re-read
+      its runs in median |ln(pred/true)| per region with ft_edge/reread.py, and say what the new F@S adds (3 seeds, checkpoints).
+      Also cite the step-3 template-test and head-map findings (11-12 Nov) that read these cells. 2) Matched control (one
+      change): F@S against S differs in the parent''s weights AND the fine-tune path (parent tokenizer, offshell_stats parent,
+      head map at load with target_stats own, layer_decay/lr_scale code path); the existing 2x2 measured that path alone at
+      2.1x on t t~ one loop. Add the fresh-init-through-the-fine-tune-path arm (shrink_perturb [0,1], the null arm) per target,
+      or reuse the existing one, so the weights effect is separated from the path; state which difference each pair isolates.
+      3) Only the asked axis moves / list of inherited settings: F@S lists ''lr, warmup, reg, EMA'' but the searches also
+      set training.muon_weight_decay and training.cosanneal_eta_min (sweep_config_dsave_s2_*_d7_t8500.yaml); the fine-tune
+      config fixes training.lr=0.007817 and searches lr_scale, so F@S must override training.lr to scratch''s. List every
+      key that differs from each best trial''s config.yaml (seed 43/44, save_model_at_steps, training.lr, fine_tune.* for
+      S@F, ema/ema_decay, cosanneal_eta_min, muon_weight_decay) with its reason. 4) Outcome: the mixed cases (F@S below S
+      but S@F not above F, and the reverse) have no reading; and each trajectory explanation (a)-(e) is ''seen or not seen''
+      with no criterion, so any curve confirms it. Give per explanation the number that counts as seen (e.g. early-block CKA
+      drop before the crossing beyond its 3-seed range; barrier height along theta(alpha) above the seed range of the end
+      points; train/val gap against S''s) with its source. Say which split the outcome reads (step 1 read test events; the
+      design reads 5000 val). 5) Wall time, disk, readout path: no wall-time target or GPU-h (the sweep configs give 0.29
+      GPU-h per trial, about 7 GPU-h for 24 runs, plus the GPU read-out jobs, since linear_readout needs xformers); no disk
+      per run for 25 checkpoints each with optimizer state times 24 (or 32) runs against the site''s free disk; the per-checkpoint
+      reader (CKA, ridge refit, interpolation, optimizer-state norms) is a new post-training stage with no file shown written
+      by it: the design needs its D395 smoke (one run, ~50 steps, a few save_model_at_steps, the reader over them). Note:
+      with ema true the saved ''model'' is the EMA weights (base_experiment._save_at_step), so per-step update sizes and weight
+      distances must say which weights they read; the optimizer is MuonAdamW, so ''Adam second moment'' covers only the AdamW
+      groups; name the Muon momentum read for the matrices. 6) Batch and the D623 hold: the cells train at batchsize 16384
+      with D=3162, so every step is full-batch; batch is a candidate explanation (D560: batch 128 helped the D539 fine-tunes
+      16x) and Joaquin asked for every explanation. State how critical_batch''s finalized protocol enters: if it changes the
+      batch for these cells, the arms are re-matched and the lr re-tuned (feature rule); if not, say why the full-batch setup
+      is kept. 7) Minor: the check''s ''17 of 42'' is 17 of 41 in readout.json summary.'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
