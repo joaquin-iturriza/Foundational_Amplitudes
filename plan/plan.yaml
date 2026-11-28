@@ -45595,6 +45595,18 @@ entries:
       Retrain: needs ~16 GB, site pick now allots CC (45 free GPUs; /sps/lpnhe 25 GB free after the cc_disk cleanup): resubmitted
       unchanged (config, trial_1860 HPs, item) as FA-ccin2p3-72ade348, 32G, 4 CPUs, 22 h; lxplus job removed. Step 30 waits
       on both.'
+  - at: '2026-11-28T20:09:59+00:00'
+    text: '2026-11-28 ~21:30 step 30 arm score FA-lxplus-843c3778 (llm_score @8143f2e1f, run dir llmcmp_c_level/trial_1860
+      on lxplus): held-out pooled RMSE of log|M|^2 0.6185 over 1,390,000 events (c_best 1.178, Suprio''s LLM 0.721), seen
+      0.0640 over 13,520,000 (c_best 0.0533, LLM 0.321). level_file_read c_best vs c_level (arm only, retrain not yet scored;
+      not committed): new 43 median bias^2 0.178 vs 0.314 (ratio 1.77, R_b not yet measured; step 27''s 1.88), median MSE
+      0.355 vs 0.979 (LLM 0.940), 32 vs 26 of 43 below the LLM; relabels 96 median MSE 0.0032 vs 0.0007; gg->tbW pair MSE
+      14.8/14.5 vs 36.9/35.5. D636 (2026-11-28) makes median |log(|M|^2_pred/|M|^2_true)| the shown measure: llm_score now
+      writes it per process and as the median over processes (Suprio''s median_abs_delta definition, checked: his held-out
+      summary 0.2135 = median of his 139 per-process values; ln, as his level/shape), commit a15efa42b on branch score_medabs,
+      repo-reviewer a19d018 PASS on the code, merge waits on that backlog''s other blockers. Next: on merge, rescore with
+      it (EVENTS=1, seen + held out): arm on lxplus, c_best on CC (REREAD=FA-ccin2p3-29ce8950), the retrain FA-ccin2p3-72ade348
+      on CC when it ends (V100 ~11.4 h + sigma stage, ~10:00 2026-11-29); then the full read.'
   step_waits:
     '30': FA-ccin2p3-72ade348 a19d018fbff10331e
   handoff:
