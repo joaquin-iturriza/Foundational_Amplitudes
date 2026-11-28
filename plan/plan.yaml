@@ -58507,7 +58507,7 @@ entries:
       events. It costs CPU generation only.'
   owner:
     agent: abfed340406d5400c
-    state: stopped
+    state: closed
     since: '2026-11-28T22:38:57+00:00'
     state_at: '2026-11-28T23:16:06.998000+00:00'
     context: 264735
@@ -58793,29 +58793,27 @@ entries:
     '1': Jean Zay answering (site pick timed out twice 2026-11-29 00:15 after site run answered at 00:07); then stage A, the
       MadGraph check job, under the design passed 2026-11-29
   handoff:
-    state: 'Step 1 collection done: finding + existing_cross.py @9beadd3ce (figs/existing_cross.png; median |log(pred/true)|
-      on Daniel''s 139 held-out, grouped by which pretraining saw the class: ours-only 34 processes 0.54 Daniel''s vs 0.13
-      ours, neither 9 4.23 vs 3.86, both 82 0.0052 vs 0.99 with the b convention dominating). Design recorded 19:51, reviewer
-      FIX 20:29: (a) re-record with the concrete target, loss, batch once preproc_settle and critical_batch settle; (b) convention
-      now settled by D640 (Daniel''s list regenerated in catalog_v4 conventions); (c) show the measure moves after fine-tuning
-      (cite a fine-tune read, e.g. ft_edge / transfer reads, at D_train 1e2-1e4) and per axis (2->5, hard regions), or say
-      how the run measures it; (d) source the bootstrap level, a per-target rule for fine-tunes (one target per axis), and
-      define or drop the ''precision bulk'' axis. Scope asks 19:58 and 20:05 withdrawn under D640; GPU ask of 20:03 (~326
-      GPU-h, ~187 own, up to +195 if cells need 8 more trials) still open. Step 1 (generation in our conventions) is now ready:
-      not started.'
-    decisions: 'Regeneration over dropping b processes: mine under D640 (''drop the b processes, or fix our catalog, whatever
-      makes sense''), because dropping removes 347 of his processes and 53 of 139 held-out probes, changing the content compared.
-      17056-step horizon (catalog_v4 4x working point) for matched compute: mine, for cost; re-justify. 8-trial DyHPO + 8
-      more for a cell with no clean training: mine, per Joaquin 2026-11-12T18:42 and D633. Fine-tune targets (uu~>dd~ one
-      loop D628, an e+e- tree, a pp 2->4 tree, qq~>tt~h): mine. pIDs vs QN crossed so qn_embedding shares cells: the plan''s
-      step text. Measures median |log ratio| with median |Delta| beside: D613/D614/D636.'
-    ruled_out: 'Scoring our model on his published massive-b pools (b mass costs up to 3 decades: dan_zeroshot_v4). Dropping
-      the b processes (see decisions).'
+    state: 'Step 1 (generation of Daniel''s 1491 processes in catalog_v4''s conventions, D640): code merged into trunk at
+      d155891b1 (recipes/gen_catalog_daniel.py --v4/--v4-check/--kept/--rates, scripts/job_dancat_v4_gen.sh stages check|probe|parts|trees|diagrams,
+      loaders, probe PROBE_PROCESSES_FILE), repo-reviewer PASS, design-reviewer PASS 2026-11-29 (second review; site Jean
+      Zay because CC has 15 GiB free against ~68 GB). Nothing submitted: site pick put Jean Zay in connection backoff at 00:07-00:30
+      while site run answered. Next: site sync jeanzay FA, site pick --allow-jeanzay --only jeanzay --gpus 0 --cpus 40 --hours
+      1, plan target, submit stage A (DCV4_STAGE=check) alone; then commit v4_checked.json (from the DCV4_CHECKED_JSON log
+      line) and rerun --v4; then probe + the 139 held-out trees together, MadEvent queue dcv4 (check lhe_probe kept --out''s
+      shape against gd.accept_margin before --v4 --kept), the 1352 training trees, sidecars. Re-read JZ WORK inodes (32144
+      free at 00:07) and SCRATCH df at each submission. Scope question for Joaquin NOT yet recorded with plan ask (the tool
+      echoed transcript matches and recorded nothing): whether his catalogue takes all catalog_v4 conventions (MT 172.5, v4
+      cuts, log-uniform sqrt(s_hat) to 6 TeV with the v4 mixture, 25% MadEvent share) or only the massless b; stage A is the
+      same under both.'
+    decisions: 'Full catalog_v4 conventions for his list: mine, from the step text and the main session''s narrowing of D640;
+      asked of Joaquin. His MadGraph default orders kept: the step text. Jean Zay as site: mine (CC disk). Default share sized
+      for 0.25 only: mine (a prefix of catalog_v4''s 0.5 sizing). Held-out: no share plus a 2000-event default-sampled test
+      pool, as catalog_v4''s hd_. Names dv4_/ddsh_/dhd_.'
+    ruled_out: Generation on CC (15 GiB free vs ~68 GB); lxplus (EOS 978/1000 GB); MadGraph work dirs on JZ WORK (inodes).
     running: none
-    files: analysis/catalog_case/existing_cross.py, analysis/catalog_case/data/existing_cross.json, analysis/catalog_case/figs/existing_cross.png,
-      analysis/catalog_daniel/data/v4_heldout_overlap.json, analysis/catalog_daniel/data/v4_trial1262_dan.npz, analysis/llm_compare/data/events/c_best_heldout_events.csv,
-      docs/results.tex sec:catalog and sec:llmcmp
-    written: '2026-11-28T22:34:53+00:00'
+    files: recipes/gen_catalog_daniel.py, scripts/job_dancat_v4_gen.sh, recipes/catalog_daniel_v4_*.yaml, tests/test_catalog_daniel.py,
+      mg5_pipeline_final.py loaders, tools/dump_diagrams.py
+    written: '2026-11-28T23:20:10+00:00'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
