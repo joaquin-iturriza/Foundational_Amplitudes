@@ -1,0 +1,108 @@
+"""extrap_explain, the copy test's inputs: for each pair (H a held-out process, N a process with the same external
+masses), N's |M|^2 at H's validation events, written as N's validation pool in a data dir of its own
+($SCRATCH/zz_extrap_explain/data_<N>_at_<H>/, N's train and test pools linked beside it), so tools/zero_shot_parent.py
+run with DATA_DIR there reads the network with N's labels on H's momenta and scores it against N's truth there.
+Legs: beams to beams by the sign of the PDG id (fermion to fermion; gluons in order), finals by equal PDG id. Each
+event keeps H's alpha_s (the pool's .alphas.npy; same final state, so the same scale rule). Checks, before anything is
+written: H's and N's own labels reproduced by the labeller on their own first 200 events (max relative difference
+below 1e-6), else the pair is refused. CPU job on CC-IN2P3 (the backends are compiled there).
+    python analysis/extrap_explain/neighbour_pools.py [pair ...]   (default: every pair of PAIRS) -> NEIGHBOUR_POOLS {json}
+"""
+import glob, json, os, shutil, sys
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, ROOT); sys.path.insert(0, os.path.join(ROOT, "analysis"))
+import datagen  # noqa: E402
+import mg5_pipeline_final as mg  # noqa: E402
+from common.readers import find_pool, split_pool  # noqa: E402
+
+# (held out H, neighbour N): Daniel's split (N trained, H held out, same final state, s-channel gluon vs gg initial
+# state); catalog_v4 (W pair: H held out (H1), N trained; the top pair: both held out (H3), the network-level relabel only)
+PAIRS = [("dc_gg_ttxh", "dc_uux_ttxh"), ("dc_gg_ttxz", "dc_uux_ttxz"), ("dc_gg_ttxa", "dc_uux_ttxa"),
+         ("dc_gg_gttx", "dc_uux_gttx"),
+         ("v4_gg_httx", "v4_ddx_httx"), ("v4_uux_wpwm", "v4_ddx_wpwm"), ("v4_uux_wpwm", "v4_epem_wpwm")]
+OUT = os.path.join(os.environ.get("SCRATCH", "."), "zz_extrap_explain")
+TOL = 1e-6
+
+
+def label(process, m, alphas):
+    """|M|^2 of `process` at momenta m (rows in its pdg_ids order), each event at its alpha_s."""
+    if mg.is_lhe_pp(process):
+        return mg.label_lhe_pp(process, m, alphas)
+    cfg = mg.PROCESSES[process]
+    sa = datagen.ensure_backend(process)
+    _, _, drv, eff = mg.detect_compiled_backend(sa)
+    with mg.CppDriverPipe(drv, eff) as pipe:
+        return np.asarray(pipe.compute([(x, None) for x in m], perm=mg.row_to_slot_perm(cfg["pdg_ids"], cfg["mg5_generate"]),
+                                       alphas=alphas), dtype=np.float64)
+
+
+def leg_map(pdg_h, pdg_n):
+    """rows of H in N's row order: beams by PDG sign (order kept on a tie), finals by equal PDG id."""
+    bh, bn = list(pdg_h[:2]), list(pdg_n[:2])
+    sb = lambda b: [i for i in (0, 1) if np.sign(b[i]) > 0] + [i for i in (0, 1) if np.sign(b[i]) <= 0]
+    beams = [0, 0]
+    for i, j in zip(sb(bn), sb(bh)):
+        beams[i] = j
+    fin, used = [], set()
+    for p in pdg_n[2:]:
+        j = next(k for k in range(2, len(pdg_h)) if pdg_h[k] == p and k not in used)
+        used.add(j); fin.append(j)
+    return beams + fin
+
+
+def pool_of(name, role):
+    cfg = mg.PROCESSES[name]
+    f = find_pool(name, role=role)
+    assert f, f"{name}: no {role} pool in {os.environ['DATA_DIR']}"
+    n = int(cfg["nfinal"]) + 2
+    m, pdg, amp = split_pool(np.load(f), n)
+    al = f[:-len(".npy")] + ".alphas.npy"
+    alphas = np.load(al) if os.path.exists(al) else mg.compute_alphas(np.sqrt(np.clip(
+        (m[:, 0, 0] + m[:, 1, 0]) ** 2 - ((m[:, 0, 1:] + m[:, 1, 1:]) ** 2).sum(1), 1e-300, None)),
+        alphas_mz=float(cfg.get("alphas_mz", 0.118)))
+    return f, m, pdg[0], amp, np.asarray(alphas, np.float64), al if os.path.exists(al) else None
+
+
+def build(h, n):
+    fh, mh, pdg_h, amp_h, al_h, _ = pool_of(h, "val")
+    fn, mn, pdg_n, amp_n, al_n, _ = pool_of(n, "val")
+    rec = {"H": h, "N": n, "H_pool": fh, "N_pool": fn, "n_events": int(len(mh)), "alphas_sidecar": bool(
+        os.path.exists(fh[:-4] + ".alphas.npy"))}
+    for k, (p, m, a, amp) in {"H": (h, mh, al_h, amp_h), "N": (n, mn, al_n, amp_n)}.items():
+        x = label(p, m[:200], a[:200])
+        rec[f"selfcheck_{k}"] = float(np.max(np.abs(x / amp[:200] - 1)))
+    if max(rec["selfcheck_H"], rec["selfcheck_N"]) > TOL:
+        rec["refused"] = "labeller does not reproduce a pool's own labels"
+        return rec
+    perm = leg_map(pdg_h, pdg_n)
+    m_at = mh[:, perm]
+    amp_at = label(n, m_at, al_h)
+    assert np.all(np.isfinite(amp_at) & (amp_at > 0)), f"{n} at {h}: non-finite or non-positive labels"
+    d = os.path.join(OUT, f"data_{n}_at_{h}")
+    os.makedirs(d, exist_ok=True)
+    for f in glob.glob(os.path.join(os.environ["DATA_DIR"], f"{n}_[0-9]*GeV_*")):   # N's pools and sidecars, linked
+        dst = os.path.join(d, os.path.basename(f))
+        if not os.path.lexists(dst) and os.path.basename(f) != os.path.basename(fn) and not f.startswith(fn[:-4] + "."):
+            os.symlink(f, dst)
+    nn = len(pdg_n)
+    rows = np.concatenate([m_at.reshape(len(m_at), 4 * nn), np.tile(np.asarray(pdg_n, np.float64), (len(m_at), 1)),
+                           amp_at[:, None]], 1)
+    np.save(os.path.join(d, os.path.basename(fn)), rows)
+    np.save(os.path.join(d, os.path.basename(fn)[:-4] + ".alphas.npy"), al_h)
+    for f in glob.glob(fn[:-4] + ".*"):           # N's val sidecars other than alpha_s (recipe, physics), copied
+        if not f.endswith(".alphas.npy") and not f.endswith(".npy"):
+            shutil.copy(f, os.path.join(d, os.path.basename(f)))
+    for f in glob.glob(fn + ".*"):
+        shutil.copy(f, os.path.join(d, os.path.basename(f)))
+    rec.update({"data_dir": d, "legs": perm, "log_ratio_N_over_H": [float(np.mean(np.log(amp_at / amp_h))),
+                                                                     float(np.std(np.log(amp_at / amp_h)))]})
+    return rec
+
+
+if __name__ == "__main__":
+    want = sys.argv[1:]
+    out = [build(h, n) for h, n in PAIRS if not want or f"{n}_at_{h}" in want]
+    print("NEIGHBOUR_POOLS " + json.dumps(out))

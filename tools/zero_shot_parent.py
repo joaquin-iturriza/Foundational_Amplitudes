@@ -69,8 +69,18 @@ ap.add_argument("--workers", type=int, default=int(os.environ.get("ZS_WORKERS", 
                 help="probes scored in parallel by this many processes, sharing the GPU (0: one per two CPUs of the "
                      "job, at most 8 and at most one per probe). Default 1: in the A/B FA-ccin2p3-bfec5501 (V100, 62 H1 "
                      "probes) 4 spawned workers took 155 s against 44 s for one, each worker paying its own start-up")
+ap.add_argument("--lap-pe", default=None, metavar="JSON",
+                help="Laplacian PE table {lap_pe_key: (n, k)} computed where the parent was trained (evaluate_daniels_catalog/"
+                     "lap_pe_table.py): a CPU read then uses the trained basis of the degenerate eigenspaces")
+ap.add_argument("--layer-means", choices=("events", "process"), default=None,
+                help="also save emb: each event's mean token of the transformer input and of every block output, "
+                     "(n, blocks+1, C) per event or its mean over the events (blocks+1, C) (extrap_explain)")
 ap.add_argument("recipes", nargs="+")
 a = ap.parse_args()
+assert a.layer_means is None or a.save_dir, "--layer-means needs --save-dir"
+if a.lap_pe:
+    from models import diagram_encoder_llm4lhc as _dge
+    _dge.LAP_PE_TABLE.update({k: np.asarray(v, np.float32) for k, v in json.load(open(a.lap_pe)).items()})
 
 
 def _workers():
@@ -208,17 +218,42 @@ def _read(recipe):
     exp.proc_val_losses, exp.proc_val_losses_no_reg = {}, {}
     exp._init_regularization()
     stages["weights"] = time.perf_counter() - _t; _t = time.perf_counter()
+    emb, _hooks = [], []
+    if a.layer_means:
+        # per event, the mean over its tokens of the transformer's input (linear_in) and of each block's output; the
+        # events' token ranges are the ptr the transformer is called with
+        from models.transformer_lloca_mup import MuPTransformer
+        tr_net = next(m for m in exp.model.modules() if isinstance(m, MuPTransformer))
+        _cur = {}
+        def _pre(mod, args, kwargs):
+            _cur["ptr"], _cur["h"] = kwargs.get("ptr"), []
+        def _out(mod, args, out):
+            _cur["h"].append(out.reshape(-1, out.shape[-1]))
+        _hooks = [tr_net.register_forward_pre_hook(_pre, with_kwargs=True), tr_net.linear_in.register_forward_hook(_out)]
+        _hooks += [b.register_forward_hook(_out) for b in tr_net.blocks]
     with torch.no_grad():
         hs, zs, ss, lgs, sgs = [], [], [], [], []
         for data in loader:
             y_pred, y, _, sig, _ = exp._forward_lloca(data)
             hs.append(y_pred.reshape(-1).double().cpu()); zs.append(y.reshape(-1).double().cpu())
+            if a.layer_means:
+                ptr = _cur["ptr"].long().cpu()
+                seg = torch.repeat_interleave(torch.arange(len(ptr) - 1), ptr[1:] - ptr[:-1])
+                H = torch.stack(_cur["h"], 1).float().cpu()                      # (tokens, blocks+1, C)
+                m = torch.zeros(len(ptr) - 1, *H.shape[1:]).index_add_(0, seg, H)
+                emb.append(m / (ptr[1:] - ptr[:-1]).float()[:, None, None])
             if sig is not None:                       # HETEROSC: the per-event sigma, in the parent's standardized units
                 ss.append(sig.reshape(-1).double().cpu())
             if getattr(exp, "_last_sign", None) is not None:   # a parent with a sign head: its logit, the true sign
                 lg, sg = exp._last_sign
                 lgs.append(lg.reshape(-1).double().cpu()); sgs.append(sg.reshape(-1).double().cpu())
+    for _h in _hooks:
+        _h.remove()
     h, z = torch.cat(hs).numpy(), torch.cat(zs).numpy()
+    if a.layer_means:
+        emb = torch.cat(emb).numpy()
+        assert len(emb) == len(h), f"layer means of {len(emb)} events for {len(h)} predictions"
+        emb = emb.astype(np.float16) if a.layer_means == "events" else emb.mean(0).astype(np.float32)
     stages["forward"] = time.perf_counter() - _t; _t = time.perf_counter()
     sig = torch.cat(ss).numpy() if ss else np.zeros(0)
     A = np.stack([np.ones_like(h), h], 1)
@@ -322,7 +357,8 @@ def _read(recipe):
                                 if len(np.asarray(split_idx).reshape(-1)) == len(t)
                                 and len((getattr(exp, "_role_perm", None) or {}).get(a.split, [])) == len(t)
                                 else np.zeros(0, np.int64)),
-                            pool=np.array(str(_pool or "")))
+                            pool=np.array(str(_pool or "")),
+                            emb=emb if a.layer_means else np.zeros(0, np.float32))
     stages["score_and_save"] = time.perf_counter() - _t
     rec["s_stages"] = {k: round(v, 4) for k, v in stages.items()}   # seconds per stage of this probe (timing only)
     print("ZERO_SHOT " + json.dumps(rec), flush=True)

@@ -1,0 +1,142 @@
+"""extrap_explain step 1, the CC side of scripts/job_extrap_copy.sh: the arms read, their one-process recipes, and the
+collect step (CPU, in the job).
+    copy_collect.py arms | parent <arm> | mismatch <arm>      the job's loop
+    copy_collect.py recipes <out>                             <out>/recipes/<name>.yaml and <arm>.{own,at,train}
+    copy_collect.py collect <out>                             COLLECT {json} and the compact arrays after __B64__
+collect, per arm: (1) reproduction: each own read of a held-out H against the stored GPU read of the same model
+(t equal per event, then the rms of q new - q stored; the CPU path is trusted only below 1e-3); (2) per layer the
+linear CKA of the per-event mean token between H on its events and N on the same events (paired by pool row), and
+between N on H's events and N on its own events is not paired, so not read; (3) per layer the cosine of the centred
+process-mean token of H (and of N on H's events) against every training process's (train_emb, 200 events each; centred
+by the mean over the training processes): the 5 nearest and N's rank; (4) per read t, q, logF, s, pool_row and the
+momenta of the scored rows (H's and N's own pools) as float32, base64 npz.
+"""
+import base64, glob, io, json, os, sys
+
+import numpy as np
+import yaml
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "analysis", "extrap_explain"))
+from neighbour_pools import PAIRS  # noqa: E402
+
+DC = [p for p in PAIRS if p[0].startswith("dc_")]
+V4 = [p for p in PAIRS if p[0].startswith("v4_")]
+SHORT = "runs/catalog_norm_short/{}/sigma_stage"
+# arm: parent run dir, the pairs it reads, its training recipe, the stored GPU reads of its held-out probes
+ARMS = {
+    "DlessIn": (SHORT.format("DlessIn"), DC, "recipes/catalog_daniel_train.yaml", ["zz_catalog_norm_short_DlessIn_sigstage"]),
+    "DlessInNoDiag": (SHORT.format("DlessInNoDiag"), DC, "recipes/catalog_daniel_train.yaml",
+                      ["zz_catalog_norm_short_DlessInNoDiag_sigstage"]),
+    "DlessInOrd": (SHORT.format("DlessInOrd"), DC, "recipes/catalog_daniel_train.yaml",
+                   ["zz_catalog_norm_short_DlessInOrd_sigstage"]),
+    "DlessInOrd_notop": (SHORT.format("DlessInOrd_notop"), DC, "recipes/catalog_daniel_train_notop.yaml",
+                         ["zz_catalog_norm_short_DlessInOrd_notop_sigstage_top"]),
+    "v4_trial1262": ("runs/catalog_v4_long/best_cov_v4_long_hpo8_cc_68224_trial_1262/sigma_stage", DC + V4,
+                     "recipes/catalog_v4_default25_train.yaml",
+                     [f"zz_v4_long_best_cov_v4_long_hpo8_cc_68224_trial_1262/{a}" for a in ("DAN", "H3", "H1")]),
+}
+CATS = ["recipes/catalog_daniel_all.yaml", "recipes/catalog_v4_default25_train.yaml"] + sorted(
+    glob.glob(os.path.join(ROOT, "recipes/catalog_v4_heldout_H*.yaml")))
+
+
+def entries(path):
+    d = yaml.safe_load(open(os.path.join(ROOT, path)))
+    return d["processes"] if isinstance(d, dict) else d
+
+
+def recipes(out):
+    r = os.path.join(out, "recipes"); os.makedirs(r, exist_ok=True)
+    pool = {}
+    for c in CATS:
+        for e in entries(c):
+            pool.setdefault(e["name"], e)
+    pairs = json.load(open(os.path.join(out, "neighbour_pools.json")))
+    ok = {f"{p['N']}_at_{p['H']}" for p in pairs if "data_dir" in p}
+    for arm, (_, prs, train, _) in ARMS.items():
+        names = sorted({x for p in prs for x in p})
+        tr = [e for e in entries(train) if not e["name"].endswith("_nlo")]
+        for e in [pool[n] for n in names] + tr:
+            f = os.path.join(r, e["name"] + ".yaml")
+            if not os.path.exists(f):
+                yaml.safe_dump({"processes": [e]}, open(f, "w"))
+        open(os.path.join(r, arm + ".own"), "w").write(" ".join(os.path.join(r, n + ".yaml") for n in names))
+        open(os.path.join(r, arm + ".at"), "w").write(" ".join(f"{n}_at_{h}" for h, n in prs if f"{n}_at_{h}" in ok))
+        open(os.path.join(r, arm + ".train"), "w").write(" ".join(os.path.join(r, e["name"] + ".yaml") for e in tr))
+    print(f"recipes: {len(os.listdir(r))} files; pairs built {sorted(ok)}")
+
+
+def cka(x, y):
+    x = x - x.mean(0); y = y - y.mean(0)
+    return float(np.linalg.norm(y.T @ x) ** 2 / (np.linalg.norm(x.T @ x) * np.linalg.norm(y.T @ y)))
+
+
+def load(f):
+    with np.load(f, allow_pickle=False) as z:
+        return {k: z[k] for k in z.files}
+
+
+def collect(out):
+    S = os.environ["SCRATCH"]; res = {"pairs": json.load(open(os.path.join(out, "neighbour_pools.json")))}; arr = {}
+    for arm, (_, prs, _, stored) in ARMS.items():
+        d = os.path.join(out, arm); a = res.setdefault(arm, {"repro": {}, "cka": {}, "nearest": {}})
+        tm = {os.path.basename(f)[:-4]: load(f)["emb"] for f in glob.glob(os.path.join(d, "train_emb", "*.npz"))}
+        tm = {k: v for k, v in tm.items() if v.ndim == 2}
+        names = sorted(tm); T = np.stack([tm[k] for k in names]) if names else None   # (P, L, C)
+        mu = T.mean(0) if T is not None else None
+        reads = {("own", os.path.basename(f)[:-4]): f for f in glob.glob(os.path.join(d, "own", "*.npz"))}
+        reads.update({(os.path.basename(os.path.dirname(f)), os.path.basename(f)[:-4]): f
+                      for f in glob.glob(os.path.join(d, "at_*", "*.npz"))})
+        Z = {k: load(f) for k, f in reads.items()}
+        for (kind, p), z in Z.items():
+            key = f"{arm}|{kind}|{p}"
+            m = np.zeros(0, np.float32)
+            if kind == "own" and z["pool_row"].size and str(z["pool"]):
+                rows = np.load(str(z["pool"]), mmap_mode="r")[np.asarray(z["pool_row"])]
+                n = (rows.shape[1] - 1) // 5
+                m = np.asarray(rows[:, :4 * n], np.float32).reshape(-1, n, 4)
+            for k in ("t", "q", "logF", "s", "pool_row"):
+                arr[f"{key}|{k}"] = z[k]
+            arr[f"{key}|mom"] = m
+            if kind == "own":
+                for s in stored:
+                    f = os.path.join(S, s, p + ".npz")
+                    if os.path.exists(f):
+                        o = load(f)
+                        same = o["t"].shape == z["t"].shape and np.allclose(o["t"], z["t"], atol=1e-4)
+                        a["repro"][p] = {"stored": s, "t_equal": bool(same),
+                                         "rms_q": float(np.sqrt(np.mean((o["q"] - z["q"]) ** 2))) if same and o["q"].size else None}
+                        break
+            if mu is not None and z["emb"].ndim == 3:
+                v = z["emb"].astype(np.float32).mean(0) - mu                       # (L, C)
+                Tc = T - mu
+                cos = np.einsum("lc,plc->pl", v, Tc) / (np.linalg.norm(v, axis=1)[None] * np.linalg.norm(Tc, axis=2) + 1e-30)
+                nbrs = sorted({n for h, n in prs if h == p or kind == f"at_{h}"} & set(names))
+                a["nearest"][f"{kind}|{p}"] = [{"top5": [[names[i], round(float(cos[i, l]), 3)] for i in np.argsort(-cos[:, l])[:5]],
+                                                "rank_of_N": {n: int(np.sum(cos[:, l] > cos[names.index(n), l])) + 1
+                                                              for n in nbrs}} for l in range(cos.shape[1])]
+        for h, n in prs:
+            zh, zn = Z.get(("own", h)), Z.get((f"at_{h}", n))
+            if zh is None or zn is None or zh["emb"].ndim != 3:
+                continue
+            _, ih, jn = np.intersect1d(zh["pool_row"], zn["pool_row"], return_indices=True)
+            a["cka"][f"{n}_at_{h}"] = {"n": int(len(ih)), "per_layer": [cka(zh["emb"][ih, l].astype(np.float64),
+                                                                            zn["emb"][jn, l].astype(np.float64))
+                                                                        for l in range(zh["emb"].shape[1])]}
+    print("COLLECT " + json.dumps(res))
+    buf = io.BytesIO(); np.savez_compressed(buf, **arr)
+    print("__B64__"); print(base64.b64encode(buf.getvalue()).decode())
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1]
+    if cmd == "arms":
+        print(" ".join(ARMS))
+    elif cmd == "parent":
+        print(os.path.join(ROOT, ARMS[sys.argv[2]][0]))
+    elif cmd == "mismatch":
+        print(int(sys.argv[2].startswith("v4_")))
+    elif cmd == "recipes":
+        recipes(sys.argv[2])
+    elif cmd == "collect":
+        collect(sys.argv[2])
