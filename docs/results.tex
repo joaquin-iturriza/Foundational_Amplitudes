@@ -19859,6 +19859,42 @@ compute node), a call before the job ends reads nothing, and its first run rebui
 checkout at trunk and the stack at torch 2.1.2 and numpy 1.26.4. A job that ends without a result, overruns its time
 limit, or meets a failed queue query now raises a supervisor event instead of being skipped.
 
+\section{What filled CC-IN2P3's disk and what was freed (2026-11-24 to 2026-11-28)}\label{sec:cc_disk}
+The group's \code{/sps/lpnhe} space was nearly full on 2026-11-24 (``Look into what is using up space in CC and what
+can be deleted''), and jobs were stopping on it. The inventory (\code{scripts/job\_disk\_inventory.sh}) found the
+training caches, the model files of the run directories, the per-event zero-shot predictions in \code{\$SCRATCH} and
+our own leftovers (smoke and probe outputs, old-format memory-map keys, queue manifests). Each class was deleted only
+by a committed tool that writes a manifest first, as a CPU job, under the decision that covers it.
+% src: python3 analysis/storage/cc_disk_freed.py @4077f4d9f
+% claim: d550.free_before_gib=6.77
+% claim: d550.listed_gib=5.85
+% claim: d550.df_freed_gib=5.77
+% claim: frees.df_freed_gib=8.15
+% claim: d556.listed_gib=15.01
+% claim: d605.dirs=96
+% claim: d605.gib=13.57
+% claim: d606.dirs=25
+% claim: d606.kept=73
+% claim: d606.gib=2.94
+% claim: d606.free_after_gib=24.25
+% claim: total_listed_gib=45.5
+% allow: 2 because the memory-map format number in format-2, no result
+From 6.77\,GiB free, five passes freed 45.5\,GiB. Our debris (D550: smokes, format-2 memory-map keys, probe dirs)
+listed 5.85\,GiB and df fell by 5.77\,GiB; gzipping the generation queues' deletion manifests, dropping assembled
+part files and MadGraph events dirs freed 8.15\,GiB; the fine-tune models of three superseded batches (D556) 15.01\,GiB.
+The caches stayed: every memory-map key and every training-cache entry had a reader among the open entries' recipes or
+the jobs of the last two weeks. The per-event zero-shot prediction dirs, which the eval-only re-read
+(\code{scripts/job\_catalog\_v3\_short.sh} in eval mode) writes again from a kept model, went in two passes: the
+96 that no open entry or live job named (D605, 13.57\,GiB), then, re-checked under D606 with history and findings no
+longer counting as a read to come, 25 more (2.94\,GiB), while 73 stay because an open entry's open work names their
+arm. CC's prune pass (\code{scripts/prune\_site.sh}) now runs this class after every pass, so the dirs no longer pile
+up; it is what deleted both batches, a few minutes before the manual job, which then found nothing left. That left
+24.25\,GiB free. The run directories' per-event predictions of their final models stay: almost all of them sit in run
+families that committed analyses read for results in this file, and D149 keeps the predictions results are plotted
+from. The copy of the lxplus sweeps' trial dirs (\code{runs\_from\_lxplus}), their only copy, stays on CC until
+lxplus has room for it. Of the re-scan's design outcomes this is the yes branch.
+% plan cc_disk (What uses disk on CC and what can be deleted): the inventory and the deletions, sec:cc_disk
+
 \section{Methodological principles}\label{sec:principles}
 % ==========================================================================
 
