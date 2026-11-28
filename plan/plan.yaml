@@ -52179,7 +52179,7 @@ entries:
     agent: acb8c25b26df20051
     state: working
     since: '2026-11-26T05:11:47+00:00'
-    state_at: '2026-11-26T05:11:47+00:00'
+    state_at: '2026-11-28T19:25:32.429000+00:00'
     context: 52584
     context_at: '2026-11-28T19:26:10+00:00'
   designs:
