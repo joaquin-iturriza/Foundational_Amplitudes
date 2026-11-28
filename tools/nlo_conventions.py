@@ -145,7 +145,33 @@ def heavy_quark_scheme_shift(s, m_heavy):
     return CF * (3.0 * np.log(s / m_heavy**2) + 5.0)
 
 
+def shift_census():
+    """Per one-loop table (hand-written, catalog_v3, catalog_v4) the QCD-virtual entries and those whose stored target
+    carries heavy_quark_scheme_shift, by the particle whose mass sets it (nlo_virtual_pipeline.scheme_shift_mass)."""
+    import os, sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import nlo_virtual_pipeline as V
+    names = {5: "b", 6: "t", 15: "tau", 23: "Z", 24: "W", 25: "H"}
+    out = {}
+    for name, cfg in V.VIRT_PROCESSES.items():
+        fam = "v3" if cfg.get("_v3") else "v4" if cfg.get("_v4") else "v2" if cfg.get("_v2") else "hand"
+        if fam == "v2" or cfg.get("loopind") or cfg.get("ew"):
+            continue  # catalog_v2 is not used (D106); loop-induced and electroweak entries never shift
+        d = out.setdefault(fam, {"qcd": 0, "shifted": 0, "by": {}})
+        d["qcd"] += 1
+        m = V.scheme_shift_mass(cfg)
+        if m:
+            p = next(abs(int(q)) for q, mm in zip(cfg["pdg_ids"][2:], cfg["m_finals"]) if mm == m)
+            d["shifted"] += 1
+            d["by"][names.get(p, str(p))] = d["by"].get(names.get(p, str(p)), 0) + 1
+    return out
+
+
 if __name__ == "__main__":
+    import json, sys
+    if "--census" in sys.argv:
+        print(json.dumps({"census": shift_census()}))
+        sys.exit(0)
     print(__doc__)
     print(f"CF={CF}  CA={CA}  gamma_q={gamma_quark()}  gamma_g(nf=5)={gamma_gluon()}")
     print(f"E4_EFF={E4_EFF}  (1/E4_EFF={1/E4_EFF:.3f})")
