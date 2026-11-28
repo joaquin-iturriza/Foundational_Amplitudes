@@ -58294,6 +58294,7 @@ entries:
       Earlier ee_dd_ew_nlo results (Sudakov star, tp3 ladder) stay tied to the quarantined pools, so record that path.'
   step_waits:
     '2': critical_batch (D623 protocol), preproc_settle (target)
+    '3': critical_batch (D623 protocol), preproc_settle (target)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
