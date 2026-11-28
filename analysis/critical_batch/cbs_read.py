@@ -7,7 +7,9 @@
 Per batch B and target L (the v4_het_control_wsd run's 25/50/75% stable-phase levels): S_B(L) = the lowest
 steps-to-target over B's trials (sweep/run_trial.py steps_to_target, the sweeps' objective), E_B = B S_B; the fit
 S = S_min (1 + B_crit / B) by least squares in log S over the batches that reach L; B_crit's spread from a bootstrap
-over those batch points. A batch none of whose trials reaches L is listed with its lower bound (its last validation
+over those batch points, and two reads of how well the fit is determined: B_crit with each batch point left out in
+turn, and a bootstrap over each batch's trials (its best re-picked from a resample of its own trials: the
+best-of-trials selection noise). A batch none of whose trials reaches L is listed with its lower bound (its last validation
 step), never dropped."""
 import argparse, json, os, sys
 
@@ -55,6 +57,19 @@ def bootstrap(B, S, n=2000, seed=0):
     return [float(q) for q in np.quantile(out, [0.16, 0.5, 0.84])]
 
 
+def trial_bootstrap(steps, n=2000, seed=0):
+    """B_crit's 16/50/84% quantiles when each batch's best is re-picked from a resample (with replacement) of its own
+    trials. steps: {B: [steps to target of each trial, None where it never reached it]}; a resample in which a batch
+    has no trial at the target leaves that batch out; fewer than 2 batches, no fit."""
+    rng, out = np.random.default_rng(seed), []
+    for _ in range(n):
+        pts = [(b, min(x)) for b, v in steps.items()
+               for x in [[v[i] for i in rng.integers(0, len(v), len(v)) if v[i] is not None]] if x]
+        if len(pts) >= 2:
+            out.append(fit_bcrit(*zip(*pts))[1])
+    return [float(q) for q in np.quantile(out, [0.16, 0.5, 0.84])]
+
+
 def best_trial(ts, L):
     """(S, trial) of the lowest steps-to-target L among ts, (None, None) when none reaches L."""
     hit = [(v, t) for t in ts if t.get("val_curve") for v in [steps_to_target(t, L)] if v is not None]
@@ -98,6 +113,11 @@ def read(trials):
             Bs, Ss = zip(*reach)
             res["S_min"], res["B_crit"] = fit_bcrit(Bs, Ss)
             res["B_crit_q16_50_84"] = bootstrap(Bs, Ss)
+            res["n_points"] = len(Bs)
+            res["B_crit_leave_one_out"] = {str(b): fit_bcrit(*zip(*[x for x in reach if x[0] != b]))[1] for b in Bs}
+            fitted = {b for b in Bs}
+            res["B_crit_trial_q16_50_84"] = trial_bootstrap(
+                {b: [steps_to_target(t, L) for t in trials[str(b)] if t.get("val_curve")] for b in fitted})
             # a batch that never reached L while its lower bound exceeds the fit's S there: B_crit is a lower bound
             res["unreached_above_fit"] = [r["B"] for r in rows if r.get("S_lower_bound") and
                                           r["S_lower_bound"] > res["S_min"] * (1 + res["B_crit"] / r["B"])]
@@ -137,6 +157,10 @@ def selfcheck():
         raise AssertionError("missing lr not caught")
     except AssertionError as e:
         assert "carries no lr" in str(e), e
+    # trial bootstrap: identical trials per batch give the point fit's B_crit at every quantile
+    st = {b: [float(x)] * 4 for b, x in zip(B, 2000 * (1 + 4000 / B))}
+    q = trial_bootstrap(st, n=50)
+    assert all(abs(v / 4000 - 1) < 0.01 for v in q), q
     print("selfcheck OK")
 
 

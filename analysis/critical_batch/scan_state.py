@@ -185,6 +185,10 @@ def draw():
         r, k = res[str(L)], "t%d" % round(-100 * L)
         summ[k] = {"B_crit": r3(r["B_crit"]), "q16": r3(r["B_crit_q16_50_84"][0]), "q84": r3(r["B_crit_q16_50_84"][2]),
                    "S_min": r3(r["S_min"]), "ratio": r3(r["S_2048_over_S_32768"]), "over_Bsimple": r3(r["B_crit"] / q50),
+                   "n_points": r["n_points"], "trial_q16": r3(r["B_crit_trial_q16_50_84"][0]),
+                   "trial_q84": r3(r["B_crit_trial_q16_50_84"][2]),
+                   "loo_min": r3(min(r["B_crit_leave_one_out"].values())),
+                   "loo_max": r3(max(r["B_crit_leave_one_out"].values())),
                    "S": {str(x["B"]): r3(x["S"]) for x in r["batches"] if x.get("S")},
                    "hours": {str(x["B"]): r3(x["S"] * med["V100"][x["B"]] / 3600) for x in r["batches"]
                              if x.get("S") and x["B"] in med.get("V100", {})}}
