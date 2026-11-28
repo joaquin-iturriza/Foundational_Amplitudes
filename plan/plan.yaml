@@ -56077,3 +56077,45 @@ entries:
     paths: []
   dead_ends: []
   asks: []
+- id: loop_transfer_uudd
+  title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
+    corrected tree -> one-loop figure
+  question: 'Does pretraining on cheaper one-loop processes with a vertex correction on each side (e+e- -> d d~, e+e- -> Z
+    Z) and on tree level lower the data needed for the expensive one-loop u u~ -> d d~, which has a box (D628), against scratch
+    and against tree-only pretraining, read in median |Delta|, delta plots and kinematic distributions (D613), at several
+    D_train, HPs around the existing fine-tune working point, several seeds (D633)? Includes the storyline''s 2a (the corrected
+    Fig. 23: for fixed legs, 2->2 tree pretraining fine-tuned to one loop on e+e- -> d d~ and u u~ -> d d~) and 2b (tree +
+    one-loop combined pretraining, fine-tuned on the more expensive one-loop process: ''Check, please!''), whose expected
+    outcome is that targeted pretraining solves the actual problems.'
+  status: running
+  quotes:
+  - said_at: '2026-11-28T19:09:37.356000+00:00'
+    text: For the one loop extrapolation they mention that the target should be uu to dd since it has a box diagram, and we
+      want to see if pretraining on for example ee to dd, and ee to zz, which have a vertex on each side, gives us something,
+      this is interesting since uu to dd is more expensive to generate as opposed to the others, so if there is something
+      to transfer from the cheaper ones, that would be a nice result.
+    decision: D628
+    covers:
+    - loop_transfer_uudd (one-loop u u~ -> d d~ target
+    - pretrained on cheaper ee->dd
+    - ee->zz)
+  decisions:
+  - D628
+  next: 'CPU first: which pools exist (ladder rung 9 has one-loop e+e- -> u u~, u u~ -> d d~ and u u~ -> Z Z; ee_dd_nlo, ee_bb_nlo;
+    the EW one-loop ee_dd_ew_nlo), their coupling orders (is the u u~ -> d d~ virtual QCD-only, with the gluon-exchange boxes,
+    or EW-QCD?), whether e+e- -> Z Z has a one-loop pool at all (no QCD correction exists: it needs the EW virtual) and its
+    generation cost per event against u u~ -> d d~''s (MadLoop timings); measure V/B per event on each pool (ee_dd_nlo''s
+    QCD virtual is a constant times its Born, so it carries no loop shape). Then the design: arms scratch / tree-pretrained
+    / tree+cheap-loop-pretrained / cheap-loop-only, fine-tuned on u u~ -> d d~ at D in {10^2..10^4}, DyHPO around the ladder
+    fine-tune working point, 3 seeds; GPU-h estimate. Waits on preproc_settle''s choice only for the target (its loop axis
+    can run as one of preproc_settle''s arms). Prior: sec:ladder (one-loop probes gain 1.4-9.3x fine-tuned from e+e- -> u
+    u~, MSE), par:ladder_nlo_hists, par:v4_loop_levels/par:v4_loop_born, virtual_over_born.'
+  done_when: null
+  notes_ref: null
+  match: ltuudd_*
+  evidence:
+    runs: []
+    commit: null
+    paths: []
+  dead_ends: []
+  asks: []
