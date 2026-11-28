@@ -57343,3 +57343,60 @@ entries:
     state: working
     since: '2026-11-28T19:34:40+00:00'
     state_at: '2026-11-28T19:34:40+00:00'
+  designs:
+  - at: '2026-11-28T19:59:27+00:00'
+    question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
+      dependence (D632: ''is it just mimicking a close example?'')? CPU read of existing models, no training (D623 holds GPU
+      work). Pairs with the same external masses, one held out (H), the neighbour (N) trained: Daniel''s split g g -> t t~
+      H, t t~ Z, t t~ a, g t t~ (held out) against u u~ -> the same (trained; s-channel gluon vs gg initial state, different
+      threshold behaviour); catalog_v4 u u~ -> W+ W- (held out, H1) against d d~ -> W+ W- and e+ e- -> W+ W- (trained); and
+      g g -> h t t~ against d d~ -> h t t~ in catalog_v4, where both are held out (the no-trained-neighbour case). Does extra
+      conditioning change it: diagrams on/off and coupling orders (Daniel-split short arms), the neighbour removed from training
+      (the no-top twin). Which trained process does the network treat as closest (per-layer CKA, centred cosine nearest neighbour
+      of process-mean tokens)?'
+    prior: 'Zero-shot g g -> t t~ H R^2 0.50 (catalog_v3 hp58 held-out split, sec:catv2-census), at most 0.53 in Suprio''s
+      draft section. Stored Daniel-split reads (analysis/catalog_daniel/data/*.npz, 2000 val events): g g -> t t~ H shape
+      error var(q-t) 0.342 DlessIn, 1.282 without diagrams, 0.385 DlessInOrd, 15.8 the no-top twin, against var(t) 0.73; trained
+      u u~ -> t t~ H 0.009 (DlessInOrd). Those reads hold no pool rows, so no kinematics and no per-event pairing. No representation-similarity
+      analysis found (searched results.tex: CKA, activation, embedding space, closest process, attribution, explainab, nearest
+      neighbour); no copy test or neighbour-labelled read found (searched copy, mimic, neighbour, relabel at the same events).
+      catalog_v4 holds out every top process (H3), so no top pair there has a trained side.'
+    measure: 'Per arm and pair, on H''s first 2000 val events (tools/zero_shot_parent.py, scored rows and momenta kept): (a)
+      copy index C = var(q - t_H)/var(q - t_N@H), t_N@H being N''s exact |M|^2 at H''s events (MadGraph standalone, H''s alpha_s
+      per event; analysis/extrap_explain/neighbour_pools.py), all in log|M|^2 (logF removed); C>1 means the prediction is
+      closer in shape to the neighbour than to its own truth; also the same with the level kept (MSE); (b) network relabel:
+      var(q_H - q_N@H) (the network''s prediction with H''s labels against N''s labels, same events) beside var(t_H - t_N@H);
+      (c) per bin of sqrt(s_hat) - sum of final masses (log bins from threshold) and of cos theta of the top (or W) in the
+      partonic frame: the median of log|M|^2 true H, predicted H, true N@H; the reweighted distributions (Daniel''s unweighted
+      pools: weight pred/true, N@H/true, each normalised) true against predicted; per bin the median |log(pred/true)| and
+      median |pred/true - 1| (Joaquin''s point that median |Delta| is asymmetric); (d) per layer (input and 8 blocks) linear
+      CKA of the per-event mean token of H@x against N@x; (e) per layer the centred cosine of H''s process-mean token against
+      every training process''s (200 val events each), the 5 nearest and N''s rank.'
+    check: 'On the stored reads the shape error of g g -> t t~ H moves with the conditioning and with the neighbour''s presence:
+      0.342 (diagrams) vs 1.282 (no diagrams) vs 15.8 (no top trained), against 0.009 on the trained u u~ -> t t~ H; the truths
+      differ in shape (var(t) 0.73 vs 0.20), so t_H and t_N@H are separable at the in-distribution error level and C can tell
+      copy from no copy. In the job: H''s and N''s labeller reproduces each pool''s own labels to 1e-6 on 200 events (else
+      the pair is refused), and every own read is compared per event with the stored GPU read of the same model (t equal,
+      rms of q difference; the CPU path is trusted only below 1e-3; the Laplacian PE table of evaluate_daniels_catalog/model/lap_pe.json
+      is loaded for that).'
+    fixed: 'Existing models only, each read as stored (sigma stage, EMA weights at the best checkpoint): Daniel-split short
+      arms DlessIn, DlessInNoDiag, DlessInOrd, DlessInOrd_notop (runs/catalog_norm_short/<arm>/sigma_stage, one seed each),
+      and catalog_v4''s best pretraining trial 1262 at 16x (runs/catalog_v4_long/best_cov_v4_long_hpo8_cc_68224_trial_1262/sigma_stage,
+      read FA-ccin2p3-1a46f3e0); 2000 val events per read as every earlier zero-shot read (200 per training process for the
+      nearest-neighbour means); the parent''s shared target statistics (q) and the probe''s own (t); code at the submit commit;
+      physics allowance only for trial 1262 on Daniel''s pools (MT 173, massive b), as dan_zeroshot_v4''s DAN read.'
+    control: 'Per pair: the trained neighbour N read on its own pool (the in-distribution error level of the same network);
+      H read by the no-top twin (DlessInOrd_notop: no neighbour in training) and, in catalog_v4, the top pair with both sides
+      held out; C=1 as the no-copy reference.'
+    seeds: One per arm (existing runs; no seed twins of these arms exist). The arm-to-arm spread of a pair's C is read beside
+      the seed pair Dpair / Dpair_seed1 on the same probes' stored shape errors as the noise reference.
+    outcome: 'YES (copies the neighbour) for a pair and arm when C > 1 with its 95% event-bootstrap interval above 1; the
+      binned profiles then show the prediction following N''s threshold slope, and the relabel variance var(q_H - q_N@H) is
+      reported against var(t_H - t_N@H) as how far the network tells the two labels apart. NO when C < 1 with the interval
+      below 1 (the prediction is closer to its own truth). In between: partial, reported with the profiles. Whether a conditioning
+      changes it: C of DlessIn vs DlessInNoDiag vs DlessInOrd against the seed reference spread. The nearest training process
+      is reported per layer as read; no threshold. Each result figure: profiles and reweighted distributions per pair, C per
+      arm.'
+    sources: 'C = 1: the no-preference point of the comparison D632 asks for (''is it just mimicking a close example?'');
+      the interval: the 2000 events'' bootstrap spread of C (measured noise); the conditioning comparison: the Dpair vs Dpair_seed1
+      seed spread (measured noise)'
