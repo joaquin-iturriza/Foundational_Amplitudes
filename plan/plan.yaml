@@ -58196,6 +58196,34 @@ entries:
       2e5-event subsample of Z+4g's 1e6 <- median standard error ~0.3%, below the 1.01-1.40x seed spread (readout.json); matching
       tolerance 1e-6 <- 16x float32's 6e-8 resolution of the saved truth; rebuild check 1% <- re-reads agree to 7e-8, the
       off one by 255x
+    fix_at: '2026-11-28T20:25:09+00:00'
+    fix: '1) Coverage (entry question, ''every fine-tune-against-scratch cell''): readout.json reads 89 of 96 data-saving
+      runs (6 without predictions: ee->tt one loop fine-tune at D=10, 31.6, 100, 31623, b b~->ZZ one loop fine-tune at 316
+      and scratch at 31.6; one rebuild off 255x), so e+e- -> t t~ one loop keeps 3 of 9 pairs; Z+4g reads 22 of 24 (F_b2048
+      seed 42 and S_b128 seed 42 missing); the restart test''s 21 runs have no y_min region at all (matching gave none). The
+      step''s own next says runs without predictions are rebuilt with tools/eval_delta.py on CPU: either do it (and find why
+      the restart matching fails), or list each gap in the design with why it cannot be read and what that leaves unanswered
+      per target. 2) Check field misstated: the kept 89 data-saving re-reads match the recorded MSE to 2.4e-7, not 7e-8; MSE
+      and median |r| disagree on 17 of 41 pairs, not 42. The recorded-MSE reproduction check (REBUILD_TOL 1%) is applied to
+      the data-saving set only: apply it to the restart (restart_test.json) and Z+4g (zng4g_*_raw.json) reads too, or say
+      why they need none. 3) Seeds against spread: a one-search-best cell''s fine-tune/scratch ratio is compared with 1 with
+      no noise band, while the measured spread in this very measure is 1.005-1.40x seed-to-seed (readout.json zng4g_seed_spread,
+      Z+4g b128 fine-tune without settings 1.40x) and up to 5x search best against search best (transfer_relmeasure''s ee->nunu
+      searches, sec:ladder). State a band per cell (as transfer_relmeasure did: max of the seed spread and the search-to-search
+      ratio, with its assumption where unmeasured) and read win / loss / within spread against it. Do not add seeds; if the
+      band leaves cells unread, that is a question for Joaquin. 4) Outcome: ''the cells losing in MSE win in median |r| in
+      most regions'' has no source for ''most'' and ignores the reverse flip already in the data (e+e- -> u u~ D>=1000: fine-tune
+      0.09x scratch in MSE but 1.39x in median |r|; one-loop u u~ likewise): define the verdict on median |ln(pred/true)|
+      itself (D636), fine-tune against scratch beyond the band, per target and D range, with the majority rule sourced (as
+      transfer_relmeasure: the entry''s question) and what each branch (edge kept / edge lost / mixed per target) changes
+      for step 2. 5) Prior incomplete: add the q q~ -> Z+ng uncertainty-benchmark read (results.tex, paragraph ''Against the
+      q q~ -> Z+ng uncertainty benchmark'', D477-D480: fine-tune median |Delta| below scratch at every n, 4.8e-5 vs 1.0e-4
+      on Z+g, 1.6e-2 vs 2.1e-2 on Z+4g, while MSE is not on Z+g) and fig:zng_d507''s median |Delta| of the Z+4g scratch cells
+      (muon b128 0.047, b2048 0.141, seed spread 1.18), which are the S arm re-read here; say what this re-read adds. 6) Constants:
+      the matching constants MIN_SHARE 0.5, CONST_TOL 1e-5 and MOM_MAX 2e4 in reread.py also decide which events get regions:
+      list them in sources with their sources (as in the code comments). Fix readout.py''s docstring, which defines y_min
+      over final pairs while reread.py takes every leg pair. Checks passed: no training, so loss/preprocessing/HPO/batch/disk
+      checks do not apply; the measure is D636''s; the test events are each run''s own test split.'
   handoff:
     state: 'Step 1 has been run on CPU against existing runs, with test-split predictions at each run''s best checkpoint (analysis/ft_edge/readout.py
       @3198fe671, data/readout.json). Every fine-tune vs scratch cell has been re-read in median |ln(pred/true)|, median |Delta|
