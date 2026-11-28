@@ -57094,6 +57094,10 @@ entries:
       u~ -> d d~) and the tree + one-loop combined pretraining fine-tuned on the expensive one-loop process, as fine-tuned
       against scratch L(D) in median |Delta| with delta plots and kinematic distributions; the draft owner (draft_rewrite)
       takes the figure.'
+    3: 'ee_dd_ew_nlo''s stored V does not reproduce under today''s MadLoop build (median rel 3.4e-6, max 5.8%, 89% of 5e4
+      rows above 1e-6; FA-ccin2p3-29a954c0), so it has no Born sidecar: find the cause (the param card changed since its 2026-10-04
+      generation, e.g. the D145 width alignment, or the EW stability rescue) on a few rows (CPU), then regenerate or relabel
+      the pool so the EW arm trains on a target that reproduces'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -57131,6 +57135,11 @@ entries:
       if:
       - 'saving beyond seed spread: the paper''s ''targeted pretraining solves the actual problems'''
       - 'no saving: reported with the V/B shape read that explains it'
+    3:
+      feeds: whether e+e- -> d d~ at EW one loop can enter the transfer design as stored
+      if:
+      - 'a card change: relabel the pool''s events with the current card (label_events) and write its sidecar'
+      - 'MadLoop numerical: keep the stored values and record the precision'
   owner:
     agent: ae90382808ab8ecc6
     state: working
