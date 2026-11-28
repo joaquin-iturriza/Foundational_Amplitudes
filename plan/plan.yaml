@@ -56887,6 +56887,29 @@ entries:
       below, and the smallest real spread measured is 0.132 (ee_ttbar_nlo); 1e-6 reproduction <- a measured noise: max rel
       6e-11 over 15 pools (FA-ccin2p3-abcc856c); 2.49 <- measured on ee_uu_nlo (par:vob_pools); cost ratio 1 <- D628, Joaquin:
       ''uu to dd is more expensive to generate as opposed to the others'''
+    fix_at: '2026-11-28T19:59:38+00:00'
+    fix: '1) Outcome (check 4): the shape rule is written on std ln|c0| with the shift out, but for the electroweak entries
+      (ee_dd_ew_nlo, the new ee_ZZ_ew) virt_evaluator sets c0 = nan and shift = 0, and vb_cost.py computes std_ln_c0 only
+      when c0 is finite. So for the two pools that answer Joaquin''s ''ee to dd, and ee to zz'' at the electroweak loop, no
+      outcome is stated. Their ''constant'' branch (''ask whether the electroweak one loop is meant'') is also circular for
+      pools that already are electroweak. Fix: state that electroweak pools are read on std ln|V/B| of the stored V (no shift
+      on EW entries), at the same 1e-6 bar, and what each branch means for them. 2) Not a repeat (check 5): prior says no
+      V/B was read on ee_dd_ew_nlo, but docs/results.tex (the electroweak Sudakov redesign paragraph, about lines 16758-16774,
+      ew_sudakov_check.json) already measured it: the finite part over the Born goes from -6% at 200 GeV to -29% at 3 TeV,
+      fitted as -3.7e-3 L^2, and the finite part is negative on 65-92% of events. The star Sudakov arm was also pretrained
+      and fine-tuned on ee_dd_ew_nlo (1.1x below rung 1). Cite this. Say that ee_dd_ew''s shape is settled, so this job reads
+      it only for its cost and its Born sidecar. 3) Cost read (checks 3 and 4): the yes/no threshold at ratio 1 has no timing
+      spread behind it. Also, ee_ZZ_ew is timed in job B on another node under different load, while u u~ -> d d~ is timed
+      in job A next to 11 other processes. Fix: give the spread from the reads the jobs already make (three roles per pool
+      in A; generate and born-of for ee_ZZ in B), and call a ratio inside it unresolved. Either time 500 rows of uubar_ddbar_nlo
+      val inside job B on the same node (its standalone built there in parallel with ee_ZZ_ew''s), or show that per-point
+      rates agree across the two jobs. This serves his premise that ''uu to dd is more expensive to generate as opposed to
+      the others'' (D628). 4) Readout and rate (check 15): vb_cost.py reads <zz dir>/ee_ZZ_ew_nlo_probe.npy, its .born.npy,
+      and *.log files in that dir (for ''MadLoop s/event'' and BORN_OF_POOL). The design gives no command for job B, and a
+      site run --job output is not a .log in that dir. Write job B''s exact command, with the out path and logs redirected
+      to the names vb_cost.py reads. The wall-time rate is called ''none measured'', but the same script already ran on 15
+      pools of 5e4 rows (FA-ccin2p3-abcc856c, 2026-11-10). Read its elapsed time (sacct through site run) for the per-point
+      rate behind the 1.1 h target.'
   step_waits:
     '1': a reviewer
 - id: catalog_case
