@@ -57998,7 +57998,7 @@ entries:
       on u u~ -> d d~
     '1': critical_batch's finalized protocol (D623) and preproc_settle's target choice; the loop-choice question is in the
       hand-off for the next owner to ask
-    '3': step 1's transfer design choosing the EW pools (the relabel is needed only then)
+    '3': FA-ccin2p3-e6b1a0f4
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
