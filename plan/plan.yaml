@@ -57102,9 +57102,6 @@ entries:
       B, with u u~ -> d d~ val 500 rows timed in job B beside ee_ZZ on one node, a ratio inside the spread unresolved; job
       B''s exact command with logs probe.log, born.log, uudd_born.log in $SCRATCH/zz_ltuudd_eeZZ; rate from FA-ccin2p3-abcc856c
       (15 pools x 5e4 rows in 206 s)'
-    4: 'Step-1 design, fourth attempt: one CPU job (job_vob_born.sh with VOB_PROBE=ee_ZZ_ew_nlo:192-1000:500 @788f273a8):
-      every standalone built and certified in its parallel stage, the e+e- -> Z Z probe generated and re-read beside the pool
-      reads on one node; sec_per_event asserted in tests/test_born_sidecar.py'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -57150,12 +57147,6 @@ entries:
       if:
       - 'the design passes: submit jobs A and B together'
       - 'FIX again: Joaquin is asked with the reviewer''s points'
-    4:
-      feeds: which cheap one-loop pools carry a loop shape the target could use, and whether u u~ -> d d~ is the expensive
-        one (D628)
-      if:
-      - 'the design passes: submit the one job'
-      - 'FIX on a point of method, not of mechanics: Joaquin is asked with the reviewer''s points'
   owner:
     agent: ae90382808ab8ecc6
     state: working
@@ -57435,7 +57426,6 @@ entries:
     '2': critical_batch's finalized protocol (D623) and preproc_settle's target choice; GPU runs of the tree->one-loop fine-tunes
       on u u~ -> d d~
     '3': a reviewer
-    '4': FA-ccin2p3-29a954c0
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
