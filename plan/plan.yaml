@@ -57675,3 +57675,5 @@ entries:
       seed spread (measured noise)'
   step_waits:
     '1': the design reviewer (copy-test CPU read design recorded 2026-11-28T19:59)
+    '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
+      GPU job
