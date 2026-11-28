@@ -18,7 +18,8 @@ Per-class constants (move the class mean only):
             the initial average and the identical-particle factor in |M|^2)
 Reported per class: std of ln|M|^2 and of each T (within class), and the class mean of each; the summary gives the
 median within-class std per N and the std over classes of the class means per N and over all classes.
-    python analysis/preproc_settle/factor_variance.py [--n 5000] [--workers 32]   (CPU job: scripts/job_factor_variance.sh)
+    python analysis/preproc_settle/factor_variance.py [--n 5000] [--workers 32]   (a CPU job: site run --job on CC)
+    python analysis/preproc_settle/factor_variance.py read                        (the committed reads)
 Output: $SCRATCH/zz_preproc_settle/factor_variance.json and one FV line per class.
 """
 import argparse, functools, json, math, os, sys
@@ -156,5 +157,27 @@ def main():
     print("SUMMARY " + json.dumps(res["summary"]))
 
 
+def read():
+    """The committed reads (data/factor_variance_summary.json, data/factor_variance_lines.txt.gz, the job's SUMMARY and
+    FV lines): per set and N the median within-class std of each target, the std of the class means before and after
+    the constants, and the same medians over the classes that have asymptotic-factor terms."""
+    import gzip
+    d = json.load(open(os.path.join(HERE, "data", "factor_variance_summary.json")))
+    rows = [l.split(" ", 4) for l in gzip.open(os.path.join(HERE, "data", "factor_variance_lines.txt.gz"), "rt")]
+    ks = ("raw", "dim", "qperp", "qperp_run", "asym", "qperp_run_asym")
+    f = lambda x: " ".join(f"{k}={x[k]:.2f}" for k in ks if k in x)
+    for s, byN in d.items():
+        for N, r in byN.items():
+            print(f"{s} N={N} classes={r['classes']} (mixed {r['mixed']}, with asym terms {r['with_asym_terms']})")
+            print("  within-class std, median:", f(r["within_median_std"]))
+            print("  std of class means:", f(r["between_std"]))
+            print("  ... minus couplings:", f(r["between_std_minus_coup"]))
+            print("  ... minus couplings and IDEN:", f(r["between_std_minus_coup_avg"]))
+            a = [json.loads(x[4]) for x in rows if x[1] == s and x[3] == N and '"asym"' in x[4]]
+            if a:
+                print(f"  classes with asym terms ({len(a)}), within-class std median:",
+                      f({k: float(np.median([v[k] for v in a])) for k in ks}))
+
+
 if __name__ == "__main__":
-    main()
+    read() if sys.argv[1:] == ["read"] else main()
