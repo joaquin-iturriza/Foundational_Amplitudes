@@ -49,8 +49,9 @@ if os.path.exists(p):
         for l in open(f):
             m = re.search(r"MadLoop s/event=(\S+)", l)
             if m: out["sec_per_event"]["ee_ZZ_ew_probe_generate"] = float(m.group(1))
-            if l.startswith("BORN_OF_POOL "):
-                out["sec_per_event"]["ee_ZZ_ew_probe"] = json.loads(l.split(" ", 1)[1]).get("sec_per_event")
+            if l.startswith("BORN_OF_POOL "):   # job B: same node, ee_ZZ's 500 rows and 500 u u~ -> d d~ val rows
+                b = json.loads(l.split(" ", 1)[1])
+                out["sec_per_event"]["jobB:" + b["pool"]] = b.get("sec_per_event")
             if "[CERTIFY]" in l: out.setdefault("ee_ZZ_certify", []).append(l.strip())
 sa = glob.glob(os.path.join(mg.WORK_DIR, "uubar_ddbar_virt_standalone", "SubProcesses", "P0_*"))
 if sa:
