@@ -3,7 +3,10 @@
 Reads, on CC (a CPU job through site_python), the npz files scripts/job_vob_born.sh wrote (born_of_pool: per row the
 Born B, c0, the mass-scheme shift, the recomputed and the stored V) and its per-pool BORN_OF_POOL lines (seconds per
 event), the VOB_PROBE entry of the same job (e+e- -> Z Z electroweak: its generated rows, Born sidecar and logs), and the squared-order lists of the u u~ -> d d~ MadLoop standalone. Per pool: rows, the share of V < 0,
-std ln|V/B| with the stored V and with the shift taken out (c0 alone), median V/B, seconds per MadLoop point.
+std ln|V/B| with the stored V and with the shift taken out (c0 alone), median V/B, seconds per MadLoop point. Every V/B
+here is the coupling-stripped coefficient c of V = c (a/2pi) B the pools store (a = alpha_s for a QCD loop, alpha for an
+electroweak one, fixed couplings): a QCD and an EW c are coefficients of different couplings. The figure's shape() is c
+with the shift out (c0 on a QCD pool; an EW pool has no shift, c = V/B).
 
     python3 analysis/loop_transfer_uudd/vb_cost.py <vob job dir> [--cached]
         -> analysis/loop_transfer_uudd/data/vb_cost.json; the last line printed is that JSON.
@@ -33,7 +36,8 @@ def stats(v, b, c0=None):
 import datagen
 EDGES = np.linspace(-8, 8, 161)
 def shape(name, r, rows):
-    """for the figure: ln|r| - its median in EDGES, and the median ln|r| in 10 log bins of sqrt(s)"""
+    """for the figure: r = c, the coupling-stripped coefficient with the shift out; ln|c| - its median in EDGES, and
+    the median ln|c| in 10 log bins of sqrt(s)"""
     lr = np.log(np.abs(r)); m = np.median(lr)
     q = rows[:, 0:4] + rows[:, 4:8]
     sq = np.sqrt(np.maximum(q[:, 0] ** 2 - (q[:, 1:] ** 2).sum(1), 0))
@@ -87,7 +91,7 @@ def main():
         os.makedirs(os.path.dirname(CACHE), exist_ok=True)
         json.dump(st, open(CACHE, "w"), indent=1)
     for k, v in st["pools"].items():
-        print("%-42s n %6d  V<0 %.3f  std ln|V/B| %.4g  std ln|c0| %s  median V/B %.4g" % (
+        print("%-42s n %6d  V<0 %.3f  std ln|c| (c=V/(B a/2pi), stored) %.4g  std ln|c0| (shift out) %s  median c %.4g" % (
             k, v["n"], v["frac_V_neg"], v["std_ln_VB"], "%.4g" % v["std_ln_c0"] if "std_ln_c0" in v else "-",
             v["median_VB"]))
     for k, v in st["sec_per_event"].items():

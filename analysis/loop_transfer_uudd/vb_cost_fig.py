@@ -1,7 +1,9 @@
-"""loop_transfer_uudd step 1 figure: the one-loop finite part over its Born on the transfer study's pools, and MadLoop's
-cost per point. Reads data/vb_cost.json (vb_cost.py). Per train pool (e+e- -> Z Z: the 500-event probe): the
-distribution of ln|V/B| about its median, with the mass-scheme shift taken out where the pool carries one (c0); the
-median ln|V/B| in ten log bins of sqrt(s); seconds per MadLoop point on the train read (e+e- -> Z Z: its 500-row read).
+"""loop_transfer_uudd step 1 figure: the one-loop coefficient c of each pool, V = c (a/2pi) B with a = alpha_s for a QCD
+loop and alpha for an electroweak one (the coupling factor the pools store stripped, at fixed couplings: no running), the
+mass-scheme shift the old generator added taken out (it is nonzero only on u u~ -> Z Z), and MadLoop's cost per point.
+Reads data/vb_cost.json (vb_cost.py). Per train pool (e+e- -> Z Z: the 500-event probe): the distribution of ln|c|
+about its median; the median ln|c| in ten log bins of sqrt(s); seconds per MadLoop point on the train read (e+e- -> Z Z:
+its 500-row read). The QCD and EW c are coefficients of different couplings: compare their shapes, not their levels.
 
     python3 analysis/loop_transfer_uudd/vb_cost_fig.py   -> figs/vb_cost.{png,pdf}
 """
@@ -41,11 +43,11 @@ def main():
         c.bar(i, d["sec_per_event"][COST[k]] * 1e3, color=col, hatch="//" if ls == "--" else None,
               edgecolor=col, fill=ls != "--")
     a.set_yscale("log")
-    a.set_xlabel(r"$\ln|V/B|$ minus its median")
+    a.set_xlabel(r"$\ln|c|$ minus its median")
     a.set_ylabel("fraction of events")
     b.set_xscale("log")
     b.set_xlabel(r"$\sqrt{\hat s}$ [GeV]")
-    b.set_ylabel(r"median $\ln|V/B|$")
+    b.set_ylabel(r"median $\ln|c|$, $V=c\,\frac{a}{2\pi}B$")
     c.set_yscale("log")
     c.set_xticks(range(len(POOLS)), [str(i + 1) for i in range(len(POOLS))])
     c.set_xlabel("process (legend order)")
@@ -55,7 +57,7 @@ def main():
     # the numbers the caption and the claims quote, from the plotted data
     for k, lab, _, _ in POOLS:
         s = d["shape"][k]; y = [v for v in s["sqrts_median_ln"] if v is not None]
-        print("%-34s ms/pt %.3f  median ln|V/B| %.3f  range over sqrt(s) bins %.3f" % (
+        print("%-34s ms/pt %.3f  median ln|c| (c = V/(B a/2pi), shift out) %.3f  range over sqrt(s) bins %.3f" % (
             k, d["sec_per_event"][COST[k]] * 1e3, s["median_ln"], max(y) - min(y)))
 
 
