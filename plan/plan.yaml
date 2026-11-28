@@ -53436,6 +53436,8 @@ entries:
       dir an open entry or live job names) with scripts/job_delete_debris.sh DEBRIS_ARGS=''--classes preds'' DEBRIS_MANIFEST=deleted_preds.tsv
       after merging cc-disk-preds (repo-reviewer) and the design review; the same class runs after every CC prune pass; report
       df before/after and the kept dirs'
+    5: 'Not fixed by the preds class (repo review 2026-11-28): prune_site.sh''s non-CC branch does not run it (lxplus, Jean
+      Zay prediction dirs still pile up); a pending reader job hard-coding arms no open entry names is not protected'
   done_when: null
   notes_ref: null
   match: cc_disk_*,zz_probe_*
@@ -54189,6 +54191,11 @@ entries:
       if:
       - 'deleted about 27 GiB, df up by as much: report, then the write-up'
       - 'the class is SKIPPED or most dirs are kept: report which entries name them'
+    5:
+      feeds: whether the prediction dirs stop piling up on every site
+      if:
+      - 'a site other than CC holds zz_v4_* prediction dirs: add the class to its prune pass'
+      - 'none: drop'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
