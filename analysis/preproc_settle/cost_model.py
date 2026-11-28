@@ -60,6 +60,13 @@ FULL = [
     ("L-GATr-slim Z+ng -> n=4 fine-tune (2 D_ft)", "ft", 2, 2 * SEEDS, "zng_ft4"),
 ]
 
+# working-point design (2026-11-28, the main session's narrowing of Joaquin's cost question): every arm and setting of
+# FULL, each at its setting's existing working-point HPs, 3 seeds (the CLAUDE.md feature rule: first at the baseline's
+# best HPs), no search up front; L-GATr-slim has no Z+ng working point, so one 8-trial search at A0 is kept; an arm
+# that loses at the working point gets its own 8-trial search plus 3 seeds (WP_COND)
+WP = [r for r in FULL if r[1] != "search"] + [("L-GATr-slim Z+ng n<=3 parent, A0 search", "search", 1, S, "zng_p3")]
+WP_CELLS = {"kit_uugg": 2 * 7, "cat": 10, "tt_tree": 7, "zng_p3": 9 + 1}  # arm x setting cells, KIT per process
+
 # smaller: arms A0 A1 A3 A4 A6 L1 (+ A2 when Suprio's code arrives), each at its setting's existing working-point HPs
 # (the CLAUDE.md feature rule: first at the baseline's best HPs); a search only for an arm that loses there (COND)
 SMALL = [
@@ -104,7 +111,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--width", type=int, default=37, help="GPUs at once (site pick FA)")
     a = ap.parse_args()
-    for label, rows in (("FULL design (2026-11-28T20:06)", FULL), ("SMALLER design", SMALL)):
+    for label, rows in (("FULL design (2026-11-28T20:06)", FULL), ("WORKING-POINT design", WP), ("SMALLER design", SMALL)):
         tot, by, stage, wall = table(rows, a.width)
         print(f"== {label}: {sum(v[0] for v in stage.values())} runs, {tot:.0f} GPU-h, "
               f"~{wall:.0f} h of wall at {a.width} GPUs")
@@ -114,6 +121,10 @@ def main():
     lo, hi = min(cond), max(cond)
     print(f"== SMALLER, conditional searches: {lo:.0f}-{hi:.0f} GPU-h per arm-setting cell that loses at the "
           f"working point; all {N_CELLS} cells at most {N_CELLS * hi:.0f} GPU-h")
+    per = {k: (S + SEEDS) * T[k][0] for k in WP_CELLS}
+    print(f"== WORKING-POINT, conditional searches: {min(per.values()):.0f}-{max(per.values()):.0f} GPU-h per losing "
+          f"cell (8 trials + 3 seeds); all {sum(WP_CELLS.values())} cells at most "
+          f"{sum(n * per[k] for k, n in WP_CELLS.items()):.0f} GPU-h")
     print("== hours per run and their source")
     for k, (h, src) in T.items():
         print(f"   {k:9s} {h:.2f} h  {src}")
