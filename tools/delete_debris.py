@@ -9,8 +9,8 @@ CPU job (scripts/job_delete_debris.sh), never on a login node. Classes, each re-
            (scripts/job_config_smoke.sh, 50 steps) with no file newer than --scratch-days and whose name no committed
            file names; their configs, logs and metrics stay (D550's "old smoke and probe runs")
   preds    the per-event zero-shot prediction dirs scripts/job_catalog_v3_short.sh writes ($SCRATCH/zz_v4_short_*,
-           zz_v4_long_*, with their .prev_* copies) with no file newer than --pred-days, kept when a pending step of an open
-           plan entry (next/asks of one not done or withdrawn; D606) or a live slurm job of the user (scontrol record or stdout) names the
+           zz_v4_long_*, with their .prev_* copies) with no file newer than --pred-days, kept when an open plan entry (not done
+           or withdrawn; any field but findings, history, evidence, dead_ends: D606) or a live slurm job of the user (scontrol record or stdout) names the
            dir or its arm (D605, 2026-11-28: "Then of course delete them, why would they even be there in the first
            place?"); run after every prune pass by scripts/prune_site.sh so they never pile up again
 Scheduler logs (*.out in the checkout root) are never deleted here: committed analyses parse them (ws_objective_check.py,
@@ -90,9 +90,10 @@ def live_text():
 def pred_dirs(scratch, pred_days, plan):
     """(path, None) for each prediction dir to delete, (path, why) for each kept one"""
     import fnmatch, yaml
-    # D606 (2026-11-28): an entry reads a prediction dir only through work still to do, so only the pending steps of
-    # a not-done entry count (its history and designs name arms whose runs it used, not a read to come)
-    texts = [yaml.safe_dump([e.get("next"), e.get("asks"), e.get("ask")]) for e in yaml.safe_load(open(plan))["entries"]
+    # D606 (2026-11-28): an entry reads a prediction dir only through work still to do, so a not-done entry counts
+    # whole but for its past-only fields (arms whose runs it used, not a read to come)
+    past = ("findings", "history", "evidence", "dead_ends")
+    texts = [yaml.safe_dump({k: v for k, v in e.items() if k not in past}) for e in yaml.safe_load(open(plan))["entries"]
              if e.get("status") not in ("done", "withdrawn")]
     words = set(re.findall(r"[A-Za-z0-9_.*-]+", "\n".join(texts)))
     # a glob naming the whole class (zz_v4_*, zz_v4_short_*, written by this entry's own record) names no reader
@@ -111,7 +112,7 @@ def pred_dirs(scratch, pred_days, plan):
             elif e.name in live or arm in live:
                 yield e.path, "named by a live job"
             elif {e.name, arm, base} & words or any(fnmatch.fnmatch(n, g) for n in (e.name, arm) for g in globs):
-                yield e.path, "named by an open entry's pending step"
+                yield e.path, "named by an open entry's open work"
             elif now - newest(e.path) <= pred_days * 86400:
                 yield e.path, "written within %g days" % pred_days
             else:

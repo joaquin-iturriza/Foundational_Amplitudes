@@ -89,7 +89,7 @@ def _preds(t, s, b, live=True):
     old = time.time() - 10 * 86400
     for n in ("zz_v4_short_armold/EE4/arm.prev_1", "zz_v4_short_armnamed/H2", "zz_v4_short_armdone/H2",
               "zz_v4_long_best_livejob/H2", "zz_v4_short_armnew/H2", "zz_v4_signext", "zz_v4_short_armnamed_seed2/H2",
-              "zz_v4_short_armhist/H2"):
+              "zz_v4_short_armhist/H2", "zz_v4_short_armhandoff/H2"):
         d = os.path.join(s, n)
         os.makedirs(d)
         f = os.path.join(d, "p.npz")
@@ -103,6 +103,7 @@ def _preds(t, s, b, live=True):
     plan = os.path.join(t, "plan.yaml")
     open(plan, "w").write("entries:\n- id: a\n  status: held\n  next: {1: 'read runs/catalog_v4_short/armnamed; delete zz_v4_short_* and zz_v4_* when stale'}\n"
                           "  findings: ['armhist trained; its run read once']\n"
+                          "  handoff: {state: 'read armhandoff preds after the release'}\n"
                           "- id: b\n  status: done\n  next: {1: 'zz_v4_short_armdone'}\n")
     out = os.path.join(t, "job.out")
     open(out, "w").write("PRED=$SCRATCH/zz_v4_long_best_livejob\n")
@@ -118,10 +119,10 @@ def test_preds_old_unnamed_only():
         left = set(os.listdir(s))
         for gone in ("zz_v4_short_armold", "zz_v4_short_armdone", "zz_v4_short_armhist"):   # armhist: named only in history
             assert gone not in left, (gone, out)
-        for kept in ("zz_v4_short_armnamed", "zz_v4_short_armnamed_seed2", "zz_v4_long_best_livejob", "zz_v4_short_armnew", "zz_v4_signext",
+        for kept in ("zz_v4_short_armnamed", "zz_v4_short_armnamed_seed2", "zz_v4_short_armhandoff", "zz_v4_long_best_livejob", "zz_v4_short_armnew", "zz_v4_signext",
                      "zz_catft", "zeroshot_old1"):
             assert kept in left, (kept, out)
-        assert "KEPT preds zz_v4_short_armnamed: named by an open entry's pending step" in out
+        assert "KEPT preds zz_v4_short_armnamed: named by an open entry's open work" in out
         assert "KEPT preds zz_v4_long_best_livejob: named by a live job" in out
         assert "deleted preds: 3 entries" in out
         assert len(open(os.path.join(s, "..", "m.tsv")).read().splitlines()) == 3
