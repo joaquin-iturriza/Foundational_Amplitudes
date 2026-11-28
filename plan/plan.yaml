@@ -56198,3 +56198,44 @@ entries:
     paths: []
   dead_ends: []
   asks: []
+- id: ft_edge
+  title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
+    weights'
+  question: 'Zero-shot matters as the fine-tune''s starting point; why does a good pretraining not keep its edge through fine-tuning
+    (D631)? First: is the loss of the edge an artefact of reading MSE(log|M|^2) (re-read the existing fine-tune-against-scratch
+    cells in median |Delta|, per region, delta plots)? If the edge is really lost: what happens along the trajectory (validation
+    and per-region error every few steps from step 0, the distance of the weights from the parent per layer, the update sizes,
+    the loss landscape between parent and fine-tuned weights, the representations'' drift (CKA per layer against the parent),
+    the head''s re-fit, the optimizer state, the learning-rate and warmup at the restart), with every explanation we can think
+    of tested, not a few lr variations; and every result of this plan must hold for fine-tuning too.'
+  status: running
+  quotes:
+  - said_at: '2026-11-28T19:09:37.356000+00:00'
+    text: if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights
+      do across the training, really really look into anything and everything you can think of that can explain what's happening,
+      don't run a few tests varying the lr, look at the results, say nothing and call it a day.
+    decision: D631
+    covers:
+    - ft_edge (why the pretraining edge is lost in fine-tuning (relative measure first
+    - then the training trajectory))
+  decisions:
+  - D631
+  next: 'CPU first, on existing runs: re-read every fine-tune vs scratch cell of finetune_mechanism (par:ftm_restart_test,
+    par:ftm_zng4g), ft_harm (par:ft_harm: bad start vs good start undone), warm_start (par:v4_warm_start_*), pretrain_data_saving
+    (held, D494) and the ladder grid in median |Delta| with per-region errors (rebuild predictions with tools/eval_delta.py
+    where only MSE was kept; eval-only REREAD). If the edge survives in |Delta|: report it and stop here. If not: design the
+    trajectory study (dense validation from step 0, per-layer weight distance and CKA against the parent, linear-probe read-out
+    at intervals, interpolation of the loss between parent and fine-tune, restart variants already tested listed as prior)
+    on two targets (a tree held-out process and a one-loop one) at the fine-tune working point, 3 seeds. Prior: the restart
+    jump destroys the head start early (par:ftm_restart_test); the Z+4g fine-tune ends above scratch from the parent''s input
+    log-rescale (par:ftm_zng4g, D539: cost 2.41x at eps 1e-8 falling to 1.10x); losing cells split into bad start vs good
+    start undone (par:ft_harm).'
+  done_when: null
+  notes_ref: null
+  match: ftedge_*
+  evidence:
+    runs: []
+    commit: null
+    paths: []
+  dead_ends: []
+  asks: []
