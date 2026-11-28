@@ -1,0 +1,71 @@
+"""Plan ft_edge step 1: every fine-tune-against-scratch cell already run, as run directories on the sites, for the
+re-read in relative measures (reread.py). One row per run: set, target, D (training events), arm, seed, run_dir, site.
+
+  dsave   pretrain_data_saving stage 2 (analysis/data_saving/data/stage2_readout.json): 6 targets x D = 10..1e5,
+          fine-tune (ft) and scratch (scr), each cell its 8-trial search's best (best_hp)
+  restart finetune_mechanism's restart test (data/restart_test.json): b b~ > Z Z tree, D = 100, 316, 3162, the six
+          restart arms and WSD scratch (S), each its search's best
+  zng4g   finetune_mechanism's q q~ > Z+4g at 1e4 events, batch 2048 and 128: F (fine-tune of the W parent), Fn (from
+          the parent without the two input settings), Sf (scratch with both settings, searched), S (scratch, the D507
+          cell / hp0078 at b128), three seeds each (42 = the search's chosen trial)
+The transfer grid and the ladder are re-read by plan entry transfer_relmeasure (its outputs are taken as they are);
+ft_harm's first-round small-D models were deleted (D149) and cannot be re-read.
+
+    python3 analysis/ft_edge/cells.py   -> data/cells.json
+"""
+import json, os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+A = os.path.dirname(HERE)
+CC = "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/"
+
+
+def rel(d):
+    for p in (CC, "/eos/user/j/joiturri/Foundational_Amplitudes/"):
+        if d.startswith(p):
+            return d[len(p):], ("ccin2p3" if p == CC else "lxplus")
+    return d, "ccin2p3"
+
+
+def dsave():
+    for c in json.load(open(os.path.join(A, "data_saving/data/stage2_readout.json")))["cells"]:
+        yield dict(set="dsave", target=c["target"], D=c["D"], arm=c["arm"], seed=42,
+                   run_dir=f"runs/{c['sweep']}/trial_{c['best_hp']:04d}", site="ccin2p3")
+
+
+def restart():
+    for D, arms in json.load(open(os.path.join(A, "finetune_mechanism/data/restart_test.json")))["cells"].items():
+        for arm, v in arms.items():
+            if isinstance(v, dict) and v.get("best_run"):
+                yield dict(set="restart", target="bbx_zz", D=float(D), arm=arm, seed=42, run_dir=v["best_run"],
+                           site="ccin2p3")
+
+
+def zng4g():
+    fm = os.path.join(A, "finetune_mechanism/data")
+    for b in ("2048", "128"):
+        for arm, f, name in (("F", "zng4g_readout_raw.json", "ftmech_zng4g_ft"),
+                             ("Fn", f"zng4g_ftnoset_raw_b{b}.json", "ftmech_zng4g_ftnoset"),
+                             ("Sf", f"zng4g_r1_raw_b{b}.json", "ftmech_zng4g_scrflagsrch")):
+            raw = json.load(open(os.path.join(fm, f)))
+            key = "Sfx" if arm == "Sf" else arm
+            ts = {k: v for k, v in raw.items() if k.startswith(f"{key}|{b}|t")}
+            assert len(ts) >= 16, (arm, b, len(ts))
+            # the chosen trial: the lowest val among the search's first 16 (the extended b128 F search kept its best)
+            k = min((k for k in ts if int(k.split("|")[2][1:]) < 16), key=lambda k: ts[k]["val_loss"])
+            hp = int(k.split("|")[3][2:]) if k.count("|") > 2 else raw[k]["hp"]
+            d, site = rel(raw[k]["run_dir"]) if "run_dir" in raw[k] else (f"runs/{name}_b{b}/trial_{hp:04d}", raw[k]["site"])
+            yield dict(set="zng4g", target="zgggg", D=1e4, arm=f"{arm}_b{b}", seed=42, run_dir=d, site=site)
+            for s in (43, 44):
+                yield dict(set="zng4g", target="zgggg", D=1e4, arm=f"{arm}_b{b}", seed=s,
+                           run_dir=f"runs/{name}_b{b}_s{s}", site="ccin2p3")
+        for s, d in ((s, v["run"]) for k, v in json.load(open(os.path.join(A, "zng_uq/data/d507_v2.json"))).items()
+                     if k.startswith(f"muon_b{b}|") for s in [int(k.split("|")[1])]):
+            yield dict(set="zng4g", target="zgggg", D=1e4, arm=f"S_b{b}", seed=s, run_dir=d, site="ccin2p3")
+
+
+if __name__ == "__main__":
+    rows = list(dsave()) + list(restart()) + list(zng4g())
+    json.dump(rows, open(os.path.join(HERE, "data", "cells.json"), "w"), indent=0)
+    from collections import Counter
+    print(len(rows), Counter((r["set"], r["site"]) for r in rows))
