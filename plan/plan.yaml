@@ -55986,6 +55986,34 @@ entries:
     state_at: '2026-11-28T19:15:09+00:00'
     context: 164922
     context_at: '2026-11-28T19:25:51+00:00'
+  findings:
+  - at: '2026-11-28T19:28:36+00:00'
+    text: '2026-11-28 map of the 2026-11-27 notes (backups/meeting_2026-11-27/joaquin_meeting_notes.txt), every sentence placed.
+      Story line 1 (phase-space extrapolation: dipoles a la Maitre + Sudakov + beta vs eikonal rescaling, tree and loops;
+      ''if it works we use it and rerun'') -> preproc_settle step 2. 2a (corrected Fig. 23, tree -> one loop on ee->dd, uu->dd),
+      2b (tree+loop pretraining, fine-tune on the expensive loop), 2-> -> loop_transfer_uudd (with D628''s uu->dd box target).
+      3a (preprocessing vs L-GATr-slim, Fig. 2), 3b (eikonal rescaling for zero-shot, Fig. 19), 3c Suprio''s, 3d Jonas'' leg
+      extrapolations with kinematic distributions, one-shot and fine-tuned -> preproc_settle step 2 (kinematic/copy reading
+      shared with extrap_explain). 4a interpolation upscale (pIDs MLP / external vectors / diagrams MLP / magic / LLM) ->
+      qn_embedding step 2; 4b extrapolation (ttH, multi-H) -> extrap_explain step 2; 4-> Michael''s foundation model: no work
+      (a hope). Technical (|M|^2 not log in formulas; normalized measure not MSE; exact one-loop definition) -> draft_rewrite
+      new step. ''Last items are expectations'' -> preproc_settle step 2 branches. Relative measures, delta plots, kinematic
+      distributions, per-region for all results (D613/D614) -> every new entry''s question. Two camps (cross-section users:
+      bulk, data saving, reweighting; pheno/KIT: limits, low data) -> preproc_settle question and extrap_explain step 2. Preprocessing
+      settle + one test + dumbest target (D624-D626) -> preproc_settle. Ladder/star transfer in a relative measure, then narrow
+      if inconclusive (D627) -> transfer_relmeasure. Unseen particles only BSM (D634) -> qn_embedding question (nonsm held,
+      D66). Daniel''s catalog vs ours (D629) -> catalog_case. QN embedding justified, charge vs coupling division (D630) ->
+      qn_embedding. Zero-shot as fine-tune start, the lost edge, trajectory (D631) -> ft_edge; ''all results hold for fine-tuning''
+      -> every entry. Extrapolation behaviour, ttH thresholds, closest process, explainability (D632) -> extrap_explain. ee->dd
+      vs ee->bb (D622) -> ladder_data_check. uu->dd one-loop from ee->dd, ee->ZZ (D628) -> loop_transfer_uudd. Critical batch
+      first (D623) -> critical_batch new step. HPOs around working points, seeds (D633) -> every entry. Order: phase 0 now,
+      all CPU or eval-only, in parallel: critical_batch protocol, ladder_data_check, transfer_relmeasure, and step 1 of preproc_settle
+      (proposals), loop_transfer_uudd (pool inventory, V/B), qn_embedding (entry table), ft_edge (|Delta| re-read), extrap_explain
+      (copy test on the existing model), catalog_case (collect). Phase 1: preproc_settle''s GPU test after the batch protocol
+      (est. ~150-250 GPU-h, Joaquin''s go: above 30). Phase 2, in parallel after the target is chosen: loop_transfer_uudd,
+      qn_embedding ablation + 4a, catalog_case (crossed with qn_embedding), extrap_explain arms; ft_edge''s trajectory study
+      independent of the target. transfer_relmeasure''s verdict decides whether star/ladder substructures beyond loops/legs/phase
+      space continue.'
 - id: ladder_data_check
   title: 'the one-loop e+e- -> d d~ and -> b b~ ladder pools: why their |M|^2 differ by orders of magnitude, and whether they
     share phase-space points'
