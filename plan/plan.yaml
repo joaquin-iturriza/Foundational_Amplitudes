@@ -56887,6 +56887,8 @@ entries:
       below, and the smallest real spread measured is 0.132 (ee_ttbar_nlo); 1e-6 reproduction <- a measured noise: max rel
       6e-11 over 15 pools (FA-ccin2p3-abcc856c); 2.49 <- measured on ee_uu_nlo (par:vob_pools); cost ratio 1 <- D628, Joaquin:
       ''uu to dd is more expensive to generate as opposed to the others'''
+  step_waits:
+    '1': a reviewer
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
