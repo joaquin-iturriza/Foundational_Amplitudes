@@ -56193,6 +56193,45 @@ entries:
       GeV; ratio over prediction falls from 1.059 to 1.011; the dd pool is cut at |cos theta|<0.9 (max 0.89993) and the bb
       pool is not (max 0.99996)); seeds are not needed (deterministic); no training, HP or label issue; disk is fine (/sps/lpnhe
       has 25G free).'
+  - at: '2026-11-28T19:54:20+00:00'
+    question: Do the stored targets of the one-loop ee_dd_nlo and ee_bb_nlo pools (train, val, test) equal what MadLoop gives
+      at the same momenta, and is the per-event ratio |M|^2_bb/|M|^2_dd explained by c0_b - c0_d (finite coefficients in alpha_s/2pi
+      units) = the massless-limit quasi-collinear term C_F(L^2+L+4+pi^2/6) plus the stored mass-scheme shift delta=C_F(3L+5),
+      L=ln(s/m_b^2), times the Born ratio B_b/B_d; or does something in the generation deviate
+    prior: 'par:ladder_nlo_hists (D598): arms reproduce both pools'' distributions, dd-vs-bb normalisation not examined. par:v4_loop_born_events:
+      born_of_pool reproduced the stored target on 17 of 17 catalog_v4 one-loop pools (largest rel. diff 1.4e-11), delta dominates
+      where applied. par:vob_pools: V/B on e+e- -> u u~ is the constant C_F(pi^2-8), relative std 1.91e-12. par:loop_target_def
+      (31dc26dd1): ee_bb_nlo stores (c0+delta)|M0|^2 at m_b=4.7, ee_dd_nlo c0|M0|^2. catalog_v3 strings carry no shift (Joaquin
+      2026-10-24). This design differs: the two ladder pools (generated 2026-09-13 at 6418bd14), every event of every role,
+      the b-vs-d decomposition. Local read of the test pools: 4489 of 5000 dd test events have a bb twin with the same sqrt(s)
+      draw and cos theta equal to 3e-16; median ratio per sqrt(s) bin 28.6 (25-60 GeV) to 84.1 (500-1000) against the analytic
+      27.2 to 83.2; dd cut at |cos|<0.9, bb not'
+    measure: 'per event: |recomputed - stored|/|stored|; c0_d against C_F(pi^2-8)=2.493; on matched events c0_b - delta -
+      c0_d against C_F(L^2+L+4+pi^2/6), residual per sqrt(s) bin; B_b/B_d against 1; matched fraction per role and the |cos
+      theta| and pT ranges each pool covers. Job: scripts/job_ladder_data_check.sh at f48eef5cc+ (analysis/transfer/ladder_data_check.py
+      job): datagen.ensure_backends builds and certifies the ee_dd and ee_bb standalones (absent on CC) in parallel, then
+      six born_of_pool subprocesses run at once (one per pool and role, started 20 s apart so the param-card restore of each
+      start never races another start), 6 CPUs; output compact npz per pool in $SCRATCH/zz_ldc, read home by login-node base64
+      reads (fetch, ~1 MB each)'
+    check: the local test pools (analysis/transfer/data/ladder_nlo_hists.npz) give median bb/dd ratios within 1-6% of the
+      analytic prediction in every sqrt(s) bin, falling with sqrt(s), so the decomposition moves with L as predicted; born_of_pool
+      reproduced stored targets to 1e-11 on 17 pools (par:v4_loop_born_events)
+    fixed: 'the pools as stored on CC; the evaluator is virt_evaluator at the current commit (mass_shift on, alpha_s(M_Z)=0.118
+      stripped) with the two standalones rebuilt now from the same generate strings and card patches, not the 6418bd14 build:
+      the 1e-6 reproduction tests that rebuild. Writes, all wanted: the two standalones under mg5amcnlo, each pool''s Born
+      sidecar <pool>.born.npy(.json) beside it in DATA_DIR and the train cache when every row reproduces (data.target_over_born
+      reads them), $SCRATCH/zz_ldc'
+    control: the massless d pool for the b pool at the same sqrt(s) draws; the stored column for the re-evaluation
+    seeds: none (deterministic re-evaluation; the pools' own seed 42, effective 1000042/2000042 for val/test)
+    outcome: 'yes (generated as specified): every event reproduces within 1e-6 relative, c0_d is constant at 2.493 within
+      1e-3 relative, and the b residual falls with sqrt(s), below 5% of c0_b above 200 GeV; no: any pool with events off by
+      more than 1e-6, c0_d not constant, or a b residual not falling with sqrt(s), each then traced in the generator. Wall-time
+      target 0.25 h (builds about 10 min, then 50k train events at most 3.4 ms/event: the 5000-event test pool''s generation
+      ended 17 s after the val pool''s, recipe.json created stamps 21:36:49 and 21:37:06), limit 1 h'
+    sources: '1e-6 <- measured noise of the re-evaluation: 1.4e-11 largest relative difference over 17 pools (par:v4_loop_born_events),
+      five decades below; 1e-3 <- measured spread of this quantity: V/B on ee->uu has relative std 1.91e-12 (par:vob_pools),
+      so 1e-3 is a loose bar; 5% above 200 GeV <- measured spread: the local test read of the bb/dd ratio is 1-2% off the
+      prediction above 200 GeV'
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
