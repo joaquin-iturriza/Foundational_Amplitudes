@@ -37755,6 +37755,15 @@ entries:
       (t 4, b 2 incl. ladder ee_bb_nlo at m_b=4.7, Z 1: uubar_Zg), catalog_v3 0 (D111), catalog_v4 159/267 all via W 51, Z
       46, H 43, tau 19, none via a heavy quark. ee_dd_nlo carries no shift: sent to ladder_data_check''s owner. Fresh notes-editor
       review running.'
+  - at: '2026-11-28T22:35:48+00:00'
+    text: '2026-11-28 D642 (Joaquin: ''my sections, and the figures we can regenerate''; ''I didn''t ask you to redraw figure
+      in the draft, I want to see the new figures then we decide what we do''). 5(b): Secs. 3-6 displayed formulas read; only
+      T_Lambda and A* (eq:target, Sec. 4 The target) were in log form, rewritten in |M|^2 with the log as the encoding (draft
+      dc88891, compiles 64 pp, only the pre-existing line-20 errors); kept as the encoding: the loss in y=log|M|^2, P_keep
+      from the histogram of log|M|^2, the asym loss sentence. Fresh reviewer running. 5(c): no draft figure redrawn; draft
+      figures in Secs. 3-6 whose captions show MSE: fig:data_saving, genmix, ppcover, steer, pidqn, unseen, target, muon,
+      kshot, rung_focus, kit_median, kit_bulk; new median|log(pred/true)| versions go to Joaquin as separate files, each by
+      the entry that owns its result (step 5 branch).'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
