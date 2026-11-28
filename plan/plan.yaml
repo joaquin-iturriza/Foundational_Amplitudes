@@ -58039,6 +58039,18 @@ entries:
       scales at matched HPs, 4.598e-3 searched; u ubar g g 6.693e-3 against 4.261e-2. Median |ln ratio| in the core agrees
       with median |Delta| within 0.6% on all 31 arm-process cells (u ubar g 2.109e-3 / 7.610e-3; u ubar g g 6.693e-3 / 4.236e-2).
       Not yet in the scorer: catalog held-out axes per class, one-loop fine-tunes, Fig. 19 layout.'
+  - at: '2026-11-28T23:28:47+00:00'
+    text: '2026-11-29 steps 7 and 9 (branch antenna-cross, in review): (1) Suprio''s R crossed to e+e- -> q qbar + n g (experiment._antenna_log,
+      54bd56ff3, tested n=1,2 against the direct chain; q qbar'' pairs, one quark in/one out, all-gluon, four-quark, colourless,
+      tops refused): A2 runs on KIT u ubar g(g) from scratch and the ladder; 602 runs, 845 GPU-h (expected 907 with the Z+ng
+      chain searches). (2) analysis/preproc_settle/score.py (d13ee42ae): catalog held-out zero-shot per class and fine-tunes
+      in median |ln ratio|; per-probe MSE equals the recorded mse_logm2_real of FA-ccin2p3-87ea24d0 and -321a3de2 on all 1,317
+      tree probes within 6e-7 relative, H5 within 10% (abslog-floor events, <=2%, excluded). (3) Disk: kept per run without
+      predictions Z+ng 42 MB, KIT 37, catalog parent 43 (+727 MB zero-shot preds on scratch); free CC 15 GB, EOS 21.6 GB,
+      Jean Zay fswork 32,139 inodes (4.5 TB), fsn1 unlimited; the q qbar g-held-out catalog cell needs its own ~20.7 GB memmap
+      cache (default25''s 522bb4e8 is read by open entries): layout CC KIT+t tbar 192 runs 9.7/15 GB, lxplus Z+ng 269 runs
+      15/21.6 GB, Jean Zay catalog cell + its fine-tunes 141 runs ~10,500/32,139 inodes after site copy of the cell''s pools;
+      ~28 h wall (estimate, widths assumed).'
   step_waits:
     '2': critical_batch's finalized protocol (D623), then the design's re-review with the smokes' measured times
   handoff:
