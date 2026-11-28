@@ -55975,7 +55975,24 @@ entries:
     commit: null
     paths: []
   dead_ends: []
-  asks: []
+  asks:
+  - ask: 'Scope: (1) your notes'' Fig. 19 (eikonal rescaling for zero-shot): in the 2026-11-10 draft Fig. 19 is quantum numbers
+      vs pIDs, in ours the star arms; which figure? (Fig. 2 read as the BNN figure''s three-network layout with preprocessing
+      instead, Fig. 23 as its one-loop fine-tune figure redone tree -> one loop on ee->dd, uu->dd.) (2) ee->ZZ has no QCD
+      one-loop: for the uu->dd transfer, electroweak one-loop for all three, or QCD for the quark ones?'
+    at: '2026-11-28T19:35:28+00:00'
+    searched: 'site decisions D622-D634; the 2026-11-10 PDF (draft commit d742281: Fig. 2 BNN, 19 QN vs pID, 23 fine-tuning
+      methods one-loop ee->tt/uu); current draft paper.aux at 7ff715d (19 = star arms); mg5_pipeline_final.py one-loop entries
+      (no ee_ZZ one-loop). His messages, none settles it: 2026-11-14T04:31 pasted SciPost template; 2026-11-10T02:08 the draft
+      upload (gives the numbering, not Fig. 19''s subject); 2026-11-28T19:09 the notes themselves; 2026-10-14T16:48 Anja''s
+      Delta-plot request; 2026-10-04T10:57 QCD vs EW pools of the ladder''s Sudakov arm, not this transfer; 2026-10-08T19:02
+      and 2026-10-09T00:15 synthetic data; 2026-10-26T02:03 QCD-only for another process set; 2026-11-17T03:17 a stop-hook
+      feedback paste; 2026-10-22T21:18 eikonal factor in scope for generation; 2026-11-17T01:19 self-contained figures; 2026-11-17T15:46
+      cloning Suprio''s repo; 2026-10-06T00:17 transfer study plan; 2026-10-22T12:14 a quoted reply about Suprio''s meeting'
+    blocks: (1) only the layout of the redrawn zero-shot figure; (2) loop_transfer_uudd's arm list; every entry's first step
+      runs meanwhile
+    blocks_steps: &id005
+    - 1
   owner:
     agent: ae228df7f549ca9ac
     state: working
@@ -56017,6 +56034,22 @@ entries:
       if:
       - 'answers given: recorded on the entries and meeting_plan closed'
       - 'an answer changes an entry''s scope: the entry''s question is rewritten through its owner before its design'
+  ask: 'Scope: (1) your notes'' Fig. 19 (eikonal rescaling for zero-shot): in the 2026-11-10 draft Fig. 19 is quantum numbers
+    vs pIDs, in ours the star arms; which figure? (Fig. 2 read as the BNN figure''s three-network layout with preprocessing
+    instead, Fig. 23 as its one-loop fine-tune figure redone tree -> one loop on ee->dd, uu->dd.) (2) ee->ZZ has no QCD one-loop:
+    for the uu->dd transfer, electroweak one-loop for all three, or QCD for the quark ones?'
+  waiting_since: '2026-11-28T19:35:28+00:00'
+  searched: 'site decisions D622-D634; the 2026-11-10 PDF (draft commit d742281: Fig. 2 BNN, 19 QN vs pID, 23 fine-tuning
+    methods one-loop ee->tt/uu); current draft paper.aux at 7ff715d (19 = star arms); mg5_pipeline_final.py one-loop entries
+    (no ee_ZZ one-loop). His messages, none settles it: 2026-11-14T04:31 pasted SciPost template; 2026-11-10T02:08 the draft
+    upload (gives the numbering, not Fig. 19''s subject); 2026-11-28T19:09 the notes themselves; 2026-10-14T16:48 Anja''s
+    Delta-plot request; 2026-10-04T10:57 QCD vs EW pools of the ladder''s Sudakov arm, not this transfer; 2026-10-08T19:02
+    and 2026-10-09T00:15 synthetic data; 2026-10-26T02:03 QCD-only for another process set; 2026-11-17T03:17 a stop-hook feedback
+    paste; 2026-10-22T21:18 eikonal factor in scope for generation; 2026-11-17T01:19 self-contained figures; 2026-11-17T15:46
+    cloning Suprio''s repo; 2026-10-06T00:17 transfer study plan; 2026-10-22T12:14 a quoted reply about Suprio''s meeting'
+  blocks: (1) only the layout of the redrawn zero-shot figure; (2) loop_transfer_uudd's arm list; every entry's first step
+    runs meanwhile
+  blocks_steps: *id005
 - id: ladder_data_check
   title: 'the one-loop e+e- -> d d~ and -> b b~ ladder pools: why their |M|^2 differ by orders of magnitude, and whether they
     share phase-space points'
