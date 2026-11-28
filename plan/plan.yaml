@@ -56400,6 +56400,9 @@ entries:
       units, log|M|^2 = log(sum_t e^{c_t} D_t + F_es e^r) with F_es the emission-scale and coupling-order factor of experiment._physics_logF
       (a switch model.input_asym_regular_target=emission); test that with D_t off it reduces to the emission-scale target
       and in a limit to the factor; repo review'
+    5: 'Code (CPU, worktree wt-laplace): the heteroscedastic Laplace loss of D636, L = |ln|M|^2_pred - ln|M|^2_true|/b + ln
+      b with b predicted per event (training.loss=HETEROSC_LAPLACE beside HETEROSC), its sigma stage and scoring kept; test
+      the loss''s optimum is the conditional median on a synthetic skewed sample; repo review'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -56426,6 +56429,11 @@ entries:
       if:
       - 'tests pass: the combined arm is configurable'
       - 'it does not reduce to either limit: fixed first'
+    5:
+      feeds: the adopted preprocessing (D624, D625)
+      if:
+      - 'tests pass: the Laplace arm is configurable'
+      - 'the sigma stage or scoring breaks with it: fixed first'
   owner:
     agent: a231d80259adce7f9
     state: working
