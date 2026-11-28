@@ -58135,6 +58135,31 @@ entries:
       16x) and Joaquin asked for every explanation. State how critical_batch''s finalized protocol enters: if it changes the
       batch for these cells, the arms are re-matched and the lr re-tuned (feature rule); if not, say why the full-batch setup
       is kept. 7) Minor: the check''s ''17 of 42'' is 17 of 41 in readout.json summary.'
+  - at: '2026-11-28T20:22:03+00:00'
+    question: 'Step 1 (CPU re-read of runs already made, no training): is the fine-tune''s lost edge over scratch an artefact
+      of MSE(ln|M|^2)? Every fine-tune-against-scratch cell re-read in median |ln(pred/true)| (Joaquin 2026-11-28: median
+      |Delta| is asymmetric), median |Delta| and MSE, on all test events and per region: pretrain_data_saving stage 2 (96
+      cells), finetune_mechanism''s restart test (21) and Z+4g (24 runs).'
+    prior: par:ladder_nlo_hists (MSE dominated by the Z pole, Spearman 0.62/0.77 with median |Delta| on the one-loop probes);
+      transfer_relmeasure re-reads the ladder and star arms (not repeated here); the cells' own MSE reads (stage2_readout.json,
+      restart_test.json, zng4g_*.json).
+    measure: 'Per run, at its best checkpoint (the sigma stage''s saved predictions; eval_delta.py where none): median |r|,
+      r = ln(pred/true), median |Delta| and mean r^2 on the test events; per region: the 10% largest true |M|^2, the 50% smallest,
+      and of the others the 10% smallest y_min = min over leg pairs |s_ij|/s_hat, and the rest; per cell the fine-tune / scratch
+      ratio, geometric mean over D <= 316 and over D >= 1000.'
+    check: The recomputed MSE reproduces each cell's recorded MSE to 7e-8 on 89 of 90 runs (the one eval_delta rebuild off
+      255x is listed apart, never used); MSE and median |r| disagree in direction on 17 of 42 cell pairs, so the measure moves
+      differently from MSE on these data.
+    fixed: The runs, their best checkpoints, their test events; nothing is trained.
+    control: Each fine-tune cell against the scratch cell of the same target and D (the recorded pairing of each study).
+    seeds: 'As recorded: one search best per cell (dsave, restart); seeds 42-44 (Z+4g).'
+    outcome: 'Yes (artefact): the cells losing in MSE win in median |r| in most regions -> report, stop. No: they lose in
+      median |r| too -> step 2 (trajectory study, analysis/ft_edge/step2_design.sh). Mixed per target is reported per target.'
+    sources: 10% largest |M|^2 <- par:ladder_nlo_hists's split; 10% smallest y_min <- the same share for the other tail; 50%
+      <- the median split; y_min regions only where >99% of events are matched <- each region then loses <1% of its events;
+      2e5-event subsample of Z+4g's 1e6 <- median standard error ~0.3%, below the 1.01-1.40x seed spread (readout.json); matching
+      tolerance 1e-6 <- 16x float32's 6e-8 resolution of the saved truth; rebuild check 1% <- re-reads agree to 7e-8, the
+      off one by 255x
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
