@@ -56376,7 +56376,7 @@ entries:
       leg; delta is our generator''s add-on, dropped everywhere'
   owner:
     agent: af5b376f3d5408fcd
-    state: working
+    state: closed
     since: '2026-11-28T22:05:17+00:00'
     state_at: '2026-11-28T23:47:30.356000+00:00'
     context: 221670
@@ -56679,6 +56679,38 @@ entries:
   - at: '2026-11-28T23:31:36+00:00'
     text: '2026-11-29: top pairs: the main session settles that δ is dropped on the hand-written top-pair entries too (D111,
       consistent with the KIT top pairs stored without it); they stay in the 217-entry set, no change to the design.'
+  handoff:
+    state: 'D111 on every one-loop pool: δ=C_F(3 ln(ŝ/m²)+5) removed from stored pools. Smoke FA-ccin2p3-b87a9be0 corrected
+      the ladder ee_bb_nlo pools (3 of 3; the 200-row check with --no-mass-shift agrees to max_rel 3.7e-16; share removed
+      0.237; ~7 s per pool when the sidecar is present). CC inventory FA-ccin2p3-2a06baa0 ($SCRATCH/zz_unshift/inventory.json
+      on CC): 433 pools, 430 to correct, 393 without a matching sidecar (4.67M rows to re-evaluate), 166 bases, no prefactor
+      or derived pools, 1.07 GB; 1 memmap cache (16.8 GiB) holds shifted processes; 62 recipes and 2941 run or sweep dirs
+      name a shifted entry. Full CC batch: 12 parts split by MadLoop base (UNSHIFT_PART k of 12), each held by afterany:65073274
+      (c973be2e), so none starts until that training ends; target 1.5 h (an estimate assuming ~15 ms per MadLoop event and
+      5 min per standalone build), limit 4 h. lxplus inventory FA-lxplus-3b66248a running. Jean Zay inventory not sent: its
+      sync timed out twice and the site was in connection backoff. Next, in order: (a) when the batch ends, read each manifest_<k>.jsonl
+      in $SCRATCH/zz_unshift (status corrected/no_sidecar/check_failed/error) and trace any failure; (b) merge branch unshift_switch
+      (worktrees/wt-unshift_switch, 6f5093b28: scheme_shift_mass 0 and recipe key mass_shift=none) into trunk, then sync every
+      site, then remove the worktree with scripts/remove_worktree.sh (its reviewer must pass first); until that merge, trunk
+      jobs refuse the corrected pools (their new recipe_id); (c) lxplus and Jean Zay pools: correct them with the same job
+      on each site, from its own inventory; (d) readers: delete the orphaned memmap cache under the memmap rule once no job
+      reads it (no run opens it after the correction, since its key changes); list for the main session the results on shifted
+      targets (c973be2e and the run dirs named in inventory.json readers); (e) write-up in docs/results.tex (par:loop_target_def,
+      par:ladder_data_check say δ is stored).'
+    decisions: 'Remove δ on every pool, top pairs included: D111, extended to every pool by the main session (CLAUDE.md c94abea82;
+      top pairs settled by the main session 2026-11-29, consistent with the KIT top pairs already stored without it). Mine:
+      catalog_v2-table bases included (the ladder and star recipes read uubar_ZZ_nlo; every pool, CPU only). Mine: the new
+      recipe_id (mass_shift=none) for shifted entries, so an uncorrected copy never stands in; held on a branch until c973be2e
+      ends, because its held-out reads in new processes would refuse. Mine: 200-row check (the re-evaluation is deterministic
+      to 1e-16). Mine: correction from the sidecar formula with s from the incoming pair (agrees with MadLoop''s per-event
+      shift).'
+    ruled_out: 'Landing the switch on trunk before the batch: it breaks c973be2e''s held-out reads and lets a train pool regenerate
+      unshifted under the old id. Inventory as a login read or a 120 s --job: too slow to scan DATA_DIR.'
+    running: 12 CC parts FA-ccin2p3-812634d5 bf0267f3 9fa46d3d fb4c25d2 59623c50 7c75aa63 5ffc746e 94927602 eb674bfa 16471758
+      2bd781c9 257a6dd3 (pending on c973be2e = slurm 65073274), FA-lxplus-3b66248a (inventory)
+    files: tools/unshift_pools.py, scripts/job_unshift_pools.sh, tools/nlo_virtual_pipeline.py (stored_shift_mass, scheme_shift_mass),
+      branch unshift_switch, tests/test_born_sidecar.py, CC $SCRATCH/zz_unshift/
+    written: '2026-11-28T23:57:29+00:00'
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
