@@ -60,13 +60,31 @@ def build(run_dir, out_dir, seed=None, tf32=None):
         # xformers has no CPU kernels: a CPU job takes the dense block mask, as the CPU tests do
         import models.attention_lloca_mup as _att
         _att._XFORMERS_AVAILABLE = False
+    import datagen
     from experiment import AmplitudeExperiment
+    orig, stand_in, held = datagen.ensure_split_set, [], {}
+
+    def split_set(specs, role, *args, **kw):
+        try:
+            return orig(specs, role, *args, **kw)
+        except RuntimeError as e:
+            if role != "train" or "a steered pool is not generated here" not in str(e):
+                raise
+            # shortcut: a steered train pool gone from every site needs a GPU to rebuild (tools/steer_pool.py select);
+            # the val/test predictions never read train, so the val pool stands in and preds_train.npz is dropped
+            stand_in.append(str(e).split(":")[0])
+            n_val = {r["name"]: r["n_val"] for r in held["exp"]._recipe_specs}   # n_events is part of the recipe id
+            return orig([dict(x, n_events=n_val[x["process"]]) for x in specs], "val", *args, **kw)
+    datagen.ensure_split_set = split_set
     exp = AmplitudeExperiment(cfg)
+    held["exp"] = exp
     exp._init()
     exp.warm_start = True
     exp.init_physics(); exp.init_geometric_algebra()
     exp.init_data()
     exp.warm_start = False
+    datagen.ensure_split_set = orig
+    exp._train_stand_in = stand_in
     exp._init_dataloader(); exp.init_model()
     assert np.isclose(float(exp.mom_div), saved["mom_div"], rtol=1e-6), (float(exp.mom_div), saved["mom_div"])
     for k in ("prepd_mean", "prepd_std"):
@@ -90,12 +108,14 @@ def one(run_dir, out_dir, seed=None, tf32=None):
             # the predicted sigma per event (standardized log|M|^2 units), for the pulls
             # train too: sigma fitted where it was trained tells an optimization limit from a generalization gap
             loaders = [("val", exp.val_loader), ("test", exp.test_loader)]
-            if getattr(exp, "train_loader", None) is not None:
+            if getattr(exp, "train_loader", None) is not None and not exp._train_stand_in:
                 loaders.append(("train", exp.train_loader))
             for role, loader in loaders:
                 pr, tr, sg = exp._collect_predictions(loader)[:3]
                 np.savez_compressed(os.path.join(out_dir, f"sigma_{role}.npz"), pred=pr, truth=tr, sigma=sg)
-    rec = {"run_dir": run_dir, "out_dir": out_dir, "val_loss_rebuilt": exp.val_loss_no_reg[-1], "ema_applied": ema_applied,
+    if exp._train_stand_in and os.path.exists(os.path.join(out_dir, "preds_train.npz")):
+        os.remove(os.path.join(out_dir, "preds_train.npz"))   # val events under the train name: not a train read
+    rec = {"run_dir": run_dir, "out_dir": out_dir, "train_pool_missing": exp._train_stand_in, "val_loss_rebuilt": exp.val_loss_no_reg[-1], "ema_applied": ema_applied,
            "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
            "tf32": bool(torch.backends.cuda.matmul.allow_tf32),
            "files": sorted(f for f in os.listdir(out_dir) if f.startswith("preds_"))}
@@ -113,6 +133,15 @@ def main():
     a = ap.parse_args()
     if a.list:
         a.run_dirs += [l.strip() for l in open(a.list) if l.strip() and not l.startswith("#")]
+    if len(a.run_dirs) > 1:
+        # one process per run: memory held over from earlier runs pushed a 2 GB CPU job out of memory (CC job
+        # 65069859, its 13th run), while one run alone peaks at 0.8 GB
+        import subprocess
+        extra = (["--seed", str(a.seed)] if a.seed is not None else []) + (["--tf32", a.tf32] if a.tf32 else [])
+        bad = [rd for rd in a.run_dirs if subprocess.call([sys.executable, os.path.abspath(__file__), "--out-dir",
+                                                           a.out_dir, *extra, rd]) != 0]
+        print(f"EVAL_DELTA_DONE {len(a.run_dirs) - len(bad)}/{len(a.run_dirs)}", flush=True)
+        sys.exit(1 if bad else 0)
     bad = []
     for rd in a.run_dirs:
         rd = rd if os.path.isabs(rd) else os.path.join(siteconf.PROJECT_DIR, rd)
@@ -126,6 +155,7 @@ def main():
             print("EVAL_DELTA_FAIL " + json.dumps({"run_dir": rd}), flush=True)
             bad.append(rd)
     print(f"EVAL_DELTA_DONE {len(a.run_dirs) - len(bad)}/{len(a.run_dirs)}", flush=True)
+    sys.exit(1 if bad else 0)
 
 
 if __name__ == "__main__":
