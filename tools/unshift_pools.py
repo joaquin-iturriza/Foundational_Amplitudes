@@ -223,8 +223,10 @@ def run(part, of, workers, only=None):
     from concurrent.futures import ThreadPoolExecutor
     import fnmatch
     # the inventory is this site's: --of N splits this site's pools, never another site's
-    todo = sorted((e for e in inventory() if not e["corrected"] and (not only or fnmatch.fnmatch(e["process"], only))),
-                  key=lambda e: e["pool"])[part::of]
+    todo = [e for e in inventory() if not e["corrected"] and (not only or fnmatch.fnmatch(e["process"], only))]
+    # split by MadLoop base, never by pool: two jobs on one standalone would race on its param card
+    bases = sorted({e["virt_base"] for e in todo})[part::of]
+    todo = sorted((e for e in todo if e["virt_base"] in bases), key=lambda e: e["pool"])
     workdir = os.path.join(os.environ["SCRATCH"], "zz_unshift")
     os.makedirs(workdir, exist_ok=True)
     print(f"UNSHIFT part {part}/{of}: {len(todo)} pools", flush=True)
