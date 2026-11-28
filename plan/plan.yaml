@@ -56857,6 +56857,12 @@ entries:
       runs'' saved predictions (kit_zoom.py and zng_uq/benchmark.py extended, not rewritten)'
     8: Find a smaller design of the preprocessing test that still covers all four axes (current estimate 2,100-3,200 GPU-h);
       bring both designs to Joaquin with their costs before anything runs
+    9: 'Disk layout of the working-point design, then its third review: (a) du of one run without its per-event predictions
+      (kit_benchmark/ and preds files) for the kept MB per run; (b) the q qbar g-held-out catalog cell''s memmap cache key
+      against FA-ccin2p3-804a65bc''s (data_mmap.features_key_doc / a key test) and its GB; (c) df on CC, Jean Zay (up, hours-limited)
+      and lxplus (up), a per-site layout whose kept bytes plus caches fit each with margin, data copied by site copy where
+      a site lacks it, and the wall time at that layout; count the likely Z+ng n<=1, n<=2 searches (Suprio''s protocol fails
+      the curve test there) in the expected cost'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -56920,6 +56926,11 @@ entries:
       if:
       - 'a smaller design covers all four axes: both go to Joaquin with costs, he picks'
       - 'no smaller design covers them: the full one goes to Joaquin with its cost and why nothing smaller works'
+    9:
+      feeds: the adopted preprocessing (D624, D625)
+      if:
+      - 'it fits: design-reviewer PASS, cost to Joaquin'
+      - 'no layout fits: the disk gap and what frees it go to Joaquin with the cost'
   owner:
     agent: aa82fbaba9d5a4e83
     state: working
