@@ -52245,7 +52245,7 @@ entries:
     agent: a73d6c694d1b7694a
     state: working
     since: '2026-11-28T19:33:49+00:00'
-    state_at: '2026-11-28T21:12:45.622000+00:00'
+    state_at: '2026-11-28T21:29:56.340000+00:00'
     context: 275622
     context_at: '2026-11-28T21:30:08+00:00'
   designs:
@@ -56522,9 +56522,9 @@ entries:
   asks: []
   owner:
     agent: aaefa9212fa4e53c3
-    state: stopped
+    state: working
     since: '2026-11-28T20:53:01.499000+00:00'
-    state_at: '2026-11-28T21:01:14.667000+00:00'
+    state_at: '2026-11-28T21:29:57.722000+00:00'
     context: 144615
     context_at: '2026-11-28T21:12:57+00:00'
   designs:
