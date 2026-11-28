@@ -44360,7 +44360,7 @@ entries:
     agent: ab16c1214d96bc505
     state: stopped
     since: '2026-11-28T08:34:50+00:00'
-    state_at: '2026-11-28T20:11:30+00:00'
+    state_at: '2026-11-28T20:13:46.017000+00:00'
     context: 220307
     context_at: '2026-11-28T20:19:01+00:00'
   step_why:
@@ -52237,9 +52237,9 @@ entries:
       critical-batch protocol first'
   owner:
     agent: a73d6c694d1b7694a
-    state: working
+    state: stopped
     since: '2026-11-28T19:33:49+00:00'
-    state_at: '2026-11-28T19:33:49+00:00'
+    state_at: '2026-11-28T20:15:33.109000+00:00'
     context: 251020
     context_at: '2026-11-28T20:19:15+00:00'
   designs:
@@ -56318,9 +56318,9 @@ entries:
   asks: []
   owner:
     agent: a1cfa5036fa7264f6
-    state: working
+    state: stopped
     since: '2026-11-28T19:33:26+00:00'
-    state_at: '2026-11-28T19:33:26+00:00'
+    state_at: '2026-11-28T20:10:51.842000+00:00'
     context: 240633
     context_at: '2026-11-28T20:20:10+00:00'
   designs:
@@ -56482,9 +56482,9 @@ entries:
   asks: []
   owner:
     agent: a6b0d4ade4c5bc92f
-    state: working
+    state: stopped
     since: '2026-11-28T19:32:57+00:00'
-    state_at: '2026-11-28T19:32:57+00:00'
+    state_at: '2026-11-28T20:10:51.207000+00:00'
   designs:
   - at: '2026-11-28T19:40:00+00:00'
     question: 'Per probe of the transfer study (the twelve probes fine-tuned from the factor-off ee->uu pretraining against
@@ -57510,7 +57510,7 @@ entries:
     agent: af8be22117786eec0
     state: stopped
     since: '2026-11-28T19:34:13+00:00'
-    state_at: '2026-11-28T20:11:22+00:00'
+    state_at: '2026-11-28T20:12:32.855000+00:00'
   findings:
   - at: '2026-11-28T19:48:18+00:00'
     text: 'Step 1 collection (CPU, no new run). What exists on both sides: (a) catalog_v4 trial 1262 (68224 steps, width 8)
@@ -58033,7 +58033,7 @@ entries:
     agent: a0f8c3602df46b6ba
     state: working
     since: '2026-11-28T19:34:27+00:00'
-    state_at: '2026-11-28T19:34:27+00:00'
+    state_at: '2026-11-28T20:20:41.280000+00:00'
   step_why:
     1:
       feeds: 'whether the lost edge is an artefact of MSE(ln|M|^2): stop with the report, or design the trajectory study'
