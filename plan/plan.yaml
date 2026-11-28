@@ -56338,9 +56338,9 @@ entries:
     blocks_steps: &id006 []
   owner:
     agent: a1cfa5036fa7264f6
-    state: working
+    state: stopped
     since: '2026-11-28T19:33:26+00:00'
-    state_at: '2026-11-28T20:41:03.633000+00:00'
+    state_at: '2026-11-28T20:42:33.741000+00:00'
     context: 265481
     context_at: '2026-11-28T20:34:16+00:00'
   designs:
@@ -56515,9 +56515,9 @@ entries:
   asks: []
   owner:
     agent: a6b0d4ade4c5bc92f
-    state: working
+    state: stopped
     since: '2026-11-28T19:32:57+00:00'
-    state_at: '2026-11-28T20:41:01.888000+00:00'
+    state_at: '2026-11-28T20:43:50.829000+00:00'
     context: 258942
     context_at: '2026-11-28T20:48:09+00:00'
   designs:
@@ -56800,7 +56800,7 @@ entries:
     agent: a4e1138a192771e5c
     state: working
     since: '2026-11-28T20:32:12.278000+00:00'
-    state_at: '2026-11-28T20:32:12.278000+00:00'
+    state_at: '2026-11-28T20:47:57.052000+00:00'
     context: 194004
     context_at: '2026-11-28T20:48:31+00:00'
   designs:
