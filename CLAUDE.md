@@ -96,7 +96,7 @@ on the sites (`~/work/CLAUDE.md`).
 - A result I ask to bring back comes back as it was shown (its own figure, redrawn on the current data in the draft's style, under a plain title naming the result), never replaced by a new analysis or figure; a figure fix brings every panel it touches to my standing figure decisions for that document [D466, D467].
 - A draft section is written for the paper, never transcribed from a talk: its figures follow the figure rules (fa-figures), one per result with all its arms, never a talk's build-up; alternatives tried and dropped stay in `docs/results.tex`; nothing received by email is cited.
 - Results go in `docs/results.tex`: a finished finding in its results section with its hand-off item deleted; the hand-off holds only open work.
-- Every result is shown and judged in the median of |log(|M|²_pred/|M|²_true)| (symmetric in over- and undershoot, not set by the tails), with delta plots, kinematic distributions (true against predicted with a ratio panel) and per-region errors, methods side by side; MSE(log|M|²) only beside it; checkpoint selection and the HPO objective stay on `val_loss_no_reg` [D613, D614, D636].
+- Every result is shown and judged in the median of |log(|M|²_pred/|M|²_true)|, with delta plots, kinematic distributions (true against predicted with a ratio panel) and per-region errors, methods side by side; MSE(log|M|²) only beside it; checkpoint selection and the HPO objective stay on `val_loss_no_reg` [D613, D614, D636].
 - Every number reported comes from a committed tool at a named commit, never a throwaway one-liner, and says what it counts and how it was selected; a number in `docs/results.tex` carries `% src:` and `% claim:` lines that reproduce.
 - A proxy is checked on a few cases before it is reported; an estimate says it is one, with its assumption.
 - A conclusion that changes when a figure is redrawn or re-measured is checked against its data and evaluation before any text or claim changes; the old text stands until then, and the change reaches me as a question with the figure, never as a result.
@@ -104,11 +104,11 @@ on the sites (`~/work/CLAUDE.md`).
 - Every reported loss is read at the best checkpoint (lowest aggregate `val_loss_no_reg`, each process at that step); a `HETEROSC` run's model is its final one, after the σ fit that ends its training [D276]; a run that blows up is listed apart with where it blew up, never dropped.
 - A claim that runs are fixed or well trained rests on their own curves (validation falling steadily through the run, not only in the anneal, without spikes), never only on a ratio to another arm; the main session looks at the figure before repeating such a claim.
 - Every scaling fit uses `L(C) = A·C^(−α) + L_∞`; the bare power law is a labelled diagnostic only.
-- A feature is judged against the existing baseline (the best of a short HPO sweep, never retrained): first at the baseline's best HPs, done if better; else the same sweep for the feature, best against best, on `val_loss_no_reg`, re-based when preprocessing differs.
+- A feature is judged against the existing baseline (the best of a short HPO sweep, never retrained): first at the baseline's best HPs, done if better; else the same sweep for the feature, best against best, on the median of |log(|M|²_pred/|M|²_true)| (`val_loss_no_reg` beside it), re-based when preprocessing differs.
 - A figure I sent as the model for a result is redrawn in its layout (panels, grouping, order, axes, markers), our arm beside it; its brief carries its path.
 - The figures of one comparison or one deck sent to me (total, bias, shape, ...) carry one arm set, in the same order, names, colours, markers and style; a new arm goes into all of them, redrawn and sent together, never as a separate pair.
 - Every figure is saved as both `.png` and `.pdf`, and no run is configured with plotting off.
-- A figure comparing many arms, processes or groups orders them so the comparison reads (best to worst, or by a grouping that means something) and shows absolute values on a log scale rather than only ratios to a control; an error level is made concrete by a few representative examples (the delta histogram, true against predicted distributions with a ratio panel).
+- A figure comparing many arms, processes or groups orders them so the comparison reads (best to worst, or by a grouping that means something) and shows absolute values on a log scale rather than only ratios to a control.
 
 ## Reference
 
