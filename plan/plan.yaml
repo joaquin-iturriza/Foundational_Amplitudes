@@ -56357,6 +56357,10 @@ entries:
       and initial-initial dipoles, spin-averaged massless), so the asymptotic-factor arm can run on q qbar -> Z+ng and the
       catalog''s pp classes (its docstring''s shortcut); tests: each dipole against its CS formula and its soft/collinear
       limit on synthetic momenta; repo review'
+    4: 'Code (CPU, worktree wt-asym-combo): the combination arm, asymptotic factor with its regular part in emission-scale
+      units, log|M|^2 = log(sum_t e^{c_t} D_t + F_es e^r) with F_es the emission-scale and coupling-order factor of experiment._physics_logF
+      (a switch model.input_asym_regular_target=emission); test that with D_t off it reduces to the emission-scale target
+      and in a limit to the factor; repo review'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -56378,6 +56382,11 @@ entries:
       if:
       - 'tests pass and review passes: the asymptotic-factor arms of the Z+ng and catalog settings can be configured'
       - 'a dipole fails its limit test: fixed before any config is made'
+    4:
+      feeds: the adopted preprocessing (D624, D625)
+      if:
+      - 'tests pass: the combined arm is configurable'
+      - 'it does not reduce to either limit: fixed first'
   owner:
     agent: a231d80259adce7f9
     state: working
