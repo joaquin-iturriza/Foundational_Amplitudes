@@ -1792,13 +1792,29 @@ class BaseExperiment:
         bs = self.cfg.BS_finding
         upd = [] if bs.get("update", False) and step % int(bs.get("update_every", 50)) == 0 else None
         sets = self._noise_sets()
-        kk, terms = self._noise_grads(self._noise_chunk_losses(data, k), sets, per_param=upd)
+        pc = self._precond_state(sets) if bs.get("precond", False) else None
+        per = upd if upd is not None else ([] if pc is not None else None)
+        kk, terms = self._noise_grads(self._noise_chunk_losses(data, k), sets, per_param=per)
         rec = {"kind": "chunk", "step": int(step), "b_small": n / kk, "b_big": float(n), "k": kk,
                **{f"{s}_{t}": v for s, (g2s, g2b) in terms.items() for t, v in (("g2_small", g2s), ("g2_big", g2b))}}
+        if pc is not None:
+            rec.update(self._precond_terms(per, sets, pc))
         if upd is not None:
             chunk_losses = lambda: self._noise_dl_losses(data, k, seed=int(step))
-            rec.update(self._noise_update(upd, sets, n / kk, dl=(chunk_losses(), chunk_losses),
+            base = chunk_losses()
+            rec.update(self._noise_update(upd, sets, n / kk, dl=(base, chunk_losses),
                                           scales=tuple(float(s) for s in bs.get("update_scales", [1.0]))))
+            if pc is not None:   # the curvature along P g (P_) and along g at the same first-order step (E_)
+                h = float(bs.get("curv_h", 0.1))
+                pmap = lambda g, s: self._precond_map(g, s, pc)
+                mean = [sum(gs[i] for gs in upd) / len(upd) for i in range(len(upd[0]))]
+                pm = pmap(mean, sets)
+                alpha = (sum(float((a.double() * b).sum()) for a, b in zip(mean, pm))
+                         / sum(float(a.double().square().sum()) for a in mean))
+                rec["E_alpha"] = alpha
+                for pre, umap in (("P_", pmap), ("E_", lambda g, s: [alpha * x.double() for x in g])):
+                    rec.update(self._noise_update(upd, sets, n / kk, dl=(base, chunk_losses), scales=(h, -h),
+                                                  umap=umap, prefix=pre))
         if step % 100 == 0:
             S = sum(noise_scale_terms(rec[f"{s}_g2_small"], rec[f"{s}_g2_big"], n / kk, n)[0] for s in terms)
             G2 = sum(noise_scale_terms(rec[f"{s}_g2_small"], rec[f"{s}_g2_big"], n / kk, n)[1] for s in terms)
@@ -1852,7 +1868,73 @@ class BaseExperiment:
             out.append(g.double() / (vhat.sqrt() + pg["eps"]) * lr)
         return out
 
-    def _noise_update(self, per_loss, sets, b, jack=False, dl=None, scales=(1.0,)):
+    @torch.no_grad()
+    def _precond_state(self, sets):
+        """The optimizer's own linear metric at this step, frozen before its update (BS_finding.precond): per parameter
+        of `sets`, ("adam", lr / (sqrt(v_hat) + eps)) or, for a Muon matrix with momentum M = U S V^T (reshaped to rows
+        x the rest), ("muon_l" | "muon_r", U or V, lr muon_scale f(S) / S): newton_schulz acts on each singular value
+        alone (x -> the quintic iterated from S / |M|_F), so P M = newton_schulz(M) x lr muon_scale, P applied on the
+        shorter side. None before every parameter has its optimizer state (the first steps)."""
+        from optim.muon import NS_COEFFS, muon_scale
+        opt = self.optimizer
+        inner = getattr(opt, "_adamw", None)
+        mult = {True: getattr(opt, "muon_lr_mult", 1.0), False: getattr(opt, "adamw_lr_mult", 1.0)}
+        group = {id(p): g for g in opt.param_groups for p in g["params"]}
+        a, b, c = NS_COEFFS
+        out = []
+        for p in (p for ps in sets.values() for p in ps):
+            pg = group[id(p)]
+            lr = pg["lr"] * mult[bool(pg.get("use_muon", False))]
+            if pg.get("use_muon", False):
+                M = opt.state.get(p, {}).get("momentum_buffer")
+                if M is None or not bool(M.any()):
+                    return None
+                M = M.double().reshape(p.shape[0], -1)
+                U, S, Vh = torch.linalg.svd(M, full_matrices=False)
+                x = S / (M.norm() + 1e-7)
+                for _ in range(int(pg["ns_steps"])):
+                    x = a * x + b * x ** 3 + c * x ** 5
+                w = torch.where(S > 0, x / S.clamp_min(1e-300), torch.zeros_like(S)) * (lr * muon_scale(p, pg["rms"], opt._mup))
+                tall = M.shape[0] > M.shape[1]
+                out.append(("muon_r", Vh.mT, w) if tall else ("muon_l", U, w))
+                continue
+            st = (inner.state if inner is not None else opt.state).get(p, {})
+            if "exp_avg_sq" not in st:
+                return None
+            vhat = st["exp_avg_sq"].double() / (1.0 - pg["betas"][1] ** float(st["step"]))
+            out.append(("adam", lr / (vhat.sqrt() + pg["eps"])))
+        return out
+
+    @torch.no_grad()
+    def _precond_map(self, grads, sets, state):
+        """P g for gradients `grads` (one tensor per parameter of `sets`) in the metric of _precond_state: linear in g
+        (the update the optimizer's frozen state gives g; the step's clip, a common factor, left out)."""
+        out = []
+        for p, g, st in zip((p for ps in sets.values() for p in ps), grads, state):
+            if st[0] == "adam":
+                out.append(g.double() * st[1])
+                continue
+            G = g.double().reshape(p.shape[0], -1)
+            Q, w = st[1], st[2]
+            out.append((Q @ (w[:, None] * (Q.mT @ G)) if st[0] == "muon_l" else (G @ Q) * w @ Q.mT).reshape(p.shape))
+        return out
+
+    def _precond_terms(self, per_loss, sets, state):
+        """The noise terms of _noise_grads in the metric P: per set, the mean of g_i.P g_i over the K gradients and
+        (mean g).P (mean g), as <set>_P_g2_small and <set>_P_g2_big (noise_scale_terms gives tr(P Sigma) and G.P G)."""
+        names = [n for n, ps in sets.items() for _ in ps]
+        K = len(per_loss)
+        mean = [sum(gs[i] for gs in per_loss) / K for i in range(len(names))]
+        quad = lambda gs: {n: sum(float((g.double() * u).sum()) for g, u, m in zip(gs, self._precond_map(gs, sets, state), names)
+                                  if m == n) for n in sets}
+        small = {n: 0.0 for n in sets}
+        for gs in per_loss:
+            for n, v in quad(gs).items():
+                small[n] += v / K
+        big = quad(mean)
+        return {**{f"{n}_P_g2_small": small[n] for n in sets}, **{f"{n}_P_g2_big": big[n] for n in sets}}
+
+    def _noise_update(self, per_loss, sets, b, jack=False, dl=None, scales=(1.0,), umap=None, prefix=""):
         """The update-direction terms (critical_batch D560): from K per-loss gradients of b events each, for m = 1, 2,
         4, ... < K, the first-order progress A(m b) = <G_hat, u(g_{m b})>, g_{m b} the mean of m consecutive gradients,
         u the optimizer's update (_update_map), G_hat the mean of the other K - m (disjoint events), averaged over the
@@ -1861,7 +1943,9 @@ class BaseExperiment:
         loss decrease of the step itself on the disjoint events, dL(m b) = mean over the other K - m losses of
         L(w) - L(w - u(g_{m b})), as dL_b<m b> (all parameters moved; the weights restored exactly after each).
         scales: the step is also read at s u for each s != 1, as dL_s<s>_b<m b> (the full u overshoots: the real step
-        carries the current batch at (1 - beta1) of it; dL(s) = s A - s^2 Q fits the step's curvature term Q)."""
+        carries the current batch at (1 - beta1) of it; dL(s) = s A - s^2 Q fits the step's curvature term Q).
+        umap: the update map in place of _update_map (_precond_map, critical_batch 2026-11-28); prefix: before every key."""
+        umap = umap or self._update_map
         K = len(per_loss)
         names = [n for n, ps in sets.items() for _ in ps]
         params = [p for ps in sets.values() for p in ps]
@@ -1872,7 +1956,7 @@ class BaseExperiment:
             for j in range(K // m):
                 grp = per_loss[j * m:(j + 1) * m]
                 gu = [sum(gs[i] for gs in grp) / m for i in range(len(names))]
-                u = self._update_map(gu, sets)
+                u = umap(gu, sets)
                 if u is None:
                     return {}
                 if dl is not None:
@@ -1894,12 +1978,12 @@ class BaseExperiment:
                 for n in sets:
                     vals[n].append(acc[n])
             for n in sets:
-                rec[f"{n}_A_b{int(m * b)}"] = sum(vals[n]) / len(vals[n])
+                rec[f"{prefix}{n}_A_b{int(m * b)}"] = sum(vals[n]) / len(vals[n])
                 if jack:
-                    rec[f"{n}_A_b{int(m * b)}_each"] = vals[n]
+                    rec[f"{prefix}{n}_A_b{int(m * b)}_each"] = vals[n]
             for s, v in dls.items():
                 if v:
-                    rec[f"dL_b{int(m * b)}" if s == 1.0 else f"dL_s{s:g}_b{int(m * b)}"] = sum(v) / len(v)
+                    rec[prefix + (f"dL_b{int(m * b)}" if s == 1.0 else f"dL_s{s:g}_b{int(m * b)}")] = sum(v) / len(v)
             m *= 2
         return rec
 
@@ -1916,14 +2000,17 @@ class BaseExperiment:
                 collate_fn=tl.collate_fn, num_workers=0)))
         batches = [next(self._noise_iter) for _ in range(M)]
         n = int(batches[0][1].shape[0])
-        upd = [] if self.cfg.BS_finding.get("update", False) else None
         sets = self._noise_sets()
+        pc = self._precond_state(sets) if self.cfg.BS_finding.get("precond", False) else None
+        upd = [] if self.cfg.BS_finding.get("update", False) or pc is not None else None
         kk, terms, gram = self._noise_grads((self._batch_loss(d)[0] for d in batches), sets, gram=True, per_param=upd)
         self._noise_log.append({"kind": "brute", "step": int(step), "b_small": float(n), "b_big": float(n * kk),
                                 "k": kk, **{f"{s}_{t}": v for s, (g2s, g2b) in terms.items()
                                             for t, v in (("g2_small", g2s), ("g2_big", g2b))},
                                 **{f"{s}_gram": g for s, g in gram.items()},
-                                **(self._noise_update(upd, sets, n, jack=True) if upd is not None else {})})
+                                **(self._precond_terms(upd, sets, pc) if pc is not None else {}),
+                                **(self._noise_update(upd, sets, n, jack=True)
+                                   if self.cfg.BS_finding.get("update", False) else {})})
         del upd
         for d in batches:
             self._noise_log.append({**self._noise_measure(d, -1), "kind": "chunk_at_brute", "step": int(step)})

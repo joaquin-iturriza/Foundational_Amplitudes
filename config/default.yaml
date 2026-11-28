@@ -250,6 +250,9 @@ BS_finding:          # find_BS: the gradient noise scale (McCandlish et al. 2018
  update: false        # also the update-direction terms A(b) and the step's loss decrease dL(b) (_noise_update, critical_batch D560)
  update_every: 50     # steps between those (a multiple of every; each costs about 14 forward passes of the batch)
  update_scales: [1.0] # step sizes s at which dL is read (s u; 1 = the full update), each about 14 more forward passes
+ precond: false       # also the noise terms in the optimizer's own metric P (_precond_map) and, at update reads, the
+                      # curvature of the loss along P g and along g (B_noise, critical_batch 2026-11-28)
+ curv_h: 0.1          # the curvature reads' step: L(w + h d) + L(w - h d) - 2 L(w), d = P g (update units)
 
 count_flops: false
 
