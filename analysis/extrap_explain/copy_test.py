@@ -85,6 +85,10 @@ def main():
                  "relabel_net": float(np.var(q - qn)), "relabel_true": float(np.var(t - tn)),
                  "var_t": float(np.var(t)), "var_tn": float(np.var(tn)),
                  "N_own_shape": float(np.var(own[0] - own[1])) if own[0] is not None and own[0].size else None,
+                 # the copy slope: (q - t_H) regressed on (t_N@H - t_H); 1 a pure copy of N's shape, 0 none
+                 "slope": float(np.polyfit(tn - t, q - t, 1)[0]),
+                 # separable only when the two truths differ in shape more than H's own zero-shot shape error
+                 "separable": bool(np.var(t - tn) > np.var(q - t)),
                  "med_abs_log": float(np.median(np.abs(q - t))), "med_abs_delta": float(np.median(np.abs(np.exp(q - t) - 1)))}
             res["pairs"][f"{arm}|{n}_at_{h}"] = r
     json.dump(res, open(os.path.join(DATA, "copy_test.json"), "w"), indent=1)

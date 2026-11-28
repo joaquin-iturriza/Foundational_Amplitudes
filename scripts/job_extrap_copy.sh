@@ -1,46 +1,56 @@
 #!/bin/bash
 #SBATCH --job-name=extrap_copy
-#SBATCH --cpus-per-task=16
-#SBATCH --time=10:00:00
+#SBATCH --cpus-per-task=8
+#SBATCH --time=04:00:00
 #SBATCH --output=extrap_copy_%j.out
 #SBATCH --error=extrap_copy_%j.out
 #
 # CPU only (extrap_explain step 1): the copy test and the representation read of existing pretrainings.
-# 1. analysis/extrap_explain/neighbour_pools.py: each pair's neighbour N labelled on the held-out H's val events.
-# 2. per arm (ARMS below), tools/zero_shot_parent.py with per-event layer means: H on its pool, N on its own pool, and
-#    N on H's events (DATA_DIR = the pair's data dir); then every training process of the arm's catalog at 200 events,
-#    process-mean layer means only (the nearest-neighbour read).
-# 3. analysis/extrap_explain/copy_collect.py: reproduction against the stored GPU reads, CKA, nearest neighbours, and
-#    the compact per-event arrays (base64 after __B64__).
-#   site submit ccin2p3 FA scripts/job_extrap_copy.sh --item extrap_explain [-- <stage: all|pairs|train>]
+#   site submit ccin2p3 FA scripts/job_extrap_copy.sh --item extrap_explain -- <stage> [arm]
+# stages: smoke   neighbour_pools.py for every pair, then DlessInOrd on g g -> t t~ H (own, and u u~ -> t t~ H at its
+#                 events) and 20 training probes, every parent checked, timing, df, collect (the dry run, D395)
+#         pairs   one arm: H and N on their own pools, N at H's events (needs the smoke's neighbour pools)
+#         train   one arm: every training process at 200 events, process-mean layer means (nearest neighbour)
+#         collect every arm's reads -> COLLECT json and arrays (analysis/extrap_explain/copy_collect.py)
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
 set -o pipefail
-STAGE="${1:-all}"
+STAGE="${1:?stage}"; ARM="${2:-DlessInOrd}"
 OUT="$SCRATCH/zz_extrap_explain"; mkdir -p "$OUT/recipes"
 LAP="$PROJECT_DIR/evaluate_daniels_catalog/model/lap_pe.json"
-export ZS_WORKERS="${ZS_WORKERS:-8}"
-python analysis/extrap_explain/neighbour_pools.py > "$OUT/neighbour_pools.out" || exit 1
-grep '^NEIGHBOUR_POOLS ' "$OUT/neighbour_pools.out" | cut -d' ' -f2- > "$OUT/neighbour_pools.json"
-python analysis/extrap_explain/copy_collect.py recipes "$OUT" || exit 1     # one-process recipes, every arm's list
-for ARM in $(python analysis/extrap_explain/copy_collect.py arms); do
-    PAR=$(python analysis/extrap_explain/copy_collect.py parent "$ARM")
-    PM=(); [ "$(python analysis/extrap_explain/copy_collect.py mismatch "$ARM")" = 1 ] && \
-        PM=(--allow-physics-mismatch "extrap_explain: catalog_v4 pretraining read on Daniel's pools (massive b, MT 173), as dan_zeroshot_v4's DAN read")
-    if [ "$STAGE" != train ]; then
-        python tools/zero_shot_parent.py --parent "$PAR" --lap-pe "$LAP" --layer-means events --save-dir "$OUT/$ARM/own" \
-            "${PM[@]}" $(cat "$OUT/recipes/$ARM.own") | sed -u "s/^/$ARM own /" || exit 1
-        for P in $(cat "$OUT/recipes/$ARM.at"); do       # <N>_at_<H>
-            N="${P%%_at_*}"
-            DATA_DIR="$OUT/data_$P" python tools/zero_shot_parent.py --parent "$PAR" --lap-pe "$LAP" --layer-means events \
-                --save-dir "$OUT/$ARM/at_${P#*_at_}" "${PM[@]}" "$OUT/recipes/$N.yaml" | sed -u "s/^/$ARM $P /" || exit 1
-        done
-    fi
-    if [ "$STAGE" != pairs ]; then
-        python tools/zero_shot_parent.py --parent "$PAR" --lap-pe "$LAP" --layer-means process --eval-subsample 200 \
-            --save-dir "$OUT/$ARM/train_emb" "${PM[@]}" $(cat "$OUT/recipes/$ARM.train") | grep -v '^ZERO_SHOT_HIST' \
-            | sed -u "s/^/$ARM train /" || exit 1
-    fi
-done
-python analysis/extrap_explain/copy_collect.py collect "$OUT"
+export ZS_WORKERS="${ZS_WORKERS:-6}"
+CC=analysis/extrap_explain/copy_collect.py
+zs() { python tools/zero_shot_parent.py --parent "$(python $CC parent "$ARM")" --lap-pe "$LAP" "$@"; }
+case "$STAGE" in
+smoke)
+    df -h "$SCRATCH" | tail -1
+    for A in $(python $CC arms); do python $CC check_parent "$A" || exit 1; done
+    T0=$(date +%s)
+    python analysis/extrap_explain/neighbour_pools.py > "$OUT/neighbour_pools.out" || exit 1
+    grep '^NEIGHBOUR_POOLS ' "$OUT/neighbour_pools.out" | cut -d' ' -f2- | tee "$OUT/neighbour_pools.json"
+    echo "SMOKE_TIME neighbour_pools $(( $(date +%s) - T0 )) s"
+    python $CC recipes "$OUT" || exit 1
+    R="$OUT/recipes"; T0=$(date +%s)
+    zs --layer-means events --save-dir "$OUT/$ARM/own" "$R/dc_gg_ttxh.yaml" "$R/dc_uux_ttxh.yaml" | grep -v ZERO_SHOT_HIST || exit 1
+    DATA_DIR="$OUT/data_dc_uux_ttxh_at_dc_gg_ttxh" zs --layer-means events --save-dir "$OUT/$ARM/at_dc_gg_ttxh" \
+        "$R/dc_uux_ttxh.yaml" | grep -v ZERO_SHOT_HIST || exit 1
+    echo "SMOKE_TIME three 2000-event reads $(( $(date +%s) - T0 )) s"; T0=$(date +%s)
+    zs --layer-means process --eval-subsample 200 --save-dir "$OUT/$ARM/train_emb" $(cut -d' ' -f1-20 "$R/$ARM.train") \
+        | grep -v ZERO_SHOT_HIST || exit 1
+    echo "SMOKE_TIME 20 training probes at 200 events, $ZS_WORKERS workers: $(( $(date +%s) - T0 )) s"
+    du -sh "$OUT"; df -h "$SCRATCH" | tail -1
+    python $CC collect "$OUT" | head -c 20000; echo ;;
+pairs)
+    zs --layer-means events --save-dir "$OUT/$ARM/own" $(cat "$OUT/recipes/$ARM.own") | grep -v ZERO_SHOT_HIST || exit 1
+    for P in $(cat "$OUT/recipes/$ARM.at"); do       # <N>_at_<H>
+        DATA_DIR="$OUT/data_$P" zs --layer-means events --save-dir "$OUT/$ARM/at_${P#*_at_}" \
+            "$OUT/recipes/${P%%_at_*}.yaml" | grep -v ZERO_SHOT_HIST | sed -u "s/^/$P /" || exit 1
+    done ;;
+train)
+    zs --layer-means process --eval-subsample 200 --save-dir "$OUT/$ARM/train_emb" $(cat "$OUT/recipes/$ARM.train") \
+        | grep -v ZERO_SHOT_HIST || exit 1 ;;
+collect)
+    python $CC collect "$OUT" ;;
+*) echo "unknown stage $STAGE"; exit 1 ;;
+esac

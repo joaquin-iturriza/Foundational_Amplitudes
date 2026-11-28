@@ -32,9 +32,14 @@ ARMS = {
                    ["zz_catalog_norm_short_DlessInOrd_sigstage"]),
     "DlessInOrd_notop": (SHORT.format("DlessInOrd_notop"), DC, "recipes/catalog_daniel_train_notop.yaml",
                          ["zz_catalog_norm_short_DlessInOrd_notop_sigstage_top"]),
-    "v4_trial1262": ("runs/catalog_v4_long/best_cov_v4_long_hpo8_cc_68224_trial_1262/sigma_stage", DC + V4,
+    "v4_trial1262": ("runs/catalog_v4_long/best_cov_v4_long_hpo8_cc_68224_trial_1262/sigma_stage", V4,
                      "recipes/catalog_v4_default25_train.yaml",
-                     [f"zz_v4_long_best_cov_v4_long_hpo8_cc_68224_trial_1262/{a}" for a in ("DAN", "H3", "H1")]),
+                     [f"zz_v4_long_best_cov_v4_long_hpo8_cc_68224_trial_1262/{a}" for a in ("H3", "H1")]),
+    # the particle-ID / quantum-number pair of catalog_v4 (fig:pidqn), same recipe and steps, the embedding the only change
+    "v4_pid": ("runs/catalog_v4_long/v4_het_default25_w8_x1_pidqn_pid/sigma_stage", V4, "recipes/catalog_v4_default25_train.yaml",
+               [f"zz_v4_long_v4_het_default25_w8_x1_pidqn_pid/{a}" for a in ("H3", "H1")]),
+    "v4_qn": ("runs/catalog_v4_long/v4_het_default25_w8_x1_pidqn_qn/sigma_stage", V4, "recipes/catalog_v4_default25_train.yaml",
+              [f"zz_v4_long_v4_het_default25_w8_x1_pidqn_qn/{a}" for a in ("H3", "H1")]),
 }
 CATS = ["recipes/catalog_daniel_all.yaml", "recipes/catalog_v4_default25_train.yaml"] + sorted(
     glob.glob(os.path.join(ROOT, "recipes/catalog_v4_heldout_H*.yaml")))
@@ -134,8 +139,13 @@ if __name__ == "__main__":
         print(" ".join(ARMS))
     elif cmd == "parent":
         print(os.path.join(ROOT, ARMS[sys.argv[2]][0]))
-    elif cmd == "mismatch":
-        print(int(sys.argv[2].startswith("v4_")))
+    elif cmd == "check_parent":   # the parent exists and its training recipe (the held-out roles depend on it)
+        import omegaconf
+        d = os.path.join(ROOT, ARMS[sys.argv[2]][0])
+        c = omegaconf.OmegaConf.load(os.path.join(d, "config.yaml"))
+        print(json.dumps({"arm": sys.argv[2], "parent": d, "ckpt": os.path.exists(os.path.join(d, "models")),
+                          "processes_file": str(c.data.get("processes_file")), "use_PIDs": bool(c.data.get("use_PIDs")),
+                          "use_diagrams": c.model.get("use_diagrams", c.data.get("use_diagrams"))}))
     elif cmd == "recipes":
         recipes(sys.argv[2])
     elif cmd == "collect":
