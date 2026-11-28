@@ -58,9 +58,9 @@ def test_generation_keeps_born_and_reeval_reproduces(patched, tmp_path, process)
     z = np.load(tmp_path / "re.npz")
     np.testing.assert_array_equal(z["born"], born)
     np.testing.assert_array_equal(z["stored"], pool[:, -1])
-    # the stored target is (c0 + shift) x Born, the shift by scheme_shift_mass (0 on every entry once unshift_switch lands)
-    np.testing.assert_allclose((z["c0"] + z["shift"]) * z["born"], pool[:, -1], rtol=1e-12)
-    assert (np.abs(z["shift"]).max() > 0) == (NV.scheme_shift_mass(NV.VIRT_PROCESSES[process]) > 0)
+    # the stored target is MadLoop's own c0 x Born, no mass-scheme shift on any entry, the top pair too (D111)
+    np.testing.assert_allclose(z["c0"] * z["born"], pool[:, -1], rtol=1e-12)
+    assert np.all(z["shift"] == 0)
     # a subset of rows: the same values on those rows
     sub = NV.born_of_pool(process, out, n_events=10, seed=1, out=str(tmp_path / "sub.npz"))
     zs = np.load(tmp_path / "sub.npz")
@@ -71,7 +71,7 @@ def test_generation_keeps_born_and_reeval_reproduces(patched, tmp_path, process)
 def test_no_entry_shifts_and_stored_rule_kept():
     """No entry gets the shift at generation (D111); the rule older pools were stored with still names them: the 7
     hand-written and 159 catalog_v4 QCD entries of par:loop_target_def, none of catalog_v3."""
-    assert all(NV.scheme_shift_mass(c) in (0.0, NV.stored_shift_mass(c)) for c in NV.VIRT_PROCESSES.values())
+    assert all(NV.scheme_shift_mass(c) == 0.0 for c in NV.VIRT_PROCESSES.values())
     fam = lambda c: "v3" if c.get("_v3") else "v4" if c.get("_v4") else "v2" if c.get("_v2") else "hand"
     n = {}
     for c in NV.VIRT_PROCESSES.values():
@@ -89,7 +89,7 @@ def test_unshift_restores_madloop_finite_part(patched, tmp_path, pre):
     import mg5_pipeline_final as mg
     patched("ee_ttbar")
     out = str(tmp_path / "tt.npy")
-    NV.generate_virt_dataset("ee_ttbar", 400.0, 1000.0, 30, out, seed=3, alphas_prefactor=pre, mass_shift=False)
+    NV.generate_virt_dataset("ee_ttbar", 400.0, 1000.0, 30, out, seed=3, alphas_prefactor=pre)
     good, born = np.load(out), np.load(NV.born_path(out))
     m = NV.stored_shift_mass(NV.VIRT_PROCESSES["ee_ttbar"])
     assert m == 172.5

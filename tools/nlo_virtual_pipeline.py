@@ -14,7 +14,7 @@ Amplitude column stored (matches the existing *_nlo_virt_e4.npy semantics):
     virt_e4 = c0 * born_MG   (pools before the D111 fix: (c0 + mass_scheme_shift) * born_MG)
             = finite_MG / (alpha_s/2pi)
 i.e. the absolute one-loop finite part (NO alpha_s prefactor), MadGraph couplings,
-MadLoop's own finite part, no mass-scheme shift on any leg (D111) once branch unshift_switch lands; until then scheme_shift_mass.
+MadLoop's own finite part, no mass-scheme shift on any leg (D111; stored_shift_mass for older pools).
 
 Reuses mg5_pipeline_final for: RAMBO sampler, alpha_s, MG5_BIN/WORK_DIR.
 CPU-only (login-node safe). Build is a one-time cost per process.
@@ -536,11 +536,10 @@ def pole_certify(process, n=100, seed=7):
 
 
 def scheme_shift_mass(cfg):
-    """The mass m of the mass-scheme shift C_F(3 ln(s/m^2) + 5) that virt_evaluator adds to c0. Still the stored rule:
-    it turns to 0 for every entry (D111 on every pool) together with mass_shift=none in the recipes, on branch
-    unshift_switch, merged when the stored pools are corrected (tools/unshift_pools.py, plan ladder_data_check) and no
-    running job reads them, so no pool of one convention ever carries the other's recipe_id."""
-    return stored_shift_mass(cfg)
+    """The mass m of the mass-scheme shift C_F(3 ln(s/m^2) + 5) that virt_evaluator adds to c0: 0 for every entry.
+    Every one-loop pool stores MadLoop's own finite part, no shift on any leg (D111, extended to every pool); pools
+    generated before this stored the shift by stored_shift_mass's rule and are corrected from their Born sidecars."""
+    return 0.0
 
 
 def stored_shift_mass(cfg):

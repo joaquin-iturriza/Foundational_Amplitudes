@@ -4982,6 +4982,11 @@ def variable_energy_recipe(process, sqrts_min, sqrts_max, n_events,
         # or carries a wrong double pole (v2), so the bytes differ from an unguarded pool
         # of the same recipe; the version keeps the two apart as cache keys.
         recipe["virt_generator"] = 2
+        # D111 on every pool: an entry whose older pools stored (c0 + delta) x Born now stores MadLoop's own c0 x Born;
+        # the key keeps a shifted pool (or a copy of one) from ever standing in for its corrected or rebuilt twin
+        from tools.nlo_virtual_pipeline import VIRT_PROCESSES, stored_shift_mass
+        if cfg.get("virt_base") in VIRT_PROCESSES and stored_shift_mass(VIRT_PROCESSES[cfg["virt_base"]]) > 0:
+            recipe["mass_shift"] = "none"
     # Per-dataset physics scan (register_scan_process): the reference α_s(M_Z)
     # drives the per-event running but is NOT in param_card_patches, so it must
     # enter the identity explicitly. Only recorded when non-default so existing
