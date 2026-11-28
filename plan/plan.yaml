@@ -56525,6 +56525,53 @@ entries:
       15 pools, max rel 6e-11); deterministic, no seeds needed; prior search (results.tex: uubar_ddbar, uubar_ZZ, ee_dd_nlo,
       ee_dd_ew, ee_ZZ, V/B, vob_pools, mass-scheme shift, MadLoop timing; plan.yaml same terms; decisions: box, one loop,
       V/B, D375, D111) found nothing the prior omits. No training, so loss/preprocessing/HPO checks do not apply.'
+  - at: '2026-11-28T19:53:58+00:00'
+    question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
+      GeV, the target, ladder rung 9; e+e- -> d d~ QCD virtual 25-1000 GeV and electroweak virtual 500-1000 GeV; u u~ -> Z
+      Z QCD virtual 192-1000 GeV, the existing QCD analogue of e+e- -> Z Z (one tree equality class, ee_ZZ = uubar_ZZ) and
+      a rung-9 pool the tree+loop arm would carry; e+e- -> Z Z, which has no QCD virtual and no pool, at its electroweak virtual,
+      new entry ee_ZZ_ew), does the one-loop finite part carry a shape beyond its Born (c0 = V/B with the mass-scheme shift
+      taken out, per event), and what does one MadLoop point cost per process (is u u~ -> d d~ the expensive one, D628)?'
+    prior: 'par:vob_pools: ee_uu_nlo V/B = C_F(pi^2-8) = 2.49 at every event (rel std 1.9e-12), ee_ttbar_nlo std ln|V/B| 0.132;
+      pretrain_data_saving step 6 (analysis/data_saving/vb_spread.py, plan note 2026-11-10): v4 pools std ln|V/B| 2e-12 (massless
+      ee->bb) to 0.97, V<0 on 13.9-28.7% of two pools; D375 (constant-V/B targets train on V); plan note 2026-11-26: uubar_ddbar_nlo
+      has 31.1% negative V (val pool); par:v4_loop_born_events: the catalog_v2-era generator adds the mass-scheme shift C_F(3
+      ln(s/m^2)+5) on W/Z/H finals, dominant where applied (median 24.9), so uubar_ZZ_nlo''s stored V may be mostly shift
+      x Born; no V/B or MadLoop timing read on uubar_ddbar_nlo, uubar_ZZ_nlo, ee_dd_nlo or ee_dd_ew_nlo, and no e+e- -> Z
+      Z one-loop entry anywhere (searched mg5_pipeline_final PROCESSES, tools/nlo_virtual_pipeline VIRT_PROCESSES, every recipe,
+      the site data dirs). This design differs: these pools, c0 and the shift kept apart, the time per point.'
+    measure: 'Two CPU jobs on CC sent together, neither reading the other. (A) scripts/job_vob_born.sh, --env VOB_SPECS=''uubar_ddbar_nlo:25-1000
+      ee_dd_nlo:25-1000 ee_dd_ew_nlo:500-1000 uubar_ZZ_nlo:192-1000'', --cpus-per-task=12, every row of train 5e4, val 5e3,
+      test 5e3 (all rows because the Born sidecars it writes are what the V/B arms of the transfer design train on, data.target_over_born):
+      per row B, c0, shift, V; born_of_pool''s seconds per point. (B) site run --job: ee_ZZ_ew built, EW-pole-certified, 500
+      events generated at 192-1000 GeV (seed 42), then born_of_pool on those 500 rows, so its seconds per point come from
+      the same code path as (A)''s. Read by analysis/loop_transfer_uudd/vb_cost.py: per pool std ln|c0| (shift out) and std
+      ln|V/B| (stored), share V<0 and c0<0, median shift, seconds per point; the u u~ -> d d~ standalone''s squared-order
+      list from its generated code. Redraw shares at generation are not in the kept logs and are not read.'
+    check: 'Deterministic recomputation: born_of_pool recomputes the stored column from the re-evaluated Born and writes a
+      sidecar only if every row reproduces to 1e-6 relative (15 of 15 pools in pretrain_data_saving step 6, max rel 6e-11);
+      c0 moves with the process on existing data: constant on massless ee->qq (ee_uu, rel std 1.9e-12), std ln|V/B| 0.13-0.97
+      on the others.'
+    fixed: 'Pools as generated (the existing ladder pools), MadLoop strings of the entries, the locked param card, mu = sqrt(s).
+      Wall-time target: builds and certifications in parallel ~20 min, then 5e4 rows at an assumed <= 20 ms per QCD point
+      and <= 50 ms per EW point (estimate, none measured: that is what the job measures) = <= 42 min: target 1.1 h, --time=02:30:00;
+      (B) EW build ~30 min plus 1000 points, target 0.8 h, --timeout 7200. Disk: npz ~2.4 MB per pool, sidecars 0.4 MB, under
+      0.1 GB against 24 GB free on /sps/lpnhe.'
+    control: 'ee_dd_nlo, whose c0 must come out the constant C_F(pi^2-8) = 2.49 (shift 0, massless; par:vob_pools for ee_uu):
+      the read''s positive control.'
+    seeds: 'none: deterministic re-evaluation of every row; the 500 e+e- -> Z Z events at seed 42.'
+    outcome: 'Shape, per cheap pool, on c0 with the shift out: std ln|c0| >= 1e-6 -> its loop has a shape beyond its Born
+      and it enters the transfer design as a one-loop pretraining pool; below -> its loop is a constant times its Born, it
+      carries only a level, the design says so and Joaquin is asked whether the electroweak one loop of the cheap processes
+      is meant. A pool whose median shift exceeds median |c0| is shift-dominated: its stored target is mostly delta(s) x Born,
+      reported as such and trained on c0 (shift out) in the design. Cost: the ratio of u u~ -> d d~''s seconds per point to
+      each cheap pool''s, reported as measured; above 1 the premise of D628 (''uu to dd is more expensive to generate as opposed
+      to the others'') holds for that pool, at or below 1 it does not and that goes to Joaquin with the numbers, the design
+      still running as he asked. The control fails (ee_dd c0 not 2.49 to 1e-6) -> the read is broken, nothing reported.'
+    sources: '1e-6 std <- a measured noise: a constant V/B reads at rel std 1.9e-12 on ee_uu_nlo (par:vob_pools), six decades
+      below, and the smallest real spread measured is 0.132 (ee_ttbar_nlo); 1e-6 reproduction <- a measured noise: max rel
+      6e-11 over 15 pools (FA-ccin2p3-abcc856c); 2.49 <- measured on ee_uu_nlo (par:vob_pools); cost ratio 1 <- D628, Joaquin:
+      ''uu to dd is more expensive to generate as opposed to the others'''
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
