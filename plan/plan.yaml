@@ -57130,6 +57130,19 @@ entries:
       the tie-break to the simpler target <- Joaquin''s meeting notes 2026-11-28 (''away from the singular limits we stick
       to the simpler eikonal rescaling''); ''multiple seeds'' <- D633; median |ln(pred/true)| <- D636; D_ft 1e3, 1e4, KIT
       fine-tunes at 1e5 and training sizes 1e4-1e6 <- the existing fine-tune and data-saving ladders (sec:kit-heldout, pretrain_data_saving)'
+    passed_at: '2026-11-28T20:44:28+00:00'
+    reviewer: 'Third review (design of 2026-11-28T20:42). Checks 0-19 hold. Check 2: sec:kit-emis median |Delta| u ubar g
+      core 2.11e-3 (asymptotic factor) vs 7.62e-3 (emission scales, matched HPs), u ubar g g 6.69e-3 vs 0.0426, deepest bins
+      0.028-0.415 vs 1.0. Check 3: fresh seeds 43-45, no seed spread of median |ln ratio| exists yet (benchmark runs are one
+      seed; the catalog''s 0.09-0.12 is of MSE), so the three seeds measure it. Win rule: all three seeds below and median
+      ratio beyond each arm''s own seed max/min, on two independent reads, chance rate 1/400 per axis stated. Check 15: four
+      of the per-run times confirmed from the runs registry''s running-to-finished times (catalog cell 804a65bc 2.67 h, KIT
+      u ubar g ac4868da 1.29 h, Z+ng n<=3 parent ba9df01f 1.88 h, one-loop fine-tune 95be8db2 1.31 h). Three estimates are
+      marked as such. Limits and wall target are re-read from the D395 smokes at critical_batch''s protocol batch. Check 12:
+      8-trial searches, 3 start-up trials then two batches, ~44 h wall at 37 GPUs after critical_batch''s protocol is final.
+      Cost 1,630 GPU-h on Joaquin''s go (cost_model.py @8486d7681). Check 5 terms searched: asymptotic factor, emission scales,
+      eikonal, dipole, Breit-Wigner, propagator, virtual over Born, Suprio, Z+ng, Laplace, median |ln, IDEN, symmetry factor,
+      seed spread, slim, zero-shot with emission/dimensionless; decisions D52-D71, D241-D245, D315, D395, D600-D638.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
