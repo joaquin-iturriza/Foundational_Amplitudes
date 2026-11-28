@@ -57959,6 +57959,50 @@ entries:
     sources: 'C = 1: the no-preference point of the comparison D632 asks for (''is it just mimicking a close example?'');
       the interval: the 2000 events'' bootstrap spread of C (measured noise); the conditioning comparison: the Dpair vs Dpair_seed1
       seed spread (measured noise)'
+    fix_at: '2026-11-28T20:08:38+00:00'
+    fix: '(15, readout and rate not shown for the exact job) Nothing of the job''s path has run: neighbour_pools.py never
+      ran (no self-check numbers), tools/zero_shot_parent.py says ''Needs a GPU'' and its new --layer-means/--lap-pe were
+      never run on CPU, and the copy index needs q_H (own read) and t_N@H (the at read) paired per event by pool_row, which
+      no stored read holds (analysis/catalog_daniel/data/*.npz have no pool_row) and which depends on the val shuffle (rng
+      seed 42 drawn after the train role, whose size can differ when N''s train pool is linked); a small or empty intersection
+      would pass silently. The 10 h limit has no rate behind it, though the train-embedding stage is up to 4 x 1352 Daniel
+      training-process probe builds plus trial 1262''s on CPU. Fix: one CPU dry run (site run --job) of one arm (DlessInOrd)
+      on dc_gg_ttxh / dc_uux_ttxh: neighbour_pools for that pair (its self-check numbers), the own and at reads listing the
+      npz with emb and pool_row, the pool_row intersection (2000 expected), the rms of q against the stored GPU read, seconds
+      per probe for an own read and a 200-event train-embedding read, and df on the output disk; size the job(s) from those
+      numbers. (19 and 0, serial waits) The job runs every arm''s pair reads and train-embedding reads one after another;
+      only the at reads need neighbour_pools'' output, and no arm reads another''s. Split into parallel CPU jobs per arm and
+      stage (the script''s STAGE argument already separates pairs and train), the at reads after neighbour_pools. (3, no valid
+      seed spread) The noise reference for the conditioning comparison, Dpair against Dpair_seed1, is a run that diverged
+      at step 2505 and its rerun (docs/results.tex near line 8165; scripts/job_catalog_norm.sh line 183), and it is read on
+      the shape error var(q - t), not on C (0.418 vs 0.797 on g g -> t t~ H). No seed twin of DlessIn, DlessInNoDiag or DlessInOrd
+      exists. Fix: either state the conditioning comparison as a single-seed reading that calls a change only where it is
+      far beyond any plausible seed effect (no-top 15.8 against 0.385 qualifies; diagrams 0.342 against 1.282 should be argued),
+      or put to Joaquin, with its GPU cost and under D633''s ''multiple seeds'', whether seed twins of the three short Daniel-split
+      arms should be trained once D623''s protocol releases GPU work. (4, YES has no separability gate) ''C > 1 with its 95%
+      event-bootstrap interval above 1'' calls any small preference a copy: where t_H and t_N@H nearly coincide at H''s events,
+      C sits near 1 with a tight interval, and 1.02 [1.01, 1.03] would read as YES. Separability is asserted from var(t) 0.73
+      against 0.205, measured on different events. Fix: gate each pair on var(t_H - t_N@H), measured in stage 1, against H''s
+      shape error var(q - t_H) (or N''s in-distribution error, 0.009 for u u~ -> t t~ H); below the gate the pair is ''not
+      separable'', neither YES nor NO; the source is that measured number. Consider also reporting the slope of (q - t_H)
+      regressed on (t_N@H - t_H) (1 = pure copy, 0 = its own truth), which reads ''just mimicking'' directly. (1 and 11, what
+      the arms differ in) DlessInOrd is not a conditioning arm: it differs from DlessIn in the target (|M|^2 divided by (4
+      pi alpha_s)^q (4 pi alpha)^e, data.target_physics_orders), and that factor is the same for both sides of every pair
+      here at H''s alpha_s. Say so and list per arm the settings that differ from DlessIn (diagrams off; target orders; training
+      set without top). (7, quantum numbers) Joaquin''s words name ''quantum numbers, diagrams, etc'' as the conditionings;
+      the design covers diagrams and coupling orders and does not say where quantum numbers are answered. An existing catalog_v4
+      pID/QN pair exists (fig:pidqn, FA-ccin2p3-1805e04b pid and FA-ccin2p3-65103811 qn, 4264 steps): if its recipe holds
+      out u u~ -> W+ W- as catalog_v4 does, its W pair is a CPU read of the same kind; otherwise say that the QN comparison
+      comes from qn_embedding / catalog_case''s cells, and when. (6, scope of the entry''s question) Extra legs (Z+ng, W+ng,
+      multi-Higgs, t t~ H families) and the reverse direction (u u~ held out with g g trained) are in the entry''s question
+      and Joaquin''s note but not in this design; say which later step answers each and why not now (the reverse needs training,
+      held by D623). The nearest-neighbour read could cover existing extra-leg probes (catalog_v4 HD4/HD5, the Daniel 2->4
+      +g probes) at no training cost. (5, prior incomplete) The prior omits the representation work in docs/results.tex: the
+      intrinsic dimension of the learned per-event representation (tools/measure_id.py, paragraph near line 15162), the linear
+      readability of rung 7''s representation (near line 16263), and the ''nearest training process''s own offset ... not
+      in these reads'' (near line 1980). Name them and what they settle. (0, an arm without a stated purpose) Trial 1262 read
+      on Daniel''s top pairs (both sides held out in catalog_v4, read with a physics mismatch) does the same no-trained-neighbour
+      job as the no-top twin and the catalog_v4 top pair; state what it adds or cut it.'
   step_waits:
     '1': the design reviewer (copy-test CPU read design recorded 2026-11-28T19:59)
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
