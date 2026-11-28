@@ -56916,7 +56916,30 @@ entries:
     - analysis/catalog_case/data/existing_cross.json
     - analysis/catalog_case/existing_cross.py
   dead_ends: []
-  asks: []
+  asks:
+  - ask: 'Scope: Daniel''s catalogue regenerated in our conventions instead of his published pools. Joaquin, for the catalog
+      comparison you asked for on 2026-11-28 ("design a test that properly shows that for the types of extrapolations that
+      we expect from a foundational model, our catalog shows a clear improvement that makes the switch worth it"): his catalogue
+      has a massive b (4.7 GeV); catalog_v4 a massless b, and other cuts and sampling. In the existing cross-read the b mass
+      alone costs our model up to 3 decades on his pools. I propose to pretrain on his process list regenerated in catalog_v4''s
+      conventions, so both networks are scored on the same test events and only the content of the catalogue differs, his
+      published catalogue read beside as the continuity reference. Is that acceptable as his catalog for the test, or do you
+      want his published pools as they are (the processes with a b then out of every cross read)?'
+    at: '2026-11-28T19:58:39+00:00'
+    searched: 'site decisions --project FA: D629 names the work, D45 generated his catalogue with his setup (massive b, his
+      split, top 173.0), D114 holds it only for preprocessing-study entries; none on regenerating it in our conventions. Joaquin''s
+      messages read (UTC): 2026-11-28T19:09 (meeting notes: asks for the test, says nothing on conventions); 2026-11-17T15:41
+      (our networks must train comparably to his: the training procedure, not the data convention); 2026-09-30T02:14 (MadGraph-identical
+      datasets, e.g. massless quarks, count as equal: the relabel rule, not this choice); 2026-11-13T01:18 (read the b mass
+      from the notes: about reading, not this choice); 2026-10-09T00:15 (synthetic-data conventions to be checked with others:
+      general, no answer); 2026-10-22T02:33 (which held-out are true extrapolations vs twins: the grouping, kept); 2026-10-14T16:48
+      (benchmarks in Deltas: the measure, kept); 2026-11-14T04:31 (paper draft text), 2026-11-10T02:08 (change of direction,
+      draft), 2026-11-16T20:00 (writing style), 2026-11-13T06:45, 2026-11-13T00:57, 2026-11-13T00:03, 2026-11-17T01:19 (figures
+      and other studies), 2026-10-25T01:21 (pp sampling study), 2026-11-15T17:28 (conference abstract), 2026-11-22T02:55 (status
+      complaint): none settles which convention Daniel''s catalogue is pretrained in'
+    blocks: the generation in our conventions (step 1) and the design's convention row
+    blocks_steps: &id006
+    - 1
   owner:
     agent: af8be22117786eec0
     state: working
@@ -57003,6 +57026,28 @@ entries:
       if:
       - 'PASS and go: submit at site pick''s width, record the target'
       - 'FIX: revise once, else dead end'
+  ask: 'Scope: Daniel''s catalogue regenerated in our conventions instead of his published pools. Joaquin, for the catalog
+    comparison you asked for on 2026-11-28 ("design a test that properly shows that for the types of extrapolations that we
+    expect from a foundational model, our catalog shows a clear improvement that makes the switch worth it"): his catalogue
+    has a massive b (4.7 GeV); catalog_v4 a massless b, and other cuts and sampling. In the existing cross-read the b mass
+    alone costs our model up to 3 decades on his pools. I propose to pretrain on his process list regenerated in catalog_v4''s
+    conventions, so both networks are scored on the same test events and only the content of the catalogue differs, his published
+    catalogue read beside as the continuity reference. Is that acceptable as his catalog for the test, or do you want his
+    published pools as they are (the processes with a b then out of every cross read)?'
+  waiting_since: '2026-11-28T19:58:39+00:00'
+  searched: 'site decisions --project FA: D629 names the work, D45 generated his catalogue with his setup (massive b, his
+    split, top 173.0), D114 holds it only for preprocessing-study entries; none on regenerating it in our conventions. Joaquin''s
+    messages read (UTC): 2026-11-28T19:09 (meeting notes: asks for the test, says nothing on conventions); 2026-11-17T15:41
+    (our networks must train comparably to his: the training procedure, not the data convention); 2026-09-30T02:14 (MadGraph-identical
+    datasets, e.g. massless quarks, count as equal: the relabel rule, not this choice); 2026-11-13T01:18 (read the b mass
+    from the notes: about reading, not this choice); 2026-10-09T00:15 (synthetic-data conventions to be checked with others:
+    general, no answer); 2026-10-22T02:33 (which held-out are true extrapolations vs twins: the grouping, kept); 2026-10-14T16:48
+    (benchmarks in Deltas: the measure, kept); 2026-11-14T04:31 (paper draft text), 2026-11-10T02:08 (change of direction,
+    draft), 2026-11-16T20:00 (writing style), 2026-11-13T06:45, 2026-11-13T00:57, 2026-11-13T00:03, 2026-11-17T01:19 (figures
+    and other studies), 2026-10-25T01:21 (pp sampling study), 2026-11-15T17:28 (conference abstract), 2026-11-22T02:55 (status
+    complaint): none settles which convention Daniel''s catalogue is pretrained in'
+  blocks: the generation in our conventions (step 1) and the design's convention row
+  blocks_steps: *id006
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
