@@ -56306,6 +56306,8 @@ entries:
       if:
       - 'every entry carries its answer: meeting_plan closed with its hand-off'
       - 'an entry still carries a stale step: its owner is told the decision that replaces it, then close'
+  step_waits:
+    '1': 2026-12-02 (check that each entry carries its answer, then close)
 - id: ladder_data_check
   title: 'the one-loop e+e- -> d d~ and -> b b~ ladder pools: why their |M|^2 differ by orders of magnitude, and whether they
     share phase-space points'
