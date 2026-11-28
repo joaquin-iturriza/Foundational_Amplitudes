@@ -37764,6 +37764,13 @@ entries:
       figures in Secs. 3-6 whose captions show MSE: fig:data_saving, genmix, ppcover, steer, pidqn, unseen, target, muon,
       kshot, rung_focus, kit_median, kit_bulk; new median|log(pred/true)| versions go to Joaquin as separate files, each by
       the entry that owns its result (step 5 branch).'
+  - at: '2026-11-28T22:37:44+00:00'
+    text: '2026-11-28 5(b) done: draft 68fc9fb (from 7ff715d): eq. T_Lambda and eq:target A* in |M|^2, A* encoded by its log;
+      Fig. target caption and its text, Sec. 6 setup sentence in |M|^2 and A* each encoded by its log. Fresh reviewer FIX
+      (caption, arm wording, Sec. 6 sentence) then PASS (cd0710c) and a sentence split (68fc9fb). Compiles 64 pp, only the
+      pre-existing line-20 errors. PDF scratchpad draft_target_M.pdf, diff draft_target_M.diff. 5(c) per D642: no draft figure
+      redrawn; the 12 MSE figures of Secs. 3-6 listed in the previous finding, redrawn as separate files by their result''s
+      owners.'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
