@@ -52251,7 +52251,7 @@ entries:
     agent: a1fe982f337784e08
     state: stopped
     since: '2026-11-28T21:35:59.667000+00:00'
-    state_at: '2026-11-28T22:37:41.269000+00:00'
+    state_at: '2026-11-28T22:40:55.053000+00:00'
     context: 84312
     context_at: '2026-11-28T22:38:48+00:00'
   designs:
@@ -56267,9 +56267,9 @@ entries:
     decision: D644
   owner:
     agent: ae228df7f549ca9ac
-    state: working
+    state: stopped
     since: '2026-11-28T19:15:09+00:00'
-    state_at: '2026-11-28T22:37:57.863000+00:00'
+    state_at: '2026-11-28T22:44:26.547000+00:00'
     context: 209747
     context_at: '2026-11-28T22:40:33+00:00'
   findings:
@@ -57968,9 +57968,9 @@ entries:
       - 'MadLoop numerical: keep the stored values and record the precision'
   owner:
     agent: aa5d1808d632cf5ba
-    state: working
+    state: stopped
     since: '2026-11-28T22:04:58+00:00'
-    state_at: '2026-11-28T22:31:44.194000+00:00'
+    state_at: '2026-11-28T22:52:40.137000+00:00'
     context: 151881
     context_at: '2026-11-28T23:07:07+00:00'
   designs:
@@ -59417,7 +59417,7 @@ entries:
     agent: af7e0f73bc6949f88
     state: working
     since: '2026-11-28T20:35:23.560000+00:00'
-    state_at: '2026-11-28T22:41:02.014000+00:00'
+    state_at: '2026-11-28T23:06:41.890000+00:00'
     context: 150520
     context_at: '2026-11-28T23:07:33+00:00'
   designs:
