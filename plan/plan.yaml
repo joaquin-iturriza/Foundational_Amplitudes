@@ -56572,6 +56572,56 @@ entries:
       vs val 2000; same pools, mean true log|M|^2 agree to 0.17), b mass. So the measure moves with the pretraining set, and
       on a process class neither saw the two are level; the b convention and the ''relabel'' definition (catalog_v4 counts
       relabels up to coupling orders and masses) dominate the seen-by-both gap.'
+  designs:
+  - at: '2026-11-28T19:51:40+00:00'
+    question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
+      the continuity choice) on the extrapolations a foundation model is for (D629): unseen SM processes, more legs (2->4,
+      2->5), one loop, phase space toward the hard regions, the high-precision bulk, zero shot and after small-D fine-tunes,
+      without losing on Daniel''s own interpolation split? Crossed with the embedding (pIDs vs quantum numbers) so qn_embedding
+      shares the runs.'
+    prior: 'Searched docs/results.tex (sec:catalog, sec:catv2-census, sec:llmcmp, par:v4_*), the plan (dan_zeroshot_v4, llm_compare,
+      qn_embedding) and site decisions (D114, D629, D633, D634). dan_zeroshot_v4: catalog_v4 trial 1262 zero-shot on Daniel''s
+      held-out 1-2 decades worse than the arms trained on his catalogue, the massive b of his pools costing up to 3 decades.
+      llm_compare (c): trial_1860 on Daniel''s catalogue, pooled RMSE 0.053 seen, 0.068 relabels, 2.116 new (LLM 1.193). catalog_case
+      step 1 (existing_cross.py @9beadd3ce): median |log(pred/true)| on the 34 Daniel held-out processes only catalog_v4 trained
+      a relabel of, 0.54 (Daniel''s) vs 0.13 (ours); 9 seen by neither, 4.23 vs 3.86; 82 seen by both, 0.0052 vs 0.99 (b and
+      relabel definition). No Daniel-pretrained read on our probes, no matched-compute comparison, no fine-tune comparison
+      exists.'
+    measure: 'Pretraining cells: {catalog_v4 training recipe, Daniel''s 1352 training processes} x {quantum-number embedding
+      (canonical), pIDs}, same network (muP LLoCa, width 8, canonical setup), same target (preproc_settle''s choice), same
+      batch (critical_batch''s protocol), same steps (17056, catalog_v4''s 4x working point), so compute is matched. Each
+      cell: 8-trial single-fidelity DyHPO around its working point (catalog_v4: cov_v4_long_hpo8_cc_17056 best; Daniel''s:
+      llm_compare trial_1860; D633), its best retrained on 2 more seeds. Reads, per process: median |log(|M|^2_pred/|M|^2_true)|
+      (primary) with median |Delta| beside until Joaquin settles the measure (D635), delta histograms, true vs predicted kinematic
+      distributions (ps.true_pred_hist), per-region errors (strata of y_min = min s_ij/s-hat, and the top decile of |M|^2)
+      (D613/D614). Test sets: (i) Daniel''s 139 held-out split, grouped as in existing_cross (seen by both / Daniel''s only
+      / ours only / neither); (ii) catalog_v4''s held-out probes inside the SM''s particle content (D634): H2 2->4 multiplicity
+      classes, H2p5 2->5, one-loop H5, held-out PP4/EE4 default-sampled, hard-region strata; (iii) fine-tunes at D_train =
+      1e2, 1e3, 1e4 on held-out targets: one-loop u u~ > d d~ (D628), one e+e- held-out tree, one pp 2->4 held-out tree, q
+      q~ > t t~ h (extrap_explain), full retrain + layer decay at canonical fine-tune settings, 3 seeds; zero shot read beside.
+      Test pools of every set in one physics convention for both cells (see fixed).'
+    check: 'existing_cross.py @9beadd3ce on existing runs: the per-process median |log ratio| moves with the pretraining set
+      by a factor 4 on the 34 processes only catalog_v4 covers (0.54 -> 0.13, 28 of 34 lower) and by > 100x on those only
+      Daniel''s covers, while it is level (4.23 vs 3.86) on the 9 neither saw: the measure separates coverage from noise.
+      Median |Delta| saturates at 1 for undershoots (seen by both 0.0052 vs 0.64), so it is shown, not used to decide.'
+    fixed: 'Network, width, steps, batch, optimizer (MuonAdamW, WSD), target (preproc_settle), loss (HETEROSC, sigma fit at
+      the end; reads at the final model, D276), test events per process (first 1e4 test events; one-loop 5e3), and the physics
+      convention: Daniel''s process list and its MadGraph default coupling orders regenerated with catalog_v4''s masses (massless
+      b, MT 172.5), cuts and sampling, train and held-out alike, so a test event is the same event for both cells (the b mass
+      alone cost up to 3 decades in dan_zeroshot_v4). Events per training process as catalog_v4 (1e5). The published-convention
+      run trial_1860 is read beside on the b-free probes as the continuity reference (eval only).'
+    control: The Daniel's-catalogue cell at the same embedding, compute and target is the control of each catalog_v4 cell;
+      pIDs vs quantum numbers is the crossed factor (qn_embedding's comparison inside each catalogue).
+    seeds: 3 per cell for the best HPs (42 + 2), 3 per fine-tune (data draw and init).
+    outcome: 'YES (switch worth it): on sets (ii) and (iii) the catalog_v4 cell''s median over processes of the median |log
+      ratio| is below the Daniel cell''s by more than the larger of the two cells'' seed spreads (max/min over 3 seeds) and
+      the process-bootstrap 68% interval excludes 1, on each extrapolation axis separately (legs, one loop, unseen SM processes,
+      hard regions, the precision bulk), and on set (i) catalog_v4 is not worse beyond that spread on the processes both saw.
+      NO: no axis clears the spread, or catalog_v4 loses on (i) where both saw the class; then the continuity choice stands
+      and the write-up says which axes, if any, favour each. MIXED: reported per axis with its figure; the call is Joaquin''s.'
+    sources: Thresholds are the measured seed spread of these cells (3 seeds) and a process bootstrap; 'clear improvement
+      that makes the switch worth it' is Joaquin's (D629); horizon and seeds D633; measures D613/D614/D635; SM-only probes
+      D634.
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
