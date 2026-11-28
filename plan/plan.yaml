@@ -56764,7 +56764,7 @@ entries:
       - 'it does not: fixed first'
   owner:
     agent: a231d80259adce7f9
-    state: working
+    state: closed
     since: '2026-11-28T19:33:37+00:00'
     state_at: '2026-11-28T19:37:44.034000+00:00'
   designs:
@@ -56996,6 +56996,30 @@ entries:
   step_waits:
     '5': repo-reviewer of branch laplace (worktrees/wt-laplace @e71115c06), then merge
     '6': repo-reviewer of branch iden_const (worktrees/wt-iden @f6529cacb), then merge
+  handoff:
+    state: 'Step 1 done: the factor list (in the owner''s report and the finding of 2026-11-28) and its measurement on catalog_v4,
+      analysis/preproc_settle/factor_variance.py read @5954476ab (CC CPU job ccj_06f1d6ca9106, 1718 classes). The test''s
+      design is recorded (2026-11-28T20:06) and got a second FIX from the design reviewer: only the wall times (map 1.5/3/1/3.6
+      h to their source runs kit_protoA_scratch 1.8 h, kit_aft 2.0 h, zng_train 2.6 h, step16_1x_w8_pair 3.6 h, at the protocol''s
+      batch; recompute the 2,100 GPU-h) and a finish date remain; revise with the smokes'' times once critical_batch''s protocol
+      is final. The GPU go (~2,100 to 3,200 GPU-h) goes to Joaquin via the main session (plan ask refused on the message-search
+      rule; not recorded). Code: Laplace loss on branch laplace (worktrees/wt-laplace @e71115c06, test tests/test_laplace_loss.py),
+      IDEN constants on branch iden_const (worktrees/wt-iden @f6529cacb, tests/test_iden_const.py; test_hybrid_blend, test_orders_source
+      pass): both await the repo reviewer, then merge. Steps 3 (initial-state CS dipoles in wrappers._asym_terms), 4 (combination
+      arm) and 7 (readout tool) are ready, not started. Step 1 is done but stays listed (drop-next did not apply).'
+    decisions: 'Joaquin''s: D624, D625, D626 (the test and proposals), D633 (HPO around working points, several seeds), D636
+      (median |ln ratio| picks winners; Laplace loss arm), D637 (Breit-Wigner factor folded in), D623 (no GPU before critical_batch''s
+      protocol). Mine: factor_variance measured on 5000 val events per class of catalog_v4 (cost; spread stable at that size);
+      the asymptotic factor''s terms read at unit coefficients there (a proxy for its variance, its value is in the limits);
+      training.heterosc_dist as a switch under training.loss=HETEROSC rather than a new loss name (HETEROSC is tested by string
+      in ~30 places); IDEN appended to the memmap feature key only when on (no cache invalidation); the arm list A0-A6, L1,
+      L3 and the win rule of the design (reviewer-checked).'
+    ruled_out: per-parent HP searches on the Z+ng chain and per-size searches on the data ladder (reuse, unless the curve
+      test fails); counting the HPO's selected trial as a seed
+    running: none
+    files: analysis/preproc_settle/factor_variance.py, analysis/preproc_settle/data/factor_variance_summary.json, analysis/preproc_settle/data/factor_variance_lines.txt.gz,
+      worktrees/wt-laplace, worktrees/wt-iden, scratchpad design texts /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/design/
+    written: '2026-11-28T20:16:52+00:00'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
