@@ -57521,7 +57521,8 @@ entries:
       scales 4.34 after couplings. Energy/emission factors carry the within-class variance, couplings the level, IDEN nothing;
       the factor''s value is in the limits (sec:kit-emis), not variance.'
   step_waits:
-    '7': the next owner of preproc_settle (ready CPU code step; hand-off written, previous owner closed at the context limit)
+    '7': CC CPU job ccj_3b8c345c951c (tools/kit_zoom.py collect with median |ln ratio|, submitted 2026-11-28); read it with
+      the same command, then kit_zoom.py summary against sec:kit-emis's median |Delta|
     '2': critical_batch's finalized protocol (D623), then the design's re-review with the smokes' measured times
   handoff:
     state: 'Design: re-recorded 2026-11-28 with every hour per run mapped to a named run (analysis/preproc_settle/cost_model.py
