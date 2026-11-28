@@ -57972,6 +57972,9 @@ entries:
     3: 'Extra legs: the nearest-neighbour and copy read of the existing multiplicity probes (Z+ng, W+ng, the H H and t t~
       H families) with the same tools (zero_shot_parent --layer-means, copy_collect nearest), once step 1''s collect shows
       the CPU path reproduces the GPU reads'
+    4: 'Reverse direction of the threshold copy test: u u~ -> t t~ H held out with g g -> t t~ H trained (a short Daniel-split
+      arm with the swapped hold-out); needs GPU training, held by D623 until critical_batch''s protocol is final; design then,
+      with its GPU cost'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -57992,6 +57995,11 @@ entries:
       if:
       - 'a held-out n+1 process sits nearest its n-leg parent: the copy reading for legs'
       - 'it does not: reported with the per-layer neighbours'
+    4:
+      feeds: 'D632: whether the copy goes both ways (s-wave vs p-wave-like thresholds)'
+      if:
+      - 'the swapped arm also copies: the copy is the network''s general behaviour'
+      - 'it does not: the direction matters, reported with step 1'
   owner:
     agent: a8559a3a5a0621a38
     state: working
