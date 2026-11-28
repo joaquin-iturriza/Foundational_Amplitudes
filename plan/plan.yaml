@@ -57093,16 +57093,14 @@ entries:
     - then the training trajectory))
   decisions:
   - D631
-  next: 'CPU first, on existing runs: re-read every fine-tune vs scratch cell of finetune_mechanism (par:ftm_restart_test,
-    par:ftm_zng4g), ft_harm (par:ft_harm: bad start vs good start undone), warm_start (par:v4_warm_start_*), pretrain_data_saving
-    (held, D494) and the ladder grid in median |Delta| with per-region errors (rebuild predictions with tools/eval_delta.py
-    where only MSE was kept; eval-only REREAD). If the edge survives in |Delta|: report it and stop here. If not: design the
-    trajectory study (dense validation from step 0, per-layer weight distance and CKA against the parent, linear-probe read-out
-    at intervals, interpolation of the loss between parent and fine-tune, restart variants already tested listed as prior)
-    on two targets (a tree held-out process and a one-loop one) at the fine-tune working point, 3 seeds. Prior: the restart
-    jump destroys the head start early (par:ftm_restart_test); the Z+4g fine-tune ends above scratch from the parent''s input
-    log-rescale (par:ftm_zng4g, D539: cost 2.41x at eps 1e-8 falling to 1.10x); losing cells split into bad start vs good
-    start undone (par:ft_harm).'
+  next: 'Step 1 (CPU, existing runs): re-read every fine-tune vs scratch cell in median |ln(pred/true)| (Joaquin''s symmetric
+    measure, beside median |Delta| and MSE) on all test events and per region (top 10% |M|^2, bottom 50%, the 10% most singular
+    y_min, the rest), with delta plots: pretrain_data_saving stage 2 (96 cells, 6 targets, D=10..1e5), finetune_mechanism''s
+    restart test (21) and Z+4g (24 runs, 3 seeds) from their saved sigma-stage predictions (analysis/ft_edge/cells.py, reread.py,
+    readout.py); runs without saved predictions rebuilt with tools/eval_delta.py on CPU; the transfer grid and ladder taken
+    from transfer_relmeasure''s re-read. ft_harm''s first-round small-D models were deleted (D149): not re-readable; warm_start
+    compares pretrainings, not a fine-tune against scratch on a target: its cells re-read only if the fine-tune cells leave
+    the question open.'
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -57117,6 +57115,15 @@ entries:
     state: working
     since: '2026-11-28T19:34:27+00:00'
     state_at: '2026-11-28T19:34:27+00:00'
+  step_why:
+    1:
+      feeds: 'whether the lost edge is an artefact of MSE(ln|M|^2): stop with the report, or design the trajectory study'
+      if:
+      - 'the fine-tune leads scratch in median |ln(pred/true)| where MSE showed it losing (most of the losing cells flip):
+        report the edge kept and stop'
+      - 'the losing cells still lose in the relative measure, in the bulk or the singular regions: design the trajectory study
+        (dense validation from step 0, per-layer weight distance and CKA against the parent, linear-probe read-outs, loss
+        interpolation parent->fine-tune) on a tree and a one-loop target, 3 seeds, at the fine-tune working point'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
