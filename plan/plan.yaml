@@ -54326,6 +54326,12 @@ entries:
     units: null
     start: '2026-11-28T18:29:08+00:00'
     at: '2026-11-28T18:29:08+00:00'
+  - batch: d606_delete
+    wall_h: 0.5
+    jobs: 1
+    units: null
+    start: '2026-11-28T18:42:21+00:00'
+    at: '2026-11-28T18:42:21+00:00'
   handoff:
     state: '2026-11-28: CC /sps/lpnhe 99%, 6.6 GiB free before the D605 deletion. Fix merged (trunk 694fe5d65, branch cc-disk-preds,
       worktree worktrees/wt-ccdisk-preds still to remove with scripts/remove_worktree.sh): tools/delete_debris.py --classes
