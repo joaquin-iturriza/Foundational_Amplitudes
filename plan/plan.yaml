@@ -53953,6 +53953,34 @@ entries:
       on the D550 deletion; plan matching on today''s plan 563 of 632 recipes named, all six dead-end examples in use. Searched
       results.tex for amp_data_cache, amp_mmap_cache, cache census, cache_census, zz_catft, catft (none) and decisions for
       cache, catft (D19, D84, D103, D110, D131, D147, D243, D550, D556, D557).'
+  - at: '2026-11-28T17:48:47+00:00'
+    question: 'D605 (2026-11-28, ''Then of course delete them, why would they even be there in the first place?''): delete
+      CC''s per-event zero-shot prediction dirs $SCRATCH/zz_v4_short_* and zz_v4_long_* (with their .prev_* copies inside;
+      27.6 GiB in 235 dirs on 2026-11-26), keeping zz_v4_signext and any dir an open plan entry or a live job names; and stop
+      them piling up again. One CPU job: scripts/job_delete_debris.sh with DEBRIS_ARGS=''--classes preds'' DEBRIS_MANIFEST=deleted_preds.tsv
+      at the merge of worktree cc-disk-preds (d58603c14, 8e222c80d); later passes: the same class after every CC prune pass
+      (scripts/prune_site.sh).'
+    prior: 'Inventory reads 2026-11-26 ccj_f90b0e0a28bb/ccj_2ab6a6df635b: zz_v4_* 235 dirs 28,216 MiB apparent, ~150 MiB each;
+      2026-11-25: none written in the last 7 days. D550 debris job FA-ccin2p3-67887dff (same tool, same job script): df change
+      matched the manifest within 1.4%. Committed readers of these dirs (git grep): analysis/catalog_v4/{ee_gain,error_correlates,het_oneloop,het_uncertainty,length_h2p5,prop_width_check}.py,
+      analysis/catalog_daniel/dan_per_process.py, scripts/job_v4_dipole_residual.sh, scripts/job_zero_shot_timing.sh: a re-run
+      of one regenerates its reads (eval-only forward passes). results.tex searched for zz_v4_short (cited only as provenance
+      paths).'
+    measure: 'df -B1M before/after (job log); ''deleted preds: N entries, X GiB'' and KEPT lines with reasons; manifest SCRATCH/zz_cc_disk/deleted_preds.tsv
+      (class, bytes, path)'
+    check: 'tests/test_delete_debris.py (5 passed @d58603c14): on a fake SCRATCH, deletes an old unnamed dir (with its .prev_
+      copy) and one named only by a done entry; keeps one named by a held entry''s step (arm name), one named in a live job''s
+      stdout, one with a file written today, zz_v4_signext, other classes'' dirs; squeue unreadable keeps all and writes no
+      manifest'
+    fixed: only direct children of SCRATCH named zz_v4_short_* / zz_v4_long_*; no file newer than 7 days; kept when the dir
+      name or its arm is a whole word (or matches a family glob) in the full plan.yaml record of a not-done, not-withdrawn
+      entry, or a substring of a live slurm job's scontrol record or stdout; the 2x rule skips the class above 55.2 GiB listed
+    control: 'none: a deletion; df change against the manifest total is the cross-check'
+    seeds: none
+    outcome: 'yes: DEBRIS_DONE, deleted preds about 27 GiB minus the kept ones, df free up by about as much; no: SKIPPED preds
+      (over 2x) or no DEBRIS_DONE: the manifest says what was listed, a rerun lists only what is left'
+    sources: 'D605 (Joaquin''s yes, quoted) for the deletion and the fix; D550 for the debris tool and job script; 7 days:
+      measured 2026-11-25 (inventory FA-ccin2p3-b949c4ee, no zz_v4_* dir written in the last 7 days)'
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
