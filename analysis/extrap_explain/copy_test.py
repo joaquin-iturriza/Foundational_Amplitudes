@@ -1,0 +1,172 @@
+"""extrap_explain step 1, the local read of scripts/job_extrap_copy.sh (its COLLECT json and arrays, brought home by
+`fetch`): the copy test and the kinematic distributions.
+    python analysis/extrap_explain/copy_test.py fetch <run id>   -> data/copy_collect.json, data/copy_reads.npz
+    python analysis/extrap_explain/copy_test.py                  -> data/copy_test.json, figs/copy_*.png|pdf
+Per arm and pair (H held out, N its neighbour, both on H's events; all in log|M|^2, the target factor logF removed):
+shape errors var(q_H - t_H) and var(q_H - t_N@H), C = their ratio with its 2000-event bootstrap 95% interval, the same
+with the level kept (MSE); the relabel variance var(q_H - q_N@H) beside var(t_H - t_N@H); per bin of
+sqrt(s_hat) - sum of final masses and of cos theta of the top (W) in the partonic frame: the events reweighted by
+pred/true (and by N's truth over H's), normalised, true against predicted; per bin median |log(pred/true)| and
+median |pred/true - 1|.
+"""
+import base64, io, json, os, subprocess, sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, ROOT); sys.path.insert(0, HERE)
+DATA, FIGS = os.path.join(HERE, "data"), os.path.join(HERE, "figs")
+from neighbour_pools import PAIRS  # noqa: E402
+
+ARM_NAMES = {"DlessIn": "diagrams", "DlessInNoDiag": "no diagrams", "DlessInOrd": "diagrams + orders",
+             "DlessInOrd_notop": "no top trained", "v4_trial1262": "catalog_v4 best"}
+TEX = {"dc_gg_ttxh": r"$gg\to t\bar tH$", "dc_gg_ttxz": r"$gg\to t\bar tZ$", "dc_gg_ttxa": r"$gg\to t\bar t\gamma$",
+       "dc_gg_gttx": r"$gg\to t\bar tg$", "v4_gg_httx": r"$gg\to t\bar tH$ (v4)", "v4_uux_wpwm": r"$u\bar u\to W^+W^-$"}
+
+
+def fetch(run):
+    out = subprocess.run(["site", "logs", run, "-n", "1000000"], capture_output=True, text=True).stdout.splitlines()
+    j = next(l for l in out if l.startswith("COLLECT "))
+    b = out[out.index("__B64__") + 1]
+    os.makedirs(DATA, exist_ok=True)
+    open(os.path.join(DATA, "copy_collect.json"), "w").write(j.split(" ", 1)[1])
+    open(os.path.join(DATA, "copy_reads.npz"), "wb").write(base64.b64decode(b))
+    print("fetched", run)
+
+
+def kin(m, pdg):
+    """sqrt(s_hat) - sum of final masses, and cos theta of the first final top (else W+, else the first final) against
+    beam 1, in the partonic frame."""
+    m = m.astype(np.float64)
+    P = m[:, 0] + m[:, 1]
+    mass = lambda p: np.sqrt(np.clip(p[..., 0] ** 2 - (p[..., 1:] ** 2).sum(-1), 0, None))
+    shat = mass(P)
+    thr = mass(m[:, 2:]).sum(1)
+    k = next((i for i in range(2, len(pdg)) if pdg[i] == 6), None) or next(
+        (i for i in range(2, len(pdg)) if pdg[i] == 24), 2)
+    b = P[:, 1:] / P[:, :1]                                  # boost to the partonic frame
+    def boost(p):
+        b2 = (b ** 2).sum(1); g = 1 / np.sqrt(1 - b2); bp = (b * p[:, 1:]).sum(1)
+        e = g * (p[:, 0] - bp)
+        v = p[:, 1:] + ((g - 1) * bp / np.where(b2 > 0, b2, 1) - g * p[:, 0])[:, None] * b
+        return np.concatenate([e[:, None], v], 1)
+    pt, pb = boost(m[:, k]), boost(m[:, 0])
+    cos = (pt[:, 1:] * pb[:, 1:]).sum(1) / (np.linalg.norm(pt[:, 1:], axis=1) * np.linalg.norm(pb[:, 1:], axis=1))
+    return shat - thr, cos
+
+
+def boot_ratio(a, b, n=2000, seed=0):
+    rng = np.random.default_rng(seed); i = rng.integers(0, len(a), (n, len(a)))
+    r = a[i].var(1) / b[i].var(1)
+    return [float(np.quantile(r, .025)), float(np.quantile(r, .975))]
+
+
+def main():
+    js = json.load(open(os.path.join(DATA, "copy_collect.json")))
+    z = np.load(os.path.join(DATA, "copy_reads.npz"))
+    g = lambda arm, kind, p, k: z[f"{arm}|{kind}|{p}|{k}"] if f"{arm}|{kind}|{p}|{k}" in z.files else None
+    res = {"repro": {a: js[a]["repro"] for a in ARM_NAMES if a in js}, "cka": {a: js[a]["cka"] for a in ARM_NAMES if a in js},
+           "pairs": {}}
+    for h, n in PAIRS:
+        for arm in ARM_NAMES:
+            qH, tH, fH = g(arm, "own", h, "q"), g(arm, "own", h, "t"), g(arm, "own", h, "logF")
+            qN, tN, fN = g(arm, f"at_{h}", n, "q"), g(arm, f"at_{h}", n, "t"), g(arm, f"at_{h}", n, "logF")
+            if qH is None or qN is None or not qH.size:
+                continue
+            rH, rN = g(arm, "own", h, "pool_row"), g(arm, f"at_{h}", n, "pool_row")
+            _, i, j = np.intersect1d(rH, rN, return_indices=True)
+            fH = fH[i] if fH.size else 0.0; fN = fN[j] if fN.size else 0.0
+            q, t, qn, tn = qH[i] - fH, tH[i] - fH, qN[j] - fN, tN[j] - fN      # log|M|^2
+            own = g(arm, "own", n, "q"), g(arm, "own", n, "t"), g(arm, "own", n, "logF")
+            r = {"n": int(len(i)), "shape_own": float(np.var(q - t)), "shape_nb": float(np.var(q - tn)),
+                 "mse_own": float(np.mean((q - t) ** 2)), "mse_nb": float(np.mean((q - tn) ** 2)),
+                 "C": float(np.var(q - t) / np.var(q - tn)), "C_95": boot_ratio(q - t, q - tn),
+                 "relabel_net": float(np.var(q - qn)), "relabel_true": float(np.var(t - tn)),
+                 "var_t": float(np.var(t)), "var_tn": float(np.var(tn)),
+                 "N_own_shape": float(np.var(own[0] - own[1])) if own[0] is not None and own[0].size else None,
+                 "med_abs_log": float(np.median(np.abs(q - t))), "med_abs_delta": float(np.median(np.abs(np.exp(q - t) - 1)))}
+            res["pairs"][f"{arm}|{n}_at_{h}"] = r
+    json.dump(res, open(os.path.join(DATA, "copy_test.json"), "w"), indent=1)
+    figures(res, g)
+    print("COPY_TEST " + json.dumps(res))
+
+
+COL = {"DlessIn": "C0", "DlessInNoDiag": "C1", "DlessInOrd": "C2", "DlessInOrd_notop": "C3", "v4_trial1262": "C4"}
+
+
+def figures(res, g):
+    import matplotlib.pyplot as plt
+    sys.path.insert(0, ROOT)
+    import plot_style as ps
+    ps.use()
+    # 1: shape error against the held-out process's own truth and against its neighbour's, per pair and arm
+    keys = [f"{n}_at_{h}" for h, n in PAIRS]
+    keys = [k for k in keys if any(f"{a}|{k}" in res["pairs"] for a in ARM_NAMES)]
+    fig, ax = ps.figure(1, 1)
+    w = 0.8 / len(ARM_NAMES)
+    for ia, a in enumerate(ARM_NAMES):
+        for ik, k in enumerate(keys):
+            r = res["pairs"].get(f"{a}|{k}")
+            if r is None:
+                continue
+            x = ik + (ia - (len(ARM_NAMES) - 1) / 2) * w
+            ax.plot([x], [r["shape_own"]], "o", color=COL[a], label=ARM_NAMES[a] if ik == 0 else None)
+            ax.plot([x], [r["shape_nb"]], "o", mfc="none", color=COL[a])
+            if r["N_own_shape"] is not None:
+                ax.plot([x], [r["N_own_shape"]], "_", ms=9, color=COL[a])
+    ax.plot([], [], "ko", label="vs own truth"); ax.plot([], [], "ko", mfc="none", label="vs neighbour's truth")
+    ax.plot([], [], "k_", ms=9, label="neighbour, own events")
+    ax.set_yscale("log"); ax.set_xticks(range(len(keys)))
+    ax.set_xticklabels([TEX.get(k.split("_at_")[1], k) for k in keys], rotation=30, ha="right")
+    ax.set_ylabel(r"var$(\log|\mathcal{M}|^2_{\rm pred}-\log|\mathcal{M}|^2_{\rm true})$")
+    ps.legend(ax)
+    ps.save(fig, os.path.join(FIGS, "copy_shape_errors"))
+    # 2: per pair, the events reweighted by pred/true and by neighbour/own truth, in the two variables
+    for h, n in PAIRS:
+        arms = [a for a in ARM_NAMES if f"{a}|{n}_at_{h}" in res["pairs"]]
+        if not arms:
+            continue
+        m = g(arms[0], "own", h, "mom"); pdg = None
+        import mg5_pipeline_final as mg
+        pdg = mg.PROCESSES[h]["pdg_ids"]
+        x1, x2 = kin(m, pdg)
+        fig, axs = ps.figure(2, 2)
+        for col, (x, e, lab) in enumerate(((x1, np.geomspace(max(x1.min(), 1e-1), x1.max() * 1.0001, 25),
+                                            r"$\sqrt{\hat s}-\sum m_f$ [GeV]"),
+                                           (x2, np.linspace(-1, 1, 21), r"$\cos\theta$"))):
+            tc = np.histogram(x, e)[0].astype(float)
+            models, errs = [], []
+            for a in arms:
+                q, t, f = g(a, "own", h, "q"), g(a, "own", h, "t"), g(a, "own", h, "logF")
+                d = (q - t)                                   # logF cancels
+                wgt = np.exp(d); wgt *= len(wgt) / wgt.sum()  # shape: normalised to the events' count
+                models.append({"label": ARM_NAMES[a], "edges": e, "pred": np.histogram(x, e, weights=wgt)[0],
+                               "truth": tc, "style": {"color": COL[a]}})
+                idx = np.digitize(x, e) - 1
+                errs.append((a, [np.median(np.abs(d[idx == b])) if np.any(idx == b) else np.nan for b in range(len(e) - 1)]))
+            tN, tH = g(arms[0], f"at_{h}", n, "t"), g(arms[0], "own", h, "t")
+            fN, fH = g(arms[0], f"at_{h}", n, "logF"), g(arms[0], "own", h, "logF")
+            dn = (tN - (fN if fN.size else 0)) - (tH - (fH if fH.size else 0))
+            wn = np.exp(dn - dn.max()); wn *= len(wn) / wn.sum()
+            models.append({"label": "neighbour's truth", "edges": e, "pred": np.histogram(x, e, weights=wn)[0],
+                           "truth": tc, "style": {"color": "k", "ls": "--"}})
+            ax = axs[0, col]
+            rr = ps.true_pred_hist(ax, models, xlabel=lab)
+            if col == 0:
+                ax.set_xscale("log"); rr.set_xscale("log")
+            ax.set_ylabel("events, reweighted")
+            ps.process_label(ax, TEX.get(h, h))
+            ax2 = axs[1, col]
+            c = 0.5 * (e[1:] + e[:-1])
+            for a, v in errs:
+                ax2.plot(c, v, "o-", color=COL[a], ms=3)
+            ax2.set_yscale("log"); ax2.set_xlabel(lab)
+            if col == 0:
+                ax2.set_xscale("log")
+            ax2.set_ylabel(r"median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
+        ps.save(fig, os.path.join(FIGS, f"copy_kin_{h}"))
+
+
+if __name__ == "__main__":
+    fetch(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[1] == "fetch" else main()
