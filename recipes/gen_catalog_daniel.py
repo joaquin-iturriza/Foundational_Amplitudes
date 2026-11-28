@@ -45,8 +45,23 @@ catalog_v2 process.
 Usage:
   python recipes/gen_catalog_daniel.py [--copy-from <LLM4LHC>/data/parton]   # write everything
   python recipes/gen_catalog_daniel.py --check                              # unit checks only
+  python recipes/gen_catalog_daniel.py --v4-check [--workers N]             # (CC) MadGraph on the v4 strings
+  python3 recipes/gen_catalog_daniel.py --v4 [--rates R.json]               # write the catalog_v4-convention copy
+
+The catalog_v4-convention copy (D640, plan catalog_case step 1): the same 1491 processes and roles, his MadGraph
+default coupling orders, with catalog_v4's physics and sampling (fa-catalog-reference: massless b, MT = ymt 172.5,
+WT 1.4915, catalog_v4's acceptance, window [v4_sqrts_lo, 6 TeV] log-uniform, the V4_SAMPLING mixture, pools
+1e5 / 1e4 / 1e4). A training process takes catalog_v4's default-sampled share (f_default 0.25, D229/D231, as
+catalog_v4_default25_train.yaml) from its own MadEvent pool ddsh_<folder> (catalog_v4_pp's cards, sized for that share
+only: 0.25 x (1 + ACCEPT_MARGIN) of each role); a held-out process takes none (as catalog_v4's held-out recipes) and gets
+a default-sampled test pool dhd_<folder> of 2000 events (as catalog_v4's hd_ pools). Trees are dv4_<folder>. A process
+with no diagram once the b is massless (MadGraph's verdict, data/v4_checked.json from --v4-check) is dropped, as
+catalog_v4 dropped its 34 (D136); the alpha_s power is MadGraph's default order under sm-no_b_mass (its WEIGHTED line).
+  recipes/catalog_daniel_v4_processes.yaml          dv4_ trees (loaded with catalog_v4's entries)
+  recipes/catalog_daniel_v4_default_processes.yaml  ddsh_ and dhd_ MadEvent pools (loaded with the lhe entries)
+  recipes/catalog_daniel_v4_train.yaml / _heldout.yaml / _heldout_default_test.yaml / _lhe.yaml (lhe_parts plan spec)
 """
-import argparse, json, os, shutil, sys
+import argparse, json, math, os, shutil, sys
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -238,15 +253,152 @@ def copy_sources(parton_dir):
     print(f"copied {len(SRC_FILES)} files + LICENSE from {parton_dir}")
 
 
+# ---------------------------------------------------------------- catalog_v4 conventions (D640)
+V4_PREFIX, V4_DSH, V4_HD = "dv4_", "ddsh_", "dhd_"
+V4_CHECKED = os.path.join(ROOT, "analysis", "catalog_daniel", "data", "v4_checked.json")
+F_DEFAULT = 0.25          # catalog_v4's default share (D229, D231; gen_catalog_v4_default.CHOSEN)
+HD_TEST = 2000            # default-sampled test events of a held-out process (catalog_v4's hd_ pools)
+V4_SIZES = {"n_train": N_TRAIN, "n_val": N_VAL, "n_test": N_TEST}
+
+
+def _v4_mods():
+    sys.path.insert(0, ROOT); sys.path.insert(0, REC)
+    import mg5_pipeline_final as mg
+    import gen_catalog_v4 as g4
+    import gen_catalog_v4_default as gd
+    return mg, g4, gd
+
+
+def v4_trees(entries, checked=None):
+    """{dv4_<folder>: tree entry} in catalog_v4's conventions, and the names MadGraph found no diagram for. Without
+    `checked` (MadGraph's verdicts, --v4-check) every process is kept at his orders' alpha_s power."""
+    mg, g4, _ = _v4_mods()
+    chk = {c["name"]: c for c in checked} if checked else {}
+    out, gone = {}, []
+    for n, e in entries.items():
+        name = V4_PREFIX + e["folder"]
+        k = int(e["alphas_power"])
+        if chk:
+            c = chk[name]
+            if not c["exists"]:
+                gone.append(name); continue
+            k = 2 * int(e["nfinal"]) - int(c["weighted"])     # MadGraph's default order: minimal QED (orders_tree)
+            assert 0 <= k <= int(e["nfinal"]), (name, c)
+        pdg = list(e["pdg_ids"])
+        mf = [0.0 if abs(p) == 5 else (mg.V4_MT if abs(p) == 6 else float(m)) for p, m in zip(pdg[2:], e["m_finals"])]
+        t = {"mg5_generate": list(e["mg5_generate"]), "model": mg.V4_MODEL, "nfinal": int(e["nfinal"]), "pdg_ids": pdg,
+             "m_finals": mf, "run_card_patches": {"lpp1": "0", "lpp2": "0"}, "param_card_patches": dict(mg.V4_TOP_PATCHES),
+             "folder": e["folder"], "split": e["split"], "test_group": e["test_group"], "dc_name": n,
+             "why": "catalog_daniel in catalog_v4's conventions (D640), his default orders", **g4.common(pdg)}
+        if k:
+            t["alphas_power"] = k
+        out[name] = t
+    return out, sorted(gone)
+
+
+def v4_lhe(trees, rates=None, kept=None):
+    """{ddsh_|dhd_<folder>: lhe_pp entry}: MadEvent at 13 TeV with catalog_v4_pp's cards (catalog_v4's dsh_ / hd_
+    setup). Runs laid out by gen_catalog_v4_default.run_layout from `rates` ({name: core_s_per_event}, the probe's);
+    without them one run per pool (the probe's input only). A default-share pool's margin is catalog_v4's
+    (gd.accept_margin: ACCEPT_MARGIN, or KEPT_SAFETY / kept - 1 where `kept`, the probe's kept fractions
+    ({name: {"kept": f}}, lhe_probe kept --out), says the pool keeps less)."""
+    mg, _, gd = _v4_mods()
+    out = {}
+    for n, t in trees.items():
+        held = t["split"] == "heldout"
+        name = (V4_HD if held else V4_DSH) + t["folder"]
+        sz = ({"n_train": 0, "n_val": 0, "n_test": HD_TEST} if held else
+              {k: int(math.ceil(F_DEFAULT * v * (1.0 + gd.accept_margin(kept or {}, name)))) for k, v in V4_SIZES.items()})
+        lhe = {"cards_dir": gd.PP_CARDS, "run_card": "run_card.dat", "param_card": "param_card.dat", "model": mg.V4_MODEL,
+               **sz, "label_alphas": "running_sqrt_shat", "parts": True,
+               "source": "catalog_v4's parameter card, Daniel's 13 TeV run card (catalog_v4_pp)"}
+        if rates and name in rates:
+            gd.run_layout(mg, lhe, float(rates[name]))
+        e = gd.lhe_entry(mg, n, t, mg.V4_MODEL, lhe)
+        e.update(parent=n, diagrams_of=n, split=t["split"], test_group=("held-out default, catalog_daniel v4: " if held else
+                 "default share, catalog_daniel v4: ") + str(t["test_group"]), standalone_of=n)
+        out[name] = e
+    return out
+
+
+def v4_recipes(trees, lhe):
+    """{file: [recipe entries]}: the training recipe (default share 0.25), the held-out recipe (no share), the held-out
+    default-sampled test recipe and the lhe_parts plan spec of every MadEvent pool."""
+    mg, g4, _ = _v4_mods()
+    samp = dict(mg.V4_SAMPLING)
+    tr, he = [], []
+    for n, t in trees.items():
+        r = {"name": n, "sqrts": g4.window(t), **V4_SIZES}
+        if t["split"] == "heldout":
+            he.append(dict(r, sampling=dict(samp)))
+        else:
+            tr.append(dict(r, sampling={**samp, "f_default": F_DEFAULT, "default_source": V4_DSH + t["folder"]}))
+    ls = lambda e: {"n_train": e["lhe"]["n_train"], "n_val": e["lhe"]["n_val"], "n_test": e["lhe"]["n_test"]}
+    return {"catalog_daniel_v4_train.yaml": tr, "catalog_daniel_v4_heldout.yaml": he,
+            "catalog_daniel_v4_heldout_default_test.yaml":
+                [{"name": k, "sqrts": [13000, 13000], **ls(e)} for k, e in lhe.items() if k.startswith(V4_HD)],
+            "catalog_daniel_v4_lhe.yaml": [{"name": k, "sqrts": [13000, 13000], **ls(e)} for k, e in lhe.items()]}
+
+
+def write_v4(entries, rates_path=None, kept_path=None):
+    checked = json.load(open(V4_CHECKED)) if os.path.exists(V4_CHECKED) else None
+    trees, gone = v4_trees(entries, checked)
+    rates = json.load(open(rates_path)) if rates_path else None
+    rates = {k: (v["core_s_per_event"] if isinstance(v, dict) else v) for k, v in (rates or {}).items()}
+    lhe = v4_lhe(trees, rates, json.load(open(kept_path)) if kept_path else None)
+    hdr = ("# catalog_daniel in catalog_v4's conventions (D640): written by recipes/gen_catalog_daniel.py --v4; do not "
+           "edit\n# MadGraph check: " + (f"{V4_CHECKED} ({len(gone)} with no diagram dropped)" if checked else
+                                         "NOT RUN (every process kept; --v4-check first)") + "\n")
+    with open(os.path.join(REC, "catalog_daniel_v4_processes.yaml"), "w") as f:
+        f.write(hdr); yaml.safe_dump({"processes": trees}, f, sort_keys=False, width=200, default_flow_style=None)
+    with open(os.path.join(REC, "catalog_daniel_v4_default_processes.yaml"), "w") as f:
+        f.write(hdr); yaml.safe_dump({"processes": lhe}, f, sort_keys=False, width=200, default_flow_style=None)
+    for fn, procs in v4_recipes(trees, lhe).items():
+        doc = {"sampling": dict(_v4_mods()[0].V4_SAMPLING)} if fn in ("catalog_daniel_v4_train.yaml",
+                                                                        "catalog_daniel_v4_heldout.yaml") else {}
+        with open(os.path.join(REC, fn), "w") as f:
+            f.write(hdr); yaml.safe_dump({**doc, "processes": procs}, f, sort_keys=False, width=200,
+                                         default_flow_style=None)
+    held = sum(t["split"] == "heldout" for t in trees.values())
+    print(f"catalog_daniel v4: {len(trees)} trees ({len(trees) - held} train, {held} held out), {len(gone)} dropped "
+          f"(no diagram): {gone[:20]}; {len(lhe)} MadEvent pools, {sum('n_runs' in e['lhe'] for e in lhe.values())} "
+          f"laid out in several runs")
+    return trees, gone, lhe
+
+
+def check_v4(workers, out=V4_CHECKED):
+    """MadGraph `display processes` on every dv4_ string under sm-no_b_mass (gen_catalog_v2.mg5_check): existence,
+    diagrams and the WEIGHTED order of MadGraph's default (minimal QED)"""
+    mg, _, _ = _v4_mods()
+    from gen_catalog_v2 import mg5_check
+    entries, _, _ = build()
+    trees, _ = v4_trees(entries)
+    todo = [{"name": n, "layer": "tree", "generate": t["mg5_generate"][0], "model": t["model"]} for n, t in trees.items()]
+    res = mg5_check(todo, workers=workers)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    json.dump(res, open(out, "w"), indent=0)
+    print(f"DANIEL_V4_CHECK {len(res)} strings, {sum(c['exists'] for c in res)} exist -> {out}")
+    print("DANIEL_V4_GONE", json.dumps(sorted(c["name"] for c in res if not c["exists"])))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--copy-from", help="their data/parton directory (refreshes recipes/catalog_daniel/src)")
     ap.add_argument("--check", action="store_true", help="unit checks only, write nothing")
+    ap.add_argument("--v4", action="store_true", help="write the catalog_v4-convention copy (D640)")
+    ap.add_argument("--rates", default=None, help="with --v4: {pool: core-s per event} (the probe's) for the run layout")
+    ap.add_argument("--kept", default=None, help="with --v4: the probe's kept fractions (lhe_probe kept --out) for the margins")
+    ap.add_argument("--v4-check", action="store_true", help="(CC) MadGraph on the v4 strings -> " + V4_CHECKED)
+    ap.add_argument("--workers", type=int, default=16)
     a = ap.parse_args()
+    if a.v4_check:
+        return check_v4(a.workers)
     if a.copy_from:
         copy_sources(a.copy_from)
     entries, stats, relabels = build()
     check(entries, stats, relabels)
+    if a.v4:
+        return write_v4(entries, a.rates, a.kept)
     if not a.check:
         write(entries, stats, relabels)
 

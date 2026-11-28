@@ -31,7 +31,7 @@ def test_catalog_counts():
 
 
 def test_registry():
-    dc = {n: c for n, c in mg.PROCESSES.items() if c.get("kind") == "lhe_pp"}
+    dc = {n: c for n, c in mg.PROCESSES.items() if c.get("kind") == "lhe_pp" and n.startswith("dc_")}
     assert mg.CATALOG_DANIEL_ENTRIES == 1491 == len(dc)
     assert all(n.startswith("dc_") for n in dc)
     assert not any(n.startswith("dc_") for n, c in mg.PROCESSES.items() if c.get("kind") != "lhe_pp")
@@ -173,8 +173,33 @@ def test_end_to_end():
     print("[e2e] ok")
 
 
+def test_v4_convention():
+    """D640: the catalog_v4-convention copy keeps his processes and roles, b massless, top 172.5, catalog_v4's cuts and
+    mixture; training pools take the 0.25 default share from their own ddsh_ pool, held-out ones none"""
+    import gen_catalog_daniel as g
+    entries, _, _ = g.build()
+    trees, gone = g.v4_trees(entries)
+    lhe = g.v4_lhe(trees)
+    rec = g.v4_recipes(trees, lhe)
+    assert len(trees) == 1491 and not gone
+    for n, t in trees.items():
+        for p, m in zip(t["pdg_ids"][2:], t["m_finals"]):
+            assert (abs(p) != 5 or m == 0.0) and (abs(p) != 6 or m == mg.V4_MT), n
+        assert t["model"] == mg.V4_MODEL and "QED" not in t["mg5_generate"][0], n
+    tr, he = rec["catalog_daniel_v4_train.yaml"], rec["catalog_daniel_v4_heldout.yaml"]
+    assert len(tr) == 1352 and len(he) == 139
+    assert all(r["sampling"]["f_default"] == 0.25 and r["sampling"]["default_source"] in lhe for r in tr)
+    assert all("f_default" not in r["sampling"] and r["sqrts"][1] == 6000 for r in he)
+    assert all(lhe[r["name"]]["lhe"]["n_test"] == 2000 for r in rec["catalog_daniel_v4_heldout_default_test.yaml"])
+    assert all(e["diagrams_of"] == e["parent"] for e in lhe.values())
+    lo = g.v4_lhe({"dv4_uux_ddx": trees["dv4_uux_ddx"]}, kept={"ddsh_uux_ddx": {"kept": 0.5}})["ddsh_uux_ddx"]["lhe"]
+    assert lo["n_train"] == int(__import__("math").ceil(0.25 * 1e5 * 1.03 / 0.5))   # KEPT_SAFETY / kept sizing
+    print("[v4] ok")
+
+
 if __name__ == "__main__":
     test_catalog_counts()
+    test_v4_convention()
     test_registry()
     test_recipe_identity()
     test_existing_ids_unchanged()
