@@ -56526,6 +56526,13 @@ entries:
       if:
       - 'rerun reproduces the recorded MSE: evaluate and add'
       - 'it does not: list apart'
+  targets:
+  - batch: relm_cpu_eval
+    wall_h: 1.0
+    jobs: 18
+    units: null
+    start: '2026-11-28T20:00:00+00:00'
+    at: '2026-11-28T20:00:00+00:00'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
