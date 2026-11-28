@@ -56505,15 +56505,13 @@ entries:
   decisions:
   - D630
   next:
-    1: 'CPU first: the table of each entry''s values over the 21 species (particle_ids.py) with, per entry, the pairs of particles
-      only it separates; which entries the target''s preprocessing makes redundant (coupling orders and coupling division
-      in the emission-scale target: charge, T3; colour factors: C2(R) given the colour rep.); a list of removals with their
-      reason. Then the ablation design (full QN, QN minus each redundant group, pIDs, pIDs + mass column) on the catalog_v4
-      canonical short pretraining, DyHPO around the working point, 3 seeds, scored on training classes, held-out classes,
-      HD4/HD5, H3 (the top at 50/300/600 GeV) and small-D fine-tunes; shares arms with catalog_case. Prior: fig:pidqn (2026-11-12,
-      one seed each): pIDs lower on training classes (R = MSE_pid/MSE_qn 0.80 on pp, 0.86 on e+e-), level on held-out (0.92
-      [0.85,1.01]), worse only on the multi-mass top H3 (1.14); par. ''The encoding does not tell d from s or u from c'' (sec:catv2-census);
-      optimizations_recap''s pID-vs-QN rerun; nonsm (held, D66) for the BSM test.'
+    1: 'Ablation (CPU table done @be095ac4c: B and one of Q/T3/L exactly redundant, 4 zero columns, spin no unique pair):
+      arms on the catalog_v4 canonical short pretraining (scripts/job_catalog_v3_short.sh setup, 4264 steps, width 8, the
+      adopted target): (a) full QN, (b) QN minus B, L and the zero columns, (c) QN minus Q, B and the zero columns, (d) (b)
+      minus spin, (e) species one-hot through the same linear encoder (pIDs), (f) (e) plus the mass columns; removals at (a)''s
+      best HPs, pID arms through their own DyHPO around trial_1262''s point; 3 seeds; read on training classes, held-out classes,
+      HD4/HD5, H3 and small-D fine-tunes, median |log(pred/true)| beside MSE, delta plots, per-region. Code: data.drop_properties
+      and data.species_onehot. Jobs wait on critical_batch''s protocol (D623) and preproc_settle''s target (D624).'
     2: 'Storyline 4a (interpolation upscale to many processes): with the best preprocessing and architecture (L-GATr-slim
       or LLoCa; not an LLM, the task is not autoregressive), compare (i) pIDs through an MLP, (ii) external-particle quantum-number
       vectors, (iii) Feynman diagrams through the same MLP, (iv) any other conditioning (''magic''), and an LLM result for
@@ -56539,6 +56537,14 @@ entries:
       if:
       - 'one conditioning wins inside the SM beyond the seed spread: it is adopted'
       - 'they are level within spread: the simplest (pIDs) unless BSM extrapolation (D634) separates them'
+    1:
+      feeds: which encoding entries stay (D630) and whether QN or pIDs condition the foundation model inside the SM (D630,
+        D633)
+      if:
+      - 'a removal of an exactly redundant group is level with full QN within the seed spread: it is removed from the canonical
+        encoding'
+      - 'QN-reduced beats pIDs (and pIDs+mass) beyond the seed spread on held-out/extrapolation axes: QN kept as the SM conditioning'
+      - 'pIDs level or better on every axis: the simplest (pIDs) unless the BSM test (nonsm, D634) separates them'
   owner:
     agent: ad692f60810bf9b94
     state: working
