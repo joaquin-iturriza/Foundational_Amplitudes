@@ -9,8 +9,8 @@ CPU job (scripts/job_delete_debris.sh), never on a login node. Classes, each re-
            (scripts/job_config_smoke.sh, 50 steps) with no file newer than --scratch-days and whose name no committed
            file names; their configs, logs and metrics stay (D550's "old smoke and probe runs")
   preds    the per-event zero-shot prediction dirs scripts/job_catalog_v3_short.sh writes ($SCRATCH/zz_v4_short_*,
-           zz_v4_long_*, with their .prev_* copies) with no file newer than --pred-days, kept when an open plan entry
-           (not done or withdrawn, whole record) or a live slurm job of the user (scontrol record or stdout) names the
+           zz_v4_long_*, with their .prev_* copies) with no file newer than --pred-days, kept when an open plan entry (not done
+           or withdrawn; any field but findings, history, evidence, dead_ends: D606) or a live slurm job of the user (scontrol record or stdout) names the
            dir or its arm (D605, 2026-11-28: "Then of course delete them, why would they even be there in the first
            place?"); run after every prune pass by scripts/prune_site.sh so they never pile up again
 Scheduler logs (*.out in the checkout root) are never deleted here: committed analyses parse them (ws_objective_check.py,
@@ -54,7 +54,10 @@ def apparent(p):
 
 
 def newest(p):
-    return max([os.lstat(p).st_mtime] + [os.lstat(os.path.join(d, f)).st_mtime for d, _, fs in os.walk(p) for f in fs])
+    try:
+        return max([os.lstat(p).st_mtime] + [os.lstat(os.path.join(d, f)).st_mtime for d, _, fs in os.walk(p) for f in fs])
+    except OSError:            # a file vanished mid-walk: something is changing the dir now (2026-11-28, ccj_a88b95e2bac7)
+        return time.time()
 
 
 def live_text():
@@ -87,7 +90,10 @@ def live_text():
 def pred_dirs(scratch, pred_days, plan):
     """(path, None) for each prediction dir to delete, (path, why) for each kept one"""
     import fnmatch, yaml
-    texts = [yaml.safe_dump(e) for e in yaml.safe_load(open(plan))["entries"]
+    # D606 (2026-11-28): an entry reads a prediction dir only through work still to do, so a not-done entry counts
+    # whole but for its past-only fields (arms whose runs it used, not a read to come)
+    past = ("findings", "history", "evidence", "dead_ends")
+    texts = [yaml.safe_dump({k: v for k, v in e.items() if k not in past}) for e in yaml.safe_load(open(plan))["entries"]
              if e.get("status") not in ("done", "withdrawn")]
     words = set(re.findall(r"[A-Za-z0-9_.*-]+", "\n".join(texts)))
     # a glob naming the whole class (zz_v4_*, zz_v4_short_*, written by this entry's own record) names no reader
@@ -100,12 +106,13 @@ def pred_dirs(scratch, pred_days, plan):
             if not e.name.startswith(PRED_PREFIXES) or not e.is_dir(follow_symlinks=False):
                 continue
             arm = e.name.split("_", 3)[3]          # zz_v4_short_<arm>, zz_v4_long_<arm...>
+            base = re.sub(r"_seed\d+$", "", arm)   # a step naming an arm's pair (seeds 42, 43) names its _seed2 dir too
             if live is None:
                 yield e.path, "squeue unreadable"
             elif e.name in live or arm in live:
                 yield e.path, "named by a live job"
-            elif {e.name, arm} & words or any(fnmatch.fnmatch(n, g) for n in (e.name, arm) for g in globs):
-                yield e.path, "named by an open plan entry"
+            elif {e.name, arm, base} & words or any(fnmatch.fnmatch(n, g) for n in (e.name, arm) for g in globs):
+                yield e.path, "named by an open entry's open work"
             elif now - newest(e.path) <= pred_days * 86400:
                 yield e.path, "written within %g days" % pred_days
             else:
@@ -162,6 +169,10 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     scratch = os.environ["SCRATCH"]
+    import fcntl              # one pass at a time: the prune pass and a manual job raced on 2026-11-28 (ccj_a88b95e2bac7)
+    os.makedirs(os.path.join(scratch, "zz_cc_disk"), exist_ok=True)
+    lock = open(os.path.join(scratch, "zz_cc_disk", "delete_debris.lock"), "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)
     keep = set(a.classes.split(","))
     rows = [(c, apparent(p), p) for c, p in candidates(scratch, a.scratch_days, keep, a.pred_days, a.plan) if c in keep]
     for c, _, p in rows:      # a direct child of SCRATCH or of its mmap cache root; a smoke model file under runs/zz_smoke/
