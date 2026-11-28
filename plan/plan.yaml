@@ -57620,7 +57620,7 @@ entries:
       - 'they differ: the prior result is restated in median |log| beside fig:pidqn'
   owner:
     agent: ad692f60810bf9b94
-    state: working
+    state: closed
     since: '2026-11-28T19:32:28+00:00'
     state_at: '2026-11-28T19:32:28+00:00'
   findings:
@@ -57887,6 +57887,25 @@ entries:
       QN and pID cells are the controls); design passed 2026-11-28T20:04, re-review once those are named; code on branch qn-ablation
       @1a3fa92d1 (no findings) waits for the repo backlog's other blockers
     '3': the next owner of qn_embedding (this owner closed at its context limit, hand-off written)
+  handoff:
+    state: 'CPU audit done and committed (analysis/qn_embedding/encoding_audit.py @be095ac4c; out/encoding_audit.json, encoding_table.tsv,
+      qn_entry_audit.png). Ablation design PASSED 2026-11-28T20:04 (third review). Ablation flags data.drop_properties / data.species_onehot
+      implemented on branch qn-ablation @1a3fa92d1 (worktree worktrees/wt-qn-ablation), repo review: no findings on the branch,
+      but the trunk backlog it merges through is blocked by other entries'' files (preproc_settle factor_variance.py, ft_edge
+      readout/reread) - merge after those are fixed and the reviewer (re-check continues the same repo-reviewer) advances.
+      Step 3 (eval-only re-read of the fig:pidqn pair) is ready to submit now.'
+    decisions: 'Joaquin''s: D630 (every entry justified or removed), D633 (HPO around working points, seeds), D634 (unseen
+      particles only BSM), D613/D614/D636 (median |log| measure), D623/D624 (no GPU job before critical_batch protocol and
+      preproc_settle target, reads excepted). Mine: drop B and L (keep Q, T3: the couplings photon ~Q, Z ~T3-Q sin^2) as the
+      redundant pair - any two of {Q,T3,L} plus B are interchangeable under the linear embed; arms (b) and (d) only, (c) cut
+      as same span; pIDs+mass through the QN encoder path so only the table differs; level rule needs bootstrap+spread+2-of-3
+      seeds; fine-tunes from seed-42 pretrainings.'
+    ruled_out: a second removal arm dropping Q,B instead of B,L (same rank-11 span; design reviewer); own DyHPO sweeps (catalog_case's
+      cells are the controls)
+    running: none
+    files: analysis/qn_embedding/encoding_audit.py, analysis/qn_embedding/out/*, worktrees/wt-qn-ablation (particle_ids.py,
+      experiment.py, wrappers.py, config/amplitudes.yaml, tests/test_prop_ablation.py)
+    written: '2026-11-28T20:14:38+00:00'
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
