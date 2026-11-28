@@ -57653,9 +57653,11 @@ entries:
   decisions:
   - D629
   next:
-    1: Generate Daniel's catalogue (his 1352 training + 139 held-out processes, his MadGraph default coupling orders) in catalog_v4's
-      conventions (massless b, MT 172.5, catalog_v4 cuts and sampling, 1e5/1e4/1e4 events), CPU generation per fa-generation
-      with its probe; on Joaquin's answer about the convention
+    1: 'Generate Daniel''s catalogue (his 1352 training + 139 held-out processes, his MadGraph default coupling orders) in
+      catalog_v4''s conventions (massless b, MT 172.5, catalog_v4 cuts and sampling, 1e5/1e4/1e4 events), per D640 (regeneration
+      chosen over dropping the b processes: it keeps his whole list, so only the convention changes). CPU generation per fa-generation
+      with its probe: extend the existing reader of his catalog (commits 9bbc825, 77cae08) to emit catalog_v4-convention entries;
+      own generation design and review first'
     2: 'Design review (design-reviewer) of the recorded design once preproc_settle has its target and critical_batch its protocol,
       then the batch: 4 cells x 8-trial DyHPO at 17056 steps, best on 2 more seeds, zero-shot reads on Daniel''s split and
       our probes, fine-tunes at D_train 1e2/1e3/1e4 on four held-out targets x 3 seeds; ~326 GPU-h in all, ~187 of it this
@@ -57881,11 +57883,10 @@ entries:
       in docs/results.tex; plan catalog_case, preproc_settle, critical_batch; site decisions D114, D613, D614, D623-D636.'
   step_why:
     1:
-      feeds: whether the two pretrainings can be scored on the same test events (the convention fixed in the design)
+      feeds: both pretrainings scored on the same test events in one convention
       if:
-      - 'Joaquin keeps the convention-matched regeneration: generate, then the batch'
-      - 'Joaquin wants Daniel''s catalogue as published: no generation; revise the design to score each cell in its own convention
-        and drop the b processes from cross reads'
+      - 'generated and validated (validate_v4-style checks): it feeds step 2''s batch'
+      - 'a process fails in catalog_v4''s conventions: listed apart with why, never dropped silently'
     2:
       feeds: 'the D629 answer: is catalog_v4 clearly better on the foundation-model extrapolations'
       if:
