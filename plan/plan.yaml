@@ -56355,6 +56355,8 @@ entries:
         the scheme shift delta (~25%), and the pools differ in kinematics only by the cuts not applied to b; write it up and
         hand Joaquin the figures'
       - 'a pool does not reproduce or c0 departs: trace it in the generator (standalone build, card, shift) before any write-up'
+  step_waits:
+    '1': FA-ccin2p3-6cf5d8c6
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
