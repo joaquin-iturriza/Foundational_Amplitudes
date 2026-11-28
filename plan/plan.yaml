@@ -53306,8 +53306,7 @@ entries:
       Searched docs/results.tex (noise scale, precondition, B_noise, Hessian, curvature, momentum-aware, Muon), the entry''s
       findings and dead ends, decisions D532/D560/D563/D623: no repeat.'
   step_waits:
-    '5': repo-reviewer a19d018fbff10331e advancing the trunk backlog (cbs_precond c98e692ba PASS; blocked by preproc_settle
-      factor_variance.py:63 and job_factor_variance.sh, ft_edge readout/reread constants); design PASS 2026-11-28T20:10
+    '5': FA-ccin2p3-83b30f15 (smoke; then its per-read times set the full run's limit and the full run goes)
   targets:
   - batch: noise_smoke
     wall_h: 0.4
