@@ -54301,6 +54301,12 @@ entries:
       withdrawn (coordinator, 2026-11-28). D606 dry run ccj_cd7c21ee1fc4: 98 dirs, 25 listed 2.94 GiB (v4_mse_cont_k*, v4_mse_warmsx_k*
       x4 seeds, v4_het_warmmag_k2132), 73 kept as named by an open entry''s open work; deletion ccj_92867486f0bd submitted
       at 2853833f2 (manifest deleted_d606.tsv), read by detached d606_delete.'
+  - at: '2026-11-28T18:59:50+00:00'
+    text: '2026-11-28 D606 deletion: the 19:34 prune pass deleted the 25 dirs the dry run ccj_cd7c21ee1fc4 listed (manifest
+      SCRATCH/zz_cc_disk/preds_20261128_1934.tsv, 2.94 GiB, none left; 73 zz_v4 dirs remain, kept by open work); the deletion
+      job ccj_92867486f0bd then found nothing. df free 21,644 -> 24,833 MiB (24.25 GiB). Write-up sec:cc_disk at 274f533c9
+      (analysis/storage/cc_disk_freed.py @4077f4d9f): five passes freed 45.5 GiB from 6.77 GiB free. lxplus EOS 978.34 GB
+      of 1.00 TB logical on 2026-11-28: no room for runs_from_lxplus (step 7).'
   step_waits:
     '2': 'step 6''s D606 deletion: its df before/after and freed GiB go into the write-up (dry run ccj_cd7c21ee1fc4 first)'
     '6': ccj_92867486f0bd (D606 deletion, detached reader d606_delete)
