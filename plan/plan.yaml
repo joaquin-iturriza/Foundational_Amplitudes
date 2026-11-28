@@ -57693,6 +57693,26 @@ entries:
       baseline ... first at the baseline''s best HPs, done if better; else the same sweep for the feature, best against best''
       and D633; Fig. 19 layout <- D643; Z+ng working point <- analysis/zng_uq/data/zng_curves.json and docs/results.tex (Suprio''s
       protocol our best Z+ng arm); 50 epochs <- D563'
+    fix_at: '2026-11-28T22:59:46+00:00'
+    fix: 'Re-check of the design recorded 2026-11-28T22:57 (cost_model.py @4818d9c4e). Items 1-3 of my last FIX are resolved.
+      1: fine-tunes at 1e3/1e4 events for 50 epochs (D563), 0.25 h each, restated from the smokes before sizing; total 819
+      GPU-h. 2: Z+ng now at Suprio''s protocol; I confirmed in analysis/zng_uq/data/zng_curves.json that from scratch n=3
+      and n=4 pass the curve test (best steps 119k, 82k) and n=1, n=2 fail (separation 20.2, 5.2), and the control runs first
+      on the n<=3 parent with a search if it fails. 3: one batch per setting, and the control is searched first at any new
+      batch. One check still fails. Check 14, the batch does not fit the disk as laid out: the design keeps 584 runs x 56-100
+      MB = ~58 GB of run directories. CC''s /sps/lpnhe has 16 GB free (I read df at 98% of 512G, 2026-11-28), and the 36 h
+      wall is priced at CC''s 37 GPUs. ''A stage that does not fit waits for disk'' turns that into an open-ended stall, so
+      it is not a fit. Also, the 56-100 MB per run was read with per-event predictions included, and the design deletes them
+      after scoring, so the kept size per run without predictions is not stated. The catalog cell with every q qbar g class
+      added to its held-out set is a new recipe, and the memmap cache it opens (new or shared with FA-ccin2p3-804a65bc''s,
+      its size) is not stated either. Fix: (a) du one named run directory without its predictions to give the kept MB per
+      run; (b) state the catalog cell''s cache, whether it is shared with the existing cell''s (the key in both, or a key
+      test) and its GB; (c) give a per-site layout whose kept bytes plus caches fit each site''s free disk with margin. site
+      list shows Jean Zay up now and lxplus up. Then give the wall time at that layout; if CC alone cannot hold it, say which
+      runs go where. Smaller notes, not failing: the Z+ng chain parents n<=1 and n<=2 reuse the n<=3 HPs, and the same protocol
+      already fails the curve test at n=1, 2, so their searches are likely; count them in the cost''s expected range rather
+      than only its at-most figure. Everything else holds as in my last review: checks 1-7, 9-12, 15-19; 8 (no label in inputs)
+      holds, since the arms change the target, not the inputs; 13 does not apply.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
