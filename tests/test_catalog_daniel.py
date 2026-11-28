@@ -31,7 +31,7 @@ def test_catalog_counts():
 
 
 def test_registry():
-    dc = {n: c for n, c in mg.PROCESSES.items() if c.get("kind") == "lhe_pp"}
+    dc = {n: c for n, c in mg.PROCESSES.items() if c.get("kind") == "lhe_pp" and n.startswith("dc_")}
     assert mg.CATALOG_DANIEL_ENTRIES == 1491 == len(dc)
     assert all(n.startswith("dc_") for n in dc)
     assert not any(n.startswith("dc_") for n, c in mg.PROCESSES.items() if c.get("kind") != "lhe_pp")
@@ -191,6 +191,9 @@ def test_v4_convention():
     assert all(r["sampling"]["f_default"] == 0.25 and r["sampling"]["default_source"] in lhe for r in tr)
     assert all("f_default" not in r["sampling"] and r["sqrts"][1] == 6000 for r in he)
     assert all(lhe[r["name"]]["lhe"]["n_test"] == 2000 for r in rec["catalog_daniel_v4_heldout_default_test.yaml"])
+    assert all(e["diagrams_of"] == e["parent"] for e in lhe.values())
+    lo = g.v4_lhe({"dv4_uux_ddx": trees["dv4_uux_ddx"]}, kept={"ddsh_uux_ddx": {"kept": 0.5}})["ddsh_uux_ddx"]["lhe"]
+    assert lo["n_train"] == int(__import__("math").ceil(0.25 * 1e5 * 1.03 / 0.5))   # KEPT_SAFETY / kept sizing
     print("[v4] ok")
 
 

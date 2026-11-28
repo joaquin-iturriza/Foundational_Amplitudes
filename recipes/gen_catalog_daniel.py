@@ -296,24 +296,26 @@ def v4_trees(entries, checked=None):
     return out, sorted(gone)
 
 
-def v4_lhe(trees, rates=None):
+def v4_lhe(trees, rates=None, kept=None):
     """{ddsh_|dhd_<folder>: lhe_pp entry}: MadEvent at 13 TeV with catalog_v4_pp's cards (catalog_v4's dsh_ / hd_
     setup). Runs laid out by gen_catalog_v4_default.run_layout from `rates` ({name: core_s_per_event}, the probe's);
-    without them one run per pool (the probe's input only)."""
+    without them one run per pool (the probe's input only). A default-share pool's margin is catalog_v4's
+    (gd.accept_margin: ACCEPT_MARGIN, or KEPT_SAFETY / kept - 1 where `kept`, the probe's kept fractions
+    ({name: {"kept": f}}, lhe_probe kept --out), says the pool keeps less)."""
     mg, _, gd = _v4_mods()
     out = {}
     for n, t in trees.items():
         held = t["split"] == "heldout"
         name = (V4_HD if held else V4_DSH) + t["folder"]
         sz = ({"n_train": 0, "n_val": 0, "n_test": HD_TEST} if held else
-              {k: int(math.ceil(F_DEFAULT * v * (1.0 + gd.ACCEPT_MARGIN))) for k, v in V4_SIZES.items()})
+              {k: int(math.ceil(F_DEFAULT * v * (1.0 + gd.accept_margin(kept or {}, name)))) for k, v in V4_SIZES.items()})
         lhe = {"cards_dir": gd.PP_CARDS, "run_card": "run_card.dat", "param_card": "param_card.dat", "model": mg.V4_MODEL,
                **sz, "label_alphas": "running_sqrt_shat", "parts": True,
                "source": "catalog_v4's parameter card, Daniel's 13 TeV run card (catalog_v4_pp)"}
         if rates and name in rates:
             gd.run_layout(mg, lhe, float(rates[name]))
         e = gd.lhe_entry(mg, n, t, mg.V4_MODEL, lhe)
-        e.update(parent=n, split=t["split"], test_group=("held-out default, catalog_daniel v4: " if held else
+        e.update(parent=n, diagrams_of=n, split=t["split"], test_group=("held-out default, catalog_daniel v4: " if held else
                  "default share, catalog_daniel v4: ") + str(t["test_group"]), standalone_of=n)
         out[name] = e
     return out
@@ -338,12 +340,12 @@ def v4_recipes(trees, lhe):
             "catalog_daniel_v4_lhe.yaml": [{"name": k, "sqrts": [13000, 13000], **ls(e)} for k, e in lhe.items()]}
 
 
-def write_v4(entries, rates_path=None):
+def write_v4(entries, rates_path=None, kept_path=None):
     checked = json.load(open(V4_CHECKED)) if os.path.exists(V4_CHECKED) else None
     trees, gone = v4_trees(entries, checked)
     rates = json.load(open(rates_path)) if rates_path else None
     rates = {k: (v["core_s_per_event"] if isinstance(v, dict) else v) for k, v in (rates or {}).items()}
-    lhe = v4_lhe(trees, rates)
+    lhe = v4_lhe(trees, rates, json.load(open(kept_path)) if kept_path else None)
     hdr = ("# catalog_daniel in catalog_v4's conventions (D640): written by recipes/gen_catalog_daniel.py --v4; do not "
            "edit\n# MadGraph check: " + (f"{V4_CHECKED} ({len(gone)} with no diagram dropped)" if checked else
                                          "NOT RUN (every process kept; --v4-check first)") + "\n")
@@ -385,6 +387,7 @@ def main():
     ap.add_argument("--check", action="store_true", help="unit checks only, write nothing")
     ap.add_argument("--v4", action="store_true", help="write the catalog_v4-convention copy (D640)")
     ap.add_argument("--rates", default=None, help="with --v4: {pool: core-s per event} (the probe's) for the run layout")
+    ap.add_argument("--kept", default=None, help="with --v4: the probe's kept fractions (lhe_probe kept --out) for the margins")
     ap.add_argument("--v4-check", action="store_true", help="(CC) MadGraph on the v4 strings -> " + V4_CHECKED)
     ap.add_argument("--workers", type=int, default=16)
     a = ap.parse_args()
@@ -395,7 +398,7 @@ def main():
     entries, stats, relabels = build()
     check(entries, stats, relabels)
     if a.v4:
-        return write_v4(entries, a.rates)
+        return write_v4(entries, a.rates, a.kept)
     if not a.check:
         write(entries, stats, relabels)
 

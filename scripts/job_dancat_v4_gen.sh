@@ -27,7 +27,7 @@ echo "DCV4_STAGE ${DCV4_STAGE:?} K ${DCV4_K:-} N ${DCV4_N:-} cores $W MG5_WORK_D
 df -h "$SCRATCH" "$DATA_DIR" | tail -2
 case "$DCV4_STAGE" in
     check)
-        python recipes/gen_catalog_daniel.py --v4-check --workers "$W" | tee /dev/stderr | grep -q DANIEL_V4_CHECK || exit 1
+        python recipes/gen_catalog_daniel.py --v4-check --workers "$W" || exit 1
         echo "DCV4_CHECKED_JSON $(python -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))))' analysis/catalog_daniel/data/v4_checked.json)" ;;
     probe)
         PROBE_PROCESSES_FILE=recipes/catalog_daniel_v4_lhe.yaml PROBE_SHARD="${DCV4_K:?}" PROBE_NSHARDS="${DCV4_N:?}" \

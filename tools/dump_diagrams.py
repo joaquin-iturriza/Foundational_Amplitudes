@@ -37,7 +37,10 @@ import sys
 # data pipeline uses (MG5_BIN points at <root>/bin/mg5_aMC, so the package root is
 # its grandparent), falling back to $WORK/mg5amcnlo.
 _WORK = os.environ.get("WORK", "")
-_MG5_ROOT = os.environ.get("MG5_WORK_DIR") or (f"{_WORK}/mg5amcnlo" if _WORK else None)
+_BIN = os.environ.get("MG5_BIN")
+# the package root from MG5_BIN first: MG5_WORK_DIR may point at a work area apart from the install (job_dancat_v4_gen.sh)
+_MG5_ROOT = (os.path.dirname(os.path.dirname(_BIN)) if _BIN else None) or os.environ.get("MG5_WORK_DIR") \
+    or (f"{_WORK}/mg5amcnlo" if _WORK else None)
 if _MG5_ROOT and _MG5_ROOT not in sys.path:
     sys.path.insert(0, _MG5_ROOT)
 
