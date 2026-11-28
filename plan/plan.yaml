@@ -53176,7 +53176,8 @@ entries:
       16384; factor 3 <- a measured spread: 3x outside B_crit reaches batch 2048 or 32768, where hours to -2.08 rise 1.63-1.73x
       the best (par:cbs_scan); h=0.1 <- a measured spread: below the first reads'' turning points A/Q = 0.17-0.42 (data/pretrain_update_bdl.json),
       symmetric so the cubic term cancels; budget: ~1.9 h + 0.3 h smoke = 2.2 GPU-h, inside D560/D532''s 100 GPU-h (D536)'
-  step_waits: {}
+  step_waits:
+    '5': design-reviewer a624bcdcffefefeee and repo-reviewer a19d018fbff10331e
   targets:
   - batch: noise_smoke
     wall_h: 0.4
