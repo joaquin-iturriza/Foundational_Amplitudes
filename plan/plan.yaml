@@ -56989,6 +56989,16 @@ entries:
       2,100 GPU-h from the cited times (KIT at 1.8 h rather than 1.5 h, say). Check 12: state when the whole test finishes
       (searches, then the fresh-seed retrains, then the fine-tunes, at the width site pick offers), so Joaquin''s go is given
       against a date.'
+  findings:
+  - at: '2026-11-28T20:10:20+00:00'
+    text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
+      1718 catalog_v4 tree classes, 5000 val events each, none skipped): within-class std of ln|M|^2, median over classes,
+      raw / mass dimension / emission scales / + running alpha_s: N=4 2.77 (factors constant), N=5 3.85/3.20/2.84/2.85, N=6
+      5.10/3.22/2.84/2.79 (716 classes), H2 5.20/3.21/2.71/2.67, H2.5 6.92/3.53/2.92/2.87. Asymptotic-factor terms at unit
+      coefficients (95 N=6 classes with terms, final-state only): 5.55 -> 5.40 alone, 2.62 -> 2.76 on top of emission scales
+      (N=5: 3.18 -> 2.71). Std of class means at N=6: raw 4.64, minus coupling constants 3.89, minus IDEN too 3.97; emission
+      scales 4.34 after couplings. Energy/emission factors carry the within-class variance, couplings the level, IDEN nothing;
+      the factor''s value is in the limits (sec:kit-emis), not variance.'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
