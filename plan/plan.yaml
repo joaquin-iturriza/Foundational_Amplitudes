@@ -56949,10 +56949,6 @@ entries:
       with kinematic distributions, one-shot and fine-tuned; 3d Jonas'' extrapolation adding one gluon at a time (Z+ng), with
       kinematic distributions, one-shot and fine-tuned. Every panel in median |Delta|, delta plots and kinematic distributions
       (D613).'
-    7: 'Readout tool (CPU): one scorer for every setting of the test (KIT strata, Z+ng per n, catalog held-out axes, one-loop
-      fine-tunes): median |ln(|M|^2_pred/|M|^2_true)| (D636) with median |Delta| beside it, per region (bulk core, each limit''s
-      strata), delta histograms and true-against-predicted kinematic distributions with ratio panels (D613/D614), from the
-      runs'' saved predictions (kit_zoom.py and zng_uq/benchmark.py extended, not rewritten)'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -57031,11 +57027,6 @@ entries:
       - 'one candidate is best or level on every axis: adopted, and the studies that depend on the target are rerun with it'
       - 'candidates win on different axes: the compartmentalised combination (per structure) is tested as its own arm before
         adoption'
-    7:
-      feeds: the adopted preprocessing (D624, D625)
-      if:
-      - 'it reproduces sec:kit-emis''s median |Delta| on the existing runs: used for every arm'
-      - 'it does not: fixed first'
   owner:
     agent: a2fae7f31bd097c8b
     state: working
@@ -58254,7 +58245,6 @@ entries:
       ~28 h wall (estimate, widths assumed).'
   step_waits:
     '2': critical_batch's finalized protocol (D623), then the design's re-review with the smokes' measured times
-    '7': repo-reviewer of branch antenna-cross (a24b08e44d3e675a8), then the merge
   handoff:
     state: 'Redesign at the working points (Joaquin''s 2026-11-28 cost question): every arm at its setting''s existing working-point
       HPs, seeds 43-45, an 8-trial search only for an arm that loses a read there; Z+ng under Suprio''s protocol (passes the
