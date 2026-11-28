@@ -58068,6 +58068,7 @@ entries:
   step_waits:
     '2': critical_batch's finalized protocol (D623), then the design's re-review with the smokes' measured times
     '9': the design reviewer's third review (aea529be50a6d1039)
+    '7': repo-reviewer of branch antenna-cross (a24b08e44d3e675a8), then the merge
   handoff:
     state: 'Redesign at the working points (Joaquin''s 2026-11-28 cost question): every arm at its setting''s existing working-point
       HPs, seeds 43-45, an 8-trial search only for an arm that loses a read there; Z+ng under Suprio''s protocol (passes the
