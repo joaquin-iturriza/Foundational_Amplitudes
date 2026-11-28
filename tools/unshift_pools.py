@@ -98,6 +98,33 @@ def caches():
     return out
 
 
+def readers():
+    """The recipes under recipes/ that hold a shifted entry, and per such recipe the run and sweep-trial directories on
+    this site whose config.yaml names it (data.processes_file; runs/ and \$SWEEP_DIR, any age): what read the shifted
+    pools."""
+    import re, yaml
+    ent, rec = set(_shifted_entries()), {}
+    for f in glob.glob(os.path.join(ROOT, "recipes", "*.yaml")):
+        try:
+            ps = (yaml.safe_load(open(f)) or {}).get("processes")
+        except Exception:
+            continue
+        hit = [q["name"] for q in ps or [] if isinstance(q, dict) and q.get("name") in ent]
+        if hit:
+            rec[os.path.basename(f)] = hit
+    pf = re.compile(r"^\s*processes_file:\s*(\S+)", re.M)
+    roots = [os.path.join(ROOT, "runs")] + ([os.environ["SWEEP_DIR"]] if os.environ.get("SWEEP_DIR") else [])
+    runs = {}
+    for r in roots:
+        for g in ("*/config.yaml", "*/*/config.yaml", "*/*/*/config.yaml"):
+            for c in glob.glob(os.path.join(r, g)):
+                for m in pf.findall(open(c, errors="replace").read()):
+                    b = os.path.basename(m.strip("'\""))
+                    if b in rec:
+                        runs.setdefault(b, []).append(os.path.relpath(os.path.dirname(c), r))
+    return {"recipes": {k: len(v) for k, v in rec.items()}, "runs": runs}
+
+
 def _factor(sq, pre, amz):
     import mg5_pipeline_final as mg
     return mg.compute_alphas(sq, alphas_mz=amz) / (2 * np.pi) if pre else np.ones_like(sq)
@@ -111,6 +138,8 @@ def _born_of(vb, pool, out, **kw):
         a += ["--n", str(10 ** 12)]
     if kw.get("stored_shift"):
         a.append("--stored-shift")
+    else:
+        a.append("--no-mass-shift")   # the check: MadLoop's own finite part, whichever rule scheme_shift_mass has
     if kw.get("pre"):
         a.append("--alphas-prefactor")
     if abs(kw.get("amz", 0.118) - 0.118) > 1e-12:
@@ -189,10 +218,13 @@ def correct(e, workdir):
     return rec
 
 
-def run(part, of, workers):
+def run(part, of, workers, only=None):
     import datagen
     from concurrent.futures import ThreadPoolExecutor
-    todo = sorted((e for e in inventory() if not e["corrected"]), key=lambda e: e["pool"])[part::of]
+    import fnmatch
+    # the inventory is this site's: --of N splits this site's pools, never another site's
+    todo = sorted((e for e in inventory() if not e["corrected"] and (not only or fnmatch.fnmatch(e["process"], only))),
+                  key=lambda e: e["pool"])[part::of]
     workdir = os.path.join(os.environ["SCRATCH"], "zz_unshift")
     os.makedirs(workdir, exist_ok=True)
     print(f"UNSHIFT part {part}/{of}: {len(todo)} pools", flush=True)
@@ -228,11 +260,13 @@ if __name__ == "__main__":
     r = sub.add_parser("run")
     r.add_argument("--part", type=int, default=0)
     r.add_argument("--of", type=int, default=1)
+    r.add_argument("--only", default=None, help="a glob of process names (the smoke: ee_bb_nlo)")
     r.add_argument("--workers", type=int, default=int(os.environ.get("SLURM_CPUS_PER_TASK", "4")))
     A = ap.parse_args()
     if A.cmd == "inventory":
         inv = inventory()
         print("UNSHIFT_INV " + json.dumps(inv), flush=True)
         print("UNSHIFT_CACHES " + json.dumps(caches()), flush=True)
+        print("UNSHIFT_READERS " + json.dumps(readers()), flush=True)
     else:
-        run(A.part, A.of, A.workers)
+        run(A.part, A.of, A.workers, A.only)
