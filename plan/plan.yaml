@@ -58293,8 +58293,7 @@ entries:
       is catalog_v2, unused under D106. Note for the owner: regenerating can redraw momenta, unlike a label_events relabel.
       Earlier ee_dd_ew_nlo results (Sudakov star, tp3 ladder) stay tied to the quarantined pools, so record that path.'
   step_waits:
-    '2': critical_batch's finalized protocol (D623) and preproc_settle's target choice; GPU runs of the tree->one-loop fine-tunes
-      on u u~ -> d d~
+    '2': critical_batch (D623 protocol), preproc_settle (target)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
