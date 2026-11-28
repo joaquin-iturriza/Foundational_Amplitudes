@@ -56919,6 +56919,8 @@ entries:
       rate behind the 1.1 h target.'
   step_waits:
     '1': a reviewer
+    '2': critical_batch's finalized protocol (D623) and preproc_settle's target choice; GPU runs of the tree->one-loop fine-tunes
+      on u u~ -> d d~
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
