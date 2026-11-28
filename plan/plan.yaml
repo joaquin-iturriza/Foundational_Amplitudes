@@ -53570,8 +53570,15 @@ entries:
       2026-10-10T16:48, 2026-10-15T01:13 match on common words only (a LaTeX template, a figure upload, a style skill, result
       lookups, Jean Zay hours, TF32)'
     blocks: step 5 (lxplus, Jean Zay)
-    blocks_steps: &id006
+    blocks_steps:
     - 5
+    answered_at: '2026-11-28T18:44:04+00:00'
+    decision: D550
+    withdrawn_at: '2026-11-28T18:44:04+00:00'
+    withdrawn_why: 'settled, not a scope call: ~/work/CLAUDE.md deletes our cheap-to-rebuild debris when in the way (D550
+      approved the debris deletion), and the scan shows nothing of ours in the way on lxplus (debris < 0.5 GB, one 10 MiB
+      prediction dir; scratch is the training caches) or Jean Zay (no prediction dirs; its limit is WORK inodes, which our
+      debris does not fill)'
   owner:
     agent: ac18f9535fc3c5c88
     state: working
@@ -54370,22 +54377,6 @@ entries:
       if:
       - 'classes found: design, review, dry run, delete, report'
       - 'none beyond zz_v4: report and drop'
-  ask: 'Scope: D606 covers CC; should the same re-scan (delete our outputs a committed tool remakes, read by no running job
-    or open entry) run on lxplus and Jean Zay? lxplus: scratch 133.6 GB, nearly all of it training caches (amp_data_cache
-    97.0 GB, amp_mmap_cache 36.2 GB), our debris under 0.5 GB; one zero-shot prediction dir (10 MiB). Jean Zay: WORK inodes
-    at 93.6% (467,856 of 500,000 files), storage 9.4%, scratch 1%; no zero-shot prediction dirs. What would run: tools/delete_debris.py''s
-    preds and scratch classes there, dry run then delete with a manifest, as on CC.'
-  waiting_since: '2026-11-28T18:34:39+00:00'
-  searched: 'D606 (''Yes of course, do the re scan'', covers: re-scan CC), D605, D550, D556 (all CC); design review 2026-11-28
-    FIX: lxplus/Jean Zay beyond D606''s words; site decisions --project FA searched for lxplus, jeanzay, disk, delete. Joaquin''s
-    messages: 2026-10-09T01:20 (general clean-up: discard non-best sweep models) became D19''s prune rules, which prune_site.sh
-    already runs on every site, not debris or prediction dirs; 2026-10-10T02:08 asks about a Jean Zay storage claim, approves
-    no deletion; 2026-10-25T20:00 is about the project''s total and the 100 GB cache; 2026-09-30T14:48 allows Jean Zay for
-    jobs, not deletion; 2026-11-14T04:31, 2026-11-10T02:08, 2026-11-16T20:00, 2026-10-02T08:24, 2026-10-04T19:25, 2026-10-10T01:38,
-    2026-10-10T16:48, 2026-10-15T01:13 match on common words only (a LaTeX template, a figure upload, a style skill, result
-    lookups, Jean Zay hours, TF32)'
-  blocks: step 5 (lxplus, Jean Zay)
-  blocks_steps: *id006
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
