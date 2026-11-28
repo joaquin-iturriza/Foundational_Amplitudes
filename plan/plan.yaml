@@ -58334,6 +58334,16 @@ entries:
       u u~ -> Z Z 0.51 (0.64-2.0x, unresolved); e+e- -> Z Z EW 3.5 (0.12-0.30x: the target is the cheaper). So the premise
       of D628 holds only against the one cheap pool with no loop shape. Defect: ee_dd_ew_nlo''s stored V reproduces only to
       median 3.4e-6, max 5.8% (89% of rows above 1e-6), so no Born sidecar was written for it.'
+  - at: '2026-11-28T23:09:53+00:00'
+    text: 'Step 3 read (FA-ccin2p3-e6b1a0f4, scripts/job_ltu_ew_pools.sh @61cc0b061c). Cause: 200 stored ee_dd_ew_nlo val
+      rows re-read with today''s standalone at the pre-7b00eb21 widths (WZ 2.48883, WW 2.08465) reproduce exactly (max rel
+      0, 0 of 200 above 1e-6), against median 3.4e-6 and 89% above 1e-6 at the card widths (FA-ccin2p3-29a954c0): the stored
+      pool was made at the compiled widths MadGraph used before the DECAY-column fix (card_width_audit.json, D145). Fix: ee_dd_ew_nlo
+      500-1000 GeV regenerated at the card widths (old train/val/test in datasets/quarantine/ltu_ee_dd_ew_widths: the Sudakov
+      star arm and tp3 fine-tunes read those); new ee_ZZ_ew_nlo 192-1000 GeV made at 5e4/5e3/5e3 (D102). All six pools reproduce
+      under today''s build (0 rows above 1e-6, 0 unusable, max rel 0) with Born sidecars; MadLoop s/point 1.1-1.8 ms (ee_dd_ew),
+      4.5-6.4 ms (ee_ZZ_ew). Not checked: ee_uu_ew_nlo, ee_mumu_ew_nlo (same 2026-10-04 build, likely the same defect; outside
+      this entry).'
   handoff:
     state: 'Step 1 (CPU) done: FA-ccin2p3-29a954c0 re-read every row of the ladder one-loop pools and generated a new certified
       e+e- -> Z Z EW one-loop probe (500 events); finding recorded, figure analysis/loop_transfer_uudd/figs/vb_cost.png (vb_cost_fig.py
