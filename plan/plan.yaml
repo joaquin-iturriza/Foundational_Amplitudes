@@ -56357,6 +56357,44 @@ entries:
     state: working
     since: '2026-11-28T19:32:43+00:00'
     state_at: '2026-11-28T19:32:43+00:00'
+  designs:
+  - at: '2026-11-28T19:44:10+00:00'
+    question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
+      GeV, the target, ladder rung 9; e+e- -> d d~ QCD virtual 25-1000 GeV and electroweak virtual 500-1000 GeV; u u~ -> Z
+      Z QCD virtual 192-1000 GeV; e+e- -> Z Z, which has no QCD virtual and no pool, at its electroweak virtual, new entry
+      ee_ZZ_ew), does the one-loop target carry a shape beyond its Born (V/B per event), and what does one MadLoop point cost
+      per process (is u u~ -> d d~ the expensive one, D628)?'
+    prior: 'par:vob_pools: ee_uu_nlo V/B = C_F(pi^2-8) = 2.49 at every event (rel std 1.9e-12), ee_ttbar_nlo std ln|V/B| 0.132;
+      pretrain_data_saving step 6 (analysis/data_saving/vb_spread.py, plan note 2026-11-10): v4 pools std ln|V/B| 2e-12 (massless
+      ee->bb) to 0.97, V<0 on 13.9-28.7% of two pools; plan note 2026-11-26: uubar_ddbar_nlo has 31.1% negative V (val pool);
+      par:v4_loop_born_events: the catalog_v2-era generator adds the mass-scheme shift C_F(3 ln(s/m^2)+5) on W/Z/H finals,
+      so uubar_ZZ_nlo''s stored V may be mostly shift x Born; no V/B or MadLoop timing read on uubar_ddbar_nlo, uubar_ZZ_nlo,
+      ee_dd_nlo or ee_dd_ew_nlo, and no e+e- -> Z Z one-loop entry anywhere (searched mg5_pipeline_final PROCESSES, tools/nlo_virtual_pipeline
+      VIRT_PROCESSES, every recipe, the site data dirs). This design differs: these pools, plus c0 and shift kept apart and
+      the time per point.'
+    measure: 'scripts/job_vob_born.sh on CC (CPU, 12 cores) over uubar_ddbar_nlo:25-1000, ee_dd_nlo:25-1000, ee_dd_ew_nlo:500-1000,
+      uubar_ZZ_nlo:192-1000 (every row of train 5e4, val 5e3, test 5e3): MadLoop re-evaluates each stored event, born_of_pool
+      now records seconds per event; per pool std ln|V/B|, share V<0, V/B with and without the mass-scheme shift. Then ee_ZZ_ew
+      built, pole-certified and 500 events generated at 192-1000 GeV (tools/nlo_virtual_pipeline.py --build --certify --generate),
+      its seconds per event and std ln|V/B| from the Born sidecar. And the uubar_ddbar standalone''s squared-order list (which
+      of alpha_s^3, alpha_s^2 alpha, alpha_s alpha^2 the stored virtual sums) read from its generated code.'
+    check: 'The measurement is a deterministic recomputation: born_of_pool recomputes the stored column from the re-evaluated
+      Born and refuses a sidecar unless every row reproduces to 1e-6 relative (it did on 15 of 15 pools in step 6 of pretrain_data_saving,
+      max rel 6e-11); V/B moves with the process as shown on existing data: constant on massless ee->qq (ee_uu, 1.9e-12),
+      0.13-0.97 on the others.'
+    fixed: Pools as generated, no regeneration (the existing ladder pools); MadLoop strings of the entries; the locked param
+      card; mu = sqrt(s).
+    control: 'ee_dd_nlo, whose V/B must come out the constant C_F(pi^2-8) = 2.49 (the massless ee->qq result, par:vob_pools):
+      the read''s positive control.'
+    seeds: 'none: a deterministic re-evaluation of every row; the 500 e+e- -> Z Z events at seed 42.'
+    outcome: 'Per cheap pool: std ln|V/B| >= 1e-6 -> it carries a loop shape beyond its Born and enters the transfer design
+      as a one-loop pretraining pool; below -> a constant times the Born, it carries only a level, which the design reports
+      and the question to Joaquin names. Cost: u u~ -> d d~''s seconds per point against each cheap pool''s, as measured (the
+      premise of D628 holds if the target is the more expensive). The control fails (ee_dd V/B not 2.49 to 1e-6) -> the read
+      is broken, nothing reported.'
+    sources: '1e-6 std <- a measured noise: a constant V/B reads at rel std 1.9e-12 on ee_uu_nlo (par:vob_pools), so 1e-6
+      sits six decades above that rounding and below the smallest real spread measured, 0.132 on ee_ttbar_nlo; 1e-6 reproduction
+      <- a measured noise: max rel 6e-11 over 15 pools (FA-ccin2p3-abcc856c); 2.49 <- measured on ee_uu_nlo (par:vob_pools)'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
