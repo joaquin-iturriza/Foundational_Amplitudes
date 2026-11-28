@@ -56657,6 +56657,16 @@ entries:
       if:
       - 'caches found: rebuilt or deleted per the memmap rule'
       - 'none: nothing to do'
+  findings:
+  - at: '2026-11-28T23:24:30+00:00'
+    text: '2026-11-29: D111 switch (scheme_shift_mass 0 + recipe key mass_shift=none, a new recipe_id for the 217 shifted
+      entries) is on branch unshift_switch (worktrees/wt-unshift_switch, 6f5093b28), not trunk: merged with the full correction
+      batch after FA-ccin2p3-c973be2e ends (its held-out reads after training would refuse a new id). Trunk has stored_shift_mass,
+      born_of_pool --stored-shift, tools/unshift_pools.py (inventory/run). Smoke FA-ccin2p3-b87a9be0 corrects the ladder ee_bb_nlo
+      pools: their recipe.json gets the new id, so a trunk job loading ee_bb_nlo refuses until the switch lands. Inventories:
+      FA-ccin2p3-2a06baa0, FA-lxplus-3b66248a; Jean Zay''s sync timed out twice (git fetch on the site >120 s) and the site
+      is in connection backoff, its inventory still to send. Readers: 62 recipes hold a shifted entry; running FA-ccin2p3-c973be2e
+      (catalog_v4_base_train.yaml) trains on shifted targets.'
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
