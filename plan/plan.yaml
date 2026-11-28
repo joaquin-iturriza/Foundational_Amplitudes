@@ -53581,7 +53581,7 @@ entries:
       debris does not fill)'
   owner:
     agent: ac18f9535fc3c5c88
-    state: working
+    state: closed
     since: '2026-11-28T18:08:49+00:00'
     state_at: '2026-11-28T18:54:53.179000+00:00'
     context: 213960
@@ -54349,28 +54349,25 @@ entries:
     start: '2026-11-28T18:42:21+00:00'
     at: '2026-11-28T18:42:21+00:00'
   handoff:
-    state: '2026-11-28: CC /sps/lpnhe 99%, 6.6 GiB free before the D605 deletion. Fix merged (trunk 694fe5d65, branch cc-disk-preds,
-      worktree worktrees/wt-ccdisk-preds still to remove with scripts/remove_worktree.sh): tools/delete_debris.py --classes
-      preds deletes $SCRATCH/zz_v4_short_*/zz_v4_long_* dirs with no file newer than 7 days that no open plan entry (whole
-      record, arm-family globs; whole-class globs ignored) and no live job names; run after every CC prune pass by scripts/prune_site.sh;
-      tests/test_delete_debris.py 5 passed; repo-reviewer PASS at 202068c97, design PASS. Dry run ccj_fcf9f63352a7: 194 dirs,
-      96 listed 13.57 GiB, 98 kept as named by open entries (scratchpad kept.txt). Deletion ccj_a88b95e2bac7 submitted at
-      1531ca825 (manifest SCRATCH/zz_cc_disk/deleted_preds.tsv, df lines in its output); its read goes to a detached reader
-      (preds_delete) that posts DONE: report df before/after and GiB to the main session. Then step 6 (D606 re-scan), step
-      5 (other sites), step 2 (write-up, plan done). E9422/E9431/E9442/E9446 acked on 2026-11-26.'
-    decisions: 'Joaquin''s: D605 (delete the zz_v4 prediction dirs), D606 (re-scan for other remakeable outputs), D550, D556,
-      D19, D147, D136, D208. Mine: 7-day staleness for preds (2026-11-25 inventory: none written in 7 days); keep any dir
-      whose arm an open entry names (the coordinator''s narrowing; errs toward keeping 98 of 194: re-check in step 6 whether
-      those entries read the prediction dirs); merged only reviewed commits; site run --job for CC CPU jobs (site submit''s
-      placement guard had no CC quota and the data is only on CC); --allow-stale to read a job run at an older checkout'
-    ruled_out: 'local count of the keep rule against plan.yaml (the plan-files hook refuses python and cp on plan files: use
-      a CC dry run); site run without --quote (unquoted args: $SCRATCH empty, bash -c broken); deleting llm_compare''s runs
-      (open entry''s results); moving runs_from_lxplus to lxplus (EOS ~24 GB logical free on 2026-11-26)'
-    running: ccj_a88b95e2bac7 (CC CPU job, D605 preds deletion)
-    files: 'tools/delete_debris.py, scripts/prune_site.sh, scripts/job_delete_debris.sh, tests/test_delete_debris.py, analysis/storage/*,
-      scripts/job_disk_inventory.sh; CC SCRATCH/zz_cc_disk/{listed_preds.tsv (dry run lists nothing to manifest: dry-run still
-      writes rows), deleted_preds.tsv}; scratchpad dry_read.out, kept.txt'
-    written: '2026-11-28T18:06:13+00:00'
+    state: '2026-11-28: done on CC. Five deletion passes freed 45.5 GiB, from 6.77 to 24.25 GiB free: D550 debris 5.85; generation-queue
+      manifests, parts and events dirs 8.15; D556 superseded fine-tune models 15.01; D605 zero-shot prediction dirs 96, 13.57
+      GiB; D606 re-check 25 more, 2.94 GiB, 73 kept because an open entry''s open work names their arm. Write-up sec:cc_disk
+      at 274f533c9 (src analysis/storage/cc_disk_freed.py @4077f4d9f, data analysis/storage/data/cc_disk_2026-11/). CC''s
+      prune pass now runs the preds class after every pass (tools/delete_debris.py at trunk 2853833f2: open entries keep dirs
+      through any field but findings/history/evidence/dead_ends; a vanished file keeps; flock; the job exits with the tool''s
+      rc). Only step 7 is left: runs_from_lxplus (17.3 GiB, the only copy) waits on lxplus EOS room (978.34 GB of 1.00 TB
+      logical on 2026-11-28), re-checked 2026-12-05. plan done after step 7 and the notes-editor pass over sec:cc_disk.'
+    decisions: 'Joaquin''s: D605, D606, D550, D556, D149 (keep predictions results are plotted from), D19, D136, D208. Mine:
+      7-day staleness for preds; run-dir per-event predictions kept (29.84 of 29.9 GiB in families committed analyses name,
+      an estimate from a token match, under D149); no lxplus/Jean Zay re-scan (coordinator, 2026-11-28: nothing of ours in
+      the way; the ask was withdrawn); runs_from_lxplus is ours to move, not Joaquin''s call (coordinator, 2026-11-28)'
+    ruled_out: 'run_outs deletion class (reverted 9dee7b148: no verified rebuild, keep-rule gaps; D149 keeps them anyway);
+      a local count against plan.yaml (the plan-files hook refuses it); site run without --quote'
+    running: none
+    files: tools/delete_debris.py, scripts/job_delete_debris.sh, scripts/prune_site.sh, tests/test_delete_debris.py, analysis/storage/cc_disk_freed.py,
+      analysis/storage/data/cc_disk_2026-11/, docs/results.tex sec:cc_disk; CC SCRATCH/zz_cc_disk/{preds_20261128_1901.tsv,
+      preds_20261128_1934.tsv, listed_d606.tsv, runouts_1128.tsv}
+    written: '2026-11-28T19:01:20+00:00'
   step_why:
     7:
       feeds: 'what can be deleted on CC: the runs_from_lxplus duplicate once its only copy is back on lxplus'
