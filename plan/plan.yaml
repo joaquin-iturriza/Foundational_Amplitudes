@@ -56617,6 +56617,12 @@ entries:
     units: null
     start: '2026-11-28T19:55:33+00:00'
     at: '2026-11-28T19:55:33+00:00'
+  - batch: unshift_smoke_ee_bb
+    wall_h: 0.5
+    jobs: 1
+    units: null
+    start: '2026-11-28T23:18:26+00:00'
+    at: '2026-11-28T23:18:26+00:00'
   step_waits: {}
   step_why:
     2:
