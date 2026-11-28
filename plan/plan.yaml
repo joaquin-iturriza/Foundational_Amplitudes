@@ -54278,7 +54278,7 @@ entries:
       ones, so the run_outs class (dropped, step 7) would free ~0.01 GiB: not pursued. A remake route exists for later: tools/eval_delta.py
       (best checkpoint, EMA as validated, stats asserted), scripts/job_eval_delta.sh.'
   step_waits:
-    '2': step 4's deletion numbers (deleted_preds.tsv, df after)
+    '2': 'step 6''s D606 deletion: its df before/after and freed GiB go into the write-up (dry run ccj_cd7c21ee1fc4 first)'
     '5': step 6's rule (the same re-scan on lxplus and Jean Zay)
     '6': ccj_cd7c21ee1fc4 (dry run, detached reader d606_dry)
   targets:
