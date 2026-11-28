@@ -56130,15 +56130,20 @@ entries:
     - ee->zz)
   decisions:
   - D628
-  next: 'CPU first: which pools exist (ladder rung 9 has one-loop e+e- -> u u~, u u~ -> d d~ and u u~ -> Z Z; ee_dd_nlo, ee_bb_nlo;
-    the EW one-loop ee_dd_ew_nlo), their coupling orders (is the u u~ -> d d~ virtual QCD-only, with the gluon-exchange boxes,
-    or EW-QCD?), whether e+e- -> Z Z has a one-loop pool at all (no QCD correction exists: it needs the EW virtual) and its
-    generation cost per event against u u~ -> d d~''s (MadLoop timings); measure V/B per event on each pool (ee_dd_nlo''s
-    QCD virtual is a constant times its Born, so it carries no loop shape). Then the design: arms scratch / tree-pretrained
-    / tree+cheap-loop-pretrained / cheap-loop-only, fine-tuned on u u~ -> d d~ at D in {10^2..10^4}, DyHPO around the ladder
-    fine-tune working point, 3 seeds; GPU-h estimate. Waits on preproc_settle''s choice only for the target (its loop axis
-    can run as one of preproc_settle''s arms). Prior: sec:ladder (one-loop probes gain 1.4-9.3x fine-tuned from e+e- -> u
-    u~, MSE), par:ladder_nlo_hists, par:v4_loop_levels/par:v4_loop_born, virtual_over_born.'
+  next:
+    1: 'CPU first: which pools exist (ladder rung 9 has one-loop e+e- -> u u~, u u~ -> d d~ and u u~ -> Z Z; ee_dd_nlo, ee_bb_nlo;
+      the EW one-loop ee_dd_ew_nlo), their coupling orders (is the u u~ -> d d~ virtual QCD-only, with the gluon-exchange
+      boxes, or EW-QCD?), whether e+e- -> Z Z has a one-loop pool at all (no QCD correction exists: it needs the EW virtual)
+      and its generation cost per event against u u~ -> d d~''s (MadLoop timings); measure V/B per event on each pool (ee_dd_nlo''s
+      QCD virtual is a constant times its Born, so it carries no loop shape). Then the design: arms scratch / tree-pretrained
+      / tree+cheap-loop-pretrained / cheap-loop-only, fine-tuned on u u~ -> d d~ at D in {10^2..10^4}, DyHPO around the ladder
+      fine-tune working point, 3 seeds; GPU-h estimate. Waits on preproc_settle''s choice only for the target (its loop axis
+      can run as one of preproc_settle''s arms). Prior: sec:ladder (one-loop probes gain 1.4-9.3x fine-tuned from e+e- ->
+      u u~, MSE), par:ladder_nlo_hists, par:v4_loop_levels/par:v4_loop_born, virtual_over_born.'
+    2: 'Storyline 2a/2b figure: the corrected Fig. 23 (2->2 tree pretraining fine-tuned to one loop on e+e- -> d d~ and u
+      u~ -> d d~) and the tree + one-loop combined pretraining fine-tuned on the expensive one-loop process, as fine-tuned
+      against scratch L(D) in median |Delta| with delta plots and kinematic distributions; the draft owner (draft_rewrite)
+      takes the figure.'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -56148,6 +56153,13 @@ entries:
     paths: []
   dead_ends: []
   asks: []
+  step_why:
+    2:
+      feeds: the loop-order extrapolation result of the paper (D628, D622)
+      if:
+      - 'the cheap-loop pretraining saves u u~ -> d d~ data beyond seed spread: the paper''s ''targeted pretraining solves
+        the actual problems'''
+      - 'no saving beyond spread: reported as such with the V/B shape check that explains it'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
