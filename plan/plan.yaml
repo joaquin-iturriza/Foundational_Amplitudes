@@ -53438,6 +53438,12 @@ entries:
       df before/after and the kept dirs'
     5: 'Not fixed by the preds class (repo review 2026-11-28): prune_site.sh''s non-CC branch does not run it (lxplus, Jean
       Zay prediction dirs still pile up); a pending reader job hard-coding arms no open entry names is not protected'
+    6: 'D606 (''Yes of course, do the re scan'', 2026-11-28): after the zz_v4 deletion, re-scan CC $SCRATCH and runs/ for
+      every other output of ours a committed tool remakes from a kept model or kept data (per-event predictions, scores, plots,
+      per-event CSVs) that no running or pending job and no open entry reads; dry run first, then delete with a manifest;
+      report each class, its size and its rebuild tool, df before/after. Keep models, checkpoints, generated data and anything
+      a live or pending job may read. Also re-check the 98 zz_v4 dirs kept as ''named by an open plan entry'' (do those entries
+      read the prediction dirs, or only the runs?)'
   done_when: null
   notes_ref: null
   match: cc_disk_*,zz_probe_*
@@ -54209,6 +54215,11 @@ entries:
       if:
       - 'a site other than CC holds zz_v4_* prediction dirs: add the class to its prune pass'
       - 'none: drop'
+    6:
+      feeds: how much of CC's disk is remakeable output, and freeing it
+      if:
+      - 'classes found: design, review, dry run, delete, report'
+      - 'none beyond zz_v4: report and drop'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
