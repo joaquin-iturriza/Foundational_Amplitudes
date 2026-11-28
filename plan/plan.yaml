@@ -57380,6 +57380,13 @@ entries:
       on u u~ -> d d~
     '3': a reviewer
     '4': a reviewer
+  targets:
+  - batch: ltuudd_vob_born
+    wall_h: 1.0
+    jobs: 1
+    units: null
+    start: '2026-11-28T20:21:20+00:00'
+    at: '2026-11-28T20:21:20+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
