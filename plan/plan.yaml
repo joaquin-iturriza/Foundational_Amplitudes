@@ -57016,12 +57016,10 @@ entries:
       - 'it fits: design-reviewer PASS, cost to Joaquin'
       - 'no layout fits: the disk gap and what frees it go to Joaquin with the cost'
   owner:
-    agent: aa82fbaba9d5a4e83
-    state: closed
-    since: '2026-11-28T22:05:07+00:00'
-    state_at: '2026-11-28T22:31:43.118000+00:00'
-    context: 81681
-    context_at: '2026-11-28T22:32:47+00:00'
+    agent: a2fae7f31bd097c8b
+    state: working
+    since: '2026-11-28T23:10:16.367000+00:00'
+    state_at: '2026-11-28T23:10:16.367000+00:00'
   designs:
   - at: '2026-11-28T19:58:30+00:00'
     question: 'Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625):
@@ -57959,9 +57957,9 @@ entries:
       - 'no saving: reported with the V/B shape read that explains it'
   owner:
     agent: aa5d1808d632cf5ba
-    state: stopped
+    state: working
     since: '2026-11-28T22:04:58+00:00'
-    state_at: '2026-11-28T22:52:40.137000+00:00'
+    state_at: '2026-11-28T23:09:07.992000+00:00'
     context: 151881
     context_at: '2026-11-28T23:07:07+00:00'
   designs:
