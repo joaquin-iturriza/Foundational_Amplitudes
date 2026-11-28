@@ -46,15 +46,45 @@ def test_antenna():
     assert AmplitudeExperiment._antenna_log(off, "z", _momenta(1, rng)) == 0.0
 
 
-def test_other_structures():
-    """Not one quark line: only the N_c power (two quark lines plus a gluon: 3^3; no colour: 1)."""
+def test_refused_structures():
+    """Outside one massless quark line plus gluons his R is not defined: refused."""
+    import pytest
     rng = np.random.default_rng(1)
-    for pdg, want in (([2, -2, 1, -1, 21], 3 * math.log(3.0)), ([11, -11, 22, 22], 0.0)):
+    for pdg in ([2, -2, 1, -1, 21], [11, -11, 22, 22], [21, 21, 21, 21, 21], [11, -11, 6, -6, 21], [1, -1, 23]):
         fake = SimpleNamespace(cfg=OmegaConf.create({"data": {"target_physics_antenna": True}}),
                                _slot_pdgs_by_name={"x": pdg})
-        got = AmplitudeExperiment._antenna_log(fake, "x", _momenta(len(pdg) - 3, rng))
-        assert np.allclose(got, want)
+        with pytest.raises(AssertionError):
+            AmplitudeExperiment._antenna_log(fake, "x", _momenta(len(pdg) - 3, rng))
+
+
+def test_physics_logF_is_his_target():
+    """_physics_logF with dim_ref=shat, s0=1, dim_only, orders, iden and antenna equals his
+    (N-4) ln s_hat - ln K - ln R, K = (4 pi a_s)^n (4 pi a_em) 3^(n+1)/(36 n!), on d d~ -> Z + n g (orders stubbed
+    to the process's q = n, e = 1; the name is not a catalog entry, so no sidecar is read)."""
+    import types
+    rng = np.random.default_rng(2)
+    a_s, a_em = 0.13, 1.0 / 132.507
+    for n in (1, 2, 3, 4):
+        pdg = [1, -1, 23] + [21] * n
+        d = {"target_physics_factor": True, "target_physics_dim_ref": "shat", "target_physics_s0": 1.0,
+             "target_physics_dim_only": True, "target_physics_orders": True, "target_physics_iden": True,
+             "target_physics_antenna": True}
+        f = SimpleNamespace(cfg=OmegaConf.create({"data": d}), _slot_pdgs_by_name={"zng_test": pdg})
+        f._orders_of = lambda name, n=n: [0, 0, n, 1]
+        f._target_orders_source = lambda: "diagrams"
+        f._diagram_born_orders = lambda name: None
+        f._iden_log = lambda name, pdg=pdg: iden_log(pdg)
+        f._antenna_log = types.MethodType(AmplitudeExperiment._antenna_log, f)
+        p = _momenta(n, rng)
+        got = AmplitudeExperiment._physics_logF(f, "zng_test", p, alphas=np.full(len(p), a_s))
+        q = p[:, 0] + p[:, 1]
+        ls = np.log(q[:, 0] ** 2 - (q[:, 1:] ** 2).sum(axis=1))
+        lK = n * math.log(4 * math.pi * a_s) + math.log(4 * math.pi * a_em) + (n + 1) * math.log(3) \
+            - math.log(36 * math.factorial(n))
+        lR = np.array([_direct(e, n) for e in p]) - (n + 1) * math.log(3)
+        want = (len(pdg) - 4) * ls - lK - lR
+        assert np.allclose(got, want, rtol=1e-12, atol=1e-9), (n, got[:3], want[:3])
 
 
 if __name__ == "__main__":
-    test_antenna(); test_other_structures(); print("OK")
+    test_antenna(); test_refused_structures(); test_physics_logF_is_his_target(); print("OK")
