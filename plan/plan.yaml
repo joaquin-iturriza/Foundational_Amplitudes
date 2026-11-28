@@ -58430,3 +58430,10 @@ entries:
       GPU job
     '4': 'D623: critical_batch''s finalized protocol before any GPU job'
     '3': step 1's collect (CPU path reproduction)
+  targets:
+  - batch: smoke
+    wall_h: 1.0
+    jobs: 1
+    units: null
+    start: '2026-11-28T20:18:00+00:00'
+    at: '2026-11-28T20:18:00+00:00'
