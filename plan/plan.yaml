@@ -56300,6 +56300,11 @@ entries:
       if:
       - 'one conditioning wins inside the SM beyond the seed spread: it is adopted'
       - 'they are level within spread: the simplest (pIDs) unless BSM extrapolation (D634) separates them'
+  owner:
+    agent: ad692f60810bf9b94
+    state: working
+    since: '2026-11-28T19:32:28+00:00'
+    state_at: '2026-11-28T19:32:28+00:00'
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
