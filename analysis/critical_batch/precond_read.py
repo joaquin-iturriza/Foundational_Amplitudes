@@ -18,7 +18,8 @@ B_simple and B_P from the batches themselves, the reference for the chunk values
 validation loss at its centre step (linear in the validation steps). Readout at the windows holding the run's own
 crossings of the scan's targets, each estimator over the scan's B_crit there.
 Listed apart, never fitted (rules fixed before the run, dl_read.py's): a window holding a curvature read with
-max(|dL|, |A|) over its b above 100x the median of that over all reads of its prefix (an exploding read); a window
+max(|dL|, |A|) over its b above 100x the median of that over the window's reads of its direction (an exploding
+read, dl_read.py's rule); a window
 with C <= 0; a window whose quadratic check fails (Q(h/2) / Q(h) outside [0.8, 1.25] at any b, read every 4th
 read). A target whose crossing window has no value for an estimator counts as no value there."""
 import argparse, json, os, sys
@@ -49,8 +50,12 @@ def curv(r, pre, h):
 
 
 def size(r, pre, h):
-    """max(|dL|, |A|) of one curvature read over its b and signs (the exploding-read measure)."""
-    return max(max(abs(r[f"{pre}dL_s{s:g}_b{b}"]) for s in (h, -h)) for b in BS) if curv(r, pre, h) else None
+    """max(|dL|, |A|) of one curvature read over its b and signs, A summed over the parameter sets (dl_read.py's
+    exploding-read measure)."""
+    if not curv(r, pre, h):
+        return None
+    A = lambda b: abs(sum(v for k, v in r.items() if k.startswith(pre) and k.endswith(f"_A_b{b}")))
+    return max(max(max(abs(r[f"{pre}dL_s{s:g}_b{b}"]) for s in (h, -h)), A(b)) for b in BS)
 
 
 def quad_ok(r, pre, h):
@@ -79,7 +84,6 @@ def val_at(result, step):
 def read(recs, result, window, h):
     ch = [r for r in recs if r["kind"] == "chunk"]
     out = {"windows": [], "brute": []}
-    med = {pre: float(np.median([size(r, pre, h) for r in ch if curv(r, pre, h)] or [np.inf])) for pre in ("P_", "E_")}
     for i in range(0, len(ch) - window + 1, window):
         w = ch[i:i + window]
         row = {"step_lo": w[0]["step"], "step_hi": w[-1]["step"]}
@@ -94,7 +98,8 @@ def read(recs, result, window, h):
             rs = [r for r in w if curv(r, pre, h)]
             qs = [curv(r, pre, h) for r in rs]
             row[f"n_curv_{pre[0]}"] = len(qs)
-            row[f"exploding_{pre[0]}"] = sum(size(r, pre, h) > 100 * med[pre] for r in rs)
+            med = float(np.median([size(r, pre, h) for r in rs])) if rs else np.inf
+            row[f"exploding_{pre[0]}"] = sum(size(r, pre, h) > 100 * med for r in rs)
             row[f"quad_fail_{pre[0]}"] = sum(quad_ok(r, pre, h) is False for r in rs)
             bn, row[f"Q_{pre[0]}"] = b_noise(qs) if qs else (None, None)
             row[f"C_le0_{pre[0]}"] = bool(qs) and bn is None
@@ -177,6 +182,9 @@ def selfcheck():
     good = lambda b: 2 * (1 + 500 / b)
     res = {"validate_every": 10, "val_curve": [-1.0, -2.0]}
     recs = [rec_(good) for _ in range(19)] + [rec_(good, A=1e6)]
+    for r in recs:   # A on one set, as the run writes it; the exploding read explodes in A and dL
+        r.update({f"P_muon_A_b{b}": 3.0 for b in BS})
+    recs[-1].update({f"P_muon_A_b{b}": 1e6 for b in BS})
     w = read(recs, res, 20, 0.1)["windows"][0]
     assert w["exploding_P"] == 1 and w["B_noise_P"] is None, w
     w = read([rec_(good) for _ in range(19)] + [rec_(good, half=lambda b: 2 * good(b))], res, 20, 0.1)["windows"][0]
