@@ -54253,6 +54253,13 @@ entries:
       in runs/ + runs_from_lxplus/ preds_train/test/val.npz 27.6 GiB in 1752 runs (13.22/8.11/6.26), plots histograms 1.88
       + delta* 0.71 GiB, models 88.3 GiB. lxplus SCRATCH 133.6 GB of which amp_data_cache 97.0 + amp_mmap_cache 36.2 GB, debris
       < 0.5 GB; Jean Zay WORK inodes 467,856/500,000 (93.6%), 483 GiB/5 TiB, SCRATCH fsn1 1%.'
+  - at: '2026-11-28T18:32:55+00:00'
+    text: '2026-11-28 run-dir per-event outputs on CC (scan ccj_c93fdd5812d0): preds_<split>.npz + eval plots 29.9 GiB in
+      2618 run-family groups; 29.84 GiB of it in families a tracked file outside plan/ names (an estimate: family names of
+      the scan matched against git grep tokens of trunk 421e213fe, scratchpad fam_sizes.txt/code_words.txt), 0.01 GiB unnamed.
+      D149 (Joaquin: ''just keep the results we need to plot stuff'', covers: keep predictions used by plots) keeps the named
+      ones, so the run_outs class (dropped, step 7) would free ~0.01 GiB: not pursued. A remake route exists for later: tools/eval_delta.py
+      (best checkpoint, EMA as validated, stats asserted), scripts/job_eval_delta.sh.'
   step_waits:
     '2': step 4's deletion numbers (deleted_preds.tsv, df after)
     '5': step 6's rule (the same re-scan on lxplus and Jean Zay)
