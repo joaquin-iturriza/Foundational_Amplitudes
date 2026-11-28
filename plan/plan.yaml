@@ -52034,6 +52034,12 @@ entries:
     units: null
     start: '2026-11-27T14:07:42+00:00'
     at: '2026-11-27T14:07:42+00:00'
+  - batch: review_replay5
+    wall_h: 10.0
+    jobs: 2
+    units: null
+    start: '2026-11-28T20:28:49+00:00'
+    at: '2026-11-28T20:28:49+00:00'
   step_why:
     3:
       feeds: 'which subagent work goes to DeepSeek (D541): log reading and code lookups yes, multi-file fixes stay on Sonnet'
