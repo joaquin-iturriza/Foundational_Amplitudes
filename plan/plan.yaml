@@ -56975,6 +56975,8 @@ entries:
       set, and be re-reviewed then.'
   step_waits:
     '2': step 1's ablation result (which encoding stays) and preproc_settle's adopted target (D624); shared runs with catalog_case
+    '1': the design reviewer's verdict and the repo-reviewer of branch qn-ablation; then critical_batch's protocol (D623)
+      and preproc_settle's target (D624) before any job
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
