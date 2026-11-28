@@ -56953,12 +56953,6 @@ entries:
       fine-tunes): median |ln(|M|^2_pred/|M|^2_true)| (D636) with median |Delta| beside it, per region (bulk core, each limit''s
       strata), delta histograms and true-against-predicted kinematic distributions with ratio panels (D613/D614), from the
       runs'' saved predictions (kit_zoom.py and zng_uq/benchmark.py extended, not rewritten)'
-    9: 'Disk layout of the working-point design, then its third review: (a) du of one run without its per-event predictions
-      (kit_benchmark/ and preds files) for the kept MB per run; (b) the q qbar g-held-out catalog cell''s memmap cache key
-      against FA-ccin2p3-804a65bc''s (data_mmap.features_key_doc / a key test) and its GB; (c) df on CC, Jean Zay (up, hours-limited)
-      and lxplus (up), a per-site layout whose kept bytes plus caches fit each with margin, data copied by site copy where
-      a site lacks it, and the wall time at that layout; count the likely Z+ng n<=1, n<=2 searches (Suprio''s protocol fails
-      the curve test there) in the expected cost'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -57042,11 +57036,6 @@ entries:
       if:
       - 'it reproduces sec:kit-emis''s median |Delta| on the existing runs: used for every arm'
       - 'it does not: fixed first'
-    9:
-      feeds: the adopted preprocessing (D624, D625)
-      if:
-      - 'it fits: design-reviewer PASS, cost to Joaquin'
-      - 'no layout fits: the disk gap and what frees it go to Joaquin with the cost'
   owner:
     agent: a2fae7f31bd097c8b
     state: working
@@ -58265,7 +58254,6 @@ entries:
       ~28 h wall (estimate, widths assumed).'
   step_waits:
     '2': critical_batch's finalized protocol (D623), then the design's re-review with the smokes' measured times
-    '9': the design reviewer's third review (aea529be50a6d1039)
     '7': repo-reviewer of branch antenna-cross (a24b08e44d3e675a8), then the merge
   handoff:
     state: 'Redesign at the working points (Joaquin''s 2026-11-28 cost question): every arm at its setting''s existing working-point
