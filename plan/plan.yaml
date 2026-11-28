@@ -54123,7 +54123,7 @@ entries:
       Joaquin''s call.'
   step_waits:
     '2': step 4's deletion numbers (deleted_preds.tsv, df after)
-    '4': design-reviewer (cc_disk design of 2026-11-28) and repo-reviewer a6345cf58780f151b on branch cc-disk-preds
+    '4': ccj_fcf9f63352a7 (dry run, detached reader preds_dry)
   targets:
   - batch: disk_inventory
     wall_h: 1.0
