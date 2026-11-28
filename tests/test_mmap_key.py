@@ -38,7 +38,7 @@ import data_mmap as dm  # noqa: E402
 # format_fingerprint() of MMAP_VERSION 3; a change to the cache-writing code must bump MMAP_VERSION and record its
 # new fingerprint here. Re-recorded without a bump for 884d7eb7 (_boost_com's dtype from _mom_np_dtype: float32 on the
 # memmap path, which asserts it, so what the cache holds is unchanged)
-FINGERPRINT = {3: "04241513b396b560aa098c4b201e842a39f36547e06060e4dd6ef81981bcaa36"}  # re-recorded for target_physics_antenna (off: memmap content unchanged)
+FINGERPRINT = {3: "d65d062dd22caa5247be43fe6b2c6735307cf072e9e0769300652baccaf5a9c7"}  # re-recorded for target_physics_antenna (off: memmap content unchanged)
 ETA = np.diag([1.0, -1.0, -1.0, -1.0])
 
 

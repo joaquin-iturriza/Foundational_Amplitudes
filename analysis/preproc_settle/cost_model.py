@@ -65,6 +65,10 @@ FULL = [
 # best HPs), no search up front; L-GATr-slim has no Z+ng working point, so one 8-trial search at A0 is kept; an arm
 # that loses at the working point gets its own 8-trial search plus 3 seeds (WP_COND)
 WP = [r for r in FULL if r[1] != "search"] + [("L-GATr-slim Z+ng n<=3 parent, A0 search", "search", 1, S, "zng_p3")]
+# Suprio's R is defined for q qbar -> Z + n g only (incoming massless quarks plus gluons); its KIT, catalog and t tbar
+# cells wait on Joaquin's call on extending it: WP_NOW drops A2 there (one arm fewer on those rows)
+_A2_HELD = ("catalog", "t tbar", "KIT")
+WP_NOW = [(n, st, a - 1, per, k) if n.startswith(_A2_HELD) else (n, st, a, per, k) for n, st, a, per, k in WP]
 WP_CELLS = {"kit_uugg": 2 * 7, "cat": 10, "tt_tree": 7, "zng_p3": 9 + 1}  # arm x setting cells, KIT per process
 
 # smaller: arms A0 A1 A3 A4 A6 L1 (+ A2 when Suprio's code arrives), each at its setting's existing working-point HPs
@@ -111,7 +115,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--width", type=int, default=37, help="GPUs at once (site pick FA)")
     a = ap.parse_args()
-    for label, rows in (("FULL design (2026-11-28T20:06)", FULL), ("WORKING-POINT design", WP), ("SMALLER design", SMALL)):
+    for label, rows in (("FULL design (2026-11-28T20:06)", FULL), ("WORKING-POINT design", WP),
+                        ("WORKING-POINT, A2 on Z+ng only", WP_NOW), ("SMALLER design", SMALL)):
         tot, by, stage, wall = table(rows, a.width)
         print(f"== {label}: {sum(v[0] for v in stage.values())} runs, {tot:.0f} GPU-h, "
               f"~{wall:.0f} h of wall at {a.width} GPUs")

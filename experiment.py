@@ -2789,8 +2789,8 @@ class AmplitudeExperiment(BaseExperiment):
         per event log(N_c^(L + n_g) R), R = s_hat^(n+1) sum over the n! gluon orderings of 1/(s_{q g1} s_{g1 g2} ...
         s_{gn qbar}), s_ij = 2|p_i.p_j|, L the quark lines and n_g = n the external gluons; the target subtracts it.
         With dim_ref=shat, dim_only, orders and iden on, the target is his T' = log|M|^2 + (N-4) log s_hat - log K - log R.
-        His text defines R for one massless quark line plus gluons only: any other colour structure (all-gluon,
-        four-quark, colourless, a top) is refused until Joaquin decides how A2 extends to it. 0 when the option is off."""
+        His text defines R for one massless incoming q qbar pair plus gluons only: any other colour structure
+        (all-gluon, four-quark, colourless, a top, outgoing quarks) is refused until Joaquin decides how A2 extends to it. 0 when the option is off."""
         if not bool(self.cfg.data.get("target_physics_antenna", False)):
             return 0.0
         import itertools
@@ -2801,7 +2801,8 @@ class AmplitudeExperiment(BaseExperiment):
         assert len(pdgs) == mom_phys.shape[1], (name, pdgs, mom_phys.shape)
         qs = [i for i, p in enumerate(pdgs) if 1 <= abs(p) <= 6]
         gs = [i for i, p in enumerate(pdgs) if p == 21]
-        assert len(qs) == 2 and all(abs(pdgs[i]) <= 5 for i in qs) and gs, (
+        # the quarks are the beams, as in his q qbar -> Z + n g; a crossed process (e+e- -> q qbar + n g) waits on Joaquin
+        assert qs == [0, 1] and all(abs(pdgs[i]) <= 5 for i in qs) and gs, (
             f"data.target_physics_antenna: {name} {pdgs} is not one massless quark line plus gluons, where Suprio's R "
             f"is defined (backups/suprio_target/joaquin_2026-11-28.txt)")
         out = np.full(mom_phys.shape[0], (1 + len(gs)) * np.log(3.0))

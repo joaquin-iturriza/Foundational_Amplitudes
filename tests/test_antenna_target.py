@@ -48,13 +48,15 @@ def test_antenna():
 
 def test_refused_structures():
     """Outside one massless quark line plus gluons his R is not defined: refused."""
-    import pytest
     rng = np.random.default_rng(1)
-    for pdg in ([2, -2, 1, -1, 21], [11, -11, 22, 22], [21, 21, 21, 21, 21], [11, -11, 6, -6, 21], [1, -1, 23]):
+    for pdg in ([2, -2, 1, -1, 21], [11, -11, 22, 22], [21, 21, 21, 21, 21], [11, -11, 6, -6, 21], [1, -1, 23], [11, -11, 2, -2, 21]):
         fake = SimpleNamespace(cfg=OmegaConf.create({"data": {"target_physics_antenna": True}}),
                                _slot_pdgs_by_name={"x": pdg})
-        with pytest.raises(AssertionError):
+        try:
             AmplitudeExperiment._antenna_log(fake, "x", _momenta(len(pdg) - 3, rng))
+        except AssertionError:
+            continue
+        raise AssertionError(f"{pdg} was not refused")
 
 
 def test_physics_logF_is_his_target():
