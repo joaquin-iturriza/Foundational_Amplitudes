@@ -57795,12 +57795,10 @@ entries:
       changes only the convention (massless b, MT 172.5, our cuts and sampling), so both networks are scored on the same test
       events. It costs CPU generation only.'
   owner:
-    agent: af8be22117786eec0
-    state: closed
-    since: '2026-11-28T19:34:13+00:00'
-    state_at: '2026-11-28T22:35:37+00:00'
-    context: 206788
-    context_at: '2026-11-28T22:33:22+00:00'
+    agent: abfed340406d5400c
+    state: working
+    since: '2026-11-28T22:38:57+00:00'
+    state_at: '2026-11-28T22:38:57+00:00'
   findings:
   - at: '2026-11-28T19:48:18+00:00'
     text: 'Step 1 collection (CPU, no new run). What exists on both sides: (a) catalog_v4 trial 1262 (68224 steps, width 8)
