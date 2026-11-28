@@ -56601,6 +56601,15 @@ entries:
       the ladder pools (par:ladder_data_check); 200 check rows <- measured noise: the re-evaluation is deterministic to 4.1e-16
       on all 60000 ladder rows (par:ladder_data_check), so a wrong correction shows on every row and 200 rows see it; D111
       for removing delta, extended to every pool by the main session''s narrowing; 16 GB free <- measured: df on CC 2026-11-29'
+    passed_at: '2026-11-28T23:06:31+00:00'
+    reviewer: 'Re-check of the 2026-11-28T23:05 design at 70553a39b (switch on unshift_switch 6f5093b28): pool set 217 (7
+      hand-written + 159 v4 + 51 catalog_v2-table, reason given against D106); check 2: reproduction 1.4e-11 over 17 v4 pools,
+      4.1e-16 on ladder pools, corrected vs c0*Born 2.1e-7 on 60000 ladder events, post-check via born_of_pool --no-mass-shift
+      (flag read: virt_evaluator shift 0 when mass_shift False); check 3: deterministic, no seeds; disk <25 MB/pool, <0.2
+      GB/job vs 16 GB free on /sps/lpnhe; readers listed (c973be2e waits, the switch merges after it); smoke on ee_bb_nlo
+      with the inventory, in parallel, sizes the batch. Searched results.tex for unshift, scheme shift, mass-scheme shift,
+      stored_shift; site decisions for shift, D111, D106. Note: the smoke rewrites the ee_bb_nlo recipe.json ids on trunk
+      before the switch merges, so trunk readers of ee_bb_nlo refuse until then (no running job reads it).'
   targets:
   - batch: madloop_reread
     wall_h: 0.25
