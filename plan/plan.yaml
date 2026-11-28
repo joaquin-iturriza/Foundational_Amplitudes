@@ -45565,6 +45565,13 @@ entries:
       resubmitted unchanged as FA-lxplus-db72ee14 (runs in trial_1860_r1); arm score FA-lxplus-8cd08dbe (seen + held out,
       EVENTS=1). The read''s dirs: arm = runs/llmcmp_c_level/trial_1860, retrain = trial_1860_r1 (from the job''s RESULT_JSON
       run_dir).'
+  - at: '2026-11-28T19:01:40+00:00'
+    text: '2026-11-28 E9957: 13249427/8 (arm score FA-lxplus-8cd08dbe, retrain FA-lxplus-db72ee14): 7 CPUs + 21000 MB match
+      only the busy A100/H100/T4/H200 slots (0 willing, 47 if drained); lxplus''s 4-CPU V100 slots cap at 12000 MB (3000 MB/CPU).
+      Score: needs 2.4 GB RSS (CC 65037998), resubmitted at 8G/4 CPUs as FA-lxplus-843c3778, running at once; old one removed.
+      Retrain: needs ~16 GB, site pick now allots CC (45 free GPUs; /sps/lpnhe 25 GB free after the cc_disk cleanup): resubmitted
+      unchanged (config, trial_1860 HPs, item) as FA-ccin2p3-72ade348, 32G, 4 CPUs, 22 h; lxplus job removed. Step 30 waits
+      on both.'
   step_waits:
     '30': FA-lxplus-843c3778 FA-ccin2p3-72ade348
   handoff:
