@@ -52090,10 +52090,13 @@ entries:
       128 over 2048 (par:cbs_horizon, the gain persists at 50 epochs); no in-run noise-scale measure (par:cbs_update: NO);
       the open value (16384 or 8192) set by Joaquin''s answer; then notes-editor on par:cbs_update, par:cbs_horizon and the
       protocol paragraph, and close.'
-    5: 'Preconditioned noise-scale run (Joaquin 2026-11-28 (b)): on design PASS and repo-review PASS of cbs_precond 728298fc4
-      (reviewer a19d018fbff10331e), merge, site sync, smoke v4_het_update_precond smoke (0.3 h), then the full run (target
-      1.9 h, --time 3h), read with precond_read.py; figure figs/pretrain_precond (estimators and the scan''s B_crit against
-      val loss) to Joaquin'
+    5: 'Preconditioned noise-scale run FA-ccin2p3-c973be2e (v4_het_update_precond, design PASS 2026-11-28T20:10): fetch noise_scale.json
+      and result.json, read with analysis/critical_batch/precond_read.py, figure figs/pretrain_precond (estimators and the
+      scan''s B_crit against val loss), read by the passed design. Joaquin 2026-11-28: ''you are not giving me a reliable,
+      cheap way to get it when we need it''. YES: validate the in-run measure in that turn on the setting where batch changed
+      the result ~10x, the Z+4g fine-tune at batch 128 vs 2048 (ft_edge / finetune_mechanism runs, par:cbs_horizon): does
+      it predict the small batch? (design + review first). NO: plan dead-end --next with the next attempt designed in that
+      turn.'
   done_when: for l in sec:noisescale par:cbs_scan par:cbs_regimes par:cbs_update par:cbs_horizon; do grep -q "label{$l}" docs/results.tex
     || exit 1; done && test -s analysis/critical_batch/data/ft_bcrit_ep50.json && test -s analysis/critical_batch/figs/ft_ep50.pdf
   notes_ref: par:cbs_horizon
@@ -53665,11 +53668,10 @@ entries:
       - 'Joaquin picks 8192: config/ default and the sweep template changed to 8192, LR window re-read from the scan''s 8192
         best'
     5:
-      feeds: whether an in-run measure gives the batch (protocol step 4)
+      feeds: whether an in-run measure gives a cheap, reliable per-setting batch (D623, Joaquin 2026-11-28)
       if:
-      - 'YES (B_P or B_noise,P within 2x of B_crit at all three targets): protocol reads the batch from one pilot run with
-        these reads, scan as its check'
-      - 'NO: protocol keeps the short batch scan as the rule; write par:cbs_precond with the figure'
+      - 'YES: design and run the Z+4g 128-vs-2048 validation of the measure'
+      - 'NO: dead end recorded, next attempt at a cheap per-setting measure designed that turn'
 - id: cc_disk
   title: What uses disk on CC and what can be deleted
   question: 'What is using the disk on CC (checkout runs/sweeps, datasets, memmap caches, scratch, MG5 work dirs), against
