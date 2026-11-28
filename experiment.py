@@ -3651,6 +3651,8 @@ class AmplitudeExperiment(BaseExperiment):
         amp_pred_prepd  = np.concatenate(all_pred,  axis=0)
         amp_truth_prepd = np.concatenate(all_truth, axis=0)
         sigmas = np.concatenate(all_sigma, axis=0) if all_sigma else None
+        if sigmas is not None and str(self.cfg.training.get("heterosc_dist", "gaussian")) == "laplace":
+            sigmas = sigmas * np.sqrt(2.0)   # every reader takes sigmas as a std: a Laplace scale b has std sqrt(2) b
         if return_process_ids:
             signs = np.concatenate(all_signs, axis=0) if all_signs else None
             return amp_pred_prepd, amp_truth_prepd, sigmas, np.concatenate(all_pids, axis=0), signs
@@ -3733,9 +3735,7 @@ class AmplitudeExperiment(BaseExperiment):
             },
         }
         if sigmas is not None:
-            # the pull in units of the predicted std: a Laplace scale b has std sqrt(2) b (training.heterosc_dist)
-            std = sigmas * (np.sqrt(2.0) if str(self.cfg.training.get("heterosc_dist", "gaussian")) == "laplace" else 1.0)
-            pull = (amp_truth_prepd - amp_pred_prepd) / std
+            pull = (amp_truth_prepd - amp_pred_prepd) / sigmas   # sigmas is a std (_collect_predictions)
             amp["preprocessed"]["sigmas"] = sigmas
             amp["preprocessed"]["pull"]   = pull
 
@@ -3861,7 +3861,11 @@ class AmplitudeExperiment(BaseExperiment):
                 self.loss = RelL1Loss()
                 LOGGER.info("Using RelL1 loss")
             case "HETEROSC":
-                self.loss = HeteroscedasticLoss(str(self.cfg.training.get("heterosc_dist", "gaussian")))
+                dist = str(self.cfg.training.get("heterosc_dist", "gaussian"))
+                # the beta-NLL weight sigma^(2 beta) cancels the Gaussian 1/sigma^2, over-correcting the Laplace 1/b
+                assert dist != "laplace" or float(self.cfg.training.get("heterosc_beta", 0.0) or 0.0) == 0.0, \
+                    "training.heterosc_dist=laplace needs training.heterosc_beta=0"
+                self.loss = HeteroscedasticLoss(dist)
                 LOGGER.info(f"Using Heteroscedastic loss ({self.loss.dist})")
             case _:
                 raise ValueError(f"Unknown loss function {self.cfg.training.loss}")
