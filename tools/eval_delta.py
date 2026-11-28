@@ -34,6 +34,8 @@ def build(run_dir, out_dir, seed=None, tf32=None):
             cfg.fine_tune.pretrained_path = None
             cfg.fine_tune.reset_output_head = False
         cfg.evaluation.save_predictions = True
+        if not torch.cuda.is_available():
+            cfg.evaluation.batchsize = 256   # the CPU's dense attention mask is (tokens)^2: 16384 events would need ~GBs
         if tf32 is not None:
             cfg.training.allow_tf32 = tf32   # TF32 matmuls (H100/A100; a no-op on V100)
         if seed is not None:
