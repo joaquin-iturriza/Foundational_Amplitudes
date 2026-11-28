@@ -57303,12 +57303,10 @@ entries:
       - 'a card change: relabel the pool''s events with the current card (label_events) and write its sidecar'
       - 'MadLoop numerical: keep the stored values and record the precision'
   owner:
-    agent: ae90382808ab8ecc6
-    state: closed
-    since: '2026-11-28T19:32:43+00:00'
-    state_at: '2026-11-28T20:40:59.287000+00:00'
-    context: 296990
-    context_at: '2026-11-28T20:39:32+00:00'
+    agent: aa5d1808d632cf5ba
+    state: working
+    since: '2026-11-28T22:04:58+00:00'
+    state_at: '2026-11-28T22:04:58+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
