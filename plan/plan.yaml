@@ -56667,6 +56667,9 @@ entries:
       FA-ccin2p3-2a06baa0, FA-lxplus-3b66248a; Jean Zay''s sync timed out twice (git fetch on the site >120 s) and the site
       is in connection backoff, its inventory still to send. Readers: 62 recipes hold a shifted entry; running FA-ccin2p3-c973be2e
       (catalog_v4_base_train.yaml) trains on shifted targets.'
+  - at: '2026-11-28T23:31:36+00:00'
+    text: '2026-11-29: top pairs: the main session settles that δ is dropped on the hand-written top-pair entries too (D111,
+      consistent with the KIT top pairs stored without it); they stay in the 217-entry set, no change to the design.'
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
