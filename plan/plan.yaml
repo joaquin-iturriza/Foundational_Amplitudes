@@ -58413,6 +58413,17 @@ entries:
       C interval and the gate''s 2.5% bound: the 2000 events'' bootstrap spread (measured noise); the gate''s level: the arm''s
       shape error var(q_N - t_N) on the trained neighbour''s own pool (measured noise); the conditioning rule: non-overlap
       of those measured intervals (measured noise)'
+    passed_at: '2026-11-28T20:17:12+00:00'
+    reviewer: 'CPU read of existing models (4 Daniel-split short arms, catalog_v4 trial 1262 and the pid/qn pair), copy index
+      C, copy slope and representation read. Check 2: stored var(q-t) of g g -> t t~ H 0.342 DlessIn / 1.282 NoDiag / 0.385
+      DlessInOrd / 15.79 notop against 0.009 on the trained u u~ -> t t~ H (analysis/catalog_daniel/data, recomputed); C''s
+      pairing, CPU reproduction and timing verified by the smoke stage first (job_extrap_copy.sh @7a043459f). Check 3: no
+      valid seed spread exists (Dpair seed 42 diverged at step 2505), so arm differences are stated as single-seed with seed
+      twins a question to Joaquin after D623; per-pair verdicts rest on the 2000-event bootstrap. Gate: 2.5% bootstrap bound
+      of var(t_H - t_N@H) above var(q_N - t_N), independent of the held-out prediction (copy_test.py @51977eb7a); conditioning
+      rule set before the run. Check 5 searched results.tex: CKA, mimic, closest process, nearest, neighbour, embedding space,
+      representation, attribution, explainab, copy, relabel, activation, ttH/ttxh, threshold behaviour, s-wave/p-wave, uux_wpwm;
+      prior now names measure_id, rung 7 readability, the l.1980 note.'
   step_waits:
     '1': the design reviewer (copy-test CPU read design recorded 2026-11-28T19:59)
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
