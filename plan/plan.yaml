@@ -56775,6 +56775,8 @@ entries:
     sources: 'seed spread: measured from arm (a)''s three seeds (and fig:pidqn''s width-8 seed pair, ~+-8%); ''they go if
       they do nothing'': D630 (Joaquin 2026-11-28); ''level -> simplest unless BSM separates'': plan step 2 rule from D630/D622/D634;
       GPU cap: CLAUDE.md budget rule with D630 naming the work.'
+  step_waits:
+    '2': step 1's ablation result (which encoding stays) and preproc_settle's adopted target (D624); shared runs with catalog_case
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
