@@ -56505,8 +56505,10 @@ entries:
   match: catcase_*
   evidence:
     runs: []
-    commit: null
-    paths: []
+    commit: 9beadd3ce
+    paths:
+    - analysis/catalog_case/data/existing_cross.json
+    - analysis/catalog_case/existing_cross.py
   dead_ends: []
   asks: []
   owner:
