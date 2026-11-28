@@ -50,7 +50,8 @@ PBINS = np.linspace(-6, 6, 121)         # pull bins
 def metrics(truth, mu, sigma):
     """Their point_metrics and gaussian_metrics (experiments/uq/metrics.py), the numbers this study reads."""
     ad = np.abs(np.expm1(mu - truth))
-    out = {"n": int(len(truth)), "median_abs_delta": float(np.median(ad)),
+    # median |ln(|M|^2_pred/|M|^2_true)| (D636), the headline measure of preproc_settle, beside median |Delta|
+    out = {"n": int(len(truth)), "median_abs_delta": float(np.median(ad)), "median_abs_ln": float(np.median(np.abs(mu - truth))),
            "q90_abs_delta": float(np.quantile(ad, 0.9)), "q99_abs_delta": float(np.quantile(ad, 0.99)),
            "mse_log": float(np.mean((mu - truth) ** 2)),
            "hist_abs_delta": np.histogram(np.clip(ad, DBINS[0], DBINS[-1]), DBINS)[0].tolist()}
@@ -211,7 +212,8 @@ names = list(z["names"]); out = {}
 for p in ("v4_bbx_gz", "v4_bbx_ggz", "v4_bbx_gggz"):
     m = z["process_id"] == names.index(p)
     r = np.log(z["raw_pred"][m, 0]) - np.log(z["raw_truth"][m, 0])
-    out[p] = {"n": int(m.sum()), "median_abs_delta": float(np.median(np.abs(np.expm1(r)))), "mse_ln": float(np.mean(r ** 2))}
+    out[p] = {"n": int(m.sum()), "median_abs_delta": float(np.median(np.abs(np.expm1(r)))),
+              "median_abs_ln": float(np.median(np.abs(r))), "mse_ln": float(np.mean(r ** 2))}
 print("PARENTBBX " + json.dumps(out))
 '''
 

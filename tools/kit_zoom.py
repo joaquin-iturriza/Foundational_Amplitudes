@@ -107,13 +107,14 @@ def variables(stem, p):
     return {"beta": np.sqrt(np.clip(1 - 4 * dot(t, t) / s, 1e-30, None)), "sqrts": rs}
 def measures(d):
     r = np.abs(10.0 ** d - 1)
+    # lnmed: median |ln(pred/true)| = ln(10) median |D| (D636, preproc_settle's headline measure)
     return {"n": int(d.size), "mse": float(np.mean(d ** 2)), "rel": float(np.mean(r)), "relmed": float(np.median(r)),
-            "med": float(np.median(d))}
+            "med": float(np.median(d)), "lnmed": float(np.log(10.0) * np.median(np.abs(d)))}
 def binned(v, t, preds, lo=None):
     lv = np.log10(v)
     e = np.arange(np.floor(lv.min() * PD) / PD, lv.max() + 1.0 / PD, 1.0 / PD)
     i = np.digitize(lv, e) - 1
-    r = {"lo": [], "hi": [], "x": [], "truth": [], "arms": {a: [{"pred": [], "mse": [], "rel": [], "relmed": [], "n": []} for _ in P]
+    r = {"lo": [], "hi": [], "x": [], "truth": [], "arms": {a: [{"pred": [], "mse": [], "rel": [], "relmed": [], "lnmed": [], "n": []} for _ in P]
                                                              for a, P in preds.items()}}
     for b in range(len(e) - 1):
         m = i == b
@@ -126,7 +127,7 @@ def binned(v, t, preds, lo=None):
                 M = measures(q[m] - t[m])
                 o = r["arms"][a][j]
                 o["pred"].append(float(np.median(q[m]))); o["mse"].append(M["mse"]); o["rel"].append(M["rel"])
-                o["relmed"].append(M["relmed"]); o["n"].append(M["n"])
+                o["relmed"].append(M["relmed"]); o["lnmed"].append(M["lnmed"]); o["n"].append(M["n"])
     return r
 out = {}
 for proc, arms in RUNS.items():
@@ -454,6 +455,11 @@ def plot(figs):
         print("FIGURE", w)
 
 
+def _ln(rows):
+    """median |ln ratio| of one arm's rows, when the collection has it (collections before preproc_settle step 7 do not)"""
+    return {"lnmed": float(_seedmed(rows, "lnmed"))} if "lnmed" in rows[0] else {}
+
+
 def summary():
     """the numbers of docs/results.tex (tools/verify_claims.py reads the last JSON line), per process and arm, in the
     draft's natural log: MSE(ln) and median |Delta| on the bulk core and the whole bulk, and in each family's deepest
@@ -463,13 +469,16 @@ def summary():
     for p, o in d.items():
         for a in o["bulk"]:
             r = out.setdefault(p, {})[a.replace(" ", "_")] = {   # a claim key has no spaces
-                "core": {"mse": LN ** 2 * _seedmed(o["core"]["arms"][a], "mse"), "relmed": _seedmed(o["core"]["arms"][a], "relmed")},
-                "bulk": {"mse": LN ** 2 * _seedmed(o["bulk"][a], "mse"), "relmed": _seedmed(o["bulk"][a], "relmed")}}
+                "core": {"mse": LN ** 2 * _seedmed(o["core"]["arms"][a], "mse"), "relmed": _seedmed(o["core"]["arms"][a], "relmed"),
+                         **_ln(o["core"]["arms"][a])},
+                "bulk": {"mse": LN ** 2 * _seedmed(o["bulk"][a], "mse"), "relmed": _seedmed(o["bulk"][a], "relmed"),
+                         **_ln(o["bulk"][a])}}
             for f, F in o["fams"].items():   # <family>: in its band (where it has one), <family>_all: every event
                 i = -1 if f.startswith("sudakov") else 0
                 for k, b in ((f, F.get("band", F["all"])), (f + "_all", F["all"])):
                     r[k] = {"x": b["x"][i], "mse": float(LN ** 2 * _seedmed(b["arms"][a], "mse")[i]),
-                            "relmed": float(_seedmed(b["arms"][a], "relmed")[i])}
+                            "relmed": float(_seedmed(b["arms"][a], "relmed")[i]),
+                            **({"lnmed": float(_seedmed(b["arms"][a], "lnmed")[i])} if "lnmed" in b["arms"][a][0] else {})}
         out[p]["core_frac"] = o["core"]["frac"]
     print(json.dumps(out, default=float))
 
