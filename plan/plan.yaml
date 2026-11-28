@@ -52195,6 +52195,12 @@ entries:
       x axis is) do not settle it.
     blocks: nothing
     blocks_steps: []
+    answered_at: '2026-11-28T19:44:41+00:00'
+    decision: D623
+    withdrawn_at: '2026-11-28T19:44:41+00:00'
+    withdrawn_why: 'Joaquin''s 2026-11-28 question (B_crit reliable measure, order of magnitude) and D623 (finalized protocol
+      first) supersede it: the readout''s B_crit uncertainty is now read by trial-level resampling (folded into answer (a)),
+      and the D563 cell bound changes no conclusion of the protocol'
   - ask: 'Scope: the canonical batch: the batch-size scan finds 8192 about 10% faster in wall clock to validation loss -2.08
       on V100 than the canonical 16384 (0.43 h against 0.48 h, best trial each). Keep 16384, or change it to 8192?'
     at: '2026-11-26T04:13:27+00:00'
