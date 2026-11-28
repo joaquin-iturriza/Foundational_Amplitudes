@@ -56581,6 +56581,50 @@ entries:
       Coupling division (target_physics_orders, dim_only) removes alpha and alpha_s powers only, never Q_f^2 or the Z couplings
       (T3 - Q sin^2 theta_W), so the target still depends on charge; the charge column is redundant only because T3, B, L
       give it. QN rank 11 against 35 for a pID token: the QN embedding is a pID embedding constrained to 11 directions.'
+  designs:
+  - at: '2026-11-28T19:49:24+00:00'
+    question: Does each encoding entry earn its place (D630) and, with the redundant ones removed, does the quantum-number
+      (QN) encoding beat per-species one-hot tokens (pIDs) inside the SM (D633)? Removing an entry the CPU audit (analysis/qn_embedding/encoding_audit.py
+      @be095ac4c) shows exactly redundant under the linear embed (B, one of Q/T3/L, 4 all-zero columns) leaves the reachable
+      embeddings unchanged, so it can only move the error through optimization; spin separates no species pair alone but adds
+      the Higgs direction; pIDs have rank 35 over the 36 catalog_v4 species against QN's 11.
+    prior: 'fig:pidqn (2026-11-12, optimizations_recap, runs FA-ccin2p3-1805e04b pid / FA-ccin2p3-65103811 qn, one seed each,
+      legacy use_PIDs one-hot into the net): R = MSE_pid/MSE_qn 0.80 [0.74,0.87] on 1300 pp classes, 0.86 on 169 e+e- classes,
+      0.92 [0.85,1.01] on 701 held-out classes, 0.77 HD4, 0.95 HD5, 1.14 [1.01,1.24] on the multi-mass top H3. sec:catv2-census:
+      the encoding did not tell d from s before the generation column. tab:enc: one-hot spin short-run +12% was undertraining
+      noise. No ablation of single entries found (searched results.tex for def:enc, tab:enc, pidqn, drop_generation, ''Particle
+      encoding''; plan show qn_embedding, catalog_case; site decisions D630-D635). This design differs: 3 seeds, pIDs through
+      the same encoder path as QN (only the table differs), entry removals, D613 measures.'
+    measure: 'Per arm and seed, at the best checkpoint: median over classes of the class median |log(pred/true)| and the class
+      geometric-mean MSE of log|M|^2 (beside it), on (i) training classes'' test pools (pp, e+e-), (ii) held-out classes pooled,
+      (iii) HD4 and HD5 (more legs, MadEvent pools), (iv) H3 (top at 50/300/600 GeV), (v) small-D fine-tunes (D_train 10^3
+      and 10^4) on three held-out targets: one pp 2->4 tree class, one e+e- one-loop, one HD5 class, from each arm''s pretraining;
+      ratio arm/full-QN per class with its median and 10-90% band; delta histograms and true-vs-predicted kinematic distributions
+      for 3 representative classes per axis; per-region error (soft/collinear strata, sqrt(s-hat) bins).'
+    check: 'fig:pidqn shows the encoding moves the measure: pid vs qn differ by 0.80-0.86 on training classes and 1.14 on
+      H3 against a width-8 seed-pair spread of about +-8% (the widened intervals), so a 3-seed arm resolves changes of ~10%.
+      Removals of exactly redundant columns are expected level; that is their test (D630: if they do nothing they go).'
+    fixed: 'catalog_v4 canonical short pretraining (scripts/job_catalog_v3_short.sh setup: 4264 steps, width 8 heads x 8 blocks,
+      LLoCa muP, MuonAdamW, WSD, HETEROSC), the target preproc_settle adopts (today the emission-scale target: target_physics_factor+dim_only+orders,
+      dim_ref qperp, dimensionless inputs), the batch critical_batch''s protocol sets (D623), the same recipe, pools, validation
+      size, eval code and commit for every arm; linear particle encoder (particle_encoder_hidden 0), d_particle_hidden 16.
+      Inherited differences from config/ defaults are those of trial_1262 (llmcmp_c_qperp header) and are listed in the config.'
+    control: 'Arm (a), the full canonical QN encoding, same seeds, same HPs as the removal arms. Arms: (a) full QN; (b) QN
+      minus B, L and the 4 zero columns; (c) QN minus Q, B and the zero columns; (d) (b) minus spin; (e) pIDs: one-hot per
+      species through the same linear encoder (data.species_onehot); (f) (e) plus the two mass columns (dimensionless log
+      mass, massless flag). (a)-(d) at (a)''s best HPs (the feature rule: a removal at the baseline''s HPs first); (a) and
+      (e) each with a DyHPO of 8 trials (template coupled space, lr window [c/3,3c] around trial_1262''s 3.65e-3 rescaled
+      to 4264 steps) at seed 42, (f) at (e)''s best HPs; then each arm''s best HPs at seeds 43, 44.'
+    seeds: 42, 43, 44 for every arm; fine-tunes one per (arm, seed, target, D_train).
+    outcome: 'Removal arms (b),(c),(d): level with (a) when the median per-class ratio''s 3-seed band contains 1 within the
+      seed spread of (a) itself -> the entries go (D630); worse beyond it -> kept, with the axis that needs them. QN vs pIDs:
+      QN (best of a-d) beats pIDs if its median ratio is below 1 beyond the seed spread on held-out, HD4/HD5 or fine-tune
+      axes; pIDs win if the reverse; level otherwise -> pIDs as the simplest unless the BSM test (nonsm, D634) separates them
+      (step 2''s rule). Cost: 6 arms; 16 DyHPO trials + 4x1 + 6x2 seed runs = 32 pretrainings x ~1.2 GPU-h = ~38 GPU-h, fine-tunes
+      6x3x3x2 = 108 x ~0.15 GPU-h = ~16 GPU-h, total ~55 GPU-h, under D630''s 100 GPU-h cap for named work.'
+    sources: 'seed spread: measured from arm (a)''s three seeds (and fig:pidqn''s width-8 seed pair, ~+-8%); ''they go if
+      they do nothing'': D630 (Joaquin 2026-11-28); ''level -> simplest unless BSM separates'': plan step 2 rule from D630/D622/D634;
+      GPU cap: CLAUDE.md budget rule with D630 naming the work.'
 - id: ft_edge
   title: 'why fine-tuning loses the pretraining''s edge: the relative measure first, then the training trajectory and the
     weights'
