@@ -56987,6 +56987,7 @@ entries:
   step_waits:
     '5': repo-reviewer of branch laplace (worktrees/wt-laplace @e71115c06), then merge
     '6': repo-reviewer of branch iden_const (worktrees/wt-iden @f6529cacb), then merge
+    '3': the next owner of preproc_settle (ready CPU code step; hand-off written, previous owner closed at the context limit)
   handoff:
     state: 'Step 1 done: the factor list (in the owner''s report and the finding of 2026-11-28) and its measurement on catalog_v4,
       analysis/preproc_settle/factor_variance.py read @5954476ab (CC CPU job ccj_06f1d6ca9106, 1718 classes). The test''s
