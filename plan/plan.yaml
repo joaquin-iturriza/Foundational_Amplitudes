@@ -56822,6 +56822,51 @@ entries:
     sources: 'seed spread: measured from arm (a)''s three seeds (and fig:pidqn''s width-8 seed pair, ~+-8%); ''they go if
       they do nothing'': D630 (Joaquin 2026-11-28); ''level -> simplest unless BSM separates'': plan step 2 rule from D630/D622/D634;
       GPU cap: CLAUDE.md budget rule with D630 naming the work.'
+    fix_at: '2026-11-28T19:54:08+00:00'
+    fix: '(0/5, repeat and overlap) catalog_case''s design (recorded 19:51) already runs catalog_v4 x {quantum numbers, pIDs},
+      each with an 8-trial DyHPO and 3 seeds at 17056 steps, and says qn_embedding shares those runs; this design runs its
+      own QN and pID DyHPOs and seeds at 4264 steps. Two HPO pairs for one comparison at two horizons is the duplicate work;
+      prior omits it. Fix: take the QN-vs-pIDs comparison (arms a, e) from catalog_case''s catalog_v4 cells (same horizon,
+      HPs, seeds), or say why 4264 steps answers Joaquin''s question and catalog_case''s cells do not, and agree it with catalog_case''s
+      owner. Also cut arm (c): it spans the same rank-11 space as (b) (encoding_audit.json: rank 11 for both, 36 species distinct),
+      so one arm tests the optimisation-only effect of an exact redundancy; the 4 all-zero columns go on the CPU audit alone.
+
+      (6/7, Daniel''s split missing) The entry''s question and Joaquin''s meeting notes (para. on datasets: the interpolation
+      datasets ''should work better for our quantum numbers embedding vs the pids'') name the interpolation read on Daniel''s
+      split. The design''s measure has no Daniel split read. Add it (the catalog_case cells give it), or say where it is answered.
+
+      (2, measure shown to move) The check cites fig:pidqn''s MSE ratios (0.80 pp, 0.86 e+e-, 1.14 H3; one seed each, the
+      legacy use_PIDs path), but the measure that picks is median |log(pred/true)| (D636). Compute that measure on the same
+      two runs (FA-ccin2p3-1805e04b, FA-ccin2p3-65103811; CPU, from their saved predictions) and cite the numbers. The +-8%
+      is the MSE ratio''s seed-pair widening; name the runs it comes from, or drop it and rely on arm (a)''s seed spread.
+
+      (4, outcome) ''QN beats pIDs if below 1 beyond the spread on held-out, HD4/HD5 OR fine-tune axes'' lets one axis decide,
+      whatever happens on the others. fig:pidqn is already mixed: pIDs lower on training classes (0.80), QN lower on H3 (1.14).
+      Joaquin''s words: adding new particles ''is not enough reason if we see a noticeable disadvantage''. State the mixed
+      case: what a QN win on one axis with a pID win on another means. Put H3 and the Daniel split in the axis list. Write
+      ''level'' as a number: the ratio''s distance from 1 against the max/min of (a)''s 3 seeds, plus a class bootstrap.
+
+      (12, HPO centre) ''lr window around trial_1262''s 3.65e-3 rescaled to 4264 steps'' gives no rule. Use rule 2''s lr*(t,D)
+      surface at (t, D), or the 4264-step 1x width-8 cell''s own HPs (fig:pidqn, the existing working point at this horizon,
+      D633).
+
+      (15, rate and readout) The 1.2 GPU-h per pretraining has no source. The batch is not set until critical_batch''s protocol
+      (D623) sets it, so the rate must come from a run at that batch and pool, or from the batch''s first jobs. The new flags
+      data.species_onehot and data.drop_properties make a new launch path. Add the D395 smoke: one GPU, about 50 steps, through
+      the sigma fit, scoring, plots and one fine-tune. It also shows the per-class readout file being written.
+
+      (18, inherited settings) ''listed in the config'' is not a list. The design must list every key that differs from the
+      named run''s config.yaml (trial_1262, or the 4264-step cell), each with its reason.
+
+      (14, disk) Not addressed: give disk per run and the shared memmap cache key for the 6 arms x 3 seeds plus fine-tunes,
+      against the site''s free disk.
+
+      (16, test events) State how each read''s events are sampled: training-class test pools default-sampled, held-out catalog-sampled,
+      HD4/HD5 MadEvent, H3, fine-tune targets.
+
+      (9/10) Target and batch are deferred to preproc_settle (D624) and critical_batch (D623). That is a legitimate wait,
+      but the design must name the concrete target, loss (HETEROSC or the Laplace arm D636 tests) and batch once they are
+      set, and be re-reviewed then.'
   step_waits:
     '2': step 1's ablation result (which encoding stays) and preproc_settle's adopted target (D624); shared runs with catalog_case
 - id: ft_edge
