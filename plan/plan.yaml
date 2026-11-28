@@ -56316,7 +56316,9 @@ entries:
     - parallelized; the ee->dd vs ee->bb distributions check)
   decisions:
   - D622
-  next: null
+  next:
+    2: '1 source fix: the generator stores MadLoop''s own finite part on every one-loop entry (scheme_shift_mass returns 0,
+      D111 for every pool); the old rule kept as stored_shift_mass for correcting pools already stored; tests'
   done_when: null
   notes_ref: null
   match: ladcheck_*
@@ -56477,6 +56479,12 @@ entries:
     start: '2026-11-28T19:55:33+00:00'
     at: '2026-11-28T19:55:33+00:00'
   step_waits: {}
+  step_why:
+    2:
+      feeds: no later generation adds delta=C_F(3 ln(s/m^2)+5)
+      if:
+      - 'tests pass: commit, go on to the inventory'
+      - 'a caller needs the old value at generation: it reads stored_shift_mass, fixed in that turn'
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
