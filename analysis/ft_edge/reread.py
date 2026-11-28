@@ -42,18 +42,20 @@ def candidates(rd, split):
     # the entry's pools and, for a load-time default-share mixture (mix_compose.py), its default_source's
     names = [p["name"] for p in procs] + [p.get("sampling", {}).get("default_source") for p in procs]
     dd = os.environ["DATA_DIR"]
-    return sorted({f for n in names if n for f in glob.glob(os.path.join(dd, "**", f"{n}_*{split}*.npy"),
+    return sorted({f for n in names if n for f in glob.glob(os.path.join(dd, "**", f"*{n}_*{split}*.npy"),
                                                                recursive=True)})
 
 
 def features(rows):
+    """sqrt(s_hat) and y_min = min over every pair of legs of |s_ij| / s_hat, s_ij = (p_i + p_j)^2 for two finals or two
+    incoming, (p_i - p_j)^2 for an incoming and a final (a 2->2's t and u: the forward region; 2->n: also the
+    soft and collinear ones)."""
     n = (rows.shape[1] - 1) // 5
     p, ids, m2 = split_pool(rows, n)
     mink = lambda a: a[..., 0] ** 2 - (a[..., 1:] ** 2).sum(-1)
     s = mink(p[:, 0] + p[:, 1])
-    fin = p[:, 2:]
-    ij = [(i, j) for i in range(n - 2) for j in range(i + 1, n - 2)]
-    sij = np.stack([mink(fin[:, i] + fin[:, j]) for i, j in ij], 1)
+    sij = np.stack([np.abs(mink(p[:, i] + (1 if (i < 2) == (j < 2) else -1) * p[:, j]))
+                    for i in range(n) for j in range(i + 1, n) if not (i == 0 and j == 1)], 1)
     return np.sqrt(np.maximum(s, 0)), (sij / s[:, None]).min(1), n - 2
 
 
@@ -73,8 +75,10 @@ def one(rd, split):
     # default-share row (the lhe pool's) does not matter
     sq, ym = np.full(len(t), np.nan), np.full(len(t), np.nan)
     hit = np.zeros(len(t), bool)
+    mom = {}
     for c in candidates(rd, split):
         a = np.load(c, mmap_mode="r")
+        rec.setdefault("candidates", []).append([c, list(a.shape)])
         if a.ndim != 2 or (a.shape[1] - 1) % 5:
             continue
         v = np.asarray(a[:, -1])
@@ -84,12 +88,17 @@ def one(rd, split):
         k = np.where(np.abs(vs[k - 1] - t) < np.abs(vs[k] - t), k - 1, k)   # the nearest value
         ok = ~hit & (np.abs(vs[k] / t - 1) < 1e-6)   # 1e-6: the saved truth may be float32
         if ok.any():
-            x, y, nf = features(np.asarray(a[o[k[ok]]]))
+            rows = np.asarray(a[o[k[ok]]])
+            x, y, nf = features(rows)
             sq[ok], ym[ok], hit[ok] = x, y, True
+            if len(t) <= 20000:   # the momenta too, for other regions at home (n legs x 4, float32)
+                mom.setdefault(rows.shape[1], np.full((len(t), rows.shape[1] - 1), np.nan, np.float32))[ok] = rows[:, :-1]
             rec.setdefault("pools", []).append([c, int(ok.sum())])
             rec["n_final"] = int(nf)
     rec["matched"] = int(hit.sum())
     arr["sqrts"], arr["ymin"] = sq.astype(np.float32), ym.astype(np.float32)
+    if len(mom) == 1:
+        arr["mom_ids"] = next(iter(mom.values()))
     b = io.BytesIO()
     np.savez_compressed(b, **arr)
     rec["arrays"] = base64.b64encode(b.getvalue()).decode()
