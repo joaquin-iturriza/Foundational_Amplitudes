@@ -2,10 +2,11 @@
 their |M|^2 differ by one to two orders of magnitude, whether the two pools hold the same phase-space points, and
 whether the stored target is what the generator says.
 
-collect: a CPU job on CC re-evaluates every event of each pool (train, val, test) with the MadLoop evaluator that
+job: a CPU job on CC re-evaluates every event of each pool (train, val, test) with the MadLoop evaluator that
 generated it (tools/nlo_virtual_pipeline.py born_of_pool: Born |M0|^2, the finite coefficient c0 = finite/(born
 alpha_s/2pi), the mass-scheme shift delta = C_F(3 ln(s/m^2) + 5), the target recomputed from them) and ships the
-per-event arrays home.
+per-event arrays to $SCRATCH/zz_ldc (it also leaves each pool's Born sidecar <pool>.born.npy(.json) beside it, which
+born_of_pool writes when every row reproduces, and builds the two standalones if absent).
 
 plot: (a) events matched across the two pools by their sqrt(s_hat) draw (one RNG stream, seed per role); (b) the
 ratio |M|^2_bb / |M|^2_dd per matched event against sqrt(s_hat) and cos(theta*); (c) c0 of each pool and the b's c0
@@ -13,7 +14,8 @@ against the massless-limit prediction c0_d + C_F(L^2 + L + 4 + pi^2/6), L = ln(s
 factor of the massive quark pair, Mitov and Moch hep-ph/0612149), with and without delta; (d) stored against
 recomputed.
 
-    python analysis/transfer/ladder_data_check.py collect   # CC CPU job -> data/ladder_data_check.npz
+    site submit ccin2p3 FA scripts/job_ladder_data_check.sh --item ladder_data_check   # CC CPU job: `job` below
+    python analysis/transfer/ladder_data_check.py fetch     # login-node reads of $SCRATCH/zz_ldc -> data/ladder_data_check.npz
     python analysis/transfer/ladder_data_check.py plot      # -> figs/ladder_data_check_*
 """
 import base64, io, json, os, sys
@@ -29,52 +31,76 @@ POOLS = {"ee_dd_nlo": "ee_dd", "ee_bb_nlo": "ee_bb"}     # pool name -> tools.nl
 MB = 4.7
 CF = 4.0 / 3.0
 
-REMOTE = r'''
-import base64, io, json, os, subprocess, sys
-import numpy as np
-import datagen
-out = {}
-for name, vkey in pools.items():
-    for role in ("train", "val", "test"):
-        # the exact files the recipes' runs read (datagen.dest_for_role: frozen val/test, train in the train cache)
-        f = os.path.join(datagen.dest_for_role(role), f"{name}_25-1000GeV_{role}_amplitudes.npy")
-        if not os.path.exists(f):
-            out[f] = {"summary": None, "err": "missing"}; continue
-        npz = os.path.join(os.environ["SCRATCH"], f"zz_probe_ldc_{name}_{role}.npz")
-        r = subprocess.run([sys.executable, "tools/nlo_virtual_pipeline.py", vkey, "--born-of", f, "--n", "100000000",
-                            "--out", npz], capture_output=True, text=True)
-        line = next((l for l in r.stdout.splitlines() if l.startswith("BORN_OF_POOL ")), None)
-        rec = {"summary": json.loads(line.split(" ", 1)[1]) if line else None,
-               "err": None if line else (r.stdout + r.stderr)[-1500:]}
-        if line:
-            z = np.load(npz); a = np.load(f)
-            p = a[:, :16].reshape(-1, 4, 4); q = p[:, 0] + p[:, 1]
-            sq = np.sqrt(q[:, 0] ** 2 - (q[:, 1:] ** 2).sum(1))
-            cos = (p[:, 2, 1:] * p[:, 0, 1:]).sum(1) / np.linalg.norm(p[:, 2, 1:], axis=1) / np.linalg.norm(p[:, 0, 1:], axis=1)
-            pt = np.linalg.norm(p[:, 2, 1:3], axis=1)
-            rel = np.abs(z["value"] - z["stored"]) / np.maximum(np.abs(z["stored"]), 1e-300)
-            buf = io.BytesIO()
-            np.savez_compressed(buf, sqrts=sq, cos=cos.astype(np.float32), pt=pt.astype(np.float32), rc_ok=z["rc_ok"],
-                                rel=rel.astype(np.float32),
-                                **{k: z[k].astype(np.float32) for k in ("born", "c0", "shift", "stored")})
-            rec["arrays"] = base64.b64encode(buf.getvalue()).decode()
-            os.remove(npz)
-        out[f] = rec
-print("LDC " + json.dumps(out))
-'''
+OUT = "zz_ldc"          # under $SCRATCH on CC: one compact npz per (pool, role) and summary.json
 
 
-def collect():
-    from common.readers import site_python
-    got = site_python(f"pools = {POOLS!r}\n" + REMOTE, [], "LDC", site="ccin2p3", timeout=3600)
-    have = {}
-    for f, rec in got.items():
-        print(f, rec["summary"] or rec["err"])
-        if rec.get("arrays"):
-            z = np.load(io.BytesIO(base64.b64decode(rec["arrays"])))
-            for k in z.files:
-                have[f"{os.path.basename(f)}/{k}"] = z[k]   # one file per (pool, role): the exact recipe paths
-    have["_summary"] = np.array(json.dumps({os.path.basename(f): dict(rec["summary"] or {}, path=f) for f, rec in got.items()}))
+def one_pool(name, role, outdir):
+    """born_of_pool over every row of one pool (its own subprocess: the MadLoop module is a per-process singleton);
+    writes <outdir>/<name>_<role>.npz with sqrt(s), cos theta*, pT, Born, c0, delta, stored, relative difference."""
+    import subprocess, time
+    import datagen
+    # the exact file the recipes' runs read (datagen.dest_for_role: frozen val/test, train in the train cache)
+    f = os.path.join(datagen.dest_for_role(role), f"{name}_25-1000GeV_{role}_amplitudes.npy")
+    if not os.path.exists(f):
+        return {"path": f, "error": "missing"}
+    raw = os.path.join(outdir, f"raw_{name}_{role}.npz")
+    t0 = time.time()
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "nlo_virtual_pipeline.py"), POOLS[name],
+                        "--born-of", f, "--n", "100000000", "--out", raw], capture_output=True, text=True)
+    line = next((l for l in r.stdout.splitlines() if l.startswith("BORN_OF_POOL ")), None)
+    if not line:
+        return {"path": f, "error": f"rc {r.returncode}: " + (r.stdout + r.stderr)[-1500:]}
+    s = dict(json.loads(line.split(" ", 1)[1]), path=f, wall_s=time.time() - t0)
+    z, a = np.load(raw), np.load(f)
+    sq, cos = kin(a[:, :16])
+    pt = np.linalg.norm(a[:, 9:11], axis=1)   # slot 2 (outgoing quark): E px py pz at columns 8-11
+    rel = np.abs(z["value"] - z["stored"]) / np.maximum(np.abs(z["stored"]), 1e-300)
+    np.savez_compressed(os.path.join(outdir, f"{name}_{role}.npz"), sqrts=sq, cos=cos.astype(np.float32),
+                        pt=pt.astype(np.float32), rc_ok=z["rc_ok"], rel=rel.astype(np.float32),
+                        **{k: z[k].astype(np.float32) for k in ("born", "c0", "shift", "stored")})
+    os.remove(raw)
+    return s
+
+
+def job():
+    """On CC (scripts/job_ladder_data_check.sh): build and certify both MadLoop standalones (datagen.ensure_backends,
+    in parallel: distinct directories), then re-evaluate the six pools concurrently, started 20 s apart (each start
+    rewrites its standalone's param card, restore_stale_card)."""
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+    import datagen
+    datagen.ensure_backends(list(POOLS), workers=2)
+    outdir = os.path.join(os.environ["SCRATCH"], OUT)
+    os.makedirs(outdir, exist_ok=True)
+    jobs = [(n, r) for n in POOLS for r in ("train", "val", "test")]
+    with ThreadPoolExecutor(len(jobs)) as ex:
+        futs = []
+        for n, r in jobs:
+            futs.append(((n, r), ex.submit(one_pool, n, r, outdir)))
+            time.sleep(20)
+        res = {f"{n}_{r}": fu.result() for (n, r), fu in futs}
+    json.dump(res, open(os.path.join(outdir, "summary.json"), "w"), indent=1)
+    for k, v in res.items():
+        print(k, json.dumps(v), flush=True)
+    print("LDC_DONE", flush=True)
+
+
+def fetch():
+    """Home: each npz and the summary read from CC's $SCRATCH/zz_ldc by a login-node read (base64), into NPZ."""
+    import base64, subprocess
+    def read(fn):
+        r = subprocess.run(["site", "run", "ccin2p3", "FA", "--", f"base64 -w0 $SCRATCH/{OUT}/{fn}; echo; echo LDC_END"],
+                           capture_output=True, text=True, timeout=300)
+        lines = r.stdout.splitlines()
+        return base64.b64decode(lines[lines.index("LDC_END") - 1])
+    summ = json.loads(read("summary.json"))
+    have = {"_summary": np.array(json.dumps({os.path.basename(v["path"]): v for v in summ.values()}))}
+    for k, v in summ.items():
+        print(k, v.get("error") or {x: v[x] for x in ("n_rows", "n_unusable", "max_rel", "n_rel_above_1e-6", "wall_s")})
+        if "error" not in v:
+            z = np.load(io.BytesIO(read(f"{k}.npz")))
+            for x in z.files:
+                have[f"{os.path.basename(v['path'])}/{x}"] = z[x]
     os.makedirs(os.path.dirname(NPZ), exist_ok=True)
     np.savez_compressed(NPZ, **have)
 
@@ -198,4 +224,4 @@ def plot_c0(P, ps, figs):
 
 
 if __name__ == "__main__":
-    {"collect": collect, "plot": plot}[sys.argv[1]]()
+    {"job": job, "fetch": fetch, "plot": plot}[sys.argv[1]]()
