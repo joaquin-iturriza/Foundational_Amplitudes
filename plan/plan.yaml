@@ -57254,7 +57254,7 @@ entries:
       - 'MadLoop numerical: keep the stored values and record the precision'
   owner:
     agent: ae90382808ab8ecc6
-    state: working
+    state: closed
     since: '2026-11-28T19:32:43+00:00'
     state_at: '2026-11-28T20:40:59.287000+00:00'
     context: 296990
@@ -57549,6 +57549,27 @@ entries:
       u u~ -> Z Z 0.51 (0.64-2.0x, unresolved); e+e- -> Z Z EW 3.5 (0.12-0.30x: the target is the cheaper). So the premise
       of D628 holds only against the one cheap pool with no loop shape. Defect: ee_dd_ew_nlo''s stored V reproduces only to
       median 3.4e-6, max 5.8% (89% of rows above 1e-6), so no Born sidecar was written for it.'
+  handoff:
+    state: 'Step 1 (CPU) done: FA-ccin2p3-29a954c0 re-read every row of the ladder one-loop pools and generated a new certified
+      e+e- -> Z Z EW one-loop probe (500 events); finding recorded, figure analysis/loop_transfer_uudd/figs/vb_cost.png (vb_cost_fig.py
+      @a87604e7e). Open question to Joaquin (plan ask): which loop of the cheap processes (EW with shape but not cheaper per
+      point, QCD e+e- -> d d~ cheap but constant, or both). Step 1 (GPU transfer design) waits on that answer, D623 (critical_batch
+      protocol) and preproc_settle''s target; step 2 (storyline figure) waits on D623/preproc_settle; step 3 (ee_dd_ew_nlo
+      does not reproduce: median 3.4e-6, max 5.8%, likely the D145 width alignment; relabel with label_events) waits on the
+      answer. repo-reviewer a19d018fbff10331e re-checking the units fix a87604e7e.'
+    decisions: 'Joaquin''s: D628 (target u u~ -> d d~, cheap e+e- -> d d~ and e+e- -> Z Z), D613/D614/D636 (measures), D623
+      (critical batch first), D633 (HPO around working points, seeds). Mine: e+e- -> Z Z taken at its EW one loop (no QCD
+      loop exists; tool extended per CLAUDE.md, not cut); u u~ -> Z Z kept as the QCD analogue in rung 9, read on c0 with
+      the old generator''s mass-scheme shift out; cost compared per MadLoop point on one node, ratios with the role-to-role
+      spread; plotted quantity is the coupling-stripped coefficient c (not alpha_s(sqrt s)-weighted, to keep running out of
+      the loop shape).'
+    ruled_out: 'Three earlier step-1 designs (dead ends: EW pools without outcome, unsourced cost bar, two dependent jobs).'
+    running: none (repo-reviewer re-check of a87604e7e only)
+    files: analysis/loop_transfer_uudd/vb_cost.py, analysis/loop_transfer_uudd/vb_cost_fig.py, analysis/loop_transfer_uudd/data/vb_cost.json,
+      analysis/loop_transfer_uudd/figs/vb_cost.png, scripts/job_vob_born.sh (VOB_SPECS, VOB_PROBE), tools/nlo_virtual_pipeline.py
+      (ee_ZZ_ew, sec_per_event), mg5_pipeline_final.py (ee_ZZ_ew_nlo); on CC $SCRATCH/zz_vob_born_65070729 (npz, probe pool
+      and sidecar), Born sidecars beside uubar_ddbar_nlo, ee_dd_nlo, uubar_ZZ_nlo pools
+    written: '2026-11-28T20:43:29+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
