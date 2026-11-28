@@ -50,6 +50,12 @@ def entries(path):
     return d["processes"] if isinstance(d, dict) else d
 
 
+def no_train(e):
+    """A recipe entry read without its train pool (none is kept on CC): the probe's own target statistics come from
+    its val pool instead (rebuild_run.stand_in_role), which q and mse_logm2_real do not depend on."""
+    return {**e, "n_train": 0}
+
+
 def recipes(out):
     r = os.path.join(out, "recipes"); os.makedirs(r, exist_ok=True)
     pool = {}
@@ -61,12 +67,12 @@ def recipes(out):
     for arm, (_, prs, train, _) in ARMS.items():
         names = sorted({x for p in prs for x in p})
         for e in [pool[n] for n in names]:
-            f = os.path.join(r, e["name"] + ".yaml")
-            if not os.path.exists(f):
-                yaml.safe_dump({"processes": [e]}, open(f, "w"))
+            yaml.safe_dump({"processes": [no_train(e)]}, open(os.path.join(r, e["name"] + ".yaml"), "w"))
         open(os.path.join(r, arm + ".own"), "w").write(" ".join(os.path.join(r, n + ".yaml") for n in names))
         open(os.path.join(r, arm + ".at"), "w").write(" ".join(f"{n}_at_{h}" for h, n in prs if f"{n}_at_{h}" in ok))
-        open(os.path.join(r, arm + ".train"), "w").write(os.path.join(ROOT, train))   # one build of the whole list
+        f = os.path.join(r, arm + "_train.yaml")                                      # one build of the whole list
+        yaml.safe_dump({"processes": [no_train(e) for e in entries(train)]}, open(f, "w"))
+        open(os.path.join(r, arm + ".train"), "w").write(f)
     print(f"recipes: {len(os.listdir(r))} files; pairs built {sorted(ok)}")
 
 

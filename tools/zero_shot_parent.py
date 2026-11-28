@@ -190,7 +190,11 @@ def _read(recipe):
     try:
         exp = _build(cfg, None, None, None)          # init_model loads the parent's weights, as a fine-tune does
     except Exception as e:                            # a missing pool or sidecar on this site: listed, not dropped
-        print("ZERO_SHOT " + json.dumps({"recipe": recipe, "parent": parent, "error": repr(e)[:300]}), flush=True)
+        import traceback   # an OSError's repr drops its filename: name it and the raising frame
+        where = traceback.extract_tb(e.__traceback__)[-1]
+        print("ZERO_SHOT " + json.dumps({"recipe": recipe, "parent": parent, "error": repr(e)[:300],
+                                         "filename": getattr(e, "filename", None),
+                                         "at": f"{where.filename}:{where.lineno} {where.name}"}), flush=True)
         return
     stages["build"] = time.perf_counter() - _t0; _t = time.perf_counter()
     if a.layer_means == "process":

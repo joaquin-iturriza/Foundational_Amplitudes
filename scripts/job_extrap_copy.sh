@@ -21,7 +21,9 @@ OUT="$SCRATCH/zz_extrap_explain"; mkdir -p "$OUT/recipes"
 LAP="$PROJECT_DIR/evaluate_daniels_catalog/model/lap_pe.json"
 export ZS_WORKERS="${ZS_WORKERS:-6}"
 CC=analysis/extrap_explain/copy_collect.py
-zs() { python tools/zero_shot_parent.py --parent "$(python $CC parent "$ARM")" --lap-pe "$LAP" "$@"; }
+# a read that errors (zero_shot_parent prints it and goes on) fails the stage
+zs() { python tools/zero_shot_parent.py --parent "$(python $CC parent "$ARM")" --lap-pe "$LAP" "$@" | tee "$OUT/zs_${STAGE}_$ARM.out"
+       ! grep -q '^ZERO_SHOT .*"error"' "$OUT/zs_${STAGE}_$ARM.out"; }
 case "$STAGE" in
 smoke)
     df -h "$SCRATCH" | tail -1
