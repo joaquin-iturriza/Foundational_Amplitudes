@@ -58157,6 +58157,25 @@ entries:
     sources: 'C = 1: the no-preference point of the comparison D632 asks (''is it just mimicking a close example?''); the
       interval: the 2000 events'' bootstrap spread (measured noise); separability gate: H''s own zero-shot shape error var(q
       - t_H) measured in the same read (measured noise)'
+    fix_at: '2026-11-28T20:12:56+00:00'
+    fix: '(4, the separability gate rejects the copy it tests) The gate ''var(t_H - t_N@H) > var(q - t_H)'' (analysis/extrap_explain/copy_test.py
+      line 91) uses the held-out prediction''s own error. If the network copies the neighbour (q close to t_N@H), var(q -
+      t_H) is close to var(t_N@H - t_H), and with any noise it is larger, so a copying pair fails the gate and is reported
+      as ''not separable''. The gate removes exactly the YES cases, so the outcome leans toward NO or ''not separable'' whatever
+      the network does. My earlier reasons offered this quantity as one option; it is the wrong one. Fix: gate on a noise
+      level that does not depend on q_H: the network''s in-distribution shape error on the trained neighbour, var(q_N - t_N)
+      on N''s own pool (0.009 for u u~ -> t t~ H under DlessInOrd, from the stored read), or the event-bootstrap width of
+      var(t_H - t_N@H); for example, separable when var(t_H - t_N@H) is well above that in-distribution error, the factor
+      sourced from the measured number. Change copy_test.py and the design''s check, outcome and sources to match. (4, the
+      conditioning outcome has no criterion) ''C and b of DlessIn vs DlessInNoDiag, pid vs qn, notop vs DlessInOrd, single
+      seed'' gives no reading of whether a conditioning changes the behaviour, so any result fits it. Fix: state it before
+      the run, e.g. a conditioning changes the behaviour when the two arms land on opposite sides (YES in one and NO in the
+      other, each by its own interval), or when their C intervals do not overlap; otherwise level at one seed; single seed
+      said wherever shown. Everything else of my earlier FIX is addressed: the dry-run stage (commit 7a043459f), parallel
+      stages, the single-seed statement with seed twins as a question to Joaquin after D623, DlessInOrd named as a target
+      change and used as the no-top twin''s control, the pid/qn pair added with its hold-out checked in the smoke, extra legs
+      and the reverse direction named as later steps, the prior completed, trial 1262 on Daniel''s pools dropped. Minor: copy_test.py''s
+      ARM_NAMES lacks v4_pid and v4_qn (legend names).'
   step_waits:
     '1': the design reviewer (copy-test CPU read design recorded 2026-11-28T19:59)
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
