@@ -61,8 +61,8 @@ def asym_log(P, pdg, cfg, physics):
     logD, on, _ = _asym_terms(p, ptr, N, cas, heavy, None)
     if not bool(on.any()):
         return None
-    return torch.logsumexp(torch.where(on, logD, torch.full_like(logD, -torch.inf)), 1).clamp(min=-1e300).nan_to_num(
-        neginf=0.0).numpy()
+    lse = torch.logsumexp(torch.where(on, logD, torch.full_like(logD, -torch.inf)), 1)
+    return torch.where(on.any(1), lse, torch.zeros_like(lse)).numpy()   # an event with no term keeps F = 0
 
 
 def one(args):
