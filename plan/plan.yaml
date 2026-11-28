@@ -59802,3 +59802,12 @@ entries:
       takes xformers only when CUDA is present (dense block mask otherwise); zero_shot_parent caps the CPU eval batch at 256
       (the dense mask is tokens^2); --layer-means process keeps the parent''s target stats (it reads tokens only). Dry run
       resubmitted as FA-ccin2p3-b40f1d6d.'
+  - at: '2026-11-28T23:12:29+00:00'
+    text: 'Dry run FA-ccin2p3-b40f1d6d: the single-process CPU reads now work. DlessInOrd on g g -> t t~ H gives mse_after_offset
+      0.385 and on u u~ -> t t~ H 0.00906, the stored GPU shape errors 0.385 and 0.009; the per-event rms comparison is in
+      collect, which has not run yet. Two defects were found and fixed at 03d4a3ec2. (1) The u u~ -> t t~ H read ''at g g
+      -> t t~ H events'' returned the own read''s numbers exactly (mse 0.009410691723726302 both): frozen pools are found
+      through AMP_FROZEN_DIR/WORK, not DATA_DIR, so it read N''s own pool. The job now sets AMP_FROZEN_DIR, and collect asserts
+      every N@H read''s pool lies in data_<N>_at_<H>. (2) The 1352-process read refused the parent''s frozen stats (table
+      orders source against the diagrams default); zero_shot_parent now takes the parent''s recorded or inferred source (both
+      agree on these catalogs: 0 of 1352 differ). Time: 3 reads of 2000 events 237 s on 8 CPUs. Dry run resubmitted as FA-ccin2p3-ff368030.'
