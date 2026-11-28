@@ -254,7 +254,7 @@ def _asym_terms(p, ptr, n, cas, heavy, loops, sud_single=None):
     return tuple(torch.cat(x, dim=d) for x, d in zip(zip(*parts), (1, 1, 0)))
 
 
-def _asym_mu(mu_raw, alpha, ptr, n, logD, on, members, sd, out=None):
+def _asym_mu(mu_raw, alpha, ptr, n, logD, on, members, sd, out=None, logF=None):
     """(B,) the standardized mu of model.input_asym_factor: log|M|^2 = log A(x) + g(x) with
     A = sum_t exp(c_t) D_t, c_t = sd * mean over the term's legs of alpha_i (per-particle readout), and
     g = log(1 + exp(r)/A), r = sd * mu_raw (the pooled readout), both readouts bounded by +-_ASYM_BOUND (tanh), so g is
@@ -263,6 +263,10 @@ def _asym_mu(mu_raw, alpha, ptr, n, logD, on, members, sd, out=None):
     arXiv:2107.06625). In target units: mu = (log|M|^2 - mean)/sd; the bulk level `mean` cancels into the readouts.
     mu_raw (B,), alpha (N_total,) the raw readouts; logD, on, members from _asym_terms; sd the target's std (nats).
     out (2,): (shift, std) of the output, mu = (logsumexp + shift)/std, std nan = sd: a fine-tune under
+    logF (B,) | None: model.input_asym_regular_target=emission, the target is log(|M|^2 F) with F the data's per-event
+    factor (emission scales, coupling orders, propagators; experiment.all_amp_factor, centred on its train mean), so
+    each singular term is multiplied by the same F: log(|M|^2 F) = log(sum_t exp(c_t) D_t F + exp(r)), the regular
+    part exp(r) in the factor's units (preproc_settle step 4). With D_t off it is the factor's target, in a limit A's.
     fine_tune.target_stats=own keeps the parent's sd as the readouts' unit and maps only these
     (BaseExperiment._map_head_to_own_stats; held-out qqg fine-tunes before it had their slopes scaled by s_own/s_parent)."""
     B_ = _ASYM_BOUND
@@ -274,6 +278,8 @@ def _asym_mu(mu_raw, alpha, ptr, n, logD, on, members, sd, out=None):
     mem = torch.where(members < 0, torch.full_like(members, n), members)
     cbar = al[:, mem].sum(-1) / (members >= 0).sum(-1).to(torch.float64)        # (B, T)
     sd = sd.to(torch.float64)
+    if logF is not None:
+        logD = logD + logF.to(torch.float64)[:, None]
     terms = torch.where(on, sd * cbar + logD, torch.full_like(logD, -torch.inf))
     reg = sd * B_ * torch.tanh(mu_raw.to(torch.float64) / B_)
     lse = torch.logsumexp(torch.cat([reg[:, None], terms], 1), 1)
@@ -457,7 +463,8 @@ class AmplitudeLLoCaWrapper(nn.Module):
                  input_pair_threshold: bool = False, input_scalars_only: bool = False,
                  input_route_off: str = "", input_log_skip: int = 0, input_log_skip_linear: bool = False,
                  input_div_form: bool = False, input_asym_factor: bool = False,
-                 input_asym_sudakov_single: bool = False, input_soft_massless_only: bool = False,
+                 input_asym_sudakov_single: bool = False, input_asym_regular_target: str = "none",
+                 input_soft_massless_only: bool = False,
                  input_soft_x0: float = 1.0, input_soft_gate: float = 0.0, input_soft_skip_neutrinos: bool = False):
         super().__init__()
         self.net = net
@@ -498,6 +505,12 @@ class AmplitudeLLoCaWrapper(nn.Module):
         # input_asym_sudakov_single: the Sudakov single log beside the double log, kappa = log of their ratio (_asym_terms)
         assert not input_asym_sudakov_single or self.input_asym_factor, "input_asym_sudakov_single needs input_asym_factor"
         self.asym_kappa = nn.Parameter(torch.zeros(1)) if input_asym_sudakov_single else None
+        # input_asym_regular_target=emission: the target carries the data factor F, its log the last order column (_asym_mu)
+        assert input_asym_regular_target in ("none", "emission"), input_asym_regular_target
+        assert input_asym_regular_target == "none" or self.input_asym_factor, "input_asym_regular_target needs input_asym_factor"
+        self.asym_target_factor = input_asym_regular_target == "emission"
+        if self.asym_target_factor:   # the train mean of log F (experiment.init_model), kept by a fine-tune with the coefficients
+            self.register_buffer("asym_logF0", torch.zeros((), dtype=torch.float64))
         if self.input_log_skip:
             assert self.input_pair_logs, "model.input_log_skip needs model.input_pair_logs (the event multiplicity)"
             self.log_skip_head = nn.Linear(d_particle_hidden, 2 * self.input_log_skip + 2)
@@ -1178,6 +1191,9 @@ class AmplitudeLLoCaWrapper(nn.Module):
                                 GPU→CPU sync (see build_block_diagonal_bias).
         """
         ev_lrs = None
+        ev_logF = None
+        if getattr(self, "asym_target_factor", False):   # appended last, after any dimensionless column
+            ev_logF, order_labels = order_labels[:, -1].to(torch.float64) - self.asym_logF0, order_labels[:, :-1]
         assert not (self.input_log_skip and self.use_pids), "model.input_log_skip reads the property encoding"
         assert not (self.input_asym_factor and self.use_pids), "model.input_asym_factor reads the property table"
         loops = order_labels[:, 0] if order_labels is not None else None     # L_QCD of the target (experiment._order_row)
@@ -1297,7 +1313,7 @@ class AmplitudeLLoCaWrapper(nn.Module):
             n = int(max(seq_lens)) if seq_lens is not None else int(cnt.max())
             logD, on, mem = _asym_terms(fourmomenta, ptr, n, G[particle_type_indices, 7],
                                         G[particle_type_indices, 2] >= 0, loops, self.asym_kappa)
-            mu = _asym_mu(pooled[:, 0], alpha, ptr, n, logD, on, mem, self.asym_sd, self.asym_out)
+            mu = _asym_mu(pooled[:, 0], alpha, ptr, n, logD, on, mem, self.asym_sd, self.asym_out, ev_logF)
             pooled = torch.cat([mu[:, None].to(pooled.dtype), pooled[:, 1:]], dim=-1)
 
         # HETEROSC + sigma_after_pool: the net handed us a RAW per-particle sigma logit, so the
