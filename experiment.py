@@ -97,6 +97,16 @@ def catalog_cfg_for_dataset(name):
     return mg.PROCESSES[keys[0]] if keys and "nfinal" in mg.PROCESSES[keys[0]] else None
 
 
+def iden_log(pdg):
+    """log of MadGraph's IDEN for a process of PDG ids `pdg` (beams first): initial spin x colour states times prod n!
+    over identical final particles (AmplitudeExperiment._iden_log, data.target_physics_iden)."""
+    import math
+    from collections import Counter
+    spin = lambda p: 3 if abs(p) in (23, 24) else (1 if abs(p) == 25 else 2)
+    col = lambda p: 8 if p == 21 else (3 if 1 <= abs(p) <= 6 else 1)
+    return sum(math.log(spin(p) * col(p)) for p in pdg[:2]) + sum(math.lgamma(c + 1) for c in Counter(pdg[2:]).values())
+
+
 def recipe_process_cfg(spec):
     """The PROCESSES entry a recipe spec's pool was generated from (its own name once register_recipe_processes has
     registered a physics scan, else its base), for the encoding's species (particle_ids.species_pdgs); None if unknown."""
@@ -1670,7 +1680,7 @@ class AmplitudeExperiment(BaseExperiment):
                                ("target_physics_hybrid", False), ("target_physics_hybrid_blend", 0.0),
                                ("target_physics_s0", 289.0),
                                ("target_physics_dim_ref", "shat"), ("target_physics_couplings", None),
-                               ("target_physics_alpha_inv", 132.507)):
+                               ("target_physics_alpha_inv", 132.507), ("target_physics_iden", False)):
                     # stats written before the key were fitted at its default
                     _a, _b = stats.get(_k, _d), self.cfg.data.get(_k, _d)
                     _same = (abs(float(_a) - float(_b)) < 1e-9 * max(1.0, abs(float(_a)))
@@ -2440,6 +2450,8 @@ class AmplitudeExperiment(BaseExperiment):
                                     bool(d_.get("target_physics_dim_only", False)),
                                     str(d_.get("target_physics_dim_ref", "shat")),
                                     bool(d_.get("target_physics_orders", False))]
+                            assert not bool(d_.get("target_physics_iden", False)), \
+                                "data.level_file with data.target_physics_iden: the level files do not record it"
                             assert lt is not None and [lt[0], lt[3], lt[4], lt[8]] == want, \
                                 f"data.level_file {lp}: levels of target {lt}, the run's factor is {want}"
                         else:
@@ -2733,7 +2745,7 @@ class AmplitudeExperiment(BaseExperiment):
             # where the minimising pair changes (2026-10-24, analysis/catalog_daniel/shape_learn.py)
             soft = float(self.cfg.data.get("target_physics_qperp_tau", 0.3)) if str(ref) == "qperp_soft" else None
             ldim = qperp_logs(mom_phys, soft=soft) - (mom_phys.shape[1] - 4) * self._phys_ls0
-            return ldim - (lord + self._phys_logc[name])
+            return ldim - (lord + self._phys_logc[name]) + self._iden_log(name)
         # data.target_physics_hybrid (D129, the user 2026-10-25): the s_hat target plus the process's constant c_p
         # (_physics_hybrid_cp, fitted on its own momenta in init_data before any factor is applied)
         lcp = 0.0
@@ -2752,7 +2764,20 @@ class AmplitudeExperiment(BaseExperiment):
                 from physics_scales import hybrid_blend
                 lcp = lcp + hybrid_blend(mom_phys, self._phys_cp[name], _lam)
         # the eikonal factors carry mass dimension -2 each, so the dimension factor's power grows by one per factor
-        return -((4 - mom_phys.shape[1] + n_eik) * (lref - self._phys_ls0) + leik + lord + self._phys_logc[name]) + lcp
+        return -((4 - mom_phys.shape[1] + n_eik) * (lref - self._phys_ls0) + leik + lord + self._phys_logc[name]) + lcp + self._iden_log(name)
+
+    def _iden_log(self, name):
+        """data.target_physics_iden (preproc_settle, D626): log of MadGraph's IDEN of `name`, the number of initial
+        spin-colour states times prod n! over identical final particles, which |M|^2 carries as 1/IDEN: the factor
+        multiplies it back, so the target is the spin-colour sum without the identical-particle factor. A
+        per-process constant, exact; 0 when the option is off. Beams: 2 states for a fermion, gluon or photon, 3 for
+        a W or Z, times 3 for a quark, 8 for a gluon."""
+        if not bool(self.cfg.data.get("target_physics_iden", False)):
+            return 0.0
+        import mg5_pipeline_final as mg
+        pc = mg.PROCESSES.get(name) or mg.PROCESSES.get((getattr(self, "_recipe_base_by_name", {}) or {}).get(name, ""))
+        assert pc is not None, f"data.target_physics_iden: no process entry for {name}"
+        return iden_log([int(p) for p in pc["pdg_ids"]])
 
     @staticmethod
     def _physics_hybrid_cp(mom_phys):
@@ -2975,6 +3000,7 @@ class AmplitudeExperiment(BaseExperiment):
                 "target_physics_hybrid_cp": getattr(self, "_phys_cp", None) or None,
                 "target_physics_hybrid_blend": float(self.cfg.data.get("target_physics_hybrid_blend", 0.0)),
                 "target_physics_alpha_inv": float(self.cfg.data.get("target_physics_alpha_inv", 132.507)),
+                "target_physics_iden": bool(self.cfg.data.get("target_physics_iden", False)),
                 "dimensionless_inputs": bool(self.cfg.data.get("dimensionless_inputs", False)),
                 "dimless_mass_stats": getattr(self, "_dimless_mass_stats", None),
                 "target_physics_dim_ref": str(self.cfg.data.get("target_physics_dim_ref", "shat")),
