@@ -56769,7 +56769,31 @@ entries:
     - analysis/preproc_settle/data/factor_variance_summary.json
     - analysis/preproc_settle/factor_variance.py
   dead_ends: []
-  asks: []
+  asks:
+  - ask: 'GPU budget: 1,630 GPU-h (full) or 384-961 GPU-h (smaller) above 30 with no decision covering it. Joaquin, which
+      design of the preprocessing test runs once the critical batch protocol is final (D623)? Full: 10 target arms, an 8-trial
+      search per arm and setting, 3 seeds, 954 runs, about 44 h. Smaller: 6 arms at the existing working-point HPs (search
+      only where an arm loses there), 3 seeds, one fine-tune size, 231 runs, about 10-20 h; the constants, Breit-Wigner and
+      Born-ratio factors are then tested only inside the dumbest target. Both cover the four axes (analysis/preproc_settle/cost_model.py
+      @8486d7681).'
+    at: '2026-11-28T21:00:32+00:00'
+    searched: 'CLAUDE.md GPU budget (above 100 GPU-h needs his go) and scope rule (fewer arms, trials, sizes are his call);
+      site decisions --project FA D623-D638: D624-D626 approve the test and name no cost, D633 asks HPOs around working points
+      with multiple seeds. Joaquin''s messages sharing terms, read: 2026-11-28T19:09 (the meeting notes: asks for the test,
+      no compute), 2026-11-28T19:24 (B_crit reliability and the winner measure), 2026-11-20T02:29 (seeds of the best trial
+      in another study, no budget here), 2026-11-06T19:52 (warm-start lr, another study), 2026-11-27T13:21 (train t t~ g,
+      asymptotic factor vs emission scales: an earlier step, no cost), 2026-11-25T11:59 (rescale only where it helps: covered
+      by the compartmentalised arm), 2026-11-14T04:31 (a SciPost template), 2026-11-16T20:00 (a writing-style skill), 2026-11-13T06:45
+      and 2026-11-13T15:39 (resampling in a section, an upload), 2026-11-10T02:08 and 2026-10-14T16:48 (uploads), 2026-11-03T09:01
+      and 2026-10-27T02:14 (slide corrections), 2026-11-12T01:19 (results of another study), 2026-10-09T00:15 (synthetic-data
+      conventions), 2026-10-04T15:33 (another protocol''s trials), 2026-10-30T02:55 (file naming), 2026-11-17T04:16 and 2026-11-17T03:17
+      (weekly-deck figure comments), 2026-10-05T04:33 (equal processes), 2026-09-30T02:14 and 2026-09-30T03:20 (arm splitting,
+      cell units), 2026-10-06T00:17 (the transfer study''s plan), 2026-11-25T01:10 (job time limits): none approves this cost
+      or picks a design'
+    blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds; the readout tool keeps moving
+    blocks_steps: &id007
+    - 2
+    - 8
   step_why:
     2:
       feeds: the adopted preprocessing (D624, D625)
@@ -57177,6 +57201,27 @@ entries:
     files: analysis/preproc_settle/factor_variance.py, analysis/preproc_settle/data/factor_variance_summary.json, analysis/preproc_settle/data/factor_variance_lines.txt.gz,
       worktrees/wt-laplace, worktrees/wt-iden, scratchpad design texts /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/design/
     written: '2026-11-28T20:16:52+00:00'
+  ask: 'GPU budget: 1,630 GPU-h (full) or 384-961 GPU-h (smaller) above 30 with no decision covering it. Joaquin, which design
+    of the preprocessing test runs once the critical batch protocol is final (D623)? Full: 10 target arms, an 8-trial search
+    per arm and setting, 3 seeds, 954 runs, about 44 h. Smaller: 6 arms at the existing working-point HPs (search only where
+    an arm loses there), 3 seeds, one fine-tune size, 231 runs, about 10-20 h; the constants, Breit-Wigner and Born-ratio
+    factors are then tested only inside the dumbest target. Both cover the four axes (analysis/preproc_settle/cost_model.py
+    @8486d7681).'
+  waiting_since: '2026-11-28T21:00:32+00:00'
+  searched: 'CLAUDE.md GPU budget (above 100 GPU-h needs his go) and scope rule (fewer arms, trials, sizes are his call);
+    site decisions --project FA D623-D638: D624-D626 approve the test and name no cost, D633 asks HPOs around working points
+    with multiple seeds. Joaquin''s messages sharing terms, read: 2026-11-28T19:09 (the meeting notes: asks for the test,
+    no compute), 2026-11-28T19:24 (B_crit reliability and the winner measure), 2026-11-20T02:29 (seeds of the best trial in
+    another study, no budget here), 2026-11-06T19:52 (warm-start lr, another study), 2026-11-27T13:21 (train t t~ g, asymptotic
+    factor vs emission scales: an earlier step, no cost), 2026-11-25T11:59 (rescale only where it helps: covered by the compartmentalised
+    arm), 2026-11-14T04:31 (a SciPost template), 2026-11-16T20:00 (a writing-style skill), 2026-11-13T06:45 and 2026-11-13T15:39
+    (resampling in a section, an upload), 2026-11-10T02:08 and 2026-10-14T16:48 (uploads), 2026-11-03T09:01 and 2026-10-27T02:14
+    (slide corrections), 2026-11-12T01:19 (results of another study), 2026-10-09T00:15 (synthetic-data conventions), 2026-10-04T15:33
+    (another protocol''s trials), 2026-10-30T02:55 (file naming), 2026-11-17T04:16 and 2026-11-17T03:17 (weekly-deck figure
+    comments), 2026-10-05T04:33 (equal processes), 2026-09-30T02:14 and 2026-09-30T03:20 (arm splitting, cell units), 2026-10-06T00:17
+    (the transfer study''s plan), 2026-11-25T01:10 (job time limits): none approves this cost or picks a design'
+  blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds; the readout tool keeps moving
+  blocks_steps: *id007
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
@@ -57694,7 +57739,7 @@ entries:
       2026-10-09T03:51, 2026-11-12T01:19, 2026-10-05T21:17 (other studies, drafts, slides, clusters, tooling): none settles
       either'
     blocks: the generation in our conventions (step 1) and the batch (step 2)
-    blocks_steps: &id007
+    blocks_steps: &id008
     - 1
     - 2
   owner:
@@ -57853,7 +57898,7 @@ entries:
     2026-11-07T17:03, 2026-11-11T03:32, 2026-10-31T03:39, 2026-11-11T02:02, 2026-11-12T03:19, 2026-10-12T15:31, 2026-10-09T03:51,
     2026-11-12T01:19, 2026-10-05T21:17 (other studies, drafts, slides, clusters, tooling): none settles either'
   blocks: the generation in our conventions (step 1) and the batch (step 2)
-  blocks_steps: *id007
+  blocks_steps: *id008
   step_waits:
     '2': preproc_settle's target choice and critical_batch's finalized protocol (D623, D624), and Joaquin's answer
 - id: qn_embedding
