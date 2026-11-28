@@ -56158,3 +56158,43 @@ entries:
     paths: []
   dead_ends: []
   asks: []
+- id: qn_embedding
+  title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
+  question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
+    (sec:optrecap par. Particle encoding, Def. def:enc, Tab. tab:enc), which particles does it tell apart that no other entry
+    does, given the preprocessing (does dividing by the coupling constants make the charge redundant? does the dimensionless
+    mass column carry the top's three catalog masses?), and does removing it change the error (ablation, D630)? With the redundant
+    entries removed, does the quantum-number embedding beat one-hot pIDs inside the Standard Model, where every particle is
+    seen (training classes, held-out classes, interpolation on Daniel's split, extrapolation to more legs and loops, fine-tuning),
+    at searched HPs with several seeds (D633)? Unseen particles only as BSM (SUSY-like), never by holding out an SM particle
+    (D634).
+  status: running
+  quotes:
+  - said_at: '2026-11-28T19:09:37.356000+00:00'
+    text: They want the quantum numbers embedding very well explained, every number there should earn it's place, with a very
+      clear reason as to why they are there, which particles they differentiate from each other, and if they don't do anything,
+      then they go, keep in mind if any of the preprocessing we are doing, like for example dividing by the coupling constants,
+      does that make charge irrelevant?
+    decision: D630
+    covers:
+    - qn_embedding (every quantum number justified or removed; shown inside the SM against pIDs)
+  decisions:
+  - D630
+  next: 'CPU first: the table of each entry''s values over the 21 species (particle_ids.py) with, per entry, the pairs of
+    particles only it separates; which entries the target''s preprocessing makes redundant (coupling orders and coupling division
+    in the emission-scale target: charge, T3; colour factors: C2(R) given the colour rep.); a list of removals with their
+    reason. Then the ablation design (full QN, QN minus each redundant group, pIDs, pIDs + mass column) on the catalog_v4
+    canonical short pretraining, DyHPO around the working point, 3 seeds, scored on training classes, held-out classes, HD4/HD5,
+    H3 (the top at 50/300/600 GeV) and small-D fine-tunes; shares arms with catalog_case. Prior: fig:pidqn (2026-11-12, one
+    seed each): pIDs lower on training classes (R = MSE_pid/MSE_qn 0.80 on pp, 0.86 on e+e-), level on held-out (0.92 [0.85,1.01]),
+    worse only on the multi-mass top H3 (1.14); par. ''The encoding does not tell d from s or u from c'' (sec:catv2-census);
+    optimizations_recap''s pID-vs-QN rerun; nonsm (held, D66) for the BSM test.'
+  done_when: null
+  notes_ref: null
+  match: qnemb_*
+  evidence:
+    runs: []
+    commit: null
+    paths: []
+  dead_ends: []
+  asks: []
