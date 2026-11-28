@@ -54,6 +54,10 @@ def build(run_dir, out_dir, seed=None, tf32=None):
     for f in ("data_stats.json", "particle_tokenizer.json"):
         shutil.copy(os.path.join(run_dir, f), os.path.join(out_dir, f))
     torch.set_default_dtype(torch.float32)
+    if not torch.cuda.is_available():
+        # xformers has no CPU kernels: a CPU job takes the dense block mask, as the CPU tests do
+        import models.attention_lloca_mup as _att
+        _att._XFORMERS_AVAILABLE = False
     from experiment import AmplitudeExperiment
     exp = AmplitudeExperiment(cfg)
     exp._init()
