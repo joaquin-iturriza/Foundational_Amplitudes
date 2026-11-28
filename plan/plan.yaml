@@ -56306,13 +56306,14 @@ entries:
     - transfer_relmeasure (the ladder and star transfer-study plots redrawn in a relative measure)
   decisions:
   - D627
-  next: 'Inventory which cells have test predictions or Delta arrays (analysis/transfer/delta_audit*.json, delta_data/, collect_delta.py,
-    tools/eval_delta.py; Jean Zay runs rebuilt from their Delta arrays while the relay keeps Jean Zay down), rebuild the missing
-    ones with tools/eval_delta.py on CC (eval-only, REREAD=<run> under the original designs), then redraw every transfer-study
-    figure (gain = scratch over fine-tune in median |Delta|, the losses, delta plots per probe) with a seed-spread band from
-    the cells with two seeds; read each probe as gain / no gain / within spread. Prior: par:ladder_nlo_hists (Spearman 0.62/0.77
-    between the MSE and median-|Delta| rankings on the one-loop probes; MSE dominated by the Z pole), the Delta plots (D42,
-    D64) at D=10^4.'
+  next:
+    1: 'Evaluate on CPU (tools/eval_delta.py, site run --job) every transfer-study cell lacking a Delta array: CC lists analysis/transfer/relmeasure_lists/ccin2p3_0..7
+      (CC cells, 75 copied from lxplus, seeded_ab, ee->nunu search bests), Jean Zay lists jeanzay_0..9 (JZ-only cells and
+      the 101 tp2_calib seed reruns); collect with collect_delta.py into delta_data/relm_<site>.npz'
+    2: Redraw the transfer-study figures in median |ln(pred/true)| (gain with the seed band, losses, |ln| histograms, kinematic
+      true-vs-pred and per-region at D=10^2, 10^4) and read each probe as gain / loss / inconclusive
+    3: 'Ladder step 1 on the two chosen points of the W-pole and EW-Sudakov probes at D=10^1,10^1.5,10^2.5,10^3,10^3.5 (9
+      cells, checkpoints pruned): rerun them (scripts/job_rerun_trial.sh, GPU) once D623 allows GPU jobs'
   done_when: null
   notes_ref: null
   match: trrel_*
@@ -56462,6 +56463,22 @@ entries:
       98 within 1.2x); majority rule <- D627 entry question 'a conclusive transfer result per probe, beyond the seed spread';
       D=10^2 and 10^4 for the kinematic figures <- the low and high ends where fig:ladder_transfer_all reads gains, D=10^4
       also the D42/D64 Delta-plot setting
+  step_why:
+    1:
+      feeds: 'D627: the per-probe transfer verdict in median |ln(pred/true)|'
+      if:
+      - 'every cell reproduces its recorded val MSE within 1.2x: redraw'
+      - 'some do not: list them apart, those wait for a GPU re-read once D623 lifts the GPU hold'
+    2:
+      feeds: D627, and the meeting's call to narrow to loops, extra legs and phase space if inconclusive
+      if:
+      - 'most probes conclusive: write up in sec:ladder'
+      - 'most inconclusive: report, feeding the narrowing'
+    3:
+      feeds: 'D627: the arm-over-step-1 read on those two arms'
+      if:
+      - 'rerun reproduces the recorded MSE: evaluate and add'
+      - 'it does not: list apart'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
