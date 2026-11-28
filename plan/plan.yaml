@@ -53467,6 +53467,12 @@ entries:
       vob_ee_uu_nlo); their pools would have been marked delete. Replaced by reading the full plan/plan.yaml records at run
       time in cache_readers.py --plan'
     at: '2026-11-25T01:27:54+00:00'
+  - tried: 'D606 run_outs class (12283271e, reverted 9dee7b148): delete preds_<split>.npz (27.6 GiB in 1752 runs) and plots_N/{histograms,delta*}.pdf
+      (2.6 GiB) in CC run dirs with a model file, families nothing names'
+    why: 'design review FIX 2026-11-28: no committed tool remakes them (run.py train=false loads models/model_run<idx>.pt
+      by warm start, which prune rule 1 deletes; the original eval scored the best/EMA checkpoint; a missing model only warns);
+      repo review: sigma_stage/models stops the run-dir climb, glob and f-string readers missed'
+    at: '2026-11-28T18:27:55+00:00'
   asks:
   - ask: 'Scope: which of CC''s costly results to delete to free the group space (99% full). Which of these should go: model
       files under D149/D133 via scripts/prune_site.sh (tens of GiB), zz_catft* 27.3 GiB (muon_test fine-tunes the draft cites),
