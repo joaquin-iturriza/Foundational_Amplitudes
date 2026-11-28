@@ -56515,7 +56515,7 @@ entries:
   asks: []
   owner:
     agent: a6b0d4ade4c5bc92f
-    state: working
+    state: closed
     since: '2026-11-28T19:32:57+00:00'
     state_at: '2026-11-28T20:50:08.839000+00:00'
     context: 258942
@@ -56693,6 +56693,27 @@ entries:
       lists ccjz_0..9
     '2': step 1's Delta arrays (delta_data/relm_*.npz)
     '3': 'D623: GPU jobs held until critical_batch has its finalized protocol'
+  handoff:
+    state: 'Design PASSED (median |ln(pred/true)| per D636, seed band per probe). CPU eval of every cell lacking Delta: CC
+      batch 1 (lists ccin2p3_0..7, 168 runs) done: 147+ evaluated; 4 FAIL = runs_from_lxplus/tp3s_scr_ee_WW_d5..d8 (steered
+      ee->WW scratch; read the traceback: rerun eval_delta on one, likely its steered pool missing on CC); chunk 1 exit 0
+      but output cut before DONE (check its 21 outputs exist in $SCRATCH/zz_delta_relm). Batch 2: JZ runs copied to CC runs_from_jeanzay/runs
+      (JZ sync fails at bundle fetch), 10 CC CPU jobs 65072313-65072334 on lists ccjz_0..9. collect_delta job submitted: read
+      it with the identical command: site --timeout 1800 run --job --allow-stale --item transfer_relmeasure ccin2p3 FA --
+      "python analysis/transfer/collect_delta.py \$SCRATCH/zz_delta_relm 2>/dev/null", decode the base64 after __B64__ into
+      analysis/transfer/delta_data/relm_ccin2p3.npz (re-run collect after batch 2). Then run analysis/transfer/transfer_relmeasure.py
+      (verdicts, figs/relm_*), finish relmeasure_kin.py plot half (kinematics + per-region at D=10^2,10^4), look at each figure,
+      send figures only (no tables) with check_caption.py captions.'
+    decisions: 'Joaquin''s: D627 (redraw in relative measure), D636 (median |ln| is the measure), D623 (no GPU jobs: why evals
+      run on CPU and the 9 pruned step-1 cells wait). Mine: CPU fp32 eval with dense mask and batch 256 (commits 8d406e586,
+      106b4fc00; reproduction checked 0.986x on one CC scratch run; a cell outside 1.2x of recorded MSE is listed apart);
+      copying JZ runs to CC instead of evaluating on JZ (JZ sync fails); wrong-sign/non-finite scored inf and counted (repo-reviewer,
+      c9a56d0a6); seed band = max(per-probe fresh-seed spread, ee->nunu two-search ratio), pooled median where no reruns (design).'
+    ruled_out: GPU eval (D623); evaluating on JZ (sync fails at bundle fetch three times); xformers on CPU (no kernels)
+    running: CC CPU jobs 65072313-65072334 (eval, lists ccjz_0..9, ~1 h); collect_delta CPU job on CC
+    files: analysis/transfer/transfer_relmeasure.py, analysis/transfer/relmeasure_kin.py, analysis/transfer/relmeasure_lists/,
+      tools/eval_delta.py, scratchpad inventory /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/trm/inv3.json
+    written: '2026-11-28T20:51:31+00:00'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
