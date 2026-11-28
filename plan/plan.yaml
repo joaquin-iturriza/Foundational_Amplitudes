@@ -56211,8 +56211,16 @@ entries:
     - 'backups/meeting_2026-11-27/joaquin_meeting_notes.txt: every item kept'
     - ordered
     - parallelized; the ee->dd vs ee->bb distributions check)
+  - said_at: '2026-11-28T21:58:27.183000+00:00'
+    text: Then do whatever matches what they asked for. Box as target, verteces on each side as pretrainings, even if it's
+      not cheaper in time or whatever.
+    decision: D644
+    answers_after: '2026-11-28T19:35:28+00:00'
+    covers:
+    - meeting_plan
   decisions:
   - D622
+  - D644
   next: Pass Joaquin's answers to the two open questions onto their entries (which figure is the notes' Fig. 19 -> preproc_settle
     step 2's zero-shot figure layout; the loop type of e+e- -> Z Z / u u~ -> d d~ -> loop_transfer_uudd's arms), then close
     the entry with its hand-off (the map is the finding of 2026-11-28). Suprio's Z+ng eikonal extension is a lookup for preproc_settle
@@ -56241,8 +56249,10 @@ entries:
       cloning Suprio''s repo; 2026-10-06T00:17 transfer study plan; 2026-10-22T12:14 a quoted reply about Suprio''s meeting'
     blocks: (1) only the layout of the redrawn zero-shot figure; (2) loop_transfer_uudd's arm list; every entry's first step
       runs meanwhile
-    blocks_steps: &id005
+    blocks_steps:
     - 1
+    answered_at: '2026-11-28T21:58:27.183000+00:00'
+    decision: D644
   owner:
     agent: ae228df7f549ca9ac
     state: stopped
@@ -56284,22 +56294,6 @@ entries:
       if:
       - 'answers given: recorded on the entries and meeting_plan closed'
       - 'an answer changes an entry''s scope: the entry''s question is rewritten through its owner before its design'
-  ask: 'Scope: (1) your notes'' Fig. 19 (eikonal rescaling for zero-shot): in the 2026-11-10 draft Fig. 19 is quantum numbers
-    vs pIDs, in ours the star arms; which figure? (Fig. 2 read as the BNN figure''s three-network layout with preprocessing
-    instead, Fig. 23 as its one-loop fine-tune figure redone tree -> one loop on ee->dd, uu->dd.) (2) ee->ZZ has no QCD one-loop:
-    for the uu->dd transfer, electroweak one-loop for all three, or QCD for the quark ones?'
-  waiting_since: '2026-11-28T19:35:28+00:00'
-  searched: 'site decisions D622-D634; the 2026-11-10 PDF (draft commit d742281: Fig. 2 BNN, 19 QN vs pID, 23 fine-tuning
-    methods one-loop ee->tt/uu); current draft paper.aux at 7ff715d (19 = star arms); mg5_pipeline_final.py one-loop entries
-    (no ee_ZZ one-loop). His messages, none settles it: 2026-11-14T04:31 pasted SciPost template; 2026-11-10T02:08 the draft
-    upload (gives the numbering, not Fig. 19''s subject); 2026-11-28T19:09 the notes themselves; 2026-10-14T16:48 Anja''s
-    Delta-plot request; 2026-10-04T10:57 QCD vs EW pools of the ladder''s Sudakov arm, not this transfer; 2026-10-08T19:02
-    and 2026-10-09T00:15 synthetic data; 2026-10-26T02:03 QCD-only for another process set; 2026-11-17T03:17 a stop-hook feedback
-    paste; 2026-10-22T21:18 eikonal factor in scope for generation; 2026-11-17T01:19 self-contained figures; 2026-11-17T15:46
-    cloning Suprio''s repo; 2026-10-06T00:17 transfer study plan; 2026-10-22T12:14 a quoted reply about Suprio''s meeting'
-  blocks: (1) only the layout of the redrawn zero-shot figure; (2) loop_transfer_uudd's arm list; every entry's first step
-    runs meanwhile
-  blocks_steps: *id005
 - id: ladder_data_check
   title: 'the one-loop e+e- -> d d~ and -> b b~ ladder pools: why their |M|^2 differ by orders of magnitude, and whether they
     share phase-space points'
@@ -56794,7 +56788,7 @@ entries:
       cell units), 2026-10-06T00:17 (the transfer study''s plan), 2026-11-25T01:10 (job time limits): none approves this cost
       or picks a design'
     blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds; the readout tool keeps moving
-    blocks_steps: &id006
+    blocks_steps: &id005
     - 2
     - 8
   step_why:
@@ -57224,7 +57218,7 @@ entries:
     comments), 2026-10-05T04:33 (equal processes), 2026-09-30T02:14 and 2026-09-30T03:20 (arm splitting, cell units), 2026-10-06T00:17
     (the transfer study''s plan), 2026-11-25T01:10 (job time limits): none approves this cost or picks a design'
   blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds; the readout tool keeps moving
-  blocks_steps: *id006
+  blocks_steps: *id005
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
@@ -57742,7 +57736,7 @@ entries:
       2026-10-09T03:51, 2026-11-12T01:19, 2026-10-05T21:17 (other studies, drafts, slides, clusters, tooling): none settles
       either'
     blocks: the generation in our conventions (step 1) and the batch (step 2)
-    blocks_steps: &id007
+    blocks_steps: &id006
     - 1
     - 2
   owner:
@@ -57901,7 +57895,7 @@ entries:
     2026-11-07T17:03, 2026-11-11T03:32, 2026-10-31T03:39, 2026-11-11T02:02, 2026-11-12T03:19, 2026-10-12T15:31, 2026-10-09T03:51,
     2026-11-12T01:19, 2026-10-05T21:17 (other studies, drafts, slides, clusters, tooling): none settles either'
   blocks: the generation in our conventions (step 1) and the batch (step 2)
-  blocks_steps: *id007
+  blocks_steps: *id006
   step_waits:
     '2': preproc_settle's target choice and critical_batch's finalized protocol (D623, D624), and Joaquin's answer
 - id: qn_embedding
