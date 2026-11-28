@@ -57680,6 +57680,15 @@ entries:
     blocks: the generation in our conventions (step 1) and the design's convention row
     blocks_steps:
     - 1
+    answered_at: '2026-11-28T22:05:36+00:00'
+    decision: D640
+    withdrawn_at: '2026-11-28T22:05:36+00:00'
+    withdrawn_why: 'D640 lets me take Daniel''s process list in catalog_v4''s conventions (massless b) by either route, whichever
+      makes sense. Regeneration is the one that is correct for the comparison: dropping the b processes would remove the 347
+      b-beam processes from his catalogue and 53 of his 139 held-out probes (38 seen by both, 9 Daniel-only, 6 neither), which
+      changes the catalogue content the test compares. Regeneration keeps his whole list and his default coupling orders and
+      changes only the convention (massless b, MT 172.5, our cuts and sampling), so both networks are scored on the same test
+      events. It costs CPU generation only.'
   - ask: 'GPU budget: about 326 GPU-h above 30 with no decision covering it. Joaquin, the full catalog comparison (both catalogues,
       each with both embeddings, each searched with 8 trials around its existing working point and its best on 3 seeds, zero-shot
       reads and small fine-tunes on four held-out targets) is about 326 GPU-h, about 187 of them its own (the catalog_v4 cells
