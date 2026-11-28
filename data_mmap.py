@@ -193,6 +193,7 @@ class MmapSource:
         self.osh_mu, self.osh_sd = ((np.asarray(osh_stats[0], np.float64), np.asarray(osh_stats[1], np.float64))
                                     if osh_stats is not None else (None, None))
         self.osh_eps, self.F = osh_eps, int(F)
+        self.logF = None    # (virtual rows,) float32 log of the data factor, set by init_data_recipes_mmap
         self.alp = None     # data.alphas_input: the per-event alpha_s map, set by init_data_recipes_mmap
 
     def osh_transformed(self, base_rows):
@@ -231,6 +232,8 @@ class MmapSource:
         if self.dimless:
             lrs = np.log10(np.asarray(self.rs[r])).astype(np.float32)
             order = np.concatenate([order, lrs[:, None]], axis=1)
+        if self.logF is not None:   # model.input_asym_regular_target=emission: log F last (wrappers._asym_mu)
+            order = np.concatenate([order, self.logF[vrows][:, None]], axis=1)
         return mom, tok, order, P
 
 
@@ -1211,6 +1214,8 @@ def _open_run(exp, c, d, meta, fdir, need, want_offshell, tdir=None):
     osh_stats, eps = None, float(cfg.data.get("dimless_offshell_eps", 1e-6))
     src = MmapSource(d, fdir if fdir is not None else d, meta, ev_rows, seed, mom_div, dimless, tok_U, tok_lut,
                      order_rows, None, eps, F)
+    if str(cfg.model.get("input_asym_regular_target", "none")) == "emission" and exp.all_amp_factor is not None:
+        src.logF = np.log(exp.all_amp_factor).astype(np.float32)
     if want_offshell:
         src.osh = _open(fdir, "osh")
         n_pdg = src.osh.shape[1]

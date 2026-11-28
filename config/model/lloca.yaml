@@ -56,6 +56,9 @@ input_asym_factor: false
 input_asym_sudakov_single: false
 # input_asym_initial: with input_asym_factor, Catani-Seymour's initial-state dipoles for coloured incoming legs (q qbar -> Z+ng, pp)
 input_asym_initial: false
+# input_asym_regular_target: none | emission: with input_asym_factor, the target keeps data.target_physics_factor's
+# factor F (and any propagator factor) and each singular term is multiplied by it, the regular part in F's units
+input_asym_regular_target: none
 context_dim: 0
 context_dropout: 0.5
 context_names_file: null

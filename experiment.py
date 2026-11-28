@@ -1297,11 +1297,17 @@ class AmplitudeExperiment(BaseExperiment):
                 # a sign-changing pool under training.sign_head takes abslog:<s>, log max(|M|^2, s): the same natural
                 # log away from the zeros (the singular limits included), its sign from the sign row (D572)
                 ok = lambda t: t[0] == "log" or (getattr(self, "_sign_head", False) and str(t[0]).startswith("abslog:"))
-                assert all(ok(t) for t in trafos) and not self.cfg.data.get("target_physics_factor", False) \
+                # model.input_asym_regular_target=emission keeps the data factor in the target (wrappers._asym_mu)
+                emis = str(self.cfg.model.get("input_asym_regular_target", "none")) == "emission"
+                assert emis == (getattr(self, "all_amp_factor", None) is not None), \
+                    "model.input_asym_regular_target=emission needs a data factor (data.target_physics_factor), and only it"
+                assert all(ok(t) for t in trafos) and (emis or not self.cfg.data.get("target_physics_factor", False)) \
                     and not self.cfg.data.get("target_over_born", False), \
                     f"model.input_asym_factor models log|M|^2 (natural log, no divided-out factor; abslog with " \
                     f"training.sign_head), got trafos {trafos}"
                 model.asym_sd.fill_(float(sds[0]))
+                if emis:
+                    model.asym_logF0.fill_(float(np.mean(np.log(self.all_amp_factor[:self._role_counts[0]]))))
                 model.asym_out.copy_(torch.tensor([0.0, float(sds[0])], dtype=torch.float64))
             model.setup_particle_features(
                 use_pids=use_pids,
@@ -2283,6 +2289,10 @@ class AmplitudeExperiment(BaseExperiment):
             LOGGER.info(f"dimensionless_inputs ON: momenta per event / sqrt(s_hat), masses as log10(m / sqrt(s_hat)), "
                         f"off-shellness / s_hat; sqrt(s_hat) {np.median(10 ** lrs):.4g} GeV median "
                         f"({np.percentile(10 ** lrs, 5):.4g} to {np.percentile(10 ** lrs, 95):.4g})")
+        if str(self.cfg.model.get("input_asym_regular_target", "none")) == "emission" and self.all_amp_factor is not None:
+            # the last column, past any dimensionless one: log F per event, which the wrapper takes off (_asym_mu)
+            self.all_order_labels = np.concatenate(
+                [self.all_order_labels, np.log(self.all_amp_factor).astype(np.float32)[:, None]], axis=1)
         self.n_order_features = n_order_features
         self.N_events         = self.offsets.shape[0]
         self._role_counts     = (role_counts["train"], role_counts["val"],
