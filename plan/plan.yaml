@@ -57374,6 +57374,18 @@ entries:
       1e-6 reproduction <- measured, max rel 6e-11 (FA-ccin2p3-abcc856c); 2.49 <- measured on ee_uu_nlo (par:vob_pools); cost
       spread <- measured, the role-to-role spread of the same pool''s reads in this job; ratio 1 <- D628, Joaquin: ''uu to
       dd is more expensive to generate as opposed to the others'''
+    passed_at: '2026-11-28T20:20:20+00:00'
+    reviewer: 'One CPU job @788f273a8 (job_vob_born.sh read: four standalones built in parallel, then 12 pool reads + the
+      e+e- -> Z Z probe chain on one node, 13 processes on 14 CPUs); all 12 pools exist on CC (train 5e4 rows in amp_data_cache,
+      val/test 5e3 in datasets, read 2026-11-28); sec_per_event is in born_of_pool''s summary (nlo_virtual_pipeline.py:769,
+      printed as BORN_OF_POOL :858) and asserted in tests/test_born_sidecar.py (3 passed locally); vb_cost.py reads the probe
+      npy/born sidecar and the BORN_OF_POOL lines. Check 2: reproduction to 1e-6 (abcc856c max rel 6e-11), shape read spans
+      1.9e-12 (ee_uu constant) to 0.13-0.97 (v4 pools, plan note 2026-11-10) and -6% to -29% on ee_dd_ew. Check 3: deterministic,
+      cost spread from the three role reads per pool. Thresholds sourced (1e-6, 2.49, ratio 1 from D628). Disk: standalones
+      25-45 MB each on CC, so ~0.2-0.3 GB, not the stated <0.1 GB, against 23 GB free: fits. Note: the probe build waits for
+      the pool builds (same-load timing beside the reads), costing ~20 min inside the 2.5 h limit. Searched results.tex for
+      uubar_ddbar, u u~ -> d d~, ee_ZZ / e+e- -> ZZ, per point / s/event, vertex correction, box; decisions D613, D628, D633;
+      the entry''s three dead ends: no prior timing or V/B on these pools, no e+e- -> Z Z one-loop entry.'
   step_waits:
     '1': a reviewer
     '2': critical_batch's finalized protocol (D623) and preproc_settle's target choice; GPU runs of the tree->one-loop fine-tunes
