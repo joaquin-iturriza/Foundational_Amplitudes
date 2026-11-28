@@ -56862,10 +56862,14 @@ entries:
   match: preproc_*
   evidence:
     runs: []
-    commit: 5954476ab
+    commit: c3945d770
     paths:
+    - analysis/preproc_settle/cost_model.py
     - analysis/preproc_settle/data/factor_variance_summary.json
     - analysis/preproc_settle/factor_variance.py
+    - analysis/zng_uq/benchmark.py
+    - tests/test_antenna_target.py
+    - tools/kit_zoom.py
   dead_ends: []
   asks:
   - ask: 'GPU budget: 1,630 GPU-h (full) or 384-961 GPU-h (smaller) above 30 with no decision covering it. Joaquin, which
