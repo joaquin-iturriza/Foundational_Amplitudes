@@ -56749,10 +56749,6 @@ entries:
       with kinematic distributions, one-shot and fine-tuned; 3d Jonas'' extrapolation adding one gluon at a time (Z+ng), with
       kinematic distributions, one-shot and fine-tuned. Every panel in median |Delta|, delta plots and kinematic distributions
       (D613).'
-    4: 'Code (CPU, worktree wt-asym-combo): the combination arm, asymptotic factor with its regular part in emission-scale
-      units, log|M|^2 = log(sum_t e^{c_t} D_t + F_es e^r) with F_es the emission-scale and coupling-order factor of experiment._physics_logF
-      (a switch model.input_asym_regular_target=emission); test that with D_t off it reduces to the emission-scale target
-      and in a limit to the factor; repo review'
     7: 'Readout tool (CPU): one scorer for every setting of the test (KIT strata, Z+ng per n, catalog held-out axes, one-loop
       fine-tunes): median |ln(|M|^2_pred/|M|^2_true)| (D636) with median |Delta| beside it, per region (bulk core, each limit''s
       strata), delta histograms and true-against-predicted kinematic distributions with ratio panels (D613/D614), from the
@@ -56801,11 +56797,6 @@ entries:
       - 'one candidate is best or level on every axis: adopted, and the studies that depend on the target are rerun with it'
       - 'candidates win on different axes: the compartmentalised combination (per structure) is tested as its own arm before
         adoption'
-    4:
-      feeds: the adopted preprocessing (D624, D625)
-      if:
-      - 'tests pass: the combined arm is configurable'
-      - 'it does not reduce to either limit: fixed first'
     7:
       feeds: the adopted preprocessing (D624, D625)
       if:
@@ -57174,7 +57165,6 @@ entries:
       scales 4.34 after couplings. Energy/emission factors carry the within-class variance, couplings the level, IDEN nothing;
       the factor''s value is in the limits (sec:kit-emis), not variance.'
   step_waits:
-    '4': the next owner of preproc_settle (ready CPU code step; hand-off written, previous owner closed at the context limit)
     '7': the next owner of preproc_settle (ready CPU code step; hand-off written, previous owner closed at the context limit)
     '2': critical_batch's finalized protocol (D623), then the design's re-review with the smokes' measured times
   handoff:
