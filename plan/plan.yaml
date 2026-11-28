@@ -56340,7 +56340,7 @@ entries:
     agent: a1cfa5036fa7264f6
     state: stopped
     since: '2026-11-28T19:33:26+00:00'
-    state_at: '2026-11-28T20:35:38+00:00'
+    state_at: '2026-11-28T20:36:52.564000+00:00'
     context: 265481
     context_at: '2026-11-28T20:34:16+00:00'
   designs:
@@ -58388,7 +58388,7 @@ entries:
     agent: af7e0f73bc6949f88
     state: working
     since: '2026-11-28T20:35:23.560000+00:00'
-    state_at: '2026-11-28T20:35:23.560000+00:00'
+    state_at: '2026-11-28T20:38:47.877000+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
