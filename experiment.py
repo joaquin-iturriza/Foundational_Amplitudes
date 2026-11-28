@@ -3651,6 +3651,8 @@ class AmplitudeExperiment(BaseExperiment):
         amp_pred_prepd  = np.concatenate(all_pred,  axis=0)
         amp_truth_prepd = np.concatenate(all_truth, axis=0)
         sigmas = np.concatenate(all_sigma, axis=0) if all_sigma else None
+        if sigmas is not None and str(self.cfg.training.get("heterosc_dist", "gaussian")) == "laplace":
+            sigmas = sigmas * np.sqrt(2.0)   # every reader takes sigmas as a std: a Laplace scale b has std sqrt(2) b
         if return_process_ids:
             signs = np.concatenate(all_signs, axis=0) if all_signs else None
             return amp_pred_prepd, amp_truth_prepd, sigmas, np.concatenate(all_pids, axis=0), signs
@@ -3733,7 +3735,7 @@ class AmplitudeExperiment(BaseExperiment):
             },
         }
         if sigmas is not None:
-            pull = (amp_truth_prepd - amp_pred_prepd) / sigmas
+            pull = (amp_truth_prepd - amp_pred_prepd) / sigmas   # sigmas is a std (_collect_predictions)
             amp["preprocessed"]["sigmas"] = sigmas
             amp["preprocessed"]["pull"]   = pull
 
@@ -3859,8 +3861,12 @@ class AmplitudeExperiment(BaseExperiment):
                 self.loss = RelL1Loss()
                 LOGGER.info("Using RelL1 loss")
             case "HETEROSC":
-                self.loss = HeteroscedasticLoss()
-                LOGGER.info("Using Heteroscedastic loss")
+                dist = str(self.cfg.training.get("heterosc_dist", "gaussian"))
+                # the beta-NLL weight sigma^(2 beta) cancels the Gaussian 1/sigma^2, over-correcting the Laplace 1/b
+                assert dist != "laplace" or float(self.cfg.training.get("heterosc_beta", 0.0) or 0.0) == 0.0, \
+                    "training.heterosc_dist=laplace needs training.heterosc_beta=0"
+                self.loss = HeteroscedasticLoss(dist)
+                LOGGER.info(f"Using Heteroscedastic loss ({self.loss.dist})")
             case _:
                 raise ValueError(f"Unknown loss function {self.cfg.training.loss}")
             
@@ -4318,7 +4324,12 @@ class AmplitudeExperiment(BaseExperiment):
             if bool(self.cfg.training.get("heterosc_sigma_only", False)):
                 y_pred = y_pred.detach()
             sigma_c = torch.clamp(sigma, min=1e-15, max=1e5)
-            elem = ((y - y_pred) ** 2) / (2 * sigma_c ** 2) + torch.log(sigma_c)
+            if str(self.cfg.training.get("heterosc_dist", "gaussian")) == "laplace":
+                # D636: the Laplace NLL |r|/b + ln b (b = sigma_c, the scale; std = sqrt(2) b), whose mu optimum is the
+                # conditional median of the target, the quantity the relative measure median |ln ratio| scores
+                elem = (y - y_pred).abs() / sigma_c + torch.log(sigma_c)
+            else:
+                elem = ((y - y_pred) ** 2) / (2 * sigma_c ** 2) + torch.log(sigma_c)
             # β-NLL (Seitzer 2022): scale each event's NLL by a DETACHED σ^{2β}. β=0 is
             # plain NLL; β>0 cancels the 1/σ² that starves μ's gradient where σ is large.
             beta = float(self.cfg.training.get("heterosc_beta", 0.0) or 0.0)

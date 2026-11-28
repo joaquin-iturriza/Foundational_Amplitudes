@@ -29,14 +29,19 @@ class RelL1Loss(torch.nn.Module):
     ) -> torch.Tensor:
         return rel_l1_loss(y_true, y_pred, self.epsilon)
     
-def heteroscedastic_loss(y_pred: torch.Tensor, y_true: torch.Tensor, sigma: torch.Tensor) -> torch.Tensor:
+def heteroscedastic_loss(y_pred: torch.Tensor, y_true: torch.Tensor, sigma: torch.Tensor, dist: str = "gaussian") -> torch.Tensor:
+    """The mean NLL of a per-event Gaussian (sigma its std) or, dist="laplace" (D636), Laplace (sigma its scale b)."""
     sigma_clamped = torch.clamp(sigma, min=1e-15, max=1e5)
+    if dist == "laplace":
+        return torch.mean((y_true - y_pred).abs() / sigma_clamped + torch.log(sigma_clamped))
     loss = ((y_true - y_pred) ** 2) / (2 * sigma_clamped ** 2) + torch.log(sigma_clamped)
     return torch.mean(loss)
 
 class HeteroscedasticLoss(torch.nn.Module):
-    def __init__(self):
+    def __init__(self, dist: str = "gaussian"):
         super().__init__()
+        assert dist in ("gaussian", "laplace"), f"training.heterosc_dist: {dist}"
+        self.dist = dist
 
     def forward(self, y_pred: torch.Tensor, y_true: torch.Tensor, sigma: torch.Tensor) -> torch.Tensor:
-        return heteroscedastic_loss(y_pred, y_true, sigma)
+        return heteroscedastic_loss(y_pred, y_true, sigma, self.dist)
