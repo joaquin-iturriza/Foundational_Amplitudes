@@ -37051,6 +37051,12 @@ entries:
       no bug; training precision not checked'
     4: 'D601: rewrite the asymptotic-factor paragraph of Sec. 7 with precise formulas, term and coefficient counts for example
       processes and their scaling, and stability from the KIT runs'
+    5: 'Meeting 2026-11-27 technical items (D622 plan, D613/D614): (a) write down exactly how the one-loop amplitudes are
+      defined (the stored target: the IR-subtracted finite part of 2Re(M0* M1) from MadLoop, its IR scheme and normalisation,
+      alpha_s stripped, mu_R, massive vs massless quarks; tools/nlo_conventions.py, nlo_virtual_pipeline.py; ladder_data_check''s
+      finding feeds it); (b) every formula in |M|^2, the log only as the encoding (extends D604 from Sec. 7 to the whole draft);
+      (c) no MSE in figures: a normalized measure not dominated by the large-amplitude tails (median |Delta|), as each result
+      is redrawn by its entry.'
   done_when: null
   notes_ref: null
   match: none
@@ -38011,6 +38017,11 @@ entries:
       if:
       - 'reviewer passes: send Joaquin the paragraph, diff, PDF and zip'
       - 'reviewer fails: fix and re-review'
+    5:
+      feeds: the draft's definitions and metric (D613, D614, D604)
+      if:
+      - 'the one-loop definition and the formulas fit the draft''s current sections: written by the draft owner and reviewed'
+      - 'a figure still shows MSE: it is redrawn by the entry that owns its result, not by the draft owner'
   ask: 'Permission classifier refusal: checking the lab relay lpnclaude03''s ssh port directly (a TCP probe) was refused,
     and the relay''s sshd is a lab machine we cannot reach or fix. Jean Zay is reached only through lpnclaude03, which refuses
     ssh on port 22 since 2026-11-20. Can you find out whether the lab closed ssh on lpnclaude03 on purpose, and whether there
