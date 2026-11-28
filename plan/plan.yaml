@@ -55960,3 +55960,41 @@ entries:
     state: working
     since: '2026-11-28T19:15:09+00:00'
     state_at: '2026-11-28T19:15:09+00:00'
+- id: ladder_data_check
+  title: 'the one-loop e+e- -> d d~ and -> b b~ ladder pools: why their |M|^2 differ by orders of magnitude, and whether they
+    share phase-space points'
+  question: 'On the ladder study''s one-loop pools ee_dd_nlo and ee_bb_nlo (recipes/transfer_probe_ee_{dd,bb}_nlo.yaml, sqrt(s)
+    25-1000 GeV; mg5_pipeline_final.py: d massless, b at 4.7 GeV, QCD virtual, alphas_power 1), why do the per-bin sums of
+    |M|^2 differ by orders of magnitude when b is nearly massless at these energies, and are the two pools drawn on the same
+    phase-space points (identical kinematic distributions)? Is anything wrong in how the data are generated?'
+  status: running
+  quotes:
+  - said_at: '2026-11-28T19:09:37.356000+00:00'
+    text: This is a lot, please make sure all of this doesn't get lost, and really think about how to do each thing, in which
+      order, parallelize what can be parallelized.
+    decision: D622
+    covers:
+    - meeting_plan
+    - ladder_data_check (the plan of the 2026-11-27 meeting notes
+    - 'backups/meeting_2026-11-27/joaquin_meeting_notes.txt: every item kept'
+    - ordered
+    - parallelized; the ee->dd vs ee->bb distributions check)
+  decisions:
+  - D622
+  next: 'Read both pools (train/val/test) and their generation code (mg5_pipeline_final.py virt kind, tools/nlo_conventions.py,
+    tools/nlo_virtual_pipeline.py): (a) compare the momenta event by event (same RNG seed, so the same points up to the b
+    mass?); (b) per event the ratio |M|^2_bb/|M|^2_dd binned in sqrt(s) and cos theta; (c) what the stored target is (the
+    finite part of 2Re(M0* M1) in which IR scheme, alpha_s stripped): rebuild the Born ee->dd and ee->bb at the same points
+    and compare V/B for each (the massless d''s 1/eps^2 poles are removed by the scheme, the massive b has only soft poles
+    and log(s/m_b^2) terms left in its finite part, which alone can give a large factor); (d) check one event of each against
+    MadLoop''s standalone at its card. CPU job on CC (site run --job). Prior: par:ladder_nlo_hists (D598): the arms reproduce
+    both distributions bin by bin; the dd-vs-bb normalisation was not examined.'
+  done_when: null
+  notes_ref: null
+  match: ladcheck_*
+  evidence:
+    runs: []
+    commit: null
+    paths: []
+  dead_ends: []
+  asks: []
