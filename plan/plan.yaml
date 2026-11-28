@@ -54057,6 +54057,7 @@ entries:
       frees'
     '3': 'ccj_f90b0e0a28bb (detached reader scr_read2): SCRATCH top entries and 2-day growth; prune pass of 04:xx read (0.5
       GiB)'
+    '4': design-reviewer (cc_disk design of 2026-11-28) and repo-reviewer a6345cf58780f151b on branch cc-disk-preds
   targets:
   - batch: disk_inventory
     wall_h: 1.0
