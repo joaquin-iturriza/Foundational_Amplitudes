@@ -84,7 +84,9 @@ def pred_dirs(scratch, pred_days, plan):
     texts = [yaml.safe_dump(e) for e in yaml.safe_load(open(plan))["entries"]
              if e.get("status") not in ("done", "withdrawn")]
     words = set(re.findall(r"[A-Za-z0-9_.*-]+", "\n".join(texts)))
-    globs = [w for w in words if "*" in w and len(w.replace("*", "")) >= 6]
+    # a glob naming the whole class (zz_v4_*, zz_v4_short_*, written by this entry's own record) names no reader
+    globs = [w for w in words if "*" in w and len(w.replace("*", "")) >= 6
+             and not any(x.startswith(w.split("*")[0]) for x in PRED_PREFIXES)]
     live = live_text()
     now = time.time()
     with os.scandir(scratch) as it:

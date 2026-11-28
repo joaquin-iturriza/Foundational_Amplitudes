@@ -100,7 +100,7 @@ def _preds(t, s, b, live=True):
                 os.utime(x, (old, old))
                 x = os.path.dirname(x)
     plan = os.path.join(t, "plan.yaml")
-    open(plan, "w").write("entries:\n- id: a\n  status: held\n  next: {1: 'read runs/catalog_v4_short/armnamed'}\n"
+    open(plan, "w").write("entries:\n- id: a\n  status: held\n  next: {1: 'read runs/catalog_v4_short/armnamed; delete zz_v4_short_* and zz_v4_* when stale'}\n"
                           "- id: b\n  status: done\n  next: {1: 'zz_v4_short_armdone'}\n")
     out = os.path.join(t, "job.out")
     open(out, "w").write("PRED=$SCRATCH/zz_v4_long_best_livejob\n")
