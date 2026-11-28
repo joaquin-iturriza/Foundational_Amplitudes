@@ -37243,7 +37243,7 @@ entries:
     agent: a4d6b61206a410633
     state: stopped
     since: '2026-11-28T19:33:07+00:00'
-    state_at: '2026-11-28T19:53:42.380000+00:00'
+    state_at: '2026-11-28T20:24:29.885000+00:00'
     context: 163314
     context_at: '2026-11-28T20:18:47+00:00'
   step_waits:
@@ -51280,7 +51280,7 @@ entries:
     agent: a5ba353786b0cf99d
     state: stopped
     since: '2026-11-25T13:58:11.325000+00:00'
-    state_at: '2026-11-27T17:20:38.774000+00:00'
+    state_at: '2026-11-28T20:30:34.066000+00:00'
     context: 217473
     context_at: '2026-11-28T20:28:20+00:00'
   designs:
@@ -56340,7 +56340,7 @@ entries:
     agent: a1cfa5036fa7264f6
     state: stopped
     since: '2026-11-28T19:33:26+00:00'
-    state_at: '2026-11-28T20:10:51.842000+00:00'
+    state_at: '2026-11-28T20:25:38.094000+00:00'
     context: 255097
     context_at: '2026-11-28T20:27:29+00:00'
   designs:
@@ -56517,7 +56517,7 @@ entries:
     agent: a6b0d4ade4c5bc92f
     state: stopped
     since: '2026-11-28T19:32:57+00:00'
-    state_at: '2026-11-28T20:10:51.207000+00:00'
+    state_at: '2026-11-28T20:32:14.355000+00:00'
     context: 245668
     context_at: '2026-11-28T20:29:59+00:00'
   designs:
@@ -56796,10 +56796,10 @@ entries:
       - 'a smaller design covers all four axes: both go to Joaquin with costs, he picks'
       - 'no smaller design covers them: the full one goes to Joaquin with its cost and why nothing smaller works'
   owner:
-    agent: a231d80259adce7f9
-    state: closed
-    since: '2026-11-28T19:33:37+00:00'
-    state_at: '2026-11-28T19:37:44.034000+00:00'
+    agent: a4e1138a192771e5c
+    state: working
+    since: '2026-11-28T20:32:12.278000+00:00'
+    state_at: '2026-11-28T20:32:12.278000+00:00'
   designs:
   - at: '2026-11-28T19:58:30+00:00'
     question: 'Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625):
@@ -57152,9 +57152,9 @@ entries:
       - 'FIX on a point of method, not of mechanics: Joaquin is asked with the reviewer''s points'
   owner:
     agent: ae90382808ab8ecc6
-    state: working
+    state: stopped
     since: '2026-11-28T19:32:43+00:00'
-    state_at: '2026-11-28T19:32:43+00:00'
+    state_at: '2026-11-28T20:26:24.062000+00:00'
     context: 248097
     context_at: '2026-11-28T20:28:01+00:00'
   designs:
