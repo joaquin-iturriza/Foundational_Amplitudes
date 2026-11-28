@@ -58778,7 +58778,8 @@ entries:
   step_waits:
     '2': preproc_settle's adopted target and critical_batch's protocol (the design is re-recorded on them, then reviewed,
       then the GPU ask)
-    '1': design-reviewer and repo-reviewer of the generation design and branch dancat_v4
+    '1': Jean Zay answering (site pick timed out twice 2026-11-29 00:15 after site run answered at 00:07); then stage A, the
+      MadGraph check job, under the design passed 2026-11-29
   handoff:
     state: 'Step 1 collection done: finding + existing_cross.py @9beadd3ce (figs/existing_cross.png; median |log(pred/true)|
       on Daniel''s 139 held-out, grouped by which pretraining saw the class: ours-only 34 processes 0.54 Daniel''s vs 0.13
