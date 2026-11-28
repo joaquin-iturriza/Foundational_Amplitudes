@@ -53981,6 +53981,25 @@ entries:
       (over 2x) or no DEBRIS_DONE: the manifest says what was listed, a rerun lists only what is left'
     sources: 'D605 (Joaquin''s yes, quoted) for the deletion and the fix; D550 for the debris tool and job script; 7 days:
       measured 2026-11-25 (inventory FA-ccin2p3-b949c4ee, no zz_v4_* dir written in the last 7 days)'
+    fix_at: '2026-11-28T17:51:03+00:00'
+    fix: 'Check 2 (the measure responds), shown on the real plan: the tool as committed (d58603c14) keeps every zz_v4_short_*/zz_v4_long_*
+      dir, so the job would delete 0 GiB. pred_dirs takes every ''*'' word of the open entries'' records as a keep-glob, and
+      the open entries name the class itself: cc_disk''s own record holds ''zz_v4_short_*'', ''zz_v4_long_*'' and ''zz_v4_*''
+      (plan.yaml lines ~53429-54094), and catalog_coverage (held) holds ''zz_v4_long_*'' in a review note (line 10278), which
+      reads no dir. Reproduced locally: pred_dirs on a fake SCRATCH with zz_v4_short_foo_bar and zz_v4_long_best_x (mtime
+      2026-10-01), live_text empty, plan=plan/plan.yaml: both ''named by an open plan entry''. The recurring prune_site.sh
+      pass would be the same no-op. Fix: drop keep-globs that cover the whole class (a glob whose literal part before the
+      first ''*'' is a prefix of zz_v4_short_ / zz_v4_long_, i.e. zz_v4_*, zz_v4_short_*, zz_v4_long_*, or any glob matching
+      a made-up arm name), keeping globs that name an arm family; add a test whose open entry''s record contains ''zz_v4_short_*''
+      and still deletes the unnamed old dir; then rerun pred_dirs against the real plan.yaml (CPU, locally, fake dir names
+      taken from the inventory list) and record how many of the 235 are kept and by which entry, with expected GiB, before
+      submitting. Optional but cheap: run the CC job once with DEBRIS_ARGS=''--classes preds --dry-run'' and read the KEPT
+      lines. Checks passing: 0 (one CPU job under D605, smallest form), 1/3/17 n/a (deletion), 4 outcome stated with sources
+      (D605, D550 2x rule, 7-day window from inventory FA-ccin2p3-b949c4ee), 5 searched ''zz_v4'', ''zz_v4_short'', ''zz_v4_long'',
+      ''prediction dirs'' in plan.yaml and site decisions (D605, D556 kept them earlier, now superseded by D605 for these
+      dirs), 6/7 answers D605 and keeps zz_v4_signext (prefix does not match), 8-13 n/a, 14 frees disk, 16 n/a, 18 job script
+      is D550''s with DEBRIS_MANIFEST only, 19 no waits. Live-job check reuses cache_guard''s squeue/scontrol path and keeps
+      all when squeue is unreadable (tested).'
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
