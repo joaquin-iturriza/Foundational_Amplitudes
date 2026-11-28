@@ -56017,9 +56017,9 @@ entries:
     - 1
   owner:
     agent: ae228df7f549ca9ac
-    state: working
+    state: stopped
     since: '2026-11-28T19:15:09+00:00'
-    state_at: '2026-11-28T19:15:09+00:00'
+    state_at: '2026-11-28T19:38:08.097000+00:00'
     context: 196258
     context_at: '2026-11-28T19:38:40+00:00'
   findings:
@@ -56291,7 +56291,7 @@ entries:
     agent: a231d80259adce7f9
     state: working
     since: '2026-11-28T19:33:37+00:00'
-    state_at: '2026-11-28T19:33:37+00:00'
+    state_at: '2026-11-28T19:37:44.034000+00:00'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
