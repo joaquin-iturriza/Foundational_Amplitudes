@@ -56348,7 +56348,12 @@ entries:
       topics), 2026-10-06T00:17, 2026-10-15T02:49 (plan-to-finish scopes, not the shift): none settles it; CLAUDE.md: a change
       of target is his call'
     blocks: only a possible relabel of the b b~ ladder pool
-    blocks_steps: &id006 []
+    blocks_steps: []
+    answered_at: '2026-11-28T22:00:21+00:00'
+    decision: D111
+    withdrawn_at: '2026-11-28T22:00:21+00:00'
+    withdrawn_why: 'D111 (''do whatever is correct and simpler''): MadLoop''s own finite part, no mass-scheme shift on any
+      leg; delta is our generator''s add-on, dropped everywhere'
   owner:
     agent: a1cfa5036fa7264f6
     state: stopped
@@ -56477,19 +56482,6 @@ entries:
     start: '2026-11-28T19:55:33+00:00'
     at: '2026-11-28T19:55:33+00:00'
   step_waits: {}
-  ask: 'Scope: changing the stored target of the ladder''s one-loop e+e- -> b b~ pool. It stores (c0 + delta)|M0|^2 with delta
-    = C_F(3 ln(s/m_b^2)+5), the heavy-quark mass-scheme shift derived for the top, applied at m_b = 4.7 GeV (a median 24%
-    of the stored target); catalog_v3 dropped this shift at your 2026-10-24 call. Keep it in the b b~ ladder pool as generated,
-    or remove it (exact, no regeneration: stored - delta*Born from the Born sidecars just written)?'
-  waiting_since: '2026-11-28T20:22:59+00:00'
-  searched: 'site decisions --project FA (no decision on the ladder pools'' shift); docs/results.tex par:loop_target_def,
-    par:v4_loop_born_events and the catalog_v3 note (2026-10-24, catalog_v3 only); Joaquin''s messages: 2026-11-28T19:09 (meeting
-    notes: asks why dd and bb differ and to remove from targets what physics encodes, names no shift), 2026-11-14T04:31 (paper
-    template), 2026-11-10T02:08 (an upload), 2026-10-21T22:53, 2026-10-22T01:38, 2026-10-21T23:24, 2026-11-13T03:05, 2026-11-17T10:50,
-    2026-11-27T14:05, 2026-11-28T19:24, 2026-11-27T13:48 (delta there is the relative error Delta or other topics), 2026-10-06T00:17,
-    2026-10-15T02:49 (plan-to-finish scopes, not the shift): none settles it; CLAUDE.md: a change of target is his call'
-  blocks: only a possible relabel of the b b~ ladder pool
-  blocks_steps: *id006
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
@@ -56802,7 +56794,7 @@ entries:
       cell units), 2026-10-06T00:17 (the transfer study''s plan), 2026-11-25T01:10 (job time limits): none approves this cost
       or picks a design'
     blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds; the readout tool keeps moving
-    blocks_steps: &id007
+    blocks_steps: &id006
     - 2
     - 8
   step_why:
@@ -57232,7 +57224,7 @@ entries:
     comments), 2026-10-05T04:33 (equal processes), 2026-09-30T02:14 and 2026-09-30T03:20 (arm splitting, cell units), 2026-10-06T00:17
     (the transfer study''s plan), 2026-11-25T01:10 (job time limits): none approves this cost or picks a design'
   blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds; the readout tool keeps moving
-  blocks_steps: *id007
+  blocks_steps: *id006
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
@@ -57750,7 +57742,7 @@ entries:
       2026-10-09T03:51, 2026-11-12T01:19, 2026-10-05T21:17 (other studies, drafts, slides, clusters, tooling): none settles
       either'
     blocks: the generation in our conventions (step 1) and the batch (step 2)
-    blocks_steps: &id008
+    blocks_steps: &id007
     - 1
     - 2
   owner:
@@ -57909,7 +57901,7 @@ entries:
     2026-11-07T17:03, 2026-11-11T03:32, 2026-10-31T03:39, 2026-11-11T02:02, 2026-11-12T03:19, 2026-10-12T15:31, 2026-10-09T03:51,
     2026-11-12T01:19, 2026-10-05T21:17 (other studies, drafts, slides, clusters, tooling): none settles either'
   blocks: the generation in our conventions (step 1) and the batch (step 2)
-  blocks_steps: *id008
+  blocks_steps: *id007
   step_waits:
     '2': preproc_settle's target choice and critical_batch's finalized protocol (D623, D624), and Joaquin's answer
 - id: qn_embedding
