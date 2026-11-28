@@ -58219,3 +58219,4 @@ entries:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
     '4': 'D623: critical_batch''s finalized protocol before any GPU job'
+    '3': step 1's collect (CPU path reproduction)
