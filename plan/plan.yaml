@@ -56631,6 +56631,12 @@ entries:
     units: null
     start: '2026-11-28T23:18:43+00:00'
     at: '2026-11-28T23:18:43+00:00'
+  - batch: unshift_cc_full
+    wall_h: 1.5
+    jobs: 12
+    units: null
+    start: '2026-11-28T23:53:43+00:00'
+    at: '2026-11-28T23:53:43+00:00'
   step_waits:
     '3': FA-ccin2p3-2a06baa0 FA-lxplus-3b66248a
     '4': FA-ccin2p3-b87a9be0
