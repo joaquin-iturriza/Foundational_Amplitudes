@@ -264,9 +264,12 @@ if __name__ == "__main__":
     r.add_argument("--workers", type=int, default=int(os.environ.get("SLURM_CPUS_PER_TASK", "4")))
     A = ap.parse_args()
     if A.cmd == "inventory":
-        inv = inventory()
-        print("UNSHIFT_INV " + json.dumps(inv), flush=True)
-        print("UNSHIFT_CACHES " + json.dumps(caches()), flush=True)
-        print("UNSHIFT_READERS " + json.dumps(readers()), flush=True)
+        doc = {"pools": inventory(), "caches": caches(), "readers": readers()}
+        out = os.path.join(os.environ["SCRATCH"], "zz_unshift", "inventory.json")
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        json.dump(doc, open(out, "w"), indent=1)
+        print(f"UNSHIFT_INV {len(doc['pools'])} pools, {sum(not e['sidecar'] for e in doc['pools'])} without a matching "
+              f"sidecar, {len(doc['caches'])} caches -> {out}", flush=True)
+        print("UNSHIFT_INV_JSON " + json.dumps(doc), flush=True)
     else:
         run(A.part, A.of, A.workers, A.only)

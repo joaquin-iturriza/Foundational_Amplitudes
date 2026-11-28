@@ -12,5 +12,6 @@ _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_
 source "$_CCORCH_ROOT/sites/activate.sh"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 SETUPTOOLS_USE_DISTUTILS=stdlib
 cd "$PROJECT_DIR"
+[ "${UNSHIFT_MODE:-run}" = inventory ] && { python tools/unshift_pools.py inventory || exit 1; echo "UNSHIFT_POOLS_DONE"; exit 0; }
 python tools/unshift_pools.py run --part "${UNSHIFT_PART:-0}" --of "${UNSHIFT_OF:-1}" ${UNSHIFT_ONLY:+--only "$UNSHIFT_ONLY"} || exit 1
 echo "UNSHIFT_POOLS_DONE"
