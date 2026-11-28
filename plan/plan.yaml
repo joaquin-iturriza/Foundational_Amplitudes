@@ -56517,7 +56517,7 @@ entries:
     agent: aaefa9212fa4e53c3
     state: working
     since: '2026-11-28T20:53:01.499000+00:00'
-    state_at: '2026-11-28T20:53:01.499000+00:00'
+    state_at: '2026-11-28T20:53:19+00:00'
   designs:
   - at: '2026-11-28T19:40:00+00:00'
     question: 'Per probe of the transfer study (the twelve probes fine-tuned from the factor-off ee->uu pretraining against
