@@ -57788,7 +57788,7 @@ entries:
       events. It costs CPU generation only.'
   owner:
     agent: af8be22117786eec0
-    state: stopped
+    state: closed
     since: '2026-11-28T19:34:13+00:00'
     state_at: '2026-11-28T20:12:32.855000+00:00'
     context: 206788
@@ -57911,6 +57911,30 @@ entries:
       - 'FIX: revise once, else dead end'
   step_waits:
     '2': preproc_settle's target choice and critical_batch's finalized protocol (D623, D624), and Joaquin's answer
+  handoff:
+    state: 'Step 1 collection done: finding + existing_cross.py @9beadd3ce (figs/existing_cross.png; median |log(pred/true)|
+      on Daniel''s 139 held-out, grouped by which pretraining saw the class: ours-only 34 processes 0.54 Daniel''s vs 0.13
+      ours, neither 9 4.23 vs 3.86, both 82 0.0052 vs 0.99 with the b convention dominating). Design recorded 19:51, reviewer
+      FIX 20:29: (a) re-record with the concrete target, loss, batch once preproc_settle and critical_batch settle; (b) convention
+      now settled by D640 (Daniel''s list regenerated in catalog_v4 conventions); (c) show the measure moves after fine-tuning
+      (cite a fine-tune read, e.g. ft_edge / transfer reads, at D_train 1e2-1e4) and per axis (2->5, hard regions), or say
+      how the run measures it; (d) source the bootstrap level, a per-target rule for fine-tunes (one target per axis), and
+      define or drop the ''precision bulk'' axis. Scope asks 19:58 and 20:05 withdrawn under D640; GPU ask of 20:03 (~326
+      GPU-h, ~187 own, up to +195 if cells need 8 more trials) still open. Step 1 (generation in our conventions) is now ready:
+      not started.'
+    decisions: 'Regeneration over dropping b processes: mine under D640 (''drop the b processes, or fix our catalog, whatever
+      makes sense''), because dropping removes 347 of his processes and 53 of 139 held-out probes, changing the content compared.
+      17056-step horizon (catalog_v4 4x working point) for matched compute: mine, for cost; re-justify. 8-trial DyHPO + 8
+      more for a cell with no clean training: mine, per Joaquin 2026-11-12T18:42 and D633. Fine-tune targets (uu~>dd~ one
+      loop D628, an e+e- tree, a pp 2->4 tree, qq~>tt~h): mine. pIDs vs QN crossed so qn_embedding shares cells: the plan''s
+      step text. Measures median |log ratio| with median |Delta| beside: D613/D614/D636.'
+    ruled_out: 'Scoring our model on his published massive-b pools (b mass costs up to 3 decades: dan_zeroshot_v4). Dropping
+      the b processes (see decisions).'
+    running: none
+    files: analysis/catalog_case/existing_cross.py, analysis/catalog_case/data/existing_cross.json, analysis/catalog_case/figs/existing_cross.png,
+      analysis/catalog_daniel/data/v4_heldout_overlap.json, analysis/catalog_daniel/data/v4_trial1262_dan.npz, analysis/llm_compare/data/events/c_best_heldout_events.csv,
+      docs/results.tex sec:catalog and sec:llmcmp
+    written: '2026-11-28T22:34:53+00:00'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
