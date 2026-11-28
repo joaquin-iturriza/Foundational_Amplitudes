@@ -56323,6 +56323,9 @@ entries:
       D111 for every pool); the old rule kept as stored_shift_mass for correcting pools already stored; tests'
     3: '2 inventory: a CPU job lists every stored one-loop pool on each site whose entry stored_shift_mass gives m>0 (hand-written
       7, catalog_v4 159; DATA_DIR and the train cache), with rows, Born sidecar present and matching, alphas_prefactor'
+    4: '3 correction: each shifted pool rewritten as stored - delta*Born (times alpha_s/2pi where the pool carries the prefactor),
+      originals kept beside with a manifest until a reproduction check passes (re-evaluation of a sample with the fixed evaluator
+      equals the corrected column to 1e-6)'
   done_when: null
   notes_ref: null
   match: ladcheck_*
@@ -56494,6 +56497,11 @@ entries:
       if:
       - 'every pool has a matching sidecar: correct all from sidecars'
       - 'some lack one: MadLoop re-evaluation (born_of_pool) writes it, CPU jobs laid out by site pick'
+    4:
+      feeds: every stored one-loop pool holds MadLoop's own finite part
+      if:
+      - 'all pass: originals deleted with manifest'
+      - 'a pool fails: kept original, traced'
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
