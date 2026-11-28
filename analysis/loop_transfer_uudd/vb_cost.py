@@ -30,11 +30,26 @@ def stats(v, b, c0=None):
         d["frac_c0_neg"] = float((c0 < 0).mean())
         d["std_ln_c0"] = float(np.log(np.abs(c0)).std())
     return d
-out = {"pools": {}, "sec_per_event": {}}
+import datagen
+EDGES = np.linspace(-3, 3, 121)
+def shape(name, r, rows):
+    """for the figure: ln|r| - its median in EDGES, and the median ln|r| in 10 log bins of sqrt(s)"""
+    lr = np.log(np.abs(r)); m = np.median(lr)
+    q = rows[:, 0:4] + rows[:, 4:8]
+    sq = np.sqrt(np.maximum(q[:, 0] ** 2 - (q[:, 1:] ** 2).sum(1), 0))
+    be = np.geomspace(sq.min(), sq.max() * (1 + 1e-9), 11); k = np.digitize(sq, be) - 1
+    return {"hist": np.histogram(lr - m, EDGES)[0].tolist(), "median_ln": float(m), "sqrts_edges": be.tolist(),
+            "sqrts_median_ln": [float(np.median(lr[k == j])) if (k == j).any() else None for j in range(10)]}
+out = {"pools": {}, "sec_per_event": {}, "edges": EDGES.tolist(), "shape": {}}
 for f in sorted(glob.glob(os.path.join(vob, "*.npz"))):
-    z = np.load(f)
-    out["pools"][os.path.basename(f)[:-4]] = stats(z["stored"], z["born"], z["c0"]) | {
-        "median_shift": float(np.median(z["shift"]))}
+    z = np.load(f); name = os.path.basename(f)[:-4]
+    out["pools"][name] = stats(z["stored"], z["born"], z["c0"]) | {
+        "median_shift": float(np.median(z["shift"])), "n_rel_above_1e-6": int(
+            (np.abs(z["value"] - z["stored"]) > 1e-6 * np.abs(z["stored"])).sum())}
+    if name.endswith("_train"):
+        rows = np.load(os.path.join(datagen.train_cache_dir(), name + "_amplitudes.npy"), mmap_mode="r")[z["idx"]]
+        c0 = z["c0"]
+        out["shape"][name] = shape(name, c0 if np.isfinite(c0).all() else z["stored"] / z["born"], rows)
 for f in sorted(glob.glob(os.path.join(vob, "*.log"))):
     for l in open(f):
         if l.startswith("BORN_OF_POOL "):
@@ -43,6 +58,7 @@ for f in sorted(glob.glob(os.path.join(vob, "*.log"))):
 for p in sorted(glob.glob(os.path.join(vob, "probe", "*_probe.npy"))):   # VOB_PROBE: an entry with no pool
     a = np.load(p); b = np.load(p[:-4] + ".born.npy")
     out["pools"][os.path.basename(p)[:-4]] = stats(a[:, -1], b)
+    out["shape"][os.path.basename(p)[:-4]] = shape(p, a[:, -1] / b, a)
 for f in sorted(glob.glob(os.path.join(vob, "probe_*_gen.log")) + glob.glob(os.path.join(vob, "build_*.log"))):
     for l in open(f):
         m = re.search(r"MadLoop s/event=(\S+)", l)
