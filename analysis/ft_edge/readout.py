@@ -76,14 +76,23 @@ YR = r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
 ARM = {"ft": ("fine-tuned", "vermillion", "o"), "scr": ("from scratch", "blue", "s")}
 
 
+# Regions (D613/D614: "performance in different kinematic regions"). source of 10%: par:ladder_nlo_hists's split of
+# the 10% largest |M|^2 (the pole events that dominate MSE), kept for comparability; the 10% smallest y_min the same
+# share so the two tails weigh alike; 50%: the median split of |M|^2 (below and above the median event).
+TOP, SING, LOW = 0.1, 0.1, 0.5
+YCOVER = 0.99     # y_min used only where known for >99% of events, so a region drops <1% (each unmatched event listed)
+REBUILD_TOL = 0.01  # source: the 89 sigma-stage re-reads reproduce the recorded MSE to 7e-8; the one eval_delta rebuild that is off is off
+                    # 255x; 1% separates the two by orders of magnitude either side
+
+
 def regions(lnt, r, ymin):
     """All events and a partition: the 10% largest true |M|^2, of the others the 10% smallest y_min (where y_min
     is known for > 99% of the events), the rest."""
-    hi = np.quantile(lnt, 0.9)
+    hi = np.quantile(lnt, 1 - TOP)
     top = lnt >= hi
-    out = {"all": measures(r), "top10_M2": measures(r[top]), "bottom50_M2": measures(r[lnt <= np.quantile(lnt, 0.5)])}
-    if ymin is not None and np.isfinite(ymin).mean() > 0.99:
-        q = np.nanquantile(ymin[~top], 0.1)
+    out = {"all": measures(r), "top10_M2": measures(r[top]), "bottom50_M2": measures(r[lnt <= np.quantile(lnt, LOW)])}
+    if ymin is not None and np.isfinite(ymin).mean() > YCOVER:
+        q = np.nanquantile(ymin[~top], SING)
         sing = ~top & (ymin <= q)
         out["singular10_ymin"] = measures(r[sing])
         out["rest"] = measures(r[~top & ~sing & np.isfinite(ymin)])
@@ -200,6 +209,34 @@ def fig_delta(R, ps, D=10000.0):
     ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_dsave_delta_d{int(np.log10(D))}"))
 
 
+def fig_kin(R, ps, D=1000.0):
+    """True against predicted: sum of |M|^2 per bin of sqrt(s_hat) (log bins on the union of the events), each event
+    weighted by its true or its predicted |M|^2, fine-tuned and from scratch on the same test events, one D_train."""
+    fig, axs = ps.figure(2, 3)
+    for k, (ax, tg) in enumerate(zip(axs.ravel(), TARGETS)):
+        vs = {a: R.get(f"dsave|{tg}|{D:g}|{a}|s42") for a in ARM}
+        vs = {a: v for a, v in vs.items() if v is not None and np.isfinite(v.get("sqrts", [np.nan])).all()}
+        if not vs:
+            ax.set_axis_off()
+            continue
+        x0 = next(iter(vs.values()))["sqrts"].astype(float)
+        e = np.geomspace(x0.min(), x0.max() * 1.0001, 31)
+        models = []
+        for a, v in vs.items():
+            x, t = v["sqrts"].astype(float), np.exp(v["lnt"].astype(float))
+            lab, col, _ = ARM[a]
+            models.append(dict(label=lab, edges=e, truth=np.histogram(x, e, weights=t)[0],
+                               pred=np.histogram(x, e, weights=t * np.exp(v["r"].astype(float)))[0],
+                               style=dict(color=getattr(ps.C, col))))
+        ps.true_pred_hist(ax, models, xlabel=r"$\sqrt{\hat s}$ [GeV]",
+                          ratio_label=r"$\frac{\rm pred}{\rm true}$" if k % 2 == 0 else None)
+        ax.set_xscale("log"); ax.set_yscale("log")
+        ax.set_ylabel(r"$\sum|\mathcal{M}|^2$ per bin")
+        ps.process_label(ax, TARGETS[tg])
+    ps.legend(axs.ravel()[0], "lower left")
+    ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_dsave_kin_d{int(np.log10(D))}"))
+
+
 RESTART = {"S": ("from scratch", "blue", "s"),
            "C'": ("cosine parent, final model", "vermillion", "o"),
            "Oc": ("cosine parent, end of main stage", "orange", "v"),
@@ -260,7 +297,7 @@ if __name__ == "__main__":
     for t in list(out["dsave"]["cells"]):
         _, tg, D, arm, _ = t.split("|")
         m, r0 = out["dsave"]["cells"][t]["all"]["mse"], rec[(tg, round(float(D)), arm)]
-        if abs(m / r0 - 1) > 0.01:
+        if abs(m / r0 - 1) > REBUILD_TOL:
             off[t] = {"mse_reread": m, "mse_recorded": r0}
             del out["dsave"]["cells"][t]
     out["dsave"]["rebuild_off"] = off
@@ -280,5 +317,6 @@ if __name__ == "__main__":
         R = {t: v for t, v in R.items() if t not in out["dsave"]["rebuild_off"]}
         for D in (1000.0, 10000.0):
             fig_delta(R, ps, D)
+            fig_kin(R, ps, D)
         fig_restart(out["restart"]["cells"], ps)
         fig_zng4g(out["zng4g"]["cells"], ps)

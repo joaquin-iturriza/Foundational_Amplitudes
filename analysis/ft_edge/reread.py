@@ -5,7 +5,7 @@ Predictions: <run>/sigma_stage/preds_{val,test}.npz (HETEROSC runs: the sigma st
 best checkpoint, the run's reported model, D276), else $SCRATCH/zz_delta/<sweep>__<trial>/preds_*.npz
 (tools/eval_delta.py). A run with neither is listed as missing. The pool: of the recipe's processes
 (config.yaml data.processes_file), the frozen pool of that role whose |M|^2 at pool_row equals the saved truth on every
-event (rtol 1e-6); its momenta give the regions. Per event: ln|M|^2_true, r = ln(pred/true), sqrt(s_hat) (the two
+event (rtol TOL); its momenta give the regions. Per event: ln|M|^2_true, r = ln(pred/true), sqrt(s_hat) (the two
 incoming), y_min = min over final pairs of s_ij / s_hat, and the final-state particles' count.
 
     site run --job ccin2p3 FA -- python analysis/ft_edge/reread.py <set> [<set> ...]   (CC's runs of the sets)
@@ -22,7 +22,16 @@ sys.path.insert(0, ROOT)
 from analysis.common.readers import split_pool  # noqa: E402
 
 
+# source: a median over 2e5 events has a relative standard error ~1.25/sqrt(2e5) ~ 0.3%, far below the 1.01-1.40x
+# seed spread of one cell (Z+4g, readout.json zng4g_seed_spread), so subsampling the 1e6 Z+4g split changes no read
 N_MAX = 200000
+TOL = 1e-6        # source: the saved truth is float32 (relative resolution 2^-24 ~ 6e-8); 1e-6 is 16x that, still far
+                  # below the spacing of distinct |M|^2 values in a 1e4-row pool (seen: matched == n on every tree pool)
+CONST_TOL = 1e-5  # a derived target is a constant multiple of the pool column: float32 truth over float64 column varies
+                  # by < 2 x 6e-8 (seen: e+e- -> t t~ one loop col/born ratio constant to 5e-8); 1e-5 leaves room
+MIN_SHARE = 0.5   # source: a real match covers every event (seen 0.999-1.0); a derived target gives chance hits only
+                  # (seen: 1 of 5000), so any share between separates them; 0.5 is the midpoint
+MOM_MAX = 20000   # source: the largest tree/one-loop test split here is 1e4 events; Z+4g's 1e6 (2e5 kept) is left out
 
 
 def preds(rd, split):
@@ -86,16 +95,16 @@ def one(rd, split):
         vs = v[o]
         k = np.clip(np.searchsorted(vs, t), 1, len(v) - 1)
         k = np.where(np.abs(vs[k - 1] - t) < np.abs(vs[k] - t), k - 1, k)   # the nearest value
-        ok = ~hit & (np.abs(vs[k] / t - 1) < 1e-6)   # 1e-6: the saved truth may be float32
+        ok = ~hit & (np.abs(vs[k] / t - 1) < TOL)
         if ok.any():
             rows = np.asarray(a[o[k[ok]]])
             x, y, nf = features(rows)
             sq[ok], ym[ok], hit[ok] = x, y, True
-            if len(t) <= 20000:   # the momenta too, for other regions at home (n legs x 4, float32)
+            if len(t) <= MOM_MAX:   # the momenta too, for other regions at home (n legs x 4, float32)
                 mom.setdefault(rows.shape[1], np.full((len(t), rows.shape[1] - 1), np.nan, np.float32))[ok] = rows[:, :-1]
             rec.setdefault("pools", []).append([c, int(ok.sum())])
             rec["n_final"] = int(nf)
-    if hit.mean() < 0.5:   # chance coincidences only (one event on b b~ > Z Z one loop): the target is derived
+    if hit.mean() < MIN_SHARE:   # chance coincidences only (one event on b b~ > Z Z one loop): the target is derived
         sq[:], ym[:], hit[:] = np.nan, np.nan, False
         mom.clear(); rec.pop("pools", None)
         # a target derived from the pool's column (one-loop pools are stored, never composed: pool_row indexes the
@@ -110,12 +119,12 @@ def one(rd, split):
             for how, v in (("col", rows[:, -1]),) + ((("col/born", rows[:, -1] / np.load(born)[row]),)
                                                      if os.path.exists(born) else ()):
                 q = t / v
-                if np.all(np.isfinite(q)) and q.min() > 0 and q.max() / q.min() - 1 < 1e-5:
+                if np.all(np.isfinite(q)) and q.min() > 0 and q.max() / q.min() - 1 < CONST_TOL:
                     x, y, nf = features(rows)
                     sq[:], ym[:], hit[:] = x, y, True
                     rec["pools"] = [[c, int(len(t)), how, float(np.median(q))]]
                     rec["n_final"] = int(nf)
-                    if len(t) <= 20000:
+                    if len(t) <= MOM_MAX:
                         mom[rows.shape[1]] = rows[:, :-1].astype(np.float32)
                     break
             if hit.all():
