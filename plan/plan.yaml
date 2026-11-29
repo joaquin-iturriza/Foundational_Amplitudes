@@ -60504,3 +60504,6 @@ entries:
       pool''s recipe id. They now keep it (e9abde9c3); the pairs jobs also rewrite their recipes atomically (841015155). Resubmitted:
       211db504 7c32cd8d 756d17ca 5ae8666c fbde10f7 644ac781 104aa6bd; collect FA-ccin2p3-8155f52e afterok on these and the
       3 Daniel train jobs still running; the collect that never started (87a9c406) was cancelled.'
+  - at: '2026-11-29T02:30:28+00:00'
+    text: 'Correction to the previous finding: the collect job is FA-ccin2p3-6ed6dbb9 (slurm 65090505, code cc86bac331). The
+      id FA-ccin2p3-8155f52e recorded before was never a run: its submission had been refused by submit_guard.'
