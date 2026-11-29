@@ -38,13 +38,27 @@ S_HAD = 13000.0 ** 2
 SEEDS = range(10)
 N_ACC = 20000
 LEVEL_FILE = os.path.join(ROOT, "analysis", "catalog_daniel", "data", "level_file_B_diag_s30_physsplit.json")
-MG_DIR = "/sps/lpnhe/jiturrizaramirez01/mg5amcnlo"   # CC's MadGraph 3.7.0, the install that generated the dc_ pools
+GATE = 0.314     # c_best new-43 median bias^2 (data/step30_level_subsets_plain.json c_best all bias2 0.3145, the design)
+D2_MAX = 0.1     # nat, the design: a scale gap above it is corrected before any held-out number is read
 GRID = "NNPDF23_lo_as_0130_qed_mem0.grid"
 PT_MIN, Y_MAX, DR_MIN = 10.0, 5.0, 0.4
 JET = {1, 2, 3, 4, 5, 21}
 LEP = {11, 13, 15}
 NU = {12, 14, 16}
 DR_PAIRS = {("j", "j"), ("l", "l"), ("a", "a"), ("a", "j"), ("j", "l"), ("a", "l")}
+
+
+def _card_check():
+    """the constants above are the values of the run card every dc_ pool was generated with (mg5_pipeline_final.lhe_cards)"""
+    rc = mg.lhe_cards(mg.PROCESSES["dc_bb_bb"])[0]
+    v = {l.split("=")[1].split("!")[0].strip(): l.split("=")[0].strip() for l in open(rc) if "=" in l and not l.strip().startswith("#")}
+    for k in ("ptj", "ptb", "pta", "ptl"):
+        assert float(v[k]) == PT_MIN, (k, v[k])
+    for k in ("etaj", "etab", "etaa", "etal"):
+        assert float(v[k]) == Y_MAX, (k, v[k])
+    assert v["pt_min_pdg"].replace(" ", "") == "{12:10.0,14:10.0,16:10.0}" and v["eta_max_pdg"].replace(" ", "") == "{12:5.0,14:5.0,16:5.0}"
+    assert int(v["maxjetflavor"]) == 5 and v["pdlabel"] == "nn23lo1" and float(v["ebeam1"]) == float(v["ebeam2"]) == 6500.0
+    assert not any(k.startswith(("dr", "mm", "xpt", "ihtm")) for k in v), "the card sets a cut the tool takes at its default"
 
 
 # ---- PDF: NNPDFDriver.f -------------------------------------------------------------------------------------------
@@ -210,6 +224,7 @@ def emeas_process(exp, grid, name, seeds=SEEDS, n_acc=N_ACC):
             w = grid.xf(pdg[0], x1, mu) / x1 * grid.xf(pdg[1], x2, mu) / x2 * np.exp(lw - 50.0)
             a_s = alphas(mu)
             lf = exp._physics_logF(name, P, alphas=a_s)
+            assert np.isfinite(lf).all() and np.isfinite(w).all() and np.isfinite(a_s).all(), f"{name}: non-finite log F or weight"
             if q is None:   # the alpha_s power of the factor: log F at alpha_s = 1/(4 pi) minus at e/(4 pi)
                 q = float(np.mean(exp._physics_logF(name, P[:8], alphas=np.full(min(8, len(P)), a4))
                                   - exp._physics_logF(name, P[:8], alphas=np.full(min(8, len(P)), np.e * a4))))
@@ -242,8 +257,10 @@ def build_exp(run_dir):
 
 
 def find_grid():
-    g = sorted(glob.glob(os.path.join(MG_DIR, "*", "lib", "Pdfdata", GRID)))
-    assert g, f"no {GRID} under {MG_DIR}"
+    """the grid of the site's MadGraph install (mg5_pipeline_final.MG5_BIN's root: the install that generated the pools)"""
+    root = os.path.dirname(os.path.dirname(mg.MG5_BIN))
+    g = sorted(glob.glob(os.path.join(root, "*", "lib", "Pdfdata", GRID)))
+    assert g, f"no {GRID} under {root}"
     return g[0]
 
 
@@ -270,6 +287,7 @@ def pools():
 
 
 def cmd_emeas(a):
+    _card_check()
     exp, grid = build_exp(a.run), NNGrid(a.grid or find_grid())
     k, N = map(int, a.shard.split("/"))
     names = sorted(str(n) for n in exp.cfg.data.dataset)[k::N]
@@ -307,8 +325,10 @@ def cmd_merge(a):
     # checks: m2000 is the writer's LOGF_MEAN (perevent_level.mmap_pools, same caches and feat dirs), and log F
     # recomputed by _physics_logF from the stored momenta and alpha_s is the stored logF.npy
     rows = pl.mmap_pools([d for d, _ in cd], [f for _, f in cd])
-    chk = sorted(E)[:: max(1, len(E) // 5)][:5]
-    for n in chk:
+    ho = [str(p["name"]) for p in __import__("yaml").safe_load(open(os.path.join(ROOT, "recipes", "catalog_daniel_heldout.yaml")))["processes"]]
+    trr = [n for n in sorted(E) if n in P and P[n][2]["role"] == "train"]
+    chk = trr[:: max(1, len(trr) // 5)][:5]
+    for n in chk + [n for n in ho if n in P]:
         rows[n](2000)
         assert abs(pl.LOGF_MEAN[n] - m2000[n]) < 1e-9, (n, pl.LOGF_MEAN[n], m2000[n])
     dev = {}
@@ -340,20 +360,29 @@ def cmd_read(a):
     L = json.load(open(a.emeas))["processes"]
     sp = suprio.split()
     new = sp["extrap"]
-    res = {"D2_ok": json.load(open(a.emeas))["D2_median_abs_Eq_minus_pool_train"] < 0.1}
+    J = json.load(open(a.emeas))
+    D2 = J["D2_median_abs_Eq_minus_pool_train"]
+    assert np.isfinite(D2) and D2 <= D2_MAX, f"D2 = {D2} > {D2_MAX}: correct the scale (MadEvent's -1) before any held-out read"
+    res = {"D1": J["D1_median_abs_E_minus_m2000_train"], "D2": D2}
     shift = {n: L[n]["E"] - L[n]["m2000"] for n in sp["interp"] + new}
     sd = [L[n]["sd"] for n in new]
     res["new_sd_below_0p03_frac"] = float(np.mean(np.array(sd) < 0.03))
     res["shift"] = shift
+    # the gate: the level itself against the scored events' target mean (the first run's CSV; the runs score the same events)
+    G = dict(list(pd.read_csv(a.runs[0].split("=", 1)[1], usecols=["process", "true_logm2", "log_factor"]).groupby("process")))
+    tm = {n: float((G[n].true_logm2 + G[n].log_factor).mean()) for n in new}
+    res["gate_bias2_new_median"] = float(np.median([(L[n]["level_p"] - tm[n]) ** 2 for n in new]))
+    res["level_bias2_new_median"] = float(np.median([(L[n]["level"] - tm[n]) ** 2 for n in new]))
+    res["new_abs_E_minus_m2000"] = {n: abs(shift[n]) for n in new}
+    if res["gate_bias2_new_median"] >= GATE:   # the design: no read
+        res["gate"] = "fail"
+        json.dump(res, open(a.out, "w"), indent=1)
+        print(json.dumps({k: v for k, v in res.items() if k != "shift"}))
+        return
+    res["gate"] = "pass"
     for r in a.runs:
         t, csv = r.split("=", 1)
-        ev = pd.read_csv(csv)
-        G = dict(list(ev.groupby("process")))
-        if "gate_bias2_new_median" not in res:   # the level itself against the scored events' target mean
-            res["gate_bias2_new_median"] = float(np.median([(L[n]["level_p"] - (G[n].true_logm2 + G[n].log_factor).mean()) ** 2
-                                                            for n in new]))
-            res["level_bias2_new_median"] = float(np.median([(L[n]["level"] - (G[n].true_logm2 + G[n].log_factor).mean()) ** 2
-                                                             for n in new]))
+        G = dict(list(pd.read_csv(csv).groupby("process")))
         procs, se, ne = {}, 0.0, 0
         for n in sp["interp"] + new:
             d = G[n].pred_logm2.to_numpy() + shift[n] - G[n].true_logm2.to_numpy()
