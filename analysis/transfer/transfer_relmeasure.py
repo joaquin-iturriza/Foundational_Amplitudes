@@ -294,7 +294,7 @@ for ax, group in zip(axes.flat, GROUPS):
             s = band(p, k)[0] or 1.0
             D.append(10 ** (k / 2)); G.append(a / b); lo.append(a / b - a / b / s); hi.append(a / b * s - a / b)
         ax.errorbar(D, G, yerr=[lo, hi], fmt="o-", color=col, capsize=2, label=LAB[p])
-    ax.axhline(1, color="0.5", ls=":", label="no gain")
+    ax.axhline(1, color="0.5", ls=":", label="equal errors")
     logaxes(ax, r"$m_{\rm scratch}/m_{\rm fine\text{-}tune}$")
 lims = [ax.get_ylim() for ax in axes.flat]
 for ax in axes.flat:   # one y-range on all four panels: gains read across groups, and none spans under a decade
