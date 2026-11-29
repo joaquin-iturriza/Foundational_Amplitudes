@@ -58047,6 +58047,15 @@ entries:
       time; then on each Z+ng parent''s RUN_DONE submit its scorer job (ZNG_PARENT=<run>/sigma_stage, ZNG_OUT=runs/kit/zng_joint_<run
       name>_n1000000, ZNG_PROCS n=1..k+1; b988a809 too) where site pick allots (site copy the parent if it lives elsewhere),
       collect with analysis/zng_uq/benchmark.py collect, then delete the npz with tools/delete_debris.py --manifest'
+    7: 'L-GATr-slim Z+ng path: branch slim-het f166c4c5d (worktrees/wt-slim-het; a helper''s port of models/lgatr_slim_mup.py
+      to lgatr 2.0, whose lgatr.nets.lgatr_slim import failed on every site''s lgatr 2.0.0; HETEROSC readout [mu, sigma],
+      _readout/_is_readout_key for the sigma-stage freeze and head map; tests/test_slim_heterosc.py 4 passed; base config
+      proposal analysis/preproc_settle/zng_slim_base_config.yaml, 52/104 channels, 1,568,118 params against LLoCa''s 1,775,829):
+      run the repo reviewer on it, merge, then a design revision naming what differs from the LLoCa Z+ng arm (no diagram encoder
+      on slim; input_asym_factor arms A3/A4/A6/L3 and the sign head are LLoCa-only, so slim at the winner works only if the
+      winner is A0/A1/A2/A5a; the port is not sec:arch''s slim network), design review, D395 smoke, then the 2 slim runs (A0
+      and the winner) under Suprio''s protocol. Full muP L-GATr (models/lgatr_mup.py) also fails to import on lgatr 2.0 (from
+      lgatr.primitives.config import gatr_config): a mechanical-worker fix, not this entry''s'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -58192,6 +58201,11 @@ entries:
       if:
       - 'smoke clean: scorer jobs per parent on its RUN_DONE'
       - 'smoke broke: read the log, fix the scorer path, re-smoke'
+    7:
+      feeds: 'storyline 3a: L-GATr-slim on Z+ng at A0 and at the winner'
+      if:
+      - 'review passes: merge, design revision, smoke'
+      - 'review blocks: fix on the branch, re-check the same reviewer'
   owner:
     agent: ac5bac3d79cdb598d
     state: working
