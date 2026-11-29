@@ -60350,6 +60350,8 @@ entries:
     state: working
     since: '2026-11-29T03:52:39.517000+00:00'
     state_at: '2026-11-29T03:52:39.517000+00:00'
+    context: 91387
+    context_at: '2026-11-29T03:58:37+00:00'
   step_why:
     1:
       feeds: 'whether the lost edge is an artefact of MSE(ln|M|^2): stop with the report, or design the trajectory study'
