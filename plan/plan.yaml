@@ -59954,6 +59954,20 @@ entries:
       and data-saving ladders, sec:kit-heldout, pretrain_data_saving); working point first, a search only for an arm that
       loses there <- CLAUDE.md feature rule and D633; 50 epochs <- D563; 8500-step one-loop fine-tunes <- D647 ''reuse references
       that we already have if possible'' (the fairnlo ladder''s protocol); Fig. 19 layout <- D643'
+    passed_at: '2026-11-29T09:49:31+00:00'
+    reviewer: 'Re-check of the signed one-loop revision (design 2026-11-29T09:48): blocker 1 resolved, catalog parents, seed-44
+      twin and every H5 run in memory (data.memmap=false listed as a changed inherited key; data_mmap.py 935 refuses sign_head
+      on memmap), no caches or prebuilds, host memory and load time from the cell''s own D395 smoke into site pick --mem and
+      --time (check 14/15 ''from its own first jobs''); blocker 2 resolved, A6 on loops = V/B fine-tuned with every asymptotic
+      term off, branch asym-vob 6c788ceb3 (experiment.py drops the target_over_born refusal under input_asym_factor and sets
+      asym_terms_off, wrappers.py zeroes the term mask, tests/test_asym_combo.py test_terms_off_is_the_factor_target), merged
+      after repo review before the smokes; target_over_born stays on the in-memory path (experiment.py 1783), consistent.
+      Check 2: KIT u ubar g core 3.61x vs seed spread 1.23, H5 shifted 2.0x vs 1.24, signed H5 read level below the seed-44
+      twin''s spread, supported by the cited v3 sign-head A/B (1.9 vs 4.7 zero-shot on 14 held-out signed pools); check 3:
+      one seed per D645, twin measures the catalog bars the shifted-pool twins cannot; sign + magnitude the settled treatment
+      (results.tex sign-head paragraphs), HETEROSC + sign head implemented (D287); 224 GPU-h within D648. Leftover to delete
+      when configs are made: the Pools sentence ''the cell''s memmap cache is new (its key)'' contradicts the in-memory choice.
+      Searched: sign head, signedlog, abslog, memmap, target_over_born, input_asym_factor, heterosc_dist, D287, D572, D648.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
