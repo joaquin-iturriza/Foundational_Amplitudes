@@ -52143,6 +52143,13 @@ entries:
       = A^2/4Q: B_q 48-137 (one window 1082) on pretraining against B_crit 2500-6690, 3-196 on Z+4g; small-s reads collapse
       to B_A (28-111); a rerun would re-measure it at 3.3 GPU-h'
     at: '2026-11-25T15:08:59+00:00'
+  - tried: in-run noise scale in the optimizer's metric with curvature (B_P, B_noise,P, B_noise; run FA-ccin2p3-c973be2e,
+      design PASS 2026-11-28T20:10)
+    why: 'design''s NO for every estimator (precond_read.py a47126be6): B_P/B_crit 0.896/0.0879/7.94 at -1.66/-2.08/-2.30,
+      B_noise,P none/0.0163/0.0177, B_noise none/0.00212/0.00120; B_P swings 5-7x between adjacent windows and single chunk
+      reads explode it (1e29-1e31): no in-run measure of this family (Euclidean, update, optimal step, metric P, curvature)
+      gives the batch'
+    at: '2026-11-29T00:40:56+00:00'
   asks:
   - ask: 'GPU budget: about 55 GPU-h above 30 with no decision covering it. Joaquin, testing the measured noise scale against
       batch-size runs (D532) needs, at each batch size (2048, 4096, 8192, 16384, 32768; canonical catalog_v4 WSD het setup,
