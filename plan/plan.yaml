@@ -59196,6 +59196,12 @@ entries:
     text: '2026-11-29 main session: D640''s aim (only the process list differs) settles the convention question: Daniel''s
       1491 processes take all of catalog_v4''s conventions (massless b, MT 172.5, catalog_v4 cuts incl. dR>0.4, log-uniform
       sqrt(s) to 6 TeV with its mixture, 25% MadEvent share), his default coupling orders kept; not asked.'
+  - at: '2026-11-29T02:46:47+00:00'
+    text: '2026-11-29 Joaquin: ''I didn''t agree with regenerating Daniel''s catalog without b mass, why are you doing that?''
+      The regeneration (step 1, never submitted: Jean Zay was unreachable) is dropped. D646 supersedes D640: Daniel''s published
+      pools as generated, the processes with a b dropped from the comparison. Cause: D640''s covers, written by the main session,
+      named ''regenerated in our conventions'' as an option his words did not contain; rule added to ~/work/CLAUDE.md (covers
+      name only what his words name).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
