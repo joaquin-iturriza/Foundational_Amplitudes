@@ -56894,9 +56894,6 @@ entries:
   decisions:
   - D627
   next:
-    1: 'Kinematics of the two from-scratch 10^4 cells whose Jean Zay preds are gone (ud->ud tp2_scr_ud_ud_d8 trial 18, uu->Zggg
-      tp3_scrh_uubar_Zggg_d8 trial 144): read CC CPU job 65086070 with its identical site run --job eval_delta command, then
-      relmeasure_kin.py collect (twice: submit, read) and plot, and hand back relm_kin_dist/reg for ud_ud and uubar_Zggg'
     2: 'Write the per-probe result (9 of 12 ladder probes inconclusive in median |ln(pred/true)|; gains on ee->dd, the one-loop
       ee->dd and ee->bb; star arms soft emission, ISR, W pole gain) into docs/results.tex sec:ladder with % src:/% claim:
       lines from relmeasure_cells.json at its commit, after the two kinematic figures are complete'
@@ -57070,12 +57067,6 @@ entries:
       measure, Delta, delta_audit, delta_d10, delta_het, seed spread, ladder_seeds, seeded_ab, transfer_all, star_arms, rung_grid_new,
       ladder_nlo_hists in docs/results.tex, analysis/transfer, decisions D613-D638.'
   step_why:
-    1:
-      feeds: 'D627: the kinematic and per-region read of the transfer study at D=10^2, 10^4'
-      if:
-      - 'both evaluated and their rebuilt MSE within 1.2x of recorded: redraw the two probes'' kinematic figures and send
-        them'
-      - 'a failure or a mismatch: read the job output, list the cell apart in the caption'
     2:
       feeds: 'D613/D614: relative measures for all results; the meeting''s call to narrow to loops, extra legs and phase space'
       if:
@@ -57100,7 +57091,6 @@ entries:
     start: '2026-11-29T01:06:32+00:00'
     at: '2026-11-29T01:06:32+00:00'
   step_waits:
-    '1': CC CPU job 65086070 (site run --job eval_delta) and the timed wake relm_kin_due (detach pid 2756834, ~01:45 UTC)
     '2': step 1 (the two kinematic figures), the timed wake relm_kin_due
     '3': the critical_batch entry's finalized protocol, which lifts the D623 GPU hold
   handoff:
