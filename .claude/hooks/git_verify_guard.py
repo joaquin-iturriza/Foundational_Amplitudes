@@ -99,7 +99,9 @@ def commit_skips(args):
 
 
 def stash_untracked(args):
-    """git stash [push|save] with -u / --include-untracked / -a / --all (short flags may be clustered), before any --."""
+    """git stash [push|save] with -u / --include-untracked / -a / --all (short flags may be clustered), before any --; with a pathspec after -- it is limited to those paths, so not refused."""
+    if "--" in args and args[args.index("--") + 1:]:  # a pathspec limits the stash to the named paths
+        return False
     for t in args:
         if t == "--":
             break
