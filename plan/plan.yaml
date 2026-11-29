@@ -61353,6 +61353,7 @@ entries:
       FA-ccin2p3-838d8ea7 FA-ccin2p3-85926e8e FA-ccin2p3-912bb965 FA-ccin2p3-96c4b7f7 FA-ccin2p3-9eb91821 FA-ccin2p3-b7af57b6
       FA-ccin2p3-bff38fcf FA-ccin2p3-c93701b0 FA-ccin2p3-d9db9270 FA-ccin2p3-e967f076 FA-ccin2p3-ea0cf94c FA-ccin2p3-eb2a77eb
       FA-ccin2p3-ebe93bb2 FA-ccin2p3-f6f24d19  FA-ccin2p3-3040d9a8
+    '2': FA-ccin2p3-454112e3
   handoff:
     state: 'Closing near the context limit. Design revision 2026-11-29T18b PASSED (design-reviewer ae2847339bdb2b2b7 after
       two FIXes: fine-tune lr_scale 0.1 + offshell own; job_kit protocol keys listed; placement by site pick). analysis/preproc_settle/launch.py
