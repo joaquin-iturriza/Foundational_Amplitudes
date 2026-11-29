@@ -56881,6 +56881,9 @@ entries:
       ref_solo_uubar_ZaZ_nlo 166, catalog_v4_base_train 133); lxplus 531 over 18 recipes (transfer_probe_ee_bb_nlo 300, transfer_probe_ee_ttbar_nlo_thr
       147, transfer_ladder_r9 20, transfer_finale 15); a catalog recipe holds 58 shifted entries among ~1153 processes, a
       probe recipe has its one target shifted.'
+  - at: '2026-11-29T02:32:40+00:00'
+    text: 'Correction to the previous finding''s counts: the 14 lxplus manifests hold 521 records (of 523 = 610 - parts 5
+      and 8; one part still running), 511 corrected, 9 no_sidecar, 1 check_failed.'
   handoff:
     state: 'D111 on every one-loop pool. CC done: 12 parts (FA-ccin2p3-812634d5 ... 257a6dd3) wrote 432 manifest records in
       $SCRATCH/zz_unshift (418 corrected, checks ~1e-14; 12 no_sidecar; 2 check_failed). Trace (analysis/transfer/unshift_trace.py):
