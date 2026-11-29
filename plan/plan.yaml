@@ -61966,6 +61966,22 @@ entries:
       and data-saving ladders, sec:kit-heldout, pretrain_data_saving); working point first, a search only for an arm that
       loses there <- CLAUDE.md feature rule and D633; 50 epochs <- D563; 8500-step one-loop fine-tunes <- D647 ''reuse references
       that we already have if possible'' (the fairnlo ladder''s protocol); Fig. 19 layout <- D643'
+    passed_at: '2026-11-29T18:52:57+00:00'
+    reviewer: 'Re-check of revisions 19c+19d. Check 5: fig:zero_shot_jcaus (results.tex 17796-17845, shared std misses the
+      level at new n by bias^2/Var 0.27-47, shapes close after the affine map) now cited; the ''only setup'' claim corrected
+      (experiment.py 1291 needs one std only); pooled parents kept with the reason (all arms on one standardization, catalog
+      shared convention); every legs zero-shot read raw and affine-mapped (benchmark.py collect @e1a39b582, np.polyfit of
+      q onto t on the test events), a raw-only win named a level win; the affine-in-N rerun goes to Joaquin as a question
+      with nothing waiting. Check 14: CC df 23 GB read; scorer 147 MB/job (du zng_zeroshot_1262_n1000000) x 27 = 4.0 GB counted;
+      scorer npz and catalog zero-shot preds deleted via delete_debris --manifest once read; CC peak ~10.8 (15.3 with all
+      Z+ng ft on CC) of 23. Layout: 8+2 catalog waves at CC''s 128G ceiling, ~3.3 h per run, --time 04:30:00, the MaxRSS rule
+      (<10% room means no submission and a memmap revision). Step rate 0.983 s/step is the w8 1x cell''s own (804a65bc/66e8c31f
+      Finished training 1.16 h over 4264 steps, tools/short_wall.py S_ITER_WIDTH), same batch 16384, pools and float32; the
+      smokes'' ~5.3 s/step is not a training rate (validate_frac 0.02 at 50 steps validates every step). Scorer (987501f49):
+      reuses job_zng_zeroshot.sh/zero_shot_parent.py, output layout shown by zng_zeroshot_1262''s 4 npz, smoke first. H5 (job_pre_h5.sh,
+      h5_run): per-class cap, 86/855 steps, validation every step, offshell own as launch.py. Terms searched: shared standardi,
+      pooled, per-n standard, zng_joint, joint Z+ng, n<=k, zng_zeroshot, affine_multiplicity (results.tex, plan entry, site
+      decisions D83/D87/D115).'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
