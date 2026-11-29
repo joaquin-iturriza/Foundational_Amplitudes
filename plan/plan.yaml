@@ -57725,12 +57725,10 @@ entries:
       - 'candidates win on different axes: the compartmentalised combination (per structure) is tested as its own arm before
         adoption'
   owner:
-    agent: ab83a21a63fdf668c
-    state: stopped
-    since: '2026-11-29T02:51:08.328000+00:00'
-    state_at: '2026-11-29T04:01:59.922000+00:00'
-    context: 258420
-    context_at: '2026-11-29T04:00:58+00:00'
+    agent: aed32bec388066a3a
+    state: working
+    since: '2026-11-29T09:35:16.882000+00:00'
+    state_at: '2026-11-29T09:35:16.882000+00:00'
   designs:
   - at: '2026-11-28T19:58:30+00:00'
     question: 'Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625):
