@@ -44035,12 +44035,7 @@ entries:
   - D554
   - D576
   - D578
-  next:
-    3: 'The design''s gate-fail next attempt: the descriptor network (perevent_level.py''s 2x64 regressor, seeds 0-29, as
-      step 30''s writer) fitted on the 1352 training processes'' residual r_p = m2000_p - E_meas[log F]_p (no held-out label
-      read), level'''' = step-30 network level - m2000 + E_meas + network(r); first report D1 and the per-new-family median
-      |E_meas - m2000| (data/step32_read.json new_abs_E_minus_m2000, families classes_default.json test_group); own design
-      and review; CPU'
+  next: null
   done_when: null
   notes_ref: null
   match: llmcmp_*,tp_llmcmp_*
@@ -45702,8 +45697,7 @@ entries:
       resid @17e4063f1; design PASS, repo-reviewer PASS, merged): CC CPU job ccj_2b0279884af4 (65104572), command scratchpad
       step33_cmd.sh, read by detached step33_read (~16:20), outputs data/logf_resid.json, step33_read.json, step33_read_families.json
       (+ subsets and split JSONs on gate pass).'
-  step_waits:
-    '3': ccj_2b0279884af4 (CC CPU job 65104572; read by detached step33_read after 60 min)
+  step_waits: {}
   handoff:
     state: 'Step 32 ran and FAILED its gate (dead end recorded, next attempt added as a step): process-alone E_meas[log F]
       (analysis/llm_compare/logf_process.py @4225c4df6, repo-reviewer PASS after fixes a0970558f; CC CPU job ccj_156f6c109598
@@ -51604,14 +51598,6 @@ entries:
       diverges shouldn't wake you and it's owning agent up.
     said_at: '2026-11-24T10:33:58.174000+00:00'
     at: '2026-11-24T11:23:35+00:00'
-  step_why:
-    3:
-      feeds: 'D566: whether part (c)''s level can come from the process alone, with no statistic of the held-out pool'
-      if:
-      - 'new-43 median bias^2 of level'''' < 0.314: run step 32''s read (pred shift, subsets, R_b, median |log ratio|) under
-        its passed outcome rule'
-      - 'level'''' bias^2 >= 0.314: dead end of the residual network; report to Joaquin with D1 and the per-family gaps, and
-        ask whether to keep the level route'
 - id: lab_llm_trial
   title: Lab LLMs in place of some subagents
   question: Can the lab's LLMs (deepseek-v4-flash, qwen3.8-27b via lpnllm) do some of our subagent work (mechanical steps,
