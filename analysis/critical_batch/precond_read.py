@@ -165,8 +165,8 @@ def draw(out, scan, name):
         off = [x["val"] for x in W if x.get(key) and x[key] > TOP]   # a window set by one exploding chunk read
         if off:
             ax.plot(off, [0.6 * TOP] * len(off), "^", color=c, ms=6)
-    for key, c, lab in (("B_simple", ps.C.grey, r"$B_{\rm simple}$, independent batches"),
-                        ("B_P", ps.C.blue, r"$B_{P}$, independent batches")):
+    for key, c, lab in (("B_simple", ps.C.grey, r"$B_{\rm simple}$, 16 batches"),
+                        ("B_P", ps.C.blue, r"$B_{P}$, 16 batches")):
         pts = [(x["val"], x[key]) for x in out["brute"] if x.get(key) and x[key] > 0]
         if pts:
             ax.plot(*zip(*pts), "D", mfc="none", color=c, label=lab)
@@ -174,8 +174,8 @@ def draw(out, scan, name):
     bc = [scan[str(L)]["B_crit"] for L in TARGETS]
     lo = [scan[str(L)]["B_crit"] - scan[str(L)]["B_crit_trial_q16_50_84"][0] for L in TARGETS]
     hi = [scan[str(L)]["B_crit_trial_q16_50_84"][2] - scan[str(L)]["B_crit"] for L in TARGETS]
-    ax.errorbar(Ls, bc, yerr=[lo, hi], fmt="*", ms=9, color="k", label=r"$B_{\rm crit}$, batch-size scan")
-    ax.axhline(16384, color=ps.C.purple, ls=":", label="canonical batch 16384")
+    ax.errorbar(Ls, bc, yerr=[lo, hi], fmt="*", ms=9, color="k", label=r"$B_{\rm crit}$, scan")
+    ax.axhline(16384, color=ps.C.purple, ls=":", label="run's batch")
     if any(x.get(k) and x[k] > TOP for x in W for k in ("B_simple", "B_P", "B_noise_E", "B_noise_P")):
         ax.plot([], [], "^", color="k", ms=6, label=r"off scale ($>10^6$)")
     ax.set_yscale("log")
