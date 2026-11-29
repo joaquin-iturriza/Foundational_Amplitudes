@@ -3,7 +3,9 @@ file keep that level on the 43 new-family held-out processes? Per set of suprio.
 part (a) trial 5 and the level-file arm: median bias^2, median MSE - bias^2, pooled bias^2 share sum(bias^2)/sum(MSE);
 the gg -> t b W pair's MSE and bias; on the new set, |our bias - the level network's own bias| (how far the trained
 network moved off the level it was given; both signed mean(pred - true) of log|M|^2) and how many processes have MSE
-below the LLM's median over his seeds 0-2.
+below the LLM's median over his seeds 0-2. Per set also the median over processes of each process's median
+|log(|M|^2_pred/|M|^2_true)| (D636, tools/llm_score.py's median_abs_delta; the LLM's: median over seeds per process,
+then over the set) and how many processes are below the LLM in it.
     python analysis/llm_compare/level_file_read.py [--tags a_trial5 level_file]
 Output: data/<--out, default step16_level_file_read>.json, and its JSON on the last line.
 """
@@ -28,8 +30,12 @@ def main():
     a = ap.parse_args()
     sp, lv = suprio.split(), load("lvl_diag")
     llm = {n: float(np.median(v)) for n, v in suprio.llm("mse").items()}
+    llm_ad = {n: float(np.median(v)) for n, v in suprio.llm("medabs").items()}
+    grp = {"dc_" + q["folder"]: q["test_group"] for q in
+           json.load(open(os.path.join(HERE, "..", "catalog_daniel", "classes_default.json")))["processes"]}
     out = {"lvl_diag_new_bias2_median": float(np.median([lv[n]["bias_logm2"] ** 2 for n in sp["extrap"]])),
-           "llm_new_mse_median": float(np.median([llm[n] for n in sp["extrap"]]))}
+           "llm_new_mse_median": float(np.median([llm[n] for n in sp["extrap"]])),
+           "llm_medabs_median": {s: float(np.median([llm_ad[n] for n in sp[s]])) for s in sp}}
     for t in a.tags:
         p, r = load(t), {}
         for s in ("interp", "extrap"):
@@ -37,6 +43,16 @@ def main():
             m = np.array([p[n]["mse_logm2"] for n in sp[s]])
             r[s] = {"mse_median": float(np.median(m)), "bias2_median": float(np.median(b)),
                     "shape_median": float(np.median(m - b)), "pooled_bias2_share": float(b.sum() / m.sum())}
+            if "median_abs_delta" in p[sp[s][0]]:
+                ad = [p[n]["median_abs_delta"] for n in sp[s]]
+                r[s].update(medabs_median=float(np.median(ad)),
+                            below_llm_medabs=int(sum(x < llm_ad[n] for x, n in zip(ad, sp[s]))))
+                if s == "extrap":   # per family of the new set (classes_default.json test_group), ours and the LLM's
+                    fam = {}
+                    for n in sp[s]:
+                        fam.setdefault(grp[n], []).append(n)
+                    r[s]["medabs_family"] = {g: {"n": len(v), "ours": float(np.median([p[n]["median_abs_delta"] for n in v])),
+                                                 "llm": float(np.median([llm_ad[n] for n in v]))} for g, v in fam.items()}
         d = np.abs([p[n]["bias_logm2"] - lv[n]["bias_logm2"] for n in sp["extrap"]])
         r["extrap"].update(off_given_level_median=float(np.median(d)), off_given_level_p90=float(np.quantile(d, 0.9)),
                            below_llm=int(sum(p[n]["mse_logm2"] < llm[n] for n in sp["extrap"])))

@@ -74,7 +74,7 @@ PART = {"mse": (os.path.join("data", "split"), YLIM, r"MSE$(\log|\mathcal{M}|^2)
         "shape": (os.path.join("data", "split"), YLIM, r"MSE$-$bias$^2$ of $\log|\mathcal{M}|^2$", "shape"),
         # --part medabs (D636, the shown measure): per process the median over events of |log(|M|^2_pred/|M|^2_true)|
         # (tools/llm_score.py's median_abs_delta; his: the same key of his metrics)
-        "medabs": (os.path.join("data", "split"), (1e-3, 1e2), r"median $|\log(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$", "medabs")}
+        "medabs": (os.path.join("data", "split"), (1e-4, 1e2), r"median $|\log(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$", "medabs")}
 LLM_LABEL = "LLM with pIDs"
 LEVEL_ONLY = ("lvl_feat", "lvl_diag")   # no events, no shape
 

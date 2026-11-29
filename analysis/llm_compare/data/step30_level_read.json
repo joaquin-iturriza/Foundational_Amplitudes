@@ -1,89 +1,201 @@
 {
  "lvl_diag_new_bias2_median": 0.09605255553359979,
  "llm_new_mse_median": 0.9401282758787859,
+ "llm_medabs_median": {
+  "interp": 0.1748932682486344,
+  "extrap": 0.620190215438391
+ },
  "c_best": {
   "interp": {
-   "mse_median": 0.0007076592289692164,
-   "bias2_median": 7.091536720364474e-07,
-   "shape_median": 0.0007060966943510116,
-   "pooled_bias2_share": 0.004955701006683693
+   "mse_median": 0.0007076589078878803,
+   "bias2_median": 7.091640834570287e-07,
+   "shape_median": 0.0007060963774004341,
+   "pooled_bias2_share": 0.004955720354065871,
+   "medabs_median": 0.005036963615566492,
+   "below_llm_medabs": 96
   },
   "extrap": {
-   "mse_median": 0.9788619011368359,
-   "bias2_median": 0.3138204803054202,
-   "shape_median": 0.13529724714341265,
-   "pooled_bias2_share": 0.8692124334587511,
-   "off_given_level_median": 0.842165065159854,
-   "off_given_level_p90": 3.724771843988744,
+   "mse_median": 0.9788619044096608,
+   "bias2_median": 0.3138204880172121,
+   "shape_median": 0.13529725841732862,
+   "pooled_bias2_share": 0.8692124424297256,
+   "medabs_median": 0.6585224866867065,
+   "below_llm_medabs": 29,
+   "medabs_family": {
+    "Multi-Higgs production (hh, hhh, Xhh)": {
+     "n": 15,
+     "ours": 1.086599349975586,
+     "llm": 1.9905423610017408
+    },
+    "Triple-W production (W+W+W-, W+W-W-)": {
+     "n": 4,
+     "ours": 1.0879856944084167,
+     "llm": 0.5961049270788681
+    },
+    "Triple-Z production (ZZZ)": {
+     "n": 5,
+     "ours": 1.01170015335083,
+     "llm": 0.3638259292694198
+    },
+    "Higgs + tau lepton processes": {
+     "n": 9,
+     "ours": 0.06959131360054016,
+     "llm": 0.39260339704580266
+    },
+    "gg -> tt~ + boson (ttX via gluon fusion)": {
+     "n": 4,
+     "ours": 0.7888931334018707,
+     "llm": 0.5600566909433782
+    },
+    "gg -> W + qq' (W production from gluon fusion)": {
+     "n": 6,
+     "ours": 0.2829054743051529,
+     "llm": 0.5555066601097092
+    }
+   },
+   "off_given_level_median": 0.8421650681015755,
+   "off_given_level_p90": 3.7247717491959453,
    "below_llm": 26
   },
   "ggtbw": {
    "dc_gg_tbxwm": {
-    "mse": 36.908277384440964,
-    "bias": -5.661987949766771,
+    "mse": 36.90827681316193,
+    "bias": -5.661988054818347,
     "given_level_bias": -3.812864476707481
    },
    "dc_gg_btxwp": {
-    "mse": 35.45372734535961,
-    "bias": -5.541985717751203,
+    "mse": 35.45372718372055,
+    "bias": -5.541985703707892,
     "given_level_bias": -3.805971640542551
    }
   }
  },
  "c_level": {
   "interp": {
-   "mse_median": 0.0032233836300465833,
-   "bias2_median": 0.0009587477228790439,
-   "shape_median": 0.001227459820387076,
-   "pooled_bias2_share": 0.44455987754066467
+   "mse_median": 0.003223368614539125,
+   "bias2_median": 0.0009587462061297878,
+   "shape_median": 0.0012274645367161495,
+   "pooled_bias2_share": 0.4445596123246132,
+   "medabs_median": 0.0328046940267086,
+   "below_llm_medabs": 92
   },
   "extrap": {
-   "mse_median": 0.3552986120789324,
-   "bias2_median": 0.17763105352554479,
-   "shape_median": 0.1557362445157504,
-   "pooled_bias2_share": 0.7363851551433419,
-   "off_given_level_median": 0.4081223274245467,
-   "off_given_level_p90": 0.904057499998905,
+   "mse_median": 0.35529861252207934,
+   "bias2_median": 0.1776310568170666,
+   "shape_median": 0.15573624914284206,
+   "pooled_bias2_share": 0.7363851550028183,
+   "medabs_median": 0.4556606113910675,
+   "below_llm_medabs": 31,
+   "medabs_family": {
+    "Multi-Higgs production (hh, hhh, Xhh)": {
+     "n": 15,
+     "ours": 0.4556606113910675,
+     "llm": 1.9905423610017408
+    },
+    "Triple-W production (W+W+W-, W+W-W-)": {
+     "n": 4,
+     "ours": 0.5834148526191711,
+     "llm": 0.5961049270788681
+    },
+    "Triple-Z production (ZZZ)": {
+     "n": 5,
+     "ours": 0.3272905945777893,
+     "llm": 0.3638259292694198
+    },
+    "Higgs + tau lepton processes": {
+     "n": 9,
+     "ours": 0.26755502820014954,
+     "llm": 0.39260339704580266
+    },
+    "gg -> tt~ + boson (ttX via gluon fusion)": {
+     "n": 4,
+     "ours": 0.6109577864408493,
+     "llm": 0.5600566909433782
+    },
+    "gg -> W + qq' (W production from gluon fusion)": {
+     "n": 6,
+     "ours": 1.2971382141113281,
+     "llm": 0.5555066601097092
+    }
+   },
+   "off_given_level_median": 0.4081223210865641,
+   "off_given_level_p90": 0.9040574958738029,
    "below_llm": 32
   },
   "ggtbw": {
    "dc_gg_tbxwm": {
-    "mse": 14.849394280006324,
-    "bias": -3.380320410818219,
+    "mse": 14.849394286948884,
+    "bias": -3.3803204134541454,
     "given_level_bias": -3.812864476707481
    },
    "dc_gg_btxwp": {
-    "mse": 14.500118744023657,
-    "bias": -3.3339097783182563,
+    "mse": 14.500118758580646,
+    "bias": -3.3339097811995746,
     "given_level_bias": -3.805971640542551
    }
   }
  },
  "c_level_retrain": {
   "interp": {
-   "mse_median": 0.0035592594498542497,
-   "bias2_median": 0.000927503483982234,
-   "shape_median": 0.0012041267026498296,
-   "pooled_bias2_share": 0.38123966394035536
+   "mse_median": 0.003559279563631847,
+   "bias2_median": 0.0009275863598343576,
+   "shape_median": 0.0012042491125058927,
+   "pooled_bias2_share": 0.38123947334516317,
+   "medabs_median": 0.033853985369205475,
+   "below_llm_medabs": 92
   },
   "extrap": {
-   "mse_median": 0.3592564699396971,
-   "bias2_median": 0.12706228957912036,
-   "shape_median": 0.14463966662559566,
-   "pooled_bias2_share": 0.7385572314962568,
-   "off_given_level_median": 0.3830090482060733,
-   "off_given_level_p90": 0.9304496426108241,
+   "mse_median": 0.3592564438666977,
+   "bias2_median": 0.1270622830512691,
+   "shape_median": 0.1446396734662527,
+   "pooled_bias2_share": 0.7385572252009199,
+   "medabs_median": 0.3686562180519104,
+   "below_llm_medabs": 28,
+   "medabs_family": {
+    "Multi-Higgs production (hh, hhh, Xhh)": {
+     "n": 15,
+     "ours": 0.29223787784576416,
+     "llm": 1.9905423610017408
+    },
+    "Triple-W production (W+W+W-, W+W-W-)": {
+     "n": 4,
+     "ours": 0.6484684348106384,
+     "llm": 0.5961049270788681
+    },
+    "Triple-Z production (ZZZ)": {
+     "n": 5,
+     "ours": 0.23911787569522858,
+     "llm": 0.3638259292694198
+    },
+    "Higgs + tau lepton processes": {
+     "n": 9,
+     "ours": 0.2596706748008728,
+     "llm": 0.39260339704580266
+    },
+    "gg -> tt~ + boson (ttX via gluon fusion)": {
+     "n": 4,
+     "ours": 0.5380819886922836,
+     "llm": 0.5600566909433782
+    },
+    "gg -> W + qq' (W production from gluon fusion)": {
+     "n": 6,
+     "ours": 1.309004545211792,
+     "llm": 0.5555066601097092
+    }
+   },
+   "off_given_level_median": 0.38300904026062454,
+   "off_given_level_p90": 0.9304496370083776,
    "below_llm": 33
   },
   "ggtbw": {
    "dc_gg_tbxwm": {
-    "mse": 15.136983627804257,
-    "bias": -3.394435011139518,
+    "mse": 15.136983138618373,
+    "bias": -3.3944349131401848,
     "given_level_bias": -3.812864476707481
    },
    "dc_gg_btxwp": {
-    "mse": 14.75074330327561,
-    "bias": -3.340185859893869,
+    "mse": 14.75074316208162,
+    "bias": -3.3401858653142895,
     "given_level_bias": -3.805971640542551
    }
   }
