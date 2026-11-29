@@ -60942,9 +60942,7 @@ entries:
     files: analysis/ft_edge/{cells,reread,readout}.py, analysis/ft_edge/data/{readout.json,reread_*.npz}, analysis/ft_edge/figs/ft_edge_*.png,
       analysis/ft_edge/step2_design.sh, analysis/data_saving/data/nullparent_readout.json
     written: '2026-11-28T20:24:30+00:00'
-  step_waits:
-    '1': 'the re-read CPU jobs: CC ccj_7834c828e166 (dsave), ccj_1d47725f2b37-successor (restart), ccj_dd5cb9451ccc (zng4g),
-      lxplus detach fte_restart_lxplus pid 3151813'
+  step_waits: {}
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
