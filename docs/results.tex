@@ -9401,7 +9401,7 @@ and $B_q$ between $2.72$ and $196$, mostly below the two-batch range of par.~\re
 the step we read carries no momentum, while Adam ($\beta_1=0.99$) and the AdamW part of MuonAdamW ($\beta_1=0.9$) put
 the current batch into the real step at $1\%$ and $10\%$ of that size. So none of the reads along one run, the noise
 scale, the first-order step or the optimal step, finds the critical batch; the scan's $B_{\rm crit}$ is the number to
-use, and a new setup takes its batch from a short batch scan of its own.
+use; how a new setting finds its batch is par.~\ref{par:cbs_protocol}.
 % src: python3 analysis/critical_batch/dl_read.py analysis/critical_batch/data/zng4g_update_noise_scale.json zng4g_update_bdl --ref 87 261 @ada4a16c8
 % claim: n_dL_nonpositive=7
 % claim: n_windows=7
@@ -9447,10 +9447,9 @@ searches. It is not the horizon (Fig.~\ref{fig:cbs_horizon}): $r_{50}$ is $4.60$
 for the fine-tune, against $6.53$, $1.57$ and $1.98$ at $400$ epochs, so batch $128$ wins at both horizons in every
 arm. Per cell, the best at $50$ epochs over the best at $400$ is $1.17$ (Muon) and $1.02$ (fine-tune) at $2048$,
 within the $1.22$ spread, and $4.68$ for Adam, whose $244$ steps stay far above its $400$-epoch best (train over
-validation MSE $0.939$ at the end of its stable phase: no memorisation). At $128$, $50$ epochs is worse for Muon ($1.66$), at most $1.39$ for
-the fine-tune (a bound, below), so worse or equal, and better for Adam
-($0.743$). The fine-tune's best at $128$ sits at the lower edge of its learning-rate
-window, a fraction $0.0220$ of its log width, so $0.0151$ is an upper bound on that cell; a lower value only raises its
+validation MSE $0.939$ at the end of its stable phase: no memorisation). At $128$, $50$ epochs is worse for Muon ($1.66$), worse or equal for the fine-tune (at most $1.39$, a
+bound, below) and better for Adam ($0.743$). The fine-tune's best at $128$ sits at the lower edge of its learning-rate
+window, a fraction $0.0220$ of its log width, so its best validation MSE, $0.0151$, is an upper bound on that cell; a lower value only raises its
 $r_{50}$. The trials' spread, the third-best over the best, is at most $1.30$ in every cell; in both Adam cells it
 exceeds the $1.22$ of the $400$-epoch searches, which flips neither Adam reading. So the batch-$128$ gain
 on $10^4$ repeated events does not come from training too long: at $50$ epochs, where batch $2048$ memorises far
@@ -9546,6 +9545,139 @@ triangles windows above $10^6$, each set by one exploding chunk read.}
 % allow: 200 16 because they are the window length and the independent batches, settings
 % allow: 16 84 because they are the bootstrap quantiles, settings
 % allow: 10^6 because it is the figure's upper edge, a setting
+
+\paragraph{One run per batch at tuned hyperparameters (D623, 2026-11-29).}\label{par:cbs_protocol} The question: a
+new setting needs its batch without a search at every batch; does one run per batch at the setting's tuned
+hyperparameters find the batch that the tuned comparison finds, at every seed? Pretraining: the batch-$16384$ search's
+best hyperparameters at $B=2048$ to $32768$, warmup equal in steps, seeds $42$ (the scan's own trial), $43$ and $44$,
+read as in the scan. $Z+4g$ at the setting of Fig.~\ref{fig:cbs_horizon}, Muon and Adam from scratch and the fine-tune: each arm's batch-$2048$ best at
+$B=128$ to $2048$, seeds $42$, $43$ and $44$. The design (passed 2026-11-29) asked the pretraining $B_{\rm crit}$ to lie
+within a factor $2$ of the scan's at $\mathcal L_{\rm val}=-1.66$ and $-2.08$ at every seed and at $-2.30$ at two of
+three, and on $Z+4g$ the ratio of the best MSE$(\log|\mathcal M|^2)$ at $2048$ to that at $128$ to exceed $1.22$, the search spread of
+par.~\ref{par:cbs_horizon}, at every seed in every arm, read in MSE because that reference exists only in MSE; it called a miss a factor
+above $2$ at two targets for any seed, or a seed spread above $2$ at two targets. Pretraining takes the NO branch (Fig.~\ref{fig:cbs_pilot_pre}). Over the scan's $B_{\rm crit}$, the
+three seeds give $1.22$, $0.68$ and $1.38$ at $-1.66$, $1.23$, $2.89$ and $1.74$ at $-2.08$, and $2.40$, $3.27$ and $3.27$
+at $-2.30$; between seeds $B_{\rm crit}$ varies by a factor (largest over smallest) of $2.02$, $2.35$ and $1.37$ at the three targets. The runs at one hyperparameter set never beat
+the tuned batch: their steps sit at or above the scan's at every batch, most at $2048$ and least at $32768$, so
+hyperparameters tuned at $16384$ slow the small batches and push $B_{\rm crit}$ up. On $Z+4g$ the ratio is $3.69$, $3.95$
+and $1.44$ with Muon and $1.94$, $2.06$ and $2.00$ fine-tuned, and the pilot picks the small batch at every seed; with
+Adam and its plateau schedule it is $0.55$, $0.67$ and $1.27$, and the pilot misses it
+(Fig.~\ref{fig:cbs_pilot_zng}), so $Z+4g$ also takes the NO branch, set by Adam. With MuonAdamW, from scratch or
+fine-tuned, one run per batch at the batch-$2048$ best picks the small batch at all three seeds: on this setting the
+batch comes from four runs at the smaller batches, at most $0.24$ GPU hours a run, on top of the search the setting runs anyway.
+With Adam and its plateau schedule it needs a search per batch; pretraining takes the cheaper scan below.
+% src: python3 analysis/critical_batch/pilot.py read @c8f74a5db
+% claim: pretrain.-1.66.ratio_by_seed.42=1.22
+% claim: pretrain.-1.66.ratio_by_seed.43=0.68
+% claim: pretrain.-1.66.ratio_by_seed.44=1.38
+% claim: pretrain.-2.08.ratio_by_seed.42=1.23
+% claim: pretrain.-2.08.ratio_by_seed.43=2.89
+% claim: pretrain.-2.08.ratio_by_seed.44=1.74
+% claim: pretrain.-2.3.ratio_by_seed.42=2.40
+% claim: pretrain.-2.3.ratio_by_seed.43=3.27
+% claim: pretrain.-2.3.ratio_by_seed.44=3.27
+% claim: pretrain.-1.66.seed_spread=2.02
+% claim: pretrain.-2.08.seed_spread=2.35
+% claim: pretrain.-2.3.seed_spread=1.37
+% claim: zng.muon.r_2048_over_128_by_seed.42=3.69
+% claim: zng.muon.r_2048_over_128_by_seed.43=3.95
+% claim: zng.muon.r_2048_over_128_by_seed.44=1.44
+% claim: zng.Fn.r_2048_over_128_by_seed.42=1.94
+% claim: zng.Fn.r_2048_over_128_by_seed.43=2.06
+% claim: zng.Fn.r_2048_over_128_by_seed.44=2.00
+% claim: zng.adam.r_2048_over_128_by_seed.42=0.55
+% claim: zng.adam.r_2048_over_128_by_seed.43=0.67
+% claim: zng.adam.r_2048_over_128_by_seed.44=1.27
+% claim: cost.pilot_h_per_run.Fn|128=0.24
+% claim: cost.pilot_h_per_run.Fn|256=0.24
+% claim: cost.pilot_h_per_run.Fn|512=0.24
+% claim: cost.pilot_h_per_run.Fn|1024=0.24
+% allow: 2048 32768 16384 128 because they are batches of the design, settings
+% allow: 42 43 44 because they are the seeds, settings
+% allow: 1.66 2.08 2.30 because they are the targets, settings
+% allow: 2 1.22 because they are the design's thresholds, settings
+% allow: 4 because it is the process Z+4g, a name
+
+\begin{figure}[h]
+\centering
+\includegraphics{../analysis/critical_batch/figs/pilot_pre.pdf}
+\caption{Steps to a target validation loss against the batch, catalog\_v4 pretraining, targets $-1.66$, $-2.08$ and
+$-2.30$ (three panels): one run per batch at the batch-$16384$ best hyperparameters for three seeds, against the tuned
+scan, each batch's best of $8$ trials, and the fits $S=S_{\min}(1+B_{\rm crit}/B)$.}
+\label{fig:cbs_pilot_pre}
+\end{figure}
+% allow: 16384 8 because they are the batch and the trials per batch, settings
+% allow: 1.66 2.08 2.30 because they are the targets, settings
+% allow: 1 because it is the constant of the law S_min(1+B_crit/B), a formula
+
+\begin{figure}[h]
+\centering
+\includegraphics{../analysis/critical_batch/figs/pilot_zng.pdf}
+\caption{Best validation MSE$(\log|\mathcal M|^2)$ against the batch, $q\bar q\to Z+4g$ at $10^4$ training events, $50$
+epochs, Muon and Adam from scratch and the fine-tune (three panels): one run per batch at the arm's batch-$2048$ best hyperparameters for three seeds,
+against each batch's own tuned search at $128$ and $2048$.}
+\label{fig:cbs_pilot_zng}
+\end{figure}
+% allow: 2048 128 because they are batches of the design, settings
+% allow: 10^4 50 because they are the events and epochs, settings
+% allow: 4 because it is the process Z+4g, a name
+% allow: 2 because it is the square of |M|^2, a formula
+
+\paragraph{A three-set scan for pretraining (D623, 2026-11-29).}\label{par:cbs_scan3} The question: does a scan with
+three runs per batch, one for each hyperparameter set of the search's first wave (the same three sets at every batch,
+warmup equal in steps), find the tuned scan's $B_{\rm crit}$, at every seed? At each batch the best of the three sets
+gives $S_B$; seed $42$ is the scan's own trials, seeds $43$ and $44$ new runs, read against the same factor-$2$ bars
+as par.~\ref{par:cbs_protocol}. Over all five batches it falls between the design's branches (Fig.~\ref{fig:cbs_pilot_pre3}): over the scan's $B_{\rm crit}$ the three seeds give $1.22$, $0.68$ and $1.38$ at $-1.66$, $1.23$, $2.22$ and $1.65$ at $-2.08$, and $1.35$, $1.25$ and $1.62$ at $-2.30$, seed spread $2.02$, $1.80$ and $1.29$: one seed and target outside the factor $2$. Over the batches $2048$, $16384$ and $32768$, the subset named from the scan's own trials before the new seeds ran, every seed passes: $1.13$, $0.72$ and $1.08$ at $-1.66$, $1.07$, $1.84$ and $1.56$ at $-2.08$, $1.03$, $1.07$ and $1.43$ at $-2.30$, seed spread $1.56$, $1.72$ and $1.38$. The set with the largest learning rate blew up (non-finite gradients) at every batch at the new seeds but $16384$ at seed $43$ and $32768$ at seed $44$; it enters with its validations before the blow-up, and wins one batch at one target. A set that has lost the race stops once another set of its seed and batch reaches $-2.30$, since it can no longer change $S_B$: the three-batch scan then costs $9.1$, $10.7$ and $9.5$ GPU hours at the three seeds ($18.4$, $13.3$ and $13.6$ run to the end), against $53.1$ for the tuned scan (training steps times the scan's V100 step time, an estimate without start-up). So pretraining takes its batch from this three-batch, three-set scan.
+% src: python3 analysis/critical_batch/pilot.py read @343c94c84
+% claim: pretrain3.2048/4096/8192/16384/32768.-1.66.ratio_by_seed.42=1.22
+% claim: pretrain3.2048/4096/8192/16384/32768.-1.66.ratio_by_seed.43=0.68
+% claim: pretrain3.2048/4096/8192/16384/32768.-1.66.ratio_by_seed.44=1.38
+% claim: pretrain3.2048/4096/8192/16384/32768.-2.08.ratio_by_seed.42=1.23
+% claim: pretrain3.2048/4096/8192/16384/32768.-2.08.ratio_by_seed.43=2.22
+% claim: pretrain3.2048/4096/8192/16384/32768.-2.08.ratio_by_seed.44=1.65
+% claim: pretrain3.2048/4096/8192/16384/32768.-2.3.ratio_by_seed.42=1.35
+% claim: pretrain3.2048/4096/8192/16384/32768.-2.3.ratio_by_seed.43=1.25
+% claim: pretrain3.2048/4096/8192/16384/32768.-2.3.ratio_by_seed.44=1.62
+% claim: pretrain3.2048/4096/8192/16384/32768.-1.66.seed_spread=2.02
+% claim: pretrain3.2048/4096/8192/16384/32768.-2.08.seed_spread=1.80
+% claim: pretrain3.2048/4096/8192/16384/32768.-2.3.seed_spread=1.29
+% claim: pretrain3.2048/16384/32768.-1.66.ratio_by_seed.42=1.13
+% claim: pretrain3.2048/16384/32768.-1.66.ratio_by_seed.43=0.72
+% claim: pretrain3.2048/16384/32768.-1.66.ratio_by_seed.44=1.08
+% claim: pretrain3.2048/16384/32768.-2.08.ratio_by_seed.42=1.07
+% claim: pretrain3.2048/16384/32768.-2.08.ratio_by_seed.43=1.84
+% claim: pretrain3.2048/16384/32768.-2.08.ratio_by_seed.44=1.56
+% claim: pretrain3.2048/16384/32768.-2.3.ratio_by_seed.42=1.03
+% claim: pretrain3.2048/16384/32768.-2.3.ratio_by_seed.43=1.07
+% claim: pretrain3.2048/16384/32768.-2.3.ratio_by_seed.44=1.43
+% claim: pretrain3.2048/16384/32768.-1.66.seed_spread=1.56
+% claim: pretrain3.2048/16384/32768.-2.08.seed_spread=1.72
+% claim: pretrain3.2048/16384/32768.-2.3.seed_spread=1.38
+% claim: pretrain3.2048/16384/32768.gpu_h_stop_rule.42=9.1
+% claim: pretrain3.2048/16384/32768.gpu_h_stop_rule.43=10.7
+% claim: pretrain3.2048/16384/32768.gpu_h_stop_rule.44=9.5
+% claim: pretrain3.2048/16384/32768.gpu_h_as_run.42=18.4
+% claim: pretrain3.2048/16384/32768.gpu_h_as_run.43=13.3
+% claim: pretrain3.2048/16384/32768.gpu_h_as_run.44=13.6
+% claim: cost.scan_gpu_h=53.1
+% allow: 2048 16384 32768 because they are batches of the design, settings
+% allow: 42 43 44 because they are the seeds, settings
+% allow: 1.66 2.08 2.30 because they are the targets, settings
+% allow: 2 because it is the design's threshold, a setting
+% allow: 100 because it is the V100 GPU's name, a name
+
+\begin{figure}[h]
+\centering
+\includegraphics{../analysis/critical_batch/figs/pilot_pre3.pdf}
+\caption{Steps to a target validation loss against the batch, catalog\_v4 pretraining, targets $-1.66$, $-2.08$ and
+$-2.30$ (three panels): at each batch the best of three runs, one per hyperparameter set of the search's first wave,
+for three seeds, against the tuned scan, each batch's best of $8$ trials, and the fits $S=S_{\min}(1+B_{\rm crit}/B)$
+over the five batches.}
+\label{fig:cbs_pilot_pre3}
+\end{figure}
+% allow: 8 because it is the trials per batch, a setting
+% allow: 1.66 2.08 2.30 because they are the targets, settings
+% allow: 1 because it is the constant of the law S_min(1+B_crit/B), a formula
 
 % ==========================================================================
 \section{Physical feature levers: what the momenta cannot encode}\label{sec:levers}
