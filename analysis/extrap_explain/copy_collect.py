@@ -128,6 +128,26 @@ def load(f):
         return {k: z[k] for k in z.files}
 
 
+def pool_path(z, p, out, arm):
+    """The read's pool; a default-share mixture composed at load lives in the read job's node-local TMPDIR, gone by
+    collect (d8ae7146), so it is composed again here from the same recipe and data seed (mix_compose, deterministic)."""
+    path = str(z["pool"])
+    if os.path.exists(path) or os.path.basename(os.path.dirname(path)) != "amp_mix_compose":
+        return path
+    import omegaconf
+    sys.path.insert(0, ROOT)
+    import datagen
+    import mg5_pipeline_final as mg
+    spec = yaml.safe_load(open(os.path.join(out, "recipes", p + ".yaml")))
+    mg.register_recipe_processes(spec["processes"], default_sampling=spec.get("sampling"))
+    e = {x["name"]: x for x in spec["processes"]}[p]; lo, hi = map(float, e["sqrts"])
+    seed = int(omegaconf.OmegaConf.load(os.path.join(ROOT, ARMS[arm][0], "config.yaml")).data.get("seed", 42))
+    role = str(z["split"]) if "split" in z and str(z["split"]) else "val"
+    new = datagen.ensure_dataset(p, lo, hi, int(e["n_" + role]), role, seed, require_cache=True)
+    assert os.path.basename(new) == os.path.basename(path), (new, path)
+    return new
+
+
 def collect(out):
     S = os.environ["SCRATCH"]; res = {"pairs": json.load(open(os.path.join(out, "neighbour_pools.json")))}; arr = {}
     for arm, (_, prs, _, stored) in ARMS.items():
@@ -146,8 +166,13 @@ def collect(out):
             assert kind == "own" or str(z["pool"]).startswith(os.path.join(out, f"data_{p}_{kind}")), (key, str(z["pool"]))
             m = np.zeros(0, np.float32)
             if kind == "own" and z["pool_row"].size and str(z["pool"]):
-                rows = np.load(str(z["pool"]), mmap_mode="r")[np.asarray(z["pool_row"])]
+                rows = np.load(pool_path(z, p, out, arm), mmap_mode="r")[np.asarray(z["pool_row"])]
                 n = (rows.shape[1] - 1) // 5
+                # the recomposed rows are the scored ones: their label is the read's truth (tree pools, no reshift)
+                if "amp_mix_compose" in str(z["pool"]) and z["t"].size:
+                    lm = z["t"] - z["logF"] if z["logF"].size else z["t"]       # t - logF is log|M|^2 (zero_shot_parent)
+                    d = np.abs(np.log(np.abs(rows[:, -1])) - lm)
+                    assert np.max(d) < 1e-3, (key, float(np.max(d)))
                 m = np.asarray(rows[:, :4 * n], np.float32).reshape(-1, n, 4)
             for k in ("t", "q", "logF", "s", "pool_row"):
                 arr[f"{key}|{k}"] = z[k]
