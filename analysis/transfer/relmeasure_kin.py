@@ -105,6 +105,17 @@ def binned_median(v, x, nb=10):
     return 0.5 * (e[1:] + e[:-1]), np.array([np.median(x[k == i]) for i in range(nb)])
 
 
+def old_pool(z, t):
+    """The pool a run's truth matches when the site's file has changed since its evaluation (ladder_data_check rewrote
+    the ee_bb_nlo pools on CC on 2026-11-29): the copy ladder_nlo_hists.py collected before, checked event by event."""
+    if t is None:
+        return None
+    L = np.load(os.path.join(HERE, "data", "ladder_nlo_hists.npz"))
+    tr, row = z[f"{t}/true"], z[f"{t}/row"]
+    return next((L[f] for f in L.files if f.startswith("pool/") and L[f].shape[0] > row.max()
+                 and np.allclose(L[f][row, -1], tr, rtol=1e-5, atol=0)), None)
+
+
 def plot():
     import matplotlib.pyplot as plt
     import plot_style as ps
@@ -122,9 +133,9 @@ def plot():
                 continue
             t = next((f"{s}__trial_{c['hp']:04d}" for s in (c["sweep"], c["sweep"] + "_002")
                       if f"{s}__trial_{c['hp']:04d}/true" in z.files), None)
-            if t is None or not str(z[f"{t}/pool"]):
+            pool = z[f"pool/{z[f'{t}/pool']}"] if t and str(z[f"{t}/pool"]) else old_pool(z, t)
+            if pool is None:
                 print(f"{p} {a} d{k}: no kinematics collected"); continue
-            pool = z[f"pool/{z[f'{t}/pool']}"]
             mom = split_pool(pool[z[f"{t}/row"]], (pool.shape[1] - 1) // 5)[0]
             tr, pr = z[f"{t}/true"].astype(np.float64), z[f"{t}/pred"].astype(np.float64)
             sq, c_ = kin(mom)
