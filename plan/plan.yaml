@@ -62893,6 +62893,13 @@ entries:
       done at 2a0766742: besides the reviewer''s three items, 2.0''s GLU vector gate has a 0.5 factor and its gelu is the
       tanh form; both brought to 1.4.4; test against the 1.4.4 wheel: outputs equal to 1e-10, net params 1,569,413 both at
       the Z+ng base config; re-check sent to the same reviewer.'
+  - at: '2026-11-29T20:02:29+00:00'
+    text: '2026-11-29T22:05: (1) lxplus failures E10390-E10394, three causes: kit_hardps alphas tmp names pid-only (pid 90
+      in every lxplus container) -> uuid @667b6e002; Hydra outputs/<date>/<time> mkdir collision -> job_kit.sh hydra.run.dir=.
+      @667b6e002; KIT bulk_train holds 1e6 so the 1e6 rung + 1e5 val is refused -> top rung 9e5 (design revision 20f PASS,
+      launch.py @789db1603; the 12 CC 1e6 copies cancelled PENDING; this departs from the design''s 1e6 and opens the data-savings
+      message to Joaquin). Check FA-lxplus-229435be (pre_tt_A3_r2) passed init_data and trained (step 288, val -2.01). (2)
+      slim-het merged 1a6917ca4 (repo reviewer PASS 4a12a45ef); slim Z+ng launch path launch.py @8de9539e6, design 20f PASS.'
   step_waits:
     '1': FA-ccin2p3-48469a0e FA-ccin2p3-454112e3 FA-ccin2p3-0e4b2de6 FA-ccin2p3-f1caf6b9 FA-ccin2p3-ebb65613 FA-ccin2p3-30134629
       FA-ccin2p3-6115bdb5 FA-ccin2p3-22802fb1
