@@ -53521,6 +53521,23 @@ entries:
       bar 2x <- the same trial bootstrap factor 2.1; 1.22 <- D563''s passed design (ft_bcrit.py BAR, the D563 spread bar the
       tuned comparison was read against); budget 31 GPU-h <- CLAUDE.md GPU budget rule, second clause: D623 (Joaquin''s decision
       naming the finalized protocol) under 100 GPU-h'
+    passed_at: '2026-11-29T04:07:11+00:00'
+    reviewer: 'Re-check of step 6 (pretraining pilot hp1333 at seeds 43/44 at 2048-32768 and Z+4g 2048-tuned best at 128-2048,
+      seeds 42/43/44). All 7 earlier points fixed. Limits now come from the measured V100 rates 0.654/0.719/0.820/1.019/1.89
+      s/step and cover each full horizon (7:45/4:20/2:35/1:45/3:15); diffed the cbs_pilot configs against the scan''s and
+      only sweep_name and time differ; same for the zng pilot configs against the b2048_ep50 configs. b2048_ep50 and b128_ep50
+      differ only in batch, t_steps and the lr window, so the pilot moves batch and steps only. Separate seed/batch labels
+      keep the runs out of the scan''s dirs. pilot.py selfcheck OK locally, and its collector refuses config keys other than
+      seed/batch/steps/paths. The no-stop-rule reasoning holds: the 2048 limit and the batch finish are set by a seed that
+      does not blow up. The cost is 12 runs against 40 in both branches. Check 2: pilot B_crit 3060/5435/16016 against the
+      scan''s 2500/4420/6690, hp sets move it 2.3-6.2x (cbs_fixed_hp.json); Z+4g single untuned 2048/128 medians 4.53/10.8/1.53
+      with 128 losing in 25.5%/0/12.5% of pairs (ft_single_run.json). Check 3: no seed spread exists for either measure and
+      the design measures it with 3 seeds at every batch; bars from the trial bootstrap 2060-5260 (cbs_readout.json) and the
+      D563 BAR 1.22 (ft_bcrit.py l.146). Budget 31 GPU-h is under D623, which names the finalized protocol, under 100. Noted,
+      not blocking: seed 42 at 2048 in (b) is the search''s selected best, which biases r down (against YES only); the MSE
+      ratio is the decision measure because the D563 reference exists only in it. Searched results.tex for: seed spread, seed-to-seed,
+      seed 43, fixed hp, one run per batch, pilot scan/batch, seed repeat, hp1333, trial_1333; plus the entry''s dead ends
+      and D532/D560/D563/D623: no seed repeat or fixed-hp batch scan exists.'
   step_waits:
     '4': step 6 readout (pilot seed check)
     '6': 'owner''s revision of the step 6 design after the design-reviewer''s FIX (2026-11-29): resume the owner'
