@@ -241,6 +241,7 @@ def fig_dsave(T, ps):
                 ax.axhline(1, color="k", ls=":", label="equal error")
                 S = np.array([band(D) for D in x])
                 ax.fill_between(x, 1 / S, S, color="0.85", lw=0, zorder=0, label="noise band")
+                ax.set_yscale("log")   # before reading the limits: a linear autoscale can give lo <= 0
                 lo, hi = ax.get_ylim()
                 ax.set_ylim(min(lo, 0.5), max(hi, 2))   # the equal-error line always in the frame
                 ax.set_ylabel("fine-tuned / from scratch")
@@ -260,6 +261,8 @@ def fig_dsave(T, ps):
             h += [Line2D([], [], color="k", marker="o", label="fine-tuned"),
                   Line2D([], [], color="k", ls="--", marker="s", label="from scratch")]
             ps.legend(axs.ravel()[-1], "lower left", handles=h)
+        elif kind == "ratio":   # the panel whose lower right is empty (b b~ -> Z Z: every point above 0.8 at D >= 1000)
+            ps.legend(axs.ravel()[2], "lower right")
         else:
             ps.legend(axs.ravel()[0], "lower left")
         ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_dsave_{kind}"))
@@ -313,6 +316,8 @@ def fig_kin(R, ps, D=1000.0):
         rax = ps.true_pred_hist(ax, models, xlabel=r"$\sqrt{\hat s}$ [GeV]",
                                 ratio_label=r"$\frac{\rm pred}{\rm true}$" if k % 2 == 0 else None)
         ax.set_xscale("log"); ax.set_yscale("log")
+        y = np.concatenate([np.r_[m["truth"], m["pred"]] for m in models])
+        ax.set_ylim(y[y > 0].min() / 2, y.max() * 2)   # sums of |M|^2, not counts: true_pred_hist's 0.5-event floor does not apply
         from matplotlib.ticker import NullFormatter
         rax.xaxis.set_minor_formatter(NullFormatter())   # a decade-short range otherwise labels every minor tick
         ax.set_ylabel(r"$\sum|\mathcal{M}|^2$ per bin")
