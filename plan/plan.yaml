@@ -62905,6 +62905,14 @@ entries:
       4264 x 0.98 s = ~3.6 h, --time 04:30:00 holds. Scorer smoke FA-42c1645f was unmatched on lxplus (5 CPUs; slots take
       4) -> 4 CPUs @a1d21f0d60, rerun FA-lxplus-f1f019f2. Slim smoke FA-lxplus-b6714136 refused at the float64 assert -> slim
       float64 padded attention merged (slim-f64, repo reviewer PASS 3f31641b7).'
+  - at: '2026-11-29T20:49:59+00:00'
+    text: '2026-11-29T21:50: three KIT u ubar g 9e5 ladder runs on lxplus (A1 FA-lxplus-4f45a078, A4 -a226d0ba, L1 -0c368f81)
+      trained 1831 steps and finished the sigma stage, then kit_predict''s rebuild refused: rebuilt mom_div 0.28373403 against
+      the runs'' 0.28375152 (A1, L1) and 0.28373536 (A4); A0 FA-lxplus-3eef2fba completed. Cause (likely): the runs started
+      together on a fresh shared cache pool (amp_data_cache/..._train_n900000) and each rewrote its .recipe.json sidecar with
+      a truncating open(''w''); a concurrent read there drops recipe_id from the pool identity, so the keyed Lorentz augmentation
+      key and the momentum std differ by run. Fix: write_recipe writes the sidecar atomically (tmp + os.replace), blocked
+      until the repo-reviewer clears its backlog (review launched); then the three rerun with --suffix _r2.'
   step_waits:
     '1': 'next owner: submit the 10 catalog parents now (smokes passed, MaxRSS <=98.2 GB of 128G): launch.py submit --wave
       parents --only cat_ --to <site pick> --mem 128G --time 04:30:00, 8 then 2, plan target first'
