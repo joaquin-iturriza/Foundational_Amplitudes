@@ -25,8 +25,10 @@ import numpy as np
 out, pools = {}, {}
 for arg in sys.argv[1:]:
     t, probe = arg.split("@")
-    d = next((os.path.join(os.environ["SCRATCH"], r, t) for r in ("zz_delta_relm", "zz_delta", "zz_delta_cpu")
-              if os.path.exists(os.path.join(os.environ["SCRATCH"], r, t, "preds_test.npz"))), None)
+    # Jean Zay's earlier evaluations carry their precision in the name: the fp32 one (_tf32off) stands for the run
+    d = next((os.path.join(os.environ["SCRATCH"], r, t + x) for x in ("", "_tf32off", "_rerun")
+              for r in ("zz_delta_relm", "zz_delta", "zz_delta_cpu")
+              if os.path.exists(os.path.join(os.environ["SCRATCH"], r, t + x, "preds_test.npz"))), None)
     if d is None:
         continue
     z = np.load(os.path.join(d, "preds_test.npz"))
@@ -34,7 +36,7 @@ for arg in sys.argv[1:]:
     hit = None
     for f in sorted(glob.glob(os.path.join(os.environ["DATA_DIR"], "**", probe + "_*test*amplitudes.npy"), recursive=True)):
         a = np.load(f, mmap_mode="r")
-        if a.shape[0] > row.max() and np.allclose(a[row, -1], tr, rtol=1e-6, atol=0):
+        if a.shape[0] > row.max() and np.allclose(a[row, -1], tr, rtol=1e-5, atol=0):
             hit = f; break
     if hit and hit not in pools:
         a = np.load(hit)
