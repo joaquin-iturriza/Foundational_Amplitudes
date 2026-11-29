@@ -56494,12 +56494,10 @@ entries:
     withdrawn_why: 'D111 (''do whatever is correct and simpler''): MadLoop''s own finite part, no mass-scheme shift on any
       leg; delta is our generator''s add-on, dropped everywhere'
   owner:
-    agent: a4f040a18623c28f7
-    state: closed
-    since: '2026-11-29T00:30:31.567000+00:00'
-    state_at: '2026-11-29T01:47:26.401000+00:00'
-    context: 217391
-    context_at: '2026-11-29T01:29:11+00:00'
+    agent: a0c6dd693e7eb0efa
+    state: working
+    since: '2026-11-29T02:16:51+00:00'
+    state_at: '2026-11-29T02:16:51+00:00'
   designs:
   - at: '2026-11-28T19:42:16+00:00'
     question: Do the stored targets of the one-loop ee_dd_nlo and ee_bb_nlo pools (train, val, test) equal what their generator's
