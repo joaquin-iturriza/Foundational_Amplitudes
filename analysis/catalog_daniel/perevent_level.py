@@ -140,6 +140,17 @@ def content_sig(process):
     return " ".join(sorted(HEAVY[x] for x in process.split(">")[1].split() if x in HEAVY)) or "(jets)"
 
 
+def process_features(m, dcn, diag=True):
+    """the level network's inputs for one process: stats_net's process descriptors (+ norm_explore3.py's diagram
+    descriptors from data/diagram_couplings.json)"""
+    f = list(sn.features(m))
+    if diag:
+        l = np.array(dcn["logc2"]); mi = dcn["massive_internal"]
+        f += [float(l.max()), float(np.log(np.exp(l - l.max()).sum())), float(np.log(len(l))),
+              float(mi[int(np.argmax(l))]), float(max(mi))]
+    return np.array(f, float)
+
+
 def level_net(Xtr, ytr, grp, Xho):
     """cross-fitted predictions on the training processes, and the full fit's on the held-out, 3 seeds averaged"""
     cf = np.zeros(len(Xtr))
@@ -559,12 +570,7 @@ def main():
     grp_p = np.array([meta[n]["weak_key"] for n in tr])
 
     def pfeat(n, diag):
-        f = list(sn.features(meta[n]))
-        if diag:  # norm_explore3.py's diagram descriptors
-            l = np.array(dc[n]["logc2"]); mi = dc[n]["massive_internal"]
-            f += [float(l.max()), float(np.log(np.exp(l - l.max()).sum())), float(np.log(len(l))),
-                  float(mi[int(np.argmax(l))]), float(max(mi))]
-        return np.array(f, float)
+        return process_features(meta[n], dc[n], diag)
 
     if a.anchored:
         return anchored(D, tr, ho, new, rel, meta, grp_p, pfeat, lev, a.events, mode=a.anchor,

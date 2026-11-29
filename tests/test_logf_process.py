@@ -37,6 +37,21 @@ def test_cuts_jet_pt_and_dr():
     assert L.pass_cuts(ev(20, 0.1), np.zeros(1), [2, -2, 23, 23])[0]      # W, Z, t, H uncut
 
 
+def test_resid_shifts_E_by_rhat_only(tmp_path=None):
+    # step 33: E becomes E_meas + r_hat and level_p follows it; one network seed keeps the test short
+    import json, pathlib, tempfile, types
+    tmp_path = tmp_path or pathlib.Path(tempfile.mkdtemp())
+    src = os.path.join(os.path.dirname(L.__file__), "data", "logf_process.json")
+    out = str(tmp_path / "r.json")
+    L.cmd_resid(types.SimpleNamespace(emeas=src, seeds=1, out=out))
+    J, R = json.load(open(src))["processes"], json.load(open(out))
+    n = "dc_bbx_hhh"
+    p = R["processes"][n]
+    assert p["E_meas"] == J[n]["E"] and abs(p["E"] - J[n]["E"] - p["r_hat"]) < 1e-12
+    assert abs(p["level_p"] - (J[n]["level"] - J[n]["m2000"] + p["E"])) < 1e-12
+    assert len(R["resid"]["cf_r"]) == 1352 and R["resid"]["D1_median_abs_r_train"] > 0
+
+
 if __name__ == "__main__":
     for f in [v for k, v in dict(globals()).items() if k.startswith("test_")]:
         f(); print(f.__name__, "ok")

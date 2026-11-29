@@ -23,6 +23,8 @@ polynomial in log x below x = 0.1, in x above, linear in log Q^2). alpha_s: MadG
         D1, D2 on the 1352 training processes, the gate -> data/logf_process.json
     read --runs tag=csv ... : pred' = pred + (E_meas - m2000) on each held-out CSV -> data/split/<tag>_p_heldout.json
         and the read's numbers (new-43 median bias^2, median |log ratio|, pooled RMSE)
+    resid [--emeas F] : step 33, E -> E_meas + r_hat (the network's training-process gap m2000 - E_meas) -> data/logf_resid.json
+    families READ.json : the median |level shift| per new family -> READ_families.json
 """
 import argparse, glob, json, os, sys, tempfile
 
@@ -400,6 +402,71 @@ def cmd_read(a):
     print(json.dumps({k: v for k, v in res.items() if k != "shift"}))
 
 
+def cmd_resid(a):
+    """step 33 (step 32's gate-fail next attempt): r_p = m2000_p - E_meas_p, the gap between the pool's mean log F and
+    the |M|^2 = 1 measure's, fitted on the 1352 training processes by the step-30 writer's network (perevent_level.mlp,
+    its process + diagram descriptors, seeds 0-29) and predicted for the held out from their descriptors alone (no
+    held-out label read). Writes the merge file's form with E -> E_meas + r_hat (E_meas kept), so `read --emeas` scores
+    level'' = level - m2000 + E_meas + r_hat; "resid" holds the training-only check: the content-signature cross-fit's
+    median |r - r_hat| against D1 = median |r|."""
+    from sklearn.model_selection import GroupKFold
+    from sklearn.preprocessing import StandardScaler
+    sys.path.insert(0, os.path.join(ROOT, "analysis", "catalog_daniel"))
+    import perevent_level as pl
+    J = json.load(open(a.emeas))
+    L = J["processes"]
+    cd = os.path.join(ROOT, "analysis", "catalog_daniel")
+    meta = {"dc_" + p["folder"]: p for p in json.load(open(os.path.join(cd, "classes_default.json")))["processes"]}
+    dc = json.load(open(os.path.join(cd, "data", "diagram_couplings.json")))
+    rec = lambda f: [str(p["name"]) for p in __import__("yaml").safe_load(open(os.path.join(ROOT, "recipes", f + ".yaml")))["processes"]]
+    tr, ho = rec("catalog_daniel_train"), [n for n in rec("catalog_daniel_heldout") if n in L]
+    assert len(tr) == 1352 and all(L[n]["m2000"] is not None for n in tr), "every training process needs E_meas and m2000"
+    Xtr = np.array([pl.process_features(meta[n], dc[n]) for n in tr])
+    Xho = np.array([pl.process_features(meta[n], dc[n]) for n in ho])
+    r = np.array([L[n]["m2000"] - L[n]["E"] for n in tr])
+    seeds = range(a.seeds)
+
+    def fit(i, Xp):  # the writer's recipe: scaled inputs, standardized target, seeds averaged
+        sc, m, sd = StandardScaler().fit(Xtr[i]), r[i].mean(), r[i].std()
+        return np.mean([pl.mlp(k).fit(sc.transform(Xtr[i]), (r[i] - m) / sd).predict(sc.transform(Xp)) for k in seeds], 0) * sd + m
+
+    grp = np.array([pl.content_sig(meta[n]["process"]) for n in tr])
+    cf = np.zeros(len(tr))
+    for i, j in GroupKFold(5).split(Xtr, r, grp):   # whole final-state signatures held out: an extrapolation, as the new
+        cf[j] = fit(i, Xtr[j])
+    rh = dict(zip(tr + ho, fit(np.arange(len(tr)), np.vstack([Xtr, Xho]))))
+    out = dict(J, source="analysis/llm_compare/logf_process.py resid", emeas=a.emeas, processes={})
+    for n, v in L.items():
+        if n not in rh:
+            out["processes"][n] = v; continue
+        E = v["E"] + float(rh[n])
+        out["processes"][n] = dict(v, E_meas=v["E"], r_hat=float(rh[n]), E=E,
+                                   level_p=(v["level"] - v["m2000"] + E) if v["level"] is not None else None)
+    out["resid"] = {"seeds": a.seeds, "D1_median_abs_r_train": float(np.median(np.abs(r))),
+                    "cf_median_abs_r_minus_rhat_train": float(np.median(np.abs(r - cf))),
+                    "cf_r": dict(zip(tr, cf.tolist()))}
+    json.dump(out, open(a.out, "w"), indent=1)
+    print(json.dumps({k: v for k, v in out["resid"].items() if k != "cf_r"}))
+
+
+def cmd_families(a):
+    """per new family (classes_default.json test_group): the median |level shift| (E [- m2000]) of a read's new 43"""
+    meta = {"dc_" + p["folder"]: p for p in
+            json.load(open(os.path.join(ROOT, "analysis", "catalog_daniel", "classes_default.json")))["processes"]}
+    s = json.load(open(a.read))["new_abs_E_minus_m2000"]
+    assert len(s) == 43, len(s)
+    fams = {}
+    for n, v in s.items():
+        fams.setdefault(meta[n]["test_group"], []).append(v)
+    out = {g: {"n": len(v), "median_abs_shift": float(np.median(v))} for g, v in sorted(fams.items())}
+    out["all"] = {"n": len(s), "median_abs_shift": float(np.median(list(s.values())))}
+    p = a.read.replace(".json", "_families.json")
+    json.dump({"source": f"analysis/llm_compare/logf_process.py families {a.read}", "families": out}, open(p, "w"), indent=1)
+    for g, v in out.items():
+        print(f"{g[:40]:40s} n={v['n']:2d} median |shift| {v['median_abs_shift']:.3f}")
+    print("wrote", p)
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -419,8 +486,14 @@ def main():
     r.add_argument("--emeas", default=os.path.join(HERE, "data", "logf_process.json"))
     r.add_argument("--runs", nargs="+", required=True, help="tag=csv")
     r.add_argument("--out", default=os.path.join(HERE, "data", "step32_read.json"))
+    q = sub.add_parser("resid")
+    q.add_argument("--emeas", default=os.path.join(HERE, "data", "logf_process.json"))
+    q.add_argument("--seeds", type=int, default=30)
+    q.add_argument("--out", default=os.path.join(HERE, "data", "logf_resid.json"))
+    f = sub.add_parser("families")
+    f.add_argument("read", help="a read's JSON (data/step32_read.json)")
     a = ap.parse_args()
-    {"emeas": cmd_emeas, "merge": cmd_merge, "read": cmd_read}[a.cmd](a)
+    {"emeas": cmd_emeas, "merge": cmd_merge, "read": cmd_read, "resid": cmd_resid, "families": cmd_families}[a.cmd](a)
 
 
 if __name__ == "__main__":
