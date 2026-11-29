@@ -27,6 +27,7 @@ from torch.utils.checkpoint import checkpoint
 # (..., 4, channels), the public interface (..., channels, 4) as lgatr.nets.slim.LGATrSlim).
 from lgatr.layers.slim_layers import (
     SlimBlock,
+    SlimGLU,
     SlimLinear as Linear,
     SlimSelfAttention,
     _call_attention,
@@ -43,6 +44,11 @@ class MuPSelfAttention(SlimSelfAttention):
     def __init__(self, *args, mup_attention=True, **kwargs):
         super().__init__(*args, **kwargs)
         self.mup_attention = mup_attention
+        # lgatr 1.4.4's qkv projection carries a scalar bias (2.0: bias=False)
+        self.linear_in = Linear(in_v_channels=self.linear_in._in_v_channels,
+                                out_v_channels=self.linear_in._out_v_channels,
+                                in_s_channels=self.linear_in._in_s_channels,
+                                out_s_channels=self.linear_in._out_s_channels, bias=True, initialization="small")
 
     def forward(self, vectors, scalars, **attn_kwargs):
         qkv_v, qkv_s = self.linear_in(vectors, scalars)
@@ -58,13 +64,29 @@ class MuPSelfAttention(SlimSelfAttention):
         return out_v, out_s
 
 
+class _GLU144(SlimGLU):
+    """lgatr 1.4.4's vector gate: the Minkowski product without 2.0's 1/2 factor."""
+
+    def _get_inner_product(self, v_gates_1, v_gates_2):
+        return 2.0 * super()._get_inner_product(v_gates_1, v_gates_2)
+
+
 class MuPBlock(SlimBlock):
-    """Slim block (pre-norm attention + MLP, residual) using μP attention."""
+    """Slim block (pre-norm attention + MLP, residual) using μP attention.
+
+    Built as lgatr 1.4.4's LGATrSlimBlock (the net of tab:arch): one gate nonlinearity for scalars and vectors,
+    norms without learned gains, a biased qkv projection, the 1.4.4 vector gate and exact gelu
+    (tests/test_slim_heterosc.py compares it with the 1.4.4 wheel)."""
 
     def __init__(self, v_channels, s_channels, num_heads, attn_ratio=1, dropout_prob=None, mup_attention=True,
                  **kwargs):
         super().__init__(v_channels, s_channels, num_heads, attn_ratio=attn_ratio, dropout_prob=dropout_prob,
-                         **kwargs)
+                         nonlinearity_v=None, norm_elementwise_affine=False, **kwargs)
+        for m in self.mlp.modules():
+            if type(m) is SlimGLU:
+                m.__class__ = _GLU144   # shortcut: class swap keeps SlimMLP's construction; redo if lgatr changes SlimGLU
+                if kwargs.get("nonlinearity", "gelu") == "gelu":   # 1.4.4: exact gelu (2.0's "gelu" is the tanh form)
+                    m.nonlinearity = m.nonlinearity_v = nn.functional.gelu
         self.attention = MuPSelfAttention(v_channels=v_channels, s_channels=s_channels, num_heads=num_heads,
                                           attn_ratio=attn_ratio, dropout_prob=dropout_prob,
                                           mup_attention=mup_attention)

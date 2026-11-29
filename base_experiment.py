@@ -389,8 +389,8 @@ class BaseExperiment:
         # === instantiate model ===
         # `loss` is a (largely vestigial) net field that only some backbones declare;
         # propagate the training loss into it only when the net config has the key.
-        # The lloca transformer declares it (and its ctor accepts it); the lgatr
-        # backbones don't, and their constructors don't take a `loss` kwarg.
+        # The lloca transformer and the L-GATr-slim net (HETEROSC readout) declare it;
+        # full L-GATr does not, and its constructor takes no `loss` kwarg.
         if "loss" in self.cfg.model.net:
             self.cfg.model.net.loss = self.cfg.training.loss
         self.model = instantiate(self.cfg.model)

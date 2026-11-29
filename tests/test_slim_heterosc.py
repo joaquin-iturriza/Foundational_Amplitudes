@@ -130,6 +130,42 @@ def test_lorentz_invariant():
     torch.testing.assert_close(a, b, rtol=1e-7, atol=1e-9)
 
 
+def _lgatr144():
+    """lgatr 1.4.4's L-GATr-slim (the net of tab:arch), imported as lgatr144 from the wheel in tests/fixtures."""
+    import importlib
+    import zipfile
+    whl = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "lgatr-1.4.4-py3-none-any.whl")
+    root = tempfile.mkdtemp()
+    with zipfile.ZipFile(whl) as z:
+        z.extractall(root)
+    os.rename(os.path.join(root, "lgatr"), os.path.join(root, "lgatr144"))   # its imports are all relative
+    sys.path.insert(0, root)
+    return importlib.import_module("lgatr144.nets.lgatr_slim")
+
+
+def test_port_matches_lgatr_144():
+    """The lgatr 2.0 port is lgatr 1.4.4's slim net: with 1.4.4's weights copied in (vectors (..., 4, c) here,
+    (..., c, 4) there) the outputs agree, and at the Z+ng base config's 52/104 channels, 8 blocks, 2 heads the parameter count is
+    1.4.4's (no norm gains, the qkv bias kept)."""
+    from models.lgatr_slim_mup import MuPLGATrSlim
+    old = _lgatr144()
+    kw = dict(in_v_channels=1, out_v_channels=0, hidden_v_channels=8, in_s_channels=16, out_s_channels=1,
+              hidden_s_channels=16, num_blocks=2, num_heads=2, mlp_ratio=2, attn_ratio=2)
+    torch.manual_seed(0)
+    ref = old.LGATrSlim(**kw).double()
+    new = MuPLGATrSlim(**kw, parametrization="sp").double()   # sp: stock readout and 1/sqrt(d) logits, as 1.4.4
+    sd = {k: v for k, v in ref.state_dict().items() if not k.endswith("metric")}
+    missing, unexpected = new.load_state_dict(sd, strict=False)
+    assert not unexpected and all(k.endswith("metric") for k in missing), (missing, unexpected)
+    v, s = torch.randn(3, 5, 1, 4, dtype=torch.float64), torch.randn(3, 5, 16, dtype=torch.float64)
+    ov, os_ = ref(v, s)
+    nv, ns = new(v, s)
+    torch.testing.assert_close(ns, os_, rtol=1e-10, atol=1e-12)
+    wide = dict(kw, hidden_v_channels=52, hidden_s_channels=104, num_blocks=8)   # zng_slim_base_config.yaml
+    n = lambda m: sum(p.numel() for p in m.parameters())
+    assert n(MuPLGATrSlim(**wide)) == n(old.LGATrSlim(**wide)), (n(MuPLGATrSlim(**wide)), n(old.LGATrSlim(**wide)))
+
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):
