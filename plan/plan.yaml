@@ -58021,8 +58021,15 @@ entries:
     - Suprio's extension
     - Maitre dipoles
     - combinations))
+  - said_at: '2026-11-29T16:19:25.254000+00:00'
+    text: Okay, that's fine do that and please move on
+    decision: D650
+    answers_after: '2026-11-29T03:14:45+00:00'
+    covers:
+    - preproc_settle
   decisions:
   - D624
+  - D650
   next:
     2: 'Storyline figures this test must produce (meeting notes 1 and 3): 1a/1b the dipoles a la Maitre with the new Sudakov
       and beta terms, on tree and one loop, against the eikonal rescaling (emission scales), whether they work; 1-> if the
@@ -58143,8 +58150,10 @@ entries:
       time), 2026-09-30T07:38 (extending compute of another study), 2026-10-06T00:17 (transfer plan), 2026-09-28T17:00 (another
       check''s steps): none approves this cost or extends Suprio''s target'
     blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds
-    blocks_steps: &id006
+    blocks_steps:
     - 2
+    answered_at: '2026-11-29T16:19:25.254000+00:00'
+    decision: D650
   step_why:
     2:
       feeds: the adopted preprocessing (D624, D625)
@@ -60486,20 +60495,6 @@ entries:
     files: experiment.py (_antenna_log, _physics_logF), data_mmap.py (features_key_doc, format_fingerprint), tests/test_antenna_target.py,
       tests/test_mmap_key.py, analysis/preproc_settle/cost_model.py, tools/kit_zoom.py, analysis/zng_uq/benchmark.py, analysis/kit_benchmark/data/kit_zoom.json
     written: '2026-11-28T23:03:48+00:00'
-  ask: 'GPU budget (CLAUDE.md: above 100 GPU-h needs your go): the one-seed preprocessing test is 221 GPU-h, 285 new runs,
-    ~9 h of wall, plus 7 reused runs; searches only for a target that loses at its working point (4-59 GPU-h each). Joaquin,
-    do I run it once the critical-batch protocol is final (D623)? Suprio''s target still runs only where his formula has a
-    q qbar line (Z+ng, KIT u ubar g(g)); say if it should extend further, and how.'
-  waiting_since: '2026-11-29T03:14:45+00:00'
-  searched: 'site decisions --project FA through D647: D645 and D647 set one seed, every target, reuse and short runs, and
-    ask for the redesign back before it runs; none approves this cost; CLAUDE.md GPU budget rule. His messages: 2026-11-14T04:31
-    (SciPost template), 2026-11-28T19:09 (meeting notes: the test, no compute or budget), 2026-11-10T02:08 (an upload), 2026-11-03T03:22
-    (error bars of another figure), 2026-11-22T02:55 (status request), 2026-11-25T11:59 (critical batch plot), 2026-11-12T19:07
-    (sizing another test), 2026-11-01T03:32 (seeds of another study), 2026-11-06T22:31 (generation time), 2026-09-30T07:38
-    (extending compute of another study), 2026-10-06T00:17 (transfer plan), 2026-09-28T17:00 (another check''s steps): none
-    approves this cost or extends Suprio''s target'
-  blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds
-  blocks_steps: *id006
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
