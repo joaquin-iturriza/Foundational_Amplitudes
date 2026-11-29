@@ -61595,6 +61595,35 @@ entries:
       and data-saving ladders, sec:kit-heldout, pretrain_data_saving); working point first, a search only for an arm that
       loses there <- CLAUDE.md feature rule and D633; 50 epochs <- D563; 8500-step one-loop fine-tunes <- D647 ''reuse references
       that we already have if possible'' (the fairnlo ladder''s protocol); Fig. 19 layout <- D643'
+    fix_at: '2026-11-29T18:48:37+00:00'
+    fix: 'Review of REVISION 19c. Passing: (1) the pooled standardization is real (data_stats.json of the n<=3 A3 smoke and
+      of b988a809''s config: shared_standardization true; experiment.py 1291 asserts one target std under model.input_asym_factor;
+      the per-process head map was reverted at 6689c8d5d, so ''no code change'' holds); (2) the scorer (987501f49) reuses
+      job_zng_zeroshot.sh / zero_shot_parent.py, whose output layout is shown by runs/kit/zng_zeroshot_1262_n1000000/preds
+      (4 npz), benchmark collect asserts the 1e6 Zenodo test events per n, smoke first on the A3 smoke model; (3) H5 settings
+      match job_pre_h5.sh / launch.py h5_run: per-class cap (experiment.py 1768), 86 / 855 steps, validate_frac 0.02 gives
+      a validation every step, cosine warmup as a fraction, offshell_stats own as launch.py 76. Failing: [check 5, prior]
+      the revision does not cite docs/results.tex''s zero-shot result on Z+ng at new n (fig:zero_shot_jcaus, lines ~17800-17840):
+      a shared-standardization parent misses the level at a new particle count by bias^2/Var 0.27 to 47, while affine-in-N
+      statistics (data.affine_multiplicity_std: mu_N = a + b N, ONE sigma) place it, and after an affine map the shapes are
+      close. That bears directly on the n=k+1 zero-shot read now fixed at pooled statistics. Also the claim ''pooled statistics
+      are the only setup on which A3, A4, A6, L3 run jointly'' is not shown: experiment.py 1291 asserts one std only, which
+      affine_multiplicity_std keeps; either cite the code line that refuses per-n means under input_asym_factor (e.g. the
+      single asym output shift in wrappers._asym_mu) or correct the claim. Fix: cite that result, say why the pooled parents
+      are kept (catalog convention ''shared'', arms matched, 26 parents already running), and add the affine-mapped n=k+1
+      read beside the raw one in benchmark collect (from t, q already saved; zero_shot_parent computes affine_ab), so level
+      placement and shape are told apart as the prior result did; if pooled-vs-affine is judged a preprocessing choice still
+      open, it goes to Joaquin as a question, the parents running meanwhile. [check 14, disk] the scorer''s disk is not in
+      the layout: 147 MB per job (du of runs/kit/zng_zeroshot_1262_n1000000 on CC), 25 of the 27 on CC = ~3.7 GB; the 25 Z+ng
+      parents now on CC (~1 GB at 42 MB) are not in the CC sum either; /sps/lpnhe has 23 GB free now (df read 2026-11-29 ~20:40),
+      not 26. CC then holds ~7.3 GB catalog zero-shot preds + 5.3 KIT/t tbar + 0.4 catalog + 1 Z+ng + 3.7 scorer = ~17.7 GB
+      before the fine-tune wave (Z+ng ft 108 x 42 MB = 4.5 GB if on CC, H5 42 x ~43 MB = 1.8 GB, KIT-from-catalog 18 x 37
+      MB = 0.7 GB): ~24.7 GB > 23 GB. Fix: re-sum per site at the current df and state what is deleted when (the scored per-event
+      predictions: catalog zero-shot preds and the scorer''s npz after benchmark collect, via tools/delete_debris.py) or where
+      the fine-tune wave goes. [item 4, layout] 128G is CC''s GPU ceiling and 8 such jobs fit at once (hand-off): the 10 catalog
+      parents run in two waves; state that in the wall target, and state what happens if the smokes'' MaxRSS (unread: the
+      8 smokes are still RUNNING at 1h03, in their zero-shot reads; sstat unreachable) leaves no room under 128G (the memmap-with-sign-head
+      revision the hand-off names).'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
