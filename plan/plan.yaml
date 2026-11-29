@@ -45686,6 +45686,13 @@ entries:
       from its lxplus H100 score to this V100 one (pooled 0.0640 both): TF32 inference noise where MSE ~1e-4; held-out values
       unchanged. Figures figs/step30_level_{medabs,mse}_heldout_per_process.png, figs/step30_val_curves.png. Outcome LEVEL-ONLY;
       next attempt (step 31, eval-only CPU read of the fixed-constant level under re-sampling) designed, in design review.'
+  - at: '2026-11-29T14:20:44+00:00'
+    text: '2026-11-29 step 32 gate-fail report piece: median |E_meas - m2000| per new family (logf_process.py families @17e4063f1,
+      data/step32_read_families.json): multi-H (15) 0.30, WWW (4) 0.26, ZZZ (5) 0.23, H+tau (9) 0.92, gg->Wqq'' (6) 1.31,
+      gg->ttX (4) 1.38, all 43 0.37; D1 (training) 1.03. Step 33 (residual network on r = m2000 - E_meas, logf_process.py
+      resid @17e4063f1; design PASS, repo-reviewer PASS, merged): CC CPU job ccj_2b0279884af4 (65104572), command scratchpad
+      step33_cmd.sh, read by detached step33_read (~16:20), outputs data/logf_resid.json, step33_read.json, step33_read_families.json
+      (+ subsets and split JSONs on gate pass).'
   step_waits:
     '3': ccj_2b0279884af4 (CC CPU job 65104572; read by detached step33_read after 60 min)
   handoff:
