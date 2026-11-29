@@ -205,7 +205,7 @@ def _read(recipe):
     except Exception as e:                            # a missing pool or sidecar on this site: listed, not dropped
         import traceback   # an OSError's repr drops its filename: name it and the raising frame
         where = traceback.extract_tb(e.__traceback__)[-1]
-        print("ZERO_SHOT " + json.dumps({"recipe": recipe, "parent": parent, "error": repr(e)[:300],
+        print("ZERO_SHOT " + json.dumps({"recipe": recipe, "parent": parent, "error": repr(e)[:4000],
                                          "filename": getattr(e, "filename", None),
                                          "at": f"{where.filename}:{where.lineno} {where.name}"}), flush=True)
         return
