@@ -115,8 +115,12 @@ def ensure_virt_backend(process):
     if glob.glob(f"{sa}/SubProcesses/P0_*/matrix2py*.so") and certified:
         return sa
     env = dict(os.environ, SETUPTOOLS_USE_DISTUTILS="stdlib")
-    subprocess.run([sys.executable, _NLO_PIPELINE, base, "--build", "--certify"],
-                   check=True, env=env)
+    try:
+        subprocess.run([sys.executable, _NLO_PIPELINE, base, "--build", "--certify"], check=True, env=env)
+    except subprocess.CalledProcessError:
+        # one clean rebuild: a module written truncated or linked against a half-written HELAS library (EOS, parallel
+        # builds: 'file too short', 'undefined symbol oxxxxx_') fails its import at certification, never again from scratch
+        subprocess.run([sys.executable, _NLO_PIPELINE, base, "--force-build", "--certify"], check=True, env=env)
     return sa
 
 

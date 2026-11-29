@@ -254,8 +254,13 @@ def run(part, of, workers, only=None):
     import fnmatch
     # the inventory is this site's: --of N splits this site's pools, never another site's
     todo = [e for e in inventory() if not e["corrected"] and (not only or fnmatch.fnmatch(e["process"], only))]
-    # split by MadLoop base, never by pool: two jobs on one standalone would race on its param card
-    bases = sorted({e["virt_base"] for e in todo})[part::of]
+    # split by MadLoop base, never by pool: two jobs on one standalone would race on its param card. The split is
+    # taken over the bases of the site's saved inventory.json when there is one, so a part resubmitted after others
+    # finished gets the same bases (the live uncorrected set shrinks as parts end, and its slices shift)
+    inv = os.path.join(os.environ["SCRATCH"], "zz_unshift", "inventory.json")
+    pool_bases = json.load(open(inv))["pools"] if os.path.exists(inv) else todo
+    bases = sorted({e["virt_base"] for e in pool_bases})[part::of]
+    print(f"UNSHIFT bases ({'inventory.json' if os.path.exists(inv) else 'live'}): {bases}", flush=True)
     todo = sorted((e for e in todo if e["virt_base"] in bases), key=lambda e: e["pool"])
     workdir = os.path.join(os.environ["SCRATCH"], "zz_unshift")
     os.makedirs(workdir, exist_ok=True)
