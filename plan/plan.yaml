@@ -61353,8 +61353,7 @@ entries:
       GPU job
     '4': 'D623: critical_batch''s finalized protocol before any GPU job'
     '3': step 1's collect (CPU path reproduction)
-    '1': 'ladder_data_check: repair of the catalog_v4 _nlo pools with |M|^2 <= 0 under the parents'' log transform (v4_bbx_epemz_nlo,
-      v4_bbx_tapvtwm_nlo, v4_ddx_tapvtwm_nlo + 3 from scan_log_pools); then resubmit the 3 train reads and collect'
+    '1': FA-ccin2p3-72a3ddd9
   targets:
   - batch: smoke
     wall_h: 1.0
