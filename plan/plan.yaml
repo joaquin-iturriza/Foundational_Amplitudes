@@ -52295,9 +52295,9 @@ entries:
       critical-batch protocol first'
   owner:
     agent: ae909bc893da55c3a
-    state: working
+    state: stopped
     since: '2026-11-29T03:50:59.399000+00:00'
-    state_at: '2026-11-29T04:35:52.035000+00:00'
+    state_at: '2026-11-29T04:53:02.698000+00:00'
     context: 243046
     context_at: '2026-11-29T04:51:39+00:00'
   designs:
@@ -61025,12 +61025,10 @@ entries:
       - 'the swapped arm also copies: the copy is the network''s general behaviour'
       - 'it does not: the direction matters, reported with step 1'
   owner:
-    agent: af7e0f73bc6949f88
-    state: closed
-    since: '2026-11-28T20:35:23.560000+00:00'
-    state_at: '2026-11-29T04:04:57.878000+00:00'
-    context: 245511
-    context_at: '2026-11-29T02:53:16+00:00'
+    agent: a522cd62430206ff7
+    state: working
+    since: '2026-11-29T04:53:08.634000+00:00'
+    state_at: '2026-11-29T04:53:08.634000+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
