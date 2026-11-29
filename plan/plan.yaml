@@ -53904,6 +53904,14 @@ entries:
       lr windows, val MSE 2048/128 median 4.53 (Muon, 128 better in 74.5% of 361 pairs; the losing pairs are 128 trials at
       lr 0.04-0.07), 10.8 (Adam, 100% of 304), 1.53 (Fn, 87.5% of 256): in the fine-tune the batch effect shows in single
       untuned runs at a sensible lr.'
+  - at: '2026-11-29T04:14:22+00:00'
+    text: '2026-11-29 step 6 revised design PASS (reviewer aa6b692904d4657b2, re-check of its 7 points + Z+4g part b). Code
+      469dcf593..HEAD: analysis/critical_batch/pilot.py (submit/collect/read/selfcheck), sweep/sweep_config_cbs_pilot_b{2048..32768}.yaml,
+      sweep_config_cbs_pilot_zng_{muon,adam,Fn}.yaml. Smokes (D395) on CC interactive: FA-ccin2p3-81518099 (pretraining 2048
+      seed 43, 170 steps), FA-ccin2p3-8bd5c5e7 (Fn Z+4g 512 seed 43, 100 steps), target 0.3 h. On their end: pilot.py collect
+      (config diff + val curve), then the batch whole: 10 pretraining runs (target 6.4 h, the 2048 runs) + 42 Z+4g runs (0.4
+      h), ~31 GPU-h expected, all on CC (lxplus setup incomplete, Jean Zay down). Restored float-noise rewrites of data/pretrain_precond.json
+      and its pdf (last-digit differences from a re-run; committed a47126be6 stands).'
   handoff:
     state: 'Step 5 done: FA-ccin2p3-c973be2e read, design NO for every estimator (precond_read.py 7633ebaf1, par:cbs_precond
       0999d2696, figure figs/pretrain_precond.png, caption checked). Dead end recorded; step 6 = cheap per-setting pilot scan
