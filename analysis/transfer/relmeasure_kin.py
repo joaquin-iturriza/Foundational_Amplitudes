@@ -179,6 +179,7 @@ def plot():
             for x in keys:
                 ax.plot(*binned_median(R[x][v], R[x]["ad"]), marker="o", label=lab(x), **STY[x])
             ax.set_yscale("log"); ax.set_xlabel(xl); ax.set_ylabel(T.YLAB)
+            ax.yaxis.set_minor_formatter(plt.NullFormatter())   # labelled minor ticks crowded the narrow panels
         ps.process_label(axs[0], T.LAB[p])
         ps.legend_cell(axs[3], axs[0])
         ps.save(fig, os.path.join(T.FIG, f"relm_kin_reg_{p}")); plt.close(fig)
