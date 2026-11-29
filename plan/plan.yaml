@@ -37050,8 +37050,6 @@ entries:
     3: 'Het loss vs MSE (Fig. 9, removed from the draft by Joaquin 2026-11-13): come back to it. The het network leaves ~1-11%
       of 2->2 test events unfitted with large sigma (median |Delta| better 118/146, MSE worse on most 2->2); evaluation checked,
       no bug; training precision not checked'
-    4: 'D601: rewrite the asymptotic-factor paragraph of Sec. 7 with precise formulas, term and coefficient counts for example
-      processes and their scaling, and stability from the KIT runs'
     5: Ask Joaquin which of the twelve Secs. 3-6 draft figures with MSE axes (data saving, generation mix, pp coverage, steering,
       pIDs vs QN, unseen, target, Muon, k-shot, rung focus, KIT median, KIT bulk) get new median-|log ratio| versions, shown
       to him as separate files first (D642)
@@ -38052,11 +38050,6 @@ entries:
       if:
       - 'Joaquin returns to it: design the follow-up he asks for'
       - 'never: stays out of the paper'
-    4:
-      feeds: Joaquin's D601 request for a precise rewrite of the asymptotic factor paragraph
-      if:
-      - 'reviewer passes: send Joaquin the paragraph, diff, PDF and zip'
-      - 'reviewer fails: fix and re-review'
     5:
       feeds: which draft figures get a relative-measure version
       if:
