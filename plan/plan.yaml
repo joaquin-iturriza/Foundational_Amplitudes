@@ -56792,6 +56792,19 @@ entries:
   - at: '2026-11-28T23:31:36+00:00'
     text: '2026-11-29: top pairs: the main session settles that δ is dropped on the hand-written top-pair entries too (D111,
       consistent with the KIT top pairs stored without it); they stay in the 217-entry set, no change to the design.'
+  - at: '2026-11-29T00:49:37+00:00'
+    text: '2026-11-29 01:50: CC batch 428 of 430 pools in: 414 corrected (checks to ~1e-14), 12 no_sidecar (stored column
+      does not reproduce: 9 v4 pools with 1 row in 5000 at 1e-6..1.3e-5, v4_udx_ccxwp_nlo test+val 4998/5000 unusable at re-evaluation,
+      uubar_ttbar_nlo train/val/test 1.6% off on every row), 2 check_failed (1 of 200 rows at 1.2e-6 and 2.5e-6, likely cancellation:
+      corrected value small against the shifted one). MadLoop re-evaluation 5.5 ms/row summed over the batch (17 ms/row median
+      per pool, builds included). Repo reviewer: FIX then PASS (watermark c4b831d6a; branch unshift_switch at d527a82e0 passes):
+      correct() now writes the new recipe_id only after the check passes (87ec9c009), revert-failed undoes the batch''s 2
+      check_failed pools, job script explicit UNSHIFT_MODE (inventory|trace|revert-failed|run), analysis/transfer/unshift_trace.py
+      traces every non-corrected pool. Merge waits for: batch end, revert-failed, trace. CC is AVOID in site pick: sites/setup.sh
+      --verify (check_site_data on catalog_v4_train.yaml) fails because the corrected pools carry the new recipe_id that trunk
+      does not compute until the merge; the merge fixes it for corrected pools only. lxplus inventory FA-lxplus-3b66248a:
+      610 pools, all uncorrected, 604 without sidecar (6.83M rows), 215 bases, 1.38 GB, no caches. Jean Zay sync: git fetch
+      over 120 s again (site timeout), retried with site --timeout 900.'
   handoff:
     state: 'D111 on every one-loop pool: δ=C_F(3 ln(ŝ/m²)+5) removed from stored pools. Smoke FA-ccin2p3-b87a9be0 corrected
       the ladder ee_bb_nlo pools (3 of 3; the 200-row check with --no-mass-shift agrees to max_rel 3.7e-16; share removed
