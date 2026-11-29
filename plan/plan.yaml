@@ -60964,6 +60964,21 @@ entries:
       and data-saving ladders, sec:kit-heldout, pretrain_data_saving); working point first, a search only for an arm that
       loses there <- CLAUDE.md feature rule and D633; 50 epochs <- D563; 8500-step one-loop fine-tunes <- D647 ''reuse references
       that we already have if possible'' (the fairnlo ladder''s protocol); Fig. 19 layout <- D643'
+    fix_at: '2026-11-29T17:01:29+00:00'
+    fix: 'Re-check of REVISION 2026-11-29T18b (launch.py @3e497e707). Both earlier fixes hold: every A_ft run now gets KIT_LR_SCALE=0.1
+      (job_kit.sh line 83 reads it into fine_tune.lr_scale) and fine_tune.offshell_stats=own (appended to ARGS, which come
+      after FT, so it wins), sourced to sec:kit-heldout and sec:kit-fairnlo; job_kit.sh''s protocol keys are now listed, with
+      the three that move against 804a65bc. One new failure, from the new placement sentence (checks 13/14, the design against
+      its own code): the design says the catalog cell and its KIT fine-tunes go where site pick allots because Jean Zay cannot
+      be synced, but launch.py still hardcodes site=''jeanzay'' in cat_run (line 83, the 10 parents and 8 catalog smokes)
+      and in the pre_catft runs (line 118, 18 KIT fine-tunes), and submit() sends to r[''site''], so ''launch.py submit''
+      would send all 36 jobs to Jean Zay. Fix: take the site from site pick (e.g. a --site override that replaces the run''s
+      site, or the site field set to the allotted site), and pass the catalog jobs'' host memory from the catalog smoke''s
+      sacct MaxRSS as --mem at submission (CC needs --mem; its template is 32G, and the whole in-memory cell has not been
+      measured), as the design already says. CC free disk read now: /sps/lpnhe 26G available of 512G (96% used, a shared group
+      filesystem); the CC share of the design (~5.3 GB for the 74 KIT/t tbar runs plus ~0.4 GB kept and up to 9 x 727 MB zero-shot
+      predictions for the catalog cell) fits, but state where $SCRATCH is on CC for the predictions and re-read df at submission,
+      as the design says.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
