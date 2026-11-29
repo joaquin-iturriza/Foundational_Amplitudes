@@ -53921,6 +53921,15 @@ entries:
       (config diff + val curve), then the batch whole: 10 pretraining runs (target 6.4 h, the 2048 runs) + 42 Z+4g runs (0.4
       h), ~31 GPU-h expected, all on CC (lxplus setup incomplete, Jean Zay down). Restored float-noise rewrites of data/pretrain_precond.json
       and its pdf (last-digit differences from a re-run; committed a47126be6 stands).'
+  - at: '2026-11-29T05:26:17+00:00'
+    text: '2026-11-29 step 6(b) Z+4g pilot read (pilot.py @b05331982, data/pilot_read.json, figs/pilot_zng.png, caption check
+      OK; 42 runs on CC, all clean): one run per batch 128-2048 at the batch-2048-tuned hp, 50 epochs, seeds 42/43/44. r =
+      best MSE(log|M|^2) at 2048 / at 128: Muon 3.69/3.95/1.44 (tuned 4.60; lowest batch 128/128/256), Adam 0.55/0.67/1.27
+      (tuned 9.86; lowest 1024/256/256), Fn 1.94/2.06/2.00 (tuned 1.45; lowest 128 at every seed, seeds within 3% at each
+      batch). By the design (r > 1.22 at all 3 seeds in every arm): NO, set by Adam (r <= 1.22 at 2 seeds); Muon and Fn pass
+      at all 3 seeds. Adam at its 2048-tuned hp scatters 0.16-1.2 with no batch trend and its own seed spread at 2048 is 0.169-1.04
+      (6x): the 2048-tuned Adam+plateau point is fragile. Fn pilot at 128 (0.0113) beats the tuned 128 search''s best (0.0151,
+      whose lr sat at the window''s lower edge).'
   handoff:
     state: 'Step 5 done: FA-ccin2p3-c973be2e read, design NO for every estimator (precond_read.py 7633ebaf1, par:cbs_precond
       0999d2696, figure figs/pretrain_precond.png, caption checked). Dead end recorded; step 6 = cheap per-setting pilot scan
