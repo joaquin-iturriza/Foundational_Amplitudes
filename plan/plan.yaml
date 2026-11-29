@@ -58056,6 +58056,9 @@ entries:
       winner is A0/A1/A2/A5a; the port is not sec:arch''s slim network), design review, D395 smoke, then the 2 slim runs (A0
       and the winner) under Suprio''s protocol. Full muP L-GATr (models/lgatr_mup.py) also fails to import on lgatr 2.0 (from
       lgatr.primitives.config import gatr_config): a mechanical-worker fix, not this entry''s'
+    8: 'Resubmit the lxplus failures after the fix check FA-lxplus-229435be (pre_tt_A3_r2 @667b6e002): pre_tt_A4 and pre_zng1_A3
+      with --suffix _r2 where site pick allots, and swap fef60261, c57bc57b, b4cea50e, f1321326, d2cdbe35 out of steps 3-5
+      waits'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -58206,6 +58209,11 @@ entries:
       if:
       - 'review passes: merge, design revision, smoke'
       - 'review blocks: fix on the branch, re-check the same reviewer'
+    8:
+      feeds: 'D624: the t tbar loop and Z+ng legs parents'
+      if:
+      - 'check clean through init_data and training: resubmit the two'
+      - 'check fails: read its log, fix, re-check'
   owner:
     agent: a6fbeec73d6abe67e
     state: working
