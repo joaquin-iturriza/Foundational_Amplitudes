@@ -50905,6 +50905,39 @@ entries:
       each subset by mean log F(subset) - mean log F(pool) from the CSV''s log_factor (test checks dlogF), part of YES with
       a LEVEL-ONLY branch; disk read CC 6.1G free / lxplus 2.2P, CC takes 0.4 GB, runs refused on CC below 2x. Searched docs/results.tex
       for level_file, level file, level split, physsplit, mean log F; plan dead ends A-F and step 28; site decisions D564/D566/D567.'
+  - at: '2026-11-29T10:38:21+00:00'
+    question: 'Step 31 (step 30''s LEVEL-ONLY branch, D566 ''has to perform correctly in individual events regardless of that''):
+      with the split level''s mean log F term taken as a process constant fixed once from the process''s reference sample
+      (the 2000 train-role events the writer read, never the scored events), does the trained network keep its level on the
+      43 new-family held-out processes under every re-sampling of the scored pool (s_lo, s_hi, q_hard, q_soft), in both the
+      arm and its same-seed retrain? Eval-only CPU read of step 30''s existing held-out CSVs, no GPU job.'
+    prior: 'Step 30 (data/step30_level_subsets_{plain,relevel}.json @5d627f6e9, data/step30_level_read.json @4f0a0efbb): b_c/g
+      2.09 > R_b 1.40 (level gain); --relevel (mean log F recomputed on each subset) leaves the arm''s q_soft at 0.362 vs
+      c_best 0.354 (LEVEL-ONLY); plain (level fixed) arm 0.104/0.105/0.175/0.096/0.105, retrain 0.140/0.099/0.074/0.123/0.073,
+      c_best 0.377/0.475/0.242/0.282/0.354. Step 27 (data/level_subsets.json @3f4fbf82a): the per-process level in part (a)
+      kept on every subset (0.122-0.146). Searched docs/results.tex (level_file, mean log F, relevel: none), plan llm_compare
+      steps 16/27/28/30 and dead ends A-F, site decisions D564/D566.'
+    measure: 'level_subsets.py (no --relevel) on the arm''s and retrain''s held-out CSVs (CC runs/llmcmp_c_level/arm_lxplus_trial_1860/llm_events_heldout.csv,
+      runs/llmcmp_c_level/trial_1860/llm_events_heldout.csv) and c_best''s: per subset the new-43 median level error mean(pred-true)^2/sd^2
+      with 30 event-bootstrap sd; the prediction is exactly what the runs produce with the level file''s constant (computed
+      from train-role events), so the scored events'' sampling never enters the level. Already computed by CC CPU job ccj_a161004d7a90
+      (data/step30_level_subsets_plain.json); the read is its verdict under this rule. No job, ~0 GPU-h.'
+    check: 'On existing data the measure moves with the level change: c_best (no level file) 0.377 all, 0.24-0.48 on subsets;
+      the arm/retrain 0.10/0.14 all; under --relevel the q_soft value moves to 0.33-0.36 when the constant is replaced by
+      a subset statistic (median |dlogF| 0.085), so the quantity separates a fixed constant from a scored-pool statistic.'
+    fixed: 'Everything of step 30: runs trial_1860 arm (FA-lxplus-d4e83bb4) and retrain (FA-ccin2p3-72ade348), c_best (FA-ccin2p3-29ce8950),
+      their held-out CSVs (first 10,000 test events per process), level file level_file_B_diag_s30_physsplit.json @10988b222,
+      subsets of perevent_level.subsets(), 30 bootstrap resamples, seed 0.'
+    control: c_best (same config without data.level_file, same HPs and seed) on the same subsets; the same-seed retrain for
+      the run-to-run spread.
+    seeds: Training seed 42 (arm and retrain), bootstrap rng 0, 30 resamples.
+    outcome: 'YES (the level from the process alone holds under re-sampling) if for both arm and retrain every subset''s level
+      error is within 2 bootstrap sd of its all-events value or below c_best''s on that subset: part (c)''s setup takes the
+      level file with the log F term as a fixed per-process constant; reported with Suprio''s layout. NO if a subset of either
+      run leaves both bounds: the level depends on how the pool is sampled; reported with that subset and the next attempt
+      designed (a level whose log F term is the process''s expectation over a larger reference pool).'
+    sources: 2 bootstrap sd <- measured, level_subsets.py; c_best subset values <- measured, data/step30_level_subsets_plain.json;
+      rule <- step 30's passed design outcome (same bounds), D566
   targets:
   - batch: gen_smoke
     wall_h: 0.5
