@@ -61076,9 +61076,9 @@ entries:
       - 'it does not: the direction matters, reported with step 1'
   owner:
     agent: a522cd62430206ff7
-    state: working
+    state: stopped
     since: '2026-11-29T04:53:08.634000+00:00'
-    state_at: '2026-11-29T05:26:33+00:00'
+    state_at: '2026-11-29T05:32:05+00:00'
     context: 75487
     context_at: '2026-11-29T05:24:15+00:00'
   designs:
