@@ -1,0 +1,26 @@
+{
+ "FA-ccin2p3-81518099": {
+  "kind": "pre",
+  "B": 2048,
+  "seed": 43,
+  "config": "sweep/sweep_config_cbs_pilot_b2048.yaml",
+  "hp_idx": 90431333,
+  "t_steps": 170,
+  "time": "00:30:00",
+  "mem": "32G",
+  "cpus": 5,
+  "gpu_min_mem": "24G",
+  "hp": {
+   "training.lr": 0.008246561,
+   "training.muon_weight_decay": 0.01451547,
+   "training.regularization_lambda": 8.398127e-07,
+   "training.cosanneal_eta_min": 1.127397e-08,
+   "ema": "true",
+   "training.ema_decay": 0.968325,
+   "training.cosanneal_warmup_frac": 0.01121313,
+   "seed": 43
+  },
+  "smoke": true,
+  "label": "pre|pre|2048|s43|smoke"
+ }
+}

@@ -75,13 +75,13 @@ def jobs(smoke=False):
     return out
 
 
-def submit(site, smoke=False, only=None):
+def submit(site, smoke=False, only=None):   # the caller syncs the site first (site sync): the manifest it writes dirties the tree
     man = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {}
     for j in jobs(smoke):
         if only and j["kind"] != only:
             continue
         lab = f"{j['kind']}|{j.get('arm', 'pre')}|{j['B']}|s{j['seed']}" + ("|smoke" if smoke else "")
-        args = ["site", "submit", site, "FA", "sweep/trial_job.sh", *(["--interactive"] if "--interactive" in sys.argv else []), "--item", "critical_batch", "--note", f"cbs_pilot {lab}",
+        args = ["site", "submit", site, "FA", "sweep/trial_job.sh", "--no-sync", *(["--interactive"] if "--interactive" in sys.argv else []), "--item", "critical_batch", "--note", f"cbs_pilot {lab}",
                 f"--hdr=--mem={j['mem']}", f"--hdr=--time={j['time']}", f"--hdr=--cpus-per-task={j['cpus']}",
                 f"--hdr=--job-name=cbs_pilot_{j['hp_idx']}", "--disk-gb", "0.1"]   # run dirs 0.7-65 MB (du on CC, the scan trial_1333 and D563 trials)
         if j.get("gpu_min_mem"):
