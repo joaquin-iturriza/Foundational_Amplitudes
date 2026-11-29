@@ -52604,7 +52604,7 @@ entries:
     - 4
   owner:
     agent: a87f12fe037454611
-    state: working
+    state: closed
     since: '2026-11-29T11:59:26.901000+00:00'
     state_at: '2026-11-29T11:59:26.901000+00:00'
   designs:
@@ -54422,37 +54422,21 @@ entries:
       scan (steps x V100 s/step). hp353 wins one cell of 45 (16384 s43 at -2.30). Protocol''s pretraining branch: the 3-set
       scan at 2048/16384/32768 with the stop rule.'
   handoff:
-    state: 'Step 7 (3-hp-set pretraining scan check, design PASS a96121f9d4746a4ce 2026-11-29 08:33) runs ALL ENDED: 12 COMPLETED
-      (hp1860 x 5 batches x seeds 43/44; hp353 16384 s43, 32768 s44), 8 hp353 FAILED: 1ae71217 (16384 s44), 351e758b (2048
-      s43), 56887943 (2048 s44), f3407194 (32768 s43), fec1beff (4096 s43), a3ca8b0c (4096 s44), b46b0bc4 (8192 s43), cede9372
-      (8192 s44; read: blew up from first validation, full 8528 steps, never at -2.08 -> run_trial scoring FAILED, acked E10292).
-      Next owner: read each other FAILED log (site logs <run> -n 100000; DeepSeek triage via mechanical-worker if a RUN event
-      comes) - expected the same scoring end (hp353 diverged at 4096 and 32768 at seed 42 too) - a run that reached its horizon
-      or -2.30 has its result file; one that crashed mid-run is a fix-and-resubmit under the same design. Then python3 analysis/critical_batch/pilot.py
-      collect (call twice: CC CPU job), pilot.py read -> data/pilot_read.json ''pretrain3'' (best of 3 sets per batch per
-      seed, every batch subset); outcome per the design (YES: 5-batch within 2x of the scan at -1.66/-2.08 for all 3 seeds
-      and -2.30 for 2 of 3, spread <=2x at >=2 targets; NO otherwise), cost as run and with the stop rule (each set cut at
-      the first -2.30 crossing among the 3 sets of its seed and batch; compute from val curves x V100 s/step, add to pilot.py).
-      Figure like pilot_pre (best-of-3 per seed vs scan) with check_caption. Then step 4: finish par:cbs_protocol (uncommitted
-      in docs/results.tex, notes-editor aad4dec38fae61031 passed it; backup scratchpad/cbs_protocol_results.patch; its last
-      sentences change if step 7 is YES), commit once the notes-editor pillar clears (blocked on another entry''s par:ladder_relmeasure
-      contradiction); write the batch rule as ONE clause in fa-canonical-setup''s training.batchsize row Kind cell per claudemd-keeper
-      a3c82877b3fcc117d (no results; MuonAdamW single-process from scratch or fine-tuned: search at one batch then one run
-      per power of two from 128 up, lowest val_loss_no_reg; Adam+plateau and pretraining: search per batch or the step-7 scan
-      if YES, taking B_crit at the target loss); send Joaquin the CLAUDE.md D241 exception as a diff; close.'
-    decisions: 'Joaquin''s: D532, D560, D563, D623 (finalized protocol; covers step 6 ~27 GPU-h and step 7 ~37 GPU-h, under
-      100), his 2026-11-28 words (reliable, cheap per-setting way). Mine, to re-justify: step 7 runs at full horizon with
-      no stop rule (reference had none; rule needs cross-job code), the stop rule applied post hoc for the protocol cost;
-      candidate subsets from truncated() are nested in the scan, so only seeds 43/44 test them; Z+4g judged in MSE because
-      the D563 reference exists only in MSE; cost of pilot runs from registry running_seen->finished; cede9372 not resubmitted
-      (scoring end).'
-    ruled_out: 'every in-run noise-scale estimator (par:cbs_precond NO); rerunning update reads at reduced step size; one
-      hp set one run per batch in pretraining (step 6a NO: 0.68-3.27x, seed spread 2.02/2.35); one run per batch for Adam+plateau
-      on Z+4g (step 6b NO)'
-    running: none (all 20 step-7 runs ended; 7 FAILED logs unread)
-    files: analysis/critical_batch/pilot.py (submit/collect/read/read3/truncated/cost/plot_pre/plot_zng/selfcheck), data/{pilot_manifest,pilot_raw,pilot_read,cbs_truncated,cbs_readout,cbs_trials,cbs_state}.json,
-      figs/pilot_pre.png, figs/pilot_zng.png, docs/results.tex par:cbs_protocol (uncommitted), scratchpad cbs_protocol_results.patch
-    written: '2026-11-29T11:57:57+00:00'
+    state: 'Step 7 read and written (par:cbs_scan3 9825e84b2, notes-editor PASS and advanced): 5-batch 3-set test gave neither
+      branch; the 2048/16384/32768 subset (outside the design, named from seed-42 data) passes at seeds 43/44; protocol rule
+      in fa-canonical-setup training.batchsize row (f69c43d74). Step 4 HELD on Joaquin''s answer to the classifier refusal
+      (design-reviewer.md item 17 exemption + CLAUDE.md D241 diff); claudemd-keeper (lock held) passes on that item alone:
+      on his yes apply both, continue the same keeper, then plan done critical_batch --writeup 9825e84b2. On his no, settle
+      the conflict in the batchsize row and re-check.'
+    decisions: 'Joaquin''s: D532, D560, D563, D623, his 2026-11-28 words. Mine: the 8 hp353 blow-ups not resubmitted (they
+      blew up, none crashed; same seed reproduces), entered with log curves before blow-up (scan''s rule); pretraining branch
+      = the 3-batch subset (outside the design, confirmed at two new seeds, said so in text); batch = power of two nearest
+      B_crit (McCandlish trade-off point); stop-rule cost applied post hoc from curves x median V100 s/step.'
+    ruled_out: every in-run noise-scale estimator; one hp set one run per batch in pretraining; one run per batch for Adam+plateau
+    running: none
+    files: analysis/critical_batch/pilot.py (failed_logs, read3/per_batch3, plot_pre three=True), data/pilot_failed.json,
+      data/pilot_read.json, figs/pilot_pre3.png, docs/results.tex par:cbs_protocol/par:cbs_scan3, .claude/context/fa-canonical-setup.txt
+    written: '2026-11-29T12:22:25+00:00'
   checked_before: 8fb4916cb900b337b6aa8434704ad8126953100a
   history:
   - at: '2026-11-26T04:12:38+00:00'
