@@ -53679,6 +53679,20 @@ entries:
       4420 (cbs_readout.json); -2.30 at 2 of 3 <- a measured spread: the scan''s leave-one-batch-out at -2.30, 5120-7830,
       its least determined target (cbs_readout.json); budget ~37 GPU-h <- D623 under the CLAUDE.md budget rule''s second clause,
       total with step 6 under 100 GPU-h'
+    passed_at: '2026-11-29T08:33:26+00:00'
+    reviewer: 'Re-check of the 08:32 step-7 design after my FIX. Check 2: the measure moves with the hp sets offered (single-set
+      B_crit 0.36-6.2x of the scan in cbs_fixed_hp.json; the one-set pilot 0.68-3.27x across seeds in pilot_read.json; best
+      of 3 at seed 42 1.22/1.23/1.35 in cbs_truncated.json @c8f74a5db). Check 3: hp1333 seed spread 2.02/2.35/1.37 against
+      the factor-2 bars, 3 seeds as the step-6 cells. FIX points resolved. (1) Cost restated: ~30 GPU-h per seed as run (8.4+6.5+14.7),
+      20.9 exact at seed 42 (trial_hours), the stop rule''s ~15 checked against the seed-42 -2.30 crossings (7104/6395/3383/2714/1817
+      x 3 sets x s/step = 15.2), subsets priced from the trials'' own hours. (2) hp353''s full horizon justified: it is part
+      of the protocol, it was within 1.03x of hp1860 at 16384 at -2.30 (3910 vs 3814), hp1333 never reached -2.30 at 2048,
+      and the stop rule is applied after the runs, losing nothing for the best of 3, with its cost reported. (3) truncated()/read3/cost
+      and cbs_truncated.json committed at c8f74a5db. Only the seed differs from the scan''s trials; HETEROSC and the scan''s
+      preprocessing and fixed_params inherited; ~37 GPU-h under D623 (total ~64 < 100). Searched docs/results.tex for: initial
+      design, first three, first 3, three hyperparameter, hp1860, hp353, 1860, best of 3, best-of-3, truncated, reduced-trial,
+      fewer trials, cheap, cbs_protocol, pilot; also the entry''s dead ends and findings and site decisions D532/D560/D563/D623:
+      no reduced-trial or best-of-3 read exists.'
   step_waits:
     '4': step 6 readout (pilot seed check)
   targets:
