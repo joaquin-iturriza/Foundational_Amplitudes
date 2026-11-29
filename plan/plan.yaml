@@ -45663,7 +45663,7 @@ entries:
       rescores with median |delta| (seen + held out, no CSV): arm FA-ccin2p3-fb6deba7 (run dir copied lxplus->CC runs/llmcmp_c_level/arm_lxplus_trial_1860/trial_1860
       by site pick''s placement), retrain FA-ccin2p3-30dee992, c_best FA-ccin2p3-e0c59509.'
   step_waits:
-    '30': FA-ccin2p3-bfa1f0e0
+    '30': FA-ccin2p3-fb6deba7 FA-ccin2p3-30dee992 FA-ccin2p3-e0c59509
   handoff:
     state: 'Step 30 (split level: per-process level of log(|M|^2 F) = 2x64 network''s mean log|M|^2 + each pool''s own mean
       log F; design passed 2026-11-28 02:34). Arm (trial 2860) FA-lxplus-d4e83bb4 clean, run dir lxplus runs/llmcmp_c_level/trial_1860,
