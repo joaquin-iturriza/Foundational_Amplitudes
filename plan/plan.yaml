@@ -60233,6 +60233,12 @@ entries:
     units: null
     start: '2026-11-28T20:18:00+00:00'
     at: '2026-11-28T20:18:00+00:00'
+  - batch: copy_test_cpu
+    wall_h: 1.0
+    jobs: 14
+    units: null
+    start: '2026-11-29T00:37:41+00:00'
+    at: '2026-11-29T00:37:41+00:00'
   handoff:
     state: 'Step 1 (copy test on CPU, design passed 2026-11-28 third review): smoke FA-ccin2p3-41e98a01 submitted (code 90f3a8dd67:
       neighbour_pools for all 7 pairs, DlessInOrd on dc_gg_ttxh own + dc_uux_ttxh at its events, 20 training probes the old
