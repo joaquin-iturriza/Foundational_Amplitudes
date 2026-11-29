@@ -20,10 +20,12 @@ DATA, FIGS = os.path.join(HERE, "data"), os.path.join(HERE, "figs")
 from neighbour_pools import PAIRS  # noqa: E402
 
 ARM_NAMES = {"DlessIn": "diagrams", "DlessInNoDiag": "no diagrams", "DlessInOrd": "diagrams + orders",
-             "DlessInOrd_notop": "no top trained", "v4_trial1262": "catalog_v4 best",
+             "DlessInOrd_notop": "no top trained", "v4_trial1262": "catalog v4 best",
              "v4_pid": "particle IDs", "v4_qn": "quantum numbers"}
 TEX = {"dc_gg_ttxh": r"$gg\to t\bar tH$", "dc_gg_ttxz": r"$gg\to t\bar tZ$", "dc_gg_ttxa": r"$gg\to t\bar t\gamma$",
-       "dc_gg_gttx": r"$gg\to t\bar tg$", "v4_gg_httx": r"$gg\to t\bar tH$ (v4)", "v4_uux_wpwm": r"$u\bar u\to W^+W^-$"}
+       "dc_gg_gttx": r"$gg\to t\bar tg$", "v4_gg_httx": r"$gg\to t\bar tH$ (v4)", "v4_uux_wpwm": r"$u\bar u\to W^+W^-$",
+       "dc_uux_ttxh": r"$u\bar u\to t\bar tH$", "dc_uux_ttxz": r"$u\bar u\to t\bar tZ$", "dc_uux_ttxa": r"$u\bar u\to t\bar t\gamma$",
+       "dc_uux_gttx": r"$u\bar u\to t\bar tg$", "v4_ddx_wpwm": r"$d\bar d\to W^+W^-$", "v4_epem_wpwm": r"$e^+e^-\to W^+W^-$"}
 
 
 def fetch(run):
@@ -112,6 +114,11 @@ def main():
                   # separable when the two truths' shape difference (its bootstrap 2.5% bound) exceeds the network's
                  # in-distribution shape error on the trained neighbour's own pool (no use of the held-out prediction)
                  "relabel_true_lo": boot_var_lo(t - tn),
+                 # shape in the median: |log(pred/true)| with its median level removed, against each truth
+                 "med_shape_own": float(np.median(np.abs((q - t) - np.median(q - t)))),
+                 "med_shape_nb": float(np.median(np.abs((q - tn) - np.median(q - tn)))),
+                 "med_N_own": (float(np.median(np.abs((own[0] - own[1]) - np.median(own[0] - own[1]))))
+                               if own[0] is not None and own[0].size else None),
                  "med_abs_log": float(np.median(np.abs(q - t))), "med_abs_delta": float(np.median(np.abs(np.exp(q - t) - 1)))}
             r["separable"] = r["N_own_shape"] is not None and r["relabel_true_lo"] > r["N_own_shape"]
             r["verdict"] = ("not separable" if not r["separable"] else "YES" if r["C_95"][0] > 1
@@ -123,7 +130,7 @@ def main():
     print("COPY_TEST " + json.dumps(res))
 
 
-COL = {"DlessIn": "C0", "DlessInNoDiag": "C1", "DlessInOrd": "C2", "DlessInOrd_notop": "C3", "v4_trial1262": "C4", "v4_pid": "C5", "v4_qn": "C6"}
+COL = {"DlessIn": "C0", "DlessInNoDiag": "C1", "DlessInOrd": "C2", "DlessInOrd_notop": "C3", "v4_trial1262": "C4", "v4_pid": "C5", "v4_qn": "k"}
 
 
 def figures(res, g):
@@ -134,24 +141,32 @@ def figures(res, g):
     # 1: shape error against the held-out process's own truth and against its neighbour's, per pair and arm
     keys = [f"{n}_at_{h}" for h, n in PAIRS]
     keys = [k for k in keys if any(f"{a}|{k}" in res["pairs"] for a in ARM_NAMES)]
-    fig, ax = ps.figure(1, 1)
-    w = 0.8 / len(ARM_NAMES)
-    for ia, a in enumerate(ARM_NAMES):
-        for ik, k in enumerate(keys):
-            r = res["pairs"].get(f"{a}|{k}")
-            if r is None:
-                continue
-            x = ik + (ia - (len(ARM_NAMES) - 1) / 2) * w
-            ax.plot([x], [r["shape_own"]], "o", color=COL[a], label=ARM_NAMES[a] if ik == 0 else None)
-            ax.plot([x], [r["shape_nb"]], "o", mfc="none", color=COL[a])
-            if r["N_own_shape"] is not None:
-                ax.plot([x], [r["N_own_shape"]], "_", ms=9, color=COL[a])
-    ax.plot([], [], "ko", label="vs own truth"); ax.plot([], [], "ko", mfc="none", label="vs neighbour's truth")
-    ax.plot([], [], "k_", ms=9, label="neighbour, own events")
-    ax.set_yscale("log"); ax.set_xticks(range(len(keys)))
-    ax.set_xticklabels([TEX.get(k.split("_at_")[1], k) for k in keys], rotation=30, ha="right")
-    ax.set_ylabel(r"var$(\log|\mathcal{M}|^2_{\rm pred}-\log|\mathcal{M}|^2_{\rm true})$")
-    ps.legend(ax)
+    fig, grid = ps.figure(1, 3)          # one column: the two measures stacked, the legend in the third cell
+    cell, axs = grid[2], grid[:2]
+    w = 0.8 / len(ARM_NAMES); seen = set()
+    for ax, (ko, kn, kN, ylab) in zip(axs, (
+            ("med_shape_own", "med_shape_nb", "med_N_own",
+             r"median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})-$median$|$"),
+            ("shape_own", "shape_nb", "N_own_shape",
+             r"var$(\log|\mathcal{M}|^2_{\rm pred}-\log|\mathcal{M}|^2_{\rm true})$"))):
+        for ia, a in enumerate(ARM_NAMES):
+            for ik, k in enumerate(keys):
+                r = res["pairs"].get(f"{a}|{k}")
+                if r is None:
+                    continue
+                x = ik + (ia - (len(ARM_NAMES) - 1) / 2) * w
+                ax.plot([x], [r[ko]], "o", color=COL[a], label=ARM_NAMES[a] if a not in seen else None); seen.add(a)
+                ax.plot([x], [r[kn]], "o", mfc="none", color=COL[a])
+                if r[kN] is not None:
+                    ax.plot([x], [r[kN]], "_", ms=9, color=COL[a])
+        ax.set_yscale("log"); ax.set_xticks(range(len(keys)))
+        ax.set_xticklabels([TEX.get(k.split("_at_")[1], k) + " / " + TEX.get(k.split("_at_")[0], k.split("_at_")[0])
+                            for k in keys], rotation=30, ha="right")
+        ax.set_ylabel(ylab)
+    gc = "0.6"     # the marker-kind entries, apart from every arm's colour
+    axs[0].plot([], [], "o", color=gc, label="vs own truth"); axs[0].plot([], [], "o", mfc="none", color=gc, label="vs neighbour's truth")
+    axs[0].plot([], [], "_", ms=9, color=gc, label="neighbour, own events")
+    ps.legend_cell(cell, list(axs))
     ps.save(fig, os.path.join(FIGS, "copy_shape_errors"))
     # 2: per pair, the events reweighted by pred/true and by neighbour/own truth, in the two variables
     for h, n in PAIRS:
@@ -180,10 +195,11 @@ def figures(res, g):
             fN, fH = g(arms[0], f"at_{h}", n, "logF"), g(arms[0], "own", h, "logF")
             dn = (tN - (fN if fN.size else 0)) - (tH - (fH if fH.size else 0))
             wn = np.exp(dn - dn.max()); wn *= len(wn) / wn.sum()
-            models.append({"label": "neighbour's truth", "edges": e, "pred": np.histogram(x, e, weights=wn)[0],
-                           "truth": tc, "style": {"color": "k", "ls": "--"}})
             ax = axs[0, col]
             rr = ps.true_pred_hist(ax, models, xlabel=lab)
+            # the neighbour's truth on H's events: a second truth, not a prediction, so drawn whole above and kept out
+            # of the pred/true panel (its empty bins have no ratio on any axis)
+            ax.stairs(np.histogram(x, e, weights=wn)[0], e, color="0.6", ls="--", label="neighbour's truth")
             if col == 0:
                 ax.set_xscale("log"); rr.set_xscale("log")
             ax.set_ylabel("events, reweighted")
@@ -192,11 +208,13 @@ def figures(res, g):
             c = 0.5 * (e[1:] + e[:-1])
             for a, v in errs:
                 ax2.plot(c, v, "o-", color=COL[a], ms=3)
+            if col == 0:
+                ps.legend(ax)
             ax2.set_yscale("log"); ax2.set_xlabel(lab)
             if col == 0:
                 ax2.set_xscale("log")
             ax2.set_ylabel(r"median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
-        ps.save(fig, os.path.join(FIGS, f"copy_kin_{h}"))
+        ps.save(fig, os.path.join(FIGS, f"copy_kin_{n}_at_{h}"))   # one file per pair: H has two neighbours
 
 
 if __name__ == "__main__":
