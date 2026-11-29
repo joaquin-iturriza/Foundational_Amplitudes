@@ -58025,19 +58025,15 @@ entries:
   - D624
   - D650
   next:
-    2: 'Storyline figures this test must produce (meeting notes 1 and 3): 1a/1b the dipoles a la Maitre with the new Sudakov
-      and beta terms, on tree and one loop, against the eikonal rescaling (emission scales), whether they work; 1-> if the
-      dipoles work they are adopted and our results rerun with them (Joaquin: ''if it does, then we use it''), else away from
-      the limits the simpler eikonal rescaling; 3a the preprocessing compared to L-GATr-slim as in the draft''s Fig. 2; 3b
-      the effect of the eikonal rescaling on zero-shot (Fig. 19), anything more to it; 3c Suprio''s extrapolation in legs
-      with kinematic distributions, one-shot and fine-tuned; 3d Jonas'' extrapolation adding one gluon at a time (Z+ng), with
-      kinematic distributions, one-shot and fine-tuned. Every panel in median |Delta|, delta plots and kinematic distributions
-      (D613).'
-    3: 'Merge branch asym-vob (6c788ceb3, A6 on loops: V/B with every asymptotic term off) into trunk on the repo reviewer''s
-      pass; then, once critical_batch''s protocol is final (D623), the D395 smokes of the 09:48 design (in-memory catalog
-      cell with the sign head per target key, A6 V/B fine-tunes, the rest listed), host memory and load time read from them,
-      then the 288-run batch at site pick''s width; when making configs drop the design''s stale ''the cell''s memmap cache
-      is new'' sentence (in memory now).'
+    1: 'Read the 18 D395 smokes (site logs each: every stage incl. kit_predict / sigma stage / zero-shot reads; catalog load
+      time and sacct MaxRSS), then submit the parent wave whole at site pick''s width (launch.py submit --wave parents --to
+      <pick''s site>; catalog --mem = smoke MaxRSS with room), plan target and CC df first'
+    2: Write the H5 launch path (catalog parent -> H5 one-loop pools at D_ft 1e3, 1e4, 50 epochs at batch 16384, sign head,
+      target_stats own, lr_scale 0.1; from-scratch controls; seed-44 twin's two fine-tunes; A5c, A6 V/B; 42 runs + its A5c
+      smoke) and the L-GATr-slim Z+ng path (A0 parent under Suprio's protocol, the winner later; 10 runs + smoke); neither
+      is in launch.py yet
+    3: 'Fine-tune wave (launch.py submit --wave ft, 158 runs: t tbar one-loop, KIT from the catalog parents, Z+ng chain fine-tunes
+      and controls) on the parents'' RUN_DONE'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -58149,17 +58145,21 @@ entries:
     answered_at: '2026-11-29T16:19:25.254000+00:00'
     decision: D650
   step_why:
+    1:
+      feeds: 'D624: which target preprocessing we adopt (every axis''s parents)'
+      if:
+      - 'all smokes clean: the 78 parents go in one wave'
+      - 'a smoke breaks: fix the launch path (repair within the design), re-smoke that path only, then the wave'
     2:
-      feeds: the adopted preprocessing (D624, D625)
+      feeds: 'D624: the loops (H5) and legs (L-GATr-slim, storyline 3a) reads'
       if:
-      - 'one candidate is best or level on every axis: adopted, and the studies that depend on the target are rerun with it'
-      - 'candidates win on different axes: the compartmentalised combination (per structure) is tested as its own arm before
-        adoption'
+      - 'paths written and smoked clean: submit with the waves'
+      - 'a path cannot run as designed: design revision and review'
     3:
-      feeds: which target preprocessing we adopt for good (D624), via the one-seed test's batch
+      feeds: 'D624: the fine-tuned reads of every axis (D631)'
       if:
-      - 'reviewer PASS and every smoke clean: submit the batch at site pick''s width, wall target recorded'
-      - 'reviewer FIX or a smoke fails: fix the path (code or config) and rerun that smoke before the batch'
+      - 'parents clean: the wave goes whole'
+      - 'a parent fails its curve test: its fine-tunes still run, listed apart'
   owner:
     agent: a20184d1f863a27d7
     state: working
@@ -61319,9 +61319,7 @@ entries:
       events (lnmed_all) and reports wrong-sign share. Cost 288 new runs, 224 GPU-h, ~9 h wall at 37 GPUs (cost_model.py @f8174fa1f
       ''SIGNED one-loop revision''), within D648 (221 + 62). The batch waits only on critical_batch''s protocol (D623) and
       the asym-vob merge.'
-  step_waits:
-    '2': critical_batch's finalized protocol (D623), then the design's re-review with the smokes' measured times
-    '3': the parent wave (not yet submitted)
+  step_waits: {}
   handoff:
     state: 'Released (D649/D650 2026-11-29 ''Okay, that''s fine do that and please move on''; D623''s protocol final: pretraining
       keeps the scan''s batches, so the working-point batches 16384 / Z+ng 1024 and the 7 reused cells stand; fine-tunes run
