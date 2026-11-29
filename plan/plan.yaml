@@ -58850,6 +58850,18 @@ entries:
       fine-tunes at 1e5, training sizes 1e4-1e6 <- the existing fine-tune and data-saving ladders (sec:kit-heldout, pretrain_data_saving);
       working point first, a search only for an arm that loses there <- CLAUDE.md feature rule and D633; 50 epochs <- D563;
       8500-step one-loop fine-tunes <- the fairnlo ladder; Fig. 19 layout <- D643'
+    passed_at: '2026-11-29T03:12:20+00:00'
+    reviewer: 'Re-check of the 2026-11-29T03:11 one-seed design. Check 2: the known KIT core effects (factor against emission
+      scales at matched HPs, median |ln ratio| 7.610e-3/2.109e-3 = 3.61, u ubar g g 6.33) stand well above the three-seed
+      spread of the same measure on the clean d539u u ubar g seeds (kit_zoom_spread.json @a19fcdd98, re-read here: bulk lnmed
+      0.00500/0.00589/0.00595 = 1.19, eps1e-8 1.22; core 1.18/1.23); catalog H5 2.0x (3.5x on common classes) against two-seed
+      1.06-1.24. Check 3: bars per read from measured spreads, catalog labelled two-seed per axis on own and common classes
+      (H5 1.24), blown-up d539s runs listed apart; Z+ng 1.51 stays a val-MSE bar at hp1333 / batch 2048 (no Z+4g test predictions
+      kept), stated as such, with the known n=4 contrast 1.84 above it and n=3 1.29 not. Check 14: base_key_doc (data_mmap.py
+      417-428) hashes pools only, so the nine catalog arms share one base, plus at most 5 feat and 1 tp folders with 1+6 CPU
+      prebuilds. Check 18: inherited keys listed per setting against each named config.yaml (one-loop fine-tune lr 0.01251
+      against ftfix 0.004648 stated). Other checks as in the previous review. Searched: Laplace, Suprio, antenna, over Born
+      / V-over-B, heldoutqqg, slim, seed spread / three-seed, target_propagators / Breit-Wigner.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
