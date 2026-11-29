@@ -62454,6 +62454,12 @@ entries:
     units: null
     start: '2026-11-29T09:39:54+00:00'
     at: '2026-11-29T09:39:54+00:00'
+  - batch: copy_test_cpu_v4pairs_redo
+    wall_h: 2.0
+    jobs: 3
+    units: null
+    start: '2026-11-29T14:17:51+00:00'
+    at: '2026-11-29T14:17:51+00:00'
   handoff:
     state: 'Step 1 (copy test on CPU, design passed 2026-11-28). Every pairs read is done: Daniel arms e09242eb, 61f85e2e,
       2a7cf913, 211db504; catalog_v4 arms 7c32cd8d (trial 1262), 5ae8666c (pid), 644ac781 (qn). Train reads done: DlessIn
