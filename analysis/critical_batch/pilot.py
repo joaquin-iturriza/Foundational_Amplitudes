@@ -222,6 +222,37 @@ def plot_zng():
     ps.save(fig, os.path.join(HERE, "figs", "pilot_zng"))
 
 
+def plot_pre():
+    """Per target: steps to the target against batch, one run per batch at hp1333 for each seed with its fit
+    S_min(1+B_crit/B), beside the tuned scan (each batch's best of 8 trials) and its fit."""
+    import plot_style as ps
+    from cbs_read import fit_bcrit, TARGETS
+    f = json.load(open(OUT))["pretrain"]
+    scan = json.load(open(os.path.join(HERE, "data", "cbs_readout.json")))
+    fig, axs = ps.figure(ncols=2, nrows=2)
+    cols = {"42": ps.C.blue, "43": ps.C.vermillion, "44": ps.C.green}
+    panels = list(zip(TARGETS, (axs[0][0], axs[0][1], axs[1][0])))
+    x = np.geomspace(BATCHES[0], BATCHES[-1], 100)
+    for L, ax in panels:
+        for s, S in f[str(L)]["S_by_seed"].items():
+            pts = [(int(b), v) for b, v in S.items() if v is not None]
+            ax.plot(*zip(*pts), "o", color=cols[s], label=f"pilot, seed {s}")
+            smin, bc = fit_bcrit(*zip(*pts))
+            ax.plot(x, smin * (1 + bc / x), "-", color=cols[s])
+        r = scan[str(L)]
+        pts = [(b["B"], b["S"]) for b in r["batches"] if b.get("lr_edge") is False]
+        ax.plot(*zip(*pts), "k*", ms=9, label="tuned scan")
+        ax.plot(x, r["S_min"] * (1 + r["B_crit"] / x), "k--")
+        ax.plot([], [], "-", color=ps.C.grey, label=r"fit $S_{\min}(1+B_{\rm crit}/B)$")
+        ax.set_xscale("log", base=2); ax.set_yscale("log")
+        ax.set_xticks(BATCHES, [rf"$2^{{{int(np.log2(b))}}}$" for b in BATCHES])
+        ax.xaxis.set_minor_formatter(__import__("matplotlib").ticker.NullFormatter())
+        ax.set_xlabel(r"batch size $B$")
+        ax.set_ylabel(r"steps $S$ to $\mathcal{L}_{\rm val}$")
+    ps.legend_cell(axs[1][1], [panels[0][1]])
+    ps.save(fig, os.path.join(HERE, "figs", "pilot_pre"))
+
+
 def selfcheck():
     """Labels decode to seed and batch; the smoke jobs differ from the design's only in t_steps and time."""
     js = jobs()
@@ -242,4 +273,4 @@ if __name__ == "__main__":
         only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
         submit(sys.argv[2], "--smoke" in sys.argv, only)
     else:
-        {"collect": collect, "read": read, "plot_zng": plot_zng, "selfcheck": selfcheck}[cmd]()
+        {"collect": collect, "read": read, "plot_zng": plot_zng, "plot_pre": plot_pre, "selfcheck": selfcheck}[cmd]()
