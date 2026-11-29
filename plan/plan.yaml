@@ -60415,6 +60415,7 @@ entries:
       GPU job
     '4': 'D623: critical_batch''s finalized protocol before any GPU job'
     '3': step 1's collect (CPU path reproduction)
+    '1': FA-ccin2p3-6ed6dbb9
   targets:
   - batch: smoke
     wall_h: 1.0
