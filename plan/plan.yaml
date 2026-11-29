@@ -44359,8 +44359,12 @@ entries:
       (preprocessing exploration on catalog 4), 2026-10-21T22:53 (heteroscedastic loss wording), 2026-10-09T00:15 (synthetic-data
       conventions): none is about this search or its cost'
     blocks: step 29 only
-    blocks_steps: &id004
+    blocks_steps:
     - 29
+    answered_at: '2026-11-29T02:39:19+00:00'
+    decision: D637
+    withdrawn_at: '2026-11-29T02:39:19+00:00'
+    withdrawn_why: D637 folded the Breit-Wigner factor into preproc_settle
   owner:
     agent: ab16c1214d96bc505
     state: stopped
@@ -51173,18 +51177,6 @@ entries:
       diverges shouldn't wake you and it's owning agent up.
     said_at: '2026-11-24T10:33:58.174000+00:00'
     at: '2026-11-24T11:23:35+00:00'
-  ask: 'GPU budget: ~128 GPU-h above 30 with no decision covering it. The Breit-Wigner factor in the target fixes the g g
-    > t b W pair (MSE 36.9 -> 1.16, held-out pooled RMSE 1.178 -> 0.824) but costs the trained processes (seen pooled RMSE
-    1.85x) at part (c)''s HPs. Per the feature rule, its own 8-trial DyHPO search, best against best: go?'
-  waiting_since: '2026-11-27T18:46:39+00:00'
-  searched: 'CLAUDE.md GPU budget; site decisions --project FA: D564 names the extrapolation question, none approves a 128
-    GPU-h search; D576 (2026-11-26T15:25 ''widening is not doing much, so I wouldn''t spend the compute'') concerns width,
-    not this factor. Joaquin''s messages flagged by term: 2026-11-14T04:31 (a pasted paper template), 2026-11-13T06:45 (resampling
-    in a section), 2026-11-10T02:08 (an upload), 2026-10-27T02:14 and 2026-11-03T09:01 (slide corrections), 2026-11-04T18:44
-    (preprocessing exploration on catalog 4), 2026-10-21T22:53 (heteroscedastic loss wording), 2026-10-09T00:15 (synthetic-data
-    conventions): none is about this search or its cost'
-  blocks: step 29 only
-  blocks_steps: *id004
 - id: lab_llm_trial
   title: Lab LLMs in place of some subagents
   question: Can the lab's LLMs (deepseek-v4-flash, qwen3.8-27b via lpnllm) do some of our subagent work (mechanical steps,
@@ -57295,7 +57287,7 @@ entries:
       (transfer plan): none approves this cost or extends Suprio''s target beyond a q qbar line'
     blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds; A2's catalog, H5, t tbar and
       KIT fine-tune cells
-    blocks_steps: &id005
+    blocks_steps: &id004
     - 2
   step_why:
     2:
@@ -58568,7 +58560,7 @@ entries:
     (transfer plan): none approves this cost or extends Suprio''s target beyond a q qbar line'
   blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds; A2's catalog, H5, t tbar and KIT
     fine-tune cells
-  blocks_steps: *id005
+  blocks_steps: *id004
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
