@@ -1,0 +1,33 @@
+{
+ "source": "analysis/llm_compare/logf_process.py families analysis/llm_compare/data/step33_read.json",
+ "families": {
+  "Higgs + tau lepton processes": {
+   "n": 9,
+   "median_abs_shift": 0.17529501567927497
+  },
+  "Multi-Higgs production (hh, hhh, Xhh)": {
+   "n": 15,
+   "median_abs_shift": 0.7654911451181903
+  },
+  "Triple-W production (W+W+W-, W+W-W-)": {
+   "n": 4,
+   "median_abs_shift": 0.9581380213232418
+  },
+  "Triple-Z production (ZZZ)": {
+   "n": 5,
+   "median_abs_shift": 0.34175199125836286
+  },
+  "gg -> W + qq' (W production from gluon fusion)": {
+   "n": 6,
+   "median_abs_shift": 0.6792215861359154
+  },
+  "gg -> tt~ + boson (ttX via gluon fusion)": {
+   "n": 4,
+   "median_abs_shift": 0.4348962518911792
+  },
+  "all": {
+   "n": 43,
+   "median_abs_shift": 0.4379411202868866
+  }
+ }
+}
