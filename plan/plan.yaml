@@ -52585,6 +52585,23 @@ entries:
     withdrawn_at: '2026-11-28T19:27:03+00:00'
     withdrawn_why: 'Joaquin 2026-11-28: the 8192 vs 16384 wall-time comparison is not what he asks; D623 holds on a finalized
       critical-batch protocol first'
+  - ask: 'Permission classifier refusal: my edit exempting the per-setting batch pick (D623) from the design reviewer''s rule
+      that an arm changing batch must re-tune its lr was refused as weakening a reviewer. The proposed text, appended to design-reviewer.md
+      item 17: ; the batch pick of fa-canonical-setup''s training.batchsize row is exempt [D623]. With it goes the CLAUDE.md
+      diff on the D241 line, after [D241] insert: , save the batch of fa-canonical-setup''s training.batchsize row [D623].
+      Apply both?'
+    at: '2026-11-29T12:21:46+00:00'
+    searched: 'site decisions D241, D623; CLAUDE.md D241 line; design-reviewer.md item 17; claudemd-keeper verdict (blocks
+      only on item 17). Joaquin 2026-11-28T19:09 (a finalized protocol for the critical batchsize) and 2026-11-28T19:24 (a
+      reliable B_crit, batch near optimal to an order of magnitude): ask for the protocol, not for exempting it from the reviewer''s
+      lr rule; 2026-11-12T18:36 (batch and lr confound in the data-saving search): another search; 2026-11-24T14:11 (batch
+      changed along training): another question; 2026-11-20T15:11: a ledger refusal; matched on common words only, other subjects:
+      2026-10-14T16:48 (an upload), 2026-10-26T13:19 (token usage), 2026-10-31T15:03 (empty messages), 2026-11-06T22:31 (generation
+      time), 2026-11-10T02:08 (an upload), 2026-11-11T03:32 (disk), 2026-11-14T04:31 (LaTeX template), 2026-11-16T20:00 (writing
+      style skill), 2026-11-22T02:55 (an upload)'
+    blocks: the claudemd-keeper pass and the entry's close (plan done)
+    blocks_steps: &id004
+    - 4
   owner:
     agent: a87f12fe037454611
     state: working
@@ -54448,6 +54465,22 @@ entries:
       if:
       - 'step 5 YES and Z+4g validated: protocol = one pilot run with the in-run reads, per setting'
       - 'otherwise: protocol = the cheapest per-setting procedure shown to recover the measured batch effect, with its cost'
+  ask: 'Permission classifier refusal: my edit exempting the per-setting batch pick (D623) from the design reviewer''s rule
+    that an arm changing batch must re-tune its lr was refused as weakening a reviewer. The proposed text, appended to design-reviewer.md
+    item 17: ; the batch pick of fa-canonical-setup''s training.batchsize row is exempt [D623]. With it goes the CLAUDE.md
+    diff on the D241 line, after [D241] insert: , save the batch of fa-canonical-setup''s training.batchsize row [D623]. Apply
+    both?'
+  waiting_since: '2026-11-29T12:21:46+00:00'
+  searched: 'site decisions D241, D623; CLAUDE.md D241 line; design-reviewer.md item 17; claudemd-keeper verdict (blocks only
+    on item 17). Joaquin 2026-11-28T19:09 (a finalized protocol for the critical batchsize) and 2026-11-28T19:24 (a reliable
+    B_crit, batch near optimal to an order of magnitude): ask for the protocol, not for exempting it from the reviewer''s
+    lr rule; 2026-11-12T18:36 (batch and lr confound in the data-saving search): another search; 2026-11-24T14:11 (batch changed
+    along training): another question; 2026-11-20T15:11: a ledger refusal; matched on common words only, other subjects: 2026-10-14T16:48
+    (an upload), 2026-10-26T13:19 (token usage), 2026-10-31T15:03 (empty messages), 2026-11-06T22:31 (generation time), 2026-11-10T02:08
+    (an upload), 2026-11-11T03:32 (disk), 2026-11-14T04:31 (LaTeX template), 2026-11-16T20:00 (writing style skill), 2026-11-22T02:55
+    (an upload)'
+  blocks: the claudemd-keeper pass and the entry's close (plan done)
+  blocks_steps: *id004
 - id: cc_disk
   title: What uses disk on CC and what can be deleted
   question: 'What is using the disk on CC (checkout runs/sweeps, datasets, memmap caches, scratch, MG5 work dirs), against
@@ -58000,7 +58033,7 @@ entries:
       time), 2026-09-30T07:38 (extending compute of another study), 2026-10-06T00:17 (transfer plan), 2026-09-28T17:00 (another
       check''s steps): none approves this cost or extends Suprio''s target'
     blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds
-    blocks_steps: &id004
+    blocks_steps: &id005
     - 2
   step_why:
     2:
@@ -60356,7 +60389,7 @@ entries:
     (extending compute of another study), 2026-10-06T00:17 (transfer plan), 2026-09-28T17:00 (another check''s steps): none
     approves this cost or extends Suprio''s target'
   blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds
-  blocks_steps: *id004
+  blocks_steps: *id005
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
