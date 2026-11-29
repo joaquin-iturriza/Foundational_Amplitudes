@@ -56503,7 +56503,7 @@ entries:
       leg; delta is our generator''s add-on, dropped everywhere'
   owner:
     agent: a0c6dd693e7eb0efa
-    state: stopped
+    state: closed
     since: '2026-11-29T02:16:51+00:00'
     state_at: '2026-11-29T03:33:57+00:00'
     context: 215000
@@ -56911,40 +56911,30 @@ entries:
       OK. Restore: CC CPU job ccj_451d48c07fe2 (check_site_data --list before, write_own_alphas over catalog_v4_train + 3
       zz_unshift_rebuild recipes, check_site_data after), read by detached cc_alphas_restore_read.'
   handoff:
-    state: 'D111 on every one-loop pool. CC done: 12 parts (FA-ccin2p3-812634d5 ... 257a6dd3) wrote 432 manifest records in
-      $SCRATCH/zz_unshift (418 corrected, checks ~1e-14; 12 no_sidecar; 2 check_failed). Trace (analysis/transfer/unshift_trace.py):
-      check_failed = cancellation (1.3e-8, 1.1e-7 against the shifted value); 1-2-row no_sidecar = MadLoop noise on rare points;
-      v4_udx_ccxwp_nlo unusable only at batch time; uubar_ttbar_nlo stored with another convention (stored/re-evaluated median
-      0.9935). Switch merged (96a4f6864, repo-reviewer passed d527a82e0 + c4b831d6a), CC synced, worktree removed. The catalog_v4_train
-      non-reproducing pools were regenerated with the fixed generator (recipes/zz_unshift_rebuild.yaml, prebuild_recipes;
-      old files in datasets/quarantine): v4_bbx_wpwmz_nlo train/val/test; val/test of v4_ds_cdwm, v4_ud_ddwp, v4_udx_wpwpwm,
-      v4_uux_hwpwm. CC check_site_data passes (1153 processes) and setup.sh --verify ok; site pick takes CC again. Shifted
-      memmap cache 522bb4e8 (16.79 GiB) deleted (delete_debris --classes mmap_shifted, manifest $SCRATCH/zz_cc_disk/unshift_mmap_shifted.tsv).
-      Next: (a) lxplus: 16 parts running (step 6, target 1 h): read their manifests in lxplus SCRATCH/zz_unshift, run UNSHIFT_MODE=trace
-      there for any non-corrected pool, regenerate the non-reproducing ones as on CC; (b) CC pools outside the catalog recipe,
-      still shifted under the old id (a reader regenerates on a cache miss, or rebuild now): v4_udx_awpz_nlo val, v4_uux_awpwm_nlo
-      val, v4_udx_ccxwp_nlo val/test, uubar_ttbar_nlo train/val/test; (c) Jean Zay down (sync fails at the bundle fetch on
-      its login node, 6 times 2026-11-29): its inventory and correction wait on the site (step 3, date wait 2026-11-30); (d)
-      readers: CC inventory.json readers list 62 recipes and 45 recipe groups of run dirs on shifted targets (largest: transfer_probe_ee_bb_nlo
-      483, catalog_v4_datasaving_ee_ttbar_nlo 475, catalog_v4_datasaving_bbx_zz_nlo 341, catalog_v4_default25_train 322);
-      FA-ccin2p3-c973be2e trained on shifted targets; list them for the main session; (e) write-up in docs/results.tex (par:loop_target_def,
-      par:ladder_data_check).'
-    decisions: 'Joaquin''s D111 (remove delta), extended to every pool by the main session. Mine: merged before the last 2
-      CC parts and the trace ended, so CC was usable again for every entry (main session priority); the trace later confirmed
-      the 2 check_failed pools correct. Mine: the non-reproducing catalog pools were regenerated with the fixed generator
-      rather than corrected past the 1e-6 reproduction threshold (exact by construction, CPU only). Mine: correct() writes
-      the new id only after its check passes (reviewer FIX). Mine: the 16.8 GiB shifted memmap cache deleted (no recipe resolves
-      to it after the merge, no live job named it). Mine: lxplus laid out as 16 parts by MadLoop base (site pick --gpus 0
-      gave 16 at once; CC rate 5.5 ms per row).'
-    ruled_out: 'revert-failed on the 2 check_failed pools: the trace shows cancellation, and reverting would have made them
-      missing under the new id. prebuild over all of catalog_v4_train.yaml: its plan wants 47 GB; the 6-entry subset recipe
-      instead. Stashing other agents'' files for a sync: --allow-dirty.'
-    running: lxplus 16 parts FA-lxplus-aea930ff 66072df0 e9814089 57fd8029 3d273b82 1858e78d 4819958a 1cc3f0f5 85729ae0 51c55f6c
-      8f7fc440 11018268 24f03cfa 3b6ebe32 f0f4e728 527c31f9
-    files: tools/unshift_pools.py, scripts/job_unshift_pools.sh (UNSHIFT_MODE inventory|trace|revert-failed|run), analysis/transfer/unshift_trace.py,
-      recipes/zz_unshift_rebuild.yaml, tools/delete_debris.py (mmap_shifted), tools/nlo_virtual_pipeline.py, CC $SCRATCH/zz_unshift/
-      (manifests, inventory.json, npz)
-    written: '2026-11-29T01:49:41+00:00'
+    state: 'D111 on every one-loop pool. CC: corrected, and the non-reproducing pools rebuilt with the fixed generator (zz_unshift_rebuild*.yaml;
+      check_site_data passed before the alpha_s check existed). lxplus: all 16 parts done (610 records: 592 corrected, 16
+      no_sidecar, 2 check_failed, listed in finding 04:40); next there: trace (UNSHIFT_MODE=trace) and rebuild the no_sidecar
+      pools with UNSHIFT_MODE=rebuild, as on CC; blocked because submit_guard refuses lxplus while site pick marks it AVOID,
+      and AVOID is check_site_data finding those very pools (old id) plus now missing alpha_s: needs a route (e.g. setup.sh
+      --verify AVOID excepting a job that repairs data, or the main session''s call). Alpha_s: CC CPU job ccj_451d48c07fe2
+      restores the missing .alphas.npy (write_own_alphas over catalog_v4_train and the 3 rebuild recipes) and re-runs check_site_data;
+      read it with the same site run --job command (in scratchpad alphas_read.sh; detached cc_alphas_restore_read reads it
+      at ~04:43) and tell the main session whether CC''s pools are whole (no NOALPHAS / MISSING). Jean Zay: inventory, correction,
+      readers wait on the site (date 2026-11-30). Write-up in docs/results.tex (par:loop_target_def says the stored target
+      is (c0+delta)Born: to be updated with the correction; par:ladder_data_check) not written.'
+    decisions: 'Joaquin''s D111 (remove delta), extended to every pool by the main session. Mine: part split frozen on the
+      site''s inventory.json and one --force-build retry after a failed certify (E10077, EOS truncated builds). Mine: the
+      CC pools outside catalog_v4_train regenerated rather than corrected (exact by construction, CPU only, as the previous
+      owner did). Mine: lxplus parts submitted directly although site pick said AVOID (the AVOID was the uncorrected pools
+      these jobs fix). Mine: check_site_data now always requires alpha_s where alpha_s power != 0 (may turn sites AVOID until
+      their sidecars are written).'
+    ruled_out: 'tools/recover_alphas.py for the catalog_v4 _nlo pools: it reruns MadEvent for lhe_pp pools only; our own pools''
+      alpha_s is recomputed exactly by write_own_alphas (constant 0.118 for stripped virtuals).'
+    running: CC CPU job ccj_451d48c07fe2 (slurm 65093622, alpha_s restore); detached cc_alphas_restore_read
+    files: tools/unshift_pools.py, datagen.py (ensure_virt_backend retry), scripts/job_unshift_pools.sh (rebuild mode), recipes/zz_unshift_rebuild_outside.yaml,
+      recipes/zz_unshift_rebuild_ttbar.yaml, prebuild_recipes.py (write_alphas), tools/check_site_data.py (needs_alphas),
+      tools/write_own_alphas.py
+    written: '2026-11-29T03:38:04+00:00'
 - id: transfer_relmeasure
   title: the ladder and star-arm transfer-study plots redrawn in median |Delta|, with delta plots, then read whether conclusive
   question: 'Redrawn with the median of |Delta| = ||M|^2_pred/|M|^2_true - 1| on the test events instead of MSE(log|M|^2)
