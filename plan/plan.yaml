@@ -62936,6 +62936,17 @@ entries:
       / .born.npy.json writes (ca5ec33a8), job_kit.sh Hydra logging off, L-GATr wrappers take process_ids (f1fa71cab; slim
       smoke rerun _r3 FA-lxplus-be06d432), born_record.py skips pools without a sidecar (ee162051b). H5 smoke FA-ccin2p3-f3e1f978
       failed: a v4 one-loop cache pool''s Born sidecar has no identity record; CC CPU check of all records running.'
+  - at: '2026-11-29T21:59:05+00:00'
+    text: '2026-11-29T23:05: (1) joint Z+ng scorer: the 6 lxplus jobs (E10485-90) failed on the parents'' training recipe
+      (CC-trained, site-copied without runs/kit/recipes); job_zng_zeroshot.sh now refuses a missing recipe and exits nonzero
+      (866ebee8c); reruns on CC FA-ccin2p3-285df2f4 1a66db6d 5091eb43 c788c66a baaeb109 f7fcc5ed clean; collect -> analysis/preproc_settle/data/zng_joint_benchmark.json
+      @a913ff925 (partial, 6 of 27 parents; not read as a result yet). In-recipe median |Delta| raw: pre_zng3_A4 n=3 51 (affine
+      0.60), pre_zng2_A4 n=2 0.31, against pre_zng3_A6 n=3 0.027: the A4 joint parents to be checked against their curves
+      before any reading. (2) H5 Born: 41 v4 nlo cache/ttx pools had sidecars without identity record (spreads 0.36-3.5 matching
+      val/test): records written (ccj_a5f5a9569152); v4_gg_zh_loop (loop-induced, in H5) has an all-0 sidecar: target_over_born
+      keeps |M|^2 there (a965341cb); smoke_h5_a5c_r3 FA-ccin2p3-5c68cd00. (3) slim: smoke_slim3_A0_r3 clean; smoke_slimft3_A0
+      FA-ccin2p3-6438828c, scorer smoke FA-ccin2p3-d9babe4a clean (4 ZERO_SHOT lines). (4) t tbar one-loop fine-tunes + controls
+      submitted (32; launch.py @3721f75a8, fine-tunes from the _r2 tree parents A1/A3/A4).'
   step_waits:
     '3': FA-ccin2p3-e00f3b03 FA-ccin2p3-da7cf20c FA-ccin2p3-81695103 FA-ccin2p3-ec1b9bea FA-ccin2p3-fdb79617 FA-ccin2p3-11c5b408
       FA-ccin2p3-361a28ad FA-ccin2p3-02e1a9e6 FA-ccin2p3-6ed292e0 FA-ccin2p3-70a173a5 FA-ccin2p3-e0315fa5 FA-ccin2p3-8a719907
