@@ -51042,6 +51042,33 @@ entries:
       the level error 0.005-0.02 (step30_level_subsets_plain.json), 2 x 0.03 x |bias| ~0.4 = 0.024; 13 TeV, nn23lo1, cuts,
       alpha_s(M_Z) 0.130 <- measured: the pools'' LHE banners (e.g. dc_csx_wpzh banner: nn23lo1, ptj/ptb/pta/ptl 10, eta 5);
       fixed measure from the definition alone <- D566'
+    fix_at: '2026-11-29T11:07:50+00:00'
+    fix: '(1) Prior search wrong (check 5): the design says ''no flat-phase-space or PDF code in the repo (grep rambo: none)'',
+      but trunk has massive RAMBO and the cut code: mg5_pipeline_final.py _rambo_massless_batch (l.3061), _rambo_massive_batch
+      (l.3101), sample_nbody_phase_space (l.3132), fiducial_pass_mask (l.2922), _collect_with_cuts (l.2956), v4_sqrts_lo (l.2892);
+      docs/results.tex l.347 and l.11394 describe that RAMBO sampling. Fix: correct the prior and build logf_process.py on
+      these functions, adding only the PDF draw of x1, x2 and the run-card cuts that fiducial_pass_mask lacks. (2) The measure''s
+      F does not follow part (c)''s definition (checks 2 and 10): the pools'' per-event alpha_s is nn23lo1''s own running
+      alpha_s at MadEvent''s dynamical scale (mg5_pipeline_final.py l.5140-5145 AQCDUP; run card dynamical_scale_choice -1,
+      recipes/gen_catalog_daniel.py l.9). The design uses one-loop running from 0.130 at sqrt(s_hat) and PDFs at a fixed mu
+      = M_Z. With the alpha_s power q of up to 3-4 in the orders term of _physics_logF, that gap reaches several tenths of
+      a nat per process, the size of the gate (bias^2 0.314, i.e. about 0.56 nat). It adds a definitional error that has nothing
+      to do with sampling. Fix: alpha_s and the PDF scale come from the run card''s own scale choice and the PDF set''s alpha_s
+      running (the grid''s info), as the pools were made. Otherwise state the measured size of the gap on training pools (pool
+      alpha_s against the formula at each event''s momenta) and why it is kept. (3) The measure is not fully defined (check
+      2): ''weighted mean'' does not say which weight. Fix: write the event weight (PDFs x RAMBO weight x flux, |M|^2 = 1,
+      or which part of it), the sqrt(s_hat) range (threshold to 13 TeV) and the bwcutoff treatment, so the number the gate
+      reads is reproducible. (4) Setup named after a run (check 18): F is built from sweep/sweep_config_llmcmp_c_level.yaml.
+      Build it from the arm''s saved config.yaml (FA-lxplus-d4e83bb4) and list every key that differs from it, or state that
+      there are none, as checked. (5) Outcome (check 4): the UNRESOLVED branch (1 < b_c/g'' <= R_b) does not say what it changes
+      for the entry. Also, by the CLAUDE.md rule (D636), results are judged in the median of |log(|M|^2_pred/|M|^2_true)|.
+      Either add its new-43 criterion (arm'' and retrain'' against c_best and against step 30''s arm, with its source) beside
+      bias^2, or state why the level bias is the judged quantity and the median only shown. Suggested, no extra cost: the
+      tool computes E_meas for the 1352 training processes anyway. Compare them first with those processes'' pool means of
+      log F (median |E_meas - m2000| and its spread), a label-free check that shows whether a flat |M|^2 = 1 measure can place
+      the |M|^2-weighted pool mean before any held-out read. Checks that passed: control (c_best, arm, retrain unchanged;
+      only held-out levels move, prepd_means in experiment.py l.2469-2506); 0.314 and R_b 1.398 confirmed in step30_level_read.json
+      and rerun_spread_c_level.json; CPU only; test events are the generator-default held-out CSVs; no label in the inputs.'
   targets:
   - batch: gen_smoke
     wall_h: 0.5
