@@ -53318,8 +53318,7 @@ entries:
       gap tested. Control: same arm and seed FA-ccin2p3-3e856594, only precond and curv_h differ; HETEROSC; the scan''s preprocessing.
       Searched docs/results.tex (noise scale, precondition, B_noise, Hessian, curvature, momentum-aware, Muon), the entry''s
       findings and dead ends, decisions D532/D560/D563/D623: no repeat.'
-  step_waits:
-    '4': step 5 readout and its validation (FA-ccin2p3-c973be2e)
+  step_waits: {}
   targets:
   - batch: noise_smoke
     wall_h: 0.4
