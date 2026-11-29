@@ -53371,6 +53371,7 @@ entries:
       and D560 name)'
   step_waits:
     '6': design-reviewer of the step 6 design (pilot seed check)
+    '4': step 6 readout (pilot seed check)
   targets:
   - batch: noise_smoke
     wall_h: 0.4
