@@ -44036,11 +44036,6 @@ entries:
   - D576
   - D578
   next:
-    30: 'Step 28 next attempt (split level): the same writer with --level-split: the per-process level of log(|M|^2 F) = the
-      network on the pools'' log|M|^2 means (step 27''s estimator, its new-43 level error 0.055) + each pool''s own mean log
-      F over the same 2000 events (F is a function of the momenta, read from c_latest''s feat dirs; no label of a held-out
-      pool is read); GATE its new-43 median bias^2 < 0.314; then the smoke, the arm (2860) and its same-seed retrain (2861)
-      at trial_1860''s HPs as the passed step-28 design; own design and review first; ~36 GPU-h (D566)'
     31: 'Step 30 LEVEL-ONLY next attempt (step 31 design, eval-only): the split level with its mean log F term as a per-process
       constant fixed from the reference train-role sample; level_subsets.py plain on the arm/retrain/c_best held-out CSVs
       (data/step30_level_subsets_plain.json); YES if every subset of both runs is within 2 bootstrap sd of its all-events
@@ -44412,13 +44407,6 @@ entries:
     context: 164489
     context_at: '2026-11-29T10:08:55+00:00'
   step_why:
-    30:
-      feeds: 'D566: does the per-process level lever (step 16, kept regardless of sampling in step 27''s control) carry to
-        part (c)''s setup, where the new-family level is the largest share of the held-out error'
-      if:
-      - 'GATE fail (writer bias^2 >= 0.314): no GPU job, the level lever is reported as not transferable to the emission-scale
-        target by a descriptor network, next attempt designed'
-      - 'GATE pass: smoke, then arm + retrain; YES/NO/UNRESOLVED by the step-28 outcome rule (b_c/g against R_b)'
     31:
       feeds: 'D566: does the per-process level lever carry to part (c)''s setup independently of how the scored pool is sampled'
       if:
@@ -45685,8 +45673,7 @@ entries:
       from its lxplus H100 score to this V100 one (pooled 0.0640 both): TF32 inference noise where MSE ~1e-4; held-out values
       unchanged. Figures figs/step30_level_{medabs,mse}_heldout_per_process.png, figs/step30_val_curves.png. Outcome LEVEL-ONLY;
       next attempt (step 31, eval-only CPU read of the fixed-constant level under re-sampling) designed, in design review.'
-  step_waits:
-    '30': FA-ccin2p3-fb6deba7 FA-ccin2p3-30dee992 FA-ccin2p3-e0c59509
+  step_waits: {}
   handoff:
     state: 'Step 30 (split level: per-process level of log(|M|^2 F) = 2x64 network''s mean log|M|^2 + each pool''s own mean
       log F; design passed 2026-11-28 02:34). Arm (trial 2860) FA-lxplus-d4e83bb4 clean, run dir lxplus runs/llmcmp_c_level/trial_1860,
