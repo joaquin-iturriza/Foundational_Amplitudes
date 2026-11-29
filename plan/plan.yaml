@@ -44421,9 +44421,9 @@ entries:
     withdrawn_why: D637 folded the Breit-Wigner factor into preproc_settle
   owner:
     agent: ab2be0aaa761e8025
-    state: stopped
+    state: working
     since: '2026-11-29T14:09:32.668000+00:00'
-    state_at: '2026-11-29T14:21:16.035000+00:00'
+    state_at: '2026-11-29T15:28:26.616000+00:00'
     context: 149003
     context_at: '2026-11-29T14:36:24+00:00'
   findings:
