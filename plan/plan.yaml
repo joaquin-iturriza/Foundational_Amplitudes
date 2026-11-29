@@ -53919,6 +53919,17 @@ entries:
       at all 3 seeds. Adam at its 2048-tuned hp scatters 0.16-1.2 with no batch trend and its own seed spread at 2048 is 0.169-1.04
       (6x): the 2048-tuned Adam+plateau point is fragile. Fn pilot at 128 (0.0113) beats the tuned 128 search''s best (0.0151,
       whose lr sat at the window''s lower edge).'
+  - at: '2026-11-29T08:20:40+00:00'
+    text: '2026-11-29 step 6(a) pretraining pilot read (pilot.py @59da589e0, data/pilot_read.json, figs/pilot_pre.png, caption
+      check OK; 10 runs on CC, all clean, configs differ from the scan''s trial_1333 only in seed/batch/steps/paths): hp1333
+      one run per batch at 2048-32768, seeds 42 (the scan''s trial)/43/44. Pilot B_crit / scan B_crit (2500/4420/6690): -1.66
+      1.22/0.68/1.38 (spread 2.02); -2.08 1.23/2.89/1.74 (spread 2.35); -2.30 2.40/3.27/3.27 (spread 1.37). By the design:
+      NO (seed 43 outside 2x at -2.08 and -2.30; seed spread above 2x at -1.66 and -2.08). The pilot''s S sits at or above
+      the tuned scan''s at every batch, most at 2048 (-2.30: 2.72x/2.40x at seeds 43/44) and least at 32768 (1.17-1.26x):
+      one hp set tuned at 16384 slows the small batches, so the pilot''s B_crit is biased high. Cost (pilot.py cost): tuned
+      scan 53.1 GPU-h (40 trials; 16.9/8.44/9.46/5.36/12.9 at 2048-32768); pilot runs submit-to-end 3.36/1.64/0.98/1.10/1.44
+      h per run at 2048-32768; Z+4g pilot runs <=0.24 h (0.52 h one Adam 1024). Protocol consequence: pretraining keeps the
+      tuned scan; Z+4g fine-tune: pilot valid for MuonAdamW (Muon, fine-tuned arms), not for Adam+plateau.'
   handoff:
     state: 'Step 6 under its passed design (reviewer aa6b692904d4657b2 PASS 2026-11-29). Part (b) Z+4g read done (pilot.py
       @b05331982, data/pilot_read.json, figs/pilot_zng.png, caption checked, relayed to Joaquin): NO set by Adam (r=best2048/best128
