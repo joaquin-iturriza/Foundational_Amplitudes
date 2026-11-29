@@ -9,7 +9,7 @@
 # benchmark scores (tools/kit_predict.py: predictions on every hard_test stratum and bulk_test, the benchmark's own
 # evaluate.py).
 #     site submit <site|auto> FA scripts/job_kit.sh -- <dataset> <n_train> <steps> <mode> [key=value ...]
-# KIT_LR_SCALE (A_ft, default 1.0; the lr-axis check of the A_ft design runs 0.1) and KIT_FROM (B, B_bulk) and KIT_PARENT (A_ft) reach the job only through `site submit --env KIT_FROM=<run dir>`: a
+# KIT_EXTRA_DS (below), KIT_LR_SCALE (A_ft, default 1.0; the lr-axis check of the A_ft design runs 0.1) and KIT_FROM (B, B_bulk) and KIT_PARENT (A_ft) reach the job only through `site submit --env KIT_FROM=<run dir>`: a
 # shell variable set before `site submit` is not exported to the job (12 B jobs failed so, 2026-11-10).
 # <dataset>  kit_<file>__<target>, e.g. kit_ee_uug__me2, kit_ee_tt__virt_finite
 # <n_train>  the first n_train events of bulk_train; validation is the last 1e5 of bulk_train (bulk-only early
@@ -47,6 +47,13 @@ case "$FILE" in *ttg*) SQ="[1000, 1000]" ;; *tt*) SQ="[346, 50000]" ;; *) SQ="[1
 mkdir -p "$PROJECT_DIR/runs/kit/recipes"
 RECIPE="$PROJECT_DIR/runs/kit/recipes/$(basename "$OUT").yaml"
 printf 'processes:\n- name: %s\n  sqrts: %s\n  n_train: %s\n  n_val: %s\n  n_test: %s\n' "$NAME" "$SQ" "$N" "$NVAL" "$NTEST" > "$RECIPE"
+# KIT_EXTRA_DS="<dataset> ..." (preproc_settle's joint Z+ng parents n<=k): more datasets in the same recipe, each its own
+# entry at the same n_train / n_val / n_test (so the per-dataset standardization stays per dataset); the run dir is named
+# after <dataset> and the tag
+for X in ${KIT_EXTRA_DS:-}; do
+    [[ "$X" =~ ^kit_[A-Za-z0-9_]+__[A-Za-z0-9_]+$ ]] || { echo "KIT_EXTRA_DS: $X is not kit_<file>__<target>"; exit 2; }
+    printf -- '- name: %s\n  sqrts: %s\n  n_train: %s\n  n_val: %s\n  n_test: %s\n' "$X" "$SQ" "$N" "$NVAL" "$NTEST" >> "$RECIPE"
+done
 if [ "$MODE" = B ] || [ "$MODE" = B_bulk ]; then
     [ -n "$KIT_FROM" ] && [ -e "$PROJECT_DIR/$KIT_FROM/config.yaml" ] || { echo "B needs KIT_FROM=<protocol A run dir>"; exit 2; }
     BASE="$PROJECT_DIR/$KIT_FROM"

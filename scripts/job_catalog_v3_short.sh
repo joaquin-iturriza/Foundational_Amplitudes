@@ -749,6 +749,26 @@ if [ -n "$PIDQN" ]; then
     case "$PIDQN" in pid) NORM+=(++data.use_PIDs=true) ;; qn) ;; *) echo "PIDQN must be pid or qn"; exit 1 ;; esac
     OUT="${OUT}_pidqn_${PIDQN}"; PRED="${PRED}_pidqn_${PIDQN}"
 fi
+# PRE_ARM=<name> PRE_KEYS="<key=value ...>" (preproc_settle, D624-D626): a 1x width-8 cell (LONG_HEADS=8 LONG_FACTOR=1)
+# trained with every q qbar g class held out (recipes/catalog_v4_default25_heldoutqqg_train.yaml, made by
+# analysis/preproc_settle/launch.py), in memory, under the sign head (sign + magnitude for the signed one-loop pools;
+# data_mmap.py refuses the sign head), with the arm's target keys PRE_KEYS and PRE_SEED (default 43); run dir <cell>_pre_<name>
+if [ -n "$PRE_ARM" ]; then
+    [ "${LH:-}" = 8 ] && [ "${LF:-}" = 1 ] && [ -z "$LONG_LR$LONG_HP$GROW_K$PIDQN$LONG_MEMMAP" ] || { echo "PRE_ARM: the 1x width-8 in-memory cell only"; exit 1; }
+    case "$PRE_ARM" in *[!a-z0-9_]*) echo "PRE_ARM: lower-case letters, digits, _"; exit 1 ;; esac
+    TRAIN="$PROJECT_DIR/recipes/catalog_v4_default25_heldoutqqg_train.yaml"; [ -e "$TRAIN" ] || { echo "no $TRAIN"; exit 1; }
+    EXTRA=("${EXTRA[@]/#data.processes_file=*/data.processes_file=$TRAIN}")
+    COMMON=("${COMMON[@]/#++training.sign_head=false/++training.sign_head=true}")
+    read -ra PK <<< "${PRE_KEYS:-}"
+    NORM=("${NORM[@]}" "${PK[@]}" seed=${PRE_SEED:-43})
+    OUT="${OUT}_pre_${PRE_ARM}"; PRED="${PRED}_pre_${PRE_ARM}"
+    # PRE_SMOKE=1 (D395): the same whole cell (every pool loaded, so sacct MaxRSS is the batch's host memory) for 50
+    # steps, then its sigma stage and every zero-shot read, in its own run dir <...>_smoke
+    if [ -n "$PRE_SMOKE" ]; then
+        EXTRA=("${EXTRA[@]/#training.iterations=*/training.iterations=50}"); ITERS_FIXED=50
+        OUT="${OUT}_smoke"; PRED="${PRED}_smoke"
+    fi
+fi
 [ -n "$SIGMA_FROM" ] && AXES+=(HD4 HD5)
 # mode eval may read a subset of the axes again (V3_AXES="H3p"), the trained model reused
 [ "$MODE" = eval ] && [ -n "$V3_AXES" ] && read -ra AXES <<< "$V3_AXES"

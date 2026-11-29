@@ -1,0 +1,233 @@
+"""preproc_settle: every new run of the passed design (2026-11-29T09:48, signed one-loop revision), one submission each.
+
+Each run is its setting's base config.yaml plus only the design's arm keys (and the protocol keys its job script sets
+for every run of that script: scripts/job_kit.sh, scripts/job_catalog_v3_short.sh PRE_ARM). Fine-tunes take the
+ftfix convention of job_kit.sh A_ft: the base is the arm's own parent (its model and target keys), target stats own,
+lr_scale 1, at the parent's lr; their from-scratch controls are mode A on the setting's from-scratch base at the same
+lr, so fine-tune and control share one working point.
+
+    python3 analysis/preproc_settle/launch.py recipe            # write the q qbar g held-out catalog recipe
+    python3 analysis/preproc_settle/launch.py list [--wave W]   # the runs (W: smoke, parents, ft)
+    python3 analysis/preproc_settle/launch.py submit --wave W [--only <name substring>] [--dry]
+"""
+import argparse
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SEED = 43
+KIT_LR = 0.01251006        # trial 1831's, the KIT bases' (emis_matched config.yaml)
+CAT_LR = 0.004997423       # FA-ccin2p3-804a65bc's config.yaml (the Muon search best)
+ZNG_LR = 0.001             # Suprio's protocol, FA-ccin2p3-b988a809's config.yaml
+KIT_BASE = {"uug": "runs/kit/kit_A_ee_uug_me2_n100000_t1831_hpo_emis_matched",
+            "uugg": "runs/kit/kit_A_ee_uugg_me2_n100000_t1831_hpo_emis_matched"}
+ZNG_BASE = "runs/kit/kit_A_uq_zg_me2_n500000_t200000_suprio_protocol"
+ZNG_DS = ["kit_uq_zg__me2", "kit_uq_zgg__me2", "kit_uq_zggg__me2", "kit_uq_zgggg__me2"]
+CAT_DIR = "runs/catalog_v4_long/v4_het_default25_w8_x1_pre_"
+
+# the arm keys, against a base whose target is A1 (emission scales + coupling orders: data.target_physics_factor true)
+_ASYM = ["++model.input_asym_factor=true"]
+_COMB = _ASYM + ["++model.input_asym_regular_target=emission"]
+_LAP = ["++training.heterosc_dist=laplace"]
+ARM = {
+    "A0": ["++data.target_physics_factor=false"],
+    "A1": [],
+    # Suprio's T' (experiment._antenna_log): dim_ref shat, dim_only, orders and iden on, minus log R
+    "A2": ["++data.target_physics_antenna=true", "++data.target_physics_dim_ref=shat", "++data.target_physics_dim_only=true",
+           "++data.target_physics_orders=true", "++data.target_physics_iden=true"],
+    "A3": ["++data.target_physics_factor=false"] + _ASYM,
+    "A4": _COMB,
+    "A5a": ["++data.target_physics_iden=true"],
+    "A5b": ["++data.target_propagators=true"],
+    "A6": _COMB + ["++data.target_physics_iden=true", "++data.target_propagators=true"],
+    "L1": _LAP,
+    "L3": ["++data.target_physics_factor=false"] + _ASYM + _LAP,
+}
+VOB = ["++data.target_over_born=true"]   # A5c (from the A1 parent) and A6 on loops (from the A6 parent, terms off)
+INITIAL = ["++model.input_asym_initial=true"]   # Z+ng: q qbar beams, Catani-Seymour's initial-state dipoles
+
+KIT_ARMS = ["A0", "A1", "A2", "A3", "A4", "L1", "L3"]            # A5a, A5b = A1 and A6 = A4 on one fixed process
+KIT_REUSED = {"A0", "A1", "A3"}                                    # at 1e5: trials 1918/0798, emis_matched, asym_cont
+TT_ARMS = ["A0", "A1", "A3", "A4", "L1", "L3"]
+CAT_ARMS = ["A0", "A1", "A3", "A4", "A5a", "A5b", "A6", "L1", "L3"]
+ZNG_ARMS = ["A0", "A1", "A2", "A3", "A4", "A5a", "A6", "L1", "L3"]  # A5b = A1: no s-channel resonance
+
+
+def zng_keys(arm):
+    ks = list(ARM[arm])
+    if arm == "A6":
+        ks = [k for k in ks if "target_propagators" not in k]
+    return ks + (INITIAL if "++model.input_asym_factor=true" in ks else [])
+
+
+def kit_run(name, site, ds, n, t, mode, keys, lr, hours, wave, env=None, extra_ds=(), parent=None):
+    env = dict(env or {})
+    if extra_ds:
+        env["KIT_EXTRA_DS"] = " ".join(extra_ds)
+    return dict(name=name, site=site, script="scripts/job_kit.sh", env=env, hours=hours, wave=wave, parent=parent,
+                args=[ds, str(n), str(t), mode, "tag=" + name, "training.lr=%g" % lr, "seed=%d" % SEED] + keys)
+
+
+def cat_run(arm, wave, smoke=False, seed=SEED, tag=None):
+    tag = tag or arm.lower()
+    env = {"LONG_HEADS": "8", "LONG_FACTOR": "1", "PRE_ARM": tag, "PRE_KEYS": " ".join(ARM[arm]), "PRE_SEED": str(seed)}
+    if smoke:
+        env["PRE_SMOKE"] = "1"
+    return dict(name=("smoke_cat_" if smoke else "cat_") + tag, site="jeanzay", script="scripts/job_catalog_v3_short.sh",
+                env=env, hours=0.5 if smoke else 2.67, wave=wave, parent=None, args=["v4_het_default25"])
+
+
+def runs():
+    R = []
+    # --- KIT from scratch at 1e5 and the data ladder 1e4, 1e6 (CC), base the process's emis_matched config
+    for p in ("uug", "uugg"):
+        for n in (10000, 100000, 1000000):
+            for a in KIT_ARMS:
+                if n == 100000 and a in KIT_REUSED:
+                    continue
+                R.append(kit_run("pre_%s_n%d" % (a, n), "ccin2p3", "kit_ee_%s__me2" % p, n, 1831, "A", ARM[a], KIT_LR,
+                                 0.45, "parents", env={"KIT_PARENT": KIT_BASE[p]}))
+    # --- t tbar tree parents (CC), base the u ubar g emis_matched config
+    for a in TT_ARMS:
+        R.append(kit_run("pre_tt_" + a, "ccin2p3", "kit_ee_tt__born", 100000, 1831, "A", ARM[a], KIT_LR, 0.45, "parents",
+                         env={"KIT_PARENT": KIT_BASE["uug"]}))
+    # --- t tbar one-loop fine-tunes and their from-scratch controls at D_ft 1e3, 1e4, 8500 steps (CC)
+    tt_par = lambda a: "runs/kit/kit_A_ee_tt_born_n100000_t1831_pre_tt_%s_seed%d" % (a, SEED)
+    for d in (1000, 10000):
+        for a, pa, ks in [(a, a, ARM[a]) for a in TT_ARMS] + [("A5c", "A1", VOB), ("A6", "A4", ARM["A4"] + VOB)]:
+            R.append(kit_run("pre_ttloop_ft_%s_d%d" % (a, d), "ccin2p3", "kit_ee_tt__virt_finite", d, 8500, "A_ft", ks,
+                             KIT_LR, 0.14, "ft", env={"KIT_PARENT": tt_par(pa)}, parent=tt_par(pa)))
+            R.append(kit_run("pre_ttloop_scr_%s_d%d" % (a, d), "ccin2p3", "kit_ee_tt__virt_finite", d, 8500, "A",
+                             ARM[pa] + (VOB if a in ("A5c", "A6") else []), KIT_LR, 0.14, "ft",
+                             env={"KIT_PARENT": KIT_BASE["uug"]}))
+    # --- catalog cell with every q qbar g class held out (Jean Zay), the 9 arms and the seed-44 twin of A1
+    for a in CAT_ARMS:
+        R.append(cat_run(a, "parents"))
+    R.append(cat_run("A1", "parents", seed=44, tag="a1_seed44"))
+    # --- KIT fine-tunes from the catalog parents (Jean Zay), 1e5, 1831 steps, at the parent's lr
+    for a in CAT_ARMS:
+        for p in ("uug", "uugg"):
+            par = CAT_DIR + a.lower()
+            R.append(kit_run("pre_catft_%s" % a, "jeanzay", "kit_ee_%s__me2" % p, 100000, 1831, "A_ft", ARM[a], CAT_LR,
+                             0.50, "ft", env={"KIT_PARENT": par}, parent=par))
+    # --- Z+ng joint parents n<=k (lxplus), Suprio's protocol on FA-ccin2p3-b988a809's config
+    zpar = lambda a, k: "runs/kit/kit_A_uq_zg_me2_n500000_t200000_pre_zng%d_%s_seed%d" % (k, a, SEED)
+    for k, h in ((1, 3.61), (2, 4.08), (3, 4.90)):
+        for a in ZNG_ARMS:
+            if k == 1 and a == "A1":
+                continue   # FA-ccin2p3-b988a809, reused
+            R.append(kit_run("pre_zng%d_%s" % (k, a), "lxplus", ZNG_DS[0], 500000, 200000, "A", zng_keys(a), ZNG_LR, h,
+                             "parents", env={"KIT_PARENT": ZNG_BASE}, extra_ds=ZNG_DS[1:k]))
+    # --- Z+ng fine-tunes n<=k -> k+1 at D_ft 1e3, 1e4 (50 epochs at batch 1024: 49 / 489 steps) and from scratch
+    for k in (1, 2, 3):
+        for d, t in ((1000, 49), (10000, 489)):
+            for a in ZNG_ARMS:
+                par = ZNG_BASE if (k == 1 and a == "A1") else zpar(a, k)
+                R.append(kit_run("pre_zngft%d_%s_d%d" % (k, a, d), "lxplus", ZNG_DS[k], d, t, "A_ft", zng_keys(a), ZNG_LR,
+                                 0.25, "ft", env={"KIT_PARENT": par}, parent=par))
+                R.append(kit_run("pre_zngscr%d_%s_d%d" % (k, a, d), "lxplus", ZNG_DS[k], d, t, "A", zng_keys(a), ZNG_LR,
+                                 0.25, "ft", env={"KIT_PARENT": ZNG_BASE}))
+    # --- D395 smokes, ~50 steps through every stage, one per new launch path
+    sm = lambda name, site, ds, mode, keys, lr, env, extra=(): kit_run(
+        "smoke_" + name, site, ds, 100000 if "zg" not in ds else 500000, 50, mode, keys, lr, 0.3, "smoke", env=env,
+        extra_ds=extra)
+    uug = {"KIT_PARENT": KIT_BASE["uug"]}
+    R += [sm("kit_A2", "ccin2p3", "kit_ee_uug__me2", "A", ARM["A2"], KIT_LR, uug),
+          sm("kit_A4", "ccin2p3", "kit_ee_uug__me2", "A", ARM["A4"], KIT_LR, uug),
+          sm("kit_L1", "ccin2p3", "kit_ee_uug__me2", "A", ARM["L1"], KIT_LR, uug),
+          sm("kit_L3", "ccin2p3", "kit_ee_uug__me2", "A", ARM["L3"], KIT_LR, uug),
+          sm("tt_A1", "ccin2p3", "kit_ee_tt__born", "A", ARM["A1"], KIT_LR, uug),
+          # V/B from an emission-scale parent (A5c) and from an asymptotic-factor parent with every term off (A6's path)
+          sm("ttloop_A5c", "ccin2p3", "kit_ee_tt__virt_finite", "A_ft", VOB, KIT_LR, {"KIT_PARENT": KIT_BASE["uug"]}),
+          sm("ttloop_A6", "ccin2p3", "kit_ee_tt__virt_finite", "A_ft", ARM["A3"] + VOB, KIT_LR,
+             {"KIT_PARENT": "runs/kit/kit_A_ee_uug_me2_n100000_t1831_hpo_asym_cont"}),
+          sm("zng3_A3", "lxplus", ZNG_DS[0], "A", zng_keys("A3"), ZNG_LR, {"KIT_PARENT": ZNG_BASE}, ZNG_DS[1:3]),
+          sm("zng3_A6", "lxplus", ZNG_DS[0], "A", zng_keys("A6"), ZNG_LR, {"KIT_PARENT": ZNG_BASE}, ZNG_DS[1:3]),
+          sm("zng1_A2", "lxplus", ZNG_DS[0], "A", zng_keys("A2"), ZNG_LR, {"KIT_PARENT": ZNG_BASE})]
+    R += [cat_run(a, "smoke", smoke=True) for a in ["A0", "A1", "A3", "A4", "A5a", "A5b", "A6", "L1"]]
+    for r in R:
+        if r["script"] == "scripts/job_kit.sh":   # tag= names the run dir; seed= appends _seed43
+            r["run_dir"] = "runs/kit/kit_%s_%s_%s_n%s_t%s_%s_seed%d" % (
+                r["args"][3], *r["args"][0][4:].split("__"), r["args"][1], r["args"][2], r["name"], SEED)
+    return R
+
+
+def catalog_recipe():
+    """recipes/catalog_v4_default25_heldoutqqg_train.yaml: catalog_v4_default25_train.yaml without every q qbar g class
+    (charged-lepton beams, one same-flavour q qbar pair of quarks d..b and one or two gluons, nothing else: KIT's
+    ee_qqg and ee_qqgg families, recipes/transfer_finale_kit_heldout_qqg.yaml's definition), tree and one-loop alike."""
+    import yaml
+    sys.path.insert(0, ROOT)
+    import mg5_pipeline_final as mg
+    src = os.path.join(ROOT, "recipes/catalog_v4_default25_train.yaml")
+    r = yaml.safe_load(open(src))
+
+    def qqg(name):
+        pc = mg.PROCESSES.get(name) or mg.PROCESSES.get(name.split("__")[0]) or mg.PROCESSES.get(re.sub(r"_nlo$", "", name))
+        assert pc is not None, name
+        ids = [int(x) for x in pc["pdg_ids"]]
+        b, f = ids[:2], ids[2:]
+        q = [x for x in f if 1 <= abs(x) <= 5]
+        g = [x for x in f if x == 21]
+        return (b[0] == -b[1] and abs(b[0]) in (11, 13, 15) and len(q) == 2 and q[0] == -q[1]
+                and 1 <= len(g) <= 2 and len(q) + len(g) == len(f))
+    out = [p["name"] for p in r["processes"] if qqg(p["name"])]
+    r["processes"] = [p for p in r["processes"] if not qqg(p["name"])]
+    dst = os.path.join(ROOT, "recipes/catalog_v4_default25_heldoutqqg_train.yaml")
+    with open(dst, "w") as fh:
+        fh.write("# generated by analysis/preproc_settle/launch.py recipe: catalog_v4_default25_train.yaml without its q qbar g\n"
+                 "# classes (held out for preproc_settle's KIT fine-tunes): %s; do not edit\n" % ", ".join(out))
+        yaml.safe_dump(r, fh, sort_keys=False)
+    print("wrote %s: %d pools (%d held out: %s)" % (dst, len(r["processes"]), len(out), ", ".join(out)))
+
+
+def submit(r, dry):
+    cmd = ["site", "submit", r["site"], "FA", r["script"], "--item", "preproc_settle",
+           "--est-gpu-hours", "%.2f" % r["hours"], "--note", "preproc_settle " + r["name"]]
+    for k, v in r["env"].items():
+        cmd += ["--env", "%s=%s" % (k, v)]
+    if r.get("time"):
+        cmd += ["--hdr=--time=" + r["time"]]
+    cmd += ["--"] + r["args"]
+    print(" ".join(cmd))
+    if dry:
+        return None
+    out = subprocess.run(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True).stdout
+    print(out.strip().splitlines()[-1] if out.strip() else "(no output)")
+    m = re.findall(r"FA-[a-z]+-[0-9a-f]{8}", out)
+    if m:
+        subprocess.run(["python3", "tools/plan.py", "run", "preproc_settle", m[-1]], cwd=ROOT)
+        return m[-1]
+    print(out)
+    return None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["recipe", "list", "submit"])
+    ap.add_argument("--wave", choices=["smoke", "parents", "ft"])
+    ap.add_argument("--only", default="")
+    ap.add_argument("--site", default="")
+    ap.add_argument("--time", default="", help="--hdr=--time= for every run submitted")
+    ap.add_argument("--dry", action="store_true")
+    a = ap.parse_args()
+    if a.cmd == "recipe":
+        return catalog_recipe()
+    sel = [r for r in runs() if (not a.wave or r["wave"] == a.wave) and a.only in r["name"]
+           and (not a.site or r["site"] == a.site)]
+    if a.cmd == "list":
+        for r in sel:
+            print("%-8s %-28s %-8s %5.2f h  %s" % (r["wave"], r["name"], r["site"], r["hours"],
+                                                  " ".join("%s=%s" % kv for kv in r["env"].items()) + " -- " + " ".join(r["args"])))
+        n = [r for r in runs() if r["wave"] != "smoke"]
+        print("# %d selected; design runs %d (%.0f GPU-h)" % (len(sel), len(n), sum(r["hours"] for r in n)))
+        return
+    for r in sel:
+        r["time"] = a.time
+        submit(r, a.dry)
+
+
+if __name__ == "__main__":
+    main()
