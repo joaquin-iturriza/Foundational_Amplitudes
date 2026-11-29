@@ -6,7 +6,8 @@ t t~ fine-tunes (kit_benchmark/predictions.h5) and Z+ng per n stay in those two 
 Per event r = ln(|M|^2_pred / |M|^2_true) (one loop: the magnitude). Per probe or process: median |r| (D636, the test's
 measure), median |Delta| with Delta = exp(r) - 1 beside it, MSE(r), the events scored; events whose truth sits at an
 abslog floor (sign-changing one-loop pools, tools/zero_shot_parent.py at_floor) are left out of every measure and
-counted (floor_share). Per class: the median over the class's probes (analysis/catalog_v4/census_classes.json through
+counted (floor_share); lnmed_all keeps them, each at the worst |r| (no event cut), and a sign-head parent's
+wrong-sign share goes beside. Per class: the median over the class's probes (analysis/catalog_v4/census_classes.json through
 mixture_ab.class_of); per axis: the median over its classes; an arm with several seeds: the median over seeds of each.
 
     python analysis/preproc_settle/score.py zs <tag> <arm>=<pred dir>[,<pred dir>...] ...
@@ -58,6 +59,11 @@ for d in json.loads(sys.argv[2]):
             keep = ~z["at_floor"].astype(bool) if z["at_floor"].size else np.ones(z["t"].size, bool)
             m = measures(z["q"][keep].astype(np.float64) - z["t"][keep].astype(np.float64))
             m["floor_share"] = float(1 - keep.mean())
+            # every event kept: a floor event (its truth magnitude unknown below s) counted as the worst |r|
+            ra = np.abs(z["q"].astype(np.float64) - z["t"].astype(np.float64)); ra[~keep] = np.inf
+            m["lnmed_all"] = float(np.median(ra))
+            if "sign_pred" in z.files and z["sign_pred"].size:   # a sign-head parent on a signed probe
+                m["wrong_sign"] = float(np.mean(z["sign_pred"] != z["sign_true"]))
             o.setdefault(ax, {})[os.path.basename(f)[:-4]] = m
 print("PSZS " + json.dumps(out))
 '''
@@ -101,6 +107,9 @@ def _med(xs):
     return float(np.median(xs)) if len(xs) else None
 
 
+ZS_KEYS = ("lnmed", "relmed", "mse", "lnmed_all", "wrong_sign")   # the last two where every probe has them
+
+
 def aggregate_zs(per_dir, arms, cls):
     """{arm: {axis: {"classes": {class: {measure: seed median of the class median}}, "axis": {measure: median over
     classes}, "n_classes": N}}} from the per-directory per-probe measures."""
@@ -113,7 +122,8 @@ def aggregate_zs(per_dir, arms, cls):
                 by = {}
                 for probe, m in per_dir.get(d, {}).get(ax, {}).items():
                     by.setdefault(cls(probe), []).append(m)
-                per_seed.append({c: {k: _med([m[k] for m in ms]) for k in ("lnmed", "relmed", "mse")} for c, ms in by.items()})
+                per_seed.append({c: {k: _med([m[k] for m in ms]) for k in ZS_KEYS if all(k in m for m in ms)}
+                                 for c, ms in by.items()})
             if not any(per_seed):
                 continue
             # a seed without this axis or a class fails the read: listed, never dropped in silence
@@ -122,10 +132,12 @@ def aggregate_zs(per_dir, arms, cls):
                 raise SystemExit(f"score zs: arm {arm} has no {ax} reads in {miss}")
             common = set.intersection(*(set(s) for s in per_seed))
             lost = sorted(set.union(*(set(s) for s in per_seed)) - common)
-            classes = {c: {k: _med([s[c][k] for s in per_seed]) for k in ("lnmed", "relmed", "mse")} for c in sorted(common)}
+            classes = {c: {k: _med([s[c][k] for s in per_seed]) for k in per_seed[0][c] if all(k in s[c] for s in per_seed)}
+                       for c in sorted(common)}
             o[ax] = {"n_classes": len(classes), "classes": classes, "classes_not_in_every_seed": lost,
                      "skipped_probes": {d: per_dir.get(d, {}).get("_skipped", {}).get(ax, []) for d in dirs},
-                     "axis": {k: _med([v[k] for v in classes.values()]) for k in ("lnmed", "relmed", "mse")}}
+                     "axis": {k: _med([v[k] for v in classes.values()]) for k in ZS_KEYS
+                              if classes and all(k in v for v in classes.values())}}
     return out
 
 

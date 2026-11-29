@@ -174,6 +174,15 @@ ONE = [
     ("L-GATr-slim Z+ng n<=3 parent, A0 and the winner", "seeds", 2, 1, "slim_p3"),
     ("L-GATr-slim n=4 fine-tunes and from scratch (D_ft 1e3, 1e4)", "ft", 2, 2 * 2, "slim_ft"),
 ]
+# the signed one-loop revision (finding 2026-11-29T07:15: after D111, 324 of CC's 419 catalog_v4 one-loop pools hold
+# c0 Born <= 0): every catalog run (the cell trains on 92 one-loop pools) and every H5 run takes training.sign_head
+# (sign + magnitude, the only signed target model.input_asym_factor takes, D572); the catalog spread twins
+# (FA-ccin2p3-87ea24d0/-321a3de2) trained on the shifted pools, so the H2/H2.5/H5 bars come from a new seed-44 twin
+# of the catalog control A1 and its H5 fine-tunes; the KIT t tbar one-loop file (collaborators', positive, not rewritten)
+SIGNED = ONE + [
+    ("catalog control A1 seed-44 twin (the H2, H2.5, H5 bars on the signed pools)", "seeds", 1, 1, "cat"),
+    ("its H5 one-loop fine-tunes (D_ft 1e3, 1e4)", "ft", 1, 2, "ft_small"),
+]
 ONE_COND = {"KIT (one process)": "kit_wp", "catalog cell": "cat", "t tbar tree": "tt_wp", "Z+ng n<=3": "sp_p3",
             "Z+ng n<=1": "sp_p1", "Z+ng n<=2": "sp_p2", "L-GATr-slim A0": "slim_p3"}
 
@@ -201,7 +210,7 @@ def main():
     a = ap.parse_args()
     for label, rows in (("FULL design (2026-11-28T20:06)", FULL), ("WORKING-POINT design", WP),
                         ("WORKING-POINT, A2 on Z+ng and KIT", WP_NOW), ("SMALLER design", SMALL),
-                        ("ONE-SEED design (D645, D647)", ONE)):
+                        ("ONE-SEED design (D645, D647)", ONE), ("SIGNED one-loop revision", SIGNED)):
         tot, by, stage, wall = table(rows, a.width)
         print(f"== {label}: {sum(v[0] for v in stage.values())} runs, {tot:.0f} GPU-h, "
               f"~{wall:.0f} h of wall at {a.width} GPUs")
