@@ -61321,7 +61321,7 @@ entries:
       the asym-vob merge.'
   step_waits:
     '2': critical_batch's finalized protocol (D623), then the design's re-review with the smokes' measured times
-    '3': critical_batch's finalized protocol (D623), asym-vob merged 20b7ffe8b
+    '3': the parent wave (not yet submitted)
   handoff:
     state: 'Released (D649/D650 2026-11-29 ''Okay, that''s fine do that and please move on''; D623''s protocol final: pretraining
       keeps the scan''s batches, so the working-point batches 16384 / Z+ng 1024 and the 7 reused cells stand; fine-tunes run
