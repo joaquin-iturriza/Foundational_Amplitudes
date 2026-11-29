@@ -56492,7 +56492,7 @@ entries:
     agent: a0c6dd693e7eb0efa
     state: stopped
     since: '2026-11-29T02:16:51+00:00'
-    state_at: '2026-11-29T02:33:20+00:00'
+    state_at: '2026-11-29T02:33:54.243000+00:00'
     context: 95000
     context_at: '2026-11-29T02:33:20+00:00'
   designs:
