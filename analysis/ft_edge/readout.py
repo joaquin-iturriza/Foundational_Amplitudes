@@ -82,7 +82,8 @@ ARM = {"ft": ("fine-tuned", "vermillion", "o"), "scr": ("from scratch", "blue", 
 # the 10% largest |M|^2 (the pole events that dominate MSE), kept for comparability; the 10% smallest y_min the same
 # share so the two tails weigh alike; 50%: the median split of |M|^2 (below and above the median event).
 TOP, SING, LOW = 0.1, 0.1, 0.5
-YCOVER = 0.99     # y_min used only where known for >99% of events, so a region drops <1% (each unmatched event listed)
+YCOVER = 0.99     # source: measured match share 0.9994-1.0 on every target (reread.py, readout.json); y_min used only where known
+                  # for >99% of events, so a region drops <1% (each unmatched event listed)
 REBUILD_TOL = 0.2   # source: transfer_relmeasure's 1.2x (the measured spread of 108 re-scorings of the same model at
                     # another precision, 98 within 1.2x); seen here: re-reads of the run's own saved predictions reproduce
                     # the recorded test MSE exactly and the training-time validation to < 1%, a re-read of another model
@@ -281,7 +282,7 @@ def fig_delta(R, ps, D=10000.0):
         if not vs:
             continue
         lo, hi = min(v.min() for v in vs.values()), max(v.max() for v in vs.values())
-        e = np.linspace(lo, hi, 41)
+        e = np.linspace(lo, hi, 41)   # source: display only (no number is read from it): 40 bins keep ~250 of 1e4 events per bin
         for arm, v in vs.items():
             lab, col, _ = ARM[arm]
             ax.stairs(np.histogram(v, e)[0], e, color=getattr(ps.C, col), label=lab)
@@ -305,6 +306,8 @@ def fig_kin(R, ps, D=1000.0):
             ax.set_axis_off()
             continue
         x0 = next(iter(vs.values()))["sqrts"][ok].astype(float)
+        # source: display only (no number is read from it): 30 log bins keep ~170-330 of the 5e3-1e4 test events per
+        # bin; 1.0001 puts the largest event inside the last bin (np.histogram's closed right edge aside)
         e = np.geomspace(x0.min(), x0.max() * 1.0001, 31)
         models = []
         for a, v in vs.items():
@@ -317,7 +320,8 @@ def fig_kin(R, ps, D=1000.0):
                                 ratio_label=r"$\frac{\rm pred}{\rm true}$" if k % 2 == 0 else None)
         ax.set_xscale("log"); ax.set_yscale("log")
         y = np.concatenate([np.r_[m["truth"], m["pred"]] for m in models])
-        ax.set_ylim(y[y > 0].min() / 2, y.max() * 2)   # sums of |M|^2, not counts: true_pred_hist's 0.5-event floor does not apply
+        # sums of |M|^2, not counts: true_pred_hist's 0.5-event floor does not apply; source of x2: display headroom only
+        ax.set_ylim(y[y > 0].min() / 2, y.max() * 2)
         from matplotlib.ticker import NullFormatter
         rax.xaxis.set_minor_formatter(NullFormatter())   # a decade-short range otherwise labels every minor tick
         ax.set_ylabel(r"$\sum|\mathcal{M}|^2$ per bin")
@@ -419,7 +423,7 @@ if __name__ == "__main__":
         fig_dsave(T, ps)
         _, R = load("dsave")
         R = {t: v for t, v in R.items() if t in out["dsave"]["cells"]}
-        for D in (1000.0, 10000.0):
+        for D in (1000.0, 10000.0):   # source: the design's measure field (delta plots at 1e4, sqrt(s_hat) at 1e3), both drawn at both
             fig_delta(R, ps, D)
             fig_kin(R, ps, D)
         fig_restart(out["restart"]["cells"], ps)

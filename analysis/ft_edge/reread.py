@@ -128,6 +128,8 @@ def one(rd, split):
             ls = np.log(p_in[:, 0] ** 2 - (p_in[:, 1:] ** 2).sum(1))   # ln s of the incoming pair, as unshift_pools
             # alpha_s(sqrt s) as unshift_pools._factor takes it (a pool with the alpha_s/2pi prefactor)
             rj = c + ".recipe.json"
+            # source: 0.118 is the generators' alpha_s(M_Z) default (compute_alphas, write_own_alphas), recorded in a
+            # recipe only when it differs
             amz = float(json.load(open(rj)).get("alphas_mz", 0.118)) if os.path.exists(rj) else 0.118
             from mg5_pipeline_final import compute_alphas
             f = compute_alphas(np.exp(ls / 2), alphas_mz=amz)
