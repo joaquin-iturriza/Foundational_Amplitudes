@@ -62556,3 +62556,10 @@ entries:
       names: the reshift decision rests on file dates read on the reading site; a parent trained on another site''s copy of
       a pool, corrected there on another day, would be misdated. Unaddressed; the in-flight v4 parents were trained in Nov
       2026 (2026-11-04, 2026-11-12), all before the 2026-11-29 correction, so their target is unaffected.'
+  - at: '2026-11-29T14:04:38+00:00'
+    text: '2026-11-29: v4_pid FA-ccin2p3-09455314 and v4_qn 484f42b1 train reads COMPLETED. Collect d8ae7146 FAILED (log read):
+      FileNotFoundError on /tmp/amp_mix_compose/v4_epem_wpwm_161-6000GeV_val_smixd25_amplitudes.npy: a catalog_v4 own read''s
+      pool is a default-share mixture composed at load in the read job''s node-local TMPDIR, gone by collect. Fix 1127165d5:
+      copy_collect recomposes it (datagen.ensure_dataset, same recipe and parent data seed; mix_compose deterministic), asserts
+      the same basename and that its labels at pool_row equal the read''s log|M|^2 (max diff < 1e-3). Collect resubmitted
+      as FA-ccin2p3-ee4c23c8.'
