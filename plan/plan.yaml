@@ -54396,6 +54396,19 @@ entries:
     text: '2026-11-29 E10292: step-7 run FA-ccin2p3-cede9372 (hp353, 8192, seed 44) blew up from its first validation (val
       2.9e13, grad-norm max 1.8e19), ran the full 8528 steps, never at -2.08: scoring FAILED, result file read by collect;
       not resubmitted (a seed effect of hp353, as seed 42 diverged at 4096 and 32768); listed apart in the step-7 readout.'
+  - at: '2026-11-29T12:12:25+00:00'
+    text: '2026-11-29 step 7 read (pilot.py @343c94c84, data/pilot_read.json pretrain3, figs/pilot_pre3.png caption OK; write-up
+      6de3e0211 par:cbs_scan3). All 20 runs ended: 12 clean; the 8 FAILED are all hp353 and all blew up (non-finite gradients),
+      none crashed: 6 aborted by the divergence guard at steps 3558 (2048 s43), 14819 (4096 s43), 3229 (8192 s43), 1915 (32768
+      s43), 2472 (2048 s44), 2461 (4096 s44); 2 ran their full horizon blown up and never reached -2.08 (8192 s44 cede9372,
+      16384 s44 1ae71217). Not resubmitted (same design reproduces them); they enter with their log curves before the blow-up
+      (pilot.py failed_logs -> pilot_failed.json, the scan''s rule for its diverged trials). Best-of-3 5-batch B_crit / scan
+      at -1.66/-2.08/-2.30: seed 42 1.22/1.23/1.35, 43 0.68/2.22/1.25, 44 1.38/1.65/1.62; seed spread 2.02/1.80/1.29 -> between
+      the design''s branches (seed 43 at -2.08 outside 2x, one spread just above 2). The subset 2048/16384/32768 named from
+      seed-42 data before the new seeds passes the YES test at every seed: 1.13/0.72/1.08, 1.07/1.84/1.56, 1.03/1.07/1.43,
+      spread 1.56/1.72/1.38; cost with the stop rule 9.1/10.7/9.5 GPU-h (as run 18.4/13.3/13.6) against 53.1 for the tuned
+      scan (steps x V100 s/step). hp353 wins one cell of 45 (16384 s43 at -2.30). Protocol''s pretraining branch: the 3-set
+      scan at 2048/16384/32768 with the stop rule.'
   handoff:
     state: 'Step 7 (3-hp-set pretraining scan check, design PASS a96121f9d4746a4ce 2026-11-29 08:33) runs ALL ENDED: 12 COMPLETED
       (hp1860 x 5 batches x seeds 43/44; hp353 16384 s43, 32768 s44), 8 hp353 FAILED: 1ae71217 (16384 s44), 351e758b (2048
