@@ -232,9 +232,9 @@ def revert_failed(workdir):
             pool = rec["pool"]
             if rec.get("status") != "check_failed" or not os.path.exists(pool + ".shifted"):
                 continue
+            assert _sha(pool + ".shifted") == rec["sha_shifted"], pool   # before any move: a mismatch stays untouched
             os.replace(pool, pool + ".unshifted")
             os.replace(pool + ".shifted", pool)
-            assert _sha(pool) == rec["sha_shifted"], pool
             side = pool + ".recipe.json"
             r = json.load(open(side))
             r.pop("mass_shift", None)
