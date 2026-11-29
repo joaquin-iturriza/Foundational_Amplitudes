@@ -1812,7 +1812,9 @@ class AmplitudeExperiment(BaseExperiment):
         _reshift = None
         if bool(self.cfg.data.get("reshift_mass_scheme", False)):
             from tools.unshift_pools import _shifted_entries
-            _reshift = _shifted_entries()
+            ckpt = self.cfg.fine_tune.get("pretrained_path")
+            assert ckpt, "data.reshift_mass_scheme reads the parent's training time: set fine_tune.pretrained_path"
+            _reshift = (_shifted_entries(), self._parent_span(ckpt))
         for role in roles:
             cap = cap_for[role]
             cap = int(cap) if cap not in (None, "null", "none") else None
@@ -1832,7 +1834,7 @@ class AmplitudeExperiment(BaseExperiment):
                 pdg_ids    = data_raw[:, momenta_cols:-1].astype(int)
                 amplitudes = data_raw[:, [-1]]
                 if _reshift is not None:
-                    amplitudes = self._reshift_mass_scheme(paths[role][name], data_raw, amplitudes, _reshift)
+                    amplitudes = self._reshift_mass_scheme(paths[role][name], data_raw, amplitudes, *_reshift)
                 if bool(self.cfg.data.get("target_over_born", False)):
                     # the one-loop virtual over its exact Born, event by event (plan virtual_over_born, D366; the KIT NLO
                     # protocol's V/B baseline): the Born is MadLoop's |M0|^2 on the same row, kept as the row-aligned
@@ -3025,14 +3027,36 @@ class AmplitudeExperiment(BaseExperiment):
         return n, out
 
     @staticmethod
-    def _reshift_mass_scheme(pool, data_raw, amplitudes, entries):
-        """data.reshift_mass_scheme: a one-loop pool corrected by tools/unshift_pools.py (recipe mass_shift none) gets
-        its stored shift delta x Born x f back, the target a parent trained before the correction learned (2026-11-29,
-        ladder_data_check: c0 x Born alone is <= 0 on some events, which that parent's frozen log cannot take)."""
+    def _parent_span(ckpt):
+        """(start, end) of a parent's training as timestamps: its run root's config.yaml (written at the start) and the
+        checkpoint itself (models/ of a sigma_stage links to the root's)."""
+        ck = os.path.realpath(ckpt)
+        if not os.path.exists(ck) and os.path.exists(ck + ".gz"):
+            ck += ".gz"                                    # a kept run's checkpoints are gzipped (read through it)
+        cfg = os.path.join(os.path.dirname(os.path.dirname(ck)), "config.yaml")
+        assert os.path.exists(ck) and os.path.exists(cfg), f"data.reshift_mass_scheme: no {ck} or {cfg} to date the parent"
+        return os.path.getmtime(cfg), os.path.getmtime(ck)
+
+    @staticmethod
+    def _reshift_mass_scheme(pool, data_raw, amplitudes, entries, parent_span):
+        """data.reshift_mass_scheme: score a parent on the target it was trained on. A one-loop pool corrected by
+        tools/unshift_pools.py (recipe mass_shift none, provenance.unshifted.date) gets its stored shift
+        delta x Born x f back when the parent's training (parent_span) ended before the correction's day, stays as it is
+        when the training started after that day, and is refused otherwise (2026-11-29, ladder_data_check: c0 x Born
+        alone is <= 0 on some events, which a parent trained on the shifted pools and its frozen log cannot take)."""
+        import datetime
         side = pool + ".recipe.json"
         r = json.load(open(side)) if os.path.exists(side) else {}
         if r.get("mass_shift") != "none" or r.get("process") not in entries:
             return amplitudes
+        day = ((r.get("provenance") or {}).get("unshifted") or {}).get("date")
+        assert day, f"data.reshift_mass_scheme: {side} is corrected but records no provenance.unshifted.date"
+        d0 = datetime.datetime.strptime(day, "%Y-%m-%d").timestamp()      # local midnight: the day is a local date
+        t0, t1 = parent_span
+        if t0 >= d0 + 86400:
+            return amplitudes                                                # trained on the corrected pool
+        assert t1 < d0, (f"data.reshift_mass_scheme: the parent's training ({datetime.datetime.fromtimestamp(t0)} to "
+                         f"{datetime.datetime.fromtimestamp(t1)}) overlaps the correction day {day} of {pool}")
         from tools.unshift_pools import shift_term
         n = amplitudes.shape[0]
         born = AmplitudeExperiment._born_of_pool(pool, n).reshape(-1)

@@ -22,9 +22,9 @@ LAP="$PROJECT_DIR/evaluate_daniels_catalog/model/lap_pe.json"
 export ZS_WORKERS="${ZS_WORKERS:-6}"
 CC=analysis/extrap_explain/copy_collect.py
 # a read that errors (zero_shot_parent prints it and goes on) fails the stage
-# the catalog_v4 parents were trained on the one-loop pools before tools/unshift_pools.py: read them on that target
-RESHIFT=""; case "$ARM" in v4_*) RESHIFT=--reshift-mass-scheme ;; esac
-zs() { python tools/zero_shot_parent.py --parent "$(python $CC parent "$ARM")" --lap-pe "$LAP" $RESHIFT "$@" | tee "$OUT/zs_${STAGE}_$ARM.out"
+# every read on the target its parent trained on: the shift tools/unshift_pools.py removed is added back when the
+# parent predates the correction (decided per pool from the parent's training time, refused when it cannot tell)
+zs() { python tools/zero_shot_parent.py --parent "$(python $CC parent "$ARM")" --lap-pe "$LAP" --reshift-mass-scheme "$@" | tee "$OUT/zs_${STAGE}_$ARM.out"
        ! grep -q '^ZERO_SHOT .*"error"' "$OUT/zs_${STAGE}_$ARM.out"; }
 case "$STAGE" in
 smoke)
