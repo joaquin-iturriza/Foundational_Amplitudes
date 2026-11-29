@@ -72,15 +72,15 @@ def no_train(e):
 
 
 def train_recipe(out, arm):
-    """<arm>_train.yaml: the arm's training list, read in one build, without the entries whose val pool this site
-    lacks (catalog_v4's _nlo pools are not all kept on CC: one missing pool would stop the whole build); named."""
+    """<arm>_train.yaml: the arm's whole training list, read in one build; refused, naming them, when this site lacks
+    a val pool or a per-event alpha_s file of it (a cut list would change the parent's per-dataset preprocessing)."""
     r = os.path.join(out, "recipes"); os.makedirs(r, exist_ok=True)
     es = entries(ARMS[arm][2])
     keep = [e for e in es if find_pool(e["name"], role="val", any_window=True)]
-    print(f"TRAIN_RECIPE {arm}: {len(keep)} of {len(es)} training processes have a val pool here; "
-          f"without: {sorted(e['name'] for e in es if e not in keep)}", flush=True)
+    assert len(keep) == len(es), (f"TRAIN_RECIPE {arm}: no val pool here for "
+                                  f"{sorted(e['name'] for e in es if e not in keep)}: restore them first")
     # a target divided by its coupling monomial needs each event's alpha_s (<pool>.alphas.npy) unless the alpha_s power
-    # is 0 (experiment._init_data_recipes); five catalog_v4 _nlo val pools lack it on CC (2026-11-29)
+    # is 0 (experiment._init_data_recipes); checked here so a missing one is named before the long build
     import omegaconf
     if omegaconf.OmegaConf.load(os.path.join(ROOT, ARMS[arm][0], "config.yaml")).data.get("target_physics_orders"):
         sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -90,9 +90,10 @@ def train_recipe(out, arm):
         mg.register_recipe_processes(specs, default_sampling=pool_physics.recipe_sampling(d))
         ok = [e for e in keep if os.path.exists(find_pool(e["name"], role="val", any_window=True)[:-4] + ".alphas.npy")
               or int(mg.order_vector(mg.PROCESSES[e["name"]])[2]) == 0]
-        print(f"TRAIN_RECIPE {arm}: {len(ok)} of {len(keep)} have the per-event alpha_s the target needs; "
-              f"without: {sorted(e['name'] for e in keep if e not in ok)}", flush=True)
-        keep = ok
+        # refused, never dropped: the parent's per-dataset preprocessing needs its whole list, and a cut list would
+        # shift every read on it (repo-reviewer on 7f5135d98)
+        assert len(ok) == len(keep), (f"TRAIN_RECIPE {arm}: no per-event alpha_s (.alphas.npy) for the val pools of "
+                                      f"{sorted(e['name'] for e in keep if e not in ok)}: restore them first")
     f = os.path.join(r, arm + "_train.yaml")                                          # one build of the whole list
     put(f, yaml.safe_dump({**header(ARMS[arm][2]), "processes": [no_train(e) for e in keep]}))
     put(os.path.join(r, arm + ".train"), f)
