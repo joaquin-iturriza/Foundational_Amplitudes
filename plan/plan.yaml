@@ -37252,9 +37252,9 @@ entries:
     - 5
   owner:
     agent: a4d6b61206a410633
-    state: working
+    state: stopped
     since: '2026-11-28T19:33:07+00:00'
-    state_at: '2026-11-29T02:52:46.404000+00:00'
+    state_at: '2026-11-29T02:57:55.171000+00:00'
     context: 212753
     context_at: '2026-11-29T03:25:57+00:00'
   step_waits:
@@ -57322,9 +57322,9 @@ entries:
         adoption'
   owner:
     agent: ab83a21a63fdf668c
-    state: working
+    state: stopped
     since: '2026-11-29T02:51:08.328000+00:00'
-    state_at: '2026-11-29T02:51:08.328000+00:00'
+    state_at: '2026-11-29T03:15:39.025000+00:00'
     context: 246355
     context_at: '2026-11-29T03:26:22+00:00'
   designs:
