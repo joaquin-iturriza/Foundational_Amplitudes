@@ -56876,6 +56876,12 @@ entries:
   - at: '2026-11-29T02:32:40+00:00'
     text: 'Correction to the previous finding''s counts: the 14 lxplus manifests hold 521 records (of 523 = 610 - parts 5
       and 8; one part still running), 511 corrected, 9 no_sidecar, 1 check_failed.'
+  - at: '2026-11-29T02:43:06+00:00'
+    text: '2026-11-29: step 7 done: FA-ccin2p3-3a02832c rebuilt 8 pools with the fixed generator (v4_udx_awpz_nlo and v4_uux_awpwm_nlo
+      train/val/test 10000/1000/1000, v4_udx_ccxwp_nlo val/test 5000; its train cached, corrected), FA-ccin2p3-8fbf9aa1 uubar_ttbar_nlo
+      362-1000 train/val/test 50000/5000/5000; old files in datasets/quarantine. Read on CC: every one of the 11 pools has
+      mass_shift none, the rows asked, a finite target; check_site_data: catalog_v4_train.yaml 1153 processes, pools prebuilt,
+      sidecars present.'
   handoff:
     state: 'D111 on every one-loop pool. CC done: 12 parts (FA-ccin2p3-812634d5 ... 257a6dd3) wrote 432 manifest records in
       $SCRATCH/zz_unshift (418 corrected, checks ~1e-14; 12 no_sidecar; 2 check_failed). Trace (analysis/transfer/unshift_trace.py):
