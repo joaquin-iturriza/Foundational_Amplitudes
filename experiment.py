@@ -3080,14 +3080,17 @@ class AmplitudeExperiment(BaseExperiment):
     def _born_of_pool(pool, n, loop_induced_ok=False):
         """The first n rows of a one-loop pool's Born sidecar, (n, 1), checked positive and computed on this pool
         (data.target_over_born). The sidecar's name is tools/nlo_virtual_pipeline.born_path's, not imported: that module
-        loads the MadGraph pipeline. loop_induced_ok: a loop-induced pool (its sidecar all 0, born_path: no Born) gets
-        ones, so its target stays |M_1|^2 itself (no Born to divide out)."""
+        loads the MadGraph pipeline. loop_induced_ok: a loop-induced pool (catalog_v4 names it <entry>_loop_<window>,
+        its one-loop entries <entry>_nlo_; recipes/catalog_v4_loops.yaml loopind) has no Born (born_path: its sidecar,
+        when there is one, is 0) and gets ones, so its target stays |M_1|^2 itself."""
         bp = pool[:-len(".npy")] + ".born.npy" if pool.endswith(".npy") else pool + ".born.npy"
+        if loop_induced_ok and "_loop_" in os.path.basename(pool):
+            assert not os.path.exists(bp) or not np.any(np.load(bp, mmap_mode="r")[:n]), \
+                f"data.target_over_born: loop-induced {pool} has a nonzero Born sidecar {bp}"
+            LOGGER.info(f"data.target_over_born: {pool} is loop-induced (no Born): its target stays |M|^2")
+            return np.ones((n, 1))
         assert os.path.exists(bp), (f"data.target_over_born: no Born sidecar {bp} "
                                     f"(tools/nlo_virtual_pipeline.py <process> --born-of <pool> writes it)")
-        if loop_induced_ok and not np.any(np.load(bp, mmap_mode="r")[:n]):
-            LOGGER.info(f"data.target_over_born: {pool} is loop-induced (Born sidecar all 0): its target stays |M|^2")
-            return np.ones((n, 1))
         # the sidecar's record of the pool it was computed on (tools/nlo_virtual_pipeline.born_of_pool), so a pool
         # regenerated under a surviving sidecar is refused instead of pairing one event's V with another's Born
         assert os.path.exists(bp + ".json"), f"data.target_over_born: {bp} has no identity record {bp}.json"

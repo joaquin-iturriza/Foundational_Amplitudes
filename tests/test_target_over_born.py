@@ -47,12 +47,18 @@ def test_born_of_pool():
         np.save(pool[:-4] + ".born.npy", np.array([1.0, 0.0, 4.0, 8.0]))
         with pytest.raises(AssertionError):
             AmplitudeExperiment._born_of_pool(pool, 4)
-        with pytest.raises(AssertionError):          # a partly zero Born is no loop-induced pool
+        with pytest.raises(AssertionError):          # a zero Born on a one-loop (_nlo) pool stays refused
             AmplitudeExperiment._born_of_pool(pool, 4, loop_induced_ok=True)
-        np.save(pool[:-4] + ".born.npy", np.zeros(4))   # loop-induced: no Born, the target stays |M|^2
+        li = os.path.join(d, "v4_gg_zh_loop_217-6000GeV_val_amplitudes.npy")   # loop-induced: no Born
+        np.save(li, np.zeros((4, 21)))
+        assert np.all(AmplitudeExperiment._born_of_pool(li, 4, loop_induced_ok=True) == 1)   # no sidecar
         with pytest.raises(AssertionError):
-            AmplitudeExperiment._born_of_pool(pool, 4)
-        assert np.all(AmplitudeExperiment._born_of_pool(pool, 4, loop_induced_ok=True) == 1)
+            AmplitudeExperiment._born_of_pool(li, 4)
+        np.save(li[:-4] + ".born.npy", np.zeros(4))   # born_path's 0 sidecar
+        assert np.all(AmplitudeExperiment._born_of_pool(li, 4, loop_induced_ok=True) == 1)
+        np.save(li[:-4] + ".born.npy", np.ones(4))
+        with pytest.raises(AssertionError):
+            AmplitudeExperiment._born_of_pool(li, 4, loop_induced_ok=True)
         np.save(pool[:-4] + ".born.npy", np.array([1.0, 2.0, 4.0, 8.0]))
         np.save(pool, np.ones((4, 21)))              # the pool regenerated under the surviving sidecar
         with pytest.raises(AssertionError):
