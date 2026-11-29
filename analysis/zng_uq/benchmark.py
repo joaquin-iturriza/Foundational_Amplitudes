@@ -107,6 +107,13 @@ def collect(theirs, out):
                                                       z["s"].astype(np.float64) if len(z["s"]) else None),
                                               run=zf, arm=arm, n_gluons=n, std_train_ln=std_train)
             data["runs"][f"{arm}|{n}"]["mse_std"] = data["runs"][f"{arm}|{n}"]["mse_log"] / std_train ** 2
+            if arm != ZS:
+                # beside the raw read at the pooled statistics: the read after the best affine map of q onto t fitted on
+                # these test events (level and scale placed by the truth; the shape alone, fig:zero_shot_jcaus right)
+                t64, q64 = z["t"].astype(np.float64), z["q"].astype(np.float64)
+                ab = np.polyfit(q64, t64, 1)
+                data["runs"][f"{arm} affine-mapped|{n}"] = dict(metrics(t64, np.polyval(ab, q64), None), run=zf,
+                                                                 arm=arm + " affine-mapped", n_gluons=n, affine_ab=ab.tolist())
         for net, label in NETS.items():
             f = os.path.join(theirs, f"z{n}g", net, "preds_test_0.npz") if theirs else ""
             if not os.path.exists(f):
