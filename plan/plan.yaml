@@ -44412,7 +44412,7 @@ entries:
     withdrawn_why: D637 folded the Breit-Wigner factor into preproc_settle
   owner:
     agent: a53c44f3254ebc2d1
-    state: working
+    state: closed
     since: '2026-11-29T09:52:17+00:00'
     state_at: '2026-11-29T10:57:21.815000+00:00'
     context: 189711
@@ -45679,38 +45679,40 @@ entries:
       next attempt (step 31, eval-only CPU read of the fixed-constant level under re-sampling) designed, in design review.'
   step_waits: {}
   handoff:
-    state: 'Step 30 (split level: per-process level of log(|M|^2 F) = 2x64 network''s mean log|M|^2 + each pool''s own mean
-      log F; design passed 2026-11-28 02:34). Arm (trial 2860) FA-lxplus-d4e83bb4 clean, run dir lxplus runs/llmcmp_c_level/trial_1860,
-      best val -5.962; scored FA-lxplus-843c3778: held-out pooled RMSE 0.6185 (c_best 1.178, LLM 0.721), seen 0.0640 (c_best
-      0.0533, LLM 0.321); JSONs committed as analysis/llm_compare/data/c_level_{seen,heldout}.json + data/split/c_level_heldout.json.
-      Arm-only level_file_read vs c_best: new-43 median bias^2 0.178 vs 0.314 (1.77x), median MSE 0.355 vs 0.979 (LLM 0.940),
-      32 vs 26 of 43 below LLM; relabels median MSE 0.0032 vs 0.0007; gg->tbW MSE 14.8/14.5 vs 36.9/35.5. Same-seed retrain
-      (trial 2861) FA-ccin2p3-72ade348 clean on CC V100, run dir CC runs/llmcmp_c_level/trial_1860 (same name as the arm''s
-      on lxplus: different sites), best val -6.039; its score FA-ccin2p3-bfa1f0e0 (seen+heldout, EVENTS=1, REREAD) in flight;
-      step 30 waits on it. NEXT on its end: fetch its llm_score_{seen,heldout}.json (site run cat) as data/c_level_retrain_{seen,heldout}.json
-      + data/split/c_level_retrain_heldout.json; level_file_read.py --tags c_best c_level c_level_retrain; rerun_spread.py
-      --a c_level --b c_level_retrain (R_b); site copy the arm''s held-out CSV (lxplus) and the retrain''s to one site with
-      c_best''s (CC runs/llmcmp_c_qperp/trial_1860/llm_events_heldout.csv); level_subsets.py on the three + --relevel on arm/retrain;
-      outcome per design (YES / LEVEL-ONLY / UNRESOLVED / NO). D636 (2026-11-28): results shown and judged in median |log(|M|^2_pred/|M|^2_true)|
-      (median over processes of each process''s median, Suprio''s median_abs_delta, ln: his held-out 0.2135, trained 0.1035),
-      MSE beside it: tools/llm_score.py writes it at a15efa42b on branch score_medabs (worktree worktrees/score_medabs; repo-reviewer
-      a19d018fbff10331e PASS on the code, merge waits on that backlog''s other blockers: preproc_settle factor_variance.py:63,
-      ft_edge constants). Once merged: rescore arm (lxplus), retrain and c_best (CC, REREAD=FA-ccin2p3-29ce8950 / -72ade348)
-      with it, then the figure in Suprio''s held-out layout (heldout_per_process.py; add a median|delta| part using his per-process
-      median_abs_delta) with MSE beside, and validation curves of c_best/arm/retrain (c_val_curves.py style; arm and c_best
-      main-stage curves read).'
-    decisions: 'Joaquin''s: as before (D522-D528, D536, D537, D553, D564, D566, D567, D576-D579, D584-D589); D566 covers step
-      30''s ~36 GPU-h; D636 the shown measure; D637 withdrew step 29 (folded into preproc_settle). Mine (re-justify): (lxxiii)
-      kept 7 CPU/21000 MB for training on lxplus (c_best peak 15.95 GiB under 16G; lxplus 3000 MB/CPU); (lxxiv) score jobs
-      at 8G/4 CPU (peak RSS 2.4 GB); (lxxv) retrain moved to CC by site pick (lxplus no free 7-CPU slot); (lxxvi) run_trial.py
-      cold-start dirs claimed by atomic mkdir under runs/<sweep>/.claims, drive.py fetches the reported run_dir (0b385db1a)
-      after the arm/retrain raced for trial_1860; (lxxvii) retrain scored now under the passed MSE design rather than waiting
-      for the median merge (rescore later is eval-only, ~1 GPU-h).'
-    ruled_out: As before; step 28 plain target-level writer (gate 0.855).
-    running: FA-ccin2p3-bfa1f0e0 (retrain score)
-    files: analysis/llm_compare/level_file_read.py, rerun_spread.py, level_subsets.py (--relevel), heldout_per_process.py,
-      c_val_curves.py, suprio.py; tools/llm_score.py (+ a15efa42b on score_medabs); sweep/run_trial.py, sweep/drive.py; analysis/llm_compare/data/c_level_*.json
-    written: '2026-11-29T09:15:48+00:00'
+    state: 'Step 30 done and reported to Joaquin (2026-11-29): split level (descriptor network mean log|M|^2 + the held-out
+      pool''s own 2000-event mean log F) in part (c): new-43 median bias^2 0.314 (c_best) -> 0.178/0.127 (arm/same-seed retrain),
+      b_c/g 2.09 > R_b 1.40; median |log ratio| (D636) held-out 0.0067/0.059/0.055 (LLM 0.214), relabels 0.0050/0.033/0.034,
+      new-43 0.659/0.456/0.369 (LLM 0.620); relevel q_soft 0.362/0.332 vs c_best 0.354: LEVEL-ONLY (data/step30_level_read.json
+      @4f0a0efbb, step30_level_subsets_{plain,relevel}.json, figs step30_level_{medabs,mse}_heldout_per_process, step30_val_curves).
+      Step 31 (plain re-read) dead end by design-review FIX. NEXT (the entry''s next step, design recorded 2026-11-29 11:09
+      and PASSED 2026-11-29 by design-reviewer a6a5f66db29c55f0a): step 32, process-alone log F term. Build analysis/llm_compare/logf_process.py
+      in a worktree: per process from its definition only (PROCESSES pdg ids/masses, 13 TeV, cuts parsed from its LHE banner
+      in CC SCRATCH/amp_data_cache/<name>_lhe_iseed*.banner.txt, nn23lo1 grid NNPDF23_lo_as_0130_qed_mem0.grid (found on CC
+      under mg5amcnlo/*_events/lib/Pdfdata/), mu = H_T/2 for PDFs and alpha_s with nn23lo1''s running from MG''s Source),
+      weight f_a f_b x RAMBO weight (mg5_pipeline_final._rambo_massive_batch / sample_nbody_phase_space, fiducial_pass_mask-style
+      cuts) x 1/(2 s_hat), tau in [v4_sqrts_lo^2/S, 1]; log F by AmplitudeExperiment._physics_logF under the arm''s config.yaml
+      (tools/rebuild_run.load_cfg; assert vs stored logF.npy to 1e-6 on 5 processes); 20,000 accepted events x seeds 0-9;
+      outputs E_meas and MC sd per process, D1, D2 on the 1352 training processes, m2000 from the feat dir logF.npy (assert
+      reproduces the level file). Then the gate (new-43 median bias^2 of level'' < 0.314), the pred'' shift read on the arm
+      (CC runs/llmcmp_c_level/arm_lxplus_trial_1860/llm_events_heldout.csv) and retrain (CC runs/llmcmp_c_level/trial_1860/llm_events_heldout.csv)
+      with level_subsets --shift and split JSONs for level_file_read; outcome exactly as the passed design (YES/UNRESOLVED->question/NO/gate
+      fail). Repo review of the tool before it runs; CPU job via site run --job (site --timeout ... run --quote --job). Test
+      on the local .venv-cpu first.'
+    decisions: 'Joaquin''s: as before (D522-D528, D536, D537, D553, D564, D566, D567, D576-D579, D584-D589); D566 the level
+      work; D636 median |log ratio| the shown measure; D637 step 29 withdrawn (dropped). Mine (re-justify): (lxxviii) merged
+      score_medabs into trunk once its backlog passed (a15efa42b in repo-reviewer.passed); (lxxix) rescores placed on CC by
+      site pick, so the arm''s run dir was copied lxplus->CC as runs/llmcmp_c_level/arm_lxplus_trial_1860/trial_1860 (keep
+      until step 32 reads its CSV); (lxxx) rescores without EVENTS (CSV unchanged by the scorer change, avoids rewriting CSVs
+      under the subset job); (lxxxi) the arm''s seen per-process MSE moved 0.46-1.28x between its H100 and V100 scores (TF32
+      noise at MSE ~1e-4), pooled unchanged: the V100 rescore is used for all three; (lxxxii) step 32''s mu = H_T/2 instead
+      of MadEvent''s -1 scale, checked by D2 < 0.1 nat on training pools before any held-out read.'
+    ruled_out: 'As before; step 28 plain target-level writer (gate 0.855); step 31 plain subset re-read as the sampling test
+      (design FIX: cannot see the sampling dependence).'
+    running: none
+    files: analysis/llm_compare/level_file_read.py (medabs per set/family), heldout_per_process.py (--part medabs, arms c_level/c_level_retrain),
+      c_val_curves.py (--runs), level_subsets.py, rerun_spread.py, suprio.py; mg5_pipeline_final.py (RAMBO, cuts, LHE_PP l.5135);
+      experiment.py _physics_logF (~2684), level_file block (~2430-2510); analysis/llm_compare/data/step30_*.json, c_level*_{seen,heldout}.json
+    written: '2026-11-29T11:11:16+00:00'
   designs:
   - at: '2026-11-22T04:13:14+00:00'
     question: 'Part (a), D525: in the conditions of Suprio''s LLM pID run (D524, D526, D527: our catalog_daniel regeneration
