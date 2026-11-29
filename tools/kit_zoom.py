@@ -204,13 +204,44 @@ print("KITZOOM " + json.dumps(out))
 '''
 
 
-def collect():
+# preproc_settle's one-seed bars (design review 2026-11-29): the three-seed spread of median |ln ratio| of one LLoCa
+# setup on u ubar g, 1e5 bulk events (finetune_mechanism D539: batch 2048, 1953 steps, each arm's own searched trial for
+# d539u, hp1333 for d539s; seed 42 of d539u is its search's chosen trial). d539s blew up in seeds 43, 44 of "off"
+# (d539s.json blowups): listed apart by the reader, never pooled
+_D5U = {"off": ["ftmech_d539_uug_1e5_off_b2048/trial_0020", "ftmech_d539_uug_1e5_off_b2048_s43", "ftmech_d539_uug_1e5_off_b2048_s44"],
+        "eps1e-8": ["ftmech_d539_uug_1e5_eps1e-8_b2048/trial_1812", "ftmech_d539_uug_1e5_eps1e-8_b2048_s43",
+                    "ftmech_d539_uug_1e5_eps1e-8_b2048_s44"]}
+SPREAD_RUNS = {"ee_uug_me2": {**{f"d539u {a}": ["runs/" + r for r in v] for a, v in _D5U.items()},
+                              **{f"d539s {a}": [f"runs/ftmech_d539s_uug_1e5_{a}_s{sd}" for sd in (42, 43, 44)]
+                                 for a in ("off", "eps1e-8")}}}
+SPREAD_OUT = os.path.join(DATA, "kit_zoom_spread.json")
+
+
+def collect(runs=None, out=OUT, marker="KITZOOM"):
     from analysis.common.readers import site_python
     import shlex
-    args = [shlex.quote(json.dumps(x)) for x in (RUNS, FAMS, BULKV)] + [str(SQRTS_MAX)]
-    d = site_python(SITE, args, "KITZOOM", timeout=3000)
-    json.dump(d, open(OUT, "w"))
-    print(f"-> {OUT}")
+    args = [shlex.quote(json.dumps(x)) for x in (runs or RUNS, FAMS, BULKV)] + [str(SQRTS_MAX)]
+    d = site_python(SITE, args, marker, timeout=3000)
+    json.dump(d, open(out, "w"))
+    print(f"-> {out}")
+
+
+def spread():
+    """per arm of SPREAD_RUNS: median |ln ratio| of each seed on the bulk core, the whole bulk and each family's deepest
+    bin (in its band), and max/min over the seeds"""
+    if not os.path.exists(SPREAD_OUT):
+        collect(SPREAD_RUNS, SPREAD_OUT)
+    d = json.load(open(SPREAD_OUT))
+    res = {}
+    for p, o in d.items():
+        for a in o["bulk"]:
+            rows = {"core": [r["lnmed"] for r in o["core"]["arms"][a]], "bulk": [r["lnmed"] for r in o["bulk"][a]]}
+            for f, F in o["fams"].items():
+                rows[f] = [r["lnmed"][0] for r in F.get("band", F["all"])["arms"][a]]
+            res[f"{p}|{a}"] = {k: {"seeds": v, "max_over_min": float(max(v) / min(v))} for k, v in rows.items()}
+    for k, v in res.items():
+        print(k, " ".join(f"{r}={x['max_over_min']:.2f}" for r, x in v.items()))
+    print("SPREAD " + json.dumps(res))
 
 
 def _seedmed(rows, k):
@@ -510,9 +541,10 @@ def main():   # dup-ok: argparse collect/plot boilerplate, every kit tool has it
     sub.add_parser("collect")
     sub.add_parser("stability")
     sub.add_parser("summary")
+    sub.add_parser("spread")
     p = sub.add_parser("plot"); p.add_argument("--figs", default=os.path.join(ROOT, "analysis/kit_benchmark/figs/zoom"))
     a = ap.parse_args()
-    {"collect": collect, "stability": stability, "summary": summary}.get(a.cmd, lambda: plot(a.figs))()
+    {"collect": collect, "stability": stability, "summary": summary, "spread": spread}.get(a.cmd, lambda: plot(a.figs))()
 
 
 if __name__ == "__main__":
