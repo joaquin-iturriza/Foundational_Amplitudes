@@ -56910,6 +56910,12 @@ entries:
       tests/test_check_site_data_paths.py, test_submit_data_check.py (8 pass), tests/test_kit_hardps.py section 4 (prebuild)
       OK. Restore: CC CPU job ccj_451d48c07fe2 (check_site_data --list before, write_own_alphas over catalog_v4_train + 3
       zz_unshift_rebuild recipes, check_site_data after), read by detached cc_alphas_restore_read.'
+  - at: '2026-11-29T03:46:51+00:00'
+    text: '2026-11-29 04:50: alpha_s restore 1 (ccj_451d48c07fe2): 11 written, check_site_data on catalog_v4_train clean (v4_ds_cdwm_nlo
+      val restored), but a direct count (scratchpad alc.py: every v4_*_nlo pool in DATA_DIR and the train cache) finds 82
+      of 659 still without .alphas.npy, val/test of entries outside catalog_v4_train (v4_bbx_aaz_nlo, v4_dd_dd_nlo, v4_ddx_gg_nlo,
+      ...). Restore 2: CPU job writing alpha_s over every recipes/catalog_v4_*.yaml and catalog_loop_*.yaml, read by detached
+      cc_alphas_restore_read2; then recount with alc.py: CC is whole when missing = 0 (or only alpha_s-power-0 pools).'
   handoff:
     state: 'D111 on every one-loop pool. CC: corrected, and the non-reproducing pools rebuilt with the fixed generator (zz_unshift_rebuild*.yaml;
       check_site_data passed before the alpha_s check existed). lxplus: all 16 parts done (610 records: 592 corrected, 16
