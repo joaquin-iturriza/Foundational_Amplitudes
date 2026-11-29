@@ -30,5 +30,7 @@ for pool in [a for a in sys.argv[1:] if not a.startswith("--")]:
                                        "record_matches": bool(old and list(old["pool_identity"]) == list(new["pool_identity"])),
                                        "record_exists": old is not None}))
     if "--write" in sys.argv:
-        json.dump(new, open(bp + ".json", "w"))
+        tmp = f"{bp}.json.tmp{os.getpid()}"   # atomic: running jobs read the record
+        json.dump(new, open(tmp, "w"))
+        os.replace(tmp, bp + ".json")
         print("wrote", bp + ".json")

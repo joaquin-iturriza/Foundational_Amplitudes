@@ -96,7 +96,7 @@ fi
 # only the NLL (kit_benchmark step 15, tools/kit_curves.py)
 # hydra.run.dir=.: a run dir's config.yaml does not carry config/hydra.yaml, so Hydra would mkdir outputs/<date>/<time>,
 # which two jobs starting in the same second collide on (lxplus, EOS: FileExistsError)
-python run.py --config-path "$BASE" --config-name config run_dir="$OUT" run_name=null hydra.run.dir=. hydra.output_subdir=null \
+python run.py --config-path "$BASE" --config-name config run_dir="$OUT" run_name=null hydra.run.dir=. hydra.output_subdir=null hydra/job_logging=none hydra/hydra_logging=none \
     data.source=recipes data.processes_file="$RECIPE" data.train_subsample=null data.eval_subsample=null \
     data.memmap=false training.dtype=float64 training.iterations="$T" training.heterosc_select=mu_mse \
     evaluation.train_subsample=2000 training.result_path="$OUT/result.json" seed=42 warm_start_idx=null training.increment_steps=null "${FT[@]}" "${ARGS[@]}"

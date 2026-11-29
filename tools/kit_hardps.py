@@ -281,7 +281,9 @@ def write_born(rows_born, out):
     tmp = f"{bp[:-len('.npy')]}.tmp{os.getpid()}_{uuid.uuid4().hex[:8]}.npy"   # pids collide across nodes
     np.save(tmp, b)
     os.replace(tmp, bp)
-    json.dump({"pool_identity": list(pool_identity(out))}, open(bp + ".json", "w"))
+    tmp = f"{bp}.json.tmp{os.getpid()}_{uuid.uuid4().hex[:8]}"   # atomic: concurrent jobs read the record
+    json.dump({"pool_identity": list(pool_identity(out))}, open(tmp, "w"))
+    os.replace(tmp, bp + ".json")
     return bp
 
 

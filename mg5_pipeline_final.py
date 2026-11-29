@@ -38,6 +38,7 @@ import json
 import time
 import shutil
 import hashlib
+import uuid
 import argparse
 import subprocess
 import numpy as np
@@ -421,8 +422,12 @@ def write_recipe(output_file, recipe):
         recipe["physics"] = pool_physics.safe_block(recipe["process"], recipe)
 
     sidecar = output_file + ".recipe.json"
-    with open(sidecar, "w") as f:
+    # atomic: concurrent jobs' cache-hit checks and pool_identity read it, and a truncated read drops recipe_id from
+    # the pool's augmentation key (FA-lxplus-4f45a078, -a226d0ba, -0c368f81: rebuilt mom_div off by 6e-5)
+    tmp = f"{sidecar}.tmp{os.getpid()}_{uuid.uuid4().hex[:8]}"
+    with open(tmp, "w") as f:
         json.dump(recipe, f, indent=2, sort_keys=True)
+    os.replace(tmp, sidecar)
 
     # Upsert into a flat manifest index keyed by recipe_id.
     manifest_path = os.path.join(OUTPUT_DIR, "manifest.json")
