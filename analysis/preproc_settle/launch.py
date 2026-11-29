@@ -24,6 +24,7 @@ ZNG_LR = 0.001             # Suprio's protocol, FA-ccin2p3-b988a809's config.yam
 KIT_BASE = {"uug": "runs/kit/kit_A_ee_uug_me2_n100000_t1831_hpo_emis_matched",
             "uugg": "runs/kit/kit_A_ee_uugg_me2_n100000_t1831_hpo_emis_matched"}
 ZNG_BASE = "runs/kit/kit_A_uq_zg_me2_n500000_t200000_suprio_protocol"
+SLIM_BASE = "analysis/preproc_settle/zng_slim_base"   # b988a809's config.yaml with the L-GATr-slim model block
 ZNG_DS = ["kit_uq_zg__me2", "kit_uq_zgg__me2", "kit_uq_zggg__me2", "kit_uq_zgggg__me2"]
 CAT_DIR = "runs/catalog_v4_long/v4_het_default25_w8_x1_pre_"
 
@@ -162,6 +163,17 @@ def runs():
                                  0.25, "ft", env={"KIT_PARENT": par}, parent=par))
                 R.append(kit_run("pre_zngscr%d_%s_d%d" % (k, a, d), "lxplus", ZNG_DS[k], d, t, "A", zng_keys(a), ZNG_LR,
                                  0.25, "ft", env={"KIT_PARENT": ZNG_BASE}))
+    # --- L-GATr-slim on Z+ng (storyline 3a): n<=3 parent under Suprio's protocol at A0, its n=4 fine-tunes and slim
+    # from-scratch controls at D_ft 1e3, 1e4; the winner's slim parent and fine-tunes are added once the winner is
+    # known (slim takes no model.input_asym_factor or sign head: a winner A0, A1, A2 or A5a only)
+    spar = "runs/kit/kit_A_uq_zg_me2_n500000_t200000_pre_slim3_A0_seed%d" % SEED
+    R.append(kit_run("pre_slim3_A0", "lxplus", ZNG_DS[0], 500000, 200000, "A", zng_keys("A0"), ZNG_LR, 7.35,
+                     "parents", env={"KIT_PARENT": SLIM_BASE}, extra_ds=ZNG_DS[1:3]))
+    for d, t in ((1000, 49), (10000, 489)):
+        R.append(kit_run("pre_slimft3_A0_d%d" % d, "lxplus", ZNG_DS[3], d, t, "A_ft", zng_keys("A0"), ZNG_LR, 0.375,
+                         "ft", env={"KIT_PARENT": spar}, parent=spar))
+        R.append(kit_run("pre_slimscr3_A0_d%d" % d, "lxplus", ZNG_DS[3], d, t, "A", zng_keys("A0"), ZNG_LR, 0.375,
+                         "ft", env={"KIT_PARENT": SLIM_BASE}))
     # --- D395 smokes, ~50 steps through every stage, one per new launch path
     sm = lambda name, site, ds, mode, keys, lr, env, extra=(): kit_run(
         "smoke_" + name, site, ds, 100000 if "zg" not in ds else 500000, 50, mode, keys, lr, 0.3, "smoke", env=env,
@@ -178,7 +190,8 @@ def runs():
              {"KIT_PARENT": "runs/kit/kit_A_ee_uug_me2_n100000_t1831_hpo_asym_cont"}),
           sm("zng3_A3", "lxplus", ZNG_DS[0], "A", zng_keys("A3"), ZNG_LR, {"KIT_PARENT": ZNG_BASE}, ZNG_DS[1:3]),
           sm("zng3_A6", "lxplus", ZNG_DS[0], "A", zng_keys("A6"), ZNG_LR, {"KIT_PARENT": ZNG_BASE}, ZNG_DS[1:3]),
-          sm("zng1_A2", "lxplus", ZNG_DS[0], "A", zng_keys("A2"), ZNG_LR, {"KIT_PARENT": ZNG_BASE})]
+          sm("zng1_A2", "lxplus", ZNG_DS[0], "A", zng_keys("A2"), ZNG_LR, {"KIT_PARENT": ZNG_BASE}),
+          sm("slim3_A0", "lxplus", ZNG_DS[0], "A", zng_keys("A0"), ZNG_LR, {"KIT_PARENT": SLIM_BASE}, ZNG_DS[1:3])]
     # a Z+ng fine-tune n<=3 -> 4 from a joint parent (the n<=3 A3 smoke's model: per-n standardization), D_ft 1e3, 49 steps
     R.append(kit_run("smoke_zngft3_A3", "ccin2p3", ZNG_DS[3], 1000, 49, "A_ft", zng_keys("A3"), ZNG_LR, 0.3, "smoke",
                      env={"KIT_PARENT": "runs/kit/kit_A_uq_zg_me2_n500000_t50_smoke_zng3_A3_r2_seed43"}))
