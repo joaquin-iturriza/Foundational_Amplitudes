@@ -71,6 +71,14 @@ def no_train(e):
     return {**e, "n_train": 0}
 
 
+def at_entry(e):
+    """N's entry for its read at H's events: without the default share, so the read loads the relabelled pool, stored
+    under N's catalog_v4 pool name (mix_compose.control_config), instead of composing a mixture of it with N's own
+    default-source events at load (ee4c23c8: e+e- -> W+ W- at u u~ -> W+ W- read /tmp/amp_mix_compose)."""
+    s = {k: v for k, v in (e.get("sampling") or {}).items() if k not in ("f_default", "default_source")}
+    return {**e, "sampling": s} if "sampling" in e else e
+
+
 def train_recipe(out, arm):
     """<arm>_train.yaml: the arm's whole training list, read in one build; refused, naming them, when this site lacks
     a val pool or a per-event alpha_s file of it (a cut list would change the parent's per-dataset preprocessing)."""
@@ -112,6 +120,7 @@ def recipes(out):
         names = sorted({x for p in prs for x in p})
         for hd, e in [pool[n] for n in names]:
             put(os.path.join(r, e["name"] + ".yaml"), yaml.safe_dump({**hd, "processes": [no_train(e)]}))
+            put(os.path.join(r, e["name"] + "_at.yaml"), yaml.safe_dump({**hd, "processes": [no_train(at_entry(e))]}))
         put(os.path.join(r, arm + ".own"), " ".join(os.path.join(r, n + ".yaml") for n in names))
         put(os.path.join(r, arm + ".at"), " ".join(f"{n}_at_{h}" for h, n in prs if f"{n}_at_{h}" in ok))
         train_recipe(out, arm)
@@ -226,3 +235,26 @@ if __name__ == "__main__":
         recipes(sys.argv[2])
     elif cmd == "collect":
         collect(sys.argv[2])
+    elif cmd == "check_at":   # before the v4 pairs rerun: each N@H recipe names the relabelled pool, and a mixture own read rebuilds
+        sys.path.insert(0, ROOT)
+        import datagen
+        import mg5_pipeline_final as mg
+        out = sys.argv[2]; r = os.path.join(out, "recipes"); bad = 0
+        for h, n in V4:
+            spec = yaml.safe_load(open(os.path.join(r, n + "_at.yaml")))
+            mg.register_recipe_processes(spec["processes"], default_sampling=spec.get("sampling"))
+            e = spec["processes"][0]; lo, hi = map(float, e["sqrts"])
+            rec = mg.variable_energy_recipe(n, lo, hi, int(e["n_val"]), role="val", seed=42)
+            f = mg.recipe_output_path(rec, os.path.join(out, f"data_{n}_at_{h}"))
+            ok = datagen._is_cached(f, mg.recipe_id(rec)) and not float((rec.get("sampling") or {}).get("f_default", 0))
+            bad += not ok
+            print("CHECK_AT", json.dumps({"pair": f"{n}_at_{h}", "pool": f, "cached": ok}))
+        for f in sorted(glob.glob(os.path.join(out, "v4_trial1262", "own", "*.npz"))):
+            z = load(f); p = os.path.basename(f)[:-4]
+            if "amp_mix_compose" in str(z["pool"]):
+                rows = np.load(pool_path(z, p, out, "v4_trial1262"), mmap_mode="r")[np.asarray(z["pool_row"])]
+                lm = z["t"] - z["logF"] if z["logF"].size else z["t"]
+                d = float(np.max(np.abs(np.log(np.abs(rows[:, -1])) - lm)))
+                bad += not d < 1e-3
+                print("CHECK_REBUILD", json.dumps({"read": p, "max_abs_dlog": d}))
+        sys.exit(1 if bad else 0)

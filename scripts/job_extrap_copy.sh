@@ -50,7 +50,7 @@ pairs)
     zs --layer-means events --save-dir "$OUT/$ARM/own" $(cat "$OUT/recipes/$ARM.own") | grep -v ZERO_SHOT_HIST || exit 1
     for P in $(cat "$OUT/recipes/$ARM.at"); do       # <N>_at_<H>
         AMP_FROZEN_DIR="$OUT/data_$P" DATA_DIR="$OUT/data_$P" zs --layer-means events --save-dir "$OUT/$ARM/at_${P#*_at_}" \
-            "$OUT/recipes/${P%%_at_*}.yaml" | grep -v ZERO_SHOT_HIST | sed -u "s/^/$P /" || exit 1
+            "$OUT/recipes/${P%%_at_*}_at.yaml" | grep -v ZERO_SHOT_HIST | sed -u "s/^/$P /" || exit 1
     done ;;
 train)
     python $CC train_recipe "$ARM" "$OUT" || exit 1
