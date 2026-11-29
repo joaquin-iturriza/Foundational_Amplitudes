@@ -248,6 +248,8 @@ if __name__ == "__main__":
             hd, e = pool[n]
             put(os.path.join(r, n + "_at.yaml"), yaml.safe_dump({**hd, "processes": [no_train(at_entry(e))]}))
         for h, n in V4:
+            if not os.path.isdir(os.path.join(out, f"data_{n}_at_{h}")):   # refused by neighbour_pools' self-check
+                print("CHECK_AT", json.dumps({"pair": f"{n}_at_{h}", "refused": True})); continue
             spec = yaml.safe_load(open(os.path.join(r, n + "_at.yaml")))
             mg.register_recipe_processes(spec["processes"], default_sampling=spec.get("sampling"))
             e = spec["processes"][0]; lo, hi = map(float, e["sqrts"])
