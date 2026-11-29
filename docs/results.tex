@@ -9534,7 +9534,7 @@ batch-size scan stays the measurement.
 \centering
 \includegraphics{../analysis/critical_batch/figs/pretrain_precond.pdf}
 \caption{Batch size against validation loss along one catalog\_v4 pretraining run (MuonAdamW at the batch-$16384$
-best hyperparameters, seed $42$), one line point per $200$-step window of in-run reads: the noise scale
+best hyperparameters, seed $42$), one point per $200$-step window of in-run reads: the noise scale
 $B_{\rm simple}$, the same in the optimizer's metric $B_P$, the curvature-weighted $B_{\rm noise}$ and
 $B_{{\rm noise},P}$; open diamonds the two noise scales from $16$ independent batches at three steps; stars the
 batch-size scan's $B_{\rm crit}$ with its $16$--$84\%$ trial-bootstrap range; the dotted line the run's batch;
@@ -17329,6 +17329,133 @@ against $\cos\theta^*$ in each pool. Bottom: $c_0$ per event against $\sqrt{\hat
 re-evaluation (exact agreement drawn at $10^{-17}$).}
 \label{fig:ladder_data_check}
 % allow: 10^{-17} because it is where exact zeros are drawn, not a result
+\end{figure}
+
+\paragraph{The transfer study in a relative error (2026-11-29, D627, D636).}\label{par:ladder_relmeasure}
+We read the transfer study in the median $m$ over the $5000$ test events of $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ instead
+of the MSE of $\log|\mathcal M|^2$, at every $D_{\rm train}$ from $10^1$ to $10^4$. Each cell (probe, arm, $D_{\rm train}$)
+is its search's best trial (lowest \code{val\_loss\_no\_reg}, best checkpoint), re-evaluated on CPU
+(\code{tools/eval\_delta.py}). The gain $G=m_{\rm scratch}/m_{\rm fine\text{-}tune}$ is set per cell against the seed
+band $S$, the larger of two spreads: the fresh-seed spread at the cell's best hyperparameters (max over min of $m$), and
+the ratio of the two independent $e^+e^-\to\nu\bar\nu$ search bests at that $D_{\rm train}$. Where a probe has no seed
+reruns, the fresh-seed spread is the median over the probes that have them. A cell gains if $G>S$ and loses if $G<1/S$; a probe gains
+when most of its cells gain and none loses. The result takes the design's inconclusive branch: $9$ of the $12$ probes
+are inconclusive, their geometric-mean gains $0.93$ to $1.9$, and three gain, $e^+e^-\to d\bar d$ ($2.3$) and the
+one-loop $d\bar d$ ($2.6$) and $b\bar b$ ($3.0$) (Fig.~\ref{fig:ladder_relmeasure}). Of the star arms, soft emission
+($2.2$ over ladder step~1, $2.4$ over scratch), initial-state radiation ($2.5$ and $3.7$) and the $W$ pole ($3.1$ over
+step~1 on the two cells where step~1 remains, $7.6$ over scratch) gain on their own probes, while the dead cone, the
+$t\bar t$ threshold and the electroweak Sudakov logarithms are inconclusive; on $e^+e^-\to d\bar d$ every arm is within
+the band of step~1 except the $W$ pole, a loss ($0.46$). Of the four new probes only the one-loop $d\bar d$ at high
+$\sqrt s$ gains (step~1 $4.3$, the $64$k-step $e^+e^-\to u\bar u$ pretraining $3.2$). The fine-tune arm is assumed to
+share scratch's seed spread (not measured). Left out: the $9$ step-1 cells of the $W$-pole and electroweak-Sudakov
+probes whose checkpoints were pruned (their rerun waits for GPU jobs), and $2$ step-1 cells of the one-loop $d\bar d$ at
+high $\sqrt s$ and $1$ seed rerun whose rebuilt validation MSE leaves the recorded one by more than $1.2\times$; the
+high-$\sqrt s$ step-1 gain rests on the cells that remain. The one-loop $b\bar b$ cells are read on the pool as trained,
+before the correction of the stored one-loop targets on 2026-11-29 (par.~\ref{par:ladder_data_check}); a re-evaluation on today's
+pool would read another $|\mathcal M|^2$. Against the MSE read of Fig.~\ref{fig:ladder_transfer_all}, the two agree on
+$e^+e^-\to d\bar d$ and the two one-loop probes; $ud\to ud$, a gain there in MSE from $D_{\rm train}=10^{2.5}$ on, is
+inconclusive here: its error distributions (Fig.~\ref{fig:ladder_relm_hist}) and per-region errors
+(Fig.~\ref{fig:ladder_relm_reg}) show the fine-tuned arm ahead at $10^4$ and behind at $10^2$ in every bin of
+$|\mathcal M|^2$, so its cells split between gains and losses. The median $m$ per probe is in Fig.~\ref{fig:ladder_relm_loss}, the star arms and new probes in
+Fig.~\ref{fig:ladder_relm_star}, true against predicted distributions in Fig.~\ref{fig:ladder_relm_dist}. Every cell's
+$m$, median $|\Delta|$, MSE, gain and band is in \code{analysis/transfer/relmeasure\_cells.json}. This feeds the
+meeting's call to narrow the transfer question to loops, extra legs and phase space.
+% src: python3 analysis/transfer/transfer_relmeasure.py @1279a6cdc
+% claim: skip_noeval=9
+% claim: skip_mse_cells=2
+% claim: skip_mse_seed=1
+% claim: ladder_inconclusive=9
+% claim: uubar_Zgg_fine-tune.g=0.93
+% claim: ud_ud_fine-tune.g=1.9
+% claim: ee_ddbar_fine-tune.g=2.3
+% claim: ee_dd_nlo_fine-tune.g=2.6
+% claim: ee_bb_nlo_fine-tune.g=3.0
+% claim: ee_ddbarg_soft_vs_step1.g=2.2
+% claim: ee_ddbarg_soft_vs_scratch.g=2.4
+% claim: uubar_Zg_isr_vs_step1.g=2.5
+% claim: uubar_Zg_isr_vs_scratch.g=3.7
+% claim: udbar_enu_wpole_vs_step1.g=3.1
+% claim: udbar_enu_wpole_vs_scratch.g=7.6
+% claim: ee_ddbar_wpole_vs_step1.g=0.46
+% claim: ee_dd_nlo_hi_step1_vs_scratch.g=4.3
+% claim: ee_dd_nlo_hi_uu64_vs_scratch.g=3.2
+% allow: 5000 10^1 10^4 10^{2.5} 10^2 12 1 2 64 64k 1.2 because they are the test size, the grid's ends, the probe count, the step name, the power of |M|, the pretraining length and the design's reproduction tolerance, not results
+
+\begin{figure}[H]
+\centering
+\includegraphics{../analysis/transfer/figs/relm_gain.pdf}
+\caption{The gain $m_{\rm scratch}/m_{\rm fine\text{-}tune}$ of the transfer study against $D_{\rm train}$, $m$ the
+median $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ on the test events at each cell's best trial; bars
+from $G/S$ to $G\,S$, $S$ the seed band; dotted line equal errors. Panels: the tree-level $e^+e^-$ probes; the
+one-loop probes; $e^+e^-\to Z\gamma$, $ud\to ud$ and $u\bar u\to gg$; the $Z$+gluon probes.}
+\label{fig:ladder_relmeasure}
+% allow: 2 because it is the power of |M|, not a result
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics{../analysis/transfer/figs/relm_loss_ee.pdf}\\[1ex]
+\includegraphics{../analysis/transfer/figs/relm_loss_qcd.pdf}
+\caption{The median $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ on the test events against $D_{\rm train}$, from scratch and fine-tuned, one panel per probe of Fig.~\ref{fig:ladder_relmeasure}.}
+\label{fig:ladder_relm_loss}
+% allow: 2 because it is the power of |M|, not a result
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics{../analysis/transfer/figs/relm_hist_ee.pdf}\\[1ex]
+\includegraphics{../analysis/transfer/figs/relm_hist_qcd.pdf}
+\caption{The distribution of $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ over the test events, from scratch and fine-tuned at $D_{\rm train}=10^2$ (dashed) and $10^4$ (solid), one panel per probe.}
+\label{fig:ladder_relm_hist}
+% allow: 2 10^2 10^4 because they are the power of |M| and the two sizes drawn, not results
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics{../analysis/transfer/figs/relm_star.pdf}\\[1ex]
+\includegraphics{../analysis/transfer/figs/relm_star_ddbar.pdf}\\[1ex]
+\includegraphics{../analysis/transfer/figs/relm_new.pdf}
+\caption{The median $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ against $D_{\rm train}$: the six star arms on their own probes against scratch and ladder step~1 (top), $e^+e^-\to d\bar d$ from every arm (middle), the four new probes from scratch, step~1 and the $e^+e^-\to u\bar u$ pretraining (bottom).}
+\label{fig:ladder_relm_star}
+% allow: 1 2 because they are the step name and the power of |M|, not results
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_dist_ee_ddbar.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_dist_ee_nnbar.pdf}\\[1ex]
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_dist_ee_ttbar.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_dist_ee_WW.pdf}\\[1ex]
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_dist_ee_dd_nlo.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_dist_ee_bb_nlo.pdf}\\[1ex]
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_dist_ee_Za.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_dist_ud_ud.pdf}\\[1ex]
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_dist_uubar_gg.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_dist_uubar_Zg.pdf}\\[1ex]
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_dist_uubar_Zgg.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_dist_uubar_Zggg.pdf}
+\caption{True against predicted distributions on the test events at $D_{\rm train}=10^2$ and $10^4$, from scratch and fine-tuned, one block per probe of Fig.~\ref{fig:ladder_relmeasure}: events against $\log_{10}|\mathcal M|^2$, and $\sum|\mathcal M|^2$ per bin against $\sqrt{\hat s}$ and $\cos\theta^*$, each with pred/true under it.}
+\label{fig:ladder_relm_dist}
+% allow: 2 10^2 10^4 10 because they are the power of |M|, the two sizes drawn and the log base, not results
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_reg_ee_ddbar.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_reg_ee_nnbar.pdf}\\[1ex]
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_reg_ee_ttbar.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_reg_ee_WW.pdf}\\[1ex]
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_reg_ee_dd_nlo.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_reg_ee_bb_nlo.pdf}\\[1ex]
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_reg_ee_Za.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_reg_ud_ud.pdf}\\[1ex]
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_reg_uubar_gg.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_reg_uubar_Zg.pdf}\\[1ex]
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_reg_uubar_Zgg.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{../analysis/transfer/figs/relm_kin_reg_uubar_Zggg.pdf}
+\caption{Per-region error: the median $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ in ten equal-count bins of the true $\log_{10}|\mathcal M|^2$, $\sqrt{\hat s}$ and $\cos\theta^*$, same arms and probes as Fig.~\ref{fig:ladder_relm_dist}.}
+\label{fig:ladder_relm_reg}
+% allow: 2 10 because they are the power of |M| and the log base, not results
 \end{figure}
 
 \paragraph{Weight interpolation between the finale and the add-$W$ run (2026-10-22, D31 item 1).} The best checkpoint on
