@@ -58056,9 +58056,9 @@ entries:
       winner is A0/A1/A2/A5a; the port is not sec:arch''s slim network), design review, D395 smoke, then the 2 slim runs (A0
       and the winner) under Suprio''s protocol. Full muP L-GATr (models/lgatr_mup.py) also fails to import on lgatr 2.0 (from
       lgatr.primitives.config import gatr_config): a mechanical-worker fix, not this entry''s'
-    8: 'Resubmit the lxplus failures after the fix check FA-lxplus-229435be (pre_tt_A3_r2 @667b6e002): pre_tt_A4 and pre_zng1_A3
-      with --suffix _r2 where site pick allots, and swap fef60261, c57bc57b, b4cea50e, f1321326, d2cdbe35 out of steps 3-5
-      waits'
+    8: Rerun the three 9e5 KIT u ubar g ladder runs whose kit_predict rebuild refused (A1 FA-lxplus-4f45a078, A4 -a226d0ba,
+      L1 -0c368f81; atomic sidecar fix ca5ec33a8) with --suffix _r2 where site pick allots, once Joaquin answers the 9e5-vs-1e6
+      top rung question
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -58210,10 +58210,10 @@ entries:
       - 'review passes: merge, design revision, smoke'
       - 'review blocks: fix on the branch, re-check the same reviewer'
     8:
-      feeds: 'D624: the t tbar loop and Z+ng legs parents'
+      feeds: 'D624: which target preprocessing to adopt'
       if:
-      - 'check clean through init_data and training: resubmit the two'
-      - 'check fails: read its log, fix, re-check'
+      - '9e5 kept: rerun the three _r2'
+      - '1e6 asked: redesign the validation split, rerun the whole top rung'
   owner:
     agent: a47cbddc47d38b0a7
     state: working
@@ -62941,7 +62941,6 @@ entries:
     '6': FA-lxplus-f1f019f2
     '7': 'next owner: slim-f64 merged f4868daeb; sync lxplus and re-smoke smoke_slim3_A0 --suffix _r2 (then smoke_slimft3_A0,
       scorer smoke, pre_slim3_A0 + pre_slimscr3_A0_d*)'
-    '8': FA-lxplus-cbca5942 FA-lxplus-ae43f718
   handoff:
     state: 'Closing at the context limit (2026-11-29 ~22:35 CET). Ready now, nothing submitted for them yet: (1) the 10 catalog
       parents (8 catalog smokes all COMPLETED, V3_SHORT_DONE, MaxRSS 83.5-98.2 GB under 128G, 2.4 h each; parent ~3.6 h, --mem
