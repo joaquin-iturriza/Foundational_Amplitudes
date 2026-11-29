@@ -37242,9 +37242,9 @@ entries:
     - 4
   owner:
     agent: a4d6b61206a410633
-    state: stopped
+    state: working
     since: '2026-11-28T19:33:07+00:00'
-    state_at: '2026-11-28T22:40:01.576000+00:00'
+    state_at: '2026-11-29T02:52:46.404000+00:00'
     context: 202477
     context_at: '2026-11-28T22:38:32+00:00'
   step_waits:
