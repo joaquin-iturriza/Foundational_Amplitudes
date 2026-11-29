@@ -23,7 +23,7 @@ with AMP_FROZEN_DIR / AMP_TRAIN_CACHE_DIR). Idempotent.
 Usage:
     python prebuild_recipes.py recipes/pretrain8_D1e5.yaml --workers 24 [--seed 42]
 """
-import argparse, glob, os, shutil, sys, time
+import argparse, glob, os, shutil, subprocess, sys, time
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import yaml
@@ -125,6 +125,16 @@ def _run_lhe_jobs(lhe_jobs, args):
     print(f"MadEvent phase: {len(jobs)-len(failed)} ok, {len(failed)} failed"
           + (f" ({' '.join(failed)})" if failed else "") + f", {(time.time()-t0)/60:.1f} min", flush=True)
     return failed
+
+
+def write_alphas(args):
+    """Every pool of the spec gets its per-event alpha_s (tools/write_own_alphas.py; skips what exists): a --rebuild
+    quarantines the old .alphas.npy, and a direct call of this script, not scripts/prebuild_recipes.sh, left the
+    rebuilt pools without one (2026-11-29)."""
+    ra = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools",
+                                                      "write_own_alphas.py"), args.spec, "--seed", str(args.seed)])
+    if ra.returncode != 0:
+        print(f"WRITE_OWN_ALPHAS failed (rc {ra.returncode}): pools of {args.spec} may lack .alphas.npy", flush=True)
 
 
 def main():
@@ -333,6 +343,7 @@ def main():
             sys.exit(1)
         print(f"\nNothing else to do{' (lhe_pp built above)' if lhe_jobs else ' — all cached'}. "
               f"({time.time()-t_all:.1f}s)")
+        write_alphas(args)
         return
 
     if not datasets:
@@ -500,6 +511,7 @@ def main():
 
     print(f"\nBuilt {len(set(datasets) - skipped_keys)} datasets + reweighted {len(reweight_jobs)} "
           f"in {time.time()-t_all:.1f}s ({n_cached} were cached).")
+    write_alphas(args)
     if skipped_names:
         names = sorted(skipped_names)
         write_cert()

@@ -8,8 +8,8 @@ those features are silently off for that process). Also that the env has the pac
 a run and a sweep trial import. Prints one line per recipe and exits non-zero if anything is missing.
     python tools/check_site_data.py [--list] [recipes/<spec>.yaml ...]     (default: the catalog recipe)
 --list prints every pool not prebuilt, one `MISSING <process>/<role>` line each, after the recipe's line.
---alphas also requires each pool whose recipe says per_event_alphas true to carry <pool>.alphas.npy (what a run with
-data.target_physics_orders reads; submit_guard passes it), and lists the ones without (`NOALPHAS <process>/<role>`).
+Each pool whose recipe says per_event_alphas true, or whose entry's alpha_s power is not 0, must carry <pool>.alphas.npy
+(what a run with data.target_physics_orders reads); --list lists the ones without (`NOALPHAS <process>/<role>`).
 --paths prints every pool's files instead (the .npy and its .recipe.json, `POOL <path>`, prebuilt or not), and
 every sidecar found (`SIDECAR <path>`), deduplicated over the recipes, for sizing and `site copy`.
 Used by sites/setup.sh --verify, so `site pick` only picks a site that can run the catalog."""
@@ -22,7 +22,16 @@ SEED = 42                      # data.seed of every catalog run
 
 ok = True
 LIST = "--list" in sys.argv[1:]
-ALPHAS = "--alphas" in sys.argv[1:]
+# every pool a data.target_physics_orders run reads needs <pool>.alphas.npy unless its alpha_s power is 0 (experiment.py's
+# waiver); always checked (--alphas kept as a no-op): rebuilt pools lost theirs unseen (E-extrap_explain, 2026-11-29)
+def needs_alphas(name, rec):
+    import mg5_pipeline_final as mg
+    if rec.get("per_event_alphas") is True:
+        return True
+    try:
+        return int(mg.order_vector(mg.PROCESSES[name])[2]) != 0
+    except Exception:
+        return False
 PATHS = "--paths" in sys.argv[1:]
 ARGS = [a for a in sys.argv[1:] if a not in ("--list", "--paths", "--alphas")]
 seen = set()
@@ -76,7 +85,7 @@ for spec in ARGS or DEFAULT:
                         seen.add(f); print(f"POOL {f}")
             if not datagen._is_cached(path, mg.recipe_id(rec)):
                 uncached.append(f"{p['name']}/{role}")
-            elif ALPHAS and rec.get("per_event_alphas") is True and not os.path.exists(path[:-len(".npy")] + ".alphas.npy"):
+            elif needs_alphas(p["name"], rec) and not os.path.exists(path[:-len(".npy")] + ".alphas.npy"):
                 noalphas.append(f"{p['name']}/{role}")
         cars = [f for f in (os.path.join(ROOT, "data", "diagrams", f"{c}.diagrams.json")
                             for c in ((mg.PROCESSES.get(p["name"]) or {}).get("diagrams_of"), p["name"], p.get("base"))
