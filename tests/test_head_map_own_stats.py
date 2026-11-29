@@ -35,7 +35,6 @@ class _Toy(torch.nn.Module):
 class _Stub:
     _load_pretrained_weights = BaseExperiment._load_pretrained_weights
     _map_head_to_own_stats = BaseExperiment._map_head_to_own_stats
-    _parent_npart = staticmethod(BaseExperiment._parent_npart)
 
     def __init__(self):
         self.cfg = OmegaConf.create({"seed": 42, "training": {"loss": "HETEROSC"}, "model": {"net": {}},
@@ -175,45 +174,3 @@ def test_affine_parent_maps_at_the_targets_multiplicity():
         mu_p, _ = parent(h)
         mu_o, _ = s.model(h)
     torch.testing.assert_close(MO + SO * mu_o, (a + b * n) + SP * mu_p, rtol=0, atol=1e-5)
-
-
-def test_per_process_parent_maps_at_the_affine_statistics():
-    """A per-process parent (preproc_settle's joint Z+ng parents, one (mu, sigma) per n): the map uses the statistics
-    multiplicity_extrap carries onto this run's N, the parent's particle counts read off its recipe's pools."""
-    import numpy as np
-    from multiplicity_extrap import parent_target_standardization
-    torch.manual_seed(0)
-    parent = _Toy()
-    means, stds, ns = [-3.0, -1.0, 1.0], [2.0, 3.0, 4.0], [1, 2, 3]   # q qbar -> Z + n g, N = n + 3
-    with tempfile.TemporaryDirectory() as tmp:
-        os.makedirs(os.path.join(tmp, "models"))
-        old = os.environ.get("DATA_DIR")
-        os.environ["DATA_DIR"] = tmp
-        procs = []
-        for n in ns:
-            nm = "kit_uq_z" + "g" * n + "__me2"
-            np.save(os.path.join(tmp, f"{nm}_1000-1000GeV_val_kit_amplitudes.npy"), np.zeros((2, 5 * (n + 3) + 1)))
-            procs.append({"name": nm, "sqrts": [1000, 1000]})
-        rec = os.path.join(tmp, "recipe.yaml")
-        OmegaConf.save(OmegaConf.create({"processes": procs}), rec)
-        json.dump({"prepd_mean": means, "prepd_std": stds}, open(os.path.join(tmp, "data_stats.json"), "w"))
-        OmegaConf.save(OmegaConf.create({"training": {"loss": "HETEROSC"}, "data": {"processes_file": rec}}),
-                       os.path.join(tmp, "config.yaml"))
-        p = os.path.join(tmp, "models", "m.pt.gz")
-        with gzip.open(p, "wb") as f:
-            torch.save({"model": parent.state_dict()}, f)
-        s = _Stub()
-        s._amp_npart = {"kit_uq_zgggg__me2": 7}
-        s._load_pretrained_weights(p)
-        if old is None:
-            del os.environ["DATA_DIR"]
-        else:
-            os.environ["DATA_DIR"] = old
-    (m7,), (s7,), _ = parent_target_standardization({"prepd_mean": means, "prepd_std": stds}, [7],
-                                                    parent_npart=[4, 5, 6])
-    assert abs(m7 - 3.0) < 1e-12
-    h = torch.randn(64, 5, 6)
-    with torch.no_grad():
-        mu_p, _ = parent(h)
-        mu_o, _ = s.model(h)
-    torch.testing.assert_close(MO + SO * mu_o, m7 + s7 * mu_p, rtol=0, atol=1e-5)

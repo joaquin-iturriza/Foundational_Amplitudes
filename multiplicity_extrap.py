@@ -80,16 +80,13 @@ def fit_affine_multiplicity(n_events, n_particles, means, stds):
     return a, b, sigma
 
 
-def parent_target_standardization(stats, n_particles, names=None, parent_npart=None):
+def parent_target_standardization(stats, n_particles, names=None):
     """A parent's target standardization carried onto processes it never saw (fine_tune.target_stats=parent_shared,
     and the zero-shot read tools/zero_shot_parent.py): stats = the parent's data_stats.json, n_particles = each new
     process's particle count. Returns (means, stds, kind): data.affine_multiplicity_std, mu_N = a + b N and the
     shared sigma; data.level_file, each process's entry of the parent's frozen level file and its sigma
-    (names needed); data.shared_standardization, the pooled (mu, sigma) for every process; a per-process parent (one
-    (mu, sigma) per process, e.g. Suprio's per multiplicity) with parent_npart (each of its processes' particle count,
-    in prepd_mean's order): a count it saw takes that process's own (mu, sigma), a new one the affine rule above fitted
-    to its processes (fit_affine_multiplicity, processes weighted equally), the only (mu, sigma) when it saw one count;
-    without parent_npart a per-process parent has no standardization for a new process (ValueError)."""
+    (names needed); data.shared_standardization, the pooled (mu, sigma) for every process; a per-process parent has
+    no standardization for a new process (ValueError)."""
     lf = stats.get("level_file")
     if lf:
         # data.level_file: each process's mean from a frozen per-process level (a level predicted from the process
@@ -105,16 +102,4 @@ def parent_target_standardization(stats, n_particles, names=None, parent_npart=N
     if stats.get("shared_standardization"):
         mu, sd = float(np.atleast_1d(stats["prepd_mean"])[0]), float(np.atleast_1d(stats["prepd_std"])[0])
         return [mu] * len(n_particles), [sd] * len(n_particles), "shared"
-    if parent_npart is not None:
-        pm = [float(x) for x in np.atleast_1d(stats["prepd_mean"])]
-        ps = [float(x) for x in np.atleast_1d(stats["prepd_std"])]
-        pn = [int(x) for x in parent_npart]
-        assert len(pn) == len(pm) == len(ps), f"parent_npart {pn} against {len(pm)} parent statistics"
-        if len(set(pn)) == 1:
-            assert len(set(pm)) == 1 and len(set(ps)) == 1, f"one particle count {pn[0]} with several statistics"
-            return [pm[0]] * len(n_particles), [ps[0]] * len(n_particles), "per_process_single"
-        a, b, sig = fit_affine_multiplicity(np.ones(len(pn)), pn, pm, ps)
-        own = {N: (m, s) for N, m, s in zip(pn, pm, ps)}
-        out = [own.get(int(N), (a + b * int(N), sig)) for N in n_particles]
-        return [o[0] for o in out], [o[1] for o in out], "per_process_affine"
     raise ValueError("the parent standardized each process on its own: it has no target statistics for a new process")

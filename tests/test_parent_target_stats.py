@@ -111,14 +111,6 @@ def test_affine_and_per_process_parents():
         pass
     else:
         raise AssertionError("a per-process parent has no statistics for a new process")
-    # with its particle counts (preproc_settle's joint Z+ng parents n<=3, N = n + 3): a count it saw keeps its own
-    # statistics, a new one the equal-weight affine fit: means 0, 2, 4 at N 4, 5, 6 -> 6 at N = 7; sigma the pooled rms
-    pp = {"prepd_mean": [0.0, 2.0, 4.0], "prepd_std": [1.0, 2.0, 2.0]}
-    m, s, kind = parent_target_standardization(pp, [5, 7], parent_npart=[4, 5, 6])
-    assert kind == "per_process_affine" and m == [2.0, 6.0] and s[0] == 2.0
-    assert abs(s[1] - np.sqrt((1 + 4 + 4) / 3)) < 1e-12
-    assert parent_target_standardization({"prepd_mean": [3.0], "prepd_std": [2.0]}, [5], parent_npart=[4]) == (
-        [3.0], [2.0], "per_process_single")
 
 
 def test_tools_share_the_helper():

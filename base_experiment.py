@@ -1624,22 +1624,6 @@ class BaseExperiment:
         # No μP bookkeeping needed: base shapes were set when the backbone was
         # constructed and load_state_dict preserves the per-parameter infshapes.
 
-    @staticmethod
-    def _parent_npart(pdir):
-        """The particle count of each of a parent's recipe processes, in its prepd_mean order (the recipe's): read off
-        each process's frozen pool in $DATA_DIR (5 n + 1 columns)."""
-        from analysis.common.readers import find_pool
-        import yaml
-        with open(str(OmegaConf.load(os.path.join(pdir, "config.yaml")).data.processes_file)) as f:
-            procs = yaml.safe_load(f)
-        procs = procs.get("processes", procs) if isinstance(procs, dict) else procs
-        out = []
-        for p in procs:
-            f = find_pool(p["name"], p.get("sqrts"), role="val")
-            assert f, f"no frozen pool of the parent's process {p['name']} in $DATA_DIR"
-            out.append((np.load(f, mmap_mode="r").shape[1] - 1) // 5)
-        return out
-
     def _map_head_to_own_stats(self, state_dict, pretrained_path):
         """Under fine_tune.target_stats=own the parent's head predicts z_p = (y - m_p)/s_p while this run reads its
         output as z_o = (y - m_o)/s_o. The readout is rewritten so the loaded model predicts the parent's y (Joaquin
@@ -1664,15 +1648,6 @@ class BaseExperiment:
             nm = list(self._amp_npart)
             m, sd, _ = parent_target_standardization(pst, [self._amp_npart[k] for k in nm], names=nm)
             pm, psd = np.unique(np.round(m, 12)), np.unique(np.round(sd, 12))
-        elif len(pm) > 1 and not pst.get("shared_standardization") and getattr(self, "_amp_npart", None):
-            # a per-process parent (preproc_settle's joint Z+ng parents, one (mu, sigma) per n as Suprio's): its function
-            # for this run's processes is at the statistics multiplicity_extrap carries onto their particle counts
-            from multiplicity_extrap import parent_target_standardization
-            nm = list(self._amp_npart)
-            m, sd, kind = parent_target_standardization(pst, [self._amp_npart[k] for k in nm],
-                                                        parent_npart=self._parent_npart(pdir))
-            pm, psd = np.unique(np.round(m, 12)), np.unique(np.round(sd, 12))
-            LOGGER.info(f"Fine-tuning: per-process parent's statistics carried onto {nm} ({kind}): mean {pm}, std {psd}")
         om, osd = (np.unique(np.round(np.ravel(np.asarray(x, dtype=float)), 12)) for x in (self.prepd_mean, self.prepd_std))
         assert len(pm) == len(psd) == len(om) == len(osd) == 1, (
             f"target_stats=own head map needs one target standardization on each side: parent {pm}, {psd}; run {om}, {osd}")
