@@ -52092,13 +52092,6 @@ entries:
       and its Z+4g validation: the per-setting procedure (in-run pilot measure if validated, else the cheapest scan shown
       reliable), its cost in GPU-h and its spread; then notes-editor on par:cbs_update, par:cbs_horizon and the protocol paragraph,
       and close.'
-    5: 'Preconditioned noise-scale run FA-ccin2p3-c973be2e (v4_het_update_precond, design PASS 2026-11-28T20:10): fetch noise_scale.json
-      and result.json, read with analysis/critical_batch/precond_read.py, figure figs/pretrain_precond (estimators and the
-      scan''s B_crit against val loss), read by the passed design. Joaquin 2026-11-28: ''you are not giving me a reliable,
-      cheap way to get it when we need it''. YES: validate the in-run measure in that turn on the setting where batch changed
-      the result ~10x, the Z+4g fine-tune at batch 128 vs 2048 (ft_edge / finetune_mechanism runs, par:cbs_horizon): does
-      it predict the small batch? (design + review first). NO: plan dead-end --next with the next attempt designed in that
-      turn.'
     6: 'Cheap per-setting batch, next attempt (Joaquin 2026-11-28: ''a reliable, cheap way to get it when we need it''): a
       pilot batch scan of one run per batch at the setting''s own tuned hyperparameters (no search per batch: 5 runs against
       the scan''s 40). On existing data it gives B_crit 3060/5435/16016 at the tuned hp1333 against 2500/4420/6690 (cbs_read.py
@@ -53705,11 +53698,6 @@ entries:
       if:
       - 'step 5 YES and Z+4g validated: protocol = one pilot run with the in-run reads, per setting'
       - 'otherwise: protocol = the cheapest per-setting procedure shown to recover the measured batch effect, with its cost'
-    5:
-      feeds: whether an in-run measure gives a cheap, reliable per-setting batch (D623, Joaquin 2026-11-28)
-      if:
-      - 'YES: design and run the Z+4g 128-vs-2048 validation of the measure'
-      - 'NO: dead end recorded, next attempt at a cheap per-setting measure designed that turn'
     6:
       feeds: the per-setting batch protocol (D623; Joaquin 2026-11-28)
       if:
