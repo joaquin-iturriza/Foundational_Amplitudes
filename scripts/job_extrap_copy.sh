@@ -44,6 +44,7 @@ smoke)
     du -sh "$OUT"; df -h "$SCRATCH" | tail -1
     python $CC collect "$OUT" | head -c 20000; echo ;;
 pairs)
+    python $CC recipes "$OUT" || exit 1
     zs --layer-means events --save-dir "$OUT/$ARM/own" $(cat "$OUT/recipes/$ARM.own") | grep -v ZERO_SHOT_HIST || exit 1
     for P in $(cat "$OUT/recipes/$ARM.at"); do       # <N>_at_<H>
         AMP_FROZEN_DIR="$OUT/data_$P" DATA_DIR="$OUT/data_$P" zs --layer-means events --save-dir "$OUT/$ARM/at_${P#*_at_}" \
