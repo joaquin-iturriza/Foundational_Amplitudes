@@ -45642,6 +45642,26 @@ entries:
       repo-reviewer a19d018 PASS on the code, merge waits on that backlog''s other blockers. Next: on merge, rescore with
       it (EVENTS=1, seen + held out): arm on lxplus, c_best on CC (REREAD=FA-ccin2p3-29ce8950), the retrain FA-ccin2p3-72ade348
       on CC when it ends (V100 ~11.4 h + sigma stage, ~10:00 2026-11-29); then the full read.'
+  - at: '2026-11-29T10:07:02+00:00'
+    text: '2026-11-29 step 30 read (MSE design; D636''s median |delta| rescores in flight): retrain score FA-ccin2p3-bfa1f0e0
+      held-out pooled RMSE 0.6030 (arm 0.6185, c_best 1.178, LLM 0.721), seen 0.1007 (arm 0.0640, c_best 0.0533, LLM 0.321).
+      level_file_read --tags c_best c_level c_level_retrain (data/step30_level_read.json @fee747404): new-43 median bias^2
+      b_c 0.314, b_a 0.178, b_r 0.127; g = sqrt(b_a b_r) 0.150, b_c/g 2.09 > R_b 1.40 (rerun_spread_c_level.json): level gain
+      beyond run-to-run spread. New-43 median MSE 0.979 / 0.355 / 0.359 (LLM 0.940), below the LLM 26 / 32 / 33 of 43; relabels
+      (96) median MSE 0.0007 / 0.0032 / 0.0036 (the level file costs the relabels ~5x); gg->tbW pair MSE 36.9,35.5 / 14.8,14.5
+      / 15.1,14.8. Seen arm/retrain pooled RMSE ratio 1.58 (the spread on seen), per-process median MSE ratio 1.04. Subsets
+      (level_subsets.py, CC CPU job ccj_a161004d7a90, data/step30_level_subsets_{plain,relevel}.json @5d627f6e9; new-43 median
+      level error, all/s_lo/s_hi/q_hard/q_soft, boot sd 0.002-0.018): c_best 0.377/0.475/0.242/0.282/0.354; with the level
+      file fixed (plain) arm 0.104/0.105/0.175/0.096/0.105, retrain 0.140/0.099/0.074/0.123/0.073 (every subset below c_best''s);
+      --relevel (level''s mean log F recomputed on the subset, median |dlogF| 0.17/0.17/0.05/0.09) arm 0.104/0.195/0.065/0.083/0.362,
+      retrain 0.140/0.190/0.048/0.080/0.332: q_soft of the arm 0.362 is neither within 2 sd (0.030) of its all-events 0.104
+      nor below c_best''s 0.354 (by 0.007, inside c_best''s 2 sd 0.034); retrain 0.332 below. Outcome by the design''s rule:
+      LEVEL-ONLY (level gain; recomputing the mean log F term on a re-sampled pool moves the level on the singular fifth).
+      Validation curves (figs/step30_val_curves.png, c_val_curves.py --runs @5fddf628d): all three fall -1.9 -> best at the
+      last validation, c_best -5.997, arm -5.962, retrain -6.039; one bump each mid-run (retrain -3.90 at step 42,588 vs -4.25
+      before, recovered in 2 validations). score_medabs merged into trunk (c22ddc44d; its backlog passed, a15efa42b in repo-reviewer.passed);
+      rescores with median |delta| (seen + held out, no CSV): arm FA-ccin2p3-fb6deba7 (run dir copied lxplus->CC runs/llmcmp_c_level/arm_lxplus_trial_1860/trial_1860
+      by site pick''s placement), retrain FA-ccin2p3-30dee992, c_best FA-ccin2p3-e0c59509.'
   step_waits:
     '30': FA-ccin2p3-bfa1f0e0
   handoff:
