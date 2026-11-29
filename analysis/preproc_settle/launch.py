@@ -192,7 +192,10 @@ def catalog_recipe():
 
 def submit(r, dry):
     cmd = ["site", "submit", r["site"], "FA", r["script"], "--item", "preproc_settle",
-           "--allow-dirty", "--est-gpu-hours", "%.2f" % r["hours"], "--note", "preproc_settle " + r["name"]]
+           "--allow-dirty", "--est-gpu-hours", "%.2f" % r["hours"],
+           # peak disk per run (cost_model.py RUN_MB, du on CC): KIT / Z+ng <= 100 MB with predictions, catalog 128 MB
+           # plus 727 MB of zero-shot predictions on $SCRATCH
+           "--disk-gb", "0.9" if "catalog" in r["script"] else "0.1", "--note", "preproc_settle " + r["name"]]
     for k, v in r["env"].items():
         cmd += ["--env", "%s=%s" % (k, v)]
     if r.get("time"):
