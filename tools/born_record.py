@@ -18,6 +18,9 @@ from keyed_aug import pool_identity  # noqa: E402
 
 for pool in [a for a in sys.argv[1:] if not a.startswith("--")]:
     bp = pool[:-len(".npy")] + ".born.npy"
+    if not os.path.exists(bp):   # a pool without a Born sidecar (a glob over a cache): nothing to record
+        print("BORN_RECORD " + json.dumps({"pool": pool, "no_sidecar": True}))
+        continue
     v = np.load(pool, mmap_mode="r")[:, -1].astype(float)
     b = np.load(bp).astype(float).ravel()
     bad = f"{len(b)} rows, the pool {len(v)}" if len(b) != len(v) else "non-positive Born" if not np.all(b > 0) else None
