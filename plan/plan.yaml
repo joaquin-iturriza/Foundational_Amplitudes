@@ -59315,6 +59315,11 @@ entries:
       @8efa79653, kit_zoom_spread.json @a19fcdd98; clean D539 u ubar g seeds 1e5): core 1.18/1.23, bulk 1.19/1.22, deepest
       strata 1.09-4.24; catalog two-seed H2 1.17, H2.5 1.16, H5 1.24; Z+ng 1.51 (val MSE only). Curve test at KIT 1831 steps:
       emission scales fail (separation 33.9/58.9), factor on u ubar g g fails (4.1), plain and factor on u ubar g pass.'
+  - at: '2026-11-29T07:15:38+00:00'
+    text: '2026-11-29, ladder_data_check: with delta removed (D111), 324 of CC''s 419 catalog_v4 one-loop pools hold c0·Born
+      <= 0 (1,690,243 of 5,343,400 events; 34 pools wholly <= 0); MadLoop''s own c0 is negative there (mu_R^2 = s). Every
+      one-loop target of this test (A0-A6, L1, L3, the Born ratio) must take a signed one-loop target (signedlog or sign+magnitude),
+      and the reused one-loop references trained on shifted pools are not comparable; fix the design before submission.'
   step_waits:
     '2': critical_batch's finalized protocol (D623), then the design's re-review with the smokes' measured times
   handoff:
