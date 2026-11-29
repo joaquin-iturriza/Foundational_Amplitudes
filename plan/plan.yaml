@@ -44429,7 +44429,7 @@ entries:
     withdrawn_why: D637 folded the Breit-Wigner factor into preproc_settle
   owner:
     agent: af987f529c0369ac1
-    state: working
+    state: closed
     since: '2026-11-29T11:59:27.023000+00:00'
     state_at: '2026-11-29T13:55:30.222000+00:00'
     context: 246980
@@ -45697,40 +45697,31 @@ entries:
   step_waits:
     '2': ccj_156f6c109598 (CC CPU job 65102123; read by detached step32_read after 90 min)
   handoff:
-    state: 'Step 30 done and reported to Joaquin (2026-11-29): split level (descriptor network mean log|M|^2 + the held-out
-      pool''s own 2000-event mean log F) in part (c): new-43 median bias^2 0.314 (c_best) -> 0.178/0.127 (arm/same-seed retrain),
-      b_c/g 2.09 > R_b 1.40; median |log ratio| (D636) held-out 0.0067/0.059/0.055 (LLM 0.214), relabels 0.0050/0.033/0.034,
-      new-43 0.659/0.456/0.369 (LLM 0.620); relevel q_soft 0.362/0.332 vs c_best 0.354: LEVEL-ONLY (data/step30_level_read.json
-      @4f0a0efbb, step30_level_subsets_{plain,relevel}.json, figs step30_level_{medabs,mse}_heldout_per_process, step30_val_curves).
-      Step 31 (plain re-read) dead end by design-review FIX. NEXT (the entry''s next step, design recorded 2026-11-29 11:09
-      and PASSED 2026-11-29 by design-reviewer a6a5f66db29c55f0a): step 32, process-alone log F term. Build analysis/llm_compare/logf_process.py
-      in a worktree: per process from its definition only (PROCESSES pdg ids/masses, 13 TeV, cuts parsed from its LHE banner
-      in CC SCRATCH/amp_data_cache/<name>_lhe_iseed*.banner.txt, nn23lo1 grid NNPDF23_lo_as_0130_qed_mem0.grid (found on CC
-      under mg5amcnlo/*_events/lib/Pdfdata/), mu = H_T/2 for PDFs and alpha_s with nn23lo1''s running from MG''s Source),
-      weight f_a f_b x RAMBO weight (mg5_pipeline_final._rambo_massive_batch / sample_nbody_phase_space, fiducial_pass_mask-style
-      cuts) x 1/(2 s_hat), tau in [v4_sqrts_lo^2/S, 1]; log F by AmplitudeExperiment._physics_logF under the arm''s config.yaml
-      (tools/rebuild_run.load_cfg; assert vs stored logF.npy to 1e-6 on 5 processes); 20,000 accepted events x seeds 0-9;
-      outputs E_meas and MC sd per process, D1, D2 on the 1352 training processes, m2000 from the feat dir logF.npy (assert
-      reproduces the level file). Then the gate (new-43 median bias^2 of level'' < 0.314), the pred'' shift read on the arm
-      (CC runs/llmcmp_c_level/arm_lxplus_trial_1860/llm_events_heldout.csv) and retrain (CC runs/llmcmp_c_level/trial_1860/llm_events_heldout.csv)
-      with level_subsets --shift and split JSONs for level_file_read; outcome exactly as the passed design (YES/UNRESOLVED->question/NO/gate
-      fail). Repo review of the tool before it runs; CPU job via site run --job (site --timeout ... run --quote --job). Test
-      on the local .venv-cpu first.'
-    decisions: 'Joaquin''s: as before (D522-D528, D536, D537, D553, D564, D566, D567, D576-D579, D584-D589); D566 the level
-      work; D636 median |log ratio| the shown measure; D637 step 29 withdrawn (dropped). Mine (re-justify): (lxxviii) merged
-      score_medabs into trunk once its backlog passed (a15efa42b in repo-reviewer.passed); (lxxix) rescores placed on CC by
-      site pick, so the arm''s run dir was copied lxplus->CC as runs/llmcmp_c_level/arm_lxplus_trial_1860/trial_1860 (keep
-      until step 32 reads its CSV); (lxxx) rescores without EVENTS (CSV unchanged by the scorer change, avoids rewriting CSVs
-      under the subset job); (lxxxi) the arm''s seen per-process MSE moved 0.46-1.28x between its H100 and V100 scores (TF32
-      noise at MSE ~1e-4), pooled unchanged: the V100 rescore is used for all three; (lxxxii) step 32''s mu = H_T/2 instead
-      of MadEvent''s -1 scale, checked by D2 < 0.1 nat on training pools before any held-out read.'
-    ruled_out: 'As before; step 28 plain target-level writer (gate 0.855); step 31 plain subset re-read as the sampling test
-      (design FIX: cannot see the sampling dependence).'
+    state: 'Step 32 ran and FAILED its gate (dead end recorded, next attempt added as a step): process-alone E_meas[log F]
+      (analysis/llm_compare/logf_process.py @4225c4df6, repo-reviewer PASS after fixes a0970558f; CC CPU job ccj_156f6c109598
+      ended 14:03 exit 0, ~40 min). Outputs decoded locally and committed cf50caebe: analysis/llm_compare/data/logf_process.json
+      (per process E, sd, Eq, q, m2000, level, level_p, per-seed ESS/acceptance; checks) and data/step32_read.json (D1 1.03,
+      D2 0.039, gate 0.494 >= 0.314, step-30 level 0.043 on same events, new_sd_below_0p03_frac 0.93, per-new-process |E -
+      m2000| and shift). Per the passed design: no held-out read, no split JSONs, no subsets were made. LEFT: (1) report to
+      Joaquin in the CLAUDE.md shape: question D566 (his words), step 30''s result, this design, gate-fail numbers above,
+      D1 and the per-new-family median |E_meas - m2000| (compute with a committed tool from step32_read.json new_abs_E_minus_m2000
+      + classes_default.json test_group; not yet computed); every branch was also to report held-out pooled RMSE and median
+      |log ratio| against c_best and the LLM, which for a gate fail are step 30''s (unchanged) numbers. No figure is new (no
+      read). (2) design + review the next step (residual network on m2000 - E_meas, CPU), then run it.'
+    decisions: 'Joaquin''s: as before (D522-D528, D536, D537, D553, D564, D566, D567, D576-D579, D584-D589, D636, D637). Mine
+      (re-justify): (lxxxiii) cuts from recipes/catalog_daniel/src/run_card.dat (the one card every dc_ pool was generated
+      with; only 3 dc_ banners exist), hidden cuts at MG 3.7.0 banner.py defaults (drjj/drll/draa/draj/drjl/dral 0.4, rest
+      0), b a jet at maxjetflavor 5, eta/dR in rapidity; asserted by _card_check; (lxxxiv) the design''s ''m2000 reproduces
+      the level file to 1e-6'' replaced by asserting m2000 == perevent_level.mmap_pools LOGF_MEAN on the same caches (the
+      level file stores no mean log F alone); (lxxxv) the CPU job is read by a detached delayed read (no event exists for
+      site run --job).'
+    ruled_out: As before; step 32 process-alone E_meas[log F] (gate 0.494 vs 0.314; D1 1.03 nat).
     running: none
-    files: analysis/llm_compare/level_file_read.py (medabs per set/family), heldout_per_process.py (--part medabs, arms c_level/c_level_retrain),
-      c_val_curves.py (--runs), level_subsets.py, rerun_spread.py, suprio.py; mg5_pipeline_final.py (RAMBO, cuts, LHE_PP l.5135);
-      experiment.py _physics_logF (~2684), level_file block (~2430-2510); analysis/llm_compare/data/step30_*.json, c_level*_{seen,heldout}.json
-    written: '2026-11-29T11:11:16+00:00'
+    files: analysis/llm_compare/logf_process.py (emeas/merge/read), tests/test_logf_process.py, analysis/llm_compare/level_subsets.py
+      (--shift), analysis/llm_compare/data/logf_process.json, data/step32_read.json; job command /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/step32_cmd.sh;
+      job log ~/.local/share/ccorch/detached/20261129-132417_step32_read.log; worktree worktrees/logf_process (merged; remove
+      with scripts/remove_worktree.sh)
+    written: '2026-11-29T13:57:19+00:00'
   designs:
   - at: '2026-11-22T04:13:14+00:00'
     question: 'Part (a), D525: in the conditions of Suprio''s LLM pID run (D524, D526, D527: our catalog_daniel regeneration
