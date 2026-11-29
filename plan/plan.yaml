@@ -53540,7 +53540,7 @@ entries:
       and D532/D560/D563/D623: no seed repeat or fixed-hp batch scan exists.'
   step_waits:
     '4': step 6 readout (pilot seed check)
-    '6': 'owner''s revision of the step 6 design after the design-reviewer''s FIX (2026-11-29): resume the owner'
+    '6': FA-ccin2p3-81518099 FA-ccin2p3-8bd5c5e7
   targets:
   - batch: noise_smoke
     wall_h: 0.4
