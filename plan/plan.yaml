@@ -59695,6 +59695,31 @@ entries:
       and data-saving ladders, sec:kit-heldout, pretrain_data_saving); working point first, a search only for an arm that
       loses there <- CLAUDE.md feature rule and D633; 50 epochs <- D563; 8500-step one-loop fine-tunes <- D647 ''reuse references
       that we already have if possible'' (the fairnlo ladder''s protocol); Fig. 19 layout <- D643'
+    fix_at: '2026-11-29T09:45:21+00:00'
+    fix: 'Check 1/15/14 (the signed revision cannot run as designed): every catalog-cell and H5 run inherits FA-ccin2p3-804a65bc''s
+      config (runs/catalog_v4_long/v4_het_default25_w8_x1/config.yaml: data.memmap true, preprocess_per_dataset true, HETEROSC,
+      sign_head false), and data_mmap.py (trunk d6d9c3f75, line 935, and its docstring line 37 ''Not on this path (asserted):
+      training.sign_head'') refuses training.sign_head on the memmap path; docs/results.tex also says the memmap path does
+      not support the sign head. So training.sign_head=true on those runs fails at load, and the design''s disk and cache
+      layout (the new ~20.7 GB q qbar g-held-out base cache plus feat_/tp_ folders on Jean Zay fsn1, six CPU prebuilds) rests
+      on a path that cannot take it. Fix: either extend the memmap path to the sign head (the sign column and per-pool abslog:<s>
+      resolution in the cache, its key doc, a test that a memmap and an in-memory load give the same targets and sign rows
+      on a signed pool) as a tool fix before the batch, or run the catalog cell in memory and state its host memory per job
+      from a run of that size and the changed disk (no base cache); then restate disk per job and the shared caches for the
+      chosen path, and add the memmap+sign-head (or in-memory catalog) path to the D395 smoke list. Check 1/15 (a second refusal,
+      in the arms already passed): arm A6 on the loop settings is A4 + the Born ratio (cost_model.py rows ''H5 fine-tunes,
+      9 arms + A5c'' and ''t tbar one-loop fine-tunes (6 + A5c, A6)''), but experiment.py 1302-1303 asserts not data.target_over_born
+      whenever model.input_asym_factor is on, so A6 with the Born removed is refused; say how A6 takes the Born on loops (an
+      extension of the asymptotic-factor path to target_over_born, or A6 on loops = A4 + A5a + A5b without the Born, stated
+      as such and its consequence for the ''dumbest target'' arm), and put that path in the D395 smoke list (A5c with the
+      sign head is there, A6 on a loop fine-tune is not). Check 5 (minor, fix with the above): prior omits docs/results.tex
+      par. ''The signed pools A/B: the sign head ahead in one seed (2026-10-24)'' (sign head 0.45 vs shifted signed log 0.78
+      on training pools, 1.9 vs 4.7 zero-shot on 14 held-out H5 pools) and par. ''The sign head: a real but modest gain on
+      the signed class'' (15-20% on the signed class); these are the evidence that sign + magnitude is the settled sign treatment
+      (check 10) and that a signed H5 measure moves with a target change (check 2), so cite them. Everything else of the revision
+      holds: sign_head under HETEROSC is implemented (experiment.py 2353-2363, D287), input_asym_factor accepts abslog:<s>
+      under the sign head (1297-1299), the seed-44 A1 twin measures the catalog bars the shifted-pool twins can no longer
+      give (check 3), 224 GPU-h is within D648''s about 221 + up to 62.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
