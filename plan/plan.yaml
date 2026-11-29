@@ -57101,6 +57101,7 @@ entries:
     at: '2026-11-29T01:06:32+00:00'
   step_waits:
     '1': CC CPU job 65086070 (site run --job eval_delta) and the timed wake relm_kin_due (detach pid 2756834, ~01:45 UTC)
+    '2': step 1 (the two kinematic figures), the timed wake relm_kin_due
   handoff:
     state: 'CPU Delta evals nearly complete. delta_data/relm_ccin2p3.npz (448 runs, collect 00:09 2026-11-29) read by transfer_relmeasure.py
       (2962b1622): figs/relm_gain, relm_loss_ee/qcd, relm_hist_ee/qcd, relm_star, relm_star_ddbar, relm_new drawn; relm_gain
