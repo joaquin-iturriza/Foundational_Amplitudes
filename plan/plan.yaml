@@ -44035,7 +44035,10 @@ entries:
   - D554
   - D576
   - D578
-  next: null
+  next:
+    2: 'Step 33''s gate-fail next attempt, only if Joaquin keeps the level route: the residual network on r = m2000 - E_meas
+      with the final state''s kinematic descriptors added (perevent_level.kin, attempt E''s kin map inputs), same gate (new-43
+      median bias^2 < 0.314) and step 32''s read on pass; own design and review; CPU'
   done_when: null
   notes_ref: null
   match: llmcmp_*,tp_llmcmp_*
@@ -51598,6 +51601,12 @@ entries:
       diverges shouldn't wake you and it's owning agent up.
     said_at: '2026-11-24T10:33:58.174000+00:00'
     at: '2026-11-24T11:23:35+00:00'
+  step_why:
+    2:
+      feeds: 'D566: whether part (c)''s level can come from the process alone'
+      if:
+      - 'gate pass: step 32''s read under its passed outcome rule'
+      - 'gate fail: report; the level route ends'
 - id: lab_llm_trial
   title: Lab LLMs in place of some subagents
   question: Can the lab's LLMs (deepseek-v4-flash, qwen3.8-27b via lpnllm) do some of our subagent work (mechanical steps,
