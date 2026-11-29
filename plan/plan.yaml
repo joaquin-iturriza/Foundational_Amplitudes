@@ -62291,3 +62291,8 @@ entries:
     text: '2026-11-29: trainsmoke FA-ccin2p3-7fd0815c (v4_pid) and a6840b78 (v4_qn) passed: PROCESS_MEANS read 1153 of 1153,
       no error line. Train reads submitted at 627e73c1e1: v4_pid FA-ccin2p3-09455314, v4_qn 484f42b1 (limit 4 h, target 2.5
       h); collect FA-ccin2p3-d8ae7146 afterok on both (step 1 waits on it).'
+  - at: '2026-11-29T10:42:34+00:00'
+    text: '2026-11-29: repo-reviewer a26fe69ae51ba1e45 passed 9c2ea915a and 11e19d5d3 (watermark 30c2cd45d). Open risk it
+      names: the reshift decision rests on file dates read on the reading site; a parent trained on another site''s copy of
+      a pool, corrected there on another day, would be misdated. Unaddressed; the in-flight v4 parents were trained in Nov
+      2026 (2026-11-04, 2026-11-12), all before the 2026-11-29 correction, so their target is unaffected.'
