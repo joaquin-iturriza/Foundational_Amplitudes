@@ -37052,6 +37052,9 @@ entries:
       no bug; training precision not checked'
     4: 'D601: rewrite the asymptotic-factor paragraph of Sec. 7 with precise formulas, term and coefficient counts for example
       processes and their scaling, and stability from the KIT runs'
+    5: Ask Joaquin which of the twelve Secs. 3-6 draft figures with MSE axes (data saving, generation mix, pp coverage, steering,
+      pIDs vs QN, unseen, target, Muon, k-shot, rung focus, KIT median, KIT bulk) get new median-|log ratio| versions, shown
+      to him as separate files first (D642)
   done_when: null
   notes_ref: null
   match: none
@@ -38039,6 +38042,11 @@ entries:
       if:
       - 'reviewer passes: send Joaquin the paragraph, diff, PDF and zip'
       - 'reviewer fails: fix and re-review'
+    5:
+      feeds: which draft figures get a relative-measure version
+      if:
+      - 'he names figures: their owners draw them as separate files'
+      - 'he says none: nothing redrawn'
   ask: 'Permission classifier refusal: checking the lab relay lpnclaude03''s ssh port directly (a TCP probe) was refused,
     and the relay''s sshd is a lab machine we cannot reach or fix. Jean Zay is reached only through lpnclaude03, which refuses
     ssh on port 22 since 2026-11-20. Can you find out whether the lab closed ssh on lpnclaude03 on purpose, and whether there
