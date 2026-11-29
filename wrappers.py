@@ -1362,6 +1362,8 @@ class AmplitudeLLoCaWrapper(nn.Module):
             logD, on, mem = _asym_terms(fourmomenta, ptr, n, G[particle_type_indices, 7],
                                         G[particle_type_indices, 2] >= 0, loops, self.asym_kappa,
                                         self.input_asym_initial)
+            if getattr(self, "asym_terms_off", False):   # data.target_over_born (experiment sets it): no term on
+                on = torch.zeros_like(on)
             mu = _asym_mu(pooled[:, 0], alpha, ptr, n, logD, on, mem, self.asym_sd, self.asym_out, ev_logF)
             pooled = torch.cat([mu[:, None].to(pooled.dtype), pooled[:, 1:]], dim=-1)
 
