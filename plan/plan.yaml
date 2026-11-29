@@ -60753,6 +60753,13 @@ entries:
       (asym_terms_off ~1307), wrappers.py (~1364), scripts/job_kit.sh, scripts/launch_kit_aft.sh (launcher pattern), recipes/catalog_v4_default25_train.yaml,
       analysis/transfer/negative_pools_check.py
     written: '2026-11-29T16:25:02+00:00'
+  targets:
+  - batch: smokes
+    wall_h: 1.0
+    jobs: 18
+    units: null
+    start: '2026-11-29T16:55:11+00:00'
+    at: '2026-11-29T16:55:11+00:00'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
