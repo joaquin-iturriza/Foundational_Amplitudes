@@ -58161,12 +58161,10 @@ entries:
       - 'parents clean: the wave goes whole'
       - 'a parent fails its curve test: its fine-tunes still run, listed apart'
   owner:
-    agent: a20184d1f863a27d7
-    state: closed
-    since: '2026-11-29T16:36:52.078000+00:00'
-    state_at: '2026-11-29T16:36:52.078000+00:00'
-    context: 235151
-    context_at: '2026-11-29T17:04:36+00:00'
+    agent: a24921a73e7279698
+    state: working
+    since: '2026-11-29T17:20:14.921000+00:00'
+    state_at: '2026-11-29T17:20:14.921000+00:00'
   designs:
   - at: '2026-11-28T19:58:30+00:00'
     question: 'Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625):
