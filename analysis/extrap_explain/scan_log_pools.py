@@ -1,7 +1,7 @@
 """Which pools of a parent's training list carry |M|^2 <= 0 or a non-finite value in a role's first N events while the
 parent's frozen per-dataset transform for them is `log` (the build then refuses them: experiment.py's non-finite check).
-    python analysis/extrap_explain/scan_log_pools.py <parent run dir> [--role val] [--n 200]
-Reads data_stats.json (amp_trafos_pp) and the parent's config.yaml (data.processes_file) for the dataset order."""
+    python analysis/extrap_explain/scan_log_pools.py <parent run dir> <training recipe> [--role val] [--n 200]
+Reads data_stats.json (amp_trafos_pp, in the order of the recipe's processes: the read's own training recipe)."""
 import argparse, json, os, sys
 
 import numpy as np
@@ -11,13 +11,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 from analysis.common.readers import find_pool
 
 ap = argparse.ArgumentParser()
-ap.add_argument("parent"); ap.add_argument("--role", default="val"); ap.add_argument("--n", type=int, default=200)
+ap.add_argument("parent"); ap.add_argument("recipe"); ap.add_argument("--role", default="val"); ap.add_argument("--n", type=int, default=200)
 a = ap.parse_args()
 st = json.load(open(os.path.join(a.parent, "data_stats.json")))
-print("stats keys:", sorted(st))
-names = st.get("datasets") or st.get("dataset_names") or st.get("names")
+names = [e["name"] for e in yaml.safe_load(open(a.recipe))["processes"]]
 tr = st.get("amp_trafos_pp")
-assert names and tr and len(names) == len(tr), (bool(names), bool(tr))
+assert names and tr and len(names) == len(tr), (len(names), len(tr or []))
 bad = 0
 for name, t in zip(names, tr):
     p = find_pool(name, role=a.role)
