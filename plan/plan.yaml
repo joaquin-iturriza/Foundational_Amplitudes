@@ -58025,9 +58025,9 @@ entries:
   - D624
   - D650
   next:
-    1: 'Read the 18 D395 smokes (site logs each: every stage incl. kit_predict / sigma stage / zero-shot reads; catalog load
-      time and sacct MaxRSS), then submit the parent wave whole at site pick''s width (launch.py submit --wave parents --to
-      <pick''s site>; catalog --mem = smoke MaxRSS with room), plan target and CC df first'
+    1: 'Read the 10 catalog parents (submitted CC 2026-11-29T21:53 at --mem 128G --time 04:30:00, launch.py @19c918ee4e, target
+      3.6 h): curves, sigma stage, zero-shot reads scored by analysis/preproc_settle/score.py; then their KIT fine-tunes and
+      H5 runs of the ft wave'
     2: Write the H5 launch path (catalog parent -> H5 one-loop pools at D_ft 1e3, 1e4, 50 epochs at batch 16384, sign head,
       target_stats own, lr_scale 0.1; from-scratch controls; seed-44 twin's two fine-tunes; A5c, A6 V/B; 42 runs + its A5c
       smoke) and the L-GATr-slim Z+ng path (A0 parent under Suprio's protocol, the winner later; 10 runs + smoke); neither
@@ -58175,10 +58175,10 @@ entries:
     decision: D650
   step_why:
     1:
-      feeds: 'D624: which target preprocessing we adopt (every axis''s parents)'
+      feeds: 'D624: which target preprocessing to adopt'
       if:
-      - 'all smokes clean: the 78 parents go in one wave'
-      - 'a smoke breaks: fix the launch path (repair within the design), re-smoke that path only, then the wave'
+      - 'all 10 COMPLETED with V3_SHORT_DONE: score zero-shot, submit their ft runs'
+      - 'a parent fails: read its log, fix, rerun it alone'
     2:
       feeds: 'D624: the loops (H5) and legs (L-GATr-slim, storyline 3a) reads'
       if:
@@ -62914,8 +62914,6 @@ entries:
       key and the momentum std differ by run. Fix: write_recipe writes the sidecar atomically (tmp + os.replace), blocked
       until the repo-reviewer clears its backlog (review launched); then the three rerun with --suffix _r2.'
   step_waits:
-    '1': 'next owner: submit the 10 catalog parents now (smokes passed, MaxRSS <=98.2 GB of 128G): launch.py submit --wave
-      parents --only cat_ --to <site pick> --mem 128G --time 04:30:00, 8 then 2, plan target first'
     '3': FA-ccin2p3-e00f3b03 FA-ccin2p3-da7cf20c FA-ccin2p3-81695103 FA-ccin2p3-ec1b9bea FA-ccin2p3-fdb79617 FA-ccin2p3-11c5b408
       FA-ccin2p3-361a28ad FA-ccin2p3-02e1a9e6 FA-ccin2p3-6ed292e0 FA-ccin2p3-70a173a5 FA-ccin2p3-e0315fa5 FA-ccin2p3-8a719907
       FA-ccin2p3-e5b06980 FA-ccin2p3-e9a7f821 FA-ccin2p3-c27ea127 FA-ccin2p3-c5c1df43 FA-ccin2p3-f40bd714 FA-ccin2p3-9879cc66
