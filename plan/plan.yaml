@@ -58637,6 +58637,37 @@ entries:
       <- D636; D_ft 1e3, 1e4, KIT fine-tunes at 1e5, training sizes 1e4-1e6 <- the existing fine-tune and data-saving ladders
       (sec:kit-heldout, pretrain_data_saving); working point first, a search only for an arm that loses there <- CLAUDE.md
       feature rule and D633; 50 epochs <- D563; 8500-step one-loop fine-tunes <- the fairnlo ladder; Fig. 19 layout <- D643'
+    fix_at: '2026-11-29T03:05:01+00:00'
+    fix: '(1) Seeds against spread and the bars (checks 3, 4): the KIT bulk bar 3.6 (also used for t tbar) is the max/min
+      of best val MSE in analysis/finetune_mechanism/data/d539s.json cell uug_1e4 off (0.0115-0.0415), a cell where two of
+      the three runs blew up (its blowups list: uug|1e4|off|42, |44; docs/results.tex par:ftm_d539: ''five of its twelve runs
+      blowing up again''), at hp1333, batch 2048, 1953 steps, not trial 1831''s setup. The one known effect the check cites
+      sits on that bar: u ubar g core 7.610e-3 / 2.109e-3 = 3.61 against 3.6, so the measure is not shown to resolve it at
+      one seed. The clean three-seed runs give other numbers (d539u.json, no blow-up: u ubar g best val MSE max/min 1.37-1.45
+      off, 2.1-2.5 eps1e-8). All four bars are MSE (or MSE of log10) spreads applied to median |ln ratio|, which the design
+      itself calls stricter; a bar stricter than the aim biases every read toward ''level''. Fix: measure the spread in the
+      measure itself, CPU only, on existing three-seed runs: tools/kit_zoom.py median |ln ratio| (core, bulk, deepest strata)
+      on the clean d539u u ubar g seeds at 1e5 (and d539s_kit''s three seeds beside it, blown-up ones listed apart), analysis/zng_uq/benchmark.py
+      on the d539s Z+4g seeds; state the setup gap to trial 1831 / Suprio''s protocol; take the bars from those numbers, and
+      show the u ubar g and u ubar g g core effects stand above them. (2) Catalog bar (check 4): ''three-seed spread'' is
+      two seed twins; on H5 the het_control twins cover 28 classes and the dimensionless twins 58 (score_zs_check.json), and
+      on the 28 common classes the dimensionless twins differ 0.486 / 0.601 = 1.24, above the 1.17 bar. State the bar per
+      axis on the class set the test reads, as a two-seed spread. (3) Inherited settings (check 18): the list of keys differing
+      from each named run''s config.yaml is deferred to config generation; it must be in the design: Z+ng n<=3 and n<=2 joint
+      parents against FA-ccin2p3-b988a809 (process list, events per n, early stopping across n), the t tbar tree parent against
+      the kit t1831 runs (data, test file), the catalog cell against FA-ccin2p3-804a65bc (hold-out list), the KIT fine-tunes
+      against the sec:kit-heldout fine-tunes, the t tbar one-loop fine-tunes against the fairnlo ladder runs (their lr from
+      a trial-1831 parent is unstated; fairnlo ran at 0.006), the Z+ng / H5 fine-tunes against the run D563 names. Run tools/cfg_diff.py
+      now and list them. (4) Disk and shared cache (check 14): data_mmap.py keeps one base cache per pool set but a feat_<hash>
+      dir per target_physics_* key (iden, antenna included) and a tp_<hash> dir per target_propagators setting (data_mmap.py:977-995),
+      each needing a CPU prebuild; the design names one new 20.7 GB cache for the nine catalog parents without showing their
+      base key is one (compute the key doc for two arm configs, e.g. A0 and A5b, or a test) and without the per-arm prebuild
+      jobs and their size (8 B/event per feat dir). Checks passing: matched controls with a conditional 8-trial search for
+      a losing arm (3 start-up, two batches); catalog measure moves 2.0x against twins 1.06-1.17 (3.5x on the 28 common H5
+      classes); HETEROSC with Laplace only as the asked arm (D636); every D645/D647 target and setting kept at one seed, reused
+      cells named; L-GATr-slim (storyline 3a) and the Fig. 19 layout (D643) included; per-site layout sums to 285 runs; prior
+      search adequate (searched: Laplace, Suprio, antenna, over Born / V-over-B, heldoutqqg, slim, seed spread / three-seed,
+      target_propagators / Breit-Wigner).'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
