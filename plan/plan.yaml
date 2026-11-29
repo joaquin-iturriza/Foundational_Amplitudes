@@ -56487,11 +56487,11 @@ entries:
       leg; delta is our generator''s add-on, dropped everywhere'
   owner:
     agent: a0c6dd693e7eb0efa
-    state: working
+    state: stopped
     since: '2026-11-29T02:16:51+00:00'
-    state_at: '2026-11-29T02:41:28+00:00'
-    context: 164919
-    context_at: '2026-11-29T02:41:19+00:00'
+    state_at: '2026-11-29T02:43:46+00:00'
+    context: 175000
+    context_at: '2026-11-29T02:43:46+00:00'
   designs:
   - at: '2026-11-28T19:42:16+00:00'
     question: Do the stored targets of the one-loop ee_dd_nlo and ee_bb_nlo pools (train, val, test) equal what their generator's
