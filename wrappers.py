@@ -1461,7 +1461,14 @@ class _AmplitudeGATrMuPBase(nn.Module):
         else:
             attn_mask = _block_diagonal_attn_mask(ptr, fourmomenta.device)
             amp_per_particle = self._run_net(fm, scalars, attn_mask=attn_mask)
-        return _pool_events(amp_per_particle.unsqueeze(-1), ptr)  # (B, 1)
+        if amp_per_particle.dim() == 1:
+            amp_per_particle = amp_per_particle.unsqueeze(-1)
+        pooled = _pool_events(amp_per_particle, ptr)  # (B, 1), or (B, 2) [mu, sigma logit] under HETEROSC
+        if getattr(self.net, "loss", None) == "HETEROSC":   # sigma = softplus(mean_i z_i), as AmplitudeLLoCaWrapper
+            k = self.net.out_shape
+            sigma = torch.clamp(torch.nn.functional.softplus(pooled[..., -k:]), min=1e-6)
+            pooled = torch.cat([pooled[..., :-k], sigma], dim=-1)
+        return pooled
 
 
 class AmplitudeLGATrMuPWrapper(_AmplitudeGATrMuPBase):
@@ -1481,4 +1488,4 @@ class AmplitudeLGATrSlimMuPWrapper(_AmplitudeGATrMuPBase):
         vectors = fm.unsqueeze(0).unsqueeze(-2)           # (1, N, 1, 4)  (v_channels=1)
         s = scalars.unsqueeze(0)                          # (1, N, n_scalars)
         _, out_s = self.net(vectors, s, **attn_kwargs)
-        return out_s[0, :, 0]                             # (N,)
+        return out_s[0]                                   # (N, out channels): [mu] or [mu, sigma logit]

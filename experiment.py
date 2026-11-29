@@ -9,7 +9,7 @@ import json
 import time
 from omegaconf import OmegaConf, open_dict
 
-from base_experiment import BaseExperiment
+from base_experiment import BaseExperiment, _readout
 from dataset import AmplitudeDataset
 from preprocessing import (
     preprocess_particles,
@@ -1470,7 +1470,7 @@ class AmplitudeExperiment(BaseExperiment):
         .grad).
         """
         k = int(self.cfg.model.net.out_channels)
-        lin = self.model.net.net.linear_out
+        lin = _readout(self.model)
 
         for p in self.model.parameters():
             p.requires_grad_(False)

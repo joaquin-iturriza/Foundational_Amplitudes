@@ -1,7 +1,7 @@
 """μP-aware L-GATr-slim.
 
-Reuses the unchanged sub-layers from ``lgatr.nets.lgatr_slim`` (the vector+scalar
-``Linear``, ``GatedLinearUnit``, ``MLP``, ``RMSNorm``, ``Dropout``) and overrides
+Reuses the unchanged sub-layers from ``lgatr.layers.slim_layers`` (lgatr 2.0: ``SlimLinear``,
+``SlimBlock``'s norms and MLP, ``SlimSelfAttention``'s projections) and overrides
 only the two things μP needs to control:
 
 * attention: μP scales the logits by ``1/d`` instead of ``1/sqrt(d)``. Here the
@@ -23,76 +23,26 @@ import torch
 from torch import nn
 from torch.utils.checkpoint import checkpoint
 
-# Unchanged sub-layers from the stock slim net.
-from lgatr.nets.lgatr_slim import (
-    Dropout,
-    Linear,
-    MLP,
-    RMSNorm,
+# Unchanged sub-layers from the stock slim net (lgatr 2.0: lgatr.layers.slim_layers; hidden vectors channel-last,
+# (..., 4, channels), the public interface (..., channels, 4) as lgatr.nets.slim.LGATrSlim).
+from lgatr.layers.slim_layers import (
+    SlimBlock,
+    SlimLinear as Linear,
+    SlimSelfAttention,
+    _call_attention,
     _post_attention_reshape,
 )
-from lgatr.primitives.attention import scaled_dot_product_attention
-from lgatr.utils.misc import minimum_autocast_precision
 from mup import MuReadout
 
 from lloca.mup import mup_parametrized
 
 
-@minimum_autocast_precision(torch.float32)
-def _call_attention(*args, **kwargs):
-    return scaled_dot_product_attention(*args, **kwargs)
-
-
-class MuPSelfAttention(nn.Module):
+class MuPSelfAttention(SlimSelfAttention):
     """Slim self-attention with μP (1/d) logit scaling via query pre-scaling."""
 
-    def __init__(self, v_channels, s_channels, num_heads, attn_ratio=1, dropout_prob=None,
-                 mup_attention=True):
-        super().__init__()
-        self.hidden_v_channels = max(attn_ratio * v_channels // num_heads, 1)
-        self.hidden_s_channels = max(attn_ratio * s_channels // num_heads, 4)
-        self.num_heads = num_heads
+    def __init__(self, *args, mup_attention=True, **kwargs):
+        super().__init__(*args, **kwargs)
         self.mup_attention = mup_attention
-
-        self.register_buffer("metric", torch.tensor([1.0, -1.0, -1.0, -1.0]))
-
-        self.linear_in = Linear(
-            in_v_channels=v_channels,
-            out_v_channels=3 * self.hidden_v_channels * self.num_heads,
-            in_s_channels=s_channels,
-            out_s_channels=3 * self.hidden_s_channels * self.num_heads,
-            initialization="small",
-        )
-        self.linear_out = Linear(
-            in_v_channels=self.hidden_v_channels * self.num_heads,
-            out_v_channels=v_channels,
-            in_s_channels=self.hidden_s_channels * self.num_heads,
-            out_s_channels=s_channels,
-            initialization="small",
-        )
-        self.norm = RMSNorm()
-        self.dropout = Dropout(dropout_prob) if dropout_prob is not None else None
-
-    def _pre_attention_reshape(self, qkv_v, qkv_s):
-        qkv_v = (
-            qkv_v.unflatten(-2, (3, self.hidden_v_channels, self.num_heads))
-            .movedim(-4, 0)
-            .movedim(-2, -4)
-        )
-        qkv_s = (
-            qkv_s.unflatten(-1, (3, self.hidden_s_channels, self.num_heads))
-            .movedim(-3, 0)
-            .movedim(-1, -3)
-        )
-        qkv_v, qkv_s = self.norm(qkv_v, qkv_s)
-        q_v, k_v, v_v = qkv_v.unbind(0)
-        q_s, k_s, v_s = qkv_s.unbind(0)
-
-        q_v_mod = q_v * self.metric.to(q_v.dtype)
-        q = torch.cat([q_v_mod.flatten(start_dim=-2), q_s], dim=-1)
-        k = torch.cat([k_v.flatten(start_dim=-2), k_s], dim=-1)
-        v = torch.cat([v_v.flatten(start_dim=-2), v_s], dim=-1)
-        return q, k, v
 
     def forward(self, vectors, scalars, **attn_kwargs):
         qkv_v, qkv_s = self.linear_in(vectors, scalars)
@@ -108,31 +58,16 @@ class MuPSelfAttention(nn.Module):
         return out_v, out_s
 
 
-class MuPBlock(nn.Module):
+class MuPBlock(SlimBlock):
     """Slim block (pre-norm attention + MLP, residual) using μP attention."""
 
-    def __init__(self, v_channels, s_channels, num_heads, nonlinearity="gelu",
-                 mlp_ratio=2, attn_ratio=1, num_layers_mlp=2, dropout_prob=None,
-                 mup_attention=True):
-        super().__init__()
-        self.norm = RMSNorm()
-        self.attention = MuPSelfAttention(
-            v_channels=v_channels, s_channels=s_channels, num_heads=num_heads,
-            attn_ratio=attn_ratio, dropout_prob=dropout_prob, mup_attention=mup_attention,
-        )
-        self.mlp = MLP(
-            v_channels=v_channels, s_channels=s_channels, nonlinearity=nonlinearity,
-            mlp_ratio=mlp_ratio, num_layers=num_layers_mlp, dropout_prob=dropout_prob,
-        )
-
-    def forward(self, vectors, scalars, **attn_kwargs):
-        h_v, h_s = self.norm(vectors, scalars)
-        h_v, h_s = self.attention(h_v, h_s, **attn_kwargs)
-        outputs_v = vectors + h_v
-        outputs_s = scalars + h_s
-        h_v, h_s = self.norm(outputs_v, outputs_s)
-        h_v, h_s = self.mlp(h_v, h_s)
-        return outputs_v + h_v, outputs_s + h_s
+    def __init__(self, v_channels, s_channels, num_heads, attn_ratio=1, dropout_prob=None, mup_attention=True,
+                 **kwargs):
+        super().__init__(v_channels, s_channels, num_heads, attn_ratio=attn_ratio, dropout_prob=dropout_prob,
+                         **kwargs)
+        self.attention = MuPSelfAttention(v_channels=v_channels, s_channels=s_channels, num_heads=num_heads,
+                                          attn_ratio=attn_ratio, dropout_prob=dropout_prob,
+                                          mup_attention=mup_attention)
 
 
 class MuPReadout(nn.Module):
@@ -164,7 +99,7 @@ class MuPReadout(nn.Module):
         return 1.0
 
     def forward(self, vectors, scalars):
-        out_v = self.weight_v @ vectors
+        out_v = nn.functional.linear(vectors, self.weight_v)   # (..., 4, in_v) -> (..., 4, out_v)
         mult = self._fanin_mult()
         if mult != 1.0:
             out_v = out_v / mult
@@ -199,6 +134,8 @@ class MuPLGATrSlim(nn.Module):
         num_layers_mlp: int = 2,
         dropout_prob: float | None = None,
         checkpoint_blocks: bool = False,
+        loss: str = "MSE",
+        out_channels: int | None = None,
         *,
         parametrization: str = "mup",
         mup_base_shapes: dict | None = None,
@@ -207,6 +144,15 @@ class MuPLGATrSlim(nn.Module):
         super().__init__()
         self.parametrization = parametrization
         self._checkpoint_blocks = checkpoint_blocks
+        # HETEROSC as models/lloca.py: the scalar readout emits [mu, sigma logit] (2 * out_shape channels) and the
+        # wrapper applies softplus to the pooled sigma (sigma_after_pool); out_channels is the experiment's name for
+        # the target dimension (cfg.model.net.out_channels: sigma split, sigma stage), equal to out_s_channels
+        assert out_channels is None or out_channels == out_s_channels, (out_channels, out_s_channels)
+        self.loss = loss
+        self.out_shape = out_s_channels
+        self.sigma_after_pool = True
+        if loss == "HETEROSC":
+            out_s_channels = 2 * out_s_channels
 
         self.linear_in = Linear(
             in_v_channels=in_v_channels, in_s_channels=in_s_channels,
@@ -229,10 +175,11 @@ class MuPLGATrSlim(nn.Module):
         )
 
     def forward(self, vectors, scalars, **attn_kwargs):
-        h_v, h_s = self.linear_in(vectors, scalars)
+        h_v, h_s = self.linear_in(vectors.transpose(-2, -1), scalars)   # (..., channels, 4) -> channel-last
         for block in self.blocks:
             if self._checkpoint_blocks:
                 h_v, h_s = checkpoint(block, h_v, h_s, use_reentrant=False, **attn_kwargs)
             else:
                 h_v, h_s = block(h_v, h_s, **attn_kwargs)
-        return self.linear_out(h_v, h_s)
+        out_v, out_s = self.linear_out(h_v, h_s)
+        return out_v.transpose(-2, -1), out_s
