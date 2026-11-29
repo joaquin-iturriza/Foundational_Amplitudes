@@ -1809,6 +1809,10 @@ class AmplitudeExperiment(BaseExperiment):
         if _porder != "none":
             LOGGER.info(f"particle_order={_porder}: identical outgoing particles ordered "
                         f"{'by p.P descending' if _porder == 'pdotP' else 'at random'} (multiplicity_extrap)")
+        _reshift = None
+        if bool(self.cfg.data.get("reshift_mass_scheme", False)):
+            from tools.unshift_pools import _shifted_entries
+            _reshift = _shifted_entries()
         for role in roles:
             cap = cap_for[role]
             cap = int(cap) if cap not in (None, "null", "none") else None
@@ -1827,6 +1831,8 @@ class AmplitudeExperiment(BaseExperiment):
                 particles  = data_raw[:, :momenta_cols]
                 pdg_ids    = data_raw[:, momenta_cols:-1].astype(int)
                 amplitudes = data_raw[:, [-1]]
+                if _reshift is not None:
+                    amplitudes = self._reshift_mass_scheme(paths[role][name], data_raw, amplitudes, _reshift)
                 if bool(self.cfg.data.get("target_over_born", False)):
                     # the one-loop virtual over its exact Born, event by event (plan virtual_over_born, D366; the KIT NLO
                     # protocol's V/B baseline): the Born is MadLoop's |M0|^2 on the same row, kept as the row-aligned
@@ -3017,6 +3023,24 @@ class AmplitudeExperiment(BaseExperiment):
             out += np.log((3.0 if col else 1.0) * S)
             n += 1
         return n, out
+
+    @staticmethod
+    def _reshift_mass_scheme(pool, data_raw, amplitudes, entries):
+        """data.reshift_mass_scheme: a one-loop pool corrected by tools/unshift_pools.py (recipe mass_shift none) gets
+        its stored shift delta x Born x f back, the target a parent trained before the correction learned (2026-11-29,
+        ladder_data_check: c0 x Born alone is <= 0 on some events, which that parent's frozen log cannot take)."""
+        side = pool + ".recipe.json"
+        r = json.load(open(side)) if os.path.exists(side) else {}
+        if r.get("mass_shift") != "none" or r.get("process") not in entries:
+            return amplitudes
+        from tools.unshift_pools import shift_term
+        n = amplitudes.shape[0]
+        born = AmplitudeExperiment._born_of_pool(pool, n).reshape(-1)
+        add = shift_term(np.asarray(data_raw, dtype=np.float64), born, entries[r["process"]][1],
+                         bool(r.get("alphas_prefactor")), float(r.get("alphas_mz", 0.118)))
+        LOGGER.info(f"reshift_mass_scheme: {r['process']} {n} events, the stored shift added back "
+                    f"(median |shift / stored| {np.median(np.abs(add / amplitudes[:, 0])):.3g})")
+        return amplitudes + add.reshape(-1, 1)
 
     @staticmethod
     def _born_of_pool(pool, n):

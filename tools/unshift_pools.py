@@ -159,12 +159,17 @@ def _sha(path):
     return h.hexdigest()
 
 
-def unshift(d, born, m, pre, amz):
-    """(the pool with its target column corrected, the median share |delta x Born x f / stored| removed)."""
+def shift_term(d, born, m, pre, amz):
+    """delta x Born x f per row of a pool: what the shifted pools stored on top of MadLoop's c0 x Born."""
     import nlo_conventions as C
     p = d[:, :8].reshape(-1, 2, 4).sum(1)
     s = p[:, 0] ** 2 - (p[:, 1:] ** 2).sum(1)          # nlo_madloop.evaluate's s, from the incoming pair
-    add = C.CF * (3.0 * np.log(s / m ** 2) + 5.0) * born * _factor(np.sqrt(s), pre, amz)
+    return C.CF * (3.0 * np.log(s / m ** 2) + 5.0) * born * _factor(np.sqrt(s), pre, amz)
+
+
+def unshift(d, born, m, pre, amz):
+    """(the pool with its target column corrected, the median share |delta x Born x f / stored| removed)."""
+    add = shift_term(d, born, m, pre, amz)
     new = np.array(d, dtype=np.float64, copy=True)
     new[:, -1] = d[:, -1] - add
     return new, float(np.median(np.abs(add / d[:, -1])))

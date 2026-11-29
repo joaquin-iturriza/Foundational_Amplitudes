@@ -75,6 +75,8 @@ ap.add_argument("--lap-pe", default=None, metavar="JSON",
 ap.add_argument("--layer-means", choices=("events", "process"), default=None,
                 help="also save emb: each event's mean token of the transformer input and of every block output, "
                      "(n, blocks+1, C) per event or its mean over the events (blocks+1, C) (extrap_explain)")
+ap.add_argument("--reshift-mass-scheme", action="store_true",
+                help="score against the target a parent trained before tools/unshift_pools.py learned (data.reshift_mass_scheme)")
 ap.add_argument("recipes", nargs="+")
 a = ap.parse_args()
 assert a.layer_means is None or a.save_dir, "--layer-means needs --save-dir"
@@ -187,6 +189,8 @@ def _read(recipe):
         cfg.data.eval_subsample = a.eval_subsample
         if a.signed_magnitude:
             cfg.data.signed_abslog = True
+        if a.reshift_mass_scheme:
+            cfg.data.reshift_mass_scheme = True
         # a het run's sigma_stage/config.yaml written before run.py kept the unresolved base carries the main run's
         # resolved representative ('signedlog:<s>'), which resolve_amp_trafos would pass through to every probe
         cfg.data.amp_trafos = unresolved_amp_trafos(cfg.data.amp_trafos)
