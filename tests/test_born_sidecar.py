@@ -136,6 +136,27 @@ def test_correct_holds_new_id_until_check(patched, tmp_path, monkeypatch, passes
         assert U._sha(pool) == before and os.path.exists(pool + ".unshifted")
 
 
+
+def test_born_record_from_npz():
+    """born_record.py --from-npz writes the sidecar from born_of_pool's npz when rows align, refuses another pool's."""
+    import subprocess, tempfile
+    tool = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "born_record.py")
+    with tempfile.TemporaryDirectory() as d:
+        pool, npz = os.path.join(d, "p_val_amplitudes.npy"), os.path.join(d, "p.npz")
+        rows = np.random.default_rng(0).random((100, 9)) + 1
+        np.save(pool, rows)
+        value = rows[:, -1].copy(); value[3] *= 1.01          # one unstable row
+        np.savez(npz, idx=np.arange(100), rc_ok=np.ones(100, bool), born=np.full(100, 2.0), value=value,
+                 stored=rows[:, -1], c0=value, shift=np.zeros(100))
+        r = subprocess.run([sys.executable, tool, "--from-npz", npz, pool, "--write"], capture_output=True, text=True)
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert np.allclose(np.load(pool[:-4] + ".born.npy"), 2.0) and os.path.exists(pool[:-4] + ".born.npy.json")
+        other = os.path.join(d, "q_val_amplitudes.npy")
+        np.save(other, rows[::-1])
+        r = subprocess.run([sys.executable, tool, "--from-npz", npz, other, "--write"], capture_output=True, text=True)
+        assert r.returncode == 1 and "not the pool's target column" in r.stdout
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
 
