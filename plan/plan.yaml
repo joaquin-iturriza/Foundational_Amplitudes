@@ -60489,3 +60489,12 @@ entries:
       check_site_data finds 150 catalog_v4 _nlo pools not prebuilt (v4_bb_bbz_nlo/val, ...; 148 at 01:34). Every input of
       this batch lives on CC (Daniel pools, parents, the neighbour pools in SCRATCH). b9f16988f: the train read drops the
       training processes without a val pool on the site, naming them.'
+  - at: '2026-11-29T02:27:52+00:00'
+    text: '7 of the 13 copy_test_cpu jobs failed, for two causes, both fixed. (1) The notop pairs job (FA-ccin2p3-12f965d8):
+      the N@H read''s physics check had a reference of only the 8 entries linked into the relabelled-pool directory, because
+      the training reference was built under the probe''s AMP_FROZEN_DIR. Now zero_shot_parent builds it from the kept pools
+      (e9abde9c3); the pool itself is N''s own physics (labeller self-check 0). (2) All 6 catalog_v4 jobs: require_cache refused
+      the val pools, because the copied recipe entries had lost their recipe''s top-level default sampling, which enters each
+      pool''s recipe id. They now keep it (e9abde9c3); the pairs jobs also rewrite their recipes atomically (841015155). Resubmitted:
+      211db504 7c32cd8d 756d17ca 5ae8666c fbde10f7 644ac781 104aa6bd; collect FA-ccin2p3-8155f52e afterok on these and the
+      3 Daniel train jobs still running; the collect that never started (87a9c406) was cancelled.'
