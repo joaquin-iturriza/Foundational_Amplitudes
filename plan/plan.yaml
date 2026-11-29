@@ -58161,7 +58161,7 @@ entries:
       - 'reviewer FIX or a smoke fails: fix the path (code or config) and rerun that smoke before the batch'
   owner:
     agent: aed32bec388066a3a
-    state: working
+    state: closed
     since: '2026-11-29T09:35:16.882000+00:00'
     state_at: '2026-11-29T16:19:47.795000+00:00'
     context: 202440
@@ -60462,32 +60462,39 @@ entries:
     '2': critical_batch's finalized protocol (D623), then the design's re-review with the smokes' measured times
     '3': critical_batch's finalized protocol (D623), asym-vob merged 20b7ffe8b
   handoff:
-    state: 'Redesign at the working points (Joaquin''s 2026-11-28 cost question): every arm at its setting''s existing working-point
-      HPs, seeds 43-45, an 8-trial search only for an arm that loses a read there; Z+ng under Suprio''s protocol (passes the
-      curve test at n=3, 4); fine-tunes at D_ft 1e3/1e4 for 50 epochs (D563); one batch per setting. Cost (cost_model.py @4818d9c4e):
-      819 GPU-h, 584 runs, ~36 h at CC''s 37 GPUs with A2 on Z+ng only; 869 GPU-h with A2 everywhere; +12-54 GPU-h per losing
-      cell. Design reviewer: FIX twice; items fine-tune cost, Z+ng working point, batch resolved; check 14 (disk) open: ~58
-      GB kept vs 16 GB free on CC -> dead end recorded, step 9 is the disk layout (kept MB per run without predictions: models
-      32 + sigma_stage 41 + train_steps 6 + plots 3 MB on kit_A_uq_zggg suprio_protocol; the q qbar g-held-out catalog cell''s
-      cache; per-site layout over CC, Jean Zay, lxplus, all up), then the third review with the same design-reviewer agent
-      (aea529be50a6d1039). Arm A2 (Suprio''s target, his text in backups/suprio_target/joaquin_2026-11-28.txt) is implemented
-      and merged: data.target_physics_antenna (trunk 487be68e1, repo-reviewer PASS), refusing anything but q qbar -> Z + n
-      g. Step 7 partly done: kit_zoom.py and zng_uq/benchmark.py score median |ln ratio| (2aad6900d); kit_zoom re-collected
-      (c3945d770), every earlier number unchanged, sec:kit-emis reproduces, |ln ratio| within 0.6% of |Delta| in the core;
-      catalog held-out per class, one-loop fine-tunes and the Fig. 19 layout (D643) are not yet in the scorer (analysis/catalog_v4/muon_long.per_class
-      is a starting point). Open ask: GPU budget 819 GPU-h plus Suprio''s R extension.'
-    decisions: 'Joaquin''s: D623, D624-D626, D633, D636, D637, D643 (Fig. 19 layout). Mine: working-point HPs first per the
-      CLAUDE.md feature rule (the main session''s narrowing); Z+ng working point Suprio''s protocol (the only Z+ng setup passing
-      the curve test at n=3, 4); fine-tune horizon 50 epochs from D563 (said for critical_batch''s 1e4 trainings, carried
-      here); fine-tune hours 0.25 h estimated from 1e4-event trials; n<=3 Suprio-protocol parent 4.9 h estimated from 2d84ce6c''s
-      step rate; A2 restricted to his text''s process (two reviewer rounds asked it; crossing to e+e- -> q qbar g is his call);
-      L-GATr-slim gets one A0 search (no Z+ng working point); disk per run 0.1 GB from du of three runs.'
-    ruled_out: up-front searches per arm and setting (Joaquin's cost question); pricing fine-tunes from 5e5-event runs; the
-      B1 12,500-step Z+ng runs as working point (7 of 8 fail the curve test); A2 with R=1 on undefined structures
-    running: none
-    files: experiment.py (_antenna_log, _physics_logF), data_mmap.py (features_key_doc, format_fingerprint), tests/test_antenna_target.py,
-      tests/test_mmap_key.py, analysis/preproc_settle/cost_model.py, tools/kit_zoom.py, analysis/zng_uq/benchmark.py, analysis/kit_benchmark/data/kit_zoom.json
-    written: '2026-11-28T23:03:48+00:00'
+    state: 'Released (D649/D650 2026-11-29 ''Okay, that''s fine do that and please move on''; D623''s protocol final: pretraining
+      keeps the scan''s batches, so the working-point batches 16384 / Z+ng 1024 and the 7 reused cells stand; fine-tunes run
+      at the working point, batch an HP only inside a conditional search). Design of 2026-11-29T09:48 PASSED (design-reviewer
+      a0020cd46529e8a62, after one FIX): signed one-loop revision, 288 new runs, 224 GPU-h (cost_model.py @f8174fa1f ''SIGNED
+      one-loop revision''), within D648. Code merged into trunk 20b7ffe8b (asym-vob: A6 on loops = V/B with every asymptotic
+      term off; repo-reviewer a19d018fbff10331e PASS) and synced to CC (213d708589); Jean Zay / lxplus sync was in flight
+      at hand-off: re-run site sync jeanzay FA, site sync lxplus FA. NOTHING SUBMITTED: no generator for this test''s configs
+      exists yet. Next owner: write analysis/preproc_settle/launch.py (one function per setting, each config = its named base
+      config.yaml + only the design''s listed keys, checked by tools/cfg_diff.py / Hydra --cfg job): KIT from scratch and
+      ladder via scripts/job_kit.sh mode A on the hpo_emis_matched base (read that run''s config.yaml on CC for the arm keys
+      of A1, and hpo_asym_cont''s for A3); t tbar tree parent and one-loop fine-tunes / scratch (fairnlo ftfix / scra2 bases);
+      Z+ng chain parents n<=1..3 and fine-tunes on b988a809''s config (lxplus); the catalog cell: a new recipe = catalog_v4_default25_train.yaml
+      with every q qbar g class moved to held out, data.memmap=false, training.sign_head=true, on Jean Zay after site copy
+      CC -> Jean Zay of the corrected pools (--overwrite) and check_site_data; its seed-44 A1 twin; H5 fine-tunes and scratch;
+      L-GATr-slim on Z+ng. Then the D395 smokes (~50 steps each, the list in the design''s fixed field incl. the in-memory
+      catalog cell with the sign head per target key, A6 V/B fine-tunes on t tbar and H5, Laplace + sign head), read host
+      memory / load time / hours from them, record plan target per batch, site pick FA --jobs N, submit parents in one wave,
+      fine-tunes as a second wave on parents'' RUN_DONE (chain: plan wait on the parents). Drop the design''s stale sentence
+      ''the cell''s memmap cache is new (its key)'' when making configs.'
+    decisions: 'Joaquin''s: D623, D624-D626, D633, D636, D637, D643, D645, D647, D648, D649/D650 (release). Mine: sign head
+      (sign + magnitude) for every catalog/H5 run, since input_asym_factor refuses signedlog (experiment.py 1297-1307); KIT
+      t tbar one-loop file stays on log (collaborators'' file, positive, not rewritten by unshift_pools); catalog bars from
+      a seed-44 twin of the A1 control (old twins trained on shifted pools; the brief''s narrowing said shifted references
+      become new runs); catalog and H5 in memory (data_mmap.py 935 refuses sign_head), host memory from the smoke; A6 on loops
+      = V/B with asymptotic terms off (V/B cancels A5a, A5b and the tree''s singular factors); target_over_born not on the
+      catalog parent (global to a run, tree pools have no Born). Earlier owners'' choices as in the previous hand-off.'
+    ruled_out: signedlog for the one-loop arms (refused by input_asym_factor); the shifted-pool catalog twins as the H2/H2.5/H5
+      bars; memmap for sign-head runs; up-front searches per arm; A2 beyond q qbar lines (open with Joaquin)
+    running: none (site sync jeanzay/lxplus was running at hand-off)
+    files: analysis/preproc_settle/cost_model.py, analysis/preproc_settle/score.py, tests/test_preproc_score.py, experiment.py
+      (asym_terms_off ~1307), wrappers.py (~1364), scripts/job_kit.sh, scripts/launch_kit_aft.sh (launcher pattern), recipes/catalog_v4_default25_train.yaml,
+      analysis/transfer/negative_pools_check.py
+    written: '2026-11-29T16:25:02+00:00'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
