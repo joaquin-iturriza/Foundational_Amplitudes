@@ -307,9 +307,11 @@ def fig_kin(R, ps, D=1000.0):
             models.append(dict(label=lab, edges=e, truth=np.histogram(x, e, weights=t)[0],
                                pred=np.histogram(x, e, weights=t * np.exp(v["r"].astype(float)))[0],
                                style=dict(color=getattr(ps.C, col))))
-        ps.true_pred_hist(ax, models, xlabel=r"$\sqrt{\hat s}$ [GeV]",
-                          ratio_label=r"$\frac{\rm pred}{\rm true}$" if k % 2 == 0 else None)
+        rax = ps.true_pred_hist(ax, models, xlabel=r"$\sqrt{\hat s}$ [GeV]",
+                                ratio_label=r"$\frac{\rm pred}{\rm true}$" if k % 2 == 0 else None)
         ax.set_xscale("log"); ax.set_yscale("log")
+        from matplotlib.ticker import NullFormatter
+        rax.xaxis.set_minor_formatter(NullFormatter())   # a decade-short range otherwise labels every minor tick
         ax.set_ylabel(r"$\sum|\mathcal{M}|^2$ per bin")
         ps.process_label(ax, TARGETS[tg])
     ps.legend(axs.ravel()[0], "lower left")
