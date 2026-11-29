@@ -60948,7 +60948,8 @@ entries:
     files: analysis/ft_edge/{cells,reread,readout}.py, analysis/ft_edge/data/{cells.json,readout.json,reread_*.npz}, analysis/ft_edge/figs/ft_edge_*.png,
       analysis/ft_edge/step2_design.sh, analysis/transfer/relmeasure_cells.json
     written: '2026-11-29T04:53:24+00:00'
-  step_waits: {}
+  step_waits:
+    '1': ccj_7834c828e166
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
