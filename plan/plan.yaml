@@ -60865,8 +60865,8 @@ entries:
       analysis/ft_edge/step2_design.sh, analysis/data_saving/data/nullparent_readout.json
     written: '2026-11-28T20:24:30+00:00'
   step_waits:
-    '1': 'the next owner: the design-reviewer''s FIX of step 1''s design (coverage gaps, noise band, outcome rule) and of
-      step 2''s, both recorded on the entry; hand-off written'
+    '1': 'the re-read CPU jobs: CC ccj_7834c828e166 (dsave), ccj_1d47725f2b37-successor (restart), ccj_dd5cb9451ccc (zng4g),
+      lxplus detach fte_restart_lxplus pid 3151813'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
