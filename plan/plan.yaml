@@ -56765,7 +56765,8 @@ entries:
     start: '2026-11-29T00:52:36+00:00'
     at: '2026-11-29T00:52:36+00:00'
   step_waits:
-    '3': detached jz_sync3 (site sync jeanzay), then the Jean Zay inventory job (UNSHIFT_MODE=inventory)
+    '3': '2026-11-30 Jean Zay: sync failing at the bundle fetch on its login node (6 failures 2026-11-29); then the Jean Zay
+      inventory job'
     '4': detached cc_free_rebuild (CC delete_debris mmap_shifted, then prebuild recipes/zz_unshift_rebuild.yaml and setup.sh
       --verify), its DONE event
     '5': '2026-11-30'
