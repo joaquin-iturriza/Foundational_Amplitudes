@@ -62069,6 +62069,15 @@ entries:
       no fix (one statistic per side); a per-process extrapolation written for it (375686e4c) was reverted (6689c8d5d). (3)
       Joint scorer: scripts/job_zng_zeroshot.sh ZNG_PARENT/ZNG_OUT/ZNG_PROCS + analysis/zng_uq/benchmark.py collect of runs/kit/zng_joint_*
       @987501f49 (repo reviewer passed, watermark 987501f49); smoke after design review.'
+  - at: '2026-11-29T19:04:43+00:00'
+    text: '2026-11-29T20:15: repo reviewer FIX on branch slim-het f166c4c5d (lock held, not merged): the lgatr 2.0 port subclasses
+      SlimSelfAttention/SlimBlock and inherits 2.0 defaults that differ from the lgatr 1.4.4 net of tab:arch (1,569,765 params):
+      vector gate sigmoid (1.4.4 one gelu), per-block norm1/norm2 with learned gains (1.4.4 one RMSNorm without gains), attention
+      linear_in bias False (1.4.4 True); at 52/104 x 8 blocks +2,496 gains, -4,992 biases. Fix (step 7): MuPBlock nonlinearity_v=None,
+      norm_elementwise_affine=False; MuPSelfAttention linear_in SlimLinear(bias=True, initialization=''small''); a test against
+      the lgatr 1.4.4 wheel (identical output after weight copy, at least equal param count); then re-check the same reviewer
+      (a61dcacef0f94779d). LLoCa paths, HETEROSC readout and muP scaling passed; nits: base_experiment.py 390-393 comment,
+      MuPBlock''s discarded stock attention, helper placement.'
   step_waits:
     '1': FA-ccin2p3-48469a0e FA-ccin2p3-454112e3 FA-ccin2p3-0e4b2de6 FA-ccin2p3-f1caf6b9 FA-ccin2p3-ebb65613 FA-ccin2p3-30134629
       FA-ccin2p3-6115bdb5 FA-ccin2p3-22802fb1
