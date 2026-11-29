@@ -228,6 +228,8 @@ def main():
     ap.add_argument("--time", default="", help="--hdr=--time= for every run submitted")
     ap.add_argument("--to", default="", help="the site site pick allotted: replaces each selected run's default site")
     ap.add_argument("--mem", default="", help="--hdr=--mem= (catalog runs on Slurm sites that take it: the smoke's MaxRSS with room)")
+    ap.add_argument("--suffix", default="", help="appended to each selected run's name and run dir (a smoke rerun: "
+                    "run.py refuses an existing run dir, and the failed one is kept)")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
     if a.cmd == "recipe":
@@ -245,6 +247,12 @@ def main():
         r["time"], r["mem"] = a.time, a.mem
         if a.to:
             r["site"] = a.to
+        if a.suffix:
+            assert re.fullmatch(r"_[a-z0-9]+", a.suffix), "--suffix: _<lower-case letters, digits>"
+            r["args"] = [x + a.suffix if x == "tag=" + r["name"] else x for x in r["args"]]
+            if "PRE_ARM" in r["env"]:
+                r["env"]["PRE_ARM"] += a.suffix
+            r["name"] += a.suffix
         submit(r, a.dry)
 
 
