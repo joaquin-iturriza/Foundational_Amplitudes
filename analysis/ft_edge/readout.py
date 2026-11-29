@@ -72,7 +72,8 @@ TARGETS = {"ee_uu": r"$e^+e^-\to u\bar u$", "epem_ttx": r"$e^+e^-\to t\bar t$", 
            "ee_uu_nlo": r"$e^+e^-\to u\bar u$, one loop", "ee_ttbar_nlo": r"$e^+e^-\to t\bar t$, one loop",
            "bbx_zz_nlo": r"$b\bar b\to ZZ$, one loop"}
 REG = {"top10_M2": r"10% largest $|\mathcal{M}|^2$", "singular10_ymin": r"10% smallest $y_{\min}$",
-       "rest": "the rest"}
+       "rest": "the rest", "bottom50_M2": r"50% smallest $|\mathcal{M}|^2$"}
+REGC = ("vermillion", "blue", "green", "purple")
 YR = r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
 ARM = {"ft": ("fine-tuned", "vermillion", "o"), "scr": ("from scratch", "blue", "s")}
 
@@ -244,7 +245,7 @@ def fig_dsave(T, ps):
                 ax.set_ylim(min(lo, 0.5), max(hi, 2))   # the equal-error line always in the frame
                 ax.set_ylabel("fine-tuned / from scratch")
             else:
-                for (reg, lab), col in zip(REG.items(), ("vermillion", "blue", "green")):
+                for (reg, lab), col in zip(REG.items(), REGC):
                     for arm, ls in (("ft", "-"), ("scr", "--")):
                         x = [D for D in Ds if arm in byD[D] and reg in byD[D][arm]]
                         ax.plot(x, [byD[D][arm][reg]["med_r"] for D in x], ls=ls, marker="o" if arm == "ft" else "s",
@@ -255,7 +256,7 @@ def fig_dsave(T, ps):
             ps.process_label(ax, TARGETS[tg])
         if kind == "regions":   # colour = region, line = arm: one legend, in the panel whose lower left is empty
             from matplotlib.lines import Line2D
-            h = [Line2D([], [], color=getattr(ps.C, c), label=l) for l, c in zip(REG.values(), ("vermillion", "blue", "green"))]
+            h = [Line2D([], [], color=getattr(ps.C, c), label=l) for l, c in zip(REG.values(), REGC)]
             h += [Line2D([], [], color="k", marker="o", label="fine-tuned"),
                   Line2D([], [], color="k", ls="--", marker="s", label="from scratch")]
             ps.legend(axs.ravel()[-1], "lower left", handles=h)
