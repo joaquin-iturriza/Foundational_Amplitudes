@@ -61489,3 +61489,6 @@ entries:
       (f44fad7af, zero_shot_parent --reshift-mass-scheme, set by job_extrap_copy.sh for v4_* arms) adds delta x Born x f back
       on corrected pools, the inverse of unshift (test_reshift_mass_scheme round trip exact). No data cut. WRITE-UP MUST SAY:
       these parents learned the shifted one-loop target.'
+  - at: '2026-11-29T07:23:27+00:00'
+    text: '2026-11-29: train reads resubmitted with the shifted target (data.reshift_mass_scheme, f44fad7af) at 169f231bee:
+      v4_trial1262 FA-ccin2p3-66cc1a76, v4_pid cdcfc76f, v4_qn 44c2c99f; collect 72a3ddd9 afterok on all three.'
