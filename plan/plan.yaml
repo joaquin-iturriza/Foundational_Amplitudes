@@ -52144,7 +52144,7 @@ entries:
     - FA-ccin2p3-c973be2e
     - FA-ccin2p3-cedaa6dd
     - FA-lxplus-35cf0097
-    commit: 70f53ff1b
+    commit: ba1b0e403
     paths:
     - analysis/critical_batch/cbs_read.py
     - analysis/critical_batch/data/FA-ccin2p3-225d38ea_noise_scale.json
