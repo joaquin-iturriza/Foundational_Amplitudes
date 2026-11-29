@@ -58183,7 +58183,7 @@ entries:
       - 'the ft smoke fails on the head map: extend _map_head_to_own_stats to per-dataset parent stats, smoke again'
   owner:
     agent: a24921a73e7279698
-    state: working
+    state: closed
     since: '2026-11-29T17:20:14.921000+00:00'
     state_at: '2026-11-29T17:20:14.921000+00:00'
   designs:
@@ -61357,31 +61357,40 @@ entries:
       FA-ccin2p3-a5a3aad2 FA-ccin2p3-0585e165 FA-ccin2p3-3040d9a8
     '2': FA-ccin2p3-454112e3
   handoff:
-    state: 'Closing near the context limit. Design revision 2026-11-29T18b PASSED (design-reviewer ae2847339bdb2b2b7 after
-      two FIXes: fine-tune lr_scale 0.1 + offshell own; job_kit protocol keys listed; placement by site pick). analysis/preproc_settle/launch.py
-      @6dc3828e9+ (later commits only add --allow-dirty and --disk-gb) generates 236 of the 288 runs (H5 42 and L-GATr-slim
-      10 not yet). 18 D395 smokes submitted on CC 2026-11-29 ~18:10 (all at ccecd8020c except kit_A2 4df8c9a8e5, kit_A4 608dff34f5;
-      same job code): KIT u ubar g A2 321aa225, A4 1c99062c, L1 79b94635, L3 3d3812c0; t tbar tree A1 049da3e1; t tbar V/B
-      ft A5c c7f4ff95, A6 path 261040ed; Z+ng n<=3 A3 a9691080, A6 c07f4b0c, n=1 A2 d7ee5315; whole in-memory catalog cell
-      50 steps at 64G: A0 0b879e5a, A1 9e7d026b, A3 61e65be0, A4 124dad47, A5a e6dbae42, A5b d9ee0992, A6 a2f836e4, L1 033724f8
-      (all FA-ccin2p3-). Steps 1 and 3 wait on them. Step 2 (H5 and L-GATr-slim launch paths) is READY now and needs an owner.
-      Jean Zay cannot be synced: the bundle stream to jean-zay via the relay lpnclaude03 times out (''server not responding'')
-      even at 300-commit chunks (I cut ~/.local/bin/site''s chunk from 1500 to 300 commits; backup in my scratchpad); JZ checkout
-      at 8fb002e (2026-10-15), stage ref 416ca49; site pick reports it DOWN; lxplus fits no 32G job now, so pick allots everything
-      to CC (26 GB free on /sps/lpnhe, SCRATCH on it).'
-    decisions: 'Joaquin''s: D623-D626, D633, D636, D637, D643, D645, D647, D648, D649/D650. Mine (re-justify): fine-tunes
-      built on the arm''s own parent config (job_kit A_ft) not the fair-NLO ftfix/scra2 configs (those carry fair-NLO''s architecture);
-      one fine-tune lr rule 0.1 x parent lr (sec:kit-heldout, sec:kit-fairnlo blow-ups at 1.0), offshell_stats own; t tbar
-      scratch controls on the u ubar g emis_matched base at 8500 steps; catalog via job_catalog_v3_short.sh PRE_ARM on the
-      1x w8 cell, recipe catalog_v4_default25_heldoutqqg_train.yaml (4 pools out); catalog on CC (JZ unsyncable), smokes at
-      64G; Z+ng on CC this round (pick: lxplus fits no 32G); arm keys as in the revision''s (4).'
-    ruled_out: the fair-NLO ftfix/scra2 config.yaml as fine-tune bases; lr_scale 1.0 for fine-tunes; Jean Zay until its sync
-      works
-    running: 18 smokes on CC (ids in state)
-    files: analysis/preproc_settle/launch.py, scripts/job_kit.sh (KIT_EXTRA_DS), scripts/job_catalog_v3_short.sh (PRE_ARM/PRE_SMOKE),
-      recipes/catalog_v4_default25_heldoutqqg_train.yaml, analysis/preproc_settle/cost_model.py, ~/.local/bin/site (chunk
-      300)
-    written: '2026-11-29T17:08:46+00:00'
+    state: 'Closing near the context limit (2026-11-29 ~19:15 CET). Smokes: KIT L1 (FA-ccin2p3-a216718f) and t tbar tree (-f2b74547)
+      reruns clean (the first failures were a node shm Bus error on ccwgslurm0106); Z+ng n<=3 A3/A6 reruns (-066b1a3b, -4834e68a)
+      clean through training and sigma stage. Fixes: launch.py 2ae04da19 turns data.target_physics_orders off with the factor
+      (A0, A3, L3; the catalog and Z+ng bases set both, experiment.py asserts); job_kit.sh 85ad525f0 skips tools/kit_predict.py
+      on joint runs (KIT_EXTRA_DS): kit_predict/rebuild rebuild one process and init_data loads every process of every role,
+      so the joint Z+ng parents'' per-n and n=k+1 reads need an eval-only scorer (step 5, not written); launch.py --suffix
+      for smoke reruns. Catalog: the whole in-memory cell OOMs at 64G (all 8 smokes killed ~18:35 after the load, at the propagator
+      masks); reruns at 128G (the most a CC GPU job fits; 8 fit at once) FA-ccin2p3-48469a0e a0, -454112e3 a1, -0e4b2de6 a3,
+      -f1caf6b9 a4, -ebb65613 a5a, -30134629 a5b, -6115bdb5 a6, -22802fb1 l1 (step 1): if 128G also OOMs, the in-memory design
+      does not fit CC and the memmap path must take the sign head (data_mmap.py 935) plus a ~20.7 GB cache against 25 GB free
+      on /sps/lpnhe: that is a design revision. Submitted parents (code @85ad525f0..d37e4aa7e, launch.py at those commits):
+      42 KIT/ladder/t tbar on CC (step 4, --time 01:15:00, target 1.5 h), 26 Z+ng joint parents (25 CC + FA-lxplus-17b76b81
+      pre_zng1_A0; --time 07:00:00; target 10 h; step 5). H5 launch path written (scripts/job_pre_h5.sh, launch.py 42 runs
+      + smoke_h5_a5c from the a1_r2 catalog smoke) but NOT design-reviewed: it fixes D_ft per class (28 H5 classes x D_ft),
+      50 epochs at the parent''s batch 16384 (86 / 855 steps), data.eval_subsample 2000 (the zero-shot reads'' count; the
+      cell''s config has 200), A6 on H5 = V/B + iden off + propagators off from the A6 parent; record these as a revision
+      and pass review before its smoke. Z+ng fine-tune smoke from a joint parent FA-ccin2p3-3040d9a8 (base_experiment._map_head_to_own_stats
+      asserts one target standardization per side; the joint parents standardize per n, so expect it to fail). L-GATr-slim
+      path READY, not started: the slim wrapper has no HETEROSC (out_s_channels 1, no sigma pooling), experiment''s out_shape
+      lookup (out_shape or out_channels), _freeze_all_but_sigma_head and _map_head_to_own_stats use LLoCa''s net.net.linear_out;
+      the Z+ng base b988a809 is LLoCa with the llm4lhc diagram encoder (1,775,829 params); slim needs a base config with its
+      model block (pretrain25_slim''s 52/104 channels matched ~1.57M) and HETEROSC support, in a worktree with tests. Budget:
+      site item est 224 GPU-h set (D648).,'
+    decisions: 'Joaquin''s: D623-D626, D633, D636, D637, D643, D645, D647, D648, D649/D650. Mine (re-justify): orders off
+      with the factor on A0/A3/L3 (the code refuses orders without the factor; KIT bases already off); catalog at 128G (CC''s
+      ceiling now); joint Z+ng parents not scored in-job; H5 D_ft per class and eval_subsample 2000 (catalog_ft.py convention);
+      A6 on H5 = V/B with iden and propagators off (as A5c, differs only in its parent); Z+ng split 25 CC + 1 lxplus by site
+      pick; previous owner''s choices as in the earlier hand-off.'
+    ruled_out: 'kit_predict/rebuild joint scoring by swapping one process''s test pool (init_data loads every process of every
+      role: KeyError); 64G for the whole in-memory catalog cell'
+    running: 42 KIT/t tbar parents and 26 Z+ng parents (steps 4, 5), 8 catalog smokes at 128G (step 1), Z+ng ft smoke FA-ccin2p3-3040d9a8
+    files: analysis/preproc_settle/launch.py, scripts/job_pre_h5.sh, scripts/job_kit.sh, scripts/job_catalog_v3_short.sh,
+      tools/kit_predict.py, base_experiment.py (_map_head_to_own_stats), wrappers.py (slim), data_mmap.py 935
+    written: '2026-11-29T18:08:50+00:00'
   targets:
   - batch: smokes
     wall_h: 1.0
