@@ -20,7 +20,7 @@ DATA, FIGS = os.path.join(HERE, "data"), os.path.join(HERE, "figs")
 from neighbour_pools import PAIRS  # noqa: E402
 
 ARM_NAMES = {"DlessIn": "diagrams", "DlessInNoDiag": "no diagrams", "DlessInOrd": "diagrams + orders",
-             "DlessInOrd_notop": "no top trained", "v4_trial1262": "catalog v4 best",
+             "DlessInOrd_notop": "no top trained", "v4_trial1262": "best catalog run",
              "v4_pid": "particle IDs", "v4_qn": "quantum numbers"}
 TEX = {"dc_gg_ttxh": r"$gg\to t\bar tH$", "dc_gg_ttxz": r"$gg\to t\bar tZ$", "dc_gg_ttxa": r"$gg\to t\bar t\gamma$",
        "dc_gg_gttx": r"$gg\to t\bar tg$", "v4_gg_httx": r"$gg\to t\bar tH$ (v4)", "v4_uux_wpwm": r"$u\bar u\to W^+W^-$",
@@ -160,7 +160,7 @@ def figures(res, g):
                 if r[kN] is not None:
                     ax.plot([x], [r[kN]], "_", ms=9, color=COL[a])
         ax.set_yscale("log"); ax.set_xticks(range(len(keys)))
-        ax.set_xticklabels([TEX.get(k.split("_at_")[1], k) + " / " + TEX.get(k.split("_at_")[0], k.split("_at_")[0])
+        ax.set_xticklabels([TEX.get(k.split("_at_")[1], k) + " vs " + TEX.get(k.split("_at_")[0], k.split("_at_")[0])
                             for k in keys], rotation=30, ha="right")
         ax.set_ylabel(ylab)
     gc = "0.6"     # the marker-kind entries, apart from every arm's colour
