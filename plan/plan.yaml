@@ -61348,6 +61348,11 @@ entries:
       FA-ccin2p3-ba377172 FA-ccin2p3-bcab353c FA-ccin2p3-bda88f38 FA-ccin2p3-bdd2472a FA-ccin2p3-c27ea127 FA-ccin2p3-c5c1df43
       FA-ccin2p3-da7cf20c FA-ccin2p3-dfb82d93 FA-ccin2p3-e00f3b03 FA-ccin2p3-e0315fa5 FA-ccin2p3-e5b06980 FA-ccin2p3-e5dfb1e4
       FA-ccin2p3-e9a7f821 FA-ccin2p3-ec1b9bea FA-ccin2p3-f40bd714 FA-ccin2p3-f7540b98 FA-ccin2p3-fdb79617 FA-ccin2p3-fe74eed5 '
+    '5': FA-lxplus-17b76b81 FA-ccin2p3-03f70734 FA-ccin2p3-0481ed4f FA-ccin2p3-0812f1f6 FA-ccin2p3-1374c941 FA-ccin2p3-18878edf
+      FA-ccin2p3-22df4e1f FA-ccin2p3-23e0954a FA-ccin2p3-397c2af8 FA-ccin2p3-3edc84a8 FA-ccin2p3-6681c74d FA-ccin2p3-6ada314a
+      FA-ccin2p3-838d8ea7 FA-ccin2p3-85926e8e FA-ccin2p3-912bb965 FA-ccin2p3-96c4b7f7 FA-ccin2p3-9eb91821 FA-ccin2p3-b7af57b6
+      FA-ccin2p3-bff38fcf FA-ccin2p3-c93701b0 FA-ccin2p3-d9db9270 FA-ccin2p3-e967f076 FA-ccin2p3-ea0cf94c FA-ccin2p3-eb2a77eb
+      FA-ccin2p3-ebe93bb2 FA-ccin2p3-f6f24d19  FA-ccin2p3-3040d9a8
   handoff:
     state: 'Closing near the context limit. Design revision 2026-11-29T18b PASSED (design-reviewer ae2847339bdb2b2b7 after
       two FIXes: fine-tune lr_scale 0.1 + offshell own; job_kit protocol keys listed; placement by site pick). analysis/preproc_settle/launch.py
