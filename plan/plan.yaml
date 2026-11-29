@@ -62078,6 +62078,14 @@ entries:
       the lgatr 1.4.4 wheel (identical output after weight copy, at least equal param count); then re-check the same reviewer
       (a61dcacef0f94779d). LLoCa paths, HETEROSC readout and muP scaling passed; nits: base_experiment.py 390-393 comment,
       MuPBlock''s discarded stock attention, helper placement.'
+  - at: '2026-11-29T19:36:04+00:00'
+    text: '2026-11-29T20:45: (1) E10376 overrun: Jean Zay sync failed twice (bundle fetch timeout 120 s), so nothing went
+      there; site pick allotted lxplus 9 of 42 KIT/tt and 2 of 7 Z+ng: 10 moved to lxplus (pre_tt_* x6, pre_A0_n1000000 uug/uugg,
+      pre_zng1_A3/A4; FA-lxplus-2ebd719e df0bfbfe fef60261 c57bc57b c37a9933 50688851 f1321326 d2cdbe35 b4cea50e 4e5dd049)
+      after site copy of the KIT emis_matched base runs; CC copies cancelled while PENDING; 39 stay on CC. (2) slim-het FIX
+      done at 2a0766742: besides the reviewer''s three items, 2.0''s GLU vector gate has a 0.5 factor and its gelu is the
+      tanh form; both brought to 1.4.4; test against the 1.4.4 wheel: outputs equal to 1e-10, net params 1,569,413 both at
+      the Z+ng base config; re-check sent to the same reviewer.'
   step_waits:
     '1': FA-ccin2p3-48469a0e FA-ccin2p3-454112e3 FA-ccin2p3-0e4b2de6 FA-ccin2p3-f1caf6b9 FA-ccin2p3-ebb65613 FA-ccin2p3-30134629
       FA-ccin2p3-6115bdb5 FA-ccin2p3-22802fb1
