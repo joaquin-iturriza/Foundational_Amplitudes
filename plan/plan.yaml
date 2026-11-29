@@ -61927,3 +61927,8 @@ entries:
       root data_stats.json (written once at the first segment; config.yaml is rewritten on resume and could hide an overlap);
       test covers a resumed parent. Reviewer a26fe69ae51ba1e45 asked to re-check. In-flight reads unaffected (parents trained
       2026-11-04 and 2026-11-12).'
+  - at: '2026-11-29T09:44:44+00:00'
+    text: '2026-11-29: v4 train reads: trial 1262 FA-ccin2p3-66cc1a76 COMPLETED in 1h48 (build 10 min, forward 94 min, 230,600
+      events). v4_pid cdcfc76f and v4_qn 44c2c99f were cut by the 2 h limit while still running: per event, the forward is
+      0.93x (pid) and 1.5x (qn) trial 1262''s in the pairs jobs. The 1 h target, set from the Daniel dry run, was 1.8x short
+      for v4. New target 2.5 h, limit 4 h. Resubmitted pid bcd63b54 and qn e350d994; collect 02578169.'
