@@ -21763,9 +21763,9 @@ entries:
     - 3
   owner:
     agent: a237615c421bbf029
-    state: working
+    state: stopped
     since: '2026-11-10T01:09:45+00:00'
-    state_at: '2026-11-29T03:52:23.829000+00:00'
+    state_at: '2026-11-29T03:56:26.618000+00:00'
     context: 271710
     context_at: '2026-11-29T03:58:20+00:00'
   findings:
@@ -57382,9 +57382,9 @@ entries:
         adoption'
   owner:
     agent: ab83a21a63fdf668c
-    state: stopped
+    state: working
     since: '2026-11-29T02:51:08.328000+00:00'
-    state_at: '2026-11-29T03:15:39.025000+00:00'
+    state_at: '2026-11-29T03:58:08.646000+00:00'
     context: 246355
     context_at: '2026-11-29T03:26:22+00:00'
   designs:
