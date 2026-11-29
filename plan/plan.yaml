@@ -56900,6 +56900,8 @@ entries:
   next:
     3: 'Ladder step 1 on the two chosen points of the W-pole and EW-Sudakov probes at D=10^1,10^1.5,10^2.5,10^3,10^3.5 (9
       cells, checkpoints pruned): rerun them (scripts/job_rerun_trial.sh, GPU) once D623 allows GPU jobs'
+    4: 'Narrow the transfer question, per the meeting''s call, to transfer to loops, to extra legs and in phase space: design
+      that study once Joaquin chooses'
   done_when: null
   notes_ref: null
   match: trrel_*
@@ -57073,6 +57075,11 @@ entries:
       if:
       - 'rerun reproduces the recorded MSE: evaluate and add'
       - 'it does not: list apart'
+    4:
+      feeds: 'D627 and the meeting''s call: the transfer question after an inconclusive relative read'
+      if:
+      - 'Joaquin chooses: design it with the design reviewer, within the budget'
+      - 'Joaquin drops it: close the entry after step 3'
   targets:
   - batch: relm_cpu_eval
     wall_h: 1.0
