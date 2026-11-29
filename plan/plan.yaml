@@ -52099,6 +52099,13 @@ entries:
       the result ~10x, the Z+4g fine-tune at batch 128 vs 2048 (ft_edge / finetune_mechanism runs, par:cbs_horizon): does
       it predict the small batch? (design + review first). NO: plan dead-end --next with the next attempt designed in that
       turn.'
+    6: 'Cheap per-setting batch, next attempt (Joaquin 2026-11-28: ''a reliable, cheap way to get it when we need it''): a
+      pilot batch scan of one run per batch at the setting''s own tuned hyperparameters (no search per batch: 5 runs against
+      the scan''s 40). On existing data it gives B_crit 3060/5435/16016 at the tuned hp1333 against 2500/4420/6690 (cbs_read.py
+      --fixed-hp 571092000), and the Z+4g 128-vs-2048 gain shows in single untuned runs (ft_single_run.json: Muon 4.53, Adam
+      10.8, Fn 1.53). Design (plan design + design-reviewer) its reliability check: hp1333 at the 5 scan batches with seeds
+      43 and 44 (seed 42 is the scan''s trial), the spread of the pilot''s B_crit against the factor-2 bar; on PASS run it
+      and read with cbs_read.py --fixed-hp'
   done_when: for l in sec:noisescale par:cbs_scan par:cbs_regimes par:cbs_update par:cbs_horizon; do grep -q "label{$l}" docs/results.tex
     || exit 1; done && test -s analysis/critical_batch/data/ft_bcrit_ep50.json && test -s analysis/critical_batch/figs/ft_ep50.pdf
   notes_ref: par:cbs_horizon
@@ -53704,6 +53711,13 @@ entries:
       if:
       - 'YES: design and run the Z+4g 128-vs-2048 validation of the measure'
       - 'NO: dead end recorded, next attempt at a cheap per-setting measure designed that turn'
+    6:
+      feeds: the per-setting batch protocol (D623; Joaquin 2026-11-28)
+      if:
+      - 'the pilot''s B_crit within 2x of the tuned scan at every seed and target: protocol = the 5-run pilot at the setting''s
+        tuned hp'
+      - 'outside 2x at some seed: protocol = the pilot with its measured spread stated, or the scan where the spread exceeds
+        it; reported with the cost of each'
 - id: cc_disk
   title: What uses disk on CC and what can be deleted
   question: 'What is using the disk on CC (checkout runs/sweeps, datasets, memmap caches, scratch, MG5 work dirs), against
