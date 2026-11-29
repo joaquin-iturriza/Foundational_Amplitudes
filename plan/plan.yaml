@@ -60951,9 +60951,7 @@ entries:
     files: analysis/ft_edge/{cells,reread,readout}.py, analysis/ft_edge/data/{readout.json,reread_*.npz}, analysis/ft_edge/figs/ft_edge_*.png,
       analysis/ft_edge/step2_design.sh, analysis/data_saving/data/nullparent_readout.json
     written: '2026-11-28T20:24:30+00:00'
-  step_waits:
-    '1': 2026-11-29T04:48 the CC CPU job 65093717 (ccj_7834c828e166, reread.py dsave with the one-loop linear fit) ends; then
-      collect, readout --figs, design-reviewer on the 2026-11-29 step-1 design
+  step_waits: {}
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
