@@ -124,10 +124,21 @@ def one(rd, split):
             born = c[:-len(".npy")] + ".born.npy"
             B = np.load(born)[row].astype(np.float64) if os.path.exists(born) else None
             one_ = np.ones_like(col)
+            p_in = rows[:, :8].astype(np.float64).reshape(-1, 2, 4).sum(1)
+            ls = np.log(p_in[:, 0] ** 2 - (p_in[:, 1:] ** 2).sum(1))   # ln s of the incoming pair, as unshift_pools
+            # alpha_s(sqrt s) as unshift_pools._factor takes it (a pool with the alpha_s/2pi prefactor)
+            rj = c + ".recipe.json"
+            amz = float(json.load(open(rj)).get("alphas_mz", 0.118)) if os.path.exists(rj) else 0.118
+            from mg5_pipeline_final import compute_alphas
+            f = compute_alphas(np.exp(ls / 2), alphas_mz=amz)
             # the saved truth as a linear function of the stored column: a constant multiple of |M|^2 or of |M|^2/Born,
-            # plus a multiple of the Born (of 1 for the ratio) where the pool's finite part was rewritten after the run
-            # trained (the one-loop unshift of plan entry ladder_data_check: stored - delta * Born)
-            fits = [("col", [col])] + ([("col, born", [col, B]), ("col/born", [col / B]), ("col/born, 1", [col / B, one_])]
+            # plus the shift the pool's finite part lost after the run trained (tools/unshift_pools.py, plan entry
+            # ladder_data_check: stored - C_F(3 ln(s/m^2) + 5) x Born [x alpha_s/2pi], so Born x (1, ln s) [x alpha_s])
+            fits = [("col", [col])] + ([("col, born", [col, B]), ("col/born", [col / B]), ("col/born, 1", [col / B, one_]),
+                                        ("col, born, born ln s", [col, B, B * ls]),
+                                        ("col/born, 1, ln s", [col / B, one_, ls]),
+                                        ("col, born as, born as ln s", [col, B * f, B * f * ls]),
+                                        ("col/born, as, as ln s", [col / B, f, f * ls])]
                                        if B is not None else [])
             for how, cols in fits:
                 X = np.stack(cols, 1)
