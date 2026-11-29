@@ -57099,6 +57099,19 @@ entries:
     text: '2026-11-29: alpha_s restore done on CC: restore 4 (write_own_alphas over every recipes/catalog_v4_*.yaml and catalog_loop_*.yaml)
       then recount ccj_5bf483a61f8c: 0 catalog_v4 _nlo pools without .alphas.npy (DATA_DIR and the train cache), check_site_data
       on catalog_v4_train.yaml clean (1153 processes, pools prebuilt, sidecars present).'
+  - at: '2026-11-29T07:04:53+00:00'
+    text: '2026-11-29: negatives after D111 (analysis/transfer/negative_pools_check.py at ac817a986, CC job ccj_343a259b6867):
+      of 419 corrected CC one-loop pools (5343400 rows), 324 hold |M|^2 <= 0 events, 1690243 in all (median share per pool
+      0.36, 34 pools entirely <= 0, 144 over half); before the correction the same pools held 355158. Every one of the 29888
+      <= 0 rows among the 200-row checks equals MadLoop''s own re-evaluation (no shift) to 6.2e-8 at worst (1e-14 typical),
+      MadLoop''s c0 is negative on those rows, the Born is positive on every row: the sign is MadLoop''s finite part c0 (mu_R^2
+      = s), not a correction bug. The old shift used the first massive final of any kind (m_tau 1.777, m_Z 91.188, m_H 125)
+      and pushed many pools positive. extrap_explain''s three: v4_bbx_tapvtwm_nlo 1647/5000 val <= 0 (0 before; c0 5/50/95%
+      -11.9/2.1/7.4), v4_ddx_tapvtwm_nlo 149/5000 (0 before; 0.6/4.4/9.7), v4_bbx_epemz_nlo 42/5000 (0 before; 1.6/4.9/10.0).
+      Reference: the never-shifted one-loop pools of catalog_loop_signed.yaml (D93) change sign too (val negative fraction
+      up to 1.0, analysis/catalog_daniel/data/catalog_loop_signed_negfrac.json); the script''s catalog_v3 reference found
+      only 1 v3 val pool on CC (0 <= 0), too few to count. Parents trained before the correction carry a frozen ''log'' for
+      these pools and learned (c0+delta)Born, a different target.'
   handoff:
     state: 'D111 on every one-loop pool. CC: corrected, and the non-reproducing pools rebuilt with the fixed generator (zz_unshift_rebuild*.yaml;
       check_site_data passed before the alpha_s check existed). lxplus: all 16 parts done (610 records: 592 corrected, 16
