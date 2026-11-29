@@ -58891,6 +58891,15 @@ entries:
       cache (default25''s 522bb4e8 is read by open entries): layout CC KIT+t tbar 192 runs 9.7/15 GB, lxplus Z+ng 269 runs
       15/21.6 GB, Jean Zay catalog cell + its fine-tunes 141 runs ~10,500/32,139 inodes after site copy of the cell''s pools;
       ~28 h wall (estimate, widths assumed).'
+  - at: '2026-11-29T03:12:54+00:00'
+    text: '2026-11-29 one-seed redesign (D645, D647), design PASS 2026-11-29T03:1x: every target and setting kept, one seed,
+      working-point horizons (KIT 1831 steps; Z+ng Suprio''s protocol <=2e5 with early stopping, the only horizon passing
+      the curve test at n=3,4), 7 reused cells (KIT A0 trials 1918/0798, A1 hpo_emis_matched x2, A3 hpo_asym_cont x2, Z+ng
+      n<=1 A1 FA-ccin2p3-b988a809); 285 new runs, 221 GPU-h, ~9 h wall at 37 GPUs (cost_model.py @12307ebe8 ''ONE-SEED design'');
+      conditional 8-trial searches 4-59 GPU-h per losing cell. Seed spreads of median |ln ratio| (tools/kit_zoom.py spread
+      @8efa79653, kit_zoom_spread.json @a19fcdd98; clean D539 u ubar g seeds 1e5): core 1.18/1.23, bulk 1.19/1.22, deepest
+      strata 1.09-4.24; catalog two-seed H2 1.17, H2.5 1.16, H5 1.24; Z+ng 1.51 (val MSE only). Curve test at KIT 1831 steps:
+      emission scales fail (separation 33.9/58.9), factor on u ubar g g fails (4.1), plain and factor on u ubar g pass.'
   step_waits:
     '2': critical_batch's finalized protocol (D623), then the design's re-review with the smokes' measured times
   handoff:
