@@ -47,6 +47,12 @@ def test_born_of_pool():
         np.save(pool[:-4] + ".born.npy", np.array([1.0, 0.0, 4.0, 8.0]))
         with pytest.raises(AssertionError):
             AmplitudeExperiment._born_of_pool(pool, 4)
+        with pytest.raises(AssertionError):          # a partly zero Born is no loop-induced pool
+            AmplitudeExperiment._born_of_pool(pool, 4, loop_induced_ok=True)
+        np.save(pool[:-4] + ".born.npy", np.zeros(4))   # loop-induced: no Born, the target stays |M|^2
+        with pytest.raises(AssertionError):
+            AmplitudeExperiment._born_of_pool(pool, 4)
+        assert np.all(AmplitudeExperiment._born_of_pool(pool, 4, loop_induced_ok=True) == 1)
         np.save(pool[:-4] + ".born.npy", np.array([1.0, 2.0, 4.0, 8.0]))
         np.save(pool, np.ones((4, 21)))              # the pool regenerated under the surviving sidecar
         with pytest.raises(AssertionError):

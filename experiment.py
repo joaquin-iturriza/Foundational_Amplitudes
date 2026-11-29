@@ -1843,7 +1843,8 @@ class AmplitudeExperiment(BaseExperiment):
                     # protocol's V/B baseline): the Born is MadLoop's |M0|^2 on the same row, kept as the row-aligned
                     # sidecar <pool>.born.npy (tools/nlo_virtual_pipeline.born_path). Every relative error (log-space MSE,
                     # |pred/true - 1|) of V/B is that of the recombined V = (V/B) B, B being exact.
-                    amplitudes = amplitudes / self._born_of_pool(paths[role][name], amplitudes.shape[0])
+                    amplitudes = amplitudes / self._born_of_pool(paths[role][name], amplitudes.shape[0],
+                                                                 loop_induced_ok=True)
                 if bool(self.cfg.data.get("target_times_beta", False)):
                     # kit_benchmark step 6 (Coulomb rise, target side): the one-loop virtual times the top pair's beta,
                     # which removes its exact O(alpha_s) Coulomb term's 1/beta (V/B -> C_F alpha_s pi / (2 beta) at
@@ -3076,13 +3077,17 @@ class AmplitudeExperiment(BaseExperiment):
         return amplitudes + add.reshape(-1, 1)
 
     @staticmethod
-    def _born_of_pool(pool, n):
+    def _born_of_pool(pool, n, loop_induced_ok=False):
         """The first n rows of a one-loop pool's Born sidecar, (n, 1), checked positive and computed on this pool
         (data.target_over_born). The sidecar's name is tools/nlo_virtual_pipeline.born_path's, not imported: that module
-        loads the MadGraph pipeline."""
+        loads the MadGraph pipeline. loop_induced_ok: a loop-induced pool (its sidecar all 0, born_path: no Born) gets
+        ones, so its target stays |M_1|^2 itself (no Born to divide out)."""
         bp = pool[:-len(".npy")] + ".born.npy" if pool.endswith(".npy") else pool + ".born.npy"
         assert os.path.exists(bp), (f"data.target_over_born: no Born sidecar {bp} "
                                     f"(tools/nlo_virtual_pipeline.py <process> --born-of <pool> writes it)")
+        if loop_induced_ok and not np.any(np.load(bp, mmap_mode="r")[:n]):
+            LOGGER.info(f"data.target_over_born: {pool} is loop-induced (Born sidecar all 0): its target stays |M|^2")
+            return np.ones((n, 1))
         # the sidecar's record of the pool it was computed on (tools/nlo_virtual_pipeline.born_of_pool), so a pool
         # regenerated under a surviving sidecar is refused instead of pairing one event's V with another's Born
         assert os.path.exists(bp + ".json"), f"data.target_over_born: {bp} has no identity record {bp}.json"
