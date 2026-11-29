@@ -63055,10 +63055,13 @@ entries:
   evidence:
     runs:
     - FA-ccin2p3-41e98a01
-    commit: 51977eb7a
+    - FA-ccin2p3-6c67b9f0
+    commit: 297dec0b8
     paths:
     - analysis/extrap_explain/copy_collect.py
     - analysis/extrap_explain/copy_test.py
+    - analysis/extrap_explain/data/copy_test.json
+    - analysis/extrap_explain/figs/copy_shape_errors.png
     - analysis/extrap_explain/neighbour_pools.py
     - scripts/job_extrap_copy.sh
   dead_ends: []
