@@ -22,5 +22,30 @@
   },
   "smoke": true,
   "label": "pre|pre|2048|s43|smoke"
+ },
+ "FA-ccin2p3-8bd5c5e7": {
+  "kind": "zng",
+  "arm": "Fn",
+  "B": 512,
+  "seed": 43,
+  "config": "sweep/sweep_config_cbs_pilot_zng_Fn.yaml",
+  "hp_idx": 94300512,
+  "t_steps": 100,
+  "time": "00:30:00",
+  "mem": "32G",
+  "cpus": 4,
+  "hp": {
+   "training.lr": 0.001023803099576448,
+   "training.muon_weight_decay": 0.02533428683164765,
+   "training.regularization_lambda": 2.6324894832334873e-08,
+   "training.cosanneal_warmup_frac": 0.18011912424117327,
+   "training.cosanneal_eta_min": 6.143703832962611e-10,
+   "ema": "false",
+   "training.ema_decay": 0.9902454935722053,
+   "training.batchsize": 512,
+   "seed": 43
+  },
+  "smoke": true,
+  "label": "zng|Fn|512|s43|smoke"
  }
 }
