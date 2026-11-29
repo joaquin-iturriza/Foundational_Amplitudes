@@ -52108,14 +52108,18 @@ entries:
     - FA-ccin2p3-225d38ea
     - FA-ccin2p3-3e856594
     - FA-ccin2p3-6721d3c2
+    - FA-ccin2p3-c973be2e
     - FA-ccin2p3-cedaa6dd
     - FA-lxplus-35cf0097
-    commit: eca9a22c6
+    commit: 0999d2696
     paths:
     - analysis/critical_batch/cbs_read.py
     - analysis/critical_batch/data/FA-ccin2p3-225d38ea_noise_scale.json
+    - analysis/critical_batch/data/cbs_fixed_hp.json
     - analysis/critical_batch/data/cbs_readout.json
     - analysis/critical_batch/data/cbs_state.json
+    - analysis/critical_batch/data/ft_single_run.json
+    - analysis/critical_batch/data/pretrain_precond.json
     - analysis/critical_batch/data/pretrain_update_bdl.json
     - analysis/critical_batch/data/zng4g_update_bdl.json
     - analysis/critical_batch/dl_read.py
