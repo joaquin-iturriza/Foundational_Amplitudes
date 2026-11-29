@@ -58042,6 +58042,11 @@ entries:
       pass (job_kit.sh no longer scores KIT_EXTRA_DS runs: kit_predict rebuilds one process and init_data loads every process
       of every role); then the Z+ng fine-tunes of the ft wave, after smoke FA-ccin2p3-3040d9a8 (a fine-tune from a per-n-standardized
       joint parent: _map_head_to_own_stats asserts one target standardization per side)'
+    6: 'Read the joint Z+ng scorer smoke FA-lxplus-42c1645f (scripts/job_zng_zeroshot.sh on the n<=3 A3 smoke model, 4 probes
+      x 1e6 Zenodo test events, lxplus; design rev 19d PASS): ZERO_SHOT lines per n, parent_stats shared, npz written, wall
+      time; then on each Z+ng parent''s RUN_DONE submit its scorer job (ZNG_PARENT=<run>/sigma_stage, ZNG_OUT=runs/kit/zng_joint_<run
+      name>_n1000000, ZNG_PROCS n=1..k+1; b988a809 too) where site pick allots (site copy the parent if it lives elsewhere),
+      collect with analysis/zng_uq/benchmark.py collect, then delete the npz with tools/delete_debris.py --manifest'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -58182,6 +58187,11 @@ entries:
       if:
       - 'parents clean and the ft smoke passes: submit the Z+ng ft/scratch (108 runs)'
       - 'the ft smoke fails on the head map: extend _map_head_to_own_stats to per-dataset parent stats, smoke again'
+    6:
+      feeds: 'the legs axis: Z+ng per n and n=k+1 zero-shot, raw and affine-mapped'
+      if:
+      - 'smoke clean: scorer jobs per parent on its RUN_DONE'
+      - 'smoke broke: read the log, fix the scorer path, re-smoke'
   owner:
     agent: ac5bac3d79cdb598d
     state: working
