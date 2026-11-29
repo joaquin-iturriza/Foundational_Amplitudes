@@ -373,5 +373,8 @@ ps.save(fig, os.path.join(FIG, "relm_new"))
 # gain and its range over cells; the ladder's inconclusive count
 CL = {n.replace(" ", "_"): {"v": r["verdict"], "g": r["geomean_gain"], "lo": min(r["gains"], default=None),
                             "hi": max(r["gains"], default=None)} for n, r in OUT["probes"].items()}
+CL["skip_noeval"] = sum(w == "no evaluation" for _, w in SKIPPED)
+CL["skip_mse_cells"] = sum(w.startswith("rebuilt") and not str(c).startswith("seed") for c, w in SKIPPED)
+CL["skip_mse_seed"] = sum(w.startswith("rebuilt") and str(c).startswith("seed") for c, w in SKIPPED)
 CL["ladder_inconclusive"] = sum(OUT["probes"][f"{p} fine-tune"]["verdict"] == "inconclusive" for p in P12)
 print(json.dumps(CL))
