@@ -60948,3 +60948,9 @@ entries:
       these are dropped from the read of training-process means, and named. They still count among the candidate neighbours,
       since they are in training, but their mean is not read. Tested on one job first: FA-ccin2p3-6d4e1ade (train v4_trial1262);
       v4_pid and v4_qn train and collect go after it. Collect FA-ccin2p3-6ed6dbb9 cancelled (dependency never satisfied).'
+  - at: '2026-11-29T03:47:00+00:00'
+    text: 'FA-ccin2p3-6d4e1ade: the training-process read of catalog_v4 cannot drop processes. Without v4_ds_cdwm_nlo and
+      v4_ud_ddwp_nlo (no .alphas.npy; 3 of the 5 had theirs back by then), the build refused: ''frozen amp_trafos_pp has 1153
+      entries for 1151 datasets'', because the parent''s per-dataset preprocessing needs the whole training list. The v4 train
+      reads (v4_trial1262, v4_pid, v4_qn) and collect therefore wait for ladder_data_check''s restore of the 46 catalog_v4
+      _nlo val alpha_s files (ae73eeadb), then are resubmitted unchanged at 7f5135d98 (its filter then keeps all 1153).'
