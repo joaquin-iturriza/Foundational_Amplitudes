@@ -62478,7 +62478,7 @@ entries:
       GPU job
     '4': 'D623: critical_batch''s finalized protocol before any GPU job'
     '3': step 1's collect (CPU path reproduction)
-    '1': detached check_at5 (CPU job slurm 65112095), then v4 pairs reruns
+    '1': FA-ccin2p3-6c67b9f0
   targets:
   - batch: smoke
     wall_h: 1.0
