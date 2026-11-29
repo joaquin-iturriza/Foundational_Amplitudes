@@ -14,7 +14,7 @@ Amplitude column stored (matches the existing *_nlo_virt_e4.npy semantics):
     virt_e4 = c0 * born_MG   (pools before the D111 fix: (c0 + mass_scheme_shift) * born_MG)
             = finite_MG / (alpha_s/2pi)
 i.e. the absolute one-loop finite part (NO alpha_s prefactor), MadGraph couplings,
-MadLoop's own finite part, no mass-scheme shift on any leg (D111) once branch unshift_switch lands; until then scheme_shift_mass.
+MadLoop's own finite part, no mass-scheme shift on any leg (D111; stored_shift_mass for older pools).
 
 Reuses mg5_pipeline_final for: RAMBO sampler, alpha_s, MG5_BIN/WORK_DIR.
 CPU-only (login-node safe). Build is a one-time cost per process.
@@ -536,11 +536,10 @@ def pole_certify(process, n=100, seed=7):
 
 
 def scheme_shift_mass(cfg):
-    """The mass m of the mass-scheme shift C_F(3 ln(s/m^2) + 5) that virt_evaluator adds to c0. Still the stored rule:
-    it turns to 0 for every entry (D111 on every pool) together with mass_shift=none in the recipes, on branch
-    unshift_switch, merged when the stored pools are corrected (tools/unshift_pools.py, plan ladder_data_check) and no
-    running job reads them, so no pool of one convention ever carries the other's recipe_id."""
-    return stored_shift_mass(cfg)
+    """The mass m of the mass-scheme shift C_F(3 ln(s/m^2) + 5) that virt_evaluator adds to c0: 0 for every entry.
+    Every one-loop pool stores MadLoop's own finite part, no shift on any leg (D111, extended to every pool); pools
+    generated before this stored the shift by stored_shift_mass's rule and are corrected from their Born sidecars."""
+    return 0.0
 
 
 def stored_shift_mass(cfg):
@@ -651,7 +650,7 @@ def virt_evaluator(process, mass_shift=True, alphas_mz=0.118, alphas_prefactor=F
             mom[-1] = mom[0] + mom[1] - mom[2:-1].sum(0)
         return mom
 
-    info = {"v3": v3, "heavy_m": heavy_m, "ew": ew, "loopind": loopind}
+    info = {"v3": v3, "heavy_m": heavy_m, "m_shift": m_shift, "ew": ew, "loopind": loopind}
     return evaluate_point, balanced, last, info
 
 
@@ -729,7 +728,7 @@ def generate_virt_dataset(process, sqrts_min, sqrts_max, n_events, out_file,
     print(f"[DATA] {process}: saved {arr.shape} -> {out_file}  "
           f"virt_e4 in [{amp.min():.3e},{amp.max():.3e}]  redrawn(exceptional/wrong pole)={bad}  "
           f"MadLoop s/event={(time.perf_counter() - t0) / n_events:.4g}  "
-          f"mass_shift={'off (catalog_v3)' if v3 else ('on(m=%.1f)'%heavy_m if (mass_shift and heavy_m and not ew) else 'off')}")
+          f"mass_shift={'on(m=%.1f)' % info['m_shift'] if (mass_shift and info['m_shift'] and not ew) else 'off'}")
     return out_file
 
 
