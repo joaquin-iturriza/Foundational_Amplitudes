@@ -57128,6 +57128,13 @@ entries:
     files: analysis/transfer/transfer_relmeasure.py, analysis/transfer/relmeasure_kin.py, tools/eval_delta.py, analysis/transfer/relmeasure_lists/,
       analysis/transfer/delta_data/relm_ccin2p3.npz, scratchpad trm/ (m.txt, need.txt, lx_hi.txt, jz_hi.txt)
     written: '2026-11-28T23:21:32+00:00'
+  findings:
+  - at: '2026-11-29T01:18:49+00:00'
+    text: 'CC''s ee_bb_nlo test pool (datasets/ee_bb_nlo_25-1000GeV_test_amplitudes.npy) was rewritten on 2026-11-29 around
+      01:38 UTC (ladder_data_check''s unshift_pools jobs), after this entry''s CPU evaluations: the evaluated truth of the
+      four ee_bb_nlo kinematic cells no longer matches it (|M|^2 differs) but matches the earlier copy in analysis/transfer/data/ladder_nlo_hists.npz
+      to 8.5e-7, which relmeasure_kin.py now uses. A re-evaluation of any ee_bb_nlo run on CC now reads |M|^2 other than the
+      one it trained on.'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
