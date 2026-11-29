@@ -63554,3 +63554,16 @@ entries:
       stalls were my check_at code (all-arm recipes > 15 min; a header re-parse per entry), fixed 7a0412544, 2accb48a6. Catalog_v4
       pairs rerun at d9176be2cd: v4_trial1262 FA-ccin2p3-9e6d450f, v4_pid 89be56a6, v4_qn b718ae13 (limit 4 h, target 2 h);
       collect 6c67b9f0 afterok on the three.'
+  - at: '2026-11-29T17:13:41+00:00'
+    text: '2026-11-29: step 1 copy test read (collect FA-ccin2p3-6c67b9f0, copy_test.py @fa5c03973, analysis/extrap_explain/data/copy_test.json;
+      figures figs/copy_shape_errors, figs/copy_kin_<N>_at_<H>). Median |log ratio - median| own vs neighbour truth, C=var(q-t_H)/var(q-t_N@H)
+      [95%]: Daniel split, diagrams (DlessIn): ttH 0.40 vs 0.48, C 0.62 [0.57,0.67] NO; ttZ 0.62 vs 0.28, C 1.09 [0.98,1.23]
+      partial; tta 0.71 vs 0.84, C 0.42 NO; gtt 0.34 vs 0.51, C 0.26 NO. No diagrams: ttH 1.06 vs 0.87, C 0.94 [0.90,0.98]
+      NO; ttZ 0.89 vs 0.60, C 1.57 [1.44,1.71] YES; tta 0.77 vs 0.72, C 0.55 NO; gtt 0.42 vs 0.44, C 1.84 [1.68,1.99] YES.
+      Diagrams + orders: NO on all four (C 0.25-0.66). No top trained: shape errors 6-17 (var) against var(t) 0.6-4, verdicts
+      YES/NO/not separable are not a copy (the neighbour was never trained). catalog_v4 u u~ -> W+ W- (held out) vs d d~ /
+      e+e- -> W+ W- (trained; d d~ -> W+ W- its nearest training process by last-layer centred cosine, 0.993 best run, 0.962
+      pid, rank 4 qn): own 0.028 (best run) / 0.10 (pid) / 0.26 (qn) against ~3 for the neighbour''s truth, C 1e-4 to 6e-3:
+      no copy; the network gets the mirrored forward peak (t-channel d vs u exchange) right. Single seed per arm. Median and
+      variance verdicts disagree on no-diagrams ttH. Catalog_v4 parents scored on the shifted one-loop target (c0+delta) x
+      Born they learned.'
