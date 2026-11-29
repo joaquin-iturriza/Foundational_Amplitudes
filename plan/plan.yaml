@@ -56767,8 +56767,8 @@ entries:
   step_waits:
     '3': '2026-11-30 Jean Zay: sync failing at the bundle fetch on its login node (6 failures 2026-11-29); then the Jean Zay
       inventory job'
-    '4': detached cc_free_rebuild (CC delete_debris mmap_shifted, then prebuild recipes/zz_unshift_rebuild.yaml and setup.sh
-      --verify), its DONE event
+    '4': 'the CC part is done (418 corrected, catalog pools rebuilt); remaining: lxplus parts (step 6) and the 4 non-catalog
+      CC pools (v4_udx_awpz val, v4_uux_awpwm val, v4_udx_ccxwp val/test, uubar_ttbar_nlo all roles) to regenerate; 2026-11-30'
     '5': '2026-11-30'
     '6': 'FA-lxplus-aea930ff FA-lxplus-66072df0 FA-lxplus-e9814089 FA-lxplus-57fd8029 FA-lxplus-3d273b82 FA-lxplus-1858e78d
       FA-lxplus-4819958a FA-lxplus-1cc3f0f5 FA-lxplus-85729ae0 FA-lxplus-51c55f6c FA-lxplus-8f7fc440 FA-lxplus-11018268 FA-lxplus-24f03cfa
