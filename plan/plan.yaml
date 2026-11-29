@@ -57085,6 +57085,12 @@ entries:
     units: null
     start: '2026-11-28T20:00:00+00:00'
     at: '2026-11-28T20:00:00+00:00'
+  - batch: kin_reeval_ud_Zggg_d8
+    wall_h: 0.25
+    jobs: 1
+    units: null
+    start: '2026-11-29T01:06:32+00:00'
+    at: '2026-11-29T01:06:32+00:00'
   step_waits:
     '1': 'until 2026-11-29T01:30 (UTC): CC CPU eval jobs 65078497-65078501 (19 seed reruns), 65079389-65079391 (7 CC cells),
       65080275-65080277 (13 ee->dd 1-loop high-sqrt(s) cells); and the repo-reviewer of transfer_relmeasure.py''s legend change'
