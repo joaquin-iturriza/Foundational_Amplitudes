@@ -294,18 +294,20 @@ def fig_kin(R, ps, D=1000.0):
     fig, axs = ps.figure(2, 3)
     for k, (ax, tg) in enumerate(zip(axs.ravel(), TARGETS)):
         vs = {a: R.get(f"dsave|{tg}|{D:g}|{a}|s42") for a in ARM}
-        vs = {a: v for a, v in vs.items() if v is not None and np.isfinite(v.get("sqrts", [np.nan])).all()}
-        if not vs:
+        vs = {a: v for a, v in vs.items() if v is not None and "sqrts" in v}
+        # the events whose sqrt(s_hat) is known in every arm (b b~ -> Z Z tree: 99.94%), drawn where >YCOVER of them are
+        ok = np.logical_and.reduce([np.isfinite(v["sqrts"]) for v in vs.values()]) if vs else None
+        if not vs or ok.mean() <= YCOVER:
             ax.set_axis_off()
             continue
-        x0 = next(iter(vs.values()))["sqrts"].astype(float)
+        x0 = next(iter(vs.values()))["sqrts"][ok].astype(float)
         e = np.geomspace(x0.min(), x0.max() * 1.0001, 31)
         models = []
         for a, v in vs.items():
-            x, t = v["sqrts"].astype(float), np.exp(v["lnt"].astype(float))
+            x, t = v["sqrts"][ok].astype(float), np.exp(v["lnt"][ok].astype(float))
             lab, col, _ = ARM[a]
             models.append(dict(label=lab, edges=e, truth=np.histogram(x, e, weights=t)[0],
-                               pred=np.histogram(x, e, weights=t * np.exp(v["r"].astype(float)))[0],
+                               pred=np.histogram(x, e, weights=t * np.exp(v["r"][ok].astype(float)))[0],
                                style=dict(color=getattr(ps.C, col))))
         rax = ps.true_pred_hist(ax, models, xlabel=r"$\sqrt{\hat s}$ [GeV]",
                                 ratio_label=r"$\frac{\rm pred}{\rm true}$" if k % 2 == 0 else None)
