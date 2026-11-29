@@ -3,7 +3,7 @@
 Each run is its setting's base config.yaml plus only the design's arm keys (and the protocol keys its job script sets
 for every run of that script: scripts/job_kit.sh, scripts/job_catalog_v3_short.sh PRE_ARM). Fine-tunes take the
 ftfix convention of job_kit.sh A_ft: the base is the arm's own parent (its model and target keys), target stats own,
-lr_scale 1, at the parent's lr; their from-scratch controls are mode A on the setting's from-scratch base at the same
+lr_scale 0.1 at the parent's lr (KIT_LR_SCALE, revision 18b); their from-scratch controls are mode A on the setting's from-scratch base at the same
 lr, so fine-tune and control share one working point.
 
     python3 analysis/preproc_settle/launch.py recipe            # write the q qbar g held-out catalog recipe

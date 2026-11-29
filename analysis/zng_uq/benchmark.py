@@ -92,14 +92,21 @@ def collect(theirs, out):
                 data["runs"][f"{label}|{n}"]["mse_std"] = data["runs"][f"{label}|{n}"]["mse_log"] / std_train ** 2
         # the catalog_v4 pretraining zero-shot (scripts/job_zng_zeroshot.sh, tools/zero_shot_parent.py): t, q, s in the
         # scored target's ln units (a target factor divides both, so q - t is the ln residual of |M|^2)
-        zf = os.path.join(root, "zng_zeroshot_1262_n1000000", "preds", f"kit_uq_{p}__me2.npz")
-        if os.path.exists(zf):
+        # and preproc_settle's Z+ng parents n<=k (scripts/job_zng_zeroshot.sh, out zng_joint_<parent>): each n of the
+        # parent's recipe and n = k+1 zero-shot, at the parent's pooled statistics, labelled "joint <parent>"
+        zfs = [(os.path.join(root, "zng_zeroshot_1262_n1000000", "preds", f"kit_uq_{p}__me2.npz"), ZS)] + [
+            (f, "joint " + f.split(os.sep)[-3][len("zng_joint_"):])
+            for f in sorted(glob.glob(os.path.join(root, "zng_joint_*", "preds", f"kit_uq_{p}__me2.npz")))]
+        for zf, arm in zfs:
+            if not os.path.exists(zf):
+                continue
             z = np.load(zf)
             assert len(z["t"]) == len(truth), f"zero-shot {p}: {len(z['t'])} events, not the {len(truth)} test events"
-            data["runs"][f"{ZS}|{n}"] = dict(metrics(z["t"].astype(np.float64), z["q"].astype(np.float64),
-                                                     z["s"].astype(np.float64) if len(z["s"]) else None),
-                                             run=zf, arm=ZS, n_gluons=n, std_train_ln=std_train)
-            data["runs"][f"{ZS}|{n}"]["mse_std"] = data["runs"][f"{ZS}|{n}"]["mse_log"] / std_train ** 2
+            assert len(z["q"]), f"{zf}: no prediction (a per-process parent has no statistics for a new process)"
+            data["runs"][f"{arm}|{n}"] = dict(metrics(z["t"].astype(np.float64), z["q"].astype(np.float64),
+                                                      z["s"].astype(np.float64) if len(z["s"]) else None),
+                                              run=zf, arm=arm, n_gluons=n, std_train_ln=std_train)
+            data["runs"][f"{arm}|{n}"]["mse_std"] = data["runs"][f"{arm}|{n}"]["mse_log"] / std_train ** 2
         for net, label in NETS.items():
             f = os.path.join(theirs, f"z{n}g", net, "preds_test_0.npz") if theirs else ""
             if not os.path.exists(f):

@@ -11,18 +11,21 @@
 # each event's prediction kept (tools/zero_shot_parent.py --save-dir; t, q, s in ln|M|^2), read by
 # analysis/zng_uq/benchmark.py collect.
 #   site submit ccin2p3 FA scripts/job_zng_zeroshot.sh --item zng_uq_benchmark -- [n test events, default 1000000]
+# preproc_settle's Z+ng parents n<=k (one (mu, sigma) pooled over their n, data.shared_standardization): --env
+# ZNG_PARENT=<run dir>/sigma_stage ZNG_OUT=runs/kit/zng_joint_<parent>_n<NTEST> ZNG_PROCS="zg .. <k+1 gluons>": each n
+# of its recipe and n=k+1 zero-shot, all at the parent's pooled statistics
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
 NTEST="${1:-1000000}"
 P="${ZNG_PARENT:-runs/catalog_v4_long/best_cov_v4_long_hpo8_cc_68224_trial_1262/sigma_stage}"
-OUT="runs/kit/zng_zeroshot_1262_n${NTEST}"
+OUT="${ZNG_OUT:-runs/kit/zng_zeroshot_1262_n${NTEST}}"
 R="$OUT/recipes"; mkdir -p "$R" "$OUT/preds"
-for p in zg zgg zggg zgggg; do
+for p in ${ZNG_PROCS:-zg zgg zggg zgggg}; do
     printf 'processes:\n- name: kit_uq_%s__me2\n  sqrts: [1000, 1000]\n  n_train: 500000\n  n_val: 100000\n  n_test: %s\n' \
         "$p" "$NTEST" > "$R/kit_uq_${p}__me2.yaml"
 done
 python tools/zero_shot_parent.py --parent "$P" --split test --eval-subsample "$NTEST" --save-dir "$OUT/preds" \
     --allow-physics-mismatch "Zenodo 16793011 events: |M|^2 equals our MadGraph d d~ > Z+ng to 1.4e-14 (FA-ccin2p3-32145d4b)" \
-    "$R"/kit_uq_*.yaml
+    $(for p in ${ZNG_PROCS:-zg zgg zggg zgggg}; do echo "$R/kit_uq_${p}__me2.yaml"; done)
 echo "ZNG_ZEROSHOT_DONE $OUT"
