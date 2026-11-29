@@ -108,6 +108,11 @@ def placement(cmd, scan):
     if b:
         return ["placement: %s. Move data site to site:   site copy <project> <src-site> <dst-site> <path...> "
                 "[--to DIR] [--overwrite]   (results back here: site fetch <run>; code to a site: site sync)" % b]
+    # a pipe masks the exit status: a refused submit then exits 0, no failure event fires, and the pick unit stays spent
+    if re.search(r"(?:^|[;&|(]|\$\()\s*site\s+submit\b[^;\n&]*(?<![|>])\|(?!\|)", re.sub(r"[0-9]*>&[0-9]", "", scan)) \
+            and "pipefail" not in scan:
+        return ["placement: `site submit ... | cmd` hides the submission's exit status (a refusal exits 0, so its pick unit "
+                "is never returned). Run it unpiped (its output is short), or start the command with `set -o pipefail;`."]
     for site, project in named_submissions(scan):
         if site == "auto" or site.startswith("-"):
             continue
