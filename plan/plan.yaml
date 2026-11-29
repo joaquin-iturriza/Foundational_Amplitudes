@@ -56458,6 +56458,10 @@ entries:
     5: '4 readers: list every run, memmap cache and Born sidecar that read the shifted pools; caches to rebuild named'
     6: '3b lxplus correction: 16 parts by MadLoop base (scripts/job_unshift_pools.sh UNSHIFT_PART k of 16, trunk 7a9e7bc1c6,
       new id only after its check passes), read the manifests in lxplus SCRATCH/zz_unshift'
+    7: '8 CC per-event alpha_s sidecars: 46 catalog_v4 _nlo val pools lack .alphas.npy (extrap_explain''s jobs stop); CPU
+      job ccj_451d48c07fe2 lists them (check_site_data --list, now always checking alpha_s, ae73eeadb) then writes them with
+      tools/write_own_alphas.py over catalog_v4_train and the three zz_unshift_rebuild recipes, then check_site_data again;
+      read by detached cc_alphas_restore_read'
   done_when: null
   notes_ref: null
   match: ladcheck_*
@@ -56808,6 +56812,11 @@ entries:
       if:
       - 'all corrected: lxplus done, readers listed'
       - 'no_sidecar or check_failed pools: traced with unshift_trace.py on lxplus, as on CC'
+    7:
+      feeds: CC pools whole again for every entry
+      if:
+      - 'no NOALPHAS left: tell the main session CC is whole'
+      - 'NOALPHAS left: trace which recipe/tool owns them, write them'
   findings:
   - at: '2026-11-28T23:24:30+00:00'
     text: '2026-11-29: D111 switch (scheme_shift_mass 0 + recipe key mass_shift=none, a new recipe_id for the 217 shifted
