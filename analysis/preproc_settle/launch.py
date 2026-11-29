@@ -27,6 +27,8 @@ ZNG_BASE = "runs/kit/kit_A_uq_zg_me2_n500000_t200000_suprio_protocol"
 ZNG_DS = ["kit_uq_zg__me2", "kit_uq_zgg__me2", "kit_uq_zggg__me2", "kit_uq_zgggg__me2"]
 CAT_DIR = "runs/catalog_v4_long/v4_het_default25_w8_x1_pre_"
 
+# default sites follow the design's layout; the site of a submission is site pick's (submit --to <site>): Jean Zay's
+# checkout could not be synced on 2026-11-29 (bundle streams time out at the relay), so its runs go where pick allots
 # the arm keys, against a base whose target is A1 (emission scales + coupling orders: data.target_physics_factor true)
 _ASYM = ["++model.input_asym_factor=true"]
 _COMB = _ASYM + ["++model.input_asym_regular_target=emission"]
@@ -195,6 +197,8 @@ def submit(r, dry):
         cmd += ["--env", "%s=%s" % (k, v)]
     if r.get("time"):
         cmd += ["--hdr=--time=" + r["time"]]
+    if r.get("mem"):
+        cmd += ["--hdr=--mem=" + r["mem"]]
     cmd += ["--"] + r["args"]
     print(" ".join(cmd))
     if dry:
@@ -214,8 +218,10 @@ def main():
     ap.add_argument("cmd", choices=["recipe", "list", "submit"])
     ap.add_argument("--wave", choices=["smoke", "parents", "ft"])
     ap.add_argument("--only", default="")
-    ap.add_argument("--site", default="")
+    ap.add_argument("--site", default="", help="select runs whose default site is this")
     ap.add_argument("--time", default="", help="--hdr=--time= for every run submitted")
+    ap.add_argument("--to", default="", help="the site site pick allotted: replaces each selected run's default site")
+    ap.add_argument("--mem", default="", help="--hdr=--mem= (catalog runs on Slurm sites that take it: the smoke's MaxRSS with room)")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
     if a.cmd == "recipe":
@@ -230,7 +236,9 @@ def main():
         print("# %d selected; design runs %d (%.0f GPU-h)" % (len(sel), len(n), sum(r["hours"] for r in n)))
         return
     for r in sel:
-        r["time"] = a.time
+        r["time"], r["mem"] = a.time, a.mem
+        if a.to:
+            r["site"] = a.to
         submit(r, a.dry)
 
 
