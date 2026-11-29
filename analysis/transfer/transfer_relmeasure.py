@@ -368,3 +368,10 @@ for ax, p in zip(axs.flat, NEW):
     ps.process_label(ax, LAB[p])
     ps.legend(ax, "lower left")
 ps.save(fig, os.path.join(FIG, "relm_new"))
+
+# the claims of docs/results.tex (tools/verify_claims.py reads the last {...} line): per read, its verdict, its geometric-mean
+# gain and its range over cells; the ladder's inconclusive count
+CL = {n.replace(" ", "_"): {"v": r["verdict"], "g": r["geomean_gain"], "lo": min(r["gains"], default=None),
+                            "hi": max(r["gains"], default=None)} for n, r in OUT["probes"].items()}
+CL["ladder_inconclusive"] = sum(OUT["probes"][f"{p} fine-tune"]["verdict"] == "inconclusive" for p in P12)
+print(json.dumps(CL))
