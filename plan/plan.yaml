@@ -58037,6 +58037,11 @@ entries:
     4: 'Read the 42 KIT from-scratch / data-ladder / t tbar tree parents (launch.py @d37e4aa7e, batch parents_kit_tt, target
       1.5 h): curves (tools/kit_curves.py), kit_benchmark scored by job_kit; then submit the t tbar one-loop fine-tunes and
       controls of the ft wave (launch.py submit --wave ft --only pre_ttloop, site pick, --time 00:45:00)'
+    5: 'Read the 26 Z+ng joint parents n<=k (batch parents_zng, Suprio''s protocol <=2e5 steps, target 10 h): curves; write
+      and smoke the joint-parent Z+ng scorer (per n in the recipe on the Zenodo test split, and n=k+1 zero-shot) as an eval-only
+      pass (job_kit.sh no longer scores KIT_EXTRA_DS runs: kit_predict rebuilds one process and init_data loads every process
+      of every role); then the Z+ng fine-tunes of the ft wave, after smoke FA-ccin2p3-3040d9a8 (a fine-tune from a per-n-standardized
+      joint parent: _map_head_to_own_stats asserts one target standardization per side)'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -58168,6 +58173,11 @@ entries:
       if:
       - 'all 42 clean: submit the t tbar one-loop ft/scratch (32 runs)'
       - 'some broke: read each log, fix, rerun with --suffix, then submit'
+    5:
+      feeds: 'which target preprocessing we adopt for good (D624): the legs axis, Z+ng n<=k parents and their n=k+1 reads'
+      if:
+      - 'parents clean and the ft smoke passes: submit the Z+ng ft/scratch (108 runs)'
+      - 'the ft smoke fails on the head map: extend _map_head_to_own_stats to per-dataset parent stats, smoke again'
   owner:
     agent: a24921a73e7279698
     state: working
