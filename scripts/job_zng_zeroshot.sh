@@ -20,6 +20,9 @@ cd "$PROJECT_DIR"
 NTEST="${1:-1000000}"
 P="${ZNG_PARENT:-runs/catalog_v4_long/best_cov_v4_long_hpo8_cc_68224_trial_1262/sigma_stage}"
 OUT="${ZNG_OUT:-runs/kit/zng_zeroshot_1262_n${NTEST}}"
+# a parent trained elsewhere and site-copied needs its training recipe too (runs/kit/recipes/<run>.yaml, job_kit.sh)
+PR=$(python -c "import sys,siteconf;from omegaconf import OmegaConf as O;print(siteconf._expand_str(str(O.load(sys.argv[1]).data.get('processes_file'))))" "$P/config.yaml")
+[ "$PR" = None ] || [ -f "$PR" ] || { echo "ZNG_ZEROSHOT_FAIL parent recipe $PR missing: site copy it with the parent"; exit 1; }
 R="$OUT/recipes"; mkdir -p "$R" "$OUT/preds"
 for p in ${ZNG_PROCS:-zg zgg zggg zgggg}; do
     printf 'processes:\n- name: kit_uq_%s__me2\n  sqrts: [1000, 1000]\n  n_train: 500000\n  n_val: 100000\n  n_test: %s\n' \
@@ -27,5 +30,5 @@ for p in ${ZNG_PROCS:-zg zgg zggg zgggg}; do
 done
 python tools/zero_shot_parent.py --parent "$P" --split test --eval-subsample "$NTEST" --save-dir "$OUT/preds" \
     --allow-physics-mismatch "Zenodo 16793011 events: |M|^2 equals our MadGraph d d~ > Z+ng to 1.4e-14 (FA-ccin2p3-32145d4b)" \
-    $(for p in ${ZNG_PROCS:-zg zgg zggg zgggg}; do echo "$R/kit_uq_${p}__me2.yaml"; done)
+    $(for p in ${ZNG_PROCS:-zg zgg zggg zgggg}; do echo "$R/kit_uq_${p}__me2.yaml"; done) || exit 1
 echo "ZNG_ZEROSHOT_DONE $OUT"
