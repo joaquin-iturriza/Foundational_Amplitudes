@@ -61254,6 +61254,16 @@ entries:
       and data-saving ladders, sec:kit-heldout, pretrain_data_saving); working point first, a search only for an arm that
       loses there <- CLAUDE.md feature rule and D633; 50 epochs <- D563; 8500-step one-loop fine-tunes <- D647 ''reuse references
       that we already have if possible'' (the fairnlo ladder''s protocol); Fig. 19 layout <- D643'
+    passed_at: '2026-11-29T17:02:59+00:00'
+    reviewer: 'Revision 2026-11-29T18b (launch.py @6dc3828e9) reviewed on what it changes: fine-tunes on the arm''s own parent
+      config under job_kit.sh A_ft with lr_scale 0.1 and offshell own (sources sec:kit-heldout: parent lr jumped fivefold
+      on u ubar g, 0.1 level on u ubar g g; sec:kit-fairnlo: D=1000 at the pretraining''s lr blew up elevenfold, rerun 0.126,
+      ftfix d10000 0.109); the t tbar scratch controls on trial 1831''s emis_matched base; the catalog cell on 804a65bc''s
+      path plus PRE_ARM (only processes_file, memmap, sign_head, seed move; recipe 1153 -> 1149 pools); arm keys; the smoke
+      list; job_kit protocol keys listed; placement by site pick via submit --to and --mem (catalog smokes 64G, parents at
+      the smoke''s MaxRSS); CC /sps/lpnhe 26G free, $SCRATCH /sps/lpnhe/jiturrizaramirez01/tmp on it (sites.yaml), CC share
+      ~6-12 GB. Checks 2, 3 and the bars are unchanged from the passed 09:48 design. Searched: ftfix, fairnlo, heldoutqqg,
+      lr_scale in docs/results.tex and the CC configs.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
