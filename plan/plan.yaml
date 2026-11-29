@@ -52122,13 +52122,6 @@ entries:
       and its Z+4g validation: the per-setting procedure (in-run pilot measure if validated, else the cheapest scan shown
       reliable), its cost in GPU-h and its spread; then notes-editor on par:cbs_update, par:cbs_horizon and the protocol paragraph,
       and close.'
-    6: 'Cheap per-setting batch, next attempt (Joaquin 2026-11-28: ''a reliable, cheap way to get it when we need it''): a
-      pilot batch scan of one run per batch at the setting''s own tuned hyperparameters (no search per batch: 5 runs against
-      the scan''s 40). On existing data it gives B_crit 3060/5435/16016 at the tuned hp1333 against 2500/4420/6690 (cbs_read.py
-      --fixed-hp 571092000), and the Z+4g 128-vs-2048 gain shows in single untuned runs (ft_single_run.json: Muon 4.53, Adam
-      10.8, Fn 1.53). Design (plan design + design-reviewer) its reliability check: hp1333 at the 5 scan batches with seeds
-      43 and 44 (seed 42 is the scan''s trial), the spread of the pilot''s B_crit against the factor-2 bar; on PASS run it
-      and read with cbs_read.py --fixed-hp'
     7: 'Cheaper pretraining scan, next attempt (D623; Joaquin 2026-11-28 ''a reliable, cheap way to get it''): the 3-hp-set
       scan, at each batch the best of the search''s 3 initial-design hp sets (hp1860, hp353, hp1333, shared by every batch),
       which on the scan''s own data gives B_crit within 1.35x of the full scan at 5 batches (19.9 GPU-h) and 1.03-1.13x at
@@ -53552,8 +53545,6 @@ entries:
       and D532/D560/D563/D623: no seed repeat or fixed-hp batch scan exists.'
   step_waits:
     '4': step 6 readout (pilot seed check)
-    '6': FA-ccin2p3-e732454b FA-ccin2p3-f3f5ee5f FA-ccin2p3-7e15808f FA-ccin2p3-2255cd85 FA-ccin2p3-2f2d274c FA-ccin2p3-272e39f8
-      FA-ccin2p3-d4832d1d FA-ccin2p3-2df2c06e FA-ccin2p3-78a25046 FA-ccin2p3-8f2dc9c4
   targets:
   - batch: noise_smoke
     wall_h: 0.4
@@ -53986,13 +53977,6 @@ entries:
       if:
       - 'step 5 YES and Z+4g validated: protocol = one pilot run with the in-run reads, per setting'
       - 'otherwise: protocol = the cheapest per-setting procedure shown to recover the measured batch effect, with its cost'
-    6:
-      feeds: the per-setting batch protocol (D623; Joaquin 2026-11-28)
-      if:
-      - 'the pilot''s B_crit within 2x of the tuned scan at every seed and target: protocol = the 5-run pilot at the setting''s
-        tuned hp'
-      - 'outside 2x at some seed: protocol = the pilot with its measured spread stated, or the scan where the spread exceeds
-        it; reported with the cost of each'
     7:
       feeds: 'D623 protocol: whether pretraining''s batch per setting can come from a 3-hp-set scan instead of the 40-run
         tuned scan'
