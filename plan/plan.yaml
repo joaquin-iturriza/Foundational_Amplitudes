@@ -62799,6 +62799,20 @@ entries:
       loses there <- CLAUDE.md feature rule and D633; 50 epochs <- D563; 8500-step one-loop fine-tunes <- D647 ''reuse references
       that we already have if possible'' (the fairnlo ladder''s protocol); Fig. 19 layout <- D643; slim win bar 1.51 <- the
       measured Z+ng three-seed spread (analysis/finetune_mechanism/data/d539s.json), as for every Z+ng read'
+    passed_at: '2026-11-29T19:53:40+00:00'
+    reviewer: 'Re-check of REVISION 2026-11-29T20f against the four 20e FIX points, at launch.py @8de9539e6. (1) Scope: slim
+      runs at A0 and at the winner whatever it is; model.input_asym_factor is ported to the slim wrapper (repo review, smoke)
+      if the winner needs it. (2) Outcome: slim A0 is read against LLoCa A0 per read at the Z+ng bar 1.51 (sourced, d539s.json).
+      Target transfer is the winner/A0 ratio on slim against the same ratio on LLoCa. A slim loss is read against tab:arch''s
+      searched 3.3-3.7x, and the check field cites it; the effect expected (~3.3x) stands above 1.51. (3) smoke_slimft3_A0
+      is listed (A_ft from smoke_slim3_A0''s model, n=4, D_ft 1e3, 49 steps). (4) pre_slimscr3_A0_d1000/_d10000 are in the
+      parents wave, and only pre_slimft3 waits on the parent. Base config: key diff of zng_slim_base/config.yaml against CC''s
+      suprio_protocol config.yaml (FA-ccin2p3-b988a809) is model.* only; slim command lines equal the LLoCa n<=3 parent, fine-tune
+      and control lines except KIT_PARENT. KIT ladder top rung 1e6 -> 9e5 accepted as a repair: kit_hardps.check_disjoint
+      asserts n_train + n_val <= bulk_train size (1e6 per process, validation its last 1e5), so 9e5 is all the training data
+      the file holds, the existing n900000 runs'' convention; validation and test unchanged; it is a deviation from the design''s
+      1e6 rung that goes to Joaquin with the result. Searched: slim, lgatr_slim, LGATrSlim, storyline 3a, tab:arch, n900000
+      in docs/results.tex, plan.yaml and site decisions.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
