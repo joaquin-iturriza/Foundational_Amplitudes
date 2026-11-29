@@ -179,7 +179,9 @@ def failed_logs():
             out[run] = {"label": j["label"], "B": j["B"], "hp_idx": j["hp_idx"], "val_curve": [float(v) for v in VAL_RE.findall(txt)],
                         "validate_every": 85, "diverged_at": int(dv.group(1)) if dv else None, "error": err and err.group(1),
                         "n_nonfinite_steps": txt.count("Skipping update, non-finite gradient norm")}
-            assert out[run]["val_curve"], f"{run}: no validation line in its log"
+            n, T = len(out[run]["val_curve"]), T_PRE[j["B"]]
+            assert (dv and n * 85 <= int(dv.group(1)) < (n + 1) * 85) or n in (T // 85, T // 85 + 1), \
+                f"{run}: log curve misaligned with its steps (a truncated log head?)"
     json.dump(out, open(os.path.join(HERE, "data", "pilot_failed.json"), "w"), indent=1)
     print(f"wrote pilot_failed.json: {len(out)} runs")
 
@@ -206,7 +208,8 @@ def pre_trials(raw):
                 f"{f['label']}: result and log disagree"
             continue
         lr = HP1333 if h % 10000 == 1333 else HP3[h % 10000][0]
-        tr[b].append({"hp_idx": h, "lr": lr["training.lr"], "val_curve": f["val_curve"], "validate_every": f["validate_every"],
+        tr[b].append({"hp_idx": h, "lr": lr["training.lr"], "validate_every": f["validate_every"],
+                      "val_curve": f["val_curve"][:T_PRE[int(b)] // f["validate_every"]],   # drop the closing validation (at T, not a multiple of 85)
                       "diverged_at": f["diverged_at"], "from_log": True})
     return tr
 
@@ -330,8 +333,9 @@ def read():
                     "r_2048_over_128_by_seed": r, "tuned_r50": tuned[arm]["r50"],
                     "small_wins": sum(1 for v in r.values() if v > BAR_R), "n_seeds": len(r)}
     res = {"pretrain": pre, "zng": zng, "cost": cost(), "pretrain3": read3(pt, scan)}
-    fp = os.path.join(HERE, "data", "pilot_failed.json")   # the blown-up runs: where the guard stopped them, steps skipped
-    res["failed"] = {f["label"]: {k: f[k] for k in ("diverged_at", "n_nonfinite_steps")} for f in json.load(open(fp)).values()}
+    fp = os.path.join(HERE, "data", "pilot_failed.json")   # the blown-up runs: the guard's step (None: ran to its horizon), steps skipped
+    res["failed"] = {f["label"]: {k: f[k] for k in ("diverged_at", "n_nonfinite_steps")}
+                     for f in (json.load(open(fp)) if os.path.exists(fp) else {}).values()}
     json.dump(res, open(OUT, "w"), indent=1)
     print(json.dumps(res))   # one line: verify_claims reads the last JSON line
 
@@ -358,6 +362,9 @@ def read3(pt, scan):
                 row[str(L)] = {"ratio_by_seed": bc, "seed_spread": max(ok) / min(ok) if len(ok) > 1 else None}
             out["/".join(map(str, bs))] = row
     pb = out["_per_batch"] = per_batch3(pt)
+    tr = json.load(open(os.path.join(HERE, "data", "cbs_trials.json")))   # the tuned scan on the same pricing as the sets
+    out["_scan_gpu_h_v100_est"] = sum(min(len(t["val_curve"]) * t["validate_every"], T_PRE[int(b)]) * V100_S_PER_STEP[int(b)] / 3600
+                                      for b, v in tr.items() for t in v)
     for key, row in out.items():   # each subset's GPU-h per seed: as run, and under the stop rule
         if key[0] != "_":
             for c in ("gpu_h_as_run", "gpu_h_stop_rule"):
