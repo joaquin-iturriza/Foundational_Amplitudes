@@ -62900,6 +62900,13 @@ entries:
       launch.py @789db1603; the 12 CC 1e6 copies cancelled PENDING; this departs from the design''s 1e6 and opens the data-savings
       message to Joaquin). Check FA-lxplus-229435be (pre_tt_A3_r2) passed init_data and trained (step 288, val -2.01). (2)
       slim-het merged 1a6917ca4 (repo reviewer PASS 4a12a45ef); slim Z+ng launch path launch.py @8de9539e6, design 20f PASS.'
+  - at: '2026-11-29T20:20:57+00:00'
+    text: '2026-11-29T22:30: catalog smokes (8, A0 A1 A3 A4 A5a A5b A6 L1, --mem 128G): all COMPLETED, V3_SHORT_DONE, no Traceback,
+      146-158 zero-shot lines each; sacct MaxRSS 83.5-98.2 GB (KiB 83527819-98236086), >=23% room under 128G, so the parents
+      go in memory at --mem 128G; elapsed 2.40-2.43 h for 50 steps (load + sigma stage + zero-shot reads), parent ~2.4 h +
+      4264 x 0.98 s = ~3.6 h, --time 04:30:00 holds. Scorer smoke FA-42c1645f was unmatched on lxplus (5 CPUs; slots take
+      4) -> 4 CPUs @a1d21f0d60, rerun FA-lxplus-f1f019f2. Slim smoke FA-lxplus-b6714136 refused at the float64 assert -> slim
+      float64 padded attention merged (slim-f64, repo reviewer PASS 3f31641b7).'
   step_waits:
     '1': FA-ccin2p3-48469a0e FA-ccin2p3-454112e3 FA-ccin2p3-0e4b2de6 FA-ccin2p3-f1caf6b9 FA-ccin2p3-ebb65613 FA-ccin2p3-30134629
       FA-ccin2p3-6115bdb5 FA-ccin2p3-22802fb1
