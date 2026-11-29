@@ -62948,8 +62948,7 @@ entries:
       FA-ccin2p3-3040d9a8 FA-lxplus-4e5dd049 FA-lxplus-ae43f718
     '2': 'detach born_record_check2 (CC CPU job ccj_63590f8104a9: tools/born_record.py @ee162051b over the v4 one-loop pools,
       the H5 smoke having found a .born.npy without its identity record), then --write and rerun smoke_h5_a5c _r2'
-    '6': detach copy_zng_parents (CC -> lxplus of the 5 finished joint Z+ng parents and the suprio_protocol n<=1 parent),
-      then their 6 scorer jobs on lxplus
+    '6': FA-lxplus-49efb52e FA-lxplus-95ae1be4 FA-lxplus-6b31e9d4 FA-lxplus-8e6a53b3 FA-lxplus-f518249c FA-lxplus-c3a95281
     '7': FA-lxplus-be06d432
     '1': FA-ccin2p3-50e1eecd FA-ccin2p3-2a6f1600 FA-ccin2p3-34374dd4 FA-ccin2p3-8f57124f FA-ccin2p3-3eda0f72 FA-ccin2p3-fbb6d9b7
       FA-ccin2p3-da147c8e FA-ccin2p3-9292cd75 FA-ccin2p3-6a8e95fd FA-ccin2p3-04c04aea
