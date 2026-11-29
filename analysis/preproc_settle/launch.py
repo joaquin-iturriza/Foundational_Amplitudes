@@ -174,7 +174,7 @@ def runs():
         R.append(kit_run("pre_slimft3_A0_d%d" % d, "lxplus", ZNG_DS[3], d, t, "A_ft", zng_keys("A0"), ZNG_LR, 0.375,
                          "ft", env={"KIT_PARENT": spar}, parent=spar))
         R.append(kit_run("pre_slimscr3_A0_d%d" % d, "lxplus", ZNG_DS[3], d, t, "A", zng_keys("A0"), ZNG_LR, 0.375,
-                         "ft", env={"KIT_PARENT": SLIM_BASE}))
+                         "parents", env={"KIT_PARENT": SLIM_BASE}))   # reads nothing of the parent: goes with it
     # --- D395 smokes, ~50 steps through every stage, one per new launch path
     sm = lambda name, site, ds, mode, keys, lr, env, extra=(): kit_run(
         "smoke_" + name, site, ds, 100000 if "zg" not in ds else 500000, 50, mode, keys, lr, 0.3, "smoke", env=env,
@@ -193,6 +193,9 @@ def runs():
           sm("zng3_A6", "lxplus", ZNG_DS[0], "A", zng_keys("A6"), ZNG_LR, {"KIT_PARENT": ZNG_BASE}, ZNG_DS[1:3]),
           sm("zng1_A2", "lxplus", ZNG_DS[0], "A", zng_keys("A2"), ZNG_LR, {"KIT_PARENT": ZNG_BASE}),
           sm("slim3_A0", "lxplus", ZNG_DS[0], "A", zng_keys("A0"), ZNG_LR, {"KIT_PARENT": SLIM_BASE}, ZNG_DS[1:3])]
+    # the slim fine-tune path (A_ft from a slim parent: weight load, head map, sigma stage, scoring), from the slim smoke
+    R.append(kit_run("smoke_slimft3_A0", "lxplus", ZNG_DS[3], 1000, 49, "A_ft", zng_keys("A0"), ZNG_LR, 0.3, "smoke",
+                     env={"KIT_PARENT": "runs/kit/kit_A_uq_zg_me2_n500000_t50_smoke_slim3_A0_seed43"}))
     # a Z+ng fine-tune n<=3 -> 4 from a joint parent (the n<=3 A3 smoke's model: per-n standardization), D_ft 1e3, 49 steps
     R.append(kit_run("smoke_zngft3_A3", "ccin2p3", ZNG_DS[3], 1000, 49, "A_ft", zng_keys("A3"), ZNG_LR, 0.3, "smoke",
                      env={"KIT_PARENT": "runs/kit/kit_A_uq_zg_me2_n500000_t50_smoke_zng3_A3_r2_seed43"}))
