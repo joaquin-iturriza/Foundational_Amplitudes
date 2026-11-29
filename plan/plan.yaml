@@ -59052,11 +59052,6 @@ entries:
   decisions:
   - D629
   next:
-    1: 'Generate Daniel''s catalogue (his 1352 training + 139 held-out processes, his MadGraph default coupling orders) in
-      catalog_v4''s conventions (massless b, MT 172.5, catalog_v4 cuts and sampling, 1e5/1e4/1e4 events), per D640 (regeneration
-      chosen over dropping the b processes: it keeps his whole list, so only the convention changes). CPU generation per fa-generation
-      with its probe: extend the existing reader of his catalog (commits 9bbc825, 77cae08) to emit catalog_v4-convention entries;
-      own generation design and review first'
     2: 'Design review (design-reviewer) of the recorded design once preproc_settle has its target and critical_batch its protocol,
       then the batch: 4 cells x 8-trial DyHPO at 17056 steps, best on 2 more seeds, zero-shot reads on Daniel''s split and
       our probes, fine-tunes at D_train 1e2/1e3/1e4 on four held-out targets x 3 seeds; ~326 GPU-h in all, ~187 of it this
@@ -59447,11 +59442,6 @@ entries:
       D640, D136, D208, D229. The only prior work is the massive-b dc_ pools, which the design names. Cosmetic: stray half-sentence
       in the measure''s stage B; the outcome''s ordering is authoritative.'
   step_why:
-    1:
-      feeds: both pretrainings scored on the same test events in one convention
-      if:
-      - 'generated and validated (validate_v4-style checks): it feeds step 2''s batch'
-      - 'a process fails in catalog_v4''s conventions: listed apart with why, never dropped silently'
     2:
       feeds: 'the D629 answer: is catalog_v4 clearly better on the foundation-model extrapolations'
       if:
@@ -59460,8 +59450,6 @@ entries:
   step_waits:
     '2': preproc_settle's adopted target and critical_batch's protocol (the design is re-recorded on them, then reviewed,
       then the GPU ask)
-    '1': Jean Zay answering (site pick timed out twice 2026-11-29 00:15 after site run answered at 00:07); then stage A, the
-      MadGraph check job, under the design passed 2026-11-29
   handoff:
     state: 'Step 1 (generation of Daniel''s 1491 processes in catalog_v4''s conventions, D640): code merged into trunk at
       d155891b1 (recipes/gen_catalog_daniel.py --v4/--v4-check/--kept/--rates, scripts/job_dancat_v4_gen.sh stages check|probe|parts|trees|diagrams,
