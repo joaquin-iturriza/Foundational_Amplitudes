@@ -16485,7 +16485,12 @@ entries:
   - ask: 'Scope: the hook registration diff sent 2026-11-27 for the submission guard: go?'
     at: '2026-11-27T13:52:45+00:00'
     searched: 'site decisions: none on this diff; CLAUDE.md: hook registrations need his go'
-    blocks_steps: &id001 []
+    blocks_steps: []
+    answered_at: '2026-11-29T02:39:58+00:00'
+    decision: D637
+    withdrawn_at: '2026-11-29T02:39:58+00:00'
+    withdrawn_why: 'Joaquin 2026-11-28 on it: ''I have no idea what you are talking about''; the registration change is dropped
+      and the current checks stay'
   step_why:
     11:
       feeds: whether the redesign is finished
@@ -18146,11 +18151,6 @@ entries:
       .claude/hooks/send_check.py tests/test_redesign_d.py tests/test_setup_scenarios.py tests/test_send_check_axes.py tests/test_mechanical_brief.py
       tests/test_hooks_real.py; scratchpad audit/ (hand-read cases)
     written: '2026-11-26T00:06:45+00:00'
-  ask: 'Scope: the hook registration diff sent 2026-11-27 for the submission guard: go?'
-  waiting_since: '2026-11-27T13:52:45+00:00'
-  searched: 'site decisions: none on this diff; CLAUDE.md: hook registrations need his go'
-  blocks_steps: *id001
-  checked_until: '2026-11-28T22:00:55+00:00'
 - id: error_correlates
   title: What correlates with the error and the predicted uncertainty
   question: Beyond the largest |eta| and the collinearity (smallest pair invariant over s_hat), which event and process quantities
@@ -37232,7 +37232,7 @@ entries:
       (lxplus kinit), 2026-10-30T09:35 (generation), 2026-11-16T20:00 (writing skill): none says why lpnclaude03 refuses ssh
       or names another route'
     blocks: draft_rewrite step 4 (Fig. 14 right needs Jean Zay's 448-process data_stats.json) and every Jean Zay job
-    blocks_steps: &id002
+    blocks_steps: &id001
     - 4
   owner:
     agent: a4d6b61206a410633
@@ -38055,7 +38055,7 @@ entries:
     2026-10-30T09:35 (generation), 2026-11-16T20:00 (writing skill): none says why lpnclaude03 refuses ssh or names another
     route'
   blocks: draft_rewrite step 4 (Fig. 14 right needs Jean Zay's 448-process data_stats.json) and every Jean Zay job
-  blocks_steps: *id002
+  blocks_steps: *id001
   checked_until: '2026-11-29T02:39:31+00:00'
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
@@ -41661,7 +41661,7 @@ entries:
       (a pasted LaTeX template); 2026-11-10T02:08 (draft and slide uploads); 2026-10-26T17:18 (settings warnings relayed from
       another session); 2026-10-15T02:49 and 2026-10-06T00:17 (old transfer-study plan instructions, not this sentence)'
     blocks: nothing
-    blocks_steps: &id003 []
+    blocks_steps: &id002 []
   owner:
     agent: a275e674e217bc7c6
     state: stopped
@@ -43921,7 +43921,7 @@ entries:
     (a pasted LaTeX template); 2026-11-10T02:08 (draft and slide uploads); 2026-10-26T17:18 (settings warnings relayed from
     another session); 2026-10-15T02:49 and 2026-10-06T00:17 (old transfer-study plan instructions, not this sentence)'
   blocks: nothing
-  blocks_steps: *id003
+  blocks_steps: *id002
   writeup: ae083a6ab
   runs_override: the 14 listed sweeps were driven by sweep/drive.py with their state on the local machine (sweeps_local/<name>;
     'local' has no site registry); each summary.txt lists every trial finished, 0 failed, and every result is read in results.tex
@@ -57287,7 +57287,7 @@ entries:
       (transfer plan): none approves this cost or extends Suprio''s target beyond a q qbar line'
     blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds; A2's catalog, H5, t tbar and
       KIT fine-tune cells
-    blocks_steps: &id004
+    blocks_steps: &id003
     - 2
   step_why:
     2:
@@ -58560,7 +58560,7 @@ entries:
     (transfer plan): none approves this cost or extends Suprio''s target beyond a q qbar line'
   blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds; A2's catalog, H5, t tbar and KIT
     fine-tune cells
-  blocks_steps: *id004
+  blocks_steps: *id003
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
