@@ -44428,12 +44428,10 @@ entries:
     withdrawn_at: '2026-11-29T02:39:19+00:00'
     withdrawn_why: D637 folded the Breit-Wigner factor into preproc_settle
   owner:
-    agent: af987f529c0369ac1
-    state: closed
-    since: '2026-11-29T11:59:27.023000+00:00'
-    state_at: '2026-11-29T13:55:30.222000+00:00'
-    context: 246980
-    context_at: '2026-11-29T13:55:41+00:00'
+    agent: ab2be0aaa761e8025
+    state: working
+    since: '2026-11-29T14:09:32.668000+00:00'
+    state_at: '2026-11-29T14:09:32.668000+00:00'
   findings:
   - at: '2026-11-22T03:12:02+00:00'
     text: 'Mapping of the LLM run''s conditions onto run.py (2026-11-22): same-process batches = training.per_process_accumulation=round_robin,
@@ -62117,7 +62115,7 @@ entries:
     agent: af428ccd341be013c
     state: stopped
     since: '2026-11-29T10:35:53.188000+00:00'
-    state_at: '2026-11-29T14:04:47+00:00'
+    state_at: '2026-11-29T14:05:56.498000+00:00'
     context: 120877
     context_at: '2026-11-29T14:09:28+00:00'
   designs:
