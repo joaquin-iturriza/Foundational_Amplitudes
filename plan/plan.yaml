@@ -61483,3 +61483,10 @@ entries:
       them is log: v4_bbx_epemz_nlo 2/200, v4_bbx_tapvtwm_nlo 61/200, v4_ddx_tapvtwm_nlo 7/200, the other 3 cut by zero_shot_parent''s
       300-char error (fixed 4186b9657); alpha_s finite and positive. Pools are ladder_data_check''s to repair; collect 35cafaf5
       cancelled; the reads wait on the repair (full list: analysis/extrap_explain/scan_log_pools.py).'
+  - at: '2026-11-29T07:20:15+00:00'
+    text: '2026-11-29: the <=0 events in the catalog_v4 _nlo pools are MadLoop''s own c0 x Born (ladder_data_check: 6e-8 on
+      29,888 rows), shown once tools/unshift_pools.py dropped delta; not a bug. The catalog_v4 parents (trial 1262, pid/qn
+      pair) were trained on (c0+delta) x Born with log frozen, so the copy-test reads score them on that target: data.reshift_mass_scheme
+      (f44fad7af, zero_shot_parent --reshift-mass-scheme, set by job_extrap_copy.sh for v4_* arms) adds delta x Born x f back
+      on corrected pools, the inverse of unshift (test_reshift_mass_scheme round trip exact). No data cut. WRITE-UP MUST SAY:
+      these parents learned the shifted one-loop target.'
