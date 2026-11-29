@@ -64,6 +64,11 @@ def zng_keys(arm):
 
 def kit_run(name, site, ds, n, t, mode, keys, lr, hours, wave, env=None, extra_ds=(), parent=None):
     env = dict(env or {})
+    keys = list(keys)
+    if mode == "A_ft":   # one fine-tune lr rule for every setting: 0.1 of the parent's lr (sec:kit-heldout's clean scale,
+        # the fair-NLO ladder's 0.109 / 0.126), offshell stats own as the ftfix runs
+        env["KIT_LR_SCALE"] = "0.1"
+        keys.append("fine_tune.offshell_stats=own")
     if extra_ds:
         env["KIT_EXTRA_DS"] = " ".join(extra_ds)
     return dict(name=name, site=site, script="scripts/job_kit.sh", env=env, hours=hours, wave=wave, parent=parent,
