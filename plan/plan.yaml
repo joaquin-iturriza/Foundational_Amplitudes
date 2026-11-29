@@ -56920,9 +56920,9 @@ entries:
   asks: []
   owner:
     agent: a54d4eb6c71ec853a
-    state: closed
+    state: stopped
     since: '2026-11-29T00:30:31.712000+00:00'
-    state_at: '2026-11-29T02:03:11.148000+00:00'
+    state_at: '2026-11-29T02:09:53+00:00'
     context: 268284
     context_at: '2026-11-29T02:03:21+00:00'
   designs:
