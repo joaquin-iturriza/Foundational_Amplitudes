@@ -170,6 +170,24 @@ def zng_cells(raw):
     return out
 
 
+def cost():
+    """GPU-hours. The tuned scan: per trial, steps run (validations x 85) x its measured s/step (cbs_state.json), summed per
+    batch. The pilot: per run, the registry's submitted to finished (queue included: an upper bound), per kind and batch."""
+    import sqlite3
+    st = json.load(open(os.path.join(HERE, "data", "cbs_state.json")))
+    scan = {b: sum(len(t["log_curve"]) * 85 * t["sec_per_step"] for t in v["trials"] if t["sec_per_step"]) / 3600 for b, v in st.items()}
+    db = sqlite3.connect(os.path.expanduser("~/.local/share/ccorch/runs.db"))
+    pil = {}
+    for note, a, b in db.execute("select note, submitted, finished from runs where note like 'cbs_pilot %' "
+                                 "and note not like '%smoke' and state = 'COMPLETED'"):
+        kind, arm, B = note.split()[1].split("|")[:3]
+        pil.setdefault(f"{arm}|{B}", []).append((b - a) / 3600)
+    r3 = lambda v: float(f"{v:.3g}")
+    return {"scan_gpu_h_by_batch": {b: r3(v) for b, v in scan.items()}, "scan_gpu_h": r3(sum(scan.values())),
+            "pilot_h_per_run": {k: r3(float(np.median(v))) for k, v in sorted(pil.items())},
+            "pilot_runs": {k: len(v) for k, v in sorted(pil.items())}}
+
+
 def read():
     from cbs_read import fixed_hp, TARGETS
     raw = json.load(open(RAW))
@@ -194,7 +212,7 @@ def read():
                     "argmin_batch_by_seed": {str(s): min(by[s], key=by[s].get) for s in sorted(by)},
                     "r_2048_over_128_by_seed": r, "tuned_r50": tuned[arm]["r50"],
                     "small_wins": sum(1 for v in r.values() if v > BAR_R), "n_seeds": len(r)}
-    res = {"pretrain": pre, "zng": zng}
+    res = {"pretrain": pre, "zng": zng, "cost": cost()}
     json.dump(res, open(OUT, "w"), indent=1)
     print(json.dumps(res, indent=1))
 
