@@ -53403,7 +53403,6 @@ entries:
       2060-5260 around 4420 in cbs_readout.json), not a repeat (results.tex searched for seed spread, seed repeat, fixed hp,
       one run per batch, pilot, hp1333: no seed repeat of a scan trial), HETEROSC, the same preprocessing as the scan.'
   step_waits:
-    '6': design-reviewer of the step 6 design (pilot seed check)
     '4': step 6 readout (pilot seed check)
   targets:
   - batch: noise_smoke
