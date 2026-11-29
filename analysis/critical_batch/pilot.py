@@ -28,6 +28,14 @@ HP1333 = {"training.lr": 8.246561e-3, "training.muon_weight_decay": 0.01451547,
           "training.regularization_lambda": 8.398127e-7, "training.cosanneal_eta_min": 1.127397e-8,
           "ema": "true", "training.ema_decay": 0.968325}
 WF1333 = {2048: 0.01121313, 4096: 0.02242625, 8192: 0.0448525, 16384: 0.089705, 32768: 0.089705}
+HP3 = {1860: ({"training.lr": 2.196577e-3, "training.muon_weight_decay": 0.02796892,
+                "training.regularization_lambda": 4.685537e-8, "training.cosanneal_eta_min": 4.115949e-9,
+                "ema": "true", "training.ema_decay": 0.9831303},
+               {2048: 0.02385546, 4096: 0.04771092, 8192: 0.09542185, 16384: 0.1908437, 32768: 0.1908437}),
+       353: ({"training.lr": 1.172321e-2, "training.muon_weight_decay": 0.01122899,
+              "training.regularization_lambda": 8.243626e-8, "training.cosanneal_eta_min": 1.13953e-8,
+              "ema": "false", "training.ema_decay": 0.9805811},
+             {2048: 0.01860508, 4096: 0.03721016, 8192: 0.07442032, 16384: 0.1488406, 32768: 0.1488406})}
 LIMIT_PRE = {2048: "07:45:00", 4096: "04:20:00", 8192: "02:35:00", 16384: "01:45:00", 32768: "03:15:00"}
 ZB = (128, 256, 512, 1024, 2048)
 ZSW = {"muon": "tp_zng_d1e4_muon_b2048_ep50_zgggg", "adam": "tp_zng_d1e4_adam_b2048_ep50_zgggg",
@@ -59,6 +67,12 @@ def jobs(smoke=False):
                         "hp_idx": s * 10000 + 1333, "t_steps": T_PRE[b], "time": LIMIT_PRE[b], "mem": "32G", "cpus": 5,
                         "gpu_min_mem": "24G",
                         "hp": {**HP1333, "training.cosanneal_warmup_frac": WF1333[b], "seed": s}})
+    for h, (hp, wf) in HP3.items():   # step 7: the other two initial-design sets, labelled seed x 10000 + h
+        for s in SEEDS_PRE:
+            for b in BATCHES:
+                out.append({"kind": "pre", "arm": f"hp{h}", "B": b, "seed": s, "config": f"sweep/sweep_config_cbs_pilot_b{b}.yaml",
+                            "hp_idx": s * 10000 + h, "t_steps": T_PRE[b], "time": LIMIT_PRE[b], "mem": "32G", "cpus": 5,
+                            "gpu_min_mem": "24G", "hp": {**hp, "training.cosanneal_warmup_frac": wf[b], "seed": s}})
     for arm in ZSW:
         h, hp, _ = z_best(arm)
         for s in SEEDS_Z:
@@ -75,12 +89,18 @@ def jobs(smoke=False):
     return out
 
 
+def label(j, smoke=False):
+    return f"{j['kind']}|{j.get('arm', 'pre')}|{j['B']}|s{j['seed']}" + ("|smoke" if smoke else "")
+
+
 def submit(site, smoke=False, only=None):   # the caller syncs the site first (site sync): the manifest it writes dirties the tree
     man = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {}
     for j in jobs(smoke):
-        if only and j["kind"] != only:
+        if only and only not in (j["kind"], j.get("arm")):
             continue
-        lab = f"{j['kind']}|{j.get('arm', 'pre')}|{j['B']}|s{j['seed']}" + ("|smoke" if smoke else "")
+        lab = label(j, smoke)
+        if lab in {v["label"] for v in man.values()} and "--force" not in sys.argv:
+            continue   # submitted already: same run dir and result name, a resubmit would overwrite it
         args = ["site", "submit", site, "FA", "sweep/trial_job.sh", "--no-sync", *(["--interactive"] if "--interactive" in sys.argv else []), "--item", "critical_batch", "--note", f"cbs_pilot {lab}",
                 f"--hdr=--mem={j['mem']}", f"--hdr=--time={j['time']}", f"--hdr=--cpus-per-task={j['cpus']}",
                 f"--hdr=--job-name=cbs_pilot_{j['hp_idx']}", "--disk-gb", "0.1"]   # run dirs 0.7-65 MB (du on CC, the scan trial_1333 and D563 trials)
@@ -108,13 +128,13 @@ def flat(d, p=""):
     return o
 out = {}
 for a in sys.argv[1:]:
-    cfgp, ref = a.split("#")
+    cfgp, reft = a.split("#")
     cfg = load_config(cfgp)
     name = cfg["sweep_name"]
-    refc = flat(yaml.safe_load(open(os.path.join(ref, "config.yaml"))))
     for f in sorted(glob.glob(os.path.join(_sweep_dirs(cfg, name)[1], "results", "hp*_t*.json"))):
         h, t = map(int, re.match(r"hp(\d+)_t(\d+)_", os.path.basename(f)).groups())
         r = json.load(open(f))
+        refc = flat(yaml.safe_load(open(os.path.join(reft.replace("HP", f"{h % 10000:04d}"), "config.yaml"))))
         rd = r.get("run_dir") or f"runs/{name}/trial_{h:04d}"
         try:
             c = flat(yaml.safe_load(open(os.path.join(rd, "config.yaml"))))
@@ -129,7 +149,7 @@ print("CBSPILOT " + json.dumps(out))
 
 def collect():
     from analysis.common.readers import site_python
-    args = [f"'sweep/sweep_config_cbs_pilot_b{b}.yaml#runs/cbs_b{b}/trial_1333'" for b in BATCHES]
+    args = [f"'sweep/sweep_config_cbs_pilot_b{b}.yaml#runs/cbs_b{b}/trial_HP'" for b in BATCHES]
     args += [f"'sweep/sweep_config_cbs_pilot_zng_{a}.yaml#{z_best(a)[2]}'" for a in ZSW]
     raw = site_python(REMOTE, args, "CBSPILOT")   # every pilot run is on CC (site pick, 2026-11-29)
     bad = {k: {d: v for d, v in r["diff"].items() if not ALLOWED.match(d)} for k, r in raw.items()}
@@ -142,12 +162,14 @@ def collect():
 def pre_trials(raw):
     """cbs_read's input {B: [trial]}: the scan's seed-42 hp1333 trial (relabelled 421333) and the pilot's seeds."""
     scan = json.load(open(os.path.join(HERE, "data", "cbs_trials.json")))
-    tr = {str(b): [dict(t, hp_idx=421333) for t in scan[str(b)] if int(t["hp_idx"]) == 1333] for b in BATCHES}
+    tr = {str(b): [dict(t, hp_idx=420000 + int(t["hp_idx"])) for t in scan[str(b)] if int(t["hp_idx"]) in (1333, *HP3)]
+          for b in BATCHES}
     for k, r in raw.items():
         name, h, t, _ = k.split("|")
         b = int(name.rsplit("_b", 1)[1]) if name.startswith("cbs_pilot_b") else None
         if b and int(t) == T_PRE[b]:
-            tr[str(b)].append({"hp_idx": int(h), "lr": HP1333["training.lr"], "val_curve": r["val_curve"],
+            lr = HP1333 if int(h) % 10000 == 1333 else HP3[int(h) % 10000][0]
+            tr[str(b)].append({"hp_idx": int(h), "lr": lr["training.lr"], "val_curve": r["val_curve"],
                                "validate_every": r["validate_every"]})
     return tr
 
@@ -170,29 +192,87 @@ def zng_cells(raw):
     return out
 
 
-def cost():
-    """GPU-hours. The tuned scan: per trial, steps run (validations x 85) x its measured s/step (cbs_state.json), summed per
-    batch. The pilot: per run, the registry's submitted to finished (queue included: an upper bound), per kind and batch."""
-    import sqlite3
+def trial_hours():
+    """{B: [GPU-hours of each scan trial, in search order]}: validations x its validate_every x its measured s/step
+    (cbs_state.json, whose trial order is cbs_trials.json's)."""
     st = json.load(open(os.path.join(HERE, "data", "cbs_state.json")))
-    scan = {b: sum(len(t["log_curve"]) * 85 * t["sec_per_step"] for t in v["trials"] if t["sec_per_step"]) / 3600 for b, v in st.items()}
+    tr = json.load(open(os.path.join(HERE, "data", "cbs_trials.json")))
+    return {b: [len(t["log_curve"]) * u["validate_every"] * (t["sec_per_step"] or 0) / 3600
+                for t, u in zip(v["trials"], tr[b])] for b, v in st.items()}
+
+
+def cost():
+    """GPU-hours. The tuned scan: per trial, steps run x its measured s/step (trial_hours: training steps only, no
+    start-up). The pilot: per run, the registry's first-seen-running to finished (start-up included; the submission
+    time where a run ended before it was seen running), per kind and batch."""
+    import sqlite3
+    scan = {b: sum(v) for b, v in trial_hours().items()}
     db = sqlite3.connect(os.path.expanduser("~/.local/share/ccorch/runs.db"))
     pil = {}
-    for note, a, b in db.execute("select note, submitted, finished from runs where note like 'cbs_pilot %' "
-                                 "and note not like '%smoke' and state = 'COMPLETED'"):
+    for note, a, r, b in db.execute("select note, submitted, running_seen, finished from runs where note like 'cbs_pilot %' "
+                                    "and note not like '%smoke' and state = 'COMPLETED'"):
         kind, arm, B = note.split()[1].split("|")[:3]
-        pil.setdefault(f"{arm}|{B}", []).append((b - a) / 3600)
+        pil.setdefault(f"{arm}|{B}", []).append((b - (r if r and r < b else a)) / 3600)
     r3 = lambda v: float(f"{v:.3g}")
     return {"scan_gpu_h_by_batch": {b: r3(v) for b, v in scan.items()}, "scan_gpu_h": r3(sum(scan.values())),
             "pilot_h_per_run": {k: r3(float(np.median(v))) for k, v in sorted(pil.items())},
             "pilot_runs": {k: len(v) for k, v in sorted(pil.items())}}
 
 
+def best_fit(tr, bs, L):
+    """B_crit from each batch's best trial among tr[b] (the trials offered), by cbs_read.read's rule: a batch whose best
+    trial on S_B(-2.08) sits at the edge of its lr window (else this target's best) is left out of the fit; None with
+    fewer than 2 batches."""
+    from cbs_read import best_trial, fit_bcrit, lr_at_edge, lr_window, EDGE_TARGET
+    pts = []
+    for b in bs:
+        S, t = best_trial(tr[b], L)
+        e = best_trial(tr[b], EDGE_TARGET)[1] or t
+        if S is not None and not lr_at_edge(e["lr"], lr_window(b)):
+            pts.append((b, S))
+    return fit_bcrit(*zip(*pts))[1] if len(pts) >= 2 else None
+
+
+def truncated_bcrit(tr, bs, k, L):
+    """B_crit from the first k trials of each batch in bs (best_fit)."""
+    return best_fit({b: tr[str(b)][:k] for b in bs}, bs, L)
+
+
+def truncated():
+    """Candidate cheaper scans from existing data: B_crit from the first k trials of each batch's search on every subset
+    of 3 or more batches, against the full scan (8 trials, 5 batches). k = 3 and 6 are whole DyHPO waves (3, 3, 2), so a
+    k-trial search makes the same picks; other k would not. NESTED: each cell is a subset of the scan it is compared
+    with, so its agreement is partly built in; this ranks candidates, a new seed tests them (step 7).
+    -> data/cbs_truncated.json"""
+    from itertools import combinations
+    from cbs_read import TARGETS
+    tr = json.load(open(os.path.join(HERE, "data", "cbs_trials.json")))   # each batch's trials in search order
+    full = json.load(open(os.path.join(HERE, "data", "cbs_readout.json")))
+    th = trial_hours()
+    out = {"_note": "nested: every cell is a subset of the full scan it is compared with"}
+    for nb in (5, 4, 3):
+        for bs in combinations(BATCHES, nb):
+            for k in (3, 6, 8):
+                row = {}
+                for L in TARGETS:
+                    bc = truncated_bcrit(tr, bs, k, L)
+                    lo, _, hi = full[str(L)]["B_crit_trial_q16_50_84"]
+                    row[str(L)] = bc / full[str(L)]["B_crit"] if bc else None
+                    row[f"{L}_in_trial_band"] = bool(bc and lo <= bc <= hi)
+                row["gpu_h"] = sum(sum(th[str(b)][:k]) for b in bs)
+                out[f"{'/'.join(map(str, bs))}|k{k}"] = row
+    json.dump(out, open(os.path.join(HERE, "data", "cbs_truncated.json"), "w"), indent=1)
+    ok = {key: r for key, r in out.items() if key[0] != "_" and all(r[str(L)] and 0.5 <= r[str(L)] <= 2 for L in TARGETS)}
+    for key, r in sorted(ok.items(), key=lambda x: x[1]["gpu_h"])[:12]:
+        print(key, {L: round(r[str(L)], 2) for L in TARGETS}, "in band", [r[f"{L}_in_trial_band"] for L in TARGETS], round(r["gpu_h"], 1))
+
+
 def read():
     from cbs_read import fixed_hp, TARGETS
     raw = json.load(open(RAW))
     scan = json.load(open(os.path.join(HERE, "data", "cbs_readout.json")))
-    f = fixed_hp(pre_trials(raw))
+    pt = pre_trials(raw)
+    f = {h: v for h, v in fixed_hp(pt).items() if int(h) % 10000 == 1333}
     pre = {}
     for L in TARGETS:
         ref = scan[str(L)]["B_crit"]
@@ -212,9 +292,33 @@ def read():
                     "argmin_batch_by_seed": {str(s): min(by[s], key=by[s].get) for s in sorted(by)},
                     "r_2048_over_128_by_seed": r, "tuned_r50": tuned[arm]["r50"],
                     "small_wins": sum(1 for v in r.values() if v > BAR_R), "n_seeds": len(r)}
-    res = {"pretrain": pre, "zng": zng, "cost": cost()}
+    res = {"pretrain": pre, "zng": zng, "cost": cost(), "pretrain3": read3(pt, scan)}
     json.dump(res, open(OUT, "w"), indent=1)
-    print(json.dumps(res, indent=1))
+    print(json.dumps(res))   # one line: verify_claims reads the last JSON line
+
+
+def read3(pt, scan):
+    """Step 7: per seed, at each batch the best of the 3 initial-design sets (S_B(L) = their min), B_crit fitted on every
+    batch subset of 3 or more; ratio to the scan per target, seed spread; seeds whose 3 sets are not all in, skipped."""
+    from itertools import combinations
+    from cbs_read import TARGETS
+    sets = (1333, *HP3)
+    out = {}
+    for nb in (5, 4, 3):
+        for bs in combinations(BATCHES, nb):
+            row = {}
+            for L in TARGETS:
+                ref, bc = scan[str(L)]["B_crit"], {}
+                for s in (42, *SEEDS_PRE):
+                    by = {b: {t["hp_idx"]: t for t in pt[str(b)]} for b in bs}
+                    if not all(s * 10000 + h in by[b] for b in bs for h in sets):
+                        continue
+                    v = best_fit({b: [by[b][s * 10000 + h] for h in sets] for b in bs}, bs, L)
+                    bc[str(s)] = v / ref if v else None
+                ok = [v for v in bc.values() if v]
+                row[str(L)] = {"ratio_by_seed": bc, "seed_spread": max(ok) / min(ok) if len(ok) > 1 else None}
+            out["/".join(map(str, bs))] = row
+    return out
 
 
 def plot_zng():
@@ -274,13 +378,20 @@ def plot_pre():
 def selfcheck():
     """Labels decode to seed and batch; the smoke jobs differ from the design's only in t_steps and time."""
     js = jobs()
-    assert len(js) == 10 + 3 * 14, len(js)
+    assert len(js) == 10 + 20 + 3 * 14, len(js)
     assert len({(j["config"], j["hp_idx"]) for j in js}) == len(js)   # one run dir and result name per run
-    assert all(j["hp_idx"] // 10000 == j["seed"] for j in js if j["kind"] == "pre")
+    assert all((j["hp_idx"] // 10000, j["hp_idx"] % 10000) == (j["seed"], int(j.get("arm", "hp1333")[2:]))
+               for j in js if j["kind"] == "pre")
     assert all((j["hp_idx"] // 100000, j["hp_idx"] % 100000) == (j["seed"], j["B"]) for j in js if j["kind"] == "zng")
     for s in jobs(smoke=True):
         d = next(j for j in js if j["config"] == s["config"] and j["hp_idx"] == s["hp_idx"] - SMOKE)
         assert {k for k in s if s[k] != d.get(k)} == {"hp_idx", "t_steps", "time", "smoke"}, s
+    from cbs_read import TARGETS
+    tr, full = (json.load(open(os.path.join(HERE, "data", f))) for f in ("cbs_trials.json", "cbs_readout.json"))
+    assert all(abs(truncated_bcrit(tr, BATCHES, 8, L) / full[str(L)]["B_crit"] - 1) < 1e-6 for L in TARGETS)
+    man = {str(i): {"label": label(j)} for i, j in enumerate(js)}   # a manifest with every design run: nothing left
+    assert not [j for j in js if label(j) not in {v["label"] for v in man.values()}]
+    assert len({label(j) for j in js}) == len(js)
     assert ALLOWED.match("seed") and ALLOWED.match("training.batchsize") and not ALLOWED.match("training.lr")
     print("selfcheck OK")
 
@@ -291,4 +402,4 @@ if __name__ == "__main__":
         only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
         submit(sys.argv[2], "--smoke" in sys.argv, only)
     else:
-        {"collect": collect, "read": read, "plot_zng": plot_zng, "plot_pre": plot_pre, "selfcheck": selfcheck}[cmd]()
+        {"collect": collect, "read": read, "plot_zng": plot_zng, "plot_pre": plot_pre, "truncated": truncated, "selfcheck": selfcheck}[cmd]()
