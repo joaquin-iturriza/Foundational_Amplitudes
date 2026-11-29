@@ -1301,10 +1301,13 @@ class AmplitudeExperiment(BaseExperiment):
                 emis = str(self.cfg.model.get("input_asym_regular_target", "none")) == "emission"
                 assert emis == (getattr(self, "all_amp_factor", None) is not None), \
                     "model.input_asym_regular_target=emission needs a data factor (data.target_physics_factor), and only it"
-                assert all(ok(t) for t in trafos) and (emis or not self.cfg.data.get("target_physics_factor", False)) \
-                    and not self.cfg.data.get("target_over_born", False), \
+                assert all(ok(t) for t in trafos) and (emis or not self.cfg.data.get("target_physics_factor", False)), \
                     f"model.input_asym_factor models log|M|^2 (natural log, no divided-out factor; abslog with " \
                     f"training.sign_head), got trafos {trafos}"
+                # data.target_over_born: V/B already divides out the tree's singular factors the terms D_t model, so every
+                # term is off and the regular readout alone fits V/B (_asym_mu with no term on; preproc_settle arm A6 on
+                # loops, a fine-tune from an asymptotic-factor parent keeping its readout layout)
+                model.asym_terms_off = bool(self.cfg.data.get("target_over_born", False))
                 model.asym_sd.fill_(float(sds[0]))
                 if emis:
                     model.asym_logF0.fill_(float(np.mean(np.log(self.all_amp_factor[:self._role_counts[0]]))))
