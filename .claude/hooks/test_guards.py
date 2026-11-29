@@ -126,7 +126,9 @@ def main():
     print("\nstash -u in the shared checkout:")
     def gbash(cmd):
         return {**bash(cmd), "cwd": REPO}
-    ok.append(check("git stash push -u -- a b", "git_verify_guard.py", gbash("git stash push -u -- a b"), True))
+    ok.append(check("git stash push -u -- a b", "git_verify_guard.py", gbash("git stash push -u -- a b"), False))
+    ok.append(check("git stash -u", "git_verify_guard.py", gbash("git stash -u"), True))
+    ok.append(check("git stash push -u --", "git_verify_guard.py", gbash("git stash push -u --"), True))
     ok.append(check("git stash --include-untracked", "git_verify_guard.py", gbash("git stash --include-untracked"), True))
     ok.append(check("git stash list", "git_verify_guard.py", gbash("git stash list"), False))
     ok.append(check("git stash push -- a", "git_verify_guard.py", gbash("git stash push -- a"), False))

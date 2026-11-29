@@ -1230,8 +1230,8 @@ def _nothing_submitted(inp):
 
 @_locked
 def refund(inp):
-    """PostToolUseFailure and PostToolUse (a `site submit ... 2>&1 | tail` exits 0 whatever site said, so no failure event
-    fires: 2026-11-28 extrap_explain): a command that failed with a `site:` refusal (dirty working copy, ...) submitted nothing, so
+    """PostToolUseFailure only (a piped `site submit | tail` masks the exit status, so it is refused up front rather than
+    refunded; the PostToolUse registration was dropped in dcbcb1650): a command that failed with a `site:` refusal (dirty working copy, ...) submitted nothing, so
     the units it spent in problems() go back to the plan (2026-10-31: a refused `site submit` cost a `site pick` slot)."""
     if not _nothing_submitted(inp):
         return 0
