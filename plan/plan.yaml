@@ -51069,6 +51069,87 @@ entries:
       the |M|^2-weighted pool mean before any held-out read. Checks that passed: control (c_best, arm, retrain unchanged;
       only held-out levels move, prepd_means in experiment.py l.2469-2506); 0.314 and R_b 1.398 confirmed in step30_level_read.json
       and rerun_spread_c_level.json; CPU only; test events are the generator-default held-out CSVs; no label in the inputs.'
+  - at: '2026-11-29T11:09:34+00:00'
+    question: 'Step 32 (step 30''s LEVEL-ONLY next attempt; D566 ''predicting a single number for a new dataset that depends
+      on how that data was sample ... has to perform correctly in individual events regardless of that''): in part (c)''s
+      setup, does the split level with its log F term taken from the process definition alone, the expectation E_meas[log
+      F]_p of part (c)''s own per-event factor under a fixed phase-space measure (|M|^2 = 1) at the process''s collider energy,
+      PDFs and generation cuts, with no event of the held-out pool read, keep step 30''s level gain on the 43 new-family held-out
+      processes against c_best, beyond the same-seed spread, on every re-sampled subset, and in D636''s median |log(|M|^2_pred/|M|^2_true)|?'
+    prior: 'Step 30 (data/step30_level_read.json @4f0a0efbb, step30_level_subsets_{plain,relevel}.json @5d627f6e9, rerun_spread_c_level.json):
+      level = descriptor network''s mean log|M|^2 + the held-out pool''s own 2000-event mean log F: new-43 median bias^2 0.314
+      (c_best) -> 0.178 / 0.127 (arm / same-seed retrain), b_c/g 2.09 > R_b 1.40; new-43 median |log ratio| 0.659 -> 0.456
+      / 0.369; recomputing the mean log F on re-sampled subsets moves q_soft to 0.362 / 0.332 vs c_best 0.354: LEVEL-ONLY.
+      Step 28 (dead end): the descriptor network fitted on the pool means of log(|M|^2 F) itself: bias^2 0.855. Step 31 (dead
+      end, design-review FIX): the plain read cannot see the sampling dependence. Existing code reused: mg5_pipeline_final.py
+      _rambo_massive_batch (l.3101), sample_nbody_phase_space (l.3132), fiducial_pass_mask (l.2922), _collect_with_cuts (l.2956),
+      v4_sqrts_lo (l.2892) (RAMBO sampling described in docs/results.tex l.347, l.11394); the LHE_PP block (l.5135-5148):
+      the dc_ pools are MadEvent pp 13 TeV, nn23lo1, dynamical scale, unweighted, each event''s alpha_s the PDF set''s running
+      alpha_s at the event''s dynamical scale (AQCDUP). No PDF reader in the repo; no prior expected-log-F level. Searched
+      docs/results.tex (level_file, mean log F, phase-space measure, rambo, unweighted, nn23lo1, lhapdf, dynamical_scale),
+      plan llm_compare (steps 16, 27, 28, 30, 31, dead ends A-F), site decisions --project FA (D564, D566, D636).'
+    measure: 'New tool analysis/llm_compare/logf_process.py (CPU job on CC, committed and repo-reviewed before it runs), reusing
+      mg5_pipeline_final''s massive RAMBO and cut code and adding only the PDF draw and the run-card cuts. Per process (1352
+      training + 139 held out), from its definition only: incoming partons and final PDG ids and masses (mg5_pipeline_final.PROCESSES,
+      the param card the pools used), sqrt(S) = 13 TeV, the cuts of its own run card (its LHE banner: ptj/ptb/pta/ptl, etaj/etab/etaa/etal,
+      drjj/drbb/drll/draa/drjl/drbj/..., mmjj/mmll/... where set; bwcutoff does not apply: |M|^2 = 1 has no propagator, and
+      the stable W/Z/t/H finals are drawn on shell). Measure (the cross-section integrand at |M|^2 = 1): weight w = f_a(x1,
+      mu) f_b(x2, mu) x (RAMBO phase-space weight at s_hat = x1 x2 S) x 1/(2 s_hat), x1, x2 drawn in (tau = x1 x2, y) importance
+      variables over the full kinematic range tau in [tau_min, 1], tau_min = v4_sqrts_lo''s least sqrt(s_hat) the masses and
+      pT cuts allow, squared over S; events failing the run-card cuts get w = 0. PDF nn23lo1 = NNPDF23_lo_as_0130_qed mem
+      0 (the grid MadGraph used, read from its .grid file in the CC MadGraph install, interpolated in log x, log Q^2 as the
+      set''s own interpolation), alpha_s by the running MadGraph applies for nn23lo1 (alpha_s(M_Z) = 0.130 and its loop order,
+      read from the install''s Source); scale mu per event = H_T/2 = sum of final transverse masses / 2 for both the PDFs
+      and alpha_s (the pools'' MadEvent default dynamical scale, choice -1, is a kT-clustering scale the tool does not reproduce;
+      its gap is measured on the training pools below). log F per event from experiment.AmplitudeExperiment._physics_logF
+      with the configuration of the arm''s own saved config.yaml (FA-lxplus-d4e83bb4, read with tools/rebuild_run.load_cfg,
+      so no key differs from the run; the tool asserts that it reproduces the pool events'' stored logF.npy to 1e-6 on 2000
+      train-role events of 5 processes when given their momenta and alpha_s). E_meas[log F]_p = sum w log F / sum w over 20,000
+      accepted events per seed, seeds 0-9 (mean and MC sd). Diagnostics on the 1352 training processes (labels of training
+      processes only): D1 = median |E_meas[log F] - m2000| (how far a |M|^2 = 1 measure sits from an |M|^2-weighted pool mean),
+      D2 = median |E_meas[q log 4 pi alpha_s] - pool mean of q log 4 pi alpha_s| (the scale-choice gap). Level'' for held-out
+      p: net_p + E_meas[log F]_p, net_p = level file value - m2000_p, m2000_p the step-30 writer''s 2000-train-role-event
+      mean log F recomputed from the same feat dir logF.npy and checked to reproduce the level file to 1e-6. GATE: new-43
+      median (level'' - mean over the scored test events of log(|M|^2 F))^2 < 0.314. Read (eval-only, CPU, CC): on the arm''s
+      and retrain''s held-out CSVs pred''_e = pred_e + (E_meas[log F]_p - m2000_p) for every event of held-out p (the level
+      enters the model only as the shared standardization''s mean, experiment.py 2469-2506 prepd_means); a committed script
+      writes the split JSONs of pred'' (per process mse, bias, median |log ratio|) read by level_file_read.py, and a --shift
+      option feeds level_subsets.py. Cost: CPU only, est. 2-4 h of one CC CPU job (the 1352-process derived-inputs build ran
+      524 s on lxplus); no GPU.'
+    check: 'The read''s quantity moves with the change on existing data: step 30''s relevel read moved the arm''s new-43 q_soft
+      level error 0.104 -> 0.362 at a median |dlogF| of 0.085 nat, so a held-out level shift of O(0.1-1) nat moves bias^2
+      and median |log ratio| against c_best''s 0.314 / 0.659; the pool mean log F spans several nats across processes (step
+      28''s network missed it by bias^2 0.855). log F is the training target''s own function (_physics_logF under the arm''s
+      config), asserted against the stored logF.npy, so no second definition can drift from it.'
+    fixed: 'Everything of step 30: the arm (FA-lxplus-d4e83bb4, run dir copied to CC runs/llmcmp_c_level/arm_lxplus_trial_1860/trial_1860)
+      and the retrain (FA-ccin2p3-72ade348), c_best (FA-ccin2p3-29ce8950), their held-out CSVs (first 10,000 test events per
+      process), the level file level_file_B_diag_s30_physsplit.json @10988b222 for the 1352 training processes (unchanged),
+      part (c)''s factor from the arm''s config.yaml, subsets of perevent_level.subsets(), 30 bootstrap resamples. No retraining:
+      only held-out levels change, which enter only at inference.'
+    control: c_best (no level file, same HPs and seed) on the same events and subsets; step 30's arm/retrain with the pool-mean
+      term (the gain to keep); the same-seed retrain for R_b.
+    seeds: Training seed 42 (unchanged runs); measure seeds 0-9 (MC sd of E_meas); bootstrap rng 0, 30 resamples.
+    outcome: 'Written before any number. TOOL CHECK first: if D2 > 0.1 nat the scale choice is corrected (MadEvent''s -1 scale
+      implemented) before any held-out number is read. GATE fail (level'' new-43 median bias^2 >= 0.314): no read; reported
+      with D1 and the median |E_meas - m2000| per new family; next attempt designed: the descriptor network fitted on the
+      training processes'' residual (m2000 - E_meas[log F]), no held-out label read. Else with b_a'', b_r'' the new-43 median
+      bias^2 of arm and retrain under pred'', g'' = sqrt(b_a'' b_r''), and their new-43 median |log ratio| a_a'', a_r'': YES
+      if b_c/g'' > R_b (1.40) AND a_a'', a_r'' both below c_best''s 0.659 AND for both runs every subset''s level error is
+      within 2 bootstrap sd of its all-events value or below c_best''s on that subset AND the seed-to-seed sd of E_meas is
+      below 0.03 nat for 90% of the 43: part (c)''s setup takes the process-alone level (no pool statistic), reported in Suprio''s
+      layout (median |log ratio|, MSE beside). UNRESOLVED if 1 < b_c/g'' <= R_b or one of a_a'', a_r'' is not below 0.659:
+      the gain is not separated from the run-to-run spread; reported, and whether to spend a second same-seed retrain of the
+      arm (16 GPU-h) to narrow R_b or stop the level route goes to Joaquin as a question. NO if b_c/g'' <= 1: the process-alone
+      term loses the level gain; reported with the per-family |E_meas - pool mean|; next attempt as in the gate''s fail. Every
+      branch reports held-out pooled RMSE and median |log ratio| per set and family against c_best and the LLM.'
+    sources: '0.314 <- measured: c_best new-43 median bias^2 (step30_level_subsets_plain.json c_best all bias2 0.3145, step30_level_read.json);
+      0.659 <- measured: c_best new-43 median |log ratio| (step30_level_read.json, D636''s measure); 1.40 <- measured: R_b,
+      rerun_spread_c_level.json new median_bias2_ratio 1.398; 2 bootstrap sd <- measured, level_subsets.py; 0.03 nat MC sd
+      <- measured: the bootstrap sd of the level error 0.005-0.02 (step30_level_subsets_plain.json), 2 x 0.03 x |bias| ~0.4
+      = 0.024; 0.1 nat scale gap <- measured: step 30''s relevel showed a 0.085 nat level shift moves q_soft by 0.26, so a
+      gap above ~0.1 nat is the size of the effect tested; 13 TeV, nn23lo1, cuts, dynamical scale <- measured: the pools''
+      LHE banners (dc_csx_wpzh: nn23lo1, ptj/ptb/pta/ptl 10, eta 5, dynamical_scale_choice -1); a measure from the definition
+      alone <- D566'
   targets:
   - batch: gen_smoke
     wall_h: 0.5
