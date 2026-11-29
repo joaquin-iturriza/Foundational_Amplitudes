@@ -56766,8 +56766,8 @@ entries:
     at: '2026-11-29T00:52:36+00:00'
   step_waits:
     '3': '2026-11-30'
-    '4': FA-ccin2p3-812634d5 FA-ccin2p3-bf0267f3 FA-ccin2p3-9fa46d3d FA-ccin2p3-fb4c25d2 FA-ccin2p3-59623c50 FA-ccin2p3-7c75aa63
-      FA-ccin2p3-5ffc746e FA-ccin2p3-94927602 FA-ccin2p3-eb674bfa FA-ccin2p3-16471758 FA-ccin2p3-2bd781c9 FA-ccin2p3-257a6dd3
+    '4': detached cc_free_rebuild (CC delete_debris mmap_shifted, then prebuild recipes/zz_unshift_rebuild.yaml and setup.sh
+      --verify), its DONE event
     '5': '2026-11-30'
     '6': 'FA-lxplus-aea930ff FA-lxplus-66072df0 FA-lxplus-e9814089 FA-lxplus-57fd8029 FA-lxplus-3d273b82 FA-lxplus-1858e78d
       FA-lxplus-4819958a FA-lxplus-1cc3f0f5 FA-lxplus-85729ae0 FA-lxplus-51c55f6c FA-lxplus-8f7fc440 FA-lxplus-11018268 FA-lxplus-24f03cfa
