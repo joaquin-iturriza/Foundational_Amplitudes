@@ -56375,12 +56375,10 @@ entries:
     withdrawn_why: 'D111 (''do whatever is correct and simpler''): MadLoop''s own finite part, no mass-scheme shift on any
       leg; delta is our generator''s add-on, dropped everywhere'
   owner:
-    agent: af5b376f3d5408fcd
-    state: closed
-    since: '2026-11-28T22:05:17+00:00'
-    state_at: '2026-11-28T23:47:30.356000+00:00'
-    context: 221670
-    context_at: '2026-11-28T23:31:21+00:00'
+    agent: a4f040a18623c28f7
+    state: working
+    since: '2026-11-29T00:30:31.567000+00:00'
+    state_at: '2026-11-29T00:30:31.567000+00:00'
   designs:
   - at: '2026-11-28T19:42:16+00:00'
     question: Do the stored targets of the one-loop ee_dd_nlo and ee_bb_nlo pools (train, val, test) equal what their generator's
@@ -56750,12 +56748,10 @@ entries:
   dead_ends: []
   asks: []
   owner:
-    agent: aaefa9212fa4e53c3
-    state: closed
-    since: '2026-11-28T20:53:01.499000+00:00'
-    state_at: '2026-11-28T23:21:41+00:00'
-    context: 193307
-    context_at: '2026-11-28T23:09:31+00:00'
+    agent: a54d4eb6c71ec853a
+    state: working
+    since: '2026-11-29T00:30:31.712000+00:00'
+    state_at: '2026-11-29T00:30:31.712000+00:00'
   designs:
   - at: '2026-11-28T19:40:00+00:00'
     question: 'Per probe of the transfer study (the twelve probes fine-tuned from the factor-off ee->uu pretraining against
@@ -59962,9 +59958,9 @@ entries:
       - 'it does not: the direction matters, reported with step 1'
   owner:
     agent: af7e0f73bc6949f88
-    state: stopped
+    state: working
     since: '2026-11-28T20:35:23.560000+00:00'
-    state_at: '2026-11-28T23:14:07.873000+00:00'
+    state_at: '2026-11-29T00:29:41.348000+00:00'
     context: 162312
     context_at: '2026-11-28T23:31:59+00:00'
   designs:
