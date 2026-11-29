@@ -44415,8 +44415,8 @@ entries:
     state: working
     since: '2026-11-29T09:52:17+00:00'
     state_at: '2026-11-29T10:35:22.053000+00:00'
-    context: 164489
-    context_at: '2026-11-29T10:08:55+00:00'
+    context: 189711
+    context_at: '2026-11-29T10:55:38+00:00'
   findings:
   - at: '2026-11-22T03:12:02+00:00'
     text: 'Mapping of the LLM run''s conditions onto run.py (2026-11-22): same-process batches = training.per_process_accumulation=round_robin,
