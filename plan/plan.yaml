@@ -56907,7 +56907,7 @@ entries:
   match: trrel_*
   evidence:
     runs: []
-    commit: 3142ce757
+    commit: d9982f305
     paths:
     - analysis/transfer/data/relmeasure_kin.npz
     - analysis/transfer/delta_data/relm_ccin2p3.npz
@@ -56915,6 +56915,7 @@ entries:
     - analysis/transfer/relmeasure_kin.py
     - analysis/transfer/relmeasure_lists
     - analysis/transfer/transfer_relmeasure.py
+    - docs/results.tex
   dead_ends: []
   asks: []
   owner:
