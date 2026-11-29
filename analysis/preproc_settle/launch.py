@@ -107,9 +107,10 @@ VOB_A6 = VOB + ["++data.target_physics_iden=false", "++data.target_propagators=f
 
 def runs():
     R = []
-    # --- KIT from scratch at 1e5 and the data ladder 1e4, 1e6 (CC), base the process's emis_matched config
+    # --- KIT from scratch at 1e5 and the data ladder 1e4, 9e5 (CC), base the process's emis_matched config; the top
+    # rung is all of bulk_train but the 1e5 validation events (bulk_train holds 1e6: kit_hardps.check_disjoint)
     for p in ("uug", "uugg"):
-        for n in (10000, 100000, 1000000):
+        for n in (10000, 100000, 900000):
             for a in KIT_ARMS:
                 if n == 100000 and a in KIT_REUSED:
                     continue
