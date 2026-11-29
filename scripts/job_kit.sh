@@ -48,7 +48,7 @@ mkdir -p "$PROJECT_DIR/runs/kit/recipes"
 RECIPE="$PROJECT_DIR/runs/kit/recipes/$(basename "$OUT").yaml"
 printf 'processes:\n- name: %s\n  sqrts: %s\n  n_train: %s\n  n_val: %s\n  n_test: %s\n' "$NAME" "$SQ" "$N" "$NVAL" "$NTEST" > "$RECIPE"
 # KIT_EXTRA_DS="<dataset> ..." (preproc_settle's joint Z+ng parents n<=k): more datasets in the same recipe, each its own
-# entry at the same n_train / n_val / n_test (so the per-dataset standardization stays per dataset); the run dir is named
+# entry at the same n_train / n_val / n_test (the run keeps its base config's standardization: b988a809's shared_standardization pools one (mu, sigma) over them); the run dir is named
 # after <dataset> and the tag
 for X in ${KIT_EXTRA_DS:-}; do
     [[ "$X" =~ ^kit_[A-Za-z0-9_]+__[A-Za-z0-9_]+$ ]] || { echo "KIT_EXTRA_DS: $X is not kit_<file>__<target>"; exit 2; }
