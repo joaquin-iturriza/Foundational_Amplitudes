@@ -56,6 +56,10 @@ train)
     python $CC train_recipe "$ARM" "$OUT" || exit 1
     ZS_WORKERS=1 zs --layer-means process --train-subsample 200 --eval-subsample 200 --save-dir "$OUT/$ARM/train_emb" \
         "$(cat "$OUT/recipes/$ARM.train")" | grep -v ZERO_SHOT_HIST || exit 1 ;;
+trainsmoke)   # the train stage's whole build and a first forward at 5 events per process, nothing saved for collect
+    python $CC train_recipe "$ARM" "$OUT" || exit 1
+    ZS_WORKERS=1 zs --layer-means process --train-subsample 5 --eval-subsample 5 --save-dir "$OUT/$ARM/train_smoke" \
+        "$(cat "$OUT/recipes/$ARM.train")" | grep -v ZERO_SHOT_HIST || exit 1 ;;
 collect)
     python $CC collect "$OUT" ;;
 *) echo "unknown stage $STAGE"; exit 1 ;;

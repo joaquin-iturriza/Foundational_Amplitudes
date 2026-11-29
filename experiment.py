@@ -3055,8 +3055,11 @@ class AmplitudeExperiment(BaseExperiment):
         r = json.load(open(side)) if os.path.exists(side) else {}
         if r.get("mass_shift") != "none" or r.get("process") not in entries:
             return amplitudes
-        day = ((r.get("provenance") or {}).get("unshifted") or {}).get("date")
-        assert day, f"data.reshift_mass_scheme: {side} is corrected but records no provenance.unshifted.date"
+        # the day the pool became c0 x Born: its correction, else its creation by the fixed generator (a pool
+        # regenerated after the fix, e.g. by ladder_data_check: the parent trained on its shifted predecessor)
+        day = (((r.get("provenance") or {}).get("unshifted") or {}).get("date")
+               or str(r.get("created") or "")[:10])
+        assert day, f"data.reshift_mass_scheme: {side} is corrected but records no provenance.unshifted.date nor created"
         d0 = datetime.datetime.strptime(day, "%Y-%m-%d").timestamp()      # local midnight: the day is a local date
         t0, t1 = parent_span
         if t0 >= d0 + 86400:
