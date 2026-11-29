@@ -44402,9 +44402,9 @@ entries:
     withdrawn_why: D637 folded the Breit-Wigner factor into preproc_settle
   owner:
     agent: a53c44f3254ebc2d1
-    state: working
+    state: stopped
     since: '2026-11-29T09:52:17+00:00'
-    state_at: '2026-11-29T09:52:17+00:00'
+    state_at: '2026-11-29T10:08:18.588000+00:00'
     context: 164489
     context_at: '2026-11-29T10:08:55+00:00'
   step_why:
@@ -57752,9 +57752,9 @@ entries:
       - 'reviewer FIX or a smoke fails: fix the path (code or config) and rerun that smoke before the batch'
   owner:
     agent: aed32bec388066a3a
-    state: working
+    state: stopped
     since: '2026-11-29T09:35:16.882000+00:00'
-    state_at: '2026-11-29T09:35:16.882000+00:00'
+    state_at: '2026-11-29T09:52:46.368000+00:00'
     context: 202440
     context_at: '2026-11-29T09:52:04+00:00'
   designs:
