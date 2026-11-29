@@ -58215,12 +58215,10 @@ entries:
       - 'check clean through init_data and training: resubmit the two'
       - 'check fails: read its log, fix, re-check'
   owner:
-    agent: a6fbeec73d6abe67e
-    state: closed
-    since: '2026-11-29T19:10:48.374000+00:00'
-    state_at: '2026-11-29T20:12:10.082000+00:00'
-    context: 271868
-    context_at: '2026-11-29T20:12:23+00:00'
+    agent: a47cbddc47d38b0a7
+    state: working
+    since: '2026-11-29T20:41:38.203000+00:00'
+    state_at: '2026-11-29T20:41:38.203000+00:00'
   designs:
   - at: '2026-11-28T19:58:30+00:00'
     question: 'Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625):
