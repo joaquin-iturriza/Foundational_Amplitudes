@@ -1441,7 +1441,9 @@ class _AmplitudeGATrMuPBase(nn.Module):
         return scalars
 
     def forward(self, fourmomenta, particle_type_indices, mean, std, ptr,
-                order_labels=None, seq_lens=None):
+                order_labels=None, seq_lens=None, process_ids=None):
+        # process_ids: the LLoCa wrapper's diagram-conditioning key, passed by experiment._forward_lloca; no diagram
+        # encoder here, so unused
         scalars = self._scalars(particle_type_indices, fourmomenta, ptr, order_labels)
         # Scale by std only (a Lorentz-invariant rescaling); do NOT subtract the mean,
         # which would break equivariance. (The 4-momenta are already preprocessed.)

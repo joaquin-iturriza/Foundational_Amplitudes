@@ -47,7 +47,7 @@ def _batch(n_ev=6, n=5, seed=0):
 
 def _run(w, b):
     fm, tok, ptr = b
-    return w(fm, tok, 0.0, 1.0, ptr)
+    return w(fm, tok, 0.0, 1.0, ptr, process_ids=torch.zeros(len(ptr) - 1, dtype=torch.long))   # experiment._forward_lloca passes it
 
 
 def test_heterosc_forward_gives_mu_and_sigma():
