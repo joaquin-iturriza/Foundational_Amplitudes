@@ -37055,9 +37055,6 @@ entries:
     5: Ask Joaquin which of the twelve Secs. 3-6 draft figures with MSE axes (data saving, generation mix, pp coverage, steering,
       pIDs vs QN, unseen, target, Muon, k-shot, rung focus, KIT median, KIT bulk) get new median-|log ratio| versions, shown
       to him as separate files first (D642)
-    6: No-MSE versions (median |log(|M|^2_pred/|M|^2_true)|) of the twelve MSE figures of draft Secs. 3-6 (fig:data_saving,
-      genmix, ppcover, steer, pidqn, unseen, target, muon, kshot, rung_focus, kit_median, kit_bulk), made as separate files
-      by each result's owner and shown to Joaquin first; no draft figure redrawn (D642)
   done_when: null
   notes_ref: null
   match: none
@@ -38050,11 +38047,6 @@ entries:
       if:
       - 'he names figures: their owners draw them as separate files'
       - 'he says none: nothing redrawn'
-    6:
-      feeds: which of the draft's figures get no-MSE versions (D613, D614, D642)
-      if:
-      - 'Joaquin wants all twelve: route each to its result''s owner'
-      - 'Joaquin names some: route only those, the rest stay as they are'
   ask: 'Permission classifier refusal: checking the lab relay lpnclaude03''s ssh port directly (a TCP probe) was refused,
     and the relay''s sshd is a lab machine we cannot reach or fix. Jean Zay is reached only through lpnclaude03, which refuses
     ssh on port 22 since 2026-11-20. Can you find out whether the lab closed ssh on lpnclaude03 on purpose, and whether there
