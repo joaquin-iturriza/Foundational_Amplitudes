@@ -60687,7 +60687,7 @@ entries:
   asks: []
   owner:
     agent: a9c9907f80787ba5a
-    state: working
+    state: closed
     since: '2026-11-29T04:54:51.941000+00:00'
     state_at: '2026-11-29T04:54:51.941000+00:00'
   step_why:
@@ -60992,39 +60992,19 @@ entries:
       edge, median with fine-tune, null parent, warm start; plan show ft_edge designs and fixes; site decisions D627 D631
       D636: prior complete (null-parent 2x2 assigned to step 2, transfer grid via transfer_relmeasure).'
   handoff:
-    state: 'Step 1 has been re-read with every gap closed except two: analysis/ft_edge/{cells,reread,readout}.py at 5acf92073,
-      readout.json. Data-saving reads 96 of 96 runs. The 7 earlier gaps and mis-reads came from cells.py taking a requeued
-      trial''s failed first attempt trial_<hp> instead of trial_<hp>_r<n>. Restart reads 21 of 21, now with y_min regions
-      (the pp13v4 forward pool is matched). Z+4g reads 22 of 24: fine-tuned batch 2048 seed 42 (trial_1980) and scratch batch
-      128 seed 42 (hp0078) have empty models/ and cannot be re-read. Every re-read is checked against its study''s recorded
-      number (cells.json ''recorded'') and 0 runs are off: data-saving test MSE(ln) to 4e-13, restart best_val (in MSE(ln))
-      to 0.7%, Z+4g validation and D507 test to 0.9%. Noise band per D: S = max(pooled seed spread, search spread) from transfer_relmeasure''s
-      relmeasure_cells.json; Z+4g uses its own seed spreads. Verdicts in median |ln| at D>=1000: edge lost on ee->tt one loop
-      (4 of 4 loss) and b b~->ZZ (2 loss, 1 within); the other 4 targets inconclusive; kept on none. MSE reads the edge kept
-      on ee->uu tree and one loop (a reverse flip). Z+4g: the fine-tune loses at both batches (G=scratch/fine-tune 0.82, 0.49).
-      So the edge is not an MSE artefact. The revised step-1 design (2026-11-29, all six FIX points) is recorded but not yet
-      reviewed. Its check field claims y_min regions on the one-loop t t~ and b b~ ZZ targets, which is FALSE at present:
-      those pools were rewritten after the runs trained (ladder_data_check''s unshift, and the alpha_s sidecars now present
-      on CC), and even the linear fit (col, born; col/born, 1) does not match them. 30 cells (ee_ttbar_nlo 16, bbx_zz_nlo
-      14) have no y_min regions; top10/bottom50 regions are present. Next: either add regressors with the .alphas sidecar
-      (col*alphas, col/born*alphas, ...) to reread.py''s fallback and re-run the dsave CPU job on CC, or list those 30 cells
-      as a gap in the check field. Then re-record the design, run the design-reviewer, look at the figures and hand them back
-      with check_caption-passing captions. Figures are in analysis/ft_edge/figs (redrawn at 2026-11-29 04:5x). kin_d3 and
-      kin_d4 breach the layout check (3 panels in a 2x2 grid: the one-loop t t~ and b b~ ZZ panels are missing for lack of
-      sqrt(s_hat)); the others are ok and not yet looked at. Step 2 waits on critical_batch (D623) and needs its FIX revision
-      (step2_design.sh).'
-    decisions: 'Joaquin''s: D627 median |Delta|, D636 median |ln| primary; D645 one seed for tests. Mine (re-justify): band
-      S from transfer_relmeasure''s same-measure spreads, pooled over probes, D>1e4 taking 1e4''s (an assumption); Z+4g band
-      from its own seeds and s_search(d8); majority rule per target and D range (D<=316 / D>=1000) as in transfer_relmeasure;
-      recorded-number tolerance 1.2x (transfer_relmeasure''s measured re-scoring spread); restart check in MSE(ln), because
-      restart_test.json''s best_val is MSE(ln) (measured 0.997-1.007); regions as before; step-2 targets b b~->ZZ tree and
-      ee->tt one loop (the two read lost).'
-    ruled_out: 'Lost edge as an MSE artefact: no (median |ln| reads kept on no target at D>=1000; lost on 2, inconclusive
-      on 4). The 7 dsave gaps were not pruned models but requeued run dirs.'
-    running: none (CC CPU jobs all collected; a stale probe job ccj_d12cea8446bf (probe_nlo) may have left output, unneeded)
-    files: analysis/ft_edge/{cells,reread,readout}.py, analysis/ft_edge/data/{cells.json,readout.json,reread_*.npz}, analysis/ft_edge/figs/ft_edge_*.png,
-      analysis/ft_edge/step2_design.sh, analysis/transfer/relmeasure_cells.json
-    written: '2026-11-29T04:53:24+00:00'
+    state: 'Step 1 done, design PASSED 2026-11-29: every cell re-read (dsave 96/96, restart 21/21, Z+4g 22/24) with regions
+      on every target; the one-loop t t~ and b b~ Z Z pools (unshifted after training) matched by reread.py''s col/born,1,ln
+      s fit (abda23fa7; ln s coefficient 4.0 = 3 C_F, 5000/5000 events). Verdicts in median |ln| at D>=1000: lost on e+e-
+      -> t t~ one loop (4/4, ft/scr gmean 4.6) and b b~ -> Z Z tree (2 loss 1 within, 2.1); inconclusive on the other 4; kept
+      on none. Z+4g: fine-tune loses at both batches (G 0.82, 0.49), the parent without the two input settings gains at b2048
+      (G 1.96). Figures redrawn at 2d... (readout.py --figs), looked at, captions in the owner''s report. Not yet in docs/results.tex.
+      Step 2 waits on critical_batch (D623).'
+    decisions: 'Joaquin''s: D627, D636, D645, D623 (step 2 after the batch protocol). Mine (re-justify): as the previous hand-off;
+      plus the unshift fit regressors from tools/unshift_pools.py''s formula; kin panels on events matched in every arm (>99%).'
+    ruled_out: 'Lost edge as an MSE artefact: no.'
+    running: none
+    files: analysis/ft_edge/{cells,reread,readout}.py, analysis/ft_edge/data/readout.json, analysis/ft_edge/figs/, analysis/ft_edge/step2_design.sh
+    written: '2026-11-29T05:13:24+00:00'
   step_waits:
     '2': critical_batch's finalized batch protocol (D623); its batch size enters step 2's design
 - id: extrap_explain
