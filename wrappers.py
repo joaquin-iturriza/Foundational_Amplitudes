@@ -5,7 +5,7 @@ import torch
 from torch import nn
 from lgatr.interface import embed_vector, extract_scalar
 
-from models.attention_lloca_mup import build_block_diagonal_bias
+from models.attention_lloca_mup import build_block_diagonal_bias, build_pair_ctx
 
 
 def _property_matrix_prefix_hook(module):
@@ -1455,8 +1455,12 @@ class _AmplitudeGATrMuPBase(nn.Module):
         # xformers defaults to the same 1/sqrt(d) scale as native SDPA.
         # Without xformers (e.g. login-node CPU) `build_block_diagonal_bias` returns a dense boolean mask, which
         # lgatr's dispatcher does not take as attn_bias -> the dense mask + native attention.
-        attn_bias = build_block_diagonal_bias(ptr, seq_lens)
-        if attn_bias is not None and not isinstance(attn_bias, torch.Tensor):
+        attn_bias = None if fm.dtype == torch.float64 else build_block_diagonal_bias(ptr, seq_lens)
+        if fm.dtype == torch.float64:
+            # training.dtype=float64 (job_kit.sh): xformers has no float64 kernel, so per-event attention runs in the
+            # padded layout, as LLoCa's (models/transformer_lloca_mup.py, build_pair_ctx)
+            amp_per_particle = self._run_net(fm, scalars, pair_ctx=build_pair_ctx(ptr, fm.shape[0], seq_lens=seq_lens))
+        elif attn_bias is not None and not isinstance(attn_bias, torch.Tensor):
             amp_per_particle = self._run_net(fm, scalars, attn_bias=attn_bias)
         else:
             attn_mask = _block_diagonal_attn_mask(ptr, fourmomenta.device)

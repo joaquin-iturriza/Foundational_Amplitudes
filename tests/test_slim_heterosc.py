@@ -130,6 +130,23 @@ def test_lorentz_invariant():
     torch.testing.assert_close(a, b, rtol=1e-7, atol=1e-9)
 
 
+def test_float64_padded_attention():
+    """training.dtype=float64 (job_kit.sh): the slim wrapper runs per-event attention in the padded layout
+    (build_pair_ctx), equal to the dense block-diagonal mask in float64, with mixed event sizes."""
+    torch.manual_seed(0)
+    w = _slim("HETEROSC").double()
+    fm, tok, _ = _batch(n_ev=4, n=5)
+    ptr = torch.tensor([0, 5, 8, 14, 20])   # 5, 3, 6, 6 particles
+    fm = fm.double()
+    with torch.no_grad():
+        out = w(fm, tok, 0.0, 1.0, ptr)
+        from wrappers import _block_diagonal_attn_mask, _pool_events
+        sc = w._scalars(tok, fm, ptr, None)
+        dense = _pool_events(w._run_net(fm, sc, attn_mask=_block_diagonal_attn_mask(ptr, fm.device)), ptr)
+    assert out.dtype == torch.float64
+    torch.testing.assert_close(out[:, 0], dense[:, 0], rtol=1e-10, atol=1e-12)
+
+
 def _lgatr144():
     """lgatr 1.4.4's L-GATr-slim (the net of tab:arch), imported as lgatr144 from the wheel in tests/fixtures."""
     import importlib
