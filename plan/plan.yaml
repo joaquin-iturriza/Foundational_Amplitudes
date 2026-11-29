@@ -44035,11 +44035,7 @@ entries:
   - D554
   - D576
   - D578
-  next:
-    31: 'Step 30 LEVEL-ONLY next attempt (step 31 design, eval-only): the split level with its mean log F term as a per-process
-      constant fixed from the reference train-role sample; level_subsets.py plain on the arm/retrain/c_best held-out CSVs
-      (data/step30_level_subsets_plain.json); YES if every subset of both runs is within 2 bootstrap sd of its all-events
-      value or below c_best''s'
+  next: null
   done_when: null
   notes_ref: null
   match: llmcmp_*,tp_llmcmp_*
@@ -44406,13 +44402,6 @@ entries:
     state_at: '2026-11-29T10:35:22.053000+00:00'
     context: 164489
     context_at: '2026-11-29T10:08:55+00:00'
-  step_why:
-    31:
-      feeds: 'D566: does the per-process level lever carry to part (c)''s setup independently of how the scored pool is sampled'
-      if:
-      - 'YES: part (c)''s setup takes the level file with a fixed per-process log F constant; write-up in docs/results.tex'
-      - 'NO: the level depends on the pool''s sampling; next attempt: the log F term as the process''s expectation over a
-        larger reference pool'
   findings:
   - at: '2026-11-22T03:12:02+00:00'
     text: 'Mapping of the LLM run''s conditions onto run.py (2026-11-22): same-process batches = training.per_process_accumulation=round_robin,
@@ -45673,8 +45662,7 @@ entries:
       from its lxplus H100 score to this V100 one (pooled 0.0640 both): TF32 inference noise where MSE ~1e-4; held-out values
       unchanged. Figures figs/step30_level_{medabs,mse}_heldout_per_process.png, figs/step30_val_curves.png. Outcome LEVEL-ONLY;
       next attempt (step 31, eval-only CPU read of the fixed-constant level under re-sampling) designed, in design review.'
-  step_waits:
-    '31': the design reviewer
+  step_waits: {}
   handoff:
     state: 'Step 30 (split level: per-process level of log(|M|^2 F) = 2x64 network''s mean log|M|^2 + each pool''s own mean
       log F; design passed 2026-11-28 02:34). Arm (trial 2860) FA-lxplus-d4e83bb4 clean, run dir lxplus runs/llmcmp_c_level/trial_1860,
