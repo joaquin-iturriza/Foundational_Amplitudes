@@ -50947,6 +50947,35 @@ entries:
       designed (a level whose log F term is the process''s expectation over a larger reference pool).'
     sources: 2 bootstrap sd <- measured, level_subsets.py; c_best subset values <- measured, data/step30_level_subsets_plain.json;
       rule <- step 30's passed design outcome (same bounds), D566
+    fix_at: '2026-11-29T10:42:49+00:00'
+    fix: 'Checks 0, 4, 5 (a re-read whose answer is already known, under a rule changed after the data): the plain read is
+      already computed (data/step30_level_subsets_plain.json, CPU job ccj_a161004d7a90) and its numbers sit in the design''s
+      own prior: arm 0.104 all, 0.105/0.175/0.096/0.105 on s_lo/s_hi/q_hard/q_soft (s_hi is 0.07 above all, about 12 bootstrap
+      sd 0.006, and passes only through the c_best bound 0.242); retrain 0.140, 0.099/0.074/0.123/0.073. Every value already
+      passes, so YES is known before the ''run'' and no result could say NO. Step 30''s passed design named the --relevel
+      read as the test of sampling independence, and that read gave LEVEL-ONLY (q_soft 0.362 arm / 0.332 retrain against c_best
+      0.354). Switching to the plain read relabels the same CSVs, the same level file (level_file_B_diag_s30_physsplit.json)
+      and the same 2000-event mean log F as YES. That re-measures what the evidence already settles, with nothing different
+      this time. Check 2 (the measure cannot see the quantity tested): with the mean log F term fixed at the held-out pool''s
+      own 2000-event mean, the plain read holds that term constant by construction, so it cannot show how the level number
+      depends on how the new process''s sample was drawn. That dependence is D566''s objection (''a single number for a new
+      dataset that depends on how that data was sampled''). The read that responds to it is --relevel (q_soft 0.104 -> 0.362
+      at a median |delta mean log F| of 0.085). Check 6 (not the attempt step 30 named): step 30''s LEVEL-ONLY branch called
+      for ''the log F term from the process alone''. This design''s ''process constant from the reference sample'' is the
+      same per-pool sample statistic step 30 already used, so it does not answer the entry''s question under D566. Fix, either
+      of two: (a) if the step agent holds that a mean log F fixed once from a generator-default reference sample of the new
+      process meets D566, that reading of his words is Joaquin''s call. Ask it with plan ask, giving both numbers (plain holds
+      on every subset; relevelled q_soft 0.36 against c_best 0.35, losing the gain) and what each answer changes; do not pass
+      it as a re-read. (b) Design the real next attempt: a log F term computed from the process definition alone, with no
+      draw from the held-out pool (for example the expectation of log F under a fixed phase-space measure at the process''s
+      sqrt(s), computed from momenta generated for that purpose). Test it with the relevel-style read: recompute the term
+      on independently drawn and on biased samples (the s_lo/s_hi/q_hard/q_soft selections) and show the level error stays
+      within 2 bootstrap sd of its all-events value or below c_best''s on each subset, for the arm and the retrain. State
+      the outcome for yes and for no before any number is computed. Checks 1, 3, 8-19: no issue for an eval-only read (same
+      runs, the c_best control and the same-seed retrain, bootstrap sd 0.002-0.007; no training, sweep, disk or generation).
+      Searched: plan entry llm_compare for relevel, LEVEL-ONLY, reference sample, step 30 and dead ends A-F; step 30''s passed
+      design in plan.yaml @ca0ccf581; docs/results.tex for relevel, mean log F, level_file, split level, sampling-independent
+      (none); site decisions --project FA for level and sampling (D566 is the one in force).'
   targets:
   - batch: gen_smoke
     wall_h: 0.5
