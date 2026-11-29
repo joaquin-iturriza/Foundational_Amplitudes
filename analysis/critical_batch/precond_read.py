@@ -15,8 +15,9 @@ B_noise from the curvature reads: Q(b) = -(dL(+h) + dL(-h)) / (2 h^2) = 1/2 d.H 
 g_b the mean of m chunk gradients (b = 2048, 4096, 8192), H read on the other chunks; E Q(b) = C (1 + B_noise / b),
 C and C B_noise from a least-squares line of the window's mean Q(b) in 1/b. Brute checks (16 independent batches):
 B_simple and B_P from the batches themselves, the reference for the chunk values. Each window is placed at the run's
-validation loss at its centre step (linear in the validation steps). Readout at the windows holding the run's own
-crossings of the scan's targets, each estimator over the scan's B_crit there.
+validation loss at its centre step (linear in the validation steps, a validation spike left out and listed). Readout at the windows holding the run's own
+crossings (first validation step at or below the target; a short last window of half a window or more kept)
+of the scan's targets, each estimator over the scan's B_crit there.
 Listed apart, never fitted (rules fixed before the run, dl_read.py's): a window holding a curvature read with
 max(|dL|, |A|) over its b above 100x the median of that over the window's reads of its direction (an exploding
 read, dl_read.py's rule); a window
@@ -32,6 +33,7 @@ from noise_scale import noise_scale_terms  # noqa: E402
 
 TARGETS = (-1.66, -2.08, -2.30)
 BS = (2048, 4096, 8192)
+TOP = 1e6   # the figure's upper edge: a window above it is drawn there as off scale
 
 
 def st(r, tag=""):
@@ -75,18 +77,36 @@ def b_noise(qs):
 
 
 def val_at(result, step):
+    x, v = val_points(result)
+    return float(np.interp(step, x, v))
+
+
+def val_points(result):
+    """(steps, values) of the validation curve, without its spikes (a point above the run's first validation loss, a
+    single validation blow-up of the HETEROSC loss the next point recovers from; listed in spikes())."""
     every = result["validate_every"]
     v = np.asarray(result["val_curve"], float)
     x = every * np.arange(1, len(v) + 1)
-    return float(np.interp(step, x, v))
+    keep = v <= v[0]
+    return x[keep], v[keep]
+
+
+def spikes(result):
+    every = result["validate_every"]
+    v = np.asarray(result["val_curve"], float)
+    return [[int(every * (i + 1)), float(y)] for i, y in enumerate(v) if y > v[0]]
 
 
 def read(recs, result, window, h):
     ch = [r for r in recs if r["kind"] == "chunk"]
-    out = {"windows": [], "brute": []}
-    for i in range(0, len(ch) - window + 1, window):
+    out = {"windows": [], "brute": [], "val_points": [list(map(float, a)) for a in val_points(result)],
+           "val_spikes": spikes(result)}
+    # the run's last window may be short (it stops at a target): kept when it holds half a window of reads
+    for i in range(0, len(ch) - window // 2 + 1, window):
         w = ch[i:i + window]
-        row = {"step_lo": w[0]["step"], "step_hi": w[-1]["step"]}
+        # step_end: where the window's span ends (a short last window spans as a full one: the run stopped in it)
+        row = {"step_lo": w[0]["step"], "step_hi": w[-1]["step"],
+               "step_end": w[0]["step"] + window * (ch[1]["step"] - ch[0]["step"])}
         row["val"] = val_at(result, (row["step_lo"] + row["step_hi"]) / 2)
         for tag, name in (("", "B_simple"), ("_P", "B_P")):
             if not all(f"{s}{tag}_g2_small" in w[0] for s in ("muon", "adamw")) and tag:
@@ -115,12 +135,15 @@ def read(recs, result, window, h):
 
 
 def readout(out, scan):
-    """Each estimator at the window holding the run's first crossing of each target, over the scan's B_crit there."""
+    """Each estimator at the window holding the run's first crossing of each target (the first validation step at or
+    below it), over the scan's B_crit there."""
     res = {}
+    x, v = out["val_points"]
     for L in TARGETS:
-        w = next((x for x in out["windows"] if x["val"] <= L), None)
+        cross = next((int(s_) for s_, y in zip(x, v) if y <= L), None)
+        w = next((r for r in out["windows"] if cross is not None and r["step_lo"] <= cross < r["step_end"]), None)
         bc = scan[str(L)]["B_crit"]
-        res[str(L)] = {"B_crit": bc, "window": w and [w["step_lo"], w["step_hi"]],
+        res[str(L)] = {"B_crit": bc, "crossing_step": cross, "window": w and [w["step_lo"], w["step_hi"]],
                        **{k: (w[k] / bc if w and w.get(k) else None) for k in ("B_simple", "B_P", "B_noise_P", "B_noise_E")}}
     return res
 
@@ -136,9 +159,12 @@ def draw(out, scan, name):
                            ("B_P", ps.C.blue, "o", r"$B_{P}$"),
                            ("B_noise_E", ps.C.green, "s", r"$B_{\rm noise}$"),
                            ("B_noise_P", ps.C.vermillion, "s", r"$B_{{\rm noise},P}$")):
-        pts = [(x["val"], x[key]) for x in W if x.get(key) and x[key] > 0]
+        pts = [(x["val"], x[key]) for x in W if x.get(key) and 0 < x[key] <= TOP]
         if pts:
             ax.plot(*zip(*pts), m + "-", color=c, ms=3, lw=0.8, label=lab)
+        off = [x["val"] for x in W if x.get(key) and x[key] > TOP]   # a window set by one exploding chunk read
+        if off:
+            ax.plot(off, [0.6 * TOP] * len(off), "^", color=c, ms=6)
     for key, c, lab in (("B_simple", ps.C.grey, r"$B_{\rm simple}$, independent batches"),
                         ("B_P", ps.C.blue, r"$B_{P}$, independent batches")):
         pts = [(x["val"], x[key]) for x in out["brute"] if x.get(key) and x[key] > 0]
@@ -150,7 +176,10 @@ def draw(out, scan, name):
     hi = [scan[str(L)]["B_crit_trial_q16_50_84"][2] - scan[str(L)]["B_crit"] for L in TARGETS]
     ax.errorbar(Ls, bc, yerr=[lo, hi], fmt="*", ms=9, color="k", label=r"$B_{\rm crit}$, batch-size scan")
     ax.axhline(16384, color=ps.C.purple, ls=":", label="canonical batch 16384")
+    if any(x.get(k) and x[k] > TOP for x in W for k in ("B_simple", "B_P", "B_noise_E", "B_noise_P")):
+        ax.plot([], [], "^", color="k", ms=6, label=r"off scale ($>10^6$)")
     ax.set_yscale("log")
+    ax.set_ylim(1, TOP)
     ax.invert_xaxis()
     ax.set_xlabel(r"validation loss $\mathcal{L}_{\rm val}$")
     ax.set_ylabel(r"batch size $B$")
@@ -191,6 +220,22 @@ def selfcheck():
     assert w["quad_fail_P"] == 1 and w["B_noise_P"] is None, w
     w = read([rec_(good) for _ in range(19)] + [rec_(good, half=good)], res, 20, 0.1)["windows"][0]
     assert w["quad_fail_P"] == 0 and abs(w["B_noise_P"] / 500 - 1) < 1e-6, w
+    # a validation spike is left out of the curve; the crossing window is the one holding the first step at or
+    # below the target; a short last window (half a window or more) is kept
+    res = {"validate_every": 10, "val_curve": [0.0, -1.0, 5e7, -1.7, -2.1]}
+    assert spikes(res) == [[30, 5e7]] and val_at(res, 30) == -1.35
+    chunk = lambda st_: {"kind": "chunk", "step": st_, "b_small": 2048, "b_big": 16384}
+    o = read([chunk(10 * i) for i in range(29)], res, 20, 0.1)
+    assert [(w["step_lo"], w["step_hi"]) for w in o["windows"]] == [(0, 190)]   # 9 reads left: dropped
+    o = read([chunk(10 * i) for i in range(30)], res, 20, 0.1)
+    assert [(w["step_lo"], w["step_hi"]) for w in o["windows"]] == [(0, 190), (200, 290)]
+    o = read([chunk(10 * i) for i in range(30)], res, 10, 0.1)
+    assert [(w["step_lo"], w["step_hi"]) for w in o["windows"]] == [(0, 90), (100, 190), (200, 290)]
+    rd = readout(o, {str(L): {"B_crit": 1.0} for L in TARGETS})
+    assert rd["-1.66"]["crossing_step"] == 40 and rd["-1.66"]["window"] == [0, 90], rd
+    assert rd["-2.08"]["crossing_step"] == 50 and rd["-2.3"]["window"] is None, rd
+    o = read([chunk(10 * i) for i in range(30)], {"validate_every": 10, "val_curve": [0.0] * 29 + [-2.4]}, 20, 0.1)
+    assert readout(o, {str(L): {"B_crit": 1.0} for L in TARGETS})["-2.3"]["window"] == [200, 290]  # stop at 300
     print("selfcheck OK")
 
 
