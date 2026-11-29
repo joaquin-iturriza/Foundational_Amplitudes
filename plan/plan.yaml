@@ -56764,6 +56764,12 @@ entries:
     units: null
     start: '2026-11-29T00:52:36+00:00'
     at: '2026-11-29T00:52:36+00:00'
+  - batch: lxplus_unshift_parts_5_8_resubmit
+    wall_h: 1.0
+    jobs: 2
+    units: null
+    start: '2026-11-29T02:20:25+00:00'
+    at: '2026-11-29T02:20:25+00:00'
   step_waits:
     '3': '2026-11-30 Jean Zay: sync failing at the bundle fetch on its login node (6 failures 2026-11-29); then the Jean Zay
       inventory job'
