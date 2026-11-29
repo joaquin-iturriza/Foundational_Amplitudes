@@ -89,6 +89,21 @@ def cat_run(arm, wave, smoke=False, seed=SEED, tag=None):
                 env=env, hours=0.5 if smoke else 2.67, wave=wave, parent=None, args=["v4_het_default25"])
 
 
+def h5_run(name, parent, d, mode, keys=(), seed=SEED, smoke=False):
+    """A catalog H5 one-loop run (scripts/job_pre_h5.sh): fine-tuned from the catalog parent `parent` or from scratch on
+    its config, D_ft events per class of the 28 one-loop held-out classes, 50 epochs at the parent's batch."""
+    env = {"PRE_H5_STEPS": "50"} if smoke else {}
+    return dict(name=name, site="ccin2p3", script="scripts/job_pre_h5.sh", env=env, hours=0.3 if smoke else 0.25,
+                wave="smoke" if smoke else "ft", parent=parent if mode == "ft" else None,
+                args=[parent, str(d), mode, name, "seed=%d" % seed] + list(keys))
+
+
+# A6 on a one-loop target (the passed design's FIX): V/B fine-tuned from the A6 parent with every asymptotic term off,
+# the constants (iden) and Breit-Wigner factors (propagators) off too, as V/B divides them out: it differs from A5c
+# (V/B from the A1 parent) only in its parent
+VOB_A6 = VOB + ["++data.target_physics_iden=false", "++data.target_propagators=false"]
+
+
 def runs():
     R = []
     # --- KIT from scratch at 1e5 and the data ladder 1e4, 1e6 (CC), base the process's emis_matched config
@@ -122,6 +137,14 @@ def runs():
             par = CAT_DIR + a.lower()
             R.append(kit_run("pre_catft_%s" % a, "jeanzay", "kit_ee_%s__me2" % p, 100000, 1831, "A_ft", ARM[a], CAT_LR,
                              0.50, "ft", env={"KIT_PARENT": par}, parent=par))
+    # --- catalog H5 one-loop fine-tunes from the catalog parents and from scratch on their configs, D_ft 1e3, 1e4 per
+    # class: the 9 arms (A6 on loops = V/B from the A6 parent), A5c (V/B from the A1 parent), the seed-44 twin's two
+    for d in (1000, 10000):
+        for a, pa, ks in [(a, a, VOB_A6 if a == "A6" else []) for a in CAT_ARMS] + [("A5c", "A1", VOB)]:
+            par = CAT_DIR + pa.lower()
+            R.append(h5_run("pre_h5ft_%s_d%d" % (a.lower(), d), par, d, "ft", ks))
+            R.append(h5_run("pre_h5scr_%s_d%d" % (a.lower(), d), par, d, "scratch", ks))
+        R.append(h5_run("pre_h5ft_a1_seed44_d%d" % d, CAT_DIR + "a1_seed44", d, "ft", seed=44))
     # --- Z+ng joint parents n<=k (lxplus), Suprio's protocol on FA-ccin2p3-b988a809's config
     zpar = lambda a, k: "runs/kit/kit_A_uq_zg_me2_n500000_t200000_pre_zng%d_%s_seed%d" % (k, a, SEED)
     for k, h in ((1, 3.61), (2, 4.08), (3, 4.90)):
@@ -157,6 +180,8 @@ def runs():
           sm("zng3_A6", "lxplus", ZNG_DS[0], "A", zng_keys("A6"), ZNG_LR, {"KIT_PARENT": ZNG_BASE}, ZNG_DS[1:3]),
           sm("zng1_A2", "lxplus", ZNG_DS[0], "A", zng_keys("A2"), ZNG_LR, {"KIT_PARENT": ZNG_BASE})]
     R += [cat_run(a, "smoke", smoke=True) for a in ["A0", "A1", "A3", "A4", "A5a", "A5b", "A6", "L1"]]
+    # H5: V/B (A5c) fine-tuned from the A1 catalog smoke's model (the whole cell, the sign head), ~50 steps, every stage
+    R.append(h5_run("smoke_h5_a5c", CAT_DIR + "a1_r2_smoke", 1000, "ft", VOB, smoke=True))
     for r in R:
         if r["script"] == "scripts/job_kit.sh":   # tag= names the run dir; seed= appends _seed43
             r["run_dir"] = "runs/kit/kit_%s_%s_%s_n%s_t%s_%s_seed%d" % (
