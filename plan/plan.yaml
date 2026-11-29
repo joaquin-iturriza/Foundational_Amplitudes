@@ -45654,8 +45654,7 @@ entries:
       repo-reviewer a19d018 PASS on the code, merge waits on that backlog''s other blockers. Next: on merge, rescore with
       it (EVENTS=1, seen + held out): arm on lxplus, c_best on CC (REREAD=FA-ccin2p3-29ce8950), the retrain FA-ccin2p3-72ade348
       on CC when it ends (V100 ~11.4 h + sigma stage, ~10:00 2026-11-29); then the full read.'
-  step_waits:
-    '30': FA-ccin2p3-72ade348 a19d018fbff10331e
+  step_waits: {}
   handoff:
     state: 'Step 30 (step 28''s next attempt, split level: per-process level of log(|M|^2 F) = the 2x64 network''s mean of
       log|M|^2 + each pool''s own mean log F) design PASSED 2026-11-28 (after one FIX: --relevel sampling read in YES, disk).
