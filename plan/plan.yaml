@@ -62934,7 +62934,8 @@ entries:
     '2': 'detach born_record_check (CC CPU job ccj_63590f8104a9: tools/born_record.py over the v4 one-loop pools; smoke_h5_a5c
       FA-ccin2p3-f3e1f978 failed: amp_data_cache/v4_bg_bgg_nlo_30-6000GeV_train_amplitudes.born.npy has no identity record),
       then --write and rerun smoke_h5_a5c _r2'
-    '6': FA-lxplus-f1f019f2
+    '6': 'detach copy_zng_parents (CC -> lxplus of the 5 finished joint parents pre_zng2_A0/A3/A4, pre_zng3_A4/A6 and b988a809),
+      then their 6 scorer jobs on lxplus (site pick 2026-11-29T22:06: lxplus 6 jobs, ~0.8 h)'
     '7': FA-lxplus-3ab255e6
     '1': FA-ccin2p3-50e1eecd FA-ccin2p3-2a6f1600 FA-ccin2p3-34374dd4 FA-ccin2p3-8f57124f FA-ccin2p3-3eda0f72 FA-ccin2p3-fbb6d9b7
       FA-ccin2p3-da147c8e FA-ccin2p3-9292cd75 FA-ccin2p3-6a8e95fd FA-ccin2p3-04c04aea
