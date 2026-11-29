@@ -56495,9 +56495,9 @@ entries:
       leg; delta is our generator''s add-on, dropped everywhere'
   owner:
     agent: a4f040a18623c28f7
-    state: working
+    state: stopped
     since: '2026-11-29T00:30:31.567000+00:00'
-    state_at: '2026-11-29T01:12:20.469000+00:00'
+    state_at: '2026-11-29T01:18:13.594000+00:00'
     context: 186548
     context_at: '2026-11-29T01:12:33+00:00'
   designs:
