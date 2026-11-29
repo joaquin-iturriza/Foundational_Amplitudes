@@ -44041,6 +44041,10 @@ entries:
       F over the same 2000 events (F is a function of the momenta, read from c_latest''s feat dirs; no label of a held-out
       pool is read); GATE its new-43 median bias^2 < 0.314; then the smoke, the arm (2860) and its same-seed retrain (2861)
       at trial_1860''s HPs as the passed step-28 design; own design and review first; ~36 GPU-h (D566)'
+    31: 'Step 30 LEVEL-ONLY next attempt (step 31 design, eval-only): the split level with its mean log F term as a per-process
+      constant fixed from the reference train-role sample; level_subsets.py plain on the arm/retrain/c_best held-out CSVs
+      (data/step30_level_subsets_plain.json); YES if every subset of both runs is within 2 bootstrap sd of its all-events
+      value or below c_best''s'
   done_when: null
   notes_ref: null
   match: llmcmp_*,tp_llmcmp_*
@@ -44415,6 +44419,12 @@ entries:
       - 'GATE fail (writer bias^2 >= 0.314): no GPU job, the level lever is reported as not transferable to the emission-scale
         target by a descriptor network, next attempt designed'
       - 'GATE pass: smoke, then arm + retrain; YES/NO/UNRESOLVED by the step-28 outcome rule (b_c/g against R_b)'
+    31:
+      feeds: 'D566: does the per-process level lever carry to part (c)''s setup independently of how the scored pool is sampled'
+      if:
+      - 'YES: part (c)''s setup takes the level file with a fixed per-process log F constant; write-up in docs/results.tex'
+      - 'NO: the level depends on the pool''s sampling; next attempt: the log F term as the process''s expectation over a
+        larger reference pool'
   findings:
   - at: '2026-11-22T03:12:02+00:00'
     text: 'Mapping of the LLM run''s conditions onto run.py (2026-11-22): same-process batches = training.per_process_accumulation=round_robin,
