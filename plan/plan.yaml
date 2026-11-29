@@ -61404,3 +61404,8 @@ entries:
       entries for 1151 datasets'', because the parent''s per-dataset preprocessing needs the whole training list. The v4 train
       reads (v4_trial1262, v4_pid, v4_qn) and collect therefore wait for ladder_data_check''s restore of the 46 catalog_v4
       _nlo val alpha_s files (ae73eeadb), then are resubmitted unchanged at 7f5135d98 (its filter then keeps all 1153).'
+  - at: '2026-11-29T04:58:30+00:00'
+    text: '2026-11-29: pairs jobs FA-ccin2p3-211db504 (DlessInOrd_notop), 7c32cd8d (v4_trial1262), 5ae8666c (v4_pid), 644ac781
+      (v4_qn) COMPLETED, every N@H read written (logs read). With all 1153 catalog_v4 _nlo val alpha_s sidecars back, the
+      train reads went out unchanged at 1599c6681a: v4_trial1262 FA-ccin2p3-aa63a076, v4_pid 79097633, v4_qn ce7b69b5; collect
+      FA-ccin2p3-ffbdc93a afterok on all three (step 1 waits on it).'
