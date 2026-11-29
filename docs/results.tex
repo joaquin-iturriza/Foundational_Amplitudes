@@ -9602,7 +9602,7 @@ With Adam and its plateau schedule it needs a search per batch; pretraining take
 \centering
 \includegraphics{../analysis/critical_batch/figs/pilot_pre.pdf}
 \caption{Steps to a target validation loss against the batch, catalog\_v4 pretraining, targets $-1.66$, $-2.08$ and
-$-2.30$ (three panels): one run per batch at the batch-$16384$ best hyperparameters for three seeds, against the tuned
+$-2.30$ (top left, top right, bottom left): one run per batch at the batch-$16384$ best hyperparameters for three seeds, against the tuned
 scan, each batch's best of $8$ trials, and the fits $S=S_{\min}(1+B_{\rm crit}/B)$.}
 \label{fig:cbs_pilot_pre}
 \end{figure}
@@ -9627,7 +9627,7 @@ against each batch's own tuned search at $128$ and $2048$.}
 three runs per batch, one for each hyperparameter set of the search's first wave (the same three sets at every batch,
 warmup equal in steps), find the tuned scan's $B_{\rm crit}$, at every seed? At each batch the best of the three sets
 gives $S_B$; seed $42$ is the scan's own trials, seeds $43$ and $44$ new runs, read against the same factor-$2$ bars
-as par.~\ref{par:cbs_protocol}. Over all five batches it falls between the design's branches (Fig.~\ref{fig:cbs_pilot_pre3}): over the scan's $B_{\rm crit}$ the three seeds give $1.22$, $0.68$ and $1.38$ at $-1.66$, $1.23$, $2.22$ and $1.65$ at $-2.08$, and $1.35$, $1.25$ and $1.62$ at $-2.30$, seed spread $2.02$, $1.80$ and $1.29$: one seed and target outside the factor $2$. Over the batches $2048$, $16384$ and $32768$, the subset named from the scan's own trials before the new seeds ran, every seed passes: $1.13$, $0.72$ and $1.08$ at $-1.66$, $1.07$, $1.84$ and $1.56$ at $-2.08$, $1.03$, $1.07$ and $1.43$ at $-2.30$, seed spread $1.56$, $1.72$ and $1.38$. The set with the largest learning rate blew up (non-finite gradients) at every batch at the new seeds but $16384$ at seed $43$ and $32768$ at seed $44$; it enters with its validations before the blow-up, and wins one batch at one target. A set that has lost the race stops once another set of its seed and batch reaches $-2.30$, since it can no longer change $S_B$: the three-batch scan then costs $9.1$, $10.7$ and $9.5$ GPU hours at the three seeds ($18.4$, $13.3$ and $13.6$ run to the end), against $53.1$ for the tuned scan (training steps times the scan's V100 step time, an estimate without start-up). So pretraining takes its batch from this three-batch, three-set scan.
+as par.~\ref{par:cbs_protocol}. Over all five batches it falls between the design's branches (Fig.~\ref{fig:cbs_pilot_pre3}): over the scan's $B_{\rm crit}$ the three seeds give $1.22$, $0.68$ and $1.38$ at $-1.66$, $1.23$, $2.22$ and $1.65$ at $-2.08$, and $1.35$, $1.25$ and $1.62$ at $-2.30$, seed spread $2.02$, $1.80$ and $1.29$: one seed and target outside the factor $2$. Over the batches $2048$, $16384$ and $32768$, the subset named from the scan's own trials before the new seeds ran, every seed passes: $1.13$, $0.72$ and $1.08$ at $-1.66$, $1.07$, $1.84$ and $1.56$ at $-2.08$, $1.03$, $1.07$ and $1.43$ at $-2.30$, seed spread $1.56$, $1.72$ and $1.38$. The set with the largest learning rate blew up (non-finite gradients) at every batch at the new seeds but $16384$ at seed $43$ and $32768$ at seed $44$; it enters with its validations before the blow-up, and wins one batch at one target. A set that has lost the race stops once another set of its seed and batch reaches $-2.30$, since it can no longer change $S_B$: the three-batch scan would then cost $9.1$, $10.7$ and $9.5$ GPU hours at the three seeds ($18.4$, $13.3$ and $13.6$ run to the end), against $53.1$ for the tuned scan (training steps times the scan's V100 step time, an estimate without start-up). So pretraining takes its batch from this three-batch, three-set scan.
 % src: python3 analysis/critical_batch/pilot.py read @343c94c84
 % claim: pretrain3.2048/4096/8192/16384/32768.-1.66.ratio_by_seed.42=1.22
 % claim: pretrain3.2048/4096/8192/16384/32768.-1.66.ratio_by_seed.43=0.68
@@ -9670,7 +9670,7 @@ as par.~\ref{par:cbs_protocol}. Over all five batches it falls between the desig
 \centering
 \includegraphics{../analysis/critical_batch/figs/pilot_pre3.pdf}
 \caption{Steps to a target validation loss against the batch, catalog\_v4 pretraining, targets $-1.66$, $-2.08$ and
-$-2.30$ (three panels): at each batch the best of three runs, one per hyperparameter set of the search's first wave,
+$-2.30$ (top left, top right, bottom left): at each batch the best of three runs, one per hyperparameter set of the search's first wave,
 for three seeds, against the tuned scan, each batch's best of $8$ trials, and the fits $S=S_{\min}(1+B_{\rm crit}/B)$
 over the five batches.}
 \label{fig:cbs_pilot_pre3}
