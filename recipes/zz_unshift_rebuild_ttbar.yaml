@@ -1,0 +1,9 @@
+# u u~ -> t t~ one-loop at 362-1000 GeV (uniform sqrt(s), as catalog_loop_probes.yaml reads it): its stored pools on CC
+# do not reproduce under the generator's convention (stored/re-evaluated a median 0.9935, plan ladder_data_check),
+# rebuilt in every role with the fixed generator
+processes:
+- name: uubar_ttbar_nlo
+  sqrts: [362, 1000]
+  n_train: 50000
+  n_val: 5000
+  n_test: 5000

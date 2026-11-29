@@ -1,0 +1,23 @@
+# the catalog_v4 one-loop pools outside catalog_v4_train whose stored column did not reproduce at the unshift batch
+# on CC (plan ladder_data_check), rebuilt with the fixed generator; windows and counts of the recipes that read them
+# (catalog_v4_gen_signext.yaml, catalog_v4_shared_heldout.yaml / catalog_v4_heldout_H5.yaml)
+sampling:
+  mode: mixture
+  f_fwd: 0.15
+  fwd_cand: 0.3333333333333333
+processes:
+- name: v4_udx_awpz_nlo
+  sqrts: [182, 6000]
+  n_train: 10000
+  n_val: 1000
+  n_test: 1000
+- name: v4_uux_awpwm_nlo
+  sqrts: [172, 6000]
+  n_train: 10000
+  n_val: 1000
+  n_test: 1000
+- name: v4_udx_ccxwp_nlo
+  sqrts: [101, 6000]
+  n_train: 50000
+  n_val: 5000
+  n_test: 5000
