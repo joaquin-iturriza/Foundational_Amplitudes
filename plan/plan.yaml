@@ -61561,6 +61561,12 @@ entries:
     units: null
     start: '2026-11-29T00:37:41+00:00'
     at: '2026-11-29T00:37:41+00:00'
+  - batch: copy_test_cpu_v4train
+    wall_h: 2.5
+    jobs: 2
+    units: null
+    start: '2026-11-29T09:39:54+00:00'
+    at: '2026-11-29T09:39:54+00:00'
   handoff:
     state: 'Step 1 (copy test on CPU, design passed 2026-11-28). Dry run FA-ccin2p3-ff368030 passed: CPU against the stored
       GPU read of g g -> t t~ H under DlessInOrd has rms q diff 2.1e-6 with t equal; the H and N@H rows overlap on 2000 events;
