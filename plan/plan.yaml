@@ -53695,6 +53695,10 @@ entries:
       no reduced-trial or best-of-3 read exists.'
   step_waits:
     '4': step 6 readout (pilot seed check)
+    '7': 'FA-ccin2p3-7e810502 FA-ccin2p3-abce40f4 FA-ccin2p3-46dfe398 FA-ccin2p3-34f06943 FA-ccin2p3-125f7fd3 FA-ccin2p3-b08011e2
+      FA-ccin2p3-6c40fb83 FA-ccin2p3-0c5dd2dd FA-ccin2p3-0f999743 FA-ccin2p3-37c906a2 FA-ccin2p3-351e758b FA-ccin2p3-fec1beff
+      FA-ccin2p3-b46b0bc4 FA-ccin2p3-836dbc00 FA-ccin2p3-f3407194 FA-ccin2p3-56887943 FA-ccin2p3-a3ca8b0c FA-ccin2p3-cede9372
+      FA-ccin2p3-1ae71217 FA-ccin2p3-0702d874 '
   targets:
   - batch: noise_smoke
     wall_h: 0.4
