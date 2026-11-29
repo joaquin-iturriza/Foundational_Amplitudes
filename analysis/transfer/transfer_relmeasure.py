@@ -324,13 +324,18 @@ for part, order in (("ee", GROUPS[0] + GROUPS[1]), ("qcd", GROUPS[2] + GROUPS[3]
                     continue
                 x = abs_ln(c["_delta"])
                 h, e = np.histogram(x, bins=bins)
-                ax.stairs(h / max(len(x), 1) / np.diff(np.log10(e)), e, color=col, ls=ls,
-                          label=f"{name}, $D_{{\\rm train}}=10^{k // 2}$")
+                ax.stairs(h / max(len(x), 1) / np.diff(np.log10(e)), e, color=col, ls=ls)
         ax.set_xscale("log")
         ax.set_xlabel(r"$|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
         ax.set_ylabel(r"events per unit $\log_{10}$, fraction")
         ps.process_label(ax, LAB[p])
-        ps.legend(ax, "upper left")
+    # colour the arm, line style the size: four short entries clear the process label, "arm, D" ones did not
+    from matplotlib.lines import Line2D
+    hl = [Line2D([], [], color=ps.C.blue), Line2D([], [], color=ps.C.vermillion),
+          Line2D([], [], color="0.4", ls="--"), Line2D([], [], color="0.4")]
+    for ax in axs.flat:
+        ps.legend(ax, "upper left", handles=hl, labels=["from scratch", "fine-tuned", r"$D_{\rm train}=10^2$",
+                                                       r"$D_{\rm train}=10^4$"], fontsize=ps.LEGEND_MIN_PT)
     ps.save(fig, os.path.join(FIG, f"relm_hist_{part}"))
 
 ARM_C = dict(zip(ARMS, [ps.CYCLE[i % len(ps.CYCLE)] for i in range(2, 8)]))
