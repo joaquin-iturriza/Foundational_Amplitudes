@@ -3028,14 +3028,17 @@ class AmplitudeExperiment(BaseExperiment):
 
     @staticmethod
     def _parent_span(ckpt):
-        """(start, end) of a parent's training as timestamps: its run root's config.yaml (written at the start) and the
-        checkpoint itself (models/ of a sigma_stage links to the root's)."""
+        """(start, end) of a parent's training as timestamps: its run root's data_stats.json (written once, when the first
+        segment starts; config.yaml is rewritten by every resumed segment, so it only bounds the start from above) and
+        the checkpoint itself (models/ of a sigma_stage links to the root's)."""
         ck = os.path.realpath(ckpt)
         if not os.path.exists(ck) and os.path.exists(ck + ".gz"):
             ck += ".gz"                                    # a kept run's checkpoints are gzipped (read through it)
-        cfg = os.path.join(os.path.dirname(os.path.dirname(ck)), "config.yaml")
-        assert os.path.exists(ck) and os.path.exists(cfg), f"data.reshift_mass_scheme: no {ck} or {cfg} to date the parent"
-        return os.path.getmtime(cfg), os.path.getmtime(ck)
+        root = os.path.dirname(os.path.dirname(ck))
+        st, cfg = os.path.join(root, "data_stats.json"), os.path.join(root, "config.yaml")
+        assert os.path.exists(ck) and os.path.exists(st), f"data.reshift_mass_scheme: no {ck} or {st} to date the parent"
+        t0 = min(os.path.getmtime(st), os.path.getmtime(cfg)) if os.path.exists(cfg) else os.path.getmtime(st)
+        return t0, os.path.getmtime(ck)
 
     @staticmethod
     def _reshift_mass_scheme(pool, data_raw, amplitudes, entries, parent_span):

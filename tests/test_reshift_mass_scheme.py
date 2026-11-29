@@ -45,9 +45,12 @@ def test_reshift_inverts_unshift():
             f((d0 - 9 * 86400, d0 - 8 * 86400))
         # the parent's span: its run root's config.yaml and the checkpoint behind a sigma_stage's models link
         root = os.path.join(d, "run"); os.makedirs(os.path.join(root, "models")); os.makedirs(os.path.join(root, "sigma_stage"))
-        open(os.path.join(root, "config.yaml"), "w").close(); open(os.path.join(root, "models", "b.pt"), "w").close()
+        for f in ("config.yaml", "data_stats.json", "models/b.pt"):
+            open(os.path.join(root, f), "w").close()
         os.symlink("../models", os.path.join(root, "sigma_stage", "models"))
-        os.utime(os.path.join(root, "config.yaml"), (100, 100)); os.utime(os.path.join(root, "models", "b.pt"), (200, 200))
+        # a resumed parent: config.yaml rewritten at its second segment (150), data_stats.json kept from the first (100)
+        for f, t in (("config.yaml", 150), ("data_stats.json", 100), ("models/b.pt", 200)):
+            os.utime(os.path.join(root, f), (t, t))
         assert AmplitudeExperiment._parent_span(os.path.join(root, "sigma_stage", "models", "b.pt")) == (100, 200)
         os.rename(os.path.join(root, "models", "b.pt"), os.path.join(root, "models", "b.pt.gz"))   # a gzipped one
         assert AmplitudeExperiment._parent_span(os.path.join(root, "sigma_stage", "models", "b.pt")) == (100, 200)
