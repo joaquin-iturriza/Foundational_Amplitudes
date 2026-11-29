@@ -58216,7 +58216,7 @@ entries:
       - 'check fails: read its log, fix, re-check'
   owner:
     agent: a6fbeec73d6abe67e
-    state: working
+    state: closed
     since: '2026-11-29T19:10:48.374000+00:00'
     state_at: '2026-11-29T20:12:10.082000+00:00'
     context: 271868
@@ -62940,34 +62940,31 @@ entries:
       scorer smoke, pre_slim3_A0 + pre_slimscr3_A0_d*)'
     '8': FA-lxplus-cbca5942 FA-lxplus-ae43f718
   handoff:
-    state: 'Closing near the context limit (2026-11-29 ~20:05 CET). Catalog cell at --mem 128G: all 8 smokes (FA-ccin2p3-48469a0e
-      a0, -454112e3 a1, -0e4b2de6 a3, -f1caf6b9 a4, -ebb65613 a5a, -30134629 a5b, -6115bdb5 a6, -22802fb1 l1) loaded the whole
-      in-memory cell (109,959,600 events, 24 min), built the propagator masks and ran 50 steps (peak VRAM 18.6 GB); at 20:00
-      still in sigma stage / zero-shot reads (they may hit their 02:15 limit inside the reads: read the logs, a TIMEOUT there
-      is not a fail of the load). Step 1: on their end read sacct MaxRSS; if >=10% room under 128G submit the 10 parents (launch.py
-      submit --wave parents --only cat_ --to <site pick> --mem 128G --time 04:30:00; 8 then 2, ~6.6 h wall, plan target first),
-      else the memmap revision. Design revision 19d PASSED (same reviewer after one FIX): Z+ng joint parents pool one (mu,
-      sigma) over n (shared_standardization inherited from b988a809), kept; legs zero-shot read raw and affine-mapped; disk
-      layout and deletions; catalog 8+2 waves. Z+ng fine-tune head map needs no fix (one statistic per side); smoke FA-ccin2p3-3040d9a8
-      still PENDING. Joint scorer committed (job_zng_zeroshot.sh ZNG_PARENT/OUT/PROCS @987501f49, benchmark.py collect zng_joint_*
-      + affine-mapped @e1a39b582); its smoke FA-lxplus-42c1645f on the n<=3 A3 smoke model copied to lxplus (step 6). H5 path
-      passed review; its smoke smoke_h5_a5c waits on the A1 catalog smoke model (step 2). L-GATr-slim: helper port on branch
-      slim-het f166c4c5d, repo reviewer running (step 7). CC queue: 53 of my jobs queued, ~5.7 h wait (site pick 19:50), so
-      the KIT/t tbar parents (target 1.5 h) end well after 20:45.'
-    decisions: 'Joaquin''s: D623-D626, D633, D636, D637, D643, D645, D647, D648, D649/D650. Mine (re-justify): keep the pooled-standardization
-      Z+ng parents (matched across arms; affine-in-N rerun of n<=2,3 parents, 18 runs ~80 GPU-h, put to Joaquin as a question);
-      legs zero-shot reported raw and affine-mapped, a raw-only win named a level win; scorer per parent at 1e6 Zenodo test
-      events with npz deleted after collect; catalog parents --mem 128G --time 04:30:00 in 8+2 waves; reverted my per-process
-      head-map extension (375686e4c -> 6689c8d5d) as unused; scorer smoke on lxplus because site pick allotted it (parent
-      copied); previous owners'' choices as in the earlier hand-off.'
-    ruled_out: 'per-process (affine-in-N) head map for the joint parents: not needed, they pool one statistic; 64G for the
-      in-memory catalog cell'
-    running: 8 catalog smokes (step 1), 42 KIT/ladder/t tbar parents (step 4), 26 Z+ng parents + ft smoke FA-ccin2p3-3040d9a8
-      (step 5), scorer smoke FA-lxplus-42c1645f (step 6), repo reviewer on slim-het (step 7)
-    files: analysis/preproc_settle/launch.py, scripts/job_zng_zeroshot.sh, analysis/zng_uq/benchmark.py, scripts/job_pre_h5.sh,
-      scripts/job_kit.sh, worktrees/wt-slim-het (models/lgatr_slim_mup.py, wrappers.py, base_experiment.py, tests/test_slim_heterosc.py,
-      analysis/preproc_settle/zng_slim_base_config.yaml)
-    written: '2026-11-29T18:58:51+00:00'
+    state: 'Closing at the context limit (2026-11-29 ~22:35 CET). Ready now, nothing submitted for them yet: (1) the 10 catalog
+      parents (8 catalog smokes all COMPLETED, V3_SHORT_DONE, MaxRSS 83.5-98.2 GB under 128G, 2.4 h each; parent ~3.6 h, --mem
+      128G --time 04:30:00, 8 then 2, site pick, plan target first); (2) smoke_h5_a5c (A1 smoke model ready); (3) the slim
+      smoke rerun: smoke_slim3_A0 failed at the float64 assert, fixed by the merge of slim-f64 (f4868daeb, repo reviewer PASS
+      3f31641b7): sync lxplus, submit with --suffix _r2, then smoke_slimft3_A0 from its model, the scorer smoke on it, then
+      pre_slim3_A0 + pre_slimscr3_A0_d1000/_d10000 (design 20f PASS). Running: 39 KIT/Z+ng jobs on CC (queue ~8 h), 14 KIT
+      ladder runs at 9e5 + pre_tt_A3_r2/A4_r2 + pre_zng1_A3_r2 on lxplus, scorer smoke rerun FA-lxplus-f1f019f2 (4 CPUs).
+      Jean Zay unusable: site sync times out at the 120 s bundle fetch (twice), site in backoff.'
+    decisions: 'Joaquin''s: D623-D626, D633, D636, D637, D643, D645, D647, D648, D649/D650. Mine (re-justify): moved 10 PENDING
+      CC jobs to lxplus at site pick''s allotment, CC copies scancel''d after the move (E10376); KIT ladder top rung 9e5 not
+      1e6 (bulk_train holds 1e6, val its last 1e5; design 20f PASS; it opens the data-savings message to Joaquin as a departure);
+      slim port built as lgatr 1.4.4''s net (gelu exact, no 0.5 gate factor, no norm gains, qkv bias, 1.4.4 bias init; test
+      against the 1.4.4 wheel in tests/fixtures); slim in float64 through the padded attention LLoCa uses, so slim and LLoCa
+      share job_kit.sh''s float64; slim from-scratch controls go out with the slim parent; if the winner is an asymptotic-factor
+      arm, input_asym_factor is ported to the slim wrapper before its slim runs; kit_hardps tmp names uuid and job_kit.sh
+      hydra.run.dir=. (lxplus collisions); job_zng_zeroshot.sh 4 CPUs (lxplus slots); previous owners'' choices as in their
+      hand-offs.'
+    ruled_out: n_train 1e6 on the KIT files (bulk_train 1e6 with 1e5 val); Jean Zay until its sync works; 5-CPU jobs on lxplus
+    running: 'CC: 39 preproc_settle jobs (KIT 1e4/1e5 ladder and parents, Z+ng n<=1..3 parents, ft smoke FA-ccin2p3-3040d9a8);
+      lxplus: FA-lxplus-17b76b81, -2ebd719e, -df0bfbfe, -c37a9933, -50688851, -4e5dd049, -229435be, -cbca5942, -ae43f718,
+      the 14 n900000 runs (-3eef2fba ... -e4cc85b4), scorer smoke -f1f019f2'
+    files: analysis/preproc_settle/launch.py, analysis/preproc_settle/zng_slim_base/config.yaml, models/lgatr_slim_mup.py,
+      wrappers.py, tests/test_slim_heterosc.py, tests/fixtures/lgatr-1.4.4-py3-none-any.whl, tools/kit_hardps.py, scripts/job_kit.sh,
+      scripts/job_zng_zeroshot.sh
+    written: '2026-11-29T20:21:58+00:00'
   targets:
   - batch: smokes
     wall_h: 1.0
