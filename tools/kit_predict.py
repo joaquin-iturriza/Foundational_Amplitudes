@@ -30,19 +30,23 @@ sys.path.insert(0, ROOT)
 from tools import kit_hardps as kh  # noqa: E402
 
 
-def run_target(run_dir):
+def run_targets(run_dir):
+    """The KIT datasets of a run's recipe, in its order (several for a joint run, job_kit.sh KIT_EXTRA_DS)."""
     import yaml
-    from omegaconf import OmegaConf
     from tools.rebuild_run import load_cfg
     cfg = load_cfg(run_dir)
     rec = yaml.safe_load(open(os.path.expandvars(str(cfg.data.processes_file))))
-    (spec,) = rec["processes"]
-    return spec["name"]
+    return [spec["name"] for spec in rec["processes"]]
 
 
-def predict(run_dir, splits, out, h5=None):
+def run_target(run_dir):
+    (name,) = run_targets(run_dir)
+    return name
+
+
+def predict(run_dir, splits, out, h5=None, dataset=None):
     """`h5`: score the strata of another file in the benchmark's layout and the run's file's metadata (default the
-    run's own file), e.g. tools/kit_threshold_scan.py's scan points"""
+    run's own file), e.g. tools/kit_threshold_scan.py's scan points. `dataset`: the process scored of a joint run"""
     import h5py
     import torch
     from tools.rebuild_run import rebuild
@@ -50,7 +54,7 @@ def predict(run_dir, splits, out, h5=None):
     # FA-ccin2p3-2d0c78fe), the asymptotic-factor models by up to 5.5e-3 at 4 threads and not at all at 1 (package v5,
     # FA-ccin2p3-d56c5264 vs FA-ccin2p3-83880457): pinned to 1 (README)
     torch.set_num_threads(int(os.environ.get("KIT_THREADS", 1)))
-    name = run_target(run_dir)
+    name = dataset or run_target(run_dir)
     stem, target, _ = kh.parse(name)
     src = h5 or kh.h5_path(stem)
     lname = kh.log10_name(stem, target, src)
@@ -78,14 +82,14 @@ def predict(run_dir, splits, out, h5=None):
         meta = kh.metadata(stem)
         kh.write_born(np.concatenate([kh.stratum_rows(stem, "born", sp, st, src)[:, -1] for sp, st, _ in blocks])
                       * kh.strip_factor(meta, "born"), pool)
-    exp, loader = rebuild(run_dir, "test", pool, len(rows), event_frame=True)
+    exp, loader = rebuild(run_dir, "test", pool, len(rows), event_frame=True, dataset=dataset)
     trafos = [list(t) for t in (getattr(exp, "_amp_trafos_pp", None) or [exp.cfg.data.amp_trafos])]
     assert all(t == ["log", "standardization"] for t in trafos), (
         f"the residual is ln-exact only under [log, standardization]; the run resolved {trafos}")
     with torch.no_grad():
         pred, truth, sig = exp._collect_predictions(loader)
     res_ln = (np.asarray(pred, np.float64).reshape(-1) - np.asarray(truth, np.float64).reshape(-1)) \
-        * float(exp.prepd_std[0])
+        * float(exp.prepd_std[list(exp.cfg.data.dataset).index(name) if len(exp.prepd_std) > 1 else 0])
     perm = np.asarray(exp._role_perm["test"])[:len(res_ln)]
     res = np.full(len(rows), np.nan)
     res[perm] = res_ln
@@ -93,7 +97,8 @@ def predict(run_dir, splits, out, h5=None):
     if sig is not None:
         # HETEROSC: each event's sigma in ln|M|^2 units (the network's standardized sigma times prepd_std), file order
         sg = np.full(len(rows), np.nan)
-        sg[perm] = np.asarray(sig, np.float64).reshape(-1)[:len(res_ln)] * float(exp.prepd_std[0])
+        sg[perm] = np.asarray(sig, np.float64).reshape(-1)[:len(res_ln)] * float(
+            exp.prepd_std[list(exp.cfg.data.dataset).index(name) if len(exp.prepd_std) > 1 else 0])
         np.save(os.path.join(out, "sigma_ln.npy"), sg)
     path = os.path.join(out, "predictions.h5")
     i = 0
@@ -146,14 +151,17 @@ def main():
         exp, _ = rebuild(a.run_dir, "test", pool, len(r))
         print(f"REBUILD_OK {a.run_dir} mom_div {exp.mom_div}")
         return
-    out = a.out or os.path.join(a.run_dir, "kit_benchmark")
-    stem, path = predict(a.run_dir, a.splits, out, a.h5)
+    names = run_targets(a.run_dir)
+    out0 = a.out or os.path.join(a.run_dir, "kit_benchmark")
     import h5py
-    _, target, _ = kh.parse(run_target(a.run_dir))
-    with h5py.File(a.h5 or kh.h5_path(stem), "r") as f:
-        truth = all(target in f[f"{sp}/{st}"] for sp in a.splits if sp in f for st in f[sp])
-    r = evaluate(stem, path, out, a.h5) if truth else None
-    print(json.dumps({"predictions": path, "result": r}))
+    for name in names:   # a joint run: each of its processes scored into <out>/<dataset>
+        out = out0 if len(names) == 1 else os.path.join(out0, name)
+        stem, path = predict(a.run_dir, a.splits, out, a.h5, dataset=None if len(names) == 1 else name)
+        _, target, _ = kh.parse(name)
+        with h5py.File(a.h5 or kh.h5_path(stem), "r") as f:
+            truth = all(target in f[f"{sp}/{st}"] for sp in a.splits if sp in f for st in f[sp])
+        r = evaluate(stem, path, out, a.h5) if truth else None
+        print(json.dumps({"predictions": path, "result": r}))
 
 
 if __name__ == "__main__":

@@ -33,19 +33,22 @@ CAT_DIR = "runs/catalog_v4_long/v4_het_default25_w8_x1_pre_"
 _ASYM = ["++model.input_asym_factor=true"]
 _COMB = _ASYM + ["++model.input_asym_regular_target=emission"]
 _LAP = ["++training.heterosc_dist=laplace"]
+# the factor off (A0, A3, L3) takes coupling orders off with it: they act through the factor (experiment.py asserts),
+# and the catalog and Z+ng bases set both; the KIT bases have orders off already
+_NOFAC = ["++data.target_physics_factor=false", "++data.target_physics_orders=false"]
 ARM = {
-    "A0": ["++data.target_physics_factor=false"],
+    "A0": _NOFAC,
     "A1": [],
     # Suprio's T' (experiment._antenna_log): dim_ref shat, dim_only, orders and iden on, minus log R
     "A2": ["++data.target_physics_antenna=true", "++data.target_physics_dim_ref=shat", "++data.target_physics_dim_only=true",
            "++data.target_physics_orders=true", "++data.target_physics_iden=true"],
-    "A3": ["++data.target_physics_factor=false"] + _ASYM,
+    "A3": _NOFAC + _ASYM,
     "A4": _COMB,
     "A5a": ["++data.target_physics_iden=true"],
     "A5b": ["++data.target_propagators=true"],
     "A6": _COMB + ["++data.target_physics_iden=true", "++data.target_propagators=true"],
     "L1": _LAP,
-    "L3": ["++data.target_physics_factor=false"] + _ASYM + _LAP,
+    "L3": _NOFAC + _ASYM + _LAP,
 }
 VOB = ["++data.target_over_born=true"]   # A5c (from the A1 parent) and A6 on loops (from the A6 parent, terms off)
 INITIAL = ["++model.input_asym_initial=true"]   # Z+ng: q qbar beams, Catani-Seymour's initial-state dipoles

@@ -244,20 +244,25 @@ def deterministic_frame_noise():
     o4.regularize_coplanar, o3.regularize_collinear = coplanar, collinear
 
 
-def rebuild(run_dir, role, path, n_events, event_frame=False):
+def rebuild(run_dir, role, path, n_events, event_frame=False, dataset=None):
     """(exp, loader): the run rebuilt with `role` ('val' or 'test') read from `path` (n_events rows),
     in eval mode with its best weights; loader iterates that role in the order of exp._role_perm[role].
     event_frame: that role unaugmented (data.unaugmented_roles), each event read in its own centre-of-mass frame, so
     its prediction depends on the event alone, not on the pool (the augmentation is keyed on the pool's identity), and
     the frames' degeneracy noise a function of each particle (deterministic_frame_noise).
     REBUILD_SET (env, comma-separated key=value): config keys set on the rebuilt run, e.g. an input map switched on at
-    evaluation (selective_rescale D561: model.input_soft_eps=1e-8,model.input_soft_x0=0.009)."""
+    evaluation (selective_rescale D561: model.input_soft_eps=1e-8,model.input_soft_x0=0.009).
+    dataset: the process of a multi-process run whose `role` is swapped (the run's other pools are rebuilt as trained,
+    so its statistics reproduce); None for a single-process run."""
     cfg = load_cfg(run_dir)
     if os.environ.get("REBUILD_SET"):
         cfg = OmegaConf.merge(cfg, OmegaConf.from_dotlist(os.environ["REBUILD_SET"].split(",")))
     own_recipe = os.path.expandvars(str(cfg.data.processes_file))
     rec = yaml.safe_load(open(own_recipe))
-    (spec,) = rec["processes"]
+    if dataset is None:
+        (spec,) = rec["processes"]
+    else:
+        (spec,) = [s for s in rec["processes"] if s["name"] == dataset]
     name = spec["name"]
     spec[f"n_{role}"] = int(n_events)
     tmp = tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False)
