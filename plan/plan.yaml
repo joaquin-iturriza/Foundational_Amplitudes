@@ -62919,6 +62919,7 @@ entries:
     '6': FA-lxplus-42c1645f
     '7': design reviewer a07368d0cbe373f62 on revision 20e (slim-het merged 1a6917ca4; slim launch path launch.py @39b05a9f0;
       then smoke_slim3_A0)
+    '8': FA-lxplus-229435be
   handoff:
     state: 'Closing near the context limit (2026-11-29 ~20:05 CET). Catalog cell at --mem 128G: all 8 smokes (FA-ccin2p3-48469a0e
       a0, -454112e3 a1, -0e4b2de6 a3, -f1caf6b9 a4, -ebb65613 a5a, -30134629 a5b, -6115bdb5 a6, -22802fb1 l1) loaded the whole
