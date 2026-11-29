@@ -62632,3 +62632,15 @@ entries:
       copy_collect recomposes it (datagen.ensure_dataset, same recipe and parent data seed; mix_compose deterministic), asserts
       the same basename and that its labels at pool_row equal the read''s log|M|^2 (max diff < 1e-3). Collect resubmitted
       as FA-ccin2p3-ee4c23c8.'
+  - at: '2026-11-29T14:19:10+00:00'
+    text: '2026-11-29: collect FA-ccin2p3-ee4c23c8 FAILED on the N@H pool assert (log read; DeepSeek triage T20261129151401_4159384
+      agreed): v4_trial1262''s e+e- -> W+ W- at u u~ -> W+ W- events read /tmp/amp_mix_compose/..._smixd25, not the relabelled
+      pool. Root cause: the catalog_v4 neighbours e+e- -> W+ W- and d d~ -> W+ W- carry a default share (f_default 0.25) in
+      the training recipe, so their read at H''s events composed a load-time mixture (75% the relabelled control pool, 25%
+      N''s own default-source events) instead of reading the relabelled pool alone. So every catalog_v4 N@H read (pairs jobs
+      7c32cd8d, 5ae8666c, 644ac781) is invalid; the Daniel pairs are not mixtures and stand. Fix 65beaef9e: the N@H read uses
+      <N>_at.yaml, N''s entry without f_default/default_source, which resolves locally to the relabelled file''s name and
+      recipe id (v4_epem_wpwm ..._val_smix d4dc5ca3e23eeb68, v4_ddx_wpwm a551b3112ac14ad7); copy_collect check_at verifies
+      on CC that each N@H recipe hits the relabelled pool and that a mixture own read rebuilds with labels matching the read
+      (1127165d5 path). check_at CPU job ccj_284b1d8efdf5 (slurm 65104080) running; then the three v4 pairs jobs rerun (target
+      2 h, recorded) and collect.'
