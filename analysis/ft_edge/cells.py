@@ -28,9 +28,13 @@ def rel(d):
 
 
 def dsave():
+    # the run that scored the best trial (stage2_test.json's row with a test MSE): a requeued trial ran again in
+    # trial_<hp>_r<n>, its first directory holding a failed attempt without a model (stage2_readout.run_of)
+    scored = {(r["sweep"], r["hp_idx"]): r["run"] for r in json.load(open(os.path.join(A, "data_saving/data/stage2_test.json")))
+              if r.get("mse_ln") is not None}
     for c in json.load(open(os.path.join(A, "data_saving/data/stage2_readout.json")))["cells"]:
         yield dict(set="dsave", target=c["target"], D=c["D"], arm=c["arm"], seed=42,
-                   run_dir=f"runs/{c['sweep']}/trial_{c['best_hp']:04d}", site="ccin2p3")
+                   run_dir=f"runs/{c['sweep']}/{scored[(c['sweep'], c['best_hp'])]}", site="ccin2p3")
 
 
 def restart():
