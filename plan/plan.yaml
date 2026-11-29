@@ -53369,7 +53369,8 @@ entries:
       at -2.30 spans 5120-7830, the least determined target, and the seed-42 tuned-hp pilot is 2.40x off there; seed spread
       bar 2x <- a measured spread: the same trial bootstrap factor 2.1; budget 13.5 GPU-h <- D536 (100 GPU-h for work D532
       and D560 name)'
-  step_waits: {}
+  step_waits:
+    '6': design-reviewer of the step 6 design (pilot seed check)
   targets:
   - batch: noise_smoke
     wall_h: 0.4
