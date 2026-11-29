@@ -62976,8 +62976,9 @@ entries:
     '6': FA-lxplus-830a8eb9 FA-lxplus-f03d4114 FA-lxplus-03283e43 FA-lxplus-64c97868 FA-lxplus-d95892b4 FA-lxplus-76367066
       FA-lxplus-2ad4dd07 (scorers of the 7 finished parents not yet scored, lxplus at site pick's allotment; the 14 running
       parents' scorers on their RUN_DONE)
-    '7': FA-ccin2p3-6438828c FA-ccin2p3-d9babe4a (smoke_slimft3_A0 and the slim scorer smoke, CC interactive); then pre_slim3_A0
-      + pre_slimscr3_A0_d1000/_d10000
+    '7': 'FA-lxplus-e27bd191 (pre_slim3_A0, lxplus, --time 30 h, est 7.8-23 h: slim smoke 0.546 s/iter on lxplus x LLoCa''s
+      smoke-to-full 0.77 x 2e5 steps, early stopping may end it sooner; controls pre_slimscr3_A0_d1000/_d10000 FA-lxplus-d52977fb,
+      -dddc8dff); then pre_slimft3_A0_d1000/_d10000 from it'
     '1': FA-ccin2p3-50e1eecd FA-ccin2p3-2a6f1600 FA-ccin2p3-34374dd4 FA-ccin2p3-8f57124f FA-ccin2p3-3eda0f72 FA-ccin2p3-fbb6d9b7
       FA-ccin2p3-da147c8e FA-ccin2p3-9292cd75 FA-ccin2p3-6a8e95fd FA-ccin2p3-04c04aea
   handoff:
