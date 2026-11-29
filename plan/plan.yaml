@@ -62287,3 +62287,7 @@ entries:
       val pool has mass_shift none but no provenance.unshifted.date, because ladder_data_check regenerated it on 2026-11-29
       with the fixed generator. Fix 11e19d5d3: such a pool dates by its ''created'' field. Smoke first: trainsmoke stage,
       5 events per process, whole build plus first forward: pid FA-ccin2p3-7fd0815c, qn a6840b78.'
+  - at: '2026-11-29T10:41:05+00:00'
+    text: '2026-11-29: trainsmoke FA-ccin2p3-7fd0815c (v4_pid) and a6840b78 (v4_qn) passed: PROCESS_MEANS read 1153 of 1153,
+      no error line. Train reads submitted at 627e73c1e1: v4_pid FA-ccin2p3-09455314, v4_qn 484f42b1 (limit 4 h, target 2.5
+      h); collect FA-ccin2p3-d8ae7146 afterok on both (step 1 waits on it).'
