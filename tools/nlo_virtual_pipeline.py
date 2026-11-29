@@ -650,7 +650,7 @@ def virt_evaluator(process, mass_shift=True, alphas_mz=0.118, alphas_prefactor=F
             mom[-1] = mom[0] + mom[1] - mom[2:-1].sum(0)
         return mom
 
-    info = {"v3": v3, "heavy_m": heavy_m, "ew": ew, "loopind": loopind}
+    info = {"v3": v3, "heavy_m": heavy_m, "m_shift": m_shift, "ew": ew, "loopind": loopind}
     return evaluate_point, balanced, last, info
 
 
@@ -728,7 +728,7 @@ def generate_virt_dataset(process, sqrts_min, sqrts_max, n_events, out_file,
     print(f"[DATA] {process}: saved {arr.shape} -> {out_file}  "
           f"virt_e4 in [{amp.min():.3e},{amp.max():.3e}]  redrawn(exceptional/wrong pole)={bad}  "
           f"MadLoop s/event={(time.perf_counter() - t0) / n_events:.4g}  "
-          f"mass_shift={'off (catalog_v3)' if v3 else ('on(m=%.1f)'%heavy_m if (mass_shift and heavy_m and not ew) else 'off')}")
+          f"mass_shift={'on(m=%.1f)' % info['m_shift'] if (mass_shift and info['m_shift'] and not ew) else 'off'}")
     return out_file
 
 
