@@ -60666,14 +60666,6 @@ entries:
   decisions:
   - D631
   next:
-    1: 'Step 1 (CPU, existing runs): re-read every fine-tune vs scratch cell in median |ln(pred/true)| (Joaquin''s symmetric
-      measure, beside median |Delta| and MSE) on all test events and per region (top 10% |M|^2, bottom 50%, the 10% most singular
-      y_min, the rest), with delta plots: pretrain_data_saving stage 2 (96 cells, 6 targets, D=10..1e5), finetune_mechanism''s
-      restart test (21) and Z+4g (24 runs, 3 seeds) from their saved sigma-stage predictions (analysis/ft_edge/cells.py, reread.py,
-      readout.py); runs without saved predictions rebuilt with tools/eval_delta.py on CPU; the transfer grid and ladder taken
-      from transfer_relmeasure''s re-read. ft_harm''s first-round small-D models were deleted (D149): not re-readable; warm_start
-      compares pretrainings, not a fine-tune against scratch on a target: its cells re-read only if the fine-tune cells leave
-      the question open.'
     2: 'Step 2 (GPU): the trajectory study on b b~ -> Z Z tree and e+e- -> t t~ one loop (the two targets step 1 reads lost
       in median |ln(pred/true)| at D_train >= 1000): revise analysis/ft_edge/step2_design.sh for its design-review FIX points,
       record it, review it, then submit at site pick''s width; held behind critical_batch''s finalized batch protocol (D623:
@@ -60699,14 +60691,6 @@ entries:
     since: '2026-11-29T04:54:51.941000+00:00'
     state_at: '2026-11-29T04:54:51.941000+00:00'
   step_why:
-    1:
-      feeds: 'whether the lost edge is an artefact of MSE(ln|M|^2): stop with the report, or design the trajectory study'
-      if:
-      - 'the fine-tune leads scratch in median |ln(pred/true)| where MSE showed it losing (most of the losing cells flip):
-        report the edge kept and stop'
-      - 'the losing cells still lose in the relative measure, in the bulk or the singular regions: design the trajectory study
-        (dense validation from step 0, per-layer weight distance and CKA against the parent, linear-probe read-outs, loss
-        interpolation parent->fine-tune) on a tree and a one-loop target, 3 seeds, at the fine-tune working point'
     2:
       feeds: why the fine-tune loses its edge over scratch along training (the entry's question, D631)
       if:
@@ -61042,7 +61026,6 @@ entries:
       analysis/ft_edge/step2_design.sh, analysis/transfer/relmeasure_cells.json
     written: '2026-11-29T04:53:24+00:00'
   step_waits:
-    '1': ccj_7834c828e166
     '2': critical_batch's finalized batch protocol (D623); its batch size enters step 2's design
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
