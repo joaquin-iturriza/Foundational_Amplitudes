@@ -44405,6 +44405,8 @@ entries:
     state: working
     since: '2026-11-29T09:52:17+00:00'
     state_at: '2026-11-29T09:52:17+00:00'
+    context: 164489
+    context_at: '2026-11-29T10:08:55+00:00'
   step_why:
     30:
       feeds: 'D566: does the per-process level lever (step 16, kept regardless of sampling in step 27''s control) carry to
