@@ -61043,6 +61043,7 @@ entries:
     written: '2026-11-29T04:53:24+00:00'
   step_waits:
     '1': ccj_7834c828e166
+    '2': critical_batch's finalized batch protocol (D623); its batch size enters step 2's design
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
