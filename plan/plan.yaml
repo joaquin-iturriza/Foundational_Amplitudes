@@ -53545,7 +53545,8 @@ entries:
       and D532/D560/D563/D623: no seed repeat or fixed-hp batch scan exists.'
   step_waits:
     '4': step 6 readout (pilot seed check)
-    '6': FA-ccin2p3-81518099 FA-ccin2p3-8bd5c5e7
+    '6': FA-ccin2p3-e732454b FA-ccin2p3-f3f5ee5f FA-ccin2p3-7e15808f FA-ccin2p3-2255cd85 FA-ccin2p3-2f2d274c FA-ccin2p3-272e39f8
+      FA-ccin2p3-d4832d1d FA-ccin2p3-2df2c06e FA-ccin2p3-78a25046 FA-ccin2p3-8f2dc9c4
     '7': FA-ccin2p3-81518099 FA-ccin2p3-8bd5c5e7
   targets:
   - batch: noise_smoke
