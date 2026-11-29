@@ -13,11 +13,12 @@ import numpy as np
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "suprio_cond")
 SEEDS = (0, 1, 2)
 STAT = {"mse": lambda q: q["rmse"] ** 2, "bias": lambda q: q["level"], "bias2": lambda q: q["level"] ** 2,
-        "shape": lambda q: q["shape"] ** 2}
+        "shape": lambda q: q["shape"] ** 2, "medabs": lambda q: q["median_abs_delta"]}
 
 
 def llm(stat="mse"):
-    """{process: array over seeds 0-2} of mse (rmse^2), bias (signed level), bias2 (level^2) or shape (shape^2)."""
+    """{process: array over seeds 0-2} of mse (rmse^2), bias (signed level), bias2 (level^2), shape (shape^2)
+    or medabs (his median_abs_delta, the median over events of |ln|M|^2_pred - ln|M|^2_true|, D636)."""
     runs = [json.load(open(os.path.join(D, f"pid_only_seed{s}.json")))["per_process"] for s in SEEDS]
     return {"dc_" + n: np.array([STAT[stat](r[n]) for r in runs]) for n in runs[0]}
 

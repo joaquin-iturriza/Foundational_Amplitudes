@@ -1,8 +1,10 @@
 """Part (c) of llm_compare: validation NLL (val_loss_no_reg) of the main stage against training step, the control
 (trial_1262's HPs) beside all 8 search trials, from their logs' 'Val loss (combined)' lines (data/c_val_trial_*.txt,
 saved from runs/llmcmp_c_qperp/trial_<hp>/out_0.log); the sigma stage (after 'sigma_stage' in the log) is left out.
-Prints each run's best value, where it sits, its largest value and the steps above 0."""
-import json, os, re, sys
+Prints each run's best value, where it sits, its largest value and the steps above 0.
+--runs FILE=TAG ... --out NAME: other runs (data/<FILE>.txt, the same log lines), each drawn with the name, colour and
+marker of arm TAG in heldout_per_process.ARMS (one arm set across a comparison's figures), e.g. step 30's arms."""
+import argparse, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -28,27 +30,39 @@ def main_stage(path):
 
 
 def main():
-    ps.use()
-    fig, axs = ps.figure(ncols=1, nrows=3)
-    ax, az = axs[0], axs[1]     # full range (blow-ups) and a linear zoom on the trained range
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--runs", nargs="+", default=None, help="FILE=TAG: data/FILE.txt; default the part (c) search")
+    ap.add_argument("--out", default="c_val_curves")
+    a = ap.parse_args()
     cols = (ps.C.vermillion, ps.C.blue, ps.C.green, ps.C.orange, ps.C.purple, ps.C.sky, ps.C.grey, ps.C.yellow, "k")
+    runs = [(f"c_val_trial_{hp}", lab, c, "o") for (hp, lab), c in zip(RUNS, cols)]
+    if a.runs:
+        from heldout_per_process import ARMS
+        runs = [(f, *ARMS[t]) for f, t in (r.split("=", 1) for r in a.runs)]
+    curves = {hp: main_stage(os.path.join(HERE, "data", f"{hp}.txt")) for hp, *_ in runs}
+    full = max(max(v) for v in curves.values()) > -1.5   # the full-range panel only when a point leaves the zoom
+    ps.use()
+    fig, axs = ps.figure(ncols=1, nrows=3 if full else 2)
+    ax, az = (axs[0], axs[1]) if full else (None, axs[0])   # full range (blow-ups) and a linear zoom on the trained range
     stats = {}
-    for (hp, lab), c in zip(RUNS, cols):
-        v = main_stage(os.path.join(HERE, "data", f"c_val_trial_{hp}.txt"))
+    for hp, lab, c, mk in runs:
+        v = curves[hp]
         x = [EVERY * (i + 1) for i in range(len(v))]
-        ax.plot(x, v, "o-", color=c, ms=3, label=lab)
-        az.plot(x, v, "o-", color=c, ms=3)
+        if full:
+            ax.plot(x, v, mk + "-", color=c, ms=3)
+        az.plot(x, v, mk + "-", color=c, ms=3, label=lab)
         i = min(range(len(v)), key=v.__getitem__)
         stats[hp] = {"best": v[i], "best_step": x[i], "max": max(v), "n_val": len(v), "last": v[-1],
                      "steps_above_0": [x[j] for j in range(len(v)) if v[j] > 0]}
-    ax.set_yscale("symlog", linthresh=10)
-    ax.set_xlabel("training step")
-    ax.set_ylabel("validation NLL")
+    if full:
+        ax.set_yscale("symlog", linthresh=10)
+        ax.set_xlabel("training step")
+        ax.set_ylabel("validation NLL")
     az.set_ylim(-6.2, -1.5)       # points above -1.5 (the blow-ups) are on the full-range panel
     az.set_xlabel("training step")
     az.set_ylabel("validation NLL")
-    ps.legend_cell(axs[2], [ax])
-    ps.save(fig, os.path.join(HERE, "figs", "c_val_curves"))
+    ps.legend_cell(axs[-1], [az])
+    ps.save(fig, os.path.join(HERE, "figs", a.out))
     print(json.dumps(stats, indent=1))
 
 

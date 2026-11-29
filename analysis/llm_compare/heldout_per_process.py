@@ -57,6 +57,8 @@ ARMS = {"a_trial5": ("LLoCa, same setup as LLM", ps.C.blue, "o"),
         "c_best": ("LLoCa + new preprocessing", ps.C.orange, "^"),
         "c_nooffshell": ("LLoCa + new preprocessing,\nno off-shellness input", "#E377C2", "v"),
         "c_tprop": ("LLoCa + new preprocessing\n+ Breit-Wigner in target", "#393B79", ">"),
+        "c_level": ("LLoCa + new preprocessing\n+ level per process", "#7F7F00", "d"),
+        "c_level_retrain": ("LLoCa + new preprocessing\n+ level per process, rerun", "#008B8B", "D"),
         # --part bias only (level_source.py): a small network's level error from the process alone, no events
         "lvl_feat": ("level from process", "#999999", "h"),
         "lvl_diag": ("level from process, diagrams", "#8c564b", "p")}
@@ -69,7 +71,10 @@ PART = {"mse": (os.path.join("data", "split"), YLIM, r"MSE$(\log|\mathcal{M}|^2)
         "bias": (os.path.join("data", "split"), (1e-5, 1e2), r"$|$bias$|$ of $\log|\mathcal{M}|^2$", "bias"),
         # --part shape (D567): the error with the level removed, MSE - bias^2 = scale + floor (same split files; his:
         # shape^2); the MSE figure's range
-        "shape": (os.path.join("data", "split"), YLIM, r"MSE$-$bias$^2$ of $\log|\mathcal{M}|^2$", "shape")}
+        "shape": (os.path.join("data", "split"), YLIM, r"MSE$-$bias$^2$ of $\log|\mathcal{M}|^2$", "shape"),
+        # --part medabs (D636, the shown measure): per process the median over events of |log(|M|^2_pred/|M|^2_true)|
+        # (tools/llm_score.py's median_abs_delta; his: the same key of his metrics)
+        "medabs": (os.path.join("data", "split"), (1e-3, 1e2), r"median $|\log(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$", "medabs")}
 LLM_LABEL = "LLM with pIDs"
 LEVEL_ONLY = ("lvl_feat", "lvl_diag")   # no events, no shape
 
@@ -88,7 +93,7 @@ def main():
     assert all(t in ARMS for t in tags), f"no fixed name for {set(tags) - set(ARMS)}: add it to ARMS"
     draft = json.load(open(os.path.join(ROOT, "talks", "progress_oct2026b", "data", "draft_pid_by_process.json")))
     val = {"mse": lambda q: q["mse_logm2"], "bias": lambda q: abs(q["bias_logm2"]),
-           "shape": lambda q: q["mse_logm2"] - q["bias_logm2"] ** 2}[a.part]
+           "shape": lambda q: q["mse_logm2"] - q["bias_logm2"] ** 2, "medabs": lambda q: q["median_abs_delta"]}[a.part]
     arms = [(ARMS[t][0], {n: {"y": val(q)} for n, q in
                           json.load(open(os.path.join(HERE, ddir, f"{t}_heldout.json")))["processes"].items()},
              ARMS[t][1], ARMS[t][2]) for t in sorted(tags, key=list(ARMS).index)]
