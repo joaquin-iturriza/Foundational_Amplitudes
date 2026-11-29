@@ -62985,6 +62985,12 @@ entries:
     units: null
     start: '2026-11-29T19:58:57+00:00'
     at: '2026-11-29T19:58:57+00:00'
+  - batch: lxplus_resubmit_r2
+    wall_h: 4.5
+    jobs: 2
+    units: null
+    start: '2026-11-29T19:59:06+00:00'
+    at: '2026-11-29T19:59:06+00:00'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
