@@ -56895,6 +56895,21 @@ entries:
       362-1000 train/val/test 50000/5000/5000; old files in datasets/quarantine. Read on CC: every one of the 11 pools has
       mass_shift none, the rows asked, a finite target; check_site_data: catalog_v4_train.yaml 1153 processes, pools prebuilt,
       sidecars present.'
+  - at: '2026-11-29T03:37:32+00:00'
+    text: '2026-11-29 04:40: lxplus correction done: 16 parts, 610 manifest records, 592 corrected, 16 no_sidecar (uubar_WpWma_nlo
+      val/test, udbar_WpZa_nlo val/test, uubar_ttbar_nlo 362-1000 all roles, v4_udx_awpz_nlo val/train, v4_ucx_dsxz_nlo test/train,
+      v4_ddx_awpwm_nlo val/train, v4_bbx_wpwmz_nlo val/train, v4_udx_aawp_nlo train), 2 check_failed (v4_udx_hwpz_nlo test,
+      v4_udx_wpwpwm_nlo test; on CC the same two were cancellation). The trace job could not go: submit_guard refuses lxplus
+      while site pick marks it AVOID, and AVOID is check_site_data finding exactly these uncorrected pools (old id) -> a gap:
+      the job that clears it cannot be placed. Alpha_s: extrap_explain''s jobs stopped on 46 catalog_v4 _nlo val pools without
+      .alphas.npy on CC. Causes found: prebuild --rebuild quarantines .alphas.npy and prebuild_recipes.py itself never wrote
+      alpha_s (only scripts/prebuild_recipes.sh did), so the earlier direct rebuild call left the 5 rebuilt entries without;
+      unshift correct() never touches .alphas.npy. Fix ae73eeadb: prebuild_recipes.py writes every pool''s alpha_s itself
+      (write_own_alphas, both exit paths); check_site_data always flags a missing .alphas.npy where per_event_alphas is true
+      or the entry''s alpha_s power is not 0 (experiment.py''s waiver), so setup.sh --verify and site pick see it. Tested:
+      tests/test_check_site_data_paths.py, test_submit_data_check.py (8 pass), tests/test_kit_hardps.py section 4 (prebuild)
+      OK. Restore: CC CPU job ccj_451d48c07fe2 (check_site_data --list before, write_own_alphas over catalog_v4_train + 3
+      zz_unshift_rebuild recipes, check_site_data after), read by detached cc_alphas_restore_read.'
   handoff:
     state: 'D111 on every one-loop pool. CC done: 12 parts (FA-ccin2p3-812634d5 ... 257a6dd3) wrote 432 manifest records in
       $SCRATCH/zz_unshift (418 corrected, checks ~1e-14; 12 no_sidecar; 2 check_failed). Trace (analysis/transfer/unshift_trace.py):
