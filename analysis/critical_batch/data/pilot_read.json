@@ -1421,5 +1421,39 @@
     "gpu_h_stop_rule": 3.4807499999999996
    }
   }
+ },
+ "failed": {
+  "pre|hp353|2048|s43": {
+   "diverged_at": 3558,
+   "n_nonfinite_steps": 148
+  },
+  "pre|hp353|4096|s43": {
+   "diverged_at": 14819,
+   "n_nonfinite_steps": 135
+  },
+  "pre|hp353|8192|s43": {
+   "diverged_at": 3229,
+   "n_nonfinite_steps": 151
+  },
+  "pre|hp353|32768|s43": {
+   "diverged_at": 1915,
+   "n_nonfinite_steps": 115
+  },
+  "pre|hp353|2048|s44": {
+   "diverged_at": 2472,
+   "n_nonfinite_steps": 251
+  },
+  "pre|hp353|4096|s44": {
+   "diverged_at": 2461,
+   "n_nonfinite_steps": 132
+  },
+  "pre|hp353|8192|s44": {
+   "diverged_at": null,
+   "n_nonfinite_steps": 95
+  },
+  "pre|hp353|16384|s44": {
+   "diverged_at": null,
+   "n_nonfinite_steps": 146
+  }
  }
 }

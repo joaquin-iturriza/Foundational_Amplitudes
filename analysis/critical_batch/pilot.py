@@ -177,7 +177,8 @@ def failed_logs():
             dv = re.search(r"non-finite-gradient steps \(patience \d+\) at step (\d+)", txt)
             err = re.search(r"\[run_trial\] Trial FAILED: (.*)", txt)
             out[run] = {"label": j["label"], "B": j["B"], "hp_idx": j["hp_idx"], "val_curve": [float(v) for v in VAL_RE.findall(txt)],
-                        "validate_every": 85, "diverged_at": int(dv.group(1)) if dv else None, "error": err and err.group(1)}
+                        "validate_every": 85, "diverged_at": int(dv.group(1)) if dv else None, "error": err and err.group(1),
+                        "n_nonfinite_steps": txt.count("Skipping update, non-finite gradient norm")}
             assert out[run]["val_curve"], f"{run}: no validation line in its log"
     json.dump(out, open(os.path.join(HERE, "data", "pilot_failed.json"), "w"), indent=1)
     print(f"wrote pilot_failed.json: {len(out)} runs")
@@ -329,6 +330,8 @@ def read():
                     "r_2048_over_128_by_seed": r, "tuned_r50": tuned[arm]["r50"],
                     "small_wins": sum(1 for v in r.values() if v > BAR_R), "n_seeds": len(r)}
     res = {"pretrain": pre, "zng": zng, "cost": cost(), "pretrain3": read3(pt, scan)}
+    fp = os.path.join(HERE, "data", "pilot_failed.json")   # the blown-up runs: where the guard stopped them, steps skipped
+    res["failed"] = {f["label"]: {k: f[k] for k in ("diverged_at", "n_nonfinite_steps")} for f in json.load(open(fp)).values()}
     json.dump(res, open(OUT, "w"), indent=1)
     print(json.dumps(res))   # one line: verify_claims reads the last JSON line
 
