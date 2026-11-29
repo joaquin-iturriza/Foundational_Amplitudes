@@ -53618,6 +53618,67 @@ entries:
       seed 42, by step 7104 at 2048). Make that rule part of the protocol that is priced. (3) Sources: pilot.py truncated()
       and data/cbs_truncated.json are uncommitted in the working tree, but the prior field and the YES branch cite them. Commit
       them at a named commit before the design cites them (every number from a committed tool).'
+  - at: '2026-11-29T08:32:45+00:00'
+    question: 'Step 7 (D623 ''a finalized protocol for the critical batchsize''; Joaquin 2026-11-28 ''a reliable, cheap way
+      to get it when we need it''): after the one-hp pilot failed in pretraining (step 6a NO), is a 3-hp-set scan (at each
+      batch the best of the search''s 3 initial-design hyperparameter sets hp1860, hp353, hp1333, the first DyHPO wave of
+      every batch''s search) a reliable measure of the pretraining B_crit: within a factor 2 of the tuned 8-trials-per-batch
+      scan''s B_crit 2500/4420/6690 at val_loss_no_reg -1.66/-2.08/-2.30, at each of 3 seeds?'
+    prior: 'par:cbs_scan: tuned scan 8 DyHPO trials per batch at 2048-32768, B_crit 2500/4420/6690, trial bootstrap 16-84%
+      at -2.08 2060-5260 (cbs_readout.json), cost 53.1 GPU-h (training steps x s/step, pilot.py cost @c8f74a5db). Step 6a
+      (pilot.py read, data/pilot_read.json, figs/pilot_pre.png): one hp set (hp1333) one run per batch, seeds 42/43/44: ratio
+      to scan 1.22/0.68/1.38, 1.23/2.89/1.74, 2.40/3.27/3.27 -> NO. Existing data, nested (pilot.py truncated @c8f74a5db,
+      data/cbs_truncated.json; seed 42 only, every cell a subset of the scan, so agreement partly built in; ranks candidates
+      only): first wave (k=3) B_crit/full at 5 batches 1.22/1.23/1.35 at an exact 20.9 GPU-h (sum of those 15 trials'' own
+      hours); 2048/8192/16384/32768 1.12/1.07/1.05 at 17.7 GPU-h, inside the trial band at all 3 targets; 3-batch subsets
+      from 12.8 GPU-h. read3 at seed 42 reproduces 1.22/1.23/1.35. cbs_fixed_hp.json: hp1860 alone 0.36-0.43x the scan, hp353
+      alone 1.30-6.2x. Searched docs/results.tex (par:cbs_scan, ''initial design'', ''first trials'', ''three hyperparameter'',
+      ''best of 3''), the entry''s findings and dead ends, site decisions D532/D560/D563/D623: no seed repeat of hp1860/hp353
+      and no reduced-trial scan read exists.'
+    measure: 'hp1860 and hp353 (values and per-batch warmup_frac in pilot.py HP3 @c8f74a5db, read from CC runs/cbs_b<B>/trial_<h>/config.yaml
+      2026-11-29) at 2048/4096/8192/16384/32768, seeds 43 and 44: 20 runs by pilot.py submit ccin2p3 (skips the 52 already
+      submitted; the step-6 launch path, sweep/sweep_config_cbs_pilot_b<B>.yaml unchanged, --hp-idx seed*10000+h), full horizon,
+      stop at -2.30 as the scan. Collect: pilot.py collect (each run''s config diffed against its own hp set''s scan trial,
+      only seed/batch/steps/paths allowed). Read: pilot.py read -> pretrain3: per seed in {42 (the scan''s 3 trials), 43,
+      44}, at each batch the best of the 3 sets (cbs_read''s best-trial and lr-edge rule, best_fit), fit S = S_min(1+B_crit/B),
+      ratio to the scan per target and seed, seed spread; every batch subset of 3 or more beside it. Protocol cost per subset
+      reported two ways from the runs'' own hours (pilot.py cost, running_seen to finished): as run (each set to -2.30 or
+      its horizon), and with the rule a protocol would use, each set stopped once another set of the same seed and batch has
+      crossed -2.30 (after that a slower set cannot change S_B), computed from the val curves.'
+    check: 'On existing data the 3-set read moves with the sets offered: hp1333 alone 1.22-2.40x, hp1860 alone 0.36-0.43x,
+      hp353 alone 1.30-6.2x (cbs_fixed_hp.json), best of 3 1.22-1.35x; the one-set pilot moved 0.68-3.27x across seeds (step
+      6a), so a seed effect of that size shows against the factor-2 bar. Launch path: the step-6 one (smoke FA-ccin2p3-81518099,
+      10 clean pretraining runs); only --hp values differ, so no new smoke (D395 covers new paths). pilot.py selfcheck OK:
+      72 runs, unique labels and run dirs, labels decode to seed and set, a full manifest leaves nothing to submit.'
+    fixed: 'catalog_v4 base, base_config runs/catalog_v4_short/v4_het_control_wsd, DIM inputs, HETEROSC, MuonAdamW, the scan''s
+      per-batch fixed_params (batch, accumulation 2 at 32768, eval batch 16384, t_steps 34112/17056/8528/4264/4264, stop_at_val_loss
+      -2.30, validate every 85, no sigma stage), each set''s own values and warmup_frac as the scan ran them; only the seed
+      differs. No stop rule in the runs (the reviewer''s point 2): (i) the seed-42 reference ran each set to -2.30 or its
+      horizon, a stop rule is a second difference; (ii) the rule depends on another job''s curve, which needs cross-job code,
+      its review and a smoke; (iii) hp353 at 2048/4096 is the open question for seeds 43/44, not a known loser: at seed 42
+      hp353 was within 1.03x of hp1860 at 16384 and hp1333 at 2048 never reached -2.30, so the third set can be the best at
+      a batch; (iv) the protocol''s cost is reported both as run and with the stop rule applied post hoc from the curves,
+      so the cost a user pays is stated. Wall time per run (scan seed-42 trial of the same set and batch, V100 s/step 0.654/0.719/0.820/1.019/1.89;
+      full horizon where seed 42 timed out or diverged): hp1860 1.3/1.0/1.12/1.05/2.0 h, hp353 6.4/3.4/1.54/1.14/2.2 h; per
+      seed for the two new sets <= 21 h, 2 seeds <= 41 GPU-h, expected ~37. Per seed the 3-set scan as run costs ~30 GPU-h
+      at new seeds (hp1333 8.4 h measured in step 6 + 6.5 + 14.7), against 20.9 at seed 42 and 53.1 for the tuned scan; with
+      the stop rule ~15 GPU-h per seed by the seed-42 crossings (min crossing per batch x 3 sets x s/step). Limits 7:45/4:20/2:35/1:45/3:15
+      as step 6. Total under D623 with step 6 (~27 GPU-h): ~64 < 100. Disk: <= 65 MB per run, < 1.3 GB, against CC free read
+      at submission. Placement: site pick FA --jobs 20 (preview 2026-11-29: all 20 on CC, one wave).'
+    control: The tuned scan's B_crit with its trial bootstrap (cbs_readout.json); seed 42's 3-set read is nested in that scan,
+      so seeds 43/44 are the outside test; step 6a's one-set pilot beside it (its hp1333 runs enter the 3-set read).
+    seeds: '42 (the scan''s trials), 43 and 44 new for hp1860 and hp353; hp1333 at 43/44 from step 6: 3 seeds per batch and
+      set.'
+    outcome: 'YES: the 5-batch 3-set B_crit within a factor 2 of the scan''s at -1.66 and -2.08 for all 3 seeds and at -2.30
+      for 2 of 3, and seed spread <= 2x at two or more targets: the protocol''s pretraining branch is the 3-set scan with
+      the stop rule (cost from the runs, ~15 GPU-h per setting by seed 42, against 53.1), or its cheapest batch subset passing
+      the same test. NO: outside 2x at two targets for any seed, or seed spread above 2x at two targets: the pretraining branch
+      stays the tuned scan; giving up a cheaper pretraining measure goes to Joaquin with what was tried. Between: reported
+      with its factors and spread.'
+    sources: 'factor 2 and seed-spread bar 2 <- a measured spread: the tuned scan''s trial bootstrap at -2.08, 2060-5260 around
+      4420 (cbs_readout.json); -2.30 at 2 of 3 <- a measured spread: the scan''s leave-one-batch-out at -2.30, 5120-7830,
+      its least determined target (cbs_readout.json); budget ~37 GPU-h <- D623 under the CLAUDE.md budget rule''s second clause,
+      total with step 6 under 100 GPU-h'
   step_waits:
     '4': step 6 readout (pilot seed check)
   targets:
