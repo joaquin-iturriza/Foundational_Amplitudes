@@ -96,7 +96,8 @@ def collect(theirs, out):
         # parent's recipe and n = k+1 zero-shot, at the parent's pooled statistics, labelled "joint <parent>"
         zfs = [(os.path.join(root, "zng_zeroshot_1262_n1000000", "preds", f"kit_uq_{p}__me2.npz"), ZS)] + [
             (f, "joint " + f.split(os.sep)[-3][len("zng_joint_"):])
-            for f in sorted(glob.glob(os.path.join(root, "zng_joint_*", "preds", f"kit_uq_{p}__me2.npz")))]
+            for f in sorted(glob.glob(os.path.join(root, "zng_joint_*", "preds", f"kit_uq_{p}__me2.npz")))
+            if "smoke" not in f]   # a scorer smoke reads 1e5 events, not the 1e6 test split
         for zf, arm in zfs:
             if not os.path.exists(zf):
                 continue
