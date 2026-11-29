@@ -37,6 +37,8 @@ from mup import MuReadout
 
 from lloca.mup import mup_parametrized
 
+from models.attention_lloca_mup import _pair_ctx_attention
+
 
 class MuPSelfAttention(SlimSelfAttention):
     """Slim self-attention with μP (1/d) logit scaling via query pre-scaling."""
@@ -56,7 +58,11 @@ class MuPSelfAttention(SlimSelfAttention):
         # μP: q -> q / sqrt(d) so the backend's 1/sqrt(d) composes to 1/d (d = key dim).
         if self.mup_attention:
             q = q * q.shape[-1] ** -0.5
-        out = _call_attention(q, k, v, **attn_kwargs)
+        pair_ctx = attn_kwargs.pop("pair_ctx", None)
+        if pair_ctx is not None:   # float64: padded per-event attention at the backend's 1/sqrt(d) (q pre-scaled above)
+            out = _pair_ctx_attention(q, k, v, pair_ctx, q.shape[-1] ** -0.5)
+        else:
+            out = _call_attention(q, k, v, **attn_kwargs)
         h_v, h_s = _post_attention_reshape(out, self.hidden_v_channels)
         out_v, out_s = self.linear_out(h_v, h_s)
         if self.dropout is not None:
