@@ -56894,11 +56894,12 @@ entries:
   decisions:
   - D627
   next:
-    1: 'Evaluate on CPU (tools/eval_delta.py, site run --job) every transfer-study cell lacking a Delta array: CC lists analysis/transfer/relmeasure_lists/ccin2p3_0..7
-      (CC cells, 75 copied from lxplus, seeded_ab, ee->nunu search bests), Jean Zay lists jeanzay_0..9 (JZ-only cells and
-      the 101 tp2_calib seed reruns); collect with collect_delta.py into delta_data/relm_<site>.npz'
-    2: Redraw the transfer-study figures in median |ln(pred/true)| (gain with the seed band, losses, |ln| histograms, kinematic
-      true-vs-pred and per-region at D=10^2, 10^4) and read each probe as gain / loss / inconclusive
+    1: 'Kinematics of the two from-scratch 10^4 cells whose Jean Zay preds are gone (ud->ud tp2_scr_ud_ud_d8 trial 18, uu->Zggg
+      tp3_scrh_uubar_Zggg_d8 trial 144): read CC CPU job 65086070 with its identical site run --job eval_delta command, then
+      relmeasure_kin.py collect (twice: submit, read) and plot, and hand back relm_kin_dist/reg for ud_ud and uubar_Zggg'
+    2: 'Write the per-probe result (9 of 12 ladder probes inconclusive in median |ln(pred/true)|; gains on ee->dd, the one-loop
+      ee->dd and ee->bb; star arms soft emission, ISR, W pole gain) into docs/results.tex sec:ladder with % src:/% claim:
+      lines from relmeasure_cells.json at its commit, after the two kinematic figures are complete'
     3: 'Ladder step 1 on the two chosen points of the W-pole and EW-Sudakov probes at D=10^1,10^1.5,10^2.5,10^3,10^3.5 (9
       cells, checkpoints pruned): rerun them (scripts/job_rerun_trial.sh, GPU) once D623 allows GPU jobs'
   done_when: null
@@ -57070,15 +57071,16 @@ entries:
       ladder_nlo_hists in docs/results.tex, analysis/transfer, decisions D613-D638.'
   step_why:
     1:
-      feeds: 'D627: the per-probe transfer verdict in median |ln(pred/true)|'
+      feeds: 'D627: the kinematic and per-region read of the transfer study at D=10^2, 10^4'
       if:
-      - 'every cell reproduces its recorded val MSE within 1.2x: redraw'
-      - 'some do not: list them apart, those wait for a GPU re-read once D623 lifts the GPU hold'
+      - 'both evaluated and their rebuilt MSE within 1.2x of recorded: redraw the two probes'' kinematic figures and send
+        them'
+      - 'a failure or a mismatch: read the job output, list the cell apart in the caption'
     2:
-      feeds: D627, and the meeting's call to narrow to loops, extra legs and phase space if inconclusive
+      feeds: 'D613/D614: relative measures for all results; the meeting''s call to narrow to loops, extra legs and phase space'
       if:
-      - 'most probes conclusive: write up in sec:ladder'
-      - 'most inconclusive: report, feeding the narrowing'
+      - 'written and notes-editor passes: keep the entry open for step 3 only'
+      - 'notes-editor blocks: fix and re-check with the same reviewer'
     3:
       feeds: 'D627: the arm-over-step-1 read on those two arms'
       if:
@@ -57097,11 +57099,7 @@ entries:
     units: null
     start: '2026-11-29T01:06:32+00:00'
     at: '2026-11-29T01:06:32+00:00'
-  step_waits:
-    '1': 'until 2026-11-29T01:30 (UTC): CC CPU eval jobs 65078497-65078501 (19 seed reruns), 65079389-65079391 (7 CC cells),
-      65080275-65080277 (13 ee->dd 1-loop high-sqrt(s) cells); and the repo-reviewer of transfer_relmeasure.py''s legend change'
-    '2': step 1's Delta arrays (delta_data/relm_*.npz)
-    '3': 'D623: GPU jobs held until critical_batch has its finalized protocol'
+  step_waits: {}
   handoff:
     state: 'CPU Delta evals nearly complete. delta_data/relm_ccin2p3.npz (448 runs, collect 00:09 2026-11-29) read by transfer_relmeasure.py
       (2962b1622): figs/relm_gain, relm_loss_ee/qcd, relm_hist_ee/qcd, relm_star, relm_star_ddbar, relm_new drawn; relm_gain
