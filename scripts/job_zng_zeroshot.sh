@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=zng_zeroshot
-#SBATCH --cpus-per-task=5
+#SBATCH --cpus-per-task=4   # lxplus GPU slots take <= 4 CPUs (5 left FA-lxplus-42c1645f unmatched)
 #SBATCH --time=02:00:00
 #SBATCH --gres=gpu:1
 #SBATCH --output=zng_zeroshot_%j.out
