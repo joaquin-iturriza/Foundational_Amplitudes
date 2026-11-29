@@ -56790,7 +56790,7 @@ entries:
     '4': 'the CC part is done (418 corrected, catalog pools rebuilt); remaining: lxplus parts (step 6) and the 4 non-catalog
       CC pools (v4_udx_awpz val, v4_uux_awpwm val, v4_udx_ccxwp val/test, uubar_ttbar_nlo all roles) to regenerate; 2026-11-30'
     '5': '2026-11-30'
-    '6': FA-lxplus-b4cf7124 FA-lxplus-c1a324ed FA-lxplus-f0f4e728 FA-lxplus-11018268 FA-lxplus-8f7fc440
+    '6': FA-lxplus-b4cf7124 FA-lxplus-c1a324ed
     '7': cc_alphas_restore_read
   step_why:
     3:
