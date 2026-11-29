@@ -139,7 +139,8 @@ def plot():
             mom = split_pool(pool[z[f"{t}/row"]], (pool.shape[1] - 1) // 5)[0]
             tr, pr = z[f"{t}/true"].astype(np.float64), z[f"{t}/pred"].astype(np.float64)
             sq, c_ = kin(mom)
-            R[a, k] = dict(true=tr, pred=pr, sqrts=sq, cos=c_, lm=np.log10(tr), ad=T.abs_ln(pr / tr - 1))
+            R[a, k] = dict(true=tr, pred=pr, sqrts=sq, cos=c_, lm=np.log10(tr), ad=T.abs_ln(pr / tr - 1),
+                           pool=str(z[f"{t}/pool"]) if t and str(z[f"{t}/pool"]) else "")
         if not R:
             continue
         keys = [x for x in STY if x in R]
@@ -160,8 +161,15 @@ def plot():
                     ht, hq = np.histogram(r[v], e, weights=r["true"])[0], np.histogram(r[v], e, weights=r["pred"])[0]
                 models.append(dict(label=lab(x), edges=e, pred=hq, truth=ht, style=STY[x]))
             ps.true_pred_hist(ax, models, xlabel=xl)
+            # ee->WW from 10^2.5 is tested on its steered pool: its events get their own truth line (the ratios are
+            # each model's own already)
+            other = {R[x]["pool"]: m["truth"] for x, m in zip(keys, models) if R[x]["pool"] != R[keys[0]]["pool"]}
+            for tc in other.values():
+                ax.stairs(tc, e, color="k", ls=":", label="truth, steered pool", zorder=5)
             if v != "lm":
                 ax.set_ylabel(r"$\sum|\mathcal{M}|^2$ per bin")
+                pos = np.concatenate([np.r_[m["pred"], m["truth"]] for m in models])
+                ax.set_ylim(bottom=0.5 * pos[pos > 0].min())   # |M|^2 sums, not counts: the 0.5-event floor cut them
         ps.process_label(axs[0], T.LAB[p])
         ps.legend_cell(axs[3], axs[0])
         ps.save(fig, os.path.join(T.FIG, f"relm_kin_dist_{p}")); plt.close(fig)
