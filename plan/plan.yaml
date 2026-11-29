@@ -54212,6 +54212,10 @@ entries:
       rule withdrawn after claudemd-keeper block (results in a rule, ''B_crit known to a factor 2'' untrue, ''fine-tune''
       too narrow: Muon arm is from scratch; missing deciding quantity and the pretraining pick; conflicts with the 16384 row
       and CLAUDE.md D241): rewrite after step 7 as one clause in the batchsize row, D241 exception to Joaquin as a diff.'
+  - at: '2026-11-29T10:56:45+00:00'
+    text: '2026-11-29 E10292: step-7 run FA-ccin2p3-cede9372 (hp353, 8192, seed 44) blew up from its first validation (val
+      2.9e13, grad-norm max 1.8e19), ran the full 8528 steps, never at -2.08: scoring FAILED, result file read by collect;
+      not resubmitted (a seed effect of hp353, as seed 42 diverged at 4096 and 32768); listed apart in the step-7 readout.'
   handoff:
     state: 'Step 6 under its passed design (reviewer aa6b692904d4657b2 PASS 2026-11-29). Part (b) Z+4g read done (pilot.py
       @b05331982, data/pilot_read.json, figs/pilot_zng.png, caption checked, relayed to Joaquin): NO set by Adam (r=best2048/best128
