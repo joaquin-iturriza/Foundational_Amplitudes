@@ -52264,7 +52264,7 @@ entries:
       critical-batch protocol first'
   owner:
     agent: a1fe982f337784e08
-    state: working
+    state: closed
     since: '2026-11-28T21:35:59.667000+00:00'
     state_at: '2026-11-29T03:48:15.640000+00:00'
     context: 193430
@@ -53752,29 +53752,42 @@ entries:
       lr 0.04-0.07), 10.8 (Adam, 100% of 304), 1.53 (Fn, 87.5% of 256): in the fine-tune the batch effect shows in single
       untuned runs at a sensible lr.'
   handoff:
-    state: 'Joaquin 2026-11-28 question on B_crit. (a) is answered: the scan''s B_crit is McCandlish et al.''s empirical B_crit,
-      at 2500/4420/6690 at val -1.66/-2.08/-2.30. It is determined to within about 2x: trial bootstrap at -2.08 2060-5260,
-      leave-one-batch-out 3770-4870 (cbs_read.py bbc93ca72, data eca9a22c6). The finding is recorded. (b) The noise scale
-      in the optimizer''s metric (B_P, B_noise,P, B_noise) is merged in trunk 1bb13f1a5 (design PASS 2026-11-28T20:10, repo
-      PASS at c98e692ba). Smoke FA-ccin2p3-83b30f15 ran clean through every stage. Full run FA-ccin2p3-c973be2e (v4_het_update_precond,
-      CC, code 411fbca207, target 1.5 h, limit 3 h) is in flight; step 5 waits on it. Next: fetch noise_scale.json and result.json
-      (run dir runs/catalog_v4_short/v4_het_update_precond), run analysis/critical_batch/precond_read.py <noise> <result>,
-      look at figs/pretrain_precond.png, read the outcome by the passed design, report it with a caption checked by check_caption,
-      then write it in results.tex. (c) Step 4, the protocol, waits on step 5''s readout and on Joaquin''s canonical-batch
-      value (16384 or 8192, asked in the 11-28 hand-back).'
-    decisions: 'Joaquin''s: D532, D536, D560, D563, D623. Mine, to re-justify: P for Muon is built from the momentum buffer
-      before the step (P buf = NS(buf)); the curvature direction is taken at the step''s clip factor; h=0.1 with an h/2 check
-      every 4th update read; the listed-apart rules are dl_read''s 100x rule on the window median, C<=0, and Q(h/2)/Q(h) in
-      [0.8,1.25]; the full run''s target was reset from 2.2 h to 1.5 h because the smoke''s update reads took ~21 s against
-      an estimated ~56 s; the three superseded asks were withdrawn under D623; the cbs_precond worktree is kept until the
-      readout (remove it with scripts/remove_worktree.sh).'
-    ruled_out: rerunning the update reads at reduced step sizes (dead end); the momentum-0 NS-of-chunk update as the metric
-      (gave B_q 48-137)
-    running: FA-ccin2p3-c973be2e
-    files: base_experiment.py (_precond_state/_precond_map/_precond_terms, curvature reads), analysis/critical_batch/precond_read.py,
-      analysis/critical_batch/cbs_read.py, analysis/critical_batch/data/cbs_readout.json, scripts/job_catalog_v3_short.sh
-      (v4_het_update_precond), tests/test_noise_scale.py
-    written: '2026-11-28T21:33:12+00:00'
+    state: 'Step 5 done: FA-ccin2p3-c973be2e read, design NO for every estimator (precond_read.py 7633ebaf1, par:cbs_precond
+      0999d2696, figure figs/pretrain_precond.png, caption checked). Dead end recorded; step 6 = cheap per-setting pilot scan
+      (one run per batch at the setting''s tuned hp). Existing-data reads committed 571092000: cbs_read.py --fixed-hp (hp1333
+      B_crit 3060/5435/16016 vs scan 2500/4420/6690) and ft_bcrit.py ep50 --single (Z+4g 128 beats 2048 in single untuned
+      runs). Step 6 design recorded 2026-11-29 got design-reviewer FIX (reviewer aa6b692904d4657b2, continue it with SendMessage
+      for the re-check) on 7 points: (1) targets/limits from measured V100 rates 0.65/0.72/0.82/1.02/1.89 s/step at 2048..32768
+      (entry finding 2026-11-24 21:52), not the config comment''s model; (2) the 2048 blow-up: a stop rule fixed before the
+      run; (3) a per-seed collector (detached runs land in runs/cbs_b<B>/trial_1333_r<k>; scan_state.py matches trial_(\d+)$
+      and cbs_read --fixed-hp has no seed key) shown on the smoke; (4) cfg differences of the detached launch (--cfg job with
+      --hp seed=43) vs runs/cbs_b<B>/trial_1333/config.yaml, seed override confirmed in the smoke (seed: 42 appears twice
+      in the sweep config); (5) disk per run vs CC free; (6) real protocol cost 8+4=12 runs vs the scan''s 40, in both outcome
+      branches; (7) cite the 30 GPU-h rule (not D536), 32768 limit 3:15. Main session also asks: include the Z+4g fine-tune
+      validation in the design (does the pilot at the Z+4g tuned hp, batches 128..2048 at 50 epochs, pick the small batch
+      the tuned D563 comparison found: 2048/128 = 4.60 Muon, 9.86 Adam, 1.45 Fn), then on PASS submit the smoke and the batch
+      at once (under 30 GPU-h, no go needed) and hand back with the expected finish. Data for point 2 (read 2026-11-29 from
+      cbs_trials.json): validation streaks above the run''s first validation loss: runs that recovered had at most 8 consecutive
+      (2048 hp353, hp1302); permanent blow-ups 34 (8192 hp1929), 59 (4096 hp353), 268 (2048 hp1333, from validation 133 =
+      step 11305). A rule ''stop after 20 consecutive validations above the first'' would end hp1333@2048 at ~step 13000 (~2.8
+      h at 0.65 s/step instead of ~6.3 h); it needs code (no such stop in base_experiment: only stop_at_val_loss l.2175 and
+      diverge_patience on non-finite grads), i.e. a worktree, repo review and the smoke. Cost estimate with measured rates
+      and the scan''s step counts: per seed 2048 ~6.3 h (full horizon) or ~2.8 h (stop rule), 4096 ~1.6 h, 8192 ~1.0 h, 16384
+      ~1.0 h, 32768 ~1.2 h.'
+    decisions: 'Joaquin''s: D532, D536, D560, D563, D623, and his 2026-11-28 words (a reliable, cheap per-setting way to get
+      the batch, not one canonical value). Mine, to re-justify: precond_read.py reader fixes before the outcome read (crossing
+      window = first validation step at or below the target; single validation spikes left out; short last window kept; outcome
+      unchanged as coded before); figure y axis cut at 1e6 with off-scale windows as triangles and values in the caption (figure
+      rule says never clip: main session''s call); the pilot uses hp1333 because it is the tuned 16384 best; seeds 43/44 plus
+      the scan''s 42; factor-2 bar from the scan''s trial bootstrap.'
+    ruled_out: 'every in-run noise-scale estimator: Euclidean B_simple, the momentum-0 update (B_A, B_q, B_dL), the metric-P
+      B_P and curvature B_noise, B_noise,P (par:cbs_precond, NO); rerunning update reads at reduced step size (dead end)'
+    running: none
+    files: analysis/critical_batch/cbs_read.py (fixed_hp), analysis/critical_batch/ft_bcrit.py (single_run), analysis/critical_batch/precond_read.py,
+      analysis/critical_batch/scan_state.py, analysis/critical_batch/data/{cbs_trials,cbs_fixed_hp,ft_single_run,ft_bcrit_ep50_raw,cbs_readout,pretrain_precond}.json,
+      sweep/sweep_config_cbs_b*.yaml, sweep/run_trial.py (--detached --hp-idx --hp), sweep/trial_job.sh, base_experiment.py
+      (stop_at_val_loss ~l.2175), docs/results.tex par:cbs_precond
+    written: '2026-11-29T03:49:19+00:00'
   checked_before: 8fb4916cb900b337b6aa8434704ad8126953100a
   history:
   - at: '2026-11-26T04:12:38+00:00'
