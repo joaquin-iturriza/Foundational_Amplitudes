@@ -192,7 +192,7 @@ def catalog_recipe():
 
 def submit(r, dry):
     cmd = ["site", "submit", r["site"], "FA", r["script"], "--item", "preproc_settle",
-           "--est-gpu-hours", "%.2f" % r["hours"], "--note", "preproc_settle " + r["name"]]
+           "--allow-dirty", "--est-gpu-hours", "%.2f" % r["hours"], "--note", "preproc_settle " + r["name"]]
     for k, v in r["env"].items():
         cmd += ["--env", "%s=%s" % (k, v)]
     if r.get("time"):
