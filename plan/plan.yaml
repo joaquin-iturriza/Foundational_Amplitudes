@@ -62098,6 +62098,7 @@ entries:
       FA-ccin2p3-c93701b0 FA-ccin2p3-397c2af8 FA-ccin2p3-3040d9a8
     '2': FA-ccin2p3-454112e3 (the A1 catalog smoke whose model smoke_h5_a5c starts from; design rev 19d PASS 2026-11-29T19:5x)
     '6': FA-lxplus-42c1645f
+    '7': a reviewer (repo-reviewer on branch slim-het f166c4c5d)
   handoff:
     state: 'Closing near the context limit (2026-11-29 ~19:15 CET). Smokes: KIT L1 (FA-ccin2p3-a216718f) and t tbar tree (-f2b74547)
       reruns clean (the first failures were a node shm Bus error on ccwgslurm0106); Z+ng n<=3 A3/A6 reruns (-066b1a3b, -4834e68a)
