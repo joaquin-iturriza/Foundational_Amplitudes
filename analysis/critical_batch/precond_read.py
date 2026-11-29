@@ -265,3 +265,8 @@ if __name__ == "__main__":
     print("LISTED_APART " + json.dumps(out["listed_apart"]))
     print("READOUT " + json.dumps(out["readout"]))
     draw(out, scan, a.name)
+    # last line: the claims' JSON (verify_claims.py), targets keyed without a dot
+    print(json.dumps({**{"t" + str(L).replace("-", "").replace(".", "").ljust(3, "0"): v
+                         for L, v in zip(TARGETS, out["readout"].values())},
+                      "B_P": [x["B_P"] for x in out["windows"]], "val": [x["val"] for x in out["windows"]],
+                      "val_spikes": out["val_spikes"], "listed_apart": out["listed_apart"]}))
