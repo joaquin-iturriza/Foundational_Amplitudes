@@ -62973,8 +62973,9 @@ entries:
       FA-ccin2p3-3040d9a8 FA-lxplus-4e5dd049 FA-lxplus-ae43f718
     '2': FA-ccin2p3-5c68cd00 (smoke_h5_a5c_r3, loop-induced Born fix a965341cb); then the 42 H5 runs on the catalog parents'
       RUN_DONE
-    '6': FA-ccin2p3-285df2f4 FA-ccin2p3-1a66db6d FA-ccin2p3-5091eb43 FA-ccin2p3-c788c66a FA-ccin2p3-baaeb109 FA-ccin2p3-f7fcc5ed
-      (joint Z+ng scorer reruns on CC, fix 866ebee8c; then benchmark.py collect and npz delete)
+    '6': FA-lxplus-830a8eb9 FA-lxplus-f03d4114 FA-lxplus-03283e43 FA-lxplus-64c97868 FA-lxplus-d95892b4 FA-lxplus-76367066
+      FA-lxplus-2ad4dd07 (scorers of the 7 finished parents not yet scored, lxplus at site pick's allotment; the 14 running
+      parents' scorers on their RUN_DONE)
     '7': FA-ccin2p3-6438828c FA-ccin2p3-d9babe4a (smoke_slimft3_A0 and the slim scorer smoke, CC interactive); then pre_slim3_A0
       + pre_slimscr3_A0_d1000/_d10000
     '1': FA-ccin2p3-50e1eecd FA-ccin2p3-2a6f1600 FA-ccin2p3-34374dd4 FA-ccin2p3-8f57124f FA-ccin2p3-3eda0f72 FA-ccin2p3-fbb6d9b7
