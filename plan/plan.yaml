@@ -56864,6 +56864,23 @@ entries:
       in datasets/quarantine): first refused for --min-free-gb 20, then DISK_LOW (14.3 GB free on /sps/lpnhe, floor 16.5 GB);
       delete_debris class mmap_shifted (ab5466cc4) frees the 16.8 GiB cache 522bb4e8 (shifted pools, no recipe resolves to
       it after the merge, no live job names it), then the rebuild reruns with setup.sh --verify (detached cc_free_rebuild).'
+  - at: '2026-11-29T02:32:22+00:00'
+    text: '2026-11-29: E10077: lxplus parts 8/16 (FA-lxplus-85729ae0) and 5/16 (FA-lxplus-1858e78d) died in ensure_backends
+      before touching a pool: a fresh matrix2py.so on EOS failed its import at certification (v4_bbx_ggz ''file too short'',
+      v4_dsx_dsxz ''undefined symbol oxxxxx_''). Fix 3e045e445: run() slices the bases of the site''s saved inventory.json
+      (frozen; part 5 = 51 pools/14 bases, part 8 = 36/13, as the original logs), ensure_virt_backend does one --force-build
+      after a failed build/certify. Resubmitted FA-lxplus-b4cf7124 (5), FA-lxplus-c1a324ed (8). lxplus manifests of the other
+      14 parts: 508 records, 498 corrected, 9 no_sidecar (uubar_WpWma_nlo val/test, udbar_WpZa_nlo val/test, v4_udx_awpz_nlo
+      val+train, v4_ddx_awpwm_nlo val+train, v4_udx_aawp_nlo train), 1 check_failed (v4_udx_hwpz_nlo test); lxplus is AVOID
+      in site pick only because check_site_data finds the 27 catalog_v4_train pools still uncorrected (parts 5, 8 and the
+      running part), submitted to lxplus directly. CC: rebuild of the pools outside catalog_v4_train (FA-ccin2p3-3a02832c:
+      v4_udx_awpz_nlo, v4_uux_awpwm_nlo, v4_udx_ccxwp_nlo val/test; FA-ccin2p3-8fbf9aa1: uubar_ttbar_nlo 362-1000 every role),
+      new UNSHIFT_MODE=rebuild (170bcb52b). Readers (inventory.json readers): CC 2941 run/trial dirs over 45 of the 62 recipes
+      holding a shifted entry (largest transfer_probe_ee_bb_nlo 483, catalog_v4_datasaving_ee_ttbar_nlo 475, catalog_v4_datasaving_bbx_zz_nlo
+      341, catalog_v4_default25_train 322, catalog_v2_train_scan 209, ref_solo_udbar_Wgg_nlo 202, ref_solo_ee_bb_nlo 187,
+      ref_solo_uubar_ZaZ_nlo 166, catalog_v4_base_train 133); lxplus 531 over 18 recipes (transfer_probe_ee_bb_nlo 300, transfer_probe_ee_ttbar_nlo_thr
+      147, transfer_ladder_r9 20, transfer_finale 15); a catalog recipe holds 58 shifted entries among ~1153 processes, a
+      probe recipe has its one target shifted.'
   handoff:
     state: 'D111 on every one-loop pool. CC done: 12 parts (FA-ccin2p3-812634d5 ... 257a6dd3) wrote 432 manifest records in
       $SCRATCH/zz_unshift (418 corrected, checks ~1e-14; 12 no_sidecar; 2 check_failed). Trace (analysis/transfer/unshift_trace.py):
