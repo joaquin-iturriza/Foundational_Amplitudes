@@ -56966,7 +56966,8 @@ entries:
     '4': 'the CC part is done (418 corrected, catalog pools rebuilt); remaining: lxplus parts (step 6) and the 4 non-catalog
       CC pools (v4_udx_awpz val, v4_uux_awpwm val, v4_udx_ccxwp val/test, uubar_ttbar_nlo all roles) to regenerate; 2026-11-30'
     '5': '2026-11-30'
-    '6': 'a placement gap: lxplus AVOID blocks the trace job (see finding 04:40)'
+    '6': 'detached lxplus_env (site env lxplus FA: site pick 07:49 marks lxplus AVOID for ''setup incomplete: not runnable
+      .venv/lib64/python3.11/site-packages''), then site pick --only lxplus --gpus 0 and the trace + rebuild jobs'
     '7': ccj_343a259b6867
   step_why:
     3:
