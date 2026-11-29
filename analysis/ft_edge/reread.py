@@ -6,7 +6,8 @@ best checkpoint, the run's reported model, D276), else $SCRATCH/zz_delta/<sweep>
 (tools/eval_delta.py). A run with neither is listed as missing. The pool: of the recipe's processes
 (config.yaml data.processes_file), the frozen pool of that role whose |M|^2 at pool_row equals the saved truth on every
 event (rtol TOL); its momenta give the regions. Per event: ln|M|^2_true, r = ln(pred/true), sqrt(s_hat) (the two
-incoming), y_min = min over final pairs of s_ij / s_hat, and the final-state particles' count.
+incoming), y_min = min over every pair of legs of |s_ij| / s_hat (features()), and the final-state particles' count;
+per split, the whole split's standardised MSE, MSE(ln) and median |Delta| (`full`, the check against the recorded values).
 
     site run --job ccin2p3 FA -- python analysis/ft_edge/reread.py <set> [<set> ...]   (CC's runs of the sets)
     site run lxplus FA -- python analysis/ft_edge/reread.py --site lxplus <set> ...       (lxplus's, a short read)
@@ -74,10 +75,14 @@ def one(rd, split):
         return None
     z = np.load(f)
     t, q, row = z["raw_truth"].ravel().astype(np.float64), z["raw_pred"].ravel().astype(np.float64), z["pool_row"]
+    # the whole split, before any subsample, for the check against the run's recorded numbers: the standardised MSE
+    # (what val_loss_no_reg is on one process), MSE(ln) and median |Delta|
+    full = {"mse_std": float(np.mean((z["pred"].ravel().astype(np.float64) - z["truth"].ravel()) ** 2)),
+            "mse_ln": float(np.mean(np.log(q / t) ** 2)), "med_delta": float(np.median(np.abs(q / t - 1)))}
     if len(t) > N_MAX:   # shortcut: a fixed random 2e5 of a larger split (Z+4g: 1e6); medians to ~0.3%, all if needed
         keep = np.sort(np.random.default_rng(0).choice(len(t), N_MAX, replace=False))
         t, q, row = t[keep], q[keep], row[keep]
-    rec = {"preds": f, "n": int(len(t))}
+    rec = {"preds": f, "n": int(len(t)), "full": full}
     arr = {"lnt": np.log(t).astype(np.float32), "r": np.log(q / t).astype(np.float32), "row": row.astype(np.int64)}
     # each event found by its |M|^2 in the candidate pools (a composed mixture's rows index a pool built at load time,
     # mix_compose.py, so pool_row does not reach a stored file); s_hat and s_ij are invariants, so the frame of a

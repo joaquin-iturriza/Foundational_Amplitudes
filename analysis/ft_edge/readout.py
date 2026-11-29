@@ -7,7 +7,8 @@ r = ln(|M|^2_pred / |M|^2_true) and Delta = e^r - 1:
   med_delta  median |Delta| (D627)
   mse        mean r^2 = MSE(ln|M|^2), the measure the cells were first read in (checked against the recorded value)
 each on all test events and per region: the events with the 10% largest true |M|^2, the 50% smallest, the 10% of
-smallest y_min = min_{i<j finals} s_ij / s_hat (the most singular), and the rest. A cell's edge is the ratio fine-tune /
+smallest y_min = min over every pair of legs of |s_ij| / s_hat (reread.features: 2->2's t and u
+included; the most singular), and the rest. A cell's edge is the ratio fine-tune /
 scratch of a measure (below 1: the fine-tune is better).
 
     python3 analysis/ft_edge/readout.py collect <set>   # reads the CC job's output (reread.py) -> data/reread_<set>.npz
