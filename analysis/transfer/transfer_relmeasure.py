@@ -21,6 +21,7 @@ Figures (figs/relm_*): gain (2x2, the four probe groups of transfer_all), the ce
 """
 import glob, json, os, re, sys
 import numpy as np
+from matplotlib.ticker import NullFormatter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -278,6 +279,7 @@ json.dump(OUT, open(os.path.join(HERE, "relmeasure_cells.json"), "w"), indent=1)
 def logaxes(ax, ylabel):
     if ax.has_data():   # shortcut: a panel with no cell evaluated yet stays linear, until the evaluations are in
         ax.set_xscale("log"); ax.set_yscale("log")
+        ax.yaxis.set_minor_formatter(NullFormatter())   # a y-range under a decade labelled its minor ticks 4x10^0
     ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(ylabel)
 
 
@@ -294,9 +296,12 @@ for ax, group in zip(axes.flat, GROUPS):
         ax.errorbar(D, G, yerr=[lo, hi], fmt="o-", color=col, capsize=2, label=LAB[p])
     ax.axhline(1, color="0.5", ls=":", label="no gain")
     logaxes(ax, r"$m_{\rm scratch}/m_{\rm fine\text{-}tune}$")
+lims = [ax.get_ylim() for ax in axes.flat]
+for ax in axes.flat:   # one y-range on all four panels: gains read across groups, and none spans under a decade
+    ax.set_ylim(min(l[0] for l in lims), max(l[1] for l in lims))
 ps.layout(fig); ps.apply_headroom(fig)
 for ax in axes.flat:   # a fixed corner sat on the ee->WW curve at 10^1.5: the corner covering fewest points
-    ps.legend_free(ax)
+    ps.legend_free(ax, ncol=2, fontsize=ps.LEGEND_MIN_PT)
 ps.save(fig, os.path.join(FIG, "relm_gain"))
 
 for part, order in (("ee", GROUPS[0] + GROUPS[1]), ("qcd", GROUPS[2] + GROUPS[3])):
