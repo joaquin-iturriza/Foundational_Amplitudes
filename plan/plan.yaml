@@ -51229,6 +51229,18 @@ entries:
       new median_bias2_ratio 1.398; 2 bootstrap sd <- measured, level_subsets.py; 0.03 nat MC sd <- measured: step 32''s design
       source (bootstrap sd of the level error 0.005-0.02, step30_level_subsets_plain.json); a level from the process alone
       <- D566'
+    passed_at: '2026-11-29T14:18:48+00:00'
+    reviewer: 'Step 33 residual-on-E_meas level: one change (log F term E_meas -> E_meas + r_hat) against step 32''s level''
+      (0.494), step 30''s pool-mean arm/retrain and c_best on the same CSVs, no retraining, one CC CPU job; r fitted on the
+      1352 training processes only (logf_process.py resid @a0da134b5 reads m2000/E of tr only; held-out features are perevent_level.process_features
+      descriptors; test_resid_shifts_E_by_rhat_only passes locally on the real logf_process.json, 47 s at 1 seed, so 30 seeds
+      about 25 min); read/families consume level_p and new_abs_E_minus_m2000 that resid writes. Check 2: step32_read.json
+      gate 0.494 vs level 0.043 at new-43 median |shift| 0.37 (step32_read_families.json all 0.367), so a shift of r_hat''s
+      size moves the gate. Check 3: thresholds confirmed: c_best new-43 bias2 0.3145 (step30_level_subsets_plain.json, boot_sd
+      0.013), median |log ratio| 0.6585 (step30_level_read.json), R_b 1.398 (rerun_spread_c_level.json); network seeds 30
+      as step 30''s writer. Searched docs/results.tex (E_meas, m2000, residual level, r_hat, gap r, process-alone, level_resid,
+      logf_resid: none), plan llm_compare dead ends A-F and steps 28/31/32, site decisions (D566, D636): no prior residual-on-E_meas
+      level.'
   targets:
   - batch: gen_smoke
     wall_h: 0.5
