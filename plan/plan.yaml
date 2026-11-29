@@ -61685,3 +61685,8 @@ entries:
       added back; after: as stored; overlap or no date: refused); every extrap_copy read passes it. In-flight reads 66cc1a76/cdcfc76f/44c2c99f
       ran the name-based version at 169f231bee but their parents are all pre-correction (trial 1262 trained 2026-11-04, pid/qn
       pair 2026-11-12, correction 2026-11-29), so the new rule gives the same target: left running.'
+  - at: '2026-11-29T08:59:29+00:00'
+    text: '2026-11-29: repo-reviewer blocking on 5b0642b8f fixed at 9c2ea915a: a parent''s training start is read from its
+      root data_stats.json (written once at the first segment; config.yaml is rewritten on resume and could hide an overlap);
+      test covers a resumed parent. Reviewer a26fe69ae51ba1e45 asked to re-check. In-flight reads unaffected (parents trained
+      2026-11-04 and 2026-11-12).'
