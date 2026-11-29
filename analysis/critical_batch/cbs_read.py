@@ -125,6 +125,20 @@ def read(trials):
     return out
 
 
+def fixed_hp(trials):
+    """The cheap scan: one run per batch at one hyperparameter set, for every set the scan ran at every batch.
+    {hp_idx: {target: {"S": {B: steps or None}, "B_crit": fit over the batches that reach it (>= 2), else None}}}."""
+    shared = set.intersection(*({t["hp_idx"] for t in ts if t.get("val_curve")} for ts in trials.values()))
+    out = {}
+    for h in sorted(shared):
+        out[str(h)] = {}
+        for L in TARGETS:
+            S = {int(b): steps_to_target(next(t for t in ts if t["hp_idx"] == h), L) for b, ts in trials.items()}
+            ok = [(b, s) for b, s in sorted(S.items()) if s is not None]
+            out[str(h)][str(L)] = {"S": S, "B_crit": fit_bcrit(*zip(*ok))[1] if len(ok) >= 2 else None}
+    return out
+
+
 def selfcheck():
     """Known answer: S from B_crit = 500 and 20000 with 3% noise at the scan's batches is fitted back within 25%."""
     rng = np.random.default_rng(1)
@@ -161,6 +175,12 @@ def selfcheck():
     st = {b: [float(x)] * 4 for b, x in zip(B, 2000 * (1 + 4000 / B))}
     q = trial_bootstrap(st, n=50)
     assert all(abs(v / 4000 - 1) < 0.01 for v in q), q
+    # fixed_hp: only the set run at every batch; a batch it never brings to the target is left out of its fit
+    tr = {str(b): [dict(curve(n), hp_idx=7, lr=5e-3), dict(curve(n), hp_idx=b, lr=5e-3)]
+          for b, n in ((2048, 40), (4096, 30), (16384, 20))}
+    tr["16384"][0]["val_curve"] = [0.0] * 5
+    f = fixed_hp(tr)
+    assert list(f) == ["7"] and f["7"]["-2.08"]["S"][16384] is None and f["7"]["-2.08"]["B_crit"] > 0, f
     print("selfcheck OK")
 
 
@@ -169,11 +189,12 @@ if __name__ == "__main__":
     ap.add_argument("trials", nargs="?")
     ap.add_argument("--out")
     ap.add_argument("--selfcheck", action="store_true")
+    ap.add_argument("--fixed-hp", action="store_true", help="the one-run-per-batch scan at each shared hp set")
     a = ap.parse_args()
     if a.selfcheck:
         selfcheck()
         sys.exit(0)
-    res = read(json.load(open(a.trials)))
+    res = (fixed_hp if a.fixed_hp else read)(json.load(open(a.trials)))
     print(json.dumps(res, indent=1))
     if a.out:
         json.dump(res, open(a.out, "w"), indent=1)

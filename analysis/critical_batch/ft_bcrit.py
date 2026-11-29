@@ -257,7 +257,25 @@ def plot50(c400, c50):
     ps.save(fig, os.path.join(HERE, "figs", "ft_ep50"))
 
 
+def single_run(c50):
+    """The cheap scan on the 50-epoch fine-tunes: one run per batch at one untuned lr. Per arm, over every pair (a
+    batch-2048 trial, a batch-128 trial) of the searches' trials, each at its own best validation MSE: the ratio
+    2048 / 128 (median, 10/90%, min) and the share of pairs in which 128 is better."""
+    out = {}
+    for arm in sorted({a for a, _ in c50}):
+        best = {b: [float(np.nanmin(v)) for v, _, _, _ in c50[(arm, b)]] for b in (128, 2048)}
+        r = np.array([x / y for x in best[2048] for y in best[128]])
+        out[arm] = {"pairs": len(r), "median": float(np.median(r)), "q10": float(np.quantile(r, 0.1)),
+                    "q90": float(np.quantile(r, 0.9)), "min": float(r.min()), "share_128_better": float((r > 1).mean())}
+    return out
+
+
 def main50():
+    if "--single" in sys.argv:   # shortcut: reads the committed raw trials only, no collection
+        res = single_run(cells50())
+        json.dump(res, open(os.path.join(HERE, "data", "ft_single_run.json"), "w"), indent=1)
+        print(json.dumps(res, indent=1))
+        return
     if "--collect" in sys.argv:
         collect50()
     c400, c50 = {**d507_cells(), **local_cells()}, cells50()
