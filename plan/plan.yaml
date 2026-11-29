@@ -61323,6 +61323,9 @@ entries:
     '1': FA-ccin2p3-321aa225 FA-ccin2p3-1c99062c FA-ccin2p3-79b94635 FA-ccin2p3-3d3812c0 FA-ccin2p3-049da3e1 FA-ccin2p3-c7f4ff95
       FA-ccin2p3-261040ed FA-ccin2p3-a9691080 FA-ccin2p3-c07f4b0c FA-ccin2p3-d7ee5315 FA-ccin2p3-0b879e5a FA-ccin2p3-9e7d026b
       FA-ccin2p3-61e65be0 FA-ccin2p3-124dad47 FA-ccin2p3-e6dbae42 FA-ccin2p3-d9ee0992 FA-ccin2p3-a2f836e4 FA-ccin2p3-033724f8
+    '3': FA-ccin2p3-321aa225 FA-ccin2p3-1c99062c FA-ccin2p3-79b94635 FA-ccin2p3-3d3812c0 FA-ccin2p3-049da3e1 FA-ccin2p3-c7f4ff95
+      FA-ccin2p3-261040ed FA-ccin2p3-a9691080 FA-ccin2p3-c07f4b0c FA-ccin2p3-d7ee5315 FA-ccin2p3-0b879e5a FA-ccin2p3-9e7d026b
+      FA-ccin2p3-61e65be0 FA-ccin2p3-124dad47 FA-ccin2p3-e6dbae42 FA-ccin2p3-d9ee0992 FA-ccin2p3-a2f836e4 FA-ccin2p3-033724f8
   handoff:
     state: 'Released (D649/D650 2026-11-29 ''Okay, that''s fine do that and please move on''; D623''s protocol final: pretraining
       keeps the scan''s batches, so the working-point batches 16384 / Z+ng 1024 and the 7 reused cells stand; fine-tunes run
