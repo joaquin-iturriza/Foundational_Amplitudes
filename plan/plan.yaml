@@ -62930,7 +62930,7 @@ entries:
     '6': FA-lxplus-42c1645f
     '7': FA-lxplus-b6714136 (smoke_slim3_A0; then smoke_slimft3_A0, scorer smoke, pre_slim3_A0 + pre_slimscr3_A0_d* at site
       pick)
-    '8': FA-lxplus-229435be
+    '8': FA-lxplus-cbca5942 FA-lxplus-ae43f718
   handoff:
     state: 'Closing near the context limit (2026-11-29 ~20:05 CET). Catalog cell at --mem 128G: all 8 smokes (FA-ccin2p3-48469a0e
       a0, -454112e3 a1, -0e4b2de6 a3, -f1caf6b9 a4, -ebb65613 a5a, -30134629 a5b, -6115bdb5 a6, -22802fb1 l1) loaded the whole
