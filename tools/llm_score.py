@@ -67,6 +67,7 @@ F = getattr(exp, "all_amp_factor", None)
 assert F is not None or not bool(cfg.data.get("target_physics_factor", False)), "target factor on but no all_amp_factor"
 logF = np.log(np.asarray(F, dtype=np.float64)[exp._split_indices["test"]]).ravel() if F is not None else None
 sse_z, n = np.zeros(len(names)), np.zeros(len(names), dtype=np.int64)
+AD = []   # per event (process, |pred - true|) of log|M|^2: the per-process median |log(|M|^2_pred/|M|^2_true)| (D636)
 S = np.zeros((len(names), 5))   # per process sums of pred, true, pred^2, true^2, pred true (absolute log|M|^2)
 EV = []   # --events-out: per event process index, true, pred, log F[, the standardized off-shellness slot], x
 OSH = getattr(exp, "_offshell_cols", None)
@@ -113,6 +114,7 @@ with torch.no_grad():
         lf = logF[k:k + p.size] if logF is not None else 0.0
         q, t = mu[p] + sd[p] * hd - lf, mu[p] + sd[p] * zd - lf
         np.add.at(S, p, np.stack([q, t, q * q, t * t, q * t], 1))
+        AD.append((p.copy(), np.abs(q - t).astype(np.float32)))
         if a.events_out:
             ev = np.stack([p, t, q, np.broadcast_to(lf, p.shape)], 1)   # + the target factor log F (0 without)
             ev = np.concatenate([ev, osh], 1) if OSH else ev
@@ -121,6 +123,10 @@ with torch.no_grad():
 assert logF is None or k == logF.size, (k, None if logF is None else logF.size)
 assert (n > 0).all(), [nm for nm, k in zip(names, n) if k == 0]
 mse_z = sse_z / n
+adp, adv = (np.concatenate(x) for x in zip(*AD))
+o = np.argsort(adp, kind="stable")
+med_abs = np.array([np.median(v) for v in np.split(adv[o], np.cumsum(np.bincount(adp, minlength=len(names)))[:-1])])
+assert np.isclose(med_abs[-1], np.median(adv[adp == len(names) - 1])), "per-process split of |pred - true| is misaligned"
 mse_log = mse_z * sd ** 2
 # MSE = bias^2 + scale + floor, exactly: bias = mean(q - t); floor = var(t)(1 - rho^2), what the best affine map of q
 # leaves (hp58's 1 - rho^2, docs/results.tex 'Its held-out split'); scale = var(q - t) - floor, what the best rescale removes
@@ -136,7 +142,8 @@ rec = {"run": run, "recipe": recipe, "target_stats": str(cfg.fine_tune.target_st
        "prepd_std": sd.tolist(), "events": int(n.sum()),
        "pooled_rmse_logm2": float(np.sqrt((mse_log * n).sum() / n.sum())),
        "mean_mse_z": float(mse_z.mean()),
-       "processes": {nm: {"mse_logm2": float(mse_log[i]), "mse_z": float(mse_z[i]), "n": int(n[i]),
+       "median_abs_delta": float(np.median(med_abs)),
+       "processes": {nm: {"mse_logm2": float(mse_log[i]), "median_abs_delta": float(med_abs[i]), "mse_z": float(mse_z[i]), "n": int(n[i]),
                           "n_particles": int(exp._proc_npart[i]), "bias_logm2": float(bias_log[i]),
                           "scale_logm2": float(scale_log[i]), "floor_logm2": float(floor_log[i]), "rho": float(rho[i]),
                           "true_mean_logm2": float(mt[i]), "true_std_logm2": float(np.sqrt(max(vt[i], 0.0)))}
@@ -152,5 +159,5 @@ if a.events_out:  # the first --events-max test events of each process, in loade
 shutil.rmtree(cfg.run_dir, ignore_errors=True)
 os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
 json.dump(rec, open(a.out, "w"), indent=1)
-print("LLM_SCORE " + json.dumps({k: rec[k] for k in ("recipe", "target_stats", "events", "pooled_rmse_logm2",
+print("LLM_SCORE " + json.dumps({k: rec[k] for k in ("recipe", "target_stats", "events", "pooled_rmse_logm2", "median_abs_delta",
                                                        "mean_mse_z", "affine_multiplicity")}), flush=True)
