@@ -62937,7 +62937,9 @@ entries:
       FA-ccin2p3-eb2a77eb FA-ccin2p3-6ada314a FA-ccin2p3-e967f076 FA-ccin2p3-0481ed4f FA-ccin2p3-18878edf FA-ccin2p3-1374c941
       FA-ccin2p3-f6f24d19 FA-ccin2p3-912bb965 FA-ccin2p3-96c4b7f7 FA-ccin2p3-23e0954a FA-ccin2p3-c93701b0 FA-ccin2p3-397c2af8
       FA-ccin2p3-3040d9a8 FA-lxplus-4e5dd049 FA-lxplus-ae43f718
-    '2': FA-ccin2p3-f3e1f978
+    '2': 'detach born_record_check (CC CPU job ccj_63590f8104a9: tools/born_record.py over the v4 one-loop pools; smoke_h5_a5c
+      FA-ccin2p3-f3e1f978 failed: amp_data_cache/v4_bg_bgg_nlo_30-6000GeV_train_amplitudes.born.npy has no identity record),
+      then --write and rerun smoke_h5_a5c _r2'
     '6': FA-lxplus-f1f019f2
     '7': FA-lxplus-3ab255e6
     '1': FA-ccin2p3-50e1eecd FA-ccin2p3-2a6f1600 FA-ccin2p3-34374dd4 FA-ccin2p3-8f57124f FA-ccin2p3-3eda0f72 FA-ccin2p3-fbb6d9b7
