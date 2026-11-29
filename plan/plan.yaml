@@ -44035,7 +44035,15 @@ entries:
   - D554
   - D576
   - D578
-  next: null
+  next:
+    2: 'Step 30 LEVEL-ONLY next attempt (D566): the level''s log F term from the process definition alone, with no draw from
+      the held-out pool: the expectation of log F under a fixed phase-space measure (flat phase space at the process''s sqrt(s)
+      window and the recipe''s cuts, F as part (c)''s emission-scale factor on those momenta); tested the relevel way on the
+      arm/retrain held-out CSVs (the term recomputed on the four subsets and on independent draws); outcome written before
+      any number: YES if for both runs every subset''s level error is within 2 bootstrap sd of its all-events value or below
+      c_best''s; first the gate that the process-alone term places each held-out pool''s mean log F (new-43 median |error|
+      against the pool means) well enough that the level stays below c_best''s 0.314 bias^2; own design and review; CPU unless
+      a retrain is needed'
   done_when: null
   notes_ref: null
   match: llmcmp_*,tp_llmcmp_*
@@ -51306,6 +51314,12 @@ entries:
       diverges shouldn't wake you and it's owning agent up.
     said_at: '2026-11-24T10:33:58.174000+00:00'
     at: '2026-11-24T11:23:35+00:00'
+  step_why:
+    2:
+      feeds: 'D566: a per-process level that does not depend on how the new process''s data were sampled'
+      if:
+      - 'YES: part (c)''s setup takes the process-alone level; write-up'
+      - 'NO: reported with the subsets that move; giving up the level route is Joaquin''s call'
 - id: lab_llm_trial
   title: Lab LLMs in place of some subagents
   question: Can the lab's LLMs (deepseek-v4-flash, qwen3.8-27b via lpnllm) do some of our subagent work (mechanical steps,
