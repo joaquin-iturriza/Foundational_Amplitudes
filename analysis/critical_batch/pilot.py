@@ -199,6 +199,29 @@ def read():
     print(json.dumps(res, indent=1))
 
 
+def plot_zng():
+    """Per arm: each seed's best validation MSE against batch (one run per batch at the arm's batch-2048-tuned hp),
+    beside the tuned D563 bests at 128 and 2048 (each batch's own 16-19-trial search)."""
+    import plot_style as ps
+    z = zng_cells(json.load(open(RAW)))
+    tuned = json.load(open(os.path.join(HERE, "data", "ft_bcrit_ep50.json")))["cells"]
+    fig, axs = ps.figure(ncols=2, nrows=2)
+    cols = {42: ps.C.blue, 43: ps.C.vermillion, 44: ps.C.green}
+    panels = (("muon", "Muon", axs[0][0]), ("adam", "Adam", axs[0][1]), ("Fn", "fine-tuned", axs[1][0]))
+    for arm, name, ax in panels:
+        for s in sorted(z[arm]):
+            b = sorted(z[arm][s])
+            ax.plot(b, [z[arm][s][x] for x in b], "o-", color=cols[s], label=f"seed {s}, 2048-tuned")
+        ax.plot([128, 2048], [tuned[f"{arm}|128"]["val_best"], tuned[f"{arm}|2048"]["val_best"]], "k*", ms=9, ls="none",
+                label="tuned per batch")
+        ax.set_xscale("log", base=2); ax.set_yscale("log")
+        ax.set_xlabel("batch size")
+        ax.set_ylabel(r"best MSE$(\log|\mathcal{M}|^2)$")
+        ps.process_label(ax, r"$q\bar q\to Z+4g$")   # the arm is named by panel position in the caption
+    ps.legend_cell(axs[1][1], [ax for _, _, ax in panels])
+    ps.save(fig, os.path.join(HERE, "figs", "pilot_zng"))
+
+
 def selfcheck():
     """Labels decode to seed and batch; the smoke jobs differ from the design's only in t_steps and time."""
     js = jobs()
@@ -219,4 +242,4 @@ if __name__ == "__main__":
         only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
         submit(sys.argv[2], "--smoke" in sys.argv, only)
     else:
-        {"collect": collect, "read": read, "selfcheck": selfcheck}[cmd]()
+        {"collect": collect, "read": read, "plot_zng": plot_zng, "selfcheck": selfcheck}[cmd]()
