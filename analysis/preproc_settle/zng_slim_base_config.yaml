@@ -1,5 +1,5 @@
 # L-GATr-slim Z+ng base (preproc_settle): FA-ccin2p3-b988a809's config.yaml (runs/kit/kit_A_uq_zg_me2_n500000_t200000_suprio_protocol,
-# read 2026-11-29 from CC) with its model block replaced by config/model/lgatr_slim.yaml at hidden 52/104 (1,568,118 params at n_scalars=25,
+# read 2026-11-29 from CC) with its model block replaced by config/model/lgatr_slim.yaml at hidden 52/104 (1,570,614 params at n_scalars=25 (net 1,570,454, lgatr 1.4.4 layout),
 # HETEROSC; LLoCa b988a809 1,775,829 incl. its 165,760-param llm4lhc diagram encoder, which slim has no input for).
 # job_kit.sh reads <KIT_PARENT>/config.yaml: stage this file as config.yaml of a directory; run_dir/run_name are overridden by job_kit.
 exp_type: amplitudes

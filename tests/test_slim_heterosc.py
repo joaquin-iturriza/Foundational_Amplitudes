@@ -161,6 +161,14 @@ def test_port_matches_lgatr_144():
     ov, os_ = ref(v, s)
     nv, ns = new(v, s)
     torch.testing.assert_close(ns, os_, rtol=1e-10, atol=1e-12)
+    # fresh init: scalar biases drawn as 1.4.4's nn.Linear default (2.0 zeroes them), same spread layer by layer
+    fresh_new, fresh_old = MuPLGATrSlim(**kw, parametrization="sp"), old.LGATrSlim(**kw)
+    bn = {k: p for k, p in fresh_new.named_parameters() if k.endswith("linear_s.bias")}
+    bo = {k: p for k, p in fresh_old.named_parameters() if k.endswith("linear_s.bias")}
+    assert bn.keys() == bo.keys() and all(p.abs().max() > 0 for p in bn.values()), (bn.keys(), bo.keys())
+    for k in bn:   # uniform(-b, b): both bounded by the same 1/sqrt(fan_in)
+        b = 1.0 / dict(fresh_new.named_modules())[k[:-len(".bias")]].in_features ** 0.5
+        assert bn[k].abs().max() <= b and bo[k].abs().max() <= b and (bn[k].numel() < 8 or bn[k].abs().max() > 0.3 * b), k
     wide = dict(kw, hidden_v_channels=52, hidden_s_channels=104, num_blocks=8)   # zng_slim_base_config.yaml
     n = lambda m: sum(p.numel() for p in m.parameters())
     assert n(MuPLGATrSlim(**wide)) == n(old.LGATrSlim(**wide)), (n(MuPLGATrSlim(**wide)), n(old.LGATrSlim(**wide)))

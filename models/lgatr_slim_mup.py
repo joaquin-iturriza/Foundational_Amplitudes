@@ -195,6 +195,12 @@ class MuPLGATrSlim(nn.Module):
         self.linear_out = readout_cls(
             hidden_v_channels, out_v_channels, hidden_s_channels, out_s_channels
         )
+        # lgatr 1.4.4 keeps nn.Linear's default scalar bias (uniform +-1/sqrt(fan_in)); 2.0's SlimLinear zeroes it.
+        # The muP MuReadout stays zero-initialized, as in both versions.
+        for m in self.modules():
+            if isinstance(m, Linear) and m.linear_s is not None and m.linear_s.bias is not None:
+                bound = 1.0 / max(m.linear_s.in_features, 1) ** 0.5
+                nn.init.uniform_(m.linear_s.bias, -bound, bound)
 
     def forward(self, vectors, scalars, **attn_kwargs):
         h_v, h_s = self.linear_in(vectors.transpose(-2, -1), scalars)   # (..., channels, 4) -> channel-last
