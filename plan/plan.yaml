@@ -56463,13 +56463,16 @@ entries:
     runs:
     - FA-ccin2p3-6cf5d8c6
     - FA-ccin2p3-b87a9be0
-    commit: da298ec88
+    commit: 96a4f6864
     paths:
     - analysis/transfer/data/ladder_data_check.npz
     - analysis/transfer/ladder_data_check.py
+    - analysis/transfer/unshift_trace.py
     - docs/results.tex
+    - recipes/zz_unshift_rebuild.yaml
     - scripts/job_ladder_data_check.sh
     - scripts/job_unshift_pools.sh
+    - tools/delete_debris.py
     - tools/unshift_pools.py
   dead_ends: []
   asks:
