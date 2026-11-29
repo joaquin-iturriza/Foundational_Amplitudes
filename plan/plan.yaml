@@ -58034,6 +58034,9 @@ entries:
       is in launch.py yet
     3: 'Fine-tune wave (launch.py submit --wave ft, 158 runs: t tbar one-loop, KIT from the catalog parents, Z+ng chain fine-tunes
       and controls) on the parents'' RUN_DONE'
+    4: 'Read the 42 KIT from-scratch / data-ladder / t tbar tree parents (launch.py @d37e4aa7e, batch parents_kit_tt, target
+      1.5 h): curves (tools/kit_curves.py), kit_benchmark scored by job_kit; then submit the t tbar one-loop fine-tunes and
+      controls of the ft wave (launch.py submit --wave ft --only pre_ttloop, site pick, --time 00:45:00)'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -58160,6 +58163,11 @@ entries:
       if:
       - 'parents clean: the wave goes whole'
       - 'a parent fails its curve test: its fine-tunes still run, listed apart'
+    4:
+      feeds: 'which target preprocessing we adopt for good (D624): the KIT bulk, strata and t tbar loop reads of every arm'
+      if:
+      - 'all 42 clean: submit the t tbar one-loop ft/scratch (32 runs)'
+      - 'some broke: read each log, fix, rerun with --suffix, then submit'
   owner:
     agent: a24921a73e7279698
     state: working
