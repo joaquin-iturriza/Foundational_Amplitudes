@@ -60011,6 +60011,16 @@ entries:
       <= 0 (1,690,243 of 5,343,400 events; 34 pools wholly <= 0); MadLoop''s own c0 is negative there (mu_R^2 = s). Every
       one-loop target of this test (A0-A6, L1, L3, the Born ratio) must take a signed one-loop target (signedlog or sign+magnitude),
       and the reused one-loop references trained on shifted pools are not comparable; fix the design before submission.'
+  - at: '2026-11-29T09:50:07+00:00'
+    text: '2026-11-29 signed one-loop revision, design PASS (09:48 design, same reviewer after one FIX): every catalog-cell
+      and H5 run takes training.sign_head (sign + magnitude; signedlog refused by input_asym_factor) and runs in memory (data_mmap.py
+      935 refuses the sign head; host memory and load time from the cell''s own smoke); the KIT t tbar one-loop file stays
+      on log (collaborators'' file, positive, not rewritten by unshift_pools); catalog H2/H2.5/H5 bars from a new seed-44
+      twin of the catalog A1 control (old twins trained on shifted pools); A6 on loops = V/B fine-tuned from the A6 parent
+      with every asymptotic term off (branch asym-vob 6c788ceb3, awaiting repo review); score.py @f8174fa1f keeps abslog-floor
+      events (lnmed_all) and reports wrong-sign share. Cost 288 new runs, 224 GPU-h, ~9 h wall at 37 GPUs (cost_model.py @f8174fa1f
+      ''SIGNED one-loop revision''), within D648 (221 + 62). The batch waits only on critical_batch''s protocol (D623) and
+      the asym-vob merge.'
   step_waits:
     '2': critical_batch's finalized protocol (D623), then the design's re-review with the smokes' measured times
   handoff:
