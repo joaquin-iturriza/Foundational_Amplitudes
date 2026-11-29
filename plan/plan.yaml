@@ -60914,6 +60914,75 @@ entries:
       the largest tree and one-loop test split here is 1e4, Z+4g''s 1e6 left out; 2e5 Z+4g subsample <- median standard error
       ~0.3%, below the measured 1.005-1.40 seed spread; reproduction tolerance 1.2x <- transfer_relmeasure''s measured spread
       of 108 re-scorings (98 within 1.2x), here every run within 0.9%, another model 255x off'
+  - at: '2026-11-29T05:09:55+00:00'
+    question: 'Step 1 (CPU re-read of runs already made, no training): is the fine-tune''s lost edge over scratch an artefact
+      of reading MSE(ln|M|^2)? Every fine-tune-against-scratch cell re-read in median |ln(pred/true)| (D636; Joaquin 2026-11-28:
+      median |Delta| is asymmetric), with median |Delta| (D627) and MSE beside, on all test events and per region: pretrain_data_saving
+      stage 2 (96 runs = 48 pairs, 6 targets, D=10..1e5), finetune_mechanism''s restart test (21 runs: six restart arms and
+      scratch, b b~ -> Z Z at D=100, 316, 3162) and q q~ -> Z+4g at 1e4 events (24 runs: 4 arms x 2 batches x 3 seeds).'
+    prior: 'sec:datasaving (fig:datasaving_LD, MSE): the fine-tune''s gain over scratch fades with D and reverses on several
+      targets at large D; par:ftm_restart_test (restart arms against scratch on b b~ -> Z Z, MSE); par:ftm_zng4g (the Z+4g
+      fine-tune ends above scratch in MSE: these 24 runs); par:ladder_nlo_hists (D598: MSE dominated by the Z pole, Spearman
+      0.62/0.77 with median |Delta| on one-loop probes); transfer_relmeasure (sec:ladder re-read in median |ln|: band S =
+      max(seed spread, search-to-search ratio), majority rule; its ladder/star cells are not repeated here); the q q~ -> Z+ng
+      uncertainty benchmark (results.tex ''Against the q q~ -> Z+ng uncertainty benchmark'', D477-D480: at 5e5 training events
+      the fine-tune''s median |Delta| is below scratch at every n, 4.8e-5 vs 1.0e-4 on Z+g, 1.6e-2 vs 2.1e-2 on Z+4g, while
+      MSE is not on Z+g; one seed, runs failing the curve test) and fig:zng_d507 (median |Delta| of the Z+4g scratch cells
+      at 1e4: muon b128 0.047, b2048 0.141, seed spread 1.18), which are this re-read''s scratch arm. New here: the 1e4-event
+      Z+4g fine-tune arms in median |ln| with three seeds and a band, every data-saving and restart cell in median |ln| with
+      a noise band, per-region reads. analysis/data_saving/data/nullparent_readout.json (ee->tt one loop D=3162 2x2) belongs
+      to step 2.'
+    measure: 'Per run, at its best checkpoint, from the sigma stage''s saved test predictions (HETEROSC: mu frozen at the
+      best checkpoint, D276): median |r|, r = ln(pred/true), median |Delta|, mean r^2 on the test events (Z+4g: a fixed 2e5
+      of 1e6); per region: the 10% largest true |M|^2, the 50% smallest, of the others the 10% smallest y_min = min over every
+      pair of legs of |s_ij|/s_hat (2->2: t and u included), and the rest; delta plots (log10|r| per event) at D=1e4, true
+      against predicted sqrt(s_hat) with ratio panels at D=1e3. Per cell G = m_scratch / m_fine-tune (above 1: the fine-tune
+      better). Code analysis/ft_edge/{cells,reread,readout}.py at abda23fa7 and later.'
+    check: 'Coverage: all 96 data-saving runs read (the 7 earlier gaps and mis-reads were cells.py pointing at a requeued
+      trial''s failed first attempt, trial_<hp>, instead of the run that scored it, trial_<hp>_r<n>: fixed 950b9bccc), 21
+      of 21 restart runs, 22 of 24 Z+4g runs (fine-tuned batch 2048 seed 42 and scratch batch 128 seed 42: models/ empty,
+      no predictions, cannot be re-read; each arm keeps 2 seeds; fig:zng_d507 gives the latter''s median |Delta| 0.047). Reproduction,
+      every set: each re-read against the number its study recorded (cells.json ''recorded'', whole split): data-saving test
+      MSE(ln) to 4e-13, restart best validation MSE(ln) (restart_test.json) to 0.7%, Z+4g best standardised validation MSE
+      (zng4g_*_raw.json, d507_v2.json) and the D507 test MSE and median |Delta| to 0.9%; 0 runs off. Regions: y_min known
+      for >99% of events on every target (b b~ -> Z Z tree 99.94-100%, the rest 100%) and the restart test (pp13v4 forward
+      pool matched); the one-loop t t~ and b b~ Z Z pools were rewritten after these runs trained (tools/unshift_pools.py:
+      stored - C_F(3 ln(s/m^2)+5) x Born), so their events are matched as a linear fit of the saved truth on the stored column
+      over its Born, 1 and ln s (reread.py at abda23fa7): all 30 such cells match 5000 of 5000 test events with misfit <=
+      3.5e-7 (CONST_TOL 1e-5) and the fitted ln s coefficient 4.0000 = 3 C_F, the removed shift; self-check on synthetic shifted
+      data: misfit 1e-14, without ln s 0.11. The measure moves differently from MSE on these data: MSE and median |ln| put
+      the fine-tune on opposite sides of scratch on 17 of 48 pairs (e+e- -> u u~ D>=1000: MSE 3-78x in the fine-tune''s favour,
+      median 0.44-1.31).'
+    fixed: The runs, their best checkpoints, their test events and the data they trained on; nothing is trained.
+    control: Each fine-tune cell against the scratch cell of the same target and D (each study's recorded pairing); restart
+      arms against WSD scratch at the same D; Z+4g arms against scratch S at the same batch.
+    seeds: 'As recorded, none added: one search best per cell (data-saving, restart); seeds 42-44 (Z+4g, 2 where a model is
+      gone).'
+    outcome: 'Cell: gain if G > S, loss if G < 1/S, within otherwise. Data-saving and restart: S(D) = max(s_seed, s_search)
+      at D_k = 10^(k/2) from transfer_relmeasure''s same-measure reads (relmeasure_cells.json): s_seed the median over its
+      probes of the fresh-seed max/min, s_search its two e+e- -> nu nu~ search bests'' ratio; D above 1e4 takes 1e4''s (assumed);
+      the targets and the fine-tune arm assumed to share those spreads (not measured). Z+4g: G on geometric seed means, S
+      = max(the two arms'' seed max/min, s_search at 1e4). Per target and D range (D<=316, D>=1000): edge kept if most cells
+      gain and none loses, lost if most lose and none gains, inconclusive otherwise; the same rule on MSE beside it. Answer:
+      an MSE artefact on a target/range where median |ln| reads kept while MSE does not; real where MSE reads lost or inconclusive
+      and median |ln| does too (reverse flips, MSE kept and median not, listed as such). Read at 8188dae07 (regions on every
+      target), D>=1000, median |ln|: lost on e+e- -> t t~ one loop (4 of 4 loss) and b b~ -> Z Z (2 loss, 1 within), inconclusive
+      on the other four, kept on none; MSE kept on e+e- -> u u~ tree and one loop (reverse flip), lost on both t t~ targets.
+      Z+4g: the fine-tune loses at both batches (G 0.82, 0.49). Branches: kept on every target at large D -> report, stop,
+      no step 2; lost or inconclusive anywhere -> step 2 (trajectory study, analysis/ft_edge/step2_design.sh) on b b~ -> Z
+      Z tree and e+e- -> t t~ one loop (the two targets read lost), the inconclusive targets reported per cell. No question
+      to Joaquin: no verdict of ''lost'' hinges on the band''s assumption alone (the lost targets lose beyond S on most cells).'
+    sources: 'S <- transfer_relmeasure''s measured seed spread and search-to-search spread in the same measure (relmeasure_cells.json,
+      sec:ladder); Z+4g S <- its own measured seed spreads (readout.json zng4g_seed_spread 1.005-1.40); majority rule <- transfer_relmeasure''s
+      rule for D627''s ''conclusive ... beyond the seed spread''; 10% largest |M|^2 <- D598''s split (par:ladder_nlo_hists),
+      regions per D613/D614; 10% smallest y_min <- D598''s share for the other tail, D613/D614 regions; 50% <- the median
+      split of |M|^2, regions per D613/D614; D split 316/1000 <- the D413 grid''s log10 midpoint; YCOVER 99% <- measured match
+      share 0.9994-1.0 on every tree target, each region loses <1%; TOL 1e-6 <- 16x the measured float32 resolution 6e-8 of
+      the saved truth; CONST_TOL 1e-5 <- the measured misfit of a true match 5e-8 to 6e-8, of a wrong pool 1.0; MIN_SHARE
+      0.5 <- measured: a real value match covers 0.999-1.0 of events, chance hits ~1e-3, the midpoint; MOM_MAX 2e4 <- measured:
+      the largest tree and one-loop test split here is 1e4, Z+4g''s 1e6 left out; 2e5 Z+4g subsample <- median standard error
+      ~0.3%, below the measured 1.005-1.40 seed spread; reproduction tolerance 1.2x <- transfer_relmeasure''s measured spread
+      of 108 re-scorings (98 within 1.2x), here every run within 0.9%, another model 255x off'
   handoff:
     state: 'Step 1 has been re-read with every gap closed except two: analysis/ft_edge/{cells,reread,readout}.py at 5acf92073,
       readout.json. Data-saving reads 96 of 96 runs. The 7 earlier gaps and mis-reads came from cells.py taking a requeued
