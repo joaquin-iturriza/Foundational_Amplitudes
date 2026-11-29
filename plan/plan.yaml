@@ -53404,6 +53404,7 @@ entries:
       one run per batch, pilot, hp1333: no seed repeat of a scan trial), HETEROSC, the same preprocessing as the scan.'
   step_waits:
     '4': step 6 readout (pilot seed check)
+    '6': 'owner''s revision of the step 6 design after the design-reviewer''s FIX (2026-11-29): resume the owner'
   targets:
   - batch: noise_smoke
     wall_h: 0.4
