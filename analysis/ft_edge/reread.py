@@ -28,7 +28,7 @@ from analysis.common.readers import split_pool  # noqa: E402
 N_MAX = 200000
 TOL = 1e-6        # source: the saved truth is float32 (relative resolution 2^-24 ~ 6e-8); 1e-6 is 16x that, still far
                   # below the spacing of distinct |M|^2 values in a 1e4-row pool (chance nearest-value matches are ~1e-3 per event in a 1e4-row pool: negligible for the regions)
-CONST_TOL = 1e-5  # a derived target is a constant multiple of the pool column: float32 truth over float64 column varies
+CONST_TOL = 1e-5  # a derived target is a linear function of the pool column (largest relative misfit): float32 truth over float64 column varies
                   # by < 2 x 6e-8 (seen: e+e- -> t t~ one loop col/born ratio constant to 5e-8); 1e-5 leaves room
 MIN_SHARE = 0.5   # source: a real match covers every event (seen 0.999-1.0); a derived target gives chance hits only
                   # (seen: 1 of 5000), so any share between separates them; 0.5 is the midpoint
@@ -120,14 +120,25 @@ def one(rd, split):
             if a.ndim != 2 or (a.shape[1] - 1) % 5 or a.shape[0] <= row.max():
                 continue
             rows = np.asarray(a[row])
+            col = rows[:, -1].astype(np.float64)
             born = c[:-len(".npy")] + ".born.npy"
-            for how, v in (("col", rows[:, -1]),) + ((("col/born", rows[:, -1] / np.load(born)[row]),)
-                                                     if os.path.exists(born) else ()):
-                q = t / v
-                if np.all(np.isfinite(q)) and q.min() > 0 and q.max() / q.min() - 1 < CONST_TOL:
+            B = np.load(born)[row].astype(np.float64) if os.path.exists(born) else None
+            one_ = np.ones_like(col)
+            # the saved truth as a linear function of the stored column: a constant multiple of |M|^2 or of |M|^2/Born,
+            # plus a multiple of the Born (of 1 for the ratio) where the pool's finite part was rewritten after the run
+            # trained (the one-loop unshift of plan entry ladder_data_check: stored - delta * Born)
+            fits = [("col", [col])] + ([("col, born", [col, B]), ("col/born", [col / B]), ("col/born, 1", [col / B, one_])]
+                                       if B is not None else [])
+            for how, cols in fits:
+                X = np.stack(cols, 1)
+                if not np.all(np.isfinite(X)):
+                    continue
+                coef = np.linalg.lstsq(X, t, rcond=None)[0]
+                dev = np.abs(X @ coef / t - 1)
+                if dev.max() < CONST_TOL:
                     x, y, nf = features(rows)
                     sq[:], ym[:], hit[:] = x, y, True
-                    rec["pools"] = [[c, int(len(t)), how, float(np.median(q))]]
+                    rec["pools"] = [[c, int(len(t)), how, [float(k) for k in coef], float(dev.max())]]
                     rec["n_final"] = int(nf)
                     if len(t) <= MOM_MAX:
                         mom[rows.shape[1]] = rows[:, :-1].astype(np.float32)
