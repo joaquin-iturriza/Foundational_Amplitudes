@@ -354,7 +354,11 @@ def read3(pt, scan):
                 ok = [v for v in bc.values() if v]
                 row[str(L)] = {"ratio_by_seed": bc, "seed_spread": max(ok) / min(ok) if len(ok) > 1 else None}
             out["/".join(map(str, bs))] = row
-    out["_per_batch"] = per_batch3(pt)
+    pb = out["_per_batch"] = per_batch3(pt)
+    for key, row in out.items():   # each subset's GPU-h per seed: as run, and under the stop rule
+        if key[0] != "_":
+            for c in ("gpu_h_as_run", "gpu_h_stop_rule"):
+                row[c] = {str(s): sum(pb[f"{s}|{b}"][c] for b in key.split("/")) for s in (42, *SEEDS_PRE)}
     return out
 
 
