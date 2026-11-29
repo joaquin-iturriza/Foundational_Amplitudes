@@ -179,6 +179,9 @@ def runs():
           sm("zng3_A3", "lxplus", ZNG_DS[0], "A", zng_keys("A3"), ZNG_LR, {"KIT_PARENT": ZNG_BASE}, ZNG_DS[1:3]),
           sm("zng3_A6", "lxplus", ZNG_DS[0], "A", zng_keys("A6"), ZNG_LR, {"KIT_PARENT": ZNG_BASE}, ZNG_DS[1:3]),
           sm("zng1_A2", "lxplus", ZNG_DS[0], "A", zng_keys("A2"), ZNG_LR, {"KIT_PARENT": ZNG_BASE})]
+    # a Z+ng fine-tune n<=3 -> 4 from a joint parent (the n<=3 A3 smoke's model: per-n standardization), D_ft 1e3, 49 steps
+    R.append(kit_run("smoke_zngft3_A3", "ccin2p3", ZNG_DS[3], 1000, 49, "A_ft", zng_keys("A3"), ZNG_LR, 0.3, "smoke",
+                     env={"KIT_PARENT": "runs/kit/kit_A_uq_zg_me2_n500000_t50_smoke_zng3_A3_r2_seed43"}))
     R += [cat_run(a, "smoke", smoke=True) for a in ["A0", "A1", "A3", "A4", "A5a", "A5b", "A6", "L1"]]
     # H5: V/B (A5c) fine-tuned from the A1 catalog smoke's model (the whole cell, the sign head), ~50 steps, every stage
     R.append(h5_run("smoke_h5_a5c", CAT_DIR + "a1_r2_smoke", 1000, "ft", VOB, smoke=True))
