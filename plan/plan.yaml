@@ -62928,6 +62928,14 @@ entries:
       a truncating open(''w''); a concurrent read there drops recipe_id from the pool identity, so the keyed Lorentz augmentation
       key and the momentum std differ by run. Fix: write_recipe writes the sidecar atomically (tmp + os.replace), blocked
       until the repo-reviewer clears its backlog (review launched); then the three rerun with --suffix _r2.'
+  - at: '2026-11-29T21:20:19+00:00'
+    text: '2026-11-29T22:20: submitted the 10 catalog parents on CC (FA-ccin2p3-50e1eecd a0, -2a6f1600 a1, -34374dd4 a3, -8f57124f
+      a4, -3eda0f72 a5a, -fbb6d9b7 a5b, -da147c8e a6, -9292cd75 l1, -6a8e95fd l3, -04c04aea a1 seed 44; launch.py @19c918ee4e,
+      --mem 128G --time 04:30:00, site pick: CC 10 jobs ~3.6 h); pre_tt_A1 rerun _r2 FA-lxplus-d894521f (first failed on a
+      sidecar FileExistsError, never rerun); 6 joint Z+ng scorer jobs on lxplus for the finished parents. Fixes: atomic .recipe.json
+      / .born.npy.json writes (ca5ec33a8), job_kit.sh Hydra logging off, L-GATr wrappers take process_ids (f1fa71cab; slim
+      smoke rerun _r3 FA-lxplus-be06d432), born_record.py skips pools without a sidecar (ee162051b). H5 smoke FA-ccin2p3-f3e1f978
+      failed: a v4 one-loop cache pool''s Born sidecar has no identity record; CC CPU check of all records running.'
   step_waits:
     '3': FA-ccin2p3-e00f3b03 FA-ccin2p3-da7cf20c FA-ccin2p3-81695103 FA-ccin2p3-ec1b9bea FA-ccin2p3-fdb79617 FA-ccin2p3-11c5b408
       FA-ccin2p3-361a28ad FA-ccin2p3-02e1a9e6 FA-ccin2p3-6ed292e0 FA-ccin2p3-70a173a5 FA-ccin2p3-e0315fa5 FA-ccin2p3-8a719907
