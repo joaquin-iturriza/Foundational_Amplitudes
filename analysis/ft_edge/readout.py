@@ -82,8 +82,38 @@ ARM = {"ft": ("fine-tuned", "vermillion", "o"), "scr": ("from scratch", "blue", 
 # share so the two tails weigh alike; 50%: the median split of |M|^2 (below and above the median event).
 TOP, SING, LOW = 0.1, 0.1, 0.5
 YCOVER = 0.99     # y_min used only where known for >99% of events, so a region drops <1% (each unmatched event listed)
-REBUILD_TOL = 0.01  # source: the 89 sigma-stage re-reads reproduce the recorded MSE to 7e-8; the one eval_delta rebuild that is off is off
-                    # 255x; 1% separates the two by orders of magnitude either side
+REBUILD_TOL = 0.01  # source: a re-read of the run's own saved predictions reproduces its recorded number to float precision
+                    # (seen: < 3e-7), a re-read of another model (the failed first attempt of a requeued trial, seen
+                    # 255x off) by orders of magnitude; 1% sits between the two
+# The noise band of a fine-tune / scratch ratio of median |ln| (design of plan entry ft_edge, as transfer_relmeasure):
+# S = max(s_seed, s_search) at D_k = 10^(k/2), from transfer_relmeasure's same-measure reads: s_seed the median over its
+# probes of the fresh-seed max/min at fixed HPs, s_search the ratio of its two independent e+e- -> nu nu~ search bests.
+# Assumed: these targets share those probes' spreads (not measured here), D above 10^4 shares D = 10^4's, the fine-tune
+# arm shares scratch's.
+RELM = os.path.join(ROOT, "analysis/transfer/relmeasure_cells.json")
+
+
+def band(D):
+    rel = json.load(open(RELM))
+    k = min(int(round(2 * np.log10(D))), max(int(x[1:]) for x in rel["search_spread"]))
+    pooled = [v for key, v in rel["seed_spread"].items() if key.endswith(f" d{k}")]
+    return float(max(np.median(pooled), rel["search_spread"][f"d{k}"]))
+
+
+def cls(G, S):
+    """G = scratch / fine-tune of a measure (above 1: the fine-tune better), S its band."""
+    return "gain" if G > S else "loss" if G < 1 / S else "within"
+
+
+def majority(cl):
+    """transfer_relmeasure's rule (D627's 'conclusive ... beyond the seed spread'): kept if most cells gain and none
+    loses, lost if most lose and none gains, else inconclusive."""
+    n = len(cl)
+    if n and cl.count("gain") > n / 2 and "loss" not in cl:
+        return "kept"
+    if n and cl.count("loss") > n / 2 and "gain" not in cl:
+        return "lost"
+    return "inconclusive"
 
 
 def regions(lnt, r, ymin):
@@ -128,11 +158,53 @@ def summary(T):
             for reg in REG:
                 rr = [pairs[D]["ft"][reg]["med_r"] / pairs[D]["scr"][reg]["med_r"] for D in Ds if reg in pairs[D]["ft"]]
                 o[lab][reg] = {"gmean": float(np.exp(np.mean(np.log(rr)))) if rr else None, "ft_worse": int(sum(x > 1 for x in rr))}
+        for lab, sel in (("small_D", lambda D: D <= 316.3), ("large_D", lambda D: D >= 999)):
+            for m in ("med_r", "mse"):
+                cl = {D: cls(pairs[D]["scr"]["all"][m] / pairs[D]["ft"]["all"][m], band(D)) for D in sorted(pairs) if sel(D)}
+                o[lab][m]["class"] = [cl[D] for D in sorted(cl)]
+                o[lab][m]["verdict"] = majority(list(cl.values()))
+            o[lab]["band"] = [band(D) for D in o[lab]["D"]]
         flips = [D for D in pairs if (pairs[D]["ft"]["all"]["mse"] > pairs[D]["scr"]["all"]["mse"])
                  != (pairs[D]["ft"]["all"]["med_r"] > pairs[D]["scr"]["all"]["med_r"])]
         o["mse_vs_med_r_disagree"] = sorted(flips)
         o["n_pairs"] = len(pairs)
         out[tg] = o
+    return out
+
+
+def restart_read(cells):
+    """Each restart arm against WSD scratch (S) at each D in median |ln|, with the band, and its majority over D."""
+    by = {}
+    for t, v in cells.items():
+        _, _, D, arm, _ = t.split("|")
+        by.setdefault(arm, {})[float(D)] = v["all"]["med_r"]
+    out = {}
+    for arm, x in by.items():
+        if arm == "S":
+            continue
+        rows = [{"D": D, "G": by["S"][D] / x[D], "band": band(D), "class": cls(by["S"][D] / x[D], band(D))}
+                for D in sorted(x) if D in by["S"]]
+        out[arm] = {"cells": rows, "verdict": majority([r["class"] for r in rows])}
+    return out
+
+
+def zng4g_read(cells):
+    """Per batch, each arm against scratch S: G = geometric mean over S's seeds / over the arm's, band the larger of
+    the two arms' seed max/min and the search-to-search ratio at D = 10^4."""
+    by = {}
+    for t, v in cells.items():
+        by.setdefault(t.split("|")[3], []).append(v["all"]["med_r"])
+    g = lambda x: float(np.exp(np.mean(np.log(x))))
+    sp = lambda x: max(x) / min(x)
+    out = {}
+    for b in ("2048", "128"):
+        S = by.get(f"S_b{b}")
+        for arm in ("F", "Fn", "Sf"):
+            x = by.get(f"{arm}_b{b}")
+            if not (S and x):
+                continue
+            Sb = max(sp(S), sp(x), band(1e4))
+            out[f"{arm}_b{b}"] = {"G": g(S) / g(x), "band": Sb, "class": cls(g(S) / g(x), Sb), "n_seeds": [len(x), len(S)]}
     return out
 
 
@@ -164,6 +236,8 @@ def fig_dsave(T, ps):
                     ax.plot(x, [byD[D]["ft"]["all"][m] / byD[D]["scr"]["all"][m] for D in x], marker=mk,
                             color=getattr(ps.C, col), label=lab)
                 ax.axhline(1, color="k", ls=":", label="equal error")
+                S = np.array([band(D) for D in x])
+                ax.fill_between(x, 1 / S, S, color="0.85", lw=0, zorder=0, label="noise band")
                 lo, hi = ax.get_ylim()
                 ax.set_ylim(min(lo, 0.5), max(hi, 2))   # the equal-error line always in the frame
                 ax.set_ylabel("fine-tuned / from scratch")
@@ -292,32 +366,47 @@ if __name__ == "__main__":
         meta, runs = load(s)
         out[s] = {"missing": {t: m["missing"] for t, m in meta.items() if m["missing"]},
                   "cells": {t: regions(v["lnt"], v["r"], v.get("ymin")) for t, v in runs.items()}}
-    # every re-read checked against the MSE the cell recorded (test split, stage2_readout.json): a rebuild that
-    # disagrees by more than 1% scores another model than the run's and is listed apart, never used
-    rec = {(c["target"], round(c["D"]), c["arm"]): c["test_ln"]
-           for c in json.load(open(os.path.join(ROOT, "analysis/data_saving/data/stage2_readout.json")))["cells"]}
-    off = {}
-    for t in list(out["dsave"]["cells"]):
-        _, tg, D, arm, _ = t.split("|")
-        m, r0 = out["dsave"]["cells"][t]["all"]["mse"], rec[(tg, round(float(D)), arm)]
-        if abs(m / r0 - 1) > REBUILD_TOL:
-            off[t] = {"mse_reread": m, "mse_recorded": r0}
-            del out["dsave"]["cells"][t]
-    out["dsave"]["rebuild_off"] = off
+    # every re-read checked against the number its study recorded for the run (cells.json `recorded`, on the whole
+    # split): a re-read off by more than REBUILD_TOL scores another model than the run's and is listed apart, never used
+    rec = {f"{c['set']}|{c['target']}|{c['D']:g}|{c['arm']}|s{c['seed']}": c["recorded"]
+           for c in json.load(open(os.path.join(DATA, "cells.json")))}
+    for s in ("dsave", "restart", "zng4g"):
+        meta, _ = load(s)
+        off, worst = {}, 0.0
+        for t in list(out[s]["cells"]):
+            for key, r0 in rec[t].items():
+                sp, q = key.split("_", 1)
+                q = {"mse_ln": "mse_ln", "mse_std": "mse_std", "med_delta": "med_delta"}[q]
+                m = meta[t][sp]["full"][q]
+                worst = max(worst, abs(m / r0 - 1))
+                if abs(m / r0 - 1) > REBUILD_TOL:
+                    off.setdefault(t, {})[key] = {"reread": m, "recorded": r0}
+        for t in off:
+            out[s]["cells"].pop(t, None)
+        out[s]["rebuild_off"] = off
+        out[s]["check_worst_rel"] = worst
     T = dsave_table(out["dsave"]["cells"])
     out["summary"] = summary(T)
     out["zng4g_seed_spread"] = seed_spread(out["zng4g"]["cells"])
+    out["restart_read"] = restart_read(out["restart"]["cells"])
+    out["zng4g_read"] = zng4g_read(out["zng4g"]["cells"])
     json.dump(out, open(os.path.join(DATA, "readout.json"), "w"), indent=1)
     for s, o in out.items():
         if "cells" in o:
             print(s, len(o["cells"]), "read,", len(o["missing"]), "missing:", sorted(o["missing"]))
     print(json.dumps(out["summary"], indent=0)[:3000])
     print(json.dumps(out["zng4g_seed_spread"]))
+    for s in ("dsave", "restart", "zng4g"):
+        print(s, "check: worst relative difference", out[s]["check_worst_rel"], "off:", out[s]["rebuild_off"])
+    for tg, o in out["summary"].items():
+        print(tg, {lab: (o[lab]["med_r"]["verdict"], o[lab]["med_r"]["class"], "MSE:", o[lab]["mse"]["verdict"])
+                   for lab in ("small_D", "large_D")})
+    print(json.dumps(out["restart_read"])); print(json.dumps(out["zng4g_read"]))
     if "--figs" in sys.argv:
         import plot_style as ps
         fig_dsave(T, ps)
         _, R = load("dsave")
-        R = {t: v for t, v in R.items() if t not in out["dsave"]["rebuild_off"]}
+        R = {t: v for t, v in R.items() if t in out["dsave"]["cells"]}
         for D in (1000.0, 10000.0):
             fig_delta(R, ps, D)
             fig_kin(R, ps, D)

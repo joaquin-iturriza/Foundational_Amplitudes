@@ -1,5 +1,7 @@
 """Plan ft_edge step 1: every fine-tune-against-scratch cell already run, as run directories on the sites, for the
-re-read in relative measures (reread.py). One row per run: set, target, D (training events), arm, seed, run_dir, site.
+re-read in relative measures (reread.py). One row per run: set, target, D (training events), arm, seed, run_dir, site, and
+the numbers its study recorded for it (`recorded`: test MSE(ln), the best standardised validation MSE, median |Delta|),
+which the re-read must reproduce (readout.py).
 
   dsave   pretrain_data_saving stage 2 (analysis/data_saving/data/stage2_readout.json): 6 targets x D = 10..1e5,
           fine-tune (ft) and scratch (scr), each cell its 8-trial search's best (best_hp)
@@ -34,7 +36,8 @@ def dsave():
               if r.get("mse_ln") is not None}
     for c in json.load(open(os.path.join(A, "data_saving/data/stage2_readout.json")))["cells"]:
         yield dict(set="dsave", target=c["target"], D=c["D"], arm=c["arm"], seed=42,
-                   run_dir=f"runs/{c['sweep']}/{scored[(c['sweep'], c['best_hp'])]}", site="ccin2p3")
+                   run_dir=f"runs/{c['sweep']}/{scored[(c['sweep'], c['best_hp'])]}", site="ccin2p3",
+                   recorded={"test_mse_ln": c["test_ln"]})
 
 
 def restart():
@@ -43,7 +46,7 @@ def restart():
         for arm, v in arms.items():
             if isinstance(v, dict) and v.get("best_run"):
                 yield dict(set="restart", target="bbx_zz", D=float(D), arm=arm, seed=42, run_dir=v["best_run"],
-                           site=site[v["best_run"]])
+                           site=site[v["best_run"]], recorded={"val_mse_std": v["best_val"]})
 
 
 def zng4g():
@@ -60,13 +63,17 @@ def zng4g():
             k = min((k for k in ts if int(k.split("|")[2][1:]) < 16), key=lambda k: ts[k]["val_loss"])
             hp = int(k.split("|")[3][2:]) if k.count("|") > 2 else raw[k]["hp"]
             d, site = rel(raw[k]["run_dir"]) if "run_dir" in raw[k] else (f"runs/{name}_b{b}/trial_{hp:04d}", raw[k]["site"])
-            yield dict(set="zng4g", target="zgggg", D=1e4, arm=f"{arm}_b{b}", seed=42, run_dir=d, site=site)
+            yield dict(set="zng4g", target="zgggg", D=1e4, arm=f"{arm}_b{b}", seed=42, run_dir=d, site=site,
+                       recorded={"val_mse_std": ts[k]["val_loss"]})
             for s in (43, 44):
                 yield dict(set="zng4g", target="zgggg", D=1e4, arm=f"{arm}_b{b}", seed=s,
-                           run_dir=f"runs/{name}_b{b}_s{s}", site="ccin2p3")
-        for s, d in ((s, v["run"]) for k, v in json.load(open(os.path.join(A, "zng_uq/data/d507_v2.json"))).items()
-                     if k.startswith(f"muon_b{b}|") for s in [int(k.split("|")[1])]):
-            yield dict(set="zng4g", target="zgggg", D=1e4, arm=f"S_b{b}", seed=s, run_dir=d, site="ccin2p3")
+                           run_dir=f"runs/{name}_b{b}_s{s}", site="ccin2p3",
+                           recorded={"val_mse_std": raw[f"{key}|{b}|s{s}"]["val_loss"]})
+        for s, v in ((int(k.split("|")[1]), v) for k, v in json.load(open(os.path.join(A, "zng_uq/data/d507_v2.json"))).items()
+                     if k.startswith(f"muon_b{b}|")):
+            yield dict(set="zng4g", target="zgggg", D=1e4, arm=f"S_b{b}", seed=s, run_dir=v["run"], site="ccin2p3",
+                       recorded={"test_mse_ln": v["test"]["mse_log"], "test_med_delta": v["test"]["median_abs_delta"]}
+                       if "test" in v else {"val_mse_std": min(v["val_mse"])})   # the best checkpoint: the curve's lowest
 
 
 if __name__ == "__main__":
