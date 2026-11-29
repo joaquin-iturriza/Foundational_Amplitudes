@@ -45687,7 +45687,7 @@ entries:
       unchanged. Figures figs/step30_level_{medabs,mse}_heldout_per_process.png, figs/step30_val_curves.png. Outcome LEVEL-ONLY;
       next attempt (step 31, eval-only CPU read of the fixed-constant level under re-sampling) designed, in design review.'
   step_waits:
-    '3': a fresh owner (hand-off written 2026-11-29 after step 32's gate fail)
+    '3': ccj_2b0279884af4 (CC CPU job 65104572; read by detached step33_read after 60 min)
   handoff:
     state: 'Step 32 ran and FAILED its gate (dead end recorded, next attempt added as a step): process-alone E_meas[log F]
       (analysis/llm_compare/logf_process.py @4225c4df6, repo-reviewer PASS after fixes a0970558f; CC CPU job ccj_156f6c109598
