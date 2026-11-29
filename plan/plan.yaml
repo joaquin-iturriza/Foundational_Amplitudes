@@ -21749,9 +21749,9 @@ entries:
       No run of step 3 is proposed again; the step stays stopped.
   owner:
     agent: a237615c421bbf029
-    state: stopped
+    state: working
     since: '2026-11-10T01:09:45+00:00'
-    state_at: '2026-11-10T01:30:23+00:00'
+    state_at: '2026-11-29T03:52:23.829000+00:00'
     context: 235521
     context_at: '2026-11-10T01:27:21+00:00'
   findings:
@@ -60320,10 +60320,10 @@ entries:
   dead_ends: []
   asks: []
   owner:
-    agent: a0f8c3602df46b6ba
-    state: closed
-    since: '2026-11-28T19:34:27+00:00'
-    state_at: '2026-11-28T20:20:41.280000+00:00'
+    agent: a5c7e2668a537fbf1
+    state: working
+    since: '2026-11-29T03:52:39.517000+00:00'
+    state_at: '2026-11-29T03:52:39.517000+00:00'
   step_why:
     1:
       feeds: 'whether the lost edge is an artefact of MSE(ln|M|^2): stop with the report, or design the trajectory study'
