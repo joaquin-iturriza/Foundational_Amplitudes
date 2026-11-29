@@ -52298,9 +52298,9 @@ entries:
       critical-batch protocol first'
   owner:
     agent: a99255e5ff856491c
-    state: working
+    state: stopped
     since: '2026-11-29T08:16:41.568000+00:00'
-    state_at: '2026-11-29T08:16:41.568000+00:00'
+    state_at: '2026-11-29T08:40:31+00:00'
   designs:
   - at: '2026-11-24T00:44:54+00:00'
     question: 'Step 1 of critical_batch (D532): what is the gradient noise scale B_simple = tr(Sigma)/|G|^2 (McCandlish et
