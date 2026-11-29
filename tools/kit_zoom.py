@@ -228,19 +228,37 @@ def collect(runs=None, out=OUT, marker="KITZOOM"):
 
 def spread():
     """per arm of SPREAD_RUNS: median |ln ratio| of each seed on the bulk core, the whole bulk and each family's deepest
-    bin (in its band), and max/min over the seeds"""
+    bin (in its band), and max/min over the seeds that count: a d539u arm's seed 42 is its search's chosen trial (the
+    lowest validation of 16, biased low) and is left out; a run that blew up (d539s.json/d539u.json blowups: validation
+    above 10x its best so far, D398) is listed apart with the evaluation where it first did, never in max/min"""
     if not os.path.exists(SPREAD_OUT):
         collect(SPREAD_RUNS, SPREAD_OUT)
     d = json.load(open(SPREAD_OUT))
+    fm = os.path.join(ROOT, "analysis/finetune_mechanism/data")
+    blown = {}
+    for tag in ("d539s", "d539u"):
+        j, raw = json.load(open(os.path.join(fm, f"{tag}.json"))), json.load(open(os.path.join(fm, f"{tag}_raw.json")))
+        for k in j.get("blowups", []):
+            c = np.array(raw[k]["val_mse_curve"], float)
+            blown[f"{tag}|{k}"] = int(np.argmax(c > 10 * np.minimum.accumulate(c)))   # first evaluation past 10x
     res = {}
     for p, o in d.items():
         for a in o["bulk"]:
+            tag, arm = a.split()
+            seeds = [42, 43, 44]
+            keep = [i for i, sd in enumerate(seeds) if not (tag == "d539u" and sd == 42)
+                    and f"{tag}|uug|1e5|{arm}|{sd}" not in blown]
+            apart = {sd: blown[f"{tag}|uug|1e5|{arm}|{sd}"] for sd in seeds if f"{tag}|uug|1e5|{arm}|{sd}" in blown}
             rows = {"core": [r["lnmed"] for r in o["core"]["arms"][a]], "bulk": [r["lnmed"] for r in o["bulk"][a]]}
             for f, F in o["fams"].items():
                 rows[f] = [r["lnmed"][0] for r in F.get("band", F["all"])["arms"][a]]
-            res[f"{p}|{a}"] = {k: {"seeds": v, "max_over_min": float(max(v) / min(v))} for k, v in rows.items()}
+            res[f"{p}|{a}"] = {"counted_seeds": [seeds[i] for i in keep], "blown_up_at_eval": apart,
+                               **{k: {"seeds": v, "max_over_min": float(max(v[i] for i in keep) / min(v[i] for i in keep))
+                                      if len(keep) > 1 else None} for k, v in rows.items()}}
     for k, v in res.items():
-        print(k, " ".join(f"{r}={x['max_over_min']:.2f}" for r, x in v.items()))
+        print(k, "seeds", v["counted_seeds"], "blown up (seed: eval)", v["blown_up_at_eval"],
+              " ".join(f"{r}={x['max_over_min']:.2f}" if x["max_over_min"] else f"{r}=n/a"
+                       for r, x in v.items() if isinstance(x, dict) and "seeds" in x))
     print("SPREAD " + json.dumps(res))
 
 
