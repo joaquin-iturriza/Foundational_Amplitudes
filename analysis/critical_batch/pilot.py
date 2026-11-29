@@ -2,6 +2,7 @@
 
     python analysis/critical_batch/pilot.py submit <site> [--smoke] [--interactive] [--only pre|zng]   -> site submit, data/pilot_manifest.json
     python analysis/critical_batch/pilot.py collect [--smoke]  -> data/pilot_raw.json (every pilot result, on CC)
+    python analysis/critical_batch/pilot.py failed_logs        -> data/pilot_failed.json (curves of FAILED runs, from their logs)
     python analysis/critical_batch/pilot.py read               -> data/pilot_read.json
 
 Pretraining: the scan's hp1333 (the batch-16384 best; warmup equal in steps, so its warmup_frac is the batch's own)
@@ -159,8 +160,32 @@ def collect():
     print(f"wrote {RAW}: {len(raw)} results; diff keys seen: {sorted({d for r in raw.values() for d in r['diff']})}")
 
 
+VAL_RE = re.compile(r"^\[\S+ \S+ I\] Val loss \(combined\): \S+ \| val_loss_no_reg: (\S+)", re.M)   # scan_state's
+
+
+def failed_logs():
+    """The pretraining pilot runs that ended FAILED (registry) leave no result: each one's validation curve read from its
+    log (scan_state's rule for scan trials without a result; on a clean run the log curve is the result's to 7 digits),
+    where it diverged and how it ended -> data/pilot_failed.json"""
+    import sqlite3
+    db = sqlite3.connect(os.path.expanduser("~/.local/share/ccorch/runs.db"))
+    failed = {r for (r,) in db.execute("select id from runs where state = 'FAILED' and note like 'cbs_pilot pre|%'")}
+    out = {}
+    for run, j in json.load(open(MANIFEST)).items():
+        if run in failed and not j.get("smoke"):
+            txt = subprocess.run(["site", "logs", run, "-n", "100000"], capture_output=True, text=True, timeout=600).stdout
+            dv = re.search(r"non-finite-gradient steps \(patience \d+\) at step (\d+)", txt)
+            err = re.search(r"\[run_trial\] Trial FAILED: (.*)", txt)
+            out[run] = {"label": j["label"], "B": j["B"], "hp_idx": j["hp_idx"], "val_curve": [float(v) for v in VAL_RE.findall(txt)],
+                        "validate_every": 85, "diverged_at": int(dv.group(1)) if dv else None, "error": err and err.group(1)}
+            assert out[run]["val_curve"], f"{run}: no validation line in its log"
+    json.dump(out, open(os.path.join(HERE, "data", "pilot_failed.json"), "w"), indent=1)
+    print(f"wrote pilot_failed.json: {len(out)} runs")
+
+
 def pre_trials(raw):
-    """cbs_read's input {B: [trial]}: the scan's seed-42 hp1333 trial (relabelled 421333) and the pilot's seeds."""
+    """cbs_read's input {B: [trial]}: the scan's seed-42 hp1333 trial (relabelled 421333) and the pilot's seeds; a run
+    that left no result enters with its log curve (pilot_failed.json), as the scan's diverged trials do."""
     scan = json.load(open(os.path.join(HERE, "data", "cbs_trials.json")))
     tr = {str(b): [dict(t, hp_idx=420000 + int(t["hp_idx"])) for t in scan[str(b)] if int(t["hp_idx"]) in (1333, *HP3)]
           for b in BATCHES}
@@ -171,6 +196,17 @@ def pre_trials(raw):
             lr = HP1333 if int(h) % 10000 == 1333 else HP3[int(h) % 10000][0]
             tr[str(b)].append({"hp_idx": int(h), "lr": lr["training.lr"], "val_curve": r["val_curve"],
                                "validate_every": r["validate_every"]})
+    fp = os.path.join(HERE, "data", "pilot_failed.json")
+    for f in (json.load(open(fp)) if os.path.exists(fp) else {}).values():
+        h, b = f["hp_idx"], str(f["B"])
+        if r := [t for t in tr[b] if t["hp_idx"] == h]:
+            a = r[0]["val_curve"]   # the log prints 7 digits and, after a full horizon, one closing validation more
+            assert not a or (0 <= len(f["val_curve"]) - len(a) <= 1 and np.allclose(a, f["val_curve"][:len(a)], rtol=1e-5, atol=1e-6)), \
+                f"{f['label']}: result and log disagree"
+            continue
+        lr = HP1333 if h % 10000 == 1333 else HP3[h % 10000][0]
+        tr[b].append({"hp_idx": h, "lr": lr["training.lr"], "val_curve": f["val_curve"], "validate_every": f["validate_every"],
+                      "diverged_at": f["diverged_at"], "from_log": True})
     return tr
 
 
@@ -318,6 +354,36 @@ def read3(pt, scan):
                 ok = [v for v in bc.values() if v]
                 row[str(L)] = {"ratio_by_seed": bc, "seed_spread": max(ok) / min(ok) if len(ok) > 1 else None}
             out["/".join(map(str, bs))] = row
+    out["_per_batch"] = per_batch3(pt)
+    return out
+
+
+V100_S_PER_STEP = {2048: 0.654, 4096: 0.719, 8192: 0.820, 16384: 1.019, 32768: 1.89}   # the scan's medians (design 2026-11-29)
+
+
+def per_batch3(pt):
+    """Per seed and batch: each set's steps to every target, where its curve ends (validations x 85: its horizon, the
+    -2.30 stop or its blow-up), the winning set per target, and the GPU-h (steps x V100 s/step, an estimate: training
+    steps only) as run and under the stop rule (each set cut at the first -2.30 crossing among the 3 sets of its seed
+    and batch, rounded up to that validation)."""
+    from cbs_read import TARGETS
+    from run_trial import steps_to_target
+    out = {}
+    for s in (42, *SEEDS_PRE):
+        for b in BATCHES:
+            ts = {t["hp_idx"] % 10000: t for t in pt[str(b)] if t["hp_idx"] // 10000 == s}
+            if len(ts) < 3:
+                continue
+            S = {h: {str(L): steps_to_target(t, L) for L in TARGETS} for h, t in ts.items()}
+            ran = {h: min(len(t["val_curve"]) * t["validate_every"], T_PRE[b]) for h, t in ts.items()}
+            x = [v[str(TARGETS[-1])] for v in S.values() if v[str(TARGETS[-1])] is not None]
+            cut = int(np.ceil(min(x) / 85) * 85) if x else None
+            stop = {h: min(r, cut) if cut else r for h, r in ran.items()}
+            out[f"{s}|{b}"] = {"S": S, "steps_run": ran, "diverged_at": {h: t.get("diverged_at") for h, t in ts.items()},
+                               "winner": {str(L): min((h for h in S if S[h][str(L)] is not None), key=lambda h: S[h][str(L)], default=None)
+                                          for L in TARGETS},
+                               "gpu_h_as_run": sum(ran.values()) * V100_S_PER_STEP[b] / 3600,
+                               "gpu_h_stop_rule": sum(stop.values()) * V100_S_PER_STEP[b] / 3600}
     return out
 
 
@@ -344,22 +410,32 @@ def plot_zng():
     ps.save(fig, os.path.join(HERE, "figs", "pilot_zng"))
 
 
-def plot_pre():
-    """Per target: steps to the target against batch, one run per batch at hp1333 for each seed with its fit
-    S_min(1+B_crit/B), beside the tuned scan (each batch's best of 8 trials) and its fit."""
+def plot_pre(three=False):
+    """Per target: steps to the target against batch for each seed with its fit S_min(1+B_crit/B), beside the tuned scan
+    (each batch's best of 8 trials) and its fit. Step 6 (pilot_pre): one run per batch at hp1333. Step 7 (three,
+    pilot_pre3): at each batch the best of the 3 initial-design sets, the drawn fit asserted equal to read3's."""
     import plot_style as ps
     from cbs_read import fit_bcrit, TARGETS
-    f = json.load(open(OUT))["pretrain"]
+    rd = json.load(open(OUT))
     scan = json.load(open(os.path.join(HERE, "data", "cbs_readout.json")))
+    if three:
+        pb = rd["pretrain3"]["_per_batch"]
+        S_by = {str(L): {s: {str(b): min((v[str(L)] for v in pb[f"{s}|{b}"]["S"].values() if v[str(L)] is not None),
+                                         default=None) for b in BATCHES} for s in ("42", "43", "44")} for L in TARGETS}
+    else:
+        S_by = {str(L): rd["pretrain"][str(L)]["S_by_seed"] for L in TARGETS}
     fig, axs = ps.figure(ncols=2, nrows=2)
     cols = {"42": ps.C.blue, "43": ps.C.vermillion, "44": ps.C.green}
     panels = list(zip(TARGETS, (axs[0][0], axs[0][1], axs[1][0])))
     x = np.geomspace(BATCHES[0], BATCHES[-1], 100)
     for L, ax in panels:
-        for s, S in f[str(L)]["S_by_seed"].items():
+        for s, S in S_by[str(L)].items():
             pts = [(int(b), v) for b, v in S.items() if v is not None]
-            ax.plot(*zip(*pts), "o", color=cols[s], label=f"pilot, seed {s}")
+            ax.plot(*zip(*pts), "o", color=cols[s], label=f"best of 3 sets, seed {s}" if three else f"pilot, seed {s}")
             smin, bc = fit_bcrit(*zip(*pts))
+            if three:   # the drawn fit is the read's
+                want = rd["pretrain3"]["/".join(map(str, BATCHES))][str(L)]["ratio_by_seed"][s] * scan[str(L)]["B_crit"]
+                assert abs(bc / want - 1) < 1e-6, (L, s, bc, want)
             ax.plot(x, smin * (1 + bc / x), "-", color=cols[s])
         r = scan[str(L)]
         pts = [(b["B"], b["S"]) for b in r["batches"] if b.get("lr_edge") is False]
@@ -372,7 +448,7 @@ def plot_pre():
         ax.set_xlabel(r"batch size $B$")
         ax.set_ylabel(r"steps $S$ to $\mathcal{L}_{\rm val}$")
     ps.legend_cell(axs[1][1], [panels[0][1]])
-    ps.save(fig, os.path.join(HERE, "figs", "pilot_pre"))
+    ps.save(fig, os.path.join(HERE, "figs", "pilot_pre3" if three else "pilot_pre"))
 
 
 def selfcheck():
@@ -402,4 +478,4 @@ if __name__ == "__main__":
         only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
         submit(sys.argv[2], "--smoke" in sys.argv, only)
     else:
-        {"collect": collect, "read": read, "plot_zng": plot_zng, "plot_pre": plot_pre, "truncated": truncated, "selfcheck": selfcheck}[cmd]()
+        {"collect": collect, "failed_logs": failed_logs, "read": read, "plot_zng": plot_zng, "plot_pre": plot_pre, "plot_pre3": lambda: plot_pre(True), "truncated": truncated, "selfcheck": selfcheck}[cmd]()
