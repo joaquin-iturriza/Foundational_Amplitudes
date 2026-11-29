@@ -62939,8 +62939,7 @@ entries:
       FA-ccin2p3-3040d9a8 FA-lxplus-4e5dd049 FA-lxplus-ae43f718
     '2': FA-ccin2p3-f3e1f978
     '6': FA-lxplus-f1f019f2
-    '7': 'next owner: slim-f64 merged f4868daeb; sync lxplus and re-smoke smoke_slim3_A0 --suffix _r2 (then smoke_slimft3_A0,
-      scorer smoke, pre_slim3_A0 + pre_slimscr3_A0_d*)'
+    '7': FA-lxplus-3ab255e6
     '1': FA-ccin2p3-50e1eecd FA-ccin2p3-2a6f1600 FA-ccin2p3-34374dd4 FA-ccin2p3-8f57124f FA-ccin2p3-3eda0f72 FA-ccin2p3-fbb6d9b7
       FA-ccin2p3-da147c8e FA-ccin2p3-9292cd75 FA-ccin2p3-6a8e95fd FA-ccin2p3-04c04aea
   handoff:
