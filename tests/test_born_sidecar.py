@@ -104,6 +104,38 @@ def test_unshift_restores_madloop_finite_part(patched, tmp_path, pre):
     assert 0 < share < 1
 
 
+@pytest.mark.parametrize("passes", [True, False])
+def test_correct_holds_new_id_until_check(patched, tmp_path, monkeypatch, passes):
+    """tools/unshift_pools.correct writes the new recipe_id only when its re-evaluation check passes; a failed check
+    leaves the stored pool, its recipe.json and its Born identity as they were, the corrected file beside it."""
+    import json
+    import unshift_pools as U
+    import mg5_pipeline_final as mg
+    patched("ee_ttbar")
+    pool = str(tmp_path / "tt.npy")
+    NV.generate_virt_dataset("ee_ttbar", 400.0, 1000.0, 30, pool, seed=3)
+    r = {"process": "ee_ttbar_nlo", "n_events": 30}
+    r["recipe_id"] = mg.recipe_id(r)
+    json.dump(r, open(pool + ".recipe.json", "w"))
+    json.dump({"pool_identity": "old", "n_rows": 30}, open(NV.born_path(pool) + ".json", "w"))
+    before = U._sha(pool)
+    monkeypatch.setattr(U, "_sidecar_ok", lambda p: True)
+    monkeypatch.setattr(U, "_born_of", lambda *a, **k: {"n_evaluated": 200, "n_unusable": 0, "max_rel": 0.0,
+                                                         "n_rel_above_1e-6": 0 if passes else 1})
+    e = {"pool": pool, "virt_base": "ee_ttbar", "process": "ee_ttbar_nlo", "m": 172.5, "prefactor": False,
+         "alphas_mz": 0.118}
+    rec = U.correct(e, str(tmp_path))
+    side = json.load(open(pool + ".recipe.json"))
+    ident = json.load(open(NV.born_path(pool) + ".json"))["pool_identity"]
+    assert not os.path.exists(pool + ".shifted")
+    if passes:
+        assert rec["status"] == "corrected" and side["mass_shift"] == "none" and side["recipe_id"] == rec["recipe_id"]
+        assert U._sha(pool) != before and ident != "old"
+    else:
+        assert rec["status"] == "check_failed" and side == r and ident == "old"
+        assert U._sha(pool) == before and os.path.exists(pool + ".unshifted")
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
 

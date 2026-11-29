@@ -203,19 +203,49 @@ def correct(e, workdir):
     if isinstance(r.get("provenance"), dict):
         r["provenance"]["unshifted"] = {"by": "tools/unshift_pools.py", "m": m, "sha256_shifted": rec["sha_shifted"],
                                         "date": time.strftime("%Y-%m-%d")}
-    json.dump(r, open(side + ".tmp", "w"), indent=1)
-    os.replace(side + ".tmp", side)
-    json.dump({"pool_identity": pool_identity(pool), "n_rows": int(d.shape[0])}, open(born_path(pool) + ".json", "w"))
     rec["recipe_id"] = r["recipe_id"]
     c = _born_of(vb, pool, tag + ".check.npz", n=N_CHECK, pre=e["prefactor"], amz=e["alphas_mz"])
     rec["check"] = {k: c.get(k) for k in ("n_evaluated", "n_unusable", "max_rel", "n_rel_above_1e-6")}
     if c["n_unusable"] == 0 and c["n_rel_above_1e-6"] == 0:
+        # the new id and the Born sidecar's identity go in only after the check: a failed pool never carries them
+        json.dump(r, open(side + ".tmp", "w"), indent=1)
+        os.replace(side + ".tmp", side)
+        json.dump({"pool_identity": pool_identity(pool), "n_rows": int(d.shape[0])}, open(born_path(pool) + ".json", "w"))
         os.remove(orig)
         rec["status"] = "corrected"
     else:
-        rec["status"] = "check_failed"        # corrected pool kept beside its original (.shifted) for tracing
+        os.replace(pool, pool + ".unshifted")   # the corrected column kept for tracing; the stored pool back in place
+        os.replace(orig, pool)
+        rec["status"] = "check_failed"
     rec["wall_s"] = time.time() - rec.pop("t0")
     return rec
+
+
+def revert_failed(workdir):
+    """Pools left check_failed before correct() held the new id back until its check: the corrected file moved to
+    <pool>.unshifted, the stored original (.shifted) back in place, its recipe.json and Born identity restored."""
+    import mg5_pipeline_final as mg
+    from keyed_aug import pool_identity
+    from nlo_virtual_pipeline import born_path
+    for f in sorted(glob.glob(os.path.join(workdir, "manifest_*.jsonl"))):
+        for rec in (json.loads(l) for l in open(f) if l.startswith("{")):
+            pool = rec["pool"]
+            if rec.get("status") != "check_failed" or not os.path.exists(pool + ".shifted"):
+                continue
+            os.replace(pool, pool + ".unshifted")
+            os.replace(pool + ".shifted", pool)
+            assert _sha(pool) == rec["sha_shifted"], pool
+            side = pool + ".recipe.json"
+            r = json.load(open(side))
+            r.pop("mass_shift", None)
+            if isinstance(r.get("provenance"), dict):
+                r["provenance"].pop("unshifted", None)
+            r["recipe_id"] = mg.recipe_id(r)
+            json.dump(r, open(side + ".tmp", "w"), indent=1)
+            os.replace(side + ".tmp", side)
+            n = int(np.load(pool, mmap_mode="r").shape[0])
+            json.dump({"pool_identity": pool_identity(pool), "n_rows": n}, open(born_path(pool) + ".json", "w"))
+            print("UNSHIFT_REVERTED " + json.dumps({"pool": pool, "recipe_id": r["recipe_id"]}), flush=True)
 
 
 def run(part, of, workers, only=None):
@@ -259,6 +289,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("inventory")
+    sub.add_parser("revert-failed")
     r = sub.add_parser("run")
     r.add_argument("--part", type=int, default=0)
     r.add_argument("--of", type=int, default=1)
@@ -273,5 +304,7 @@ if __name__ == "__main__":
         print(f"UNSHIFT_INV {len(doc['pools'])} pools, {sum(not e['sidecar'] for e in doc['pools'])} without a matching "
               f"sidecar, {len(doc['caches'])} caches -> {out}", flush=True)
         print("UNSHIFT_INV_JSON " + json.dumps(doc), flush=True)
+    elif A.cmd == "revert-failed":
+        revert_failed(os.path.join(os.environ["SCRATCH"], "zz_unshift"))
     else:
         run(A.part, A.of, A.workers, A.only)

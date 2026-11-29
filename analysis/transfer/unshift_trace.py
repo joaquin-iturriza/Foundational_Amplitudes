@@ -64,7 +64,8 @@ def trace(rec, inv):
     t["n_ok"], t["n"] = int(ok.sum()), int(ok.size)
     if rec["status"] == "check_failed":
         # the check compares to the corrected column; scale the same difference by the shifted original instead
-        sh = np.load(rec["pool"] + ".shifted", mmap_mode="r")[z["idx"], -1]
+        f = rec["pool"] + ".shifted"   # gone once revert-failed put the stored original back at the pool's path
+        sh = np.load(f if os.path.exists(f) else rec["pool"], mmap_mode="r")[z["idx"], -1]
         relsh = np.abs(z["value"] - z["stored"]) / np.abs(sh)
         bad = np.where(ok & (rel > 1e-6))[0]
         t["bad_rows"] = [{"row": int(z["idx"][j]), "rel_corrected": float(rel[j]), "rel_to_shifted": float(relsh[j]),
