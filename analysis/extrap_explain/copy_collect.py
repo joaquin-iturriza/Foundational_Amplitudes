@@ -240,6 +240,13 @@ if __name__ == "__main__":
         import datagen
         import mg5_pipeline_final as mg
         out = sys.argv[2]; r = os.path.join(out, "recipes"); bad = 0
+        pool = {}
+        for c in CATS:   # only the N@H recipes this check reads (recipes() also builds every arm's 1153-process list: > 15 min)
+            for e in entries(c):
+                pool.setdefault(e["name"], (header(c), e))
+        for _, n in V4:
+            hd, e = pool[n]
+            put(os.path.join(r, n + "_at.yaml"), yaml.safe_dump({**hd, "processes": [no_train(at_entry(e))]}))
         for h, n in V4:
             spec = yaml.safe_load(open(os.path.join(r, n + "_at.yaml")))
             mg.register_recipe_processes(spec["processes"], default_sampling=spec.get("sampling"))
