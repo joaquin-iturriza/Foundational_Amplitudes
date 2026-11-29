@@ -62972,8 +62972,8 @@ entries:
       FA-ccin2p3-f6f24d19 FA-ccin2p3-912bb965 FA-ccin2p3-96c4b7f7 FA-ccin2p3-23e0954a FA-ccin2p3-c93701b0 FA-ccin2p3-397c2af8
       FA-ccin2p3-3040d9a8 FA-lxplus-4e5dd049 FA-lxplus-ae43f718
     '2': 'FA-ccin2p3-f73e4c85 (scripts/job_vob_born.sh: MadLoop Born sidecars + records for the val/test pools of v4_bg_bgg,
-      dd_add, ddx_aaa, ddx_ag, epem_ccxg _nlo, which H5''s A5c/A6 V/B reads; smoke_h5_a5c_r3 FA-ccin2p3-5c68cd00 failed on
-      the first); then smoke_h5_a5c_r4, then the 42 H5 runs on the catalog parents'' RUN_DONE'
+      dd_add, ddx_aaa, ddx_ag, epem_ccxg _nlo, which H5''s A5c/A6 V/B reads; the H5 smoke r3 failed on the first); then smoke_h5_a5c_r4,
+      then the 42 H5 runs on the catalog parents'' RUN_DONE'
     '6': FA-lxplus-830a8eb9 FA-lxplus-f03d4114 FA-lxplus-03283e43 FA-lxplus-64c97868 FA-lxplus-d95892b4 FA-lxplus-76367066
       FA-lxplus-2ad4dd07 (scorers of the 7 finished parents not yet scored, lxplus at site pick's allotment; the 14 running
       parents' scorers on their RUN_DONE)
