@@ -57095,7 +57095,9 @@ entries:
     start: '2026-11-29T01:06:32+00:00'
     at: '2026-11-29T01:06:32+00:00'
   step_waits:
-    '2': the notes-editor reviewer on the uncommitted par:ladder_relmeasure (docs/results.tex); commit after its pass
+    '2': the notes-editor re-check of par:ladder_relmeasure (same reviewer, fixes uncommitted in docs/results.tex at script
+      1279a6cdc); its remaining block is on par:ladder_data_check and par:loop_target_def (stale delta text), the ladder_data_check
+      owner's
     '3': the critical_batch entry's finalized protocol, which lifts the D623 GPU hold
   handoff:
     state: 'CPU Delta evals nearly complete. delta_data/relm_ccin2p3.npz (448 runs, collect 00:09 2026-11-29) read by transfer_relmeasure.py
