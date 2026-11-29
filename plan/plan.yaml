@@ -44411,12 +44411,10 @@ entries:
     withdrawn_at: '2026-11-29T02:39:19+00:00'
     withdrawn_why: D637 folded the Breit-Wigner factor into preproc_settle
   owner:
-    agent: a53c44f3254ebc2d1
-    state: closed
-    since: '2026-11-29T09:52:17+00:00'
-    state_at: '2026-11-29T10:57:21.815000+00:00'
-    context: 189711
-    context_at: '2026-11-29T10:55:38+00:00'
+    agent: af987f529c0369ac1
+    state: working
+    since: '2026-11-29T11:59:27.023000+00:00'
+    state_at: '2026-11-29T11:59:27.023000+00:00'
   findings:
   - at: '2026-11-22T03:12:02+00:00'
     text: 'Mapping of the LLM run''s conditions onto run.py (2026-11-22): same-process batches = training.per_process_accumulation=round_robin,
@@ -52586,12 +52584,10 @@ entries:
     withdrawn_why: 'Joaquin 2026-11-28: the 8192 vs 16384 wall-time comparison is not what he asks; D623 holds on a finalized
       critical-batch protocol first'
   owner:
-    agent: a99255e5ff856491c
-    state: closed
-    since: '2026-11-29T08:16:41.568000+00:00'
-    state_at: '2026-11-29T11:58:10+00:00'
-    context: 231008
-    context_at: '2026-11-29T11:57:29+00:00'
+    agent: a87f12fe037454611
+    state: working
+    since: '2026-11-29T11:59:26.901000+00:00'
+    state_at: '2026-11-29T11:59:26.901000+00:00'
   designs:
   - at: '2026-11-24T00:44:54+00:00'
     question: 'Step 1 of critical_batch (D532): what is the gradient noise scale B_simple = tr(Sigma)/|G|^2 (McCandlish et
