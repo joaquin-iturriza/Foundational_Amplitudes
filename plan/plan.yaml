@@ -54543,6 +54543,10 @@ entries:
       spread 1.56/1.72/1.38; cost with the stop rule 9.1/10.7/9.5 GPU-h (as run 18.4/13.3/13.6) against 53.1 for the tuned
       scan (steps x V100 s/step). hp353 wins one cell of 45 (16384 s43 at -2.30). Protocol''s pretraining branch: the 3-set
       scan at 2048/16384/32768 with the stop rule.'
+  - at: '2026-11-29T16:13:43+00:00'
+    text: 'Joaquin 2026-11-29 (''How is this cheap in any way?''): the 3-set pretraining scan (9 runs, 9-11 GPU-h with a stop
+      rule applied after the fact, 13-18 GPU-h run to the end) does not meet D623''s ''cheap''. The protocol is not final;
+      a cheaper pretraining method is still the open work.'
   handoff:
     state: 'Step 7 read and written (par:cbs_scan3 9825e84b2, notes-editor PASS and advanced): 5-batch 3-set test gave neither
       branch; the 2048/16384/32768 subset (outside the design, named from seed-42 data) passes at seeds 43/44; protocol rule
