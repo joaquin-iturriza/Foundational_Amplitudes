@@ -62933,8 +62933,7 @@ entries:
       FA-ccin2p3-eb2a77eb FA-ccin2p3-6ada314a FA-ccin2p3-e967f076 FA-ccin2p3-0481ed4f FA-ccin2p3-18878edf FA-ccin2p3-1374c941
       FA-ccin2p3-f6f24d19 FA-ccin2p3-912bb965 FA-ccin2p3-96c4b7f7 FA-ccin2p3-23e0954a FA-ccin2p3-c93701b0 FA-ccin2p3-397c2af8
       FA-ccin2p3-3040d9a8 FA-lxplus-4e5dd049 FA-lxplus-ae43f718
-    '2': 'next owner: A1 catalog smoke FA-ccin2p3-454112e3 COMPLETED, its model is ready: submit smoke_h5_a5c (launch.py submit
-      --wave smoke --only smoke_h5_a5c)'
+    '2': FA-ccin2p3-454112e3
     '6': FA-lxplus-f1f019f2
     '7': 'next owner: slim-f64 merged f4868daeb; sync lxplus and re-smoke smoke_slim3_A0 --suffix _r2 (then smoke_slimft3_A0,
       scorer smoke, pre_slim3_A0 + pre_slimscr3_A0_d*)'
