@@ -52264,9 +52264,9 @@ entries:
       critical-batch protocol first'
   owner:
     agent: a1fe982f337784e08
-    state: stopped
+    state: working
     since: '2026-11-28T21:35:59.667000+00:00'
-    state_at: '2026-11-29T00:50:29.746000+00:00'
+    state_at: '2026-11-29T03:48:15.640000+00:00'
     context: 193430
     context_at: '2026-11-29T00:58:22+00:00'
   designs:
@@ -60580,9 +60580,9 @@ entries:
       - 'it does not: the direction matters, reported with step 1'
   owner:
     agent: af7e0f73bc6949f88
-    state: working
+    state: stopped
     since: '2026-11-28T20:35:23.560000+00:00'
-    state_at: '2026-11-29T03:45:42.704000+00:00'
+    state_at: '2026-11-29T03:47:52.887000+00:00'
     context: 245511
     context_at: '2026-11-29T02:53:16+00:00'
   designs:
