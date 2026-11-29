@@ -57135,6 +57135,11 @@ entries:
       four ee_bb_nlo kinematic cells no longer matches it (|M|^2 differs) but matches the earlier copy in analysis/transfer/data/ladder_nlo_hists.npz
       to 8.5e-7, which relmeasure_kin.py now uses. A re-evaluation of any ee_bb_nlo run on CC now reads |M|^2 other than the
       one it trained on.'
+  - at: '2026-11-29T01:18:59+00:00'
+    text: 'Jean Zay''s earlier Delta evaluations ($SCRATCH/zz_delta, 325 directories) hold no preds files any more (checked
+      2026-11-29 for tp2_scr_ud_ud_d8 and tp3_scrh_uubar_Zggg_d8 and by count: 0 preds_test.npz); the Delta arrays survive
+      only in analysis/transfer/delta_data/jeanzay.npz, without pool_row, so kinematics of a JZ-only cell need a re-evaluation
+      (done on CC for the two scratch 10^4 cells, job 65086070).'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
