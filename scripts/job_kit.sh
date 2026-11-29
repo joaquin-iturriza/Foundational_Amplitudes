@@ -99,7 +99,9 @@ python run.py --config-path "$BASE" --config-name config run_dir="$OUT" run_name
     data.memmap=false training.dtype=float64 training.iterations="$T" training.heterosc_select=mu_mse \
     evaluation.train_subsample=2000 training.result_path="$OUT/result.json" seed=42 warm_start_idx=null training.increment_steps=null "${FT[@]}" "${ARGS[@]}"
 RC=$?
-if [ $RC -eq 0 ] && [ -z "$KIT_NO_SCORE" ]; then
+# a joint run (KIT_EXTRA_DS) is not scored here: tools/kit_predict.py rebuilds one process's run, and a joint run's
+# per-process reads (preproc_settle's Z+ng parents n<=k) are an eval-only pass of their own
+if [ $RC -eq 0 ] && [ -z "$KIT_NO_SCORE" ] && [ -z "${KIT_EXTRA_DS:-}" ]; then
     python tools/kit_predict.py "$OUT"
     RC=$?
 fi
