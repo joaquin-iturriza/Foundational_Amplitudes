@@ -53322,6 +53322,53 @@ entries:
       gap tested. Control: same arm and seed FA-ccin2p3-3e856594, only precond and curv_h differ; HETEROSC; the scan''s preprocessing.
       Searched docs/results.tex (noise scale, precondition, B_noise, Hessian, curvature, momentum-aware, Muon), the entry''s
       findings and dead ends, decisions D532/D560/D563/D623: no repeat.'
+  - at: '2026-11-29T00:46:09+00:00'
+    question: 'Step 6 (Joaquin 2026-11-28: ''you are not giving me a reliable, cheap way to get it when we need it, and the
+      only values you give me vary wildly''; D623 protocol): is a pilot batch scan of one run per batch at the setting''s
+      tuned hyperparameters (5 runs, no search per batch, against the scan''s 40) a reliable measure of the critical batch:
+      does its B_crit stay within a factor 2 of the tuned scan''s B_crit 2500/4420/6690 at val -1.66/-2.08/-2.30 across seeds?'
+    prior: 'par:cbs_scan: tuned scan, 8 DyHPO trials per batch at 2048-32768, B_crit 2500/4420/6690, trial bootstrap 16-84%
+      at -2.08 2060-5260 (cbs_read.py @bbc93ca72). par:cbs_update, sec:noisescale, par:cbs_precond (0999d2696): no in-run
+      estimator finds it (dead ends recorded). Existing-data read of the pilot (cbs_read.py --fixed-hp @571092000, data/cbs_fixed_hp.json):
+      the 3 hp sets run at all 5 batches at seed 42 give B_crit hp1333 (the 16384 best) 3060/5435/16016, hp1860 1087/1677/2425,
+      hp353 7375/5739/41212: at the tuned hp 1.22x/1.23x/2.40x the scan; seed spread of the pilot never measured. Z+4g fine-tune
+      (ft_bcrit.py ep50 --single @571092000): the 128-vs-2048 gain shows in single untuned runs (2048/128 val MSE median 4.53
+      Muon, 10.8 Adam, 1.53 Fn; 128 better in 74.5/100/87.5% of pairs). Searched docs/results.tex (critical batch, batch scan,
+      seed, fixed hyperparameter, pilot), the entry''s findings and dead ends, site decisions D532/D536/D560/D563/D623: no
+      seed repeat of any scan trial.'
+    measure: 'Per seed s in {43, 44}: hp1333 (lr 8.246561e-3, muon_weight_decay 0.01451547, reg 8.398127e-7, warmup_frac 0.089705,
+      eta_min 1.127397e-8, ema 0.968325) at batch 2048/4096/8192/16384/32768 (32768 as 2 accumulated micro-batches), the scan''s
+      sweep config otherwise (sweep_config_cbs_b<B>.yaml fixed_params: t_steps, stop_at_val_loss -2.30, validate every 85,
+      warmup equal in steps), launched as detached trials (sweep/trial_job.sh, run_trial --detached --hp-idx 1333 with those
+      hp values and seed=s). Read: cbs_read.py --fixed-hp on the 3 seeds (42 from the scan): S_B(L) = first validation step
+      at or below L, fit S = S_min(1 + B_crit/B); per seed and target the ratio pilot B_crit / scan B_crit; the seed spread
+      (max/min over the 3 seeds) per target.'
+    check: 'The measure moves with the tested change on existing data: across hp sets at seed 42 the pilot''s B_crit moves
+      2.3-6.2x (cbs_fixed_hp.json), and at the tuned hp it sits 1.22-2.40x from the scan, so a seed change of the same order
+      is visible against the factor-2 bar. Reader: cbs_read.py fixed_hp selfcheck OK (shared-hp selection, an unreached batch
+      left out of the fit).'
+    fixed: 'catalog_v4 base, DIM inputs, HETEROSC, MuonAdamW at hp1333 (values above), the scan''s per-batch configs sweep/sweep_config_cbs_b<B>.yaml
+      (batch, accumulation, eval batch 16384, t_steps, stop at -2.30, validate every 85), only seed differs from the scan''s
+      hp1333 trials. Smoke (D395): one ~50-step run of the seed-overridden detached trial at batch 2048 before the batch (a
+      config override not run end to end). Wall-time target per run from the scan config''s measured step model (steps x (0.12
+      s + 0.86 s x B/16384) + 5 s per validation + 0.2 h) at hp1333''s seed-42 step counts: 2048 34085 steps (never at -2.30,
+      runs its horizon) 2.9 h, 4096 6460 steps 0.91 h, 8192 3400 0.77 h, 16384 2720 0.99 h, 32768 1870 1.19 h: 6.8 h per seed,
+      13.5 GPU-h for the 10 runs, limit 3:27 as the scan''s. Budget inside D560/D532''s 100 GPU-h (D536) with the entry''s
+      earlier spend.'
+    control: The tuned scan's B_crit with its trial bootstrap (data/cbs_readout.json) as the reference; hp1333's own seed-42
+      trials of the scan (cbs_trials.json) as the third seed; the other two shared hp sets (1860, 353) at seed 42 as the read
+      of hp sensitivity.
+    seeds: '43 and 44 new, 42 from the scan: 3 seeds per batch.'
+    outcome: 'YES (protocol = the 5-run pilot at the setting''s tuned hp, cost 5 runs): pilot B_crit within a factor 2 of
+      the scan''s at -1.66 and -2.08 for all 3 seeds, and within 2x at -2.30 for 2 of 3; NO (protocol = the tuned scan, with
+      its cost): outside 2x at two targets for any seed, or seed spread above 2x at two targets; between: the pilot with its
+      measured seed spread stated, reported with its factor. -2.30 is read with a batch that never reaches it left out (as
+      in the scan).'
+    sources: 'factor 2 <- a measured spread: the tuned scan''s own trial bootstrap at -2.08, 2060-5260 around 4420, factor
+      about 2.1, in cbs_readout.json at eca9a22c6; -2.30 at 2 of 3 seeds <- a measured spread: the scan''s leave-one-batch-out
+      at -2.30 spans 5120-7830, the least determined target, and the seed-42 tuned-hp pilot is 2.40x off there; seed spread
+      bar 2x <- a measured spread: the same trial bootstrap factor 2.1; budget 13.5 GPU-h <- D536 (100 GPU-h for work D532
+      and D560 name)'
   step_waits: {}
   targets:
   - batch: noise_smoke
