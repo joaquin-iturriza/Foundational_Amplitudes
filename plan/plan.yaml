@@ -61461,3 +61461,9 @@ entries:
       (v4_qn) COMPLETED, every N@H read written (logs read). With all 1153 catalog_v4 _nlo val alpha_s sidecars back, the
       train reads went out unchanged at 1599c6681a: v4_trial1262 FA-ccin2p3-aa63a076, v4_pid 79097633, v4_qn ce7b69b5; collect
       FA-ccin2p3-ffbdc93a afterok on all three (step 1 waits on it).'
+  - at: '2026-11-29T05:31:42+00:00'
+    text: '2026-11-29: the three catalog_v4 training-process reads (aa63a076 v4_trial1262, 79097633 v4_pid, ce7b69b5 v4_qn)
+      failed in the build: AssertionError at preprocessing.py:100, non-finite target after the transform, pool not named;
+      collect ffbdc93a never started (cancelled). Fix ae9f93573: experiment.py names every pool with a non-finite target (count,
+      <=0 under log, alpha_s) before the assert. Resubmitted 81363b2b, ca9f20a1, 7d9f1e5d; collect 35cafaf5 afterok. If they
+      fail again the log names the bad pools (data to restore through ladder_data_check).'
