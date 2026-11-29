@@ -61679,3 +61679,9 @@ entries:
   - at: '2026-11-29T07:23:27+00:00'
     text: '2026-11-29: train reads resubmitted with the shifted target (data.reshift_mass_scheme, f44fad7af) at 169f231bee:
       v4_trial1262 FA-ccin2p3-66cc1a76, v4_pid cdcfc76f, v4_qn 44c2c99f; collect 72a3ddd9 afterok on all three.'
+  - at: '2026-11-29T08:55:34+00:00'
+    text: '2026-11-29: repo-reviewer risk fixed at 5b0642b8f: data.reshift_mass_scheme now decides per pool from the parent''s
+      training span (root config.yaml mtime to checkpoint mtime) against the pool''s provenance.unshifted.date (before: shift
+      added back; after: as stored; overlap or no date: refused); every extrap_copy read passes it. In-flight reads 66cc1a76/cdcfc76f/44c2c99f
+      ran the name-based version at 169f231bee but their parents are all pre-correction (trial 1262 trained 2026-11-04, pid/qn
+      pair 2026-11-12, correction 2026-11-29), so the new rule gives the same target: left running.'
