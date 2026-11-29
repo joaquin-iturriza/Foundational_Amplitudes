@@ -19,6 +19,7 @@ import yaml
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "analysis", "extrap_explain"))
 from neighbour_pools import PAIRS  # noqa: E402
+from common.readers import find_pool  # noqa: E402
 
 DC = [p for p in PAIRS if p[0].startswith("dc_")]
 V4 = [p for p in PAIRS if p[0].startswith("v4_")]
@@ -56,6 +57,19 @@ def no_train(e):
     return {**e, "n_train": 0}
 
 
+def train_recipe(out, arm):
+    """<arm>_train.yaml: the arm's training list, read in one build, without the entries whose val pool this site
+    lacks (catalog_v4's _nlo pools are not all kept on CC: one missing pool would stop the whole build); named."""
+    r = os.path.join(out, "recipes"); os.makedirs(r, exist_ok=True)
+    es = entries(ARMS[arm][2])
+    keep = [e for e in es if find_pool(e["name"], role="val", any_window=True)]
+    print(f"TRAIN_RECIPE {arm}: {len(keep)} of {len(es)} training processes have a val pool here; "
+          f"without: {sorted(e['name'] for e in es if e not in keep)}", flush=True)
+    f = os.path.join(r, arm + "_train.yaml")                                          # one build of the whole list
+    yaml.safe_dump({"processes": [no_train(e) for e in keep]}, open(f, "w"))
+    open(os.path.join(r, arm + ".train"), "w").write(f)
+
+
 def recipes(out):
     r = os.path.join(out, "recipes"); os.makedirs(r, exist_ok=True)
     pool = {}
@@ -70,9 +84,7 @@ def recipes(out):
             yaml.safe_dump({"processes": [no_train(e)]}, open(os.path.join(r, e["name"] + ".yaml"), "w"))
         open(os.path.join(r, arm + ".own"), "w").write(" ".join(os.path.join(r, n + ".yaml") for n in names))
         open(os.path.join(r, arm + ".at"), "w").write(" ".join(f"{n}_at_{h}" for h, n in prs if f"{n}_at_{h}" in ok))
-        f = os.path.join(r, arm + "_train.yaml")                                      # one build of the whole list
-        yaml.safe_dump({"processes": [no_train(e) for e in entries(train)]}, open(f, "w"))
-        open(os.path.join(r, arm + ".train"), "w").write(f)
+        train_recipe(out, arm)
     print(f"recipes: {len(os.listdir(r))} files; pairs built {sorted(ok)}")
 
 
@@ -153,6 +165,8 @@ if __name__ == "__main__":
         print(json.dumps({"arm": sys.argv[2], "parent": d, "ckpt": os.path.exists(os.path.join(d, "models")),
                           "processes_file": str(c.data.get("processes_file")), "use_PIDs": bool(c.data.get("use_PIDs")),
                           "use_diagrams": c.model.get("use_diagrams", c.data.get("use_diagrams"))}))
+    elif cmd == "train_recipe":
+        train_recipe(sys.argv[3], sys.argv[2])
     elif cmd == "recipes":
         recipes(sys.argv[2])
     elif cmd == "collect":

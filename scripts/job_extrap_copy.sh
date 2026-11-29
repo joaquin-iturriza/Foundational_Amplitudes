@@ -50,6 +50,7 @@ pairs)
             "$OUT/recipes/${P%%_at_*}.yaml" | grep -v ZERO_SHOT_HIST | sed -u "s/^/$P /" || exit 1
     done ;;
 train)
+    python $CC train_recipe "$ARM" "$OUT" || exit 1
     ZS_WORKERS=1 zs --layer-means process --train-subsample 200 --eval-subsample 200 --save-dir "$OUT/$ARM/train_emb" \
         "$(cat "$OUT/recipes/$ARM.train")" | grep -v ZERO_SHOT_HIST || exit 1 ;;
 collect)
