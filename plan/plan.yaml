@@ -53633,6 +53633,19 @@ entries:
       at the measured targets (within the order of magnitude); B_crit rises as the loss falls. Withdrew the three superseded
       asks (2048 time limits, the D563 cell search twice) under D623. Designed (b): noise scale in the optimizer''s own metric
       P and curvature B_noise (branch cbs_precond 728298fc4), design and repo review launched.'
+  - at: '2026-11-29T00:40:19+00:00'
+    text: '2026-11-29 step 5 read (precond_read.py a47126be6, data 5205e4e29; run FA-ccin2p3-c973be2e, V100, clean, 2380 steps
+      to val -2.317, train 2.43 h against target 1.5 h, 1.6x). Reader fixed before the outcome read (design text ''windows
+      of the run''s own crossings''): the crossing window is the one holding the first validation step at or below the target
+      (the code had taken the first window whose centre val was below it), single validation spikes (1.1e8 at step 850; the
+      control 3e856594 has the same kind, 7.6e5 at 595 and 1.4e8 at 2125) left out of the window''s val, the run''s short
+      last window (2200-2370, 18 reads) kept; as coded before the fix the outcome is the same NO. Readout estimator/B_crit
+      at the crossings 765/1445/2380 (windows 600-790/1400-1590/2200-2370): B_P 0.896/0.0879/7.94; B_noise,P none (C<=0)/0.0163/0.0177;
+      B_noise 0.00507-type none/0.00212/0.00120; B_simple 0.0597/0.00466/0.0961. B_P is outside [1/3, 3] at two targets (-2.08
+      low, -2.30 high), B_noise,P below 1/3 at two: the design''s NO for every estimator. B_P along the run 329 -> 2245 ->
+      388 -> 2625 -> 5.3e4, two windows set by one exploding chunk read (tr(P Sigma) 1e29, 1e31): the metric-P noise scale
+      swings 5-7x between adjacent windows. Control: curve close but not identical to 3e856594 (both -1.67 at 765; -2.30 crossed
+      at 2380 here, 2635 there). Figure analysis/critical_batch/figs/pretrain_precond.png (caption check OK).'
   handoff:
     state: 'Joaquin 2026-11-28 question on B_crit. (a) is answered: the scan''s B_crit is McCandlish et al.''s empirical B_crit,
       at 2500/4420/6690 at val -1.66/-2.08/-2.30. It is determined to within about 2x: trial bootstrap at -2.08 2060-5260,
