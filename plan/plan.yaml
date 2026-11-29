@@ -59121,6 +59121,14 @@ entries:
       D636; D_ft 1e3, 1e4, KIT fine-tunes at 1e5, training sizes 1e4-1e6 <- the existing fine-tune and data-saving ladders
       (sec:kit-heldout, pretrain_data_saving); working point first, a search only for an arm that loses there <- CLAUDE.md
       feature rule and D633; 50 epochs <- D563; 8500-step one-loop fine-tunes <- the fairnlo ladder; Fig. 19 layout <- D643'
+    passed_at: '2026-11-29T04:00:27+00:00'
+    reviewer: 'Re-check of the 2026-11-29T03:59 design after the spread-tool fix (75360f7f0): blow-ups out of max/min, d539u''s
+      search-chosen seed 42 left out. Re-read kit_zoom_spread.json bulk median |ln ratio|: d539u seeds 43/44 off 0.00589/0.00595
+      = 1.01, eps1e-8 0.00557/0.00485 = 1.15; d539s eps1e-8 seeds 42-44 0.0090/0.0079/0.0094 = 1.18, as stated; core bar 1.23
+      (max over counted cells) stays far below the known KIT core effects 3.61 / 6.33; deepest-strata bar 3.35 against known
+      deepest-bin contrasts 2.4x-36x. Everything else unchanged from the passed 03:11 design (catalog per-axis two-seed bars
+      H5 1.24, Z+ng 1.51 val-MSE bar stated as such, shared base cache with 1+6 prebuilds, inherited keys listed). Searched:
+      Laplace, Suprio, antenna, over Born / V-over-B, heldoutqqg, slim, seed spread / three-seed, target_propagators / Breit-Wigner.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
