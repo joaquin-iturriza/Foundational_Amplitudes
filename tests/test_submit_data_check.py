@@ -106,6 +106,15 @@ def test_refused_submit_returns_its_pick_unit():
             if outcome == "refused":
                 g.refund(dict(inp, error="Exit code 2\nsite: working copy has uncommitted changes"))
             assert json.load(open(f))["quota"]["ccin2p3"] == left
+        # piped through `| tail` the command exits 0: PostToolUse carries the refusal in tool_response and still refunds
+        pipe = {"tool_input": {"command": "cd ~/work/FA; " + cmd + " 2>&1 | tail -4"}, "hook_event_name": "PostToolUse"}
+        json.dump({"ts": int(time.time()), "quota": {"ccin2p3": 1}}, open(f, "w"))
+        assert g.problems(pipe) == [] and json.load(open(f))["quota"]["ccin2p3"] == 0
+        g.refund(dict(pipe, tool_response={"stdout": "site: working copy has uncommitted changes\n  ?? x.json"}))
+        assert json.load(open(f))["quota"]["ccin2p3"] == 1
+        assert g.problems(pipe) == []
+        g.refund(dict(pipe, tool_response={"stdout": "  run FA-ccin2p3-0123abcd\nsite: note"}))
+        assert json.load(open(f))["quota"]["ccin2p3"] == 0
         # an unrelated failure (no `site:` refusal) keeps the unit spent
         json.dump({"ts": int(time.time()), "quota": {"ccin2p3": 1}}, open(f, "w"))
         assert g.problems(inp) == []

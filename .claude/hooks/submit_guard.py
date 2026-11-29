@@ -1217,14 +1217,16 @@ def _nothing_submitted(inp):
     if len(steps) > 1 and not (steps[-1].group(1) == "submit" and not re.search(r"[;|\n]|\|\|", cmd.strip())):
         return False
     msg = "%s %s" % (inp.get("error", ""), json.dumps(inp.get("tool_response", "")))
-    if not re.search(r"(^|\\n|\s)site: ", msg):
+    if not re.search(r"(^|\\n|\s|[\"'])site: ", msg):
         return False
-    return True
+    # a submission that registered a run (`run FA-<site>-<id>`) went through, whatever else the output says
+    return not re.search(r"\bFA-[a-z0-9]+-[0-9a-f]{8}\b", msg)
 
 
 @_locked
 def refund(inp):
-    """PostToolUseFailure: a command that failed with a `site:` refusal (dirty working copy, ...) submitted nothing, so
+    """PostToolUseFailure and PostToolUse (a `site submit ... 2>&1 | tail` exits 0 whatever site said, so no failure event
+    fires: 2026-11-28 extrap_explain): a command that failed with a `site:` refusal (dirty working copy, ...) submitted nothing, so
     the units it spent in problems() go back to the plan (2026-10-31: a refused `site submit` cost a `site pick` slot)."""
     if not _nothing_submitted(inp):
         return 0
