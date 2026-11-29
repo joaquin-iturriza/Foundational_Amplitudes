@@ -56454,6 +56454,9 @@ entries:
     5: '4 readers: list every run, memmap cache and Born sidecar that read the shifted pools; caches to rebuild named'
     6: '3b lxplus correction: 16 parts by MadLoop base (scripts/job_unshift_pools.sh UNSHIFT_PART k of 16, trunk 7a9e7bc1c6,
       new id only after its check passes), read the manifests in lxplus SCRATCH/zz_unshift'
+    7: '3c CC pools outside catalog_v4_train that did not reproduce, rebuilt with the fixed generator (scripts/job_unshift_pools.sh
+      UNSHIFT_MODE=rebuild): recipes/zz_unshift_rebuild_outside.yaml (v4_udx_awpz_nlo, v4_uux_awpwm_nlo, v4_udx_ccxwp_nlo
+      val/test) and recipes/zz_unshift_rebuild_ttbar.yaml (uubar_ttbar_nlo 362-1000 every role); then check_site_data on CC'
   done_when: null
   notes_ref: null
   match: ladcheck_*
@@ -56804,6 +56807,11 @@ entries:
       if:
       - 'all corrected: lxplus done, readers listed'
       - 'no_sidecar or check_failed pools: traced with unshift_trace.py on lxplus, as on CC'
+    7:
+      feeds: every stored one-loop pool on CC holds MadLoop's own finite part
+      if:
+      - 'both rebuilds pass: CC done, write-up'
+      - 'a rebuild fails: read its log, fix, resubmit'
   findings:
   - at: '2026-11-28T23:24:30+00:00'
     text: '2026-11-29: D111 switch (scheme_shift_mass 0 + recipe key mass_shift=none, a new recipe_id for the 217 shifted
