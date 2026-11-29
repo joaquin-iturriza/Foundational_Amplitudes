@@ -60663,6 +60663,37 @@ entries:
       and data-saving ladders, sec:kit-heldout, pretrain_data_saving); working point first, a search only for an arm that
       loses there <- CLAUDE.md feature rule and D633; 50 epochs <- D563; 8500-step one-loop fine-tunes <- D647 ''reuse references
       that we already have if possible'' (the fairnlo ladder''s protocol); Fig. 19 layout <- D643'
+    fix_at: '2026-11-29T16:59:13+00:00'
+    fix: 'Review of the REVISION 2026-11-29T18 paragraph only (code @027c63227). Holding: the switch to the arm''s own parent
+      config under job_kit.sh A_ft is right (the ftfix d10000 config on CC does carry input_asym_factor true, sign_head true,
+      ema true, CosineAnnealingLR, other weight decays against trial 1831''s emis_matched config; frames_gamma_max is 4 in
+      both, so drop that item from the reason); the t tbar from-scratch controls on the u ubar g emis_matched base are matched
+      to the fine-tunes; the catalog launch path is FA-ccin2p3-804a65bc''s (OUT runs/catalog_v4_long/v4_het_default25_w8_x1_pre_<arm>
+      matches launch.py CAT_DIR; its config.yaml differs only in processes_file, memmap true->false, sign_head false->true,
+      seed 42->43, all listed); the recipe drops exactly v4_epem_bbxg, v4_epem_ccxgg, v4_epem_bbxg__as090/__as150 (1153 ->
+      1149) per transfer_finale_kit_heldout_qqg''s e+e- q qbar + 1-2 g definition; arm keys in launch.py match paragraph (4);
+      KIT/Z+ng names register in mg.PROCESSES at load (register_kit), so IDEN works there; the smoke list covers every new
+      path but H5/L-GATr-slim (deferred, nothing submitted). FAILED: (1) Learning-rate re-tuning across the fine-tune (checks
+      17 and 2). The revision sets every fine-tune to fine_tune.lr_scale 1.0 at the parent''s lr and says each ftfix run was
+      made so; that is false: the fair-NLO ftfix d10000 config on CC has lr_scale 0.109 and offshell_stats own, and the held-out
+      u ubar g ftfix has offshell_stats own. Under the passed base the t tbar one-loop fine-tunes would have inherited lr_scale
+      0.109 (effective 1.4e-3 at lr 0.01251); the revision moves them to 0.01251 x 1.0, ninefold, for 8500 steps on 1e3/1e4
+      events. docs/results.tex shows this exact setting failing: sec:kit-fairnlo, the D=1000 fine-tune at the pretraining''s
+      lr blew up (validation elevenfold) and the counted rerun is at lr scale 0.126; sec:kit-heldout, the u ubar g fine-tune
+      at the parent''s lr jumped fivefold and is listed apart, so is the one at half the rate, and on u ubar g g the parent''s
+      rate is worse by 1.40-2.24 decades where 0.1 of it is level. Since a run failing the curve test is listed apart and
+      not counted, the loops and KIT fine-tuned reads could be unreadable for every arm. Fix: state the fine-tune lr scale
+      with its source, the same for every arm (e.g. 0.1, the clean setting of sec:kit-heldout and the fair-NLO ladder''s 0.109/0.126),
+      for the t tbar one-loop, KIT-from-catalog and Z+ng fine-tunes alike (Z+ng: say whether Suprio''s 1e-3 at scale 1 is
+      his protocol), or give the reason 1.0 is expected to hold where those runs blew up; correct the sentence about the ftfix
+      convention. (2) Inherited-settings list (check 18). Paragraph (1) says a fine-tune differs from its parent in ''exactly''
+      processes_file, iterations, pretrained_path, target_stats, lr_scale, lr (+ target_over_born); for the 18 KIT fine-tunes
+      from the catalog parents, job_kit.sh also moves training.dtype float32 -> float64, training.heterosc_select nll -> mu_mse,
+      data.eval_subsample 200 -> null, fine_tune.offshell_stats -> parent, seed 42 -> 43 (804a65bc config.yaml), and the design''s
+      own rule resets any key outside the list before submission, so as written it would reset them. Fix: list job_kit.sh''s
+      protocol keys (data.source, train/eval_subsample, memmap, dtype float64, heterosc_select mu_mse, evaluation.train_subsample,
+      offshell_stats parent, seed) as inherited keys of every job_kit run with their reason (the sec:kit-heldout / fair-NLO
+      protocol), so the cfg_diff check passes them.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
