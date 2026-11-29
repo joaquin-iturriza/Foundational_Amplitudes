@@ -134,8 +134,13 @@ _train_recipe = _pcfg.data.get("processes_file", None)
 # the same source, or its standardization is refused (_check_frozen_orders_source) and the order inputs could differ
 _orders_src = (json.load(open(os.path.join(parent, "data_stats.json"))).get("target_physics_orders_source")
                or _AE._infer_orders_source(parent)[0])
+# the parent's training pools are read where they are kept, not from a probe's AMP_FROZEN_DIR (a pool relabelled
+# elsewhere: extrap_explain's N@H reads, whose reference otherwise held only the 8 entries linked there)
+_fz = os.environ.pop("AMP_FROZEN_DIR", None)
 physics_ref = (pool_physics.TrainingReference(siteconf._expand_str(str(_train_recipe)))
                if _train_recipe and str(_train_recipe) != "None" else None)
+if _fz is not None:
+    os.environ["AMP_FROZEN_DIR"] = _fz
 
 # a role a probe has no pool of is read from one it has (rebuild_run.stand_in_split_set; EE4: the test pool only); the
 # role its own target statistics came from is recorded (own_stats_role): q_own and val_loss_affine are in its units,

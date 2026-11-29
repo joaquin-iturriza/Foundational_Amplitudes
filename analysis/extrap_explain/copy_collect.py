@@ -51,6 +51,13 @@ def entries(path):
     return d["processes"] if isinstance(d, dict) else d
 
 
+def header(path):
+    """A recipe's top-level keys but its process list (catalog_v4's default `sampling`, part of each pool's recipe id:
+    an entry copied without it names another pool)."""
+    d = yaml.safe_load(open(os.path.join(ROOT, path)))
+    return {k: v for k, v in d.items() if k != "processes"} if isinstance(d, dict) else {}
+
+
 def no_train(e):
     """A recipe entry read without its train pool (none is kept on CC): the probe's own target statistics come from
     its val pool instead (rebuild_run.stand_in_role), which q and mse_logm2_real do not depend on."""
@@ -66,7 +73,7 @@ def train_recipe(out, arm):
     print(f"TRAIN_RECIPE {arm}: {len(keep)} of {len(es)} training processes have a val pool here; "
           f"without: {sorted(e['name'] for e in es if e not in keep)}", flush=True)
     f = os.path.join(r, arm + "_train.yaml")                                          # one build of the whole list
-    yaml.safe_dump({"processes": [no_train(e) for e in keep]}, open(f, "w"))
+    yaml.safe_dump({**header(ARMS[arm][2]), "processes": [no_train(e) for e in keep]}, open(f, "w"))
     open(os.path.join(r, arm + ".train"), "w").write(f)
 
 
@@ -75,13 +82,13 @@ def recipes(out):
     pool = {}
     for c in CATS:
         for e in entries(c):
-            pool.setdefault(e["name"], e)
+            pool.setdefault(e["name"], (header(c), e))
     pairs = json.load(open(os.path.join(out, "neighbour_pools.json")))
     ok = {f"{p['N']}_at_{p['H']}" for p in pairs if "data_dir" in p}
     for arm, (_, prs, train, _) in ARMS.items():
         names = sorted({x for p in prs for x in p})
-        for e in [pool[n] for n in names]:
-            yaml.safe_dump({"processes": [no_train(e)]}, open(os.path.join(r, e["name"] + ".yaml"), "w"))
+        for hd, e in [pool[n] for n in names]:
+            yaml.safe_dump({**hd, "processes": [no_train(e)]}, open(os.path.join(r, e["name"] + ".yaml"), "w"))
         open(os.path.join(r, arm + ".own"), "w").write(" ".join(os.path.join(r, n + ".yaml") for n in names))
         open(os.path.join(r, arm + ".at"), "w").write(" ".join(f"{n}_at_{h}" for h, n in prs if f"{n}_at_{h}" in ok))
         train_recipe(out, arm)
