@@ -1731,6 +1731,11 @@ def owner_actions(d, st, t=None, msgs=None, events=None):
         a = subagent_activity(o["agent"]) if os_ == "stopped" else None
         last = a[0] if a else None
         r = entry_reason(e, st, msgs, t, d, checks, sweeps)
+        ld = last_design(e)
+        if not r and not open_question(e) and not e.get("step_waits") and ld and ld.get("fix_at") and not ld.get("passed_at") and not ld.get("withdrawn_at") and \
+                not any(live(x[1]) for x in runs_of(e, st)):
+            # 2026-11-29: critical_batch sat 4 h on a FIX verdict, owner stopped, nothing in flight, no RESUME listed
+            r = ("latest design has a FIX verdict and no revision in flight", None)
         if os_ == "stopped":
             if not evs and not r:
                 note("%s: its owner %s is stopped while its work is in flight" % (e["id"], o["agent"]))

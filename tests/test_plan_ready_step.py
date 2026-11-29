@@ -73,3 +73,25 @@ def test_no_step_with_open_question_not_ready(tmp_path, monkeypatch):
     monkeypatch.setattr(plan, "open_question", lambda e_: True)
     r = plan.entry_reason(d["entries"][0], st, [], t, d, {"ent": 0}, {})
     assert not r or "ready step" not in r[0], r
+
+
+def t_iso(plan, h):
+    return (plan.now() - dt.timedelta(hours=h)).isoformat()
+
+
+def test_fix_verdict_no_revision_resumes_owner(tmp_path, monkeypatch):
+    plan = load(tmp_path)
+    d, st, t = world(plan, monkeypatch, "stopped", next={1: "s"},
+                     designs=[{"at": t_iso(plan, 3), "fix_at": t_iso(plan, 2), "fix": "x"}])
+    monkeypatch.setattr(plan, "runs_of", lambda e_, st_: [])
+    monkeypatch.setattr(plan, "entry_reason", lambda *a, **k: None)
+    a = acts(plan, d, st, t)
+    assert [(x[1], x[3]) for x in a] == [("resume", "latest design has a FIX verdict and no revision in flight")], a
+    d["entries"][0]["designs"].append({"at": t_iso(plan, 1)})     # a revision recorded: no listing for the fix
+    assert not [x for x in acts(plan, d, st, t) if "FIX verdict" in x[3]]
+    d["entries"][0]["designs"].pop()
+    monkeypatch.setattr(plan, "open_question", lambda e_: True)       # a held step: an open ask to the user
+    assert not [x for x in acts(plan, d, st, t) if "FIX verdict" in x[3]]
+    monkeypatch.setattr(plan, "open_question", lambda e_: False)
+    d["entries"][0]["step_waits"] = {1: "wait on FA-x-1"}              # a plan wait
+    assert not [x for x in acts(plan, d, st, t) if "FIX verdict" in x[3]]
