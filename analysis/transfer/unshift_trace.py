@@ -104,14 +104,19 @@ def trace(rec, inv):
 def main():
     recs = [json.loads(l) for f in sorted(glob.glob(os.path.join(WORK, "manifest_*.jsonl"))) for l in open(f)
             if l.startswith("{")]
-    inv = {e["pool"]: e for e in json.load(open(os.path.join(WORK, "inventory.json")))["pools"]}
     bad = [r for r in recs if r.get("status") != "corrected"]
+    if len(sys.argv) > 1:      # one pool per process: matrix2py imports once, so a second MadLoop module would not load
+        inv = {e["pool"]: e for e in json.load(open(os.path.join(WORK, "inventory.json")))["pools"]}
+        print("TRACE_ONE " + json.dumps(trace(bad[int(sys.argv[1])], inv)), flush=True)
+        return
+    import subprocess
     out = []
-    for r in bad:
-        try:
-            out.append(trace(r, inv))
-        except Exception as e:      # one pool's failure never hides the others' traces
-            out.append({"pool": r.get("pool"), "status": r.get("status"), "trace_error": repr(e)[:500]})
+    for i, r in enumerate(bad):
+        p = subprocess.run([sys.executable, os.path.abspath(__file__), str(i)], capture_output=True, text=True)
+        line = [l for l in p.stdout.splitlines() if l.startswith("TRACE_ONE ")]
+        # one pool's failure never hides the others' traces
+        out.append(json.loads(line[-1][len("TRACE_ONE "):]) if line else
+                   {"pool": r.get("pool"), "status": r.get("status"), "trace_error": (p.stderr or p.stdout)[-500:]})
     print("UNSHIFT_TRACE " + json.dumps({"n_records": len(recs), "traced": out}), flush=True)
 
 
