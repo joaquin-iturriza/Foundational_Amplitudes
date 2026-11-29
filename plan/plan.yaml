@@ -56826,6 +56826,20 @@ entries:
       does not compute until the merge; the merge fixes it for corrected pools only. lxplus inventory FA-lxplus-3b66248a:
       610 pools, all uncorrected, 604 without sidecar (6.83M rows), 215 bases, 1.38 GB, no caches. Jean Zay sync: git fetch
       over 120 s again (site timeout), retried with site --timeout 900.'
+  - at: '2026-11-29T01:02:03+00:00'
+    text: '2026-11-29 02:05: CC AVOID cause confirmed: check_site_data on catalog_v4_train.yaml found the corrected pools
+      under the new recipe_id that trunk did not compute (150 MISSING). Merged unshift_switch into trunk (96a4f6864; repo-reviewer
+      passed d527a82e0 and c4b831d6a; merged before the last 2 CC parts ended and before the trace, to unblock CC for every
+      entry, at the main session''s call), synced CC, worktree removed. check_site_data after the merge: 6 MISSING: v4_gg_ccxz_nlo/train
+      (still being corrected by a running part), v4_bbx_wpwmz_nlo/train+val, v4_ds_cdwm_nlo/val+test, v4_ud_ddwp_nlo/val (no_sidecar:
+      1-2 rows reproduce only to 2e-6..8e-6). CPU job ccj_8e4fba6a93dc (slurm 65085887, via site run --job since placement
+      refuses CC while AVOID): waits for slurm 65081351/65081358, runs analysis/transfer/unshift_trace.py, regenerates with
+      the fixed generator (prebuild_recipes --rebuild, old files quarantined under datasets/quarantine) v4_bbx_wpwmz_nlo train/val/test
+      and v4_ds_cdwm, v4_ud_ddwp, v4_udx_wpwpwm, v4_uux_hwpwm val/test, then check_site_data --list. revert-failed not run:
+      the 2 check_failed pools (1 of 200 check rows at 1.2e-6, 2.5e-6) stay under the new id until the trace, and are regenerated
+      by that job anyway. Not in catalog_v4_train, left for a later rebuild: v4_udx_awpz_nlo val, v4_uux_awpwm_nlo val, v4_udx_ccxwp_nlo
+      val/test (4998/5000 unusable at re-evaluation), uubar_ttbar_nlo train/val/test (1.6% off on every row). lxplus: 16 correction
+      parts submitted (step 6). Jean Zay: sync fails again (git fetch on the site > timeout, then connection backoff).'
   handoff:
     state: 'D111 on every one-loop pool: δ=C_F(3 ln(ŝ/m²)+5) removed from stored pools. Smoke FA-ccin2p3-b87a9be0 corrected
       the ladder ee_bb_nlo pools (3 of 3; the 200-row check with --no-mass-shift agrees to max_rel 3.7e-16; share removed
