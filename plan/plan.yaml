@@ -61462,3 +61462,9 @@ entries:
       collect ffbdc93a never started (cancelled). Fix ae9f93573: experiment.py names every pool with a non-finite target (count,
       <=0 under log, alpha_s) before the assert. Resubmitted 81363b2b, ca9f20a1, 7d9f1e5d; collect 35cafaf5 afterok. If they
       fail again the log names the bad pools (data to restore through ladder_data_check).'
+  - at: '2026-11-29T05:53:22+00:00'
+    text: '2026-11-29: the resubmitted v4 train reads 81363b2b ca9f20a1 7d9f1e5d failed in the build: 6 catalog_v4 _nlo pools
+      carry |M|^2 <= 0 in the read''s first 200 val events (standing in for train) while the parents'' frozen transform for
+      them is log: v4_bbx_epemz_nlo 2/200, v4_bbx_tapvtwm_nlo 61/200, v4_ddx_tapvtwm_nlo 7/200, the other 3 cut by zero_shot_parent''s
+      300-char error (fixed 4186b9657); alpha_s finite and positive. Pools are ladder_data_check''s to repair; collect 35cafaf5
+      cancelled; the reads wait on the repair (full list: analysis/extrap_explain/scan_log_pools.py).'
