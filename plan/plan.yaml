@@ -52130,6 +52130,8 @@ entries:
       43 and 44 (seed 42 is the scan''s trial), the spread of the pilot''s B_crit against the factor-2 bar; on PASS run it
       and read with cbs_read.py --fixed-hp'
     7: Send Joaquin the expected finish time of the step 6 pilot batch as soon as it is submitted
+    8: 'Step 6 part (b) read, Z+4g: when the 42 Z+4g pilot runs end, pilot.py collect then read (zng: per arm and seed best
+      val MSE at 128-2048, r = 2048/128 against 1.22 and the tuned 4.60/9.86/1.45), figure, finding'
   done_when: for l in sec:noisescale par:cbs_scan par:cbs_regimes par:cbs_update par:cbs_horizon; do grep -q "label{$l}" docs/results.tex
     || exit 1; done && test -s analysis/critical_batch/data/ft_bcrit_ep50.json && test -s analysis/critical_batch/figs/ft_ep50.pdf
   notes_ref: par:cbs_horizon
@@ -53974,6 +53976,12 @@ entries:
       if:
       - 'submitted: owner hands back run ids and finish time, main session relays'
       - 'design FIX again: revise and re-review the same turn'
+    8:
+      feeds: 'the batch-size protocol (D623): whether the one-run-per-batch pilot at the 2048-tuned hp picks the small batch
+        on Z+4g'
+      if:
+      - 'r > 1.22 at all 3 seeds in every arm: the Z+4g protocol is the 12-run pilot (8-trial search + 4 batches)'
+      - 'r <= 1.22 at 2+ seeds in any arm: the Z+4g protocol stays the tuned scan (40 runs)'
 - id: cc_disk
   title: What uses disk on CC and what can be deleted
   question: 'What is using the disk on CC (checkout runs/sweeps, datasets, memmap caches, scratch, MG5 work dirs), against
