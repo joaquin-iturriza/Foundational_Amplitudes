@@ -62936,8 +62936,8 @@ entries:
     '2': 'next owner: A1 catalog smoke FA-ccin2p3-454112e3 COMPLETED, its model is ready: submit smoke_h5_a5c (launch.py submit
       --wave smoke --only smoke_h5_a5c)'
     '6': FA-lxplus-f1f019f2
-    '7': repo reviewer abf7cde5f845ea7ff on slim-f64 3f31641b7 (float64 padded attention; smoke FA-lxplus-b6714136 refused
-      at the float64 assert), then re-smoke smoke_slim3_A0 --suffix _r2
+    '7': 'next owner: slim-f64 merged f4868daeb; sync lxplus and re-smoke smoke_slim3_A0 --suffix _r2 (then smoke_slimft3_A0,
+      scorer smoke, pre_slim3_A0 + pre_slimscr3_A0_d*)'
     '8': FA-lxplus-cbca5942 FA-lxplus-ae43f718
   handoff:
     state: 'Closing near the context limit (2026-11-29 ~20:05 CET). Catalog cell at --mem 128G: all 8 smokes (FA-ccin2p3-48469a0e
