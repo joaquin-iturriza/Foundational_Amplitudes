@@ -121,7 +121,9 @@ def runs():
         R.append(kit_run("pre_tt_" + a, "ccin2p3", "kit_ee_tt__born", 100000, 1831, "A", ARM[a], KIT_LR, 0.45, "parents",
                          env={"KIT_PARENT": KIT_BASE["uug"]}))
     # --- t tbar one-loop fine-tunes and their from-scratch controls at D_ft 1e3, 1e4, 8500 steps (CC)
-    tt_par = lambda a: "runs/kit/kit_A_ee_tt_born_n100000_t1831_pre_tt_%s_seed%d" % (a, SEED)
+    # the parents that ran as _r2 (FA-lxplus-d894521f A1, -229435be A3, -cbca5942 A4; their first runs failed)
+    tt_par = lambda a: "runs/kit/kit_A_ee_tt_born_n100000_t1831_pre_tt_%s%s_seed%d" % (
+        a, "_r2" if a in ("A1", "A3", "A4") else "", SEED)
     for d in (1000, 10000):
         for a, pa, ks in [(a, a, ARM[a]) for a in TT_ARMS] + [("A5c", "A1", VOB), ("A6", "A4", ARM["A4"] + VOB)]:
             R.append(kit_run("pre_ttloop_ft_%s_d%d" % (a, d), "ccin2p3", "kit_ee_tt__virt_finite", d, 8500, "A_ft", ks,
@@ -277,13 +279,14 @@ def main():
     ap.add_argument("--mem", default="", help="--hdr=--mem= (catalog runs on Slurm sites that take it: the smoke's MaxRSS with room)")
     ap.add_argument("--suffix", default="", help="appended to each selected run's name and run dir (a smoke rerun: "
                     "run.py refuses an existing run dir, and the failed one is kept)")
+    ap.add_argument("--skip", default="", help="comma-separated exact run names left out (allotted elsewhere by site pick)")
     ap.add_argument("--interactive", action="store_true", help="site pick allotted the site's interactive partition")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
     if a.cmd == "recipe":
         return catalog_recipe()
     sel = [r for r in runs() if (not a.wave or r["wave"] == a.wave) and a.only in r["name"]
-           and (not a.site or r["site"] == a.site)]
+           and (not a.site or r["site"] == a.site) and r["name"] not in a.skip.split(",")]
     if a.cmd == "list":
         for r in sel:
             print("%-8s %-28s %-8s %5.2f h  %s" % (r["wave"], r["name"], r["site"], r["hours"],
