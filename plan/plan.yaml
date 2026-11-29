@@ -60527,3 +60527,11 @@ entries:
   - at: '2026-11-29T02:30:28+00:00'
     text: 'Correction to the previous finding: the collect job is FA-ccin2p3-6ed6dbb9 (slurm 65090505, code cc86bac331). The
       id FA-ccin2p3-8155f52e recorded before was never a run: its submission had been refused by submit_guard.'
+  - at: '2026-11-29T02:54:54+00:00'
+    text: 'The resubmitted catalog_v4 train reads (FA-ccin2p3-756d17ca, fbde10f7, 104aa6bd) got past the recipe-id fix, then
+      failed at build: ''data.target_physics_orders: no per-event alpha_s for .../v4_ds_cdwm_nlo_101-6000GeV_val_amplitudes.npy''.
+      On CC, 5 training processes'' val pools lack the .alphas.npy sidecar: v4_bbx_wpwmz_nlo, v4_ds_cdwm_nlo, v4_ud_ddwp_nlo,
+      v4_udx_wpwpwm_nlo, v4_uux_hwpwm_nlo (from a listing of the datasets dir; 46 _nlo val pools in all lack it). Fix 7f5135d98:
+      these are dropped from the read of training-process means, and named. They still count among the candidate neighbours,
+      since they are in training, but their mean is not read. Tested on one job first: FA-ccin2p3-6d4e1ade (train v4_trial1262);
+      v4_pid and v4_qn train and collect go after it. Collect FA-ccin2p3-6ed6dbb9 cancelled (dependency never satisfied).'
