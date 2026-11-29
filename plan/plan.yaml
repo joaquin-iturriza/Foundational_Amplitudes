@@ -62244,3 +62244,8 @@ entries:
       events). v4_pid cdcfc76f and v4_qn 44c2c99f were cut by the 2 h limit while still running: per event, the forward is
       0.93x (pid) and 1.5x (qn) trial 1262''s in the pairs jobs. The 1 h target, set from the Daniel dry run, was 1.8x short
       for v4. New target 2.5 h, limit 4 h. Resubmitted pid bcd63b54 and qn e350d994; collect 02578169.'
+  - at: '2026-11-29T10:15:25+00:00'
+    text: '2026-11-29: the v4_pid/v4_qn train reads bcd63b54 and e350d994 failed at build. My reshift refusal fired: the v4_bbx_wpwmz_nlo
+      val pool has mass_shift none but no provenance.unshifted.date, because ladder_data_check regenerated it on 2026-11-29
+      with the fixed generator. Fix 11e19d5d3: such a pool dates by its ''created'' field. Smoke first: trainsmoke stage,
+      5 events per process, whole build plus first forward: pid FA-ccin2p3-7fd0815c, qn a6840b78.'
