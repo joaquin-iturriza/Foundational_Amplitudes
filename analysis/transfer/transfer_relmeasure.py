@@ -294,7 +294,9 @@ for ax, group in zip(axes.flat, GROUPS):
         ax.errorbar(D, G, yerr=[lo, hi], fmt="o-", color=col, capsize=2, label=LAB[p])
     ax.axhline(1, color="0.5", ls=":", label="no gain")
     logaxes(ax, r"$m_{\rm scratch}/m_{\rm fine\text{-}tune}$")
-    ps.legend(ax, "upper left")
+ps.layout(fig); ps.apply_headroom(fig)
+for ax in axes.flat:   # a fixed corner sat on the ee->WW curve at 10^1.5: the corner covering fewest points
+    ps.legend_free(ax)
 ps.save(fig, os.path.join(FIG, "relm_gain"))
 
 for part, order in (("ee", GROUPS[0] + GROUPS[1]), ("qcd", GROUPS[2] + GROUPS[3])):
