@@ -56923,8 +56923,8 @@ entries:
     state: stopped
     since: '2026-11-29T00:30:31.712000+00:00'
     state_at: '2026-11-29T02:09:53+00:00'
-    context: 268284
-    context_at: '2026-11-29T02:03:21+00:00'
+    context: 279576
+    context_at: '2026-11-29T02:16:24+00:00'
   designs:
   - at: '2026-11-28T19:40:00+00:00'
     question: 'Per probe of the transfer study (the twelve probes fine-tuned from the factor-off ee->uu pretraining against
