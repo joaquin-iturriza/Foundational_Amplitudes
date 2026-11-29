@@ -1,0 +1,221 @@
+"""critical_batch step 6 (D623): the one-run-per-batch pilot at a setting's tuned hyperparameters, repeated over seeds.
+
+    python analysis/critical_batch/pilot.py submit <site> [--smoke] [--only pre|zng]   -> site submit, data/pilot_manifest.json
+    python analysis/critical_batch/pilot.py collect [--smoke]  -> data/pilot_raw.json (every pilot result, on CC)
+    python analysis/critical_batch/pilot.py read               -> data/pilot_read.json
+
+Pretraining: the scan's hp1333 (the batch-16384 best; warmup equal in steps, so its warmup_frac is the batch's own)
+at the 5 scan batches, seeds 43/44 (seed 42 is the scan's own trial, cbs_trials.json). Each run is labelled
+hp_idx = seed x 10000 + 1333, so per-seed runs never share a run dir or a result file, and cbs_read.fixed_hp reads
+each seed as its own set. Z+4g: per arm the best trial of its batch-2048 50-epoch search (D563) at batches 128..2048
+for 50 epochs, seeds 42/43/44 (seed 42 at 2048 is that trial), hp_idx = seed x 100000 + batch.
+Every run's config.yaml is diffed against its reference run's (the scan's trial_1333 / the D563 best trial): keys
+other than the seed, batch, steps and paths differing fail the collection."""
+import json, os, re, subprocess, sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, HERE)
+MANIFEST, RAW, OUT = (os.path.join(HERE, "data", f) for f in ("pilot_manifest.json", "pilot_raw.json", "pilot_read.json"))
+
+BATCHES = (2048, 4096, 8192, 16384, 32768)
+T_PRE = {2048: 34112, 4096: 17056, 8192: 8528, 16384: 4264, 32768: 4264}   # sweep_config_cbs_b<B>.yaml t_steps
+# hp1333 as runs/cbs_b<B>/trial_1333/config.yaml holds it (read on CC 2026-11-29); warmup_frac scales with 1/steps
+HP1333 = {"training.lr": 8.246561e-3, "training.muon_weight_decay": 0.01451547,
+          "training.regularization_lambda": 8.398127e-7, "training.cosanneal_eta_min": 1.127397e-8,
+          "ema": "true", "training.ema_decay": 0.968325}
+WF1333 = {2048: 0.01121313, 4096: 0.02242625, 8192: 0.0448525, 16384: 0.089705, 32768: 0.089705}
+LIMIT_PRE = {2048: "07:45:00", 4096: "04:20:00", 8192: "02:35:00", 16384: "01:45:00", 32768: "03:15:00"}
+ZB = (128, 256, 512, 1024, 2048)
+ZSW = {"muon": "tp_zng_d1e4_muon_b2048_ep50_zgggg", "adam": "tp_zng_d1e4_adam_b2048_ep50_zgggg",
+       "Fn": "ftmech_zng4g_ftnoset_b2048_ep50"}
+SEEDS_PRE, SEEDS_Z = (43, 44), (42, 43, 44)
+# design thresholds (plan design critical_batch, 2026-11-29): the factor-2 bar (the scan's trial bootstrap at -2.08),
+# the 1.22 bar of D563 (r = best 2048 / best 128 above it: the small batch wins)
+BAR_BCRIT, BAR_R = 2.0, 1.22
+ALLOWED = re.compile(r"^(seed|run_dir|exp_name|base_dir|training\.(result_path|iterations|increment_steps|batchsize)"
+                     r"|hydra\..*)$")
+
+
+def z_best(arm):
+    """(hp_idx, hp, run_dir) of the best trial of the arm's batch-2048 50-epoch search (lowest val_loss)."""
+    st = json.load(open(os.path.join(ROOT, "sweeps_local", ZSW[arm], "driver_state.json")))["trials"]
+    t = min((v for v in st.values() if v.get("val_loss") is not None), key=lambda v: v["val_loss"])
+    rd = next(json.load(open(os.path.join(ROOT, "sweeps_local", ZSW[arm], "results", f)))["run_dir"]
+              for f in os.listdir(os.path.join(ROOT, "sweeps_local", ZSW[arm], "results")) if f.startswith(f"hp{t['hp_idx']:04d}_"))
+    return t["hp_idx"], t["hp"], rd
+
+
+def jobs(smoke=False):
+    """One dict per run: sweep config, label, steps, hp overrides, time limit, mem, cpus."""
+    out = []
+    for s in SEEDS_PRE:
+        for b in BATCHES:
+            out.append({"kind": "pre", "B": b, "seed": s, "config": f"sweep/sweep_config_cbs_pilot_b{b}.yaml",
+                        "hp_idx": s * 10000 + 1333, "t_steps": T_PRE[b], "time": LIMIT_PRE[b], "mem": "32G", "cpus": 5,
+                        "gpu_min_mem": "24G",
+                        "hp": {**HP1333, "training.cosanneal_warmup_frac": WF1333[b], "seed": s}})
+    for arm in ZSW:
+        h, hp, _ = z_best(arm)
+        for s in SEEDS_Z:
+            for b in ZB:
+                if s == 42 and b == 2048:
+                    continue   # the search's own best trial
+                out.append({"kind": "zng", "arm": arm, "B": b, "seed": s, "config": f"sweep/sweep_config_cbs_pilot_zng_{arm}.yaml",
+                            "hp_idx": s * 100000 + b, "t_steps": 500000 // b, "time": "00:40:00", "mem": "32G", "cpus": 4,
+                            "hp": {**hp, "training.batchsize": b, "seed": s}})
+    if smoke:   # one run per launch path, a few validations; t_steps off the design's, so the read ignores them
+        pre = next(j for j in out if j["kind"] == "pre" and j["B"] == 2048 and j["seed"] == 43)
+        fn = next(j for j in out if j["kind"] == "zng" and j["arm"] == "Fn" and j["B"] == 512 and j["seed"] == 43)
+        return [dict(pre, t_steps=170, time="00:30:00", smoke=True), dict(fn, t_steps=100, time="00:30:00", smoke=True)]
+    return out
+
+
+def submit(site, smoke=False, only=None):
+    man = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {}
+    for j in jobs(smoke):
+        if only and j["kind"] != only:
+            continue
+        lab = f"{j['kind']}|{j.get('arm', 'pre')}|{j['B']}|s{j['seed']}" + ("|smoke" if smoke else "")
+        args = ["site", "submit", site, "FA", "sweep/trial_job.sh", "--item", "critical_batch", "--note", f"cbs_pilot {lab}",
+                f"--hdr=--mem={j['mem']}", f"--hdr=--time={j['time']}", f"--hdr=--cpus-per-task={j['cpus']}",
+                f"--hdr=--job-name=cbsp_{j['hp_idx']}", "--disk-gb", "1"]
+        if j.get("gpu_min_mem"):
+            args.append(f"--hdr=--gpu-min-mem={j['gpu_min_mem']}")
+        args += ["--", "--sweep-config", j["config"], "--detached", "--trial-idx", "0", "--hp-idx", str(j["hp_idx"]),
+                 "--t-steps", str(j["t_steps"])] + [a for k, v in j["hp"].items() for a in ("--hp", f"{k}={v}")]
+        r = subprocess.run(args, capture_output=True, text=True, timeout=600)
+        m = re.search(r"\brun\s+(\S+)", r.stdout + r.stderr)
+        if not m:
+            raise RuntimeError(f"{lab}: no run id\n{r.stdout}\n{r.stderr}")
+        man[m.group(1)] = dict(j, label=lab)
+        json.dump(man, open(MANIFEST, "w"), indent=1)
+        print(m.group(1), lab, flush=True)
+
+
+REMOTE = r'''
+import glob, json, os, re, sys, yaml
+sys.path.insert(0, "sweep")
+from run_trial import load_config, _sweep_dirs
+def flat(d, p=""):
+    o = {}
+    for k, v in (d or {}).items():
+        o.update(flat(v, p + str(k) + ".") if isinstance(v, dict) else {p + str(k): v})
+    return o
+out = {}
+for a in sys.argv[1:]:
+    cfgp, ref = a.split("#")
+    cfg = load_config(cfgp)
+    name = cfg["sweep_name"]
+    refc = flat(yaml.safe_load(open(os.path.join(ref, "config.yaml"))))
+    for f in sorted(glob.glob(os.path.join(_sweep_dirs(cfg, name)[1], "results", "hp*_t*.json"))):
+        h, t = map(int, re.match(r"hp(\d+)_t(\d+)_", os.path.basename(f)).groups())
+        r = json.load(open(f))
+        rd = r.get("run_dir") or f"runs/{name}/trial_{h:04d}"
+        try:
+            c = flat(yaml.safe_load(open(os.path.join(rd, "config.yaml"))))
+        except OSError as e:
+            c = {"_error": repr(e)}
+        diff = {k: [refc.get(k), c.get(k)] for k in set(c) | set(refc) if str(refc.get(k)) != str(c.get(k))}
+        out[f"{name}|{h}|{t}|{os.path.basename(f)}"] = {k: r.get(k) for k in ("val_curve", "validate_every", "val_loss",
+            "val_mse_curve", "train_eval_mse_curve", "best_step")} | {"run_dir": rd, "diff": diff}
+print("CBSPILOT " + json.dumps(out))
+'''
+
+
+def collect():
+    from analysis.common.readers import site_python
+    args = [f"'sweep/sweep_config_cbs_pilot_b{b}.yaml#runs/cbs_b{b}/trial_1333'" for b in BATCHES]
+    args += [f"'sweep/sweep_config_cbs_pilot_zng_{a}.yaml#{z_best(a)[2]}'" for a in ZSW]
+    raw = site_python(REMOTE, args, "CBSPILOT")   # every pilot run is on CC (site pick, 2026-11-29)
+    bad = {k: {d: v for d, v in r["diff"].items() if not ALLOWED.match(d)} for k, r in raw.items()}
+    bad = {k: v for k, v in bad.items() if v}
+    assert not bad, f"config keys other than seed/batch/steps/paths differ from the reference run: {bad}"
+    json.dump(raw, open(RAW, "w"))
+    print(f"wrote {RAW}: {len(raw)} results; diff keys seen: {sorted({d for r in raw.values() for d in r['diff']})}")
+
+
+def pre_trials(raw):
+    """cbs_read's input {B: [trial]}: the scan's seed-42 hp1333 trial (relabelled 421333) and the pilot's seeds."""
+    scan = json.load(open(os.path.join(HERE, "data", "cbs_trials.json")))
+    tr = {str(b): [dict(t, hp_idx=421333) for t in scan[str(b)] if int(t["hp_idx"]) == 1333] for b in BATCHES}
+    for k, r in raw.items():
+        name, h, t, _ = k.split("|")
+        b = int(name.rsplit("_b", 1)[1]) if name.startswith("cbs_pilot_b") else None
+        if b and int(t) == T_PRE[b]:
+            tr[str(b)].append({"hp_idx": int(h), "lr": HP1333["training.lr"], "val_curve": r["val_curve"],
+                               "validate_every": r["validate_every"]})
+    return tr
+
+
+def zng_cells(raw):
+    """{arm: {seed: {B: best val MSE(log|M|^2)}}}: each run's lowest validation (ft_bcrit's selection), in the target's
+    units (x STD2, as ft_bcrit.cells50); seed 42 at 2048 from the search's own trial (ft_bcrit_ep50_raw.json)."""
+    from ft_bcrit import STD2
+    out = {a: {} for a in ZSW}
+    for k, r in raw.items():
+        name, h, t, _ = k.split("|")
+        if name.startswith("cbs_pilot_zng_"):
+            arm, s, b = name.rsplit("_", 1)[1], int(h) // 100000, int(h) % 100000
+            if int(t) == 500000 // b:
+                out[arm].setdefault(s, {})[b] = float(np.nanmin(r["val_mse_curve"])) * STD2
+    ep = json.load(open(os.path.join(HERE, "data", "ft_bcrit_ep50_raw.json")))
+    for arm in ZSW:
+        best = min(np.nanmin(v["val_mse_curve"]) for k, v in ep.items() if k.startswith(f"{arm}|2048|"))
+        out[arm].setdefault(42, {})[2048] = float(best) * STD2
+    return out
+
+
+def read():
+    from cbs_read import fixed_hp, TARGETS
+    raw = json.load(open(RAW))
+    scan = json.load(open(os.path.join(HERE, "data", "cbs_readout.json")))
+    f = fixed_hp(pre_trials(raw))
+    pre = {}
+    for L in TARGETS:
+        ref = scan[str(L)]["B_crit"]
+        bc = {h: f[h][str(L)]["B_crit"] for h in f}
+        ok = [v for v in bc.values() if v]
+        pre[str(L)] = {"scan_B_crit": ref, "B_crit_by_seed": {str(int(h) // 10000): v for h, v in bc.items()},
+                       "ratio_by_seed": {str(int(h) // 10000): (v / ref if v else None) for h, v in bc.items()},
+                       "S_by_seed": {str(int(h) // 10000): f[h][str(L)]["S"] for h in f},
+                       "seed_spread": max(ok) / min(ok) if len(ok) > 1 else None,
+                       "within_bar": sum(1 for v in ok if 1 / BAR_BCRIT <= v / ref <= BAR_BCRIT), "n_seeds": len(bc)}
+    z = zng_cells(raw)
+    tuned = json.load(open(os.path.join(HERE, "data", "ft_bcrit_ep50.json")))["arms"]
+    zng = {}
+    for arm, by in z.items():
+        r = {str(s): by[s][2048] / by[s][128] for s in sorted(by) if 2048 in by[s] and 128 in by[s]}
+        zng[arm] = {"best_by_seed": {str(s): {str(b): v for b, v in sorted(by[s].items())} for s in sorted(by)},
+                    "argmin_batch_by_seed": {str(s): min(by[s], key=by[s].get) for s in sorted(by)},
+                    "r_2048_over_128_by_seed": r, "tuned_r50": tuned[arm]["r50"],
+                    "small_wins": sum(1 for v in r.values() if v > BAR_R), "n_seeds": len(r)}
+    res = {"pretrain": pre, "zng": zng}
+    json.dump(res, open(OUT, "w"), indent=1)
+    print(json.dumps(res, indent=1))
+
+
+def selfcheck():
+    """Labels decode to seed and batch; the smoke jobs differ from the design's only in t_steps and time."""
+    js = jobs()
+    assert len(js) == 10 + 3 * 14, len(js)
+    assert len({(j["config"], j["hp_idx"]) for j in js}) == len(js)   # one run dir and result name per run
+    assert all(j["hp_idx"] // 10000 == j["seed"] for j in js if j["kind"] == "pre")
+    assert all((j["hp_idx"] // 100000, j["hp_idx"] % 100000) == (j["seed"], j["B"]) for j in js if j["kind"] == "zng")
+    for s in jobs(smoke=True):
+        d = next(j for j in js if j["config"] == s["config"] and j["hp_idx"] == s["hp_idx"])
+        assert {k for k in s if s[k] != d.get(k)} == {"t_steps", "time", "smoke"}, s
+    assert ALLOWED.match("seed") and ALLOWED.match("training.batchsize") and not ALLOWED.match("training.lr")
+    print("selfcheck OK")
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1]
+    if cmd == "submit":
+        only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
+        submit(sys.argv[2], "--smoke" in sys.argv, only)
+    else:
+        {"collect": collect, "read": read, "selfcheck": selfcheck}[cmd]()
