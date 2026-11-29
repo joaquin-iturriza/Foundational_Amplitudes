@@ -1,0 +1,256 @@
+# L-GATr-slim Z+ng base (preproc_settle): FA-ccin2p3-b988a809's config.yaml (runs/kit/kit_A_uq_zg_me2_n500000_t200000_suprio_protocol,
+# read 2026-11-29 from CC) with its model block replaced by config/model/lgatr_slim.yaml at hidden 52/104 (1,570,790 params at n_scalars=25 (net 1,570,454, lgatr 1.4.4 layout, + 336 particle embedding 20->16),
+# HETEROSC; LLoCa b988a809 1,775,829 incl. its 165,760-param llm4lhc diagram encoder, which slim has no input for).
+# job_kit.sh reads <KIT_PARENT>/config.yaml: stage this file as config.yaml of a directory; run_dir/run_name are overridden by job_kit.
+exp_type: amplitudes
+exp_name: cov_v4_long_hpo8_cc_68224
+data:
+  source: recipes
+  dataset:
+  - kit_uq_zg__me2
+  data_path: data/
+  seed: 42
+  preprocess_per_dataset: true
+  shared_standardization: true
+  affine_multiplicity_std: false
+  particle_order: none
+  drop_coupling_powers: false
+  signedlog_quantile: 0.01
+  processes: null
+  processes_file: /sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/kit/recipes/kit_A_uq_zg_me2_n500000_t200000_suprio_protocol.yaml
+  require_cache: true
+  train_subsample: null
+  eval_subsample: null
+  phase_space_on_pool: false
+  memmap: false
+  memmap_dir: null
+  memmap_prefetch: true
+  subsample: null
+  include_permsym: true
+  train_test_val:
+  - 0.4
+  - 0.5
+  - 0.1
+  no_props: false
+  trafos: {}
+  amp_trafos:
+  - log
+  - standardization
+  incl_fvs: false
+  use_PIDs: false
+  spin_onehot: true
+  color_onehot: true
+  generation_feature: true
+  generation_onehot: true
+  prop_is_massless: true
+  standardize_props: true
+  mass_from_momenta: false
+  coupling_scalars: true
+  internal_mass_scalars: true
+  internal_mass_pdgs:
+  - 23
+  - 6
+  - 25
+  resonance_per_event: false
+  offshell_per_event: true
+  target_propagators: false
+  target_propagator_pdgs:
+  - 23
+  - 24
+  - 6
+  - 25
+  target_propagator_widths:
+    23: 2.4414
+    24: 2.0476
+    6: 1.5083
+    25: 0.006382
+  target_propagator_straddle: 0.005
+  target_propagator_tchannel: false
+  target_propagator_tchannel_max_final: 2
+  target_propagator_tchannel_norm: null
+  offshell_stats: null
+  amp_orders:
+  - - 0
+    - 0
+    - 1
+    - 1
+  target_physics_factor: true
+  target_physics_dim_only: true
+  target_physics_s0: 1.0
+  dimensionless_inputs: true
+  target_physics_orders: true
+  target_physics_dim_ref: qperp
+train: true
+training:
+  iterations: 200000
+  optimizer: Adam
+  lr: 0.001
+  batchsize: 1024
+  validate_every_n_steps: 1000
+  validate_frac: 0
+  clip_grad_norm: 5
+  scheduler: ReduceLROnPlateau
+  train_test_val:
+  - 0.4
+  - 0.5
+  - 0.1
+  subsample: null
+  es_patience: 20000
+  es_load_best_model: true
+  save_intermediate: false
+  load_best_previous: true
+  save_gradients: false
+  save_weights: false
+  save_preds_intermediate: false
+  get_ID: false
+  clip_grad_value: null
+  max_grad_norm: null
+  diverge_patience: 50
+  log_every_n_steps: 1000
+  use_balanced_sampler: false
+  per_process_accumulation: false
+  accumulation_microbatch: null
+  accumulation_steps: 4
+  accumulation_order: interleaved
+  sampler_log_every_n_vals: 10
+  sampler_alpha_ema: 0.7
+  sampler_min_alpha_frac: 0.25
+  sampler_alpha_min: 0.05
+  sampler_sig_k: 2.0
+  sampler_warmup_vals: 10
+  sampler_probe_max: 15
+  sampler_reprobe_every: 20
+  sampler_alpha_window: 30
+  sampler_solo_alpha_path: null
+  sampler_deficit_gamma: 1.5
+  sampler_deficit_cap: 2.0
+  sampler_plateau_floor: 0.3
+  num_workers: 2
+  betas:
+  - 0.99
+  - 0.999
+  eps: 1.0e-08
+  weight_decay: 0
+  scheduler_scale: 1
+  cosanneal_warmup_steps: 0
+  cosanneal_warmup_frac: 0.1800024
+  cosanneal_eta_min: 1.376875e-08
+  reduceplateau_factor: 0.3
+  reduceplateau_patience: 10
+  onecycle_max_lr: 10
+  onecycle_pct_start: 0.3
+  mup_use_optim: true
+  ema_decay: 0.9597525
+  float16: false
+  enable_flash_sdp: false
+  enable_math_sdp: true
+  enable_mem_efficient_sdp: false
+  force_xformers: false
+  allow_tf32: true
+  fused_optimizer: true
+  loss: HETEROSC
+  track_train_eval: true
+  heterosc_select: nll
+  heterosc_beta: 0.0
+  heterosc_sigma_only: false
+  heterosc_mu_only: false
+  heterosc_rank_curve: false
+  rank_curve_max_events: 50000
+  loss_aggregation: mean
+  excess_reference: null
+  excess_beta: 0.0
+  sign_head: false
+  sign_loss_weight: 1.0
+  loss_aggregation_tau: 0.0
+  val_aggregation: geometric_mean
+  dtype: float64
+  regularization: L2
+  regularization_lambda: 0
+  result_path: /sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/kit/kit_A_uq_zg_me2_n500000_t200000_suprio_protocol/result.json
+  is_dyhpo_run: false
+  increment_steps: null
+  muon_weight_decay: 0.04733132
+  heterosc_sigma_stage_steps: 250
+plot: true
+plotting:
+  histograms: true
+  delta: true
+  delta_prepd: true
+  loss: true
+  loss_log_scale: true
+  plot_without_regularization: true
+  plot_mse_het: true
+  per_process_pages: null
+model:
+  _target_: wrappers.AmplitudeLGATrSlimMuPWrapper
+  token_size: 0
+  d_particle_hidden: 16
+  net:
+    _target_: models.lgatr_slim_mup.MuPLGATrSlim
+    in_v_channels: 1
+    out_v_channels: 0
+    hidden_v_channels: 52
+    in_s_channels: null
+    out_s_channels: 1
+    out_channels: 1
+    loss: ${training.loss}
+    hidden_s_channels: 104
+    num_blocks: 8
+    num_heads: 2
+    mlp_ratio: 2
+    attn_ratio: 2
+    num_layers_mlp: 2
+    checkpoint_blocks: false
+    parametrization: mup
+run_name: kit_A_uq_zg_me2_n500000_t200000_suprio_protocol
+base_dir: /sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes
+jobid: null
+seed: 42
+debug: false
+warm_start_idx: 0
+run_dir: /sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/kit/kit_A_uq_zg_me2_n500000_t200000_suprio_protocol
+save: true
+use_mlflow: false
+save_source: true
+ema: false
+ga_settings:
+  use_fully_connected_subgroup: true
+  use_geometric_product: true
+  mix_mvpseudoscalar_into_scalar: true
+  zero_bivector: false
+evaluate: true
+evaluation:
+  batchsize: 16384
+  train_subsample: 2000
+  save_predictions: false
+find_BS: false
+BS_finding:
+  ema_alpha: 0.9
+  n_batches_big: 20
+  n_batches_small: 10
+count_flops: false
+mlflow:
+  db: ${base_dir}/runs/${exp_name}/mlflow/mlflow.db
+  artifacts: ${base_dir}/runs/${exp_name}/mlflow_artifacts
+fine_tune:
+  pretrained_path: null
+  target_stats: parent
+  offshell_stats: parent
+  parent_offshell_stats: null
+  lr_scale: 0.1
+  layer_decay: 1.0
+  freeze_blocks: []
+  reset_output_head: false
+  lora:
+    enabled: false
+    rank: 8
+    alpha: 16.0
+    target:
+    - qkv
+    - out
+  ewc:
+    enabled: false
+    lambda: 1000.0
+    n_fisher_batches: 64
+    fisher_path: null
+run_idx: 0

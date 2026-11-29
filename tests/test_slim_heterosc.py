@@ -1,0 +1,181 @@
+"""muP L-GATr-slim under training.loss=HETEROSC (preproc_settle, the L-GATr-slim Z+ng arm): the readout gives
+[mu, sigma] with sigma = softplus of the pooled logit (as AmplitudeLLoCaWrapper); the sigma stage's freeze leaves only
+the sigma row of the slim readout training; fine_tune.target_stats=own rewrites the slim readout so the fine-tune's
+step-0 prediction is the parent's."""
+import _tmpdir  # noqa: F401  (temp files under one dir removed at exit)
+import gzip
+import json
+import os
+import sys
+import tempfile
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+from omegaconf import OmegaConf
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from base_experiment import BaseExperiment  # noqa: E402
+from experiment import AmplitudeExperiment  # noqa: E402
+
+MP, SP, MO, SO = 0.22, 5.47, 0.72, 0.74   # parent / own target mean and std
+
+
+def _slim(loss):
+    from models.lgatr_slim_mup import MuPLGATrSlim
+    from particle_ids import GLOBAL_PROPERTY_MATRIX as G
+    from wrappers import AmplitudeLGATrSlimMuPWrapper
+    net = MuPLGATrSlim(in_v_channels=1, out_v_channels=0, hidden_v_channels=8, in_s_channels=16, out_s_channels=1,
+                       hidden_s_channels=16, num_blocks=2, num_heads=2, mlp_ratio=2, attn_ratio=2, loss=loss,
+                       out_channels=1)
+    w = AmplitudeLGATrSlimMuPWrapper(net, token_size=0, d_particle_hidden=16)
+    w.setup_particle_features(use_pids=False, property_matrix=G)
+    with torch.no_grad():   # muP's zero-init readout would make every output 0: give it weights
+        net.linear_out.readout_s.weight.normal_()
+        net.linear_out.readout_s.bias.normal_()
+    return w.eval()
+
+
+def _batch(n_ev=6, n=5, seed=0):
+    from particle_ids import global_encode
+    g = torch.Generator().manual_seed(seed)
+    p3 = torch.randn(n_ev * n, 3, generator=g)
+    fm = torch.cat([p3.norm(dim=-1, keepdim=True), p3], -1)
+    tok = torch.tensor(np.tile(global_encode(np.array([-11, 11, 2, -2, 21])), n_ev))
+    return fm, tok, torch.arange(0, n_ev * n + 1, n)
+
+
+def _run(w, b):
+    fm, tok, ptr = b
+    return w(fm, tok, 0.0, 1.0, ptr)
+
+
+def test_heterosc_forward_gives_mu_and_sigma():
+    torch.manual_seed(0)
+    w, b = _slim("HETEROSC"), _batch()
+    out = _run(w, b)
+    assert out.shape == (6, 2), out.shape
+    assert w.net.linear_out.readout_s.out_features == 2
+    # sigma is softplus of the per-event mean of the per-particle logit (sigma_after_pool)
+    fm, tok, ptr = b
+    with torch.no_grad():
+        from wrappers import _block_diagonal_attn_mask
+        z = w._run_net(fm, w._scalars(tok, fm, ptr, None), attn_mask=_block_diagonal_attn_mask(ptr, fm.device))
+        zp = z.view(6, 5, 2).mean(1)
+    torch.testing.assert_close(out[:, 0], zp[:, 0], rtol=1e-5, atol=1e-6)
+    torch.testing.assert_close(out[:, 1], F.softplus(zp[:, 1]).clamp_min(1e-6), rtol=1e-5, atol=1e-6)
+    assert (out[:, 1] > 0).all()
+    # MSE keeps the one-channel readout and (B, 1) output
+    torch.manual_seed(0)
+    m = _slim("MSE")
+    assert m.net.linear_out.readout_s.out_features == 1 and _run(m, b).shape == (6, 1)
+
+
+def test_sigma_stage_freeze_trains_only_sigma_row():
+    torch.manual_seed(0)
+    s = type("S", (), {})()
+    s.cfg = OmegaConf.create({"model": {"net": {"out_channels": 1}}})
+    s.model = _slim("HETEROSC")
+    AmplitudeExperiment._freeze_all_but_sigma_head(s)
+    train = [n for n, p in s.model.named_parameters() if p.requires_grad]
+    assert sorted(train) == ["net.linear_out.readout_s.bias", "net.linear_out.readout_s.weight"], train
+    _run(s.model, _batch()).sum().backward()
+    lin = s.model.net.linear_out.readout_s
+    assert (lin.weight.grad[0] == 0).all() and lin.bias.grad[0] == 0          # mu row zeroed
+    assert lin.weight.grad[1].abs().sum() > 0 and lin.bias.grad[1] != 0        # sigma row trains
+
+
+class _Stub:
+    _load_pretrained_weights = BaseExperiment._load_pretrained_weights
+    _map_head_to_own_stats = BaseExperiment._map_head_to_own_stats
+
+    def __init__(self):
+        self.cfg = OmegaConf.create({"seed": 42, "training": {"loss": "HETEROSC"}, "model": {"net": {}},
+                                     "fine_tune": {"target_stats": "own", "grow_width": False, "shrink_perturb": None}})
+        torch.manual_seed(1)
+        self.model = _slim("HETEROSC")
+        self.device = "cpu"
+        self.prepd_mean, self.prepd_std = [MO], [SO]
+
+
+def test_head_map_rewrites_slim_readout():
+    torch.manual_seed(0)
+    parent = _slim("HETEROSC")
+    with torch.no_grad():
+        parent.net.linear_out.readout_s.bias[1] = -9.0          # a trained parent's small sigma
+    with tempfile.TemporaryDirectory() as tmp:
+        os.makedirs(os.path.join(tmp, "models"))
+        json.dump({"prepd_mean": [MP] * 3, "prepd_std": [SP] * 3}, open(os.path.join(tmp, "data_stats.json"), "w"))
+        OmegaConf.save(OmegaConf.create({"training": {"loss": "HETEROSC"}}), os.path.join(tmp, "config.yaml"))
+        p = os.path.join(tmp, "models", "m.pt.gz")
+        with gzip.open(p, "wb") as f:
+            torch.save({"model": parent.state_dict()}, f)
+        s = _Stub()
+        s._load_pretrained_weights(p)
+    b = _batch(seed=3)
+    with torch.no_grad():
+        op, oo = _run(parent, b), _run(s.model, b)
+    torch.testing.assert_close(MO + SO * oo[:, 0], MP + SP * op[:, 0], rtol=0, atol=1e-4)   # y exactly the parent's
+    torch.testing.assert_close(SO * oo[:, 1], SP * op[:, 1], rtol=1e-3, atol=0)             # sigma in y units
+
+
+def test_lorentz_invariant():
+    """The lgatr 2.0 port keeps the output a Lorentz scalar: a boost of every momentum leaves mu and sigma."""
+    from lloca.utils.rand_transforms import rand_lorentz
+    torch.manual_seed(0)
+    w = _slim("HETEROSC").double()
+    fm, tok, ptr = _batch()
+    L = rand_lorentz((1,), dtype=torch.float64)[0]
+    a, b = w(fm.double(), tok, 0.0, 1.0, ptr), w(fm.double() @ L.T, tok, 0.0, 1.0, ptr)
+    torch.testing.assert_close(a, b, rtol=1e-7, atol=1e-9)
+
+
+def _lgatr144():
+    """lgatr 1.4.4's L-GATr-slim (the net of tab:arch), imported as lgatr144 from the wheel in tests/fixtures."""
+    import importlib
+    import zipfile
+    whl = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "lgatr-1.4.4-py3-none-any.whl")
+    root = tempfile.mkdtemp()
+    with zipfile.ZipFile(whl) as z:
+        z.extractall(root)
+    os.rename(os.path.join(root, "lgatr"), os.path.join(root, "lgatr144"))   # its imports are all relative
+    sys.path.insert(0, root)
+    return importlib.import_module("lgatr144.nets.lgatr_slim")
+
+
+def test_port_matches_lgatr_144():
+    """The lgatr 2.0 port is lgatr 1.4.4's slim net: with 1.4.4's weights copied in (vectors (..., 4, c) here,
+    (..., c, 4) there) the outputs agree, and at the Z+ng base config's 52/104 channels, 8 blocks, 2 heads the parameter count is
+    1.4.4's (no norm gains, the qkv bias kept)."""
+    from models.lgatr_slim_mup import MuPLGATrSlim
+    old = _lgatr144()
+    kw = dict(in_v_channels=1, out_v_channels=0, hidden_v_channels=8, in_s_channels=16, out_s_channels=1,
+              hidden_s_channels=16, num_blocks=2, num_heads=2, mlp_ratio=2, attn_ratio=2)
+    torch.manual_seed(0)
+    ref = old.LGATrSlim(**kw).double()
+    new = MuPLGATrSlim(**kw, parametrization="sp").double()   # sp: stock readout and 1/sqrt(d) logits, as 1.4.4
+    sd = {k: v for k, v in ref.state_dict().items() if not k.endswith("metric")}
+    missing, unexpected = new.load_state_dict(sd, strict=False)
+    assert not unexpected and all(k.endswith("metric") for k in missing), (missing, unexpected)
+    v, s = torch.randn(3, 5, 1, 4, dtype=torch.float64), torch.randn(3, 5, 16, dtype=torch.float64)
+    ov, os_ = ref(v, s)
+    nv, ns = new(v, s)
+    torch.testing.assert_close(ns, os_, rtol=1e-10, atol=1e-12)
+    # fresh init: scalar biases drawn as 1.4.4's nn.Linear default (2.0 zeroes them), same spread layer by layer
+    fresh_new, fresh_old = MuPLGATrSlim(**kw, parametrization="sp"), old.LGATrSlim(**kw)
+    bn = {k: p for k, p in fresh_new.named_parameters() if k.endswith("linear_s.bias")}
+    bo = {k: p for k, p in fresh_old.named_parameters() if k.endswith("linear_s.bias")}
+    assert bn.keys() == bo.keys() and all(p.abs().max() > 0 for p in bn.values()), (bn.keys(), bo.keys())
+    for k in bn:   # uniform(-b, b): both bounded by the same 1/sqrt(fan_in)
+        b = 1.0 / dict(fresh_new.named_modules())[k[:-len(".bias")]].in_features ** 0.5
+        assert bn[k].abs().max() <= b and bo[k].abs().max() <= b and (bn[k].numel() < 8 or bn[k].abs().max() > 0.3 * b), k
+    wide = dict(kw, hidden_v_channels=52, hidden_s_channels=104, num_blocks=8)   # zng_slim_base_config.yaml
+    n = lambda m: sum(p.numel() for p in m.parameters())
+    assert n(MuPLGATrSlim(**wide)) == n(old.LGATrSlim(**wide)), (n(MuPLGATrSlim(**wide)), n(old.LGATrSlim(**wide)))
+
+
+if __name__ == "__main__":
+    for name, f in list(globals().items()):
+        if name.startswith("test_"):
+            f()
+            print(f"{name} OK")

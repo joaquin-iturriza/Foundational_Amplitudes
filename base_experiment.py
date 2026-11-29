@@ -28,6 +28,19 @@ from hydra.utils import instantiate
 from torch_ema import ExponentialMovingAverage
 
 from misc import get_device, flatten_dict
+
+
+def _is_readout_key(k, kind):
+    """`k` is the readout's `kind` (weight/bias) tensor: LLoCa's net.net.linear_out, L-GATr-slim's
+    net.linear_out.readout_s (models/lgatr_slim_mup.MuPReadout's scalar rows)."""
+    return k.endswith(f"linear_out.{kind}") or k.endswith(f"linear_out.readout_s.{kind}")
+
+
+def _readout(model):
+    """The readout Linear whose rows are [mu(, sign)(, sigma)]: LLoCa's net.net.linear_out, L-GATr-slim's
+    net.linear_out.readout_s."""
+    lin = getattr(model.net, "net", model.net).linear_out
+    return getattr(lin, "readout_s", lin)
 import logger
 from logger import LOGGER, MEMORY_HANDLER, FORMATTER
 from plots import plot_gradients, plot_weights
@@ -376,8 +389,8 @@ class BaseExperiment:
         # === instantiate model ===
         # `loss` is a (largely vestigial) net field that only some backbones declare;
         # propagate the training loss into it only when the net config has the key.
-        # The lloca transformer declares it (and its ctor accepts it); the lgatr
-        # backbones don't, and their constructors don't take a `loss` kwarg.
+        # The lloca transformer and the L-GATr-slim net (HETEROSC readout) declare it;
+        # full L-GATr does not, and its constructor takes no `loss` kwarg.
         if "loss" in self.cfg.model.net:
             self.cfg.model.net.loss = self.cfg.training.loss
         self.model = instantiate(self.cfg.model)
@@ -1574,7 +1587,7 @@ class BaseExperiment:
                     own_roles = (["mu", "sign", "sigma"] if bool(self.cfg.model.net.get("sign_channel", False))
                                  else ["mu", "sigma"])
                     own = self.model.state_dict()
-                    for k in [k for k in state_dict if k.endswith("linear_out.weight") or k.endswith("linear_out.bias")]:
+                    for k in [k for k in state_dict if _is_readout_key(k, "weight") or _is_readout_key(k, "bias")]:
                         v = state_dict[k]
                         if k not in own or v.shape[1:] != own[k].shape[1:]:
                             continue
@@ -1598,7 +1611,7 @@ class BaseExperiment:
                     if str(self.cfg.training.get("loss")) != "HETEROSC":
                         raise RuntimeError("fine_tune.reset_sigma_head needs training.loss=HETEROSC (no sigma row)")
                     n_sig, fresh = int(self.cfg.model.net.out_channels), self.model.state_dict()
-                    keys = [k for k in state_dict if k.endswith("linear_out.weight") or k.endswith("linear_out.bias")]
+                    keys = [k for k in state_dict if _is_readout_key(k, "weight") or _is_readout_key(k, "bias")]
                     if not keys:
                         raise RuntimeError("fine_tune.reset_sigma_head: the checkpoint has no linear_out")
                     for k in keys:
@@ -1615,7 +1628,7 @@ class BaseExperiment:
             self._shrink_perturb(float(sp[0]), float(sp[1]))
 
         if reset_output_head:
-            head = self.model.net.net.linear_out
+            head = _readout(self.model)
             nn.init.zeros_(head.weight)
             if head.bias is not None:
                 nn.init.zeros_(head.bias)
@@ -1654,8 +1667,8 @@ class BaseExperiment:
         a, c = float(psd[0]) / float(osd[0]), (float(pm[0]) - float(om[0])) / float(osd[0])
         if a == 1.0 and c == 0.0:   # the same stats (a run rebuilt on its own checkpoint): nothing to map
             return
-        kw = [k for k in state_dict if k.endswith("linear_out.weight") and "sign" not in k]
-        kb = [k for k in state_dict if k.endswith("linear_out.bias") and "sign" not in k]
+        kw = [k for k in state_dict if _is_readout_key(k, "weight") and "sign" not in k]
+        kb = [k for k in state_dict if _is_readout_key(k, "bias") and "sign" not in k]
         assert len(kw) == len(kb) == 1, f"target_stats=own head map: readout tensors {kw} {kb}"
         W, b = state_dict[kw[0]].clone(), state_dict[kb[0]].clone()
         if getattr(self.model, "input_asym_factor", False):

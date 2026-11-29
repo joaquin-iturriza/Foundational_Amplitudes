@@ -11,6 +11,8 @@ net:
   hidden_v_channels: 8    # μP width axis (vector)
   in_s_channels: null     # set by experiment.init_data = n_scalars (particle encoding + order)
   out_s_channels: 1       # scalar amplitude
+  out_channels: 1         # the target dimension (experiment's sigma split and sigma stage); = out_s_channels
+  loss: MSE               # set to training.loss by base_experiment.init_model (HETEROSC: [mu, sigma] readout)
   hidden_s_channels: 16   # μP width axis (scalar)
 
   num_blocks: 8
