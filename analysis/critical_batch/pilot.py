@@ -37,7 +37,7 @@ SMOKE = 90000000
 # design thresholds (plan design critical_batch, 2026-11-29): the factor-2 bar (the scan's trial bootstrap at -2.08),
 # the 1.22 bar of D563 (r = best 2048 / best 128 above it: the small batch wins)
 BAR_BCRIT, BAR_R = 2.0, 1.22
-ALLOWED = re.compile(r"^(seed|run_dir|exp_name|base_dir|training\.(result_path|iterations|increment_steps|batchsize)"
+ALLOWED = re.compile(r"^(seed|run_dir|run_name|exp_name|base_dir|training\.(result_path|iterations|increment_steps|batchsize)"
                      r"|hydra\..*)$")
 
 
