@@ -52249,9 +52249,9 @@ entries:
       critical-batch protocol first'
   owner:
     agent: a1fe982f337784e08
-    state: stopped
+    state: working
     since: '2026-11-28T21:35:59.667000+00:00'
-    state_at: '2026-11-28T22:40:55.053000+00:00'
+    state_at: '2026-11-29T00:28:43.396000+00:00'
     context: 84312
     context_at: '2026-11-28T22:38:48+00:00'
   designs:
