@@ -1,0 +1,10 @@
+# producer: /home/joaquin/work/FA/analysis/critical_batch/precond_read.py f1e7773fcd889f896ec02368d71defb79c6ecc96
+$B_{\rm simple}$
+$B_{P}$
+$B_{\rm noise}$
+$B_{{\rm noise},P}$
+$B_{\rm simple}$, independent batches
+$B_{P}$, independent batches
+canonical batch 16384
+off scale ($>10^6$)
+$B_{\rm crit}$, batch-size scan
