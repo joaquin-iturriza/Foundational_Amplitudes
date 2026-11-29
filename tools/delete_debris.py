@@ -8,6 +8,9 @@ CPU job (scripts/job_delete_debris.sh), never on a login node. Classes, each re-
   smoke_models  the model files (WEIGHTS, anything under models/) of the launch-path smoke runs in runs/zz_smoke/
            (scripts/job_config_smoke.sh, 50 steps) with no file newer than --scratch-days and whose name no committed
            file names; their configs, logs and metrics stay (D550's "old smoke and probe runs")
+  mmap_shifted  amp_mmap_cache keys holding one-loop pools stored with the mass-scheme shift, as tools/unshift_pools.py
+           inventory listed them ($SCRATCH/zz_unshift/inventory.json "caches"): no recipe resolves to them once the
+           corrected pools carry their new recipe_id (plan ladder_data_check), kept if a live slurm job names the key
   preds    the per-event zero-shot prediction dirs scripts/job_catalog_v3_short.sh writes ($SCRATCH/zz_v4_short_*,
            zz_v4_long_*, with their .prev_* copies) with no file newer than --pred-days, kept when an open plan entry (not done
            or withdrawn; any field but findings, history, evidence, dead_ends: D606) or a live slurm job of the user (scontrol record or stdout) names the
@@ -149,6 +152,12 @@ def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None):
         for f in files:
             if f.endswith(WEIGHTS) or "/models/" in f[len(r):]:
                 yield "smoke_models", f
+    inv = os.path.join(scratch, "zz_unshift", "inventory.json")
+    if "mmap_shifted" in classes and os.path.exists(inv):
+        for c in json.load(open(inv)).get("caches", []):
+            p = os.path.join(scratch, "amp_mmap_cache", c["key"])
+            if os.path.isdir(p) and not site_users(c["key"]):
+                yield "mmap_shifted", p
     if "preds" in classes:
         for p, why in pred_dirs(scratch, pred_days, plan):
             if why:
@@ -164,7 +173,7 @@ def main():
     ap.add_argument("--classes", default="smoke,mmap,scratch,smoke_models")
     ap.add_argument("--pred-days", type=float, default=7.0, help="preds: kept while any file is newer")
     ap.add_argument("--plan", default=os.path.join(ROOT, "plan", "plan.yaml"))
-    ap.add_argument("--expect-gib", default="smoke=1.4,mmap=4.8,scratch=2.2,smoke_models=7.0,preds=27.6",
+    ap.add_argument("--expect-gib", default="smoke=1.4,mmap=4.8,scratch=2.2,smoke_models=7.0,preds=27.6,mmap_shifted=16.8",
                     help="the inventory's apparent GiB per class (FA-ccin2p3-b949c4ee); a class listing over 2x is skipped")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
