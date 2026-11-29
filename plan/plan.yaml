@@ -62933,7 +62933,8 @@ entries:
       FA-ccin2p3-eb2a77eb FA-ccin2p3-6ada314a FA-ccin2p3-e967f076 FA-ccin2p3-0481ed4f FA-ccin2p3-18878edf FA-ccin2p3-1374c941
       FA-ccin2p3-f6f24d19 FA-ccin2p3-912bb965 FA-ccin2p3-96c4b7f7 FA-ccin2p3-23e0954a FA-ccin2p3-c93701b0 FA-ccin2p3-397c2af8
       FA-ccin2p3-3040d9a8 FA-lxplus-4e5dd049 FA-lxplus-ae43f718
-    '2': FA-ccin2p3-454112e3 (the A1 catalog smoke whose model smoke_h5_a5c starts from; design rev 19d PASS 2026-11-29T19:5x)
+    '2': 'next owner: A1 catalog smoke FA-ccin2p3-454112e3 COMPLETED, its model is ready: submit smoke_h5_a5c (launch.py submit
+      --wave smoke --only smoke_h5_a5c)'
     '6': FA-lxplus-f1f019f2
     '7': repo reviewer abf7cde5f845ea7ff on slim-f64 3f31641b7 (float64 padded attention; smoke FA-lxplus-b6714136 refused
       at the float64 assert), then re-smoke smoke_slim3_A0 --suffix _r2
