@@ -44036,9 +44036,6 @@ entries:
   - D576
   - D578
   next:
-    29: 'step 26''s PARTLY branch (feature rule): the Breit-Wigner target arm''s own 8-trial DyHPO search over the template''s
-      space (sweep_config_llmcmp_c_tprop.yaml, single fidelity 60,840 steps), best against part (c)''s best (trial_1860);
-      ~128 GPU-h at ~16 h per trial, above 100: on Joaquin''s go; own design and review'
     30: 'Step 28 next attempt (split level): the same writer with --level-split: the per-process level of log(|M|^2 F) = the
       network on the pools'' log|M|^2 means (step 27''s estimator, its new-43 level error 0.055) + each pool''s own mean log
       F over the same 2000 events (F is a function of the momenta, read from c_latest''s feat dirs; no label of a held-out
@@ -44409,13 +44406,6 @@ entries:
     since: '2026-11-29T09:52:17+00:00'
     state_at: '2026-11-29T09:52:17+00:00'
   step_why:
-    29:
-      feeds: 'D564: does the Breit-Wigner factor in the target, at its own best HPs, beat part (c)''s best on held out without
-        the seen cost (1.85x) seen at trial_1860''s HPs'
-      if:
-      - 'YES (best tprop trial''s held-out pooled RMSE below c_best''s 1.178 beyond the retrain spread, seen within 1.11x):
-        part (c)''s setup takes the factor'
-      - 'NO: the factor stays a per-family fix with a seen cost; reported'
     30:
       feeds: 'D566: does the per-process level lever (step 16, kept regardless of sampling in step 27''s control) carry to
         part (c)''s setup, where the new-family level is the largest share of the held-out error'
