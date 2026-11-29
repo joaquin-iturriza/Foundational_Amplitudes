@@ -53369,6 +53369,39 @@ entries:
       at -2.30 spans 5120-7830, the least determined target, and the seed-42 tuned-hp pilot is 2.40x off there; seed spread
       bar 2x <- a measured spread: the same trial bootstrap factor 2.1; budget 13.5 GPU-h <- D536 (100 GPU-h for work D532
       and D560 name)'
+    fix_at: '2026-11-29T00:48:51+00:00'
+    fix: '1) Wall time and limits (time per unit from the same setup): the per-run targets use the step model in the comment
+      of sweep_config_cbs_b2048.yaml (0.12 s + 0.86 s x B/16384), which this entry''s own finding of 2026-11-24 21:52 measured
+      wrong on V100 (0.65/0.72/0.82/1.02/1.89 s/step at 2048..32768 against 0.23/0.33/0.55/0.98, 2.8x at 2048). hp1333 at
+      2048 runs its whole 34085-step horizon (cbs_trials.json: 401 validations, no timeout), so on V100 it needs about 6.3
+      h, not 2.9 h, and the 3:27 limit is the one the scan''s 2048 trials timed out under (steps 18020-19125). Jobs are not
+      pinned to a GPU model. Fix: recompute every target from the measured per-batch rates (or the hp1333 trials'' own sacct
+      times on the GPU they ran on), set limits from them (2048 about 7 h), and restate the total (about 20 GPU-h, not 13.5).
+      2) Common sense on the 2048 cost: seed 42''s hp1333 run at 2048 reaches its best -2.26 at step 9690 and then blows up
+      (validation 1e11-1e14 over the last validations), so about two thirds of each 2048 run, roughly 4 V100-h per seed and
+      the largest share of the batch, is spent after anything the read uses. Either state why the full horizon is needed (a
+      new seed may reach -2.30 late, at what cost) or end it on a rule fixed before the run that keeps the schedule (t_steps
+      unchanged), for example stopping on non-finite or exploded validation. 3) Readout not shown to be written and read:
+      the new seeds run as detached trials, which write into runs/cbs_b<B>/trial_1333_r<k> (run_trial.py claims a new name
+      because trial_1333 exists) and the result into the sweep''s results dir; scan_state.py''s collector matches run_dir
+      by trial_(\d+)$ and would miss the _r<k> dirs, and cbs_read.py --fixed-hp takes the first trial with a given hp_idx
+      per batch with no seed key, so the seeds would mix or be dropped. Name the collector that builds one trials.json per
+      seed ({batch: [result with val_curve, validate_every, lr, hp_idx]}), and show it on the smoke''s output (or a CPU dry
+      run as a CPU job) before the batch is sized. 4) Inherited settings: the setup is named after the hp1333 trials, but
+      the design only asserts that seed is the only difference. List the keys of the new launch (Hydra --cfg job of the detached
+      trial with --hp seed=43) that differ from runs/cbs_b<B>/trial_1333/config.yaml at each batch, and have the smoke confirm
+      seed=43 actually overrides the config''s seed: 42 (it appears twice in the sweep config). 5) Disk: no disk per job or
+      free disk is stated. Read the hp1333 trials'' run-dir size on CC (no checkpoints are saved, so it should be small) and
+      the site''s free disk at submission, and state both. 6) Outcome cost: YES says protocol cost = 5 runs, but in a new
+      setting the tuned hyperparameters themselves come from an 8-trial search at one batch, so the protocol is 8 + 4 = 12
+      runs against the scan''s 40. State that cost in both branches, since it is what Joaquin weighs. 7) Minor: the 32768
+      limit is quoted as 3:27 ''as the scan''s'', but the scan''s 32768 limit was 3:15. Budget source: D536 covers agent_redesign
+      in the ledger. The corrected ~20 GPU-h is under the 30 GPU-h confirm line in any case, so cite that rule rather than
+      D536. Checks that hold: one change (seed only, at fixed hp1333, the scan''s configs), measure sensitivity (pilot B_crit
+      3060/5435/16016 vs 2500/4420/6690 at seed 42, hp sets move it 2.3-6.2x; cbs_fixed_hp.json confirmed), seeds (no seed
+      spread measured anywhere, and the design measures it with 3 seeds at every batch), thresholds sourced (trial bootstrap
+      2060-5260 around 4420 in cbs_readout.json), not a repeat (results.tex searched for seed spread, seed repeat, fixed hp,
+      one run per batch, pilot, hp1333: no seed repeat of a scan trial), HETEROSC, the same preprocessing as the scan.'
   step_waits:
     '6': design-reviewer of the step 6 design (pilot seed check)
     '4': step 6 readout (pilot seed check)
