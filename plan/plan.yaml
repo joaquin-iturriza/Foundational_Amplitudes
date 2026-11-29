@@ -57609,6 +57609,11 @@ entries:
       with kinematic distributions, one-shot and fine-tuned; 3d Jonas'' extrapolation adding one gluon at a time (Z+ng), with
       kinematic distributions, one-shot and fine-tuned. Every panel in median |Delta|, delta plots and kinematic distributions
       (D613).'
+    3: 'Merge branch asym-vob (6c788ceb3, A6 on loops: V/B with every asymptotic term off) into trunk on the repo reviewer''s
+      pass; then, once critical_batch''s protocol is final (D623), the D395 smokes of the 09:48 design (in-memory catalog
+      cell with the sign head per target key, A6 V/B fine-tunes, the rest listed), host memory and load time read from them,
+      then the 288-run batch at site pick''s width; when making configs drop the design''s stale ''the cell''s memmap cache
+      is new'' sentence (in memory now).'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -57724,6 +57729,11 @@ entries:
       - 'one candidate is best or level on every axis: adopted, and the studies that depend on the target are rerun with it'
       - 'candidates win on different axes: the compartmentalised combination (per structure) is tested as its own arm before
         adoption'
+    3:
+      feeds: which target preprocessing we adopt for good (D624), via the one-seed test's batch
+      if:
+      - 'reviewer PASS and every smoke clean: submit the batch at site pick''s width, wall target recorded'
+      - 'reviewer FIX or a smoke fails: fix the path (code or config) and rerun that smoke before the batch'
   owner:
     agent: aed32bec388066a3a
     state: working
