@@ -61815,7 +61815,7 @@ entries:
       - 'it does not: the direction matters, reported with step 1'
   owner:
     agent: a522cd62430206ff7
-    state: working
+    state: closed
     since: '2026-11-29T04:53:08.634000+00:00'
     state_at: '2026-11-29T10:09:05+00:00'
     context: 194246
@@ -62104,37 +62104,35 @@ entries:
     start: '2026-11-29T09:39:54+00:00'
     at: '2026-11-29T09:39:54+00:00'
   handoff:
-    state: 'Step 1 (copy test on CPU, design passed 2026-11-28). Dry run FA-ccin2p3-ff368030 passed: CPU against the stored
-      GPU read of g g -> t t~ H under DlessInOrd has rms q diff 2.1e-6 with t equal; the H and N@H rows overlap on 2000 events;
-      labeller self-checks pass on 6 pairs; one-build read of 1352 training processes 3084 s. The catalog_v4 g g -> h t t~
-      / d d~ -> h t t~ pair is refused by the design''s own labeller rule (max rel. diff 1.9e-4 > 1e-6): it gets no copy test,
-      its own reads stay. Batch copy_test_cpu (target 1 h/job, recorded). Done: pairs DlessIn FA-ccin2p3-e09242eb, DlessInNoDiag
-      61f85e2e, DlessInOrd 2a7cf913; train DlessIn df658055, DlessInNoDiag 579a4b8a, DlessInOrd_notop a2633042, DlessInOrd
-      (dry run ff368030). Pairs DlessInOrd_notop 211db504, v4_trial1262 7c32cd8d, v4_pid 5ae8666c, v4_qn 644ac781 were RUNNING
-      at last poll: read their ends (site runs, site logs). Still to send, once CC''s catalog_v4 _nlo val .alphas.npy files
-      are restored (worker E10141, write_own_alphas.py; ladder_data_check ae73eeadb): train v4_trial1262, v4_pid, v4_qn (site
-      pick, then site submit ccin2p3 FA scripts/job_extrap_copy.sh --item extrap_explain --allow-dirty --hdr=--time=02:00:00
-      -- train <arm>), then collect with --hdr=--dependency=afterok:<the 3 slurm ids> (run every site submit unpiped or with
-      set -o pipefail). Then locally: copy_test.py fetch <collect run>, copy_test.py (figures copy_shape_errors, copy_kin_<H>;
-      check_caption; median |log ratio| first). Step 1 waits on the placeholder date 2026-11-30: the main session resumes
-      the owner when CC is whole. Repo-reviewer a89fe3c71db52c22c asked to re-check bcc544925 (the train-list filter is now
-      a refusal).'
+    state: 'Step 1 (copy test on CPU, design passed 2026-11-28). Every pairs read is done: Daniel arms e09242eb, 61f85e2e,
+      2a7cf913, 211db504; catalog_v4 arms 7c32cd8d (trial 1262), 5ae8666c (pid), 644ac781 (qn). Train reads done: DlessIn
+      df658055, DlessInNoDiag 579a4b8a, DlessInOrd_notop a2633042, DlessInOrd (dry run ff368030), v4_trial1262 FA-ccin2p3-66cc1a76
+      (COMPLETED in 1h48, 1153/1153 processes, at 169f231bee under the earlier name-based reshift; its parent trained 2026-11-04,
+      so the target is the same). IN FLIGHT: the trainsmoke jobs FA-ccin2p3-7fd0815c (v4_pid) and a6840b78 (v4_qn) at 11e19d5d3,
+      5 events per process, through the whole build and the first forward; step 1 waits on them. NEXT: read both smoke logs
+      (PROCESS_MEANS read 1153 and no error line). If they pass, site pick, then: site submit ccin2p3 FA scripts/job_extrap_copy.sh
+      --item extrap_explain --allow-dirty --hdr=--time=04:00:00 -- train v4_pid, and the same for v4_qn (target copy_test_cpu_v4train
+      2.5 h, recorded), then collect with --hdr=--time=01:00:00 --hdr=--dependency=afterok:<the 2 slurm ids> (unpiped or set
+      -o pipefail; run site pick right before each submit, and wrap it in timeout 115, since it hangs at times). Then locally:
+      copy_test.py fetch <collect run>, then copy_test.py (figures copy_shape_errors and copy_kin_<H>; check_caption; median
+      |log ratio| first). The write-up must say the catalog_v4 parents learned the shifted one-loop target (c0+delta) x Born.
+      Repo-reviewer a26fe69ae51ba1e45 holds the code backlog: it blocked on 5b0642b8f (fixed at 9c2ea915a, re-check sent);
+      11e19d5d3 still needs to go to it.'
     decisions: 'Joaquin''s: D632 (the question), D623 (no GPU job before critical_batch''s protocol), D613/D614/D636 (relative
-      measures, kinematic distributions). Mine: pairs restricted to equal external masses (the neighbour is labelled on the
-      same events); copy index C=var(q-t_H)/var(q-t_N@H) with bootstrap interval and copy slope; separability gate on var(q_N-t_N);
-      conditioning rule set before the run; 2000 events per read, 200 per training process; single seed (no valid seed twins),
-      seed twins a question after D623; reads use n_train 0 (CC keeps no train pools; q and t do not depend on the own stats);
-      CPU eval batch 256 (dense mask); --layer-means process keeps the parent''s target stats; probes take the parent''s coupling-order
-      source; DlessInOrd''s train read is the dry run''s (same code).'
-    ruled_out: 'A trained/held-out t t~ H pair in catalog_v4 (every top process held out, H3). Stored Daniel-split reads for
-      kinematics (no pool rows). A hand-built gate var(t_H-t_N@H)>var(q-t_H) (removes copying pairs). Dropping training processes
-      from the one-build read: the parent''s per-dataset preprocessing refuses a cut list (FA-ccin2p3-6d4e1ade) and it shifts
-      every read (repo-reviewer).'
-    running: Pairs FA-ccin2p3-211db504, 7c32cd8d, 5ae8666c, 644ac781 (CPU, CC) if not ended
-    files: analysis/extrap_explain/neighbour_pools.py, analysis/extrap_explain/copy_collect.py, analysis/extrap_explain/copy_test.py,
-      scripts/job_extrap_copy.sh, tools/zero_shot_parent.py, models/attention_lloca_mup.py (dense mask without CUDA), evaluate_daniels_catalog/model/lap_pe.json,
-      analysis/catalog_daniel/data/catalog_short_*_sigstage.npz
-    written: '2026-11-29T04:06:08+00:00'
+      measures, kinematic distributions). Coordinator''s, from ladder_data_check: score each parent on the target it trained
+      on (the shift delta x Born x f added back), no data cut. Mine: data.reshift_mass_scheme, decided per pool: the parent''s
+      training span (start = run-root data_stats.json, the earlier of it and config.yaml; end = the checkpoint''s mtime, .gz
+      accepted) against the pool''s correction day (provenance.unshifted.date, else its ''created'' field). Training ended
+      before that day: add the shift. Training started after: use the pool as stored. Overlap or no date: refuse. Train-read
+      target 2.5 h, limit 4 h, from trial 1262''s measured rate with qn''s 1.5x per event; the earlier mine (copy index C,
+      gate, single seed, n_train 0, CPU eval batch 256, etc.) as in the previous hand-off.'
+    ruled_out: 'As before. Also: dropping pools from the read, or cutting events <= 0 (they are MadLoop''s own c0 x Born,
+      not a bug). Deciding the reshift by arm name (repo-reviewer). Dating a parent by its config.yaml (rewritten on resume).'
+    running: FA-ccin2p3-7fd0815c, FA-ccin2p3-a6840b78 (trainsmoke, CPU, CC)
+    files: analysis/extrap_explain/{neighbour_pools,copy_collect,copy_test,scan_log_pools}.py, scripts/job_extrap_copy.sh,
+      tools/zero_shot_parent.py, experiment.py (_reshift_mass_scheme, _parent_span, non-finite pool check), tools/unshift_pools.py
+      (shift_term), tests/test_reshift_mass_scheme.py, config/amplitudes.yaml (data.reshift_mass_scheme)
+    written: '2026-11-29T10:15:35+00:00'
   findings:
   - at: '2026-11-28T20:36:53+00:00'
     text: 'Smoke FA-ccin2p3-41e98a01 failed in neighbour_pools.py: the Daniel-catalog standalone dc_gg_ttxh_standalone had
