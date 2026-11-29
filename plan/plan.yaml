@@ -58047,7 +58047,7 @@ entries:
   match: preproc_*
   evidence:
     runs: []
-    commit: d37e4aa7e
+    commit: 8c6371ab8
     paths:
     - analysis/preproc_settle/cost_model.py
     - analysis/preproc_settle/data/factor_variance_summary.json
@@ -58058,6 +58058,7 @@ entries:
     - analysis/zng_uq/benchmark.py
     - scripts/job_kit.sh
     - scripts/job_pre_h5.sh
+    - scripts/job_zng_zeroshot.sh
     - tests/test_antenna_target.py
     - tests/test_preproc_score.py
     - tools/kit_zoom.py
