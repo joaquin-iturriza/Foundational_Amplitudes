@@ -61648,6 +61648,16 @@ entries:
       events (lnmed_all) and reports wrong-sign share. Cost 288 new runs, 224 GPU-h, ~9 h wall at 37 GPUs (cost_model.py @f8174fa1f
       ''SIGNED one-loop revision''), within D648 (221 + 62). The batch waits only on critical_batch''s protocol (D623) and
       the asym-vob merge.'
+  - at: '2026-11-29T18:44:48+00:00'
+    text: '2026-11-29T19:45: (1) Catalog cell at --mem 128G: all 8 smokes (A0 A1 A3 A4 A5a A5b A6 L1) loaded the whole in-memory
+      cell (109,959,600 events, 24 min), built the propagator masks where 64G was killed, and finished 50 steps (peak VRAM
+      18.6 GB); sigma stage and zero-shot reads still running at 19:40. (2) The joint Z+ng parents pool one (mu, sigma) over
+      n (shared_standardization from FA-ccin2p3-b988a809''s config; data_stats.json of pre_zng3_A0 -4.769/4.707, A2 0.828/0.330,
+      A6 7.470/1.504, n<=3 A3 smoke -4.769/4.707), not per n as revision 18b said; per-n stds are refused by every asymptotic-factor
+      arm (experiment.py 1291), so the runs stay and the design says pooled (revision 19c). The Z+ng fine-tune head map needs
+      no fix (one statistic per side); a per-process extrapolation written for it (375686e4c) was reverted (6689c8d5d). (3)
+      Joint scorer: scripts/job_zng_zeroshot.sh ZNG_PARENT/ZNG_OUT/ZNG_PROCS + analysis/zng_uq/benchmark.py collect of runs/kit/zng_joint_*
+      @987501f49 (repo reviewer passed, watermark 987501f49); smoke after design review.'
   step_waits:
     '1': FA-ccin2p3-48469a0e FA-ccin2p3-454112e3 FA-ccin2p3-0e4b2de6 FA-ccin2p3-f1caf6b9 FA-ccin2p3-ebb65613 FA-ccin2p3-30134629
       FA-ccin2p3-6115bdb5 FA-ccin2p3-22802fb1
