@@ -127,6 +127,56 @@ SMALL = [
 COND = {"KIT (per process)": "kit_uugg", "catalog cell": "cat", "t tbar tree": "tt_tree", "Z+ng n<=3": "zng_p3"}
 N_CELLS = 5 + 5 + 6 + 5 + 6  # arm x setting cells that could need their own search (KIT counted per process)
 
+
+# one-seed design (D645: "The three seeds are for the final results, not for these tests"; D647: "reuse references that
+# we already have if possible, keep runs as short as possible"): every arm and setting of WP_NOW, one seed, each at its
+# setting's working-point horizon (the shortest that exists and the only one whose curves are read: KIT 1831 steps,
+# kit_curves_hpo_arms.json / kit_curves_hpo_uugg.json / kit_curves_emis_matched.json; Z+ng Suprio's protocol <= 2e5
+# steps with early stopping, zng_curves.json, the 12,500-step runs failing 7 of 8), existing runs reused where they are
+# the cell (REUSED), the from-scratch control of every fine-tune at the same D_ft priced, L-GATr-slim at Suprio's protocol
+# (a fixed recipe, not searched HPs) with its 8-trial search only if it fails the curve test
+T.update({
+    "kit_wp": (0.45, "FA-ccin2p3-3f44d631 0.45 h, -dfec7e79 0.46 h (step 38 hpo_emis_matched u ubar g / u ubar g g, 1e5, "
+                     "1831 steps, KIT scoring included)"),
+    "kit_ft_wp": (0.50, "est: kit_hpo_uug(g)_ft_heldoutqqg trials 0.29-0.55 h (1831-step KIT fine-tunes from a catalog parent, "
+                        "registry)"),
+    "tt_wp": (0.45, "est: as kit_wp (same 1831 steps and HPs; e+e- -> t tbar has one particle fewer than u ubar g)"),
+    "loop_ft8500": (0.14, "FA-ccin2p3-6bb1ca05 0.14 h, -e7e95e15 0.12 h (fairnlo ladder, one-loop e+e- -> t tbar at D = 1e4, "
+                          "8500 steps, the existing loop fine-tune protocol)"),
+    "slim_p3": (7.35, "est: sp_p3 x 1.5 (L-GATr-slim ~1.5x LLoCa's FLOPs per step, docs/results.tex sec:arch, Table tab:arch)"),
+    "slim_ft": (0.375, "est: ft_small x 1.5"),
+})
+REUSED = {
+    "KIT u ubar g from scratch": ["A0 runs/kit_hpo_uug_plain/trial_1918 (own searched best, curve test passes)",
+                                  "A1 runs/kit/kit_A_ee_uug_me2_n100000_t1831_hpo_emis_matched (FA-ccin2p3-3f44d631)",
+                                  "A3 runs/kit/kit_A_ee_uug_me2_n100000_t1831_hpo_asym_cont"],
+    "KIT u ubar g g from scratch": ["A0 runs/kit_hpo_uugg_plain/trial_0798 (own searched best, curve test passes)",
+                                    "A1 runs/kit/kit_A_ee_uugg_me2_n100000_t1831_hpo_emis_matched (FA-ccin2p3-dfec7e79)",
+                                    "A3 runs/kit/kit_A_ee_uugg_me2_n100000_t1831_hpo_asym_cont"],
+    "Z+ng chain parent n<=1": ["A1 runs/kit/kit_A_uq_zg_me2_n500000_t200000_suprio_protocol (FA-ccin2p3-b988a809)"],
+}
+ONE = [
+    ("KIT u ubar g from scratch (A0 A1 A2 A3 A4 L1 L3; 3 reused)", "seeds", 4, 1, "kit_wp"),
+    ("KIT u ubar g g from scratch (3 reused)", "seeds", 4, 1, "kit_wp"),
+    ("KIT data ladder 1e4, 1e6 (both processes, 7 arms)", "seeds", 7, 2 * 2, "kit_wp"),
+    ("catalog cell, q qbar g held out (A0 A1 A3 A4 A5a A5b A6 L1 L3)", "seeds", 9, 1, "cat"),
+    ("KIT fine-tuned from the catalog parents (2 processes, 1e5)", "ft", 9, 2, "kit_ft_wp"),
+    ("catalog H5 one-loop fine-tunes (9 arms + A5c, D_ft 1e3, 1e4)", "ft", 10, 2, "ft_small"),
+    ("catalog H5 from scratch at the same D_ft", "ft", 10, 2, "ft_small"),
+    ("t tbar tree parent (A0 A1 A3 A4 L1 L3)", "seeds", 6, 1, "tt_wp"),
+    ("t tbar one-loop fine-tunes (6 + A5c, A6; D_ft 1e3, 1e4)", "ft", 8, 2, "loop_ft8500"),
+    ("t tbar one-loop from scratch at the same D_ft", "ft", 8, 2, "loop_ft8500"),
+    ("Z+ng n<=3 parent (A0 A1 A2 A3 A4 A5a A6 L1 L3)", "seeds", 9, 1, "sp_p3"),
+    ("Z+ng chain parent n<=2", "seeds", 9, 1, "sp_p2"),
+    ("Z+ng chain parent n<=1 (A1 reused)", "seeds", 8, 1, "sp_p1"),
+    ("Z+ng fine-tunes n<=k -> k+1, k=1,2,3 (D_ft 1e3, 1e4)", "ft", 9, 3 * 2, "ft_small"),
+    ("Z+ng n=2,3,4 from scratch at the same D_ft", "ft", 9, 3 * 2, "ft_small"),
+    ("L-GATr-slim Z+ng n<=3 parent, A0 and the winner", "seeds", 2, 1, "slim_p3"),
+    ("L-GATr-slim n=4 fine-tunes and from scratch (D_ft 1e3, 1e4)", "ft", 2, 2 * 2, "slim_ft"),
+]
+ONE_COND = {"KIT (one process)": "kit_wp", "catalog cell": "cat", "t tbar tree": "tt_wp", "Z+ng n<=3": "sp_p3",
+            "Z+ng n<=1": "sp_p1", "Z+ng n<=2": "sp_p2", "L-GATr-slim A0": "slim_p3"}
+
 ROUNDS = {"search": 3, "seeds": 1, "ft": 1}
 
 
@@ -150,7 +200,8 @@ def main():
     ap.add_argument("--width", type=int, default=37, help="GPUs at once (site pick FA)")
     a = ap.parse_args()
     for label, rows in (("FULL design (2026-11-28T20:06)", FULL), ("WORKING-POINT design", WP),
-                        ("WORKING-POINT, A2 on Z+ng and KIT", WP_NOW), ("SMALLER design", SMALL)):
+                        ("WORKING-POINT, A2 on Z+ng and KIT", WP_NOW), ("SMALLER design", SMALL),
+                        ("ONE-SEED design (D645, D647)", ONE)):
         tot, by, stage, wall = table(rows, a.width)
         print(f"== {label}: {sum(v[0] for v in stage.values())} runs, {tot:.0f} GPU-h, "
               f"~{wall:.0f} h of wall at {a.width} GPUs")
@@ -177,6 +228,11 @@ def main():
     print("== WORKING-POINT layout (A2 on Z+ng and KIT): site, runs, GB kept, files, GPU-h")
     for site, (n, gb, files, gh) in lay.items():
         print(f"   {site:8s} {n:4d} runs  {gb:5.1f} GB kept  {files:6d} files  {gh:4.0f} GPU-h")
+    print("== ONE-SEED, conditional 8-trial search per losing cell (the best trial is the cell's run): " +
+          ", ".join(f"{k} {S * T[v][0]:.0f}" for k, v in ONE_COND.items()) + " GPU-h")
+    print("== ONE-SEED, reused runs (no new GPU)")
+    for k, v in REUSED.items():
+        print(f"   {k}: " + "; ".join(v))
     print("== hours per run and their source")
     for k, (h, src) in T.items():
         print(f"   {k:9s} {h:.2f} h  {src}")
