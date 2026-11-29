@@ -33,6 +33,7 @@ ZB = (128, 256, 512, 1024, 2048)
 ZSW = {"muon": "tp_zng_d1e4_muon_b2048_ep50_zgggg", "adam": "tp_zng_d1e4_adam_b2048_ep50_zgggg",
        "Fn": "ftmech_zng4g_ftnoset_b2048_ep50"}
 SEEDS_PRE, SEEDS_Z = (43, 44), (42, 43, 44)
+SMOKE = 90000000
 # design thresholds (plan design critical_batch, 2026-11-29): the factor-2 bar (the scan's trial bootstrap at -2.08),
 # the 1.22 bar of D563 (r = best 2048 / best 128 above it: the small batch wins)
 BAR_BCRIT, BAR_R = 2.0, 1.22
@@ -67,10 +68,10 @@ def jobs(smoke=False):
                 out.append({"kind": "zng", "arm": arm, "B": b, "seed": s, "config": f"sweep/sweep_config_cbs_pilot_zng_{arm}.yaml",
                             "hp_idx": s * 100000 + b, "t_steps": 500000 // b, "time": "00:40:00", "mem": "32G", "cpus": 4,
                             "hp": {**hp, "training.batchsize": b, "seed": s}})
-    if smoke:   # one run per launch path, a few validations; t_steps off the design's, so the read ignores them
+    if smoke:   # one run per launch path, a few validations, its own label (9e7 + the run's) so it takes no run's dir
         pre = next(j for j in out if j["kind"] == "pre" and j["B"] == 2048 and j["seed"] == 43)
         fn = next(j for j in out if j["kind"] == "zng" and j["arm"] == "Fn" and j["B"] == 512 and j["seed"] == 43)
-        return [dict(pre, t_steps=170, time="00:30:00", smoke=True), dict(fn, t_steps=100, time="00:30:00", smoke=True)]
+        return [dict(j, hp_idx=SMOKE + j["hp_idx"], t_steps=t, time="00:30:00", smoke=True) for j, t in ((pre, 170), (fn, 100))]
     return out
 
 
@@ -206,8 +207,8 @@ def selfcheck():
     assert all(j["hp_idx"] // 10000 == j["seed"] for j in js if j["kind"] == "pre")
     assert all((j["hp_idx"] // 100000, j["hp_idx"] % 100000) == (j["seed"], j["B"]) for j in js if j["kind"] == "zng")
     for s in jobs(smoke=True):
-        d = next(j for j in js if j["config"] == s["config"] and j["hp_idx"] == s["hp_idx"])
-        assert {k for k in s if s[k] != d.get(k)} == {"t_steps", "time", "smoke"}, s
+        d = next(j for j in js if j["config"] == s["config"] and j["hp_idx"] == s["hp_idx"] - SMOKE)
+        assert {k for k in s if s[k] != d.get(k)} == {"hp_idx", "t_steps", "time", "smoke"}, s
     assert ALLOWED.match("seed") and ALLOWED.match("training.batchsize") and not ALLOWED.match("training.lr")
     print("selfcheck OK")
 
