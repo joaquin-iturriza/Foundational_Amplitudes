@@ -54093,6 +54093,15 @@ entries:
       scan 53.1 GPU-h (40 trials; 16.9/8.44/9.46/5.36/12.9 at 2048-32768); pilot runs submit-to-end 3.36/1.64/0.98/1.10/1.44
       h per run at 2048-32768; Z+4g pilot runs <=0.24 h (0.52 h one Adam 1024). Protocol consequence: pretraining keeps the
       tuned scan; Z+4g fine-tune: pilot valid for MuonAdamW (Muon, fine-tuned arms), not for Adam+plateau.'
+  - at: '2026-11-29T08:39:53+00:00'
+    text: '2026-11-29 step 7 launched under its passed design (reviewer a96121f9d4746a4ce PASS 08:33 after one FIX): 20 runs
+      hp1860/hp353 x 5 batches x seeds 43/44 on CC (pilot.py submit @c8f74a5db, manifest 470a11558), target 6.4 h. Repo review
+      of pilot.py passed (watermark advanced). Step 4 drafted: par:cbs_protocol uncommitted in docs/results.tex (notes-editor
+      aad4dec38fae61031 passed this paragraph; the pillar stays blocked on another entry''s par:ladder_relmeasure contradiction,
+      so the commit waits; verify_claims --worktree 0 problems; backup patch scratchpad/cbs_protocol_results.patch). fa-canonical-setup
+      rule withdrawn after claudemd-keeper block (results in a rule, ''B_crit known to a factor 2'' untrue, ''fine-tune''
+      too narrow: Muon arm is from scratch; missing deciding quantity and the pretraining pick; conflicts with the 16384 row
+      and CLAUDE.md D241): rewrite after step 7 as one clause in the batchsize row, D241 exception to Joaquin as a diff.'
   handoff:
     state: 'Step 6 under its passed design (reviewer aa6b692904d4657b2 PASS 2026-11-29). Part (b) Z+4g read done (pilot.py
       @b05331982, data/pilot_read.json, figs/pilot_zng.png, caption checked, relayed to Joaquin): NO set by Adam (r=best2048/best128
