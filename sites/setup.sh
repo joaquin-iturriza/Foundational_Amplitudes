@@ -25,7 +25,8 @@ verify() {
   # (require_cache), every diagram sidecar (off-shellness, target propagators)
   local data rc
   data=$(python "$PROJECT_DIR/tools/check_site_data.py" 2>&1); rc=$?
-  data=$(echo "$data" | tail -3 | tr '\n' ' ')
+  # library warnings on stderr (torch's TypedStorage) would push the real finding out of the status line
+  data=$(echo "$data" | grep -vE 'Warning|warnings\.warn|^ +return ' | tail -3 | tr '\n' ' ')
   [ "$rc" = 0 ] || { echo "not runnable: $data"; return 1; }
   echo "ok: MG5 $(sed -n 's/^version = //p' "$ROOT/VERSION" 2>/dev/null | head -1), gfortran, $data"
 }
