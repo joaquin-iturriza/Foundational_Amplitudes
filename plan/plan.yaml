@@ -52294,9 +52294,9 @@ entries:
       critical-batch protocol first'
   owner:
     agent: ae909bc893da55c3a
-    state: working
+    state: stopped
     since: '2026-11-29T03:50:59.399000+00:00'
-    state_at: '2026-11-29T03:50:59.399000+00:00'
+    state_at: '2026-11-29T04:16:03.660000+00:00'
     context: 217018
     context_at: '2026-11-29T04:15:29+00:00'
   designs:
@@ -60682,7 +60682,7 @@ entries:
     agent: a5c7e2668a537fbf1
     state: working
     since: '2026-11-29T03:52:39.517000+00:00'
-    state_at: '2026-11-29T03:52:39.517000+00:00'
+    state_at: '2026-11-29T04:15:13.627000+00:00'
     context: 162643
     context_at: '2026-11-29T04:15:40+00:00'
   step_why:
