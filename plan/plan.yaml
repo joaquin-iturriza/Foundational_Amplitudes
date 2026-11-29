@@ -62928,8 +62928,8 @@ entries:
       FA-ccin2p3-3040d9a8 FA-lxplus-4e5dd049 FA-lxplus-ae43f718
     '2': FA-ccin2p3-454112e3 (the A1 catalog smoke whose model smoke_h5_a5c starts from; design rev 19d PASS 2026-11-29T19:5x)
     '6': FA-lxplus-42c1645f
-    '7': design reviewer a07368d0cbe373f62 on revision 20e (slim-het merged 1a6917ca4; slim launch path launch.py @39b05a9f0;
-      then smoke_slim3_A0)
+    '7': FA-lxplus-b6714136 (smoke_slim3_A0; then smoke_slimft3_A0, scorer smoke, pre_slim3_A0 + pre_slimscr3_A0_d* at site
+      pick)
     '8': FA-lxplus-229435be
   handoff:
     state: 'Closing near the context limit (2026-11-29 ~20:05 CET). Catalog cell at --mem 128G: all 8 smokes (FA-ccin2p3-48469a0e
