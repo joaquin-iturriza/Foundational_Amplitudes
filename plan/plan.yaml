@@ -56967,6 +56967,7 @@ entries:
       CC pools (v4_udx_awpz val, v4_uux_awpwm val, v4_udx_ccxwp val/test, uubar_ttbar_nlo all roles) to regenerate; 2026-11-30'
     '5': '2026-11-30'
     '6': 'a placement gap: lxplus AVOID blocks the trace job (see finding 04:40)'
+    '7': ccj_343a259b6867
   step_why:
     3:
       feeds: which pools need a Born re-evaluation before they can be corrected
