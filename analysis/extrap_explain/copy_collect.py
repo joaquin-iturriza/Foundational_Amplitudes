@@ -79,6 +79,20 @@ def train_recipe(out, arm):
     keep = [e for e in es if find_pool(e["name"], role="val", any_window=True)]
     print(f"TRAIN_RECIPE {arm}: {len(keep)} of {len(es)} training processes have a val pool here; "
           f"without: {sorted(e['name'] for e in es if e not in keep)}", flush=True)
+    # a target divided by its coupling monomial needs each event's alpha_s (<pool>.alphas.npy) unless the alpha_s power
+    # is 0 (experiment._init_data_recipes); five catalog_v4 _nlo val pools lack it on CC (2026-11-29)
+    import omegaconf
+    if omegaconf.OmegaConf.load(os.path.join(ROOT, ARMS[arm][0], "config.yaml")).data.get("target_physics_orders"):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import pool_physics
+        import mg5_pipeline_final as mg
+        specs, d = pool_physics.load_recipe_specs(os.path.join(ROOT, ARMS[arm][2]))
+        mg.register_recipe_processes(specs, default_sampling=pool_physics.recipe_sampling(d))
+        ok = [e for e in keep if os.path.exists(find_pool(e["name"], role="val", any_window=True)[:-4] + ".alphas.npy")
+              or int(mg.order_vector(mg.PROCESSES[e["name"]])[2]) == 0]
+        print(f"TRAIN_RECIPE {arm}: {len(ok)} of {len(keep)} have the per-event alpha_s the target needs; "
+              f"without: {sorted(e['name'] for e in keep if e not in ok)}", flush=True)
+        keep = ok
     f = os.path.join(r, arm + "_train.yaml")                                          # one build of the whole list
     put(f, yaml.safe_dump({**header(ARMS[arm][2]), "processes": [no_train(e) for e in keep]}))
     put(os.path.join(r, arm + ".train"), f)
