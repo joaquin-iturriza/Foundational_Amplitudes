@@ -2101,6 +2101,18 @@ class AmplitudeExperiment(BaseExperiment):
             ev_factor = []
             ev_sign = []
             P_of = []
+            # preprocess_amplitude's bare isfinite assert names no pool: list every bad one first (extrap_explain E10201)
+            _bad = []
+            for proc_idx, name in enumerate(names):
+                a = np.asarray(store[(role, name)]["raw_amp"], dtype=np.float64)
+                tr = self._amp_trafos_pp[proc_idx] if self._amp_trafos_pp else amp_trafos
+                nf, npos = int((~np.isfinite(a)).sum()), int((a <= 0).sum())
+                if nf or (str(tr[0]) == "log" and npos):
+                    al = store[(role, name)].get("alphas")
+                    _bad.append(f"{name}/{role}: {nf} non-finite, {npos} <= 0 under {tr[0]} of {a.size}"
+                                + ("" if al is None else f", alpha_s non-finite {int((~np.isfinite(al)).sum())}"
+                                   f" <= 0 {int((np.asarray(al) <= 0).sum())}"))
+            assert not _bad, f"{len(_bad)} pools give a non-finite target: " + "; ".join(_bad)
             for proc_idx, name in enumerate(names):
                 rec   = store[(role, name)]
                 parts = np.concatenate(list(self._model_momenta(rec, mom_div)), axis=0)   # (N, P, 4) float32
