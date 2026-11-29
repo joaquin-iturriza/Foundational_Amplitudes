@@ -56898,9 +56898,6 @@ entries:
   decisions:
   - D627
   next:
-    2: 'Write the per-probe result (9 of 12 ladder probes inconclusive in median |ln(pred/true)|; gains on ee->dd, the one-loop
-      ee->dd and ee->bb; star arms soft emission, ISR, W pole gain) into docs/results.tex sec:ladder with % src:/% claim:
-      lines from relmeasure_cells.json at its commit, after the two kinematic figures are complete'
     3: 'Ladder step 1 on the two chosen points of the W-pole and EW-Sudakov probes at D=10^1,10^1.5,10^2.5,10^3,10^3.5 (9
       cells, checkpoints pruned): rerun them (scripts/job_rerun_trial.sh, GPU) once D623 allows GPU jobs'
   done_when: null
@@ -56920,11 +56917,11 @@ entries:
   asks: []
   owner:
     agent: a54d4eb6c71ec853a
-    state: stopped
+    state: working
     since: '2026-11-29T00:30:31.712000+00:00'
-    state_at: '2026-11-29T01:56:29.478000+00:00'
-    context: 254759
-    context_at: '2026-11-29T01:47:37+00:00'
+    state_at: '2026-11-29T02:03:11.148000+00:00'
+    context: 268284
+    context_at: '2026-11-29T02:03:21+00:00'
   designs:
   - at: '2026-11-28T19:40:00+00:00'
     question: 'Per probe of the transfer study (the twelve probes fine-tuned from the factor-off ee->uu pretraining against
@@ -57071,11 +57068,6 @@ entries:
       measure, Delta, delta_audit, delta_d10, delta_het, seed spread, ladder_seeds, seeded_ab, transfer_all, star_arms, rung_grid_new,
       ladder_nlo_hists in docs/results.tex, analysis/transfer, decisions D613-D638.'
   step_why:
-    2:
-      feeds: 'D613/D614: relative measures for all results; the meeting''s call to narrow to loops, extra legs and phase space'
-      if:
-      - 'written and notes-editor passes: keep the entry open for step 3 only'
-      - 'notes-editor blocks: fix and re-check with the same reviewer'
     3:
       feeds: 'D627: the arm-over-step-1 read on those two arms'
       if:
@@ -57095,9 +57087,6 @@ entries:
     start: '2026-11-29T01:06:32+00:00'
     at: '2026-11-29T01:06:32+00:00'
   step_waits:
-    '2': 'commit of par:ladder_relmeasure (notes-editor PASSED it; diff backed up in scratchpad trm/relmeasure_writeup.diff,
-      uncommitted in docs/results.tex): the commit gate waits on the ladder_data_check owner fixing par:ladder_data_check
-      and par:loop_target_def (stale delta text), then notes-editor advance'
     '3': the critical_batch entry's finalized protocol, which lifts the D623 GPU hold
   handoff:
     state: 'CPU Delta evals nearly complete. delta_data/relm_ccin2p3.npz (448 runs, collect 00:09 2026-11-29) read by transfer_relmeasure.py
