@@ -45664,6 +45664,17 @@ entries:
       before, recovered in 2 validations). score_medabs merged into trunk (c22ddc44d; its backlog passed, a15efa42b in repo-reviewer.passed);
       rescores with median |delta| (seen + held out, no CSV): arm FA-ccin2p3-fb6deba7 (run dir copied lxplus->CC runs/llmcmp_c_level/arm_lxplus_trial_1860/trial_1860
       by site pick''s placement), retrain FA-ccin2p3-30dee992, c_best FA-ccin2p3-e0c59509.'
+  - at: '2026-11-29T10:38:49+00:00'
+    text: '2026-11-29 step 30 result in D636''s measure (rescores FA-ccin2p3-fb6deba7/-30dee992/-e0c59509 on CC V100, llm_score
+      @eda953de0; data/step30_level_read.json @4f0a0efbb): median over processes of each process''s median |log(|M|^2_pred/|M|^2_true)|,
+      c_best / arm / retrain / LLM: seen 0.0038 / 0.0040 / 0.0043 / 0.1035; held-out all 0.0067 / 0.0592 / 0.0549 / 0.2135;
+      relabels (96) 0.0050 / 0.0328 / 0.0339 / 0.175; new 43 0.659 / 0.456 / 0.369 / 0.620, below the LLM 29 / 31 / 28 of
+      43. Families (n; LLM, c_best, arm, retrain): multi-H (15) 1.99, 1.09, 0.46, 0.29; WWW (4) 0.60, 1.09, 0.58, 0.65; ZZZ
+      (5) 0.36, 1.01, 0.33, 0.24; H+tau (9) 0.39, 0.07, 0.27, 0.26; gg->ttX (4) 0.56, 0.79, 0.61, 0.54; gg->Wqq'' (6) 0.56,
+      0.28, 1.30, 1.31. Pooled RMSE unchanged (1.178/0.619/0.603 held-out). The arm''s seen per-process MSE moved 0.46-1.28x
+      from its lxplus H100 score to this V100 one (pooled 0.0640 both): TF32 inference noise where MSE ~1e-4; held-out values
+      unchanged. Figures figs/step30_level_{medabs,mse}_heldout_per_process.png, figs/step30_val_curves.png. Outcome LEVEL-ONLY;
+      next attempt (step 31, eval-only CPU read of the fixed-constant level under re-sampling) designed, in design review.'
   step_waits:
     '30': FA-ccin2p3-fb6deba7 FA-ccin2p3-30dee992 FA-ccin2p3-e0c59509
   handoff:
