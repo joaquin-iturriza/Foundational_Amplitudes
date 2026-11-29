@@ -52129,7 +52129,6 @@ entries:
       10.8, Fn 1.53). Design (plan design + design-reviewer) its reliability check: hp1333 at the 5 scan batches with seeds
       43 and 44 (seed 42 is the scan''s trial), the spread of the pilot''s B_crit against the factor-2 bar; on PASS run it
       and read with cbs_read.py --fixed-hp'
-    7: Send Joaquin the expected finish time of the step 6 pilot batch as soon as it is submitted
     8: 'Step 6 part (b) read, Z+4g: when the 42 Z+4g pilot runs end, pilot.py collect then read (zng: per arm and seed best
       val MSE at 128-2048, r = 2048/128 against 1.22 and the tuned 4.60/9.86/1.45), figure, finding'
   done_when: for l in sec:noisescale par:cbs_scan par:cbs_regimes par:cbs_update par:cbs_horizon; do grep -q "label{$l}" docs/results.tex
@@ -53547,7 +53546,6 @@ entries:
     '4': step 6 readout (pilot seed check)
     '6': FA-ccin2p3-e732454b FA-ccin2p3-f3f5ee5f FA-ccin2p3-7e15808f FA-ccin2p3-2255cd85 FA-ccin2p3-2f2d274c FA-ccin2p3-272e39f8
       FA-ccin2p3-d4832d1d FA-ccin2p3-2df2c06e FA-ccin2p3-78a25046 FA-ccin2p3-8f2dc9c4
-    '7': FA-ccin2p3-81518099 FA-ccin2p3-8bd5c5e7
     '8': FA-ccin2p3-06d1ab33 FA-ccin2p3-7ad5f96d FA-ccin2p3-97bb71fb FA-ccin2p3-2b49ee1c FA-ccin2p3-50d392de FA-ccin2p3-bed549fc
       FA-ccin2p3-a4c5d119 FA-ccin2p3-f525e5e2 FA-ccin2p3-e22e51e9 FA-ccin2p3-7fb59c5a FA-ccin2p3-6bf934b3 FA-ccin2p3-c61f0f57
       FA-ccin2p3-569de0c3 FA-ccin2p3-94508fc8 FA-ccin2p3-44f978ac FA-ccin2p3-91bb9801 FA-ccin2p3-cabb67e0 FA-ccin2p3-4c32fe2d
@@ -53979,11 +53977,6 @@ entries:
         tuned hp'
       - 'outside 2x at some seed: protocol = the pilot with its measured spread stated, or the scan where the spread exceeds
         it; reported with the cost of each'
-    7:
-      feeds: when the batch protocol is final
-      if:
-      - 'submitted: owner hands back run ids and finish time, main session relays'
-      - 'design FIX again: revise and re-review the same turn'
     8:
       feeds: 'the batch-size protocol (D623): whether the one-run-per-batch pilot at the 2048-tuned hp picks the small batch
         on Z+4g'
