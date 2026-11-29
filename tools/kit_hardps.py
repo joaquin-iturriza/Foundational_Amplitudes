@@ -145,7 +145,7 @@ def file_sha256(path):
             d.update(b)
     h = d.hexdigest()
     try:
-        tmp = f"{side}.tmp{os.getpid()}"
+        tmp = f"{side}.tmp{os.getpid()}_{uuid.uuid4().hex[:8]}"   # pids collide across nodes (lxplus containers: pid 90)
         open(tmp, "w").write(f"{key}\n{h}\n")
         os.replace(tmp, side)
     except OSError:
@@ -265,7 +265,7 @@ def ensure_alphas(rec, out):
         return ap
     stem, _, _ = parse(rec["process"])
     n = np.load(out, mmap_mode="r").shape[0]
-    tmp = f"{ap[:-len('.npy')]}.tmp{os.getpid()}.npy"
+    tmp = f"{ap[:-len('.npy')]}.tmp{os.getpid()}_{uuid.uuid4().hex[:8]}.npy"   # pids collide across nodes
     np.save(tmp, np.full(n, float(metadata(stem)["alpha_s"]), dtype=np.float64))
     os.replace(tmp, ap)
     return ap
@@ -278,7 +278,7 @@ def write_born(rows_born, out):
     bp = out[:-len(".npy")] + ".born.npy"
     b = np.asarray(rows_born, dtype=np.float64)
     assert np.all(np.isfinite(b)) and np.all(b > 0), f"{out}: a non-positive Born"
-    tmp = f"{bp[:-len('.npy')]}.tmp{os.getpid()}.npy"
+    tmp = f"{bp[:-len('.npy')]}.tmp{os.getpid()}_{uuid.uuid4().hex[:8]}.npy"   # pids collide across nodes
     np.save(tmp, b)
     os.replace(tmp, bp)
     json.dump({"pool_identity": list(pool_identity(out))}, open(bp + ".json", "w"))
