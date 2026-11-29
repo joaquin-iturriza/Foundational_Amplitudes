@@ -52293,7 +52293,7 @@ entries:
       critical-batch protocol first'
   owner:
     agent: ae909bc893da55c3a
-    state: working
+    state: closed
     since: '2026-11-29T03:50:59.399000+00:00'
     state_at: '2026-11-29T05:24:02.296000+00:00'
     context: 253472
@@ -53922,42 +53922,37 @@ entries:
       (6x): the 2048-tuned Adam+plateau point is fragile. Fn pilot at 128 (0.0113) beats the tuned 128 search''s best (0.0151,
       whose lr sat at the window''s lower edge).'
   handoff:
-    state: 'Step 5 done: FA-ccin2p3-c973be2e read, design NO for every estimator (precond_read.py 7633ebaf1, par:cbs_precond
-      0999d2696, figure figs/pretrain_precond.png, caption checked). Dead end recorded; step 6 = cheap per-setting pilot scan
-      (one run per batch at the setting''s tuned hp). Existing-data reads committed 571092000: cbs_read.py --fixed-hp (hp1333
-      B_crit 3060/5435/16016 vs scan 2500/4420/6690) and ft_bcrit.py ep50 --single (Z+4g 128 beats 2048 in single untuned
-      runs). Step 6 design recorded 2026-11-29 got design-reviewer FIX (reviewer aa6b692904d4657b2, continue it with SendMessage
-      for the re-check) on 7 points: (1) targets/limits from measured V100 rates 0.65/0.72/0.82/1.02/1.89 s/step at 2048..32768
-      (entry finding 2026-11-24 21:52), not the config comment''s model; (2) the 2048 blow-up: a stop rule fixed before the
-      run; (3) a per-seed collector (detached runs land in runs/cbs_b<B>/trial_1333_r<k>; scan_state.py matches trial_(\d+)$
-      and cbs_read --fixed-hp has no seed key) shown on the smoke; (4) cfg differences of the detached launch (--cfg job with
-      --hp seed=43) vs runs/cbs_b<B>/trial_1333/config.yaml, seed override confirmed in the smoke (seed: 42 appears twice
-      in the sweep config); (5) disk per run vs CC free; (6) real protocol cost 8+4=12 runs vs the scan''s 40, in both outcome
-      branches; (7) cite the 30 GPU-h rule (not D536), 32768 limit 3:15. Main session also asks: include the Z+4g fine-tune
-      validation in the design (does the pilot at the Z+4g tuned hp, batches 128..2048 at 50 epochs, pick the small batch
-      the tuned D563 comparison found: 2048/128 = 4.60 Muon, 9.86 Adam, 1.45 Fn), then on PASS submit the smoke and the batch
-      at once (under 30 GPU-h, no go needed) and hand back with the expected finish. Data for point 2 (read 2026-11-29 from
-      cbs_trials.json): validation streaks above the run''s first validation loss: runs that recovered had at most 8 consecutive
-      (2048 hp353, hp1302); permanent blow-ups 34 (8192 hp1929), 59 (4096 hp353), 268 (2048 hp1333, from validation 133 =
-      step 11305). A rule ''stop after 20 consecutive validations above the first'' would end hp1333@2048 at ~step 13000 (~2.8
-      h at 0.65 s/step instead of ~6.3 h); it needs code (no such stop in base_experiment: only stop_at_val_loss l.2175 and
-      diverge_patience on non-finite grads), i.e. a worktree, repo review and the smoke. Cost estimate with measured rates
-      and the scan''s step counts: per seed 2048 ~6.3 h (full horizon) or ~2.8 h (stop rule), 4096 ~1.6 h, 8192 ~1.0 h, 16384
-      ~1.0 h, 32768 ~1.2 h.'
-    decisions: 'Joaquin''s: D532, D536, D560, D563, D623, and his 2026-11-28 words (a reliable, cheap per-setting way to get
-      the batch, not one canonical value). Mine, to re-justify: precond_read.py reader fixes before the outcome read (crossing
-      window = first validation step at or below the target; single validation spikes left out; short last window kept; outcome
-      unchanged as coded before); figure y axis cut at 1e6 with off-scale windows as triangles and values in the caption (figure
-      rule says never clip: main session''s call); the pilot uses hp1333 because it is the tuned 16384 best; seeds 43/44 plus
-      the scan''s 42; factor-2 bar from the scan''s trial bootstrap.'
-    ruled_out: 'every in-run noise-scale estimator: Euclidean B_simple, the momentum-0 update (B_A, B_q, B_dL), the metric-P
-      B_P and curvature B_noise, B_noise,P (par:cbs_precond, NO); rerunning update reads at reduced step size (dead end)'
-    running: none
-    files: analysis/critical_batch/cbs_read.py (fixed_hp), analysis/critical_batch/ft_bcrit.py (single_run), analysis/critical_batch/precond_read.py,
-      analysis/critical_batch/scan_state.py, analysis/critical_batch/data/{cbs_trials,cbs_fixed_hp,ft_single_run,ft_bcrit_ep50_raw,cbs_readout,pretrain_precond}.json,
-      sweep/sweep_config_cbs_b*.yaml, sweep/run_trial.py (--detached --hp-idx --hp), sweep/trial_job.sh, base_experiment.py
-      (stop_at_val_loss ~l.2175), docs/results.tex par:cbs_precond
-    written: '2026-11-29T03:49:19+00:00'
+    state: 'Step 6 under its passed design (reviewer aa6b692904d4657b2 PASS 2026-11-29). Part (b) Z+4g read done (pilot.py
+      @b05331982, data/pilot_read.json, figs/pilot_zng.png, caption checked, relayed to Joaquin): NO set by Adam (r=best2048/best128
+      0.55/0.67/1.27), Muon 3.69/3.95/1.44 and Fn 1.94/2.06/2.00 pass at all 3 seeds -> the pilot works for MuonAdamW, Adam+plateau
+      needs the tuned scan. Part (a) pretraining: 10 runs running on CC (hp1333 at 2048-32768, seeds 43/44), started 05:44
+      CC time, 2048 runs end ~12:00, others by ~09:30; step 6 waits on them. On their end: python3 analysis/critical_batch/pilot.py
+      collect (call twice: CC CPU job; asserts config diffs only seed/batch/steps/paths/run_name), then pilot.py read -> data/pilot_read.json
+      ''pretrain'' (cbs_read.fixed_hp per seed: 421333 = scan seed 42, 431333, 441333; ratio to scan B_crit 2500/4420/6690;
+      seed spread), outcome per the design (YES: within 2x at -1.66 and -2.08 for all 3 seeds, at -2.30 for 2 of 3; NO: outside
+      2x at two targets for any seed or spread >2x at two targets). Needs a pretraining figure (B_crit per seed vs the scan,
+      or S vs B per seed with fits) via ps.save + check_caption. Then step 4: the protocol rule in fa-canonical-setup and
+      par:cbs_protocol in docs/results.tex (per-setting procedure, cost: 8-trial search + 4 pilot runs = 12 runs vs 40; GPU-h;
+      seed spread; Z+4g per optimiser), notes-editor on par:cbs_update, par:cbs_horizon and the protocol paragraph, repo-reviewer
+      on pilot.py, close.'
+    decisions: 'Joaquin''s: D532, D560, D563, D623 (finalized protocol; also covers this ~31 GPU-h batch under the budget
+      rule''s second clause, reviewer agreed), his 2026-11-28 words (reliable, cheap per-setting way). Mine, to re-justify:
+      full horizon at 2048 (no stop rule: limit must cover a non-blowing seed anyway, stop rule would differ from the seed-42
+      control, saves <=7 GPU-h); per-seed labels hp_idx=seed*10000+1333 (pretraining) and seed*100000+B (Z+4g) with separate
+      cbs_pilot_* sweep names so nothing lands in the scan''s dirs; Z+4g pilot at each arm''s batch-2048-tuned best (warmup_frac
+      kept as a fraction there, as D563 did); pretraining warmup_frac scaled per batch as the scan''s hp1333 (382 steps);
+      Z+4g judged on MSE because the reference (D563) exists only in MSE; restored float-noise rewrites of data/pretrain_precond.json
+      and its pdf.'
+    ruled_out: every in-run noise-scale estimator (par:cbs_precond NO); rerunning update reads at reduced step size (dead
+      end); stop-on-blowup rule for the 2048 pilot (not needed, see decisions)
+    running: '10 pretraining pilot runs on CC: FA-ccin2p3-e732454b FA-ccin2p3-f3f5ee5f FA-ccin2p3-7e15808f FA-ccin2p3-2255cd85
+      FA-ccin2p3-2f2d274c FA-ccin2p3-272e39f8 FA-ccin2p3-d4832d1d FA-ccin2p3-2df2c06e FA-ccin2p3-78a25046 FA-ccin2p3-8f2dc9c4
+      (step 6 waits on them; any run never at -2.08 ends FAILED by run_trial''s steps_to_target scoring but its result file
+      is written and pilot.py collect reads it: not a resubmit)'
+    files: analysis/critical_batch/pilot.py (submit/collect/read/plot_zng/selfcheck), analysis/critical_batch/data/{pilot_manifest,pilot_raw,pilot_read}.json,
+      figs/pilot_zng.png, sweep/sweep_config_cbs_pilot_b{2048,4096,8192,16384,32768}.yaml, sweep/sweep_config_cbs_pilot_zng_{muon,adam,Fn}.yaml,
+      analysis/critical_batch/cbs_read.py (fixed_hp), data/cbs_trials.json, data/cbs_readout.json, data/ft_bcrit_ep50.json
+    written: '2026-11-29T05:38:28+00:00'
   checked_before: 8fb4916cb900b337b6aa8434704ad8126953100a
   history:
   - at: '2026-11-26T04:12:38+00:00'
