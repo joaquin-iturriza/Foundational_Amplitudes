@@ -62927,7 +62927,7 @@ entries:
       FA-ccin2p3-f6f24d19 FA-ccin2p3-912bb965 FA-ccin2p3-96c4b7f7 FA-ccin2p3-23e0954a FA-ccin2p3-c93701b0 FA-ccin2p3-397c2af8
       FA-ccin2p3-3040d9a8 FA-lxplus-4e5dd049 FA-lxplus-ae43f718
     '2': FA-ccin2p3-454112e3 (the A1 catalog smoke whose model smoke_h5_a5c starts from; design rev 19d PASS 2026-11-29T19:5x)
-    '6': FA-lxplus-42c1645f
+    '6': FA-lxplus-f1f019f2
     '7': FA-lxplus-b6714136 (smoke_slim3_A0; then smoke_slimft3_A0, scorer smoke, pre_slim3_A0 + pre_slimscr3_A0_d* at site
       pick)
     '8': FA-lxplus-cbca5942 FA-lxplus-ae43f718
