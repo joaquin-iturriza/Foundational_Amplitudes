@@ -44426,6 +44426,18 @@ entries:
     decision: D637
     withdrawn_at: '2026-11-29T02:39:19+00:00'
     withdrawn_why: D637 folded the Breit-Wigner factor into preproc_settle
+  - ask: 'Scope: stop the D566 level route? Three process-alone held-out levels failed to beat c_best (new-43 median bias^2
+      0.314): step 28 0.855, step 32 E_meas 0.494, step 33 E_meas+residual network 0.328. Keep trying (next: residual network
+      with kinematic descriptors) or keep step 30''s result?'
+    at: '2026-11-29T15:33:00+00:00'
+    searched: 'site decisions --project FA (D566, D636): D566 asks for a sampling-independent level, not how long to pursue
+      it. Joaquin''s messages: 2026-10-22T13:03 (doubts a cheap surrogate can give a process''s level; predates D566 and the
+      attempts, does not say to stop); 2026-11-28T19:09 (meeting notes on loop order and legs, nothing on the level); 2026-11-14T04:31
+      (SciPost template), 2026-11-10T02:08 (an upload), 2026-11-01T16:09 (sweeps), 2026-11-16T20:00 (writing style skill),
+      2026-11-17T01:19 (paper corrections), 2026-10-15T13:14 (a six-part design): none about the level route'
+    blocks: the next level attempt (step 2)
+    blocks_steps: &id004
+    - 2
   owner:
     agent: ab2be0aaa761e8025
     state: working
@@ -51607,6 +51619,17 @@ entries:
       if:
       - 'gate pass: step 32''s read under its passed outcome rule'
       - 'gate fail: report; the level route ends'
+  ask: 'Scope: stop the D566 level route? Three process-alone held-out levels failed to beat c_best (new-43 median bias^2
+    0.314): step 28 0.855, step 32 E_meas 0.494, step 33 E_meas+residual network 0.328. Keep trying (next: residual network
+    with kinematic descriptors) or keep step 30''s result?'
+  waiting_since: '2026-11-29T15:33:00+00:00'
+  searched: 'site decisions --project FA (D566, D636): D566 asks for a sampling-independent level, not how long to pursue
+    it. Joaquin''s messages: 2026-10-22T13:03 (doubts a cheap surrogate can give a process''s level; predates D566 and the
+    attempts, does not say to stop); 2026-11-28T19:09 (meeting notes on loop order and legs, nothing on the level); 2026-11-14T04:31
+    (SciPost template), 2026-11-10T02:08 (an upload), 2026-11-01T16:09 (sweeps), 2026-11-16T20:00 (writing style skill), 2026-11-17T01:19
+    (paper corrections), 2026-10-15T13:14 (a six-part design): none about the level route'
+  blocks: the next level attempt (step 2)
+  blocks_steps: *id004
 - id: lab_llm_trial
   title: Lab LLMs in place of some subagents
   question: Can the lab's LLMs (deepseek-v4-flash, qwen3.8-27b via lpnllm) do some of our subagent work (mechanical steps,
@@ -52699,7 +52722,7 @@ entries:
       time), 2026-11-10T02:08 (an upload), 2026-11-11T03:32 (disk), 2026-11-14T04:31 (LaTeX template), 2026-11-16T20:00 (writing
       style skill), 2026-11-22T02:55 (an upload)'
     blocks: the claudemd-keeper pass and the entry's close (plan done)
-    blocks_steps: &id004
+    blocks_steps: &id005
     - 4
   owner:
     agent: a87f12fe037454611
@@ -54563,7 +54586,7 @@ entries:
     (an upload), 2026-11-11T03:32 (disk), 2026-11-14T04:31 (LaTeX template), 2026-11-16T20:00 (writing style skill), 2026-11-22T02:55
     (an upload)'
   blocks: the claudemd-keeper pass and the entry's close (plan done)
-  blocks_steps: *id004
+  blocks_steps: *id005
 - id: cc_disk
   title: What uses disk on CC and what can be deleted
   question: 'What is using the disk on CC (checkout runs/sweeps, datasets, memmap caches, scratch, MG5 work dirs), against
@@ -58116,7 +58139,7 @@ entries:
       time), 2026-09-30T07:38 (extending compute of another study), 2026-10-06T00:17 (transfer plan), 2026-09-28T17:00 (another
       check''s steps): none approves this cost or extends Suprio''s target'
     blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds
-    blocks_steps: &id005
+    blocks_steps: &id006
     - 2
   step_why:
     2:
@@ -60472,7 +60495,7 @@ entries:
     (extending compute of another study), 2026-10-06T00:17 (transfer plan), 2026-09-28T17:00 (another check''s steps): none
     approves this cost or extends Suprio''s target'
   blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds
-  blocks_steps: *id005
+  blocks_steps: *id006
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
