@@ -51150,6 +51150,17 @@ entries:
       gap above ~0.1 nat is the size of the effect tested; 13 TeV, nn23lo1, cuts, dynamical scale <- measured: the pools''
       LHE banners (dc_csx_wpzh: nn23lo1, ptj/ptb/pta/ptl 10, eta 5, dynamical_scale_choice -1); a measure from the definition
       alone <- D566'
+    passed_at: '2026-11-29T11:10:22+00:00'
+    reviewer: 'Re-check after FIX: all five points addressed (prior names mg5_pipeline_final RAMBO/cut functions and the LHE_PP
+      AQCDUP alpha_s; scale H_T/2 with nn23lo1 running plus D2 scale-gap check on 1352 training processes, corrected to MadEvent
+      -1 if >0.1 nat before any held-out read; weight f_a f_b x RAMBO x 1/(2 s_hat) defined; F from the arm''s config.yaml
+      via tools/rebuild_run.load_cfg, asserted against stored logF.npy to 1e-6; UNRESOLVED branch -> question to Joaquin,
+      D636 criterion added). Check 2: a held-out level shift moves pred by exactly the shift (prepd_means, experiment.py 2469-2506);
+      step 30 relevel moved q_soft 0.104->0.362 at 0.085 nat. Check 3: c_best new-43 bias2 0.3145 (step30_level_subsets_plain.json),
+      R_b 1.398 (rerun_spread_c_level.json), c_best new-43 median |log ratio| 0.6585 (step30_level_read.json), bootstrap sd
+      0.012-0.018. Check 5 terms: rambo, phase-space measure, flat phase, mean log F, E_meas, unweighted, dynamical_scale,
+      nn23lo1, lhapdf in docs/results.tex and code; plan dead ends A-F, steps 28/31; site decisions D564/D566/D636. CPU only,
+      no training.'
   targets:
   - batch: gen_smoke
     wall_h: 0.5
