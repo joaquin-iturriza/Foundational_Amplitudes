@@ -62676,3 +62676,10 @@ entries:
       on CC that each N@H recipe hits the relabelled pool and that a mixture own read rebuilds with labels matching the read
       (1127165d5 path). check_at CPU job ccj_284b1d8efdf5 (slurm 65104080) running; then the three v4 pairs jobs rerun (target
       2 h, recorded) and collect.'
+  - at: '2026-11-29T16:21:39+00:00'
+    text: '2026-11-29: check_at passed on CC (CPU job 65112095): each catalog_v4 N@H recipe now resolves to its relabelled
+      pool (v4_ddx_wpwm and v4_epem_wpwm at v4_uux_wpwm, cached, no default share; v4_ddx_httx at v4_gg_httx refused by the
+      labeller as before), and the rebuilt mixture own reads match the reads'' labels (max |dlog| 1.1e-6, 9.3e-7). Its two
+      stalls were my check_at code (all-arm recipes > 15 min; a header re-parse per entry), fixed 7a0412544, 2accb48a6. Catalog_v4
+      pairs rerun at d9176be2cd: v4_trial1262 FA-ccin2p3-9e6d450f, v4_pid 89be56a6, v4_qn b718ae13 (limit 4 h, target 2 h);
+      collect 6c67b9f0 afterok on the three.'
