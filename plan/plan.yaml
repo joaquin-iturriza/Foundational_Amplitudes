@@ -21747,6 +21747,20 @@ entries:
     withdrawn_why: D339 approves building sigma-driven generation, never a comparison study or its runs; Joaquin rejected
       the study when first shown (hand-off) and again 2026-11-18 ('when did I ever ask for anything to be ran for this?').
       No run of step 3 is proposed again; the step stays stopped.
+  - ask: 'Scope: you said you never asked for the comparison study of sigma-driven generation, so it is stopped and will not
+      run. Your decision of 2026-11-09 ("We will use the sigma driven generation, so this has to be done.") still stands.
+      Should it be built into the generation path with no new comparison, resting on the July results, or do you want something
+      else?'
+    at: '2026-11-29T03:55:43+00:00'
+    searched: 'site decisions --project FA: D339 (sigma-driven generation has to be done) names no study and no form; D465
+      keeps only the uug two-panel figure in the draft''s sampling subsection; no decision records the rejection, which reached
+      this entry through the main session. Joaquin''s messages: 2026-11-09T23:24 (D338/D339 themselves: fold, record, and
+      sigma-driven generation has to be done; no form named), 2026-09-23T07:30 (the July reference should be the uniform+democratic
+      sampling; shapes a comparison, not whether one is wanted now), 2026-11-16T22:57 (asks the draft to show the existing
+      sigma-driven results beyond uugg; existing results, no new study), 2026-11-16T20:00 (writing-style skill), 2026-11-17T03:17
+      (draft figure comments), 2026-11-14T04:31 (a SciPost LaTeX template): none says what form the generation itself takes'
+    blocks_steps: &id001
+    - 3
   owner:
     agent: a237615c421bbf029
     state: working
@@ -22093,6 +22107,18 @@ entries:
       the stage-2 NO and UNRESOLVED rules for single-seed bests, compared against arm A''s 3-seed spread. Everything else
       passes as in the first review (check reader @ccede377 reproduced: 0.834 and 0.817 log-flat MSE ratios, 0.75 and 0.669
       deepest-decade ratios; prior search complete).'
+  ask: 'Scope: you said you never asked for the comparison study of sigma-driven generation, so it is stopped and will not
+    run. Your decision of 2026-11-09 ("We will use the sigma driven generation, so this has to be done.") still stands. Should
+    it be built into the generation path with no new comparison, resting on the July results, or do you want something else?'
+  waiting_since: '2026-11-29T03:55:43+00:00'
+  searched: 'site decisions --project FA: D339 (sigma-driven generation has to be done) names no study and no form; D465 keeps
+    only the uug two-panel figure in the draft''s sampling subsection; no decision records the rejection, which reached this
+    entry through the main session. Joaquin''s messages: 2026-11-09T23:24 (D338/D339 themselves: fold, record, and sigma-driven
+    generation has to be done; no form named), 2026-09-23T07:30 (the July reference should be the uniform+democratic sampling;
+    shapes a comparison, not whether one is wanted now), 2026-11-16T22:57 (asks the draft to show the existing sigma-driven
+    results beyond uugg; existing results, no new study), 2026-11-16T20:00 (writing-style skill), 2026-11-17T03:17 (draft
+    figure comments), 2026-11-14T04:31 (a SciPost LaTeX template): none says what form the generation itself takes'
+  blocks_steps: *id001
 - id: pretrain_data_saving
   title: 'pretraining saves target data: dataset-size scaling, fine-tuned against scratch, on the current catalog setup'
   question: 'On the current setup (big catalog, every accumulated optimization, the fixed single-fidelity DyHPO), how much
@@ -37248,7 +37274,7 @@ entries:
       2026-11-17T10:50, 2026-11-04T19:36, 2026-11-16T20:00, 2026-10-05T02:23, 2026-11-11T02:09, 2026-11-27T12:55, 2026-11-26T16:45
       (other topics: loops, Sec. 2 resampling, transfer plan, catalog, KIT datasets and kit, sampling, writing skill, clusters):
       none says which of the twelve'
-    blocks_steps: &id001
+    blocks_steps: &id002
     - 5
   owner:
     agent: a4d6b61206a410633
@@ -38068,7 +38094,7 @@ entries:
     2026-11-04T19:36, 2026-11-16T20:00, 2026-10-05T02:23, 2026-11-11T02:09, 2026-11-27T12:55, 2026-11-26T16:45 (other topics:
     loops, Sec. 2 resampling, transfer plan, catalog, KIT datasets and kit, sampling, writing skill, clusters): none says
     which of the twelve'
-  blocks_steps: *id001
+  blocks_steps: *id002
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
   question: 'How does our latest setup (emission-scale target, HETEROSC, mu-P LLoCa), from scratch and fine-tuned from a pretraining,
@@ -41673,7 +41699,7 @@ entries:
       (a pasted LaTeX template); 2026-11-10T02:08 (draft and slide uploads); 2026-10-26T17:18 (settings warnings relayed from
       another session); 2026-10-15T02:49 and 2026-10-06T00:17 (old transfer-study plan instructions, not this sentence)'
     blocks: nothing
-    blocks_steps: &id002 []
+    blocks_steps: &id003 []
   owner:
     agent: a275e674e217bc7c6
     state: stopped
@@ -43933,7 +43959,7 @@ entries:
     (a pasted LaTeX template); 2026-11-10T02:08 (draft and slide uploads); 2026-10-26T17:18 (settings warnings relayed from
     another session); 2026-10-15T02:49 and 2026-10-06T00:17 (old transfer-study plan instructions, not this sentence)'
   blocks: nothing
-  blocks_steps: *id002
+  blocks_steps: *id003
   writeup: ae083a6ab
   runs_override: the 14 listed sweeps were driven by sweep/drive.py with their state on the local machine (sweeps_local/<name>;
     'local' has no site registry); each summary.txt lists every trial finished, 0 failed, and every result is read in results.tex
@@ -57345,7 +57371,7 @@ entries:
       time), 2026-09-30T07:38 (extending compute of another study), 2026-10-06T00:17 (transfer plan), 2026-09-28T17:00 (another
       check''s steps): none approves this cost or extends Suprio''s target'
     blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds
-    blocks_steps: &id003
+    blocks_steps: &id004
     - 2
   step_why:
     2:
@@ -58991,7 +59017,7 @@ entries:
     (extending compute of another study), 2026-10-06T00:17 (transfer plan), 2026-09-28T17:00 (another check''s steps): none
     approves this cost or extends Suprio''s target'
   blocks: the GPU batch of the test (also held by D623) and the storyline figures it feeds
-  blocks_steps: *id003
+  blocks_steps: *id004
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
