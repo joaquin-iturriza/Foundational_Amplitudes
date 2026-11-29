@@ -45676,7 +45676,7 @@ entries:
       unchanged. Figures figs/step30_level_{medabs,mse}_heldout_per_process.png, figs/step30_val_curves.png. Outcome LEVEL-ONLY;
       next attempt (step 31, eval-only CPU read of the fixed-constant level under re-sampling) designed, in design review.'
   step_waits:
-    '2': ccj_156f6c109598
+    '2': ccj_156f6c109598 (CC CPU job 65102123; read by detached step32_read after 90 min)
   handoff:
     state: 'Step 30 done and reported to Joaquin (2026-11-29): split level (descriptor network mean log|M|^2 + the held-out
       pool''s own 2000-event mean log F) in part (c): new-43 median bias^2 0.314 (c_best) -> 0.178/0.127 (arm/same-seed retrain),
