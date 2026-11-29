@@ -56446,8 +56446,6 @@ entries:
   decisions:
   - D622
   next:
-    2: '1 source fix: the generator stores MadLoop''s own finite part on every one-loop entry (scheme_shift_mass returns 0,
-      D111 for every pool); the old rule kept as stored_shift_mass for correcting pools already stored; tests'
     3: '2 inventory: a CPU job lists every stored one-loop pool on each site whose entry stored_shift_mass gives m>0 (hand-written
       7, catalog_v4 159; DATA_DIR and the train cache), with rows, Born sidecar present and matching, alphas_prefactor'
     4: '3 correction: each shifted pool rewritten as stored - delta*Born (times alpha_s/2pi where the pool carries the prefactor),
@@ -56770,19 +56768,11 @@ entries:
     '3': '2026-11-30'
     '4': FA-ccin2p3-812634d5 FA-ccin2p3-bf0267f3 FA-ccin2p3-9fa46d3d FA-ccin2p3-fb4c25d2 FA-ccin2p3-59623c50 FA-ccin2p3-7c75aa63
       FA-ccin2p3-5ffc746e FA-ccin2p3-94927602 FA-ccin2p3-eb674bfa FA-ccin2p3-16471758 FA-ccin2p3-2bd781c9 FA-ccin2p3-257a6dd3
-    '2': FA-ccin2p3-812634d5 FA-ccin2p3-bf0267f3 FA-ccin2p3-9fa46d3d FA-ccin2p3-fb4c25d2 FA-ccin2p3-59623c50 FA-ccin2p3-7c75aa63
-      FA-ccin2p3-5ffc746e FA-ccin2p3-94927602 FA-ccin2p3-eb674bfa FA-ccin2p3-16471758 FA-ccin2p3-2bd781c9 FA-ccin2p3-257a6dd3
-      (then revert-failed and the trace on CC, then the merge of unshift_switch d527a82e0, reviewer passed)
     '5': '2026-11-30'
     '6': 'FA-lxplus-aea930ff FA-lxplus-66072df0 FA-lxplus-e9814089 FA-lxplus-57fd8029 FA-lxplus-3d273b82 FA-lxplus-1858e78d
       FA-lxplus-4819958a FA-lxplus-1cc3f0f5 FA-lxplus-85729ae0 FA-lxplus-51c55f6c FA-lxplus-8f7fc440 FA-lxplus-11018268 FA-lxplus-24f03cfa
       FA-lxplus-3b6ebe32 FA-lxplus-f0f4e728 FA-lxplus-527c31f9 '
   step_why:
-    2:
-      feeds: no later generation adds delta=C_F(3 ln(s/m^2)+5)
-      if:
-      - 'tests pass: commit, go on to the inventory'
-      - 'a caller needs the old value at generation: it reads stored_shift_mass, fixed in that turn'
     3:
       feeds: which pools need a Born re-evaluation before they can be corrected
       if:
