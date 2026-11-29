@@ -60293,3 +60293,15 @@ entries:
       every N@H read''s pool lies in data_<N>_at_<H>. (2) The 1352-process read refused the parent''s frozen stats (table
       orders source against the diagrams default); zero_shot_parent now takes the parent''s recorded or inferred source (both
       agree on these catalogs: 0 of 1352 differ). Time: 3 reads of 2000 events 237 s on 8 CPUs. Dry run resubmitted as FA-ccin2p3-ff368030.'
+  - at: '2026-11-29T00:37:56+00:00'
+    text: 'Dry run FA-ccin2p3-ff368030 passed. CPU against the stored GPU read of g g -> t t~ H under DlessInOrd: t equal,
+      rms of q difference 2.1e-6 (threshold 1e-3). Overlap of H''s rows and the N@H rows: 2000. N@H now reads the relabelled
+      pool: u u~ -> t t~ H gives mse 0.0184 at g g -> t t~ H events, against 0.0094 on its own. Labeller self-checks: 6 pairs
+      at <= 7e-16. The catalog_v4 g g -> h t t~ / d d~ -> h t t~ pair is refused by the design''s rule (max rel. diff 1.9e-4
+      > 1e-6), so it gets no copy test; its own reads and nearest-neighbour read stay. Time: three 2000-event reads 388 s;
+      the one-build read of 1352 training processes at 200 events each 3084 s on 8 CPUs; 43 MB. Batch target: 1.0 h of work
+      per job (train 51 min at 1352 processes, pairs about 12 reads), 13 jobs (DlessInOrd''s train read is the dry run''s,
+      same code) plus collect. Blocked on 2026-11-29 01:35: site pick marks CC AVOID because sites/setup.sh --verify fails:
+      check_site_data finds 150 catalog_v4 _nlo pools not prebuilt (v4_bb_bbz_nlo/val, ...; 148 at 01:34). Every input of
+      this batch lives on CC (Daniel pools, parents, the neighbour pools in SCRATCH). b9f16988f: the train read drops the
+      training processes without a val pool on the site, naming them.'
