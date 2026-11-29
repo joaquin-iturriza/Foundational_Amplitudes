@@ -250,6 +250,8 @@ def submit(r, dry):
         cmd += ["--hdr=--time=" + r["time"]]
     if r.get("mem"):
         cmd += ["--hdr=--mem=" + r["mem"]]
+    if r.get("interactive"):   # site pick's interactive allotment (a batch under 1 GPU-h)
+        cmd += ["--interactive"]
     cmd += ["--"] + r["args"]
     print(" ".join(cmd))
     if dry:
@@ -275,6 +277,7 @@ def main():
     ap.add_argument("--mem", default="", help="--hdr=--mem= (catalog runs on Slurm sites that take it: the smoke's MaxRSS with room)")
     ap.add_argument("--suffix", default="", help="appended to each selected run's name and run dir (a smoke rerun: "
                     "run.py refuses an existing run dir, and the failed one is kept)")
+    ap.add_argument("--interactive", action="store_true", help="site pick allotted the site's interactive partition")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
     if a.cmd == "recipe":
@@ -289,12 +292,12 @@ def main():
         print("# %d selected; design runs %d (%.0f GPU-h)" % (len(sel), len(n), sum(r["hours"] for r in n)))
         return
     for r in sel:
-        r["time"], r["mem"] = a.time, a.mem
+        r["time"], r["mem"], r["interactive"] = a.time, a.mem, a.interactive
         if a.to:
             r["site"] = a.to
         if a.suffix:
             assert re.fullmatch(r"_[a-z0-9]+", a.suffix), "--suffix: _<lower-case letters, digits>"
-            r["args"] = [x + a.suffix if x == "tag=" + r["name"] else x for x in r["args"]]
+            r["args"] = [x + a.suffix if x in ("tag=" + r["name"], r["name"]) else x for x in r["args"]]  # job_kit tag= / job_pre_h5 TAG
             if "PRE_ARM" in r["env"]:
                 r["env"]["PRE_ARM"] += a.suffix
             r["name"] += a.suffix
