@@ -1,0 +1,91 @@
+{
+ "lvl_diag_new_bias2_median": 0.09605255553359979,
+ "llm_new_mse_median": 0.9401282758787859,
+ "c_best": {
+  "interp": {
+   "mse_median": 0.0007076592289692164,
+   "bias2_median": 7.091536720364474e-07,
+   "shape_median": 0.0007060966943510116,
+   "pooled_bias2_share": 0.004955701006683693
+  },
+  "extrap": {
+   "mse_median": 0.9788619011368359,
+   "bias2_median": 0.3138204803054202,
+   "shape_median": 0.13529724714341265,
+   "pooled_bias2_share": 0.8692124334587511,
+   "off_given_level_median": 0.842165065159854,
+   "off_given_level_p90": 3.724771843988744,
+   "below_llm": 26
+  },
+  "ggtbw": {
+   "dc_gg_tbxwm": {
+    "mse": 36.908277384440964,
+    "bias": -5.661987949766771,
+    "given_level_bias": -3.812864476707481
+   },
+   "dc_gg_btxwp": {
+    "mse": 35.45372734535961,
+    "bias": -5.541985717751203,
+    "given_level_bias": -3.805971640542551
+   }
+  }
+ },
+ "c_level": {
+  "interp": {
+   "mse_median": 0.0032233836300465833,
+   "bias2_median": 0.0009587477228790439,
+   "shape_median": 0.001227459820387076,
+   "pooled_bias2_share": 0.44455987754066467
+  },
+  "extrap": {
+   "mse_median": 0.3552986120789324,
+   "bias2_median": 0.17763105352554479,
+   "shape_median": 0.1557362445157504,
+   "pooled_bias2_share": 0.7363851551433419,
+   "off_given_level_median": 0.4081223274245467,
+   "off_given_level_p90": 0.904057499998905,
+   "below_llm": 32
+  },
+  "ggtbw": {
+   "dc_gg_tbxwm": {
+    "mse": 14.849394280006324,
+    "bias": -3.380320410818219,
+    "given_level_bias": -3.812864476707481
+   },
+   "dc_gg_btxwp": {
+    "mse": 14.500118744023657,
+    "bias": -3.3339097783182563,
+    "given_level_bias": -3.805971640542551
+   }
+  }
+ },
+ "c_level_retrain": {
+  "interp": {
+   "mse_median": 0.0035592594498542497,
+   "bias2_median": 0.000927503483982234,
+   "shape_median": 0.0012041267026498296,
+   "pooled_bias2_share": 0.38123966394035536
+  },
+  "extrap": {
+   "mse_median": 0.3592564699396971,
+   "bias2_median": 0.12706228957912036,
+   "shape_median": 0.14463966662559566,
+   "pooled_bias2_share": 0.7385572314962568,
+   "off_given_level_median": 0.3830090482060733,
+   "off_given_level_p90": 0.9304496426108241,
+   "below_llm": 33
+  },
+  "ggtbw": {
+   "dc_gg_tbxwm": {
+    "mse": 15.136983627804257,
+    "bias": -3.394435011139518,
+    "given_level_bias": -3.812864476707481
+   },
+   "dc_gg_btxwp": {
+    "mse": 14.75074330327561,
+    "bias": -3.340185859893869,
+    "given_level_bias": -3.805971640542551
+   }
+  }
+ }
+}
