@@ -9496,6 +9496,56 @@ filled circles $400$ epochs, dashed lines and open circles $50$ epochs.}
 % allow: 2048 128 because they are batch sizes, settings
 % allow: 2 because it is the exponent of |M|^2 and the count of input settings
 
+\paragraph{The noise scale in the optimizer's metric (2026-11-28).}\label{par:cbs_precond} The question: $B_{\rm simple}$
+assumes plain SGD, while our optimizer rescales every direction; read in the optimizer's own metric $P$ and with the
+curvature $H$, does a noise scale measured along one run find the scan's $B_{\rm crit}$? Every $10$ steps of one
+pretraining run with the control's setup (MuonAdamW at the batch-$16384$ best hyperparameters, seed $42$, stopped at
+$\mathcal L_{\rm val}=-2.30$) we read $B_P={\rm tr}(P\Sigma)/G^{\top}PG$, with $P$ frozen from the optimizer state
+(Adam's $\eta/(\sqrt{\hat v}+\epsilon)$, Muon's map from its momentum to its update), and every $50$ steps the curvature
+along the update, which gives $B_{\rm noise}={\rm tr}(H\Sigma)/G^{\top}HG$ (McCandlish et al.) and its form in the
+metric, $B_{{\rm noise},P}$. The design (passed 2026-11-28) asked an estimator to lie within a factor $2$ of
+$B_{\rm crit}$ at the run's crossings of the three targets, and called it a miss outside a factor $3$ at two of them.
+Every estimator misses (Fig.~\ref{fig:cbs_precond}). Over $B_{\rm crit}$, $B_P$ is $0.896$, $0.0879$ and $7.94$ at
+$\mathcal L_{\rm val}=-1.66$, $-2.08$ and $-2.30$; $B_{{\rm noise},P}$ is $0.0163$ and $0.0177$ at the last two (at
+$-1.66$ its line in $1/b$ has a negative intercept), $B_{\rm noise}$ is $0.00212$ and $0.00120$. $B_P$ comes near
+$B_{\rm crit}$ only early in the run and then jumps between adjacent windows, from $2245$ to $388$ and back to $2625$;
+one window reaches $1.86\times10^{28}$ from a single chunk read. Every in-run estimator we tried (the Euclidean noise
+scale, the step's loss decrease, its quadratic optimum, the metric $P$, the curvature) misses the critical batch; the
+batch-size scan stays the measurement.
+% src: python3 analysis/critical_batch/precond_read.py analysis/critical_batch/data/pretrain_precond_noise_scale.json analysis/critical_batch/data/pretrain_precond_result.json @7633ebaf1
+% claim: t166.B_P=0.896
+% claim: t208.B_P=0.0879
+% claim: t230.B_P=7.94
+% claim: t208.B_noise_P=0.0163
+% claim: t230.B_noise_P=0.0177
+% claim: t208.B_noise_E=0.00212
+% claim: t230.B_noise_E=0.00120
+% claim: B_P.3=2245
+% claim: B_P.7=388
+% claim: B_P.9=2625
+% claim: B_P.10=1.86e28
+% allow: 10 50 because they are the read intervals in steps, settings
+% allow: 16384 42 because they are the batch and the seed, settings
+% allow: 1.66 2.08 2.30 because they are the targets, settings
+% allow: 2 3 because they are the design's factors, thresholds
+% allow: 1 because it is the numerator of 1/b, a formula
+
+\begin{figure}[h]
+\centering
+\includegraphics{../analysis/critical_batch/figs/pretrain_precond.pdf}
+\caption{Batch size against validation loss along one catalog\_v4 pretraining run (MuonAdamW at the batch-$16384$
+best hyperparameters, seed $42$), one line point per $200$-step window of in-run reads: the noise scale
+$B_{\rm simple}$, the same in the optimizer's metric $B_P$, the curvature-weighted $B_{\rm noise}$ and
+$B_{{\rm noise},P}$; open diamonds the two noise scales from $16$ independent batches at three steps; stars the
+batch-size scan's $B_{\rm crit}$ with its $16$--$84\%$ trial-bootstrap range; the dotted line the run's batch;
+triangles windows above $10^6$, each set by one exploding chunk read.}
+\label{fig:cbs_precond}
+\end{figure}
+% allow: 16384 42 because they are the batch and the seed, settings
+% allow: 200 16 because they are the window length and the independent batches, settings
+% allow: 16 84 because they are the bootstrap quantiles, settings
+% allow: 10^6 because it is the figure's upper edge, a setting
+
 % ==========================================================================
 \section{Physical feature levers: what the momenta cannot encode}\label{sec:levers}
 % ==========================================================================
