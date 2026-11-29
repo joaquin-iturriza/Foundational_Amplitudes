@@ -52423,7 +52423,7 @@ entries:
     - FA-ccin2p3-c973be2e
     - FA-ccin2p3-cedaa6dd
     - FA-lxplus-35cf0097
-    commit: ba1b0e403
+    commit: 6de3e0211
     paths:
     - analysis/critical_batch/cbs_read.py
     - analysis/critical_batch/data/FA-ccin2p3-225d38ea_noise_scale.json
@@ -52431,6 +52431,8 @@ entries:
     - analysis/critical_batch/data/cbs_readout.json
     - analysis/critical_batch/data/cbs_state.json
     - analysis/critical_batch/data/ft_single_run.json
+    - analysis/critical_batch/data/pilot_failed.json
+    - analysis/critical_batch/data/pilot_read.json
     - analysis/critical_batch/data/pretrain_precond.json
     - analysis/critical_batch/data/pretrain_update_bdl.json
     - analysis/critical_batch/data/zng4g_update_bdl.json
