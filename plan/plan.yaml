@@ -62375,6 +62375,28 @@ entries:
       and data-saving ladders, sec:kit-heldout, pretrain_data_saving); working point first, a search only for an arm that
       loses there <- CLAUDE.md feature rule and D633; 50 epochs <- D563; 8500-step one-loop fine-tunes <- D647 ''reuse references
       that we already have if possible'' (the fairnlo ladder''s protocol); Fig. 19 layout <- D643'
+    fix_at: '2026-11-29T19:46:53+00:00'
+    fix: 'Review of REVISION 2026-11-29T20e (L-GATr-slim Z+ng path). Verified: zng_slim_base/config.yaml against CC''s runs/kit/kit_A_uq_zg_me2_n500000_t200000_suprio_protocol/config.yaml
+      differs only in model.* (wrapper, net, diagram-encoder keys removed); launch.py @39b05a9f0 slim command lines equal
+      pre_zng3_A0 / pre_zngft3_A0 / pre_zngscr3_A0 except KIT_PARENT; HETEROSC, seed 43, Suprio''s recipe identical. Failed
+      checks: (1) Scope, checks 6 and 7: item (b) drops the slim run at the winner when the winner is A3, A4, A6 or L3 (''else
+      slim runs A0 alone and that is stated with the result''). The entry''s question names L-GATr-slim at A0 and at the winner;
+      CLAUDE.md says a model that cannot take what was asked is extended, never the work cut. Fix: state that if the winner
+      needs model.input_asym_factor, it is ported to the slim wrapper (a code step with its own repo review and smoke) before
+      the winner''s slim runs, or, if that is not feasible, the cut goes to Joaquin as a question with its cost. (2) Outcome,
+      check 4: the outcome field has no rule for the slim read. Fix: state what number means yes and no for slim A0 against
+      LLoCa A0 (per n on the Zenodo test split, n=4 zero-shot raw and affine-mapped, n=4 fine-tuned at D_ft 1e3, 1e4, against
+      the Z+ng bar 1.51 already sourced) and for the winner''s gain over A0 on slim against the same gain on LLoCa (does the
+      target''s win hold on the other architecture), and what each changes (storyline 3a''s figure, the adoption). Say how
+      a slim loss at Suprio''s fixed recipe is read: tab:arch''s searched 20-trial result (LLoCa 3.3-3.7x lower validation
+      loss at equal compute) is the prior that it is not an HP artefact, or the feature rule''s same sweep follows; and cite
+      tab:arch''s 3.3-3.7x in the check field as the evidence that the measure moves with the architecture. (3) Smoke, D395
+      and check 15: the slim fine-tune path (job_kit.sh A_ft from a slim parent: weight load, target_stats own head map on
+      the slim readout, sigma stage, in-job scoring) has never run end to end; only the parent smoke smoke_slim3_A0 and the
+      scorer smoke are planned. Fix: add a slim fine-tune smoke from smoke_slim3_A0''s model (as smoke_zngft3_A3 for LLoCa),
+      49 steps on n=4 D_ft 1e3, before pre_slimft3_A0_*. (4) Ordering, check 19: pre_slimscr3_A0_d1000 and _d10000 read nothing
+      of the slim parent (KIT_PARENT is the base config) but sit in the ft wave behind it. Fix: submit them with the slim
+      parent after the smokes (launch.py submit --only pre_slimscr3), or name the output they wait for.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
