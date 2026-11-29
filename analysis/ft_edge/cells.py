@@ -46,7 +46,7 @@ def restart():
         for arm, v in arms.items():
             if isinstance(v, dict) and v.get("best_run"):
                 yield dict(set="restart", target="bbx_zz", D=float(D), arm=arm, seed=42, run_dir=v["best_run"],
-                           site=site[v["best_run"]], recorded={"val_mse_std": v["best_val"]})
+                           site=site[v["best_run"]], recorded={"val_mse_ln": v["best_val"]})   # restart_test.json keeps MSE(ln)
 
 
 def zng4g():

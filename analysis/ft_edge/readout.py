@@ -82,9 +82,10 @@ ARM = {"ft": ("fine-tuned", "vermillion", "o"), "scr": ("from scratch", "blue", 
 # share so the two tails weigh alike; 50%: the median split of |M|^2 (below and above the median event).
 TOP, SING, LOW = 0.1, 0.1, 0.5
 YCOVER = 0.99     # y_min used only where known for >99% of events, so a region drops <1% (each unmatched event listed)
-REBUILD_TOL = 0.01  # source: a re-read of the run's own saved predictions reproduces its recorded number to float precision
-                    # (seen: < 3e-7), a re-read of another model (the failed first attempt of a requeued trial, seen
-                    # 255x off) by orders of magnitude; 1% sits between the two
+REBUILD_TOL = 0.2   # source: transfer_relmeasure's 1.2x (the measured spread of 108 re-scorings of the same model at
+                    # another precision, 98 within 1.2x); seen here: re-reads of the run's own saved predictions reproduce
+                    # the recorded test MSE exactly and the training-time validation to < 1%, a re-read of another model
+                    # (the failed first attempt of a requeued trial) is 255x off
 # The noise band of a fine-tune / scratch ratio of median |ln| (design of plan entry ft_edge, as transfer_relmeasure):
 # S = max(s_seed, s_search) at D_k = 10^(k/2), from transfer_relmeasure's same-measure reads: s_seed the median over its
 # probes of the fresh-seed max/min at fixed HPs, s_search the ratio of its two independent e+e- -> nu nu~ search bests.
@@ -190,7 +191,7 @@ def restart_read(cells):
 
 def zng4g_read(cells):
     """Per batch, each arm against scratch S: G = geometric mean over S's seeds / over the arm's, band the larger of
-    the two arms' seed max/min and the search-to-search ratio at D = 10^4."""
+    the two arms' seed max/min (measured here) and transfer_relmeasure's search-to-search ratio at D = 10^4."""
     by = {}
     for t, v in cells.items():
         by.setdefault(t.split("|")[3], []).append(v["all"]["med_r"])
@@ -203,7 +204,8 @@ def zng4g_read(cells):
             x = by.get(f"{arm}_b{b}")
             if not (S and x):
                 continue
-            Sb = max(sp(S), sp(x), band(1e4))
+            # its own seeds measured: no pooled seed spread, only the search-to-search term at D = 10^4
+            Sb = max(sp(S), sp(x), json.load(open(RELM))["search_spread"]["d8"])
             out[f"{arm}_b{b}"] = {"G": g(S) / g(x), "band": Sb, "class": cls(g(S) / g(x), Sb), "n_seeds": [len(x), len(S)]}
     return out
 
