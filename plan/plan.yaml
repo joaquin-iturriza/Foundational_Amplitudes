@@ -53646,6 +53646,16 @@ entries:
       388 -> 2625 -> 5.3e4, two windows set by one exploding chunk read (tr(P Sigma) 1e29, 1e31): the metric-P noise scale
       swings 5-7x between adjacent windows. Control: curve close but not identical to 3e856594 (both -1.67 at 765; -2.30 crossed
       at 2380 here, 2635 there). Figure analysis/critical_batch/figs/pretrain_precond.png (caption check OK).'
+  - at: '2026-11-29T00:40:34+00:00'
+    text: '2026-11-29 cheap per-setting batch on existing data (Joaquin 2026-11-28: ''a reliable, cheap way to get it''):
+      (1) pretraining, one run per batch at one hyperparameter set (cbs_read.py --fixed-hp @571092000, data/cbs_fixed_hp.json
+      3b28237ff; the 3 sets the scan ran at all 5 batches): B_crit at -1.66/-2.08/-2.30 = hp1333 (the 16384 best) 3060/5435/16016,
+      hp1860 1087/1677/2425, hp353 7375/5739/41212, against the tuned scan 2500/4420/6690: at the tuned hp within 1.23x at
+      two targets, 2.40x at -2.30; at the other sets 2.3-6.2x off. (2) Z+4g 50-epoch fine-tunes (ft_bcrit.py ep50 --single
+      @571092000, data/ft_single_run.json): over every pair of one untuned 2048 run and one untuned 128 run from the searches''
+      lr windows, val MSE 2048/128 median 4.53 (Muon, 128 better in 74.5% of 361 pairs; the losing pairs are 128 trials at
+      lr 0.04-0.07), 10.8 (Adam, 100% of 304), 1.53 (Fn, 87.5% of 256): in the fine-tune the batch effect shows in single
+      untuned runs at a sensible lr.'
   handoff:
     state: 'Joaquin 2026-11-28 question on B_crit. (a) is answered: the scan''s B_crit is McCandlish et al.''s empirical B_crit,
       at 2500/4420/6690 at val -1.66/-2.08/-2.30. It is determined to within about 2x: trial bootstrap at -2.08 2060-5260,
