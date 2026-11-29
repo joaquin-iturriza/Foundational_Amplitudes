@@ -62115,7 +62115,7 @@ entries:
       FA-ccin2p3-3040d9a8 FA-lxplus-b4cea50e FA-lxplus-4e5dd049
     '2': FA-ccin2p3-454112e3 (the A1 catalog smoke whose model smoke_h5_a5c starts from; design rev 19d PASS 2026-11-29T19:5x)
     '6': FA-lxplus-42c1645f
-    '7': repo reviewer a61dcacef0f94779d (re-check of slim-het 2a0766742)
+    '7': repo reviewer a61dcacef0f94779d (re-check of slim-het 1e639784f)
   handoff:
     state: 'Closing near the context limit (2026-11-29 ~20:05 CET). Catalog cell at --mem 128G: all 8 smokes (FA-ccin2p3-48469a0e
       a0, -454112e3 a1, -0e4b2de6 a3, -f1caf6b9 a4, -ebb65613 a5a, -30134629 a5b, -6115bdb5 a6, -22802fb1 l1) loaded the whole
