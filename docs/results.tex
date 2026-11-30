@@ -475,7 +475,7 @@ training, H1 new combinations, H2 multiplicity, H3 particle content. (b) One-loo
 setup (\code{scripts/job\_catalog\_v3\_short.sh}: $4264$ steps, five epochs of the $1397$ training pools, the twin $3803$
 over its $1246$; the sign head for the sign-changing one-loop pools, the MSE with the arithmetic mean, the diagram
 encoder with the BSM layer's labels; $\sim1$ GPU-h each): the \emph{baseline}, one shared standardization of
-$\log|\mathcal M|^2$ in GeV; the \emph{dimensionless target} (the emission scales of par.~\ref{par:dimless_qperp},
+$\log|\mathcal M|^2$ in GeV; the \emph{dimensionless target} (the eikonal factor of par.~\ref{par:dimless_qperp},
 dimensionless inputs, coupling orders); the same \emph{with the context vector} (par.\ The context vector; read here
 at $c=0$); and the dimensionless target trained on the \emph{twin}, without any pool with a $\tau$ or $\nu_\tau$ or
 built on a quartic-gauge class. Each read every held-out axis on $2000$ validation events per process
@@ -1523,7 +1523,7 @@ they are $0.35$ to $0.42$ outside the coverage, $0.56$ to $0.63$ on whole pools,
 catalog\_v4's pretraining default, how much of each held-out axis's zero-shot error is one number per process (a level,
 which a handful of labelled events removes) and how much is shape; and in particular whether the one-loop axis, its
 weakest against catalog\_v3 (par.~\ref{par:v4_vs_v3}), is behind by its level. No new run: the saved zero-shot reads of
-the control pair of the sign extension (the emission-scale target with dimensionless inputs, Muon at the search's best,
+the control pair of the sign extension (the eikonal-factor target with dimensionless inputs, Muon at the search's best,
 seeds $42$ and $43$, $4264$ steps; best checkpoint, $2000$ validation events per pool, every probe of the eight own axes
 read) are split as on Daniel's catalog (par.~\ref{par:kshot_level}, \code{analysis/catalog\_v4/kshot\_level.py},
 Fig.~\ref{fig:v4_kshot_level}): per probe the zero-shot MSE of $\log|\mathcal M|^2$, its level $(\overline{q-t})^2$ and
@@ -1706,7 +1706,7 @@ orders, pure-QCD or full-order born, multiplicity, initial state, loop-induced o
 Daniel's catalog asked (par.~\ref{par:kshot_level}, \code{analysis/catalog\_daniel/level\_range.py}). No new run: the
 same two pretrainings and zero-shot offsets as above (the mean of $q-t$ per pool, both seeds), against each pool's level
 $\overline t$, the mean of its target $t=\log(|\mathcal M|^2F)$ on its train split ($F$ the pretraining's
-emission-scale factor), computed on CC from the pretraining's own config with per-pool statistics
+eikonal factor), computed on CC from the pretraining's own config with per-pool statistics
 (\code{analysis/catalog\_v4/loop\_levels.py}, Fig.~\ref{fig:v4_loop_levels}). The held-out levels agree with the train
 means the zero-shot reads saved, to $0.016$. Each held-out pool is matched to the training one-loop pools of the same
 multiplicity, initial state and born orders, one rule; its departure is $\overline t$ minus their mean level, and an
@@ -1845,7 +1845,7 @@ one-loop reading (thin classes carry the largest offsets) does not carry to tree
 \paragraph{Does an external top carry catalog\_v4's tree level error (2026-10-29).}\label{par:v4_tree_top} The
 question, from the paragraph above: the largest tree offsets sit in covered classes, largest on the particle content
 axis's top pools; is the external top the property that carries the tree level error, which would make the top's
-treatment (its mass scale in the emission-scale target, or its coverage) the level fix to examine. No new run: the same
+treatment (its mass scale in the eikonal-factor target, or its coverage) the level fix to examine. No new run: the same
 two pretrainings (seeds $42$ and $43$), offsets and levels as the paragraph above, and three reads with no fit and no
 new threshold (\code{analysis/catalog\_v4/loop\_levels.py --trees}, Fig.~\ref{fig:v4_tree_top}): the seed-mean
 absolute offset of held-out pools with an external top against those without; the top count among the six largest
@@ -1896,7 +1896,7 @@ $31$ and a median absolute offset of $0.063$, against $0.437$ for the other top 
 against $0.309$ at five particles and $0.105$ against $0.462$ at six. So the top pools carry most of the large tree
 offsets, and the property is the top at its mass, not a class's coverage: the network places a top process's level
 well when it has seen that process with a heavier or lighter top, and poorly otherwise. The level fix to examine is
-the top's treatment, its mass scale in the emission-scale target or the coverage of top processes at the top's mass;
+the top's treatment, its mass scale in the eikonal-factor target or the coverage of top processes at the top's mass;
 the layer siblings are a selected set, so this is a reading, not a
 test of either fix. Whether the error is the new process or the new mass is read next (par.~\ref{par:v4_tree_newproc}).
 \begin{figure}[t]
@@ -2329,9 +2329,9 @@ colour-blind antenna sum $s_{ab}/(s_{aj}s_{bj})$ over the other coloured or char
 control's target $t$, and does the zero-shot residual track it? Design (passed review): CPU only, on the control pair's
 existing reads ($2000$ events per pool, events aligned on the pools' rows through the reads' saved split positions
 and the role shuffle, every probe checked), the $94$ held-out multiplicity pools with a final gluon or photon (all
-$2\to4$) against the $332$ training pools of the same cells, placebos the summed energy and the emission-scale factor.
+$2\to4$) against the $332$ training pools of the same cells, placebos the summed energy and the eikonal factor.
 Over the multiplicity cells $\log D$ explains a median $0.705$ of $\log|\mathcal M|^2$ but only $0.094$ of $t$ (both
-seeds; $0.089$ on the training pools), under the gate of $0.1$: the emission-scale target already holds what $D$
+seeds; $0.089$ on the training pools), under the gate of $0.1$: the eikonal-factor target already holds what $D$
 carries at these cuts. The residual's $r^2$ on $\log D$ is $0.005$ and $0.007$ (seeds $42$, $43$), level with the
 placebos ($0.006$, $0.008$). A dead end; the propagator product is read next (par.~\ref{par:v4_prop}).
 
@@ -2360,7 +2360,7 @@ massive lines' off-shellness and the diagrams as inputs, but not $P$ in its targ
 FIX): the frame of par.~\ref{par:v4_dipole} on all $218$ held-out multiplicity pools against the $647$ training pools
 of the same cells ($69$ refused for alignment), plus a ceiling, $\eta^2$ of the residual $u$ on $t$ and on
 $\log|\mathcal M|^2$ ($\eta^2$: the share of $\mathrm{var}(u)$ in $u$'s mean over $20$ equal-count bins), a mean read
-$\eta^2(u\,|\log P)$ against the placebos' (summed energy, emission-scale factor, $\log D$), and a size read, $r^2$ of
+$\eta^2(u\,|\log P)$ against the placebos' (summed energy, eikonal factor, $\log D$), and a size read, $r^2$ of
 $\log u^2$ on $\log P$. $\log P$ explains $0.87$ of $\log|\mathcal M|^2$ and $0.106$ of $t$ (both seeds), just past
 the gate of $0.1$. The ceiling is $0.122$ and $0.119$ held out ($0.036$ on training): readable, and three times the
 training pools'. The mean read is $0.042$ on both seeds against training's $0.015$, above the placebos ($0.032$,
@@ -4105,7 +4105,7 @@ on these reads.
 The question, from par.~\ref{par:v4_mult_bias} and the user's first priority, the zero-shot bias: the multiplicity
 pools' offset follows the step of their level from the five particle parent, so a target or input change that makes
 that step small and alike across classes should remove the bias at its source. Design: no new run; the per-pool train
-levels of the pretraining default's target (the emission scales with coupling orders) and the parent rule of the
+levels of the pretraining default's target (the eikonal factor with coupling orders) and the parent rule of the
 paragraph above (\code{analysis/catalog\_v4/loop\_levels.py --mult-candidates}), on the $438$ training six particle
 pools with a five particle training parent and the $156$ multiplicity held-out pools that have one. Three candidates,
 fixed before their numbers were read, each a function of the process's particles alone (every process alike, no beam
@@ -4117,7 +4117,7 @@ median $|\bar t_6-\bar t_5|$ and the standard deviation of its class medians (cl
 pools or more), on training and held-out pools; beside them the spread of all training tree levels at each
 multiplicity. A candidate shrinks the steps only if all four step numbers fall. Reference: median $|\bar t_6-\bar
 t_5|$ $0.966$ (training) and $1.071$ (held out), class spread $1.026$ and $1.432$, median signed step $0.195$ and
-$0.183$. So the emission scales already leave the common part of the step near zero, and what the network must
+$0.183$. So the eikonal factor already leaves the common part of the step near zero, and what the network must
 extrapolate is the step's class-to-class part. (i) shifts every step by $-\log4$: $1.282$ and $1.36$, spread unchanged.
 (ii) carries part of the class-to-class step: the class spread falls to $0.927$ and $1.094$, the level spread at four,
 five and six particles from $2.987$, $2.875$, $3.33$ to $2.591$, $2.627$, $3.052$, and the held-out gluon-gluon and
@@ -5799,22 +5799,22 @@ validation events and scored on $2500$ more, with the same inputs for every targ
 $\hat s$, and $\log\hat s$); its MSE on the $2500$ scoring events after the mean is the shape a target costs within a process
 (\code{analysis/catalog\_v3/prep\_shape.py}, run FA-ccin2p3-17fcc322; \code{prep\_shape\_read.py},
 \code{data/prep\_shape.json}; the port of the proxy on Daniel's catalog). Four targets: $\log|\mathcal M|^2$ (the baseline
-arm's), $+(N-4)\log\hat s$ (the $\hat s$ factor alone), $+L_q$ (the emission scales, the dimensionless arms' target) and
+arm's), $+(N-4)\log\hat s$ (the $\hat s$ factor alone), $+L_q$ (the eikonal factor, the dimensionless arms' target) and
 $L_q$ with a soft minimum ($\tau=0.3$). $200$ training classes drawn with seed $0$ and every class of the seven held-out
 tree axes, none skipped. Medians over classes (Fig.~\ref{fig:v3_prep_shape}a):
 \begin{itemize}
-  \item \emph{The $\hat s$ factor alone leaves the least shape on every set but $\alpha_s=0.13$, the emission scales the most.} On the $168$
+  \item \emph{The $\hat s$ factor alone leaves the least shape on every set but $\alpha_s=0.13$, the eikonal factor the most.} On the $168$
     held-out $2\to4$ classes: $0.062$ for the $\hat s$ factor, $0.077$ for $\log|\mathcal M|^2$, $0.093$ with the soft
-    minimum, $0.123$ for the emission scales; per class the $\hat s$ factor is below $\log|\mathcal M|^2$ on $145$ of $168$
-    (median ratio $0.84$) and the emission scales above it on $163$ (ratio $1.61$). On the $40$ $2\to5$ probes the gap
-    widens: $0.091$, $0.124$, $0.181$, $0.236$ (emission scales above on all $40$). The same order on the training classes
+    minimum, $0.123$ for the eikonal factor; per class the $\hat s$ factor is below $\log|\mathcal M|^2$ on $145$ of $168$
+    (median ratio $0.84$) and the eikonal factor above it on $163$ (ratio $1.61$). On the $40$ $2\to5$ probes the gap
+    widens: $0.091$, $0.124$, $0.181$, $0.236$ (eikonal factor above on all $40$). The same order on the training classes
     ($0.052$, $0.059$, $0.071$, $0.086$), the top ($0.023$, $0.027$, $0.030$, $0.040$) and every other axis but
     $\alpha_s=0.13$ ($8$ classes), where all four are below $0.007$ and the order differs: the soft minimum, $0.0034$, is just
-    below the $\hat s$ factor, $0.0036$, then the emission scales, $0.0058$, and $\log|\mathcal M|^2$, $0.0067$.
+    below the $\hat s$ factor, $0.0036$, then the eikonal factor, $0.0058$, and $\log|\mathcal M|^2$, $0.0067$.
   \item \emph{The order holds at a third of the events} (run FA-ccin2p3-31d221cd, $2500$ to fit,
     \code{data/prep\_shape\_n2500.json}): every MSE about doubles ($2\to4$: $0.141$, $0.163$, $0.192$, $0.243$) and the
     ranking is the one above on every set but $\alpha_s=0.13$, where it is $0.0067$ for the $\hat s$ factor, $0.0087$ with
-    the soft minimum, $0.011$ for $\log|\mathcal M|^2$ and $0.014$ for the emission scales.
+    the soft minimum, $0.011$ for $\log|\mathcal M|^2$ and $0.014$ for the eikonal factor.
   \item \emph{The proxy tracks where the network leaves shape.} Across held-out classes, the rank correlation between the
     proxy's MSE and the short pretrainings' zero-shot shape (Tab.~\ref{tab:v3_short}) is $0.68$ on $2\to4$ and $0.80$ on
     the top for the dimensionless arm on its own target, $0.68$ and $0.71$ for the baseline (Fig.~\ref{fig:v3_prep_shape}b).
@@ -5822,10 +5822,10 @@ tree axes, none skipped. Medians over classes (Fig.~\ref{fig:v3_prep_shape}a):
     $2\to4$, $0.80$ against $0.04$ on the top): a per-class fit on $7500$ events is not what zero-shot gets, so the proxy ranks targets and
     classes, it does not bound the network.
 \end{itemize}
-The emission scales bought the $2\to4$ level on Daniel's catalog ($52$ to $2.2$, par.\ The emission scales in training) and
+The eikonal factor bought the $2\to4$ level on Daniel's catalog ($52$ to $2.2$, par.\ The eikonal factor in training) and
 cost shape there (par.~\ref{par:qperp_cost}); on catalog\_v3, where the level is already small, that cost is what remains, and the proxy puts it at
 $1.6\times$ within a process. The candidate it suggests is the $\hat s$ factor alone with the same dimensionless inputs:
-the least shape of the four on every axis but $\alpha_s=0.13$, though it gives up the emission scales' level on
+the least shape of the four on every axis but $\alpha_s=0.13$, though it gives up the eikonal factor's level on
 $2\to4$, which only a network can weigh.
 \begin{figure}[t]
 \centering
@@ -5833,12 +5833,12 @@ $2\to4$, which only a network can weigh.
 \caption{The shape proxy on catalog\_v3. (a) Per set (the $200$ training classes, tr, and the held-out axes H1 new
 combinations, H2 $2\to4$, H2.5 $2\to5$, H3 the top, H6 $\alpha_s=0.13$, H7c $p_T\geq30$\,GeV, H7E $1$ to $10$\,TeV), the
 median over classes of a fixed small regressor's MSE on the $2500$ scoring events for each target. (b) Per held-out class, that MSE for
-the emission-scale target against the dimensionless arm's zero-shot shape on the same class.}
+the eikonal-factor target against the dimensionless arm's zero-shot shape on the same class.}
 \label{fig:v3_prep_shape}
 \end{figure}
 
 \paragraph{The shape proxy's candidate in a network (2026-10-25).} The dimensionless arm with $\hat s$ alone as the
-target's reference scale in place of the emission scales (the same dimensionless inputs and coupling orders; arm
+target's reference scale in place of the eikonal factor (the same dimensionless inputs and coupling orders; arm
 \code{dimensionless\_shat} of \code{scripts/job\_catalog\_v3\_short.sh}, one seed, the short setup and HPs of the four
 arms, run FA-ccin2p3-fbd73961, under D99), read zero-shot on every axis as in Tab.~\ref{tab:v3_short} (all $617$ probes;
 \code{analysis/catalog\_v3/prep\_shat.py}, \code{data/prep\_shat.json}, Fig.~\ref{fig:v3_prep_shat}). Medians over each
@@ -5852,20 +5852,20 @@ axis's processes, MSE (level, shape), against the dimensionless arm's in Tab.~\r
     of $54$ new combinations ($0.81$), and $22$ of $30$ to $33$ of $40$ on the others: the proxy's ranking holds in the
     network, the shape about $10$ to $30\%$ lower.
   \item \emph{It gives up the level at a new multiplicity.} On the $2\to5$ probes the MSE is $14.8$, of it $13.6$ level,
-    against $1.21$ ($0.10$) for the emission scales, worse on all $40$ although its shape is lower on $32$; at $1$ to
+    against $1.21$ ($0.10$) for the eikonal factor, worse on all $40$ although its shape is lower on $32$; at $1$ to
     $10$\,TeV it is $1.73$ ($0.28$, $1.11$) against $2.88$, so the energy extrapolation the $\hat s$ factor carries holds.
     It is still below the baseline's $46$ on every $2\to5$ probe: $\hat s$ alone sets part of a new multiplicity's level,
-    the emission scales the rest.
+    the eikonal factor the rest.
   \item \emph{Signs.} On the $17$ one-loop pools that change sign, the median wrong-sign fraction is $15\%$, against $18\%$
-    for the emission scales and $5\%$ for the baseline.
+    for the eikonal factor and $5\%$ for the baseline.
 \end{itemize}
-So the two references trade one against the other: the emission scales set the level of a multiplicity never seen and
+So the two references trade one against the other: the eikonal factor sets the level of a multiplicity never seen and
 cost shape everywhere, $\hat s$ alone keeps the shape and loses that level. One seed each.
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/catalog_v3/figs/prep_shat.pdf}
 \caption{catalog\_v3's short pretraining with $\hat s$ alone as the target's reference scale against the dimensionless
-arm (the emission scales), per held-out probe: (a) the shape of the zero-shot error, (b) its MSE, on
+arm (the eikonal factor), per held-out probe: (a) the shape of the zero-shot error, (b) its MSE, on
 $\log|\mathcal M|^2$. Triangles: the $2\to5$ and $1$ to $10$\,TeV probes. One seed each.}
 \label{fig:v3_prep_shat}
 \end{figure}
@@ -5875,9 +5875,9 @@ $\log|\mathcal M|^2$. Triangles: the $2\to5$ and $1$ to $10$\,TeV probes. One se
 % allow: 2000 because it is the number of validation events read per probe, a setting
 \paragraph{The hybrid reference scale, a design (2026-10-25).} The two references trade shape against level (the
 paragraph above), and one number per process can take both: the target $\log|\mathcal M|^2+(N-4)\log\hat s+c_p$ with
-$c_p$ the mean over the process's events of $L_q-(N-4)\log\hat s$, the emission scales' factor less the $\hat s$ one.
-Within a process $c_p$ is a constant, so the per-event shape is that of $\hat s$ alone; its class mean is the emission
-scales' exactly. The rule for a process never trained on: $c_p$ needs only momenta, no amplitude, so it is computed
+$c_p$ the mean over the process's events of $L_q-(N-4)\log\hat s$, the eikonal factor less the $\hat s$ factor.
+Within a process $c_p$ is a constant, so the per-event shape is that of $\hat s$ alone; its class mean is the eikonal
+factor's exactly. The rule for a process never trained on: $c_p$ needs only momenta, no amplitude, so it is computed
 from the process's own training events, as for a training class (a held-out probe's first $10000$, the events
 \code{tools/zero\_shot\_parent.py} reads for the probe's own statistics; its validation or test events only when it has
 no training split), not from the events being predicted. A fine-tune onto a process its parent trained on keeps the
@@ -5903,7 +5903,7 @@ CPU half of the design, on every catalog\_v3 tree class
 % claim: cp_H2p5_n200_vs_2000=0.075
 % claim: cp_H2p5_c_p_median=-15.4
     a median $0.045$ between the validation and the test events and by $0.075$ between a tenth of them and all.
-  \item \emph{Its level is the emission scales', the best of the three at a new multiplicity.} The notes' composition
+  \item \emph{Its level is the eikonal factor's, the best of the three at a new multiplicity.} The notes' composition
 % allow: ^2
 % allow: 12 because it is the count of BSM classes in the fit set, not a result
 % allow: 1 10 because they are the ends of the energy window in TeV, a setting
@@ -5924,10 +5924,10 @@ CPU half of the design, on every catalog\_v3 tree class
 % claim: net_H2p5_dimensionless=0.10
     model (a ridge on the counts of each kind of particle in and out, the coupling orders removed; par.\ The candidate
     targets on the pools themselves), fitted on the training classes (the $12$ BSM ones included) and scored on the held-out
-    axes, median squared error of the class mean, for $\log|\mathcal M|^2$, $\hat s$ alone and the emission scales (the
+    axes, median squared error of the class mean, for $\log|\mathcal M|^2$, $\hat s$ alone and the eikonal factor (the
     hybrid's): $2\to5$ $2.56$, $2.32$, $1.42$; $2\to4$ $1.04$, $0.93$, $0.79$; $1$ to $10$\,TeV $60$, $2.7$, $2.6$; the top
     $2.17$ for $\log|\mathcal M|^2$ against $2.28$. At $2\to5$ the order is the network's (level part $42.5$, $13.6$ and
-    $0.10$ for the three arms), the size is not: the network extrapolates the emission scales' level far better than a
+    $0.10$ for the three arms), the size is not: the network extrapolates the eikonal factor's level far better than a
     linear rule does.
   \item \emph{Its shape is $\hat s$'s by construction}: the shape proxy's $0.062$ on $2\to4$ and $0.091$ on $2\to5$
 % src: python3 analysis/catalog_v3/prep_level_read.py @275f98a
@@ -5935,11 +5935,11 @@ CPU half of the design, on every catalog\_v3 tree class
 % claim: proxy_H2_qperp=0.123
 % claim: proxy_H2p5_dless=0.091
 % claim: proxy_H2p5_qperp=0.236
-    against the emission scales' $0.123$ and $0.236$.
+    against the eikonal factor's $0.123$ and $0.236$.
 \end{itemize}
 % allow: 2 because it is the GPU-hour estimate of the job, a plan
 % allow: 9b88e434
-What the CPU cannot say is whether the network's level skill with the emission scales comes from the class mean, which
+What the CPU cannot say is whether the network's level skill with the eikonal factor comes from the class mean, which
 the hybrid keeps, or from the per-event $L_q$, which it drops; only a network answers that. The GPU test: one more arm
 of the short pretraining, the same inputs, orders, setup and HPs as the other five, with the hybrid target, read
 zero-shot on every axis; one seed, about $2$\,GPU-h. Approved (the user, 2026-10-25: ``Yes, run that hybrid test
@@ -5996,9 +5996,9 @@ the per-probe ones the median over probes of the hybrid's value over the other a
 % claim: H5_twin_ratio=1.09
 % claim: H5_shat_ratio=1.06
     ($0.088$, $0.46$), $2\to4$ $0.82$ ($0.14$, $0.56$), $\alpha_s=0.13$ $0.058$: $0.72$, $0.79$ and $0.43$ of the
-    emission scales', $0.82$, $0.96$ and $0.34$ of $\hat s$ alone's. Its shape is below even $\hat s$ alone's (per
+    eikonal factor's, $0.82$, $0.96$ and $0.34$ of $\hat s$ alone's. Its shape is below even $\hat s$ alone's (per
     probe $0.89$ on new combinations and on $2\to4$), and on $2\to4$ its level is between the two references ($1.38$ of
-    the emission scales' per probe, $0.82$ of $\hat s$ alone's); its MSE beats $\hat s$ alone's on $102$ of the $168$
+    the eikonal factor's per probe, $0.82$ of $\hat s$ alone's); its MSE beats $\hat s$ alone's on $102$ of the $168$
     $2\to4$ classes. At $p_T\geq30$\,GeV it is second ($0.366$ against $\hat s$ alone's $0.341$), on one loop third
     ($0.926$, $1.09$ of the twin's and $1.06$ of $\hat s$ alone's).
   \item \emph{At a new multiplicity the class mean carries most of the level.} On the $40$ $2\to5$ probes the MSE is
@@ -6020,11 +6020,11 @@ the per-probe ones the median over probes of the hybrid's value over the other a
 % claim: H7E_mse=2.31
 % claim: H7E_qperp_ratio=0.80
 % claim: H7E_shat_ratio=1.34
-    $1.20$ ($0.45$, $0.68$), $0.99$ of the emission scales' and $0.08$ of $\hat s$ alone's $14.8$ (level $13.6$); per
-    probe its level is $4.51$ times the emission scales' and its shape $0.70$ of theirs, and it beats them on $19$ of
+    $1.20$ ($0.45$, $0.68$), $0.99$ of the eikonal factor's and $0.08$ of $\hat s$ alone's $14.8$ (level $13.6$); per
+    probe its level is $4.51$ times the eikonal factor's and its shape $0.70$ of that arm's, and it beats that arm on $19$ of
     the $40$, and the context vector's arm stays below it ($1.16$). The per-event $L_q$ the hybrid drops carries the rest
-    of the emission scales' level, from $0.45$ to their $0.10$. At $1$ to $10$\,TeV it is $2.31$, $0.80$ of the
-    emission scales' and $1.34$ of $\hat s$ alone's.
+    of the eikonal factor's level, from $0.45$ to that arm's $0.10$. At $1$ to $10$\,TeV it is $2.31$, $0.80$ of the
+    eikonal factor's and $1.34$ of $\hat s$ alone's.
   \item \emph{It loses level on the top and with harder cuts.} On the $237$ top classes the MSE is $1.94$ ($0.82$,
 % src: python3 analysis/catalog_v3/prep_hybrid.py @3bd4fab
 % claim: H3_mse=1.94
@@ -6039,8 +6039,8 @@ the per-probe ones the median over probes of the hybrid's value over the other a
 % claim: H7c_qperp_shape=0.57
 % claim: H3_n=237
     $0.78$), the worst of the six ($1.32$ times the context vector's arm, the best there); per probe its level is $1.29$
-    times the emission scales' and $1.60$ times $\hat s$ alone's, its shape $1.01$ of $\hat s$ alone's. At $p_T\geq30$\,GeV
-    its level, $0.074$, is $9.8$ times the emission scales' per probe while its shape is $0.57$ of theirs. Why the
+    times the eikonal factor's and $1.60$ times $\hat s$ alone's, its shape $1.01$ of $\hat s$ alone's. At $p_T\geq30$\,GeV
+    its level, $0.074$, is $9.8$ times the eikonal factor's per probe while its shape is $0.57$ of that arm's. Why the
     same class mean is predicted worse there than with the per-event $L_q$ is not checked.
   \item \emph{Signs.} On the $17$ one-loop pools that change sign, the median wrong-sign fraction is $10\%$, against
 % src: python3 analysis/catalog_v3/prep_hybrid.py @3bd4fab
@@ -6049,10 +6049,10 @@ the per-probe ones the median over probes of the hybrid's value over the other a
 % claim: wrong_sign_shat=15
 % claim: wrong_sign_base=5
 % claim: signed_pools=17
-    $18\%$ for the emission scales, $15\%$ for $\hat s$ alone and $5\%$ for the baseline.
+    $18\%$ for the eikonal factor, $15\%$ for $\hat s$ alone and $5\%$ for the baseline.
 \end{itemize}
 So one number per process takes most of both references' gains: $\hat s$'s shape (lower still inside the range) and
-most of the emission scales' level at $2\to5$, at the price of the top's level and the level under harder cuts. One seed
+most of the eikonal factor's level at $2\to5$, at the price of the top's level and the level under harder cuts. One seed
 each arm, so differences of a few tens of percent on an axis are within what a second seed could move (not measured).
 \begin{figure}[t]
 \centering
@@ -6061,7 +6061,7 @@ each arm, so differences of a few tens of percent on an axis are within what a s
 % allow: 1 10 because they are the ends of the energy window in TeV, a setting
 \caption{catalog\_v3's short pretraining with the hybrid reference scale ($\hat s$ alone plus a per-process constant),
 per held-out probe: (a) the shape of its zero-shot error against that of the arm with $\hat s$ alone, (b) its level
-against that of the arm with the emission scales, on $\log|\mathcal M|^2$. Triangles: the $2\to5$ and $1$ to
+against that of the arm with the eikonal factor, on $\log|\mathcal M|^2$. Triangles: the $2\to5$ and $1$ to
 $10$\,TeV probes. One seed each.}
 \label{fig:v3_prep_hybrid}
 \end{figure}
@@ -6070,14 +6070,14 @@ $10$\,TeV probes. One seed each.}
 % allow: N-4 4 because it is the reference multiplicity in the target, a definition
 % src: python3 analysis/catalog_v3/prep_blend.py @44d24f4
 % claim: n_probes=617
-\paragraph{Blending the hybrid with the emission scales (2026-10-26).} The hybrid target plus $\lambda$ times the
-per-event emission-scale term less its process mean, $\lambda\,[L_q-(N-4)\log\hat s-c_p]$
+\paragraph{Blending the hybrid with the eikonal factor (2026-10-26).} The hybrid target plus $\lambda$ times the
+per-event eikonal-factor term less its process mean, $\lambda\,[L_q-(N-4)\log\hat s-c_p]$
 (\code{physics\_scales.hybrid\_blend}, \code{data.target\_physics\_hybrid\_blend}): $\lambda=0$ is the hybrid,
-$\lambda=1$ the emission scales' target. The added term has zero mean over the process's own training events, so the
-class mean stays the emission scales' at every $\lambda$, and $\lambda$ sets only how much of the per-event $L_q$ the
+$\lambda=1$ the eikonal factor's target. The added term has zero mean over the process's own training events, so the
+class mean stays the eikonal factor's at every $\lambda$, and $\lambda$ sets only how much of the per-event $L_q$ the
 network is asked to carry. Two more arms of the short pretraining, $\lambda=0.25$ and $0.5$, with the same inputs,
 orders, setup and HPs as the other arms, one seed each (approved, the user 2026-10-25: ``Yes, run those two
-pretrainings blending emission scales''; the two runs and the commit they ran at: \code{FA-ccin2p3-6d35589c},
+pretrainings blending eikonal factor''; the two runs and the commit they ran at: \code{FA-ccin2p3-6d35589c},
 \code{FA-ccin2p3-0bddbf48}, \code{cdcfaf5}), read
 zero-shot on every axis, all $617$ probes (\code{analysis/catalog\_v3/prep\_blend.py}, \code{data/prep\_blend.json},
 Fig.~\ref{fig:v3_prep_blend}). Medians over each axis's processes, listed at $\lambda=0$, $0.25$, $0.5$, $1$; the
@@ -6109,7 +6109,7 @@ per-probe ratios are the median over probes of a blend's value over the hybrid's
 % allow: 0.13 because it is the held-out coupling value, a setting
 % allow: 30 because it is the pT threshold of the axis in GeV, a setting
     $0.85$ (the top) of the hybrid's per probe; at $\alpha_s=0.13$, where the hybrid's level is $0.0015$, it is
-    $8.08$ times that. At $2\to5$ the level falls steadily toward the emission scales', $0.446$, $0.256$, $0.185$,
+    $8.08$ times that. At $2\to5$ the level falls steadily toward the eikonal factor's, $0.446$, $0.256$, $0.185$,
     $0.101$, and at $p_T\geq30$\,GeV $0.0743$, $0.0507$, $0.0244$, $0.0114$.
   \item \emph{Inside the catalog's range the hybrid stays best.} The MSE rises with $\lambda$: new combinations
 % src: python3 analysis/catalog_v3/prep_blend.py @44d24f4
@@ -6159,8 +6159,8 @@ per-probe ratios are the median over probes of a blend's value over the hybrid's
 % claim: H7E_best_mse=1.73
 % claim: H7c_best_mse=0.341
 % allow: 1 10 30 because they are the ends of the energy window in TeV and the pT threshold, settings
-    against the hybrid's $2.31$ and the emission scales' $2.88$ ($0.86$ of the hybrid's per probe, better on $26$ of
-    the $40$); on the top $1.84$, between the hybrid's $1.94$ and the emission scales' $1.67$ (better than the hybrid
+    against the hybrid's $2.31$ and the eikonal factor's $2.88$ ($0.86$ of the hybrid's per probe, better on $26$ of
+    the $40$); on the top $1.84$, between the hybrid's $1.94$ and the eikonal factor's $1.67$ (better than the hybrid
     on $130$ of the $237$); at $p_T\geq30$\,GeV $0.361$ against $0.366$. At $2\to5$ the level it buys is paid back in
     shape: $1.20$, $1.24$, $1.12$, $1.21$, though $0.90$ of the hybrid's per probe at $\lambda=0.25$ (better on $24$ of
     the $40$). None of the blends overtakes the best of the other arms there: the context vector's on $2\to5$ ($1.03$)
@@ -6176,7 +6176,7 @@ per-probe ratios are the median over probes of a blend's value over the hybrid's
 \end{itemize}
 % allow: 0.25 0.5 0 because they are the blend weights lambda, settings
 % allow: 0.13 because it is the held-out coupling value, a setting
-So the per-event emission-scale term trades shape for level at every weight tried, and the trade nets a gain only
+So the per-event eikonal-factor term trades shape for level at every weight tried, and the trade nets a gain only
 outside the catalog's range, at $\lambda=0.25$ and by tens of percent at most; $\lambda=0.5$ is no better than
 $0.25$ on any axis but $2\to5$. On new combinations, $2\to4$, $\alpha_s=0.13$ and one loop the hybrid ($\lambda=0$) is
 still the best of the four weights, and on the first three the best of the eight arms. One seed
@@ -6188,8 +6188,8 @@ each arm, so differences of a few tens of percent are within what a second seed 
 % allow: 0 because it is a blend weight lambda, a setting
 % allow: 1 10 30 because they are the ends of the energy window in TeV and the pT threshold, settings
 % allow: 0.13 because it is the held-out coupling value, a setting
-\caption{catalog\_v3's short pretrainings with the hybrid target plus $\lambda$ times the per-event emission-scale term
-less its process mean ($\lambda=0$ the hybrid, $1$ the emission scales), per held-out axis: (a) the median level and
+\caption{catalog\_v3's short pretrainings with the hybrid target plus $\lambda$ times the per-event eikonal-factor term
+less its process mean ($\lambda=0$ the hybrid, $1$ the eikonal factor), per held-out axis: (a) the median level and
 (b) the median shape of the zero-shot error on $\log|\mathcal M|^2$, each over the hybrid's. One seed each.}
 \label{fig:v3_prep_blend}
 \end{figure}
@@ -6280,9 +6280,9 @@ alone, and the shape proxy's regressor on the magnitude $\log\max(\abs x,s)$, $s
 % claim: tr_qperp_above_raw=33
 % claim: tr_n_signed=53
 % claim: tr_dless_over_raw=0.997
-    the $\hat s$ factor and $0.063$ with the emission scales on the training pools ($0.088$, $0.081$, $0.096$ held out);
-    per pool the emission scales cost $1.061$ times $\log\abs x$'s (above it on $33$ of the $53$) and the $\hat s$ factor
-    $0.997$, where on the trees' $2\to4$ the emission scales cost $1.6$ times (par.~\ref{par:v3_shape_proxy}).
+    the $\hat s$ factor and $0.063$ with the eikonal factor on the training pools ($0.088$, $0.081$, $0.096$ held out);
+    per pool the eikonal factor costs $1.061$ times $\log\abs x$'s (above it on $33$ of the $53$) and the $\hat s$ factor
+    $0.997$, where on the trees' $2\to4$ the eikonal factor costs $1.6$ times (par.~\ref{par:v3_shape_proxy}).
   \item \emph{The networks' zero-shot signs are far from what the data allow.} On the $17$ held-out pools the short
 % src: python3 analysis/catalog_v3/prep_signed.py @f0148b27
 % claim: base_n=17
@@ -6310,7 +6310,7 @@ alone, and the shape proxy's regressor on the magnitude $\log\max(\abs x,s)$, $s
     pretrainings' scorer reads as sign-changing (the $14$ above and $3$ whose validation and test events all carry one
     sign, see below), the median wrong-sign share is $5\%$ for the baseline, $10\%$ for
     the hybrid, $9\%$ and $21\%$ for its blends at $\lambda=0.25$ and $0.5$, $12\%$ for the twin, $15\%$ for $\hat s$
-    alone, $18\%$ for the emission scales and $19\%$ with the context vector, against the classifier's $0.8\%$ on the
+    alone, $18\%$ for the eikonal factor and $19\%$ with the context vector, against the classifier's $0.8\%$ on the
     $12$ pools it was fitted on. Every arm is worse than one sign per pool on $8$ to $11$ of the $17$ and gets more than half of the signs wrong on $1$ to
     $4$. On $e^+e^-\to c\bar cg$ ($28\%$ negative, the classifier $0.7\%$ wrong) every arm gets $71$ to $72\%$ wrong: it
     predicts the minority sign on nearly every event.
@@ -7017,7 +7017,7 @@ pools and more on $1$ on two seeds' means, at no zero-shot cost overall); the pa
 settings, bounded, and at the search's best) and the near-zero weighting (no, one seed) are dropped; and the search's
 best rate is unstable for this arm with or without the pair head.
 This closes the preprocessing exploration on catalog\_v3 (2026-10-29): the shape proxy per target
-(Fig.~\ref{fig:v3_prep_shape}), the hybrid reference scale and its blends with the emission scales
+(Fig.~\ref{fig:v3_prep_shape}), the hybrid reference scale and its blends with the eikonal factor
 (Figs.~\ref{fig:v3_prep_hybrid} and~\ref{fig:v3_prep_blend}), the sampling sensitivity (par.~\ref{par:v3_prep_sampling})
 and this sign study. The pretraining catalog is now catalog\_v4; carrying these targets to it is a new design, the
 user's call.
@@ -7152,7 +7152,7 @@ network part, $0$ arm and probe pairs without numbers. Medians over classes, tra
 % claim: tr_raw_sd_flat=0.98
 % allow: 0.39 because it is the sensitivity of the s factor on Daniel's catalog, stated in its paragraph
     $\log\hat s$, the level of $\log|\mathcal M|^2$ moves by $0.30$ and $0.25$ of the pool's std, of the $\hat s$ factor's
-    target by $0.10$ and $0.074$, of the emission scales' by $0.11$ and $0.087$ (the soft minimum's the same), and the
+    target by $0.10$ and $0.074$, of the eikonal factor's by $0.11$ and $0.087$ (the soft minimum's the same), and the
     std hardly changes (ratio $0.97$ to $0.98$). On Daniel's catalog the factor raised it ($0.30$ to $0.39$, par.\
     More data-free normalizations); the next item says why.
   \item \emph{Why the factor helps on catalog\_v3 and hurt on Daniel's catalog: the cuts, not the factor.} The factor
@@ -7209,8 +7209,8 @@ network part, $0$ arm and probe pairs without numbers. Medians over classes, tra
 % claim: ho_qperp_shift_low=0.205
 % claim: ho_raw_sd_low=1.06
 % claim: ho_dless_sd_low=1.11
-    and $0.19$ for $\log|\mathcal M|^2$, $0.22$ and $0.25$ with the $\hat s$ factor, $0.205$ and $0.205$ with the emission
-    scales, and the std grows ($1.06$ to $1.11$ held out): the per-event terms do not take the singular regions out
+    and $0.19$ for $\log|\mathcal M|^2$, $0.22$ and $0.25$ with the $\hat s$ factor, $0.205$ and $0.205$ with the eikonal
+    factor, and the std grows ($1.06$ to $1.11$ held out): the per-event terms do not take the singular regions out
     of the level.
   \item \emph{The network's error moves the same way for every arm.} Over all held-out probes the median zero-shot MSE
 % src: python3 analysis/catalog_v3/prep_sampling.py @26c4ecf0
@@ -7257,7 +7257,7 @@ one seed each cannot separate (a second seed not run).
 \includegraphics{../analysis/catalog_v3/figs/prep_sampling.pdf}
 % allow: ^2
 \caption{The sampling sensitivity on catalog\_v3. (a) Per target ($\log|\mathcal M|^2$, with the $\hat s$ factor,
-with the emission scales, with their soft minimum), the median over classes of how far the level moves, in units of
+with the eikonal factor, with its soft minimum), the median over classes of how far the level moves, in units of
 the pool's std, reweighted flat in $\log\hat s$ or toward the singular regions; training classes filled, held out
 open. (b) Per short arm, the median zero-shot MSE over all held-out probes reweighted against uniform. One seed each.}
 \label{fig:v3_prep_sampling}
@@ -8371,13 +8371,13 @@ mostly level (offset $-2.7$, $-2.3$; $1.2$, $1.3$ after it, correlation $0.73$, 
 $0.03$, $0.05$. So the sign-changing one-loop pools miss on the level as the positive ones do, and their shape after
 the offset is $40\times$ worse than their trees'.
 
-\paragraph{The signed pools' A/B: the sign head ahead in one seed (2026-10-24).} The short run of the emission-scale
+\paragraph{The signed pools' A/B: the sign head ahead in one seed (2026-10-24).} The short run of the eikonal-factor
 target (par.~\ref{par:dimless_qperp}) with catalog\_v3's $48$ sign-changing one-loop training pools added, and two targets
 for them (\code{scripts/job\_catalog\_norm.sh}, arms \code{SgnR0} and \code{SgnHead}; one seed each, $0.9$ GPU-h each):
 the \emph{shifted signed log}, $\mathrm{sgn}(x)\log(1+|x|/r_0)$ with $r_0$ three nats below each pool's $0.5\%$ quantile of
 $|x|$ (\code{data.signedlog\_scale\_shift} $-3$), and the \emph{sign head}, $\log|x|$ floored at its $1\%$ quantile plus a
 sign logit. Both train on the MSE with the arithmetic mean and no $\sigma$ stage, since the sign head refuses the het
-loss: a departure from the short setup, the same for both arms, so their losses are not comparable to the emission-scale
+loss: a departure from the short setup, the same for both arms, so their losses are not comparable to the eikonal-factor
 run's. The pools are the $62$ sign-changing ones of the first one-loop batch (stage 2a; the $68$ strings with a $b$ or $t$
 leg were generated later): $48$ training, $14$ held out (H5). Scored on one footing (\code{tools/signed\_ab\_score.py};
 \code{signed\_ab.py}, \code{data/signed\_ab.json}): the MSE of $\log\max(|x|,\text{floor})$ with one floor for both arms
@@ -8399,15 +8399,15 @@ $K=1,4,16$): the head's $\sigma$ is not informative off the training processes. 
 $|\mathcal M_1|^2$ carries $(16\pi^2)^{-2}$, which removes $10.1$ from the four loop-induced offsets of
 \code{DlessInOrd} ($+7.6$ to $+9.5$), leaving $-2.6$ to $-0.6$.
 
-\paragraph{The emission scales in training (D99, 2026-10-23).}\label{par:dimless_qperp} The candidate through a short run:
-\code{DlessInOrdQ}, the coupling-order run with $\hat s^{N-4}$ replaced by the product of the event's emission scales
+\paragraph{The eikonal factor in training (D99, 2026-10-23).}\label{par:dimless_qperp} The candidate through a short run:
+\code{DlessInOrdQ}, the coupling-order run with $\hat s^{N-4}$ replaced by the product of the event's eikonal factor
 (\code{data.target\_physics\_dim\_ref=qperp}, \code{physics\_scales.qperp\_logs}; inputs, encoder, steps, HPs and seed as
 \code{DlessInOrd}), read on every set \code{DlessInOrd} was (\code{analysis/catalog\_daniel/qperp\_ab.py},
-Fig.~\ref{fig:qperp_ab}; one seed each). Median MSE of $\log|\mathcal M|^2$ per process, $\hat s$ against the emission
-scales, with the per-process ratio's median:
+Fig.~\ref{fig:qperp_ab}; one seed each). Median MSE of $\log|\mathcal M|^2$ per process, $\hat s$ against the eikonal
+factor, with the per-process ratio's median:
 \begin{center}
 \begin{tabular}{lccc}
- & $\hat s$ & emission scales & ratio, median ($10$--$90\%$) \\ \hline
+ & $\hat s$ & eikonal factor & ratio, median ($10$--$90\%$) \\ \hline
 $2\to4$ $+g$ / $+\gamma$ & $52$ / $30$ & $2.2$ / $2.7$ & $0.05$ / $0.07$ \\
 $2\to4$ at $p_T\geq30$\,GeV, $+g$ / $+\gamma$ & $46$ / $26$ & $2.7$ / $2.5$ & $0.06$ / $0.09$ \\
 $2\to4$ at $100$\,TeV, $+g$ / $+\gamma$ & $55$ / $30$ & $3.2$ / $3.2$ & $0.06$ / $0.09$ \\
@@ -8429,22 +8429,22 @@ shape $0.26$ to $0.48$) and per process a median $1.22$ with a wide spread (wors
 $Zhh$ and $ZZZ$ finals go both ways by $4\times$), the size of one seed's noise on some processes and not on others. On the
 one-loop pools the shape error halves ($0.50$ to $0.22$) while the level stays the error ($10$), which is the loop factor and
 the stripping convention, not the kinematics. On the particle-content axis the twins trained without any top read the
-$162$ top processes at $14.4$ and $10.3$: the emission scales help a little (median per-process ratio $0.83$) but leave
+$162$ top processes at $14.4$ and $10.3$: the eikonal factor helps a little (median per-process ratio $0.83$) but leaves
 an unseen particle out of reach, with a larger shape error ($1.5$ to $2.2$), as expected of a target that does not know
 where a $2m_t$ threshold sits.
 
 \begin{figure}[H]
 \centering
 \includegraphics{../analysis/catalog\_daniel/figs/qperp\_ab.pdf}
-\caption{The coupling-order design run with $\hat s$ against the same run with the event's emission scales: per-process
+\caption{The coupling-order design run with $\hat s$ against the same run with the event's eikonal factor: per-process
 MSE of $\log|\mathcal M|^2$, ECDF. Left: the $80$ $2\to4$ probes ($+g$ and $+\gamma$, $p_T\geq10$ and $30$\,GeV). Right: the
 $43$ new processes (solid) and the one-loop pools (dashed). One seed each.}
 \label{fig:qperp_ab}
 \end{figure}
 
-\paragraph{How the emission scales deform the target (D599, 2026-11-27).}\label{par:emission_target_hists} On the
+\paragraph{How the eikonal factor deforms the target (D599, 2026-11-27).}\label{par:emission_target_hists} On the
 validation pools of four catalog processes with one to three emissions ($e^+e^-\to u\bar ug$, $u\bar ugg$, $u\bar u\to
-Zgg$, $Zggg$; $10^4$ events each, the shaped pools training reads), the emission-scale target
+Zgg$, $Zggg$; $10^4$ events each, the shaped pools training reads), the eikonal-factor target
 $T=\ln|\mathcal M|^2+\sum_k\ln q_k^2-q\ln(4\pi\alpha_s(\sqrt{\hat s}))$ (up to a constant) narrows the distribution: the
 half-width of the central $68\%$ goes from $3.3$ to $1.9$ ($u\bar ug$), $3.9$ to $1.7$ ($u\bar ugg$), $2.7$ to $0.94$
 ($Zgg$) and $3.6$ to $0.82$ ($Zggg$) (Fig.~\ref{fig:emission_target_hists}). Most of it is the energy: the slope against
@@ -8489,14 +8489,14 @@ these pools; the $Z$ peak of $e^+e^-\to u\bar ug$ is left in the target.
 \includegraphics{../analysis/transfer/figs/emission_target_ee_uugg.pdf}\\[1ex]
 \includegraphics{../analysis/transfer/figs/emission_target_uubar_Zgg.pdf}\\[1ex]
 \includegraphics{../analysis/transfer/figs/emission_target_uubar_Zggg.pdf}
-\caption{$\ln|\mathcal M|^2$ and the emission-scale target, each minus its median, on the validation pools of $e^+e^-\to u\bar ug$, $u\bar ugg$, $u\bar u\to Zgg$, $Zggg$ (top to bottom): their distributions, and their medians with the $16$--$84\%$ band in twelve equal-count bins against $\log_{10}y_{\min}$ ($y_{\min}$ the smallest $2|p_i\cdot p_j|/\hat s$ over all pairs but the beams) and against $\sqrt{\hat s}$.}
+\caption{$\ln|\mathcal M|^2$ and the eikonal-factor target, each minus its median, on the validation pools of $e^+e^-\to u\bar ug$, $u\bar ugg$, $u\bar u\to Zgg$, $Zggg$ (top to bottom): their distributions, and their medians with the $16$--$84\%$ band in twelve equal-count bins against $\log_{10}y_{\min}$ ($y_{\min}$ the smallest $2|p_i\cdot p_j|/\hat s$ over all pairs but the beams) and against $\sqrt{\hat s}$.}
 \label{fig:emission_target_hists}
 % allow: 2 16 84 because they are the setting, powers and plotted quantiles, not results
 \end{figure}
 
 \paragraph{Where the cost on the new processes comes from (D83, at home, 2026-10-24).}\label{par:qperp_cost} The
 composition proxy of par.\ \ref{par:dimless_qperp}'s neighbours (\code{analysis/catalog\_daniel/norm\_blend.py}) puts the
-dimensionless target and the emission scales on the $43$ new processes at $0.48$ and $3.3$ and on the $+g$ probes at $9.4$
+dimensionless target and the eikonal factor on the $43$ new processes at $0.48$ and $3.3$ and on the $+g$ probes at $9.4$
 and $1.7$, the GPU A/B's order on both sets, and every mixture $\hat s^{1-\alpha} q^{2\alpha}$ in between ($\alpha=0.25$, $0.5$,
 $0.75$) trades one for the other monotonically: no mixture keeps both. The cost is not spread over the $43$. Split by final
 state, the proxy puts it on the $20$ whose finals are all massive bosons ($WWW$, $ZZZ$, $ZHH$, ...), $0.08$ to $3.5$ (a
@@ -8505,24 +8505,24 @@ $\hat s$, $q^2\hat s/(q^2+\hat s)$ (all bosons $3.3$, others $1.37$; a hard mass
 $\hat s$, $\log q^2/\hat s\approx-2.5$ on these finals), and every massive particle at $\hat s$ ($11$ and $4.1$: it shifts the
 level of every training process with a $W$, $Z$, $H$ or top, so the composition model's boson coefficients move for
 all of them). Giving the level model each pool's label-free mean of $L_q-(N-4)\log\hat s$ as an input makes the new
-processes worse ($5.6$) and the $+g$ probes as good as the emission scales ($2.2$). The GPU runs say otherwise, and they are what counts: split the
+processes worse ($5.6$) and the $+g$ probes as good as the eikonal factor ($2.2$). The GPU runs say otherwise, and they are what counts: split the
 same way, the two arms' per-process MSE is $0.38\to0.64$ on the $20$ all-boson finals (their offset improves, $-0.50\to-0.10$)
 and $0.50\to1.49$ on the other $23$, where the \emph{shape} doubles ($0.28\to0.63$; within-process variance of the error,
-medians). The proxy reads only the process level and assumes the network fits any target's shape alike; the emission
-scales give a narrower target spread ($1.61\to1.34$) that the network fits worse. $L_q$ is a minimum over legs and pairs, so
+medians). The proxy reads only the process level and assumes the network fits any target's shape alike; the eikonal
+factor gives a narrower target spread ($1.61\to1.34$) that the network fits worse. $L_q$ is a minimum over legs and pairs, so
 the target has kinks wherever the minimising pair changes; a per-process shape proxy says that is the cost
 (\code{analysis/catalog\_daniel/shape\_learn.py}: one small regressor, the same for every target, on each of the $43$
 pools' invariants, $15000$ events to fit and $5000$ to score): the held-out shape error, median over the $43$, is
-$0.0026$ for the dimensionless target, $0.0038$ for the emission scales and $0.0027$ with their soft minimum
-($-\tau\log\sum e^{-\log q^2/\tau}$ over the candidates, $\tau=0.3$; $0.0029$ at $\tau=0.1$), the GPU's order again. On the composition proxy it keeps the emission
-scales' $2\to4$ level ($+g$ $1.82$ against $1.74$ and the dimensionless $9.35$; $+\gamma$ $1.07$; $+g$ at $p_T\ge30$
+$0.0026$ for the dimensionless target, $0.0038$ for the eikonal factor and $0.0027$ with its soft minimum
+($-\tau\log\sum e^{-\log q^2/\tau}$ over the candidates, $\tau=0.3$; $0.0029$ at $\tau=0.1$), the GPU's order again. On the composition proxy it keeps the eikonal
+factor's $2\to4$ level ($+g$ $1.82$ against $1.74$ and the dimensionless $9.35$; $+\gamma$ $1.07$; $+g$ at $p_T\ge30$
 $1.78$). On the GPU it does not pay (DlessInOrdQs, D99, the short run of DlessInOrdQ with $\tau=0.3$, one seed;
 \code{qperp\_ab.py}): the $43$ new $0.88$ against the hard minimum's $0.75$ and the dimensionless $0.48$ (shape $0.44$,
-$0.48$, $0.26$), the $96$ relabels $0.074$, $0.064$, $0.051$, and on the $2\to4$ probes it keeps most of the emission
-scales' gain but not all ($+g$ $3.97$ against $2.18$ and $51.8$; $+\gamma$ $3.32$, $2.65$, $29.6$). The kinks are not what
+$0.48$, $0.26$), the $96$ relabels $0.074$, $0.064$, $0.051$, and on the $2\to4$ probes it keeps most of the eikonal
+factor's gain but not all ($+g$ $3.97$ against $2.18$ and $51.8$; $+\gamma$ $3.32$, $2.65$, $29.6$). The kinks are not what
 the $43$ new pay for, and the shape proxy's ranking of the three targets did not carry to the network.
 
-\paragraph{The context vector (2026-10-24).} The emission-scale target's short run (par.~\ref{par:dimless_qperp}) with a
+\paragraph{The context vector (2026-10-24).} The eikonal-factor target's short run (par.~\ref{par:dimless_qperp}) with a
 learned $c_p\in\mathbb R^{16}$ per training process added to every particle's encoding and zeroed on half the events
 (\code{model.context\_dim}, \code{context\_dropout} $0.5$; arm \code{DlessInOrdQc}, one seed; trained on
 \code{recipes/catalog\_daniel\_train.yaml}, its run config's \code{processes\_file}, so every probe below is held out), so its
@@ -13800,11 +13800,11 @@ events with probability $x/x_{\max}$, and of both stages together.}
 \label{fig:kit-mc}
 \end{figure}
 
-\subsection{The singular-limit benchmark: asymptotic factor against emission scales (2026-11-27)}\label{sec:kit-emis}
+\subsection{The singular-limit benchmark: asymptotic factor against eikonal factor (2026-11-27)}\label{sec:kit-emis}
 The question (D598, D600): away from the divergences, and in each limit with the other divergence variable held fixed,
-is the transformer with the asymptotic factor more accurate than the same transformer trained on the emission-scale
+is the transformer with the asymptotic factor more accurate than the same transformer trained on the eikonal-factor
 target, also under a relative error that the largest amplitudes do not dominate? Every arm is trained from scratch on
-$10^5$ bulk events of the benchmark's $e^+e^-\to u\bar ug$ and $u\bar ugg$, one seed (D315). The emission-scale target
+$10^5$ bulk events of the benchmark's $e^+e^-\to u\bar ug$ and $u\bar ugg$, one seed (D315). The eikonal-factor target
 runs twice: at the factor's hyperparameters, one switch away from the factor run, and at the best of its own DyHPO
 search, with the plain transformer as a third arm. The bulk core keeps the bulk events whose every singular variable lies
 above the point where the truth's median $\log|\mathcal M|^2$ stops following the limit's power law; it holds a share
@@ -13818,13 +13818,13 @@ $2.99\times10^{-3}$, $0.0642$ in the deepest collinear bin ($y\approx1.3\times10
 $67.3$ and $0.0906$ in the deepest soft bin against $227$. On $u\bar ugg$ it is $1.62\times10^{-4}$ against $0.0107$ in
 the core, $3.34\times10^{-4}$ against $0.0122$ on the bulk, and $0.327$, $0.827$, $0.858$ against $65.6$, $53.1$, $536$
 in the deepest gluon-gluon collinear, quark-gluon collinear and soft bins. At their own search's best the
-emission-scale runs come closer but stay behind: core $1.74\times10^{-3}$ ($u\bar ug$) and $5.64\times10^{-3}$ ($u\bar ugg$), deepest collinear $34.4$
+eikonal-factor runs come closer but stay behind: core $1.74\times10^{-3}$ ($u\bar ug$) and $5.64\times10^{-3}$ ($u\bar ugg$), deepest collinear $34.4$
 and $30.8$, $58.9$; in the soft limit ($0.559$ against the factor's $0.0906$ on $u\bar ug$, $2.52$ against $0.858$ on
 $u\bar ugg$) the two are not separated at one seed. The relative measure gives the same order: the median of
 $|\Delta|$, $\Delta=|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true}-1$, in the core is $2.11\times10^{-3}$ for the
 factor against $7.62\times10^{-3}$ (matched) and $4.60\times10^{-3}$ (searched) on $u\bar ug$, $6.69\times10^{-3}$
 against $0.0426$ and $0.0413$ on $u\bar ugg$; in the deepest bins the factor's median $|\Delta|$ is $0.0283$ to $0.415$
-while the matched emission-scale run sits at $1.0$, an undershoot by orders of magnitude. In the core the factor is
+while the matched eikonal-factor run sits at $1.0$, an undershoot by orders of magnitude. In the core the factor is
 level with the plain transformer ($2.95\times10^{-5}$ on $u\bar ug$, $2.30\times10^{-4}$ on $u\bar ugg$): its gain is in
 the limits and in the part of the bulk that already follows them (Fig.~\ref{fig:kit-emis}). The design's branch: the
 factor wins; the benchmark package and the draft keep it.
@@ -13880,8 +13880,8 @@ held in a band; networks trained from scratch on $10^5$ bulk events, one seed. U
 $y=s_{qg}/s$ at $x\in[0.45,0.55]$ and soft $x=2E_g/\sqrt s$ at $y/x\in[0.28,0.32]$. Lower: $e^+e^-\to u\bar ugg$,
 gluon-gluon collinear at energy share $z\in[0.33,0.37]$, quark-gluon collinear at the collinear gluon's
 $x\in[0.25,0.35]$, soft at the softest gluon's angle $\min_i s_{ig}/(s\,x)\in[0.14,0.17]$. Transformer + asymptotic
-factor: the draft's Eq.~(asym); transformer, emission scales: the same network trained on $|\mathcal M|^2$ times the
-emission-scale factor, at the factor's hyperparameters and at its own search's best; transformer: the plain network.}
+factor: the draft's Eq.~(asym); transformer, eikonal factor: the same network trained on $|\mathcal M|^2$ times the
+eikonal factor, at the factor's hyperparameters and at its own search's best; transformer: the plain network.}
 % allow: 10^5 5 0.45 0.55 0.28 0.32 0.33 0.37 0.25 0.35 0.14 0.17 2 0.44 because they are bin counts, bands, the square of |M| and the figure height
 \label{fig:kit-emis}
 \end{figure}
@@ -13924,25 +13924,25 @@ axis, drawn hollow on its edge.}
 
 \subsection{The singular-limit benchmark: $e^+e^-\to t\bar tg$ (2026-11-27)}\label{sec:kit-ttg}
 The question (D600): on $e^+e^-\to t\bar tg$, where the top mass removes the collinear divergence and leaves the soft
-one, does the asymptotic factor (the massive eikonal of the gluon off the tops) still beat the emission-scale target and
+one, does the asymptotic factor (the massive eikonal of the gluon off the tops) still beat the eikonal-factor target and
 the plain transformer? The data follow the benchmark's layout: MadGraph standalone at $\sqrt s=1$\,TeV with stable tops,
 a flat bulk with $s_{tg}/s,s_{\bar tg}/s>0.01$, and hard strata in the soft gluon's $x$, in the gluon-top angle
 $1-\cos\theta_{tg}$ at $x\in[0.2,0.4]$ and in the pair's $\beta$ (\code{tools/kit\_ttg.py}). The truth rises as $x^{-2}$
 in the soft strata and is flat in the quasi-collinear ones below the dead-cone angle and at the pair threshold
 (Fig.~\ref{fig:kit-ttg-median}). All three arms run at the best clean trial of a 16-trial DyHPO search on the plain
 transformer (curve check passed, no validation jump above five), trained from scratch on $10^5$ bulk events, one seed.
-MSE of $\ln|\mathcal M|^2$, factor / emission scales / plain: in the deepest soft bin ($x\approx1.3\times10^{-7}$ at
+MSE of $\ln|\mathcal M|^2$, factor / eikonal factor / plain: in the deepest soft bin ($x\approx1.3\times10^{-7}$ at
 $1-\cos\theta_{tg}\in[0.8,1.2]$) $1.19$ / $21.5$ / $402$; in the deepest quasi-collinear bin (at $x\in[0.25,0.35]$)
 $0.00275$ / $0.533$ / $0.166$; at the pair threshold ($\beta\approx1.3\times10^{-4}$) $5.35\times10^{-5}$ /
 $5.29\times10^{-3}$ / $6.93\times10^{-5}$; in the bulk core (a share $0.41$ of the bulk) $1.35\times10^{-5}$ /
 $1.99\times10^{-3}$ / $2.16\times10^{-5}$; on the whole bulk $1.29\times10^{-5}$ / $2.02\times10^{-3}$ /
 $1.12\times10^{-4}$ (Fig.~\ref{fig:kit-ttg}). Against the plain transformer the factor wins the soft limit, where the
 plain network's median stays flat while the truth rises, and, unexpectedly, the dead-cone region, where plain and
-emission-scale networks sit above the flat truth; the threshold, the core and the whole bulk are not separated
-(under the same bar as Sec.~\ref{sec:kit-emis}, a factor $30$). Against the emission scales it wins everywhere but the
+eikonal-factor networks sit above the flat truth; the threshold, the core and the whole bulk are not separated
+(under the same bar as Sec.~\ref{sec:kit-emis}, a factor $30$). Against the eikonal factor it wins everywhere but the
 soft limit, where the two are not separated at one seed; there the factor's median $|\Delta|$ is $1.25$, an overshoot
 with the right slope (Fig.~\ref{fig:kit-ttg-median}). The design's branch: the factor wins the remaining divergence
-against the plain transformer and the bulk against the emission scales, and the emission scales beat it nowhere; the benchmark package keeps the factor for massive
+against the plain transformer and the bulk against the eikonal factor, and the eikonal factor beats it nowhere; the benchmark package keeps the factor for massive
 emitters.
 % src: python3 tools/kit_zoom.py summary @838e27c60
 % claim: fa_ee_ttg_me2.factor.soft_x.x=1.3e-7
@@ -13974,8 +13974,8 @@ emitters.
 $1-\cos\theta_{tg}\in[0.8,1.2]$), the gluon-top angle $1-\cos\theta_{tg}$ (at $x\in[0.25,0.35]$), the pair velocity
 $\beta$ (every event) and, for the bulk events, the gluon's $x$; 5 bins a decade. Networks trained from scratch on
 $10^5$ bulk events, one seed, all at one hyperparameter point. Transformer + asymptotic factor: the massive eikonal of
-the gluon off the tops on the output; transformer, emission scales: trained on $|\mathcal M|^2$ times the
-emission-scale factor; transformer: the plain network; divergence-free cut: the $x$ above which the bulk is its core.}
+the gluon off the tops on the output; transformer, eikonal factor: trained on $|\mathcal M|^2$ times the
+eikonal factor; transformer: the plain network; divergence-free cut: the $x$ above which the bulk is its core.}
 % allow: 1 0.8 1.2 0.25 0.35 5 10^5 2 because they are the energy, bands, bin count, training size and the square of |M|
 \label{fig:kit-ttg}
 \end{figure}
@@ -17878,7 +17878,7 @@ others have no counterpart there, and Jonas's extrapolation is one more gluon wi
 of the three share a test set.
 
 \paragraph{Against the $q\bar q\to Z+ng$ uncertainty benchmark (2026-11-17, D477--D480).} The question: how does
-our latest setup (emission-scale target, HETEROSC, $\mu$P LLoCa), from scratch and fine-tuned from the catalog
+our latest setup (eikonal-factor target, HETEROSC, $\mu$P LLoCa), from scratch and fine-tuned from the catalog
 pretraining (trial 1262, which trains on $b\bar b\to Z+1,2,3g$ with a massless $b$, the same tree $|\mathcal M|^2$ as $d\bar d$, so the fine-tune starts near its data at $n\le3$ and extrapolates one gluon at $n=4$), compare with the networks of lloca-experiments-uq on $q\bar q\to Z+ng$, $n=1,\dots,4$
 (Zenodo 16793011, their split: $5\times10^5$ training and $10^6$ test events per $n$)? Their trained networks and
 predictions are not public, so this paragraph holds our side only; their LLoCa-Transformer, trained with their code on
@@ -18135,7 +18135,7 @@ protocol, and the protocol test's two arms. Bottom: median $|\Delta|$ on the $10
     ($\log_{10}|\mathcal M|^2\in[-25.7, 9.6]$, twelve decades above the floor), $53$ pools hold negative values, every PDG id
     survives the cast, and casting $|\mathcal M|^2$ moves $\log|\mathcal M|^2$ by at most $6\times10^{-8}$. Casting the
     momenta (200 pools at every multiplicity) moves the load-time factors of the target: $\log\hat s$ by at most
-    $1.2\times10^{-3}$ ($99.9\%$ quantile $3\times10^{-4}$), the emission scales by at most $0.022$ (quantile
+    $1.2\times10^{-3}$ ($99.9\%$ quantile $3\times10^{-4}$), the eikonal factor by at most $0.022$ (quantile
     $3\times10^{-3}$), the smallest $\log s_{ij}$ by at most $0.011$, and a massless leg's $m^2$ by up to $81$\,GeV$^2$, the
     worst all at $13$ and $100$\,TeV. Below the catalog losses ($\gtrsim10^{-2}$) but not below single-process ones
     ($10^{-11}$ at best); the network's float32 cache already rounds its inputs the same way. Pools stay float64 ($52$\,GB).
@@ -18231,7 +18231,7 @@ protocol, and the protocol test's two arms. Bottom: median $|\Delta|$ on the $10
     held-out top classes (H3) is not settled on two seeds (par.~\ref{par:v4_mixture}).
   \item \textbf{The level.} Open on Daniel's catalog (held): what the $43$ new pay for. Proposed and held by the user
     (2026-10-21) until the preprocessing design settles: the full-length catalog pretraining with the adopted target, the
-    emission scales (par.\ The emission scales in training).
+    eikonal factor (par.\ The eikonal factor in training).
   \item \textbf{Open (2026-10-22, 13:30).} For the user: D78 holds the catalog preprocessing until their design (the
     $\hat s$+coupling target with IDEN, colour and the diagram sum, and the shared target's blow-up at the per-process
     pretraining's HPs, are inputs to it); the D66 designs (decomp, loops, nonsm, threephase: bring them back to the user
@@ -19999,12 +19999,12 @@ $T_\Lambda=\ln|\mathcal M|^2-(4-N)\ln\Lambda^2$ with one shared standardization 
 multiplicity and differs across them: with $\Lambda$ a fixed unit, the extrapolation to a new multiplicity depends on the
 unit (the units-of-the-target paragraph, Sec.~\ref{sec:catalog-open}'s Daniel's-catalog round). The options tried:
 $\Lambda^2=\hat s$ (unit-free, blind to a soft or collinear particle), the geometric mean of the event's $s_{ij}$
-(shrinks with one), a fitted constant $s_0$ (tied to one set of cuts), the hybrid of $\hat s$'s shape and the emission
-scales' per-process level and its blends (par.~\ref{par:v3_prep_sampling}'s neighbours), and the emission scales. The
+(shrinks with one), a fitted constant $s_0$ (tied to one set of cuts), the hybrid of $\hat s$'s shape and the eikonal
+factor's per-process level and its blends (par.~\ref{par:v3_prep_sampling}'s neighbours), and the eikonal factor. The
 inputs are made dimensionless too: $p_i/\sqrt{\hat s}$, $\log_{10}(m/\sqrt{\hat s})$, $(s_{\rm prop}-M^2)/\hat s$.
 % allow: 4 2 because they are the four-point mass-dimension base and the factor of a squared amplitude, constants
 
-\paragraph{The adopted target: emission scales and coupling orders.}
+\paragraph{The adopted target: eikonal factor and coupling orders.}
 % allow: 2 because it is the exponent of a squared quantity, a constant
 \begin{equation}
   T=\ln|\mathcal M|^2-q\ln(4\pi\alpha_s)-e\ln(4\pi\alpha)+\sum_{k=1}^{N-4}\ln q_k^2,\qquad
@@ -20265,7 +20265,7 @@ Seed 42, first $10^4$ test events per process.}\label{fig:llmcmp_heldout}
 \end{figure}
 
 \paragraph{Part (c): our latest setup in the same conditions (2026-11-25, D523).}\label{par:llmcmp_c}
-The question: on the same data, steps and test as part (a), does our latest setup (the emission-scale target, its
+The question: on the same data, steps and test as part (a), does our latest setup (the eikonal-factor target, its
 inputs, MuonAdamW, the WSD schedule) after its own 8-trial search do better than part (a)'s searched LLoCa? Its best
 trial (lr $1.60\times10^{-3}$, FA-ccin2p3-29ce8950, all 60840 steps) is read like part (a), and its score reproduces the
 run's own test stage. Its pooled RMSE is \textbf{0.053} on the trained processes (part (a) 0.117, the LLM 0.321) and 0.068 on
