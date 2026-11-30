@@ -66977,6 +66977,20 @@ entries:
       tail (u ubar g 0.0019 -> 0.0066, u ubar g g 0.008 -> 0.025). u ubar g exception: on these 20000 events R 0.0023 vs no
       preprocessing 0.0025 overall (narrow_check''s bulk-core read 0.0028 vs 0.0019); asymmetry does not explain it. Answer:
       the asymmetry costs no measurable accuracy.'
+  - at: '2026-11-30T19:34:45+00:00'
+    text: '2026-11-30 ~22:30: (E) effect of each preprocessing on pretraining and fine-tune accuracy: analysis/preproc_settle/effect_figs.py
+      @be89d742d+ (figs effect_pretraining, effect_finetune, effect_gain; captions scratchpad cap_effect_*.txt, check_caption
+      OK; data/effect_figs.json; catalogue parents scored on their training classes'' test events, score.py ft -> data/score_ft_cat_parents.json).
+      Pretraining, median over training classes of median |ln ratio|: catalogue Maitre and mass dimension removed 0.129, Maitre
+      and eikonal 0.138, eikonal and symmetry factors removed 0.143, eikonal and couplings removed 0.154, Maitre 0.178, no
+      preprocessing 0.186, Maitre eikonal propagators removed 0.207, eikonal and propagators removed 0.230 (R as in eq. 3
+      running). Z+ng n<=3 parent, n=1/2/3: R 7.0e-5/2.9e-4/1.5e-3 best everywhere; eikonal and couplings 1.3e-4/5.1e-4/5.6e-3;
+      no preprocessing 7.6e-4/3.6e-3/9.6e-3; Maitre and eikonal 4.6e-3/1.9e-2/3.96. Fine-tune gain eps_scratch/eps_ft: KIT
+      u ubar g from catalogue parents 0.57-0.98 (fine-tuning worse than from scratch at 1e5 for every target), u ubar g g
+      0.63-1.39; Z+4g 1e3: R 2.93, eikonal 2.70, no preprocessing 0.33; 1e4: 2.5-3.9 for all but Maitre and eikonal 0.69;
+      one loop catalogue 1e3 2.8-3.8 (Maitre eikonal propagators 0.47, V/B 0.31), 1e4 1.5-1.7; t tbar 1e3/1e4 Maitre 4.3/4.8,
+      R 2.3/1.8, eikonal 2.0/11.4. Curve flags of the KIT catalogue fine-tunes in these figures from the like-for-like read
+      (CC 20 + lxplus 2 runs: A5b u ubar g passes, u ubar g g fails 0.75).'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
