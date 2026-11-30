@@ -97,8 +97,9 @@ def cat_run(arm, wave, smoke=False, seed=SEED, tag=None):
     env = {"LONG_HEADS": "8", "LONG_FACTOR": "1", "PRE_ARM": tag, "PRE_KEYS": " ".join(ARM[arm]), "PRE_SEED": str(seed)}
     if smoke:
         env["PRE_SMOKE"] = "1"
+    # smoke hours: the A7 catalog smoke ran 2h48 (FA-ccin2p3-c472cb16, load + 2313 zero-shot probes); short_wall.py asks >= 2.08 h
     return dict(name=("smoke_cat_" if smoke else "cat_") + tag, site="jeanzay", script="scripts/job_catalog_v3_short.sh",
-                env=env, hours=0.5 if smoke else 2.67, wave=wave, parent=None, args=["v4_het_default25"])
+                env=env, hours=2.8 if smoke else 2.67, wave=wave, parent=None, args=["v4_het_default25"])
 
 
 def h5_run(name, parent, d, mode, keys=(), seed=SEED, smoke=False):
