@@ -63116,7 +63116,7 @@ entries:
       FA-ccin2p3-cc2cca1d FA-ccin2p3-daef2e3c FA-ccin2p3-dc6f126f FA-ccin2p3-e97044a6 FA-ccin2p3-f0b862ad FA-ccin2p3-f4130535
       FA-ccin2p3-fba603bb FA-ccin2p3-fba79365 FA-lxplus-780f24fe FA-lxplus-994dfd5c '
     '4': detached CC curve collect cc_curves (tools/kit_curves.py collect, kit_curves_pre.json)
-    '5': 'zng_ft_feeder2 (Z+ng n<=2, n<=3 parents'' curves missing from kit_curves_pre.json: to read; the ft wave going out)'
+    '5': detached submitter zng_r2_submit (110 Z+ng fine-tunes/controls _r2), then their run ids
     '6': 'FA-ccin2p3-5c5c2a22 (scorer rerun of pre_zng1_A3_r2: FA-ccin2p3-41a360cb refused on the parent''s training recipe
       missing on CC, now site-copied with A0/A4''s); the other 13 scorers COMPLETED; then one benchmark.py collect over all
       27 and the npz deletion'
