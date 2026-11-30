@@ -2,6 +2,7 @@
 occurrence of the mistake?'), on the recorded cases: kitvm_dist and kit_paper_figs / muon_long (a ratio drawn as a
 panel of its own), the INPUT_ARMS legends (sentences over several lines), the V-beta caption (the threshold scan sent
 with a caption that did not define its legend), an ad hoc montage, a draft figure sent loose."""
+import json
 import os, subprocess, sys
 
 import matplotlib
@@ -81,6 +82,8 @@ def _sidecar(base, labels, script=None, warns=()):
         f.writelines(f"# warn: {w}\n" for w in warns)
         f.writelines(l + "\n" for l in labels)
     open(base + ".png", "wb").close()
+    with open(base + ".layout.json", "w") as f:   # what the current ps.save records for a clean figure
+        json.dump({"outside_text": [], "rotated_ticks": 0, "legend_inside": True}, f)
 
 
 # the legend of kit_threshold_scan_d405_legend (label() @818fd569), as sent on 2026-11-13 03:28
@@ -115,14 +118,17 @@ def test_panel_files_and_strips_refused(tmp_path):
         assert any("one file holding all its panels" in w for w in sc.read_legend(str(tmp_path / (b + ".png")))[2]), b
 
 
-def test_legend_cell_fills_the_grid(tmp_path, capsys):
+def test_legend_cell_refused(tmp_path):
+    """Joaquin 2026-11-30: the legend inside the axes; a ps.legend_cell legend in a spare cell is refused on save"""
     fig, axs = ps.figure(ncols=2, nrows=2)
     for ax in (axs[0][0], axs[0][1], axs[1][0]):
         ax.plot([0, 1], [0, 1], label="Muon optimizer")
     ps.legend_cell(axs[1][1], axs[0][0])
-    ps.save(fig, str(tmp_path / "g"))
-    assert "empty" not in capsys.readouterr().out
-    assert sc.read_legend(str(tmp_path / "g.png"))[3] == ["Muon optimizer"]
+    try:
+        ps.save(fig, str(tmp_path / "g"))
+    except ps.FigureLayoutError:
+        return
+    raise AssertionError("a legend_cell legend was saved")
 
 
 def test_caption_defining_every_entry_passes(tmp_path):
@@ -179,13 +185,16 @@ def test_draft_figure_tool_output_accepted(tmp_path):
 
 
 def test_outside_legend_refused(tmp_path):
-    """Joaquin 2026-11-17: ps.shared_legend and a raw fig.legend leave a warning, so send_check refuses the figure"""
+    """Joaquin 2026-11-17 / 2026-11-30: ps.shared_legend and a raw fig.legend sit outside the axes: ps.save refuses"""
     for i, draw in enumerate((lambda f, a: ps.shared_legend(f, a), lambda f, a: f.legend(loc="upper center"))):
         (fig, ax), = ps.panels(1)
         ax.plot([0, 1], [0, 1], label="AdamW optimizer")
         draw(fig, ax)
-        ps.save(fig, str(tmp_path / f"o{i}"))
-        assert any("outside legend" in w for w in sc.read_legend(str(tmp_path / f"o{i}.png"))[2]), i
+        try:
+            ps.save(fig, str(tmp_path / f"o{i}"))
+        except ps.FigureLayoutError:
+            continue
+        raise AssertionError(f"outside legend {i} was saved")
 
 
 def test_legendless_pdf_refusal_names_draft_route(tmp_path):

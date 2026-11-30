@@ -47,12 +47,17 @@ def _strip(n_chars, ncol):
     return fig
 
 
-def test_fig_strip_inside_canvas_saved():
+def test_fig_strip_refused():
+    """Joaquin 2026-11-30: a figure-level legend strip sits outside the axes, so ps.save refuses even one that fits"""
     fig = _strip(3, 2)
     with tempfile.TemporaryDirectory() as d:
         base = os.path.join(d, "strip")
-        ps.save(fig, base)
-        assert os.path.exists(base + ".png") and os.path.exists(base + ".pdf")
+        try:
+            ps.save(fig, base)
+        except ps.FigureLayoutError:
+            assert not os.path.exists(base + ".png")
+            return
+    raise AssertionError("a legend strip was saved")
 
 
 def test_fig_strip_off_canvas_refused():
@@ -68,7 +73,7 @@ def test_fig_strip_off_canvas_refused():
 
 
 if __name__ == "__main__":
-    test_fig_strip_inside_canvas_saved()
+    test_fig_strip_refused()
     test_fig_strip_off_canvas_refused()
     test_wide_legend_refused()
     test_narrow_legend_saved()
