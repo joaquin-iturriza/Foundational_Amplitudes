@@ -57574,7 +57574,6 @@ entries:
   step_waits:
     '4': 'the CC part is done (418 corrected, catalog pools rebuilt); remaining: lxplus parts (step 6) and the 4 non-catalog
       CC pools (v4_udx_awpz val, v4_uux_awpwm val, v4_udx_ccxwp val/test, uubar_ttbar_nlo all roles) to regenerate; 2026-11-30'
-    '5': '2026-11-30'
     '6': detached lxplus_copy5 (CC's fixed v4_bbx_wpwmz_nlo train/val, v4_ddx_awpwm_nlo train/val, v4_udx_wpwpwm_nlo test
       to lxplus; old ones in lxplus datasets/quarantine/zz_unshift_lxplus), then setup.sh --verify on lxplus, then the other
       11 no_sidecar lxplus pools from CC's rebuilt copies
