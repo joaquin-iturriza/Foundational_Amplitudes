@@ -1792,6 +1792,322 @@
      "A1": "loss"
     }
    }
+  },
+  {
+   "axis": "legs, fine-tuned",
+   "read": "Z+4g D_ft 1000",
+   "bar": 1.51,
+   "arms": {
+    "A0": [
+     3.822642645777611,
+     false
+    ],
+    "A1": [
+     0.19943569255615934,
+     true
+    ],
+    "A2": [
+     0.0831369169484164,
+     false
+    ],
+    "A3": [
+     2.1708458882762534,
+     false
+    ],
+    "A4": [
+     11.713785050226026,
+     true
+    ],
+    "A5a": [
+     0.6833013377550357,
+     false
+    ],
+    "A6": [
+     6.912895997540048,
+     false
+    ],
+    "L1": [
+     0.14038138352448915,
+     true
+    ],
+    "L3": [
+     3.281951325758918,
+     false
+    ]
+   },
+   "vs": {
+    "A0": {
+     "A1": "loss"
+    },
+    "A1": {
+     "A0": "win"
+    },
+    "A2": {
+     "A0": "win (curve test failed, not counted)",
+     "A1": "win (curve test failed, not counted)"
+    },
+    "A3": {
+     "A0": "win (curve test failed, not counted)",
+     "A1": "loss"
+    },
+    "A4": {
+     "A0": "loss",
+     "A1": "loss"
+    },
+    "A5a": {
+     "A0": "win (curve test failed, not counted)",
+     "A1": "loss"
+    },
+    "A6": {
+     "A0": "loss",
+     "A1": "loss"
+    },
+    "L1": {
+     "A0": "win",
+     "A1": "level"
+    },
+    "L3": {
+     "A0": "level",
+     "A1": "loss"
+    }
+   }
+  },
+  {
+   "axis": "legs, from scratch (control)",
+   "read": "Z+4g D_ft 1000",
+   "bar": 1.51,
+   "arms": {
+    "A0": [
+     1.255718929721434,
+     false
+    ],
+    "A1": [
+     0.5390709671304439,
+     true
+    ],
+    "A2": [
+     0.2436761436940147,
+     true
+    ],
+    "A3": [
+     1.594182747816844,
+     true
+    ],
+    "A4": [
+     0.834099528065317,
+     true
+    ],
+    "A5a": [
+     0.5390709671304439,
+     true
+    ],
+    "A6": [
+     0.834378034367627,
+     true
+    ],
+    "L1": [
+     0.4684079457949277,
+     true
+    ],
+    "L3": [
+     1.3456857304209313,
+     true
+    ]
+   },
+   "vs": {
+    "A0": {
+     "A1": "loss"
+    },
+    "A1": {
+     "A0": "win"
+    },
+    "A2": {
+     "A0": "win",
+     "A1": "win"
+    },
+    "A3": {
+     "A0": "level",
+     "A1": "loss"
+    },
+    "A4": {
+     "A0": "level",
+     "A1": "loss"
+    },
+    "A5a": {
+     "A0": "win",
+     "A1": "level"
+    },
+    "A6": {
+     "A0": "level",
+     "A1": "loss"
+    },
+    "L1": {
+     "A0": "win",
+     "A1": "level"
+    },
+    "L3": {
+     "A0": "level",
+     "A1": "loss"
+    }
+   }
+  },
+  {
+   "axis": "legs, fine-tuned",
+   "read": "Z+4g D_ft 10000",
+   "bar": 1.51,
+   "arms": {
+    "A0": [
+     0.12795679833816198,
+     false
+    ],
+    "A1": [
+     0.08293066821256367,
+     false
+    ],
+    "A2": [
+     0.028736039095027976,
+     false
+    ],
+    "A3": [
+     0.1339965939236345,
+     false
+    ],
+    "A4": [
+     11.712850007810392,
+     true
+    ],
+    "A5a": [
+     0.09455957956637029,
+     false
+    ],
+    "A6": [
+     6.9123040220472065,
+     false
+    ],
+    "L1": [
+     0.07365765048180606,
+     false
+    ],
+    "L3": [
+     0.11212903971679555,
+     false
+    ]
+   },
+   "vs": {
+    "A0": {
+     "A1": "loss"
+    },
+    "A1": {
+     "A0": "win (curve test failed, not counted)"
+    },
+    "A2": {
+     "A0": "win (curve test failed, not counted)",
+     "A1": "win (curve test failed, not counted)"
+    },
+    "A3": {
+     "A0": "level",
+     "A1": "loss"
+    },
+    "A4": {
+     "A0": "loss",
+     "A1": "loss"
+    },
+    "A5a": {
+     "A0": "level",
+     "A1": "level"
+    },
+    "A6": {
+     "A0": "loss",
+     "A1": "loss"
+    },
+    "L1": {
+     "A0": "win (curve test failed, not counted)",
+     "A1": "level"
+    },
+    "L3": {
+     "A0": "level",
+     "A1": "level"
+    }
+   }
+  },
+  {
+   "axis": "legs, from scratch (control)",
+   "read": "Z+4g D_ft 10000",
+   "bar": 1.51,
+   "arms": {
+    "A0": [
+     0.42752470721135705,
+     true
+    ],
+    "A1": [
+     0.24335674254855189,
+     true
+    ],
+    "A2": [
+     0.11292653772216266,
+     false
+    ],
+    "A3": [
+     0.3349021287356635,
+     false
+    ],
+    "A4": [
+     0.41923976115463635,
+     true
+    ],
+    "A5a": [
+     0.24969783246360322,
+     true
+    ],
+    "A6": [
+     0.43424853711529376,
+     true
+    ],
+    "L1": [
+     0.26858317570865786,
+     false
+    ],
+    "L3": [
+     0.31646334405145904,
+     true
+    ]
+   },
+   "vs": {
+    "A0": {
+     "A1": "loss"
+    },
+    "A1": {
+     "A0": "win"
+    },
+    "A2": {
+     "A0": "win (curve test failed, not counted)",
+     "A1": "win (curve test failed, not counted)"
+    },
+    "A3": {
+     "A0": "level",
+     "A1": "level"
+    },
+    "A4": {
+     "A0": "level",
+     "A1": "loss"
+    },
+    "A5a": {
+     "A0": "win",
+     "A1": "level"
+    },
+    "A6": {
+     "A0": "level",
+     "A1": "loss"
+    },
+    "L1": {
+     "A0": "win (curve test failed, not counted)",
+     "A1": "level"
+    },
+    "L3": {
+     "A0": "level",
+     "A1": "level"
+    }
+   }
   }
  ],
  "axes": {
@@ -2508,6 +2824,206 @@
     "win": 0,
     "loss": 1,
     "level": 0,
+    "won": false
+   }
+  },
+  "legs, fine-tuned vs A1": {
+   "A0": {
+    "win": 0,
+    "loss": 2,
+    "level": 0,
+    "won": false
+   },
+   "A2": {
+    "win": 0,
+    "loss": 0,
+    "level": 2,
+    "won": false
+   },
+   "A3": {
+    "win": 0,
+    "loss": 2,
+    "level": 0,
+    "won": false
+   },
+   "A4": {
+    "win": 0,
+    "loss": 2,
+    "level": 0,
+    "won": false
+   },
+   "A5a": {
+    "win": 0,
+    "loss": 1,
+    "level": 1,
+    "won": false
+   },
+   "A6": {
+    "win": 0,
+    "loss": 2,
+    "level": 0,
+    "won": false
+   },
+   "L1": {
+    "win": 0,
+    "loss": 0,
+    "level": 2,
+    "won": false
+   },
+   "L3": {
+    "win": 0,
+    "loss": 1,
+    "level": 1,
+    "won": false
+   }
+  },
+  "legs, fine-tuned vs A0": {
+   "A1": {
+    "win": 1,
+    "loss": 0,
+    "level": 1,
+    "won": false
+   },
+   "A2": {
+    "win": 0,
+    "loss": 0,
+    "level": 2,
+    "won": false
+   },
+   "A3": {
+    "win": 0,
+    "loss": 0,
+    "level": 2,
+    "won": false
+   },
+   "A4": {
+    "win": 0,
+    "loss": 2,
+    "level": 0,
+    "won": false
+   },
+   "A5a": {
+    "win": 0,
+    "loss": 0,
+    "level": 2,
+    "won": false
+   },
+   "A6": {
+    "win": 0,
+    "loss": 2,
+    "level": 0,
+    "won": false
+   },
+   "L1": {
+    "win": 1,
+    "loss": 0,
+    "level": 1,
+    "won": false
+   },
+   "L3": {
+    "win": 0,
+    "loss": 0,
+    "level": 2,
+    "won": false
+   }
+  },
+  "legs, from scratch (control) vs A1": {
+   "A0": {
+    "win": 0,
+    "loss": 2,
+    "level": 0,
+    "won": false
+   },
+   "A2": {
+    "win": 1,
+    "loss": 0,
+    "level": 1,
+    "won": false
+   },
+   "A3": {
+    "win": 0,
+    "loss": 1,
+    "level": 1,
+    "won": false
+   },
+   "A4": {
+    "win": 0,
+    "loss": 2,
+    "level": 0,
+    "won": false
+   },
+   "A5a": {
+    "win": 0,
+    "loss": 0,
+    "level": 2,
+    "won": false
+   },
+   "A6": {
+    "win": 0,
+    "loss": 2,
+    "level": 0,
+    "won": false
+   },
+   "L1": {
+    "win": 0,
+    "loss": 0,
+    "level": 2,
+    "won": false
+   },
+   "L3": {
+    "win": 0,
+    "loss": 1,
+    "level": 1,
+    "won": false
+   }
+  },
+  "legs, from scratch (control) vs A0": {
+   "A1": {
+    "win": 2,
+    "loss": 0,
+    "level": 0,
+    "won": true
+   },
+   "A2": {
+    "win": 1,
+    "loss": 0,
+    "level": 1,
+    "won": false
+   },
+   "A3": {
+    "win": 0,
+    "loss": 0,
+    "level": 2,
+    "won": false
+   },
+   "A4": {
+    "win": 0,
+    "loss": 0,
+    "level": 2,
+    "won": false
+   },
+   "A5a": {
+    "win": 2,
+    "loss": 0,
+    "level": 0,
+    "won": true
+   },
+   "A6": {
+    "win": 0,
+    "loss": 0,
+    "level": 2,
+    "won": false
+   },
+   "L1": {
+    "win": 1,
+    "loss": 0,
+    "level": 1,
+    "won": false
+   },
+   "L3": {
+    "win": 0,
+    "loss": 0,
+    "level": 2,
     "won": false
    }
   }
