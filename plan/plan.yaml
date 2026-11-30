@@ -64234,9 +64234,12 @@ entries:
   notes_ref: null
   match: catcase_*
   evidence:
-    runs: []
-    commit: d155891b1
+    runs:
+    - FA-ccin2p3-589b85d2
+    commit: 943e98511
     paths:
+    - analysis/catalog_case/dan_on_v4.py
+    - analysis/catalog_case/data/dan_on_v4_seed_spread.json
     - analysis/catalog_case/data/existing_cross.json
     - analysis/catalog_case/existing_cross.py
     - recipes/catalog_daniel_v4_train.yaml
