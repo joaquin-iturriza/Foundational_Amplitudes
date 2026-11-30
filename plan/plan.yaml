@@ -58604,7 +58604,7 @@ entries:
     agent: a0d1f8d9fd63fbb7d
     state: working
     since: '2026-11-30T02:50:36+00:00'
-    state_at: '2026-11-30T02:50:36+00:00'
+    state_at: '2026-11-30T03:21:19.606000+00:00'
     context: 247669
     context_at: '2026-11-30T03:19:53+00:00'
   designs:
@@ -64350,9 +64350,9 @@ entries:
       events. It costs CPU generation only.'
   owner:
     agent: a552bf0a5dd12076a
-    state: stopped
+    state: working
     since: '2026-11-30T02:49:56.408000+00:00'
-    state_at: '2026-11-30T03:01:10.446000+00:00'
+    state_at: '2026-11-30T03:21:20.858000+00:00'
     context: 135401
     context_at: '2026-11-30T03:21:34+00:00'
   findings:
@@ -65263,9 +65263,9 @@ entries:
   asks: []
   owner:
     agent: a837b11aa8283ed88
-    state: stopped
+    state: working
     since: '2026-11-30T02:19:26.191000+00:00'
-    state_at: '2026-11-30T03:09:06.219000+00:00'
+    state_at: '2026-11-30T03:21:21.172000+00:00'
     context: 290255
     context_at: '2026-11-30T03:21:46+00:00'
   step_why:
