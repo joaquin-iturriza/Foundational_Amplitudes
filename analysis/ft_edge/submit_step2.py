@@ -6,7 +6,8 @@ in the same job (job_traj.sh).
   F@S  fine-tune path, the parent's weights, S's HPs
   S@F  scratch at F's HPs (training.lr = the fine-tune config's training.lr x F's lr_scale; layer_decay not carried)
     python analysis/ft_edge/submit_step2.py --site <site> [--smoke] [--dry] [--only REGEX]
---smoke: the D395 run (N@S on e+e- -> t t~ one loop, seed 43, 60 steps, checkpoints 1, 5, 20, 60, no pruning).
+--smoke: the D395 run (N@S on e+e- -> t t~ one loop, seed 43, 60 steps, checkpoints 1, 5, 20, 60), which also reads
+the step-0 and best CKA against the parent of the two stage-2 fine-tune bests (the design's CKA range check).
 Every submission's HP set is printed against its source trial's and anything outside the design's key list refuses."""
 import argparse, json, os, re, subprocess, sys
 
@@ -27,6 +28,10 @@ IDX0 = 9400   # trial indices 9400+: no stage-2 trial uses them (hp idx < 2100)
 
 def sweep(t, init):
     return f"dsave_s2_{init}_{t}_d7_t{T}"
+
+
+def trial_dir(t, init):
+    return f"runs/{sweep(t, init)}/trial_{BEST[t][init]:04d}"
 
 
 def hp_of(name, idx):
@@ -60,12 +65,15 @@ def jobs(smoke):
     for ti, t in enumerate(BEST):
         for ai, arm in enumerate(ARMS):
             name, hp = arm_hp(t, arm)
+            name = name.replace("dsave_s2_", "ftedge_s2_").replace(f"_d7_t{T}", "")   # the copy under ft_edge's glob
             for si, seed in enumerate(SEEDS):
                 out.append(dict(target=t, arm=arm, seed=seed, sweep=name, hp=hp, idx=IDX0 + 100 * ti + 10 * ai + si,
-                                t_steps=T, ckpt=CKPT, prune=True, limit="00:50:00"))
+                                t_steps=T, ckpt=CKPT, also=[], limit="00:50:00",
+                                source=trial_dir(t, "ft" if arm in ("F", "NatS", "FatS") else "scr")))
     if smoke:
         j = next(x for x in out if x["target"] == "ee_ttbar_nlo" and x["arm"] == "NatS" and x["seed"] == 43)
-        out = [dict(j, idx=9499, t_steps=60, ckpt=[1, 5, 20, 60], prune=False, limit="00:20:00")]
+        out = [dict(j, idx=9499, t_steps=60, ckpt=[1, 5, 20, 60], limit="00:20:00",
+                    also=[trial_dir(t, "ft") for t in BEST])]
     return out
 
 
@@ -87,7 +95,7 @@ def main():
         hp = {**j["hp"], "seed": j["seed"], "training.save_model_at_steps": "[" + ",".join(map(str, j["ckpt"])) + "]"}
         cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_traj.sh", "--item", "ft_edge",
                "--note", f"ft_edge step 2 {tag}{' smoke' if a.smoke else ''}", f"--hdr=--time={j['limit']}",
-               "--hdr=--cpus-per-task=4", "--", rd] + (["--prune"] if j["prune"] else []) + [
+               "--hdr=--cpus-per-task=4", "--", rd, "--source", j["source"]] + sum([["--also", d] for d in j["also"]], []) + [
                "--", "--sweep-config", f"sweep/sweep_config_{j['sweep']}.yaml", "--detached",
                "--trial-idx", str(j["idx"]), "--hp-idx", str(j["idx"]), "--t-steps", str(j["t_steps"])]
         if a.site == "ccin2p3":

@@ -7,14 +7,28 @@
 #SBATCH --error=%x_%j.err
 # Plan ft_edge step 2: one run (sweep/run_trial.py --detached, its arguments after the run dir), then the
 # per-checkpoint read of that run (analysis/ft_edge/trajectory.py) in the same job, on the same GPU.
-#   job_traj.sh <run_dir relative to the checkout> [--prune] -- <run_trial.py arguments>
+#   job_traj.sh <run_dir relative to the checkout> [--source <trial dir>] [--also <finished run dir>]... -- <run_trial.py arguments>
+# The step checkpoints go to the job's transient scratch (training.save_model_at_steps_dir), read there; the reader
+# keeps the first and the last in <run_dir>/models. --also: the step-0 and best CKA of a finished run (the design's
+# range check), written to <run_dir>/cka_<its name>.json.
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/../.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
 RUN_DIR="$1"; shift
-PRUNE=""
-if [ "$1" = "--prune" ]; then PRUNE="--prune"; shift; fi
+SOURCE=(); ALSO=()
+while [ "$1" != "--" ] && [ $# -gt 0 ]; do
+    case "$1" in
+        --source) SOURCE=(--source "$2"); shift 2 ;;
+        --also) ALSO+=("$2"); shift 2 ;;
+        *) echo "job_traj.sh: unknown argument $1"; exit 2 ;;
+    esac
+done
 [ "$1" = "--" ] && shift
-echo "site=${CCORCH_SITE:-?} host=$(hostname) run_dir=$RUN_DIR args: $*"
-python sweep/run_trial.py "$@" || exit $?
-python analysis/ft_edge/trajectory.py "$RUN_DIR" $PRUNE
+STEPDIR="${TMPDIR:-$SCRATCH}/ft_edge_steps_${SLURM_JOB_ID:-$$}"
+echo "site=${CCORCH_SITE:-?} host=$(hostname) run_dir=$RUN_DIR stepdir=$STEPDIR args: $*"
+python sweep/run_trial.py "$@" --hp "training.save_model_at_steps_dir=$STEPDIR" || exit $?
+python analysis/ft_edge/trajectory.py "$RUN_DIR" --ckpt-dir "$STEPDIR" "${SOURCE[@]}" || exit $?
+rm -rf "$STEPDIR"     # transient reader inputs of this job only; the read and the kept steps are in the run dir
+for d in "${ALSO[@]}"; do
+    python analysis/ft_edge/trajectory.py "$d" --best-only --out "$RUN_DIR/cka_$(basename "$d").json" || exit $?
+done

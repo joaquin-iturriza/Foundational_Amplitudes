@@ -13,8 +13,12 @@ head map, shrink_perturb, or the muP init), which gives the step-0 model theta_0
   refit        val median |r| of a ridge head refit on the frozen trunk (linear_readout.ridge_loo on the D events)
   optimizer    global norms of each optimizer state tensor kind (Muon momentum_buffer, AdamW exp_avg, exp_avg_sq)
 and once: val median |r| along theta(a) = (1 - a) theta_0 + a theta_best, N_ALPHA alphas.
-    python analysis/ft_edge/trajectory.py <run_dir> [--prune]     # -> <run_dir>/trajectory.json
---prune: after the read, the step checkpoints other than the first and the last are deleted (listed in the json).
+    python analysis/ft_edge/trajectory.py <run_dir> [--ckpt-dir D] [--source TRIAL_DIR]   # -> <run_dir>/trajectory.json
+    python analysis/ft_edge/trajectory.py <old run_dir> --best-only --out <json>          # step 0 and best, no steps
+--ckpt-dir: where the step checkpoints are (training.save_model_at_steps_dir, the job's transient scratch; default
+<run_dir>/models); the first and the last are copied gzipped into <run_dir>/models, the rest stay transient inputs.
+--source: the trial whose config.yaml the run repeats; every key that differs is listed in the json (config_diff).
+--best-only: the measures of step 0 and of the best checkpoint of a finished run (the CKA range check of the design).
 """
 import argparse, glob, json, os, re, shutil, sys
 
@@ -31,12 +35,29 @@ N_ALPHA = 21    # source: the design, resolution of the line only
 TOP, SING, LOW = 0.1, 0.1, 0.5   # step 1's regions (readout.py, D598/D613/D614)
 
 
-def build(run_dir):
+def flat(d, pre=""):
+    out = {}
+    for k, v in (d or {}).items():
+        if isinstance(v, dict):
+            out.update(flat(v, f"{pre}{k}."))
+        else:
+            out[f"{pre}{k}"] = v
+    return out
+
+
+def config_diff(run_dir, source):
+    """{key: [source value, run value]} for every key of the two config.yaml files that differs"""
+    import yaml
+    a, b = (flat(yaml.safe_load(open(os.path.join(d, "config.yaml")))) for d in (source, run_dir))
+    return {k: [a.get(k), b.get(k)] for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)}
+
+
+def build(run_dir, work):
     from omegaconf import OmegaConf
     cfg = OmegaConf.load(os.path.join(run_dir, "config.yaml"))
     OmegaConf.set_struct(cfg, False)
     D = int(cfg.data.train_subsample)
-    cfg.run_dir = os.path.join(run_dir, "zz_traj")    # the rebuild writes nothing into the run itself; removed at the end
+    cfg.run_dir = work    # the rebuild writes nothing into the run itself; removed at the end
     cfg.warm_start_idx = None
     cfg.use_mlflow = False
     cfg.plot = False
@@ -159,11 +180,16 @@ def load(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("run_dir")
-    ap.add_argument("--prune", action="store_true")
+    ap.add_argument("--ckpt-dir", default=None)
+    ap.add_argument("--source", default=None)
+    ap.add_argument("--best-only", action="store_true")
+    ap.add_argument("--out", default=None)
     a = ap.parse_args()
     rd = os.path.abspath(a.run_dir)
+    out = a.out or os.path.join(rd, "trajectory.json")
+    work = os.path.join(os.path.dirname(os.path.abspath(out)), "zz_traj_" + os.path.basename(rd))
     from linear_readout import ridge_loo
-    exp, cfg, D = build(rd)
+    exp, cfg, D = build(rd, work)
     std = float(np.asarray(exp.prepd_std[0]).ravel()[0])
     model = exp.model
     theta0 = {k: v.detach().clone().cpu() for k, v in model.state_dict().items()}
@@ -181,12 +207,19 @@ def main():
     model.load_state_dict(ref_state)
     _, _, _, Fref = forward(exp, exp.val_loader, N_CKA, True)
 
-    ck = sorted(glob.glob(os.path.join(rd, "models", "model_run*_step*.pt*")),
-                key=lambda p: int(re.search(r"_step(\d+)\.pt", p).group(1)))
-    assert ck, f"{rd}: no step checkpoints (training.save_model_at_steps)"
+    ckdir = a.ckpt_dir or os.path.join(rd, "models")
+    ck = [] if a.best_only else sorted(glob.glob(os.path.join(ckdir, "model_run*_step*.pt*")),
+                                       key=lambda p: int(re.search(r"_step(\d+)\.pt", p).group(1)))
+    assert ck or a.best_only, f"{ckdir}: no step checkpoints (training.save_model_at_steps)"
     best = glob.glob(os.path.join(rd, "models", "model_run*_best.pt*"))
     rec = {"run_dir": rd, "D": D, "prepd_std": std, "n_val": N_VAL, "n_cka": N_CKA, "has_parent": has_parent,
            "cka_reference": "parent" if has_parent else "own step 0", "steps": []}
+    if a.source and not os.path.exists(os.path.join(a.source, "config.yaml")):
+        rec["config_diff"] = f"source {a.source} not on this site: diffed at the readout from the fetched config.yaml"
+    elif a.source:
+        rec["source"] = os.path.abspath(a.source)
+        rec["config_diff"] = config_diff(rd, a.source)
+        print("CONFIG_DIFF " + json.dumps(rec["config_diff"], default=str), flush=True)
     prev_live = theta0
 
     def read(step, state, live, opt):
@@ -226,8 +259,13 @@ def main():
         c = load(p)
         read(int(re.search(r"_step(\d+)\.pt", p).group(1)), c["model"], c.get("model_live", c["model"]),
              c.get("optimizer"))
+    if a.best_only:
+        c = load(best[0])
+        read("best", c["model"], c.get("model_live", c["model"]), c.get("optimizer"))
+        print("CKA_BEST " + json.dumps({"run_dir": rd, "cka": {str(r["step"]): r["cka"] for r in rec["steps"]}}),
+              flush=True)
     # the straight line from theta_0 to the best checkpoint's scored weights (buffers: the best's)
-    if best:
+    if best and not a.best_only:
         tb = load(best[0])["model"]
         rec["best_file"] = best[0]
         line = []
@@ -238,13 +276,17 @@ def main():
             zv, yv, _, _ = forward(exp, exp.val_loader, N_VAL, False)
             line.append({"alpha": float(al), "val_med_r": float(np.median(np.abs((zv - yv) * std)))})
         rec["interp"] = line
-    if a.prune and len(ck) > 2:
-        rec["pruned"] = ck[1:-1]
-        for p in ck[1:-1]:
-            os.remove(p)
-    shutil.rmtree(os.path.join(rd, "zz_traj"), ignore_errors=True)
-    json.dump(rec, open(os.path.join(rd, "trajectory.json"), "w"), indent=1)
-    print("TRAJECTORY_DONE " + os.path.join(rd, "trajectory.json"), flush=True)
+    if os.path.abspath(ckdir) != os.path.join(rd, "models"):
+        import gzip
+        rec["kept"] = []
+        for p in sorted({ck[0], ck[-1]}) if ck else ():    # the first and the last step stay with the run
+            dst = os.path.join(rd, "models", os.path.basename(p) + ("" if p.endswith(".gz") else ".gz"))
+            with open(p, "rb") as fi, gzip.open(dst, "wb", compresslevel=9) as fo:
+                shutil.copyfileobj(fi, fo)
+            rec["kept"].append(dst)
+    shutil.rmtree(work, ignore_errors=True)
+    json.dump(rec, open(out, "w"), indent=1)
+    print("TRAJECTORY_DONE " + out, flush=True)
 
 
 if __name__ == "__main__":
