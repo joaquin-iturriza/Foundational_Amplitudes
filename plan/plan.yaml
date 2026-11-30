@@ -45712,6 +45712,9 @@ entries:
       resid @17e4063f1; design PASS, repo-reviewer PASS, merged): CC CPU job ccj_2b0279884af4 (65104572), command scratchpad
       step33_cmd.sh, read by detached step33_read (~16:20), outputs data/logf_resid.json, step33_read.json, step33_read_families.json
       (+ subsets and split JSONs on gate pass).'
+  - at: '2026-11-30T01:33:45+00:00'
+    text: '2026-11-30 step 30 figures redrawn per Joaquin 2026-11-30 (legends inside, plain names, no rotated labels): heldout_per_process.py
+      / c_val_curves.py @b39b007eb; figs/step30_level_{medabs,mse}_heldout_per_process.png, figs/step30_val_curves.png'
   step_waits: {}
   handoff:
     state: 'Step 32 ran and FAILED its gate (dead end recorded, next attempt added as a step): process-alone E_meas[log F]
