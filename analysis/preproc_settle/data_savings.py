@@ -65,7 +65,7 @@ def main():
         ax.set_xlabel(r"$D_{\rm train}$")
         ax.set_ylabel(r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
         ps.process_label(ax, PROC[p], loc="upper right")
-    ps.legend(axs[0], loc="lower left")
+    ps.legend(axs[0], loc="lower left", ncol=2)   # six entries in three rows, under the curves
     ps.save(fig, os.path.join(HERE, "figs", "data_savings"))
     json.dump(out, open(os.path.join(D, "data_savings.json"), "w"), indent=1)
     print(json.dumps(out, indent=1))
