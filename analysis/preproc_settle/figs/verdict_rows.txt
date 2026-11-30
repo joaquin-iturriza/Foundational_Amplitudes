@@ -1,0 +1,27 @@
+Every figure has the same 11 rows, top to bottom: plain $\ln|\mathcal{M}|^2$, emission scales (adopted), emission scales + constants, emission scales + Breit-Wigner, emission scales, Laplace loss, Suprio's target, dipole factor, dipole factor, Laplace loss, dipole factor + emission scales, every known factor removed, one loop over Born
+
+verdict_kit_scratch
+  empty: one loop over Born: one loop over Born applies only to one-loop targets
+  copy: emission scales + constants = emission scales (adopted) (same numbers) for: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft; $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
+  copy: emission scales + Breit-Wigner = emission scales (adopted) (same numbers) for: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft; $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
+  copy: every known factor removed = dipole factor + emission scales (same numbers) for: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft; $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
+
+verdict_kit_finetuned
+  empty: Suprio's target: Suprio's target was not run on the fine-tuned KIT reads (it applies there)
+  empty: one loop over Born: one loop over Born applies only to one-loop targets
+
+verdict_legs_zeroshot
+  empty: one loop over Born: one loop over Born applies only to one-loop targets
+  copy: emission scales + Breit-Wigner = emission scales (adopted) (same numbers) for: $Z+4g$, raw; $Z+4g$, shape only
+
+verdict_legs_zng
+  empty: one loop over Born: one loop over Born applies only to one-loop targets
+  copy: emission scales + Breit-Wigner = emission scales (adopted) (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
+
+verdict_loops_tt
+  empty: Suprio's target: Suprio's antenna refuses tops, colourless and four-quark processes (no t tbar, no catalogue)
+  copy: emission scales + constants = emission scales (adopted) (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
+  copy: emission scales + Breit-Wigner = emission scales (adopted) (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
+
+verdict_loops_catalogue
+  empty: Suprio's target: Suprio's antenna refuses tops, colourless and four-quark processes (no t tbar, no catalogue)

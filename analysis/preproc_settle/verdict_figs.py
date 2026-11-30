@@ -21,6 +21,17 @@ PROC = {"ee_uug_me2": r"$u\bar ug$", "ee_uugg_me2": r"$u\bar ugg$"}
 STRATUM = {"coll_y": "collinear", "coll_gg_y": "$gg$ collinear", "coll_qg_y": "$qg$ collinear", "soft_x": "soft"}
 
 
+ORDER = ["A0", "A1", "A5a", "A5b", "L1", "A2", "A3", "L3", "A4", "A6", "A5c"]   # one row order for every figure
+# design: arms identical to another in a setting do not run there (KIT and t tbar: A5a, A5b = A1, A6 = A4; Z+ng: A5b = A1)
+SAME = {"kit": {"A5a": "A1", "A5b": "A1", "A6": "A4"}, "tt": {"A5a": "A1", "A5b": "A1", "A6": "A4"}, "zng": {"A5b": "A1"}}
+WHY = {"A2": "Suprio's antenna refuses tops, colourless and four-quark processes (no t tbar, no catalogue)",
+       "A5c": "one loop over Born applies only to one-loop targets"}
+
+
+def setting(read):
+    return "kit" if read.startswith("ee_uug") else "tt" if read.startswith("t tbar") else "zng" if "Z+4g" in read else None
+
+
 def row_name(axis, read):
     p, _, rest = read.partition(" ")
     if p in PROC:
@@ -51,6 +62,9 @@ FIGS = [("verdict_kit_scratch", ["training region", "phase space, from scratch"]
          None)]
 
 
+REPORT = {}
+
+
 def main():
     import math
     reads = json.load(open(os.path.join(HERE, "data", "read.json")))["reads"]
@@ -61,20 +75,26 @@ def main():
         fig, ax = ps.figure()
         rows = [r for a in axes for r in reads if r["axis"] == a.split("|")[0] and a.partition("|")[2] in r["read"]]
         val = lambda r, a: (r["arms"].get(a) or [None])[0]   # noqa: E731
-        arms = sorted({a for r in rows for a in r["arms"] if val(r, a)},   # best to worst: mean log over the reads
-                      key=lambda a: sum(math.log(val(r, a)) for r in rows if val(r, a))
-                      / sum(1 for r in rows if val(r, a)))
+        arms = ORDER
+        report = {"copied": {}, "empty": {}}
+        arm_of = lambda r, a: (r["arms"].get(a) or SAME.get(setting(r["read"]), {}).get(a) and r["arms"].get(SAME[setting(r["read"])][a]))   # noqa: E731
         for i, r in enumerate(rows):
             col, m = ps.CYCLE[i % len(ps.CYCLE)], "osD^v<>"[i % 7]
             first = True
             for a in arms:
-                v, ok = r["arms"].get(a, [None, None])
+                v, ok = arm_of(r, a) or [None, None]
+                if v is not None and not r["arms"].get(a):
+                    report["copied"].setdefault(a, set()).add((SAME[setting(r["read"])][a], row_name(r["axis"], r["read"])))
                 if v is not None:
                     ax.plot([v], [len(arms) - 1 - arms.index(a)], m, color=col, mfc=col if ok is not False else "none")
                     if first:   # legend handle always filled
                         ax.plot([], [], m, color=col, label=row_name(r["axis"], r["read"]))
                     first = False
-        if any(r["arms"].get(a, [None, None])[1] is False for r in rows for a in arms):
+        for a in arms:
+            if not any((arm_of(r, a) or [None])[0] for r in rows):
+                report["empty"][a] = "Suprio's target was not run on the fine-tuned KIT reads (it applies there)" if a == "A2" and any(setting(r["read"]) == "kit" for r in rows) else WHY.get(a, "not run in this setting")
+        REPORT[name] = report
+        if any((arm_of(r, a) or [None, None])[1] is False for r in rows for a in arms):
             ax.plot([], [], "o", color=ps.C.grey, mfc="none", label="open: fails curve test")
         ax.set_yticks(range(len(arms)))
         ax.set_yticklabels([ARMS[a] for a in arms][::-1])
@@ -86,6 +106,14 @@ def main():
         ax.set_ylim(-0.6, len(arms) - 0.4 + len(arms) * (0.042 * nl + 0.01) / (1 - 0.042 * nl - 0.01))   # empty rows above the data hold the legend, clear of every marker
         ps.legend(ax, loc="upper left" if lab else "upper right")
         ps.save(fig, os.path.join(out, name))
+    with open(os.path.join(out, "verdict_rows.txt"), "w") as f:
+        f.write("Every figure has the same %d rows, top to bottom: %s\n" % (len(ORDER), ", ".join(ARMS[a] for a in ORDER)))
+        for n, rep in REPORT.items():
+            f.write("\n%s\n" % n)
+            for a, why in rep["empty"].items():
+                f.write("  empty: %s: %s\n" % (ARMS[a], why))
+            for a, c in rep["copied"].items():
+                f.write("  copy: %s = %s (same numbers) for: %s\n" % (ARMS[a], ARMS[next(iter(c))[0]], "; ".join(sorted(x[1] for x in c))))
 
 
 if __name__ == "__main__":
