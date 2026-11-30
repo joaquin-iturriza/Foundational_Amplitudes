@@ -225,12 +225,15 @@
     "gain": 0.5697987088626548
    },
    "A7": {
-    "fine-tuned": null,
+    "fine-tuned": [
+     0.001633643581103414,
+     true
+    ],
     "from scratch": [
      0.0021089502187504982,
      true
     ],
-    "gain": null
+    "gain": 1.2909487988353294
    },
    "A5c": {
     "fine-tuned": null,
@@ -325,12 +328,15 @@
     "gain": 1.3174844505871142
    },
    "A7": {
-    "fine-tuned": null,
+    "fine-tuned": [
+     0.003977950229401762,
+     true
+    ],
     "from scratch": [
      0.006692671133763462,
      false
     ],
-    "gain": null
+    "gain": 1.6824421493000836
    },
    "A5c": {
     "fine-tuned": null,
@@ -634,9 +640,15 @@
     "gain": 0.470898059290243
    },
    "A7": {
-    "fine-tuned": null,
-    "from scratch": null,
-    "gain": null
+    "fine-tuned": [
+     0.25405397670319707,
+     null
+    ],
+    "from scratch": [
+     0.7533785713414881,
+     null
+    ],
+    "gain": 2.9654271943227073
    },
    "A5c": {
     "fine-tuned": [
@@ -734,9 +746,15 @@
     "gain": 0.6555904177033677
    },
    "A7": {
-    "fine-tuned": null,
-    "from scratch": null,
-    "gain": null
+    "fine-tuned": [
+     0.03584283693014978,
+     null
+    ],
+    "from scratch": [
+     0.05275183987580645,
+     null
+    ],
+    "gain": 1.4717540349445217
    },
    "A5c": {
     "fine-tuned": [
