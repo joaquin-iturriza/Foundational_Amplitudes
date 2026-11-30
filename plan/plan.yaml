@@ -59170,7 +59170,7 @@ entries:
       - 'they still fail after the fix: the fine-tunes are listed apart as now'
   owner:
     agent: afcbba9b931538539
-    state: working
+    state: closed
     since: '2026-11-30T15:15:44+00:00'
     state_at: '2026-11-30T15:29:56.761000+00:00'
     context: 267714
@@ -66784,27 +66784,30 @@ entries:
     '13': 'the next owner: owner afcbba9b931538539 closing near its context limit; step 13 is ready work (tools/kit_curves.py
       fix, test on the 20 KIT fine-tunes, re-read)'
   handoff:
-    state: '2026-11-30 ~15:05 UTC. Step 7 done (A7 Z+ng read, finding 15:00): A7 parents n<=2/n<=3 pass the curve test, n<=1
-      fails; A7 loses the legs axis to A1 on Z+ng (zero-shot raw 4.84 vs 0.211, affine 1.345 vs 0.202; ft 1e3 0.764 vs 0.199;
-      1e4 level) -> step 11 READY (not started): revision 11a''s NO-at-working-point branch, the conditional 8-trial DyHPO
-      searches of the A7 Z+ng n<=3 parent and A1''s cell (~10 GPU-h each, within D648''s ~41 left): design revision, design
-      review, sweep smoke, searches. In flight: cat_a7 parent FA-ccin2p3-db6a0f8a (step 6; then pre_catft_A7 x2 and pre_h5ft/h5scr_a7_d*),
-      smoke_cat_a2_r2 FA-ccin2p3-0b070ec4 (step 10; then cat_a2 and its fine-tunes), A2 one-loop fine-tunes FA-ccin2p3-bd1d9cf1/-e0ad1895
-      (step 8; then read.py with the t tbar A2 rows). CC queue: first start of 128G jobs ~4.8 h. Verdict figures wait on the
-      catalog A7/A2 rows and the t tbar A2 rows; Joaquin renamed ''emission scales'' to ''eikonal factor'' in every label:
-      use it in verdict_figs. zz_v4 held-only prediction dirs deleted (59, 8.37 GiB, manifest $SCRATCH/zz_cc_disk/deleted_zzv4_held_20261130.tsv).'
-    decisions: 'Joaquin''s: D656 Laplace dropped; D645 one seed; eikonal factor rename (2026-11-30). Mine: the 59 zz_v4 dirs
-      judged unread because only held entries'' past designs/asks/hand-off file lists name them (main session''s narrowing:
-      delete if no running job or open step reads them); delete_debris listed class extended with a kept-model check (ed6081149).
-      Mine: cat_a7 and smoke_cat_a2_r2 submitted by hand with SUBEPOCH_OK=1 (the design''s 4264 steps = 0.64 epochs) and --time
-      06:00 / 03:45 (submit_guard''s short_wall reads 3.52 h for the cell; the guard does not know PRE_SMOKE); launch.py catalog
-      smoke hours 0.5 -> 2.8 (6b1077c67). Mine: A7 rows merged into zng_joint_benchmark / zng_ft_benchmark_r3 (fa51bd697)
-      because earlier joint preds were deleted after collection.'
-    ruled_out: 'kit_curves.py runs on Z+ng parents (crashes: scalar curve in curve_quality.smooth; use collect)'
-    running: FA-ccin2p3-db6a0f8a FA-ccin2p3-0b070ec4 FA-ccin2p3-bd1d9cf1 FA-ccin2p3-e0ad1895
-    files: analysis/preproc_settle/{read.py,launch.py,verdict_figs.py}, analysis/preproc_settle/data/{zng_benchmark_a7.json,kit_curves_pre_a7.json,read.json,debris_zzv4_preds_held.txt},
-      tools/delete_debris.py
-    written: '2026-11-30T15:11:59+00:00'
+    state: '2026-11-30 ~16:40 CET. read.py @51bafab77: losses to a control failing the curve test no longer count (symmetric
+      rule), A7 curve flags read; A7 still loses legs zero-shot to A0 affine-mapped (1.345 vs 0.438) and legs fine-tuned 1e3
+      to A1 (0.764 vs 0.199). Step 12 (D662, rewritten): learned_power.py @ac59e7e6c (Suprio''s fitted per-chain power vs
+      the merged antenna, target half-widths on catalog_v4 processes his old R did not cover; fit on base_train tree classes;
+      theory p0, base = the fixed-power target, bootstrap 95% ratio bar), CPU job ccj_e5e06ce6a0a8 RUNNING on CC; detached
+      reader learned_power_read writes the job stdout to the main session scratchpad lp.out; then: python3 analysis/preproc_settle/learned_power.py
+      read <lp.out>; .venv-cpu/bin/python analysis/preproc_settle/learned_power.py plot (figs/learned_power_widths + one per
+      category; names ''no preprocessing'', ''R as in eq. 3, fixed power'', ''R as in eq. 3, fitted power'' per Joaquin 2026-11-30T15:29),
+      check_caption, commit data, hand figures back before step 11''s searches. Step 11: design revision 11d recorded (searches
+      under Suprio''s protocol: lr [3.33e-4,3e-3], L2, EMA; configs sweep/sweep_config_pre_zng3hpo_A7.yaml, _A1.yaml @3823c3824
+      or later), design-reviewer launched (verdict pending); cost ~58 GPU-h > ~41 left of D648: budget question asked; the
+      D395 sweep smoke (one trial ~50 steps) can go on PASS without waiting for the answer. Step 13 ready: the curve test''s
+      separation takes its min at the first logged interval of every fine-tune. Interactive cancel of the A2 loop fine-tunes:
+      CANCELLED by our own uid at one instant, not the 60 s cap; cause open.'
+    decisions: 'Joaquin''s: D662 (step 12 as target widths, no training); names 2026-11-30T15:29. Mine: step 11''s search
+      keeps Suprio''s protocol and searches lr/L2/EMA (the template''s MuonAdamW space lost to his protocol on Z+ng, sec.
+      Searched HPs, D498); learned_power''s three choices (theory p0, fixed-power base, bootstrap pass bar) and its flavour-matched
+      fermion lines (shortcut); read.py takes only the A7 rows of kit_curves_pre_a7_read.json (its other new rows wait on
+      step 13).'
+    ruled_out: the login-node 60 s cap as the cause of the interactive cancel (earlier interactive runs lasted 2-13 min)
+    running: FA-ccin2p3-db6a0f8a FA-ccin2p3-0b070ec4 FA-ccin2p3-436130a6 FA-ccin2p3-e74b6199 ccj_e5e06ce6a0a8
+    files: analysis/preproc_settle/{read.py,learned_power.py,learned_power_plot.py}, analysis/preproc_settle/data/{read.json,kit_curves_pre_a7_read.json},
+      sweep/sweep_config_pre_zng3hpo_{A7,A1}.yaml
+    written: '2026-11-30T15:39:42+00:00'
   targets:
   - batch: smokes
     wall_h: 1.0
