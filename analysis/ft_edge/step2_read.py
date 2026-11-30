@@ -111,12 +111,20 @@ def fig_arms(target, ps, res):
     """test median |ln| per run, one marker per seed, per arm (ordered by 3-seed geometric mean), four event sets"""
     a = res[target]["arms"]
     order = sorted(a["arm"], key=lambda k: a["arm"][k]["all"]["gmean"])
-    fig, axs = ps.figure(2, 2)
     stage = {}
     if target == "bbx_zz":   # the stage-2 fine-tune search's own best run (trial_1678, seed 42), step 1's read
         c = json.load(open(os.path.join(HERE, "data", "readout.json")))["dsave"]["cells"]
         stage = c["dsave|bbx_zz|3162.28|ft|s42"]
-    for ax, (reg, _) in zip(axs.flat, PANELS):
+    # the 2x2, and each row as its own 1x2 figure for slides (the 2x2 is unreadable there), its legend in its first panel
+    for name, regs in ((f"ft_edge_s2_arms_{target}_row1", PANELS[:2]), (f"ft_edge_s2_arms_{target}_row2", PANELS[2:]),
+                       (f"ft_edge_s2_arms_{target}", PANELS)):
+        fig, axs = ps.figure(2, len(regs) // 2)
+        fig_arms_panels(fig, np.atleast_2d(axs), regs, order, a, stage, ps, target, name)
+
+
+def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name):
+    row = axs.shape[0] == 1
+    for ax, (reg, _) in zip(axs.flat, regs):
         for i, arm in enumerate(order):
             lab, col, mk = NAME[arm]
             y = [v[reg] for t, v in a["per_run"].items() if t.split("|")[3].split("_t")[0] == arm and reg in v]
@@ -130,10 +138,14 @@ def fig_arms(target, ps, res):
                        "bottom50_M2": r"50% smallest $|\mathcal{M}|^2$"}[reg])
         ax.set_ylabel(R.YR)
         ps.process_label(ax, R.TARGETS[target], loc="upper left")   # arms ordered best first: the upper left is empty
-    R.legend_room(fig, axs[0][0], "lower right", ps)
+    if row:   # a row's panel is too short to grow room for six entries: the corner covering fewest points
+        ps.layout(fig); ps.apply_headroom(fig)
+        ps.legend_free(axs[0][0], fontsize=ps.LEGEND_MIN_PT)
+    else:
+        R.legend_room(fig, axs[0][0], "lower right", ps)
     for ax in list(axs.flat)[1:]:
         ps.make_room(ax, max_iter=40, max_growth=2.5)   # the process label clear of the data; display only
-    ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_s2_arms_{target}"))
+    ps.save(fig, os.path.join(HERE, "figs", name))
 
 
 TPAN = (("val", lambda s: s["val"]["med_r"], R.YR),
