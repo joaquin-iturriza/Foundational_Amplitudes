@@ -64378,6 +64378,22 @@ entries:
       (sbatch, 1:30:00, code bcc56e70a3). Equivalence test on trial_1860''s config failed for its setup: Daniel''s dc_ train
       pools are gone from the purgeable train cache SCRATCH/tmp/amp_data_cache; rerun on runs/catalog_v4_short/v4_het_default25
       with ++data.alphas_input=true (CC CPU job ccj_e808889c3ca4).'
+  - at: '2026-11-30T04:49:37+00:00'
+    text: '2026-11-30 step 3 read (FA-ccin2p3-561a1ca4, 1376 b-free probe reads, 0 errors; analysis/catalog_case/dan_on_v4.py
+      @74fb2ab8b, data/dan_on_v4.json, data/dan_on_v4_seen.json). Zero shot, per axis median over probes of median |log(pred/true)|,
+      Daniel''s (trial_1860 sigma stage) vs ours (trial 1262 sigma stage): H1 new combinations 1.39 vs 0.113 (44); H2 2->4
+      2.26 vs 0.179 (143); H2p5 2->5 1.77 vs 0.931 (25); H3 top masses 1.49 vs 0.403 (95, confounded MT); H5 one loop 1.64
+      vs 2.02 (16, ratio median 1.07, Daniel''s lower on 50%); H6 alpha_s 0.13 0.073 vs 0.006 (5, confounded); H7E 2.72 vs
+      0.098 (30); H7c 2.27 vs 0.071 (30); PP4 2.01 vs 0.064 (739); EE4 4.26 vs 0.088 (143); HD4 2.91 vs 0.17 (90); HD5 one
+      loop MadEvent 3.37 vs 3.23 (16, ratio median 0.78, Daniel''s lower on 62%). Every gap above its seed-spread bar (MOVES);
+      ours lower on the 10 tree axes on 94-100% of probes; the two one-loop axes MOVE in |log10 ratio| but with no consistent
+      sign (both models ~e^2-e^3 off). Calibration found after the read: on probes whose external particles Daniel''s training
+      holds (tree, his default orders), his model still reads our pools far worse: PP4 0.71 vs 0.011 (149), H1 0.87 vs 0.077
+      (12), HD4 0.071 vs 0.012 (11), H7E 0.58 vs 0.059 (3); worst single PP4 probe u d > d g u (dc_ud_gud in his training)
+      6.5 vs 0.0066. So part of every gap is a pool-convention gap (our cuts, sqrt(s) range, QED<=b coupling orders and the
+      coupling-order input, alpha_s rule), not catalogue breadth; on the not-in-his-training probes his model is a further
+      ~3x worse (PP4 2.32 vs 0.71). Step 2''s zero-shot reads need this seen-by-both calibration (DANID axis or the --seen
+      split) to separate breadth from convention.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
