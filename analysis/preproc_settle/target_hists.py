@@ -311,13 +311,14 @@ def plot_tp():
                 axs[i].set_yscale("log")
                 if v == "lnM2":   # the legend takes the top half of this panel: the data stay in the lower half
                     mx = max(np.max(d[x]) for x in arms + ["truth"])
-                    axs[i].set_ylim(0.5, 0.5 * (mx / 0.5) ** 3.0)
+                    axs[i].set_ylim(0.5, 0.5 * (mx / 0.5) ** 6.0)
+                    axs[i]._ps_equal_limits = True   # keep this range: make_room would regrow it to the floor
                 if v != "lnM2":   # true_pred_hist's floor is one event; a weighted bin's share goes far below it
                     pos = [x for a in arms for x in np.asarray(d[a]) / nt if x > 0] + [x / nt for x in d["truth"] if x > 0]
                     axs[i].set_ylim(bottom=0.5 * min(pos))
                 axs[i].set_ylabel("events" if v == "lnM2" else r"fraction of true $\sum|\mathcal{M}|^2$")
             ps.process_label(axs[0], DS[k][2])
-            ps.legend(axs[0], "upper left", labelspacing=0.9)
+            ps.legend(axs[0], "upper left")
             ps.save(fig, os.path.join(HERE, "figs", f"truepred_{k}{suf}"))
             plt.close(fig)
         print("TRUEPRED %s n=%d missing=%s lnmed %s" % (k, o["n"], o["missing"],
