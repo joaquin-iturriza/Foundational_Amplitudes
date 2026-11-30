@@ -66771,6 +66771,19 @@ entries:
       run --job). Cause not found. (4) Step 12 per D662: learned_power.py @ac59e7e6c (enumeration checked equal to experiment._antenna_log
       to 7e-15 on 4 process types, gradient checked 1.7e-6), CPU job ccj_e5e06ce6a0a8 on CC. (5) Step 11: design revision
       11d recorded, reviewer launched; cost ~58 GPU-h > ~41 left of D648: asked.'
+  - at: '2026-11-30T15:40:34+00:00'
+    text: '2026-11-30T16:50: design reviewer FIX on revision 11d (recorded with plan design-fix): (1) search A7 alone first
+      (8 x ~2.0 h = ~16 GPU-h, inside the ~41 GPU-h left of D648, so NO budget question is needed: the open ask of 16:40 about
+      ~58 GPU-h is superseded by this revision and should not go to Joaquin); A1 and A0 searches only if A7''s best comes
+      level with both, then as a budget question; (2) cite the within-Adam spread (analysis/zng_uq/data/d507_search_v2.json:
+      Adam b128 Z+4g best val MSE 0.0256-0.0587 over 16 trials, 2.3x; chosen trial''s 3 seeds 1.7x) against the 3.07x / 3.8x
+      gaps and state NO as the likely outcome; (3) prior: the Adam+plateau Z+4g searches (sweep_config_tp_zng_d1e4_adam_b128_zgggg.yaml,
+      _b2048; par. ''Batch or optimiser at 10^4 training events'', D507/D509/D514) and D649 (fine-tunes search their batch);
+      (4) disk per trial x trials at once vs CC free disk; (5) finish time; (6) D395 smoke through a trial''s sigma stage,
+      job_zng_zeroshot.sh + benchmark.py collect, and a 50-step zngft3 fine-tune from a trial dir, naming each file written;
+      (7) Hydra --cfg job diff of each search config against the parent''s config.yaml (seed 43->42, evaluation.train_subsample,
+      plot, warm_start_idx, fine_tune.pretrained_path, data.train_subsample/eval_subsample/memmap, the 4 searched keys) with
+      reasons. Next owner: revise once (revision 11e) per these, re-review with the same reviewer.'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
