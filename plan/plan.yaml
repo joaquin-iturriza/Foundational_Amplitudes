@@ -66096,6 +66096,27 @@ entries:
       one more hyperparameter of each setting''s own search) the batch-searched fine-tune and scratch searches on these two
       targets are this entry''s step 3, read beside these arms; no question to Joaquin (D649 settles it; D426 covers pretrain_data_saving''s
       searches).'
+    fix_at: '2026-11-30T02:48:08+00:00'
+    fix: 'Step 2 re-recorded @49e3b21d3. The b b~ -> Z Z half holds: smoke clean, config_diff shows only listed keys, transient
+      checkpoints on node-local /tmp, CKA range 0.59-0.69 at a fresh init against 0.86-0.97 for the fine-tune bests, reproduction
+      3.05e-4 against 3.09e-4. The e+e- -> t t~ one-loop half fails after the pool correction. 1) The premise is not established
+      there (checks 4 and 6). Step 1 found the edge lost on t t~ one loop on the shifted target. The batch now trains on today''s
+      corrected pools, where V/B differs by -34.54 + 4.00 ln s, and trial_0120''s best scores 1.32e-2 on that target against
+      2.99e-4 on its own. Whether the fine-tune loses to scratch there at D=3162 is unknown. The outcome has no branch for
+      F within or below S on that target, and then k_x does not exist and (a)-(f) cannot be read. State that branch: no loss
+      on the corrected target means step 1''s t t~ one-loop verdict belongs to the shifted pools. Per CLAUDE.md that is a
+      changed conclusion, so it goes to Joaquin as a question with the figure before any text changes. Say what the trajectory
+      reads mean on that target then. 2) The arms are not at their search bests (checks 1 and 17, feature rule). On that target
+      F and S carry HPs searched on the shifted target, so F, S, S@F and F@S at S''s HPs are no longer ''the search best''
+      of anything. The pairs F/F@S (''the fine-tune''s search picks HPs that lose it'') and S@F/S cannot be read as the design
+      states them, and an F-loses-to-S result may be a stale-HP artefact of one arm. Pick one of these and state it. (a) Re-run
+      the two stage-2 searches for t t~ one loop (fine-tune and scratch, the same configs at full batch, 8 trials each, ~4.6
+      GPU-h) on today''s pools, and build the t t~ arms from their bests. The t t~ runs then wait on those searches'' best
+      HPs, which is the output they read; the b b~ -> Z Z runs go out now. (b) Keep the stage-2 HPs, rename the t t~ readings
+      as ''at the shifted target''s HPs'', drop the HP-choice interpretation there, and gate the trajectory reads on F losing
+      to S beyond s at seed level. Step 3''s searches cannot be named as this target''s search bests for step 2, because they
+      search the batch and step 2 holds the full batch. 3) For the step-3 revision: its ''beside the stage-2 full-batch cells''
+      comparison on t t~ one loop is now across targets (shifted against corrected) and needs the same treatment.'
   handoff:
     state: 'Figures: all 9 step-1 figures redrawn to the figure-style rules (readout.py @542020745, layout records 69b4461ff;
       captions passed check_caption), held to go to Joaquin with step 2''s result (coordinator 2026-11-30). Step 2 (D623 met
