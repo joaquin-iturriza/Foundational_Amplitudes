@@ -84,8 +84,9 @@ def plot(res, cls):
                        label="physical top")
             ps.legend(ax, "upper left")
         ax.set_xscale("log"); ax.set_yscale("log")
-        ax.set_xlabel(r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$, quantum numbers")
-        ax.set_ylabel("median, one-hot token")
+        m = r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
+        ax.set_xlabel(m + "\nquantum numbers")
+        ax.set_ylabel(m + "\none-hot token")
         ps.process_label(ax, name)
     ps.save(fig, os.path.join(HERE, "figs", "pidqn_lnmed"))
 
