@@ -11,7 +11,7 @@ log (`site logs <run> -n 100000`), their registry row (note, launch, expect) and
 A run whose log cannot be read counts as a user (fails closed).
 
 Site side (data_mmap.prune): site_users(key) greps the stdout files of the user's live slurm jobs for the key."""
-import glob, os, re, sqlite3, subprocess, sys, time
+import glob, os, re, shutil, sqlite3, subprocess, sys, time
 
 ACTIVE = ("RUNNING", "SUBMITTED", "PENDING", "QUEUED", "CONFIGURING", "UNKNOWN")
 RUNS_DB = os.environ.get("SUBMIT_RUNS_DB") or os.path.expanduser("~/.local/share/ccorch/runs.db")
@@ -63,6 +63,21 @@ def users(site, keys, fetch=site_logs, db=None, budget_s=80):
 
 def site_users(key):
     """on a site: the live slurm jobs of this user whose stdout file names the key"""
+    if shutil.which("squeue") is None and shutil.which("condor_q"):      # lxplus: HTCondor, stdout is <Iwd>/<Out>
+        try:
+            r = subprocess.run(["condor_q", "-nobatch", "-af", "ClusterId", "Iwd", "Out"], capture_output=True,
+                               text=True, timeout=60, check=True)
+        except Exception:
+            return ["condor_q unreadable"]
+        out = []
+        for ln in r.stdout.splitlines():
+            j, iwd, o = (ln.split() + ["", ""])[:3]
+            try:
+                if o and key in open(os.path.join(iwd, o), errors="replace").read():
+                    out.append(j)
+            except OSError:
+                pass
+        return out
     try:
         ids = subprocess.run(["squeue", "-h", "-u", os.environ.get("USER", ""), "-o", "%i"], capture_output=True,
                              text=True, timeout=60).stdout.split()

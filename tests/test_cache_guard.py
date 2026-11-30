@@ -125,3 +125,11 @@ def test_cache_check_error_refuses_rm_but_not_ls(monkeypatch):
     out = g.problems(rm)
     assert out and "deletes" in out[0], out
     assert g.problems(ls) == []
+
+
+def test_site_users_reads_condor_stdout_where_there_is_no_squeue(tmp_path, monkeypatch):
+    (tmp_path / "j.out").write_text("reading /x/KEYUSED/depth")
+    monkeypatch.setattr(cg.shutil, "which", lambda c: "/bin/condor_q" if c == "condor_q" else None)
+    run = lambda *a, **k: type("R", (), {"stdout": "7 %s j.out\n8 %s none.out\n" % (tmp_path, tmp_path)})()
+    monkeypatch.setattr(cg.subprocess, "run", run)
+    assert cg.site_users("KEYUSED") == ["7"] and cg.site_users("OTHER") == []
