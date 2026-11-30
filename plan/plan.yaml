@@ -65895,7 +65895,8 @@ entries:
     files: analysis/ft_edge/{readout,reread,cells,trajectory,submit_step2}.py, analysis/ft_edge/job_traj.sh, analysis/ft_edge/step2_design.sh,
       analysis/ft_edge/figs/, analysis/ft_edge/data/readout.json, analysis/data_saving/data/nullparent_readout.json, analysis/data_saving/submit_nullparent.py
     written: '2026-11-30T02:10:01+00:00'
-  step_waits: {}
+  step_waits:
+    '2': FA-ccin2p3-074eb794
   targets:
   - batch: step2_smoke
     wall_h: 0.25
