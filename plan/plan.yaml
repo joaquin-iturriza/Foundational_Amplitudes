@@ -58262,6 +58262,15 @@ entries:
       rerun-against-original bar S rather than 1.2x <- the measured rerun spread (docs/results.tex lowd_ft: 36 of 60 within
       1.2x, 90% quantile 0.41 decades), which is a seed-level draw; majority rule <- the passed design (D627 question ''a
       conclusive transfer result per probe, beyond the seed spread'')'
+    passed_at: '2026-11-30T02:16:08+00:00'
+    reviewer: 'Rechecked 2026-11-30T02:14 revision: the four fixes are in. Wall target 0.5 h/job, limit 1 h, at most 9 GPU-h
+      (earlier lxplus job_rerun_trial.sh fine-tunes ran 10-35 min). Disk ~0.65 GB against 2.2P free on EOS, no shared cache.
+      Overrides listed; map_head=false fires for all 9 (these trials predate the head map). Parent .pt.gz resolves through
+      base_experiment._torch_load''s .gz fallback, read at lines 72-84 and called from _load_pretrained_weights. MSE kept
+      to match the MSE ladder. Check 2: relmeasure_cells.json has step 1 against the arm on both probes; ee->bb 1-loop scratch
+      against step 1 at D=10^4 is 7.17e-4 against 1.15e-4 (6.3x). Check 3: band S from relmeasure_cells.json, search_spread
+      1.04-2.38; rerun spread from lowd_ft, 36/60 within 1.2x. Check 5 searched: r1fte_udbar_enu, r1fte_ee_dd_ew_nlo, step-1
+      rerun/pruned, rerun/prun in decisions (D157 concerns other fine-tunes).'
   step_why:
     3:
       feeds: 'D627: the arm-over-step-1 read on those two arms'
