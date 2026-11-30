@@ -17,3 +17,13 @@ def test_adhoc_png_refused(tmp_path):
     r = run(str(tmp_path / "a.png"), "loss against step")
     assert r.returncode == 2 and "legend.txt" in r.stderr
     assert not sc.is_run_plot(str(tmp_path / "plots_0" / "a.png"))
+
+
+def test_slash_rule_reads_legend_entries(tmp_path):
+    for ext in ("pdf", "png"):
+        (tmp_path / ("f." + ext)).write_bytes(b"x")
+    lg = tmp_path / "f.legend.txt"
+    lg.write_text("$\\ln|\\mathcal{M}|^2$ / emission\\nscales\n")
+    assert not [l for l in sc.check(str(tmp_path / "f.png"), []) if "legend" in l and "'/'" in l]
+    lg.write_text("/ x\n")
+    assert any("legend" in l and "'/'" in l for l in sc.check(str(tmp_path / "f.png"), []))

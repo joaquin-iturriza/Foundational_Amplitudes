@@ -223,11 +223,11 @@ def targets(z, k):
 
 
 NAMES = {"plain": "$\\ln|\\mathcal{M}|^2$,\nno preprocessing",
-         "emis": "emission scales and\ncouplings removed",
+         "emis": "$\\ln|\\mathcal{M}|^2$ / emission\nscales and couplings",
          "suprio": "Suprio: mass dimension,\ncouplings, antenna $R$ removed",
          "hybrid": "$\\ln(|\\mathcal{M}|^2\\,\\hat s^{\\,N-4})$,\nmass dimension removed",
          "bw": "emission scales and\n$Z$ propagator removed",
-         "dipole": "dipole factor $F$\nremoved",
+         "dipole": "$\\ln|\\mathcal{M}|^2$ / dipole factor $F$",
          "vob": "$\\ln(V/B)$, one loop over Born"}
 
 

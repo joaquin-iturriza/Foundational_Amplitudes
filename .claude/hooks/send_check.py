@@ -56,7 +56,7 @@ RULES = [  # (what it is, pattern); order = priority when several match the same
     ("code-like token (a lost underscore?)", re.compile(r"(?<![\w.])(?!(?:log|ln|min|max|exp|sin|cos|tan)\d)(?:[a-z]{2,4}\d+[a-z0-9]*|v\d+)\b")),
 ]
 RATIO = re.compile(r"\b(ratios?|gains?)\b", re.I)
-BOTH_SIDES = re.compile(r"[A-Za-z]\S*\s*/\s*\S*[A-Za-z0-9]")
+BOTH_SIDES = re.compile(r"(?:[A-Za-z]|\$)\S*\s*/\s*\S*[A-Za-z0-9]")   # a $...$ left side is named
 
 
 def glossary(root=ROOT):
@@ -97,7 +97,7 @@ def pages(path):
     return [(i + 1, t) for i, t in enumerate(r.stdout.split("\f")) if t.strip()]
 
 
-def findings(text, terms):
+def findings(text, terms, slash=True):
     """[(what, string)] in the order found, each string once."""
     out, seen = [], set()
     clean = mask(text, terms)
@@ -114,7 +114,7 @@ def findings(text, terms):
         s = raw.strip()                  # unmasked: a glossary term names a side of a ratio
         if RATIO.search(s) and not BOTH_SIDES.search(s):
             key = ("ratio or gain not written as a formula a/b", s)
-        elif "/" in s and re.search(r"(^|\s)/|/(\s|$)", s) and not BOTH_SIDES.search(s):
+        elif slash and "/" in s and re.search(r"(^|\s)/|/(\s|$)", s) and not BOTH_SIDES.search(s):
             key = ("'/' with a side unnamed", s)
         else:
             continue
@@ -150,9 +150,13 @@ def check(path, terms):
     except (OSError, ValueError) as e:
         return ["%s: cannot be read: %s" % (path, e)]
     lines = []
+    lg = read_legend(path)    # PDF text garbles mathtext and wraps: the '/' rule reads the legend entries, as written
     for n, t in pp:
-        for what, s in findings(t, terms):
+        for what, s in findings(t, terms, slash=lg is None):
             lines.append("%s, page %d: %s: %r" % (path, n, what, s))
+    for e in (lg[3] if lg else []):
+        if re.search(r"(^|\s)/|/(\s|$)", e) and not BOTH_SIDES.search(e):
+            lines.append("%s, legend: '/' with a side unnamed: %r" % (path, e))
     return lines
 
 
