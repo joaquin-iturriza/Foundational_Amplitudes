@@ -63383,7 +63383,11 @@ entries:
       FA-lxplus-cdf96e4b FA-lxplus-d3f385b0 FA-lxplus-db4bd184 FA-lxplus-de6bc1f7 FA-lxplus-e078b951 FA-lxplus-e2e027e2 FA-lxplus-e79d1f66
       FA-lxplus-f16a6b66 FA-lxplus-f3b447e4 FA-lxplus-f7266e74 FA-lxplus-fc147ad3 FA-lxplus-fedb019f  FA-ccin2p3-96225c95
     '7': FA-lxplus-e27bd191
-    '1': FA-ccin2p3-6a8e95fd FA-ccin2p3-04c04aea
+    '1': FA-ccin2p3-b39ebf75 FA-ccin2p3-9ff9a223 FA-ccin2p3-d6512c4a FA-ccin2p3-cb641ec4 FA-ccin2p3-c0eae103 FA-ccin2p3-04a31bab
+      FA-ccin2p3-0efaf70b FA-ccin2p3-efdb9da9 (L3's 2 KIT and 4 H5 fine-tunes/controls, the A1 seed-44 twin's 2 H5 fine-tunes;
+      target 0.6 h) and detached pre_collect1 (Z+ng ft benchmark collect after site copy of 42 lxplus kit_benchmark dirs,
+      kit_zoom collect of the catalog-parent KIT fine-tunes CC+lxplus, score.py ft h5_pre9 over 36 H5 runs), pre_curves2 (kit_curves
+      collect CC+lxplus), zs_l3s44b (score.py zs pre_l3s44)
     '10': the test's last fine-tune submission (steps 1, 3, 5)
     '9': FA-ccin2p3-6a8e95fd FA-ccin2p3-04c04aea
     '6': 'detached cc_delete2 (delete_debris listed: the 27 scorer npz dirs, and the 6 scored catalog prediction dirs)'
