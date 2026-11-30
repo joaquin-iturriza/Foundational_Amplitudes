@@ -278,7 +278,7 @@ def plot(only=()):
             ms = [_band(axs[i], xv, x, 12, color=col[n], **LS.get(n, {}), **({"label": NAMES[n]} if i == 2 else {}))
                   for n, x in v.items()]
             lo_, hi_ = min(m.min() for m in ms), max(m.max() for m in ms)
-            axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + (0.95 if i == 2 else 0.05) * (hi_ - lo_ + 1e-9))   # headroom: the legend sits clear of the curves
+            axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + (2.6 if i == 2 else 0.05) * (hi_ - lo_ + 1e-9))   # headroom: the legend sits clear of the curves
             axs[i].set_xlabel(xl); axs[i].set_ylabel("median per bin of the shifted target")
             axs[i].margins(x=0.06)
             a, b = axs[i].get_xlim()   # ticks off the panel's edges: an edge tick's label would leave the canvas
