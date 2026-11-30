@@ -64265,6 +64265,16 @@ entries:
       shift under a fine-tune, so the level moves freely while step 0 is the parent''s function; re-centring asym_logF0 on
       the run''s mean was rejected because it changes the step-0 function. Then smoke (D395), design revision, design review,
       rerun the 12 A4/A6 Z+ng fine-tunes (n=2,3,4 x D_ft 1e3, 1e4), read.'
+  - at: '2026-11-30T09:35:39+00:00'
+    text: '2026-11-30T11: (1) A4/A6 fine-tune defect fixed: asym_logF0 re-centred on the fine-tune''s own train data at train()
+      start (merge 35959f46d; repo reviewer PASS of 19bc39746; loaders without training keep the parent''s function, a defect
+      of the first version 86617dce0, which re-centred inside the head map and so also in zero_shot_parent.py). Shifts (logf0_shift.py
+      -> data/logf0_shift.json @b6ad15a05): Z+4g A4 -12.6 (cap 10.2), A6 -14.9 (cap 15.0); n<=2->3 A4 -9.15 (cap 9.1); H5
+      A4 +9.6, A6 +18.0; KIT uug A4 +9.3, A6 +17.8, uugg +0.7/+9.2; t tbar 0. Design revision 10b PASS; 20 reruns (_r3) on
+      CC (12 Z+ng, 4 H5, 4 KIT catft; 6 GPU-h). (2) Slim Z+ng n<=3 parent FA-lxplus-e27bd191 (200k steps, 8.8 h) fails the
+      curve test: separation 1.07 nats (bar 0.55; LLoCa A0 0.49); its fine-tunes FA-ccin2p3-d3a74b0b/-5665e8e5 and joint scorer
+      -a099e17a COMPLETED (parent site-copied to CC); the 8-trial slim search (~70 GPU-h) asked of Joaquin. (3) verdict_figs.py
+      @cb3e7effe: one figure per axis question from read.json.'
   step_waits:
     '7': FA-lxplus-e27bd191 (slim n<=3 parent A0, --time 30 h)
     '10': 'FA-lxplus-e27bd191 (the test''s last training run in flight): the fix changes every curve''s length, and run_trial.py
