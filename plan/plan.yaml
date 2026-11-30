@@ -71427,7 +71427,7 @@ entries:
   asks: []
   owner:
     agent: aa2d50628ae25b076
-    state: working
+    state: closed
     since: '2026-11-30T14:24:43+00:00'
     state_at: '2026-11-30T14:24:43+00:00'
     context: 250826
@@ -71584,3 +71584,25 @@ entries:
     '1': CC scan CPU job ccj_13b12dc9331b (rerun at b95682d17) and the Jean Zay sync, then its scan
     '2': a mechanical-worker fix of the placement gap for a site-bound CPU job on lxplus (submit_guard/site pick)
     '3': steps 1 and 2 (the scans)
+  handoff:
+    state: 'Design passed (2026-11-30, revised once after FIX). Inventory built from the CC scan (2010 sweep dirs), sweeps_local
+      (283 drive.py searches) and the 2026-09 harvest (686 searches no longer on disk): 2238 searches, 9410 trials, in analysis/hp_defaults/data/inventory.{csv,json}
+      @ the commit after aac8da557. v0 figures lr_vs_steps and lr_vs_D (analysis/hp_defaults/figs/, not sent: the scans are
+      incomplete and the marginals mix steps and D_train). 82 outlier searches in data/outliers.json (for example the ee_Za
+      fine-tunes at D=100: lr 2.2e-4 against a cell median of 2.3e-3). The current setup (Muon, het. loss) has few searches:
+      20 from scratch, 8 fine-tunes and 1 pretraining away from the window edge, so its defaults will rest partly on the AdamW
+      trend plus the measured Muon/AdamW shift.'
+    decisions: 'Joaquin''s: D658 (scope); D426/D649 (batch is not refitted, it comes from the critical_batch protocol); D155/D158
+      (Muon); D423 (WSD). Mine: setups are never pooled (optimizer x loss x search era, with loss inferred by date from 9575cdb2
+      and the era from the 4606315 surrogate fix), because val_loss_no_reg and the optimum differ across them; best on the
+      results'' val_loss_no_reg, never on DyHPO''s objective (repo-reviewer); a fine-tune''s lr is lr x lr_scale; best within
+      15% of the log window edge is hollow and kept out of medians (aggregate_hpo_optima EDGE_FRAC); seed factor 1.244 (muon_pretrain.json
+      paired seeds) for the near-optimal band; outlier = band beyond the cell IQR by the IQR, in cells of half-decade (steps,
+      D_train) with at least 4 searches.'
+    ruled_out: 'A straight-line fit log lr = a + b log t + c log D (design FIX: the inverted U in t). legend_cell (refused
+      by plot_style now).'
+    running: CC scan rerun (CPU job ccj_13b12dc9331b via site run --job ccin2p3 FA -- python analysis/hp_defaults/site_scan.py;
+      read it with the same command); the Jean Zay sync (its checkout was at 31475f37c, it did not fast-forward); lxplus not
+      submitted (placement gap).
+    files: analysis/hp_defaults/site_scan.py, collect.py, lr_figs.py, data/inventory.csv, data/outliers.json, scripts/job_hp_scan.sh
+    written: '2026-11-30T15:11:48+00:00'
