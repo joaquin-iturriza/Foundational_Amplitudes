@@ -40,36 +40,56 @@ def plot():
            "learned": ps.C.vermillion}
     ccol = dict(zip(CATS, (ps.C.blue, ps.C.orange, ps.C.green, ps.C.purple)))
     rows = [(s, n, r) for s, d in m["rows"].items() for n, r in d.items()]
-    # 1. per category (rows) each process's half-width over the one with no preprocessing (left) and fitted over fixed
-    # power (right); training processes on the row, held-out ones just under it
-    fig, axs = ps.figure(ncols=2)
+    # 1a. learned_power_widths: one panel per category, one row per target, each process's half-width over its
+    # half-width with no preprocessing; training processes (circles) just above the row, held-out (triangles) below
     rng = np.random.default_rng(0)
-    panels = ((axs[0], tuple((k, "plain", col[k], NAMES[k]) for k in OTHERS),
-               "half-width over the half-width\nwith no preprocessing"),
-              (axs[1], (("learned", "suprio", "k", None),), "half-width with fitted power\nover fixed power"))
-    for ax, pairs, xl in panels:
-        for i, c in enumerate(CATS):
-            for held, mk, dy in ((False, "o", 0.04), (True, "^", -0.04)):
-                rr = [r for s, n, r in rows if r["cat"] == c and (s != "train") == held]
-                for k, (num, den, cc, lab) in enumerate(pairs):
-                    q = [r["hw"][num] / r["hw"][den] for r in rr if num in r["hw"]]   # no Maitre term: no dipole target
-                    if q:
-                        y = (len(CATS) - 1 - i + dy - 0.17 * (k - (len(pairs) - 1) / 2) + rng.uniform(-0.03, 0.03, len(q))
-                             if len(pairs) > 1 else len(CATS) - 1 - i + 3 * dy + rng.uniform(-0.04, 0.04, len(q)))
-                        ax.scatter(q, y, s=6, marker=mk, color=cc, alpha=0.5,
-                                   label=lab if (i, held) == (0, False) and lab else None)
-        ax.axvline(1.0, color="0.5", linestyle=":", label="equal width" if ax is axs[1] else NAMES["plain"])
-        ax.set_xscale("log"); ax.set_xlabel(xl)
-        ax.set_yticks(range(len(CATS))); ax.set_yticklabels(CATS[::-1])
-        ax.set_ylim(-0.6, len(CATS) - 0.4 + (3.2 if len(pairs) > 1 else 1.2))   # room above the top row for the legend
+    TT = {"train": "training", "held": "held out"}
+    LAB = {"emis": "eikonal and couplings removed", "hybrid": "mass dimension removed", "dipole": "Maitre",
+           "suprio": "$R$, fixed power", "learned": "$R$, fitted power"}   # one-line tick labels
+    fig, axs = ps.figure(ncols=2, nrows=2, sharex=True, sharey=True)
+    for ax, c in zip(axs.ravel(), CATS):
+        for k, a in enumerate(OTHERS):
+            y0 = len(OTHERS) - 1 - k
+            for held, mk, dy in ((False, "o", 0.15), (True, "^", -0.15)):
+                q = [r["hw"][a] / r["hw"]["plain"] for s, n, r in rows
+                     if r["cat"] == c and (s != "train") == held and a in r["hw"]]   # no Maitre term: no dipole target
+                if q:
+                    ax.scatter(q, y0 + dy + rng.uniform(-0.06, 0.06, len(q)), s=5, marker=mk, color=col[a], alpha=0.45)
+        ax.axvline(1.0, color="0.5", linestyle=":")
+        ax.set_xscale("log")
+        ax.set_yticks(range(len(OTHERS))); ax.set_yticklabels([LAB[a] for a in OTHERS[::-1]])
+        ax.set_ylim(-0.6, len(OTHERS) + 0.9)   # an empty row on top holds the category label
+        ps.process_label(ax, c)
+    for ax in axs[1]:
+        ax.set_xlabel("half-width over the half-width\nwith no preprocessing")
     for held, mk in ((False, "o"), (True, "^")):
-        axs[1].scatter([], [], marker=mk, color="k", s=6, label="held-out processes" if held else "training processes")
-    ps.legend(axs[0], "upper left"); ps.legend(axs[1], "upper left")
+        axs[0, 0].scatter([], [], marker=mk, color="k", s=6, label=TT["held" if held else "train"])
+    axs[0, 0].set_xlim(0.03, 30)   # the category labels sit right of the dotted line (ratio 1)
+    ps.legend(axs[0, 0], "lower left")   # massive line: below its rows, left of the line, is empty
     ps.save(fig, os.path.join(HERE, "figs", "learned_power_widths"))
     plt.close(fig)
-    # 2. per category, the process at the category's median ratio
+    # 1b. learned_power_fitted_over_fixed: per category, fitted over fixed power
+    fig, ax = ps.figure()
+    for i, c in enumerate(CATS):
+        for held, mk, dy in ((False, "o", 0.12), (True, "^", -0.12)):
+            q = [r["hw"]["learned"] / r["hw"]["suprio"] for s, n, r in rows if r["cat"] == c and (s != "train") == held]
+            if q:
+                ax.scatter(q, len(CATS) - 1 - i + dy + rng.uniform(-0.04, 0.04, len(q)), s=6, marker=mk, color="k",
+                           alpha=0.5, label=TT["held" if held else "train"] if i == 2 else None)
+    ax.axvline(1.0, color="0.5", linestyle=":", label="equal width")
+    ax.set_xscale("log"); ax.set_xlabel("half-width with fitted power over fixed power")
+    ax.set_yticks(range(len(CATS))); ax.set_yticklabels(CATS[::-1])
+    ax.set_ylim(-0.6, len(CATS) - 0.4 + 1.2)   # room above the top row for the legend
+    ps.legend(ax, "upper right")
+    ps.save(fig, os.path.join(HERE, "figs", "learned_power_fitted_over_fixed"))
+    plt.close(fig)
+    # 2. per category, the process at the category's median ratio of fitted over fixed power
     for c in CATS:
-        rr = sorted([(r["hw"]["learned"] / r["hw"]["suprio"], s, n, r) for s, n, r in rows if r["cat"] == c],
+        # among the category's processes with a Maitre term (a final-state gluon emitter) when there are any, so every
+        # target shows
+        dip = any("dipole" in r["hw"] for s, n, r in rows if r["cat"] == c)
+        rr = sorted([(r["hw"]["learned"] / r["hw"]["suprio"], s, n, r) for s, n, r in rows
+                     if r["cat"] == c and ("dipole" in r["hw"] or not dip)],
                     key=lambda t: t[0])
         if not rr:
             continue
@@ -89,7 +109,7 @@ def plot():
             for k, x in v.items():
                 _band(axs[i], xv, x, 12, color=col[k], **LS.get(k, {}), **({"label": NAMES[k]} if i == 2 else {}))
             a, b = axs[i].get_ylim()
-            axs[i].set_ylim(a, b + (3.4 if i == 2 else 0.05) * (b - a))   # six legend entries above the curves
+            axs[i].set_ylim(a, b + (2.4 if i == 2 else 0.05) * (b - a))   # up to six legend entries above the curves
             axs[i].set_xlabel(xl); axs[i].set_ylabel("median per bin of the shifted target")
             axs[i].margins(x=0.06)
         ps.process_label(axs[0], label(r["pdgs"]))
