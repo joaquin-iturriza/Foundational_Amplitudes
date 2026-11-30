@@ -407,20 +407,21 @@ def plot_zng():
     import plot_style as ps
     z = zng_cells(json.load(open(RAW)))
     tuned = json.load(open(os.path.join(HERE, "data", "ft_bcrit_ep50.json")))["cells"]
-    fig, axs = ps.figure(ncols=2, nrows=2)
+    fig, axs = ps.figure(ncols=1, nrows=3); axs = list(axs.flat) if hasattr(axs, "flat") else list(axs)
     cols = {42: ps.C.blue, 43: ps.C.vermillion, 44: ps.C.green}
-    panels = (("muon", "Muon", axs[0][0]), ("adam", "Adam", axs[0][1]), ("Fn", "fine-tuned", axs[1][0]))
+    panels = (("muon", "Muon optimiser", axs[0]), ("adam", "Adam optimiser", axs[1]), ("Fn", "fine-tuned from pretraining", axs[2]))
     for arm, name, ax in panels:
+        ax.set_title(name)
         for s in sorted(z[arm]):
             b = sorted(z[arm][s])
-            ax.plot(b, [z[arm][s][x] for x in b], "o-", color=cols[s], label=f"seed {s}, 2048-tuned")
+            ax.plot(b, [z[arm][s][x] for x in b], "o-", color=cols[s], label=f"seed {s}, tuned at $B=2048$")
         ax.plot([128, 2048], [tuned[f"{arm}|128"]["val_best"], tuned[f"{arm}|2048"]["val_best"]], "k*", ms=9, ls="none",
-                label="tuned per batch")
+                label="tuned at each $B$")
         ax.set_xscale("log", base=2); ax.set_yscale("log")
-        ax.set_xlabel("batch size")
+        ax.set_xlabel(r"batch size $B$")
         ax.set_ylabel(r"best MSE$(\log|\mathcal{M}|^2)$")
         ps.process_label(ax, r"$q\bar q\to Z+4g$")   # the arm is named by panel position in the caption
-    ps.legend_cell(axs[1][1], [ax for _, _, ax in panels])
+    ps.legend(axs[2], "lower right", fontsize=8)
     ps.save(fig, os.path.join(HERE, "figs", "pilot_zng"))
 
 
@@ -438,14 +439,14 @@ def plot_pre(three=False):
                                          default=None) for b in BATCHES} for s in ("42", "43", "44")} for L in TARGETS}
     else:
         S_by = {str(L): rd["pretrain"][str(L)]["S_by_seed"] for L in TARGETS}
-    fig, axs = ps.figure(ncols=2, nrows=2)
+    fig, axs = ps.figure(ncols=1, nrows=3); axs = list(axs.flat) if hasattr(axs, "flat") else list(axs)
     cols = {"42": ps.C.blue, "43": ps.C.vermillion, "44": ps.C.green}
-    panels = list(zip(TARGETS, (axs[0][0], axs[0][1], axs[1][0])))
+    panels = list(zip(TARGETS, (axs[0], axs[1], axs[2])))
     x = np.geomspace(BATCHES[0], BATCHES[-1], 100)
     for L, ax in panels:
         for s, S in S_by[str(L)].items():
             pts = [(int(b), v) for b, v in S.items() if v is not None]
-            ax.plot(*zip(*pts), "o", color=cols[s], label=f"best of 3 sets, seed {s}" if three else f"pilot, seed {s}")
+            ax.plot(*zip(*pts), "o", color=cols[s], label=f"seed {s} (best of 3 sets)" if three else f"seed {s} (set 1)")
             smin, bc = fit_bcrit(*zip(*pts))
             if three:   # the drawn fit is the read's
                 want = rd["pretrain3"]["/".join(map(str, BATCHES))][str(L)]["ratio_by_seed"][s] * scan[str(L)]["B_crit"]
@@ -453,15 +454,15 @@ def plot_pre(three=False):
             ax.plot(x, smin * (1 + bc / x), "-", color=cols[s])
         r = scan[str(L)]
         pts = [(b["B"], b["S"]) for b in r["batches"] if b.get("lr_edge") is False]
-        ax.plot(*zip(*pts), "k*", ms=9, label="tuned scan")
+        ax.plot(*zip(*pts), "k*", ms=9, label="tuned at each $B$ (scan)")
         ax.plot(x, r["S_min"] * (1 + r["B_crit"] / x), "k--")
         ax.plot([], [], "-", color=ps.C.grey, label=r"fit $S_{\min}(1+B_{\rm crit}/B)$")
         ax.set_xscale("log", base=2); ax.set_yscale("log")
         ax.set_xticks(BATCHES, [rf"$2^{{{int(np.log2(b))}}}$" for b in BATCHES])
         ax.xaxis.set_minor_formatter(__import__("matplotlib").ticker.NullFormatter())
         ax.set_xlabel(r"batch size $B$")
-        ax.set_ylabel(r"steps $S$ to $\mathcal{L}_{\rm val}$")
-    ps.legend_cell(axs[1][1], [panels[0][1]])
+        ax.set_ylabel(r"steps $S$ to $\mathcal{L}_{\rm val}\leq$" + f"{L:g}")
+    ps.legend(panels[0][1], "upper right", fontsize=8)
     ps.save(fig, os.path.join(HERE, "figs", "pilot_pre3" if three else "pilot_pre"))
 
 
