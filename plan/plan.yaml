@@ -66586,8 +66586,9 @@ entries:
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
-    '7': FA-ccin2p3-e28eb769 FA-ccin2p3-63ad32ea FA-ccin2p3-999d566c FA-ccin2p3-0fe85dad FA-ccin2p3-5829b6b1 FA-lxplus-4b81bdce
-      FA-ccin2p3-cffc0f52 FA-ccin2p3-76715aa8 FA-ccin2p3-856d30a1
+    '7': 'the Z+ng benchmark collect CPU job ccj_d1a149016660 (fine-tunes and joint scorers of the A7 parents; lxplus fine-tune
+      copied to CC); read at the next wake (step 8''s t tbar runs, ~0.5 h). Curve test read: A7 parents n<=2 sep 0.38, n<=3
+      0.25 pass; n<=1 0.98 fails (listed apart)'
     '6': 'site pick capacity for the cat_a7 parent: at 14:10 UTC 128G/4cpu fits nowhere now (CC has 76 GPUs that could hold
       it) and submit is refused; the A7 catalogue smoke passed (V3_SHORT_DONE, MaxRSS 84 GiB, 2h48); resubmit at the next
       wake (step 7''s runs, ~0.4 h) with SUBEPOCH_OK=1, --mem 128G, --time 06:00:00 (target 4.7 h recorded)'
