@@ -64713,8 +64713,8 @@ entries:
     state: working
     since: '2026-11-30T01:26:01.637000+00:00'
     state_at: '2026-11-30T01:26:01.637000+00:00'
-    context: 84323
-    context_at: '2026-11-30T01:28:57+00:00'
+    context: 199610
+    context_at: '2026-11-30T01:54:33+00:00'
   step_why:
     2:
       feeds: why the fine-tune loses its edge over scratch along training (the entry's question, D631)
