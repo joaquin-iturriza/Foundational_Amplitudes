@@ -66863,7 +66863,11 @@ entries:
     - ee->zz)
   decisions:
   - D628
-  next: null
+  next:
+    2: 'MK''s setup, CPU part (D657): settle-first checks recorded (finite part C_F(pi^2-8) on e+e- -> u u~, coupling orders,
+      tree vs loop inputs, sign), then scripts/job_ltu_ew_full.sh on CC: the electroweak one loops of e+e- -> u u~, d d~,
+      mu+ mu- over 25-1000 GeV (MK''s named extension) and the Born sidecars of the one-loop targets'' train pools (u u~ ->
+      d d~, u u~ -> Z Z, u u~ -> t t~)'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -67443,6 +67447,12 @@ entries:
       MSE pinned, 2a49f0126), sweep/sweep_config_ltu_*.yaml (30 configs), CC runs/tp3_ladder_r6/trial_0073 (copied), data/diagrams/ee_ZZ_ew_nlo.diagrams.json
       on CC and lxplus
     written: '2026-11-30T02:27:32+00:00'
+  step_why:
+    2:
+      feeds: 'D657: the V/B arm''s Born and the electroweak extension''s pools'
+      if:
+      - 'pools reproduce with sidecars: smoke and GPU batch can read them'
+      - 'a pool fails its pole check below some sqrt(s): the window where it passes, reported against MK''s text'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
