@@ -58027,7 +58027,7 @@ entries:
   asks: []
   owner:
     agent: af37b116024308a30
-    state: working
+    state: closed
     since: '2026-11-30T12:53:21+00:00'
     state_at: '2026-11-30T13:46:32.348000+00:00'
     context: 225255
@@ -58687,32 +58687,35 @@ entries:
     '4': ladder_data_check's Jean Zay correction of ee_bb_nlo (not before 2026-12-01)
     '7': a fresh owner
   handoff:
-    state: '2026-11-30 13:15. Collected: lxplus 359/359 -> delta_data/lxplus_ladder.npz, Jean Zay 412/415 -> delta_data/jeanzay_ladder.npz
-      (both gitignored, decoded from collect_delta B64). The 3 Jean Zay failures (FA-jeanzay-77f77d30, b0e534a5; E11140 acked)
-      were a shared-chunk race when jobs built the same train pool; fixed by datagen''s one-builder O_EXCL lock 39ef193b6
-      (+tests/test_shared_chunk_race.py; repo-reviewer''s FIX on the first try addressed). Drawing showed cells the 809 lists
-      missed: 131 8k cells (D=10^3.5 every probe, ud->ud 10^2.5/10^3) that rung_focus.overall ranks on, and 45 finale/synthetic/Sudakov-arm
-      cells; 117+12 have checkpoints. Addendum design PASSED (re-check): lists ladder_lxplus_8kd7.txt (17, copied to CC runs_from_lxplus
-      as pick allots CC: ladder_ccin2p3_from_lxplus_8kd7.txt, CC CPU job ccj_1279d357508f), ladder_jeanzay_8kd7_0{0,1,2}.txt
-      (106 incl. 3 reruns; need JZ checkout >= c1188cb4f, mechanical-worker a0c109d101c3b277d mid-way, CC bundle job ccj_656e7b63ad52),
-      ladder_jeanzay_bbnlo_2.txt (9, held with step 4). 14 rung-9 8k + 33 finale/synthetic cells have no checkpoint anywhere:
-      name them in captions with the 162. Figures: star_arms2_relm and relm_star_ddbar now two panels (soft/ISR/dead cone
-      | threshold/W pole/EW Sudakov), shared y, legends inside above the curves (b39c98239); star_arms_relm and star_arms2_relm
-      drawn with full data and looked at (fine) but captions not re-checked; rung_grid.grid gets clear_legends (21ff9f890)
-      so no legend covers a point (rung_focus_paper_relm looked at: clear). JZ: site pick reports Jean Zay DOWN (probe timeout/backoff)
-      while site run answers; JZ->lxplus site copy stalls (debris: partial runs_from_jeanzay/tp3_r{5,8,2}fte_* on lxplus,
-      to delete with delete_debris --manifest). A wake relm_8k_wake (detach sleep 2700) resumes the owner ~13:58.'
-    decisions: 'Joaquin''s: D627, D636, D655. Mine: datagen lock instead of the except-and-read fix (repo-reviewer: shared
-      tmp path, duplicate generation); star_arms2 split in two panels (one panel needed 7-8 decades of y for an 88%-wide legend);
-      clear_legends opens y on the legend side, cap 3 decades; the 17 lxplus cells evaluated on CC by CPU job (pick allots
-      CC, lxplus 0 slots fit; CC disk 5 GB free refused a 1 GB GPU batch under the 5 GB margin); eval_delta asserts a memmap
-      run never reads a D111-shifted pool (0926d25ba, repo-reviewer finding 6).'
-    ruled_out: JZ->lxplus site copy (stalls); evaluating the 131 not found (no checkpoint); CC GPU job for the 17 (disk margin)
-    running: CC CPU ccj_1279d357508f (Slurm 65227757); CC CPU bundle ccj_656e7b63ad52 (Slurm 65227368, mechanical-worker a0c109d101c3b277d
-      to resume); detach relm_8k_wake
-    files: datagen.py, tests/test_shared_chunk_race.py, tools/eval_delta.py, analysis/transfer/{star_arms,transfer_relmeasure,rung_grid}.py,
-      relmeasure_lists/ladder_*8kd7*.txt, ladder_jeanzay_bbnlo_2.txt, delta_data/{lxplus,jeanzay}_ladder.npz
-    written: '2026-11-30T12:11:32+00:00'
+    state: '2026-11-30 15:10. All evaluable 8k-addendum cells are in: CC CPU job 17/17 (the finale u ubar -> g g 10^3.5 trial
+      first failed because its checkpoint .pt.gz was missing from the CC copy; re-copied from lxplus, re-evaluated) -> delta_data/ccin2p3_8kd7.npz;
+      Jean Zay 106/106 as 12 CPU jobs (site pick never allots JZ: its probe now answers on retry after mechanical-worker af9a2b6fed3bd5e30''s
+      login_shell change in ~/.local/bin/site (backup scratchpad site.bak), then JZ is AVOID because setup --verify finds
+      8701 catalog_v4 pools not prebuilt) -> delta_data/jeanzay_8kd7.npz; relmeasure_cells.json rebuilt (4f752e948), done_when
+      check passes. Sent to the coordinator: star_arms_relm and star_arms2_relm (captions corrected to 10^4/5000 test events:
+      scratchpad trm5/cap_star_arms*_relm.txt) and finale_synth_paper_relm (caption trm5/cap_finale_synth_paper_relm.txt,
+      check_caption OK). Redrawn 15:08 and still to hand back: rung_focus_relm (looked at, legends clear; 10 panels now name
+      a lowest-mean-error pretraining against 3 before) and rung_focus_paper_relm (looked at: FIX NEEDED: rung_grid.grid put
+      the common legend (scratch, synthetic, every star arm, stopped at 8k) in the e+e- -> b bbar (1-loop) panel and clear_legends
+      opened its y to 1e-7 for data 1e-1..1e-4; Joaquin''s rule keeps y to the data: choose the common legend''s panel/corner
+      by the y extension clear_legends needs (make it return the decades added), not by the points covered before clearing).
+      Captions: build with scratchpad trm5/missing.py <script output> all|focus|paper (missing cells by reason: checkpoint
+      deleted per ladder_pruned.txt, no checkpoint anywhere, JZ ee_bb_nlo held, off 1.2x); outputs trm5/rf3.out, rfp3.out,
+      fs3.out; reading sentences from the printed ''rung_focus:'' / ''finale_synth:'' lines (a55b2225e, a8bb642f7). rung_focus
+      reading: the step adding the probe''s structure over the step below, geometric mean over D, 0.42 (e+e- -> d dbar) to
+      1.31 (nu nu), 9 of 12 below 1, most within the per-cell seed band 1.3-2.4x.'
+    decisions: 'Joaquin''s: D627, D636, D655. Mine: JZ evals as 12 CPU jobs, not 3 GPU jobs (pick cannot allot JZ: probe slow,
+      setup verify AVOID unrelated to evals; same eval code in fp32), reported to coordinator as a deviation; one arm set
+      across the deck (ca75ef7d3: synthetic purple dashed squares, finale named ''ladder steps 1-9 + every star arm'' in both
+      paper figures); finale figure stays the 8k grid at 10^3.5/10^4 by its design while rung_focus draws 32k there (said
+      in captions); reading prints added to rung_focus.py and finale_synth_scaling.py so sentence numbers come from committed
+      code.'
+    ruled_out: lxplus runs_from_jeanzay deletion through delete_debris (tool takes only runs/kit and squeue; 7 MB, not in
+      the way; finding recorded)
+    running: none (cancelled the duplicate JZ CPU job 1015123 that a second read resubmitted; no outputs written by it)
+    files: analysis/transfer/{rung_focus,finale_synth_scaling,rung_grid,star_arms,relm_delta}.py, analysis/transfer/delta_data/{ccin2p3_8kd7,jeanzay_8kd7}.npz,
+      analysis/transfer/relmeasure_cells.json, scratchpad trm5/
+    written: '2026-11-30T14:09:48+00:00'
   findings:
   - at: '2026-11-29T01:18:49+00:00'
     text: 'CC''s ee_bb_nlo test pool (datasets/ee_bb_nlo_25-1000GeV_test_amplitudes.npy) was rewritten on 2026-11-29 around
