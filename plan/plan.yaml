@@ -64379,10 +64379,10 @@ entries:
       - 'pid and qn level within spread on every axis: the QN-vs-pID verdict rests on catalog_case''s cells'
       - 'they differ: the prior result is restated in median |log| beside fig:pidqn'
   owner:
-    agent: ad692f60810bf9b94
-    state: closed
-    since: '2026-11-28T19:32:28+00:00'
-    state_at: '2026-11-28T19:32:28+00:00'
+    agent: aef51aa47d0dd71f1
+    state: working
+    since: '2026-11-30T01:55:16+00:00'
+    state_at: '2026-11-30T01:55:16+00:00'
   findings:
   - at: '2026-11-28T19:40:46+00:00'
     text: 'Encoding audit (analysis/qn_embedding/encoding_audit.py @be095ac4c, canonical encoding, 36 catalog_v4 species incl.
