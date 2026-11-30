@@ -71066,10 +71066,10 @@ entries:
       - 'copies on most classes: the copy reading for legs holds on the catalog model too'
       - 'does not: reported with step 3, the catalog model builds the extra leg itself'
   owner:
-    agent: ae5e05849a1d0dc17
-    state: closed
-    since: '2026-11-30T01:55:49+00:00'
-    state_at: '2026-11-30T02:01:17.844000+00:00'
+    agent: aa3698a4393699742
+    state: working
+    since: '2026-11-30T22:36:20+00:00'
+    state_at: '2026-11-30T22:36:20+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
