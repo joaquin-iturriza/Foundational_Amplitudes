@@ -57246,7 +57246,7 @@ entries:
   match: zz_meeting_plan_*
   evidence:
     runs: []
-    commit: 1002d62b5
+    commit: d2a36f255
     paths:
     - talks/progress_dec2026/main.tex
   dead_ends: []
