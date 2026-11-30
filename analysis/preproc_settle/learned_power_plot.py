@@ -6,7 +6,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
-NAMES = {"plain": "no preprocessing", "suprio": "R as in eq. 3,\nfixed power", "learned": "R as in eq. 3,\nfitted power"}
+NAMES = {"plain": "no preprocessing", "suprio": "$R$ as in eq. 3,\nfixed power", "learned": "$R$ as in eq. 3,\nfitted power"}
 CATS = ("massive line", "one in one out", "several lines", "all-gluon")
 SYM = {1: "d", 2: "u", 3: "s", 4: "c", 5: "b", 6: "t", 11: "e", 13: r"\mu", 15: r"\tau", 12: r"\nu_e", 14: r"\nu_\mu",
        16: r"\nu_\tau", 21: "g", 22: r"\gamma", 23: "Z", 24: "W", 25: "h"}
@@ -36,20 +36,30 @@ def plot():
     col = {"plain": ps.C.blue, "suprio": ps.C.green, "learned": ps.C.vermillion}
     ccol = dict(zip(CATS, (ps.C.blue, ps.C.orange, ps.C.green, ps.C.purple)))
     rows = [(s, n, r) for s, d in m["rows"].items() for n, r in d.items()]
-    # 1. half-widths, fitted against fixed power
-    fig, ax = ps.figure(1, 1)
-    for c in CATS:
-        for held, mk in ((False, "o"), (True, "^")):
-            rr = [r for s, n, r in rows if r["cat"] == c and (s != "train") == held]
-            if rr:
-                ax.scatter([r["hw"]["suprio"] for r in rr], [r["hw"]["learned"] for r in rr], s=12, marker=mk,
-                           color=ccol[c], label=f"{c}, {'held out' if held else 'training'}")
-    lo = min(min(r["hw"]["suprio"], r["hw"]["learned"]) for *_, r in rows)
-    hi = max(max(r["hw"]["suprio"], r["hw"]["learned"]) for *_, r in rows)
-    ax.plot([lo, hi], [lo, hi], color="k", lw=0.8, label="equal width")
-    ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlabel("half-width of the target, fixed power"); ax.set_ylabel("half-width of the target, fitted power")
-    ps.legend(ax, "upper left", fontsize=7)
+    # 1. per category (rows) each process's half-width over the one with no preprocessing (left) and fitted over fixed
+    # power (right); training processes on the row, held-out ones just under it
+    fig, axs = ps.figure(ncols=2)
+    rng = np.random.default_rng(0)
+    panels = ((axs[0], (("suprio", "plain", col["suprio"], NAMES["suprio"]), ("learned", "plain", col["learned"], NAMES["learned"])),
+               "half-width over the half-width\nwith no preprocessing"),
+              (axs[1], (("learned", "suprio", "k", None),), "half-width with fitted power\nover fixed power"))
+    for ax, pairs, xl in panels:
+        for i, c in enumerate(CATS):
+            for held, mk, dy in ((False, "o", 0.12), (True, "^", -0.12)):
+                rr = [r for s, n, r in rows if r["cat"] == c and (s != "train") == held]
+                for k, (num, den, cc, lab) in enumerate(pairs):
+                    q = [r["hw"][num] / r["hw"][den] for r in rr]
+                    if q:
+                        y = len(CATS) - 1 - i + dy + (0.06 * (k - 0.5) if len(pairs) > 1 else 0) + rng.uniform(-0.04, 0.04, len(q))
+                        ax.scatter(q, y, s=6, marker=mk, color=cc, alpha=0.5,
+                                   label=lab if (i, held) == (0, False) and lab else None)
+        ax.axvline(1.0, color="0.5", linestyle=":", label="equal width" if ax is axs[1] else NAMES["plain"])
+        ax.set_xscale("log"); ax.set_xlabel(xl)
+        ax.set_yticks(range(len(CATS))); ax.set_yticklabels(CATS[::-1])
+        ax.set_ylim(-0.6, len(CATS) - 0.4 + 1.2)   # room above the top row for the legend
+    for held, mk in ((False, "o"), (True, "^")):
+        axs[1].scatter([], [], marker=mk, color="k", s=6, label="held-out processes" if held else "training processes")
+    ps.legend(axs[0], "upper left"); ps.legend(axs[1], "upper left")
     ps.save(fig, os.path.join(HERE, "figs", "learned_power_widths"))
     plt.close(fig)
     # 2. per category, the process at the category's median ratio
@@ -63,7 +73,7 @@ def plot():
         v = {k: x - np.median(x) for k, x in v.items()}
         X = [(z[f"{s}|{n}|lymin"].astype(float), r"$\log_{10}y_{\min}$," "\n" r"$y_{\min}=\min_{i<j}2|p_i\cdot p_j|/\hat s$"),
              (0.5 * z[f"{s}|{n}|lnshat"].astype(float), r"$\ln\sqrt{\hat s}$," "\n" r"$\sqrt{\hat s}$ in GeV")]
-        fig, axs = ps.figure(1, 3)
+        fig, axs = ps.figure(ncols=1, nrows=3)   # never 3 across
         axs = np.ravel(axs)
         e = np.linspace(min(x.min() for x in v.values()), max(x.max() for x in v.values()), 61)
         for k, x in v.items():
@@ -78,7 +88,7 @@ def plot():
             axs[i].set_xlabel(xl); axs[i].set_ylabel("median per bin of the shifted target")
             axs[i].margins(x=0.06)
         ps.process_label(axs[0], label(r["pdgs"]))
-        ps.legend(axs[2], "upper right", fontsize=7.5)
+        ps.legend(axs[2], "upper right")
         ps.save(fig, os.path.join(HERE, "figs", "learned_power_" + c.replace(" ", "_").replace("-", "_")))
         plt.close(fig)
         print(c, s, n, "ratio fitted/fixed %.3f" % (r["hw"]["learned"] / r["hw"]["suprio"]), r["hw"])
