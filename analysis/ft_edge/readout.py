@@ -258,7 +258,7 @@ def fig_dsave(T, ps):
                                         ("mse", r"MSE$(\ln|\mathcal{M}|^2)$", "blue", "s")):
                     ax.plot(x, [byD[D]["ft"]["all"][m] / byD[D]["scr"]["all"][m] for D in x], marker=mk,
                             color=getattr(ps.C, col), label=lab)
-                ax.axhline(1, color="k", ls=":", label="equal error, ratio 1")
+                ax.axhline(1, color="k", ls=":", label="equal error of both arms")
                 S = np.array([band(D) for D in x])
                 ax.fill_between(x, 1 / S, S, color="0.85", lw=0, zorder=0, label="spread between seeds\nand between searches")
                 ax.set_yscale("log")   # before reading the limits: a linear autoscale can give lo <= 0
