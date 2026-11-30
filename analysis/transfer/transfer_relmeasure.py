@@ -83,7 +83,7 @@ RERUN = {}     # cell -> the retrained trial's record over the original trial's 
 def delta_of(key_base, rec, cell):
     """The test Delta of one run: the evaluation whose rebuilt MSE is nearest the recorded one, None (listed) when
     none exists or none is within TOL."""
-    cands = [k for k in DELTA if k == key_base or re.fullmatch(re.escape(key_base) + r"(_rerun)?(_tf32o(n|ff))?", k)]
+    cands = [k for k in DELTA if k == key_base or re.fullmatch(re.escape(key_base) + r"(_rerun\d*)?(_tf32o(n|ff))?", k)]
     if not cands:
         SKIPPED.append((cell, "no evaluation"))
         return None
@@ -300,8 +300,7 @@ def logaxes(ax, ylabel):
     ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(ylabel)
 
 
-fig, axes = ps.figure(ncols=2, nrows=2)
-for ax, group in zip(axes.flat, GROUPS):
+def draw_gain(ax, group):
     for p, col in zip(group, ps.CYCLE):
         D, G, lo, hi = [], [], [], []
         for k in KS:
@@ -313,6 +312,11 @@ for ax, group in zip(axes.flat, GROUPS):
         ax.errorbar(D, G, yerr=[lo, hi], fmt="o-", color=col, capsize=2, label=LAB[p])
     ax.axhline(1, color="0.5", ls=":", label="equal errors")
     logaxes(ax, r"$m_{\rm scratch}/m_{\rm fine\text{-}tune}$")
+
+
+fig, axes = ps.figure(ncols=2, nrows=2)
+for ax, group in zip(axes.flat, GROUPS):
+    draw_gain(ax, group)
 lims = [ax.get_ylim() for ax in axes.flat]
 for ax in axes.flat:   # one y-range on all four panels: gains read across groups, and none spans under a decade
     ax.set_ylim(min(l[0] for l in lims), max(l[1] for l in lims))
@@ -320,16 +324,32 @@ ps.layout(fig); ps.apply_headroom(fig)
 for ax in axes.flat:   # a fixed corner sat on the ee->WW curve at 10^1.5: the corner covering fewest points
     ps.legend_free(ax, ncol=2, fontsize=ps.LEGEND_MIN_PT)
 ps.save(fig, os.path.join(FIG, "relm_gain"))
+for i in range(0, len(GROUPS), 2):   # each row its own 1x2 figure, for slides (the 2x2 is unreadable at a third of a slide)
+    fig, axes = ps.figure(ncols=2)
+    for ax, group in zip(axes, GROUPS[i:i + 2]):
+        draw_gain(ax, group)
+        ax.set_ylim(min(l[0] for l in lims), max(l[1] for l in lims))
+    ps.layout(fig); ps.apply_headroom(fig)
+    for ax in axes:
+        ps.legend_free(ax, ncol=2, fontsize=ps.LEGEND_MIN_PT)
+    ps.save(fig, os.path.join(FIG, f"relm_gain_row{i // 2 + 1}"))
 
 for part, order in (("ee", GROUPS[0] + GROUPS[1]), ("qcd", GROUPS[2] + GROUPS[3])):
-    fig, axs = ps.figure(ncols=2, nrows=3)
-    for ax, p in zip(axs.flat, order):
+    def draw_loss(ax, p):
         for a, col, name in (("scratch", ps.C.blue, "from scratch"), ("fine-tune", ps.C.vermillion, "fine-tuned")):
             ax.plot(*curve(lambda k: m("transfer", p, a, k)), "o-", color=col, label=name)
         logaxes(ax, YLAB)
         ps.process_label(ax, LAB[p])
         ps.legend(ax, "lower left")
+    fig, axs = ps.figure(ncols=2, nrows=3)
+    for ax, p in zip(axs.flat, order):
+        draw_loss(ax, p)
     ps.save(fig, os.path.join(FIG, f"relm_loss_{part}"))
+    for i in range(0, len(order), 2):   # each row its own 1x2 figure, for slides (as relm_gain)
+        fig, axes = ps.figure(ncols=2)
+        for ax, p in zip(axes, order[i:i + 2]):
+            draw_loss(ax, p)
+        ps.save(fig, os.path.join(FIG, f"relm_loss_{part}_row{i // 2 + 1}"))
 
     fig, axs = ps.figure(ncols=2, nrows=3)
     bins = np.logspace(-7, 1, 49)
@@ -356,8 +376,7 @@ for part, order in (("ee", GROUPS[0] + GROUPS[1]), ("qcd", GROUPS[2] + GROUPS[3]
     ps.save(fig, os.path.join(FIG, f"relm_hist_{part}"))
 
 ARM_C = dict(zip(ARMS, [ps.CYCLE[i % len(ps.CYCLE)] for i in range(2, 8)]))
-fig, axs = ps.figure(ncols=2, nrows=3)
-for ax, (arm, (p, what)) in zip(axs.flat, ARMS.items()):
+def draw_star(ax, arm, p, what):
     ax.plot(*curve(lambda k: m("star", p, "scratch", k)), "o-", color="k", label="from scratch")
     ax.plot(*curve(lambda k: m("star", p, "step1", k)), "o-", color=ps.C.blue, label="ladder step 1")
     ax.plot(*curve(lambda k: m("star", p, arm, k)), "s--", color=ps.C.vermillion, label=f"+ {what}")   # baseline-plus-one-change label: the baseline is "ladder step 1"
@@ -367,7 +386,18 @@ for ax, (arm, (p, what)) in zip(axs.flat, ARMS.items()):
     logaxes(ax, YLAB)
     ps.process_label(ax, LAB[p])
     ps.legend(ax, "lower left")
+
+
+fig, axs = ps.figure(ncols=2, nrows=3)
+for ax, (arm, (p, what)) in zip(axs.flat, ARMS.items()):
+    draw_star(ax, arm, p, what)
 ps.save(fig, os.path.join(FIG, "relm_star"))
+_arms = list(ARMS.items())
+for i in range(0, len(_arms), 2):   # each row its own 1x2 figure, for slides (as relm_gain)
+    fig, axes = ps.figure(ncols=2)
+    for ax, (arm, (p, what)) in zip(axes, _arms[i:i + 2]):
+        draw_star(ax, arm, p, what)
+    ps.save(fig, os.path.join(FIG, f"relm_star_row{i // 2 + 1}"))
 
 fig, (ax, cell) = ps.figure(ncols=2)   # eight curves: the legend takes the second cell
 ax.plot(*curve(lambda k: m("star", "ee_ddbar", "scratch", k)), "o-", color="k", label="from scratch")
