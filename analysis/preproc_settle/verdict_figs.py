@@ -56,8 +56,9 @@ def main():
     reads = json.load(open(os.path.join(HERE, "data", "read.json")))["reads"]
     out = os.path.join(HERE, "figs")
     os.makedirs(out, exist_ok=True)
+    ps.PLOT_W_IN, ps.PLOT_H_IN = 4.2, 4.6   # tall plot box: the legend sits in the empty rows above the data
     for name, axes, lab in FIGS:
-        fig, (ax, cell) = ps.figure(ncols=2)
+        fig, ax = ps.figure()
         rows = [r for a in axes for r in reads if r["axis"] == a.split("|")[0] and a.partition("|")[2] in r["read"]]
         val = lambda r, a: (r["arms"].get(a) or [None])[0]   # noqa: E731
         arms = sorted({a for r in rows for a in r["arms"] if val(r, a)},   # best to worst: mean log over the reads
@@ -69,18 +70,21 @@ def main():
             for a in arms:
                 v, ok = r["arms"].get(a, [None, None])
                 if v is not None:
-                    ax.plot([v], [len(arms) - 1 - arms.index(a)], m, color=col, mfc=col if ok is not False else "none",
-                            label=row_name(r["axis"], r["read"]) if first else None)
+                    ax.plot([v], [len(arms) - 1 - arms.index(a)], m, color=col, mfc=col if ok is not False else "none")
+                    if first:   # legend handle always filled
+                        ax.plot([], [], m, color=col, label=row_name(r["axis"], r["read"]))
                     first = False
         if any(r["arms"].get(a, [None, None])[1] is False for r in rows for a in arms):
-            ax.plot([], [], "o", color=ps.C.grey, mfc="none", label="open: fails the validation-curve test")
+            ax.plot([], [], "o", color=ps.C.grey, mfc="none", label="open: fails curve test")
         ax.set_yticks(range(len(arms)))
         ax.set_yticklabels([ARMS[a] for a in arms][::-1])
         ax.set_xscale("log")
         ax.set_xlabel(r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
         if lab:
-            ps.process_label(ax, lab)
-        ps.legend_cell(cell, ax)
+            ps.process_label(ax, lab, loc="upper right")
+        nl = len(ax.get_legend_handles_labels()[1])
+        ax.set_ylim(-0.6, len(arms) - 0.4 + len(arms) * (0.042 * nl + 0.01) / (1 - 0.042 * nl - 0.01))   # empty rows above the data hold the legend, clear of every marker
+        ps.legend(ax, loc="upper left" if lab else "upper right")
         ps.save(fig, os.path.join(out, name))
 
 
