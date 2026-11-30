@@ -66868,6 +66868,13 @@ entries:
       tree vs loop inputs, sign), then scripts/job_ltu_ew_full.sh on CC: the electroweak one loops of e+e- -> u u~, d d~,
       mu+ mu- over 25-1000 GeV (MK''s named extension) and the Born sidecars of the one-loop targets'' train pools (u u~ ->
       d d~, u u~ -> Z Z, u u~ -> t t~)'
+    3: 'MK''s setup, GPU (D657): pretrainings T (rungs 1-8 + tree u u~ -> Z Z), T+L1 (+ one-loop e+e- -> u u~, u u~ -> Z Z),
+      T+L2 (+ one-loop e+e- -> u u~, u u~ -> d d~), same 64000 steps at hp73; per target (u u~ -> d d~ main, u u~ -> Z Z cross-check)
+      scratch on ln|V| with the sign head, scratch on V/B x exact Born, fine-tuned from T, fine-tuned from T+L; D = 10^2..10^4,
+      8-trial searches with the batch searched, three seeds; extensions u u~ -> t t~ one loop (T+L3 = T + one-loop e+e- ->
+      t t~, 362-1000) and electroweak e+e- -> d d~ one loop 25-1000 (T+L4 = T + EW e+e- -> u u~, mu+ mu-); read in median
+      |ln(pred/true)| with median |delta V/B| beside it. Smoke first (D395); the batch after Joaquin''s confirm (above 30
+      GPU-h).'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -67453,6 +67460,11 @@ entries:
       if:
       - 'pools reproduce with sidecars: smoke and GPU batch can read them'
       - 'a pool fails its pole check below some sqrt(s): the window where it passes, reported against MK''s text'
+    3:
+      feeds: 'D657/D628: whether loop information transfers (T+L against T), and whether pretraining beats the V/B baseline'
+      if:
+      - 'T+L beats T beyond seed spread and the parent-seed factor 1.4: some loop information transfers (MK)'
+      - 'T+L does not beat T: the network uses Born-like structure only; motivates specific loop pretraining (MK''s follow-up)'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
