@@ -64697,7 +64697,7 @@ entries:
   match: ftedge_*
   evidence:
     runs: []
-    commit: 9a139b430
+    commit: '542020745'
     paths:
     - analysis/ft_edge/cells.py
     - analysis/ft_edge/data/cells.json
