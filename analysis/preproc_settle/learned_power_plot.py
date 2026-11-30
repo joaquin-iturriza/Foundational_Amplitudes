@@ -44,8 +44,7 @@ def plot():
     # half-width with no preprocessing; training processes (circles) just above the row, held-out (triangles) below
     rng = np.random.default_rng(0)
     TT = {"train": "training", "held": "held out"}
-    LAB = {"emis": "eikonal and couplings removed", "hybrid": "mass dimension removed", "dipole": "Maitre",
-           "suprio": "$R$, fixed power", "learned": "$R$, fitted power"}   # one-line tick labels
+    LAB = {k: v.replace("\n", " ") for k, v in NAMES.items()}   # one-line labels, Joaquin's D663 names
     fig, axs = ps.figure(ncols=2, nrows=2, sharex=True, sharey=True)
     for ax, c in zip(axs.ravel(), CATS):
         for k, a in enumerate(OTHERS):
@@ -102,18 +101,19 @@ def plot():
         axs = np.ravel(axs)
         e = np.linspace(min(x.min() for x in v.values()), max(x.max() for x in v.values()), 61)
         for k, x in v.items():
-            axs[0].stairs(np.histogram(x, e)[0], e, color=col[k], **LS.get(k, {}))
+            axs[0].stairs(np.histogram(x, e)[0], e, color=col[k], label=LAB[k], **LS.get(k, {}))
         axs[0].set_yscale("log"); axs[0].set_xlabel("target, shifted so its\noverall median is 0")
         axs[0].set_ylabel("events")
         for i, (xv, xl) in enumerate(X, 1):
             for k, x in v.items():
-                _band(axs[i], xv, x, 12, color=col[k], **LS.get(k, {}), **({"label": NAMES[k]} if i == 2 else {}))
+                _band(axs[i], xv, x, 12, color=col[k], **LS.get(k, {}))
             a, b = axs[i].get_ylim()
-            axs[i].set_ylim(a, b + (2.4 if i == 2 else 0.05) * (b - a))   # up to six legend entries above the curves
+            axs[i].set_ylim(a, b + 0.05 * (b - a))
             axs[i].set_xlabel(xl); axs[i].set_ylabel("median per bin of the shifted target")
             axs[i].margins(x=0.06)
         ps.process_label(axs[0], label(r["pdgs"]))
-        ps.legend(axs[2], "upper right")
+        lo, hi = axs[0].get_ylim(); axs[0].set_ylim(lo, hi * 10 ** 1.5)   # decades above the histograms for the six-entry legend
+        ps.legend(axs[0], "upper left", fontsize=ps.LEGEND_MIN_PT)   # the histogram has the room; make_room grows its range
         ps.save(fig, os.path.join(HERE, "figs", "learned_power_" + c.replace(" ", "_").replace("-", "_")))
         plt.close(fig)
         print(c, s, n, "ratio fitted/fixed %.3f" % (r["hw"]["learned"] / r["hw"]["suprio"]), r["hw"], "w95", r.get("w95"))
