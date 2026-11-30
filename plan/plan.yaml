@@ -65247,10 +65247,6 @@ entries:
       of the full-batch searches re-run on today''s corrected pools (ftedge_s2r_{ft,scr}_ee_ttbar_nlo): python3 analysis/ft_edge/submit_step2.py
       --site ccin2p3 --targets ee_ttbar_nlo once both searches have their 8 trials; the searches'' bests themselves first
       read as the corrected-target fine-tune-against-scratch cell (step 1''s t t~ verdict was on the shifted pools)'
-    5: 'Step 5 (CPU, eval-only re-read, D631): every observed trial of the two stage-2 b b~ -> Z Z searches at D_train = 3162
-      (cells set s2srch, 14 trials) read in test and validation median |ln(|M|^2_pred/|M|^2_true)|: does the search''s pick
-      by val MSE (trial_1678 fine-tune, trial_1937 scratch) match the pick by the median, and does the median-picked fine-tune
-      keep the edge over the median-picked scratch'
     6: 'Step 5b (CPU, eval-only re-read, D631): the same question on the searches whose trials still hold their predictions:
       every observed trial of the two corrected t t~ one-loop full-batch searches (ftedge_s2r_*, 15 trials, cells set s2rsrch)
       and of the four batch-searched step-3 searches (ftedge_s3_*, 31 trials + the 3 of the edge wave, cells set s3), read
@@ -65307,14 +65303,6 @@ entries:
       - 'the re-run fine-tune best loses beyond the band 2.38: submit the 15 arms and read the trajectory as step 2''s design'
       - 'the re-run fine-tune is within or better: no loss point on this target; the arms still run for the decomposition,
         and step 1''s t t~ verdict goes to Joaquin as a question with the figure'
-    5:
-      feeds: whether the fine-tune's lost edge on b b~ -> Z Z is the selection objective's (val MSE carried by <=5 validation
-        events) rather than the fine-tune's
-      if:
-      - 'the median-picked fine-tune beats the median-picked scratch beyond the band: the edge is lost to the search''s objective;
-        the finding and a proposed rule change go to Joaquin'
-      - 'the median-picked fine-tune still loses: the search window holds no stable fine-tune at scratch''s lr; the fine-tune
-        at scratch''s HPs (step 2) stays the only one keeping it'
     6:
       feeds: whether the fine-tune's lost edge is the selection objective's (val MSE carried by a few validation events) rather
         than the fine-tune's
@@ -66829,7 +66817,6 @@ entries:
   step_waits:
     '4': detach ftedge_s2read2 (reread s2 incl. the 15 t t~ arms, trajectories)
     '3': drive.py sweeps ftedge_s3_{ft,scr}_{bbx_zz,ee_ttbar_nlo} (detach ftedge_s3)
-    '5': detach ftedge_s2srch (CC CPU reread of the 14 stage-2 search trials)
   targets:
   - batch: step2_smoke
     wall_h: 0.25
