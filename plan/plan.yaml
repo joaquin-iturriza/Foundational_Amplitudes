@@ -51278,6 +51278,65 @@ entries:
       as step 30''s writer. Searched docs/results.tex (E_meas, m2000, residual level, r_hat, gap r, process-alone, level_resid,
       logf_resid: none), plan llm_compare dead ends A-F and steps 28/31/32, site decisions (D566, D636): no prior residual-on-E_meas
       level.'
+  - at: '2026-11-30T01:45:14+00:00'
+    question: 'Step 34 (step 33''s gate-fail next attempt; Joaquin 2026-11-30 ''2. try once more.'' (D652) on whether to keep
+      the D566 level route; D566 ''predicting a single number for a new dataset that depends on how that data was sample ...
+      has to perform correctly in individual events regardless of that''): in part (c)''s setup, does the split level with
+      its log F term = E_meas[log F]_p + r_hat_p, where r_hat is step 33''s descriptor network on the gap r = m2000 - E_meas
+      with the final state''s kinematic descriptors (perevent_level.kin: log (sum of final masses + 10 GeV per cut leg)^2,
+      number of cut legs, number of neutrinos; attempt E''s kin map inputs) added to its inputs, learnt on the 1352 training
+      processes only, keep step 30''s level gain on the 43 new-family held-out processes against c_best, beyond the same-seed
+      spread, on every re-sampled subset, and in D636''s median |log(|M|^2_pred/|M|^2_true)|?'
+    prior: 'Step 33 (dead end, data/logf_resid.json, step33_read.json, step33_read_families.json @ede6dfdc0): the same residual
+      network without kin: gate failed, new-43 median bias^2 0.328 >= 0.314; cross-fit median |r - r_hat| 0.21 vs D1 1.03;
+      new-43 median |E_meas + r_hat - m2000| 0.44 (E_meas alone 0.37); per family multi-H 0.77, WWW 0.96, ZZZ 0.34, H+tau
+      0.18, gg->Wqq'' 0.68, gg->ttX 0.44. Step 32 (dead end): E_meas alone 0.494. Step 30 (data/step30_level_read.json @4f0a0efbb):
+      pool-mean level 0.178/0.127 (arm/retrain) vs c_best 0.314, LEVEL-ONLY. Step 28 (dead end): network on pool means of
+      log(|M|^2 F) directly 0.855. Attempt E (step 25, data/perevent_anchored_E.json @a1fbf982a): adding kin to the anchor
+      map''s inputs cut the anchor miss on the new 43 (q: 0.255 -> 0.159 sx, E: 0.117 -> 0.095 sx against the network without
+      kin) and was the one map kept (0.358 vs bar 0.369): kin carries what the descriptors miss about the new families'' kinematics.
+      Searched docs/results.tex (E_meas, m2000, r_hat, logf_resid, kin), plan llm_compare (steps 25-33, dead ends), site decisions
+      --project FA (D566, D636, D652): no prior residual network with kin.'
+    measure: 'analysis/llm_compare/logf_process.py resid --kin (branch logf_resid_kin @9430cbfc0, repo-reviewed and merged
+      before it runs; CC CPU job): r_hat as step 33 (perevent_level.mlp 2x64, inputs standardized, target standardized, seeds
+      0-29 averaged, fitted on all 1352 training processes, predicted for the 139 held out from their descriptors) with inputs
+      = perevent_level.process_features + perevent_level.kin; writes data/logf_resid_kin.json; then the unchanged read (logf_process.py
+      read --emeas data/logf_resid_kin.json --out data/step34_read.json, tags c_level_rk / c_level_retrain_rk) on the arm''s
+      and retrain''s held-out CSVs, families on step34_read.json, and on gate pass level_subsets.py --shift data/step34_read.json
+      --out data/step34_level_subsets.json. Training-only diagnostic: the content-signature GroupKFold(5) cross-fit median
+      |r - r_hat| against D1 (1.03) and step 33''s 0.21. GATE: new-43 median (level'''' - mean over the scored test events
+      of log(|M|^2 F))^2 < 0.314. Cost: one CC CPU job, target 1 h (step 33''s same pipeline; 1-seed local resid 36 s per
+      variant), --timeout 7200. No GPU.'
+    check: 'Existing data: with one network seed (tests/test_logf_process.py on the real logf_process.json, local), adding
+      kin moves the training cross-fit median |r - r_hat| from 0.245 to 0.216 and changes r_hat on dc_bbx_hhh, so the inputs
+      reach the prediction; the gate''s quantity moves one-for-one with r_hat (step 32''s shift of median 0.37 moved the gate
+      0.043 -> 0.494; step 33''s r_hat moved it 0.494 -> 0.328), and the level enters the model only as the standardization
+      mean (experiment.py prepd_means), so a held-out level shift moves every prediction by exactly that shift.'
+    fixed: 'Everything of step 33 but the residual network''s inputs: the arm (FA-lxplus-d4e83bb4, CC copy runs/llmcmp_c_level/arm_lxplus_trial_1860/trial_1860),
+      the retrain (FA-ccin2p3-72ade348), c_best (FA-ccin2p3-29ce8950), their held-out CSVs (first 10,000 test events per process),
+      the level file level_file_B_diag_s30_physsplit.json @10988b222, E_meas and m2000 of data/logf_process.json @cf50caebe,
+      network architecture and recipe, seeds, subsets of perevent_level.subsets(), 30 bootstrap resamples. No retraining.'
+    control: c_best (no level file, same HPs and seed) on the same events and subsets; step 33's residual network without
+      kin (0.328) as the one-change control; step 32's E_meas alone (0.494); step 30's pool-mean arm/retrain (the gain to
+      keep); the same-seed retrain for R_b.
+    seeds: Training seed 42 (unchanged runs); residual network seeds 0-29; E_meas MC seeds 0-9 (unchanged); bootstrap rng
+      0, 30 resamples.
+    outcome: 'Written before any number. GATE fail (new-43 median bias^2 of level'''' >= 0.314): no subsets or split read;
+      dead end, reported to Joaquin with D1, the cross-fit median |r - r_hat| (against step 33''s 0.21), the per-family median
+      |E_meas + r_hat - m2000| against step 33''s, and step 30''s unchanged held-out numbers; D652 was ''try once more'',
+      so the level route stops there and step 30''s result stands unless he asks again. Else step 33''s passed rule: b_a'''',
+      b_r'''' the new-43 median bias^2 of arm and retrain under pred'''', g'''' = sqrt(b_a'''' b_r''''), a_a'''', a_r''''
+      their new-43 median |log ratio|: YES if b_c/g'''' > R_b (1.40) AND a_a'''', a_r'''' both below c_best''s 0.659 AND for
+      both runs every subset''s level error is within 2 bootstrap sd of its all-events value or below c_best''s on that subset
+      AND the seed-to-seed sd of E_meas is below 0.03 nat for 90% of the 43: part (c)''s setup takes the process-alone level,
+      reported in Suprio''s layout (median |log ratio|, MSE beside). UNRESOLVED if 1 < b_c/g'''' <= R_b or one of a_a'''',
+      a_r'''' is not below 0.659: reported, a second same-seed retrain (16 GPU-h) or stopping goes to Joaquin. NO if b_c/g''''
+      <= 1: reported with per-family gaps. Every branch reports held-out pooled RMSE and median |log ratio| per set and family
+      against c_best and the LLM.'
+    sources: '0.314 <- measured: c_best new-43 median bias^2 (step30_level_subsets_plain.json c_best all bias2 0.3145); 0.659
+      <- measured: c_best new-43 median |log ratio| (step30_level_read.json, D636''s measure); 1.40 <- measured: R_b, rerun_spread_c_level.json
+      new median_bias2_ratio 1.398; 2 bootstrap sd <- measured, level_subsets.py; 0.03 nat MC sd <- measured (step 32''s design
+      source); a level from the process alone <- D566; one more attempt <- D652'
   targets:
   - batch: gen_smoke
     wall_h: 0.5
