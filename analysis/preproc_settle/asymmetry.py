@@ -190,9 +190,11 @@ def plot():
         for t, v in s.items():
             ax.plot(v["skew"], len(rows) - 1 - i, ls="none", marker="o", ms=4, color=col[t])
     ax.axvline(0, color=ps.C.grey, lw=0.6)
-    ax.set_yticks(range(len(rows))); ax.set_yticklabels([r[0] for r in rows][::-1])
+    ax.set_yticks(range(len(rows))); ax.set_yticklabels([r[0] for r in rows][::-1], fontsize=ps.LEGEND_MIN_PT)   # 11 rows in one panel
+    ax.set_xlim(-0.5, 1.0)   # the legend sits right of every point but all-gluon's
+    ax.set_ylim(-0.6, len(rows) - 0.4)
     ax.set_xlabel(r"robust skew $(q_{84}+q_{16}-2q_{50})/(q_{84}-q_{16})$")
-    ps.legend(ax, "lower right", handles=[Line2D([], [], color=col[t], ls="none", marker="o", label=TN[t])
+    ps.legend(ax, "upper right", handles=[Line2D([], [], color=col[t], ls="none", marker="o", label=TN[t])
                                           for t in ("plain", "hybrid", "dipole", "vob")], fontsize=ps.LEGEND_MIN_PT)
     ps.save(fig, os.path.join(HERE, "figs", "asymmetry"))
     plt.close(fig)
