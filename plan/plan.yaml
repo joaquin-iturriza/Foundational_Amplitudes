@@ -58826,9 +58826,6 @@ entries:
     6: 'A7 catalog wave (revision 11b): on smoke_cat_a7''s pass (FA-ccin2p3-c472cb16) the catalog parent cat_a7, then on its
       end its KIT fine-tunes pre_catft_A7 (u ubar g, u ubar g g) and H5 runs pre_h5ft/h5scr_a7_d1000/_d10000; read under the
       win rule (phase space fine-tuned, catalog H2, H2.5, H5)'
-    7: 'A7 Z+ng wave (revision 11b): on smoke_zng3_A7''s pass (FA-ccin2p3-f48e7f41) the parents pre_zng{1,2,3}_A7 and controls
-      pre_zngscr{1,2,3}_A7_d*, with smoke_zngft3_A7 and the scorer smoke from its model; then the fine-tunes pre_zngft{k}_A7_d*
-      and each parent''s joint scorer; read per n zero-shot (raw and affine-mapped) and fine-tuned'
     8: 'A2 wave (revision 11c, design PASSED 12:13; antenna_all merged c561d70dc, sites synced at 149ae51b0): smokes smoke_cat_a2
       (CC, --mem 128G), smoke_tt_A2, smoke_ttloop_A2 once CC /sps/lpnhe has room past the site gate''s 5 GB margin; on their
       pass the 12 runs (cat_a2; pre_tt_A2 and pre_ttloop_scr_A2_d* at once; pre_ttloop_ft_A2_* on pre_tt_A2''s end; pre_catft_A2
@@ -59087,12 +59084,6 @@ entries:
       - 'A7 best or level on these reads: counted toward the design YES'
       - 'A7 loses a read at the working point: the conditional 8-trial search of that cell, best against best, within the
         ~41 GPU-h left; still loses: not feasible with one target'
-    7:
-      feeds: 'which target preprocessing to adopt (D624/D625): legs axis for A7'
-      if:
-      - 'A7 best or level on the Z+ng reads: counted toward the design YES'
-      - 'A7 loses a read at the working point: the conditional 8-trial search of the n<=3 cell (~10 GPU-h), best against best;
-        still loses: not feasible with one target'
     8:
       feeds: 'D624: which target is adopted (A2''s rows on catalogue H2/H2.5/H5, KIT fine-tuned and t tbar, and on the colourless
         classes)'
@@ -66619,9 +66610,6 @@ entries:
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
-    '7': 'the Z+ng benchmark collect CPU job ccj_d1a149016660 (fine-tunes and joint scorers of the A7 parents; lxplus fine-tune
-      copied to CC); read at the next wake (step 8''s t tbar runs, ~0.5 h). Curve test read: A7 parents n<=2 sep 0.38, n<=3
-      0.25 pass; n<=1 0.98 fails (listed apart)'
     '6': 'site pick capacity for the cat_a7 parent: at 14:10 UTC 128G/4cpu fits nowhere now (CC has 76 GPUs that could hold
       it) and submit is refused; the A7 catalogue smoke passed (V3_SHORT_DONE, MaxRSS 84 GiB, 2h48); resubmit at the next
       wake (step 7''s runs, ~0.4 h) with SUBEPOCH_OK=1, --mem 128G, --time 06:00:00 (target 4.7 h recorded)'
