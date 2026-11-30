@@ -58542,6 +58542,16 @@ entries:
       step 4 dropped. Also: CC''s ee_dd_ew_nlo val/test pools were rewritten 2026-11-28 22:49 UTC (md5 differs from lxplus''s
       2026-10-04 copies, on which the star-arm sweeps trained); a re-run or re-evaluation of an ee_dd_ew_nlo cell on CC reads
       other |M|^2.'
+  - at: '2026-11-30T10:44:49+00:00'
+    text: '2026-11-30: Jean Zay checkout brought from 8fb002e to trunk ded2bfd8ad. site sync stalls on every upload to Jean
+      Zay (push and bundle, also at 25 commits per chunk: ''server not responding'' / ''remote end hung up''), while small
+      commands answer in 4 s. Route used: git bundle made on CC (139 MB, refs/ccorch/trunk ^8fb002e; then a 91 kB one for
+      the rest), site copy CC -> Jean Zay (the relay path with Jean Zay''s MSS clamp, works), fetched into refs/ccorch/trunk
+      on Jean Zay, then the checkout fast-forwarded with site sync''s own steps (untracked files in the way set aside as .pre_sync.<ts>:
+      analysis/divergences/l2_fair_{conf,starv}_summary.json). Tool gap for a mechanical-worker: site sync to Jean Zay needs
+      this relay bundle route as its fallback. Also: eval_delta at 5ec370585 scores each run on its training-time target;
+      the lxplus ee_bb_nlo trial tp3_finfte_ee_bb_nlo_d6 trial_0026 rebuilds val 5.710e-5 against 5.736e-5 recorded (0.996x)
+      with the shift added back; CC''s tp3_scr_ee_bb_nlo_d6 trial_0030 0.0016041 against 0.0016040 before the correction.'
   checked_before: 84e810794
   history:
   - at: '2026-11-30T09:20:05+00:00'
