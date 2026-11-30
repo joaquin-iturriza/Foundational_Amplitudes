@@ -66531,6 +66531,20 @@ entries:
       against 0.099 and flat over the 86 steps (the steps go into the NLL''s sigma), recovering at 1e4 (850 steps, mu-MSE
       0.032 / 0.072): the tree parent''s function is a poor start for the V/B target and 86 steps at 0.1 of the parent''s
       lr do not move mu; not a code defect.'
+  - at: '2026-11-30T12:42:30+00:00'
+    text: '2026-11-30T14:45: (1) Step 9 done: verdict_figs.py one panel per read in the standard box @0db63cbbb (9 figures:
+      KIT split per process, H5 zero-shot alone; captions scratchpad verdict_captions2.txt, check_caption OK); repo reviewer
+      a135739f89682b608 PASS, watermark advanced to 0db63cbbb and branch tip 02676a823; antenna_all merged c561d70dc, post-merge
+      target_hists fallback dropped 149ae51b0, CC and lxplus synced. send_check missed merge-only blobs: fixed e8af847a1 (mechanical-worker).
+      (2) Step 2 data savings (data_savings.py @cd0176b54 -> data/data_savings.json; kit_ladder1e6_zoom_cc_first1e5.json):
+      bulk-core median |ln ratio| on bulk_test''s first 1e5 at D_train 1e4/1e5/1e6: u ubar g plain 3.20e-3/1.91e-3/1.48e-3,
+      emission 2.01e-2/7.55e-3/4.24e-3, Suprio 3.92e-3/2.81e-3/2.32e-3, dipole 5.68e-3/2.08e-3/2.97e-3, dipoles+emission 5.94e-3/5.42e-3/2.79e-3:
+      no target reaches plain''s 1e5 value 1.91e-3 within 1e6; u ubar g g plain 1.66e-2/8.19e-3/2.61e-3, emission 0.158/4.17e-2/1.52e-2,
+      Suprio 1.47e-2/2.78e-3/1.97e-3, dipole 3.60e-2/6.49e-3/5.30e-3, dipoles+emission 3.42e-2/1.01e-2/6.65e-3: plain''s 1e5
+      value 8.19e-3 reached by Suprio at ~2.2e4, dipole at ~7.3e4, dipoles+emission at ~3.2e5, emission never. First/last-half
+      check of the 1e4/1e5 cells: max/min 1.00-1.09, all within 1.23. Curve test of the 1e6 runs running (kit_curves runs
+      -> kit_curves_pre_1e6.json). (3) A2 smokes refused by the site disk gate (CC /sps/lpnhe 4.3-5 GB free, 5 GB margin);
+      preds-debris dry run on CC running.'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
