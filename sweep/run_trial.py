@@ -154,13 +154,16 @@ def _failure_penalty(sampler, cfg):
 
 def steps_to_target(result, target):
     """The first step at which a run's validation curve (result val_curve: val_loss_no_reg, one entry every
-    validate_every steps, the first at step validate_every) is at or below target, linear between the two validations
+    validate_every steps, the first at step validate_every, and one at the last step; val_steps their steps) is at or below target, linear between the two validations
     around the crossing; None when it never gets there (critical_batch step 2: McCandlish et al.'s steps to a loss)."""
     v, n = result["val_curve"], int(result["validate_every"])
+    st = result.get("val_steps") or [n * (i + 1) for i in range(len(v))]   # val_steps: the last step is off-cadence
     for i, x in enumerate(v):
         if x <= target:
             # the crossing validation's own step when there is no finite validation before it
-            return float(n * (i + 1)) if i == 0 or not math.isfinite(v[i - 1]) else n * (i + (v[i - 1] - target) / (v[i - 1] - x))
+            if i == 0 or not math.isfinite(v[i - 1]):
+                return float(st[i])
+            return st[i - 1] + (st[i] - st[i - 1]) * (v[i - 1] - target) / (v[i - 1] - x)
     return None
 
 

@@ -58,6 +58,8 @@ for d in sorted(glob.glob("runs/kit/kit_A*")):
         m = re.search(r"Val loss \(combined\): \S+ \| val_loss_no_reg: (\S+)", l)
         if m:
             vs.append((len(vs) + 1) * every); vv.append(float(m.group(1)))
+    it = (yaml.safe_load(open(d + "/config.yaml")).get("training") or {}).get("iterations")
+    vs = [min(s, it) for s in vs] if it else vs   # the counted multi-dataset steps: the last validation is the last step
     z = np.load(d + "/train_steps.npz")
     st, lo = z["step"], z["loss"]
     tr, prev = [], 0

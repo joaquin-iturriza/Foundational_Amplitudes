@@ -1006,6 +1006,7 @@ class BaseExperiment:
         self.train_grad_norm, self.train_loss_no_reg, self.train_mse = [], [], []
         self._step_log = []
         self.val_loss_no_reg, self.val_mse = [], []
+        self.val_steps = []                        # the step of each validation entry (the last step is off-cadence)
         self.val_loss_no_reg_all = []              # monitor processes (experiment._monitor_names)
         self._smallest_all = float("inf")
         self.proc_val_losses        = {}   # populated by AmplitudeExperiment._validate
@@ -1349,7 +1350,8 @@ class BaseExperiment:
             result = {"val_loss": float(best_loss), "traintime_hours": dt / 3600.0,
                       "best_step": int(smallest_val_loss_step) + 1,
                       "validate_every": int(self.cfg.training.validate_every_n_steps),
-                      "val_curve": [float(x) for x in self.val_loss_no_reg]}
+                      "val_curve": [float(x) for x in self.val_loss_no_reg],
+                      "val_steps": [int(x) for x in self.val_steps]}
             if getattr(self, "moment_fill", None) is not None:
                 result["moment_fill"] = dict(self.moment_fill)
             if getattr(self, "val_loss_step0", None) is not None:
@@ -1376,7 +1378,7 @@ class BaseExperiment:
         self.ema.to(self.device)
 
     # the curves a validation appends to, restored by _validate_start
-    _START_CURVES = ("val_loss", "val_loss_no_reg", "val_mse", "val_loss_no_reg_all",
+    _START_CURVES = ("val_loss", "val_loss_no_reg", "val_mse", "val_loss_no_reg_all", "val_steps",
                      "train_eval_loss_no_reg", "train_eval_mse", "val_total")
     _START_PER_PROCESS = ("proc_val_losses", "proc_val_losses_no_reg")
 
@@ -2335,6 +2337,11 @@ class BaseExperiment:
             for key, values in log_dict.items():
                 log_mlflow(f"train.{key}", values, step=step)
 
+    def _records_val(self, step):
+        """A validation at `step` enters the curves on the cadence and on the last step, so the last-step selection in
+        train() compares this validation, not the previous one (step -1 is _validate_start's)."""
+        return (step + 1) % self.cfg.training.validate_every_n_steps == 0 or (step + 1) == self.cfg.training.iterations
+
     def _validate(self, step):
         start_time_validate = time.time()
         losses = []
@@ -2364,7 +2371,8 @@ class BaseExperiment:
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
 
-        if ((step + 1) % self.cfg.training.validate_every_n_steps == 0):
+        if self._records_val(step):
+            self.val_steps.append(step + 1)
             self.val_loss.append(val_loss)
             if losses_no_reg:
                 self.val_loss_no_reg.append(np.mean(losses_no_reg))
@@ -2393,8 +2401,7 @@ class BaseExperiment:
         the live weights' per-batch loss. Single-dataset path only (the multi-process _validate override does not call
         it). Scores train_eval_loader, i.e. the train subsample (evaluation.train_subsample), not the whole training split.
         Stored in self.train_eval_loss_no_reg / train_eval_mse and the result JSON."""
-        if not self.cfg.training.get("track_train_eval", False) \
-                or (step + 1) % self.cfg.training.validate_every_n_steps != 0:
+        if not self.cfg.training.get("track_train_eval", False) or not self._records_val(step):
             return
         loader = getattr(self, "train_eval_loader", None)
         if loader is None:
