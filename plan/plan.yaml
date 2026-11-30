@@ -58758,6 +58758,17 @@ entries:
       tp3_r8fte_uubar_Zggg_d6; 7.0 MB, du read today). tools/delete_debris.py cannot take them: its listed class accepts only
       runs/kit/<run> and needs squeue (lxplus is HTCondor). Not in the way (7 MB on EOS); left in place, gap for a mechanical-worker:
       extend delete_debris listed to runs_from_<site>/ and condor_q.'
+  - at: '2026-11-30T13:23:33+00:00'
+    text: '2026-11-30 14:20: site pick never allots Jean Zay for the 8k addendum. (1) Its probe went over ssh stdin, which
+      stalls to Jean Zay; mechanical-worker af9a2b6fed3bd5e30 routed login_shell sites through site run''s chunked path (~/.local/bin/site
+      run_ssh_input; backup scratchpad site.bak): first try still >120 s, the retry answers. (2) It then reports Jean Zay
+      AVOID: ''setup incomplete: catalog_v4_train.yaml: 1153 processes, 8701 pools not prebuilt'' (sites/setup.sh --verify
+      at trunk 31475f37ca), a project-wide setup gap unrelated to eval jobs. Routed around as the 17 lxplus cells were: the
+      106 trials (ladder_jeanzay_8kd7_0{0,1,2}.txt) as 12 Jean Zay CPU jobs (site run --job, prepost, eval_delta in fp32,
+      out $SCRATCH/zz_delta_relm8k, ~9 trials each, limit 2 h), ccj_fb2ec1cd1c66 ccj_55332081b6a1 ccj_7e74c6c38268 ccj_b675eca3b4c4
+      ccj_c9aa6282ae03 ccj_a1e6bb0ea76d ccj_e138a20eeafa ccj_59960bb0bcce ccj_effa44882953 ccj_a20b9cf60a50 ccj_4abadeaaa690
+      ccj_2315de7dbaf1; their exact commands in /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/trm5/jzcmds.txt
+      (one per line, re-run to read).'
   checked_before: 84e810794
   history:
   - at: '2026-11-30T09:20:05+00:00'
