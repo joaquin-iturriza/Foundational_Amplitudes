@@ -63062,13 +63062,8 @@ entries:
       FA-ccin2p3-9292cd75 FA-ccin2p3-6a8e95fd FA-ccin2p3-04c04aea (catalog parents: their KIT fine-tunes pre_catft_<arm> on
       RUN_DONE; A5a''s sent FA-ccin2p3-7d2de414 6af282ff); Z+ng ft/controls: 4 on lxplus FA-lxplus-f2556b29 c06bded5 d3a73414
       be85bfbe, 104 on CC by the feeder zng_ft_feeder2 (ids in its scratch list, recorded on the entry by launch.py)'
-    '4': FA-lxplus-6a214a18 FA-ccin2p3-1e86b8c2 FA-ccin2p3-26687655 FA-ccin2p3-343fbdda FA-ccin2p3-34ae810e FA-ccin2p3-38e81fb3
-      FA-ccin2p3-3af31f60 FA-ccin2p3-43e6f4fb FA-ccin2p3-4aea9f71 FA-ccin2p3-4f188cef FA-ccin2p3-6ad10d87 FA-ccin2p3-6bf927ab
-      FA-ccin2p3-75f1c034 FA-ccin2p3-78d62f88 FA-ccin2p3-7c462627 FA-ccin2p3-80afa67b FA-ccin2p3-8dc90447 FA-ccin2p3-8f1e7d79
-      FA-ccin2p3-933fc17f FA-ccin2p3-9b92e4eb FA-ccin2p3-c6ee4bd7 FA-ccin2p3-cea319f0 FA-ccin2p3-e018630c FA-ccin2p3-e257779a
-      FA-ccin2p3-e38d4c58 FA-ccin2p3-e66d6b55 FA-ccin2p3-e68e40b4 FA-ccin2p3-e8e48926 FA-ccin2p3-e90a5f79 FA-ccin2p3-e9d9b14a
-      FA-ccin2p3-eb8d41c7 FA-ccin2p3-f9a00bc1 (t tbar one-loop fine-tunes and controls, launch.py @3721f75a8; then read with
-      kit_curves/kit_zoom)
+    '4': 'pre_reads (detached: kit_curves collect -> analysis/preproc_settle/data/kit_curves_pre.json, kit_zoom collect of
+      the 32 t tbar one-loop runs -> ttloop_zoom.json); then read them'
     '5': FA-lxplus-17b76b81 FA-ccin2p3-21731ca3 FA-ccin2p3-93464d44 FA-ccin2p3-a5a3aad2 FA-ccin2p3-0585e165 FA-ccin2p3-3edc84a8
       FA-ccin2p3-ea0cf94c FA-ccin2p3-b7af57b6 FA-ccin2p3-6681c74d FA-ccin2p3-9eb91821 FA-ccin2p3-85926e8e FA-ccin2p3-ebe93bb2
       FA-ccin2p3-eb2a77eb FA-ccin2p3-6ada314a FA-ccin2p3-e967f076 FA-ccin2p3-0481ed4f FA-ccin2p3-18878edf FA-ccin2p3-1374c941
