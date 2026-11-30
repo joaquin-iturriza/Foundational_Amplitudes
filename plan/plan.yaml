@@ -58281,6 +58281,12 @@ entries:
     units: null
     start: '2026-11-29T01:06:32+00:00'
     at: '2026-11-29T01:06:32+00:00'
+  - batch: step1_reruns
+    wall_h: 0.5
+    jobs: 9
+    units: null
+    start: '2026-11-30T02:14:58+00:00'
+    at: '2026-11-30T02:14:58+00:00'
   step_waits:
     '3': the critical_batch entry's finalized protocol, which lifts the D623 GPU hold
   handoff:
