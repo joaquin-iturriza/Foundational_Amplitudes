@@ -249,6 +249,9 @@ def committed(script, blob):
     """True when `script` is in git and some commit holds it at exactly `blob` (the content that drew the figure).
     shortcut: only the top-level script is checked, not the repo modules it imports (plot_style, helpers); hash
     those too if an uncommitted helper ever draws a sent figure."""
+    if script and not os.path.isfile(script) and "/Foundational_Amplitudes/" in script:
+        # drawn on a site (the checkouts of sites/sites.yaml all end in Foundational_Amplitudes): the same file here
+        script = os.path.join(ROOT, script.split("/Foundational_Amplitudes/", 1)[1])
     if not blob or not os.path.isfile(script):
         return False
     d = os.path.dirname(script)
