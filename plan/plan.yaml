@@ -51728,7 +51728,7 @@ entries:
       it is'
   owner:
     agent: a5ba353786b0cf99d
-    state: working
+    state: closed
     since: '2026-11-25T13:58:11.325000+00:00'
     state_at: '2026-11-30T01:12:22.417000+00:00'
     context: 231504
@@ -52381,36 +52381,37 @@ entries:
       main left it to the owner, tell missed on hand-backs). Median seconds per wake 224 (DeepSeek), 167 (Qwen); our tokens
       on these 100 wakes 42.2M.'
   handoff:
-    state: 'Token-share answer done: par:labllm3 + fig:labllm3 committed ad9405eab (src tools/token_share.py @7ddc8128c, verify_claims
-      0 problems): over 2026-11-09..23, 4953M tokens ($2028), owners 55.8%, main 29.3%, reviewers 5.3% (10.0% of $); routed
-      kinds save up to 1.39% under D555 (logs up to 1.23%, fixes 0.17%, lookups 0). D551 trial (design passed 940251cb8 after
-      two FIX rounds): replay of 100 main-session routing wakes and 159 design-review rounds (two arms) to deepseek-v4-flash
-      and qwen3.8-27b, graded against the Opus actions/verdicts with Wilson baselines (do-nothing 71/100, always-FIX 89/159).
-      First launch lost data (another owner''s git stash -u at 01:06 UTC; 6 concurrent calls timed out); data now in ~/.local/share/fa_labllm/wake_trial
-      (review answers recovered: 105 good, Qwen 97, DeepSeek 8; wake answers 18). Relaunched resuming at 3 concurrent calls:
-      detach wake_replay2 (step 5, target 12 h) and review_replay2 (step 6, target 40 h); read with lab_wake_trial.py report
-      --json and reviews-report (split agreement by full design read vs slice, read every FIX missed and every miss on active
-      wakes by hand). Step 7: commit tools/lab_wake_trial.py (uncommitted: DATA dir outside checkout, timeout 1200 s) when
-      repo-reviewer ad976c1837d8c4c7d (holds the lock, asked to include it) passes. Step 3: plan done once the notes-editor
-      backlog passes (now includes par:labllm3).'
-    decisions: 'Joaquin''s: D541 (routes), D545 (cheap check), D551 (find larger shares; owner-reread question dropped, withdrawn),
-      D555 (owner reads the log only where the checked reading leaves the cause open). Mine: token unit input+output+cache
-      read+cache write, deduplicated message ids, merged records of one message (the trial''s unit); window 2026-11-09..23
-      (before the route); per-activity attribution by the message''s tool calls (a message''s cost is its context, so a share
-      counts steps in that context); trial candidates = main routing wakes and design reviews (the shares separable from a
-      big context); wake key grades whether an agent was messaged, not which (owner lookup untested, to test before any route);
-      review unit = one round; outcome bars only the trivial baselines'' Wilson upper bounds (no number of mine); concurrency
-      3 calls (D531 is about WSL memory, not a call limit; 6 overloaded the server); 10% redo share and 38.2k triage check
-      are assumptions.'
-    ruled_out: 6 concurrent lab calls (219 timeouts at 600 s); writing trial outputs inside the checkout (git stash -u by
-      other agents unlinks them); a wait-for-server loop in a detached job; the /openai/v1 endpoint (passthrough disabled,
-      use /api/chat/completions); numeric outcome bars without a source
-    running: detach wake_replay2 (lab_wake_trial.py run --models deepseek,qwen; 12 h target), detach review_replay2 (reviews-run
-      qwen; reviews-run deepseek; 40 h target), both from the working-tree tool
-    files: tools/token_share.py, tools/lab_wake_trial.py (uncommitted change), analysis/lab_llm_trial/token_share.json, analysis/lab_llm_trial/figs/token_share.png,
-      analysis/lab_llm_trial/figs/token_activity.png, ~/.local/share/fa_labllm/wake_trial/{wakes,reviews,wake_answers,review_answers}.jsonl,
-      docs/results.tex par:labllm3
-    written: '2026-11-25T12:09:10+00:00'
+    state: 'D551 trial (design passed 940251cb8). Wake-dispatch half DONE: tools/lab_wake_trial.py report @549e1b8c8 on all
+      100 wakes: correct on all five fields DeepSeek 2/100 (Wilson 0.006-0.07), Qwen 0/100, against do-nothing 71/100 (upper
+      0.79): NO, no lab dispatcher; without the prompt-primed plan field 37 and 21 against 72, still NO; misses/extras by
+      field in the 2026-11-27T17:30 finding; figure analysis/lab_llm_trial/figs/wake_dispatch.png (report --fig @549e1b8c8,
+      caption checked OK, sent via main session). Design-review half: 630/636 answers (Qwen 157/158, DeepSeek 157/158 of 159
+      per arm: design only / reviewer''s material); last 6 by detach review_replay6 (target 1 h). Next owner: when it ends,
+      step 6: python3 tools/lab_wake_trial.py reviews-report (on trunk; reads ~/.local/share/fa_labllm/wake_trial), agreement
+      per model and arm against always-FIX 89/159 (Wilson upper 0.635), split full design read vs sed/grep slice, every FIX
+      missed (lab PASS on an Opus FIX) read by hand; then add a review panel/figure in the same style (report --fig is the
+      pattern: wake_fig in tools/lab_wake_trial.py) and a one-line JSON summary in reviews_report for % claim lines; step
+      8: par:labllm4 in docs/results.tex after fig:labllm3 for both halves with % src/% claim, then notes-editor; step 3:
+      plan done. Step 7: labwake 089b53ffb (429/500 retry, Retry-After capped 600 s) passed by repo-reviewer a301e680efb448582
+      on its branch, but the git verify guard refuses the merge until a trunk backlog covers it (watermark b86547067f): ask
+      the next repo-reviewer to include ''git log -p trunk..labwake'', then merge and remove worktrees/wt-labwake with scripts/remove_worktree.sh
+      after review_replay6 ends (the replays run from it).'
+    decisions: 'Joaquin''s: D541, D545, D551, D555 (as before). Mine: replays run from worktrees/wt-labwake so the shared
+      checkout stays clean while the retry change awaits review (reason: uncommitted code there blocks every agent''s site
+      sync); bounded retry of 429/500/502/503, 10 tries, Retry-After capped at 600 s (reason: lab outages wrote ERROR rows
+      and skipped most of each pass); back to the design''s 2 concurrent calls (3 gave 429s); resume passes until every instance
+      is answered rather than reading a subset (scope); the plan-field sensitivity (grading without plan verbs) reported beside
+      the design''s grading, never instead of it (reason: the prompt''s example verbs prime the field; the design''s verdict
+      is the record); wake result written up together with the review half in one paragraph, the wake figure sent at once
+      (D602).'
+    ruled_out: 6 or 3 concurrent lab calls (timeouts, 429); trial data inside the checkout (git stash -u by other agents);
+      an open-ended wait-for-server loop; the /openai/v1 endpoint; numeric bars without a source; merging labwake on a branch-only
+      review (guard refuses; never routed around); reading either replay on a partial subset
+    running: detach review_replay6 (lab_wake_trial.py reviews-run --models qwen,deepseek from worktrees/wt-labwake, the last
+      6 review answers, target 1 h)
+    files: tools/lab_wake_trial.py (trunk @549e1b8c8; labwake 089b53ffb adds the retry), worktrees/wt-labwake, ~/.local/share/fa_labllm/wake_trial/{wakes,reviews,wake_answers,review_answers}.jsonl,
+      analysis/lab_llm_trial/figs/wake_dispatch.{png,pdf,legend.txt}, docs/results.tex par:labllm1-3
+    written: '2026-11-30T01:14:05+00:00'
   targets:
   - batch: labllm_rerun
     wall_h: 2.5
