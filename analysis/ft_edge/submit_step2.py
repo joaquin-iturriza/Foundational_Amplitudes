@@ -107,6 +107,9 @@ def main():
     done = []
     for j in jobs(a.smoke, a.targets):
         tag = f"{j['target']} {j['arm']} {j['seed']}"
+        # t t~ one loop: the parent (dsave_parent_treesin_r4), the re-run searches' runs and the corrected one-loop pools
+        # are on CC (Jean Zay's one-loop pools still carry the mass-scheme shift, unshift_pools)
+        assert j["target"] not in RERUN or a.site == "ccin2p3", f"{tag}: runs on ccin2p3 only"
         if a.only and not re.search(a.only, tag):
             continue
         assert set(j["hp"]) <= set(SHARED) | {"training.lr", "fine_tune.lr_scale", "fine_tune.layer_decay",
