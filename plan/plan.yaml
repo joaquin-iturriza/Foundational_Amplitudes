@@ -58785,12 +58785,10 @@ entries:
       - 'the test''s last runs submitted: merge'
       - 'a reader breaks on the extra point: fix it in the same change'
   owner:
-    agent: a9318ec039d56e407
-    state: closed
-    since: '2026-11-30T09:53:02.831000+00:00'
-    state_at: '2026-11-30T10:19:14.015000+00:00'
-    context: 239677
-    context_at: '2026-11-30T10:20:57+00:00'
+    agent: a5e8119bfcc0b1af2
+    state: working
+    since: '2026-11-30T10:26:32+00:00'
+    state_at: '2026-11-30T10:26:32+00:00'
   designs:
   - at: '2026-11-28T19:58:30+00:00'
     question: 'Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625):
