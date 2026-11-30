@@ -57233,17 +57233,20 @@ entries:
   decisions:
   - D622
   - D644
-  next: 'Joaquin''s answers of 2026-11-28 are recorded as decisions covering the entries that carry them; each owner folds
-    its answer into its own steps: loop_transfer_uudd D639 (target one-loop u u~ -> d d~ with its box; pretraining arms the
-    electroweak one loops with a vertex on each side, e+e- -> d d~ and e+e- -> Z Z; cost per point not a criterion: its step
-    1 still says ''held by Joaquin''s answer on which loop'', now answered); catalog_case D640 (Daniel''s catalogue in catalog_v4''s
-    conventions, massless b, regenerated or its b processes dropped; step 1 carries it); extrap_explain D641 (copy test on
-    the existing one-seed arms first, seeds decided after); draft_rewrite D642 (formulas in |M|^2 in his sections; no draft
-    figure redrawn, new figures shown to him first: withdraws the ''no MSE in draft figures'' part of the step this entry
-    added); preproc_settle D643 (the notes'' Fig. 19 is the zero-shot MSE per held-out process of two short pretrainings,
-    GeV against dimensionless target: the layout of its zero-shot figure); the one-loop mass-scheme shift dropped from every
-    pool under D111 (ladder_data_check steps 2-5). On the date below: check each entry''s steps carry its answer, then close
-    meeting_plan with its hand-off.'
+  next:
+    1: 'Joaquin''s answers of 2026-11-28 are recorded as decisions covering the entries that carry them; each owner folds
+      its answer into its own steps: loop_transfer_uudd D639 (target one-loop u u~ -> d d~ with its box; pretraining arms
+      the electroweak one loops with a vertex on each side, e+e- -> d d~ and e+e- -> Z Z; cost per point not a criterion:
+      its step 1 still says ''held by Joaquin''s answer on which loop'', now answered); catalog_case D640 (Daniel''s catalogue
+      in catalog_v4''s conventions, massless b, regenerated or its b processes dropped; step 1 carries it); extrap_explain
+      D641 (copy test on the existing one-seed arms first, seeds decided after); draft_rewrite D642 (formulas in |M|^2 in
+      his sections; no draft figure redrawn, new figures shown to him first: withdraws the ''no MSE in draft figures'' part
+      of the step this entry added); preproc_settle D643 (the notes'' Fig. 19 is the zero-shot MSE per held-out process of
+      two short pretrainings, GeV against dimensionless target: the layout of its zero-shot figure); the one-loop mass-scheme
+      shift dropped from every pool under D111 (ladder_data_check steps 2-5). On the date below: check each entry''s steps
+      carry its answer, then close meeting_plan with its hand-off.'
+    2: 'Weekly-style deck (weekly-deck skill) of the existing plots answering each point of the 2026-11-27 meeting notes;
+      kept current: each new result added, a superseding plot replaces the old'
   done_when: null
   notes_ref: null
   match: zz_meeting_plan_*
@@ -57313,6 +57316,11 @@ entries:
       if:
       - 'every entry carries its answer: meeting_plan closed with its hand-off'
       - 'an entry still carries a stale step: its owner is told the decision that replaces it, then close'
+    2:
+      feeds: what we have on each meeting point, shown in one deck
+      if:
+      - 'every point has a plot: deck sent, kept current'
+      - 'a point has no plot yet: it goes in Open ends and its slide is added when its result comes'
   step_waits:
     '1': 2026-12-02 (check that each entry carries its answer, then close)
 - id: ladder_data_check
