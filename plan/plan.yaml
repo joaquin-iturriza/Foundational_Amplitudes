@@ -58590,9 +58590,9 @@ entries:
   - D624
   - D650
   next:
-    2: Rerun the three 9e5 KIT u ubar g ladder runs whose kit_predict rebuild refused (A1 FA-lxplus-4f45a078, A4 -a226d0ba,
-      L1 -0c368f81; atomic sidecar fix ca5ec33a8) with --suffix _r2 where site pick allots, once Joaquin answers the 9e5-vs-1e6
-      top rung question; then the data-savings read
+    2: 'KIT data ladder top rung at 1e6 (revision 11a: all of bulk_train, validation bulk_test''s last 1e5, KIT_VALTEST):
+      14 runs pre_<arm>_n1000000 where site pick allots, then the data-savings read on bulk_test''s first 1e5 (kit_zoom collect
+      --bulk-first 100000) with the first-half/last-half check'
     4: 'L-GATr-slim Z+ng: read the slim n<=3 parent FA-lxplus-e27bd191 (--time 30 h) with its curves and joint scorer, then
       its n=4 fine-tunes pre_slimft3_A0_d1000/_d10000 (launch.py --wave ft --only pre_slimft3), then slim at the winner (design
       20f)'
@@ -58771,8 +58771,8 @@ entries:
     2:
       feeds: 'which target preprocessing to adopt (D624/D625): data savings'
       if:
-      - '9e5 kept: rerun at 9e5, read the ladder 1e4, 1e5, 9e5'
-      - '1e6 with validation from bulk_test: relaunch the ladder''s top rung at 1e6 under a design revision'
+      - '1e6 runs clean: data-savings read per arm, the training size reaching A0''s 1e5 bulk measure'
+      - 'first-half/last-half 1e5 reads differ beyond 1.23: the validation split named as a departure beside the read'
     4:
       feeds: 'storyline 3a: does the adopted target''s gain hold on a second network'
       if:
@@ -65014,7 +65014,6 @@ entries:
       lr do not move mu; not a code defect.'
   step_waits:
     '5': merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) after the test's last runs, step 2's 9e5 KIT reruns
-    '2': the open question asked 2026-11-30T03:39 on the KIT ladder's top rung (9e5 or 1e6)
   handoff:
     state: 'Closed near the context limit 2026-11-30 ~12:50 CET. Step 1 done: all 20 A4/A6 _r3 reruns read (fix works on all
       12 Z+ng cells; H5 level; KIT catft read in catft_zoom_cc.json); win rule applied (read.py @159d9129b -> read.json),
