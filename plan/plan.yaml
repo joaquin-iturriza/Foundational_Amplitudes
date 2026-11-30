@@ -57252,8 +57252,9 @@ entries:
   match: zz_meeting_plan_*
   evidence:
     runs: []
-    commit: null
-    paths: []
+    commit: 7883b70e6
+    paths:
+    - talks/progress_dec2026/main.tex
   dead_ends: []
   asks:
   - ask: 'Scope: (1) your notes'' Fig. 19 (eikonal rescaling for zero-shot): in the 2026-11-10 draft Fig. 19 is quantum numbers
