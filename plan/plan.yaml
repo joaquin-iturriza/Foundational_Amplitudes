@@ -63386,6 +63386,8 @@ entries:
       FA-ccin2p3-efdb9da9'
     '4': 'the same reads as step 1: detached pre_collect1, pre_curves2, zs_l3s44b and the 8 fine-tunes FA-ccin2p3-b39ebf75
       FA-ccin2p3-efdb9da9'
+    '11': a read-only investigation helper of the owner (Explore agent, launched 2026-11-30T04:20) on the A4/A6 fine-tune
+      mu defect
   handoff:
     state: 'Closed at the context limit (2026-11-30 03:40 CET) with event E10924 left open for the next owner: 130 recorded
       runs ended clean (steps 1, 3, 4, 5, 9), including the last two catalog parents L3 FA-ccin2p3-6a8e95fd and the A1 seed-44
