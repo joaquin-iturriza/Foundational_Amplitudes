@@ -66524,6 +66524,18 @@ entries:
     sources: 1.51 bar <- the measured Z+ng three-seed spread (analysis/finetune_mechanism/data/d539s.json, 0.00779/0.00517);
       8 trials <- D633; ~41 GPU-h left <- D648 as counted in revision 11a; 2.3x within-Adam spread <- analysis/zng_uq/data/d507_search_v2.json
       (D507/D514)
+    passed_at: '2026-11-30T16:50:32+00:00'
+    reviewer: 'Revision 11e fixes all 7 points of the 16:50 FIX. A7 is searched alone first (8 trials, waves [3,3,2], template
+      coupled space minus the Muon/WSD knobs under Suprio''s Adam+plateau protocol). NO is read against the A0/A1 working
+      points (a search only improves them); a YES triggers their searches as a budget question. Check 2: d507_search_v2.json
+      Adam b128 best val MSE over 16 trials 0.0256-0.0587 (2.3x, recomputed), above the 1.51 bar but below the 3.07x/3.8x
+      gaps; expected NO is stated. Check 3: 1.51 = zng_1e5 three-seed 0.00779/0.00517 (d539s.json), one seed per D645. Config
+      diff vs the parent''s config.yaml listed (seed 43->42, warm_start_idx, 4 searched keys). Disk 70 MB per trial, <1 GB
+      total vs 13 GB free (owner''s du/df on CC, not re-read). Time: 5.4 h per 2e5 steps from A7''s own parent log; cost ~16
+      GPU-h expected, 43 bound, about the ~41 left of D648. Smoke: sweep_config_pre_zng3hpo_A7_smoke50.yaml @44d849962 differs
+      from the search only in steps/validation cadence/trials/time. Its launch.py smoke_zngft3hpo_A7 recipe is not in launch.py
+      yet and must be written before the smoke. Searched: Z+ng, zng3hpo, pre_zng3, cbs_pilot, critical batch, Adam, protocol,
+      tp_zng_d1e4_adam, D484/D498/D507/D514/D649/D662.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
