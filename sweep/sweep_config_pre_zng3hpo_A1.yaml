@@ -1,0 +1,53 @@
+# preproc_settle step 11 (revision 11a NO-at-the-working-point branch): 8-trial single-fidelity DyHPO search of the
+# Z+ng joint n<=3 parent of arm A1 under Suprio's protocol (the cell's working point: Adam, batch 1024, plateau
+# decay, early stopping, <= 2e5 steps), everything else as the parent pre_zng3_A1 (its config.yaml is the base).
+cluster:
+  scheduler: slurm
+  auto_submit: false
+  request_gpus: 1
+  mem: 32G   # the parent's job_kit.sh 32G (3 x 5e5 events in memory, float64)
+  cpus_per_task: 4
+  time: "07:00:00"   # need <= 5.2 h: the slowest n<=3 parent (pre_zng3_A1, sacct 05:09:50 for 2e5 steps), plus start-up
+paths: null
+sweep_name: pre_zng3hpo_A1
+base_config: ${PROJECT_DIR}/runs/kit/kit_A_uq_zg_me2_n500000_t200000_pre_zng3_A1_seed43
+n_trials: 8
+dyhpo:
+  surrogate: gp
+  n_candidates: 2000
+  objective_scale: auto
+  seed: 42
+  n_startup: 3
+  total_budget: 10000
+  waves: [3, 3, 2]
+fidelity_schedule:
+  t_steps: [200000]
+fixed_params:
+  data.source: recipes
+  data.processes_file: ${PROJECT_DIR}/runs/kit/recipes/kit_A_uq_zg_me2_n500000_t200000_pre_zng3_A1_seed43.yaml
+  data.train_subsample: 'null'
+  data.eval_subsample: 'null'
+  data.memmap: 'false'
+  training.dtype: float64
+  training.heterosc_select: mu_mse
+  evaluation.train_subsample: 2000
+  seed: 42
+  plot: 'true'
+  warm_start_idx: 'null'
+  fine_tune.pretrained_path: 'null'
+  training.optimizer: Adam
+  training.weight_decay: 0
+  training.scheduler: ReduceLROnPlateau
+  training.reduceplateau_factor: 0.3
+  training.reduceplateau_patience: 10
+  training.validate_frac: 0
+  training.validate_every_n_steps: 1000
+  training.es_patience: 20000
+  training.batchsize: 1024
+range_extension:
+  enabled: false
+search_space:
+- {name: training.lr, type: float_log, low: 3.333e-04, high: 3.0e-03}   # HPO rule 2: +-1/2 decade around 1e-3 (Suprio's lr; lr_c(t=2e5) = 9.9e-4)
+- {name: training.regularization_lambda, type: float_log, low: 1.0e-10, high: 1.0e-06}
+- {name: ema, type: categorical, choices: ["false", "true"]}
+- {name: training.ema_decay, type: float_uniform, low: 0.9, high: 0.999}
