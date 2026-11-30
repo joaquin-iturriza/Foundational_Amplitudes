@@ -65990,7 +65990,7 @@ entries:
       - 'does not: reported with step 3, the catalog model builds the extra leg itself'
   owner:
     agent: ae5e05849a1d0dc17
-    state: working
+    state: closed
     since: '2026-11-30T01:55:49+00:00'
     state_at: '2026-11-30T02:01:17.844000+00:00'
   designs:
@@ -66543,30 +66543,29 @@ entries:
     start: '2026-11-29T14:17:51+00:00'
     at: '2026-11-29T14:17:51+00:00'
   handoff:
-    state: 'Step 1 (copy test, CPU, design passed 2026-11-28) is READ: collect FA-ccin2p3-6c67b9f0 (after the catalog_v4 pairs
-      reruns 9e6d450f/89be56a6/b718ae13 with the N@H fix 65beaef9e), copy_test.py @ fc807babf, numbers in analysis/extrap_explain/data/copy_test.json
-      and the 2026-11-29 step-1 finding; figures analysis/extrap_explain/figs/copy_shape_errors and copy_kin_<N>_at_<H> (captions
-      passed check_caption, sent in the hand-back). Result handed to the main session for Joaquin. NEXT: (a) the step-1 write-up
-      in docs/results.tex (% src/% claim from copy_test.json; must say the catalog_v4 parents were scored on the shifted one-loop
-      target (c0+delta) x Born they learned; single seed; median and variance verdicts disagree on no-diagrams ttH; the no-top
-      arm''s C is no copy since its neighbour was never trained), then the notes-editor; (b) step 3 is unblocked: the CPU
-      path reproduces the stored GPU reads (t equal, rms q <= 2.4e-4 on every stored probe), so design the extra-leg nearest-neighbour/copy
-      read (Z+ng, W+ng, H H and t t~ H families) with zero_shot_parent --layer-means and copy_collect, design-reviewer, then
-      submit. Step 2 waits on qn_embedding''s 4a setups; step 4 held by D623.'
-    decisions: 'Joaquin''s: D632 (the question), D623 (no GPU before critical_batch''s protocol), D613/D614/D636 (median |log
-      ratio| first, kinematic distributions). Coordinator''s: score each parent on the target it trained on, no data cut.
-      Mine: the N@H read of a neighbour with a default-sampling share uses N''s entry without f_default/default_source (the
-      relabelled pool is stored under N''s catalog_v4 pool name; a mixture would put 25% of N''s own events into it); collect
-      rebuilds load-time mixture pools of own reads from the same recipe and the parent''s data seed, checked against the
-      read''s labels (< 1e-3); the shape figure shows median |log ratio - median| (CLAUDE.md''s measure) above the design''s
-      variances; the neighbour''s reweighted truth is drawn in the histogram panel only (its empty bins have no ratio); plus
-      the earlier ones (reshift per pool by dates, copy index C, gate, single seed, n_train 0, CPU eval batch 256).'
-    ruled_out: 'As before. Also: the first catalog_v4 N@H reads (7c32cd8d, 5ae8666c, 644ac781) are invalid (mixture with N''s
-      own events); never reuse them.'
-    running: none
-    files: analysis/extrap_explain/{copy_collect,copy_test,neighbour_pools}.py, scripts/job_extrap_copy.sh, analysis/extrap_explain/data/copy_test.json,
-      analysis/extrap_explain/figs/copy_*
-    written: '2026-11-29T17:14:26+00:00'
+    state: 'Step 1 written up: sec:extrap-copy in docs/results.tex (median verdicts C_med with the variance C beside; source
+      copy_test.py @9c8baa13d; rewrite in trunk via 3aaa2d63b, sources at d3c072a55). The notes-editor a56793c7185082d80 blocked
+      the first version (variance-only verdict); fixed, and its re-check was requested and is pending: on PASS, plan done
+      for step 1 is not yet due (entry open). Step 3 (extra legs) design PASSED 2026-11-30 (design-reviewer a3d061cd7dc3df2fc);
+      code committed 9c8baa13d (neighbour_pools.py build_legs/legs, copy_collect.py legs_recipes/collect_legs, legs_test.py,
+      job_extrap_copy.sh stages legs_smoke/legs_pools/legs_dc <arm> probes|parents|atmap/legs_v4/legs_collect). NEXT: site
+      sync ccin2p3 FA; submit the smoke (site submit ccin2p3 FA scripts/job_extrap_copy.sh --item extrap_explain -- legs_smoke),
+      read SMOKE_TIME, fetch its LEGS json (legs_test.py fetch <run>) and run legs_test.py on it as the end-to-end check;
+      then plan target and submit the 17-job batch as the design''s ''fixed'' layout (only the 4 atmap jobs afterok legs_pools;
+      collect afterok all 16). CC SCRATCH /sps/lpnhe was 99% full (9.5 GB free) on 2026-11-30: check df before. Step 5 (catalog_v4
+      copy for legs) waits on step 3''s read; step 2 waits on qn_embedding''s 4a; step 4 (reverse threshold direction, GPU)
+      is unblocked by D649 but not designed.'
+    decisions: 'Joaquin''s: D632 (the question), D623 met by D649, D641 (one seed first), D613/D614/D636 (median |log ratio|
+      first). Mine: verdicts in the median C_med with its own median gate (CLAUDE.md''s measure; the design''s variance C
+      beside) - requested by the notes-editor and repo-reviewer; step 3''s copy reference is the parent''s target at the Catani-Seymour-mapped
+      event, built as the parent''s val pool replaced row for row (design reviewer: plain log|M|^2 would carry logF offsets
+      ~1.4 in variance); refused probes listed apart, never cut; catalog_v4 copy for legs deferred to step 5; plus step 1''s
+      earlier ones in the previous hand-off.'
+    ruled_out: As before; also plain log|M|^2 comparison against the stored factorised t3 for the legs copy (wrong space).
+    running: none (smoke not yet submitted)
+    files: analysis/extrap_explain/{copy_test,copy_collect,neighbour_pools,legs_test}.py, scripts/job_extrap_copy.sh, analysis/extrap_explain/data/copy_test.json,
+      analysis/extrap_explain/figs/copy_*, docs/results.tex sec:extrap-copy
+    written: '2026-11-30T02:40:10+00:00'
   findings:
   - at: '2026-11-28T20:36:53+00:00'
     text: 'Smoke FA-ccin2p3-41e98a01 failed in neighbour_pools.py: the Daniel-catalog standalone dc_gg_ttxh_standalone had
