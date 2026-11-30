@@ -58801,9 +58801,6 @@ entries:
   - D624
   - D650
   next:
-    2: 'KIT data ladder top rung at 1e6 (revision 11a: all of bulk_train, validation bulk_test''s last 1e5, KIT_VALTEST):
-      14 runs pre_<arm>_n1000000 where site pick allots, then the data-savings read on bulk_test''s first 1e5 (kit_zoom collect
-      --bulk-first 100000) with the first-half/last-half check'
     4: 'L-GATr-slim Z+ng: read the slim n<=3 parent FA-lxplus-e27bd191 (--time 30 h) with its curves and joint scorer, then
       its n=4 fine-tunes pre_slimft3_A0_d1000/_d10000 (launch.py --wave ft --only pre_slimft3), then slim at the winner (design
       20f)'
@@ -59043,11 +59040,6 @@ entries:
     blocks_steps: &id004
     - 4
   step_why:
-    2:
-      feeds: 'which target preprocessing to adopt (D624/D625): data savings'
-      if:
-      - '1e6 runs clean: data-savings read per arm, the training size reaching A0''s 1e5 bulk measure'
-      - 'first-half/last-half 1e5 reads differ beyond 1.23: the validation split named as a departure beside the read'
     4:
       feeds: 'storyline 3a: does the adopted target''s gain hold on a second network'
       if:
@@ -66529,8 +66521,6 @@ entries:
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
-    '2': FA-ccin2p3-99cb4bad FA-ccin2p3-f10604bd FA-ccin2p3-e2d2dc1a FA-ccin2p3-008077a0 FA-ccin2p3-ac533025 FA-ccin2p3-8519a4b9
-      FA-ccin2p3-34f4beb9 FA-ccin2p3-e691955d FA-ccin2p3-53e99b97 FA-ccin2p3-01b20e76
     '6': FA-ccin2p3-c472cb16
     '7': FA-ccin2p3-ef90b1c5 FA-ccin2p3-919fbc07 FA-ccin2p3-137692d6
   handoff:
