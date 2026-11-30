@@ -125,8 +125,22 @@ def s2r():
                    site="ccin2p3", recorded={"val_mse_std": v["val_loss"]})
 
 
+def s2srch():
+    """every observed trial of the two stage-2 b b~ -> Z Z searches at D = 3162: is the search's pick (lowest val MSE)
+    the trial with the lowest median |ln|? (step 2's read: the fine-tune best by val MSE is 10x worse in the median
+    than the fine-tune at scratch's HPs)"""
+    for init in ("ft", "scr"):
+        name = f"dsave_s2_{init}_bbx_zz_d7_t8500"
+        tr = json.load(open(os.path.join(A, "..", "sweeps_local", name, "driver_state.json")))["trials"]
+        for v in (tr.values() if isinstance(tr, dict) else tr):
+            if v.get("status") == "observed" and v.get("val_loss") is not None:
+                yield dict(set="s2srch", target="bbx_zz", D=3162.0, arm=f"{init}_t{v['hp_idx']}", seed=42,
+                           run_dir=f"runs/{name}/trial_{v['hp_idx']:04d}", site="ccin2p3",
+                           recorded={"val_mse_std": v["val_loss"]})
+
+
 if __name__ == "__main__":
-    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s2r())
+    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s2r()) + list(s2srch())
     json.dump(rows, open(os.path.join(HERE, "data", "cells.json"), "w"), indent=0)
     from collections import Counter
     print(len(rows), Counter((r["set"], r["site"]) for r in rows))

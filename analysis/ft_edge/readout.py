@@ -175,7 +175,7 @@ def summary(T):
     return out
 
 
-SETS = ("dsave", "restart", "zng4g", "nullp", "s2", "s2r")
+SETS = ("dsave", "restart", "zng4g", "nullp", "s2", "s2r", "s2srch")
 TRAJ = os.path.join(DATA, "step2_traj.json")
 
 
