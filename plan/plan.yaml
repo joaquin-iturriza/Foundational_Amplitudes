@@ -57319,8 +57319,7 @@ entries:
       - 'a point has no plot yet: it goes in Open ends and its slide is added when its result comes'
   step_waits:
     '1': 2026-12-02 (check that each entry carries its answer, then close)
-    '2': new results relayed by the main session before the 2026-12-02 meeting (preproc_settle scores, ft_edge step 2, loop_transfer_uudd,
-      catalog_case, qn_embedding ablation, ladder_data_check)
+    '2': the transfer_relmeasure owner's redrawn scaling figures in the median measure, one per slide
   handoff:
     state: 'Deck talks/progress_dec2026/main.tex (last commit 2b39521fd, 34 slides, builds 0 errors/0 Overfull) is the NOTES-figure
       version that Joaquin rejected 2026-11-30 (''I honestly have no idea how you think you can give me something like this'').
