@@ -58393,6 +58393,68 @@ entries:
       109, relm_ccin2p3 349, the reruns 9; searched rung_focus, finale_synth, relmeasure, delta_ladder, median |ln in results.tex,
       the entry, decisions D42/D434/D613/D614/D627/D636); budget (23 GPU-h, Jean Zay 13, D627 names the work, under 100);
       disk (Jean Zay fswork 4.6T free).'
+  - at: '2026-11-30T10:18:32+00:00'
+    question: 'Joaquin 2026-11-30 on the deck: the scaling figures he asked to remake in the relative measure are the ladder''s
+      (rung_focus: per probe, from scratch and fine-tuned from every ladder step 0-9, the paper draft''s Fig. rung_focus and
+      results.tex fig:rung_grid) and the finale/synthetic ones (finale_synth_paper). Their cells have no Delta evaluation
+      (971 of 1047 trials). Evaluate the 809 whose best checkpoints exist (783 found on 2026-11-30 plus 26 the trace found
+      on lxplus under trial_N_r1 / trial_0148_rerun, ladder_pruned_trace.tsv @4ea3e5981) (eval-only re-reads of each cell''s
+      MSE-selected best trial, tools/eval_delta.py, no training), each against the |M|^2 it trained on, so those figures can
+      be redrawn in their own layout in median |ln(|M|^2_pred/|M|^2_true)| (D627, D636).'
+    prior: 'As the 09:44 design (relm_ccin2p3.npz: 487 CPU evals of fig:ladder_transfer_all, fig:star_arms, fig:rung_grid_new;
+      October jeanzay.npz/ccin2p3.npz d8 evaluations; none of the 783 evaluated). Its review FIX 09:49 and what changed: (1)
+      truth: only one probe of the lists is a D111-shifted entry (tools/unshift_pools._shifted_entries over the 12 probes:
+      ee_bb_nlo, m_b 4.7; the other 11 none); (2) Jean Zay route; (3) the 188: traced (ladder_pruned_trace.tsv @4ea3e5981):
+      26 have their model on lxplus (the listed trial_N were crashed first attempts; relmeasure_lists/ladder_lxplus_traced.txt,
+      read by relm_delta as _rN keys); 162 were deleted 2026-10-26 by analysis/storage/model_manifest.py (D149): not evaluable,
+      no retraining without Joaquin''s go. Searched results.tex (rung_focus, finale_synth, relmeasure, delta_ladder, reshift),
+      the entry, ladder_data_check, decisions D111/D627/D636.'
+    measure: 'Per trial: median over the test events of |ln(pred/true)| (primary), median |Delta| and MSE(log|M|^2) beside,
+      tools/eval_delta.py on its best checkpoint (EMA as validated), packed by collect_delta.py into delta_data/<site>_ladder.npz,
+      read by cells.value under TP_MEASURE=relm (relm_delta.med); precision check: rebuilt validation MSE within 1.2x of the
+      recorded one, else listed apart and not drawn. TRUTH: every trial is scored on the target it trained on: eval_delta
+      now sets data.reshift_mass_scheme with data.reshift_span_ckpt = the trial''s own best checkpoint (5ec370585): a pool
+      corrected by tools/unshift_pools.py (recipe mass_shift none) gets the stored shift delta x Born x f back from its Born
+      sidecar when the trial''s training ended before the correction day (all 783 trained Sep-Oct 2026), else stays; pools
+      never shifted are untouched. Same rule on every site and arm. Jean Zay''s ee_bb_nlo pools are still uncorrected (old
+      recipe id, which trunk no longer computes): its 40 ee_bb_nlo trials are apart (relmeasure_lists/ladder_jeanzay_bbnlo_{0,1}.txt)
+      and go only after ladder_data_check''s Jean Zay correction, then read the corrected pool + shift like lxplus. LAYOUT
+      (checkpoints on one site only; site pick allots CC, which holds none and has 6.8 GB free against ~10-14 GB per site''s
+      runs, so each list runs where its checkpoints are): lxplus 11 jobs: 10 x 32-33 trials (ladder_lxplus_{0..9}.txt) + 26
+      (ladder_lxplus_traced.txt); Jean Zay 12 jobs x 34-35 (ladder_jeanzay_{00..11}.txt) after the sync, 2 x 20 ee_bb_nlo
+      after its correction; scripts/job_eval_delta.sh --list, --hdr time 02:00:00. TIME: Jean Zay''s October job_eval_delta
+      batches of the same path read 107 runs in 3113 s and 4554 s submit-to-finish (FA-jeanzay-73c9dcec, f23d2e2e: <= 43 s
+      per trial with queue), so 35 trials <= 25 min; target 1 h per job (V100 on lxplus, per-run process start), limit 2 h.
+      GPU-h: 25 x 1 h = 25 at target (JZ 14), <= 50 at limit. JZ SYNC ROUTE: site sync stalls on the upload to Jean Zay (bundle
+      chunks ''server not responding'', 2026-11-30 11:05, also at 25 commits per chunk), so the trunk bundle is made on CC
+      (CPU job ccj_05e107134649: 139 MB, refs/ccorch/trunk 872e5594 ^8fb002e), moved CC -> Jean Zay by site copy (the relay
+      path with Jean Zay''s MSS clamp), fetched into refs/ccorch/trunk there, then site sync fast-forwards the checkout; readout:
+      one Jean Zay list trial through eval_delta as a CPU job (site run --job), EVAL_DELTA line and preds_test.npz listed,
+      before the Jean Zay jobs.'
+    check: 'The measure separates arms (relmeasure_cells.json: W pole vs step 1 4.1x, soft vs step 1 2.2x, bands 1.04-2.4x).
+      TRUTH CHECK (CC CPU job ccj_6c90e27d76b0, code 5ec370585, on CC''s corrected ee_bb_nlo pools): tp3_scr_ee_bb_nlo_d6
+      trial_0030 (scratch, D=10^3.5, trained 2026-10 on the shifted pool): the log shows ''reshift_mass_scheme: ee_bb_nlo
+      5000 events, the stored shift added back (median |shift/stored| 0.311)'', rebuilt validation loss 0.0016041 against
+      0.0016040 from the same trial''s pre-correction evaluation (relm_ccin2p3.npz meta / prepd_std^2) and 0.0016424 recorded
+      (0.977x): the reshifted truth equals the training-time truth to 1e-4. Without the reshift the target would differ by
+      a median 31% per event. Read on CC, where the trial and a corrected pool both exist; lxplus''s pools carry the same
+      correction (manifest status corrected, Born sidecars) and the same code path runs there; each lxplus ee_bb_nlo trial''s
+      own rebuilt-vs-recorded check (1.2x) guards it in the batch. The launch path ran end to end (October job_eval_delta
+      on Jean Zay and CC), so no smoke (D395 new paths only).'
+    fixed: 'The trial per cell: cells.py''s selection on MSE unchanged (best of the cell''s 8k search, the two chosen points
+      at 32k, finale/synthetic by finale_synth.cell); its own config, checkpoint and data stats, the site''s pools with the
+      training-time target as above, EMA as validated, eval batch default. No training, no new trials.'
+    control: Scratch on the same probe and D from the same selection (its trials in the same lists where not yet evaluated);
+      the rung below the probe's structure against the first rung with it, as in rung_focus.
+    seeds: 'None: re-reads of existing trials (one seed each, as the MSE figures); the noise read beside them is the passed
+      band S(p,k) of relmeasure_cells.json.'
+    outcome: 'Yes: every evaluated cell drawn in median |ln|, rung_focus/finale figures in their MSE layouts with the per-probe
+      reading (which step lies below scratch beyond S). No: a cell whose rebuilt validation MSE is off its record by more
+      than 1.2x stays missing, listed with the ratio. The cells of the 162 trials whose models were deleted (D149) are named
+      in the caption as not evaluated.'
+    sources: 1.2x <- the measured spread of eval reproduction (108 Jean Zay tf32off/recorded ratios, median 1.000, 98 within
+      1.2x); S(p,k) <- the measured seed spread (tp2_calib, seeded_ab) and two-search spread, relmeasure_cells.json; 25 GPU-h
+      <- D627 names this work, under 100 GPU-h
   targets:
   - batch: relm_cpu_eval
     wall_h: 1.0
