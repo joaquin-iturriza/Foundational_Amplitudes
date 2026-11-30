@@ -26,12 +26,26 @@ ARMS = ("S", "F", "NatS", "FatS", "SatF")
 IDX0 = 9400   # trial indices 9400+: no stage-2 trial uses them (hp idx < 2100)
 
 
+# t t~ one loop: the stage-2 cells trained on the pools before the mass-scheme shift was removed; its F and S come from
+# the two full-batch searches re-run on today's pools (design 2026-11-30, sweep/sweep_config_ftedge_s2r_*)
+RERUN = {"ee_ttbar_nlo"}
+
+
 def sweep(t, init):
-    return f"dsave_s2_{init}_{t}_d7_t{T}"
+    return f"ftedge_s2r_{init}_{t}" if t in RERUN else f"dsave_s2_{init}_{t}_d7_t{T}"
+
+
+def best_idx(t, init):
+    if t not in RERUN:
+        return BEST[t][init]
+    tr = json.load(open(f"{R}/sweeps_local/{sweep(t, init)}/driver_state.json"))["trials"]
+    tr = [v for v in (tr.values() if isinstance(tr, dict) else tr) if v.get("status") == "observed" and v.get("val_loss") is not None]
+    assert len(tr) >= 8, f"{sweep(t, init)}: {len(tr)} of 8 trials observed"
+    return min(tr, key=lambda v: v["val_loss"])["hp_idx"]
 
 
 def trial_dir(t, init):
-    return f"runs/{sweep(t, init)}/trial_{BEST[t][init]:04d}"
+    return f"runs/{sweep(t, init)}/trial_{best_idx(t, init):04d}"
 
 
 def hp_of(name, idx):
@@ -42,7 +56,7 @@ def hp_of(name, idx):
 
 def arm_hp(t, arm):
     """(sweep config the run goes through, its HP overrides)"""
-    f, s = hp_of(sweep(t, "ft"), BEST[t]["ft"]), hp_of(sweep(t, "scr"), BEST[t]["scr"])
+    f, s = hp_of(sweep(t, "ft"), best_idx(t, "ft")), hp_of(sweep(t, "scr"), best_idx(t, "scr"))
     lr0 = yaml.safe_load(open(f"{R}/sweep/sweep_config_{sweep(t, 'ft')}.yaml"))["fixed_params"]["training.lr"]
     if arm == "S":
         return sweep(t, "scr"), s
@@ -60,12 +74,14 @@ def arm_hp(t, arm):
     return sweep(t, "scr"), hp
 
 
-def jobs(smoke):
+def jobs(smoke, only_t=()):
     out = []
     for ti, t in enumerate(BEST):
+        if only_t and t not in only_t:
+            continue
         for ai, arm in enumerate(ARMS):
             name, hp = arm_hp(t, arm)
-            name = name.replace("dsave_s2_", "ftedge_s2_").replace(f"_d7_t{T}", "")   # the copy under ft_edge's glob
+            name = name.replace("dsave_s2_", "ftedge_s2_").replace("ftedge_s2r_", "ftedge_s2_").replace(f"_d7_t{T}", "")   # the run copy under ft_edge's glob
             for si, seed in enumerate(SEEDS):
                 out.append(dict(target=t, arm=arm, seed=seed, sweep=name, hp=hp, idx=IDX0 + 100 * ti + 10 * ai + si,
                                 t_steps=T, ckpt=CKPT, also=[], limit="00:50:00",
@@ -85,10 +101,11 @@ def main():
     ap.add_argument("--disk-gb", default="0.25", help="peak disk per job: ~0.2 GB transient checkpoints + ~30 MB kept (design)")
     ap.add_argument("--no-sync", action="store_true", help="the site is already synced to the commit (site sync)")
     ap.add_argument("--interactive", action="store_true", help="site pick's interactive placement (a batch under 1 GPU-h)")
+    ap.add_argument("--targets", nargs="*", default=(), help="only these targets (t t~ one loop waits on its re-run searches)")
     ap.add_argument("--only", default=None, help="regex on '<target> <arm> <seed>'")
     a = ap.parse_args()
     done = []
-    for j in jobs(a.smoke):
+    for j in jobs(a.smoke, a.targets):
         tag = f"{j['target']} {j['arm']} {j['seed']}"
         if a.only and not re.search(a.only, tag):
             continue
