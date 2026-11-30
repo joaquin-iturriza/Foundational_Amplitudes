@@ -227,7 +227,7 @@ NAMES = {"plain": "$\\ln|\\mathcal{M}|^2$,\nno preprocessing",
          "suprio": "Suprio: mass dimension,\ncouplings, antenna $R$ removed",
          "hybrid": "$\\ln(|\\mathcal{M}|^2\\,\\hat s^{\\,N-4})$,\nmass dimension removed",
          "bw": "emission scales and\n$Z$ propagator removed",
-         "dipole": "$\\ln|\\mathcal{M}|^2$ / dipole factor $F$",
+         "dipole": "$\\ln|\\mathcal{M}|^2$ / soft-collinear\ndipole sum (Ma$\\hat{\\imath}$tre)",
          "vob": "$\\ln(V/B)$, one loop over Born"}
 
 
