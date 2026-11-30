@@ -64791,7 +64791,7 @@ entries:
   step_waits:
     '2': 'step 3''s read and preproc_settle''s adopted target (the batch is settled: D649, 16384 for catalog pretraining);
       then the design is re-recorded, reviewed, and the GPU ask'
-    '3': FA-ccin2p3-25b6209c
+    '3': FA-ccin2p3-0ebc3787
   handoff:
     state: 'Step 1 (generation of Daniel''s 1491 processes in catalog_v4''s conventions, D640): code merged into trunk at
       d155891b1 (recipes/gen_catalog_daniel.py --v4/--v4-check/--kept/--rates, scripts/job_dancat_v4_gen.sh stages check|probe|parts|trees|diagrams,
