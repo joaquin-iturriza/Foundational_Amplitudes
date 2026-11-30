@@ -71557,6 +71557,10 @@ entries:
       agents from the shared checkout (mine restored from it; others'' layout.json and figs still only in that stash). Placement
       gap: submit_guard sends every submission through site pick, which plans GPU slots and cannot place a site-bound read-only
       CPU job (lxplus sweep scan).'
+  - at: '2026-11-30T15:12:52+00:00'
+    text: 'Jean Zay sync (2026-11-30 after the hand-off): the push hung up, site sync fell back to a bundle and exited 0,
+      but printed no ''now at'' line, so the JZ checkout may still be at 31475f37c. Check ''site run jeanzay FA -- git log
+      --oneline -1'' before the JZ scan.'
   step_why:
     1:
       feeds: the inventory every figure and default rests on
