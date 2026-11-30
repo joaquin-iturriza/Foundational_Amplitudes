@@ -58848,15 +58848,6 @@ entries:
       8-trial single-fidelity DyHPO search of the sweep template for the A7 Z+ng n<=3 parent (and the same search for A1''s
       cell, which has none), best against best, ~10 GPU-h each within D648''s ~41 GPU-h left; a search past that goes to Joaquin
       as a budget question first. Design revision, design review, sweep smoke (D395), then the searches'
-    12: 'D662 (Joaquin 2026-11-30: ''we see how they affect the distributions ... we see which one simplifies the targets
-      the better in the cases where his old method failed, and we keep that, no running needed''): target distributions only,
-      no training. Arm 1 our generalised antenna (merged experiment._antenna_log: p=0 on every quark chain, the cyclic ring
-      for all-gluon, R=1 colourless); arm 2 Suprio''s per-chain power p_c (backups/suprio_target/learned_switching_summary_2026-11-30.pdf,
-      eq. 1-4) fitted on training processes only, his three choices (default p0, pass rule, base of the powers) written before
-      the fit. Processes: every catalog_v4 class where his original R was undefined (massive lines, one quark in one out,
-      several quark lines, all-gluon), on catalog pools; per process the target half-width (q84-q16)/2 and target_hists-style
-      distributions with the 12 target figures'' legend names; the narrower target is kept. CPU (site job or local pools);
-      figures with captions handed back before step 11''s searches'
     13: 'Curve test on fine-tunes (finding 2026-11-30T16:40): kit_curves.quality takes the minimum of (validation - training)
       at the first logged interval of every KIT catalog fine-tune (training loss averaged over the interval that starts at
       the parent''s unmapped head: e.g. pre_catft_A4_r3 u ubar g first gap -110.5, end gap 0.10), so all 20 KIT fine-tunes
@@ -59157,12 +59148,6 @@ entries:
       if:
       - 'A7 best or level with A1 after both searches: counts toward YES'
       - 'A7 still loses: reported as not feasible with one target, legs axis named'
-    12:
-      feeds: 'which target preprocessing we adopt (D624): Suprio''s learned per-chain power or our generalised antenna in
-        the processes his old R did not cover'
-      if:
-      - 'learned power narrower on most of these processes: it replaces the generalised antenna there'
-      - 'generalised antenna narrower or level: it stays, the learned power dropped'
     13:
       feeds: 'which runs count in the win rule (D624/D625): the phase space fine-tuned axis rests on these flags'
       if:
@@ -66792,8 +66777,6 @@ entries:
     '11': 'the next owner: owner a0697620a285a5a3b closed with the hand-off of 2026-11-30 ~15:05 UTC; step 11 is ready work
       (design revision, design review, sweep smoke, the two searches), to be started at once by the relaunched owner'
     '8': FA-ccin2p3-436130a6 FA-ccin2p3-e74b6199
-    '12': detached learned_power_read (reads CPU job ccj_e5e06ce6a0a8; its end posts an event; output scratchpad lp.out, then
-      learned_power.py read lp.out and plot)
     '13': 'the next owner: owner afcbba9b931538539 closing near its context limit; step 13 is ready work (tools/kit_curves.py
       fix, test on the 20 KIT fine-tunes, re-read)'
   handoff:
