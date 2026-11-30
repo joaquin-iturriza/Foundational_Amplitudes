@@ -166,7 +166,7 @@ def other_arms(name, P, pdgs, lm, ls, al, T):
     from physics_scales import qperp_logs
     from particle_ids import GLOBAL_PROPERTY_MATRIX as G, global_encode, species_pdgs
     from wrappers import _asym_terms
-    pc = mg.PROCESSES[name]
+    pc = mg.PROCESSES.get(name) or mg.PROCESSES[name.split("__")[0]]   # __mt50, __as090 ... variants: the base entry's orders
     q = int(mg.order_vector(pc)[2])
     lord = q * np.log(4 * np.pi * al)
     N, n_ev = P.shape[1], len(lm)
