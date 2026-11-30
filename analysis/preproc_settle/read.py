@@ -2,7 +2,7 @@
 from the committed collects in data/. Per read (a process's region, a Z+ng n, a catalog axis) each arm's median
 |ln(|M|^2_pred/|M|^2_true)|; X beats Y when Y's over X's exceeds the read's bar (measured seed spread), loses when X's over
 Y's does, level otherwise. A run failing the curve test (tools/kit_curves.py read: separation, end_up) is flagged and its
-wins are not counted. An axis is won by X against Y when X beats Y on two reads of it and loses on none.
+wins are not counted, nor the losses of another arm to it. An axis is won by X against Y when X beats Y on two reads of it and loses on none.
 
     python analysis/preproc_settle/read.py            -> data/read.json and a printed table
 """
@@ -23,8 +23,12 @@ def J(name):
 
 def curve_flags():
     well = {}
-    for f in ("kit_curves_pre_lxplus_read.json", "kit_curves_pre_read.json"):   # CC rows override lxplus copies
+    for f in ("kit_curves_pre_lxplus_read.json", "kit_curves_pre_read.json", "kit_curves_pre_a7_read.json"):   # later files override
         for r in (J(f) or {"rows": []})["rows"]:
+            # shortcut: of the A7 collect only the A7 runs; its other new rows (A4/A6 _r3 fine-tunes, 1e6 rung) wait on the
+            # fine-tune curve-test check (finding 2026-11-30T16:00) before they can move a verdict
+            if f.endswith("a7_read.json") and "_A7_" not in r["run"]:
+                continue
             well[r["run"]] = r["well"]
     return well
 
@@ -144,16 +148,18 @@ def main():
             for y in CONTROLS:
                 if y == x or y not in r["arms"]:
                     continue
-                vy = r["arms"][y][0]
+                vy, wy = r["arms"][y]
                 res = "win" if vy / vx > r["bar"] else "loss" if vx / vy > r["bar"] else "level"
                 if res == "win" and wx is False:
                     res = "win (curve test failed, not counted)"
+                if res == "loss" and wy is False:   # X's loss is Y's win: not counted when Y fails the curve test
+                    res = "loss (control's curve test failed, not counted)"
                 r["vs"].setdefault(x, {})[y] = res
     axes = defaultdict(lambda: defaultdict(lambda: {"win": 0, "loss": 0, "level": 0}))
     for r in R:
         for x, d in r["vs"].items():
             for y, res in d.items():
-                axes[(r["axis"], y)][x][res if res in ("win", "loss") else "level"] += 1   # uncounted win: level
+                axes[(r["axis"], y)][x][res if res in ("win", "loss") else "level"] += 1   # uncounted win or loss: level
     summary = {f"{ax} vs {y}": {x: dict(c, won=c["win"] >= 2 and c["loss"] == 0) for x, c in v.items()}
                for (ax, y), v in axes.items()}
     json.dump({"reads": R, "axes": summary}, open(os.path.join(D, "read.json"), "w"), indent=1)
