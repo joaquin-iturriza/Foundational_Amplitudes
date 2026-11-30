@@ -1,0 +1,271 @@
+"""Suprio's learned per-chain antenna power against our generalised antenna, on target distributions only (plan entry
+preproc_settle, D662: "we see which one simplifies the targets the better in the cases where his old method failed, and
+we keep that, no running needed"). His proposal: backups/suprio_target/learned_switching_summary_2026-11-30.pdf, eq. 1-4.
+
+Targets, per event (a per-process constant drops out of every width, so ln K and N_c powers never show):
+    plain    ln|M|^2
+    suprio   ln|M|^2 + (N-4) ln s_hat - ln R          R = experiment._antenna_log (the merged generalised antenna: p = 0
+                                                       on every chain, the cyclic ring without quarks, R = 1 colourless)
+    learned  ln|M|^2 + (N-4) ln s_hat - ln R(p_c)     ln R(p_c) = LSE over colour terms of sum over chains with m_c > 0 of
+             ln W_c, W_c = s_hat^(m_c+1) (s_ab/s_hat)^p_c / (s_a g1 ... s_gm b) (his eq. 1-2); all-gluon processes keep
+             the ring (his chains need quark ends)
+His three choices, written before the fit (his note asks for them):
+    default p0   theory: +1 when the chain's ends sit on different fermion lines, else 0 with a colour-neutral boson in
+                 the process, else -1 (a pure-QCD line)
+    base         the suprio arm's target (mass dimension and couplings removed), so the two arms differ only in R
+    pass rule    D662's: per process the half-width (q84 - q16)/2 of the target; the narrower target is kept. A process
+                 counts narrower when the ratio of half-widths is beyond the bootstrap spread of that ratio (95%)
+p_c = p0(d_c) + theta . phi(d_c), phi = [1, ends incoming, boson in process, gluons incoming, gluons outgoing, massive
+ends, ends on different lines]; theta = argmin sum over training processes of Var(target) + KAPPA |theta|^2 (his eq. 4),
+on catalog_v4_base_train.yaml's tree classes only (no held-out class enters the fit).
+Processes read: every tree class (train and held-out sets) where his original R was undefined: not one massless
+q qbar line (both ends in or both out) plus gluons; categories massive line, one in one out, several lines, all-gluon.
+    site run --job --item preproc_settle ccin2p3 FA -- python analysis/preproc_settle/learned_power.py collect
+    python analysis/preproc_settle/learned_power.py read <the job's stdout file>   -> data/learned_power.json, .npz
+    python analysis/preproc_settle/learned_power.py plot                            -> figs/learned_power_*
+"""
+import argparse, base64, functools, io, itertools, json, os, sys
+from multiprocessing import Pool
+
+import numpy as np
+import yaml
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, ROOT)
+
+SETS = ("train", "H1", "H2", "H2p5", "H3", "H6", "H7c", "H7E")
+KAPPA = 1e-2
+N_FIT, N_READ = 1000, 2000
+BOSONS = (22, 23, 24, 25)
+NPHI = 7
+# shortcut: fermion lines matched by flavour (a W line by its generation partner), ambiguous with two lines of one
+# flavour; upgrade to the diagrams' colour flow if the verdict ever hinges on such a process
+PARTNER = {1: 2, 2: 1, 3: 4, 4: 3, 5: 6, 6: 5}
+
+
+def lines(pdgs, trip, anti):
+    """{triplet slot: its natural antitriplet slot}: same flavour first, then a W's generation partner"""
+    nat, free = {}, list(anti)
+    for t in trip:
+        a = next((a for a in free if abs(pdgs[a]) == abs(pdgs[t])), None)
+        if a is not None:
+            nat[t] = a; free.remove(a)
+    for t in trip:
+        if t not in nat:
+            a = next((a for a in free if abs(pdgs[a]) == PARTNER.get(abs(pdgs[t]))), free[0])
+            nat[t] = a; free.remove(a)
+    return nat
+
+
+def classify(pdgs, P):
+    trip = [i for i, p in enumerate(pdgs) if 1 <= abs(p) <= 6 and (p > 0) == (i > 1)]
+    anti = [i for i, p in enumerate(pdgs) if 1 <= abs(p) <= 6 and (p > 0) != (i > 1)]
+    gs = [i for i, p in enumerate(pdgs) if p == 21]
+    m2 = np.median(P[:, :, 0] ** 2 - (P[:, :, 1:] ** 2).sum(-1), axis=0)
+    massive = {i for i in trip + anti if m2[i] > 1.0}
+    L, n = len(trip), len(gs)
+    if L == 0:
+        cat = "all-gluon" if n >= 2 else "colourless"
+    elif L >= 2:
+        cat = "several lines"
+    elif massive:
+        cat = "massive line"
+    elif (trip[0] < 2) != (anti[0] < 2):
+        cat = "one in one out"
+    else:
+        cat = "covered"   # one massless q qbar line plus gluons: his original R
+    return cat, trip, anti, gs, massive
+
+
+def terms(trip, anti, gs):
+    """the colour terms of experiment._antenna_log in its order: per term the chains (end, gluons..., end)"""
+    L, n = len(trip), len(gs)
+    for pair in itertools.permutations(anti):
+        ends = [(min(t, a), max(t, a)) for t, a in zip(trip, pair)]
+        for o in itertools.permutations(gs):
+            for cut in itertools.combinations_with_replacement(range(n + 1), L - 1):
+                b = (0,) + cut + (n,)
+                yield [(ends[k][0],) + o[b[k]:b[k + 1]] + (ends[k][1],) for k in range(L)]
+
+
+def load(p, n):
+    from analysis.common.readers import find_pool
+    f = find_pool(p["name"], p.get("sqrts"), any_window=True)
+    if f is None:
+        return None
+    x = np.asarray(np.load(f, mmap_mode="r")[:n], dtype=np.float64)
+    N = (x.shape[1] - 1) // 5
+    P = x[:, :4 * N].reshape(len(x), N, 4); pdgs = [int(v) for v in x[0, 4 * N:5 * N]]; amp = x[:, -1]
+    if np.any(amp <= 0) or not np.all(np.isfinite(amp)):
+        return None
+    return P, pdgs, np.log(amp)
+
+
+def arrays(P, pdgs):
+    """per term: A (the p-independent chain sum), X0 (sum p0 x), XF (sum phi x); x = ln(s_ab / s_hat)"""
+    cat, trip, anti, gs, massive = classify(pdgs, P)
+    pp = P * np.array([1.0, -1.0, -1.0, -1.0])
+    lg = np.log(np.clip(2.0 * np.abs(np.einsum("npc,nqc->npq", pp, P)), 1e-300, None))
+    q = P[:, 0] + P[:, 1]
+    ls = np.log(q[:, 0] ** 2 - (q[:, 1:] ** 2).sum(axis=1))
+    nat = lines(pdgs, trip, anti) if trip else {}
+    boson = float(any(abs(p) in BOSONS for p in pdgs))
+    A, X0, XF, A0 = [], [], [], []
+    if not trip:   # no quark: no chain of his (the all-gluon ring stays with the merged antenna)
+        return cat, ls, None, None, None, None
+    for t in terms(trip, anti, gs):
+        a, x0, xf, a0 = 0.0, 0.0, 0.0, 0.0
+        for c in t:
+            m = len(c) - 2
+            cs = sum(lg[:, u, v] for u, v in zip(c[:-1], c[1:]))
+            a0 = a0 + (m + 1) * ls - cs   # p = 0 on every chain, m = 0 included: the merged antenna, term by term
+            if m == 0:
+                continue
+            e1, e2 = c[0], c[-1]
+            tr, an = (e1, e2) if e1 in trip else (e2, e1)
+            diff = float(nat.get(tr) != an)
+            p0 = 1.0 if diff else (0.0 if boson else -1.0)
+            phi = np.array([1.0, (e1 < 2) + (e2 < 2), boson, sum(g < 2 for g in c[1:-1]), sum(g >= 2 for g in c[1:-1]),
+                            (e1 in massive) + (e2 in massive), diff])
+            x = lg[:, e1, e2] - ls
+            a, x0, xf = a + (m + 1) * ls - cs, x0 + p0 * x, xf + x[:, None] * phi
+        A.append(a + np.zeros_like(ls)); X0.append(x0 + np.zeros_like(ls)); A0.append(a0)
+        XF.append(xf + np.zeros((len(ls), NPHI)))
+    return cat, ls, np.stack(A), np.stack(X0), np.stack(XF), np.stack(A0)
+
+
+def merged_antenna(name, P, pdgs):
+    """experiment._antenna_log itself (the merged code), on a stand-in object"""
+    from types import SimpleNamespace
+    from omegaconf import OmegaConf
+    from experiment import AmplitudeExperiment
+    s = SimpleNamespace(cfg=OmegaConf.create({"data": {"target_physics_antenna": True}}), _slot_pdgs_by_name={name: pdgs})
+    return AmplitudeExperiment._antenna_log(s, name, P)
+
+
+def lnR(A, X0, XF, th):
+    z = A + X0 + XF @ th
+    mx = z.max(0)
+    w = np.exp(z - mx)
+    return mx + np.log(w.sum(0)), w / w.sum(0)
+
+
+def fit_one(args):
+    p, = args
+    r = load(p, N_FIT)
+    if r is None:
+        return None
+    P, pdgs, lm = r
+    if not any(1 <= abs(x) <= 6 for x in pdgs) or not any(x == 21 for x in pdgs):
+        return None   # no chain with a gluon: no p dependence
+    cat, ls, A, X0, XF, _ = arrays(P, pdgs)
+    N = P.shape[1]
+    return p["name"], (lm + (N - 4) * ls).astype(np.float64), A, X0, XF
+
+
+def objective(th, data):
+    f, g = KAPPA * th @ th, 2 * KAPPA * th
+    for base, A, X0, XF in data:
+        R, w = lnR(A, X0, XF, th)
+        T = base - R
+        dR = np.einsum("te,tek->ek", w, XF)
+        d = T - T.mean()
+        f += d @ d / len(d)
+        g += -2 * (d @ (dR - dR.mean(0))) / len(d)
+    return f, g
+
+
+def read_one(args):
+    s, p, th = args
+    r = load(p, N_READ)
+    if r is None:
+        return s, p["name"], "no pool or signed"
+    P, pdgs, lm = r
+    cat = classify(pdgs, P)[0]
+    if cat in ("covered", "colourless"):
+        return s, p["name"], cat
+    N = P.shape[1]
+    _, ls, A, X0, XF, A0 = arrays(P, pdgs)
+    R1 = merged_antenna(p["name"], P, pdgs)
+    if cat != "all-gluon":
+        lse0 = np.logaddexp.reduce(A0, axis=0)
+        chk = float(np.max(np.abs((R1 - R1.mean()) - (lse0 - lse0.mean()))))
+        assert chk < 1e-6, (p["name"], chk)   # the term enumeration is the merged antenna's
+        R2 = lnR(A, X0, XF, th)[0]
+    else:
+        R2 = R1   # his chains need quark ends: the ring stays
+    base = lm + (N - 4) * ls
+    T = {"plain": lm, "suprio": base - R1, "learned": base - R2}
+    G = np.einsum("npc,nqc->npq", P * np.array([1.0, -1.0, -1.0, -1.0]), P)
+    ys = [2 * np.abs(G[:, i, j]) / np.exp(ls) for i in range(N) for j in range(i + 1, N) if (i, j) != (0, 1)]
+    hw = lambda x: float(np.subtract(*np.quantile(x, [0.84, 0.16])) / 2)   # noqa: E731
+    rng = np.random.default_rng(0)
+    boot = [hw(T["learned"][i]) / hw(T["suprio"][i]) for i in (rng.integers(0, len(lm), len(lm)) for _ in range(200))]
+    return s, p["name"], {"cat": cat, "N": N, "pdgs": pdgs, "hw": {k: hw(v) for k, v in T.items()},
+                          "ratio_ci": [float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))],
+                          "ev": {**{k: v.astype(np.float32) for k, v in T.items()},
+                                 "lymin": np.log10(np.min(ys, 0)).astype(np.float32),
+                                 "lnshat": ls.astype(np.float32)}}
+
+
+def procs(setname):
+    f = "catalog_v4_base_train.yaml" if setname == "train" else f"catalog_v4_heldout_{setname}.yaml"
+    return [p for p in yaml.safe_load(open(os.path.join(ROOT, "recipes", f)))["processes"]
+            if "_nlo" not in p["name"] and "_loop" not in p["name"]]
+
+
+def collect():
+    from scipy.optimize import minimize
+    nw = int(os.environ.get("SLURM_CPUS_PER_TASK", os.cpu_count() or 4))
+    with Pool(nw) as pl:
+        data = [r for r in pl.imap_unordered(fit_one, [(p,) for p in procs("train")], chunksize=1) if r]
+    print("FIT processes", len(data), flush=True)
+    fitd = [d[1:] for d in data]
+    th0 = np.zeros(NPHI)
+    f0 = objective(th0, fitd)[0]
+    res = minimize(objective, th0, args=(fitd,), jac=True, method="L-BFGS-B")
+    print("FIT theta", res.x.tolist(), "objective p0", f0, "fitted", res.fun, res.message, flush=True)
+    del data, fitd
+    jobs = [(s, p, res.x) for s in SETS for p in procs(s)]
+    out, skipped, ev = {}, [], {}
+    with Pool(nw) as pl:
+        for s, n, r in pl.imap_unordered(read_one, jobs, chunksize=1):
+            if isinstance(r, str):
+                skipped.append((s, n, r)); continue
+            for k, v in r.pop("ev").items():
+                ev[f"{s}|{n}|{k}"] = v
+            out.setdefault(s, {})[n] = r
+            print("LPW", s, n, r["cat"], json.dumps(r["hw"]), flush=True)
+    buf = io.BytesIO(); np.savez_compressed(buf, **ev)
+    od = os.path.join(os.environ.get("SCRATCH", "/tmp"), "zz_preproc_settle"); os.makedirs(od, exist_ok=True)
+    meta = {"theta": res.x.tolist(), "objective_p0": f0, "objective_fit": float(res.fun), "kappa": KAPPA,
+            "n_fit": len(jobs), "rows": out, "skipped": [x for x in skipped if x[2] not in ("covered", "colourless")],
+            "n_covered": sum(x[2] == "covered" for x in skipped)}
+    json.dump(meta, open(os.path.join(od, "learned_power.json"), "w"))
+    open(os.path.join(od, "learned_power.npz"), "wb").write(buf.getvalue())
+    print("LPMETA " + json.dumps(meta))
+    print("LPNPZ " + base64.b64encode(buf.getvalue()).decode())
+
+
+def read(path):
+    for l in open(path, errors="replace"):
+        if l.startswith("LPMETA "):
+            json.dump(json.loads(l[7:]), open(os.path.join(HERE, "data", "learned_power.json"), "w"), indent=0)
+        elif l.startswith("LPNPZ "):
+            open(os.path.join(HERE, "data", "learned_power.npz"), "wb").write(base64.b64decode(l[6:].strip()))
+    print("->", os.path.join(HERE, "data", "learned_power.{json,npz}"))
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["collect", "read", "plot"])
+    ap.add_argument("path", nargs="?")
+    a = ap.parse_args()
+    if a.cmd == "collect":
+        collect()
+    elif a.cmd == "read":
+        read(a.path)
+    else:
+        from analysis.preproc_settle.learned_power_plot import plot
+        plot()
