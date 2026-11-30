@@ -59158,9 +59158,9 @@ entries:
       - 'they still fail after the fix: the fine-tunes are listed apart as now'
   owner:
     agent: ac43c4e7435c4a1d2
-    state: stopped
+    state: working
     since: '2026-11-30T18:02:33+00:00'
-    state_at: '2026-11-30T18:30:15.348000+00:00'
+    state_at: '2026-11-30T18:49:17.549000+00:00'
     context: 265658
     context_at: '2026-11-30T18:40:21+00:00'
   designs:
