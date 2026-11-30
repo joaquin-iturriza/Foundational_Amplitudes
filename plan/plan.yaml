@@ -51337,6 +51337,16 @@ entries:
       <- measured: c_best new-43 median |log ratio| (step30_level_read.json, D636''s measure); 1.40 <- measured: R_b, rerun_spread_c_level.json
       new median_bias2_ratio 1.398; 2 bootstrap sd <- measured, level_subsets.py; 0.03 nat MC sd <- measured (step 32''s design
       source); a level from the process alone <- D566; one more attempt <- D652'
+    passed_at: '2026-11-30T01:49:00+00:00'
+    reviewer: 'Step 34: one change from step 33''s passed design (logf_process.py resid --kin @9430cbfc0 only concatenates
+      perevent_level.kin to the residual network''s inputs; same arm/retrain/c_best runs, held-out CSVs, level file, E_meas/m2000,
+      seeds 0-29, gate, subsets, outcome rule). Check 2: reproduced locally at 1 network seed, training cross-fit median |r
+      - r_hat| 0.245 -> 0.216 with kin (D1 1.029), and the gate moved one-for-one with the level shift in steps 32/33 (0.043
+      -> 0.494 -> 0.328). Check 3: 30 network seeds, R_b 1.40 from rerun_spread_c_level.json, 2 bootstrap sd, E_meas MC sd
+      < 0.03 for 93%. Thresholds 0.314/0.659/1.40 measured and cited; gate fail ends the route per D652 ''try once more''.
+      kin is process-definition only (final masses, cut legs, neutrinos), no label. Cost one CC CPU job, ~1 h, no GPU. Searched:
+      docs/results.tex and the entry for E_meas, m2000, r_hat, logf_resid, kin, residual, attempt E; site decisions for D566,
+      D636, D652: attempt E (kin in the anchor map) is cited in prior; no residual network with kin exists.'
   targets:
   - batch: gen_smoke
     wall_h: 0.5
