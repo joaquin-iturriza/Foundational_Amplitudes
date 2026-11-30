@@ -223,11 +223,11 @@ def targets(z, k):
 
 
 NAMES = {"plain": "$\\ln|\\mathcal{M}|^2$,\nno preprocessing",
-         "emis": "$\\ln|\\mathcal{M}|^2$ / emission\nscales and couplings",
+         "emis": "emission scales and\ncouplings removed",
          "suprio": "Suprio: mass dimension,\ncouplings, antenna $R$ removed",
          "hybrid": "$\\ln(|\\mathcal{M}|^2\\,\\hat s^{\\,N-4})$,\nmass dimension removed",
          "bw": "emission scales and\n$Z$ propagator removed",
-         "dipole": "$\\ln|\\mathcal{M}|^2$ / dipole factor $F$",
+         "dipole": "dipole factor $F$\nremoved",
          "vob": "$\\ln(V/B)$, one loop over Born"}
 
 
@@ -262,30 +262,30 @@ def plot(only=()):
             X = [(z[f"{k}/beta"].astype(float), r"top velocity $\beta$ in the $t\bar t$ frame"),
                  (z[f"{k}/cost"].astype(float), r"$\cos\theta_t$ to the beam")]
         elif k.startswith("ee_uug"):
-            X = [(np.log10(z[f"{k}/ymin"].astype(float)), r"$\log_{10}y_{\min}$, $y_{\min}=\min_{i<j}2p_i\cdot p_j/\hat s$"),
+            X = [(np.log10(z[f"{k}/ymin"].astype(float)), r"$\log_{10}y_{\min}$," "\n" r"$y_{\min}=\min_{i<j}2p_i\cdot p_j/\hat s$"),
                  (z[f"{k}/xsoft"].astype(float), r"softest gluon $x=2E_g/\sqrt{\hat s}$")]
         else:
-            X = [(np.log10(z[f"{k}/ymin"].astype(float)), r"$\log_{10}y_{\min}$, $y_{\min}=\min_{i<j}2|p_i\cdot p_j|/\hat s$"),
-                 (0.5 * z[f"{k}/lnshat"].astype(float), r"$\ln\sqrt{\hat s}$, $\sqrt{\hat s}$ in GeV")]
+            X = [(np.log10(z[f"{k}/ymin"].astype(float)), r"$\log_{10}y_{\min}$," "\n" r"$y_{\min}=\min_{i<j}2|p_i\cdot p_j|/\hat s$"),
+                 (0.5 * z[f"{k}/lnshat"].astype(float), r"$\ln\sqrt{\hat s}$," "\n" r"$\sqrt{\hat s}$ in GeV")]
         fig, axs = ps.figure(1, 3)
         axs = np.ravel(axs)
         lo, hi = min(x.min() for x in v.values()), max(x.max() for x in v.values())
         e = np.linspace(lo, hi, 61)
         for n, x in v.items():
             axs[0].stairs(np.histogram(x, e)[0], e, color=col[n], **LS.get(n, {}))
-        axs[0].set_yscale("log"); axs[0].set_xlabel("target, shifted so its overall median is 0"); axs[0].set_ylabel("events")
+        axs[0].set_yscale("log"); axs[0].set_xlabel("target, shifted so its\noverall median is 0"); axs[0].set_ylabel("events")
         for i, (xv, xl) in enumerate(X, 1):
             ms = [_band(axs[i], xv, x, 12, color=col[n], **LS.get(n, {}), **({"label": NAMES[n]} if i == 2 else {}))
                   for n, x in v.items()]
             lo_, hi_ = min(m.min() for m in ms), max(m.max() for m in ms)
-            axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + (0.65 if i == 2 else 0.05) * (hi_ - lo_ + 1e-9))   # headroom: the legend sits clear of the curves
+            axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + (0.95 if i == 2 else 0.05) * (hi_ - lo_ + 1e-9))   # headroom: the legend sits clear of the curves
             axs[i].set_xlabel(xl); axs[i].set_ylabel("median per bin of the shifted target")
             axs[i].margins(x=0.06)
             a, b = axs[i].get_xlim()   # ticks off the panel's edges: an edge tick's label would leave the canvas
             axs[i].set_xticks([t for t in axs[i].get_xticks() if a + 0.05 * (b - a) < t < b - 0.05 * (b - a)])
             axs[i].set_xlim(a, b)
         ps.process_label(axs[0], lab)
-        ps.legend(axs[2], "upper right", fontsize=9)   # the process label holds panel 0's corner
+        ps.legend(axs[2], "upper right", fontsize=7.5)   # the process label holds panel 0's corner
         ps.save(fig, os.path.join(HERE, "figs", f"target_{k}"))
         plt.close(fig)
         iq = lambda x: float(np.subtract(*np.quantile(x, [0.84, 0.16])) / 2)   # noqa: E731
