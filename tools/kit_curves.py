@@ -43,13 +43,21 @@ for d in sorted(glob.glob("runs/kit/kit_A*")):
     log = os.path.join(d, "out_0.log")
     if not (os.path.exists(log) and os.path.exists(d + "/train_steps.npz") and os.path.exists(d + "/config.yaml")):
         continue
-    vs, vv = [], []
+    vs, vv, every = [], [], None
     for l in open(log, errors="replace"):
         if "Finished training" in l or "Creating new experiment" in l and vs:
             break
         m = re.search(r"Val loss: (\S+) \| step (\d+)", l)
         if m:
             vs.append(int(m.group(2))); vv.append(float(m.group(1)))
+        m = re.search(r"validating every (\d+) steps", l)
+        if m:
+            every = int(m.group(1))
+        # a multi-dataset run (the joint Z+ng parents n<=2, n<=3) logs "Val loss (combined): .. | val_loss_no_reg: x |"
+        # with no step: its validations fall every `every` steps
+        m = re.search(r"Val loss \(combined\): \S+ \| val_loss_no_reg: (\S+)", l)
+        if m:
+            vs.append((len(vs) + 1) * every); vv.append(float(m.group(1)))
     z = np.load(d + "/train_steps.npz")
     st, lo = z["step"], z["loss"]
     tr, prev = [], 0
