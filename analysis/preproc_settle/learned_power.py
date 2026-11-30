@@ -6,6 +6,8 @@ Targets, per event (a per-process constant drops out of every width, so ln K and
     plain    ln|M|^2
     suprio   ln|M|^2 + (N-4) ln s_hat - ln R          R = experiment._antenna_log (the merged generalised antenna: p = 0
                                                        on every chain, the cyclic ring without quarks, R = 1 colourless)
+    learned_kept  as learned with every gluon-less chain kept at s_hat/s_ab (its p = 0 term of the merged antenna): it
+             differs from suprio only in the power of the chains with gluons
     learned  ln|M|^2 + (N-4) ln s_hat - ln R(p_c)     ln R(p_c) = LSE over colour terms of sum over chains with m_c > 0 of
              ln W_c, W_c = s_hat^(m_c+1) (s_ab/s_hat)^p_c / (s_a g1 ... s_gm b) (his eq. 1-2); all-gluon processes keep
              the ring (his chains need quark ends)
@@ -170,8 +172,8 @@ def other_arms(name, P, pdgs, lm, ls, al, T):
     q = int(mg.order_vector(pc)[2])
     lord = q * np.log(4 * np.pi * al)
     N, n_ev = P.shape[1], len(lm)
-    out = {"suprio_nocoup": T["suprio"], "learned_nocoup": T["learned"], "suprio": T["suprio"] - lord,
-           "learned": T["learned"] - lord, "emis": lm + qperp_logs(P) - lord, "hybrid": lm + (N - 4) * ls - lord}
+    out = {"suprio_nocoup": T["suprio"], "learned_nocoup": T["learned"], "learned_kept_nocoup": T["learned_kept"],
+           "suprio": T["suprio"] - lord, "learned": T["learned"] - lord, "learned_kept": T["learned_kept"] - lord, "emis": lm + qperp_logs(P) - lord, "hybrid": lm + (N - 4) * ls - lord}
     Gt = torch.as_tensor(G)[torch.as_tensor(global_encode(species_pdgs(np.asarray(pdgs), None, pc)))]
     logD, on, _ = _asym_terms(torch.as_tensor(P.reshape(-1, 4)), torch.arange(0, n_ev * N + 1, N), N,
                               Gt[:, 7].repeat(n_ev), (Gt[:, 2] >= 0).repeat(n_ev),
@@ -231,21 +233,27 @@ def read_one(args):
         chk = float(np.max(np.abs((R1 - R1.mean()) - (lse0 - lse0.mean()))))
         assert chk < 1e-6, (p["name"], chk)   # the term enumeration is the merged antenna's
         R2 = lnR(A, X0, XF, th)[0]
+        # the fitted powers with every gluon-less chain kept at s_hat/s_ab (A0 = A plus those chains' terms): it
+        # differs from the merged antenna (R1) only in the power of the chains with gluons
+        R3 = lnR(A0, X0, XF, th)[0]
     else:
-        R2 = R1   # his chains need quark ends: the ring stays
+        R2 = R3 = R1   # his chains need quark ends: the ring stays
     base = lm + (N - 4) * ls
-    T = {"plain": lm, "suprio": base - R1, "learned": base - R2}
+    T = {"plain": lm, "suprio": base - R1, "learned": base - R2, "learned_kept": base - R3}
     T.update(other_arms(p["name"], P, pdgs, lm, ls, al, T))
     G = np.einsum("npc,nqc->npq", P * np.array([1.0, -1.0, -1.0, -1.0]), P)
     ys = [2 * np.abs(G[:, i, j]) / np.exp(ls) for i in range(N) for j in range(i + 1, N) if (i, j) != (0, 1)]
     hw = lambda x: float(np.subtract(*np.quantile(x, [0.84, 0.16])) / 2)   # noqa: E731
     rng = np.random.default_rng(0)
-    boot = [hw(T["learned"][i]) / hw(T["suprio"][i]) for i in (rng.integers(0, len(lm), len(lm)) for _ in range(200))]
+    idx = [rng.integers(0, len(lm), len(lm)) for _ in range(200)]
+    boot = [hw(T["learned"][i]) / hw(T["suprio"][i]) for i in idx]
+    boot_k = [hw(T["learned_kept"][i]) / hw(T["suprio"][i]) for i in idx]
     w95 = lambda x: float(np.subtract(*np.quantile(x, [0.975, 0.025])) / 2)   # noqa: E731
     return s, p["name"], {"cat": cat, "N": N, "pdgs": pdgs, "hw": {k: hw(v) for k, v in T.items()},
                           "w95": {k: w95(v) for k, v in T.items()}, "std": {k: float(np.std(v)) for k, v in T.items()},
                           "std_lord": float(np.std(T["suprio"] - T["suprio_nocoup"])),
                           "ratio_ci": [float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))],
+                          "ratio_kept_ci": [float(np.quantile(boot_k, 0.025)), float(np.quantile(boot_k, 0.975))],
                           "ev": {**{k: v.astype(np.float32) for k, v in T.items() if not k.endswith("_nocoup")},
                                  "lymin": np.log10(np.min(ys, 0)).astype(np.float32),
                                  "lnshat": ls.astype(np.float32)}}
