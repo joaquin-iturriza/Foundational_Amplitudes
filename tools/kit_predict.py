@@ -112,7 +112,7 @@ def predict(run_dir, splits, out, h5=None):
 
 def evaluate(stem, pred_path, out, h5=None):
     ev = os.path.join(os.path.dirname(os.path.dirname(kh.kit_dir())), "src", "evaluate.py")
-    if not os.path.exists(ev) or stem.startswith("uq_"):    # the KIT scorer reads KIT files only
+    if not os.path.exists(ev) or stem.startswith(("uq_", "uq2_")):    # the KIT scorer reads KIT files only
         print(f"no benchmark scorer at {ev}: predictions only")
         return None
     res = os.path.join(out, "kit_result.json")

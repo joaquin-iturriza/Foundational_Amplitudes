@@ -45,6 +45,7 @@ DIAGRAMS_OF = {("ee_tt", "born"): "ee_ttbar", ("ee_tt", "virt_finite"): "ee_ttba
                # zng_uq_benchmark's d d~ > Z + n g files (tools/zng_uq.py), read through this layout
                ("uq_zg", "me2"): "ddbar_Zg", ("uq_zgg", "me2"): "ddbar_Zgg", ("uq_zggg", "me2"): "ddbar_Zggg",
                ("uq_zgggg", "me2"): "ddbar_Zgggg"}
+DIAGRAMS_OF.update({("uq2" + k[2:], t): v for (k, t), v in DIAGRAMS_OF.items() if k.startswith("uq_")})  # --split uq2
 
 
 def kit_dir():
@@ -69,7 +70,7 @@ def parse(name):
 
 
 def h5_path(stem):
-    if stem.startswith("uq_"):       # zng_uq_benchmark's converted Zenodo 16793011 files (tools/zng_uq.py)
+    if stem.startswith(("uq_", "uq2_")):   # zng_uq_benchmark's converted Zenodo 16793011 files (tools/zng_uq.py)
         return os.path.join(os.environ["DATA_DIR"], "zng_uq", f"{stem}.h5")
     if stem.startswith("fa_"):       # our own files in KIT's layout (tools/kit_ttg.py: fa_ee_ttg, kit_benchmark step 39)
         return os.path.join(os.environ["DATA_DIR"], "kit_like", f"{stem}.h5")

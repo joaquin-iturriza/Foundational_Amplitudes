@@ -10,7 +10,9 @@ standalone at fixed alpha_s = 0.13 (their config data.alpha_s; the flavour d fro
 Their split (experiments/amplitudes/experiment_uq.py, init_data, data.mode=single): the files <proc>_0, _1, _2
 concatenated, torch.randperm(N, generator=torch.Generator().manual_seed(data_seed + 1)), data_seed 0, cut into
 train 5e5, val 1e5, calib 1e6, test 1e6 in that order (torch 2.1.2 and their 2.9.1 give the same permutation).
-Written per multiplicity to <out>/uq_<proc>.h5:
+Written per multiplicity to <out>/uq_<proc>.h5. `--split uq2` writes <out>/uq2_<proc>.h5 instead, Suprio's split of
+2026-12-01 (backups/suprio_target/zng_protocol_2026-12-01.txt): files <proc>_0, _1, the same permutation, cut into
+train 1e6, val 1e5, test 5e5 (read as kit_uq2_z<g..>__me2).
   bulk_train/bulk  their train then their val events (kit_hardps: train = the first n_train, val = the last n_val)
   bulk_test/bulk   their test events
   split_idx/<role> the indices into the concatenated files, to compare with their runs' split_indices_<i>.npz
@@ -30,30 +32,32 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 PROCS = {"zg": 1, "zgg": 2, "zggg": 3, "zgggg": 4}
-COUNTS = (("train", 500000), ("val", 100000), ("calib", 1000000), ("test", 1000000))
-FILES = (0, 1, 2)
+# split name -> (files, counts in permutation order); the name is the h5 stem's prefix
+SPLITS = {"uq": ((0, 1, 2), (("train", 500000), ("val", 100000), ("calib", 1000000), ("test", 1000000))),
+          "uq2": ((0, 1), (("train", 1000000), ("val", 100000), ("test", 500000)))}
 DATA_SEED = 0
 ALPHA_S = 0.13
 MZ = 91.188
 
 
-def metadata(n):
+def metadata(n, split="uq"):
+    files, counts = SPLITS[split]
     parts = [{"pdg": 1, "mass": 0.0}, {"pdg": -1, "mass": 0.0}, {"pdg": 23, "mass": MZ}] + [{"pdg": 21, "mass": 0.0}] * n
     return {"particles": parts, "alpha_s": ALPHA_S,
             "targets": {"me2": {"n_loops": 0, "alpha_s_power": n, "alpha_power": 1}},
             "source": "Zenodo 16793011 (lloca-experiments-uq branch uq), files " +
-                      ", ".join(f"z{'g' * n}_{i}" for i in FILES),
-            "split": {"data_seed": DATA_SEED, "counts": dict(COUNTS), "torch_randperm_seed": DATA_SEED + 1}}
+                      ", ".join(f"z{'g' * n}_{i}" for i in files),
+            "split": {"data_seed": DATA_SEED, "counts": dict(counts), "torch_randperm_seed": DATA_SEED + 1}}
 
 
-def split_idx(N):
+def split_idx(N, counts):
     import torch
     perm = torch.randperm(N, generator=torch.Generator().manual_seed(DATA_SEED + 1)).numpy()
     out, i = {}, 0
-    for role, c in COUNTS:
+    for role, c in counts:
         out[role] = perm[i:i + c]
         i += c
-    assert i <= N, f"split {COUNTS} needs {i} events, the files hold {N}"
+    assert i <= N, f"split {counts} needs {i} events, the files hold {N}"
     return out
 
 
@@ -63,23 +67,24 @@ def find(src, proc, i):
     return hits[0]
 
 
-def convert(src, out):
+def convert(src, out, split="uq"):
     import h5py
+    files, counts = SPLITS[split]
     os.makedirs(out, exist_ok=True)
     for proc, n in PROCS.items():
-        dst = os.path.join(out, f"uq_{proc}.h5")
+        dst = os.path.join(out, f"{split}_{proc}.h5")
         if os.path.exists(dst):
             print(f"{dst}: exists, kept")
             continue
-        rows = np.concatenate([np.load(find(src, proc, i)) for i in FILES], axis=0).astype(np.float64)
+        rows = np.concatenate([np.load(find(src, proc, i)) for i in files], axis=0).astype(np.float64)
         P = 3 + n
         assert rows.shape[1] == 4 * P + 1, f"{proc}: {rows.shape[1]} columns, expected {4 * P + 1}"
         assert np.all(rows[:, -1] > 0), f"{proc}: a non-positive |M|^2"
-        idx = split_idx(len(rows))
+        idx = split_idx(len(rows), counts)
         mom, y = rows[:, :-1].reshape(len(rows), P, 4), rows[:, -1]
         tmp = dst + ".tmp"
         with h5py.File(tmp, "w") as f:
-            f.attrs["metadata"] = json.dumps(metadata(n))
+            f.attrs["metadata"] = json.dumps(metadata(n, split))
             for grp, sel in (("bulk_train/bulk", np.concatenate([idx["train"], idx["val"]])),
                              ("bulk_test/bulk", idx["test"])):
                 g = f.create_group(grp)
@@ -129,11 +134,12 @@ if __name__ == "__main__":
     c = sub.add_parser("convert")
     c.add_argument("src")
     c.add_argument("--out", default=os.path.join(os.environ.get("DATA_DIR", "."), "zng_uq"))
+    c.add_argument("--split", choices=sorted(SPLITS), default="uq")
     x = sub.add_parser("crosscheck")
     x.add_argument("--n", type=int, default=100)
     x.add_argument("--out", default=os.path.join(os.environ.get("DATA_DIR", "."), "zng_uq", "crosscheck.json"))
     a = ap.parse_args()
     if a.cmd == "convert":
-        convert(a.src, a.out)
+        convert(a.src, a.out, a.split)
     else:
         crosscheck(a.n, a.out)
