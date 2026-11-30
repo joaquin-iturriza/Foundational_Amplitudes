@@ -57999,6 +57999,9 @@ entries:
     2: 'Read the lxplus eval batch (11 jobs, ladder_lxplus_{0..9}.txt + ladder_lxplus_traced.txt; 359 trials incl. 28+ ee_bb_nlo
       on the reshifted truth): collect_delta into delta_data/lxplus_ladder.npz, relm_delta.report (rebuilt vs recorded within
       1.2x), per-trial wall time'
+    3: 'Jean Zay: checkout to trunk by the CC bundle route (site copy + fetch + ff), one list trial through eval_delta as
+      a CPU job (EVAL_DELTA line, preds_test.npz), then 12 GPU jobs ladder_jeanzay_{00..11}.txt; the 2 ee_bb_nlo lists after
+      ladder_data_check''s Jean Zay D111 correction'
   done_when: python3 -c "import json,sys; d=json.load(open('analysis/transfer/relmeasure_cells.json')); sys.exit(0 if not
     any(w=='no evaluation' for _,w in d['skipped']) and 'udbar_enu wpole vs step1' in d['probes'] else 1)" && grep -q 'retrained
     from their own' docs/results.tex
@@ -58546,6 +58549,11 @@ entries:
       if:
       - 'all reproduce: redraw once Jean Zay''s lists are in'
       - 'some off by >1.2x: listed apart, traced from their logs'
+    3:
+      feeds: 'D655/D627: the Jean Zay half of the rung_focus/finale cells'
+      if:
+      - 'readout OK: submit the 12 jobs'
+      - 'readout fails: trace from the log, fix, rerun the readout'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
