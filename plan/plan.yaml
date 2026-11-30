@@ -58638,10 +58638,9 @@ entries:
       selects on the previous validation; _validate appends only on cadence steps): append on the last step with a per-entry
       step record (run_trial.py val_curve x validate_every and kit_curves read curves by index), test, worktree, repo review;
       merged only after the test''s last runs'
-    6: 'A7 compartmentalised combination (revision 11b): smokes smoke_cat_a7, smoke_zng3_A7 (then smoke_zngft3_A7 and the
-      scorer smoke from its model); each wave on its own smoke or parent (cat_a7 on smoke_cat_a7; Z+ng parents and controls
-      on smoke_zng3_A7; fine-tunes on smoke_zngft3_A7 and their parent; KIT and H5 runs on cat_a7); read under the win rule
-      against A0, A1 and each axis''s winner'
+    6: 'A7 catalog wave (revision 11b): on smoke_cat_a7''s pass (FA-ccin2p3-c472cb16) the catalog parent cat_a7, then on its
+      end its KIT fine-tunes pre_catft_A7 (u ubar g, u ubar g g) and H5 runs pre_h5ft/h5scr_a7_d1000/_d10000; read under the
+      win rule (phase space fine-tuned, catalog H2, H2.5, H5)'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -58875,9 +58874,9 @@ entries:
     6:
       feeds: 'which target preprocessing to adopt (D624/D625): one target for every axis or not feasible'
       if:
-      - 'A7 best or level on every axis: final three-seed runs against A0 and A1 (design YES)'
-      - 'A7 loses a read at the working point: the conditional 8-trial search of that cell (and the winner''s), best against
-        best, within the ~41 GPU-h left; still loses: not feasible with one target'
+      - 'A7 best or level on these reads: counted toward the design YES'
+      - 'A7 loses a read at the working point: the conditional 8-trial search of that cell, best against best, within the
+        ~41 GPU-h left; still loses: not feasible with one target'
   owner:
     agent: a343a5cfc6138ef99
     state: working
