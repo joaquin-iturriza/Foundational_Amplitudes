@@ -58836,9 +58836,13 @@ entries:
       (CC, --mem 128G), smoke_tt_A2, smoke_ttloop_A2 once CC /sps/lpnhe has room past the site gate''s 5 GB margin; on their
       pass the 12 runs (cat_a2; pre_tt_A2 and pre_ttloop_scr_A2_d* at once; pre_ttloop_ft_A2_* on pre_tt_A2''s end; pre_catft_A2
       x2 and pre_h5ft/h5scr_a2_d* on cat_a2''s end), read by read.py, verdict_figs and colourless_read'
-    10: 'A2 catalog chain (revision 11c): on smoke_cat_a2_r2''s pass (FA-ccin2p3-0b070ec4, --time 03:45:00 after the 02:00:00
-      smoke''s own wall refusal) the parent cat_a2 (CC, --mem 128G, --time 06:00:00, SUBEPOCH_OK=1), then on its end pre_catft_A2
-      x2 and pre_h5ft/h5scr_a2_d1000/_d10000; read by read.py, verdict_figs and colourless_read'
+    10: 'A2 catalog follow-ups read (revision 11c): parent cat_a2 FA-ccin2p3-a8d87e54 ended clean (training + sigma stage,
+      2313 zero-shot probes, 1 error: v4_bbx_ghhwpwm mixed-generation pools); its zero-shot score score.py zs pre_a2 (detached
+      zs_a2 -> data/score_zs_pre_a2.json) and 6 follow-ups on CC (pre_catft_A2 u ubar g FA-ccin2p3-b62539f5 / u ubar g g FA-ccin2p3-fc0b09cd;
+      pre_h5ft/h5scr_a2_d1000/_d10000 FA-ccin2p3-4934c24c d19efe98 b76ed2a0 96dd8293): on their end read the KIT fine-tunes''
+      strata (kit_zoom -> catft_runs_cc / catft_zoom_cc) and like-for-like curves (kit_curves raw -> kit_curves_raw_catft_a2_read.json),
+      H5 (score.py ft h5_a2 -> score_ft_h5_a2.json), add the A2 files to read.py, effect_figs.py, colourless_read.py, re-read
+      read.json and redraw verdict_figs'
     11: 'A7 Z+ng at the working point loses the legs axis to A1 (read.py after fa51bd697: Z+4g zero-shot raw A7 4.84 vs A1
       0.211, affine-mapped 1.345 vs 0.202 and vs A0 0.438; fine-tuned D_ft 1e3 A7 0.764 vs A1 0.199; 1e4 level 0.0905 vs 0.0829;
       A1''s n<=3 parent fails the curve test, sep 1.68). Per revision 11a''s NO-at-the-working-point branch: the conditional
@@ -59163,10 +59167,10 @@ entries:
       - 'A2 wins an axis (>= 2 wins, no loss vs A0 and A1): the axis verdict is re-read with A2 as a winner'
       - 'A2 wins no new axis: the 11:45 verdict stands with A2''s rows added'
     10:
-      feeds: 'which target to adopt (D624/D625): A2''s rows on legs zero-shot H2/H2.5, phase space fine-tuned and loops H5'
+      feeds: 'D624: which target is adopted (A2 = R as in eq. 3 on the catalog axes)'
       if:
-      - 'smoke passes: cat_a2 parent, then its fine-tunes'
-      - 'smoke fails: read its log, fix, rerun the smoke'
+      - 'A2 wins or levels the catalog axes: R row enters the per-axis winners'
+      - 'A2 loses: the catalog verdict stands without it'
     11:
       feeds: 'which target to adopt (D624/D625): is A7 one target for both camps (YES) or not feasible with one target (NO
         after search)'
@@ -67024,8 +67028,6 @@ entries:
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
-    '10': 'FA-ccin2p3-a8d87e54 (cat_a2 parent; smoke_cat_a2_r2 FA-ccin2p3-0b070ec4 passed: 2241 zero-shot probes, 0 errors,
-      V3_SHORT_DONE)'
     '8': the A2 catalog chain of step 10 (its parent cat_a2, then pre_catft_A2 x2 and pre_h5ft/h5scr_a2)
     '13': '2026-12-01'
     '11': the local sweep driver pre_zng3hpo_A7 (tools/detach.py label pre_zng3hpo_A7, its DONE event when all 8 trials end;
