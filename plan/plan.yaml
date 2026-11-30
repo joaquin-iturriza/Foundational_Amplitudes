@@ -66914,7 +66914,29 @@ entries:
       CC 13 GB with a 5 GB margin; ~805 run dirs x 35 MB = 28 GB peak before pruning does not fit; (2) preprocessing (preproc_settle
       open, D624) must be Joaquin''s answer before the design passes, not ride with the confirm'
     at: '2026-11-30T14:48:41+00:00'
-  asks: []
+  asks:
+  - ask: 'GPU budget: 158 GPU-h above 30 with no decision covering it. Joaquin, MK''s loop setup is ready to run. Base, as
+      he set it, 84 GPU-h: 3 pretrainings T, T+L1, T+L2 (1 run each, 8.5 GPU-h) and, on the one-loop u u~ -> d d~ and u u~
+      -> Z Z, 4 arms (scratch ln|V|, scratch V/B x B, fine-tune from T, fine-tune from T+L) at 5 data sizes, each an 8-trial
+      search and 2 seed reruns. Extension A (his; pools on disk): one-loop u u~ -> t t~ from one-loop e+e- -> t t~, 37 GPU-h.
+      Extension B (his; 3 new EW pools, CPU): EW e+e- -> d d~ one loop from EW e+e- -> u u~, mu+ mu-, 37 GPU-h. Which: base,
+      +A, +B? Also: (a) MK says "from scratch on log V" and "ladder steps 1-8", the ladder''s target: run now on it, or wait
+      for the preprocessing study (D624)? (b) 1 pretraining seed, the spread taken from catalog_v3, or a 2nd seed of T (+12
+      GPU-h)?'
+    at: '2026-11-30T14:52:51+00:00'
+    searched: 'site decisions --project FA through D658 (D657, D624, D633, D645, D71, D226, D153/D242/D244 budget): none approves
+      158 GPU-h for MK''s setup or settles the preprocessing hold. His messages flagged: 2026-11-14T04:31 a pasted SciPost
+      LaTeX template, no call; 2026-11-17T03:17 comments on figures; 2026-11-17T01:19 paper corrections in general; 2026-10-04T10:57
+      the old EW pools complaint, before MK''s setup; 2026-09-29T00:40 ''run the 3 seed reruns'' of an earlier study, not
+      this one''s parent seed; 2026-11-16T20:00 a writing-style skill; 2026-10-29T19:44 a design for continuous work; 2026-11-11T02:02
+      and 2026-11-11T03:32 a disk incident then; 2026-10-05T04:33 equal-process relabelling; 2026-10-22T12:14 Suprio''s meeting
+      request; 2026-11-28T19:09 the meeting notes (''first decide on what preprocessing we do''), which predate MK''s setup
+      and D657 and name no target for it, so (a) stays open; 2026-11-30T14:17 D657 itself, which adopts MK''s setup but prices
+      nothing and says nothing on preprocessing or parent seeds'
+    blocks_steps: &id005
+    - 2
+    - 3
+    - 4
   owner:
     agent: a2d4b209ffea3a3c8
     state: working
@@ -67779,6 +67801,24 @@ entries:
       if:
       - 'PASS: CPU job and smoke, then the batch at site pick''s width'
       - 'Joaquin waits for preproc_settle: the design is re-based on its adopted target once it closes'
+  ask: 'GPU budget: 158 GPU-h above 30 with no decision covering it. Joaquin, MK''s loop setup is ready to run. Base, as he
+    set it, 84 GPU-h: 3 pretrainings T, T+L1, T+L2 (1 run each, 8.5 GPU-h) and, on the one-loop u u~ -> d d~ and u u~ -> Z
+    Z, 4 arms (scratch ln|V|, scratch V/B x B, fine-tune from T, fine-tune from T+L) at 5 data sizes, each an 8-trial search
+    and 2 seed reruns. Extension A (his; pools on disk): one-loop u u~ -> t t~ from one-loop e+e- -> t t~, 37 GPU-h. Extension
+    B (his; 3 new EW pools, CPU): EW e+e- -> d d~ one loop from EW e+e- -> u u~, mu+ mu-, 37 GPU-h. Which: base, +A, +B? Also:
+    (a) MK says "from scratch on log V" and "ladder steps 1-8", the ladder''s target: run now on it, or wait for the preprocessing
+    study (D624)? (b) 1 pretraining seed, the spread taken from catalog_v3, or a 2nd seed of T (+12 GPU-h)?'
+  waiting_since: '2026-11-30T14:52:51+00:00'
+  searched: 'site decisions --project FA through D658 (D657, D624, D633, D645, D71, D226, D153/D242/D244 budget): none approves
+    158 GPU-h for MK''s setup or settles the preprocessing hold. His messages flagged: 2026-11-14T04:31 a pasted SciPost LaTeX
+    template, no call; 2026-11-17T03:17 comments on figures; 2026-11-17T01:19 paper corrections in general; 2026-10-04T10:57
+    the old EW pools complaint, before MK''s setup; 2026-09-29T00:40 ''run the 3 seed reruns'' of an earlier study, not this
+    one''s parent seed; 2026-11-16T20:00 a writing-style skill; 2026-10-29T19:44 a design for continuous work; 2026-11-11T02:02
+    and 2026-11-11T03:32 a disk incident then; 2026-10-05T04:33 equal-process relabelling; 2026-10-22T12:14 Suprio''s meeting
+    request; 2026-11-28T19:09 the meeting notes (''first decide on what preprocessing we do''), which predate MK''s setup
+    and D657 and name no target for it, so (a) stays open; 2026-11-30T14:17 D657 itself, which adopts MK''s setup but prices
+    nothing and says nothing on preprocessing or parent seeds'
+  blocks_steps: *id005
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
