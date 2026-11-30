@@ -67,13 +67,15 @@ def trials_from_scan(r, cfg):
             continue
         f = o["fid"]
         t = tl[f] if isinstance(f, int) and 0 <= f < len(tl) else tl[-1]
-        out[(o["hp_idx"], t)] = {"hp_idx": o["hp_idx"], "t_steps": t, "val_loss": o["val_loss"], "hp": o["hp"]}
+        out[(o["hp_idx"], t)] = {"hp_idx": o["hp_idx"], "t_steps": t, "val_loss": o["val_loss"], "hp": o["hp"],
+                                 "val_from": "objective"}   # DyHPO's observed objective, until a results record replaces it
     for x in r.get("results", []):
         v = num(x.get("val_loss"))
         if v is None or x.get("hp_idx") is None:
             continue
         k = (x["hp_idx"], x.get("t_steps"))
-        rec = out.setdefault(k, {"hp_idx": x["hp_idx"], "t_steps": x.get("t_steps"), "val_loss": v, "hp": None})
+        rec = out.setdefault(k, {"hp_idx": x["hp_idx"], "t_steps": x.get("t_steps"), "hp": None})
+        rec["val_loss"], rec["val_from"] = v, "val_loss_no_reg"
         rec["proc_val_losses"] = x.get("proc_val_losses")
         rec["run_dir"] = x.get("run_dir")
     return list(out.values())
@@ -87,6 +89,7 @@ def trials_from_driver(d):
         if v is None:
             continue
         out.append({"hp_idx": t.get("hp_idx"), "t_steps": t.get("t_steps"), "val_loss": v, "hp": t.get("hp"),
+                    "val_from": "val_loss_no_reg",
                     "site": t.get("site"), "rid": t.get("rid"), "finished": t.get("finished")})
     return out
 
@@ -142,7 +145,8 @@ def describe(name, cfg, trials, best_cfg, mtime, sites, source, site_recipe=None
     ctx = {k: v for k, v in fp.items()}
     resolved = (best_cfg or {}).get("cfg") or {}
     ctx.update(resolved)
-    best = min(trials, key=lambda t: t["val_loss"]) if trials else None
+    real = [t for t in trials if t.get("val_from") == "val_loss_no_reg"]   # never a penalty or a ratio when we can
+    best = min(real or trials, key=lambda t: t["val_loss"]) if trials else None
     hp = dict((best or {}).get("hp") or {})
     ctx.update({k: v for k, v in hp.items() if k not in resolved})
     inferred = []
@@ -180,7 +184,8 @@ def describe(name, cfg, trials, best_cfg, mtime, sites, source, site_recipe=None
         "parent": pre if setting == "fine-tune" else None,
         "swept": [e.get("name") for e in space], "space": space, "lr_key": lr_key, "lr_best": lr_best,
         "lr_edge_pos": p, "lr_at_edge": None if p is None else (p < EDGE or p > 1 - EDGE),
-        "n_trials": len(trials), "best_val": best["val_loss"] if best else None, "best_hp": hp,
+        "n_trials": len(trials), "best_val": best["val_loss"] if best else None,
+        "best_val_from": (best or {}).get("val_from"), "best_hp": hp,
         "best_run_dir": (best_cfg or {}).get("run_dir") or (best or {}).get("run_dir"),
         "best_proc_val": (best or {}).get("proc_val_losses"),
         "ema": ctx.get("ema"), "ema_decay": num(ctx.get("training.ema_decay")),
@@ -239,7 +244,8 @@ def main():
         if h.get("n_train") and h.get("n_datasets"):
             fp.setdefault("data.train_subsample", h["n_train"] / h["n_datasets"])
         recs[h["sweep"]] = {"cfg": cfg, "trials": [{"hp_idx": None, "t_steps": h.get("best_t_steps"),
-                                                     "val_loss": h["best_val_loss"], "hp": h.get("best_config")}],
+                                                     "val_loss": h["best_val_loss"], "hp": h.get("best_config"),
+                                                     "val_from": "objective"}],
                             "best_cfg": None, "mtime": None, "sites": {"ccin2p3 (2026-09 harvest)"},
                             "source": "hpo_optima.json", "n_obs": h.get("n_obs"),
                             "recipe": {"processes": [{"name": n, "n_train": (h.get("n_train") or 0) / max(1, len(h.get("datasets") or [1])) or None}

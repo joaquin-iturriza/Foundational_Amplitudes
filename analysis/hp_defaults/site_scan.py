@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read-only scan of every DyHPO sweep directory on this site (SWEEP_DIR and RESULTS_DIR): its sweep_config.yaml,
-every observation in dyhpo_state.pkl (hp config, fidelity, val_loss_no_reg) and every results/*.json record
+every observation in dyhpo_state.pkl (hp config, fidelity, the objective DyHPO observed: val_loss_no_reg, a transfer
+ratio, another configured key or a failure penalty; "obs.val_loss" names that value, "objective" says which) and every results/*.json record
 (per-process validation losses, run dir). Prints the gzipped JSON as base64 chunks on lines "HPSCAN <i> <chunk>",
 then "HPSCAN_END <n_chunks> <n_sweeps>"; analysis/hp_defaults/collect.py reassembles them.
 
@@ -62,6 +63,8 @@ def scan(d):
         rec["results"].append({k: r.get(k) for k in ("hp_idx", "t_steps", "val_loss", "proc_val_losses", "run_dir",
                                                       "hpo_obj", "status")})
         rec["mtime"] = max(rec["mtime"] or 0, os.path.getmtime(f))
+    rec["objective"] = ("hpo_obj (transfer ratio)" if (rec["cfg"] or {}).get("scaling_law") else
+                        (rec["cfg"] or {}).get("objective", "val_loss") if rec["cfg"] else None)
     rec["best_cfg"] = best_run_config(d, rec)
     rec["recipe"] = read_recipe(rec)
     return rec
@@ -111,8 +114,10 @@ def flat(d, pre=""):
 def best_run_config(d, rec):
     """The resolved config.yaml (selected keys) of the sweep's lowest-loss trial: its run dir from the results
     record of that hp_idx, else <PROJECT_DIR>/runs/<sweep>/trial_<hp_idx>."""
-    pts = [(o["val_loss"], o["hp_idx"]) for o in rec["obs"] if o["val_loss"] is not None]
-    pts += [(num(r.get("val_loss")), r.get("hp_idx")) for r in rec["results"] if num(r.get("val_loss")) is not None]
+    # the observations hold DyHPO's objective (a transfer ratio, another key or a failure penalty, run_trial.py), so
+    # the best trial is chosen on the results' val_loss (val_loss_no_reg) whenever the sweep has any
+    pts = [(num(r.get("val_loss")), r.get("hp_idx")) for r in rec["results"] if num(r.get("val_loss")) is not None]
+    pts = pts or [(o["val_loss"], o["hp_idx"]) for o in rec["obs"] if o["val_loss"] is not None]
     if not pts:
         return None
     _, hp_idx = min(pts, key=lambda p: p[0])
