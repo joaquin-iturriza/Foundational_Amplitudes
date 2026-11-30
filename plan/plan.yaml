@@ -59206,9 +59206,9 @@ entries:
       - 'not predictable: the level stays the network''s job, as now'
   owner:
     agent: abf378500818c020d
-    state: working
+    state: stopped
     since: '2026-11-30T22:19:19+00:00'
-    state_at: '2026-11-30T22:49:53.816000+00:00'
+    state_at: '2026-11-30T22:55:08.623000+00:00'
     context: 236215
     context_at: '2026-11-30T22:52:40+00:00'
   designs:
