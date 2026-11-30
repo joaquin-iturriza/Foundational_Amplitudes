@@ -156,8 +156,28 @@ def stand_in_split_set(real, counts, scored):
     return split
 
 
-def _build(cfg, swap, path, name):
-    """The experiment built through init_model, with the `swap` role's pool read from `path` (None: none)."""
+def _adopt_net(exp, net):
+    """init_model for a reader that never trains, with the backbone `net` of an earlier build reused: the wrapper and
+    every probe-dependent part _post_instantiate_model sets (particle and diagram encoders, context rows, pair bias,
+    asym buffers) are built as init_model builds them; the backbone's construction and the parent-checkpoint load
+    (_load_pretrained_weights, whose two parses of the parent's config.yaml were ~4.3 s of a probe's ~5.7 s build,
+    cProfile ccj_f8687d309c71) are skipped. The caller loads the parent's whole state dict over the model
+    (load_best_weights), which overwrites everything that load would have set."""
+    from hydra.utils import instantiate
+    from base_experiment import mup_finalize
+    if "loss" in exp.cfg.model.net:
+        exp.cfg.model.net.loss = exp.cfg.training.loss
+    exp.model = instantiate(exp.cfg.model, net=net)
+    exp._post_instantiate_model(exp.model)
+    if exp._is_mup_model():
+        mup_finalize(exp.model)
+    exp.ema = None
+    exp.model.to(exp.device, dtype=exp.dtype)
+
+
+def _build(cfg, swap, path, name, net=None):
+    """The experiment built through init_model, with the `swap` role's pool read from `path` (None: none); with `net`
+    (a reader's backbone from an earlier build of the same parent) the model around it (_adopt_net)."""
     real = datagen.ensure_split_set
     from tools import kit_hardps as kh
     real_cd = kh.check_disjoint
@@ -180,7 +200,8 @@ def _build(cfg, swap, path, name):
         from experiment import AmplitudeExperiment
         exp = AmplitudeExperiment(cfg)
         exp._init(); exp.init_physics(); exp.init_geometric_algebra()
-        exp.init_data(); exp._init_dataloader(); exp.init_model()
+        exp.init_data(); exp._init_dataloader()
+        exp.init_model() if net is None else _adopt_net(exp, net)
     finally:
         datagen.ensure_split_set = real
         kh.check_disjoint = real_cd

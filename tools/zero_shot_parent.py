@@ -25,6 +25,8 @@ ZS_ALLOW_PHYSICS_MISMATCH) is given; the reason goes into the ZERO_SHOT record a
 The parent's checkpoint is read from disk once per call: both loads of every probe's build (init_model's
 fine-tune load and load_best_weights) take a copy of that one read's containers, its tensors shared (cached_parent_loads), so every probe
 starts from the same tensors as before; s_stages in each ZERO_SHOT record gives the seconds of each stage.
+The model's backbone is built once per call (--build once): later probes build their data and the model's
+probe-dependent parts around it and skip init_model's checkpoint load, which load_best_weights overwrites anyway.
     python tools/zero_shot_parent.py --parent <pretraining run dir> [--twins J] [--save-dir D]
         [--allow-physics-mismatch "<reason>"] <probe recipe.yaml> [...]
 """
@@ -62,9 +64,11 @@ ap.add_argument("--signed-magnitude", action="store_true",
                      "the magnitude a log|M|^2 model predicts; its sign, which such a model has no output for, is not scored")
 ap.add_argument("--allow-physics-mismatch", default=os.environ.get(pool_physics.ALLOW_ENV) or None, metavar="REASON",
                 help="score a probe whose pool's physics differs from the parent's training catalog; the reason is saved")
-ap.add_argument("--build", choices=("cached", "load"), default=os.environ.get("ZS_BUILD", "cached"),
-                help="the parent's config per probe: cached (parsed once at start-up) or load (re-read per probe, "
-                     "the original path, kept for A/B)")
+ap.add_argument("--build", choices=("once", "cached", "load"), default=os.environ.get("ZS_BUILD", "once"),
+                help="once (default): the parent's config parsed once and its model's backbone built once, each probe "
+                     "building only its data and the probe-dependent parts of the model around it (rebuild_run._adopt_net); "
+                     "cached: config parsed once, the whole experiment and the parent's checkpoint load per probe; load: "
+                     "the config re-read per probe too (the original path). cached and load kept for A/B")
 ap.add_argument("--workers", type=int, default=int(os.environ.get("ZS_WORKERS", "1")),
                 help="probes scored in parallel by this many processes, sharing the GPU (0: one per two CPUs of the "
                      "job, at most 8 and at most one per probe). Default 1: in the A/B FA-ccin2p3-bfec5501 (V100, 62 H1 "
@@ -159,6 +163,9 @@ _parent_cfg_base = OmegaConf.to_container(_pcfg, resolve=False)
 _parent_cfg_base["data"]["dataset"] = []
 _parent_cfg_base["data"]["amp_orders"] = []
 
+_shared = {}   # --build once: {"net": the parent's backbone, from the first probe built}
+
+
 def _read(recipe):
     """Score one probe recipe (prints its ZERO_SHOT lines, writes its .npz)."""
     _t0 = time.perf_counter(); stages = {}
@@ -204,8 +211,10 @@ def _read(recipe):
             cfg.evaluation.batchsize = min(int(cfg.evaluation.batchsize), 256)
         cfg.fine_tune.offshell_stats = "parent"
         clear_start_only(cfg.fine_tune)   # the parent's own scored model, as it was read
+    # --build once: the backbone of the first probe built is reused (a LoRA parent's injected modules: full build)
+    net = _shared.get("net") if a.build == "once" and not cfg.fine_tune.get("lora", {}).get("enabled", False) else None
     try:
-        exp = _build(cfg, None, None, None)          # init_model loads the parent's weights, as a fine-tune does
+        exp = _build(cfg, None, None, None, net=net)  # init_model loads the parent's weights, as a fine-tune does
     except Exception as e:                            # a missing pool or sidecar on this site: listed, not dropped
         import traceback   # an OSError's repr drops its filename: name it and the raising frame
         where = traceback.extract_tb(e.__traceback__)[-1]
@@ -233,6 +242,7 @@ def _read(recipe):
     # as fine-tunes start from it since D63 (base_experiment._ckpt_scored_state)
     stages["physics_check"] = time.perf_counter() - _t; _t = time.perf_counter()
     ema_applied = load_best_weights(exp.model, parent)
+    _shared.setdefault("net", exp.model.net)
     probe = str(exp.cfg.data.dataset[0])
     N = int(exp._proc_npart[0])
     exp.model.to(exp.device, dtype=exp.dtype).eval()

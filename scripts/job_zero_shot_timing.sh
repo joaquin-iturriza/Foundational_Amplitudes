@@ -12,14 +12,14 @@
 # read of it ($SCRATCH/zz_<cat>_short_<arm>/<axis>/<probe>.npz), array by array: ZS_SAME / ZS_DIFF / ZS_NO_EARLIER per
 # probe and one ZS_COMPARE summary line. Every ZERO_SHOT record carries s_stages (seconds per stage of that probe).
 #   REREAD=<run id> site submit <site> FA scripts/job_zero_shot_timing.sh --env ARM=v4_dimensionless_muon --env AXIS=H1 --env N=50
-# ARM, CAT (v4), AXIS (H1), N (50), SPLIT (val; the axis loop's split for the axis), PROFILE (K: the first K probes
+# ARM, PARENT (a run dir; default runs/catalog_<CAT>_short/<ARM>), CAT (v4), AXIS (H1), N (50), SPLIT (val; the axis loop's split for the axis), PROFILE (K: the first K probes
 # again under cProfile, ZS_PROF lines), AB (1: the A/B of the reader's paths below; AB_PATHS picks them). Ends with one RUN_SUMMARY line (rc, probes, wall seconds).
 
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
 ARM=${ARM:?ARM: the short arm whose run is read}; CAT=${CAT:-v4}; AXIS=${AXIS:-H1}; N=${N:-50}; SPLIT=${SPLIT:-val}
-PARENT="$PROJECT_DIR/runs/catalog_${CAT}_short/$ARM"; EARLIER="$SCRATCH/zz_${CAT}_short_$ARM/$AXIS"
+PARENT="${PARENT:-$PROJECT_DIR/runs/catalog_${CAT}_short/$ARM}"; EARLIER="$SCRATCH/zz_${CAT}_short_$ARM/$AXIS"
 ls "$PARENT"/models/model_run0_best.pt* >/dev/null 2>&1 || { echo "no best checkpoint in $PARENT"; exit 1; }
 R="$SCRATCH/zz_zs_timing_${ARM}_${AXIS}_${SLURM_JOB_ID:-$$}"
 mkdir "$R" "$R/recipes" "$R/pred" || { echo "$R exists: refusing a folder this job did not make"; exit 1; }
