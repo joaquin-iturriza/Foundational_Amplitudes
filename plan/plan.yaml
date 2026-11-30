@@ -71178,3 +71178,31 @@ entries:
     state_at: '2026-11-30T14:24:43+00:00'
     context: 155630
     context_at: '2026-11-30T14:35:29+00:00'
+  designs:
+  - at: '2026-11-30T14:44:08+00:00'
+    question: 'How do the best HPs (lr, lr_scale, batch, warm-up, L2 lambda, EMA, Muon weight decay) of every DyHPO search
+      we have depend on D_train per process and training steps, separately for pretraining (multi-process), from-scratch single-process
+      and fine-tune searches; which optimizer (AdamW vs MuonAdamW) and scheduler (cosine vs WSD) wins best against best on
+      matched cells; which processes sit outside the trend. CPU only: a read-only scan of the sweep dirs on CC, Jean Zay and
+      lxplus (analysis/hp_defaults/site_scan.py; lxplus as a CPU job scripts/job_hp_scan.sh) plus sweeps_local and the 2026-09
+      harvest, merged by collect.py, then figures.'
+    prior: docs/results.tex sec:lrlaw (771 CC sweeps 2026-09, AdamW + cosine, MSE loss; inverted-U lr*(t) peaking at 3e3 steps,
+      lr* ~ D^0.15-0.3 saturating; random-search caveat before 2026-10-10); analysis/hpo_optima/hpo_optima.json; HPO rules
+      2-4 (fa-sweeps-and-hpo); D155/D158 Muon switch, D423 WSD, D426 no batch with lr, D649 batch protocol, D25 fixed fine-tune
+      points lr 1.3e-3/2.2e-3.
+    measure: 'Per search: the best trial''s HPs on val_loss_no_reg (results records; observation-only objective values marked
+      and kept out of the defaults). Trend: least-squares fit log10 lr* = a + b log10 t + c log10 D per setting and optimizer,
+      residual spread s; a process is an outlier when |residual| > 2 s. Optimizer/scheduler: ratio of best val_loss_no_reg
+      on cells matched in setting, process, D_train, steps and loss.'
+    check: On the local inventory (969 searches, 3139 trials, collect.py at 56d69f50c) the best lr spans 1e-4..3e-2 and the
+      2026-09 harvest already showed lr* moving with t and D (sec:lrlaw), so the fitted slopes are measurable on this data.
+    fixed: 'No training; data as recorded: each search''s own model, loss, recipe and window. Searches whose best lr sits
+      within 15% of its window edge (log range) are drawn hollow and kept out of the fit.'
+    control: 'Optimizer and scheduler: best against best on matched cells (same setting, process, D_train, steps, loss); trends:
+      the other setting / optimizer drawn on the same axes.'
+    seeds: As recorded (searches use seed 42; seed spread from the seed runs where a cell has them).
+    outcome: 'Yes: a rule lr*(D, t) per setting and optimizer with a band of 2 s and named outliers, a winner per matched
+      comparison, proposed defaults. No (no trend beyond the spread): a single default per setting with its spread, outliers
+      listed.'
+    sources: edge 15% <- sweep/aggregate_hpo_optima.py EDGE_FRAC; outlier 2 s <- measured residual spread of the fit; matching
+      on loss <- val_loss_no_reg not comparable across losses (fa-canonical-setup target levers)
