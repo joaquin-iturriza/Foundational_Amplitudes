@@ -36,7 +36,7 @@ for pat, a, b in PAIRS:
         f = buffers(ft)
         if f is None:
             continue
-        ctl = re.sub(a, b, ft)
+        ctl = re.sub(a, b, ft).replace("kit_A_ft_", "kit_A_")   # a fine-tune's run dir carries mode A_ft
         if not os.path.isdir(ctl) and "pre_catft_" in ft:   # KIT: the 1e5 from-scratch cell of the same arm
             ctl = next(iter(sorted(glob.glob(re.sub(r"_r\d+_seed", "_seed", ctl)))), ctl)
         c = buffers(ctl) if os.path.isdir(ctl) else None
