@@ -65243,10 +65243,6 @@ entries:
       added to the search space (int_log [128, 3162]), 8 trials each as the stage-2 searches (4 searches, ~9 GPU-h); each
       best read against the other in median |ln(|M|^2_pred/|M|^2_true)|, all and per region, beside step 2''s full-batch arms;
       design, design review, then submit at site pick''s width'
-    4: 'Step 2b (GPU, D631, design @430d2a404): the five t t~ one-loop arms x seeds 42-44 (15 runs, CC only) from the bests
-      of the full-batch searches re-run on today''s corrected pools (ftedge_s2r_{ft,scr}_ee_ttbar_nlo): python3 analysis/ft_edge/submit_step2.py
-      --site ccin2p3 --targets ee_ttbar_nlo once both searches have their 8 trials; the searches'' bests themselves first
-      read as the corrected-target fine-tune-against-scratch cell (step 1''s t t~ verdict was on the shifted pools)'
     6: 'Step 5b (CPU, eval-only re-read, D631): the same question on the searches whose trials still hold their predictions:
       every observed trial of the two corrected t t~ one-loop full-batch searches (ftedge_s2r_*, 15 trials, cells set s2rsrch)
       and of the four batch-searched step-3 searches (ftedge_s3_*, 31 trials + the 3 of the edge wave, cells set s3), read
@@ -65296,13 +65292,6 @@ entries:
       - 'the fine-tune keeps or gains the edge with the batch searched: the full-batch protocol caused the loss; step 2''s
         arms are re-read for what the batch changes along the trajectory (update size, memorisation), and the batch goes into
         every later fine-tune cell'
-    4:
-      feeds: why the fine-tune loses its edge over scratch along training on e+e- -> t t~ one loop, and whether it loses there
-        at all on the corrected target
-      if:
-      - 'the re-run fine-tune best loses beyond the band 2.38: submit the 15 arms and read the trajectory as step 2''s design'
-      - 'the re-run fine-tune is within or better: no loss point on this target; the arms still run for the decomposition,
-        and step 1''s t t~ verdict goes to Joaquin as a question with the figure'
     6:
       feeds: whether the fine-tune's lost edge is the selection objective's (val MSE carried by a few validation events) rather
         than the fine-tune's
@@ -66815,7 +66804,6 @@ entries:
       data/step2_runs.json, data/readout.json, sweep/sweep_config_ftedge_s2*_*.yaml, sweep/sweep_config_ftedge_s3_*.yaml
     written: '2026-11-30T03:22:46+00:00'
   step_waits:
-    '4': detach ftedge_s2read2 (reread s2 incl. the 15 t t~ arms, trajectories)
     '3': drive.py sweeps ftedge_s3_{ft,scr}_{bbx_zz,ee_ttbar_nlo} (detach ftedge_s3)
   targets:
   - batch: step2_smoke
