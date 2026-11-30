@@ -66593,6 +66593,7 @@ entries:
       it) and submit is refused; the A7 catalogue smoke passed (V3_SHORT_DONE, MaxRSS 84 GiB, 2h48); resubmit at the next
       wake (step 7''s runs, ~0.4 h) with SUBEPOCH_OK=1, --mem 128G, --time 06:00:00 (target 4.7 h recorded)'
     '9': worker aec03f3dd2b79a1a6 reverting the two legend labels and fixing the send_check slash rule
+    '8': FA-ccin2p3-bd1d9cf1 FA-ccin2p3-e0ad1895
   handoff:
     state: '2026-11-30 ~15:00 CET. Step 9 done: verdict_figs.py one panel per read in the standard box @0db63cbbb (9 figures;
       captions scratchpad verdict_captions2.txt, check_caption OK; main session holds them until the A7 and A2 rows exist);
