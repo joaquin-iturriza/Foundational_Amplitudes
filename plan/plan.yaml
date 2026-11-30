@@ -57960,7 +57960,9 @@ entries:
   decisions:
   - D627
   next: null
-  done_when: null
+  done_when: python3 -c "import json,sys; d=json.load(open('analysis/transfer/relmeasure_cells.json')); sys.exit(0 if not
+    any(w=='no evaluation' for _,w in d['skipped']) and 'udbar_enu wpole vs step1' in d['probes'] else 1)" && grep -q 'retrained
+    from their own' docs/results.tex
   notes_ref: par:ladder_relmeasure
   match: trrel_*
   evidence:
@@ -58337,6 +58339,7 @@ entries:
       step 4 dropped. Also: CC''s ee_dd_ew_nlo val/test pools were rewritten 2026-11-28 22:49 UTC (md5 differs from lxplus''s
       2026-10-04 copies, on which the star-arm sweeps trained); a re-run or re-evaluation of an ee_dd_ew_nlo cell on CC reads
       other |M|^2.'
+  checked_before: 84e810794
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
