@@ -63091,6 +63091,22 @@ entries:
       r5 clean (FA-ccin2p3-01551ed1; r4 cancelled by our uid after 24 s, cause not found). (4) Repo reviewer PASS on the backlog
       (watermark b86547067), nits: kit_zoom --runs needs --out (applied @4281d3df3), born_record tmp names, sidecar finite
       check.'
+  - at: '2026-11-30T01:34:38+00:00'
+    text: '2026-11-30T02:45: (1) Every Z+ng fine-tune and from-scratch control of the first wave (104 on CC, 4 lxplus, 2 slim
+      controls) ran 49/489 steps at the inherited Suprio-protocol validate_every_n_steps 1000: no validation after step 0,
+      so no checkpoint selection (the design''s early stopping on val_loss_no_reg) and no curve; FA-ccin2p3-0e572400 (pre_zngft1_A1_d1000)
+      failed outright (last-step selection fell back to the NLL, above the 1e10 init, no best checkpoint, sigma stage FileNotFoundError).
+      Fix launch.py ZNG_FT_VAL training.validate_frac=0.02 (the H5 fine-tunes'' cadence) @8b9d3b6df; all 110 rerun as _r2
+      (CC 68, lxplus 42 per site pick --hours 0.1; target 2.7 h); the 104 CC dirs deleted (delete_debris.py new class listed,
+      analysis/preproc_settle/data/debris_zngft_noval.txt, manifest $SCRATCH/zz_cc_disk/deleted_pre_20261130.tsv, 5.03 GiB)
+      with the 8 catalog smoke prediction dirs (1.13 GiB); CC /sps/lpnhe was 7.0 GB free before. Open code defect, not fixed:
+      base_experiment.train''s last-step validation of a run whose iterations are not a multiple of the cadence compares the
+      previous validation''s value (_validate appends only on cadence steps). (2) The n<=2, n<=3 Z+ng parents were missing
+      from the curve read because a multi-dataset run logs ''Val loss (combined): .. | val_loss_no_reg: x'' with no step,
+      which tools/kit_curves.py did not parse: fixed @bb038695f (steps from the logged cadence); lxplus runs read where they
+      are (collect --site lxplus, kit_curves_pre_lxplus.json). (3) 5 more catalog parents ended clean (a0 a1 a3 a4 a5b, V3_SHORT_DONE):
+      their 10 KIT and 24 H5 fine-tunes/controls submitted (CC 32, lxplus 2 = pre_catft_A5b after site copy of its parent;
+      target 0.7 h).'
   step_waits:
     '3': 'FA-ccin2p3-50e1eecd FA-ccin2p3-2a6f1600 FA-ccin2p3-34374dd4 FA-ccin2p3-8f57124f FA-ccin2p3-fbb6d9b7 FA-ccin2p3-da147c8e
       FA-ccin2p3-9292cd75 FA-ccin2p3-6a8e95fd FA-ccin2p3-04c04aea (catalog parents: their KIT fine-tunes pre_catft_<arm> on
