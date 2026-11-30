@@ -71456,3 +71456,17 @@ entries:
     sources: edge 15% <- sweep/aggregate_hpo_optima.py EDGE_FRAC; near-optimal band and win threshold <- measured seed spread
       of the paired seed runs (par:v3_muon, 68k pair); outlier <- measured spread of its cell; loss by date <- config/default.yaml
       HETEROSC commit 9575cdb2 (D226); random-search era <- sec:lrlaw (fix 4606315, 2026-10-10); batch <- D649, D514
+    passed_at: '2026-11-30T14:51:57+00:00'
+    reviewer: 'Revised design re-checked against D658 and the 7 earlier fixes. (2) The trend is now binned medians in (log
+      t, log D) cells per setup (optimizer x scheduler x loss x random-search era), with the inverted-U form of sec:lrlaw
+      (peak ~3e3 steps, slopes +0.43..0.51 / -0.55..-0.58, lr* x2.2 over D=700..70k) drawn where a setup spans the peak, so
+      the binned medians can see the moves already measured. (3) The win threshold and near-optimal lr band come from the
+      paired-seed spread (par:v3_muon seeds 42/43, the 68k Muon/AdamW pair); outliers are judged against their cell''s measured
+      spread; a comparison inside the spread is a tie. Every other HP gets median, IQR and rank correlation; batch comes from
+      D649/D514, not refitted. The optimizer and scheduler answer rests on the dedicated pairs (par:v3_muon, the 68k pair,
+      muon_hp, par:v4_warm_start_fixes/D423, the zng_uq protocol test D498), not on the 2 optimizer-matched search cells.
+      Loss is inferred by date from 9575cdb2 and marked; the 686 objective-only harvest searches are their own era. Check
+      5 terms: muon, MuonAdamW, WSD, scheduler, optimizer, lr_scale, EMA, warm, batch, HPO, sweep, default, hyperpar (results.tex,
+      site decisions); prior now lists them all. The CC scan crash is fixed in 512420101 (safe_scan; the owner''s note cites
+      c55da8997, which is the plan commit). The read-only scan job is itself the readout, so collect.py must parse one site''s
+      HPSCAN_END before the figures are drawn. Checks 12-14 and 17-18 do not apply: CPU only, no training.'
