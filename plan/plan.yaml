@@ -58517,6 +58517,39 @@ entries:
       ff) and that the jobs go out only on that commit. Everything else holds: 117 + 3 trials = lists 34+34+36 and 16 (counted);
       measure, 1.2x band, control, no-seed re-reads as passed at 10:23; wall 0.5 h target / 1 h limit from this batch''s own
       Jean Zay jobs (22-25 min per 33-35 trials); 4 GPU jobs, ~2-4 GPU-h, inside D627''s work.'
+  - at: '2026-11-30T12:01:08+00:00'
+    question: 'Addendum to the design passed 2026-11-30 10:23 (same question: rung_focus, rung_focus_paper, finale_synth_paper
+      and the star figures redrawn in median |ln(|M|^2_pred/|M|^2_true)|, D627/D636/D655), revised after the 12:0x FIX. Drawing
+      them from the 771 evaluations read (lxplus 359/359, Jean Zay 412/415) shows cells those figures read that the 809 lists
+      left out: (a) the 8k-step best trial of every ladder cell at D=10^3.5 and of u d -> u d at 10^2.5, 10^3 (131; rung_focus.overall()
+      ranks on the 8k grid, a 32k cell not run is drawn open from its 8k value); (b) 45 finale/synthetic/Sudakov-arm/step-1
+      cells of the paper figures (finale_synth.cell). Checkpoints exist for 117 of (a) and 12 of (b) (glob models/model_run0_best.pt*
+      on all three sites, 2026-11-30); the other 14 of (a) (all rung 9) and 33 of (b) are on no site and are named in the
+      caption with the 162. Plus re-run the 3 Jean Zay trials lost to the shared-chunk race (datagen fix 39ef193b6).'
+    prior: 'The passed design of 10:23 and its batch (771 evaluated; 24 cells off the 1.2x check listed apart). Searched relmeasure_lists/*.txt
+      and ladder_pruned_trace.tsv for the new cells: none listed, none traced. results.tex par:ladder_relmeasure has no 8k
+      D=10^3.5 value; site decisions: D627, D636, D655 cover these figures; no decision on these cells apart.'
+    measure: 'As passed: median over test events of |ln(pred/true)| per trial (tools/eval_delta.py, collect_delta.py -> delta_data/<site>_ladder.npz,
+      relm_delta.med), rebuilt validation MSE within 1.2x of the record else listed apart; training-time target (reshift)
+      as passed. Lists at c1188cb4f: lxplus relmeasure_lists/ladder_lxplus_8kd7.txt (17, incl. its 1 e+e- -> b b~ trial: lxplus
+      pools corrected, read with the reshift as the passed batch); Jean Zay ladder_jeanzay_8kd7_{00,01,02}.txt (36, 37, 33
+      = 106 incl. the 3 race reruns; no e+e- -> b b~ line); Jean Zay''s 9 e+e- -> b b~ cells apart in ladder_jeanzay_bbnlo_2.txt,
+      held with bbnlo_0/1 for ladder_data_check''s Jean Zay D111 correction (its pools still mass_shift None, read 2026-11-30).
+      JEAN ZAY CODE: its 3 jobs go out only once its checkout is at c1188cb4f or later (datagen lock 39ef193b6, the lists),
+      brought by the CC bundle route (bundle on CC, site copy CC->Jean Zay, fetch, site sync fast-forward) as on 2026-11-30
+      morning; checked by git rev-parse there before submitting. Wall target 0.5 h per job (this batch''s own jobs: 33-35
+      trials ended 22-25 min after start on Jean Zay A100, ~31 min on lxplus), limit 1 h.'
+    check: 'The 8k values move what the figures draw: rung_focus_relm drawn 2026-11-30 12:55 without them names a ''lowest
+      mean error'' pretraining in 3 legend entries against 6 in the MSE rung_focus; finale_synth_paper_relm lacks the finale
+      arm at D=10^3.5 on 7 probes.'
+    fixed: Trial per cell by cells.py's MSE selection, unchanged (finale/synthetic by finale_synth.cell); its config, checkpoint,
+      data stats; EMA as validated; no training.
+    control: Scratch on the same probe and D, as in the passed design (its cells already evaluated).
+    seeds: 'None: re-reads of existing trials (one seed each, as the MSE figures); band S(p,k) of relmeasure_cells.json beside.'
+    outcome: 'Yes: the cells evaluated within 1.2x, ranking, open points and finale points drawn in relm. No: a cell off 1.2x
+      is listed apart with its ratio, its rung stays unranked, named on the panel as now.'
+    sources: '1.2x <- measured eval reproduction spread (108 Jean Zay tf32off/recorded ratios, passed design); 25 GPU-h <-
+      D627 names this work: 4 jobs x 0.5 h = 2 GPU-h at target, 4 at limit, on top of the passed batch''s ~25'
   targets:
   - batch: relm_cpu_eval
     wall_h: 1.0
