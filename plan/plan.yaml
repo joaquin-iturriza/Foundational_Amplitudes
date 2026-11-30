@@ -58384,9 +58384,6 @@ entries:
     2: Rerun the three 9e5 KIT u ubar g ladder runs whose kit_predict rebuild refused (A1 FA-lxplus-4f45a078, A4 -a226d0ba,
       L1 -0c368f81; atomic sidecar fix ca5ec33a8) with --suffix _r2 where site pick allots, once Joaquin answers the 9e5-vs-1e6
       top rung question; then the data-savings read
-    3: 'L3''s KIT u ubar g g fine-tune from its catalog parent FA-ccin2p3-9ff9a223 (u ubar g one -b39ebf75 done): kit_zoom
-      collect --runs analysis/preproc_settle/data/catft_runs_cc.json (L3 added @29b4d8e73) --out data/catft_zoom_cc.json,
-      commit, read.py'
     4: 'L-GATr-slim Z+ng: read the slim n<=3 parent FA-lxplus-e27bd191 (--time 30 h) with its curves and joint scorer, then
       its n=4 fine-tunes pre_slimft3_A0_d1000/_d10000 (launch.py --wave ft --only pre_slimft3), then slim at the winner (design
       20f)'
@@ -58555,11 +58552,6 @@ entries:
       if:
       - '9e5 kept: rerun at 9e5, read the ladder 1e4, 1e5, 9e5'
       - '1e6 with validation from bulk_test: relaunch the ladder''s top rung at 1e6 under a design revision'
-    3:
-      feeds: 'which target preprocessing to adopt (D624/D625): phase space fine-tuned'
-      if:
-      - 'collected: read.py over the phase-space fine-tuned axis with L3'
-      - 'the run broke: read its log, fix, rerun'
     4:
       feeds: 'storyline 3a: does the adopted target''s gain hold on a second network'
       if:
@@ -63364,8 +63356,6 @@ entries:
     '10': 'FA-lxplus-e27bd191 (the test''s last training run in flight): the fix changes every curve''s length, and run_trial.py
       (val_curve x validate_every) and kit_curves (cadence steps) read curves by index, so it merges only after the test''s
       last runs; its design adds a per-entry step record'
-    '3': detached job catft_l3 (kit_zoom collect of the catalog-parent KIT fine-tunes with L3); then commit catft_zoom_cc.json
-      and rerun read.py
     '5': the test's last runs (the A4/A6 reruns of step 1 and the slim fine-tunes of step 4)
   handoff:
     state: 'Closed at the context limit 2026-11-30 ~04:45 CET. Collected and read: KIT fine-tunes from the catalog parents
