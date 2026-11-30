@@ -57272,9 +57272,9 @@ entries:
     decision: D644
   owner:
     agent: a95bb6dcb214ca97a
-    state: stopped
+    state: working
     since: '2026-11-30T02:18:32+00:00'
-    state_at: '2026-11-30T05:08:10.026000+00:00'
+    state_at: '2026-11-30T08:57:10.503000+00:00'
     context: 262987
     context_at: '2026-11-30T07:13:45+00:00'
   findings:
@@ -58574,7 +58574,7 @@ entries:
     agent: aff52c3e397398dcc
     state: working
     since: '2026-11-30T07:15:22.883000+00:00'
-    state_at: '2026-11-30T07:15:22.883000+00:00'
+    state_at: '2026-11-30T08:57:03.444000+00:00'
     context: 158305
     context_at: '2026-11-30T08:57:42+00:00'
   designs:
