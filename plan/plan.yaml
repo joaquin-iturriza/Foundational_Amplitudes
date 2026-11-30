@@ -63366,7 +63366,7 @@ entries:
       and rerun read.py
     '4': 'the next owner: the slim parent ended COMPLETED (E11079/E11080 acked); read it, then submit pre_slimft3_A0_d1000/_d10000'
     '5': the test's last runs (the A4/A6 reruns of step 1 and the slim fine-tunes of step 4)
-    '1': the repo reviewer of branch asym-logf0 86617dce0 (to be launched by the next owner)
+    '1': 'until 2026-12-02T19:00: agent weekly usage limit (owner aff52c3e397398dcc stopped on HTTP 429); resume it then'
   handoff:
     state: 'Closed at the context limit 2026-11-30 ~04:45 CET. Collected and read: KIT fine-tunes from the catalog parents
       (catft_zoom_cc/_lxplus.json @d876bf858; L3 u ubar g g FA-ccin2p3-9ff9a223 still running, step 3), H5 fine-tunes/controls
