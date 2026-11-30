@@ -28,7 +28,7 @@ def buffers(run):
 # (fine-tune glob, regex turning a fine-tune's name into its from-scratch control's)
 PAIRS = [("runs/kit/*pre_zngft*_A[46]_*", r"pre_zngft", "pre_zngscr"),
          ("runs/kit/*pre_ttloop_ft_A[46]_*", r"pre_ttloop_ft", "pre_ttloop_scr"),
-         ("runs/catalog_v4_long/pre_h5_*ft*", r"_ft", "_scr"),
+         ("runs/catalog_v4_long/pre_h5_*h5ft_a[46]_*", r"h5ft", "h5scr"),
          ("runs/kit/*pre_catft_A[46]*", r"pre_catft_", "pre_")]
 out = []
 for pat, a, b in PAIRS:
