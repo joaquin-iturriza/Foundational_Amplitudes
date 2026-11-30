@@ -58898,16 +58898,22 @@ entries:
     runs:
     - FA-ccin2p3-02e8437a
     - FA-ccin2p3-1de391e6
+    - FA-ccin2p3-4934c24c
     - FA-ccin2p3-54dfd5e5
     - FA-ccin2p3-5bb27cd6
     - FA-ccin2p3-5ef87403
     - FA-ccin2p3-76e15dfc
     - FA-ccin2p3-7dddf5a9
+    - FA-ccin2p3-96dd8293
     - FA-ccin2p3-b46a202b
+    - FA-ccin2p3-b62539f5
+    - FA-ccin2p3-b76ed2a0
     - FA-ccin2p3-c472cb16
     - FA-ccin2p3-d07bc081
+    - FA-ccin2p3-d19efe98
     - FA-ccin2p3-f48e7f41
-    commit: 6f918ff46
+    - FA-ccin2p3-fc0b09cd
+    commit: f9329fc80
     paths:
     - analysis/preproc_settle/colourless_read.py
     - analysis/preproc_settle/cost_model.py
@@ -58931,6 +58937,7 @@ entries:
     - analysis/preproc_settle/score.py
     - analysis/preproc_settle/verdict_figs.py
     - analysis/zng_uq/benchmark.py
+    - models/lgatr_slim_mup.py
     - scripts/job_kit.sh
     - scripts/job_pre_h5.sh
     - scripts/job_zng_zeroshot.sh
