@@ -58860,6 +58860,12 @@ entries:
       runs the error ratio against the width ratio and the skewness (u ubar g first: R narrowest yet worse than no preprocessing);
       per-event residuals binned by the target''s quantile where predictions exist; one figure and how much accuracy the asymmetry
       costs'
+    15: 'Effect of each preprocessing on pretraining and fine-tune accuracy (Joaquin 2026-11-30: ''how the preprocessings
+      affect finetune an pretraining performance''): one figure set, every target side by side, D663 names, one arm set and
+      colours: pretraining = each parent''s median |ln(|M|^2_pred/|M|^2_true)| on its own training processes'' test events
+      (catalog parents A0, A1, A2/A7 when done, the rest that exist; Z+ng joint parents); fine-tune = each target on the fine-tune
+      probes per D_ft (KIT from catalog parents, Z+4g, H5, t tbar one loop) beside the same target from scratch and the gain;
+      running arms left empty and said so'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -59167,6 +59173,11 @@ entries:
       if:
       - 'skewness explains the error width leaves: R''s asymmetry is a cost, named per process, weighed in the D624 verdict'
       - 'skewness explains nothing beyond width: the asymmetry is no concern, said with the numbers'
+    15:
+      feeds: 'D624: which target is adopted (its effect on pretraining and fine-tune accuracy)'
+      if:
+      - 'one target best or level on both pretraining and fine-tune: named as the candidate for D624'
+      - 'the winners differ between pretraining and fine-tune: reported per axis, the trade-off goes to Joaquin with the figures'
   owner:
     agent: af0f5595bad95384e
     state: working
