@@ -20,6 +20,7 @@ cd "$PROJECT_DIR"
 T="$PROJECT_DIR/$1"
 test -f "$T/config.yaml" || { echo "no $T/config.yaml"; exit 1; }
 R="${T}_rerun${3:-}"
+P2="${2:-}"   # the parent re-point, read before the shift below clears the positionals
 shift 3 2>/dev/null || shift $#
 EXTRA=("${@/#data.processes_file=recipes\//data.processes_file=$PROJECT_DIR/recipes/}")
 test -e "$R" && { echo "$R exists"; exit 1; }
@@ -27,7 +28,7 @@ PARENT=()
 # a copied trial names the other site's recipe path: re-root it on this checkout
 PF=$(grep -m1 "processes_file:" "$T/config.yaml" | sed "s/.*processes_file: *//")
 [ -n "$PF" ] && [ ! -e "$PF" ] && ! grep -q "^data.processes_file=" <<<"$(printf '%s\n' "${EXTRA[@]}")" && PARENT+=(data.processes_file="$PROJECT_DIR/recipes/${PF##*/recipes/}")
-[ -n "$2" ] && [ "$2" != "-" ] && PARENT+=(fine_tune.pretrained_path="$PROJECT_DIR/$2")
+[ -n "$P2" ] && [ "$P2" != "-" ] && PARENT+=(fine_tune.pretrained_path="$PROJECT_DIR/$P2")
 # a fine-tune from before the head map (2026-11-12) loaded the parent's readout unchanged: rerun it the same way
 grep -q "pretrained_path:" "$T/config.yaml" && ! grep -q "map_head:" "$T/config.yaml" && PARENT+=(+fine_tune.map_head=false)
 # Hydra's own files (.hydra/, run.log) on the node's local disk: EOS refused new files there twice (I/O error 5,
