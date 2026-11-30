@@ -57959,9 +57959,7 @@ entries:
     - transfer_relmeasure (the ladder and star transfer-study plots redrawn in a relative measure)
   decisions:
   - D627
-  next:
-    3: 'Ladder step 1 on the two chosen points of the W-pole and EW-Sudakov probes at D=10^1,10^1.5,10^2.5,10^3,10^3.5 (9
-      cells, checkpoints pruned): rerun them (scripts/job_rerun_trial.sh, GPU) once D623 allows GPU jobs'
+  next: null
   done_when: null
   notes_ref: null
   match: trrel_*
@@ -58278,12 +58276,6 @@ entries:
       against step 1 at D=10^4 is 7.17e-4 against 1.15e-4 (6.3x). Check 3: band S from relmeasure_cells.json, search_spread
       1.04-2.38; rerun spread from lowd_ft, 36/60 within 1.2x. Check 5 searched: r1fte_udbar_enu, r1fte_ee_dd_ew_nlo, step-1
       rerun/pruned, rerun/prun in decisions (D157 concerns other fine-tunes).'
-  step_why:
-    3:
-      feeds: 'D627: the arm-over-step-1 read on those two arms'
-      if:
-      - 'rerun reproduces the recorded MSE: evaluate and add'
-      - 'it does not: list apart'
   targets:
   - batch: relm_cpu_eval
     wall_h: 1.0
@@ -58303,9 +58295,7 @@ entries:
     units: null
     start: '2026-11-30T02:14:58+00:00'
     at: '2026-11-30T02:14:58+00:00'
-  step_waits:
-    '3': FA-ccin2p3-c5a7e4d9 FA-ccin2p3-2d7add6a FA-ccin2p3-1480ff44 FA-ccin2p3-4f102901 FA-ccin2p3-9d3ef24c FA-lxplus-1cd1dd91
-      FA-lxplus-38428afe FA-lxplus-e75f48cc FA-lxplus-bbcd092c
+  step_waits: {}
   handoff:
     state: 'Steps 1-2 done. 487 CPU Delta evals collected (delta_data/relm_ccin2p3.npz); transfer_relmeasure.py (1279a6cdc)
       gives per-probe verdicts in median |ln(pred/true)| with the seed band: 9 of 12 ladder probes inconclusive, gains ee->dd
