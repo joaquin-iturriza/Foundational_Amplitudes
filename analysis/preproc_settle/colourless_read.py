@@ -16,8 +16,9 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 AXES = [("H1", "held out, trained multiplicities"), ("H2", r"held out, $2\to4$"), ("H2p5", r"held out, $2\to5$")]
-ARMS = ["A0", "A1", "A5a", "A5b", "A3", "A4", "A6"]   # verdict_figs.ORDER without the Laplace arms
-NAME = {"A0": r"plain $\ln|\mathcal{M}|^2$", "A1": "emission scales", "A5a": "+ symmetry factors",
+ARMS = ["A0", "A1", "A5a", "A5b", "A2", "A3", "A4", "A6", "A7"]   # verdict_figs.ORDER without the Laplace arms (D656)
+# and A5c (one loop over Born: no zero-shot read); an arm without a score yet is left out and named
+NAME = {"A2": "Suprio's target", "A7": "dipoles + $\\hat s$ units", "A0": r"plain $\ln|\mathcal{M}|^2$", "A1": "emission scales", "A5a": "+ symmetry factors",
         "A5b": "+ propagators", "A3": "dipole factor", "A4": "dipoles + emission", "A6": "dipoles + all"}
 
 
@@ -31,6 +32,9 @@ def main():
     for f in ("score_zs_pre6.json", "score_zs_pre_a6l1.json", "score_zs_pre_l3s44.json"):
         zs.update(json.load(open(os.path.join(HERE, "data", f)))["agg"])
     out = {}
+    have = [a for a in ARMS if a in zs]
+    print("COLOURLESS_UNSCORED", [a for a in ARMS if a not in zs], "SCORED_NOT_DRAWN",
+          [a for a in zs if a not in ARMS and a != "A1s44"])
     for ax, _ in AXES:
         cls = zs["A1"][ax]["classes"]
         grp = {"colourless": [c for c in cls if colourless(c)], "coloured": [c for c in cls if not colourless(c)]}
@@ -49,17 +53,17 @@ def main():
     import plot_style as ps
     fig, axs = ps.figure(1, 3)
     axs = np.ravel(axs)
-    y = np.arange(len(ARMS))[::-1]
+    y = np.arange(len(have))[::-1]
     for i, (ax, lab) in enumerate(AXES):
         a_ = axs[i]
         for g, mk, fc, dy in (("colourless", "o", None, 0.12), ("coloured", "s", "none", -0.12)):
-            a_.plot([out[ax][g][a] for a in ARMS], y + dy, ls="none", marker=mk, ms=5, mfc=fc,
+            a_.plot([out[ax][g][a] for a in have], y + dy, ls="none", marker=mk, ms=5, mfc=fc,
                     color=ps.C.blue if g == "colourless" else ps.C.vermillion,
                     label="%s, %d classes" % (g, len(out[ax]["classes"][g])))
         a_.set_xscale("log")
         a_.xaxis.set_major_locator(mt.LogLocator(subs=(1.0, 2.0, 3.0, 5.0)))   # labels within a short decade
         a_.xaxis.set_major_formatter(mt.FormatStrFormatter("%g")); a_.xaxis.set_minor_formatter(mt.NullFormatter())
-        a_.set_yticks(y, [NAME[a] for a in ARMS])
+        a_.set_yticks(y, [NAME[a] for a in have])
         a_.set_xlabel("median $|\\ln(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})|$\n%s" % lab)
         ps.legend(a_, "upper right")
     ps.save(fig, os.path.join(HERE, "figs", "colourless_read"))

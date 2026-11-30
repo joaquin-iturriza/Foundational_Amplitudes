@@ -313,8 +313,10 @@ def plot_tp():
                for a in allarms}   # one colour per arm in every figure
         # at most five predictions per figure, so the legend clears the data: the plain and emission-scale family, the
         # dipole family (each with the plain target as reference), and the Laplace loss beside its HETEROSC twin
-        fam = [("_emission", ["A0", "A1", "A5a", "A2"]), ("_dipole", ["A0", "A3", "A4", "A6"]), ("_laplace", ["A1", "L1", "A3", "L3"])]
+        fam = [("_emission", ["A0", "A1", "A5a", "A2"]), ("_dipole", ["A0", "A3", "A4", "A6", "A7"]), ("_laplace", ["A1", "L1", "A3", "L3"])]
         groups = [(suf, [a for a in g if a in allarms]) for suf, g in fam]
+        lost = [a for a in allarms if not any(a in g for _, g in groups)]
+        assert not lost, f"plot_tp {k}: arms in truepred.json drawn in no family: {lost}"
         for suf, arms in groups:
             vs = [("lnM2", r"$\ln|\mathcal{M}|^2$"), ("lymin", r"$\log_{10}y_{\min}$, $|\mathcal{M}|^2$-weighted")]
             vs.append(("sqrts", r"$\sqrt{\hat s}$ [GeV], $|\mathcal{M}|^2$-weighted") if "sqrts" in o else
