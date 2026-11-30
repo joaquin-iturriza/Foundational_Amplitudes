@@ -66607,6 +66607,11 @@ entries:
       FA-ccin2p3-bd1d9cf1/-e0ad1895 sent (E11221 acked). smoke_cat_a2_r2 FA-ccin2p3-0b070ec4 (--time 03:45:00) and cat_a7
       parent FA-ccin2p3-db6a0f8a (--time 06:00:00, SUBEPOCH_OK=1, --mem 128G) submitted on CC once site pick placed them (first
       start ~4.8 h).'
+  - at: '2026-11-30T15:18:32+00:00'
+    text: '2026-11-30T15:20: the A2 one-loop fine-tunes FA-ccin2p3-bd1d9cf1/-e0ad1895 (interactive partition, site pick''s
+      allotment) were CANCELLED after 41-47 s, both while loading (sacct CANCELLED+, no error in the log; the srun client
+      lives on the login node, cause not read beyond that). Rerun as batch jobs on CC with suffix _r2: FA-ccin2p3-436130a6,
+      -e74b6199 (--time 01:00:00); step 8 waits on them. Not fixed: why the interactive srun clients died.'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
