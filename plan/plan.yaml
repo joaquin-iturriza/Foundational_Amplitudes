@@ -57995,7 +57995,10 @@ entries:
     - transfer_relmeasure (the ladder and star transfer-study plots redrawn in a relative measure)
   decisions:
   - D627
-  next: null
+  next:
+    2: 'Read the lxplus eval batch (11 jobs, ladder_lxplus_{0..9}.txt + ladder_lxplus_traced.txt; 359 trials incl. 28+ ee_bb_nlo
+      on the reshifted truth): collect_delta into delta_data/lxplus_ladder.npz, relm_delta.report (rebuilt vs recorded within
+      1.2x), per-trial wall time'
   done_when: python3 -c "import json,sys; d=json.load(open('analysis/transfer/relmeasure_cells.json')); sys.exit(0 if not
     any(w=='no evaluation' for _,w in d['skipped']) and 'udbar_enu wpole vs step1' in d['probes'] else 1)" && grep -q 'retrained
     from their own' docs/results.tex
@@ -58537,6 +58540,12 @@ entries:
     writeup: d9982f305
     why: 'Joaquin 2026-11-30: ''I asked you to remake the scaling figures in the relative measure and the thing you give me
       is a plot with only two curves ... completely ignoring the figure I asked you to remake'''
+  step_why:
+    2:
+      feeds: 'D655/D627: the rung_focus and finale_synth figures in median |ln(pred/true)| with the deleted cells absent'
+      if:
+      - 'all reproduce: redraw once Jean Zay''s lists are in'
+      - 'some off by >1.2x: listed apart, traced from their logs'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
