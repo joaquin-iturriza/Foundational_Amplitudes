@@ -193,3 +193,6 @@ analysis/agent_redesign/mechanical_watch.json
 analysis/kit_benchmark/source/
 analysis/llm_compare/export_for_suprio/
 analysis/llm_compare/export_for_suprio.zip
+
+# learned_power per-event targets (43 MB), remade by learned_power.py read from its job outputs
+analysis/preproc_settle/data/learned_power.npz
