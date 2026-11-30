@@ -65251,6 +65251,12 @@ entries:
       (cells set s2srch, 14 trials) read in test and validation median |ln(|M|^2_pred/|M|^2_true)|: does the search''s pick
       by val MSE (trial_1678 fine-tune, trial_1937 scratch) match the pick by the median, and does the median-picked fine-tune
       keep the edge over the median-picked scratch'
+    6: 'Step 5b (CPU, eval-only re-read, D631): the same question on the searches whose trials still hold their predictions:
+      every observed trial of the two corrected t t~ one-loop full-batch searches (ftedge_s2r_*, 15 trials, cells set s2rsrch)
+      and of the four batch-searched step-3 searches (ftedge_s3_*, 31 trials + the 3 of the edge wave, cells set s3), read
+      in validation and test median |ln(|M|^2_pred/|M|^2_true)|: per search, the trial picked by val MSE (val_loss_no_reg)
+      against the trial picked by validation median; does the median-picked fine-tune keep the edge over the median-picked
+      scratch (G against band 2.38)'
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -65309,6 +65315,14 @@ entries:
         the finding and a proposed rule change go to Joaquin'
       - 'the median-picked fine-tune still loses: the search window holds no stable fine-tune at scratch''s lr; the fine-tune
         at scratch''s HPs (step 2) stays the only one keeping it'
+    6:
+      feeds: whether the fine-tune's lost edge is the selection objective's (val MSE carried by a few validation events) rather
+        than the fine-tune's
+      if:
+      - 'the median-picked fine-tune beats the median-picked scratch beyond the band where the MSE-picked one does not: the
+        edge is lost to the search''s objective; the finding goes to Joaquin beside his open question on the pick'
+      - 'the two picks agree or the median-picked fine-tune still loses: the objective is not what loses the edge on these
+        searches'
   designs:
   - at: '2026-11-28T20:16:43+00:00'
     question: 'Step 2 (the edge is lost in the relative measure too: step 1, analysis/ft_edge/readout.py: at D_train >= 1000
