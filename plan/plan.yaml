@@ -66353,6 +66353,57 @@ entries:
       launch list gives 12 new runs (cat_a2, 2 catft, 4 H5, pre_tt_A2, 4 t tbar loop), not 13; cost 6.8 GPU-h matches 12.
       CC free disk now 4.5 GB (df /sps/lpnhe): the per-wave df re-read with 1.5 GB margin must be done, as stated; antenna_all
       is not yet in trunk, nothing submits before its merge and sync.'
+  - at: '2026-11-30T15:35:00+00:00'
+    question: 'REVISION 11d (step 11, the design''s NO-at-the-working-point branch of revision 11a): A7 (the compartmentalised
+      combination: asymptotic-factor singular terms, regular part in the hybrid factor''s units) loses the legs axis on Z+ng
+      at the working point (Z+4g zero-shot affine-mapped from the n<=3 parent: A7 1.345 against A0 0.438, ratio 3.07 > bar
+      1.51; fine-tuned D_ft 1e3: A7 0.764 against A1 0.199; read.py @51bafab77). Does A7 still lose the legs axis when the
+      A7 n<=3 parent and A1''s n<=3 parent (which fails the curve test, separation 1.68, so its reads count no win) are each
+      at the best of an 8-trial single-fidelity DyHPO search, best against best? Feeds D624/D625: A7 one target for every
+      axis (YES) or ''not feasible with one target'' (NO after search). Everything else of the passed design (revisions 11a-11c)
+      stands unchanged.'
+    prior: 'Searched docs/results.tex (Z+ng, Searched HPs, Suprio''s protocol, protocol test), sweep/ (tp_zng_hpo_<p>, cbs_pilot_zng_adam)
+      and this entry''s findings. par. ''Searched HPs, Suprio''s protocol and his network'' (2026-11-18, D484, D498): an 8-trial
+      DyHPO search per n of the template space (MuonAdamW, WSD, batch 16384, 12,500 steps; sweep_config_tp_zng_hpo_<p>.yaml)
+      passed the curve test in 3, 0, 0, 0 of 8 trials at n=1..4 and lost to Suprio''s protocol at every n (median |Delta|
+      n=3 4.4e-3 vs 3.4e-3, n=4 1.6e-2 vs 8.7e-3); par. ''Batch or optimiser? The protocol test'' (D498): the template optimiser
+      at batch 1024 trains unstably, Adam at batch 16384 sits 5-1.4e4x above. So the template''s MuonAdamW/WSD space is not
+      this cell''s working point; the search keeps Suprio''s protocol (Adam, batch 1024, plateau decay, early stopping, <=
+      2e5 steps) and searches the template''s coupled non-optimiser knobs with it, as sweep_config_cbs_pilot_zng_adam.yaml
+      did for Adam on Z+4g (lr, regularization_lambda, ema, ema_decay). No search of any joint n<=k Z+ng parent exists (sweep/
+      and the run registry searched for zng3hpo, pre_zng3 sweeps: none). Parents: pre_zng3_A7 FA-ccin2p3-137692d6 (sacct 2:02
+      h, early stop), pre_zng3_A1 FA-ccin2p3-93464d44 (5:10 h), pre_zng3_A0 FA-ccin2p3-21731ca3 (4:55 h).'
+    measure: 'Per search the best trial by val_loss_no_reg (the HPO objective, D613/D614), its HETEROSC final model after
+      run.py''s sigma stage (D276); then read exactly as the working-point parents: Z+4g zero-shot raw and affine-mapped (scripts/job_zng_zeroshot.sh
+      on its sigma_stage, analysis/zng_uq/benchmark.py collect), per-n reads n=1..3, and Z+4g fine-tunes at D_ft 1e3, 1e4
+      (launch.py''s zngft3 recipe from the best trial) against the existing from-scratch controls pre_zngscr3_<arm>_d*; median
+      |ln(|M|^2_pred/|M|^2_true)| with median |Delta|, delta plots and distributions beside; curve test kit_curves on the
+      best trials.'
+    check: 'The measure moves with the HPs on this cell beyond the 1.51 bar on existing runs: Suprio''s protocol against the
+      template''s searched HPs on the same network and split, n=4 median |Delta| 8.7e-3 vs 1.6e-2 (1.84x) and our network
+      against his 1.5-3.7x (sec. Searched HPs); the n<=3 parents of different arms at the same protocol end 2.0 h (A7, early
+      stop) to 5.2 h (A1), so the protocol''s lr/plateau choice changes where they stop.'
+    fixed: 'Everything of the parents pre_zng3_A7 / pre_zng3_A1 (their config.yaml is each search''s base_config: data = the
+      Zenodo 16793011 n=1..3 pools at 5e5 per n, pooled standardization, model, target keys, HETEROSC, heterosc_select mu_mse,
+      float64) and Suprio''s protocol (Adam, betas default, weight_decay 0, ReduceLROnPlateau factor 0.3 patience 10, validate
+      every 1000 steps, es_patience 20000, batch 1024, <= 2e5 steps single fidelity). Searched (HPO rule 2/3, fa-sweeps-and-hpo):
+      training.lr log [3.333e-4, 3e-3] (+-1/2 decade around 1e-3 = Suprio''s lr and rule 2''s lr_c(t=2e5) = 9.9e-4), regularization_lambda
+      log [1e-10, 1e-6], ema {false, true}, ema_decay [0.9, 0.999]. Configs sweep/sweep_config_pre_zng3hpo_A7.yaml, _A1.yaml
+      @ this commit. Time per trial <= 5.2 h (the slowest parent), --time 07:00:00.'
+    control: A7's best trial against A1's best trial (best against best, same data, split, horizon, search seed 42), and both
+      against the working-point A0 parent pre_zng3_A0 and its fine-tunes; every fine-tune against the existing from-scratch
+      control of its arm at the same D_ft.
+    seeds: DyHPO seed 42, trial runs seed 42 (the sweep template); one seed per arm (D645); 3 start-up trials then 3 and 2
+      guided (waves [3,3,2]).
+    outcome: 'YES on legs if A7''s best is level or better than A1''s best on Z+4g zero-shot (raw and affine-mapped) and fine-tuned
+      at D_ft 1e3 and 1e4 (bar 1.51, no loss), and level or better than A0: A7 counts toward the design''s YES; NO if A7''s
+      best still loses a legs read beyond 1.51: reported as ''not feasible with one target'', legs axis named, with the per-axis
+      winners. A best trial failing the curve test is listed apart and its reads count no win. Cost: A7 8 x ~2.0 h = ~16 GPU-h,
+      A1 8 x ~5.2 h = ~42 GPU-h, ~58 GPU-h expected (bound 83 at 5.2 h per trial), above the ~41 GPU-h left of D648''s conditional
+      searches: goes to Joaquin as a budget question before any trial (revision 11a''s rule); the D395 sweep smoke (one trial
+      at 50 steps, ~0.1 GPU-h) runs on PASS.'
+    sources: bar 1.51 <- the measured Z+ng three-seed spread (analysis/finetune_mechanism/data/d539s.json); 8 trials <- D633;
+      ~41 GPU-h left <- D648 as counted in revision 11a
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
