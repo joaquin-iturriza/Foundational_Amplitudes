@@ -215,10 +215,11 @@ def targets(z, k):
     return T
 
 
-NAMES = {"plain": r"plain $\ln|\mathcal{M}|^2$", "emis": "emission scales + coupling orders",
-         "suprio": "Suprio's target", "hybrid": r"$\hat s$ units + coupling orders",
-         "bw": "emission scales + Breit-Wigner", "dipole": "divided by the dipole factor",
-         "vob": "one loop over its Born"}
+NAMES = {"plain": r"$\ln|\mathcal{M}|^2$", "emis": "emission scales", "suprio": "Suprio's target",
+         "hybrid": r"$\hat s$ units", "bw": "+ Breit-Wigner", "dipole": "over dipole factor", "vob": "over Born"}
+
+
+LS = {"hybrid": {"linestyle": "--"}}   # dashed: at fixed s_hat (KIT, t tbar) it lies on ln|M|^2
 
 
 def _band(ax, x, v, nb, **st):
@@ -250,21 +251,25 @@ def plot():
         else:
             X = [(np.log10(z[f"{k}/ymin"].astype(float)), r"$\log_{10}y_{\min}$, $y_{\min}=\min_{i<j}2|p_i\cdot p_j|/\hat s$"),
                  (0.5 * z[f"{k}/lnshat"].astype(float), r"$\ln\sqrt{\hat s}$, $\sqrt{\hat s}$ in GeV")]
-        fig, axs = ps.figure(2, 2)
-        axs = axs.ravel()
+        fig, axs = ps.figure(1, 3)
+        axs = np.ravel(axs)
         lo, hi = min(x.min() for x in v.values()), max(x.max() for x in v.values())
         e = np.linspace(lo, hi, 61)
         for n, x in v.items():
-            axs[0].stairs(np.histogram(x, e)[0], e, color=col[n], label=NAMES[n])
+            axs[0].stairs(np.histogram(x, e)[0], e, color=col[n], **LS.get(n, {}))
         axs[0].set_yscale("log"); axs[0].set_xlabel("target minus its median"); axs[0].set_ylabel("events")
         for i, (xv, xl) in enumerate(X, 1):
-            ms = [_band(axs[i], xv, x, 12, color=col[n]) for n, x in v.items()]
+            ms = [_band(axs[i], xv, x, 12, color=col[n], **LS.get(n, {}), **({"label": NAMES[n]} if i == 2 else {}))
+                  for n, x in v.items()]
             lo_, hi_ = min(m.min() for m in ms), max(m.max() for m in ms)
             axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + 0.05 * (hi_ - lo_ + 1e-9))
             axs[i].set_xlabel(xl); axs[i].set_ylabel("median of target minus its median")
+            axs[i].margins(x=0.06)
+            a, b = axs[i].get_xlim()   # ticks off the panel's edges: an edge tick's label would leave the canvas
+            axs[i].set_xticks([t for t in axs[i].get_xticks() if a + 0.05 * (b - a) < t < b - 0.05 * (b - a)])
+            axs[i].set_xlim(a, b)
         ps.process_label(axs[0], lab)
-        h, l = axs[0].get_legend_handles_labels()
-        ps.legend_cell(axs[3], axs[0])
+        ps.legend(axs[2], "upper right")   # the process label holds panel 0's corner
         ps.save(fig, os.path.join(HERE, "figs", f"target_{k}"))
         plt.close(fig)
         iq = lambda x: float(np.subtract(*np.quantile(x, [0.84, 0.16])) / 2)   # noqa: E731
@@ -272,6 +277,7 @@ def plot():
                        "slope_x1": float(np.polyfit(X[0][0], x, 1)[0])} for n, x in v.items()}
         summ[k]["dipole_share_on"] = float(np.mean(z[f"{k}/on"]))
         summ[k]["n"] = int(len(z[f"{k}/lnM2"]))
+    json.dump(summ, open(os.path.join(HERE, "data", "target_hists_summary.json"), "w"), indent=1)
     print("TARGETS " + json.dumps(summ))
 
 
