@@ -1828,8 +1828,10 @@ class AmplitudeExperiment(BaseExperiment):
         _reshift = None
         if bool(self.cfg.data.get("reshift_mass_scheme", False)):
             from tools.unshift_pools import _shifted_entries
-            ckpt = self.cfg.fine_tune.get("pretrained_path")
-            assert ckpt, "data.reshift_mass_scheme reads the parent's training time: set fine_tune.pretrained_path"
+            # data.reshift_span_ckpt: the checkpoint whose training dates the target (tools/eval_delta: the run itself)
+            ckpt = self.cfg.data.get("reshift_span_ckpt") or (self.cfg.get("fine_tune") or {}).get("pretrained_path")
+            assert ckpt, ("data.reshift_mass_scheme reads the parent's training time: set fine_tune.pretrained_path "
+                          "or data.reshift_span_ckpt")
             _reshift = (_shifted_entries(), self._parent_span(ckpt))
         for role in roles:
             cap = cap_for[role]

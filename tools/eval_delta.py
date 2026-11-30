@@ -34,6 +34,11 @@ def build(run_dir, out_dir, seed=None, tf32=None):
             cfg.fine_tune.pretrained_path = None
             cfg.fine_tune.reset_output_head = False
         cfg.evaluation.save_predictions = True
+        if not cfg.data.get("memmap", False):
+            # scored on the target it trained on: a one-loop pool corrected since (tools/unshift_pools.py, D111) gets
+            # its stored shift back when this run's training ended before the correction (2026-11-30 design review)
+            cfg.data.reshift_mass_scheme = True
+            cfg.data.reshift_span_ckpt = os.path.join(run_dir, "models", "model_run0_best.pt")
         if not torch.cuda.is_available():
             cfg.evaluation.batchsize = 256   # the CPU's dense attention mask is (tokens)^2: 16384 events would need ~GBs
         if tf32 is not None:
