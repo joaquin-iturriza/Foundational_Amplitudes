@@ -96,8 +96,8 @@ def main():
     ax.axhline(1, color=ps.C.grey, lw=0.6); ax.axvline(1, color=ps.C.grey, lw=0.6)
     ax.plot(1, 1, ls="none", marker=mk["plain"], ms=5, color=cl["plain"])
     ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlabel("half-width over the plain target's")
-    ax.set_ylabel("median $|\\ln|$ ratio over the plain target's")
+    ax.set_xlabel(r"$w/w_{\rm plain}$, $w$ the half-width")
+    ax.set_ylabel(r"$\Delta/\Delta_{\rm plain}$, $\Delta$ the median $|\ln|$")
     ps.process_label(ax, "all seven", loc="lower right")
     h = [Line2D([], [], color=cl[t], ls="none", marker=mk[t], label=NAME[t]) for t in mk]
     _ticks(ax)
