@@ -58308,7 +58308,8 @@ entries:
     start: '2026-11-30T02:14:58+00:00'
     at: '2026-11-30T02:14:58+00:00'
   step_waits:
-    '3': the critical_batch entry's finalized protocol, which lifts the D623 GPU hold
+    '3': FA-ccin2p3-d9ae6c92 FA-ccin2p3-de553ce1 FA-ccin2p3-6e86c833 FA-ccin2p3-2d664a05 FA-ccin2p3-0bc57cb8 FA-lxplus-1cd1dd91
+      FA-lxplus-38428afe FA-lxplus-e75f48cc FA-lxplus-bbcd092c
   handoff:
     state: 'Steps 1-2 done. 487 CPU Delta evals collected (delta_data/relm_ccin2p3.npz); transfer_relmeasure.py (1279a6cdc)
       gives per-probe verdicts in median |ln(pred/true)| with the seed band: 9 of 12 ladder probes inconclusive, gains ee->dd
