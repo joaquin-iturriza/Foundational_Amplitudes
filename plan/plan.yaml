@@ -66291,6 +66291,19 @@ entries:
       d539s.json 1.51, the catalog A1 seed-43/44 twin); the 3-class minimum for a colourless read <- the twin spread on 2
       colourless classes (1.36, colourless_read.json), a measured spread; dropping L1/L3 <- D656; A2 everywhere <- D645 (''my
       setup, suprio''s and dipoles'') and D624'
+    passed_at: '2026-11-30T12:13:30+00:00'
+    reviewer: 'Revision 11c (A2 on the catalog cell and t tbar) checked against launch.py @39cf708b0 list: A2 enters the same
+      CAT_ARMS/TT_ARMS builders as A0/A1, so data, split, horizon (catalog parent 2.67 h, KIT 1831, t tbar loop 8500), lr,
+      seed 43 and loss match the sibling cells; only the A2 target keys differ (same keys as on KIT/Z+ng). Check 2: target_hists_summary.json
+      @0d849ec5d half-widths confirmed (b bbar g 4.52/2.15/1.25, b bbar g Z 5.81/2.30/1.64, mu mu gamma 3.67/1.36/1.62, W+W-ZZ
+      3.10/1.38/2.13); colourless_read.json H1 A0 0.544 vs A1 0.633, bar 1.00. Check 3: one seed per D645, bars from kit_zoom_spread
+      1.23/3.35, d539s 1.51, catalog twin 1.04-1.36. Joaquin''s 2026-11-30 colourless quote verified in his transcript; D656
+      Laplace drop and D645 ''suprio''s'' cover the arms. Extension of R is the CLAUDE.md ''extended to take the data'' repair,
+      bitwise unchanged where Suprio''s R was defined (repo review). Searched for check 5: cat_a2, pre_tt_A2, catft_A2, h5*_a2,
+      _a2_ in site runs (none), antenna/Suprio in docs/results.tex, read.json rows, decisions D624-D656. Notes for the owner:
+      launch list gives 12 new runs (cat_a2, 2 catft, 4 H5, pre_tt_A2, 4 t tbar loop), not 13; cost 6.8 GPU-h matches 12.
+      CC free disk now 4.5 GB (df /sps/lpnhe): the per-wave df re-read with 1.5 GB margin must be done, as stated; antenna_all
+      is not yet in trunk, nothing submits before its merge and sync.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
