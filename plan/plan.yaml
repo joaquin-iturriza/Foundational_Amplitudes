@@ -66863,11 +66863,7 @@ entries:
     - ee->zz)
   decisions:
   - D628
-  next:
-    2: 'Storyline 2a/2b figure: the corrected Fig. 23 (2->2 tree pretraining fine-tuned to one loop on e+e- -> d d~ and u
-      u~ -> d d~) and the tree + one-loop combined pretraining fine-tuned on the expensive one-loop process, as fine-tuned
-      against scratch L(D) in median |Delta| with delta plots and kinematic distributions; the draft owner (draft_rewrite)
-      takes the figure.'
+  next: null
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -66896,13 +66892,6 @@ entries:
       x 6e4 rows, not 15 pools)'
     at: '2026-11-28T20:14:18+00:00'
   asks: []
-  step_why:
-    2:
-      feeds: the loop-order extrapolation result of the paper (D628, D622)
-      if:
-      - 'the cheap-loop pretraining saves u u~ -> d d~ data beyond seed spread: the paper''s ''targeted pretraining solves
-        the actual problems'''
-      - 'no saving beyond spread: reported as such with the V/B shape check that explains it'
   owner:
     agent: a2d4b209ffea3a3c8
     state: working
@@ -67360,8 +67349,7 @@ entries:
       checkpoint is kept until transfer_read.py has run (prune timing, or eval_delta run at trial end). Checks that hold:
       0, 1, 2 (relmeasure ee_dd_nlo fine-tune against scratch gains 1.53-5.27 at 7 D, 6 of 7 outside bands 1.27-2.38, confirmed
       in the file), 4, 6, 7 (D628, D639, D622 2a/2b, D642, D25, D633, D649 covered), 8, 11, 13 (not applicable), 17, 19.'
-  step_waits:
-    '2': critical_batch (D623 protocol), preproc_settle (target)
+  step_waits: {}
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
