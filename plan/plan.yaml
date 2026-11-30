@@ -64897,8 +64897,8 @@ entries:
     state: stopped
     since: '2026-11-30T01:55:16+00:00'
     state_at: '2026-11-30T04:18:36+00:00'
-    context: 130188
-    context_at: '2026-11-30T02:44:18+00:00'
+    context: 152233
+    context_at: '2026-11-30T04:24:44+00:00'
   findings:
   - at: '2026-11-28T19:40:46+00:00'
     text: 'Encoding audit (analysis/qn_embedding/encoding_audit.py @be095ac4c, canonical encoding, 36 catalog_v4 species incl.
