@@ -95,6 +95,18 @@
   ],
   "scr L3 d10000": [
    "runs/kit/kit_A_ee_tt_virt_finite_n10000_t8500_pre_ttloop_scr_L3_d10000_seed43"
+  ],
+  "ft A2 d1000": [
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n1000_t8500_pre_ttloop_ft_A2_d1000_r2_seed43"
+  ],
+  "scr A2 d1000": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n1000_t8500_pre_ttloop_scr_A2_d1000_seed43"
+  ],
+  "ft A2 d10000": [
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n10000_t8500_pre_ttloop_ft_A2_d10000_r2_seed43"
+  ],
+  "scr A2 d10000": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t8500_pre_ttloop_scr_A2_d10000_seed43"
   ]
  }
 }
