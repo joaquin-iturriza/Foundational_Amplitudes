@@ -59158,7 +59158,7 @@ entries:
       - 'they still fail after the fix: the fine-tunes are listed apart as now'
   owner:
     agent: a172dc45476c7ce0c
-    state: working
+    state: closed
     since: '2026-11-30T16:05:58+00:00'
     state_at: '2026-11-30T16:05:58+00:00'
     context: 213634
@@ -66808,30 +66808,32 @@ entries:
     '8': FA-ccin2p3-0b070ec4
     '13': '2026-12-01'
   handoff:
-    state: '2026-11-30 ~16:40 CET. read.py @51bafab77: losses to a control failing the curve test no longer count (symmetric
-      rule), A7 curve flags read; A7 still loses legs zero-shot to A0 affine-mapped (1.345 vs 0.438) and legs fine-tuned 1e3
-      to A1 (0.764 vs 0.199). Step 12 (D662, rewritten): learned_power.py @ac59e7e6c (Suprio''s fitted per-chain power vs
-      the merged antenna, target half-widths on catalog_v4 processes his old R did not cover; fit on base_train tree classes;
-      theory p0, base = the fixed-power target, bootstrap 95% ratio bar), CPU job ccj_e5e06ce6a0a8 RUNNING on CC; detached
-      reader learned_power_read writes the job stdout to the main session scratchpad lp.out; then: python3 analysis/preproc_settle/learned_power.py
-      read <lp.out>; .venv-cpu/bin/python analysis/preproc_settle/learned_power.py plot (figs/learned_power_widths + one per
-      category; names ''no preprocessing'', ''R as in eq. 3, fixed power'', ''R as in eq. 3, fitted power'' per Joaquin 2026-11-30T15:29),
-      check_caption, commit data, hand figures back before step 11''s searches. Step 11: design revision 11d recorded (searches
-      under Suprio''s protocol: lr [3.33e-4,3e-3], L2, EMA; configs sweep/sweep_config_pre_zng3hpo_A7.yaml, _A1.yaml @3823c3824
-      or later), design-reviewer launched (verdict pending); cost ~58 GPU-h > ~41 left of D648: budget question asked; the
-      D395 sweep smoke (one trial ~50 steps) can go on PASS without waiting for the answer. Step 13 ready: the curve test''s
-      separation takes its min at the first logged interval of every fine-tune. Interactive cancel of the A2 loop fine-tunes:
-      CANCELLED by our own uid at one instant, not the 60 s cap; cause open.'
-    decisions: 'Joaquin''s: D662 (step 12 as target widths, no training); names 2026-11-30T15:29. Mine: step 11''s search
-      keeps Suprio''s protocol and searches lr/L2/EMA (the template''s MuonAdamW space lost to his protocol on Z+ng, sec.
-      Searched HPs, D498); learned_power''s three choices (theory p0, fixed-power base, bootstrap pass bar) and its flavour-matched
-      fermion lines (shortcut); read.py takes only the A7 rows of kit_curves_pre_a7_read.json (its other new rows wait on
-      step 13).'
-    ruled_out: the login-node 60 s cap as the cause of the interactive cancel (earlier interactive runs lasted 2-13 min)
-    running: FA-ccin2p3-db6a0f8a FA-ccin2p3-0b070ec4 FA-ccin2p3-436130a6 FA-ccin2p3-e74b6199 ccj_e5e06ce6a0a8
-    files: analysis/preproc_settle/{read.py,learned_power.py,learned_power_plot.py}, analysis/preproc_settle/data/{read.json,kit_curves_pre_a7_read.json},
-      sweep/sweep_config_pre_zng3hpo_{A7,A1}.yaml
-    written: '2026-11-30T15:39:42+00:00'
+    state: '2026-11-30 ~17:50 CET. Step 12 done (D662): learned_power parts read 7ab246e6f, figures f4f6c89d2: Suprio''s fitted
+      per-chain power does not narrow the targets (fitted/fixed half-width median 0.96-1.12 per category; several lines 326
+      of 512 training processes wider), merged antenna kept; antenna cost 0.8-4.8 us/event, 180 CPU-s for base_train (antenna_cost.py).
+      Step 13: kit_curves.quality drops the first interval with a training median (44a532e14); 18 of 20 KIT catalog fine-tunes
+      still fail on mid-run negative gaps (validation below training), end gaps 0.0-0.34; phase space fine-tuned axis changes
+      (A4, A6 lose WON; L3 gains): question to Joaquin via the main session (plan ask refused the form: no Scope/budget opening
+      fits a changed verdict), step 13 waits to 2026-12-01; read 411d3a3fc stands only after his answer. Step 8: the A2 t
+      tbar loop fine-tunes pre_ttloop_ft_A2_d1000/_d10000 _r2 (FA-ccin2p3-436130a6, -e74b6199) COMPLETED: their read (collect,
+      read.py, verdict_figs, colourless_read) is ready now, not done; step 8 also waits on smoke_cat_a2_r2 FA-ccin2p3-0b070ec4.
+      Step 11: revision 11e per the reviewer''s FIX of 16:50 (A7 search alone first, ~16 GPU-h inside D648; within-Adam spread;
+      prior D507/D509/D514, D649; disk per trial vs CC free; finish time; D395 smoke through sigma stage, zero-shot scorer,
+      benchmark collect and a 50-step zngft3 from a trial dir; Hydra cfg diff) not yet written; the open 15:38 budget ask
+      about ~58 GPU-h is superseded by that FIX and should not go to Joaquin.'
+    decisions: 'Joaquin''s: D662 (step 12 widths only), names 2026-11-30T15:29. Mine: learned_power parts reuse the fit of
+      the cancelled job (theta printed in its output; same code, same data) rather than refit; first-interval drop applied
+      to every run, not only fine-tunes (the bias is the interval median against end-of-interval validation, the same for
+      a falling scratch curve); negative-gap clipping NOT applied (flips 149 flags: a change of Joaquin''s measure, asked);
+      read.py counts every row of the A7 curve collect (the step-13 shortcut removed); learned_power.npz gitignored (43 MB,
+      remade by learned_power.py read from job outputs, scratchpad lp_part*.out and CC $SCRATCH/zz_preproc_settle).'
+    ruled_out: the antenna's own cost as the cause of the slow job (<5 us/event); the login-node 60 s cap as the cause of
+      the interactive cancel
+    running: FA-ccin2p3-0b070ec4 (smoke_cat_a2_r2), FA-ccin2p3-db6a0f8a (cat_a7 parent)
+    files: analysis/preproc_settle/{learned_power.py,learned_power_plot.py,antenna_cost.py,read.py}, tools/kit_curves.py,
+      tests/test_kit_curves_quality.py, analysis/preproc_settle/data/{learned_power.json,antenna_cost.json,read.json,kit_curves_pre*_read.json},
+      analysis/preproc_settle/figs/{learned_power_*,catft_curves_step13}.png, sweep/sweep_config_pre_zng3hpo_{A7,A1}.yaml
+    written: '2026-11-30T16:26:09+00:00'
   targets:
   - batch: smokes
     wall_h: 1.0
