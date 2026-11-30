@@ -58848,9 +58848,6 @@ entries:
       8-trial single-fidelity DyHPO search of the sweep template for the A7 Z+ng n<=3 parent (and the same search for A1''s
       cell, which has none), best against best, ~10 GPU-h each within D648''s ~41 GPU-h left; a search past that goes to Joaquin
       as a budget question first. Design revision, design review, sweep smoke (D395), then the searches'
-    12: 'Suprio''s learned-switching note (backups/suprio_target/learned_switching_summary_2026-11-30.pdf): his first test,
-      leave-one-cell-out fit of the per-chain power p_c on the 48 single-chain training processes (CPU), his three choices
-      written first; only on Joaquin''s go'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -59126,12 +59123,6 @@ entries:
       if:
       - 'A7 best or level with A1 after both searches: counts toward YES'
       - 'A7 still loses: reported as not feasible with one target, legs axis named'
-    12:
-      feeds: 'which target preprocessing we adopt (D624): whether a learned per-chain antenna power is a candidate'
-      if:
-      - 'pooled out-of-fold variance below 36.47 and no process above 1.25x its optimum: the learned power enters the study
-        as an arm at the working point'
-      - 'at or above 45.80: dropped, Suprio''s fixed antenna stays the candidate'
   owner:
     agent: afcbba9b931538539
     state: working
