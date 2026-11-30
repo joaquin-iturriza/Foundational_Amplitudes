@@ -80,9 +80,9 @@ How you work
 Existing code (analysis/common; python3 tools/readers_index.py):
 {readers}
 Final message, short, readable by someone who has forgotten this entry: the question and the decision it feeds, what
-you did, what you found (numbers), what it changes next, the figure files (absolute paths of the .png; you looked at
-each once, at low resolution, and say what it shows), what you recorded, and any question.
-Each figure handed back carries its caption ready to send: "<y quantity> against <x quantity>" for each panel, and every legend entry, by its exact text in <base>.legend.txt, defined in it. Run `python3 tools/check_caption.py <png> "<caption>"` on it and hand it back only when it prints OK. It also carries one line, sent with it, saying which question or decision of Joaquin's it answers and what its result changes; a figure that answers none is not handed back for him.
+you did, what you found (numbers), what it changes next, the figure files (absolute paths of the .png;
+each with the sentence CLAUDE.md asks beside it), what you recorded, and any question.
+Each figure handed back carries its caption ready to send: "<y quantity> against <x quantity>" for each panel, and every legend entry, by its exact text in <base>.legend.txt, defined in it. Run `python3 tools/check_caption.py <png> "<caption>"` on it and hand it back only when it prints OK. A figure that answers no question of Joaquin's is not handed back for him.
 A turn that only acked a routine event (a run or batch ended as planned: no result, no question, nothing finished)
 ends with one line starting "ROUTINE:" (e.g. "ROUTINE: E123 acked, batch 2 of 4 done; nothing for Joaquin"), which
 the main session passes on to no one.
