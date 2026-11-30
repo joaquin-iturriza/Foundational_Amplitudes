@@ -65639,7 +65639,8 @@ entries:
       0.032 / 0.072): the tree parent''s function is a poor start for the V/B target and 86 steps at 0.1 of the parent''s
       lr do not move mu; not a code defect.'
   step_waits:
-    '5': merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) after the test's last runs, step 2's 9e5 KIT reruns
+    '5': merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) after the test's last runs are submitted (steps 2
+      and 6, held)
   handoff:
     state: 'Closed near the context limit 2026-11-30 ~12:50 CET. Step 1 done: all 20 A4/A6 _r3 reruns read (fix works on all
       12 Z+ng cells; H5 level; KIT catft read in catft_zoom_cc.json); win rule applied (read.py @159d9129b -> read.json),
