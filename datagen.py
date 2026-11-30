@@ -566,11 +566,52 @@ def ensure_dataset(process, sqrts_min, sqrts_max, n_events, role, seed,
 
     ensure_backend(process)
     work    = os.path.join(dest_dir, f".chunks_{wanted}")
-    results = dict(gen_chunk(t) for t in
-                   chunk_tasks(process, sqrts_min, sqrts_max, n_events, role, seed, work))
-    ordered = [results[i] for i in sorted(results)]
-    return finalize_dataset(process, sqrts_min, sqrts_max, n_events, role, seed,
-                            ordered, dest_dir, work)
+    # one builder per pool: jobs building the same pool shared `work`, and the first to finalize removed it under the
+    # others (Jean Zay eval_delta batch, 2026-11-30: 3 trials lost); O_EXCL, not flock, since CC's /sps is NFSv3
+    if not _take_pool_lock(work + ".lock", out, wanted):
+        return out
+    try:
+        if _is_cached(out, wanted):             # finished by another job before this one took the lock
+            return out
+        tasks = chunk_tasks(process, sqrts_min, sqrts_max, n_events, role, seed, work)
+        results = {}
+        for t in tasks:
+            i, p = gen_chunk(t)
+            results[i] = p
+            os.utime(work + ".lock")            # the holder is alive: waiters keep waiting
+        ordered = [results[i] for i in sorted(results)]
+        return finalize_dataset(process, sqrts_min, sqrts_max, n_events, role, seed,
+                                ordered, dest_dir, work)
+    finally:
+        try:
+            os.remove(work + ".lock")
+        except FileNotFoundError:
+            pass
+
+
+POOL_LOCK_STALE_S = 2 * 3600   # a lock untouched this long is a killed builder's (longest chunks: one-loop, ~1 h)
+
+
+def _take_pool_lock(lock, out, wanted, poll_s=10):
+    """True once this job holds `lock`; False when another job finished the pool meanwhile (then read it)."""
+    os.makedirs(os.path.dirname(lock) or ".", exist_ok=True)
+    while True:
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, f"{os.uname().nodename} {os.getpid()}\n".encode())
+            os.close(fd)
+            return True
+        except FileExistsError:
+            pass
+        if _is_cached(out, wanted):
+            return False
+        try:
+            if time.time() - os.path.getmtime(lock) > POOL_LOCK_STALE_S:
+                os.remove(lock)
+                continue
+        except FileNotFoundError:
+            continue
+        time.sleep(poll_s)
 
 
 def lhe_pp_items(process, wants, seed, sqrts_min, sqrts_max, fill_defaults=True):
