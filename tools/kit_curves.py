@@ -13,7 +13,7 @@ interval):
 An estimate: it assumes sigma tracks the residuals; a sigma collapse (sigma far below the residuals) raises the NLL
 without the mu-MSE, so a failing NLL curve can still hide a sound mu-MSE curve (the best checkpoint is chosen on it).
 
-    python tools/kit_curves.py collect --out analysis/kit_benchmark/data/kit_curves.json   (reads CC)
+    python tools/kit_curves.py collect --out analysis/kit_benchmark/data/kit_curves.json [--site lxplus]   (reads CC)
     python tools/kit_curves.py read analysis/kit_benchmark/data/kit_curves.json [--figs analysis/kit_benchmark/figs]
     python tools/kit_curves.py sweep kit_hpo_uug_plain kit_hpo_ttvirt_thr --out analysis/kit_benchmark/data/kit_hpo.json
         (step 15's searches, driven by sweep/drive.py: the trials in sweeps_local/<name>/results, their curves read on CC: per trial its HPs, best val mu-MSE and curve_quality on the mu-MSE curves
@@ -453,7 +453,7 @@ def jumps(data, runs):
 def main():  # dup-ok: argparse boilerplate (collect/read), no shared logic
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    c = sub.add_parser("collect"); c.add_argument("--out", required=True)
+    c = sub.add_parser("collect"); c.add_argument("--out", required=True); c.add_argument("--site", default="ccin2p3")
     r = sub.add_parser("read"); r.add_argument("data"); r.add_argument("--figs")
     w = sub.add_parser("sweep"); w.add_argument("names", nargs="+"); w.add_argument("--out", required=True)
     f = sub.add_parser("sweepfig"); f.add_argument("data"); f.add_argument("--out", required=True)
@@ -473,7 +473,7 @@ def main():  # dup-ok: argparse boilerplate (collect/read), no shared logic
         ft_fig(a.search, a.arms, a.out)
     elif a.cmd == "collect":
         from analysis.common.readers import site_python
-        json.dump(site_python(SITE, [], "KITCURVES"), open(a.out, "w"))
+        json.dump(site_python(SITE, [], "KITCURVES", site=a.site), open(a.out, "w"))
         print(f"-> {a.out}")
     elif a.cmd == "curves":
         plot_runs(json.load(open(a.data)), a.runs, a.out)
