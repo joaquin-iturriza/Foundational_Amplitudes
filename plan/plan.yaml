@@ -57770,6 +57770,11 @@ entries:
       uubar_WpWma_nlo val/test, udbar_WpZa_nlo val/test, v4_ucx_dsxz_nlo train, v4_udx_aawp_nlo train. lxplus verify was AVOID
       for those 5 pools (check_site_data MISSING), shown as a torch warning by setup.sh (fixed 45d8be0aa). Jean Zay up today:
       sync pushed the bundle but the checkout stayed at 8fb002e; retried (detached jz_sync).'
+  - at: '2026-11-30T00:39:10+00:00'
+    text: '2026-11-30: under D106 (catalog_v2 not regenerated nor used further) the 4 lxplus catalog_v2-table pools uubar_WpWma_nlo
+      169-1000 val/test and udbar_WpZa_nlo 180-1000 val/test stay uncorrected (stored column with the old shift, old recipe
+      id; only reader catalog_loop_probes.yaml, catalog_norm''s held work); not rebuilt (design-reviewer FIX 2026-11-30).
+      Only the 2 catalog_v4 train pools (v4_ucx_dsxz_nlo, v4_udx_aawp_nlo) are rebuilt on lxplus.'
   handoff:
     state: 'D111 on every one-loop pool. CC: corrected, and the non-reproducing pools rebuilt with the fixed generator (zz_unshift_rebuild*.yaml;
       check_site_data passed before the alpha_s check existed). lxplus: all 16 parts done (610 records: 592 corrected, 16
