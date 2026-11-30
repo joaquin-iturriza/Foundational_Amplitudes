@@ -224,6 +224,10 @@ def runs():
     R.append(sm("zng3_A7", "lxplus", ZNG_DS[0], "A", zng_keys("A7"), ZNG_LR, {"KIT_PARENT": ZNG_BASE}, ZNG_DS[1:3]))
     R.append(kit_run("smoke_zngft3_A7", "lxplus", ZNG_DS[3], 1000, 49, "A_ft", zng_keys("A7") + ZNG_FT_VAL, ZNG_LR, 0.3,
                      "smoke", env={"KIT_PARENT": "runs/kit/kit_A_uq_zg_me2_n500000_t50_smoke_zng3_A7_seed43"}))
+    # step 11 revision 11e: the D395 smoke of a Z+4g fine-tune from a DyHPO trial dir (the 50-step smoke trial of
+    # pre_zng3hpo_A7_smoke50, FA-ccin2p3-eed824b7, hp1860: lr 3.7047e-4, the fine-tune at 0.1 of it)
+    R.append(kit_run("smoke_zngft3hpo_A7", "ccin2p3", ZNG_DS[3], 1000, 49, "A_ft", zng_keys("A7") + ZNG_FT_VAL,
+                     3.704730038616823e-4, 0.3, "smoke", env={"KIT_PARENT": "runs/pre_zng3hpo_A7_smoke50/trial_0000"}))
     # A2 where it was missing (revision 11c, the antenna extended to every process): the catalog cell, t tbar tree and
     # one loop from scratch (the loop fine-tune path is the other arms')
     R += [cat_run("A2", "smoke", smoke=True),
