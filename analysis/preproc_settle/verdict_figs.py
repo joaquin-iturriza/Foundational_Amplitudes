@@ -11,9 +11,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", ".."))
 import plot_style as ps  # noqa: E402
 
-ARMS = {"A0": "no preprocessing", "A1": "eikonal and couplings\nremoved", "A2": "$R$ as in\neq. 3", "A3": "Maitre",
-        "A4": "Maitre and\neikonal", "A5a": "eikonal and symmetry\nfactors removed", "A5b": "eikonal and\npropagators removed", "A5c": "$V/B$",
-        "A6": "Maitre, eikonal,\npropagators removed", "A7": "Maitre and mass\ndimension removed"}   # colourless_read.NAME, one name per arm in every figure
+ARMS = {"A0": "no preprocessing", "A1": "eikonal and couplings removed", "A2": "$R$ as in eq. 3", "A3": "Maitre",
+        "A4": "Maitre and eikonal", "A5a": "eikonal and symmetry factors removed", "A5b": "eikonal and propagators removed", "A5c": "$V/B$",
+        "A6": "Maitre, eikonal, propagators removed", "A7": "Maitre and mass dimension removed"}   # colourless_read.NAME, one name per arm in every figure
 PROC = {"ee_uug_me2": r"$u\bar ug$", "ee_uugg_me2": r"$u\bar ugg$"}
 STRATUM = {"coll_y": "collinear", "coll_gg_y": "$gg$ collinear", "coll_qg_y": "$qg$ collinear", "soft_x": "soft"}
 
@@ -49,8 +49,7 @@ def row_name(axis, read):
     return r"%s, $D_{\rm train}=$%s" % (tag, d)
 
 
-# one figure per question, one panel per read: (name, the reads as axis|substring-of-read filters); a grid holds 1, 2, 3
-# (one column) or 4 (2x2) panels, never a hole, so KIT goes one figure per process and H5 zero-shot alone
+# one figure per question, one panel per read: (name, the reads as axis|substring-of-read filters); a grid holds 1 to 4 panels, never a hole, so KIT goes one figure per process and H5 zero-shot alone
 U, UU = "|ee_uug_me2", "|ee_uugg_me2"
 FIGS = [("verdict_kit_scratch_uug", ["training region" + U, "phase space, from scratch" + U]),
         ("verdict_kit_scratch_uugg", ["training region" + UU, "phase space, from scratch" + UU]),
@@ -61,7 +60,7 @@ FIGS = [("verdict_kit_scratch_uug", ["training region" + U, "phase space, from s
         ("verdict_loops_tt", ["loops, fine-tuned|t tbar", "loops, from scratch (control)|t tbar"]),
         ("verdict_loops_catalogue", ["loops, fine-tuned|H5", "loops, from scratch (control)|H5"]),
         ("verdict_loops_zeroshot", ["loops, zero-shot"])]
-GRID = {1: (1, 1), 2: (2, 1), 3: (1, 3), 4: (2, 2)}   # panels -> (ncols, nrows)
+GRID = {1: (1, 1), 2: (1, 2), 3: (1, 3), 4: (1, 4)}   # panels -> (ncols, nrows)
 
 
 def proc_label(read):
