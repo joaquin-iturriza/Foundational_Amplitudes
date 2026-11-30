@@ -3358,6 +3358,9 @@ def cmd_wait(a):
         e = entry(d, a.id)
         if a.n not in dict(nexts(e)):
             sys.exit("plan: %s has no next step %d" % (a.id, a.n))
+        if re.fullmatch(r"\s*20\d\d-\d\d-\d\d(?:[T ]\d\d:\d\d)?\s*", a.on or ""):
+            sys.exit("plan: %s step %d waits on %r, only a date. Name the condition the step waits on (a run id, a free-space "
+                     "number to reach, an event); a date alone is a re-check with nothing behind it." % (a.id, a.n, a.on))
         if WAIT_USER_RE.search(a.on or "") and a.n not in blocked_steps(e):
             sys.exit("plan: %s step %d would wait on the user (%r), but no open `plan ask` on %s holds step %d%s. A wait "
                      "naming the user is the question's: send it as `plan ask %s --ask Q --searched S --blocks-steps %d`, "

@@ -56,3 +56,11 @@ def test_answered_ask_refused(tmp_path):
     plan = load(tmp_path); put(tmp_path, **{**ASK, "ask": None})
     with pytest.raises(SystemExit):
         wait(plan, 2, "Joaquin's call")
+
+
+def test_bare_date_refused(tmp_path):
+    plan = load(tmp_path); put(tmp_path)
+    with pytest.raises(SystemExit) as x:
+        wait(plan, 1, "2026-12-05")
+    assert "Name the condition" in str(x.value)
+    wait(plan, 1, "2026-12-05: lxplus EOS free space at least 35 GiB")
