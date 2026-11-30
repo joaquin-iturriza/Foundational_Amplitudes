@@ -255,7 +255,7 @@ def committed(script, blob):
     if not blob or not os.path.isfile(script):
         return False
     d = os.path.dirname(script)
-    r = subprocess.run(["git", "-C", d, "log", "--all", "-1", "--format=%h", "--find-object=" + blob, "--",
+    r = subprocess.run(["git", "-C", d, "log", "-m", "--all", "-1", "--format=%h", "--find-object=" + blob, "--",
                         os.path.basename(script)], capture_output=True, text=True, timeout=30)
     return r.returncode == 0 and bool(r.stdout.strip())
 
