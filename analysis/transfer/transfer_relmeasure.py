@@ -333,14 +333,27 @@ for i in range(0, len(_arms), 2):   # each row its own 1x2 figure, for slides (a
         draw_star(ax, arm, p, what)
     ps.save(fig, os.path.join(FIG, f"relm_star_row{i // 2 + 1}"))
 
-fig, (ax, cell) = ps.figure(ncols=2)   # eight curves: the legend takes the second cell
-ax.plot(*curve(lambda k: m("star", "ee_ddbar", "scratch", k)), "o-", color="k", label="from scratch")
-ax.plot(*curve(lambda k: m("star", "ee_ddbar", "step1", k)), "o-", color=ps.C.blue, label="ladder step 1")
-for arm, (_, what) in ARMS.items():
-    ax.plot(*curve(lambda k: m("star", "ee_ddbar", arm, k)), "s--", color=ARM_C[arm], label=f"+ {what}")   # baseline-plus-one-change label: the baseline is "ladder step 1"
-logaxes(ax, YLAB)
-ps.process_label(ax, LAB["ee_ddbar"])
-ps.legend_cell(cell, ax)
+# eight curves: a legend in a spare cell is outside the plot (Joaquin, refused by ps.save since 0542d8ad7), so two
+# panels as star_arms2, each with scratch, step 1 and three arms, legends inside above the curves
+fig, axs = ps.figure(ncols=2, sharey=True)
+for ax, arms in zip(axs, (list(ARMS)[:3], list(ARMS)[3:])):
+    ax.plot(*curve(lambda k: m("star", "ee_ddbar", "scratch", k)), "o-", color="k", label="from scratch")
+    ax.plot(*curve(lambda k: m("star", "ee_ddbar", "step1", k)), "o-", color=ps.C.blue, label="ladder step 1")
+    for arm in arms:
+        ax.plot(*curve(lambda k: m("star", "ee_ddbar", arm, k)), "s--", color=ARM_C[arm], label=f"+ {ARMS[arm][1]}")   # baseline-plus-one-change label: the baseline is "ladder step 1"
+    logaxes(ax, YLAB)
+    ps.process_label(ax, LAB["ee_ddbar"], loc="lower left")
+ps.layout(fig)
+ys = [y for ax in axs for ln in ax.get_lines() for y in ln.get_ydata() if y > 0]
+lo, top = min(ys) / 1.5, max(ys) * 1.5
+while True:   # the shared y range opened upwards only as far as both legends need to clear every point
+    axs[0].set_ylim(lo, top)
+    legs = [ps.legend(ax, "upper right", fontsize=ps.LEGEND_MIN_PT) for ax in axs]
+    if all(ps.covered(ax, leg) == 0 for ax, leg in zip(axs, legs)) or top > 1e6:
+        break
+    for leg in legs:
+        leg.remove()
+    top *= 10 ** 0.1
 ps.save(fig, os.path.join(FIG, "relm_star_ddbar"))
 
 def draw_new(ax, p):

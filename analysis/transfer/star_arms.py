@@ -66,19 +66,31 @@ for ax, arm in zip(axs.flat, ARMS):
     own_probe(ax, arm)
 ps.save(fig, os.path.join(FIGDIR, "star_arms" + SUFFIX))
 
-fig, (ax, cell) = ps.figure(ncols=2)
+# ee -> dd~ from every arm. One panel held 8 legend entries only over 7-8 decades of y for the data's 3.5, and a spare
+# cell beside it is a legend outside the plot (Joaquin, refused by ps.save since 0542d8ad7): two panels, the three
+# collinear/soft arms and the other three, each with scratch and step 1, its legend inside above the curves
 p = "ee_ddbar"
-ax.plot(*curve(lambda k: scratch(p, k, steered=False)[0]), "o-", color="k", label="from scratch")
-# one step-1 curve, unnamed points (Joaquin 2026-11-17: 'I don't really think we need to specify that at all'): step 1's
-# own search, the reference of the four searched arms (repo-reviewer 2026-11-17: the two-point curve can only sit higher
-# than it, overstating those arms' gain); the W-pole and Sudakov arms ran two points, a question put to Joaquin
-ax.plot(*curve(lambda k: best(f"tp3_r1fte_{p}_d{k}")[0]), "o-", color=ps.C.blue, label="ladder step 1")
-for arm, (_, what) in ARMS.items():
-    ax.plot(*curve(lambda k: best(f"tp3_s{arm}fte_{p}_d{k}")[0]), ARM_M[arm] + "--", color=ARM_C[arm],
-            label=f"step 1 + {what}")
-ps.process_label(ax, LAB[p])
-axes_style(ax)
-# 8 entries inside the panel pushed the y range to 9 decades around 3.5 of data (2026-11-30): the legend goes in the
-# spare cell beside the panel, so the y range is the data's own
-ps.legend_cell(cell, ax)
+fig, axs = ps.figure(ncols=2, sharey=True)
+for ax, arms in zip(axs, (("soft", "isr", "deadcone"), ("threshold", "wpole", "sudakovew"))):
+    ax.plot(*curve(lambda k: scratch(p, k, steered=False)[0]), "o-", color="k", label="from scratch")
+    # one step-1 curve, unnamed points (Joaquin 2026-11-17: 'I don't really think we need to specify that at all'):
+    # step 1's own search, the reference of the four searched arms (repo-reviewer 2026-11-17: the two-point curve can
+    # only sit higher than it, overstating those arms' gain); the W-pole and Sudakov arms ran two points
+    ax.plot(*curve(lambda k: best(f"tp3_r1fte_{p}_d{k}")[0]), "o-", color=ps.C.blue, label="ladder step 1")
+    for arm in arms:
+        ax.plot(*curve(lambda k: best(f"tp3_s{arm}fte_{p}_d{k}")[0]), ARM_M[arm] + "--", color=ARM_C[arm],
+                label=f"step 1 + {ARMS[arm][1]}")
+    ps.process_label(ax, LAB[p], loc="lower left")   # the curves start high on the left: that corner is free
+    axes_style(ax)
+ps.layout(fig)
+ys = [y for ax in axs for ln in ax.get_lines() for y in ln.get_ydata() if y > 0]
+lo, top = min(ys) / 1.5, max(ys) * 1.5
+while True:   # the shared y range opened upwards only as far as both legends need to clear every point
+    axs[0].set_ylim(lo, top)
+    legs = [ps.legend(ax, "upper right", fontsize=ps.LEGEND_MIN_PT) for ax in axs]
+    if all(ps.covered(ax, leg) == 0 for ax, leg in zip(axs, legs)) or top > 1e6:
+        break
+    for leg in legs:
+        leg.remove()
+    top *= 10 ** 0.1
 ps.save(fig, os.path.join(FIGDIR, "star_arms2" + SUFFIX))
