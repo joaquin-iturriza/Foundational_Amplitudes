@@ -576,7 +576,7 @@ case "$ARM" in
     # catalog_case step 3 (D629, D646): the LLoCa pretrained on Daniel's published catalogue (llm_compare part (c)'s
     # best trial, its own sigma stage) read zero-shot on catalog_v4's axes, mode eval only (EVAL_SMOKE=1: two probes
     # per axis, the D395 smoke); every probe with an external b is left out (D646), and the two catalogues' physics
-    # difference is allowed on every axis (TRAIN is the parent's catalogue, the physics check's reference)
+    # difference is allowed on every axis (TRAIN names the parent's catalogue; mode eval reads none of its pools)
     dan_c_best)             CAT=v4; CROSS=(PP4 EE4 HD4 HD5); HET=1; XDAN=1
                             OUT_FIXED=runs/llmcmp_c_qperp/trial_1860
                             TRAIN="$PROJECT_DIR/recipes/catalog_daniel_train.yaml" ;;
