@@ -58006,6 +58006,10 @@ entries:
       ends, to bring Jean Zay to >= c1188cb4f (git rev-parse); then 3 GPU jobs job_eval_delta.sh --list ladder_jeanzay_8kd7_0{0,1,2}.txt
       (106 trials, target 0.5 h, --hdr=--time=01:00:00) once site pick allots Jean Zay (it reports DOWN/backoff though site
       run answers; try site reconnect jeanzay); collect into delta_data/jeanzay_8kd7.npz'
+    7: 'Redraw with all evaluations: TP_MEASURE=relm rung_focus.py, rung_focus.py --paper, finale_synth_scaling.py --paper;
+      look at each (legends inside, rung_grid.clear_legends), check_caption each; caption names the 162 deleted + 14 rung-9
+      8k + 33 finale/synthetic cells with no checkpoint (D655) and the cells off 1.2x; hand back with star_arms_relm, star_arms2_relm
+      (drawn 13:1x, looked at; captions in scratchpad trm3 to re-check)'
   done_when: python3 -c "import json,sys; d=json.load(open('analysis/transfer/relmeasure_cells.json')); sys.exit(0 if not
     any(w=='no evaluation' for _,w in d['skipped']) and 'udbar_enu wpole vs step1' in d['probes'] else 1)" && grep -q 'retrained
     from their own' docs/results.tex
@@ -58758,6 +58762,11 @@ entries:
       if:
       - 'checkout updated and pick allots JZ: submit the 3'
       - 'pick keeps refusing JZ: mechanical-worker on the pick probe gap'
+    7:
+      feeds: 'D655/D627: the figures Joaquin asked for'
+      if:
+      - 'all cells in: hand back'
+      - 'JZ still blocked: hand back with those cells named missing'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
