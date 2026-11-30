@@ -26,6 +26,11 @@ def curve_flags():
     for f in ("kit_curves_pre_lxplus_read.json", "kit_curves_pre_read.json", "kit_curves_pre_a7_read.json"):   # later files override
         for r in (J(f) or {"rows": []})["rows"]:
             well[r["run"]] = r["well"]
+    # the KIT catalogue fine-tunes: the like-for-like curve test (tools/kit_curves.py rawread, step 13: validation against
+    # the training-event loss at the same EMA weights, no L2), replacing the per-batch training median of the files above
+    for f in ("kit_curves_raw_catft_read.json", "kit_curves_raw_catft_lxplus_read.json"):
+        for run, q in (J(f) or {"rows": {}})["rows"].items():
+            well[run] = q["well"]
     return well
 
 
@@ -88,7 +93,7 @@ def main():
             R.append(dict(axis=ax, read=f"t tbar one-loop bulk core D_ft {d[1:]}", bar=KIT_CORE, arms=arms))
     # catalog zero-shot axes (H2, H2.5 legs; H5 loops), bars from the A1 seed-43 / seed-44 twin
     zs = {}
-    for f in ("score_zs_pre6.json", "score_zs_pre_a6l1.json", "score_zs_pre_l3s44.json"):
+    for f in ("score_zs_pre6.json", "score_zs_pre_a6l1.json", "score_zs_pre_l3s44.json", "score_zs_pre_a7.json"):
         zs.update((J(f) or {"agg": {}})["agg"])
     if "A1s44" in zs:
         for axn, ax, m in (("H2", "legs, zero-shot", "lnmed"), ("H2p5", "legs, zero-shot", "lnmed"),
