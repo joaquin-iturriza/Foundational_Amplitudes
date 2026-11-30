@@ -64763,6 +64763,10 @@ entries:
       in median |ln(pred/true)| at D_train >= 1000): revise analysis/ft_edge/step2_design.sh for its design-review FIX points,
       record it, review it, then submit at site pick''s width; held behind critical_batch''s finalized batch protocol (D623:
       ''Before any of this, we have to please have a finalized protocol for the critical batchsize thing'').'
+    3: 'Step 3 (GPU, held on Joaquin''s answer about D426 against D649): the batch as a candidate explanation at D_train =
+      3162 on b b~ -> Z Z tree and e+e- -> t t~ one loop: a fine-tune and a scratch DyHPO search per target with training.batchsize
+      int_log [128, 3162] added to the stage-2 template, 8 trials each (about 9 GPU-h), best against best in median |ln(pred/true)|
+      against step 1''s full-batch cells.'
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -64793,6 +64797,12 @@ entries:
         fine-tune search with the window open'
       - 'the init does not help even at matched hyperparameters: the edge is lost in the weights; next the per-layer distance,
         CKA and loss-landscape reads along the trajectory'
+    3:
+      feeds: 'why the fine-tune loses its edge over scratch (D631): is the full-batch setup the cause'
+      if:
+      - 'fine-tune best at or below scratch best beyond the band with batch searched: the full batch explains the lost edge;
+        report with step 2'
+      - 'still lost with batch searched: batch ruled out; step 2''s decomposition stands'
   designs:
   - at: '2026-11-28T20:16:43+00:00'
     question: 'Step 2 (the edge is lost in the relative measure too: step 1, analysis/ft_edge/readout.py: at D_train >= 1000
