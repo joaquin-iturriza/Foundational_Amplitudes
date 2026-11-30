@@ -20,7 +20,7 @@ import plot_style as ps  # noqa: E402
 AXES = ["H1", "H2", "H2p5", "H3", "H5", "H6", "H7E", "H7c", "PP4", "EE4", "HD4", "HD5"]
 NAMES = {"H1": "new combinations", "H2": r"$2\to4$", "H2p5": r"$2\to5$", "H3": "top at other masses",
          "H5": "one loop", "H6": r"$\alpha_s=0.13$", "H7E": r"$\sqrt{\hat s}$ 6-20 TeV", "H7c": r"$p_T\geq30$ GeV",
-         "PP4": r"held-out classes, 13 TeV $pp$", "EE4": r"held-out classes, $e^+e^-$", "HD4": "held-out classes, MadEvent",
+         "PP4": r"catalogue classes, 13 TeV $pp$ test", "EE4": r"catalogue classes, $e^+e^-$ test", "HD4": "held-out classes, MadEvent",
          "HD5": "one loop, MadEvent"}
 DAN, OURS = "pretrained on\nDaniel's catalogue", "pretrained on\nour catalogue"
 S = os.environ.get("SCRATCH", "")
@@ -144,7 +144,8 @@ json.dump(out, open(os.path.join(HERE, "data", "dan_on_v4.json"), "w"), indent=1
 # per-axis medians, axes ordered by the ratio (ours most ahead first)
 order = sorted(out["axes"], key=lambda k: -out["axes"][k]["summary"]["ratio_median"])
 # one row per axis, named in plain words (12 names do not fit unrotated under an x axis); top panel the catalogue's own
-# held-out axes (val pools, our sampling), bottom the held-out classes on their test pools (MadEvent-sampled or 13 TeV pp)
+# held-out axes (val pools, our sampling), bottom the test pools: HD4/HD5 held-out classes (MadEvent-sampled), PP4/EE4 the
+# default-sampled test splits of trained and held-out classes alike (not zero-shot for our model; results.tex PP4/EE4)
 from matplotlib.ticker import NullFormatter
 fig, axs = ps.figure(nrows=2)
 groups = [[k for k in order if k in AXES[:8]], [k for k in order if k not in AXES[:8]]]
