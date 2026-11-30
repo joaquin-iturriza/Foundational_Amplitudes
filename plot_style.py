@@ -1250,6 +1250,10 @@ class FigureLayoutError(ValueError):
     """Text off the canvas, a rotated tick label, or a legend outside its axes (Joaquin 2026-11-30): `save` refuses."""
 
 
+#: Figures whose legends Joaquin allowed outside the axes (2026-11-30: "The legend can be outside this time for this one").
+OUTSIDE_LEGEND_OK = {"narrow_check_all"}
+
+
 def layout_record(fig, name: str = "figure") -> dict:
     """The refusals of Joaquin 2026-11-30, measured on the laid-out figure: every text artist inside the canvas, no
     rotated tick label, every legend inside one axes' box (a ps.legend_cell / ps.shared_legend legend, outside every plotted axes, is refused). Raises FigureLayoutError
@@ -1282,6 +1286,8 @@ def layout_record(fig, name: str = "figure") -> dict:
         lg = ax.get_legend()
         if lg is not None:
             b, e = ax.get_window_extent(rend), lg.get_window_extent(rend)
+            if name in OUTSIDE_LEGEND_OK:
+                continue
             if not ax.axison or e.x0 < b.x0 - 1 or e.y0 < b.y0 - 1 or e.x1 > b.x1 + 1 or e.y1 > b.y1 + 1:
                 legend_inside = False
     if fig.legends:   # CLAUDE.md: legend inside the axes; a figure-level legend (ps.shared_legend) is outside

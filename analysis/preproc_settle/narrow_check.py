@@ -115,5 +115,37 @@ def main():
     plt.close(fig)
 
 
+def all_panel():
+    """narrow_check_all: the last panel of narrow_check alone, both legends outside the axes (Joaquin 2026-11-30)."""
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    import plot_style as ps
+    pts = json.load(open(os.path.join(HERE, "data", "narrow_check.json")))["points"]
+    cl = {"plain": ps.C.blue, "emis": ps.C.vermillion, "suprio": ps.C.green, "dipole": ps.C.sky, "vob": ps.C.yellow}
+    pm = dict(zip(DSN, ["o", "s", "D", "^", "v", "P", "X"]))
+    fig, ax = ps.figure(1, 1)
+    for k, p in pts.items():
+        x0, y0 = p["plain"]
+        for t, (x, y) in p.items():
+            ax.plot(x / x0, y / y0, ls="none", marker=pm[k], ms=5, color=cl[t])
+    ax.axhline(1, color=ps.C.grey, lw=0.6); ax.axvline(1, color=ps.C.grey, lw=0.6)
+    ax.set_xscale("log"); ax.set_yscale("log")
+    ax.set_xlabel("half-width /\nno-preprocessing half-width")
+    ax.set_ylabel("median error /\nno-preprocessing median error")
+    ps.process_label(ax, "all seven", loc="lower right")
+    _ticks(ax)
+    for lim, setl in ((ax.get_xlim(), ax.set_xlim), (ax.get_ylim(), ax.set_ylim)):
+        lo, hi = np.log10(lim); p = 0.07 * (hi - lo)
+        setl(10 ** (lo - p), 10 ** (hi + p))
+    h = [Line2D([], [], color=cl[t], ls="none", marker="o", label=NAME[t].replace(" removed", "\nremoved")) for t in cl]
+    h2 = [Line2D([], [], color="0.3", ls="none", marker=pm[k], label=DSN[k]) for k in pts]
+    l1 = ax.legend(handles=h, loc="upper left", bbox_to_anchor=(1.03, 1.0), fontsize=6.5, borderaxespad=0)
+    ax.add_artist(l1)
+    ax.legend(handles=h2, loc="upper left", bbox_to_anchor=(1.03, 0.6), fontsize=6.5, borderaxespad=0)
+    ps.save(fig, os.path.join(HERE, "figs", "narrow_check_all"))
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     main()
+    all_panel()
