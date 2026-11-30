@@ -57967,10 +57967,12 @@ entries:
   match: trrel_*
   evidence:
     runs: []
-    commit: d9982f305
+    commit: aae8c2e71
     paths:
     - analysis/transfer/data/relmeasure_kin.npz
     - analysis/transfer/delta_data/relm_ccin2p3.npz
+    - analysis/transfer/delta_data/relm_rerun_ccin2p3.npz
+    - analysis/transfer/delta_data/relm_rerun_lxplus.npz
     - analysis/transfer/relmeasure_cells.json
     - analysis/transfer/relmeasure_kin.py
     - analysis/transfer/relmeasure_lists
