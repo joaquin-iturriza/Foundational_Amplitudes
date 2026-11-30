@@ -58503,6 +58503,20 @@ entries:
       with its ratio, its rung stays unranked, named on the panel as now.'
     sources: '1.2x <- measured eval reproduction spread (108 Jean Zay tf32off/recorded ratios, passed design); 25 GPU-h <-
       D627 names this work: 4 jobs x 0.5 h = 2 GPU-h at target, 4 at limit, on top of the passed batch''s ~25'
+    fix_at: '2026-11-30T11:57:42+00:00'
+    fix: '1) Data read the way the passed design asked (checks 6, 16): the Jean Zay lists ladder_jeanzay_8kd7_00/01/02.txt
+      at 71541dfc1 carry 8 one-loop e+e- -> b b~ trials (tp3_r1/r2/r3/r5/r6/r7/r8/uu64fte_ee_bb_nlo_d7), while Jean Zay''s
+      ee_bb_nlo pools are still uncorrected (read now on Jean Zay: ee_bb_nlo_25-1000GeV_{val,test} recipe.json mass_shift
+      None, created 2026-09-13, no provenance.unshifted) and the passed design and commit a7112925c hold every Jean Zay ee_bb_nlo
+      trial apart until ladder_data_check''s Jean Zay D111 correction (step 4). The addendum neither moves them apart nor
+      says why they can read now. Fix: put the 8 in a held list beside ladder_jeanzay_bbnlo_{0,1}.txt (they join step 4; the
+      3 Jean Zay lists shrink to 96 trials), or show by a one-trial CPU readout on Jean Zay that they score on their training-time
+      target. 2) The reruns would race again (checks 15, 19): Jean Zay''s checkout is at ded2bfd8a (read now), which lacks
+      the datagen race fix 39ef193b6 and the lists of 71541dfc1; the design names no update of Jean Zay before its 3 concurrent
+      jobs. Fix: state that Jean Zay is brought to >= 71541dfc1 first by the route that works (CC bundle, site copy, fetch,
+      ff) and that the jobs go out only on that commit. Everything else holds: 117 + 3 trials = lists 34+34+36 and 16 (counted);
+      measure, 1.2x band, control, no-seed re-reads as passed at 10:23; wall 0.5 h target / 1 h limit from this batch''s own
+      Jean Zay jobs (22-25 min per 33-35 trials); 4 GPU jobs, ~2-4 GPU-h, inside D627''s work.'
   targets:
   - batch: relm_cpu_eval
     wall_h: 1.0
