@@ -58250,6 +58250,15 @@ entries:
       2026-11-29 for tp2_scr_ud_ud_d8 and tp3_scrh_uubar_Zggg_d8 and by count: 0 preds_test.npz); the Delta arrays survive
       only in analysis/transfer/delta_data/jeanzay.npz, without pool_row, so kinematics of a JZ-only cell need a re-evaluation
       (done on CC for the two scratch 10^4 cells, job 65086070).'
+  - at: '2026-11-30T02:10:40+00:00'
+    text: 'Step 4 (the narrowing) is settled by Joaquin''s own 2026-11-28T19:09 message, not open: ''if the results are still
+      inconclusive, then they really want to narrow down and focus on clear thing, transfer to loops, to extra legs, and in
+      phase space'' is the meeting''s story line, whose items are already entries he approved: phase space and legs in preproc_settle
+      (D625: ''how they extrapolate in phase space, to more legs, to higher loops''), loops in loop_transfer_uudd (D628),
+      extrapolation kinematics and extra legs in extrap_explain (D632). No separate narrowed study belongs to this entry;
+      step 4 dropped. Also: CC''s ee_dd_ew_nlo val/test pools were rewritten 2026-11-28 22:49 UTC (md5 differs from lxplus''s
+      2026-10-04 copies, on which the star-arm sweeps trained); a re-run or re-evaluation of an ee_dd_ew_nlo cell on CC reads
+      other |M|^2.'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
