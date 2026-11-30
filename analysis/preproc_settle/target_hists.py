@@ -350,6 +350,90 @@ def plot_tp():
                                                         {a: round(x, 4) for a, x in o["lnmed"].items()}))
 
 
+MERGE = ("ee_uug", "ee_uugg", "v4_epem_bbxg", "v4_epem_ghttx__mt300", "v4_bg_bgg", "v4_bbx_ccxg", "v4_gg_ggg")
+
+
+def merge_parts(z, k):
+    """Maitre's model on |M|^2/R (Joaquin 2026-11-30, the merged target): with Mt = |M|^2 s_hat^(N-4)/(4 pi alpha_s)^q
+    (the units of R as in eq. 3) and D_t the dimensionless dipole factors of wrappers._asym_terms,
+        u      = ln(sum_t D_t / R)                       what the coefficients multiply
+        frac   = c_p sum_t D_t / Mt                      the share of Mt (and of Mt/R) the dipole terms carry
+        merged = ln(Mt/R - c_p sum_t D_t / R)            the remainder left to learn, where positive
+    c_p, one constant per process: the least-squares fit of Mt by c_p sum_t D_t over the process's events (Maitre fits
+    his coefficients; one constant is that fit with a single coefficient). Events without a dipole term are left out."""
+    g = lambda x: z[f"{k}/{x}"].astype(np.float64)   # noqa: E731
+    on = z[f"{k}/on"].astype(bool)
+    T = targets(z, k)
+    hyb, lant, lD = T["hybrid"][on], g("lant")[on], g("logD")[on]
+    y = g("ymin")[on]
+    # least squares of Mt against c sum_t D_t over the events with a term: Maitre's fit reduced to one coefficient
+    # (computed in logs: sum Mt D / sum D^2)
+    lc = np.logaddexp.reduce(hyb + lD) - np.logaddexp.reduce(2 * lD)
+    frac = np.exp(lc + lD - hyb)
+    pos = frac < 1
+    merged = np.full(len(frac), np.nan)
+    merged[pos] = T["suprio"][on][pos] + np.log1p(-frac[pos])
+    return {"u": lD - lant, "frac": frac, "merged": merged, "pos": pos, "on": on, "ymin": y,
+            "lnshat": g("lnshat")[on], "plain": T["plain"][on], "suprio": T["suprio"][on], "dipole": T["dipole"][on]}
+
+
+def plot_merge(only=()):
+    import matplotlib.pyplot as plt
+    import plot_style as ps
+    z = np.load(NPZ)
+    col = {"u": ps.C.purple, "plain": ps.C.blue, "suprio": ps.C.green, "dipole": ps.C.sky, "merged": ps.C.vermillion}
+    lab = {"u": r"$\ln(\sum_t D_t/R)$", "plain": "no preprocessing", "suprio": "$R$ as in eq. 3", "dipole": "Maitre",
+           "merged": "Maitre on $|\\mathcal{M}|^2/R$,\nremainder"}
+    summ = {}
+    for k in MERGE:
+        if (only and k not in only) or f"{k}/lnM2" not in z.files:
+            continue
+        m = merge_parts(z, k)
+        v = {n: m[n] - np.nanmedian(m[n]) for n in col}
+        ly = np.log10(m["ymin"])
+        fixed = np.ptp(m["lnshat"]) < 1e-6
+        fig, axs = ps.figure(1, 3 if fixed else 4)
+        axs = np.ravel(axs)
+        lo = min(np.nanmin(x) for x in v.values()); hi = max(np.nanmax(x) for x in v.values())
+        e = np.linspace(lo, hi, 61)
+        for n, x in v.items():
+            axs[0].stairs(np.histogram(x[np.isfinite(x)], e)[0], e, color=col[n], lw=2 if n == "u" else 1.2)
+        axs[0].set_yscale("log"); axs[0].set_xlabel("value, shifted so its\noverall median is 0"); axs[0].set_ylabel("events")
+        X = [(ly, r"$\log_{10}y_{\min}$," "\n" r"$y_{\min}=\min_{i<j}2|p_i\cdot p_j|/\hat s$")]
+        if not fixed:
+            X.append((0.5 * m["lnshat"], r"$\ln\sqrt{\hat s}$," "\n" r"$\sqrt{\hat s}$ in GeV"))
+        for i, (xv, xl) in enumerate(X, 1):
+            ms = []
+            for n, x in v.items():
+                f = np.isfinite(x)
+                ms.append(_band(axs[i], xv[f], x[f], 12, color=col[n], lw=2 if n == "u" else 1.2,
+                                **({"label": lab[n]} if i == 1 else {})))
+            lo_, hi_ = min(q.min() for q in ms), max(q.max() for q in ms)
+            axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + (1.9 if i == 1 else 0.05) * (hi_ - lo_ + 1e-9))
+            axs[i].set_xlabel(xl); axs[i].set_ylabel("median per bin of the shifted value")
+        a = axs[-1]
+        eq = np.unique(np.quantile(ly, np.linspace(0, 1, 13)))
+        b = np.clip(np.digitize(ly, eq[1:-1]), 0, len(eq) - 2)
+        c = [np.median(ly[b == j]) for j in range(len(eq) - 1)]
+        q = np.array([np.quantile(m["frac"][b == j], [0.16, 0.5, 0.84]) for j in range(len(eq) - 1)])
+        a.fill_between(c, q[:, 0], q[:, 2], color=ps.C.vermillion, alpha=0.25, lw=0)
+        a.plot(c, q[:, 1], color=ps.C.vermillion, marker="o")
+        a.axhline(1, color=ps.C.grey, ls=":", lw=1)
+        a.set_yscale("log"); a.set_xlabel(X[0][1]); a.set_ylabel(r"$c_p\sum_t D_t\,/\,|\mathcal{M}|^2$ per bin," "\n" "median and 16-84%")
+        ps.process_label(axs[0], DS[k][2])
+        ps.legend(axs[1], "upper right", fontsize=7)
+        ps.save(fig, os.path.join(HERE, "figs", f"merge_{k}"))
+        plt.close(fig)
+        hw = lambda x: float(np.subtract(*np.nanquantile(x, [0.84, 0.16])) / 2)   # noqa: E731
+        mb = [float(np.median(v["u"][b == j])) for j in range(len(eq) - 1)]
+        summ[k] = {"n_on": int(m["on"].sum()), "share_on": float(m["on"].mean()),
+                   "half_width": {n: hw(x) for n, x in v.items()},
+                   "u_median_per_ymin_bin": mb, "ymin_bin_centres": [float(x) for x in c],
+                   "u_range_of_bin_medians": float(max(mb) - min(mb)),
+                   "frac_median_per_ymin_bin": q[:, 1].tolist(), "share_negative": float(1 - m["pos"].mean())}
+    json.dump(summ, open(os.path.join(HERE, "data", "merge_summary.json"), "w"), indent=1)
+    print("MERGE " + json.dumps(summ))
+
 if __name__ == "__main__":
     c, only = sys.argv[1], tuple(sys.argv[2:])   # collect|plot [dataset ...]
-    {"collect": collect, "collect-tp": collect_tp, "plot": plot, "plot-tp": plot_tp}[c](*((only,) if only else ()))
+    {"collect": collect, "collect-tp": collect_tp, "plot": plot, "plot-tp": plot_tp, "plot-merge": plot_merge}[c](*((only,) if only else ()))

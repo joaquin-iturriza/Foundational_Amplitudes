@@ -104,8 +104,7 @@ def plot():
         if not rr:
             continue
         _, s, n, r = rr[len(rr) // 2]
-        v = {k: z[f"{s}|{n}|{k}"].astype(float) for k in NAMES
-             if k != "learned_kept" and f"{s}|{n}|{k}" in z.files}   # the distributions figures keep their arms
+        v = {k: z[f"{s}|{n}|{k}"].astype(float) for k in NAMES if f"{s}|{n}|{k}" in z.files}   # every arm, in every figure
         v = {k: x - np.median(x) for k, x in v.items()}
         X = [(z[f"{s}|{n}|lymin"].astype(float), r"$\log_{10}y_{\min}$," "\n" r"$y_{\min}=\min_{i<j}2|p_i\cdot p_j|/\hat s$"),
              (0.5 * z[f"{s}|{n}|lnshat"].astype(float), r"$\ln\sqrt{\hat s}$," "\n" r"$\sqrt{\hat s}$ in GeV")]
