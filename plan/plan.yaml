@@ -64441,6 +64441,12 @@ entries:
     units: null
     start: '2026-11-30T09:08:36+00:00'
     at: '2026-11-30T09:08:36+00:00'
+  - batch: a4a6_r3
+    wall_h: 0.6
+    jobs: 20
+    units: null
+    start: '2026-11-30T09:17:27+00:00'
+    at: '2026-11-30T09:17:27+00:00'
   ask: 'Scope: the KIT data ladder''s top rung. D648''s design reads data savings at 1e4, 1e5 and 1e6 training events, but
     the KIT bulk_train holds exactly 1e6 events per process and validation is its last 1e5, so 1e6 plus validation is refused;
     the runs went out at 9e5. Keep 9e5 (10% fewer events at the top point), or 1e6 with validation from 1e5 of bulk_test (test
