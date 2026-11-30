@@ -66603,6 +66603,19 @@ entries:
       a code defect: resubmit with --time 03:30:00 (and cat_a7 with --time 06:00:00, SUBEPOCH_OK=1) once site pick places
       a 100-128G job: at 14:20 UTC it fits nowhere (CC 0 fit now, 76 GPUs could hold it; Jean Zay in backoff). launch.py''s
       catalog smoke hours (0.5) are low against the 2.1-2.8 h measured: to be raised to 2.8 h.'
+  - at: '2026-11-30T15:09:15+00:00'
+    text: '2026-11-30T15:00: A7 Z+ng read (step 7 done). Curve test (kit_curves_pre_a7.json): A7 parents n<=2 sep 0.38, n<=3
+      0.25 pass, n<=1 0.98 fails (listed apart). Reads (benchmark.py collect ccj_d1a149016660 -> data/zng_benchmark_a7.json,
+      A7 rows merged into zng_joint_benchmark / zng_ft_benchmark_r3 @fa51bd697; median |ln ratio|): joint n<=3 parent per
+      n raw 0.0017/0.0043/0.0154 (n=1..3); Z+4g zero-shot raw 4.84 (A0 6.05, A1 0.211 CURVE FAIL), affine-mapped 1.345 (A0
+      0.438, A1 0.202); fine-tuned Z+4g D_ft 1e3 0.764 (A1 0.199, A0 3.82 CURVE FAIL), 1e4 0.0905 (A1 0.0829, A0 0.128); from
+      scratch A7 0.794 / 0.273. n<=2 -> 3 ft 0.738 / 0.113 (scratch 0.771 / 0.236); n<=1 -> 2 ft 0.839 / 0.383 (scratch 0.561
+      / 0.079). Win rule (read.py): A7 loses legs zero-shot to A1 (raw and affine) and to A0 affine-mapped; legs fine-tuned
+      1e3 loss to A1, 1e4 level: A7 NO-at-the-working-point on legs (Z+ng) -> step 11 (conditional searches). A2 t tbar: pre_tt_A2
+      (6ef51e91), pre_ttloop_scr_A2_d1000/_d10000 (d1773419, bb10d353) KIT_DONE; fine-tunes pre_ttloop_ft_A2_d1000/_d10000
+      FA-ccin2p3-bd1d9cf1/-e0ad1895 sent (E11221 acked). smoke_cat_a2_r2 FA-ccin2p3-0b070ec4 (--time 03:45:00) and cat_a7
+      parent FA-ccin2p3-db6a0f8a (--time 06:00:00, SUBEPOCH_OK=1, --mem 128G) submitted on CC once site pick placed them (first
+      start ~4.8 h).'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
