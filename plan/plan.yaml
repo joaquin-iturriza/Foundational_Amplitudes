@@ -66996,6 +66996,20 @@ entries:
       one loop catalogue 1e3 2.8-3.8 (Maitre eikonal propagators 0.47, V/B 0.31), 1e4 1.5-1.7; t tbar 1e3/1e4 Maitre 4.3/4.8,
       R 2.3/1.8, eikonal 2.0/11.4. Curve flags of the KIT catalogue fine-tunes in these figures from the like-for-like read
       (CC 20 + lxplus 2 runs: A5b u ubar g passes, u ubar g g fails 0.75).'
+  - at: '2026-11-30T20:15:42+00:00'
+    text: '2026-11-30 ~22:30: Step 6 read (c0d1d3e78, 6f918ff46). A7 (Maitre and mass dimension removed) catalogue follow-ups,
+      median |ln ratio|, against no preprocessing (A0) / eikonal and couplings removed (A1). KIT fine-tuned from the catalogue
+      parent (own runs FA-ccin2p3-54dfd5e5/-76e15dfc; the verdict figures before showed Maitre''s numbers in A7''s row as
+      a copy), both pass the like-for-like curve test (sep 0.10, 0.17): u ubar g bulk core 0.00163 vs 0.00277/0.0104 (bar
+      1.23), deepest collinear 1.42 vs 6.57/4.61, deepest soft 1.35 vs 20.2/10.3; u ubar g g bulk core 0.00398 vs 0.00933/0.0304,
+      gg collinear 4.19 vs 5.36/6.25 (level, bar 3.35), qg collinear 2.06 vs 7.16/3.21, soft 1.14 vs 21.3/13.5: phase space
+      fine-tuned WON vs both (4 wins 1 level vs A0, 2 wins 3 level vs A1), bulk core WON vs both. Fine-tune gain eps_scratch/eps_ft
+      (scratch = Maitre''s shared KIT run): u ubar g 1.29, u ubar g g 1.68, the only target above 1 on u ubar g (others 0.57-0.98).
+      H5 one loop, median over 28 classes: fine-tuned D_ft 1e3 0.254 vs 0.290/0.249, 1e4 0.0358 vs 0.0476/0.0485 (loops fine-tuned
+      WON vs A0, 1 win 1 level vs A1); from scratch 0.753 / 0.0528. Catalogue zero-shot (score_zs_pre_a7): H2 0.581 vs 0.735/0.422,
+      H2.5 2.55 vs 11.1/0.665, H5 lnmed_all 0.942 vs 1.04/0.689: loses legs and loops zero-shot to A1. No other arm''s verdict
+      changed (read.json diffed). Figures verdict_kit_finetuned_uug/uugg, verdict_legs_zeroshot, verdict_loops_catalogue,
+      verdict_loops_zeroshot, effect_finetune, effect_gain redrawn, captions scratchpad capv_*.txt, check_caption OK.'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
