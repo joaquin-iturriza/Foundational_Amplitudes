@@ -1,0 +1,156 @@
+"""extrap_explain step 3, extra legs: the local read of scripts/job_extrap_copy.sh's legs stages (collect_legs).
+    python analysis/extrap_explain/legs_test.py fetch <collect run id>   -> data/legs_collect.json, data/legs_reads.npz
+    python analysis/extrap_explain/legs_test.py                          -> data/legs_test.json (last line: the JSON), figs/legs_*
+(a) Daniel's 40 2->4 probes, per arm, in the arm's target space (log|M|^2 + logF): the prediction q against the probe's
+own truth t (e_own = q - t) and against its 2->3 parent's target at the Catani-Seymour-mapped event, read from the
+parent's pool replaced row for row by the mapped events (neighbour_pools.py build_legs): e_par = q - t_P@map (exact),
+e_net = q - q_P@map (the network's own parent there). C_med = median|e_own - med| / median|e_par - med| with its event
+bootstrap 95% interval is the verdict; C_med_net, the variance index C and the copy slope b beside it. Separable in
+the median when the 2.5% bootstrap bound of median|(t - t_P@map) - med| exceeds the arm's median|(q_P - t_P) - med|
+on the parent's own pool (the variance verdict gated the same way in variance); refused or incomplete probes are
+listed apart. (b) every read's parent rank at each layer (centred cosine of process-mean tokens), per set and family.
+"""
+import json, os, re, sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, ROOT); sys.path.insert(0, HERE)
+from copy_test import DATA, FIGS, ARM_NAMES, COL, boot_ratio, boot_med_ratio, boot_med_lo, boot_var_lo, fetch  # noqa: E402
+
+FACT = os.path.join(ROOT, "analysis", "catalog_daniel", "data", "factorised_2to4")
+DC = ["DlessIn", "DlessInNoDiag", "DlessInOrd", "DlessInOrd_notop"]
+V4 = ["v4_trial1262", "v4_pid", "v4_qn"]
+FAMILY = {"H H": r"hh", "t t~ H": r"h.*t.*tx|httx|htx", "Z + n g": r"^v4_(uux|ddx|udx|dux|epem)_(g+z|zg+)$",
+          "W + n g": r"^v4_(udx|dux|uux|ddx)_(g+w[pm]|w[pm]g+)$"}
+
+
+def verdict(sep, lo, hi):
+    return "not separable" if not sep else "YES" if lo > 1 else "NO" if hi < 1 else "partial"
+
+
+def probe_read(g, arm, p, par):
+    """the copy-for-legs numbers of one probe under one arm, None when a read is missing. All in the arm's target space
+    (log|M|^2 + logF, F of each process at its own events): a network that copies its parent outputs the parent's target
+    at the mapped event, so e_par = q_probe - t_parent@mapped (exact parent), e_net = q_probe - q_parent@mapped (the
+    network's own parent there); e_own = q - t (logF cancels)."""
+    q, t, rows = g(arm, p, "q"), g(arm, p, "t"), g(arm, p, "pool_row")
+    qa, ta, fa, ra = (g(arm, f"at_{p}", par, k) for k in ("q", "t", "logF", "pool_row"))
+    qp, tp = g(arm, par, "q"), g(arm, par, "t")
+    if q is None or qa is None or qp is None or not q.size:
+        return None
+    _, i, j = np.intersect1d(rows, ra, return_indices=True)        # mapped pool row i is the probe's row i
+    q, t, qa, ta = q[i], t[i], qa[j], ta[j]
+    r = {"n": int(len(i))}
+    zf = os.path.join(FACT, p + ".npz")               # the stored exact parent: the labeller's check, rows < 2000
+    if os.path.exists(zf):
+        t3 = np.load(zf)["t3"]; m = rows[i] < len(t3)
+        r["max_dlog_t3_vs_stored"] = float(np.max(np.abs((ta - (fa[j] if fa.size else 0))[m] - np.log(t3[rows[i][m]]))))
+    eo, ep, en = q - t, q - ta, q - qa
+    md = lambda e: float(np.median(np.abs(e - np.median(e))))
+    r.update({"C_med": md(eo) / md(ep), "C_med_95": boot_med_ratio(eo, ep), "C": float(np.var(eo) / np.var(ep)),
+              "C_95": boot_ratio(eo, ep), "C_med_net": md(eo) / md(en), "C_med_net_95": boot_med_ratio(eo, en),
+              "slope": float(np.polyfit(ta - t, eo, 1)[0]), "med_shape_own": md(eo), "med_shape_par": md(ep),
+              "med_shape_net": md(en), "par_own_med": md(qp - tp), "par_own_var": float(np.var(qp - tp)),
+              "split_med_lo": boot_med_lo(t - ta), "split_var_lo": boot_var_lo(t - ta)})
+    r["verdict_med"] = verdict(r["split_med_lo"] > r["par_own_med"], *r["C_med_95"])
+    r["verdict"] = verdict(r["split_var_lo"] > r["par_own_var"], *r["C_95"])
+    r["verdict_med_net"] = verdict(r["split_med_lo"] > r["par_own_med"], *r["C_med_net_95"])
+    return r
+
+
+def ranks(near, par):
+    """the parent's rank per layer, None when the parent is no training process"""
+    return [l["rank_of_N"].get(par) for l in near] if par else None
+
+
+def main():
+    js = json.load(open(os.path.join(DATA, "legs_collect.json")))
+    z = np.load(os.path.join(DATA, "legs_reads.npz"))
+    g = lambda arm, p, k: z[f"{arm}|{p}|{k}"] if f"{arm}|{p}|{k}" in z.files else None
+    res = {"probes": {}, "summary": {}, "nearest": {}}
+    pool_refused = {r["probe"]: r["refused"] for r in js.get("pools", []) if "refused" in r}
+    for arm in DC + V4:
+        a = js.get(arm, {}); par = a.get("parent", {}); near = a.get("nearest", {})
+        probes = sorted(p for p in par if p.startswith("d4"))
+        for p in probes:
+            # a probe refused in legs_pools, or with a read missing, is listed apart, never dropped
+            r = ({"refused": pool_refused[p]} if p in pool_refused else probe_read(g, arm, p, par[p])
+                 or {"refused": "a read is missing (probe, its parent, or the parent at the mapped events)"})
+            if r is not None:
+                r["rank_last"] = (ranks(near.get(p, []), par[p]) or [None])[-1] if p in near else None
+                res["probes"][f"{arm}|{p}"] = r
+        sets = {"+g": [p for p in probes if p.endswith("_g")], "+a": [p for p in probes if p.endswith("_a")]} if arm in DC else {}
+        if arm in V4:
+            for s in ("H2", "H2p5", "H3"):
+                import yaml
+                names = {e["name"] for e in yaml.safe_load(open(os.path.join(ROOT, "recipes", f"catalog_v4_heldout_{s}.yaml")))["processes"]}
+                sets[s] = sorted(names & set(near))
+            for fam, rx in FAMILY.items():
+                sets[fam] = sorted(p for p in near if re.search(rx, p))
+        for s, ps in sets.items():
+            rk = [ranks(near[p], par.get(p)) for p in ps if p in near]
+            rk = [x for x in rk if x and x[-1] is not None]
+            vs = [res["probes"][f"{arm}|{p}"] for p in ps if f"{arm}|{p}" in res["probes"]]
+            vs = [v for v in vs if "refused" not in v]
+            res["summary"][f"{arm}|{s}"] = {
+                "n": len(ps), "n_parent_trained": len(rk),
+                "share_parent_first": float(np.mean([x[-1] == 1 for x in rk])) if rk else None,
+                "median_rank_per_layer": [float(np.median([x[l] for x in rk])) for l in range(len(rk[0]))] if rk else None,
+                "median_C_med": float(np.median([v["C_med"] for v in vs])) if vs else None,
+                "counts_med": {k: sum(v["verdict_med"] == k for v in vs) for k in ("YES", "partial", "NO", "not separable")},
+                "counts_var": {k: sum(v["verdict"] == k for v in vs) for k in ("YES", "partial", "NO", "not separable")},
+                "counts_med_net": {k: sum(v["verdict_med_net"] == k for v in vs) for k in ("YES", "partial", "NO", "not separable")},
+                "refused": [p for p in ps if "refused" in res["probes"].get(f"{arm}|{p}", {})]}
+            if arm in V4 and s == "t t~ H":
+                res["nearest"][arm] = {p: near[p][-1]["top5"][0] for p in ps}
+    json.dump(res, open(os.path.join(DATA, "legs_test.json"), "w"), indent=1)
+    figures(res)
+    print(json.dumps(res))   # bare last line: tools/verify_claims.py reads it
+
+
+def figures(res):
+    import matplotlib
+    import matplotlib.pyplot as plt  # noqa: F401
+    import plot_style as ps
+    ps.use()
+    COL["v4_qn"] = ps.C.yellow; gc = "0.5"
+    # 1: per probe, the median shape error against its own truth and against the mapped parent, per arm (+g, +a)
+    fig, axs = ps.figure(2, 1)
+    for ax, tag in zip(axs, ("_g", "_a")):
+        keys = sorted({k.split("|")[1] for k in res["probes"] if k.endswith(tag)})
+        w = 0.8 / len(DC); vals = []
+        for ia, a in enumerate(DC):
+            for ik, p in enumerate(keys):
+                r = res["probes"].get(f"{a}|{p}")
+                if not r or "refused" in r:
+                    continue
+                y = ik + (ia - (len(DC) - 1) / 2) * w
+                ax.plot([r["med_shape_own"]], [y], "o", ms=3, color=COL[a], label=ARM_NAMES[a] if ik == 0 else None)
+                ax.plot([r["med_shape_par"]], [y], "o", ms=3, mfc="none", color=COL[a]); vals += [r["med_shape_own"], r["med_shape_par"]]
+        ax.plot([], [], "o", color=gc, label="vs own truth"); ax.plot([], [], "o", mfc="none", color=gc, label="vs parent's target at mapped event")
+        ax.set_xscale("log"); ax.set_yticks([]); ax.set_ylabel("probe" + (" + gluon" if tag == "_g" else " + photon"))
+        ax.set_xlabel(r"median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})-{\rm median}|$")
+        ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+        if vals:
+            lo, hi = int(np.floor(np.log10(min(vals)))), int(np.ceil(np.log10(max(vals))))
+            ax.set_xlim(10.0 ** lo, 10.0 ** hi)
+        ax.set_ylim(len(keys) + 6, -1)      # room under the probes for the legend inside the axes
+        ps.legend(ax, "lower right", ncol=2)
+    ps.save(fig, os.path.join(FIGS, "legs_shape_errors"))
+    # 2: the parent's median rank among the training processes against layer, per arm and set
+    fig, axs = ps.figure(2, 1)
+    for ax, arms, sets in ((axs[0], DC, ("+g", "+a")), (axs[1], V4, ("H2", "H2p5"))):
+        for a in arms:
+            for s, ls in zip(sets, ("-", "--")):
+                m = res["summary"].get(f"{a}|{s}", {}).get("median_rank_per_layer")
+                if m:
+                    ax.plot(range(len(m)), m, ls, marker="o", ms=3, color=COL[a], label=f"{ARM_NAMES[a]}, {s}")
+        ax.set_yscale("log"); ax.set_xlabel("layer"); ax.set_ylabel("parent's median rank")
+        ps.legend(ax, "upper left")
+    ps.save(fig, os.path.join(FIGS, "legs_parent_rank"))
+
+
+if __name__ == "__main__":
+    fetch(sys.argv[2], "LEGS ", "legs") if len(sys.argv) > 2 and sys.argv[1] == "fetch" else main()

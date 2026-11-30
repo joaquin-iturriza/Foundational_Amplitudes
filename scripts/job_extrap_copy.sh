@@ -62,5 +62,44 @@ trainsmoke)   # the train stage's whole build and a first forward at 5 events pe
         "$(cat "$OUT/recipes/$ARM.train")" | grep -v ZERO_SHOT_HIST || exit 1 ;;
 collect)
     python $CC collect "$OUT" ;;
+# step 3, extra legs: legs_dc <arm> probes|parents (Daniel's 2->4 probes or their 2->3 parents, 2000 events, per event);
+# legs_v4 <arm> (catalog_v4's H2, H2p5, H3 as process means, 200 events each, one build); legs_smoke (D395: one probe and
+# its parent at DlessInOrd, the catalog_v4 list at 5 events for v4_trial1262, collect_legs); legs_collect
+legs_pools)   # every parent's exact |M|^2 at its probe's mapped events (compiles the parents' standalones)
+    python analysis/extrap_explain/neighbour_pools.py legs > "$OUT/legs_pools.out" || exit 1
+    grep '^LEGS_POOLS ' "$OUT/legs_pools.out" | cut -d' ' -f2- | tee "$OUT/legs_pools.json" ;;
+legs_dc)
+    python $CC legs_recipes "$OUT" || exit 1
+    if [ "${3:?probes|parents|atmap}" = atmap ]; then
+        for P in $(cat "$OUT/recipes/legs_dc.atmap"); do       # <parent>_at_<probe>, refused probes have no data dir
+            [ -d "$OUT/data_$P" ] || { echo "LEGS_AT skipped $P (refused in legs_pools)"; continue; }
+            AMP_FROZEN_DIR="$OUT/data_$P" DATA_DIR="$OUT/data_$P" zs --layer-means events --save-dir "$OUT/$ARM/legs_at_${P#*_at_}" \
+                "$OUT/recipes/${P%%_at_*}.yaml" | grep -v ZERO_SHOT_HIST | sed -u "s/^/$P /" || exit 1
+        done
+    else
+        zs --layer-means events --save-dir "$OUT/$ARM/legs_own" $(cat "$OUT/recipes/legs_dc.$3") | grep -v ZERO_SHOT_HIST || exit 1
+    fi ;;
+legs_v4)
+    python $CC legs_recipes "$OUT" || exit 1
+    ZS_WORKERS=1 zs --layer-means process --train-subsample 200 --eval-subsample 200 --save-dir "$OUT/$ARM/legs_proc" \
+        "$OUT/recipes/legs_v4.yaml" | grep -v ZERO_SHOT_HIST || exit 1 ;;
+legs_smoke)
+    df -h "$SCRATCH" | tail -1; T0=$(date +%s)
+    python $CC legs_recipes "$OUT" || exit 1; R="$OUT/recipes"; S="$OUT/legs_smoke"
+    ARM=DlessInOrd zs --layer-means events --eval-subsample 200 --save-dir "$S/DlessInOrd/legs_own" "$R/d4_uux_gzz_g.yaml" "$R/dc_uux_gzz.yaml" \
+        | grep -v ZERO_SHOT_HIST || exit 1
+    echo "SMOKE_TIME two 200-event reads $(( $(date +%s) - T0 )) s"; T0=$(date +%s)
+    python analysis/extrap_explain/neighbour_pools.py legs d4_uux_gzz_g | grep '^LEGS_POOLS ' | cut -d' ' -f2- | tee "$S/legs_pools.json"
+    echo "SMOKE_TIME one mapped parent pool $(( $(date +%s) - T0 )) s"; T0=$(date +%s)
+    D="$OUT/data_dc_uux_gzz_at_d4_uux_gzz_g"; ARM=DlessInOrd AMP_FROZEN_DIR="$D" DATA_DIR="$D" zs --layer-means events --eval-subsample 200 \
+        --save-dir "$S/DlessInOrd/legs_at_d4_uux_gzz_g" "$R/dc_uux_gzz.yaml" | grep -v ZERO_SHOT_HIST || exit 1
+    echo "SMOKE_TIME the parent at the mapped events, 200 $(( $(date +%s) - T0 )) s"; T0=$(date +%s)
+    ARM=v4_trial1262 ZS_WORKERS=1 zs --layer-means process --train-subsample 5 --eval-subsample 5 --save-dir "$S/v4_trial1262/legs_proc" \
+        "$R/legs_v4.yaml" | grep -v ZERO_SHOT_HIST || exit 1
+    echo "SMOKE_TIME catalog_v4 held-out list at 5 events, one build: $(( $(date +%s) - T0 )) s"
+    for A in DlessInOrd v4_trial1262; do ln -sfn "$OUT/$A/train_emb" "$S/$A/train_emb"; done
+    python $CC collect_legs "$S"; du -sh "$S" ;;
+legs_collect)
+    python $CC collect_legs "$OUT" ;;
 *) echo "unknown stage $STAGE"; exit 1 ;;
 esac

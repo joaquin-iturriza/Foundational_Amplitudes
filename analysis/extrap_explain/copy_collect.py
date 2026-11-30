@@ -11,7 +11,7 @@ process-mean token of H (and of N on H's events) against every training process'
 by the mean over the training processes): the 5 nearest and N's rank; (4) per read t, q, logF, s, pool_row and the
 momenta of the scored rows (H's and N's own pools) as float32, base64 npz.
 """
-import base64, glob, io, json, os, sys
+import base64, glob, io, json, os, re, sys
 
 import numpy as np
 import yaml
@@ -157,14 +157,99 @@ def pool_path(z, p, out, arm):
     return new
 
 
+def nearest(v, names, T, mu, nbrs):
+    """per layer, the 5 training processes whose centred process-mean token (T, (P, L, C); mu their mean) has the
+    largest cosine with v - mu (v (L, C)), and the rank of each of nbrs that is a training process"""
+    v = v - mu; Tc = T - mu
+    cos = np.einsum("lc,plc->pl", v, Tc) / (np.linalg.norm(v, axis=1)[None] * np.linalg.norm(Tc, axis=2) + 1e-30)
+    return [{"top5": [[names[i], round(float(cos[i, l]), 3)] for i in np.argsort(-cos[:, l])[:5]],
+             "rank_of_N": {n: int(np.sum(cos[:, l] > cos[names.index(n), l])) + 1 for n in sorted(set(nbrs) & set(names))}}
+            for l in range(cos.shape[1])]
+
+
+def train_means(d):
+    """an arm's training-process mean tokens (train stage, 200 events each): names, (P, L, C), their mean"""
+    tm = {os.path.basename(f)[:-4]: load(f)["emb"] for f in glob.glob(os.path.join(d, "train_emb", "*.npz"))}
+    names = sorted(k for k, v in tm.items() if v.ndim == 2)
+    T = np.stack([tm[k] for k in names]) if names else None
+    return names, T, (T.mean(0) if T is not None else None)
+
+
+# step 3, extra legs: Daniel's 40 2->4 probes (a trained 2->3 parent plus a gluon or photon; the exact parent at the
+# Catani-Seymour-mapped event is analysis/catalog_daniel/data/factorised_2to4/<probe>.npz, its first 2000 val rows) read
+# per event with their parents; catalog_v4's multiplicity sets H2, H2p5 and the top set H3 read as process means
+LEGS_DC = "recipes/catalog_2to4_heldout_orders.yaml"
+LEGS_V4 = [f"recipes/catalog_v4_heldout_{s}.yaml" for s in ("H2", "H2p5", "H3")]
+
+
+def legs_parent(p):
+    """the n-leg process a held-out probe adds one particle to (Daniel's 2->4: 'parent'; catalog_v4: 'why' =
+    '<parent>+<x>'), None when none is recorded"""
+    sys.path.insert(0, ROOT)
+    import mg5_pipeline_final as mg
+    c = mg.PROCESSES.get(p, {})
+    m = re.fullmatch(r"(v4_\w+)\+[a-z]+", str(c.get("why", "")))
+    return c.get("parent") or (m.group(1) if m else None)
+
+
+def legs_recipes(out):
+    r = os.path.join(out, "recipes"); os.makedirs(r, exist_ok=True)
+    pool = {}
+    for c in CATS + [LEGS_DC]:
+        hd = header(c)
+        for e in entries(c):
+            pool.setdefault(e["name"], (hd, e))
+    probes = [e["name"] for e in entries(LEGS_DC)]
+    parents = [legs_parent(p) for p in probes]
+    assert all(parents), [p for p, q in zip(probes, parents) if not q]
+    for n in probes + parents:
+        hd, e = pool[n]
+        put(os.path.join(r, n + ".yaml"), yaml.safe_dump({**hd, "processes": [no_train(e)]}))
+    put(os.path.join(r, "legs_dc.probes"), " ".join(os.path.join(r, n + ".yaml") for n in probes))
+    put(os.path.join(r, "legs_dc.parents"), " ".join(os.path.join(r, n + ".yaml") for n in sorted(set(parents))))
+    put(os.path.join(r, "legs_dc.atmap"), " ".join(f"{q}_at_{p}" for p, q in zip(probes, parents)))   # <P>_at_<probe>
+    hds = [header(f) for f in LEGS_V4]
+    assert all(h == hds[0] for h in hds), "the held-out recipes' headers differ"
+    put(os.path.join(r, "legs_v4.yaml"), yaml.safe_dump({**hds[0], "processes": [no_train(e) for f in LEGS_V4 for e in entries(f)]}))
+    print(f"legs recipes: {len(probes)} probes, {len(set(parents))} parents, "
+          f"{sum(len(entries(f)) for f in LEGS_V4)} catalog_v4 held-out processes")
+
+
+def collect_legs(out):
+    """per arm: each read's per-layer nearest training processes and its parent's rank; per Daniel read t, q, logF,
+    pool_row (the copy-for-legs analysis is local, analysis/extrap_explain/legs_test.py)"""
+    f = os.path.join(out, "legs_pools.json")
+    res, arr = {"pools": json.load(open(f)) if os.path.exists(f) else []}, {}
+    for arm in ARMS:
+        d = os.path.join(out, arm)
+        names, T, mu = train_means(d)
+        a = res.setdefault(arm, {"nearest": {}, "parent": {}})
+        # the parent read at its probe's mapped events (legs_at_<probe>/<parent>.npz): the copy reference in target space
+        for f in sorted(glob.glob(os.path.join(d, "legs_at_*", "*.npz"))):
+            z = load(f); probe = os.path.basename(os.path.dirname(f))[len("legs_at_"):]; P = os.path.basename(f)[:-4]
+            assert f"/data_{P}_at_{probe}/" in str(z["pool"]), (f, str(z["pool"]))      # the mapped pool, never P's own
+            for k in ("t", "q", "logF", "pool_row"):
+                arr[f"{arm}|at_{probe}|{P}|{k}"] = z[k]
+        for kind in ("legs_own", "legs_proc"):
+            for f in sorted(glob.glob(os.path.join(d, kind, "*.npz"))):
+                z = load(f); p = os.path.basename(f)[:-4]; par = legs_parent(p)
+                a["parent"][p] = par
+                if T is not None and z["emb"].ndim in (2, 3):
+                    v = z["emb"].astype(np.float32).mean(0) if z["emb"].ndim == 3 else z["emb"]
+                    a["nearest"][p] = nearest(v, names, T, mu, {par} if par else set())
+                if kind == "legs_own":
+                    for k in ("t", "q", "logF", "pool_row"):
+                        arr[f"{arm}|{p}|{k}"] = z[k]
+    print("LEGS " + json.dumps(res))
+    buf = io.BytesIO(); np.savez_compressed(buf, **arr)
+    print("__B64__"); print(base64.b64encode(buf.getvalue()).decode())
+
+
 def collect(out):
     S = os.environ["SCRATCH"]; res = {"pairs": json.load(open(os.path.join(out, "neighbour_pools.json")))}; arr = {}
     for arm, (_, prs, _, stored) in ARMS.items():
         d = os.path.join(out, arm); a = res.setdefault(arm, {"repro": {}, "cka": {}, "nearest": {}})
-        tm = {os.path.basename(f)[:-4]: load(f)["emb"] for f in glob.glob(os.path.join(d, "train_emb", "*.npz"))}
-        tm = {k: v for k, v in tm.items() if v.ndim == 2}
-        names = sorted(tm); T = np.stack([tm[k] for k in names]) if names else None   # (P, L, C)
-        mu = T.mean(0) if T is not None else None
+        names, T, mu = train_means(d)                                                  # T (P, L, C)
         reads = {("own", os.path.basename(f)[:-4]): f for f in glob.glob(os.path.join(d, "own", "*.npz"))}
         reads.update({(os.path.basename(os.path.dirname(f)), os.path.basename(f)[:-4]): f
                       for f in glob.glob(os.path.join(d, "at_*", "*.npz"))})
@@ -196,13 +281,8 @@ def collect(out):
                                          "rms_q": float(np.sqrt(np.mean((o["q"] - z["q"]) ** 2))) if same and o["q"].size else None}
                         break
             if mu is not None and z["emb"].ndim == 3:
-                v = z["emb"].astype(np.float32).mean(0) - mu                       # (L, C)
-                Tc = T - mu
-                cos = np.einsum("lc,plc->pl", v, Tc) / (np.linalg.norm(v, axis=1)[None] * np.linalg.norm(Tc, axis=2) + 1e-30)
-                nbrs = sorted({n for h, n in prs if h == p or kind == f"at_{h}"} & set(names))
-                a["nearest"][f"{kind}|{p}"] = [{"top5": [[names[i], round(float(cos[i, l]), 3)] for i in np.argsort(-cos[:, l])[:5]],
-                                                "rank_of_N": {n: int(np.sum(cos[:, l] > cos[names.index(n), l])) + 1
-                                                              for n in nbrs}} for l in range(cos.shape[1])]
+                nbrs = {n for h, n in prs if h == p or kind == f"at_{h}"}
+                a["nearest"][f"{kind}|{p}"] = nearest(z["emb"].astype(np.float32).mean(0), names, T, mu, nbrs)
         for h, n in prs:
             zh, zn = Z.get(("own", h)), Z.get((f"at_{h}", n))
             if zh is None or zn is None or zh["emb"].ndim != 3:
@@ -235,6 +315,10 @@ if __name__ == "__main__":
         recipes(sys.argv[2])
     elif cmd == "collect":
         collect(sys.argv[2])
+    elif cmd == "legs_recipes":
+        legs_recipes(sys.argv[2])
+    elif cmd == "collect_legs":
+        collect_legs(sys.argv[2])
     elif cmd == "check_at":   # before the v4 pairs rerun: each N@H recipe names the relabelled pool, and a mixture own read rebuilds
         sys.path.insert(0, ROOT)
         import datagen

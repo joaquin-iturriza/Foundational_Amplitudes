@@ -32,13 +32,13 @@ TEX = {"dc_gg_ttxh": r"$gg\to t\bar tH$", "dc_gg_ttxz": r"$gg\to t\bar tZ$", "dc
        "dc_uux_gttx": r"$u\bar u\to t\bar tg$", "v4_ddx_wpwm": r"$d\bar d\to W^+W^-$", "v4_epem_wpwm": r"$e^+e^-\to W^+W^-$"}
 
 
-def fetch(run):
+def fetch(run, marker="COLLECT ", stem="copy"):
     out = subprocess.run(["site", "logs", run, "-n", "1000000"], capture_output=True, text=True).stdout.splitlines()
-    j = next(l for l in out if l.startswith("COLLECT "))
+    j = next(l for l in out if l.startswith(marker))
     b = out[out.index("__B64__") + 1]
     os.makedirs(DATA, exist_ok=True)
-    open(os.path.join(DATA, "copy_collect.json"), "w").write(j.split(" ", 1)[1])
-    open(os.path.join(DATA, "copy_reads.npz"), "wb").write(base64.b64decode(b))
+    open(os.path.join(DATA, f"{stem}_collect.json"), "w").write(j.split(" ", 1)[1])
+    open(os.path.join(DATA, f"{stem}_reads.npz"), "wb").write(base64.b64decode(b))
     print("fetched", run)
 
 
@@ -67,6 +67,20 @@ def boot_ratio(a, b, n=2000, seed=0):
     rng = np.random.default_rng(seed); i = rng.integers(0, len(a), (n, len(a)))
     r = a[i].var(1) / b[i].var(1)
     return [float(np.quantile(r, .025)), float(np.quantile(r, .975))]
+
+
+def boot_med_ratio(a, b, n=2000, seed=0):
+    """event bootstrap 95% interval of median|a - median a| / median|b - median b| (the median shape ratio)"""
+    rng = np.random.default_rng(seed); i = rng.integers(0, len(a), (n, len(a)))
+    m = lambda x: np.median(np.abs(x - np.median(x, 1, keepdims=True)), 1)
+    r = m(a[i]) / m(b[i])
+    return [float(np.quantile(r, .025)), float(np.quantile(r, .975))]
+
+
+def boot_med_lo(d, n=2000, seed=0):
+    """event bootstrap 2.5% bound of median|d - median d| (the median-measure separability)"""
+    rng = np.random.default_rng(seed); x = d[rng.integers(0, len(d), (n, len(d)))]
+    return float(np.quantile(np.median(np.abs(x - np.median(x, 1, keepdims=True)), 1), .025))
 
 
 def boot_var_lo(d, n=2000, seed=0):
@@ -127,6 +141,13 @@ def main():
             r["separable"] = r["N_own_shape"] is not None and r["relabel_true_lo"] > r["N_own_shape"]
             r["verdict"] = ("not separable" if not r["separable"] else "YES" if r["C_95"][0] > 1
                             else "NO" if r["C_95"][1] < 1 else "partial")
+            # the same verdict in CLAUDE.md's measure: C_med = median shape error vs own truth / vs the neighbour's
+            r["C_med"] = r["med_shape_own"] / r["med_shape_nb"]; r["C_med_95"] = boot_med_ratio(q - t, q - tn)
+            # gated in its own measure: the two truths' median shape difference above the network's on N's own pool
+            r["relabel_true_med_lo"] = boot_med_lo(t - tn)
+            r["separable_med"] = r["med_N_own"] is not None and r["relabel_true_med_lo"] > r["med_N_own"]
+            r["verdict_med"] = ("not separable" if not r["separable_med"] else "YES" if r["C_med_95"][0] > 1
+                                else "NO" if r["C_med_95"][1] < 1 else "partial")
             res["pairs"][f"{arm}|{n}_at_{h}"] = r
     res["contrasts"] = contrasts(res)
     # each held-out process's nearest training processes at the last layer (centred cosine of process-mean tokens)

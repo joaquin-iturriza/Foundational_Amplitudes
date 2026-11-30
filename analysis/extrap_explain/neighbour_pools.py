@@ -105,7 +105,62 @@ def build(h, n):
     return rec
 
 
+def build_legs(probe, parent):
+    """step 3: the parent P's exact |M|^2 at the probe's val events mapped onto P's phase space (the Catani-Seymour
+    initial-initial map, the beam-recoil map on b beams, the softest particle of the extra flavour removed:
+    tools/factorised_2to4.py's), written as P's val pool in data_<P>_at_<probe> like build(), row for row (row i is the
+    probe's row i), each event at the probe's alpha_s. A probe with an event the map cannot place or the labeller
+    cannot label is refused, never cut."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from factorised_2to4 import beam_recoil_map, ii_map, to_parent_order
+    fh, mh, ids4, amp_h, al_h, _ = pool_of(probe, "val")
+    fn, mn, ids3, amp_n, al_n, _ = pool_of(parent, "val")
+    ids4, ids3 = [int(i) for i in ids4], [int(i) for i in ids3]
+    extra = ids4[-1]                                # Daniel's 2->4 probe: its parent's legs plus a gluon or photon last
+    assert ids4[:-1] == ids3 and extra in (21, 22), (probe, ids4, ids3)
+    rec = {"probe": probe, "parent": parent, "n_events": int(len(mh))}
+    chk = label(parent, mn[:200], al_n[:200])
+    rec["selfcheck_P"] = float(np.max(np.abs(chk / amp_n[:200] - 1)))
+    if rec["selfcheck_P"] > TOL:
+        rec["refused"] = "labeller does not reproduce the parent's own labels"
+        return rec
+    P = mh.astype(np.float64)
+    cand = [j for j in range(2, len(ids4)) if ids4[j] == extra]
+    k_slot = np.asarray(cand)[np.sqrt(P[:, cand, 1] ** 2 + P[:, cand, 2] ** 2).argmin(1)]
+    Pm, _, _ = (beam_recoil_map if any(abs(q) == 5 for q in ids4[:2]) else ii_map)(P, k_slot)
+    Pm = np.stack([to_parent_order(Pm[i:i + 1], [ids4[j] for j in range(len(ids4)) if j != int(k_slot[i])], ids3)[0]
+                   for i in range(len(Pm))])
+    fin = np.all(np.isfinite(Pm.reshape(len(Pm), -1)), 1)
+    if not fin.all():
+        rec["refused"] = f"{int((~fin).sum())} events the map cannot place"
+        return rec
+    amp = label(parent, Pm, al_h)
+    if not np.all(np.isfinite(amp) & (amp > 0)):
+        rec["refused"] = f"{int((~(np.isfinite(amp) & (amp > 0))).sum())} non-finite or non-positive parent labels"
+        return rec
+    d = os.path.join(OUT, f"data_{parent}_at_{probe}")
+    os.makedirs(d, exist_ok=True)
+    for f in glob.glob(os.path.join(os.environ["DATA_DIR"], f"{parent}_[0-9]*GeV_*")):
+        dst = os.path.join(d, os.path.basename(f))
+        if not os.path.lexists(dst) and os.path.basename(f) != os.path.basename(fn) and not f.startswith(fn[:-4] + "."):
+            os.symlink(f, dst)
+    nn = len(ids3)
+    rows = np.concatenate([Pm.reshape(len(Pm), 4 * nn), np.tile(np.asarray(ids3, np.float64), (len(Pm), 1)), amp[:, None]], 1)
+    np.save(os.path.join(d, os.path.basename(fn)), rows)
+    np.save(os.path.join(d, os.path.basename(fn)[:-4] + ".alphas.npy"), al_h)
+    for f in glob.glob(fn[:-4] + ".*") + glob.glob(fn + ".*"):
+        if not f.endswith(".alphas.npy") and f != fn:
+            shutil.copy(f, os.path.join(d, os.path.basename(f)))
+    rec.update({"data_dir": d, "log_ratio_P_over_probe": [float(np.mean(np.log(amp / amp_h))), float(np.std(np.log(amp / amp_h)))]})
+    return rec
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["legs"]:      # step 3: every 2->4 probe of recipes/catalog_2to4_heldout_orders.yaml
+        import yaml
+        ps = [e["name"] for e in yaml.safe_load(open(os.path.join(ROOT, "recipes", "catalog_2to4_heldout_orders.yaml")))["processes"]]
+        print("LEGS_POOLS " + json.dumps([build_legs(p, mg.PROCESSES[p]["parent"]) for p in ps if not sys.argv[2:] or p in sys.argv[2:]]))
+        sys.exit(0)
     want = sys.argv[1:]
     out = [build(h, n) for h, n in PAIRS if not want or f"{n}_at_{h}" in want]
     print("NEIGHBOUR_POOLS " + json.dumps(out))
