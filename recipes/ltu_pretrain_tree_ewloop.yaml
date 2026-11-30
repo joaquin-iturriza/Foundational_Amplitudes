@@ -1,0 +1,23 @@
+# plan loop_transfer_uudd (D628, D639): the tree + one-loop pretraining (the meeting's 2b): ladder rung 6 (every 2->2
+# tree of the ladder, recipes/transfer_ladder_r6.yaml, unchanged) plus the two electroweak one loops with a vertex on
+# each side (recipes/loop_transfer_uudd_ew_pools.yaml: ee_dd_ew_nlo regenerated at the card widths, ee_ZZ_ew_nlo new;
+# FA-ccin2p3-e6b1a0f4). The fine-tune target u u~ -> d d~ at one loop (transfer_probe_uubar_ddbar_nlo.yaml) and
+# e+e- -> d d~ at one loop (QCD) are in no pretraining; u u~ -> d d~ at tree is, as in rung 6.
+sampling: {mode: mixture}
+processes:
+  - {name: ee_uu, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: ee_mumu, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: ee_numu, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: ee_bhabha, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: ee_aa, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: uubar_ddbar, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: uu_uu, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: uubar_uubar, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: dd_dd, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: ee_bbbar, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: uubar_ttbar, sqrts: [363, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: ee_ZZ, sqrts: [192, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: ee_ZH, sqrts: [227, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: udbar_Wg, sqrts: [85, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: ee_dd_ew_nlo, sqrts: [500, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: ee_ZZ_ew_nlo, sqrts: [192, 1000], n_train: 50000, n_val: 5000, n_test: 5000}

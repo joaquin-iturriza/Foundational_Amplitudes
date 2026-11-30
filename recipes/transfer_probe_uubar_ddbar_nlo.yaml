@@ -1,0 +1,6 @@
+# plan loop_transfer_uudd (D628, D639): the one-loop u u~ -> d d~ (QCD virtual, the box) as the fine-tune target, the
+# pool rung 9 pretrains on (25-1000 GeV, 5e4/5e3/5e3, D102). The data-scaling grid trains on prefixes of this train
+# split (data.train_subsample = D); val and test stay fixed. Never in the loop_transfer_uudd pretrainings.
+sampling: {mode: mixture}
+processes:
+  - {name: uubar_ddbar_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}

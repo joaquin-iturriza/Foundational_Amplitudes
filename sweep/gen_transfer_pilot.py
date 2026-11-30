@@ -75,7 +75,7 @@ Z_FAMILY = ["uubar_Zg", "uubar_Zgg", "uubar_Zggg"]
 # masses, one loop). The one-loop pools hold 5e4 train events, so
 # their grid stops at k = 9.
 LADDER = ["ee_nnbar", "ee_Za", "ud_ud", "ee_ttbar", "ee_WW", "ee_dd_nlo", "ee_bb_nlo"]
-K_MAX = {"ee_dd_nlo": 9, "ee_bb_nlo": 9, "ee_ttbar_nlo_thr": 9, "ee_dd_nlo_hi": 9, "ee_dd_ew_nlo": 9}
+K_MAX = {"uubar_ddbar_nlo": 9, "ee_dd_nlo": 9, "ee_bb_nlo": 9, "ee_ttbar_nlo_thr": 9, "ee_dd_nlo_hi": 9, "ee_dd_ew_nlo": 9}
 # the star arms (the user approved them, 2026-10-02): rung 1 plus one structure each (recipes/transfer_star_<arm>.yaml),
 # pretrained as the rungs; the probes they add, never in any pretraining: ee_ddbarg (soft/collinear), ee_ttbarg (the
 # massive quasi-collinear limit), ee_ttbar_nlo_thr (ee_ttbar_nlo 5-30% above threshold), ee_dd_nlo_hi (ee_dd_nlo at
@@ -83,6 +83,8 @@ K_MAX = {"ee_dd_nlo": 9, "ee_bb_nlo": 9, "ee_ttbar_nlo_thr": 9, "ee_dd_nlo_hi": 
 # 2026-10-04; resonance and Sudakov tested neither): wpole, rung 1 plus the W pole, probe udbar_enu; sudakovew, rung 1
 # plus electroweak one-loop targets at 500-1000 GeV, probe ee_dd_ew_nlo.
 STARS = ["soft", "isr", "deadcone", "resonance", "threshold", "sudakov", "wpole", "sudakovew"]
+# plan loop_transfer_uudd (D628): the one-loop u u~ -> d d~ (the box), a probe of its own pretrainings only
+LTU_PROBES = ["uubar_ddbar_nlo"]
 STAR_PROBES = ["ee_ddbarg", "ee_ttbarg", "ee_ttbar_nlo_thr", "ee_dd_nlo_hi", "udbar_enu", "ee_dd_ew_nlo"]
 # sigma-steered pools (tools/steer_pool.py; the user's call, 2026-09-30, after the ee->WW forward corner):
 # the same probe on a pool built once from a reference model's sigma, scratch only, D <= 1e4, on the
@@ -163,6 +165,14 @@ def batch(k):
     return int(min(16384, round(10 ** (k / 2)) / 2))
 
 
+def batch_space(k):
+    """The batch as one more searched HP of a small-data cell (D649): the grid's B = min(16384, D/2) and three steps of
+    4x below it, those under 8 dropped (a 64x span at D >= 10^3.5, as the Z+4g batch test's 128 at D = 1e4 is D/78;
+    experiment.py caps any batch at half the train split)."""
+    return {"name": "training.batchsize", "type": "categorical",
+            "choices": [str(b) for b in sorted(batch(k) // 4 ** j for j in range(4) if batch(k) // 4 ** j >= 8)]}
+
+
 LR_SHIFT = 0.0                                     # decades the scratch window moves up (--lr-shift)
 
 
@@ -235,6 +245,10 @@ def main():
     ap.add_argument("--eff-lr", help="low,high: fine-tunes search training.lr itself over this window (*_fte_), "
                                       "lr_scale and layer_decay fixed at 1, a per-sweep candidate seed")
     ap.add_argument("--n-trials", type=int, help="trials per sweep (default N_TRIALS)")
+    ap.add_argument("--batch-search", action="store_true",
+                    help="search training.batchsize too (batch_space; D649: a small-data fine-tune takes the batch as one "
+                         "more HP of its own search), scratch and fine-tune cells alike")
+    ap.add_argument("--ks", help="only these k (D = 10^(k/2)), comma-separated")
     ap.add_argument("--star", nargs="*", help="write the star arms' pretraining configs (tp3_star_<arm>), factors off")
     ap.add_argument("--pre64", action="store_true",
                     help="the ee_uu pretraining at the ladder's 64k steps (tp3_pre64_ee_uu; the user's call, 2026-10-02: "
@@ -261,6 +275,8 @@ def main():
         if cells is None:
             cells = {(p, k) for p in PROBES + Z_FAMILY + LADDER for k in (7, 8)}   # the grid's twelve probes
     only = lambda ps: [p for p in ps if not a.probes or p in a.probes]
+    KS_ = [int(x) for x in a.ks.split(",")] if a.ks else None
+    bsp = (lambda k: [batch_space(k)]) if a.batch_search else (lambda k: [])
     out = []
     # without --bw-off the steered arm keeps its probe's earlier target (ee_WW: the t-channel factor on, tps_);
     # with it, the study's factor-off target on the steered pool (tp3s_), from D = 10^2.5 on
@@ -326,13 +342,13 @@ def main():
         if a.pretrain:
             out.append(write(f"{'tp' if pfx == 'tp2' else pfx}_pre_{PRE}", f"ref_solo_{PRE}.yaml", T_PRE, [lr_space(T_PRE)] + COMMON_SPACE,
                              head=f"Transfer pilot pretrain: {PRE} alone, 100k events, {T_PRE} steps."))
-        for p in only(PROBES + Z_FAMILY + LADDER + STAR_PROBES):
+        for p in only(PROBES + Z_FAMILY + LADDER + STAR_PROBES + LTU_PROBES):
             for k in KS:
-                if k > K_MAX.get(p, 10) or (cells is not None and (p, k) not in cells):
+                if k > K_MAX.get(p, 10) or (cells is not None and (p, k) not in cells) or (KS_ and k not in KS_):
                     continue
                 tag = "" if not a.lr_shift else "h" if a.lr_shift == 0.5 else f"h{round(a.lr_shift * 10)}"   # scrh: +0.5, scrh10: +1
-                out.append(write(f"{pfx}_scr{tag}{hz}_{p}_d{k}", f"transfer_probe_{p}.yaml", T_CELL[k],
-                                 [lr_space(T_CELL[k], k)] + COMMON_SPACE,
+                out.append(write(f"{a.family or pfx + '_scr' + tag}{hz}_{p}_d{k}", f"transfer_probe_{p}.yaml", T_CELL[k],
+                                 [lr_space(T_CELL[k], k)] + bsp(k) + COMMON_SPACE,
                                  {"data.train_subsample": int(round(10 ** (k / 2)))}, n_trials=a.n_trials,
                                  head=f"Transfer pilot, scratch: {p} on D = 10^{k / 2:g} events."))
     else:
@@ -357,17 +373,17 @@ def main():
                {"fine_tune.offshell_stats": "parent"} if a.parent_offshell == "auto" else
                {"fine_tune.offshell_stats": "parent",
                 "fine_tune.parent_offshell_stats": json.dumps(json.loads(a.parent_offshell), separators=(",", ":"))})
-        for p in (list(STEERED) if a.steered else only(PROBES + Z_FAMILY + LADDER + STAR_PROBES)):
+        for p in (list(STEERED) if a.steered else only(PROBES + Z_FAMILY + LADDER + STAR_PROBES + LTU_PROBES)):
             # --horizon: the longer-horizon cells, k = 9, 10 included (the grid's D = 10^4.5, 10^5 at 32k)
             for k in (steer_ks if a.steered else KS if a.eff_lr and a.horizon else SETTLED if a.eff_lr else KS):
-                if k > K_MAX.get(p, 10) or (cells is not None and (p, k) not in cells):
+                if k > K_MAX.get(p, 10) or (cells is not None and (p, k) not in cells) or (KS_ and k not in KS_):
                     continue
                 recipe = STEERED[p][0] if a.steered else f"transfer_probe_{p}.yaml"
                 fam = (a.family or f"{pfx}{'s' if a.steered else ''}_{tag}") + hz
                 name = f"{fam}_{p}_d{k}"
                 lr = ({"fine_tune.lr_scale": 1.0, "fine_tune.layer_decay": 1.0} if a.eff_lr else
                       {"training.lr": float(f"{a.lr:.3g}")})
-                out.append(write(name, recipe, T_CELL[k], ft_space + COMMON_SPACE,
+                out.append(write(name, recipe, T_CELL[k], ft_space + bsp(k) + COMMON_SPACE,
                                  {"data.train_subsample": int(round(10 ** (k / 2))), **lr,
                                   "fine_tune.pretrained_path": a.ft, "fine_tune.target_stats": "own", **osh},
                                  n_trials=a.n_trials, seed=zlib.crc32(name.encode()) % 2 ** 31 if a.eff_lr else 42,
