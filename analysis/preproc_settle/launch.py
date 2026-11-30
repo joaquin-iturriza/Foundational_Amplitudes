@@ -330,7 +330,20 @@ def main():
             if "PRE_ARM" in r["env"]:
                 r["env"]["PRE_ARM"] += a.suffix
             r["name"] += a.suffix
+        assert a.dry or r["name"] not in submitted(), ("%s was submitted before and did not fail (registry): an --only "
+                                                     "substring caught it, or rerun it under --suffix" % r["name"])
         submit(r, a.dry)
+
+
+def submitted():
+    """names of this entry's runs already in the registry in a state other than a failure (a repeat would duplicate
+    or collide with its run dir)"""
+    import sqlite3
+    db = os.path.expanduser("~/.local/share/ccorch/runs.db")
+    if not os.path.exists(db):
+        return set()
+    rows = sqlite3.connect(db).execute("select note, state from runs where note like 'preproc_settle %'")
+    return {n.split(" ", 1)[1] for n, st in rows if st not in ("FAILED", "CANCELLED", "REMOVED", "OUT_OF_MEMORY", "TIMEOUT")}
 
 
 if __name__ == "__main__":
