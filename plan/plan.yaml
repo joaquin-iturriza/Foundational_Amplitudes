@@ -64208,11 +64208,6 @@ entries:
       best on 2 more seeds, zero-shot reads on Daniel''s b-free held-out (81 of 139: 49 interpolation, 32 extrapolation) and
       our b-free probes, fine-tunes at D_train 1e2/1e3/1e4 on four held-out targets x 3 seeds; ~326 GPU-h in all, ~187 its
       own, on Joaquin''s go (above 100 GPU-h)'
-    3: 'Zero-shot read of the existing Daniel-pretrained LLoCa (llm_compare part (c)''s best, runs/llmcmp_c_qperp/trial_1860,
-      its sigma stage) on catalog_v4''s held-out axes H1 H2 H2p5 H3 H5 H6 H7E H7c PP4 EE4 HD4 HD5, processes with an external
-      b excluded (D646), against trial 1262''s existing reads of the same pools (FA-ccin2p3-6f8a1eed): new arm dan_c_best
-      of scripts/job_catalog_v3_short.sh, one smoke (D395) then the eval (~1.3 GPU-h), analysis/catalog_case/dan_on_v4.py;
-      the per-axis check step 2''s design needs'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -64798,16 +64793,9 @@ entries:
       if:
       - 'PASS and go: submit at site pick''s width, record the target'
       - 'FIX: revise once, else dead end'
-    3:
-      feeds: 'step 2''s design check: does the zero-shot measure move with the pretraining catalogue on each extrapolation
-        axis'
-      if:
-      - 'an axis moves beyond the seed spread: it is a zero-shot axis of step 2''s test'
-      - 'an axis does not: step 2 reads it after fine-tuning only, and says so'
   step_waits:
     '2': 'step 3''s read and preproc_settle''s adopted target (the batch is settled: D649, 16384 for catalog pretraining);
       then the design is re-recorded, reviewed, and the GPU ask'
-    '3': FA-ccin2p3-561a1ca4
   handoff:
     state: 'Step 1 (generation of Daniel''s 1491 processes in catalog_v4''s conventions, D640): code merged into trunk at
       d155891b1 (recipes/gen_catalog_daniel.py --v4/--v4-check/--kept/--rates, scripts/job_dancat_v4_gen.sh stages check|probe|parts|trees|diagrams,
