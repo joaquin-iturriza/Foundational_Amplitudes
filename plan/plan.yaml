@@ -58869,6 +58869,19 @@ entries:
       pools, the per-process mean and std: their spread across processes, and their prediction by a small network from process
       features (stats_net.py''s, D81) plus the pool''s MadGraph run-card parameters (sqrt(s) window, cuts, sampling), cross-fitted
       by relabelling class; then whether one global standardization leaves each process''s mean within its own std. CPU only.'
+    18: 'D672 (b) (Joaquin 2026-11-30, Suprio''s text backups/suprio_target/zng_protocol_2026-12-01.txt; part (a) done: L-GATr
+      slim at upstream lgatr''s current layout, model.net.layout 2.0, merged f9329fc80): LLoCa against L-GATr slim per n=1..4,
+      HETEROSC and MSE separate runs, Suprio''s data/target/batch 1024/2e5 steps, MuonAdamW + WSD, one 8-trial single-fidelity
+      DyHPO search per model on Z+4g (design recorded 2026-12-01, design FIX). Revise once per the FIX: (1) step rates of
+      both models from the D395 smoke (Muon, layout 2.0, n=4, batch 1024, float64), cost re-sized (estimate was ~260 GPU-h
+      from Adam/1.4.4 slim rates); (2) disk per run x runs alive + new data split per site vs df at pick time; (3) each model''s
+      base config named (slim: zng_slim_base with layout 2.0 set; LLoCa: b988a809''s suprio_protocol config.yaml) and every
+      differing key with its reason; (4) lr centre from analysis/hpo_optima/hpo_optima.json''s high-D row at t=2e5 (not only
+      t), finish time from waves [3,3,2] and site pick; (5) prior: say why the Z+4g 1e4-event Muon searches (tp_zng_d1e4_muon_b128/_b2048
+      and _ep50, D507), cbs_pilot_zng_muon and step 11''s pre_zng3hpo_A7 are or are not close HPs; and state that the 1.51
+      bar is a val-MSE seed spread (conservative for the median). Needs first: tools/zng_uq.py convert with Suprio''s new
+      split (files 0-1, 1e6/1e5/5e5, data seed 0; repo review), a CPU job per site. Then re-review with the same design reviewer
+      (a4acfef9c0ec9d085).'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -59198,6 +59211,14 @@ entries:
       - 'R''s per-process mean and std are predicted within a fraction of the within-process std: per-process standardization
         with predicted statistics (or one global) becomes a candidate arm'
       - 'not predictable: the level stays the network''s job, as now'
+    18:
+      feeds: 'D672: which architecture (LLoCa or L-GATr slim) on Suprio''s Z+ng setup adapted to ours'
+      if:
+      - 'revised design PASS and smoke-measured cost above 100 GPU-h: the cost with its per-run hours goes to Joaquin before
+        any search trial'
+      - 'revised design PASS and cost at or below 100 GPU-h: submit the two searches (D672 names this work), then the final
+        runs at each model''s best HPs'
+      - 'design FIX again: record a dead end with plan dead-end --next'
   owner:
     agent: ad423f50096b8581f
     state: working
