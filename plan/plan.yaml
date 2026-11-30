@@ -66572,6 +66572,16 @@ entries:
       pending. Kept: the 17 dirs a running entry, a held next step (catalog_norm, f24net, qperp_soft, catalog_coverage step
       83) or warm_start''s latest design names, pre_l3 and the A7 smoke. A first submission ccj_68255e6d0e9c went out with
       DEBRIS_ARGS unquoted (env fails on ''listed'', deletes nothing).'
+  - at: '2026-11-30T14:00:09+00:00'
+    text: '2026-11-30T14:05: zz_v4 deletion ccj_faa91fe28805 ended exit 0: 59 listed dirs deleted, 8.37 GiB apparent (manifest
+      $SCRATCH/zz_cc_disk/deleted_zzv4_held_20261130.tsv); the ~44 GB expected (727 MB per dir, cost_model) was 5x high: these
+      dirs averaged 0.14 GiB. CC /sps/lpnhe 4.3 -> 14 GB free. smoke_cat_a2 submitted FA-ccin2p3-25446f77 (CC interactive,
+      --mem 128G, 2 h limit; step 8 waits on it and the two lxplus t tbar smokes). A7 Z+ng parents n<=1,2,3 (ef90b1c5, 919fbc07,
+      137692d6) COMPLETED with their sigma stage; sent per site pick (CC 8, lxplus 1): fine-tunes pre_zngft{1,2,3}_A7_d1000/_d10000
+      (e28eb769 63ad32ea 999d566c 0fe85dad 5829b6b1 CC; lxplus 4b81bdce after site copy of the n<=1 parent) and joint scorers
+      cffc0f52 / 76715aa8 / 856d30a1; controls pre_zngscr*_A7 already COMPLETED. Parents'' curve test: kit_curves collect
+      CPU job ccj_a331307e05dc -> data/kit_curves_pre_a7.json (kit_curves.py runs crashes on these runs: scalar curve in curve_quality.smooth,
+      not fixed).'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
