@@ -57573,6 +57573,32 @@ entries:
       MISSING for these 2 train pools in check_site_data --list on catalog_v4_gen_signext.yaml'' (not ''clean on the two recipes'',
       which other absent lxplus pools could fail for reasons unrelated to this job). Minor: cite the wall time of the CC rebuild
       runs of the same path (FA-ccin2p3-3a02832c, 8fbf9aa1) as the time per unit rather than the re-evaluation rate.'
+  - at: '2026-11-30T00:39:34+00:00'
+    question: Do the 2 lxplus catalog_v4 one-loop train pools whose stored column did not reproduce at the unshift batch and
+      that CC holds no corrected copy of (v4_ucx_dsxz_nlo 112-6000 train, v4_udx_aawp_nlo 101-6000 train) come out of the
+      fixed generator (no mass shift, D111) under the recipe ids their reader expects? The 4 catalog_v2-table pools of the
+      same kind (uubar_WpWma_nlo, udbar_WpZa_nlo val/test) stay as they are under D106.
+    prior: 'finding 2026-11-29T03:37 (lxplus: 16 no_sidecar, 2 check_failed of 610); finding 2026-11-29T02:43 (CC: same-kind
+      pools rebuilt by UNSHIFT_MODE=rebuild, FA-ccin2p3-3a02832c and 8fbf9aa1: mass_shift none, rows asked, finite targets);
+      finding 2026-11-29T01:16 (trace: 1-2-row non-reproduction is MadLoop stability noise); finding 2026-11-30 (13 of lxplus''s
+      19 replaced by CC copies); D106 (catalog_v2 not regenerated: the 4 v2-table pools left, finding 2026-11-30); D111. Searched
+      the entry, results.tex par:ladder_data_check, decisions for D106, D111, rebuild.'
+    measure: 'check_site_data --list on recipes/catalog_v4_gen_signext.yaml on lxplus: no MISSING for v4_ucx_dsxz_nlo/train
+      and v4_udx_aawp_nlo/train; their recipe.json mass_shift none, rows 10000, every target finite, .alphas.npy present'
+    check: the same job path (scripts/job_unshift_pools.sh UNSHIFT_MODE=rebuild) produced on CC 11 pools with mass_shift none,
+      the rows asked and finite targets (finding 2026-11-29T02:43); lxplus check_site_data reports old-id pools as MISSING
+      (read 2026-11-29), so the measure moves from MISSING to present with the rebuild
+    fixed: generator at trunk 581083771 (scheme_shift_mass 0); windows, counts and mixture sampling of catalog_v4_gen_signext.yaml;
+      recipe seed; UNSHIFT_ROLES=train; old pools moved to datasets/quarantine by prebuild --rebuild, nothing deleted; val/test
+      of both entries untouched (present on lxplus, corrected at the batch); disk 2 x 10000 x 26 x 8 B = 4.2 MB
+    control: the same entries' val/test pools on lxplus (corrected and checked at the batch) and CC's rebuilt pools of the
+      same path
+    seeds: none (deterministic per recipe seed)
+    outcome: 'yes: the 2 train pools present under the new ids (no MISSING for them on catalog_v4_gen_signext.yaml), step
+      6 done on lxplus except the 4 D106 pools; no: a pool missing or refused, its log read and traced in the generator'
+    sources: 1 h wall target, 3 h limit <- the CC rebuilds of the same path FA-ccin2p3-3a02832c (8 pools incl. 3 x 10000 train)
+      and 8fbf9aa1 (60000 rows), each well under 1 h (finding 2026-11-29T02:43), and site pick (lxplus CPU, my last jobs ran
+      ~39 min); D111 no shift; D106 for leaving the v2 pools
   targets:
   - batch: madloop_reread
     wall_h: 0.25
