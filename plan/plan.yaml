@@ -44460,9 +44460,9 @@ entries:
     decision: D652
   owner:
     agent: ad9a49481bbd31bb1
-    state: stopped
+    state: working
     since: '2026-11-30T01:26:01.878000+00:00'
-    state_at: '2026-11-30T02:13:10.313000+00:00'
+    state_at: '2026-11-30T02:29:05.158000+00:00'
     context: 230912
     context_at: '2026-11-30T02:30:47+00:00'
   findings:
@@ -57278,9 +57278,9 @@ entries:
     decision: D644
   owner:
     agent: a95bb6dcb214ca97a
-    state: stopped
+    state: working
     since: '2026-11-30T02:18:32+00:00'
-    state_at: '2026-11-30T02:27:05+00:00'
+    state_at: '2026-11-30T02:31:13.011000+00:00'
     context: 142111
     context_at: '2026-11-30T02:29:58+00:00'
   findings:
@@ -57986,9 +57986,9 @@ entries:
   asks: []
   owner:
     agent: a44102d6d7328a60c
-    state: working
+    state: stopped
     since: '2026-11-30T01:55:27+00:00'
-    state_at: '2026-11-30T01:55:27+00:00'
+    state_at: '2026-11-30T02:32:09.512000+00:00'
     context: 177306
     context_at: '2026-11-30T02:31:42+00:00'
   designs:
@@ -66242,6 +66242,19 @@ entries:
       interval and the gate''s 2.5% bound: the 2000 events'' bootstrap spread (measured noise); the gate''s level: the arm''s
       own error on the parent''s pool (measured noise); the conditioning rule: non-overlap of those measured intervals (measured
       noise)'
+    fix_at: '2026-11-30T02:33:39+00:00'
+    fix: 'Re-check after the first FIX. Two of the three earlier points are now fixed. (1) The copy is now judged in the arm''s
+      target space. neighbour_pools.build_legs labels the parent at the probe''s mapped events, row for row, at the probe''s
+      alpha_s. legs_test.probe_read takes e_par = q - t_P@map and e_net = q - q_P@map, puts the gate in the same space, and
+      checks the labels against the stored t3 (rows < 2000). The stored npz have no non-finite or non-positive t3 in their
+      first 2000 rows, so the refuse rule is unlikely to drop a probe. (3) Step 5 is now on the entry as next 5. Still failing,
+      check 19 (nothing waits that does not need what it waits for): ''fixed'' says ''1 job legs_pools, then per Daniel arm
+      3 jobs (probes, parents, parents at mapped events)''. Only the atmap jobs read legs_pools'' output, the data_<parent>_at_<probe>
+      dirs. The probes and parents jobs read the stored pools, and legs_v4 does not depend on it either. Fix: state that only
+      the 4 atmap jobs go afterok legs_pools, that the 8 probes/parents jobs and the 3 legs_v4 jobs go out with it at once,
+      and that collect goes afterok on all 16. Not a check, fix in the code: the module docstring of analysis/extrap_explain/legs_test.py
+      still describes the old measure (plain log|M|^2 against the stored t3, gate on var(t4 - t3)). Bring it to what probe_read
+      now does.'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
