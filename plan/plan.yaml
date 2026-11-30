@@ -65235,6 +65235,10 @@ entries:
       added to the search space (int_log [128, 3162]), 8 trials each as the stage-2 searches (4 searches, ~9 GPU-h); each
       best read against the other in median |ln(|M|^2_pred/|M|^2_true)|, all and per region, beside step 2''s full-batch arms;
       design, design review, then submit at site pick''s width'
+    4: 'Step 2b (GPU, D631, design @430d2a404): the five t t~ one-loop arms x seeds 42-44 (15 runs, CC only) from the bests
+      of the full-batch searches re-run on today''s corrected pools (ftedge_s2r_{ft,scr}_ee_ttbar_nlo): python3 analysis/ft_edge/submit_step2.py
+      --site ccin2p3 --targets ee_ttbar_nlo once both searches have their 8 trials; the searches'' bests themselves first
+      read as the corrected-target fine-tune-against-scratch cell (step 1''s t t~ verdict was on the shifted pools)'
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -65277,6 +65281,13 @@ entries:
       - 'the fine-tune keeps or gains the edge with the batch searched: the full-batch protocol caused the loss; step 2''s
         arms are re-read for what the batch changes along the trajectory (update size, memorisation), and the batch goes into
         every later fine-tune cell'
+    4:
+      feeds: why the fine-tune loses its edge over scratch along training on e+e- -> t t~ one loop, and whether it loses there
+        at all on the corrected target
+      if:
+      - 'the re-run fine-tune best loses beyond the band 2.38: submit the 15 arms and read the trajectory as step 2''s design'
+      - 'the re-run fine-tune is within or better: no loss point on this target; the arms still run for the decomposition,
+        and step 1''s t t~ verdict goes to Joaquin as a question with the figure'
   designs:
   - at: '2026-11-28T20:16:43+00:00'
     question: 'Step 2 (the edge is lost in the relative measure too: step 1, analysis/ft_edge/readout.py: at D_train >= 1000
