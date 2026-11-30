@@ -58473,6 +58473,36 @@ entries:
       per-run start adds some), 35 trials well inside the 2 h limit; 25 GPU-h under D627. Check 5 searched results.tex (rung_focus,
       finale_synth, relmeasure, ladder median, reshift), decisions (D613/D614/D627/D636/D655, ladder, retrain), delta_data
       npz contents from the previous review.'
+  - at: '2026-11-30T11:55:45+00:00'
+    question: 'Addendum to the design passed 2026-11-30 10:23 (same question: rung_focus, rung_focus_paper, finale_synth_paper
+      and the star figures redrawn in median |ln(|M|^2_pred/|M|^2_true)|, D627/D636/D655). Drawing them from the 771 evaluations
+      read so far (lxplus 359 of 359, Jean Zay 412 of 415) shows 131 more trials those figures read that the 809 lists left
+      out: the 8k-step best trial of every ladder cell at D=10^3.5 (113) and of u d -> u d at D=10^2.5, 10^3 (18), cells where
+      the 32k run is the drawn point but rung_focus.overall() ranks every pretraining on the 8k grid (and a 32k cell not run
+      is drawn open from its 8k value). Evaluate the 117 whose checkpoints exist (Jean Zay 101, lxplus 16; found 2026-11-30
+      by glob of models/model_run0_best.pt* on all three sites), plus re-run the 3 Jean Zay trials lost to the shared-chunk
+      race (fixed in datagen 39ef193b6); the other 14 (all rung 9, no checkpoint on any site) are named in the caption with
+      the 162.'
+    prior: 'The passed design of 10:23 (809 trials, eval-only re-reads, training-time truth by eval_delta''s reshift, 1.2x
+      precision check); its batch read now: 771 evaluated, 24 cells off the 1.2x check listed apart. Searched the eval lists
+      (relmeasure_lists/*.txt) and ladder_pruned_trace.tsv for the 131: none listed, none traced. results.tex par:ladder_relmeasure
+      has no 8k D=10^3.5 value.'
+    measure: 'As the passed design: median over test events of |ln(pred/true)| per trial (tools/eval_delta.py, collect_delta.py
+      -> delta_data/<site>_ladder.npz, relm_delta.med), rebuilt validation MSE within 1.2x of the record else listed apart;
+      training-time target (reshift) as passed. Lists at 71541dfc1: relmeasure_lists/ladder_jeanzay_8kd7_{00,01,02}.txt (34,
+      34, 33+3), ladder_lxplus_8kd7.txt (16). Wall target 0.5 h per job (this batch''s own jobs: 33-35 trials per job ended
+      22-25 min after start on Jean Zay A100, ~31 min on lxplus), limit 1 h.'
+    check: 'The 8k values move what the figures draw: rung_focus_relm drawn 2026-11-30 12:55 without them names a ''lowest
+      mean error'' pretraining in 3 legend entries against 6 in the MSE rung_focus (rungs lacking an 8k cell are unranked);
+      the same trials'' MSE values rank every rung in rung_focus.png.'
+    fixed: Trial per cell by cells.py's MSE selection, unchanged; its config, checkpoint, data stats; EMA as validated; no
+      training.
+    control: Scratch on the same probe and D, as in the passed design (its 8k D=10^3.5 cells already evaluated).
+    seeds: 'None: re-reads of existing trials (one seed each, as the MSE figures); band S(p,k) of relmeasure_cells.json beside.'
+    outcome: 'Yes: the cells evaluated within 1.2x, ranking and open points drawn in relm. No: a cell off 1.2x is listed apart
+      with its ratio, its rung stays unranked, named on the panel as now.'
+    sources: '1.2x <- measured eval reproduction spread (108 Jean Zay tf32off/recorded ratios, passed design); 25 GPU-h <-
+      D627 names this work: 4 jobs x 0.5 h = 2 GPU-h at target, 4 at limit, on top of the passed batch''s ~25'
   targets:
   - batch: relm_cpu_eval
     wall_h: 1.0
