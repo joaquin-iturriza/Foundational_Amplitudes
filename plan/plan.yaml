@@ -64393,6 +64393,13 @@ entries:
       (shift below cap); A6 at 1e3 still loses to its from-scratch 0.727 (the open H5 A6/A5c question). Logs show the re-centring
       line (H5 A4 d1000 +9.558; KIT uug A4 +4.984, below the +9.30 measured against the control''s buffer, since the fix uses
       the run''s own train mean). KIT catft uugg A4/A6 _r3 (426423d8, 44617033) still running; step 1 waits on them.'
+  - at: '2026-11-30T10:16:32+00:00'
+    text: '2026-11-30T11:20: L-GATr-slim Z+ng reads (zng_ft_benchmark_r3.json, median |ln ratio|; parent FA-lxplus-e27bd191
+      fails the curve test, separation 1.07 against the 0.55 bar, so listed apart, not counted): joint n<=3 parent per n raw
+      0.0120 / 0.0088 / 0.0150 (n=1..3), n=4 zero-shot raw 5.03, affine-mapped 0.857; n=4 fine-tuned 0.574 (D_ft 1e4, FA-ccin2p3-5665e8e5/d3a74b0b)
+      and 1.29 (1e3) against slim from scratch 1.46 / 1.77, LLoCa A0 fine-tuned 0.128 / 3.82 and LLoCa A0 from scratch 0.428
+      / 1.26. Joint scorer FA-ccin2p3-a099e17a. The stale waits on steps 10, 7, 4 (old numbering) cleared; step 4 stays held
+      by the slim search budget question.'
   step_waits:
     '5': merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) after the test's last runs, step 2's 9e5 KIT reruns
     '1': 'detached batch pre_r3_reads (pid 2663801: kit_zoom collect of the KIT catft _r3, kit_curves collect CC, H5 V/B result
