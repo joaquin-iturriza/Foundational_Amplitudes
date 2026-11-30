@@ -57983,7 +57983,7 @@ entries:
     and its loss figures, the star arms'' grids) give a conclusive transfer result per probe, beyond the seed spread (two
     searches'' bests differ by up to 5x between seeds)? Feeds D613/D614 (relative measures for all results) and the meeting''s
     call: if still inconclusive, narrow to transfer to loops, to extra legs and in phase space.'
-  status: done
+  status: running
   quotes:
   - said_at: '2026-11-28T19:09:37.356000+00:00'
     text: Before changing gears, I'd really want to see all plots in terms of a relative measure instead of MSE, since it
@@ -58374,7 +58374,12 @@ entries:
       2026-10-04 copies, on which the star-arm sweeps trained); a re-run or re-evaluation of an ee_dd_ew_nlo cell on CC reads
       other |M|^2.'
   checked_before: 84e810794
-  writeup: d9982f305
+  history:
+  - at: '2026-11-30T09:20:05+00:00'
+    was: done
+    writeup: d9982f305
+    why: 'Joaquin 2026-11-30: ''I asked you to remake the scaling figures in the relative measure and the thing you give me
+      is a plot with only two curves ... completely ignoring the figure I asked you to remake'''
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
