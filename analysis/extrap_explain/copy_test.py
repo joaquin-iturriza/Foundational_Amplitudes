@@ -147,9 +147,8 @@ def figures(res, g):
     # the y axis so their labels stay horizontal), Daniel's split and our catalog in two panels (different models)
     COL["v4_qn"] = ps.C.yellow
     gc = "0.5"
-    fig, grid = ps.figure(2, 2)        # the two panels on top, each one's legend in the cell under it
-    axs = grid[0]
-    for ax, cell, arms in zip(axs, grid[1], ([a for a in ARM_NAMES if not a.startswith("v4_")], [a for a in ARM_NAMES if a.startswith("v4_")])):
+    fig, axs = ps.figure(2, 1)
+    for ax, arms in zip(axs, ([a for a in ARM_NAMES if not a.startswith("v4_")], [a for a in ARM_NAMES if a.startswith("v4_")])):
         keys = [k for k in (f"{n}_at_{h}" for h, n in PAIRS) if any(f"{a}|{k}" in res["pairs"] for a in arms)]
         w = 0.8 / len(arms)
         for ia, a in enumerate(arms):
@@ -166,7 +165,9 @@ def figures(res, g):
         ax.invert_yaxis()
         ax.set_xlabel(r"median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})-{\rm median}|$")
         ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())   # decade labels only: no collisions
-        ps.legend_cell(cell, ax)
+        ax.set_xticks([0.01, 0.1, 1.0, 10.0]); ax.set_xticklabels([r"$10^{-2}$", r"$10^{-1}$", r"$10^{0}$", r"$10^{1}$"])
+        ax.set_xlim(0.01, 10)   # wide enough for every point (0.028 to 4.3)
+        ps.legend(ax, "lower right", ncol=2)
     ps.save(fig, os.path.join(FIGS, "copy_shape_errors"))
     # 2: per pair, the events reweighted by pred/true and by neighbour/own truth, in the two variables
     for h, n in PAIRS:

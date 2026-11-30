@@ -805,7 +805,8 @@ def legend_cell(cell, axes, **kwargs):
             hl.setdefault(l, h)
     cell.set_axis_off()
     kwargs.setdefault("frameon", False)
-    return cell.legend(list(hl.values()), list(hl), loc="center", **kwargs)
+    kwargs.update(handles=list(hl.values()), labels=list(hl), loc="center")
+    return _shrink_wide_legend(cell, cell.legend(**kwargs), kwargs)   # as `legend`: font down to LEGEND_MIN_PT first
 
 
 def shared_legend(fig, ax, ncol: int = 3, **kwargs):
@@ -1249,7 +1250,7 @@ class FigureLayoutError(ValueError):
 
 def layout_record(fig, name: str = "figure") -> dict:
     """The refusals of Joaquin 2026-11-30, measured on the laid-out figure: every text artist inside the canvas, no
-    rotated tick label, every legend inside one axes' box (ps.shared_legend excepted). Raises FigureLayoutError
+    rotated tick label, every legend inside one axes' box (a ps.shared_legend strip above the axes excepted). Raises FigureLayoutError
     naming the artist; returns the record written to `<base>.layout.json`."""
     fig.canvas.draw()
     rend = fig.canvas.get_renderer()
@@ -1281,14 +1282,16 @@ def layout_record(fig, name: str = "figure") -> dict:
             b, e = ax.get_window_extent(rend), lg.get_window_extent(rend)
             if e.x0 < b.x0 - 1 or e.y0 < b.y0 - 1 or e.x1 > b.x1 + 1 or e.y1 > b.y1 + 1:
                 legend_inside = False
-    if any(not getattr(lg, "_ps_shared", False) for lg in fig.legends):
-        legend_inside = False
+    for lg in fig.legends:   # a shared legend is allowed only as a strip ABOVE every axes
+        top = max(ax.get_window_extent(rend).y1 for ax in fig.axes)
+        if not getattr(lg, "_ps_shared", False) or lg.get_window_extent(rend).y0 < top - 1:
+            legend_inside = False
     rec = {"outside_text": outside, "rotated_ticks": rotated, "legend_inside": legend_inside}
     if outside or rotated or not legend_inside:
         raise FigureLayoutError(f"{name}: " + "; ".join(
             ([f"text outside the canvas: {', '.join(outside)}"] if outside else [])
             + ([f"{rotated} rotated tick label(s): shorten the labels instead"] if rotated else [])
-            + (["legend not inside one axes' box (only ps.shared_legend may sit outside)"] if not legend_inside else [])))
+            + (["legend not inside one axes' box (only a ps.shared_legend strip above the axes may sit outside)"] if not legend_inside else [])))
     return rec
 
 

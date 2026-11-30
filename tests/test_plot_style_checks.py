@@ -55,3 +55,13 @@ def test_clean_figure_passes():
     fig, ax = _fig()
     ax.legend(loc="upper left")
     assert _save(fig) == {"outside_text": [], "rotated_ticks": 0, "legend_inside": True}
+
+
+def test_shared_legend_below_refused_above_passes():
+    fig, ax = _fig()
+    ps.shared_legend(fig, ax, loc="lower center")
+    with pytest.raises(ps.FigureLayoutError, match="legend"):
+        _save(fig)
+    fig, ax = _fig()
+    ps.shared_legend(fig, ax)
+    assert _save(fig)["legend_inside"] is True
