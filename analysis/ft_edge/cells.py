@@ -139,8 +139,37 @@ def s2srch():
                            recorded={"val_mse_std": v["val_loss"]})
 
 
+def search_trials(set_name, target, names):
+    """every observed trial of the named searches (a <name>_002 continuation included), arm '<ft|scr>_t<idx>'"""
+    for name in names:
+        init = "ft" if "_ft_" in name else "scr"
+        for nm in (name, name + "_002"):
+            f = os.path.join(A, "..", "sweeps_local", nm, "driver_state.json")
+            if not os.path.exists(f):
+                continue
+            tr = json.load(open(f))["trials"]
+            for v in (tr.values() if isinstance(tr, dict) else tr):
+                if v.get("status") == "observed" and v.get("val_loss") is not None:
+                    yield dict(set=set_name, target=target, D=3162.0, arm=f"{init}_t{v['hp_idx']}", seed=42,
+                               run_dir=f"runs/{nm}/trial_{v['hp_idx']:04d}", site="ccin2p3",
+                               recorded={"val_mse_std": v["val_loss"]})
+
+
+def s3():
+    """step 3 (D649): every observed trial of the four batch-searched searches; the best by val_loss_no_reg is the
+    design's read, every trial's median |ln| beside it (is the val-MSE pick the median's pick?)"""
+    for tg in ("bbx_zz", "ee_ttbar_nlo"):
+        yield from search_trials("s3", tg, [f"ftedge_s3_{i}_{tg}" for i in ("ft", "scr")])
+
+
+def s2rsrch():
+    """every observed trial of the two full-batch t t~ one-loop searches re-run on the corrected pools (step 4): the
+    same question as s2srch on the target whose trials still have their predictions"""
+    yield from search_trials("s2rsrch", "ee_ttbar_nlo", [f"ftedge_s2r_{i}_ee_ttbar_nlo" for i in ("ft", "scr")])
+
+
 if __name__ == "__main__":
-    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s2r()) + list(s2srch())
+    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch())
     json.dump(rows, open(os.path.join(HERE, "data", "cells.json"), "w"), indent=0)
     from collections import Counter
     print(len(rows), Counter((r["set"], r["site"]) for r in rows))
