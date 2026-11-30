@@ -57957,8 +57957,6 @@ entries:
   next:
     3: 'Ladder step 1 on the two chosen points of the W-pole and EW-Sudakov probes at D=10^1,10^1.5,10^2.5,10^3,10^3.5 (9
       cells, checkpoints pruned): rerun them (scripts/job_rerun_trial.sh, GPU) once D623 allows GPU jobs'
-    4: 'Narrow the transfer question, per the meeting''s call, to transfer to loops, to extra legs and in phase space: design
-      that study once Joaquin chooses'
   done_when: null
   notes_ref: null
   match: trrel_*
@@ -58204,11 +58202,6 @@ entries:
       if:
       - 'rerun reproduces the recorded MSE: evaluate and add'
       - 'it does not: list apart'
-    4:
-      feeds: 'D627 and the meeting''s call: the transfer question after an inconclusive relative read'
-      if:
-      - 'Joaquin chooses: design it with the design reviewer, within the budget'
-      - 'Joaquin drops it: close the entry after step 3'
   targets:
   - batch: relm_cpu_eval
     wall_h: 1.0
@@ -58224,8 +58217,6 @@ entries:
     at: '2026-11-29T01:06:32+00:00'
   step_waits:
     '3': the critical_batch entry's finalized protocol, which lifts the D623 GPU hold
-    '4': 'the main session: it relays the narrowing question (loops, extra legs, phase space) and records the decision with
-      site decide'
   handoff:
     state: 'Steps 1-2 done. 487 CPU Delta evals collected (delta_data/relm_ccin2p3.npz); transfer_relmeasure.py (1279a6cdc)
       gives per-probe verdicts in median |ln(pred/true)| with the seed band: 9 of 12 ladder probes inconclusive, gains ee->dd
