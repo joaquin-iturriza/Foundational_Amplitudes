@@ -12,7 +12,8 @@ import plot_style as ps  # noqa: E402
 ARMS = {"A0": "plain $\\ln|\\mathcal{M}|^2$", "A1": "emission scales (adopted)", "A2": "Suprio's target",
         "A3": "dipole factor", "A4": "dipole factor + emission scales", "A5a": "emission scales + constants",
         "A5b": "emission scales + Breit-Wigner", "A5c": "one loop over Born", "A6": "every known factor removed",
-        "L1": "emission scales, Laplace loss", "L3": "dipole factor, Laplace loss"}
+        "L1": "emission scales, Laplace loss", "L3": "dipole factor, Laplace loss",
+        "A7": "dipole factor + $\\hat s$ units"}
 C = ps.C
 _UNUSED = {"A0": (C.grey, "o"), "A1": (C.blue, "s"), "A2": (C.green, "D"), "A3": (C.vermillion, "^"),
          "A4": (C.orange, "v"), "A5a": (C.sky, "<"), "A5b": (C.purple, ">"), "A5c": (C.purple, "P"),
@@ -21,9 +22,10 @@ PROC = {"ee_uug_me2": r"$u\bar ug$", "ee_uugg_me2": r"$u\bar ugg$"}
 STRATUM = {"coll_y": "collinear", "coll_gg_y": "$gg$ collinear", "coll_qg_y": "$qg$ collinear", "soft_x": "soft"}
 
 
-ORDER = ["A0", "A1", "A5a", "A5b", "L1", "A2", "A3", "L3", "A4", "A6", "A5c"]   # one row order for every figure
+ORDER = ["A0", "A1", "A5a", "A5b", "L1", "A2", "A3", "L3", "A4", "A6", "A7", "A5c"]   # one row order for every figure
 # design: arms identical to another in a setting do not run there (KIT and t tbar: A5a, A5b = A1, A6 = A4; Z+ng: A5b = A1)
-SAME = {"kit": {"A5a": "A1", "A5b": "A1", "A6": "A4"}, "tt": {"A5a": "A1", "A5b": "A1", "A6": "A4"}, "zng": {"A5b": "A1"}}
+SAME = {"kit": {"A5a": "A1", "A5b": "A1", "A6": "A4", "A7": "A3"}, "tt": {"A5a": "A1", "A5b": "A1", "A6": "A4", "A7": "A3"},
+        "zng": {"A5b": "A1"}}   # A7 = A3 where F is constant (KIT, t tbar: launch.py)
 WHY = {"A2": "Suprio's antenna refuses tops, colourless and four-quark processes (no t tbar, no catalogue)",
        "A5c": "one loop over Born applies only to one-loop targets"}
 

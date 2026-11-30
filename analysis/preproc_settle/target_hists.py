@@ -176,7 +176,7 @@ print("TPH " + json.dumps(out))
 def tp_spec():
     """{dataset: (h5 under DATA_DIR, {arm: run dir})}: the KIT 1e5 runs and the Z+4g fine-tunes at D_ft 1e4."""
     k = json.load(open(os.path.join(HERE, "data", "kit_parents_runs_cc.json")))
-    cc = "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/"
+    cc = ""   # run dirs are project-relative; the remote script runs from the project dir
     spec = {}
     for key, (proc, stem) in [(a, b) for a, b in TP.items() if b]:
         spec[key] = ("kit_hardps/hardps_benchmark/data/full/%s.h5" % stem,
@@ -304,8 +304,9 @@ def plot_tp():
     tp = json.load(open(NPZ[:-4] + "_truepred.json"))
     arm_name = {"A0": r"$\ln|\mathcal{M}|^2$", "A1": "emission scales", "A2": "Suprio's target", "A3": "dipole factor",
                 "A4": "dipole factor +\nemission scales", "A5a": "emission scales +\nconstants",
-                "A6": "every known factor\nremoved", "L1": "emission scales, Laplace\nloss", "L3": "dipole factor, Laplace\nloss"}
-    pal = [ps.C.blue, ps.C.vermillion, ps.C.green, ps.C.orange, ps.C.purple, ps.C.sky, ps.C.yellow, "0.45", "0.7"]
+                "A6": "every known factor\nremoved", "L1": "emission scales, Laplace\nloss", "L3": "dipole factor, Laplace\nloss",
+                "A7": "dipole factor +\n$\\hat s$ units"}
+    pal = [ps.C.blue, ps.C.vermillion, ps.C.green, ps.C.orange, ps.C.purple, ps.C.sky, ps.C.yellow, "0.45", "0.7", "#000000"]
     for k, o in tp.items():
         allarms = [a for a in arm_name if a in o["lnM2"]]
         sty = {a: {"color": pal[list(arm_name).index(a)], **({"linestyle": "--"} if a in ("L1", "L3") else {})}
