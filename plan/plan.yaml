@@ -58864,10 +58864,11 @@ entries:
     - FA-ccin2p3-7dddf5a9
     - FA-ccin2p3-c472cb16
     - FA-ccin2p3-f48e7f41
-    commit: ed6081149
+    commit: 44a532e14
     paths:
     - analysis/preproc_settle/colourless_read.py
     - analysis/preproc_settle/cost_model.py
+    - analysis/preproc_settle/data/antenna_cost.json
     - analysis/preproc_settle/data/data_savings.json
     - analysis/preproc_settle/data/debris_zzv4_preds_held.txt
     - analysis/preproc_settle/data/factor_variance_summary.json
@@ -58875,6 +58876,7 @@ entries:
     - analysis/preproc_settle/data/kit_curves_pre_lxplus.json
     - analysis/preproc_settle/data/kit_parents_zoom_cc.json
     - analysis/preproc_settle/data/kit_parents_zoom_lxplus.json
+    - analysis/preproc_settle/data/learned_power.json
     - analysis/preproc_settle/data/score_zs_check.json
     - analysis/preproc_settle/data/score_zs_pre6.json
     - analysis/preproc_settle/data/zng_joint_benchmark.json
@@ -58890,6 +58892,7 @@ entries:
     - scripts/job_zng_zeroshot.sh
     - tests/test_antenna_target.py
     - tests/test_preproc_score.py
+    - tools/kit_curves.py
     - tools/kit_hardps.py
     - tools/kit_zoom.py
   dead_ends:
