@@ -150,28 +150,43 @@ def figures(res, g):
     # the y axis so their labels stay horizontal), Daniel's split and our catalog in two panels (different models)
     COL["v4_qn"] = ps.C.yellow
     gc = "0.5"
-    fig, axs = ps.figure(2, 1)
-    for ax, arms in zip(axs, ([a for a in ARM_NAMES if not a.startswith("v4_")], [a for a in ARM_NAMES if a.startswith("v4_")])):
-        keys = [k for k in (f"{n}_at_{h}" for h, n in PAIRS) if any(f"{a}|{k}" in res["pairs"] for a in arms)]
-        w = 0.8 / len(arms)
-        for ia, a in enumerate(arms):
-            for ik, k in enumerate(keys):
-                r = res["pairs"].get(f"{a}|{k}")
-                if r is None:
-                    continue
-                y = ik + (ia - (len(arms) - 1) / 2) * w
-                ax.plot([r["med_shape_own"]], [y], "o", color=COL[a], label=ARM_NAMES[a] if ik == 0 else None)
-                ax.plot([r["med_shape_nb"]], [y], "o", mfc="none", color=COL[a])
-        ax.plot([], [], "o", color=gc, label="vs own truth")
-        ax.plot([], [], "o", mfc="none", color=gc, label="vs neighbour's truth")
-        ax.set_xscale("log"); ax.set_yticks(range(len(keys))); ax.set_yticklabels([PAIR_LABEL[k] for k in keys])
-        ax.invert_yaxis()
-        ax.set_xlabel(r"median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})-{\rm median}|$")
-        ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())   # decade labels only: no collisions
-        ax.set_xticks([0.01, 0.1, 1.0, 10.0]); ax.set_xticklabels([r"$10^{-2}$", r"$10^{-1}$", r"$10^{0}$", r"$10^{1}$"])
-        ax.set_xlim(0.01, 10)   # wide enough for every point (0.028 to 4.3)
-        ps.legend(ax, "lower right", ncol=2)
-    ps.save(fig, os.path.join(FIGS, "copy_shape_errors"))
+    # the median figure (CLAUDE.md's measure) and the design's variances, each with the network's error on the trained
+    # neighbour's own events as the reference marker
+    for base, (ko, kn, kN), xlab in (
+            ("copy_shape_errors", ("med_shape_own", "med_shape_nb", "med_N_own"),
+             r"median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})-{\rm median}|$"),
+            ("copy_shape_variance", ("shape_own", "shape_nb", "N_own_shape"),
+             r"var$(\log|\mathcal{M}|^2_{\rm pred}-\log|\mathcal{M}|^2_{\rm true})$")):
+        fig, axs = ps.figure(2, 1)
+        for ax, arms in zip(axs, ([a for a in ARM_NAMES if not a.startswith("v4_")], [a for a in ARM_NAMES if a.startswith("v4_")])):
+            keys = [k for k in (f"{n}_at_{h}" for h, n in PAIRS) if any(f"{a}|{k}" in res["pairs"] for a in arms)]
+            w = 0.8 / len(arms); vals = []
+            for ia, a in enumerate(arms):
+                for ik, k in enumerate(keys):
+                    r = res["pairs"].get(f"{a}|{k}")
+                    if r is None:
+                        continue
+                    y = ik + (ia - (len(arms) - 1) / 2) * w
+                    ax.plot([r[ko]], [y], "o", color=COL[a], label=ARM_NAMES[a] if ik == 0 else None)
+                    ax.plot([r[kn]], [y], "o", mfc="none", color=COL[a])
+                    vals += [r[ko], r[kn]]
+                    if r[kN] is not None:
+                        ax.plot([r[kN]], [y], "|", ms=9, mew=1.5, color=COL[a]); vals.append(r[kN])
+            ax.plot([], [], "o", color=gc, label="vs own truth")
+            ax.plot([], [], "o", mfc="none", color=gc, label="vs neighbour's truth")
+            ax.plot([], [], "|", ms=9, mew=1.5, color=gc, label="neighbour, own events")
+            ax.set_xscale("log"); ax.set_yticks(range(len(keys))); ax.set_yticklabels([PAIR_LABEL[k] for k in keys])
+            ax.invert_yaxis()
+            ax.set_xlabel(xlab)
+            ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())   # decade labels only: no collisions
+            vals = [v for v in vals if v > 0]
+            lo, hi = int(np.floor(np.log10(min(vals)))), int(np.ceil(np.log10(max(vals))))   # every point inside
+            ax.set_xticks([10.0 ** e for e in range(lo, hi + 1)])
+            ax.set_xticklabels([rf"$10^{{{e}}}$" for e in range(lo, hi + 1)])
+            ax.set_xlim(10.0 ** lo, 10.0 ** hi)
+            ax.set_ylim(len(keys) + 2.6, -0.6)   # room under the pairs for the legend inside the axes
+            ps.legend(ax, "lower right", ncol=2)
+        ps.save(fig, os.path.join(FIGS, base))
     # 2: per pair, the events reweighted by pred/true and by neighbour/own truth, in the two variables
     for h, n in PAIRS:
         arms = [a for a in ARM_NAMES if f"{a}|{n}_at_{h}" in res["pairs"]]
