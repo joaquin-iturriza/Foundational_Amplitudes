@@ -44227,6 +44227,20 @@ entries:
       alone 0.37; per family multi-H 0.77, WWW 0.96, ZZZ 0.34, H+tau 0.18, gg->Wqq'' 0.68, gg->ttX 0.44); per the design no
       held-out read'
     at: '2026-11-29T15:29:21+00:00'
+  - tried: 'Step 34 (D652, passed design 2026-11-30): split level with its log F term = E_meas + r_hat, r_hat the residual
+      network on r = m2000 - E_meas with the final state''s kinematic descriptors added (logf_process.py resid --kin @b8aa8dcc4,
+      CC CPU job ccj_c09e62a1cbb8, data/logf_resid_kin.json, step34_read.json, step34_read_families.json, step34_level_subsets.json,
+      step34_level_read.json @5c9210711, figs/step34_level_{medabs,mse}_heldout_per_process.png)'
+    why: 'Gate passed (new-43 median bias^2 of the level alone 0.225 < 0.314; step 33 0.328, step 32 0.494, pool mean 0.043;
+      training cross-fit median |r - r_hat| 0.19 vs 0.21 without kin, D1 1.03) but the outcome rule gives NO: the models''
+      new-43 median bias^2 under pred'''' is 0.658 (arm) / 0.431 (retrain), g'''' 0.532, b_c/g'''' = 0.314/0.532 = 0.59 <=
+      1; new-43 median |log ratio| 0.842 / 0.687 vs c_best 0.659 (LLM 0.620; step 30''s pool-mean level 0.456 / 0.369); relabels
+      0.075 / 0.085 vs c_best 0.0050 (LLM 0.175); held-out pooled RMSE 0.772 / 0.759 (c_best 1.178, step 30 0.619 / 0.603,
+      LLM 0.721). Per new family median |E_meas + r_hat - m2000| (step 33): multi-H 0.585 (0.77), WWW 0.806 (0.96), ZZZ 0.229
+      (0.34), H+tau 0.137 (0.18), gg->Wqq'' 0.581 (0.68), gg->ttX 0.424 (0.44), all 0.489 (0.44). Median |log ratio| per family
+      arm/retrain (c_best, LLM): multi-H 0.84/0.69 (1.09, 1.99), WWW 1.37/1.42 (1.09, 0.60), ZZZ 0.18/0.17 (1.01, 0.36), H+tau
+      0.18/0.18 (0.07, 0.39), gg->ttX 0.95/0.97 (0.79, 0.56), gg->Wqq'' 1.88/1.89 (0.28, 0.56).'
+    at: '2026-11-30T02:03:01+00:00'
   asks:
   - ask: 'Scope: the data of the LLM run is not within our reach, so the comparison runs either on Suprio''s own files or
       on another pool. His training data (processes/<name>/data_running_alpha.npy, with |M|^2 and the running alpha_s) is
