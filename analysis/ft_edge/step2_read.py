@@ -98,6 +98,13 @@ def traj(target):
         ks = [k for i, k in enumerate(steps) if all(x in above for x in steps[i:i + 3])]
         out["k_x"][a] = ks[0] if ks else None
         out.setdefault("last_read", {})[a] = max(med)    # a blown-up arm's curve ends here
+    # every arm at fixed steps, no checkpoint selection: the first step (the start's error) and the last (the final
+    # weights), val median |ln| per seed, its geometric mean and max/min (an arm whose runs all reached the step)
+    for a, cs in curves.items():
+        for lab, k in (("first", min(steps)), ("final", max(steps))):
+            x = [c[k]["val"]["med_r"] for c in cs if k in c]
+            if len(x) == len(cs):
+                out.setdefault(lab, {})[a] = {"step": k, "per_seed": x, "gmean": g(x), "spread": sp(x)}
     return out, curves
 
 
