@@ -59108,7 +59108,7 @@ entries:
       - 'A7 still loses: reported as not feasible with one target, legs axis named'
   owner:
     agent: a0697620a285a5a3b
-    state: working
+    state: closed
     since: '2026-11-30T13:02:24.798000+00:00'
     state_at: '2026-11-30T15:00:58.516000+00:00'
     context: 244622
@@ -66615,34 +66615,27 @@ entries:
     '6': FA-ccin2p3-db6a0f8a
     '10': FA-ccin2p3-0b070ec4
   handoff:
-    state: '2026-11-30 ~15:00 CET. Step 9 done: verdict_figs.py one panel per read in the standard box @0db63cbbb (9 figures;
-      captions scratchpad verdict_captions2.txt, check_caption OK; main session holds them until the A7 and A2 rows exist);
-      repo reviewer a135739f89682b608 PASS (watermark 0db63cbbb + branch tip 02676a823); antenna_all merged c561d70dc, post-merge
-      target_hists fallback dropped 149ae51b0, CC and lxplus synced (Jean Zay push not confirmed, site in backoff). Step 2
-      done: data savings read (data_savings.py, data/data_savings.json, figs/data_savings.png v2 @da5ba6205 sent): u ubar
-      g g plain''s 1e5 core 8.19e-3 reached by Suprio ~2.2e4, dipole ~7.3e4, dipoles+emission ~3.2e5, emission never; u ubar
-      g none within 1e6; first/last-half 1.00-1.09 < 1.23; curve test kit_curves_pre_1e6.json: 9/10 pass, A1 u ubar g 1e6
-      fails (sep 10.7, listed apart). Step 8 (A2 wave, 11c PASSED): smoke_tt_A2 FA-lxplus-4abdd5dd and smoke_ttloop_A2 FA-lxplus-f37b9931
-      on lxplus (step 8 waits on them); smoke_cat_a2 not submitted: CC /sps/lpnhe 4.5 GB free < site gate''s 5 GB margin;
-      our debris deleted 0.21 GiB (manifest $SCRATCH/zz_cc_disk/deleted_20261130f.tsv); ~60 zz_v4_* prediction dirs (~44 GB)
-      are kept only because HELD entries (warm_start, catalog_coverage, v3_prep_explore) name them: question sent to the main
-      session whether held entries keep per-event predictions. On the smokes'' pass: cat_a2 (CC, --mem 128G, --time 04:30:00),
-      pre_tt_A2 + pre_ttloop_scr_A2_d* at once, pre_ttloop_ft_A2_* on pre_tt_A2''s end, pre_catft_A2 x2 + pre_h5ft/h5scr_a2_d*
-      on cat_a2''s end (launch.py, site pick per wave, plan target before each). Steps 6/7 (A7) wait on FA-ccin2p3-c472cb16
-      (cat smoke, in zero-shot reads) and parents ef90b1c5/919fbc07/137692d6 (step ~60000/2e5 at 13:35). Step 4 held on Joaquin''s
-      slim budget question; step 5 as before.'
-    decisions: 'mine: KIT verdict figures split per process and H5 zero-shot alone (no-hole grid rule: 1x1, 1x2, 3x1, 2x2),
-      no sharey with short colourless_read names (figure-style forbids sharey in 2x2; brief asked left-column ticks); mine:
-      t tbar A2 smokes routed to lxplus around the CC disk gate (site pick allots CC, its disk gate refuses); mine: launch.py
-      refuses resubmitting a registry run not failed (d3fa9fb0c) after I resent three finished smokes by an --only substring
-      (removed while IDLE); Joaquin''s: D656 Laplace dropped, D645 one seed'
-    ruled_out: listed debris class for $SCRATCH preds (it takes runs/kit dirs only); legend at full size on data_savings left
-      panel (covers curves)
-    running: FA-lxplus-4abdd5dd FA-lxplus-f37b9931 (A2 t tbar smokes); FA-ccin2p3-c472cb16 (smoke_cat_a7); FA-ccin2p3-ef90b1c5
-      919fbc07 137692d6 (A7 Z+ng parents)
-    files: analysis/preproc_settle/{verdict_figs.py,data_savings.py,launch.py,target_hists.py}, analysis/preproc_settle/data/{data_savings.json,kit_ladder1e6_runs_cc.json,kit_ladder1e6_zoom_cc_first1e5.json,kit_curves_pre_1e6.json},
-      .claude/hooks/send_check.py (e8af847a1 merge-blob fix)
-    written: '2026-11-30T12:59:52+00:00'
+    state: '2026-11-30 ~15:05 UTC. Step 7 done (A7 Z+ng read, finding 15:00): A7 parents n<=2/n<=3 pass the curve test, n<=1
+      fails; A7 loses the legs axis to A1 on Z+ng (zero-shot raw 4.84 vs 0.211, affine 1.345 vs 0.202; ft 1e3 0.764 vs 0.199;
+      1e4 level) -> step 11 READY (not started): revision 11a''s NO-at-working-point branch, the conditional 8-trial DyHPO
+      searches of the A7 Z+ng n<=3 parent and A1''s cell (~10 GPU-h each, within D648''s ~41 left): design revision, design
+      review, sweep smoke, searches. In flight: cat_a7 parent FA-ccin2p3-db6a0f8a (step 6; then pre_catft_A7 x2 and pre_h5ft/h5scr_a7_d*),
+      smoke_cat_a2_r2 FA-ccin2p3-0b070ec4 (step 10; then cat_a2 and its fine-tunes), A2 one-loop fine-tunes FA-ccin2p3-bd1d9cf1/-e0ad1895
+      (step 8; then read.py with the t tbar A2 rows). CC queue: first start of 128G jobs ~4.8 h. Verdict figures wait on the
+      catalog A7/A2 rows and the t tbar A2 rows; Joaquin renamed ''emission scales'' to ''eikonal factor'' in every label:
+      use it in verdict_figs. zz_v4 held-only prediction dirs deleted (59, 8.37 GiB, manifest $SCRATCH/zz_cc_disk/deleted_zzv4_held_20261130.tsv).'
+    decisions: 'Joaquin''s: D656 Laplace dropped; D645 one seed; eikonal factor rename (2026-11-30). Mine: the 59 zz_v4 dirs
+      judged unread because only held entries'' past designs/asks/hand-off file lists name them (main session''s narrowing:
+      delete if no running job or open step reads them); delete_debris listed class extended with a kept-model check (ed6081149).
+      Mine: cat_a7 and smoke_cat_a2_r2 submitted by hand with SUBEPOCH_OK=1 (the design''s 4264 steps = 0.64 epochs) and --time
+      06:00 / 03:45 (submit_guard''s short_wall reads 3.52 h for the cell; the guard does not know PRE_SMOKE); launch.py catalog
+      smoke hours 0.5 -> 2.8 (6b1077c67). Mine: A7 rows merged into zng_joint_benchmark / zng_ft_benchmark_r3 (fa51bd697)
+      because earlier joint preds were deleted after collection.'
+    ruled_out: 'kit_curves.py runs on Z+ng parents (crashes: scalar curve in curve_quality.smooth; use collect)'
+    running: FA-ccin2p3-db6a0f8a FA-ccin2p3-0b070ec4 FA-ccin2p3-bd1d9cf1 FA-ccin2p3-e0ad1895
+    files: analysis/preproc_settle/{read.py,launch.py,verdict_figs.py}, analysis/preproc_settle/data/{zng_benchmark_a7.json,kit_curves_pre_a7.json,read.json,debris_zzv4_preds_held.txt},
+      tools/delete_debris.py
+    written: '2026-11-30T15:11:59+00:00'
   targets:
   - batch: smokes
     wall_h: 1.0
