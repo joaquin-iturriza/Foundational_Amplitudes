@@ -58175,6 +58175,11 @@ entries:
       zz_v4_long_v4_het_default25_w8_x1_pre_a6 zz_v4_long_v4_het_default25_w8_x1_pre_l1 zz_v4_long_v4_het_default25_w8_x1_pre_l3
       (each once its parent has ended), commit data/score_zs_pre.json, then delete those dirs with tools/delete_debris.py
       --classes preds
+    10: 'Fix base_experiment.train''s last-step validation (a run whose iterations are not a multiple of validate_every_n_steps
+      validates at its last step but _validate appends only on cadence steps, so the selection compares the previous validation''s
+      value, and a run with no cadence step falls back to the NLL and can save no best checkpoint): _validate, _track_train_eval
+      and AmplitudeExperiment._validate append on the last step too, with a test; in a worktree, repo review; merged only
+      after this test''s last runs are submitted, so no comparison of the test mixes the two behaviours'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -58350,6 +58355,11 @@ entries:
       if:
       - 'every arm scored on every held-out axis: per-axis win rule against the seed-44 twin''s spread'
       - 'an arm or axis missing: list it, rescore once its predictions exist'
+    10:
+      feeds: the integrity of every later run's checkpoint selection (CLAUDE.md defect rule)
+      if:
+      - 'test passes and reviewer passes: merge after the test''s last submission'
+      - 'a reader breaks on the extra curve point: fix the reader in the same change'
   owner:
     agent: a6d5267196a1657e9
     state: working
