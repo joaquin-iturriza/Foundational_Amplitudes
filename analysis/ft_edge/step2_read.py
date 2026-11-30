@@ -101,7 +101,49 @@ def traj(target):
     return out, curves
 
 
+NAME = {"FatS": ("fine-tuned at scratch's settings", "green", "D"), "S": ("from scratch", "blue", "s"),
+        "NatS": ("fresh init, fine-tune path", "purple", "v"), "SatF": ("from scratch at fine-tuned settings", "sky", "^"),
+        "F": ("fine-tuned", "vermillion", "o"), "F1678": ("fine-tuned, the search's own run", "vermillion", "x")}
+PANELS = (("all", "all test events"), ("top10_M2", None), ("singular10_ymin", None), ("bottom50_M2", None))
+
+
+def fig_arms(target, ps, res):
+    """test median |ln| per run, one marker per seed, per arm (ordered by 3-seed geometric mean), four event sets"""
+    a = res[target]["arms"]
+    order = sorted(a["arm"], key=lambda k: a["arm"][k]["all"]["gmean"])
+    fig, axs = ps.figure(2, 2)
+    stage = {}
+    if target == "bbx_zz":   # the stage-2 fine-tune search's own best run (trial_1678, seed 42), step 1's read
+        c = json.load(open(os.path.join(HERE, "data", "readout.json")))["dsave"]["cells"]
+        stage = c["dsave|bbx_zz|3162.28|ft|s42"]
+    for ax, (reg, _) in zip(axs.flat, PANELS):
+        for i, arm in enumerate(order):
+            lab, col, mk = NAME[arm]
+            y = [v[reg] for t, v in a["per_run"].items() if t.split("|")[3].split("_t")[0] == arm and reg in v]
+            ax.plot([i] * len(y), y, ls="none", marker=mk, color=getattr(ps.C, col), label=lab)
+            if arm == "F" and stage:
+                lab, col, mk = NAME["F1678"]
+                ax.plot([i], [stage[reg]["med_r"]], ls="none", marker=mk, color=getattr(ps.C, col), label=lab)
+        ax.set_yscale("log"); ax.set_xticks([]); ax.set_xlim(-0.5, len(order) - 0.5)
+        ax.set_xlabel({"all": "all test events", "top10_M2": r"10% largest $|\mathcal{M}|^2$",
+                       "singular10_ymin": r"10% smallest $\min_{ij}|s_{ij}|/\hat s$",
+                       "bottom50_M2": r"50% smallest $|\mathcal{M}|^2$"}[reg])
+        ax.set_ylabel(R.YR)
+        ps.process_label(ax, R.TARGETS[target], loc="upper left")   # arms ordered best first: the upper left is empty
+    R.legend_room(fig, axs[0][0], "lower right", ps)
+    for ax in list(axs.flat)[1:]:
+        ps.make_room(ax, max_iter=40, max_growth=2.5)   # the process label clear of the data; display only
+    ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_s2_arms_{target}"))
+
+
 if __name__ == "__main__":
+    if "--figs-only" in sys.argv:
+        import plot_style as ps
+        res = json.load(open(os.path.join(HERE, "data", "step2_read.json")))
+        for tg in res:
+            if tg != "blown" and res[tg]["arms"]["arm"]:
+                fig_arms(tg, ps, res)
+        sys.exit()
     res = {"blown": blowups()}
     for tg in sorted({r["target"] for r in RUNS}):
         res[tg] = {"arms": arms(tg)}
@@ -109,3 +151,8 @@ if __name__ == "__main__":
             res[tg]["traj"], _ = traj(tg)
     json.dump(res, open(os.path.join(HERE, "data", "step2_read.json"), "w"), indent=1)
     print(json.dumps(res, indent=1)[:6000])
+    if "--figs" in sys.argv:
+        import plot_style as ps
+        for tg in res:
+            if tg != "blown" and res[tg]["arms"]["arm"]:
+                fig_arms(tg, ps, res)
