@@ -68,6 +68,8 @@ def figure_pairs(repo=REPO):
             if rel in ign or f in ign or "run_plots" in rel.split(os.sep):   # fetched run outputs, copies not our figures
                 continue
             parts = rel.split(os.sep)
+            if parts[0] == "backups":                       # received documents, not figures
+                continue
             if parts[0] == "talks" and ("figs" in parts or f.startswith("main.")):   # a deck's inputs and its own pdf/renders
                 continue
             stem = rel[:-4]

@@ -43,6 +43,7 @@ for f in "${figs[@]}"; do
   if [ -f "$IGNORE" ] && { grep -qxF "$f" "$IGNORE" 2>/dev/null || grep -qxF "$base_name" "$IGNORE" 2>/dev/null; }; then
     continue
   fi
+  case "$f" in backups/*) continue;; esac   # received documents, not figures
   stem=${f%.*}
   [ -e "$stem.png" ] || missing="$missing|$stem.png"
   [ -e "$stem.pdf" ] || missing="$missing|$stem.pdf"
