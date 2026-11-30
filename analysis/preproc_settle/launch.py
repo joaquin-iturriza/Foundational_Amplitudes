@@ -150,7 +150,9 @@ def runs():
             R.append(h5_run("pre_h5scr_%s_d%d" % (a.lower(), d), par, d, "scratch", ks))
         R.append(h5_run("pre_h5ft_a1_seed44_d%d" % d, CAT_DIR + "a1_seed44", d, "ft", seed=44))
     # --- Z+ng joint parents n<=k (lxplus), Suprio's protocol on FA-ccin2p3-b988a809's config
-    zpar = lambda a, k: "runs/kit/kit_A_uq_zg_me2_n500000_t200000_pre_zng%d_%s_seed%d" % (k, a, SEED)
+    # pre_zng1_A3 ran as _r2 (FA-lxplus-ae43f718; its first run failed)
+    zpar = lambda a, k: "runs/kit/kit_A_uq_zg_me2_n500000_t200000_pre_zng%d_%s%s_seed%d" % (
+        k, a, "_r2" if (k, a) == (1, "A3") else "", SEED)
     for k, h in ((1, 3.61), (2, 4.08), (3, 4.90)):
         for a in ZNG_ARMS:
             if k == 1 and a == "A1":
