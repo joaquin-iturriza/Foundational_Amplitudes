@@ -66753,6 +66753,18 @@ entries:
       5x <- sqrt of the batch ratio 3162/128 (an assumption) and the Z+4g fine-tune''s best at its edge (D563); edge margin
       5% and extension half a decade <- D563 (the Z+4g fine-tune best at 2.2% of its window, read there as a bound) and HPO
       rule 2.'
+    passed_at: '2026-11-30T03:02:28+00:00'
+    reviewer: 'Step 3 @e4df95ff6 (batch-searched searches, D649). Verified the four ftedge_s3 configs against dsave_s2_*_d7_t8500
+      (diffed): only sweep_name, training.batchsize int_log [128, 3162], and the lr low edge 5x lower (scratch 2.61e-3 ->
+      5.22e-4; fine-tune lr_scale 0.1 -> 0.02 on t t~ one loop, 0.333 -> 0.0666 on b b~ ZZ), the shift stated as an assumption
+      (sqrt of 3162/128), with an edge rule fixed before the run (within 5% of the log width -> a bound, plus one 3-trial
+      wave half a decade past the edge; D563''s best at 2.2%). Check 2: the Z+4g batch searches (results.tex ~9313-9460, D560/D563)
+      move best val 1.45-6.53x between batch 2048 and 128, by different amounts for scratch and the fine-tunes (6.53 against
+      3.75 and 1.98), so the ratio can move by more than the band; the epochs-to-steps transfer is stated. Check 3: one 8-trial
+      search per arm, as the stage-2 siblings (D439), band 2.38 from readout.band(3162). Control matched (same protocol for
+      both arms); t t~ full-batch comparison is step 2''s re-run searches on the corrected pools, run on CC only. Outcome
+      stated per target for loss and for within/gain. 9.3 GPU-h, ~0.3 GB disk. Searched results.tex: batch, batchsize, b128,
+      critical batch, cbs, full batch; decisions D426 D560 D563 D649 D439.'
   handoff:
     state: 'Figures: all 9 step-1 figures redrawn to the figure-style rules (readout.py @542020745, layout records 69b4461ff;
       captions passed check_caption), held to go to Joaquin with step 2''s result (coordinator 2026-11-30). Step 2 (D623 met
