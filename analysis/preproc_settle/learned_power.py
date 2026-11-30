@@ -274,7 +274,7 @@ PSCAN = np.round(np.linspace(-2, 2, 21), 2)
 def diag_one(args):
     """one training process of the fit, the fit's own target (no couplings, as fitted): its eq.-4 variance term at
     p = 0 on every chain (the merged antenna), at his theory p0 and at the fitted p_c; its half-width and 95% width at
-    each; for several-line processes the variance and half-width with one common power p on every chain (PSCAN) and
+    each, and the merged antenna's (p = 0 with the gluon-less chains kept); for several-line processes the variance and half-width with one common power p on every chain (PSCAN) and
     the chains' fitted powers against p0"""
     p, th = args
     r = fit_one((p,))
@@ -286,7 +286,9 @@ def diag_one(args):
     hw = lambda x: float(np.subtract(*np.quantile(x, [0.84, 0.16])) / 2)   # noqa: E731
     w95 = lambda x: float(np.subtract(*np.quantile(x, [0.975, 0.025])) / 2)   # noqa: E731
     o = {"cat": cat, "pdgs": pdgs}
-    for k, T in (("p=0", base - lnR(A, 0 * X0, XF, 0 * th)[0]), ("p0", base - lnR(A, X0, XF, 0 * th)[0]),
+    A0 = arrays(P, pdgs)[5]   # the merged antenna also keeps the chains without gluons (ŝ/s_ab each); his eq. 1 drops them
+    for k, T in (("merged", base - np.logaddexp.reduce(A0, axis=0)),
+                 ("p=0", base - lnR(A, 0 * X0, XF, 0 * th)[0]), ("p0", base - lnR(A, X0, XF, 0 * th)[0]),
                  ("fitted", base - lnR(A, X0, XF, th)[0])):
         o[k] = {"var": float(np.var(T)), "hw": hw(T), "w95": w95(T)}
     if cat == "several lines":
