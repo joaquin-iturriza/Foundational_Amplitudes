@@ -58822,12 +58822,6 @@ entries:
       several quark lines the product of one chain per line; no coloured particle R=1), tested against the q qbar + n g result
       where it reduces; then a reviewed design revision running A2 in the cells it lacks (t tbar one-loop ft/scratch 1e3/1e4,
       the catalog parent with its H2/H2.5/H5 and KIT fine-tuned reads)'
-    9: 'Redraw verdict_figs.py in the standard 2.40x1.92 in plot box (repo reviewer a135739f89682b608''s last blocking trunk
-      finding; drop the ps.PLOT_W_IN/H_IN override at line 73): one panel per read (arms on y, Laplace rows out per D656,
-      y tick labels on the left column only, the one legend entry ''open: fails curve test'' via ps.legend + ps.make_room,
-      no empty grid cell), look at each once, commit, send the commits to that reviewer (SendMessage a135739f89682b608) for
-      re-check and its advance at the trunk tip containing the antenna_all merge; narrow_check: report each Spearman rho with
-      its n (non-blocking)'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -59086,13 +59080,6 @@ entries:
       if:
       - 'extension tested: design revision, review, smokes, runs'
       - 'a case does not reduce to the q qbar + n g result: fix before any run'
-    9:
-      feeds: 'which target preprocessing to adopt (D624/D625): sendable verdict figures, and the merge that A2''s missing
-        cells (step 8) wait on'
-      if:
-      - 'reviewer advances: merge antenna_all (git merge, then the post-merge commit dropping target_hists'' except AssertionError
-        and colourless fallback), site sync CC and Jean Zay, step 8''s smokes'
-      - 'reviewer blocks again: fix its finding in the same turn and re-send'
   owner:
     agent: ab5e80a02362f7050
     state: working
@@ -66557,7 +66544,6 @@ entries:
     '6': FA-ccin2p3-c472cb16
     '7': FA-ccin2p3-ef90b1c5 FA-ccin2p3-919fbc07 FA-ccin2p3-137692d6
     '8': 'the antenna_all merge (step 9: repo reviewer a135739f89682b608''s advance); design 11c PASSED 2026-11-30'
-    '9': the next owner (this owner closed near its context limit; step 9 is its first task)
   handoff:
     state: '2026-11-30 ~14:30 CET. E11149 acked (rerun smoke FA-ccin2p3-5bb27cd6 passed every stage incl. kit_zoom --bulk-first).
       KIT 1e6 rung submitted as 10 runs on CC (Laplace L1/L3 dropped per D656; step 2 waits on them; target 0.5 h). Z+ng A7
