@@ -66073,6 +66073,7 @@ entries:
     '3': step 1's collect (CPU path reproduction)
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
+    '5': step 3's Daniel-split read (legs batch, after the design-reviewer)
   targets:
   - batch: smoke
     wall_h: 1.0
