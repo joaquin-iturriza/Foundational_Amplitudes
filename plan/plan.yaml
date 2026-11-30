@@ -66903,6 +66903,13 @@ entries:
       jobs were not independent; the sec_per_event field was not shown written; the abcc856c rate sentence miscounted (5 processes
       x 6e4 rows, not 15 pools)'
     at: '2026-11-28T20:14:18+00:00'
+  - tried: MK's-setup GPU design (D657), recorded 14:38, revised 14:46 after the first FIX (HETEROSC + sign head, kit-fairnlo
+      and threshold-star prior, ee_dd_nlo check, band = max(seed, search spread), parent factor 1.18 from exponent 0.486,
+      trial_0073 diff)
+    why: 'second FIX 14:48: (1) disk: lxplus EOS user quota 989.9 GB of 1.00 TB (~10 GB free, shared with preproc_settle),
+      CC 13 GB with a 5 GB margin; ~805 run dirs x 35 MB = 28 GB peak before pruning does not fit; (2) preprocessing (preproc_settle
+      open, D624) must be Joaquin''s answer before the design passes, not ride with the confirm'
+    at: '2026-11-30T14:48:41+00:00'
   asks: []
   owner:
     agent: a2d4b209ffea3a3c8
