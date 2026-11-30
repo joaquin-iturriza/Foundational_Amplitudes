@@ -150,7 +150,7 @@ def describe(name, cfg, trials, best_cfg, mtime, sites, source, site_recipe=None
     real = [t for t in trials if t.get("val_from") == "val_loss_no_reg"]   # never a penalty or a ratio when we can
     best = min(real or trials, key=lambda t: t["val_loss"]) if trials else None
     hp = dict((best or {}).get("hp") or {})
-    ctx.update({k: v for k, v in hp.items() if k not in resolved})
+    ctx.update(hp)   # the best trial's own values of the swept keys (a shared runs/<sweep>/config.yaml is another trial's)
     inferred = []
     opt = ctx.get("training.optimizer")
     if opt is None:
@@ -218,7 +218,11 @@ def main():
                 continue
             recs[r["name"]] = {"cfg": cfg, "trials": tr, "best_cfg": r.get("best_cfg"), "mtime": r.get("mtime"),
                                "sites": {site} | (old["sites"] if old else set()), "source": "scan",
-                               "recipe": r.get("recipe")}
+                               "recipe": r.get("recipe"), "objective": r.get("objective")}
+            if r.get("objective") == "val_loss":   # DyHPO observed val_loss_no_reg itself (run_trial.py, no ratio)
+                for t in tr:
+                    if t.get("val_from") == "objective":
+                        t["val_from"] = "val_loss_no_reg"
     for d in sorted(glob.glob(os.path.join(ROOT, "sweeps_local", "*", "driver_state.json"))):
         d = os.path.dirname(d)
         name = os.path.basename(d)

@@ -124,6 +124,9 @@ def best_run_config(d, rec):
     _, hp_idx = min(pts, key=lambda p: p[0])
     cands = [r.get("run_dir") for r in rec["results"] if r.get("hp_idx") == hp_idx and r.get("run_dir")]
     cands.append(os.path.join(siteconf.PROJECT_DIR, "runs", rec["name"], f"trial_{hp_idx:04d}"))
+    # drive.py trials share runs/<sweep>/ (the last trial's config.yaml): its fixed keys hold for every trial, its
+    # swept values do not (collect.py takes those from the trial's own hp)
+    cands.append(os.path.join(siteconf.PROJECT_DIR, "runs", rec["name"]))
     for rd in cands:
         f = os.path.join(rd, "config.yaml")
         if os.path.exists(f):
@@ -131,7 +134,7 @@ def best_run_config(d, rec):
                 fl = flat(yaml.safe_load(open(f)))
             except Exception:
                 continue
-            return {"run_dir": rd, "hp_idx": hp_idx, "cfg": {k: v for k, v in fl.items() if k.startswith(KEEP)}}
+            return {"run_dir": rd, "hp_idx": hp_idx, "shared": rd == cands[-1], "cfg": {k: v for k, v in fl.items() if k.startswith(KEEP)}}
     return {"run_dir": None, "hp_idx": hp_idx, "cfg": None}
 
 
