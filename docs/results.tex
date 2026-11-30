@@ -20270,6 +20270,156 @@ with part (c)'s searched best trial added (triangles); y range extended below $1
 \label{fig:llmcmp_c_heldout}
 \end{figure}
 
+\section{Extrapolation: does the network copy a close trained process? (D632)}\label{sec:extrap-copy}
+
+\paragraph{The copy test (2026-11-29, D632).}\label{par:extrap_copy} The question (Joaquin, 2026-11-28): ``We want to see
+what the model does when extrapolating, in particular look at what it does with the kinematic distributions, is it just
+mimicking a close example?'' The test takes pairs with the same external masses, a held-out process $H$ and a trained
+neighbour $N$ with another initial state, hence another threshold and angular behaviour: on Daniel's split,
+$gg\to t\bar tH$, $t\bar tZ$, $t\bar t\gamma$ and $t\bar tg$ held out against $u\bar u\to$ the same final state,
+trained; in catalog\_v4, $u\bar u\to W^+W^-$ held out against $d\bar d\to W^+W^-$ and $e^+e^-\to W^+W^-$, trained. Each
+existing model predicts $H$'s first 2000 validation events with no event of $H$ (the best checkpoint, after the $\sigma$
+stage), and $N$'s exact $|\mathcal M|^2$ is computed at the same momenta (N's standalone matrix element, $H$'s
+$\alpha_s$ per event). The prediction $q$ is compared with both truths $t_H$ and $t_{N@H}$, all in $\log|\mathcal M|^2$:
+first by the median shape error, the median of $|\log(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})-{\rm
+median}|$, against each; then by the design's verdict, the copy index $C=\mathrm{var}(q-t_H)/\mathrm{var}(q-t_{N@H})$
+(fig.~\ref{fig:extrap_copy_var}) with its 2000-event bootstrap 95\% interval, a copy when the interval lies above 1, no copy when below, partial when it
+holds 1. A pair is read only when its two truths differ in shape by more than the network's error on $N$ itself (the
+2.5\% bootstrap bound of $\mathrm{var}(t_H-t_{N@H})$ above $\mathrm{var}(q_N-t_N)$). The models: Daniel-split short
+runs with diagrams, without them (the diagram encoder the only change), with diagrams and the coupling-order target,
+and that last run's twin trained without any top process; catalog\_v4's best model (trial 1262 of the long search) and
+its particle-ID and quantum-number pair (the input embedding the only change). One seed per model, so a difference
+between models is a single-seed reading. The CPU reads reproduce the stored GPU reads (the truths equal, the rms of the
+prediction difference below $10^{-3}$). The catalog\_v4 models learned, and are scored on, the shifted one-loop target
+$(c_0+\delta)\times$Born of the pools before their 2026-11-29 correction (\code{analysis/extrap\_explain/copy\_test.py},
+collect FA-ccin2p3-6c67b9f0).
+% allow: 2 2000 95 1 2.5 1262 10^{-3} because the exponent of the squared amplitude and they are the events read per process, the interval's level, C's no-preference point, the gate's bound, the search trial's number and the reproduction threshold of the design
+
+\paragraph{Daniel's split: with the diagrams the network does not copy its trained neighbour.} With diagrams, the
+zero-shot $gg\to t\bar tH$ lies closer to its own truth than to $u\bar u\to t\bar tH$'s: median shape error 0.40
+against 0.48, $C=0.62$ $[0.57, 0.67]$, no copy; so do $t\bar t\gamma$ (0.71 against 0.84, $C=0.42$) and $t\bar tg$
+(0.34 against 0.51, $C=0.26$). $t\bar tZ$ is the exception: 0.62 against its own truth and 0.28 against the
+neighbour's, $C=1.09$ $[0.98, 1.23]$, partial. Without the diagrams the prediction moves toward the neighbour:
+$t\bar tZ$ ($C=1.57$ $[1.44, 1.71]$, median 0.89 against 0.60) and $t\bar tg$ ($C=1.84$ $[1.68, 1.99]$) copy it, and on
+$t\bar tH$ the median favours the neighbour (1.06 against 0.87) while $C=0.94$ $[0.90, 0.98]$ says no copy: the two
+measures disagree there. With the coupling-order target no pair copies ($C$ from 0.25 on $t\bar tZ$ to 0.66 on
+$t\bar tH$). Near threshold the picture is different (fig.~\ref{fig:extrap_copy_kin_tth}): every model's
+$gg\to t\bar tH$, reweighted by prediction over truth, lies above the truth in the lowest bins of
+$\sqrt{\hat s}-\sum m_f$, on the side of the neighbour's truth, by up to a factor two; the bulk is not copied, the
+threshold leans toward the $q\bar q$ behaviour.
+% src: python3 analysis/extrap_explain/copy_test.py @e63d0b6c7
+% claim: pairs.DlessIn|dc_uux_ttxh_at_dc_gg_ttxh.med_shape_own=0.40
+% claim: pairs.DlessIn|dc_uux_ttxh_at_dc_gg_ttxh.med_shape_nb=0.48
+% claim: pairs.DlessIn|dc_uux_ttxh_at_dc_gg_ttxh.C=0.62
+% claim: pairs.DlessIn|dc_uux_ttxh_at_dc_gg_ttxh.C_95.0=0.57
+% claim: pairs.DlessIn|dc_uux_ttxh_at_dc_gg_ttxh.C_95.1=0.67
+% claim: pairs.DlessIn|dc_uux_ttxa_at_dc_gg_ttxa.med_shape_own=0.71
+% claim: pairs.DlessIn|dc_uux_ttxa_at_dc_gg_ttxa.med_shape_nb=0.84
+% claim: pairs.DlessIn|dc_uux_ttxa_at_dc_gg_ttxa.C=0.42
+% claim: pairs.DlessIn|dc_uux_gttx_at_dc_gg_gttx.med_shape_own=0.34
+% claim: pairs.DlessIn|dc_uux_gttx_at_dc_gg_gttx.med_shape_nb=0.51
+% claim: pairs.DlessIn|dc_uux_gttx_at_dc_gg_gttx.C=0.26
+% claim: pairs.DlessIn|dc_uux_ttxz_at_dc_gg_ttxz.med_shape_own=0.62
+% claim: pairs.DlessIn|dc_uux_ttxz_at_dc_gg_ttxz.med_shape_nb=0.28
+% claim: pairs.DlessIn|dc_uux_ttxz_at_dc_gg_ttxz.C=1.09
+% claim: pairs.DlessIn|dc_uux_ttxz_at_dc_gg_ttxz.C_95.0=0.98
+% claim: pairs.DlessIn|dc_uux_ttxz_at_dc_gg_ttxz.C_95.1=1.23
+% claim: pairs.DlessInNoDiag|dc_uux_ttxz_at_dc_gg_ttxz.C=1.57
+% claim: pairs.DlessInNoDiag|dc_uux_ttxz_at_dc_gg_ttxz.C_95.0=1.44
+% claim: pairs.DlessInNoDiag|dc_uux_ttxz_at_dc_gg_ttxz.C_95.1=1.71
+% claim: pairs.DlessInNoDiag|dc_uux_ttxz_at_dc_gg_ttxz.med_shape_own=0.89
+% claim: pairs.DlessInNoDiag|dc_uux_ttxz_at_dc_gg_ttxz.med_shape_nb=0.60
+% claim: pairs.DlessInNoDiag|dc_uux_gttx_at_dc_gg_gttx.C=1.84
+% claim: pairs.DlessInNoDiag|dc_uux_gttx_at_dc_gg_gttx.C_95.0=1.68
+% claim: pairs.DlessInNoDiag|dc_uux_gttx_at_dc_gg_gttx.C_95.1=1.99
+% claim: pairs.DlessInNoDiag|dc_uux_ttxh_at_dc_gg_ttxh.med_shape_own=1.06
+% claim: pairs.DlessInNoDiag|dc_uux_ttxh_at_dc_gg_ttxh.med_shape_nb=0.87
+% claim: pairs.DlessInNoDiag|dc_uux_ttxh_at_dc_gg_ttxh.C=0.94
+% claim: pairs.DlessInNoDiag|dc_uux_ttxh_at_dc_gg_ttxh.C_95.0=0.90
+% claim: pairs.DlessInNoDiag|dc_uux_ttxh_at_dc_gg_ttxh.C_95.1=0.98
+% claim: pairs.DlessInOrd|dc_uux_ttxz_at_dc_gg_ttxz.C=0.25
+% claim: pairs.DlessInOrd|dc_uux_ttxh_at_dc_gg_ttxh.C=0.66
+% allow: 2 because it is the exponent of the squared amplitude in the figure captions
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/copy_shape_errors.pdf}
+\caption{Each held-out process's zero-shot prediction against its own truth (filled) and against the trained
+neighbour's truth at the same events (open): the median of $|\log(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm
+true})-{\rm median}|$ over the first 2000 validation events, per pair (rows: final state, held-out initial state vs
+the neighbour's). Left, Daniel's split; right, catalog\_v4. A filled point left of its open twin: the prediction
+follows its own process. Ticks: the same model's error on the trained neighbour's own events, the floor of what it
+can tell apart. Colours are the models: with diagrams, without diagrams, with diagrams and the coupling-order
+target, the last trained without any top process; the best catalog model, particle-ID inputs, quantum-number inputs.
+One seed each.}\label{fig:extrap_copy_shapes}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/copy_shape_variance.pdf}
+\caption{As fig.~\ref{fig:extrap_copy_shapes} in the design's variance, $\mathrm{var}(\log|\mathcal M|^2_{\rm
+pred}-\log|\mathcal M|^2_{\rm true})$, whose ratio of filled over open is the copy index $C$.}\label{fig:extrap_copy_var}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.8\textwidth]{../analysis/extrap_explain/figs/copy_kin_dc_uux_ttxh_at_dc_gg_ttxh.pdf}
+\caption{$gg\to t\bar tH$ held out on Daniel's split, $u\bar u\to t\bar tH$ trained. Top: events reweighted by each
+model's prediction over the truth, true (black) and the neighbour's truth reweighted the same way (dashed), against
+$\sqrt{\hat s}-\sum m_f$ (left) and the top's polar angle in the partonic frame (right), with prediction over truth
+below. Bottom: the median of $|\log(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ per bin. 2000 validation
+events, one seed per model.}\label{fig:extrap_copy_kin_tth}
+\end{figure}
+
+\paragraph{Without its neighbour, and which process the network treats as closest.} The twin trained with no top
+process misses $gg\to t\bar tH$ by a median shape error of 2.48 (shape variance 15.8 against the truth's own 0.64);
+its $C$ is no copy, since it never saw $u\bar u\to t\bar tH$. The nearest training processes it finds at the last
+layer, by the centred cosine of the process-mean token, are $g\bar b\to\bar bW^+W^-$ and $gb\to bW^+W^-$ (0.82 and
+0.81), the top's decay products. With the top processes trained, the nearest to $gg\to t\bar tH$ is $gb\to tW^-H$
+(0.71, with diagrams), and $u\bar u\to t\bar tH$ ranks third with diagrams and with the order target, fifth without
+diagrams: the network files the held-out process beside gluon-initiated processes with a top and a boson before the
+one with its own final state.
+% src: python3 analysis/extrap_explain/copy_test.py @e63d0b6c7
+% claim: pairs.DlessInOrd_notop|dc_uux_ttxh_at_dc_gg_ttxh.med_shape_own=2.48
+% claim: pairs.DlessInOrd_notop|dc_uux_ttxh_at_dc_gg_ttxh.shape_own=15.8
+% claim: pairs.DlessInOrd_notop|dc_uux_ttxh_at_dc_gg_ttxh.var_t=0.64
+% claim: nearest.DlessInOrd_notop.dc_gg_ttxh.top5.0.1=0.82
+% claim: nearest.DlessInOrd_notop.dc_gg_ttxh.top5.1.1=0.81
+% claim: nearest.DlessIn.dc_gg_ttxh.top5.0.1=0.71
+% allow: 2 because it is the exponent of the squared amplitude in the figure captions
+
+\paragraph{catalog\_v4: $u\bar u\to W^+W^-$ is not copied.} The best catalog model predicts the held-out
+$u\bar u\to W^+W^-$ with a median shape error of 0.028 against its own truth and 3.3 against $d\bar d\to W^+W^-$'s
+(3.2 against $e^+e^-\to W^+W^-$'s), $C=1.3\times10^{-4}$: no copy. The neighbour's truth, reweighted onto these
+events, piles into the backward bin of the $W^+$ angle and the highest energies, where the prediction follows its own
+truth (fig.~\ref{fig:extrap_copy_kin_ww}). The particle-ID model (0.10 against 3.2) and the quantum-number model
+(0.26 against 3.0) say the same. In representation, $d\bar d\to W^+W^-$ is the nearest training process (cosine 0.993
+for the best model, 0.962 for particle IDs) but only the fourth for quantum numbers, which file it beside
+$u\bar u\to HW^+W^-$ (0.787): the process the network sits closest to is not one it copies.
+% src: python3 analysis/extrap_explain/copy_test.py @e63d0b6c7
+% claim: pairs.v4_trial1262|v4_ddx_wpwm_at_v4_uux_wpwm.med_shape_own=0.028
+% claim: pairs.v4_trial1262|v4_ddx_wpwm_at_v4_uux_wpwm.med_shape_nb=3.3
+% claim: pairs.v4_trial1262|v4_epem_wpwm_at_v4_uux_wpwm.med_shape_nb=3.2
+% claim: pairs.v4_trial1262|v4_ddx_wpwm_at_v4_uux_wpwm.C=1.3e-4
+% claim: pairs.v4_pid|v4_ddx_wpwm_at_v4_uux_wpwm.med_shape_own=0.10
+% claim: pairs.v4_pid|v4_ddx_wpwm_at_v4_uux_wpwm.med_shape_nb=3.2
+% claim: pairs.v4_qn|v4_ddx_wpwm_at_v4_uux_wpwm.med_shape_own=0.26
+% claim: pairs.v4_qn|v4_ddx_wpwm_at_v4_uux_wpwm.med_shape_nb=3.0
+% claim: nearest.v4_trial1262.v4_uux_wpwm.top5.0.1=0.993
+% claim: nearest.v4_pid.v4_uux_wpwm.top5.0.1=0.962
+% claim: nearest.v4_qn.v4_uux_wpwm.top5.0.1=0.787
+% allow: 2 because it is the exponent of the squared amplitude in the figure captions
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.8\textwidth]{../analysis/extrap_explain/figs/copy_kin_v4_ddx_wpwm_at_v4_uux_wpwm.pdf}
+\caption{$u\bar u\to W^+W^-$ held out in catalog\_v4, $d\bar d\to W^+W^-$ trained; panels as
+fig.~\ref{fig:extrap_copy_kin_tth}, the angle that of the $W^+$. Models trained on the shifted one-loop target, one seed
+each.}\label{fig:extrap_copy_kin_ww}
+\end{figure}
+
+\paragraph{What the test answers.} Of the design's outcomes, the result took no copy on every separable pair for the
+models trained with the top processes and given the diagrams (with or without the order target), except $t\bar tZ$
+with diagrams alone (partial), and a copy on $t\bar tZ$ and $t\bar tg$ without the diagrams; the diagrams change the
+verdict there, one seed each. The twin trained without any top process has no trained neighbour to copy, so its
+verdicts of a copy ($t\bar tZ$, $t\bar t\gamma$) are none. In catalog\_v4 none of the three
+models copies, whichever input embedding. So the network does not just mimic a close example in the bulk of the
+distributions, but near the $t\bar tH$ threshold it leans toward the trained $q\bar q$ shape, and without the diagrams
+it copies on two of four pairs. Open: the same read for extra legs, and the reverse direction ($u\bar u\to t\bar tH$
+held out, $gg\to t\bar tH$ trained), which needs training.
+
 \section{CC-IN2P3 upkeep as CPU jobs, off the login node}\label{sec:cc_login_jobs}
 CC-IN2P3's user support asked on 2026-11-24 that no non-interactive script run on its login nodes (D544). The
 supervisor's three upkeep commands there (the disk watch, the queue feeder, the prune) now run as one-CPU jobs on the
