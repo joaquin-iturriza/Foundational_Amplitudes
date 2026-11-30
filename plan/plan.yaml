@@ -65713,8 +65713,8 @@ entries:
       0.032 / 0.072): the tree parent''s function is a poor start for the V/B target and 86 steps at 0.1 of the parent''s
       lr do not move mu; not a code defect.'
   step_waits:
-    '5': merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) after the test's last runs are submitted (steps 2
-      and 6, held)
+    '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
+      ladder (step 2) and the A7 waves (steps 6, 7)'
     '2': FA-ccin2p3-02e8437a
     '6': FA-ccin2p3-c472cb16
     '7': FA-ccin2p3-f48e7f41
