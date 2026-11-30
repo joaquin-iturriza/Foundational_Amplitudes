@@ -20270,6 +20270,47 @@ with part (c)'s searched best trial added (triangles); y range extended below $1
 \label{fig:llmcmp_c_heldout}
 \end{figure}
 
+\paragraph{Part (c): a per-process level, and the level from the process alone (2026-11-30, D566, D652).}
+\label{par:llmcmp_level}
+On the 43 new processes most of part (c)'s error is the per-process level, the offset of the whole prediction
+(Joaquin, 2026-11-25: a level read from a process's events ``depends on how that data was sampled''; D566). Two
+ways to give the network the level were tried at part (c)'s searched HPs and seed, each with a same-seed retrain. With
+each process's mean of the target set by a small network on the process's Feynman diagrams plus a term read from 2000
+events of the held-out pool itself, the median over the 43 of each process's median $|\log(|\mathcal M|^2_{\rm
+pred}/|\mathcal M|^2_{\rm true})|$ falls from \textbf{0.659} (no process mean) to 0.456 and 0.369 (run and retrain;
+Suprio's LLM 0.620), and the median squared level error from 0.314 to 0.178 and 0.127; on the 96 relabels it rises from
+0.0050 to 0.0328 and 0.0339. Replacing the pool term by one from the process definition alone (its phase-space mean
+under the run card's cuts, corrected by a network on the process's descriptors and final-state kinematics fitted on the
+training processes, the last of four such attempts) loses the gain: 0.842 and 0.687 on the new 43, squared level error
+0.658 and 0.431, and 0.0748 and 0.0849 on the relabels (fig.~\ref{fig:llmcmp_level}). The design's outcome is NO, and
+by D652 (``try once more'') the process-alone level stops here; the level with the pool term is the one that helps,
+and it reads the held-out pool.
+% src: python3 analysis/llm_compare/level_file_read.py --tags c_best c_level c_level_retrain c_level_rk_p c_level_retrain_rk_p --out step34_level_read @a44c24051
+% claim: c_best.extrap.medabs_median=0.659
+% claim: c_level.extrap.medabs_median=0.456
+% claim: c_level_retrain.extrap.medabs_median=0.369
+% claim: llm_medabs_median.extrap=0.620
+% claim: c_best.extrap.bias2_median=0.314
+% claim: c_level.extrap.bias2_median=0.178
+% claim: c_level_retrain.extrap.bias2_median=0.127
+% claim: c_best.interp.medabs_median=0.0050
+% claim: c_level.interp.medabs_median=0.0328
+% claim: c_level_retrain.interp.medabs_median=0.0339
+% claim: c_level_rk_p.extrap.medabs_median=0.842
+% claim: c_level_retrain_rk_p.extrap.medabs_median=0.687
+% claim: c_level_rk_p.extrap.bias2_median=0.658
+% claim: c_level_retrain_rk_p.extrap.bias2_median=0.431
+% claim: c_level_rk_p.interp.medabs_median=0.0748
+% claim: c_level_retrain_rk_p.interp.medabs_median=0.0849
+% allow: 43 2000 96 2 because they are the set sizes, the pool events read and the exponent of the squared amplitude
+\begin{figure}[htbp]\centering
+\widerow{\includegraphics{../analysis/llm_compare/figs/step34_level_medabs_heldout_per_process.pdf}}
+\caption{Median $|\log(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ per held-out process in Suprio's
+held-out layout for part (c)'s searched run without a process mean, with the process mean from the diagrams and the
+held-out pool, and with the process mean from the process alone, each with its same-seed retrain, beside Suprio's LLM.}
+\label{fig:llmcmp_level}
+\end{figure}
+
 \section{Extrapolation: does the network copy a close trained process? (D632)}\label{sec:extrap-copy}
 
 \paragraph{The copy test (2026-11-29, D632).}\label{par:extrap_copy} The question (Joaquin, 2026-11-28): ``We want to see
@@ -20289,57 +20330,73 @@ holds 1. A pair is read only when its two truths differ in shape by more than th
 runs with diagrams, without them (the diagram encoder the only change), with diagrams and the coupling-order target,
 and that last run's twin trained without any top process; catalog\_v4's best model (trial 1262 of the long search) and
 its particle-ID and quantum-number pair (the input embedding the only change). One seed per model, so a difference
-between models is a single-seed reading. The CPU reads reproduce the stored GPU reads (the truths equal, the rms of the
+between models is a single-seed reading. The CPU reads reproduce the stored GPU reads for every model but the particle-ID one, which has none (the truths equal, the rms of the
 prediction difference below $10^{-3}$). The catalog\_v4 models learned, and are scored on, the shifted one-loop target
 $(c_0+\delta)\times$Born of the pools before their 2026-11-29 correction (\code{analysis/extrap\_explain/copy\_test.py},
 collect FA-ccin2p3-6c67b9f0).
 % allow: 2 2000 95 1 2.5 1262 10^{-3} because the exponent of the squared amplitude and they are the events read per process, the interval's level, C's no-preference point, the gate's bound, the search trial's number and the reproduction threshold of the design
 
-\paragraph{Daniel's split: with the diagrams the network does not copy its trained neighbour.} With diagrams, the
-zero-shot $gg\to t\bar tH$ lies closer to its own truth than to $u\bar u\to t\bar tH$'s: median shape error 0.40
-against 0.48, $C=0.62$ $[0.57, 0.67]$, no copy; so do $t\bar t\gamma$ (0.71 against 0.84, $C=0.42$) and $t\bar tg$
-(0.34 against 0.51, $C=0.26$). $t\bar tZ$ is the exception: 0.62 against its own truth and 0.28 against the
-neighbour's, $C=1.09$ $[0.98, 1.23]$, partial. Without the diagrams the prediction moves toward the neighbour:
-$t\bar tZ$ ($C=1.57$ $[1.44, 1.71]$, median 0.89 against 0.60) and $t\bar tg$ ($C=1.84$ $[1.68, 1.99]$) copy it, and on
-$t\bar tH$ the median favours the neighbour (1.06 against 0.87) while $C=0.94$ $[0.90, 0.98]$ says no copy: the two
-measures disagree there. With the coupling-order target no pair copies ($C$ from 0.25 on $t\bar tZ$ to 0.66 on
-$t\bar tH$). Near threshold the picture is different (fig.~\ref{fig:extrap_copy_kin_tth}): every model's
-$gg\to t\bar tH$, reweighted by prediction over truth, lies above the truth in the lowest bins of
-$\sqrt{\hat s}-\sum m_f$, on the side of the neighbour's truth, by up to a factor two; the bulk is not copied, the
-threshold leans toward the $q\bar q$ behaviour.
-% src: python3 analysis/extrap_explain/copy_test.py @e63d0b6c7
+\paragraph{Daniel's split: with the diagrams the network copies its trained neighbour on $t\bar tZ$ only.} In the
+median measure, $C_{\rm med}$ (the median shape error against $H$'s own truth over that against $N$'s, with its
+event-bootstrap 95\% interval; the same YES/partial/NO rule), with the variance index $C$ and the copy slope $b$ beside
+it. With diagrams, the zero-shot $gg\to t\bar tH$ lies closer to its own truth than to $u\bar u\to t\bar tH$'s:
+median shape error 0.40 against 0.48, $C_{\rm med}=0.83$ $[0.77, 0.88]$, no copy ($C=0.62$); so do $t\bar t\gamma$
+($C_{\rm med}=0.85$) and $t\bar tg$ ($0.66$). $t\bar tZ$ copies: 0.62 against its own truth and 0.28 against the
+neighbour's, $C_{\rm med}=2.19$ $[2.00, 2.40]$, the variance index only partial ($C=1.09$ $[0.98, 1.23]$, $b=0.52$).
+Without the diagrams $t\bar tZ$ copies in both measures ($C_{\rm med}=1.48$ $[1.31, 1.67]$, $C=1.57$, $b=0.64$) and the
+other three pairs are level in the median: $t\bar tH$ $1.21$ $[0.93, 1.59]$, $t\bar t\gamma$ $1.08$ $[0.99, 1.18]$,
+$t\bar tg$ $0.97$ $[0.90, 1.04]$. The variance index reads these three otherwise, no copy on $t\bar tH$ ($C=0.94$) and
+$t\bar t\gamma$ ($C=0.55$), a copy on $t\bar tg$ ($C=1.84$, $b=0.87$): the median and the variance disagree on how far
+the tails follow the neighbour. With the diagrams and the coupling-order target no pair copies: $t\bar tH$ level in the
+median ($C_{\rm med}=1.06$ $[0.97, 1.14]$), the other three no copy ($C_{\rm med}$ $0.81$ to $0.88$; $C$ from 0.25
+to 0.66). Near threshold (fig.~\ref{fig:extrap_copy_kin_tth}), every model's $gg\to t\bar tH$, reweighted by
+prediction over truth, lies above the truth in the lowest bins of $\sqrt{\hat s}-\sum m_f$, on the side of the
+neighbour's truth: the bulk is not copied, the threshold leans toward the $q\bar q$ behaviour. Where $t\bar tZ$ copies,
+the prediction follows the neighbour's angular shape (fig.~\ref{fig:extrap_copy_kin_ttz}).
+% src: python3 analysis/extrap_explain/copy_test.py @HEAD
 % claim: pairs.DlessIn|dc_uux_ttxh_at_dc_gg_ttxh.med_shape_own=0.40
 % claim: pairs.DlessIn|dc_uux_ttxh_at_dc_gg_ttxh.med_shape_nb=0.48
+% claim: pairs.DlessIn|dc_uux_ttxh_at_dc_gg_ttxh.C_med=0.83
+% claim: pairs.DlessIn|dc_uux_ttxh_at_dc_gg_ttxh.C_med_95.0=0.77
+% claim: pairs.DlessIn|dc_uux_ttxh_at_dc_gg_ttxh.C_med_95.1=0.88
 % claim: pairs.DlessIn|dc_uux_ttxh_at_dc_gg_ttxh.C=0.62
-% claim: pairs.DlessIn|dc_uux_ttxh_at_dc_gg_ttxh.C_95.0=0.57
-% claim: pairs.DlessIn|dc_uux_ttxh_at_dc_gg_ttxh.C_95.1=0.67
-% claim: pairs.DlessIn|dc_uux_ttxa_at_dc_gg_ttxa.med_shape_own=0.71
-% claim: pairs.DlessIn|dc_uux_ttxa_at_dc_gg_ttxa.med_shape_nb=0.84
-% claim: pairs.DlessIn|dc_uux_ttxa_at_dc_gg_ttxa.C=0.42
-% claim: pairs.DlessIn|dc_uux_gttx_at_dc_gg_gttx.med_shape_own=0.34
-% claim: pairs.DlessIn|dc_uux_gttx_at_dc_gg_gttx.med_shape_nb=0.51
-% claim: pairs.DlessIn|dc_uux_gttx_at_dc_gg_gttx.C=0.26
+% claim: pairs.DlessIn|dc_uux_ttxa_at_dc_gg_ttxa.C_med=0.85
+% claim: pairs.DlessIn|dc_uux_gttx_at_dc_gg_gttx.C_med=0.66
 % claim: pairs.DlessIn|dc_uux_ttxz_at_dc_gg_ttxz.med_shape_own=0.62
 % claim: pairs.DlessIn|dc_uux_ttxz_at_dc_gg_ttxz.med_shape_nb=0.28
+% claim: pairs.DlessIn|dc_uux_ttxz_at_dc_gg_ttxz.C_med=2.19
+% claim: pairs.DlessIn|dc_uux_ttxz_at_dc_gg_ttxz.C_med_95.0=2.00
+% claim: pairs.DlessIn|dc_uux_ttxz_at_dc_gg_ttxz.C_med_95.1=2.40
 % claim: pairs.DlessIn|dc_uux_ttxz_at_dc_gg_ttxz.C=1.09
 % claim: pairs.DlessIn|dc_uux_ttxz_at_dc_gg_ttxz.C_95.0=0.98
 % claim: pairs.DlessIn|dc_uux_ttxz_at_dc_gg_ttxz.C_95.1=1.23
+% claim: pairs.DlessIn|dc_uux_ttxz_at_dc_gg_ttxz.slope=0.52
+% claim: pairs.DlessInNoDiag|dc_uux_ttxz_at_dc_gg_ttxz.C_med=1.48
+% claim: pairs.DlessInNoDiag|dc_uux_ttxz_at_dc_gg_ttxz.C_med_95.0=1.31
+% claim: pairs.DlessInNoDiag|dc_uux_ttxz_at_dc_gg_ttxz.C_med_95.1=1.67
 % claim: pairs.DlessInNoDiag|dc_uux_ttxz_at_dc_gg_ttxz.C=1.57
-% claim: pairs.DlessInNoDiag|dc_uux_ttxz_at_dc_gg_ttxz.C_95.0=1.44
-% claim: pairs.DlessInNoDiag|dc_uux_ttxz_at_dc_gg_ttxz.C_95.1=1.71
-% claim: pairs.DlessInNoDiag|dc_uux_ttxz_at_dc_gg_ttxz.med_shape_own=0.89
-% claim: pairs.DlessInNoDiag|dc_uux_ttxz_at_dc_gg_ttxz.med_shape_nb=0.60
-% claim: pairs.DlessInNoDiag|dc_uux_gttx_at_dc_gg_gttx.C=1.84
-% claim: pairs.DlessInNoDiag|dc_uux_gttx_at_dc_gg_gttx.C_95.0=1.68
-% claim: pairs.DlessInNoDiag|dc_uux_gttx_at_dc_gg_gttx.C_95.1=1.99
-% claim: pairs.DlessInNoDiag|dc_uux_ttxh_at_dc_gg_ttxh.med_shape_own=1.06
-% claim: pairs.DlessInNoDiag|dc_uux_ttxh_at_dc_gg_ttxh.med_shape_nb=0.87
+% claim: pairs.DlessInNoDiag|dc_uux_ttxz_at_dc_gg_ttxz.slope=0.64
+% claim: pairs.DlessInNoDiag|dc_uux_ttxh_at_dc_gg_ttxh.C_med=1.21
+% claim: pairs.DlessInNoDiag|dc_uux_ttxh_at_dc_gg_ttxh.C_med_95.0=0.93
+% claim: pairs.DlessInNoDiag|dc_uux_ttxh_at_dc_gg_ttxh.C_med_95.1=1.59
+% claim: pairs.DlessInNoDiag|dc_uux_ttxa_at_dc_gg_ttxa.C_med=1.08
+% claim: pairs.DlessInNoDiag|dc_uux_ttxa_at_dc_gg_ttxa.C_med_95.0=0.99
+% claim: pairs.DlessInNoDiag|dc_uux_ttxa_at_dc_gg_ttxa.C_med_95.1=1.18
+% claim: pairs.DlessInNoDiag|dc_uux_gttx_at_dc_gg_gttx.C_med=0.97
+% claim: pairs.DlessInNoDiag|dc_uux_gttx_at_dc_gg_gttx.C_med_95.0=0.90
+% claim: pairs.DlessInNoDiag|dc_uux_gttx_at_dc_gg_gttx.C_med_95.1=1.04
 % claim: pairs.DlessInNoDiag|dc_uux_ttxh_at_dc_gg_ttxh.C=0.94
-% claim: pairs.DlessInNoDiag|dc_uux_ttxh_at_dc_gg_ttxh.C_95.0=0.90
-% claim: pairs.DlessInNoDiag|dc_uux_ttxh_at_dc_gg_ttxh.C_95.1=0.98
+% claim: pairs.DlessInNoDiag|dc_uux_ttxa_at_dc_gg_ttxa.C=0.55
+% claim: pairs.DlessInNoDiag|dc_uux_gttx_at_dc_gg_gttx.C=1.84
+% claim: pairs.DlessInNoDiag|dc_uux_gttx_at_dc_gg_gttx.slope=0.87
+% claim: pairs.DlessInOrd|dc_uux_ttxh_at_dc_gg_ttxh.C_med=1.06
+% claim: pairs.DlessInOrd|dc_uux_ttxh_at_dc_gg_ttxh.C_med_95.0=0.97
+% claim: pairs.DlessInOrd|dc_uux_ttxh_at_dc_gg_ttxh.C_med_95.1=1.14
+% claim: pairs.DlessInOrd|dc_uux_ttxz_at_dc_gg_ttxz.C_med=0.81
+% claim: pairs.DlessInOrd|dc_uux_ttxa_at_dc_gg_ttxa.C_med=0.88
 % claim: pairs.DlessInOrd|dc_uux_ttxz_at_dc_gg_ttxz.C=0.25
 % claim: pairs.DlessInOrd|dc_uux_ttxh_at_dc_gg_ttxh.C=0.66
-% allow: 2 because it is the exponent of the squared amplitude in the figure captions
+% allow: 95 because it is the interval's level
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/copy_shape_errors.pdf}
 \caption{Each held-out process's zero-shot prediction against its own truth (filled) and against the trained
@@ -20363,6 +20420,11 @@ model's prediction over the truth, true (black) and the neighbour's truth reweig
 $\sqrt{\hat s}-\sum m_f$ (left) and the top's polar angle in the partonic frame (right), with prediction over truth
 below. Bottom: the median of $|\log(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ per bin. 2000 validation
 events, one seed per model.}\label{fig:extrap_copy_kin_tth}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.8\textwidth]{../analysis/extrap_explain/figs/copy_kin_dc_uux_ttxz_at_dc_gg_ttxz.pdf}
+\caption{$gg\to t\bar tZ$ held out on Daniel's split, $u\bar u\to t\bar tZ$ trained; panels as
+fig.~\ref{fig:extrap_copy_kin_tth}. 2000 validation events, one seed per model.}\label{fig:extrap_copy_kin_ttz}
 \end{figure}
 
 \paragraph{Without its neighbour, and which process the network treats as closest.} The twin trained with no top
@@ -20410,15 +20472,17 @@ fig.~\ref{fig:extrap_copy_kin_tth}, the angle that of the $W^+$. Models trained 
 each.}\label{fig:extrap_copy_kin_ww}
 \end{figure}
 
-\paragraph{What the test answers.} Of the design's outcomes, the result took no copy on every separable pair for the
-models trained with the top processes and given the diagrams (with or without the order target), except $t\bar tZ$
-with diagrams alone (partial), and a copy on $t\bar tZ$ and $t\bar tg$ without the diagrams; the diagrams change the
-verdict there, one seed each. The twin trained without any top process has no trained neighbour to copy, so its
-copy verdicts on $t\bar tZ$ and $t\bar t\gamma$ are void. In catalog\_v4 none of the three
-models copies, whichever input embedding. So the network does not just mimic a close example in the bulk of the
-distributions, but near the $t\bar tH$ threshold it leans toward the trained $q\bar q$ shape, and without the diagrams
-it copies on two of four pairs. Open: the same read for extra legs, and the reverse direction ($u\bar u\to t\bar tH$
-held out, $gg\to t\bar tH$ trained), which needs training.
+\paragraph{What the test answers.} Of the design's outcomes, in the median measure: with the diagrams the network
+copies its trained neighbour on one pair of four ($t\bar tZ$), and with the coupling-order target added on none
+($t\bar tH$ level); without the diagrams it copies on $t\bar tZ$ and is level on the other three. The variance index,
+the design's verdict, agrees on $t\bar tZ$ without diagrams and on every no-copy pair with diagrams, and differs on the
+level pairs (see above). The twin trained without any top process has no trained neighbour to copy, so its copy
+verdicts are void ($t\bar tH$ and $t\bar tg$ not separable in the median). In catalog\_v4 none of the three models copies, whichever input
+embedding. One seed each. So the network does not just mimic a close example: it does on one final state
+($t\bar tZ$), near the $t\bar tH$ threshold it leans toward the trained $q\bar q$ shape, and taking the diagrams away
+moves the prediction toward the neighbour on the three pairs it does not copy with them ($t\bar tZ$ copies either
+way). Open: the same read for extra legs, and the
+reverse direction ($u\bar u\to t\bar tH$ held out, $gg\to t\bar tH$ trained), which needs training.
 
 \section{CC-IN2P3 upkeep as CPU jobs, off the login node}\label{sec:cc_login_jobs}
 CC-IN2P3's user support asked on 2026-11-24 that no non-interactive script run on its login nodes (D544). The
