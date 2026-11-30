@@ -169,7 +169,7 @@ def plot():
         ax.plot(r["dskew"], r["resid"], ls="none", marker=pm[r["ds"]], ms=5, color=col[r["t"]])
     ax.axhline(0, color=ps.C.grey, lw=0.6); ax.axvline(0, color=ps.C.grey, lw=0.6)
     ax.set_xlabel(r"$|$skew$|$ of the target $-$" "\n" r"$|$skew$|$ with no preprocessing")
-    ax.set_ylabel("ln(error ratio) left\nafter the width fit")
+    ax.set_ylabel(r"$\ln(\epsilon/\epsilon_{\rm none})$ left" "\n" "after the width fit")
     ps.legend(ax, "lower left", handles=[Line2D([], [], color="0.3", ls="none", marker=pm[k], label=DSN[k])
                                          for k in DSN], fontsize=ps.LEGEND_MIN_PT)
     arm_t = {v: k for k, v in ARM.items()}
