@@ -66592,7 +66592,6 @@ entries:
     '6': 'site pick capacity for the cat_a7 parent: at 14:10 UTC 128G/4cpu fits nowhere now (CC has 76 GPUs that could hold
       it) and submit is refused; the A7 catalogue smoke passed (V3_SHORT_DONE, MaxRSS 84 GiB, 2h48); resubmit at the next
       wake (step 7''s runs, ~0.4 h) with SUBEPOCH_OK=1, --mem 128G, --time 06:00:00 (target 4.7 h recorded)'
-    '8': FA-ccin2p3-6ef51e91 FA-ccin2p3-bb10d353 FA-ccin2p3-d1773419
     '9': worker aec03f3dd2b79a1a6 reverting the two legend labels and fixing the send_check slash rule
   handoff:
     state: '2026-11-30 ~15:00 CET. Step 9 done: verdict_figs.py one panel per read in the standard box @0db63cbbb (9 figures;
