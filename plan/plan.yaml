@@ -71339,3 +71339,42 @@ entries:
       listed.'
     sources: edge 15% <- sweep/aggregate_hpo_optima.py EDGE_FRAC; outlier 2 s <- measured residual spread of the fit; matching
       on loss <- val_loss_no_reg not comparable across losses (fa-canonical-setup target levers)
+    fix_at: '2026-11-30T14:46:40+00:00'
+    fix: '1) Measure (check 2): the trend fit log10 lr* = a + b log10 t + c log10 D is the form docs/results.tex sec:lrlaw
+      rejects: lr*(t) is an inverted U peaking at t*~3e3 (slopes +0.43..0.51 below, -0.55..-0.58 above) and lr*(D) saturates
+      (x2.2 from D=700 to 70k, most by 2k). A linear fit through that inflates the residual spread s, so the 2 s outlier test
+      misses process outliers. Fix: fit the sec:lrlaw form (broken power law in t times saturating D), or bin in (t, D) cells
+      and call a process an outlier against its cell''s spread; show on the existing data that the chosen form leaves residuals
+      without structure in t. 2) Setups pooled (checks 1, 9, 10): inventory.json has loss None for 914 of 969 searches, so
+      matching on loss cannot be done, and the fit mixes MSE with HETEROSC (default from 2026-10-31, D226), AdamW with Muon
+      (D155/D158), cosine with WSD (D423), old with the current target and inputs, and pre-2026-10-10 random searches with
+      guided ones. Fix: resolve loss (and target era) by date the way collect.py already resolves scheduler, fit each setup
+      era on its own, and state how many searches the current setup (HETEROSC, MuonAdamW, WSD, current target) has per setting:
+      today 48 Muon searches, 0 labelled pretraining (20 have setting None), 25 not at the lr edge. Say what the current defaults
+      rest on if that is too few. Also say plainly whether the 686 objective-only records (the whole 2026-09 harvest, whose
+      objective was val_loss_no_reg) are in or out of the fit; the design reads as out. 3) Only lr is measured (check 6):
+      the question names batch, warm-up, L2 lambda, EMA and Muon weight decay; the measure and the outcome give a rule only
+      for lr. Fix: for each other HP, say what is read (best value against D and t per setting, its spread, or that it is
+      flat) and what default comes out. Batch is not searched beside lr (D426), so its row comes from the batch protocol (critical_batch,
+      D560/D649) and the zng_uq_benchmark batch result (D514), named as such. 4) Optimizer and scheduler comparison (checks
+      1, 7): Joaquin asked to compare schedulers and optimizers, and the matched sweep cells hardly exist. inventory.json
+      has 2 optimizer-matched cells (both setting None, kit_A_uq_zgggg) and 14 scheduler-matched cells where the AdamW side''s
+      scheduler is inferred from the date. He asked for all runs, not only searches. Fix: build the comparison from the dedicated
+      runs we have: the Muon-vs-AdamW short pretraining, its zero-shot reads and small-D fine-tunes (results.tex par:v3_muon,
+      muon_test D144/D146), the 68k-step Muon/AdamW pair (optimizations_recap, D454), muon_hp (D159), the WSD against cosine
+      reads (par:v4_warm_start_fixes, the basis of D423), and the zng_uq_benchmark protocol test (Adam with plateau decay
+      against MuonAdamW with WSD, D498). Sweep cells are added where they really match. 5) Prior (check 5) omits the runs
+      in 4 and the earlier consistency checks of HPs across cells: D75/D82 (het sweeps on a few Delta cells, then shared HPs),
+      D91/D94 (stage-1/2 het fine-tune optima per cell, results.tex around lines 12260 and 12427), D421 (good HPs behave like
+      the first ones), D478 (similar runs have the same optimal HPs). Each needs its result named. Terms searched: muon, MuonAdamW,
+      WSD, scheduler, optimizer, lr_scale, EMA, warm, batch, HPO, sweep, default, hyperpar, in docs/results.tex and site decisions.
+      6) Spread and threshold (checks 3, 4): ''a winner per matched comparison'' is a ratio with no bar. Fix: take the seed-to-seed
+      spread of val_loss_no_reg (and of the median |log(|M|^2_pred/|M|^2_true)|, the reporting metric, D613/D614/D636) from
+      the seed pairs we have, e.g. par:v3_muon seed 43 over 42, and call a win only above it. Do the same for the spread of
+      a single search''s best lr (the best of ~8 trials) before a process is named an outlier. Put each source in sources.
+      7) Readout not shown (check 15): no site scan has produced data. scan_ccin2p3.txt is a traceback (exit 1, site_scan.py
+      line 142, the pre-safe_scan code), scan_jeanzay.txt says site_scan.py is missing (checkout not synced), lxplus has not
+      run, and inventory.json holds 0 scan records (686 harvest, 283 drive). Fix: sync the checkouts, rerun, and show one
+      site''s HPSCAN_END read by collect.py before the figures are designed on it. Checks that hold: CPU-only and read-only
+      is the smallest way to answer him (check 0); no GPU, sweep, generation or disk load (checks 12-14, 17, 18); the site
+      scans are independent and wait on nothing (check 19).'
