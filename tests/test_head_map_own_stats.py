@@ -143,11 +143,50 @@ def test_asym_factor_step0_is_parent_zero_shot():
     torch.testing.assert_close(y(r.model, r.model, MO), yo, rtol=0, atol=0)
 
 
+def test_emission_log_factor_centred_on_own_data():
+    """input_asym_regular_target=emission under target_stats=own: the fine-tune keeps its own train mean of log F
+    (asym_logF0, experiment.init_model's fill) instead of the parent's, so an unseen multiplicity's terms are not lifted
+    past the coefficients' cap (preproc_settle 2026-11-30T04:30); a run rebuilt on its own stats keeps its checkpoint's."""
+    def emis(sd, f0):
+        from models.lloca import LLOCAMuPTransformer
+        from particle_ids import GLOBAL_PROPERTY_MATRIX as G
+        from wrappers import AmplitudeLLoCaWrapper
+        net = LLOCAMuPTransformer(num_scalars=16, hidden_channels_mlp=16, num_layers_mlp=2, in_channels=20,
+                                  attn_reps="8x0n+2x1n", out_channels=1, num_blocks=2, num_heads=2, loss="HETEROSC",
+                                  extra_main=1)
+        w = AmplitudeLLoCaWrapper(net, token_size=0, d_particle_hidden=16, input_asym_factor=True,
+                                  input_asym_regular_target="emission")
+        w.setup_particle_features(use_pids=False, property_matrix=G)
+        w.asym_sd.fill_(sd)
+        w.asym_out.copy_(torch.tensor([0.0, sd], dtype=torch.float64))
+        w.asym_logF0.fill_(f0)
+        return w.double().eval()
+
+    def load(model, mean, std, src):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "models"))
+            json.dump({"prepd_mean": [mean], "prepd_std": [std]}, open(os.path.join(tmp, "data_stats.json"), "w"))
+            OmegaConf.save(OmegaConf.create({"training": {"loss": "HETEROSC"}}), os.path.join(tmp, "config.yaml"))
+            pt = os.path.join(tmp, "models", "m.pt.gz")
+            with gzip.open(pt, "wb") as f:
+                torch.save({"model": src.state_dict()}, f)
+            s = _Stub()
+            s.model = model
+            s._load_pretrained_weights(pt)
+        return s.model
+
+    torch.manual_seed(1)
+    parent = emis(SP, 7.827)
+    ft = load(emis(SO, 20.4), MP, SP, parent)
+    assert float(ft.asym_logF0) == 20.4 and float(parent.asym_logF0) == 7.827
+    rebuilt = load(emis(SO, 3.0), MO, SO, ft)          # own stats: nothing mapped, the checkpoint's centre
+    assert float(rebuilt.asym_logF0) == 20.4
 
 
 if __name__ == "__main__":
     test_step0_is_parent_zero_shot()
     test_no_map_when_parent_predicts_another_quantity()
+    test_emission_log_factor_centred_on_own_data()
     test_asym_factor_step0_is_parent_zero_shot()
     print("ok")
 

@@ -1681,6 +1681,13 @@ class BaseExperiment:
             ps = float(state_dict[ks]) if math.isnan(ps) else ps
             assert abs(ps / float(psd[0]) - 1) < 1e-6, f"parent's asym output std {ps} != its target std {psd[0]}"
             state_dict[ko] = torch.tensor([sh + float(pm[0]) - float(om[0]), float(osd[0])], dtype=torch.float64)
+            kf = ks[:-len("asym_sd")] + "asym_logF0"
+            if kf in state_dict:
+                # regular target emission: log F centred on this run's train mean (experiment.init_model's fill), as the
+                # target's mean and std are; the parent's centre lifts every term of an unseen multiplicity by the
+                # difference (Z+4g from n<=3: 12.6 nats), past the coefficients' cap _ASYM_BOUND x asym_sd (10.2), and
+                # the level could never be learned (preproc_settle finding 2026-11-30T04:30)
+                state_dict[kf] = self.model.asym_logF0.detach().clone().to(state_dict[kf].dtype)
         else:
             W[0], b[0] = a * W[0], a * b[0] + c   # row 0 is mu in every role layout (mu[, sign][, sigma])
         pcfg_f = os.path.join(pdir, "config.yaml")
