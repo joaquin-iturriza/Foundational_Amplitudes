@@ -59221,7 +59221,7 @@ entries:
       - 'design FIX again: record a dead end with plan dead-end --next'
   owner:
     agent: ad423f50096b8581f
-    state: working
+    state: closed
     since: '2026-11-30T23:26:00+00:00'
     state_at: '2026-11-30T23:45:57.569000+00:00'
     context: 264933
@@ -67181,33 +67181,25 @@ entries:
     '17': 'detach tstat_collect: 40 CC CPU parts of target_stats.py collect'
     '18': a fresh owner (the previous one closed near its context limit after recording the design FIX)
   handoff:
-    state: '2026-12-01 ~00:30. Step 10: cat_a2 FA-ccin2p3-a8d87e54 ended clean; zero-shot scored (data/score_zs_pre_a2.json,
-      d627f5114); 6 follow-ups running on CC (pre_catft_A2 FA-ccin2p3-b62539f5/fc0b09cd; pre_h5ft/h5scr_a2_d1000/_d10000 FA-ccin2p3-4934c24c/d19efe98/b76ed2a0/96dd8293),
-      steps 10 and 15 wait on them: on their end read kit_zoom strata + kit_curves raw (-> kit_curves_raw_catft_a2_read.json),
-      score.py ft h5_a2, wire A2 files into read.py/effect_figs.py/colourless_read.py, re-read read.json, redraw verdict_figs.
-      Step 16 first part done: merged-target distributions (target_hists.py plot-merge @2097b11cc, figs merge_<process> x7,
-      data/merge_summary.json, captions scratchpad cap_merge_*.txt, check_caption OK), sent to Joaquin by the main session;
-      the rest of step 16 (the arm) still only on Joaquin''s go. Step 17 statistics check: target_stats.py @d627f5114 (repo
-      review PASS), 40 one-CPU CC parts submitted by detach tstat_collect, whose loop re-reads each part into scratchpad tstat_<i>.out;
-      on its DONE event: python3 analysis/preproc_settle/target_stats.py read <those 40 files> -> data/target_stats.json,
-      then .venv-driver/bin/python analysis/preproc_settle/target_stats.py fig -> figs target_stats_global/_predict + data/target_stats_summary.json;
-      look at the figures, captions, check_caption, one sentence each answering Joaquin''s question (do mu and sigma become
-      more predictable after removing the factors; is a global or per-process standardization workable after R). The new D672
-      step is for a fresh owner. Repo-reviewer watermark at 20eb225bb; my later commits (d627f5114 and after) re-enter its
-      next backlog.'
-    decisions: 'Joaquin''s: D662/D663 names, D648, D672 (new step). Mine: merge c_p = least squares of Mt against c sum D
-      (reviewer''s ask; pulled by the largest events: half its weight on 23 of 20000 events for u ubar g), with unit coefficients
-      drawn beside; final-state dipoles only, as the catalogue runs; the merge processes are one per learned_power category
-      with a Maitre term (v4_epem_ghttx__mt300, v4_bg_bgg, v4_bbx_ccxg, v4_gg_ggg) plus KIT u ubar g, u ubar g g and e+e-
-      b bbar g; target_stats reads every set plus the hd_ MadEvent pools and cross-fits by class over all of them (reviewer
-      finding 1: training-only run-card features were constant); |mu_p - pooled mean|/sigma_p median and q90 replaces the
-      1-sigma fraction (unsourced threshold).'
-    ruled_out: a constant c_p from the deepest 5% of events (unsourced, replaced)
-    running: FA-ccin2p3-b62539f5 fc0b09cd 4934c24c d19efe98 b76ed2a0 96dd8293 (step 10); detach tstat_collect (step 17); pre_zng3hpo_A7
-      search (step 11, earlier owner)
-    files: analysis/preproc_settle/{target_stats.py,target_hists.py,learned_power_plot.py,launch.py,score.py,read.py,effect_figs.py,verdict_figs.py},
-      data/{score_zs_pre_a2.json,merge_summary.json,target_hists.npz}
-    written: '2026-11-30T23:23:37+00:00'
+    state: '2026-12-01 ~02:30. Step 10 done and dropped (789d5531a, e2094dd2a): A2 (R as in eq. 3) catalogue follow-ups read
+      and wired into read.py, effect_figs.py, colourless_read.py, verdict_figs.py; read.json re-read (only A2 rows added,
+      no other verdict changed); verdict/effect/colourless figures redrawn, captions scratchpad capa2_*.txt (check_caption
+      OK). Step 15 dropped (effect figure set complete with A2). Step 18 (a) done: L-GATr slim layout 2.0 = upstream lgatr
+      main''s slim net, merged f9329fc80 (repo review PASS), reproduction paths pinned to 1.4.4 (314788a94, 23fc5226e). Step
+      18 (b): design recorded, design reviewer FIX (5 points, on the step text); revision not started; first needs tools/zng_uq.py
+      convert with Suprio''s new split.'
+    decisions: 'Joaquin''s: D672 (latest slim, Muon, search or existing close HPs), D663 names, D645 one seed, D633 8 trials.
+      Mine (re-justify): latest = upstream main''s slim (2.0.0 layers), not the unmerged lightcone/fp16 PR 22 nor the separate
+      pseudoscalar net of slim-pseudo; code default layout 1.4.4 so saved configs rebuild as run, config/model default 2.0;
+      D672(b) keeps Suprio''s batch 1024 and 2e5 steps (16384 at 2e5 = 3300 epochs; matching epochs at 16384 = the tp_zng_hpo
+      setting that lost to his protocol); one search per model on Z+4g with HPs carried to n=1..3 and MSE; outcome per (n,
+      loss) cell at bar 1.51, YES if LLoCa better somewhere and worse nowhere.'
+    ruled_out: 'tp_zng_hpo HPs as close HPs for batch 1024 x 2e5 steps (D498 arm (a): unstable at that lr)'
+    running: none of mine (step 11 pre_zng3hpo_A7 search and step 17 tstat_collect detach from earlier owners)
+    files: models/lgatr_slim_mup.py, config/model/lgatr_slim.yaml, base_experiment.py (_check_slim_layout), tests/test_slim_heterosc.py,
+      tests/test_mup_coord_check_gatr.py, analysis/preproc_settle/{read.py,effect_figs.py,verdict_figs.py,colourless_read.py},
+      data/{read.json,score_ft_h5_a2.json,kit_curves_raw_catft_a2*.json,score_ft_cat_parents.json}, backups/suprio_target/zng_protocol_2026-12-01.txt
+    written: '2026-11-30T23:49:57+00:00'
   targets:
   - batch: smokes
     wall_h: 1.0
