@@ -20344,10 +20344,10 @@ median shape error 0.40 against 0.48, $C_{\rm med}=0.83$ $[0.77, 0.88]$, no copy
 ($C_{\rm med}=0.85$) and $t\bar tg$ ($0.66$). $t\bar tZ$ copies: 0.62 against its own truth and 0.28 against the
 neighbour's, $C_{\rm med}=2.19$ $[2.00, 2.40]$, the variance index only partial ($C=1.09$ $[0.98, 1.23]$, $b=0.52$).
 Without the diagrams $t\bar tZ$ copies in both measures ($C_{\rm med}=1.48$ $[1.31, 1.67]$, $C=1.57$, $b=0.64$) and the
-other three pairs are level in the median: $t\bar tH$ $1.21$ $[0.93, 1.59]$, $t\bar t\gamma$ $1.08$ $[0.99, 1.18]$,
+other three pairs are partial in the median (the interval holds 1): $t\bar tH$ $1.21$ $[0.93, 1.59]$, $t\bar t\gamma$ $1.08$ $[0.99, 1.18]$,
 $t\bar tg$ $0.97$ $[0.90, 1.04]$. The variance index reads these three otherwise, no copy on $t\bar tH$ ($C=0.94$) and
 $t\bar t\gamma$ ($C=0.55$), a copy on $t\bar tg$ ($C=1.84$, $b=0.87$): the median and the variance disagree on how far
-the tails follow the neighbour. With the diagrams and the coupling-order target no pair copies: $t\bar tH$ level in the
+the tails follow the neighbour. With the diagrams and the coupling-order target no pair copies: $t\bar tH$ partial in the
 median ($C_{\rm med}=1.06$ $[0.97, 1.14]$), the other three no copy ($C_{\rm med}$ $0.81$ to $0.88$; $C$ from 0.25
 to 0.66). Near threshold (fig.~\ref{fig:extrap_copy_kin_tth}), every model's $gg\to t\bar tH$, reweighted by
 prediction over truth, lies above the truth in the lowest bins of $\sqrt{\hat s}-\sum m_f$, on the side of the
@@ -20396,7 +20396,7 @@ the prediction follows the neighbour's angular shape (fig.~\ref{fig:extrap_copy_
 % claim: pairs.DlessInOrd|dc_uux_ttxa_at_dc_gg_ttxa.C_med=0.88
 % claim: pairs.DlessInOrd|dc_uux_ttxz_at_dc_gg_ttxz.C=0.25
 % claim: pairs.DlessInOrd|dc_uux_ttxh_at_dc_gg_ttxh.C=0.66
-% allow: 95 because it is the interval's level
+% allow: 95 1 because they are the interval's level and the copy index's no-preference point
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/copy_shape_errors.pdf}
 \caption{Each held-out process's zero-shot prediction against its own truth (filled) and against the trained
@@ -20474,9 +20474,9 @@ each.}\label{fig:extrap_copy_kin_ww}
 
 \paragraph{What the test answers.} Of the design's outcomes, in the median measure: with the diagrams the network
 copies its trained neighbour on one pair of four ($t\bar tZ$), and with the coupling-order target added on none
-($t\bar tH$ level); without the diagrams it copies on $t\bar tZ$ and is level on the other three. The variance index,
+($t\bar tH$ partial); without the diagrams it copies on $t\bar tZ$ and is partial on the other three. The variance index,
 the design's verdict, agrees on $t\bar tZ$ without diagrams and on every no-copy pair with diagrams, and differs on the
-level pairs (see above). The twin trained without any top process has no trained neighbour to copy, so its copy
+partial pairs (see above). The twin trained without any top process has no trained neighbour to copy, so its copy
 verdicts are void ($t\bar tH$ and $t\bar tg$ not separable in the median). In catalog\_v4 none of the three models copies, whichever input
 embedding. One seed each. So the network does not just mimic a close example: it does on one final state
 ($t\bar tZ$), near the $t\bar tH$ threshold it leans toward the trained $q\bar q$ shape, and taking the diagrams away
