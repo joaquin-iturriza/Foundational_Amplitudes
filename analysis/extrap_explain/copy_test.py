@@ -129,9 +129,12 @@ def main():
                             else "NO" if r["C_95"][1] < 1 else "partial")
             res["pairs"][f"{arm}|{n}_at_{h}"] = r
     res["contrasts"] = contrasts(res)
+    # each held-out process's nearest training processes at the last layer (centred cosine of process-mean tokens)
+    res["nearest"] = {a: {k.split("|", 1)[1]: v[-1] for k, v in js[a]["nearest"].items()
+                          if k.startswith("own|") and k.split("|", 1)[1] in {h for h, _ in PAIRS}} for a in ARM_NAMES if a in js}
     json.dump(res, open(os.path.join(DATA, "copy_test.json"), "w"), indent=1)
     figures(res, g)
-    print("COPY_TEST " + json.dumps(res))
+    print(json.dumps(res))   # bare last line: tools/verify_claims.py reads it
 
 
 COL = {"DlessIn": "C0", "DlessInNoDiag": "C1", "DlessInOrd": "C2", "DlessInOrd_notop": "C3", "v4_trial1262": "C4", "v4_pid": "C5", "v4_qn": "C7"}   # set to ps.C.yellow below (C0..C6 are taken; black is the truth)
