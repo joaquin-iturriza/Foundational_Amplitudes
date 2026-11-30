@@ -63358,24 +63358,8 @@ entries:
   step_waits:
     '3': 'the same reads as step 1: detached pre_collect1, pre_curves2, zs_l3s44b and the 8 fine-tunes FA-ccin2p3-b39ebf75
       FA-ccin2p3-efdb9da9'
-    '5': FA-ccin2p3-011cdcf2 FA-ccin2p3-0d640111 FA-ccin2p3-0e78cb20 FA-ccin2p3-117fabdd FA-ccin2p3-165e0bce FA-ccin2p3-182c1f18
-      FA-ccin2p3-18b9967d FA-ccin2p3-22283ed7 FA-ccin2p3-2570ebde FA-ccin2p3-2741bfe9 FA-ccin2p3-28d9f0e6 FA-ccin2p3-2ec2c2ad
-      FA-ccin2p3-2f76ed9d FA-ccin2p3-2fc809e9 FA-ccin2p3-35cc0a61 FA-ccin2p3-3b172be4 FA-ccin2p3-3b1c5741 FA-ccin2p3-3bb9dc5e
-      FA-ccin2p3-420b3637 FA-ccin2p3-44be620b FA-ccin2p3-471da29b FA-ccin2p3-58cbe254 FA-ccin2p3-5f6b550c FA-ccin2p3-64794914
-      FA-ccin2p3-659ce340 FA-ccin2p3-6ef086ff FA-ccin2p3-7132af90 FA-ccin2p3-74672ad7 FA-ccin2p3-7d981d71 FA-ccin2p3-81a64dc5
-      FA-ccin2p3-84891aa0 FA-ccin2p3-87a3617e FA-ccin2p3-87f754e5 FA-ccin2p3-8cfb4921 FA-ccin2p3-9048b4aa FA-ccin2p3-912befe5
-      FA-ccin2p3-94888b69 FA-ccin2p3-94c30997 FA-ccin2p3-969ef1fa FA-ccin2p3-98269f48 FA-ccin2p3-997c7cb6 FA-ccin2p3-a53f7e7c
-      FA-ccin2p3-a837b050 FA-ccin2p3-a8aeea4e FA-ccin2p3-aacc33e0 FA-ccin2p3-b8786f0f FA-ccin2p3-bafd1196 FA-ccin2p3-bedbc491
-      FA-ccin2p3-c1b33c1d FA-ccin2p3-c247c5d4 FA-ccin2p3-c703831c FA-ccin2p3-c705c859 FA-ccin2p3-caddedde FA-ccin2p3-cc6dd0ca
-      FA-ccin2p3-cdbc1221 FA-ccin2p3-ce460ad6 FA-ccin2p3-d28e7148 FA-ccin2p3-d4e79a8d FA-ccin2p3-d86ea11e FA-ccin2p3-d967170e
-      FA-ccin2p3-deec50d4 FA-ccin2p3-dfd16957 FA-ccin2p3-e6110ee5 FA-ccin2p3-ecef9dbc FA-ccin2p3-f5877eb6 FA-ccin2p3-f7b125c8
-      FA-ccin2p3-fc1fdb8c FA-lxplus-10194394 FA-lxplus-15d146b5 FA-lxplus-1df510ec FA-lxplus-1ffdf46d FA-lxplus-265e06d1 FA-lxplus-27090677
-      FA-lxplus-2c2ea04f FA-lxplus-305bb1cd FA-lxplus-310e6953 FA-lxplus-349ba8b7 FA-lxplus-3aa9ba6b FA-lxplus-3b27f3a4 FA-lxplus-3bb3f95e
-      FA-lxplus-4597d895 FA-lxplus-49ec746a FA-lxplus-4bb02b94 FA-lxplus-596fc8e5 FA-lxplus-5b2c216c FA-lxplus-5d031878 FA-lxplus-5f52aeaf
-      FA-lxplus-690ddd0c FA-lxplus-6a7b6d0a FA-lxplus-6a86bc1c FA-lxplus-6c34952b FA-lxplus-7f4245bf FA-lxplus-812e8de2 FA-lxplus-8c2edeff
-      FA-lxplus-8f2427a0 FA-lxplus-a12ad8ac FA-lxplus-b4182941 FA-lxplus-bbb45266 FA-lxplus-be64ab88 FA-lxplus-c5b0e169 FA-lxplus-c67525e5
-      FA-lxplus-cdf96e4b FA-lxplus-d3f385b0 FA-lxplus-db4bd184 FA-lxplus-de6bc1f7 FA-lxplus-e078b951 FA-lxplus-e2e027e2 FA-lxplus-e79d1f66
-      FA-lxplus-f16a6b66 FA-lxplus-f3b447e4 FA-lxplus-f7266e74 FA-lxplus-fc147ad3 FA-lxplus-fedb019f  FA-ccin2p3-96225c95
+    '5': 'the same reads as step 1: detached pre_collect1, pre_curves2, zs_l3s44b and the 8 fine-tunes FA-ccin2p3-b39ebf75
+      FA-ccin2p3-efdb9da9'
     '7': FA-lxplus-e27bd191
     '1': FA-ccin2p3-b39ebf75 FA-ccin2p3-9ff9a223 FA-ccin2p3-d6512c4a FA-ccin2p3-cb641ec4 FA-ccin2p3-c0eae103 FA-ccin2p3-04a31bab
       FA-ccin2p3-0efaf70b FA-ccin2p3-efdb9da9 (L3's 2 KIT and 4 H5 fine-tunes/controls, the A1 seed-44 twin's 2 H5 fine-tunes;
