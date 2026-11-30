@@ -64816,6 +64816,13 @@ entries:
     files: recipes/gen_catalog_daniel.py, scripts/job_dancat_v4_gen.sh, recipes/catalog_daniel_v4_*.yaml, tests/test_catalog_daniel.py,
       mg5_pipeline_final.py loaders, tools/dump_diagrams.py
     written: '2026-11-28T23:20:10+00:00'
+  targets:
+  - batch: catcase_dan_on_v4_smoke
+    wall_h: 0.25
+    jobs: 1
+    units: null
+    start: '2026-11-30T02:31:30+00:00'
+    at: '2026-11-30T02:31:30+00:00'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
