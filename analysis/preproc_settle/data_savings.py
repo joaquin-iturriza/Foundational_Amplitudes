@@ -65,7 +65,9 @@ def main():
         ax.set_xlabel(r"$D_{\rm train}$")
         ax.set_ylabel(r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
         ps.process_label(ax, PROC[p], loc="upper right")
-    ps.legend(axs[0], loc="lower left", ncol=2)   # six entries in three rows, under the curves
+    lo = min(min(l.get_ydata()) for l in axs[0].lines)
+    axs[0].set_ylim(lo / 60, None)   # under two decades of room under the lowest point for the legend, clear of curves and line
+    ps.legend(axs[0], loc="lower left", fontsize=ps.LEGEND_MIN_PT)
     ps.save(fig, os.path.join(HERE, "figs", "data_savings"))
     json.dump(out, open(os.path.join(D, "data_savings.json"), "w"), indent=1)
     print(json.dumps(out, indent=1))
