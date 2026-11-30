@@ -29,3 +29,29 @@ def test_slash_rule_reads_legend_entries(tmp_path):
     assert not [l for l in sc.check(str(tmp_path / "f.png"), []) if "'/'" in l]
     lg.write_text("/ x\n")
     assert any("legend" in l and "'/'" in l for l in sc.check(str(tmp_path / "f.png"), []))
+
+
+def _send(path, caption, state, sid="s1"):
+    import json, subprocess
+    ev = {"tool_name": "SendUserFile", "cwd": "/", "session_id": sid, "tool_input": {"file_path": path, "caption": caption}}
+    return subprocess.run([sys.executable, sc.__file__], input=json.dumps(ev), capture_output=True, text=True,
+                          env={**os.environ, "SEND_CHECK_STATE": str(state)})
+
+
+def test_refusal_blocks_next_figure_until_resent(tmp_path):
+    a, b = RUN, RUN.replace("loss.png", "other.png")
+    assert _send(a, "no axes here", tmp_path).returncode == 2           # refused: marker written
+    r = _send(b, "loss against step", tmp_path)
+    assert r.returncode == 2 and "must go first" in r.stderr             # later figure held back
+    assert _send(b, "loss against step", tmp_path, sid="s2").returncode == 0   # other session unaffected
+    assert _send(a, "loss against step", tmp_path).returncode == 0       # fixed one goes, clears marker
+    assert _send(b, "loss against step", tmp_path).returncode == 0
+
+
+def test_marker_expires(tmp_path):
+    import json, time
+    a, b = RUN, RUN.replace("loss.png", "other.png")
+    assert _send(a, "no axes here", tmp_path).returncode == 2
+    m = tmp_path / "send_check_refused_s1.json"
+    d = json.loads(m.read_text()); d["time"] = time.time() - sc.REFUSED_TTL - 1; m.write_text(json.dumps(d))
+    assert _send(b, "loss against step", tmp_path).returncode == 0

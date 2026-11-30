@@ -366,6 +366,7 @@ def legend_findings(tool_input, cwd, drafts=None):
     return bad, shown
 
 
+REFUSED_TTL = 120   # seconds a refused figure blocks later sends
 SENT_STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".sent_figs")
 
 
@@ -411,7 +412,38 @@ def main(argv):
         return 0
     if ev.get("tool_name") != "SendUserFile":
         return 0
+    # figures arrive in order (2026-11-30): after a refusal, a send within REFUSED_TTL that lacks the refused file is refused
+    import time
     cwd = ev.get("cwd") or ROOT
+    mp = os.path.join(os.environ.get("SEND_CHECK_STATE") or os.path.expanduser("~/.cache"),
+                      "send_check_refused_%s.json" % re.sub(r"\W", "_", str(ev.get("session_id") or "none")))
+    files = {os.path.abspath(p if os.path.isabs(p) else os.path.join(cwd, p))
+             for p in sent_files(ev.get("tool_input") or {}, FIG_EXT)}
+    try:
+        mk = json.load(open(mp)) if ev.get("session_id") else None
+        if mk and time.time() - mk["time"] >= REFUSED_TTL:
+            mk = None
+    except (OSError, ValueError, KeyError):
+        mk = None
+    if mk and not files & set(mk["files"]):
+        sys.stderr.write("send_check: an earlier figure was refused and must go first, in order (%s): fix it and send "
+                         "it before this one\n" % ", ".join(mk["files"]))
+        return 2
+    rc = evaluate(ev, terms, cwd)
+    if not ev.get("session_id"):
+        return rc                      # no session to key the marker by
+    try:
+        if rc == 2:
+            os.makedirs(os.path.dirname(mp), exist_ok=True)
+            json.dump({"files": sorted(files), "time": time.time()}, open(mp, "w"))
+        elif mk:
+            os.remove(mp)
+    except OSError:
+        pass
+    return rc
+
+
+def evaluate(ev, terms, cwd):
     bad = []
     for p in sent_files(ev.get("tool_input") or {}):
         bad += check(p if os.path.isabs(p) else os.path.join(cwd, p), terms)
