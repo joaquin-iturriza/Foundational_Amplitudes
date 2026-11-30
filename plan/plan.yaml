@@ -65265,8 +65265,8 @@ entries:
     state: working
     since: '2026-11-30T04:26:26.146000+00:00'
     state_at: '2026-11-30T04:26:26.146000+00:00'
-    context: 197829
-    context_at: '2026-11-30T04:41:18+00:00'
+    context: 246019
+    context_at: '2026-11-30T05:06:33+00:00'
   step_why:
     3:
       feeds: whether the fine-tune's lost edge at D_train = 3162 survives when both arms search the batch size (D649), or
