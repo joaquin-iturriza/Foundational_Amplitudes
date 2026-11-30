@@ -3,8 +3,8 @@ paths: analysis/**/*.py, tools/plot_*.py, tools/kit_*.py, tools/*fig*.py, plot_s
 cmds: \bsavefig\b, \bplot\w*\.py\b, \bmake_fig\w*\.py\b
 tools: SendUserFile
 ---
-- Save through `ps.save(fig, base)`, one file per figure, its panels and legend inside (a spare grid cell:
-  `ps.legend_cell`): it writes `.png` and `.pdf` with the same
+- Save through `ps.save(fig, base)`, one file per figure, its panels and the legend inside one axes
+  (`ps.legend`; `ps.legend_cell` and `ps.shared_legend` are refused on save): it writes `.png` and `.pdf` with the same
   basename and `<base>.legend.txt`; never `fig.savefig`. Figures are gitignored (on disk, not committed). Single-format
   exceptions go in `.claude/figure_pair_ignore.txt`.
 - Load the figure-style skill before drawing. Binding, whatever a sibling script does:
