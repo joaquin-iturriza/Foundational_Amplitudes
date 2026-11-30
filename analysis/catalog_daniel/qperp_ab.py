@@ -83,7 +83,7 @@ def plot(per):
         x = np.sort(np.asarray(v)); ax.step(x, np.arange(1, len(x) + 1) / len(x), where="post", **kw)
     fig, (axL, axR) = ps.figure(ncols=2)
     col = {ARMS[0]: ps.C.blue, ARMS[1]: ps.C.vermillion}
-    lab = {ARMS[0]: r"$\hat s$", ARMS[1]: "emission scales"}
+    lab = {ARMS[0]: r"$\hat s$", ARMS[1]: "eikonal factor"}
     for a in ARMS[:2]:             # the soft-minimum arm (DlessInOrdQs) was scored on the 43 new and the 2->4 probes only
         v = [x for s in ("2to4 +g", "2to4 +a", "2to4 +g, pT>=30", "2to4 +a, pT>=30") for x in per.get((s, a), {}).values()]
         ecdf(axL, v, color=col[a], label=lab[a] + r", $2\to4$")

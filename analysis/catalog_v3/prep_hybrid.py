@@ -76,7 +76,7 @@ def plot(r):
     import plot_style as ps
     fig, axs = ps.figure(ncols=2)
     for ax, key, ref, lab, rl in zip(axs, ("shape", "level"), ("dimensionless_shat", "dimensionless"),
-                                     ("shape", "level"), (r"$\hat s$ alone", "emission scales")):
+                                     ("shape", "level"), (r"$\hat s$ alone", "eikonal factor")):
         lo, hi = np.inf, 0
         for grp, col, mk, gl in ((False, ps.C.blue, "o", "within the catalog's range"),
                                  (True, ps.C.vermillion, "^", r"$2\to5$ and $1$-$10$ TeV")):

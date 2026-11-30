@@ -89,7 +89,7 @@ def plot():
     z = np.load(NPZ)
     J = {}
     S = {"m": dict(color=ps.C.blue, label=r"$\ln|\mathcal{M}|^2$"),
-         "t": dict(color=ps.C.vermillion, label=r"target with emission scales")}
+         "t": dict(color=ps.C.vermillion, label=r"target with eikonal factor")}
     for k, (_, q, lab) in PROC.items():
         lm, T = z[f"{k}/lnM2"], target(z, k)
         ly, sq = np.log10(z[f"{k}/ymin"]), np.exp(0.5 * z[f"{k}/lnshat"])

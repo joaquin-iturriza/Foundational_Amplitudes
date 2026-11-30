@@ -18,8 +18,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 AXES = [("H1", "held out, trained multiplicities"), ("H2", r"held out, $2\to4$"), ("H2p5", r"held out, $2\to5$")]
 ARMS = ["A0", "A1", "A5a", "A5b", "A2", "A3", "A4", "A6", "A7"]   # verdict_figs.ORDER without the Laplace arms (D656)
 # and A5c (one loop over Born: no zero-shot read); an arm without a score yet is left out and named
-NAME = {"A2": "Suprio's target", "A7": "dipoles + $\\hat s$ units", "A0": r"plain $\ln|\mathcal{M}|^2$", "A1": "emission scales", "A5a": "+ symmetry factors",
-        "A5b": "+ propagators", "A3": "dipole factor", "A4": "dipoles + emission", "A6": "dipoles + all"}
+NAME = {"A2": "Suprio's target", "A7": "dipoles + $\\hat s$ units", "A0": r"plain $\ln|\mathcal{M}|^2$", "A1": "eikonal factor", "A5a": "+ symmetry factors",
+        "A5b": "+ propagators", "A3": "dipole factor", "A4": "dipoles + eikonal factor", "A6": "dipoles + all"}
 
 
 def colourless(c):

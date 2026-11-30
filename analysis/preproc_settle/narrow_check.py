@@ -20,7 +20,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 ARM = {"plain": "A0", "emis": "A1", "suprio": "A2", "dipole": "A3", "vob": "A5c"}
-NAME = {"plain": r"plain $\ln|\mathcal{M}|^2$", "emis": "emission scales", "suprio": "Suprio's target",
+NAME = {"plain": r"plain $\ln|\mathcal{M}|^2$", "emis": "eikonal factor", "suprio": "Suprio's target",
         "dipole": "dipole factor", "vob": "one loop over Born"}
 DSN = {"ee_uug": r"$e^+e^-\to u\bar ug$", "ee_uugg": r"$e^+e^-\to u\bar ugg$", "zg": r"$q\bar q\to Zg$",
        "zgg": r"$q\bar q\to Zgg$", "zggg": r"$q\bar q\to Zggg$", "zgggg": r"$q\bar q\to Zgggg$",

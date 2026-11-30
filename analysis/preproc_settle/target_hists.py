@@ -301,16 +301,16 @@ def plot_tp():
     import matplotlib.pyplot as plt
     import plot_style as ps
     tp = json.load(open(NPZ[:-4] + "_truepred.json"))
-    arm_name = {"A0": r"$\ln|\mathcal{M}|^2$", "A1": "emission scales", "A2": "Suprio's target", "A3": "dipole factor",
-                "A4": "dipole factor +\nemission scales", "A5a": "emission scales +\nconstants",
-                "A6": "every known factor\nremoved", "L1": "emission scales, Laplace\nloss", "L3": "dipole factor, Laplace\nloss",
+    arm_name = {"A0": r"$\ln|\mathcal{M}|^2$", "A1": "eikonal factor", "A2": "Suprio's target", "A3": "dipole factor",
+                "A4": "dipole factor +\neikonal factor", "A5a": "eikonal factor +\nconstants",
+                "A6": "every known factor\nremoved", "L1": "eikonal factor, Laplace\nloss", "L3": "dipole factor, Laplace\nloss",
                 "A7": "dipole factor +\n$\\hat s$ units"}
     pal = [ps.C.blue, ps.C.vermillion, ps.C.green, ps.C.orange, ps.C.purple, ps.C.sky, ps.C.yellow, "0.45", "0.7", "#000000"]
     for k, o in tp.items():
         allarms = [a for a in arm_name if a in o["lnM2"]]
         sty = {a: {"color": pal[list(arm_name).index(a)], **({"linestyle": "--"} if a in ("L1", "L3") else {})}
                for a in allarms}   # one colour per arm in every figure
-        # at most five predictions per figure, so the legend clears the data: the plain and emission-scale family, the
+        # at most five predictions per figure, so the legend clears the data: the plain and eikonal-factor family, the
         # dipole family (each with the plain target as reference), and the Laplace loss beside its HETEROSC twin
         fam = [("_emission", ["A0", "A1", "A5a", "A2"]), ("_dipole", ["A0", "A3", "A4", "A6", "A7"]), ("_laplace", ["A1", "L1", "A3", "L3"])]
         groups = [(suf, [a for a in g if a in allarms]) for suf, g in fam]

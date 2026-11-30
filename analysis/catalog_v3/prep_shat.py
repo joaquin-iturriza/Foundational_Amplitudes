@@ -66,7 +66,7 @@ def plot(r):
             lo, hi = min(lo, min(xs), min(ys)), max(hi, max(xs), max(ys))
         ax.plot([lo, hi], [lo, hi], ls="--", color=ps.C.grey, label="equal")
         ax.set_xscale("log"); ax.set_yscale("log")
-        ax.set_xlabel(f"{lab}, emission scales"); ax.set_ylabel(rf"{lab}, $\hat s$ alone")
+        ax.set_xlabel(f"{lab}, eikonal factor"); ax.set_ylabel(rf"{lab}, $\hat s$ alone")
     ps.legend(axs[0], "upper left")
     for ax in axs:
         ps.make_room(ax, max_growth=4)

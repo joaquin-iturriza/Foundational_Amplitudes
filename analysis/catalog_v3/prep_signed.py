@@ -453,7 +453,7 @@ def plot(sig, h5, out):
     ps.legend(ax, "upper left")
     ax = axs[1]
     ps_ = sorted(h5)
-    for arm, col, mk, lab in (("baseline", ps.C.grey, "s", "baseline"), ("dimensionless", ps.C.blue, "o", "emission scales"),
+    for arm, col, mk, lab in (("baseline", ps.C.grey, "s", "baseline"), ("dimensionless", ps.C.blue, "o", "eikonal factor"),
                               ("dimensionless_hybrid", ps.C.vermillion, "^", "hybrid")):
         pp = out["arms"][arm]["per_pool"]
         xs = [h5[p]["err_major"] for p in ps_ if p in pp]; ys = [pp[p] for p in ps_ if p in pp]

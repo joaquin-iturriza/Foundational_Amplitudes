@@ -62,8 +62,8 @@ def plot(raw, sr, tag):
     import plot_style as ps
     fig, (ax, bx) = ps.figure(ncols=2)
     cols = {"raw": ps.C.blue, "dless": ps.C.green, "qperp": ps.C.vermillion, "soft": ps.C.grey}
-    labs = {"raw": r"$\log|\mathcal{M}|^2$", "dless": r"$+(N-4)\log\hat s$", "qperp": "emission scales",
-            "soft": "emission scales, soft min"}
+    labs = {"raw": r"$\log|\mathcal{M}|^2$", "dless": r"$+(N-4)\log\hat s$", "qperp": "eikonal factor",
+            "soft": "eikonal factor, soft min"}
     mk = {"raw": "o", "dless": "s", "qperp": "^", "soft": "v"}
     sets = [s for s in SETS if raw.get(s)]
     x = np.arange(len(sets))
@@ -86,7 +86,7 @@ def plot(raw, sr, tag):
         lo, hi = min(min(xs), min(ys)), max(max(xs), max(ys))
         bx.plot([lo, hi], [lo, hi], ls="--", color=ps.C.grey, label="equal")
         bx.set_xscale("log"); bx.set_yscale("log")
-        bx.set_xlabel("proxy shape MSE, emission scales"); bx.set_ylabel("network zero-shot shape")
+        bx.set_xlabel("proxy shape MSE, eikonal factor"); bx.set_ylabel("network zero-shot shape")
         ps.legend(bx, "upper left")
     for a_ in (ax, bx):
         ps.make_room(a_, max_growth=4)
