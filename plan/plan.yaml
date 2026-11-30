@@ -44043,7 +44043,8 @@ entries:
   - D578
   - D652
   next: null
-  done_when: null
+  done_when: grep -q 'label{par:llmcmp_level}' docs/results.tex && grep -q 'label{par:llmcmp_c}' docs/results.tex && test
+    -f analysis/llm_compare/data/step34_level_read.json && test -f analysis/llm_compare/figs/step34_level_medabs_heldout_per_process.png
   notes_ref: sec:llmcmp
   match: llmcmp_*,tp_llmcmp_*
   evidence:
@@ -51699,6 +51700,7 @@ entries:
       diverges shouldn't wake you and it's owning agent up.
     said_at: '2026-11-24T10:33:58.174000+00:00'
     at: '2026-11-24T11:23:35+00:00'
+  checked_before: 3aaa2d63b~1
 - id: lab_llm_trial
   title: Lab LLMs in place of some subagents
   question: Can the lab's LLMs (deepseek-v4-flash, qwen3.8-27b via lpnllm) do some of our subagent work (mechanical steps,
