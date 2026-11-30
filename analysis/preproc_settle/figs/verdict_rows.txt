@@ -1,19 +1,19 @@
-Every figure has the same 10 rows, top to bottom: plain $\ln|\mathcal{M}|^2$, emission scales, + symmetry factors, + propagators, Suprio's target, dipole factor, dipoles + emission, dipoles + all, dipoles + $\hat s$ units, loop over Born
+Every figure has the same 10 rows, top to bottom: plain $\ln|\mathcal{M}|^2$, eikonal factor, + symmetry factors, + propagators, Suprio's target, dipole factor, dipoles + eikonal factor, dipoles + all, dipoles + $\hat s$ units, loop over Born
 
 verdict_kit_scratch_uug
   panels, left to right then top to bottom: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft
   empty: loop over Born: one loop over Born applies only to one-loop targets
-  copy: + symmetry factors = emission scales (same numbers) for: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft
-  copy: + propagators = emission scales (same numbers) for: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft
-  copy: dipoles + all = dipoles + emission (same numbers) for: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft
+  copy: + symmetry factors = eikonal factor (same numbers) for: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft
+  copy: + propagators = eikonal factor (same numbers) for: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft
+  copy: dipoles + all = dipoles + eikonal factor (same numbers) for: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft
   copy: dipoles + $\hat s$ units = dipole factor (same numbers) for: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft
 
 verdict_kit_scratch_uugg
   panels, left to right then top to bottom: $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
   empty: loop over Born: one loop over Born applies only to one-loop targets
-  copy: + symmetry factors = emission scales (same numbers) for: $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
-  copy: + propagators = emission scales (same numbers) for: $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
-  copy: dipoles + all = dipoles + emission (same numbers) for: $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
+  copy: + symmetry factors = eikonal factor (same numbers) for: $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
+  copy: + propagators = eikonal factor (same numbers) for: $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
+  copy: dipoles + all = dipoles + eikonal factor (same numbers) for: $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
   copy: dipoles + $\hat s$ units = dipole factor (same numbers) for: $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
 
 verdict_kit_finetuned_uug
@@ -32,19 +32,19 @@ verdict_legs_zeroshot
   panels, left to right then top to bottom: catalogue $2\to4$; catalogue $2\to5$; $Z+4g$, raw; $Z+4g$, shape only
   empty: dipoles + $\hat s$ units: not run in this setting
   empty: loop over Born: one loop over Born applies only to one-loop targets
-  copy: + propagators = emission scales (same numbers) for: $Z+4g$, raw; $Z+4g$, shape only
+  copy: + propagators = eikonal factor (same numbers) for: $Z+4g$, raw; $Z+4g$, shape only
 
 verdict_legs_zng
   panels, left to right then top to bottom: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
   empty: dipoles + $\hat s$ units: not run in this setting
   empty: loop over Born: one loop over Born applies only to one-loop targets
-  copy: + propagators = emission scales (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
+  copy: + propagators = eikonal factor (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
 
 verdict_loops_tt
   panels, left to right then top to bottom: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
   empty: Suprio's target: Suprio's target not yet run on the catalogue and t tbar (antenna extended to every process, preproc_settle step 8)
-  copy: + symmetry factors = emission scales (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
-  copy: + propagators = emission scales (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
+  copy: + symmetry factors = eikonal factor (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
+  copy: + propagators = eikonal factor (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
   copy: dipoles + $\hat s$ units = dipole factor (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
 
 verdict_loops_catalogue
