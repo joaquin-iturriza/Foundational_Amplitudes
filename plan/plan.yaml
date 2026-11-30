@@ -57272,9 +57272,9 @@ entries:
     decision: D644
   owner:
     agent: a95bb6dcb214ca97a
-    state: stopped
+    state: working
     since: '2026-11-30T02:18:32+00:00'
-    state_at: '2026-11-30T03:48:50.382000+00:00'
+    state_at: '2026-11-30T04:24:32.569000+00:00'
     context: 221259
     context_at: '2026-11-30T03:19:17+00:00'
   findings:
@@ -64896,7 +64896,7 @@ entries:
     agent: aef51aa47d0dd71f1
     state: stopped
     since: '2026-11-30T01:55:16+00:00'
-    state_at: '2026-11-30T04:18:36+00:00'
+    state_at: '2026-11-30T04:19:32.041000+00:00'
     context: 152233
     context_at: '2026-11-30T04:24:44+00:00'
   findings:
@@ -65254,9 +65254,9 @@ entries:
   asks: []
   owner:
     agent: a774b4d5ba24f5d4b
-    state: working
+    state: stopped
     since: '2026-11-30T03:32:57.144000+00:00'
-    state_at: '2026-11-30T03:49:47.932000+00:00'
+    state_at: '2026-11-30T04:17:03.062000+00:00'
     context: 290208
     context_at: '2026-11-30T04:13:38+00:00'
   step_why:
