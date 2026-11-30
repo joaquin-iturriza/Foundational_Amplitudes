@@ -70990,3 +70990,39 @@ entries:
       no copy; the network gets the mirrored forward peak (t-channel d vs u exchange) right. Single seed per arm. Median and
       variance verdicts disagree on no-diagrams ttH. Catalog_v4 parents scored on the shifted one-loop target (c0+delta) x
       Born they learned.'
+- id: hp_defaults
+  title: Settle the default hyperparameters from every run we have
+  question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
+    on dataset size, training steps and setting, which scheduler and optimizer win, where are the outliers per process, separately
+    for pretrainings and fine-tunes, so Joaquin and we agree on fixed defaults and stop HPO
+  status: running
+  quotes:
+  - said_at: '2026-11-30T14:23:09.564000+00:00'
+    text: Okay, on top of this, and in order to make a final decision and stop doing more HPO, I want you to systematically
+      go through all runs we have, look at how optimal HPs depend on things like dataset size, training time, etc. Compare
+      different choices of scheduler, optimizers, etc. Have all the information condensed and in a way that is legible and
+      understandable, were we can agree on what default choices we use. If there are outliers, like in general for 100k events
+      and 10k steps the optimal LR is x but for this particular process it's y, then I want to see that. Separate finetunes
+      from pretrainings, make sure we have a clear understanding on what to do, so we stick to that, and that's it
+    decision: D658
+    covers:
+    - 'hp_defaults: a systematic read of every run and search we have: optimal HPs against dataset size'
+    - training time and other axes
+    - schedulers and optimizers compared
+    - outliers per process shown
+    - fine-tunes separate from pretrainings
+    - condensed into figures from which the default choices are agreed
+  decisions:
+  - D658
+  next: 'Inventory every search and run with its HPs, result, data size, steps, scheduler, optimizer, setting (pretraining/fine-tune),
+    process; prior work: analysis/hpo_optima (hpo_optima.json, summary figures, results.tex fig at line 9115), fte landscape,
+    critical_batch; then the figures'
+  done_when: null
+  notes_ref: null
+  match: '*'
+  evidence:
+    runs: []
+    commit: null
+    paths: []
+  dead_ends: []
+  asks: []
