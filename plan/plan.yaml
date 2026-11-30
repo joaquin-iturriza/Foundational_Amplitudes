@@ -64162,6 +64162,16 @@ entries:
       under today''s build (0 rows above 1e-6, 0 unusable, max rel 0) with Born sidecars; MadLoop s/point 1.1-1.8 ms (ee_dd_ew),
       4.5-6.4 ms (ee_ZZ_ew). Not checked: ee_uu_ew_nlo, ee_mumu_ew_nlo (same 2026-10-04 build, likely the same defect; outside
       this entry).'
+  - at: '2026-11-30T02:25:08+00:00'
+    text: '2026-11-30 setup gaps for the GPU transfer step closed: (1) lxplus held the pre-width-fix ee_dd_ew_nlo 500-1000
+      val/test (2026-10-04, same recipe id, so check_site_data passed them; md5 val cb7c2be34b5508d7c6d9955c60880e53, test
+      6c43ef827f933aa5e8eb33e978af6b08; their twins are kept on CC in datasets/quarantine/ltu_ee_dd_ew_widths) and no EW train
+      or ee_ZZ_ew_nlo pools: overwritten/filled from CC by site copy (pools, recipe.json, Born sidecars; lxplus md5s now equal
+      CC''s: ee_dd_ew val 0190a4c6, test f293a780, ee_ZZ_ew val 18dab576, test 81ef1e2a); check_site_data on both sites: every
+      pool of the four recipes present (NOALPHAS only on the EW pools, alpha_s power 0, read by no run of this design). (2)
+      ee_ZZ_ew_nlo diagram sidecar dumped on lxplus and CC (125 diagrams, 123 loop). (3) runs/tp3_ladder_r6/trial_0073 (rung
+      6 hp73, config + checkpoint) copied lxplus -> CC. (4) Defect fixed: gen_transfer_pilot.py set no training.loss, so any
+      config it wrote after 2026-10-16 trained HETEROSC instead of the study''s MSE; FIXED now pins MSE (2a49f0126).'
   handoff:
     state: 'Step 1 (CPU) done: FA-ccin2p3-29a954c0 re-read every row of the ladder one-loop pools and generated a new certified
       e+e- -> Z Z EW one-loop probe (500 events); finding recorded, figure analysis/loop_transfer_uudd/figs/vb_cost.png (vb_cost_fig.py
