@@ -64859,13 +64859,6 @@ entries:
       reference (llm_compare''s runs), on catalog_v4 and Daniel''s interpolation split (shared with catalog_case), searched
       HPs around the working points, 3 seeds; 4b''s extrapolations of the same setups (t t~ H, multi-H) with kinematic distributions
       go to extrap_explain.'
-    3: 'First job of the passed design (2026-11-28T20:04): eval-only re-read of the fig:pidqn pair in median |log(pred/true)|.
-      Held-out predictions are gone from $SCRATCH (no zz_*pidqn* dirs on CC, checked 2026-11-28); the training-class test
-      predictions remain: runs/catalog_v4_long/v4_het_default25_w8_x1_pidqn_{pid,qn}/sigma_stage/preds_test.npz on CC (readable
-      by a CPU job, no GPU). Held-out axes: REREAD=FA-ccin2p3-1805e04b and REREAD=FA-ccin2p3-65103811, scripts/job_catalog_v3_short.sh
-      v4_het_default25 eval with --env LONG_HEADS=8 --env LONG_FACTOR=1 --env PIDQN=pid|qn (reads save per-probe npz to $SCRATCH/zz_v4_short_..._pidqn_*;
-      the original reads took ~1.4 h after training: wall target 1.5 h each, --hdr=--time=03:00:00), site pick FA --jobs 2,
-      plan target before submission; then a committed tool computing per-axis median |log| from those npz (analysis/qn_embedding/).'
   done_when: null
   notes_ref: null
   match: qnemb_*
@@ -64899,11 +64892,6 @@ entries:
         encoding'
       - 'QN-reduced beats pIDs (and pIDs+mass) beyond the seed spread on held-out/extrapolation axes: QN kept as the SM conditioning'
       - 'pIDs level or better on every axis: the simplest (pIDs) unless the BSM test (nonsm, D634) separates them'
-    3:
-      feeds: fig:pidqn's prior in the decision measure (D636), the design's check
-      if:
-      - 'pid and qn level within spread on every axis: the QN-vs-pID verdict rests on catalog_case''s cells'
-      - 'they differ: the prior result is restated in median |log| beside fig:pidqn'
   owner:
     agent: aef51aa47d0dd71f1
     state: working
@@ -65180,7 +65168,6 @@ entries:
       runs it reads
     '1': preproc_settle's adopted target (D624) and catalog_case's catalog_v4 QN and pID control cells (its step 2 batch);
       qn-ablation merged into trunk @ba4dece69
-    '3': detached read+plot pidqn_lnmed_read (CPU job ccj_92cbc59996e7, slurm 65177371)
   handoff:
     state: 'CPU audit done and committed (analysis/qn_embedding/encoding_audit.py @be095ac4c; out/encoding_audit.json, encoding_table.tsv,
       qn_entry_audit.png). Ablation design PASSED 2026-11-28T20:04 (third review). Ablation flags data.drop_properties / data.species_onehot
