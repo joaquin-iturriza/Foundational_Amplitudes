@@ -17,7 +17,7 @@ import argparse
 import glob
 import sys
 import json
-import os
+import os, re
 
 import numpy as np
 
@@ -78,8 +78,13 @@ def collect(theirs, out):
         # preproc_settle's Z+ng runs (fine-tunes, from-scratch controls, n<=1 parents), labelled "pre <tag>"; a run
         # superseded by its _r2 rerun is skipped
         pre = sorted(glob.glob(os.path.join(root, f"kit_A*_uq_{p}_me2_n*_t*_pre_*_seed*")))
+        rn = lambda d: int((re.search(r"_r(\d+)_seed", d) or [0, 1])[1])   # noqa: E731  (no suffix = run 1)
+        last = {}
+        for d in pre:   # a run superseded by a later _rN rerun is skipped
+            b = re.sub(r"_r\d+_seed", "_seed", d)
+            last[b] = max(last.get(b, d), d, key=rn)
         pre = [(d, "pre " + os.path.basename(d).split("_pre_", 1)[1].rsplit("_seed", 1)[0]) for d in pre
-               if not os.path.isdir(d.replace("_seed", "_r2_seed", 1)) or "_r2_seed" in d]
+               if last[re.sub(r"_r\d+_seed", "_seed", d)] == d]
         for d, label in [(d, label) for mode, suffix, label, _ in ARMS
                          for d in sorted(glob.glob(os.path.join(root, f"kit_{mode}_uq_{p}_me2_n500000_{suffix}")))] + b1 + pre:
                 if "smoke" in d:

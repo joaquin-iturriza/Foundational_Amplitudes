@@ -6,7 +6,7 @@ wins are not counted. An axis is won by X against Y when X beats Y on two reads 
 
     python analysis/preproc_settle/read.py            -> data/read.json and a printed table
 """
-import json
+import json, re
 import os
 from collections import defaultdict
 
@@ -130,8 +130,9 @@ def main():
             for mode, ax in (("zngft3", "legs, fine-tuned"), ("zngscr3", "legs, from scratch (control)")):
                 v = {}
                 for k, r in zf["runs"].items():
-                    if k.startswith(f"pre {mode}_") and k.endswith(f"_{d}_r2|4"):
-                        arm = k.split("_")[1]
+                    m = re.match(rf"pre {mode}_([A-Z0-9a-z]+)_{d}(_r\d+)?\|4$", k)   # collect keeps the latest rerun
+                    if m:
+                        arm = m.group(1)
                         v[arm] = (r["median_abs_ln"], well.get(os.path.basename(r["run"])))
                 R.append(dict(axis=ax, read=f"Z+4g D_ft {d[1:]}", bar=ZNG, arms=v))
     # verdicts
