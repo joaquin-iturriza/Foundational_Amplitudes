@@ -58411,10 +58411,6 @@ entries:
     8: Rerun the three 9e5 KIT u ubar g ladder runs whose kit_predict rebuild refused (A1 FA-lxplus-4f45a078, A4 -a226d0ba,
       L1 -0c368f81; atomic sidecar fix ca5ec33a8) with --suffix _r2 where site pick allots, once Joaquin answers the 9e5-vs-1e6
       top rung question
-    9: 'Score the 4 remaining catalog parents'' zero-shot predictions with analysis/preproc_settle/score.py zs (CC CPU job;
-      A0 A1 A3 A4 A5a A5b done: data/score_zs_pre6.json @753d703c9) from zz_v4_long_v4_het_default25_w8_x1_pre_a6 zz_v4_long_v4_het_default25_w8_x1_pre_l1
-      zz_v4_long_v4_het_default25_w8_x1_pre_l3 zz_v4_long_v4_het_default25_w8_x1_pre_a1_seed44 once their parents end, commit
-      data/score_zs_pre4.json, then delete those dirs with tools/delete_debris.py --classes preds'
     10: 'Fix base_experiment.train''s last-step validation (a run whose iterations are not a multiple of validate_every_n_steps
       validates at its last step but _validate appends only on cadence steps, so the selection compares the previous validation''s
       value, and a run with no cadence step falls back to the NLL and can save no best checkpoint): _validate, _track_train_eval
@@ -58590,11 +58586,6 @@ entries:
       if:
       - '9e5 kept: rerun the three _r2'
       - '1e6 asked: redesign the validation split, rerun the whole top rung'
-    9:
-      feeds: 'which target to adopt (D624): the legs (H2, H2.5) and loops (H5) zero-shot reads'
-      if:
-      - 'every arm scored on every held-out axis: per-axis win rule against the seed-44 twin''s spread'
-      - 'an arm or axis missing: list it, rescore once its predictions exist'
     10:
       feeds: the integrity of every later run's checkpoint selection (CLAUDE.md defect rule)
       if:
@@ -63369,8 +63360,6 @@ entries:
     '10': 'FA-lxplus-e27bd191 (the test''s last training run in flight): the fix changes every curve''s length, and run_trial.py
       (val_curve x validate_every) and kit_curves (cadence steps) read curves by index, so it merges only after the test''s
       last runs; its design adds a per-entry step record'
-    '9': 'the same reads as step 1: detached pre_collect1, pre_curves2, zs_l3s44b and the 8 fine-tunes FA-ccin2p3-b39ebf75
-      FA-ccin2p3-efdb9da9'
     '6': 'the same reads as step 1: detached pre_collect1, pre_curves2, zs_l3s44b and the 8 fine-tunes FA-ccin2p3-b39ebf75
       FA-ccin2p3-efdb9da9'
     '4': 'the same reads as step 1: detached pre_collect1, pre_curves2, zs_l3s44b and the 8 fine-tunes FA-ccin2p3-b39ebf75
