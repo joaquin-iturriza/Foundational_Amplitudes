@@ -51,7 +51,7 @@ fixed_params:
   training.batchsize: 16384
   evaluation.batchsize: 16384
   evaluation.train_subsample: 2000
-  training.loss: MSE
+  training.loss: HETEROSC
   training.loss_aggregation: mean
   training.sign_head: 'true'
   training.val_aggregation: geometric_mean
