@@ -66394,6 +66394,79 @@ entries:
       and that collect goes afterok on all 16. Not a check, fix in the code: the module docstring of analysis/extrap_explain/legs_test.py
       still describes the old measure (plain log|M|^2 against the stored t3, gate on var(t4 - t3)). Bring it to what probe_read
       now does.'
+  - at: '2026-11-30T02:35:19+00:00'
+    question: 'Step 3, extra legs (D632: ''is it just mimicking a close example?''): when the network predicts a held-out
+      process with one particle more than a trained one, does its prediction copy that n-leg parent, and which trained process
+      does it treat as closest? CPU read of existing models, no training. (a) Daniel''s split, the 40 2->4 probes (recipes/catalog_2to4_heldout_orders.yaml,
+      20 a trained 2->3 parent plus a gluon, 20 plus a photon; W/Z+jet, multi-boson and top final states among them): copy
+      for legs, the prediction against the probe''s own truth and against its parent''s target at the Catani-Seymour-mapped
+      event (exact, and the network''s own prediction of the parent there), and the per-layer nearest training processes with
+      the parent''s rank. (b) catalog_v4: every process of the multiplicity sets H2 (218, a trained class plus one g, a, Z
+      or H, parent from its ''why'' field) and H2p5 (38, 2->5) and of the top set H3 (279: the t t~ H, t t~ H H and single-top-plus-H
+      families, parents not trained): per-layer nearest training processes and the parent''s rank where the parent is a training
+      process, per family (Z/W + n g, H H, t t~ H). Arms as step 1: DlessIn, DlessInNoDiag (diagrams the only change), DlessInOrd,
+      DlessInOrd_notop (top processes absent) on (a); v4_trial1262, v4_pid, v4_qn (embedding the only change) on (b). The
+      catalog_v4 copy for legs is step 5 (recorded on the entry), designed after this read; the reverse threshold direction
+      is step 4.'
+    prior: 'Step 1 (sec:extrap-copy): same-multiplicity pairs; median copy index: with diagrams a copy on t t~ Z only, without
+      diagrams copy on t t~ Z and level elsewhere, catalog_v4 u u~ -> W+ W- no copy; nearest: g g -> t t~ H nearest g b ->
+      t W- H (0.71), u u~ -> t t~ H rank 3 (5 without diagrams). Factorisation on the data, no network (par. ''Design (ii)
+      on the data'', ~l.8568): 2->4 own spread 7.1 (+g) / 6.2 (+a), after dividing by the exact mapped parent 2.5 / 3.1 (plain
+      log|M|^2), the network''s zero-shot shape floor 1.34 / 1.37; with the network''s own parent at the mapped events (tools/factorised_2to4_net.py,
+      context run) the parent''s error there median 0.14; catalog_v3 (~l.5662) after the parent 3.57 / 4.29 / 1.18 / 1.48
+      (g / a / Z / H). Neither asks whether the network''s prediction follows the parent nor where the probe sits in the representation.
+      Searched results.tex: factorised, parent, nearest, neighbour, CKA, representation, copy, mimic, extra leg, multiplicity,
+      H2, Z+ng, W+ng; plan show extrap_explain; site decisions (D632, D623, D641, D649).'
+    measure: '(a) per arm and probe, on the probe''s first 2000 val events (zero_shot_parent --layer-means events), in the
+      arm''s target space log|M|^2 + logF (F of each process at its own events: s_hat^(N-4) and, for DlessInOrd, the coupling-order
+      factor at the event''s alpha_s): the parent P''s pool replaced by the probe''s val events mapped onto P''s phase space
+      row for row (analysis/extrap_explain/neighbour_pools.py legs: tools/factorised_2to4.py''s map, P''s exact |M|^2 by its
+      labeller at the probe''s alpha_s, as step 1''s N@H pools) and P read there, giving t_P@map (P''s target at the mapped
+      event) and q_P@map (the network''s own parent there). e_own = q - t, e_par = q - t_P@map, e_net = q - q_P@map. Verdict:
+      C_med = median|e_own - med| / median|e_par - med| with its 2000-event bootstrap 95% interval (CLAUDE.md''s measure);
+      beside it C_med_net (against the network''s own parent), the variance index C and the copy slope b of e_own on (t_P@map
+      - t). Per layer the centred cosine of the probe''s process-mean token against every training process''s (step 1''s train_emb,
+      200 events each): top 5 and the parent''s rank. Per arm and set (+g, +a): counts YES/partial/NO/not separable, median
+      C_med, the share of probes whose parent ranks first at the last layer, the median rank per layer. (b) per arm and process
+      (zero_shot_parent --layer-means process, 200 val events each, one build of the 535-process list): per layer top 5 and
+      the parent''s rank where trained; per set and family the share with the parent first and the median rank at the last
+      layer; the t t~ H family''s top 1 named. Figures: per probe median shape error against own truth and against the parent''s
+      target at the mapped event; the parent''s median rank against layer per arm; png+pdf.'
+    check: 'In target space the probes'' truth differs from the parent''s target at the mapped event by a median variance
+      3.18 (+g) / 3.52 (+a) (the design reviewer''s recomputation from analysis/catalog_daniel/data/factorised_2to4/*.npz
+      with the s_hat factor), above the network''s zero-shot shape floor 1.34 / 1.37; per probe the gate decides. The nearest
+      read moved with the conditioning in step 1 (neighbour rank 3 with diagrams, 5 without, 1 for t t~ a with the order target;
+      catalog_v4 rank 1 / 1 / 4). Smoke first (D395, one CPU job, legs_smoke of scripts/job_extrap_copy.sh): legs recipes
+      (40 probes, 40 parents, 535 v4 processes); one probe (u u~ -> Z Z g + g) and its parent read per event at 200 events
+      under DlessInOrd; that probe''s mapped parent pool built (labeller self-check on the parent''s own 200 events < 1e-6,
+      map finite) and the parent read on it; the 535-process list at 5 events in one build under v4_trial1262; collect_legs;
+      SMOKE_TIME of each and df. Locally: the mapped parent''s labels equal the stored factorised t3 on the shared rows (max
+      |dlog| < 1e-6; legs_test max_dlog_t3_vs_stored), the probe/mapped-pool row overlap 2000. A probe whose map leaves an
+      event unplaced or whose labels are non-positive is refused and named, never cut.'
+    fixed: 'Existing models as stored (sigma stage, best checkpoint), step 1''s 7 parents and their train_emb (same code path);
+      catalog_v4 parents on the target they trained on (--reshift-mass-scheme); 2000 val events per Daniel probe, parent and
+      mapped parent, 200 per catalog_v4 process and training process; code at the submit commit; n_train 0 (val stand-in statistics,
+      step 1). Layout, 17 CPU jobs: legs_pools (40 mapped parent pools), the 4 Daniel ''parents at mapped events'' jobs afterok
+      legs_pools (the only ones that read its output), and at once beside it the 8 Daniel probes/parents jobs and the 3 catalog_v4
+      legs_v4 jobs (stored pools only); 40 reads of 2000 events per Daniel job; collect afterok all 16, at the width site
+      pick offers; wall-time targets from the smoke''s SMOKE_TIME scaled to 2000 events and 40 reads (2->4 has more tokens
+      than step 1''s 2->3), recorded with plan target before submission.'
+    control: 'Per probe: the parent read on its own pool (the network''s in-distribution error, the gate''s level); C_med
+      = 1 (and C = 1, b = 0) the no-preference references; DlessIn vs DlessInNoDiag (diagrams), v4_pid vs v4_qn (embedding),
+      DlessInOrd vs DlessInOrd_notop (top processes in training), as in step 1.'
+    seeds: One per arm (existing runs; D641 'First do it and then we decide if we need more seeds'); arm differences are single-seed
+      readings, said so wherever shown.
+    outcome: 'Per separable probe and arm, in the median: YES (the prediction copies the parent) when C_med''s 95% interval
+      lies above 1, NO when below, partial when it holds 1; C_med_net and the variance verdict beside it, a disagreement named.
+      Separable in the median when the 2.5% bootstrap bound of median|(t - t_P@map) - med| exceeds the arm''s median|(q_P
+      - t_P) - med| on the parent''s own pool (the variance verdict gated the same way in variance); else not separable. Per
+      set the counts reported whole, no set-level threshold. Nearest: the parent''s rank as read (rank 1 = the network treats
+      the parent as closest), the share per set and family. Conditioning changes the behaviour on a probe when the two arms''
+      verdicts are YES and NO or their C_med intervals do not overlap.'
+    sources: 'C_med = 1: the no-preference point of D632''s comparison (''is it just mimicking a close example?''); the 95%
+      interval and the gate''s 2.5% bound: the 2000 events'' bootstrap spread (measured noise); the gate''s level: the arm''s
+      own error on the parent''s pool (measured noise); the conditioning rule: non-overlap of those measured intervals (measured
+      noise)'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
