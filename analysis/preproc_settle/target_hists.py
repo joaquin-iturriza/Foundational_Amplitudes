@@ -373,7 +373,7 @@ def merge_parts(z, k):
     pos = frac < 1
     merged = np.full(len(frac), np.nan)
     merged[pos] = T["suprio"][on][pos] + np.log1p(-frac[pos])
-    return {"u": lD - lant, "frac": frac, "merged": merged, "pos": pos, "on": on, "ymin": y,
+    return {"u": lD - lant, "frac": frac, "frac1": np.exp(lD - hyb), "merged": merged, "pos": pos, "on": on, "ymin": y,
             "lnshat": g("lnshat")[on], "plain": T["plain"][on], "suprio": T["suprio"][on], "dipole": T["dipole"][on]}
 
 
@@ -409,19 +409,34 @@ def plot_merge(only=()):
                 ms.append(_band(axs[i], xv[f], x[f], 12, color=col[n], lw=2 if n == "u" else 1.2,
                                 **({"label": lab[n]} if i == 1 else {})))
             lo_, hi_ = min(q.min() for q in ms), max(q.max() for q in ms)
-            axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + (1.9 if i == 1 else 0.05) * (hi_ - lo_ + 1e-9))
+            axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + 0.05 * (hi_ - lo_ + 1e-9))
             axs[i].set_xlabel(xl); axs[i].set_ylabel("median per bin of the shifted value")
         a = axs[-1]
         eq = np.unique(np.quantile(ly, np.linspace(0, 1, 13)))
         b = np.clip(np.digitize(ly, eq[1:-1]), 0, len(eq) - 2)
         c = [np.median(ly[b == j]) for j in range(len(eq) - 1)]
-        q = np.array([np.quantile(m["frac"][b == j], [0.16, 0.5, 0.84]) for j in range(len(eq) - 1)])
-        a.fill_between(c, q[:, 0], q[:, 2], color=ps.C.vermillion, alpha=0.25, lw=0)
-        a.plot(c, q[:, 1], color=ps.C.vermillion, marker="o")
+        qq = {}
+        for key, lab_, cl, mk in (("frac", "least-squares $c_p$", ps.C.vermillion, "o"),
+                                  ("frac1", "unit coefficients", ps.C.blue, "s")):
+            qq[key] = np.array([np.quantile(m[key][b == j], [0.16, 0.5, 0.84]) for j in range(len(eq) - 1)])
+            for j_ in (0, 2):   # the 16% and 84% quantiles: thin lines (two overlapping bands would hide each other)
+                a.plot(c, qq[key][:, j_], color=cl, lw=0.8, ls=":")
+            a.plot(c, qq[key][:, 1], color=cl, marker=mk, label=lab_)
+        q = qq["frac"]
         a.axhline(1, color=ps.C.grey, ls=":", lw=1)
-        a.set_yscale("log"); a.set_xlabel(X[0][1]); a.set_ylabel(r"$c_p\sum_t D_t\,/\,|\mathcal{M}|^2$ per bin," "\n" "median and 16-84%")
+        lo_, hi_ = min(x[:, 0].min() for x in qq.values()), max(x[:, 2].max() for x in qq.values())
+        if hi_ / lo_ > 3:   # a linear axis below a factor 3; plain-number ticks either way
+            from matplotlib.ticker import FuncFormatter
+            a.set_yscale("log")
+            a.yaxis.set_major_formatter(FuncFormatter(
+                lambda t, _: ("%g" % t) if 1e-3 <= t <= 1e4 else r"$10^{%d}$" % round(np.log10(t))))
+            few = hi_ / lo_ < 100   # under two decades: label the minor ticks too, at 1, 2 and 5
+            a.yaxis.set_minor_formatter(FuncFormatter(
+                lambda t, _: ("%g" % float("%.1g" % t)) if few and round(t / 10 ** np.floor(np.log10(t)), 6) in (2, 5) else ""))
+        a.set_xlabel(X[0][1]); a.set_ylabel(r"$c_p\sum_t D_t/|\mathcal{M}|^2$")
         ps.process_label(axs[0], DS[k][2])
-        ps.legend(axs[1], "upper right", fontsize=7)
+        ps.legend_free(axs[1], fontsize=7); ps.make_room(axs[1])
+        ps.legend_free(a, locs=("upper left", "upper right"), fontsize=7); ps.make_room(a)
         ps.save(fig, os.path.join(HERE, "figs", f"merge_{k}"))
         plt.close(fig)
         hw = lambda x: float(np.subtract(*np.nanquantile(x, [0.84, 0.16])) / 2)   # noqa: E731
