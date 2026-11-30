@@ -1,4 +1,5 @@
-# as zz_unshift_rebuild_lxplus_v2.yaml, the train pools of two catalog_v4 entries; windows, counts and sampling of
+# lxplus one-loop train pools of two catalog_v4 entries whose stored column did not reproduce at the unshift batch
+# (plan ladder_data_check) and that CC holds no corrected copy of, rebuilt with the fixed generator; windows, counts and sampling of
 # catalog_v4_gen_signext.yaml, which reads them
 sampling:
   mode: mixture
