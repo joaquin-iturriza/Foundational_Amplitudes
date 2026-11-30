@@ -20,7 +20,7 @@ run config disagrees with this table, the table wins.
 | `use_balanced_sampler` | `false` (equal/uniform sampler) | fixed |
 | `loss` / `loss_aggregation` / `regularization` | `HETEROSC` / `mean` (forced under HETEROSC, training and validation; `geometric_mean` is the default under MSE) / `L2` | `L2` fixed; loss HETEROSC [D52, D71], `MSE` only with a stated reason |
 | **`training.batchsize`** | **`16384`** (biggest that fits; ~36 events/dataset/batch over 448 sets) | fixed for catalog pretraining, no further batch measurement [D649]; a study at another data size or in another comparison's conditions sets its own in its design [D514, D524]; a small-data fine-tune searches the batch as one more hyperparameter of its own DyHPO search [D649] |
-| `data.target_physics_dim_ref` | `qperp` (emission-scale target) in the latest catalog_v4 pretraining (trial_1262); the `config/` default is `shat` | latest setup [D523] |
+| `data.target_physics_dim_ref` | `qperp` (the eikonal-factor target, `physics_scales.qperp_logs`; not `data.target_physics_eikonal`, which it excludes) in the latest catalog_v4 pretraining (trial_1262); unset in `config/`; the code default is `shat` | latest setup [D523] |
 | **`evaluation.batchsize`** | **`16384`** (eval forward-only → match train BS) | fixed |
 | `num_workers` | `2` | fixed |
 | `dtype` / `allow_tf32` / `fused_optimizer` | `float32` / `true` (no-op V100) / `true` | fixed |

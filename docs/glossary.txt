@@ -1,7 +1,7 @@
 # Terms a figure or deck sent to the user may use as they are (.claude/hooks/send_check.py), one per line:
 # term<TAB>plain definition. A term is added only once the user has accepted it.
 # PROPOSED, NOT YET ACCEPTED (2026-10-27): every entry below waits for the user's acceptance.
-dimensionless target	the amplitude divided by its physical scales (the emission scales: powers of the collision energy and of the soft and collinear invariants set by the process), so the network learns a number without units of order one
+dimensionless target	the amplitude divided by its physical scales (the eikonal factor, `physics_scales.qperp_logs`; not `data.target_physics_eikonal`, which it excludes: powers of the collision energy and of the soft and collinear invariants set by the process), so the network learns a number without units of order one
 context vector	a short learned vector per process, fitted from a few of its events, that tells the network which process it is reading; set to zero when reading zero-shot
 catalog_v3	the third generated catalog of processes (October 2026): one pool per class of processes equal up to relabelling, every tree class plus one-loop, loop-induced, alpha_s, heavy-quark and new-physics layers, sampled up to 1 TeV, with seven held-out axes
 catalog_v4	the fourth catalog: catalog v3's processes regenerated with hadron-collider cuts (pT > 10 GeV, abs(eta) < 5), energies up to 6 TeV drawn log-uniform, every tree diagram (electroweak production included) and a massless b quark
