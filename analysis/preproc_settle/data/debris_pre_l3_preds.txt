@@ -1,0 +1,2 @@
+# preproc_settle: the Laplace L3 catalog parent zero-shot predictions, scored (score_zs_pre_l3s44.json) and the arm dropped (D656)
+../tmp/zz_v4_long_v4_het_default25_w8_x1_pre_l3
