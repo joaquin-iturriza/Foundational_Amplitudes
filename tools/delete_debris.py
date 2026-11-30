@@ -16,6 +16,9 @@ CPU job (scripts/job_delete_debris.sh), never on a login node. Classes, each re-
            or withdrawn; any field but findings, history, evidence, dead_ends: D606) or a live slurm job of the user (scontrol record or stdout) names the
            dir or its arm (D605, 2026-11-28: "Then of course delete them, why would they even be there in the first
            place?"); run after every prune pass by scripts/prune_site.sh so they never pile up again
+  listed   the run dirs (runs/kit/<run>) or their per-event prediction subdirs (runs/kit/<run>/preds) named one per line
+           in a committed --list file (an entry's superseded runs, a scorer's npz once collected), kept if a live slurm
+           job of the user names the run; only with --classes listed
 Scheduler logs (*.out in the checkout root) are never deleted here: committed analyses parse them (ws_objective_check.py,
 cited as % src: in docs/results.tex; size_figs.py), so they are evidence, not debris (design review 2026-11-25).
 A class whose listed total exceeds 2x its expected size (--expect-gib) is skipped and reported. Writes the manifest (class, apparent bytes, path) to --manifest before deleting anything, then deletes and prints the
@@ -122,7 +125,7 @@ def pred_dirs(scratch, pred_days, plan):
                 yield e.path, None
 
 
-def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None):
+def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None, listed=None):
     from data_mmap import MMAP_VERSION
     from cache_guard import site_users
     now = time.time()
@@ -158,6 +161,22 @@ def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None):
             p = os.path.join(scratch, "amp_mmap_cache", c["key"])
             if os.path.isdir(p) and not site_users(c["key"]):
                 yield "mmap_shifted", p
+    if "listed" in classes and listed:
+        live = live_text()
+        assert live is not None, "squeue unreadable: no listed run can be shown unused"
+        kit = os.path.join(os.environ["PROJECT_DIR"], "runs", "kit")
+        for ln in open(listed):
+            rel = ln.strip()
+            if not rel or rel.startswith("#"):
+                continue
+            p = os.path.normpath(os.path.join(os.environ["PROJECT_DIR"], rel))
+            run = os.path.relpath(p, kit).split(os.sep)[0]
+            if not os.path.isdir(p):
+                print("ABSENT listed %s" % rel)
+            elif run in live:
+                print("KEPT listed %s: named by a live job" % rel)
+            else:
+                yield "listed", p
     if "preds" in classes:
         for p, why in pred_dirs(scratch, pred_days, plan):
             if why:
@@ -173,6 +192,7 @@ def main():
     ap.add_argument("--classes", default="smoke,mmap,scratch,smoke_models")
     ap.add_argument("--pred-days", type=float, default=7.0, help="preds: kept while any file is newer")
     ap.add_argument("--plan", default=os.path.join(ROOT, "plan", "plan.yaml"))
+    ap.add_argument("--list", default=None, help="listed: a committed file of run dirs / run preds dirs, one per line")
     ap.add_argument("--expect-gib", default="smoke=1.4,mmap=4.8,scratch=2.2,smoke_models=7.0,preds=27.6,mmap_shifted=16.8",
                     help="the inventory's apparent GiB per class (FA-ccin2p3-b949c4ee); a class listing over 2x is skipped")
     ap.add_argument("--dry-run", action="store_true")
@@ -183,10 +203,15 @@ def main():
     lock = open(os.path.join(scratch, "zz_cc_disk", "delete_debris.lock"), "w")
     fcntl.flock(lock, fcntl.LOCK_EX)
     keep = set(a.classes.split(","))
-    rows = [(c, apparent(p), p) for c, p in candidates(scratch, a.scratch_days, keep, a.pred_days, a.plan) if c in keep]
+    rows = [(c, apparent(p), p) for c, p in candidates(scratch, a.scratch_days, keep, a.pred_days, a.plan, a.list)
+            if c in keep]
     for c, _, p in rows:      # a direct child of SCRATCH or of its mmap cache root; a smoke model file under runs/zz_smoke/
         if c == "smoke_models":
             assert p.startswith(os.path.join(os.environ["PROJECT_DIR"], "runs", "zz_smoke") + "/") and os.path.isfile(p), p
+        elif c == "listed":     # a run dir right under runs/kit, or its preds subdir
+            kit = os.path.join(os.environ["PROJECT_DIR"], "runs", "kit")
+            assert os.path.isdir(p) and (os.path.dirname(p) == kit or (os.path.basename(p) == "preds"
+                                         and os.path.dirname(os.path.dirname(p)) == kit)), p
         else:
             assert os.path.dirname(p) in (scratch, os.path.join(scratch, "amp_mmap_cache")), p
     expect = {k: float(v) for k, v in (x.split("=") for x in a.expect_gib.split(","))}

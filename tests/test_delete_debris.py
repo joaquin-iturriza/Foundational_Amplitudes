@@ -134,3 +134,22 @@ def test_preds_kept_when_squeue_unreadable():
         out = _run(s, p, b, "--classes", "preds", "--plan", _preds(t, s, b, live=False))
         assert "zz_v4_short_armold" in os.listdir(s) and "squeue unreadable" in out
         assert not os.path.exists(os.path.join(s, "..", "m.tsv"))
+
+
+def test_listed_runs_and_preds_only():
+    with tempfile.TemporaryDirectory() as t:
+        s, p, b = _tree(t)
+        kit = os.path.join(p, "runs", "kit")
+        for d in ("old_run/models", "keep_run", "zng_joint_x/preds", "live_run"):
+            os.makedirs(os.path.join(kit, d))
+        open(os.path.join(kit, "zng_joint_x", "result.json"), "w").write("{}")
+        open(os.path.join(b, "scontrol"), "w").write("#!/bin/sh\necho StdOut=/nonexistent live_run\n")
+        open(os.path.join(b, "squeue"), "w").write("#!/bin/sh\necho 1\n")
+        lst = os.path.join(t, "list.txt")
+        open(lst, "w").write("# superseded\nruns/kit/old_run\nruns/kit/zng_joint_x/preds\nruns/kit/live_run\nruns/kit/gone\n")
+        out = _run(s, p, b, "--classes", "listed", "--list", lst, "--expect-gib", "listed=1")
+        assert not os.path.exists(os.path.join(kit, "old_run")) and not os.path.exists(os.path.join(kit, "zng_joint_x", "preds"))
+        assert os.path.exists(os.path.join(kit, "zng_joint_x", "result.json")) and os.path.exists(os.path.join(kit, "keep_run"))
+        assert os.path.exists(os.path.join(kit, "live_run")) and "KEPT listed runs/kit/live_run" in out
+        assert "ABSENT listed runs/kit/gone" in out and "deleted listed: 2 entries" in out
+        assert os.path.exists(os.path.join(s, "zeroshot_old1"))      # no other class runs with --classes listed

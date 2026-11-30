@@ -61,6 +61,12 @@ CAT_ARMS = ["A0", "A1", "A3", "A4", "A5a", "A5b", "A6", "L1", "L3"]
 ZNG_ARMS = ["A0", "A1", "A2", "A3", "A4", "A5a", "A6", "L1", "L3"]  # A5b = A1: no s-channel resonance
 
 
+# Z+ng fine-tunes and their from-scratch controls validate every 2% of their 49 / 489 steps (the H5 fine-tunes'
+# cadence): the inherited Suprio-protocol validate_every_n_steps 1000 gave them no validation at all, so no checkpoint
+# selection (the design's early stopping on val_loss_no_reg) and no curve (FA-ccin2p3-0e572400, 2026-11-30)
+ZNG_FT_VAL = ["training.validate_frac=0.02"]
+
+
 def zng_keys(arm):
     ks = list(ARM[arm])
     if arm == "A6":
@@ -164,9 +170,9 @@ def runs():
         for d, t in ((1000, 49), (10000, 489)):
             for a in ZNG_ARMS:
                 par = ZNG_BASE if (k == 1 and a == "A1") else zpar(a, k)
-                R.append(kit_run("pre_zngft%d_%s_d%d" % (k, a, d), "lxplus", ZNG_DS[k], d, t, "A_ft", zng_keys(a), ZNG_LR,
+                R.append(kit_run("pre_zngft%d_%s_d%d" % (k, a, d), "lxplus", ZNG_DS[k], d, t, "A_ft", zng_keys(a) + ZNG_FT_VAL, ZNG_LR,
                                  0.25, "ft", env={"KIT_PARENT": par}, parent=par))
-                R.append(kit_run("pre_zngscr%d_%s_d%d" % (k, a, d), "lxplus", ZNG_DS[k], d, t, "A", zng_keys(a), ZNG_LR,
+                R.append(kit_run("pre_zngscr%d_%s_d%d" % (k, a, d), "lxplus", ZNG_DS[k], d, t, "A", zng_keys(a) + ZNG_FT_VAL, ZNG_LR,
                                  0.25, "ft", env={"KIT_PARENT": ZNG_BASE}))
     # --- L-GATr-slim on Z+ng (storyline 3a): n<=3 parent under Suprio's protocol at A0, its n=4 fine-tunes and slim
     # from-scratch controls at D_ft 1e3, 1e4; the winner's slim parent and fine-tunes are added once the winner is
@@ -175,9 +181,9 @@ def runs():
     R.append(kit_run("pre_slim3_A0", "lxplus", ZNG_DS[0], 500000, 200000, "A", zng_keys("A0"), ZNG_LR, 7.35,
                      "parents", env={"KIT_PARENT": SLIM_BASE}, extra_ds=ZNG_DS[1:3]))
     for d, t in ((1000, 49), (10000, 489)):
-        R.append(kit_run("pre_slimft3_A0_d%d" % d, "lxplus", ZNG_DS[3], d, t, "A_ft", zng_keys("A0"), ZNG_LR, 0.375,
+        R.append(kit_run("pre_slimft3_A0_d%d" % d, "lxplus", ZNG_DS[3], d, t, "A_ft", zng_keys("A0") + ZNG_FT_VAL, ZNG_LR, 0.375,
                          "ft", env={"KIT_PARENT": spar}, parent=spar))
-        R.append(kit_run("pre_slimscr3_A0_d%d" % d, "lxplus", ZNG_DS[3], d, t, "A", zng_keys("A0"), ZNG_LR, 0.375,
+        R.append(kit_run("pre_slimscr3_A0_d%d" % d, "lxplus", ZNG_DS[3], d, t, "A", zng_keys("A0") + ZNG_FT_VAL, ZNG_LR, 0.375,
                          "parents", env={"KIT_PARENT": SLIM_BASE}))   # reads nothing of the parent: goes with it
     # --- D395 smokes, ~50 steps through every stage, one per new launch path
     sm = lambda name, site, ds, mode, keys, lr, env, extra=(): kit_run(
