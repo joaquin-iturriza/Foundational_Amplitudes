@@ -71903,8 +71903,6 @@ entries:
   decisions:
   - D658
   next:
-    1: Read the lxplus scan (site logs FA-lxplus-5e274b00 -n 100000, its HPSCAN lines to analysis/hp_defaults/data/scan_lxplus.txt),
-      rerun collect.py, lr_figs.py and summary_figs.py
     2: Read the Jean Zay scan once a mechanical-worker has fixed site sync's silent bundle failure and submitted it (site
       run --item hp_defaults --job jeanzay FA -- python analysis/hp_defaults/site_scan.py, output to data/scan_jeanzay.txt),
       rerun collect and the figures
@@ -72089,11 +72087,6 @@ entries:
       Zay sync: push hangs, the bundle fallback ends without moving refs/ccorch/trunk (JZ still at 31475f37c, 391 commits
       behind); retried detached with --timeout 1800.'
   step_why:
-    1:
-      feeds: the defaults Joaquin agrees to (D658)
-      if:
-      - 'cell medians of the current setup move beyond their IQR: redraw and revise the proposed defaults'
-      - 'they stay inside: figures v2 sent as the final summary, defaults unchanged'
     2:
       feeds: the defaults Joaquin agrees to (D658)
       if:
@@ -72105,7 +72098,6 @@ entries:
       - 'he agrees: write-up in docs/results.tex, config/ and the sweep template carry the defaults, plan done'
       - 'he changes one: redo that default as he says'
   step_waits:
-    '1': FA-lxplus-5e274b00
     '2': 'detach jz_sync50_scan: site sync to Jean Zay in 50-commit bundles, then the JZ scan CPU job'
   handoff:
     state: 'Design passed (2026-11-30, revised once after FIX). Inventory built from the CC scan (2010 sweep dirs), sweeps_local
