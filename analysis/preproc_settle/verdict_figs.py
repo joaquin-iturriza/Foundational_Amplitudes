@@ -22,7 +22,7 @@ ORDER = ["A0", "A1", "A5a", "A5b", "A2", "A3", "A4", "A6", "A7", "A5c"]   # one 
 # design: arms identical to another in a setting do not run there (KIT and t tbar: A5a, A5b = A1, A6 = A4; Z+ng: A5b = A1)
 SAME = {"kit": {"A5a": "A1", "A5b": "A1", "A6": "A4", "A7": "A3"}, "tt": {"A5a": "A1", "A5b": "A1", "A6": "A4", "A7": "A3"},
         "zng": {"A5b": "A1"}}   # A7 = A3 where F is constant (KIT, t tbar: launch.py)
-WHY = {"A2": "Suprio's antenna refuses tops, colourless and four-quark processes (no t tbar, no catalogue)",
+WHY = {"A2": "Suprio's target not yet run on the catalogue and t tbar (antenna extended to every process, preproc_settle step 8)",
        "A5c": "one loop over Born applies only to one-loop targets"}
 
 

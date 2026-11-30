@@ -2844,14 +2844,16 @@ class AmplitudeExperiment(BaseExperiment):
 
     def _antenna_log(self, name, mom_phys):
         """data.target_physics_antenna (preproc_settle arm A2, Suprio's target, backups/suprio_target/joaquin_2026-11-28.txt):
-        per event log(N_c^(L + n_g) R), R = s_hat^(n+1) sum over the n! gluon orderings of 1/(s_{q g1} s_{g1 g2} ...
-        s_{gn qbar}), s_ij = 2|p_i.p_j|, L the quark lines and n_g = n the external gluons; the target subtracts it.
-        With dim_ref=shat, dim_only, orders and iden on, the target is his T' = log|M|^2 + (N-4) log s_hat - log K - log R.
-        His text writes R only in s_hat and the invariants s_ij = 2|p_i.p_j| of the chain q, g1..gn, qbar, so it is
-        evaluated literally on any process's one massless q qbar line: the beams (his q qbar -> Z + n g) or both quarks
-        outgoing from lepton beams (e+e- -> q qbar + n g, where it is the standard leading-colour antenna; design passed
-        2026-11-28T23:30). Any other colour structure (all-gluon, four-quark, colourless, a top, one quark in and one
-        out) is refused until Joaquin says how R extends there (preproc_settle's open question). 0 when the option is off."""
+        per event log(N_c^(L + n_g) R), the target subtracts it; 0 when the option is off. On one massless q qbar line
+        plus n gluons R = s_hat^(n+1) sum over the n! gluon orderings of 1/(s_{q g1} s_{g1 g2} ... s_{gn qbar}),
+        s_ij = 2|p_i.p_j| (his text; with dim_ref=shat, dim_only, orders and iden on the target is his
+        T' = log|M|^2 + (N-4) log s_hat - log K - log R). Every other process takes the standard leading-colour
+        antenna (preproc_settle step 8, coordinator 2026-11-30): colour charges by crossing (outgoing quark and
+        incoming antiquark a triplet, the other two an antitriplet), a line joins a triplet to an antitriplet, massive
+        or one-in-one-out lines on the same chain; several lines the product of one chain per line, summed over the
+        triplet-antitriplet pairings and over every split of the gluons into ordered sub-chains; no quark: the cyclic
+        Parke-Taylor chain R = s_hat^n sum over the (n-1)!/2 distinct cyclic orderings of 1/(s_{g1 g2} ... s_{gn g1});
+        no coloured particle: R = 1. The first two slots are the beams."""
         if not bool(self.cfg.data.get("target_physics_antenna", False)):
             return 0.0
         import itertools
@@ -2860,21 +2862,35 @@ class AmplitudeExperiment(BaseExperiment):
             import mg5_pipeline_final as mg
             pdgs = [int(x) for x in mg.PROCESSES[name]["pdg_ids"]]
         assert len(pdgs) == mom_phys.shape[1], (name, pdgs, mom_phys.shape)
-        qs = [i for i, p in enumerate(pdgs) if 1 <= abs(p) <= 6]
+        # triplets / antitriplets after crossing the beams into the final state
+        trip = [i for i, p in enumerate(pdgs) if 1 <= abs(p) <= 6 and (p > 0) == (i > 1)]
+        anti = [i for i, p in enumerate(pdgs) if 1 <= abs(p) <= 6 and (p > 0) != (i > 1)]
         gs = [i for i, p in enumerate(pdgs) if p == 21]
-        # one massless q qbar pair, both beams (his q qbar -> Z + n g) or both outgoing (crossed: e+e- -> q qbar + n g)
-        assert len(qs) == 2 and pdgs[qs[0]] == -pdgs[qs[1]] and abs(pdgs[qs[0]]) <= 5 and gs and (
-            qs == [0, 1] or (qs[0] > 1 and all(abs(pdgs[i]) in (11, 13, 15) for i in (0, 1)))), (
-            f"data.target_physics_antenna: {name} {pdgs} is not one massless quark line plus gluons, where Suprio's R "
-            f"is defined (backups/suprio_target/joaquin_2026-11-28.txt)")
-        out = np.full(mom_phys.shape[0], (1 + len(gs)) * np.log(3.0))
+        assert len(trip) == len(anti), f"data.target_physics_antenna: {name} {pdgs}: unbalanced colour triplets"
+        L, n = len(trip), len(gs)
+        out = np.full(mom_phys.shape[0], (L + n) * np.log(3.0))
+        if L + n == 0:
+            return out
         pp = mom_phys.astype(np.float64)
-        g = np.clip(2.0 * np.abs(np.einsum("npc,nqc->npq", pp * np.array([1.0, -1.0, -1.0, -1.0]), pp)), 1e-300, None)
+        lg = np.log(np.clip(2.0 * np.abs(np.einsum("npc,nqc->npq", pp * np.array([1.0, -1.0, -1.0, -1.0]), pp)), 1e-300,
+                            None))
         q = pp[:, 0] + pp[:, 1]
         ls = np.log(q[:, 0] ** 2 - (q[:, 1:] ** 2).sum(axis=1))
-        # log of the sum over orderings, each term a product of n+1 invariants divided into s_hat^(n+1)
-        terms = [ls * (len(gs) + 1) - sum(np.log(g[:, a, b]) for a, b in zip((qs[0],) + o, o + (qs[1],)))
-                 for o in itertools.permutations(gs)]
+        cs = lambda c: sum(lg[:, a, b] for a, b in zip(c[:-1], c[1:]))   # log(s_c0c1 s_c1c2 ...)
+        if L == 0:   # cyclic chains, g1 fixed first, each reflection once
+            terms = [n * ls - cs((gs[0],) + o + (gs[0],)) for o in itertools.permutations(gs[1:])
+                     if len(o) < 2 or o[0] < o[-1]]
+            return out + np.logaddexp.reduce(np.stack(terms), axis=0)
+        terms = []
+        for pair in itertools.permutations(anti):          # line k joins trip[k] and pair[k], lower slot first
+            ends = [(min(t, a), max(t, a)) for t, a in zip(trip, pair)]
+            for o in itertools.permutations(gs):           # the gluons in order, cut into L consecutive sub-chains
+                for cut in itertools.combinations_with_replacement(range(n + 1), L - 1):
+                    b = (0,) + cut + (n,)
+                    terms.append(ls * (n + L) - sum(cs((ends[k][0],) + o[b[k]:b[k + 1]] + (ends[k][1],))
+                                                    for k in range(L)))
+        # distinct (o, cut) give distinct tuples of ordered sub-chains, so every split is counted once; on one line the
+        # sum is the q qbar + n g one term by term, bitwise (the memmap caches of arm A2 stay valid)
         return out + np.logaddexp.reduce(np.stack(terms), axis=0)
 
     def _iden_log(self, name):
