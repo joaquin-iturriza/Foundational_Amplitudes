@@ -24,6 +24,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 DATA = os.path.join(HERE, "data")
 WSD_DEFAULT = datetime(2026, 11, 13, tzinfo=timezone.utc).timestamp()
+HET_DEFAULT = datetime(2026, 10, 31, tzinfo=timezone.utc).timestamp()   # HETEROSC the default loss (9575cdb2, D226)
+GUIDED = datetime(2026, 10, 10, tzinfo=timezone.utc).timestamp()        # DyHPO surrogate fixed (4606315, sec:lrlaw)
 LR_KEYS = ("training.lr", "fine_tune.lr_scale")
 EDGE = 0.15   # best within 15 % of the log range from an end of the window = at the edge (sweep/aggregate_hpo_optima.py)
 
@@ -157,6 +159,12 @@ def describe(name, cfg, trials, best_cfg, mtime, sites, source, site_recipe=None
     if sch is None:
         sch = "WSD" if (mtime or 0) >= WSD_DEFAULT else "CosineAnnealingLR"
         inferred.append("scheduler")
+    loss = ctx.get("training.loss")
+    if loss is None and mtime:
+        loss = "HETEROSC" if mtime >= HET_DEFAULT else "MSE"
+        inferred.append("loss")
+    era = ("2026-09 harvest" if source == "hpo_optima.json" else
+           "random search" if (mtime or 0) < GUIDED else "guided search")
     names, ntr = processes(ctx, site_recipe)
     pre = ctx.get("fine_tune.pretrained_path")
     n_proc = len(names) if names else None
@@ -180,7 +188,7 @@ def describe(name, cfg, trials, best_cfg, mtime, sites, source, site_recipe=None
         "n_proc": n_proc, "D_per_proc": D, "D_total": D * n_proc if D and n_proc else None,
         "t_steps": num(best.get("t_steps")) if best else None,
         "batchsize": num(ctx.get("training.batchsize")), "optimizer": opt, "scheduler": sch, "inferred": inferred,
-        "loss": ctx.get("training.loss"), "num_heads": num(ctx.get("model.net.num_heads")),
+        "loss": loss, "era": era, "setup": f"{opt}, {sch}, {loss}", "num_heads": num(ctx.get("model.net.num_heads")),
         "parent": pre if setting == "fine-tune" else None,
         "swept": [e.get("name") for e in space], "space": space, "lr_key": lr_key, "lr_best": lr_best,
         "lr_edge_pos": p, "lr_at_edge": None if p is None else (p < EDGE or p > 1 - EDGE),
