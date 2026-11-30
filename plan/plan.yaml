@@ -72038,6 +72038,13 @@ entries:
     text: 'Jean Zay sync (2026-11-30 after the hand-off): the push hung up, site sync fell back to a bundle and exited 0,
       but printed no ''now at'' line, so the JZ checkout may still be at 31475f37c. Check ''site run jeanzay FA -- git log
       --oneline -1'' before the JZ scan.'
+  - at: '2026-11-30T23:02:17+00:00'
+    text: 'collect.py labelled 156 drive.py searches AdamW (optimizer inferred) that are Muon: their sweep config sets only
+      base_config (a run dir), whose optimizer/scheduler/loss collect never read. Fixed in ceb239198: a drive trial''s resolved
+      config.yaml from the tier-0 mirror (228 of 307 drive sweeps), else the base_config parent''s keys from another sweep
+      of the same base; collect now prints any search sweeping muon_weight_decay under a non-Muon optimizer (0 left). Jean
+      Zay sync: push hangs, the bundle fallback ends without moving refs/ccorch/trunk (JZ still at 31475f37c, 391 commits
+      behind); retried detached with --timeout 1800.'
   step_why:
     1:
       feeds: the inventory every figure and default rests on
