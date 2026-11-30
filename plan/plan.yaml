@@ -65395,6 +65395,20 @@ entries:
       remaining conditional budget ~41 GPU-h <- D648''s ~62 GPU-h less nothing spent on searches (the entry''s 534 registry
       runs, 217 GPU-h start to end, include no search) and D648''s ~221 GPU-h set against 217 spent plus this revision''s
       ~25'
+    passed_at: '2026-11-30T10:47:14+00:00'
+    reviewer: 'Revision 11b re-checked against the 11a FIX: (1) D395 smoke smoke_kit_valtest in launch.py @aefc299c0 (A0 u
+      ubar g, KIT_VALTEST=1, 1e6, 50 steps through sigma, kit_predict rebuild, kit_zoom --bulk-first), the 14 1e6 runs wait
+      on it; (2) ordering per wave on the output it reads (cat_a7 on smoke_cat_a7, Z+ng parents and scratch controls on smoke_zng3_A7,
+      fine-tunes on smoke_zngft3_A7 and their parent, KIT/H5 fine-tunes on cat_a7); (3) disk: 9e5 pool 187.2 MB -> 1e6 pools
+      ~0.55 GB shared, ladder ~1.6 GB, peak ~4.6 GB against CC''s 6.7 GB free (df read 2026-11-30), df re-read per wave with
+      1.5 GB margin else lxplus; (4) A7''s NO goes through the conditional 8-trial search best against best within ~41 GPU-h
+      left (221+62 approved D648, 217 spent + 25), beyond to Joaquin; (5) misquote removed, source D648. Check 2: data-savings
+      measure moves 2.08x-3.94x per rung vs the 1.23 bar (kit_parents_zoom); hybrid zero-shot MSE 0.72/0.79/0.43 of the emission
+      scales'' (results.tex l.5998, prep_hybrid.py @3bd4fab) vs 1.06-1.24 two-seed spread. Check 3: one seed (D645), bars
+      from measured spreads (kit_zoom_spread.json 1.23/3.35, d539s.json 1.51). A7=A3 on KIT/t tbar holds in wrappers._asym_mu
+      (logF - asym_logF0 = 0 for constant F). Searched for check 5: compartment, hybrid+asym, n1000000, valtest, hybrid reference
+      scale in docs/results.tex; 9e5, 1e6, mix, bulk_test in site decisions: only the catalog_v3 hybrid result, which prior
+      names.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
