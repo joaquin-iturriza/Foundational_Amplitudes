@@ -573,6 +573,13 @@ case "$ARM" in
                             LB="${LONG_BEST:?LONG_BEST=<sweep>/<trial> for v4_het_long_best}"
                             SIGMA_FROM="runs/$LB"; OUT_FIXED="runs/catalog_v4_long/best_${LB//\//_}"
                             TRAIN="$PROJECT_DIR/recipes/catalog_v4_default25_train.yaml" ;;
+    # catalog_case step 3 (D629, D646): the LLoCa pretrained on Daniel's published catalogue (llm_compare part (c)'s
+    # best trial, its own sigma stage) read zero-shot on catalog_v4's axes, mode eval only (EVAL_SMOKE=1: two probes
+    # per axis, the D395 smoke); every probe with an external b is left out (D646), and the two catalogues' physics
+    # difference is allowed on every axis (TRAIN is the parent's catalogue, the physics check's reference)
+    dan_c_best)             CAT=v4; CROSS=(PP4 EE4 HD4 HD5); HET=1; XDAN=1
+                            OUT_FIXED=runs/llmcmp_c_qperp/trial_1860
+                            TRAIN="$PROJECT_DIR/recipes/catalog_daniel_train.yaml" ;;
     *) echo "unknown arm $ARM"; exit 1 ;;
 esac
 if [ -n "$WS_PARENT" ]; then
@@ -598,6 +605,10 @@ if [ -n "$WS_PARENT" ]; then
 fi
 OUT="$PROJECT_DIR/${OUT_FIXED:-runs/catalog_${CAT}_short/$ARM}"; PRED="$SCRATCH/zz_${CAT}_short_$ARM"
 [ -n "$SIGMA_FROM" ] && PRED="$SCRATCH/zz_v4_long_best_${LONG_BEST//\//_}"
+if [ -n "$EVAL_SMOKE" ]; then
+    [ -n "$XDAN" ] && [ "$MODE" = eval ] || { echo "EVAL_SMOKE only on dan_c_best, mode eval"; exit 1; }
+    PRED="${PRED}_smoke"
+fi
 # an axis's recipe: the arm's catalog's held-out axis, or one of the cross reads
 axis_recipe() { case "$1" in
     XV3) echo recipes/catalog_v3_shared_heldout.yaml ;; XV4) echo recipes/catalog_v4_shared_heldout.yaml ;;
@@ -777,7 +788,7 @@ fi
 # before any GPU time is spent; submit with --hdr=--time=<its slurm_time>
 if [ -n "$TRAIN_ONLY" ]; then
     echo "V3_WALL training only ($ITERS_FIXED steps, no reads): 1.01 s/step + 15 min start-up (tools/short_wall.py rates)"
-elif [ -n "$SLURM_JOB_ID" ] && [ "$MODE" != smoke ] && [ "$MODE" != probe ] && [ "$MODE" != prebuild ]; then
+elif [ -n "$SLURM_JOB_ID" ] && [ "$MODE" != smoke ] && [ "$MODE" != probe ] && [ "$MODE" != prebuild ] && [ -z "$EVAL_SMOKE" ]; then
     LIM=$(squeue -h -j "$SLURM_JOB_ID" -o %l 2>/dev/null)
     WALL=$(python tools/short_wall.py --train "$TRAIN" --cat "$CAT" --axes "${AXES[@]}" \
            $([ "$MODE" = eval ] && echo --eval) ${SIGMA_FROM:+--eval-stage} ${ITERS_FIXED:+--iters $ITERS_FIXED} ${HET:+--het} ${LH:+--width "$LH"} ${LIM:+--limit "$LIM"}) \
@@ -974,6 +985,20 @@ yaml.safe_dump({**{k: v for k, v in r.items() if k != "processes"}, "processes":
 PY
         AR="$R/EE4_present.yaml"
     fi
+    # dan_c_best (D646): the probes with an external b are out of the comparison (Daniel's b is massive, ours massless)
+    if [ -n "$XDAN" ]; then
+        python - "$AR" "$R/${A}_nob.yaml" "$A" <<'PY' || exit 1
+import sys, yaml
+import mg5_pipeline_final as mg
+r = yaml.safe_load(open(sys.argv[1]))
+cfg = lambda p: mg.PROCESSES.get(p["name"]) or mg.PROCESSES[p["base"]]   # an unknown probe raises, never passes
+hasb = [p["name"] for p in r["processes"] if any(abs(int(x)) == 5 for x in cfg(p)["pdg_ids"])]
+keep = [p for p in r["processes"] if p["name"] not in hasb]
+print(f"V3_AXIS_NOB {sys.argv[3]}: {len(keep)} of {len(r['processes'])} read, with an external b (D646): {sorted(hasb)}")
+yaml.safe_dump({**{k: v for k, v in r.items() if k != "processes"}, "processes": keep}, open(sys.argv[2], "w"))
+PY
+        AR="$R/${A}_nob.yaml"
+    fi
     mkdir "$R/$A" || exit 1
     # an earlier job's predictions for this arm and axis are moved aside (never deleted): the folder then holds this
     # job's reads only, so a probe this job fails cannot be answered by a stale prediction
@@ -1000,7 +1025,7 @@ print(sum(not glob.glob(os.path.join(os.environ['DATA_DIR'], f\"{p['name']}_*_{s
     if [ "$miss" != 0 ]; then echo "V3_AXIS_SKIPPED $A: $miss pools not generated"; continue; fi
     P=("$R/$A"/*.yaml)
     # smoke: two probes per axis; on H5 one that changes sign and one that does not, so both scorings are exercised
-    if [ "$MODE" = smoke ]; then
+    if [ "$MODE" = smoke ] || [ -n "$EVAL_SMOKE" ]; then
         P=($(python -c "
 import json, os, sys
 au = json.load(open('analysis/catalog_v3/pool_audit.json'))['pools']
@@ -1010,7 +1035,7 @@ print(' '.join(([f for f in fs if neg(f)][:1] + [f for f in fs if not neg(f)][:1
     fi
     # every recipe about to be read is one of this axis's recipe and of the run's catalog (its probes' name prefix: the
     # arm's catalog on its own axes, v3_ / v4_ / pp13_ on the cross reads); outside smoke, all of the axis's probes
-    python - "$CAT" "$A" "$AR" "$MODE" "${P[@]}" <<'PY' || exit 1
+    python - "$CAT" "$A" "$AR" "${EVAL_SMOKE:+smoke}${EVAL_SMOKE:-$MODE}" "${P[@]}" <<'PY' || exit 1
 import os, sys, yaml
 cat, axis, ar, mode, files = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5:]
 pfx = {"XV3": "v3_", "XV4": "v4_", "PP": "pp13_", "PP4": ("pp13v4_", "pp13_"), "EE4": "ee4_", "HD4": "hd_", "HD5": "hd_", "DAN": "dc_", "DANID": "v4_"}.get(axis, f"{cat}_")
@@ -1029,6 +1054,7 @@ PY
     # DAN: Daniel's pools differ from catalog_v4's physics by design (massive b, his alpha_s rule, coupling kind, MT);
     # that cross-catalog difference is what the read measures, with DANID as its calibration
     [ "$A" = DAN ] && SM+=(--allow-physics-mismatch "DAN: cross-catalog read of arXiv:2606.23791's held-out pools (plan dan_zeroshot_v4)")
+    [ -n "$XDAN" ] && SM+=(--allow-physics-mismatch "$A: a parent pretrained on arXiv:2606.23791's catalogue read on catalog_v4's b-free probes (plan catalog_case step 3, D646)")
     python tools/zero_shot_parent.py --parent "$READ_PARENT" --save-dir "$PRED/$A" --split "$SPLIT" "${SM[@]}" "${P[@]}" | sed -u "s/^/$A /"
     [ "${PIPESTATUS[0]}" = 0 ] || exit 1
     # H5's sign-changing pools: the sign head's own scoring too (magnitude and wrong-sign share, the signed A/B's metrics)

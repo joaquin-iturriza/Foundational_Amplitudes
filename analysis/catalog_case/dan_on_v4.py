@@ -1,0 +1,111 @@
+"""catalog_case step 3 (D629, D646): zero shot on catalog_v4's held-out axes, the LLoCa pretrained on Daniel's published
+catalogue (llm_compare part (c)'s best, runs/llmcmp_c_qperp/trial_1860, sigma stage; job_catalog_v3_short.sh dan_c_best)
+against the one pretrained on catalog_v4 (trial 1262, sigma stage; FA-ccin2p3-6f8a1eed), on the same probes and split.
+Probes with an external b are out (D646): the Daniel side's reads exclude them, so the probes read are those both
+folders hold. Per probe, d = q - t (log|M|^2 residual, natural log): median |d| (primary), MSE, median |Delta|,
+Delta = exp(d) - 1. Per axis: each model's median over probes; the per-probe ratio Daniel's over ours of median |d|,
+its median, the share below 1 and the gap = median |log10 ratio| (MOVES above 0.06; the MSE gap against 0.12).
+Figures: figs/dan_on_v4_axes (per-axis medians), figs/dan_on_v4_delta_<axis> (pooled residuals), figs/dan_on_v4_dist_<axis>
+(true against predicted log|M|^2 on the axis's largest-gap probe). Runs on CC (the reads sit in SCRATCH):
+    python analysis/catalog_case/dan_on_v4.py [--dan DIR] [--v4 DIR]
+"""
+import argparse, glob, json, os, sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
+import plot_style as ps  # noqa: E402
+
+AXES = ["H1", "H2", "H2p5", "H3", "H5", "H6", "H7E", "H7c", "PP4", "EE4", "HD4", "HD5"]
+NAMES = {"H1": "new combinations", "H2": r"$2\to4$", "H2p5": r"$2\to5$", "H3": "top at other masses",
+         "H5": "one loop", "H6": r"$\alpha_s=0.13$", "H7E": r"$\sqrt{\hat s}$ 6-20 TeV", "H7c": r"$p_T\geq30$ GeV",
+         "PP4": r"our classes, $pp$", "EE4": r"our classes, $e^+e^-$", "HD4": "held out, MadEvent",
+         "HD5": "one loop, MadEvent"}
+DAN, OURS = "pretrained on\nDaniel's catalogue", "pretrained on\nour catalogue"
+S = os.environ.get("SCRATCH", "")
+ap = argparse.ArgumentParser()
+ap.add_argument("--dan", default=f"{S}/zz_v4_short_dan_c_best")
+ap.add_argument("--v4", default=f"{S}/zz_v4_long_best_cov_v4_long_hpo8_cc_68224_trial_1262")
+a = ap.parse_args()
+
+
+def read(f):
+    z = np.load(f)
+    t, q = z["t"].astype(float), z["q"].astype(float)
+    lf = z["logF"].astype(float) if len(z["logF"]) == len(t) else np.zeros_like(t)
+    return t - lf, q - lf
+
+
+def meas(t, q):
+    d = q - t
+    return {"med_abs_log": float(np.median(np.abs(d))), "mse": float(np.mean(d ** 2)),
+            "med_abs_delta": float(np.median(np.abs(np.expm1(d))))}
+
+
+out = {"axes": {}, "dan": a.dan, "v4": a.v4}
+data = {}
+for ax_ in AXES:
+    fd = {os.path.basename(f): f for f in glob.glob(f"{a.dan}/{ax_}/*.npz")}
+    fv = {os.path.basename(f): f for f in glob.glob(f"{a.v4}/{ax_}/*.npz")}
+    both = sorted(set(fd) & set(fv))
+    if not both:
+        print(f"{ax_}: no probe read by both ({len(fd)} Daniel's, {len(fv)} ours)")
+        continue
+    ev = {n: (read(fd[n]), read(fv[n])) for n in both}
+    rec = {n[:-4]: {"dan": meas(*ev[n][0]), "v4": meas(*ev[n][1])} for n in both}
+    r = np.array([v["dan"]["med_abs_log"] / v["v4"]["med_abs_log"] for v in rec.values()])
+    rm = np.array([v["dan"]["mse"] / v["v4"]["mse"] for v in rec.values()])
+    s = {"n": len(both), "only_dan": sorted(set(fd) - set(fv)), "only_v4_count": len(set(fv) - set(fd)),
+         "median_dan": float(np.median([v["dan"]["med_abs_log"] for v in rec.values()])),
+         "median_v4": float(np.median([v["v4"]["med_abs_log"] for v in rec.values()])),
+         "ratio_median": float(np.median(r)), "share_dan_below": float(np.mean(r < 1)),
+         "gap": float(np.median(np.abs(np.log10(r)))), "gap_mse": float(np.median(np.abs(np.log10(rm)))),
+         "median_delta_dan": float(np.median([v["dan"]["med_abs_delta"] for v in rec.values()])),
+         "median_delta_v4": float(np.median([v["v4"]["med_abs_delta"] for v in rec.values()]))}
+    s["verdict"] = "MOVES" if s["gap"] > 0.06 else "LEVEL"
+    s["largest_gap_probe"] = both[int(np.argmax(np.abs(np.log10(r))))][:-4]
+    out["axes"][ax_] = {"summary": s, "probes": rec}
+    data[ax_] = ev
+    print(f"{ax_:5s} n={s['n']:4d} median|log| Daniel's {s['median_dan']:.3g} ours {s['median_v4']:.3g} "
+          f"ratio {s['ratio_median']:.3g} gap {s['gap']:.3f} (MSE {s['gap_mse']:.3f}) Daniel's lower on "
+          f"{100 * s['share_dan_below']:.0f}% -> {s['verdict']}")
+os.makedirs(os.path.join(HERE, "data"), exist_ok=True)
+json.dump(out, open(os.path.join(HERE, "data", "dan_on_v4.json"), "w"), indent=1)
+
+# per-axis medians, axes ordered by the ratio (ours most ahead first)
+order = sorted(out["axes"], key=lambda k: -out["axes"][k]["summary"]["ratio_median"])
+fig, ax = ps.figure()
+x = np.arange(len(order))
+ax.plot(x, [out["axes"][k]["summary"]["median_dan"] for k in order], "s", color=ps.C.vermillion, label=DAN)
+ax.plot(x, [out["axes"][k]["summary"]["median_v4"] for k in order], "o", color=ps.C.blue, label=OURS)
+ax.set_yscale("log")
+ax.set_xticks(x)
+ax.set_xticklabels(order)
+ax.set_xlabel("held-out axis of our catalogue")
+ax.set_ylabel(r"median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
+ps.legend(ax, "upper right")
+ps.save(fig, os.path.join(HERE, "figs", "dan_on_v4_axes"))
+
+for k, ev in data.items():
+    dd = np.concatenate([e[0][1] - e[0][0] for e in ev.values()])
+    dv = np.concatenate([e[1][1] - e[1][0] for e in ev.values()])
+    lo, hi = min(dd.min(), dv.min()), max(dd.max(), dv.max())
+    e = np.linspace(lo, hi, 61)
+    fig, ax = ps.figure()
+    ax.hist(dd, e, histtype="step", color=ps.C.vermillion, label=DAN)
+    ax.hist(dv, e, histtype="step", color=ps.C.blue, label=OURS)
+    ax.set_yscale("log")
+    ax.set_xlabel(r"$\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$")
+    ax.set_ylabel("events")
+    ps.legend(ax, "upper left")
+    ps.save(fig, os.path.join(HERE, "figs", f"dan_on_v4_delta_{k}"))
+    n = out["axes"][k]["summary"]["largest_gap_probe"] + ".npz"
+    (t, qd), (_, qv) = ev[n]
+    e = np.linspace(min(t.min(), qd.min(), qv.min()), max(t.max(), qd.max(), qv.max()), 41)
+    tc = np.histogram(t, e)[0]
+    fig, ax = ps.figure()
+    ps.true_pred_hist(ax, [{"label": lab, "edges": e, "pred": np.histogram(q, e)[0], "truth": tc, "style": {"color": c}}
+                           for lab, q, c in ((DAN, qd, ps.C.vermillion), (OURS, qv, ps.C.blue))],
+                      xlabel=r"$\log|\mathcal{M}|^2$")
+    ps.save(fig, os.path.join(HERE, "figs", f"dan_on_v4_dist_{k}"))
