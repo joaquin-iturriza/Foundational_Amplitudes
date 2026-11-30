@@ -64451,12 +64451,13 @@ entries:
     runs:
     - FA-ccin2p3-1805e04b
     - FA-ccin2p3-65103811
-    commit: 42df392c7
+    commit: 5431eae81
     paths:
     - analysis/qn_embedding/encoding_audit.py
     - analysis/qn_embedding/out/encoding_audit.json
     - analysis/qn_embedding/out/encoding_table.tsv
     - analysis/qn_embedding/out/qn_entry_audit.png
+    - analysis/qn_embedding/pidqn_lnmed.py
   dead_ends: []
   asks: []
   step_why:
