@@ -107,6 +107,7 @@ def panel(ax, p):
     opened += draw_final(ax, lo, p, "o-", color=ps.C.blue, label=own[0]) or []
     opened += draw_final(ax, hi, p, "o-", color=ps.C.vermillion, label=own[1]) or []
     if lead and lead[0] not in (hi, lo):
+        print(f"rung_focus: {p}: lowest mean error drawn: {lead[0]}")
         k = 0 if lead[0] == "tp3_uu64fte" else int(short(lead[0])[1:])
         own.append("lowest mean error: " + upto(k).removeprefix("ladder "))
         opened += draw_final(ax, lead[0], p, "o-", color=ps.C.green, label=own[-1]) or []
