@@ -5148,7 +5148,7 @@ class AmplitudeExperiment(BaseExperiment):
             val_loss = _combine(list(proc_losses.values()))
 
         if self._records_val(step):
-            self.val_steps.append(step + 1)
+            self.__dict__.setdefault("val_steps", []).append(step + 1)   # eval-only readers call _validate without train()
             self.val_loss.append(val_loss)
             if val_loss_no_reg is not None:
                 self.val_loss_no_reg.append(val_loss_no_reg)

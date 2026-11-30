@@ -2372,7 +2372,7 @@ class BaseExperiment:
             torch.cuda.empty_cache()
 
         if self._records_val(step):
-            self.val_steps.append(step + 1)
+            self.__dict__.setdefault("val_steps", []).append(step + 1)   # eval-only readers call _validate without train()
             self.val_loss.append(val_loss)
             if losses_no_reg:
                 self.val_loss_no_reg.append(np.mean(losses_no_reg))
