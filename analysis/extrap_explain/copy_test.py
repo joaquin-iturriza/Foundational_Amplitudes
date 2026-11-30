@@ -19,9 +19,13 @@ sys.path.insert(0, ROOT); sys.path.insert(0, HERE)
 DATA, FIGS = os.path.join(HERE, "data"), os.path.join(HERE, "figs")
 from neighbour_pools import PAIRS  # noqa: E402
 
-ARM_NAMES = {"DlessIn": "diagrams", "DlessInNoDiag": "no diagrams", "DlessInOrd": "diagrams + orders",
-             "DlessInOrd_notop": "no top trained", "v4_trial1262": "best catalog run",
-             "v4_pid": "particle IDs", "v4_qn": "quantum numbers"}
+ARM_NAMES = {"DlessIn": "with diagrams", "DlessInNoDiag": "without diagrams",
+             "DlessInOrd": "with diagrams and\norder target", "DlessInOrd_notop": "no top process trained",
+             "v4_trial1262": "best catalog model", "v4_pid": "particle-ID inputs", "v4_qn": "quantum-number inputs"}
+# pair labels, horizontal: the final state, then held-out initial state vs the trained neighbour's
+PAIR_LABEL = {"dc_uux_ttxh_at_dc_gg_ttxh": "ttH: gg vs uu", "dc_uux_ttxz_at_dc_gg_ttxz": "ttZ: gg vs uu",
+              "dc_uux_ttxa_at_dc_gg_ttxa": r"tt$\gamma$: gg vs uu", "dc_uux_gttx_at_dc_gg_gttx": "ttg: gg vs uu",
+              "v4_ddx_wpwm_at_v4_uux_wpwm": "WW: uu vs dd", "v4_epem_wpwm_at_v4_uux_wpwm": "WW: uu vs ee"}
 TEX = {"dc_gg_ttxh": r"$gg\to t\bar tH$", "dc_gg_ttxz": r"$gg\to t\bar tZ$", "dc_gg_ttxa": r"$gg\to t\bar t\gamma$",
        "dc_gg_gttx": r"$gg\to t\bar tg$", "v4_gg_httx": r"$gg\to t\bar tH$ (v4)", "v4_uux_wpwm": r"$u\bar u\to W^+W^-$",
        "dc_uux_ttxh": r"$u\bar u\to t\bar tH$", "dc_uux_ttxz": r"$u\bar u\to t\bar tZ$", "dc_uux_ttxa": r"$u\bar u\to t\bar t\gamma$",
@@ -130,43 +134,39 @@ def main():
     print("COPY_TEST " + json.dumps(res))
 
 
-COL = {"DlessIn": "C0", "DlessInNoDiag": "C1", "DlessInOrd": "C2", "DlessInOrd_notop": "C3", "v4_trial1262": "C4", "v4_pid": "C5", "v4_qn": "k"}
+COL = {"DlessIn": "C0", "DlessInNoDiag": "C1", "DlessInOrd": "C2", "DlessInOrd_notop": "C3", "v4_trial1262": "C4", "v4_pid": "C5", "v4_qn": "C7"}   # set to ps.C.yellow below (C0..C6 are taken; black is the truth)
 
 
 def figures(res, g):
+    import matplotlib
     import matplotlib.pyplot as plt
     sys.path.insert(0, ROOT)
     import plot_style as ps
     ps.use()
-    # 1: shape error against the held-out process's own truth and against its neighbour's, per pair and arm
-    keys = [f"{n}_at_{h}" for h, n in PAIRS]
-    keys = [k for k in keys if any(f"{a}|{k}" in res["pairs"] for a in ARM_NAMES)]
-    fig, grid = ps.figure(1, 3)          # one column: the two measures stacked, the legend in the third cell
-    cell, axs = grid[2], grid[:2]
-    w = 0.8 / len(ARM_NAMES); seen = set()
-    for ax, (ko, kn, kN, ylab) in zip(axs, (
-            ("med_shape_own", "med_shape_nb", "med_N_own",
-             r"median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})-$median$|$"),
-            ("shape_own", "shape_nb", "N_own_shape",
-             r"var$(\log|\mathcal{M}|^2_{\rm pred}-\log|\mathcal{M}|^2_{\rm true})$"))):
-        for ia, a in enumerate(ARM_NAMES):
+    # 1: shape error against the held-out process's own truth and against its neighbour's, one row per pair (pairs on
+    # the y axis so their labels stay horizontal), Daniel's split and our catalog in two panels (different models)
+    COL["v4_qn"] = ps.C.yellow
+    gc = "0.5"
+    fig, grid = ps.figure(2, 2)        # the two panels on top, each one's legend in the cell under it
+    axs = grid[0]
+    for ax, cell, arms in zip(axs, grid[1], ([a for a in ARM_NAMES if not a.startswith("v4_")], [a for a in ARM_NAMES if a.startswith("v4_")])):
+        keys = [k for k in (f"{n}_at_{h}" for h, n in PAIRS) if any(f"{a}|{k}" in res["pairs"] for a in arms)]
+        w = 0.8 / len(arms)
+        for ia, a in enumerate(arms):
             for ik, k in enumerate(keys):
                 r = res["pairs"].get(f"{a}|{k}")
                 if r is None:
                     continue
-                x = ik + (ia - (len(ARM_NAMES) - 1) / 2) * w
-                ax.plot([x], [r[ko]], "o", color=COL[a], label=ARM_NAMES[a] if a not in seen else None); seen.add(a)
-                ax.plot([x], [r[kn]], "o", mfc="none", color=COL[a])
-                if r[kN] is not None:
-                    ax.plot([x], [r[kN]], "_", ms=9, color=COL[a])
-        ax.set_yscale("log"); ax.set_xticks(range(len(keys)))
-        ax.set_xticklabels([TEX.get(k.split("_at_")[1], k) + " vs " + TEX.get(k.split("_at_")[0], k.split("_at_")[0])
-                            for k in keys], rotation=30, ha="right")
-        ax.set_ylabel(ylab)
-    gc = "0.6"     # the marker-kind entries, apart from every arm's colour
-    axs[0].plot([], [], "o", color=gc, label="vs own truth"); axs[0].plot([], [], "o", mfc="none", color=gc, label="vs neighbour's truth")
-    axs[0].plot([], [], "_", ms=9, color=gc, label="neighbour, own events")
-    ps.legend_cell(cell, list(axs))
+                y = ik + (ia - (len(arms) - 1) / 2) * w
+                ax.plot([r["med_shape_own"]], [y], "o", color=COL[a], label=ARM_NAMES[a] if ik == 0 else None)
+                ax.plot([r["med_shape_nb"]], [y], "o", mfc="none", color=COL[a])
+        ax.plot([], [], "o", color=gc, label="vs own truth")
+        ax.plot([], [], "o", mfc="none", color=gc, label="vs neighbour's truth")
+        ax.set_xscale("log"); ax.set_yticks(range(len(keys))); ax.set_yticklabels([PAIR_LABEL[k] for k in keys])
+        ax.invert_yaxis()
+        ax.set_xlabel(r"median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})-{\rm median}|$")
+        ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())   # decade labels only: no collisions
+        ps.legend_cell(cell, ax)
     ps.save(fig, os.path.join(FIGS, "copy_shape_errors"))
     # 2: per pair, the events reweighted by pred/true and by neighbour/own truth, in the two variables
     for h, n in PAIRS:
@@ -180,7 +180,7 @@ def figures(res, g):
         fig, axs = ps.figure(2, 2)
         for col, (x, e, lab) in enumerate(((x1, np.geomspace(max(x1.min(), 1e-1), x1.max() * 1.0001, 25),
                                             r"$\sqrt{\hat s}-\sum m_f$ [GeV]"),
-                                           (x2, np.linspace(-1, 1, 21), r"$\cos\theta$"))):
+                                           (x2, np.linspace(-1, 1, 21), r"$\cos\theta_{t}$" if 6 in pdg else r"$\cos\theta_{W^+}$"))):
             tc = np.histogram(x, e)[0].astype(float)
             models, errs = [], []
             for a in arms:
@@ -199,7 +199,7 @@ def figures(res, g):
             rr = ps.true_pred_hist(ax, models, xlabel=lab)
             # the neighbour's truth on H's events: a second truth, not a prediction, so drawn whole above and kept out
             # of the pred/true panel (its empty bins have no ratio on any axis)
-            ax.stairs(np.histogram(x, e, weights=wn)[0], e, color="0.6", ls="--", label="neighbour's truth")
+            ax.stairs(np.histogram(x, e, weights=wn)[0], e, color="0.6", ls="--", label="trained neighbour's truth")
             if col == 0:
                 ax.set_xscale("log"); rr.set_xscale("log")
             ax.set_ylabel("events, reweighted")
@@ -207,9 +207,11 @@ def figures(res, g):
             ax2 = axs[1, col]
             c = 0.5 * (e[1:] + e[:-1])
             for a, v in errs:
-                ax2.plot(c, v, "o-", color=COL[a], ms=3)
-            if col == 0:
-                ps.legend(ax)
+                ax2.plot(c, v, "o-", color=COL[a], ms=3, label=ARM_NAMES[a])
+            if col == 0:   # one legend, in the bottom panel (room above its curves); the top panels share its colours
+                ax2.plot([], [], color="k", label="truth")
+                ax2.plot([], [], color="0.6", ls="--", label="trained neighbour's truth")
+                ps.legend(ax2, "upper right", ncol=2)   # 3 rows: clear of the curves
             ax2.set_yscale("log"); ax2.set_xlabel(lab)
             if col == 0:
                 ax2.set_xscale("log")
