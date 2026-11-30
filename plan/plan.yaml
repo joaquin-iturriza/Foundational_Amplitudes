@@ -66652,6 +66652,18 @@ entries:
       do that and please move on'': small-data fine-tunes take the batch as one more hyperparameter of each setting''s own
       search) the batch-searched fine-tune and scratch searches on these two targets are this entry''s step 3, read beside
       these arms; no question to Joaquin (D649 settles it; D426 covers pretrain_data_saving''s searches).'
+    passed_at: '2026-11-30T02:54:05+00:00'
+    reviewer: 'Step 2 @430d2a404, after four rounds. Verified: t t~ one-loop arms on CC only (submit_step2.py line 112 asserts
+      site ccin2p3 for the re-run target), re-run searches drive.py --sites ccin2p3; sweep_config_ftedge_s2r_{ft,scr}_ee_ttbar_nlo.yaml
+      differ from dsave_s2 only in sweep_name (diffed); t t~ arms wait on those bests (the output read); seeds field fixed
+      (reproduction on b b~ -> Z Z only). Check 2: null-parent path 2.1x and weights 4.3x (nullparent_readout.json, t t~ V
+      D=3162); par:nogain ridge read-out 1.81-6.69x for the refit head; smoke CKA 0.59-0.69 at a fresh init against 0.86-0.97
+      for the fine-tune bests. Check 3: 3 seeds for every arm, s measured in the batch; step-1 b b~ ZZ D=3162 median ratio
+      3.25 against band 2.38; Z+4g seed spreads <=1.40. Outcome opens with the full-batch edge per target, with a no-loss
+      branch (t t~: to Joaquin as a question). (a)-(f) at matched HPs; separation per the curve rule (155d1ab8). Transient
+      checkpoints on node-local /tmp; 16.6 GPU-h. Searched results.tex: CKA, linear read, ridge, interpolat, trajectory, shrink,
+      null parent, fresh init, loss landscape, basin, layer decay, full batch, b128, cbs; decisions D426 D560 D563 D623 D631
+      D649.'
   handoff:
     state: 'Figures: all 9 step-1 figures redrawn to the figure-style rules (readout.py @542020745, layout records 69b4461ff;
       captions passed check_caption), held to go to Joaquin with step 2''s result (coordinator 2026-11-30). Step 2 (D623 met
