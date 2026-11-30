@@ -7,7 +7,7 @@ and the per-batch training NLL (train_steps.npz `loss`, live weights), both of N
 val mu-MSE curve was never written (no training.result_path in job_kit.sh). curve_quality's ratios of MSEs become
 differences of NLLs: with sigma tracking the residuals (sigma^2 = MSE) NLL = 1/2 + 1/2 ln MSE, so a factor F in MSE is
 1/2 ln F nats. Per run, on running-median-3 curves (the training NLL first reduced to its median over each validation
-interval):
+interval, the first interval dropped):
   separation  (v - t at the end) - min (v - t), good <= 1/2 ln 3 = 0.55 nats (curve_quality's factor 3);
   end_up      v_end - min v,                   good <= 1/2 ln 2 = 0.35 nats (factor 2).
 An estimate: it assumes sigma tracks the residuals; a sigma collapse (sigma far below the residuals) raises the NLL
@@ -100,8 +100,12 @@ def smooth(x):
 
 
 def quality(v, t):
-    """separation and end_up in nats on running-median-3 NLL curves; None entries (empty interval) dropped."""
-    ok = [i for i in range(len(v)) if t[i] is not None and np.isfinite(v[i])]
+    """separation and end_up in nats on running-median-3 NLL curves; None entries (no training step: an empty
+    interval, a fine-tune's step-0 validation) dropped, and the first interval with a training median too: that
+    median spans the run's steepest fall (a fine-tune's from the parent's unmapped head, e.g. pre_catft_A4_r3 u ubar
+    g: training median 238.9 nats over steps 1-36 against validation 18.6 at step 36) against validation at its end,
+    so its gap is no measure of separation (preproc_settle step 13)."""
+    ok = [i for i in range(len(v)) if t[i] is not None and np.isfinite(v[i])][1:]
     lv, lt = smooth([v[i] for i in ok]), smooth([t[i] for i in ok])
     g = lv - lt
     q = {"separation": float(g[-1] - g.min()), "end_up": float(lv[-1] - lv.min()),
@@ -166,15 +170,18 @@ def plot(d, figs):
 def plot_runs(d, runs, base):
     """one figure <base>, one panel per run in the order given (two columns): its validation and training NLL against
     step (running median of 3), the y range 6 nats above the lowest point as kit_curves_nll; one legend, in the spare
-    cell when the count is odd, else in the first panel"""
+    cell when the count is odd, else in the first panel's lower left; a run given as <run>=<label> gets that panel label"""
     import plot_style as ps
     fig, axes = ps.figure(2, (len(runs) + 1) // 2, squeeze=False)
     for ax, run in zip(axes.flat, runs):
+        run, _, lab = run.partition("=")
         curve_panel(ax, d[run])
+        if lab:
+            ps.process_label(ax, lab)
     if len(runs) % 2:
         ps.legend_cell(axes.flat[len(runs)], [axes.flat[0]])
     else:
-        ps.legend(axes.flat[0], "upper right")
+        ps.legend(axes.flat[0], "lower left")   # the process label holds the upper right
     print(ps.save(fig, base))
 
 

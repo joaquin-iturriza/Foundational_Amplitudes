@@ -25,10 +25,6 @@ def curve_flags():
     well = {}
     for f in ("kit_curves_pre_lxplus_read.json", "kit_curves_pre_read.json", "kit_curves_pre_a7_read.json"):   # later files override
         for r in (J(f) or {"rows": []})["rows"]:
-            # shortcut: of the A7 collect only the A7 runs; its other new rows (A4/A6 _r3 fine-tunes, 1e6 rung) wait on the
-            # fine-tune curve-test check (finding 2026-11-30T16:00) before they can move a verdict
-            if f.endswith("a7_read.json") and "_A7_" not in r["run"]:
-                continue
             well[r["run"]] = r["well"]
     return well
 
