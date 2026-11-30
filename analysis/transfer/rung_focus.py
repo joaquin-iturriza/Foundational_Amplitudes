@@ -116,6 +116,14 @@ def panel(ax, p):
     if opened:
         ax.plot([], [], "o", color="k", mfc="white", label="stopped at 8k of 32k steps")
     OWN[p] = own
+    # the figure's reading, from its own plotted points: the step adding the structure over the step below, over scratch
+    ys = {ln.get_label(): dict(zip(ln.get_xdata(), ln.get_ydata())) for ln in ax.get_lines()}
+    hi_y = ys.get(own[1], {})
+    for ref in (own[0], "from scratch"):
+        xs = sorted(set(hi_y) & set(ys.get(ref, {})))
+        if xs:
+            r = np.exp(np.mean([np.log(hi_y[x] / ys[ref][x]) for x in xs]))
+            print(f"rung_focus: {p}: '{own[1]}' over '{ref}': geometric mean ratio {r:.2f} over {len(xs)} D")
 
 
 grid(os.path.join(ROOT, "analysis", "transfer", "figs", BASE), P, panel, lambda p: OWN[p])
