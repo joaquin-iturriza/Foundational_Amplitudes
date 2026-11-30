@@ -67,6 +67,9 @@ def figure_pairs(repo=REPO):
             rel = os.path.relpath(p, repo)
             if rel in ign or f in ign or "run_plots" in rel.split(os.sep):   # fetched run outputs, copies not our figures
                 continue
+            parts = rel.split(os.sep)
+            if parts[0] == "talks" and "figs" in parts:   # a deck's inputs: pdf copies only
+                continue
             stem = rel[:-4]
             for ext in (".png", ".pdf"):
                 if not os.path.exists(os.path.join(repo, stem + ext)):

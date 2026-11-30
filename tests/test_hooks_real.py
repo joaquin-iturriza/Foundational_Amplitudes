@@ -622,8 +622,11 @@ def stop_conditions():
     os.makedirs(os.path.join(d, "runs"))
     open(os.path.join(d, "runs", "g.png"), "w").write("x")
     b3, _ = sc.figure_pairs(d)
-    scenario("B1: a .png saved without its .pdf is a refusal; with it, or under runs/ (pruned), it passes",
-             not b and len(b1) == 1 and "analysis/f.pdf" in b1[0] and not b2 and not b3, (b1, b2, b3))
+    os.makedirs(os.path.join(d, "talks", "deck", "figs"))
+    open(os.path.join(d, "talks", "deck", "figs", "h.pdf"), "w").write("x")   # deck copy, its png deleted
+    b4, _ = sc.figure_pairs(d)
+    scenario("B1: a .png saved without its .pdf is a refusal; with it, or under runs/ (pruned), or a pdf-only deck copy in talks/*/figs, it passes",
+             not b and len(b1) == 1 and "analysis/f.pdf" in b1[0] and not b2 and not b3 and not b4, (b1, b2, b3, b4))
     # context_guard's Stop branch (Joaquin's approval of "1 2 and 3", 2026-10-31): near compaction, a question to the
     # user with no plan ask, an answer with no site decide or a commitment with no plan step refuses; the model is a
     # stub here (the real call was run on the session's two compaction windows of 2026-10-31)
