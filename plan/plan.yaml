@@ -71411,3 +71411,48 @@ entries:
       site''s HPSCAN_END read by collect.py before the figures are designed on it. Checks that hold: CPU-only and read-only
       is the smallest way to answer him (check 0); no GPU, sweep, generation or disk load (checks 12-14, 17, 18); the site
       scans are independent and wait on nothing (check 19).'
+  - at: '2026-11-30T14:50:57+00:00'
+    question: 'How do the best HPs (lr, fine-tune lr_scale, warm-up fraction, L2 lambda, EMA on/off and decay, Muon weight
+      decay; batch from its own protocol) of every search we have depend on D_train per process and training steps, separately
+      for pretraining (multi-process), from-scratch single-process and fine-tune searches, and within each setup (optimizer
+      x scheduler x loss); which optimizer (AdamW vs MuonAdamW) and scheduler (cosine vs WSD) wins; which processes sit off
+      the trend of their cell. CPU only: a read-only scan of the sweep dirs on CC, Jean Zay and lxplus (analysis/hp_defaults/site_scan.py;
+      lxplus as a CPU job scripts/job_hp_scan.sh) plus sweeps_local and the 2026-09 harvest, merged by collect.py; the dedicated
+      optimizer/scheduler runs read from their run records; then figures.'
+    prior: 'sec:lrlaw (771 CC sweeps 2026-09, AdamW+cosine+MSE, random searches before 2026-10-10: inverted-U lr*(t) peaking
+      ~3e3 steps, slopes +0.43..0.51 / -0.55..-0.58, lr* ~ D^0.15-0.3 saturating by D~2k); HPO rules 2-4; Muon: par:v3_muon
+      (muon_test D144/D146), muon_hp D159, the 68k-step Muon/AdamW pair (optimizations_recap D454/D455); WSD: D423, par:v4_warm_start_fixes;
+      zng_uq_benchmark protocol test Adam+plateau vs Muon+WSD (D498, D514 batch); critical_batch protocol D560/D649; consistency
+      of HPs across cells: D75/D82 (het 2->3 cells), D91/D94/D97 (het fine-tune optima per cell, results.tex ~12260, ~12427),
+      D421, D478; D25 fixed fine-tune points; D426 no batch with lr.'
+    measure: 'Per search: best trial on val_loss_no_reg (results records; searches with only DyHPO''s objective, i.e. the
+      686 of the 2026-09 harvest and observation-only trials, are kept as their own labelled era, never pooled with val_loss_no_reg
+      reads), and its near-optimal lr band: the lr range of trials within the seed spread of the best. Setups kept apart:
+      optimizer, scheduler, loss (HETEROSC from 2026-10-31 9575cdb2, MSE before, inferred by date like the scheduler and marked),
+      random-search era (before 2026-10-10). lr trend: per setup and setting, binned medians in (log10 t, log10 D) cells (no
+      straight-line fit through the inverted U), with the inverted-U + saturating-D form of sec:lrlaw drawn where a setup
+      spans the peak; residuals checked flat in t. Outlier: a search whose near-optimal lr band misses its cell''s median
+      lr by more than the cell''s spread. Other HPs: per setup and setting, median and interquartile range of the best value,
+      its rank correlation with D and t; a default is the median when no correlation exceeds what the trial-to-trial spread
+      allows. Batch: the critical_batch protocol (D649: pretraining keeps the batch scan''s 16384; small-data fine-tunes search
+      it) and the zng_uq batch result (D514), not refitted. Optimizer and scheduler: the dedicated pairs listed in prior (val_loss_no_reg
+      and the median |log(|M|^2_pred/|M|^2_true)| where read) plus search cells matched in setting, process, D_train, steps
+      and loss.'
+    check: 'Local inventory (collect.py at c55da8997, 969 searches): best lr spans ~1e-4..3e-2 and sec:lrlaw measured lr*
+      moving 2.2x with D and ~10x with t on the 2026-09 data, so binned medians move with the axes on existing data. Count
+      of current-setup (MuonAdamW) searches: 48 so far (25 with lr off the window edge), before the site scans; the figures
+      state per setup how many searches each cell rests on, and where the current setup has too few, the default says it rests
+      on the older setup''s trend and which cells.'
+    fixed: No training; each search's own model, loss, recipe and window as recorded. Searches whose best lr sits within 15%
+      of the log window from an edge are drawn hollow and kept out of medians.
+    control: 'Optimizer/scheduler: the dedicated pairs (same data, steps, seeds) and best-against-best matched search cells;
+      trends: each setup against the others on the same axes.'
+    seeds: As recorded; the seed spread is read from the paired seed runs that exist (par:v3_muon seeds 42/43, the 68k pair,
+      the seeds item) in val_loss_no_reg and the median |log ratio|.
+    outcome: 'Yes: per setting and current setup, an lr rule in (D, t) from the cell medians with its band and the named outlier
+      processes, a default for each other HP with its spread, a winner per optimizer/scheduler comparison. No (no move beyond
+      the spread): one default per setting with its spread, outliers listed; a comparison within the seed spread is reported
+      as a tie.'
+    sources: edge 15% <- sweep/aggregate_hpo_optima.py EDGE_FRAC; near-optimal band and win threshold <- measured seed spread
+      of the paired seed runs (par:v3_muon, 68k pair); outlier <- measured spread of its cell; loss by date <- config/default.yaml
+      HETEROSC commit 9575cdb2 (D226); random-search era <- sec:lrlaw (fix 4606315, 2026-10-10); batch <- D649, D514
