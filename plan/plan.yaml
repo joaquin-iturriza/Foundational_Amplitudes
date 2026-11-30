@@ -57579,6 +57579,7 @@ entries:
       11 no_sidecar lxplus pools from CC's rebuilt copies
     '3': detached jz_sync (Jean Zay checkout to trunk), then the Jean Zay inventory CPU job (site run --job, tools/unshift_pools.py
       inventory)
+    '5': 'step 3''s Jean Zay inventory (readers: CC and lxplus listed in finding 2026-11-29T02:32)'
   step_why:
     3:
       feeds: which pools need a Born re-evaluation before they can be corrected
