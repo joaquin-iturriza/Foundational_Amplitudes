@@ -160,6 +160,9 @@ def describe(name, cfg, trials, best_cfg, mtime, sites, source, site_recipe=None
         sch = "WSD" if (mtime or 0) >= WSD_DEFAULT else "CosineAnnealingLR"
         inferred.append("scheduler")
     loss = ctx.get("training.loss")
+    if loss is None and source == "hpo_optima.json":   # the 2026-09 harvest predates HETEROSC (2026-10-31)
+        loss = "MSE"
+        inferred.append("loss")
     if loss is None and mtime:
         loss = "HETEROSC" if mtime >= HET_DEFAULT else "MSE"
         inferred.append("loss")
