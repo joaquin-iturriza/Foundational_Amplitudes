@@ -58814,6 +58814,10 @@ entries:
     7: 'A7 Z+ng wave (revision 11b): on smoke_zng3_A7''s pass (FA-ccin2p3-f48e7f41) the parents pre_zng{1,2,3}_A7 and controls
       pre_zngscr{1,2,3}_A7_d*, with smoke_zngft3_A7 and the scorer smoke from its model; then the fine-tunes pre_zngft{k}_A7_d*
       and each parent''s joint scorer; read per n zero-shot (raw and affine-mapped) and fine-tuned'
+    8: 'A2 wave (revision 11c, design PASSED 12:13; antenna_all merged c561d70dc, sites synced at 149ae51b0): smokes smoke_cat_a2
+      (CC, --mem 128G), smoke_tt_A2, smoke_ttloop_A2 once CC /sps/lpnhe has room past the site gate''s 5 GB margin; on their
+      pass the 12 runs (cat_a2; pre_tt_A2 and pre_ttloop_scr_A2_d* at once; pre_ttloop_ft_A2_* on pre_tt_A2''s end; pre_catft_A2
+      x2 and pre_h5ft/h5scr_a2_d* on cat_a2''s end), read by read.py, verdict_figs and colourless_read'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -59062,6 +59066,12 @@ entries:
       - 'A7 best or level on the Z+ng reads: counted toward the design YES'
       - 'A7 loses a read at the working point: the conditional 8-trial search of the n<=3 cell (~10 GPU-h), best against best;
         still loses: not feasible with one target'
+    8:
+      feeds: 'D624: which target is adopted (A2''s rows on catalogue H2/H2.5/H5, KIT fine-tuned and t tbar, and on the colourless
+        classes)'
+      if:
+      - 'A2 wins an axis (>= 2 wins, no loss vs A0 and A1): the axis verdict is re-read with A2 as a winner'
+      - 'A2 wins no new axis: the 11:45 verdict stands with A2''s rows added'
   owner:
     agent: ab5e80a02362f7050
     state: working
