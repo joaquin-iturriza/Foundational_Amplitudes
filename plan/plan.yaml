@@ -64381,6 +64381,14 @@ entries:
       required, no stand-in). Checked on CC: all 1377 b-free probe pools of the 12 axes carry <pool>.alphas.npy. Both models
       now read on the same in-memory path. Memmap-vs-in-memory equivalence (tests/test_memmap_data.py --run-config runs/llmcmp_c_qperp/trial_1860,
       CC CPU job ccj_2b54057e81d7) and the re-smoke FA-ccin2p3-0ebc3787 out together.'
+  - at: '2026-11-30T03:26:05+00:00'
+    text: '2026-11-30 re-smoke FA-ccin2p3-0ebc3787 (code 262f5f953d, with 8a3a49f20): 30 probe reads over H1 H2 H2p5 H3 H5
+      H6 H7E H7c, 0 errors, ''alphas_input ON (in memory) ... order column 10'' on each; then CANCELLED at 4:50 elapsed (sacct
+      reason None, srun client log shows no error) while reading PP4: the interactive srun ended, not the job''s code. The
+      first smoke had already run EE4 HD4 HD5 and the job''s end stage (V3_SHORT_DONE). Full eval FA-ccin2p3-561a1ca4 sent
+      (sbatch, 1:30:00, code bcc56e70a3). Equivalence test on trial_1860''s config failed for its setup: Daniel''s dc_ train
+      pools are gone from the purgeable train cache SCRATCH/tmp/amp_data_cache; rerun on runs/catalog_v4_short/v4_het_default25
+      with ++data.alphas_input=true (CC CPU job ccj_e808889c3ca4).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
