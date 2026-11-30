@@ -559,11 +559,6 @@ def main():
         if main_session:
             d_, st_ = plan.load()
             for eid, state, text in plan.entry_status(d_, st_, plan.events_by_item(strict=True)):
-                # an owner that is stopped (it handed back or ended) with no open event and nothing to resume for is
-                # a note: what it waits on is in its hand-back; an entry with no owner, or with events, still refuses
-                if state == "STALLED" and "open events" not in text and re.search(r"; owner \S+ stopped$", text):
-                    plan.NOTES.append("%s: its owner is stopped and nothing is in flight (%s)" % (eid, text))
-                    continue
                 if state == "STALLED":
                     bad.append("%s is STALLED (%s): resume its owner (SendMessage) or launch one (plan brief %s, then "
                                "plan owner %s --agent <id>)" % (eid, text, eid, eid))
