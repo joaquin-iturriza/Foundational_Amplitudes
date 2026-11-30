@@ -63077,7 +63077,7 @@ entries:
       be85bfbe, 104 on CC by the feeder zng_ft_feeder2 (ids in its scratch list, recorded on the entry by launch.py)'
     '4': 'zng_ft_feeder2 (step 4''s read is in, analysis/preproc_settle/data/ttloop_zoom.json @34753bebb; the strata and figures
       are read with the Z+ng ft wave: wakes on the feeder''s end)'
-    '5': pre_reads (Z+ng parents' curves in kit_curves_pre.json); Z+ng ft wave going out (step 3)
+    '5': 'zng_ft_feeder2 (Z+ng n<=2, n<=3 parents'' curves missing from kit_curves_pre.json: to read; the ft wave going out)'
     '2': 'FA-ccin2p3-50e1eecd FA-ccin2p3-2a6f1600 FA-ccin2p3-34374dd4 FA-ccin2p3-8f57124f FA-ccin2p3-fbb6d9b7 FA-ccin2p3-da147c8e
       FA-ccin2p3-9292cd75 FA-ccin2p3-6a8e95fd FA-ccin2p3-04c04aea (the 9 running catalog parents: each one''s 4 H5 runs on
       its RUN_DONE; a5a''s 4 sent, FA-ccin2p3-85519694 14a5c722 f1552692 cfa71e24)'
