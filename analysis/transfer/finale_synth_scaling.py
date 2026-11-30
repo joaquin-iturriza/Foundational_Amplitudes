@@ -9,7 +9,7 @@ cell is drawn once finished (finale_synth.cell: a search with its 5 trials in, o
         and the finale named by what it is, "every structure" (D434: before/after kept, no forced rung 9; was rung 9,
         synthetic and finale, the user's call 2026-10-09)
 """
-import io, contextlib, os, sys
+import io, contextlib, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cells import ROOT, SUFFIX, YLAB, scratch  # noqa: E402
 with contextlib.redirect_stdout(io.StringIO()):
@@ -65,8 +65,14 @@ if PAPER:
         K = list(range(2, 9))
         D = [10 ** (k / 2) for k in K]
         curve(ax, D, [scratch(p, k, steered=False)[0] for k in K], **SCR)
+        sc = [scratch(p, k, steered=False)[0] for k in K]
         for f, lab, c, m, *ls in fams(p):
-            curve(ax, D, [cell(f, p, k) for k in K], color=c, marker=m, ls=(ls or ["-"])[0], label=lab)
+            ys = [cell(f, p, k) for k in K]
+            curve(ax, D, ys, color=c, marker=m, ls=(ls or ["-"])[0], label=lab)
+            r = [y / s for y, s in zip(ys, sc) if y and s]   # the panel's reading: each arm over scratch, as plotted
+            if r:
+                g = 10 ** (sum(math.log10(x) for x in r) / len(r))
+                print(f"finale_synth: {p}: '{lab}' over 'from scratch': geometric mean ratio {g:.2f} over {len(r)} D")
 
     grid(os.path.join(FIGS, BASE), P, panel, lambda p: [upto(FOCUS[p] - 1), upto(FOCUS[p])], whole=True)
 else:
