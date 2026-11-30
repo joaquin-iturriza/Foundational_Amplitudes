@@ -159,11 +159,20 @@ def stand_in_split_set(real, counts, scored):
 def _build(cfg, swap, path, name):
     """The experiment built through init_model, with the `swap` role's pool read from `path` (None: none)."""
     real = datagen.ensure_split_set
+    from tools import kit_hardps as kh
+    real_cd = kh.check_disjoint
 
     def split(specs, role, seed, dest_dir=None, require_cache=False):     # the loader's own signature
         return ({name: path} if role == swap else
                 real(specs, role=role, seed=seed, dest_dir=dest_dir, require_cache=require_cache))
+
+    def disjoint(name_, n_train, n_val, n_test=None):
+        # the swapped role is read from `path`, not from the KIT file, so it overlaps none of the file's roles (a
+        # __valtest run scored on kit_predict's strata pool counted 1.2e6 test events against bulk_test's 2e5)
+        return real_cd(name_, n_train, 0 if swap == "val" else n_val,
+                       0 if (swap == "test" and n_test is not None) else n_test)
     datagen.ensure_split_set = split
+    kh.check_disjoint = disjoint
     try:
         # the run's own dtype (a training.dtype=float64 run, the KIT benchmark's, is rebuilt in float64)
         torch.set_default_dtype(torch.float64 if str(cfg.training.get("dtype", "float32")) == "float64"
@@ -174,6 +183,7 @@ def _build(cfg, swap, path, name):
         exp.init_data(); exp._init_dataloader(); exp.init_model()
     finally:
         datagen.ensure_split_set = real
+        kh.check_disjoint = real_cd
     return exp
 
 
