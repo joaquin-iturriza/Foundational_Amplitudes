@@ -517,8 +517,6 @@ class AmplitudeExperiment(BaseExperiment):
         self._internal_mass_pdgs = [int(p) for p in (self.cfg.data.get("internal_mass_pdgs", []) or [])]
         self._resonance_per_event = bool(self.cfg.data.get("resonance_per_event", False))
         self._offshell_per_event = bool(self.cfg.data.get("offshell_per_event", False))
-        assert not (bool(self.cfg.data.get("alphas_input", False)) and not bool(self.cfg.data.get("memmap", False))), \
-            "data.alphas_input is built on the memmap path (data.memmap=true)"
         # D506: a new training run with off-shellness carries the W; a fine-tune or warm start keeps its parent's columns
         ft = self.cfg.get("fine_tune", None) or {}
         assert not (self._offshell_per_event and self._use_internal_mass_scalars and self.cfg.get("train", True)
@@ -1892,18 +1890,20 @@ class AmplitudeExperiment(BaseExperiment):
                     "tokens":  toks,
                     "raw_amp": amplitudes,
                 }
-                if bool(self.cfg.data.get("target_physics_orders", False)):
-                    assert bool(self.cfg.data.get("target_physics_factor", False)), \
+                _alp_in = bool(self.cfg.data.get("alphas_input", False))
+                if bool(self.cfg.data.get("target_physics_orders", False)) or _alp_in:
+                    assert _alp_in or bool(self.cfg.data.get("target_physics_factor", False)), \
                         "data.target_physics_orders acts through the target factor: set data.target_physics_factor=true"
                     # each event's own alpha_s, the one its |M|^2 was labelled at (lhe_pp: AQCDUP), stored next to the
                     # pool as <pool>.alphas.npy (mg5_pipeline_final.build_lhe_pp; tools/recover_alphas.py for older pools)
                     ap = paths[role][name][:-len(".npy")] + ".alphas.npy"
-                    if not os.path.exists(ap) and int(self._orders_of(name)[2]) == 0:
+                    # (data.alphas_input feeds alpha_s itself: no stand-in, the file is required, as on the memmap path)
+                    if not os.path.exists(ap) and int(self._orders_of(name)[2]) == 0 and not _alp_in:
                         # alpha_s power 0 (purely electroweak): the factor does not depend on alpha_s, so none is needed
                         # (ten W+W-H-like catalog pools whose MadEvent rerun did not reproduce, 2026-10-23)
                         a_s = np.ones(amplitudes.shape[0])
                     else:
-                        assert os.path.exists(ap), f"data.target_physics_orders: no per-event alpha_s for {paths[role][name]}"
+                        assert os.path.exists(ap), f"data.target_physics_orders / alphas_input: no per-event alpha_s for {paths[role][name]}"
                         a_s = np.load(ap, mmap_mode="r")
                     store[(role, name)]["alphas"] = np.asarray(a_s[:cap] if cap is not None else a_s, dtype=np.float64)
                     assert store[(role, name)]["alphas"].shape[0] == amplitudes.shape[0], (ap, a_s.shape, amplitudes.shape)
@@ -2110,6 +2110,8 @@ class AmplitudeExperiment(BaseExperiment):
         offshell_masks = self._setup_offshell_masks(names) if _want_offshell else None
         role_offshell = []   # per-event propagator off-shellness (s_prop − M²)
         role_lrs = []        # per-event log10 sqrt(s_hat) (dimensionless_inputs)
+        _alp_in = bool(self.cfg.data.get("alphas_input", False))
+        role_alp = []        # per-event alpha_s (data.alphas_input)
         role_factor = []     # per-event target factor (data.target_propagators; 1 when off)
         role_sign = []       # per-event sign target (1 for x >= 0), used by training.sign_head
         _near_w = float(self.cfg.training.get("sign_near_weight", 1.0) or 1.0) if getattr(self, "_sign_head", False) else 1.0
@@ -2124,6 +2126,7 @@ class AmplitudeExperiment(BaseExperiment):
             ev_starts, ev_pid, ev_order, amp_blocks = [], [], [], []
             ev_resarg = []
             ev_lrs = []          # dimensionless_inputs: log10 sqrt(s_hat) per event (GeV), for the mass feature
+            ev_alp = []
             ev_offshell = []
             ev_factor = []
             ev_sign = []
@@ -2174,6 +2177,8 @@ class AmplitudeExperiment(BaseExperiment):
                     _near_q[proc_idx] = float((ax < thr).mean())
                 if _dimless:
                     ev_lrs.append(np.log10(rec["rs"]).astype(np.float32))
+                if _alp_in:
+                    ev_alp.append(np.asarray(rec["alphas"], dtype=np.float64).reshape(-1))
                 if _want_resarg:
                     # per-event √s (physical) from the initial pair (parts are /mom_div)
                     pg = _phys(rec)
@@ -2235,6 +2240,8 @@ class AmplitudeExperiment(BaseExperiment):
                 role_offshell.append(np.concatenate(ev_offshell, axis=0)[perm])
             if _dimless:
                 role_lrs.append(np.concatenate(ev_lrs, axis=0)[perm])
+            if _alp_in:
+                role_alp.append(np.concatenate(ev_alp, axis=0)[perm])
             role_counts[role] = offs.shape[0]
             self._role_perm[role] = perm
 
@@ -2319,6 +2326,16 @@ class AmplitudeExperiment(BaseExperiment):
             LOGGER.info(f"offshell_per_event ON: internal-mass slot ({n_pdg} col) filled "
                         f"per-event with signed-log-standardized (s−M²) for pdgs "
                         f"{self._internal_mass_pdgs}")
+        if _alp_in:
+            # data.alphas_input as on the memmap path (data_mmap.MmapSource.gather): (ln alpha_s + shift) / scale, one
+            # more order column after the off-shellness slot and before dimensionless_inputs' column
+            a = np.concatenate(role_alp, axis=0)
+            assert np.isfinite(a).all() and (a > 0).all(), "data.alphas_input: events without a per-event alpha_s"
+            sh, sc = float(self.cfg.data.get("alphas_input_shift", 1.994)), float(self.cfg.data.get("alphas_input_scale", 0.169))
+            self.all_order_labels = np.concatenate(
+                [self.all_order_labels, ((np.log(a) + sh) / sc).astype(np.float32)[:, None]], axis=1)
+            n_order_features += 1
+            LOGGER.info(f"alphas_input ON (in memory): (ln alpha_s + {sh}) / {sc} as order column {n_order_features - 1}")
         if _dimless:
             # one column past the model's order features: the wrapper takes it off and uses it only to put each
             # massive particle's table mass in units of its event's sqrt(s_hat) (wrappers.setup_dimless_mass), so
