@@ -17,8 +17,8 @@ Datasets: KIT e+e- -> u u~ g, u u~ g g and e+e- -> t t~ one-loop (bulk_test), Z+
 initial-state dipoles on, model.input_asym_initial as the Z+ng runs), catalog_v4 v4_epem_bbxg and v4_epem_bbxgz
 (validation pools). True against predicted: the 1e5 KIT runs of kit_parents_runs_cc.json and the Z+4g fine-tunes
 from the n<=3 parents at D_ft 1e4 (zng_ft_benchmark_r3.json), each run's kit_benchmark/predictions.h5.
-    python analysis/preproc_settle/target_hists.py collect   # CC CPU jobs (call again to read) -> data/target_hists.npz
-    python analysis/preproc_settle/target_hists.py plot      # -> figs/target_<dataset>, figs/truepred_<dataset>
+    python analysis/preproc_settle/target_hists.py collect|collect-tp   # CC CPU jobs (call again to read) -> data/target_hists.npz, _truepred.json
+    python analysis/preproc_settle/target_hists.py plot|plot-tp         # -> figs/target_<dataset>, figs/truepred_<dataset>
 """
 import base64, io, json, os, sys
 
@@ -183,12 +183,17 @@ def collect():
     for k, b in got.items():
         z = np.load(io.BytesIO(base64.b64decode(b)))
         have.update({f"{k}/{x}": z[x] for x in z.files})
-    s = base64.b64encode(json.dumps(tp_spec()).encode()).decode()
-    tp = site_python(REMOTE_TP, [s], "TPH", timeout=1800)
     os.makedirs(os.path.dirname(NPZ), exist_ok=True)
     np.savez_compressed(NPZ, **have)
+    print("->", NPZ)
+
+
+def collect_tp():
+    from analysis.common.readers import site_python
+    s = base64.b64encode(json.dumps(tp_spec()).encode()).decode()
+    tp = site_python(REMOTE_TP, [s], "TPH", timeout=1800)
     json.dump(tp, open(NPZ[:-4] + "_truepred.json", "w"))
-    print("->", NPZ, NPZ[:-4] + "_truepred.json")
+    print("->", NPZ[:-4] + "_truepred.json")
 
 
 def targets(z, k):
@@ -268,6 +273,11 @@ def plot():
         summ[k]["dipole_share_on"] = float(np.mean(z[f"{k}/on"]))
         summ[k]["n"] = int(len(z[f"{k}/lnM2"]))
     print("TARGETS " + json.dumps(summ))
+
+
+def plot_tp():
+    import matplotlib.pyplot as plt
+    import plot_style as ps
     tp = json.load(open(NPZ[:-4] + "_truepred.json"))
     arm_name = {"A0": r"plain $\ln|\mathcal{M}|^2$", "A1": "emission scales + coupling orders",
                 "A2": "Suprio's target", "A3": "dipole factor", "A4": "dipole factor + emission scales",
@@ -297,4 +307,4 @@ def plot():
 
 
 if __name__ == "__main__":
-    collect() if sys.argv[1:] == ["collect"] else plot()
+    {"collect": collect, "collect-tp": collect_tp, "plot": plot, "plot-tp": plot_tp}[sys.argv[1]]()
