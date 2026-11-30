@@ -57272,7 +57272,7 @@ entries:
     decision: D644
   owner:
     agent: a95bb6dcb214ca97a
-    state: working
+    state: closed
     since: '2026-11-30T02:18:32+00:00'
     state_at: '2026-11-30T08:57:10.503000+00:00'
     context: 262987
@@ -57320,6 +57320,42 @@ entries:
     '1': 2026-12-02 (check that each entry carries its answer, then close)
     '2': new results relayed by the main session before the 2026-12-02 meeting (preproc_settle scores, ft_edge step 2, loop_transfer_uudd,
       catalog_case, qn_embedding ablation, ladder_data_check)
+  handoff:
+    state: 'Deck talks/progress_dec2026/main.tex (last commit 2b39521fd, 34 slides, builds 0 errors/0 Overfull) is the NOTES-figure
+      version that Joaquin rejected 2026-11-30 (''I honestly have no idea how you think you can give me something like this'').
+      Coordinator''s order, NOT started: rebuild for a talk: one plot per slide (1-2 panels, drawn for the slide via plot_style
+      at default panel size so text is >=1/30 slide height), <=4 plain-word legend entries, slide title = plain claim, Suprio
+      slide as per-family medians, 2x2 kinematic slides as one panel each, every page checked at full slide size; hand back
+      PDF path + per slide title and one-line content. Planned design (mine, re-justify): one committed script talks/progress_dec2026/talk_figs.py
+      reading the producers'' saved data, writing figs/<name>_talk.pdf: (1) text slide Critical Batchsize kept; (2) ''Pretraining
+      helps e+e- -> d dbar at tree level and one loop'': relmeasure_cells.json cells ''transfer <p> scratch|fine-tune <k>''
+      med_abs_ln, D=10^(k/2), p=ee_ddbar, ee_dd_nlo (NOT ee_bb_nlo: trained on the old target with delta); (3) per-probe geometric-mean
+      gain dot plot from relmeasure_cells.json probes ''<p> fine-tune'' geomean_gain/verdict (gain: ee_ddbar 2.27, ee_dd_nlo
+      2.60; others 0.93-1.94 inconclusive); (4) star arms 2 panels ee_ddbarg soft (2.2x over step1) and udbar_enu wpole (4.1x
+      over step1), cells ''star <p> scratch|step1|<arm> <k>'', step1 = pretrained on e+e- -> u ubar, mu mu, nu nu (rung 1);
+      (5) ft_edge readout.json dsave cells ''dsave|<tg>|<D>|ft|scr|s42'' [''all''][''med_r''] for ee_uu and bbx_zz; (6) step2_read.json
+      arms gmean all: bbx_zz S 8.35e-5, F 1.32e-2, FatS 2.98e-5 (S/FatS 2.8x), ee_ttbar_nlo S 5.36e-5, F 4.12e-5, FatS 1.45e-4
+      (no edge at scratch settings there): title must say b bbar->ZZ only; (7) copy_test.json pairs med_shape_own vs med_shape_nb,
+      model DlessIn (with diagrams): ttH .40/.48, ttZ .62/.28 (copies, verdict YES), tta .71/.84, ttg .34/.51; v4_trial1262
+      uu->WW .028/3.3; (8)(9) one kinematic panel each from copy_test.py figures() logic (copy_reads.npz, kin()): ttH sqrt(s)-sum
+      m with ratio, WW sqrt(s); (10) dan_on_v4.json axes summary median_dan/median_v4 per AXES with NAMES from dan_on_v4.py
+      (ours better on 11 of 12, H5 one loop 2.02 vs 1.64 worse, HD5 ~equal); (11) qn audit bars from out/encoding_audit.json;
+      (12) pidqn one scatter panel via pidqn_lnmed.per_class; (13) Suprio per-family medians from llm_compare/heldout_per_process.py
+      data (data/split/<tag>_heldout.json median_abs_delta, suprio.llm(''medabs''), families via classes_default.json test_group,
+      GROUPS short names), arms c_best, c_level_retrain, LLM. Drop: ladder_data_check, zng4g, relm_new.'
+    decisions: 'Joaquin''s (D649): batch protocol as text. Coordinator''s relays: step34 replaces step30; star rows redrawn
+      with missing cells; t tbar one-loop dsave panels kept where they share a row. Mine: single deck-owned talk script instead
+      of editing seven owners'' producers (avoids collisions with active owners; re-justify); no Open-ends slide (skill +
+      Joaquin 2026-11-03).'
+    ruled_out: ps.save_panels per-panel files (send_check refuses panel files); pasting notes 2x2/2x3 figures (rejected by
+      Joaquin).
+    running: none
+    files: 'talks/progress_dec2026/main.tex; analysis/transfer/relmeasure_cells.json; analysis/ft_edge/data/readout.json;
+      analysis/ft_edge/data/step2_read.json (regenerated locally by my runs, uncommitted); analysis/extrap_explain/data/copy_test.json,
+      copy_reads.npz; analysis/catalog_case/data/dan_on_v4.json; analysis/qn_embedding/out/encoding_audit.json, pidqn_lnmed.json;
+      analysis/llm_compare/heldout_per_process.py; known defect: analysis/ft_edge/step2_read.py 2x2 arms figure fails ps layout
+      (legend not inside), pre-existing at HEAD'
+    written: '2026-11-30T09:00:54+00:00'
 - id: ladder_data_check
   title: 'the one-loop e+e- -> d d~ and -> b b~ ladder pools: why their |M|^2 differ by orders of magnitude, and whether they
     share phase-space points'
