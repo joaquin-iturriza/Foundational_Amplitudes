@@ -66457,6 +66457,19 @@ entries:
       do that and please move on'': small-data fine-tunes take the batch as one more hyperparameter of each setting''s own
       search) the batch-searched fine-tune and scratch searches on these two targets are this entry''s step 3, read beside
       these arms; no question to Joaquin (D649 settles it; D426 covers pretrain_data_saving''s searches).'
+    fix_at: '2026-11-30T02:51:47+00:00'
+    fix: 'Step 2 @d4a986da3. Option (a) is taken correctly: the two re-run searches sweep/sweep_config_ftedge_s2r_{ft,scr}_ee_ttbar_nlo.yaml
+      differ from dsave_s2 only in sweep_name (diffed), the t t~ arms wait on their bests (the output read), the outcome now
+      opens with the full-batch edge per target and has the no-loss branch going to Joaquin, and the cost is 16.6 GPU-h. Two
+      small points remain. 1) The 15 t t~ one-loop arm runs are not kept off Jean Zay, whose one-loop pools are uncorrected.
+      The design restricts only the two searches to CC and lxplus. analysis/ft_edge/submit_step2.py has no site restriction
+      (grep: no jeanzay, sites or unshift), and nothing in the load path refuses a shifted pool for a run that is not a reshift
+      run. A t t~ run placed there by site pick would silently train on the shifted target. Restrict the t t~ runs to CC and
+      lxplus in submit_step2.py (and say so in the design), or have the load refuse an uncorrected one-loop pool. 2) The seeds
+      field still says ''seed 42 of F and S repeats the stage-2 cell, the reproduction check''. That now holds on b b~ ->
+      Z Z only: on t t~ one loop, seed 42 repeats the re-run searches'' bests. Reword it to match the check field. Everything
+      else passed earlier stands (CKA range from the smoke, disk on node-local /tmp, keys listed, criteria (a)-(f) at matched
+      HPs).'
   handoff:
     state: 'Figures: all 9 step-1 figures redrawn to the figure-style rules (readout.py @542020745, layout records 69b4461ff;
       captions passed check_caption), held to go to Joaquin with step 2''s result (coordinator 2026-11-30). Step 2 (D623 met
