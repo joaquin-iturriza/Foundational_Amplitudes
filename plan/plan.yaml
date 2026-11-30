@@ -66842,6 +66842,20 @@ entries:
       n_train/2; RUN_SUMMARY batchsize 1581, 2 batches per epoch), not 3162; step 3''s batch window int_log [128, 3162] therefore
       runs every draw above 1581 at 1581 (the stage-2 setting), and a best there is the window''s effective upper edge (no
       extension past D/2 exists).'
+  - at: '2026-11-30T04:11:33+00:00'
+    text: '2026-11-30 step 2 b b~ -> Z Z read (step2_read.py @bec305a5b+, data/step2_read.json, figs ft_edge_s2_arms_bbx_zz,
+      ft_edge_s2_traj_bbx_zz): test median |ln|, 3-seed geometric means: fine-tuned at scratch''s HPs 2.98e-5 (spread 1.10),
+      scratch 8.35e-5 (2.62), fresh init via fine-tune path 8.51e-5 (1.89), scratch at F''s HPs 4.8e-3 (31.5), F 1.32e-2 (1
+      of 6 runs survived; 5 blew up at steps 681-1080); search''s own F run trial_1678 3.1e-4. Pairs: path N@S/S 1.02 within;
+      weights F@S/N@S 0.35 (better beyond s); F@S/S 0.357 = a 2.8x gain over scratch, beyond band 2.38; HPs F/F@S 443 (trial_1678/F@S
+      10.4). The edge is kept at scratch''s HPs and lost to the fine-tune search''s chosen lr (0.0206, 3.6x scratch''s), which
+      blows up the weights at the warmup''s peak (CKA blocks 1-4 to parent 0.34-0.6, refit head 0.76, distance from parent
+      5.4 vs 0.7). Trajectory rules at k_x=885 (one F seed): (a) seen (CKA 0.59 below a fresh init''s 0.87-0.93), (b) not
+      seen (refit 0.76), (c) not seen (val/train ~1.0 for all arms), (d) F 1.29x barrier vs F@S <=1.16x, (e) not seen (update
+      size set by the lr: F 2.2 vs S@F 2.9-3.4 at step 607), (f) not seen (momentum 11.5 vs S@F 0.64-11.4). Selection: on
+      val, <=5 of 10000 events (smallest y_min at high sqrt(s), and near the ZZ threshold) carry 91-100% of val MSE for S,
+      N@S, F@S; on that objective F@S (val 2.8e-7..1.1e-6) ranks at or below trial_1678 (2.3e-7) although 10x better in the
+      median: the HPO/checkpoint objective (val_loss_no_reg) picks the losing HPs.'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
