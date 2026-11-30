@@ -58002,10 +58002,6 @@ entries:
     5: 'Read CC CPU job ccj_1279d357508f (Slurm 65227757: the 17 lxplus 8k cells copied to CC runs_from_lxplus, list ladder_ccin2p3_from_lxplus_8kd7.txt)
       by re-running its identical site run --job command; collect_delta.py $SCRATCH/zz_delta_relm ''tp3_*_d[567]__trial_*''
       into delta_data/ccin2p3_8kd7.npz'
-    6: 'Jean Zay 8k addendum: resume mechanical-worker a0c109d101c3b277d once CC bundle job ccj_656e7b63ad52 (Slurm 65227368)
-      ends, to bring Jean Zay to >= c1188cb4f (git rev-parse); then 3 GPU jobs job_eval_delta.sh --list ladder_jeanzay_8kd7_0{0,1,2}.txt
-      (106 trials, target 0.5 h, --hdr=--time=01:00:00) once site pick allots Jean Zay (it reports DOWN/backoff though site
-      run answers; try site reconnect jeanzay); collect into delta_data/jeanzay_8kd7.npz'
     7: 'Redraw with all evaluations: TP_MEASURE=relm rung_focus.py, rung_focus.py --paper, finale_synth_scaling.py --paper;
       look at each (legends inside, rung_grid.clear_legends), check_caption each; caption names the 162 deleted + 14 rung-9
       8k + 33 finale/synthetic cells with no checkpoint (D655) and the cells off 1.2x; hand back with star_arms_relm, star_arms2_relm
@@ -58693,7 +58689,6 @@ entries:
   step_waits:
     '4': ladder_data_check's Jean Zay correction of ee_bb_nlo (not before 2026-12-01)
     '5': relm_cc17_wake
-    '6': relm_jzcpu_wake
     '7': relm_jzcpu_wake
   handoff:
     state: '2026-11-30 13:15. Collected: lxplus 359/359 -> delta_data/lxplus_ladder.npz, Jean Zay 412/415 -> delta_data/jeanzay_ladder.npz
@@ -58787,11 +58782,6 @@ entries:
       if:
       - 'all EVAL_DELTA: collect, redraw'
       - 'some FAIL: read the log, fix, rerun those'
-    6:
-      feeds: 'D655/D627: the Jean Zay 8k cells of the relm figures'
-      if:
-      - 'checkout updated and pick allots JZ: submit the 3'
-      - 'pick keeps refusing JZ: mechanical-worker on the pick probe gap'
     7:
       feeds: 'D655/D627: the figures Joaquin asked for'
       if:
