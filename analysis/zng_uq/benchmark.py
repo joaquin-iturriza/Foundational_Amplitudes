@@ -75,8 +75,13 @@ def collect(theirs, out):
             # the UQ repo standardises log|M|^2 with the training events' mean/std (README_uq; first 5e5 = our n_train)
             std_train = float(np.std(np.log(10.0) * f["bulk_train/bulk/log10_me2"][:500000]))
         b1 = [(os.path.join(os.environ.get("PROJECT_DIR", "."), B1_SCR[n]), OURS["A"] + SH)]
+        # preproc_settle's Z+ng runs (fine-tunes, from-scratch controls, n<=1 parents), labelled "pre <tag>"; a run
+        # superseded by its _r2 rerun is skipped
+        pre = sorted(glob.glob(os.path.join(root, f"kit_A*_uq_{p}_me2_n*_t*_pre_*_seed*")))
+        pre = [(d, "pre " + os.path.basename(d).split("_pre_", 1)[1].rsplit("_seed", 1)[0]) for d in pre
+               if not os.path.isdir(d.replace("_seed", "_r2_seed", 1)) or "_r2_seed" in d]
         for d, label in [(d, label) for mode, suffix, label, _ in ARMS
-                         for d in sorted(glob.glob(os.path.join(root, f"kit_{mode}_uq_{p}_me2_n500000_{suffix}")))] + b1:
+                         for d in sorted(glob.glob(os.path.join(root, f"kit_{mode}_uq_{p}_me2_n500000_{suffix}")))] + b1 + pre:
                 if "smoke" in d:
                     continue
                 kb = os.path.join(d, "kit_benchmark")
