@@ -82,6 +82,7 @@ def main():
     ap.add_argument("--site", required=True)
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--no-sync", action="store_true", help="the site is already synced to the commit (site sync)")
     ap.add_argument("--interactive", action="store_true", help="site pick's interactive placement (a batch under 1 GPU-h)")
     ap.add_argument("--only", default=None, help="regex on '<target> <arm> <seed>'")
     a = ap.parse_args()
@@ -95,7 +96,7 @@ def main():
         rd = f"runs/{j['sweep']}/trial_{j['idx']:04d}"
         hp = {**j["hp"], "seed": j["seed"], "training.save_model_at_steps": "[" + ",".join(map(str, j["ckpt"])) + "]"}
         cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_traj.sh", "--item", "ft_edge",
-               *(["--interactive"] if a.interactive else []), "--note", f"ft_edge step 2 {tag}{' smoke' if a.smoke else ''}", f"--hdr=--time={j['limit']}",
+               *(["--interactive"] if a.interactive else []), *(["--no-sync"] if a.no_sync else []), "--note", f"ft_edge step 2 {tag}{' smoke' if a.smoke else ''}", f"--hdr=--time={j['limit']}",
                "--hdr=--cpus-per-task=4", "--", rd, "--source", j["source"]] + sum([["--also", d] for d in j["also"]], []) + [
                "--", "--sweep-config", f"sweep/sweep_config_{j['sweep']}.yaml", "--detached",
                "--trial-idx", str(j["idx"]), "--hp-idx", str(j["idx"]), "--t-steps", str(j["t_steps"])]
