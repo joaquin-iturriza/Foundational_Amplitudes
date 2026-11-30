@@ -20,10 +20,12 @@ def test_adhoc_png_refused(tmp_path):
 
 
 def test_slash_rule_reads_legend_entries(tmp_path):
+    import shutil
+    fig = os.path.join(os.path.dirname(__file__), "..", "analysis", "preproc_settle", "figs", "target_ee_uug")
     for ext in ("pdf", "png"):
-        (tmp_path / ("f." + ext)).write_bytes(b"x")
+        shutil.copy(fig + "." + ext, tmp_path / ("f." + ext))
     lg = tmp_path / "f.legend.txt"
     lg.write_text("$\\ln|\\mathcal{M}|^2$ / emission\\nscales\n")
-    assert not [l for l in sc.check(str(tmp_path / "f.png"), []) if "legend" in l and "'/'" in l]
+    assert not [l for l in sc.check(str(tmp_path / "f.png"), []) if "'/'" in l]
     lg.write_text("/ x\n")
     assert any("legend" in l and "'/'" in l for l in sc.check(str(tmp_path / "f.png"), []))
