@@ -66905,7 +66905,7 @@ entries:
     '6': FA-ccin2p3-db6a0f8a
     '10': 'FA-ccin2p3-a8d87e54 (cat_a2 parent; smoke_cat_a2_r2 FA-ccin2p3-0b070ec4 passed: 2241 zero-shot probes, 0 errors,
       V3_SHORT_DONE)'
-    '8': FA-ccin2p3-0b070ec4
+    '8': the A2 catalog chain of step 10 (its parent cat_a2, then pre_catft_A2 x2 and pre_h5ft/h5scr_a2)
     '13': '2026-12-01'
     '11': the local sweep driver pre_zng3hpo_A7 (tools/detach.py label pre_zng3hpo_A7, its DONE event when all 8 trials end;
       sweeps_local/pre_zng3hpo_A7)
