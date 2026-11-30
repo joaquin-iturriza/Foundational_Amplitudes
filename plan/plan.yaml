@@ -58835,6 +58835,9 @@ entries:
       x2 and pre_h5ft/h5scr_a2_d* on cat_a2''s end), read by read.py, verdict_figs and colourless_read'
     9: Send Joaquin the 12 relabelled target-distribution figures in order (ee_uug ... v4_epem_wpwmzz) once the relabel worker's
       redraw passes send_check
+    10: 'A2 catalog chain (revision 11c): on smoke_cat_a2_r2''s pass (FA-ccin2p3-0b070ec4, --time 03:45:00 after the 02:00:00
+      smoke''s own wall refusal) the parent cat_a2 (CC, --mem 128G, --time 06:00:00, SUBEPOCH_OK=1), then on its end pre_catft_A2
+      x2 and pre_h5ft/h5scr_a2_d1000/_d10000; read by read.py, verdict_figs and colourless_read'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -59095,6 +59098,11 @@ entries:
       if:
       - 'passes: sent in order'
       - 'refused: fix the label, redraw'
+    10:
+      feeds: 'which target to adopt (D624/D625): A2''s rows on legs zero-shot H2/H2.5, phase space fine-tuned and loops H5'
+      if:
+      - 'smoke passes: cat_a2 parent, then its fine-tunes'
+      - 'smoke fails: read its log, fix, rerun the smoke'
   owner:
     agent: a0697620a285a5a3b
     state: working
