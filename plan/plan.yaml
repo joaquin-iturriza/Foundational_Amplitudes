@@ -58022,7 +58022,7 @@ entries:
   asks: []
   owner:
     agent: a377e24df0fd47032
-    state: working
+    state: closed
     since: '2026-11-30T09:21:16+00:00'
     state_at: '2026-11-30T09:21:16+00:00'
     context: 232662
@@ -58412,25 +58412,24 @@ entries:
     at: '2026-11-30T02:14:58+00:00'
   step_waits: {}
   handoff:
-    state: 'Steps 1-2 done. 487 CPU Delta evals collected (delta_data/relm_ccin2p3.npz); transfer_relmeasure.py (1279a6cdc)
-      gives per-probe verdicts in median |ln(pred/true)| with the seed band: 9 of 12 ladder probes inconclusive, gains ee->dd
-      2.3, one-loop ee->dd 2.6, ee->bb 3.0; star soft/ISR/W pole gain, W pole a loss on ee->dd (0.46); new probes: only one-loop
-      ee->dd high sqrt(s) gains. Figures relm_gain, relm_loss_ee/qcd, relm_hist_ee/qcd, relm_star, relm_star_ddbar, relm_new,
-      relm_kin_dist/reg_<12 probes> drawn, captions pass check_caption (scratchpad trm/cap_*.txt, kincaps.json), sent to Joaquin.
-      Write-up par:ladder_relmeasure committed d9982f305 (notes-editor passed it; verify_claims 0). Open: step 3 (9 pruned
-      step-1 star cells) on D623; step 4 the narrowing (loops, extra legs, phase space) waits on Joaquin''s call relayed by
-      the main session (plan ask refused by its message-match check; question text in my last report).'
-    decisions: 'Joaquin''s: D627, D636, D623. Mine: legend_free/shared y-range on relm_gain and arm/size split legend on relm_hist
-      (overlaps); weighted kinematic panels floored at their smallest bin (the 0.5-event floor cut |M|^2 sums); ee->WW steered-pool
-      truth line; pool match rtol 1e-5 (float32 truth); ee_bb_nlo kinematics from the ladder_nlo_hists.npz pool copy (CC pool
-      rewritten 2026-11-29 by ladder_data_check after the evals; matches truth to 8.5e-7); re-evaluated tp2_scr_ud_ud_d8 t18
-      and tp3_scrh_uubar_Zggg_d8 t144 on CC for kinematics (JZ preds deleted; val reproduces 0.986x, 0.998x).'
-    ruled_out: GPU eval (D623); JZ eval (sync fails, JZ preds gone); shared_legend outside axes (refused by ps.save)
+    state: 'Joaquin 2026-11-30: remake the scaling figures (the paper draft''s rung_focus, finale_synth_paper, star_arms,
+      star_arms2; results.tex fig:rung_grid, fig:star_arms, fig:rung_grid_new) in their own layout in median |ln(pred/true)|.
+      Code done (c9f70544e, repo-reviewer passed): TP_MEASURE=relm makes star_arms.py, rung_focus.py, finale_synth_scaling.py,
+      rung_grid.py draw the same MSE-selected trials in median |ln| (cells.value, relm_delta.med; undrawn trials printed).
+      star_arms_relm and star_arms2_relm drawn, all cells but the apart udbar_enu step-1 10^3 rerun; captions pass check_caption
+      (scratchpad trm2/cap_star_arms*_relm.txt). rung_focus/finale: 971 of 1047 trials lack a Delta eval; 783 have checkpoints
+      (lists relmeasure_lists/ladder_{jeanzay,lxplus}_*.txt), 188 are pruned (ladder_pruned.txt). Eval design recorded 09:44,
+      design-reviewer FIX 09:49 (ee_bb_nlo truth after D111 correction; JZ checkout at 8fb002e, sync route and per-trial time;
+      retraining cost): next step recorded. Question to Joaquin (GPU budget 110 GPU-h incl. 87 to retrain the 188) refused
+      by plan ask''s message-match check, carried in the report.'
+    decisions: 'Joaquin''s: D627, D636. Mine: trial selection stays on MSE so relm figures read the same runs as the MSE ones
+      (CLAUDE.md: checkpoint selection on val_loss_no_reg); star_arms2 legends cleared jointly (y range then 4e-6..2e2 against
+      data 1e-4..0.4: re-justify or relayout); eval on the site holding the checkpoint (CC 6.8 GB free).'
+    ruled_out: copying the JZ/lxplus runs to CC (6.8 GB free, ~22 GB needed)
     running: none
-    files: analysis/transfer/transfer_relmeasure.py, analysis/transfer/relmeasure_kin.py, analysis/transfer/relmeasure_cells.json,
-      analysis/transfer/data/relmeasure_kin.npz, analysis/transfer/delta_data/relm_ccin2p3.npz, docs/results.tex par:ladder_relmeasure,
-      scratchpad trm/ (captions)
-    written: '2026-11-29T02:09:44+00:00'
+    files: analysis/transfer/relm_delta.py, cells.py, star_arms.py, rung_focus.py, finale_synth_scaling.py, relmeasure_lists/ladder_*.txt,
+      figs/star_arms_relm.png, figs/star_arms2_relm.png
+    written: '2026-11-30T09:52:01+00:00'
   findings:
   - at: '2026-11-29T01:18:49+00:00'
     text: 'CC''s ee_bb_nlo test pool (datasets/ee_bb_nlo_25-1000GeV_test_amplitudes.npy) was rewritten on 2026-11-29 around
