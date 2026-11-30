@@ -65105,12 +65105,10 @@ entries:
       - 'the swapped arm also copies: the copy is the network''s general behaviour'
       - 'it does not: the direction matters, reported with step 1'
   owner:
-    agent: af428ccd341be013c
-    state: closed
-    since: '2026-11-29T10:35:53.188000+00:00'
-    state_at: '2026-11-29T17:14:35+00:00'
-    context: 160581
-    context_at: '2026-11-29T16:14:50+00:00'
+    agent: ae5e05849a1d0dc17
+    state: working
+    since: '2026-11-30T01:55:49+00:00'
+    state_at: '2026-11-30T01:55:49+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
