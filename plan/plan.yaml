@@ -58883,6 +58883,15 @@ entries:
       pools, the per-process mean and std: their spread across processes, and their prediction by a small network from process
       features (stats_net.py''s, D81) plus the pool''s MadGraph run-card parameters (sqrt(s) window, cuts, sampling), cross-fitted
       by relabelling class; then whether one global standardization leaves each process''s mean within its own std. CPU only.'
+    18: 'D672 (Joaquin 2026-12-01, on Suprio''s Z+ng protocol, text in backups/suprio_target/zng_protocol_2026-12-01.txt):
+      (a) first, make sure L-GATr slim (lgatr_slim / MuPLGATrSlim) is the latest implementation: compare ours against the
+      upstream L-GATr repo''s slim code on every branch, development branches included (git ls-remote, the newest slim commit),
+      port any change and test it on CPU; (b) then LLoCa against L-GATr slim on Suprio''s setup (q qbar -> Z + n g, n=1..4,
+      Zenodo 16793011 files 0-1, 1e6/1e5/5e5 events, R as in eq. 3 target standardised, heteroscedastic and MSE as separate
+      runs, 2e5 iterations at batch 1024, best-validation checkpoint), adapted to ours: Muon, our canonical settings where
+      they differ (each listed in the design), HPs from an existing search of a close configuration (the zng_uq_benchmark
+      Muon searches, the slim Z+ng parent) or else a single-fidelity DyHPO search per model; GPU cost sized and brought to
+      Joaquin above 100 GPU-h'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -59215,6 +59224,11 @@ entries:
       - 'R''s per-process mean and std are predicted within a fraction of the within-process std: per-process standardization
         with predicted statistics (or one global) becomes a candidate arm'
       - 'not predictable: the level stays the network''s job, as now'
+    18:
+      feeds: 'D672: LLoCa against L-GATr slim on Suprio''s protocol, adapted to our setup'
+      if:
+      - 'L-GATr slim updated: the comparison runs on the updated code'
+      - 'already current: said so with the commit compared'
   owner:
     agent: abf378500818c020d
     state: stopped
