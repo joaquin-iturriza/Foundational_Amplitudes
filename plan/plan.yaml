@@ -58765,7 +58765,7 @@ entries:
       - 'a reader breaks on the extra point: fix it in the same change'
   owner:
     agent: a9318ec039d56e407
-    state: working
+    state: closed
     since: '2026-11-30T09:53:02.831000+00:00'
     state_at: '2026-11-30T10:19:14.015000+00:00'
     context: 239677
@@ -64467,34 +64467,24 @@ entries:
     '5': merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) after the test's last runs, step 2's 9e5 KIT reruns
     '2': the open question asked 2026-11-30T03:39 on the KIT ladder's top rung (9e5 or 1e6)
   handoff:
-    state: 'Closed at the context limit 2026-11-30 ~11:30 CET. Step 1: asym-logf0 fix merged (35959f46d), design revision
-      10b PASS, 20 A4/A6 reruns _r3 submitted on CC (wait on step 1): 16 COMPLETED, 4 KIT catft (FA-ccin2p3-426423d8 44617033
-      c567ff77 dd3290ea) running at close. Reads in flight: Z+ng collect CPU job (site --timeout 3600 run --job ccin2p3 FA
-      -- python analysis/zng_uq/benchmark.py collect --out analysis/preproc_settle/data/zng_ft_benchmark_r3.json; call again
-      to read; then point read.py''s J(''zng_ft_benchmark.json'') at the new file or copy it over); H5 rerun scoring (python3
-      analysis/preproc_settle/score.py ft h5_r3 h5ft_a4_d1000=runs/catalog_v4_long/pre_h5_pre_h5ft_a4_d1000_r3 ... a6_d10000;
-      call again to read). Still to do once the 4 KIT runs end: kit_zoom collect --runs analysis/preproc_settle/data/catft_runs_cc.json
-      --out data/catft_zoom_cc.json (A4/A6 now point at _r3), kit_curves collect --site ccin2p3 -> data/kit_curves_pre.json
-      and --site lxplus (slim), read.py, verdict_figs.py, apply the 10b per-cell outcome (fix WORKS / STILL STUCK / shared
-      failure), then the verdict to Joaquin with the six figures. UNCOMMITTED (refused: repo-reviewer backlog overdue, run
-      the repo reviewer on the whole backlog first): analysis/preproc_settle/read.py (score_ft_h5_r3 added), analysis/preproc_settle/data/catft_runs_cc.json
-      (A4/A6 -> _r3). Slim: parent fails the curve test (sep 1.07); fine-tunes and joint scorer done (CC), not collected;
-      70 GPU-h search asked of Joaquin. Step 3 dropped (L3 read done @7e50dac29).'
+    state: 'Closed near the context limit 2026-11-30 ~12:50 CET. Step 1 done: all 20 A4/A6 _r3 reruns read (fix works on all
+      12 Z+ng cells; H5 level; KIT catft read in catft_zoom_cc.json); win rule applied (read.py @159d9129b -> read.json),
+      six verdict figures redrawn (analysis/preproc_settle/figs/verdict_*.png, captions checked OK in scratchpad verdict_captions.txt),
+      outcome SPLIT (finding 2026-11-30T11:45); the verdict handed to the main session. Next: the compartmentalised combination
+      arm (new next step). Step 2 (9e5 KIT reruns and the data-savings read, top rung 9e5 vs 1e6) waits on Joaquin''s open
+      question; step 4 (slim) held by the 70 GPU-h search question; step 5 branch laststep-val reviewed PASS at 8f28bfc0a,
+      merge after step 2''s runs.'
     decisions: 'Joaquin''s: D623-D626, D633, D636, D637, D643, D645, D647, D648, D649/D650. Mine (re-justify): asym_logF0
-      re-centring at train() start (step 0 no longer exactly the parent''s function for A4/A6; plan ask refuses it as a user
-      question, so treated as a repair and named as a deviation with the result; the 2026-11-12 rule is cec3610c''s, no Joaquin
-      quote found by the reviewer); rerun every A4/A6 fine-tune with a nonzero shift (20) for one definition on every axis,
-      t tbar kept (shift 0); no separate smoke (same launch paths); slim fine-tunes and scorer sent although the parent fails
-      the curve test (design: listed apart); slim parent site-copied lxplus->CC for them; fixed dan_on_v4.py PP4/EE4 labels
-      (catalog_case, owner closed) to pass the backlog, its figure still to redraw by that entry; benchmark.py collect keeps
-      the latest _rN.'
-    ruled_out: re-centring inside _map_head_to_own_stats (also hit zero-shot readers); trainable level (lr 1e-4 moves ~0.05
-      nats); site submit piped (submit_guard refuses; use set -o pipefail)
-    running: 'FA-ccin2p3-426423d8 44617033 c567ff77 dd3290ea (KIT catft A4/A6 _r3); CC CPU jobs: benchmark collect, score.py
-      ft h5_r3'
-    files: base_experiment.py (train() re-centring), analysis/preproc_settle/{logf0_shift.py,verdict_figs.py,read.py,launch.py},
-      analysis/preproc_settle/data/{logf0_shift.json,catft_runs_cc.json}, analysis/zng_uq/benchmark.py, analysis/preproc_settle/figs/verdict_*.png
-    written: '2026-11-30T09:36:10+00:00'
+      re-centring on the run''s own train mean (KIT uug A4 shift +4.98 logged, not the +9.30 measured against the control''s
+      buffer); read.py points at zng_ft_benchmark_r3.json; laststep-val adds val_steps and updates the spacing readers, analysis/transfer
+      figure-only readers left (no off-cadence run among their inputs); H5 V/B 1e3 loss read as a poor-start mechanism (step-0
+      NLL 6.5e4-9.7e4, mu-MSE flat over 86 steps), not a defect; stale waits on old steps 10/7/4 cleared.'
+    ruled_out: re-centring inside _map_head_to_own_stats; trainable level; changing the 'Val loss (combined)' log line (6+
+      parsers match it)
+    running: none
+    files: analysis/preproc_settle/{read.py,verdict_figs.py,score.py,launch.py}, analysis/preproc_settle/data/{read.json,zng_ft_benchmark_r3.json,score_ft_h5_r3.json,catft_zoom_cc.json,kit_curves_pre.json,kit_curves_pre_lxplus.json},
+      worktrees/wt-laststep-val (branch laststep-val)
+    written: '2026-11-30T10:21:53+00:00'
   targets:
   - batch: smokes
     wall_h: 1.0
