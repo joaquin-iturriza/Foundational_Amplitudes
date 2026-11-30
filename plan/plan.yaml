@@ -44460,7 +44460,7 @@ entries:
     decision: D652
   owner:
     agent: ad9a49481bbd31bb1
-    state: working
+    state: closed
     since: '2026-11-30T01:26:01.878000+00:00'
     state_at: '2026-11-30T02:29:05.158000+00:00'
     context: 230912
@@ -45737,31 +45737,21 @@ entries:
       / c_val_curves.py @b39b007eb; figs/step30_level_{medabs,mse}_heldout_per_process.png, figs/step30_val_curves.png'
   step_waits: {}
   handoff:
-    state: 'Step 32 ran and FAILED its gate (dead end recorded, next attempt added as a step): process-alone E_meas[log F]
-      (analysis/llm_compare/logf_process.py @4225c4df6, repo-reviewer PASS after fixes a0970558f; CC CPU job ccj_156f6c109598
-      ended 14:03 exit 0, ~40 min). Outputs decoded locally and committed cf50caebe: analysis/llm_compare/data/logf_process.json
-      (per process E, sd, Eq, q, m2000, level, level_p, per-seed ESS/acceptance; checks) and data/step32_read.json (D1 1.03,
-      D2 0.039, gate 0.494 >= 0.314, step-30 level 0.043 on same events, new_sd_below_0p03_frac 0.93, per-new-process |E -
-      m2000| and shift). Per the passed design: no held-out read, no split JSONs, no subsets were made. LEFT: (1) report to
-      Joaquin in the CLAUDE.md shape: question D566 (his words), step 30''s result, this design, gate-fail numbers above,
-      D1 and the per-new-family median |E_meas - m2000| (compute with a committed tool from step32_read.json new_abs_E_minus_m2000
-      + classes_default.json test_group; not yet computed); every branch was also to report held-out pooled RMSE and median
-      |log ratio| against c_best and the LLM, which for a gate fail are step 30''s (unchanged) numbers. No figure is new (no
-      read). (2) design + review the next step (residual network on m2000 - E_meas, CPU), then run it.'
-    decisions: 'Joaquin''s: as before (D522-D528, D536, D537, D553, D564, D566, D567, D576-D579, D584-D589, D636, D637). Mine
-      (re-justify): (lxxxiii) cuts from recipes/catalog_daniel/src/run_card.dat (the one card every dc_ pool was generated
-      with; only 3 dc_ banners exist), hidden cuts at MG 3.7.0 banner.py defaults (drjj/drll/draa/draj/drjl/dral 0.4, rest
-      0), b a jet at maxjetflavor 5, eta/dR in rapidity; asserted by _card_check; (lxxxiv) the design''s ''m2000 reproduces
-      the level file to 1e-6'' replaced by asserting m2000 == perevent_level.mmap_pools LOGF_MEAN on the same caches (the
-      level file stores no mean log F alone); (lxxxv) the CPU job is read by a detached delayed read (no event exists for
-      site run --job).'
-    ruled_out: As before; step 32 process-alone E_meas[log F] (gate 0.494 vs 0.314; D1 1.03 nat).
+    state: 'Parts (a) and (c) done and written (sec:llmcmp, par:llmcmp_a, par:llmcmp_c, par:llmcmp_level @3aaa2d63b); part
+      (b) widening dropped by Joaquin (D576 ''widening is not doing much''). Level route closed: step 34 (D652 ''try once
+      more'') NO, process-alone level 0.842/0.687 new-43 median |log ratio| vs c_best 0.659, step 30 pool-mean level 0.456/0.369,
+      LLM 0.620. Write-up awaiting the notes-editor''s verdict (launched 2026-11-30); on PASS: plan done llm_compare --writeup
+      3aaa2d63b.'
+    decisions: 'Joaquin''s: D522-D528, D536, D537, D553, D564, D566, D567, D576-D579, D584-D589, D636, D637, D652. Mine: step
+      30 figure redraw (legend inside lower right with an opaque frame, y ranges medabs 1e-6..1e2 and MSE 1e-10..1e3 to give
+      the legend room, no per-process tick labels because 96 horizontal names do not fit; Joaquin 2026-11-30 figure complaint);
+      arm names ''LLoCa, our setup'' / ''+ process mean from diagrams'' / ''+ process mean from the process alone'' in heldout_per_process.ARMS.'
+    ruled_out: 'Process-alone level: steps 28, 32, 33, 34 (all fail); widening (D576).'
     running: none
-    files: analysis/llm_compare/logf_process.py (emeas/merge/read), tests/test_logf_process.py, analysis/llm_compare/level_subsets.py
-      (--shift), analysis/llm_compare/data/logf_process.json, data/step32_read.json; job command /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/step32_cmd.sh;
-      job log ~/.local/share/ccorch/detached/20261129-132417_step32_read.log; worktree worktrees/logf_process (merged; remove
-      with scripts/remove_worktree.sh)
-    written: '2026-11-29T13:57:19+00:00'
+    files: analysis/llm_compare/logf_process.py (resid --kin), heldout_per_process.py, c_val_curves.py, level_file_read.py;
+      data/step34_*.json, logf_resid_kin.json; figs/step30_*, step34_level_{medabs,mse}_heldout_per_process.png; docs/results.tex
+      par:llmcmp_level
+    written: '2026-11-30T02:34:57+00:00'
   designs:
   - at: '2026-11-22T04:13:14+00:00'
     question: 'Part (a), D525: in the conditions of Suprio''s LLM pID run (D524, D526, D527: our catalog_daniel regeneration
