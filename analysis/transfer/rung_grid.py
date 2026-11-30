@@ -108,13 +108,16 @@ def grid(base, probes, panel, own, whole=False):
         ax.add_artist(own[ax]); ax.legend_ = None
     # no legend outside the axes (Joaquin 2026-11-17: 'I already told you we don't do that'): the curves every panel has
     # get one legend inside the panel and corner that covers the fewest points, clear of that panel's own legend and label
+    # ranked by the decades clear_legends must then open the panel's y by, beyond what its own legend needs (Joaquin:
+    # y kept to the data; ranking by points covered put it where clearing opened y to 1e-7 for data 1e-1..1e-4)
+    base = {ax: opening(ax) for ax in cells}
     best = None
     for ax in cells:
         for loc in ps.LEGEND_LOCS:
             leg = ps.legend(ax, loc, handles=[hl[l] for l in common], labels=common, fontsize=ps.LEGEND_MIN_PT)
             bb = leg.get_window_extent(rend)
             clash = bb.overlaps(own[ax].get_window_extent(rend)) or bb.overlaps(ax._ps_label.get_window_extent(rend))
-            n = ps.covered(ax, leg)
+            n = (round(opening(ax) - base[ax], 6), ps.covered(ax, leg))
             leg.remove(); ax.legend_ = None
             if not clash and (best is None or n < best[0]):
                 best = (n, ax, loc)
@@ -125,7 +128,7 @@ def grid(base, probes, panel, own, whole=False):
             for loc in ps.LEGEND_LOCS:
                 leg = ps.legend(ax, loc, handles=[hl[l] for l in names], labels=names, fontsize=ps.LEGEND_MIN_PT)
                 clash = leg.get_window_extent(rend).overlaps(ax._ps_label.get_window_extent(rend))
-                n = ps.covered(ax, leg)
+                n = (round(opening(ax), 6), ps.covered(ax, leg))
                 leg.remove(); ax.legend_ = None
                 if not clash and (best is None or n < best[0]):
                     best = (n, ax, loc)
@@ -135,23 +138,31 @@ def grid(base, probes, panel, own, whole=False):
     # panel wins) gave the merged legend another panel's marker
     ph = {l: h for h, l in zip(*best[1].get_legend_handles_labels())}
     ps.legend(best[1], best[2], handles=[ph.get(l, hl[l]) for l in names], labels=names, fontsize=ps.LEGEND_MIN_PT)
-    print(f"{os.path.basename(base)}: common legend in panel {cells.index(best[1])} {best[2]}, covers {best[0]} points")
+    print(f"{os.path.basename(base)}: common legend in panel {cells.index(best[1])} {best[2]}, opens y by {best[0][0]:.1f} decades, covers {best[0][1]} points before clearing")
     for ax in cells:
         clear_legends(ax)
     ps.save(fig, base)
 
 
-def clear_legends(ax, step=0.1, cap=3.0):
+def opening(ax):
+    """Decades clear_legends would add to ax's y range with the legends it has now; the range is left as it was."""
+    lim = ax.get_ylim()
+    added = clear_legends(ax, report=False)
+    ax.set_ylim(lim)
+    return added
+
+
+def clear_legends(ax, step=0.1, cap=3.0, report=True):
     """Open the y range on each legend's side until no legend covers a point (Joaquin 2026-11-30: legends inside the
     axes, never on the data; the best corner of a 12-panel grid still covered up to 88 points). Log y only; at most
-    `cap` decades added, then it reports what is still covered."""
+    `cap` decades added, then it reports what is still covered. Returns the decades added."""
     from matplotlib.legend import Legend
     legs = [a for a in ax.artists if isinstance(a, Legend)] + ([ax.legend_] if ax.legend_ else [])
     rend, added = ax.figure.canvas.get_renderer(), 0.0
     while added < cap:
         hit = [g for g in legs if ps.covered(ax, g)]
         if not hit:
-            return
+            return added
         lo, hi = ax.get_ylim()
         ab = ax.get_window_extent(rend)
         for g in hit:
@@ -161,7 +172,9 @@ def clear_legends(ax, step=0.1, cap=3.0):
                 lo /= 10 ** step
         ax.set_ylim(lo, hi)
         added += step
-    print(f"clear_legends: {ax._ps_label.get_text()}: legends still cover {sum(ps.covered(ax, g) for g in legs)} points")
+    if report:
+        print(f"clear_legends: {ax._ps_label.get_text()}: legends still cover {sum(ps.covered(ax, g) for g in legs)} points")
+    return added + 1.0   # still covered at the cap: ranks below any corner that clears
 
 
 if __name__ == "__main__":
