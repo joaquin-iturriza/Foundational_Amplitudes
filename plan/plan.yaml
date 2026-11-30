@@ -44045,7 +44045,7 @@ entries:
   next: null
   done_when: grep -q 'label{par:llmcmp_level}' docs/results.tex && grep -q 'label{par:llmcmp_c}' docs/results.tex && test
     -f analysis/llm_compare/data/step34_level_read.json && test -f analysis/llm_compare/figs/step34_level_medabs_heldout_per_process.png
-  notes_ref: sec:llmcmp
+  notes_ref: par:llmcmp_level
   match: llmcmp_*,tp_llmcmp_*
   evidence:
     runs:
