@@ -58857,6 +58857,12 @@ entries:
       several quark lines, all-gluon), on catalog pools; per process the target half-width (q84-q16)/2 and target_hists-style
       distributions with the 12 target figures'' legend names; the narrower target is kept. CPU (site job or local pools);
       figures with captions handed back before step 11''s searches'
+    13: 'Curve test on fine-tunes (finding 2026-11-30T16:40): kit_curves.quality takes the minimum of (validation - training)
+      at the first logged interval of every KIT catalog fine-tune (training loss averaged over the interval that starts at
+      the parent''s unmapped head: e.g. pre_catft_A4_r3 u ubar g first gap -110.5, end gap 0.10), so all 20 KIT fine-tunes
+      fail (separation 2.4-1152) with end gaps 0.0-0.5: fix the separation to skip the first interval (or the first interval
+      of a fine-tune), test on these 20 and the Z+ng fine-tunes, re-read every flag; any axis verdict that changes goes to
+      Joaquin as a question with its figure (the old reads stand until then)'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -59138,6 +59144,11 @@ entries:
       if:
       - 'learned power narrower on most of these processes: it replaces the generalised antenna there'
       - 'generalised antenna narrower or level: it stays, the learned power dropped'
+    13:
+      feeds: 'which runs count in the win rule (D624/D625): the phase space fine-tuned axis rests on these flags'
+      if:
+      - 'flags flip to pass: verdicts re-read, changes to Joaquin as a question'
+      - 'they still fail after the fix: the fine-tunes are listed apart as now'
   owner:
     agent: afcbba9b931538539
     state: working
