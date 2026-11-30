@@ -71398,9 +71398,19 @@ entries:
     - condensed into figures from which the default choices are agreed
   decisions:
   - D658
-  next: 'Inventory every search and run with its HPs, result, data size, steps, scheduler, optimizer, setting (pretraining/fine-tune),
-    process; prior work: analysis/hpo_optima (hpo_optima.json, summary figures, results.tex fig at line 9115), fte landscape,
-    critical_batch; then the figures'
+  next:
+    1: 'Collect the scans: re-read the CC scan job now running (site run --job ccin2p3 FA -- python analysis/hp_defaults/site_scan.py;
+      the rerun adds the drive sweeps'' runs/<sweep>/config.yaml so optimizer/scheduler stop being inferred for 240 searches)
+      and Jean Zay''s (its checkout did not fast-forward on site sync: fix, then site run --job jeanzay); save each stdout
+      to analysis/hp_defaults/data/scan_<site>.txt, rerun collect.py and lr_figs.py'
+    2: 'lxplus (3216 sweep dirs, not yet read): submit_guard routes every submission through site pick, which allots GPU slots
+      and refused lxplus; fix the placement gap for a site-bound read-only CPU job (mechanical-worker), then site submit lxplus
+      FA scripts/job_hp_scan.sh --item hp_defaults'
+    3: 'Figures v1 for Joaquin once the scans are in: the (steps, D_train) cell map of median best lr per setting and setup
+      (the marginal lr-vs-steps and lr-vs-D figures confound the axes); the other HPs (warm-up, L2, EMA, Muon wd) per setting;
+      the outlier figure (near-optimal lr band beyond the cell IQR, e.g. ee_Za fine-tunes at D=100: 2.2e-4 against a cell
+      median 2.3e-3); optimizer/scheduler from the dedicated pairs (par:v3_muon search best AdamW 0.0141 vs Muon 0.00286;
+      68k pair R=5.18 on PP4; WSD vs cosine from scratch R=0.973 [0.912,1.037]); then the proposed defaults'
   done_when: null
   notes_ref: null
   match: '*'
@@ -71554,3 +71564,19 @@ entries:
       agents from the shared checkout (mine restored from it; others'' layout.json and figs still only in that stash). Placement
       gap: submit_guard sends every submission through site pick, which plans GPU slots and cannot place a site-bound read-only
       CPU job (lxplus sweep scan).'
+  step_why:
+    1:
+      feeds: the inventory every figure and default rests on
+      if:
+      - 'scan complete (HPSCAN_END read): collect.py and the figures on it'
+      - 'scan fails or the checkout is stale: fix and rerun the CPU job'
+    2:
+      feeds: whether lxplus-only searches change any trend
+      if:
+      - 'gap fixed: scan, collect, redraw'
+      - 'not fixable soon: state in every figure caption that lxplus searches are missing and how many dirs'
+    3:
+      feeds: the defaults Joaquin and we agree on (D658)
+      if:
+      - 'a trend beyond the spread: lr rule per setting with band and named outliers'
+      - 'no trend: one default per setting with its spread'
