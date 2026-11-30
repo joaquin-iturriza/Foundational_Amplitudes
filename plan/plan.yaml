@@ -58010,7 +58010,7 @@ entries:
   match: trrel_*
   evidence:
     runs: []
-    commit: ca75ef7d3
+    commit: 79a60a5ae
     paths:
     - analysis/transfer/data/relmeasure_kin.npz
     - analysis/transfer/delta_data/relm_ccin2p3.npz
@@ -58020,9 +58020,12 @@ entries:
     - analysis/transfer/relmeasure_cells.json
     - analysis/transfer/relmeasure_kin.py
     - analysis/transfer/relmeasure_lists
+    - analysis/transfer/rung_focus.py
+    - analysis/transfer/rung_grid.py
     - analysis/transfer/star_arms.py
     - analysis/transfer/transfer_relmeasure.py
     - docs/results.tex
+    - plot_style.py
   dead_ends: []
   asks: []
   owner:
