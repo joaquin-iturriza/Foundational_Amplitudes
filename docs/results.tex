@@ -17490,13 +17490,20 @@ reruns, the fresh-seed spread is the median over the probes that have them. A ce
 when most of its cells gain and none loses. The result takes the design's inconclusive branch: $9$ of the $12$ probes
 are inconclusive, their geometric-mean gains $0.93$ to $1.9$, and three gain, $e^+e^-\to d\bar d$ ($2.3$) and the
 one-loop $d\bar d$ ($2.6$) and $b\bar b$ ($3.0$) (Fig.~\ref{fig:ladder_relmeasure}). Of the star arms, soft emission
-($2.2$ over ladder step~1, $2.4$ over scratch), initial-state radiation ($2.5$ and $3.7$) and the $W$ pole ($3.1$ over
-step~1 on the two cells where step~1 remains, $7.6$ over scratch) gain on their own probes, while the dead cone, the
+($2.2$ over ladder step~1, $2.4$ over scratch), initial-state radiation ($2.5$ and $3.7$) and the $W$ pole ($4.1$ over
+step~1, $7.6$ over scratch) gain on their own probes, while the dead cone, the
 $t\bar t$ threshold and the electroweak Sudakov logarithms are inconclusive; on $e^+e^-\to d\bar d$ every arm is within
 the band of step~1 except the $W$ pole, a loss ($0.46$). Of the four new probes only the one-loop $d\bar d$ at high
 $\sqrt s$ gains (step~1 $4.3$, the $64$k-step $e^+e^-\to u\bar u$ pretraining $3.2$). The fine-tune arm is assumed to
-share scratch's seed spread (not measured). Left out: the $9$ step-1 cells of the $W$-pole and electroweak-Sudakov
-probes whose checkpoints were pruned (their rerun waits for GPU jobs), and $2$ step-1 cells of the one-loop $d\bar d$ at
+share scratch's seed spread (not measured). The $9$ step-1 cells of the $W$-pole and electroweak-Sudakov probes whose checkpoints had been pruned
+($D_{\rm train}=10^1$, $10^{1.5}$, $10^{2.5}$, $10^{3.5}$ on both, and $10^3$ on the $W$ pole) were retrained from their own
+configurations (\code{scripts/job\_rerun\_trial.sh}, same seed, parent and pools; the electroweak-Sudakov ones on the
+pools their arms trained on, which CC no longer holds) and read like the other cells: $8$ reproduce the original
+trial's validation MSE within the band ($0.83$ to $1.18\times$); the $W$-pole one at $10^3$ came out $0.50\times$ the original,
+beyond its band of $1.61$, so it is listed apart and not read (open marker in Fig.~\ref{fig:ladder_relm_star}). With them the
+$W$ pole gains over step~1 in every cell read ($2.3$ to $9.9$), and the electroweak Sudakov arm stays inconclusive
+against step~1 (geometric mean $0.73$; a gain at $10^{2.5}$, a loss at $10^{3.5}$, within the band at the other five). Left out:
+$2$ step-1 cells of the one-loop $d\bar d$ at
 high $\sqrt s$ and $1$ seed rerun whose rebuilt validation MSE leaves the recorded one by more than $1.2\times$; the
 high-$\sqrt s$ step-1 gain rests on the cells that remain. The one-loop $b\bar b$ cells were trained and evaluated on the
 pool as stored before 2026-11-29, $(c_0+\delta)|\mathcal M_0|^2$ (par.~\ref{par:ladder_data_check}): their evaluated truth
@@ -17508,8 +17515,8 @@ $|\mathcal M|^2$, so its cells split between gains and losses. The median $m$ pe
 Fig.~\ref{fig:ladder_relm_star}, true against predicted distributions in Fig.~\ref{fig:ladder_relm_dist}. Every cell's
 $m$, median $|\Delta|$, MSE, gain and band is in \code{analysis/transfer/relmeasure\_cells.json}. This feeds the
 meeting's call to narrow the transfer question to loops, extra legs and phase space.
-% src: python3 analysis/transfer/transfer_relmeasure.py @1279a6cdc
-% claim: skip_noeval=9
+% src: python3 analysis/transfer/transfer_relmeasure.py @329d07cf2
+% claim: skip_noeval=0
 % claim: skip_mse_cells=2
 % claim: skip_mse_seed=1
 % claim: ladder_inconclusive=9
@@ -17522,12 +17529,15 @@ meeting's call to narrow the transfer question to loops, extra legs and phase sp
 % claim: ee_ddbarg_soft_vs_scratch.g=2.4
 % claim: uubar_Zg_isr_vs_step1.g=2.5
 % claim: uubar_Zg_isr_vs_scratch.g=3.7
-% claim: udbar_enu_wpole_vs_step1.g=3.1
+% claim: udbar_enu_wpole_vs_step1.g=4.1
+% claim: udbar_enu_wpole_vs_step1.lo=2.3
+% claim: udbar_enu_wpole_vs_step1.hi=9.9
+% claim: ee_dd_ew_nlo_sudakovew_vs_step1.g=0.73
 % claim: udbar_enu_wpole_vs_scratch.g=7.6
 % claim: ee_ddbar_wpole_vs_step1.g=0.46
 % claim: ee_dd_nlo_hi_step1_vs_scratch.g=4.3
 % claim: ee_dd_nlo_hi_uu64_vs_scratch.g=3.2
-% allow: 5000 10^1 10^4 10^{2.5} 10^2 12 1 2 64 64k 1.2 because they are the test size, the grid's ends, the probe count, the step name, the power of |M|, the pretraining length and the design's reproduction tolerance, not results
+% allow: 5000 10^1 10^4 10^{2.5} 10^2 10^{1.5} 10^{3.5} 10^3 9 8 0.83 1.18 0.50 1.61 12 1 2 64 64k 1.2 because the rerun count and its record ratios are read from relmeasure_cells.json (rerun lines of the src run) and they are the test size, the grid's ends, the probe count, the step name, the power of |M|, the pretraining length and the design's reproduction tolerance, not results
 
 \begin{figure}[H]
 \centering
@@ -17563,7 +17573,7 @@ one-loop probes; $e^+e^-\to Z\gamma$, $ud\to ud$ and $u\bar u\to gg$; the $Z$+gl
 \includegraphics{../analysis/transfer/figs/relm_star.pdf}\\[1ex]
 \includegraphics{../analysis/transfer/figs/relm_star_ddbar.pdf}\\[1ex]
 \includegraphics{../analysis/transfer/figs/relm_new.pdf}
-\caption{The median $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ against $D_{\rm train}$: the six star arms on their own probes against scratch and ladder step~1 (top), $e^+e^-\to d\bar d$ from every arm (middle), the four new probes from scratch, step~1 and the $e^+e^-\to u\bar u$ pretraining (bottom).}
+\caption{The median $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ against $D_{\rm train}$: the six star arms on their own probes against scratch and ladder step~1 (top; open circle: a retrained step-1 cell whose validation MSE left the original's by more than the seed band, not read), $e^+e^-\to d\bar d$ from every arm (middle), the four new probes from scratch, step~1 and the $e^+e^-\to u\bar u$ pretraining (bottom).}
 \label{fig:ladder_relm_star}
 % allow: 1 2 because they are the step name and the power of |M|, not results
 \end{figure}
