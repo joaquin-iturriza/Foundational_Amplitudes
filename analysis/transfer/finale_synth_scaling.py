@@ -11,7 +11,7 @@ cell is drawn once finished (finale_synth.cell: a search with its 5 trials in, o
 """
 import io, contextlib, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cells import ROOT, scratch  # noqa: E402
+from cells import ROOT, SUFFIX, YLAB, scratch  # noqa: E402
 with contextlib.redirect_stdout(io.StringIO()):
     from finale_synth import ARMP, ARMLAB, LAB, P, cell  # noqa: E402
     from rung_grid import FOCUS, fam, grid  # noqa: E402
@@ -22,7 +22,7 @@ LADDER = [("tp3_uu64fte", "rung 0", ps.C.sky, "o"), ("tp3_r9fte", "rung 9", ps.C
           ("tp3_synfte", "synthetic", ps.C.green, "^"), ("tp3_finfte", "finale", ps.C.vermillion, "D")]
 FIGS = os.path.join(ROOT, "analysis", "transfer", "figs")
 PAPER = "--paper" in sys.argv
-BASE = "finale_synth_paper" if PAPER else "finale_synth_scaling"
+BASE = ("finale_synth_paper" if PAPER else "finale_synth_scaling") + SUFFIX
 SCR = dict(color="k", marker="o", label="from scratch", zorder=10) if PAPER else dict(color="k", ls="--", marker="x", label="scratch")
 
 
@@ -43,7 +43,7 @@ def draw(part, probes, fams, labels):
         for f, lab, c, m in fams(p):
             curve(ax, D, [cell(f, p, k) for k in K], color=c, marker=m, label=lab)
         ax.set_xscale("log"); ax.set_yscale("log")
-        ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(r"MSE$(\log|\mathcal{M}|^2)$")
+        ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(YLAB)
         ps.process_label(ax, labels[p])
         if PAPER or i == 0:
             ps.legend(ax, "lower left", fontsize=ps.LEGEND_MIN_PT)

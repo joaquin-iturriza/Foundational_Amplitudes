@@ -22,7 +22,7 @@ import plot_style as ps  # noqa: E402
 
 GREY = dict(color="0.6", alpha=0.35)
 PAPER = "--paper" in sys.argv
-BASE = "rung_focus_paper" if PAPER else "rung_focus"
+BASE = ("rung_focus_paper" if PAPER else "rung_focus") + __import__("cells").SUFFIX
 TIE = 1.2      # a lead under this factor is a tie: below what one seed's 5-trial search resolves (provisional)
 
 

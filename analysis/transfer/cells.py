@@ -36,7 +36,7 @@ def _note_unconverted(name, trials):
             UNCONVERTED.add((name, t["hp"]))
 
 
-def best(name):
+def best(name, read=True):
     """(loss, trial) of one sweep's best trial, (None, None) if it has none."""
     # a sweep finished on another site continues as <name>_002 (sweep/sweep_config_*_002.yaml): one search
     _note_unconverted(name, S.get(name, []) + S.get(name + "_002", []))
@@ -44,14 +44,43 @@ def best(name):
     if not tr:
         return None, None
     b = min(tr, key=lambda t: t["val_loss"] * t["prepd_std"] ** 2)
-    return b["val_loss"] * b["prepd_std"] ** 2, b
+    return (value(name, b) if read else None), b
+
+
+def _mse(t):
+    return t["val_loss"] * t["prepd_std"] ** 2
+
+
+# TP_MEASURE=relm: every cell value is the median over the test events of |ln(|M|^2_pred/|M|^2_true)| of the same trial
+# (D627, D636; relm_delta.py), None where it has no evaluation reproducing its record; the trial is still selected on
+# its MSE of log|M|^2 (val_loss_no_reg), as in the MSE figures, so both read the same trials; the trials not drawn
+# (no evaluation, or one that does not reproduce the record) are printed when the figure is drawn (relm_delta.report)
+MEASURE = os.environ.get("TP_MEASURE", "mse")
+SUFFIX = "_relm" if MEASURE == "relm" else ""
+YLAB = (r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$" if MEASURE == "relm"
+        else r"MSE$(\log|\mathcal{M}|^2)$")
+
+
+def value(name, t):
+    """A trial's value in the figures' measure; name: its search (the trial may sit in name's _002 continuation)."""
+    if MEASURE != "relm":
+        return _mse(t)
+    import relm_delta
+    if not relm_delta.SKIPPED and not getattr(relm_delta, "_hooked", False):
+        relm_delta._hooked = True
+        atexit.register(relm_delta.report)
+    return relm_delta.med(name if t in S.get(name, []) else name + "_002", t["hp"], _mse(t))
 
 
 def _pick(names):
-    got = [g for g in (best(n) for n in names) if g[0] is not None]
-    stds = {round(g[1]["prepd_std"], 5) for g in got}
+    got = [(n, best(n, read=False)[1]) for n in names]
+    got = [(n, t) for n, t in got if t is not None]
+    stds = {round(t["prepd_std"], 5) for _, t in got}
     assert len(stds) <= 1, f"{names}: searches on different targets (prepd_std {stds})"
-    return min(got, key=lambda g: g[0]) if got else (None, None)
+    if not got:
+        return None, None
+    n, t = min(got, key=lambda g: _mse(g[1]))   # only the selected search's trial is read
+    return value(n, t), t
 
 
 def scratch(p, k, steered=True):
@@ -102,7 +131,7 @@ def best_chosen(name):
                              if name in ALL_TRIALS32 or t["hp"] in CHOSEN32.get(name, [])])
     tr = [t for t in S.get(name, []) + S.get(name + "_002", [])
           if t.get("val_loss") is not None and t.get("prepd_std") and (name in ALL_TRIALS32 or t["hp"] in CHOSEN32.get(name, []))]
-    return min(t["val_loss"] * t["prepd_std"] ** 2 for t in tr) if tr else None
+    return value(name, min(tr, key=_mse)) if tr else None
 
 
 def final(fam, p, k):
@@ -114,5 +143,10 @@ def final(fam, p, k):
     if p not in ARM or k not in LONG_K_PROBE.get(p, LONG_K) or p in ("ee_ddbarg", "ee_ttbarg", "ee_ttbar_nlo_thr",
                                                                          "ee_dd_nlo_hi", "udbar_enu", "ee_dd_ew_nlo"):
         return short, True
-    v32 = None if (fam, p, k) in HOLD_8K else best_chosen(f"tp3_scr32k_{p}_d{k}" if fam == "scr" else f"{fam}32k_{p}_d{k}")
-    return (v32, True) if v32 is not None else (short, False)
+    n32 = f"tp3_scr32k_{p}_d{k}" if fam == "scr" else f"{fam}32k_{p}_d{k}"
+    if (fam, p, k) in HOLD_8K:
+        return short, False
+    # a 32k cell that ran stands at 32k in every measure; under relm a missing evaluation leaves it missing, never 8k
+    ran = any(t.get("val_loss") is not None and t.get("prepd_std") and (n32 in ALL_TRIALS32 or t["hp"] in CHOSEN32.get(n32, []))
+              for t in S.get(n32, []) + S.get(n32 + "_002", []))
+    return (best_chosen(n32), True) if ran else (short, False)

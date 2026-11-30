@@ -10,7 +10,7 @@ import io, contextlib, os, sys
 import numpy as np
 from scipy.stats import wilcoxon
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cells import ROOT, S, scratch  # noqa: E402
+from cells import ROOT, S, scratch, value, _mse  # noqa: E402
 with contextlib.redirect_stdout(io.StringIO()):
     from rung_grid import LAB, P  # noqa: E402
 sys.path.insert(0, ROOT)
@@ -29,7 +29,7 @@ def cell(fam, p, k):
     results, or the cell's fixed run at the reference point."""
     lad = [t for t in S.get(f"{fam}_{p}_d{k}_lad", []) if t.get("val_loss") is not None and t.get("prepd_std")]
     if lad:
-        return lad[0]["val_loss"] * lad[0]["prepd_std"] ** 2
+        return value(f"{fam}_{p}_d{k}_lad", lad[0])
     tr = [t for t in S.get(f"{fam}_{p}_d{k}", []) + S.get(f"{fam}_{p}_d{k}_002", [])
           if t.get("val_loss") is not None and t.get("prepd_std") and t.get("hp", 0) >= 0]
     # the two redesigned arms (W pole, Sudakov EW) ran two chosen points per cell, not a 5-trial search (results.tex)
@@ -39,7 +39,8 @@ def cell(fam, p, k):
     # a search that ran twice (a sweep resubmitted on another site by the rebalancer) holds up to 13 trials: only
     # the first `need` evaluated count, so every family's cell is the best of the same number of trials
     tr = sorted(tr, key=lambda t: (t.get("order") if t.get("order") is not None else 99, t["hp"]))[:need]
-    return min(t["val_loss"] * t["prepd_std"] ** 2 for t in tr)
+    b = min(tr, key=_mse)
+    return value(f"{fam}_{p}_d{k}", b)
 
 
 def gains(p, fams):

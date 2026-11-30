@@ -9,7 +9,7 @@ pretraining at equal compute; on, the 32k cells at D = 10^3.5, 10^4 replace them
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cells import ROOT, ARM, USE_32K, best, scratch, final  # noqa: E402
+from cells import ROOT, ARM, USE_32K, SUFFIX, YLAB, best, scratch, final  # noqa: E402
 sys.path.insert(0, ROOT)
 import plot_style as ps  # noqa: E402
 
@@ -88,7 +88,7 @@ def grid(base, probes, panel, own, whole=False):
     for ax, p in zip(cells, probes):
         panel(ax, p)
         ax.set_xscale("log"); ax.set_yscale("log")
-        ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(r"MSE$(\log|\mathcal{M}|^2)$")
+        ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(YLAB)
         ps.process_label(ax, LAB[p])
     if whole:   # Joaquin 2026-11-27: 'each panel to have a legend that is self contained': every panel names all its curves
         ps.layout(fig); ps.apply_headroom(fig)
@@ -148,7 +148,7 @@ if __name__ == "__main__":
             for r in RUNGS:
                 draw_final(ax, fam(r), p, "o-", color=cols[r], label=f"rung {r}")     # the structures: the text's table
             ax.set_xscale("log"); ax.set_yscale("log")
-            ax.set_xlabel(r"training events $D$"); ax.set_ylabel(r"MSE$(\log|\mathcal{M}|^2)$")
+            ax.set_xlabel(r"training events $D$"); ax.set_ylabel(YLAB)
             ps.process_label(ax, LAB[p])
             ps.make_room(ax)
         a0 = figs[0][1]
@@ -163,7 +163,7 @@ if __name__ == "__main__":
         draw(ax, lambda k: best(f"{fam(0)}_{p}_d{k}")[0], "o-", color=ps.C.blue, label=r"rung 0: $ee\to u\bar u$")
         draw(ax, lambda k: best(f"{fam(1)}_{p}_d{k}")[0], "o-", color=cols[1], label=f"rung 1: {RUNG_ADDS[1]}")
         ax.set_xscale("log"); ax.set_yscale("log")
-        ax.set_xlabel(r"training events $D$"); ax.set_ylabel(r"MSE$(\log|\mathcal{M}|^2)$")
+        ax.set_xlabel(r"training events $D$"); ax.set_ylabel(YLAB)
         ps.process_label(ax, LAB[p])
         ps.make_room(ax)
     ps.shared_legend(figs[0][0], figs[0][1], ncol=2)

@@ -47,23 +47,8 @@ CHOSEN_ONLY = {"wpole", "sudakovew"}
 R1C = json.load(open(os.path.join(HERE, "r1_chosen.json")))
 KS = range(2, 9)
 YLAB = r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
-TOL = 1.2
+from relm_delta import TOL, DELTA, META, SKIPPED, RERUN, delta_of, cell_delta, abs_ln, stats  # noqa: E402,F401
 FIG = os.path.join(HERE, "figs")
-
-
-def load():
-    d, meta = {}, {}
-    for f in sorted(glob.glob(os.path.join(HERE, "delta_data", "*.npz"))):
-        with np.load(f) as z:
-            for k in z.files:
-                if k == "_meta":
-                    meta.update(json.loads(z[k].tobytes().decode()))
-                else:
-                    d[k] = z[k]
-    return d, meta
-
-
-DELTA, META = load()
 
 
 def best(names, chosen=None):
@@ -76,57 +61,6 @@ def best(names, chosen=None):
     return min(tr) if tr else None
 
 
-SKIPPED = []   # (cell, why): evaluations missing or not reproducing their recorded MSE
-RERUN = {}     # cell -> the retrained trial's record over the original trial's record
-
-
-def delta_of(key_base, rec, cell):
-    """The test Delta of one run: the evaluation whose rebuilt MSE is nearest the recorded one, None (listed) when
-    none exists or none is within TOL."""
-    cands = [k for k in DELTA if k == key_base or re.fullmatch(re.escape(key_base) + r"(_rerun\d*)?(_tf32o(n|ff))?", k)]
-    if not cands:
-        SKIPPED.append((cell, "no evaluation"))
-        return None
-    with_meta = [k for k in cands if META.get(k)]
-    if not with_meta:
-        SKIPPED.append((cell, "no rebuilt MSE to check"))
-        return None
-    k = min(with_meta, key=lambda c: abs(np.log(META[c] / rec)))
-    own = META.get(k + "@rec")   # a retrained trial (job_rerun_trial.sh): precision checked against its own record
-    if abs(np.log(META[k] / (own or rec))) > np.log(TOL):
-        SKIPPED.append((cell, f"rebuilt MSE {META[k]:.3g} against recorded {own or rec:.3g}"))
-        return None
-    if own:
-        RERUN[cell] = own / rec
-    return DELTA[k]
-
-
-def cell_delta(b, cell):
-    if b is None:
-        SKIPPED.append((cell, "no trial"))
-        return None
-    rec, sw, hp = b
-    for s in (sw, sw + "_002"):
-        if any(k.startswith(f"{s}__trial_{hp:04d}") for k in DELTA):
-            return delta_of(f"{s}__trial_{hp:04d}", rec, cell)
-    SKIPPED.append((cell, "no evaluation"))
-    return None
-
-
-def abs_ln(delta):
-    """|ln(pred/true)| per event. pred/true <= 0 (a wrong sign, possible on the sign-changing EW one-loop target) and a
-    non-finite Delta have no log ratio: both are scored inf, the worst error, never dropped, and counted by stats()."""
-    r = 1.0 + delta.astype(np.float64)
-    out = np.full(r.shape, np.inf)
-    ok = np.isfinite(r) & (r > 0)
-    out[ok] = np.abs(np.log(r[ok]))
-    return out
-
-
-def stats(delta):
-    r = 1.0 + delta.astype(np.float64)
-    return {"med_abs_ln": float(np.median(abs_ln(delta))), "med_abs_delta": float(np.median(np.where(np.isfinite(r), np.abs(r - 1), np.inf))),
-            "frac_wrong_sign": float(np.mean(np.isfinite(r) & (r <= 0))), "n_nonfinite": int((~np.isfinite(r)).sum())}
 
 
 def scr_names(p, k, steered=True):
