@@ -65270,7 +65270,12 @@ entries:
     - analysis/ft_edge/step2_read.py
     - analysis/ft_edge/submit_step2.py
     - analysis/ft_edge/trajectory.py
-  dead_ends: []
+  dead_ends:
+  - tried: 'Step 5: eval-only re-read of the 14 observed trials of the two stage-2 b b~ -> Z Z searches at D_train=3162 (cells
+      set s2srch, reread.py on CC)'
+    why: '12 of the 14 trials have neither predictions nor checkpoints: their models/ directories were emptied on 2026-11-13
+      by the dsave pruning (only trial_1678 and trial_1937, the two bests, kept); no median can be read without retraining'
+    at: '2026-11-30T04:50:09+00:00'
   asks: []
   owner:
     agent: a4bb95fa15050cf66
