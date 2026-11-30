@@ -66574,6 +66574,15 @@ entries:
       cffc0f52 / 76715aa8 / 856d30a1; controls pre_zngscr*_A7 already COMPLETED. Parents'' curve test: kit_curves collect
       CPU job ccj_a331307e05dc -> data/kit_curves_pre_a7.json (kit_curves.py runs crashes on these runs: scalar curve in curve_quality.smooth,
       not fixed).'
+  - at: '2026-11-30T14:20:39+00:00'
+    text: '2026-11-30T14:20: A2 smokes: t tbar tree smoke_tt_A2 (FA-lxplus-4abdd5dd) and one-loop smoke_ttloop_A2 (FA-lxplus-f37b9931)
+      PASSED (training, sigma stage, kit_benchmark predictions, KIT_DONE rc=0); sent on CC per site pick: pre_tt_A2 FA-ccin2p3-6ef51e91,
+      pre_ttloop_scr_A2_d1000 -d1773419, _d10000 -bb10d353 (target 0.5 h); pre_ttloop_ft_A2_* go on pre_tt_A2''s end. smoke_cat_a2
+      FA-ccin2p3-25446f77 FAILED at start by the job''s own wall check (V3_WALL_SHORT: tools/short_wall.py needs 02:15:00,
+      2.08 h, for 2313 probes; I gave 02:00:00 from launch.py''s 0.5 h smoke estimate; the A7 catalog smoke took 2h48). Not
+      a code defect: resubmit with --time 03:30:00 (and cat_a7 with --time 06:00:00, SUBEPOCH_OK=1) once site pick places
+      a 100-128G job: at 14:20 UTC it fits nowhere (CC 0 fit now, 76 GPUs could hold it; Jean Zay in backoff). launch.py''s
+      catalog smoke hours (0.5) are low against the 2.1-2.8 h measured: to be raised to 2.8 h.'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
