@@ -66805,7 +66805,7 @@ entries:
     '10': FA-ccin2p3-0b070ec4
     '11': 'the next owner: owner a0697620a285a5a3b closed with the hand-off of 2026-11-30 ~15:05 UTC; step 11 is ready work
       (design revision, design review, sweep smoke, the two searches), to be started at once by the relaunched owner'
-    '8': FA-ccin2p3-436130a6 FA-ccin2p3-e74b6199
+    '8': FA-ccin2p3-0b070ec4
     '13': '2026-12-01'
   handoff:
     state: '2026-11-30 ~16:40 CET. read.py @51bafab77: losses to a control failing the curve test no longer count (symmetric
