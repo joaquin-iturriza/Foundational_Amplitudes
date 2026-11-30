@@ -58838,6 +58838,12 @@ entries:
     10: 'A2 catalog chain (revision 11c): on smoke_cat_a2_r2''s pass (FA-ccin2p3-0b070ec4, --time 03:45:00 after the 02:00:00
       smoke''s own wall refusal) the parent cat_a2 (CC, --mem 128G, --time 06:00:00, SUBEPOCH_OK=1), then on its end pre_catft_A2
       x2 and pre_h5ft/h5scr_a2_d1000/_d10000; read by read.py, verdict_figs and colourless_read'
+    11: 'A7 Z+ng at the working point loses the legs axis to A1 (read.py after fa51bd697: Z+4g zero-shot raw A7 4.84 vs A1
+      0.211, affine-mapped 1.345 vs 0.202 and vs A0 0.438; fine-tuned D_ft 1e3 A7 0.764 vs A1 0.199; 1e4 level 0.0905 vs 0.0829;
+      A1''s n<=3 parent fails the curve test, sep 1.68). Per revision 11a''s NO-at-the-working-point branch: the conditional
+      8-trial single-fidelity DyHPO search of the sweep template for the A7 Z+ng n<=3 parent (and the same search for A1''s
+      cell, which has none), best against best, ~10 GPU-h each within D648''s ~41 GPU-h left; a search past that goes to Joaquin
+      as a budget question first. Design revision, design review, sweep smoke (D395), then the searches'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -59103,6 +59109,12 @@ entries:
       if:
       - 'smoke passes: cat_a2 parent, then its fine-tunes'
       - 'smoke fails: read its log, fix, rerun the smoke'
+    11:
+      feeds: 'which target to adopt (D624/D625): is A7 one target for both camps (YES) or not feasible with one target (NO
+        after search)'
+      if:
+      - 'A7 best or level with A1 after both searches: counts toward YES'
+      - 'A7 still loses: reported as not feasible with one target, legs axis named'
   owner:
     agent: a0697620a285a5a3b
     state: working
