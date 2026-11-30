@@ -65717,6 +65717,7 @@ entries:
       and 6, held)
     '2': FA-ccin2p3-02e8437a
     '6': FA-ccin2p3-c472cb16
+    '7': FA-ccin2p3-f48e7f41
   handoff:
     state: 'Closed near the context limit 2026-11-30 ~12:50 CET. Step 1 done: all 20 A4/A6 _r3 reruns read (fix works on all
       12 Z+ng cells; H5 level; KIT catft read in catft_zoom_cc.json); win rule applied (read.py @159d9129b -> read.json),
