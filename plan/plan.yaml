@@ -67179,6 +67179,7 @@ entries:
     '11': the local sweep driver pre_zng3hpo_A7 (tools/detach.py label pre_zng3hpo_A7, its DONE event when all 8 trials end;
       sweeps_local/pre_zng3hpo_A7)
     '17': 'detach tstat_collect: 40 CC CPU parts of target_stats.py collect'
+    '18': a fresh owner (the previous one closed near its context limit after recording the design FIX)
   handoff:
     state: '2026-12-01 ~00:30. Step 10: cat_a2 FA-ccin2p3-a8d87e54 ended clean; zero-shot scored (data/score_zs_pre_a2.json,
       d627f5114); 6 follow-ups running on CC (pre_catft_A2 FA-ccin2p3-b62539f5/fc0b09cd; pre_h5ft/h5scr_a2_d1000/_d10000 FA-ccin2p3-4934c24c/d19efe98/b76ed2a0/96dd8293),
