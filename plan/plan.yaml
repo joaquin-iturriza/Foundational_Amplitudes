@@ -51728,9 +51728,9 @@ entries:
       it is'
   owner:
     agent: a5ba353786b0cf99d
-    state: stopped
+    state: working
     since: '2026-11-25T13:58:11.325000+00:00'
-    state_at: '2026-11-28T20:30:34.066000+00:00'
+    state_at: '2026-11-30T01:12:22.417000+00:00'
     context: 231504
     context_at: '2026-11-30T01:12:34+00:00'
   designs:
@@ -57294,9 +57294,9 @@ entries:
       leg; delta is our generator''s add-on, dropped everywhere'
   owner:
     agent: a23b289489fe60a43
-    state: working
+    state: stopped
     since: '2026-11-29T06:36:24.474000+00:00'
-    state_at: '2026-11-30T01:00:27.483000+00:00'
+    state_at: '2026-11-30T01:04:32.296000+00:00'
     context: 239937
     context_at: '2026-11-30T01:00:45+00:00'
   designs:
