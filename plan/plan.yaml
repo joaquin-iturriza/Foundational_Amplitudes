@@ -57556,6 +57556,23 @@ entries:
     sources: 1 h wall target <- site pick (lxplus CPU, my last 30 jobs ran ~39 min) and ~20000 rebuilt rows + 100000 v2 train
       rows at <=17 ms/row over 8 workers (~4 min, finding 2026-11-29T00:49) plus MadLoop builds (~10 min per base, design
       2026-11-28); limit 3 h; D111 for no shift
+    fix_at: '2026-11-30T00:38:30+00:00'
+    fix: 'Decision in force not answered (checks 0, 5, 7): uubar_WpWma_nlo 169-1000 and udbar_WpZa_nlo 180-1000 are catalog_v2
+      one-loop processes (recipes/catalog_v2_train.yaml lines 388, 398: ''one-loop QCD of uubar_WpWma''), and Joaquin''s scope
+      decision D106 (2026-10-24, ''why would we care about catalog v2? we are either using daniel''s catalog, the ladder/star
+      stuff, or the new one.'', covers: catalog_v2''s 53 shifted one-loop pools are not regenerated; catalog_v2 is not used
+      further) is still in force. The design''s prior does not name D106, and its v2 job (recipes/zz_unshift_rebuild_lxplus_v2.yaml)
+      regenerates exactly such pools, plus 2 x 50000 train rows nobody asked for (the measure itself only concerns val/test).
+      CC holds no copy of these two at all (ls DATA_DIR on CC: none), and their only reader recipe, catalog_loop_probes.yaml,
+      is read by catalog_norm work whose globs (catalog_norm*, zz_catalog_norm*) are held. Fix: drop the v2 job; leave the
+      4 lxplus pools in quarantine (or where they are, recorded as uncorrected under D106 in the entry and in par:ladder_data_check),
+      and if the agent thinks they are needed, that is a question to Joaquin (plan ask) naming D106 and the reader that would
+      need them, not a rebuild. The v4 job (zz_unshift_rebuild_lxplus_v4.yaml: v4_ucx_dsxz_nlo 112-6000 and v4_udx_aawp_nlo
+      101-6000 train, windows/counts/mixture sampling equal to catalog_v4_gen_signext.yaml lines 470-503, UNSHIFT_ROLES=train)
+      is fine as designed and can go as soon as the design is re-recorded without the v2 job; its outcome then reads ''no
+      MISSING for these 2 train pools in check_site_data --list on catalog_v4_gen_signext.yaml'' (not ''clean on the two recipes'',
+      which other absent lxplus pools could fail for reasons unrelated to this job). Minor: cite the wall time of the CC rebuild
+      runs of the same path (FA-ccin2p3-3a02832c, 8fbf9aa1) as the time per unit rather than the re-evaluation rate.'
   targets:
   - batch: madloop_reread
     wall_h: 0.25
