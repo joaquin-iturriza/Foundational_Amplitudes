@@ -1,0 +1,4 @@
+# plan loop_transfer_uudd, MK's setup (D657): fine-tune target; the D grid trains on prefixes of this train split (data.train_subsample), val and test fixed.
+sampling: {mode: mixture}
+processes:
+  - {name: uubar_ZZ_nlo, sqrts: [192, 1000], n_train: 50000, n_val: 5000, n_test: 5000}

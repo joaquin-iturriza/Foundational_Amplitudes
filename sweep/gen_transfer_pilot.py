@@ -84,7 +84,9 @@ K_MAX = {"uubar_ddbar_nlo": 9, "ee_dd_nlo": 9, "ee_bb_nlo": 9, "ee_ttbar_nlo_thr
 # plus electroweak one-loop targets at 500-1000 GeV, probe ee_dd_ew_nlo.
 STARS = ["soft", "isr", "deadcone", "resonance", "threshold", "sudakov", "wpole", "sudakovew"]
 # plan loop_transfer_uudd (D628): the one-loop u u~ -> d d~ (the box), a probe of its own pretrainings only
-LTU_PROBES = ["uubar_ddbar_nlo"]
+# MK's setup (D657): u u~ -> Z Z one loop the cross-check target; u u~ -> t t~ one loop (362-1000) and the electroweak
+# e+e- -> d d~ one loop over 25-1000 GeV (ee_dd_ew_nlo_full) the extensions he names
+LTU_PROBES = ["uubar_ddbar_nlo", "uubar_ZZ_nlo", "uubar_ttbar_nlo", "ee_dd_ew_nlo_full"]
 STAR_PROBES = ["ee_ddbarg", "ee_ttbarg", "ee_ttbar_nlo_thr", "ee_dd_nlo_hi", "udbar_enu", "ee_dd_ew_nlo"]
 # sigma-steered pools (tools/steer_pool.py; the user's call, 2026-09-30, after the ee->WW forward corner):
 # the same probe on a pool built once from a reference model's sigma, scratch only, D <= 1e4, on the
@@ -250,6 +252,8 @@ def main():
     ap.add_argument("--batch-search", action="store_true",
                     help="search training.batchsize too (batch_space; D649: a small-data fine-tune takes the batch as one "
                          "more HP of its own search), scratch and fine-tune cells alike")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VAL",
+                    help="one more fixed Hydra override in every config written (e.g. data.target_over_born=true)")
     ap.add_argument("--ks", help="only these k (D = 10^(k/2)), comma-separated")
     ap.add_argument("--star", nargs="*", help="write the star arms' pretraining configs (tp3_star_<arm>), factors off")
     ap.add_argument("--pre64", action="store_true",
@@ -268,6 +272,7 @@ def main():
                          "tp3_scr32k_); default cells D = 10^3.5, 10^4 (docs/results.tex sec:ladder hand-off: "
                          "longer horizons, last)")
     a = ap.parse_args()
+    FIXED.update(kv.split("=", 1) for kv in a.set)
     global LR_SHIFT
     LR_SHIFT = a.lr_shift
     cells = {(c.split(":")[0], int(c.split(":")[1])) for c in a.cells} if a.cells else None
