@@ -78,7 +78,9 @@ def seed_spread():
 if a.seed_spread:
     seed_spread()
     sys.exit(0)
-# the bar per axis: the larger catalogue's measured seed spread on that axis, else over all axes (--seed-spread)
+# the bar per axis: the larger catalogue's measured seed spread on that axis, else over all axes (source: the measured
+# seed spread of data/dan_on_v4_seed_spread.json, made by --seed-spread @57f44e8a7 from the short runs' seed pairs;
+# design of plan catalog_case step 3, passed 2026-11-30); no hard-coded threshold
 sp = json.load(open(os.path.join(HERE, "data", "dan_on_v4_seed_spread.json")))
 out = {"axes": {}, "dan": a.dan, "v4": a.v4}
 data = {}
