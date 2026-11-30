@@ -191,6 +191,55 @@ def test_port_matches_lgatr_144():
     assert n(MuPLGATrSlim(**wide)) == n(old.LGATrSlim(**wide)), (n(MuPLGATrSlim(**wide)), n(old.LGATrSlim(**wide)))
 
 
+def test_port_matches_lgatr_latest():
+    """layout="2.0" is upstream lgatr's current L-GATr-slim (2.0.0's slim layers, unchanged on main through 86d3fb8,
+    2026-10-08; checked 2026-12-01 against every branch and pull request): with its weights copied in, the outputs
+    agree, the parameter count and the frozen dead tail (out_v_channels=0) are upstream's."""
+    from lgatr.nets.slim import LGATrSlim
+    from models.lgatr_slim_mup import MuPLGATrSlim
+    kw = dict(in_v_channels=1, out_v_channels=0, hidden_v_channels=8, in_s_channels=16, out_s_channels=1,
+              hidden_s_channels=16, num_blocks=2, num_heads=2, mlp_ratio=2, attn_ratio=2)
+    torch.manual_seed(0)
+    ref = LGATrSlim(**kw).double()
+    new = MuPLGATrSlim(**kw, layout="2.0", parametrization="sp").double()
+    with torch.no_grad():   # upstream zero-inits biases and gains are ones: randomise so every parameter is compared
+        for p in ref.parameters():
+            p.add_(0.1 * torch.randn_like(p))
+    sd = {k: v for k, v in ref.state_dict().items() if not k.endswith("metric")}
+    missing, unexpected = new.load_state_dict(sd, strict=False)
+    assert not unexpected and all(k.endswith("metric") for k in missing), (missing, unexpected)
+    v, s = torch.randn(3, 5, 1, 4, dtype=torch.float64), torch.randn(3, 5, 16, dtype=torch.float64)
+    torch.testing.assert_close(new(v, s)[1], ref(v, s)[1], rtol=1e-10, atol=1e-12)
+    frozen = lambda m: sorted(k for k, p in m.named_parameters() if not p.requires_grad)   # noqa: E731
+    assert frozen(new) == frozen(ref) and frozen(ref), (frozen(new), frozen(ref))
+    wide = dict(kw, hidden_v_channels=52, hidden_s_channels=104, num_blocks=8)
+    n = lambda m: sum(p.numel() for p in m.parameters())   # noqa: E731
+    assert n(MuPLGATrSlim(**wide, layout="2.0")) == n(LGATrSlim(**wide))
+    fresh = MuPLGATrSlim(**kw, layout="2.0", parametrization="sp")   # upstream init: scalar biases zero
+    assert all(p.abs().max() == 0 for k, p in fresh.named_parameters() if k.endswith("linear_s.bias"))
+
+
+
+def test_fine_tune_refuses_other_slim_layout():
+    """base_experiment._check_slim_layout: a parent of the other slim layout (a config without the key is 1.4.4)."""
+    from base_experiment import _check_slim_layout
+    run = tempfile.mkdtemp()
+    os.makedirs(os.path.join(run, "models"))
+    ck = os.path.join(run, "models", "model_run0_best.pt.gz")
+    slim = {"_target_": "models.lgatr_slim_mup.MuPLGATrSlim"}
+    child = lambda **kw: OmegaConf.create({"model": {"net": dict(slim, **kw)}})   # noqa: E731
+    for parent, kid, ok in (({}, {}, True), ({}, {"layout": "2.0"}, False), ({"layout": "2.0"}, {"layout": "2.0"}, True),
+                            ({"layout": "2.0"}, {}, False)):
+        OmegaConf.save(OmegaConf.create({"model": {"net": dict(slim, **parent)}}), os.path.join(run, "config.yaml"))
+        try:
+            _check_slim_layout(child(**kid), ck)
+            assert ok, (parent, kid)
+        except ValueError:
+            assert not ok, (parent, kid)
+    OmegaConf.save(OmegaConf.create({"model": {"net": {"_target_": "models.lloca.LLOCAMuPTransformer"}}}),
+                   os.path.join(run, "config.yaml"))
+    _check_slim_layout(child(layout="2.0"), ck)   # a non-slim parent is left to the loader
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):

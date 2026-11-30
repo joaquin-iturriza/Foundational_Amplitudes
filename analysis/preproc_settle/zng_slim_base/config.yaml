@@ -1,5 +1,5 @@
 # L-GATr-slim Z+ng base (preproc_settle): FA-ccin2p3-b988a809's config.yaml (runs/kit/kit_A_uq_zg_me2_n500000_t200000_suprio_protocol,
-# read 2026-11-29 from CC) with its model block replaced by config/model/lgatr_slim.yaml at hidden 52/104 (1,570,790 params at n_scalars=25 (net 1,570,454, lgatr 1.4.4 layout, + 336 particle embedding 20->16),
+# read 2026-11-29 from CC) with its model block replaced by config/model/lgatr_slim.yaml at hidden 52/104 (1,570,790 params at n_scalars=25 (net 1,570,454, lgatr 1.4.4 layout (model.net.layout pinned), + 336 particle embedding 20->16),
 # HETEROSC; LLoCa b988a809 1,775,829 incl. its 165,760-param llm4lhc diagram encoder, which slim has no input for).
 # job_kit.sh reads <KIT_PARENT>/config.yaml: KIT_PARENT=analysis/preproc_settle/zng_slim_base (launch.py SLIM_BASE); run_dir/run_name are overridden by job_kit.
 exp_type: amplitudes
@@ -201,6 +201,7 @@ model:
     attn_ratio: 2
     num_layers_mlp: 2
     checkpoint_blocks: false
+    layout: "1.4.4"   # the layout its runs (pre_slim3_A0, e27bd191) used; a run on upstream's current net sets 2.0
     parametrization: mup
 run_name: kit_A_uq_zg_me2_n500000_t200000_suprio_protocol
 base_dir: /sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes
