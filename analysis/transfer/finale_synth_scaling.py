@@ -56,16 +56,17 @@ if PAPER:
 
     def fams(p):
         r = FOCUS[p]
-        return [(fam(r - 1), upto(r - 1), ps.C.blue, "o"), (fam(r), upto(r), ps.C.vermillion, "s"),
-                ("tp3_synfte", "synthetic amplitudes", ps.C.green, "^"),
+        # one arm set with rung_focus --paper (same deck): names, colours, markers, line styles
+        return [(fam(r - 1), upto(r - 1), ps.C.blue, "o"), (fam(r), upto(r), ps.C.vermillion, "o"),
+                ("tp3_synfte", "synthetic amplitudes", ps.C.purple, "s", "--"),
                 ("tp3_finfte", "ladder steps 1-9 + every star arm", ps.C.orange, "D")]
 
     def panel(ax, p):
         K = list(range(2, 9))
         D = [10 ** (k / 2) for k in K]
         curve(ax, D, [scratch(p, k, steered=False)[0] for k in K], **SCR)
-        for f, lab, c, m in fams(p):
-            curve(ax, D, [cell(f, p, k) for k in K], color=c, marker=m, label=lab)
+        for f, lab, c, m, *ls in fams(p):
+            curve(ax, D, [cell(f, p, k) for k in K], color=c, marker=m, ls=(ls or ["-"])[0], label=lab)
 
     grid(os.path.join(FIGS, BASE), P, panel, lambda p: [upto(FOCUS[p] - 1), upto(FOCUS[p])], whole=True)
 else:
