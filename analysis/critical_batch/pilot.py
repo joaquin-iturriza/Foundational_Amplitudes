@@ -143,7 +143,7 @@ for a in sys.argv[1:]:
             c = {"_error": repr(e)}
         diff = {k: [refc.get(k), c.get(k)] for k in set(c) | set(refc) if str(refc.get(k)) != str(c.get(k))}
         out[f"{name}|{h}|{t}|{os.path.basename(f)}"] = {k: r.get(k) for k in ("val_curve", "validate_every", "val_loss",
-            "val_mse_curve", "train_eval_mse_curve", "best_step")} | {"run_dir": rd, "diff": diff}
+            "val_mse_curve", "train_eval_mse_curve", "best_step", "val_steps")} | {"run_dir": rd, "diff": diff}
 print("CBSPILOT " + json.dumps(out))
 '''
 
@@ -198,7 +198,7 @@ def pre_trials(raw):
         if b and int(t) == T_PRE[b]:
             lr = HP1333 if int(h) % 10000 == 1333 else HP3[int(h) % 10000][0]
             tr[str(b)].append({"hp_idx": int(h), "lr": lr["training.lr"], "val_curve": r["val_curve"],
-                               "validate_every": r["validate_every"]})
+                               "validate_every": r["validate_every"], "val_steps": r.get("val_steps")})
     fp = os.path.join(HERE, "data", "pilot_failed.json")
     for f in (json.load(open(fp)) if os.path.exists(fp) else {}).values():
         h, b = f["hp_idx"], str(f["B"])

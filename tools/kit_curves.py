@@ -199,7 +199,7 @@ for name, fname, f, rd in json.loads(base64.b64decode(sys.argv[1])):
         hp["ema"] = c.get("ema")
     rows.append({"file": fname, "hp": hp,
                  "val_loss": j.get("val_loss"), "best_step": j.get("best_step"), "run_dir": rd,
-                 "val": j.get("val_mse_curve"), "train": j.get("train_eval_mse_curve")})
+                 "val": j.get("val_mse_curve"), "train": j.get("train_eval_mse_curve"), "steps": j.get("val_steps")})
 print("KITHPO " + json.dumps(out))
 '''
 

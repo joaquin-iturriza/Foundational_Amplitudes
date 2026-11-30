@@ -4018,6 +4018,7 @@ class AmplitudeExperiment(BaseExperiment):
 
         dump = {
             "validate_every_n_steps": self.cfg.training.validate_every_n_steps,
+            "val_steps": [int(x) for x in getattr(self, "val_steps", [])],   # the last validation may be off the cadence
             "dataset_order": dataset_order,
             "val_loss": _f(self.val_loss),
             "val_loss_no_reg": _f(getattr(self, "val_loss_no_reg", [])),

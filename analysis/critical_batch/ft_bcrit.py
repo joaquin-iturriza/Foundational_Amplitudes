@@ -53,9 +53,12 @@ def d507_cells():
         for t in v["trials"]:
             val = np.array(t["val"], float) * STD2
             i = int(np.nanargmin(val))
-            every = t["best_step"] / (i + 1)
-            assert abs(every - round(every)) < 1e-6, (name, t["file"])
-            ep = np.arange(1, len(val) + 1) * every / steps * EPOCHS
+            if t.get("steps"):   # val_steps (kit_curves KITHPO): the last validation may sit off the cadence
+                ep = np.array(t["steps"], float) / steps * EPOCHS
+            else:
+                every = t["best_step"] / (i + 1)
+                assert abs(every - round(every)) < 1e-6, (name, t["file"])
+                ep = np.arange(1, len(val) + 1) * every / steps * EPOCHS
             rows.append((val, np.array(t["train"], float) * STD2, ep))
         cells[(opt, b)] = rows
     return cells
@@ -155,7 +158,8 @@ for a in sys.argv[1:]:
     lab, p = a.split("#")
     try:
         d = json.load(open(p))
-        out[lab] = {k: d.get(k) for k in ("val_loss", "validate_every", "best_step", "val_mse_curve", "train_eval_mse_curve")}
+        out[lab] = {k: d.get(k) for k in ("val_loss", "validate_every", "best_step", "val_mse_curve", "train_eval_mse_curve",
+                                           "val_steps")}
     except Exception as e:
         out[lab] = {"error": repr(e)[:100]}
 print("FTB50 " + json.dumps(out))
