@@ -153,3 +153,21 @@ def test_listed_runs_and_preds_only():
         assert os.path.exists(os.path.join(kit, "live_run")) and "KEPT listed runs/kit/live_run" in out
         assert "ABSENT listed runs/kit/gone" in out and "deleted listed: 2 entries" in out
         assert os.path.exists(os.path.join(s, "zeroshot_old1"))      # no other class runs with --classes listed
+
+
+def test_listed_scratch_preds_need_a_kept_model():
+    with tempfile.TemporaryDirectory() as t:
+        s, p, b = _tree(t)
+        for n in ("zz_v4_short_armm/H2", "zz_v4_short_armnom/H2", "zz_v4_long_armlong_w8_x1/H2"):
+            os.makedirs(os.path.join(s, n))
+        for r in ("catalog_v4_short/armm/models", "catalog_v4_short/armnom", "catalog_v4_long/armlong_w8_x1"):
+            os.makedirs(os.path.join(p, "runs", r))
+        open(os.path.join(p, "runs", "catalog_v4_short", "armm", "models", "m.pt"), "w").write("x")
+        open(os.path.join(p, "runs", "catalog_v4_long", "armlong_w8_x1", "best.ckpt"), "w").write("x")
+        lst = os.path.join(t, "list.txt")
+        open(lst, "w").write("zz_v4_short_armm\nzz_v4_short_armnom\nzz_v4_long_armlong_w8_x1\n")
+        out = _run(s, p, b, "--classes", "listed", "--list", lst, "--expect-gib", "listed=1")
+        left = set(os.listdir(s))
+        assert "zz_v4_short_armm" not in left and "zz_v4_long_armlong_w8_x1" not in left, out
+        assert "zz_v4_short_armnom" in left and "KEPT listed zz_v4_short_armnom: no kept model" in out
+        assert "deleted listed: 2 entries" in out

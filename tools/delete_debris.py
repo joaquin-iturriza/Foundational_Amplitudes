@@ -18,7 +18,9 @@ CPU job (scripts/job_delete_debris.sh), never on a login node. Classes, each re-
            place?"); run after every prune pass by scripts/prune_site.sh so they never pile up again
   listed   the run dirs (runs/kit/<run>) or their per-event prediction subdirs (runs/kit/<run>/preds) named one per line
            in a committed --list file (an entry's superseded runs, a scorer's npz once collected), kept if a live slurm
-           job of the user names the run; only with --classes listed
+           job of the user names the run; only with --classes listed. A line zz_v4_short_<arm> / zz_v4_long_<arm> names
+           that $SCRATCH prediction dir (one a reads check found no open step reading), kept unless its run
+           runs/catalog_v4_<short|long>/<arm> keeps a model to remake it from (zero_shot_parent.py)
 Scheduler logs (*.out in the checkout root) are never deleted here: committed analyses parse them (ws_objective_check.py,
 cited as % src: in docs/results.tex; size_figs.py), so they are evidence, not debris (design review 2026-11-25).
 A class whose listed total exceeds 2x its expected size (--expect-gib) is skipped and reported. Writes the manifest (class, apparent bytes, path) to --manifest before deleting anything, then deletes and prints the
@@ -169,12 +171,16 @@ def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None, list
             rel = ln.strip()
             if not rel or rel.startswith("#"):
                 continue
-            p = os.path.normpath(os.path.join(os.environ["PROJECT_DIR"], rel))
-            run = os.path.relpath(p, kit).split(os.sep)[0]
+            pred = rel.startswith(PRED_PREFIXES)
+            p = os.path.normpath(os.path.join(scratch if pred else os.environ["PROJECT_DIR"], rel))
+            run = rel.split("_", 3)[3] if pred else os.path.relpath(p, kit).split(os.sep)[0]
+            src = os.path.join(os.environ["PROJECT_DIR"], "runs", "catalog_v4_" + rel.split("_")[2], run) if pred else None
             if not os.path.isdir(p):
                 print("ABSENT listed %s" % rel)
             elif run in live:
                 print("KEPT listed %s: named by a live job" % rel)
+            elif pred and not any(f.endswith(WEIGHTS) for _, _, fs in os.walk(src) for f in fs):
+                print("KEPT listed %s: no kept model in %s to remake it" % (rel, src))
             else:
                 yield "listed", p
     if "preds" in classes:
@@ -211,7 +217,9 @@ def main():
         elif c == "listed":     # a run dir right under runs/kit, or its preds subdir
             kit = os.path.join(os.environ["PROJECT_DIR"], "runs", "kit")
             assert os.path.isdir(p) and (os.path.dirname(p) == kit or (os.path.basename(p) == "preds"
-                                         and os.path.dirname(os.path.dirname(p)) == kit)), p
+                                         and os.path.dirname(os.path.dirname(p)) == kit)
+                                         or (os.path.dirname(p) == scratch
+                                             and os.path.basename(p).startswith(PRED_PREFIXES))), p
         else:
             assert os.path.dirname(p) in (scratch, os.path.join(scratch, "amp_mmap_cache")), p
     expect = {k: float(v) for k, v in (x.split("=") for x in a.expect_gib.split(","))}
