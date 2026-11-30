@@ -63174,7 +63174,8 @@ entries:
       FA-ccin2p3-9f8bd673 FA-ccin2p3-b98adcad FA-ccin2p3-bfb60b1f FA-ccin2p3-bfe60e5f FA-ccin2p3-c033fc7e FA-ccin2p3-c1746771
       FA-ccin2p3-cc2cca1d FA-ccin2p3-daef2e3c FA-ccin2p3-dc6f126f FA-ccin2p3-e97044a6 FA-ccin2p3-f0b862ad FA-ccin2p3-f4130535
       FA-ccin2p3-fba603bb FA-ccin2p3-fba79365 FA-lxplus-780f24fe FA-lxplus-994dfd5c '
-    '4': the t tbar tree and ladder reads beside the Z+ng fine-tunes (detached zng_r2_submit)
+    '4': detached kit_parents_zoom (tools/kit_zoom.py collect of the KIT 1e5 arms and 1e4 ladder on CC, the 9e5 ladder on
+      lxplus)
     '5': detached submitter zng_r2_submit (110 Z+ng fine-tunes/controls _r2), then their run ids
     '7': FA-lxplus-e27bd191
     '1': FA-ccin2p3-da147c8e FA-ccin2p3-9292cd75 FA-ccin2p3-6a8e95fd FA-ccin2p3-04c04aea
