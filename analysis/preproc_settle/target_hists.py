@@ -107,15 +107,9 @@ for key, (kind, src) in spec.items():
     lse = torch.logsumexp(torch.where(on, logD, torch.full_like(logD, -torch.inf)), 1)
     r["logD"] = torch.where(on.any(1), lse, torch.zeros_like(lse)).numpy()
     r["on"] = on.any(1).numpy()
-    if not any(1 <= abs(x) <= 6 or x == 21 for x in pdg):
-        r["lant"] = np.zeros(n_ev)   # no coloured particle: R = 1 (experiment._antenna_log, preproc_settle step 8)
-    else:
-      try:   # Suprio's R: experiment._antenna_log
-        me = types.SimpleNamespace(cfg=OmegaConf.create({"data": {"target_physics_antenna": True}}),
-                                   _slot_pdgs_by_name={name: pdg})
-        r["lant"] = AmplitudeExperiment._antenna_log(me, name, P)
-      except AssertionError:
-        pass
+    me = types.SimpleNamespace(cfg=OmegaConf.create({"data": {"target_physics_antenna": True}}),
+                               _slot_pdgs_by_name={name: pdg})
+    r["lant"] = AmplitudeExperiment._antenna_log(me, name, P)   # Suprio's R on every process (R = 1 without colour)
     if src == "v4_epem_bbxg":
         r["lbw"] = np.log(((sh - MZ ** 2) ** 2 + MZ ** 2 * GZ ** 2) / MZ ** 4)
     if src == "kit_ee_tt__virt_finite":
