@@ -364,7 +364,7 @@ for part, order in (("ee", GROUPS[0] + GROUPS[1]), ("qcd", GROUPS[2] + GROUPS[3]
                 ax.stairs(h / max(len(x), 1) / np.diff(np.log10(e)), e, color=col, ls=ls)
         ax.set_xscale("log")
         ax.set_xlabel(r"$|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
-        ax.set_ylabel(r"events per unit $\log_{10}$, fraction")
+        ax.set_ylabel("fraction per decade")
         ps.process_label(ax, LAB[p])
     # colour the arm, line style the size: four short entries clear the process label, "arm, D" ones did not
     from matplotlib.lines import Line2D
