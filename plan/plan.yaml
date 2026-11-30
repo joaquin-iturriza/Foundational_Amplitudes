@@ -58618,6 +58618,16 @@ entries:
       is listed apart with its ratio, its rung stays unranked, named on the panel as now.'
     sources: '1.2x <- measured eval reproduction spread (108 Jean Zay tf32off/recorded ratios, passed design); 25 GPU-h <-
       D627 names this work: 4 jobs x 0.5 h = 2 GPU-h at target, 4 at limit, on top of the passed batch''s ~25'
+    passed_at: '2026-11-30T12:02:46+00:00'
+    reviewer: 'Re-check after FIX. Lists at c1188cb4f counted: Jean Zay 36+37+33=106 (no ee_bb_nlo line), lxplus 17, held
+      bbnlo_2 9; 117+12+3=132 matches; the only overlap with the passed batch''s lists is the 3 race reruns (uubar_Zggg_d3,
+      uubar_Zgg_d5, uubar_Zggg_d6). Jean Zay ee_bb_nlo pools read uncorrected (mass_shift None), so held apart as the passed
+      design; Jean Zay jobs gated on checkout >= c1188cb4f (race fix 39ef193b6, read ded2bfd8a today) by rev-parse. Check
+      2: rung_focus_relm ranks 3 rungs against 6 in MSE without the 8k cells; finale read lacks 12 probes'' D=10^3.5 cell.
+      Check 3: re-reads, one trial per cell as the MSE figures, 1.2x band from the 108 Jean Zay reproduction ratios. Wall
+      0.5 h/1 h from this batch''s own jobs (33-35 trials in 22-25 min). Check 5 searched results.tex (relmeasure, eval_delta,
+      finale_synth, 10^{3.5}, Sudakov arm), site decisions (relative measure, D627, D636, D655, without them), relmeasure_lists/*.txt
+      and ladder_pruned_trace.tsv: no prior read of these cells; D655 covers the absent ones.'
   targets:
   - batch: relm_cpu_eval
     wall_h: 1.0
