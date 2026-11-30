@@ -57574,9 +57574,8 @@ entries:
   step_waits:
     '4': 'the CC part is done (418 corrected, catalog pools rebuilt); remaining: lxplus parts (step 6) and the 4 non-catalog
       CC pools (v4_udx_awpz val, v4_uux_awpwm val, v4_udx_ccxwp val/test, uubar_ttbar_nlo all roles) to regenerate; 2026-11-30'
-    '6': detached lxplus_copy5 (CC's fixed v4_bbx_wpwmz_nlo train/val, v4_ddx_awpwm_nlo train/val, v4_udx_wpwpwm_nlo test
-      to lxplus; old ones in lxplus datasets/quarantine/zz_unshift_lxplus), then setup.sh --verify on lxplus, then the other
-      11 no_sidecar lxplus pools from CC's rebuilt copies
+    '6': detached lxplus_copy8b, then lxplus verify, site pick --only lxplus, and UNSHIFT_MODE=rebuild of uubar_WpWma_nlo
+      val/test, udbar_WpZa_nlo val/test, v4_ucx_dsxz_nlo train, v4_udx_aawp_nlo train
     '3': detached jz_sync (Jean Zay checkout to trunk), then the Jean Zay inventory CPU job (site run --job, tools/unshift_pools.py
       inventory)
     '5': 'step 3''s Jean Zay inventory (readers: CC and lxplus listed in finding 2026-11-29T02:32)'
