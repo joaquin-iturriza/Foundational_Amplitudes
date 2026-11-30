@@ -58833,6 +58833,8 @@ entries:
       (CC, --mem 128G), smoke_tt_A2, smoke_ttloop_A2 once CC /sps/lpnhe has room past the site gate''s 5 GB margin; on their
       pass the 12 runs (cat_a2; pre_tt_A2 and pre_ttloop_scr_A2_d* at once; pre_ttloop_ft_A2_* on pre_tt_A2''s end; pre_catft_A2
       x2 and pre_h5ft/h5scr_a2_d* on cat_a2''s end), read by read.py, verdict_figs and colourless_read'
+    9: Send Joaquin the 12 relabelled target-distribution figures in order (ee_uug ... v4_epem_wpwmzz) once the relabel worker's
+      redraw passes send_check
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -59088,6 +59090,11 @@ entries:
       if:
       - 'A2 wins an axis (>= 2 wins, no loss vs A0 and A1): the axis verdict is re-read with A2 as a winner'
       - 'A2 wins no new axis: the 11:45 verdict stands with A2''s rows added'
+    9:
+      feeds: Joaquin's request for clearer names on the target-distribution figures
+      if:
+      - 'passes: sent in order'
+      - 'refused: fix the label, redraw'
   owner:
     agent: a0697620a285a5a3b
     state: stopped
