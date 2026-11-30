@@ -139,21 +139,23 @@ def read(path, figs=None):
 
 
 def curve_panel(ax, e):
-    """one run's validation and training NLL against step (running median of 3), y range 6 nats above the lowest"""
+    """one run's validation and training NLL against step (running median of 3), each minus the lowest point of the two,
+    on a symlog axis (linear below 1 nat, logarithmic above) so every point shows, the early 1e3-nat intervals included"""
     import plot_style as ps
     st = np.array(e["steps"])
     tr = smooth(np.array([np.nan if x is None else x for x in e["train"]], float))
     va = smooth(e["val"])
-    ax.plot(st, va, color=ps.C.vermillion, label="validation")
-    ax.plot(st, tr, color=ps.C.blue, linestyle="--", label="training")
     lo = np.nanmin(np.r_[va, tr])
-    ax.set_ylim(lo - 0.5, lo + 6)
-    ax.set_xlabel("training step"); ax.set_ylabel("het. loss")
+    ax.plot(st, va - lo, color=ps.C.vermillion, label="validation")
+    ax.plot(st, tr - lo, color=ps.C.blue, linestyle="--", label="training")
+    ax.set_yscale("symlog", linthresh=1.0, linscale=1.0)
+    ax.set_ylim(0, None)
+    ax.set_xlabel("training step"); ax.set_ylabel("het. loss above its lowest")
 
 
 def plot(d, figs):
-    """kit_curves_nll: the four KIT controls' validation and training NLL against step (running median of 3); the y
-    range stops 6 nats above the lowest point so the late rises (up to +2800 nats on u u~ g g) leave the box."""
+    """kit_curves_nll: the four KIT controls' validation and training NLL against step (running median of 3), curve_panel's
+    symlog axis above the lowest point (the late rises, up to +2800 nats on u u~ g g, included)."""
     import plot_style as ps
     four = ("c15b3337", "203a274f", "c364a7ae", "3fc1016a")
     lab = {"c15b3337": r"$e^+e^-\to u\bar u g$, $T$", "203a274f": r"$e^+e^-\to u\bar u g$, $|\mathcal{M}|^2$",
@@ -169,7 +171,7 @@ def plot(d, figs):
 
 def plot_runs(d, runs, base):
     """one figure <base>, one panel per run in the order given (two columns): its validation and training NLL against
-    step (running median of 3), the y range 6 nats above the lowest point as kit_curves_nll; one legend, in the spare
+    step (running median of 3) on curve_panel's symlog axis; one legend, in the spare
     cell when the count is odd, else in the first panel's lower left; a run given as <run>=<label> gets that panel label"""
     import plot_style as ps
     fig, axes = ps.figure(2, (len(runs) + 1) // 2, squeeze=False)
