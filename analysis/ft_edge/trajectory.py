@@ -259,9 +259,17 @@ def main():
 
     read(0, theta0, theta0, None)
     for p in ck:
-        c = load(p)
-        read(int(re.search(r"_step(\d+)\.pt", p).group(1)), c["model"], c.get("model_live", c["model"]),
-             c.get("optimizer"), c.get("scheduler"))
+        c, k = load(p), int(re.search(r"_step(\d+)\.pt", p).group(1))
+        live = c.get("model_live", c["model"])
+        if not all(torch.isfinite(v).all() for v in live.values() if torch.is_tensor(v) and torch.is_floating_point(v)):
+            rec["steps"].append({"step": k, "nonfinite": True})   # saved after a blow-up: listed, not read
+            print(f"TRAJ step {k} non-finite weights", flush=True)
+            continue
+        try:
+            read(k, c["model"], live, c.get("optimizer"), c.get("scheduler"))
+        except Exception as ex:   # a blowing-up run's last finite checkpoint may still break a read (ridge on huge features)
+            rec["steps"].append({"step": k, "error": f"{type(ex).__name__}: {ex}"})
+            print(f"TRAJ step {k} unread: {ex}", flush=True)
     if a.best_only:
         c = load(best[0])
         read("best", c["model"], c.get("model_live", c["model"]), c.get("optimizer"))
