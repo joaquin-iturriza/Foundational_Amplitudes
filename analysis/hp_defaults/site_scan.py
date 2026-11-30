@@ -138,11 +138,6 @@ def best_run_config(d, rec):
     return {"run_dir": None, "hp_idx": hp_idx, "cfg": None}
 
 
-roots = sorted({siteconf.SWEEP_DIR, siteconf.RESULTS_DIR})
-dirs = set()
-for root in roots:
-    for p in glob.glob(os.path.join(root, "*", "dyhpo_state.pkl")) + glob.glob(os.path.join(root, "*", "results")):
-        dirs.add(os.path.dirname(p))
 def safe_scan(d):
     try:
         return scan(d)
@@ -150,12 +145,20 @@ def safe_scan(d):
         return {"name": os.path.basename(d), "dir": d, "scan_err": repr(e)[:300], "obs": [], "results": [{}]}
 
 
-recs = [safe_scan(d) for d in sorted(dirs)]
-recs = [r for r in recs if r["obs"] or r["results"]]
-blob = base64.b64encode(gzip.compress(json.dumps({"site": siteconf.CLUSTER, "roots": roots, "sweeps": recs},
-                                                 default=str).encode())).decode()
-n = 60000
-chunks = [blob[i:i + n] for i in range(0, len(blob), n)]
-for i, c in enumerate(chunks):
-    print(f"HPSCAN {i} {c}")
-print(f"HPSCAN_END {len(chunks)} {len(recs)}")
+
+
+if __name__ == "__main__":   # collect.py imports flat and KEEP
+    roots = sorted({siteconf.SWEEP_DIR, siteconf.RESULTS_DIR})
+    dirs = set()
+    for root in roots:
+        for p in glob.glob(os.path.join(root, "*", "dyhpo_state.pkl")) + glob.glob(os.path.join(root, "*", "results")):
+            dirs.add(os.path.dirname(p))
+    recs = [safe_scan(d) for d in sorted(dirs)]
+    recs = [r for r in recs if r["obs"] or r["results"]]
+    blob = base64.b64encode(gzip.compress(json.dumps({"site": siteconf.CLUSTER, "roots": roots, "sweeps": recs},
+                                                     default=str).encode())).decode()
+    n = 60000
+    chunks = [blob[i:i + n] for i in range(0, len(blob), n)]
+    for i, c in enumerate(chunks):
+        print(f"HPSCAN {i} {c}")
+    print(f"HPSCAN_END {len(chunks)} {len(recs)}")

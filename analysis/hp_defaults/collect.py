@@ -28,6 +28,8 @@ HET_DEFAULT = datetime(2026, 10, 31, tzinfo=timezone.utc).timestamp()   # HETERO
 GUIDED = datetime(2026, 10, 10, tzinfo=timezone.utc).timestamp()        # DyHPO surrogate fixed (4606315, sec:lrlaw)
 LR_KEYS = ("training.lr", "fine_tune.lr_scale")
 EDGE = 0.15   # best within 15 % of the log range from an end of the window = at the edge (sweep/aggregate_hpo_optima.py)
+MIRROR = os.path.expanduser("~/.local/share/ccorch/artifacts/FA")   # site fetch's tier-0 mirror, <run id>/.../config.yaml
+INHERIT = ("training.optimizer", "training.scheduler", "training.loss")
 
 
 def num(x):
@@ -81,6 +83,21 @@ def trials_from_scan(r, cfg):
         rec["proc_val_losses"] = x.get("proc_val_losses")
         rec["run_dir"] = x.get("run_dir")
     return list(out.values())
+
+
+def mirror_cfg(rids):
+    """The resolved config.yaml (site_scan.KEEP keys) of the first of these trial runs the tier-0 mirror holds: a
+    drive.py trial's config is its sweep's base_config run merged with the sweep's fixed_params and its own hp."""
+    sys.path.insert(0, HERE)
+    from site_scan import flat, KEEP
+    for rid in rids:
+        for f in sorted(glob.glob(os.path.join(MIRROR, str(rid), "**", "config.yaml"), recursive=True), key=len):
+            try:
+                fl = flat(yaml.safe_load(open(f)))
+            except Exception:
+                continue
+            return {"run_dir": os.path.dirname(f), "cfg": {k: v for k, v in fl.items() if k.startswith(KEEP)}}
+    return None
 
 
 def trials_from_driver(d):
@@ -141,10 +158,11 @@ def edge_frac(space, key, val):
     return p
 
 
-def describe(name, cfg, trials, best_cfg, mtime, sites, source, site_recipe=None):
+def describe(name, cfg, trials, best_cfg, mtime, sites, source, site_recipe=None, parent=None):
     fp = dict((cfg or {}).get("fixed_params") or {})
     space = (cfg or {}).get("search_space") or []
-    ctx = {k: v for k, v in fp.items()}
+    ctx = dict(parent or {})   # the base_config run's own keys, read from another sweep of the same base (main)
+    ctx.update(fp)
     resolved = (best_cfg or {}).get("cfg") or {}
     ctx.update(resolved)
     real = [t for t in trials if t.get("val_from") == "val_loss_no_reg"]   # never a penalty or a ratio when we can
@@ -230,6 +248,7 @@ def main():
         d = os.path.dirname(d)
         name = os.path.basename(d)
         tr = trials_from_driver(d)
+        mc = mirror_cfg([t["rid"] for t in sorted(tr, key=lambda t: t["val_loss"]) if t.get("rid")])
         old = recs.get(name)
         if old:   # the site copy holds no hp values for driven trials: take them from the driver
             byk = {(t["hp_idx"], t["t_steps"]): t for t in old["trials"]}
@@ -239,8 +258,10 @@ def main():
                     t["proc_val_losses"], t["run_dir"] = o.get("proc_val_losses"), o.get("run_dir")
             old["trials"], old["source"] = tr or old["trials"], "drive"
             old["cfg"] = old["cfg"] or repo_config(name)
+            if not (old.get("best_cfg") or {}).get("cfg"):
+                old["best_cfg"] = mc
         else:
-            recs[name] = {"cfg": repo_config(name), "trials": tr, "best_cfg": None,
+            recs[name] = {"cfg": repo_config(name), "trials": tr, "best_cfg": mc,
                           "mtime": os.path.getmtime(os.path.join(d, "driver_state.json")),
                           "sites": {t.get("site") for t in tr if t.get("site")}, "source": "drive"}
     hj = json.load(open(os.path.join(ROOT, "analysis", "hpo_optima", "hpo_optima.json")))
@@ -265,11 +286,19 @@ def main():
                             "source": "hpo_optima.json", "n_obs": h.get("n_obs"),
                             "recipe": {"processes": [{"name": n, "n_train": (h.get("n_train") or 0) / max(1, len(h.get("datasets") or [1])) or None}
                                                      for n in h.get("datasets") or []]}}
+    parents = {}   # base_config -> the keys of INHERIT its run holds, from sweeps of that base that do not set them
+    for r in recs.values():
+        base, got = (r["cfg"] or {}).get("base_config"), ((r.get("best_cfg") or {}).get("cfg") or {})
+        fp = (r["cfg"] or {}).get("fixed_params") or {}
+        for k in INHERIT if base else ():
+            if k in got and k not in fp:
+                parents.setdefault(base, {}).setdefault(k, got[k])
     out = []
     for name, r in sorted(recs.items()):
         if not r["trials"]:
             continue
-        x = describe(name, r["cfg"], r["trials"], r["best_cfg"], r["mtime"], r["sites"], r["source"], r.get("recipe"))
+        x = describe(name, r["cfg"], r["trials"], r["best_cfg"], r["mtime"], r["sites"], r["source"], r.get("recipe"),
+                     parents.get((r["cfg"] or {}).get("base_config")))
         if r.get("n_obs"):
             x["n_trials"] = r["n_obs"]
         out.append(x)
@@ -283,6 +312,9 @@ def main():
     print(f"{len(out)} sweeps ({n_old} only in the 2026-09 harvest), {sum(len(x['trials']) for x in out)} trials")
     print("setting:", Counter(x["setting"] for x in out))
     print("optimizer:", Counter(x["optimizer"] for x in out), " scheduler:", Counter(x["scheduler"] for x in out))
+    # muon_weight_decay acts only under Muon (optim/muon.py): a search sweeping it under another optimizer is mislabelled
+    bad = [x["sweep"] for x in out if x["optimizer"] != "MuonAdamW" and "training.muon_weight_decay" in x["swept"]]
+    print(f"{len(bad)} searches sweep muon_weight_decay with optimizer not MuonAdamW:", bad[:10])
 
 
 if __name__ == "__main__":

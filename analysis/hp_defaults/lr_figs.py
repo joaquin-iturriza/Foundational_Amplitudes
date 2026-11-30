@@ -34,9 +34,12 @@ SEED = max(_mp["dimensionless_seed2"]["val_loss_no_reg"] / _mp["dimensionless"][
 
 SETUPS = {   # label on the figures, colour, marker
     "AdamW, MSE, random": (ps.C.grey, "o"),
-    "AdamW, MSE": (ps.C.blue, "s"),
-    "AdamW, het. loss": (ps.C.green, "D"),
-    "Muon, het. loss": (ps.C.vermillion, "^"),
+    "AdamW, cosine, MSE": (ps.C.blue, "s"),
+    "AdamW, WSD, MSE": (ps.C.sky, "s"),
+    "Muon, cosine, MSE": (ps.C.orange, "v"),
+    "AdamW, cosine, het. loss": (ps.C.green, "D"),
+    "Muon, cosine, het. loss": (ps.C.purple, "^"),
+    "Muon, WSD, het. loss": (ps.C.vermillion, "^"),
 }
 SETTINGS = [("pretraining", "pretraining on many processes"), ("scratch", "one process, from scratch"),
             ("fine-tune", "fine-tune of a pretrained model")]
@@ -49,7 +52,8 @@ def setup(x):
         return None
     if x["era"] in ("random search", "2026-09 harvest"):
         return "AdamW, MSE, random" if opt == "AdamW" and loss == "MSE loss" else None
-    return f"{opt}, {loss}".replace("MSE loss", "MSE")
+    sch = {"CosineAnnealingLR": "cosine", "WSD": "WSD"}.get(x["scheduler"])
+    return f"{opt}, {sch}, {loss}".replace("MSE loss", "MSE") if sch else None
 
 
 def eff_lr(x, hp=None):
