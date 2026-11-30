@@ -64462,6 +64462,19 @@ entries:
       and 1.29 (1e3) against slim from scratch 1.46 / 1.77, LLoCa A0 fine-tuned 0.128 / 3.82 and LLoCa A0 from scratch 0.428
       / 1.26. Joint scorer FA-ccin2p3-a099e17a. The stale waits on steps 10, 7, 4 (old numbering) cleared; step 4 stays held
       by the slim search budget question.'
+  - at: '2026-11-30T10:21:10+00:00'
+    text: '2026-11-30T11:45: Win rule applied (read.py @159d9129b -> data/read.json; verdict_figs.py six figures redrawn,
+      captions checked OK, scratchpad verdict_captions.txt). Axes won (>= 2 wins, no loss, vs A0 and vs A1): training region:
+      none; A0 beats A1 (2 wins), every candidate loses to or ties A0 (A3 level on both reads). Phase space from scratch:
+      A3 (dipole factor) and A2 (Suprio''s target) won vs both controls; L3 vs A0 only. Phase space fine-tuned: A4 and A6
+      won vs both (3-4 wins of 5 strata reads), but A4 loses the fine-tuned bulk core to A0 (2 losses). Legs zero-shot: A1,
+      A5a, L1 won vs A0, nothing beats A1. Legs fine-tuned: none; A0, A3, A4, A6 lose to A1. Loops fine-tuned: none; A5c loses
+      to both controls. Outcome per the design: SPLIT (different candidates win different axes, none best or level everywhere)
+      -> next: the compartmentalised combination arm (each factor on only where it won) under the same protocol, a design
+      revision. H5 V/B at D_ft 1e3 (A5c, A6): step-0 validation NLL 9.7e4 / 6.5e4 against A1''s 2.1e3, mu-MSE 1.40 / 1.22
+      against 0.099 and flat over the 86 steps (the steps go into the NLL''s sigma), recovering at 1e4 (850 steps, mu-MSE
+      0.032 / 0.072): the tree parent''s function is a poor start for the V/B target and 86 steps at 0.1 of the parent''s
+      lr do not move mu; not a code defect.'
   step_waits:
     '5': merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) after the test's last runs, step 2's 9e5 KIT reruns
     '1': 'detached batch pre_r3_reads (pid 2663801: kit_zoom collect of the KIT catft _r3, kit_curves collect CC, H5 V/B result
