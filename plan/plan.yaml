@@ -66488,6 +66488,19 @@ entries:
       interval and the gate''s 2.5% bound: the 2000 events'' bootstrap spread (measured noise); the gate''s level: the arm''s
       own error on the parent''s pool (measured noise); the conditioning rule: non-overlap of those measured intervals (measured
       noise)'
+    passed_at: '2026-11-30T02:36:37+00:00'
+    reviewer: 'Third review. Checked: copy measured in the arm''s target space. build_legs labels the parent at the probe''s
+      mapped events, row for row, at the probe''s alpha_s; probe_read takes e_par = q - t_P@map and e_net = q - q_P@map, puts
+      the median gate in the same space, and checks labels against the stored t3. Matched controls: diagrams, embedding and
+      top presence each the only change. Layout: only the 4 atmap jobs afterok legs_pools, 11 jobs at once beside it, collect
+      afterok all 16. Step 5 recorded. Check 2: in target space a probe''s truth differs from the parent at the mapped event
+      by median var 3.18 (+g) / 3.52 (+a), recomputed from analysis/catalog_daniel/data/factorised_2to4/*.npz with the s_hat^(N-4)
+      factor (plain log|M|^2 2.5 / 3.1; the s_hat offset alone 1.38 / 1.13). That is above the network''s zero-shot floor
+      1.34 / 1.37, and the per-probe gate decides. Nearest read moved with conditioning in step 1 (rank 3 with diagrams, 5
+      without). Check 3: one seed per arm under D641 (''First do it and then we decide if we need more seeds''); per-probe
+      2000-event bootstrap intervals; first 2000 stored t3 all finite and positive. Check 5, searched in results.tex: nearest,
+      CKA, layer-means, mean token, H2p5, Z+n, copy index, mimic, closest, factorised, parent. Also plan show extrap_explain
+      and site decisions (D632, D641, D623, D649).'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
