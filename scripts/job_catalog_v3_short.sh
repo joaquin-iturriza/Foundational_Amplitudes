@@ -1035,7 +1035,7 @@ print(' '.join(([f for f in fs if neg(f)][:1] + [f for f in fs if not neg(f)][:1
     fi
     # every recipe about to be read is one of this axis's recipe and of the run's catalog (its probes' name prefix: the
     # arm's catalog on its own axes, v3_ / v4_ / pp13_ on the cross reads); outside smoke, all of the axis's probes
-    python - "$CAT" "$A" "$AR" "${EVAL_SMOKE:+smoke}${EVAL_SMOKE:-$MODE}" "${P[@]}" <<'PY' || exit 1
+    python - "$CAT" "$A" "$AR" "$([ -n "$EVAL_SMOKE" ] && echo smoke || echo "$MODE")" "${P[@]}" <<'PY' || exit 1
 import os, sys, yaml
 cat, axis, ar, mode, files = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5:]
 pfx = {"XV3": "v3_", "XV4": "v4_", "PP": "pp13_", "PP4": ("pp13v4_", "pp13_"), "EE4": "ee4_", "HD4": "hd_", "HD5": "hd_", "DAN": "dc_", "DANID": "v4_"}.get(axis, f"{cat}_")
