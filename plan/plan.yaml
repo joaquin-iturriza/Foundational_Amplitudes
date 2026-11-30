@@ -64402,6 +64402,7 @@ entries:
     '4': FA-ccin2p3-5665e8e5 FA-ccin2p3-d3a74b0b FA-ccin2p3-a099e17a
     '1': 'detached batch pre_r3_reads (pid 2663801: kit_zoom collect of the KIT catft _r3, kit_curves collect CC, H5 V/B result
       curves); then read.py, verdict_figs.py, verdict'
+    '2': the open question asked 2026-11-30T03:39 on the KIT ladder's top rung (9e5 or 1e6)
   handoff:
     state: 'Closed at the context limit 2026-11-30 ~11:30 CET. Step 1: asym-logf0 fix merged (35959f46d), design revision
       10b PASS, 20 A4/A6 reruns _r3 submitted on CC (wait on step 1): 16 COMPLETED, 4 KIT catft (FA-ccin2p3-426423d8 44617033
