@@ -103,9 +103,11 @@ def main():
     ap.add_argument("--interactive", action="store_true", help="site pick's interactive placement (a batch under 1 GPU-h)")
     ap.add_argument("--targets", nargs="*", default=(), help="only these targets (t t~ one loop waits on its re-run searches)")
     ap.add_argument("--only", default=None, help="regex on '<target> <arm> <seed>'")
+    ap.add_argument("--idx-add", type=int, default=0, help="a rerun under new trial indices (idx + this; < 100 keeps them apart from the next arm's)")
     a = ap.parse_args()
     done = []
     for j in jobs(a.smoke, a.targets):
+        j["idx"] += a.idx_add
         tag = f"{j['target']} {j['arm']} {j['seed']}"
         # t t~ one loop: the parent (dsave_parent_treesin_r4), the re-run searches' runs and the corrected one-loop pools
         # are on CC (Jean Zay's one-loop pools still carry the mass-scheme shift, unshift_pools)
