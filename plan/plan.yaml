@@ -66601,7 +66601,6 @@ entries:
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
-    '8': FA-ccin2p3-bd1d9cf1 FA-ccin2p3-e0ad1895
     '6': FA-ccin2p3-db6a0f8a
     '10': FA-ccin2p3-0b070ec4
     '11': 'the next owner: owner a0697620a285a5a3b closed with the hand-off of 2026-11-30 ~15:05 UTC; step 11 is ready work
