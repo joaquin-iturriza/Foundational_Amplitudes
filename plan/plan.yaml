@@ -64366,6 +64366,63 @@ entries:
       Searched: catalog_daniel, dancat, dv4_, ddsh, daniel with massless/regenerate in results.tex and the plan; D629, D633,
       D640, D136, D208, D229. The only prior work is the massive-b dc_ pools, which the design names. Cosmetic: stray half-sentence
       in the measure''s stage B; the outcome''s ordering is authoritative.'
+  - at: '2026-11-30T02:12:48+00:00'
+    question: 'Step 3 (eval only, existing models): zero shot on catalog_v4''s held-out axes with every process with an external
+      b or b~ left out (D646), does the LLoCa pretrained on Daniel''s published catalogue (llm_compare part (c)''s best trial,
+      runs/llmcmp_c_qperp/trial_1860 on CC, FA-ccin2p3-29ce8950, recipes/catalog_daniel_train.yaml''s 1352 dc_ pools, its
+      own sigma stage) read worse than catalog_v4''s trial 1262 (runs/catalog_v4_long/best_cov_v4_long_hpo8_cc_68224_trial_1262,
+      read by FA-ccin2p3-6f8a1eed) per axis: new SM combinations H1, 2->4 H2, 2->5 H2p5, the top at other masses H3, one loop
+      H5, alpha_s H6, energy and pT H7E/H7c, catalog_v4''s hadronic classes on 13 TeV pp PP4, e+e- beams EE4, default-sampled
+      held-out HD4/HD5? It is the check step 2''s design lacks (design FIX 2026-11-28 (c): no data that the measure moves
+      with the pretraining set on the legs, one-loop and hard-region axes) and the first read of a Daniel-pretrained model
+      on our probes.'
+    prior: 'Searched docs/results.tex (sec:llmcmp, sec:catalog, par:v4_vs_v3, par:kshot_level, par:v4_*), plan catalog_case/dan_zeroshot_v4/llm_compare,
+      site decisions D629/D646/D613. catalog_case existing_cross.py @9beadd3ce: on Daniel''s 139 held-out, per-process median
+      |log(pred/true)| trial_1860 vs trial 1262: seen by ours only (34) 0.54 vs 0.13 (28 lower), seen by neither (9) 4.23
+      vs 3.86, seen by Daniel''s only (14) 0.0047 vs 2.28: the measure moves with the pretraining set on his 2->2/2->3 split.
+      dan_zeroshot_v4: trial 1262 on his pools, the massive b costs up to 3 decades. par:kshot_level / catalog_extrap_heldout.py:
+      Daniel-catalogue pretrainings (dancat_het_pre, older setup) read zero shot on 2->4 probes made for them (error 52 ->
+      2.2 with emission scales): legacy probes and setup, no catalog_v4 axis. par:v4_vs_v3: the same kind of catalogue-against-catalogue
+      read (v3 vs v4 short runs, two seeds), seed spread 0.08-0.12 in median |log10| of the seed-43/seed-42 per-probe MSE
+      ratio. No read of a Daniel-pretrained model on catalog_v4''s axes exists (the 2026-11-28 finding). This design differs:
+      the latest-setup Daniel parent on every catalog_v4 axis, b-free, beside trial 1262''s reads of the same pools.'
+    measure: 'Per probe, on the same pools and split as trial 1262''s reads (val, first 2000 events, on H1 H2 H2p5 H3 H5 H6
+      H7E H7c; test on PP4 EE4 HD4 HD5), tools/zero_shot_parent.py --signed-magnitude at the parent''s sigma stage (D276):
+      median |log(|M|^2_pred/|M|^2_true)| (primary, D613/D614), MSE of log|M|^2 beside, median |Delta| beside; per axis: each
+      model''s median over probes, the per-probe ratio trial_1860 over trial 1262 (its median, the share of probes below 1,
+      the gap = median |log10 ratio|), delta histograms pooled per axis for both models side by side, true against predicted
+      log|M|^2 distributions on the axis''s three largest-gap probes (D613). Excluded and listed: every probe with |pdg| 5
+      among its external legs (mg5_pipeline_final.PROCESSES pdg_ids, as compare_v3.has_b). analysis/catalog_case/dan_on_v4.py
+      (CC CPU job: the 1262 reads sit in SCRATCH/zz_v4_long_best_cov_v4_long_hpo8_cc_68224_trial_1262/<axis>, the new ones
+      in SCRATCH/zz_v4_short_dan_c_best/<axis>), figure figs/dan_on_v4.{png,pdf}, data/dan_on_v4.json.'
+    check: 'existing_cross.py @9beadd3ce on the same two models: the per-process median |log ratio| moves with the pretraining
+      set by 4x where only catalog_v4 trained the class (0.54 -> 0.13, 28 of 34 lower) and >100x where only Daniel''s did,
+      and is level (4.23 vs 3.86) where neither did; so the measure separates coverage on his split. This read is that check
+      on our axes.'
+    fixed: 'Both models as trained, no retraining; each read at its own sigma stage (trial_1860/sigma_stage, trial 1262''s
+      sigma stage), the parent''s shared statistics, EMA weights as recorded; same scorer, pools, split, event counts, --signed-magnitude.
+      Not matched (stated, the read is the earlier state, not step 2''s test): the pretraining catalogue (the tested factor,
+      with its physics: Daniel''s massive b, MT 173, his alpha_s rule; the reads allow that difference with --allow-physics-mismatch,
+      as the DAN axis did the reverse), steps (60840 x 24576 vs 68224 at trial 1262''s batch), events per training process
+      (55296 vs catalog_v4''s), alphas_input (on in trial_1860). Code: new arm dan_c_best of scripts/job_catalog_v3_short.sh
+      (CAT=v4, HET, OUT_FIXED=runs/llmcmp_c_qperp/trial_1860, TRAIN=recipes/catalog_daniel_train.yaml for the physics reference,
+      axes as v4_het_long_best: H1-H7c + PP4 EE4 HD4 HD5), the b filter applied when each axis''s per-probe recipes are written;
+      EVAL_SMOKE=1 reads two probes per axis. Site CC (both models and every pool there), 1 GPU, 8G memory (eval-only reads,
+      1.3 GB measured).'
+    control: trial 1262's zero-shot reads of the same probes (FA-ccin2p3-6f8a1eed, its sigma stage), the catalog_v4-pretrained
+      model of the same setup family (trial_1860's config is trial 1262's setup on Daniel's data, sweep_config_llmcmp_c_latest.yaml).
+    seeds: One per model (seed 42, as trained); the noise bar is the measured seed spread of par:v4_vs_v3.
+    outcome: 'Per axis, on its b-free probes: MOVES when the gap (median |log10| of the per-probe ratio of median |log(pred/true)|,
+      trial_1860 over trial 1262) exceeds 0.06, half the larger measured seed spread 0.12 of per-probe MSE (median |log| scales
+      as sqrt(MSE) for residuals of one shape: an estimate, the MSE gap against 0.12 shown beside); its sign says which catalogue
+      reads it better. MOVES: the axis is a zero-shot axis of step 2''s test, with this gap as its prior. LEVEL (gap <= 0.06):
+      step 2 reads that axis after fine-tuning only, and its design says so. A probe the reader refuses or that fails is listed
+      with its error, never dropped. Wall: smoke (two probes per axis, 24 probes) target 0.25 h; eval target from tools/short_wall.py
+      (1.3 h for 2313 probes before the b filter at 1.45 s/probe, het), limit 1:30:00; past 2x, read where the time goes first.'
+    sources: 0.12 <- par:v4_vs_v3's measured seed spread (median |log10| of seed 43 over seed 42 per-probe MSE, 0.08-0.12,
+      docs/results.tex l.1355); 0.06 <- the same measured seed spread 0.12 halved for the median |log| scale (estimate, assumption
+      stated in the outcome); wall 1.3 h <- tools/short_wall.py rates (1.45 s per het probe, measured step-20 re-reads); D646
+      the b exclusion; D613/D614 the measures; D395 the smoke; D276 the sigma stage
   step_why:
     2:
       feeds: 'the D629 answer: is catalog_v4 clearly better on the foundation-model extrapolations'
