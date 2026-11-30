@@ -65171,7 +65171,7 @@ entries:
       runs it reads
     '1': preproc_settle's adopted target (D624) and catalog_case's catalog_v4 QN and pID control cells (its step 2 batch);
       qn-ablation merged into trunk @ba4dece69
-    '3': FA-ccin2p3-1aa3602e FA-ccin2p3-1423578c
+    '3': detached read+plot pidqn_lnmed_read (CPU job ccj_92cbc59996e7, slurm 65177371)
   handoff:
     state: 'CPU audit done and committed (analysis/qn_embedding/encoding_audit.py @be095ac4c; out/encoding_audit.json, encoding_table.tsv,
       qn_entry_audit.png). Ablation design PASSED 2026-11-28T20:04 (third review). Ablation flags data.drop_properties / data.species_onehot
