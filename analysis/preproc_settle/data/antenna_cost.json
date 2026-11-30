@@ -1,0 +1,441 @@
+{
+ "cpu": "x86_64",
+ "batch": 20000,
+ "repeat": 3,
+ "structures": [
+  {
+   "L": 0,
+   "n_g": 0,
+   "N": 4,
+   "terms": 0,
+   "us_per_event": 0.00928484951145947,
+   "processes": 12,
+   "sets": [
+    "H7E",
+    "H7c",
+    "train"
+   ]
+  },
+  {
+   "L": 0,
+   "n_g": 0,
+   "N": 5,
+   "terms": 0,
+   "us_per_event": 0.009559898171573877,
+   "processes": 24,
+   "sets": [
+    "H7E",
+    "H7c",
+    "train"
+   ]
+  },
+  {
+   "L": 0,
+   "n_g": 0,
+   "N": 6,
+   "terms": 0,
+   "us_per_event": 0.01785979839041829,
+   "processes": 62,
+   "sets": [
+    "H1",
+    "H2",
+    "train"
+   ]
+  },
+  {
+   "L": 0,
+   "n_g": 0,
+   "N": 7,
+   "terms": 0,
+   "us_per_event": 0.009514851262792945,
+   "processes": 2,
+   "sets": [
+    "H2p5"
+   ]
+  },
+  {
+   "L": 0,
+   "n_g": 4,
+   "N": 4,
+   "terms": 3,
+   "us_per_event": 0.9412034996785223,
+   "processes": 4,
+   "sets": [
+    "H6",
+    "train"
+   ]
+  },
+  {
+   "L": 0,
+   "n_g": 5,
+   "N": 5,
+   "terms": 12,
+   "us_per_event": 1.7463336989749223,
+   "processes": 1,
+   "sets": [
+    "train"
+   ]
+  },
+  {
+   "L": 0,
+   "n_g": 6,
+   "N": 6,
+   "terms": 60,
+   "us_per_event": 3.9377220498863608,
+   "processes": 1,
+   "sets": [
+    "train"
+   ]
+  },
+  {
+   "L": 1,
+   "n_g": 0,
+   "N": 4,
+   "terms": 1,
+   "us_per_event": 0.7912079512607306,
+   "processes": 26,
+   "sets": [
+    "H1",
+    "H3",
+    "train"
+   ]
+  },
+  {
+   "L": 1,
+   "n_g": 0,
+   "N": 5,
+   "terms": 1,
+   "us_per_event": 1.3699087488930672,
+   "processes": 71,
+   "sets": [
+    "H1",
+    "H3",
+    "H7E",
+    "H7c",
+    "train"
+   ]
+  },
+  {
+   "L": 1,
+   "n_g": 0,
+   "N": 6,
+   "terms": 1,
+   "us_per_event": 1.5727403457276523,
+   "processes": 206,
+   "sets": [
+    "H1",
+    "H2",
+    "H3",
+    "H7E",
+    "H7c",
+    "train"
+   ]
+  },
+  {
+   "L": 1,
+   "n_g": 1,
+   "N": 4,
+   "terms": 1,
+   "us_per_event": 0.8363698027096689,
+   "processes": 11,
+   "sets": [
+    "H1",
+    "H3",
+    "train"
+   ]
+  },
+  {
+   "L": 1,
+   "n_g": 1,
+   "N": 5,
+   "terms": 1,
+   "us_per_event": 1.2952138495165855,
+   "processes": 60,
+   "sets": [
+    "H1",
+    "H3",
+    "H6",
+    "H7E",
+    "H7c",
+    "train"
+   ]
+  },
+  {
+   "L": 1,
+   "n_g": 1,
+   "N": 6,
+   "terms": 1,
+   "us_per_event": 1.5708754013758153,
+   "processes": 162,
+   "sets": [
+    "H1",
+    "H2",
+    "H3",
+    "H7E",
+    "H7c",
+    "train"
+   ]
+  },
+  {
+   "L": 1,
+   "n_g": 1,
+   "N": 7,
+   "terms": 1,
+   "us_per_event": 2.389201504411176,
+   "processes": 5,
+   "sets": [
+    "H2p5"
+   ]
+  },
+  {
+   "L": 1,
+   "n_g": 2,
+   "N": 4,
+   "terms": 2,
+   "us_per_event": 1.0192272951826453,
+   "processes": 8,
+   "sets": [
+    "H3",
+    "H7E",
+    "H7c",
+    "train"
+   ]
+  },
+  {
+   "L": 1,
+   "n_g": 2,
+   "N": 5,
+   "terms": 2,
+   "us_per_event": 1.3302184001076967,
+   "processes": 23,
+   "sets": [
+    "H1",
+    "H3",
+    "H6",
+    "train"
+   ]
+  },
+  {
+   "L": 1,
+   "n_g": 2,
+   "N": 6,
+   "terms": 2,
+   "us_per_event": 1.6086898976936936,
+   "processes": 74,
+   "sets": [
+    "H1",
+    "H2",
+    "H3",
+    "train"
+   ]
+  },
+  {
+   "L": 1,
+   "n_g": 2,
+   "N": 7,
+   "terms": 2,
+   "us_per_event": 2.703832753468305,
+   "processes": 9,
+   "sets": [
+    "H2p5"
+   ]
+  },
+  {
+   "L": 1,
+   "n_g": 3,
+   "N": 5,
+   "terms": 6,
+   "us_per_event": 1.9794508465565739,
+   "processes": 6,
+   "sets": [
+    "H3",
+    "H7E",
+    "H7c",
+    "train"
+   ]
+  },
+  {
+   "L": 1,
+   "n_g": 3,
+   "N": 6,
+   "terms": 6,
+   "us_per_event": 1.8242272490169853,
+   "processes": 14,
+   "sets": [
+    "H2",
+    "H3",
+    "train"
+   ]
+  },
+  {
+   "L": 1,
+   "n_g": 3,
+   "N": 7,
+   "terms": 6,
+   "us_per_event": 2.3567868978716433,
+   "processes": 1,
+   "sets": [
+    "H2p5"
+   ]
+  },
+  {
+   "L": 1,
+   "n_g": 4,
+   "N": 6,
+   "terms": 24,
+   "us_per_event": 2.886929753003642,
+   "processes": 4,
+   "sets": [
+    "H3",
+    "train"
+   ]
+  },
+  {
+   "L": 2,
+   "n_g": 0,
+   "N": 4,
+   "terms": 2,
+   "us_per_event": 0.8647736976854503,
+   "processes": 28,
+   "sets": [
+    "H3",
+    "train"
+   ]
+  },
+  {
+   "L": 2,
+   "n_g": 0,
+   "N": 5,
+   "terms": 2,
+   "us_per_event": 1.3226032489910722,
+   "processes": 121,
+   "sets": [
+    "H1",
+    "H3",
+    "H6",
+    "train"
+   ]
+  },
+  {
+   "L": 2,
+   "n_g": 0,
+   "N": 6,
+   "terms": 2,
+   "us_per_event": 1.7866523994598538,
+   "processes": 410,
+   "sets": [
+    "H1",
+    "H2",
+    "H3",
+    "H7E",
+    "H7c",
+    "train"
+   ]
+  },
+  {
+   "L": 2,
+   "n_g": 1,
+   "N": 5,
+   "terms": 4,
+   "us_per_event": 1.3790437951683998,
+   "processes": 39,
+   "sets": [
+    "H3",
+    "H7E",
+    "H7c",
+    "train"
+   ]
+  },
+  {
+   "L": 2,
+   "n_g": 1,
+   "N": 6,
+   "terms": 4,
+   "us_per_event": 1.6663066518958658,
+   "processes": 173,
+   "sets": [
+    "H1",
+    "H2",
+    "H3",
+    "H7E",
+    "H7c",
+    "train"
+   ]
+  },
+  {
+   "L": 2,
+   "n_g": 1,
+   "N": 7,
+   "terms": 4,
+   "us_per_event": 2.2841197496745735,
+   "processes": 10,
+   "sets": [
+    "H2p5"
+   ]
+  },
+  {
+   "L": 2,
+   "n_g": 2,
+   "N": 6,
+   "terms": 12,
+   "us_per_event": 1.9692947040311994,
+   "processes": 48,
+   "sets": [
+    "H1",
+    "H2",
+    "H3",
+    "train"
+   ]
+  },
+  {
+   "L": 2,
+   "n_g": 2,
+   "N": 7,
+   "terms": 12,
+   "us_per_event": 3.1880179012659937,
+   "processes": 8,
+   "sets": [
+    "H2p5"
+   ]
+  },
+  {
+   "L": 2,
+   "n_g": 3,
+   "N": 7,
+   "terms": 48,
+   "us_per_event": 4.7793343488592654,
+   "processes": 1,
+   "sets": [
+    "H2p5"
+   ]
+  },
+  {
+   "L": 3,
+   "n_g": 0,
+   "N": 6,
+   "terms": 6,
+   "us_per_event": 1.879503799136728,
+   "processes": 92,
+   "sets": [
+    "H1",
+    "H2",
+    "H3",
+    "train"
+   ]
+  },
+  {
+   "L": 3,
+   "n_g": 1,
+   "N": 7,
+   "terms": 18,
+   "us_per_event": 2.715428447118029,
+   "processes": 2,
+   "sets": [
+    "H2p5"
+   ]
+  }
+ ],
+ "train_events": 125400000,
+ "train_processes": 1045,
+ "train_cpu_s": 180.49196535511874
+}

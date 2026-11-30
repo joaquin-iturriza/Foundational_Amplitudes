@@ -21,7 +21,8 @@ on catalog_v4_base_train.yaml's tree classes only (no held-out class enters the 
 Processes read: every tree class (train and held-out sets) where his original R was undefined: not one massless
 q qbar line (both ends in or both out) plus gluons; categories massive line, one in one out, several lines, all-gluon.
     site run --job --item preproc_settle ccin2p3 FA -- python analysis/preproc_settle/learned_power.py collect
-    python analysis/preproc_settle/learned_power.py read <the job's stdout file>   -> data/learned_power.json, .npz
+        [--theta <fit> --part i/k]   (one fit, then k parallel one-CPU parts; site run --job asks for -c 1)
+    python analysis/preproc_settle/learned_power.py read <the parts' stdout files>  -> data/learned_power.json, .npz
     python analysis/preproc_settle/learned_power.py plot                            -> figs/learned_power_*
 """
 import argparse, base64, functools, io, itertools, json, os, sys
@@ -215,9 +216,8 @@ def procs(setname):
             if "_nlo" not in p["name"] and "_loop" not in p["name"]]
 
 
-def collect():
+def fit(nw):
     from scipy.optimize import minimize
-    nw = int(os.environ.get("SLURM_CPUS_PER_TASK", os.cpu_count() or 4))
     with Pool(nw) as pl:
         data = [r for r in pl.imap_unordered(fit_one, [(p,) for p in procs("train")], chunksize=1) if r]
     print("FIT processes", len(data), flush=True)
@@ -226,8 +226,19 @@ def collect():
     f0 = objective(th0, fitd)[0]
     res = minimize(objective, th0, args=(fitd,), jac=True, method="L-BFGS-B")
     print("FIT theta", res.x.tolist(), "objective p0", f0, "fitted", res.fun, res.message, flush=True)
-    del data, fitd
-    jobs = [(s, p, res.x) for s in SETS for p in procs(s)]
+    return res.x, f0, float(res.fun)
+
+
+def collect(theta=None, part="0/1"):
+    """theta: the fitted powers' coefficients of an earlier fit (its "FIT theta" line, with "objective p0" and "fitted"
+    after them), so parallel parts (--part i/k: every k-th process from the i-th) share one fit"""
+    nw = len(os.sched_getaffinity(0))   # the CPUs Slurm allocated, never the node's count
+    if theta is None:
+        th, f0, fun = fit(nw)
+    else:
+        th, f0, fun = np.array(theta[:NPHI]), theta[NPHI], theta[NPHI + 1]
+    i, k = map(int, part.split("/"))
+    jobs = [(s, p, th) for s in SETS for p in procs(s)][i::k]
     out, skipped, ev = {}, [], {}
     with Pool(nw) as pl:
         for s, n, r in pl.imap_unordered(read_one, jobs, chunksize=1):
@@ -238,9 +249,10 @@ def collect():
             out.setdefault(s, {})[n] = r
             print("LPW", s, n, r["cat"], json.dumps(r["hw"]), flush=True)
     buf = io.BytesIO(); np.savez_compressed(buf, **ev)
-    od = os.path.join(os.environ.get("SCRATCH", "/tmp"), "zz_preproc_settle"); os.makedirs(od, exist_ok=True)
-    meta = {"theta": res.x.tolist(), "objective_p0": f0, "objective_fit": float(res.fun), "kappa": KAPPA,
-            "n_fit": len(jobs), "rows": out, "skipped": [x for x in skipped if x[2] not in ("covered", "colourless")],
+    od = os.path.join(os.environ.get("SCRATCH", "/tmp"), "zz_preproc_settle", part.replace("/", "of"))
+    os.makedirs(od, exist_ok=True)
+    meta = {"theta": th.tolist(), "objective_p0": f0, "objective_fit": fun, "kappa": KAPPA, "part": part,
+            "n_jobs": len(jobs), "rows": out, "skipped": [x for x in skipped if x[2] not in ("covered", "colourless")],
             "n_covered": sum(x[2] == "covered" for x in skipped)}
     json.dump(meta, open(os.path.join(od, "learned_power.json"), "w"))
     open(os.path.join(od, "learned_power.npz"), "wb").write(buf.getvalue())
@@ -248,24 +260,41 @@ def collect():
     print("LPNPZ " + base64.b64encode(buf.getvalue()).decode())
 
 
-def read(path):
-    for l in open(path, errors="replace"):
-        if l.startswith("LPMETA "):
-            json.dump(json.loads(l[7:]), open(os.path.join(HERE, "data", "learned_power.json"), "w"), indent=0)
-        elif l.startswith("LPNPZ "):
-            open(os.path.join(HERE, "data", "learned_power.npz"), "wb").write(base64.b64decode(l[6:].strip()))
-    print("->", os.path.join(HERE, "data", "learned_power.{json,npz}"))
+def read(paths):
+    """the parts' job outputs merged into one json and one npz; every part must carry the same fit"""
+    meta, ev = None, {}
+    for path in paths:
+        for l in open(path, errors="replace"):
+            if l.startswith("LPMETA "):
+                m = json.loads(l[7:])
+                if meta is None:
+                    meta = {**m, "parts": [], "rows": {}, "skipped": [], "n_covered": 0, "n_jobs": 0}
+                assert m["theta"] == meta["theta"], (path, "a part of another fit")
+                meta["parts"].append(m["part"]); meta["n_jobs"] += m["n_jobs"]
+                meta["skipped"] += m["skipped"]; meta["n_covered"] += m["n_covered"]
+                for s, r in m["rows"].items():
+                    meta["rows"].setdefault(s, {}).update(r)
+            elif l.startswith("LPNPZ "):
+                ev.update(np.load(io.BytesIO(base64.b64decode(l[6:].strip()))))
+    k = {int(p.split("/")[1]) for p in meta["parts"]}
+    assert len(k) == 1 and sorted(int(p.split("/")[0]) for p in meta["parts"]) == list(range(k.pop())), meta["parts"]
+    meta.pop("part")
+    json.dump(meta, open(os.path.join(HERE, "data", "learned_power.json"), "w"), indent=0)
+    np.savez_compressed(os.path.join(HERE, "data", "learned_power.npz"), **ev)
+    print("->", os.path.join(HERE, "data", "learned_power.{json,npz}"), meta["n_jobs"], "processes,", len(ev), "arrays")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["collect", "read", "plot"])
-    ap.add_argument("path", nargs="?")
+    ap.add_argument("paths", nargs="*")
+    ap.add_argument("--theta", help="comma-separated: the fit's 7 coefficients, its objective at p0, fitted")
+    ap.add_argument("--part", default="0/1")
     a = ap.parse_args()
     if a.cmd == "collect":
-        collect()
+        collect([float(x) for x in a.theta.split(",")] if a.theta else None, a.part)
     elif a.cmd == "read":
-        read(a.path)
+        read(a.paths)
     else:
         from analysis.preproc_settle.learned_power_plot import plot
         plot()
