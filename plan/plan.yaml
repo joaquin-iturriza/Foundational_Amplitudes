@@ -58356,6 +58356,37 @@ entries:
     sources: 1.2x <- the measured spread of eval reproduction (108 JZ tf32off/recorded ratios, median 1.000, 98 within 1.2x);
       S(p,k) <- the measured seed spread (tp2_calib, seeded_ab) and the measured two-search spread, relmeasure_cells.json;
       23 GPU-h <- D627 names this work, under 100 GPU-h
+    fix_at: '2026-11-30T09:49:55+00:00'
+    fix: '(1) Test events not the ones trained on, for the one-loop e+e- -> b b~ probe (checks 16, 1): 68 of the 783 trials
+      are ee_bb_nlo (40 Jean Zay, 28 lxplus). lxplus''s ee_bb_nlo pools were rewritten by the D111 correction on 2026-11-29
+      (ladder_data_check finding 2026-11-29T02:32: transfer_probe_ee_bb_nlo has 300 readers on lxplus; this entry''s own finding
+      says the same about CC). These trials learned the shifted target, so evaluating them on the current pools compares them
+      against a different |M|^2. Jean Zay''s pools are not corrected yet, but trunk computes the new recipe id (mass_shift
+      none), so a synced Jean Zay job would either find no pool or find a corrected one if ladder_data_check''s Jean Zay correction
+      runs first. The probe''s existing CC evaluations used the pre-correction truth. Fix: say which truth every ee_bb_nlo
+      cell reads, the same one for every arm and site: the training-time target, either corrected + delta x Born from the
+      kept Born sidecar or a pre-correction copy. Show it is right by the validation MSE reproducing for one lxplus trial.
+      Coordinate the order with ladder_data_check''s Jean Zay correction. Do the same for any other probe of the lists whose
+      pool was corrected. (2) Jean Zay cannot yet run what the design sends (checks 15, 0). Its checkout is at 8fb002e (2026-10-15),
+      read today with site run git log. The hand-off lists ''JZ eval (sync fails)'' as ruled out, and no FA GPU job has run
+      on Jean Zay since 2026-10-15. eval_delta''s per-run process and the steered-pool fixes (19265f269, 2026-11-28) are not
+      there. Fix: name the sync route. Then show the readout from the exact job config: one Jean Zay list trial run through
+      tools/eval_delta.py --list as a CPU job (site run --job) after the sync, listing preds_test.npz and the EVAL_DELTA line.
+      Take the time per trial from that run or from the first jobs. The 100 s per trial is not visible in the lxplus rerun
+      log FA-lxplus-bbcd092c, which shows only 0.05 s prediction times and no eval wall time. (3) The figures he asked to
+      remake would come back with whole arms empty (checks 6, 0, 4). ladder_pruned.txt holds every rung-9 8k cell (58), 29
+      of the 32 synthetic cells, 37 finale cells and 25 step-2 32k cells. The surviving lists keep 3 synthetic and 0 rung-9
+      cells below 32k. So finale_synth_paper would be drawn almost without its synthetic arm, and rung_focus without step
+      9 at D <= 10^3. The outcome calls their retraining ''Joaquin''s call (GPU cost above the budget)'' with no number and
+      no source. Fix: estimate the retraining cost the way step 3 reran pruned cells (job_rerun_trial.sh). Reviewer''s rough
+      estimate: ~0.2 GPU-h per 8k cell (FA-lxplus-bbcd092c trained in ~12 min on a V100) and ~0.8 per 32k cell, so about 21
+      + 66 GPU-h, which with this batch''s 23 passes 100 GPU-h. If the total stays under 100 GPU-h under D627, the retraining
+      is part of this work. If it is above, ask him now with the number (plan ask) and name the empty arms in the figures.
+      The eval batch does not wait for his answer. Checks that hold: check 2 (relmeasure_cells.json: W pole vs step 1 4.1x,
+      soft vs step 1 2.2x, seed/search bands 1.04-2.4x); check 5 (none of the 783 is in delta_data/*.npz: ccin2p3 120, jeanzay
+      109, relm_ccin2p3 349, the reruns 9; searched rung_focus, finale_synth, relmeasure, delta_ladder, median |ln in results.tex,
+      the entry, decisions D42/D434/D613/D614/D627/D636); budget (23 GPU-h, Jean Zay 13, D627 names the work, under 100);
+      disk (Jean Zay fswork 4.6T free).'
   targets:
   - batch: relm_cpu_eval
     wall_h: 1.0
