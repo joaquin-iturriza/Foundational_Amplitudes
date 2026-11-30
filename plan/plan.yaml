@@ -58838,8 +58838,9 @@ entries:
     - FA-ccin2p3-7dddf5a9
     - FA-ccin2p3-c472cb16
     - FA-ccin2p3-f48e7f41
-    commit: aefc299c0
+    commit: 71bb97fe2
     paths:
+    - analysis/preproc_settle/colourless_read.py
     - analysis/preproc_settle/cost_model.py
     - analysis/preproc_settle/data/factor_variance_summary.json
     - analysis/preproc_settle/data/kit_curves_pre_lxplus.json
@@ -58850,6 +58851,7 @@ entries:
     - analysis/preproc_settle/data/zng_joint_benchmark.json
     - analysis/preproc_settle/factor_variance.py
     - analysis/preproc_settle/launch.py
+    - analysis/preproc_settle/narrow_check.py
     - analysis/preproc_settle/score.py
     - analysis/zng_uq/benchmark.py
     - scripts/job_kit.sh
