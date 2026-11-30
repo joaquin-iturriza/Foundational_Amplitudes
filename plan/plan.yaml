@@ -65240,15 +65240,18 @@ entries:
   match: ftedge_*
   evidence:
     runs: []
-    commit: 962da0482
+    commit: cbaee522f
     paths:
     - analysis/ft_edge/cells.py
     - analysis/ft_edge/data/cells.json
     - analysis/ft_edge/data/readout.json
+    - analysis/ft_edge/data/step2_read.json
+    - analysis/ft_edge/data/step2_traj.json
     - analysis/ft_edge/job_traj.sh
     - analysis/ft_edge/readout.py
     - analysis/ft_edge/reread.py
     - analysis/ft_edge/step2_design.sh
+    - analysis/ft_edge/step2_read.py
     - analysis/ft_edge/submit_step2.py
     - analysis/ft_edge/trajectory.py
   dead_ends: []
