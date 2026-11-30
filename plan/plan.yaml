@@ -67161,6 +67161,12 @@ entries:
     units: null
     start: '2026-11-30T17:17:14+00:00'
     at: '2026-11-30T17:17:14+00:00'
+  - batch: pre_zng3hpo_A7
+    wall_h: 16.0
+    jobs: 3
+    units: null
+    start: '2026-11-30T18:19:48+00:00'
+    at: '2026-11-30T18:19:48+00:00'
   ask: 'GPU budget (D648 and the 30 GPU-h confirm line): the combined target (asymptotic factor''s singular terms plus the
     mass-dimension and coupling level) still loses the ''more legs'' read on Z+ng at the working point: Z+4g zero-shot after
     the best affine map 1.345 against 0.438 with no preprocessing, fine-tuned on 1e3 events 0.764 against 0.199 with eikonal
