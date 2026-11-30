@@ -72087,3 +72087,10 @@ entries:
       submitted (placement gap).
     files: analysis/hp_defaults/site_scan.py, collect.py, lr_figs.py, data/inventory.csv, data/outliers.json, scripts/job_hp_scan.sh
     written: '2026-11-30T15:11:48+00:00'
+  targets:
+  - batch: lxplus_scan
+    wall_h: 2.0
+    jobs: 1
+    units: null
+    start: '2026-11-30T23:03:45+00:00'
+    at: '2026-11-30T23:03:45+00:00'
