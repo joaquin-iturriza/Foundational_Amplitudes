@@ -61,6 +61,9 @@ ARMS = {"a_trial5": ("LLoCa, same setup as LLM", ps.C.blue, "o"),
         "c_tprop": ("LLoCa, our setup,\n+ Breit-Wigner in target", "#393B79", ">"),
         "c_level": ("$+$ process mean\nfrom diagrams", "#7F7F00", "d"),
         "c_level_retrain": ("$+$ process mean\nfrom diagrams, retrained", "#008B8B", "D"),
+        # step 34: the process mean's log F term from the process alone (E_meas + the kin residual network), no pool read
+        "c_level_rk_p": ("$+$ process mean from\nthe process alone", ps.C.vermillion, "v"),
+        "c_level_retrain_rk_p": ("$+$ process mean from\nthe process alone, retrained", ps.C.purple, "s"),
         # --part bias only (level_source.py): a small network's level error from the process alone, no events
         "lvl_feat": ("level from process", "#999999", "h"),
         "lvl_diag": ("level from process, diagrams", "#8c564b", "p")}
@@ -153,7 +156,7 @@ def main():
     # the bottom panel's lower left 3 at the default row spacing (ps.save refits 4 columns back to 3)
     lax, loc = axes[1], "lower right"   # the bottom panel right of H+tau is empty below ~0.1 in every part
     lax.fill_between([], [], color="0.88", label=r"$2\to2$ processes (others $2\to3$)")
-    ps.legend(lax, loc, ncol=2, labelspacing=0.1, frameon=True, framealpha=1, edgecolor="none")  # opaque: the family separators stop at it
+    ps.legend(lax, loc, ncol=2 if len(arms) <= 3 else 3, labelspacing=0.1, frameon=True, framealpha=1, edgecolor="none")  # opaque: the family separators stop at it
     ps.save(fig, os.path.join(HERE, "figs", f"{a.out}_heldout_per_process"))
     ps.PLOT_W_IN, ps.PLOT_H_IN = w0, h0
 
