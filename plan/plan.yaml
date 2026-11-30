@@ -63058,17 +63058,10 @@ entries:
       7 more joint scorers on lxplus (FA-lxplus-830a8eb9 ... -2ad4dd07). t tbar one-loop: 32 runs (31 CC, 1 lxplus) launch.py
       @3721f75a8.'
   step_waits:
-    '3': FA-ccin2p3-e00f3b03 FA-ccin2p3-da7cf20c FA-ccin2p3-81695103 FA-ccin2p3-ec1b9bea FA-ccin2p3-fdb79617 FA-ccin2p3-11c5b408
-      FA-ccin2p3-361a28ad FA-ccin2p3-02e1a9e6 FA-ccin2p3-6ed292e0 FA-ccin2p3-70a173a5 FA-ccin2p3-e0315fa5 FA-ccin2p3-8a719907
-      FA-ccin2p3-e5b06980 FA-ccin2p3-e9a7f821 FA-ccin2p3-c27ea127 FA-ccin2p3-c5c1df43 FA-ccin2p3-f40bd714 FA-ccin2p3-9879cc66
-      FA-ccin2p3-7be5412c FA-ccin2p3-b4ed7950 FA-ccin2p3-6ee99ea6 FA-ccin2p3-30a5eabd FA-lxplus-17b76b81 FA-ccin2p3-21731ca3
-      FA-ccin2p3-93464d44 FA-ccin2p3-a5a3aad2 FA-ccin2p3-0585e165 FA-ccin2p3-3edc84a8 FA-ccin2p3-ea0cf94c FA-ccin2p3-b7af57b6
-      FA-ccin2p3-6681c74d FA-ccin2p3-9eb91821 FA-ccin2p3-85926e8e FA-ccin2p3-ebe93bb2 FA-ccin2p3-eb2a77eb FA-ccin2p3-6ada314a
-      FA-ccin2p3-e967f076 FA-ccin2p3-0481ed4f FA-ccin2p3-18878edf FA-ccin2p3-1374c941 FA-ccin2p3-f6f24d19 FA-ccin2p3-912bb965
-      FA-ccin2p3-96c4b7f7 FA-ccin2p3-23e0954a FA-ccin2p3-c93701b0 FA-ccin2p3-397c2af8 FA-lxplus-2ebd719e FA-lxplus-df0bfbfe
-      FA-lxplus-c37a9933 FA-lxplus-50688851 FA-lxplus-4e5dd049 FA-lxplus-229435be FA-lxplus-3eef2fba FA-lxplus-4f45a078 FA-lxplus-d18119e9
-      FA-lxplus-c0c25abb FA-lxplus-a226d0ba FA-lxplus-0c368f81 FA-lxplus-8cd38a03 FA-lxplus-1cc951f5 FA-lxplus-4ba83d18 FA-lxplus-4f23f62d
-      FA-lxplus-544c8c4e FA-lxplus-2ffbc0ae FA-lxplus-47b13cde FA-lxplus-e4cc85b4 FA-lxplus-cbca5942 FA-lxplus-ae43f718
+    '3': 'FA-ccin2p3-50e1eecd FA-ccin2p3-2a6f1600 FA-ccin2p3-34374dd4 FA-ccin2p3-8f57124f FA-ccin2p3-fbb6d9b7 FA-ccin2p3-da147c8e
+      FA-ccin2p3-9292cd75 FA-ccin2p3-6a8e95fd FA-ccin2p3-04c04aea (catalog parents: their KIT fine-tunes pre_catft_<arm> on
+      RUN_DONE; A5a''s sent FA-ccin2p3-7d2de414 6af282ff); Z+ng ft/controls: 4 on lxplus FA-lxplus-f2556b29 c06bded5 d3a73414
+      be85bfbe, 104 on CC by the feeder zng_ft_feeder2 (ids in its scratch list, recorded on the entry by launch.py)'
     '4': FA-lxplus-6a214a18 FA-ccin2p3-1e86b8c2 FA-ccin2p3-26687655 FA-ccin2p3-343fbdda FA-ccin2p3-34ae810e FA-ccin2p3-38e81fb3
       FA-ccin2p3-3af31f60 FA-ccin2p3-43e6f4fb FA-ccin2p3-4aea9f71 FA-ccin2p3-4f188cef FA-ccin2p3-6ad10d87 FA-ccin2p3-6bf927ab
       FA-ccin2p3-75f1c034 FA-ccin2p3-78d62f88 FA-ccin2p3-7c462627 FA-ccin2p3-80afa67b FA-ccin2p3-8dc90447 FA-ccin2p3-8f1e7d79
