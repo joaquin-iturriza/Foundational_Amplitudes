@@ -65935,6 +65935,12 @@ entries:
     units: null
     start: '2026-11-30T11:16:28+00:00'
     at: '2026-11-30T11:16:28+00:00'
+  - batch: kit_1e6_rung
+    wall_h: 0.5
+    jobs: 10
+    units: null
+    start: '2026-11-30T11:47:23+00:00'
+    at: '2026-11-30T11:47:23+00:00'
   ask: 'GPU budget: 70 GPU-h above 30 with no decision covering it (D648 approved up to about 62 GPU-h of conditional searches).
     The L-GATr-slim Z+ng parent at the fixed recipe (Suprio''s protocol, n<=3, 2e5 steps, 8.8 h) fails the curve test (validation
     separation 1.07 nats against the 0.55 bar; LLoCa''s plain-target parent 0.49), and the design reads a failing slim run
