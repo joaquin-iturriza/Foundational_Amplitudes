@@ -58138,10 +58138,6 @@ entries:
     1: 'Read the 10 catalog parents (submitted CC 2026-11-29T21:53 at --mem 128G --time 04:30:00, launch.py @19c918ee4e, target
       3.6 h): curves, sigma stage, zero-shot reads scored by analysis/preproc_settle/score.py; then their KIT fine-tunes and
       H5 runs of the ft wave'
-    2: Write the H5 launch path (catalog parent -> H5 one-loop pools at D_ft 1e3, 1e4, 50 epochs at batch 16384, sign head,
-      target_stats own, lr_scale 0.1; from-scratch controls; seed-44 twin's two fine-tunes; A5c, A6 V/B; 42 runs + its A5c
-      smoke) and the L-GATr-slim Z+ng path (A0 parent under Suprio's protocol, the winner later; 10 runs + smoke); neither
-      is in launch.py yet
     3: 'Fine-tune wave (launch.py submit --wave ft, 158 runs: t tbar one-loop, KIT from the catalog parents, Z+ng chain fine-tunes
       and controls) on the parents'' RUN_DONE'
     4: 'Read the 42 KIT from-scratch / data-ladder / t tbar tree parents (launch.py @d37e4aa7e, batch parents_kit_tt, target
@@ -58315,11 +58311,6 @@ entries:
       if:
       - 'all 10 COMPLETED with V3_SHORT_DONE: score zero-shot, submit their ft runs'
       - 'a parent fails: read its log, fix, rerun it alone'
-    2:
-      feeds: 'D624: the loops (H5) and legs (L-GATr-slim, storyline 3a) reads'
-      if:
-      - 'paths written and smoked clean: submit with the waves'
-      - 'a path cannot run as designed: design revision and review'
     3:
       feeds: 'D624: the fine-tuned reads of every axis (D631)'
       if:
@@ -63125,9 +63116,6 @@ entries:
     '4': 'zng_ft_feeder2 (step 4''s read is in, analysis/preproc_settle/data/ttloop_zoom.json @34753bebb; the strata and figures
       are read with the Z+ng ft wave: wakes on the feeder''s end)'
     '5': 'zng_ft_feeder2 (Z+ng n<=2, n<=3 parents'' curves missing from kit_curves_pre.json: to read; the ft wave going out)'
-    '2': 'FA-ccin2p3-50e1eecd FA-ccin2p3-2a6f1600 FA-ccin2p3-34374dd4 FA-ccin2p3-8f57124f FA-ccin2p3-fbb6d9b7 FA-ccin2p3-da147c8e
-      FA-ccin2p3-9292cd75 FA-ccin2p3-6a8e95fd FA-ccin2p3-04c04aea (the 9 running catalog parents: each one''s 4 H5 runs on
-      its RUN_DONE; a5a''s 4 sent, FA-ccin2p3-85519694 14a5c722 f1552692 cfa71e24)'
     '6': 'FA-ccin2p3-5c5c2a22 (scorer rerun of pre_zng1_A3_r2: FA-ccin2p3-41a360cb refused on the parent''s training recipe
       missing on CC, now site-copied with A0/A4''s); the other 13 scorers COMPLETED; then one benchmark.py collect over all
       27 and the npz deletion'
