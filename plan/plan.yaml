@@ -58644,6 +58644,8 @@ entries:
     7: 'A7 Z+ng wave (revision 11b): on smoke_zng3_A7''s pass (FA-ccin2p3-f48e7f41) the parents pre_zng{1,2,3}_A7 and controls
       pre_zngscr{1,2,3}_A7_d*, with smoke_zngft3_A7 and the scorer smoke from its model; then the fine-tunes pre_zngft{k}_A7_d*
       and each parent''s joint scorer; read per n zero-shot (raw and affine-mapped) and fine-tuned'
+    8: 'A7 catalog wave (revision 11b): on smoke_cat_a7 FA-ccin2p3-3a7adec8''s pass, the catalog parent cat_a7 (CC, --mem
+      128G, --time 04:30:00), then on its end its KIT fine-tunes pre_catft_A7 (u ubar g, u ubar g g) and H5 pre_h5ft/h5scr_a7_d1000/_d10000'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -58889,6 +58891,11 @@ entries:
       - 'A7 best or level on the Z+ng reads: counted toward the design YES'
       - 'A7 loses a read at the working point: the conditional 8-trial search of the n<=3 cell (~10 GPU-h), best against best;
         still loses: not feasible with one target'
+    8:
+      feeds: 'which target preprocessing to adopt (D624/D625): A7 on the catalog axes (H2, H2.5, H5, KIT fine-tuned)'
+      if:
+      - 'smoke clean (V3_SHORT_DONE, zero-shot lines, MaxRSS under 128G): submit cat_a7'
+      - 'smoke fails: read its log, fix, rerun the smoke with --suffix'
   owner:
     agent: a343a5cfc6138ef99
     state: working
