@@ -59158,7 +59158,7 @@ entries:
       - 'they still fail after the fix: the fine-tunes are listed apart as now'
   owner:
     agent: ac43c4e7435c4a1d2
-    state: working
+    state: closed
     since: '2026-11-30T18:02:33+00:00'
     state_at: '2026-11-30T18:49:17.549000+00:00'
     context: 265658
@@ -66921,36 +66921,37 @@ entries:
     '11': the local sweep driver pre_zng3hpo_A7 (tools/detach.py label pre_zng3hpo_A7, its DONE event when all 8 trials end;
       sweeps_local/pre_zng3hpo_A7)
   handoff:
-    state: '2026-11-30 ~18:30 CET. Step 12 extension done (Joaquin''s ''compared to the other ones'' and ''why p=0 does better''):
-      learned_power read 38bd2559c (data/learned_power.json, learned_power_diag.json), figures learned_power_{widths,fitted_over_fixed,massive_line,one_in_one_out,several_lines,all_gluon},
-      captions scratchpad cap_lp_*.txt (check_caption OK); answer in the 18:25 finding; handed to the main session. Step 8:
-      A2 t tbar loop read done (ab0a0ba14, verdict figs redrawn): no loops axis change; step 8 still waits on smoke_cat_a2_r2
-      FA-ccin2p3-0b070ec4 (and step 10 its chain). Step 13: figure catft_curves_step13 redrawn with every point (symlog above
-      the lowest, tools/kit_curves.curve_panel, commit ''kit_curves.curve_panel: every point shown''); the question to Joaquin
-      about the changed phase-space fine-tuned verdict goes via the main session; old read stands until he answers. Step 11:
-      revision 11e PASSED (reviewer a7ff3b5b40cdb1403, 2026-11-30 ~18:00); D395 smoke: trial FA-ccin2p3-eed824b7 COMPLETED
-      (sweeps_local/pre_zng3hpo_A7_smoke50, CC runs/pre_zng3hpo_A7_smoke50/trial_1860 with sigma_stage; note trial dirs are
-      named by hp index, not trial order); zero-shot smoke FA-ccin2p3-ddb25ae4 (ZNG_OUT runs/kit/zng_joint_pre_zng3hpo_A7_smoke50_n1000)
-      and fine-tune smoke FA-ccin2p3-5921a5f3 (launch.py smoke_zngft3hpo_A7) running, step 11 waits on both. Next on their
-      pass: benchmark.py collect (row ''joint pre_zng3hpo_A7_smoke50_n1000|4''), then the A7 search: plan target, site pick,
-      python3 tools/detach.py --entry preproc_settle -- python3 sweep/drive.py --config sweep/sweep_config_pre_zng3hpo_A7.yaml
-      --item preproc_settle --disk-gb 0.1; then zero-shot + zngft3 fine-tunes (D_ft 1e3/1e4, lr 0.1 x best trial lr, KIT_PARENT
-      the best trial dir) via new launch.py entries.'
-    decisions: 'Joaquin''s: D662 and his 2026-11-30 step-12 follow-up (other targets, why p=0). Mine: couplings q ln(4 pi
-      alpha_s) taken off Suprio''s fixed and fitted targets in the read (A2''s definition, target_hists''); fitted/fixed ratios
-      moved slightly (several lines training 1.120 -> 1.122); the fit''s theta kept (it was fitted without them, the diag
-      reads the fit''s own objective). The widths figure redrawn as one panel per category with every target (old two-panel
-      layout replaced; fitted over fixed is its own figure). Category figures pick the median process among those with a Maitre
-      term (so every target shows). kit_curves.curve_panel shows every point on a symlog axis of loss above its lowest (fixes
-      the clipping for every later figure; kit_curves_nll not redrawn). Smokes on CC interactive as site pick allotted.'
-    ruled_out: 'the power itself as the main cause of the fitted target''s extra width on several-line processes: 383 of 512
-      training ones have no gluon (no power at all; the gap is the gluon-less chains'' s_hat/s_ab his eq. drops)'
-    running: FA-ccin2p3-0b070ec4 (smoke_cat_a2_r2), FA-ccin2p3-db6a0f8a (cat_a7 parent), FA-ccin2p3-ddb25ae4 (zero-shot smoke),
-      FA-ccin2p3-5921a5f3 (fine-tune smoke)
-    files: analysis/preproc_settle/{learned_power.py,learned_power_plot.py,launch.py,read.py}, tools/kit_curves.py, sweep/sweep_config_pre_zng3hpo_A7{,_smoke50}.yaml,
-      analysis/preproc_settle/data/{learned_power.json,learned_power_diag.json,ttloop_runs.json,ttloop_zoom.json,read.json,kit_curves_pre*.json},
-      figs/learned_power_*, figs/catft_curves_step13, figs/verdict_loops_tt
-    written: '2026-11-30T17:21:14+00:00'
+    state: '2026-11-30 ~20:30 CET. Coordinator''s two asks for Joaquin (ahead of all else): (1) Step 12 power isolated: new
+      arm learned_kept in analysis/preproc_settle/learned_power.py (ed35a3d94: fitted power, gluon-less chains kept at s_hat/s_ab
+      = lnR(A0,X0,XF,theta); differs from ''suprio'' (fixed power, merged antenna) only in the power; ratio_kept_ci bootstrap).
+      32 one-CPU CC parts SUBMITTED (site --timeout 1800 run --job --item preproc_settle ccin2p3 FA -- "python analysis/preproc_settle/learned_power.py
+      collect --theta <TH> --part i/32", i=0..31; TH = theta+objective_p0+objective_fit of data/learned_power.json, saved
+      in scratchpad lp_theta.txt). Next: re-call each command to read its output into files, learned_power.py read <files>,
+      then learned_power_plot.py: add ''learned_kept'' to NAMES/OTHERS/col with the label ''R as in eq. 3, fitted power, gluon-less
+      chains kept'' (D663 names for the rest), redraw learned_power_widths and learned_power_fitted_over_fixed (add kept/fixed
+      rows), print per category median hw(learned_kept)/hw(suprio) = the power alone; captions through tools/check_caption.py.
+      (2) Step 13 curve test like-for-like: the 20 CC KIT catalog fine-tunes (runs/kit/kit_A_ft_ee_uug{,g}_me2_n100000_t1831_pre_catft_*)
+      have track_train_eval true: result.json holds val_curve (val_loss_no_reg, EMA weights) and train_eval_loss_no_reg_curve
+      (2000 fixed training events, same EMA weights, no reg) at the same 50 steps (validate_every 36); so option 1 applies.
+      To do: a kit_curves command reading these two curves per run on CC (site_python, as runs_read), quality on them WITHOUT
+      dropping the first point (the drop existed only for the interval median), redraw catft_curves_step13 (same four runs)
+      with y ''loss (Gaussian negative log-likelihood, nats)'', no shift, symlog showing every point, and answer whether the
+      18 still fail. The old figure compared an interval median of per-batch live-weight training loss WITH the L2 term against
+      EMA validation without it. Repo review: item 1 fixed (zero_shot_parent --build once 080fdf874; short_wall/launch hours
+      ddb95152f), reviewer ac29dd453c2ae8193 passed, watermark ddb95152f. Step 11: A7 search pre_zng3hpo_A7 running via detached
+      sweep/drive.py (wave 1 FA-ccin2p3-3c052587/021a5f04/7c2fc19a); step 10: cat_a2 FA-ccin2p3-a8d87e54 submitted.'
+    decisions: 'Joaquin''s: D662/D663 (names), D648 (search budget). Mine: learned_kept keeps gluon-less chains at p=0 (the
+      merged antenna''s term) so only the gluon chains'' power differs (coordinator''s definition); like-for-like curve source
+      = result.json eval curves (both EMA, no reg, fixed samples) rather than end-of-interval batch loss; Jean Zay left out
+      of the A7 search (Zenodo pools not known staged there, JZ down at launch); open budget question of 15:38 superseded
+      by the 16:50 review (A7 alone).'
+    ruled_out: per-batch training loss as the like-for-like curve (it includes the L2 term and live weights; validation is
+      EMA, no reg)
+    running: 32 learned_power CPU parts on CC (ccj keyed by command); pre_zng3hpo_A7 search driver (local, detached); FA-ccin2p3-a8d87e54
+      (cat_a2); FA-ccin2p3-db6a0f8a (cat_a7)
+    files: analysis/preproc_settle/learned_power.py, learned_power_plot.py, data/learned_power.json, tools/kit_curves.py,
+      data/kit_curves_pre_a7_read.json, figs/catft_curves_step13, tools/zero_shot_parent.py, tools/rebuild_run.py, tools/short_wall.py
+    written: '2026-11-30T18:53:24+00:00'
   targets:
   - batch: smokes
     wall_h: 1.0
