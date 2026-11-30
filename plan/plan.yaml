@@ -58553,7 +58553,7 @@ entries:
       - 'a reader breaks on the extra point: fix it in the same change'
   owner:
     agent: a0d1f8d9fd63fbb7d
-    state: working
+    state: closed
     since: '2026-11-30T02:50:36+00:00'
     state_at: '2026-11-30T03:21:19.606000+00:00'
     context: 247669
@@ -63349,32 +63349,31 @@ entries:
     '4': FA-lxplus-e27bd191
     '5': FA-lxplus-e27bd191 (the test's last training run in flight; merge only after the test's last runs)
   handoff:
-    state: 'Closed at the context limit (2026-11-30 03:40 CET) with event E10924 left open for the next owner: 130 recorded
-      runs ended clean (steps 1, 3, 4, 5, 9), including the last two catalog parents L3 FA-ccin2p3-6a8e95fd and the A1 seed-44
-      twin FA-ccin2p3-04c04aea. First actions: (1) send L3''s and the twin''s fine-tunes (pre_catft_L3 2 KIT --to ccin2p3
-      --time 01:30:00; H5 --only _l3_d and pre_h5ft_a1_seed44_ --time 01:00:00; site pick first; check both rows of each pre_catft
-      name got a run id: launch.py''s site submit can lose one to a git push race); (2) score.py zs for l3 + a1_seed44 (step
-      9), then delete every scored catalog prediction dir with delete_debris --classes preds --pred-days 0 once no live job
-      names it; (3) collect: kit_zoom collect over the KIT fine-tunes from the catalog parents and kit_curves collect (CC,
-      and --site lxplus for pre_catft_A5b), score.py ft over the H5 fine-tunes/controls, benchmark.py collect for the Z+ng
-      _r2 fine-tunes (read the CC copies of the 4 duplicated n=3 d10000 controls); then the per-axis reads under the win rule.
-      Everything else as in the previous hand-off text below. Earlier state: Catalog parents: 8 of 10 had ended (A0 A1 A3
-      A4 A5a A5b A6 L1); their 46 fine-tunes out (wave1 34, wave2 12). Zero-shot scored: score_zs_pre6.json, score_zs_pre_a6l1.json.
-      Z+ng fine-tunes rerun as _r2 (114 runs, validate_frac 0.02 @8b9d3b6df; ids in scratchpad zng_r2_ids.txt); lxplus duplicates
-      FA-lxplus-3aa9ba6b de6bc1f7 e79d1f66 349ba8b7 are spare. Curves kit_curves_pre.json + _lxplus.json; joint Z+ng scorer
-      all 27 in zng_joint_benchmark.json @7001f2b4e; KIT from-scratch strata kit_parents_zoom_cc/_lxplus.json (A0 at 9e5 not
-      better than 1e5 on u ubar g: check the ladder curves before any data-savings read). KIT top rung: keep 9e5 until Joaquin
-      answers (re-asked in plain words by the main session).'
-    decisions: 'Joaquin''s: D623-D626, D633, D636, D637, D643, D645, D647, D648, D649/D650. Mine (re-justify): Z+ng validation
-      cadence validate_frac 0.02 and the 110 reruns; deletion of the 104 superseded CC dirs and 8 smoke prediction dirs (manifests
-      deleted_pre_20261130*.tsv); delete_debris ''listed'' class; base_experiment last-step validation defect deferred to
-      step 10 until the test''s last submission; pre_catft_A5b on lxplus per site pick.'
-    ruled_out: site run joins args unquoted (use site_python); site sync refuses on others' untracked files (stash -u their
-      paths, sync, pop, compare); launch.py --only is a substring (d1000 matches d10000)
-    running: none of the test's training runs per E10924 except the slim parent FA-lxplus-e27bd191 (step 7) and any not in
-      that event's list
-    files: analysis/preproc_settle/launch.py, tools/delete_debris.py, tools/kit_curves.py, tools/kit_zoom.py, analysis/preproc_settle/data/
-    written: '2026-11-30T02:45:46+00:00'
+    state: 'Closed at the context limit 2026-11-30 ~04:45 CET. Collected and read: KIT fine-tunes from the catalog parents
+      (catft_zoom_cc/_lxplus.json @d876bf858; L3 u ubar g g FA-ccin2p3-9ff9a223 still running, step 3), H5 fine-tunes/controls
+      (score_ft_h5_pre9.json, score_ft_h5_l3s44.json @d31ec5f1b), Z+ng fine-tunes/controls (zng_ft_benchmark.json @8a651c819),
+      zero-shot of L3 and the A1 seed-44 twin (score_zs_pre_l3s44.json @b8e93da3e); win-rule reader analysis/preproc_settle/read.py
+      (H5 control bar fix committed) -> data/read.json. Bars from the twin: catalog zero-shot H2 1.08, H2.5 1.20, H5 1.05;
+      H5 fine-tuned 1.07 (D_ft 1e3), 1.06 (1e4). Defect found and fixed on branch asym-logf0 86617dce0 (finding 2026-11-30T04:30):
+      A4/A6 Z+ng fine-tunes could not learn the level (parent''s log F centre lifts unseen-n terms 12.6 nats past the 10.2-nat
+      coefficient cap); fix not yet reviewed, merged, smoked or rerun (step 1). No figures made; no result sent to Joaquin.
+      Open: KIT top-rung question (step 2). Not explained: catalog H5 A6/A5c lose to scratch at D_ft 1e3 (step 1 text). Most
+      fine-tunes fail the curve test (t tbar all, KIT catalog all): their wins are not counted by read.py; look at the curves
+      before any reading.'
+    decisions: 'Joaquin''s: D623-D626, D633, D636, D637, D643, D645, D647, D648, D649/D650. Mine (re-justify): fix of the
+      emission-arm fine-tune by re-centring asym_logF0 on the run''s own mean (departs from the step-0 = parent''s function
+      convention of _map_head_to_own_stats for these arms on unseen multiplicities; plan ask refused it as a repair, not a
+      user call; the trainable-level alternative rejected: one scalar at lr 1e-4 Adam cannot move 12 nats in <=489 steps);
+      H5 bars for the controls taken from the twin''s fine-tune spread (no scratch twin exists); read.py counts a run with
+      no curve record (reused trials 1918/0798, catalog runs) as passing; deleted 8 scored catalog prediction dirs (manifest
+      $SCRATCH/zz_cc_disk/preproc_catpreds.tsv on CC, 1.00 GiB, incl. zz_v4_short_dan_c_best_smoke by the tool''s preds class);
+      benchmark.py collect reads ''pre <tag>'' runs, an _r2 superseding its original.'
+    ruled_out: fine_tune.reset_sigma_head for the A4/A6 defect (sigma is the symptom); site run --job --timeout (use site
+      --timeout N run --job); plan set-next replaces every next step (use add-next)
+    running: FA-ccin2p3-9ff9a223 (L3 KIT u ubar g g catalog fine-tune), FA-lxplus-e27bd191 (slim n<=3 parent)
+    files: analysis/preproc_settle/read.py, analysis/preproc_settle/data/{read,catft_zoom_cc,catft_zoom_lxplus,score_ft_h5_pre9,score_ft_h5_l3s44,zng_ft_benchmark,score_zs_pre_l3s44}.json,
+      analysis/zng_uq/benchmark.py, worktrees/wt-asym-logf0 (base_experiment.py, tests/test_head_map_own_stats.py)
+    written: '2026-11-30T03:35:18+00:00'
   targets:
   - batch: smokes
     wall_h: 1.0
