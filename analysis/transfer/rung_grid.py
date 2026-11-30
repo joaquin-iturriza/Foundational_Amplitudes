@@ -159,8 +159,9 @@ def clear_legends(ax, step=0.1, cap=3.0, report=True):
     from matplotlib.legend import Legend
     legs = [a for a in ax.artists if isinstance(a, Legend)] + ([ax.legend_] if ax.legend_ else [])
     rend, added = ax.figure.canvas.get_renderer(), 0.0
+    ax.figure.canvas.draw()   # once: only the y limits change below, and legends sit in axes coordinates
     while added < cap:
-        hit = [g for g in legs if ps.covered(ax, g)]
+        hit = [g for g in legs if ps.covered(ax, g, draw=False)]
         if not hit:
             return added
         lo, hi = ax.get_ylim()
@@ -173,7 +174,7 @@ def clear_legends(ax, step=0.1, cap=3.0, report=True):
         ax.set_ylim(lo, hi)
         added += step
     if report:
-        print(f"clear_legends: {ax._ps_label.get_text()}: legends still cover {sum(ps.covered(ax, g) for g in legs)} points")
+        print(f"clear_legends: {ax._ps_label.get_text()}: legends still cover {sum(ps.covered(ax, g, draw=False) for g in legs)} points")
     return added + 1.0   # still covered at the cap: ranks below any corner that clears
 
 

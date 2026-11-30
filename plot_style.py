@@ -713,11 +713,13 @@ def legend(ax, loc: str = "upper left", **kwargs):
     return _shrink_wide_legend(ax, leg, kwargs)
 
 
-def covered(ax, artist, per_segment: int = 20, lines: bool = True) -> int:
+def covered(ax, artist, per_segment: int = 20, lines: bool = True, draw: bool = True) -> int:
     """How many drawn points `artist` (a legend) covers: every marker, and each line sampled `per_segment` times
-    between its vertices (a line crossing a legend between two markers covers it too; `lines=False`: markers only)."""
+    between its vertices (a line crossing a legend between two markers covers it too; `lines=False`: markers only).
+    `draw=False` skips the figure redraw: right only when nothing but axis limits changed since the last one."""
     import numpy as np
-    ax.figure.canvas.draw()
+    if draw:
+        ax.figure.canvas.draw()
     bb = artist.get_window_extent(ax.figure.canvas.get_renderer())
     pts = [] if (P := _data_points(ax)) is None else [P]
     t = np.linspace(0, 1, per_segment)[:, None]
