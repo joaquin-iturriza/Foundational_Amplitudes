@@ -64514,6 +64514,35 @@ entries:
       docs/results.tex l.1355); 0.06 <- the same measured seed spread 0.12 halved for the median |log| scale (estimate, assumption
       stated in the outcome); wall 1.3 h <- tools/short_wall.py rates (1.45 s per het probe, measured step-20 re-reads); D646
       the b exclusion; D613/D614 the measures; D395 the smoke; D276 the sigma stage
+    fix_at: '2026-11-30T02:17:20+00:00'
+    fix: '(1) Only the asked axis moves / matched control (checks 1, 11): the control is said to be ''trial 1262''s setup
+      on Daniel''s data'', but the configs differ in more than the stated catalogue, steps, events and alphas_input. Diff
+      of runs/llmcmp_c_qperp/trial_0353/config.yaml (same sweep as trial_1860) against best_cov_v4_long_hpo8_cc_68224_trial_1262/config.yaml:
+      scheduler WSD (cooldown 0.125) vs CosineAnnealingLR, batch 24576 vs 16384, data.internal_mass_pdgs [23,6,25,24] vs [23,6,25]
+      (W as an internal mass), diagram_encoder bsm_labels False vs True, alphas_input on (scale 0.169, shift 1.994) vs absent,
+      plus each run''s own lr/Muon/EMA HPs. List every one in ''fixed'' as not matched, read trial_1860''s own config.yaml
+      (not fetched locally) to confirm, and say per axis which of them can move it: H6 (alpha_s 0.13) is directly confounded
+      by alphas_input (one model is given alpha_s as an input, the other is not), H3 by MT 173 vs 172.5; a MOVES on those
+      axes cannot be credited to the catalogue, so mark them as confounded in the outcome. (2) The no branch narrows Joaquin''s
+      question (checks 4, 6): he asked for each pretraining read ''zero-shot and after fine-tuning'' (D629, D613); ''LEVEL:
+      step 2 reads that axis after fine-tuning only'' drops a read he asked for, and the reads cost almost nothing. A LEVEL
+      between two pretrainings is also an answer (no zero-shot difference on that axis), not proof the measure is blind. Reword:
+      LEVEL -> step 2 still reads and reports that axis zero shot; its design states the zero-shot measure showed no separation
+      there in the existing pair, so that axis''s verdict rests on the fine-tuned reads. (3) The bar 0.06 has no source that
+      gives it (checks 3, 4): par:v4_vs_v3''s 0.08-0.12 is the seed spread of per-probe MSE ratios, and 0.06 is that halved
+      under an assumed sqrt(MSE) scaling. Measure the seed spread directly in the design''s own quantity: median over probes
+      of |log10| of the seed-43 over seed-42 per-probe median |log(pred/true)|, from the same short-run reads analysis/catalog_v4/compare_v3.py
+      @2327492d reads (it already loads per-event residuals d; median |d| per probe), a CPU job, no GPU; use that number (the
+      larger of the two catalogues) as the bar and cite it in sources. (4) Disk (check 14): state it. Read now: trial 1262''s
+      reads of these axes in SCRATCH/zz_v4_long_best_cov_v4_long_hpo8_cc_68224_trial_1262 take 730 MB; CC /sps/lpnhe has 10.9
+      GiB free (98% used, df 2026-11-30); one job of the same reads fits, write that in the design. Passed: eval-only, ~1.3
+      GPU-h plus a D395 smoke, the smallest read that answers the FIX (c) of the earlier step-2 design; check 2 confirmed
+      in analysis/catalog_case/data/existing_cross.json (seen by ours only 0.54 vs 0.13, 28 of 34 lower; seen by Daniel''s
+      only 0.0047 vs 2.28; seen by neither 4.23 vs 3.86); HETEROSC and sigma stage both; same pools, split, scorer, event
+      counts as the control; b exclusion per D646; architecture the same in both configs so the 1.45 s/probe rate applies,
+      the smoke confirms the readout. Prior searched: trial_1860, dan_c_best, dan_on_v4, Daniel-pretrained, dancat_het, heldout_zero_shot,
+      llmcmp, zero-shot with Daniel in docs/results.tex and plan/plan.yaml, D629/D633/D646 in site decisions: no read of a
+      Daniel-pretrained model on catalog_v4''s axes found.'
   step_why:
     2:
       feeds: 'the D629 answer: is catalog_v4 clearly better on the foundation-model extrapolations'
