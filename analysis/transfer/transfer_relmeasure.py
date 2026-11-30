@@ -409,15 +409,24 @@ ps.process_label(ax, LAB["ee_ddbar"])
 ps.legend_cell(cell, ax)
 ps.save(fig, os.path.join(FIG, "relm_star_ddbar"))
 
-fig, axs = ps.figure(ncols=2, nrows=2)
-for ax, p in zip(axs.flat, NEW):
+def draw_new(ax, p):
     ax.plot(*curve(lambda k: m("new", p, "scratch", k)), "o-", color="k", label="from scratch")
     ax.plot(*curve(lambda k: m("new", p, "step1", k)), "o-", color=ps.C.blue, label="ladder step 1")
     ax.plot(*curve(lambda k: m("new", p, "uu64", k)), "s--", color=ps.C.vermillion, label=r"$e^+e^-\to u\bar u$, 64k steps")
     logaxes(ax, YLAB)
     ps.process_label(ax, LAB[p])
     ps.legend(ax, "lower left")
+
+
+fig, axs = ps.figure(ncols=2, nrows=2)
+for ax, p in zip(axs.flat, NEW):
+    draw_new(ax, p)
 ps.save(fig, os.path.join(FIG, "relm_new"))
+for i in range(0, len(NEW), 2):   # each row its own 1x2 figure, for slides (as relm_gain)
+    fig, axes = ps.figure(ncols=2)
+    for ax, p in zip(axes, NEW[i:i + 2]):
+        draw_new(ax, p)
+    ps.save(fig, os.path.join(FIG, f"relm_new_row{i // 2 + 1}"))
 
 # the claims of docs/results.tex (tools/verify_claims.py reads the last {...} line): per read, its verdict, its geometric-mean
 # gain and its range over cells; the ladder's inconclusive count
