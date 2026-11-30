@@ -14,6 +14,9 @@ A dataset name is `kit_<file>__<target>[__hard]`, e.g. `kit_ee_tt__virt_finite`,
   val    the last n_val events of bulk_train (bulk-only early stopping); with `__hard` plus the last 10% of every
          hard_train stratum, so protocol B's checkpoint sees the hard fit it tests
   test   the first n_test events of bulk_test
+With `__valtest` (a training size taking all of bulk_train: the data ladder's 1e6 rung, preproc_settle) val is the last
+n_val events of bulk_test instead, train the first n_train of bulk_train and test the first n_test of bulk_test, with
+n_test + n_val <= bulk_test (check_disjoint).
 Rows are FA's pool rows, float64: the 4-momenta reordered to the catalog's (e-, e+, finals), the PDG ids, the target.
 A target with n_loops > 0 is stored alpha_s-stripped as the catalog's one-loop pools are (mg5_pipeline_final
 .order_vector): value / (alpha_s / 2 pi)^n_loops, so its order vector is [n_loops, 0, alpha_s power - n_loops, alpha
@@ -29,6 +32,7 @@ import numpy as np
 
 PREFIX = "kit_"
 HARD = "hard"
+VALTEST = "valtest"
 HARD_VAL_FRAC = 0.1
 SPLITS = ("bulk_train", "bulk_test", "hard_train", "hard_test")
 # the catalog sidecar (data/diagrams/<name>.diagrams.json) each KIT (file, target) reads its diagrams and its
@@ -55,12 +59,12 @@ def is_kit(name):
 
 
 def parse(name):
-    """(file stem, target, variant) of a dataset name; variant is None or 'hard'."""
-    assert is_kit(name), f"{name}: not a KIT dataset name (kit_<file>__<target>[__hard])"
+    """(file stem, target, variant) of a dataset name; variant is None, 'hard' or 'valtest'."""
+    assert is_kit(name), f"{name}: not a KIT dataset name (kit_<file>__<target>[__hard|__valtest])"
     parts = str(name)[len(PREFIX):].split("__")
-    if len(parts) == 3 and parts[2] == HARD:
-        return parts[0], parts[1], HARD
-    assert len(parts) == 2, f"{name}: kit_<file>__<target>[__hard]"
+    if len(parts) == 3 and parts[2] in (HARD, VALTEST):
+        return parts[0], parts[1], parts[2]
+    assert len(parts) == 2, f"{name}: kit_<file>__<target>[__hard|__valtest]"
     return parts[0], parts[1], None
 
 
@@ -176,7 +180,8 @@ def recipe(name, sqrts_min, sqrts_max, n_events, role, seed):
         "kit_variant": variant,
         "kit_strip": "alpha_s/2pi per loop",
         "kit_layout": 1,
-    } | ({"kit_hard_val_frac": HARD_VAL_FRAC} if variant == HARD else {})
+    } | ({"kit_hard_val_frac": HARD_VAL_FRAC} if variant == HARD else {}) \
+      | ({"kit_val_split": "bulk_test"} if variant == VALTEST else {})
 
 
 def group_rows(g, target, meta):
@@ -217,6 +222,11 @@ def role_rows(name, role, n_events):
                 rows = np.concatenate([rows] + [group_rows(_hard_part(f[f"hard_train/{st}"], target, "train"),
                                                            target, meta) for st in sorted(f["hard_train"])], axis=0)
             return rows
+        if role == "val" and variant == VALTEST:
+            g = f["bulk_test/bulk"]
+            M = g["momenta"].shape[0]
+            assert n <= M, f"{name}: {n} val events asked, bulk_test holds {M}"
+            return group_rows({k: g[k][M - n:] for k in ("momenta", target)}, target, meta)
         if role == "val":
             assert n <= N, f"{name}: {n} val events asked, bulk_train holds {N}"
             rows = group_rows({k: bulk[k][N - n:] for k in ("momenta", target)}, target, meta)
@@ -230,13 +240,20 @@ def role_rows(name, role, n_events):
         return group_rows({k: g[k][:n] for k in ("momenta", target)}, target, meta)
 
 
-def check_disjoint(name, n_train, n_val):
-    """train (the first n_train of bulk_train) and val (its last n_val) share no event: refused otherwise (called by
+def check_disjoint(name, n_train, n_val, n_test=None):
+    """train (the first n_train of bulk_train) and val (its last n_val; with `__valtest` the last n_val of bulk_test,
+    against test's first n_test) share no event: refused otherwise (called by
     mg5_pipeline_final.register_recipe_processes for every KIT spec)."""
     import h5py
-    stem, _, _ = parse(name)
+    stem, _, variant = parse(name)
     with h5py.File(h5_path(stem), "r") as f:
         N = f["bulk_train/bulk/momenta"].shape[0]
+        M = f["bulk_test/bulk/momenta"].shape[0]
+    if variant == VALTEST:
+        assert n_train <= N, f"{name}: n_train {n_train} > bulk_train {N}"
+        assert n_test is not None and n_test + n_val <= M, \
+            f"{name}: n_test {n_test} + n_val {n_val} > bulk_test {M}: test and val overlap"
+        return
     assert n_train + n_val <= N, f"{name}: n_train {n_train} + n_val {n_val} > bulk_train {N}: train and val overlap"
 
 

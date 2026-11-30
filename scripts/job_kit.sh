@@ -38,10 +38,17 @@ case "$MODE" in A|A_ft|B|B_bulk) ;; *) echo "mode A, A_ft, B or B_bulk"; exit 2 
 PARENT="${KIT_PARENT:-runs/catalog_v4_long/best_cov_v4_long_hpo8_cc_68224_trial_1262}"
 # KIT_NVAL / KIT_NTEST / KIT_NO_SCORE=1 only for a CPU dry run of the setup on a login node
 NVAL="${KIT_NVAL:-100000}"; NTEST="${KIT_NTEST:-200000}"
+# KIT_VALTEST=1 (mode A; a training size taking all of bulk_train, preproc_settle's 1e6 rung): validation is the last
+# 1e5 of bulk_test (dataset <dataset>__valtest, tools/kit_hardps.py), test its first 1e5
+if [ "${KIT_VALTEST:-}" = 1 ]; then
+    [ "$MODE" = A ] || { echo "KIT_VALTEST=1 is mode A only"; exit 2; }
+    NTEST="${KIT_NTEST:-100000}"
+fi
 TAG=; ARGS=(); for x in "$@"; do case "$x" in tag=*) TAG="_${x#tag=}";; seed=*) TAG="${TAG}_seed${x#seed=}"; ARGS+=("$x");; *) ARGS+=("$x");; esac; done
 STEM="${DS#kit_}"; FILE="${STEM%%__*}"; TGT="${STEM#*__}"
 OUT="$PROJECT_DIR/runs/kit/kit_${MODE}_${FILE}_${TGT}_n${N}_t${T}${TAG}"
 NAME="$DS"; [ "$MODE" = B ] && NAME="${DS}__hard"
+[ "${KIT_VALTEST:-}" = 1 ] && NAME="${DS}__valtest"
 case "$FILE" in *ttg*) SQ="[1000, 1000]" ;; *tt*) SQ="[346, 50000]" ;; *) SQ="[1000, 1000]" ;; esac
 # the recipe lives beside the run dir, not in it: run.py refuses an existing run dir (a fresh start, never a warm one)
 mkdir -p "$PROJECT_DIR/runs/kit/recipes"

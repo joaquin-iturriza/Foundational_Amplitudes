@@ -304,7 +304,8 @@ def register_recipe_processes(specs, default_sampling=None):
             register_kit(base)
             if s.get("n_train") is not None and s.get("n_val") is not None:
                 from tools import kit_hardps
-                kit_hardps.check_disjoint(base, int(s["n_train"]), int(s["n_val"]))
+                kit_hardps.check_disjoint(base, int(s["n_train"]), int(s["n_val"]),
+                                          None if s.get("n_test") is None else int(s["n_test"]))
         if is_synthetic(base):
             register_synthetic(base)
         physics = s.get("physics")

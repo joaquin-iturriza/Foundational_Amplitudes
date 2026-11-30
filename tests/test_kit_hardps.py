@@ -181,7 +181,19 @@ def section1_pools(d):
         assert "overlap" in str(e), e
     trs, vas = {r.tobytes() for r in tr}, {r.tobytes() for r in va}
     assert not trs & vas, "val shares events with train"
-    print("section 1: pools (roles, hard variant, val disjoint, beams, alpha_s stripping, order vectors) OK")
+    # __valtest (all of bulk_train trains): val is bulk_test's last n_val, test its first n_test, never overlapping
+    vt = np.load(datagen.ensure_dataset("kit_ee_uug__me2__valtest", 1000, 1000, 600, role="train", seed=42))
+    vv = np.load(datagen.ensure_dataset("kit_ee_uug__me2__valtest", 1000, 1000, 50, role="val", seed=42))
+    te_all = np.load(datagen.ensure_dataset("kit_ee_uug__me2", 1000, 1000, 200, role="test", seed=42))
+    assert vt.shape[0] == 600 and np.array_equal(vt[:500], tr), "valtest train is not bulk_train's first n"
+    assert np.array_equal(vv, te_all[150:]), "valtest val is not bulk_test's last n_val"
+    mg.register_recipe_processes([{"name": "kit_ee_uug__me2__valtest", "n_train": 600, "n_val": 50, "n_test": 150}])
+    try:
+        mg.register_recipe_processes([{"name": "kit_ee_uug__me2__valtest", "n_train": 600, "n_val": 50, "n_test": 160}])
+        raise AssertionError("an overlapping test/val layout was accepted")
+    except AssertionError as e:
+        assert "overlap" in str(e), e
+    print("section 1: pools (roles, hard and valtest variants, val disjoint, beams, alpha_s stripping, order vectors) OK")
 
 
 def _cfg(out, recipe, dtype):

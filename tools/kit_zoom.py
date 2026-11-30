@@ -78,6 +78,7 @@ import numpy as np, h5py
 sys.path.insert(0, ".")
 from tools import kit_hardps as kh
 RUNS, FAMS, BULKV, SQRTS_MAX = json.loads(sys.argv[1]), json.loads(sys.argv[2]), json.loads(sys.argv[3]), float(sys.argv[4])
+NB = int(sys.argv[5]) or None if len(sys.argv) > 5 else None   # the bulk read on bulk_test[:NB] (None: all)
 PD, NMIN = 5, 20
 def dot(a, b):
     return a[..., 0] * b[..., 0] - (a[..., 1:] * b[..., 1:]).sum(-1)
@@ -132,7 +133,7 @@ def binned(v, t, preds, lo=None):
 out = {}
 for proc, arms in RUNS.items():
     stem, tk = (proc[:-4], "log10_me2") if proc.endswith("_me2") else ("ee_tt", "log10_abs_" + proc[len("ee_tt_"):])
-    o = out[proc] = {"missing": [], "check": {}, "fams": {}, "bulk_bins": {}, "cuts": {}}
+    o = out[proc] = {"missing": [], "check": {}, "fams": {}, "bulk_bins": {}, "cuts": {}, "bulk_first": NB}
     H = {}
     for a, dirs in arms.items():
         H[a] = []
@@ -146,8 +147,8 @@ for proc, arms in RUNS.items():
             del H[a]
     with h5py.File(kh.h5_path(stem), "r") as T:
         g = T["bulk_test"]["bulk"]
-        V, t = variables(stem, g["momenta"][:]), g[tk][:]
-        preds = {a: [P["bulk_test"]["bulk"][tk][:] for P in Ps] for a, Ps in H.items()}
+        V, t = variables(stem, g["momenta"][:NB]), g[tk][:NB]
+        preds = {a: [P["bulk_test"]["bulk"][tk][:NB] for P in Ps] for a, Ps in H.items()}
         keep = np.ones(len(t), bool)
         for v, ex in BULKV[stem].items():
             b = o["bulk_bins"][v] = binned(V[v], t, preds)
@@ -217,10 +218,10 @@ SPREAD_RUNS = {"ee_uug_me2": {**{f"d539u {a}": ["runs/" + r for r in v] for a, v
 SPREAD_OUT = os.path.join(DATA, "kit_zoom_spread.json")
 
 
-def collect(runs=None, out=OUT, marker="KITZOOM", site="ccin2p3"):
+def collect(runs=None, out=OUT, marker="KITZOOM", site="ccin2p3", bulk_first=0):
     from analysis.common.readers import site_python
     import shlex
-    args = [shlex.quote(json.dumps(x)) for x in (runs or RUNS, FAMS, BULKV)] + [str(SQRTS_MAX)]
+    args = [shlex.quote(json.dumps(x)) for x in (runs or RUNS, FAMS, BULKV)] + [str(SQRTS_MAX), str(int(bulk_first))]
     d = site_python(SITE, args, marker, site=site, timeout=3000)
     json.dump(d, open(out, "w"))
     print(f"-> {out}")
@@ -560,6 +561,8 @@ def main():   # dup-ok: argparse collect/plot boilerplate, every kit tool has it
     c.add_argument("--runs", help="a JSON file {process: {arm: [run dir, ...]}} in place of RUNS (e.g. preproc_settle's)")
     c.add_argument("--out", default=OUT)
     c.add_argument("--site", default="ccin2p3", help="where the runs are (lxplus-trained runs read there)")
+    c.add_argument("--bulk-first", type=int, default=0, help="read the bulk on the first N bulk_test events only (a "
+                   "run set with __valtest runs, whose validation is bulk_test's last 1e5: N = 100000); 0 all")
     sub.add_parser("stability")
     sub.add_parser("summary")
     sub.add_parser("spread")
@@ -567,7 +570,7 @@ def main():   # dup-ok: argparse collect/plot boilerplate, every kit tool has it
     a = ap.parse_args()
     if a.cmd == "collect":
         assert not a.runs or a.out != OUT, "collect --runs needs its own --out (kit_zoom.json is RUNS' read)"
-        return collect(json.load(open(a.runs)) if a.runs else None, a.out, site=a.site)
+        return collect(json.load(open(a.runs)) if a.runs else None, a.out, site=a.site, bulk_first=a.bulk_first)
     {"stability": stability, "summary": summary, "spread": spread}.get(a.cmd, lambda: plot(a.figs))()
 
 

@@ -113,15 +113,15 @@ VOB_A6 = VOB + ["++data.target_physics_iden=false", "++data.target_propagators=f
 
 def runs():
     R = []
-    # --- KIT from scratch at 1e5 and the data ladder 1e4, 9e5 (CC), base the process's emis_matched config; the top
-    # rung is all of bulk_train but the 1e5 validation events (bulk_train holds 1e6: kit_hardps.check_disjoint)
+    # --- KIT from scratch at 1e5 and the data ladder 1e4, 1e6 (CC), base the process's emis_matched config; the top
+    # rung trains on all of bulk_train (1e6) and validates on the last 1e5 of bulk_test (KIT_VALTEST, revision 11a)
     for p in ("uug", "uugg"):
-        for n in (10000, 100000, 900000):
+        for n in (10000, 100000, 1000000):
             for a in KIT_ARMS:
                 if n == 100000 and a in KIT_REUSED:
                     continue
                 R.append(kit_run("pre_%s_n%d" % (a, n), "ccin2p3", "kit_ee_%s__me2" % p, n, 1831, "A", ARM[a], KIT_LR,
-                                 0.45, "parents", env={"KIT_PARENT": KIT_BASE[p]}))
+                                 0.45, "parents", env={"KIT_PARENT": KIT_BASE[p], **({"KIT_VALTEST": "1"} if n == 1000000 else {})}))
     # --- t tbar tree parents (CC), base the u ubar g emis_matched config
     for a in TT_ARMS:
         R.append(kit_run("pre_tt_" + a, "ccin2p3", "kit_ee_tt__born", 100000, 1831, "A", ARM[a], KIT_LR, 0.45, "parents",
