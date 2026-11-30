@@ -63396,8 +63396,6 @@ entries:
     '10': 'FA-lxplus-e27bd191 (the test''s last training run in flight): the fix changes every curve''s length, and run_trial.py
       (val_curve x validate_every) and kit_curves (cadence steps) read curves by index, so it merges only after the test''s
       last runs; its design adds a per-entry step record'
-    '11': a read-only investigation helper of the owner (Explore agent, launched 2026-11-30T04:20) on the A4/A6 fine-tune
-      mu defect
   handoff:
     state: 'Closed at the context limit (2026-11-30 03:40 CET) with event E10924 left open for the next owner: 130 recorded
       runs ended clean (steps 1, 3, 4, 5, 9), including the last two catalog parents L3 FA-ccin2p3-6a8e95fd and the A1 seed-44
