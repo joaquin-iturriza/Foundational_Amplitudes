@@ -63393,6 +63393,7 @@ entries:
       (val_curve x validate_every) and kit_curves (cadence steps) read curves by index, so it merges only after the test''s
       last runs; its design adds a per-entry step record'
     '5': the test's last runs (the A4/A6 reruns of step 1 and the slim fine-tunes of step 4)
+    '4': FA-ccin2p3-5665e8e5 FA-ccin2p3-d3a74b0b FA-ccin2p3-a099e17a
   handoff:
     state: 'Closed at the context limit 2026-11-30 ~04:45 CET. Collected and read: KIT fine-tunes from the catalog parents
       (catft_zoom_cc/_lxplus.json @d876bf858; L3 u ubar g g FA-ccin2p3-9ff9a223 still running, step 3), H5 fine-tunes/controls
