@@ -64,18 +64,54 @@ def test_antenna():
     assert AmplitudeExperiment._antenna_log(off, "z", _momenta(1, rng)) == 0.0
 
 
-def test_refused_structures():
-    """Outside one massless q qbar line plus gluons (beams, or outgoing from colourless beams) his R is not defined: refused."""
+def _fake(pdg):
+    return SimpleNamespace(cfg=OmegaConf.create({"data": {"target_physics_antenna": True}}), _slot_pdgs_by_name={"x": pdg})
+
+
+def _s(p, i, j):
+    return 2.0 * abs(MET @ (p[i] * p[j]))
+
+
+def _sh(p):
+    q = p[0] + p[1]
+    return MET @ (q * q)
+
+
+def test_extension():
+    """Every other colour structure (step 8): hand-written leading-colour antennae on random momenta."""
     rng = np.random.default_rng(1)
-    for pdg in ([2, -2, 1, -1, 21], [11, -11, 22, 22], [21, 21, 21, 21, 21], [11, -11, 6, -6, 21], [1, -1, 23], [2, 21, 2, 23],
-                [11, -11, 2, -1, 21], [11, -11, 2, -2]):
-        fake = SimpleNamespace(cfg=OmegaConf.create({"data": {"target_physics_antenna": True}}),
-                               _slot_pdgs_by_name={"x": pdg})
-        try:
-            AmplitudeExperiment._antenna_log(fake, "x", _momenta(len(pdg) - 3, rng))
-        except AssertionError:
-            continue
-        raise AssertionError(f"{pdg} was not refused")
+    chain = lambda p, c: 1.0 / np.prod([_s(p, a, b) for a, b in zip(c[:-1], c[1:])])
+    # colourless: R = 1, no N_c power
+    p = _momenta(1, rng)
+    assert np.all(AmplitudeExperiment._antenna_log(_fake([11, -11, 24, -24]), "x", p) == 0.0)
+    # one-in-one-out line u g -> u Z (incoming u an antitriplet, outgoing u a triplet), and massive e+e- -> t tbar g
+    for pdg, (iq, iqb), gl in (([2, 21, 2, 23], (2, 0), [1]), ([11, -11, 6, -6, 21], (2, 3), [4]),
+                               ([11, -11, 6, -6], (2, 3), [])):
+        p = _momenta(len(pdg) - 3, rng)
+        want = [math.log(3.0 ** (1 + len(gl)) * _sh(e) ** (1 + len(gl)) * chain(e, [iq] + gl + [iqb])) for e in p]
+        assert np.allclose(AmplitudeExperiment._antenna_log(_fake(pdg), "x", p), want, rtol=1e-12, atol=1e-10), pdg
+    # all-gluon g g -> g g g: 4!/2 = 12 distinct cyclic orderings of the 5 gluons
+    p = _momenta(2, rng)
+    cyc = {min(o[i:] + o[:i] for o in (c, c[::-1]) for i in range(5)) for c in itertools.permutations(range(5))}
+    assert len(cyc) == 12
+    want = [math.log(3.0 ** 5 * _sh(e) ** 5 * sum(chain(e, list(c) + [c[0]]) for c in cyc)) for e in p]
+    assert np.allclose(AmplitudeExperiment._antenna_log(_fake([21] * 5), "x", p), want, rtol=1e-12, atol=1e-10)
+    # two lines u ubar -> d dbar g: triplets (beam ubar 1, outgoing d 2), antitriplets (beam u 0, outgoing dbar 3);
+    # both pairings, the gluon on either line
+    p = _momenta(2, rng)
+    want = []
+    for e in p:
+        r = 0.0
+        for pair in ((0, 3), (3, 0)):
+            r += chain(e, [1, 4, pair[0]]) * chain(e, [2, pair[1]]) + chain(e, [1, pair[0]]) * chain(e, [2, 4, pair[1]])
+        want.append(math.log(3.0 ** 3 * _sh(e) ** 3 * r))
+    assert np.allclose(AmplitudeExperiment._antenna_log(_fake([2, -2, 1, -1, 21]), "x", p), want, rtol=1e-12, atol=1e-10)
+    # unbalanced colour is refused
+    try:
+        AmplitudeExperiment._antenna_log(_fake([11, -11, 2, 2]), "x", _momenta(1, rng))
+    except AssertionError:
+        return
+    raise AssertionError("unbalanced colour was not refused")
 
 
 def test_physics_logF_is_his_target():
@@ -108,4 +144,4 @@ def test_physics_logF_is_his_target():
 
 
 if __name__ == "__main__":
-    test_antenna(); test_refused_structures(); test_physics_logF_is_his_target(); print("OK")
+    test_antenna(); test_extension(); test_physics_logF_is_his_target(); print("OK")
