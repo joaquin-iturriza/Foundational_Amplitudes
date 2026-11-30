@@ -26,7 +26,7 @@ AXES = sorted({a for v in PANELS.values() for a in v})
 
 
 def read():
-    from readers import site_python
+    from analysis.common.readers import site_python
     import score
     src = score.REMOTE_ZS.replace("for d in json.loads(sys.argv[2]):",
                                   "for d in [os.path.expandvars(x) for x in json.loads(sys.argv[2])]:")
