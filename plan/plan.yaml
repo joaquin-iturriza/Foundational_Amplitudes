@@ -58173,6 +58173,23 @@ entries:
       rerun-against-original bar S rather than 1.2x <- the measured rerun spread (docs/results.tex lowd_ft: 36 of 60 within
       1.2x, 90% quantile 0.41 decades), which is a seed-level draw; majority rule <- the passed design (D627 question ''a
       conclusive transfer result per probe, beyond the seed spread'')'
+    fix_at: '2026-11-30T02:09:20+00:00'
+    fix: 'The science passes; four fields the job rules need are missing, all quick to fill from data that already exists.
+      (1) Wall-time target and GPU-hours: the design gives no per-job time and no batch total. Read them from earlier runs
+      of the same script on lxplus: job_rerun_trial.sh runs for fine-tunes there took 10-35 min (FA-lxplus-611aa1ec 35, 8c739a3a
+      25, 6b02daa7 10, 53ebf389 32, est 1.0 GPU-h each). Map that to these trials'' step counts (T up to 8000 at batch 16384,
+      e.g. tp3_r1fte_ee_dd_ew_nlo_d7/trial_0090), state the --hdr=--time= with room, and state the total (about 9 x <=0.6
+      h, under the 30 GPU-h line). (2) Disk: not stated. A rerun dir is about 70 MB (runs/tp3_finfte_udbar_enu_d8/trial_0187_rerun),
+      plus its preds in SCRATCH/zz_delta, against EOS free space (2.2P on /eos/home-j, read 2026-11-30). State per job x 9
+      and the user quota. No cache is shared. (3) Settings that differ from each trial''s config.yaml (CLAUDE.md, inherited
+      settings): list the overrides job_rerun_trial.sh applies: run_dir=<trial>_rerun, warm_start_idx=null, training.is_dyhpo_run=false,
+      plot=true, training.result_path, the hydra.run.dir on node-local disk, and the conditional +fine_tune.map_head=false
+      and processes_file re-root. For each, say whether it fires for these 9 trials. Also say that the parent the config names
+      (model_run0_best.pt) exists on lxplus only as .pt.gz, and how the load resolves it, citing an earlier lxplus rerun with
+      a gz-only parent. (4) Loss: the trials'' config says loss: MSE, while HETEROSC is the decided default (D71). State the
+      reason to keep MSE: these reruns fill cells of the existing MSE-trained ladder against MSE-trained arms, so changing
+      the loss would move a second knob. Nothing else changes: question, measure, check, control, seeds, outcome rule and
+      sources are fine as recorded.'
   step_why:
     3:
       feeds: 'D627: the arm-over-step-1 read on those two arms'
@@ -63940,10 +63957,13 @@ entries:
   decisions:
   - D629
   next:
-    2: 'Design review (design-reviewer) of the recorded design once preproc_settle has its target and critical_batch its protocol,
-      then the batch: 4 cells x 8-trial DyHPO at 17056 steps, best on 2 more seeds, zero-shot reads on Daniel''s split and
-      our probes, fine-tunes at D_train 1e2/1e3/1e4 on four held-out targets x 3 seeds; ~326 GPU-h in all, ~187 of it this
-      entry''s own (the catalog_v4 cells are qn_embedding''s too), on Joaquin''s go (above 100 GPU-h)'
+    2: 'Design review of the comparison redesigned on D646 (Daniel''s published dc_ pools as generated: recipes/catalog_daniel_train.yaml
+      whole, massive b; every process with an external b or b~ out of every read; no regeneration), once step 3''s per-axis
+      zero-shot read is in (the measure''s check on our axes), preproc_settle has its target and critical_batch its protocol;
+      then the batch: 4 cells ({catalog_v4, Daniel''s published} x {quantum numbers, pIDs}) x 8-trial DyHPO at 17056 steps,
+      best on 2 more seeds, zero-shot reads on Daniel''s b-free held-out (81 of 139: 49 interpolation, 32 extrapolation) and
+      our b-free probes, fine-tunes at D_train 1e2/1e3/1e4 on four held-out targets x 3 seeds; ~326 GPU-h in all, ~187 its
+      own, on Joaquin''s go (above 100 GPU-h)'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -64339,9 +64359,7 @@ entries:
       if:
       - 'PASS and go: submit at site pick''s width, record the target'
       - 'FIX: revise once, else dead end'
-  step_waits:
-    '2': preproc_settle's adopted target and critical_batch's protocol (the design is re-recorded on them, then reviewed,
-      then the GPU ask)
+  step_waits: {}
   handoff:
     state: 'Step 1 (generation of Daniel''s 1491 processes in catalog_v4''s conventions, D640): code merged into trunk at
       d155891b1 (recipes/gen_catalog_daniel.py --v4/--v4-check/--kept/--rates, scripts/job_dancat_v4_gen.sh stages check|probe|parts|trees|diagrams,
@@ -64784,7 +64802,7 @@ entries:
   asks: []
   owner:
     agent: ab77eeca1b83d1ce4
-    state: stopped
+    state: closed
     since: '2026-11-30T01:26:01.637000+00:00'
     state_at: '2026-11-30T01:52:36.461000+00:00'
     context: 199610
@@ -65238,19 +65256,40 @@ entries:
       with the spread measured in the batch (effects 2.1-4.3x in the null-parent read, 3.25x step-1 median ratio at b b~ ->
       Z Z D=3162 against band 2.38); cost 12 GPU-h with a D395 smoke; test split as in step 1.'
   handoff:
-    state: 'Step 1 done, design PASSED 2026-11-29: every cell re-read (dsave 96/96, restart 21/21, Z+4g 22/24) with regions
-      on every target; the one-loop t t~ and b b~ Z Z pools (unshifted after training) matched by reread.py''s col/born,1,ln
-      s fit (abda23fa7; ln s coefficient 4.0 = 3 C_F, 5000/5000 events). Verdicts in median |ln| at D>=1000: lost on e+e-
-      -> t t~ one loop (4/4, ft/scr gmean 4.6) and b b~ -> Z Z tree (2 loss 1 within, 2.1); inconclusive on the other 4; kept
-      on none. Z+4g: fine-tune loses at both batches (G 0.82, 0.49), the parent without the two input settings gains at b2048
-      (G 1.96). Figures redrawn at 2d... (readout.py --figs), looked at, captions in the owner''s report. Not yet in docs/results.tex.
-      Step 2 waits on critical_batch (D623).'
-    decisions: 'Joaquin''s: D627, D636, D645, D623 (step 2 after the batch protocol). Mine (re-justify): as the previous hand-off;
-      plus the unshift fit regressors from tools/unshift_pools.py''s formula; kin panels on events matched in every arm (>99%).'
-    ruled_out: 'Lost edge as an MSE artefact: no.'
+    state: 'Figures: all 9 step-1 figures redrawn to the figure-style rules (readout.py @542020745, layout records 69b4461ff;
+      captions passed check_caption), held to go to Joaquin with step 2''s result (coordinator 2026-11-30). Step 2 (D623 met
+      by D649): design recorded @ae8efffc2 (analysis/ft_edge/step2_design.sh: five arms S, F, N@S fresh init through the fine-tune
+      path, F@S, S@F x 2 targets x seeds 42-44 at D=3162, 30 runs, ~12 GPU-h + smoke); reviewer a9da864a4074560ca gave FIX
+      2026-11-30T02:07 with 5 points (plan show ft_edge, designs): (1) cite par:nogain / ''What the start already holds on
+      ee -> Z gamma'' (results.tex ~16408-16507: ridge readout of the frozen trunk beats the fine-tune 1.81-6.69x in 6/8 rungs,
+      best checkpoint at 13-14%) and use it as the refit-head check; re-read the 16 null-parent runs runs/dsave_diag_hmap_ft_*
+      in median |ln| per region with reread.py (CPU) or say why not; (2) show CKA moves: the smoke reports CKA vs parent of
+      N@S at step 0 and of trial_0120 / trial_1678 best models vs their parents; (3) criterion (c) must use the curve rule''s
+      own quantity (separation = end val/train over the run''s smallest), (e)/(f) compare against arms holding the HPs (S@F
+      for lr/optimizer state, F@S vs N@S) or normalise by lr; (4) disk: CC /sps/lpnhe 12G free; estimate per-checkpoint size
+      now (parent best .pt.gz 6.6 MB compressed; checkpoint = EMA + live + optimizer), write step checkpoints to the job''s
+      $SCRATCH as transient reader inputs, keep trajectory.json and steps 1/best/final, never delete checkpoints from the
+      run dir (trajectory.py --prune must change to this); (5) record the batch question with plan ask: plan ask refuses until
+      each of Joaquin''s messages it lists (2026-11-14T04:31, 2026-11-10T02:08, 2026-11-12T01:19, 2026-11-28T19:09, 2026-10-06T00:17
+      and the others it prints) is read and named in --searched; question text drafted: D426 (2026-11-12, quoted whole) against
+      D649 (2026-11-29 protocol: small-data fine-tunes search the batch), add F and S searches with batch int_log [128, 3162],
+      8 trials each, ~9 GPU-h, or keep batch out. Code ready (not yet run): analysis/ft_edge/trajectory.py, job_traj.sh, submit_step2.py
+      @38e05cdb7 (dry run prints all 30 runs'' HPs; --smoke = N@S t t~ one loop seed 43, 60 steps). Next: revise the design
+      for the 5 points, record, continue the same reviewer (SendMessage a9da864a4074560ca), on PASS run the smoke (site pick
+      FA --jobs 1, submit_step2.py --site <site> --smoke), then the 30 runs at site pick''s width with plan target recorded.'
+    decisions: 'Joaquin''s: D631 (investigate everything), D623 met by D649, D636 (median |ln| measure), D627, D645; D426
+      and D649 disagree on searching batch for these cells (to ask). Mine (re-justify): D=3162 working point (both targets
+      lose there, null-parent 2x2 exists there); runs go through the stage-2 sweep configs with the best trials'' HP dicts
+      from sweeps_local driver_state (equivalent to the trials'' config.yaml, not diffed against CC''s config.yaml yet: do
+      it in the generator or smoke); the fresh-init arm is shrink_perturb [0,1] (base_experiment._shrink_perturb: a fresh
+      muP init at seed+1, buffers as loaded); S@F does not carry F''s layer_decay (no scratch path); regions in trajectory.py
+      rank the trained target (V/B on one loop), not |M|^2 (step 1 ranked |M|^2): state or change; plot_style.legend_cell
+      now shrinks its font like ps.legend (committed in 581be7c47 by another agent''s commit).'
+    ruled_out: 'Lost edge as an MSE artefact: no (step 1).'
     running: none
-    files: analysis/ft_edge/{cells,reread,readout}.py, analysis/ft_edge/data/readout.json, analysis/ft_edge/figs/, analysis/ft_edge/step2_design.sh
-    written: '2026-11-29T05:13:24+00:00'
+    files: analysis/ft_edge/{readout,reread,cells,trajectory,submit_step2}.py, analysis/ft_edge/job_traj.sh, analysis/ft_edge/step2_design.sh,
+      analysis/ft_edge/figs/, analysis/ft_edge/data/readout.json, analysis/data_saving/data/nullparent_readout.json, analysis/data_saving/submit_nullparent.py
+    written: '2026-11-30T02:10:01+00:00'
   step_waits:
     '2': critical_batch's finalized batch protocol (D623); its batch size enters step 2's design
 - id: extrap_explain
