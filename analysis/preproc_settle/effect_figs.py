@@ -61,7 +61,8 @@ def get(axis, read):
         # the KIT catalogue fine-tunes' curve flags from the like-for-like curve test (kit_curves rawread: validation
         # against the training-event loss at the same EMA weights, no L2; preproc_settle step 13), read.py's run of
         # each arm (the _r3 rerun where there is one)
-        q = {**J("kit_curves_raw_catft_read.json")["rows"], **J("kit_curves_raw_catft_lxplus_read.json")["rows"]}   # CC, lxplus
+        q = {**J("kit_curves_raw_catft_read.json")["rows"], **J("kit_curves_raw_catft_lxplus_read.json")["rows"],
+             **J("kit_curves_raw_catft_a7_read.json")["rows"]}   # CC, lxplus, CC A7
         p = read.split()[0]
         r = json.loads(json.dumps(r))
         for a, v in r["arms"].items():

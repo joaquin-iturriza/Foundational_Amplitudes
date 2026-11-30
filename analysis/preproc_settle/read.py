@@ -28,7 +28,7 @@ def curve_flags():
             well[r["run"]] = r["well"]
     # the KIT catalogue fine-tunes: the like-for-like curve test (tools/kit_curves.py rawread, step 13: validation against
     # the training-event loss at the same EMA weights, no L2), replacing the per-batch training median of the files above
-    for f in ("kit_curves_raw_catft_read.json", "kit_curves_raw_catft_lxplus_read.json"):
+    for f in ("kit_curves_raw_catft_read.json", "kit_curves_raw_catft_lxplus_read.json", "kit_curves_raw_catft_a7_read.json"):
         for run, q in (J(f) or {"rows": {}})["rows"].items():
             well[run] = q["well"]
     return well
@@ -104,7 +104,7 @@ def main():
             R.append(dict(axis=ax, read=f"catalog {axn} zero-shot ({m}, median over classes)", bar=bar, arms=v))
     # catalog H5 fine-tuned, median over classes; bar from the seed-44 twin when scored
     h5 = {}
-    for f in ("score_ft_h5_pre9.json", "score_ft_h5_l3s44.json", "score_ft_h5_r3.json"):   # r3: A4/A6 reruns (10b)
+    for f in ("score_ft_h5_pre9.json", "score_ft_h5_l3s44.json", "score_ft_h5_r3.json", "score_ft_h5_a7.json"):   # r3: A4/A6 reruns (10b)
         h5.update((J(f) or {"agg": {}})["agg"])
     import numpy as np
     for d in ("d1000", "d10000"):

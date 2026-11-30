@@ -1,0 +1,24 @@
+{
+ "bars_nats": {
+  "separation": 0.5493061443340549,
+  "end_up": 0.34657359027997264
+ },
+ "rows": {
+  "kit_A_ft_ee_uug_me2_n100000_t1831_pre_catft_A7_seed43": {
+   "separation": 0.10381410621680853,
+   "end_up": 0.0,
+   "v_min": -5.335511920078597,
+   "v_min_step": null,
+   "v_end": -5.335511920078597,
+   "well": true
+  },
+  "kit_A_ft_ee_uugg_me2_n100000_t1831_pre_catft_A7_seed43": {
+   "separation": 0.17164346933901053,
+   "end_up": 0.0,
+   "v_min": -4.524603835391616,
+   "v_min_step": null,
+   "v_end": -4.524603835391616,
+   "well": true
+  }
+ }
+}
