@@ -55586,8 +55586,7 @@ entries:
       GiB free of 512 GiB (statvfs on the checkout, as scripts/disk_watch.py). Step 7 wait replaced by this condition (no
       room: stays on CC). plan wait now refuses a bare date (df38ef419).'
   step_waits:
-    '7': '2026-11-30 read: lxplus EOS free 10.0 GB logical (989.94 of 1.00 TB used) vs 35 GiB needed (2x the 17.3 GiB copy);
-      CC free 10.65 GiB of 512 GiB. Waits until lxplus EOS has at least 35 GiB free'
+    '7': lxplus EOS free >= 35 GiB (10 GB free on 2026-12-01; a cache cleanup is running)
   targets:
   - batch: disk_inventory
     wall_h: 1.0
