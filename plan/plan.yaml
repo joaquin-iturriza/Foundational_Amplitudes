@@ -66535,7 +66535,6 @@ entries:
       ladder (step 2) and the A7 waves (steps 6, 7)'
     '6': FA-ccin2p3-c472cb16
     '7': FA-ccin2p3-ef90b1c5 FA-ccin2p3-919fbc07 FA-ccin2p3-137692d6
-    '8': FA-lxplus-80f0bea9 FA-lxplus-fdf1ebd5
   handoff:
     state: '2026-11-30 ~14:30 CET. E11149 acked (rerun smoke FA-ccin2p3-5bb27cd6 passed every stage incl. kit_zoom --bulk-first).
       KIT 1e6 rung submitted as 10 runs on CC (Laplace L1/L3 dropped per D656; step 2 waits on them; target 0.5 h). Z+ng A7
