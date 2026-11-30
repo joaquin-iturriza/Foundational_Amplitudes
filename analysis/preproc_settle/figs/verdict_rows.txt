@@ -40,7 +40,6 @@ verdict_legs_zng
 
 verdict_loops_tt
   panels, left to right then top to bottom: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
-  empty: $R$ as in eq. 3: Suprio's target not yet run on the catalogue and t tbar (antenna extended to every process, preproc_settle step 8)
   copy: eikonal and symmetry factors removed = eikonal and couplings removed (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
   copy: eikonal and propagators removed = eikonal and couplings removed (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
   copy: Maitre and mass dimension removed = Maitre (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
