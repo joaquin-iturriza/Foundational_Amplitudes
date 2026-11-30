@@ -58854,6 +58854,12 @@ entries:
       fail (separation 2.4-1152) with end gaps 0.0-0.5: fix the separation to skip the first interval (or the first interval
       of a fine-tune), test on these 20 and the Z+ng fine-tunes, re-read every flag; any axis verdict that changes goes to
       Joaquin as a question with its figure (the old reads stand until then)'
+    14: 'Asymmetry of R (Joaquin 2026-11-30: ''R makes the distributions rather asymmetrical, could this be having an undesired
+      effect?''), existing data only, CPU: per target on narrow_check''s processes (KIT u ubar g, u ubar g g, Z+1-4g, t tbar
+      one loop) and the catalog categories, robust skewness (q84+q16-2 q50)/(q84-q16) and tail weight; in narrow_check''s
+      runs the error ratio against the width ratio and the skewness (u ubar g first: R narrowest yet worse than no preprocessing);
+      per-event residuals binned by the target''s quantile where predictions exist; one figure and how much accuracy the asymmetry
+      costs'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -59156,6 +59162,11 @@ entries:
       if:
       - 'flags flip to pass: verdicts re-read, changes to Joaquin as a question'
       - 'they still fail after the fix: the fine-tunes are listed apart as now'
+    14:
+      feeds: 'D624: which target is adopted (does R''s asymmetry cost accuracy that its width does not explain)'
+      if:
+      - 'skewness explains the error width leaves: R''s asymmetry is a cost, named per process, weighed in the D624 verdict'
+      - 'skewness explains nothing beyond width: the asymmetry is no concern, said with the numbers'
   owner:
     agent: af0f5595bad95384e
     state: working
