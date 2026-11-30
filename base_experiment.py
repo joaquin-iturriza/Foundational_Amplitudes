@@ -1574,6 +1574,8 @@ class BaseExperiment:
                                                seed=int(self.cfg.get("seed", 0)))
                 LOGGER.info(f"Fine-tuning: grew the parent's width {p_heads} -> {c_heads} heads ({len(grown)} tensors, "
                             f"noise {float(ft.get('grow_noise', 1e-3))})")
+            if hasattr(self.model, "asym_logF0"):   # this run's own centre, applied when it trains (train())
+                self._asym_logF0_own = self.model.asym_logF0.detach().clone()
             if reset_output_head:
                 # Drop any parameter whose shape differs from the current model (e.g. the
                 # readout when switching MSE 1-ch -> HETEROSC 2-ch): load the body strictly
@@ -1619,8 +1621,6 @@ class BaseExperiment:
                                     f"(rows {p_roles}) into rows {own_roles}: rows by role, missing ones zeroed")
                 if ft is not None and str(ft.get("target_stats", "parent")) == "own" and ft.get("map_head", True):
                     self._map_head_to_own_stats(state_dict, pretrained_path)
-                if hasattr(self.model, "asym_logF0"):   # this run's own centre, applied when it trains (train())
-                    self._asym_logF0_own = self.model.asym_logF0.detach().clone()
                 if ft is not None and bool(ft.get("reset_sigma_head", False)):
                     # plan finetune_mechanism: the parent's sigma rows replaced by this model's fresh init (scratch's
                     # sigma at the same seed); trunk and mu row stay the parent's
@@ -1655,7 +1655,7 @@ class BaseExperiment:
 
     def _map_head_to_own_stats(self, state_dict, pretrained_path):
         """Under fine_tune.target_stats=own the parent's head predicts z_p = (y - m_p)/s_p while this run reads its
-        output as z_o = (y - m_o)/s_o. The readout is rewritten so the loaded model predicts the parent's y (Joaquin
+        output as z_o = (y - m_o)/s_o. The readout is rewritten so the loaded model predicts the parent's y (cec3610c,
         2026-11-12: the fine-tune starts from the parent's function; except the asym_logF0 re-centring of an emission
         regular target when it trains, train()): mu row w, b -> a w, a b + c with a = s_p/s_o,
         c = (m_p - m_o)/s_o (exact: the per-particle mean pooling and the muP readout, which scales only its input,

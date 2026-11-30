@@ -162,7 +162,7 @@ def test_emission_log_factor_centred_on_own_data():
         w.asym_logF0.fill_(f0)
         return w.double().eval()
 
-    def load(model, mean, std, src):
+    def load(model, mean, std, src, reset=False):
         with tempfile.TemporaryDirectory() as tmp:
             os.makedirs(os.path.join(tmp, "models"))
             json.dump({"prepd_mean": [mean], "prepd_std": [std]}, open(os.path.join(tmp, "data_stats.json"), "w"))
@@ -172,7 +172,7 @@ def test_emission_log_factor_centred_on_own_data():
                 torch.save({"model": src.state_dict()}, f)
             s = _Stub()
             s.model = model
-            s._load_pretrained_weights(pt)
+            s._load_pretrained_weights(pt, reset_output_head=reset)
         return s
 
     def train_start(s):   # train()'s first lines; the stub has no metrics, so it stops right after them
@@ -190,6 +190,9 @@ def test_emission_log_factor_centred_on_own_data():
     assert float(train_start(s).asym_logF0) == 20.4 and float(parent.asym_logF0) == 7.827
     r = load(emis(SO, 20.4), MO, SO, s.model)      # a rebuild on its own data and checkpoint: nothing moves
     assert float(train_start(r).asym_logF0) == 20.4
+    h = load(emis(SO, 20.4), MP, SP, parent, reset=True)   # a fresh head: the trunk's buffers loaded, then re-centred
+    assert float(h.model.asym_logF0) == 7.827
+    assert float(train_start(h).asym_logF0) == 20.4
 
 if __name__ == "__main__":
     test_step0_is_parent_zero_shot()
