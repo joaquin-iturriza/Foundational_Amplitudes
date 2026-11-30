@@ -144,6 +144,8 @@ for k, ev in data.items():
     ax.hist(dd, e, histtype="step", color=ps.C.vermillion, label=DAN)
     ax.hist(dv, e, histtype="step", color=ps.C.blue, label=OURS)
     ax.set_yscale("log")
+    pad = 0.06 * (hi - lo)        # the edge tick labels stay on the canvas (every event is inside the bins)
+    ax.set_xlim(lo - pad, hi + pad)
     ax.set_xlabel(r"$\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$")
     ax.set_ylabel("events")
     ps.legend(ax, "upper left")
