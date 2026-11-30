@@ -272,6 +272,8 @@ def main():
                          "tp3_scr32k_); default cells D = 10^3.5, 10^4 (docs/results.tex sec:ladder hand-off: "
                          "longer horizons, last)")
     a = ap.parse_args()
+    if a.set and not a.family:   # a --set cell must not share the default family's names and overwrite its configs
+        ap.error("--set needs --family (a name prefix of its own)")
     FIXED.update(kv.split("=", 1) for kv in a.set)
     global LR_SHIFT
     LR_SHIFT = a.lr_shift
