@@ -27,6 +27,10 @@ S = os.environ.get("SCRATCH", "")
 ap = argparse.ArgumentParser()
 ap.add_argument("--dan", default=f"{S}/zz_v4_short_dan_c_best")
 ap.add_argument("--v4", default=f"{S}/zz_v4_long_best_cov_v4_long_hpo8_cc_68224_trial_1262")
+ap.add_argument("--seed-spread", action="store_true",
+                help="the bar instead (local, no site): per catalog, the median over b-free probes of |log10| of seed 43's "
+                     "per-probe median |log(pred/true)| over seed 42's, on the short runs' own-axis reads that "
+                     "analysis/catalog_v4/compare_v3.py uses -> data/dan_on_v4_seed_spread.json")
 a = ap.parse_args()
 
 
@@ -43,6 +47,37 @@ def meas(t, q):
             "med_abs_delta": float(np.median(np.abs(np.expm1(d))))}
 
 
+def seed_spread():
+    import yaml
+    import mg5_pipeline_final as mg
+    sr = os.path.join(os.path.dirname(HERE), "catalog_v3", "data", "short_reads")
+    pairs = {"v3": ("dimensionless_muon_best", "dimensionless_muon_best_seed2"),
+             "v4": ("v4_dimensionless_muon", "v4_dimensionless_muon_seed2")}
+    res = {}
+    for cat, (r42, r43) in pairs.items():
+        per, alln = {}, []
+        for ax_ in AXES[:8]:
+            g = []
+            for f in sorted(glob.glob(f"{sr}/{r42}/{ax_}/*.npz")):
+                f2 = f.replace(f"/{r42}/", f"/{r43}/")
+                n = os.path.basename(f)[:-4]
+                if not os.path.exists(f2) or any(abs(int(x)) == 5 for x in (mg.PROCESSES.get(n) or mg.PROCESSES[n.split("__")[0]])["pdg_ids"]):
+                    continue
+                m = [np.median(np.abs(np.load(x)["q"].astype(float) - np.load(x)["t"].astype(float))) for x in (f, f2)]
+                g.append(abs(np.log10(m[1] / m[0])))
+            if g:
+                per[ax_] = {"n": len(g), "spread": float(np.median(g))}
+                alln += g
+        res[cat] = {"runs": [r42, r43], "all": {"n": len(alln), "spread": float(np.median(alln))}, "axes": per}
+        print(cat, res[cat]["all"], {k: round(v["spread"], 3) for k, v in per.items()})
+    res["bar"] = max(res[c]["all"]["spread"] for c in pairs)
+    print("bar (larger catalogue's spread):", round(res["bar"], 4))
+    json.dump(res, open(os.path.join(HERE, "data", "dan_on_v4_seed_spread.json"), "w"), indent=1)
+
+
+if a.seed_spread:
+    seed_spread()
+    sys.exit(0)
 out = {"axes": {}, "dan": a.dan, "v4": a.v4}
 data = {}
 for ax_ in AXES:
