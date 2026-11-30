@@ -44459,12 +44459,10 @@ entries:
     answered_at: '2026-11-30T01:39:49.782000+00:00'
     decision: D652
   owner:
-    agent: ad9a49481bbd31bb1
-    state: closed
-    since: '2026-11-30T01:26:01.878000+00:00'
-    state_at: '2026-11-30T02:29:05.158000+00:00'
-    context: 230912
-    context_at: '2026-11-30T02:30:47+00:00'
+    agent: aece4e55a3fcfef36
+    state: working
+    since: '2026-11-30T02:50:09+00:00'
+    state_at: '2026-11-30T02:50:09+00:00'
   findings:
   - at: '2026-11-22T03:12:02+00:00'
     text: 'Mapping of the LLM run''s conditions onto run.py (2026-11-22): same-process batches = training.per_process_accumulation=round_robin,
