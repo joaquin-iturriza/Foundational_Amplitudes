@@ -58431,9 +58431,9 @@ entries:
       - 'a reader breaks on the extra curve point: fix the reader in the same change'
   owner:
     agent: a6d5267196a1657e9
-    state: working
+    state: stopped
     since: '2026-11-30T01:03:21.513000+00:00'
-    state_at: '2026-11-30T01:03:21.513000+00:00'
+    state_at: '2026-11-30T01:52:36.414000+00:00'
     context: 252039
     context_at: '2026-11-30T01:53:48+00:00'
   designs:
@@ -64704,9 +64704,9 @@ entries:
   asks: []
   owner:
     agent: ab77eeca1b83d1ce4
-    state: working
+    state: stopped
     since: '2026-11-30T01:26:01.637000+00:00'
-    state_at: '2026-11-30T01:26:01.637000+00:00'
+    state_at: '2026-11-30T01:52:36.461000+00:00'
     context: 199610
     context_at: '2026-11-30T01:54:47+00:00'
   step_why:
