@@ -26,6 +26,9 @@
   ],
   "catft A7": [
    "runs/kit/kit_A_ft_ee_uug_me2_n100000_t1831_pre_catft_A7_seed43"
+  ],
+  "catft A2": [
+   "runs/kit/kit_A_ft_ee_uug_me2_n100000_t1831_pre_catft_A2_seed43"
   ]
  },
  "ee_uugg_me2": {
@@ -55,6 +58,9 @@
   ],
   "catft A7": [
    "runs/kit/kit_A_ft_ee_uugg_me2_n100000_t1831_pre_catft_A7_seed43"
+  ],
+  "catft A2": [
+   "runs/kit/kit_A_ft_ee_uugg_me2_n100000_t1831_pre_catft_A2_seed43"
   ]
  }
 }

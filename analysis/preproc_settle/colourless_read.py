@@ -4,7 +4,7 @@ those cases? is it useful? we should check in those cases too"), beside the same
 
 Per axis (H1 coloured held out at trained multiplicities, H2 legs, H2.5 2 -> 5) and arm: the median over the axis's
 colourless (resp. coloured) held-out classes of each class's median |ln(|M|^2_pred/|M|^2_true)| (score.py lnmed),
-from data/score_zs_pre6.json, score_zs_pre_a6l1.json, score_zs_pre_l3s44.json; the A1 seed-43 / seed-44 ratio over the
+from data/score_zs_pre6.json, score_zs_pre_a6l1.json, score_zs_pre_l3s44.json, score_zs_pre_a7.json, score_zs_pre_a2.json; the A1 seed-43 / seed-44 ratio over the
 same classes is the run-to-run bar. Colourless: no quark or gluon among the process's pdg_ids (mg5_pipeline_final).
 The Laplace-loss arms are left out (D656).
     python analysis/preproc_settle/colourless_read.py   # -> data/colourless_read.json, figs/colourless_read
@@ -29,7 +29,7 @@ def colourless(c):
 
 def main():
     zs = {}
-    for f in ("score_zs_pre6.json", "score_zs_pre_a6l1.json", "score_zs_pre_l3s44.json"):
+    for f in ("score_zs_pre6.json", "score_zs_pre_a6l1.json", "score_zs_pre_l3s44.json", "score_zs_pre_a7.json", "score_zs_pre_a2.json"):
         zs.update(json.load(open(os.path.join(HERE, "data", f)))["agg"])
     out = {}
     have = [a for a in ARMS if a in zs]
