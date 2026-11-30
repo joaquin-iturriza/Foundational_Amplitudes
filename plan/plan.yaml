@@ -58314,6 +58314,48 @@ entries:
       against step 1 at D=10^4 is 7.17e-4 against 1.15e-4 (6.3x). Check 3: band S from relmeasure_cells.json, search_spread
       1.04-2.38; rerun spread from lowd_ft, 36/60 within 1.2x. Check 5 searched: r1fte_udbar_enu, r1fte_ee_dd_ew_nlo, step-1
       rerun/pruned, rerun/prun in decisions (D157 concerns other fine-tunes).'
+  - at: '2026-11-30T09:44:31+00:00'
+    question: 'Joaquin 2026-11-30 on the deck: the scaling figures he asked to remake in the relative measure are the ladder''s
+      (rung_focus: per probe, from scratch and fine-tuned from every ladder step 0-9, the paper draft''s Fig. rung_focus and
+      results.tex fig:rung_grid) and the finale/synthetic ones (finale_synth_paper), not the two-curve ee->uu fine-tune rows.
+      Their cells (12 probes x D=10^1..10^4 x scratch, ee->uu 64k, ladder steps 1-9, synthetic, every structure; 32k at D=10^3.5,10^4)
+      have no Delta evaluation (971 of 1047 trials). Evaluate the 783 whose best checkpoints survive (eval-only re-reads of
+      each cell''s MSE-selected best trial, tools/eval_delta.py, no training) so those figures can be redrawn in their own
+      layout in median |ln(|M|^2_pred/|M|^2_true)| (D627, D636).'
+    prior: 'Searched docs/results.tex, plan show transfer_relmeasure, site decisions: the passed 2026-11-28 design evaluated
+      the cells of fig:ladder_transfer_all, fig:star_arms, fig:rung_grid_new (487 CPU evals, relm_ccin2p3.npz); the rung grid''s
+      d8 cells were evaluated in October for the delta_ladder histograms (jeanzay.npz, ccin2p3.npz, keyed on 8k sweeps; the
+      32k chosen points mostly not). None of the rung cells at D<10^4 has an evaluation. Coverage computed by scratchpad cellcover.py
+      from cells.final/best_chosen/finale_synth selection; checkpoint listing of every site''s runs/tp3_* 2026-11-30: 455
+      on Jean Zay only, 328 on lxplus, 188 gone everywhere (r9, synthetic, finale, some 32k: not in this batch).'
+    measure: 'Per trial: median over the test events of |ln(pred/true)| (primary), median |Delta| and MSE(log|M|^2) beside,
+      tools/eval_delta.py on its best checkpoint (EMA as validated), packed by collect_delta.py into delta_data/<site>_ladder.npz,
+      read by cells.value under TP_MEASURE=relm (relm_delta.med). Precision check: rebuilt validation MSE within 1.2x of the
+      recorded one, else listed apart and not drawn (relm_delta.report). Figures: rung_focus_relm, rung_focus_paper_relm,
+      finale_synth_paper_relm in their MSE layouts. Layout: GPU jobs of scripts/job_eval_delta.sh --list on the site holding
+      the checkpoints (13 on Jean Zay x 35 trials, 10 on lxplus x 33; checkpoints exist on one site only, CC has 6.8 GB free
+      so no copy), --hdr=--time=02:00:00. Time per trial ~100 s (eval_delta in the step-3 reruns: load, build, test+val forward)
+      -> ~1 h per job, target 1 h, limit 2 h. GPU-h: 23 x 1 h = 23 at target (JZ 13), <= 46 at limit; D627 names this work
+      and it stays under 100 GPU-h. Disk: ~1 MB preds per trial, < 1 GB.'
+    check: 'The measure exists and separates arms on these probes: relmeasure_cells.json (ee->dd step 1 vs scratch, star arms
+      over step 1: W pole 4.1x, soft 2.2x) and delta_medians.json at 10^4 (ee->bb 1-loop scratch 7.17e-4 vs step 1 1.15e-4).
+      The launch path ran end to end (job_eval_delta.sh: the October d8 evaluations on JZ and CC; eval_delta in the step-3
+      reruns on lxplus), so no smoke (D395 new paths only).'
+    fixed: 'The trial per cell: cells.py''s selection on MSE (val_loss_no_reg x prepd_std^2) unchanged: best of the cell''s
+      8k search, the two chosen points at 32k (horizon32k_chosen.json, expect_tp3.json), finale/synthetic by finale_synth.cell
+      (5 trials or the _lad run); its own config and checkpoint, the site''s pools it trained on, EMA as validated, eval batch
+      default. No training, no new trials.'
+    control: Scratch on the same probe and D from the same selection (its trials in the same lists where not yet evaluated);
+      the rung below the probe's structure against the first rung with it, as in rung_focus.
+    seeds: 'None: re-reads of existing trials (one seed each, as the MSE figures). The noise read beside them is the passed
+      band S(p,k) of relmeasure_cells.json.'
+    outcome: 'Yes: every surviving cell drawn in median |ln|, rung_focus/finale figures sent in their MSE layouts with the
+      per-probe reading (which step lies below scratch beyond S). No: cells whose eval does not reproduce the record within
+      1.2x stay missing, listed with the ratio; the 188 pruned cells are missing in either case and named in the caption,
+      their retraining is Joaquin''s call (GPU cost above the budget).'
+    sources: 1.2x <- the measured spread of eval reproduction (108 JZ tf32off/recorded ratios, median 1.000, 98 within 1.2x);
+      S(p,k) <- the measured seed spread (tp2_calib, seeded_ab) and the measured two-search spread, relmeasure_cells.json;
+      23 GPU-h <- D627 names this work, under 100 GPU-h
   targets:
   - batch: relm_cpu_eval
     wall_h: 1.0
