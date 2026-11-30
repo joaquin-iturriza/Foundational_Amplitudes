@@ -57272,9 +57272,9 @@ entries:
     decision: D644
   owner:
     agent: a95bb6dcb214ca97a
-    state: working
+    state: stopped
     since: '2026-11-30T02:18:32+00:00'
-    state_at: '2026-11-30T02:45:20.359000+00:00'
+    state_at: '2026-11-30T03:12:20.570000+00:00'
     context: 221259
     context_at: '2026-11-30T03:19:17+00:00'
   findings:
@@ -57980,9 +57980,9 @@ entries:
   asks: []
   owner:
     agent: a44102d6d7328a60c
-    state: stopped
+    state: working
     since: '2026-11-30T01:55:27+00:00'
-    state_at: '2026-11-30T02:58:15.086000+00:00'
+    state_at: '2026-11-30T03:19:04.431000+00:00'
     context: 210262
     context_at: '2026-11-30T03:19:43+00:00'
   designs:
@@ -64350,9 +64350,9 @@ entries:
       events. It costs CPU generation only.'
   owner:
     agent: a552bf0a5dd12076a
-    state: working
+    state: stopped
     since: '2026-11-30T02:49:56.408000+00:00'
-    state_at: '2026-11-30T02:49:56.408000+00:00'
+    state_at: '2026-11-30T03:01:10.446000+00:00'
   findings:
   - at: '2026-11-28T19:48:18+00:00'
     text: 'Step 1 collection (CPU, no new run). What exists on both sides: (a) catalog_v4 trial 1262 (68224 steps, width 8)
@@ -65261,9 +65261,9 @@ entries:
   asks: []
   owner:
     agent: a837b11aa8283ed88
-    state: working
+    state: stopped
     since: '2026-11-30T02:19:26.191000+00:00'
-    state_at: '2026-11-30T02:43:52.341000+00:00'
+    state_at: '2026-11-30T03:09:06.219000+00:00'
     context: 215068
     context_at: '2026-11-30T02:44:29+00:00'
   step_why:
