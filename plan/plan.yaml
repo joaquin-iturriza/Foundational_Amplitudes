@@ -66111,6 +66111,31 @@ entries:
       interval and the gate''s 2.5% bound: the 2000 events'' bootstrap spread (measured noise); the gate''s level: the arm''s
       own error on the parent''s pool (measured noise); the conditioning rule: non-overlap of those measured intervals (measured
       noise)'
+    fix_at: '2026-11-30T02:25:20+00:00'
+    fix: '(1) Measure, copy reference in the wrong space (check 2): the Daniel arms train on the target log(|M|^2 F) with
+      F = s_hat^(N-4) (and the coupling orders for DlessInOrd), and the design compares q - logF_probe with log t3map in plain
+      log|M|^2. A network that outputs its parent''s own target at the mapped event gives q - logF4 = log t3map + logF3(x
+      s_hat) - logF4(s_hat), an event-varying offset, so a literal copy does not read as e_par = 0. Size, from the stored
+      npz (analysis/catalog_daniel/data/factorised_2to4/*.npz, x and log s_hat in feats[:,6], s_hat power only): median over
+      probes of var(logF4 - logF3) is 1.38 (+g) and 1.13 (+a). That is about half the separation 2.5 / 3.1 the check cites,
+      and as large as the network floor 1.34 / 1.37. In target space the separation becomes var 3.18 / 3.52 (MAD 1.07 / 1.23
+      against 0.91 / 1.05). Fix: define e_par against the parent''s target at the mapped event, log t3map + logF_parent(mapped
+      event, x s_hat, the event''s alpha_s for the order factor), with logF_probe removed from q. Better still, use the arm''s
+      own prediction of the parent at the mapped events (tools/factorised_2to4_net.py does this for the context run). Or read
+      both and say which is the verdict and why. Restate the check''s separation numbers in that space, per arm (F differs
+      between DlessIn and DlessInOrd). (2) Batch layout and wall-time target missing (check 15, CLAUDE.md wall-time rule):
+      the design names no jobs, no target and no limit. Step 1''s rates are at 2->3 (three 2000-event reads in 388 s on 8
+      CPUs; the catalog_v4 process-mean read of 230,600 events took 94 min for trial 1262, 0.93x for pid and 1.5x for qn),
+      while the 2->4 probes have more tokens and the dense CPU mask scales as tokens^2. Fix: state the layout (4 Daniel arms
+      x probes/parents, 3 catalog_v4 arms, collect), size it from the smoke''s SMOKE_TIME for one 2->4 probe and its parent
+      scaled to 2000 events, and record the target on the entry before the batch goes out. (3) Scope split not recorded (check
+      6): next 3 asks for the copy read of the Z+ng, W+ng, H H and t t~ H families. The design runs the catalog_v4 copy as
+      a later ''step 5'' (it needs mapped parents compiled on CC), but the plan has no step 5. Fix: record it with plan set-next,
+      with its feeds and outcomes, before passing. Note in it that +Z and +H have no universal soft factor (results.tex par.
+      ''Design (ii) on the data''), so it needs its own reference. Passing: matched controls (diagrams, embedding, top presence
+      each the only change, as in step 1); single seed per arm under D641 (''First do it and then we decide if we need more
+      seeds''); per-probe bootstrap intervals and gates as thresholds, each with a measured source; prior search adequate;
+      no training (loss and preprocessing checks do not apply); disk about 43 MB per collect in step 1.'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
