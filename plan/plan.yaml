@@ -58455,6 +58455,21 @@ entries:
     sources: 1.2x <- the measured spread of eval reproduction (108 Jean Zay tf32off/recorded ratios, median 1.000, 98 within
       1.2x); S(p,k) <- the measured seed spread (tp2_calib, seeded_ab) and two-search spread, relmeasure_cells.json; 25 GPU-h
       <- D627 names this work, under 100 GPU-h
+    passed_at: '2026-11-30T10:23:41+00:00'
+    reviewer: 'Re-check of the 09:49 FIX; all three points addressed. Truth: eval_delta at 5ec370585 sets data.reshift_mass_scheme
+      dated by each trial''s own best checkpoint (experiment._parent_span/_reshift_mass_scheme read; an overlap asserts, missing
+      Born sidecar asserts, so no silent wrong target). CC check ccj_6c90e27d76b0 log line ''reshift ee_bb_nlo 5000 events,
+      median |shift/stored| 0.311'', rebuilt val 0.0016041 vs 0.0016040 pre-correction, 0.977x recorded. lxplus datasets listing:
+      only ee_bb_nlo val/test rewritten (2026-11-29, with .born.npy sidecars); ee_dd_nlo pools 2026-09-13/10-02, only .alphas
+      sidecars added; ee_dd_ew_nlo not in the lists. lxplus checkout at 9c10e866f (contains 5ec370585); Jean Zay at 8fb002e,
+      its 12 lists gated on the bundle route plus a CPU readout, its 40 ee_bb_nlo trials apart until its correction (the output
+      they wait for is named). Scope: D655 ''Just give me the plots without them then'' covers dropping the 162 deleted runs,
+      caption names them. Lists: 10x32-33+26 lxplus, 12x34-35+2x20 JZ = 809, max D 10^4 (d8), as the October d8 batches. Check
+      2: relmeasure_cells.json W pole vs step 1 4.1x, soft 2.2x against bands 1.04-2.4x. Check 3: re-reads, one seed each
+      as the MSE figures, band S(p,k) beside. Time: Oct JZ job_eval_delta 107 runs in 3113-4554 s (29-43 s/trial, single process;
+      per-run start adds some), 35 trials well inside the 2 h limit; 25 GPU-h under D627. Check 5 searched results.tex (rung_focus,
+      finale_synth, relmeasure, ladder median, reshift), decisions (D613/D614/D627/D636/D655, ladder, retrain), delta_data
+      npz contents from the previous review.'
   targets:
   - batch: relm_cpu_eval
     wall_h: 1.0
