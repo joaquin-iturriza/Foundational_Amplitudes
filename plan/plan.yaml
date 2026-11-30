@@ -58862,12 +58862,6 @@ entries:
       fail (separation 2.4-1152) with end gaps 0.0-0.5: fix the separation to skip the first interval (or the first interval
       of a fine-tune), test on these 20 and the Z+ng fine-tunes, re-read every flag; any axis verdict that changes goes to
       Joaquin as a question with its figure (the old reads stand until then)'
-    15: 'Effect of each preprocessing on pretraining and fine-tune accuracy (Joaquin 2026-11-30: ''how the preprocessings
-      affect finetune an pretraining performance''): one figure set, every target side by side, D663 names, one arm set and
-      colours: pretraining = each parent''s median |ln(|M|^2_pred/|M|^2_true)| on its own training processes'' test events
-      (catalog parents A0, A1, A2/A7 when done, the rest that exist; Z+ng joint parents); fine-tune = each target on the fine-tune
-      probes per D_ft (KIT from catalog parents, Z+4g, H5, t tbar one loop) beside the same target from scratch and the gain;
-      running arms left empty and said so'
     16: Arm 'Maitre on the limits, remainder learned on the R-divided target' (model.input_asym_factor with the regular part
       on R as in eq. 3), only on Joaquin's go
     17: 'D669-style statistics check (Joaquin 2026-11-30, ''do the mean and the standard deviation ... become more predictable''):
@@ -59202,11 +59196,6 @@ entries:
       if:
       - 'flags flip to pass: verdicts re-read, changes to Joaquin as a question'
       - 'they still fail after the fix: the fine-tunes are listed apart as now'
-    15:
-      feeds: 'D624: which target is adopted (its effect on pretraining and fine-tune accuracy)'
-      if:
-      - 'one target best or level on both pretraining and fine-tune: named as the candidate for D624'
-      - 'the winners differ between pretraining and fine-tune: reported per axis, the trade-off goes to Joaquin with the figures'
     16:
       feeds: 'which target we adopt (D624): whether Maitre plus R beats R alone in the limits and the bulk'
       if:
@@ -67182,7 +67171,6 @@ entries:
     '13': '2026-12-01'
     '11': the local sweep driver pre_zng3hpo_A7 (tools/detach.py label pre_zng3hpo_A7, its DONE event when all 8 trials end;
       sweeps_local/pre_zng3hpo_A7)
-    '15': FA-ccin2p3-b62539f5 FA-ccin2p3-fc0b09cd FA-ccin2p3-4934c24c FA-ccin2p3-d19efe98 FA-ccin2p3-b76ed2a0 FA-ccin2p3-96dd8293
     '17': 'detach tstat_collect: 40 CC CPU parts of target_stats.py collect'
   handoff:
     state: '2026-12-01 ~00:30. Step 10: cat_a2 FA-ccin2p3-a8d87e54 ended clean; zero-shot scored (data/score_zs_pre_a2.json,
