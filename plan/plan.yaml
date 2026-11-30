@@ -58166,6 +58166,12 @@ entries:
     8: Rerun the three 9e5 KIT u ubar g ladder runs whose kit_predict rebuild refused (A1 FA-lxplus-4f45a078, A4 -a226d0ba,
       L1 -0c368f81; atomic sidecar fix ca5ec33a8) with --suffix _r2 where site pick allots, once Joaquin answers the 9e5-vs-1e6
       top rung question
+    9: Score the catalog parents' zero-shot predictions with analysis/preproc_settle/score.py zs (CC CPU job) from zz_v4_long_v4_het_default25_w8_x1_pre_a0
+      zz_v4_long_v4_het_default25_w8_x1_pre_a1 zz_v4_long_v4_het_default25_w8_x1_pre_a1_seed44 zz_v4_long_v4_het_default25_w8_x1_pre_a3
+      zz_v4_long_v4_het_default25_w8_x1_pre_a4 zz_v4_long_v4_het_default25_w8_x1_pre_a5a zz_v4_long_v4_het_default25_w8_x1_pre_a5b
+      zz_v4_long_v4_het_default25_w8_x1_pre_a6 zz_v4_long_v4_het_default25_w8_x1_pre_l1 zz_v4_long_v4_het_default25_w8_x1_pre_l3
+      (each once its parent has ended), commit data/score_zs_pre.json, then delete those dirs with tools/delete_debris.py
+      --classes preds
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -58336,6 +58342,11 @@ entries:
       if:
       - '9e5 kept: rerun the three _r2'
       - '1e6 asked: redesign the validation split, rerun the whole top rung'
+    9:
+      feeds: 'which target to adopt (D624): the legs (H2, H2.5) and loops (H5) zero-shot reads'
+      if:
+      - 'every arm scored on every held-out axis: per-axis win rule against the seed-44 twin''s spread'
+      - 'an arm or axis missing: list it, rescore once its predictions exist'
   owner:
     agent: a6d5267196a1657e9
     state: working
