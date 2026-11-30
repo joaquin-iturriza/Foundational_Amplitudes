@@ -66990,6 +66990,7 @@ entries:
     '13': '2026-12-01'
     '11': the local sweep driver pre_zng3hpo_A7 (tools/detach.py label pre_zng3hpo_A7, its DONE event when all 8 trials end;
       sweeps_local/pre_zng3hpo_A7)
+    '15': FA-ccin2p3-a8d87e54
   handoff:
     state: '2026-11-30 ~22:45. Done this turn (findings ~21:15, ~21:40, ~22:30): (A) step 13 like-for-like curve test: 19
       of 20 CC KIT catalogue fine-tunes pass (only eikonal and symmetry factors removed on u ubar g g fails, 0.60), lxplus
