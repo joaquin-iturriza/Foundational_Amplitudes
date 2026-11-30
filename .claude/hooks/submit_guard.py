@@ -698,7 +698,10 @@ def data(segs):
             text = open(_path(script), errors="replace").read()
         except OSError:
             text = ""
-        if args and re.search(r"^TRAIN=", text, re.M):
+        # mode eval trains nothing, so the arm's train pools are not read (but a SIGMA_FROM arm runs a sigma stage on them)
+        evals = os.path.basename(script) == "job_catalog_v3_short.sh" and args[1:2] == ["eval"] \
+            and "SIGMA_FROM" not in _arm_branch(text, args[0])
+        if args and not evals and re.search(r"^TRAIN=", text, re.M):
             r = arm_recipe(text, args[0])
             if r:
                 recipes.append(r)

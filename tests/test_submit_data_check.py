@@ -48,6 +48,13 @@ def test_chained_on_prebuild_passes_without_read():
                                     "v4_dimensionless_muon")) == [] and not calls
 
 
+def test_eval_mode_skips_train_recipe_unless_sigma_stage():
+    g._site_data_ok = lambda site, r: (False, "missing")
+    sub = "site submit ccin2p3 FA scripts/job_catalog_v3_short.sh --item x -- %s eval"
+    assert g.data(cmdparse.commands(sub % "dan_c_best")) == []
+    assert g.data(cmdparse.commands(sub % "v4_het_long_best"))
+
+
 def test_prebuild_job_itself_not_refused():
     g._site_data_ok = lambda site, r: (False, "missing")
     cmd = ("site submit ccin2p3 FA scripts/prebuild_recipes.sh --item draft_rewrite -- "
@@ -213,7 +220,7 @@ def test_reserve_concurrent():
 
 
 if __name__ == "__main__":
-    test_arm_recipe(); test_chained_on_prebuild_passes_without_read(); test_refused_command_keeps_its_pick_unit()
+    test_arm_recipe(); test_eval_mode_skips_train_recipe_unless_sigma_stage(); test_chained_on_prebuild_passes_without_read(); test_refused_command_keeps_its_pick_unit()
     test_refused_submit_returns_its_pick_unit(); test_reserve_then_spend(); test_reserve_concurrent()
     print("ok")
 
