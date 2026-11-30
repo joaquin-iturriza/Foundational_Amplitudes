@@ -63606,6 +63606,31 @@ entries:
       loses there <- CLAUDE.md feature rule and D633; 50 epochs <- D563; 8500-step one-loop fine-tunes <- D647 ''reuse references
       that we already have if possible'' (the fairnlo ladder''s protocol); Fig. 19 layout <- D643; slim win bar 1.51 <- the
       measured Z+ng three-seed spread (analysis/finetune_mechanism/data/d539s.json), as for every Z+ng read'
+    fix_at: '2026-11-30T09:10:04+00:00'
+    fix: 'Revision 2026-11-30T10 (rerun of the 12 A4/A6 Z+ng fine-tunes with asym_logF0 re-centred). The fix itself (35959f46d:
+      base_experiment.train copies the run''s own centre, stashed at load; logged) and the no-separate-smoke layout (same
+      job_kit.sh A_ft path and configs as the 110-run _r2 wave, 3 GPU-h, log line checked on the first run to end) are fine.
+      Two things fail. (1) Outcome for yes and for no (check 4), and common sense (check 0): the revision has no number that
+      says the fix worked. Its only stated outcome is next step 1''s ''if the reruns fine-tune normally'', which no threshold
+      defines. The defect is shown only where the centre shift passes the 10.24-nat cap: n<=3 -> 4, where the shift is 12.6
+      nats and the _r2 runs sit at the zero-shot 11.71 at both D_ft. At n<=1 -> 2 the arms with no asym_logF0 are just as
+      stuck. In analysis/preproc_settle/data/zng_ft_benchmark.json, median |ln ratio| at n=2 is A3 5.04 / 6.48 and L3 5.01
+      / 6.40 at D_ft 1e4 / 1e3; A0 at D_ft 1e3 is 5.12 at n=2, 4.50 at n=3 and 3.82 at n=4, against from scratch 0.57, 0.74
+      and 1.26. A4/A6 at n=2 are 4.72 / 6.38. So a rerun A4/A6 at n=2 that stays near 5 cannot tell this defect apart from
+      the fine-tune failure that A0, A3 and L3 share. Fix: state per n and D_ft what reads as fixed and what reads as still
+      stuck, each with its source. For example: fixed when the _r3 median leaves the _r2 value by more than the Z+ng bar of
+      1.51 and reaches the arm''s own from-scratch read (zngscr) within 1.51; stuck otherwise. Also state, for n=2 (and wherever
+      the logged shift F0_parent - F0_own is well under the cap), that the reread is expected to stay at the shared-failure
+      level and is read with A3/L3, not as the fix''s test. Put each run''s logged shift in the read. (2) One arm defined
+      two ways across axes (checks 1 and 6): the fix changes every emission-target fine-tune (A4, A6: the KIT fine-tunes from
+      the catalog parents, the t tbar one-loop A4 fine-tunes, the H5 A4/A6 fine-tunes). Those already ran without the re-centring,
+      and only Z+ng is rerun. The win rule asks one candidate to be best or level on every axis, so A4/A6 would be judged
+      as two different fine-tune procedures. The unexplained ''catalog H5 A6 at D_ft 1e3 loses to scratch, 1.52 vs 0.73''
+      may be this same defect at a smaller shift. Fix: read F0_parent - F0_own for each of those already-run A4/A6 fine-tunes
+      (the parent''s asym_logF0 buffer and the fine-tune''s own train mean of log F; a CPU job), state the numbers, and add
+      to this rerun the runs whose shift is not negligible against the cap. Otherwise say, with those numbers, why they are
+      unaffected. Searched: zng_ft_benchmark.json (all pre zngft/zngscr _r2 rows), the entry''s hand-off and finding 2026-11-30T04:30,
+      git diff f026bfcf8..35959f46d (base_experiment.py, wrappers.py).'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
