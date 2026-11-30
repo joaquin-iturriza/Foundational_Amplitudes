@@ -65219,10 +65219,10 @@ entries:
   decisions:
   - D631
   next:
-    2: 'Step 2 (GPU): the trajectory study on b b~ -> Z Z tree and e+e- -> t t~ one loop (the two targets step 1 reads lost
-      in median |ln(pred/true)| at D_train >= 1000): revise analysis/ft_edge/step2_design.sh for its design-review FIX points,
-      record it, review it, then submit at site pick''s width; held behind critical_batch''s finalized batch protocol (D623:
-      ''Before any of this, we have to please have a finalized protocol for the critical batchsize thing'').'
+    2: 'Step 2 (GPU, D631): the trajectory study on b b~ -> Z Z tree and e+e- -> t t~ one loop at D_train = 3162 (the two
+      targets step 1 reads lost in median |ln(pred/true)| at D_train >= 1000), five arms (S, F, N@S, F@S, S@F) x 3 seeds,
+      the full-batch stage-2 cells'' HPs; D623''s protocol is met by D649. Revised design for the review''s 5 FIX points,
+      re-reviewed, then the D395 smoke and the 30 runs at site pick''s width'
     3: 'Step 3 (GPU, D649: ''Okay, that''s fine do that and please move on'', the protocol under which small-data fine-tunes
       take the batch size as one more hyperparameter of each setting''s own search): on b b~ -> Z Z tree and e+e- -> t t~
       one loop at D_train = 3162, the fine-tune and the scratch DyHPO searches of the stage-2 cells re-run with training.batchsize
@@ -65735,8 +65735,7 @@ entries:
     files: analysis/ft_edge/{readout,reread,cells,trajectory,submit_step2}.py, analysis/ft_edge/job_traj.sh, analysis/ft_edge/step2_design.sh,
       analysis/ft_edge/figs/, analysis/ft_edge/data/readout.json, analysis/data_saving/data/nullparent_readout.json, analysis/data_saving/submit_nullparent.py
     written: '2026-11-30T02:10:01+00:00'
-  step_waits:
-    '2': critical_batch's finalized batch protocol (D623); its batch size enters step 2's design
+  step_waits: {}
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
