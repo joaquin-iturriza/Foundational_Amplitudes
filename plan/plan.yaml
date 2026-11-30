@@ -58763,6 +58763,14 @@ entries:
       ccj_c9aa6282ae03 ccj_a1e6bb0ea76d ccj_e138a20eeafa ccj_59960bb0bcce ccj_effa44882953 ccj_a20b9cf60a50 ccj_4abadeaaa690
       ccj_2315de7dbaf1; their exact commands in /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/trm5/jzcmds.txt
       (one per line, re-run to read).'
+  - at: '2026-11-30T14:19:52+00:00'
+    text: '2026-11-30 15:20: Jean Zay AVOID in site pick scoped (mechanical-worker): the gate is right, the pools are missing:
+      ~/.local/bin/site''s probe runs sites/setup.sh --verify -> tools/check_site_data.py over every train/val/test pool of
+      recipes/catalog_v4_train.yaml (datagen._is_cached); Jean Zay SCRATCH/amp_data_cache holds 14 .npy against 18508 on CC,
+      WORK/datasets 5275 entries (2616 recipe.json). The gate is per site, blind to what a job reads, so eval-only jobs are
+      blocked too. Fixes: (a) a job-aware gate in site pick (new site-tool feature), or (b) site copy of the catalog_v4 pools
+      CC -> Jean Zay (MG5 differs, 3.7.0 vs 3.6.7, so no regeneration there; size from check_site_data.py --paths on CC; Jean
+      Zay disk under D122''s storage hold, not checked). Project-wide call, not this entry''s.'
   checked_before: 84e810794
   history:
   - at: '2026-11-30T09:20:05+00:00'
