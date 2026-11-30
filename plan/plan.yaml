@@ -66903,7 +66903,8 @@ entries:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
     '6': FA-ccin2p3-db6a0f8a
-    '10': FA-ccin2p3-0b070ec4
+    '10': 'FA-ccin2p3-a8d87e54 (cat_a2 parent; smoke_cat_a2_r2 FA-ccin2p3-0b070ec4 passed: 2241 zero-shot probes, 0 errors,
+      V3_SHORT_DONE)'
     '8': FA-ccin2p3-0b070ec4
     '13': '2026-12-01'
     '11': the local sweep driver pre_zng3hpo_A7 (tools/detach.py label pre_zng3hpo_A7, its DONE event when all 8 trials end;
