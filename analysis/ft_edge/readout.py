@@ -360,7 +360,7 @@ def fig_delta(R, ps, D=10000.0):
     ps.legend(axs.ravel()[0], "upper left")
     ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_dsave_delta_d{int(np.log10(D))}"))
     for i, (f1, r) in enumerate(rows):
-        ps.legend(r[1], "upper left")   # the right panel's upper left is empty on every row; the left one's can sit on a long process label
+        ps.legend(r[0], "upper left", bbox_to_anchor=(0, 0.88))   # under the process label's line: the one-loop labels span the panel
         ps.save(f1, os.path.join(HERE, "figs", f"ft_edge_dsave_delta_d{int(np.log10(D))}_row{i + 1}"))
 
 
