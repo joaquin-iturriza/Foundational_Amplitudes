@@ -64305,9 +64305,9 @@ entries:
       events. It costs CPU generation only.'
   owner:
     agent: a552bf0a5dd12076a
-    state: working
+    state: stopped
     since: '2026-11-30T02:49:56.408000+00:00'
-    state_at: '2026-11-30T03:21:20.858000+00:00'
+    state_at: '2026-11-30T03:26:57.513000+00:00'
     context: 135401
     context_at: '2026-11-30T03:21:34+00:00'
   findings:
@@ -65231,12 +65231,10 @@ entries:
   dead_ends: []
   asks: []
   owner:
-    agent: a837b11aa8283ed88
-    state: closed
-    since: '2026-11-30T02:19:26.191000+00:00'
-    state_at: '2026-11-30T03:21:21.172000+00:00'
-    context: 290255
-    context_at: '2026-11-30T03:21:46+00:00'
+    agent: a774b4d5ba24f5d4b
+    state: working
+    since: '2026-11-30T03:32:57.144000+00:00'
+    state_at: '2026-11-30T03:32:57.144000+00:00'
   step_why:
     2:
       feeds: why the fine-tune loses its edge over scratch along training (the entry's question, D631)
