@@ -2460,7 +2460,9 @@ class BaseExperiment:
         warm_start, D289). Off by default (an empty list)."""
         steps = getattr(self.cfg.training, "save_model_at_steps", None) or ()
         if (step + 1) in set(int(x) for x in steps) and self.is_main_process():
-            self._save_model(step + 1, f"model_run{self.cfg.run_idx}_step{step + 1}.pt")
+            # training.save_model_at_steps_dir: another directory for them (a job's transient scratch, plan ft_edge)
+            self._save_model(step + 1, f"model_run{self.cfg.run_idx}_step{step + 1}.pt",
+                             getattr(self.cfg.training, "save_model_at_steps_dir", None))
             LOGGER.info(f"Saved the model at step {step + 1} (training.save_model_at_steps)")
 
     def _save_last_model(self):
@@ -2469,13 +2471,15 @@ class BaseExperiment:
         if self.cfg.training.get("save_last", True) or not self.cfg.training.es_load_best_model:
             self._save_model()
 
-    def _save_model(self, step="end", filename=None):
+    def _save_model(self, step="end", filename=None, directory=None):
         if not self.cfg.save:
             return
 
         if filename is None:
             filename = f"model_run{self.cfg.run_idx}.pt"
-        model_path = os.path.join(self.cfg.run_dir, "models", filename)
+        if directory:
+            os.makedirs(directory, exist_ok=True)
+        model_path = os.path.join(directory or os.path.join(self.cfg.run_dir, "models"), filename)
         LOGGER.debug(f"Saving model at {model_path}")
         ckpt = {
             "model": self.model.state_dict(),

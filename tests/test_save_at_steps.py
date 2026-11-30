@@ -12,8 +12,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_ema_checkpoint import make_exp, BaseExperiment   # stubs the heavy imports, builds a tiny EMA experiment
 
 
-def train_steps(e, n, steps):
-    e.cfg.training = types.SimpleNamespace(save_model_at_steps=steps)
+def train_steps(e, n, steps, directory=None):
+    e.cfg.training = types.SimpleNamespace(save_model_at_steps=steps, save_model_at_steps_dir=directory)
     e.is_main_process = lambda: True
     snap = {}
     for step in range(n):
@@ -42,6 +42,11 @@ def main():
         f._load_pretrained_weights(os.path.join(d, "models", "model_run0_step3.pt"))
         for k, v in f.model.state_dict().items():
             assert torch.equal(v, snap[3][k]), k
+    with tempfile.TemporaryDirectory() as d:     # training.save_model_at_steps_dir: there, not in models/
+        e = make_exp(d)
+        train_steps(e, 4, [2], os.path.join(d, "elsewhere"))
+        assert os.listdir(os.path.join(d, "elsewhere")) == ["model_run0_step2.pt"]
+        assert os.listdir(os.path.join(d, "models")) == []
     for steps in ([], None):
         with tempfile.TemporaryDirectory() as d:
             e = make_exp(d)

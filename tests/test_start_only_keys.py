@@ -28,6 +28,15 @@ def test_sigma_stage_clears_start_only_keys():
         assert s.fine_tune.pretrained_path == "/tmp/x/models/model_run0_best.pt"
 
 
+def test_sigma_stage_writes_no_step_snapshots():
+    """the stage's steps 1..250 would replace the main run's save_model_at_steps snapshots of those steps (ft_edge)"""
+    from run import sigma_stage_cfg
+    c = _cfg()
+    with open_dict(c):
+        c.training.save_model_at_steps = [1, 5, 200]
+    assert list(sigma_stage_cfg(c).training.save_model_at_steps) == []
+
+
 def test_clear_start_only_on_a_struct_config_without_the_keys():
     """A reader's config read from an older run that never had the keys: set, no error under open_dict."""
     from base_experiment import clear_start_only

@@ -33,6 +33,7 @@ training:
  save_last: true             # false: no models/model_run<idx>.pt after training (a top-fidelity trial's run_trial
                              # deletes it; only the best checkpoint is read): one model less at the run's disk peak
  save_model_at_steps: []     # steps (1-based) at which models/model_run<idx>_step<N>.pt is written (D289)
+ save_model_at_steps_dir: null   # where those snapshots go (null: <run_dir>/models; a job's transient scratch, plan ft_edge)
  load_best_previous: true
  save_gradients: false
  save_weights: false
