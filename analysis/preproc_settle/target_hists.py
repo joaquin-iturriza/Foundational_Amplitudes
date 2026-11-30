@@ -1,0 +1,300 @@
+"""How each preprocessing of the preproc_settle test changes the target (Joaquin 2026-11-30), in the layout of
+fig:emission_target_hists (analysis/transfer/emission_target_hists.py): per test dataset, the distribution of every
+target (value minus its median) and its median against two kinematic variables; and per target, true against
+predicted distributions of ln|M|^2 and of |M|^2-weighted kinematic variables on the KIT and Z+4g test sets.
+
+Targets, per event (experiment._physics_logF, _antenna_log; wrappers._asym_terms; a per-process constant drops out
+of value minus median, so the IDEN constants (A5a) and the coupling constants never show):
+    plain      ln|M|^2                                                    A0; the stored target of A3
+    emis       ln|M|^2 + sum_k ln q_k^2 - q ln(4 pi alpha_s)              A1; A5a; A4/A6's regular target
+    suprio     ln|M|^2 + (N-4) ln s_hat - q ln(4 pi alpha_s) - ln(N_c^(1+n_g) R)   A2 (one q qbar line + gluons only)
+    hybrid     ln|M|^2 + (N-4) ln s_hat - q ln(4 pi alpha_s)              A7's regular target (+ its constant c_p)
+    bw         emis + ln(((s_hat - M_Z^2)^2 + M_Z^2 G_Z^2)/M_Z^4)         A5b, on e+e- -> b b~ g only (its s-channel Z)
+    dipole     ln|M|^2 - ln sum_t D_t (unit coefficients; events without a term keep ln|M|^2)
+                                                                          what A3, A4, A6, A7 fit in the limits
+    vob        ln V - ln B (one loop over its Born)                       A5c, A6 on loops
+Datasets: KIT e+e- -> u u~ g, u u~ g g and e+e- -> t t~ one-loop (bulk_test), Z+ng n=1..4 (Zenodo test split; the
+initial-state dipoles on, model.input_asym_initial as the Z+ng runs), catalog_v4 v4_epem_bbxg and v4_epem_bbxgz
+(validation pools). True against predicted: the 1e5 KIT runs of kit_parents_runs_cc.json and the Z+4g fine-tunes
+from the n<=3 parents at D_ft 1e4 (zng_ft_benchmark_r3.json), each run's kit_benchmark/predictions.h5.
+    python analysis/preproc_settle/target_hists.py collect   # CC CPU jobs (call again to read) -> data/target_hists.npz
+    python analysis/preproc_settle/target_hists.py plot      # -> figs/target_<dataset>, figs/truepred_<dataset>
+"""
+import base64, io, json, os, sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, ROOT)
+NPZ = os.path.join(HERE, "data", "target_hists.npz")
+NEV = 20000
+# dataset: (kind, source, label)
+DS = {"ee_uug": ("kit", "kit_ee_uug__me2", r"$e^+e^-\to u\bar ug$"),
+      "ee_uugg": ("kit", "kit_ee_uugg__me2", r"$e^+e^-\to u\bar ugg$"),
+      "zg": ("kit", "kit_uq_zg__me2", r"$q\bar q\to Zg$"),
+      "zgg": ("kit", "kit_uq_zgg__me2", r"$q\bar q\to Zgg$"),
+      "zggg": ("kit", "kit_uq_zggg__me2", r"$q\bar q\to Zggg$"),
+      "zgggg": ("kit", "kit_uq_zgggg__me2", r"$q\bar q\to Zgggg$"),
+      "ee_tt_loop": ("kit", "kit_ee_tt__virt_finite", r"$e^+e^-\to t\bar t$, one loop"),
+      "v4_epem_bbxg": ("pool", "v4_epem_bbxg", r"$e^+e^-\to b\bar bg$"),
+      "v4_epem_bbxgz": ("pool", "v4_epem_bbxgz", r"$e^+e^-\to b\bar bgZ$")}
+TP = {"ee_uug": ("ee_uug_me2", "ee_uug"), "ee_uugg": ("ee_uugg_me2", "ee_uugg"), "zgggg": None}
+
+REMOTE_TGT = r'''
+import base64, io, json, os, sys, types
+import numpy as np, torch
+sys.path.insert(0, os.getcwd())
+import mg5_pipeline_final as mg
+from mg5_pipeline_final import compute_alphas
+from physics_scales import minkowski_dots, qperp_logs
+from particle_ids import GLOBAL_PROPERTY_MATRIX as G, global_encode, species_pdgs
+from wrappers import _asym_terms
+from experiment import AmplitudeExperiment
+from omegaconf import OmegaConf
+from analysis.common.readers import find_pool
+import tools.kit_hardps as kh
+NEV = int(sys.argv[1]); spec = json.loads(base64.b64decode(sys.argv[2]))
+MZ, GZ = 91.1876, 2.4414
+out = {}
+for key, (kind, src) in spec.items():
+    born = None
+    if kind == "kit":
+        rows = kh.role_rows(src, "test", NEV)
+        stem, target, _ = kh.parse(src)
+        meta = kh.metadata(stem)
+        nl, q, e, a_s = kh.target_info(meta, target)
+        alphas = np.full(len(rows), a_s)
+        if nl:
+            born = kh.role_rows(src.replace("__" + target, "__born"), "test", NEV)[:, -1]   # a constant factor drops out
+        pc = kh.catalog_entry(src); name = src
+    else:
+        f = find_pool(src, role="val", any_window=True)
+        rows = np.asarray(np.load(f, mmap_mode="r")[:NEV], dtype=np.float64)
+        pc = mg.PROCESSES[src]; o = mg.order_vector(pc); nl, q = int(o[0]), int(o[2]); name = src
+        af = f[:-4] + ".alphas.npy"
+        alphas = np.asarray(np.load(af, mmap_mode="r")[:NEV], dtype=np.float64) if os.path.exists(af) else None
+    N = (rows.shape[1] - 1) // 5
+    P = rows[:, :4 * N].reshape(-1, N, 4); pdg = [int(v) for v in rows[0, 4 * N:5 * N]]; amp = rows[:, -1]
+    Gm = minkowski_dots(P); sh = np.abs(Gm[:, 0, 0] + Gm[:, 1, 1] + 2 * Gm[:, 0, 1])
+    if alphas is None:
+        alphas = compute_alphas(np.sqrt(sh))
+    iu = np.triu_indices(N, 1)
+    y = 2 * np.abs(Gm[:, iu[0], iu[1]]) / sh[:, None]
+    ymin = np.where((iu[0] == 0) & (iu[1] == 1), np.inf, y).min(1)
+    r = {"lnM2": np.log(np.abs(amp)), "Lq": qperp_logs(P), "lnshat": np.log(sh), "ymin": ymin,
+         "lord": q * np.log(4 * np.pi * alphas), "N": np.array(N), "neg": np.array(int((amp <= 0).sum()))}
+    if born is not None:
+        r["lnB"] = np.log(np.abs(born))
+    # the dipole factor at unit coefficients: wrappers._asym_terms as the model calls it
+    idx = torch.as_tensor(global_encode(species_pdgs(np.asarray(pdg), None, pc)))
+    Gt = torch.as_tensor(G)[idx]
+    n_ev = len(amp)
+    cas, heavy = Gt[:, 7].repeat(n_ev), (Gt[:, 2] >= 0).repeat(n_ev)
+    ptr = torch.arange(0, n_ev * N + 1, N)
+    loops = torch.full((n_ev,), float(nl), dtype=torch.float64)
+    init = src.startswith("kit_uq_")
+    logD, on, _ = _asym_terms(torch.as_tensor(P.reshape(-1, 4)), ptr, N, cas, heavy, loops, None, init)
+    lse = torch.logsumexp(torch.where(on, logD, torch.full_like(logD, -torch.inf)), 1)
+    r["logD"] = torch.where(on.any(1), lse, torch.zeros_like(lse)).numpy()
+    r["on"] = on.any(1).numpy()
+    try:   # Suprio's R: experiment._antenna_log, defined on one massless q qbar line plus gluons
+        me = types.SimpleNamespace(cfg=OmegaConf.create({"data": {"target_physics_antenna": True}}),
+                                   _slot_pdgs_by_name={name: pdg})
+        r["lant"] = AmplitudeExperiment._antenna_log(me, name, P)
+    except AssertionError:
+        pass
+    if src == "v4_epem_bbxg":
+        r["lbw"] = np.log(((sh - MZ ** 2) ** 2 + MZ ** 2 * GZ ** 2) / MZ ** 4)
+    if src == "kit_ee_tt__virt_finite":
+        t, tb = P[:, 2], P[:, 3]
+        r["beta"] = np.sqrt(np.clip(1 - 4 * (t[:, 0] ** 2 - (t[:, 1:] ** 2).sum(1)) / sh, 0, None))
+        r["cost"] = t[:, 3] / np.linalg.norm(t[:, 1:], axis=1)
+    if N >= 5 and src.startswith("kit_ee_uug"):
+        r["xsoft"] = 2 * P[:, 4:, 0].min(1) / np.sqrt(sh)
+    b = io.BytesIO()
+    np.savez_compressed(b, **{k: (np.asarray(v, dtype=np.float32) if np.ndim(v) else v) for k, v in r.items()})
+    out[key] = base64.b64encode(b.getvalue()).decode()
+print("TGTH " + json.dumps(out))
+'''
+
+REMOTE_TP = r'''
+import base64, io, json, os, sys
+import numpy as np, h5py
+sys.path.insert(0, os.getcwd())
+spec = json.loads(base64.b64decode(sys.argv[1]))
+NB = 60
+def dot(a, b): return a[..., 0] * b[..., 0] - (a[..., 1:] * b[..., 1:]).sum(-1)
+out = {}
+for key, (h5, runs) in spec.items():
+    with h5py.File(os.path.join(os.environ["DATA_DIR"], h5), "r") as f:
+        g = f["bulk_test/bulk"]; p = g["momenta"][:].astype(np.float64); t = np.log(10.0) * g["log10_me2"][:]
+    P = p[:, 0] + p[:, 1]; s = dot(P, P)
+    fin = p[:, 2:]
+    if "uq_" in h5:   # the beams are the quarks: final-final pairs and each final gluon with each beam
+        N = p.shape[1]
+        ys = [2 * np.abs(dot(p[:, i], p[:, j])) / s for i in range(N) for j in range(i + 1, N) if not (i == 0 and j == 1)]
+        V = {"lymin": np.log10(np.min(ys, 0)), "sqrts": np.sqrt(s)}
+    else:
+        n = fin.shape[1]
+        ys = [2 * dot(fin[:, i], fin[:, j]) / s for i in range(n) for j in range(i + 1, n)]
+        V = {"lymin": np.log10(np.min(ys, 0)), "xsoft": 2 * fin[:, 2:, 0].min(1) / np.sqrt(s)}
+    preds = {}
+    for arm, d in runs.items():
+        fp = os.path.join(d, "kit_benchmark", "predictions.h5")
+        if os.path.exists(fp):
+            with h5py.File(fp, "r") as f:
+                preds[arm] = np.log(10.0) * f["bulk_test/bulk/log10_me2"][:].astype(np.float64)
+            assert len(preds[arm]) == len(t), (d, len(preds[arm]), len(t))
+    lo = min([t.min()] + [q.min() for q in preds.values()]); hi = max([t.max()] + [q.max() for q in preds.values()])
+    e = np.linspace(lo, hi, NB + 1)
+    o = {"n": len(t), "missing": [a for a in runs if a not in preds], "lnM2": {"edges": e.tolist(),
+         "truth": np.histogram(t, e)[0].tolist(), **{a: np.histogram(q, e)[0].tolist() for a, q in preds.items()}},
+         "lnmed": {a: float(np.median(np.abs(q - t))) for a, q in preds.items()}}
+    w = np.exp(t - t.max())   # |M|^2 weights, one common scale for truth and every prediction
+    for v, x in V.items():
+        ev = np.linspace(x.min(), x.max(), NB + 1)
+        o[v] = {"edges": ev.tolist(), "truth": np.histogram(x, ev, weights=w)[0].tolist(),
+                **{a: np.histogram(x, ev, weights=np.exp(q - t.max()))[0].tolist() for a, q in preds.items()}}
+    out[key] = o
+print("TPH " + json.dumps(out))
+'''
+
+
+def tp_spec():
+    """{dataset: (h5 under DATA_DIR, {arm: run dir})}: the KIT 1e5 runs and the Z+4g fine-tunes at D_ft 1e4."""
+    k = json.load(open(os.path.join(HERE, "data", "kit_parents_runs_cc.json")))
+    cc = "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/"
+    spec = {}
+    for key, (proc, stem) in [(a, b) for a, b in TP.items() if b]:
+        spec[key] = ("kit_hardps/hardps_benchmark/data/full/%s.h5" % stem,
+                     {a.split()[0]: cc + d[0] for a, d in k[proc].items() if a.endswith(" n100000")})
+    z = json.load(open(os.path.join(HERE, "data", "zng_ft_benchmark_r3.json")))["runs"]
+    spec["zgggg"] = ("zng_uq/uq_zgggg.h5", {r["arm"].split("_")[1]: r["run"] for k_, r in z.items()
+                                           if k_.startswith("pre zngft3_") and "_d10000" in k_})
+    return spec
+
+
+def collect():
+    from analysis.common.readers import site_python
+    s = base64.b64encode(json.dumps({k: (v[0], v[1]) for k, v in DS.items()}).encode()).decode()
+    got = site_python(REMOTE_TGT, [str(NEV), s], "TGTH", timeout=1800)
+    have = {}
+    for k, b in got.items():
+        z = np.load(io.BytesIO(base64.b64decode(b)))
+        have.update({f"{k}/{x}": z[x] for x in z.files})
+    s = base64.b64encode(json.dumps(tp_spec()).encode()).decode()
+    tp = site_python(REMOTE_TP, [s], "TPH", timeout=1800)
+    os.makedirs(os.path.dirname(NPZ), exist_ok=True)
+    np.savez_compressed(NPZ, **have)
+    json.dump(tp, open(NPZ[:-4] + "_truepred.json", "w"))
+    print("->", NPZ, NPZ[:-4] + "_truepred.json")
+
+
+def targets(z, k):
+    """{name: per-event target} of dataset k (module docstring)."""
+    g = lambda x: z[f"{k}/{x}"].astype(np.float64)   # noqa: E731
+    lm, N = g("lnM2"), int(z[f"{k}/N"])
+    T = {"plain": lm}
+    if f"{k}/lnB" not in z.files:
+        T["emis"] = lm + g("Lq") - g("lord")
+        if f"{k}/lant" in z.files:
+            T["suprio"] = lm + (N - 4) * g("lnshat") - g("lord") - g("lant")
+        T["hybrid"] = lm + (N - 4) * g("lnshat") - g("lord")
+        if f"{k}/lbw" in z.files:
+            T["bw"] = T["emis"] + g("lbw")
+    else:
+        T["vob"] = lm - g("lnB")
+    if z[f"{k}/on"].any():
+        T["dipole"] = lm - g("logD")
+    return T
+
+
+NAMES = {"plain": r"plain $\ln|\mathcal{M}|^2$", "emis": "emission scales + coupling orders",
+         "suprio": "Suprio's target", "hybrid": r"$\hat s$ units + coupling orders",
+         "bw": "emission scales + Breit-Wigner", "dipole": "divided by the dipole factor",
+         "vob": "one loop over its Born"}
+
+
+def _band(ax, x, v, nb, **st):
+    """Median of v in nb equal-count bins of x (the 16-84% spread is the histogram panel's)."""
+    e = np.unique(np.quantile(x, np.linspace(0, 1, nb + 1)))
+    k = np.clip(np.digitize(x, e[1:-1]), 0, len(e) - 2)
+    c = np.array([np.median(x[k == i]) for i in range(len(e) - 1)])
+    m = np.array([np.median(v[k == i]) for i in range(len(e) - 1)])
+    ax.plot(c, m, marker="o", **st)
+    return m
+
+
+def plot():
+    import matplotlib.pyplot as plt
+    import plot_style as ps
+    z = np.load(NPZ)
+    col = {"plain": ps.C.blue, "emis": ps.C.vermillion, "suprio": ps.C.green, "hybrid": ps.C.orange,
+           "bw": ps.C.purple, "dipole": ps.C.sky, "vob": ps.C.yellow}
+    summ = {}
+    for k, (_, _, lab) in DS.items():
+        T = targets(z, k)
+        v = {n: x - np.median(x) for n, x in T.items()}
+        if k == "ee_tt_loop":
+            X = [(z[f"{k}/beta"].astype(float), r"top velocity $\beta$ in the $t\bar t$ frame"),
+                 (z[f"{k}/cost"].astype(float), r"$\cos\theta_t$ to the beam")]
+        elif k.startswith("ee_uug"):
+            X = [(np.log10(z[f"{k}/ymin"].astype(float)), r"$\log_{10}y_{\min}$, $y_{\min}=\min_{i<j}2p_i\cdot p_j/\hat s$"),
+                 (z[f"{k}/xsoft"].astype(float), r"softest gluon $x=2E_g/\sqrt{\hat s}$")]
+        else:
+            X = [(np.log10(z[f"{k}/ymin"].astype(float)), r"$\log_{10}y_{\min}$, $y_{\min}=\min_{i<j}2|p_i\cdot p_j|/\hat s$"),
+                 (0.5 * z[f"{k}/lnshat"].astype(float), r"$\ln\sqrt{\hat s}$, $\sqrt{\hat s}$ in GeV")]
+        fig, axs = ps.figure(2, 2)
+        axs = axs.ravel()
+        lo, hi = min(x.min() for x in v.values()), max(x.max() for x in v.values())
+        e = np.linspace(lo, hi, 61)
+        for n, x in v.items():
+            axs[0].stairs(np.histogram(x, e)[0], e, color=col[n], label=NAMES[n])
+        axs[0].set_yscale("log"); axs[0].set_xlabel("target minus its median"); axs[0].set_ylabel("events")
+        for i, (xv, xl) in enumerate(X, 1):
+            ms = [_band(axs[i], xv, x, 12, color=col[n]) for n, x in v.items()]
+            lo_, hi_ = min(m.min() for m in ms), max(m.max() for m in ms)
+            axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + 0.05 * (hi_ - lo_ + 1e-9))
+            axs[i].set_xlabel(xl); axs[i].set_ylabel("median of target minus its median")
+        ps.process_label(axs[0], lab)
+        h, l = axs[0].get_legend_handles_labels()
+        ps.legend_cell(axs[3], axs[0])
+        ps.save(fig, os.path.join(HERE, "figs", f"target_{k}"))
+        plt.close(fig)
+        iq = lambda x: float(np.subtract(*np.quantile(x, [0.84, 0.16])) / 2)   # noqa: E731
+        summ[k] = {n: {"half_width_16_84": iq(x), "std": float(x.std()),
+                       "slope_x1": float(np.polyfit(X[0][0], x, 1)[0])} for n, x in v.items()}
+        summ[k]["dipole_share_on"] = float(np.mean(z[f"{k}/on"]))
+        summ[k]["n"] = int(len(z[f"{k}/lnM2"]))
+    print("TARGETS " + json.dumps(summ))
+    tp = json.load(open(NPZ[:-4] + "_truepred.json"))
+    arm_name = {"A0": r"plain $\ln|\mathcal{M}|^2$", "A1": "emission scales + coupling orders",
+                "A2": "Suprio's target", "A3": "dipole factor", "A4": "dipole factor + emission scales",
+                "A5a": "emission scales + constants", "A6": "every known factor removed",
+                "L1": "emission scales, Laplace loss", "L3": "dipole factor, Laplace loss"}
+    pal = [ps.C.blue, ps.C.vermillion, ps.C.green, ps.C.orange, ps.C.purple, ps.C.sky, ps.C.yellow, "0.45", "0.7"]
+    for k, o in tp.items():
+        arms = [a for a in arm_name if a in o["lnM2"]]
+        sty = {a: {"color": pal[i], **({"linestyle": "--"} if a in ("L1", "L3") else {})} for i, a in enumerate(arms)}
+        vs = [("lnM2", r"$\ln|\mathcal{M}|^2$"), ("lymin", r"$\log_{10}y_{\min}$, $|\mathcal{M}|^2$-weighted")]
+        vs.append(("sqrts", r"$\sqrt{\hat s}$ [GeV], $|\mathcal{M}|^2$-weighted") if "sqrts" in o else
+                  ("xsoft", r"softest gluon $x$, $|\mathcal{M}|^2$-weighted"))
+        fig, axs = ps.figure(2, 2)
+        axs = axs.ravel()
+        for i, (v, xl) in enumerate(vs):
+            d = o[v]
+            r = ps.true_pred_hist(axs[i], [{"label": arm_name[a], "edges": d["edges"], "pred": d[a],
+                                            "truth": d["truth"], "style": sty[a]} for a in arms], xlabel=xl)
+            axs[i].set_yscale("log")
+            axs[i].set_ylabel("events" if v == "lnM2" else r"$\sum|\mathcal{M}|^2$ per bin")
+        ps.process_label(axs[0], DS[k][2])
+        ps.legend_cell(axs[3], axs[0])
+        ps.save(fig, os.path.join(HERE, "figs", f"truepred_{k}"))
+        plt.close(fig)
+        print("TRUEPRED %s n=%d missing=%s lnmed %s" % (k, o["n"], o["missing"],
+                                                        {a: round(x, 4) for a, x in o["lnmed"].items()}))
+
+
+if __name__ == "__main__":
+    collect() if sys.argv[1:] == ["collect"] else plot()
