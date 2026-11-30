@@ -132,7 +132,6 @@ def all_panel():
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel("half-width /\nno-preprocessing half-width")
     ax.set_ylabel("median error /\nno-preprocessing median error")
-    ps.process_label(ax, "all seven", loc="lower right")
     _ticks(ax)
     for lim, setl in ((ax.get_xlim(), ax.set_xlim), (ax.get_ylim(), ax.set_ylim)):
         lo, hi = np.log10(lim); p = 0.07 * (hi - lo)
