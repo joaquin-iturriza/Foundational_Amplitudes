@@ -66964,6 +66964,19 @@ entries:
       on several lines with gluons: the 1.12 wider of fitted power came from dropping the gluon-less chains, not from the
       power. Figures learned_power_widths (one column, new last row) and learned_power_fitted_over_fixed (kept rows added,
       category labels unclipped), captions cap_lp_widths_v2.txt / cap_lp_fitted_over_fixed_v2.txt, check_caption OK.'
+  - at: '2026-11-30T19:15:55+00:00'
+    text: '2026-11-30 ~21:40: (D) R''s asymmetry (analysis/preproc_settle/asymmetry.py @4383ba46c, data/asymmetry.json, figs/asymmetry,
+      caption scratchpad cap_asymmetry.txt, check_caption OK). Robust skew (q84+q16-2q50)/(q84-q16): R as in eq. 3 on narrow_check''s
+      datasets +0.02 to +0.14 (Zgg +0.30), on KIT u ubar g +0.04 vs no preprocessing +0.14, tail weight ((q97.5-q2.5)/(q84-q16))/1.97
+      0.77 vs 0.95 (R more symmetric and lighter-tailed there); catalog categories median R +0.09..+0.18 vs no preprocessing
+      ~0, mass dimension removed +0.21..+0.24 (the asymmetry comes from the s_hat units, R reduces it); all-gluon R -0.15
+      vs +0.58. Width fit ln(eps/eps_none) on ln(hw ratio), 20 points: slope 1.46, R^2 0.541; adding the change of |skew|:
+      R^2 0.552, coefficient -1.12 (more skew, lower error), Spearman with the residual -0.30; adding the tail weight: R^2
+      0.542. Mechanism, KIT first 20000 bulk_test events, 1e5 runs: R''s median error flat over its own target''s quantiles
+      (u ubar g 0.0018-0.0026, highest at the low, short side; u ubar g g 0.0027-0.0051), no preprocessing rises in its upper
+      tail (u ubar g 0.0019 -> 0.0066, u ubar g g 0.008 -> 0.025). u ubar g exception: on these 20000 events R 0.0023 vs no
+      preprocessing 0.0025 overall (narrow_check''s bulk-core read 0.0028 vs 0.0019); asymmetry does not explain it. Answer:
+      the asymmetry costs no measurable accuracy.'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
