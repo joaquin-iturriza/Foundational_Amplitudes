@@ -65718,7 +65718,7 @@ entries:
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
-    '2': FA-ccin2p3-02e8437a
+    '2': FA-ccin2p3-5bb27cd6
     '6': FA-ccin2p3-c472cb16
     '7': FA-ccin2p3-f48e7f41
   handoff:
