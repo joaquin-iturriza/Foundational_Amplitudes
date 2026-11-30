@@ -460,7 +460,7 @@
     ],
     "A4": [
      0.007624529643373711,
-     null
+     false
     ],
     "A5a": [
      0.010688409823898726,
@@ -468,11 +468,11 @@
     ],
     "A6": [
      0.009498522321057587,
-     null
+     false
     ],
     "L1": [
      0.008941580104120219,
-     false
+     true
     ],
     "L3": [
      0.002703050480874543,
@@ -496,7 +496,7 @@
     },
     "A4": {
      "A0": "loss (control's curve test failed, not counted)",
-     "A1": "win"
+     "A1": "win (curve test failed, not counted)"
     },
     "A5a": {
      "A0": "loss (control's curve test failed, not counted)",
@@ -539,7 +539,7 @@
     ],
     "A4": [
      1.3240612009788815,
-     null
+     false
     ],
     "A5a": [
      9.053915638812182,
@@ -547,11 +547,11 @@
     ],
     "A6": [
      1.0088961210301828,
-     null
+     false
     ],
     "L1": [
      5.113183501788259,
-     false
+     true
     ],
     "L3": [
      1.3514434899862904,
@@ -574,16 +574,16 @@
      "A1": "level"
     },
     "A4": {
-     "A0": "win",
-     "A1": "win"
+     "A0": "win (curve test failed, not counted)",
+     "A1": "win (curve test failed, not counted)"
     },
     "A5a": {
      "A0": "level",
      "A1": "level"
     },
     "A6": {
-     "A0": "win",
-     "A1": "win"
+     "A0": "win (curve test failed, not counted)",
+     "A1": "win (curve test failed, not counted)"
     },
     "L1": {
      "A0": "level",
@@ -618,7 +618,7 @@
     ],
     "A4": [
      20.887652159405178,
-     null
+     false
     ],
     "A5a": [
      38.979627490651964,
@@ -626,11 +626,11 @@
     ],
     "A6": [
      4.175107298934107,
-     null
+     false
     ],
     "L1": [
      22.449469056077408,
-     false
+     true
     ],
     "L3": [
      7.804487243672264,
@@ -661,7 +661,7 @@
      "A1": "loss (control's curve test failed, not counted)"
     },
     "A6": {
-     "A0": "win",
+     "A0": "win (curve test failed, not counted)",
      "A1": "level"
     },
     "L1": {
@@ -697,7 +697,7 @@
     ],
     "A4": [
      0.016274079422400556,
-     null
+     false
     ],
     "A5a": [
      0.03403486824854516,
@@ -705,7 +705,7 @@
     ],
     "A6": [
      0.007789240918535421,
-     null
+     false
     ],
     "L1": [
      0.026401569498417904,
@@ -713,7 +713,7 @@
     ],
     "L3": [
      0.006721447868765183,
-     false
+     true
     ],
     "A5b": [
      0.03629209593953124,
@@ -733,7 +733,7 @@
     },
     "A4": {
      "A0": "loss (control's curve test failed, not counted)",
-     "A1": "win"
+     "A1": "win (curve test failed, not counted)"
     },
     "A5a": {
      "A0": "loss (control's curve test failed, not counted)",
@@ -741,15 +741,15 @@
     },
     "A6": {
      "A0": "level",
-     "A1": "win"
+     "A1": "win (curve test failed, not counted)"
     },
     "L1": {
      "A0": "loss (control's curve test failed, not counted)",
      "A1": "level"
     },
     "L3": {
-     "A0": "win (curve test failed, not counted)",
-     "A1": "win (curve test failed, not counted)"
+     "A0": "win",
+     "A1": "win"
     },
     "A5b": {
      "A0": "loss (control's curve test failed, not counted)",
@@ -776,7 +776,7 @@
     ],
     "A4": [
      0.7407699273062803,
-     null
+     false
     ],
     "A5a": [
      7.5779061264118885,
@@ -784,7 +784,7 @@
     ],
     "A6": [
      3.414156151163794,
-     null
+     false
     ],
     "L1": [
      6.2182865257314095,
@@ -792,7 +792,7 @@
     ],
     "L3": [
      1.8840995174644424,
-     false
+     true
     ],
     "A5b": [
      7.5731543209212315,
@@ -811,8 +811,8 @@
      "A1": "level"
     },
     "A4": {
-     "A0": "win",
-     "A1": "win"
+     "A0": "win (curve test failed, not counted)",
+     "A1": "win (curve test failed, not counted)"
     },
     "A5a": {
      "A0": "level",
@@ -855,7 +855,7 @@
     ],
     "A4": [
      0.5552299236024058,
-     null
+     false
     ],
     "A5a": [
      6.129134313518423,
@@ -863,7 +863,7 @@
     ],
     "A6": [
      0.7941256927461334,
-     null
+     false
     ],
     "L1": [
      3.2309695001505796,
@@ -871,7 +871,7 @@
     ],
     "L3": [
      0.6940029707100842,
-     false
+     true
     ],
     "A5b": [
      6.564815907324585,
@@ -890,24 +890,24 @@
      "A1": "level"
     },
     "A4": {
-     "A0": "win",
-     "A1": "win"
+     "A0": "win (curve test failed, not counted)",
+     "A1": "win (curve test failed, not counted)"
     },
     "A5a": {
      "A0": "level",
      "A1": "level"
     },
     "A6": {
-     "A0": "win",
-     "A1": "win"
+     "A0": "win (curve test failed, not counted)",
+     "A1": "win (curve test failed, not counted)"
     },
     "L1": {
      "A0": "level",
      "A1": "level"
     },
     "L3": {
-     "A0": "win (curve test failed, not counted)",
-     "A1": "win (curve test failed, not counted)"
+     "A0": "win",
+     "A1": "win"
     },
     "A5b": {
      "A0": "level",
@@ -934,7 +934,7 @@
     ],
     "A4": [
      17.09313229409116,
-     null
+     false
     ],
     "A5a": [
      34.548425933371895,
@@ -942,7 +942,7 @@
     ],
     "A6": [
      1.5927309754186334,
-     null
+     false
     ],
     "L1": [
      21.052927532125185,
@@ -950,7 +950,7 @@
     ],
     "L3": [
      2.544505476706385,
-     false
+     true
     ],
     "A5b": [
      24.926673894054137,
@@ -977,16 +977,16 @@
      "A1": "level"
     },
     "A6": {
-     "A0": "win",
-     "A1": "win"
+     "A0": "win (curve test failed, not counted)",
+     "A1": "win (curve test failed, not counted)"
     },
     "L1": {
      "A0": "level",
      "A1": "level"
     },
     "L3": {
-     "A0": "win (curve test failed, not counted)",
-     "A1": "win (curve test failed, not counted)"
+     "A0": "win",
+     "A1": "win"
     },
     "A5b": {
      "A0": "level",
@@ -1151,7 +1151,7 @@
     ],
     "A3": [
      3.586222504103256e-05,
-     false
+     true
     ],
     "A4": [
      3.783550536625439e-05,
@@ -1182,8 +1182,8 @@
      "A0": "win (curve test failed, not counted)"
     },
     "A3": {
-     "A0": "win (curve test failed, not counted)",
-     "A1": "win (curve test failed, not counted)"
+     "A0": "win",
+     "A1": "win"
     },
     "A4": {
      "A0": "win (curve test failed, not counted)",
@@ -1222,7 +1222,7 @@
     ],
     "A3": [
      0.0001702651363219996,
-     false
+     true
     ],
     "A4": [
      0.00016588088815358074,
@@ -1254,7 +1254,7 @@
     },
     "A3": {
      "A0": "level",
-     "A1": "win (curve test failed, not counted)"
+     "A1": "win"
     },
     "A4": {
      "A0": "level",
@@ -2060,7 +2060,7 @@
     ],
     "A4": [
      1.8267841908919653,
-     null
+     true
     ],
     "A5a": [
      0.6833013377550357,
@@ -2068,7 +2068,7 @@
     ],
     "A6": [
      3.268650567321421,
-     null
+     false
     ],
     "L1": [
      0.14038138352448915,
@@ -2230,11 +2230,11 @@
     ],
     "A3": [
      0.1339965939236345,
-     false
+     true
     ],
     "A4": [
      0.6040057673876973,
-     null
+     true
     ],
     "A5a": [
      0.09455957956637029,
@@ -2242,7 +2242,7 @@
     ],
     "A6": [
      0.20095053427442444,
-     null
+     false
     ],
     "L1": [
      0.07365765048180606,
@@ -2254,7 +2254,7 @@
     ],
     "A7": [
      0.09048346707650445,
-     false
+     true
     ]
    },
    "vs": {
@@ -2553,10 +2553,10 @@
     "won": false
    },
    "A4": {
-    "win": 2,
+    "win": 0,
     "loss": 0,
-    "level": 0,
-    "won": true
+    "level": 2,
+    "won": false
    },
    "A5a": {
     "win": 0,
@@ -2565,9 +2565,9 @@
     "won": false
    },
    "A6": {
-    "win": 1,
+    "win": 0,
     "loss": 0,
-    "level": 1,
+    "level": 2,
     "won": false
    },
    "L1": {
@@ -2577,9 +2577,9 @@
     "won": false
    },
    "L3": {
-    "win": 0,
+    "win": 1,
     "loss": 0,
-    "level": 2,
+    "level": 1,
     "won": false
    },
    "A5b": {
@@ -2627,9 +2627,9 @@
     "won": false
    },
    "L3": {
-    "win": 0,
+    "win": 1,
     "loss": 0,
-    "level": 2,
+    "level": 1,
     "won": false
    },
    "A5b": {
@@ -2653,10 +2653,10 @@
     "won": false
    },
    "A4": {
-    "win": 3,
+    "win": 0,
     "loss": 0,
-    "level": 2,
-    "won": true
+    "level": 5,
+    "won": false
    },
    "A5a": {
     "win": 0,
@@ -2665,10 +2665,10 @@
     "won": false
    },
    "A6": {
-    "win": 3,
+    "win": 0,
     "loss": 0,
-    "level": 2,
-    "won": true
+    "level": 5,
+    "won": false
    },
    "L1": {
     "win": 0,
@@ -2677,10 +2677,10 @@
     "won": false
    },
    "L3": {
-    "win": 0,
+    "win": 2,
     "loss": 0,
-    "level": 5,
-    "won": false
+    "level": 3,
+    "won": true
    },
    "A5b": {
     "win": 0,
@@ -2703,10 +2703,10 @@
     "won": false
    },
    "A4": {
-    "win": 3,
+    "win": 0,
     "loss": 0,
-    "level": 2,
-    "won": true
+    "level": 5,
+    "won": false
    },
    "A5a": {
     "win": 0,
@@ -2715,10 +2715,10 @@
     "won": false
    },
    "A6": {
-    "win": 4,
+    "win": 0,
     "loss": 0,
-    "level": 1,
-    "won": true
+    "level": 5,
+    "won": false
    },
    "L1": {
     "win": 0,
@@ -2727,10 +2727,10 @@
     "won": false
    },
    "L3": {
-    "win": 0,
+    "win": 2,
     "loss": 0,
-    "level": 5,
-    "won": false
+    "level": 3,
+    "won": true
    },
    "A5b": {
     "win": 0,
@@ -2747,9 +2747,9 @@
     "won": false
    },
    "A3": {
-    "win": 0,
+    "win": 1,
     "loss": 1,
-    "level": 3,
+    "level": 2,
     "won": false
    },
    "A4": {
@@ -2803,9 +2803,9 @@
     "won": false
    },
    "A3": {
-    "win": 0,
+    "win": 1,
     "loss": 0,
-    "level": 4,
+    "level": 3,
     "won": false
    },
    "A4": {
@@ -2859,9 +2859,9 @@
     "won": false
    },
    "A3": {
-    "win": 0,
+    "win": 1,
     "loss": 2,
-    "level": 2,
+    "level": 1,
     "won": false
    },
    "A4": {
