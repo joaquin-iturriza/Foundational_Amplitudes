@@ -58600,6 +58600,9 @@ entries:
       selects on the previous validation; _validate appends only on cadence steps): append on the last step with a per-entry
       step record (run_trial.py val_curve x validate_every and kit_curves read curves by index), test, worktree, repo review;
       merged only after the test''s last runs'
+    6: 'A7 compartmentalised combination (revision 11a): smokes smoke_cat_a7, smoke_zng3_A7 (then smoke_zngft3_A7 and the
+      scorer smoke from its model), then the 25 runs (catalog parent, its KIT and H5 runs, Z+ng parents, scorers, fine-tunes
+      and controls), read under the win rule against A0, A1 and each axis''s winner'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -58783,6 +58786,11 @@ entries:
       if:
       - 'the test''s last runs submitted: merge'
       - 'a reader breaks on the extra point: fix it in the same change'
+    6:
+      feeds: 'which target preprocessing to adopt (D624/D625): one target for every axis or not feasible'
+      if:
+      - 'A7 best or level on every axis: final three-seed runs against A0 and A1 (design YES)'
+      - 'A7 loses an axis to its winner: reported as not feasible with one target, per-axis winners the answer'
   owner:
     agent: a5e8119bfcc0b1af2
     state: working
