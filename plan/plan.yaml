@@ -71583,3 +71583,4 @@ entries:
   step_waits:
     '1': CC scan CPU job ccj_13b12dc9331b (rerun at b95682d17) and the Jean Zay sync, then its scan
     '2': a mechanical-worker fix of the placement gap for a site-bound CPU job on lxplus (submit_guard/site pick)
+    '3': steps 1 and 2 (the scans)
