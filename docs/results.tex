@@ -20064,6 +20064,28 @@ classes, with the edge above for the token, and the quantum numbers keep the hel
 % allow: 8 4264 42 1 because they are the cell's width, steps, seed and length factor, settings
 % allow: 2 because it is the exponent of a squared quantity, a constant
 % allow: 50 300 600 21 because they are the catalog's heavy-quark masses and its species count, settings
+In the median of $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ (eval-only re-reads of the same two
+models, 2026-11-30; per class the median over its probes, $R$ the token's median over classes over the quantum numbers',
+interval the 68\% of a bootstrap over classes) the reading stands: $R=0.90$ $[0.88,0.92]$ on $pp$, $0.83$
+$[0.76,0.94]$ on $e^+e^-$, $0.94$ $[0.92,0.98]$ on the held-out classes without H3, $0.79$ $[0.71,0.86]$ on their
+MadEvent pools (HD4 and HD5 pooled), and $1.16$ $[1.09,1.22]$ on H3.
+% src: python3 analysis/qn_embedding/pidqn_lnmed.py plot @ae43b365a
+% claim: summary.lnmed.PP4.R=0.90
+% claim: summary.lnmed.EE4.R=0.83
+% claim: summary.lnmed.held.R=0.94
+% claim: summary.lnmed.HD.R=0.79
+% claim: summary.lnmed.H3.R=1.16
+% claim: summary.lnmed.PP4.R68.0=0.88
+% claim: summary.lnmed.PP4.R68.1=0.92
+% claim: summary.lnmed.EE4.R68.0=0.76
+% claim: summary.lnmed.EE4.R68.1=0.94
+% claim: summary.lnmed.held.R68.0=0.92
+% claim: summary.lnmed.held.R68.1=0.98
+% claim: summary.lnmed.HD.R68.0=0.71
+% claim: summary.lnmed.HD.R68.1=0.86
+% claim: summary.lnmed.H3.R68.0=1.09
+% claim: summary.lnmed.H3.R68.1=1.22
+% allow: 68 because it is the bootstrap interval's coverage, a convention
 \begin{figure}[htbp]\centering
 \includegraphics{../analysis/catalog_v4/figs/pidqn_classes.pdf}
 \caption{One-hot PDG tokens against the quantum-number encoding on the $1\times$ width-8 catalog\_v4 cell (4264 steps,
