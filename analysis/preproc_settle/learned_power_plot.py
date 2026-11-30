@@ -70,12 +70,14 @@ def plot():
     # 1b. learned_power_fitted_over_fixed: per category (one row each), each fitted-power target's half-width over the
     # fixed power's; within a row, from top: fitted power training, held out, then gluon-less chains kept training, held out
     fig, ax = ps.figure()
+    allq = []
     for i, c in enumerate(CATS):
         for j, (a, held, mk) in enumerate([(a, h, m) for a in ("learned", "learned_kept")
                                            for h, m in ((False, "o"), (True, "^"))]):
             q = [r["hw"][a] / r["hw"]["suprio"] for s, n, r in rows
                  if r["cat"] == c and (s != "train") == held and a in r["hw"]]
             if q:
+                allq += q
                 ax.scatter(q, len(CATS) - 1 - i + 0.3 - 0.2 * j + rng.uniform(-0.04, 0.04, len(q)), s=6, marker=mk,
                            color=col[a], alpha=0.5)
     for a in ("learned", "learned_kept"):
@@ -86,7 +88,7 @@ def plot():
     ax.axvline(1.0, color="0.5", linestyle=":", label="equal width")
     ax.set_xscale("log"); ax.set_xlabel("half-width over the half-width with $R$ at fixed power")
     ax.set_yticks(range(len(CATS))); ax.set_yticklabels(CATS[::-1])
-    ax.set_xlim(0.15, 1e6)   # the legend sits right of every point and of the equal-width line
+    ax.set_xlim(min(allq) / 1.5, max(allq) * 1.5)   # the data with padding; the legend sits in the empty rows above
     ax.set_ylim(-0.6, len(CATS) + 0.8)   # room above the several-lines outliers for the legend
     ps.legend(ax, "upper right")
     ps.save(fig, os.path.join(HERE, "figs", "learned_power_fitted_over_fixed"))
