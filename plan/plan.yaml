@@ -66822,6 +66822,12 @@ entries:
     units: null
     start: '2026-11-30T03:40:09+00:00'
     at: '2026-11-30T03:40:09+00:00'
+  - batch: step2_ttbar_nlo_arms
+    wall_h: 0.5
+    jobs: 15
+    units: null
+    start: '2026-11-30T03:56:21+00:00'
+    at: '2026-11-30T03:56:21+00:00'
   findings:
   - at: '2026-11-30T03:46:27+00:00'
     text: '2026-11-30 step 2 b b~ -> Z Z: the F arm (fine-tune at its search best, trial_1678''s HPs: lr_scale 2.64 -> lr
