@@ -24,7 +24,7 @@ STRATUM = {"coll_y": "collinear", "coll_gg_y": "$gg$ collinear", "coll_qg_y": "$
 ORDER = ["A0", "A1", "A5a", "A5b", "L1", "A2", "A3", "L3", "A4", "A6", "A5c"]   # one row order for every figure
 # design: arms identical to another in a setting do not run there (KIT and t tbar: A5a, A5b = A1, A6 = A4; Z+ng: A5b = A1)
 SAME = {"kit": {"A5a": "A1", "A5b": "A1", "A6": "A4"}, "tt": {"A5a": "A1", "A5b": "A1", "A6": "A4"}, "zng": {"A5b": "A1"}}
-WHY = {"A2": "Suprio's antenna refuses tops, colourless and four-quark processes (no t tbar, no catalogue)",
+WHY = {"A2": "Suprio's target not yet run on the catalogue and t tbar (antenna extended to every process, preproc_settle step 8)",
        "A5c": "one loop over Born applies only to one-loop targets"}
 
 
