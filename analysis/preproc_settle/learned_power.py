@@ -22,7 +22,9 @@ Processes read: every tree class (train and held-out sets) where his original R 
 q qbar line (both ends in or both out) plus gluons; categories massive line, one in one out, several lines, all-gluon.
     site run --job --item preproc_settle ccin2p3 FA -- python analysis/preproc_settle/learned_power.py collect
         [--theta <fit> --part i/k]   (one fit, then k parallel one-CPU parts; site run --job asks for -c 1)
+    ... learned_power.py diag --theta <fit> --part i/k   (per training process: the fit's variance at p = 0, p0, fitted; power scans)
     python analysis/preproc_settle/learned_power.py read <the parts' stdout files>  -> data/learned_power.json, .npz
+                                                                                       (+ learned_power_diag.json)
     python analysis/preproc_settle/learned_power.py plot                            -> figs/learned_power_*
 """
 import argparse, base64, functools, io, itertools, json, os, sys
@@ -90,7 +92,7 @@ def terms(trip, anti, gs):
                 yield [(ends[k][0],) + o[b[k]:b[k + 1]] + (ends[k][1],) for k in range(L)]
 
 
-def load(p, n):
+def load(p, n, alphas=False):
     from analysis.common.readers import find_pool
     f = find_pool(p["name"], p.get("sqrts"), any_window=True)
     if f is None:
@@ -100,7 +102,16 @@ def load(p, n):
     P = x[:, :4 * N].reshape(len(x), N, 4); pdgs = [int(v) for v in x[0, 4 * N:5 * N]]; amp = x[:, -1]
     if np.any(amp <= 0) or not np.all(np.isfinite(amp)):
         return None
-    return P, pdgs, np.log(amp)
+    if not alphas:
+        return P, pdgs, np.log(amp)
+    af = f[:-4] + ".alphas.npy"   # the tree pools' per-event alpha_s (fa-generation); else the generator's running
+    if os.path.exists(af):
+        a = np.asarray(np.load(af, mmap_mode="r")[:n], dtype=np.float64)
+    else:
+        from mg5_pipeline_final import compute_alphas
+        q = P[:, 0] + P[:, 1]
+        a = compute_alphas(np.sqrt(np.abs(q[:, 0] ** 2 - (q[:, 1:] ** 2).sum(1))))
+    return P, pdgs, np.log(amp), a
 
 
 def arrays(P, pdgs):
@@ -145,6 +156,32 @@ def merged_antenna(name, P, pdgs):
     return AmplitudeExperiment._antenna_log(s, name, P)
 
 
+def other_arms(name, P, pdgs, lm, ls, al, T):
+    """target_hists' targets on this process (its module docstring): emis (A1: eikonal and couplings removed), hybrid
+    (A7's regular part: mass dimension and couplings removed), dipole (Maitre: ln|M|^2 - ln sum D_t, unit coefficients,
+    final-state dipoles as the catalog runs, input_asym_initial false); the couplings q ln(4 pi alpha_s) also come off
+    Suprio's two targets here (A2's definition), their coupling-free form kept as *_nocoup"""
+    import torch
+    import mg5_pipeline_final as mg
+    from physics_scales import qperp_logs
+    from particle_ids import GLOBAL_PROPERTY_MATRIX as G, global_encode, species_pdgs
+    from wrappers import _asym_terms
+    pc = mg.PROCESSES[name]
+    q = int(mg.order_vector(pc)[2])
+    lord = q * np.log(4 * np.pi * al)
+    N, n_ev = P.shape[1], len(lm)
+    out = {"suprio_nocoup": T["suprio"], "learned_nocoup": T["learned"], "suprio": T["suprio"] - lord,
+           "learned": T["learned"] - lord, "emis": lm + qperp_logs(P) - lord, "hybrid": lm + (N - 4) * ls - lord}
+    Gt = torch.as_tensor(G)[torch.as_tensor(global_encode(species_pdgs(np.asarray(pdgs), None, pc)))]
+    logD, on, _ = _asym_terms(torch.as_tensor(P.reshape(-1, 4)), torch.arange(0, n_ev * N + 1, N), N,
+                              Gt[:, 7].repeat(n_ev), (Gt[:, 2] >= 0).repeat(n_ev),
+                              torch.zeros(n_ev, dtype=torch.float64), None, False)
+    if on.any():
+        lse = torch.logsumexp(torch.where(on, logD, torch.full_like(logD, -torch.inf)), 1)
+        out["dipole"] = lm - torch.where(on.any(1), lse, torch.zeros_like(lse)).numpy()
+    return out
+
+
 def lnR(A, X0, XF, th):
     z = A + X0 + XF @ th
     mx = z.max(0)
@@ -179,10 +216,10 @@ def objective(th, data):
 
 def read_one(args):
     s, p, th = args
-    r = load(p, N_READ)
+    r = load(p, N_READ, alphas=True)
     if r is None:
         return s, p["name"], "no pool or signed"
-    P, pdgs, lm = r
+    P, pdgs, lm, al = r
     cat = classify(pdgs, P)[0]
     if cat in ("covered", "colourless"):
         return s, p["name"], cat
@@ -198,16 +235,75 @@ def read_one(args):
         R2 = R1   # his chains need quark ends: the ring stays
     base = lm + (N - 4) * ls
     T = {"plain": lm, "suprio": base - R1, "learned": base - R2}
+    T.update(other_arms(p["name"], P, pdgs, lm, ls, al, T))
     G = np.einsum("npc,nqc->npq", P * np.array([1.0, -1.0, -1.0, -1.0]), P)
     ys = [2 * np.abs(G[:, i, j]) / np.exp(ls) for i in range(N) for j in range(i + 1, N) if (i, j) != (0, 1)]
     hw = lambda x: float(np.subtract(*np.quantile(x, [0.84, 0.16])) / 2)   # noqa: E731
     rng = np.random.default_rng(0)
     boot = [hw(T["learned"][i]) / hw(T["suprio"][i]) for i in (rng.integers(0, len(lm), len(lm)) for _ in range(200))]
+    w95 = lambda x: float(np.subtract(*np.quantile(x, [0.975, 0.025])) / 2)   # noqa: E731
     return s, p["name"], {"cat": cat, "N": N, "pdgs": pdgs, "hw": {k: hw(v) for k, v in T.items()},
+                          "w95": {k: w95(v) for k, v in T.items()}, "std": {k: float(np.std(v)) for k, v in T.items()},
+                          "std_lord": float(np.std(T["suprio"] - T["suprio_nocoup"])),
                           "ratio_ci": [float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))],
-                          "ev": {**{k: v.astype(np.float32) for k, v in T.items()},
+                          "ev": {**{k: v.astype(np.float32) for k, v in T.items() if not k.endswith("_nocoup")},
                                  "lymin": np.log10(np.min(ys, 0)).astype(np.float32),
                                  "lnshat": ls.astype(np.float32)}}
+
+
+def chain_powers(P, pdgs, th):
+    """every chain with gluons of the process's colour terms, once: (theory p0, fitted p_c, ends on different lines)"""
+    cat, trip, anti, gs, massive = classify(pdgs, P)
+    nat, boson, seen = lines(pdgs, trip, anti), float(any(abs(p) in BOSONS for p in pdgs)), {}
+    for t in terms(trip, anti, gs):
+        for c in t:
+            if len(c) > 2 and c not in seen:
+                e1, e2 = c[0], c[-1]
+                tr, an = (e1, e2) if e1 in trip else (e2, e1)
+                diff = float(nat.get(tr) != an)
+                p0 = 1.0 if diff else (0.0 if boson else -1.0)
+                phi = np.array([1.0, (e1 < 2) + (e2 < 2), boson, sum(g < 2 for g in c[1:-1]), sum(g >= 2 for g in c[1:-1]),
+                                (e1 in massive) + (e2 in massive), diff])
+                seen[c] = (p0, float(p0 + phi @ th), diff)
+    return list(seen.values())
+
+
+PSCAN = np.round(np.linspace(-2, 2, 21), 2)
+
+
+def diag_one(args):
+    """one training process of the fit, the fit's own target (no couplings, as fitted): its eq.-4 variance term at
+    p = 0 on every chain (the merged antenna), at his theory p0 and at the fitted p_c; its half-width and 95% width at
+    each; for several-line processes the variance and half-width with one common power p on every chain (PSCAN) and
+    the chains' fitted powers against p0"""
+    p, th = args
+    r = fit_one((p,))
+    if r is None:
+        return None
+    name, base, A, X0, XF = r
+    P, pdgs, _ = load(p, N_FIT)
+    cat = classify(pdgs, P)[0]
+    hw = lambda x: float(np.subtract(*np.quantile(x, [0.84, 0.16])) / 2)   # noqa: E731
+    w95 = lambda x: float(np.subtract(*np.quantile(x, [0.975, 0.025])) / 2)   # noqa: E731
+    o = {"cat": cat, "pdgs": pdgs}
+    for k, T in (("p=0", base - lnR(A, 0 * X0, XF, 0 * th)[0]), ("p0", base - lnR(A, X0, XF, 0 * th)[0]),
+                 ("fitted", base - lnR(A, X0, XF, th)[0])):
+        o[k] = {"var": float(np.var(T)), "hw": hw(T), "w95": w95(T)}
+    if cat == "several lines":
+        sc = [base - lnR(A + q * XF[..., 0], 0 * X0, XF, 0 * th)[0] for q in PSCAN]
+        o["scan"] = {"p": PSCAN.tolist(), "var": [float(np.var(T)) for T in sc], "hw": [hw(T) for T in sc]}
+        o["chains"] = chain_powers(P, pdgs, th)
+    return name, o
+
+
+def diag(th, part):
+    i, k = map(int, part.split("/"))
+    out = {}
+    with Pool(len(os.sched_getaffinity(0))) as pl:
+        for r in pl.imap_unordered(diag_one, [(p, th) for p in procs("train")][i::k], chunksize=1):
+            if r:
+                out[r[0]] = r[1]
+    print("LPDIAG " + json.dumps({"part": part, "rows": out}))
 
 
 def procs(setname):
@@ -262,7 +358,7 @@ def collect(theta=None, part="0/1"):
 
 def read(paths):
     """the parts' job outputs merged into one json and one npz; every part must carry the same fit"""
-    meta, ev = None, {}
+    meta, ev, diag_rows = None, {}, {}
     for path in paths:
         for l in open(path, errors="replace"):
             if l.startswith("LPMETA "):
@@ -274,11 +370,15 @@ def read(paths):
                 meta["skipped"] += m["skipped"]; meta["n_covered"] += m["n_covered"]
                 for s, r in m["rows"].items():
                     meta["rows"].setdefault(s, {}).update(r)
+            elif l.startswith("LPDIAG "):
+                diag_rows.update(json.loads(l[7:])["rows"])
             elif l.startswith("LPNPZ "):
                 ev.update(np.load(io.BytesIO(base64.b64decode(l[6:].strip()))))
     k = {int(p.split("/")[1]) for p in meta["parts"]}
     assert len(k) == 1 and sorted(int(p.split("/")[0]) for p in meta["parts"]) == list(range(k.pop())), meta["parts"]
     meta.pop("part")
+    if diag_rows:
+        json.dump(diag_rows, open(os.path.join(HERE, "data", "learned_power_diag.json"), "w"), indent=0)
     json.dump(meta, open(os.path.join(HERE, "data", "learned_power.json"), "w"), indent=0)
     np.savez_compressed(os.path.join(HERE, "data", "learned_power.npz"), **ev)
     print("->", os.path.join(HERE, "data", "learned_power.{json,npz}"), meta["n_jobs"], "processes,", len(ev), "arrays")
@@ -286,13 +386,15 @@ def read(paths):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["collect", "read", "plot"])
+    ap.add_argument("cmd", choices=["collect", "diag", "read", "plot"])
     ap.add_argument("paths", nargs="*")
     ap.add_argument("--theta", help="comma-separated: the fit's 7 coefficients, its objective at p0, fitted")
     ap.add_argument("--part", default="0/1")
     a = ap.parse_args()
     if a.cmd == "collect":
         collect([float(x) for x in a.theta.split(",")] if a.theta else None, a.part)
+    elif a.cmd == "diag":
+        diag(np.array([float(x) for x in a.theta.split(",")][:NPHI]), a.part)
     elif a.cmd == "read":
         read(a.paths)
     else:
