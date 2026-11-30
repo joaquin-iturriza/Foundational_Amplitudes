@@ -1694,6 +1694,13 @@ def cmd_leave_check(a):
     print("plan: %s: every next step is in flight, waited on or held" % a.id)
 
 
+def free_nexts(e):
+    """Next steps with no step_waits entry, or whose wait text names the launch of an owner."""
+    w = e.get("step_waits") or {}
+    return [(k, v) for k, v in nexts(e) if not (w.get(k) or w.get(str(k)))
+            or re.search(r"new owner|next owner", str(w.get(k) or w.get(str(k))), re.I)]
+
+
 def owner_actions(d, st, t=None, msgs=None, events=None):
     """[(entry, action, agent, reason)] per running entry, one action at most: 'resume' (an open event of its work,
     or a reason to move, with its owner stopped), 'launch' (something to do and no live owner: a fresh owner from the
@@ -1751,11 +1758,11 @@ def owner_actions(d, st, t=None, msgs=None, events=None):
                 "the entry (no hand-off yet)"
             out.append((e, "launch", None, "%s; a fresh owner from %s: plan brief %s, then plan owner %s --agent <id>"
                         % ("open events " + ", ".join(x[0] for x in evs) if evs else r[0], src, e["id"], e["id"])))
-        elif nexts(e):
+        elif free_nexts(e):
             # 2026-11-30: hp_defaults, owner closed with next steps, no launch listed for 7 h (no event, no reason)
             h = (e.get("handoff") or {}).get("written", "")[:16] or "the entry (no hand-off yet)"
             out.append((e, "launch", None, "its owner closed and %d next steps wait; a fresh owner from the hand-off "
-                        "of %s: plan brief %s, then plan owner %s --agent <id>" % (len(nexts(e)), h, e["id"], e["id"])))
+                        "of %s: plan brief %s, then plan owner %s --agent <id>" % (len(free_nexts(e)), h, e["id"], e["id"])))
     return out
 
 

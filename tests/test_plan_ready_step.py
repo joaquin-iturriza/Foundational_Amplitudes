@@ -109,3 +109,14 @@ def test_closed_owner_with_next_steps_launches(tmp_path, monkeypatch):
     d["entries"][0]["next"] = {1: "s"}
     monkeypatch.setattr(plan, "owner_state", lambda e_, t_=None: "stopped")
     assert acts(plan, d, st, t) == []
+
+
+def test_closed_owner_waited_steps(tmp_path, monkeypatch):
+    plan = load(tmp_path)
+    d, st, t = world(plan, monkeypatch, "closed", step_waits={1: "until 2026-12-05", "2": "result of other entry"})
+    monkeypatch.setattr(plan, "runs_of", lambda e_, st_: [])
+    monkeypatch.setattr(plan, "entry_reason", lambda *a, **k: None)
+    assert acts(plan, d, st, t) == []                                  # every step waits on a condition
+    d["entries"][0]["step_waits"][1] = "waits for a new owner"
+    a = acts(plan, d, st, t)
+    assert [x[1] for x in a] == ["launch"] and "1 next steps wait" in a[0][3], a
