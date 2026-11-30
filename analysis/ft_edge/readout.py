@@ -322,6 +322,17 @@ def fig_dsave(T, ps):
             for c, hh in zip(cells[6:], (h1, h2)):
                 ps.legend_cell(c, _handles_ax(hh))
         ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_dsave_{kind}"))
+    for i in range(0, len(order), 2):   # abs, each row its own 1x2 figure, for slides (the 2x3 is unreadable there)
+        fig, axs = ps.figure(ncols=2)
+        for ax, tg in zip(axs, order[i:i + 2]):
+            for arm, (lab, col, mk) in ARM.items():
+                x = [D for D in sorted(T[tg]) if arm in T[tg][D]]
+                ax.plot(x, [T[tg][D][arm]["all"]["med_r"] for D in x], marker=mk, color=getattr(ps.C, col), label=lab)
+            ax.set_xscale("log"); ax.set_yscale("log")
+            ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(YR)
+            ps.process_label(ax, TARGETS[tg])
+        legend_room(fig, axs[0], "lower left", ps)
+        ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_dsave_abs_row{i // 2 + 1}"))
 
 
 FLOOR = 2.0 ** -24   # float32 resolution of the saved predictions: a smaller |ln ratio| is drawn at it
@@ -331,7 +342,9 @@ def fig_delta(R, ps, D=10000.0):
     """Delta plots: the distribution of log10 |ln(pred/true)| of every test event, fine-tuned and from scratch,
     at one D_train per target."""
     fig, axs = ps.figure(2, 3)
-    for ax, tg in zip(axs.ravel(), [t for t in TARGETS]):
+    rows = [ps.figure(ncols=2) for _ in range((len(TARGETS) + 1) // 2)]   # each row its own 1x2 figure, for slides (as fig_dsave's abs)
+    for ax, ax1, tg in zip(axs.ravel(), [a for _, r in rows for a in r], [t for t in TARGETS]):
+      for ax in (ax, ax1):
         vs = {arm: R.get(f"dsave|{tg}|{D:g}|{arm}|s42") for arm in ARM}
         vs = {a: np.log10(np.maximum(np.abs(v["r"].astype(float)), FLOOR)) for a, v in vs.items() if v is not None}
         if not vs:
@@ -346,6 +359,9 @@ def fig_delta(R, ps, D=10000.0):
         ps.process_label(ax, TARGETS[tg])
     ps.legend(axs.ravel()[0], "upper left")
     ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_dsave_delta_d{int(np.log10(D))}"))
+    for i, (f1, r) in enumerate(rows):
+        ps.legend(r[0], "upper left")
+        ps.save(f1, os.path.join(HERE, "figs", f"ft_edge_dsave_delta_d{int(np.log10(D))}_row{i + 1}"))
 
 
 def fig_kin(R, ps, D=1000.0):
