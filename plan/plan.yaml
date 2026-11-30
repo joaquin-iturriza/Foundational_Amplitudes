@@ -65205,6 +65205,38 @@ entries:
       intermediate checkpoints deleted after reading (steps 1, best and final kept). Not in this design: the batch-size question
       (D649 asks small-data fine-tunes to search the batch; D426 forbids searching batch with lr in pretrain_data_saving),
       asked to Joaquin.'
+    fix_at: '2026-11-30T02:07:18+00:00'
+    fix: '1) Not a repeat / prior incomplete (check 5): docs/results.tex par:nogain and ''What the start already holds on
+      ee -> Z gamma'' (2026-10-24/25, lines ~16408-16507; nogain_readout.py, nogain_readout_za.py @3ca721f3, data/nogain_arms.json,
+      nogain_lowlr.json) already read the same mechanism on another target: a ridge read-out of the frozen pretrained trunk
+      (tools/linear_readout.py, the same ridge_loo this design uses) beats the fine-tune by 1.81-6.69x in 6 of 8 rungs, the
+      fine-tune''s best checkpoint sits at 13-14% of the run, and the search window is not the cause. The prior omits it although
+      it searched ''linear read-out''. Cite it, say what this design adds (other targets, median |ln|, along the run), and
+      use its numbers as the check for the refit-head measure (explanation b). Also the earlier FIX''s point 1 asked to re-read
+      the 16 null-parent runs (runs/dsave_diag_hmap_ft_*) in median |ln(pred/true)| per region with analysis/ft_edge/reread.py.
+      That is not done and no reason is given: do it (CPU), or say why not. 2) The measure responds (check 2): linear CKA
+      per block has no data showing it moves. Show its range before the outcome relies on it, e.g. the smoke reports the CKA
+      against the parent of N@S at step 0 and of the existing stage-2 fine-tune best models (trial_0120, trial_1678) against
+      their parents. 3) Outcome criteria (check 4): (c) uses ''val/train above 3'' sourced to 155d1ab8, but that commit''s
+      bound is on separation = (val/train at the end)/(smallest val/train in the run) <= 3, not on val/train itself. Scratch''s
+      val/train is already 2-48 (ft_hpo_diag), so the number does not carry over. Use the rule''s own quantity, or source
+      another bound. (e) and (f) compare F''s update size and optimizer-state norms against S''s, but the two runs'' HPs set
+      those quantities before any run: b b~ -> Z Z F lr 0.007817x2.64 = 2.06e-2 against S 5.68e-3; t t~ one loop F 1.28e-3
+      against S 1.12e-2; muon_wd 1.4e-3 against 1.7e-2 and 1.1e-3 against 3.4e-2. So (e) is decided by the lr ratio (seen
+      on b b~ Z Z, not seen on t t~), and (f) is seen whatever happens. Compare against arms that hold the HPs: S@F (F''s
+      HPs, scratch init) for the restart''s lr and optimizer state, and F@S against N@S. Or normalise by lr, and say so. 4)
+      Disk (check 14): CC-IN2P3''s /sps/lpnhe reads 512G size, 12G free (98% used) now (site run ccin2p3 df, 2026-11-30),
+      and the parents and source trials are there. The design gives no per-job size: estimate it now from an existing checkpoint
+      (EMA + live + optimizer state, 25 per run) and state jobs at once per site against free disk. The fallback ''intermediate
+      checkpoints deleted after reading'' deletes checkpoints, which CLAUDE.md lists as costly. Write them to the job''s scratch
+      as transient reader inputs, with trajectory.json and the steps 1/best/final kept as the outputs, so nothing kept is
+      deleted. 5) The batch question: the design says it is ''asked to Joaquin'', but the entry''s asks list is empty. Record
+      it with plan ask, quoting D426 and D649 whole, with what each answer changes for this batch: if D649 applies, F and
+      S come from searches with batch, and these runs read the full-batch cells only. Checks that hold: one change per pair
+      (same base_config per target, the ft/scr sweep configs differ only in pretrained_path, the fine_tune stats keys and
+      lr against lr_scale/layer_decay, all listed); keys listed per arm; HETEROSC with mu_mse; no sweep; seeds 3 per arm uniform
+      with the spread measured in the batch (effects 2.1-4.3x in the null-parent read, 3.25x step-1 median ratio at b b~ ->
+      Z Z D=3162 against band 2.38); cost 12 GPU-h with a D395 smoke; test split as in step 1.'
   handoff:
     state: 'Step 1 done, design PASSED 2026-11-29: every cell re-read (dsave 96/96, restart 21/21, Z+4g 22/24) with regions
       on every target; the one-loop t t~ and b b~ Z Z pools (unshifted after training) matched by reread.py''s col/born,1,ln
