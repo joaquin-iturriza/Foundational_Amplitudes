@@ -58830,8 +58830,6 @@ entries:
       (CC, --mem 128G), smoke_tt_A2, smoke_ttloop_A2 once CC /sps/lpnhe has room past the site gate''s 5 GB margin; on their
       pass the 12 runs (cat_a2; pre_tt_A2 and pre_ttloop_scr_A2_d* at once; pre_ttloop_ft_A2_* on pre_tt_A2''s end; pre_catft_A2
       x2 and pre_h5ft/h5scr_a2_d* on cat_a2''s end), read by read.py, verdict_figs and colourless_read'
-    9: Send Joaquin the 12 relabelled target-distribution figures in order (ee_uug ... v4_epem_wpwmzz) once the relabel worker's
-      redraw passes send_check
     10: 'A2 catalog chain (revision 11c): on smoke_cat_a2_r2''s pass (FA-ccin2p3-0b070ec4, --time 03:45:00 after the 02:00:00
       smoke''s own wall refusal) the parent cat_a2 (CC, --mem 128G, --time 06:00:00, SUBEPOCH_OK=1), then on its end pre_catft_A2
       x2 and pre_h5ft/h5scr_a2_d1000/_d10000; read by read.py, verdict_figs and colourless_read'
@@ -59090,11 +59088,6 @@ entries:
       if:
       - 'A2 wins an axis (>= 2 wins, no loss vs A0 and A1): the axis verdict is re-read with A2 as a winner'
       - 'A2 wins no new axis: the 11:45 verdict stands with A2''s rows added'
-    9:
-      feeds: Joaquin's request for clearer names on the target-distribution figures
-      if:
-      - 'passes: sent in order'
-      - 'refused: fix the label, redraw'
     10:
       feeds: 'which target to adopt (D624/D625): A2''s rows on legs zero-shot H2/H2.5, phase space fine-tuned and loops H5'
       if:
@@ -66608,7 +66601,6 @@ entries:
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
-    '9': worker aec03f3dd2b79a1a6 reverting the two legend labels and fixing the send_check slash rule
     '8': FA-ccin2p3-bd1d9cf1 FA-ccin2p3-e0ad1895
     '6': FA-ccin2p3-db6a0f8a
     '10': FA-ccin2p3-0b070ec4
