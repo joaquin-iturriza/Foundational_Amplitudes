@@ -105,6 +105,7 @@ def main():
     for k, v in s["lnmed"].items():
         print(k, v, "| MSE R", round(s["mse"][k]["R"], 3))
     plot(res, cls)
+    print(json.dumps({"summary": s}))   # the claims line tools/verify_claims.py reads
 
 
 if __name__ == "__main__":
