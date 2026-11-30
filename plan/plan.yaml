@@ -58416,6 +58416,8 @@ entries:
       value, and a run with no cadence step falls back to the NLL and can save no best checkpoint): _validate, _track_train_eval
       and AmplitudeExperiment._validate append on the last step too, with a test; in a worktree, repo review; merged only
       after this test''s last runs are submitted, so no comparison of the test mixes the two behaviours'
+    11: Find why the A4/A6 fine-tunes (Z+ng; check t tbar, KIT catalog, H5 A6) do not move mu (finding 2026-11-30T04:20 (3);
+      read-only investigation running); then read.py over every axis, figures, the result to Joaquin
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -58591,6 +58593,13 @@ entries:
       if:
       - 'test passes and reviewer passes: merge after the test''s last submission'
       - 'a reader breaks on the extra curve point: fix the reader in the same change'
+    11:
+      feeds: which target wins the legs and loops fine-tuned axes (D624/D625/D631)
+      if:
+      - 'a code defect: fix it where every fine-tune picks it up (config default or shared code, test, repo review), rerun
+        the affected fine-tunes under a design revision passed by the design reviewer, then read'
+      - 'optimisation (sigma absorbing the residual, no defect): a design revision of the fine-tune protocol for every arm
+        alike (e.g. fine_tune.reset_sigma_head), design review, rerun, read; the current reads listed apart'
   owner:
     agent: a0d1f8d9fd63fbb7d
     state: working
