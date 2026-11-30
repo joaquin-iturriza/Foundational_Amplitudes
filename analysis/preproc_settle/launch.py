@@ -215,6 +215,9 @@ def runs():
     R.append(kit_run("smoke_zngft3_A3", "ccin2p3", ZNG_DS[3], 1000, 49, "A_ft", zng_keys("A3"), ZNG_LR, 0.3, "smoke",
                      env={"KIT_PARENT": "runs/kit/kit_A_uq_zg_me2_n500000_t50_smoke_zng3_A3_r2_seed43"}))
     R += [cat_run(a, "smoke", smoke=True) for a in ["A0", "A1", "A3", "A4", "A5a", "A5b", "A6", "L1", "A7"]]
+    # the 1e6 rung's path (revision 11a): __valtest pools, training, sigma stage, kit_predict's rebuild, scoring
+    R.append(kit_run("smoke_kit_valtest", "ccin2p3", "kit_ee_uug__me2", 1000000, 50, "A", ARM["A0"], KIT_LR, 0.3, "smoke",
+                     env={"KIT_PARENT": KIT_BASE["uug"], "KIT_VALTEST": "1"}))
     # A7 (revision 11a): the joint Z+ng parent, its n=4 fine-tune from that smoke's model (hybrid c_p frozen from the
     # parent, asym_logF0 re-centred), the catalog cell above
     R.append(sm("zng3_A7", "lxplus", ZNG_DS[0], "A", zng_keys("A7"), ZNG_LR, {"KIT_PARENT": ZNG_BASE}, ZNG_DS[1:3]))
