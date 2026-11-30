@@ -42,14 +42,18 @@ def test_resid_shifts_E_by_rhat_only(tmp_path=None):
     import json, pathlib, tempfile, types
     tmp_path = tmp_path or pathlib.Path(tempfile.mkdtemp())
     src = os.path.join(os.path.dirname(L.__file__), "data", "logf_process.json")
-    out = str(tmp_path / "r.json")
-    L.cmd_resid(types.SimpleNamespace(emeas=src, seeds=1, out=out))
-    J, R = json.load(open(src))["processes"], json.load(open(out))
-    n = "dc_bbx_hhh"
-    p = R["processes"][n]
-    assert p["E_meas"] == J[n]["E"] and abs(p["E"] - J[n]["E"] - p["r_hat"]) < 1e-12
-    assert abs(p["level_p"] - (J[n]["level"] - J[n]["m2000"] + p["E"])) < 1e-12
-    assert len(R["resid"]["cf_r"]) == 1352 and R["resid"]["D1_median_abs_r_train"] > 0
+    rh = {}
+    for kin in (False, True):   # step 34 (--kin): the same shift with the kinematic descriptors added
+        out = str(tmp_path / f"r{kin}.json")
+        L.cmd_resid(types.SimpleNamespace(emeas=src, seeds=1, out=out, kin=kin))
+        J, R = json.load(open(src))["processes"], json.load(open(out))
+        n = "dc_bbx_hhh"
+        p = R["processes"][n]
+        assert p["E_meas"] == J[n]["E"] and abs(p["E"] - J[n]["E"] - p["r_hat"]) < 1e-12
+        assert abs(p["level_p"] - (J[n]["level"] - J[n]["m2000"] + p["E"])) < 1e-12
+        assert len(R["resid"]["cf_r"]) == 1352 and R["resid"]["D1_median_abs_r_train"] > 0 and R["resid"]["kin"] == kin
+        rh[kin] = p["r_hat"]
+    assert rh[False] != rh[True]   # the descriptors reach the network
 
 
 if __name__ == "__main__":

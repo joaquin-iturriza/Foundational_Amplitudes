@@ -421,8 +421,10 @@ def cmd_resid(a):
     rec = lambda f: [str(p["name"]) for p in __import__("yaml").safe_load(open(os.path.join(ROOT, "recipes", f + ".yaml")))["processes"]]
     tr, ho = rec("catalog_daniel_train"), [n for n in rec("catalog_daniel_heldout") if n in L]
     assert len(tr) == 1352 and all(L[n]["m2000"] is not None for n in tr), "every training process needs E_meas and m2000"
-    Xtr = np.array([pl.process_features(meta[n], dc[n]) for n in tr])
-    Xho = np.array([pl.process_features(meta[n], dc[n]) for n in ho])
+    # --kin (step 34, D652): the final state's kinematic descriptors (attempt E's kin map inputs) added to the descriptors
+    feat = lambda n: np.concatenate([pl.process_features(meta[n], dc[n]), pl.kin(meta[n]) if a.kin else []])
+    Xtr = np.array([feat(n) for n in tr])
+    Xho = np.array([feat(n) for n in ho])
     r = np.array([L[n]["m2000"] - L[n]["E"] for n in tr])
     seeds = range(a.seeds)
 
@@ -442,7 +444,7 @@ def cmd_resid(a):
         E = v["E"] + float(rh[n])
         out["processes"][n] = dict(v, E_meas=v["E"], r_hat=float(rh[n]), E=E,
                                    level_p=(v["level"] - v["m2000"] + E) if v["level"] is not None else None)
-    out["resid"] = {"seeds": a.seeds, "D1_median_abs_r_train": float(np.median(np.abs(r))),
+    out["resid"] = {"seeds": a.seeds, "kin": a.kin, "D1_median_abs_r_train": float(np.median(np.abs(r))),
                     "cf_median_abs_r_minus_rhat_train": float(np.median(np.abs(r - cf))),
                     "cf_r": dict(zip(tr, cf.tolist()))}
     json.dump(out, open(a.out, "w"), indent=1)
@@ -489,6 +491,7 @@ def main():
     q = sub.add_parser("resid")
     q.add_argument("--emeas", default=os.path.join(HERE, "data", "logf_process.json"))
     q.add_argument("--seeds", type=int, default=30)
+    q.add_argument("--kin", action="store_true", help="add perevent_level.kin (the final state's kinematic descriptors)")
     q.add_argument("--out", default=os.path.join(HERE, "data", "logf_resid.json"))
     f = sub.add_parser("families")
     f.add_argument("read", help="a read's JSON (data/step32_read.json)")
