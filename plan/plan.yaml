@@ -63121,6 +63121,7 @@ entries:
     '7': FA-lxplus-e27bd191
     '1': FA-ccin2p3-da147c8e FA-ccin2p3-9292cd75 FA-ccin2p3-6a8e95fd FA-ccin2p3-04c04aea
     '9': detached cc_reads1 (score.py zs pre6) and FA-ccin2p3-da147c8e FA-ccin2p3-9292cd75 FA-ccin2p3-6a8e95fd FA-ccin2p3-04c04aea
+    '10': the test's last fine-tune submission (steps 1, 3, 5)
   handoff:
     state: 'Closing at the context limit (2026-11-30 ~02:10 CET). In flight: (1) Z+ng fine-tune wave (108 runs, launch.py
       @cae2d2823): 4 n=2 controls on lxplus FA-lxplus-f2556b29 c06bded5 d3a73414 be85bfbe; 104 on CC sent one by one by a
