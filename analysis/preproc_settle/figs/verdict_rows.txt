@@ -1,59 +1,96 @@
-Every figure has the same 10 rows, top to bottom: plain $\ln|\mathcal{M}|^2$, eikonal factor, + symmetry factors, + propagators, Suprio's target, dipole factor, dipoles + eikonal factor, dipoles + all, dipoles + $\hat s$ units, loop over Born
+Every figure has the same 10 rows, top to bottom: no preprocessing, eikonal and couplings
+removed, eikonal and symmetry
+factors removed, eikonal and
+propagators removed, $R$ as in
+eq. 3, Maitre, Maitre and
+eikonal, Maitre, eikonal,
+propagators removed, Maitre and mass
+dimension removed, $V/B$
 
 verdict_kit_scratch_uug
   panels, left to right then top to bottom: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft
-  empty: loop over Born: one loop over Born applies only to one-loop targets
-  copy: + symmetry factors = eikonal factor (same numbers) for: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft
-  copy: + propagators = eikonal factor (same numbers) for: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft
-  copy: dipoles + all = dipoles + eikonal factor (same numbers) for: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft
-  copy: dipoles + $\hat s$ units = dipole factor (same numbers) for: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft
+  empty: $V/B$: one loop over Born applies only to one-loop targets
+  copy: eikonal and symmetry
+factors removed = eikonal and couplings
+removed (same numbers) for: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft
+  copy: eikonal and
+propagators removed = eikonal and couplings
+removed (same numbers) for: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft
+  copy: Maitre, eikonal,
+propagators removed = Maitre and
+eikonal (same numbers) for: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft
+  copy: Maitre and mass
+dimension removed = Maitre (same numbers) for: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft
 
 verdict_kit_scratch_uugg
   panels, left to right then top to bottom: $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
-  empty: loop over Born: one loop over Born applies only to one-loop targets
-  copy: + symmetry factors = eikonal factor (same numbers) for: $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
-  copy: + propagators = eikonal factor (same numbers) for: $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
-  copy: dipoles + all = dipoles + eikonal factor (same numbers) for: $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
-  copy: dipoles + $\hat s$ units = dipole factor (same numbers) for: $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
+  empty: $V/B$: one loop over Born applies only to one-loop targets
+  copy: eikonal and symmetry
+factors removed = eikonal and couplings
+removed (same numbers) for: $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
+  copy: eikonal and
+propagators removed = eikonal and couplings
+removed (same numbers) for: $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
+  copy: Maitre, eikonal,
+propagators removed = Maitre and
+eikonal (same numbers) for: $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
+  copy: Maitre and mass
+dimension removed = Maitre (same numbers) for: $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
 
 verdict_kit_finetuned_uug
   panels, left to right then top to bottom: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft
-  empty: Suprio's target: Suprio's target was not run on the fine-tuned KIT reads (it applies there)
-  empty: loop over Born: one loop over Born applies only to one-loop targets
-  copy: dipoles + $\hat s$ units = dipole factor (same numbers) for: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft
+  empty: $R$ as in
+eq. 3: Suprio's target was not run on the fine-tuned KIT reads (it applies there)
+  empty: $V/B$: one loop over Born applies only to one-loop targets
+  copy: Maitre and mass
+dimension removed = Maitre (same numbers) for: $u\bar ug$ bulk core; $u\bar ug$ deepest collinear; $u\bar ug$ deepest soft
 
 verdict_kit_finetuned_uugg
   panels, left to right then top to bottom: $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
-  empty: Suprio's target: Suprio's target was not run on the fine-tuned KIT reads (it applies there)
-  empty: loop over Born: one loop over Born applies only to one-loop targets
-  copy: dipoles + $\hat s$ units = dipole factor (same numbers) for: $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
+  empty: $R$ as in
+eq. 3: Suprio's target was not run on the fine-tuned KIT reads (it applies there)
+  empty: $V/B$: one loop over Born applies only to one-loop targets
+  copy: Maitre and mass
+dimension removed = Maitre (same numbers) for: $u\bar ugg$ bulk core; $u\bar ugg$ deepest $gg$ collinear; $u\bar ugg$ deepest $qg$ collinear; $u\bar ugg$ deepest soft
 
 verdict_legs_zeroshot
   panels, left to right then top to bottom: catalogue $2\to4$; catalogue $2\to5$; $Z+4g$, raw; $Z+4g$, shape only
-  empty: dipoles + $\hat s$ units: not run in this setting
-  empty: loop over Born: one loop over Born applies only to one-loop targets
-  copy: + propagators = eikonal factor (same numbers) for: $Z+4g$, raw; $Z+4g$, shape only
+  empty: $V/B$: one loop over Born applies only to one-loop targets
+  copy: eikonal and
+propagators removed = eikonal and couplings
+removed (same numbers) for: $Z+4g$, raw; $Z+4g$, shape only
 
 verdict_legs_zng
   panels, left to right then top to bottom: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
-  empty: dipoles + $\hat s$ units: not run in this setting
-  empty: loop over Born: one loop over Born applies only to one-loop targets
-  copy: + propagators = eikonal factor (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
+  empty: $V/B$: one loop over Born applies only to one-loop targets
+  copy: eikonal and
+propagators removed = eikonal and couplings
+removed (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
 
 verdict_loops_tt
   panels, left to right then top to bottom: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
-  empty: Suprio's target: Suprio's target not yet run on the catalogue and t tbar (antenna extended to every process, preproc_settle step 8)
-  copy: + symmetry factors = eikonal factor (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
-  copy: + propagators = eikonal factor (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
-  copy: dipoles + $\hat s$ units = dipole factor (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
+  empty: $R$ as in
+eq. 3: Suprio's target not yet run on the catalogue and t tbar (antenna extended to every process, preproc_settle step 8)
+  copy: eikonal and symmetry
+factors removed = eikonal and couplings
+removed (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
+  copy: eikonal and
+propagators removed = eikonal and couplings
+removed (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
+  copy: Maitre and mass
+dimension removed = Maitre (same numbers) for: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
 
 verdict_loops_catalogue
   panels, left to right then top to bottom: fine-tuned, $D_{\rm train}=$$10^3$; fine-tuned, $D_{\rm train}=$$10^4$; from scratch, $D_{\rm train}=$$10^3$; from scratch, $D_{\rm train}=$$10^4$
-  empty: Suprio's target: Suprio's target not yet run on the catalogue and t tbar (antenna extended to every process, preproc_settle step 8)
-  empty: dipoles + $\hat s$ units: not run in this setting
+  empty: $R$ as in
+eq. 3: Suprio's target not yet run on the catalogue and t tbar (antenna extended to every process, preproc_settle step 8)
+  empty: Maitre and mass
+dimension removed: not run in this setting
 
 verdict_loops_zeroshot
   panels, left to right then top to bottom: zero-shot
-  empty: Suprio's target: Suprio's target not yet run on the catalogue and t tbar (antenna extended to every process, preproc_settle step 8)
-  empty: dipoles + $\hat s$ units: not run in this setting
-  empty: loop over Born: one loop over Born applies only to one-loop targets
+  empty: $R$ as in
+eq. 3: Suprio's target not yet run on the catalogue and t tbar (antenna extended to every process, preproc_settle step 8)
+  empty: Maitre and mass
+dimension removed: not run in this setting
+  empty: $V/B$: one loop over Born applies only to one-loop targets

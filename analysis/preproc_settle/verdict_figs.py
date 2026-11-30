@@ -11,9 +11,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", ".."))
 import plot_style as ps  # noqa: E402
 
-ARMS = {"A0": r"plain $\ln|\mathcal{M}|^2$", "A1": "eikonal factor", "A2": "Suprio's target", "A3": "dipole factor",
-        "A4": "dipoles + eikonal factor", "A5a": "+ symmetry factors", "A5b": "+ propagators", "A5c": "loop over Born",
-        "A6": "dipoles + all", "A7": "dipoles + $\\hat s$ units"}   # colourless_read.NAME, one name per arm in every figure
+ARMS = {"A0": "no preprocessing", "A1": "eikonal and couplings\nremoved", "A2": "$R$ as in\neq. 3", "A3": "Maitre",
+        "A4": "Maitre and\neikonal", "A5a": "eikonal and symmetry\nfactors removed", "A5b": "eikonal and\npropagators removed", "A5c": "$V/B$",
+        "A6": "Maitre, eikonal,\npropagators removed", "A7": "Maitre and mass\ndimension removed"}   # colourless_read.NAME, one name per arm in every figure
 PROC = {"ee_uug_me2": r"$u\bar ug$", "ee_uugg_me2": r"$u\bar ugg$"}
 STRATUM = {"coll_y": "collinear", "coll_gg_y": "$gg$ collinear", "coll_qg_y": "$qg$ collinear", "soft_x": "soft"}
 

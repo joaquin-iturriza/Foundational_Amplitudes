@@ -222,13 +222,13 @@ def targets(z, k):
     return T
 
 
-NAMES = {"plain": "$\\ln|\\mathcal{M}|^2$,\nno preprocessing",
-         "emis": "$\\ln|\\mathcal{M}|^2$ / eikonal\nfactor and couplings",
-         "suprio": "Suprio: mass dimension,\ncouplings, antenna $R$ removed",
-         "hybrid": "$\\ln(|\\mathcal{M}|^2\\,\\hat s^{\\,N-4})$,\nmass dimension removed",
-         "bw": "eikonal factor and\n$Z$ propagator removed",
-         "dipole": "$\\ln|\\mathcal{M}|^2$ / soft-collinear\ndipole sum (Ma$\\hat{\\imath}$tre)",
-         "vob": "$\\ln(V/B)$, one loop over Born"}
+NAMES = {"plain": "no preprocessing",
+         "emis": "eikonal and couplings\nremoved",
+         "suprio": "$R$ as in eq. 3",
+         "hybrid": "mass dimension removed",
+         "bw": "eikonal and $Z$ propagator\nremoved",
+         "dipole": "Maitre",
+         "vob": "$V/B$"}
 
 
 LS = {"hybrid": {"linestyle": "--"}}   # dashed: at fixed s_hat (KIT, t tbar) it lies on ln|M|^2
@@ -301,10 +301,10 @@ def plot_tp():
     import matplotlib.pyplot as plt
     import plot_style as ps
     tp = json.load(open(NPZ[:-4] + "_truepred.json"))
-    arm_name = {"A0": r"$\ln|\mathcal{M}|^2$", "A1": "eikonal factor", "A2": "Suprio's target", "A3": "dipole factor",
-                "A4": "dipole factor +\neikonal factor", "A5a": "eikonal factor +\nconstants",
-                "A6": "every known factor\nremoved", "L1": "eikonal factor, Laplace\nloss", "L3": "dipole factor, Laplace\nloss",
-                "A7": "dipole factor +\n$\\hat s$ units"}
+    arm_name = {"A0": "no preprocessing", "A1": "eikonal and couplings\nremoved", "A2": "$R$ as in eq. 3", "A3": "Maitre",
+                "A4": "Maitre and eikonal", "A5a": "eikonal and constants\nremoved",
+                "A6": "Maitre, eikonal,\npropagators removed", "L1": "eikonal and couplings\nremoved, Laplace loss", "L3": "Maitre, Laplace loss",
+                "A7": "Maitre and mass\ndimension removed"}
     pal = [ps.C.blue, ps.C.vermillion, ps.C.green, ps.C.orange, ps.C.purple, ps.C.sky, ps.C.yellow, "0.45", "0.7", "#000000"]
     for k, o in tp.items():
         allarms = [a for a in arm_name if a in o["lnM2"]]

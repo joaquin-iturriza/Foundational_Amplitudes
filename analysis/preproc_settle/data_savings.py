@@ -60,7 +60,7 @@ def main():
             c, m = STY[a]
             pts = [(n, v) for n, v in zip(NS, y) if v is not None]
             ax.plot(*zip(*pts), color=c, marker=m, label=ARMS[a])
-        ax.axhline(ref, color="0.5", ls=":", label=r"plain at $D_{\rm train}=10^5$")
+        ax.axhline(ref, color="0.5", ls=":", label=r"no preprocessing at $D_{\rm train}=10^5$")
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlabel(r"$D_{\rm train}$")
         ax.set_ylabel(r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
