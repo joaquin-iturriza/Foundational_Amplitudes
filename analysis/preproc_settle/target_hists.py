@@ -287,7 +287,7 @@ def plot_tp():
     tp = json.load(open(NPZ[:-4] + "_truepred.json"))
     arm_name = {"A0": r"$\ln|\mathcal{M}|^2$", "A1": "emission scales", "A2": "Suprio's target", "A3": "dipole factor",
                 "A4": "dipole factor +\nemission scales", "A5a": "emission scales +\nconstants",
-                "A6": "every known factor\nremoved", "L1": "emission scales,\nLaplace loss", "L3": "dipole factor,\nLaplace loss"}
+                "A6": "every known factor\nremoved", "L1": "emission scales, Laplace\nloss", "L3": "dipole factor, Laplace\nloss"}
     pal = [ps.C.blue, ps.C.vermillion, ps.C.green, ps.C.orange, ps.C.purple, ps.C.sky, ps.C.yellow, "0.45", "0.7"]
     for k, o in tp.items():
         allarms = [a for a in arm_name if a in o["lnM2"]]
@@ -309,12 +309,15 @@ def plot_tp():
                 r = ps.true_pred_hist(axs[i], [{"label": arm_name[a], "edges": d["edges"], "pred": np.asarray(d[a]) / nt,
                                                 "truth": np.asarray(d["truth"]) / nt, "style": sty[a]} for a in arms], xlabel=xl)
                 axs[i].set_yscale("log")
+                if v == "lnM2":   # the legend takes the top half of this panel: the data stay in the lower half
+                    mx = max(np.max(d[x]) for x in arms + ["truth"])
+                    axs[i].set_ylim(0.5, 0.5 * (mx / 0.5) ** 3.0)
                 if v != "lnM2":   # true_pred_hist's floor is one event; a weighted bin's share goes far below it
                     pos = [x for a in arms for x in np.asarray(d[a]) / nt if x > 0] + [x / nt for x in d["truth"] if x > 0]
                     axs[i].set_ylim(bottom=0.5 * min(pos))
                 axs[i].set_ylabel("events" if v == "lnM2" else r"fraction of true $\sum|\mathcal{M}|^2$")
             ps.process_label(axs[0], DS[k][2])
-            ps.legend(axs[0], "upper left")
+            ps.legend(axs[0], "upper left", labelspacing=0.9)
             ps.save(fig, os.path.join(HERE, "figs", f"truepred_{k}{suf}"))
             plt.close(fig)
         print("TRUEPRED %s n=%d missing=%s lnmed %s" % (k, o["n"], o["missing"],
