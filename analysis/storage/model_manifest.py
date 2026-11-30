@@ -41,6 +41,14 @@ def is_model(path, run_dir):
     return "models" in rel[:-1] and not f.endswith(TEXT)
 
 
+def is_best(path):
+    return "_best." in os.path.basename(path)
+
+
+def has_preds(f):
+    return (f.startswith("preds_") and f.endswith(".npz")) or f == "eval_delta.json"
+
+
 def in_scope(path):
     p = os.path.realpath(path)
     if LOWD and p.startswith(os.path.realpath(LOWD) + os.sep):
@@ -156,7 +164,8 @@ def cmd_list():
                 except OSError:
                     continue
                 rd = run_dir_of(fp, top) or top
-                r = runs.setdefault(rd, {"top": top, "kind": kind, "models": [], "recent": False})
+                r = runs.setdefault(rd, {"top": top, "kind": kind, "models": [], "recent": False, "preds": False})
+                r["preds"] |= has_preds(f)
                 r["recent"] |= st.st_mtime > now - RECENT
                 if not os.path.islink(fp) and is_model(fp, rd):
                     r["models"].append((fp, st.st_size, st.st_blocks * 512, int(st.st_mtime)))
@@ -178,10 +187,14 @@ def cmd_list():
         elif os.path.basename(r["top"]) in queue or os.path.basename(rd) in queue:
             why = "named by a job in the queue"
         dec = "keep" if why else "delete"
+        # a best checkpoint is the only way to redraw a run in a new measure: it goes only once the run's per-event preds are saved
+        unsafe = not why and not r["preds"]
         reason = why or ("small-D fine-tune, first round (zz_lowd), finished" if r["kind"] == "lowd"
                          else "fine-tune, finished (not running, not a parent)")
         for fp, size, alloc, mt in r["models"]:
-            print("\t".join([dec, fp, str(size), str(alloc), str(mt), rd, reason]))
+            dec = "keep" if why or (unsafe and is_best(fp)) else "delete"
+            why_fp = "best checkpoint of a run with no saved per-event predictions" if dec == "keep" and not why else reason
+            print("\t".join([dec, fp, str(size), str(alloc), str(mt), rd, why_fp]))
             tot[dec][0] += size
             tot[dec][1] += 1
             tot[dec][2].add(rd)
