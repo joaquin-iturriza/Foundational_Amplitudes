@@ -64801,9 +64801,8 @@ entries:
       the controls).'
   step_waits:
     '2': step 1's ablation result (which encoding stays) and preproc_settle's adopted target (D624); shared runs with catalog_case
-    '1': critical_batch's protocol (D623), preproc_settle's target (D624) and catalog_case's design review (its catalog_v4
-      QN and pID cells are the controls); design passed 2026-11-28T20:04, re-review once those are named; code on branch qn-ablation
-      @1a3fa92d1 (no findings) waits for the repo backlog's other blockers
+    '1': preproc_settle's adopted target (D624) and catalog_case's catalog_v4 QN and pID control cells (its step 2 batch);
+      qn-ablation merged into trunk @ba4dece69
     '3': FA-ccin2p3-1aa3602e FA-ccin2p3-1423578c
   handoff:
     state: 'CPU audit done and committed (analysis/qn_embedding/encoding_audit.py @be095ac4c; out/encoding_audit.json, encoding_table.tsv,
