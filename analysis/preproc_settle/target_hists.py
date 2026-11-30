@@ -222,8 +222,13 @@ def targets(z, k):
     return T
 
 
-NAMES = {"plain": r"$\ln|\mathcal{M}|^2$", "emis": "emission scales", "suprio": "Suprio's target",
-         "hybrid": r"$\hat s$ units", "bw": "+ Breit-Wigner", "dipole": "dipole factor", "vob": "over Born"}
+NAMES = {"plain": "$\\ln|\\mathcal{M}|^2$,\nno preprocessing",
+         "emis": "$\\ln|\\mathcal{M}|^2$ / emission\nscales and couplings",
+         "suprio": "Suprio: mass dimension,\ncouplings, antenna $R$ removed",
+         "hybrid": "$\\ln(|\\mathcal{M}|^2\\,\\hat s^{\\,N-4})$,\nmass dimension removed",
+         "bw": "emission scales and\n$Z$ propagator removed",
+         "dipole": "$\\ln|\\mathcal{M}|^2$ / dipole factor $F$",
+         "vob": "$\\ln(V/B)$, one loop over Born"}
 
 
 LS = {"hybrid": {"linestyle": "--"}}   # dashed: at fixed s_hat (KIT, t tbar) it lies on ln|M|^2
@@ -268,19 +273,19 @@ def plot(only=()):
         e = np.linspace(lo, hi, 61)
         for n, x in v.items():
             axs[0].stairs(np.histogram(x, e)[0], e, color=col[n], **LS.get(n, {}))
-        axs[0].set_yscale("log"); axs[0].set_xlabel("target minus its median"); axs[0].set_ylabel("events")
+        axs[0].set_yscale("log"); axs[0].set_xlabel("target, shifted so its overall median is 0"); axs[0].set_ylabel("events")
         for i, (xv, xl) in enumerate(X, 1):
             ms = [_band(axs[i], xv, x, 12, color=col[n], **LS.get(n, {}), **({"label": NAMES[n]} if i == 2 else {}))
                   for n, x in v.items()]
             lo_, hi_ = min(m.min() for m in ms), max(m.max() for m in ms)
             axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + (0.65 if i == 2 else 0.05) * (hi_ - lo_ + 1e-9))   # headroom: the legend sits clear of the curves
-            axs[i].set_xlabel(xl); axs[i].set_ylabel("median of target minus its median")
+            axs[i].set_xlabel(xl); axs[i].set_ylabel("median per bin of the shifted target")
             axs[i].margins(x=0.06)
             a, b = axs[i].get_xlim()   # ticks off the panel's edges: an edge tick's label would leave the canvas
             axs[i].set_xticks([t for t in axs[i].get_xticks() if a + 0.05 * (b - a) < t < b - 0.05 * (b - a)])
             axs[i].set_xlim(a, b)
         ps.process_label(axs[0], lab)
-        ps.legend(axs[2], "upper right")   # the process label holds panel 0's corner
+        ps.legend(axs[2], "upper right", fontsize=9)   # the process label holds panel 0's corner
         ps.save(fig, os.path.join(HERE, "figs", f"target_{k}"))
         plt.close(fig)
         iq = lambda x: float(np.subtract(*np.quantile(x, [0.84, 0.16])) / 2)   # noqa: E731
