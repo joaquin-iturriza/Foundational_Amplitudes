@@ -31,6 +31,10 @@ ap.add_argument("--seed-spread", action="store_true",
                 help="the bar instead (local, no site): per catalog, the median over b-free probes of |log10| of seed 43's "
                      "per-probe median |log(pred/true)| over seed 42's, on the short runs' own-axis reads that "
                      "analysis/catalog_v4/compare_v3.py uses -> data/dan_on_v4_seed_spread.json")
+ap.add_argument("--seen", action="store_true",
+                help="local, from data/dan_on_v4.json: each axis's probes split by whether Daniel's training recipe "
+                     "(recipes/catalog_daniel_train.yaml) holds a process with the same external particles (beams and "
+                     "finals as multisets; tree pools, his default coupling orders) -> data/dan_on_v4_seen.json")
 a = ap.parse_args()
 
 
@@ -75,8 +79,32 @@ def seed_spread():
     json.dump(res, open(os.path.join(HERE, "data", "dan_on_v4_seed_spread.json"), "w"), indent=1)
 
 
+def seen_split():
+    import yaml
+    import mg5_pipeline_final as mg
+
+    def key(n):
+        p = [int(x) for x in (mg.PROCESSES.get(n) or mg.PROCESSES[n.split("__")[0]])["pdg_ids"]]
+        return tuple(sorted(p[:2])), tuple(sorted(p[2:]))
+    dk = {key(p["name"]) for p in yaml.safe_load(open(os.path.join(HERE, "..", "..", "recipes", "catalog_daniel_train.yaml")))["processes"]}
+    d = json.load(open(os.path.join(HERE, "data", "dan_on_v4.json")))
+    res = {}
+    for ax_, A in d["axes"].items():
+        g = {}
+        for n, v in A["probes"].items():
+            g.setdefault("in_dan_train" if key(n) in dk else "not_in_dan_train", []).append(
+                (v["dan"]["med_abs_log"], v["v4"]["med_abs_log"]))
+        res[ax_] = {s_: {"n": len(x), "median_dan": float(np.median([u for u, _ in x])),
+                         "median_v4": float(np.median([w for _, w in x]))} for s_, x in g.items()}
+        print(ax_, {s_: (r["n"], round(r["median_dan"], 3), round(r["median_v4"], 3)) for s_, r in res[ax_].items()})
+    json.dump(res, open(os.path.join(HERE, "data", "dan_on_v4_seen.json"), "w"), indent=1)
+
+
 if a.seed_spread:
     seed_spread()
+    sys.exit(0)
+if a.seen:
+    seen_split()
     sys.exit(0)
 # the bar per axis: the larger catalogue's measured seed spread on that axis, else over all axes (source: the measured
 # seed spread of data/dan_on_v4_seed_spread.json, made by --seed-spread @57f44e8a7 from the short runs' seed pairs;
