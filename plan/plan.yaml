@@ -59066,8 +59066,21 @@ entries:
       10:53 on steps 2 and 6 lifted by the main session (it misread ''No don''t do that.'', which was about how figures were
       sent)'
     blocks: 'the L-GATr-slim read (step 4): the search, then slim at the winner'
-    blocks_steps: &id004
+    blocks_steps:
     - 4
+  - ask: 'Scope: add Suprio''s learned-switching proposal (note of 2026-11-30) to the preprocessing study, beginning with
+      its first CPU test of the per-chain power?'
+    at: '2026-11-30T15:18:59+00:00'
+    searched: 'site decisions --project FA through D660; plan show preproc_settle (no step on it). Flagged messages read:
+      2026-11-14T04:31 a SciPost LaTeX template; 2026-11-10T02:08 a draft upload; 2026-11-30T13:58 MK''s loop-target text;
+      2026-10-29T15:59 a catalog design; 2026-10-06T00:17 the transfer plan; 2026-11-16T20:00 a writing style skill; 2026-11-03T09:01
+      deck slides; 2026-11-11T02:02 a disk incident; 2026-11-18T23:56 asks for plots; 2026-11-30T15:12 sends this note, asks
+      what we settled, no go; 2026-11-06T04:28 comments on writing; 2026-11-11T19:17 rule sets; 2026-11-01T16:17 a deadline;
+      2026-11-13T06:45 resampling in section 2; 2026-11-17T01:19 paper corrections; 2026-10-22T21:18 event generation on CPUs.
+      None settles it.'
+    blocks: the test of Suprio's per-chain power
+    blocks_steps: &id004
+    - 12
   step_why:
     4:
       feeds: 'storyline 3a: does the adopted target''s gain hold on a second network'
@@ -66847,23 +66860,16 @@ entries:
     units: null
     start: '2026-11-30T15:02:00+00:00'
     at: '2026-11-30T15:02:00+00:00'
-  ask: 'GPU budget: 70 GPU-h above 30 with no decision covering it (D648 approved up to about 62 GPU-h of conditional searches).
-    The L-GATr-slim Z+ng parent at the fixed recipe (Suprio''s protocol, n<=3, 2e5 steps, 8.8 h) fails the curve test (validation
-    separation 1.07 nats against the 0.55 bar; LLoCa''s plain-target parent 0.49), and the design reads a failing slim run
-    only after an 8-trial single-fidelity DyHPO search of slim at the plain target: 8 trials x ~8.8 h x 1 GPU = ~70 GPU-h.
-    Run that search, or report slim as failing the curve test at Suprio''s recipe without a search?'
-  waiting_since: '2026-11-30T10:56:41+00:00'
-  searched: 'site decisions --project FA through D654 (D648 caps conditional searches at about 62 GPU-h; no decision names
-    a slim search or its cost); the entry''s design 20f and the older cost row ''L-GATr-slim 71 (its A0 search 39)''. Joaquin''s
-    messages read: 2026-11-28T19:09 (meeting notes: ''pre-processing compared to L-GATr-slim as in Fig.2'', asks for the comparison,
-    names no search or cost); 2026-11-30T09:45 (asks which runs make table 3 of the draft and how they were done, not this
-    search); 2026-11-12T17:57 (a curve failure is a bad HP combination, found by search: the method, not its GPU cost); 2026-11-22T02:55
-    (asks for updates and why scratch beats fine-tuning); 2026-11-06T04:28 (worktrees, sampling); 2026-11-14T04:31 (the draft
-    text), 2026-11-16T20:00 (writing style), 2026-11-10T02:08 (an upload on curves), 2026-10-23T02:12, 2026-11-12T01:19, 2026-11-13T06:45,
-    2026-10-05T21:47, 2026-10-26T22:54, 2026-11-18T23:56, 2026-10-05T02:23, 2026-10-23T03:02, 2026-11-19T00:37 (other studies
-    or general complaints): none approves a slim search or a GPU cost for it; the hold of 10:53 on steps 2 and 6 lifted by
-    the main session (it misread ''No don''t do that.'', which was about how figures were sent)'
-  blocks: 'the L-GATr-slim read (step 4): the search, then slim at the winner'
+  ask: 'Scope: add Suprio''s learned-switching proposal (note of 2026-11-30) to the preprocessing study, beginning with its
+    first CPU test of the per-chain power?'
+  waiting_since: '2026-11-30T15:18:59+00:00'
+  searched: 'site decisions --project FA through D660; plan show preproc_settle (no step on it). Flagged messages read: 2026-11-14T04:31
+    a SciPost LaTeX template; 2026-11-10T02:08 a draft upload; 2026-11-30T13:58 MK''s loop-target text; 2026-10-29T15:59 a
+    catalog design; 2026-10-06T00:17 the transfer plan; 2026-11-16T20:00 a writing style skill; 2026-11-03T09:01 deck slides;
+    2026-11-11T02:02 a disk incident; 2026-11-18T23:56 asks for plots; 2026-11-30T15:12 sends this note, asks what we settled,
+    no go; 2026-11-06T04:28 comments on writing; 2026-11-11T19:17 rule sets; 2026-11-01T16:17 a deadline; 2026-11-13T06:45
+    resampling in section 2; 2026-11-17T01:19 paper corrections; 2026-10-22T21:18 event generation on CPUs. None settles it.'
+  blocks: the test of Suprio's per-chain power
   blocks_steps: *id004
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
