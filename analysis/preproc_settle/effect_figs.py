@@ -147,7 +147,9 @@ def main():
     a2.flat[0].plot([], [], "s", color=ps.C.vermillion, ms=4, label="from scratch")
     if any_open:
         a2.flat[0].plot([], [], "o", color="0.3", mfc="none", ms=4, label="open: fails curve test")
-    ps.legend(a2.flat[0], "lower left")
+    lo, hi = a2.flat[0].get_xlim()
+    a2.flat[0].set_xlim(lo, hi * 10)   # a decade of room right of the points: the legend sits there, over the empty lower rows
+    ps.legend(a2.flat[0], "lower right")
     ps.save(f2, os.path.join(figs, "effect_finetune"))
     ps.save(f3, os.path.join(figs, "effect_gain"))
     plt.close(f2); plt.close(f3)
