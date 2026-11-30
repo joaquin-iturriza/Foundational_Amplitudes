@@ -66946,6 +66946,24 @@ entries:
   - at: '2026-11-30T18:56:45+00:00'
     text: '2026-11-30 ~20:45 (main session): owner ac43c4e7435c4a1d2 reached ~300k context in 24 tool calls (brief 44 KB plus
       large reads); the next briefs are narrowed to the two asks and step 6, with small reads.'
+  - at: '2026-11-30T19:11:21+00:00'
+    text: '2026-11-30 ~21:15: (A) Step 13 like-for-like: tools/kit_curves.py raw/rawread/rawfig @7b20edf12 read the 20 KIT
+      catalog fine-tunes on CC (data/kit_curves_raw_catft.json): result.json val_curve equals the log''s validations (max
+      diff 5e-6); curve test on val_curve against train_eval_loss_no_reg_curve (both EMA weights, no L2, 2000 fixed training
+      events), no first-point drop: 19 of 20 pass (separation 0.02-0.54), only u ubar g g eikonal and symmetry factors removed
+      (A5a) fails, sep 0.60 vs 0.55, end_up 0.11. Median |val - train_eval| per run 0.027 nats (max 0.18). The logged per-batch
+      training loss sits above both by up to 0.25-1.78 nats (interval median, max over the run; median 0.65): it is at the
+      live weights with the L2 term, validation and train_eval at the EMA weights without it; no dropout (lloca.yaml dropout
+      0.0, no context vector), augmentation keyed per event and fixed, the same for training and validation events. Figure
+      figs/catft_curves_raw (same four runs), caption scratchpad cap_catft_curves_raw.txt, check_caption OK. The 18 failures
+      of the 17:45 read came from comparing EMA validation with live-weight per-batch training loss; read.py''s curve flags
+      for these 20 are to be re-read from the like-for-like pair. (B) Step 12 power alone: learned_kept read from 32 CC parts
+      (learned_power.json @d65a4fb55); kept-over-fixed half-width median: massive line training 0.999 / held out 0.999 (with
+      a gluon 0.986/0.988), one in one out 0.997/0.996, several lines 1.000/1.000 (with a gluon 0.966/0.968, n=129/152, where
+      fitted-over-fixed is 1.086/1.076), all-gluon 1.000/1.000. The power alone changes the width by under 3.5%, narrower
+      on several lines with gluons: the 1.12 wider of fitted power came from dropping the gluon-less chains, not from the
+      power. Figures learned_power_widths (one column, new last row) and learned_power_fitted_over_fixed (kept rows added,
+      category labels unclipped), captions cap_lp_widths_v2.txt / cap_lp_fitted_over_fixed_v2.txt, check_caption OK.'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
