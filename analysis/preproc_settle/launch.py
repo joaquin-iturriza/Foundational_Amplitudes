@@ -98,9 +98,10 @@ def cat_run(arm, wave, smoke=False, seed=SEED, tag=None):
     if smoke:
         env["PRE_SMOKE"] = "1"
     # hours 4.73 = 1.25 x 3.78 h, the longest of the ten finished cat_* walls (registry running-to-finished, 3.48-3.78 h; FA-ccin2p3-da147c8e..)
-    # smoke hours: the A7 catalog smoke ran 2h48 (FA-ccin2p3-c472cb16, load + 2313 zero-shot probes); short_wall.py asks >= 2.08 h
+    # smoke hours 1.6 = 1.25 x 1.29 h: the A2 catalog smoke ran 2.70 h (FA-ccin2p3-0b070ec4), 1.66 h of it 2311 zero-shot
+    # probes at 2.59 s; the reader now builds the model once, 0.40 s per probe (A/B FA-ccin2p3-3b2f9044): 1.03 + 0.26 h
     return dict(name=("smoke_cat_" if smoke else "cat_") + tag, site="jeanzay", script="scripts/job_catalog_v3_short.sh",
-                env=env, hours=2.8 if smoke else 4.73, wave=wave, parent=None, args=["v4_het_default25"])
+                env=env, hours=1.6 if smoke else 4.73, wave=wave, parent=None, args=["v4_het_default25"])
 
 
 def h5_run(name, parent, d, mode, keys=(), seed=SEED, smoke=False):

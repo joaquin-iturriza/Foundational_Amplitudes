@@ -19,7 +19,7 @@ v4_bb_abbh 4.9 + 0.1 s, v4_udx_aawpz 4.2 + 0.2 s, v4_gg_gggg 5.8 + 0.3 s, the sl
 node), about 93 min for the 912 of catalog_v4_default50_train.yaml; the step-15 het mixture arms were submitted at
 3.75 h without it. Eval-only jobs (--eval) start in 1.5 min, not 15: the step-20 re-reads (catalog_coverage,
 2026-10-31, 14 eval-only jobs, logs read whole) took 15-31 s (MSE) and 20-82 s (het) from job start to their first
-probe, the slowest kept. A het arm (--het) reads at 1.45 s per probe, its sigma head scored beside the mean: the step-20
+probe, the slowest kept. A het arm (--het) read at 1.45 s per probe (0.40 s since the reader builds the model once, S_PROBE_HET below), its sigma head scored beside the mean: the step-20
 het re-reads (on the per-probe deep copy, before the shared-tensor default) ran 1.25-1.31 s per probe on the 142 HD4+HD5 probes and 1.33-1.45 s on PP4+EE4+HD4+HD5's 1612 (span over the
 probes, start-up excluded), the slowest kept; the MSE re-reads 0.58-0.65 s, under S_PROBE."""
 import argparse, json, math, os, sys
@@ -40,7 +40,11 @@ SIGMA_STAGE_MIN = 20.0
 # w16 493c98db/7288b3fe 2.0175/2.0037 h, w32 e26059bf/fd7fc137 4.0862/4.044 h; the rates epoch_count.py grid uses).
 # Without --width the short arms' S_ITER (width 8, 1e4 per process, in memory) stays.
 S_ITER_WIDTH = {8: 0.983, 16: 1.703, 32: 3.450}
-STARTUP_EVAL_MIN, S_PROBE_HET = 1.5, 1.45
+# S_PROBE_HET: was 1.45 (the step-20 het re-reads below); the A7/A2 catalog smokes then read at 2.59 s per probe
+# (FA-ccin2p3-c472cb16, 0b070ec4: tools/probe_stage_split.py), most of it init_model's parent load per probe. With the
+# backbone built once per call (zero_shot_parent --build once, 080fdf874) 50 H3 probes of the A7 smoke's sigma stage
+# took 19.8 s of probe stages, 0.40 s per probe (A/B FA-ccin2p3-3b2f9044, V100; 2.80 and 1.91 s median build on the old path)
+STARTUP_EVAL_MIN, S_PROBE_HET = 1.5, 0.40
 # S_COMPOSE: was 6.1 s per entry (serial compose, login node, 2026-10-31); the parallel compose now in run.py's load
 # took 170.3 + 19.8 + 19.7 s for the 912 default-share entries' train, val and test pools on 5 CPUs of a V100 node
 # (sweep cov_v4_long_lr_x4 trial_0000, job 62932715, 2026-11-01): 0.23 s per entry. The 6.1 s rate made the step-16

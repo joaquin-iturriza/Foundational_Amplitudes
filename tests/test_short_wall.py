@@ -40,13 +40,16 @@ def test_het_arm_counts_its_sigma_stage():
     assert e["rates"]["s_per_probe"] == sw.S_PROBE_HET and e["rates"]["startup_min"] == sw.STARTUP_EVAL_MIN, e
 
 
-def test_eval_reread_fits_step20_times():
-    """the step-20 het re-reads of PP4+EE4+HD4+HD5 (1612 probes) ran 36-39 min; the MSE ones under that"""
+def test_eval_reread_fits_build_once_rate():
+    """a het re-read of PP4+EE4+HD4+HD5 (1612 probes) at the build-once reader's rate: 50 H3 probes of a het sigma stage
+    took 38 s wall, ~18 s of it start-up, 19.8 s of probe stages (A/B FA-ccin2p3-3b2f9044): the plan sits above
+    18 + 1612 x 0.40 s, within 2x; the MSE re-read no longer"""
     axes = ["PP4", "EE4", "HD4", "HD5"]
     h = sw.plan("recipes/catalog_v4_train.yaml", "v4", axes, eval_only=True, sigma_stage=True)
     m = sw.plan("recipes/catalog_v4_train.yaml", "v4", axes, eval_only=True)
-    assert 39 / 60 < h["hours"] < 2 * 39 / 60, h
-    assert m["hours"] < h["hours"], (m, h)
+    need = (18 + 1612 * 19.8 / 50) / 3600
+    assert need < h["hours"] < 2 * need, h
+    assert m["hours"] <= h["hours"], (m, h)
 
 
 def test_eval_mse_reread_within_2x_of_step23():
@@ -81,7 +84,7 @@ def test_width_rates_from_the_1x_cells():
         q = sw.plan(tr, "v4", LONG_AXES, iters=8528, sigma_stage=True, width=w)
         assert abs(q["hours"] - base["hours"] - 8528 * (rate - sw.S_ITER) / 3600 * sw.MARGIN) < 0.01, (w, q, base)
     w32 = sw.plan(tr, "v4", LONG_AXES, iters=8528, sigma_stage=True, width=32)
-    assert w32["hours"] > 12.0, w32
+    assert w32["hours"] > 8528 * 3.450 / 3600 * sw.MARGIN, w32   # its training alone, with the margin
     args = ["--train", tr, "--axes", *LONG_AXES, "--iters", "8528", "--het", "--width", "32"]
     try:
         sw.main(args + ["--limit", base["slurm_time"]])          # the width-8 limit refused at width 32
@@ -97,4 +100,4 @@ def test_width_rates_from_the_1x_cells():
 
 
 if __name__ == "__main__":
-    test_limits(); test_mixture_arm_needs_more_than_2p5h(); test_het_arm_counts_its_sigma_stage(); test_eval_reread_fits_step20_times(); test_eval_mse_reread_within_2x_of_step23(); test_eval_with_sigma_stage_counts_load_stage_and_cache(); test_width_rates_from_the_1x_cells(); print("short_wall tests passed")
+    test_limits(); test_mixture_arm_needs_more_than_2p5h(); test_het_arm_counts_its_sigma_stage(); test_eval_reread_fits_build_once_rate(); test_eval_mse_reread_within_2x_of_step23(); test_eval_with_sigma_stage_counts_load_stage_and_cache(); test_width_rates_from_the_1x_cells(); print("short_wall tests passed")

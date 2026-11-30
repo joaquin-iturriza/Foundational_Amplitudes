@@ -19,19 +19,21 @@ def run(t, env, args):
         os.chdir(old)
 
 
-def test_growth_pair_2h20_refused_with_value():          # FA-ccin2p3-92d91c6f / 760744cb
-    out = run("02:20:00", GROW, "v4_het_default25_seed2")
-    assert len(out) == 1 and "2.38 h" in out[0] and "--hdr=--time=02:30:00" in out[0], out
+# the needs below are at the build-once reader's het rate (short_wall.S_PROBE_HET 0.40 s per probe); at the earlier 1.45 s
+# the growth pair FA-ccin2p3-92d91c6f / 760744cb needed 2.38 h (02:30:00) and the step-61 sign-head arm 03:30:00
+def test_growth_pair_1h30_refused_with_value():
+    out = run("01:30:00", GROW, "v4_het_default25_seed2")
+    assert len(out) == 1 and "1.54 h" in out[0] and "--hdr=--time=01:45:00" in out[0], out
 
 
-def test_growth_at_2h30_passes():
-    assert run("02:30:00", GROW, "v4_het_default25_seed2") == []
+def test_growth_at_1h45_passes():
+    assert run("01:45:00", GROW, "v4_het_default25_seed2") == []
 
 
-def test_signhead_step61_3h_refused_3h30_passes():
-    out = run("03:00:00", "--env SHORT_TAG=keyed", "v4_het_control_signhead")
-    assert len(out) == 1 and "--hdr=--time=03:30:00" in out[0], out
-    assert run("03:30:00", "--env SHORT_TAG=keyed", "v4_het_control_signhead") == []
+def test_signhead_step61_2h30_refused_2h45_passes():
+    out = run("02:30:00", "--env SHORT_TAG=keyed", "v4_het_control_signhead")
+    assert len(out) == 1 and "--hdr=--time=02:45:00" in out[0], out
+    assert run("02:45:00", "--env SHORT_TAG=keyed", "v4_het_control_signhead") == []
 
 
 def test_smoke_and_other_scripts_not_checked():
