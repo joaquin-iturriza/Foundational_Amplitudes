@@ -64395,7 +64395,6 @@ entries:
       the run''s own train mean). KIT catft uugg A4/A6 _r3 (426423d8, 44617033) still running; step 1 waits on them.'
   step_waits:
     '5': merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) after the test's last runs, step 2's 9e5 KIT reruns
-    '4': FA-ccin2p3-5665e8e5 FA-ccin2p3-d3a74b0b FA-ccin2p3-a099e17a
     '1': 'detached batch pre_r3_reads (pid 2663801: kit_zoom collect of the KIT catft _r3, kit_curves collect CC, H5 V/B result
       curves); then read.py, verdict_figs.py, verdict'
     '2': the open question asked 2026-11-30T03:39 on the KIT ladder's top rung (9e5 or 1e6)
