@@ -67451,6 +67451,44 @@ entries:
       2); 1.4 <- the measured pretraining-seed factor (results.tex ~7490, 0.124-0.148 decades); non-overlapping 3-seed ranges
       <- the measured spread itself (relmeasure bands 1.27-2.38 the size to expect); 2-of-5 D <- one D can be a single outlier
       cell (relmeasure: one within of 7); GPU budget CLAUDE.md (confirm above 30 GPU-h); smoke D395.'
+    fix_at: '2026-11-30T14:43:56+00:00'
+    fix: '(1) Training loss (check 9): the design trains MSE because ''the sign head refuses HETEROSC''; it does not: experiment.py
+      2391-2401 runs the sign head under HETEROSC on muP LLoCa (rows mu, sign, sigma; 9a1a4aaec, D287/D296), and HETEROSC
+      is the decided default (D71, D226). The parents are retrained, so matching trial_0073''s MSE is no reason by itself.
+      Fix: HETEROSC with the sign head for every arm and parent (final model after the sigma fit, D276), or a reason that
+      holds (e.g. the fine-tune lr window 6.3e-4..5.7e-3 is measured only under MSE, then say so and what HETEROSC would cost).
+      (2) Preprocessing (check 10): the target and inputs are the ladder''s (plain ln|M|^2, factors off) while preproc_settle
+      (D624, ''settled for once'') is still open; the hand-off itself listed ''run now on the ladder setup or wait for preproc_settle''
+      as Joaquin''s call, and the design no longer mentions it. Fix: put the question to him (plan ask; it can ride with the
+      GPU confirm), noting MK''s text says ''from scratch on log V'' and ''ladder steps 1-8'', which may be his answer, but
+      his words must settle it. (3) Prior (check 5): misses sec:kit-fairnlo (results.tex ~14201: fine-tune from a pretraining
+      holding the target''s one-loop family out against the V/B x exact Born baseline on one-loop e+e- -> t t~, D 100-1e4:
+      beats it at threshold at every D, loses in the Sudakov strata by 1.07-4.03 decades): the closest prior to arms 2 vs
+      3/4; and the t t~ threshold star arm (+ u u~ -> t t~ tree and one loop, probe one-loop e+e- -> t t~, relmeasure_cells.json:
+      inconclusive, 1.25 over step 1, 1.54 over scratch), which is E1 run the other way and the closest prior to T+L vs T.
+      Add both with their numbers and say what E1 adds. (4) Check field (check 2): ''relmeasure ee_ddbar ... on a one-loop
+      target, gains 1.47-4.84'' is the tree e+e- -> d d~ probe; the one-loop probe is ee_dd_nlo (geomean 2.6, cells 1.53-5.27,
+      bands 1.27-2.38). And for the tested change (parent content, T+L vs T) cite a parent-vs-parent contrast in this measure:
+      star arms over step 1 (W pole 4.1, soft emission 2.2, ISR 2.5 gain; threshold 1.25 and Sudakov 0.73 inconclusive, relmeasure_cells.json
+      probes), which shows how large and how noisy such a contrast is. (5) Seeds and bars (checks 3, 4): the 1.4 parent-seed
+      factor is a spread of zero-shot MSE of log|M|^2 on catalog_v3 (results.tex ~7490, muon_compare.py), not of fine-tuned
+      median |ln| (roughly its square root, ~1.18, if median |ln| ~ sqrt(MSE): a proxy to check on the relmeasure cells before
+      use); and the non-overlap rule over 3 fresh seeds at one search''s best ignores the search-to-search spread that relmeasure
+      measured and put in its band (two independent search bests, 1.04-2.38 per D). Fix: per D the band = max(fresh-seed spread,
+      measured search spread) in median |ln|, as relmeasure; the parent-seed term in the same measure with its source. If
+      the parent-seed spread is to be measured (a second seed of T, ~8.5 GPU-h), that is more seeds than the sibling parents:
+      ask Joaquin (''one parent seed with the borrowed factor, or a seed twin of T to measure it?''), do not add it. (6) Disk
+      (check 14): CC has 13 GB free now (df /sps/lpnhe, 500/512 used) against the 5 GB gate margin, the core alone is 14 GB
+      of run dirs, and the memmap/in-memory needs of the five pretraining recipes (T, TL1-TL4) and the four target pools are
+      not sized, nor shown shared between the 3 arms x 5 D x 3 seeds that read one target (cache key in two logs or a key
+      test). Fix: disk per job with caches, the per-site layout from site pick (which searches on lxplus/EOS), and the shared-cache
+      evidence. Minor (check 18): diff the parents against runs/tp3_ladder_r6/trial_0073/config.yaml itself, not trial_0015_rerun
+      (I read trial_0073: loss MSE, loss_aggregation mean, sign_head true, target_propagators false, lr 1.84e-3, 64000 steps,
+      AdamW, cosine); with (1) the loss line changes. Passing: one change per comparison (arm 3 vs 4 differ only in parent;
+      T vs T+L only in added loop pools), MK''s arms/targets/pretrainings carried, E1/E2 within D657 and priced with the confirm
+      above 30 GPU-h, search 8 trials 3,3,2 over the template space with lr_scale = layer_decay = 1 (the 2026-10-02 call),
+      test sets uniform sqrt(s) RAMBO, generation job 0.6 h target on one CPU job, smoke per D395, orderings each name the
+      output they read.'
   step_waits: {}
   targets:
   - batch: ltuudd_vob_born
