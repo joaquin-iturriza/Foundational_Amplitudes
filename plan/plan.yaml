@@ -58002,6 +58002,9 @@ entries:
     3: 'Jean Zay: checkout to trunk by the CC bundle route (site copy + fetch + ff), one list trial through eval_delta as
       a CPU job (EVAL_DELTA line, preds_test.npz), then 12 GPU jobs ladder_jeanzay_{00..11}.txt; the 2 ee_bb_nlo lists after
       ladder_data_check''s Jean Zay D111 correction'
+    4: 'Jean Zay one-loop e+e- -> b b~ trials (ladder_jeanzay_bbnlo_{0,1}.txt, 40): 2 GPU jobs of job_eval_delta.sh --list
+      once Jean Zay''s ee_bb_nlo pools are corrected with Born sidecars (ladder_data_check''s Jean Zay D111 correction; the
+      checkout is now at trunk, ded2bfd8ad)'
   done_when: python3 -c "import json,sys; d=json.load(open('analysis/transfer/relmeasure_cells.json')); sys.exit(0 if not
     any(w=='no evaluation' for _,w in d['skipped']) and 'udbar_enu wpole vs step1' in d['probes'] else 1)" && grep -q 'retrained
     from their own' docs/results.tex
@@ -58556,6 +58559,11 @@ entries:
       if:
       - 'readout OK: submit the 12 jobs'
       - 'readout fails: trace from the log, fix, rerun the readout'
+    4:
+      feeds: 'D655/D627: the e+e- -> b b~ one-loop cells of rung_focus/finale on Jean Zay'
+      if:
+      - 'pools corrected: submit, read with the reshift as on lxplus'
+      - 'correction not done: these cells stay absent from the figures, named in the caption'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
