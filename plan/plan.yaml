@@ -58002,6 +58002,10 @@ entries:
     5: 'Read CC CPU job ccj_1279d357508f (Slurm 65227757: the 17 lxplus 8k cells copied to CC runs_from_lxplus, list ladder_ccin2p3_from_lxplus_8kd7.txt)
       by re-running its identical site run --job command; collect_delta.py $SCRATCH/zz_delta_relm ''tp3_*_d[567]__trial_*''
       into delta_data/ccin2p3_8kd7.npz'
+    6: 'Jean Zay 8k addendum: resume mechanical-worker a0c109d101c3b277d once CC bundle job ccj_656e7b63ad52 (Slurm 65227368)
+      ends, to bring Jean Zay to >= c1188cb4f (git rev-parse); then 3 GPU jobs job_eval_delta.sh --list ladder_jeanzay_8kd7_0{0,1,2}.txt
+      (106 trials, target 0.5 h, --hdr=--time=01:00:00) once site pick allots Jean Zay (it reports DOWN/backoff though site
+      run answers; try site reconnect jeanzay); collect into delta_data/jeanzay_8kd7.npz'
   done_when: python3 -c "import json,sys; d=json.load(open('analysis/transfer/relmeasure_cells.json')); sys.exit(0 if not
     any(w=='no evaluation' for _,w in d['skipped']) and 'udbar_enu wpole vs step1' in d['probes'] else 1)" && grep -q 'retrained
     from their own' docs/results.tex
@@ -58749,6 +58753,11 @@ entries:
       if:
       - 'all EVAL_DELTA: collect, redraw'
       - 'some FAIL: read the log, fix, rerun those'
+    6:
+      feeds: 'D655/D627: the Jean Zay 8k cells of the relm figures'
+      if:
+      - 'checkout updated and pick allots JZ: submit the 3'
+      - 'pick keeps refusing JZ: mechanical-worker on the pick probe gap'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
