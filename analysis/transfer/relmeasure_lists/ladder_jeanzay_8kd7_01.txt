@@ -6,7 +6,6 @@ runs/tp3_r3fte_uubar_Zggg_d7/trial_0172
 runs/tp3_r3fte_uubar_gg_d7/trial_0050
 runs/tp3_r5fte_ee_WW_d7/trial_0154
 runs/tp3_r5fte_ee_Za_d7/trial_0157
-runs/tp3_r5fte_ee_bb_nlo_d7/trial_0193
 runs/tp3_r5fte_ee_dd_nlo_d7/trial_0152
 runs/tp3_r5fte_ee_ddbar_d7/trial_0034
 runs/tp3_r5fte_ee_nnbar_d7/trial_0194
@@ -20,7 +19,6 @@ runs/tp3_r5fte_uubar_Zggg_d7/trial_0128
 runs/tp3_r5fte_uubar_gg_d7/trial_0092
 runs/tp3_r6fte_ee_WW_d7/trial_0038
 runs/tp3_r6fte_ee_Za_d7/trial_0194
-runs/tp3_r6fte_ee_bb_nlo_d7/trial_0140
 runs/tp3_r6fte_ee_dd_nlo_d7/trial_0172
 runs/tp3_r6fte_ee_ddbar_d7/trial_0059
 runs/tp3_r6fte_ee_nnbar_d7/trial_0037

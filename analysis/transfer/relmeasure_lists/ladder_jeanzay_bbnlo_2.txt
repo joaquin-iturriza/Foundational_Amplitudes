@@ -1,0 +1,9 @@
+runs/tp3_r5fte_ee_bb_nlo_d7/trial_0193
+runs/tp3_r6fte_ee_bb_nlo_d7/trial_0140
+runs/tp3_r7fte_ee_bb_nlo_d7/trial_0144
+runs/tp3_r8fte_ee_bb_nlo_d7/trial_0134
+runs/tp3_uu64fte_ee_bb_nlo_d7/trial_0036
+runs/tp3_r1fte_ee_bb_nlo_d7/trial_0038
+runs/tp3_r2fte_ee_bb_nlo_d7/trial_0027
+runs/tp3_r3fte_ee_bb_nlo_d7/trial_0064
+runs/tp3_finfte_ee_bb_nlo_d7/trial_0007
