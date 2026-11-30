@@ -89,7 +89,7 @@ def rows_axis(ax, labels=True):
     ax.set_yticks(range(len(ROWS)))
     ax.set_yticklabels([ARMS[a] for a in ROWS][::-1])
     ax.tick_params(labelleft=labels)   # shared rows: the names once, in the left column
-    ax.set_ylim(-0.6, len(ROWS) + 0.4)   # an empty row on top holds the panel label
+    ax.set_ylim(-0.6, len(ROWS) + 1.6)   # two empty rows on top hold the panel label
     ax.set_xscale("log")
     ax.xaxis.set_minor_formatter(NullFormatter())
 
@@ -148,8 +148,8 @@ def main():
     if any_open:
         a2.flat[0].plot([], [], "o", color="0.3", mfc="none", ms=4, label="open: fails curve test")
     lo, hi = a2.flat[0].get_xlim()
-    a2.flat[0].set_xlim(lo, hi * 10)   # a decade of room right of the points: the legend sits there, over the empty lower rows
-    ps.legend(a2.flat[0], "lower right")
+    a2.flat[0].set_xlim(lo, hi * 10)   # a decade right of the points: the legend sits there, over the lower rows
+    ps.legend(a2.flat[0], "lower right", fontsize=ps.LEGEND_MIN_PT)
     ps.save(f2, os.path.join(figs, "effect_finetune"))
     ps.save(f3, os.path.join(figs, "effect_gain"))
     plt.close(f2); plt.close(f3)
