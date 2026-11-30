@@ -186,4 +186,6 @@ for k, ev in data.items():
     ps.true_pred_hist(ax, [{"label": lab, "edges": e, "pred": np.histogram(q, e)[0], "truth": tc, "style": {"color": c}}
                            for lab, q, c in ((DAN, qd, ps.C.vermillion), (OURS, qv, ps.C.blue))],
                       xlabel=r"$\log|\mathcal{M}|^2$")
+    ax.set_ylim(top=ax.get_ylim()[1] * 300)     # room for the legend above the histograms (log y)
+    ps.legend(ax, "upper left")
     ps.save(fig, os.path.join(HERE, "figs", f"dan_on_v4_dist_{k}"))
