@@ -64357,6 +64357,15 @@ entries:
       curve test: separation 1.07 nats (bar 0.55; LLoCa A0 0.49); its fine-tunes FA-ccin2p3-d3a74b0b/-5665e8e5 and joint scorer
       -a099e17a COMPLETED (parent site-copied to CC); the 8-trial slim search (~70 GPU-h) asked of Joaquin. (3) verdict_figs.py
       @cb3e7effe: one figure per axis question from read.json.'
+  - at: '2026-11-30T09:58:49+00:00'
+    text: '2026-11-30T11:00: A4/A6 reruns _r3 (10b) read on Z+ng and H5 (@7abd574ff). Z+ng (zng_ft_benchmark_r3.json, median
+      |ln ratio|, r2 -> r3): Z+4g from n<=3 A4 11.71 -> 0.604 (1e4), 11.71 -> 1.83 (1e3); A6 6.91 -> 0.201, 6.91 -> 3.27;
+      n<=2->3 A4 7.90 -> 0.278 / 1.60, A6 6.04 -> 0.156 / 6.39 -> 2.87; n<=1->2 A4 4.72 -> 0.349 / 6.38 -> 0.596, A6 4.58
+      -> 0.242 / 6.44 -> 0.433: fix WORKS in all 12 cells (every drop far above the 1.51 bar). H5 (score_ft_h5_r3.json, median
+      over 28 classes): A4 0.244 (r2 0.236) at 1e3, 0.0508 (0.0506) at 1e4; A6 1.54 (1.52), 0.141 (0.134): level, as expected
+      (shift below cap); A6 at 1e3 still loses to its from-scratch 0.727 (the open H5 A6/A5c question). Logs show the re-centring
+      line (H5 A4 d1000 +9.558; KIT uug A4 +4.984, below the +9.30 measured against the control''s buffer, since the fix uses
+      the run''s own train mean). KIT catft uugg A4/A6 _r3 (426423d8, 44617033) still running; step 1 waits on them.'
   step_waits:
     '7': FA-lxplus-e27bd191 (slim n<=3 parent A0, --time 30 h)
     '10': 'FA-lxplus-e27bd191 (the test''s last training run in flight): the fix changes every curve''s length, and run_trial.py
