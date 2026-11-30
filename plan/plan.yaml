@@ -63346,6 +63346,19 @@ entries:
       are (collect --site lxplus, kit_curves_pre_lxplus.json). (3) 5 more catalog parents ended clean (a0 a1 a3 a4 a5b, V3_SHORT_DONE):
       their 10 KIT and 24 H5 fine-tunes/controls submitted (CC 32, lxplus 2 = pre_catft_A5b after site copy of its parent;
       target 0.7 h).'
+  - at: '2026-11-30T03:13:32+00:00'
+    text: '2026-11-30T04:20: (1) Collected: KIT fine-tunes from 8 catalog parents (catft_zoom_cc/_lxplus.json @d876bf858),
+      36 H5 fine-tunes/controls (score_ft_h5_pre9.json), 114 Z+ng fine-tunes/controls (zng_ft_benchmark.json @8a651c819, benchmark.py
+      collect reads ''pre <tag>'' @aa9e1e23e), zero-shot of L3 and the A1 seed-44 twin (score_zs_pre_l3s44.json @b8e93da3e);
+      win-rule reader analysis/preproc_settle/read.py @bbcf0a4d2 -> data/read.json. (2) Catalog zero-shot bars from the twin,
+      max/min of A1 seed 43 / 44 median over classes of median |ln ratio|: H2 0.4565/0.4217 = 1.08, H2.5 0.8003/0.6651 = 1.20,
+      H5 lnmed_all 0.6888/0.6541 = 1.05 (against the shifted-pool twins'' expected 1.17/1.16/1.24). H5 fine-tune bars wait
+      on the twin''s two fine-tunes. (3) Defect suspected, not yet the cause: A4 and A6 Z+ng fine-tunes do not move mu: Z+4g
+      from n<=3 median |ln ratio| 11.71 at D_ft 1e3 and 1e4, equal to the parent''s raw zero-shot 11.71; A6 6.91 at both (zero-shot
+      7.09); n<=2 -> 3 A4 7.896 at both; validation NLL flat 2.86 from step 0, sigma_median 12, pull std 0.06-0.09; A3 and
+      A1 fine-tunes move, from-scratch A4 sane (0.83, 0.42). A read-only investigation is running; no Z+ng, t tbar or H5 fine-tune
+      read is reported before it closes. (4) Curve test (kit_curves read, CC + lxplus): every t tbar one-loop fine-tune and
+      every KIT fine-tune from a catalog parent fails; their wins are not counted (read.py flags).'
   step_waits:
     '3': 'the same reads as step 1: detached pre_collect1, pre_curves2, zs_l3s44b and the 8 fine-tunes FA-ccin2p3-b39ebf75
       FA-ccin2p3-efdb9da9'
