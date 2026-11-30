@@ -57995,11 +57995,7 @@ entries:
     - transfer_relmeasure (the ladder and star transfer-study plots redrawn in a relative measure)
   decisions:
   - D627
-  next:
-    2: 'Revise the ladder-grid eval design per the 2026-11-30 FIX: (1) one training-time truth per ee_bb_nlo (and any other
-      D111-corrected probe) cell on every site and arm, shown by one lxplus trial''s val MSE reproducing, ordered against
-      ladder_data_check''s JZ correction; (2) a Jean Zay sync route (checkout at 8fb002e, 2026-10-15) and per-trial time from
-      one JZ list trial as a CPU job; then re-review and submit relmeasure_lists/ladder_{jeanzay,lxplus}_*.txt (783 trials)'
+  next: null
   done_when: python3 -c "import json,sys; d=json.load(open('analysis/transfer/relmeasure_cells.json')); sys.exit(0 if not
     any(w=='no evaluation' for _,w in d['skipped']) and 'udbar_enu wpole vs step1' in d['probes'] else 1)" && grep -q 'retrained
     from their own' docs/results.tex
@@ -58541,15 +58537,6 @@ entries:
     writeup: d9982f305
     why: 'Joaquin 2026-11-30: ''I asked you to remake the scaling figures in the relative measure and the thing you give me
       is a plot with only two curves ... completely ignoring the figure I asked you to remake'''
-  step_why:
-    2:
-      feeds: 'D627: the ladder and star scaling figures (rung_focus, finale/synthetic) redrawn in median |ln(pred/true)| in
-        their own layout'
-      if:
-      - 'PASS: submit both sites'' lists, wait on the runs, collect_delta, redraw rung_focus_relm, rung_focus_paper_relm,
-        finale_synth_paper_relm'
-      - 'JZ cannot be synced: copy the 455 JZ runs'' models/config/stats to a site with room (not CC, 6.8 GB free) and evaluate
-        there'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
