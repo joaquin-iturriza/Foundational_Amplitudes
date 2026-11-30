@@ -59074,7 +59074,7 @@ entries:
       - 'A2 wins no new axis: the 11:45 verdict stands with A2''s rows added'
   owner:
     agent: ab5e80a02362f7050
-    state: stopped
+    state: closed
     since: '2026-11-30T12:17:38.885000+00:00'
     state_at: '2026-11-30T12:59:14+00:00'
     context: 273603
@@ -66537,35 +66537,34 @@ entries:
     '7': FA-ccin2p3-ef90b1c5 FA-ccin2p3-919fbc07 FA-ccin2p3-137692d6
     '8': FA-lxplus-4abdd5dd FA-lxplus-f37b9931
   handoff:
-    state: '2026-11-30 ~14:30 CET. E11149 acked (rerun smoke FA-ccin2p3-5bb27cd6 passed every stage incl. kit_zoom --bulk-first).
-      KIT 1e6 rung submitted as 10 runs on CC (Laplace L1/L3 dropped per D656; step 2 waits on them; target 0.5 h). Z+ng A7
-      smokes (99f53bda fine-tune, 7dddf5a9 scorer) clean; step 7 waits on parents ef90b1c5/919fbc07/137692d6 (then pre_zngft{1,2,3}_A7_d1000/_d10000
-      via launch.py --wave ft --only pre_zngft and each parent''s joint scorer: site submit ... scripts/job_zng_zeroshot.sh
-      --env ZNG_PARENT=<run>/sigma_stage ZNG_OUT=runs/kit/zng_joint_<parent>_n1000000 ZNG_PROCS=..., as for the other parents).
-      Step 6 waits on smoke_cat_a7 FA-ccin2p3-c472cb16. Antenna extension (step 8 code) done on branch antenna_all (worktrees/antenna_all,
-      @93f84fae2 + 02676a823), repo reviewer a135739f89682b608 PASSED the branch but will not advance the trunk backlog until
-      verdict_figs.py uses the standard plot box (step 9, the only blocking finding left); merge only after its advance, then
-      a post-merge commit dropping target_hists REMOTE_TGT''s except AssertionError and colourless R=1 fallback, then site
-      sync, then 11c''s smokes smoke_cat_a2/smoke_tt_A2/smoke_ttloop_A2 and the 12 A2 runs (design 11c PASSED; 6.8 GPU-h;
-      check Jean Zay disk and whether KIT t tbar s_hat varies, reviewer''s notes). Joaquin''s colourless questions answered
-      from existing data and sent to the main session: target_v4_epem_{wpwm,amupmum,wpwmzz}, colourless_read, narrow_check
-      figures (ZZ has no validation pool). Joaquin''s Laplace call: agreed (no Laplace arm beats both controls on any read).'
-    decisions: 'mine: antenna extension''s multi-line rule sums over every triplet-antitriplet pairing and every split of
-      the ordered gluons into per-line sub-chains (symmetric, reduces term by term to the one-line case; the coordinator''s
-      spec said only ''product of one chain per line''), all-gluon over (n-1)!/2 distinct cyclic orderings, colour charges
-      by crossing with slots 0,1 as beams; one-line result kept bitwise identical (lower slot first, s_hat power inside each
-      term) so A2 memmap caches stay valid and the fingerprint was re-recorded without an MMAP_VERSION bump (reviewer agreed).
-      mine: A2 on t tbar run although near A0 (every verdict figure needs its row). mine: colourless reads exclude A5c and
-      Laplace arms; narrow_check maps dipole->A3 (the residual the factor network learns) and reads in-distribution reads
-      only. Joaquin''s: D656 Laplace dropped; D645 one seed.'
-    ruled_out: 'standard plot box with ps.legend+make_room on the unchanged verdict figure (12 rows + 8 entries: tick labels
-      overlap, drawn and looked at); a legend cell or shared legend (refused by plot_style since 0542d8ad7)'
-    running: FA-ccin2p3-{99cb4bad,f10604bd,e2d2dc1a,008077a0,ac533025,8519a4b9,34f4beb9,e691955d,53e99b97,01b20e76} (1e6 rung);
-      FA-ccin2p3-ef90b1c5/919fbc07/137692d6 (Z+ng A7 parents); FA-ccin2p3-c472cb16 (smoke_cat_a7)
-    files: experiment.py (branch antenna_all), tests/test_antenna_target.py, tests/test_mmap_key.py, analysis/preproc_settle/{launch.py,verdict_figs.py,target_hists.py,colourless_read.py,narrow_check.py},
-      analysis/preproc_settle/data/{colourless_read.json,narrow_check.json,target_hists_summary.json}, tests/test_figure_setup.py,
-      tests/test_plot_style_legend.py
-    written: '2026-11-30T12:15:42+00:00'
+    state: '2026-11-30 ~15:00 CET. Step 9 done: verdict_figs.py one panel per read in the standard box @0db63cbbb (9 figures;
+      captions scratchpad verdict_captions2.txt, check_caption OK; main session holds them until the A7 and A2 rows exist);
+      repo reviewer a135739f89682b608 PASS (watermark 0db63cbbb + branch tip 02676a823); antenna_all merged c561d70dc, post-merge
+      target_hists fallback dropped 149ae51b0, CC and lxplus synced (Jean Zay push not confirmed, site in backoff). Step 2
+      done: data savings read (data_savings.py, data/data_savings.json, figs/data_savings.png v2 @da5ba6205 sent): u ubar
+      g g plain''s 1e5 core 8.19e-3 reached by Suprio ~2.2e4, dipole ~7.3e4, dipoles+emission ~3.2e5, emission never; u ubar
+      g none within 1e6; first/last-half 1.00-1.09 < 1.23; curve test kit_curves_pre_1e6.json: 9/10 pass, A1 u ubar g 1e6
+      fails (sep 10.7, listed apart). Step 8 (A2 wave, 11c PASSED): smoke_tt_A2 FA-lxplus-4abdd5dd and smoke_ttloop_A2 FA-lxplus-f37b9931
+      on lxplus (step 8 waits on them); smoke_cat_a2 not submitted: CC /sps/lpnhe 4.5 GB free < site gate''s 5 GB margin;
+      our debris deleted 0.21 GiB (manifest $SCRATCH/zz_cc_disk/deleted_20261130f.tsv); ~60 zz_v4_* prediction dirs (~44 GB)
+      are kept only because HELD entries (warm_start, catalog_coverage, v3_prep_explore) name them: question sent to the main
+      session whether held entries keep per-event predictions. On the smokes'' pass: cat_a2 (CC, --mem 128G, --time 04:30:00),
+      pre_tt_A2 + pre_ttloop_scr_A2_d* at once, pre_ttloop_ft_A2_* on pre_tt_A2''s end, pre_catft_A2 x2 + pre_h5ft/h5scr_a2_d*
+      on cat_a2''s end (launch.py, site pick per wave, plan target before each). Steps 6/7 (A7) wait on FA-ccin2p3-c472cb16
+      (cat smoke, in zero-shot reads) and parents ef90b1c5/919fbc07/137692d6 (step ~60000/2e5 at 13:35). Step 4 held on Joaquin''s
+      slim budget question; step 5 as before.'
+    decisions: 'mine: KIT verdict figures split per process and H5 zero-shot alone (no-hole grid rule: 1x1, 1x2, 3x1, 2x2),
+      no sharey with short colourless_read names (figure-style forbids sharey in 2x2; brief asked left-column ticks); mine:
+      t tbar A2 smokes routed to lxplus around the CC disk gate (site pick allots CC, its disk gate refuses); mine: launch.py
+      refuses resubmitting a registry run not failed (d3fa9fb0c) after I resent three finished smokes by an --only substring
+      (removed while IDLE); Joaquin''s: D656 Laplace dropped, D645 one seed'
+    ruled_out: listed debris class for $SCRATCH preds (it takes runs/kit dirs only); legend at full size on data_savings left
+      panel (covers curves)
+    running: FA-lxplus-4abdd5dd FA-lxplus-f37b9931 (A2 t tbar smokes); FA-ccin2p3-c472cb16 (smoke_cat_a7); FA-ccin2p3-ef90b1c5
+      919fbc07 137692d6 (A7 Z+ng parents)
+    files: analysis/preproc_settle/{verdict_figs.py,data_savings.py,launch.py,target_hists.py}, analysis/preproc_settle/data/{data_savings.json,kit_ladder1e6_runs_cc.json,kit_ladder1e6_zoom_cc_first1e5.json,kit_curves_pre_1e6.json},
+      .claude/hooks/send_check.py (e8af847a1 merge-blob fix)
+    written: '2026-11-30T12:59:52+00:00'
   targets:
   - batch: smokes
     wall_h: 1.0
