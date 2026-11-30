@@ -58860,6 +58860,8 @@ entries:
       (catalog parents A0, A1, A2/A7 when done, the rest that exist; Z+ng joint parents); fine-tune = each target on the fine-tune
       probes per D_ft (KIT from catalog parents, Z+4g, H5, t tbar one loop) beside the same target from scratch and the gain;
       running arms left empty and said so'
+    16: Arm 'Maitre on the limits, remainder learned on the R-divided target' (model.input_asym_factor with the regular part
+      on R as in eq. 3), only on Joaquin's go
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -59167,6 +59169,11 @@ entries:
       if:
       - 'one target best or level on both pretraining and fine-tune: named as the candidate for D624'
       - 'the winners differ between pretraining and fine-tune: reported per axis, the trade-off goes to Joaquin with the figures'
+    16:
+      feeds: 'which target we adopt (D624): whether Maitre plus R beats R alone in the limits and the bulk'
+      if:
+      - 'it beats R alone on the KIT limits and bulk under the win rule: it becomes the candidate'
+      - 'level or worse: dropped, R alone stays'
   owner:
     agent: af0f5595bad95384e
     state: closed
