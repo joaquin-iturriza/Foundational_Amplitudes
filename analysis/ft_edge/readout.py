@@ -466,6 +466,9 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["collect"]:   # collect <set> [<site> [<output file>]]
         collect(*sys.argv[2:5])
         sys.exit()
+    if sys.argv[1:2] == ["traj"]:
+        collect_traj()
+        sys.exit()
     out = {}
     for s in SETS:
         meta, runs = load(s)
