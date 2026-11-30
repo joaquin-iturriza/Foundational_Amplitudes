@@ -57816,6 +57816,14 @@ entries:
       169-1000 val/test and udbar_WpZa_nlo 180-1000 val/test stay uncorrected (stored column with the old shift, old recipe
       id; only reader catalog_loop_probes.yaml, catalog_norm''s held work); not rebuilt (design-reviewer FIX 2026-11-30).
       Only the 2 catalog_v4 train pools (v4_ucx_dsxz_nlo, v4_udx_aawp_nlo) are rebuilt on lxplus.'
+  - at: '2026-11-30T01:02:54+00:00'
+    text: '2026-11-30: lxplus rebuild FA-lxplus-e9cfde3f (code 42f2184b0a) done: v4_ucx_dsxz_nlo 112-6000 train (recipe_id
+      cc481972ee4604d3) and v4_udx_aawp_nlo 101-6000 train (9fcc03aad90267da), 10000 events each, alpha_s written, old files
+      in lxplus datasets/quarantine. check_site_data --list on catalog_v4_gen_signext.yaml: neither pool MISSING. It also
+      listed 53 pools without .alphas.npy on lxplus (the same gap as CC''s): written by tools/write_own_alphas.py on that
+      recipe (53 written, 0 left). Left: 6 MISSING on lxplus, v4_bbx_awpwm_nlo and v4_bbx_epvewm_nlo every role, absent from
+      lxplus''s unshift inventory (never generated there, not a correction gap); other catalog_v4 recipes'' alpha_s on lxplus
+      not checked beyond catalog_v4_train (clean). lxplus correction done except the 4 catalog_v2-table pools left under D106.'
   handoff:
     state: 'D111 on every one-loop pool. CC: corrected, and the non-reproducing pools rebuilt with the fixed generator (zz_unshift_rebuild*.yaml;
       check_site_data passed before the alpha_s check existed). lxplus: all 16 parts done (610 records: 592 corrected, 16
