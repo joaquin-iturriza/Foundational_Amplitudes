@@ -63367,7 +63367,8 @@ entries:
       kit_zoom collect of the catalog-parent KIT fine-tunes CC+lxplus, score.py ft h5_pre9 over 36 H5 runs), pre_curves2 (kit_curves
       collect CC+lxplus), zs_l3s44b (score.py zs pre_l3s44)
     '10': the test's last fine-tune submission (steps 1, 3, 5)
-    '9': FA-ccin2p3-6a8e95fd FA-ccin2p3-04c04aea
+    '9': 'the same reads as step 1: detached pre_collect1, pre_curves2, zs_l3s44b and the 8 fine-tunes FA-ccin2p3-b39ebf75
+      FA-ccin2p3-efdb9da9'
     '6': 'the same reads as step 1: detached pre_collect1, pre_curves2, zs_l3s44b and the 8 fine-tunes FA-ccin2p3-b39ebf75
       FA-ccin2p3-efdb9da9'
     '4': 'the same reads as step 1: detached pre_collect1, pre_curves2, zs_l3s44b and the 8 fine-tunes FA-ccin2p3-b39ebf75
