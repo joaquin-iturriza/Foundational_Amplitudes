@@ -65914,6 +65914,29 @@ entries:
       searched best against its full-batch best reported beside it, beyond or within the band.'
     sources: 'band 2.38 <- readout.band(3162): transfer_relmeasure''s measured seed and search spreads, as step 1; 8 trials
       per search <- the stage-2 searches'' size (D315, D439); the batch as a searched hyperparameter <- D649.'
+    fix_at: '2026-11-30T02:45:08+00:00'
+    fix: 'Step 3 (batch-searched searches). 1) Prior and check (checks 5 and 2): the prior leaves out par:cbs_regimes and
+      par:cbs_horizon (docs/results.tex ~9313-9460, D560/D563, analysis/critical_batch/ft_bcrit.py @ae99a4010), the closest
+      prior on batch for small-data fine-tune against scratch. On q q~ -> Z+4g at 1e4 events, batch 128 beats 2048 in best
+      val MSE by 6.53x for Muon from scratch, 3.75x for the fine-tune from the original parent and 1.98x without the two settings
+      at 400 epochs; at 50 epochs it is 4.60x for Muon from scratch and 1.45x for the fine-tune. The gain from scratch at
+      400 epochs is read there as memorisation at the large batch. The check now rests on dsave_tmpl2, and its numbers do
+      not isolate batch: the 2.6x is fine-tune best against scratch best (an arm difference), and the 8.6x is the fine-tune
+      trials'' spread with every HP moving, from 2-3 trials. Cite the cbs paragraphs in prior, and use them as the evidence
+      that the measure moves with batch, saying how they transfer: there the horizon was in epochs at batch 2048 and above,
+      here 8500 steps fixed, so batch 128 is 344 epochs and full batch 8500. 2) The lr window against the batch (check 17
+      / feature rule): scratch''s lr window is the stage-2 one, [2.61e-3, 2.35e-2], about ±1/2 decade around the full-batch
+      centre, and range_extension is disabled in all four configs. par:cbs_horizon found the fine-tune''s batch-128 best at
+      the lower edge of its lr window (0.022 of its log width), so a batch search inside a full-batch lr window can clip the
+      small-batch optimum. With 8 trials, a clipped scratch or fine-tune best would decide G. Either widen or re-centre the
+      windows for the batch range, citing the source of the shift (the cbs pilot or horizon runs), or fix before the run what
+      happens when a best lands within a stated fraction of a window edge: report it as a bound and extend the range as the
+      HPO rules do. Checks that hold: the four configs differ from dsave_s2_*_d7_t8500 only in sweep_name and training.batchsize
+      int_log [128, 3162] (diffed). Same protocol for both arms, 8 trials with 3,3,2 waves as the siblings (D439), HETEROSC
+      with mu_mse, test split as step 1. Band 2.38 is readout.band at D=3162, the same for both targets in readout.json. Cost
+      9.3 GPU-h, disk ~0.3 GB against 11 GB, no smoke needed (tmpl2 ran a searched batch through trial_job.sh). Outcome stated
+      for loss and for within/gain. Searched: batch, batchsize, b128, critical batch, cbs, full batch in docs/results.tex;
+      decisions D426 D539 D560 D563 D649 D315 D439.'
   handoff:
     state: 'Figures: all 9 step-1 figures redrawn to the figure-style rules (readout.py @542020745, layout records 69b4461ff;
       captions passed check_caption), held to go to Joaquin with step 2''s result (coordinator 2026-11-30). Step 2 (D623 met
