@@ -63650,7 +63650,7 @@ entries:
       - 'no saving: reported with the V/B shape read that explains it'
   owner:
     agent: a00503532b9024d57
-    state: working
+    state: closed
     since: '2026-11-30T01:55:38+00:00'
     state_at: '2026-11-30T01:55:38+00:00'
     context: 146579
@@ -64175,26 +64175,34 @@ entries:
       6 hp73, config + checkpoint) copied lxplus -> CC. (4) Defect fixed: gen_transfer_pilot.py set no training.loss, so any
       config it wrote after 2026-10-16 trained HETEROSC instead of the study''s MSE; FIXED now pins MSE (2a49f0126).'
   handoff:
-    state: 'Step 1 (CPU) done: FA-ccin2p3-29a954c0 re-read every row of the ladder one-loop pools and generated a new certified
-      e+e- -> Z Z EW one-loop probe (500 events); finding recorded, figure analysis/loop_transfer_uudd/figs/vb_cost.png (vb_cost_fig.py
-      @a87604e7e). Open question to Joaquin (plan ask): which loop of the cheap processes (EW with shape but not cheaper per
-      point, QCD e+e- -> d d~ cheap but constant, or both). Step 1 (GPU transfer design) waits on that answer, D623 (critical_batch
-      protocol) and preproc_settle''s target; step 2 (storyline figure) waits on D623/preproc_settle; step 3 (ee_dd_ew_nlo
-      does not reproduce: median 3.4e-6, max 5.8%, likely the D145 width alignment; relabel with label_events) waits on the
-      answer. repo-reviewer a19d018fbff10331e re-checking the units fix a87604e7e.'
-    decisions: 'Joaquin''s: D628 (target u u~ -> d d~, cheap e+e- -> d d~ and e+e- -> Z Z), D613/D614/D636 (measures), D623
-      (critical batch first), D633 (HPO around working points, seeds). Mine: e+e- -> Z Z taken at its EW one loop (no QCD
-      loop exists; tool extended per CLAUDE.md, not cut); u u~ -> Z Z kept as the QCD analogue in rung 9, read on c0 with
-      the old generator''s mass-scheme shift out; cost compared per MadLoop point on one node, ratios with the role-to-role
-      spread; plotted quantity is the coupling-stripped coefficient c (not alpha_s(sqrt s)-weighted, to keep running out of
-      the loop shape).'
-    ruled_out: 'Three earlier step-1 designs (dead ends: EW pools without outcome, unsourced cost bar, two dependent jobs).'
-    running: none (repo-reviewer re-check of a87604e7e only)
-    files: analysis/loop_transfer_uudd/vb_cost.py, analysis/loop_transfer_uudd/vb_cost_fig.py, analysis/loop_transfer_uudd/data/vb_cost.json,
-      analysis/loop_transfer_uudd/figs/vb_cost.png, scripts/job_vob_born.sh (VOB_SPECS, VOB_PROBE), tools/nlo_virtual_pipeline.py
-      (ee_ZZ_ew, sec_per_event), mg5_pipeline_final.py (ee_ZZ_ew_nlo); on CC $SCRATCH/zz_vob_born_65070729 (npz, probe pool
-      and sidecar), Born sidecars beside uubar_ddbar_nlo, ee_dd_nlo, uubar_ZZ_nlo pools
-    written: '2026-11-28T20:43:29+00:00'
+    state: 'GPU transfer design (steps 2+3) recorded 2026-11-30T02:18; design reviewer FIX 02:24 (9 points). Two need Joaquin:
+      (1) run now on the ladder''s setup (plain log|M|^2, factors off, MSE) or wait for preproc_settle (his meeting words
+      ''First we really need to decide on what preprocessing we do''); (2) one or three seeds per pretraining (~67 vs ~160
+      GPU-h). plan ask refused until the 44 messages of his it flags are each read and named in --searched (the question text
+      is in the owner''s hand-back). Fixable now, for the revision: state why MSE (matches hp73 parent and ladder record);
+      df -h on CC and lxplus and disk per job with shared cache keys; finish time of 30 searches at site pick''s width; full
+      key-by-key diff vs runs/tp3_ladder_r6/trial_0073/config.yaml (scratchpad diff showed loss HETEROSC->MSE pinned, internal_mass_pdgs
+      +24, fine_tune.* and search keys); say what differs from relmeasure''s existing ee_dd_nlo cells (tp3_scr_/tp3_scrh_/tp3_ftp_ee_dd_nlo:
+      batch searched D649, W off-shellness D506) or reuse them; add the sudakovew star arm (ee_dd_ew_nlo, gain 1.20 vs scratch,
+      0.68 vs step 1) to prior; state how the uubar_ddbar_nlo and ee_dd_nlo test splits were sampled; protect each search''s
+      best-trial checkpoint from pruning until the reader ran; write analysis/loop_transfer_uudd/transfer_read.py (eval_delta
+      outputs -> median |log|, delta, kinematics, sqrt(s) regions, L(D), saving factors). Data setup done (finding 2026-11-30).'
+    decisions: 'Joaquin''s: D628, D639 (arms), D633 (HPOs around working points, seeds), D649 (batch searched in small-data
+      fine-tunes), D25 (pretrainings at hp73, 8-trial scratch searches), D613/D636 (measure), D395 (smoke), D506 (W in internal_mass_pdgs).
+      Mine: tree parent = ladder rung 6 (every 2->2 tree; rung 9 holds the target at one loop), rerun at hp73 with the EW
+      parents so all three share config, code and seed (the old r6 checkpoint lacks W off-shellness); ladder setup (MSE, AdamW,
+      cosine, factors off) to match the ladder parents and fte working point; fine-tune lr window 6.3e-4..5.7e-3 (fte median
+      best 1.9e-3 +- half decade; ''fixed lr, not scaled''); batch choices {B, B/4, B/16, B/64} >= 8, B = min(16384, D/2);
+      seeds 43/44 as reruns of each search''s best trial on the same D events; overwrote lxplus''s stale ee_dd_ew_nlo val/test
+      with CC''s (twins kept in CC quarantine).'
+    ruled_out: Reusing the r6 hp73 checkpoint as the tree parent (lacks W off-shellness, other code; not matched to new parents);
+      rung 8 as tree parent (has 2->3/2->4, not fixed legs); hp47 parents (D25 says hp73).
+    running: none (CC CPU job results read; nothing GPU submitted)
+    files: recipes/ltu_pretrain_tree_ewloop.yaml, recipes/transfer_probe_uubar_ddbar_nlo.yaml, scripts/job_rerun_trial.sh
+      (extra Hydra overrides, 6ce4d2467), sweep/gen_transfer_pilot.py (--batch-search, --ks, --family for scratch, LTU_PROBES,
+      MSE pinned, 2a49f0126), sweep/sweep_config_ltu_*.yaml (30 configs), CC runs/tp3_ladder_r6/trial_0073 (copied), data/diagrams/ee_ZZ_ew_nlo.diagrams.json
+      on CC and lxplus
+    written: '2026-11-30T02:27:32+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
