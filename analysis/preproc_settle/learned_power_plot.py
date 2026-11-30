@@ -7,8 +7,9 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 NAMES = {"plain": "no preprocessing", "emis": "eikonal and couplings\nremoved", "hybrid": "mass dimension removed",
-         "dipole": "Maitre", "suprio": "$R$ as in eq. 3,\nfixed power", "learned": "$R$ as in eq. 3,\nfitted power"}
-OTHERS = ("emis", "hybrid", "dipole", "suprio", "learned")   # against no preprocessing, in this order in every figure
+         "dipole": "Maitre", "suprio": "$R$ as in eq. 3,\nfixed power", "learned": "$R$ as in eq. 3,\nfitted power",
+         "learned_kept": "$R$ as in eq. 3, fitted power,\ngluon-less chains kept"}
+OTHERS = ("emis", "hybrid", "dipole", "suprio", "learned", "learned_kept")   # against no preprocessing, in this order in every figure
 LS = {"hybrid": {"linestyle": "--"}}   # as target_hists
 CATS = ("massive line", "one in one out", "several lines", "all-gluon")
 SYM = {1: "d", 2: "u", 3: "s", 4: "c", 5: "b", 6: "t", 11: "e", 13: r"\mu", 15: r"\tau", 12: r"\nu_e", 14: r"\nu_\mu",
@@ -37,7 +38,7 @@ def plot():
     m = json.load(open(os.path.join(HERE, "data", "learned_power.json")))
     z = np.load(os.path.join(HERE, "data", "learned_power.npz"))
     col = {"plain": ps.C.blue, "emis": ps.C.orange, "hybrid": ps.C.purple, "dipole": ps.C.sky, "suprio": ps.C.green,
-           "learned": ps.C.vermillion}
+           "learned": ps.C.vermillion, "learned_kept": ps.C.grey}
     ccol = dict(zip(CATS, (ps.C.blue, ps.C.orange, ps.C.green, ps.C.purple)))
     rows = [(s, n, r) for s, d in m["rows"].items() for n, r in d.items()]
     # 1a. learned_power_widths: one panel per category, one row per target, each process's half-width over its
@@ -45,8 +46,8 @@ def plot():
     rng = np.random.default_rng(0)
     TT = {"train": "training", "held": "held out"}
     LAB = {k: v.replace("\n", " ") for k, v in NAMES.items()}   # one-line labels, Joaquin's D663 names
-    fig, axs = ps.figure(ncols=2, nrows=2, sharex=True, sharey=True)
-    for ax, c in zip(axs.ravel(), CATS):
+    fig, axs = ps.figure(ncols=1, nrows=4, sharex=True)   # one column: the long target names fit as y tick labels
+    for ax, c in zip(axs, CATS):
         for k, a in enumerate(OTHERS):
             y0 = len(OTHERS) - 1 - k
             for held, mk, dy in ((False, "o", 0.15), (True, "^", -0.15)):
@@ -59,26 +60,34 @@ def plot():
         ax.set_yticks(range(len(OTHERS))); ax.set_yticklabels([LAB[a] for a in OTHERS[::-1]])
         ax.set_ylim(-0.6, len(OTHERS) + 0.9)   # an empty row on top holds the category label
         ps.process_label(ax, c)
-    for ax in axs[1]:
-        ax.set_xlabel("half-width over the half-width\nwith no preprocessing")
+    axs[-1].set_xlabel("half-width over the half-width with no preprocessing")
     for held, mk in ((False, "o"), (True, "^")):
-        axs[0, 0].scatter([], [], marker=mk, color="k", s=6, label=TT["held" if held else "train"])
-    axs[0, 0].set_xlim(0.03, 30)   # the category labels sit right of the dotted line (ratio 1)
-    ps.legend(axs[0, 0], "lower left")   # massive line: below its rows, left of the line, is empty
+        axs[0].scatter([], [], marker=mk, color="k", s=6, label=TT["held" if held else "train"])
+    axs[0].set_xlim(0.03, 30)   # the category labels sit right of the dotted line (ratio 1)
+    ps.legend(axs[0], "lower left")   # massive line: below its rows, left of the line, is empty
     ps.save(fig, os.path.join(HERE, "figs", "learned_power_widths"))
     plt.close(fig)
-    # 1b. learned_power_fitted_over_fixed: per category, fitted over fixed power
+    # 1b. learned_power_fitted_over_fixed: per category (one row each), each fitted-power target's half-width over the
+    # fixed power's; within a row, from top: fitted power training, held out, then gluon-less chains kept training, held out
     fig, ax = ps.figure()
     for i, c in enumerate(CATS):
-        for held, mk, dy in ((False, "o", 0.12), (True, "^", -0.12)):
-            q = [r["hw"]["learned"] / r["hw"]["suprio"] for s, n, r in rows if r["cat"] == c and (s != "train") == held]
+        for j, (a, held, mk) in enumerate([(a, h, m) for a in ("learned", "learned_kept")
+                                           for h, m in ((False, "o"), (True, "^"))]):
+            q = [r["hw"][a] / r["hw"]["suprio"] for s, n, r in rows
+                 if r["cat"] == c and (s != "train") == held and a in r["hw"]]
             if q:
-                ax.scatter(q, len(CATS) - 1 - i + dy + rng.uniform(-0.04, 0.04, len(q)), s=6, marker=mk, color="k",
-                           alpha=0.5, label=TT["held" if held else "train"] if i == 2 else None)
+                ax.scatter(q, len(CATS) - 1 - i + 0.3 - 0.2 * j + rng.uniform(-0.04, 0.04, len(q)), s=6, marker=mk,
+                           color=col[a], alpha=0.5)
+    for a in ("learned", "learned_kept"):
+        ax.scatter([], [], marker="s", color=col[a], s=12,
+                   label={"learned": "fitted power", "learned_kept": "fitted power,\ngluon-less chains kept"}[a])
+    for held, mk in ((False, "o"), (True, "^")):
+        ax.scatter([], [], marker=mk, color="k", s=6, label=TT["held" if held else "train"])
     ax.axvline(1.0, color="0.5", linestyle=":", label="equal width")
-    ax.set_xscale("log"); ax.set_xlabel("half-width with fitted power over fixed power")
+    ax.set_xscale("log"); ax.set_xlabel("half-width over the half-width with $R$ at fixed power")
     ax.set_yticks(range(len(CATS))); ax.set_yticklabels(CATS[::-1])
-    ax.set_ylim(-0.6, len(CATS) - 0.4 + 1.2)   # room above the top row for the legend
+    ax.set_xlim(0.15, 1e6)   # the legend sits right of every point and of the equal-width line
+    ax.set_ylim(-0.6, len(CATS) + 0.8)   # room above the several-lines outliers for the legend
     ps.legend(ax, "upper right")
     ps.save(fig, os.path.join(HERE, "figs", "learned_power_fitted_over_fixed"))
     plt.close(fig)
@@ -93,7 +102,8 @@ def plot():
         if not rr:
             continue
         _, s, n, r = rr[len(rr) // 2]
-        v = {k: z[f"{s}|{n}|{k}"].astype(float) for k in NAMES if f"{s}|{n}|{k}" in z.files}
+        v = {k: z[f"{s}|{n}|{k}"].astype(float) for k in NAMES
+             if k != "learned_kept" and f"{s}|{n}|{k}" in z.files}   # the distributions figures keep their arms
         v = {k: x - np.median(x) for k, x in v.items()}
         X = [(z[f"{s}|{n}|lymin"].astype(float), r"$\log_{10}y_{\min}$," "\n" r"$y_{\min}=\min_{i<j}2|p_i\cdot p_j|/\hat s$"),
              (0.5 * z[f"{s}|{n}|lnshat"].astype(float), r"$\ln\sqrt{\hat s}$," "\n" r"$\sqrt{\hat s}$ in GeV")]
@@ -125,6 +135,11 @@ def plot():
                 continue
             q = np.array([r["hw"]["learned"] / r["hw"]["suprio"] for r in rr])
             nar = sum(r["ratio_ci"][1] < 1 for r in rr); wid = sum(r["ratio_ci"][0] > 1 for r in rr)
+            k = np.array([r["hw"]["learned_kept"] / r["hw"]["suprio"] for r in rr if "learned_kept" in r["hw"]])
+            kn = sum(r["ratio_kept_ci"][1] < 1 for r in rr if "ratio_kept_ci" in r)
+            kw = sum(r["ratio_kept_ci"][0] > 1 for r in rr if "ratio_kept_ci" in r)
+            print(f"    the power alone (fitted, gluon-less chains kept, over fixed): median {np.median(k):.3f} "
+                  f"(q10 {np.quantile(k, .1):.3f}, q90 {np.quantile(k, .9):.3f}) n={len(k)}; narrower {kn}, wider {kw}")
             print(f"{c:15s} {'held out' if held else 'training':9s} n={len(rr):4d} median ratio {np.median(q):.3f} "
                   f"(q10 {np.quantile(q, .1):.3f}, q90 {np.quantile(q, .9):.3f}); fitted narrower {nar}, wider {wid}")
             print("    half-width over no preprocessing, median (q10, q90): " + "; ".join(
