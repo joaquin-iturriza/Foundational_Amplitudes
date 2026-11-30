@@ -327,6 +327,7 @@ def main():
         n = [r for r in runs() if r["wave"] != "smoke"]
         print("# %d selected; design runs %d (%.0f GPU-h)" % (len(sel), len(n), sum(r["hours"] for r in n)))
         return
+    done = set() if a.dry else submitted()   # read once: a KIT run's u ubar g and u ubar g g share a name (their run dirs differ by dataset)
     for r in sel:
         r["time"], r["mem"], r["interactive"] = a.time, a.mem, a.interactive
         if a.to:
@@ -337,7 +338,7 @@ def main():
             if "PRE_ARM" in r["env"]:
                 r["env"]["PRE_ARM"] += a.suffix
             r["name"] += a.suffix
-        assert a.dry or r["name"] not in submitted(), ("%s was submitted before and did not fail (registry): an --only "
+        assert a.dry or r["name"] not in done, ("%s was submitted before and did not fail (registry): an --only "
                                                      "substring caught it, or rerun it under --suffix" % r["name"])
         submit(r, a.dry)
 
