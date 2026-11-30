@@ -46,7 +46,7 @@ def test_rotated_ticks_refused():
 
 def test_clipped_label_refused():
     fig, ax = _fig()
-    ax.annotate("far away text", (0, 0), xytext=(-400, 0), textcoords="offset points")
+    fig.text(-0.1, 0.5, "far away text")
     with pytest.raises(ps.FigureLayoutError, match="outside the canvas"):
         _save(fig)
 
