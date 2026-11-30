@@ -98,15 +98,15 @@ def main():
     for k in pts:
         ax.plot(1, 1, ls="none", marker=pm[k], ms=5, color=cl["plain"])
     ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlabel(r"$w/w_{\rm plain}$, $w$ the half-width")
-    ax.set_ylabel(r"$\Delta/\Delta_{\rm plain}$, $\Delta$ the median $|\ln|$")
+    ax.set_xlabel("half-width /\nno-preprocessing half-width")
+    ax.set_ylabel("median error /\nno-preprocessing median error")
     ps.process_label(ax, "all seven", loc="lower right")
     h = [Line2D([], [], color=cl[t], ls="none", marker="o", label=NAME[t]) for t in cl]
     h2 = [Line2D([], [], color="0.3", ls="none", marker=pm[k], label=DSN[k]) for k in pts]
     _ticks(ax)
-    ps.make_room(ax)
-    ps.legend(ax, "upper left", handles=h2)
-    ps.legend(axs[0], "upper left", handles=h)   # the colour legend sits in the first panel, the marker legend in the last
+    ps.legend(axs[0], "upper left", handles=h)   # colour legend in the first panel, marker legend in the empty top of the last absolute panel
+    ps.legend(axs[len(pts) - 1], "upper left", handles=h2)
+    ps.make_room(axs[0]); ps.make_room(axs[len(pts) - 1]); ps.make_room(ax)
     ps.save(fig, os.path.join(HERE, "figs", "narrow_check"))
     plt.close(fig)
 
