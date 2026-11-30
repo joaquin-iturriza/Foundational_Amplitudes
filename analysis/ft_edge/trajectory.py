@@ -12,6 +12,7 @@ head map, shrink_perturb, or the muP init), which gives the step-0 model theta_0
                else against the run's own step 0) on the first N_CKA val events
   refit        val median |r| of a ridge head refit on the frozen trunk (linear_readout.ridge_loo on the D events)
   optimizer    global norms of each optimizer state tensor kind (Muon momentum_buffer, AdamW exp_avg, exp_avg_sq)
+  lr           the scheduled learning rate of each param group at that step (the checkpoint's scheduler state)
 and once: val median |r| along theta(a) = (1 - a) theta_0 + a theta_best, N_ALPHA alphas.
     python analysis/ft_edge/trajectory.py <run_dir> [--ckpt-dir D] [--source TRIAL_DIR]   # -> <run_dir>/trajectory.json
     python analysis/ft_edge/trajectory.py <old run_dir> --best-only --out <json>          # step 0 and best, no steps
@@ -222,7 +223,7 @@ def main():
         print("CONFIG_DIFF " + json.dumps(rec["config_diff"], default=str), flush=True)
     prev_live = theta0
 
-    def read(step, state, live, opt):
+    def read(step, state, live, opt, sched=None):
         nonlocal prev_live
         model.load_state_dict(state)
         zv, yv, ymv, Fv = forward(exp, exp.val_loader, N_VAL, True)
@@ -249,6 +250,8 @@ def main():
                     if torch.is_tensor(v) and v.numel() > 1:
                         kinds[kk] = kinds.get(kk, 0) + float((v.double() ** 2).sum())
             row["optimizer_norm"] = {kk: v ** 0.5 for kk, v in kinds.items()}
+        if sched and sched.get("_last_lr") is not None:
+            row["lr"] = [float(x) for x in sched["_last_lr"]]      # the scheduled lr per param group at this step
         prev_live = {k: v.detach().clone().cpu() for k, v in live.items()}
         rec["steps"].append(row)
         print(f"TRAJ step {step} val {row['val']['med_r']:.3g} train {row['train']['med_r']:.3g} "
@@ -258,7 +261,7 @@ def main():
     for p in ck:
         c = load(p)
         read(int(re.search(r"_step(\d+)\.pt", p).group(1)), c["model"], c.get("model_live", c["model"]),
-             c.get("optimizer"))
+             c.get("optimizer"), c.get("scheduler"))
     if a.best_only:
         c = load(best[0])
         read("best", c["model"], c.get("model_live", c["model"]), c.get("optimizer"))
