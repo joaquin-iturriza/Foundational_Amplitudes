@@ -66786,6 +66786,7 @@ entries:
     written: '2026-11-30T02:10:01+00:00'
   step_waits:
     '2': FA-ccin2p3-074eb794
+    '4': ccin2p3:ftedge_s2r_ft_ee_ttbar_nlo ccin2p3:ftedge_s2r_scr_ee_ttbar_nlo
   targets:
   - batch: step2_smoke
     wall_h: 0.25
