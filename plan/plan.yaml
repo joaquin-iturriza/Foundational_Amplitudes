@@ -66540,7 +66540,7 @@ entries:
       FA-ccin2p3-34f4beb9 FA-ccin2p3-e691955d FA-ccin2p3-53e99b97 FA-ccin2p3-01b20e76
     '6': FA-ccin2p3-c472cb16
     '7': FA-ccin2p3-ef90b1c5 FA-ccin2p3-919fbc07 FA-ccin2p3-137692d6
-    '8': design-reviewer a81761d813f18a382 (revision 11c) and the antenna_all merge (step 9)
+    '8': 'the antenna_all merge (step 9: repo reviewer a135739f89682b608''s advance); design 11c PASSED 2026-11-30'
   handoff:
     state: '2026-11-30 ~13:40 CET. E11119 fixed (kit_halves rc=1 was a CPU job not yet ended; re-read: kit_parents_zoom_cc_first1e5/_last1e5.json
       @50a334f18). smoke_kit_valtest FA-ccin2p3-02e8437a FAILED: kit_predict''s rebuild refused by check_disjoint (1.2e6 strata
