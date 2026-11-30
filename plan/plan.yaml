@@ -66542,6 +66542,17 @@ entries:
       check of the 1e4/1e5 cells: max/min 1.00-1.09, all within 1.23. Curve test of the 1e6 runs running (kit_curves runs
       -> kit_curves_pre_1e6.json). (3) A2 smokes refused by the site disk gate (CC /sps/lpnhe 4.3-5 GB free, 5 GB margin);
       preds-debris dry run on CC running.'
+  - at: '2026-11-30T13:18:02+00:00'
+    text: '2026-11-30T13:25: CC disk for smoke_cat_a2: of the 76 zz_v4_* zero-shot prediction dirs on CC (4.3 GB free on /sps/lpnhe),
+      59 are named only by held entries (warm_start, catalog_coverage, v3_prep_explore) and only in their past designs, asks
+      or hand-off file lists; none by a running entry, a held entry''s next step or latest design, or a live job (map from
+      plan.yaml, scratchpad preds_map.txt). Readers of these dirs (analysis/catalog_v4/*, catalog_case, extrap_explain, qn_embedding)
+      are not named by any held next step. delete_debris.py listed class extended to $SCRATCH prediction dirs, each kept unless
+      its run runs/catalog_v4_<short|long>/<arm> keeps a model to remake it (ed6081149, test test_listed_scratch_preds_need_a_kept_model,
+      7/7 pass); list analysis/preproc_settle/data/debris_zzv4_preds_held.txt; CPU job ccj_faa91fe28805 (manifest $SCRATCH/zz_cc_disk/deleted_zzv4_held_20261130.tsv)
+      pending. Kept: the 17 dirs a running entry, a held next step (catalog_norm, f24net, qperp_soft, catalog_coverage step
+      83) or warm_start''s latest design names, pre_l3 and the A7 smoke. A first submission ccj_68255e6d0e9c went out with
+      DEBRIS_ARGS unquoted (env fails on ''listed'', deletes nothing).'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
