@@ -1,0 +1,111 @@
+"""Plan ft_edge step 2 (design 2026-11-30): five arms x two targets x seeds 42-44 at D_train = 3162, each run through
+the stage-2 sweep config of its init (fine-tune or scratch) with one best trial's HPs, then analysis/ft_edge/trajectory.py
+in the same job (job_traj.sh).
+  S    scratch at its search best                 F    fine-tune at its search best
+  N@S  fine-tune path, fresh muP init (shrink_perturb [0,1]), S's HPs
+  F@S  fine-tune path, the parent's weights, S's HPs
+  S@F  scratch at F's HPs (training.lr = the fine-tune config's training.lr x F's lr_scale; layer_decay not carried)
+    python analysis/ft_edge/submit_step2.py --site <site> [--smoke] [--dry] [--only REGEX]
+--smoke: the D395 run (N@S on e+e- -> t t~ one loop, seed 43, 60 steps, checkpoints 1, 5, 20, 60, no pruning).
+Every submission's HP set is printed against its source trial's and anything outside the design's key list refuses."""
+import argparse, json, os, re, subprocess, sys
+
+import numpy as np
+import yaml
+
+R = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+BEST = {"bbx_zz": {"ft": 1678, "scr": 1937}, "ee_ttbar_nlo": {"ft": 120, "scr": 358}}   # cells.json, stage-2 bests
+SEEDS = (42, 43, 44)
+T = 8500
+CKPT = sorted({int(x) for x in np.round(np.geomspace(1, T, 25))})   # source: the design (24 distinct log-spaced checkpoints)
+# the HP keys an arm may set from the other arm's trial (the design's fixed field); anything else refuses
+SHARED = ("training.muon_weight_decay", "training.regularization_lambda", "training.cosanneal_warmup_frac",
+          "training.cosanneal_eta_min", "ema", "training.ema_decay")
+ARMS = ("S", "F", "NatS", "FatS", "SatF")
+IDX0 = 9400   # trial indices 9400+: no stage-2 trial uses them (hp idx < 2100)
+
+
+def sweep(t, init):
+    return f"dsave_s2_{init}_{t}_d7_t{T}"
+
+
+def hp_of(name, idx):
+    tr = json.load(open(f"{R}/sweeps_local/{name}/driver_state.json"))["trials"]
+    tr = tr.values() if isinstance(tr, dict) else tr
+    return dict(next(v for v in tr if v.get("hp_idx") == idx)["hp"])
+
+
+def arm_hp(t, arm):
+    """(sweep config the run goes through, its HP overrides)"""
+    f, s = hp_of(sweep(t, "ft"), BEST[t]["ft"]), hp_of(sweep(t, "scr"), BEST[t]["scr"])
+    lr0 = yaml.safe_load(open(f"{R}/sweep/sweep_config_{sweep(t, 'ft')}.yaml"))["fixed_params"]["training.lr"]
+    if arm == "S":
+        return sweep(t, "scr"), s
+    if arm == "F":
+        return sweep(t, "ft"), f
+    if arm in ("NatS", "FatS"):
+        hp = {k: s[k] for k in SHARED}
+        hp["fine_tune.lr_scale"] = s["training.lr"] / lr0      # training.lr stays lr0: lr = lr0 x lr_scale = S's lr
+        hp["fine_tune.layer_decay"] = 1.0
+        if arm == "NatS":
+            hp["fine_tune.shrink_perturb"] = "[0.0,1.0]"
+        return sweep(t, "ft"), hp
+    hp = {k: f[k] for k in SHARED}
+    hp["training.lr"] = lr0 * f["fine_tune.lr_scale"]
+    return sweep(t, "scr"), hp
+
+
+def jobs(smoke):
+    out = []
+    for ti, t in enumerate(BEST):
+        for ai, arm in enumerate(ARMS):
+            name, hp = arm_hp(t, arm)
+            for si, seed in enumerate(SEEDS):
+                out.append(dict(target=t, arm=arm, seed=seed, sweep=name, hp=hp, idx=IDX0 + 100 * ti + 10 * ai + si,
+                                t_steps=T, ckpt=CKPT, prune=True, limit="00:50:00"))
+    if smoke:
+        j = next(x for x in out if x["target"] == "ee_ttbar_nlo" and x["arm"] == "NatS" and x["seed"] == 43)
+        out = [dict(j, idx=9499, t_steps=60, ckpt=[1, 5, 20, 60], prune=False, limit="00:20:00")]
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--site", required=True)
+    ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--only", default=None, help="regex on '<target> <arm> <seed>'")
+    a = ap.parse_args()
+    done = []
+    for j in jobs(a.smoke):
+        tag = f"{j['target']} {j['arm']} {j['seed']}"
+        if a.only and not re.search(a.only, tag):
+            continue
+        assert set(j["hp"]) <= set(SHARED) | {"training.lr", "fine_tune.lr_scale", "fine_tune.layer_decay",
+                                              "fine_tune.shrink_perturb"}, j["hp"]
+        rd = f"runs/{j['sweep']}/trial_{j['idx']:04d}"
+        hp = {**j["hp"], "seed": j["seed"], "training.save_model_at_steps": "[" + ",".join(map(str, j["ckpt"])) + "]"}
+        cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_traj.sh", "--item", "ft_edge",
+               "--note", f"ft_edge step 2 {tag}{' smoke' if a.smoke else ''}", f"--hdr=--time={j['limit']}",
+               "--hdr=--cpus-per-task=4", "--", rd] + (["--prune"] if j["prune"] else []) + [
+               "--", "--sweep-config", f"sweep/sweep_config_{j['sweep']}.yaml", "--detached",
+               "--trial-idx", str(j["idx"]), "--hp-idx", str(j["idx"]), "--t-steps", str(j["t_steps"])]
+        if a.site == "ccin2p3":
+            cmd.insert(cmd.index("--hdr=--cpus-per-task=4"), "--hdr=--mem=16G")
+        for k, v in hp.items():
+            cmd += ["--hp", f"{k}={v}"]
+        print(tag, rd, json.dumps(hp))
+        if a.dry:
+            print("  " + " ".join(cmd)); continue
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        m = re.search(r"\brun\s+(FA-\S+)", r.stdout + r.stderr)
+        done.append(dict(j, run_dir=rd, rid=m.group(1) if m else None, err=None if m else (r.stdout + r.stderr)[-400:]))
+        print("  ", done[-1]["rid"] or done[-1]["err"])
+    if done:
+        out = f"{R}/analysis/ft_edge/data/step2_{'smoke' if a.smoke else 'runs'}.json"
+        old = json.load(open(out)) if os.path.exists(out) else []
+        json.dump(old + done, open(out, "w"), indent=1)
+
+
+if __name__ == "__main__":
+    main()
