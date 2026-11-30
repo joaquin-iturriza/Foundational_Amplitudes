@@ -66921,6 +66921,9 @@ entries:
       loss_no_reg = loss - reg, base_experiment ~2224-2231, _step_log ~2275), while validation logs val_loss_no_reg evaluated
       with the EMA weights (ema: true; base_experiment ~2347-2377); dropout/augmentation not checked yet. Point (1) (learned_kept
       arm, 32 CC parts running) stays as in the hand-off.'
+  - at: '2026-11-30T18:56:45+00:00'
+    text: '2026-11-30 ~20:45 (main session): owner ac43c4e7435c4a1d2 reached ~300k context in 24 tool calls (brief 44 KB plus
+      large reads); the next briefs are narrowed to the two asks and step 6, with small reads.'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
