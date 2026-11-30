@@ -57999,6 +57999,9 @@ entries:
     4: 'Jean Zay one-loop e+e- -> b b~ trials (ladder_jeanzay_bbnlo_{0,1}.txt, 40): 2 GPU jobs of job_eval_delta.sh --list
       once Jean Zay''s ee_bb_nlo pools are corrected with Born sidecars (ladder_data_check''s Jean Zay D111 correction; the
       checkout is now at trunk, ded2bfd8ad)'
+    5: 'Read CC CPU job ccj_1279d357508f (Slurm 65227757: the 17 lxplus 8k cells copied to CC runs_from_lxplus, list ladder_ccin2p3_from_lxplus_8kd7.txt)
+      by re-running its identical site run --job command; collect_delta.py $SCRATCH/zz_delta_relm ''tp3_*_d[567]__trial_*''
+      into delta_data/ccin2p3_8kd7.npz'
   done_when: python3 -c "import json,sys; d=json.load(open('analysis/transfer/relmeasure_cells.json')); sys.exit(0 if not
     any(w=='no evaluation' for _,w in d['skipped']) and 'udbar_enu wpole vs step1' in d['probes'] else 1)" && grep -q 'retrained
     from their own' docs/results.tex
@@ -58741,6 +58744,11 @@ entries:
       if:
       - 'pools corrected: submit, read with the reshift as on lxplus'
       - 'correction not done: these cells stay absent from the figures, named in the caption'
+    5:
+      feeds: 'D655/D627: the 8k cells of the rung_focus/finale relm figures'
+      if:
+      - 'all EVAL_DELTA: collect, redraw'
+      - 'some FAIL: read the log, fix, rerun those'
 - id: preproc_settle
   title: 'settle the preprocessing once: emission scales, Suprio''s extension, the Maitre-style asymptotic factor (dipoles
     + Sudakov + beta), combinations, and a dumber target'
