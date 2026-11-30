@@ -988,6 +988,20 @@ class BaseExperiment:
         print("RUN_SUMMARY " + json.dumps(summary, default=str, sort_keys=True), flush=True)
 
     def train(self):
+        own = getattr(self, "_asym_logF0_own", None)
+        if own is not None and float(own) != float(self.model.asym_logF0):
+            # a fine-tune of an emission regular target trains with log F centred on its own train mean
+            # (experiment.init_model's fill): the parent's centre lifts every singular term by F0_own - F0_parent (Z+4g
+            # from n<=3: 12.6 nats), past the coefficients' cap _ASYM_BOUND x asym_sd (10.2), so the level could never be
+            # learned (preproc_settle finding 2026-11-30T04:30). Departs from 'the fine-tune starts from the parent's
+            # function' (2026-11-12) by that shift of the singular terms at step 0, on any data whose mean log F differs
+            # from the parent's. Done here, not at load, so a reader that loads a parent without training (zero-shot,
+            # rebuilds) keeps the parent's function.
+            LOGGER.info(f"Fine-tuning: asym_logF0 re-centred {float(self.model.asym_logF0):.4g} (parent) -> "
+                        f"{float(own):.4g} (this run): step-0 singular terms shifted "
+                        f"{float(self.model.asym_logF0) - float(own):+.4g} against the parent's function")
+            with torch.no_grad():
+                self.model.asym_logF0.copy_(own.to(self.model.asym_logF0.device))
         self.train_lr, self.train_loss, self.val_loss = [], [], []
         self.train_grad_norm, self.train_loss_no_reg, self.train_mse = [], [], []
         self._step_log = []
@@ -1560,6 +1574,8 @@ class BaseExperiment:
                                                seed=int(self.cfg.get("seed", 0)))
                 LOGGER.info(f"Fine-tuning: grew the parent's width {p_heads} -> {c_heads} heads ({len(grown)} tensors, "
                             f"noise {float(ft.get('grow_noise', 1e-3))})")
+            if hasattr(self.model, "asym_logF0"):   # this run's own centre, applied when it trains (train())
+                self._asym_logF0_own = self.model.asym_logF0.detach().clone()
             if reset_output_head:
                 # Drop any parameter whose shape differs from the current model (e.g. the
                 # readout when switching MSE 1-ch -> HETEROSC 2-ch): load the body strictly
@@ -1639,8 +1655,9 @@ class BaseExperiment:
 
     def _map_head_to_own_stats(self, state_dict, pretrained_path):
         """Under fine_tune.target_stats=own the parent's head predicts z_p = (y - m_p)/s_p while this run reads its
-        output as z_o = (y - m_o)/s_o. The readout is rewritten so the loaded model predicts the parent's y (Joaquin
-        2026-11-12: the fine-tune starts from the parent's function): mu row w, b -> a w, a b + c with a = s_p/s_o,
+        output as z_o = (y - m_o)/s_o. The readout is rewritten so the loaded model predicts the parent's y (cec3610c,
+        2026-11-12: the fine-tune starts from the parent's function; except the asym_logF0 re-centring of an emission
+        regular target when it trains, train()): mu row w, b -> a w, a b + c with a = s_p/s_o,
         c = (m_p - m_o)/s_o (exact: the per-particle mean pooling and the muP readout, which scales only its input,
         commute with it); a HETEROSC parent's sigma row bias += ln a, so sigma -> a sigma where softplus ~ exp."""
         pdir = os.path.dirname(os.path.dirname(os.path.abspath(pretrained_path)))

@@ -557,7 +557,7 @@ class AmplitudeLLoCaWrapper(nn.Module):
         assert input_asym_regular_target in ("none", "emission"), input_asym_regular_target
         assert input_asym_regular_target == "none" or self.input_asym_factor, "input_asym_regular_target needs input_asym_factor"
         self.asym_target_factor = input_asym_regular_target == "emission"
-        if self.asym_target_factor:   # the train mean of log F (experiment.init_model), kept by a fine-tune with the coefficients
+        if self.asym_target_factor:   # the train mean of log F (experiment.init_model); a fine-tune re-centres it on its own data (base_experiment)
             self.register_buffer("asym_logF0", torch.zeros((), dtype=torch.float64))
         if self.input_log_skip:
             assert self.input_pair_logs, "model.input_log_skip needs model.input_pair_logs (the event multiplicity)"
