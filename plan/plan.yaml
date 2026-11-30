@@ -66769,6 +66769,32 @@ entries:
       (7) Hydra --cfg job diff of each search config against the parent''s config.yaml (seed 43->42, evaluation.train_subsample,
       plot, warm_start_idx, fine_tune.pretrained_path, data.train_subsample/eval_subsample/memmap, the 4 searched keys) with
       reasons. Next owner: revise once (revision 11e) per these, re-review with the same reviewer.'
+  - at: '2026-11-30T16:23:19+00:00'
+    text: '2026-11-30T17:45: (1) Step 12 done (D662). The 1-CPU job ccj_e5e06ce6a0a8 (a Pool of os.cpu_count() workers on
+      its one allocated core) was cancelled after its fit (theta from 350 training processes, objective 2427.8 -> 2316.0);
+      learned_power.py @5808144a7 takes only the allocated CPUs and splits the read into parts sharing that fit (--theta,
+      --part i/k; site run --job asks -c 1, so 16 one-CPU jobs per site pick): all 16 ended within 1 min of submission. Read
+      7ab246e6f (data/learned_power.json; the 43 MB npz stays local and on CC $SCRATCH/zz_preproc_settle): 1173 catalog_v4
+      trees where Suprio''s original R was undefined (445 covered ones skipped). Half-width (q84-q16)/2 fitted over fixed
+      power, median (q10, q90): massive line training 0.993 (0.83, 1.17), held out 0.957 (0.77, 1.03); one in one out 0.995
+      / 0.993; several lines training 1.120 (0.90, 1.65; 82 narrower, 326 wider beyond the bootstrap 95% bar), held out 1.057
+      (110 narrower, 217 wider); all-gluon 1.000 (ring kept). Fixed power over no preprocessing: 0.48 / 0.47 / 0.45 / 0.09.
+      The fitted power does not narrow the targets: the merged antenna (fixed power) is kept. Figures figs/learned_power_{widths,massive_line,one_in_one_out,several_lines,all_gluon}
+      drawn @f4f6c89d2, captions scratchpad cap_lp_*.txt, check_caption OK. (2) Antenna cost (antenna_cost.py @5808144a7,
+      data/antenna_cost.json, local i5-10400F): 0.8-4.8 us per event over every catalog structure (at most 60 colour terms:
+      six gluons alone; 48: two lines and three gluons); base_train''s 1045 trees, 1.25e8 events, cost 180 CPU-s once per
+      memmap cache build: no problem in real use; the job''s slowness was the oversubscribed Pool. (3) Step 13: tools/kit_curves.quality
+      drops the first interval with a training median (44a532e14, tests/test_kit_curves_quality.py). Of the 20 KIT catalog
+      fine-tunes 2 now pass (L1 u ubar g 0.47, L3 u ubar g g 0.52 nats), 18 still fail (separation 0.59-1.77, end gaps 0.0-0.34):
+      the minimum gap now sits mid-run where validation lies below the live-weight training median (Maitre u ubar g g: -1.7
+      nats near step 500, +0.08 at the end). Flags fail->pass: kit_curves_pre 17, lxplus 3, a7 19 (Z+ng fine-tunes zngft1_A4_r3,
+      zngft2_A4_r2 and L1_r2, zngft3_A3_r2, zngft3_A7_d10000 among them). Axis changes against read.py @51bafab77 (read.py
+      now counts every row of the A7 collect, 44a532e14; data 411d3a3fc): phase space fine-tuned: Maitre and eikonal (A4)
+      and Maitre, eikonal, propagators removed (A6) lose WON vs both controls (their _r3 fine-tunes fail), the Laplace arm
+      L3 gains WON vs both (Laplace arms out per D656); loops: A3 gains single wins, no axis change; legs unchanged. Old reads
+      stand until Joaquin answers. Not changed: negative mid-run gaps counted as the closest approach (clipping them at 0
+      would flip 149 flags: a change of the measure, asked). Figure figs/catft_curves_step13 @44a532e14, caption scratchpad
+      caption_catft_curves_step13.txt, check_caption OK.'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
