@@ -107,11 +107,12 @@ def main():
             v = {k.split("_")[1].upper().replace("A5A", "A5a").replace("A5B", "A5b").replace("A5C", "A5c"):
                  (float(np.median([c["lnmed"] for c in cl.values()])), None)
                  for k, cl in h5.items() if k.startswith(f"h5{mode}_") and k.endswith("_" + d) and "seed44" not in k}
-            tw = h5.get(f"h5ft_a1_seed44_{d}")
+            # the twin is fine-tuned only: its fine-tune spread is the bar of both the fine-tunes and the controls
+            tw, a1 = h5.get(f"h5ft_a1_seed44_{d}"), h5.get(f"h5ft_a1_{d}")
             bar = None
-            if tw and "A1" in v:
-                t = float(np.median([c["lnmed"] for c in tw.values()]))
-                bar = max(t, v["A1"][0]) / min(t, v["A1"][0])
+            if tw and a1:
+                t, u = (float(np.median([c["lnmed"] for c in x.values()])) for x in (tw, a1))
+                bar = max(t, u) / min(t, u)
             R.append(dict(axis=ax, read=f"catalog H5 D_ft {d[1:]} per class (median over 28 classes)", bar=bar, arms=v))
     # legs: Z+ng n=4 zero-shot from the n<=3 joint parents, raw and affine-mapped
     z = J("zng_joint_benchmark.json")["runs"]
