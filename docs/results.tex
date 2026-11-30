@@ -20281,10 +20281,10 @@ pred}/|\mathcal M|^2_{\rm true})|$ falls from \textbf{0.659} (no process mean) t
 Suprio's LLM 0.620), and the median squared level error from 0.314 to 0.178 and 0.127; on the 96 relabels it rises from
 0.0050 to 0.0328 and 0.0339. Replacing the pool term by one from the process definition alone (its phase-space mean
 under the run card's cuts, corrected by a network on the process's descriptors and final-state kinematics fitted on the
-training processes, the last of four such attempts) loses the gain: 0.842 and 0.687 on the new 43, squared level error
+training processes, the last of four such attempts) is worse than no process mean: 0.842 and 0.687 on the new 43, squared level error
 0.658 and 0.431, and 0.0748 and 0.0849 on the relabels (fig.~\ref{fig:llmcmp_level}). The design's outcome is NO, and
-by D652 (``try once more'') the process-alone level stops here; the level with the pool term is the one that helps,
-and it reads the held-out pool.
+by D652 (``try once more'') the process-alone level stops here; the level with the pool term is the one that helps on the
+new 43 (it raises the relabels' error), and it reads the held-out pool.
 % src: python3 analysis/llm_compare/level_file_read.py --tags c_best c_level c_level_retrain c_level_rk_p c_level_retrain_rk_p --out step34_level_read @a44c24051
 % claim: c_best.extrap.medabs_median=0.659
 % claim: c_level.extrap.medabs_median=0.456
