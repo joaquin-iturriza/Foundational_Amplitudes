@@ -188,14 +188,14 @@ def collect50():
 
 
 def cells50():
-    """(val, train, epochs, lr) per trial; validation i sits at step (i + 1) x validate_every."""
+    """(val, train, epochs, lr) per trial; validation i sits at val_steps[i], else step (i + 1) x validate_every."""
     cells = {}
     for lab, t in json.load(open(RAW50)).items():
         arm, b, _ = lab.split("|")
         assert "error" not in t, (lab, t)
         val = np.array(t["val_mse_curve"], float)
         assert abs(np.nanmin(val) / t["val_loss"] - 1) < 1e-6, lab   # the searches' selection is the val mu-MSE
-        ep = np.arange(1, len(val) + 1) * t["validate_every"] / STEPS50[int(b)] * EP50
+        ep = np.array(t.get("val_steps") or np.arange(1, len(val) + 1) * t["validate_every"], float) / STEPS50[int(b)] * EP50
         cells.setdefault((arm, int(b)), []).append((val * STD2, np.array(t["train_eval_mse_curve"], float) * STD2, ep, t["lr"]))
     return cells
 
