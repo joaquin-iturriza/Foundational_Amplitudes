@@ -1,0 +1,88 @@
+# plan ft_edge step 3's edge rule (design @e4df95ff6): the fine-tune search's best (trial 613, lr_scale 9.56) sits at
+# 0.993 of its lr_scale window's log width [0.02, 10], within 5% of the upper edge: one more wave of 3 trials with the
+# window shifted half a decade past that edge, [0.0632, 31.6]; own candidate seed; the cell is the best over both sweeps.
+# plan ft_edge step 3 (D649): sweep/sweep_config_dsave_s2_ft_ee_ttbar_nlo_d7_t8500.yaml with training.batchsize searched (int_log [128, 3162]), the lr window's low edge 5x lower (sqrt(3162/128) ~ 5: the square-root lr-batch scaling, an assumption) and its own name; nothing else differs
+# pretrain_data_saving stage 2: ee_ttbar_nlo D=3162 ft T=8500; est 0.29 GPU-h per trial.
+# Written by sweep/gen_data_saving.py.
+cluster:
+  scheduler: slurm
+  auto_submit: false
+  request_gpus: 1
+  mem: 32G
+  cpus_per_task: 4
+  time: 00:17:00
+paths: null
+sweep_name: ftedge_s3_ft_ee_ttbar_nlo_002
+base_config: ${PROJECT_DIR}/runs/data_saving/dsave_parent_treesin_r4
+n_trials: 3
+dyhpo:
+  surrogate: gp
+  n_candidates: 2000
+  objective_scale: auto
+  seed: 731904417
+  n_startup: 3
+  total_budget: 10000
+  waves:
+  - 3
+fidelity_schedule:
+  t_steps:
+  - 8500
+fixed_params:
+  data.source: recipes
+  data.processes_file: ${PROJECT_DIR}/recipes/catalog_v4_datasaving_ee_ttbar_nlo.yaml
+  data.train_subsample: 3162
+  data.eval_subsample: 'null'
+  data.phase_space_on_pool: 'true'
+  data.memmap: 'false'
+  training.heterosc_select: mu_mse
+  evaluation.train_subsample: 2000
+  seed: 42
+  plot: 'true'
+  warm_start_idx: 'null'
+  data.target_over_born: 'true'
+  data.target_physics_factor: 'false'
+  data.target_physics_orders: 'false'
+  training.lr: 0.007817
+  fine_tune.pretrained_path: ${PROJECT_DIR}/runs/data_saving/dsave_parent_treesin_r4/models/model_run0_best.pt
+  fine_tune.target_stats: own
+  fine_tune.offshell_stats: parent
+range_extension:
+  enabled: false
+search_space:
+- name: training.batchsize
+  type: int_log
+  low: 128
+  high: 3162
+- name: fine_tune.lr_scale
+  type: float_log
+  low: 0.0632
+  high: 31.6
+- name: fine_tune.layer_decay
+  type: float_uniform
+  low: 0.75
+  high: 1.0
+- name: training.muon_weight_decay
+  type: float_log
+  low: 0.001
+  high: 0.3
+- name: training.regularization_lambda
+  type: float_log
+  low: 1.0e-10
+  high: 1.0e-06
+- name: training.cosanneal_warmup_frac
+  type: float_uniform
+  low: 0.05
+  high: 0.2
+- name: training.cosanneal_eta_min
+  type: float_log
+  low: 1.0e-10
+  high: 1.0e-07
+- name: ema
+  type: categorical
+  choices:
+  - 'false'
+  - 'true'
+- name: training.ema_decay
+  type: float_uniform
+  low: 0.9
+  high: 0.999

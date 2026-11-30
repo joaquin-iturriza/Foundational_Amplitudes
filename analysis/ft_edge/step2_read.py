@@ -103,7 +103,8 @@ def traj(target):
 
 NAME = {"FatS": ("fine-tuned at scratch's settings", "green", "D"), "S": ("from scratch", "blue", "s"),
         "NatS": ("fresh init, fine-tune path", "purple", "v"), "SatF": ("from scratch at fine-tuned settings", "sky", "^"),
-        "F": ("fine-tuned", "vermillion", "o"), "F1678": ("fine-tuned, the search's own run", "vermillion", "x")}
+        "F": ("fine-tuned", "vermillion", "o"), "Fown": ("fine-tuned, the search's own run", "vermillion", "x"),
+        "Sown": ("from scratch, the search's own run", "blue", "+")}
 PANELS = (("all", "all test events"), ("top10_M2", None), ("singular10_ymin", None), ("bottom50_M2", None))
 
 
@@ -111,10 +112,12 @@ def fig_arms(target, ps, res):
     """test median |ln| per run, one marker per seed, per arm (ordered by 3-seed geometric mean), four event sets"""
     a = res[target]["arms"]
     order = sorted(a["arm"], key=lambda k: a["arm"][k]["all"]["gmean"])
-    stage = {}
-    if target == "bbx_zz":   # the stage-2 fine-tune search's own best run (trial_1678, seed 42), step 1's read
-        c = json.load(open(os.path.join(HERE, "data", "readout.json")))["dsave"]["cells"]
-        stage = c["dsave|bbx_zz|3162.28|ft|s42"]
+    # each search's own best run (seed 42), the cell step 1 read: b b~ -> Z Z the stage-2 searches (trial_1678,
+    # trial_1937), t t~ one loop their re-runs on the corrected pools (trial_1877, trial_1923)
+    ro = json.load(open(os.path.join(HERE, "data", "readout.json")))
+    stage = ({"F": ro["dsave"]["cells"]["dsave|bbx_zz|3162.28|ft|s42"], "S": ro["dsave"]["cells"]["dsave|bbx_zz|3162.28|scr|s42"]}
+             if target == "bbx_zz" else
+             {"F": ro["s2r"]["cells"]["s2r|ee_ttbar_nlo|3162|ft|s42"], "S": ro["s2r"]["cells"]["s2r|ee_ttbar_nlo|3162|scr|s42"]})
     # the 2x2, and each row as its own 1x2 figure for slides (the 2x2 is unreadable there), its legend in its first panel
     for name, regs in ((f"ft_edge_s2_arms_{target}_row1", PANELS[:2]), (f"ft_edge_s2_arms_{target}_row2", PANELS[2:]),
                        (f"ft_edge_s2_arms_{target}", PANELS)):
@@ -123,26 +126,24 @@ def fig_arms(target, ps, res):
 
 
 def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name):
-    row = axs.shape[0] == 1
     for ax, (reg, _) in zip(axs.flat, regs):
         for i, arm in enumerate(order):
             lab, col, mk = NAME[arm]
             y = [v[reg] for t, v in a["per_run"].items() if t.split("|")[3].split("_t")[0] == arm and reg in v]
             ax.plot([i] * len(y), y, ls="none", marker=mk, color=getattr(ps.C, col), label=lab)
-            if arm == "F" and stage:
-                lab, col, mk = NAME["F1678"]
-                ax.plot([i], [stage[reg]["med_r"]], ls="none", marker=mk, color=getattr(ps.C, col), label=lab)
+            if arm in stage:
+                lab, col, mk = NAME[arm + "own"]
+                ax.plot([i], [stage[arm][reg]["med_r"]], ls="none", marker=mk, color=getattr(ps.C, col), label=lab)
         ax.set_yscale("log"); ax.set_xticks([]); ax.set_xlim(-0.5, len(order) - 0.5)
         ax.set_xlabel({"all": "all test events", "top10_M2": r"10% largest $|\mathcal{M}|^2$",
                        "singular10_ymin": r"10% smallest $\min_{ij}|s_{ij}|/\hat s$",
                        "bottom50_M2": r"50% smallest $|\mathcal{M}|^2$"}[reg])
         ax.set_ylabel(R.YR)
         ps.process_label(ax, R.TARGETS[target], loc="upper left")   # arms ordered best first: the upper left is empty
-    if row:   # a row's panel is too short to grow room for six entries: the corner covering fewest points
-        ps.layout(fig); ps.apply_headroom(fig)
-        ps.legend_free(axs[0][0], fontsize=ps.LEGEND_MIN_PT)
-    else:
-        R.legend_room(fig, axs[0][0], "lower right", ps)
+    # a panel too short to grow room for six entries (the rows; the 2x2 since five fine-tuned blow-ups left the lower
+    # right corner on the data): the corner covering fewest points
+    ps.layout(fig); ps.apply_headroom(fig)
+    ps.legend_free(axs[0][0], fontsize=ps.LEGEND_MIN_PT)
     for ax in list(axs.flat)[1:]:
         ps.make_room(ax, max_iter=40, max_growth=2.5)   # the process label clear of the data; display only
     ps.save(fig, os.path.join(HERE, "figs", name))
@@ -175,7 +176,8 @@ def fig_traj(target, ps):
         ax.set_xscale("log"); ax.set_yscale("log" if key != "cka" else "linear")
         ax.set_xlabel("training step"); ax.set_ylabel(yl)
         ps.process_label(ax, R.TARGETS[target], loc="lower left" if key in ("val", "refit") else "upper right")
-    R.legend_room(fig, axs[1][0], "lower left", ps)
+    ps.layout(fig); ps.apply_headroom(fig)
+    ps.legend_free(axs[1][0], fontsize=ps.LEGEND_MIN_PT)   # five entries: the corner covering fewest points
     ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_s2_traj_{target}"))
 
 
