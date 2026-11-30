@@ -71,8 +71,8 @@ def load(s, split="test"):
 TARGETS = {"ee_uu": r"$e^+e^-\to u\bar u$", "epem_ttx": r"$e^+e^-\to t\bar t$", "bbx_zz": r"$b\bar b\to ZZ$",
            "ee_uu_nlo": r"$e^+e^-\to u\bar u$, one loop", "ee_ttbar_nlo": r"$e^+e^-\to t\bar t$, one loop",
            "bbx_zz_nlo": r"$b\bar b\to ZZ$, one loop"}
-REG = {"top10_M2": r"10% largest $|\mathcal{M}|^2$", "singular10_ymin": r"10% smallest $y_{\min}$",
-       "rest": "the rest", "bottom50_M2": r"50% smallest $|\mathcal{M}|^2$"}
+REG = {"top10_M2": r"10% largest $|\mathcal{M}|^2$", "singular10_ymin": r"10% smallest $\mathrm{min}_{ij}|s_{ij}|/\hat s$",
+       "rest": "all other events", "bottom50_M2": r"50% smallest $|\mathcal{M}|^2$"}
 REGC = ("vermillion", "blue", "green", "purple")
 YR = r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
 ARM = {"ft": ("fine-tuned", "vermillion", "o"), "scr": ("from scratch", "blue", "s")}
@@ -220,10 +220,28 @@ def seed_spread(cells):
     return {a: {"vals": x, "max_over_min": float(max(x) / min(x))} for a, x in by.items() if len(x) > 1}
 
 
+def _handles_ax(handles):
+    """A throwaway axes-like holder of `handles` for ps.legend_cell, which reads get_legend_handles_labels."""
+    class H:
+        def get_legend_handles_labels(self):
+            return handles, [x.get_label() for x in handles]
+    return H()
+
+
+def legend_room(fig, ax, loc, ps, **kw):
+    """The figure's one legend in corner `loc` of `ax`, its y range grown until the legend is clear of the data (at
+    the final layout, before ps.save; make_room's default 1.8x cap leaves these tall legends on the data)."""
+    ps.layout(fig); ps.apply_headroom(fig)
+    ps.legend(ax, loc, **kw)
+    ps.make_room(ax, max_iter=40, max_growth=2.5)   # source: display only (no number is read from it)
+
+
 def fig_dsave(T, ps):
     order = [t for t in TARGETS if t in T]
     for kind in ("abs", "ratio", "regions"):
-        fig, axs = ps.figure(2, 3)
+        # ratio and regions: legends of 5-6 entries cover data in every corner of these panels, so a 2x4 grid holds
+        # them in its two spare cells (the halves of one legend); abs: the 2 entries fit b b~ -> Z Z's lower left
+        fig, axs = ps.figure(2, 3 if kind == "abs" else 4)
         for ax, tg in zip(axs.ravel(), order):
             byD = T[tg]
             Ds = sorted(byD)
@@ -234,18 +252,19 @@ def fig_dsave(T, ps):
                 ax.set_ylabel(YR)
             elif kind == "ratio":
                 x = [D for D in Ds if "ft" in byD[D] and "scr" in byD[D]]
-                for m, lab, col, mk in (("med_r", r"median $|\ln(\cdot)|$", "vermillion", "o"),
-                                        ("med_delta", r"median $|\Delta|$", "green", "^"),
+                for m, lab, col, mk in (("med_r", "median $|\\ln r|$,\n$r=|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true}$",
+                                         "vermillion", "o"),
+                                        ("med_delta", r"median $|r-1|$", "green", "^"),
                                         ("mse", r"MSE$(\ln|\mathcal{M}|^2)$", "blue", "s")):
                     ax.plot(x, [byD[D]["ft"]["all"][m] / byD[D]["scr"]["all"][m] for D in x], marker=mk,
                             color=getattr(ps.C, col), label=lab)
-                ax.axhline(1, color="k", ls=":", label="equal error")
+                ax.axhline(1, color="k", ls=":", label="equal error, ratio 1")
                 S = np.array([band(D) for D in x])
-                ax.fill_between(x, 1 / S, S, color="0.85", lw=0, zorder=0, label="noise band")
+                ax.fill_between(x, 1 / S, S, color="0.85", lw=0, zorder=0, label="spread between seeds\nand between searches")
                 ax.set_yscale("log")   # before reading the limits: a linear autoscale can give lo <= 0
                 lo, hi = ax.get_ylim()
                 ax.set_ylim(min(lo, 0.5), max(hi, 2))   # the equal-error line always in the frame
-                ax.set_ylabel("fine-tuned / from scratch")
+                ax.set_ylabel("error fine-tuned / from scratch")
             else:
                 for (reg, lab), col in zip(REG.items(), REGC):
                     for arm, ls in (("ft", "-"), ("scr", "--")):
@@ -256,16 +275,23 @@ def fig_dsave(T, ps):
             ax.set_xscale("log"); ax.set_yscale("log")
             ax.set_xlabel(r"training events $D_{\rm train}$")
             ps.process_label(ax, TARGETS[tg])
-        if kind == "regions":   # colour = region, line = arm: one legend, in the panel whose lower left is empty
-            from matplotlib.lines import Line2D
-            h = [Line2D([], [], color=getattr(ps.C, c), label=l) for l, c in zip(REG.values(), REGC)]
-            h += [Line2D([], [], color="k", marker="o", label="fine-tuned"),
-                  Line2D([], [], color="k", ls="--", marker="s", label="from scratch")]
-            ps.legend(axs.ravel()[-1], "lower left", handles=h)
-        elif kind == "ratio":   # the panel whose lower right is empty (b b~ -> Z Z: every point above 0.8 at D >= 1000)
-            ps.legend(axs.ravel()[2], "lower right")
+        cells = axs.ravel()
+        if kind == "abs":
+            legend_room(fig, cells[2], "lower left", ps)
         else:
-            ps.legend(axs.ravel()[0], "lower left")
+            from matplotlib.lines import Line2D
+            if kind == "regions":   # colour = region, line = arm: the regions in one cell, the arms in the other
+                h1 = [Line2D([], [], color=getattr(ps.C, c), label=l) for l, c in zip(REG.values(), REGC)]
+                h2 = [Line2D([], [], color="k", marker="o", label="fine-tuned"),
+                      Line2D([], [], color="k", ls="--", marker="s", label="from scratch")]
+            else:                   # the three measures in one cell, the equal-error line and the spread in the other
+                h, _ = cells[0].get_legend_handles_labels()
+                h1, h2 = h[:3], h[3:]
+            for c in cells[6:]:
+                c.set_axis_off()
+            ps.layout(fig)   # the cells at their final size before each legend font is fitted to its cell
+            for c, hh in zip(cells[6:], (h1, h2)):
+                ps.legend_cell(c, _handles_ax(hh))
         ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_dsave_{kind}"))
 
 
@@ -326,21 +352,21 @@ def fig_kin(R, ps, D=1000.0):
         rax.xaxis.set_minor_formatter(NullFormatter())   # a decade-short range otherwise labels every minor tick
         ax.set_ylabel(r"$\sum|\mathcal{M}|^2$ per bin")
         ps.process_label(ax, TARGETS[tg])
-    ps.legend(axs.ravel()[0], "lower left")
+    ps.legend(axs.ravel()[0], "lower left")   # the panel with the empty lower left (e+e- -> u u~: pole far above)
     ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_dsave_kin_d{int(np.log10(D))}"))
 
 
 RESTART = {"S": ("from scratch", "blue", "s"),
-           "C'": ("cosine parent, final model", "vermillion", "o"),
-           "Oc": ("cosine parent, end of main stage", "orange", "v"),
-           "O": ("same, with its optimizer state", "purple", "^"),
-           "W'": ("WSD parent, final model", "green", "D"),
-           "Bc": ("WSD parent, before cooldown", "sky", "<"),
-           "B": ("same, its optimizer state, no warmup", "grey", ">")}
+           "C'": ("cosine-schedule parent, final model", "vermillion", "o"),
+           "Oc": ("cosine-schedule parent, before its\nuncertainty stage, fresh optimizer", "orange", "v"),
+           "O": ("cosine-schedule parent, before its\nuncertainty stage, its optimizer", "purple", "^"),
+           "W'": ("warmup-stable-decay parent, final model", "green", "D"),
+           "Bc": ("warmup-stable-decay parent, before\ncooldown, fresh optimizer", "sky", "<"),
+           "B": ("warmup-stable-decay parent, before\ncooldown, its optimizer, no warmup", "grey", ">")}
 
 
 def fig_restart(cells, ps):
-    fig, axs = ps.figure(2, 1)
+    fig, axs = ps.figure(1, 3)   # two panels and the legend in the third cell: seven entries, five of two lines
     for ax, m, yl in zip(axs, ("med_r", "mse"), (YR, r"MSE$(\ln|\mathcal{M}|^2)$")):
         for arm, (lab, col, mk) in RESTART.items():
             pts = sorted((float(t.split("|")[2]), v["all"][m]) for t, v in cells.items() if t.split("|")[3] == arm)
@@ -348,13 +374,15 @@ def fig_restart(cells, ps):
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(yl)
         ps.process_label(ax, TARGETS["bbx_zz"])
-    ps.legend(axs[0], "lower left")
+    axs[2].set_axis_off(); ps.layout(fig)   # the cells at their final size before the legend font is fitted to its cell
+    ps.legend_cell(axs[2], axs[0])
     ps.save(fig, os.path.join(HERE, "figs", "ft_edge_restart"))
 
 
-ZARM = {"S": ("from scratch", "blue", "s"), "F": ("fine-tuned", "vermillion", "o"),
-        "Fn": ("fine-tuned, parent without\nthe two input settings", "green", "^"),
-        "Sf": ("from scratch with\nthe two input settings", "orange", "v")}
+ZARM = {"S": ("from scratch", "blue", "s"),
+        "F": ("fine-tuned, parent with log\nmomenta and log pair invariants", "vermillion", "o"),
+        "Fn": ("fine-tuned, parent without log\nmomenta and log pair invariants", "green", "^"),
+        "Sf": ("from scratch with log momenta\nand log pair invariants", "orange", "v")}
 
 
 def fig_zng4g(cells, ps):
@@ -367,9 +395,9 @@ def fig_zng4g(cells, ps):
                 ax.plot([k] * len(y), y, ls="none", marker=mk, color=getattr(ps.C, col), label=lab)
             ax.set_yscale("log"); ax.set_xticks(range(len(ZARM)), list(ZARM)); ax.set_xlim(-0.5, len(ZARM) - 0.5)
             ax.set_xticks([])
-            ax.set_xlabel(f"arm, batch {b}"); ax.set_ylabel(yl)
+            ax.set_xlabel(f"batch size {b}, one point per seed"); ax.set_ylabel(yl)
             ps.process_label(ax, r"$q\bar q\to Z+4g$")
-    ps.legend(axs[0][0], "lower right")
+    legend_room(fig, axs[0][0], "lower right", ps)
     ps.save(fig, os.path.join(HERE, "figs", "ft_edge_zng4g"))
 
 
