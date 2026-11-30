@@ -58386,6 +58386,10 @@ entries:
     4: 'L-GATr-slim Z+ng: read the slim n<=3 parent FA-lxplus-e27bd191 (--time 30 h) with its curves and joint scorer, then
       its n=4 fine-tunes pre_slimft3_A0_d1000/_d10000 (launch.py --wave ft --only pre_slimft3), then slim at the winner (design
       20f)'
+    5: 'Fix base_experiment.train''s last-step validation (a run whose iterations are not a multiple of validate_every_n_steps
+      selects on the previous validation; _validate appends only on cadence steps): append on the last step with a per-entry
+      step record (run_trial.py val_curve x validate_every and kit_curves read curves by index), test, worktree, repo review;
+      merged only after the test''s last runs'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -58542,6 +58546,11 @@ entries:
       if:
       - 'parent passes the curve test: fine-tunes, read against LLoCa A0 at bar 1.51'
       - 'it fails: the design''s 8-trial A0 search'
+    5:
+      feeds: correct checkpoint selection of every later run
+      if:
+      - 'the test''s last runs submitted: merge'
+      - 'a reader breaks on the extra point: fix it in the same change'
   owner:
     agent: a0d1f8d9fd63fbb7d
     state: working
