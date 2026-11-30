@@ -729,6 +729,12 @@ class AmplitudeExperiment(BaseExperiment):
 
         self._finalize_data_sizing()
 
+    def _prop_ablation_kw(self):
+        """data.drop_properties / data.species_onehot (plan qn_embedding's ablation): columns of the property table
+        removed, or every column but the mass ones replaced by a per-species token (particle_ids.build_property_matrix)."""
+        return {"drop_properties": tuple(self.cfg.data.get("drop_properties", None) or ()),
+                "species_onehot": bool(self.cfg.data.get("species_onehot", False))}
+
     def _finalize_data_sizing(self):
         """Shared tail of data init (legacy + recipe paths): derive the particle
         feature / order dimensions from the populated tokenizer + flat arrays and
@@ -783,6 +789,7 @@ class AmplitudeExperiment(BaseExperiment):
                     spin_onehot=spin_onehot, color_onehot=color_onehot,
                     is_massless=is_massless, standardize=standardize,
                     generation_onehot=generation_onehot, generation_feature=generation_feature,
+                    **self._prop_ablation_kw(),
                 )
                 # d_particle_hidden is the fixed projection output dim.
                 # in_channels and num_scalars use this fixed dim — they never
@@ -796,7 +803,10 @@ class AmplitudeExperiment(BaseExperiment):
                                      ("nogen", not generation_feature),
                                      ("gen1hot", generation_onehot and generation_feature),
                                      ("masslessflag", is_massless),
-                                     ("std", standardize)) if on]
+                                     ("std", standardize),
+                                     ("species1hot", self._prop_ablation_kw()["species_onehot"]),
+                                     ("drop:" + ",".join(self._prop_ablation_kw()["drop_properties"]),
+                                      bool(self._prop_ablation_kw()["drop_properties"]))) if on]
                 ) or "raw"
                 LOGGER.info(
                     f"Particle encoding: physical properties "
@@ -825,6 +835,8 @@ class AmplitudeExperiment(BaseExperiment):
                 # embeddings inside the backbone, so n_scalars is NOT widened.
                 self._setup_diagram_set_llm4lhc(list(self.cfg.data.dataset))
             elif self._use_diagrams:
+                assert not (self._prop_ablation_kw()["drop_properties"] or self._prop_ablation_kw()["species_onehot"]), \
+                    "the 'ours' diagram encoder builds its nodes from the full property table: no drop_properties/species_onehot"
                 self._d_diag = int(self.cfg.model.get("d_diag", 32))
                 self._use_diag_virt = bool(self.cfg.model.get("use_diagram_virtuality", False))
                 self._setup_diagram_registry(
@@ -1336,7 +1348,9 @@ class AmplitudeExperiment(BaseExperiment):
                     standardize=self.cfg.data.get("standardize_props", False),
                     generation_onehot=bool(self.cfg.data.get("generation_onehot", False)),
                     generation_feature=bool(self.cfg.data.get("generation_feature", True)),
+                    **self._prop_ablation_kw(),
                 )
+                assert spec["mass_col"] is not None, "data.mass_from_momenta: the mass column is dropped"
                 model.setup_mass_from_momenta(self.mom_div, spec)
                 LOGGER.info(
                     f"Mass encoding: data-derived on-shell mass (mom_div={self.mom_div:.4g}, "
@@ -1361,6 +1375,7 @@ class AmplitudeExperiment(BaseExperiment):
                     standardize=self.cfg.data.get("standardize_props", False),
                     generation_onehot=bool(self.cfg.data.get("generation_onehot", False)),
                     generation_feature=bool(self.cfg.data.get("generation_feature", True)),
+                    **self._prop_ablation_kw(),
                 )
                 # the column transforms keep the rows, so the raw table's mass column marks the massive rows
                 raw_m = np.asarray(GLOBAL_PROPERTY_MATRIX)[:, PARTICLE_FEATURE_NAMES.index("log10_mass_gev")]

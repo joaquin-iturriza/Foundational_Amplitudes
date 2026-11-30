@@ -1,0 +1,92 @@
+#!/usr/bin/env python
+"""data.drop_properties / data.species_onehot (particle_ids.build_property_matrix; plan qn_embedding's ablation):
+  (a) the defaults leave the canonical table bit-identical;
+  (b) a dropped column (by name or prefix*) is gone and the rest keep their values; an unmatched name is refused;
+  (c) species_onehot gives one token per table row plus the mass columns, padding row all-zero, all rows distinct;
+  (d) mass_feature_spec points at the mass column in the built matrix, None when it is dropped;
+  (e) under dimensionless inputs with the mass column dropped, the wrapper still takes the log10 sqrt(s_hat) column
+      off the order features (it never reaches the backbone).
+Run: python tests/test_prop_ablation.py
+"""
+import _tmpdir  # noqa: F401
+import os, sys
+
+import numpy as np
+import torch
+from torch import nn
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+import particle_ids as P  # noqa: E402
+
+CANON = dict(spin_onehot=True, color_onehot=True, is_massless=True, standardize=True, generation_onehot=True)
+
+
+def test_defaults_unchanged():
+    a, na = P.build_property_matrix(**CANON)
+    b, nb = P.build_property_matrix(**CANON, drop_properties=(), species_onehot=False)
+    assert na == nb and np.array_equal(a, b)
+
+
+def test_drop():
+    a, na = P.build_property_matrix(**CANON)
+    b, nb = P.build_property_matrix(**CANON, drop_properties=("baryon_number", "spin_is_*"))
+    assert "baryon_number" not in nb and not any(n.startswith("spin_is_") for n in nb)
+    assert np.array_equal(b, a[:, [na.index(n) for n in nb]])
+    try:
+        P.build_property_matrix(**CANON, drop_properties=("no_such_column",))
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("an unmatched drop name was accepted")
+
+
+def test_species_onehot():
+    m, n = P.build_property_matrix(**CANON, species_onehot=True)
+    assert n[-2:] == ["log10_mass_gev", "is_massless"] and len(n) == P.GLOBAL_N_ENTRIES - 1 + 2
+    assert not m[0].any()
+    assert len({tuple(r) for r in m[1:]}) == m.shape[0] - 1
+    m2, n2 = P.build_property_matrix(**CANON, species_onehot=True, drop_properties=("log10_mass_gev", "is_massless"))
+    assert np.array_equal(m2, np.eye(P.GLOBAL_N_ENTRIES, dtype=np.float32)[:, 1:])
+
+
+def test_mass_spec():
+    for kw in ({}, {"species_onehot": True}, {"drop_properties": ("baryon_number",)}):
+        _, n = P.build_property_matrix(**CANON, **kw)
+        assert P.mass_feature_spec(**CANON, **kw)["mass_col"] == n.index("log10_mass_gev")
+    assert P.mass_feature_spec(**CANON, drop_properties=("log10_mass_gev",))["mass_col"] is None
+
+
+class StubNet(nn.Module):
+    def __init__(self, d):
+        super().__init__()
+        self.d = d
+        self.w = nn.Parameter(torch.randn(d, 1, generator=torch.Generator().manual_seed(1)))
+
+    def forward(self, fourmomenta, particle_type, mean, std, ptr=None, seq_lens=None, pair_ctx=None, **kw):
+        assert particle_type.shape[1] == self.d, (particle_type.shape, self.d)
+        return torch.tanh(particle_type) @ self.w + 0.0 * fourmomenta[:, :1]
+
+
+def test_dimless_without_mass_column():
+    from wrappers import AmplitudeLLoCaWrapper
+    NORD = 2
+    mat, _ = P.build_property_matrix(**CANON, species_onehot=True, drop_properties=("log10_mass_gev", "is_massless"))
+    w = AmplitudeLLoCaWrapper(StubNet(16 + NORD), token_size=P.GLOBAL_N_ENTRIES, d_particle_hidden=16)
+    w.setup_particle_features(use_pids=False, property_matrix=mat)
+    raw = np.asarray(P.GLOBAL_PROPERTY_MATRIX)[:, P.PARTICLE_FEATURE_NAMES.index("log10_mass_gev")]
+    w.setup_dimless_mass(None, raw, raw >= -4.0, 0.0, 1.0, 0.0)
+    torch.manual_seed(0)
+    ptr = torch.tensor([0, 3, 7, 10])
+    mom, tok = torch.randn(10, 4), torch.randint(1, P.GLOBAL_N_ENTRIES, (10,))
+    o = torch.randn(3, NORD + 1)
+    o2 = o.clone(); o2[:, -1] += 3.0
+    run = lambda orders: w(mom, tok, 0.0, 1.0, ptr, order_labels=orders).reshape(-1)
+    assert torch.equal(run(o), run(o2))
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn(); print(f"  {name}: OK")
+    print("all passed")
