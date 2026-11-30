@@ -58031,12 +58031,10 @@ entries:
   dead_ends: []
   asks: []
   owner:
-    agent: ab6ff41296e128e4f
-    state: closed
-    since: '2026-11-30T11:23:50+00:00'
-    state_at: '2026-11-30T11:23:50+00:00'
-    context: 173729
-    context_at: '2026-11-30T11:40:48+00:00'
+    agent: af37b116024308a30
+    state: working
+    since: '2026-11-30T12:53:21+00:00'
+    state_at: '2026-11-30T12:53:21+00:00'
   designs:
   - at: '2026-11-28T19:40:00+00:00'
     question: 'Per probe of the transfer study (the twelve probes fine-tuned from the factor-off ee->uu pretraining against
