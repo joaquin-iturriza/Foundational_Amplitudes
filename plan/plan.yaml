@@ -66899,6 +66899,15 @@ entries:
       point (tools/kit_curves.curve_panel), every point shown. (4) Step 11: revision 11e PASSED; D395 smoke trial FA-ccin2p3-eed824b7
       (val 0.358 at 50 steps, sigma stage, trial_1860); zero-shot smoke FA-ccin2p3-ddb25ae4 and fine-tune smoke FA-ccin2p3-5921a5f3
       running (CC interactive per site pick).'
+  - at: '2026-11-30T18:29:11+00:00'
+    text: '2026-11-30T19:45: (1) Repo review item 1 fixed: zero_shot_parent --build once (080fdf874) builds the backbone once
+      per call; per-probe build 2.80/1.91 s -> 0.25 s on a V100 (A/B FA-ccin2p3-3b2f9044, 50 H3 probes of the A7 smoke''s
+      sigma stage; once vs old within the old path''s own repeat spread, max |dq| 3.5e-3 vs 6.4e-3), identical arrays on CPU
+      (3 probes); short_wall het rate 0.40 s, launch.py catalog smoke hours 1.6 (ddb95152f); reviewer ac29dd453c2ae8193 re-check
+      sent. (2) Step 11: D395 smoke passed (trial, zero-shot 4 probes, fine-tune through sigma stage + kit_benchmark predictions;
+      benchmark collect skips smoke dirs by design, ran exit 0); A7 search pre_zng3hpo_A7 started by sweep/drive.py (detached),
+      wave 1 FA-ccin2p3-3c052587/021a5f04/7c2fc19a, target 16 h bound. (3) Step 10: smoke_cat_a2_r2 passed (2241 probes, 0
+      errors); cat_a2 parent FA-ccin2p3-a8d87e54 submitted (CC, 128G, 06:00:00).'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
