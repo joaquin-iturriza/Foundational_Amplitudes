@@ -66585,7 +66585,10 @@ entries:
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
-    '6': FA-ccin2p3-c472cb16
+    '6': 'cat_a7 parent (A7 smoke FA-ccin2p3-c472cb16 PASSED: V3_SHORT_DONE, MaxRSS 84 GiB, 2h48 elapsed): site pick at 14:10
+      UTC says 128G/4cpu fits nowhere now (CC 76 GPUs could hold it), submit refused; resubmit at the next wake (step 7''s
+      runs, ~0.4 h) with --env SUBEPOCH_OK=1 (the design''s 4264 steps of the cell, 0.64 epochs), --mem 128G --time 06:00:00,
+      target 4.7 h recorded'
     '8': FA-lxplus-4abdd5dd FA-lxplus-f37b9931 FA-ccin2p3-25446f77
     '7': FA-ccin2p3-e28eb769 FA-ccin2p3-63ad32ea FA-ccin2p3-999d566c FA-ccin2p3-0fe85dad FA-ccin2p3-5829b6b1 FA-lxplus-4b81bdce
       FA-ccin2p3-cffc0f52 FA-ccin2p3-76715aa8 FA-ccin2p3-856d30a1
