@@ -556,13 +556,18 @@ def stability():
 def main():   # dup-ok: argparse collect/plot boilerplate, every kit tool has it
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("collect")
+    c = sub.add_parser("collect")
+    c.add_argument("--runs", help="a JSON file {process: {arm: [run dir, ...]}} in place of RUNS (e.g. preproc_settle's)")
+    c.add_argument("--out", default=OUT)
     sub.add_parser("stability")
     sub.add_parser("summary")
     sub.add_parser("spread")
     p = sub.add_parser("plot"); p.add_argument("--figs", default=os.path.join(ROOT, "analysis/kit_benchmark/figs/zoom"))
     a = ap.parse_args()
-    {"collect": collect, "stability": stability, "summary": summary, "spread": spread}.get(a.cmd, lambda: plot(a.figs))()
+    if a.cmd == "collect":
+        assert not a.runs or a.out != OUT, "collect --runs needs its own --out (kit_zoom.json is RUNS' read)"
+        return collect(json.load(open(a.runs)) if a.runs else None, a.out)
+    {"stability": stability, "summary": summary, "spread": spread}.get(a.cmd, lambda: plot(a.figs))()
 
 
 if __name__ == "__main__":

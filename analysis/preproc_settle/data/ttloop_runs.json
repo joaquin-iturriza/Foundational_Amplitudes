@@ -1,0 +1,100 @@
+{
+ "ee_tt_virt_finite": {
+  "ft A0 d1000": [
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n1000_t8500_pre_ttloop_ft_A0_d1000_seed43"
+  ],
+  "ft A0 d10000": [
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n10000_t8500_pre_ttloop_ft_A0_d10000_seed43"
+  ],
+  "ft A1 d1000": [
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n1000_t8500_pre_ttloop_ft_A1_d1000_seed43"
+  ],
+  "ft A1 d10000": [
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n10000_t8500_pre_ttloop_ft_A1_d10000_seed43"
+  ],
+  "ft A3 d1000": [
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n1000_t8500_pre_ttloop_ft_A3_d1000_seed43"
+  ],
+  "ft A3 d10000": [
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n10000_t8500_pre_ttloop_ft_A3_d10000_seed43"
+  ],
+  "ft A4 d1000": [
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n1000_t8500_pre_ttloop_ft_A4_d1000_seed43"
+  ],
+  "ft A4 d10000": [
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n10000_t8500_pre_ttloop_ft_A4_d10000_seed43"
+  ],
+  "ft A5c d1000": [
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n1000_t8500_pre_ttloop_ft_A5c_d1000_seed43"
+  ],
+  "ft A5c d10000": [
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n10000_t8500_pre_ttloop_ft_A5c_d10000_seed43"
+  ],
+  "ft A6 d1000": [
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n1000_t8500_pre_ttloop_ft_A6_d1000_seed43"
+  ],
+  "ft A6 d10000": [
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n10000_t8500_pre_ttloop_ft_A6_d10000_seed43"
+  ],
+  "ft L1 d1000": [
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n1000_t8500_pre_ttloop_ft_L1_d1000_seed43"
+  ],
+  "ft L1 d10000": [
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n10000_t8500_pre_ttloop_ft_L1_d10000_seed43"
+  ],
+  "ft L3 d1000": [
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n1000_t8500_pre_ttloop_ft_L3_d1000_seed43"
+  ],
+  "ft L3 d10000": [
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n10000_t8500_pre_ttloop_ft_L3_d10000_seed43"
+  ],
+  "scr A0 d1000": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n1000_t8500_pre_ttloop_scr_A0_d1000_seed43"
+  ],
+  "scr A0 d10000": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t8500_pre_ttloop_scr_A0_d10000_seed43"
+  ],
+  "scr A1 d1000": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n1000_t8500_pre_ttloop_scr_A1_d1000_seed43"
+  ],
+  "scr A1 d10000": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t8500_pre_ttloop_scr_A1_d10000_seed43"
+  ],
+  "scr A3 d1000": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n1000_t8500_pre_ttloop_scr_A3_d1000_seed43"
+  ],
+  "scr A3 d10000": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t8500_pre_ttloop_scr_A3_d10000_seed43"
+  ],
+  "scr A4 d1000": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n1000_t8500_pre_ttloop_scr_A4_d1000_seed43"
+  ],
+  "scr A4 d10000": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t8500_pre_ttloop_scr_A4_d10000_seed43"
+  ],
+  "scr A5c d1000": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n1000_t8500_pre_ttloop_scr_A5c_d1000_seed43"
+  ],
+  "scr A5c d10000": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t8500_pre_ttloop_scr_A5c_d10000_seed43"
+  ],
+  "scr A6 d1000": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n1000_t8500_pre_ttloop_scr_A6_d1000_seed43"
+  ],
+  "scr A6 d10000": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t8500_pre_ttloop_scr_A6_d10000_seed43"
+  ],
+  "scr L1 d1000": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n1000_t8500_pre_ttloop_scr_L1_d1000_seed43"
+  ],
+  "scr L1 d10000": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t8500_pre_ttloop_scr_L1_d10000_seed43"
+  ],
+  "scr L3 d1000": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n1000_t8500_pre_ttloop_scr_L3_d1000_seed43"
+  ],
+  "scr L3 d10000": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n10000_t8500_pre_ttloop_scr_L3_d10000_seed43"
+  ]
+ }
+}
