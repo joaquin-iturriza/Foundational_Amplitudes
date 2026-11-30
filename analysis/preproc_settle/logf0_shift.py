@@ -37,8 +37,8 @@ for pat, a, b in PAIRS:
         if f is None:
             continue
         ctl = re.sub(a, b, ft).replace("kit_A_ft_", "kit_A_")   # a fine-tune's run dir carries mode A_ft
-        if not os.path.isdir(ctl) and "pre_catft_" in ft:   # KIT: the 1e5 from-scratch cell of the same arm
-            ctl = next(iter(sorted(glob.glob(re.sub(r"_r\d+_seed", "_seed", ctl)))), ctl)
+        if "pre_catft_" in ft:   # KIT: the 1e5 from-scratch A4 cell (A6 = A4 on KIT, design)
+            ctl = re.sub(r"pre_A[46].*", "pre_A4_n100000_seed43", ctl)
         c = buffers(ctl) if os.path.isdir(ctl) else None
         row = {"finetune": ft, "control": ctl if c else None, "F0_finetune": f["asym_logF0"],
                "asym_sd": f.get("asym_sd"), "cap": _ASYM_BOUND * f["asym_sd"] if "asym_sd" in f else None}
