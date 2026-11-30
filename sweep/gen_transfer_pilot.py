@@ -145,7 +145,9 @@ FIXED = {
     "model": "lloca", "model.use_diagrams": "false", "model.particle_encoder_hidden": 0,
     "model.net.num_heads": 8, "model.net.num_blocks": 8, "seed": 42,
     "training.batchsize": 16384, "evaluation.batchsize": 16384, "evaluation.train_subsample": 2000,
-    "training.loss_aggregation": "mean", "training.sign_head": "true",
+    # the study's loss: its runs predate the HETEROSC default (2026-10-16), and a config regenerated without it would
+    # silently train another loss than the cells and parents it is compared with
+    "training.loss": "MSE", "training.loss_aggregation": "mean", "training.sign_head": "true",
     "training.val_aggregation": "geometric_mean", "training.regularization": "L2",
     "training.scheduler": "CosineAnnealingLR", "training.get_ID": "false",
     "training.save_intermediate": "false", "training.validate_frac": "0.01",
