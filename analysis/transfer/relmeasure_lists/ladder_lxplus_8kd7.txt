@@ -14,3 +14,4 @@ runs/tp3_r4fte_uubar_Zggg_d7/trial_0079
 runs/tp3_r4fte_uubar_gg_d7/trial_0121
 runs/tp3_scr_ee_WW_d7/trial_0018
 runs/tp3_uu64fte_ud_ud_d5/trial_0021
+runs/tp3_finfte_uubar_gg_d7/trial_0178

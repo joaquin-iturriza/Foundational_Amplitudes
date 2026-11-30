@@ -32,3 +32,9 @@ runs/tp3_r3fte_ee_ddbar_d7/trial_0000
 runs/tp3_r3fte_ee_nnbar_d7/trial_0013
 runs/tp3_r3fte_ee_ttbar_d7/trial_0116
 runs/tp3_r3fte_ud_ud_d5/trial_0045
+runs/tp3_finfte_ee_WW_d7/trial_0124
+runs/tp3_finfte_ee_Za_d7/trial_0177
+runs/tp3_finfte_ee_bb_nlo_d7/trial_0007
+runs/tp3_r1fte_ee_ddbar_d2/trial_0150
+runs/tp3_ssudakovfte_ee_dd_nlo_hi_d2/trial_0166
+runs/tp3_ssudakovfte_ee_dd_nlo_hi_d3/trial_0025
