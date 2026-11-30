@@ -99,7 +99,7 @@ def main():
             R.append(dict(axis=ax, read=f"catalog {axn} zero-shot ({m}, median over classes)", bar=bar, arms=v))
     # catalog H5 fine-tuned, median over classes; bar from the seed-44 twin when scored
     h5 = {}
-    for f in ("score_ft_h5_pre9.json", "score_ft_h5_l3s44.json"):
+    for f in ("score_ft_h5_pre9.json", "score_ft_h5_l3s44.json", "score_ft_h5_r3.json"):   # r3: A4/A6 reruns (10b)
         h5.update((J(f) or {"agg": {}})["agg"])
     import numpy as np
     for d in ("d1000", "d10000"):
@@ -124,7 +124,7 @@ def main():
                 v[arm] = (r["median_abs_ln"], well.get(f"kit_A_uq_zg_me2_n500000_t200000_pre_zng3_{arm}_seed43"))
         R.append(dict(axis="legs, zero-shot", read=f"Z+4g zero-shot from n<=3{kind or ' raw'}", bar=ZNG, arms=v))
     # legs fine-tuned: Z+4g from the n<=3 parents and the from-scratch controls (benchmark.py collect, pre <tag>)
-    zf = J("zng_ft_benchmark.json")
+    zf = J("zng_ft_benchmark_r3.json")   # r3: A4/A6 reruns (10b); collect keeps the latest _rN
     if zf:
         for d in ("d1000", "d10000"):
             for mode, ax in (("zngft3", "legs, fine-tuned"), ("zngscr3", "legs, from scratch (control)")):
