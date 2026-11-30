@@ -66802,6 +66802,12 @@ entries:
     units: null
     start: '2026-11-30T02:47:38+00:00'
     at: '2026-11-30T02:47:38+00:00'
+  - batch: step3_searches
+    wall_h: 1.2
+    jobs: 32
+    units: null
+    start: '2026-11-30T03:05:00+00:00'
+    at: '2026-11-30T03:05:00+00:00'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
