@@ -59160,7 +59160,7 @@ entries:
     agent: abd5f59fa4612c46e
     state: working
     since: '2026-11-30T16:30:39+00:00'
-    state_at: '2026-11-30T16:30:39+00:00'
+    state_at: '2026-11-30T16:52:59.415000+00:00'
     context: 181251
     context_at: '2026-11-30T16:53:29+00:00'
   designs:
