@@ -23,7 +23,6 @@ DAN = os.path.join(ROOT, "analysis", "catalog_daniel")
 sys.path.insert(0, ROOT)
 sys.path.insert(0, DAN)
 import plot_style as ps  # noqa: E402
-from heldout_delta import proc_label  # noqa: E402
 import suprio  # noqa: E402
 
 GROUPS = {"interp": [("ss~ annihilation processes (flavor-degenerate with dd~ and uu~)", r"$s\bar s$ annihilation"),
@@ -38,7 +37,10 @@ GROUPS = {"interp": [("ss~ annihilation processes (flavor-degenerate with dd~ an
                      ("Triple-W production (W+W+W-, W+W-W-)", r"$WWW$"), ("Triple-Z production (ZZZ)", r"$ZZZ$"),
                      ("gg -> W + qq' (W production from gluon fusion)", r"$gg\to Wq\bar q'$"),
                      ("gg -> tt~ + boson (ttX via gluon fusion)", r"$gg\to t\bar tX$")]}
-TITLE = {"interp": "held-out: interpolation", "extrap": "held-out: extrapolation"}
+# his row titles as each panel's x label, saying what the set is (no title text, no per-process tick labels: 96 one-line
+# names do not fit a row; the families above the panel name the processes)
+XLABEL = {"interp": "held-out, interpolation: processes of trained families, new flavours",
+          "extrap": "held-out, extrapolation: process families absent from training"}
 
 
 # One fixed name, colour and marker per arm, used in every figure (Joaquin 2026-11-25: the same run under two names and
@@ -54,15 +56,16 @@ ARMS = {"a_trial5": ("LLoCa, same setup as LLM", ps.C.blue, "o"),
         "level_file_s30": ("LLoCa, same setup as LLM\n+ level per process", "#BCBD22", "d"),
         "level_events_s30": ("LLoCa, same setup as LLM\n+ level per event", "#D62728", "X"),
         "c_control": ("our setup, control", ps.C.green, "<"),
-        "c_best": ("LLoCa + new preprocessing", ps.C.orange, "^"),
-        "c_nooffshell": ("LLoCa + new preprocessing,\nno off-shellness input", "#E377C2", "v"),
-        "c_tprop": ("LLoCa + new preprocessing\n+ Breit-Wigner in target", "#393B79", ">"),
-        "c_level": ("LLoCa + new preprocessing\n+ level per process", "#7F7F00", "d"),
-        "c_level_retrain": ("LLoCa + new preprocessing\n+ level per process, rerun", "#008B8B", "D"),
+        "c_best": ("LLoCa, our setup", ps.C.orange, "^"),
+        "c_nooffshell": ("LLoCa, our setup,\n$-$ off-shellness input", "#E377C2", "v"),
+        "c_tprop": ("LLoCa, our setup,\n+ Breit-Wigner in target", "#393B79", ">"),
+        "c_level": ("$+$ process mean\nfrom diagrams", "#7F7F00", "d"),
+        "c_level_retrain": ("$+$ process mean\nfrom diagrams, retrained", "#008B8B", "D"),
         # --part bias only (level_source.py): a small network's level error from the process alone, no events
         "lvl_feat": ("level from process", "#999999", "h"),
         "lvl_diag": ("level from process, diagrams", "#8c564b", "p")}
-YLIM = (1e-7, 1e3)   # one range for every figure: his 1e-3..1e3 extended below our lowest point; never data-dependent
+YLIM = (1e-10, 1e3)   # one range for every figure: his 1e-3..1e3 extended below our lowest point (1e-7) and 3 decades
+# more for the legend in the bottom panel's lower right, clear of the H+tau points; never data-dependent
 # --part bias (step 15): the level offset |bias| = |mean(pred - true)| in log|M|^2 (ours: tools/llm_score.py's split,
 # data/split/<tag>_heldout.json; his: |level|); its own fixed range
 # every part reads one scoring pass, data/split/ (the pass carrying the bias), so shape = MSE - bias^2 exactly; data/<tag>
@@ -74,8 +77,8 @@ PART = {"mse": (os.path.join("data", "split"), YLIM, r"MSE$(\log|\mathcal{M}|^2)
         "shape": (os.path.join("data", "split"), YLIM, r"MSE$-$bias$^2$ of $\log|\mathcal{M}|^2$", "shape"),
         # --part medabs (D636, the shown measure): per process the median over events of |log(|M|^2_pred/|M|^2_true)|
         # (tools/llm_score.py's median_abs_delta; his: the same key of his metrics)
-        "medabs": (os.path.join("data", "split"), (1e-4, 1e2), r"median $|\log(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$", "medabs")}
-LLM_LABEL = "LLM with pIDs"
+        "medabs": (os.path.join("data", "split"), (1e-6, 1e2), r"median $|\log(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$", "medabs")}
+LLM_LABEL = "Suprio's LLM with particle IDs"
 LEVEL_ONLY = ("lvl_feat", "lvl_diag")   # no events, no shape
 
 
@@ -105,7 +108,7 @@ def main():
     llm = {n: np.abs(v) for n, v in suprio.llm(llm_stat).items()}   # per seed; |level| for the bias
     llm_mse = suprio.llm("mse")
     w0, h0 = ps.PLOT_W_IN, ps.PLOT_H_IN
-    ps.PLOT_W_IN, ps.PLOT_H_IN = 7.5, 1.9      # his wide rows: room for one tick per process
+    ps.PLOT_W_IN, ps.PLOT_H_IN = 7.4, 1.9      # his wide rows (7.4: the medabs y label fits 8.2 in): room for one tick per process
     fig, axes = ps.figure(ncols=1, nrows=2)
     for ax, sp in zip(axes, ("interp", "extrap")):
         # his class blocks in his order; inside a class, best to worst = median over seeds of the LLM's total MSE
@@ -132,24 +135,25 @@ def main():
                 ax.axvline(lo - 0.5, color="0.4", lw=0.7)
             # his family names above the panel, as in his figure
             ax.text((lo + hi) / 2, 1.02, short, transform=ax.get_xaxis_transform(), ha="center", va="bottom")
-        ax.text(0.5, 1.2, TITLE[sp], transform=ax.transAxes, ha="center", va="bottom")
         ax.set_xticks(x)
-        ax.set_xticklabels([proc_label(meta[n]["process"]) for n in names], rotation=90, fontsize=3.0)  # his tick labels: one per process, only fits small
-        ax.tick_params(axis="x", length=1.5, pad=1)
+        ax.set_xticklabels([])
+        ax.tick_params(axis="x", length=1.5)
+        ax.set_xlabel(XLABEL[sp])
         ax.set_xlim(-0.6, len(names) - 0.4)
         ax.set_yscale("log")
         lo = min([v["y"] for _, ours, _, _ in arms for v in ours.values()] + [lo_.min()])
         assert lo >= ylim[0], f"a point at {lo:.2g} is below the fixed range: lower it in PART (never clip)"
         ax.set_ylim(*ylim)
-        ax.set_yticks(10.0 ** np.arange(np.log10(ylim[0]), np.log10(ylim[1]) + 1))
+        span = np.log10(ylim[1]) - np.log10(ylim[0])
+        ax.set_yticks(10.0 ** np.arange(np.log10(ylim[1]), np.log10(ylim[0]) - 1, -(2 if span > 10 else 1)))  # every 2nd decade on a long range
         ax.set_ylabel(ylabel)
         ax.grid(False)
         ax._ps_equal_limits = True    # his fixed y range; the legend sits in the free band above the data
     # |bias| (9 entries): under the fixed range every corner of the top panel covers 97-137 points (ps.covered),
     # the bottom panel's lower left 3 at the default row spacing (ps.save refits 4 columns back to 3)
-    lax, loc = axes[1], "lower left"   # the bottom panel is empty below ~0.01 in every part
+    lax, loc = axes[1], "lower right"   # the bottom panel right of H+tau is empty below ~0.1 in every part
     lax.fill_between([], [], color="0.88", label=r"$2\to2$ processes (others $2\to3$)")
-    ps.legend(lax, loc, ncol=3, labelspacing=0.1)
+    ps.legend(lax, loc, ncol=2, labelspacing=0.1, frameon=True, framealpha=1, edgecolor="none")  # opaque: the family separators stop at it
     ps.save(fig, os.path.join(HERE, "figs", f"{a.out}_heldout_per_process"))
     ps.PLOT_W_IN, ps.PLOT_H_IN = w0, h0
 
