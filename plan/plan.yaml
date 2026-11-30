@@ -58859,6 +58859,11 @@ entries:
       running arms left empty and said so'
     16: Arm 'Maitre on the limits, remainder learned on the R-divided target' (model.input_asym_factor with the regular part
       on R as in eq. 3), only on Joaquin's go
+    17: 'D669-style statistics check (Joaquin 2026-11-30, ''do the mean and the standard deviation ... become more predictable''):
+      per target (no preprocessing, eikonal and couplings removed, mass dimension removed, R as in eq. 3, Maitre) on catalog_v4
+      pools, the per-process mean and std: their spread across processes, and their prediction by a small network from process
+      features (stats_net.py''s, D81) plus the pool''s MadGraph run-card parameters (sqrt(s) window, cuts, sampling), cross-fitted
+      by relabelling class; then whether one global standardization leaves each process''s mean within its own std. CPU only.'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -59183,6 +59188,12 @@ entries:
       if:
       - 'it beats R alone on the KIT limits and bulk under the win rule: it becomes the candidate'
       - 'level or worse: dropped, R alone stays'
+    17:
+      feeds: which target we adopt (D624) and whether per-process or global standardization becomes workable after R
+      if:
+      - 'R''s per-process mean and std are predicted within a fraction of the within-process std: per-process standardization
+        with predicted statistics (or one global) becomes a candidate arm'
+      - 'not predictable: the level stays the network''s job, as now'
   owner:
     agent: abf378500818c020d
     state: working
