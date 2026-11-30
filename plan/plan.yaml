@@ -63629,6 +63629,430 @@ entries:
       to this rerun the runs whose shift is not negligible against the cap. Otherwise say, with those numbers, why they are
       unaffected. Searched: zng_ft_benchmark.json (all pre zngft/zngscr _r2 rows), the entry''s hand-off and finding 2026-11-30T04:30,
       git diff f026bfcf8..35959f46d (base_experiment.py, wrappers.py).'
+  - at: '2026-11-30T09:16:04+00:00'
+    question: 'Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625):
+      accuracy in the training region (bulk, and the training size each arm needs to reach a given bulk accuracy), extrapolation
+      in phase space into the singular limits (the KIT benchmark strata, from scratch and fine-tuned from a catalog parent
+      with every q qbar g class held out), to more legs (q qbar -> Z+ng n<=3 -> 4 zero-shot and fine-tuned; one gluon at a
+      time n<=k -> k+1, k=1,2,3; catalog_v4 multiplicity axes H2/H2.5 held out) and to higher loops (tree e+e- -> t tbar parent
+      fine-tuned on the one-loop virtual; the catalog''s one-loop axis H5 fine-tuned), zero-shot and after fine-tuning (D631)?
+      This is the one-seed test (D645 ''The three seeds are for the final results, not for these tests''; D647 ''all the other
+      things are things we want, but reuse references that we already have if possible, keep runs as short as possible, come
+      back with something reasonable''). Arms (target or output factor only; inputs, model, data, steps identical): A0 plain
+      ln|M|^2; A1 emission scales + coupling orders (the adopted target, sec:optrecap); A2 Suprio''s target, his text verbatim
+      in backups/suprio_target/joaquin_2026-11-28.txt (data.target_physics_antenna, trunk 487be68e1, crossed to e+e- -> q
+      qbar + n g on branch antenna-cross 54bd56ff3; runs on Z+ng and KIT u ubar g(g) only: the catalog cell, its KIT fine-tunes
+      and t tbar wait on Joaquin''s open question on extending R); A3 the asymptotic factor of the KIT draft''s Sec. 7 (Catani-Seymour
+      dipoles a la Maitre-Truong 2107.06625, massive eikonal, Coulomb 1/beta, Sudakov log^2; initial-state dipoles for hadronic
+      beams); A4 A3 with its regular part in A1''s units (dipoles combined with the better of A1/A2); A5a A1 + exact per-process
+      constants (spin-colour average, identical-final n!, IDEN); A5b A1 + the Breit-Wigner factor of every s-channel resonance
+      (D637, data.target_propagators); A5c (loop settings) A1 with the one-loop target relative to its Born event by event;
+      A6 the dumbest target of D626 (A4 + A5a + A5b + loops A5c); L1, L3: A1 and A3 under the Laplace loss |ln ratio|/b +
+      ln b (D636). Arms identical to another in a setting do not run there (KIT and t tbar: A5a, A5b = A1, A6 = A4; Z+ng:
+      A5b = A1). Plus L-GATr-slim on Z+ng at A0 and at the winner (storyline 3a). Every arm at its setting''s working-point
+      HPs and horizon, one seed; existing runs that are already a cell reused. Signed one-loop revision (finding 2026-11-29T07:15:
+      after D111, 324 of CC''s 419 corrected catalog_v4 one-loop pools hold c0 Born <= 0, 1,690,243 of 5,343,400 events, MadLoop''s
+      own c0): every one-loop target of every arm is signed (sign + magnitude, below), no event cut, and the catalog spread
+      twins trained on the shifted pools are replaced by a new run. Cost 224 GPU-h, 288 new runs, ~9 h of wall at 37 GPUs
+      (analysis/preproc_settle/cost_model.py @f8174fa1f, row ''SIGNED one-loop revision''; within D648''s 221 + 62 GPU-h);
+      conditional 8-trial searches 4-59 GPU-h per losing cell; above 100 GPU-h: on Joaquin''s go.'
+    prior: 'Searched docs/results.tex (asymptotic factor, emission scales, eikonal, dipole, Breit-Wigner, propagator, virtual
+      over Born, Suprio, Z+ng, seed spread, fairnlo, heldoutqqg, slim), plan show preproc_settle, site decisions D623-D647,
+      the run registry and the KIT/Z+ng curve files. sec:kit-emis (KIT u ubar g / u ubar g g from scratch, 1e5, one seed):
+      the factor beats emission scales at matched HPs (median |Delta| core 2.11e-3 vs 7.62e-3; deepest bins 0.028-0.415 vs
+      1.0) and ties the plain network in the core. sec:kit-ttg: deepest soft MSE 1.19 / 21.5 / 402 (factor / emission / plain).
+      sec:kit-heldout: fine-tuned from a q qbar g-held-out pretraining (dsave_parent_finale_kit_heldoutqqg_a2, trial 1262''s
+      68224-step setup) the factor network never beats scratch. par:dimless_qperp, par:emission_target_hists, par:v4_dipole/par:v4_prop,
+      the ladder A/B (Breit-Wigner widened the target), llm_compare step 26 (propagators fix g g -> t b W, 1.85x seen cost),
+      par:v4_loop_born (Born removed narrows one-loop spread 2.55 -> 1.01). Z+ng (sec. Searched HPs, Suprio''s protocol and
+      his network): Suprio''s protocol our best Z+ng arm, median |Delta| 2.6e-5, 3.4e-4, 3.4e-3, 8.7e-3 at n=1..4. The fairnlo
+      ladder (one-loop e+e- -> t tbar at D 100-1e4, 8500 steps, scratch / V-over-B / fine-tuned from the fair-NLO catalog
+      parent). factor_variance.py (this entry): energy/emission factors carry the within-class variance, couplings the level,
+      IDEN nothing. The passed design of 2026-11-28T23:30 (845 GPU-h, 602 runs, three seeds) is replaced by this one-seed
+      design after D645/D647; differences: one seed; reused cells (listed in fixed); fine-tune controls from scratch at the
+      same D_ft priced; t tbar one-loop fine-tunes at the fairnlo ladder''s 8500 steps (50 epochs at batch 16384 would be
+      ~30 steps); L-GATr-slim at Suprio''s protocol instead of an up-front search; win rule against measured seed spreads
+      instead of three-seed ordering. Signed one-loop (this revision): par:loop_target_def (the stored one-loop target V =
+      c0 Born since 2026-11-29, delta no longer added, D111); this entry''s finding 2026-11-29T07:15 (analysis/transfer/negative_pools_check.py
+      @ac817a986, CC job ccj_343a259b6867: 324 of 419 corrected pools with <= 0 events, 34 wholly, every checked <= 0 row
+      MadLoop''s own value to 6.2e-8); the sign head under HETEROSC (D287, D572; fig:v3_sign_head_search) is the signed target
+      the asymptotic-factor network already takes (experiment.py 1297-1307). Differences from the passed 03:59 design: training.sign_head=true
+      on every catalog-cell and H5 run; the catalog bars from a new seed-44 twin instead of the shifted-pool twins; the zero-shot
+      scorer keeps the abslog-floor events (score.py @f8174fa1f lnmed_all); +3 runs, +3 GPU-h. Sign head evidence (docs/results.tex):
+      the signed pools A/B of 2026-10-24, sign head 0.45 against the shifted signed log 0.78 on the training pools and 1.9
+      against 4.7 zero-shot on 14 held-out H5 pools; par. ''The sign head: a real but modest gain on the signed class'' (line
+      15397), a 15-20% gain. Revision 19d: docs/results.tex fig:zero_shot_jcaus (shared standardization misses the zero-shot
+      level past training, bias^2/Var 0.27-47 on Z+ng; shapes close after an affine map). Revision 20e: docs/results.tex sec:arch,
+      tab:arch (the L-GATr-slim row, lgatr 1.4.4, 1,569,765 params; the architecture comparison of storyline 3a); no L-GATr-slim
+      Z+ng run exists (searched results.tex and the run registry for slim, lgatr_slim, LGATrSlim).'
+    measure: 'The median over test events of |ln(|M|^2_pred/|M|^2_true)| (D636), per region: KIT bulk core, whole bulk and
+      each limit''s strata (deepest bins named), from scratch and fine-tuned from each arm''s catalog parent (1e5 KIT bulk
+      events); per n on the Z+ng test split zero-shot and fine-tuned; per class on the catalog''s held-out axes H2, H2.5,
+      H5 (median over classes per axis); on the one-loop test events after fine-tuning. Beside it median |Delta|, delta histograms
+      and true-against-predicted kinematic distributions with ratio panels (D613/D614). Data savings: per arm the bulk measure
+      against training size 1e4, 1e5, 1e6 (KIT u ubar g, u ubar g g). Scored by tools/kit_zoom.py (KIT strata, bulk core,
+      t tbar one-loop), analysis/zng_uq/benchmark.py (Z+ng per n), analysis/preproc_settle/score.py @f8174fa1f (catalog zero-shot
+      per class, fine-tunes, Fig. 19 layout D643). Signed one-loop reads (H5 zero-shot and fine-tuned, every catalog one-loop
+      probe): r is the magnitude ratio ln(|pred|/|true|) on every event, with the wrong-sign share (sign row against the truth''s
+      sign) beside it on every read; zero-shot under the sign head''s abslog target scores lnmed_all, the median with every
+      event kept and each event whose truth sits at the abslog floor (|M|^2 below the pool''s 1% train quantile of |x|) counted
+      at the worst |r|, beside the off-floor median and floor share; fine-tunes read raw_pred/raw_truth, only exact zeros
+      counted apart (nonpositive). Test events identical for every arm: the KIT bulk_test file and hard strata; the Zenodo
+      16793011 test split; each catalog held-out class''s frozen test pool; the KIT one-loop t tbar test file and the H5 test
+      pools. Each run''s validation curves read with tools/kit_curves.py (separation, end_up); a run failing the curve test
+      is listed apart with where it fails, never dropped. Joint Z+ng parents (revision 19c): per n of the recipe and n=k+1
+      zero-shot by scripts/job_zng_zeroshot.sh at the parent pooled statistics, collected by analysis/zng_uq/benchmark.py.'
+    check: 'On existing runs the measure moves with the target beyond the measured spread of the same measure: sec:kit-emis
+      median |ln ratio| in the u ubar g core 2.109e-3 (factor) against 7.610e-3 (emission scales, matched HPs), ratio 3.61,
+      u ubar g g 6.693e-3 against 4.236e-2, ratio 6.33 (kit_zoom.json @c3945d770), against a seed max/min of median |ln ratio|
+      in the u ubar g core of at most 1.23 on the D539 seeds that count (tools/kit_zoom.py spread @75360f7f0, analysis/kit_benchmark/data/kit_zoom_spread.json:
+      d539u seeds 43, 44 without the search-chosen seed 42, d539s eps1e-8 seeds 42-44; the two d539s off runs that blew up,
+      at evaluations 33 and 31, listed apart); deepest bins median |Delta| 0.028-0.415 against 1.0 (2.4x-36x) against a deepest-stratum
+      spread of at most 3.35 (coll_y, soft_x of the same seeds). Catalog: score_zs_check.json, the dimensionless arm against
+      het_control on H5 median |ln ratio| 0.90/0.98 against 1.90/1.79 (2.0x; 3.5x on the 28 common classes) against the two-seed
+      spread 1.06-1.24. Z+ng: Suprio''s protocol against the searched HPs, median |Delta| 3.4e-3 vs 4.4e-3 (1.29x) at n=3
+      and 8.7e-3 vs 1.6e-2 (1.84x) at n=4, and our network against his 1.5x-3.7x (sec. Searched HPs, Suprio''s protocol and
+      his network): the n=4 and network contrasts stand above the Z+ng bar of 1.51, the n=3 one does not. One-loop: the H5
+      contrast above was read on the shifted pools (positive targets, log); on the signed pools it is not yet measured, so
+      the H5 read is checked to move at read time against the new twin''s spread, and an H5 contrast below it reads level,
+      never a win. Slim (20f): docs/results.tex tab:arch, LLoCa against L-GATr-slim validation loss 3.3-3.7x at equal compute
+      (both searched), and our network against Suprio''s 1.5x-3.7x on Z+ng: the measure moves with the architecture beyond
+      the 1.51 bar.'
+    fixed: 'The muP LLoCa network and the canonical setup; per setting the HPs, inputs, data and horizon of its existing working
+      point, the shortest horizon that exists for it and the one whose curves are read: KIT 1831 steps at trial 1831''s HPs,
+      batch 16384 (runs/kit/kit_A_ee_uug(g)_me2_n100000_t1831_hpo_*; curves: analysis/kit_benchmark/data/kit_curves_hpo_arms.json,
+      kit_curves_hpo_uugg.json, kit_curves_emis_matched.json: the plain network and the factor on u ubar g pass (separation
+      1.05, 1.64), the factor on u ubar g g fails at 4.1 and emission scales fail at 33.9 / 58.9, each with its best checkpoint
+      at step 1728-1800: the failures are a train-validation gap that a longer run widens, so 1831 is kept and those runs
+      are read and listed apart); Z+ng Suprio''s protocol (Adam 1e-3, batch 1024, plateau decay, early stopping, <= 2e5 steps,
+      5e5 training events per n, the Zenodo 16793011 split; analysis/zng_uq/data/zng_curves.json: from scratch n=3 best at
+      119,000 and n=4 at 82,000 steps pass, n=1, 2 fail with the best at 195,000-198,000; the 12,500-step runs fail in 7 of
+      8, so no shorter horizon passes); catalog the 1x width-8 catalog_v4 cell (FA-ccin2p3-804a65bc, 4264 steps) with every
+      q qbar g class added to its held-out set; KIT fine-tunes from those parents 1831 steps on 1e5 events at the parent''s
+      lr (as the sec:kit-heldout fine-tunes); loops: a tree e+e- -> t tbar parent at the KIT trial-1831 HPs and 1831 steps,
+      its one-loop fine-tunes and from-scratch controls at D_ft 1e3, 1e4 for 8500 steps (the fairnlo ladder''s protocol, runs/kit/kit_A_*ee_tt_virt_finite_n1000(0)_t8500_fairnlo_*,
+      curves kit_curves_fairnlo.json); H5 and Z+ng fine-tunes at D_ft 1e3, 1e4 for 50 epochs at batch 1024 (D563) with early
+      stopping on val_loss_no_reg. L-GATr-slim on Z+ng runs Suprio''s protocol (a fixed optimiser recipe, not searched HPs;
+      his own network trains with it), its 8-trial A0 search only if that run fails the curve test. Reused cells, run once
+      already at exactly this setup (no new GPU): KIT u ubar g A0 runs/kit_hpo_uug_plain/trial_1918 and u ubar g g A0 runs/kit_hpo_uugg_plain/trial_0798
+      (the plain network''s own searched best at 1831 steps, stronger than the working point for the control), A1 runs/kit/kit_A_ee_uug(g)_me2_n100000_t1831_hpo_emis_matched
+      (FA-ccin2p3-3f44d631, -dfec7e79), A3 runs/kit/kit_A_ee_uug(g)_me2_n100000_t1831_hpo_asym_cont; Z+ng chain parent n<=1
+      for A1 runs/kit/kit_A_uq_zg_me2_n500000_t200000_suprio_protocol (FA-ccin2p3-b988a809: config target_physics_factor true,
+      dim_ref qperp, 2e5 steps, from scratch; n<=1 is n=1 alone). Not reusable, each named: the sec:kit-heldout parent and
+      fine-tunes (trial 1262''s 68224-step parent, ~18 h, not this cell); the fairnlo A3 runs (fair-NLO catalog parent and
+      the fairnlo HPs, lr 0.006, not trial 1831''s 0.0125); the Suprio-protocol n=2,3,4 and fine-tuned runs (single-n from
+      scratch at 5e5 or fine-tuned from the trial-1262 catalog parent, not the joint n<=k parents or D_ft <= 1e4); catalog
+      v4_het_control (FA-ccin2p3-87ea24d0, -321a3de2: no q qbar g hold-out). Inherited settings, per setting against its named
+      base config.yaml (besides the arm keys data.target_physics_*, data.target_physics_antenna, model.input_asym_factor and
+      its switches, data.target_propagators, data.target_over_born, training.heterosc_dist, and seed/run_dir): KIT from scratch
+      and the ladder against runs/kit/kit_A_ee_uug(g)_me2_n100000_t1831_hpo_emis_matched/config.yaml: data.processes_file
+      only (the ladder''s 1e4, 1e6 bulk recipes); t tbar tree parent against the same config: data.processes_file (e+e- ->
+      t tbar tree, 1e5 bulk); catalog cell against FA-ccin2p3-804a65bc''s config.yaml: data.processes_file (its recipe with
+      every q qbar g class moved to the held-out set) only; KIT fine-tunes against runs/kit/kit_A_ft_ee_uug(g)_me2_n100000_t1831_heldoutqqg_ftfix/config.yaml
+      (1831 steps, batch 16384, target_stats own, at the parent''s lr): fine_tune.pretrained_path (the arm''s catalog parent)
+      and training.lr (that parent''s lr, the ftfix convention; 0.01251 there because its parent ran at trial 1831''s); t
+      tbar one-loop fine-tunes against runs/kit/kit_A_ft_ee_tt_virt_finite_n10000_t8500_fairnlo_ftfix_d10000/config.yaml (8500
+      steps, batch 16384, target_stats own): fine_tune.pretrained_path (the arm''s tree parent) and training.lr = 0.01251,
+      the tree parent''s (the fairnlo ftfix ran at 0.004648); their from-scratch controls against runs/kit/kit_A_ee_tt_virt_finite_n10000_t8500_fairnlo_scra2_d10000/config.yaml:
+      training.lr 0.01251 (trial 1831''s, against fairnlo''s 0.0060) so the setting has one working point; Z+ng joint parents
+      n<=3, n<=2 against FA-ccin2p3-b988a809''s config.yaml (runs/kit/kit_A_uq_zg_me2_n500000_t200000_suprio_protocol): data.processes_file
+      (the Zenodo n=1..3 / n=1..2 pools, 5e5 training events per n, one dataset per n so the per-dataset standardization is
+      per n, as Suprio''s) only; Z+ng fine-tunes and their from-scratch controls against the same config: fine_tune.pretrained_path
+      (fine-tunes), data.processes_file (n=k+1 at D_ft 1e3 or 1e4), training.iterations = 50 epochs (49 / 489 steps at batch
+      1024; D563 names the ~50 epochs, said for critical_batch''s 1e4-event trainings, no run), early stopping kept; H5 fine-tunes
+      and controls against FA-ccin2p3-804a65bc''s config.yaml: fine_tune.pretrained_path, data.processes_file (the H5 one-loop
+      pools at D_ft), training.iterations = 50 epochs at the cell''s batch, training.lr the parent''s. tools/cfg_diff.py (sweep
+      configs) or a diff of Hydra --cfg job against these files is run on each generated config before submission, and any
+      key outside this list is reset. Batch: one per setting, the one critical_batch''s finalized protocol (D623) gives for
+      the setting''s control; if it differs from the working point''s (16384; Z+ng 1024), the control is searched first at
+      the new batch (8 trials) and every arm runs at its best, and the reused cells are re-run at the new batch (they then
+      stop being reused; cost restated); no GPU job before that protocol is final. HETEROSC loss except L1/L3; best checkpoint
+      by val_loss_no_reg (a HETEROSC run''s final model after its sigma fit, D276). Before the batch one D395 smoke (~50 steps,
+      one GPU, every stage) per new launch path: initial-state dipoles on Z+ng, the combination arm, the Laplace loss, the
+      IDEN constants, the Breit-Wigner factor on the catalog cell, Suprio''s target on Z+ng and on KIT u ubar g, L-GATr-slim
+      under Suprio''s protocol. Disk (cost_model.py RUN_MB): kept per run once its per-event predictions are scored and deleted
+      Z+ng 42 MB, KIT 37, catalog 43 (+727 MB zero-shot predictions on scratch). Layout by where data and disk are (free disk
+      read again at submission): CC KIT, data ladder, t tbar (74 runs, ~2.7 GB kept + in flight 37 x 69 MB = 2.6 GB, of 15
+      GB); Jean Zay the catalog cell''s 9 parents, their 18 KIT and 40 H5 runs (67 runs, ~2.9 GB and ~2,500 files on fswork;
+      9 x 727 MB zero-shot predictions on fsn1 scratch (no memmap cache: the catalog runs in memory), after site copy CC ->
+      Jean Zay of the cell''s pools and kit_hardps); lxplus every Z+ng and L-GATr-slim run (144 runs, ~6 GB of 21.6 GB). Data
+      path (FIX of 2026-11-29: data_mmap.py 935 refuses training.sign_head and data.target_over_born is built in memory only,
+      experiment.py 1783): every catalog-cell parent, its spread twin and every H5 fine-tune and from-scratch control runs
+      in memory, data.memmap=false against FA-ccin2p3-804a65bc''s memmap=true (an inherited key changed, listed here); no
+      memmap cache is built for them (no base cache, no feature or tp folders, no prebuild jobs); host memory per catalog
+      job is read from the cell''s own D395 smoke (it loads the whole cell) and asked of site pick with --mem; the load time
+      it shows goes into the --time limit. KIT and Z+ng runs keep the paths of their working-point runs. Hours per run (cost_model.py
+      @12307ebe8, each with its source run): KIT 0.45 h (FA-ccin2p3-3f44d631/-dfec7e79), KIT fine-tune 0.50 h (est: 0.29-0.55
+      h of the 1831-step held-out fine-tune search trials), catalog 2.67 h (-804a65bc), t tbar tree 0.45 h (est: as KIT),
+      one-loop 0.14 h (-6bb1ca05, -e7e95e15), Z+ng parents 3.61 / 4.08 h (-b988a809, -cd7c6513) and 4.90 h for n<=3 (est:
+      -2d84ce6c''s step rate at 2e5 steps), fine-tunes 0.25 h (est: 1e4-event Z+4g fine-tune trials 0.03-0.20 h), L-GATr-slim
+      1.5x LLoCa (est: sec:arch per-step cost); all re-read from the smokes at critical_batch''s batch before the --time limits
+      and the wall target are set. One-loop target (this revision): every catalog-cell run (catalog_v4_default25_train.yaml
+      trains on 92 one-loop pools, so the parents see signed targets too) and every H5 fine-tune and from-scratch control
+      sets training.sign_head=true under HETEROSC (sign + magnitude: magnitude log max(|M|^2, s), s the pool''s 1% quantile
+      of |x| on its train split, data.signedlog_quantile 0.01; the sign from the sign row, D287/D572), on every arm A0-A6,
+      L1, L3 and A5c alike, so the arms still differ only in the target factor; signedlog is not used because model.input_asym_factor
+      (A3, A4, A6) refuses it (experiment.py 1297-1307); no event is cut from training or test. The KIT one-loop t tbar file
+      (kit_ee_tt__virt_finite, the collaborators'' reference) is positive on every event (its runs resolve ''log'', FA-ccin2p3-6bb1ca05''s
+      config) and tools/unshift_pools.py rewrites only our generator''s virt pools, so the t tbar setting keeps log and its
+      reference runs stay as they are. Pools: the corrected CC pools (D111), site-copied CC -> Jean Zay with --overwrite over
+      any older shifted copy and checked there by check_site_data (pool identity and Born sidecars as on CC); no memmap cache:
+      the cell runs in memory. Inherited settings: the catalog cell and the H5 runs add training.sign_head (true) to their
+      listed keys. D395 smokes added: the sign head on the catalog cell under each distinct target key (A0, A1, A3, A4, A5a,
+      A5b, A6, L1) and A5c with the sign head on one H5 fine-tune, ~50 steps each through every stage. Hours: catalog 2.67
+      h (-804a65bc, log on the shifted pools; the sign head adds one output row, estimated the same), re-read from the smokes.
+      Spread twin: the catalog control A1 at seed 44 and its H5 fine-tunes at D_ft 1e3, 1e4 (3 runs, 3 GPU-h), the same configs
+      as seed 43''s but the seed. Arm A6 on the one-loop settings (FIX): V/B (A5c) divides out every factor common to the
+      virtual and its Born, the constants of A5a and the Breit-Wigner factors of A5b, and the tree''s singular factors the
+      asymptotic terms model, so on a one-loop target A6 is the V/B target fine-tuned from the A6 parent with every asymptotic
+      term off (branch asym-vob 6c788ceb3: experiment.py lets data.target_over_born run under model.input_asym_factor and
+      sets model.asym_terms_off, wrappers.py switches every term off, _asym_mu then being the regular readout alone, tests/test_asym_combo.py
+      case 1); it differs from A5c only in its parent; merged into trunk after the repo reviewer passes, before the smokes.
+      On the catalog parent (tree and one-loop pools together) target_over_born, global to a run, is not applied: A6''s parent
+      is A4 + A5a + A5b, A5c living in the loop settings as in the passed design. D395 smokes added: A6''s V/B fine-tune from
+      an asymptotic-factor parent (t tbar and H5) and the in-memory catalog cell with the sign head. REVISION 2026-11-29T18b
+      (configs: analysis/preproc_settle/launch.py @6dc3828e9; after design-review FIX on lr scale and inherited keys): (1)
+      every fine-tune''s base is the arm''s own parent''s config.yaml under scripts/job_kit.sh A_ft (its model and target
+      keys under the loaded weights), not the written fair-NLO ftfix / scra2 config.yaml, which carry the fair-NLO parent''s
+      architecture and HPs (model.input_asym_factor true, training.sign_head true, ema true, CosineAnnealingLR, its weight
+      decays, ema_decay, regularization_lambda) and would give A0/A1 parents an asymptotic-factor head. One fine-tune lr rule
+      for every setting (t tbar one-loop, KIT from the catalog parents, Z+ng): training.lr = the parent''s lr (0.01251006
+      KIT/t tbar, 0.004997423 catalog, 0.001 Z+ng) with fine_tune.lr_scale 0.1 (KIT_LR_SCALE), effective 0.1 of the parent''s
+      lr <- sec:kit-heldout (fine-tunes at the parent''s lr and at half of it jumped on u ubar g; on u ubar g g 0.1 of it
+      is level, the parent''s lr worse by 1.40-2.24 decades) and sec:kit-fairnlo (D=1000 at the pretraining''s lr blew up;
+      the counted rerun at lr scale 0.126; the ftfix d10000 ran at 0.109); Z+ng takes the same rule (Suprio''s 1e-3 is his
+      from-scratch protocol, no fine-tune lr of his exists); fine_tune.offshell_stats own and target_stats own, as the ftfix
+      runs. Keys a fine-tune moves against its parent''s config: data.processes_file (the D_ft recipe), training.iterations
+      (8500 t tbar, 1831 KIT, 49 / 489 Z+ng), fine_tune.pretrained_path, target_stats own, offshell_stats own, lr_scale 0.1,
+      training.lr = the parent''s, A5c/A6 data.target_over_born; and job_kit.sh''s protocol keys, inherited by every job_kit
+      run (KIT, t tbar, Z+ng, from scratch or fine-tuned), the sec:kit-heldout and fair-NLO protocol: data.source recipes,
+      data.train_subsample / eval_subsample null, data.memmap false, training.dtype float64, training.heterosc_select mu_mse,
+      evaluation.train_subsample 2000, warm_start_idx / increment_steps null, seed 43 (for the KIT fine-tunes from catalog
+      parents these move dtype float32->float64, heterosc_select nll->mu_mse, eval_subsample 200->null against FA-ccin2p3-804a65bc''s
+      config, as the sec:kit-heldout fine-tunes did). (2) t tbar one-loop from-scratch controls: mode A on the KIT u ubar
+      g emis_matched config (trial 1831''s HPs, the tree parents'' base) at 8500 steps, D_ft and the arm keys, at the full
+      lr 0.01251006 (from scratch), instead of scra2''s config with lr 0.01251, so fine-tune and control share one working
+      point without fair-NLO''s architecture. (3) catalog cell: FA-ccin2p3-804a65bc''s launch path (scripts/job_catalog_v3_short.sh
+      v4_het_default25 LONG_HEADS=8 LONG_FACTOR=1) plus PRE_ARM: data.processes_file = recipes/catalog_v4_default25_heldoutqqg_train.yaml
+      (1149 pools: v4_epem_bbxg, v4_epem_ccxgg, v4_epem_bbxg__as090, __as150 out, the transfer_finale_kit_heldout_qqg definition
+      e+e- -> q qbar + 1-2 g; the crossings v4_uux_epemg, v4_bbx_epemg stay in), data.memmap false, training.sign_head true,
+      seed 43 (twin 44), the arm keys; these are the only keys that move against 804a65bc''s w8_x1 config. Placement: Jean
+      Zay''s checkout cannot be synced (its bundle streams time out at the relay, site pick reports it down), so the catalog
+      cell and its KIT fine-tunes go where site pick allots (CC holds the corrected pools, D111, and the KIT files; no copy
+      needed there); launch.py submit --to <the site site pick allots> replaces each run''s default site (the defaults are
+      the old layout); catalog jobs go with --mem = the catalog smoke''s sacct MaxRSS with room (the smokes themselves at
+      64G, CC''s 32G template being below an unmeasured whole in-memory cell); on CC $SCRATCH is /sps/lpnhe/jiturrizaramirez01/tmp,
+      on the same /sps/lpnhe filesystem (26 GB free of 512 GB read 2026-11-29T18, shared with the group), so the zero-shot
+      predictions (up to 10 x 727 MB) count against it with the ~5.3 GB of KIT/t tbar runs and ~0.4 GB of catalog runs kept;
+      df re-read before each wave. (4) arm keys (Hydra --cfg job diff against the u ubar g base, locally: only these move):
+      A0 target_physics_factor false; A1 none; A2 target_physics_antenna, dim_ref shat, dim_only, orders, iden (Suprio''s
+      T''); A3 factor false + model.input_asym_factor; A4 input_asym_factor + input_asym_regular_target emission; A5a target_physics_iden;
+      A5b target_propagators; A6 A4 + iden + propagators (Z+ng without propagators); L1 heterosc_dist laplace; L3 A3 + laplace;
+      model.input_asym_initial true on every Z+ng asymptotic-factor arm. (5) D395 smokes: KIT u ubar g A2, A4, L1, L3; t tbar
+      tree A1; t tbar V/B fine-tunes A5c (from the u ubar g emis_matched run) and A6''s terms-off path (from hpo_asym_cont);
+      Z+ng joint n<=3 A3 and A6, n=1 A2; the whole in-memory catalog cell 50 steps with its sigma stage and every zero-shot
+      read (PRE_SMOKE; sacct MaxRSS the host memory) under A0 A1 A3 A4 A5a A5b A6 L1; H5 and L-GATr-slim smokes come with
+      their launch paths (next step, nothing of them submitted under this revision). REVISION 2026-11-29T19c (what it changes,
+      against the 17:02 design): (1) Z+ng standardization, a correction of the inherited-settings text: the joint Z+ng parents
+      n<=k pool ONE (mu, sigma) over their n (data.shared_standardization true, inherited from FA-ccin2p3-b988a809''s config.yaml;
+      read 2026-11-29T19:40 in data_stats.json of the running pre_zng3_A0 (-4.769, 4.707), pre_zng3_A2 (0.828, 0.330), pre_zng3_A6
+      (7.470, 1.504) and the n<=3 A3 smoke (-4.769, 4.707), the same value for n=1..3), not per n as the 18b text said (''as
+      Suprio''s''); per-n stds are refused by every asymptotic-factor arm (experiment.py 1291: model.input_asym_factor needs
+      one target std), so the pooled statistics are the only setup on which A3, A4, A6, L3 run jointly, and the runs are kept.
+      Consequence: the n=k+1 zero-shot read and the fine-tunes'' head map (fine_tune.target_stats=own, base_experiment._map_head_to_own_stats)
+      are at the parent''s pooled statistics, the catalog parents'' convention (multiplicity_extrap.parent_target_standardization
+      ''shared''); no code change. (2) The joint-parent scorer, eval-only, one GPU job per Z+ng parent after its RUN_DONE:
+      scripts/job_zng_zeroshot.sh (the existing zero-shot path of zng_zeroshot_1262_n1000000, tools/zero_shot_parent.py built
+      from the parent''s own config with only the probe recipe swapped, so the KeyError of a joint rebuild does not arise)
+      with ZNG_PARENT=<parent run dir>/sigma_stage (the HETEROSC final model, D276), ZNG_PROCS n=1..k+1, every one of the
+      1e6 Zenodo 16793011 test events per n, writing runs/kit/zng_joint_<parent>_n1000000/preds/kit_uq_<proc>__me2.npz (t,
+      q, s in ln|M|^2), read by analysis/zng_uq/benchmark.py collect (median |ln ratio| D636, median |Delta|, pulls, per n);
+      the k=1 parents'' n=1 read stays kit_predict''s in-job score and the scorer adds their n=2; 27 jobs (26 new parents
+      + FA-ccin2p3-b988a809), ~0.3 h each (estimate: up to 4 builds and 4e6 forward events; read from its smoke), ~8 GPU-h,
+      inside D648''s set estimate; D395 smoke first on the n<=3 A3 smoke model (runs/kit/kit_A_uq_zg_me2_n500000_t50_smoke_zng3_A3_r2_seed43/sigma_stage,
+      4 probes, 1e5 events). (3) H5 launch path (scripts/job_pre_h5.sh, analysis/preproc_settle/launch.py h5_run, 42 runs
+      + smoke_h5_a5c), its open settings recorded: D_ft training events per class on each of the 28 one-loop held-out classes
+      of recipes/catalog_v4_heldout_H5.yaml (D_ft 1e3, 1e4: 28,000 / 280,000 events), tools/catalog_ft.py''s per-class convention;
+      training.iterations = ceil(50 x 28 x D_ft / 16384) = 86 / 855 steps, 50 epochs (D563) at the parent''s batch 16384 (18b''s
+      ''at the cell''s batch'', replacing the 03:59 text''s batch 1024, so a fine-tune differs from its parent only in data,
+      steps and lr); data.eval_subsample 2000 per class for validation and test (the zero-shot reads'' count, catalog_ft.py;
+      the cell''s own config has 200); fine-tunes: the parent''s best weights, target_stats own, offshell_stats own, lr_scale
+      0.1 at the parent''s lr (18b''s one rule); from-scratch controls: the parent''s config without weights at the parent''s
+      lr; A6 on H5 = data.target_over_born (V/B) with model.asym_terms_off, data.target_physics_iden false and data.target_propagators
+      false from the A6 parent, differing from A5c only in its parent (as on t tbar); keys moved against the parent''s config.yaml:
+      data.processes_file, data.train_subsample, data.eval_subsample, training.iterations, the fine_tune block, seed, the
+      arm''s loop keys, and bookkeeping (run_dir, result_path, is_dyhpo_run, increment_steps, warm_start_idx); D395 smoke
+      smoke_h5_a5c from the A1 catalog smoke''s model (PRE_H5_STEPS=50, every stage: sigma fit, scoring, plots) before the
+      42. (4) Catalog parents: the 8 smokes at --mem 128G passed the load (24 min, 109,959,600 events in memory, propagator
+      masks built) and 50 training steps (peak VRAM 18.6 GB) where 64G was killed; the 10 parents go at --mem = the smokes''
+      sacct MaxRSS with room and --time = load + 4264 steps + sigma stage + zero-shot reads read from the smokes'' logs. REVISION
+      2026-11-29T19d (answers the 19c FIX): (a) Prior on the pooled n=k+1 zero-shot (docs/results.tex fig:zero_shot_jcaus
+      and par. ''Level and spread of the zero-shot prediction'', lines 17796-17845): at a multiplicity past training a shared-standardization
+      parent misses the level (bias^2/Var 0.27 to 47 on Z+ng; raw MSE/Var 0.52-50 against 0.18-0.86 with affine-in-N statistics,
+      data.affine_multiplicity_std), and after the best affine map fitted on the probe the shapes are close (Z+ng n>=3: shared
+      0.067-0.095 against 0.080-0.089). So the raw n=k+1 zero-shot at pooled statistics mostly reads how well each arm''s
+      target removes the multiplicity dependence of the level (A1''s coupling orders and emission scales, A2''s K and R, A6''s
+      constants do; A0/A3 keep ln|M|^2''s level), which is a property of the target but one the affine-in-N statistics could
+      also supply. Correction of 19c: per-n means are not refused by the asymptotic-factor arms (experiment.py 1291 only asks
+      one std, which affine_multiplicity_std keeps); what ran is the inherited shared_standardization. The pooled parents
+      are kept (26 runs, ~100 GPU-h, running; every arm on the same standardization, so the arm comparison is matched, and
+      the catalog''s H2/H2.5 multiplicity axes use the same shared convention); every legs zero-shot read is reported twice,
+      raw at the parent''s statistics and after the best affine map of the prediction onto the truth (analysis/zng_uq/benchmark.py
+      collect ''<arm> affine-mapped'', @e1a39b582; the shape alone), and a target wins the zero-shot legs read only if it
+      wins the affine-mapped read too or the raw win is named as a level win; fine-tunes are unaffected (target_stats own
+      refits the statistics). Whether to rerun the n<=2, n<=3 parents with data.affine_multiplicity_std (18 runs, ~80 GPU-h)
+      goes to Joaquin as a question; nothing waits on it. (b) Disk, re-added against today''s free space (df 2026-11-29T19:55:
+      CC /sps/lpnhe 23 GB free of 512; lxplus EOS quota 21.6 GB as read 2026-11-28): CC before the fine-tune wave: catalog
+      zero-shot predictions 10 x 0.727 = 7.3 GB, KIT and t tbar runs 5.3, catalog runs 0.4, the 25 CC Z+ng parents 1.0, the
+      27 scorer jobs 0.147 GB each = 4.0, total 18.0 of 23. Deletions that keep it inside: the scorer''s per-event npz (runs/kit/zng_joint_*/preds)
+      are deleted with tools/delete_debris.py --manifest once benchmark.py collect has written analysis/zng_uq/data/benchmark.json
+      from them (an output a committed tool remakes from the kept sigma_stage model), and each catalog parent''s zero-shot
+      predictions once score.py has read them, so the scorer holds <= 1 GB at a time and the catalog predictions leave before
+      the fine-tune wave: CC before the wave ~7.7 GB; the wave adds H5 1.8, KIT fine-tunes from the catalog parents 0.7, t
+      tbar one-loop 0.6, and the Z+ng fine-tunes and controls 4.5 where site pick places them (lxplus: its 15/21.6 GB layout),
+      so CC peaks ~10.8 (or ~15.3 with every Z+ng fine-tune on CC) of 23; df is read again before each wave and a wave that
+      would not fit goes to the site that has room (site pick). (c) Catalog layout: --mem 128G is CC''s GPU-job ceiling and
+      8 such jobs fit at once, so the 10 catalog parents run as 8 then 2: per run load 24 min (smokes) + 4264 steps at 0.98
+      s (V3_WALL s_per_step) 70 min + sigma stage (reload 24 min + 20 min) + 2313 zero-shot probes at 1.45 s 56 min = ~3.3
+      h, two waves ~6.6 h wall (target recorded with plan target before submission); --time 04:30:00. The smokes ran their
+      load and 50 steps at 128G and did not OOM; if their sacct MaxRSS shows less than ~10% room under 128G the parents are
+      not submitted and the memmap path with the sign head (data_mmap.py 935 lifted) comes as a new revision. REVISION 2026-11-29T20e
+      (L-GATr-slim Z+ng path, step 7; configs analysis/preproc_settle/launch.py @39b05a9f0): base analysis/preproc_settle/zng_slim_base/config.yaml
+      = FA-ccin2p3-b988a809''s config.yaml with only the model block replaced (key diff read 2026-11-29T21 against CC''s runs/kit/kit_A_uq_zg_me2_n500000_t200000_suprio_protocol/config.yaml:
+      every data, training, evaluation key identical; model: wrappers.AmplitudeLGATrSlimMuPWrapper -> models.lgatr_slim_mup.MuPLGATrSlim,
+      hidden_v/hidden_s 52/104, 8 blocks, 2 heads, mlp_ratio 2, attn_ratio 2, muP; 1,570,790 params at n_scalars=25 against
+      LLoCa b988a809''s 1,775,829). Differences from the LLoCa Z+ng arm, each named: (a) no diagram encoder (b988a809''s llm4lhc
+      encoder, 165,760 of its params): slim has no diagram input; (b) model.input_asym_factor (A3, A4, A6, L3) and training.sign_head
+      are LLoCa-only, so the slim winner run exists only if the winner is A0, A1, A2 or A5a, else slim runs A0 alone and that
+      is stated with the result; (c) the net is lgatr 1.4.4''s L-GATr-slim of tab:arch reproduced on lgatr 2.0 (merge 1a6917ca4;
+      repo reviewer passed at 4a12a45ef: outputs equal to 1e-10 after copying 1.4.4 weights, equal parameter count, 1.4.4''s
+      bias init; HETEROSC readout [mu, sigma], sigma-stage freeze and target_stats=own head map tested), not a new architecture;
+      (d) width 52/104 is the proposal that brings slim within 12% of LLoCa''s parameter count, not searched; the optimiser
+      is Suprio''s protocol (Adam 1e-3, batch 1024, plateau decay, early stopping, <=2e5 steps), a fixed recipe, as the fixed
+      text says. Runs (5 for A0, the winner''s 5 added when it is known): pre_slim3_A0 (joint n<=3 parent, KIT_EXTRA_DS n=2,3,
+      5e5 per n, the pooled standardization inherited from b988a809 as every LLoCa joint parent), pre_slimft3_A0_d1000 / _d10000
+      (n=4 fine-tunes from it, 49 / 489 steps, lr_scale 0.1, target_stats own, as the LLoCa Z+ng fine-tunes) and pre_slimscr3_A0_d1000
+      / _d10000 (slim from scratch on n=4 at the same D_ft and steps, their matched control). Control for the architecture
+      read: the LLoCa A0 n<=3 parent pre_zng3_A0 and its fine-tunes and from-scratch runs at the same D_ft, same data, steps
+      and seed 43; read per n on the Zenodo test split and n=4 zero-shot (raw and affine-mapped) and fine-tuned, in median
+      |ln ratio|. D395 smoke smoke_slim3_A0 (50 steps on n<=3, every stage incl. sigma stage), then one scorer smoke (scripts/job_zng_zeroshot.sh
+      on the slim smoke''s sigma_stage, ZNG_PROCS n=1..4) since zero_shot_parent.py has run only on LLoCa parents. Cost: parent
+      7.35 h (est: 1.5x the LLoCa n<=3 parent''s 4.90 h, sec:arch per-step cost; re-read from the smoke''s step rate), fine-tunes
+      and controls 4 x 0.375 h; ~8.9 GPU-h for A0, the cost_model.py rows slim_p3 / slim_ft already in the design''s total.
+      Site: where site pick allots (lxplus holds the Zenodo pools; the base config is committed, so no copy). REVISION 2026-11-29T20f
+      (answers the 20e FIX; launch.py @8de9539e6): (1) Scope: slim runs at A0 and at the winner whatever the winner is; if
+      the winner uses model.input_asym_factor (A3, A4, A6, L3), the asymptotic-factor input and its readout are ported to
+      AmplitudeLGATrSlimMuPWrapper (worktree, repo review, D395 smoke) before the winner''s slim runs, as CLAUDE.md asks of
+      a model that cannot take the setup; the sign head does not arise on Z+ng (positive tree targets). (2) Slim smokes: smoke_slim3_A0
+      (n<=3, 50 steps, every stage) and smoke_slimft3_A0 (job_kit.sh A_ft from smoke_slim3_A0''s model on n=4 at D_ft 1e3,
+      49 steps: weight load, target_stats own head map on the slim readout, sigma stage, in-job scoring), then the scorer
+      smoke on the slim smoke''s sigma_stage. (3) Ordering: pre_slimscr3_A0_d1000 / _d10000 read nothing of the slim parent
+      and go out with it (wave parents); only pre_slimft3_A0_d* wait on its RUN_DONE. (4) KIT data ladder top rung 9e5 instead
+      of 1e6: the KIT bulk_train group holds exactly 1,000,000 events per process (ee_uug.h5, ee_uugg.h5) and validation is
+      its last 1e5 (kit_hardps.check_disjoint refuses n_train 1e6 + n_val 1e5; FA-lxplus-f1321326, -d2cdbe35 failed on it
+      at start), so the top rung is all of bulk_train but the validation events, the convention of the existing KIT runs at
+      n900000 (kit_B_ee_tt_virt_finite_n900000, docs/results.tex 14300); validation (1e5) and test (2e5 of bulk_test) unchanged;
+      the data-savings read reads the ladder 1e4, 1e5, 9e5; 14 runs, names pre_<arm>_n900000; the 12 CC copies at 1e6 cancelled
+      while PENDING. REVISION 2026-11-30T10b (answers the 10a FIX). Fix (merge 35959f46d, repo reviewer PASS of 19bc39746):
+      a fine-tune of an emission regular target (model.input_asym_regular_target=emission: A4, A6) re-centres asym_logF0 (the
+      train mean of log F every singular term is measured from) on its own train data when training starts (base_experiment.train;
+      its own value stashed at load before either load branch), whatever target_stats; readers that load without training
+      (zero_shot_parent.py, rebuilds) keep the parent''s function. Departure, named: for these arms a fine-tune''s step 0
+      is no longer exactly the parent''s function (singular terms move by F0_parent - F0_own; the head-map convention of cec3610c);
+      no exact step-0-preserving repair exists (the output shift is a buffer, the coefficients are capped, a trainable level
+      at the fine-tune lr 1e-4 moves ~0.05 nats in 489 steps). Measured shift F0_parent - F0_own of every A4/A6 fine-tune
+      already run (analysis/preproc_settle/logf0_shift.py @c5c9dfc10 -> data/logf0_shift.json @b6ad15a05, the fine-tune''s
+      checkpoint buffer against its from-scratch control''s at the same data; cap = _ASYM_BOUND x asym_sd): Z+4g from n<=3
+      A4 -12.6 (cap 10.2), A6 -14.9 (cap 15.0); Z+ng n=2, 3 (controls on lxplus, not read): parent centres 1.87/5.45 (n<=1)
+      and 4.78/8.71 (n<=2) against own centres that grow with n as at n=4; H5 A4 +9.56, A6 +18.0 (caps 54, 115); KIT u ubar
+      g A4 +9.30, A6 +17.8, u ubar g g A4 +0.72, A6 +9.18 (caps 54, 115); t tbar one-loop A4/A6 0 (log F = 0 on e+e- -> t
+      tbar, F0 = 0 on both sides: unaffected, kept). So one definition of A4/A6 on every axis: every A4/A6 fine-tune with
+      a nonzero shift reruns with the fix, nothing else changed (same configs, launch.py ft wave, --suffix _r3): Z+ng pre_zngft{1,2,3}_{A4,A6}_d{1000,10000}
+      (12 x 0.25 h), H5 pre_h5ft_{a4,a6}_d{1000,10000} (4 x 0.25 h), KIT pre_catft_{A4,A6} on u ubar g and u ubar g g (4 x
+      0.50 h): 20 runs, 6 GPU-h, inside D648''s set; the earlier reads of these 20 are superseded (benchmark.py collect, score.py
+      ft, kit_zoom collect take the _r3). No separate smoke: the launch paths (job_kit.sh A_ft, job_pre_h5.sh, same parents
+      and configs) ran end to end in the _r2/first waves; the 20 go out whole, and each run''s log must show ''asym_logF0
+      re-centred <parent> -> <own>'' with the shift above (checked on the first to end before any read).'
+    control: 'A0 (plain ln|M|^2) and A1 (the adopted emission scales + coupling orders), each at the setting''s working point
+      (A0 on KIT at its own searched best, the reused trials 1918 / 0798) on the same data, split, horizon and seed; every
+      fine-tune against the same arm from scratch at the same D_ft, data and seed (priced: Z+ng n=2,3,4, H5 and t tbar one-loop
+      from scratch at D_ft 1e3, 1e4; KIT fine-tunes against the 1e5 from-scratch cells).'
+    seeds: 'One seed per run (D645: ''The three seeds are for the final results, not for these tests''): seed 43 for every
+      new run; the reused cells keep their own seed (trials 1918 / 0798 seed 42 as searched, emis_matched / asym_cont / b988a809
+      their recorded seed). A conditional 8-trial single-fidelity DyHPO search (D633, D241; 3 start-up trials then two batches,
+      seed 42) for an arm that loses a read at the working point, its best trial being that cell''s run. HPs searched once
+      per setting and reused: the Z+ng chain parents n<=1, n<=2 take the n<=3 HPs, the ladder''s 1e4 and 1e6 the 1e5 HPs.
+      The three-seed reruns (seeds 43-45) are for the final results only: the adopted target and the controls on the reads
+      that decide it, a later design. Spread twin (this revision): the catalog control A1 parent and its two H5 fine-tunes
+      rerun at seed 44 to measure the catalog bars on the signed pools (the earlier twins, FA-ccin2p3-87ea24d0/-321a3de2,
+      trained on the shifted pools); no arm gets a second seed.'
+    outcome: 'Win rule at one seed, per read (a process''s region, a Z+ng n, a catalog axis): X beats Y when Y''s median |ln
+      ratio| over X''s exceeds the measured seed spread of that read (max/min over seeds of the same network and measure):
+      KIT and t tbar bulk core and whole bulk 1.23, KIT deepest strata 3.35 (two or three seeds, median |ln ratio|, blow-ups
+      and search-chosen trials excluded); catalog H2, H2.5, H5 zero-shot and H5 fine-tuned at each D_ft: max/min of the seed-43
+      and seed-44 A1 reads (median |ln ratio| per axis on the classes the test reads; lnmed_all on H5), measured when the
+      twin lands, the shifted-pool twins'' 1.17 / 1.16 / 1.24 the expected scale only, never the bar; wrong-sign share read
+      beside, a loss when it rises above the twin''s spread of it; Z+ng 1.51 (three seeds, val MSE: the one bar not measured
+      in median |ln ratio|, stricter than it by about a square root); level otherwise. Comparisons: each candidate against
+      the two controls (A0, A1) and against the best other candidate. An axis is won when the win holds on two independent
+      reads of it (bulk: u ubar g and u ubar g g cores; limits: the deepest strata of two processes; legs: Z+ng n=4 and catalog
+      H2; loops: the t tbar one-loop fine-tune and catalog H5) with no loss on any read of the axis. Axes: training region
+      (bulk and data savings), phase space (from scratch and fine-tuned), legs (zero-shot and fine-tuned), loops (fine-tuned).
+      YES: one candidate best or level on every axis: it goes to the final three-seed runs against A0 and A1 on the deciding
+      reads, and if confirmed it is adopted and the target-dependent studies rerun with it (Joaquin: ''if it does, then we
+      use it''); a tie on every axis goes to the simpler target (A0 < A1 < A5a < A3 < A4 < A5b < A6; Joaquin''s notes ''away
+      from the singular limits we stick to the simpler eikonal rescaling''). SPLIT: candidates win on different axes: the
+      compartmentalised combination (each factor on only for the structure where it won) runs as its own arm under the same
+      protocol; best or level everywhere: one target serves both camps; else reported as not feasible with one target (the
+      notes'' ''definitely show that this is not feasible''). NO (no candidate beats A1 on any axis beyond the spread): A1
+      stays. Laplace adopted as the loss if L1/L3 beat or level A1/A3 on every axis and beat them on one. Data savings: the
+      training size at which each arm reaches A0''s 1e5 bulk measure, read off the ladder. A run failing the curve test is
+      listed apart and its reads are not counted as wins. Legs zero-shot (revision 19d): read raw at the parent pooled statistics
+      and after the best affine map; a raw win without an affine-mapped win is reported as a level win. Slim (storyline 3a,
+      revision 20f): per read (Z+ng n=1..3 test split, n=4 zero-shot raw and affine-mapped, n=4 fine-tuned at D_ft 1e3 and
+      1e4) slim A0 against LLoCa A0 (pre_zng3_A0, its fine-tunes and from-scratch runs): a win or loss when the ratio of median
+      |ln ratio| exceeds the Z+ng bar 1.51, level otherwise. Expected (prior tab:arch, 25-process pipeline, both searched
+      over 20 trials): LLoCa''s validation loss 3.3-3.7x below slim''s at equal compute, so a slim loss at Suprio''s fixed
+      recipe reads as consistent with tab:arch (not an HP artefact), and a slim level or win is the finding (the architecture
+      gap closes on Z+ng); a slim run failing the curve test gets the design''s 8-trial A0 search before it is read. Target
+      transfer: the winner''s gain over A0 (A0''s median over the winner''s) on slim against the same on LLoCa per read: the
+      gain holds on slim when slim''s ratio exceeds 1.51 in the same direction; it is architecture-specific when LLoCa''s
+      exceeds 1.51 and slim''s does not. Changes next: the storyline 3a text states whether the adopted target''s gain and
+      the n=4 extrapolation hold on a second equivariant network. A4/A6 rerun (revision 10b), read per cell (setting, n or
+      process, D_ft) before the win rule: the fix WORKS in a cell when the _r3 median |ln ratio| is below its _r2 value by
+      more than the cell''s bar (Z+ng 1.51, KIT 1.23 core / 3.35 deepest, H5 1.07 / 1.06) or, where _r2 was not stuck, level
+      with it; it is STILL STUCK where the shift exceeded the cap (Z+4g A4, A6) and _r3 stays within the bar of _r2 (11.7
+      / 6.9) while A3''s fine-tune in the same cell (the same asymptotic factor without the emission centre: n=4 0.134 at
+      1e4, 2.17 at 1e3; zng_ft_benchmark.json @8a651c819) sits more than the bar below it. A cell where A3, L3 and A0 fine-tunes
+      are themselves far above their from-scratch runs (Z+ng n=2 at both D_ft: A3 5.04/6.48, A0 0.618/5.12 against scratch
+      0.09-0.57; n=3, 4 at 1e3) does not test the fix: an A4/A6 _r3 there is read with A3/L3 as the shared fine-tune failure
+      (ft_edge''s question), named so. STILL STUCK in a cell that tests the fix: measure the coefficients'' saturation on
+      n=4 (CPU), design the next attempt (plan dead-end --next). Each rerun''s logged shift goes beside its read.'
+    sources: 'KIT bulk 1.23 and deepest strata 3.35 <- tools/kit_zoom.py spread @75360f7f0, analysis/kit_benchmark/data/kit_zoom_spread.json
+      (CC CPU job ccj_09ebe18f7374): median |ln ratio| of the D539 u ubar g seeds at 1e5 that count: d539u (each arm''s own
+      searched trial at batch 2048, 1953 steps, momenta log-rescale off / eps1e-8) seeds 43, 44 only, seed 42 being the search''s
+      chosen trial (lowest validation of 16, biased low): core 1.06 / 1.23, bulk 1.01 / 1.15, coll_y 1.79 / 1.09, soft_x 3.31
+      / 1.27; d539s eps1e-8 (hp1333) seeds 42-44: core 1.08, bulk 1.18, coll_y 3.35, soft_x 1.85; d539s off seeds 43, 44 blew
+      up (validation above 10x its best so far at evaluations 33 and 31, d539s.json blowups) and are listed apart, leaving
+      one seed, no spread. They differ from trial 1831''s setup in batch (2048 vs 16384), steps (1953 vs 1831) and HPs; the
+      same LLoCa and the same KIT test files. t tbar takes KIT''s bars (same KIT network and HPs, no t tbar seeds exist);
+      catalog H2, H2.5, H5 bars <- the measured two-seed spread of the catalog control A1, seed 44 against seed 43 (this design,
+      score.py @f8174fa1f), the expected scale H2 1.17, H2.5 1.16, H5 1.24 from analysis/preproc_settle/data/score_zs_check.json,
+      the two seed twins het_control FA-ccin2p3-87ea24d0 / -321a3de2 and dimensionless, per axis the larger twin ratio of
+      the median over classes of median |ln ratio| on each pair''s own classes and on the classes both pairs have (H2 218
+      classes 1.165, H2.5 38/78 1.144-1.155, H5 28/58 1.064-1.238), a two-seed spread; Z+ng 1.51 <- analysis/finetune_mechanism/data/d539s.json,
+      Z+4g three seeds at 1e5 (off: 0.00517-0.00779 best val MSE, no Z+4g blow-up), hp1333, batch 2048, 1953 steps, not Suprio''s
+      protocol; its median |ln ratio| counterpart is not measured (the D539 Z+4g runs kept no test predictions); two independent
+      reads per axis <- the measured seed spreads above (one read''s noise reaches 1.23-3.35, so one read alone never decides
+      an axis); tie-break to the simpler target <- Joaquin''s meeting notes 2026-11-28; one seed in the test and three for
+      final results <- D645; reuse and shortest runs <- D647; median |ln(pred/true)| <- D636; D_ft 1e3, 1e4, KIT fine-tunes
+      at 1e5, training sizes 1e4-1e6 <- D647 ''reuse references that we already have if possible'' (the existing fine-tune
+      and data-saving ladders, sec:kit-heldout, pretrain_data_saving); working point first, a search only for an arm that
+      loses there <- CLAUDE.md feature rule and D633; 50 epochs <- D563; 8500-step one-loop fine-tunes <- D647 ''reuse references
+      that we already have if possible'' (the fairnlo ladder''s protocol); Fig. 19 layout <- D643; slim win bar 1.51 <- the
+      measured Z+ng three-seed spread (analysis/finetune_mechanism/data/d539s.json), as for every Z+ng read; A4/A6 rerun cell
+      bars <- the measured seed spreads above (kit_zoom_spread.json, the seed-44 twin, d539s.json), A3 fine-tune per cell
+      and shifts are measured values (zng_ft_benchmark.json @8a651c819, logf0_shift.json @b6ad15a05)'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
