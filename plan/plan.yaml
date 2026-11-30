@@ -58745,6 +58745,11 @@ entries:
       this relay bundle route as its fallback. Also: eval_delta at 5ec370585 scores each run on its training-time target;
       the lxplus ee_bb_nlo trial tp3_finfte_ee_bb_nlo_d6 trial_0026 rebuilds val 5.710e-5 against 5.736e-5 recorded (0.996x)
       with the shift added back; CC''s tp3_scr_ee_bb_nlo_d6 trial_0030 0.0016041 against 0.0016040 before the correction.'
+  - at: '2026-11-30T13:09:59+00:00'
+    text: '2026-11-30 14:10: lxplus runs_from_jeanzay/ holds our 3 partial copies (tp3_r2fte_uubar_Zggg_d3, tp3_r5fte_uubar_Zgg_d5,
+      tp3_r8fte_uubar_Zggg_d6; 7.0 MB, du read today). tools/delete_debris.py cannot take them: its listed class accepts only
+      runs/kit/<run> and needs squeue (lxplus is HTCondor). Not in the way (7 MB on EOS); left in place, gap for a mechanical-worker:
+      extend delete_debris listed to runs_from_<site>/ and condor_q.'
   checked_before: 84e810794
   history:
   - at: '2026-11-30T09:20:05+00:00'
