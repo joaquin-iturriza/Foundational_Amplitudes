@@ -116,7 +116,8 @@ def best_run_config(d, rec):
     record of that hp_idx, else <PROJECT_DIR>/runs/<sweep>/trial_<hp_idx>."""
     # the observations hold DyHPO's objective (a transfer ratio, another key or a failure penalty, run_trial.py), so
     # the best trial is chosen on the results' val_loss (val_loss_no_reg) whenever the sweep has any
-    pts = [(num(r.get("val_loss")), r.get("hp_idx")) for r in rec["results"] if num(r.get("val_loss")) is not None]
+    pts = [(num(r.get("val_loss")), r.get("hp_idx")) for r in rec["results"]
+           if num(r.get("val_loss")) is not None and isinstance(r.get("hp_idx"), int)]
     pts = pts or [(o["val_loss"], o["hp_idx"]) for o in rec["obs"] if o["val_loss"] is not None]
     if not pts:
         return None
@@ -139,7 +140,14 @@ dirs = set()
 for root in roots:
     for p in glob.glob(os.path.join(root, "*", "dyhpo_state.pkl")) + glob.glob(os.path.join(root, "*", "results")):
         dirs.add(os.path.dirname(p))
-recs = [scan(d) for d in sorted(dirs)]
+def safe_scan(d):
+    try:
+        return scan(d)
+    except Exception as e:   # one unreadable dir is recorded, never the end of the scan
+        return {"name": os.path.basename(d), "dir": d, "scan_err": repr(e)[:300], "obs": [], "results": [{}]}
+
+
+recs = [safe_scan(d) for d in sorted(dirs)]
 recs = [r for r in recs if r["obs"] or r["results"]]
 blob = base64.b64encode(gzip.compress(json.dumps({"site": siteconf.CLUSTER, "roots": roots, "sweeps": recs},
                                                  default=str).encode())).decode()
