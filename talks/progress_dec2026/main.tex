@@ -1,0 +1,125 @@
+%=========================================================================
+%  Foundational Amplitudes, informal weekly update (early December 2026), the points of the 2026-11-27 meeting
+%  Joaquin Iturriza Ramirez
+%  Compile (twice):  pdflatex -interaction=nonstopmode main.tex
+%=========================================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usefonttheme{professionalfonts}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+
+\graphicspath{{figs/}}
+
+\definecolor{navy}{RGB}{38,38,110}
+
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{structure}{fg=navy}
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamertemplate{frametitle}{%
+  \vskip0.6em\hbox{\hspace{0.2em}\usebeamerfont{frametitle}\insertframetitle}%
+  \vskip0.12em\hbox{\hspace{0.2em}\textcolor{navy}{\rule{0.965\paperwidth}{0.8pt}}}\vskip0.2em}
+
+\setbeamertemplate{footline}{%
+  \hfill\usebeamerfont{normal text}\color{gray}\scriptsize\insertframenumber\hspace{1em}\vspace{0.6em}}
+
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+
+% full slide size (weekly-deck skill); two side by side at 0.49\textwidth each
+\newcommand{\fig}[1]{\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{#1}}
+\newcommand{\figtop}[1]{\raisebox{-\height}{\includegraphics[width=0.49\textwidth,height=0.78\textheight,keepaspectratio]{#1}}}
+
+\begin{document}
+
+\begin{frame}{Critical Batchsize}
+  \centering
+  \fig{cbs_readout.pdf}
+\end{frame}
+
+\begin{frame}{Critical Batchsize}
+  \centering
+  \fig{pilot_pre3.pdf}
+\end{frame}
+
+\begin{frame}{Critical Batchsize for fine-tuning}
+  \centering
+  \fig{pilot_zng.pdf}
+\end{frame}
+
+\begin{frame}{Transfer study in a relative error}
+  \centering
+  \fig{relm_gain.pdf}
+\end{frame}
+
+\begin{frame}{Transfer study in a relative error}
+  \centering
+  \fig{relm_loss_ee.pdf}
+\end{frame}
+
+\begin{frame}{Transfer study in a relative error}
+  \centering
+  \fig{relm_loss_qcd.pdf}
+\end{frame}
+
+\begin{frame}{Star arms}
+  \centering
+  \fig{relm_star.pdf}
+\end{frame}
+
+\begin{frame}{New probes}
+  \centering
+  \fig{relm_new.pdf}
+\end{frame}
+
+\begin{frame}{$e^+e^-\to d\bar d$ and $b\bar b$ at one loop}
+  \centering
+  \fig{ladder_data_check_c0_cc.pdf}
+\end{frame}
+
+\begin{frame}{Fine-tuning against scratch}
+  \centering
+  \fig{ft_edge_dsave_abs.pdf}
+\end{frame}
+
+\begin{frame}{Fine-tuning against scratch}
+  \centering
+  \fig{ft_edge_dsave_delta_d3.pdf}
+\end{frame}
+
+\begin{frame}{Fine-tuning $q\bar q\to Z+4g$}
+  \centering
+  \fig{ft_edge_zng4g.pdf}
+\end{frame}
+
+\begin{frame}{Does the model copy the closest process}
+  \centering
+  \fig{copy_shape_errors.pdf}
+\end{frame}
+
+\begin{frame}{$gg\to t\bar tH$ held out}
+  \centering
+  \fig{copy_kin_dc_uux_ttxh_at_dc_gg_ttxh.pdf}
+\end{frame}
+
+\begin{frame}{$u\bar u\to W^+W^-$ held out}
+  \centering
+  \fig{copy_kin_v4_ddx_wpwm_at_v4_uux_wpwm.pdf}
+\end{frame}
+
+\begin{frame}{Quantum number embedding}
+  \centering
+  \fig{qn_entry_audit.pdf}
+\end{frame}
+
+\begin{frame}{Comparison with Suprio's LLM}
+  \centering
+  \fig{step30_level_medabs_heldout_per_process.pdf}
+\end{frame}
+
+\end{document}

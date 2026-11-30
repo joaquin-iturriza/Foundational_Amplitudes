@@ -13,3 +13,4 @@ talks/progress_nov2026/main.tex
 .claude/skills/paper-writing-style/SKILL.md
 talks/kit_nov2026/main.tex
 talks/kit_reply_nov2026/main.tex
+talks/progress_dec2026/main.tex
