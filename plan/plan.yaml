@@ -44461,9 +44461,9 @@ entries:
     decision: D652
   owner:
     agent: aece4e55a3fcfef36
-    state: working
+    state: stopped
     since: '2026-11-30T02:50:09+00:00'
-    state_at: '2026-11-30T02:50:09+00:00'
+    state_at: '2026-11-30T02:56:33.328000+00:00'
   findings:
   - at: '2026-11-22T03:12:02+00:00'
     text: 'Mapping of the LLM run''s conditions onto run.py (2026-11-22): same-process batches = training.per_process_accumulation=round_robin,
@@ -57980,9 +57980,9 @@ entries:
   asks: []
   owner:
     agent: a44102d6d7328a60c
-    state: working
+    state: stopped
     since: '2026-11-30T01:55:27+00:00'
-    state_at: '2026-11-30T02:43:56.030000+00:00'
+    state_at: '2026-11-30T02:58:15.086000+00:00'
     context: 177306
     context_at: '2026-11-30T02:31:42+00:00'
   designs:
