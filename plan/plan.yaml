@@ -63356,14 +63356,8 @@ entries:
       their 10 KIT and 24 H5 fine-tunes/controls submitted (CC 32, lxplus 2 = pre_catft_A5b after site copy of its parent;
       target 0.7 h).'
   step_waits:
-    '3': FA-ccin2p3-0418146f FA-ccin2p3-08b476bd FA-ccin2p3-12653310 FA-ccin2p3-1683fa35 FA-ccin2p3-1b615e41 FA-ccin2p3-2c207a9e
-      FA-ccin2p3-38192523 FA-ccin2p3-3997a7f1 FA-ccin2p3-4d446b60 FA-ccin2p3-4d6f2162 FA-ccin2p3-52e025b1 FA-ccin2p3-5b3a8c26
-      FA-ccin2p3-7d4d6345 FA-ccin2p3-8cdc078b FA-ccin2p3-8f59b8bd FA-ccin2p3-960e9512 FA-ccin2p3-97d0b64e FA-ccin2p3-98fd591d
-      FA-ccin2p3-9f8bd673 FA-ccin2p3-b98adcad FA-ccin2p3-bfb60b1f FA-ccin2p3-bfe60e5f FA-ccin2p3-c033fc7e FA-ccin2p3-c1746771
-      FA-ccin2p3-cc2cca1d FA-ccin2p3-daef2e3c FA-ccin2p3-dc6f126f FA-ccin2p3-e97044a6 FA-ccin2p3-f0b862ad FA-ccin2p3-f4130535
-      FA-ccin2p3-fba603bb FA-ccin2p3-fba79365 FA-lxplus-780f24fe FA-lxplus-994dfd5c  FA-ccin2p3-16379d05 FA-ccin2p3-34c7c49b
-      FA-ccin2p3-6cd79f13 FA-ccin2p3-77f2ba25 FA-ccin2p3-acc3c060 FA-ccin2p3-b1c60428 FA-ccin2p3-b21895fa FA-ccin2p3-ba00a985
-      FA-ccin2p3-bd0fac3f FA-ccin2p3-d5c58ad5 FA-ccin2p3-10459061 FA-ccin2p3-6970f5a7
+    '3': 'the same reads as step 1: detached pre_collect1, pre_curves2, zs_l3s44b and the 8 fine-tunes FA-ccin2p3-b39ebf75
+      FA-ccin2p3-efdb9da9'
     '5': FA-ccin2p3-011cdcf2 FA-ccin2p3-0d640111 FA-ccin2p3-0e78cb20 FA-ccin2p3-117fabdd FA-ccin2p3-165e0bce FA-ccin2p3-182c1f18
       FA-ccin2p3-18b9967d FA-ccin2p3-22283ed7 FA-ccin2p3-2570ebde FA-ccin2p3-2741bfe9 FA-ccin2p3-28d9f0e6 FA-ccin2p3-2ec2c2ad
       FA-ccin2p3-2f76ed9d FA-ccin2p3-2fc809e9 FA-ccin2p3-35cc0a61 FA-ccin2p3-3b172be4 FA-ccin2p3-3b1c5741 FA-ccin2p3-3bb9dc5e
