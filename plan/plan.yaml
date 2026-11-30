@@ -55580,6 +55580,11 @@ entries:
       job ccj_92867486f0bd then found nothing. df free 21,644 -> 24,833 MiB (24.25 GiB). Write-up sec:cc_disk at 274f533c9
       (analysis/storage/cc_disk_freed.py @4077f4d9f): five passes freed 45.5 GiB from 6.77 GiB free. lxplus EOS 978.34 GB
       of 1.00 TB logical on 2026-11-28: no room for runs_from_lxplus (step 7).'
+  - at: '2026-11-30T22:50:18+00:00'
+    text: '2026-11-30 reads: lxplus EOS (eos root://eosuser.cern.ch quota /eos/user/j/joiturri) 989.94 GB of 1.00 TB logical
+      used, about 10 GB free, 98.99% filled; room needed 35 GiB (2x the 17.3 GiB runs_from_lxplus copy); CC /sps/lpnhe 10.65
+      GiB free of 512 GiB (statvfs on the checkout, as scripts/disk_watch.py). Step 7 wait replaced by this condition (no
+      room: stays on CC). plan wait now refuses a bare date (df38ef419).'
   step_waits:
     '7': '2026-11-30 read: lxplus EOS free 10.0 GB logical (989.94 of 1.00 TB used) vs 35 GiB needed (2x the 17.3 GiB copy);
       CC free 10.65 GiB of 512 GiB. Waits until lxplus EOS has at least 35 GiB free'
