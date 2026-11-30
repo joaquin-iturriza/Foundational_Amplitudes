@@ -1462,7 +1462,7 @@
   {
    "axis": "loops, fine-tuned",
    "read": "catalog H5 D_ft 1000 per class (median over 28 classes)",
-   "bar": null,
+   "bar": 1.0740697528045597,
    "arms": {
     "A0": [
      0.29029558734562455,
@@ -1499,14 +1499,57 @@
     "L1": [
      0.2129473869069861,
      null
+    ],
+    "L3": [
+     0.2780127618630057,
+     null
     ]
    },
-   "vs": {}
+   "vs": {
+    "A0": {
+     "A1": "loss"
+    },
+    "A1": {
+     "A0": "win"
+    },
+    "A3": {
+     "A0": "level",
+     "A1": "loss"
+    },
+    "A4": {
+     "A0": "win",
+     "A1": "level"
+    },
+    "A5a": {
+     "A0": "win",
+     "A1": "win"
+    },
+    "A5b": {
+     "A0": "loss",
+     "A1": "loss"
+    },
+    "A5c": {
+     "A0": "loss",
+     "A1": "loss"
+    },
+    "A6": {
+     "A0": "loss",
+     "A1": "loss"
+    },
+    "L1": {
+     "A0": "win",
+     "A1": "win"
+    },
+    "L3": {
+     "A0": "level",
+     "A1": "loss"
+    }
+   }
   },
   {
    "axis": "loops, from scratch (control)",
    "read": "catalog H5 D_ft 1000 per class (median over 28 classes)",
-   "bar": null,
+   "bar": 3.2048117302173402,
    "arms": {
     "A0": [
      1.0526585515730014,
@@ -1543,14 +1586,57 @@
     "L1": [
      0.8103239414550725,
      null
+    ],
+    "L3": [
+     1.7417245573641442,
+     null
     ]
    },
-   "vs": {}
+   "vs": {
+    "A0": {
+     "A1": "level"
+    },
+    "A1": {
+     "A0": "level"
+    },
+    "A3": {
+     "A0": "level",
+     "A1": "level"
+    },
+    "A4": {
+     "A0": "level",
+     "A1": "level"
+    },
+    "A5a": {
+     "A0": "level",
+     "A1": "level"
+    },
+    "A5b": {
+     "A0": "level",
+     "A1": "level"
+    },
+    "A5c": {
+     "A0": "level",
+     "A1": "level"
+    },
+    "A6": {
+     "A0": "level",
+     "A1": "level"
+    },
+    "L1": {
+     "A0": "level",
+     "A1": "level"
+    },
+    "L3": {
+     "A0": "level",
+     "A1": "level"
+    }
+   }
   },
   {
    "axis": "loops, fine-tuned",
    "read": "catalog H5 D_ft 10000 per class (median over 28 classes)",
-   "bar": null,
+   "bar": 1.064490419536265,
    "arms": {
     "A0": [
      0.047645386802762424,
@@ -1587,14 +1673,57 @@
     "L1": [
      0.04567702032777443,
      null
+    ],
+    "L3": [
+     0.04450939292926348,
+     null
     ]
    },
-   "vs": {}
+   "vs": {
+    "A0": {
+     "A1": "level"
+    },
+    "A1": {
+     "A0": "level"
+    },
+    "A3": {
+     "A0": "level",
+     "A1": "level"
+    },
+    "A4": {
+     "A0": "level",
+     "A1": "level"
+    },
+    "A5a": {
+     "A0": "level",
+     "A1": "level"
+    },
+    "A5b": {
+     "A0": "loss",
+     "A1": "loss"
+    },
+    "A5c": {
+     "A0": "loss",
+     "A1": "loss"
+    },
+    "A6": {
+     "A0": "loss",
+     "A1": "loss"
+    },
+    "L1": {
+     "A0": "level",
+     "A1": "level"
+    },
+    "L3": {
+     "A0": "win",
+     "A1": "win"
+    }
+   }
   },
   {
    "axis": "loops, from scratch (control)",
    "read": "catalog H5 D_ft 10000 per class (median over 28 classes)",
-   "bar": null,
+   "bar": 1.7405824771062808,
    "arms": {
     "A0": [
      0.08057844458432889,
@@ -1631,9 +1760,52 @@
     "L1": [
      0.07704256206567583,
      null
+    ],
+    "L3": [
+     0.07764350834388178,
+     null
     ]
    },
-   "vs": {}
+   "vs": {
+    "A0": {
+     "A1": "level"
+    },
+    "A1": {
+     "A0": "level"
+    },
+    "A3": {
+     "A0": "level",
+     "A1": "level"
+    },
+    "A4": {
+     "A0": "level",
+     "A1": "level"
+    },
+    "A5a": {
+     "A0": "level",
+     "A1": "level"
+    },
+    "A5b": {
+     "A0": "level",
+     "A1": "level"
+    },
+    "A5c": {
+     "A0": "level",
+     "A1": "level"
+    },
+    "A6": {
+     "A0": "level",
+     "A1": "level"
+    },
+    "L1": {
+     "A0": "level",
+     "A1": "level"
+    },
+    "L3": {
+     "A0": "level",
+     "A1": "level"
+    }
+   }
   },
   {
    "axis": "legs, zero-shot",
@@ -2442,88 +2614,112 @@
   "loops, fine-tuned vs A1": {
    "A0": {
     "win": 0,
-    "loss": 2,
-    "level": 0,
+    "loss": 3,
+    "level": 1,
     "won": false
    },
    "A3": {
     "win": 0,
-    "loss": 0,
-    "level": 2,
+    "loss": 1,
+    "level": 3,
     "won": false
    },
    "A4": {
     "win": 0,
     "loss": 1,
-    "level": 1,
+    "level": 3,
     "won": false
    },
    "A5c": {
     "win": 0,
-    "loss": 2,
+    "loss": 4,
     "level": 0,
     "won": false
    },
    "A6": {
     "win": 0,
-    "loss": 1,
+    "loss": 3,
     "level": 1,
     "won": false
    },
    "L1": {
-    "win": 0,
+    "win": 1,
     "loss": 2,
-    "level": 0,
+    "level": 1,
     "won": false
    },
    "L3": {
-    "win": 0,
-    "loss": 1,
+    "win": 1,
+    "loss": 2,
     "level": 1,
+    "won": false
+   },
+   "A5a": {
+    "win": 1,
+    "loss": 0,
+    "level": 1,
+    "won": false
+   },
+   "A5b": {
+    "win": 0,
+    "loss": 2,
+    "level": 0,
     "won": false
    }
   },
   "loops, fine-tuned vs A0": {
    "A1": {
-    "win": 0,
+    "win": 1,
     "loss": 0,
-    "level": 2,
+    "level": 3,
     "won": false
    },
    "A3": {
     "win": 0,
     "loss": 0,
-    "level": 2,
+    "level": 4,
     "won": false
    },
    "A4": {
-    "win": 0,
+    "win": 1,
     "loss": 1,
-    "level": 1,
+    "level": 2,
     "won": false
    },
    "A5c": {
     "win": 0,
-    "loss": 1,
+    "loss": 3,
     "level": 1,
     "won": false
    },
    "A6": {
     "win": 0,
-    "loss": 0,
+    "loss": 2,
     "level": 2,
     "won": false
    },
    "L1": {
-    "win": 0,
+    "win": 1,
     "loss": 1,
-    "level": 1,
+    "level": 2,
     "won": false
    },
    "L3": {
-    "win": 0,
+    "win": 1,
     "loss": 0,
-    "level": 2,
+    "level": 3,
+    "won": false
+   },
+   "A5a": {
+    "win": 1,
+    "loss": 0,
+    "level": 1,
+    "won": false
+   },
+   "A5b": {
+    "win": 0,
+    "loss": 2,
+    "level": 0,
     "won": false
    }
   },
@@ -2531,87 +2727,111 @@
    "A0": {
     "win": 1,
     "loss": 1,
-    "level": 0,
+    "level": 2,
     "won": false
    },
    "A3": {
     "win": 0,
     "loss": 0,
-    "level": 2,
+    "level": 4,
     "won": false
    },
    "A4": {
     "win": 1,
     "loss": 0,
-    "level": 1,
+    "level": 3,
     "won": false
    },
    "A5c": {
     "win": 1,
     "loss": 1,
-    "level": 0,
+    "level": 2,
     "won": false
    },
    "A6": {
     "win": 1,
     "loss": 1,
-    "level": 0,
+    "level": 2,
     "won": false
    },
    "L1": {
     "win": 1,
     "loss": 0,
-    "level": 1,
+    "level": 3,
     "won": false
    },
    "L3": {
     "win": 2,
     "loss": 0,
-    "level": 0,
+    "level": 2,
     "won": true
+   },
+   "A5a": {
+    "win": 0,
+    "loss": 0,
+    "level": 2,
+    "won": false
+   },
+   "A5b": {
+    "win": 0,
+    "loss": 0,
+    "level": 2,
+    "won": false
    }
   },
   "loops, from scratch (control) vs A0": {
    "A1": {
     "win": 1,
     "loss": 1,
-    "level": 0,
+    "level": 2,
     "won": false
    },
    "A3": {
     "win": 0,
     "loss": 0,
-    "level": 2,
+    "level": 4,
     "won": false
    },
    "A4": {
     "win": 0,
     "loss": 0,
-    "level": 2,
+    "level": 4,
     "won": false
    },
    "A5c": {
     "win": 1,
     "loss": 0,
-    "level": 1,
+    "level": 3,
     "won": false
    },
    "A6": {
     "win": 1,
     "loss": 1,
-    "level": 0,
+    "level": 2,
     "won": false
    },
    "L1": {
     "win": 0,
     "loss": 1,
-    "level": 1,
+    "level": 3,
     "won": false
    },
    "L3": {
     "win": 1,
     "loss": 0,
-    "level": 1,
+    "level": 3,
+    "won": false
+   },
+   "A5a": {
+    "win": 0,
+    "loss": 0,
+    "level": 2,
+    "won": false
+   },
+   "A5b": {
+    "win": 0,
+    "loss": 0,
+    "level": 2,
     "won": false
    }
   },
