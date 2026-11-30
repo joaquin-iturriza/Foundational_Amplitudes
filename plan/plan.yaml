@@ -64364,10 +64364,7 @@ entries:
       last runs; its design adds a per-entry step record'
     '5': the test's last runs (the A4/A6 reruns of step 1 and the slim fine-tunes of step 4)
     '4': FA-ccin2p3-5665e8e5 FA-ccin2p3-d3a74b0b FA-ccin2p3-a099e17a
-    '1': FA-ccin2p3-b8213ebd FA-ccin2p3-72489ccd FA-ccin2p3-96bceb7f FA-ccin2p3-1b9117fb FA-ccin2p3-016b7c23 FA-ccin2p3-0f7162d2
-      FA-ccin2p3-fe2271ff FA-ccin2p3-81e2c002 FA-ccin2p3-8f326c43 FA-ccin2p3-677ae641 FA-ccin2p3-496db5d9 FA-ccin2p3-772f6241
-      FA-ccin2p3-b2314ecf FA-ccin2p3-0bb1b8e3 FA-ccin2p3-ab590e87 FA-ccin2p3-dad42cf9 FA-ccin2p3-dd3290ea FA-ccin2p3-426423d8
-      FA-ccin2p3-c567ff77 FA-ccin2p3-44617033
+    '1': FA-ccin2p3-426423d8 FA-ccin2p3-44617033
   handoff:
     state: 'Closed at the context limit 2026-11-30 ~11:30 CET. Step 1: asym-logf0 fix merged (35959f46d), design revision
       10b PASS, 20 A4/A6 reruns _r3 submitted on CC (wait on step 1): 16 COMPLETED, 4 KIT catft (FA-ccin2p3-426423d8 44617033
