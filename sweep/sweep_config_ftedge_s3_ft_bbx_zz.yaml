@@ -1,4 +1,4 @@
-# plan ft_edge step 3 (D649): sweep/sweep_config_dsave_s2_ft_bbx_zz_d7_t8500.yaml with training.batchsize searched (int_log [128, 3162]) and its own name; nothing else differs
+# plan ft_edge step 3 (D649): sweep/sweep_config_dsave_s2_ft_bbx_zz_d7_t8500.yaml with training.batchsize searched (int_log [128, 3162]), the lr window's low edge 5x lower (sqrt(3162/128) ~ 5: the square-root lr-batch scaling, an assumption) and its own name; nothing else differs
 # pretrain_data_saving stage 2: bbx_zz D=3162 ft T=8500; est 0.29 GPU-h per trial.
 # Written by sweep/gen_data_saving.py.
 cluster:
@@ -52,7 +52,7 @@ search_space:
   high: 3162
 - name: fine_tune.lr_scale
   type: float_log
-  low: 0.333
+  low: 0.0666
   high: 3.0
 - name: training.muon_weight_decay
   type: float_log
