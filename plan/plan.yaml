@@ -67427,6 +67427,25 @@ entries:
       ee_ZZ_ew_nlo diagram sidecar dumped on lxplus and CC (125 diagrams, 123 loop). (3) runs/tp3_ladder_r6/trial_0073 (rung
       6 hp73, config + checkpoint) copied lxplus -> CC. (4) Defect fixed: gen_transfer_pilot.py set no training.loss, so any
       config it wrote after 2026-10-16 trained HETEROSC instead of the study''s MSE; FIXED now pins MSE (2a49f0126).'
+  - at: '2026-11-30T14:37:36+00:00'
+    text: '2026-11-30 MK''s settle-first checks (D657), read from records and code, no new run: (1) Finite part: our one-loop
+      QCD pools store c0*B, the BLHA/CDR bare UV-renormalised finite part with the (4pi)^eps/Gamma(1-eps) factor pulled out
+      and alpha_s/(2pi) stripped, mu_R^2 = s, no I-operator subtraction (tools/nlo_conventions.py knobs 1-3); on e+e- -> u
+      u~ V/B = 2.49 = C_F(pi^2-8) at every one of 50000 train rows, relative std 1.91e-12 (par:vob_pools), on e+e- -> d d~
+      2.4928, std ln 1.8e-12 (step 1): MK''s check alpha_s C_F(pi^2-8)/(2pi) holds exactly once alpha_s/2pi is restored. No
+      mass-scheme shift on any leg since D111; u u~ -> Z Z one loop carried delta at M_Z (median 21.7 of V/B 24.9, step 1)
+      until unshifted 2026-11-29 (recipe.json mass_shift none, provenance.unshifted 2026-11-29, read on lxplus). (2) Coupling
+      orders: u u~ -> d d~ one loop sums QED^2 = 0, 2, 4 in Born and loop (alpha_s^2, alpha_s alpha, alpha^2 Born and the
+      QCD virtual of each, QCD-EW interference included; loop_matrix.f AMPSPLITORDERS, step 1); V/B uses the full mixed Born
+      of the same MadLoop call. (3) Tree vs loop: every particle carries the order vector [L_QCD, L_EW, alpha_s max, alpha
+      max] (experiment._order_row, always on): u u~ -> d d~ tree [0,0,2,2], one loop [1,0,2,2]; u u~ -> Z Z [0,0,0,2]/[1,0,0,2];
+      e+e- -> u u~ [0,0,0,2]/[1,0,0,2]; u u~ -> t t~ [0,0,2,2]/[1,0,2,2]; EW one loops [0,1,0,2]: the inputs tell tree from
+      loop. (4) Sign: u u~ -> d d~ one loop V < 0 on 32% of train rows (step 1), so it and its V/B take the sign head (abslog
+      at the 1% quantile + sign logit, MSE; refuses HETEROSC); u u~ -> Z Z 0% negative. Data: every pool of recipes/ltu_mk_T,
+      TL1, TL2, TL3 and the u u~ -> d d~, Z Z, t t~ one-loop probes prebuilt on CC and lxplus (check_site_data --list 2026-11-30;
+      NOALPHAS only on tree u u~ -> Z Z, alpha_s power 0, read by no run here). MK''s premise that u u~ -> t t~ exists only
+      at 363-450 GeV is wrong: u u~ -> t t~ and e+e- -> t t~ one loop exist at 362-1000 GeV with Born sidecars (val/test)
+      on both sites. CC free disk 12 GB of 512.'
   handoff:
     state: 'GPU transfer design (steps 2+3) recorded 2026-11-30T02:18; design reviewer FIX 02:24 (9 points). Two need Joaquin:
       (1) run now on the ladder''s setup (plain log|M|^2, factors off, MSE) or wait for preproc_settle (his meeting words
