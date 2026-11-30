@@ -58650,6 +58650,11 @@ entries:
     7: 'A7 Z+ng wave (revision 11b): on smoke_zng3_A7''s pass (FA-ccin2p3-f48e7f41) the parents pre_zng{1,2,3}_A7 and controls
       pre_zngscr{1,2,3}_A7_d*, with smoke_zngft3_A7 and the scorer smoke from its model; then the fine-tunes pre_zngft{k}_A7_d*
       and each parent''s joint scorer; read per n zero-shot (raw and affine-mapped) and fine-tuned'
+    8: 'Extend experiment._antenna_log (Suprio''s R) to every process (coordinator 2026-11-30, a repair: massive quarks and
+      one-in-one-out lines on the same chain with s_ij=2|p_i.p_j|; all-gluon the cyclic Parke-Taylor chain summed over orderings;
+      several quark lines the product of one chain per line; no coloured particle R=1), tested against the q qbar + n g result
+      where it reduces; then a reviewed design revision running A2 in the cells it lacks (t tbar one-loop ft/scratch 1e3/1e4,
+      the catalog parent with its H2/H2.5/H5 and KIT fine-tuned reads)'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -58895,6 +58900,11 @@ entries:
       - 'A7 best or level on the Z+ng reads: counted toward the design YES'
       - 'A7 loses a read at the working point: the conditional 8-trial search of the n<=3 cell (~10 GPU-h), best against best;
         still loses: not feasible with one target'
+    8:
+      feeds: 'which target preprocessing to adopt (D624/D625): A2''s row on every verdict figure'
+      if:
+      - 'extension tested: design revision, review, smokes, runs'
+      - 'a case does not reduce to the q qbar + n g result: fix before any run'
   owner:
     agent: a343a5cfc6138ef99
     state: working
