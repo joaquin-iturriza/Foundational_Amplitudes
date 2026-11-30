@@ -216,7 +216,7 @@ def targets(z, k):
 
 
 NAMES = {"plain": r"$\ln|\mathcal{M}|^2$", "emis": "emission scales", "suprio": "Suprio's target",
-         "hybrid": r"$\hat s$ units", "bw": "+ Breit-Wigner", "dipole": "over dipole factor", "vob": "over Born"}
+         "hybrid": r"$\hat s$ units", "bw": "+ Breit-Wigner", "dipole": "dipole factor", "vob": "over Born"}
 
 
 LS = {"hybrid": {"linestyle": "--"}}   # dashed: at fixed s_hat (KIT, t tbar) it lies on ln|M|^2
@@ -262,7 +262,7 @@ def plot():
             ms = [_band(axs[i], xv, x, 12, color=col[n], **LS.get(n, {}), **({"label": NAMES[n]} if i == 2 else {}))
                   for n, x in v.items()]
             lo_, hi_ = min(m.min() for m in ms), max(m.max() for m in ms)
-            axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + 0.05 * (hi_ - lo_ + 1e-9))
+            axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + (0.65 if i == 2 else 0.05) * (hi_ - lo_ + 1e-9))   # headroom: the legend sits clear of the curves
             axs[i].set_xlabel(xl); axs[i].set_ylabel("median of target minus its median")
             axs[i].margins(x=0.06)
             a, b = axs[i].get_xlim()   # ticks off the panel's edges: an edge tick's label would leave the canvas
@@ -285,29 +285,38 @@ def plot_tp():
     import matplotlib.pyplot as plt
     import plot_style as ps
     tp = json.load(open(NPZ[:-4] + "_truepred.json"))
-    arm_name = {"A0": r"plain $\ln|\mathcal{M}|^2$", "A1": "emission scales + coupling orders",
-                "A2": "Suprio's target", "A3": "dipole factor", "A4": "dipole factor + emission scales",
-                "A5a": "emission scales + constants", "A6": "every known factor removed",
-                "L1": "emission scales, Laplace loss", "L3": "dipole factor, Laplace loss"}
+    arm_name = {"A0": r"$\ln|\mathcal{M}|^2$", "A1": "emission scales", "A2": "Suprio's target", "A3": "dipole factor",
+                "A4": "dipole factor +\nemission scales", "A5a": "emission scales +\nconstants",
+                "A6": "every known factor\nremoved", "L1": "emission scales,\nLaplace loss", "L3": "dipole factor,\nLaplace loss"}
     pal = [ps.C.blue, ps.C.vermillion, ps.C.green, ps.C.orange, ps.C.purple, ps.C.sky, ps.C.yellow, "0.45", "0.7"]
     for k, o in tp.items():
-        arms = [a for a in arm_name if a in o["lnM2"]]
-        sty = {a: {"color": pal[i], **({"linestyle": "--"} if a in ("L1", "L3") else {})} for i, a in enumerate(arms)}
-        vs = [("lnM2", r"$\ln|\mathcal{M}|^2$"), ("lymin", r"$\log_{10}y_{\min}$, $|\mathcal{M}|^2$-weighted")]
-        vs.append(("sqrts", r"$\sqrt{\hat s}$ [GeV], $|\mathcal{M}|^2$-weighted") if "sqrts" in o else
-                  ("xsoft", r"softest gluon $x$, $|\mathcal{M}|^2$-weighted"))
-        fig, axs = ps.figure(2, 2)
-        axs = axs.ravel()
-        for i, (v, xl) in enumerate(vs):
-            d = o[v]
-            r = ps.true_pred_hist(axs[i], [{"label": arm_name[a], "edges": d["edges"], "pred": d[a],
-                                            "truth": d["truth"], "style": sty[a]} for a in arms], xlabel=xl)
-            axs[i].set_yscale("log")
-            axs[i].set_ylabel("events" if v == "lnM2" else r"$\sum|\mathcal{M}|^2$ per bin")
-        ps.process_label(axs[0], DS[k][2])
-        ps.legend_cell(axs[3], axs[0])
-        ps.save(fig, os.path.join(HERE, "figs", f"truepred_{k}"))
-        plt.close(fig)
+        allarms = [a for a in arm_name if a in o["lnM2"]]
+        sty = {a: {"color": pal[list(arm_name).index(a)], **({"linestyle": "--"} if a in ("L1", "L3") else {})}
+               for a in allarms}   # one colour per arm in every figure
+        # at most five predictions per figure, so the legend clears the data: the plain and emission-scale family, the
+        # dipole family (each with the plain target as reference), and the Laplace loss beside its HETEROSC twin
+        fam = [("_emission", ["A0", "A1", "A5a", "A2"]), ("_dipole", ["A0", "A3", "A4", "A6"]), ("_laplace", ["A1", "L1", "A3", "L3"])]
+        groups = [(suf, [a for a in g if a in allarms]) for suf, g in fam]
+        for suf, arms in groups:
+            vs = [("lnM2", r"$\ln|\mathcal{M}|^2$"), ("lymin", r"$\log_{10}y_{\min}$, $|\mathcal{M}|^2$-weighted")]
+            vs.append(("sqrts", r"$\sqrt{\hat s}$ [GeV], $|\mathcal{M}|^2$-weighted") if "sqrts" in o else
+                      ("xsoft", r"softest gluon $x$, $|\mathcal{M}|^2$-weighted"))
+            fig, axs = ps.figure(1, 3)
+            axs = np.ravel(axs)
+            for i, (v, xl) in enumerate(vs):
+                d = o[v]
+                nt = 1.0 if v == "lnM2" else float(np.sum(d["truth"]))   # weighted: fractions of the true sum
+                r = ps.true_pred_hist(axs[i], [{"label": arm_name[a], "edges": d["edges"], "pred": np.asarray(d[a]) / nt,
+                                                "truth": np.asarray(d["truth"]) / nt, "style": sty[a]} for a in arms], xlabel=xl)
+                axs[i].set_yscale("log")
+                if v != "lnM2":   # true_pred_hist's floor is one event; a weighted bin's share goes far below it
+                    pos = [x for a in arms for x in np.asarray(d[a]) / nt if x > 0] + [x / nt for x in d["truth"] if x > 0]
+                    axs[i].set_ylim(bottom=0.5 * min(pos))
+                axs[i].set_ylabel("events" if v == "lnM2" else r"fraction of true $\sum|\mathcal{M}|^2$")
+            ps.process_label(axs[0], DS[k][2])
+            ps.legend(axs[0], "upper left")
+            ps.save(fig, os.path.join(HERE, "figs", f"truepred_{k}{suf}"))
+            plt.close(fig)
         print("TRUEPRED %s n=%d missing=%s lnmed %s" % (k, o["n"], o["missing"],
                                                         {a: round(x, 4) for a, x in o["lnmed"].items()}))
 
