@@ -64382,6 +64382,14 @@ entries:
       pools as generated, the processes with a b dropped from the comparison. Cause: D640''s covers, written by the main session,
       named ''regenerated in our conventions'' as an option his words did not contain; rule added to ~/work/CLAUDE.md (covers
       name only what his words name).'
+  - at: '2026-11-30T03:00:04+00:00'
+    text: '2026-11-30 step-3 smoke FA-ccin2p3-25b6209c: the job ended COMPLETED but every probe (23 of 23) refused at experiment.init_data:
+      ''data.alphas_input is built on the memmap path'' (trial_1860 trains with alphas_input on; tools/zero_shot_parent.py
+      reads probes in memory). Fix 8a3a49f20: alphas_input on the in-memory recipe path, the column data_mmap.gather adds
+      ((ln alpha_s + 1.994)/0.169 after the off-shellness slot, before the dimensionless column; per-event <pool>.alphas.npy
+      required, no stand-in). Checked on CC: all 1377 b-free probe pools of the 12 axes carry <pool>.alphas.npy. Both models
+      now read on the same in-memory path. Memmap-vs-in-memory equivalence (tests/test_memmap_data.py --run-config runs/llmcmp_c_qperp/trial_1860,
+      CC CPU job ccj_2b54057e81d7) and the re-smoke FA-ccin2p3-0ebc3787 out together.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
