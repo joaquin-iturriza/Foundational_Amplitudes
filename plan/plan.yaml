@@ -57599,6 +57599,17 @@ entries:
     sources: 1 h wall target, 3 h limit <- the CC rebuilds of the same path FA-ccin2p3-3a02832c (8 pools incl. 3 x 10000 train)
       and 8fbf9aa1 (60000 rows), each well under 1 h (finding 2026-11-29T02:43), and site pick (lxplus CPU, my last jobs ran
       ~39 min); D111 no shift; D106 for leaving the v2 pools
+    passed_at: '2026-11-30T00:40:40+00:00'
+    reviewer: 'Re-check after FIX. v2 job dropped (recipe removed at 581083771), the 4 catalog_v2-table pools left uncorrected
+      under D106 (finding 2026-11-30T00:39), D106 in prior. One lxplus CPU job, UNSHIFT_MODE=rebuild, recipes/zz_unshift_rebuild_lxplus_v4.yaml,
+      UNSHIFT_ROLES=train: windows, counts and mixture sampling (f_fwd 0.15, fwd_cand 1/3) equal catalog_v4_gen_signext.yaml
+      lines 470-503. Since 817356442 only the recipe header and an unrelated preproc_settle launcher changed, so the generator
+      is the same. Measure (check 2): on CC the same path rebuilt 11 pools with mass_shift none, the rows asked and finite
+      targets (FA-ccin2p3-3a02832c, 8fbf9aa1, finding 02:43), and lxplus check_site_data reports the old-id pools MISSING,
+      so the measure moves from MISSING to present. Check 3: deterministic per recipe seed, no spread to beat. Outcome narrowed
+      to no MISSING for the 2 train pools. Time: the CC rebuilds took ~11 min plus ~10 min of MadLoop builds per base against
+      a 1 h target and 3 h limit. Disk 4.2 MB, against 2.2 PB free on EOS. Check 5 searched: results.tex WpWma_nlo, WpZa_nlo,
+      ucx_dsxz, udx_aawp, unshift, zz_unshift_rebuild; decisions D106, D111, shift, rebuild, regenerat; the entry''s findings.'
   targets:
   - batch: madloop_reread
     wall_h: 0.25
