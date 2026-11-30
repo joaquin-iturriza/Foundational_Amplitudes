@@ -57713,6 +57713,15 @@ entries:
       up to 1.0, analysis/catalog_daniel/data/catalog_loop_signed_negfrac.json); the script''s catalog_v3 reference found
       only 1 v3 val pool on CC (0 <= 0), too few to count. Parents trained before the correction carry a frozen ''log'' for
       these pools and learned (c0+delta)Born, a different target.'
+  - at: '2026-11-30T00:20:32+00:00'
+    text: '2026-11-30: lxplus pools without a check-passing correction: 18 manifest records (16 no_sidecar, 2 check_failed).
+      The 5 catalog_v4_train ones (v4_bbx_wpwmz_nlo train/val, v4_ddx_awpwm_nlo train/val, v4_udx_wpwpwm_nlo test) and 8 more
+      (v4_udx_hwpz_nlo test, v4_udx_awpz_nlo val/train, uubar_ttbar_nlo 362-1000 train/val/test, v4_ucx_dsxz_nlo test) replaced
+      by CC''s corrected or regenerated copies (site copy, with recipe/Born/alpha_s sidecars; lxplus originals in datasets/quarantine/zz_unshift_lxplus,
+      nothing deleted): lxplus_copy5 done, lxplus_copy8b running. Left for a rebuild on lxplus (no corrected copy on CC):
+      uubar_WpWma_nlo val/test, udbar_WpZa_nlo val/test, v4_ucx_dsxz_nlo train, v4_udx_aawp_nlo train. lxplus verify was AVOID
+      for those 5 pools (check_site_data MISSING), shown as a torch warning by setup.sh (fixed 45d8be0aa). Jean Zay up today:
+      sync pushed the bundle but the checkout stayed at 8fb002e; retried (detached jz_sync).'
   handoff:
     state: 'D111 on every one-loop pool. CC: corrected, and the non-reproducing pools rebuilt with the fixed generator (zz_unshift_rebuild*.yaml;
       check_site_data passed before the alpha_s check existed). lxplus: all 16 parts done (610 records: 592 corrected, 16
