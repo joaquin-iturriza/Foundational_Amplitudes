@@ -71386,8 +71386,13 @@ entries:
   match: '*'
   evidence:
     runs: []
-    commit: null
-    paths: []
+    commit: aac8da557
+    paths:
+    - analysis/hp_defaults/collect.py
+    - analysis/hp_defaults/data/inventory.csv
+    - analysis/hp_defaults/data/outliers.json
+    - analysis/hp_defaults/lr_figs.py
+    - analysis/hp_defaults/site_scan.py
   dead_ends: []
   asks: []
   owner:
