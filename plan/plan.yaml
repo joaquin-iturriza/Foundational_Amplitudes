@@ -57252,7 +57252,7 @@ entries:
   match: zz_meeting_plan_*
   evidence:
     runs: []
-    commit: fa99111d7
+    commit: c530f4232
     paths:
     - talks/progress_dec2026/main.tex
   dead_ends: []
