@@ -50,6 +50,11 @@ ARM = {
     "A6": _COMB + ["++data.target_physics_iden=true", "++data.target_propagators=true"],
     "L1": _LAP,
     "L3": _NOFAC + _ASYM + _LAP,
+    # the compartmentalised combination (revision 11a, the SPLIT outcome of 2026-11-30): the asymptotic factor (dipoles,
+    # won phase space) with its regular part in the hybrid's units: s_hat's shape within a process (the plain target's
+    # on a fixed-energy or 2->2 process, A0 won the bulk) plus the emission scales' per-process mean c_p and the
+    # coupling orders (A1's level, won legs); no loop factor (A5c lost). KIT and t tbar: identical to A3 (F constant)
+    "A7": _COMB + ["++data.target_physics_hybrid=true", "++data.target_physics_dim_ref=shat"],
 }
 VOB = ["++data.target_over_born=true"]   # A5c (from the A1 parent) and A6 on loops (from the A6 parent, terms off)
 INITIAL = ["++model.input_asym_initial=true"]   # Z+ng: q qbar beams, Catani-Seymour's initial-state dipoles
@@ -57,8 +62,8 @@ INITIAL = ["++model.input_asym_initial=true"]   # Z+ng: q qbar beams, Catani-Sey
 KIT_ARMS = ["A0", "A1", "A2", "A3", "A4", "L1", "L3"]            # A5a, A5b = A1 and A6 = A4 on one fixed process
 KIT_REUSED = {"A0", "A1", "A3"}                                    # at 1e5: trials 1918/0798, emis_matched, asym_cont
 TT_ARMS = ["A0", "A1", "A3", "A4", "L1", "L3"]
-CAT_ARMS = ["A0", "A1", "A3", "A4", "A5a", "A5b", "A6", "L1", "L3"]
-ZNG_ARMS = ["A0", "A1", "A2", "A3", "A4", "A5a", "A6", "L1", "L3"]  # A5b = A1: no s-channel resonance
+CAT_ARMS = ["A0", "A1", "A3", "A4", "A5a", "A5b", "A6", "L1", "L3", "A7"]
+ZNG_ARMS = ["A0", "A1", "A2", "A3", "A4", "A5a", "A6", "L1", "L3", "A7"]  # A5b = A1: no s-channel resonance
 
 
 # Z+ng fine-tunes and their from-scratch controls validate every 2% of their 49 / 489 steps (the H5 fine-tunes'
@@ -209,7 +214,12 @@ def runs():
     # a Z+ng fine-tune n<=3 -> 4 from a joint parent (the n<=3 A3 smoke's model: per-n standardization), D_ft 1e3, 49 steps
     R.append(kit_run("smoke_zngft3_A3", "ccin2p3", ZNG_DS[3], 1000, 49, "A_ft", zng_keys("A3"), ZNG_LR, 0.3, "smoke",
                      env={"KIT_PARENT": "runs/kit/kit_A_uq_zg_me2_n500000_t50_smoke_zng3_A3_r2_seed43"}))
-    R += [cat_run(a, "smoke", smoke=True) for a in ["A0", "A1", "A3", "A4", "A5a", "A5b", "A6", "L1"]]
+    R += [cat_run(a, "smoke", smoke=True) for a in ["A0", "A1", "A3", "A4", "A5a", "A5b", "A6", "L1", "A7"]]
+    # A7 (revision 11a): the joint Z+ng parent, its n=4 fine-tune from that smoke's model (hybrid c_p frozen from the
+    # parent, asym_logF0 re-centred), the catalog cell above
+    R.append(sm("zng3_A7", "lxplus", ZNG_DS[0], "A", zng_keys("A7"), ZNG_LR, {"KIT_PARENT": ZNG_BASE}, ZNG_DS[1:3]))
+    R.append(kit_run("smoke_zngft3_A7", "lxplus", ZNG_DS[3], 1000, 49, "A_ft", zng_keys("A7") + ZNG_FT_VAL, ZNG_LR, 0.3,
+                     "smoke", env={"KIT_PARENT": "runs/kit/kit_A_uq_zg_me2_n500000_t50_smoke_zng3_A7_seed43"}))
     # H5: V/B (A5c) fine-tuned from the A1 catalog smoke's model (the whole cell, the sign head), ~50 steps, every stage
     R.append(h5_run("smoke_h5_a5c", CAT_DIR + "a1_r2_smoke", 1000, "ft", VOB, smoke=True))
     for r in R:
