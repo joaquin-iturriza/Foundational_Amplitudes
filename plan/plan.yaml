@@ -63989,6 +63989,95 @@ entries:
       plan, site decisions (D145, D102, D639). Found no e+e- -> Z Z one-loop entry; results.tex l.14868''s ee->ZZ one-loop
       is catalog_v2, unused under D106. Note for the owner: regenerating can redraw momenta, unlike a label_events relabel.
       Earlier ee_dd_ew_nlo results (Sudakov star, tp3 ladder) stay tied to the quarantined pools, so record that path.'
+  - at: '2026-11-30T02:18:53+00:00'
+    question: 'Steps 3 and 2 (D628, D639; the meeting''s 2a and 2b): does pretraining on the electroweak one loops with a
+      vertex on each side (e+e- -> d d~ at 500-1000 GeV, e+e- -> Z Z at 192-1000 GeV), alone or with the 2->2 trees, lower
+      the data the one-loop u u~ -> d d~ (QCD virtual, the box; 25-1000 GeV) needs, against training from scratch and against
+      the trees alone, read in the median of |log(|M|^2_pred/|M|^2_true)| with delta plots, kinematic distributions and per-region
+      errors (D613/D614/D636), at D_train = 10^2, 10^2.5, 10^3, 10^3.5, 10^4, HPs searched around the ladder''s fine-tune
+      working point, 3 seeds (D633)? And (2a, the corrected Fig. 23): the 2->2 tree pretraining fine-tuned to one loop on
+      e+e- -> d d~ and u u~ -> d d~ against scratch on the same grid.'
+    prior: 'sec:ladder (results.tex 15588-16330): rung-grid fine-tunes from every rung, 5-trial searches, gain over scratch
+      2.1-3.4 (MSE); one-loop probes ee_bb_nlo gain 4.5/6.9 from rungs 4/9 (ladder_prelim); ''the fine-tune wants a fixed
+      lr, not a scaled one'' (84 cells, best lr*lr_scale median 2.3e-3, no trend in D while B = D/2 moved 50-5000; window
+      [1e-3,1e-2]); fte landscape: best lr 1-2.5e-3 (median 1.9e-3 at D = 10^3.5, 10^4, 23% of bests near the 1e-3 floor).
+      Rung 6 = every 2->2 tree of the ladder (14 processes, u u~ -> d d~ tree and e+e- -> Z Z tree in, e+e- -> d d~ tree out),
+      best trial hp73 (lr 1.84e-3, lambda 1.4e-10, warm-up 0.084, EMA off), checkpoint on lxplus (runs/tp3_ladder_r6/trial_0073,
+      copied to CC). Rung 9 has u u~ -> d d~ at one loop in pretraining, so it is no parent here. D25: pretrainings at hp73,
+      scratch cells 8-trial searches; D633 then asks HPOs around existing working points and several seeds; D649: a small-data
+      fine-tune searches the batch as one more HP. analysis/transfer/relmeasure_cells.json (transfer_relmeasure, D627): ee_dd_nlo
+      fine-tune against scratch in median |Delta|: gains 1.5-5.3 at the 7 D, 6 of 7 beyond the seed/search band 1.27-2.38.
+      This entry''s step 1 (FA-ccin2p3-29a954c0): V/B shape: target std ln|c0| 1.35, 32% of V negative; ee_dd_ew std ln|V/B|
+      0.91, ee_ZZ_ew 0.45; step 3 (FA-ccin2p3-e6b1a0f4): both EW pools reproduce under today''s build, Born sidecars. sec:kit-fairnlo:
+      catalog pretraining with other one loops fine-tuned to e+e- -> t t~ one loop beats scratch at threshold, not at high
+      energy. ft_edge (open): the catalog pretraining''s edge shrinks in fine-tuning. No prior run pretrains on ee_ZZ_ew_nlo
+      or fine-tunes to uubar_ddbar_nlo (searched results.tex for uubar_ddbar_nlo, ee_ZZ_ew, ltu_, the plan, sweep/ configs).'
+    measure: '(A) Pretraining, 3 GPU runs, scripts/job_rerun_trial.sh on rung 6''s hp73 config (runs/tp3_ladder_r6/trial_0073/config.yaml:
+      MSE, AdamW, cosine, 64000 steps, batch 16384, seed 42, factors off), each with data.internal_mass_pdgs=[23,6,25,24]
+      (D506; init_data refuses off-shellness without 24): tree (rung 6 recipe, -> trial_0073_rerun_ltu_tree), tree + EW one
+      loop (recipes/ltu_pretrain_tree_ewloop.yaml = rung 6 + ee_dd_ew_nlo + ee_ZZ_ew_nlo, -> _ltu_tree_ewloop), EW one loop
+      only (recipes/loop_transfer_uudd_ew_pools.yaml, -> _ltu_ewloop); each ends with tools/eval_delta.py. (B) 30 single-fidelity
+      DyHPO searches of 8 trials (3 start-up, 3, 2) @2a49f0126, sweep/sweep_config_ltu_*.yaml from sweep/gen_transfer_pilot.py
+      --bw-off --batch-search --n-trials 8: scratch (ltu_scratch_bs_) on uubar_ddbar_nlo and ee_dd_nlo; fine-tunes (--eff-lr
+      6.3e-4,5.7e-3, lr_scale = layer_decay = 1, target_stats own) from tree (ltu_ft_tree_, both targets), tree + EW (ltu_ft_tree_ewloop_,
+      uubar_ddbar_nlo), EW (ltu_ft_ewloop_, uubar_ddbar_nlo); D = prefixes 10^2..10^4 of the 5e4 train pool (k = 4..8), val/test
+      the fixed 5e3 splits; batch searched over {B, B/4, B/16, B/64} >= 8 with B = min(16384, D/2) (k4 {12,50}, k5 {9,39,158},
+      k6 {31,125,500}, k7 {24,98,395,1581}, k8 {78,312,1250,5000}); scratch lr one decade around the lr*(t,D) surface (the
+      study''s scratch protocol); other HPs COMMON_SPACE (lambda 1e-10..1e-6, warm-up 0.05-0.2, eta_min, EMA). (C) Seeds:
+      each search''s best trial (lowest val_loss_no_reg at its best checkpoint) rerun at seed=43 and seed=44 (job_rerun_trial.sh
+      <best trial> <parent>|- _seed4x seed=4x), same D events (data.seed 42, nested prefixes). (D) Read (a committed reader,
+      analysis/loop_transfer_uudd/transfer_read.py, written while the runs train): per cell and seed, tools/eval_delta.py
+      on the test split at the best checkpoint: median |log(pred/true)| (headline), MSE(log|M|^2) beside it, |Delta| histograms,
+      true vs predicted kinematic distributions (sqrt s, cos theta) with ratio panels, median |log| per sqrt(s) quartile region;
+      L(D) per arm, the 3-seed median and range; data saving = D_scratch(L)/D_arm(L) from the log-log interpolated scratch
+      curve at each arm point.'
+    check: 'On existing data the measure moves with pretraining on a one-loop target: relmeasure_cells.json ee_dd_nlo fine-tune
+      vs scratch gains 1.5-5.3 in median |Delta| at 7 D, 6 of 7 outside the band 1.27-2.38 (seed and search spread from seed-twin
+      searches). The batch HP is live at small D: the Z+4g batch test (par:cbs_protocol) moved best MSE 1.94-6.5x between
+      batch 128 and 2048 at D = 1e4 (D/78 inside our 64x span). The EW pools take the loader: ee_dd_ew_nlo trained in the
+      sudakovew star arm (tp3_star_sudakovew); r6''s config sets no target_physics_orders, so no alpha_s sidecar is read (check_site_data''s
+      NOALPHAS lines for the EW pools are about runs that read one; their alpha_s power is 0); ee_ZZ_ew_nlo''s diagram sidecar
+      dumped on CC and lxplus 2026-11-30 (125 diagrams). Today''s resolved config of the generator diffed against r6 hp73''s
+      config.yaml (Hydra --cfg job): loss HETEROSC vs MSE (fixed: the generator now pins MSE, 2a49f0126), internal_mass_pdgs
+      +24 (set in all three parents alike), the rest new keys at neutral defaults or searched HPs.'
+    fixed: 'Model μP LLoCa 8 heads 8 blocks, no diagrams; inputs and target as the ladder (factors off, offshell_per_event
+      on, coupling scalars); MSE loss, AdamW, cosine anneal, geometric-mean validation, checkpoint at lowest val_loss_no_reg;
+      pretraining HPs hp73 and 64000 steps for all three parents (D25, the ladder''s cap), seed 42, one pretraining seed each;
+      horizons T_CELL (2816, 4576, 8000, 8000, 8000 steps for k = 4..8, the ladder''s calibrated rule, the user''s call 2026-09-30);
+      pools: uubar_ddbar_nlo 25-1000 and ee_dd_nlo 25-1000 (5e4/5e3/5e3, D102), EW pools of FA-ccin2p3-e6b1a0f4, the rung
+      6 trees. Time: pretraining 64000 x 0.45 s/step (bs 16384, V100, SEC_PER_STEP of gen_transfer_pilot; the rung trials
+      took 6.3 h on lxplus) = 8.0 h, target 8.5 h, limit 14 h, 3 GPU-runs = 25.5 GPU-h; search trials from the ladder''s one-loop
+      cells at the same horizons (finetune_hp.json, lxplus/CC medians 0.05/0.08/0.13/0.15/0.28 h for k = 4..8, at B = D/2;
+      smaller batches cost no more per step): 0.69 h per 5-D row per trial x 8 trials x 6 arm-target rows = 33 GPU-h, limit
+      per trial from the generator (T x 0.45 x 1.5 + 15 min); seeds 6 x 0.69 x 2 = 8.3 GPU-h; smoke 0.3; total ~67 GPU-h,
+      under 100, in work D628 names. Disk: 3 parents x ~40 MB + 30 searches x 8 x ~40 MB = ~10 GB at most, read against free
+      disk at submission. Smoke first (D395: new data in pretraining): job_rerun_trial.sh on CC with the tree + EW recipe,
+      50 steps, validation every 25, through eval_delta; then a 50-step fine-tune smoke from it (job_config_smoke.sh on ltu_ft_tree_ewloop_uubar_ddbar_nlo_d4
+      with that checkpoint); the scratch searches (no new data) go with the smoke.'
+    control: 'Scratch on the same D events, same horizons, same 8-trial search with the batch searched: the control for every
+      fine-tune arm; the tree parent is the matched control of the two EW-loop parents (same config, HPs, steps, seed, code,
+      only the recipe differs). The tree rerun against rung 6''s record (best val 8.5e-8 at hp73, lxplus) is a reproduction
+      read of the parent, not a control.'
+    seeds: 'Fine-tunes and scratch: 3 seeds per cell (42 in the search, 43 and 44 at the search''s best HPs), the same D events;
+      pretraining: one seed per parent (42), so the read''s spread is the fine-tune seed spread at a fixed parent, stated
+      as such.'
+    outcome: 'Per comparison (EW-loop arm vs tree, vs scratch; tree vs scratch on each target): a saving beyond seed spread
+      at a D when the arm''s 3-seed maximum of median |log| lies below the comparator''s 3-seed minimum; YES for the comparison
+      when that holds at 2 or more of the 5 D, with the data-saving factor at each D; NO when it holds at none (reported with
+      the step-1 V/B shape read: target std ln|c0| 1.35 against 0.45-0.91 on the EW pools); between: listed per D. (i) tree
+      + EW or EW beats tree on u u~ -> d d~: the cheap one loops transfer something the trees do not: the paper''s ''targeted
+      pretraining'' result (D628). (ii) tree beats scratch but the EW arms do not beat tree: trees transfer, the vertex loops
+      add nothing. (iii) nothing beats scratch: reported as such. 2a: tree vs scratch on both targets, the corrected Fig.
+      23''s data, handed to draft_rewrite as a figure proposal (D642: no draft figure redrawn, shown to Joaquin first). A
+      parent whose curve blows up is listed apart with where; a fine-tune cell whose best trial sits at the lr window''s edge
+      is re-searched beyond it before reading.'
+    sources: 'Arms D628, D639; 2a/2b the meeting notes 2026-11-27 (D622); measure D613/D614/D636; HPs around working points
+      and seeds D633; batch searched D649; pretraining hp73 and 8-trial scratch searches D25; horizons T_CELL the user''s
+      rule (2026-09-30, sec:ladder); fine-tune lr window: the ladder''s fte working point (median best 1.9e-3) +- half a decade
+      (HPO rule 2) and ''fixed lr, not scaled'' (sec:ladder); batch span 64x <- the Z+4g batch test (best at D/78, par:cbs_protocol);
+      seed bar <- the measured 3-seed spread itself (non-overlapping ranges), as relmeasure''s bands 1.27-2.38 show the size
+      to expect; 2-of-5 D <- one D could be a single outlier cell (relmeasure: one ''within'' cell of 7); 64000 steps <- the
+      ladder cap; GPU budget CLAUDE.md (<100 in named work); smoke D395.'
   step_waits:
     '2': critical_batch (D623 protocol), preproc_settle (target)
     '3': critical_batch (D623 protocol), preproc_settle (target)
