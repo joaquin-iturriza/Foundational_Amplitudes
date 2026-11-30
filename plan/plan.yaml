@@ -66806,8 +66806,7 @@ entries:
     '11': 'the next owner: owner a0697620a285a5a3b closed with the hand-off of 2026-11-30 ~15:05 UTC; step 11 is ready work
       (design revision, design review, sweep smoke, the two searches), to be started at once by the relaunched owner'
     '8': FA-ccin2p3-436130a6 FA-ccin2p3-e74b6199
-    '13': 'the next owner: owner afcbba9b931538539 closing near its context limit; step 13 is ready work (tools/kit_curves.py
-      fix, test on the 20 KIT fine-tunes, re-read)'
+    '13': '2026-12-01'
   handoff:
     state: '2026-11-30 ~16:40 CET. read.py @51bafab77: losses to a control failing the curve test no longer count (symmetric
       rule), A7 curve flags read; A7 still loses legs zero-shot to A0 affine-mapped (1.345 vs 0.438) and legs fine-tuned 1e3
