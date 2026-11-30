@@ -57577,6 +57577,8 @@ entries:
     '6': detached lxplus_copy5 (CC's fixed v4_bbx_wpwmz_nlo train/val, v4_ddx_awpwm_nlo train/val, v4_udx_wpwpwm_nlo test
       to lxplus; old ones in lxplus datasets/quarantine/zz_unshift_lxplus), then setup.sh --verify on lxplus, then the other
       11 no_sidecar lxplus pools from CC's rebuilt copies
+    '3': detached jz_sync (Jean Zay checkout to trunk), then the Jean Zay inventory CPU job (site run --job, tools/unshift_pools.py
+      inventory)
   step_why:
     3:
       feeds: which pools need a Born re-evaluation before they can be corrected
