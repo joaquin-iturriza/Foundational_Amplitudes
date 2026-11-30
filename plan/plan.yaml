@@ -57322,6 +57322,8 @@ entries:
       - 'a point has no plot yet: it goes in Open ends and its slide is added when its result comes'
   step_waits:
     '1': 2026-12-02 (check that each entry carries its answer, then close)
+    '2': new results relayed by the main session before the 2026-12-02 meeting (preproc_settle scores, ft_edge step 2, loop_transfer_uudd,
+      catalog_case, qn_embedding ablation, ladder_data_check)
 - id: ladder_data_check
   title: 'the one-loop e+e- -> d d~ and -> b b~ ladder pools: why their |M|^2 differ by orders of magnitude, and whether they
     share phase-space points'
