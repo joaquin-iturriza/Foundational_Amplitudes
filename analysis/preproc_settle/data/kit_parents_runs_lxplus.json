@@ -1,0 +1,48 @@
+{
+ "ee_uug_me2": {
+  "A0 n900000": [
+   "runs/kit/kit_A_ee_uug_me2_n900000_t1831_pre_A0_n900000_seed43"
+  ],
+  "A1 n900000": [
+   "runs/kit/kit_A_ee_uug_me2_n900000_t1831_pre_A1_n900000_seed43"
+  ],
+  "A2 n900000": [
+   "runs/kit/kit_A_ee_uug_me2_n900000_t1831_pre_A2_n900000_seed43"
+  ],
+  "A3 n900000": [
+   "runs/kit/kit_A_ee_uug_me2_n900000_t1831_pre_A3_n900000_seed43"
+  ],
+  "A4 n900000": [
+   "runs/kit/kit_A_ee_uug_me2_n900000_t1831_pre_A4_n900000_seed43"
+  ],
+  "L1 n900000": [
+   "runs/kit/kit_A_ee_uug_me2_n900000_t1831_pre_L1_n900000_seed43"
+  ],
+  "L3 n900000": [
+   "runs/kit/kit_A_ee_uug_me2_n900000_t1831_pre_L3_n900000_seed43"
+  ]
+ },
+ "ee_uugg_me2": {
+  "A0 n900000": [
+   "runs/kit/kit_A_ee_uugg_me2_n900000_t1831_pre_A0_n900000_seed43"
+  ],
+  "A1 n900000": [
+   "runs/kit/kit_A_ee_uugg_me2_n900000_t1831_pre_A1_n900000_seed43"
+  ],
+  "A2 n900000": [
+   "runs/kit/kit_A_ee_uugg_me2_n900000_t1831_pre_A2_n900000_seed43"
+  ],
+  "A3 n900000": [
+   "runs/kit/kit_A_ee_uugg_me2_n900000_t1831_pre_A3_n900000_seed43"
+  ],
+  "A4 n900000": [
+   "runs/kit/kit_A_ee_uugg_me2_n900000_t1831_pre_A4_n900000_seed43"
+  ],
+  "L1 n900000": [
+   "runs/kit/kit_A_ee_uugg_me2_n900000_t1831_pre_L1_n900000_seed43"
+  ],
+  "L3 n900000": [
+   "runs/kit/kit_A_ee_uugg_me2_n900000_t1831_pre_L3_n900000_seed43"
+  ]
+ }
+}

@@ -217,11 +217,11 @@ SPREAD_RUNS = {"ee_uug_me2": {**{f"d539u {a}": ["runs/" + r for r in v] for a, v
 SPREAD_OUT = os.path.join(DATA, "kit_zoom_spread.json")
 
 
-def collect(runs=None, out=OUT, marker="KITZOOM"):
+def collect(runs=None, out=OUT, marker="KITZOOM", site="ccin2p3"):
     from analysis.common.readers import site_python
     import shlex
     args = [shlex.quote(json.dumps(x)) for x in (runs or RUNS, FAMS, BULKV)] + [str(SQRTS_MAX)]
-    d = site_python(SITE, args, marker, timeout=3000)
+    d = site_python(SITE, args, marker, site=site, timeout=3000)
     json.dump(d, open(out, "w"))
     print(f"-> {out}")
 
@@ -559,6 +559,7 @@ def main():   # dup-ok: argparse collect/plot boilerplate, every kit tool has it
     c = sub.add_parser("collect")
     c.add_argument("--runs", help="a JSON file {process: {arm: [run dir, ...]}} in place of RUNS (e.g. preproc_settle's)")
     c.add_argument("--out", default=OUT)
+    c.add_argument("--site", default="ccin2p3", help="where the runs are (lxplus-trained runs read there)")
     sub.add_parser("stability")
     sub.add_parser("summary")
     sub.add_parser("spread")
@@ -566,7 +567,7 @@ def main():   # dup-ok: argparse collect/plot boilerplate, every kit tool has it
     a = ap.parse_args()
     if a.cmd == "collect":
         assert not a.runs or a.out != OUT, "collect --runs needs its own --out (kit_zoom.json is RUNS' read)"
-        return collect(json.load(open(a.runs)) if a.runs else None, a.out)
+        return collect(json.load(open(a.runs)) if a.runs else None, a.out, site=a.site)
     {"stability": stability, "summary": summary, "spread": spread}.get(a.cmd, lambda: plot(a.figs))()
 
 

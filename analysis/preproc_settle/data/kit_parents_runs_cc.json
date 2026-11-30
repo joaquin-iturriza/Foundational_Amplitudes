@@ -1,0 +1,90 @@
+{
+ "ee_uug_me2": {
+  "A0 n100000": [
+   "runs/kit_hpo_uug_plain/trial_1918"
+  ],
+  "A1 n100000": [
+   "runs/kit/kit_A_ee_uug_me2_n100000_t1831_hpo_emis_matched"
+  ],
+  "A3 n100000": [
+   "runs/kit/kit_A_ee_uug_me2_n100000_t1831_hpo_asym_cont"
+  ],
+  "A2 n100000": [
+   "runs/kit/kit_A_ee_uug_me2_n100000_t1831_pre_A2_n100000_seed43"
+  ],
+  "A4 n100000": [
+   "runs/kit/kit_A_ee_uug_me2_n100000_t1831_pre_A4_n100000_seed43"
+  ],
+  "L1 n100000": [
+   "runs/kit/kit_A_ee_uug_me2_n100000_t1831_pre_L1_n100000_seed43"
+  ],
+  "L3 n100000": [
+   "runs/kit/kit_A_ee_uug_me2_n100000_t1831_pre_L3_n100000_seed43"
+  ],
+  "A0 n10000": [
+   "runs/kit/kit_A_ee_uug_me2_n10000_t1831_pre_A0_n10000_seed43"
+  ],
+  "A1 n10000": [
+   "runs/kit/kit_A_ee_uug_me2_n10000_t1831_pre_A1_n10000_seed43"
+  ],
+  "A2 n10000": [
+   "runs/kit/kit_A_ee_uug_me2_n10000_t1831_pre_A2_n10000_seed43"
+  ],
+  "A3 n10000": [
+   "runs/kit/kit_A_ee_uug_me2_n10000_t1831_pre_A3_n10000_seed43"
+  ],
+  "A4 n10000": [
+   "runs/kit/kit_A_ee_uug_me2_n10000_t1831_pre_A4_n10000_seed43"
+  ],
+  "L1 n10000": [
+   "runs/kit/kit_A_ee_uug_me2_n10000_t1831_pre_L1_n10000_seed43"
+  ],
+  "L3 n10000": [
+   "runs/kit/kit_A_ee_uug_me2_n10000_t1831_pre_L3_n10000_seed43"
+  ]
+ },
+ "ee_uugg_me2": {
+  "A0 n100000": [
+   "runs/kit_hpo_uugg_plain/trial_0798"
+  ],
+  "A1 n100000": [
+   "runs/kit/kit_A_ee_uugg_me2_n100000_t1831_hpo_emis_matched"
+  ],
+  "A3 n100000": [
+   "runs/kit/kit_A_ee_uugg_me2_n100000_t1831_hpo_asym_cont"
+  ],
+  "A2 n100000": [
+   "runs/kit/kit_A_ee_uugg_me2_n100000_t1831_pre_A2_n100000_seed43"
+  ],
+  "A4 n100000": [
+   "runs/kit/kit_A_ee_uugg_me2_n100000_t1831_pre_A4_n100000_seed43"
+  ],
+  "L1 n100000": [
+   "runs/kit/kit_A_ee_uugg_me2_n100000_t1831_pre_L1_n100000_seed43"
+  ],
+  "L3 n100000": [
+   "runs/kit/kit_A_ee_uugg_me2_n100000_t1831_pre_L3_n100000_seed43"
+  ],
+  "A0 n10000": [
+   "runs/kit/kit_A_ee_uugg_me2_n10000_t1831_pre_A0_n10000_seed43"
+  ],
+  "A1 n10000": [
+   "runs/kit/kit_A_ee_uugg_me2_n10000_t1831_pre_A1_n10000_seed43"
+  ],
+  "A2 n10000": [
+   "runs/kit/kit_A_ee_uugg_me2_n10000_t1831_pre_A2_n10000_seed43"
+  ],
+  "A3 n10000": [
+   "runs/kit/kit_A_ee_uugg_me2_n10000_t1831_pre_A3_n10000_seed43"
+  ],
+  "A4 n10000": [
+   "runs/kit/kit_A_ee_uugg_me2_n10000_t1831_pre_A4_n10000_seed43"
+  ],
+  "L1 n10000": [
+   "runs/kit/kit_A_ee_uugg_me2_n10000_t1831_pre_L1_n10000_seed43"
+  ],
+  "L3 n10000": [
+   "runs/kit/kit_A_ee_uugg_me2_n10000_t1831_pre_L3_n10000_seed43"
+  ]
+ }
+}
