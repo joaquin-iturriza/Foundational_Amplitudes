@@ -71944,7 +71944,7 @@ entries:
     agent: ac32c89bf1ae6e00c
     state: stopped
     since: '2026-11-30T22:31:12+00:00'
-    state_at: '2026-11-30T23:11:21+00:00'
+    state_at: '2026-11-30T23:13:23.986000+00:00'
     context: 262058
     context_at: '2026-11-30T23:23:26+00:00'
   designs:
