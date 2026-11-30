@@ -64354,7 +64354,9 @@ entries:
   notes_ref: null
   match: qnemb_*
   evidence:
-    runs: []
+    runs:
+    - FA-ccin2p3-1805e04b
+    - FA-ccin2p3-65103811
     commit: 42df392c7
     paths:
     - analysis/qn_embedding/encoding_audit.py
