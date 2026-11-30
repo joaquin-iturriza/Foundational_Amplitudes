@@ -54,12 +54,15 @@ def main():
                     check[f"{a} n{n}"] = {"first": f, "last": l, "ratio": max(f, l) / min(f, l), "within": max(f, l) / min(f, l) <= BAR}
         lad = {a: [core(first, p, f"{a} n{n}") for n in NS[:2]] + [core(top, p, f"{a} n{NS[2]}")] for a in ARMS_RUN}
         ref = lad["A0"][1]
-        out["processes"][p] = {"check": check, "ladder": lad, "A0_1e5": ref,
+        fails = any(not c["within"] for c in check.values())
+        out["processes"][p] = {"check": check, "fails_check": fails, "ladder": lad, "A0_1e5": ref,
                                "reach_A0_1e5": {a: reach(NS, y, ref) for a, y in lad.items()}}
         for a, y in lad.items():
             c, m = STY[a]
             pts = [(n, v) for n, v in zip(NS, y) if v is not None]
-            ax.plot(*zip(*pts), color=c, marker=m, label=ARMS[a])
+            ax.plot(*zip(*pts), color=c, marker=m, label=ARMS[a], **({"mfc": "none"} if fails else {}))
+        if fails:
+            ax.plot([], [], color="0.3", marker="o", mfc="none", ls="", label="fails first/last check")
         ax.axhline(ref, color="0.5", ls=":", label=r"no preprocessing at $D_{\rm train}=10^5$")
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlabel(r"$D_{\rm train}$")
