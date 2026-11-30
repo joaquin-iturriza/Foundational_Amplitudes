@@ -67138,6 +67138,28 @@ entries:
       91%, 65%, 13%, 99%, 29%, 99.5% of events; remainder half-width where positive 1.04, 1.20, 2.92, 1.80, 1.32, 1.39, 0.68
       vs R as in eq. 3 0.86, 0.77, 1.25, 1.62, 2.57, 1.16, 0.28. (C) Step 17 statistics check: target_stats.py @d627f5114
       (repo review PASS after 2 FIX rounds), 40 one-CPU CC parts submitted via detach tstat_collect.'
+  - at: '2026-11-30T23:46:01+00:00'
+    text: '2026-12-01 ~02:00. (1) Step 10 done (789d5531a, e2094dd2a): R as in eq. 3 (A2) catalogue follow-ups read. KIT fine-tuned
+      from the A2 catalogue parent (curve test pass, sep 0.19/0.13), median |ln ratio| A2 vs no preprocessing (A0) / eikonal
+      and couplings removed (A1): u ubar g bulk core 0.00153 vs 0.00277/0.0104, deepest collinear 0.0078 vs 6.57/4.61, deepest
+      soft 0.047 vs 20.2/10.3; u ubar g g bulk core 0.00351 vs 0.00933/0.0304, gg collinear 0.045 vs 5.36/6.25, qg collinear
+      0.039 vs 7.16/3.21, soft 0.050 vs 21.3/13.5: phase space fine-tuned WON vs both (5 wins of 5), bulk core WON vs both.
+      H5 one loop (median over 28 classes): fine-tuned D_ft 1e3 0.174 vs 0.290/0.249, 1e4 0.0286 vs 0.0476/0.0485 (WON vs
+      both); from scratch 0.675/0.0382 (WON vs both). Catalogue zero-shot: H2 0.457 vs 0.735/0.422, H2.5 1.64 vs 11.1/0.665,
+      H5 0.539 vs 1.04/0.689: legs zero-shot WON vs A0, loses to A1 (2 losses 2 level); loops zero-shot 1 win vs both. Pretraining
+      (catalogue parent on its training classes) 0.120, the lowest of all targets (A7 0.129, A0 0.186). No other arm''s verdict
+      changed (read.json diffed). Figures verdict_kit_finetuned_uug/uugg, verdict_legs_zeroshot, verdict_loops_catalogue,
+      verdict_loops_zeroshot, effect_pretraining/finetune/gain, colourless_read redrawn; captions scratchpad capa2_*.txt check_caption
+      OK. (2) Step 18 (a) done, merged f9329fc80 (repo review PASS): upstream heidelberg-hepml/lgatr cloned with every branch,
+      tag and PR: main 86d3fb8 (2026-10-08) has slim_layers identical to v2.0.0 (installed everywhere), slim.py only drops
+      the compile option; slim-pseudo branch keeps LGATrSlim and adds a separate pseudoscalar net LGATrSlimPseudo (top CP
+      paper); lightcone-coordinates / PR 22 (unmerged) add an off-by-default lightcone option and fp16 saturation. Our port
+      reproduced lgatr 1.4.4''s net (tab:arch); now model.net.layout 2.0 = upstream''s current net (sigmoid vector gate, norm
+      gains, unbiased qkv, zero bias init, frozen dead tail), default of config/model/lgatr_slim.yaml; code default and zng_slim_base
+      / tab:arch sweeps pinned 1.4.4; fine-tunes refuse a parent of the other layout. Tests: outputs equal upstream within
+      1e-10 (float64), muP coord check slopes 1.4.4 +0.073, 2.0 -0.083. (3) Step 18 (b): design recorded (LLoCa vs slim 2.0,
+      per n=1..4, HETEROSC and MSE, Suprio''s data/target/batch/2e5 steps, MuonAdamW+WSD, one 8-trial DyHPO search per model
+      on Z+4g); estimate ~260 GPU-h (> 100): goes to Joaquin; design reviewer running.'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
