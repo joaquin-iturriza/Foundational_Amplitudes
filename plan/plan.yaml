@@ -58841,11 +58841,12 @@ entries:
     - FA-ccin2p3-7dddf5a9
     - FA-ccin2p3-c472cb16
     - FA-ccin2p3-f48e7f41
-    commit: f77d8921c
+    commit: ed6081149
     paths:
     - analysis/preproc_settle/colourless_read.py
     - analysis/preproc_settle/cost_model.py
     - analysis/preproc_settle/data/data_savings.json
+    - analysis/preproc_settle/data/debris_zzv4_preds_held.txt
     - analysis/preproc_settle/data/factor_variance_summary.json
     - analysis/preproc_settle/data/kit_curves_pre_1e6.json
     - analysis/preproc_settle/data/kit_curves_pre_lxplus.json
