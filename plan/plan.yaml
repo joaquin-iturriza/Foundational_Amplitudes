@@ -65027,6 +65027,115 @@ entries:
       target reads kept at D>=1000. Thresholds each sourced. Searched results.tex for ft_edge, relmeasure, head start, keep/lost
       edge, median with fine-tune, null parent, warm start; plan show ft_edge designs and fixes; site decisions D627 D631
       D636: prior complete (null-parent 2x2 assigned to step 2, transfer grid via transfer_relmeasure).'
+  - at: '2026-11-30T02:00:33+00:00'
+    question: 'Step 2 (D631: ''investigate the training trajectory, what the weights do across the training, really really
+      look into anything and everything you can think of''). Step 1 read the edge lost in median |ln(|M|^2_pred/|M|^2_true)|
+      at D_train >= 1000 on e+e- -> t t~ one loop (4 of 4 cells, fine-tuned/scratch geometric mean 4.6x) and b b~ -> Z Z tree
+      (2 of 3 lost, 2.1x). At D_train = 3162 on both targets: (1) which of the three things a fine-tune changes against scratch
+      loses the edge: the fine-tune path (the parent''s tokenizer, off-shellness statistics, head map, target statistics and
+      buffers), the parent''s weights, or the fine-tune''s hyperparameters; (2) along the run, when is the edge lost and what
+      goes with it: the weights leaving the parent (distance and update size per layer group), the trunk''s features changing
+      (linear CKA per block against the parent), a head refit on the frozen trunk, memorisation (train against validation),
+      the loss landscape between the start and the end (validation along the straight line), and the learning rate, warmup
+      and optimizer state at the restart?'
+    prior: 'Searched docs/results.tex (fine-tune, head start, restart, warm start, null parent, linear read-out, CKA, interpolation,
+      memorise, lr window, batch), plan show ft_edge / pretrain_data_saving / finetune_mechanism / critical_batch, site decisions
+      D414 D423 D426 D539 D560 D623 D631 D649. (1) Null-parent 2x2 (pretrain_data_saving finding 2026-11-12T09:58, analysis/data_saving/data/nullparent_readout.json
+      @10a63eea, 16 runs runs/dsave_diag_hmap_ft_*; val mu-MSE in ln units, scratch''s best HPs through the fine-tune configs,
+      layer_decay 1, seed 42): t t~ one loop D=3162 parent weights 1.44e-7 = 8.9x scratch 1.62e-8, fresh init through the
+      fine-tune path (shrink_perturb [0,1]) 3.39e-8 = 2.1x; over D=316-1e4 parent/scratch 30x, fresh/scratch 22x, parent/fresh
+      0.87: branch ''B PATH'' (the path, not the weights); t t~ tree: parent at scratch''s HPs trains like scratch (0.86x
+      at 3162). Not run on b b~ -> Z Z; MSE only, one seed, no checkpoints. (2) Template test (finding 2026-11-12T11:14, s4_readout.py
+      @906a70a6): a fine-tune search at layer_decay 1, lr_scale [1/3,3] brings t t~ one loop D=3162 from 5.35e-7 to 7.38e-8,
+      still 4.6x scratch; Joaquin 2026-11-12 ''the tree runs are not fixed at all'': curves judged by ratios only. (3) ft_hpo_diag
+      (2026-11-12T09:48): t t~ one-loop fine-tunes fit their training events 3.6-57x worse than scratch (a stall in train
+      and val), tree fine-tunes memorise (val/train 30-456 vs 2-48); no template HP moves the floor; hp_ranges_readout: only
+      lr moves the train/val separation. (4) Suspects batch (2026-11-12T08:53): lr x1/3, x1/10, WSD, AdamW, mu-only MSE at
+      fixed HPs fix nothing. (5) par:ftm_restart_test (b b~ -> Z Z, D=100-3162): no restart variant (optimizer state, snapshot
+      before the sigma stage or cooldown, no warmup) keeps the head start; step 1 re-read: all six restarts within the spread
+      at 316 and 3162. (6) step 6 warmup test: the lead on b b~ -> Z Z goes at ~15% of the run whatever the warmup (0.06-0.6).
+      (7) This entry''s step 1 (above). Not done before: any per-checkpoint read of weights, features, a refit head or the
+      landscape; the null-parent arms on b b~ -> Z Z; three seeds; the relative measure along the run. This design adds those,
+      with the four-arm decomposition (path, weights, HPs) on both targets.'
+    measure: 'Per run: (i) at its best checkpoint (lowest val_loss_no_reg, sigma stage as trained, D276) median |ln(pred/true)|
+      on the run''s test events, all and per region (step 1''s four: 10% largest true |M|^2, 50% smallest, of the others the
+      10% smallest y_min = min over every leg pair of |s_ij|/s_hat, the rest), MSE(ln|M|^2) beside it. (ii) Along the run,
+      at step 0 (the initial model, rebuilt by the reader through the run''s own init: parent + head map, shrink_perturb,
+      or muP init) and 24 checkpoints log-spaced over steps 1..8500 (training.save_model_at_steps): median |ln| on 5000 val
+      events, all and per region, and on the 3162 training events (memorisation: val/train); per parameter group (embedding,
+      each block''s attention, each block''s MLP, the head) ||theta_k - theta_0||/||theta_0|| and ||theta_k - theta_{k-1}||/||theta_{k-1}||
+      on the live weights (checkpoint ''model_live''; ''model'' = EMA when ema is on, D63, used for every error); linear CKA
+      of each block''s mean-pooled output against the parent''s on 2000 val events; the val median |ln| of a ridge head refit
+      on the frozen trunk (tools/linear_readout.py''s ridge_loo on the D training events, penalty by leave-one-out); the optimizer
+      state norms per group (MuonAdamW: Muon momentum buffer for the hidden matrices, AdamW exp_avg and exp_avg_sq for the
+      rest). (iii) Once per run, val median |ln| along theta(alpha) = (1-alpha) theta_0 + alpha theta_best, 21 alphas in [0,1].
+      Reader: new analysis/ft_edge/trajectory.py, run inside the same job after the sigma stage (GPU: xformers), writing <run>/trajectory.json.'
+    check: 'The measure moves with the tested changes on existing data: the null-parent 2x2 moves best val MSE 2.1x (path)
+      and 4.2x (weights) on t t~ one loop D=3162 and the template test 7x (HPs); step 1''s re-read moves fine-tuned/scratch
+      median |ln| from 0.07 to 29 across the stage-2 cells, differently from MSE (opposite directions on 17 of 48 pairs),
+      so the median sees what the arms change. Along the run: restart_test_rows.json (b b~ -> Z Z, val every 99 steps) puts
+      the fine-tune''s first validations 10-100x below scratch''s and the loss of the lead at 12-22% of the run, so 24 log-spaced
+      checkpoints (8 below step 1000) resolve the crossing. Reproduction: the seed-42 F and S runs repeat the stage-2 cells;
+      their best val MSE must be within 1.2x of the recorded (REBUILD_TOL), else the batch is stopped and the difference found.'
+    fixed: 'Per target: the recipe (catalog_v4_datasaving_bbx_zz / catalog_v4_datasaving_ee_ttbar_nlo), D_train 3162 (data.train_subsample),
+      the val and test events, 8500 steps, batch 16384 (so every step is the full 3162 events, as in the cells), MuonAdamW
+      with cosine, the loss (HETEROSC, mu selected on mu_mse, sigma stage), the model (muP LLoCa of the parent), the parents
+      (b b~ -> Z Z: dsave_parent_heldoutbbzz, held out; t t~ one loop: dsave_parent_treesin_r4, tree levels in pretraining).
+      Every run is built from one best trial''s own config.yaml (Hydra) on CC: F from runs/dsave_s2_ft_bbx_zz_d7_t8500/trial_1678
+      and runs/dsave_s2_ft_ee_ttbar_nlo_d7_t8500/trial_0120, S from runs/dsave_s2_scr_bbx_zz_d7_t8500/trial_1937 and runs/dsave_s2_scr_ee_ttbar_nlo_d7_t8500/trial_0358.
+      Keys changed, each with its reason (the generator prints every key differing from the source config.yaml and refuses
+      any other): seed (43, 44: the seeds), training.save_model_at_steps (the checkpoints), training.result_path/run_name/run_dir
+      (paths), warm_start_idx null (a fresh run, not a resume). F@S and N@S on F''s config: training.lr <- S''s training.lr
+      (F''s config fixes 0.007817 and searched lr_scale), fine_tune.lr_scale 1, fine_tune.layer_decay 1, training.muon_weight_decay,
+      training.regularization_lambda, training.cosanneal_warmup_frac, training.cosanneal_eta_min, training.ema, training.ema_decay
+      <- S''s values; N@S also fine_tune.shrink_perturb [0,1]. S@F on S''s config: training.lr <- 0.007817 x F''s lr_scale,
+      training.muon_weight_decay, regularization_lambda, cosanneal_warmup_frac, cosanneal_eta_min, ema, ema_decay <- F''s
+      values; F''s layer_decay (1.0 on b b~ -> Z Z, 0.862 on t t~ one loop) has no scratch path and is not carried (stated
+      with the result). Values (trial_overfit.json): F b b~ ZZ lr_scale 2.64, layer_decay 1, muon_wd 1.42e-3, warmup 0.106,
+      reg 1.04e-10, ema on; S b b~ ZZ lr 5.68e-3, muon_wd 1.73e-2, warmup 0.147, reg 1.17e-8, ema off; F t t~ V lr_scale 0.164,
+      layer_decay 0.862, muon_wd 1.07e-3, warmup 0.181, reg 5.41e-10, ema on; S t t~ V lr 1.12e-2, muon_wd 3.44e-2, warmup
+      0.096, reg 2.09e-9, ema on; eta_min and ema_decay read from each config.yaml by the generator.'
+    control: 'Per target five arms, each 3 seeds: S = scratch at its search best (the reference); F = fine-tune at its search
+      best; N@S = the fine-tune path with a fresh muP init (fine_tune.shrink_perturb [0,1]) at S''s HPs; F@S = the fine-tune
+      path from the parent''s weights at S''s HPs; S@F = scratch at F''s HPs. Each pair isolates one change: N@S against S
+      the fine-tune path alone (same HPs, both fresh inits); F@S against N@S the parent''s weights alone (same path, same
+      HPs); F against F@S the fine-tune''s HPs given the parent; S@F against S the fine-tune''s HPs given scratch''s init
+      (F against S@F: the init and path at F''s HPs). The trajectory curves of F are read against S''s at the same step and
+      against N@S''s (a fine-tune''s features compared with features grown from a fresh init through the same path).'
+    seeds: '42, 43, 44 per arm and target: 5 arms x 2 targets x 3 = 30 runs (seed 42 of F and S repeats the stage-2 cell,
+      the reproduction check).'
+    outcome: 'Best checkpoint, test median |ln|, per pair A/B = ratio of the arms'' geometric 3-seed means; differs when A/B
+      is beyond s = the larger of the two arms'' seed max/min (measured in this batch), within otherwise; per region the same.
+      Decomposition per target: N@S/S beyond s above 1 -> the path loses the edge (then the path''s parts are next: tokenizer,
+      off-shellness statistics, head map, target statistics, each one change, designed in that turn); F@S/N@S below 1/s ->
+      the weights help on the same path; F/F@S beyond s above 1 -> the fine-tune''s search picks HPs that lose it; every pair
+      is reported, a mixed set (e.g. path loses and weights help) is reported as the product of its parts, no pair is dropped.
+      Trajectory (F against S, 3-seed medians; k_x = the first checkpoint where F''s val median |ln| is above S''s 3-seed
+      maximum and stays above for the next two): (a) features overwritten: seen if at k_x the CKA against the parent of F''s
+      first half of blocks is inside N@S''s 3-seed range (as far from the parent as features grown from a fresh init); (b)
+      the trunk keeps it, the joint update loses it: seen if at k_x the refit head on F''s frozen trunk is below S''s 3-seed
+      minimum while F itself is above; (c) memorisation: seen if F''s val/train at k_x is above S''s 3-seed maximum and above
+      3 (the committed curve rule''s separation bound, 155d1ab8, Joaquin 2026-11-12 ''train and val loss go down together'');
+      (d) left the basin: seen if max over alpha of val median |ln| along theta(alpha) exceeds the larger end point by more
+      than F''s seed max/min; (e) the restart''s learning rate: seen if k_x falls inside F''s warmup (k_x <= warmup_frac x
+      8500) and F''s update size over the first two checkpoints is above S''s 3-seed maximum; (f) the optimizer state: Muon
+      momentum and AdamW second-moment norms of F against S at k_x, seen if beyond S''s 3-seed range. Each of (a)-(f) is reported
+      as seen or not seen with its curve, per target; none is dropped. Every number on the test split for the arm comparison
+      and on the 5000 val events for the trajectory (step 1 read test).'
+    sources: 's <- the measured 3-seed spread of each arm in this batch (Z+4g step 1 spreads 1.005-1.40x as the expected size);
+      REBUILD_TOL 1.2x <- transfer_relmeasure''s 108 re-scorings, as step 1; 24 checkpoints <- restart_test_rows.json crossing
+      at 12-22% of the run, 8 checkpoints below step 1000 to place it; 21 alphas <- resolution, display only; 2000 CKA events,
+      5000 val events <- linear_readout''s and step 1''s sizes (median standard error ~1-2%, below s); separation 3 <- the
+      committed curve rule (155d1ab8); first half of blocks <- the embedding-side features a pretraining is expected to transfer;
+      D_train 3162 <- the stage-2 grid point where both targets lose in step 1 and the null-parent 2x2 has t t~ one loop.
+      Cost: 0.29 GPU-h per training run (the stage-2 configs'' estimate, 17 min limit) plus <= 0.1 h for the reader (25 checkpoints
+      x 3 forwards of <= 5000 events + 21 alphas + one ridge fit), target 0.4 h per run, 30 runs = 12 GPU-h; D395 smoke first:
+      one N@S t t~ one-loop run, 60 steps, save_model_at_steps [1,5,20,60], through the sigma stage and the reader (0.1 GPU-h);
+      total ~12 GPU-h, under 30. Disk: each checkpoint holds EMA, live weights and optimizer state; size measured in the smoke;
+      checkpoints kept if 30 x 25 x size fits half of the chosen sites'' free disk, else the reader''s output kept and the
+      intermediate checkpoints deleted after reading (steps 1, best and final kept). Not in this design: the batch-size question
+      (D649 asks small-data fine-tunes to search the batch; D426 forbids searching batch with lr in pretrain_data_saving),
+      asked to Joaquin.'
   handoff:
     state: 'Step 1 done, design PASSED 2026-11-29: every cell re-read (dsave 96/96, restart 21/21, Z+4g 22/24) with regions
       on every target; the one-loop t t~ and b b~ Z Z pools (unshifted after training) matched by reread.py''s col/born,1,ln
