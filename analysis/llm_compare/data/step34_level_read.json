@@ -1,0 +1,203 @@
+{
+ "lvl_diag_new_bias2_median": 0.09605255553359979,
+ "llm_new_mse_median": 0.9401282758787859,
+ "llm_medabs_median": {
+  "interp": 0.1748932682486344,
+  "extrap": 0.620190215438391
+ },
+ "c_best": {
+  "interp": {
+   "mse_median": 0.0007076589078878803,
+   "bias2_median": 7.091640834570287e-07,
+   "shape_median": 0.0007060963774004341,
+   "pooled_bias2_share": 0.004955720354065871,
+   "medabs_median": 0.005036963615566492,
+   "below_llm_medabs": 96
+  },
+  "extrap": {
+   "mse_median": 0.9788619044096608,
+   "bias2_median": 0.3138204880172121,
+   "shape_median": 0.13529725841732862,
+   "pooled_bias2_share": 0.8692124424297256,
+   "medabs_median": 0.6585224866867065,
+   "below_llm_medabs": 29,
+   "medabs_family": {
+    "Multi-Higgs production (hh, hhh, Xhh)": {
+     "n": 15,
+     "ours": 1.086599349975586,
+     "llm": 1.9905423610017408
+    },
+    "Triple-W production (W+W+W-, W+W-W-)": {
+     "n": 4,
+     "ours": 1.0879856944084167,
+     "llm": 0.5961049270788681
+    },
+    "Triple-Z production (ZZZ)": {
+     "n": 5,
+     "ours": 1.01170015335083,
+     "llm": 0.3638259292694198
+    },
+    "Higgs + tau lepton processes": {
+     "n": 9,
+     "ours": 0.06959131360054016,
+     "llm": 0.39260339704580266
+    },
+    "gg -> tt~ + boson (ttX via gluon fusion)": {
+     "n": 4,
+     "ours": 0.7888931334018707,
+     "llm": 0.5600566909433782
+    },
+    "gg -> W + qq' (W production from gluon fusion)": {
+     "n": 6,
+     "ours": 0.2829054743051529,
+     "llm": 0.5555066601097092
+    }
+   },
+   "off_given_level_median": 0.8421650681015755,
+   "off_given_level_p90": 3.7247717491959453,
+   "below_llm": 26
+  },
+  "ggtbw": {
+   "dc_gg_tbxwm": {
+    "mse": 36.90827681316193,
+    "bias": -5.661988054818347,
+    "given_level_bias": -3.812864476707481
+   },
+   "dc_gg_btxwp": {
+    "mse": 35.45372718372055,
+    "bias": -5.541985703707892,
+    "given_level_bias": -3.805971640542551
+   }
+  }
+ },
+ "c_level_rk_p": {
+  "interp": {
+   "mse_median": 0.009640321049257442,
+   "bias2_median": 0.006235757858418241,
+   "shape_median": 0.001141043741126483,
+   "pooled_bias2_share": 0.7471296599377085,
+   "medabs_median": 0.07478628321423353,
+   "below_llm_medabs": 82
+  },
+  "extrap": {
+   "mse_median": 0.965574076312419,
+   "bias2_median": 0.6581149284665919,
+   "shape_median": 0.15581253434352638,
+   "pooled_bias2_share": 0.8310048907462247,
+   "medabs_median": 0.841539242241522,
+   "below_llm_medabs": 26,
+   "medabs_family": {
+    "Multi-Higgs production (hh, hhh, Xhh)": {
+     "n": 15,
+     "ours": 0.841539242241522,
+     "llm": 1.9905423610017408
+    },
+    "Triple-W production (W+W+W-, W+W-W-)": {
+     "n": 4,
+     "ours": 1.37180902482595,
+     "llm": 0.5961049270788681
+    },
+    "Triple-Z production (ZZZ)": {
+     "n": 5,
+     "ours": 0.17675000000000107,
+     "llm": 0.3638259292694198
+    },
+    "Higgs + tau lepton processes": {
+     "n": 9,
+     "ours": 0.1777170917141433,
+     "llm": 0.39260339704580266
+    },
+    "gg -> tt~ + boson (ttX via gluon fusion)": {
+     "n": 4,
+     "ours": 0.9528280370841715,
+     "llm": 0.5600566909433782
+    },
+    "gg -> W + qq' (W production from gluon fusion)": {
+     "n": 6,
+     "ours": 1.8783535057120622,
+     "llm": 0.5555066601097092
+    }
+   },
+   "off_given_level_median": 0.5074475668608932,
+   "off_given_level_p90": 1.2634246710675816,
+   "below_llm": 22
+  },
+  "ggtbw": {
+   "dc_gg_tbxwm": {
+    "mse": 18.19094575943981,
+    "bias": -3.8442744452514614,
+    "given_level_bias": -3.812864476707481
+   },
+   "dc_gg_btxwp": {
+    "mse": 18.103986396119662,
+    "bias": -3.8461767018292026,
+    "given_level_bias": -3.805971640542551
+   }
+  }
+ },
+ "c_level_retrain_rk_p": {
+  "interp": {
+   "mse_median": 0.012029291491875658,
+   "bias2_median": 0.0072317691662343465,
+   "shape_median": 0.0011863984610264548,
+   "pooled_bias2_share": 0.6891962441388121,
+   "medabs_median": 0.0849464936016851,
+   "below_llm_medabs": 82
+  },
+  "extrap": {
+   "mse_median": 0.6974480000942058,
+   "bias2_median": 0.4306536993615138,
+   "shape_median": 0.14788556006233144,
+   "pooled_bias2_share": 0.8353569876620264,
+   "medabs_median": 0.6873981007974646,
+   "below_llm_medabs": 26,
+   "medabs_family": {
+    "Multi-Higgs production (hh, hhh, Xhh)": {
+     "n": 15,
+     "ours": 0.6873981007974646,
+     "llm": 1.9905423610017408
+    },
+    "Triple-W production (W+W+W-, W+W-W-)": {
+     "n": 4,
+     "ours": 1.421273153025083,
+     "llm": 0.5961049270788681
+    },
+    "Triple-Z production (ZZZ)": {
+     "n": 5,
+     "ours": 0.17359999999999953,
+     "llm": 0.3638259292694198
+    },
+    "Higgs + tau lepton processes": {
+     "n": 9,
+     "ours": 0.1786278421498908,
+     "llm": 0.39260339704580266
+    },
+    "gg -> tt~ + boson (ttX via gluon fusion)": {
+     "n": 4,
+     "ours": 0.9719831117360492,
+     "llm": 0.5600566909433782
+    },
+    "gg -> W + qq' (W production from gluon fusion)": {
+     "n": 6,
+     "ours": 1.8902910057120623,
+     "llm": 0.5555066601097092
+    }
+   },
+   "off_given_level_median": 0.5252771425913406,
+   "off_given_level_p90": 1.1536863198267486,
+   "below_llm": 24
+  },
+  "ggtbw": {
+   "dc_gg_tbxwm": {
+    "mse": 18.496427285232365,
+    "bias": -3.8598088212514607,
+    "given_level_bias": -3.812864476707481
+   },
+   "dc_gg_btxwp": {
+    "mse": 18.377664715735502,
+    "bias": -3.8531542478292025,
+    "given_level_bias": -3.805971640542551
+   }
+  }
+ }
+}
