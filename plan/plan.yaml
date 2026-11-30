@@ -66793,6 +66793,7 @@ entries:
       FA-ccin2p3-5a46e37d FA-ccin2p3-1800d974 FA-ccin2p3-90ca41b4 FA-ccin2p3-9d20d167 FA-ccin2p3-8120460c FA-ccin2p3-dd5a26a0
       FA-ccin2p3-3d86af1a FA-ccin2p3-c593ad6c FA-ccin2p3-bd361784
     '3': drive.py sweeps ftedge_s3_{ft,scr}_{bbx_zz,ee_ttbar_nlo} (detach ftedge_s3)
+    '5': detach ftedge_s2srch (CC CPU reread of the 14 stage-2 search trials)
   targets:
   - batch: step2_smoke
     wall_h: 0.25
