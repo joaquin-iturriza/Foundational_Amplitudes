@@ -1,0 +1,104 @@
+[
+ {
+  "target": "ee_ttbar_nlo",
+  "arm": "NatS",
+  "seed": 43,
+  "sweep": "ftedge_s2_ft_ee_ttbar_nlo",
+  "hp": {
+   "training.muon_weight_decay": 0.03435994645870153,
+   "training.regularization_lambda": 2.0916589554784696e-09,
+   "training.cosanneal_warmup_frac": 0.09627581140957774,
+   "training.cosanneal_eta_min": 8.039100499398452e-10,
+   "ema": "true",
+   "training.ema_decay": 0.9232278547659516,
+   "fine_tune.lr_scale": 1.437329502045083,
+   "fine_tune.layer_decay": 1.0,
+   "fine_tune.shrink_perturb": "[0.0,1.0]"
+  },
+  "idx": 9499,
+  "t_steps": 60,
+  "ckpt": [
+   1,
+   5,
+   20,
+   60
+  ],
+  "also": [
+   "runs/dsave_s2_ft_bbx_zz_d7_t8500/trial_1678",
+   "runs/dsave_s2_ft_ee_ttbar_nlo_d7_t8500/trial_0120"
+  ],
+  "limit": "00:20:00",
+  "source": "runs/dsave_s2_ft_ee_ttbar_nlo_d7_t8500/trial_0120",
+  "run_dir": "runs/ftedge_s2_ft_ee_ttbar_nlo/trial_9499",
+  "rid": null,
+  "err": "ed changes; commit first or pass --allow-dirty\n  M analysis/critical_batch/data/pilot_read.json\n   M analysis/extrap_explain/data/copy_test.json\n   M docs/results.tex\n  ?? analysis/critical_batch/figs/pilot_pre.layout.json\n  ?? analysis/critical_batch/figs/pilot_pre3.layout.json\n  ?? analysis/critical_batch/figs/pilot_zng.layout.json\n  ?? analysis/extrap_explain/figs/\n  ?? analysis/transfer/figs/\n"
+ },
+ {
+  "target": "ee_ttbar_nlo",
+  "arm": "NatS",
+  "seed": 43,
+  "sweep": "ftedge_s2_ft_ee_ttbar_nlo",
+  "hp": {
+   "training.muon_weight_decay": 0.03435994645870153,
+   "training.regularization_lambda": 2.0916589554784696e-09,
+   "training.cosanneal_warmup_frac": 0.09627581140957774,
+   "training.cosanneal_eta_min": 8.039100499398452e-10,
+   "ema": "true",
+   "training.ema_decay": 0.9232278547659516,
+   "fine_tune.lr_scale": 1.437329502045083,
+   "fine_tune.layer_decay": 1.0,
+   "fine_tune.shrink_perturb": "[0.0,1.0]"
+  },
+  "idx": 9499,
+  "t_steps": 60,
+  "ckpt": [
+   1,
+   5,
+   20,
+   60
+  ],
+  "also": [
+   "runs/dsave_s2_ft_bbx_zz_d7_t8500/trial_1678",
+   "runs/dsave_s2_ft_ee_ttbar_nlo_d7_t8500/trial_0120"
+  ],
+  "limit": "00:20:00",
+  "source": "runs/dsave_s2_ft_ee_ttbar_nlo_d7_t8500/trial_0120",
+  "run_dir": "runs/ftedge_s2_ft_ee_ttbar_nlo/trial_9499",
+  "rid": null,
+  "err": "site: declare --disk-gb <peak GB> (from an earlier run of the same setup or its smoke); a job that writes nothing declares 0\n"
+ },
+ {
+  "target": "ee_ttbar_nlo",
+  "arm": "NatS",
+  "seed": 43,
+  "sweep": "ftedge_s2_ft_ee_ttbar_nlo",
+  "hp": {
+   "training.muon_weight_decay": 0.03435994645870153,
+   "training.regularization_lambda": 2.0916589554784696e-09,
+   "training.cosanneal_warmup_frac": 0.09627581140957774,
+   "training.cosanneal_eta_min": 8.039100499398452e-10,
+   "ema": "true",
+   "training.ema_decay": 0.9232278547659516,
+   "fine_tune.lr_scale": 1.437329502045083,
+   "fine_tune.layer_decay": 1.0,
+   "fine_tune.shrink_perturb": "[0.0,1.0]"
+  },
+  "idx": 9499,
+  "t_steps": 60,
+  "ckpt": [
+   1,
+   5,
+   20,
+   60
+  ],
+  "also": [
+   "runs/dsave_s2_ft_bbx_zz_d7_t8500/trial_1678",
+   "runs/dsave_s2_ft_ee_ttbar_nlo_d7_t8500/trial_0120"
+  ],
+  "limit": "00:20:00",
+  "source": "runs/dsave_s2_ft_ee_ttbar_nlo_d7_t8500/trial_0120",
+  "run_dir": "runs/ftedge_s2_ft_ee_ttbar_nlo/trial_9499",
+  "rid": "FA-ccin2p3-074eb794",
+  "err": null
+ }
+]
