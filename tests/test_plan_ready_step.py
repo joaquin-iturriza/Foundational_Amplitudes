@@ -95,3 +95,17 @@ def test_fix_verdict_no_revision_resumes_owner(tmp_path, monkeypatch):
     monkeypatch.setattr(plan, "open_question", lambda e_: False)
     d["entries"][0]["step_waits"] = {1: "wait on FA-x-1"}              # a plan wait
     assert not [x for x in acts(plan, d, st, t) if "FIX verdict" in x[3]]
+
+
+def test_closed_owner_with_next_steps_launches(tmp_path, monkeypatch):
+    plan = load(tmp_path)
+    d, st, t = world(plan, monkeypatch, "closed", handoff={"written": "2026-11-30T15:00:00"})
+    monkeypatch.setattr(plan, "runs_of", lambda e_, st_: [])
+    monkeypatch.setattr(plan, "entry_reason", lambda *a, **k: None)
+    a = acts(plan, d, st, t)
+    assert [x[1] for x in a] == ["launch"] and "2 next steps wait" in a[0][3] and "2026-11-30T15:00" in a[0][3], a
+    d["entries"][0]["next"] = {}
+    assert acts(plan, d, st, t) == []
+    d["entries"][0]["next"] = {1: "s"}
+    monkeypatch.setattr(plan, "owner_state", lambda e_, t_=None: "stopped")
+    assert acts(plan, d, st, t) == []
