@@ -58693,7 +58693,7 @@ entries:
   step_waits:
     '4': ladder_data_check's Jean Zay correction of ee_bb_nlo (not before 2026-12-01)
     '5': relm_cc17_wake
-    '6': a mechanical-worker
+    '6': relm_jzcpu_wake
     '7': relm_cc17_wake
   handoff:
     state: '2026-11-30 13:15. Collected: lxplus 359/359 -> delta_data/lxplus_ladder.npz, Jean Zay 412/415 -> delta_data/jeanzay_ladder.npz
