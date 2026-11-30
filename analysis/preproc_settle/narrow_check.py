@@ -20,8 +20,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 ARM = {"plain": "A0", "emis": "A1", "suprio": "A2", "dipole": "A3", "vob": "A5c"}
-NAME = {"plain": r"plain $\ln|\mathcal{M}|^2$", "emis": "eikonal factor", "suprio": "Suprio's target",
-        "dipole": "dipole factor", "vob": "one loop over Born"}
+NAME = {"plain": "no preprocessing", "emis": "eikonal and couplings removed", "suprio": "$R$ as in eq. 3",
+        "dipole": "Maitre", "vob": "$V/B$"}
 DSN = {"ee_uug": r"$e^+e^-\to u\bar ug$", "ee_uugg": r"$e^+e^-\to u\bar ugg$", "zg": r"$q\bar q\to Zg$",
        "zgg": r"$q\bar q\to Zgg$", "zggg": r"$q\bar q\to Zggg$", "zgggg": r"$q\bar q\to Zgggg$",
        "ee_tt_loop": r"$e^+e^-\to t\bar t$, one loop"}
@@ -72,14 +72,15 @@ def main():
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
     import plot_style as ps
-    mk = {"plain": "o", "emis": "s", "suprio": "D", "dipole": "^", "vob": "v"}
-    cl = {"plain": ps.C.blue, "emis": ps.C.vermillion, "suprio": ps.C.green, "dipole": ps.C.sky, "vob": ps.C.orange}
+    MK = ["o", "s", "D", "^", "v", "P", "X"]
+    pm = dict(zip(DSN, MK))   # marker = process, colour = target
+    cl = {"plain": ps.C.blue, "emis": ps.C.vermillion, "suprio": ps.C.green, "dipole": ps.C.sky, "vob": ps.C.yellow}   # the colours of target_hists.col
     fig, axs = ps.figure(2, 4)
     axs = np.ravel(axs)
     for i, (k, p) in enumerate(pts.items()):
         ax = axs[i]
         for t, (x, y) in p.items():
-            ax.plot(x, y, ls="none", marker=mk[t], ms=5, color=cl[t], label=NAME[t])
+            ax.plot(x, y, ls="none", marker=pm[k], ms=5, color=cl[t])
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlabel(r"target half-width $(q_{84}-q_{16})/2$")
         ax.set_ylabel(r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
@@ -92,17 +93,20 @@ def main():
         x0, y0 = p["plain"]
         for t, (x, y) in p.items():
             if t != "plain":
-                ax.plot(x / x0, y / y0, ls="none", marker=mk[t], ms=5, color=cl[t])
+                ax.plot(x / x0, y / y0, ls="none", marker=pm[k], ms=5, color=cl[t])
     ax.axhline(1, color=ps.C.grey, lw=0.6); ax.axvline(1, color=ps.C.grey, lw=0.6)
-    ax.plot(1, 1, ls="none", marker=mk["plain"], ms=5, color=cl["plain"])
+    for k in pts:
+        ax.plot(1, 1, ls="none", marker=pm[k], ms=5, color=cl["plain"])
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel(r"$w/w_{\rm plain}$, $w$ the half-width")
     ax.set_ylabel(r"$\Delta/\Delta_{\rm plain}$, $\Delta$ the median $|\ln|$")
     ps.process_label(ax, "all seven", loc="lower right")
-    h = [Line2D([], [], color=cl[t], ls="none", marker=mk[t], label=NAME[t]) for t in mk]
+    h = [Line2D([], [], color=cl[t], ls="none", marker="o", label=NAME[t]) for t in cl]
+    h2 = [Line2D([], [], color="0.3", ls="none", marker=pm[k], label=DSN[k]) for k in pts]
     _ticks(ax)
     ps.make_room(ax)
-    ps.legend(ax, "upper left", handles=h)
+    ps.legend(ax, "upper left", handles=h2)
+    ps.legend(axs[0], "upper left", handles=h)   # the colour legend sits in the first panel, the marker legend in the last
     ps.save(fig, os.path.join(HERE, "figs", "narrow_check"))
     plt.close(fig)
 
