@@ -59187,7 +59187,7 @@ entries:
     agent: abf378500818c020d
     state: working
     since: '2026-11-30T22:19:19+00:00'
-    state_at: '2026-11-30T22:19:19+00:00'
+    state_at: '2026-11-30T22:19:30.487000+00:00'
     context: 60075
     context_at: '2026-11-30T22:19:46+00:00'
   designs:
