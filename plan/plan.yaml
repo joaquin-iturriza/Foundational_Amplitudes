@@ -64923,6 +64923,12 @@ entries:
       Coupling division (target_physics_orders, dim_only) removes alpha and alpha_s powers only, never Q_f^2 or the Z couplings
       (T3 - Q sin^2 theta_W), so the target still depends on charge; the charge column is redundant only because T3, B, L
       give it. QN rank 11 against 35 for a pID token: the QN embedding is a pID embedding constrained to 11 directions.'
+  - at: '2026-11-30T04:17:49+00:00'
+    text: 'Step 3 (pidqn_lnmed.py @ae43b365a, results.tex @b567ecfbd): fig:pidqn pair in median |ln ratio|, R = token/QN median
+      over classes, class-bootstrap 68%: pp 0.90 [0.88,0.92] (MSE 0.79), e+e- 0.83 [0.76,0.94] (0.76), held out w/o H3 0.94
+      [0.92,0.98] (0.90), HD4+HD5 0.79 [0.71,0.86] (0.70), H3 1.16 [1.09,1.22] (1.17). Same direction as MSE on every panel,
+      smaller margins on pp/held; one seed each. Outcome branch: they differ -> restated beside fig:pidqn; QN-vs-pID verdict
+      still rests on catalog_case''s seeded cells.'
   designs:
   - at: '2026-11-28T19:49:24+00:00'
     question: Does each encoding entry earn its place (D630) and, with the redundant ones removed, does the quantum-number
