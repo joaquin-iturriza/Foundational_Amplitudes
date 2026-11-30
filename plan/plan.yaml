@@ -59091,7 +59091,7 @@ entries:
       - 'reviewer blocks again: fix its finding in the same turn and re-send'
   owner:
     agent: a756ea4d8f4a9c03e
-    state: working
+    state: closed
     since: '2026-11-30T11:38:02.517000+00:00'
     state_at: '2026-11-30T11:40:30.120000+00:00'
     context: 81425
@@ -66543,30 +66543,35 @@ entries:
     '8': 'the antenna_all merge (step 9: repo reviewer a135739f89682b608''s advance); design 11c PASSED 2026-11-30'
     '9': the next owner (this owner closed near its context limit; step 9 is its first task)
   handoff:
-    state: '2026-11-30 ~13:40 CET. E11119 fixed (kit_halves rc=1 was a CPU job not yet ended; re-read: kit_parents_zoom_cc_first1e5/_last1e5.json
-      @50a334f18). smoke_kit_valtest FA-ccin2p3-02e8437a FAILED: kit_predict''s rebuild refused by check_disjoint (1.2e6 strata
-      pool counted as bulk_test); fixed tools/rebuild_run.py @f4879502f, rerun FA-ccin2p3-5bb27cd6 (step 2 waits on it; on
-      pass submit the 14 pre_<arm>_n1000000 runs, launch.py, site pick, target). smoke_zng3_A7 -f48e7f41 clean -> Z+ng A7
-      wave submitted on CC: parents pre_zng1/2/3_A7 (ef90b1c5, 919fbc07, 137692d6), 6 controls pre_zngscr*_A7, smoke_zngft3_A7
-      (99f53bda), scorer smoke (7dddf5a9); step 7 waits on 99f53bda+7dddf5a9; then fine-tunes pre_zngft{k}_A7_d* on their
-      parent''s end and each parent''s joint scorer (job_zng_zeroshot.sh). smoke_cat_a7 -c472cb16 RUNNING (step 6). My duplicate
-      smokes 3a7adec8/5ccd5ffa/020e671c cancelled or aborted at init (E11130 acked). Figures done: analysis/preproc_settle/target_hists.py
-      @f022b4431 -> figs/target_<9 datasets>.png and figs/truepred_{ee_uug,ee_uugg,zgggg}_{emission,dipole,laplace}.png, captions
-      checked OK in scratchpad target_captions.json / truepred_captions.json. New step: extend Suprio''s R (coordinator''s
-      added work), not started.'
-    decisions: 'mine: target figures compute each target from its formula on the raw test events (experiment._antenna_log,
-      wrappers._asym_terms, physics_scales.qperp_logs) rather than through the experiment''s data path; per-process constants
-      drop out of value-minus-median, so A5a=A1 and the asym arms'' stored targets coincide with A0/A1/hybrid and are drawn
-      once, the dipole factor shown at unit coefficients; Breit-Wigner only on v4_epem_bbxg (s-channel Z by hand, widths from
-      config/amplitudes.yaml), not on bbxgz; true-vs-predicted split into three families per dataset so the legend clears
-      the data; rebuild_run fix monkeypatches check_disjoint inside _build as it already patches ensure_split_set'
-    ruled_out: a legend cell (ps.legend_cell refused by plot_style); 9 curves in one true-vs-pred legend (overflows)
-    running: FA-ccin2p3-5bb27cd6 smoke_kit_valtest_r2; FA-ccin2p3-c472cb16 smoke_cat_a7; ef90b1c5 919fbc07 137692d6 Z+ng A7
-      parents; 6 pre_zngscr*_A7 controls (0206df3c 1cc82d23 4627db48 5cb17c9f 9bc2aa97 a189dbec); 99f53bda smoke_zngft3_A7;
-      7dddf5a9 scorer smoke
-    files: analysis/preproc_settle/target_hists.py, analysis/preproc_settle/data/target_hists{.npz,_truepred.json,_summary.json},
-      analysis/preproc_settle/figs/target_*.png, truepred_*.png, tools/rebuild_run.py, analysis/preproc_settle/launch.py
-    written: '2026-11-30T11:35:44+00:00'
+    state: '2026-11-30 ~14:30 CET. E11149 acked (rerun smoke FA-ccin2p3-5bb27cd6 passed every stage incl. kit_zoom --bulk-first).
+      KIT 1e6 rung submitted as 10 runs on CC (Laplace L1/L3 dropped per D656; step 2 waits on them; target 0.5 h). Z+ng A7
+      smokes (99f53bda fine-tune, 7dddf5a9 scorer) clean; step 7 waits on parents ef90b1c5/919fbc07/137692d6 (then pre_zngft{1,2,3}_A7_d1000/_d10000
+      via launch.py --wave ft --only pre_zngft and each parent''s joint scorer: site submit ... scripts/job_zng_zeroshot.sh
+      --env ZNG_PARENT=<run>/sigma_stage ZNG_OUT=runs/kit/zng_joint_<parent>_n1000000 ZNG_PROCS=..., as for the other parents).
+      Step 6 waits on smoke_cat_a7 FA-ccin2p3-c472cb16. Antenna extension (step 8 code) done on branch antenna_all (worktrees/antenna_all,
+      @93f84fae2 + 02676a823), repo reviewer a135739f89682b608 PASSED the branch but will not advance the trunk backlog until
+      verdict_figs.py uses the standard plot box (step 9, the only blocking finding left); merge only after its advance, then
+      a post-merge commit dropping target_hists REMOTE_TGT''s except AssertionError and colourless R=1 fallback, then site
+      sync, then 11c''s smokes smoke_cat_a2/smoke_tt_A2/smoke_ttloop_A2 and the 12 A2 runs (design 11c PASSED; 6.8 GPU-h;
+      check Jean Zay disk and whether KIT t tbar s_hat varies, reviewer''s notes). Joaquin''s colourless questions answered
+      from existing data and sent to the main session: target_v4_epem_{wpwm,amupmum,wpwmzz}, colourless_read, narrow_check
+      figures (ZZ has no validation pool). Joaquin''s Laplace call: agreed (no Laplace arm beats both controls on any read).'
+    decisions: 'mine: antenna extension''s multi-line rule sums over every triplet-antitriplet pairing and every split of
+      the ordered gluons into per-line sub-chains (symmetric, reduces term by term to the one-line case; the coordinator''s
+      spec said only ''product of one chain per line''), all-gluon over (n-1)!/2 distinct cyclic orderings, colour charges
+      by crossing with slots 0,1 as beams; one-line result kept bitwise identical (lower slot first, s_hat power inside each
+      term) so A2 memmap caches stay valid and the fingerprint was re-recorded without an MMAP_VERSION bump (reviewer agreed).
+      mine: A2 on t tbar run although near A0 (every verdict figure needs its row). mine: colourless reads exclude A5c and
+      Laplace arms; narrow_check maps dipole->A3 (the residual the factor network learns) and reads in-distribution reads
+      only. Joaquin''s: D656 Laplace dropped; D645 one seed.'
+    ruled_out: 'standard plot box with ps.legend+make_room on the unchanged verdict figure (12 rows + 8 entries: tick labels
+      overlap, drawn and looked at); a legend cell or shared legend (refused by plot_style since 0542d8ad7)'
+    running: FA-ccin2p3-{99cb4bad,f10604bd,e2d2dc1a,008077a0,ac533025,8519a4b9,34f4beb9,e691955d,53e99b97,01b20e76} (1e6 rung);
+      FA-ccin2p3-ef90b1c5/919fbc07/137692d6 (Z+ng A7 parents); FA-ccin2p3-c472cb16 (smoke_cat_a7)
+    files: experiment.py (branch antenna_all), tests/test_antenna_target.py, tests/test_mmap_key.py, analysis/preproc_settle/{launch.py,verdict_figs.py,target_hists.py,colourless_read.py,narrow_check.py},
+      analysis/preproc_settle/data/{colourless_read.json,narrow_check.json,target_hists_summary.json}, tests/test_figure_setup.py,
+      tests/test_plot_style_legend.py
+    written: '2026-11-30T12:15:42+00:00'
   targets:
   - batch: smokes
     wall_h: 1.0
