@@ -58570,12 +58570,6 @@ entries:
   - D624
   - D650
   next:
-    1: 'Fix of the A4/A6 Z+ng fine-tune defect (finding 2026-11-30T04:30): branch asym-logf0 86617dce0 (worktrees/wt-asym-logf0:
-      _map_head_to_own_stats centres asym_logF0 on the run''s own train mean under target_stats=own; tests/test_head_map_own_stats.py
-      5 passed, the new case fails on trunk). Next: repo reviewer, merge, D395 smoke of one A4 Z+4g fine-tune (step-0 residual
-      near 0.9 nats, mu moving), design revision naming the change and the 12 reruns (A4, A6 x n<=1->2, n<=2->3, n<=3->4 x
-      D_ft 1e3, 1e4, suffix _r3, ~3 GPU-h), design review, submit, benchmark.py collect, read.py; also find why catalog H5
-      A6/A5c at D_ft 1e3 lose to scratch (1.52/2.68 vs 0.73/0.83; no preds_val.npz kept)'
     2: Rerun the three 9e5 KIT u ubar g ladder runs whose kit_predict rebuild refused (A1 FA-lxplus-4f45a078, A4 -a226d0ba,
       L1 -0c368f81; atomic sidecar fix ca5ec33a8) with --suffix _r2 where site pick allots, once Joaquin answers the 9e5-vs-1e6
       top rung question; then the data-savings read
@@ -58754,12 +58748,6 @@ entries:
     blocks_steps: &id004
     - 4
   step_why:
-    1:
-      feeds: which target wins the legs fine-tuned axis (D624/D625/D631)
-      if:
-      - 'the reruns fine-tune normally: A4/A6 legs fine-tuned reads replace the stuck ones, read.py over every axis, figures,
-        result to Joaquin'
-      - 'still stuck: measure coefficient saturation on n=4 (CPU job), design the next attempt (plan dead-end --next)'
     2:
       feeds: 'which target preprocessing to adopt (D624/D625): data savings'
       if:
@@ -64477,8 +64465,6 @@ entries:
       lr do not move mu; not a code defect.'
   step_waits:
     '5': merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) after the test's last runs, step 2's 9e5 KIT reruns
-    '1': 'detached batch pre_r3_reads (pid 2663801: kit_zoom collect of the KIT catft _r3, kit_curves collect CC, H5 V/B result
-      curves); then read.py, verdict_figs.py, verdict'
     '2': the open question asked 2026-11-30T03:39 on the KIT ladder's top rung (9e5 or 1e6)
   handoff:
     state: 'Closed at the context limit 2026-11-30 ~11:30 CET. Step 1: asym-logf0 fix merged (35959f46d), design revision
