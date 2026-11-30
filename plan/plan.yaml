@@ -66883,6 +66883,24 @@ entries:
       stand until Joaquin answers. Not changed: negative mid-run gaps counted as the closest approach (clipping them at 0
       would flip 149 flags: a change of the measure, asked). Figure figs/catft_curves_step13 @44a532e14, caption scratchpad
       caption_catft_curves_step13.txt, check_caption OK.'
+  - at: '2026-11-30T17:20:42+00:00'
+    text: '2026-11-30 18:25: (1) Step 12 extension (Joaquin: comparison with the other targets; why the fitted power is wider):
+      learned_power.py @2b7f79486 (other targets: eikonal and couplings removed, mass dimension removed, Maitre; couplings
+      q ln(4 pi alpha_s) now also off Suprio''s two targets, A2''s definition; diag) read 38bd2559c from 32+16 one-CPU CC
+      parts. Half-width over no preprocessing, median, training: several lines eikonal 0.494, mass dim 0.549, Maitre 0.976
+      (96 of 512 have a term), R fixed 0.464, R fitted 0.503; massive line 0.561/0.571/1.00/0.507/0.476; one in one out 0.522/0.515/0.96/0.465/0.455;
+      all-gluon 1.04/1.04/0.97/0.053/0.053. Why fitted is wider (diag, the fit''s own objective, 350 training trees): sum
+      Var merged antenna 2177, his eq. at p=0 2476, theory p0 2428, fitted 2316: the merged antenna keeps each gluon-less
+      chain''s s_hat/s_ab, his eq. 1-2 drops it; 383 of 512 several-line training processes have no gluon, where his R = 1
+      and the fitted target equals mass dimension removed (fitted/fixed 1.138); with gluons 1.086. Fitted p_c: theory -1 chains
+      median -1.06, 0 -> -0.81, +1 -> +0.34; best common power per several-line process median -0.8 (variance) / -0.6 (half-width).
+      Tails: fitted/fixed several lines training half-width 1.12, 95% half-width 1.23, std 1.24. (2) Step 8: A2 t tbar one-loop
+      read ab0a0ba14: fine-tuned D_ft 1e3 1.06e-4 (A1 1.11e-4, level; A2 fails curve test sep 6.32, end_up 2.46), 1e4 7.90e-5
+      (A1 8.71e-5, level; fails 0.63); from scratch 2.43e-4 (fails 0.64) / 1.44e-4 (passes; level with A0, beats A1 9.96e-4);
+      pre_tt_A2 tree parent passes (0.16): no loops axis change. (3) Step 13 figure redrawn on a symlog axis above the lowest
+      point (tools/kit_curves.curve_panel), every point shown. (4) Step 11: revision 11e PASSED; D395 smoke trial FA-ccin2p3-eed824b7
+      (val 0.358 at 50 steps, sigma stage, trial_1860); zero-shot smoke FA-ccin2p3-ddb25ae4 and fine-tune smoke FA-ccin2p3-5921a5f3
+      running (CC interactive per site pick).'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
