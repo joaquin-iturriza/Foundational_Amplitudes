@@ -58032,7 +58032,7 @@ entries:
   asks: []
   owner:
     agent: ab6ff41296e128e4f
-    state: working
+    state: closed
     since: '2026-11-30T11:23:50+00:00'
     state_at: '2026-11-30T11:23:50+00:00'
     context: 173729
@@ -58682,35 +58682,32 @@ entries:
     '6': relm_8k_wake
     '7': relm_8k_wake
   handoff:
-    state: 'Joaquin 2026-11-30 (D655 ''Just give me the plots without them then''): rung_focus, rung_focus_paper, finale_synth_paper
-      redrawn in median |ln(pred/true)| in their own layout, the 162 deleted cells absent (caption names them), plus the star-arm
-      figures, all with captions. Design PASSED 10:23 (eval-only re-reads, training-time truth via eval_delta reshift 5ec370585).
-      Running: lxplus 11 jobs / 359 trials (step 2 waits), Jean Zay 12 jobs / 415 trials (step 3 waits); Jean Zay ee_bb_nlo
-      40 trials held for ladder_data_check''s JZ D111 correction (step 4, date wait). Next on the runs'' end: collect_delta
-      -> delta_data/<site>_ladder.npz, relm_delta.report (1.2x), TP_MEASURE=relm redraw rung_focus.py (and --paper), finale_synth_scaling.py
-      --paper, look at each, check_caption, hand back with star_arms_relm and star_arms2_relm. FIGURE RULE (coordinator 2026-11-30,
-      Joaquin forbids ''legends outside of the figures''; plot_style.save refuses legend_cell since 0542d8ad7): every figure''s
-      legend goes INSIDE the axes in a corner, y range kept to the data: put the legend where the data leave room, or widen
-      x. star_arms2_relm as drawn now (legend in a spare cell, my commit on star_arms.py) is NOT sendable: redraw it with
-      the legend inside (e.g. lower left/upper right where the falling curves leave room, or widen x), keeping y near the
-      data''s 1e-4..0.4. Captions: scratchpad trm3/cap_star_arms*_relm.txt (star_arms2''s needs re-checking after the redraw).
-      Tool gap for a mechanical-worker: site sync to Jean Zay stalls on every upload (push and bundle, even 25 commits/chunk);
-      the working route is a bundle made on CC, site copy CC->Jean Zay (relay path with MSS clamp), fetch into refs/ccorch/trunk,
-      then sync''s own ff steps; site sync needs that as its fallback. Jean Zay submissions currently need --no-sync --allow-stale.'
-    decisions: 'Joaquin''s: D627, D636, D655 (no retraining of the 162 deleted; plots without them). Mine: trial selection
-      on MSE so relm figures read the same runs as the MSE ones (checkpoint selection on val_loss_no_reg); eval on the site
-      holding the checkpoints though site pick allots CC (CC 6.8 GB free, holds none of them; in the passed design); score
-      every run on its training-time target (reshift, 5ec370585), checked on CC (0.0016041 vs 0.0016040 pre-correction) and
-      lxplus (0.996x recorded); Jean Zay ee_bb_nlo lists apart until JZ''s pools are corrected.'
-    ruled_out: copying runs to CC (6.8 GB free); chunked site sync to Jean Zay (stalls at any size); legend in a spare cell
-      (forbidden, refused by plot_style)
-    running: lxplus FA-lxplus-207a0663 afb1a803 6897f7e9 a3cbf0f8 008ffce4 916386f8 9503a048 5e1cc592 f2690dae 0d84cfd7 bd028a6b;
-      Jean Zay FA-jeanzay-ad9ea13b 50733bf4 84be2e2b b0e534a5 77f77d30 b853586d 2bba70dc 5c54dda0 d31d6611 959b419c 3681cd2f
-      58947511
-    files: tools/eval_delta.py, experiment.py (reshift_span_ckpt), analysis/transfer/star_arms.py, relm_delta.py, collect_delta.py,
-      rung_focus.py, finale_synth_scaling.py, relmeasure_lists/ladder_{lxplus,jeanzay}_*.txt, ladder_lxplus_traced.txt, ladder_jeanzay_bbnlo_*.txt,
-      ladder_pruned_trace.tsv
-    written: '2026-11-30T10:58:25+00:00'
+    state: '2026-11-30 13:15. Collected: lxplus 359/359 -> delta_data/lxplus_ladder.npz, Jean Zay 412/415 -> delta_data/jeanzay_ladder.npz
+      (both gitignored, decoded from collect_delta B64). The 3 Jean Zay failures (FA-jeanzay-77f77d30, b0e534a5; E11140 acked)
+      were a shared-chunk race when jobs built the same train pool; fixed by datagen''s one-builder O_EXCL lock 39ef193b6
+      (+tests/test_shared_chunk_race.py; repo-reviewer''s FIX on the first try addressed). Drawing showed cells the 809 lists
+      missed: 131 8k cells (D=10^3.5 every probe, ud->ud 10^2.5/10^3) that rung_focus.overall ranks on, and 45 finale/synthetic/Sudakov-arm
+      cells; 117+12 have checkpoints. Addendum design PASSED (re-check): lists ladder_lxplus_8kd7.txt (17, copied to CC runs_from_lxplus
+      as pick allots CC: ladder_ccin2p3_from_lxplus_8kd7.txt, CC CPU job ccj_1279d357508f), ladder_jeanzay_8kd7_0{0,1,2}.txt
+      (106 incl. 3 reruns; need JZ checkout >= c1188cb4f, mechanical-worker a0c109d101c3b277d mid-way, CC bundle job ccj_656e7b63ad52),
+      ladder_jeanzay_bbnlo_2.txt (9, held with step 4). 14 rung-9 8k + 33 finale/synthetic cells have no checkpoint anywhere:
+      name them in captions with the 162. Figures: star_arms2_relm and relm_star_ddbar now two panels (soft/ISR/dead cone
+      | threshold/W pole/EW Sudakov), shared y, legends inside above the curves (b39c98239); star_arms_relm and star_arms2_relm
+      drawn with full data and looked at (fine) but captions not re-checked; rung_grid.grid gets clear_legends (21ff9f890)
+      so no legend covers a point (rung_focus_paper_relm looked at: clear). JZ: site pick reports Jean Zay DOWN (probe timeout/backoff)
+      while site run answers; JZ->lxplus site copy stalls (debris: partial runs_from_jeanzay/tp3_r{5,8,2}fte_* on lxplus,
+      to delete with delete_debris --manifest). A wake relm_8k_wake (detach sleep 2700) resumes the owner ~13:58.'
+    decisions: 'Joaquin''s: D627, D636, D655. Mine: datagen lock instead of the except-and-read fix (repo-reviewer: shared
+      tmp path, duplicate generation); star_arms2 split in two panels (one panel needed 7-8 decades of y for an 88%-wide legend);
+      clear_legends opens y on the legend side, cap 3 decades; the 17 lxplus cells evaluated on CC by CPU job (pick allots
+      CC, lxplus 0 slots fit; CC disk 5 GB free refused a 1 GB GPU batch under the 5 GB margin); eval_delta asserts a memmap
+      run never reads a D111-shifted pool (0926d25ba, repo-reviewer finding 6).'
+    ruled_out: JZ->lxplus site copy (stalls); evaluating the 131 not found (no checkpoint); CC GPU job for the 17 (disk margin)
+    running: CC CPU ccj_1279d357508f (Slurm 65227757); CC CPU bundle ccj_656e7b63ad52 (Slurm 65227368, mechanical-worker a0c109d101c3b277d
+      to resume); detach relm_8k_wake
+    files: datagen.py, tests/test_shared_chunk_race.py, tools/eval_delta.py, analysis/transfer/{star_arms,transfer_relmeasure,rung_grid}.py,
+      relmeasure_lists/ladder_*8kd7*.txt, ladder_jeanzay_bbnlo_2.txt, delta_data/{lxplus,jeanzay}_ladder.npz
+    written: '2026-11-30T12:11:32+00:00'
   findings:
   - at: '2026-11-29T01:18:49+00:00'
     text: 'CC''s ee_bb_nlo test pool (datasets/ee_bb_nlo_25-1000GeV_test_amplitudes.npy) was rewritten on 2026-11-29 around
