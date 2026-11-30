@@ -63458,12 +63458,10 @@ entries:
       - 'saving beyond seed spread: the paper''s ''targeted pretraining solves the actual problems'''
       - 'no saving: reported with the V/B shape read that explains it'
   owner:
-    agent: aa5d1808d632cf5ba
-    state: stopped
-    since: '2026-11-28T22:04:58+00:00'
-    state_at: '2026-11-28T23:14:11.357000+00:00'
-    context: 151881
-    context_at: '2026-11-28T23:07:07+00:00'
+    agent: a00503532b9024d57
+    state: working
+    since: '2026-11-30T01:55:38+00:00'
+    state_at: '2026-11-30T01:55:38+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
