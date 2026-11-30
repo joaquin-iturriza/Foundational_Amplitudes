@@ -107,6 +107,10 @@ def main():
     ps.legend(axs[0], "upper left", handles=h)   # colour legend in the first panel, marker legend in the empty top of the last absolute panel
     ps.legend(axs[len(pts) - 1], "upper left", handles=h2)
     ps.make_room(axs[0]); ps.make_room(axs[len(pts) - 1]); ps.make_room(ax)
+    for a_ in axs[:len(pts) + 1]:   # pad every limit in log space so no marker touches an edge
+        for lim, setl in ((a_.get_xlim(), a_.set_xlim), (a_.get_ylim(), a_.set_ylim)):
+            lo, hi = np.log10(lim); p = 0.07 * (hi - lo)
+            setl(10 ** (lo - p), 10 ** (hi + p))
     ps.save(fig, os.path.join(HERE, "figs", "narrow_check"))
     plt.close(fig)
 
