@@ -71829,6 +71829,11 @@ entries:
       no copy; the network gets the mirrored forward peak (t-channel d vs u exchange) right. Single seed per arm. Median and
       variance verdicts disagree on no-diagrams ttH. Catalog_v4 parents scored on the shifted one-loop target (c0+delta) x
       Born they learned.'
+  - at: '2026-11-30T22:44:02+00:00'
+    text: '2026-11-30: step 1 write-up (sec:extrap-copy) passed the notes-editor re-check (a56793c7185082d80, watermark 4860f0582).
+      Step 3 legs_smoke submitted under its passed design at 6140613d3e: FA-ccin2p3-1229e0f5 (CPU, limit 1.5 h, target 0.5
+      h); CC SCRATCH 11 GB free at submission. On its end: SMOKE_TIME, legs_test.py fetch + check, then plan target and the
+      17-job batch.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
