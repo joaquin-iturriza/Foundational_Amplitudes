@@ -64070,6 +64070,40 @@ entries:
       seed bar <- the measured 3-seed spread itself (non-overlapping ranges), as relmeasure''s bands 1.27-2.38 show the size
       to expect; 2-of-5 D <- one D could be a single outlier cell (relmeasure: one ''within'' cell of 7); 64000 steps <- the
       ladder cap; GPU budget CLAUDE.md (<100 in named work); smoke D395.'
+    fix_at: '2026-11-30T02:24:28+00:00'
+    fix: '(1) Target and preprocessing not settled (check 10): the design takes the ladder''s target and inputs (factors off,
+      coupling scalars, offshell_per_event) from rung 6''s hp73 config, but preproc_settle is still open (D624: ''this has
+      to be settled for once''; its 288-run test is running). This entry''s own step 3 says it is ''held by preproc_settle''s
+      target'', and the design drops that hold with no words of Joaquin''s. Fix: ask Joaquin with plan ask whether to run
+      now at the ladder''s target, at the cost of a rerun if preproc_settle adopts another, or to wait for it. Only the pretraining
+      jobs need that answer; the CPU reader can be written now. (2) Loss (check 9): the generator pins MSE and the parents
+      are MSE, against the decided heteroscedastic default (D52/D71), and preproc_settle is testing a heteroscedastic Laplace
+      loss (D636). The design calls pinning MSE a ''fix'' but never says why MSE. Fix: state the reason (matching the hp73
+      parent and the ladder record) or put it in the same question to Joaquin. (3) Pretraining seeds (check 3): the comparison
+      of the electroweak-loop parents against the tree parent uses one pretraining seed per parent, and its bar uses only
+      the fine-tune seed spread at a fixed parent. Parent-to-parent seed spread is not measured here and none is cited. Fix:
+      cite a measured spread between two pretrainings that differ only in seed, if one exists. Otherwise ask Joaquin whether
+      to add pretraining seeds for the parent comparison (about 8.5 GPU-h per parent seed plus its fine-tunes), with what
+      one seed costs that comparison. (4) Disk (check 14): ''read against free disk at submission'' is not a reading. Fix:
+      read site run ccin2p3 FA -- df -h (and lxplus if used) now. Give disk per job, caches included, from an earlier ladder
+      fine-tune or parent run. Show that the 30 searches, 60 seed reruns and 3 parents on the same six pools share one cache
+      per pool: its key in two logs, or the key built twice. (5) HPO schedule (check 12): state when the 30 searches finish
+      (waves 3, 3, 2 at the width site pick offers) against when Joaquin wanted the result. (6) Inherited settings (check
+      18): ''the rest new keys at neutral defaults'' is not a list. Fix: name every key that differs from runs/tp3_ladder_r6/trial_0073/config.yaml,
+      with its value and reason, for the parent reruns (keys today''s run.py adds over the October config) and for the fine-tune
+      and scratch configs (e.g. fine_tune.target_stats own vs parent, lr_scale 1 vs 0.1, train_subsample, validate_frac, sign_head,
+      es_load_best_model, batch). (7) Prior (check 5): (a) relmeasure_cells.json already holds 2a''s e+e- -> d d~ one-loop
+      cells, scratch tp3_scr_/tp3_scrh_ee_dd_nlo_d2..d8 and fine-tune tp3_ftp_ee_dd_nlo, gain 2.6. The design reruns both
+      arms on that target without saying what differs (batch searched under D649, W off-shellness under D506) or why the difference
+      matters for 2a. Say so, or reuse them. (b) The nearest prior on electroweak-loop transfer, the Sudakov star arm on ee_dd_ew_nlo
+      (relmeasure: inconclusive against scratch, geometric-mean gain 1.20; 0.68 against step 1), is not in prior. Add it.
+      Terms searched: uubar_ddbar_nlo, ee_ZZ_ew, ee_dd_ew, ltu_, vertex on each side, Fig. 23, relmeasure, sudakovew. (8)
+      Test events (check 16): state how the test splits of uubar_ddbar_nlo 25-1000 and ee_dd_nlo 25-1000 were sampled (the
+      pools'' uniform-sqrt(s) window, generator default) and that this matches the question. (9) Readout survival (check 15):
+      relmeasure lost 9 cells because their best checkpoints were pruned before the read. State how each search''s best-trial
+      checkpoint is kept until transfer_read.py has run (prune timing, or eval_delta run at trial end). Checks that hold:
+      0, 1, 2 (relmeasure ee_dd_nlo fine-tune against scratch gains 1.53-5.27 at 7 D, 6 of 7 outside bands 1.27-2.38, confirmed
+      in the file), 4, 6, 7 (D628, D639, D622 2a/2b, D642, D25, D633, D649 covered), 8, 11, 13 (not applicable), 17, 19.'
   step_waits:
     '2': critical_batch (D623 protocol), preproc_settle (target)
     '3': critical_batch (D623 protocol), preproc_settle (target)
