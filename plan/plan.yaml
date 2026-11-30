@@ -63371,8 +63371,6 @@ entries:
       read is reported before it closes. (4) Curve test (kit_curves read, CC + lxplus): every t tbar one-loop fine-tune and
       every KIT fine-tune from a catalog parent fails; their wins are not counted (read.py flags).'
   step_waits:
-    '5': 'the same reads as step 1: detached pre_collect1, pre_curves2, zs_l3s44b and the 8 fine-tunes FA-ccin2p3-b39ebf75
-      FA-ccin2p3-efdb9da9'
     '7': FA-lxplus-e27bd191 (slim n<=3 parent A0, --time 30 h)
     '1': FA-ccin2p3-b39ebf75 FA-ccin2p3-9ff9a223 FA-ccin2p3-d6512c4a FA-ccin2p3-cb641ec4 FA-ccin2p3-c0eae103 FA-ccin2p3-04a31bab
       FA-ccin2p3-0efaf70b FA-ccin2p3-efdb9da9 (L3's 2 KIT and 4 H5 fine-tunes/controls, the A1 seed-44 twin's 2 H5 fine-tunes;
