@@ -1,0 +1,57 @@
+"""plot_style.save refuses text off the canvas, rotated tick labels and a legend outside its axes; a clean figure
+saves and writes <base>.layout.json."""
+import _tmpdir  # noqa: F401
+import json
+import os
+import sys
+import tempfile
+
+import matplotlib
+matplotlib.use("Agg")
+import pytest
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import plot_style as ps  # noqa: E402
+
+
+def _fig():
+    fig, ax = ps.figure()
+    ax.plot([0, 1], [0, 1], label="curve")
+    return fig, ax
+
+
+def _save(fig):
+    with tempfile.TemporaryDirectory() as d:
+        base = os.path.join(d, "f")
+        try:
+            ps.save(fig, base)
+        except ps.FigureLayoutError:
+            assert not os.path.exists(base + ".png")
+            raise
+        return json.load(open(base + ".layout.json"))
+
+
+def test_outside_legend_refused():
+    fig, ax = _fig()
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.3))
+    with pytest.raises(ps.FigureLayoutError, match="legend"):
+        _save(fig)
+
+
+def test_rotated_ticks_refused():
+    fig, ax = _fig()
+    ax.set_xticks([0, 1], ["first long name", "second long name"], rotation=45)
+    with pytest.raises(ps.FigureLayoutError, match="rotated"):
+        _save(fig)
+
+
+def test_clipped_label_refused():
+    fig, ax = _fig()
+    ax.annotate("far away text", (0, 0), xytext=(-400, 0), textcoords="offset points")
+    with pytest.raises(ps.FigureLayoutError, match="outside the canvas"):
+        _save(fig)
+
+
+def test_clean_figure_passes():
+    fig, ax = _fig()
+    ax.legend(loc="upper left")
+    assert _save(fig) == {"outside_text": [], "rotated_ticks": 0, "legend_inside": True}

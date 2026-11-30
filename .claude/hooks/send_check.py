@@ -331,6 +331,15 @@ def legend_findings(tool_input, cwd, drafts=None):
                        "as a figure." % (p, os.path.basename(legend_file(p))))
             continue
         script, blob, warns, labels = lg
+        try:
+            lay = json.load(open(re.sub(r"\.(png|pdf|svg)$", "", p, flags=re.I) + ".layout.json"))
+        except (OSError, ValueError):
+            lay = None
+        if lay is None:
+            bad.append("%s: no .layout.json: not saved by the current ps.save; redraw it" % p)
+        elif lay.get("outside_text") or lay.get("rotated_ticks") or not lay.get("legend_inside"):
+            bad.append("%s: layout record shows text off the canvas %s, %s rotated tick labels, or a legend outside "
+                       "its axes: redraw it" % (p, lay.get("outside_text"), lay.get("rotated_ticks")))
         if script and rejects is None:
             rejects = rejected_producers()       # read only when a sent figure names a producer
         rej = rejects.get(repo_rel(script)) if script else None

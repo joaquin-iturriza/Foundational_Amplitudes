@@ -48,6 +48,7 @@ labels. If a metric needs explaining, put its formula on the axis instead of pro
 """
 from __future__ import annotations
 
+import json
 import os
 import sys
 import re
@@ -826,6 +827,7 @@ def shared_legend(fig, ax, ncol: int = 3, **kwargs):
     kwargs.setdefault("bbox_to_anchor", (0.5, 0.0) if bottom else (0.5, 1.0))
     kwargs.setdefault("frameon", False)
     leg = fig.legend(handles, labels, ncol=ncol, **kwargs)
+    leg._ps_shared = True   # the one figure-level legend `layout_record` allows outside the axes
     # GROW the figure by the legend's measured height; do not carve the strip out of the
     # panels. Reserving a rect on the existing canvas pays for the legend with data area: on a
     # figsize(3,1) that turned a 1.77x0.91in panel into 1.77x0.52in, i.e. aspect 1.95 -> 3.41,
@@ -1241,6 +1243,55 @@ class LegendOverflow(ValueError):
     the figure (nothing is written) rather than warn: a warning was printed and the figure shipped anyway."""
 
 
+class FigureLayoutError(ValueError):
+    """Text off the canvas, a rotated tick label, or a legend outside its axes (Joaquin 2026-11-30): `save` refuses."""
+
+
+def layout_record(fig, name: str = "figure") -> dict:
+    """The refusals of Joaquin 2026-11-30, measured on the laid-out figure: every text artist inside the canvas, no
+    rotated tick label, every legend inside one axes' box (ps.shared_legend excepted). Raises FigureLayoutError
+    naming the artist; returns the record written to `<base>.layout.json`."""
+    fig.canvas.draw()
+    rend = fig.canvas.get_renderer()
+    W, H = fig.get_size_inches() * fig.dpi
+    arts = []   # (description, artist)
+    for ax in fig.axes:
+        for axis, nm in ((ax.xaxis, "x"), (ax.yaxis, "y")):
+            arts.append((f"{nm} axis label", axis.label))
+            lo, hi = sorted(axis.get_view_interval())   # ticks beyond the view are not drawn
+            arts += [(f"{nm} tick label {t.label1.get_text()!r}", t.label1) for t in axis.get_major_ticks()
+                     if lo - 1e-9 <= t.get_loc() <= hi + 1e-9]
+        arts += [(f"text {t.get_text()!r}", t) for t in ax.texts]
+        if ax.get_legend() is not None:
+            arts.append(("legend", ax.get_legend()))
+    arts += [("figure legend", lg) for lg in fig.legends] + [(f"text {t.get_text()!r}", t) for t in fig.texts]
+    outside, rotated = [], 0
+    for desc, a in arts:
+        if not a.get_visible() or (hasattr(a, "get_text") and not a.get_text().strip()):
+            continue
+        e = a.get_window_extent(rend)
+        if e.x0 < -1 or e.y0 < -1 or e.x1 > W + 1 or e.y1 > H + 1:
+            outside.append(desc)
+        if "tick label" in desc and abs(a.get_rotation() % 360) > 1e-6:
+            rotated += 1
+    legend_inside = True
+    for ax in fig.axes:
+        lg = ax.get_legend()
+        if lg is not None:
+            b, e = ax.get_window_extent(rend), lg.get_window_extent(rend)
+            if e.x0 < b.x0 - 1 or e.y0 < b.y0 - 1 or e.x1 > b.x1 + 1 or e.y1 > b.y1 + 1:
+                legend_inside = False
+    if any(not getattr(lg, "_ps_shared", False) for lg in fig.legends):
+        legend_inside = False
+    rec = {"outside_text": outside, "rotated_ticks": rotated, "legend_inside": legend_inside}
+    if outside or rotated or not legend_inside:
+        raise FigureLayoutError(f"{name}: " + "; ".join(
+            ([f"text outside the canvas: {', '.join(outside)}"] if outside else [])
+            + ([f"{rotated} rotated tick label(s): shorten the labels instead"] if rotated else [])
+            + (["legend not inside one axes' box (only ps.shared_legend may sit outside)"] if not legend_inside else [])))
+    return rec
+
+
 def save(fig, base: str, repo: str | None = None) -> str:
     """Save `fig` as BOTH `<base>.png` and `<base>.pdf` (repo convention, no exceptions).
 
@@ -1285,8 +1336,11 @@ def save(fig, base: str, repo: str | None = None) -> str:
     warns = style_warnings(fig)
     for w in warns:
         print(f"  !! {os.path.basename(base)}: {w}")
+    rec = layout_record(fig, os.path.basename(base))
     fig.savefig(base + ".png")
     fig.savefig(base + ".pdf")
+    with open(base + ".layout.json", "w") as f:
+        json.dump(rec, f)
     write_legend_txt(base, legend_labels(fig), warns)
     print(f"saved {base}.png / .pdf")
     return base
