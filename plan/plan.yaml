@@ -66788,7 +66788,7 @@ entries:
       data/step2_runs.json, data/readout.json, sweep/sweep_config_ftedge_s2*_*.yaml, sweep/sweep_config_ftedge_s3_*.yaml
     written: '2026-11-30T03:22:46+00:00'
   step_waits:
-    '2': FA-ccin2p3-ed3078df FA-ccin2p3-b77539a6 FA-ccin2p3-cd4d9082
+    '2': FA-ccin2p3-cd4d9082 and detach ftedge_s2read (reread s2, s2r, trajectories)
     '4': drive.py sweeps ftedge_s2r_{ft,scr}_ee_ttbar_nlo (detach ftedge_s2r)
     '3': drive.py sweeps ftedge_s3_{ft,scr}_{bbx_zz,ee_ttbar_nlo} (detach ftedge_s3)
   targets:
