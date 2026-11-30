@@ -63364,8 +63364,8 @@ entries:
     '10': 'FA-lxplus-e27bd191 (the test''s last training run in flight): the fix changes every curve''s length, and run_trial.py
       (val_curve x validate_every) and kit_curves (cadence steps) read curves by index, so it merges only after the test''s
       last runs; its design adds a per-entry step record'
-    '3': detached catft_l3 (kit_zoom collect of the catalog-parent KIT fine-tunes with L3, FA-ccin2p3-9ff9a223 COMPLETED);
-      then commit catft_zoom_cc.json and rerun read.py
+    '3': detached job catft_l3 (kit_zoom collect of the catalog-parent KIT fine-tunes with L3); then commit catft_zoom_cc.json
+      and rerun read.py
     '4': FA-lxplus-e27bd191
     '5': FA-lxplus-e27bd191 (the test's last training run in flight; merge only after the test's last runs)
     '1': the repo reviewer of branch asym-logf0 86617dce0 (to be launched by the next owner)
