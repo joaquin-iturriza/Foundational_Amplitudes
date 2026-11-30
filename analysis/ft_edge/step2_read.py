@@ -140,8 +140,9 @@ def fig_arms_panels(fig, axs, regs, order, a, stage, ps, target, name):
             ax.plot([i] * len(y), y, ls="none", marker=mk, color=getattr(ps.C, col), label=lab)
             if arm in stage:
                 lab, col, mk = NAME[arm + "own"]
-                ax.plot([i], [stage[arm][reg]["med_r"]], ls="none", marker=mk, color=getattr(ps.C, col), label=lab)
-        ax.set_yscale("log"); ax.set_xticks([]); ax.set_xlim(-0.5, len(order) - 0.5)
+                # beside its arm's seeds, not on them (b b~ -> Z Z's scratch run sits among its reruns)
+                ax.plot([i + 0.3], [stage[arm][reg]["med_r"]], ls="none", marker=mk, color=getattr(ps.C, col), label=lab)
+        ax.set_yscale("log"); ax.set_xticks([]); ax.set_xlim(-0.5, len(order) - 0.2)
         ax.set_xlabel({"all": "all test events", "top10_M2": r"10% largest $|\mathcal{M}|^2$",
                        "singular10_ymin": r"10% smallest $\min_{ij}|s_{ij}|/\hat s$",
                        "bottom50_M2": r"50% smallest $|\mathcal{M}|^2$"}[reg])
