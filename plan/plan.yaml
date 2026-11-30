@@ -63352,6 +63352,7 @@ entries:
     '3': FA-ccin2p3-9ff9a223
     '4': FA-lxplus-e27bd191
     '5': FA-lxplus-e27bd191 (the test's last training run in flight; merge only after the test's last runs)
+    '1': the repo reviewer of branch asym-logf0 86617dce0 (to be launched by the next owner)
   handoff:
     state: 'Closed at the context limit 2026-11-30 ~04:45 CET. Collected and read: KIT fine-tunes from the catalog parents
       (catft_zoom_cc/_lxplus.json @d876bf858; L3 u ubar g g FA-ccin2p3-9ff9a223 still running, step 3), H5 fine-tunes/controls
