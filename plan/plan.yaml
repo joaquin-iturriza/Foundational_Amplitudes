@@ -58388,6 +58388,9 @@ entries:
     2: Rerun the three 9e5 KIT u ubar g ladder runs whose kit_predict rebuild refused (A1 FA-lxplus-4f45a078, A4 -a226d0ba,
       L1 -0c368f81; atomic sidecar fix ca5ec33a8) with --suffix _r2 where site pick allots, once Joaquin answers the 9e5-vs-1e6
       top rung question; then the data-savings read
+    3: 'L3''s KIT u ubar g g fine-tune from its catalog parent FA-ccin2p3-9ff9a223 (u ubar g one -b39ebf75 done): kit_zoom
+      collect --runs analysis/preproc_settle/data/catft_runs_cc.json (L3 added @29b4d8e73) --out data/catft_zoom_cc.json,
+      commit, read.py'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -58534,6 +58537,11 @@ entries:
       if:
       - '9e5 kept: rerun at 9e5, read the ladder 1e4, 1e5, 9e5'
       - '1e6 with validation from bulk_test: relaunch the ladder''s top rung at 1e6 under a design revision'
+    3:
+      feeds: 'which target preprocessing to adopt (D624/D625): phase space fine-tuned'
+      if:
+      - 'collected: read.py over the phase-space fine-tuned axis with L3'
+      - 'the run broke: read its log, fix, rerun'
   owner:
     agent: a0d1f8d9fd63fbb7d
     state: working
