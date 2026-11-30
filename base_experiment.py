@@ -988,6 +988,20 @@ class BaseExperiment:
         print("RUN_SUMMARY " + json.dumps(summary, default=str, sort_keys=True), flush=True)
 
     def train(self):
+        own = getattr(self, "_asym_logF0_own", None)
+        if own is not None and float(own) != float(self.model.asym_logF0):
+            # a fine-tune of an emission regular target trains with log F centred on its own train mean
+            # (experiment.init_model's fill): the parent's centre lifts every singular term by F0_own - F0_parent (Z+4g
+            # from n<=3: 12.6 nats), past the coefficients' cap _ASYM_BOUND x asym_sd (10.2), so the level could never be
+            # learned (preproc_settle finding 2026-11-30T04:30). Departs from 'the fine-tune starts from the parent's
+            # function' (2026-11-12) by that shift of the singular terms at step 0, on any data whose mean log F differs
+            # from the parent's. Done here, not at load, so a reader that loads a parent without training (zero-shot,
+            # rebuilds) keeps the parent's function.
+            LOGGER.info(f"Fine-tuning: asym_logF0 re-centred {float(self.model.asym_logF0):.4g} (parent) -> "
+                        f"{float(own):.4g} (this run): step-0 singular terms shifted "
+                        f"{float(self.model.asym_logF0) - float(own):+.4g} against the parent's function")
+            with torch.no_grad():
+                self.model.asym_logF0.copy_(own.to(self.model.asym_logF0.device))
         self.train_lr, self.train_loss, self.val_loss = [], [], []
         self.train_grad_norm, self.train_loss_no_reg, self.train_mse = [], [], []
         self._step_log = []
@@ -1605,6 +1619,8 @@ class BaseExperiment:
                                     f"(rows {p_roles}) into rows {own_roles}: rows by role, missing ones zeroed")
                 if ft is not None and str(ft.get("target_stats", "parent")) == "own" and ft.get("map_head", True):
                     self._map_head_to_own_stats(state_dict, pretrained_path)
+                if hasattr(self.model, "asym_logF0"):   # this run's own centre, applied when it trains (train())
+                    self._asym_logF0_own = self.model.asym_logF0.detach().clone()
                 if ft is not None and bool(ft.get("reset_sigma_head", False)):
                     # plan finetune_mechanism: the parent's sigma rows replaced by this model's fresh init (scratch's
                     # sigma at the same seed); trunk and mu row stay the parent's
@@ -1640,7 +1656,8 @@ class BaseExperiment:
     def _map_head_to_own_stats(self, state_dict, pretrained_path):
         """Under fine_tune.target_stats=own the parent's head predicts z_p = (y - m_p)/s_p while this run reads its
         output as z_o = (y - m_o)/s_o. The readout is rewritten so the loaded model predicts the parent's y (Joaquin
-        2026-11-12: the fine-tune starts from the parent's function): mu row w, b -> a w, a b + c with a = s_p/s_o,
+        2026-11-12: the fine-tune starts from the parent's function; except the asym_logF0 re-centring of an emission
+        regular target when it trains, train()): mu row w, b -> a w, a b + c with a = s_p/s_o,
         c = (m_p - m_o)/s_o (exact: the per-particle mean pooling and the muP readout, which scales only its input,
         commute with it); a HETEROSC parent's sigma row bias += ln a, so sigma -> a sigma where softplus ~ exp."""
         pdir = os.path.dirname(os.path.dirname(os.path.abspath(pretrained_path)))
@@ -1681,13 +1698,6 @@ class BaseExperiment:
             ps = float(state_dict[ks]) if math.isnan(ps) else ps
             assert abs(ps / float(psd[0]) - 1) < 1e-6, f"parent's asym output std {ps} != its target std {psd[0]}"
             state_dict[ko] = torch.tensor([sh + float(pm[0]) - float(om[0]), float(osd[0])], dtype=torch.float64)
-            kf = ks[:-len("asym_sd")] + "asym_logF0"
-            if kf in state_dict:
-                # regular target emission: log F centred on this run's train mean (experiment.init_model's fill), as the
-                # target's mean and std are; the parent's centre lifts every term of an unseen multiplicity by the
-                # difference (Z+4g from n<=3: 12.6 nats), past the coefficients' cap _ASYM_BOUND x asym_sd (10.2), and
-                # the level could never be learned (preproc_settle finding 2026-11-30T04:30)
-                state_dict[kf] = self.model.asym_logF0.detach().clone().to(state_dict[kf].dtype)
         else:
             W[0], b[0] = a * W[0], a * b[0] + c   # row 0 is mu in every role layout (mu[, sign][, sigma])
         pcfg_f = os.path.join(pdir, "config.yaml")

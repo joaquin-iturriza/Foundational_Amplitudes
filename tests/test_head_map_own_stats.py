@@ -145,8 +145,8 @@ def test_asym_factor_step0_is_parent_zero_shot():
 
 def test_emission_log_factor_centred_on_own_data():
     """input_asym_regular_target=emission under target_stats=own: the fine-tune keeps its own train mean of log F
-    (asym_logF0, experiment.init_model's fill) instead of the parent's, so an unseen multiplicity's terms are not lifted
-    past the coefficients' cap (preproc_settle 2026-11-30T04:30); a run rebuilt on its own stats keeps its checkpoint's."""
+    (asym_logF0, experiment.init_model's fill) when it trains, so an unseen multiplicity's terms are not lifted past the
+    coefficients' cap (preproc_settle 2026-11-30T04:30); a load without training (zero-shot) keeps the parent's."""
     def emis(sd, f0):
         from models.lloca import LLOCAMuPTransformer
         from particle_ids import GLOBAL_PROPERTY_MATRIX as G
@@ -173,15 +173,23 @@ def test_emission_log_factor_centred_on_own_data():
             s = _Stub()
             s.model = model
             s._load_pretrained_weights(pt)
+        return s
+
+    def train_start(s):   # train()'s first lines; the stub has no metrics, so it stops right after them
+        s.train = BaseExperiment.train.__get__(s)
+        try:
+            s.train()
+        except AttributeError:
+            pass
         return s.model
 
     torch.manual_seed(1)
     parent = emis(SP, 7.827)
-    ft = load(emis(SO, 20.4), MP, SP, parent)
-    assert float(ft.asym_logF0) == 20.4 and float(parent.asym_logF0) == 7.827
-    rebuilt = load(emis(SO, 3.0), MO, SO, ft)          # own stats: nothing mapped, the checkpoint's centre
-    assert float(rebuilt.asym_logF0) == 20.4
-
+    s = load(emis(SO, 20.4), MP, SP, parent)
+    assert float(s.model.asym_logF0) == 7.827     # loaded only (a zero-shot read): the parent's function
+    assert float(train_start(s).asym_logF0) == 20.4 and float(parent.asym_logF0) == 7.827
+    r = load(emis(SO, 20.4), MO, SO, s.model)      # a rebuild on its own data and checkpoint: nothing moves
+    assert float(train_start(r).asym_logF0) == 20.4
 
 if __name__ == "__main__":
     test_step0_is_parent_zero_shot()
