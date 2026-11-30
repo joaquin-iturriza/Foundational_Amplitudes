@@ -58213,9 +58213,13 @@ entries:
       H5 runs of the ft wave'
     3: 'Fine-tune wave (launch.py submit --wave ft, 158 runs: t tbar one-loop, KIT from the catalog parents, Z+ng chain fine-tunes
       and controls) on the parents'' RUN_DONE'
-    4: 'Read the 42 KIT from-scratch / data-ladder / t tbar tree parents (launch.py @d37e4aa7e, batch parents_kit_tt, target
-      1.5 h): curves (tools/kit_curves.py), kit_benchmark scored by job_kit; then submit the t tbar one-loop fine-tunes and
-      controls of the ft wave (launch.py submit --wave ft --only pre_ttloop, site pick, --time 00:45:00)'
+    4: 'KIT from-scratch reads collected (tools/kit_zoom.py collect, data/kit_parents_zoom_cc.json and _lxplus.json @670021332;
+      curves kit_curves_pre.json + _lxplus.json): bulk median |ln ratio| at 1e5 u ubar g A0 2.46e-3, A1 6.16e-3, A2 2.27e-3,
+      A3 1.76e-3, A4 4.46e-3, L1 4.41e-3, L3 3.62e-3; u ubar g g A0 1.01e-2, A1 4.22e-2, A2 3.29e-3, A3 7.19e-3, A4 1.09e-2,
+      L1 4.49e-2, L3 1.00e-2; the 9e5 rung is not better than 1e5 for A0 on u ubar g (2.54e-3 core against 1.92e-3; 1831 steps
+      are ~33 epochs at 9e5: check the ladder''s curves before any data-savings reading); 9e5 u ubar g A1, A4, L1 missing
+      (step 8). Next: deepest strata per arm, delta plots, kinematic distributions and per-region figures of the phase-space
+      axis together with the KIT fine-tunes from the catalog parents (step 3), win rule at the bars 1.23 / 3.35'
     5: 'Read the 26 Z+ng joint parents n<=k (batch parents_zng, Suprio''s protocol <=2e5 steps, target 10 h): curves; write
       and smoke the joint-parent Z+ng scorer (per n in the recipe on the Zenodo test split, and n=k+1 zero-shot) as an eval-only
       pass (job_kit.sh no longer scores KIT_EXTRA_DS runs: kit_predict rebuilds one process and init_data loads every process
@@ -58391,10 +58395,10 @@ entries:
       - 'parents clean: the wave goes whole'
       - 'a parent fails its curve test: its fine-tunes still run, listed apart'
     4:
-      feeds: 'which target preprocessing we adopt for good (D624): the KIT bulk, strata and t tbar loop reads of every arm'
+      feeds: 'which target to adopt (D624): the training-region and phase-space axes'
       if:
-      - 'all 42 clean: submit the t tbar one-loop ft/scratch (32 runs)'
-      - 'some broke: read each log, fix, rerun with --suffix, then submit'
+      - 'an arm beats A0 and A1 on both cores beyond 1.23 with no stratum loss: a training-region win'
+      - 'otherwise: level or loss, listed per read'
     5:
       feeds: 'which target preprocessing we adopt for good (D624): the legs axis, Z+ng n<=k parents and their n=k+1 reads'
       if:
@@ -63189,8 +63193,6 @@ entries:
       FA-ccin2p3-9f8bd673 FA-ccin2p3-b98adcad FA-ccin2p3-bfb60b1f FA-ccin2p3-bfe60e5f FA-ccin2p3-c033fc7e FA-ccin2p3-c1746771
       FA-ccin2p3-cc2cca1d FA-ccin2p3-daef2e3c FA-ccin2p3-dc6f126f FA-ccin2p3-e97044a6 FA-ccin2p3-f0b862ad FA-ccin2p3-f4130535
       FA-ccin2p3-fba603bb FA-ccin2p3-fba79365 FA-lxplus-780f24fe FA-lxplus-994dfd5c '
-    '4': detached kit_parents_zoom (tools/kit_zoom.py collect of the KIT 1e5 arms and 1e4 ladder on CC, the 9e5 ladder on
-      lxplus)
     '5': detached submitter zng_r2_submit (110 Z+ng fine-tunes/controls _r2), then their run ids
     '7': FA-lxplus-e27bd191
     '1': FA-ccin2p3-da147c8e FA-ccin2p3-9292cd75 FA-ccin2p3-6a8e95fd FA-ccin2p3-04c04aea
