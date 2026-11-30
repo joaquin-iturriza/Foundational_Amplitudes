@@ -21,6 +21,9 @@ without the mu-MSE, so a failing NLL curve can still hide a sound mu-MSE curve (
          a name <site>:<name> is a sweep_manager search, its results and checkpoint_index.json read on that site)
     python tools/kit_curves.py runs <run dir> ... [--control NAME=<sweep json>#<search>#<trial file>] --out <json>
         (curve_quality on KIT runs' mu-MSE curves, result.json on CC; controls from a `sweep` output); runsfig <json> <names> --out <base>
+    python tools/kit_curves.py raw '<run glob>' --out <json>; rawread <json>; rawfig <json> <run>=<label> ... --out <base>
+        (per-step training loss as logged, the log's validations, result.json's val_curve and train_eval curve; the
+         curve test on val_curve against train_eval_loss_no_reg_curve: same EMA weights, no L2, every point)
     python tools/kit_curves.py sweepfig analysis/kit_benchmark/data/kit_hpo.json --out analysis/kit_benchmark/figs/kit_hpo
 """
 import argparse
@@ -99,13 +102,13 @@ def smooth(x):
     return np.array([np.nanmedian(x[max(i - 1, 0):i + 2]) for i in range(len(x))])
 
 
-def quality(v, t):
+def quality(v, t, drop_first=True):
     """separation and end_up in nats on running-median-3 NLL curves; None entries (no training step: an empty
     interval, a fine-tune's step-0 validation) dropped, and the first interval with a training median too: that
     median spans the run's steepest fall (a fine-tune's from the parent's unmapped head, e.g. pre_catft_A4_r3 u ubar
     g: training median 238.9 nats over steps 1-36 against validation 18.6 at step 36) against validation at its end,
     so its gap is no measure of separation (preproc_settle step 13)."""
-    ok = [i for i in range(len(v)) if t[i] is not None and np.isfinite(v[i])][1:]
+    ok = [i for i in range(len(v)) if t[i] is not None and np.isfinite(v[i])][1 if drop_first else 0:]
     lv, lt = smooth([v[i] for i in ok]), smooth([t[i] for i in ok])
     g = lv - lt
     q = {"separation": float(g[-1] - g.min()), "end_up": float(lv[-1] - lv.min()),
@@ -184,6 +187,88 @@ def plot_runs(d, runs, base):
         ps.legend_cell(axes.flat[len(runs)], [axes.flat[0]])
     else:
         ps.legend(axes.flat[0], "lower left")   # the process label holds the upper right
+    print(ps.save(fig, base))
+
+
+RAW_SITE = r'''
+import glob, json, os, re, sys
+import numpy as np, yaml
+out = {}
+for d in sorted(glob.glob(sys.argv[1])):
+    if not os.path.exists(d + "/result.json"):
+        continue
+    j = json.load(open(d + "/result.json"))
+    z = np.load(d + "/train_steps.npz")
+    vs, vv = [], []
+    for l in open(d + "/out_0.log", errors="replace"):
+        if "Finished training" in l:
+            break
+        m = re.search(r"Val loss: (\S+) \| step (\d+)", l)
+        if m:
+            vs.append(int(m.group(2))); vv.append(float(m.group(1)))
+    c = yaml.safe_load(open(d + "/config.yaml")); t = c["training"]; m = c.get("model", {})
+    out[os.path.basename(d)] = {
+        "step": z["step"].tolist(), "loss": z["loss"].tolist(), "npz_keys": list(z.files),
+        "log_steps": vs, "log_val": vv, "val_curve": j.get("val_curve"),
+        "train_eval": j.get("train_eval_loss_no_reg_curve"),
+        "every": t.get("validate_every_n_steps"), "reg": t.get("regularization_lambda"), "ema": c.get("ema"),
+        "track_train_eval": t.get("track_train_eval"), "train_eval_n": c.get("evaluation", {}).get("train_subsample"),
+        "context_dim": m.get("context_dim"), "dropout": (m.get("net") or {}).get("dropout", m.get("dropout"))}
+print("KITRAW " + json.dumps(out))
+'''
+
+
+def raw_collect(pattern, out, site="ccin2p3"):
+    """per run matching `pattern` on the site: the per-step training loss as logged (train_steps.npz loss: live
+    weights, L2 term included), the log's validation loss (EMA weights, no L2), result.json's val_curve and
+    train_eval_loss_no_reg_curve (the same EMA weights, no L2, evaluation.train_subsample fixed training events)"""
+    from analysis.common.readers import site_python
+    json.dump(site_python(RAW_SITE, [f"'{pattern}'"], "KITRAW", site=site), open(out, "w"))
+    print(f"-> {out}")
+
+
+def eval_steps(e):
+    """the steps of result.json's curves: the log's last validation steps when there are enough, else every-th steps"""
+    n = len(e["val_curve"])
+    return e["log_steps"][-n:] if len(e["log_steps"]) >= n else [(i + 1) * e["every"] for i in range(n)]
+
+
+def raw_read(data):
+    """the curve test on the like-for-like pair (val_curve against train_eval_loss_no_reg_curve: both EMA weights,
+    no L2), every point kept (no interval median, hence no first interval to drop)"""
+    d = json.load(open(data))
+    rows = {}
+    for run, e in sorted(d.items()):
+        if not e.get("train_eval"):
+            print(f"{run}: no train_eval curve")
+            continue
+        q = quality(e["val_curve"], e["train_eval"], drop_first=False)
+        rows[run] = q
+        print(f"{run:70s} sep {q['separation']:6.2f}  end_up {q['end_up']:6.2f}  " + ("good" if q["well"] else "BAD"))
+    print(f"{sum(q['well'] for q in rows.values())} of {len(rows)} good")
+    json.dump({"bars_nats": BAR, "rows": rows}, open(data.replace(".json", "_read.json"), "w"), indent=1)
+
+
+def raw_fig(data, runs, base):
+    """one panel per run (two columns): the training loss as logged at every step, the validation loss and the
+    training-event loss at the validation's weights at each validation, against step, raw, on a symlog y axis"""
+    import plot_style as ps
+    d = json.load(open(data))
+    fig, axes = ps.figure(2, (len(runs) + 1) // 2, squeeze=False)
+    for ax, run in zip(axes.flat, runs):
+        run, _, lab = run.partition("=")
+        e = d[run]
+        es = eval_steps(e)
+        ax.plot(e["step"], e["loss"], color=ps.C.blue, lw=0.5, label="training, per batch")
+        # the log's validations, step 0 (the parent before any fine-tune step) included
+        ax.plot(e["log_steps"], e["log_val"], color=ps.C.vermillion, marker="o", ms=2.5, label="validation")
+        ax.plot(es, e["train_eval"], color=ps.C.green, marker="s", ms=2, ls="--", label="training, as validation")
+        # linear within 10 nats of zero, where the curves end; logarithmic above, where the first steps sit
+        ax.set_yscale("symlog", linthresh=10.0, linscale=3.0)
+        ax.set_xlabel("training step"); ax.set_ylabel("loss (negative\nlog-likelihood, nats)")
+        if lab:
+            ps.process_label(ax, lab, loc="lower left")   # make_room moves the curves' tail above it
+    ps.legend(axes.flat[0], "upper right")
     print(ps.save(fig, base))
 
 
@@ -472,9 +557,20 @@ def main():  # dup-ok: argparse boilerplate (collect/read), no shared logic
     v = sub.add_parser("runsfig"); v.add_argument("data"); v.add_argument("runs", nargs="+"); v.add_argument("--out", required=True)
     g = sub.add_parser("ftfig"); g.add_argument("search"); g.add_argument("arms"); g.add_argument("--out", required=True)
     q = sub.add_parser("fairnlofig"); q.add_argument("data"); q.add_argument("--out", required=True)
+    x = sub.add_parser("raw"); x.add_argument("pattern"); x.add_argument("--out", required=True)
+    x.add_argument("--site", default="ccin2p3")
+    y = sub.add_parser("rawread"); y.add_argument("data")
+    z = sub.add_parser("rawfig"); z.add_argument("data"); z.add_argument("runs", nargs="+")
+    z.add_argument("--out", required=True)
     j = sub.add_parser("jumps"); j.add_argument("data"); j.add_argument("runs", nargs="+")
     a = ap.parse_args()
-    if a.cmd == "jumps":
+    if a.cmd == "raw":
+        raw_collect(a.pattern, a.out, a.site)
+    elif a.cmd == "rawread":
+        raw_read(a.data)
+    elif a.cmd == "rawfig":
+        raw_fig(a.data, a.runs, a.out)
+    elif a.cmd == "jumps":
         jumps(a.data, a.runs)
     elif a.cmd == "fairnlofig":
         fairnlo_fig(a.data, a.out)

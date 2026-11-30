@@ -1,0 +1,168 @@
+{
+ "bars_nats": {
+  "separation": 0.5493061443340549,
+  "end_up": 0.34657359027997264
+ },
+ "rows": {
+  "kit_A_ft_ee_uug_me2_n100000_t1831_pre_catft_A0_seed43": {
+   "separation": 0.15123432817088034,
+   "end_up": 0.0,
+   "v_min": -4.961555959202429,
+   "v_min_step": null,
+   "v_end": -4.961555959202429,
+   "well": true
+  },
+  "kit_A_ft_ee_uug_me2_n100000_t1831_pre_catft_A1_seed43": {
+   "separation": 0.1286432929552912,
+   "end_up": 0.0,
+   "v_min": -4.366294303450104,
+   "v_min_step": null,
+   "v_end": -4.366294303450104,
+   "well": true
+  },
+  "kit_A_ft_ee_uug_me2_n100000_t1831_pre_catft_A3_seed43": {
+   "separation": 0.017335187855374634,
+   "end_up": 0.0,
+   "v_min": -4.8870995609390375,
+   "v_min_step": null,
+   "v_end": -4.8870995609390375,
+   "well": true
+  },
+  "kit_A_ft_ee_uug_me2_n100000_t1831_pre_catft_A4_r3_seed43": {
+   "separation": 0.12507797843480306,
+   "end_up": 0.0,
+   "v_min": -4.512942498742828,
+   "v_min_step": null,
+   "v_end": -4.512942498742828,
+   "well": true
+  },
+  "kit_A_ft_ee_uug_me2_n100000_t1831_pre_catft_A4_seed43": {
+   "separation": 0.1110579344551752,
+   "end_up": 0.0,
+   "v_min": -4.45288307400152,
+   "v_min_step": null,
+   "v_end": -4.45288307400152,
+   "well": true
+  },
+  "kit_A_ft_ee_uug_me2_n100000_t1831_pre_catft_A5a_seed43": {
+   "separation": 0.14199906682524732,
+   "end_up": 0.0,
+   "v_min": -4.422241106308304,
+   "v_min_step": null,
+   "v_end": -4.422241106308304,
+   "well": true
+  },
+  "kit_A_ft_ee_uug_me2_n100000_t1831_pre_catft_A6_r3_seed43": {
+   "separation": 0.07315009685039353,
+   "end_up": 0.0,
+   "v_min": -4.416540088330148,
+   "v_min_step": null,
+   "v_end": -4.416540088330148,
+   "well": true
+  },
+  "kit_A_ft_ee_uug_me2_n100000_t1831_pre_catft_A6_seed43": {
+   "separation": 0.14796733051875044,
+   "end_up": 0.0,
+   "v_min": -4.64052655580784,
+   "v_min_step": null,
+   "v_end": -4.64052655580784,
+   "well": true
+  },
+  "kit_A_ft_ee_uug_me2_n100000_t1831_pre_catft_L1_seed43": {
+   "separation": 0.1518092181736579,
+   "end_up": 0.0,
+   "v_min": -4.2410215964317,
+   "v_min_step": null,
+   "v_end": -4.2410215964317,
+   "well": true
+  },
+  "kit_A_ft_ee_uug_me2_n100000_t1831_pre_catft_L3_seed43": {
+   "separation": 0.027506060687149336,
+   "end_up": 0.0,
+   "v_min": -4.498251311663459,
+   "v_min_step": null,
+   "v_end": -4.498251311663459,
+   "well": true
+  },
+  "kit_A_ft_ee_uugg_me2_n100000_t1831_pre_catft_A0_seed43": {
+   "separation": 0.11830496663268542,
+   "end_up": 0.0,
+   "v_min": -3.736178009855199,
+   "v_min_step": null,
+   "v_end": -3.736178009855199,
+   "well": true
+  },
+  "kit_A_ft_ee_uugg_me2_n100000_t1831_pre_catft_A1_seed43": {
+   "separation": 0.5419846210903786,
+   "end_up": 0.0974046480719708,
+   "v_min": -2.8332824779410437,
+   "v_min_step": null,
+   "v_end": -2.735877829869073,
+   "well": true
+  },
+  "kit_A_ft_ee_uugg_me2_n100000_t1831_pre_catft_A3_seed43": {
+   "separation": 0.13322435929981924,
+   "end_up": 0.0,
+   "v_min": -4.008229332152849,
+   "v_min_step": null,
+   "v_end": -4.008229332152849,
+   "well": true
+  },
+  "kit_A_ft_ee_uugg_me2_n100000_t1831_pre_catft_A4_r3_seed43": {
+   "separation": 0.3486422534374104,
+   "end_up": 0.0,
+   "v_min": -3.5914014135481738,
+   "v_min_step": null,
+   "v_end": -3.5914014135481738,
+   "well": true
+  },
+  "kit_A_ft_ee_uugg_me2_n100000_t1831_pre_catft_A4_seed43": {
+   "separation": 0.3152822632681225,
+   "end_up": 0.0,
+   "v_min": -3.549353909625111,
+   "v_min_step": null,
+   "v_end": -3.549353909625111,
+   "well": true
+  },
+  "kit_A_ft_ee_uugg_me2_n100000_t1831_pre_catft_A5a_seed43": {
+   "separation": 0.5952082059072352,
+   "end_up": 0.11360384771501275,
+   "v_min": -2.8407242790893426,
+   "v_min_step": null,
+   "v_end": -2.72712043137433,
+   "well": false
+  },
+  "kit_A_ft_ee_uugg_me2_n100000_t1831_pre_catft_A6_r3_seed43": {
+   "separation": 0.14266513149997984,
+   "end_up": 0.0,
+   "v_min": -4.362499798806716,
+   "v_min_step": null,
+   "v_end": -4.362499798806716,
+   "well": true
+  },
+  "kit_A_ft_ee_uugg_me2_n100000_t1831_pre_catft_A6_seed43": {
+   "separation": 0.13653870599411178,
+   "end_up": 0.0,
+   "v_min": -4.407657059392874,
+   "v_min_step": null,
+   "v_end": -4.407657059392874,
+   "well": true
+  },
+  "kit_A_ft_ee_uugg_me2_n100000_t1831_pre_catft_L1_seed43": {
+   "separation": 0.3497886185614,
+   "end_up": 0.0006845334649514534,
+   "v_min": -2.719098674778124,
+   "v_min_step": null,
+   "v_end": -2.7184141413131724,
+   "well": true
+  },
+  "kit_A_ft_ee_uugg_me2_n100000_t1831_pre_catft_L3_seed43": {
+   "separation": 0.10234137984765136,
+   "end_up": 0.0,
+   "v_min": -3.866653301305999,
+   "v_min_step": null,
+   "v_end": -3.866653301305999,
+   "well": true
+  }
+ }
+}
