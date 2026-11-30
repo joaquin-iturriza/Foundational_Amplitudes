@@ -55581,7 +55581,8 @@ entries:
       (analysis/storage/cc_disk_freed.py @4077f4d9f): five passes freed 45.5 GiB from 6.77 GiB free. lxplus EOS 978.34 GB
       of 1.00 TB logical on 2026-11-28: no room for runs_from_lxplus (step 7).'
   step_waits:
-    '7': '2026-12-05'
+    '7': '2026-11-30 read: lxplus EOS free 10.0 GB logical (989.94 of 1.00 TB used) vs 35 GiB needed (2x the 17.3 GiB copy);
+      CC free 10.65 GiB of 512 GiB. Waits until lxplus EOS has at least 35 GiB free'
   targets:
   - batch: disk_inventory
     wall_h: 1.0
