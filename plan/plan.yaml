@@ -63370,6 +63370,25 @@ entries:
       A1 fine-tunes move, from-scratch A4 sane (0.83, 0.42). A read-only investigation is running; no Z+ng, t tbar or H5 fine-tune
       read is reported before it closes. (4) Curve test (kit_curves read, CC + lxplus): every t tbar one-loop fine-tune and
       every KIT fine-tune from a catalog parent fails; their wins are not counted (read.py flags).'
+  - at: '2026-11-30T03:27:00+00:00'
+    text: '2026-11-30T04:30: Cause of the A4/A6 Z+ng fine-tunes not moving mu (read-only investigation, CC reads of FA-ccin2p3-c1b33c1d
+      (n<=3 -> 4, D_ft 1e4) and -3b1c5741 (1e3)): a structural defect of the asymptotic-factor readout with model.input_asym_regular_target=emission,
+      not the scorer, the sigma stage or the head map (log: ''asym output shift -0.7222 std 1.12'', exact). The fine-tune
+      keeps the parent''s centre of log F (buffer asym_logF0 = 7.827, the n<=3 mixture; experiment.py:1323 fills this run''s
+      20.4, then the parent checkpoint overwrites it on load, base_experiment.py:1621), so on Z+4g every singular term (wrappers._asym_mu:
+      sd*cbar + logD + logF - logF0) is lifted by 20.4 - 7.83 = 12.6 nats, while the coefficients are capped by tanh at +-_ASYM_BOUND
+      x the parent''s asym_sd = +-10.24 nats (wrappers.py:181, 301-333) and the output shift is a buffer: the level is out
+      of reach, the residual stays +11.73 (in-job preds_val median ln pred/true 11.728 / 11.729 at 1e4 / 1e3), sigma grows
+      to absorb it (NLL ln 10.7 + 0.5 (10.47/10.7)^2 = 2.85, the flat curve), mu-MSE 118 throughout (best_step 486 / 1). Contrast:
+      offsets the readouts can reach are learned in 489 steps (A3 +2.17 -> -0.02, A0 3.82 -> 0.003, L3 3.28 -> -0.02); emission
+      arms do not move (A4 11.729 -> 11.728, A6 6.928 -> 6.928; n<=2 -> 3 A4 7.875 -> 7.875). Not affected: KIT fine-tunes
+      from catalog parents A4/A6 (bias <= 0.001; catalog asym_sd 5.37 / 11.49, caps +-54 / +-115 nats), t tbar one-loop A4/A6
+      (asym_logF0 = 0). Not explained: catalog H5 A6 / A5c at D_ft 1e3 (1.52 / 2.68 against scratch 0.73 / 0.83; its run dirs
+      keep no preds_val.npz, unread). Fix chosen (keeps ''the fine-tune starts from the parent''s function'', Joaquin 2026-11-12,
+      as the plain head whose mu bias is trainable): a zero-initialised trainable level added to the asymptotic-factor output
+      shift under a fine-tune, so the level moves freely while step 0 is the parent''s function; re-centring asym_logF0 on
+      the run''s mean was rejected because it changes the step-0 function. Then smoke (D395), design revision, design review,
+      rerun the 12 A4/A6 Z+ng fine-tunes (n=2,3,4 x D_ft 1e3, 1e4), read.'
   step_waits:
     '7': FA-lxplus-e27bd191 (slim n<=3 parent A0, --time 30 h)
     '1': 'FA-ccin2p3-9ff9a223 (L3''s KIT u ubar g g fine-tune from its catalog parent; the other 7 of batch ft_l3_twin read:
