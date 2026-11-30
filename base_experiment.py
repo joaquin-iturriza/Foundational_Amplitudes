@@ -69,6 +69,21 @@ cs = ConfigStore.instance()
 cs.store(name="base_attention", node=SelfAttentionConfig)
 cs.store(name="base_mlp", node=MLPConfig)
 
+def _check_slim_layout(cfg, pretrained_path):
+    """Refuse an L-GATr-slim parent of the other layout (models/lgatr_slim_mup.py, "1.4.4" or "2.0"): the non-strict
+    loads below would half-load it (norm gains, qkv bias) with only a log line. A config without the key is 1.4.4."""
+    net = cfg.model.get("net", {}) if hasattr(cfg, "model") else {}
+    if "MuPLGATrSlim" not in str(net.get("_target_", "")):
+        return
+    pcfg_f = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(pretrained_path))), "config.yaml")
+    if not os.path.exists(pcfg_f):
+        return
+    pnet = OmegaConf.load(pcfg_f).get("model", {}).get("net", {})
+    mine, theirs = str(net.get("layout", "1.4.4")), str(pnet.get("layout", "1.4.4"))
+    if "MuPLGATrSlim" in str(pnet.get("_target_", "")) and mine != theirs:
+        raise ValueError(f"fine-tune: parent {pcfg_f} is L-GATr-slim layout {theirs}, this run {mine}")
+
+
 def _torch_load(path, **kwargs):
     """Load a PyTorch checkpoint, transparently decompressing .pt.gz if needed."""
     if path.endswith('.gz') and os.path.exists(path):
@@ -1526,6 +1541,7 @@ class BaseExperiment:
         try:
             ck = _torch_load(pretrained_path, map_location=self.device, weights_only=False)
             LOGGER.info(f"Fine-tuning: loading pretrained weights from {pretrained_path}")
+            _check_slim_layout(self.cfg, pretrained_path)
             # the parent's weights as its validation scored them (its reported loss): with EMA on, the EMA average
             # (D63; docs/results.tex sec:ema-ckpt)
             _ft0 = (self.cfg.get("fine_tune", None) if hasattr(self.cfg, "get")

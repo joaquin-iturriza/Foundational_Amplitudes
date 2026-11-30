@@ -219,6 +219,27 @@ def test_port_matches_lgatr_latest():
     assert all(p.abs().max() == 0 for k, p in fresh.named_parameters() if k.endswith("linear_s.bias"))
 
 
+
+def test_fine_tune_refuses_other_slim_layout():
+    """base_experiment._check_slim_layout: a parent of the other slim layout (a config without the key is 1.4.4)."""
+    from base_experiment import _check_slim_layout
+    run = tempfile.mkdtemp()
+    os.makedirs(os.path.join(run, "models"))
+    ck = os.path.join(run, "models", "model_run0_best.pt.gz")
+    slim = {"_target_": "models.lgatr_slim_mup.MuPLGATrSlim"}
+    child = lambda **kw: OmegaConf.create({"model": {"net": dict(slim, **kw)}})   # noqa: E731
+    for parent, kid, ok in (({}, {}, True), ({}, {"layout": "2.0"}, False), ({"layout": "2.0"}, {"layout": "2.0"}, True),
+                            ({"layout": "2.0"}, {}, False)):
+        OmegaConf.save(OmegaConf.create({"model": {"net": dict(slim, **parent)}}), os.path.join(run, "config.yaml"))
+        try:
+            _check_slim_layout(child(**kid), ck)
+            assert ok, (parent, kid)
+        except ValueError:
+            assert not ok, (parent, kid)
+    OmegaConf.save(OmegaConf.create({"model": {"net": {"_target_": "models.lloca.LLOCAMuPTransformer"}}}),
+                   os.path.join(run, "config.yaml"))
+    _check_slim_layout(child(layout="2.0"), ck)   # a non-slim parent is left to the loader
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):

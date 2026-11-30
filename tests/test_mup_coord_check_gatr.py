@@ -23,19 +23,19 @@ import os, sys
 # tests/ -> repo root on sys.path so project-root modules import when run directly.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from models.lgatr_slim_mup import MuPLGATrSlim
-from models.lgatr_mup import MuPLGATr
 from lloca.mup import MuAdam, finalize
 
 
-def build(net_kind, width, mode):
+def build(net_kind, width, mode, layout="1.4.4"):
     if net_kind == "slim":
-        net = MuPLGATrSlim(
+        net = MuPLGATrSlim(layout=layout,
             in_v_channels=1, out_v_channels=0, hidden_v_channels=width,
             in_s_channels=4, out_s_channels=1, hidden_s_channels=2 * width,
             num_blocks=4, num_heads=2, parametrization=mode,
         )
         probe = net.linear_out  # readout
     else:
+        from models.lgatr_mup import MuPLGATr   # full L-GATr: its import fails on lgatr 2.0 (gatr_config)
         net = MuPLGATr(
             in_mv_channels=1, out_mv_channels=1, hidden_mv_channels=width,
             in_s_channels=4, out_s_channels=1, hidden_s_channels=width,
@@ -45,7 +45,7 @@ def build(net_kind, width, mode):
     return net, probe
 
 
-def run(net_kind, mode, widths, steps, lr, seed, device):
+def run(net_kind, mode, widths, steps, lr, seed, device, layout="1.4.4"):
     torch.manual_seed(seed)
     if net_kind == "slim":
         vec = torch.randn(1, 16, 1, 4, device=device)
@@ -59,7 +59,7 @@ def run(net_kind, mode, widths, steps, lr, seed, device):
     mags = []
     for w in widths:
         torch.manual_seed(seed)
-        net, probe = build(net_kind, w, mode)
+        net, probe = build(net_kind, w, mode, layout)
         net = net.to(device)
         finalize(net)
         opt = MuAdam(net.parameters(), lr=lr) if mode == "mup" else \
@@ -81,6 +81,15 @@ def run(net_kind, mode, widths, steps, lr, seed, device):
     return np.array(mags)
 
 
+def test_slim_coord_check():
+    """μP: the readout input's L1 stays flat over widths 4-64 (|slope| < 0.25, main()'s verdict) at both slim layouts."""
+    w = [4, 8, 16, 32, 64]
+    for layout in ("1.4.4", "2.0"):
+        slope = np.polyfit(np.log(w), np.log(run("slim", "mup", w, 5, 1e-2, 0, "cpu", layout)), 1)[0]
+        print(f"layout {layout}: slope {slope:+.3f}")
+        assert abs(slope) < 0.25, (layout, slope)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--net", choices=["slim", "full"], default="slim")
@@ -89,10 +98,11 @@ def main():
     ap.add_argument("--steps", type=int, default=5)
     ap.add_argument("--lr", type=float, default=1e-2)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--layout", choices=["1.4.4", "2.0"], default="1.4.4")
     args = ap.parse_args()
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
-    mags = run(args.net, args.mode, args.widths, args.steps, args.lr, args.seed, device)
+    mags = run(args.net, args.mode, args.widths, args.steps, args.lr, args.seed, device, args.layout)
     log_w = np.log(np.array(args.widths, float))
     slope = np.polyfit(log_w, np.log(mags), 1)[0]
     print(f"net={args.net} mode={args.mode}")

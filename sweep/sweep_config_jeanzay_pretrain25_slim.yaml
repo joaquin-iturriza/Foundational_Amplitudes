@@ -33,6 +33,7 @@ fixed_params:
   # --- model: L-GATr-slim muP, ~1.57M params (matched to LLoCa's 1.61M) ---
   model: lgatr_slim
   model.net.num_blocks: 8
+  model.net.layout: "1.4.4"        # tab:arch's net; config/model/lgatr_slim.yaml now defaults to upstream's 2.0
   model.net.num_heads: 2            # fixed structure (muP width axis = hidden channels)
   model.net.hidden_v_channels: 52
   model.net.hidden_s_channels: 104
