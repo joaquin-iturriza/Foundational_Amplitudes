@@ -58130,6 +58130,60 @@ entries:
       18 one-core CPU jobs ~1 h, ~0.5 GB preds (467 runs in relmeasure_lists, design says 468). Searched: median, relative
       measure, Delta, delta_audit, delta_d10, delta_het, seed spread, ladder_seeds, seeded_ab, transfer_all, star_arms, rung_grid_new,
       ladder_nlo_hists in docs/results.tex, analysis/transfer, decisions D613-D638.'
+  - at: '2026-11-30T02:03:51+00:00'
+    question: 'Step 3 of the passed 2026-11-28 design: on the W-pole probe (u dbar -> e+ nu_e) and the EW-Sudakov probe (e+e-
+      -> d dbar, EW one-loop), ladder step 1 (the arm without its structure) is missing at D=10^1,10^1.5,10^2.5,10^3,10^3.5
+      (udbar_enu) and 10^1,10^1.5,10^2.5,10^3.5 (ee_dd_ew_nlo), 9 cells whose checkpoints were pruned; so the arm-over-step-1
+      read of those two star arms (median |ln(|M|^2_pred/|M|^2_true)| on the test events, D627/D636) is missing there. Retrain
+      each of the 9 selected step-1 trials from its own config (scripts/job_rerun_trial.sh, cold, same seed, same parent tp3_ladder_r1/trial_0047,
+      same pools) and Delta-evaluate it, to fill those cells and re-read both arms'' verdicts against step 1.'
+    prior: 'Searched docs/results.tex, plan show transfer_relmeasure, site decisions --project FA for rerun, job_rerun_trial,
+      reproduce, star_arms, wpole, sudakovew, udbar_enu, ee_dd_ew_nlo. Found: the passed design of this entry (2026-11-28T19:54)
+      listed these 9 cells as missing, arm over scratch read only, GPU rerun held by D623 (now met, D649). par:ladder_relmeasure
+      (d9982f305): W-pole arm reads gain on its probe against scratch, a loss on ee->dd (0.46); EW-Sudakov arm read without
+      step 1 below 10^4. docs/results.tex lowd_ft paragraph (line ~16585): a default rerun of a grid trial against its record
+      is within 1.2x in 36 of 60 cells, median |log10| ratio 0.035, 90% quantile 0.41 decades (up to 11.7x, uubar_gg rung
+      1 D=10^2): a training rerun is a draw inside the seed spread, not a bit-exact copy. job_rerun_trial.sh was used for
+      those reruns (f0ea79adf, 9d8667e17: one repeat of a rerun off its record by >2x). New here: the 9 step-1 cells on the
+      two chosen-point star probes.'
+    measure: 'Per rerun cell: median over the test events of |ln(pred/true)| (primary), median |Delta| and MSE(log|M|^2) beside,
+      from tools/eval_delta.py on the rerun''s best checkpoint (run by job_rerun_trial.sh in the job, preds in $SCRATCH/zz_delta/<sweep>__trial_NNNN_rerun),
+      packed by analysis/transfer/collect_delta.py and read by transfer_relmeasure.py as the cell''s step-1 value. Then G
+      = m_step1/m_arm per D for the W-pole and EW-Sudakov arms, the cell and probe verdicts redone with the same band S(p,k),
+      relm_star redrawn with the filled step-1 curves. Precision check per rerun: its rebuilt validation MSE against the rerun''s
+      own training record (result.json val_loss x prepd_std^2) within 1.2x, as every other cell. The rerun''s record against
+      the original trial''s record is reported per cell.'
+    check: 'Existing data: delta_medians.json at D=10^4 (ee->bb 1-loop scratch 7.17e-4 against step 1 1.15e-4, 6.3x) shows
+      the measure separates arms on one probe; relmeasure_cells.json already holds step 1 on both probes at the D where checkpoints
+      survived (udbar_enu d4, d8; ee_dd_ew_nlo d4, d6, d8), read against the arm, so the measure exists and moves between
+      step 1 and the arm on these probes. The launch path ran end to end before: job_rerun_trial.sh reruns plus eval_delta
+      on lxplus (the lowd_ft reruns, the tp3_scr_ee_bb_nlo_d8 trial_0154 repeat), so no smoke is needed (D395 covers new paths
+      only).'
+    fixed: 'Each trial''s own config.yaml (HPs, steps T=176..8000, data.seed 42, seed 42, batch, recipe transfer_probe_<probe>.yaml,
+      parent runs/tp3_ladder_r1/trial_0047/models/model_run0_best.pt(.gz), fine_tune.map_head as in its config); the pools
+      the original trained on: lxplus''s, where the trials ran (ee_dd_ew_nlo val/test pools dated 2026-10-04 on lxplus; CC''s
+      were rewritten 2026-11-28 22:49 UTC and differ by md5, so these jobs run on lxplus only, which site pick FA --jobs 9
+      --mem 8G allotted whole); the trial selection (best of the two chosen points r1_chosen.json on the original record:
+      udbar_enu d2 t145, d3 t87, d5 t51, d6 t39, d7 t35; ee_dd_ew_nlo d2 t15, d3 t33, d5 t14, d7 t90); evaluation as in the
+      passed design.'
+    control: The arm on the same probe, same D, same chosen points and test events (tp3_swpolefte_udbar_enu_d<k>, tp3_ssudakovewfte_ee_dd_ew_nlo_d<k>),
+      and scratch on the same probe; step 1 is itself the control of the arm (the arm without its structure).
+    seeds: One rerun per cell, the trial's own seed 42 (a rerun, not a new seed). The noise is the passed design's band S(p,k)
+      = max(s_seed, s_search), s_seed taken as the median over the seven probes with fresh-seed reruns at D_k (these probes
+      have none; stated assumption), s_search the ee->nunu two-search ratio at D_k.
+    outcome: 'A rerun cell is read (drawn and counted) if its eval reproduces its own training record within 1.2x; if its
+      record is off the original trial''s record by more than S(p,k), it is listed apart with that ratio and not read (something
+      other than run-to-run noise differs), and drawn with an open marker. Then per arm on its own probe, against step 1:
+      cell gain if m_step1/m_arm > S, loss if < 1/S, else within spread; probe verdict by the passed majority rule (gain if
+      most cells gain and none loses, loss mirrored, else inconclusive). Yes: the W-pole and EW-Sudakov arms each get a verdict
+      against step 1 over all seven D; no: cells listed apart stay missing and the verdict is read on the cells that remain,
+      the count stated.'
+    sources: '1.2x eval reproduction <- the measured tf32off/recorded ratio of the 108 Jean Zay Delta evaluations (median
+      1.000, 98 within 1.2x), the passed design''s rule; S(p,k) <- the measured fresh-seed spreads (tp2_calib seed1/2, seeded_ab)
+      and the ee->nunu two-search best-against-best ratio (docs/results.tex sec:ladder), relmeasure_cells.json seed_spread/search_spread;
+      rerun-against-original bar S rather than 1.2x <- the measured rerun spread (docs/results.tex lowd_ft: 36 of 60 within
+      1.2x, 90% quantile 0.41 decades), which is a seed-level draw; majority rule <- the passed design (D627 question ''a
+      conclusive transfer result per probe, beyond the seed spread'')'
   step_why:
     3:
       feeds: 'D627: the arm-over-step-1 read on those two arms'
