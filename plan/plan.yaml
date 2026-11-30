@@ -64218,13 +64218,17 @@ entries:
   match: catcase_*
   evidence:
     runs:
+    - FA-ccin2p3-561a1ca4
     - FA-ccin2p3-589b85d2
-    commit: 943e98511
+    commit: 74fb2ab8b
     paths:
     - analysis/catalog_case/dan_on_v4.py
+    - analysis/catalog_case/data/dan_on_v4.json
     - analysis/catalog_case/data/dan_on_v4_seed_spread.json
+    - analysis/catalog_case/data/dan_on_v4_seen.json
     - analysis/catalog_case/data/existing_cross.json
     - analysis/catalog_case/existing_cross.py
+    - analysis/catalog_case/figs/dan_on_v4_axes.png
     - recipes/catalog_daniel_v4_train.yaml
     - recipes/gen_catalog_daniel.py
     - scripts/job_dancat_v4_gen.sh
