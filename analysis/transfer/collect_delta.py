@@ -1,7 +1,7 @@
 """Pack the test-split Delta = (A_theta - A)/A of every tools/eval_delta.py output on this site into one npz,
 keyed <sweep>__<trial>, and print it base64 after a __B64__ line (site run brings it home; delta_plots.py reads
 analysis/transfer/delta_data/<site>.npz). Login node, CPU only.
-    python analysis/transfer/collect_delta.py [$SCRATCH/zz_delta]
+    python analysis/transfer/collect_delta.py [$SCRATCH/zz_delta] [glob of the output dirs, default *]
 """
 import base64, glob, io, json, os, sys
 
@@ -25,7 +25,7 @@ def stale(d):
     return any(line.strip() == "ema: true" for line in cfg.splitlines() if not line.startswith(" "))
 
 
-for f in sorted(glob.glob(os.path.join(root, "*", "preds_test.npz"))):
+for f in sorted(glob.glob(os.path.join(root, sys.argv[2] if len(sys.argv) > 2 else "*", "preds_test.npz"))):
     if stale(os.path.dirname(f)):
         print(f"{os.path.basename(os.path.dirname(f))} skipped: live weights of an EMA run (before the fix)", file=sys.stderr)
         continue
