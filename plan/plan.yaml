@@ -58027,7 +58027,7 @@ entries:
   asks: []
   owner:
     agent: a2e067ac2e71ccb54
-    state: working
+    state: closed
     since: '2026-11-30T09:55:31+00:00'
     state_at: '2026-11-30T10:17:40.359000+00:00'
     context: 257789
@@ -58511,24 +58511,35 @@ entries:
     '3': FA-jeanzay-ad9ea13b FA-jeanzay-50733bf4 FA-jeanzay-84be2e2b FA-jeanzay-b0e534a5 FA-jeanzay-77f77d30 FA-jeanzay-b853586d
       FA-jeanzay-2bba70dc FA-jeanzay-5c54dda0 FA-jeanzay-d31d6611 FA-jeanzay-959b419c FA-jeanzay-3681cd2f FA-jeanzay-58947511
   handoff:
-    state: 'Joaquin 2026-11-30: remake the scaling figures (the paper draft''s rung_focus, finale_synth_paper, star_arms,
-      star_arms2; results.tex fig:rung_grid, fig:star_arms, fig:rung_grid_new) in their own layout in median |ln(pred/true)|.
-      Code done (c9f70544e, repo-reviewer passed): TP_MEASURE=relm makes star_arms.py, rung_focus.py, finale_synth_scaling.py,
-      rung_grid.py draw the same MSE-selected trials in median |ln| (cells.value, relm_delta.med; undrawn trials printed).
-      star_arms_relm and star_arms2_relm drawn, all cells but the apart udbar_enu step-1 10^3 rerun; captions pass check_caption
-      (scratchpad trm2/cap_star_arms*_relm.txt). rung_focus/finale: 971 of 1047 trials lack a Delta eval; 783 have checkpoints
-      (lists relmeasure_lists/ladder_{jeanzay,lxplus}_*.txt), 188 are pruned (ladder_pruned.txt). Eval design recorded 09:44,
-      design-reviewer FIX 09:49 (ee_bb_nlo truth after D111 correction; JZ checkout at 8fb002e, sync route and per-trial time;
-      retraining cost): next step recorded. Question to Joaquin (GPU budget 110 GPU-h incl. 87 to retrain the 188) refused
-      by plan ask''s message-match check, carried in the report.'
-    decisions: 'Joaquin''s: D627, D636. Mine: trial selection stays on MSE so relm figures read the same runs as the MSE ones
-      (CLAUDE.md: checkpoint selection on val_loss_no_reg); star_arms2 legends cleared jointly (y range then 4e-6..2e2 against
-      data 1e-4..0.4: re-justify or relayout); eval on the site holding the checkpoint (CC 6.8 GB free).'
-    ruled_out: copying the JZ/lxplus runs to CC (6.8 GB free, ~22 GB needed)
-    running: none
-    files: analysis/transfer/relm_delta.py, cells.py, star_arms.py, rung_focus.py, finale_synth_scaling.py, relmeasure_lists/ladder_*.txt,
-      figs/star_arms_relm.png, figs/star_arms2_relm.png
-    written: '2026-11-30T09:52:01+00:00'
+    state: 'Joaquin 2026-11-30 (D655 ''Just give me the plots without them then''): rung_focus, rung_focus_paper, finale_synth_paper
+      redrawn in median |ln(pred/true)| in their own layout, the 162 deleted cells absent (caption names them), plus the star-arm
+      figures, all with captions. Design PASSED 10:23 (eval-only re-reads, training-time truth via eval_delta reshift 5ec370585).
+      Running: lxplus 11 jobs / 359 trials (step 2 waits), Jean Zay 12 jobs / 415 trials (step 3 waits); Jean Zay ee_bb_nlo
+      40 trials held for ladder_data_check''s JZ D111 correction (step 4, date wait). Next on the runs'' end: collect_delta
+      -> delta_data/<site>_ladder.npz, relm_delta.report (1.2x), TP_MEASURE=relm redraw rung_focus.py (and --paper), finale_synth_scaling.py
+      --paper, look at each, check_caption, hand back with star_arms_relm and star_arms2_relm. FIGURE RULE (coordinator 2026-11-30,
+      Joaquin forbids ''legends outside of the figures''; plot_style.save refuses legend_cell since 0542d8ad7): every figure''s
+      legend goes INSIDE the axes in a corner, y range kept to the data: put the legend where the data leave room, or widen
+      x. star_arms2_relm as drawn now (legend in a spare cell, my commit on star_arms.py) is NOT sendable: redraw it with
+      the legend inside (e.g. lower left/upper right where the falling curves leave room, or widen x), keeping y near the
+      data''s 1e-4..0.4. Captions: scratchpad trm3/cap_star_arms*_relm.txt (star_arms2''s needs re-checking after the redraw).
+      Tool gap for a mechanical-worker: site sync to Jean Zay stalls on every upload (push and bundle, even 25 commits/chunk);
+      the working route is a bundle made on CC, site copy CC->Jean Zay (relay path with MSS clamp), fetch into refs/ccorch/trunk,
+      then sync''s own ff steps; site sync needs that as its fallback. Jean Zay submissions currently need --no-sync --allow-stale.'
+    decisions: 'Joaquin''s: D627, D636, D655 (no retraining of the 162 deleted; plots without them). Mine: trial selection
+      on MSE so relm figures read the same runs as the MSE ones (checkpoint selection on val_loss_no_reg); eval on the site
+      holding the checkpoints though site pick allots CC (CC 6.8 GB free, holds none of them; in the passed design); score
+      every run on its training-time target (reshift, 5ec370585), checked on CC (0.0016041 vs 0.0016040 pre-correction) and
+      lxplus (0.996x recorded); Jean Zay ee_bb_nlo lists apart until JZ''s pools are corrected.'
+    ruled_out: copying runs to CC (6.8 GB free); chunked site sync to Jean Zay (stalls at any size); legend in a spare cell
+      (forbidden, refused by plot_style)
+    running: lxplus FA-lxplus-207a0663 afb1a803 6897f7e9 a3cbf0f8 008ffce4 916386f8 9503a048 5e1cc592 f2690dae 0d84cfd7 bd028a6b;
+      Jean Zay FA-jeanzay-ad9ea13b 50733bf4 84be2e2b b0e534a5 77f77d30 b853586d 2bba70dc 5c54dda0 d31d6611 959b419c 3681cd2f
+      58947511
+    files: tools/eval_delta.py, experiment.py (reshift_span_ckpt), analysis/transfer/star_arms.py, relm_delta.py, collect_delta.py,
+      rung_focus.py, finale_synth_scaling.py, relmeasure_lists/ladder_{lxplus,jeanzay}_*.txt, ladder_lxplus_traced.txt, ladder_jeanzay_bbnlo_*.txt,
+      ladder_pruned_trace.tsv
+    written: '2026-11-30T10:58:25+00:00'
   findings:
   - at: '2026-11-29T01:18:49+00:00'
     text: 'CC''s ee_bb_nlo test pool (datasets/ee_bb_nlo_25-1000GeV_test_amplitudes.npy) was rewritten on 2026-11-29 around
