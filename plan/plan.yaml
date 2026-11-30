@@ -58017,15 +58017,17 @@ entries:
   match: trrel_*
   evidence:
     runs: []
-    commit: aae8c2e71
+    commit: ca75ef7d3
     paths:
     - analysis/transfer/data/relmeasure_kin.npz
     - analysis/transfer/delta_data/relm_ccin2p3.npz
     - analysis/transfer/delta_data/relm_rerun_ccin2p3.npz
     - analysis/transfer/delta_data/relm_rerun_lxplus.npz
+    - analysis/transfer/finale_synth_scaling.py
     - analysis/transfer/relmeasure_cells.json
     - analysis/transfer/relmeasure_kin.py
     - analysis/transfer/relmeasure_lists
+    - analysis/transfer/star_arms.py
     - analysis/transfer/transfer_relmeasure.py
     - docs/results.tex
   dead_ends: []
