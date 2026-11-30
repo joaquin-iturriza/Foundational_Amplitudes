@@ -66451,6 +66451,79 @@ entries:
       one seed per D645; 8 trials with waves [3,3,2] as in the siblings; the searched space is the template''s coupled space
       minus the Muon and WSD knobs, which do not apply under Adam with plateau decay; HETEROSC; A1 and A7 differ only in target
       keys; D662 changes only Suprio''s antenna arm (A2), not A1 or A7 (launch.py ARM).'
+  - at: '2026-11-30T16:48:37+00:00'
+    question: 'REVISION 11e (step 11, revision 11a''s NO-at-the-working-point branch; revises 11d per the review FIX of 2026-11-30
+      16:50): A7 (Maitre and mass dimension removed: asymptotic-factor singular terms, regular part in the hybrid factor''s
+      units) loses the legs axis on Z+ng at the working point (read.py @51bafab77, median |ln(|M|^2_pred/|M|^2_true)|: Z+4g
+      zero-shot affine-mapped from the n<=3 parent A7 1.345 vs no preprocessing (A0) 0.438, 3.07x > bar 1.51; fine-tuned D_ft
+      1e3 A7 0.764 vs eikonal and couplings removed (A1) 0.199, 3.8x). Does A7 still lose the legs axis when its n<=3 parent
+      is at the best of an 8-trial single-fidelity DyHPO search? A7 searched ALONE first (review point 1). Feeds D624/D625:
+      A7 one target for every axis (YES) or ''not feasible with one target'' (NO).'
+    prior: '(a) par. ''Searched HPs, Suprio''s protocol and his network'' (D484, D498): 8-trial DyHPO per n of the template
+      space (MuonAdamW, WSD, batch 16384) lost to Suprio''s protocol at every n (n=4 1.6e-2 vs 8.7e-3): this search keeps
+      Suprio''s protocol (Adam, batch 1024, plateau, early stop) and searches lr, regularization_lambda, ema, ema_decay. (b)
+      The Adam+plateau DyHPO searches on Z+4g at 1e4 events (sweep/sweep_config_tp_zng_d1e4_adam_b128_zgggg.yaml and _b2048;
+      par. ''Batch or optimiser at 10^4 training events''; D507, D509, D514): within Adam+plateau at b128 the best val MSE
+      of 16 trials spans 0.0256-0.0587 (2.3x, analysis/zng_uq/data/d507_search_v2.json, recomputed 17:45) and the chosen trial''s
+      3 seeds 0.039-0.068 (1.7x, per the 16:50 review); D514 showed batch matters there. Bearing: that search is from scratch
+      on one multiplicity at 1e4 events; ours is a 1.5e6-event n<=3 pretraining-scale parent, so the within-protocol HP spread
+      (2.3x) is the closest measure of what this search can move, below the 3.07x and 3.8x gaps. (c) D649 (critical_batch
+      final protocol): pretraining keeps its batch, small-data fine-tunes search the batch as one more HP. Bearing: the parent
+      is a pretraining-scale run, so batch stays 1024 (Suprio''s protocol, the cell''s working point) and is not searched;
+      the D_ft 1e3/1e4 fine-tunes of the best trial use the same fine-tune recipe as every arm''s existing Z+ng fine-tunes
+      (launch.py zngft3: 49/489 steps, lr 0.1 x parent''s lr, revisions 11a-11c passed), so the comparison stays matched;
+      a fine-tune batch search would apply to every arm alike and is not this question. (d) No search of any joint n<=k Z+ng
+      parent exists (sweep/ and the run registry searched for zng3hpo: only this entry''s configs @e7affde2f).'
+    measure: 'The best trial by val_loss_no_reg (HPO objective, D613/D614), its HETEROSC final model after run.py''s sigma
+      stage (D276), read as the working-point parents: Z+4g zero-shot raw and affine-mapped (scripts/job_zng_zeroshot.sh ZNG_PARENT=<trial>/sigma_stage,
+      ZNG_OUT=runs/kit/zng_joint_pre_zng3hpo_A7_<trial>_n1000000, then analysis/zng_uq/benchmark.py collect), per-n reads
+      n=1..3, and Z+4g fine-tunes at D_ft 1e3 and 1e4 (launch.py zngft3 recipe, KIT_PARENT=<trial dir>, lr 0.1 x the trial''s
+      lr) against the existing from-scratch controls pre_zngscr3_<arm>_d*; median |ln ratio| with median |Delta|, delta plots
+      and distributions beside; kit_curves curve test on the best trial and its fine-tunes; read.py''s win rule.'
+    check: 'Within Adam+plateau on Z+4g the searched knobs (lr, reg, EMA) moved best val MSE 2.3x over 16 trials (d507_search_v2.json),
+      beyond the 1.51 bar, so the measure moves with this search''s knobs; but 2.3x (and the 1.7x seed spread) is below the
+      gaps to close (3.07x affine-mapped zero-shot vs A0, 3.8x D_ft 1e3 vs A1): the likely outcome is NO. Protocol-level change
+      (Suprio''s vs the template''s searched HPs, n=4 8.7e-3 vs 1.6e-2, 1.84x) shown beside, not used as this check.'
+    fixed: 'Everything of the parent pre_zng3_A7 (FA-ccin2p3-137692d6; its config.yaml is base_config): data = Zenodo 16793011
+      n=1..3 pools, 5e5 per n, pooled standardization, model, target keys, HETEROSC, heterosc_select mu_mse, float64, Adam,
+      weight_decay 0, ReduceLROnPlateau 0.3/10, validate every 1000, es_patience 20000, batch 1024, <= 2e5 steps single fidelity.
+      Config diff of a trial against the parent''s config.yaml (read on CC 17:40; fixed_params of sweep/sweep_config_pre_zng3hpo_A7.yaml
+      @e7affde2f): seed 43 -> 42 (sweep template''s seed; the arms'' read is one seed each, D645); warm_start_idx 0 -> null
+      (run_trial sets it; single fidelity, no warm start); training.lr 1e-3 -> searched log [3.333e-4, 3e-3] (HPO rule 2,
+      +-1/2 decade around 1e-3); regularization_lambda 0 -> searched log [1e-10, 1e-6] (rule 3); ema false -> searched {false,true};
+      ema_decay 0.96 -> searched [0.9, 0.999] (rule 3). Equal to the parent (set explicitly so the template cannot change
+      them): data.train_subsample null, data.eval_subsample null, data.memmap false, evaluation.train_subsample 2000, plot
+      true, fine_tune.pretrained_path null, dtype float64, heterosc_select mu_mse, the optimizer/scheduler/batch keys. Disk
+      (review 4): parent run dir 70 MB on CC (du 17:40: models 32, sigma_stage 31, plots 4.4, train_steps 3.1); 3 trials at
+      once 0.21 GB, all 8 0.56 GB, plus the best trial''s zero-shot dir (~0.14 GiB, the zz_v4 average) and 2 fine-tunes (<=0.1
+      GB each): < 1 GB against CC /sps/lpnhe 13 GB free (df 17:40) and lxplus EOS. Time (review 5): A7''s rate 73,000 steps
+      in 1:58 h (parent log) = 5.4 h per 2e5 steps; a trial early-stopping like the parent ~2.0 h; --time 07:00:00; waves
+      [3,3,2] by sweep/drive.py: expected end ~3 x 2.0 h = ~6 h + queue (CC wait ~0 min at 17:47), bound 3 x 5.4 = ~16 h,
+      i.e. 2026-12-01 morning at the latest; then the zero-shot and fine-tunes (~0.5 h). No date set by Joaquin; the answer
+      is needed before the axis verdict of D624. Cost: 8 x ~2.0 = ~16 GPU-h expected, 8 x 5.4 = 43 GPU-h if no trial early-stops
+      (just above the ~41 left of D648; the D395 smoke ~0.2 GPU-h).'
+    control: 'A7''s best trial against the working-point A0 parent pre_zng3_A0 and A1 parent pre_zng3_A1 and their fine-tunes
+      (A1''s n<=3 parent fails the curve test, sep 1.68: its wins count none, read.py); every fine-tune against the existing
+      from-scratch control of its arm at the same D_ft. A search can only improve A0 and A1, so a NO against their working
+      points stands; a YES against them is tuned-vs-untuned and triggers their searches (outcome).'
+    seeds: 'DyHPO seed 42, trial runs seed 42 (sweep template); one seed per arm (D645); waves [3,3,2] (3 start-up, 3 and
+      2 guided) as the sibling searches. D395 smoke first (review 6): sweep/sweep_config_pre_zng3hpo_A7_smoke50.yaml @44d849962,
+      one trial at 50 steps (validate every 10, es 200, drive.py, dry-run checked 17:47) through run.py''s sigma stage ->
+      runs/pre_zng3hpo_A7_smoke50/trial_0000/{config.yaml, models/model_run0_best.pt.gz, train_steps.npz, plots_0/, result.json,
+      sigma_stage/} and sweeps_local/pre_zng3hpo_A7_smoke50/results/*.json; then job_zng_zeroshot.sh ZNG_PARENT=runs/pre_zng3hpo_A7_smoke50/trial_0000/sigma_stage
+      ZNG_OUT=runs/kit/zng_joint_pre_zng3hpo_A7_smoke50_n1000 (1000 test events) -> <out>/recipes/, <out>/preds/kit_uq_z{g,gg,ggg,gggg}__me2.npz,
+      then benchmark.py collect --out a scratch json (row ''joint pre_zng3hpo_A7_smoke50_n1000|4''); then launch.py smoke_zngft3hpo_A7
+      (A_ft, Z+4g, D_ft 1000, 49 steps, KIT_PARENT=the trial dir, lr 0.1 x the trial''s lr) -> runs/kit/kit_A_ft_uq_zgggg_me2_n1000_t49_smoke_zngft3hpo_A7_seed43/{models,
+      sigma_stage, kit_benchmark/predictions.h5}, on the trial''s site.'
+    outcome: 'YES on legs if A7''s best is level or better (bar 1.51, no loss) than A0 and A1 at their working points on Z+4g
+      zero-shot raw and affine-mapped and fine-tuned at D_ft 1e3 and 1e4: then the same 8-trial search for A1 and A0 (best
+      against best) goes to Joaquin as a budget question with its cost (~42 + ~41 GPU-h) before any trial. NO if A7''s best
+      still loses a legs read beyond 1.51 to A0 or A1 at their working points (a search can only improve them, so the NO stands):
+      reported as ''not feasible with one target'', legs axis named, with the per-axis winners; expected outcome NO (check).
+      A best trial failing the curve test is listed apart and its reads count no win.'
+    sources: 1.51 bar <- the measured Z+ng three-seed spread (analysis/finetune_mechanism/data/d539s.json, 0.00779/0.00517);
+      8 trials <- D633; ~41 GPU-h left <- D648 as counted in revision 11a; 2.3x within-Adam spread <- analysis/zng_uq/data/d507_search_v2.json
+      (D507/D514)
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
