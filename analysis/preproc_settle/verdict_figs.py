@@ -1,0 +1,88 @@
+"""One figure per axis of the preprocessing test (training region and phase space from scratch, phase space fine-tuned,
+more legs, higher loops): each read's median |ln(|M|^2_pred/|M|^2_true)| per target, from data/read.json (read.py).
+An open marker is a run that fails the validation-curve test (listed apart, its wins not counted).
+    python analysis/preproc_settle/verdict_figs.py
+"""
+import json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", ".."))
+import plot_style as ps  # noqa: E402
+
+ARMS = {"A0": "plain $\\ln|\\mathcal{M}|^2$", "A1": "emission scales (adopted)", "A2": "Suprio's target",
+        "A3": "dipole factor", "A4": "dipole factor + emission scales", "A5a": "emission scales + constants",
+        "A5b": "emission scales + Breit-Wigner", "A5c": "one loop over Born", "A6": "every known factor removed",
+        "L1": "emission scales, Laplace loss", "L3": "dipole factor, Laplace loss"}
+C = ps.C
+_UNUSED = {"A0": (C.grey, "o"), "A1": (C.blue, "s"), "A2": (C.green, "D"), "A3": (C.vermillion, "^"),
+         "A4": (C.orange, "v"), "A5a": (C.sky, "<"), "A5b": (C.purple, ">"), "A5c": (C.purple, "P"),
+         "A6": ("#000000", "X"), "L1": (C.blue, "*"), "L3": (C.vermillion, "*")}
+PROC = {"ee_uug_me2": r"$u\bar ug$", "ee_uugg_me2": r"$u\bar ugg$"}
+STRATUM = {"coll_y": "collinear", "coll_gg_y": "$gg$ collinear", "coll_qg_y": "$qg$ collinear", "soft_x": "soft"}
+
+
+def row_name(axis, read):
+    p, _, rest = read.partition(" ")
+    if p in PROC:
+        return PROC[p] + (" bulk core" if "bulk core" in rest else " deepest " + STRATUM[rest.split()[-1]])
+    d = "$10^3$" if "D_ft 1000 " in read + " " else "$10^4$"
+    tag = "zero-shot" if "zero-shot" in axis else "fine-tuned" if "fine-tuned" in axis else "from scratch"
+    if read.startswith("t tbar"):
+        return r"%s, $D_{\rm train}=$%s" % (tag, d)
+    if "H5" in read:
+        return "zero-shot" if tag == "zero-shot" else r"%s, $D_{\rm train}=$%s" % (tag, d)
+    if "H2p5" in read:
+        return r"catalogue $2\to5$"
+    if "H2" in read:
+        return r"catalogue $2\to4$"
+    if "zero-shot" in read:
+        return r"$Z+4g$, " + ("shape only" if "affine" in read else "raw")
+    return r"%s, $D_{\rm train}=$%s" % (tag, d)
+
+
+# one figure per question: (name, the reads it shows as axis|substring-of-read filters, process label or None)
+FIGS = [("verdict_kit_scratch", ["training region", "phase space, from scratch"], None),
+        ("verdict_kit_finetuned", ["phase space, fine-tuned (bulk core)", "phase space, fine-tuned"], None),
+        ("verdict_legs_zeroshot", ["legs, zero-shot"], None),
+        ("verdict_legs_zng", ["legs, fine-tuned", "legs, from scratch (control)"], r"$q\bar q\to Z+4g$"),
+        ("verdict_loops_tt", ["loops, fine-tuned|t tbar", "loops, from scratch (control)|t tbar"],
+         r"$e^+e^-\to t\bar t$"),
+        ("verdict_loops_catalogue", ["loops, zero-shot", "loops, fine-tuned|H5", "loops, from scratch (control)|H5"],
+         None)]
+
+
+def main():
+    import math
+    reads = json.load(open(os.path.join(HERE, "data", "read.json")))["reads"]
+    out = os.path.join(HERE, "figs")
+    os.makedirs(out, exist_ok=True)
+    for name, axes, lab in FIGS:
+        fig, (ax, cell) = ps.figure(ncols=2)
+        rows = [r for a in axes for r in reads if r["axis"] == a.split("|")[0] and a.partition("|")[2] in r["read"]]
+        val = lambda r, a: (r["arms"].get(a) or [None])[0]   # noqa: E731
+        arms = sorted({a for r in rows for a in r["arms"] if val(r, a)},   # best to worst: mean log over the reads
+                      key=lambda a: sum(math.log(val(r, a)) for r in rows if val(r, a))
+                      / sum(1 for r in rows if val(r, a)))
+        for i, r in enumerate(rows):
+            col, m = ps.CYCLE[i % len(ps.CYCLE)], "osD^v<>"[i % 7]
+            first = True
+            for a in arms:
+                v, ok = r["arms"].get(a, [None, None])
+                if v is not None:
+                    ax.plot([v], [len(arms) - 1 - arms.index(a)], m, color=col, mfc=col if ok is not False else "none",
+                            label=row_name(r["axis"], r["read"]) if first else None)
+                    first = False
+        if any(r["arms"].get(a, [None, None])[1] is False for r in rows for a in arms):
+            ax.plot([], [], "o", color=ps.C.grey, mfc="none", label="open: fails the validation-curve test")
+        ax.set_yticks(range(len(arms)))
+        ax.set_yticklabels([ARMS[a] for a in arms][::-1])
+        ax.set_xscale("log")
+        ax.set_xlabel(r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
+        if lab:
+            ps.process_label(ax, lab)
+        ps.legend_cell(cell, ax)
+        ps.save(fig, os.path.join(out, name))
+
+
+if __name__ == "__main__":
+    main()
