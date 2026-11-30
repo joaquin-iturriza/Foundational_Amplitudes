@@ -136,7 +136,32 @@ def grid(base, probes, panel, own, whole=False):
     ph = {l: h for h, l in zip(*best[1].get_legend_handles_labels())}
     ps.legend(best[1], best[2], handles=[ph.get(l, hl[l]) for l in names], labels=names, fontsize=ps.LEGEND_MIN_PT)
     print(f"{os.path.basename(base)}: common legend in panel {cells.index(best[1])} {best[2]}, covers {best[0]} points")
+    for ax in cells:
+        clear_legends(ax)
     ps.save(fig, base)
+
+
+def clear_legends(ax, step=0.1, cap=3.0):
+    """Open the y range on each legend's side until no legend covers a point (Joaquin 2026-11-30: legends inside the
+    axes, never on the data; the best corner of a 12-panel grid still covered up to 88 points). Log y only; at most
+    `cap` decades added, then it reports what is still covered."""
+    from matplotlib.legend import Legend
+    legs = [a for a in ax.artists if isinstance(a, Legend)] + ([ax.legend_] if ax.legend_ else [])
+    rend, added = ax.figure.canvas.get_renderer(), 0.0
+    while added < cap:
+        hit = [g for g in legs if ps.covered(ax, g)]
+        if not hit:
+            return
+        lo, hi = ax.get_ylim()
+        ab = ax.get_window_extent(rend)
+        for g in hit:
+            if g.get_window_extent(rend).y0 + g.get_window_extent(rend).height / 2 > ab.y0 + ab.height / 2:
+                hi *= 10 ** step
+            else:
+                lo /= 10 ** step
+        ax.set_ylim(lo, hi)
+        added += step
+    print(f"clear_legends: {ax._ps_label.get_text()}: legends still cover {sum(ps.covered(ax, g) for g in legs)} points")
 
 
 if __name__ == "__main__":
