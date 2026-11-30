@@ -7,7 +7,7 @@ Targets, per event (experiment._physics_logF, _antenna_log; wrappers._asym_terms
 of value minus median, so the IDEN constants (A5a) and the coupling constants never show):
     plain      ln|M|^2                                                    A0; the stored target of A3
     emis       ln|M|^2 + sum_k ln q_k^2 - q ln(4 pi alpha_s)              A1; A5a; A4/A6's regular target
-    suprio     ln|M|^2 + (N-4) ln s_hat - q ln(4 pi alpha_s) - ln(N_c^(1+n_g) R)   A2 (one q qbar line + gluons only)
+    suprio     ln|M|^2 + (N-4) ln s_hat - q ln(4 pi alpha_s) - ln(N_c^(1+n_g) R)   A2 (every process: R = 1 without a coloured particle)
     hybrid     ln|M|^2 + (N-4) ln s_hat - q ln(4 pi alpha_s)              A7's regular target (+ its constant c_p)
     bw         emis + ln(((s_hat - M_Z^2)^2 + M_Z^2 G_Z^2)/M_Z^4)         A5b, on e+e- -> b b~ g only (its s-channel Z)
     dipole     ln|M|^2 - ln sum_t D_t (unit coefficients; events without a term keep ln|M|^2)
@@ -19,6 +19,7 @@ initial-state dipoles on, model.input_asym_initial as the Z+ng runs), catalog_v4
 from the n<=3 parents at D_ft 1e4 (zng_ft_benchmark_r3.json), each run's kit_benchmark/predictions.h5.
     python analysis/preproc_settle/target_hists.py collect|collect-tp   # CC CPU jobs (call again to read) -> data/target_hists.npz, _truepred.json
     python analysis/preproc_settle/target_hists.py plot|plot-tp         # -> figs/target_<dataset>, figs/truepred_<dataset>
+    (collect and plot take dataset keys to do only those, merged into the existing npz / summary)
 """
 import base64, io, json, os, sys
 
@@ -38,7 +39,13 @@ DS = {"ee_uug": ("kit", "kit_ee_uug__me2", r"$e^+e^-\to u\bar ug$"),
       "zgggg": ("kit", "kit_uq_zgggg__me2", r"$q\bar q\to Zgggg$"),
       "ee_tt_loop": ("kit", "kit_ee_tt__virt_finite", r"$e^+e^-\to t\bar t$, one loop"),
       "v4_epem_bbxg": ("pool", "v4_epem_bbxg", r"$e^+e^-\to b\bar bg$"),
-      "v4_epem_bbxgz": ("pool", "v4_epem_bbxgz", r"$e^+e^-\to b\bar bgZ$")}
+      "v4_epem_bbxgz": ("pool", "v4_epem_bbxgz", r"$e^+e^-\to b\bar bgZ$"),
+      # colourless classes (Joaquin 2026-11-30, "without any coloured leg ... we should check in those cases too"):
+      # Suprio's R = 1 there, so his target is the s_hat-units one; no dipole term
+      "v4_epem_wpwm": ("pool", "v4_epem_wpwm", r"$e^+e^-\to W^+W^-$"),
+      "v4_epem_zz": ("pool", "v4_epem_zz", r"$e^+e^-\to ZZ$"),
+      "v4_epem_amupmum": ("pool", "v4_epem_amupmum", r"$e^+e^-\to\mu^+\mu^-\gamma$"),
+      "v4_epem_wpwmzz": ("pool", "v4_epem_wpwmzz", r"$e^+e^-\to W^+W^-ZZ$")}
 TP = {"ee_uug": ("ee_uug_me2", "ee_uug"), "ee_uugg": ("ee_uugg_me2", "ee_uugg"), "zgggg": None}
 
 REMOTE_TGT = r'''
@@ -70,6 +77,8 @@ for key, (kind, src) in spec.items():
         pc = kh.catalog_entry(src); name = src
     else:
         f = find_pool(src, role="val", any_window=True)
+        if f is None:
+            print("TGTH_MISSING", src); continue
         rows = np.asarray(np.load(f, mmap_mode="r")[:NEV], dtype=np.float64)
         pc = mg.PROCESSES[src]; o = mg.order_vector(pc); nl, q = int(o[0]), int(o[2]); name = src
         af = f[:-4] + ".alphas.npy"
@@ -98,11 +107,14 @@ for key, (kind, src) in spec.items():
     lse = torch.logsumexp(torch.where(on, logD, torch.full_like(logD, -torch.inf)), 1)
     r["logD"] = torch.where(on.any(1), lse, torch.zeros_like(lse)).numpy()
     r["on"] = on.any(1).numpy()
-    try:   # Suprio's R: experiment._antenna_log, defined on one massless q qbar line plus gluons
+    if not any(1 <= abs(x) <= 6 or x == 21 for x in pdg):
+        r["lant"] = np.zeros(n_ev)   # no coloured particle: R = 1 (experiment._antenna_log, preproc_settle step 8)
+    else:
+      try:   # Suprio's R: experiment._antenna_log
         me = types.SimpleNamespace(cfg=OmegaConf.create({"data": {"target_physics_antenna": True}}),
                                    _slot_pdgs_by_name={name: pdg})
         r["lant"] = AmplitudeExperiment._antenna_log(me, name, P)
-    except AssertionError:
+      except AssertionError:
         pass
     if src == "v4_epem_bbxg":
         r["lbw"] = np.log(((sh - MZ ** 2) ** 2 + MZ ** 2 * GZ ** 2) / MZ ** 4)
@@ -175,11 +187,12 @@ def tp_spec():
     return spec
 
 
-def collect():
+def collect(only=()):
+    """only: the datasets to (re)compute, merged into the existing npz (default: all)."""
     from analysis.common.readers import site_python
-    s = base64.b64encode(json.dumps({k: (v[0], v[1]) for k, v in DS.items()}).encode()).decode()
+    s = base64.b64encode(json.dumps({k: (v[0], v[1]) for k, v in DS.items() if not only or k in only}).encode()).decode()
     got = site_python(REMOTE_TGT, [str(NEV), s], "TGTH", timeout=1800)
-    have = {}
+    have = dict(np.load(NPZ)) if only and os.path.exists(NPZ) else {}
     for k, b in got.items():
         z = np.load(io.BytesIO(base64.b64decode(b)))
         have.update({f"{k}/{x}": z[x] for x in z.files})
@@ -232,14 +245,18 @@ def _band(ax, x, v, nb, **st):
     return m
 
 
-def plot():
+def plot(only=()):
+    """only: the datasets to draw (default: all); the summary keeps the others' entries."""
     import matplotlib.pyplot as plt
     import plot_style as ps
     z = np.load(NPZ)
     col = {"plain": ps.C.blue, "emis": ps.C.vermillion, "suprio": ps.C.green, "hybrid": ps.C.orange,
            "bw": ps.C.purple, "dipole": ps.C.sky, "vob": ps.C.yellow}
-    summ = {}
+    sf = os.path.join(HERE, "data", "target_hists_summary.json")
+    summ = json.load(open(sf)) if only and os.path.exists(sf) else {}
     for k, (_, _, lab) in DS.items():
+        if (only and k not in only) or f"{k}/lnM2" not in z.files:
+            continue
         T = targets(z, k)
         v = {n: x - np.median(x) for n, x in T.items()}
         if k == "ee_tt_loop":
@@ -277,7 +294,7 @@ def plot():
                        "slope_x1": float(np.polyfit(X[0][0], x, 1)[0])} for n, x in v.items()}
         summ[k]["dipole_share_on"] = float(np.mean(z[f"{k}/on"]))
         summ[k]["n"] = int(len(z[f"{k}/lnM2"]))
-    json.dump(summ, open(os.path.join(HERE, "data", "target_hists_summary.json"), "w"), indent=1)
+    json.dump(summ, open(sf, "w"), indent=1)
     print("TARGETS " + json.dumps(summ))
 
 
@@ -326,4 +343,5 @@ def plot_tp():
 
 
 if __name__ == "__main__":
-    {"collect": collect, "collect-tp": collect_tp, "plot": plot, "plot-tp": plot_tp}[sys.argv[1]]()
+    c, only = sys.argv[1], tuple(sys.argv[2:])   # collect|plot [dataset ...]
+    {"collect": collect, "collect-tp": collect_tp, "plot": plot, "plot-tp": plot_tp}[c](*((only,) if only else ()))
