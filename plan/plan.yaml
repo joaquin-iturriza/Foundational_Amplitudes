@@ -58793,8 +58793,18 @@ entries:
       2026-11-12T01:19, 2026-11-13T06:45, 2026-10-05T21:47, 2026-10-26T22:54, 2026-11-18T23:56, 2026-10-05T02:23, 2026-10-23T03:02,
       2026-11-19T00:37 (other studies or general complaints): none approves a slim search or a GPU cost for it'
     blocks: 'the L-GATr-slim read (step 4): the search, then slim at the winner'
-    blocks_steps: &id004
+    blocks_steps:
     - 4
+  - ask: 'Your hold: ''No don''t do that.'' (2026-11-30). Joaquin, did it stop the 1e6 KIT rung relaunch (14 runs, ~11 GPU-h),
+      the A7 mixed-target arm (29 runs, ~14 GPU-h), or both? Nothing submitted for either.'
+    at: '2026-11-30T10:51:57+00:00'
+    searched: 'site decisions --project FA through D655; the main session''s relay of 2026-11-30; the entry''s open asks (only
+      the slim search, step 4); Joaquin''s messages 2026-11-10T02:08 (an upload on KIT factors) and 2026-11-14T04:31 (a SciPost
+      template): both predate the hold and do not say which step it stops'
+    blocks: step 2 (1e6 rung) and step 6 (A7)
+    blocks_steps: &id004
+    - 2
+    - 6
   step_why:
     2:
       feeds: 'which target preprocessing to adopt (D624/D625): data savings'
@@ -65823,22 +65833,13 @@ entries:
     units: null
     start: '2026-11-30T09:17:27+00:00'
     at: '2026-11-30T09:17:27+00:00'
-  ask: 'GPU budget: 70 GPU-h above 30 with no decision covering it (D648 approved up to about 62 GPU-h of conditional searches).
-    The L-GATr-slim Z+ng parent at the fixed recipe (Suprio''s protocol, n<=3, 2e5 steps, 8.8 h) fails the curve test (validation
-    separation 1.07 nats against the 0.55 bar; LLoCa''s plain-target parent 0.49), and the design reads a failing slim run
-    only after an 8-trial single-fidelity DyHPO search of slim at the plain target: 8 trials x ~8.8 h x 1 GPU = ~70 GPU-h.
-    Run that search, or report slim as failing the curve test at Suprio''s recipe without a search?'
-  waiting_since: '2026-11-30T10:04:08+00:00'
-  searched: 'site decisions --project FA through D654 (D648 caps conditional searches at about 62 GPU-h; no decision names
-    a slim search or its cost); the entry''s design 20f and the older cost row ''L-GATr-slim 71 (its A0 search 39)''. Joaquin''s
-    messages read: 2026-11-28T19:09 (meeting notes: ''pre-processing compared to L-GATr-slim as in Fig.2'', asks for the comparison,
-    names no search or cost); 2026-11-30T09:45 (asks which runs make table 3 of the draft and how they were done, not this
-    search); 2026-11-12T17:57 (a curve failure is a bad HP combination, found by search: the method, not its GPU cost); 2026-11-22T02:55
-    (asks for updates and why scratch beats fine-tuning); 2026-11-06T04:28 (worktrees, sampling); 2026-11-14T04:31 (the draft
-    text), 2026-11-16T20:00 (writing style), 2026-11-10T02:08 (an upload on curves), 2026-10-23T02:12, 2026-11-12T01:19, 2026-11-13T06:45,
-    2026-10-05T21:47, 2026-10-26T22:54, 2026-11-18T23:56, 2026-10-05T02:23, 2026-10-23T03:02, 2026-11-19T00:37 (other studies
-    or general complaints): none approves a slim search or a GPU cost for it'
-  blocks: 'the L-GATr-slim read (step 4): the search, then slim at the winner'
+  ask: 'Your hold: ''No don''t do that.'' (2026-11-30). Joaquin, did it stop the 1e6 KIT rung relaunch (14 runs, ~11 GPU-h),
+    the A7 mixed-target arm (29 runs, ~14 GPU-h), or both? Nothing submitted for either.'
+  waiting_since: '2026-11-30T10:51:57+00:00'
+  searched: 'site decisions --project FA through D655; the main session''s relay of 2026-11-30; the entry''s open asks (only
+    the slim search, step 4); Joaquin''s messages 2026-11-10T02:08 (an upload on KIT factors) and 2026-11-14T04:31 (a SciPost
+    template): both predate the hold and do not say which step it stops'
+  blocks: step 2 (1e6 rung) and step 6 (A7)
   blocks_steps: *id004
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
