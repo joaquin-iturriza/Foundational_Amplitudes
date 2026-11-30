@@ -66588,6 +66588,9 @@ entries:
     '8': FA-lxplus-4abdd5dd FA-lxplus-f37b9931 FA-ccin2p3-25446f77
     '7': FA-ccin2p3-e28eb769 FA-ccin2p3-63ad32ea FA-ccin2p3-999d566c FA-ccin2p3-0fe85dad FA-ccin2p3-5829b6b1 FA-lxplus-4b81bdce
       FA-ccin2p3-cffc0f52 FA-ccin2p3-76715aa8 FA-ccin2p3-856d30a1
+    '6': 'site pick capacity for the cat_a7 parent: at 14:10 UTC 128G/4cpu fits nowhere now (CC has 76 GPUs that could hold
+      it) and submit is refused; the A7 catalogue smoke passed (V3_SHORT_DONE, MaxRSS 84 GiB, 2h48); resubmit at the next
+      wake (step 7''s runs, ~0.4 h) with SUBEPOCH_OK=1, --mem 128G, --time 06:00:00 (target 4.7 h recorded)'
   handoff:
     state: '2026-11-30 ~15:00 CET. Step 9 done: verdict_figs.py one panel per read in the standard box @0db63cbbb (9 figures;
       captions scratchpad verdict_captions2.txt, check_caption OK; main session holds them until the A7 and A2 rows exist);
