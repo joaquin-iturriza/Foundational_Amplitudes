@@ -14,11 +14,14 @@ which the re-read must reproduce (readout.py).
           loop, D = 316..1e4, through the fine-tune configs at the stage-2 scratch best's HPs: null (every parameter a
           fresh init, shrink_perturb [0,1]) and pre (the parent's weights); seed 42; their scratch is dsave's scr cell
 The transfer grid and the ladder are re-read by plan entry transfer_relmeasure (its outputs are taken as they are);
+  s2      this entry's step 2 (data/step2_runs.json): the five arms (S, F, NatS, FatS, SatF) x seeds 42-44 at D = 3162,
+          every submission (a rerun of a blown-up arm included, tagged by its trial index); seed 42 of S and F on
+          b b~ -> Z Z carries the stage-2 cell's test MSE(ln) as `repro` (reported); `recorded` is the run's own best val
 ft_harm's first-round small-D models were deleted (D149) and cannot be re-read.
 
     python3 analysis/ft_edge/cells.py   -> data/cells.json
 """
-import json, os
+import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 A = os.path.dirname(HERE)
@@ -88,8 +91,42 @@ def nullp():
                    recorded={"test_mse_ln": rec[(t, round(10 ** (k / 2)))][arm]["test_mse"]})
 
 
+def own_val(rid):
+    """the run's own best val_loss_no_reg (standardised mu MSE) from its RESULT_JSON log line, None for a failed run"""
+    import re, subprocess
+    log = subprocess.run(["site", "logs", rid, "-n", "100000"], capture_output=True, text=True).stdout
+    m = re.search(r"^RESULT_JSON (\{.*\})$", log, re.M)
+    return json.loads(m.group(1)).get("val_loss") if m else None
+
+
+def s2():
+    rec = {(c["target"], c["arm"]): c["recorded"] for c in dsave() if round(c["D"]) == 3162}
+    for r in json.load(open(os.path.join(HERE, "data", "step2_runs.json"))):
+        if not r.get("rid"):
+            continue
+        v = own_val(r["rid"])
+        src = {"S": "scr", "F": "ft"}.get(r["arm"])
+        # the design's reproduction check (b b~ -> Z Z seed 42 of S and F, reruns included; t t~'s are new cells):
+        # compared and reported by readout.py, never a reason to drop the cell
+        repro = rec[(r["target"], src)] if src and r["seed"] == 42 and r["target"] == "bbx_zz" else None
+        yield dict(set="s2", target=r["target"], D=3162.0, arm=f"{r['arm']}_t{r['idx']}", seed=r["seed"], run_dir=r["run_dir"],
+                   site="ccin2p3", recorded={"val_mse_std": v} if v is not None else {}, repro=repro)
+
+
+def s2r():
+    """step 4's corrected-target cell: the bests of the two full-batch t t~ one-loop searches re-run on today's pools"""
+    sys.path.insert(0, HERE)
+    import submit_step2 as sub
+    for init, arm in (("ft", "ft"), ("scr", "scr")):
+        idx = sub.best_idx("ee_ttbar_nlo", init)
+        tr = json.load(open(os.path.join(A, "..", "sweeps_local", sub.sweep("ee_ttbar_nlo", init), "driver_state.json")))["trials"]
+        v = next(x for x in (tr.values() if isinstance(tr, dict) else tr) if x.get("hp_idx") == idx)
+        yield dict(set="s2r", target="ee_ttbar_nlo", D=3162.0, arm=arm, seed=42, run_dir=sub.trial_dir("ee_ttbar_nlo", init),
+                   site="ccin2p3", recorded={"val_mse_std": v["val_loss"]})
+
+
 if __name__ == "__main__":
-    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp())
+    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s2r())
     json.dump(rows, open(os.path.join(HERE, "data", "cells.json"), "w"), indent=0)
     from collections import Counter
     print(len(rows), Counter((r["set"], r["site"]) for r in rows))

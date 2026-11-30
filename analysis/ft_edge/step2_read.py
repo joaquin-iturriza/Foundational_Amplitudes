@@ -1,0 +1,111 @@
+"""Plan ft_edge step 2, the readout (design passed @430d2a404): the five arms at D_train = 3162, three seeds each.
+
+Arms (submit_step2.py): S from scratch at its search best; F fine-tuned at its search best; NatS the fine-tune path from
+a fresh muP init at S's HPs; FatS the fine-tune path from the parent's weights at S's HPs; SatF scratch at F's HPs.
+  arms     per arm, test median |ln(pred/true)| at the best checkpoint (readout.load('s2'), the sigma stage's
+           preds_test.npz), all events and step 1's four regions, MSE(ln) beside it; the geometric 3-seed mean, the
+           seed spread max/min; each design pair A/B against s = the larger of the two arms' spreads
+  edge     G = S / F (3-seed geometric means) against readout.band(3162)
+  blown    every run that did not end: where it blew up (its log's 'Training diverged ... at step N'), listed apart
+  traj     per run along the 24 checkpoints (data/step2_traj.json, readout.py traj): val median |ln|, train, refit head,
+           CKA, distance from the start and update size per group, optimizer norms, lr; k_x = the first checkpoint
+           where an arm's val median |ln| is above S's 3-seed maximum and stays above for the next two (design)
+    python3 analysis/ft_edge/step2_read.py [--figs]   -> data/step2_read.json, figs/ft_edge_s2_*
+"""
+import json, os, re, subprocess, sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE); sys.path.insert(0, ROOT)
+import readout as R  # noqa: E402
+
+ARMS = ("S", "F", "NatS", "FatS", "SatF")
+# the design's control field: each pair isolates one change (A against B)
+PAIRS = (("NatS", "S", "the fine-tune path"), ("FatS", "NatS", "the parent's weights"),
+         ("F", "FatS", "the fine-tune's HPs given the parent"), ("SatF", "S", "the fine-tune's HPs given scratch's init"),
+         ("F", "SatF", "the init and path at F's HPs"), ("FatS", "S", "path and weights together at S's HPs"))
+RUNS = json.load(open(os.path.join(HERE, "data", "step2_runs.json")))
+g = lambda x: float(np.exp(np.mean(np.log(x))))
+sp = lambda x: float(max(x) / min(x)) if len(x) > 1 else 1.0
+
+
+def blowups():
+    """{rid: step} of every step-2 run whose log says it diverged (base_experiment's divergence abort)"""
+    out = {}
+    for r in RUNS:
+        if not r.get("rid"):
+            continue
+        st = subprocess.run(["site", "runs", "--id", r["rid"]], capture_output=True, text=True).stdout
+        if "FAILED" not in st:
+            continue
+        log = subprocess.run(["site", "logs", r["rid"], "-n", "100000"], capture_output=True, text=True).stdout
+        m = re.search(r"Training diverged: .* at step (\d+)", log)
+        out[r["rid"]] = int(m.group(1)) if m else None
+    return out
+
+
+def arms(target):
+    meta, runs = R.load("s2")
+    cells = {t: R.regions(v["lnt"], v["r"], v.get("ymin")) for t, v in runs.items() if f"|{target}|" in t}
+    by = {}
+    for t, v in cells.items():
+        by.setdefault(t.split("|")[3].split("_t")[0], []).append((t, v))
+    out = {"per_run": {t: {k: x["med_r"] for k, x in v.items()} | {"mse": v["all"]["mse"]} for t, v in cells.items()},
+           "missing": {t: m["missing"] for t, m in meta.items() if m["missing"] and f"|{target}|" in t}, "arm": {}}
+    regs = ("all",) + tuple(R.REG)
+    for a, rows in by.items():
+        out["arm"][a] = {reg: {"gmean": g([v[reg]["med_r"] for _, v in rows if reg in v]),
+                               "spread": sp([v[reg]["med_r"] for _, v in rows if reg in v])} for reg in regs}
+        out["arm"][a]["mse_gmean"] = g([v["all"]["mse"] for _, v in rows])
+        out["arm"][a]["n_seeds"] = len(rows)
+    out["pairs"] = {}
+    for A, B, what in PAIRS:
+        if A in out["arm"] and B in out["arm"]:
+            row = {"what": what}
+            for reg in regs:
+                q = out["arm"][A][reg]["gmean"] / out["arm"][B][reg]["gmean"]
+                s = max(out["arm"][A][reg]["spread"], out["arm"][B][reg]["spread"])
+                row[reg] = {"ratio": q, "s": s, "class": "A worse" if q > s else "A better" if q < 1 / s else "within"}
+            row["mse_ratio"] = out["arm"][A]["mse_gmean"] / out["arm"][B]["mse_gmean"]
+            out["pairs"][f"{A}/{B}"] = row
+    if "F" in out["arm"] and "S" in out["arm"]:
+        G = out["arm"]["S"]["all"]["gmean"] / out["arm"]["F"]["all"]["gmean"]
+        out["edge"] = {"G": G, "band": R.band(3162), "class": R.cls(G, R.band(3162))}
+    return out
+
+
+def traj(target):
+    """per arm: {step: [val med_r per seed]} and the k_x of each arm against S (the design's rule)"""
+    T = json.load(open(R.TRAJ))
+    by = {}
+    for r in RUNS:
+        tr = T.get(r["run_dir"]) if r.get("rid") and r["target"] == target else None
+        if not tr or "missing" in tr:
+            continue
+        by.setdefault(r["arm"], []).append((r, tr))
+    curves = {a: [{s["step"]: s for s in tr["steps"] if "val" in s} for _, tr in v] for a, v in by.items()}
+    steps = sorted({k for a in curves.values() for c in a for k in c if isinstance(k, int)})
+    smax = {k: max(c[k]["val"]["med_r"] for c in curves.get("S", []) if k in c) for k in steps
+            if any(k in c for c in curves.get("S", []))}
+    out = {"steps": steps, "k_x": {}}
+    for a, cs in curves.items():
+        if a == "S":
+            continue
+        med = {k: float(np.median([c[k]["val"]["med_r"] for c in cs if k in c])) for k in steps if any(k in c for c in cs)}
+        above = [k for k in steps if k in med and k in smax and med[k] > smax[k]]
+        ks = [k for i, k in enumerate(steps) if all(x in above for x in steps[i:i + 3])]
+        out["k_x"][a] = ks[0] if ks else None
+        out.setdefault("last_read", {})[a] = max(med)    # a blown-up arm's curve ends here
+    return out, curves
+
+
+if __name__ == "__main__":
+    res = {"blown": blowups()}
+    for tg in sorted({r["target"] for r in RUNS}):
+        res[tg] = {"arms": arms(tg)}
+        if os.path.exists(R.TRAJ):
+            res[tg]["traj"], _ = traj(tg)
+    json.dump(res, open(os.path.join(HERE, "data", "step2_read.json"), "w"), indent=1)
+    print(json.dumps(res, indent=1)[:6000])

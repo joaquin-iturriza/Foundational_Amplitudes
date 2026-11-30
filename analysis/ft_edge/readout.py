@@ -175,7 +175,23 @@ def summary(T):
     return out
 
 
-SETS = ("dsave", "restart", "zng4g", "nullp")
+SETS = ("dsave", "restart", "zng4g", "nullp", "s2", "s2r")
+TRAJ = os.path.join(DATA, "step2_traj.json")
+
+
+def collect_traj():
+    """Step 2's per-run trajectory.json files (analysis/ft_edge/trajectory.py, written in each run's job) from CC, as
+    one CPU job: first call submits, a later one reads -> data/step2_traj.json {run_dir: trajectory, or missing}."""
+    from analysis.common.readers import site_python
+    script = ("import glob, json, os\n"
+              "out = {}\n"
+              "for r in json.load(open('analysis/ft_edge/data/step2_runs.json')):\n"
+              "    f = os.path.join(r['run_dir'], 'trajectory.json')\n"
+              "    out[r['run_dir']] = json.load(open(f)) if os.path.exists(f) else {'missing': 'no trajectory.json'}\n"
+              "print('FTTRAJ ' + json.dumps(out))\n")
+    d = site_python(script, [], "FTTRAJ", timeout=1800)
+    json.dump(d, open(TRAJ, "w"))
+    print(f"{sum('missing' not in v for v in d.values())} of {len(d)} trajectories")
 
 
 def nullp_read(cells, dsave):
@@ -472,6 +488,13 @@ if __name__ == "__main__":
                     off.setdefault(t, {})[key] = {"reread": m, "recorded": r0}
         for t in off:
             out[s]["cells"].pop(t, None)
+        if s == "s2":   # the design's reproduction check against the stage-2 cell: reported, the cell kept
+            rp = {f"{c['set']}|{c['target']}|{c['D']:g}|{c['arm']}|s{c['seed']}": c.get("repro")
+                  for c in json.load(open(os.path.join(DATA, "cells.json"))) if c["set"] == "s2"}
+            out[s]["repro"] = {t: {"test_mse_ln": meta[t]["test"]["full"]["mse_ln"], "stage2": r0["test_mse_ln"],
+                                   "ratio": meta[t]["test"]["full"]["mse_ln"] / r0["test_mse_ln"]}
+                               if t in meta and meta[t].get("test") else {"stage2": r0["test_mse_ln"], "missing": True}
+                               for t, r0 in rp.items() if r0}
         out[s]["rebuild_off"] = off
         out[s]["check_worst_rel"] = worst
     T = dsave_table(out["dsave"]["cells"])

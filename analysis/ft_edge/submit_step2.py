@@ -39,8 +39,10 @@ def best_idx(t, init):
     if t not in RERUN:
         return BEST[t][init]
     tr = json.load(open(f"{R}/sweeps_local/{sweep(t, init)}/driver_state.json"))["trials"]
-    tr = [v for v in (tr.values() if isinstance(tr, dict) else tr) if v.get("status") == "observed" and v.get("val_loss") is not None]
-    assert len(tr) >= 8, f"{sweep(t, init)}: {len(tr)} of 8 trials observed"
+    tr = list(tr.values() if isinstance(tr, dict) else tr)
+    # a trial that blew up is one of the search's 8 (listed apart, never rerun): the search is done when all 8 ended
+    assert sum(v.get("status") in ("observed", "failed") for v in tr) >= 8, f"{sweep(t, init)}: fewer than 8 trials ended"
+    tr = [v for v in tr if v.get("status") == "observed" and v.get("val_loss") is not None]
     return min(tr, key=lambda v: v["val_loss"])["hp_idx"]
 
 
@@ -103,8 +105,11 @@ def main():
     ap.add_argument("--interactive", action="store_true", help="site pick's interactive placement (a batch under 1 GPU-h)")
     ap.add_argument("--targets", nargs="*", default=(), help="only these targets (t t~ one loop waits on its re-run searches)")
     ap.add_argument("--only", default=None, help="regex on '<target> <arm> <seed>'")
-    ap.add_argument("--idx-add", type=int, default=0, help="a rerun under new trial indices (idx + this; < 100 keeps them apart from the next arm's)")
+    ap.add_argument("--idx-add", type=int, default=0, help="a rerun under new trial indices (idx + this, 3..7: an arm's seeds sit at +0..2 and the next arm at +10)")
     a = ap.parse_args()
+    assert a.idx_add == 0 or 3 <= a.idx_add <= 10 - len(SEEDS), "--idx-add: 3..7 (an arm's trials are 10 apart)"
+    taken = {r["run_dir"] for f in ("step2_runs.json", "step2_smoke.json")
+             if os.path.exists(p := f"{R}/analysis/ft_edge/data/{f}") for r in json.load(open(p))}
     done = []
     for j in jobs(a.smoke, a.targets):
         j["idx"] += a.idx_add
@@ -117,6 +122,7 @@ def main():
         assert set(j["hp"]) <= set(SHARED) | {"training.lr", "fine_tune.lr_scale", "fine_tune.layer_decay",
                                               "fine_tune.shrink_perturb"}, j["hp"]
         rd = f"runs/{j['sweep']}/trial_{j['idx']:04d}"
+        assert a.dry or rd not in taken, f"{rd} already submitted (step2_runs.json): a rerun takes another --idx-add"
         hp = {**j["hp"], "seed": j["seed"], "training.save_model_at_steps": "[" + ",".join(map(str, j["ckpt"])) + "]"}
         cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_traj.sh", "--item", "ft_edge",
                *(["--interactive"] if a.interactive else []), *(["--no-sync"] if a.no_sync else []), "--disk-gb", a.disk_gb, "--note", f"ft_edge step 2 {tag}{' smoke' if a.smoke else ''}", f"--hdr=--time={j['limit']}",
