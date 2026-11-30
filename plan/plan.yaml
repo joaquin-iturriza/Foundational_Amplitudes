@@ -57272,9 +57272,9 @@ entries:
     decision: D644
   owner:
     agent: a95bb6dcb214ca97a
-    state: working
+    state: stopped
     since: '2026-11-30T02:18:32+00:00'
-    state_at: '2026-11-30T04:24:32.569000+00:00'
+    state_at: '2026-11-30T04:31:03.516000+00:00'
     context: 252027
     context_at: '2026-11-30T04:41:08+00:00'
   findings:
@@ -64328,9 +64328,9 @@ entries:
       events. It costs CPU generation only.'
   owner:
     agent: a552bf0a5dd12076a
-    state: stopped
+    state: working
     since: '2026-11-30T02:49:56.408000+00:00'
-    state_at: '2026-11-30T03:26:57.513000+00:00'
+    state_at: '2026-11-30T04:40:55.226000+00:00'
     context: 147100
     context_at: '2026-11-30T03:47:33+00:00'
   findings:
