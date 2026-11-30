@@ -72105,7 +72105,7 @@ entries:
       - 'he changes one: redo that default as he says'
   step_waits:
     '1': FA-lxplus-5e274b00
-    '2': 'detached jz_scan_after_sync: the fixed site sync to Jean Zay (pid 356155) ends, then the JZ scan CPU job is submitted'
+    '2': 'detach jz_sync50_scan: site sync to Jean Zay in 50-commit bundles, then the JZ scan CPU job'
   handoff:
     state: 'Design passed (2026-11-30, revised once after FIX). Inventory built from the CC scan (2010 sweep dirs), sweeps_local
       (283 drive.py searches) and the 2026-09 harvest (686 searches no longer on disk): 2238 searches, 9410 trials, in analysis/hp_defaults/data/inventory.{csv,json}
