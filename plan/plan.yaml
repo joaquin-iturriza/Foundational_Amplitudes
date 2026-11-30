@@ -58489,6 +58489,12 @@ entries:
     units: null
     start: '2026-11-30T02:14:58+00:00'
     at: '2026-11-30T02:14:58+00:00'
+  - batch: relm_ladder_lxplus
+    wall_h: 1.0
+    jobs: 11
+    units: null
+    start: '2026-11-30T10:24:14+00:00'
+    at: '2026-11-30T10:24:14+00:00'
   step_waits: {}
   handoff:
     state: 'Joaquin 2026-11-30: remake the scaling figures (the paper draft''s rung_focus, finale_synth_paper, star_arms,
