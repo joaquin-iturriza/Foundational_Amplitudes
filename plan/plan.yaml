@@ -66434,6 +66434,37 @@ entries:
       at 50 steps, ~0.1 GPU-h) runs on PASS.'
     sources: bar 1.51 <- the measured Z+ng three-seed spread (analysis/finetune_mechanism/data/d539s.json); 8 trials <- D633;
       ~41 GPU-h left <- D648 as counted in revision 11a
+    fix_at: '2026-11-30T15:39:15+00:00'
+    fix: '(1) Common sense and matched control (checks 0, 1): the YES needs A7''s best level with A0, but A0 stays at its
+      working point while A7 is searched, so a YES against A0 is tuned against untuned; and the A1 search (~42 of the ~58
+      GPU-h) is only needed if A7''s best comes level. Smallest design: run the A7 search first (8 x ~2.0 h = ~16 GPU-h, inside
+      the ~41 GPU-h left of D648, so no budget question to Joaquin). NO if A7''s best still loses a legs read beyond 1.51
+      to A0 at its working point (state that a search can only improve A0, so this NO stands). If A7''s best is level or better
+      than A0 and A1 at their working points, then run the same 8-trial search for A1 and for A0, best against best, and ask
+      Joaquin for the budget with its cost. Or keep both searches now and say why A0''s working point counts as its best.
+      (2) The measure must be shown to move with this change (check 2): the check field cites a protocol change (optimiser,
+      schedule and batch: 8.7e-3 vs 1.6e-2), not a change of lr, regularization_lambda or ema at a fixed Adam plateau protocol.
+      Cite the existing within-Adam data, analysis/zng_uq/data/d507_search_v2.json: in tp_zng_d1e4_adam_b128_zgggg the best
+      validation MSE over 16 trials runs from 0.0256 to 0.0587 (2.3x), and the three-seed spread of the chosen trial is 0.039
+      to 0.068 (1.7x). Set this against the gaps the search must close (affine-mapped zero-shot 1.345 vs A0 0.438, 3.07x;
+      fine-tuned 1e3 0.764 vs A1 0.199, 3.8x) and state the expected outcome, likely NO. (3) Not a repeat (check 5): the prior
+      field leaves out the Adam plus plateau DyHPO searches on Z+4g (sweep/sweep_config_tp_zng_d1e4_adam_b128_zgggg.yaml and
+      _b2048, docs/results.tex paragraph ''Batch or optimiser at 10^4 training events'', D507/D509/D514) and critical_batch''s
+      final protocol D649 (pretraining keeps its batch; small-data fine-tunes take the batch as one more searched HP). Name
+      both and say how each bears on this search and on the D_ft 1e3/1e4 fine-tunes. (4) Disk (check 14): give the disk per
+      trial, read from the parents'' run directories, times the trials that run at once, and the chosen site''s free disk
+      now. (5) Finish time (check 12): say when each search ends (waves [3,3,2]: about 3 x 5.2 h of wall time for A1 and 3
+      x 2.0 h for A7, plus queue) and how that compares with when Joaquin wants the answer. (6) Readout and smoke (checks
+      15, D395): fine-tuning from a sweep trial directory and scoring one zero-shot are new launch paths (launch.py zngft3
+      with a trial dir as parent; job_zng_zeroshot.sh on a trial''s sigma_stage). The sweep smoke must go through them: one
+      trial at about 50 steps, then its sigma stage, then the zero-shot scorer and benchmark.py collect on it, then a 50-step
+      zngft3 fine-tune from it. Name the files each step writes. (7) Inherited settings (check 18): list every key where a
+      trial''s config differs from the parent''s config.yaml (Hydra --cfg job diff), each with its reason. Known so far: seed
+      43 -> 42; evaluation.train_subsample; plot; warm_start_idx; fine_tune.pretrained_path; data.train_subsample and data.eval_subsample;
+      data.memmap; the four searched keys. Checks that hold: 1.51 bar = zng_1e5 three-seed max/min 0.00779/0.00517 in analysis/finetune_mechanism/data/d539s.json;
+      one seed per D645; 8 trials with waves [3,3,2] as in the siblings; the searched space is the template''s coupled space
+      minus the Muon and WSD knobs, which do not apply under Adam with plateau decay; HETEROSC; A1 and A7 differ only in target
+      keys; D662 changes only Suprio''s antenna arm (A2), not A1 or A7 (launch.py ARM).'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
