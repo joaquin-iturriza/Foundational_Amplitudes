@@ -64572,7 +64572,9 @@ entries:
       if:
       - 'an axis moves beyond the seed spread: it is a zero-shot axis of step 2''s test'
       - 'an axis does not: step 2 reads it after fine-tuning only, and says so'
-  step_waits: {}
+  step_waits:
+    '2': step 3's read, preproc_settle's adopted target and critical_batch's protocol (the design is re-recorded on them,
+      then reviewed, then the GPU ask)
   handoff:
     state: 'Step 1 (generation of Daniel''s 1491 processes in catalog_v4''s conventions, D640): code merged into trunk at
       d155891b1 (recipes/gen_catalog_daniel.py --v4/--v4-check/--kept/--rates, scripts/job_dancat_v4_gen.sh stages check|probe|parts|trees|diagrams,
