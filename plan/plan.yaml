@@ -66820,6 +66820,18 @@ entries:
     units: null
     start: '2026-11-30T03:40:09+00:00'
     at: '2026-11-30T03:40:09+00:00'
+  findings:
+  - at: '2026-11-30T03:46:27+00:00'
+    text: '2026-11-30 step 2 b b~ -> Z Z: the F arm (fine-tune at its search best, trial_1678''s HPs: lr_scale 2.64 -> lr
+      0.0206, warmup 0.106 x 8500 = 898 steps) blew up in 3 of 3 seeds (FA-ccin2p3-ed1e7890/f04b8ad0/015dccdd: inf gradients
+      from steps 805-1080, val 3.8e11, aborted after 50), at the warmup''s peak lr; trial_1678 itself (seed 42, Nov 12, same
+      config, commit baef37dd) survived with a spike (val -2.68 at step 680 -> -0.97 at 1020, then recovered) and its val
+      matches the rerun''s to 2e-5 at step 170 before they part: the search''s fine-tune best sits at an lr where 3 of 4 runs
+      blow up. Checkpoints were deleted unread; job_traj.sh fixed (8c171975d) and F rerun (ed3078df b77539a6 cd4d9082). FACT
+      for steps 2-3: the stage-2 cells'' ''full batch'' is batch 1581 = D/2 (experiment.py:3305 caps training.batchsize at
+      n_train/2; RUN_SUMMARY batchsize 1581, 2 batches per epoch), not 3162; step 3''s batch window int_log [128, 3162] therefore
+      runs every draw above 1581 at 1581 (the stage-2 setting), and a best there is the window''s effective upper edge (no
+      extension past D/2 exists).'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
