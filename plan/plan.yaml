@@ -66678,6 +66678,33 @@ entries:
       curve test is listed apart and wins no cell.'
     sources: 1.51 <- the measured Z+ng three-seed spread (analysis/finetune_mechanism/data/d539s.json, 0.00779/0.00517); 8
       trials <- D633
+    fix_at: '2026-11-30T23:46:19+00:00'
+    fix: 'Design of step 18 (D672 b, LLoCa against L-GATr-slim on Suprio''s Z+ng protocol adapted to ours). Passes: scope
+      against D672 and Suprio''s text (files 0-1, 1e6/1e5/5e5, R target, both losses, batch 1024, 2e5 steps, best-val checkpoint;
+      each departure listed); matched control (same 8-trial coupled-space search per model on Z+4g, best against best, ~1.57M
+      vs ~1.61M params); measure moves with architecture (results.tex 17920-17924: our LLoCa vs Suprio''s network 3.7/1.5/2.3/2.0x
+      on median |Delta|; tab:arch 3.3-3.7x); bar 1.51 = d539s.json zng_1e5 three-seed max/min 0.007789/0.005170 (val MSE,
+      not the headline median; accepted as conservative, say so); search over existing near HPs justified (protocol_steps.json:
+      Muon at batch 1024 with the batch-16384 HPs best_step 72k at n=1). Fails: (1) check 15, cost/time per unit: slim''s
+      0.147 s/step comes from FA-lxplus-e27bd191, which ran Adam at the old 1.4.4 layout; this design runs MuonAdamW at layout
+      2.0. On LLoCa the same switch Adam to Muon at batch 1024 went from 3.8/4.2 h to 5.1/5.6/7.5 h at n=1..3 (protocol_steps.json),
+      so slim''s 152+65 GPU-h share is likely low by ~1.3-1.8x. Fix: take slim''s (and LLoCa''s on the new 1e6 split) step
+      rate from the D395 smoke (Muon, layout 2.0, n=4, batch 1024, float64), re-size the cost from it, and only then put the
+      budget question to Joaquin, with the corrected total. (2) check 14, disk: no disk per run or free disk is stated (this
+      entry''s earlier dead end was exactly this). Fix: state disk per run (56-100 MB per run dir measured on CC, plus sigma_stage/benchmark
+      predictions), times the runs alive at once (16 trials + 14 final runs), plus the new 1e6/1e5/5e5 h5 split per n on each
+      site used, against df -h on each site picked now. (3) check 18, inherited settings: the slim runs build on zng_slim_base
+      (b988a809''s config.yaml plus the slim block) and LLoCa on an unnamed base; the design lists departures from Suprio''s
+      text but not the keys that differ from the base run''s config.yaml. Fix: name each model''s base config and list every
+      key differing from it (Hydra --cfg job diff), with its reason, as step 11''s search configs did. (4) check 12, search
+      setting: (a) the lr centre c = 6e-4 uses only the t-axis (5e-3 at 4264 steps x (2e5/4264)^-0.55); HPO rule 2 requires
+      reading the 2D surface lr*(t,D) at this D (1e6 events, the high-D row, which sits above the D-pooled value; analysis/hpo_optima/hpo_optima.json),
+      so re-derive c from that and say what it gives; (b) no finish time: state the wall time of the two searches (3 sequential
+      waves at ~6.7 h and ~12.3 h each, rescaled per (1)) plus the final runs, and the site layout from site pick. (5) check
+      5, prior: Joaquin asked to ''use existing if we have close hps''; the prior addresses only tp_zng_hpo (batch 16384).
+      Also name and rule in or out the other existing Muon searches on Z+4g (sweep_config_tp_zng_d1e4_muon_b128_zgggg / _b2048
+      and their _ep50 variants, D507, 1e4 events; cbs_pilot_zng_muon) and step 11''s running batch-1024 2e5-step search pre_zng3hpo_A7
+      (Adam, n<=3), each with why it is or is not a close configuration.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
