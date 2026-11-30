@@ -25,5 +25,7 @@ net:
   attn_ratio: 2
   num_layers_mlp: 2
   checkpoint_blocks: false
+  layout: "2.0"       # upstream lgatr's current slim net (2.0.0 = main 86d3fb8; D672); "1.4.4": the net of tab:arch,
+                      # the code default, so saved run configs without this key rebuild as they ran
 
   parametrization: mup    # base/delta = (4,8)/(8,16) by default; see models/lgatr_slim_mup.py

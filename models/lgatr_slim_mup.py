@@ -31,6 +31,7 @@ from lgatr.layers.slim_layers import (
     SlimLinear as Linear,
     SlimSelfAttention,
     _call_attention,
+    _freeze_dead_tail,
     _post_attention_reshape,
 )
 from mup import MuReadout
@@ -43,14 +44,15 @@ from models.attention_lloca_mup import _pair_ctx_attention
 class MuPSelfAttention(SlimSelfAttention):
     """Slim self-attention with μP (1/d) logit scaling via query pre-scaling."""
 
-    def __init__(self, *args, mup_attention=True, **kwargs):
+    def __init__(self, *args, mup_attention=True, layout="1.4.4", **kwargs):
         super().__init__(*args, **kwargs)
         self.mup_attention = mup_attention
         # lgatr 1.4.4's qkv projection carries a scalar bias (2.0: bias=False)
-        self.linear_in = Linear(in_v_channels=self.linear_in._in_v_channels,
-                                out_v_channels=self.linear_in._out_v_channels,
-                                in_s_channels=self.linear_in._in_s_channels,
-                                out_s_channels=self.linear_in._out_s_channels, bias=True, initialization="small")
+        if layout == "1.4.4":
+            self.linear_in = Linear(in_v_channels=self.linear_in._in_v_channels,
+                                    out_v_channels=self.linear_in._out_v_channels,
+                                    in_s_channels=self.linear_in._in_s_channels,
+                                    out_s_channels=self.linear_in._out_s_channels, bias=True, initialization="small")
 
     def forward(self, vectors, scalars, **attn_kwargs):
         qkv_v, qkv_s = self.linear_in(vectors, scalars)
@@ -80,22 +82,26 @@ class _GLU144(SlimGLU):
 class MuPBlock(SlimBlock):
     """Slim block (pre-norm attention + MLP, residual) using μP attention.
 
-    Built as lgatr 1.4.4's LGATrSlimBlock (the net of tab:arch): one gate nonlinearity for scalars and vectors,
+    layout "1.4.4": lgatr 1.4.4's LGATrSlimBlock (the net of tab:arch): one gate nonlinearity for scalars and vectors,
     norms without learned gains, a biased qkv projection, the 1.4.4 vector gate and exact gelu
-    (tests/test_slim_heterosc.py compares it with the 1.4.4 wheel)."""
+    (tests/test_slim_heterosc.py compares it with the 1.4.4 wheel). layout "2.0": upstream lgatr's current SlimBlock
+    (2.0.0 and main at 86d3fb8, identical slim layers): sigmoid vector gate, learned norm gains, unbiased qkv,
+    tanh gelu (tests/test_slim_heterosc.py compares it with lgatr.nets.slim.LGATrSlim)."""
 
     def __init__(self, v_channels, s_channels, num_heads, attn_ratio=1, dropout_prob=None, mup_attention=True,
-                 **kwargs):
-        super().__init__(v_channels, s_channels, num_heads, attn_ratio=attn_ratio, dropout_prob=dropout_prob,
-                         nonlinearity_v=None, norm_elementwise_affine=False, **kwargs)
-        for m in self.mlp.modules():
+                 layout="1.4.4", **kwargs):
+        assert layout in ("1.4.4", "2.0"), layout
+        if layout == "1.4.4":
+            kwargs.update(nonlinearity_v=None, norm_elementwise_affine=False)
+        super().__init__(v_channels, s_channels, num_heads, attn_ratio=attn_ratio, dropout_prob=dropout_prob, **kwargs)
+        for m in self.mlp.modules() if layout == "1.4.4" else ():
             if type(m) is SlimGLU:
                 m.__class__ = _GLU144   # shortcut: class swap keeps SlimMLP's construction; redo if lgatr changes SlimGLU
                 if kwargs.get("nonlinearity", "gelu") == "gelu":   # 1.4.4: exact gelu (2.0's "gelu" is the tanh form)
                     m.nonlinearity = m.nonlinearity_v = nn.functional.gelu
         self.attention = MuPSelfAttention(v_channels=v_channels, s_channels=s_channels, num_heads=num_heads,
                                           attn_ratio=attn_ratio, dropout_prob=dropout_prob,
-                                          mup_attention=mup_attention)
+                                          mup_attention=mup_attention, layout=layout)
 
 
 class MuPReadout(nn.Module):
@@ -164,6 +170,7 @@ class MuPLGATrSlim(nn.Module):
         checkpoint_blocks: bool = False,
         loss: str = "MSE",
         out_channels: int | None = None,
+        layout: str = "1.4.4",
         *,
         parametrization: str = "mup",
         mup_base_shapes: dict | None = None,
@@ -192,7 +199,7 @@ class MuPLGATrSlim(nn.Module):
                     v_channels=hidden_v_channels, s_channels=hidden_s_channels,
                     num_heads=num_heads, nonlinearity=nonlinearity, mlp_ratio=mlp_ratio,
                     attn_ratio=attn_ratio, num_layers_mlp=num_layers_mlp,
-                    dropout_prob=dropout_prob, mup_attention=(parametrization == "mup"),
+                    dropout_prob=dropout_prob, mup_attention=(parametrization == "mup"), layout=layout,
                 )
                 for _ in range(num_blocks)
             ]
@@ -201,9 +208,11 @@ class MuPLGATrSlim(nn.Module):
         self.linear_out = readout_cls(
             hidden_v_channels, out_v_channels, hidden_s_channels, out_s_channels
         )
+        if num_blocks and layout == "2.0":   # upstream LGATrSlim: freeze last-block params no output reaches
+            _freeze_dead_tail(self.blocks[-1].norm2, self.blocks[-1].mlp, out_v_channels, out_s_channels)
         # lgatr 1.4.4 keeps nn.Linear's default scalar bias (uniform +-1/sqrt(fan_in)); 2.0's SlimLinear zeroes it.
         # The muP MuReadout stays zero-initialized, as in both versions.
-        for m in self.modules():
+        for m in (self.modules() if layout == "1.4.4" else ()):
             if isinstance(m, Linear) and m.linear_s is not None and m.linear_s.bias is not None:
                 bound = 1.0 / max(m.linear_s.in_features, 1) ** 0.5
                 nn.init.uniform_(m.linear_s.bias, -bound, bound)
