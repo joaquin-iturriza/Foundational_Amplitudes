@@ -64788,8 +64788,8 @@ entries:
       - 'an axis moves beyond the seed spread: it is a zero-shot axis of step 2''s test'
       - 'an axis does not: step 2 reads it after fine-tuning only, and says so'
   step_waits:
-    '2': step 3's read, preproc_settle's adopted target and critical_batch's protocol (the design is re-recorded on them,
-      then reviewed, then the GPU ask)
+    '2': 'step 3''s read and preproc_settle''s adopted target (the batch is settled: D649, 16384 for catalog pretraining);
+      then the design is re-recorded, reviewed, and the GPU ask'
     '3': the design reviewer of the step 3 design (launched 2026-11-30)
   handoff:
     state: 'Step 1 (generation of Daniel''s 1491 processes in catalog_v4''s conventions, D640): code merged into trunk at
