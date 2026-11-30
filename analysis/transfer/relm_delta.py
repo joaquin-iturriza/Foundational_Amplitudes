@@ -31,7 +31,7 @@ RERUN = {}     # cell -> the retrained trial's record over the original trial's 
 def delta_of(key_base, rec, cell):
     """The test Delta of one run: the evaluation whose rebuilt MSE is nearest the recorded one, None (listed) when
     none exists or none is within TOL."""
-    cands = [k for k in DELTA if k == key_base or re.fullmatch(re.escape(key_base) + r"(_rerun\d*)?(_tf32o(n|ff))?", k)]
+    cands = [k for k in DELTA if k == key_base or re.fullmatch(re.escape(key_base) + r"(_rerun\d*|_r\d+)?(_tf32o(n|ff))?", k)]
     if not cands:
         SKIPPED.append((cell, "no evaluation"))
         return None
