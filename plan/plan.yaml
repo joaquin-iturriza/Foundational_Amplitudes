@@ -64398,7 +64398,8 @@ entries:
     '10': 'FA-lxplus-e27bd191 (the test''s last training run in flight): the fix changes every curve''s length, and run_trial.py
       (val_curve x validate_every) and kit_curves (cadence steps) read curves by index, so it merges only after the test''s
       last runs; its design adds a per-entry step record'
-    '5': the test's last runs (the A4/A6 reruns of step 1 and the slim fine-tunes of step 4)
+    '5': the repo reviewer of branch laststep-val (b01a93179; first verdict FIX on readers, fixed); merge only after the test's
+      last runs (step 1's KIT reruns and step 2's 9e5 reruns)
     '4': FA-ccin2p3-5665e8e5 FA-ccin2p3-d3a74b0b FA-ccin2p3-a099e17a
     '1': FA-ccin2p3-426423d8 FA-ccin2p3-44617033
   handoff:
