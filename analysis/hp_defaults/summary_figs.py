@@ -19,6 +19,7 @@ from collections import defaultdict
 
 import numpy as np
 from matplotlib.colors import LogNorm
+from matplotlib.ticker import NullFormatter
 from scipy.stats import spearmanr
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -55,6 +56,19 @@ def cell_table(rows):
     return out
 
 
+def place_legend(fig, axs):
+    """The legend of axs[0]'s entries in the first panel whose free corner holds it clear of every point."""
+    ps.layout(fig); ps.apply_headroom(fig)
+    h, lab = axs[0].get_legend_handles_labels()
+    for ncol in (1, 2):
+        for ax in axs:
+            leg = ps.legend_free(ax, handles=h, labels=lab, ncol=ncol)
+            if ps.covered(ax, leg) == 0:
+                return
+            leg.remove()
+    ps.legend_free(axs[0], handles=h, labels=lab)
+
+
 def grid(n):
     return (2, 2) if n == 4 else (2, 1) if n == 2 else (1, n)   # 3 or 5 panels: one column (no hole, no legend cell)
 
@@ -86,15 +100,7 @@ def lr_cells(rows, cells, norm):
             axs[0].scatter([], [], s=s, marker="s", color=ps.C.grey, edgecolors="k",
                         label=f"{lo} or {hi} searches" if hi == lo + 1 else f"{lo} to {hi} searches" if hi < 10 ** 9 else f"{lo} or more searches")
         axs[0].scatter([], [], s=35, marker="s", facecolors="none", edgecolors="k", label="only at window edge")
-        ps.layout(fig); ps.apply_headroom(fig)
-        h, lab = axs[0].get_legend_handles_labels()
-        for ax in axs:   # the first panel whose free corner holds the legend clear of every cell
-            leg = ps.legend_free(ax, handles=h, labels=lab)
-            if ps.covered(ax, leg) == 0:
-                break
-            leg.remove()
-        else:
-            ps.legend_free(axs[0], handles=h, labels=lab)
+        place_legend(fig, axs)
         ps.save(fig, os.path.join(FIGS, f"lr_cells_{st.replace('-', '')}"))
 
 
@@ -124,12 +130,12 @@ def other_hps(rows):
                 continue
             present = [s for s in ORDER if any(r["setting"] == st and r["setup_label"] == s for r in rows)]
             for j, su in enumerate(present):
-                y0 = i + (j - (len(present) - 1) / 2) * 0.18
+                y0 = i + (j - (len(present) - 1) / 2) * 0.13
                 rs = [r for r in rows if r["setting"] == st and r["setup_label"] == su and sk in r["swept"]]
                 if k == "ema_on":
                     v = [str(r["ema"]).lower() == "true" for r in rs if str(r["ema"]).lower() in ("true", "false")]
                     if v:
-                        ax.scatter([np.mean(v)], [y0], s=size_of(len(v)), marker=STYLE[su][1], color=STYLE[su][0], edgecolors="k")
+                        ax.scatter([np.mean(v)], [y0], marker=STYLE[su][1], color=STYLE[su][0], edgecolors="k")
                         table.append({"hp": k, "setting": st, "setup": su, "n": len(v), "share_on": float(np.mean(v))})
                     continue
                 pts = []
@@ -175,7 +181,7 @@ def other_hps(rows):
         axs[0].scatter([], [], marker=STYLE[su][1], color=STYLE[su][0], label=NAME[su])
     axs[0].scatter([], [], marker="o", facecolors="none", edgecolors=ps.C.grey, label="best at window edge")
     axs[0].errorbar([], [], xerr=[], fmt="o", color="k", mfc=ps.C.grey, label="median and quartiles")
-    ps.legend(axs[0], "upper right")
+    place_legend(fig, axs)
     ps.save(fig, os.path.join(FIGS, "other_hps"))
     return table
 
@@ -206,14 +212,15 @@ def pairs():
 def opt_sched(p):
     fig, axs = ps.figure(1, 3)
     a, b, c = np.ravel(axs)
-    col = {"AdamW": ps.C.blue, "Muon": ps.C.vermillion, "cosine": ps.C.blue, "WSD": ps.C.vermillion}
+    col = {"AdamW": ps.C.blue, "Muon": ps.C.vermillion, "cosine": ps.C.green, "WSD": ps.C.orange}
     for o in ("AdamW", "Muon"):
         t = p["search_4264"][o]
         a.scatter([x["lr"] for x in t], [x["val_loss_no_reg"] for x in t], color=col[o], marker="o",
                   label=f"{o} optimizer")
     a.set_xscale("log"); a.set_yscale("log")
+    a.xaxis.set_minor_formatter(NullFormatter())
     a.set_xlabel("lr"); a.set_ylabel(r"MSE$(\log|\mathcal{M}|^2)$, validation")
-    ps.legend(a, "upper left")
+    ps.legend(a, "lower right")
     for ax, key, arms, lab in ((b, "long_68224", ("AdamW", "Muon"), None),
                                (c, "scheduler_scratch", ("cosine", "WSD"), "schedule")):
         for i, r in enumerate(("PP4", "EE4")):
@@ -223,7 +230,7 @@ def opt_sched(p):
         ax.set_xticks([0, 1]); ax.set_xticklabels([r"$pp$ classes", r"$e^+e^-$ classes"])
         ax.set_xlim(-0.6, 1.6); ax.set_yscale("log")
         ax.set_ylabel(r"median per-class MSE$(\log|\mathcal{M}|^2)$")
-    ps.legend(c, "upper left")
+    ps.legend(c, "lower right")
     ps.save(fig, os.path.join(FIGS, "optimizer_scheduler"))
 
 
@@ -238,7 +245,7 @@ def outlier_fig(rows):
         x = np.array([q["cell_median"] for q in o]); y = np.array([q["best_lr"] for q in o])
         lo = np.array([q["band"][0] for q in o]); hi = np.array([q["band"][1] for q in o])
         ax.errorbar(x, y, yerr=[y - lo, hi - y], fmt="o", color=c, alpha=0.6, label=SETTING_NAME[st])
-    lim = [min(min(q["band"][0], q["cell_median"]) for q in out) / 2, max(max(q["band"][1], q["cell_median"]) for q in out) * 2]
+    lim = [min(min(q["band"][0], q["cell_median"]) for q in out) / 2, max(max(q["band"][1], q["cell_median"]) for q in out) * 300]   # the top 2.5 decades hold the legend
     ax.plot(lim, lim, color="k", label="best lr = cell median")
     ax.set_xlim(lim); ax.set_ylim(lim); ax._ps_equal_limits = True
     ax.set_xscale("log"); ax.set_yscale("log")

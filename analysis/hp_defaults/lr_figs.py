@@ -36,9 +36,9 @@ SETUPS = {   # label on the figures, colour, marker
     "AdamW, MSE, random": (ps.C.grey, "o"),
     "AdamW, cosine, MSE": (ps.C.blue, "s"),
     "AdamW, WSD, MSE": (ps.C.sky, "s"),
-    "Muon, cosine, MSE": (ps.C.orange, "v"),
+    "Muon, cosine, MSE": (ps.C.orange, "P"),
     "AdamW, cosine, het. loss": (ps.C.green, "D"),
-    "Muon, cosine, het. loss": (ps.C.purple, "^"),
+    "Muon, cosine, het. loss": (ps.C.purple, "v"),
     "Muon, WSD, het. loss": (ps.C.vermillion, "^"),
 }
 SETTINGS = [("pretraining", "pretraining on many processes"), ("scratch", "one process, from scratch"),
