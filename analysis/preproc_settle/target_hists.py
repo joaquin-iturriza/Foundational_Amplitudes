@@ -45,7 +45,13 @@ DS = {"ee_uug": ("kit", "kit_ee_uug__me2", r"$e^+e^-\to u\bar ug$"),
       "v4_epem_wpwm": ("pool", "v4_epem_wpwm", r"$e^+e^-\to W^+W^-$"),
       "v4_epem_zz": ("pool", "v4_epem_zz", r"$e^+e^-\to ZZ$"),
       "v4_epem_amupmum": ("pool", "v4_epem_amupmum", r"$e^+e^-\to\mu^+\mu^-\gamma$"),
-      "v4_epem_wpwmzz": ("pool", "v4_epem_wpwmzz", r"$e^+e^-\to W^+W^-ZZ$")}
+      "v4_epem_wpwmzz": ("pool", "v4_epem_wpwmzz", r"$e^+e^-\to W^+W^-ZZ$"),
+      # one process with a Maitre term per learned_power.classify category (Joaquin 2026-11-30, the merged target:
+      # Maitre's model on |M|^2/R); "covered" is KIT's u u~ g above
+      "v4_epem_ghttx__mt300": ("pool", "v4_epem_ghttx__mt300", r"$e^+e^-\to t\bar tgH$, $m_t=300$ GeV"),
+      "v4_bg_bgg": ("pool", "v4_bg_bgg", r"$bg\to bgg$"),
+      "v4_bbx_ccxg": ("pool", "v4_bbx_ccxg", r"$b\bar b\to c\bar cg$"),
+      "v4_gg_ggg": ("pool", "v4_gg_ggg", r"$gg\to ggg$")}
 TP = {"ee_uug": ("ee_uug_me2", "ee_uug"), "ee_uugg": ("ee_uugg_me2", "ee_uugg"), "zgggg": None}
 
 REMOTE_TGT = r'''
@@ -80,7 +86,7 @@ for key, (kind, src) in spec.items():
         if f is None:
             print("TGTH_MISSING", src); continue
         rows = np.asarray(np.load(f, mmap_mode="r")[:NEV], dtype=np.float64)
-        pc = mg.PROCESSES[src]; o = mg.order_vector(pc); nl, q = int(o[0]), int(o[2]); name = src
+        pc = mg.PROCESSES.get(src) or mg.PROCESSES[src.split("__")[0]]; o = mg.order_vector(pc); nl, q = int(o[0]), int(o[2]); name = src
         af = f[:-4] + ".alphas.npy"
         alphas = np.asarray(np.load(af, mmap_mode="r")[:NEV], dtype=np.float64) if os.path.exists(af) else None
     N = (rows.shape[1] - 1) // 5
