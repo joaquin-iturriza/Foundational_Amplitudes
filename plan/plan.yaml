@@ -63109,10 +63109,12 @@ entries:
       their 10 KIT and 24 H5 fine-tunes/controls submitted (CC 32, lxplus 2 = pre_catft_A5b after site copy of its parent;
       target 0.7 h).'
   step_waits:
-    '3': 'FA-ccin2p3-50e1eecd FA-ccin2p3-2a6f1600 FA-ccin2p3-34374dd4 FA-ccin2p3-8f57124f FA-ccin2p3-fbb6d9b7 FA-ccin2p3-da147c8e
-      FA-ccin2p3-9292cd75 FA-ccin2p3-6a8e95fd FA-ccin2p3-04c04aea (catalog parents: their KIT fine-tunes pre_catft_<arm> on
-      RUN_DONE; A5a''s sent FA-ccin2p3-7d2de414 6af282ff); Z+ng ft/controls: 4 on lxplus FA-lxplus-f2556b29 c06bded5 d3a73414
-      be85bfbe, 104 on CC by the feeder zng_ft_feeder2 (ids in its scratch list, recorded on the entry by launch.py)'
+    '3': 'FA-ccin2p3-0418146f FA-ccin2p3-08b476bd FA-ccin2p3-12653310 FA-ccin2p3-1683fa35 FA-ccin2p3-1b615e41 FA-ccin2p3-2c207a9e
+      FA-ccin2p3-38192523 FA-ccin2p3-3997a7f1 FA-ccin2p3-4d446b60 FA-ccin2p3-4d6f2162 FA-ccin2p3-52e025b1 FA-ccin2p3-5b3a8c26
+      FA-ccin2p3-7d4d6345 FA-ccin2p3-8cdc078b FA-ccin2p3-8f59b8bd FA-ccin2p3-960e9512 FA-ccin2p3-97d0b64e FA-ccin2p3-98fd591d
+      FA-ccin2p3-9f8bd673 FA-ccin2p3-b98adcad FA-ccin2p3-bfb60b1f FA-ccin2p3-bfe60e5f FA-ccin2p3-c033fc7e FA-ccin2p3-c1746771
+      FA-ccin2p3-cc2cca1d FA-ccin2p3-daef2e3c FA-ccin2p3-dc6f126f FA-ccin2p3-e97044a6 FA-ccin2p3-f0b862ad FA-ccin2p3-f4130535
+      FA-ccin2p3-fba603bb FA-ccin2p3-fba79365 FA-lxplus-780f24fe FA-lxplus-994dfd5c '
     '4': 'zng_ft_feeder2 (step 4''s read is in, analysis/preproc_settle/data/ttloop_zoom.json @34753bebb; the strata and figures
       are read with the Z+ng ft wave: wakes on the feeder''s end)'
     '5': 'zng_ft_feeder2 (Z+ng n<=2, n<=3 parents'' curves missing from kit_curves_pre.json: to read; the ft wave going out)'
