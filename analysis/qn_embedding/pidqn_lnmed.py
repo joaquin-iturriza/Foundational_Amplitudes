@@ -65,11 +65,20 @@ def summary(res, cls, key="lnmed", nboot=2000):
 
 def plot(res, cls):
     import plot_style as ps
+    sets = ((r"$pp$ test", PANELS["PP4"]), (r"$e^+e^-$ test", PANELS["EE4"]),
+            ("held out", PANELS["held"] + PANELS["H3"]), ("held out, MadEvent", PANELS["HD"]))
     fig, axs = ps.figure(ncols=2, nrows=2)
+    draw(axs.flat, sets, res, cls, ps)
+    ps.save(fig, os.path.join(HERE, "figs", "pidqn_lnmed"))
+    for i in (0, 2):   # each row its own 1x2 figure for slides (the 2x2 is unreadable there), a legend on each
+        fig, axs = ps.figure(ncols=2)
+        draw(axs, sets[i:i + 2], res, cls, ps, legend_first=True)
+        ps.save(fig, os.path.join(HERE, "figs", f"pidqn_lnmed_row{i // 2 + 1}"))
+
+
+def draw(axs, sets, res, cls, ps, legend_first=False):
     a, b = res["per_dir"]["pid"], res["per_dir"]["qn"]
-    for ax, (name, axes) in zip(axs.flat, ((r"$pp$ test", PANELS["PP4"]), (r"$e^+e^-$ test", PANELS["EE4"]),
-                                           ("held out", PANELS["held"] + PANELS["H3"]),
-                                           ("held out, MadEvent", PANELS["HD"]))):
+    for j, (ax, (name, axes)) in enumerate(zip(axs, sets)):
         pa, pb = per_class(a, axes, cls, "lnmed"), per_class(b, axes, cls, "lnmed")
         ks = sorted(set(pa) & set(pb))
         top = [k for k in ks if k[0]]
@@ -82,13 +91,13 @@ def plot(res, cls):
         if top:
             ax.scatter([pb[k] for k in top], [pa[k] for k in top], color=ps.C.vermillion, alpha=0.6,
                        label="physical top")
+        if top or (legend_first and j == 0):
             ps.legend(ax, "upper left")
         ax.set_xscale("log"); ax.set_yscale("log")
         m = r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
         ax.set_xlabel(m + "\nquantum numbers")
         ax.set_ylabel(m + "\none-hot token")
         ps.process_label(ax, name)
-    ps.save(fig, os.path.join(HERE, "figs", "pidqn_lnmed"))
 
 
 def main():
