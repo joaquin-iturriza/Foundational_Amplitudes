@@ -64791,6 +64791,33 @@ entries:
       bulk_test agreement bar 1.23 <- the measured KIT bulk-core seed spread (kit_zoom_spread.json), the noise of the same
       measure; 1e6 training events <- D647 (''training sizes 1e4-1e6'', the design''s data-savings ladder); the combination
       arm A7 <- D645 (''maybe a mix'') and the design''s SPLIT branch under D624/D625'
+    fix_at: '2026-11-30T10:42:18+00:00'
+    fix: '(1) Smoke missing for the new KIT validation-from-bulk_test launch path (check 15, D395): KIT_VALTEST=1 and the
+      __valtest dataset are new data and a new path (ded2bfd8a); tests/test_kit_hardps.py section 1 checks the split only,
+      and tools/kit_predict.py (not touched by ded2bfd8a) must rebuild a __valtest run after training, the very stage that
+      refused three 9e5 runs. Fix: one ~50-step GPU smoke of one 1e6 run (e.g. A0 on u ubar g, KIT_VALTEST=1) through the
+      sigma stage, kit_predict and kit_zoom collect --bulk-first 100000 listing the score it reads; the 14 runs go out when
+      it passes. (2) Waits on outputs not read (check 19, and Joaquin 2026-11-30 ''Can you move faster with the comparisons
+      of the pretrainings?''): the design holds all 25 A7 runs until every smoke passes. Each wave waits only on the smoke
+      of its own path: the catalog parent cat_a7 on smoke_cat_a7; the Z+ng parents pre_zng{1,2,3}_A7 and the from-scratch
+      controls pre_zngscr*_A7 on smoke_zng3_A7; the Z+ng fine-tunes on smoke_zngft3_A7 and their parent; pre_catft_A7 and
+      H5 on cat_a7; the 1e6 ladder on its own smoke only. (3) Disk (check 14): CC-IN2P3 reads 6.7 GB free now (512G, 99% used,
+      df at /sps/lpnhe); the design''s ~2.5 GB peak leaves out the 1e6 pool caches (bulk_train at 1e6 and the __valtest validation/test
+      pools, two files) and is not split by site. Fix: read the cache size of the 9e5 pools (amp_data_cache ..._train_n900000)
+      and the H5/catalog prediction files, sum per site, and place the 1e6 rung on lxplus (2.2 PB free) or show CC fits with
+      margin. (4) Outcome NO branch for A7 (checks 4 and 17, feature rule): the design''s seeds field runs a conditional 8-trial
+      search for any arm that loses a read at the working point, but the A7 NO goes straight to ''not feasible with one target''.
+      State whether an A7 loss on an axis first gets that search (same template, best against best) before the ''not feasible''
+      verdict, and the GPU-h left of D648''s ~62 GPU-h for it; or say why not. (5) Source misquoted (check 4): question and
+      sources quote D647 as ''training sizes 1e4-1e6''; D647''s words are ''Okay, all the other things are things we want,
+      but reuse references that we already have if possible, keep runs as short as possible, come back with something reasonable''
+      and contain no sizes. Cite the real source of the 1e6 rung (the redesign''s ladder 1e4-1e6 approved in D648, reusing
+      the existing data-saving ladder under D647) without quote marks around words he did not type. Checked and fine: A7 =
+      A3 on KIT and t tbar holds in code (wrappers._asym_mu adds logF - asym_logF0 to every singular term, zero for a per-process
+      constant F; the target shift is removed by standardization); hybrid moves zero-shot MSE to 0.72/0.79/0.43 of the emission
+      scales'' (docs/results.tex l.5998, prep_hybrid.py @3bd4fab) against the 1.06-1.24 two-seed spread; data-savings measure
+      moves 2.08x-3.94x per rung against the 1.23 bar; atomic sidecar fix ca5ec33a8 is on trunk; KIT path is in-memory so
+      the hybrid''s in-memory-only assert does not bite.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
