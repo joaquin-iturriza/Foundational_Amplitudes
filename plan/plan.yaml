@@ -67025,6 +67025,21 @@ entries:
       H2.5 2.55 vs 11.1/0.665, H5 lnmed_all 0.942 vs 1.04/0.689: loses legs and loops zero-shot to A1. No other arm''s verdict
       changed (read.json diffed). Figures verdict_kit_finetuned_uug/uugg, verdict_legs_zeroshot, verdict_loops_catalogue,
       verdict_loops_zeroshot, effect_finetune, effect_gain redrawn, captions scratchpad capv_*.txt, check_caption OK.'
+  - at: '2026-11-30T22:39:52+00:00'
+    text: '2026-11-30 ~23:59: (A) Step 10: cat_a2 FA-ccin2p3-a8d87e54 ended clean (2313 zero-shot probes, 1 error v4_bbx_ghhwpwm
+      mixed-generation pools); zero-shot score data/score_zs_pre_a2.json (median per axis: H1 0.329, H2 0.457, H2p5 1.64,
+      H3 0.780, H5 0.532, H6 0.0215, H7E 0.303, H7c 0.219); 6 follow-ups on CC (site pick: all 6 on CC, 0.5 h): pre_catft_A2
+      FA-ccin2p3-b62539f5/fc0b09cd, pre_h5ft/h5scr_a2_d1000/_d10000 FA-ccin2p3-4934c24c/d19efe98/b76ed2a0/96dd8293. (B) Step
+      16 first part, merged-target distributions (target_hists.py plot-merge @d627f5114, figs merge_<process>, data/merge_summary.json,
+      captions scratchpad cap_merge_*.txt, check_caption OK). ln(sum_t D_t/R) (final-state dipoles, unit coefficients): range
+      of its median over 12 log10 y_min bins / half-width: KIT u ubar g 0.02/0.16, u ubar g g 0.15/0.44, e+e- b bbar g 0.06/0.17
+      (constant: Joaquin''s ''goes to one'' holds where R is his original case), t tbar g H m_t 300 0.70/1.70, b g -> b g
+      g 6.5/2.1, b bbar -> c cbar g 5.3/1.8, g g -> g g g 10.5/3.1 (falls by 5-9 in the initial-state limits, where R has
+      terms and the final-state dipoles none). Spread left for the coefficients, half-width of ln(Mt/sum D): 0.87, 0.94, 1.16,
+      1.77, 3.1, 1.33, 3.32. With one least-squares c_p per process the remainder Mt/R - c_p sum D/R is negative for 71%,
+      91%, 65%, 13%, 99%, 29%, 99.5% of events; remainder half-width where positive 1.04, 1.20, 2.92, 1.80, 1.32, 1.39, 0.68
+      vs R as in eq. 3 0.86, 0.77, 1.25, 1.62, 2.57, 1.16, 0.28. (C) Step 17 statistics check: target_stats.py @d627f5114
+      (repo review PASS after 2 FIX rounds), 40 one-CPU CC parts submitted via detach tstat_collect.'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
