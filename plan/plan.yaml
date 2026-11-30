@@ -65215,6 +65215,12 @@ entries:
       in median |ln(pred/true)| at D_train >= 1000): revise analysis/ft_edge/step2_design.sh for its design-review FIX points,
       record it, review it, then submit at site pick''s width; held behind critical_batch''s finalized batch protocol (D623:
       ''Before any of this, we have to please have a finalized protocol for the critical batchsize thing'').'
+    3: 'Step 3 (GPU, D649: ''Okay, that''s fine do that and please move on'', the protocol under which small-data fine-tunes
+      take the batch size as one more hyperparameter of each setting''s own search): on b b~ -> Z Z tree and e+e- -> t t~
+      one loop at D_train = 3162, the fine-tune and the scratch DyHPO searches of the stage-2 cells re-run with training.batchsize
+      added to the search space (int_log [128, 3162]), 8 trials each as the stage-2 searches (4 searches, ~9 GPU-h); each
+      best read against the other in median |ln(|M|^2_pred/|M|^2_true)|, all and per region, beside step 2''s full-batch arms;
+      design, design review, then submit at site pick''s width'
   done_when: null
   notes_ref: null
   match: ftedge_*
@@ -65243,6 +65249,15 @@ entries:
         fine-tune search with the window open'
       - 'the init does not help even at matched hyperparameters: the edge is lost in the weights; next the per-layer distance,
         CKA and loss-landscape reads along the trajectory'
+    3:
+      feeds: whether the fine-tune's lost edge at D_train = 3162 survives when both arms search the batch size (D649), or
+        is an artefact of the full-batch protocol
+      if:
+      - 'the fine-tune still loses beyond the band with the batch searched: the edge is lost whatever the batch; step 2''s
+        trajectory read stands for the searched cells'
+      - 'the fine-tune keeps or gains the edge with the batch searched: the full-batch protocol caused the loss; step 2''s
+        arms are re-read for what the batch changes along the trajectory (update size, memorisation), and the batch goes into
+        every later fine-tune cell'
   designs:
   - at: '2026-11-28T20:16:43+00:00'
     question: 'Step 2 (the edge is lost in the relative measure too: step 1, analysis/ft_edge/readout.py: at D_train >= 1000
