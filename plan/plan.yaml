@@ -66706,6 +66706,21 @@ entries:
       allotment) were CANCELLED after 41-47 s, both while loading (sacct CANCELLED+, no error in the log; the srun client
       lives on the login node, cause not read beyond that). Rerun as batch jobs on CC with suffix _r2: FA-ccin2p3-436130a6,
       -e74b6199 (--time 01:00:00); step 8 waits on them. Not fixed: why the interactive srun clients died.'
+  - at: '2026-11-30T15:36:17+00:00'
+    text: '2026-11-30T16:40: (1) read.py @51bafab77: a loss of an arm to a control whose run fails the curve test is no longer
+      counted (the control''s win would not be: the design''s rule, symmetric); the A7 runs'' curve flags read (kit_curves_pre_a7_read.json).
+      Axis changes against the 11:45/15:00 read: legs zero-shot A7 vs A1 2 losses -> level (A1''s n<=3 parent fails, sep 1.68);
+      A7 still loses Z+4g affine-mapped to A0 (1.345 vs 0.438); legs from scratch (control) A7 vs A0 no longer won (A7 scr2
+      d10000 fails). (2) Found, not applied: kit_curves'' separation fails all 20 KIT catalog fine-tunes through the first
+      logged interval (min gap there, end gaps 0.0-0.5); the A4/A6 _r3 fine-tunes had no flag in read.py''s files, so the
+      11:45 ''phase space fine-tuned: A4, A6 won'' counted unflagged runs whose earlier copies fail the same way: step 13.
+      (3) The interactive cancel of pre_ttloop_ft_A2_d1000/_d10000 (FA-ccin2p3-bd1d9cf1/-e0ad1895): sacct ''CANCELLED by 49170''
+      (our own uid), both at 16:03:03 CET, 47 s and 41 s after start; not the login node''s 60 s cap (the srun client runs
+      under start_new_session; earlier interactive runs on this path ran 2-13 min: a872c019, ac30ec7e, f3a731e0); the client
+      log ends with no abort line; the instant coincides to the second with the previous owner''s next CC command (a site
+      run --job). Cause not found. (4) Step 12 per D662: learned_power.py @ac59e7e6c (enumeration checked equal to experiment._antenna_log
+      to 7e-15 on 4 process types, gradient checked 1.7e-6), CPU job ccj_e5e06ce6a0a8 on CC. (5) Step 11: design revision
+      11d recorded, reviewer launched; cost ~58 GPU-h > ~41 left of D648: asked.'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
