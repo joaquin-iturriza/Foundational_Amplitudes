@@ -62,7 +62,7 @@ MODELS = {
     "lloca": ["model=lloca", "model.net.num_blocks=8", "model.net.num_heads=8"],
     "lgatr": ["model=lgatr_mup", "model.net.num_blocks=8",
               "model.net.hidden_mv_channels=22", "model.net.hidden_s_channels=22"],
-    "slim":  ["model=lgatr_slim", "model.net.num_blocks=8",
+    "slim":  ["model=lgatr_slim", "model.net.num_blocks=8", "model.net.layout=1.4.4",   # tab:arch's net
               "model.net.hidden_v_channels=52", "model.net.hidden_s_channels=104"],
 }
 

@@ -54,7 +54,7 @@ run_one () {
 
 run_one lgatr model=lgatr_mup  model.net.num_blocks=8 \
                 model.net.hidden_mv_channels=22 model.net.hidden_s_channels=22
-run_one slim  model=lgatr_slim model.net.num_blocks=8 \
+run_one slim  model=lgatr_slim model.net.num_blocks=8 model.net.layout=1.4.4 \
                 model.net.hidden_v_channels=52 model.net.hidden_s_channels=104
 
 echo "===== SMOKE DONE ====="

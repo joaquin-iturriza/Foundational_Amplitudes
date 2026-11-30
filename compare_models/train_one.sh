@@ -27,13 +27,13 @@ case "$MODEL" in
   lloca) MODEL_OV=(model=lloca model.net.num_blocks=8 model.net.num_heads=8) ;;
   lgatr) MODEL_OV=(model=lgatr_mup model.net.num_blocks=8
                    model.net.hidden_mv_channels=22 model.net.hidden_s_channels=22) ;;
-  slim)  MODEL_OV=(model=lgatr_slim model.net.num_blocks=8
+  slim)  MODEL_OV=(model=lgatr_slim model.net.num_blocks=8 model.net.layout=1.4.4   # tab:arch's net (1.57M)
                    model.net.hidden_v_channels=52 model.net.hidden_s_channels=104) ;;
   *) echo "unknown model $MODEL"; exit 1 ;;
 esac
 
 RUNDIR="$PROJ/runs/cmp_${MODEL}"
-rm -rf "$RUNDIR"
+[ -e "$RUNDIR" ] && { echo "$RUNDIR exists (an earlier comparison run): move it away first"; exit 1; }
 
 # Shared recipe (mirrors sweep_config_jeanzay_pretrain25 fixed_params) + fixed HPs.
 SHARED=(
