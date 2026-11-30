@@ -624,6 +624,7 @@ def stop_conditions():
     b3, _ = sc.figure_pairs(d)
     os.makedirs(os.path.join(d, "talks", "deck", "figs"))
     open(os.path.join(d, "talks", "deck", "figs", "h.pdf"), "w").write("x")   # deck copy, its png deleted
+    open(os.path.join(d, "talks", "deck", "main.pdf"), "w").write("x")   # deck pdf, its page render deleted
     b4, _ = sc.figure_pairs(d)
     scenario("B1: a .png saved without its .pdf is a refusal; with it, or under runs/ (pruned), or a pdf-only deck copy in talks/*/figs, it passes",
              not b and len(b1) == 1 and "analysis/f.pdf" in b1[0] and not b2 and not b3 and not b4, (b1, b2, b3, b4))
