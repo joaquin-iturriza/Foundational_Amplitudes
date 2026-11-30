@@ -61,8 +61,8 @@ INITIAL = ["++model.input_asym_initial=true"]   # Z+ng: q qbar beams, Catani-Sey
 
 KIT_ARMS = ["A0", "A1", "A2", "A3", "A4", "L1", "L3"]            # A5a, A5b = A1 and A6 = A4 on one fixed process
 KIT_REUSED = {"A0", "A1", "A3"}                                    # at 1e5: trials 1918/0798, emis_matched, asym_cont
-TT_ARMS = ["A0", "A1", "A3", "A4", "L1", "L3"]
-CAT_ARMS = ["A0", "A1", "A3", "A4", "A5a", "A5b", "A6", "L1", "L3", "A7"]
+TT_ARMS = ["A0", "A1", "A2", "A3", "A4", "L1", "L3"]   # A2 from revision 11c (antenna on every process)
+CAT_ARMS = ["A0", "A1", "A2", "A3", "A4", "A5a", "A5b", "A6", "L1", "L3", "A7"]   # A2: revision 11c
 ZNG_ARMS = ["A0", "A1", "A2", "A3", "A4", "A5a", "A6", "L1", "L3", "A7"]  # A5b = A1: no s-channel resonance
 
 
@@ -223,6 +223,11 @@ def runs():
     R.append(sm("zng3_A7", "lxplus", ZNG_DS[0], "A", zng_keys("A7"), ZNG_LR, {"KIT_PARENT": ZNG_BASE}, ZNG_DS[1:3]))
     R.append(kit_run("smoke_zngft3_A7", "lxplus", ZNG_DS[3], 1000, 49, "A_ft", zng_keys("A7") + ZNG_FT_VAL, ZNG_LR, 0.3,
                      "smoke", env={"KIT_PARENT": "runs/kit/kit_A_uq_zg_me2_n500000_t50_smoke_zng3_A7_seed43"}))
+    # A2 where it was missing (revision 11c, the antenna extended to every process): the catalog cell, t tbar tree and
+    # one loop from scratch (the loop fine-tune path is the other arms')
+    R += [cat_run("A2", "smoke", smoke=True),
+          sm("tt_A2", "ccin2p3", "kit_ee_tt__born", "A", ARM["A2"], KIT_LR, uug),
+          sm("ttloop_A2", "ccin2p3", "kit_ee_tt__virt_finite", "A", ARM["A2"], KIT_LR, uug)]
     # H5: V/B (A5c) fine-tuned from the A1 catalog smoke's model (the whole cell, the sign head), ~50 steps, every stage
     R.append(h5_run("smoke_h5_a5c", CAT_DIR + "a1_r2_smoke", 1000, "ft", VOB, smoke=True))
     for r in R:
