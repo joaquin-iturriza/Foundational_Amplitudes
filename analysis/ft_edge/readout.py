@@ -360,7 +360,8 @@ def fig_delta(R, ps, D=10000.0):
     ps.legend(axs.ravel()[0], "upper left")
     ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_dsave_delta_d{int(np.log10(D))}"))
     for i, (f1, r) in enumerate(rows):
-        ps.legend(r[0], "upper left")
+        ps.layout(f1); ps.apply_headroom(f1)
+        ps.legend_free(r[0])   # upper left sat on the long one-loop process label
         ps.save(f1, os.path.join(HERE, "figs", f"ft_edge_dsave_delta_d{int(np.log10(D))}_row{i + 1}"))
 
 
