@@ -63385,9 +63385,8 @@ entries:
     '10': the test's last fine-tune submission (steps 1, 3, 5)
     '9': FA-ccin2p3-6a8e95fd FA-ccin2p3-04c04aea
     '6': 'detached cc_delete2 (delete_debris listed: the 27 scorer npz dirs, and the 6 scored catalog prediction dirs)'
-    '4': 'the KIT fine-tunes from the catalog parents (read together on the phase-space axis): FA-ccin2p3-acc3c060 FA-ccin2p3-77f2ba25
-      FA-ccin2p3-10459061 FA-ccin2p3-6970f5a7 FA-ccin2p3-08b476bd FA-ccin2p3-1b615e41 FA-ccin2p3-38192523 FA-ccin2p3-4d6f2162
-      FA-ccin2p3-8f59b8bd FA-ccin2p3-b98adcad FA-ccin2p3-bfb60b1f FA-ccin2p3-bfe60e5f FA-ccin2p3-cc2cca1d FA-ccin2p3-e97044a6 '
+    '4': 'the same reads as step 1: detached pre_collect1, pre_curves2, zs_l3s44b and the 8 fine-tunes FA-ccin2p3-b39ebf75
+      FA-ccin2p3-efdb9da9'
   handoff:
     state: 'Closed at the context limit (2026-11-30 03:40 CET) with event E10924 left open for the next owner: 130 recorded
       runs ended clean (steps 1, 3, 4, 5, 9), including the last two catalog parents L3 FA-ccin2p3-6a8e95fd and the A1 seed-44
