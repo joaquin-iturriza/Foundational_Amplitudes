@@ -57999,9 +57999,6 @@ entries:
     2: 'Read the lxplus eval batch (11 jobs, ladder_lxplus_{0..9}.txt + ladder_lxplus_traced.txt; 359 trials incl. 28+ ee_bb_nlo
       on the reshifted truth): collect_delta into delta_data/lxplus_ladder.npz, relm_delta.report (rebuilt vs recorded within
       1.2x), per-trial wall time'
-    3: 'Jean Zay: checkout to trunk by the CC bundle route (site copy + fetch + ff), one list trial through eval_delta as
-      a CPU job (EVAL_DELTA line, preds_test.npz), then 12 GPU jobs ladder_jeanzay_{00..11}.txt; the 2 ee_bb_nlo lists after
-      ladder_data_check''s Jean Zay D111 correction'
     4: 'Jean Zay one-loop e+e- -> b b~ trials (ladder_jeanzay_bbnlo_{0,1}.txt, 40): 2 GPU jobs of job_eval_delta.sh --list
       once Jean Zay''s ee_bb_nlo pools are corrected with Born sidecars (ladder_data_check''s Jean Zay D111 correction; the
       checkout is now at trunk, ded2bfd8ad)'
@@ -58675,8 +58672,6 @@ entries:
     '2': FA-lxplus-207a0663 FA-lxplus-afb1a803 FA-lxplus-6897f7e9 FA-lxplus-a3cbf0f8 FA-lxplus-008ffce4 FA-lxplus-916386f8
       FA-lxplus-9503a048 FA-lxplus-5e1cc592 FA-lxplus-f2690dae FA-lxplus-0d84cfd7 FA-lxplus-bd028a6b
     '4': ladder_data_check's Jean Zay correction of ee_bb_nlo (not before 2026-12-01)
-    '3': FA-jeanzay-ad9ea13b FA-jeanzay-50733bf4 FA-jeanzay-84be2e2b FA-jeanzay-b0e534a5 FA-jeanzay-77f77d30 FA-jeanzay-b853586d
-      FA-jeanzay-2bba70dc FA-jeanzay-5c54dda0 FA-jeanzay-d31d6611 FA-jeanzay-959b419c FA-jeanzay-3681cd2f FA-jeanzay-58947511
   handoff:
     state: 'Joaquin 2026-11-30 (D655 ''Just give me the plots without them then''): rung_focus, rung_focus_paper, finale_synth_paper
       redrawn in median |ln(pred/true)| in their own layout, the 162 deleted cells absent (caption names them), plus the star-arm
@@ -58751,11 +58746,6 @@ entries:
       if:
       - 'all reproduce: redraw once Jean Zay''s lists are in'
       - 'some off by >1.2x: listed apart, traced from their logs'
-    3:
-      feeds: 'D655/D627: the Jean Zay half of the rung_focus/finale cells'
-      if:
-      - 'readout OK: submit the 12 jobs'
-      - 'readout fails: trace from the log, fix, rerun the readout'
     4:
       feeds: 'D655/D627: the e+e- -> b b~ one-loop cells of rung_focus/finale on Jean Zay'
       if:
