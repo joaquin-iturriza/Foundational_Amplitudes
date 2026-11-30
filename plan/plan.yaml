@@ -58148,11 +58148,9 @@ entries:
       pass (job_kit.sh no longer scores KIT_EXTRA_DS runs: kit_predict rebuilds one process and init_data loads every process
       of every role); then the Z+ng fine-tunes of the ft wave, after smoke FA-ccin2p3-3040d9a8 (a fine-tune from a per-n-standardized
       joint parent: _map_head_to_own_stats asserts one target standardization per side)'
-    6: 'Read the joint Z+ng scorer smoke FA-lxplus-42c1645f (scripts/job_zng_zeroshot.sh on the n<=3 A3 smoke model, 4 probes
-      x 1e6 Zenodo test events, lxplus; design rev 19d PASS): ZERO_SHOT lines per n, parent_stats shared, npz written, wall
-      time; then on each Z+ng parent''s RUN_DONE submit its scorer job (ZNG_PARENT=<run>/sigma_stage, ZNG_OUT=runs/kit/zng_joint_<run
-      name>_n1000000, ZNG_PROCS n=1..k+1; b988a809 too) where site pick allots (site copy the parent if it lives elsewhere),
-      collect with analysis/zng_uq/benchmark.py collect, then delete the npz with tools/delete_debris.py --manifest'
+    6: 'Joint Z+ng scorer: all 27 parents collected (analysis/preproc_settle/data/zng_joint_benchmark.json @7001f2b4e, CC
+      ccj_7c40bf76624b); delete their per-event npz (tools/delete_debris.py --classes listed --list analysis/preproc_settle/data/debris_zng_joint_preds.txt);
+      read them per n raw and affine-mapped against the parents'' curves once the Z+ng fine-tunes are in'
     7: 'L-GATr-slim Z+ng path: branch slim-het f166c4c5d (worktrees/wt-slim-het; a helper''s port of models/lgatr_slim_mup.py
       to lgatr 2.0, whose lgatr.nets.lgatr_slim import failed on every site''s lgatr 2.0.0; HETEROSC readout [mu, sigma],
       _readout/_is_readout_key for the sigma-stage freeze and head map; tests/test_slim_heterosc.py 4 passed; base config
@@ -58325,10 +58323,10 @@ entries:
       - 'parents clean and the ft smoke passes: submit the Z+ng ft/scratch (108 runs)'
       - 'the ft smoke fails on the head map: extend _map_head_to_own_stats to per-dataset parent stats, smoke again'
     6:
-      feeds: 'the legs axis: Z+ng per n and n=k+1 zero-shot, raw and affine-mapped'
+      feeds: 'which target to adopt (D624): the legs axis (Z+ng n=k+1 zero-shot)'
       if:
-      - 'smoke clean: scorer jobs per parent on its RUN_DONE'
-      - 'smoke broke: read the log, fix the scorer path, re-smoke'
+      - 'deletion done and the r2 fine-tunes read: one legs read per arm'
+      - 'a parent failing the curve test: listed apart'
     7:
       feeds: 'storyline 3a: L-GATr-slim on Z+ng at A0 and at the winner'
       if:
@@ -63115,7 +63113,6 @@ entries:
       FA-ccin2p3-fba603bb FA-ccin2p3-fba79365 FA-lxplus-780f24fe FA-lxplus-994dfd5c '
     '4': detached CC curve collect cc_curves (tools/kit_curves.py collect, kit_curves_pre.json)
     '5': detached submitter zng_r2_submit (110 Z+ng fine-tunes/controls _r2), then their run ids
-    '6': detached CC read cc_reads1 (benchmark.py collect ccj_7c40bf76624b)
     '7': FA-lxplus-e27bd191
     '1': FA-ccin2p3-da147c8e FA-ccin2p3-9292cd75 FA-ccin2p3-6a8e95fd FA-ccin2p3-04c04aea
     '10': the test's last fine-tune submission (steps 1, 3, 5)
