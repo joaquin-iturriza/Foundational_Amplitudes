@@ -4,7 +4,7 @@ against the one pretrained on catalog_v4 (trial 1262, sigma stage; FA-ccin2p3-6f
 Probes with an external b are out (D646): the Daniel side's reads exclude them, so the probes read are those both
 folders hold. Per probe, d = q - t (log|M|^2 residual, natural log): median |d| (primary), MSE, median |Delta|,
 Delta = exp(d) - 1. Per axis: each model's median over probes; the per-probe ratio Daniel's over ours of median |d|,
-its median, the share below 1 and the gap = median |log10 ratio| (MOVES above 0.06; the MSE gap against 0.12).
+its median, the share below 1 and the gap = median |log10 ratio| (MOVES above the measured seed spread, see --seed-spread).
 Figures: figs/dan_on_v4_axes (per-axis medians), figs/dan_on_v4_delta_<axis> (pooled residuals), figs/dan_on_v4_dist_<axis>
 (true against predicted log|M|^2 on the axis's largest-gap probe). Runs on CC (the reads sit in SCRATCH):
     python analysis/catalog_case/dan_on_v4.py [--dan DIR] [--v4 DIR]
@@ -78,6 +78,8 @@ def seed_spread():
 if a.seed_spread:
     seed_spread()
     sys.exit(0)
+# the bar per axis: the larger catalogue's measured seed spread on that axis, else over all axes (--seed-spread)
+sp = json.load(open(os.path.join(HERE, "data", "dan_on_v4_seed_spread.json")))
 out = {"axes": {}, "dan": a.dan, "v4": a.v4}
 data = {}
 for ax_ in AXES:
@@ -98,7 +100,8 @@ for ax_ in AXES:
          "gap": float(np.median(np.abs(np.log10(r)))), "gap_mse": float(np.median(np.abs(np.log10(rm)))),
          "median_delta_dan": float(np.median([v["dan"]["med_abs_delta"] for v in rec.values()])),
          "median_delta_v4": float(np.median([v["v4"]["med_abs_delta"] for v in rec.values()]))}
-    s["verdict"] = "MOVES" if s["gap"] > 0.06 else "LEVEL"
+    s["bar"] = max([sp[c]["axes"][ax_]["spread"] for c in ("v3", "v4") if ax_ in sp[c]["axes"]] or [sp["bar"]])
+    s["verdict"] = "MOVES" if s["gap"] > s["bar"] else "LEVEL"
     s["largest_gap_probe"] = both[int(np.argmax(np.abs(np.log10(r))))][:-4]
     out["axes"][ax_] = {"summary": s, "probes": rec}
     data[ax_] = ev
