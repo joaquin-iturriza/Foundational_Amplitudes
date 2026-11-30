@@ -58379,45 +58379,15 @@ entries:
   - D624
   - D650
   next:
-    1: 'Read the 10 catalog parents (submitted CC 2026-11-29T21:53 at --mem 128G --time 04:30:00, launch.py @19c918ee4e, target
-      3.6 h): curves, sigma stage, zero-shot reads scored by analysis/preproc_settle/score.py; then their KIT fine-tunes and
-      H5 runs of the ft wave'
-    3: 'Fine-tune wave (launch.py submit --wave ft, 158 runs: t tbar one-loop, KIT from the catalog parents, Z+ng chain fine-tunes
-      and controls) on the parents'' RUN_DONE'
-    4: 'KIT from-scratch reads collected (tools/kit_zoom.py collect, data/kit_parents_zoom_cc.json and _lxplus.json @670021332;
-      curves kit_curves_pre.json + _lxplus.json): bulk median |ln ratio| at 1e5 u ubar g A0 2.46e-3, A1 6.16e-3, A2 2.27e-3,
-      A3 1.76e-3, A4 4.46e-3, L1 4.41e-3, L3 3.62e-3; u ubar g g A0 1.01e-2, A1 4.22e-2, A2 3.29e-3, A3 7.19e-3, A4 1.09e-2,
-      L1 4.49e-2, L3 1.00e-2; the 9e5 rung is not better than 1e5 for A0 on u ubar g (2.54e-3 core against 1.92e-3; 1831 steps
-      are ~33 epochs at 9e5: check the ladder''s curves before any data-savings reading); 9e5 u ubar g A1, A4, L1 missing
-      (step 8). Next: deepest strata per arm, delta plots, kinematic distributions and per-region figures of the phase-space
-      axis together with the KIT fine-tunes from the catalog parents (step 3), win rule at the bars 1.23 / 3.35'
-    5: 'Read the 26 Z+ng joint parents n<=k (batch parents_zng, Suprio''s protocol <=2e5 steps, target 10 h): curves; write
-      and smoke the joint-parent Z+ng scorer (per n in the recipe on the Zenodo test split, and n=k+1 zero-shot) as an eval-only
-      pass (job_kit.sh no longer scores KIT_EXTRA_DS runs: kit_predict rebuilds one process and init_data loads every process
-      of every role); then the Z+ng fine-tunes of the ft wave, after smoke FA-ccin2p3-3040d9a8 (a fine-tune from a per-n-standardized
-      joint parent: _map_head_to_own_stats asserts one target standardization per side)'
-    6: 'Joint Z+ng scorer: all 27 parents collected (analysis/preproc_settle/data/zng_joint_benchmark.json @7001f2b4e, CC
-      ccj_7c40bf76624b); delete their per-event npz (tools/delete_debris.py --classes listed --list analysis/preproc_settle/data/debris_zng_joint_preds.txt);
-      read them per n raw and affine-mapped against the parents'' curves once the Z+ng fine-tunes are in'
-    7: 'L-GATr-slim Z+ng path: branch slim-het f166c4c5d (worktrees/wt-slim-het; a helper''s port of models/lgatr_slim_mup.py
-      to lgatr 2.0, whose lgatr.nets.lgatr_slim import failed on every site''s lgatr 2.0.0; HETEROSC readout [mu, sigma],
-      _readout/_is_readout_key for the sigma-stage freeze and head map; tests/test_slim_heterosc.py 4 passed; base config
-      proposal analysis/preproc_settle/zng_slim_base_config.yaml, 52/104 channels, 1,568,118 params against LLoCa''s 1,775,829):
-      run the repo reviewer on it, merge, then a design revision naming what differs from the LLoCa Z+ng arm (no diagram encoder
-      on slim; input_asym_factor arms A3/A4/A6/L3 and the sign head are LLoCa-only, so slim at the winner works only if the
-      winner is A0/A1/A2/A5a; the port is not sec:arch''s slim network), design review, D395 smoke, then the 2 slim runs (A0
-      and the winner) under Suprio''s protocol. Full muP L-GATr (models/lgatr_mup.py) also fails to import on lgatr 2.0 (from
-      lgatr.primitives.config import gatr_config): a mechanical-worker fix, not this entry''s'
-    8: Rerun the three 9e5 KIT u ubar g ladder runs whose kit_predict rebuild refused (A1 FA-lxplus-4f45a078, A4 -a226d0ba,
+    1: 'Fix of the A4/A6 Z+ng fine-tune defect (finding 2026-11-30T04:30): branch asym-logf0 86617dce0 (worktrees/wt-asym-logf0:
+      _map_head_to_own_stats centres asym_logF0 on the run''s own train mean under target_stats=own; tests/test_head_map_own_stats.py
+      5 passed, the new case fails on trunk). Next: repo reviewer, merge, D395 smoke of one A4 Z+4g fine-tune (step-0 residual
+      near 0.9 nats, mu moving), design revision naming the change and the 12 reruns (A4, A6 x n<=1->2, n<=2->3, n<=3->4 x
+      D_ft 1e3, 1e4, suffix _r3, ~3 GPU-h), design review, submit, benchmark.py collect, read.py; also find why catalog H5
+      A6/A5c at D_ft 1e3 lose to scratch (1.52/2.68 vs 0.73/0.83; no preds_val.npz kept)'
+    2: Rerun the three 9e5 KIT u ubar g ladder runs whose kit_predict rebuild refused (A1 FA-lxplus-4f45a078, A4 -a226d0ba,
       L1 -0c368f81; atomic sidecar fix ca5ec33a8) with --suffix _r2 where site pick allots, once Joaquin answers the 9e5-vs-1e6
-      top rung question
-    10: 'Fix base_experiment.train''s last-step validation (a run whose iterations are not a multiple of validate_every_n_steps
-      validates at its last step but _validate appends only on cadence steps, so the selection compares the previous validation''s
-      value, and a run with no cadence step falls back to the NLL and can save no best checkpoint): _validate, _track_train_eval
-      and AmplitudeExperiment._validate append on the last step too, with a test; in a worktree, repo review; merged only
-      after this test''s last runs are submitted, so no comparison of the test mixes the two behaviours'
-    11: Find why the A4/A6 fine-tunes (Z+ng; check t tbar, KIT catalog, H5 A6) do not move mu (finding 2026-11-30T04:20 (3);
-      read-only investigation running); then read.py over every axis, figures, the result to Joaquin
+      top rung question; then the data-savings read
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -58554,52 +58524,16 @@ entries:
     - 8
   step_why:
     1:
-      feeds: 'D624: which target preprocessing to adopt'
+      feeds: which target wins the legs fine-tuned axis (D624/D625/D631)
       if:
-      - 'all 10 COMPLETED with V3_SHORT_DONE: score zero-shot, submit their ft runs'
-      - 'a parent fails: read its log, fix, rerun it alone'
-    3:
-      feeds: 'D624: the fine-tuned reads of every axis (D631)'
+      - 'the reruns fine-tune normally: A4/A6 legs fine-tuned reads replace the stuck ones, read.py over every axis, figures,
+        result to Joaquin'
+      - 'still stuck: measure coefficient saturation on n=4 (CPU job), design the next attempt (plan dead-end --next)'
+    2:
+      feeds: 'which target preprocessing to adopt (D624/D625): data savings'
       if:
-      - 'parents clean: the wave goes whole'
-      - 'a parent fails its curve test: its fine-tunes still run, listed apart'
-    4:
-      feeds: 'which target to adopt (D624): the training-region and phase-space axes'
-      if:
-      - 'an arm beats A0 and A1 on both cores beyond 1.23 with no stratum loss: a training-region win'
-      - 'otherwise: level or loss, listed per read'
-    5:
-      feeds: 'which target preprocessing we adopt for good (D624): the legs axis, Z+ng n<=k parents and their n=k+1 reads'
-      if:
-      - 'parents clean and the ft smoke passes: submit the Z+ng ft/scratch (108 runs)'
-      - 'the ft smoke fails on the head map: extend _map_head_to_own_stats to per-dataset parent stats, smoke again'
-    6:
-      feeds: 'which target to adopt (D624): the legs axis (Z+ng n=k+1 zero-shot)'
-      if:
-      - 'deletion done and the r2 fine-tunes read: one legs read per arm'
-      - 'a parent failing the curve test: listed apart'
-    7:
-      feeds: 'storyline 3a: L-GATr-slim on Z+ng at A0 and at the winner'
-      if:
-      - 'review passes: merge, design revision, smoke'
-      - 'review blocks: fix on the branch, re-check the same reviewer'
-    8:
-      feeds: 'D624: which target preprocessing to adopt'
-      if:
-      - '9e5 kept: rerun the three _r2'
-      - '1e6 asked: redesign the validation split, rerun the whole top rung'
-    10:
-      feeds: the integrity of every later run's checkpoint selection (CLAUDE.md defect rule)
-      if:
-      - 'test passes and reviewer passes: merge after the test''s last submission'
-      - 'a reader breaks on the extra curve point: fix the reader in the same change'
-    11:
-      feeds: which target wins the legs and loops fine-tuned axes (D624/D625/D631)
-      if:
-      - 'a code defect: fix it where every fine-tune picks it up (config default or shared code, test, repo review), rerun
-        the affected fine-tunes under a design revision passed by the design reviewer, then read'
-      - 'optimisation (sigma absorbing the residual, no defect): a design revision of the fine-tune protocol for every arm
-        alike (e.g. fine_tune.reset_sigma_head), design review, rerun, read; the current reads listed apart'
+      - '9e5 kept: rerun at 9e5, read the ladder 1e4, 1e5, 9e5'
+      - '1e6 with validation from bulk_test: relaunch the ladder''s top rung at 1e6 under a design revision'
   owner:
     agent: a0d1f8d9fd63fbb7d
     state: working
@@ -63391,8 +63325,6 @@ entries:
       rerun the 12 A4/A6 Z+ng fine-tunes (n=2,3,4 x D_ft 1e3, 1e4), read.'
   step_waits:
     '7': FA-lxplus-e27bd191 (slim n<=3 parent A0, --time 30 h)
-    '1': 'FA-ccin2p3-9ff9a223 (L3''s KIT u ubar g g fine-tune from its catalog parent; the other 7 of batch ft_l3_twin read:
-      H5 in score_ft_h5_l3s44.json @d31ec5f1b)'
     '10': 'FA-lxplus-e27bd191 (the test''s last training run in flight): the fix changes every curve''s length, and run_trial.py
       (val_curve x validate_every) and kit_curves (cadence steps) read curves by index, so it merges only after the test''s
       last runs; its design adds a per-entry step record'
