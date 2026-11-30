@@ -43971,7 +43971,7 @@ entries:
     z and test metric, RMSE of log|M|^2 pooled), how does a muP LLoCa transformer do (a) after a DyHPO search, (b) scaled
     by muP width toward the LLM's 359.6M trained parameters at the tuned HPs, (c) in our latest setup (emission-scale target,
     inputs, MuonAdamW, WSD), against the LLM (0.321 seen / 0.721 held out) and his LLoCa (0.506 / 0.953)?
-  status: running
+  status: done
   quotes:
   - said_at: '2026-11-22T02:55:32.558000+00:00'
     text: The thing is that he didn't particularly optimize the lloca and lgatr runs, (neither the llm, but since it's so
@@ -51701,6 +51701,10 @@ entries:
     said_at: '2026-11-24T10:33:58.174000+00:00'
     at: '2026-11-24T11:23:35+00:00'
   checked_before: 3aaa2d63b~1
+  writeup: 3aaa2d63b
+  runs_override: the three sweeps are recorded with site 'local' (drive.py registry), which plan sweeps cannot read; site
+    runs --project FA shows no llm_compare job running or pending on 2026-11-30 (only catalog_v3_short and job_kit runs live);
+    part (a) ended, part (c) ended, part (b) cancelled by D576/D577
 - id: lab_llm_trial
   title: Lab LLMs in place of some subagents
   question: Can the lab's LLMs (deepseek-v4-flash, qwen3.8-27b via lpnllm) do some of our subagent work (mechanical steps,
