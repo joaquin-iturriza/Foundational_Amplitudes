@@ -38,6 +38,8 @@ for f in sorted(glob.glob(os.path.join(root, "*", "preds_test.npz"))):
     try:
         ev, st = json.load(open(os.path.join(d, "eval_delta.json"))), json.load(open(os.path.join(d, "data_stats.json")))
         meta[os.path.basename(d)] = ev["val_loss_rebuilt"] * float(st["prepd_std"][0]) ** 2
+        if "_rerun" in os.path.basename(d):   # a retrained trial: its own training record, the reference of its precision check
+            meta[os.path.basename(d) + "@rec"] = json.load(open(os.path.join(ev["run_dir"], "result.json")))["val_loss"] * float(st["prepd_std"][0]) ** 2
     except (OSError, KeyError, ValueError):
         pass
 out["_meta"] = np.frombuffer(json.dumps(meta).encode(), dtype=np.uint8)

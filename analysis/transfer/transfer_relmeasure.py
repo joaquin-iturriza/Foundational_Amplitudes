@@ -77,6 +77,7 @@ def best(names, chosen=None):
 
 
 SKIPPED = []   # (cell, why): evaluations missing or not reproducing their recorded MSE
+RERUN = {}     # cell -> the retrained trial's record over the original trial's record
 
 
 def delta_of(key_base, rec, cell):
@@ -91,9 +92,12 @@ def delta_of(key_base, rec, cell):
         SKIPPED.append((cell, "no rebuilt MSE to check"))
         return None
     k = min(with_meta, key=lambda c: abs(np.log(META[c] / rec)))
-    if abs(np.log(META[k] / rec)) > np.log(TOL):
-        SKIPPED.append((cell, f"rebuilt MSE {META[k]:.3g} against recorded {rec:.3g}"))
+    own = META.get(k + "@rec")   # a retrained trial (job_rerun_trial.sh): precision checked against its own record
+    if abs(np.log(META[k] / (own or rec))) > np.log(TOL):
+        SKIPPED.append((cell, f"rebuilt MSE {META[k]:.3g} against recorded {own or rec:.3g}"))
         return None
+    if own:
+        RERUN[cell] = own / rec
     return DELTA[k]
 
 
@@ -169,9 +173,10 @@ for p in NEW:
         put("new", p, "uu64", k, best([f"tp3_uu64fte_{p}_d{k}"]))
 
 
-def m(g, p, a, k):
+def m(g, p, a, k, apart=False):
+    """The cell's median |ln|; a rerun off its original record beyond the band is read only with apart=True."""
     c = CELLS.get((g, p, a, k))
-    return None if c is None else c["med_abs_ln"]
+    return None if c is None or c.get("apart", False) != apart else c["med_abs_ln"]
 
 
 # ---- the seed band ----------------------------------------------------------------------------------------------
@@ -210,6 +215,18 @@ def band(p, k):
     s = own if own is not None else (float(np.median(pooled)) if pooled else None)
     parts = [x for x in (s, S_SEARCH.get(k)) if x is not None]
     return (max(parts) if parts else None), own is not None
+
+
+# a retrained cell whose record is off the original's by more than the band is listed apart, not read (step-3 design)
+for (g, p, a, k), c in CELLS.items():
+    r = RERUN.get(f"{g} {p} {a} d{k}")
+    if c is not None and r is not None:
+        c["rerun_over_original"] = r
+        s = band(p, k)[0]
+        print(f"rerun {g} {p} {a} d{k}: record {r:.3g}x the original, band {s:.3g}")
+        if s is not None and not 1 / s <= r <= s:
+            c["apart"] = True
+            SKIPPED.append((f"{g} {p} {a} d{k}", f"rerun record {r:.3g}x the original, beyond S={s:.3g}"))
 
 
 def verdict(gs):
@@ -344,6 +361,9 @@ for ax, (arm, (p, what)) in zip(axs.flat, ARMS.items()):
     ax.plot(*curve(lambda k: m("star", p, "scratch", k)), "o-", color="k", label="from scratch")
     ax.plot(*curve(lambda k: m("star", p, "step1", k)), "o-", color=ps.C.blue, label="ladder step 1")
     ax.plot(*curve(lambda k: m("star", p, arm, k)), "s--", color=ps.C.vermillion, label=f"+ {what}")   # baseline-plus-one-change label: the baseline is "ladder step 1"
+    xa, ya = curve(lambda k: m("star", p, "step1", k, apart=True))
+    if len(xa):
+        ax.plot(xa, ya, "o", mfc="none", color=ps.C.blue, label="step 1, rerun off record")
     logaxes(ax, YLAB)
     ps.process_label(ax, LAB[p])
     ps.legend(ax, "lower left")
