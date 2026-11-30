@@ -136,6 +136,37 @@ def fig_arms(target, ps, res):
     ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_s2_arms_{target}"))
 
 
+TPAN = (("val", lambda s: s["val"]["med_r"], R.YR),
+        ("refit", lambda s: s["refit_val"]["med_r"], r"refit head: median $|\ln|$"),
+        ("cka", lambda s: float(np.mean([s["cka"][f"b{i}"] for i in range(4)])), "CKA to parent, blocks 1-4"),
+        ("dist", lambda s: float(np.sqrt(sum(x ** 2 for x in s["dist_rel"].values() if x))),
+         r"$\|\theta_k-\theta_0\|/\|\theta_0\|$"))
+
+
+def fig_traj(target, ps):
+    """per run along training: validation median |ln|, the refit head's, CKA of blocks 0-3 against the parent (scratch
+    arms: against their own step 0), the weights' relative distance from the start; one line per seed, step >= 1"""
+    T = json.load(open(R.TRAJ))
+    fig, axs = ps.figure(2, 2)
+    for ax, (key, f, yl) in zip(axs.flat, TPAN):
+        for arm in ("FatS", "S", "NatS", "SatF", "F"):
+            lab, col, mk = NAME[arm]
+            first = True
+            for r in RUNS:
+                tr = T.get(r["run_dir"]) if r.get("rid") and r["target"] == target and r["arm"] == arm else None
+                if not tr or "missing" in tr:
+                    continue
+                st = [x for x in tr["steps"] if "val" in x and x["step"] >= 1]
+                ax.plot([x["step"] for x in st], [f(x) for x in st], color=getattr(ps.C, col), marker=mk,
+                        label=lab if first else None)
+                first = False
+        ax.set_xscale("log"); ax.set_yscale("log" if key != "cka" else "linear")
+        ax.set_xlabel("training step"); ax.set_ylabel(yl)
+        ps.process_label(ax, R.TARGETS[target], loc="lower left" if key in ("val", "refit") else "upper right")
+    R.legend_room(fig, axs[1][0], "lower left", ps)
+    ps.save(fig, os.path.join(HERE, "figs", f"ft_edge_s2_traj_{target}"))
+
+
 if __name__ == "__main__":
     if "--figs-only" in sys.argv:
         import plot_style as ps
@@ -143,6 +174,7 @@ if __name__ == "__main__":
         for tg in res:
             if tg != "blown" and res[tg]["arms"]["arm"]:
                 fig_arms(tg, ps, res)
+                fig_traj(tg, ps)
         sys.exit()
     res = {"blown": blowups()}
     for tg in sorted({r["target"] for r in RUNS}):
