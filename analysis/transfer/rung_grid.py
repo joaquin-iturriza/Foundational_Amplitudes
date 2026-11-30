@@ -110,14 +110,14 @@ def grid(base, probes, panel, own, whole=False):
     # get one legend inside the panel and corner that covers the fewest points, clear of that panel's own legend and label
     # ranked by the decades clear_legends must then open the panel's y by, beyond what its own legend needs (Joaquin:
     # y kept to the data; ranking by points covered put it where clearing opened y to 1e-7 for data 1e-1..1e-4)
-    base = {ax: opening(ax) for ax in cells}
+    own_need = {ax: opening(ax) for ax in cells}
     best = None
     for ax in cells:
         for loc in ps.LEGEND_LOCS:
             leg = ps.legend(ax, loc, handles=[hl[l] for l in common], labels=common, fontsize=ps.LEGEND_MIN_PT)
             bb = leg.get_window_extent(rend)
             clash = bb.overlaps(own[ax].get_window_extent(rend)) or bb.overlaps(ax._ps_label.get_window_extent(rend))
-            n = (round(opening(ax) - base[ax], 6), ps.covered(ax, leg))
+            n = (round(opening(ax) - own_need[ax], 6), ps.covered(ax, leg))
             leg.remove(); ax.legend_ = None
             if not clash and (best is None or n < best[0]):
                 best = (n, ax, loc)
