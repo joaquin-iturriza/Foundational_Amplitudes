@@ -64800,7 +64800,8 @@ entries:
       preproc_settle''s target and critical_batch''s batch are named, or if catalog_case''s design changes (its cells are
       the controls).'
   step_waits:
-    '2': step 1's ablation result (which encoding stays) and preproc_settle's adopted target (D624); shared runs with catalog_case
+    '2': preproc_settle's adopted target (D624; 'the best preprocessing') and catalog_case's Daniel-split cells and llm_compare's
+      runs it reads
     '1': preproc_settle's adopted target (D624) and catalog_case's catalog_v4 QN and pID control cells (its step 2 batch);
       qn-ablation merged into trunk @ba4dece69
     '3': FA-ccin2p3-1aa3602e FA-ccin2p3-1423578c
