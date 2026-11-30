@@ -65722,7 +65722,7 @@ entries:
       ladder (step 2) and the A7 waves (steps 6, 7)'
     '2': FA-ccin2p3-5bb27cd6
     '6': FA-ccin2p3-c472cb16
-    '7': FA-ccin2p3-f48e7f41
+    '7': FA-ccin2p3-99f53bda FA-ccin2p3-7dddf5a9
   handoff:
     state: 'Closed near the context limit 2026-11-30 ~12:50 CET. Step 1 done: all 20 A4/A6 _r3 reruns read (fix works on all
       12 Z+ng cells; H5 level; KIT catft read in catft_zoom_cc.json); win rule applied (read.py @159d9129b -> read.json),
