@@ -78,7 +78,8 @@ import numpy as np, h5py
 sys.path.insert(0, ".")
 from tools import kit_hardps as kh
 RUNS, FAMS, BULKV, SQRTS_MAX = json.loads(sys.argv[1]), json.loads(sys.argv[2]), json.loads(sys.argv[3]), float(sys.argv[4])
-NB = int(sys.argv[5]) or None if len(sys.argv) > 5 else None   # the bulk read on bulk_test[:NB] (None: all)
+NB = int(sys.argv[5]) if len(sys.argv) > 5 else 0   # the bulk read on bulk_test[:NB], NB < 0 its last -NB (0: all)
+SB = slice(None) if NB == 0 else (slice(None, NB) if NB > 0 else slice(NB, None))
 PD, NMIN = 5, 20
 def dot(a, b):
     return a[..., 0] * b[..., 0] - (a[..., 1:] * b[..., 1:]).sum(-1)
@@ -147,8 +148,8 @@ for proc, arms in RUNS.items():
             del H[a]
     with h5py.File(kh.h5_path(stem), "r") as T:
         g = T["bulk_test"]["bulk"]
-        V, t = variables(stem, g["momenta"][:NB]), g[tk][:NB]
-        preds = {a: [P["bulk_test"]["bulk"][tk][:NB] for P in Ps] for a, Ps in H.items()}
+        V, t = variables(stem, g["momenta"][SB]), g[tk][SB]
+        preds = {a: [P["bulk_test"]["bulk"][tk][SB] for P in Ps] for a, Ps in H.items()}
         keep = np.ones(len(t), bool)
         for v, ex in BULKV[stem].items():
             b = o["bulk_bins"][v] = binned(V[v], t, preds)
@@ -562,7 +563,7 @@ def main():   # dup-ok: argparse collect/plot boilerplate, every kit tool has it
     c.add_argument("--out", default=OUT)
     c.add_argument("--site", default="ccin2p3", help="where the runs are (lxplus-trained runs read there)")
     c.add_argument("--bulk-first", type=int, default=0, help="read the bulk on the first N bulk_test events only (a "
-                   "run set with __valtest runs, whose validation is bulk_test's last 1e5: N = 100000); 0 all")
+                   "run set with __valtest runs, whose validation is bulk_test's last 1e5: N = 100000); N < 0 the last -N; 0 all")
     sub.add_parser("stability")
     sub.add_parser("summary")
     sub.add_parser("spread")
