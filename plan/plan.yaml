@@ -64894,9 +64894,9 @@ entries:
       - 'pIDs level or better on every axis: the simplest (pIDs) unless the BSM test (nonsm, D634) separates them'
   owner:
     agent: aef51aa47d0dd71f1
-    state: working
+    state: stopped
     since: '2026-11-30T01:55:16+00:00'
-    state_at: '2026-11-30T04:13:49+00:00'
+    state_at: '2026-11-30T04:18:36+00:00'
     context: 130188
     context_at: '2026-11-30T02:44:18+00:00'
   findings:
