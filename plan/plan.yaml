@@ -66876,6 +66876,23 @@ entries:
       val, <=5 of 10000 events (smallest y_min at high sqrt(s), and near the ZZ threshold) carry 91-100% of val MSE for S,
       N@S, F@S; on that objective F@S (val 2.8e-7..1.1e-6) ranks at or below trial_1678 (2.3e-7) although 10x better in the
       median: the HPO/checkpoint objective (val_loss_no_reg) picks the losing HPs.'
+  - at: '2026-11-30T04:49:47+00:00'
+    text: '2026-11-30 step 2b e+e- -> t t~ one loop, D_train=3162, corrected pools (step2_read.py @9bcc0f010, readout.py @1d7069927,
+      data/step2_read.json, figs ft_edge_s2_arms_ee_ttbar_nlo, ft_edge_s2_traj_ee_ttbar_nlo). (1) Search bests on the corrected
+      pools (trial_1877 fine-tune lr_scale 5.86, trial_1923 scratch lr 6.3e-3), test median |ln|: 5.07e-5 vs 1.23e-5, G=scr/ft
+      0.24 (loss beyond band 2.38), every region 0.17-0.32. (2) The five arms x seeds 42-44 at those HPs, best checkpoint,
+      test median |ln| 3-seed gmeans: scratch at F''s HPs 4.0e-5, F 4.12e-5, S 5.36e-5 (spread 2.61), fresh init via fine-tune
+      path 1.19e-4 (29), fine-tuned at S''s HPs 1.45e-4 (33): G=S/F 1.30 within; the search''s own scratch run (1.23e-5) is
+      4.4x better than its three reruns at the same HPs (seed-42 rerun 8.4e-5: its validation parts from trial_1923''s by
+      step 170 on identical config). (3) No zero-shot edge on this target: val median |ln| at step 0 is 0.132 for the parent''s
+      weights and 0.133 for a fresh init (the tree parent predicts the one-loop target no better than a random init; refit
+      linear head 0.9e-3 vs 1.5e-3). (4) Final weights (step 8500, no selection), val median: fresh init via fine-tune path
+      1.22e-5 (1.53), S 1.50e-5 (3.68), fine-tuned at S''s HPs 1.57e-5 (1.08), F 3.87e-5, S at F''s HPs 3.90e-5: the parent''s
+      weights neither help nor hurt at S''s HPs; F''s HPs cost 2.6x for both inits. (5) The val-MSE checkpoint selection picks,
+      in 5 of 15 runs (FatS s42 s43, NatS s42 s43, S s42), checkpoints 5-37x worse in median than their own final weights
+      (FatS s42 4.8e-4 at best vs 1.6e-5 final): val MSE is carried by single events (one of 5000 val events holds 94% of
+      trial_1877''s val MSE) whose error changes between evaluation passes; the arm spreads of 29-33 are this selection, not
+      training.'
 - id: extrap_explain
   title: 'what the model does when it extrapolates: mimicking the closest process? thresholds (q q~ vs g g -> t t~ H), extra
     legs, closest process, explainability'
