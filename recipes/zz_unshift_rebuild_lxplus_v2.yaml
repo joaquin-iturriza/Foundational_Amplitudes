@@ -1,0 +1,6 @@
+# lxplus one-loop pools whose stored column did not reproduce at the unshift batch (plan ladder_data_check) and that
+# CC holds no corrected copy of: rebuilt with the fixed generator, val and test; windows and counts of
+# catalog_loop_probes.yaml, which reads them
+processes:
+- {name: uubar_WpWma_nlo, sqrts: [169, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+- {name: udbar_WpZa_nlo, sqrts: [180, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
