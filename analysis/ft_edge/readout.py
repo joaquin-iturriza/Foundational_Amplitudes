@@ -175,6 +175,35 @@ def summary(T):
     return out
 
 
+SETS = ("dsave", "restart", "zng4g", "nullp")
+
+
+def nullp_read(cells, dsave):
+    """The null-parent 2x2 in median |ln| (ft_edge step 2's design-review point 1): per target and D, null (the fine-tune
+    path, a fresh init), pre (the parent's weights) and scr (dsave's scratch cell, same HPs) on all test events and per
+    region, the ratios null/scr (the path), pre/null (the weights) and pre/scr, each classed against the band."""
+    T = dsave_table(dsave)
+    out = {}
+    for t, v in cells.items():
+        _, tg, D, arm, _ = t.split("|")
+        out.setdefault(tg, {}).setdefault(float(D), {})[arm] = v
+    res = {}
+    for tg, byD in out.items():
+        for D, a in sorted(byD.items()):
+            scr = T.get(tg, {}).get(D, {}).get("scr")
+            if scr is not None:
+                a["scr"] = scr
+            row = {"band": band(D)}
+            for num, den in (("null", "scr"), ("pre", "null"), ("pre", "scr")):
+                if num in a and den in a:
+                    q = {reg: a[num][reg]["med_r"] / a[den][reg]["med_r"] for reg in a[num] if reg in a[den]}
+                    row[f"{num}/{den}"] = {"med_r": q, "class": cls(1 / q["all"], row["band"]),
+                                           "mse": a[num]["all"]["mse"] / a[den]["all"]["mse"]}
+            row["med_r"] = {arm: a[arm]["all"]["med_r"] for arm in a}
+            res.setdefault(tg, {})[f"{D:g}"] = row
+    return res
+
+
 def restart_read(cells):
     """Each restart arm against WSD scratch (S) at each D in median |ln|, with the band, and its majority over D."""
     by = {}
@@ -406,7 +435,7 @@ if __name__ == "__main__":
         collect(*sys.argv[2:5])
         sys.exit()
     out = {}
-    for s in ("dsave", "restart", "zng4g"):
+    for s in SETS:
         meta, runs = load(s)
         out[s] = {"missing": {t: m["missing"] for t, m in meta.items() if m["missing"]},
                   "cells": {t: regions(v["lnt"], v["r"], v.get("ymin")) for t, v in runs.items()}}
@@ -414,7 +443,7 @@ if __name__ == "__main__":
     # split): a re-read off by more than REBUILD_TOL scores another model than the run's and is listed apart, never used
     rec = {f"{c['set']}|{c['target']}|{c['D']:g}|{c['arm']}|s{c['seed']}": c["recorded"]
            for c in json.load(open(os.path.join(DATA, "cells.json")))}
-    for s in ("dsave", "restart", "zng4g"):
+    for s in SETS:
         meta, _ = load(s)
         off, worst = {}, 0.0
         for t in list(out[s]["cells"]):
@@ -434,18 +463,19 @@ if __name__ == "__main__":
     out["zng4g_seed_spread"] = seed_spread(out["zng4g"]["cells"])
     out["restart_read"] = restart_read(out["restart"]["cells"])
     out["zng4g_read"] = zng4g_read(out["zng4g"]["cells"])
+    out["nullp_read"] = nullp_read(out["nullp"]["cells"], out["dsave"]["cells"])
     json.dump(out, open(os.path.join(DATA, "readout.json"), "w"), indent=1)
     for s, o in out.items():
         if "cells" in o:
             print(s, len(o["cells"]), "read,", len(o["missing"]), "missing:", sorted(o["missing"]))
     print(json.dumps(out["summary"], indent=0)[:3000])
     print(json.dumps(out["zng4g_seed_spread"]))
-    for s in ("dsave", "restart", "zng4g"):
+    for s in SETS:
         print(s, "check: worst relative difference", out[s]["check_worst_rel"], "off:", out[s]["rebuild_off"])
     for tg, o in out["summary"].items():
         print(tg, {lab: (o[lab]["med_r"]["verdict"], o[lab]["med_r"]["class"], "MSE:", o[lab]["mse"]["verdict"])
                    for lab in ("small_D", "large_D")})
-    print(json.dumps(out["restart_read"])); print(json.dumps(out["zng4g_read"]))
+    print(json.dumps(out["restart_read"])); print(json.dumps(out["zng4g_read"])); print(json.dumps(out["nullp_read"]))
     if "--figs" in sys.argv:
         import plot_style as ps
         fig_dsave(T, ps)

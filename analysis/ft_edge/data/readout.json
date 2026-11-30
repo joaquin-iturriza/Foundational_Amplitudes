@@ -4471,6 +4471,12 @@
   "rebuild_off": {},
   "check_worst_rel": 0.009037771018653551
  },
+ "nullp": {
+  "missing": {},
+  "cells": {},
+  "rebuild_off": {},
+  "check_worst_rel": 0.0
+ },
  "summary": {
   "bbx_zz": {
    "small_D": {
@@ -5666,5 +5672,6 @@
     2
    ]
   }
- }
+ },
+ "nullp_read": {}
 }

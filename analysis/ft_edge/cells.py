@@ -10,6 +10,9 @@ which the re-read must reproduce (readout.py).
   zng4g   finetune_mechanism's q q~ > Z+4g at 1e4 events, batch 2048 and 128: F (fine-tune of the W parent), Fn (from
           the parent without the two input settings), Sf (scratch with both settings, searched), S (scratch, the D507
           cell / hp0078 at b128), three seeds each (42 = the search's chosen trial)
+  nullp   pretrain_data_saving's null-parent 2x2 (data_saving/data/nullparent_runs.json): e+e- -> t t~ tree and one
+          loop, D = 316..1e4, through the fine-tune configs at the stage-2 scratch best's HPs: null (every parameter a
+          fresh init, shrink_perturb [0,1]) and pre (the parent's weights); seed 42; their scratch is dsave's scr cell
 The transfer grid and the ladder are re-read by plan entry transfer_relmeasure (its outputs are taken as they are);
 ft_harm's first-round small-D models were deleted (D149) and cannot be re-read.
 
@@ -76,8 +79,17 @@ def zng4g():
                        if "test" in v else {"val_mse_std": min(v["val_mse"])})   # the best checkpoint: the curve's lowest
 
 
+def nullp():
+    rec = {(c["target"], c["D"]): c for c in json.load(open(os.path.join(A, "data_saving/data/nullparent_readout.json")))["cells"]}
+    for r in json.load(open(os.path.join(A, "data_saving/data/nullparent_runs.json"))):
+        _, arm, t, d = r["note"].split()[:4]
+        k = int(d[1:])
+        yield dict(set="nullp", target=t, D=10 ** (k / 2), arm=arm, seed=42, run_dir=r["run_dir"], site="ccin2p3",
+                   recorded={"test_mse_ln": rec[(t, round(10 ** (k / 2)))][arm]["test_mse"]})
+
+
 if __name__ == "__main__":
-    rows = list(dsave()) + list(restart()) + list(zng4g())
+    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp())
     json.dump(rows, open(os.path.join(HERE, "data", "cells.json"), "w"), indent=0)
     from collections import Counter
     print(len(rows), Counter((r["set"], r["site"]) for r in rows))
