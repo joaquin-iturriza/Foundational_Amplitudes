@@ -70799,6 +70799,13 @@ entries:
       78 a05baf94. CPU du of LLoCa run dirs ccj_b38667fd72bb (read with the same site run --job command). Next on their end:
       f_pre, f_cell, dir sizes -> STEP_FACTOR/CELL_STEP_FACTOR in gen_transfer_pilot, regenerate 35 configs, price vs ~141
       GPU-h minus ~8 spent, disk peak vs free-5 GB, then pretrainings and scratch searches; delete smoke debris.'
+  - at: '2026-12-01T22:08:41+00:00'
+    text: '2026-12-01 ~23:00 UTC: slim smoke failed at init_data on all slim configs (aaf25c5d, b70355a4, 11955dfc, 315c400a,
+      13e3a620): experiment.py asserted sign_head under HETEROSC only on muP LLoCa. Fixed 85fac281c: MuPLGATrSlim takes sign_channel
+      (scalar readout rows [mu, sign, sigma], as models/lloca.py), experiment allows it on slim, tests/test_slim_heterosc.py
+      (16 tests incl. test_het_sign_head pass). Not the slim launch path (model resolved correctly). Dead dependents cancelled.
+      Rerun @85fac281c: S1 1b6c2e84, S2 8005866e/da442c51, eval 953b15a3, S3 28f017de, eval 1b5d9243, slim cell-rate pair
+      777ef1a4 (5000)/c0da4b50 (78); LLoCa pair halves 114f3837/a05baf94 done clean.'
   handoff:
     state: 'Switched to L-GATr slim (D721). LLoCa runs cancelled: 5 pretrainings (dafc8021, 7e818634, d4e5fff9, 9f31bedc,
       472dd009) and 54 scratch trials; 39 finished LLoCa scratch trials kept as a labelled side result (sweeps_local/ltumk_scr*,
