@@ -10,7 +10,7 @@ cluster:
   request_gpus: 1
   mem: 32G
   cpus_per_task: 4
-  time: "10:00:00"
+  time: "16:00:00"   # 0.23 s/step x 2e5 = 12.8 h (D395 smoke FA-ccin2p3-1a79f56c, V100) + sigma stage, room
 paths: null
 sweep_name: preproc_zngarch_slim_z4g
 base_config: ${PROJECT_DIR}/analysis/preproc_settle/zng_slim_base
