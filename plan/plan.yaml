@@ -73666,6 +73666,14 @@ entries:
       prefers it). Loss vs optimizer in matched cells: Muon het / AdamW het 2.46 scratch (1 cell, 5/6 searches), 3.41 fine-tune
       (3 cells, 9/24); AdamW het / AdamW MSE 1.03 fine-tune (3 cells), 1.56 scratch vs random era (1 cell): the Muon factor
       is mostly the optimizer. Inverted U in steps holds at fixed batch; fine-tune flatness was the steps-only view.'
+  - at: '2026-12-01T12:50:27+00:00'
+    text: '2026-12-01 (b93bea319): the lr rule now carries log10 B_eff where BIC picks it. Pretraining and fine-tune AdamW
+      laws are unchanged. From scratch, B replaces D: log10 lr = -2.6704 - 0.3312 lt - 0.2348 (lt-3.5)^2 + 0.3895 log10 B_eff
+      (4.55e-3 at 1e3 steps at B_eff 3500, 8.3e-3 at 16384, against 9.1e-3 from the B_eff>=16384-only fit). Muon factors:
+      6.12 scratch, 1.65 fine-tune. Thresholds checked at neighbouring values (lr_rules.json robustness). Step 5 is on branch
+      hpdefaults (77d315161). Caveat on D686: in both catalog_v4 Muon pretraining searches (17056 and 68224 steps) the best
+      lr is at the window''s top edge, 3.3x and 2.8x the AdamW law (lower bounds), so the law window at 68224 steps, [4.3e-4,
+      3.9e-3], puts 3.65e-3 at its top edge; the 1.16 agreement rests only on the 4264-step catalog_v3 search.'
   step_why:
     3:
       feeds: 'D658/D685: the lr defaults still open after D685'
