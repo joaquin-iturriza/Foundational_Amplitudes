@@ -74007,6 +74007,13 @@ entries:
       legs_v4pools for their chunks, the atmap reads of 3 arms, collect) and redraw legs_v4_shape_errors with them'
     6: 'smix label cause: which card value reproduces the W-plus-b _smix val pools (width_check variants: top, Z, W widths,
       the sm UFO widths, MT 173) on the 6 parents and 7 probes'
+    7: 'smix label cause, attempt 2: read the generator diff between 8bef50d7 (_smix creation, 2026-10-26 02:02) and dee35a3c
+      (_smixq, reproduced to 1e-10) for what changes a W-plus-b tree label: the standalone build (generate string, QED order
+      clause, model restriction, ymb, CKM), the slot permutation (row_to_slot_perm) or the per-event alpha_s passed to the
+      driver. Rebuild a standalone at 8bef50d7 privately and label 200 _smix events with it to confirm. Then relabel the 52
+      training classes'' _smix train pools and the W-plus-b _smix val/test pools at the current generator, through a committed
+      relabel tool that keeps the momenta and rewrites only the labels with a manifest; the catalog_case owner aa4d837bc7193b557
+      is told before'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -74055,6 +74062,11 @@ entries:
       if:
       - 'a variant reproduces them: that is the physics that labelled them; relabel the pools at catalog_v4''s card'
       - 'none does: read the generator diff between 8bef50d7 (their creation) and dee35a3c (the _smixq that reproduce)'
+    7:
+      feeds: the repair of the _smix W-plus-b labels (training data of catalog_v4's pretrainings; D632's extra-legs read)
+      if:
+      - 'the diff names the cause: relabel at the current generator, then re-read the 7 probes (step 5)'
+      - 'no diff explains it: relabel anyway (labels brought to their definition) and report the cause as unknown'
   owner:
     agent: ab645606aae7025bc
     state: working
