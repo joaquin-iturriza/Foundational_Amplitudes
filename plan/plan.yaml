@@ -72039,7 +72039,12 @@ entries:
     - analysis/hp_defaults/lr_figs.py
     - analysis/hp_defaults/site_scan.py
     - analysis/hp_defaults/summary_figs.py
-  dead_ends: []
+  dead_ends:
+  - tried: 'sensitivity outcome: an HP mattered when it beats its shuffle null in more than 0.5 of searches (design of 2026-12-01
+      01:2x)'
+    why: 'design review FIX: 0.5 is not sourced by D673 and has no power (lr itself is flagged in only 0.25 of fine-tune searches,
+      while an HP without effect gives 0.05)'
+    at: '2026-12-01T00:26:41+00:00'
   asks:
   - ask: 'Scope: the HP defaults your words of 2026-11-30 ask us to agree on. Do you agree with the values proposed beside
       figures v1 of hp_defaults, and should EMA be fixed on or kept searched?'
