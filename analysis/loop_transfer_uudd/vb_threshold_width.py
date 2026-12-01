@@ -27,7 +27,10 @@ pool = os.path.join(datagen.frozen_dir(), "v4_gg_ttx_nlo__thr_345-431GeV_val_amp
 scr = os.environ["SCRATCH"]
 one = """
 import os, sys; sys.path.insert(0, "tools"); sys.path.insert(0, ".")
-import nlo_virtual_pipeline as V
+import nlo_virtual_pipeline as V, mg5_pipeline_final as mg
+# the zero mode patches the card in place: never the shared standalone other jobs read (as neighbour_pools.width_check)
+assert sys.argv[1] != "zero" or (os.environ.get("TMPDIR") and os.path.realpath(mg.WORK_DIR).startswith(
+    os.path.realpath(os.environ["TMPDIR"]))), "zero mode patches the card: MG5_WORK_DIR must be private (under TMPDIR)"
 sa = V.virt_standalone_dir("gg_ttbar"); card = os.path.join(sa, "Cards", "param_card.dat")
 import contextlib
 ctx = V._zero_top_width(card) if sys.argv[1] == "zero" else contextlib.nullcontext()
