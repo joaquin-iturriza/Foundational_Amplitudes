@@ -68018,8 +68018,7 @@ entries:
       code 4b5e903d1 resolve_target_keys. Figures figs/loop_k, figs/loop_stack (loop_k_fig.py), captions scratchpad cap_loop_k.txt,
       cap_loop_stack.txt, check_caption OK.'
   step_waits:
-    '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
-      ladder (step 2) and the A7 waves (steps 6, 7)'
+    '5': 2026-12-03 (merge only after step 18's last runs, ~2026-12-03 07:00)
     '18': FA-ccin2p3-dee441ea FA-ccin2p3-721c4e25 FA-ccin2p3-3964ff16 FA-ccin2p3-63ca120d FA-ccin2p3-0465f474, then each model's
       production runs (detach zngarch_prod6)
     '19': the best trial of step 18's slim search (FA-ccin2p3-3964ff16 FA-ccin2p3-63ca120d FA-ccin2p3-0465f474 and its wave
