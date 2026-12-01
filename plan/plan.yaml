@@ -74318,9 +74318,9 @@ entries:
         W-plus-b'
   owner:
     agent: a6d078836b4d19700
-    state: working
+    state: stopped
     since: '2026-12-01T19:54:43+00:00'
-    state_at: '2026-12-01T20:44:46.646000+00:00'
+    state_at: '2026-12-01T20:59:33+00:00'
     context: 215013
     context_at: '2026-12-01T20:44:01+00:00'
   designs:
