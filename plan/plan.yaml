@@ -67186,7 +67186,8 @@ entries:
     '13': '2026-12-01'
     '11': the local sweep driver pre_zng3hpo_A7 (tools/detach.py label pre_zng3hpo_A7, its DONE event when all 8 trials end;
       sweeps_local/pre_zng3hpo_A7)
-    '17': 'detach tstat_collect: 40 CC CPU parts of target_stats.py collect'
+    '17': 40 CPU jobs of target_stats.py collect on CC (detach tstat_submit, resubmitted 2026-12-01 01:16); read by the same
+      site run --job calls
     '18': the D395 smokes zngarch_lloca_z4g_smoke500 and zngarch_slim_z4g_smoke500 (drive.py under detach zngarch_smoke500;
       its end resumes the owner)
   handoff:
