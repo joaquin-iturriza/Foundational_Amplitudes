@@ -210,8 +210,8 @@ def fig():
                 axs[i].errorbar(xs, med, yerr=[med - [s["spread_q10"] for s in v], [s["spread_q90"] for s in v] - med],
                                 color=c, marker=mk, ls="none", capsize=2)
         axs[i].set_yscale("log"); axs[i].set_ylabel(yl)
-        axs[i].set_xticks(x); axs[i].set_xticklabels([NAMES[t].replace(" removed", "\nremoved").replace(" and ", "\nand ")
-                                                      for t in TARGETS], fontsize=7)
+        axs[i].set_xticks(x); axs[i].set_xticklabels(["no\npre-\nprocessing", "eikonal\nand\ncouplings\nremoved",
+                                    "mass\ndimension\nremoved", "$R$ as in\neq. 3", "Maitre"], fontsize=7)   # TARGETS order
     axs[1].axhline(1, color=ps.C.grey, lw=1, ls=":")
     axs[0].scatter([], [], facecolors="none", edgecolors=ps.C.grey, marker="o", label="open: 20 TeV and MadEvent pools")
     ps.legend(axs[0], "upper right", fontsize=7.5)
