@@ -56199,7 +56199,7 @@ entries:
       aspect_ratio 0.71 GB kept; EOS logical 922.68 -> 790.98 GB of 1.00 TB (79.10%). EOS now has room for runs_from_lxplus
       (step 7): copy CC->lxplus started (detached runs_from_lxplus_copy).'
   step_waits:
-    '7': lxplus EOS free >= 35 GiB (10 GB free on 2026-12-01; a cache cleanup is running)
+    '7': detached runs_from_lxplus_copy (site copy FA ccin2p3 lxplus runs_from_lxplus)
     '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
     '9': FA-ccin2p3-c4590a4b
     '10': amplitude_dsi-lxplus-f4195214
