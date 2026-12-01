@@ -67275,7 +67275,10 @@ entries:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
     '8': the A2 catalog chain of step 10 (its parent cat_a2, then pre_catft_A2 x2 and pre_h5ft/h5scr_a2)
-    '13': '2026-12-01'
+    '13': 'the owner, after step 18''s submissions: the KIT catalogue fine-tunes are already re-read with the like-for-like
+      curve test (validation against train_eval, both at EMA weights without L2; kit_curves.py raw/rawread @7b20edf12, 19
+      of 20 pass, finding 2026-11-30T19:11). Left to do: the same like-for-like read of the Z+ng fine-tunes and the n=4 slim
+      fine-tunes, then read.py''s curve flags re-read from it. CPU, a CC job.'
     '11': the local sweep driver pre_zng3hpo_A7 (tools/detach.py label pre_zng3hpo_A7, its DONE event when all 8 trials end;
       sweeps_local/pre_zng3hpo_A7)
     '17': 40 CPU jobs of target_stats.py collect on CC (detach tstat_submit, resubmitted 2026-12-01 01:16); read by the same
