@@ -70745,6 +70745,29 @@ entries:
     sources: '0.66 s/step <- measured: cbs_b4096 V100 trials (analysis/critical_batch/data/cbs_state.json, median 0.72 incl.
       validation); half (0.33) <- Joaquin''s rule in CLAUDE.md "A margin above 2× ... is a finding to fix before it reaches
       me"; 0.5 s <- measured: hp58 0.474 s/step at 16384 (results.tex), the level the step alone reaches on a catalogue'
+    fix_at: '2026-12-01T16:45:34+00:00'
+    fix: '(1) Checks 14/15, the Daniel''s-catalogue in-memory run (dc_b4096) cannot run: Daniel''s train pools are not on
+      CC. Read 2026-12-01: SCRATCH/amp_data_cache holds 3 dc_ train amplitude pools of 1352 (dc_csx_wpzh, dc_dux_wmzh, dc_ssx_htamtap);
+      the other 2991 dc_ entries are .identity.json/.recipe.json sidecars only. DATA_DIR holds dc_ val/test pools and banners,
+      no train pools. The base runs/catalog_v4_short/v4_het_default25 sets data.require_cache true, so init_data raises, and
+      step 4''s Daniel rate (named in the outcome) never comes. The same gap also hits step 4''s in-memory Daniel cells. Fix:
+      pick one and state it. (a) A CPU prebuild of Daniel''s train pools (MadEvent via prebuild_recipes; disk ~28 GB of the
+      42 GB free on /sps/lpnhe, stated), with dc_b4096 waiting on those pools. (b) Price Daniel''s cell from the existing
+      memmap cache (amp_mmap_cache/99c164da..., 1352 processes, train55296). With step 4''s cell keys this needs feature/tp
+      caches that the run would raise on if absent, so check they exist first. (c) Drop dc_b4096 and read Daniel''s production
+      rate from step 4''s own first jobs, saying so. (2) Check 4, the outcome is written in V100 numbers but the job is not
+      pinned. Reading 0.66 s (cbs_b4096 V100), the 0.33 bar and the hp58 anchor 0.474 (V100) only hold on a V100. On an H100
+      the cbs 4096 trial ran 0.232 s/step and the 16384 trials 0.34. State the reading per GPU model, or as a ratio to the
+      cbs rate on the same model, and say the hp58 anchor only applies on a V100. The band between 0.33 and 0.5 s has no stated
+      reading: say what a pure step there means for step 4. (3) Check 5, prior omits the catalog_v4 timing data that exists
+      on this very base. v4_het_default25_memmap against v4_het_default25_rerun (FA-ccin2p3-18b98b55; configs differ only
+      in data.memmap) is memmap against in-memory at batch 16384 on catalog_v4. The width-8 AdamW long run FA-ccin2p3-f08e90e8
+      (LONG_MEMMAP, V100, 68224 steps in 17.2 h, results.tex par. muon_long) is another. Name them with their step rates from
+      their logs. This also backs the departure from the asked memmap-on-catalog_v4 run. Passing as designed: 300 steps instead
+      of 500 (295 averaged steps; earlier run-to-run spread 0.360-0.374 s), memmap on Daniel''s only (catalog_v4 production
+      is in memory), GPU not pinned (CLAUDE.md), v4 in-memory pools present (1863 v4_ train pools in the cache), memmap runs
+      raise rather than build (no disk risk), the one-change runs against v4_b4096, and check 2 (hp58 0.474 to 0.412 s/step
+      without the diagram encoder, results.tex l.7799).'
   step_why:
     4:
       feeds: 'the D629 answer: is catalog_v4 clearly better on the foundation-model extrapolations'
