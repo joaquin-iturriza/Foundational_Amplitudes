@@ -26,6 +26,9 @@ FAMILY = {"H H": r"hh", "t t~ H": r"h.*t.*tx|httx|htx", "Z + n g": r"^v4_(uux|dd
           "W + n g": r"^v4_(udx|dux|uux|ddx)_(g+w[pm]|w[pm]g+)$"}
 
 
+SET_NAMES = {"H2": "one leg more", "H2p5": "2->5"}   # plain legend words for the held-out sets
+
+
 def verdict(sep, lo, hi):
     return "not separable" if not sep else "YES" if lo > 1 else "NO" if hi < 1 else "partial"
 
@@ -68,7 +71,7 @@ def ranks(near, par):
 def main():
     js = json.load(open(os.path.join(DATA, "legs_collect.json")))
     z = np.load(os.path.join(DATA, "legs_reads.npz"))
-    g = lambda arm, p, k: z[f"{arm}|{p}|{k}"] if f"{arm}|{p}|{k}" in z.files else None
+    g = lambda *k: z["|".join(k)] if "|".join(k) in z.files else None   # (arm, p, k) or (arm, at_<probe>, parent, k)
     res = {"probes": {}, "summary": {}, "nearest": {}}
     pool_refused = {r["probe"]: r["refused"] for r in js.get("pools", []) if "refused" in r}
     for arm in DC + V4:
@@ -146,7 +149,7 @@ def figures(res):
             for s, ls in zip(sets, ("-", "--")):
                 m = res["summary"].get(f"{a}|{s}", {}).get("median_rank_per_layer")
                 if m:
-                    ax.plot(range(len(m)), m, ls, marker="o", ms=3, color=COL[a], label=f"{ARM_NAMES[a]}, {s}")
+                    ax.plot(range(len(m)), m, ls, marker="o", ms=3, color=COL[a], label=f"{ARM_NAMES[a]}, {SET_NAMES.get(s, s)}")
         ax.set_yscale("log"); ax.set_xlabel("layer"); ax.set_ylabel("parent's median rank")
         ps.legend(ax, "upper left")
     ps.save(fig, os.path.join(FIGS, "legs_parent_rank"))

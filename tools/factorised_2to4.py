@@ -191,9 +191,10 @@ def main():
         if a.v3 and not os.path.isdir(f"{mg.WORK_DIR}/{parent}_standalone"):
             import datagen
             datagen.ensure_backend(parent)
-        if a.v3:                                     # the kept finals in the parent's PDG order
-            Pm = np.stack([to_parent_order(Pm[i:i + 1], [ids4[j] for j in range(N) if j != int(k_slot[i])], ids3)[0]
-                           for i in range(len(Pm))])
+        # the kept finals in the parent's PDG order: also on Daniel's probes, whose parent holds the extra's flavour
+        # when the softer of two gluons (or photons) is the parent's own slot (u u~ -> g Z Z + g)
+        Pm = np.stack([to_parent_order(Pm[i:i + 1], [ids4[j] for j in range(N) if j != int(k_slot[i])], ids3)[0]
+                       for i in range(len(Pm))])
         # events the map cannot place (the beam-recoil map below threshold) never reach the driver, which dies on NaN
         fin = np.all(np.isfinite(Pm.reshape(len(Pm), -1)), 1)
         t3 = np.full(len(Pm), np.nan)

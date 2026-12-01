@@ -73,10 +73,10 @@ def main():
         k_slot = np.asarray(cand)[pt.argmin(1)]
         # the same map and row order as factorised_2to4.py, so t3 there labels these rows
         Pm, _, _ = (beam_recoil_map if any(abs(q) == 5 for q in ids4[:2]) else ii_map)(P, k_slot)
-        if a.v3_nfinal:
-            ids3l = [int(i) for i in mg.PROCESSES[par]["pdg_ids"]]
-            Pm = np.stack([to_parent_order(Pm[i:i + 1], [ids4[j] for j in range(N) if j != int(k_slot[i])], ids3l)[0]
-                           for i in range(len(Pm))])
+        # every probe in the parent's PDG order, as factorised_2to4.py
+        ids3l = [int(i) for i in mg.PROCESSES[par]["pdg_ids"]]
+        Pm = np.stack([to_parent_order(Pm[i:i + 1], [ids4[j] for j in range(N) if j != int(k_slot[i])], ids3l)[0]
+                       for i in range(len(Pm))])
         t3 = np.asarray(z["t3"], np.float64)
         n = len(Pm)
         ids3 = np.asarray(mg.PROCESSES[par]["pdg_ids"], np.float64)
