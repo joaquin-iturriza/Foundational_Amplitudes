@@ -63,11 +63,13 @@ The fine-tune configs need the pretrain's best checkpoint:
     python sweep/gen_transfer_pilot.py                      pretrain + scratch configs
     python sweep/gen_transfer_pilot.py --ft CKPT --lr LR    fine-tune configs
 """
-import argparse, collections, json, os, zlib
+import argparse, collections, json, os, sys, zlib
 import numpy as np
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+sys.path.insert(0, ROOT)
+from sweep.lr_law import lr_centre  # noqa: E402
 PRE, PROBES = "ee_uu", ["ee_ddbar", "uubar_gg"]
 # the multiplicity chapter's fine-tune targets (the user's choice)
 Z_FAMILY = ["uubar_Zg", "uubar_Zgg", "uubar_Zggg"]
@@ -168,6 +170,24 @@ COMMON_SPACE = [
     {"name": "ema", "type": "categorical", "choices": ["false", "true"]},
     {"name": "training.ema_decay", "type": "float_uniform", "low": 0.9, "high": 0.999},
 ]
+# --canonical (plan loop_transfer_uudd, MK's story line): the decided setup of new runs, as the sweep template carries it
+# (fa-canonical-setup): MuonAdamW, cosine, warm-up 0.10, L2 1e-8, EMA off, layer decay 0.9 (D685, D687), HETEROSC (D52,
+# D71), target R as in eq. 3 (D706); searched: lr (window from sweep/lr_law.py), muon_weight_decay, eta_min (HPO rule 3)
+CANON = {"training.optimizer": "MuonAdamW", "training.loss": "HETEROSC", "training.cosanneal_warmup_frac": 0.10,
+         "training.regularization_lambda": 1e-8, "ema": "false", "fine_tune.layer_decay": 0.9,
+         "data.target_physics_factor": "true", "data.target_physics_orders": "true",
+         "data.target_physics_antenna": "true", "data.target_physics_dim_ref": "shat",
+         "data.target_physics_dim_only": "true", "data.target_physics_iden": "true"}
+CANON_SPACE = [
+    {"name": "training.muon_weight_decay", "type": "float_log", "low": 1.0e-3, "high": 0.3},
+    {"name": "training.cosanneal_eta_min", "type": "float_log", "low": 1.0e-10, "high": 1.0e-7},
+]
+# the V/B x exact Born arm is the one run without R: MK's network 2 is 'from scratch on V/B, multiplied by the exact
+# Born afterwards' (backups/mk_loop_targets/mk_storyline_2026-12-01.txt; D702, D703), so its target is V/B itself
+R_OFF = ["data.target_physics_factor=false", "data.target_physics_orders=false", "data.target_physics_antenna=false",
+         "data.target_physics_iden=false", "data.target_physics_dim_only=false"]
+# MK's four pretrainings (recipes/ltu_mk_*.yaml)
+LTU_PRE = {"T": "ltu_mk_T.yaml", "TL1": "ltu_mk_TL1.yaml", "TL2": "ltu_mk_TL2.yaml", "TL3": "ltu_mk_TL3.yaml"}
 
 
 def batch(k):
@@ -213,7 +233,20 @@ def lr_space(T, k=None):
             "low": float(f"{c / 10:.3g}"), "high": float(f"{c * 10:.3g}")}
 
 
-def write(name, recipe, T, space, extra=None, head="", n_trials=None, seed=42):
+def canon_lr(setting, T, k=None, bsp=()):
+    """--canonical: the searched lr entry and the config's lr_law block (None when the window is set here). A scratch
+    cell that searches the batch gets its window by hand, since the scratch law has a B_eff term (lr_law refuses it):
+    from c/3 at the smallest batch choice to 3c at the largest, the law's own [c/3, 3c] at either end."""
+    D = round(10 ** (k / 2)) if k else None
+    if setting == "scratch" and bsp:
+        bs = [int(b) for b in bsp[0]["choices"]]
+        lo, hi = (lr_centre("scratch", T, D, batchsize=b, n_processes=1) for b in (min(bs), max(bs)))
+        return {"name": "training.lr", "type": "float_log", "low": float(f"{lo / 3:.4g}"), "high": float(f"{3 * hi:.4g}")}, None
+    law = {"setting": setting, "d_train": D, "n_processes": 1 if setting == "scratch" else None}
+    return {"name": "training.lr", "type": "float_log"}, {k_: v for k_, v in law.items() if v is not None}
+
+
+def write(name, recipe, T, space, extra=None, head="", n_trials=None, seed=42, lr_law=None):
     fixed = dict(FIXED, **{"data.processes_file": f"${{PROJECT_DIR}}/recipes/{recipe}"}, **(extra or {}))
     c = {"cluster": {"scheduler": "slurm", "auto_submit": False, "request_gpus": 1, "mem": "8G",
                      "cpus_per_task": 4, "chain_width": 2,   # HTCondor DAG chained; SLURM: submit --chain
@@ -222,6 +255,8 @@ def write(name, recipe, T, space, extra=None, head="", n_trials=None, seed=42):
          "dyhpo": {"n_candidates": 200, "seed": seed, "n_startup": N_STARTUP, "total_budget": 10000},
          "fidelity_schedule": {"t_steps": [T]}, "fixed_params": fixed,
          "range_extension": {"enabled": False}, "search_space": space}
+    if lr_law:
+        c["lr_law"] = lr_law
     path = os.path.join(HERE, f"sweep_config_{name}.yaml")
     open(path, "w").write(f"# {head}\n# Written by sweep/gen_transfer_pilot.py.\n" + yaml.safe_dump(c, sort_keys=False))
     return path
@@ -276,10 +311,30 @@ def main():
                     help="train these cells for this many steps instead of T_CELL, names suffixed with it (e.g. "
                          "tp3_scr32k_); default cells D = 10^3.5, 10^4 (docs/results.tex sec:ladder hand-off: "
                          "longer horizons, last)")
+    ap.add_argument("--canonical", action="store_true",
+                    help="the decided setup (CANON: Muon, HETEROSC, R as in eq. 3, the template's space, lr from "
+                         "sweep/lr_law.py); cells need --family and --bw-off")
+    ap.add_argument("--vob", action="store_true", help="with --canonical: the V/B x exact Born arm (R off)")
+    ap.add_argument("--ltu-pre", action="store_true", help="with --canonical: MK's four pretraining configs (ltu_pre_<X>)")
     a = ap.parse_args()
     if a.set and not a.family:   # a --set cell must not share the default family's names and overwrite its configs
         ap.error("--set needs --family (a name prefix of its own)")
+    if a.canonical:
+        if not a.ltu_pre and not (a.family and a.bw_off):
+            ap.error("--canonical cells need --family (a name prefix of their own) and --bw-off (R never stacks on the "
+                     "propagator factors: no decision covers it)")
+        FIXED.update(CANON)
+        a.set = (["data.target_over_born=true"] + R_OFF if a.vob else []) + a.set
     FIXED.update(kv.split("=", 1) for kv in a.set)
+    if a.canonical and a.ltu_pre:
+        FIXED["data.target_propagators"] = "false"
+        lr, law = canon_lr("pretraining", T_LADDER)
+        # n_trials 1: each pretraining runs once as a detached trial at fixed HPs (the design); never a search
+        out = [write(f"ltu_pre_{x}", r, T_LADDER, [lr] + CANON_SPACE, lr_law=law, n_trials=1,
+                     head=f"MK's story line, pretraining {x} ({r}), {T_LADDER} steps, canonical setup, factors off.")
+               for x, r in LTU_PRE.items()]
+        print("\n".join(os.path.relpath(p, ROOT) for p in out))
+        return
     global LR_SHIFT
     LR_SHIFT = a.lr_shift
     cells = {(c.split(":")[0], int(c.split(":")[1])) for c in a.cells} if a.cells else None
@@ -361,12 +416,15 @@ def main():
                 if k > K_MAX.get(p, 10) or (cells is not None and (p, k) not in cells) or (KS_ and k not in KS_):
                     continue
                 tag = "" if not a.lr_shift else "h" if a.lr_shift == 0.5 else f"h{round(a.lr_shift * 10)}"   # scrh: +0.5, scrh10: +1
-                out.append(write(f"{a.family or pfx + '_scr' + tag}{hz}_{p}_d{k}", f"transfer_probe_{p}.yaml", T_CELL[k],
-                                 [lr_space(T_CELL[k], k)] + bsp(k) + COMMON_SPACE,
+                name = f"{a.family or pfx + '_scr' + tag}{hz}_{p}_d{k}"
+                lr, law = canon_lr("scratch", T_CELL[k], k, bsp(k)) if a.canonical else (lr_space(T_CELL[k], k), None)
+                out.append(write(name, f"transfer_probe_{p}.yaml", T_CELL[k],
+                                 [lr] + bsp(k) + (CANON_SPACE if a.canonical else COMMON_SPACE),
                                  {"data.train_subsample": int(round(10 ** (k / 2)))}, n_trials=a.n_trials,
+                                 seed=zlib.crc32(name.encode()) % 2 ** 31 if a.canonical else 42, lr_law=law,
                                  head=f"Transfer pilot, scratch: {p} on D = 10^{k / 2:g} events."))
     else:
-        assert a.lr or a.eff_lr, "--lr (the pretrain's best lr) is needed with --ft"
+        assert a.lr or a.eff_lr or a.canonical, "--lr (the pretrain's best lr) is needed with --ft"
         ls_lo, ls_hi = (float(x) for x in a.lr_scale.split(","))
         if a.eff_lr:
             lo, hi = (float(x) for x in a.eff_lr.split(","))
@@ -389,18 +447,23 @@ def main():
                 "fine_tune.parent_offshell_stats": json.dumps(json.loads(a.parent_offshell), separators=(",", ":"))})
         for p in (list(STEERED) if a.steered else only(PROBES + Z_FAMILY + LADDER + STAR_PROBES + LTU_PROBES)):
             # --horizon: the longer-horizon cells, k = 9, 10 included (the grid's D = 10^4.5, 10^5 at 32k)
-            for k in (steer_ks if a.steered else KS if a.eff_lr and a.horizon else SETTLED if a.eff_lr else KS):
+            for k in (steer_ks if a.steered else KS if a.eff_lr and a.horizon else SETTLED if a.eff_lr or a.canonical else KS):
                 if k > K_MAX.get(p, 10) or (cells is not None and (p, k) not in cells) or (KS_ and k not in KS_):
                     continue
                 recipe = STEERED[p][0] if a.steered else f"transfer_probe_{p}.yaml"
                 fam = (a.family or f"{pfx}{'s' if a.steered else ''}_{tag}") + hz
                 name = f"{fam}_{p}_d{k}"
-                lr = ({"fine_tune.lr_scale": 1.0, "fine_tune.layer_decay": 1.0} if a.eff_lr else
+                lr = ({"fine_tune.lr_scale": 1.0} if a.canonical else
+                      {"fine_tune.lr_scale": 1.0, "fine_tune.layer_decay": 1.0} if a.eff_lr else
                       {"training.lr": float(f"{a.lr:.3g}")})
-                out.append(write(name, recipe, T_CELL[k], ft_space + bsp(k) + COMMON_SPACE,
+                # --canonical: the fine-tune law's window on training.lr (lr_scale 1), applied by drive.py
+                lr_e, law = canon_lr("fine-tune", T_CELL[k], k) if a.canonical else (None, None)
+                out.append(write(name, recipe, T_CELL[k],
+                                 ([lr_e] if a.canonical else ft_space) + bsp(k) + (CANON_SPACE if a.canonical else COMMON_SPACE),
                                  {"data.train_subsample": int(round(10 ** (k / 2))), **lr,
                                   "fine_tune.pretrained_path": a.ft, "fine_tune.target_stats": "own", **osh},
-                                 n_trials=a.n_trials, seed=zlib.crc32(name.encode()) % 2 ** 31 if a.eff_lr else 42,
+                                 n_trials=a.n_trials, lr_law=law,
+                                 seed=zlib.crc32(name.encode()) % 2 ** 31 if a.eff_lr or a.canonical else 42,
                                  head=f"Transfer pilot, fine-tune from {os.path.relpath(os.path.dirname(os.path.dirname(a.ft)), os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(a.ft)))))}: {p} on D = 10^{k / 2:g} events."))
     print("\n".join(os.path.relpath(p, ROOT) for p in out))
     print("lr* centres:", {T: f"{lr_star(T):.2g}" for T in sorted({T_PRE, *T_CELL.values()})})
