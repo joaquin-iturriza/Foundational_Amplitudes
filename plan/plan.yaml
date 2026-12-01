@@ -71387,6 +71387,12 @@ entries:
       ours 6.38 h, Daniel''s 6.22 h; production 4 cells (catalogue x QN/pID; pID step ~ QN, LLoCa 613 vs 616 ms) x 3 seeds
       = 75.6 GPU-h; lr search 4 trials x 4 cells at a quarter horizon 25.3; zero-shot reads ~14, fine-tunes ~38 (both carried
       from the LLoCa estimate, an upper bound on slim), smoke ~1: ~154 GPU-h, under the ~285 GPU-h go.'
+  - at: '2026-12-01T23:59:01+00:00'
+    text: '2026-12-02: data ready for step 6. extrap_explain''s relabel ended on CC (both passes, 0 refused): val+test of
+      the 305 top-width-0 processes and 60 of their train pools rewritten at WT 1.4915, 278 stale short train .alphas sidecars
+      rewritten to 100000 rows; covers the 52 W-plus-b classes. Off-shellness: the slim profiles built propagator masks for
+      1153/1153 (catalog_v4) and 1352/1352 (Daniel''s) processes, pdgs [23, 6, 25, 24] (run logs zz_step_profile_65451949
+      / _65451966). No memmap cache of ours is used (in-memory cells).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
