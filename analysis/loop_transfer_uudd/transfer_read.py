@@ -1,0 +1,292 @@
+"""The read of MK's loop-transfer setup (plan entry loop_transfer_uudd, design passed 2026-12-01 18:16): per one-loop
+QCD target and D_train = 10^(k/2), k = 4..8, the four networks (from scratch on R; from scratch on V/B times the exact
+Born; fine-tuned from the tree pretraining T; fine-tuned from the target's tree + one-loop pretraining T+L), three seeds
+each, read on the 5000 test events from tools/eval_delta.py's preds_test.npz.
+
+    python analysis/loop_transfer_uudd/transfer_read.py collect [tag@probe ...]  # CC CPU job (call again to read)
+    python analysis/loop_transfer_uudd/transfer_read.py read                     # data/transfer_read.json
+    python analysis/loop_transfer_uudd/transfer_read.py plot                     # figs/ltr_*
+
+Runs of a cell (sweep ltumk_<arm>_<probe>_d<k>, its best trial = lowest val_loss in sweeps_local/<sweep>/results):
+seed 42 = the search's best trial <sweep>__<trial>; seeds 43, 44 = its reruns (scripts/job_rerun_trial.sh <trial> -
+s43 seed=43) <sweep>__<trial>_reruns43, _reruns44; arm ftT's parent-seed control = its best HPs from T seed 43 at
+seeds 42-44, <sweep>__<trial>_rerunT43s42, _rerunT43s43, _rerunT43s44.
+Per run: V_true, V_pred (a V/B run's raw prediction and truth are V/B: both are multiplied by the pool's exact Born,
+told apart by which of V or V/B the raw truth equals on every row, rel 1e-6), B, sqrt(s_hat), cos(theta*).
+Measures: median |ln(|V|_pred/|V|_true)| (headline, D613/D636), median |V_pred - V_true|/B, the wrong-sign fraction,
+MSE(ln|V|) beside. Outcome (design): per comparison, target and D, the ratio of the two arms' 3-seed medians against
+the band max(larger arm's 3-seed max/min, relmeasure's search-to-search spread at that D), times the parent-seed factor
+for T+L against T; YES at 2 or more of the 5 D in its favour.
+"""
+import base64, glob, io, json, os, sys
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, ROOT); sys.path.insert(0, os.path.join(ROOT, "analysis"))
+NPZ = os.path.join(HERE, "data", "transfer_read.npz")
+OUT = os.path.join(HERE, "data", "transfer_read.json")
+FIG = os.path.join(HERE, "figs")
+PROBES = ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo")
+LAB = {"uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$, one loop", "uubar_ZZ_nlo": r"$u\bar u\to ZZ$, one loop",
+       "gg_ttbar_nlo": r"$gg\to t\bar t$, one loop"}
+KS = (4, 5, 6, 7, 8)
+ARMS = ("scr", "scrvb", "ftT", "ftTL")
+NAME = {"scr": "from scratch", "scrvb": "$V/B$ from scratch", "ftT": "fine-tuned from\ntree pretraining",
+        "ftTL": "fine-tuned from\ntree + loop pretraining"}
+SEEDS = {42: "", 43: "_reruns43", 44: "_reruns44"}
+PSEEDS = {s: f"_rerunT43s{s}" for s in (42, 43, 44)}
+YLAB = r"median $|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$"
+DVB = r"median $|V_{\rm pred}-V_{\rm true}|/B$"
+
+REMOTE = r'''
+import base64, glob, io, json, os, sys
+import numpy as np
+out = {}
+for arg in sys.argv[1:]:
+    t, probe = arg.split("@")
+    f = os.path.join(os.environ["SCRATCH"], "zz_delta", t, "preds_test.npz")
+    if not os.path.exists(f):
+        continue
+    z = np.load(f)
+    tr, pr, row = z["raw_truth"].ravel().astype(np.float64), z["raw_pred"].ravel().astype(np.float64), z["pool_row"]
+    rec = {"pool": None}
+    for p in sorted(glob.glob(os.path.join(os.environ["DATA_DIR"], "**", probe + "_*test*amplitudes.npy"), recursive=True)):
+        a = np.load(p, mmap_mode="r")
+        bp = p[:-4] + ".born.npy"
+        if a.shape[0] <= row.max() or not os.path.exists(bp):
+            continue
+        v, b = np.asarray(a[row, -1], np.float64), np.load(bp)[row].astype(np.float64)
+        if np.allclose(tr, v, rtol=1e-6, atol=0):
+            raw = "V"
+        elif np.allclose(tr, v / b, rtol=1e-6, atol=0):
+            raw = "V/B"
+        else:
+            continue
+        n = (a.shape[1] - 1) // 5
+        mom = np.asarray(a[row, :4 * n], np.float64).reshape(-1, n, 4)
+        rec = {"pool": p, "raw": raw}
+        bio = io.BytesIO()
+        np.savez_compressed(bio, vt=v, vp=pr * b if raw == "V/B" else pr, born=b, mom=mom[:, :3])
+        rec["arrays"] = base64.b64encode(bio.getvalue()).decode()
+        break
+    out[t] = rec
+print("LTREAD " + json.dumps(out))
+'''
+
+
+def best(sweep):
+    """(trial dir name, val_loss) of a driven search's lowest-val_loss trial, None before any result."""
+    rs = [json.load(open(f)) for f in glob.glob(os.path.join(ROOT, "sweeps_local", sweep, "results", "*.json"))]
+    rs = [r for r in rs if r.get("val_loss") is not None and np.isfinite(r["val_loss"])]
+    if not rs:
+        return None
+    r = min(rs, key=lambda r: r["val_loss"])
+    return os.path.basename(r["run_dir"].rstrip("/")), r["val_loss"]
+
+
+def tags():
+    """{tag: probe} of every run the design reads that has a search best."""
+    want = {}
+    for p in PROBES:
+        for a in ARMS:
+            for k in KS:
+                s = f"ltumk_{a}_{p}_d{k}"
+                b = best(s)
+                if b is None:
+                    continue
+                for sfx in list(SEEDS.values()) + (list(PSEEDS.values()) if a == "ftT" else []):
+                    want[f"{s}__{b[0]}{sfx}"] = p
+    return want
+
+
+def collect():
+    from common.readers import site_python
+    want = dict(a.split("@") for a in sys.argv[2:]) if len(sys.argv) > 2 else tags()
+    got = site_python(REMOTE, [f"{t}@{p}" for t, p in sorted(want.items())], "LTREAD", timeout=1800)
+    have = {}
+    if os.path.exists(NPZ):
+        old = np.load(NPZ)
+        have = {f: old[f] for f in old.files}
+    for t, rec in got.items():
+        if rec.get("pool") is None:
+            print(f"{t}: raw truth matches no test pool as V or V/B (rel 1e-6)")
+            continue
+        z = np.load(io.BytesIO(base64.b64decode(rec["arrays"])))
+        for k in z.files:
+            have[f"{t}/{k}"] = z[k]
+        have[f"{t}/raw"] = np.array(rec["raw"])
+    print(f"collected {sum(1 for r in got.values() if r.get('pool'))} of {len(want)} asked "
+          f"({len(want) - len(got)} without preds_test.npz)")
+    os.makedirs(os.path.dirname(NPZ), exist_ok=True)
+    np.savez_compressed(NPZ, **have)
+
+
+def kin(mom):
+    """sqrt(s_hat) of the two incoming (rows 0, 1) and cos(theta*) of the first outgoing (row 2) to incoming 0 in the
+    centre-of-mass frame (the pools are generated in it: phase_space_on_pool, RAMBO at fixed sqrt(s))."""
+    P = mom[:, 0] + mom[:, 1]
+    sq = np.sqrt(np.maximum(P[:, 0] ** 2 - (P[:, 1:] ** 2).sum(1), 0))
+    a, q = mom[:, 0, 1:], mom[:, 2, 1:]
+    return sq, (a * q).sum(1) / np.linalg.norm(a, axis=1) / np.linalg.norm(q, axis=1)
+
+
+def measures(vt, vp, b):
+    lnr = np.log(np.abs(vp) / np.abs(vt))
+    return {"med_abs_ln": float(np.median(np.abs(lnr))), "med_dvb": float(np.median(np.abs(vp - vt) / b)),
+            "wrong_sign": float(np.mean(np.sign(vp) != np.sign(vt))), "mse_ln": float(np.mean(lnr ** 2))}
+
+
+def runs_of(z, p, a, k, sfx_map):
+    s = f"ltumk_{a}_{p}_d{k}"
+    b = best(s)
+    if b is None:
+        return {}
+    return {sd: f"{s}__{b[0]}{x}" for sd, x in sfx_map.items() if f"{s}__{b[0]}{x}/vt" in z.files}
+
+
+def seed_stats(vals):
+    v = np.array(vals)
+    return {"median": float(np.median(v)), "min": float(v.min()), "max": float(v.max()), "n": int(v.size)}
+
+
+def read():
+    z = np.load(NPZ)
+    spread = json.load(open(os.path.join(ROOT, "analysis", "transfer", "relmeasure_cells.json")))["search_spread"]
+    res = {"cells": {}, "comparisons": {}, "src": "analysis/loop_transfer_uudd/transfer_read.py read"}
+    for p in PROBES:
+        for a in ARMS:
+            for k in KS:
+                for ctl, sfx in (("", SEEDS), ("_T43", PSEEDS if a == "ftT" else {})):
+                    rr = runs_of(z, p, a, k, sfx)
+                    if not rr:
+                        continue
+                    m = {sd: measures(z[f"{t}/vt"], z[f"{t}/vp"], z[f"{t}/born"]) for sd, t in rr.items()}
+                    q = {key: seed_stats([m[s][key] for s in m]) for key in m[next(iter(m))]}
+                    q["runs"] = rr; q["raw"] = {sd: str(z[f"{t}/raw"]) for sd, t in rr.items()}
+                    res["cells"][f"{p}/{a}{ctl}/d{k}"] = q
+    C = res["cells"]
+    for p in PROBES:
+        for k in KS:   # parent-seed factor: arm 3 from T seed 43 over arm 3 from T seed 42, inverted when below 1
+            x, y = C.get(f"{p}/ftT_T43/d{k}"), C.get(f"{p}/ftT/d{k}")
+            if x and y:
+                f = x["med_abs_ln"]["median"] / y["med_abs_ln"]["median"]
+                C[f"{p}/parent_seed_factor/d{k}"] = max(f, 1 / f)
+        for win, lose in (("ftTL", "ftT"), ("ftT", "scrvb"), ("ftTL", "scrvb"), ("ftT", "scr"), ("ftTL", "scr"),
+                          ("scrvb", "scr")):
+            per = {}
+            for k in KS:
+                w, l = C.get(f"{p}/{win}/d{k}"), C.get(f"{p}/{lose}/d{k}")
+                if not (w and l):
+                    continue
+                r = l["med_abs_ln"]["median"] / w["med_abs_ln"]["median"]    # > 1: `win` is better
+                own = max(c["med_abs_ln"]["max"] / c["med_abs_ln"]["min"] for c in (w, l))
+                band = max(own, spread[f"d{k}"])
+                if (win, lose) == ("ftTL", "ftT"):
+                    band *= C.get(f"{p}/parent_seed_factor/d{k}", np.nan)
+                per[f"d{k}"] = {"ratio": r, "band": band,
+                                "verdict": "beyond, for" if r > band else "beyond, against" if 1 / r > band else
+                                "within" if np.isfinite(band) else "no band"}
+            n_for = sum(v["verdict"] == "beyond, for" for v in per.values())
+            res["comparisons"][f"{p}: {win} over {lose}"] = {
+                "per_D": per, "D_for": n_for,
+                "answer": ("YES" if n_for >= 2 else "NO" if n_for == 0 and len(per) == len(KS) else "between")}
+        # saving: D_scratch(L) / D_arm(L), scratch's L(D) interpolated in log-log at each arm's L
+        sc = [(10 ** (k / 2), C[f"{p}/scr/d{k}"]["med_abs_ln"]["median"]) for k in KS if f"{p}/scr/d{k}" in C]
+        if len(sc) >= 2:
+            ld, ll = np.log([d for d, _ in sc]), np.log([l for _, l in sc])
+            o = np.argsort(ll)
+            for a in ARMS[1:]:
+                for k in KS:
+                    c = C.get(f"{p}/{a}/d{k}")
+                    if c:
+                        L = np.log(c["med_abs_ln"]["median"])
+                        inside = ll.min() <= L <= ll.max()
+                        c["saving_vs_scratch"] = (float(np.exp(np.interp(L, ll[o], ld[o])) / 10 ** (k / 2))
+                                                  if inside else None)   # outside scratch's range: not extrapolated
+    json.dump(res, open(OUT, "w"), indent=1)
+    for key, v in res["comparisons"].items():
+        print(f"{key}: {v['answer']} ({v['D_for']} of {len(v['per_D'])} D beyond the band in its favour)")
+
+
+def plot():
+    import matplotlib.pyplot as plt
+    import plot_style as ps
+    z = np.load(NPZ)
+    R = json.load(open(OUT))["cells"]
+    STY = {"scr": dict(color=ps.C.blue, marker="o"), "scrvb": dict(color=ps.C.orange, marker="s"),
+           "ftT": dict(color=ps.C.green, marker="^"), "ftTL": dict(color=ps.C.vermillion, marker="D")}
+    os.makedirs(FIG, exist_ok=True)
+    for p in PROBES:
+        # L(D): the 3-seed median, bars from the smallest to the largest seed
+        fig, axs = ps.figure(2)
+        for ax, key, yl in ((axs[0], "med_abs_ln", YLAB), (axs[1], "med_dvb", DVB)):
+            for a in ARMS:
+                ks = [k for k in KS if f"{p}/{a}/d{k}" in R]
+                if not ks:
+                    continue
+                c = [R[f"{p}/{a}/d{k}"][key] for k in ks]
+                m = np.array([x["median"] for x in c])
+                ax.errorbar([10 ** (k / 2) for k in ks], m, yerr=[m - [x["min"] for x in c], [x["max"] for x in c] - m],
+                            capsize=2, label=NAME[a], **STY[a])
+            ax.set_xscale("log"); ax.set_yscale("log")
+            ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(yl)
+        ps.process_label(axs[0], LAB[p]); ps.legend(axs[1], "upper right")
+        ps.save(fig, os.path.join(FIG, f"ltr_curve_{p}")); plt.close(fig)
+        # Delta histograms and true against predicted sqrt(s), cos(theta*) at the smallest and largest D, seed 42
+        for k in (4, 8):
+            runs = {a: R[f"{p}/{a}/d{k}"]["runs"]["42"] for a in ARMS if f"{p}/{a}/d{k}" in R}
+            if not runs:
+                continue
+            fig, ax = ps.figure(1)
+            d = {a: np.log(np.abs(z[f"{t}/vp"]) / np.abs(z[f"{t}/vt"])) for a, t in runs.items()}
+            lo, hi = min(v.min() for v in d.values()), max(v.max() for v in d.values())
+            for a, v in d.items():
+                ax.hist(v, np.linspace(lo, hi, 61), histtype="step", label=NAME[a], color=STY[a]["color"])
+            ax.set_yscale("log"); ax.set_xlabel(r"$\ln(|V_{\rm pred}|/|V_{\rm true}|)$"); ax.set_ylabel("events")
+            ps.process_label(ax, LAB[p]); ps.legend(ax, "upper left")
+            ps.save(fig, os.path.join(FIG, f"ltr_delta_{p}_d{k}")); plt.close(fig)
+            fig, axs = ps.figure(2)
+            t0 = next(iter(runs.values()))
+            sq0, c0 = kin(z[f"{t0}/mom"])
+            for ax, (j, xl, e) in zip(axs, ((0, r"$\sqrt{\hat s}$ [GeV]", np.linspace(sq0.min(), sq0.max(), 31)),
+                                            (1, r"$\cos\theta^*$", np.linspace(-1, 1, 31)))):
+                models = []
+                for a, t in runs.items():
+                    x = kin(z[f"{t}/mom"])[j]
+                    models.append(dict(label=NAME[a], edges=e, style=dict(color=STY[a]["color"]),
+                                       pred=np.histogram(x, e, weights=np.abs(z[f"{t}/vp"]))[0],
+                                       truth=np.histogram(x, e, weights=np.abs(z[f"{t}/vt"]))[0]))
+                ps.true_pred_hist(ax, models, xlabel=xl)
+                ax.set_ylabel(r"$\sum|V|$ per bin")
+            ps.process_label(axs[0], LAB[p]); ps.legend(axs[1], "upper left")
+            ps.save(fig, os.path.join(FIG, f"ltr_kin_{p}_d{k}")); plt.close(fig)
+            # per-region error: median |ln| in the four sqrt(s) quartiles (g g -> t t~: also per beta decade)
+            fig, ax = ps.figure(1)
+            for a, t in runs.items():
+                sq = kin(z[f"{t}/mom"])[0]
+                ad = np.abs(d[a]); e = np.quantile(sq, np.linspace(0, 1, 5))
+                i = np.clip(np.digitize(sq, e[1:-1]), 0, 3)
+                ax.plot(0.5 * (e[1:] + e[:-1]), [np.median(ad[i == n]) for n in range(4)], label=NAME[a], **STY[a])
+            ax.set_yscale("log"); ax.set_xlabel(r"$\sqrt{\hat s}$ [GeV], quartile centres"); ax.set_ylabel(YLAB)
+            ps.process_label(ax, LAB[p]); ps.legend(ax, "upper left")
+            ps.save(fig, os.path.join(FIG, f"ltr_region_{p}_d{k}")); plt.close(fig)
+            if p != "gg_ttbar_nlo":
+                continue
+            # near threshold: median |ln| per decade of the top velocity beta = sqrt(1 - 4 m_t^2 / s_hat), m_t 172.5
+            fig, ax = ps.figure(1)
+            for a, t in runs.items():
+                lb = np.log10(np.sqrt(np.maximum(1 - 4 * 172.5 ** 2 / kin(z[f"{t}/mom"])[0] ** 2, 1e-30)))
+                e = np.arange(np.floor(lb.min()), 0.01, 1.0)
+                e[-1] = max(e[-1], lb.max())
+                i = np.clip(np.digitize(lb, e[1:-1]), 0, len(e) - 2)
+                ok = [n for n in range(len(e) - 1) if np.any(i == n)]
+                ax.plot([0.5 * (e[n] + e[n + 1]) for n in ok], [np.median(np.abs(d[a])[i == n]) for n in ok],
+                        label=NAME[a], **STY[a])
+            ax.set_yscale("log"); ax.set_xlabel(r"$\log_{10}\beta$, $\beta=\sqrt{1-4m_t^2/\hat s}$")
+            ax.set_ylabel(YLAB); ps.process_label(ax, LAB[p]); ps.legend(ax, "upper left")
+            ps.save(fig, os.path.join(FIG, f"ltr_beta_{p}_d{k}")); plt.close(fig)
+
+
+if __name__ == "__main__":
+    {"collect": collect, "read": read, "plot": plot}[sys.argv[1]]()
