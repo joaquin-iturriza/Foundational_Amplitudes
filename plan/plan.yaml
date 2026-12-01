@@ -55636,6 +55636,27 @@ entries:
       for the first pass''s stage 2 keeps the listed totals from counting its 0.78 GB twice. Aspect ratio stays unmatched,
       per Joaquin''s words. No arms or seeds: a deletion. Searched D679, D680 and the earlier sweep_prune design records;
       prior is the first pass (259 sweeps, 152 files, 0.78 GB).'
+  - at: '2026-12-01T02:23:24+00:00'
+    question: 'For a question to Joaquin (whether D678 ''Then of course delete the model predictions'', made about FA runs,
+      reaches amplitude_DSI): what holds lxplus /eos/user/j/joiturri/jitu/amplitude_DSI/runs (413 GB): GB by file kind (preds/*.npy,
+      model files, results_intermediate.pkl, source.zip, logs, plots, other), in total and for the 10 largest run families.
+      Reads only, deletes nothing. Tool amplitude_dsi tools/runs_usage.py @eaf3423, job scripts/job_runs_usage.sh (condor
+      CPU, 4 CPUs, 3 h), output SCRATCH/runs_usage.tsv. Runs after the sweep-pruning pass-2 delete (amplitude_dsi-lxplus-4f3d513a)
+      so the numbers are post-prune.'
+    prior: 'sweep_prune listings under D679/D680 (amplitude_dsi-lxplus-8de09732, -45ebd11a): model files in sweeps ~3.8 GB
+      deleted in two passes; unmatched scans hold 37 GB of models; nothing measured the other kinds. EOS quota 927.17 GB logical
+      of 1.00 TB after pass 1. No prior usage scan of amplitude_DSI (searched cc_disk findings, D678-D680).'
+    measure: Per kind GB, total row and per-family rows sorted by total; RUNS_USAGE_DONE total GB.
+    check: 'tests/test_sweep_prune.py::test_runs_usage passed @eaf3423: two trial dirs of one family grouped as one family
+      with 2 dirs; preds/*.npy counted as preds_npy, total matches the files'' bytes.'
+    fixed: 'Kinds by path: preds/*.npy; *.pt|pth|ckpt|safetensors; results_intermediate.pkl; source.zip; *.log|out|err; *.pdf|png;
+      everything else other. Family = dir name with numbers as #. Apparent bytes (os.path.getsize).'
+    control: 'none: a read; the total against the EOS quota''s logical bytes of the tree'
+    seeds: none
+    outcome: 'yes: RUNS_USAGE_DONE with a kind breakdown that sums to the total; numbers go to the main session for Joaquin''s
+      call on D678''s reach. no: the job fails or the kinds leave most bytes in other: refine kinds and rerun before reporting.'
+    sources: D678 (the decision whose reach is asked); D679, D680 (the sweep pruning before it); top 10 families and the kind
+      list as the main session asked, no threshold involved
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
