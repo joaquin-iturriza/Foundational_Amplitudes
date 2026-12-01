@@ -68431,6 +68431,12 @@ entries:
     why: 'second FIX 18:15: the go/no-go cost bar of 160 GPU-h added a 15% slack of ours above the ~141 GPU-h Joaquin approved
       (D702 ~122 + D707 ~19); no words of his allow it'
     at: '2026-12-01T18:15:05+00:00'
+  - tried: 'slim fine-tune smoke leg (D395) three times: LLoCa c28bf040 (head-map assert on a per-dataset parent, fixed d4ea78b44),
+      slim 28f017de (config pointed at the failed first S1''s empty trial_0099; the rerun parent is trial_0099_r1), slim abc575df
+      (my new parent-existence check 0b4f0e77e ignored the gzipped model_run0_best.pt.gz)'
+    why: 'three different causes in the fine-tune launch path, each fixed where later runs pick it up: d4ea78b44, 0b4f0e77e,
+      2f6ee0e2d; none in the slim network or the fine-tune itself'
+    at: '2026-12-01T23:07:23+00:00'
   asks:
   - ask: 'GPU budget: 158 GPU-h above 30 with no decision covering it. Joaquin, MK''s loop setup is ready to run. Base, as
       he set it, 84 GPU-h: 3 pretrainings T, T+L1, T+L2 (1 run each, 8.5 GPU-h) and, on the one-loop u u~ -> d d~ and u u~
