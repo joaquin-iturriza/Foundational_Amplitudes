@@ -27,6 +27,14 @@ CPU job (scripts/job_delete_debris.sh), never on a login node. Classes, each re-
            runs_from_lxplus.verified holds "<files> <bytes>" of the copy as checked on lxplus, equal to what is on disk now
   mmap_listed  the amp_mmap_cache keys named one per line in --list (D676: keys the cache_readers.py census shows no
            reader of), kept if a live slurm job names the key (cache_guard.site_users); only with --classes mmap_listed
+  run_preds  stored per-event model predictions in every run dir under $PROJECT_DIR/runs, runs_from_lxplus and the
+           sweep dirs ($RESULTS_DIR, $SWEEP_DIR) (D678, 2026-12-01: "Then of course delete the model predictions, why woukd
+           they be there??"; D149's keep superseded for them): preds_<split>.npz and sigma_<split>.npz (experiment.py
+           save_predictions, eval_delta.py), every .npy/.npz/.h5/.gz under a preds/ dir (base_experiment.py
+           _save_preds_intermediate, kit preds), kit_benchmark/predictions.h5 and sigma_ln.npy (kit_predict.py). Kept: a file
+           whose run dir a live job names (slurm or HTCondor), a file written within a day; a file that is also an input
+           (a pool: 'pool' in its name) is listed, never deleted; models, configs, metrics (kit_result.*) and logs never
+           match. Only with --classes run_preds; KEPT/INPUT lines are counted, not printed one by one.
 Scheduler logs (*.out in the checkout root) are never deleted here: committed analyses parse them (ws_objective_check.py,
 cited as % src: in docs/results.tex; size_figs.py), so they are evidence, not debris (design review 2026-11-25).
 A class whose listed total exceeds 2x its expected size (--expect-gib) is skipped and reported. Writes the manifest (class, apparent bytes, path) to --manifest before deleting anything, then deletes and prints the
@@ -52,6 +60,8 @@ NAMED += [n + ".recipe.yaml" for n in NAMED if n.startswith("zz_v3_smoke_")]
 WEIGHTS = (".pt", ".pt.gz", ".ckpt", ".pth")
 PRED_PREFIXES = ("zz_v4_short_", "zz_v4_long_")
 CATFT = ["zz_catft_sep", "zz_catft_emafix", "zz_catft_refit_emafix"]
+RUN_PRED_RE = re.compile(r"/(preds|sigma)_(train|val|test)\.npz$|/preds/[^/]+\.(npy|npz|h5|gz)$"
+                         r"|/kit_benchmark/(predictions\.h5|sigma_ln\.npy)$")
 SCRATCH_PREFIXES = ("zeroshot_", "signed_ab_", "kshot_", "rebuild_", "f24net_run_", "kitprec_", "evalbest_")
 
 
@@ -80,7 +90,22 @@ def newest(p):
 
 
 def live_text():
-    """the scontrol records and stdout contents of the user's live slurm jobs, joined; None when squeue is unreadable"""
+    """the scontrol records and stdout contents of the user's live slurm jobs (on HTCondor: condor_q's ad fields and
+    stdout), joined; None when the queue is unreadable"""
+    if shutil.which("squeue") is None and shutil.which("condor_q"):      # lxplus, as cache_guard.site_users
+        try:
+            r = subprocess.run(["condor_q", "-nobatch", "-af", "ClusterId", "Iwd", "Out", "Cmd", "Args"],
+                               capture_output=True, text=True, timeout=60, check=True)
+        except Exception:
+            return None
+        out = [r.stdout]
+        for ln in r.stdout.splitlines():
+            _, iwd, o = (ln.split() + ["", ""])[:3]
+            try:
+                out.append(open(os.path.join(iwd, o), errors="replace").read()) if o else None
+            except OSError:
+                pass
+        return "\n".join(out)
     try:
         r = subprocess.run(["squeue", "-h", "-u", os.environ.get("USER", ""), "-o", "%i"], capture_output=True,
                            text=True, timeout=60)
@@ -138,7 +163,39 @@ def pred_dirs(scratch, pred_days, plan):
                 yield e.path, None
 
 
-def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None, listed=None):
+def run_pred_files(roots):
+    """(path, None) per stored per-event prediction file to delete, (path, why) per kept or input one (D678)"""
+    live = live_text()
+    now = time.time()
+    seen = set()
+    for root in roots:
+        if not os.path.isdir(root) or os.path.realpath(root) in seen:
+            continue
+        seen.add(os.path.realpath(root))
+        for d, dns, fns in os.walk(root):
+            for f in fns:
+                p = os.path.join(d, f)
+                if not RUN_PRED_RE.search(p) or os.path.islink(p):
+                    continue
+                run = re.split(r"/(?:preds|kit_benchmark)(?:/|$)", d)[0] if re.search(r"/(preds|kit_benchmark)(/|$)", d) else d
+                try:
+                    age = now - os.lstat(p).st_mtime
+                except OSError:          # vanished mid-walk
+                    continue
+                if "pool" in f:
+                    yield p, "input"
+                elif live is None:
+                    yield p, "queue unreadable"
+                elif any(re.search(r"(?<![\w.-])%s(?![\w.-])" % re.escape(x), live)   # a whole name, not a substring
+                         for x in {os.path.relpath(run, root), os.path.basename(run)}):
+                    yield p, "run named by a live job"
+                elif age <= 86400:
+                    yield p, "written within a day"
+                else:
+                    yield p, None
+
+
+def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None, listed=None, roots=()):
     from data_mmap import MMAP_VERSION
     from cache_guard import site_users
     now = time.time()
@@ -225,6 +282,18 @@ def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None, list
                 print("KEPT mmap key %s: a live job names it" % k)
             else:
                 yield "mmap_listed", p
+    if "run_preds" in classes:
+        kept = {}
+        for p, why in run_pred_files(roots):
+            if why:
+                n, b = kept.get(why, (0, 0))
+                kept[why] = (n + 1, b + os.lstat(p).st_size)
+                if why == "input":
+                    print("INPUT run_preds %s" % p)
+            else:
+                yield "run_preds", p
+        for why, (n, b) in sorted(kept.items()):
+            print("KEPT run_preds: %d files, %.2f GiB: %s" % (n, b / 2 ** 30, why))
     if "preds" in classes:
         for p, why in pred_dirs(scratch, pred_days, plan):
             if why:
@@ -241,17 +310,25 @@ def main():
     ap.add_argument("--pred-days", type=float, default=7.0, help="preds: kept while any file is newer")
     ap.add_argument("--plan", default=os.path.join(ROOT, "plan", "plan.yaml"))
     ap.add_argument("--list", default=None, help="listed: a committed file of run dirs / run preds dirs, one per line")
-    ap.add_argument("--expect-gib", default="smoke=1.4,mmap=4.8,catft=17.0,lxplus_copy=27.0,scratch=2.2,smoke_models=7.0,preds=27.6,mmap_shifted=16.8",
+    ap.add_argument("--expect-gib", default="smoke=1.4,mmap=4.8,catft=17.0,lxplus_copy=27.0,scratch=2.2,smoke_models=7.0,preds=27.6,mmap_shifted=16.8,run_preds=30.0",
                     help="the inventory's apparent GiB per class (FA-ccin2p3-b949c4ee); a class listing over 2x is skipped")
+    ap.add_argument("--run-roots", default=None, help="run_preds: comma-separated roots (default $PROJECT_DIR/runs, "
+                    "$PROJECT_DIR/runs_from_lxplus, $RESULTS_DIR, $SWEEP_DIR)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     scratch = os.environ["SCRATCH"]
     import fcntl              # one pass at a time: the prune pass and a manual job raced on 2026-11-28 (ccj_a88b95e2bac7)
     os.makedirs(os.path.join(scratch, "zz_cc_disk"), exist_ok=True)
     lock = open(os.path.join(scratch, "zz_cc_disk", "delete_debris.lock"), "w")
-    fcntl.flock(lock, fcntl.LOCK_EX)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+    except OSError as e:      # EOS has no fcntl locks (lxplus); no prune pass runs there to race with
+        print("no lock: %s" % e)
     keep = set(a.classes.split(","))
-    rows = [(c, apparent(p), p) for c, p in candidates(scratch, a.scratch_days, keep, a.pred_days, a.plan, a.list)
+    pd = os.environ["PROJECT_DIR"]
+    roots = a.run_roots.split(",") if a.run_roots else [os.path.join(pd, "runs"), os.path.join(pd, "runs_from_lxplus")] + [
+        os.environ[k] for k in ("RESULTS_DIR", "SWEEP_DIR") if os.environ.get(k)]
+    rows = [(c, apparent(p), p) for c, p in candidates(scratch, a.scratch_days, keep, a.pred_days, a.plan, a.list, roots)
             if c in keep]
     for c, _, p in rows:      # a direct child of SCRATCH or of its mmap cache root; a smoke model file under runs/zz_smoke/
         if c == "smoke_models":
@@ -262,6 +339,9 @@ def main():
                                          and os.path.dirname(os.path.dirname(p)) == kit)
                                          or (os.path.dirname(p) == scratch
                                              and os.path.basename(p).startswith(PRED_PREFIXES))), p
+        elif c == "run_preds":   # a prediction file under a run root, never a model, config, metric or log
+            assert os.path.isfile(p) and RUN_PRED_RE.search(p) and "pool" not in os.path.basename(p) and any(
+                p.startswith(os.path.join(r, "")) for r in roots), p
         elif c == "lxplus_copy":
             assert p == os.path.join(os.environ["PROJECT_DIR"], "runs_from_lxplus"), p
         elif c == "catft":

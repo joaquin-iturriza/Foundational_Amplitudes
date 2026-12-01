@@ -194,3 +194,38 @@ def test_catft_lxplus_copy_and_listed_mmap_keys():
         open(os.path.join(s, "zz_cc_disk", "runs_from_lxplus.verified"), "w").write("1 100")
         _run(s, p, b, *cls)
         assert not os.path.exists(os.path.join(p, "runs_from_lxplus"))
+
+
+def test_run_preds_only_prediction_files():
+    """D678: per-event predictions in run dirs go; models, configs, metrics, logs, pools, new files and runs a live job
+    names stay; an unreadable queue keeps all"""
+    with tempfile.TemporaryDirectory() as t:
+        s, p, b = _tree(t)
+        old = time.time() - 3 * 86400
+        files = {"runs/a/preds_val.npz": 1, "runs/a/sigma_test.npz": 1, "runs/a/preds/10_ee_uu_val_raw_pred.npy": 1,
+                 "runs/kit/k1/kit_benchmark/predictions.h5": 1, "runs/kit/k1/kit_benchmark/sigma_ln.npy": 1,
+                 "runs/kit/k1/kit_benchmark/kit_result.json": 0, "runs/kit/k1/kit_benchmark/kit_strata_pool.npy": 0,
+                 "runs/a/preds/pool_rows.npy": 0, "runs/a/models/model_run0.pt": 0, "runs/a/config.yaml": 0,
+                 "runs/a/out_0.log": 0, "runs/a/per_process_metrics.json": 0, "runs/live_run/preds_test.npz": 0,
+                 "runs/new/preds_test.npz": 0, "runs_from_lxplus/c/preds_train.npz": 1, "elsewhere/preds_val.npz": 0}
+        for f in files:
+            q = os.path.join(p, f)
+            os.makedirs(os.path.dirname(q), exist_ok=True)
+            open(q, "wb").write(b"\0" * 100)
+            if not f.startswith("runs/new/"):
+                os.utime(q, (old, old))
+        out = os.path.join(t, "job.out")
+        open(out, "w").write("run_dir=runs/live_run\n")
+        for n, body in (("squeue", "exit 1"), ("scontrol", "echo StdOut=%s" % out)):
+            open(os.path.join(b, n), "w").write("#!/bin/sh\n%s\n" % body)
+        txt = _run(s, p, b, "--classes", "run_preds")
+        assert "queue unreadable" in txt and all(os.path.exists(os.path.join(p, f)) for f in files), txt
+        open(os.path.join(b, "squeue"), "w").write("#!/bin/sh\necho 7\n")
+        txt = _run(s, p, b, "--classes", "run_preds", "--dry-run")
+        assert all(os.path.exists(os.path.join(p, f)) for f in files), txt
+        txt = _run(s, p, b, "--classes", "run_preds")
+        for f, gone in files.items():
+            assert os.path.exists(os.path.join(p, f)) != bool(gone), (f, txt)
+        assert "INPUT run_preds" in txt and "pool_rows.npy" in txt and "run named by a live job" in txt, txt
+        assert "deleted run_preds: 6 entries" in txt, txt
+        assert len(open(os.path.join(s, "..", "m.tsv")).read().splitlines()) == 6
