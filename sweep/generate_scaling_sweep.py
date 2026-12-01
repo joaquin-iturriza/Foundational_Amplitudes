@@ -12,6 +12,7 @@ Usage:
 """
 
 import argparse
+import copy
 import os
 import re
 import sys
@@ -78,7 +79,8 @@ def _make_cell_cfg(outer_cfg, dataset, t_steps, cell_name):
     dyhpo.setdefault("n_startup", 10)
     dyhpo.setdefault("total_budget", outer_cfg["n_trials_per_level"] * 10)
 
-    return {
+    from sweep.lr_law import apply_lr_law
+    return apply_lr_law({
         "cluster":           outer_cfg["cluster"],
         "paths":             outer_cfg["paths"],
         "sweep_name":        cell_name,
@@ -86,8 +88,9 @@ def _make_cell_cfg(outer_cfg, dataset, t_steps, cell_name):
         "dyhpo":             dyhpo,
         "fidelity_schedule": {"t_steps": [t_steps]},
         "fixed_params":      fixed,
-        "search_space":      outer_cfg["search_space"],
-    }
+        "search_space":      copy.deepcopy(outer_cfg["search_space"]),
+        "lr_law":            copy.deepcopy(outer_cfg.get("lr_law")),
+    })
 
 
 # ---------------------------------------------------------------------------

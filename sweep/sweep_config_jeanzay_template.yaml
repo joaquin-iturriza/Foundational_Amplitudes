@@ -36,59 +36,35 @@ fixed_params:
   training.get_ID: 'false'
   training.regularization: L2
   training.save_intermediate: 'false'
-  training.scheduler: WSD
-  training.wsd_cooldown_frac: 0.125
+  # Joaquin's defaults of 2026-12-01 (D685, D687), fixed and not searched; set here (scheduler, warm-up and L2 also in
+  # config/default.yaml) because a sweep with base_config otherwise inherits its parent run's values
+  training.scheduler: CosineAnnealingLR
+  training.cosanneal_warmup_frac: 0.10
+  training.regularization_lambda: 1e-8
+  ema: 'false'
+  fine_tune.layer_decay: 0.9         # inert without fine_tune.pretrained_path
   # MuonAdamW (optim/muon.py) for pretraining and fine-tuning, the user's switch to Muon (2026-10-26, "seems obvious
-  # that we should switch to muon", D155; docs/results.tex par:v3_muon). config/default.yaml keeps AdamW so sweeps
-  # and reruns written before the switch keep the optimizer they ran with; a new sweep sets it here. A fine-tune whose
-  # base_config is a Muon parent inherits MuonAdamW from the parent's config.yaml.
+  # that we should switch to muon", D155; docs/results.tex par:v3_muon). Muon is the default since D685
+  # (2026-12-01), carried here: config/default.yaml keeps AdamW because 4770 older sweep configs rely on it.
   training.optimizer: MuonAdamW
 
-# Search space centred on the empirical HPO optima (422 converged sweeps; see
-# docs/results.tex sec:lrlaw). lr obeys the inverted-U law across horizon and
-# transfers across width (muP) -- NEVER re-sweep lr per width.
-#
-# lr CENTRE: evaluate the measured 2D surface eta*(t,D) at YOUR (t,D) and sweep
-# +/-1/2 decade [c/3, 3c]. Do NOT use a static band, and do NOT collapse to the
-# t-only lr_center(t) -- that discards the measured D-axis. Every real run sits
-# past the peak (t*=3000 steps), so the centre DECREASES with horizon; a large-D
-# run sits at the high-D asymptote so its centre is ABOVE the D-pooled value (read
-# the high-D row of analysis/hpo_optima/hpo_optima.json). For a big foundation run
-# (per-proc D~30-100k) the (high-D,high-t) corner is off the measured grid, so the
-# centre is an extrapolation of the high-D decay: ~2e-3 @30k, ~1.4e-3 @50k, ~9e-4
-# @100k steps. That surface was measured with AdamW. For MuonAdamW the only measured centre is the Muon search's
-# best on catalog_v3's short pretraining: lr 5e-3, muon_weight_decay 0.0217 at 4264 steps (docs/results.tex
-# par:v3_muon, sweep/sweep_config_ccin2p3_muon_test_search_muon.yaml); the band below is +/-1/2 decade around it
-# [c/3, 3c]. Re-centre it at your (t,D) once a Muon optimum at another horizon exists.
-# (There is NO "is the loss floored?" test -- never a measured axis; only t and D.)
+# lr window (D686, D687 "center the window and keep search"): sweep/lr_law.py sets training.lr's low/high to
+# [c/3, 3c], c = the AdamW lr law of the setting at this sweep's t_steps and D_train, times Muon's measured factor
+# (pretraining 1, from scratch 6.12, fine-tune 1.65; analysis/hp_defaults/data/lr_rules.json). A fine-tune's law is
+# for training.lr x fine_tune.lr_scale: search one of the two, fix the other in fixed_params. Set both keys below;
+# outside the law's steps the generator refuses and the window is set by hand (lr_law dropped).
+lr_law:
+  setting: scratch      # pretraining | scratch | fine-tune
+  d_train: null         # training events per process (required for scratch and fine-tune)
+  n_processes: null     # processes the run trains on (required for scratch: its law has B_eff = min(B, n x D / 2))
 search_space:
 - name: training.lr
-  type: float_log
-  low: 1.667e-03    # [c/3, 3c] around c = 5e-3, the Muon search's best at 4264 steps
-  high: 1.5e-02
+  type: float_log       # low/high from lr_law
 - name: training.muon_weight_decay
   type: float_log
-  low: 1.0e-03      # the Muon search's window (best 0.0217); decoupled, Muon's matrices only
+  low: 1.0e-03      # the Muon search's window (best 0.0217); decoupled, Muon's matrices only; still searched
   high: 0.3
-- name: training.regularization_lambda
-  type: float_log
-  low: 1.0e-10      # optima p5-p95 within [2.5e-11, 9.8e-7]; cap high at 1e-6
-  high: 1.0e-06
-- name: training.cosanneal_warmup_frac
-  type: float_uniform
-  low: 0.05         # optima median 0.15; floor at 0.05 (was 0.0)
-  high: 0.2
 - name: training.cosanneal_eta_min
   type: float_log
-  low: 1.0e-10      # weakest knob, spans full range; narrow (or fix ~1e-8)
+  low: 1.0e-10      # weakest knob, spans full range
   high: 1.0e-07
-# EMA (weight averaging), gated by top-level `ema`: not settled (CLAUDE.md EMA row; docs/results.tex),
-# so it stays in the search. ema=false is "no EMA at all", ema=true uses ema_decay. Choices are strings so the Hydra override is lowercase
-# (ema=true/false); once settled, fix `ema` and drop from the search.
-- name: ema
-  type: categorical
-  choices: ["false", "true"]
-- name: training.ema_decay
-  type: float_uniform
-  low: 0.9          # inert on ema=false trials; ~100-10000 step averaging horizon when on
-  high: 0.999
