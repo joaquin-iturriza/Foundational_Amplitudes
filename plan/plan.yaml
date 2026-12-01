@@ -70406,6 +70406,11 @@ entries:
       use_diagrams=false, step 4''s cell on both catalogues at batch 2048..32768 (the catalog_v4 half can go before (a) ends);
       (c) redraw batch_frontier.py at slim rates, step count = 10 of Daniel''s epochs at the frontier''s batch (D710), price;
       the LLoCa no-encoder frontier (497f858da) is superseded, not sent'
+    8: 'Step 7b: Daniel''s half of the slim profile: when the detached site copy dan_train_copy (lxplus SCRATCH/amp_data_cache
+      -> CC /sps/lpnhe/jiturrizaramirez01/tmp/amp_data_cache, 1352 train pools .npy/.alphas.npy/sidecars, 21.5 GB; no MadEvent
+      generation needed, the pools generated on lxplus 2026-11-22 are all there) ends, check the 1352 .npy on CC, then submit
+      job_step_profile.sh STEP_PROFILE_SET=catalog_case_slim_dan (design passed 2026-12-01, wall target 1.2 h, limit 3 h,
+      --hdr=--mem=40G); then redraw batch_frontier.py at slim rates with step 7''s catalog_v4 rates'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -72075,6 +72080,11 @@ entries:
       if:
       - 'rates read: frontier, step count, price to the main session'
       - 'Daniel''s pools fail to build: read the prebuild log, fix, rebuild'
+    8:
+      feeds: the batch, step count and price of step 6's comparison on slim (D721, D710)
+      if:
+      - 'loads and runs at all five batches: rates into batch_frontier.py STEP_S, frontier, step count, price'
+      - 'fails at load or copy short: log read, fixed, resubmitted'
   step_waits:
     '6': 'owner a6d078836b4d19700 (extrap_explain): relabel of the 52 W-plus-b catalog_v4 default25 classes'
     '7': the next owner of catalog_case (this owner closed at the context limit; the hand-off names step 7 as the first work)
