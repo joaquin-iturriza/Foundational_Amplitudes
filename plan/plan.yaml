@@ -59391,7 +59391,8 @@ entries:
     - FA-ccin2p3-d19efe98
     - FA-ccin2p3-f48e7f41
     - FA-ccin2p3-fc0b09cd
-    commit: bfea9242c
+    - FA-lxplus-e27bd191
+    commit: d5042cb35
     paths:
     - analysis/preproc_settle/colourless_read.py
     - analysis/preproc_settle/cost_model.py
@@ -59401,6 +59402,7 @@ entries:
     - analysis/preproc_settle/data/factor_variance_summary.json
     - analysis/preproc_settle/data/kit_curves_pre_1e6.json
     - analysis/preproc_settle/data/kit_curves_pre_lxplus.json
+    - analysis/preproc_settle/data/kit_curves_raw_slim3_parent_read.json
     - analysis/preproc_settle/data/kit_parents_zoom_cc.json
     - analysis/preproc_settle/data/kit_parents_zoom_lxplus.json
     - analysis/preproc_settle/data/learned_power.json
