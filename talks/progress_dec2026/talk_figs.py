@@ -204,12 +204,12 @@ DAN_SETS = {"generalisation": [("H1", 2, r"unseen particle combinations, $2\to2$
                                ("H6", None, r"trained processes at $\alpha_s=0.13$")],
             # how the events were drawn: our sampler (ln sqrt(s_hat) flat, mixture of fiducial_cuts) or MadGraph's
             # unweighted events, distributed as dsigma (pp13v4_/ee4_/hd_ pools, recipes/gen_catalog_v4_{pp,default,heldout_default}.py)
-            "tests": [("H7E", None, r"trained, $\sqrt{\hat s}=6$-$20$ TeV, flat in $\ln\sqrt{\hat s}$"),
-                      ("H7c", None, r"trained, $p_T>30$ GeV, flat in $\ln\sqrt{\hat s}$"),
-                      ("PP4", None, r"all our $pp$ processes, 13 TeV, $\propto d\sigma$"),
-                      ("EE4", None, r"all our $e^+e^-$ processes, fixed $\sqrt{s}$, $\propto d\sigma$"),
-                      ("HD4", None, r"$\sqrt{\hat s}$, $p_T$, $\alpha_s$, $2\to5$ sets, $\propto d\sigma$"),
-                      ("HD5", None, r"one loop of unseen processes, $\propto d\sigma_{\rm Born}$")]}
+            "tests": [("H7E", None, r"trained, $\sqrt{\hat s}$ 6-20 TeV, sampled flat in $\ln\sqrt{\hat s}$"),
+                      ("H7c", None, r"trained, $p_T>30$ GeV, sampled flat in $\ln\sqrt{\hat s}$"),
+                      ("PP4", None, r"all, sampled as $d\sigma$ in 13 TeV proton collisions"),
+                      ("EE4", None, r"all $e^+e^-$, sampled as $d\sigma$ at fixed $\sqrt{s}$"),
+                      ("HD4", None, r"$\sqrt{\hat s}$, $p_T$, $\alpha_s$, $2\to5$ sets, sampled as $d\sigma$"),
+                      ("HD5", None, r"one loop, unseen, sampled as $d\sigma_{\rm Born}$")]}
 # the draft's names (~/drafts/fm_amplitudes_2026-11/paper.tex: Sec. 5.1 "The pretraining processes", Ref. [20] = arXiv:2606.23791)
 DAN_LEG, V4_LEG = "pretrained on the catalogue of Ref. [20]", "pretrained on the catalogue of Sec. 5.1"
 
