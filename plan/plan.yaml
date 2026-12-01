@@ -72087,7 +72087,7 @@ entries:
       - 'fails at load or copy short: log read, fixed, resubmitted'
   step_waits:
     '6': 'owner a6d078836b4d19700 (extrap_explain): relabel of the 52 W-plus-b catalog_v4 default25 classes'
-    '7': the next owner of catalog_case (this owner closed at the context limit; the hand-off names step 7 as the first work)
+    '7': FA-ccin2p3-90a1cc78
   handoff:
     state: '2026-12-01 ~21:30 UTC. Joaquin: diagram encoder off (D709), compute matched as equal steps at equal batch (D710),
       and (latest) L-GATr slim the default network, the comparison''s four cells in slim with the same HPs. LLoCa no-encoder
