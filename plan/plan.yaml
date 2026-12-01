@@ -55570,6 +55570,15 @@ entries:
       stage 2; rc!=0: deleted.tsv says what went, rerun lists the rest.'
     sources: 'Joaquin 2026-12-01 words above; best-checkpoint val selection as FA sweep/prune.py (the ''same as here''); 4
       CPUs/3 h: ~3000 trial dirs on EOS FUSE, an estimate'
+    passed_at: '2026-12-01T01:40:19+00:00'
+    reviewer: 'Re-check at amplitude_dsi 26780f0. The four fixes are in: unmatched.tsv lists every run dir in no sweep by
+      tag with model GB, so coverage is visible and Joaquin is asked about aspect_ratio; the winner is the min over evals
+      of val preprocessed MSE, as FA sweep/prune.py keeps the best checkpoint, with HETEROSC ranking by MSE stated; settings
+      are read from every run; tests/test_sweep_prune.py is committed and passes locally (1 passed in 0.39 s; best 0.1 beats
+      last 0.9, a sweep with batch sizes 16/32 is skipped, the SAMPLESIZE scan goes to unmatched, and only the losers'' .pt
+      files are removed). Generator name tags checked against condor/generate_jobs_*.py. No arms or seeds: a deletion with
+      list-then-delete stages, the asserts kept, models only per D680. Searched amplitude_dsi, LR_OPTIM, jitu/, eos quota,
+      winning trial in docs/results.tex, plan.yaml and all decisions: only D679 and D680.'
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
