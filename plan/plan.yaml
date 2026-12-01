@@ -68521,7 +68521,7 @@ entries:
     agent: a734d2b02c3ea92e5
     state: working
     since: '2026-12-01T21:21:03+00:00'
-    state_at: '2026-12-01T22:25:46.469000+00:00'
+    state_at: '2026-12-01T22:58:29.750000+00:00'
     context: 223175
     context_at: '2026-12-01T22:58:46+00:00'
   designs:
@@ -71158,9 +71158,9 @@ entries:
       batch) replace the equal-epoch design it priced'
   owner:
     agent: a3644fabd50ef33a7
-    state: stopped
+    state: working
     since: '2026-12-01T20:41:03+00:00'
-    state_at: '2026-12-01T22:01:49.762000+00:00'
+    state_at: '2026-12-01T22:58:32.880000+00:00'
     context: 188258
     context_at: '2026-12-01T21:55:54+00:00'
   findings:
@@ -74824,9 +74824,9 @@ entries:
         W-plus-b'
   owner:
     agent: a53998e4ff765f50c
-    state: working
+    state: stopped
     since: '2026-12-01T21:35:34+00:00'
-    state_at: '2026-12-01T22:25:44.722000+00:00'
+    state_at: '2026-12-01T22:51:46.872000+00:00'
     context: 209391
     context_at: '2026-12-01T22:59:07+00:00'
   designs:
