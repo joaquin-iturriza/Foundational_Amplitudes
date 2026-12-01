@@ -2,7 +2,7 @@
 pools of 2026-10-26, whose labels the current standalone does not reproduce while their _smixq twins of 2026-11-07
 reproduce to 1e-10). Every row's |M|^2 is recomputed by its process's standalone (datagen.ensure_backend, the C++
 driver) at the pool's own per-event alpha_s (<pool>.alphas.npy). A pool whose labels all agree to TOL is left as it
-is. Else, with --apply: labels non-finite or <= 0 refuse the pool; the old file is kept beside it as
+is. Else, with --apply: labels non-finite or <= 0 refuse the pool, and so does a live job that may read it (live_reader); the old file is kept beside it as
 <pool>.pre_relabel.npy, the new one appears by one rename, <pool>.relabel.json records what changed, and a line goes
 to the manifest (path, rows, sha256 before and after, max / median relative change, rows changed, commit, time). The
 recipe sidecar is not touched (same events, same recipe); a memmap cache keys on the pool's end bytes and checks its
@@ -12,9 +12,10 @@ canaries against the file, so a cache of the old labels is not reused.
 --select wb: every catalog_v4 tree entry with a W (+-24) and a b (+-5) among its legs, its _<tag>_ pools of each role.
 --head N: label only the first N rows of each pool (a census; never writes). One RELABEL {json} line per pool.
 """
-import argparse, glob, hashlib, json, os, subprocess, sys, time
+import argparse, glob, hashlib, json, os, re, subprocess, sys, time
 
 import numpy as np
+import yaml
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import datagen  # noqa: E402
@@ -34,6 +35,32 @@ def pools(procs, roles, tag):
         for r in roles:
             out += sorted(glob.glob(os.path.join(datagen.dest_for_role(r), f"{p}_[0-9]*GeV_{r}_{tag}_amplitudes.npy")))
     return out
+
+
+RECIPE_RE = re.compile(r"[\w./${}-]*recipes/[\w./-]+\.ya?ml")
+
+
+def live_reader(path, process, live=None):
+    """why a live job may read this pool, or None: the user's live jobs' scontrol records and stdout
+    (delete_debris.live_text) name its file, or a recipe file whose processes include its process. Refuses when the
+    queue is unreadable. shortcut: a job whose recipe is named only inside a sweep config it does not print is missed."""
+    if live is None:
+        from tools.delete_debris import live_text
+        live = live_text()
+    if live is None:
+        return "squeue unreadable: no pool can be shown unread"
+    if os.path.basename(path) in live:
+        return "pool named by a live job"
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for rp in sorted(set(RECIPE_RE.findall(live))):
+        f = rp if os.path.isabs(rp) else os.path.join(root, rp[rp.index("recipes/"):])
+        try:
+            names = {e.get("name") for e in (yaml.safe_load(open(f)) or {}).get("processes", [])}
+        except (OSError, yaml.YAMLError, AttributeError):
+            return f"live job names recipe {rp}, unreadable"
+        if process in names:
+            return f"{process} is in {rp}, named by a live job"
+    return None
 
 
 def sha(path):
@@ -67,6 +94,10 @@ def relabel(path, head=None, apply=False, manifest=None):
     r = {"pool": path, "process": p, "rows": int(n), "of": int(len(rows)), "max": float(d.max()), "median": float(np.median(d)),
          "changed": int((d > TOL).sum()), "sec_per_event": (time.time() - t0) / max(n, 1), "reproduced": bool(d.max() <= TOL)}
     if head is not None or r["reproduced"] or not apply:
+        return r
+    why = live_reader(path, p)
+    if why:
+        r["refused"] = why
         return r
     bad = ~np.isfinite(new) | (new <= 0)
     if bad.any():
