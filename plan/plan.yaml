@@ -67776,6 +67776,17 @@ entries:
       vs slim 2.0) at one fixed target (R as in eq. 3) per single n on Suprio''s split; step 4 asks whether the adopted target''s
       gain holds on a second network (slim at layout 1.4.4, n<=3 -> 4 fine-tune, A0 vs the winner). No open plan ask holds
       step 4 (plan show: open question none).'
+  - at: '2026-12-01T04:15:04+00:00'
+    text: '2026-12-01 ~05:20 Step 4 settled point: the slim n<=3 parent FA-lxplus-e27bd191 ran with no EMA and no L2 (ema
+      False, regularization 0), so its per-batch training loss has validation''s weights and loss, and its median over each
+      1000-step validation interval is already the like-for-like pair; no train_eval re-read is needed (kit_curves rawread
+      @aa4fc4229 reads it so). Corrected (settled) curve test: separation 1.08 nats (bar 0.55), end_up 0.21 (bar 0.35): FAIL
+      confirmed. Its cause is spikes, not overfitting: the validation-minus-training gap has median 0.04 nats over the second
+      half (no widening), its minimum is one point at step ~129k inside a burst of instability (val -1.37 at 125k against
+      training -5.06), and validation rises by more than 0.55 nats between two evaluations 33 times in 200 (data/kit_curves_raw_slim3_parent_read.json).
+      So slim at Suprio''s Adam recipe (layout 1.4.4) is unstable, as design 20f''s search branch anticipated; that 8-trial
+      A0 slim search (~70 GPU-h) was asked on 2026-11-30 and answered by D672 (the Muon+HPO LLoCa vs slim comparison, step
+      18), whose slim search gives tuned Muon HPs for slim at layout 2.0.'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
