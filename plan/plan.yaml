@@ -72467,6 +72467,18 @@ entries:
       Joaquin's "for most hps other than lr they don't affect the final loss much" (D673); pair tie band <- 95% class bootstrap
       widened by the measured seed spread of the 68k pair (MSE R_seed, an assumption for |ln ratio|), the convention of results.tex
       ~l.3295
+    passed_at: '2026-12-01T00:29:52+00:00'
+    reviewer: 'Re-check at 3b7330092. Each HP and setting gets a binomial test against the shuffle null''s false-positive
+      rate 0.05, with Holm over all 21 tests at 0.05 (verified in sensitivity.py and sensitivity.json). lr is the power check
+      and passes in every setting: p 5.6e-9 pretraining, 3.9e-37 scratch, 3.6e-4 fine-tune; the fine-tune lr scale 6.4e-4.
+      The nominal passes, all fine-tune, are reported: EMA on/off p 0.019 (4 of 21), Muon weight decay 0.043 (3 of 16), layer-wise
+      lr decay 0.0058 (3 of 8). Earlier checks still hold: the measure separates lr from the rest (pretraining lr 0.73 against
+      0.00-0.09); the catalog_v2 census variance shares are named as prior; failed trials are counted per tercile; the pair
+      tie band is the class bootstrap widened by the 68k-pair MSE seed ratio, an assumption since that pair saved no predictions;
+      the four pair prediction folders exist on CC (1301 PP4, 169 EE4 each). Terms searched: sensitiv, fanova, importance,
+      mattered, within-sweep variance, and the seed-spread wording of the |ln ratio| in results.tex and site decisions (D673
+      found). Note: cells with few searches (pretraining EMA on/off, 3 searches; layer-wise lr decay, 8) have little power;
+      say so beside their share.'
   findings:
   - at: '2026-11-30T15:07:38+00:00'
     text: 'A stash -u by another agent (stash@{0} ''ltu_sync_others'', loop_transfer_uudd) removed untracked files of other
