@@ -1546,11 +1546,11 @@ def events_by_item(strict=False):
     return out
 
 
-RUN_ID_RE = r"\bFA-[a-z0-9]+-[0-9a-f]{8}\b"
+RUN_ID_RE = r"\b(?:FA|amplitude_dsi)-[a-z0-9]+-[0-9a-f]{8}\b"  # an FA entry also waits on its amplitude_dsi runs (cc_disk, 2026-12-01)
 
 
 def wait_run_ids(text):
-    """The registry runs a plan-wait text names: full ids (FA-<site>-<8 hex>) and bare 8-hex suffixes that match
+    """The registry runs a plan-wait text names: full ids (FA- or amplitude_dsi-<site>-<8 hex>) and bare 8-hex suffixes that match
     exactly one registry run of the project ("FA-ccin2p3-fd7cf028 231e0e90 ..."). 2026-10-31: step 18's wait named
     six probes as one full id and five bare suffixes; only the full id was read, so the supervisor took the wait as
     closed on that one run and acked the other five clean ends with no event for five hours."""
