@@ -70059,6 +70059,7 @@ entries:
     '5': FA-ccin2p3-1487d4b6 FA-ccin2p3-6788aea7 FA-ccin2p3-ff856d16
     '1': repo-reviewer (backlog blocks the slim commit), then the slim smoke runs
     '2': 'step 1: the slim smoke and its re-price against ~141 GPU-h'
+    '3': 'step 1: the slim smoke and its re-price against ~141 GPU-h'
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
