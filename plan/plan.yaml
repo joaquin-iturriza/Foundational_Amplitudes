@@ -70904,11 +70904,6 @@ entries:
       pass (train pools, .alphas sidecars) ends and the 52 W-plus-b classes are relabelled; the offshell_per_event ''built
       propagator masks N/P'' line checked on both catalogues (Daniel''s diagram sidecars on CC); then revise design, review,
       smoke (D395, the slim production path), submit'
-    8: 'Step 7b: Daniel''s half of the slim profile: when the detached site copy dan_train_copy (lxplus SCRATCH/amp_data_cache
-      -> CC /sps/lpnhe/jiturrizaramirez01/tmp/amp_data_cache, 1352 train pools .npy/.alphas.npy/sidecars, 21.5 GB; no MadEvent
-      generation needed, the pools generated on lxplus 2026-11-22 are all there) ends, check the 1352 .npy on CC, then submit
-      job_step_profile.sh STEP_PROFILE_SET=catalog_case_slim_dan (design passed 2026-12-01, wall target 1.2 h, limit 3 h,
-      --hdr=--mem=40G); then redraw batch_frontier.py at slim rates with step 7''s catalog_v4 rates'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -72617,13 +72612,7 @@ entries:
       - 'catalog_v4 clearly better on the held-out probes and Daniel''s interpolation split: the switch is worth it, reported
         with figures'
       - 'no clear gain: reported as such, the continuity choice stands'
-    8:
-      feeds: the batch, step count and price of step 6's comparison on slim (D721, D710)
-      if:
-      - 'loads and runs at all five batches: rates into batch_frontier.py STEP_S, frontier, step count, price'
-      - 'fails at load or copy short: log read, fixed, resubmitted'
-  step_waits:
-    '8': FA-ccin2p3-55be695a
+  step_waits: {}
   handoff:
     state: '2026-12-01 ~21:30 UTC. Joaquin: diagram encoder off (D709), compute matched as equal steps at equal batch (D710),
       and (latest) L-GATr slim the default network, the comparison''s four cells in slim with the same HPs. LLoCa no-encoder
