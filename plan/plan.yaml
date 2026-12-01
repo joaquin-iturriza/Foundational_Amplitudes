@@ -72591,7 +72591,7 @@ entries:
       - 'he agrees: write-up in docs/results.tex, config/ and the sweep template carry the defaults, plan done'
       - 'he changes one: redo that default as he says'
   step_waits:
-    '2': 'detach jz_sync50_scan: site sync to Jean Zay in 50-commit bundles, then the JZ scan CPU job'
+    '2': jz_sync_paced (detached Jean Zay sync, then the scan job)
   handoff:
     state: 'Figures v1 drawn from CC + lxplus + sweeps_local + 2026-09 harvest: 3396 searches, 3075 drawn, 120 outliers (analysis/hp_defaults/summary_figs.py,
       lr_figs.py; tables data/lr_cells.json, other_hps.json, pairs.json, outliers.json; captions passing check_caption in
