@@ -1,7 +1,7 @@
 """Relabel stored tree pools at the current generator, momenta kept (extrap_explain step 7: catalog_v4's W-plus-b _smix
 pools of 2026-10-26, whose labels the current standalone does not reproduce while their _smixq twins of 2026-11-07
 reproduce to 1e-10). Every row's |M|^2 is recomputed by its process's standalone (datagen.ensure_backend, the C++
-driver) at the pool's own per-event alpha_s (<pool>.alphas.npy). A pool whose labels all agree to TOL is left as it
+driver) at each event's alpha_s by the tree pools' rule, checked against <pool>.alphas.npy where it has the row. A pool whose labels all agree to TOL is left as it
 is. Else, with --apply: labels non-finite or <= 0 refuse the pool, and so does a live job that may read it (live_reader); the old file is kept beside it as
 <pool>.pre_relabel.npy, the new one appears by one rename, <pool>.relabel.json records what changed, and a line goes
 to the manifest (path, rows, sha256 before and after, max / median relative change, rows changed, commit, time). The
@@ -114,20 +114,28 @@ def relabel(path, head=None, apply=False, manifest=None):
     rows = np.load(path, mmap_mode="r")
     assert rows.shape[1] == 5 * nf + 1, (path, rows.shape, nf)
     n = len(rows) if head is None else min(head, len(rows))
-    al_path = path[:-len(".npy")] + ".alphas.npy"
-    al = np.load(al_path)
-    assert len(al) == len(rows), (al_path, len(al), len(rows))
     m = np.asarray(rows[:n, :4 * nf], np.float64).reshape(n, nf, 4)
+    # each event's alpha_s by the tree pools' rule (write_own_alphas: alpha_s(sqrt(s_hat); alphas_mz)); the .alphas.npy
+    # sidecar must agree where it has the row (some train sidecars hold 10000 rows for a 100000-row pool: reported)
+    assert rec.get("per_event_alphas") is True, (path, rec.get("per_event_alphas"))
+    q = m[:, 0] + m[:, 1]
+    al = mg.compute_alphas(np.sqrt(np.clip(q[:, 0] ** 2 - (q[:, 1:] ** 2).sum(1), 1e-300, None)),
+                           alphas_mz=float(rec.get("alphas_mz", cfg.get("alphas_mz", 0.118))))
+    al_path = path[:-len(".npy")] + ".alphas.npy"
+    side = np.load(al_path) if os.path.exists(al_path) else np.zeros(0)
+    k = min(len(side), n)
+    assert np.allclose(side[:k], al[:k], rtol=1e-12, atol=0), f"{al_path}: differs from the alpha_s rule"
     old = np.asarray(rows[:n, -1], np.float64)
     sa = datagen.ensure_backend(p)
     _, _, drv, eff = mg.detect_compiled_backend(sa)
     t0 = time.time()
     with mg.CppDriverPipe(drv, eff) as pipe:
         new = np.asarray(pipe.compute([(y, None) for y in m], perm=mg.row_to_slot_perm(cfg["pdg_ids"], cfg["mg5_generate"]),
-                                      alphas=al[:n]), np.float64)
+                                      alphas=al), np.float64)
     d = np.abs(new / old - 1)
     r = {"pool": path, "process": p, "rows": int(n), "of": int(len(rows)), "max": float(d.max()), "median": float(np.median(d)),
-         "changed": int((d > TOL).sum()), "sec_per_event": (time.time() - t0) / max(n, 1), "reproduced": bool(d.max() <= TOL)}
+         "changed": int((d > TOL).sum()), "sec_per_event": (time.time() - t0) / max(n, 1), "reproduced": bool(d.max() <= TOL),
+         "alphas_sidecar_rows": int(len(side))}
     if head is not None or r["reproduced"] or not apply:
         return r
     why = live_reader(path, p)

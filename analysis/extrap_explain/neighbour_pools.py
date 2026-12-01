@@ -169,7 +169,9 @@ def build_legs(probe, parent, extra=None):
 # the sm UFO's own widths (what an indented DECAY line left in force before 7b00eb210; fa-catalog-reference), MT 173
 V4_CARD = {"MT": 172.5, "ymt": 172.5, "WT": 1.4915, "WZ": 2.441404, "WW": 2.0476, "WH": 6.382339e-3}
 VARIANTS = {"v4": {}, "WT1.480327": {"WT": 1.480327}, "WT1.508336": {"WT": 1.508336}, "WZ2.4952": {"WZ": 2.4952},
-            "WW2.085": {"WW": 2.085}, "ufo_widths": {"WT": 1.508336, "WZ": 2.4952, "WW": 2.085}, "MT173": {"MT": 173.0, "ymt": 173.0}}
+            "WW2.085": {"WW": 2.085}, "ufo_widths": {"WT": 1.508336, "WZ": 2.4952, "WW": 2.085}, "MT173": {"MT": 173.0, "ymt": 173.0},
+            # step 7: the card as the code before 7b00eb210 wrote it (the patched DECAY line indented), and a zero top width
+            "WT0": {"WT": 0.0}, "indent1.480327": {"WT": 1.480327, "_indent": True}, "indent1.4915": {"WT": 1.4915, "_indent": True}}
 
 
 def width_check(process, variants=tuple(VARIANTS), n=200, role="val"):
@@ -195,8 +197,14 @@ def width_check(process, variants=tuple(VARIANTS), n=200, role="val"):
         alphas = pool_alphas(f, m, cfg)
         r = {}
         for v in variants:
-            miss = mg.patch_param_card_slha(card, {**base, **VARIANTS[v]})
+            pv = {k: x for k, x in {**base, **VARIANTS[v]}.items() if k != "_indent"}
+            miss = mg.patch_param_card_slha(card, pv)
             assert not miss, f"{process}: card has no {miss}"
+            if VARIANTS[v].get("_indent"):
+                txt = open(card).read().splitlines(True)
+                txt = [(" " + ln) if ln.upper().startswith("DECAY") and ln.split()[1] == "6" else ln for ln in txt]
+                open(card, "w").writelines(txt)
+            out.setdefault("wt_lines", {})[v] = [ln.rstrip() for ln in open(card) if "DECAY" in ln.upper() and ln.split()[1:2] == ["6"]]
             with mg.CppDriverPipe(drv, eff) as pipe:
                 x = np.asarray(pipe.compute([(y, None) for y in m], perm=mg.row_to_slot_perm(
                     cfg["pdg_ids"], cfg["mg5_generate"]), alphas=alphas), np.float64)
