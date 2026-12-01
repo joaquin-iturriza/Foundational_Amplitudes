@@ -32,6 +32,7 @@ ccin2p3:
     partition: htc
     account:   lpnhe
     mem_per_cpu: 2G
+    tmp: 0                         # CC's job_submit otherwise asks 50 GB node tmp; the idle htc nodes have none (job 65403818 pended 1.7 h)
 
 jeanzay:
   env:
