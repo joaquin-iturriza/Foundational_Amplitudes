@@ -74326,7 +74326,7 @@ entries:
         W-plus-b'
   owner:
     agent: a6d078836b4d19700
-    state: working
+    state: closed
     since: '2026-12-01T19:54:43+00:00'
     state_at: '2026-12-01T21:16:38.576000+00:00'
     context: 248141
@@ -75115,35 +75115,33 @@ entries:
     start: '2026-12-01T20:52:08+00:00'
     at: '2026-12-01T20:52:08+00:00'
   handoff:
-    state: 'Step 5 paragraph committed (5c3dcd36d; notes-editor PASS; plan claims passes after 10931f157''s two-line x label:
-      under /usr/bin/python3, matplotlib 3.10.8, the one-line label ran off the canvas). The step 5 figure legs_v4_shape_errors
-      was redrawn at e337bd9e5 and handed back with a check_caption-OK caption; it has 125 read probes and 7 W-plus-b probes
-      listed apart. Step 6 (old) read: the 7 W-plus-b probes are refused because their parents'' and their own _smix val pools
-      (2026-10-26, generator 8bef50d7) are not reproduced by the current standalone. The _smixq pools of the same processes
-      (2026-11-07) are reproduced to 1e-10. No card variant reproduces _smix (top, Z, W widths, sm UFO widths, MT 173: FA-ccin2p3-71c701b7,
-      5173010d): a dead end, recorded. Training data: 52 of the 91 W-plus-b classes of catalog_v4_default25_train have _smix
-      train pools not reproduced (largest 1.3e-3 to 35, median up to 3.2e-2; 4.5% of the classes, 3.5% of train events). trial
-      1262 and the particle-ID / quantum-number pair trained on them. The catalog_case owner aa4d837bc7193b557 is told (class
-      list in the 2026-12-01 finding). Next: step 7 (the cause from the generator diff 8bef50d7..dee35a3c, confirmed by a
-      private standalone built at 8bef50d7; then a committed relabel tool, momenta kept, labels rewritten with a manifest,
-      for the 52 train pools and the W-plus-b val/test pools), then step 5 (rebuild the 7 probes'' mapped pools: legs_v4pools
-      for their chunks, atmap reads of 3 arms, collect, as a REREAD of legs_v4; redraw). Open question for Joaquin, held by
-      the coordinator until the relabel: read 3 of the 7 (u d~ -> a b b~ W+, u d~ -> b b~ g W+, b b~ -> g g W+ W-) on _smixq
-      now (another sampling than the other 125)?'
-    decisions: 'Joaquin''s: D632, D641 (one seed), D613/D614/D636, D623 holds 2 and 4. Mine: (1) catalog_v4 reads on the plain
-      val pool via at_entry (reviewer PASS). (2) Chunks grouped by parent (ensure_backend has no lock). (3) The 7 stay listed
-      apart, never read against a labeller that does not reproduce their pools (the design''s 1e-6 self-check, not loosened).
-      (4) width_check builds private standalones (MG5_WORK_DIR under TMPDIR, asserted), because the driver reads the card
-      by an absolute path. (5) job_extrap_copy.sh asks --tmp=0: builds are 3-4 MB each, measured. (6) The relabel is a data
-      repair (labels brought back to their definition), no go needed (coordinator 2026-12-01).'
-    ruled_out: 'As before, and: top width (1.4915 / 1.480327 / 1.508336), Z width 2.4952, W width 2.085, the sm UFO widths,
-      MT 173 as the cause of the _smix labels.'
+    state: 'Step 7 done (findings 2026-12-01). The old catalog_v4 _smix pools were labelled at top width 0: MadGraph read
+      the indented '' DECAY 6'' line that the code before 7b00eb210 wrote as width 0, not as the compiled 1.4915 that 7b00eb210
+      / 97bc94193 assumed. Shown by smix_cause (old code rebuilt, reproduces exactly) and width_check FA-ccin2p3-1c837df3
+      (indented card = WT0, both reproduce to 4e-16). Catalog-wide val census (tools/relabel_pools.py --select v4 --head 200
+      @f54fd5415): 305 of 1779 processes off; per-pool median relative difference has median 1.1e-4 (largest 5e-2); per-pool
+      max has median 1.2e-2, 63 pools above 0.1, largest 29. List in analysis/extrap_explain/data/wt0_processes.json. W-plus-b
+      census: train and test pools off alike; 70 train .alphas.npy files hold 10000 of 100000 rows. Step 8 (relabel --apply
+      of all roles of the 305, then re-copy to other sites, tell the catalog_case owner aa4d837bc7193b557) waits on the coordinator''s
+      go on scope. Then step 5''s REREAD of the 7 W-plus-b probes and the redraw of legs_v4_shape_errors. tools/relabel_pools.py
+      passed repo-reviewer (watermark 3b9f89ea3): live-job refusal, alpha_s(M_Z) from the sidecar physics block, .alphas.npy
+      required. plan ask refused the scope question until 22 keyword-matched messages of Joaquin''s are named; read so far:
+      11-02T05:20, 11-28T21:58 (''why there isn''t a correct answer ... why do you need me to answer''), 12-01T12:26.'
+    decisions: 'Joaquin''s: D632, D641, D613/D614/D636, D623 holds 2 and 4, V4_WT 1.4915 (''do 1.4915 for all'', 2026-10-26).
+      Mine: (1) relabel at the current generator (column-1 1.4915) is the decided definition, so a fix under CLAUDE.md''s
+      generator-bug rule; the coordinator holds the scope for Joaquin because it changes every catalog_v4 pretraining''s data.
+      (2) The census reads val only catalog-wide: the backend is per process, and --apply re-checks every pool before writing.
+      (3) alpha_s by the pools'' rule, sidecar checked (the short train sidecars). (4) Old files kept as .pre_relabel.npy
+      hard links plus a manifest; nothing deleted. (5) Submitted with --allow-dirty because of other agents'' uncommitted
+      files; only committed code was deployed.'
+    ruled_out: 'As before, and: column-1 cards at WT 1.4915 / 1.480327 / 1.508336 as the _smix labeller (indented card = WT
+      0 is).'
     running: none
-    files: analysis/extrap_explain/neighbour_pools.py (width_check, VARIANTS, pool_alphas), scripts/job_extrap_copy.sh (width_check
-      stage), analysis/extrap_explain/legs_test.py, data/legs_test.json, figs/legs_v4_shape_errors; width_check outputs in
-      the logs of FA-ccin2p3-71c701b7, 5173010d, eedf35c2, 12f1dffe, fefaea39, 1da8556d, 74799524, 1cd371bf, 051f7522; docs/results.tex
-      sec:extrap-copy
-    written: '2026-12-01T19:43:16+00:00'
+    files: tools/relabel_pools.py, tests/test_relabel_pools.py, analysis/extrap_explain/smix_cause.py, analysis/extrap_explain/neighbour_pools.py
+      (width_check variants WT0, indent*), scripts/job_extrap_copy.sh (stages smix_cause, relabel), analysis/extrap_explain/data/wt0_processes.json;
+      census logs of FA-ccin2p3-8ed66018 c8fbae8f 746f9f52 80662e76 045b5201 f458963d 160445ba 81687964 and the W-plus-b census
+      7ccadf8d..88ef3845
+    written: '2026-12-01T21:21:57+00:00'
   findings:
   - at: '2026-11-28T20:36:53+00:00'
     text: 'Smoke FA-ccin2p3-41e98a01 failed in neighbour_pools.py: the Daniel-catalog standalone dc_gg_ttxh_standalone had
