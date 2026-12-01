@@ -71402,6 +71402,27 @@ entries:
       919 ms. Either way the op table names the next largest encoder kernel for a further exact change.'
     sources: '~3% <- measured spread: the memmap pair FA-ccin2p3-18b98b55 and the rung-9 variants in results.tex; 481/177/37
       ms <- measured: step-5 profile FA-ccin2p3-3f940f83; V100/H100 0.71/0.232 <- measured: cbs_b4096 trials in cbs_state.json'
+    fix_at: '2026-12-01T18:15:58+00:00'
+    fix: 'Common sense against Joaquin''s words, his question and the decisions in force (checks 0, 6, 7): his decision of
+      2026-12-01T18:14 [D709], ''We shouldn''t use the diagram encoder anyway for this, it''s great that we catched it, it
+      should be disabled by default, I don''t understand why you would put it there'', covers the diagram encoder off by default,
+      catalog pretrainings and the catalog comparison included. The design was recorded the same minute and does not cite
+      it. Under it no cell of the comparison runs the llm4lhc encoder, so the faster encoder''s step rate prices nothing in
+      step 6, and this job cannot answer any question of his. Cut the encoder re-profile from catalog_case. The exact change
+      at wt-diagenc-fast (the test passes locally, 10 of 10) can go to trunk as a code fix with no GPU job under this entry.
+      What step 6 needs now is the step rate WITHOUT the encoder at the production batch: step 5 measured no-encoder only
+      at 4096 (134.5 ms on V100), not at 16384, and Daniel''s cell with diagrams off on step 4''s setup is not measured either.
+      A new design should profile v4_b16384 with model.use_diagrams=false and, if his pools allow it, Daniel''s cell with
+      use_diagrams=false, then re-price D708''s matched compute on those rates. D708 matches GPU time, so dropping the encoder
+      changes both catalogues'' steps. It should also check that use_diagrams=false is the config/ default D709 asks for,
+      not only an override. Matched control and outcome (checks 1 and 4), if any encoder timing is kept: the job''s GPU is
+      not pinned, yet the before reading is step 5''s V100 481 ms. On an H100 the encoder cost would fall far below 481 ms
+      whatever the change does, so the Yes would be confirmed by any result. The 0.71/0.232 V100-over-H100 factor comes from
+      whole steps with the old encoder and validation (cbs_state.json, batch 4096), not from the encoder. A valid before/after
+      needs the pre-change encoder on the same GPU in the same job (for example a run at the parent commit, or a switch restoring
+      both old paths: the edge-bias lookup is not reverted by LABEL_CHUNK alone). Searched: results.tex for split-K, LABEL_CHUNK,
+      encoder cost/speed/time, diagram encoder ms, bucket (no earlier speed change); site decisions --project FA for encoder,
+      max_diagrams, D708 (found D709, D5, D6, D79, D93).'
   step_why:
     5:
       feeds: the step rate of our cells, hence their steps at matched compute (D708)
