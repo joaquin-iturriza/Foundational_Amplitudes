@@ -52,14 +52,14 @@ run() {   # name, config dir, overrides...
 }
 C=runs/dancat_het_pre/trial_0058
 R=runs/tp3_jaff_r9/trial_0073
-if [ "${1:-}" = catalog_case ]; then
+if [ "${1:-${STEP_PROFILE_SET:-}}" = catalog_case ]; then
     # catalog_case step 5: where the catalog_v4 step cost that does not shrink with the batch goes (the batch scan's
     # V100 1000-step times with 12 validations: 655/710/1000/1880 s at batch 2048/4096/16384/32768). 300 steps each.
     # The production cells of the comparison (v4_het_default25 with the design's changed keys) in memory on 10000
     # train events per pool (the whole pools change the host memory, not the per-step gather), then one change each;
     # Daniel's catalogue as dancat_het_pre trial_0058 ran (memmap, the cache on CC at its train cap 55296; his train
     # pools are not in CC's pool cache, so his cell cannot run in memory). v4_b4096 and v4_b16384 also log torch.profiler op tables over steps 200-209.
-    #   site submit auto FA scripts/job_step_profile.sh catalog_case --hdr=--mem=40G --hdr=--time=02:00:00
+    #   site submit auto FA scripts/job_step_profile.sh --env STEP_PROFILE_SET=catalog_case --hdr=--mem=40G --hdr=--time=02:00:00
     B=runs/catalog_v4_short/v4_het_default25
     CELL=(data.train_subsample=10000 ++data.target_physics_antenna=true ++data.target_physics_dim_ref=shat
           ++data.target_physics_dim_only=true ++data.target_physics_orders=true ++data.target_physics_iden=true
