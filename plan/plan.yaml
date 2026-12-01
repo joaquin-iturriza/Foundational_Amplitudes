@@ -70896,12 +70896,14 @@ entries:
   decisions:
   - D629
   next:
-    6: 'Step 4 under D709/D710: encoder off, both catalogues at batch 4096 (no-encoder frontier, finding 2026-12-01) for 330078
-      steps (10 of Daniel''s epochs, 12.3 of ours), 4 cells (catalogue x QN/pID) x 3 seeds; lr search 4 trials per cell at
-      a quarter horizon; fine-tune grid 4 targets x 3 D_train; ~246 GPU-h. Before it: Daniel''s cell must load in step 4''s
-      setup (FA-ccin2p3-fcb20d40 failed: no dc_*_train_lhe pools in amp_data_cache after the catalog_daniel_train prebuild),
-      and the 52 W-plus-b classes relabelled (extrap_explain, owner a6d078836b4d19700); sweep configs set model.use_diagrams
-      false; revise design, review, smoke, submit under the ~285 go'
+    6: 'Step 6, the comparison, on L-GATr slim (D721), encoder off (D709), equal steps at equal batch (D710): both catalogues
+      at batch 8192 (the slim frontier''s top, batch_frontier.py @984461c33) for 165039 steps (10 of Daniel''s epochs, D694;
+      12.3 of ours), 4 cells (catalogue x QN/pID) x 3 seeds, built on config/ defaults with the explicit key list of job_step_profile.sh
+      catalog_case_slim_* (not job_catalog_v3_short.sh); lr search 4 trials per cell at a quarter horizon; fine-tune grid
+      4 targets x 3 D_train; ~154 GPU-h (finding 2026-12-02) under the ~285 go. Before it: extrap_explain''s relabel second
+      pass (train pools, .alphas sidecars) ends and the 52 W-plus-b classes are relabelled; the offshell_per_event ''built
+      propagator masks N/P'' line checked on both catalogues (Daniel''s diagram sidecars on CC); then revise design, review,
+      smoke (D395, the slim production path), submit'
     8: 'Step 7b: Daniel''s half of the slim profile: when the detached site copy dan_train_copy (lxplus SCRATCH/amp_data_cache
       -> CC /sps/lpnhe/jiturrizaramirez01/tmp/amp_data_cache, 1352 train pools .npy/.alphas.npy/sidecars, 21.5 GB; no MadEvent
       generation needed, the pools generated on lxplus 2026-11-22 are all there) ends, check the 1352 .npy on CC, then submit
@@ -72610,17 +72612,17 @@ entries:
       smokes, 0.2298 s/step, another setup); site decisions D694, D709, D710, D721.'
   step_why:
     6:
-      feeds: the catalogue comparison (D629)
+      feeds: does catalog_v4 pretraining beat Daniel's catalogue on the extrapolations (D629)
       if:
-      - 'Joaquin takes batch 4096 and the step count and the relabel is done: design, review, smoke, submit'
-      - 'he keeps 16384: 82520 steps, ~198 GPU-h, same path'
+      - 'catalog_v4 clearly better on the held-out probes and Daniel''s interpolation split: the switch is worth it, reported
+        with figures'
+      - 'no clear gain: reported as such, the continuity choice stands'
     8:
       feeds: the batch, step count and price of step 6's comparison on slim (D721, D710)
       if:
       - 'loads and runs at all five batches: rates into batch_frontier.py STEP_S, frontier, step count, price'
       - 'fails at load or copy short: log read, fixed, resubmitted'
   step_waits:
-    '6': extrap_explain's relabel of the 52 W-plus-b classes (owner a6d078836b4d19700) and steps 7/8
     '8': FA-ccin2p3-55be695a
   handoff:
     state: '2026-12-01 ~21:30 UTC. Joaquin: diagram encoder off (D709), compute matched as equal steps at equal batch (D710),
