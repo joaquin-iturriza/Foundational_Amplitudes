@@ -1078,7 +1078,7 @@ PROCESSES = {
         "alphas_power": 2,
         "param_card_patches": dict(TOP_PATCHES),
         "run_card_patches": {"lpp1": "0", "lpp2": "0"},
-        "pdg_ids": [21, 21, 6, -6],
+        "pdg_ids": [2, -2, 6, -6],
         "m_final": LOCKED_MT,
     },
     "uubar_bbbar": {   # mixed
