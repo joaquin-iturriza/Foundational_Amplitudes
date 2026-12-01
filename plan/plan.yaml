@@ -69881,6 +69881,21 @@ entries:
       new vs LLM 1.193 (pID LLM better on new processes); extra-leg representation: parent median rank of 1153 at the last
       layer 280 (best catalog model), 19 (pID), 9 (QN), so QN files an extra-leg process beside its parent: both predict QN
       ahead of pID on extrapolations, with the pID LLM''s edge on Daniel''s new processes the counterpoint.'
+  - at: '2026-12-01T17:03:03+00:00'
+    text: '2026-12-01 batch and length on the loss-against-GPU-h frontier (Joaquin 2026-12-01; analysis/catalog_case/batch_frontier.py
+      @7c7103a4f, figs/batch_frontier.png): L_16384(S) = -1.204 - 0.269 ln S through the catalog_v4 horizons (cov_v4_long_hpo8_cc_17056
+      best -3.824, _68224 best -4.197), S_B from the scan law with B_crit 2500/4420/6690 (held at 6690 below -2.30), scan
+      V100 s/step incl. validation. At fixed V100 GPU-h per run the order is 16384 >= 8192 > 4096 > 32768 > 2048 at every
+      budget (at 25 h: -4.266, -4.256, -4.191, -4.142, -4.084; at 50 h: -4.452, -4.442, -4.378, -4.328, -4.270); 10 epochs
+      at 4096 (53.7 h, -4.397) is matched at 16384 by ~21.5 epochs in ~41 h and beaten by 16384 at the same 53.7 h (~28 epochs).
+      Choice: batch 16384, 20 epochs (134229 steps catalog_v4, 165039 Daniel''s). Cost at pure V100 rates (0.93 s/step v4,
+      memmap pair FA-ccin2p3-18b98b55; 0.474 Daniel''s, hp58): production 12 runs ~344 GPU-h (35.2 h / 22.2 h per run; past
+      ~20 h limits: 2-segment resume chain or H100), lr search 4 trials x 4 cells at 5 epochs ~113, reads ~14, fine-tunes
+      ~38, smokes ~1: ~510 GPU-h (10 epochs: ~285). Fine-tune batch sources: ftedge_s3 searches at D_train 3162, 8500 steps:
+      b b~ -> ZZ tree ft 197 / scratch 476, e+e- -> t t~ one loop ft 1597 and 1078 / scratch 221; Z+4g at 1e4, 50 epochs (par:cbs_horizon):
+      fine-tune 128 beats 2048 (r50 1.45); Z+4g at 1e3 ran at 128 (not searched). Covered: tree targets at 1e4 and 1e3 ->
+      128. Not covered: every target at 1e2; one-loop gg -> ZH at 1e3/1e4 at 50 epochs (the one-loop searches ran 8500 steps
+      at 3162) -> batch searched there. Profile FA-ccin2p3-3f940f83 may move the step times; the choice is redone on its rates.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
