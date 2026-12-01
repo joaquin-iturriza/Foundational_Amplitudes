@@ -72399,7 +72399,7 @@ entries:
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
     '5': FA-ccin2p3-93d6d58b
-    '6': FA-ccin2p3-93d6d58b
+    '6': 'CPU job ccj_5bcdfe657dff (slurm 65358001): tar of SCRATCH/zz_factorised_2to4{,_net}/*.npz as base64'
   targets:
   - batch: smoke
     wall_h: 1.0
