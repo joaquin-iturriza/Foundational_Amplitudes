@@ -74005,8 +74005,6 @@ entries:
       (catalog_coverage) has found why the _smix val pools of W-plus-b processes are not reproduced by the current standalone
       (the _smixq ones are, to 1e-10) and relabelled them, re-read the 7 under step 5''s design (REREAD of the legs_v4 batch:
       legs_v4pools for their chunks, the atmap reads of 3 arms, collect) and redraw legs_v4_shape_errors with them'
-    6: 'smix label cause: which card value reproduces the W-plus-b _smix val pools (width_check variants: top, Z, W widths,
-      the sm UFO widths, MT 173) on the 6 parents and 7 probes'
     7: 'smix label cause, attempt 2: read the generator diff between 8bef50d7 (_smix creation, 2026-10-26 02:02) and dee35a3c
       (_smixq, reproduced to 1e-10) for what changes a W-plus-b tree label: the standalone build (generate string, QED order
       clause, model restriction, ymb, CKM), the slot permutation (row_to_slot_perm) or the per-event alpha_s passed to the
@@ -74057,11 +74055,6 @@ entries:
       if:
       - 'relabelled: add them to the step 5 counts and figure'
       - 'not relabellable: they stay listed apart as unreadable'
-    6:
-      feeds: the repair of the _smix W-plus-b labels (D632's extra-legs read needs them)
-      if:
-      - 'a variant reproduces them: that is the physics that labelled them; relabel the pools at catalog_v4''s card'
-      - 'none does: read the generator diff between 8bef50d7 (their creation) and dee35a3c (the _smixq that reproduce)'
     7:
       feeds: the repair of the _smix W-plus-b labels (training data of catalog_v4's pretrainings; D632's extra-legs read)
       if:
@@ -74764,7 +74757,6 @@ entries:
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
     '5': steps 6 and 7 (FA-ccin2p3-5173010d and the train checks), then the relabel
-    '6': FA-ccin2p3-5173010d
   targets:
   - batch: smoke
     wall_h: 1.0
