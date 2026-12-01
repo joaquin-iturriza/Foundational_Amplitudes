@@ -59740,6 +59740,12 @@ entries:
     blocks: step 8 and the data-savings read
     blocks_steps:
     - 8
+    answered_at: '2026-12-01T20:32:46+00:00'
+    decision: D706
+    withdrawn_at: '2026-12-01T20:32:46+00:00'
+    withdrawn_why: D706 ('R is decided to be the thing that we use, there is no question about it', 2026-12-01) settles the
+      target choice these runs fed (the KIT 1e6 rung relaunch and the A7 mixed-target arm); neither runs now; the slim part
+      of the 10:53 copy is D672's
   - ask: 'Scope: the KIT data ladder''s top rung. D648''s design reads data savings at 1e4, 1e5 and 1e6 training events, but
       the KIT bulk_train holds exactly 1e6 events per process and validation is its last 1e5, so 1e6 plus validation is refused;
       the runs went out at 9e5. Keep 9e5 (10% fewer events at the top point), or 1e6 with validation from 1e5 of bulk_test
