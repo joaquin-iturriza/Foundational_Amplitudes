@@ -56165,6 +56165,14 @@ entries:
     text: '2026-12-01 D678 lxplus delete FA-lxplus-6812c5aa (@0983a8751, queue read by condor_q -global): deleted 162 prediction
       files 0.96 GiB (manifest SCRATCH/zz_cc_disk/deleted_run_preds.tsv + .kept.tsv); EOS logical 923.80 -> 922.77 GB of 1.00
       TB (92.28%). Kept 7.31 GiB (open-work names 4.81, readers 2.46, <1 day 0.04).'
+  - at: '2026-12-01T20:51:27+00:00'
+    text: '2026-12-01 D712 CC dry run FA-ccin2p3-bc144042 (@c076eee84 code at f8e1d3e348): listed 190 files 0.73 GiB, not
+      ~20.6: dropping the open-work-name keep moved those runs to the committed-reader keep (catalog_v3/train_levels.py 7.29,
+      catalog_case/dan_on_v4.py 5.90, zng_uq/benchmark.py 4.63, catalog_v4/ws_het_split.py 4.03, catalog_v4/epoch_count.py
+      3.73, data_saving/curve_quality.py 1.43, tools/delete_debris.py 1.44, ...); live job 0.15, <1 day 0.07; df free 41,887
+      MiB. Delete FA-ccin2p3-c4590a4b at 0.73. D713 amplitude_DSI dry run amplitude_dsi-lxplus-b4e4b5ae (delete_preds.py @9b4c4d1):
+      56588 files 131.71 GB listed, aspect_ratio 0.71 GB kept, queue read (-global); EOS 922.67 GB; delete amplitude_dsi-lxplus-f4195214
+      --expect-gb 131.71.'
   step_waits:
     '7': lxplus EOS free >= 35 GiB (10 GB free on 2026-12-01; a cache cleanup is running)
     '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
