@@ -152,7 +152,7 @@ def figures(res):
                 r = res["probes"].get(f"{a}|{p}")
                 if not r or "refused" in r:
                     continue
-                y = ik + (ia - (len(arms) - 1) / 2) * w
+                y = len(keys) - 1 - ik + (ia - (len(arms) - 1) / 2) * w   # not inverted: make_room mis-grows an inverted axis
                 ax.plot([r["med_shape_own"]], [y], "o", ms=3, color=COL[a], label=ARM_NAMES[a] if ik == 0 else None)
                 ax.plot([r["med_shape_par"]], [y], "o", ms=3, mfc="none", color=COL[a]); vals += [r["med_shape_own"], r["med_shape_par"]]
         ax.plot([], [], "o", color=gc, label="vs own truth"); ax.plot([], [], "o", mfc="none", color=gc, label="vs parent's target at mapped event")
@@ -162,7 +162,7 @@ def figures(res):
         if vals:
             lo, hi = int(np.floor(np.log10(min(vals)))), int(np.ceil(np.log10(max(vals))))
             ax.set_xlim(10.0 ** lo, 10.0 ** hi)
-        ax.set_ylim(len(keys) + max(6, len(keys) // 4), -1)      # room under the probes for the legend inside the axes
+        ax.set_ylim(-max(6, len(keys) // 4), len(keys) + max(2, len(keys) // 8))      # clear of the frame above; room under the probes for the legend inside the axes
         ps.legend(ax, "lower right", ncol=2)
     # 1: Daniel's probes (+g, +a), the four Daniel arms
     fig, axs = ps.figure(2, 1)
