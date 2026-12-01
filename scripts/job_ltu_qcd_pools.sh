@@ -6,13 +6,13 @@
 #SBATCH --error=ltu_qcd_pools_%j.out
 #
 # CPU only (plan loop_transfer_uudd, MK's update of 2026-12-01: QCD only, one m_t). Builds the pools of LTU_SPEC
-# (default recipes/ltu_mk_qcd_pools.yaml; the probe is recipes/ltu_mk_qcd_pools_probe.yaml): tree g g > t t~, one-loop
-# QCD g g > t t~, and the pure-QCD-born one loops of u u~ > t t~ and u u~ > d d~. Each one-loop standalone is
+# (default recipes/ltu_mk_qcd_pools.yaml; the probe is recipes/ltu_mk_qcd_pools_probe.yaml): trees g g > t t~ and
+# u u~ > t t~ (pure-QCD born), one-loop QCD g g > t t~, and the pure-QCD-born one loops of u u~ > t t~ and u u~ > d d~. Each one-loop standalone is
 # pole-certified by the pipeline at build and MadLoop's seconds per point are logged; in the full run each one-loop
 # pool's rows are re-read for MadLoop's Born (scripts/job_vob_born.sh, the .born.npy sidecar the V/B arm reads). Then
 # each pool's V/B summary (LTU_VB lines).
 # Wall-time target: three MadLoop standalones built and certified in parallel (10-20 min each, job_vob_born.sh's
-# estimate), the tree standalone (minutes), 1.65e5 one-loop points generated and re-read at <= 5 ms per point on 8
+# estimate), the two tree standalones (minutes), 1.65e5 one-loop points generated and re-read at <= 5 ms per point on 8
 # cores (<= 4 min; the probe measures the g g > t t~ rate): 0.6 h; limit 3 h.
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
@@ -35,7 +35,7 @@ for p in spec["processes"]:
     lo, hi = p["sqrts"]
     for role in ("train", "val", "test"):
         d = datagen.train_cache_dir() if role == "train" else datagen.frozen_dir()
-        f = sorted(glob.glob(os.path.join(d, f"{p['name']}_{lo}-{hi}GeV_{role}_*amplitudes.npy")))
+        f = sorted(glob.glob(os.path.join(d, f"{p['name']}_{lo:.0f}-{hi:.0f}GeV_{role}_*amplitudes.npy")))
         if not f:
             print(f"LTU_VB {p['name']} {role} MISSING"); continue
         a = np.load(f[0], mmap_mode="r"); b = f[0][:-4] + ".born.npy"

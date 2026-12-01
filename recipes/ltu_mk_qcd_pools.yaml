@@ -1,10 +1,13 @@
 # plan loop_transfer_uudd, MK's update (Zulip 2026-12-01, backups/mk_loop_targets/kramer_zulip_2026-12-01.txt): QCD corrections
-# only, one m_t (172.5, WT 0 where the top is internal only, D154). Tree g g > t t~ (window and sampling of the tree
-# u u~ > t t~ in recipes/ltu_mk_T.yaml), one-loop QCD g g > t t~ (third target), and the pure-QCD-born one loops of
-# u u~ > t t~ and u u~ > d d~ (the existing ones sum the QED^2 = 0, 2, 4 born). One-loop pools are never shaped.
+# only, one m_t (MT = ymt = 172.5, the card's WT 1.4915 as every top pool, D145). Top pools from threshold (MK: 'threshold
+# to 1 TeV'; beta = 1e-5 as kit_benchmark's certified g g > t t~ one loop, catalog_v4's D130 'from threshold'): trees
+# g g > t t~ and u u~ > t t~ at its pure-QCD born (the recipe's mixture, as the tree u u~ > t t~ of ltu_mk_T), one-loop
+# QCD g g > t t~ (third target), and the pure-QCD-born one loops of u u~ > t t~ and u u~ > d d~ (the existing ones sum
+# the QED^2 = 0, 2, 4 born). One-loop pools are never shaped.
 sampling: {mode: mixture}
 processes:
-  - {name: gg_ttbar, sqrts: [363, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
-  - {name: gg_ttbar_nlo, sqrts: [362, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
-  - {name: uubar_ttbar_qcdborn_nlo, sqrts: [362, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: gg_ttbar, sqrts: [345.00000001725, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: gg_ttbar_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ttbar_qcdborn_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
   - {name: uubar_ddbar_qcdborn_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ttbar_qcdborn, sqrts: [345.00000001725, 1000], n_train: 100000, n_val: 10000, n_test: 10000}

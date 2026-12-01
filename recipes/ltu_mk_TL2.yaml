@@ -18,6 +18,6 @@ processes:
   - {name: udbar_Wgg, sqrts: [85, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
   - {name: udbar_Wggg, sqrts: [85, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
   - {name: uubar_ZZ, sqrts: [191, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
-  - {name: gg_ttbar, sqrts: [363, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: gg_ttbar, sqrts: [345.00000001725, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
   - {name: ee_uu_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
   - {name: uubar_ddbar_qcdborn_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
