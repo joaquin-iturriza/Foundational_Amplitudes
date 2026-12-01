@@ -204,6 +204,10 @@ def ensure_backend(process):
 
 def _is_cached(out_path, wanted_id):
     """True if `out_path` already holds the dataset for recipe_id `wanted_id`."""
+    # the pool itself, not only its sidecar: a cleanup that removed the .npy left the .recipe.json behind (Daniel's
+    # train pools on CC, 2026-12-01: 1352 reported cached, none on disk)
+    if not os.path.exists(out_path):
+        return False
     try:
         with open(out_path + ".recipe.json") as f:
             return json.load(f).get("recipe_id") == wanted_id
