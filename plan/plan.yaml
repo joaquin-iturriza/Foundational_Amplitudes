@@ -54977,9 +54977,9 @@ entries:
     decision: D718
   owner:
     agent: a21b8d52cb75bf027
-    state: stopped
+    state: working
     since: '2026-12-01T05:05:13+00:00'
-    state_at: '2026-12-01T20:52:56.424000+00:00'
+    state_at: '2026-12-01T21:14:49.143000+00:00'
     context: 176803
     context_at: '2026-12-01T21:02:22+00:00'
   designs:
@@ -74346,9 +74346,9 @@ entries:
         W-plus-b'
   owner:
     agent: a6d078836b4d19700
-    state: stopped
+    state: working
     since: '2026-12-01T19:54:43+00:00'
-    state_at: '2026-12-01T20:59:33+00:00'
+    state_at: '2026-12-01T21:16:38.576000+00:00'
     context: 248141
     context_at: '2026-12-01T21:02:51+00:00'
   designs:
