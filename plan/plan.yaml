@@ -57772,6 +57772,7 @@ entries:
       carry its answer, then close meeting_plan with its hand-off.'
     2: 'Weekly-style deck (weekly-deck skill) of the existing plots answering each point of the 2026-11-27 meeting notes;
       kept current: each new result added, a superseding plot replaces the old'
+    3: 'send_check: refuse a figure that is a table or grid of numbers drawn as an image (CLAUDE.md 55b466b98)'
   done_when: null
   notes_ref: null
   match: zz_meeting_plan_*
@@ -57856,6 +57857,11 @@ entries:
       if:
       - 'every point has a plot: deck sent, kept current'
       - 'a point has no plot yet: it goes in Open ends and its slide is added when its result comes'
+    3:
+      feeds: Joaquin's no-tables rule enforced on figures
+      if:
+      - 'a heatmap-with-numbers test figure is refused and a plain plot passes: commit, repo-review'
+      - 'no reliable image test: report the gap to the main session'
   step_waits:
     '1': 2026-12-02 (check that each entry carries its answer, then close)
     '2': the transfer_relmeasure owner's redrawn scaling figures in the median measure, one per slide
