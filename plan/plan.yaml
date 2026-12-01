@@ -72450,6 +72450,32 @@ entries:
       interval and the gate''s 2.5% bound: the 2000 events'' bootstrap spread (measured noise); the gate''s level: the arm''s
       own error on the parent''s pool (measured noise); the embedding rule: non-overlap of those measured intervals (measured
       noise)'
+    fix_at: '2026-12-01T04:38:54+00:00'
+    fix: 'Two checks fail; the rest pass (matched control: particle-ID against quantum-number arms, same seed 42 and commit,
+      embedding the only change; one seed per arm under D641; outcome thresholds each sourced from measured bootstrap or gate
+      noise as in step 3; 132 probes confirmed from mg.PROCESSES ''why'' against the 1153-process training list: H2 +g 41,
+      +a 32, +Z 16, +H 13, H2p5 +g 28, +a 2; smoke covers the three map paths; only the atmap jobs wait on the pools job;
+      CC SCRATCH 39 GB free now against roughly 1100 reads at about 5.4 MB; no training, so loss, preprocessing, HPO and lr
+      checks do not apply). (5, prior incomplete) The prior names catalog_v3''s factorisation ''no network'' only. It leaves
+      out the catalog_v3 network reads in the same paragraph (results.tex ~l.5694-5718): on the held-out H2 classes the short
+      dimensionless run''s zero-shot shape 0.47 / 1.15 / 0.81 / 0.73 (g / a / Z / H) against the exact parent with learned
+      correction 0.55 / 1.23 / 0.90 / 1.34; on the 40 2->5 probes, with the network''s own 2->4 parent at the mapped events
+      (tools/factorised_2to4_net.py --v3-nfinal 5), 1.01 against the zero-shot 1.02, and the parent''s error at the mapped
+      events 0.51, equal to its own validation error 0.50. That is the network''s own parent read at mapped events, the quantity
+      behind C_med_net and the gate''s level. Fix: name these, and say what they settle (sizes of errors, not whether the
+      prediction follows the parent) and what this design adds. Use them in the check too: catalog_v3''s network H2 shape
+      0.47 / 1.15 / 0.81 / 0.73 is the right-catalog comparison for the separations 3.57 / 4.29 / 1.18 / 1.48, not Daniel''s
+      floor 1.34 / 1.37. Against it, Z and H are not ''near the floor'' as the check says. (16, how test events are sampled,
+      not stated) ''fixed'' says ''reads as step 1/3'', but step 1''s catalog_v4 own reads composed the default-share mixture
+      (smixd25) at load. Per the owner''s note, this design''s three reads (probe own, parent own, parent at map) all take
+      copy_collect.at_entry, which is the plain catalog-sampling val pool without the 25% default-generator share the training
+      recipe mixes in. D178 names that share ''how most users sample'', and D632 asks about kinematic distributions. Fix:
+      state the sampling of each read in the design. Give its reason: probe row i and mapped-parent row i must be the same
+      event, and build_legs maps find_pool''s plain pool. Say why that pool answers D632, or add the default-source pool as
+      a second set of reads, with its mapped pools built the same way. Also state that the gate''s parent-own read uses the
+      same plain pool, not the training mixture. (2, note, not failing alone) The separations quoted are plain log|M|^2. If
+      the catalog_v4 arms'' target carries a factor F (s_hat power, orders), say that t_P@map comes from the atmap read in
+      that target space at the mapped event, as step 3 required, and that the per-probe gate decides.'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
