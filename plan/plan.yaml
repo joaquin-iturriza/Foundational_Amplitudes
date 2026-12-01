@@ -70303,6 +70303,24 @@ entries:
       approved, ~122 (D702) + ~19 (D707); rates 0.45 and 1.02 s/step <- measured step times (SEC_PER_STEP of the ladder, and
       par:cbs_scan); smoke <- D395; HETEROSC <- D52/D71, final model after the sigma fit D276; 5 GB disk margin <- the submit
       gate''s measured-free-disk refusal (D19 disk rule)'
+    fix_at: '2026-12-01T21:27:54+00:00'
+    fix: '(1) Time per unit from another setup (check 15): the slim factor f = r/0.414 is read from S1, a 23-pool pretraining
+      at batch 16384, and applied to every cell (the 87.6 + 6.6 GPU-h cell price and the generator''s single-process cell
+      limit CELL_SEC_PER_STEP 0.13 x STEP_FACTOR, e.g. 31 min at d8 with no margin, sweep_config_ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d8.yaml).
+      Cells run one pool at batch 8-5000, where the slim/LLoCa ratio is not measured (overhead-bound small batches need not
+      scale like the FLOP-bound 16384 one). Fix: read the cell factor from the slim smoke''s own cell runs: S2''s two slim
+      scratch runs and S3''s fine-tune, trainer avg s/step, against the LLoCa twins at the same configs (S2 LLoCa 6788aea7,
+      ff856d16); since d4 covers only batch <= 50, run S2 at d8 (batch up to 5000, the cells whose limit binds) or time it
+      from the first slim wave before the rest is sized; set a separate cell factor in gen_transfer_pilot (pretraining f for
+      ltu_pre_slim_*, cell f for ltumk_slim_*), regenerate, and price cells with it. (2) Disk (check 14): CC /sps/lpnhe has
+      16 GB free now (df read 2026-12-01 at review), not the 42 GB the design cites; ''every run unpruned 29 GB fits'' no
+      longer holds (16 - 5 GB margin = 11 GB), and the 39 kept LLoCa scratch dirs and the cancelled pretraining dirs sit there
+      too. Fix: re-read df, state the peak concurrent run dirs (searches in flight x trials not yet pruned x 45 MB + 5 pretraining
+      dirs) against 11 GB, and either show it fits under the per-search pruning or name the room made (our own debris, D720''s
+      cc_disk) or the second site before submission. (3) Stale text: the check field''s generator FIXED list still says ''8
+      heads 8 blocks''; the slim configs carry model.net.num_blocks 8 and the slim''s fixed 2 heads (config/model/lgatr_slim.yaml):
+      correct it. Unchanged and fine: the matched controls, seeds, bands, outcome, sources, HETEROSC, R (D706), the four networks
+      and D721''s same HPs; the go bar ~141 GPU-h incl. ~8 spent, with Joaquin asked above it.'
   step_waits:
     '5': FA-ccin2p3-1487d4b6 FA-ccin2p3-6788aea7 FA-ccin2p3-ff856d16
     '1': 'repo-reviewer pass (a5d9e1e762a679a50): its findings 2-4 in other agents'' work (config/default.yaml optimizer guard,
