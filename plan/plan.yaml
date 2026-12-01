@@ -72384,6 +72384,9 @@ entries:
       d4_gc_cccx_g unchanged). Fix 1dd... (factorised_2to4 rebuilds a pruned standalone on every probe). Rerun FA-ccin2p3-598f4763
       (CPU, 4 h), then the network''s parent at the mapped events FA-ccin2p3-47167739 (1 GPU, afterok; 2 GPU-h declared).
       Par ''Design (ii) on the data'' stands until both are read.'
+  - at: '2026-12-01T02:18:11+00:00'
+    text: '2026-12-01: correction to the previous finding: the standalone-rebuild fix of tools/factorised_2to4.py is commit
+      0e17304f9.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
