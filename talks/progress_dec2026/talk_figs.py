@@ -339,9 +339,8 @@ def learned_power_talk(cat="several lines"):
                  if r["cat"] == cat and ("dipole" in r["hw"] or not dip)], key=lambda t: t[0])
     _, s_, n, r = rr[len(rr) // 2]   # the same process as learned_power_plot's figure
     arms = [("plain", "no preprocessing", ps.C.blue, "-"), ("emis", "eikonal and couplings removed", ps.C.orange, "-"),
-            ("dipole", "Maitre", ps.C.sky, "-"),
-            ("suprio", r"$R$ as in eq. 3", ps.C.green, "-"),
-            ("learned", r"$R$ as in eq. 3, its powers" "\nfitted on training processes", ps.C.vermillion, "-")]
+            ("hybrid", "mass dimension removed", ps.C.purple, "--"), ("dipole", "Maitre", ps.C.sky, "-"),
+            ("suprio", r"$R$ as in eq. 3", ps.C.green, "-")]   # the fixed-power R only (Joaquin 2026-12-01: "drop the new R")
     v = {k: z[f"{s_}|{n}|{k}"].astype(float) for k, *_ in arms if f"{s_}|{n}|{k}" in z.files}
     v = {k: x - np.median(x) for k, x in v.items()}
     e = np.linspace(min(x.min() for x in v.values()), max(x.max() for x in v.values()), 61)

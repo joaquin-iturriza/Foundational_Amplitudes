@@ -104,7 +104,8 @@ def plot():
         if not rr:
             continue
         _, s, n, r = rr[len(rr) // 2]
-        v = {k: z[f"{s}|{n}|{k}"].astype(float) for k in NAMES if f"{s}|{n}|{k}" in z.files}   # every arm, in every figure
+        # the fixed-power R only (Joaquin 2026-12-01: "drop the new R for now, send me the old R")
+        v = {k: z[f"{s}|{n}|{k}"].astype(float) for k in NAMES if k not in ("learned", "learned_kept") and f"{s}|{n}|{k}" in z.files}
         v = {k: x - np.median(x) for k, x in v.items()}
         X = [(z[f"{s}|{n}|lymin"].astype(float), r"$\log_{10}y_{\min}$," "\n" r"$y_{\min}=\min_{i<j}2|p_i\cdot p_j|/\hat s$"),
              (0.5 * z[f"{s}|{n}|lnshat"].astype(float), r"$\ln\sqrt{\hat s}$," "\n" r"$\sqrt{\hat s}$ in GeV")]
@@ -112,7 +113,7 @@ def plot():
         axs = np.ravel(axs)
         e = np.linspace(min(x.min() for x in v.values()), max(x.max() for x in v.values()), 61)
         for k, x in v.items():
-            axs[0].stairs(np.histogram(x, e)[0], e, color=col[k], label=LAB[k], **LS.get(k, {}))
+            axs[0].stairs(np.histogram(x, e)[0], e, color=col[k], label=r"$R$ as in eq. 3" if k == "suprio" else LAB[k], **LS.get(k, {}))
         axs[0].set_yscale("log"); axs[0].set_xlabel(r"$T-\mathrm{med}\,T$, $T=\ln(|\mathcal{M}|^2/F)$")
         axs[0].set_ylabel("events")
         for i, (xv, xl) in enumerate(X, 1):
@@ -123,7 +124,7 @@ def plot():
             axs[i].set_xlabel(xl); axs[i].set_ylabel(r"$\mathrm{med}_{\rm bin}(T-\mathrm{med}\,T)$")
             axs[i].margins(x=0.06)
         ps.process_label(axs[0], label(r["pdgs"]))
-        lo, hi = axs[0].get_ylim(); axs[0].set_ylim(lo, hi * 10 ** 1.5)   # decades above the histograms for the six-entry legend
+        lo, hi = axs[0].get_ylim(); axs[0].set_ylim(lo, hi * 10 ** 1.5)   # decades above the histograms for the five-entry legend
         ps.legend(axs[0], "upper left", fontsize=ps.LEGEND_MIN_PT)   # the histogram has the room; make_room grows its range
         ps.save(fig, os.path.join(HERE, "figs", "learned_power_" + c.replace(" ", "_").replace("-", "_")))
         plt.close(fig)
