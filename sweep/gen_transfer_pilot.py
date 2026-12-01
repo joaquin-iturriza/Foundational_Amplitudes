@@ -75,7 +75,8 @@ Z_FAMILY = ["uubar_Zg", "uubar_Zgg", "uubar_Zggg"]
 # masses, one loop). The one-loop pools hold 5e4 train events, so
 # their grid stops at k = 9.
 LADDER = ["ee_nnbar", "ee_Za", "ud_ud", "ee_ttbar", "ee_WW", "ee_dd_nlo", "ee_bb_nlo"]
-K_MAX = {"uubar_ddbar_nlo": 9, "ee_dd_nlo": 9, "ee_bb_nlo": 9, "ee_ttbar_nlo_thr": 9, "ee_dd_nlo_hi": 9, "ee_dd_ew_nlo": 9}
+K_MAX = {"uubar_ddbar_nlo": 9, "ee_dd_nlo": 9, "ee_bb_nlo": 9, "ee_ttbar_nlo_thr": 9, "ee_dd_nlo_hi": 9, "ee_dd_ew_nlo": 9,
+         "uubar_ddbar_qcdborn_nlo": 9, "gg_ttbar_nlo": 9}
 # the star arms (the user approved them, 2026-10-02): rung 1 plus one structure each (recipes/transfer_star_<arm>.yaml),
 # pretrained as the rungs; the probes they add, never in any pretraining: ee_ddbarg (soft/collinear), ee_ttbarg (the
 # massive quasi-collinear limit), ee_ttbar_nlo_thr (ee_ttbar_nlo 5-30% above threshold), ee_dd_nlo_hi (ee_dd_nlo at
@@ -86,7 +87,8 @@ STARS = ["soft", "isr", "deadcone", "resonance", "threshold", "sudakov", "wpole"
 # plan loop_transfer_uudd (D628): the one-loop u u~ -> d d~ (the box), a probe of its own pretrainings only
 # MK's setup (D657): u u~ -> Z Z one loop the cross-check target; u u~ -> t t~ one loop (362-1000) and the electroweak
 # e+e- -> d d~ one loop over 25-1000 GeV (ee_dd_ew_nlo_full) the extensions he names
-LTU_PROBES = ["uubar_ddbar_nlo", "uubar_ZZ_nlo", "uubar_ttbar_nlo", "ee_dd_ew_nlo_full"]
+# MK's update (Zulip 2026-12-01, QCD corrections only): u u~ -> d d~ at its pure-QCD born, and g g -> t t~ one loop
+LTU_PROBES = ["uubar_ddbar_nlo", "uubar_ZZ_nlo", "uubar_ttbar_nlo", "ee_dd_ew_nlo_full", "uubar_ddbar_qcdborn_nlo", "gg_ttbar_nlo"]
 STAR_PROBES = ["ee_ddbarg", "ee_ttbarg", "ee_ttbar_nlo_thr", "ee_dd_nlo_hi", "udbar_enu", "ee_dd_ew_nlo"]
 # sigma-steered pools (tools/steer_pool.py; the user's call, 2026-09-30, after the ee->WW forward corner):
 # the same probe on a pool built once from a reference model's sigma, scratch only, D <= 1e4, on the

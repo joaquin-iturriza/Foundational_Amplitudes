@@ -1,0 +1,4 @@
+# plan loop_transfer_uudd, MK's update (Zulip 2026-12-01, QCD corrections only): fine-tune target; the D grid trains on prefixes of this train split (data.train_subsample), val and test fixed.
+sampling: {mode: mixture}
+processes:
+  - {name: gg_ttbar_nlo, sqrts: [362, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
