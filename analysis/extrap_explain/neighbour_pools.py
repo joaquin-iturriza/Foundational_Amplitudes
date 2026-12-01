@@ -211,6 +211,8 @@ if __name__ == "__main__":
         import argparse
         ap = argparse.ArgumentParser(); ap.add_argument("--role", default="val"); ap.add_argument("--variants", default=",".join(VARIANTS))
         ap.add_argument("procs", nargs="+"); a = ap.parse_args(sys.argv[2:])
+        import yaml   # recipe-only entries (the heavy-top layer __mt*) are known to mg only once registered
+        mg.register_recipe_processes(yaml.safe_load(open(os.path.join(ROOT, "recipes", "catalog_v4_default25_train.yaml")))["processes"])
         for p in a.procs:   # one line per process: a failure on one leaves the others' lines
             try:
                 print("WIDTH_CHECK " + json.dumps(width_check(p, a.variants.split(","), role=a.role)), flush=True)
