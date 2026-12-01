@@ -69931,7 +69931,7 @@ entries:
     '4': the design reviewer's verdict on the design recorded 2026-12-01 (and the repo-reviewer re-check of the --canonical
       generator, uncommitted until it passes)
     '3': step 4's design and its design-reviewer PASS
-    '5': the design reviewer's verdict on the third attempt (recorded 2026-12-01)
+    '5': FA-ccin2p3-1487d4b6 FA-ccin2p3-6788aea7 FA-ccin2p3-ff856d16
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
