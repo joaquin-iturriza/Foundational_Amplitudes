@@ -67183,7 +67183,8 @@ entries:
     '11': the local sweep driver pre_zng3hpo_A7 (tools/detach.py label pre_zng3hpo_A7, its DONE event when all 8 trials end;
       sweeps_local/pre_zng3hpo_A7)
     '17': 'detach tstat_collect: 40 CC CPU parts of target_stats.py collect'
-    '18': a fresh owner (the previous one closed near its context limit after recording the design FIX)
+    '18': the D395 smokes zngarch_lloca_z4g_smoke500 and zngarch_slim_z4g_smoke500 (drive.py under detach zngarch_smoke500;
+      its end resumes the owner)
   handoff:
     state: '2026-12-01 ~02:30. Step 10 done and dropped (789d5531a, e2094dd2a): A2 (R as in eq. 3) catalogue follow-ups read
       and wired into read.py, effect_figs.py, colourless_read.py, verdict_figs.py; read.json re-read (only A2 rows added,
