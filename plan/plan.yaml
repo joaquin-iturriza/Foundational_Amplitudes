@@ -54918,9 +54918,9 @@ entries:
     - 11
   owner:
     agent: a21b8d52cb75bf027
-    state: working
+    state: stopped
     since: '2026-12-01T05:05:13+00:00'
-    state_at: '2026-12-01T05:57:56.817000+00:00'
+    state_at: '2026-12-01T06:00:07.650000+00:00'
     context: 102203
     context_at: '2026-12-01T05:26:21+00:00'
   designs:
