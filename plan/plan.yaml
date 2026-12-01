@@ -59450,6 +59450,9 @@ entries:
       blocked too. Fixes: (a) a job-aware gate in site pick (new site-tool feature), or (b) site copy of the catalog_v4 pools
       CC -> Jean Zay (MG5 differs, 3.7.0 vs 3.6.7, so no regeneration there; size from check_site_data.py --paths on CC; Jean
       Zay disk under D122''s storage hold, not checked). Project-wide call, not this entry''s.'
+  - at: '2026-12-01T21:33:43+00:00'
+    text: '2026-12-01: draft_rewrite''s worker changed the shared y label YLAB in analysis/transfer/cells.py (relm measure)
+      to med|log(|M|^2_pred/|M|^2_true)|; this entry''s other relm figures carry it on their next draw.'
   checked_before: 84e810794
   history:
   - at: '2026-11-30T09:20:05+00:00'
