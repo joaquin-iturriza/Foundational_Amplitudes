@@ -69315,6 +69315,186 @@ entries:
       only, pool sizes from D102. Disk: under 6 GB against 43 GB free on CC (df 2026-12-01). The V/B comparisons are reported
       only. Searched docs/results.tex for gg_ttbar, gg_ttx, qcdborn and g g -> t t~; decisions D17, D102, D130, D142, D145,
       D154, D657; the kit benchmark probe recipe.'
+  - at: '2026-12-01T18:09:50+00:00'
+    question: 'MK''s story-line setup (his text verbatim, backups/mk_loop_targets/mk_storyline_2026-12-01.txt, appended below),
+      with Joaquin''s answers of 2026-12-01: go at ~122 GPU-h (D702 "2. yes, go"), the four networks (D703 "5. run the four"),
+      a second seed of the tree-only pretraining T (D707 "And yes, we can do another seed of the pretraining", +~19 GPU-h),
+      target R as in eq. 3 for every run except scratch on V/B x Born (D706 "R is decided to be the thing that we use, there
+      is no question about it."), batch per D698-D700 (16:48). Question (D628''s, in MK''s form): does loop information transfer?
+      For each one-loop QCD target, u u~ -> d d~ at its pure-QCD born 25-1000 GeV (main: boxes and colour mixing), u u~ ->
+      Z Z 192-1000 (cross-check: trivial colour) and g g -> t t~ 345-1000 (harder: mass, Coulomb threshold, singlet/octet
+      colour, gluon self-couplings), is a network fine-tuned from its T+L (T plus other one loops) better than one fine-tuned
+      from T, and do either beat the from-scratch V/B x exact Born baseline, read in the median of |ln(|V|_pred/|V|_true)|
+      (D613/D636) with the median |delta V/B| = |V_pred - V_true|/B beside it, at D_train = 10^2, 10^2.5, 10^3, 10^3.5, 10^4,
+      three seeds each (D633)? This gives the storyline''s 2a (tree pretraining T fine-tuned to one loop: arm 3) and 2b (tree
+      + one-loop pretraining fine-tuned to the more expensive one loop: arm 4). This job set: smoke (D395), then the 5 pretrainings
+      and the 2 scratch arms of the 3 targets; the fine-tunes after their parents, under this design.
+
+      MK''s TEXT (verbatim): \paragraph{Comments by MK on loop targets} Our current loop targets, $e^+e^-\to b\bar b$ and
+      $e^+e^-\to d\bar d$, are essentially their Born times a constant (or a function of $\sqrt{\hat s}$ only for massive
+      $b$), so after standardizing $\log|\mathcal{M}|^2$ there is little genuine loop information left to learn. The saving
+      in Sec.~4 therefore mostly reflects what the network already learned from tree-level amplitudes. The loop processes
+      with real structure ($u\bar u\to d\bar d$, $ZZ$, $t\bar t$, EW virtuals) only appear in the pretraining, and the ladder
+      suggests that adding them does not improve the loop probes. Below is a setup that tests whether loop information actually
+      transfers. Since new samples are cheap to generate, it is not restricted to the existing ones. Proposed setup: The idea
+      is to hold out one structured loop process at a time and fine-tune on it. All pretrainings share the same tree-level
+      base and differ only in the loop processes they add, so any gain from these is genuine loop transfer rather than the
+      general benefit of pretraining. Targets (all QCD one-loop, full kinematic range): $u\bar u\to d\bar d$ (main target;
+      $V/B$ depends on the scattering angle through boxes and colour mixing); $u\bar u\to ZZ$ (cross-check; trivial colour
+      structure); $gg\to t\bar t$ from threshold to 1~TeV (harder target: mass scale, Coulomb singularity at threshold, mixed
+      singlet/octet colour, gluon self-couplings). Pretrainings, all with the same number of steps: (T) ladder steps 1--8
+      plus tree-level $u\bar u\to ZZ$, $q\bar q\to t\bar t$ and $gg\to t\bar t$; (T+L$_1$) T plus one-loop $e^+e^-\to u\bar
+      u$, $u\bar u\to ZZ$ and $q\bar q\to t\bar t$, for the $d\bar d$ target; (T+L$_2$) T plus one-loop $e^+e^-\to u\bar u$,
+      $u\bar u\to d\bar d$ and $q\bar q\to t\bar t$, for the $ZZ$ target; (T+L$_3$) T plus one-loop $e^+e^-\to u\bar u$, $u\bar
+      u\to d\bar d$, $u\bar u\to ZZ$ and $q\bar q\to t\bar t$, for the $gg\to t\bar t$ target. That is four pretrainings.
+      New samples are needed for the tree-level $t\bar t$ processes, one-loop $q\bar q\to t\bar t$ over the full range, and
+      one-loop $gg\to t\bar t$. For each target, we compare five networks: 1. from scratch on $\log V$, the reference; 2.
+      from scratch on $V/B$, multiplied by the exact Born afterwards; this seems to me the simplest baseline that pretraining
+      has to beat; 3. fine-tuned from T: this is what we gain from tree-level information; 4. fine-tuned from T+L: the gain
+      of (4) over (3) is the loop transfer we hope to see. To settle first: the coupling orders: pure QCD corrections, with
+      samples labelled by order, since the current samples mix QCD and EW; the definition of the finite part; as a check,
+      $V/B$ for $e^+e^-\to u\bar u$ should be $\alpha_s C_F(\pi^2-8)/(2\pi)$, and near threshold $V/B\to(\alpha_s/2\pi)\,c\,\pi^2/\beta$
+      with $c=11/42$ for $gg\to t\bar t$; what we do if $V$ changes sign; whether the network can tell tree from loop for
+      the same process; quoting $\delta V/B$ alongside the MSE. If T+L is better than T, some loop information transfers.
+      If not, the network only uses Born-like structure, which would motivate more specific loop pretraining in a follow-up.
+      Processes with more legs at one loop (e.g. $e^+e^-\to q\bar qg$) and loop-induced processes ($gg\to ZZ$, $HH$) are natural
+      extensions for that follow-up.'
+    prior: 'Searched docs/results.tex, plan show loop_transfer_uudd and site decisions --project FA for uubar_ddbar_nlo, qcdborn,
+      uubar_ZZ_nlo, gg_ttbar, ltu_, target_over_born, V/B, relmeasure, kit-fairnlo, star arm, rung 9, Muon fine-tune batch,
+      critical batch, R as in eq. 3, pretraining seed. Found: (1) MK''s reading: the loop probes e+e- -> b b~, d d~ are Born
+      x constant (e+e- -> d d~ V/B 2.4928 at every event, std ln 1.8e-12; this entry step 1), so sec:ladder''s one-loop savings
+      mostly reflect tree learning; rung 9 (rung 8 + one-loop e+e- -> u u~, u u~ -> d d~, u u~ -> Z Z) against rung 8 did
+      not improve those probes (sec:ladder, par:ladder_nlo_hists). (2) relmeasure (analysis/transfer/relmeasure_cells.json,
+      D627): one-loop e+e- -> d d~ fine-tune against scratch geometric-mean gain 2.6, cells 1.53-5.27 at 7 D, 6 beyond bands
+      1.27-2.38; parent-against-parent contrasts (star arms over step 1): W pole 4.1, soft emission 2.2, ISR 2.5 gains; threshold
+      1.25 and Sudakov 0.73 inconclusive. The t t~ threshold star arm (pretraining + tree and one-loop u u~ -> t t~, probe
+      one-loop e+e- -> t t~): inconclusive, 1.25 over its parent, 1.54 over scratch: the closest prior to T+L against T. (3)
+      sec:kit-fairnlo (results.tex 14228): a fine-tune from a pretraining holding the target''s one-loop family out against
+      the V/B x exact Born baseline on one-loop e+e- -> t t~, D 100-1e4, one seed: beats it at threshold at every D (median
+      log10 ratio -1.23 to -2.11), loses in the Sudakov strata by 1.07-4.03 decades, level in the bulk up to D = 3162: the
+      closest prior to arm 2 against arms 3/4. (4) par:vob_now (D366): from scratch V/B beats V on e+e- -> t t~ on all three
+      seeds, median ratio 3.9. (5) This entry''s settle-first checks (findings 2026-11-30, 2026-12-01): finite part BLHA/CDR
+      bare c0, alpha_s/2pi stripped, e+e- -> u u~ V/B = C_F(pi^2-8) at every row; g g -> t t~ Coulomb coefficient 0.98-0.99
+      of (11/42) pi^2; the order vector tells tree from loop; QCD-only pools (FA-ccin2p3-779ffb09): u u~ -> d d~ pure-QCD
+      born V<0 on 39.2%, median V/B 0.75, std ln|V/B| 1.14; g g -> t t~ 0.9% V<0, median 20.07, std ln 0.63; u u~ -> Z Z std
+      ln|V/B| 0.57, no V<0. (6) No run fine-tunes to, or trains V/B on, these three QCD-only targets, and none pretrains on
+      T, T+L1-L3 (searched as above). (7) Batch: par:cbs_scan B_crit 4420 (2500-6690) for a catalog pretraining, step 0.663
+      s at 2048, 1.02 s at 16384, 1.89 s at 32768 (V100); D649 protocol: a small-data fine-tune searches the batch; critical_batch''s
+      Z+4g 1e4 under Muon: batch 128 beat 2048 by 1.44-3.95 (scratch) and 1.94-2.06 (fine-tuned). (8) R as in eq. 3: preproc_settle
+      arm A2 (launch.py ARM[''A2'']), run there on one-loop signed targets (t t~), made the default by Joaquin (D706, config/amplitudes.yaml
+      e12f6a4c2). Differences from the last reviewed GPU design (2026-11-30 14:46, FIXed for disk and preprocessing): MK''s
+      2026-12-01 text (pure-QCD targets incl. g g -> t t~, T+L3), R instead of ln|M|^2, the canonical setup (Muon, D685) instead
+      of hp73 AdamW, lr from sweep/lr_law.py, a second seed of T, no extensions.'
+    measure: '(A) Pretrainings: sweep/gen_transfer_pilot.py --canonical --ltu-pre writes sweep/sweep_config_ltu_pre_{T,TL1,TL2,TL3}.yaml
+      (recipes/ltu_mk_T.yaml, TL1, TL2, TL3 @6117449fe; MK''s compositions), each run once as a detached trial (sweep/trial_job.sh:
+      run_trial.py --detached --t-steps 64000 --hp training.lr=1.33e-3 --hp training.muon_weight_decay=0.0217 --hp training.cosanneal_eta_min=3e-9):
+      lr the pretraining law''s centre at 64000 steps (sweep/lr_law.py, Muon factor 1, D686/D687), muon_weight_decay the template''s
+      Muon search best, eta_min the geometric middle of its window (weakest knob, HPO rule 3); T twice (seed 42, hp-idx 0;
+      seed 43, hp-idx 1, D707), TL1-TL3 once (seed 42). (B) Per target p in {uubar_ddbar_qcdborn_nlo 25-1000, uubar_ZZ_nlo
+      192-1000, gg_ttbar_nlo 345.00000001725-1000} and D = 10^(k/2), k = 4..8 (nested prefixes of the 5e4 train pool, data.seed
+      42; val and test the fixed 5e3 splits): MK''s four networks, each a single-fidelity DyHPO search of 8 trials (waves
+      3,3,2) run by sweep/drive.py: (1) ltumk_scr_<p>_d<k>: from scratch on R of V (sign head); (2) ltumk_scrvb_<p>_d<k>:
+      from scratch on V/B (data.target_over_born=true, R keys off, Joaquin''s exception), the prediction times the exact Born
+      for the read; (3) ltumk_ftT_<p>_d<k>: fine-tuned from T seed 42''s best checkpoint; (4) ltumk_ftTL_<p>_d<k>: fine-tuned
+      from the target''s T+L (TL1 for u u~ -> d d~, TL2 for u u~ -> Z Z, TL3 for g g -> t t~). Space (template, HPO rule 3):
+      training.lr, training.muon_weight_decay [1e-3, 0.3], training.cosanneal_eta_min [1e-10, 1e-7], training.batchsize in
+      {B, B/4, B/16, B/64} >= 8, B = min(16384, D/2) (D649; D700''s exploration branch: no fine-tune or short training exists
+      in this regime). lr: fine-tunes the fine-tune law''s [c/3, 3c] (c 4.4e-3 to 5.8e-3 for k = 4..8, Muon factor 1.65, lr_scale
+      1 fixed, layer decay 0.9); scratch the scratch law at the smallest batch choice /3 to the law at the largest x3 (k=4:
+      8.3e-4..1.3e-2; k=8: 1.1e-3..5.1e-2), since the scratch law has a B_eff term and the batch is searched (lr_law refuses
+      it). (C) Seeds: each search''s best trial (lowest val_loss_no_reg) rerun at seed 43 and 44 on the same D events (scripts/job_rerun_trial.sh
+      <trial> - <n> seed=<s>), and ftT''s best HPs per (p, D) rerun from T seed 43 at seeds 42, 43, 44 (job_rerun_trial.sh
+      with the parent re-pointed): 45 runs. (D) Read: tools/eval_delta.py at each run''s best checkpoint on the 5000 test
+      events (job_rerun_trial.sh runs it; search bests by scripts/job_eval_delta.sh), then analysis/loop_transfer_uudd/transfer_read.py
+      (written while the runs train, committed before the read): median |ln(|V|_pred/|V|_true)| headline (arm 2: (V/B)_pred
+      x B), median |delta V/B| = |V_pred - V_true|/B beside it, wrong-sign fraction, MSE(ln|V|) beside, Delta histograms,
+      true against predicted sqrt(s) and cos theta distributions with ratio panels, median |ln| per sqrt(s) quartile (g g
+      -> t t~ also per beta decade near threshold), L(D) per arm with the 3-seed median and range, and the saving D_scratch(L)/D_arm(L)
+      from the log-log interpolated scratch curve. Parent reads: each pretraining''s per-process val_loss_no_reg curve; in
+      TL2 and TL3 the tree and one-loop u u~ -> d d~ side by side.'
+    check: 'Settled first (findings 2026-11-30, 2026-12-01; MK''s ''to settle first'' list): finite part (stored c0*B, BLHA/CDR,
+      alpha_s/2pi stripped, mu_R^2 = s; e+e- -> u u~ V/B = C_F(pi^2-8) = 2.4928058681 on every row; g g -> t t~ beta*c0 ->
+      0.98-0.99 of (11/42) pi^2); coupling orders pure QCD on all three targets and every one-loop pretraining pool (pure-QCD
+      born for u u~ -> d d~ and t t~; u u~ -> Z Z and e+e- -> u u~ EW born with QCD loop only); tree vs loop told by the order
+      vector (L_QCD 0 vs 1 on every particle); sign: V<0 on 39.2% (u u~ -> d d~), 0.9% (g g -> t t~), 0% (Z Z): the sign head
+      on every run (abslog at the 1% quantile + sign logit), under HETEROSC (experiment.py''s sign head rows mu, sign, sigma;
+      D287/D296); delta V/B quoted beside. The measure moves with pretraining on a one-loop target (relmeasure one-loop e+e-
+      -> d d~: fine-tune over scratch 2.6, 6 of 7 D beyond bands 1.27-2.38) and with what the parent holds, parent against
+      parent (star arms: 4.1, 2.2, 2.5 beyond band; 1.25, 0.73 within), so such contrasts reach 2-4x and can sit inside the
+      bands; with the target choice (V/B against V, median ratio 3.9 on e+e- -> t t~, par:vob_now). The targets carry structure
+      for loops to help with: std ln|V/B| 1.14 (u u~ -> d d~), 0.63 (g g -> t t~), 0.57 (Z Z) against 1.8e-12 on e+e- -> d
+      d~. Data: every pool of ltu_mk_T/TL1/TL2/TL3 and the three target probes prebuilt on CC and lxplus (check_site_data
+      --list, 2026-12-01; Born sidecars on every one-loop pool, train included; diagram sidecars of the 5 new processes on
+      both). Configs are built fresh from config/ defaults (no base run, so nothing inherited): they differ from config/ defaults
+      by the generator''s FIXED (the ladder''s inputs: phase_space_on_pool, preprocess_per_dataset, signedlog_quantile 0.01,
+      coupling_scalars, internal_mass_scalars, offshell_per_event, internal_mass_pdgs [23,6,25,24], target_propagators false
+      (--bw-off), use_diagrams false, 8 heads 8 blocks, sign_head true, loss_aggregation mean, validate_frac 0.01, es_load_best_model,
+      eval_subsample 10000, plot true) and CANON (MuonAdamW, HETEROSC, warm-up 0.10, L2 1e-8, EMA off, layer decay 0.9, the
+      six R keys, which equal config/amplitudes.yaml''s since e12f6a4c2); arm 2 adds target_over_born and the R keys off;
+      fine-tunes add pretrained_path, target_stats own, offshell_stats parent (auto), lr_scale 1; cells add train_subsample
+      D. Smoke (D395; new: the canonical generator, R with the sign head on a signed one-loop target, V/B with R off, Muon
+      fine-tune from a new parent, detached pretraining trial): one CC job chain, each ~50 steps on one GPU: (S1) sweep/trial_job.sh
+      on ltu_pre_TL3 (holds every loop process incl. the signed u u~ -> d d~) --t-steps 50 --hp-idx 99, hp as (A), into runs/ltu_pre_TL3/trial_0099
+      (deleted after the smoke as our debris); (S2) scripts/job_config_smoke.sh on ltumk_scr_uubar_ddbar_qcdborn_nlo_d4, ltumk_scrvb_uubar_ddbar_qcdborn_nlo_d4
+      and (after S1) a ltumk_ftTL_gg_ttbar_nlo_d4 config written by the generator from S1 checkpoint from S1''s checkpoint,
+      50 steps each; (S3) scripts/job_eval_delta.sh on the three S2 run dirs. Pass: every stage exits 0 through the sigma
+      stage, plots and eval_delta; the run log shows ''offshell_per_event: built propagator masks for N/P'' with N = P; preds_test.npz
+      raw truth equals the pool''s stored V on every row (rel 1e-6) for the R and V/B runs, so the reader multiplies (V/B)_pred
+      by the Born only where the raw prediction is V/B; s/step read from S1 (pretraining at batch 16384) and S2 (cells) sets
+      the batch''s wall targets.'
+    fixed: 'Model muP LLoCa, 8 heads, 8 blocks, no diagrams; inputs as the ladder; target R as in eq. 3 (D706) except arm
+      2 (V/B); MuonAdamW, cosine, warm-up 0.10, L2 1e-8, EMA off, layer decay 0.9 (D685/D687); HETEROSC with the sign head,
+      checkpoint at lowest val_loss_no_reg, every number read from the final model after the sigma fit (D276); all four pretrainings
+      64000 steps (MK: ''all with the same number of steps''; the ladder''s budget), batch 16384, the same lr/muon_wd/eta_min,
+      data.seed 42. Pretraining batch on the steps-wall frontier (D698/D699): with S = S_min(1 + B_crit/B) and the scan''s
+      V100 step times, wall to a given loss goes as (1 + B_crit/B) t(B): at B_crit 4420 (loss -2.08) 2.10 (2048), 1.30 (16384),
+      2.15 (32768); at 6690 (-2.30) 2.83, 1.44, 2.28; 8192 at an interpolated ~0.8 s/step (estimate, not in the scan''s text)
+      gives 1.23 and 1.45: 16384 sits on the frontier, level with 8192 within that estimate, and at the fixed 64000 steps
+      it reaches the lower loss (1.21x the progress of 8192 for ~1.27x the wall, estimate): 16384. Cell horizons T_CELL 2816,
+      4576, 8000, 8000, 8000 for k = 4..8 (sec:ladder rule). Test sets the 5000 fixed test events of each pool, sqrt(s) uniform,
+      RAMBO, never shaped. Time: pretraining 64000 x 0.45 s/step (V100, the ladder''s measured rate, SEC_PER_STEP) = 8.0 h
+      + 250 sigma steps, target 9 h, limit 14 h; Muon''s per-step cost is read from the smoke and the target updated if it
+      moves; cells per 5-D row per run 0.69 GPU-h (analysis/transfer/finetune_hp.json medians 0.05/0.08/0.13/0.15/0.28 h at
+      k = 4..8) x 1.06 (sigma stage) = 0.73. GPU-h: smoke 1; pretrainings 5 x 8.1 = 40.5; cells 3 targets x 4 arms x (8 trials
+      + 2 seeds) x 0.73 = 87.6; T-seed-43 fine-tunes 3 x 3 x 0.73 = 6.6; total ~136 against the ~122 (D702) + ~19 (D707) approved;
+      if the smoke''s rates put it above 160 the overage goes to Joaquin before the batch. Disk: CC /sps/lpnhe 42 GB free
+      (df 2026-12-01 today); a run dir 45 MB at most (runs/tp3_ladder_r6/trial_0073, du), an 8-trial search after pruning
+      13 MB (runs/tp3_finfte_ee_dd_nlo_d8_het); every run unpruned (~655 x 45 MB = 29 GB) fits CC''s 42 GB less the gate''s
+      5 GB margin; each search''s non-best models pruned once it ends (scripts/prune_site.sh, D19), so the peak stays well
+      under. Caches: in-memory path (data.memmap false; target_over_born needs it); every run of a target reads the one prebuilt
+      train pool in the site''s amp_data_cache. Layout (site pick FA, 2026-12-01): CC up with 19 GPUs that fit; Jean Zay down
+      (connection backoff) and its pools not staged; lxplus AVOID (catalog_v4 pools not prebuilt, not this study''s): the
+      pretrainings and the smoke on CC; the searches by drive.py --sites ccin2p3 lxplus --allow-jeanzay where site pick places
+      each trial (lxplus holds every pool; Jean Zay only after its pools are site-copied, a setup gap fixed when it answers).'
+    control: 'Per target: the reference is arm 1 (scratch on R), the baseline to beat arm 2 (scratch V/B x exact Born), on
+      the same D events, horizons, search space and 8-trial search. The matched control of the loop transfer is arm 3 (fine-tuned
+      from T), identical to arm 4 but for the parent; T is identical to each T+L but for the added one-loop pools (same config,
+      HPs, steps, seed, code). The parent-seed control: arm 3 rerun from T seed 43 at arm 3''s best HPs.'
+    seeds: 'Fine-tunes and scratch: 3 per cell (42 in the search, 43 and 44 at its best HPs), same D events. Pretraining T
+      at seeds 42 and 43 (D707), T+L1-L3 at 42; the parent-seed spread measured as arm 3 from T-43 against arm 3 from T-42
+      at the same HPs and fine-tune seeds 42-44, per target and D.'
+    outcome: 'Per comparison, target and D: beyond spread when the ratio of the two arms'' 3-seed medians of median |ln| exceeds
+      the band = max(the larger arm''s own 3-seed max/min, relmeasure''s search-to-search spread at that D, 1.04-2.38); for
+      T+L against T (different parents) the band is multiplied by the measured parent-seed factor (the 3-seed-median ratio
+      of arm 3 from T-43 over arm 3 from T-42 at that target and D, inverted when below 1). YES for a comparison when beyond
+      spread in its favour at 2 or more of the 5 D, with the saving factor at each D; NO when at none; between listed per
+      D. Main (MK): arm 4 beats arm 3 on u u~ -> d d~: some loop information transfers; if not, the network uses Born-like
+      structure (his follow-up: more specific loop pretraining). Arms 3/4 against arm 2: whether pretraining beats the V/B
+      baseline. u u~ -> Z Z and g g -> t t~ read the same way. A parent whose curve blows up is listed apart with where; a
+      cell whose best trial sits at its lr window''s edge (top or bottom 10% in log) is re-searched beyond it before reading;
+      median |delta V/B| beside every cell, never replacing the headline.'
+    sources: 'targets, pretrainings, the four networks, delta V/B <- MK''s text (D657, D702, D703); second T seed <- D707;
+      R <- D706; three seeds, HPs around working points <- D633; batch searched <- D649 and D700; pretraining batch 16384
+      on the frontier <- D698/D699 with the measured B_crit 4420 (2500-6690) and the measured V100 step times 0.663, 1.02,
+      1.89 s of par:cbs_scan; Muon, cosine, warm-up, L2, EMA, layer decay <- D685/D687; lr windows <- sweep/lr_law.py (D686/D687);
+      8-trial searches in waves 3,3,2 <- D25; T_CELL horizons <- Joaquin''s horizon rule of 2026-09-30 ("once we figure it
+      out for one I don''t expect that to change much for the other targets"); band <- the measured search-to-search spread
+      1.04-2.38 per D in relmeasure_cells.json and the arms'' own measured seed spread; parent-seed factor <- measured here
+      (arm 3 from T-43); 2 of 5 D <- the measured relmeasure outcome where one of 7 D sat within its band (one D can be a
+      single outlier cell); edge 10% in log <- the measured scrh case (sec:ladder: 31 of 84 cells had their best in the window''s
+      top 15%); 160 GPU-h <- the cost Joaquin approved, ~122 (D702) + ~19 (D707), plus 15% estimate slack; smoke <- D395;
+      HETEROSC <- D52/D71, final model after the sigma fit D276; 5 GB disk margin <- the submit gate''s measured-free-disk
+      refusal (D19 disk rule)'
   step_waits:
     '4': the repo-reviewer pass of the repo backlog (blocks the generator's --canonical edit the design cites)
     '3': step 4's design and its design-reviewer PASS
