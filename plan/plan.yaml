@@ -72884,6 +72884,13 @@ entries:
       d4_dsx_ucxa_g 1.54, d4_db_dba_g 1.51 (d4_dxcx_guxsx_g 0.66): ''two +g probes with four coloured final particles (3.8,
       1.9)'' no longer holds. Old text of par ''Design (ii) on the data'' stands; the update goes to Joaquin as a question
       with figs/factorised_2to4.'
+  - at: '2026-12-01T04:58:40+00:00'
+    text: '2026-12-01: step 5 design passed (design-reviewer, second review; note: the plain catalog_v4 pool is justified
+      by the held-out recipes H2/H2p5, which define that sampling with no default share, not by D178). Code 459e9ec05 (neighbour_pools
+      legs_v4, copy_collect legs_v4_probes / chunks / at_entry, job stages legs_v4pools / legs_v4e / legs_v4smoke, legs_test
+      catalog_v4 sets). Smoke legs_v4smoke FA-ccin2p3-2522db28 at d5f67e06ff (probes v4_ddx_bbxgg +g, v4_dg_uwmzz +Z, v4_bbx_aagg
+      b beams; 200 events; limit 1.5 h, target 0.4 h); CC 41 GB free. On its end: SMOKE_TIME, fetch, legs_test on it, then
+      K, plan target and the batch (6 pools + 36 read jobs + collect).'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
