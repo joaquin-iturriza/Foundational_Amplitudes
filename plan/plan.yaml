@@ -67421,6 +67421,9 @@ entries:
       (checked identical, reproduced by read.py), committed dcde88a81. Redrawn: verdict_legs_zng, verdict_kit_finetuned_uugg,
       effect_finetune (b25b31f48; captions scratchpad capb_*.txt, check_caption OK); every other verdict/effect png identical.
       Repo review of bfea9242c and 71417f49e launched.'
+  - at: '2026-12-01T01:46:05+00:00'
+    text: '2026-12-01 ~02:55 Repo review (reviewer a8b73505d7c213e06): bfea9242c PASS, 71417f49e PASS; backlog watermark not
+      advanced (other entries'' commits pending).'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
