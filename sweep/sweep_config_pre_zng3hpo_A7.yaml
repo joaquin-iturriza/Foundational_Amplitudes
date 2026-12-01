@@ -44,6 +44,13 @@ fixed_params:
   training.validate_every_n_steps: 1000
   training.es_patience: 20000
   training.batchsize: 1024
+  # the target keys the base config (dumped before e12f6a4c2) and trials 0-5 ran with; config/amplitudes.yaml's R default must not reach later trials
+  data.target_physics_factor: 'true'
+  data.target_physics_orders: 'true'
+  data.target_physics_antenna: 'false'
+  data.target_physics_dim_ref: shat
+  data.target_physics_dim_only: 'true'
+  data.target_physics_iden: 'false'
 range_extension:
   enabled: false
 search_space:
