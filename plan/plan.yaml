@@ -69495,6 +69495,27 @@ entries:
       top 15%); 160 GPU-h <- the cost Joaquin approved, ~122 (D702) + ~19 (D707), plus 15% estimate slack; smoke <- D395;
       HETEROSC <- D52/D71, final model after the sigma fit D276; 5 GB disk margin <- the submit gate''s measured-free-disk
       refusal (D19 disk rule)'
+    fix_at: '2026-12-01T18:12:05+00:00'
+    fix: '(1) Disk (batch fits the disk): the searches go out by drive.py --sites ccin2p3 lxplus, but only CC''s free disk
+      is read (42 GB, df 2026-12-01, confirmed). lxplus was ~10 GB free in the last FIX (EOS user quota 989.9 of 1.00 TB,
+      shared with preproc_settle) and no lxplus number is in this design (the quota could not be read in this review either).
+      Fix: either run the searches on CC only (29 GB unpruned peak against 42 - 5 GB; state the CC-only finish time), or read
+      lxplus''s EOS quota now and show the runs placed there x 45 MB plus their caches fit it. (2) Time and cost (time per
+      unit from the same setup): the pretraining target of 8 h uses 0.45 s/step (SEC_PER_STEP, the AdamW ladder at batch 16384),
+      but the design''s own batch argument cites the Muon scan''s 1.02 s/step at 16384 on a V100 (results.tex par:cbs_scan).
+      At 1.02 s/step, 64000 steps take 18.1 h, past the 14 h limit, and the five pretrainings cost about 92 GPU-h, so the
+      total is about 188 GPU-h, not 136. State both rates and both totals now. Set the pretraining --time from S1''s steady-state
+      s/step (after warm-up, not the first 50 steps'' mean). Say up front that the 1.02 case goes to Joaquin before the batch,
+      since it is above the ~141 GPU-h he approved (D702 + D707). (3) Source (thresholds and settings cite their source):
+      the V/B arm''s ''R keys off'' is cited as ''Joaquin''s exception'', and no such words exist (D706 has no exception).
+      Cite MK''s network 2 (''from scratch on V/B, multiplied by the exact Born afterwards'') under D702/D703, and resolve_target_keys
+      (4b5e903d1) defaulting R off under target_over_born. (4) Ordering (nothing waits that does not need it): the smoke is
+      ''one CC job chain'', but the scratch-on-R and scratch-on-V/B 50-step smokes and their eval_delta read nothing from
+      S1. Send them beside S1; only the fine-tune-from-TL3 smoke and its eval wait on S1''s checkpoint. Everything else checked
+      and holds: matched controls (arm 3 against arm 4 differ only in parent; T against each T+L only in the added one-loop
+      pools); measure response (relmeasure fine-tune gains 1.47-4.84 against bands; search spread 1.04-2.38 per D read in
+      analysis/transfer/relmeasure_cells.json); three seeds per D633; HETEROSC with the sign head implemented (experiment.py
+      2422-2430); R keys in the configs; 8 trials 3/3/2 with the template space plus the batch (D649/D700).'
   step_waits:
     '4': the design reviewer's verdict on the design recorded 2026-12-01 (and the repo-reviewer re-check of the --canonical
       generator, uncommitted until it passes)
