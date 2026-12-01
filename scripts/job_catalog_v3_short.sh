@@ -837,6 +837,10 @@ fi
 # PROBE_CKPT=true (and LONG_CKPT=true for the long cells) gradient-checkpoints the transformer blocks
 # (model.net.checkpoint_blocks: one extra forward per step, the activations not kept), for widths 16/32 on a V100.
 # PROBE_MEMMAP=true loads on the memmap path (data_mmap.py; the cache under $SCRATCH/amp_mmap_cache, built on a miss).
+# The diagram encoder is off for every arm trained from scratch (D709, Joaquin 2026-12-01: "We shouldn't use the diagram
+# encoder anyway for this, ... it should be disabled by default"); SRC (hp58) turns it on, so it is turned off here. An
+# arm warm-started from an encoder-trained parent (WS_PARENT, the grown-width GPT) keeps its parent's architecture.
+ENC=(++model.use_diagrams=false); { [ -n "$WS_PARENT" ] || [ -n "${GPT:-}" ]; } && ENC=()
 # mode prebuild (CPU, through scripts/job_catalog_v3_short_prebuild.sh): builds the memmap cache (data_mmap.py) of an
 # arm that loads on the memmap path (LONG_MEMMAP=true, SHORT_MEMMAP) with the arm's own overrides, so its key is the
 # GPU run's, and the momentum scale of the arm's seed; exits before the model (a GPU run without its cache refuses)
@@ -845,7 +849,7 @@ if [ "$MODE" = prebuild ]; then
     OUT="${SCRATCH:?SCRATCH unset}/zz_prebuild_${ARM}_${SLURM_JOB_ID:-$$}"
     PYTHONPATH=. python run.py --config-path "$PROJECT_DIR/$SRC" --config-name config run_dir="$OUT" run_name=null \
         warm_start_idx=null base_dir="$PROJECT_DIR" training.is_dyhpo_run=false training.increment_steps=null \
-        training.result_path="$OUT/result.json" plot=true "${COMMON[@]}" "${NORM[@]}" "${EXTRA[@]}" \
+        training.result_path="$OUT/result.json" plot=true "${COMMON[@]}" "${ENC[@]}" "${NORM[@]}" "${EXTRA[@]}" \
         ++data.memmap_prebuild=true training.num_workers=0
     RC=$?; rm -rf "$OUT"
     echo "RUN_SUMMARY catalog_short prebuild $ARM rc=$RC"; exit "$RC"
@@ -858,7 +862,7 @@ if [ "$MODE" = probe ]; then
     TIMEV=(); [ -x /usr/bin/time ] && TIMEV=(/usr/bin/time -v)
     LLOCA_PROFILE_STEP=1 "${TIMEV[@]}" python run.py --config-path "$PROJECT_DIR/$SRC" --config-name config run_dir="$OUT" \
         run_name=null warm_start_idx=null base_dir="$PROJECT_DIR" training.is_dyhpo_run=false training.increment_steps=null \
-        training.result_path="$OUT/result.json" plot=true "${COMMON[@]}" "${NORM[@]}" \
+        training.result_path="$OUT/result.json" plot=true "${COMMON[@]}" "${ENC[@]}" "${NORM[@]}" \
         training.iterations=200 training.validate_frac=0.5 evaluate=false data.processes_file="$TRAIN" \
         ++data.memmap=${PROBE_MEMMAP:-false} ++data.train_subsample=null ++data.eval_subsample=200 evaluation.train_subsample=2000 \
         ++training.heterosc_sigma_stage_steps=0 model.net.num_heads="$H" model.net.checkpoint_blocks=${PROBE_CKPT:-false} 2>&1 | tee "$OUT.log"
@@ -875,7 +879,7 @@ if [ "$MODE" != eval ]; then
         test -e "$OUT" && mv "$OUT" "$OUT.partial_$SLURM_JOB_ID"
         python run.py --config-path "$PROJECT_DIR/$SRC" --config-name config run_dir="$OUT" run_name=null warm_start_idx=null \
             base_dir="$PROJECT_DIR" training.is_dyhpo_run=false training.increment_steps=null \
-            training.result_path="$OUT/result.json" plot=true "${COMMON[@]}" "${NORM[@]}" "${EXTRA[@]}" || exit 1
+            training.result_path="$OUT/result.json" plot=true "${COMMON[@]}" "${ENC[@]}" "${NORM[@]}" "${EXTRA[@]}" || exit 1
     fi
 fi
 if [ -n "$TRAIN_ONLY" ]; then

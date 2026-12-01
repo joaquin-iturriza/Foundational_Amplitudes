@@ -52,7 +52,17 @@ run() {   # name, config dir, overrides...
 }
 C=runs/dancat_het_pre/trial_0058
 R=runs/tp3_jaff_r9/trial_0073
-if [ "${1:-${STEP_PROFILE_SET:-}}" = catalog_case ]; then
+SET="${1:-${STEP_PROFILE_SET:-}}"
+if [ "$SET" = catalog_case_nodiag_dan ]; then
+    # catalog_case after D709 (the diagram encoder off): Daniel's catalogue as trial_0058 ran (the profile's cat run,
+    # whose step it reproduced: 0.474 s at 16384 with the encoder, 0.412 without) without the encoder at the batch
+    # scan's five batches, 300 steps each
+    #   site submit auto FA scripts/job_step_profile.sh --env STEP_PROFILE_SET=catalog_case_nodiag_dan --hdr=--mem=40G --hdr=--time=03:00:00
+    COMMON=("${COMMON[@]/training.iterations=500/training.iterations=300}")
+    for b in 2048 4096 8192 16384 32768; do run "dc_nodiag_b$b" "$C" model.use_diagrams=false training.batchsize=$b; done
+    exit 0
+fi
+if [ "$SET" = catalog_case ] || [ "$SET" = catalog_case_nodiag_v4 ]; then
     # catalog_case step 5: where the catalog_v4 step cost that does not shrink with the batch goes (the batch scan's
     # V100 1000-step times with 12 validations: 655/710/1000/1880 s at batch 2048/4096/16384/32768). 300 steps each.
     # The production cells of the comparison (v4_het_default25 with the design's changed keys) in memory on 10000
@@ -67,6 +77,12 @@ if [ "${1:-${STEP_PROFILE_SET:-}}" = catalog_case ]; then
           training.cosanneal_warmup_frac=0.10 ema=false training.regularization_lambda=1e-8 training.lr=3.9e-3)
     V4=(data.processes_file="$PROJECT_DIR/recipes/catalog_v4_train.yaml" "${CELL[@]}" training.batchsize=4096)
     COMMON=("${COMMON[@]/training.iterations=500/training.iterations=300}")
+    if [ "$SET" = catalog_case_nodiag_v4 ]; then
+        # catalog_case after D709: step 4's catalog_v4 cell without the diagram encoder at the batch scan's five batches
+        #   site submit auto FA scripts/job_step_profile.sh --env STEP_PROFILE_SET=catalog_case_nodiag_v4 --hdr=--mem=40G --hdr=--time=03:00:00
+        for b in 2048 4096 8192 16384 32768; do run "v4_nodiag_b$b" "$B" "${V4[@]}" model.use_diagrams=false training.batchsize=$b; done
+        exit 0
+    fi
     LLOCA_TORCH_PROFILE=200,10 run v4_b4096  "$B" "${V4[@]}"
     LLOCA_TORCH_PROFILE=200,10 run v4_b16384 "$B" "${V4[@]}" training.batchsize=16384
     run v4_b4096_pid    "$B" "${V4[@]}" data.use_PIDs=true
