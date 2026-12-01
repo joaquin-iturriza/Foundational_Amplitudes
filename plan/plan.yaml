@@ -69567,6 +69567,13 @@ entries:
       padded to N_max 10; fused attention where edge_feature_mode allows), equivalence test on CPU (outputs and gradients
       to float tolerance), then a re-profile of v4_b4096/v4_b16384 in one short job; a cap on diagrams per process (max_diagrams)
       changes the model and is Joaquin''s call, only asked'
+    6: 'Step 4 under D708 (match compute): both catalogues at batch 16384, each pretraining the same V100 time as 10 of Daniel''s
+      epochs (82520 steps x his measured step on step 4''s setup; planning 0.474 s -> 10.9 h; ours ~42.6k steps at 0.922 s,
+      ~6.35 epochs of 109.9M, on the existing pools); Daniel''s train pools must be prebuilt on CC first (not in its pool
+      cache; ~28 GB of 42 free) or his memmap cache''s derived inputs built; lr search 4 trials per cell at a quarter of the
+      horizon; fine-tune grid 4 targets x 3 D_train (Joaquin''s ''7. yes''), batch 128 for tree targets at 1e3/1e4, searched
+      at 1e2 and for gg->ZH; revise design, review, smoke, submit at site pick''s width under his go (~285 GPU-h; preliminary
+      ~234)'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -70964,6 +70971,11 @@ entries:
       - 'faster and equivalent: every later run picks it up, step 4 re-priced (more steps for ours at the same GPU time)'
       - 'no exact gain: the encoder cost stands as part of our model''s price under D708; the cap question goes to Joaquin
         with its cost'
+    6:
+      feeds: the catalogue comparison (D629)
+      if:
+      - 'design passes and cost <= ~285 GPU-h: submit'
+      - 'cost above ~285 by more than the profile explains: ask Joaquin first'
   step_waits:
     '4': step 5 profile job; Joaquin's go on the GPU ask
   handoff:
