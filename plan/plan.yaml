@@ -71148,8 +71148,8 @@ entries:
     state: working
     since: '2026-12-01T20:41:03+00:00'
     state_at: '2026-12-01T21:02:07.629000+00:00'
-    context: 145208
-    context_at: '2026-12-01T21:02:40+00:00'
+    context: 188258
+    context_at: '2026-12-01T21:55:54+00:00'
   findings:
   - at: '2026-11-28T19:48:18+00:00'
     text: 'Step 1 collection (CPU, no new run). What exists on both sides: (a) catalog_v4 trial 1262 (68224 steps, width 8)
