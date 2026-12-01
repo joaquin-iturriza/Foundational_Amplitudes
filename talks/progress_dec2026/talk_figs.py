@@ -101,7 +101,9 @@ def copy_kin_tth(b="h"):
     rr = ps.true_pred_hist(ax, [{"label": "predicted, trained with\n" r"$u\bar u\to t\bar t%s$, not $gg\to t\bar t%s$" % (X, X), "edges": e,
                                  "pred": np.histogram(x, e, weights=w)[0], "truth": np.histogram(x, e)[0].astype(float),
                                  "style": {"color": FT}}], xlabel=r"$\sqrt{\hat s}-\sum m_f$ [GeV]")
-    ax.set_ylabel("events, weight\n" r"$|\mathcal{M}|^2/|\mathcal{M}|^2_{\rm true}$")
+    ax.set_ylabel("events; predicted: weighted\nby predicted over true $|\mathcal{M}|^2$")
+    if rr.get_ylim()[1] > 3:   # 0 and 1 crowd on a tall ratio range
+        rr.set_yticks([1, int(rr.get_ylim()[1] * 0.8)])
     hn = np.histogram(x, e, weights=wn)[0]
     ax.stairs(hn, e, color=ps.C.grey, ls="--", label=r"true $|\mathcal{M}|^2$ of $u\bar u\to t\bar t%s$" "\nat the same momenta" % X)
     ax.set_ylim(bottom=min(0.5, hn[hn > 0].min() / 2))   # every filled bin of the second truth on the frame
@@ -200,13 +202,13 @@ def suprio_families(sp):
     llm = {n: float(np.median(np.abs(v))) for n, v in suprio.llm("medabs").items()}   # median over his 3 seeds
     ours = {t: {n: q["median_abs_delta"] for n, q in load("llm_compare", "data", "split", f"{t}_heldout.json")["processes"].items()}
             for t in ("c_best", "c_level_retrain")}
-    arms = [("Suprio's language model, particle IDs", llm, "k", "*"),
+    arms = [("Suprio's language model (LLM), particle IDs", llm, "k", "*"),
             ("our Lorentz-equivariant network", ours["c_best"], ps.C.blue, "o"),
-            ("same, each process's mean\n" r"$\log|\mathcal{M}|^2$ predicted from its diagrams", ours["c_level_retrain"], ps.C.vermillion, "D")]
+            ("our network, plus each process's\nmean " r"$\log|\mathcal{M}|^2$ from its diagrams", ours["c_level_retrain"], ps.C.vermillion, "D")]
     fig, ax = ps.figure()
     for i, (g, _) in enumerate(GROUPS[sp]):
         for _, d, col, mk in arms:
-            ax.plot([np.median([d[n] for n in procs_of[g]])], [i], mk, color=col)
+            ax.plot([np.median([d[n] for n in procs_of[g]])], [i], mk, color=col, zorder=4 if col == "k" else 3)
     rows(ax, [ROWS.get(short, short) for _, short in GROUPS[sp]], 3.0)
     ax.set_xscale("log"); ax.set_xlabel(YLAB)
     for lab, _, col, mk in arms:
@@ -270,10 +272,10 @@ def pre_kit(which, only=None):
 
 def pre_legs_zeroshot():
     lz = "legs, zero-shot"
-    pre_dots([(r"catalogue, untrained $2\to4$", pre_read(lz, "H2 zero-shot")),
-              (r"catalogue, untrained $2\to5$", pre_read(lz, "H2p5 zero-shot")),
+    pre_dots([(r"catalogue, $2\to4$ not trained", pre_read(lz, "H2 zero-shot")),
+              (r"catalogue, $2\to5$ not trained", pre_read(lz, "H2p5 zero-shot")),
               (r"$Z+4g$ from $Z+1,2,3\,g$", pre_read(lz, "Z+4g zero-shot from n<=3 raw")),
-              (r"same, $\log|\mathcal{M}|^2$ refit linearly", pre_read(lz, "affine-mapped"))], "pre_legs_zeroshot")
+              ("same, predicted " r"$\log|\mathcal{M}|^2$" "\nlinearly fitted to true", pre_read(lz, "affine-mapped"))], "pre_legs_zeroshot")
 
 
 def pre_legs():
