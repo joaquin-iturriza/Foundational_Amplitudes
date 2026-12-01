@@ -55626,6 +55626,16 @@ entries:
       0. no: a point''s winner or setting wrong on reading sweeps.tsv: fix before stage 2.'
     sources: Joaquin 2026-12-01 words above; each iteration budget is a separate setting as the brief ('*_ITERATIONS_* scans
       are separate settings'); best-eval selection as FA sweep/prune.py
+    passed_at: '2026-12-01T02:14:57+00:00'
+    reviewer: 'Second pass at amplitude_dsi 1eb3916. Read the diff: each run''s (batchsize, iterations, subsample) comes from
+      its own config.yaml, and a sweep point is (sweep, setting) with its own winner across trial dirs. A loser dir''s files
+      at a point are only the model files under its runs at that setting, so its runs at other settings stay. Delete asserts
+      unchanged. Points with no config are skipped. First-pass clean sweeps relist with the same winners, and files already
+      deleted are skipped by the exists check. tests/test_sweep_prune.py passes locally (1 passed, 0.54 s): the bs16 point
+      picks b_1e-2 (0.1 over 0.5) and deletes only b_1e-3/r1; the bs32 rerun is a single-trial point and is kept. Waiting
+      for the first pass''s stage 2 keeps the listed totals from counting its 0.78 GB twice. Aspect ratio stays unmatched,
+      per Joaquin''s words. No arms or seeds: a deletion. Searched D679, D680 and the earlier sweep_prune design records;
+      prior is the first pass (259 sweeps, 152 files, 0.78 GB).'
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
