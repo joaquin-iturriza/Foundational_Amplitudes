@@ -54721,6 +54721,12 @@ entries:
     answers_after: '2026-12-01T10:17:05+00:00'
     covers:
     - cc_disk
+  - said_at: '2026-12-01T20:03:30.427000+00:00'
+    text: 3. Yes
+    decision: D720
+    answers_after: '2026-12-01T10:17:05+00:00'
+    covers:
+    - cc_disk
   decisions:
   - D542
   - D556
@@ -54729,6 +54735,7 @@ entries:
   - D682
   - D718
   - D719
+  - D720
   next:
     7: 'runs_from_lxplus (17.3 GiB apparent on 2026-11-26, the only copy of lxplus sweeps'' trial dirs): once lxplus EOS has
       room for it (EOS ~24 GB logical free on 2026-11-26, too tight), copy it back with site copy FA ccin2p3 lxplus, verify
@@ -54922,6 +54929,8 @@ entries:
     blocks: deleting amplitude_DSI's stored predictions
     blocks_steps:
     - 11
+    answered_at: '2026-12-01T12:26:27.869000+00:00'
+    decision: D720
   - ask: 'Scope: should the 20.6 GiB of stored predictions on CC that open entries name but no committed code reads also be
       deleted under D678 (CC would go from ~47 to ~67 GB free)?'
     at: '2026-12-01T10:14:26+00:00'
