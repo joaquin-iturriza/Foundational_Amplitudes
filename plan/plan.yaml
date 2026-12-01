@@ -57281,8 +57281,8 @@ entries:
     state: stopped
     since: '2026-12-01T00:54:32+00:00'
     state_at: '2026-12-01T01:04:15+00:00'
-    context: 155256
-    context_at: '2026-12-01T01:01:17+00:00'
+    context: 171248
+    context_at: '2026-12-01T01:08:39+00:00'
   findings:
   - at: '2026-11-28T19:28:36+00:00'
     text: '2026-11-28 map of the 2026-11-27 notes (backups/meeting_2026-11-27/joaquin_meeting_notes.txt), every sentence placed.
@@ -58811,7 +58811,7 @@ entries:
     the new Sudakov and 1/beta terms); dipoles combined with the better of the other two; and the ''dumbest target'' proposals
     of D626 (every factor known from physics removed: couplings, symmetry and colour factors, propagator poles / Breit-Wigner,
     flux, thresholds, Born for loops), each either general (never hurts) or compartmentalised (switchable per structure).'
-  status: held
+  status: running
   quotes:
   - said_at: '2026-11-28T19:09:37.356000+00:00'
     text: But this has to be settled for once, so we stop poking at this.
@@ -67578,7 +67578,6 @@ entries:
     units: null
     start: '2026-12-01T00:37:28+00:00'
     at: '2026-12-01T00:37:28+00:00'
-  hold_decision: D675
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
