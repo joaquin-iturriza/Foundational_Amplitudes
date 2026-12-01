@@ -20,11 +20,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data", "frontier_curves.json")
 SWEEPS = ["cov_v4_long_hpo8_cc_17056", "cov_v4_long_hpo8_cc_68224", "cbs_b2048", "cbs_b4096", "cbs_b8192",
           "cbs_b16384", "cbs_b32768"]
-# V100 s/step of the training step alone (validation excluded): 4096 and 16384 measured by the step profile
-# (FA-ccin2p3-3f940f83, LLOCA_PROFILE_STEP total, step 4's catalog_v4 cell: 0.618 / 0.922 s); the other batches are
-# the scan's rates (validation every 85 steps included, par:cbs_scan) less the validation share those two measured
-# (scan - profile = 0.102 s at 4096, 0.098 s at 16384; 0.10 s taken), an estimate
-STEP_S = {2048: 0.663 - 0.10, 4096: 0.618, 8192: 0.82 - 0.10, 16384: 0.922, 32768: 1.89 - 0.10}
+# V100 s/step of the training step alone, diagram encoder off (D709): step 4's catalog_v4 cell, model.use_diagrams=false,
+# measured by FA-ccin2p3-583ef2e9 (job_step_profile.sh catalog_case_nodiag_v4, LLOCA_PROFILE_STEP total, V100-PCIE:
+# 91.9 / 146.3 / 253.0 / 469.5 / 901.8 ms at 2048..32768), scaled by the same-job anchor 134.5 / 146.3 (step 5's
+# no-encoder reading at 4096, FA-ccin2p3-3f940f83)
+_ANCHOR = 134.5 / 146.3
+STEP_S = {B: ms * _ANCHOR / 1000 for B, ms in {2048: 91.9, 4096: 146.3, 8192: 253.0, 16384: 469.5, 32768: 901.8}.items()}
 BCRIT = [(-1.66, 2500.0), (-2.08, 4420.0), (-2.30, 6690.0)]   # par:cbs_scan claims t166/t208/t230.B_crit
 N_TRAIN = 109_959_600                                          # catalog_v4 training events (preproc_settle smokes)
 
