@@ -70494,6 +70494,106 @@ entries:
       encoder''s bsm_labels, and alphas_input (Daniel''s trial_1860 had it on; say off or on). Say which of them behave differently
       under use_PIDs true. Also say that the D395 smoke, one per catalogue, runs the sigma stage, the zero-shot read and one
       fine-tune, since the drive.py path for these cells and their fine-tunes has not run end to end. Nothing else changes.'
+  - at: '2026-12-01T15:58:13+00:00'
+    question: 'Step 2 on D692-D697 and the canonical catalog batch 4096 (par:cbs_scan B_crit, fa-canonical-setup @f55f97c9a):
+      for the extrapolations a foundation model is for, does pretraining on catalog_v4 beat pretraining on Daniel''s published
+      catalogue (D646: recipes/catalog_daniel_train.yaml whole, massive b; every external-b process out of every read), and
+      do quantum-number inputs beat one-hot pIDs inside each catalogue (D695: 4 cells), each 10 epochs of its own catalogue
+      (D694), lr centred at 3x the AdamW pretraining law with a small lr search (D696), zero shot and after fine-tuning (D629,
+      D613)?'
+    prior: 'Step 3 (FA-ccin2p3-561a1ca4, dan_on_v4.py @74fb2ab8b): Daniel''s trial_1860 vs our trial 1262 zero shot, ours
+      lower on the 10 tree axes by 2-58x, one loop level; unmatched steps, batch, HPs, target; seen-by-both calibration 6-60x
+      (pool convention). existing_cross.py @9beadd3ce on Daniel''s 139 held-out (seen by ours only 0.54 vs 0.13). pID vs quantum
+      numbers on catalog_v4 (docs/results.tex ''Particle encoding'', fig:pidqn, pidqn_lnmed.py @ae43b365a; 1x width-8 cell,
+      4264 steps, one seed): MSE_pid/MSE_qn 0.80 on 1300 pp training classes, 0.86 on 169 e+e-, 0.92 on 701 held-out pooled,
+      1.14 on H3 (top at other masses); no probe carries a particle outside training. dancat_het_pre (sec. on Daniel''s catalogue,
+      fig:dancat_het_pre): 8-trial DyHPO on his 1352 processes at 32k steps x 16384, best lr 8.9e-3 at the window top, nothing
+      converged, memmap 40 GB, 0.474 s/step. par:v4_vs_v3: catalog_v4 vs catalog_v3 at matched steps and HPs, 2 seeds, MSE
+      on shared held-out probes (the matched-catalogue protocol this design follows). par:kshot_level: a few labelled events
+      remove most of a zero-shot level error (2->4 +g MSE 52 -> 5.0 at K=1 -> 2.9 at K=8), so the D_train 1e2 fine-tune reads
+      the shape rather than the level. Earlier step-2 designs: 8-trial DyHPO per cell (FIX 2026-11-28), no-HPO at the law
+      (superseded by D696/D697), this design''s first version (FIX 2026-12-01).'
+    measure: 'Per run at its sigma stage (D276): tools/zero_shot_parent.py --signed-magnitude on our b-free held-out axes
+      (H1,H2,H2p5,H3,H5,H6,H7E,H7c,PP4,EE4,HD4,HD5, as step 3; each probe''s own test pool as generated: catalog_v4 mixture
+      for the v4_ pools, MadEvent default sampling for HD4/HD5 and the dsigma-sampled H7E/H7c/H6/H2p5 pools) and Daniel''s
+      b-free held-out (81 of 139: 49 interpolation, 32 extrapolation; his MadEvent 13 TeV test pools): median |log(|M|^2_pred/|M|^2_true)|
+      per process, per-axis median over processes, the seen-by-both split (dan_on_v4.py --seen) beside; delta plots and true-vs-predicted
+      distributions per axis (D613). Fine-tunes on four targets held out of both training sets, one per extrapolation: v4_epem_ccxg
+      (new combination, 2->3 e+e-; the only H1 2->3 probe with no same-externals process in Daniel''s training), v4_uux_azzz
+      (2->4, the median H2 probe of ours among those Daniel''s training lacks), v4_gg_zh_loop (one loop, the median H5 probe
+      Daniel''s training lacks), dc_gg_ttxh (Daniel''s extrapolation split, held out of both: step-3 finding 2026-12-01T14:04);
+      at D_train 1e2/1e3/1e4 from each parent, same measure on each target''s test pool. lr search objective: val_loss_no_reg
+      at the best checkpoint (D636).'
+    check: 'Zero shot: step 3''s read moves 2-58x per axis with the pretraining set (dan_on_v4.json), above the seed spread
+      0.034-0.099 (dan_on_v4_seed_spread.json). After fine-tuning: the nearest data, analysis/ft_edge/data/readout.json (catalog_v4
+      parent fine-tuned vs from scratch, median |ln ratio|, seed 42): at D_train 1e2 ft vs scratch differ 1.2-2.7x (ee_uu
+      0.0062 vs 0.0168, ee_uu_nlo 0.0187 vs 0.0087, bbx_zz 0.0038 vs 0.0024), at 1e3-1e4 they are within ~1-4x at 1e-4 levels;
+      so the starting point moves the fine-tuned measure mostly at 1e2, and a level result at 1e3/1e4 cannot be read as no
+      catalogue effect (stated in the outcome). lr carry from 2.5 to 10 epochs rests on D686 (Muon follows the AdamW law in
+      steps); caveat: the catalog_v4 Muon search bests (3.3x the law at 17056 steps, 2.8x at 68224) both sat at their window''s
+      top edge, so they are lower bounds, not a measured transfer.'
+    fixed: 'Launch path: sweep/drive.py, one config per cell, base_config runs/catalog_v4_short/v4_het_default25 (the config
+      the catalog A2 cell, step 3''s trial 1262 lineage and the cov_v4_long and cbs searches build on: scripts/job_catalog_v3_short.sh
+      SRC runs/dancat_het_pre/trial_0058 plus the v4_het_default25 arm), the lr-search trials and the seed runs from the same
+      config (lr fixed for the seeds); fine-tunes one config per target with fine_tune.pretrained_path the cell''s run. Inherited
+      from the base and kept (the settled catalog setup): data.dimensionless_inputs true, shared_standardization true, affine_multiplicity_std
+      false, target_physics_s0 1.0, target_physics_factor/dim_only/orders true, preprocess_per_dataset true, spin/color/generation
+      one-hot and generation_feature true, prop_is_massless, standardize_props true, coupling_scalars, internal_mass_scalars,
+      offshell_per_event true, mass_from_momenta false, target_propagators false, use_diagrams true with llm4lhc and bsm_labels
+      true, particle_encoder_hidden 0, num_heads 8, num_blocks 8, loss HETEROSC with heterosc_select nll and the sigma stage,
+      loss_aggregation mean, val_aggregation geometric_mean, sign_head false, clip_grad_norm 5, validate_frac 0.02, eval_subsample
+      200, alphas_input off (absent from the base: off for all four cells; Daniel''s trial_1860 had it on, which is one of
+      the differences step 3 left unmatched). Changed against the base, each with its reason: data.processes_file recipes/catalog_v4_train.yaml
+      (identical to the base''s catalog_v4_default25_train.yaml) or recipes/catalog_daniel_train.yaml (the catalogue axis,
+      D646); data.train_subsample null (the base''s 10000 per pool would cut the 10 epochs; every pool whole, as cov_v4_long);
+      data.use_PIDs false/true (D695); A2 keys target_physics_antenna true, target_physics_dim_ref qperp -> shat, target_physics_iden
+      true (R as in eq. 3, D693, launch.py ARM[''A2'']); internal_mass_pdgs [23,6,25] -> [23,6,25,24] (D506, init_data refuses
+      a new run with off-shellness and no W); training.batchsize 16384 -> 4096 (canonical catalog batch, par:cbs_scan B_crit
+      4420 at L_val -2.08, D649); training.iterations 268311 (catalog_v4 109.9M events x 10 / 4096) or 330078 (Daniel''s 135.2M);
+      training.muon_weight_decay 0.02172 -> 0.01, cosanneal_eta_min 1.82e-10 -> 1e-8 (D697); cosanneal_warmup_frac 0.158 ->
+      0.10, ema true -> false, regularization_lambda 4.96e-7 -> 1e-8 (D685); data.memmap true -> false (in-memory, as the
+      A2 cell at --mem 128G; no memmap cache); seed 42/43/44. Under use_PIDs true: the one-hot token replaces the 9 quantum
+      numbers and its one-hot/standardize transforms, and with dimensionless inputs no mass column exists (momenta and off-shellness
+      per sqrt(s_hat), job_catalog_v3_short.sh PIDQN note), so the mass information moves with the embedding as in fig:pidqn;
+      every other key is the same in the pID and QN cells. lr (D696): per cell a single-fidelity DyHPO on training.lr alone,
+      4 trials, waves [2,2], seed 42, at 2.5 epochs (catalog_v4 67078 steps, Daniel''s 82520), window [C/2, 2C], C = 3 x sweep/lr_law.py
+      pretraining law at those steps (the pretraining law has no batch term, lr_rules.json): catalog_v4 C=3.91e-3 [1.96e-3,
+      7.82e-3], Daniel''s C=3.57e-3 [1.79e-3, 7.15e-3], set by hand (lr_law gives pretraining factor 1; D696 sets 3); best
+      lr carried to 10 epochs by the law''s ratio x0.547 (D686; 268k and 330k steps lie past the law''s fitted 129,590, an
+      extrapolation, stated); a best at a window edge moves the window once before the seed runs. Fine-tunes (D687 lr searched,
+      D649 batch searched for small-data fine-tunes, here every D_train 1e2/1e3/1e4 is small): per (cell, target, D_train)
+      a 6-trial DyHPO on fine_tune.lr_scale (window from sweep/lr_law.py setting fine-tune) and the batch, from the seed-42
+      parent; the best on the seed-43 and -44 parents; 50 epochs of D_train (job_pre_h5.sh convention). One D395 smoke per
+      catalogue (~50 steps, then the sigma stage, a zero-shot read of a few probes and one fine-tune), since this launch path
+      (drive.py on the A2 base with Daniel''s recipe, in memory) has not run end to end. Disk and memory: raw pools of both
+      catalogues on CC; in-memory loading, 128G host RAM per job; Daniel''s pool cache (SCRATCH/tmp/amp_data_cache; 2991 dc_
+      entries present 2026-12-01) ~28 GB estimate if rebuilt, shared by the Daniel''s-cell jobs of a site; CC /sps/lpnhe 42-43
+      GB free (df 2026-12-01); other sites get the pools by site copy; placement by site pick.'
+    control: 'Within each embedding, the Daniel''s-catalogue cell is the control of the catalog_v4 cell; within each catalogue,
+      the pID cell is the control of the quantum-number cell; each cell at its own searched lr. The catalogue axis carries
+      with it everything the two catalogues differ in: process count (1153 classes vs 1352 processes), per-process events
+      and weighting, sampling (our mixture and log-uniform sqrt(s) to 6 TeV vs his MadEvent 13 TeV), cuts, coupling orders
+      and b mass; the seen-by-both split isolates convention from breadth.'
+    seeds: lr search seed 42 (4 trials per cell, 16); production 3 per cell (42, 43, 44) at 10 epochs (12 runs); fine-tune
+      searches on the seed-42 parent (4 cells x 4 targets x 3 D_train x 6 trials = 288), best on the seed-43 and -44 parents
+      (96).
+    outcome: 'Catalogue: YES per extrapolation axis when catalog_v4''s cell median is below Daniel''s (same embedding) by
+      more than the larger cell''s seed spread (max/min over 3 seeds), zero shot and after fine-tuning; NO: no axis clears
+      it, or catalog_v4 worse on the seen-by-both split; MIXED reported per axis, Joaquin''s call. Embedding: quantum numbers
+      win an axis when the QN cell is below the pID cell of the same catalogue by more than the larger seed spread (expected
+      on Daniel''s interpolation split); pID wins in reverse; else level. After fine-tuning a level result at 1e3/1e4 is read
+      as ''the parent no longer matters at that data size'', not as no catalogue effect. Cost (not submitted), V100 rates:
+      catalog_v4 at batch 4096 0.66 s/step (sweep cbs_b4096 on catalog_v4, same model: the 7 V100 trials 0.67-0.72 s/step,
+      median 0.72, e.g. trial_0002 hp 1333 0.720, analysis/critical_batch/data/cbs_state.json, less its 5 s validation every
+      85 steps); Daniel''s 0.41 s/step (estimate: his 0.576 over our 0.929 at 16384, applied at 4096); H100 0.23 s/step (cbs_b4096
+      trial_0000); +0.5 h sigma stage. lr search 16 trials (12.8 h / 9.9 h): ~181 GPU-h; production 12 runs (49.7 h / 38.1
+      h): ~527; reads 12 x ~1.2 h: ~14; fine-tunes 288 search trials + 96 seed runs x ~0.1 h: ~38; smokes ~1: ~761 GPU-h on
+      V100 (~2.8x the 16384 cost per epoch: a 4x smaller batch saves only 1.4x per step), above 100: Joaquin''s go. A V100
+      production run (~50 h) passes the sites'' ~20 h job limits: it needs H100 (~17 h) or a checkpoint-resumed chain; production
+      runs re-priced from the search trials'' measured rate before they go.'
+    sources: 'D629, D646, D613, D633, D636, D649, D685, D686, D687, D692, D693, D694, D695, D696 (''3x it is then, though
+      let''s also search a little bit the lr''), D697 (''0.01 wight decay is probably fine then. use 1e-8 for lr floor'');
+      thresholds: each cell''s measured seed spread'
   step_why:
     2:
       feeds: 'the D629 answer: is catalog_v4 clearly better on the foundation-model extrapolations'
