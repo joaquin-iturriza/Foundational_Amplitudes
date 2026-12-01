@@ -71755,7 +71755,7 @@ entries:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
     '4': 'D623: critical_batch''s finalized protocol before any GPU job'
-    '3': FA-ccin2p3-1229e0f5
+    '3': FA-ccin2p3-03f8a080
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
     '5': step 3's Daniel-split read (legs batch, after the design-reviewer)
