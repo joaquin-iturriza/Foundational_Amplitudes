@@ -98,8 +98,8 @@ def main():
     for k in pts:
         ax.plot(1, 1, ls="none", marker=pm[k], ms=5, color=cl["plain"])
     ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlabel("half-width /\nno-preprocessing half-width")
-    ax.set_ylabel("median error /\nno-preprocessing median error")
+    ax.set_xlabel("target half-width relative to\nno-preprocessing half-width")
+    ax.set_ylabel("median error relative to\nno-preprocessing median error")
     ps.process_label(ax, "all seven", loc="lower right")
     h = [Line2D([], [], color=cl[t], ls="none", marker="o", label=NAME[t]) for t in cl]
     h2 = [Line2D([], [], color="0.3", ls="none", marker=pm[k], label=DSN[k]) for k in pts]
@@ -130,8 +130,8 @@ def all_panel():
             ax.plot(x / x0, y / y0, ls="none", marker=pm[k], ms=5, color=cl[t])
     ax.axhline(1, color=ps.C.grey, lw=0.6); ax.axvline(1, color=ps.C.grey, lw=0.6)
     ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlabel("half-width /\nno-preprocessing half-width")
-    ax.set_ylabel("median error /\nno-preprocessing median error")
+    ax.set_xlabel("target half-width relative to\nno-preprocessing half-width")
+    ax.set_ylabel("median error relative to\nno-preprocessing median error")
     _ticks(ax)
     for lim, setl in ((ax.get_xlim(), ax.set_xlim), (ax.get_ylim(), ax.set_ylim)):
         lo, hi = np.log10(lim); p = 0.07 * (hi - lo)
