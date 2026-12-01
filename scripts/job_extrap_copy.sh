@@ -2,7 +2,7 @@
 #SBATCH --job-name=extrap_copy
 #SBATCH --cpus-per-task=8
 #SBATCH --time=04:00:00
-#SBATCH --tmp=0                   # width_check builds its private standalones in $TMPDIR: 3-4 MB each on CC (du of v4_bbx_gwpwm, v4_bbx_ghhwpwm, v4_udx_bbxwp), ~50 MB per job; idle htc nodes have no node tmp to reserve
+#SBATCH --tmp=0                   # width_check builds its private standalones in $TMPDIR: 3-4 MB each on CC (du of v4_bbx_gwpwm, v4_bbx_ghhwpwm, v4_udx_bbxwp), ~50 MB per job; smix_cause adds a git archive of the old tree (137 MB at ebdf0e444), ~200 MB; idle htc nodes have no node tmp to reserve
 #SBATCH --output=extrap_copy_%j.out
 #SBATCH --error=extrap_copy_%j.out
 #
@@ -102,9 +102,15 @@ legs_smoke)
     python $CC collect_legs "$S"; du -sh "$S" ;;
 # step 5, catalog_v4 per event (H2 / H2p5 probes whose parent trained, in copy_collect's LEGS_V4E_K chunks, on the
 # plain val pools): legs_v4pools <c> (the chunk's mapped parent pools); legs_v4e <arm> own|atmap <c>; legs_v4smoke (D395)
+smix_cause)     # step 7: the processes named relabelled by the generator code of commit $SMIX_COMMIT (git archive, private build)
+    export MG5_WORK_DIR="${TMPDIR:?}/sc_mg"; mkdir -p "$MG5_WORK_DIR" "$TMPDIR/sc_code"; shift
+    git archive "${SMIX_COMMIT:?}" | tar -x -C "$TMPDIR/sc_code" || exit 1
+    python analysis/extrap_explain/smix_cause.py --code "$TMPDIR/sc_code" --commit "$SMIX_COMMIT" "$@" | grep -v 'PIPE\]' | tee "$OUT/smix_cause.out" || exit 1
+    ! grep -q '^SMIX_CAUSE .*"error"' "$OUT/smix_cause.out" || exit 1 ;;
 width_check)    # step 6: which top width reproduces the val pools of the processes named (private standalone builds)
     export MG5_WORK_DIR="${TMPDIR:?}/wc_mg"; mkdir -p "$MG5_WORK_DIR"; shift
-    python analysis/extrap_explain/neighbour_pools.py width_check "$@" | grep -v 'PIPE\]' | tee "$OUT/width_check.out" || exit 1 ;;
+    python analysis/extrap_explain/neighbour_pools.py width_check "$@" | grep -v 'PIPE\]' | tee "$OUT/width_check.out" || exit 1
+    ! grep -q '^WIDTH_CHECK .*"error"' "$OUT/width_check.out" || exit 1 ;;
 legs_v4pools)
     python $CC legs_recipes "$OUT" || exit 1; C="${2:?chunk}"
     python analysis/extrap_explain/neighbour_pools.py legs_v4 $(cat "$OUT/recipes/legs_v4e.$C.names") > "$OUT/legs_v4pools_$C.out" || exit 1
