@@ -72718,6 +72718,7 @@ entries:
   step_waits:
     '2': ccj_13b12dc9331b (Jean Zay CPU job 1042257, the scan; read with the same site run --job command, save HPSCAN lines
       to data/scan_jeanzay.txt)
+    '4': the Jean Zay scan read (detach jz_scan_read, owner a15be3d92b2a125a8) folded into collect and the figures
   handoff:
     state: 'Figures v1 drawn from CC + lxplus + sweeps_local + 2026-09 harvest: 3396 searches, 3075 drawn, 120 outliers (analysis/hp_defaults/summary_figs.py,
       lr_figs.py; tables data/lr_cells.json, other_hps.json, pairs.json, outliers.json; captions passing check_caption in
