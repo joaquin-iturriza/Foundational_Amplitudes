@@ -67803,9 +67803,8 @@ entries:
     '8': the A2 catalog chain of step 10 (its parent cat_a2, then pre_catft_A2 x2 and pre_h5ft/h5scr_a2)
     '11': the local sweep driver pre_zng3hpo_A7 (tools/detach.py label pre_zng3hpo_A7, its DONE event when all 8 trials end;
       sweeps_local/pre_zng3hpo_A7)
-    '18': detach zngarch_prod5 (drive.py searches preproc_zngarch_lloca_z4g and preproc_zngarch_slim_z4g, then zngarch_launch.py
-      production; finish about 2026-12-03T07:00); first wave FA-ccin2p3-24056f0a FA-ccin2p3-2b070676 FA-ccin2p3-4e8edfb8 FA-ccin2p3-44a4dfe7
-      FA-ccin2p3-8c11b4bd FA-ccin2p3-f5c05a6a
+    '18': the slim search preproc_zngarch_slim_z4g's best trial (step 18 chain zngarch_prod5, waves 3,3,2 on CC, ends ~2026-12-02
+      evening)
   handoff:
     state: '2026-12-01 ~03:05 UTC. Step 18 (D672 b, D674): detach chain zngarch_prod5 (log ~/.local/share/ccorch/detached/20261201-021148_zngarch_prod5.log)
       runs both 8-trial searches preproc_zngarch_{lloca,slim}_z4g then zngarch_launch.py lloca, slim; wave 1 RUNNING on CC
