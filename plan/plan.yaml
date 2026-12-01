@@ -69482,13 +69482,6 @@ entries:
   decisions:
   - D629
   next:
-    2: 'Step 2 on D692-D697 (design revised 2026-12-01 on the reviewer''s FIX, re-review running): 4 cells {catalog_v4, Daniel''s
-      published, b-free reads} x {quantum numbers, pIDs}; per cell a 4-trial lr-only DyHPO at 2.5 epochs (window [C/2,2C],
-      C = 3x the AdamW pretraining law), best lr carried to 10 epochs by the law (D686), 3 seeds at 10 epochs (wd 0.01, eta_min
-      1e-8, R as in eq. 3, batch 16384, in-memory data); zero-shot reads on our 12 axes and Daniel''s 81 b-free held-out;
-      fine-tunes on v4_epem_ccxg, v4_uux_azzz, v4_gg_zh_loop, dc_gg_ttxh at 1e2/1e3/1e4 with their own lr (and batch at 1e2)
-      searches; ~305 GPU-h on Joaquin''s go. Configs (template copies, drive.py) and the D395 smoke per catalogue made once
-      the review passes'
     4: 'Step 2 re-designed on the catalog A2 cell''s own base: drive.py configs with base_config runs/catalog_v4_short/v4_het_default25
       (the config the catalog cells and cov_v4_long searches run from), every key changed against it listed with value and
       reason, the use_PIDs-dependent ones named, one D395 smoke per catalogue through sigma stage, zero-shot read and one
@@ -70615,11 +70608,6 @@ entries:
       let''s also search a little bit the lr''), D697 (''0.01 wight decay is probably fine then. use 1e-8 for lr floor'');
       thresholds: each cell''s measured seed spread'
   step_why:
-    2:
-      feeds: 'the D629 answer: is catalog_v4 clearly better on the foundation-model extrapolations'
-      if:
-      - 'PASS and go: configs, D395 smoke, submit the searches at site pick''s width, record the target'
-      - 'FIX again: dead end recorded, next attempt designed'
     4:
       feeds: 'the D629 answer: is catalog_v4 clearly better on the foundation-model extrapolations'
       if:
