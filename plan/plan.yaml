@@ -70756,7 +70756,8 @@ entries:
       if:
       - 'a fixable per-step cost found: fix it, re-measure, re-price step 4'
       - 'the cost is compute that does not shrink: state it, the 2.8x stands in the ask'
-  step_waits: {}
+  step_waits:
+    '5': design reviewer
   handoff:
     state: '2026-12-01 ~18:00 UTC. Step 2 (the comparison) redesigned three times today: v1/v2 on the sweep template FIXed
       twice (input keys) -> dead end recorded; v3 (batch 4096 per the canonical row f55f97c9a and Joaquin''s ''Why 16384?
