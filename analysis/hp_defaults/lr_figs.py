@@ -38,6 +38,8 @@ SETUPS = {   # label on the figures, colour, marker
     "AdamW, WSD, MSE": (ps.C.sky, "s"),
     "Muon, cosine, MSE": (ps.C.orange, "P"),
     "AdamW, cosine, het. loss": (ps.C.green, "D"),
+    "AdamW, WSD, het. loss": (ps.C.yellow, "D"),
+    "Adam, plateau, het. loss": ("#000000", "X"),
     "Muon, cosine, het. loss": (ps.C.purple, "v"),
     "Muon, WSD, het. loss": (ps.C.vermillion, "^"),
 }
@@ -46,14 +48,15 @@ SETTINGS = [("pretraining", "pretraining on many processes"), ("scratch", "one p
 
 
 def setup(x):
-    opt = "Muon" if x["optimizer"] == "MuonAdamW" else "AdamW" if x["optimizer"] == "AdamW" else None
+    opt = {"MuonAdamW": "Muon", "AdamW": "AdamW", "Adam": "Adam"}.get(x["optimizer"])
     loss = "het. loss" if x["loss"] == "HETEROSC" else "MSE loss" if x["loss"] in ("MSE", None) else None
     if opt is None or loss is None:
         return None
     if x["era"] in ("random search", "2026-09 harvest"):
         return "AdamW, MSE, random" if opt == "AdamW" and loss == "MSE loss" else None
-    sch = {"CosineAnnealingLR": "cosine", "WSD": "WSD"}.get(x["scheduler"])
-    return f"{opt}, {sch}, {loss}".replace("MSE loss", "MSE") if sch else None
+    sch = {"CosineAnnealingLR": "cosine", "WSD": "WSD", "ReduceLROnPlateau": "plateau"}.get(x["scheduler"])
+    lab = f"{opt}, {sch}, {loss}".replace("MSE loss", "MSE") if sch else None
+    return lab if lab in SETUPS else None
 
 
 def eff_lr(x, hp=None):
@@ -82,17 +85,23 @@ def band(x):
 
 def load():
     inv = json.load(open(os.path.join(HERE, "data", "inventory.json")))
-    rows = []
+    rows, skipped = [], []
     for x in inv:
-        if x["setting"] is None or "sigonly" in x["sweep"] or x["best_val_from"] not in ("val_loss_no_reg", "objective"):
-            continue
-        if x["best_val_from"] == "objective" and x["source"] != "hpo_optima.json":
-            continue
-        s = setup(x)
-        lr = eff_lr(x)
-        if s is None or lr is None or not x["t_steps"] or not x["D_per_proc"]:
+        s, lr = setup(x), eff_lr(x)
+        why = ("no setting (neither fine-tune nor a process count)" if x["setting"] is None else
+               "sigma-only search (no lr)" if "sigonly" in x["sweep"] else
+               "best trial read from neither val_loss_no_reg nor the harvest objective"
+               if x["best_val_from"] not in ("val_loss_no_reg", "objective") or
+               (x["best_val_from"] == "objective" and x["source"] != "hpo_optima.json") else
+               f"setup {x['optimizer']}, {x['scheduler']}, {x['loss']} ({x['era']}) not drawn" if s is None else
+               "no lr in the best trial" if lr is None else
+               "no training steps recorded" if not x["t_steps"] else
+               "no training-set size recorded" if not x["D_per_proc"] else None)
+        if why:
+            skipped.append({"sweep": x["sweep"], "setting": x["setting"], "why": why})
             continue
         rows.append(dict(x, setup_label=s, eff=lr, edge=bool(x["lr_at_edge"])))
+    json.dump(skipped, open(os.path.join(HERE, "data", "excluded.json"), "w"), indent=0)
     return rows
 
 
@@ -106,6 +115,20 @@ def medians(rows, key):
         if not r["edge"]:
             out[(r["setup_label"], hd(r[key]))].append(r["eff"])
     return {k: (10 ** np.median(np.log10(v)), len(v)) for k, v in out.items() if len(v) >= 3}
+
+
+def place_legend(fig, axs):
+    """The legend of axs[0]'s entries in the first panel whose free corner holds it clear of every point."""
+    ps.layout(fig); ps.apply_headroom(fig)
+    h, lab = axs[0].get_legend_handles_labels()
+    for ncol in (1, 2):
+        for ax in axs:
+            leg = ps.legend_free(ax, handles=h, labels=lab, ncol=ncol)
+            if ps.covered(ax, leg) == 0:
+                return
+            leg.remove()
+    ps.legend_free(axs[0], handles=h, labels=lab, ncol=2 if len(lab) > 6 else 1)
+    ps.make_room(axs[0])   # no corner is clear: grow the y range until the legend covers nothing
 
 
 def draw(rows, key, xlabel, base):
@@ -133,7 +156,7 @@ def draw(rows, key, xlabel, base):
     cell.scatter([], [], marker="o", facecolors="none", edgecolors=ps.C.grey,
                  label="at window edge")
     cell.plot([], [], color=ps.C.grey, label="median")
-    ps.legend(cell, "upper right", ncol=1)
+    place_legend(fig, cells)
     return ps.save(fig, os.path.join(FIGS, base))
 
 

@@ -56,17 +56,7 @@ def cell_table(rows):
     return out
 
 
-def place_legend(fig, axs):
-    """The legend of axs[0]'s entries in the first panel whose free corner holds it clear of every point."""
-    ps.layout(fig); ps.apply_headroom(fig)
-    h, lab = axs[0].get_legend_handles_labels()
-    for ncol in (1, 2):
-        for ax in axs:
-            leg = ps.legend_free(ax, handles=h, labels=lab, ncol=ncol)
-            if ps.covered(ax, leg) == 0:
-                return
-            leg.remove()
-    ps.legend_free(axs[0], handles=h, labels=lab)
+place_legend = L.place_legend
 
 
 def grid(n):
@@ -206,12 +196,27 @@ def pairs():
                                "Muon": long["level"][r]["muon"]["median_class_mse"],
                                "R": long["reads"][r]["all"]["R"], "widened": long["reads"][r]["all"]["widened"]}
                            for r in ("PP4", "EE4")},
-            "scheduler_scratch": sched}
+            "scheduler_scratch": sched, "lnmed": lnmed_pairs()}
+
+
+def lnmed_pairs():
+    """{pair: {read: {arm: median over classes of the class median of |ln(|M|^2_pred/|M|^2_true)|}}} of the 68224-step
+    optimizer pair and the scheduler pair, from score_pairs.py's scoring of their saved predictions; None when that
+    scoring has not been read yet."""
+    f = os.path.join(ROOT, "analysis/preproc_settle/data/score_zs_hp_defaults_pairs.json")
+    if not os.path.exists(f):
+        return None
+    agg = json.load(open(f))["agg"]
+    arm = lambda a, r: agg[a][r]["axis"]["lnmed"]
+    return {"long_68224": {r: {"AdamW": arm("AdamW_68224", r), "Muon": arm("Muon_68224", r)} for r in ("PP4", "EE4")},
+            "scheduler_scratch": {r: {"WSD": arm("WSD", r), "cosine": arm("cosine", r)} for r in ("PP4", "EE4")},
+            "n_classes": {a: {r: agg[a][r]["n_classes"] for r in agg[a]} for a in agg}}
 
 
 def opt_sched(p):
-    fig, axs = ps.figure(1, 3)
-    a, b, c = np.ravel(axs)
+    # the 4264-step searches kept no predictions per trial: MSE only there; the two pairs: median |ln ratio| first
+    fig, axs = ps.figure(1, 5)
+    a, b, c, b2, c2 = np.ravel(axs)
     col = {"AdamW": ps.C.blue, "Muon": ps.C.vermillion, "cosine": ps.C.green, "WSD": ps.C.orange}
     for o in ("AdamW", "Muon"):
         t = p["search_4264"][o]
@@ -221,15 +226,20 @@ def opt_sched(p):
     a.xaxis.set_minor_formatter(NullFormatter())
     a.set_xlabel("lr"); a.set_ylabel(r"MSE$(\log|\mathcal{M}|^2)$, validation")
     ps.legend(a, "lower right")
-    for ax, key, arms, lab in ((b, "long_68224", ("AdamW", "Muon"), None),
-                               (c, "scheduler_scratch", ("cosine", "WSD"), "schedule")):
+    ln = r"median per-class median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
+    for ax, src, key, arms, lab, yl in ((b, p["lnmed"], "long_68224", ("AdamW", "Muon"), None, ln),
+                                        (c, p["lnmed"], "scheduler_scratch", ("cosine", "WSD"), "schedule", ln),
+                                        (b2, p, "long_68224", ("AdamW", "Muon"), None,
+                                         r"median per-class MSE$(\log|\mathcal{M}|^2)$"),
+                                        (c2, p, "scheduler_scratch", ("cosine", "WSD"), None,
+                                         r"median per-class MSE$(\log|\mathcal{M}|^2)$")):
         for i, r in enumerate(("PP4", "EE4")):
             for j, arm in enumerate(arms):
-                ax.scatter([i + (j - 0.5) * 0.25], [p[key][r][arm]], color=col[arm], marker="o",
+                ax.scatter([i + (j - 0.5) * 0.25], [src[key][r][arm]], color=col[arm], marker="o",
                            label=(f"{arm} {lab}" if lab else None) if i == 0 else None)
         ax.set_xticks([0, 1]); ax.set_xticklabels([r"$pp$ classes", r"$e^+e^-$ classes"])
         ax.set_xlim(-0.6, 1.6); ax.set_yscale("log")
-        ax.set_ylabel(r"median per-class MSE$(\log|\mathcal{M}|^2)$")
+        ax.set_ylabel(yl)
     ps.legend(c, "lower right")
     ps.save(fig, os.path.join(FIGS, "optimizer_scheduler"))
 

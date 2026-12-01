@@ -241,9 +241,17 @@ def main():
                                "sites": {site} | (old["sites"] if old else set()), "source": "scan",
                                "recipe": r.get("recipe"), "objective": r.get("objective")}
             if r.get("objective") == "val_loss":   # DyHPO observed val_loss_no_reg itself (run_trial.py, no ratio)
+                # but a failed trial's observation is the imputed penalty, margin x the largest value observed before it
+                # (run_trial._failure_penalty): penalties chain, each margin^k x an earlier value (some of the chain's
+                # links are observations at another fidelity, not kept here), so a value at margin^k x another stays one
+                lm = math.log(float(((cfg or {}).get("dyhpo") or {}).get("failure_penalty_margin", 1.5)))
+                vals = [t["val_loss"] for t in tr if t["val_loss"] > 0]
                 for t in tr:
                     if t.get("val_from") == "objective":
-                        t["val_from"] = "val_loss_no_reg"
+                        k = [math.log(t["val_loss"] / u) / lm for u in vals if 0 < u < t["val_loss"]]
+                        # 10.0: the fixed penalty of older run_trial.py versions, chained from like any other
+                        pen = t["val_loss"] == 10.0 or any(abs(q - round(q)) < 1e-6 for q in k)
+                        t["val_from"] = "penalty" if pen else "val_loss_no_reg"
     for d in sorted(glob.glob(os.path.join(ROOT, "sweeps_local", "*", "driver_state.json"))):
         d = os.path.dirname(d)
         name = os.path.basename(d)
@@ -290,8 +298,9 @@ def main():
     for r in recs.values():
         base, got = (r["cfg"] or {}).get("base_config"), ((r.get("best_cfg") or {}).get("cfg") or {})
         fp = (r["cfg"] or {}).get("fixed_params") or {}
+        searched = {d.get("name") for d in (r["cfg"] or {}).get("search_space") or []}   # a searched key's winner is no default
         for k in INHERIT if base else ():
-            if k in got and k not in fp:
+            if k in got and k not in fp and k not in searched:
                 parents.setdefault(base, {}).setdefault(k, got[k])
     out = []
     for name, r in sorted(recs.items()):
