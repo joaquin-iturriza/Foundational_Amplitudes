@@ -73537,6 +73537,16 @@ entries:
       2.9e3 steps; Muon fine-tune lr x scale 1.48e-3 t^0.14 (x2.1), flat; Muon data only 533-8500 steps. 77 one-trial runs
       had been counted as lr searches (lr_figs.load), now excluded: 160 outliers, 4575 searches. scan_jeanzay.raw removed
       (the .txt plus the job header line).'
+  - at: '2026-12-01T11:43:29+00:00'
+    text: '2026-12-01 (487913dfd+): Muon follows the AdamW lr law only in pretraining (1 search, ratio 1.16); from scratch
+      Muon''s best lr is a median 6.2x the AdamW law (28% inside its 1 sigma), fine-tuned 1.65x (53%); matched cells Muon/AdamW
+      3.4 scratch, 1.3 fine-tune. Joint fit log lr = a + alpha log t + beta log B (+gamma log D): scratch AdamW alpha 0.03
+      [-0.02,0.08], beta -0.15 [-0.19,-0.10], gamma 0.38 [0.34,0.42]; fine-tune AdamW alpha -0.12, beta 0.08 (B and D tied,
+      r 0.98); Muon: B = D_train/2 everywhere, unresolved. The from-scratch inverted U survives B and D in the fit (t2 -0.23
+      AdamW, -1.18 Muon). Muon fine-tune flatness: 30 of 63 cosine searches at a window edge, 23 at the bottom. Layer-wise
+      decay: median loss/best moves 1.47x (AdamW) and 1.41x (Muon) over 0.775-0.975, ~ seed spread 1.24; below 0.75 5-15x.
+      lr_rules.json and layout files uncommitted: the review-backlog hook blocks commits until the notes-editor pillar runs
+      (docs/results.tex changes of others).'
   step_why:
     3:
       feeds: 'D658/D685: the lr defaults still open after D685'
