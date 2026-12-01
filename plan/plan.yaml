@@ -59761,6 +59761,12 @@ entries:
     blocks: the 9e5 reruns and the data-savings read
     blocks_steps:
     - 2
+    answered_at: '2026-12-01T20:33:47+00:00'
+    decision: D706
+    withdrawn_at: '2026-12-01T20:33:47+00:00'
+    withdrawn_why: D706 ('R is decided to be the thing that we use, there is no question about it', 2026-12-01) settles the
+      target choice these runs fed (the KIT 1e6 rung relaunch and the A7 mixed-target arm); neither runs now; the slim part
+      of the 10:53 copy is D672's
   - ask: 'GPU budget: 70 GPU-h above 30 with no decision covering it (D648 approved up to about 62 GPU-h of conditional searches).
       The L-GATr-slim Z+ng parent at the fixed recipe (Suprio''s protocol, n<=3, 2e5 steps, 8.8 h) fails the curve test (validation
       separation 1.07 nats against the 0.55 bar; LLoCa''s plain-target parent 0.49), and the design reads a failing slim run
