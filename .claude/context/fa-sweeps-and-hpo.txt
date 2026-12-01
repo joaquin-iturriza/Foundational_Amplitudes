@@ -64,14 +64,14 @@ HPO search-space rules (harvested from 422 converged sweeps; derivation in `docs
    5× cut on a width-scaling grid). Re-sweeping lr per width is pure waste.
 2. **The lr window is set by `sweep/lr_law.py`, not by hand** [D686, D687]: a sweep config carries
    `lr_law: {setting: pretraining|scratch|fine-tune, d_train: <training events per process>}` and the generators
-   (`generate_sweep`, `drive.py`, the scaling cells) set the searched lr to `[c/3, 3c]`, c = the AdamW lr law of
+   (`generate_sweep.py`, `drive.py`, `generate_scaling_sweep.py`; not `generate_pretraining_scaling_sweeps.py`) set the searched lr to `[c/3, 3c]`, c = the AdamW lr law of
    that setting at the sweep's steps, D_train and effective batch (`analysis/hp_defaults/lr_batch.py`,
-   `data/lr_rules.json`), times Muon's measured factor for a MuonAdamW sweep (pretraining 1). lr stays searched. A
+   `analysis/hp_defaults/data/lr_rules.json`), times Muon's measured factor for a MuonAdamW sweep (pretraining 1). lr stays searched. A
    fine-tune's law is for `training.lr × fine_tune.lr_scale`: search one, fix the other. Outside the law's steps the
    generator refuses; the window is then set by hand with its reason.
 3. **Fixed, not searched** [D685, D687]: cosine schedule, `cosanneal_warmup_frac` 0.10, EMA off,
    `regularization_lambda` 1e-8, `fine_tune.layer_decay` 0.9. Still searched: lr, `muon_weight_decay`,
-   `cosanneal_eta_min` `[1e-10, 1e-7]` (weakest knob). Keep `sampler_alpha_ema ∈ [0.3, 0.95]`. **Drop the exotic
+   `cosanneal_eta_min` `[1e-10, 1e-7]` (weakest knob). **Drop the exotic
    sampler variants** (`sampler_sig_k`, `sampler_deficit_*`, … |ρ|≈0.1 = noise).
 4. **Finetune:** the lr law above (setting `fine-tune`); a small-data fine-tune also searches the batch [D649].
 5. **Net effect:** ~10–100× smaller search volume ⇒ halve the trial budget

@@ -27,8 +27,8 @@ run config disagrees with this table, the table wins.
 | optimizer / betas / eps / weight_decay | `MuonAdamW` (`optim/muon.py`; Muon on μP hidden matrices, AdamW `[0.9,0.999]` / `1e-8` / `0` on the rest) for pretraining and fine-tuning, set in the template's `fixed_params` (`training.optimizer`; `config/default.yaml` keeps AdamW, which older sweep configs rely on) [D155, D158, D685] | optimizer fixed; `muon_weight_decay` swept |
 | `scheduler` / `cosanneal_warmup_frac` / `clip_grad_norm` | `CosineAnnealingLR` / `0.10` / `5` | fixed [D685] |
 | `regularization_lambda` | `1e-8` | fixed [D685] |
-| `training.lr` | searched in `[c/3, 3c]` around the lr law at the sweep's (t, D), set by the template's `lr_law` block (`sweep/lr_law.py`, HPO rule 2) [D686, D687] | per-run |
+| `training.lr` | searched; window from the template's `lr_law` block (HPO rule 2) [D686, D687] | per-run |
 | EMA (`ema` top-level flag) | `false`, not searched | fixed [D685] |
-| fine-tune | full retrain + layer-decay `0.9` (not searched; the template's `fixed_params`, `config/default.yaml` keeps 1.0) [D687]; lr (or `lr_scale`) from the lr law, setting `fine-tune` | fixed |
+| fine-tune | full retrain + layer-decay `0.9` (not searched; the template's `fixed_params`, `config/default.yaml` keeps 1.0) [D687] | fixed |
 
 Sweep search ranges: HPO rule 3 (section fa-sweeps-and-hpo). Quick tests pass `evaluation.train_subsample=2000` (default 10000 per process).
