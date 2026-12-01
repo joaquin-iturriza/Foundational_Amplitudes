@@ -55514,6 +55514,29 @@ entries:
       says what went, rerun lists the rest.'
     sources: 'Joaquin 2026-12-01 words above (keep only the winning model; just the models); the selection metric is val_loss-type
       val MSE as FA''s checkpoint selection rule [D613]; 4 CPUs/3 h: ~3000 trial dirs on EOS FUSE, an estimate'
+    fix_at: '2026-12-01T01:38:20+00:00'
+    fix: '1) It does not show that it finds anything that is part of a sweep (his words, 2026-12-01; scope). Stage 1 lists
+      only the run dirs whose names match the five generator tags. Every other runs/ dir appears nowhere in sweeps.tsv or
+      files.tsv: SAMPLESIZE*, ITERATIONS*, PARAMETERS, aspect_ratio, BS_INCREASE, GPUS_TEST, SINGLE_GPU_TEST, _TEST, names
+      without _FINAL_, and any search named by hand or by a generator no longer in condor/. So nobody can check that no search
+      was missed, and Joaquin''s totals leave out what stays untouched, mainly the August scans of about 207 GB that he was
+      just shown. Fix: stage 1 also writes unmatched.tsv, with every runs/ dir that is in no sweep grouped by its tag after
+      _FINAL_ (or ''no _FINAL_''), with dir count and model GB. The report to Joaquin names each tag treated as a scan and
+      its GB, and asks him about aspect_ratio by name. aspect_ratio runs depth/width at fixed N and fixed lr, which is an
+      architecture search, so whether it counts as a sweep is his call. 2) The winner metric does not match its cited source.
+      The sources cite D613 (FA''s best-checkpoint rule), and the same-as-here he named is FA''s sweep/prune.py, which keeps
+      the trial with the lowest val_loss at its best checkpoint. But sweep_prune.py scores the last eval (iter idxmax). Also,
+      ''the training objective'' is wrong for HETEROSC trials, which train on NLL and are scored here by MSE. Fix: either
+      take the min over evals of val preprocessed MSE (best checkpoint, a one-line change), or keep the last eval and cite
+      amplitude_dsi''s own convention (tools/scaling/discovery.py reads the last iter) as the source in place of D613. In
+      both cases say that HETEROSC trials are ranked by MSE of the mean, and why. 3) read_trial takes batchsize/iterations/subsample
+      from the first run of a trial only, so a trial dir whose runs differ in them would be averaged as one. Collect the setting
+      from every run, and mark the trial mixed if they differ. 4) The synthetic test that backs the check lives only in the
+      scratchpad, and its losers'' models are already deleted there, so it can no longer be rerun as is. A tool that deletes
+      models needs its test committed, e.g. amplitude_dsi tests/test_sweep_prune.py building the same tree in tmp_path. Everything
+      else holds: the deletion asserts, model-only deletion as his correction asks, the list-then-delete stages, grouping
+      by N/train_size/datsize/iters so that each width or size keeps its own winner, and the generator tags, which I checked
+      against condor/generate_jobs_*.py.'
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
