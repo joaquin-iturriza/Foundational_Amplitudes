@@ -71337,6 +71337,15 @@ entries:
       + v4 anchor at 4096) running. Open for step 6: Daniel''s off-shellness diagram sidecars on CC unchecked (offshell_per_event
       built N/P line); rates are at slim default widths; data sizing not final until extrap_explain''s catalog-wide _smix
       top-width census reports.'
+  - at: '2026-12-01T22:00:48+00:00'
+    text: '2026-12-01 ~23:00: the first slim profiles FA-ccin2p3-90a1cc78 / -117abded failed in all 11 runs at step 0 (logs
+      read): lgatr 2.0''s xformers attention backend refuses torch<2.4 (''Attention backend xformers is not available (torch>=2.4
+      is not installed)''), CC runs torch 2.1.2, and the slim wrapper passes an xformers BlockDiagonalMask in float32 -> every
+      float32 slim run on CC (the default network since D721) failed. Fixed at bf8a903ed: models/lgatr_slim_mup.py calls xformers
+      memory_efficient_attention itself (as LLoCa does, head dim padded to a multiple of 8, scale 1/sqrt(C) on the muP-prescaled
+      q), test against the dense block-diagonal mask (tests/test_slim_heterosc.py, 9 passed). Not tested on a GPU yet: the
+      resubmitted profiles FA-ccin2p3-ca1d6209 (v4) and -55be695a (Daniel''s) are its first GPU run. Daniel''s pools loaded
+      (the failure came after data load).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
