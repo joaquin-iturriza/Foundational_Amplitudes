@@ -250,7 +250,7 @@ def main():
                     if t.get("val_from") == "objective":
                         k = [math.log(t["val_loss"] / u) / lm for u in vals if 0 < u < t["val_loss"]]
                         # 10.0: the fixed penalty of older run_trial.py versions, chained from like any other
-                        pen = t["val_loss"] == 10.0 or any(abs(q - round(q)) < 1e-6 for q in k)
+                        pen = t["val_loss"] == 10.0 or any(round(q) >= 1 and abs(q - round(q)) < 1e-6 for q in k)
                         t["val_from"] = "penalty" if pen else "val_loss_no_reg"
     for d in sorted(glob.glob(os.path.join(ROOT, "sweeps_local", "*", "driver_state.json"))):
         d = os.path.dirname(d)

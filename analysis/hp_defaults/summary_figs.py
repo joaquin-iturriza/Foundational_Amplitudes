@@ -233,6 +233,9 @@ def opt_sched(p):
                                          r"median per-class MSE$(\log|\mathcal{M}|^2)$"),
                                         (c2, p, "scheduler_scratch", ("cosine", "WSD"), None,
                                          r"median per-class MSE$(\log|\mathcal{M}|^2)$")):
+        if src is None:
+            raise SystemExit("optimizer_scheduler: the pairs' |ln ratio| is not scored yet: run score_pairs.py (a CC CPU job) "
+                             "until it reads, then redraw")
         for i, r in enumerate(("PP4", "EE4")):
             for j, arm in enumerate(arms):
                 ax.scatter([i + (j - 0.5) * 0.25], [src[key][r][arm]], color=col[arm], marker="o",
