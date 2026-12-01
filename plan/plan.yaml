@@ -55711,6 +55711,13 @@ entries:
       used, about 10 GB free, 98.99% filled; room needed 35 GiB (2x the 17.3 GiB runs_from_lxplus copy); CC /sps/lpnhe 10.65
       GiB free of 512 GiB (statvfs on the checkout, as scripts/disk_watch.py). Step 7 wait replaced by this condition (no
       room: stays on CC). plan wait now refuses a bare date (df38ef419).'
+  - at: '2026-12-01T02:12:23+00:00'
+    text: '2026-12-01 amplitude_DSI sweep listing amplitude_dsi-lxplus-8de09732 (sweep_prune.py @26780f0; lxplus /eos/user/j/joiturri/tmp/zz_sweep_prune/{sweeps,files,unmatched}.tsv):
+      259 sweeps, 173 clean; losing trials'' model files 152 files 0.78 GB (L2 grid 0.27, muP lr 0.40, L2 0.06, LR 0.05, BS_FINDER
+      0). 86 sweeps (1818 trial dirs) skipped as mixed: their trial dirs hold reruns at different iteration budgets (e.g.
+      1e3, 2e3, 2e4, 2e6 in one dir). Model files are a small share of the 413 GB: unmatched scans hold 37 GB of models (PARAMETERS
+      17.6, aspect_ratio 15.8 kept by Joaquin''s ''Aspect ratio stays in full'', the rest <1.1 each). Stage 2 delete amplitude_dsi-lxplus-2ccd39c5
+      submitted.'
   step_waits:
     '7': lxplus EOS free >= 35 GiB (10 GB free on 2026-12-01; a cache cleanup is running)
     '9': steps 8's worker (a276f2db9a966a540) finishing the copy, census and scratch deletions; then a cc_disk owner designs
