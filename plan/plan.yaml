@@ -70859,6 +70859,20 @@ entries:
       no-encoder profile FA-ccin2p3-fcb20d40 failed in all six runs at load: step 4''s cell looks for dc_*_train_lhe_amplitudes.npy
       in amp_data_cache, which the prebuild (CACHED under recipes/catalog_daniel_train.yaml) did not write; trial_0058''s
       cat_nodiag now fails at memmap (''no cache deep enough''): a load-path gap step 6 must close before his cells run.'
+  - at: '2026-12-01T21:04:50+00:00'
+    text: '2026-12-01 ~22:10 step 7 under D721 (slim): (a) Daniel''s train pools needed no MadEvent generation: all 1491 train
+      .npy/.alphas.npy/sidecars were on lxplus SCRATCH/amp_data_cache (generated 2026-11-22, gate passed); the 1352 of recipes/catalog_daniel_train.yaml
+      copied lxplus -> CC amp_data_cache (site copy, rc 0, E11674), 1353 train .npy now on CC; CC /sps/lpnhe now 16 GB free
+      (98%), under the 60 GB alarm floor. (b) Slim launch route: job_step_profile.sh catalog_case_slim_{v4,dan} (@7c750d318)
+      build step 4''s cell on config/ defaults (model lgatr_slim -> MuPLGATrSlim, run.py --cfg job; slim has no diagram encoder)
+      with every non-model key where v4_het_default25''s config differs from the defaults set explicitly (source recipes,
+      coupling_scalars, internal_mass_scalars, offshell_per_event, shared_standardization, dimensionless_inputs, target_physics_s0
+      1.0, eval_subsample 200, evaluation.train_subsample 2000, HETEROSC, aggregation mean, seed 42); resolved-config diff
+      leaves only ema_decay (EMA off). job_catalog_v3_short.sh (--config-path a saved LLoCa config) is not the route for slim;
+      step 6 uses the same defaults-based key list. Design passed; FA-ccin2p3-90a1cc78 (v4) and FA-ccin2p3-117abded (Daniel''s
+      + v4 anchor at 4096) running. Open for step 6: Daniel''s off-shellness diagram sidecars on CC unchecked (offshell_per_event
+      built N/P line); rates are at slim default widths; data sizing not final until extrap_explain''s catalog-wide _smix
+      top-width census reports.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
