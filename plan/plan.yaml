@@ -73100,6 +73100,10 @@ entries:
     4: 'Reverse direction of the threshold copy test: u u~ -> t t~ H held out with g g -> t t~ H trained (a short Daniel-split
       arm with the swapped hold-out); needs GPU training, held by D623 until critical_batch''s protocol is final; design then,
       with its GPU cost'
+    5: 'The 7 W-plus-b probes refused for unreproducible _smix labels (step 6 finding 2026-12-01): once the pools'' owner
+      (catalog_coverage) has found why the _smix val pools of W-plus-b processes are not reproduced by the current standalone
+      (the _smixq ones are, to 1e-10) and relabelled them, re-read the 7 under step 5''s design (REREAD of the legs_v4 batch:
+      legs_v4pools for their chunks, the atmap reads of 3 arms, collect) and redraw legs_v4_shape_errors with them'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -73134,6 +73138,11 @@ entries:
       if:
       - 'the swapped arm also copies: the copy is the network''s general behaviour'
       - 'it does not: the direction matters, reported with step 1'
+    5:
+      feeds: 'D632 for extra legs on catalog_v4: whether the no-copy reading holds on the W-parent probes too'
+      if:
+      - 'relabelled: add them to the step 5 counts and figure'
+      - 'not relabellable: they stay listed apart as unreadable'
   owner:
     agent: ab645606aae7025bc
     state: working
