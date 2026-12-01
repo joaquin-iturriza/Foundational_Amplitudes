@@ -67197,8 +67197,7 @@ entries:
       sweeps_local/pre_zng3hpo_A7)
     '17': 40 CPU jobs of target_stats.py collect on CC (detach tstat_submit, resubmitted 2026-12-01 01:16); read by the same
       site run --job calls
-    '18': the D395 smokes zngarch_lloca_z4g_smoke500 and zngarch_slim_z4g_smoke500 (drive.py under detach zngarch_smoke500;
-      its end resumes the owner)
+    '18': FA-ccin2p3-602bfba3 FA-ccin2p3-1a79f56c (D395 smokes, detach zngarch_smoke500c)
   handoff:
     state: '2026-12-01 ~02:30. Step 10 done and dropped (789d5531a, e2094dd2a): A2 (R as in eq. 3) catalogue follow-ups read
       and wired into read.py, effect_figs.py, colourless_read.py, verdict_figs.py; read.json re-read (only A2 rows added,
