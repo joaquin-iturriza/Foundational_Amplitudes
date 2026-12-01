@@ -21,6 +21,12 @@ CPU job (scripts/job_delete_debris.sh), never on a login node. Classes, each re-
            job of the user names the run; only with --classes listed. A line zz_v4_short_<arm> / zz_v4_long_<arm> names
            that $SCRATCH prediction dir (one a reads check found no open step reading), kept unless its run
            runs/catalog_v4_<short|long>/<arm> keeps a model to remake it from (zero_shot_parent.py)
+  catft    the three superseded fine-tune dirs $SCRATCH/zz_catft_{sep,emafix,refit_emafix} (D676, 2026-12-01: "Yes, it's fine
+           to delete those"; their curves are in analysis/catalog_v3/data/catft_curves.json), kept if a live job names them
+  lxplus_copy  $PROJECT_DIR/runs_from_lxplus once copied back to lxplus (D676): only while $SCRATCH/zz_cc_disk/
+           runs_from_lxplus.verified holds "<files> <bytes>" of the copy as checked on lxplus, equal to what is on disk now
+  mmap_listed  the amp_mmap_cache keys named one per line in --list (D676: keys the cache_readers.py census shows no
+           reader of), kept if a live slurm job names the key (cache_guard.site_users); only with --classes mmap_listed
 Scheduler logs (*.out in the checkout root) are never deleted here: committed analyses parse them (ws_objective_check.py,
 cited as % src: in docs/results.tex; size_figs.py), so they are evidence, not debris (design review 2026-11-25).
 A class whose listed total exceeds 2x its expected size (--expect-gib) is skipped and reported. Writes the manifest (class, apparent bytes, path) to --manifest before deleting anything, then deletes and prints the
@@ -45,6 +51,7 @@ NAMED = ["zz_v3_smoke_Q_62382593", "zz_v3_smoke_Q_62382608", "zz_v3_smoke_baseli
 NAMED += [n + ".recipe.yaml" for n in NAMED if n.startswith("zz_v3_smoke_")]
 WEIGHTS = (".pt", ".pt.gz", ".ckpt", ".pth")
 PRED_PREFIXES = ("zz_v4_short_", "zz_v4_long_")
+CATFT = ["zz_catft_sep", "zz_catft_emafix", "zz_catft_refit_emafix"]
 SCRATCH_PREFIXES = ("zeroshot_", "signed_ab_", "kshot_", "rebuild_", "f24net_run_", "kitprec_", "evalbest_")
 
 
@@ -59,6 +66,10 @@ def apparent(p):
             except OSError:
                 pass
     return t
+
+
+def files_of(p):
+    return [os.path.join(d, f) for d, _, fs in os.walk(p) for f in fs]
 
 
 def newest(p):
@@ -183,6 +194,37 @@ def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None, list
                 print("KEPT listed %s: no kept model in %s to remake it" % (rel, src))
             else:
                 yield "listed", p
+    if "catft" in classes:
+        live = live_text()
+        assert live is not None, "squeue unreadable: no dir can be shown unused"
+        for n in CATFT:
+            p = os.path.join(scratch, n)
+            if os.path.isdir(p) and n in live:
+                print("KEPT catft %s: named by a live job" % n)
+            elif os.path.isdir(p):
+                yield "catft", p
+    if "lxplus_copy" in classes:
+        p = os.path.join(os.environ["PROJECT_DIR"], "runs_from_lxplus")
+        mark = os.path.join(scratch, "zz_cc_disk", "runs_from_lxplus.verified")
+        if not os.path.isdir(p):
+            print("ABSENT runs_from_lxplus")
+        elif not os.path.exists(mark):
+            print("KEPT runs_from_lxplus: no verification marker")
+        elif open(mark).read().split() != [str(len(files_of(p))), str(apparent(p))]:
+            print("KEPT runs_from_lxplus: files or bytes differ from the verified copy")
+        else:
+            yield "lxplus_copy", p
+    if "mmap_listed" in classes and listed:
+        for k in (ln.strip() for ln in open(listed)):
+            p = os.path.join(scratch, "amp_mmap_cache", k)
+            if not k or k.startswith("#") or "/" in k:
+                continue
+            if not os.path.isdir(p):
+                print("ABSENT mmap key %s" % k)
+            elif site_users(k):
+                print("KEPT mmap key %s: a live job names it" % k)
+            else:
+                yield "mmap_listed", p
     if "preds" in classes:
         for p, why in pred_dirs(scratch, pred_days, plan):
             if why:
@@ -199,7 +241,7 @@ def main():
     ap.add_argument("--pred-days", type=float, default=7.0, help="preds: kept while any file is newer")
     ap.add_argument("--plan", default=os.path.join(ROOT, "plan", "plan.yaml"))
     ap.add_argument("--list", default=None, help="listed: a committed file of run dirs / run preds dirs, one per line")
-    ap.add_argument("--expect-gib", default="smoke=1.4,mmap=4.8,scratch=2.2,smoke_models=7.0,preds=27.6,mmap_shifted=16.8",
+    ap.add_argument("--expect-gib", default="smoke=1.4,mmap=4.8,catft=17.0,lxplus_copy=27.0,scratch=2.2,smoke_models=7.0,preds=27.6,mmap_shifted=16.8",
                     help="the inventory's apparent GiB per class (FA-ccin2p3-b949c4ee); a class listing over 2x is skipped")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
@@ -220,6 +262,10 @@ def main():
                                          and os.path.dirname(os.path.dirname(p)) == kit)
                                          or (os.path.dirname(p) == scratch
                                              and os.path.basename(p).startswith(PRED_PREFIXES))), p
+        elif c == "lxplus_copy":
+            assert p == os.path.join(os.environ["PROJECT_DIR"], "runs_from_lxplus"), p
+        elif c == "catft":
+            assert os.path.dirname(p) == scratch and os.path.basename(p) in CATFT, p
         else:
             assert os.path.dirname(p) in (scratch, os.path.join(scratch, "amp_mmap_cache")), p
     expect = {k: float(v) for k, v in (x.split("=") for x in a.expect_gib.split(","))}

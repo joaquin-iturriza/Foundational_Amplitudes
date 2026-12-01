@@ -171,3 +171,26 @@ def test_listed_scratch_preds_need_a_kept_model():
         assert "zz_v4_short_armm" not in left and "zz_v4_long_armlong_w8_x1" not in left, out
         assert "zz_v4_short_armnom" in left and "KEPT listed zz_v4_short_armnom: no kept model" in out
         assert "deleted listed: 2 entries" in out
+
+
+def test_catft_lxplus_copy_and_listed_mmap_keys():
+    with tempfile.TemporaryDirectory() as t:
+        s, p, b = _tree(t)
+        for d in ("zz_catft_sep", "zz_catft_emafix", "zz_catft_other", "amp_mmap_cache/k1", "amp_mmap_cache/k2",
+                  "zz_cc_disk"):
+            os.makedirs(os.path.join(s, d), exist_ok=True)
+        os.makedirs(os.path.join(p, "runs_from_lxplus", "r"))
+        open(os.path.join(p, "runs_from_lxplus", "r", "f"), "wb").write(b"\0" * 100)
+        lst = os.path.join(t, "keys.txt")
+        open(lst, "w").write("k1\n../zz_catft_other\nabsent\n")
+        cls = ("--classes", "catft,lxplus_copy,mmap_listed", "--list", lst,
+               "--expect-gib", "catft=1,lxplus_copy=1,mmap_listed=1")
+        out = _run(s, p, b, *cls)       # no marker: the copy stays
+        assert "no verification marker" in out and os.path.exists(os.path.join(p, "runs_from_lxplus"))
+        assert not os.path.exists(os.path.join(s, "zz_catft_sep")) and os.path.exists(os.path.join(s, "zz_catft_other"))
+        assert not os.path.exists(os.path.join(s, "amp_mmap_cache/k1")) and os.path.exists(os.path.join(s, "amp_mmap_cache/k2"))
+        open(os.path.join(s, "zz_cc_disk", "runs_from_lxplus.verified"), "w").write("1 99")   # bytes differ
+        assert "differ" in _run(s, p, b, *cls) and os.path.exists(os.path.join(p, "runs_from_lxplus"))
+        open(os.path.join(s, "zz_cc_disk", "runs_from_lxplus.verified"), "w").write("1 100")
+        _run(s, p, b, *cls)
+        assert not os.path.exists(os.path.join(p, "runs_from_lxplus"))
