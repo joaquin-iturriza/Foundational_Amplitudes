@@ -54761,9 +54761,6 @@ entries:
   - D719
   - D720
   next:
-    7: 'runs_from_lxplus (17.3 GiB apparent on 2026-11-26, the only copy of lxplus sweeps'' trial dirs): once lxplus EOS has
-      room for it (EOS ~24 GB logical free on 2026-11-26, too tight), copy it back with site copy FA ccin2p3 lxplus, verify
-      file count and bytes on lxplus, then delete CC''s copy as our own duplicate, with a manifest'
     8: 'Joaquin 2026-12-01 (''Yes, it''s fine to delete those''; ''Then of course delete the model predictions''): copy runs_from_lxplus
       back to lxplus and delete CC''s copy; delete unread CC cache entries and tmp/zz_catft_* scratch; delete stored per-event
       predictions on CC and lxplus except those a running job reads; manifests; worker a276f2db9a966a540'
@@ -56197,7 +56194,6 @@ entries:
       aspect_ratio 0.71 GB kept; EOS logical 922.68 -> 790.98 GB of 1.00 TB (79.10%). EOS now has room for runs_from_lxplus
       (step 7): copy CC->lxplus started (detached runs_from_lxplus_copy).'
   step_waits:
-    '7': detached runs_from_lxplus_copy (site copy FA ccin2p3 lxplus runs_from_lxplus)
     '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
   targets:
   - batch: disk_inventory
@@ -56318,11 +56314,6 @@ entries:
       ~/.local/bin/site (branch quoting fix, backup site.bak-20261201-quotebranch)
     written: '2026-12-01T05:01:29+00:00'
   step_why:
-    7:
-      feeds: 'what can be deleted on CC: the runs_from_lxplus duplicate once its only copy is back on lxplus'
-      if:
-      - 'lxplus has room: copy, verify, delete on CC'
-      - 'no room: stays on CC'
     8:
       feeds: 'Joaquin''s 2026-12-01 deletion decisions: how much CC and lxplus space they free'
       if:
