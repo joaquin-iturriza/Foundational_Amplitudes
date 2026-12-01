@@ -73961,6 +73961,12 @@ entries:
       neighbour_pools.py width_check (b16957795, repo-reviewer PASS) relabels every val pool of the 6 parents and 7 probes
       on a private standalone build at WT 1.4915 / 1.480327 / 1.508336; CPU job FA-ccin2p3-71c701b7 (target 3 h, limit 6 h).
       Also committed: the step 5 paragraph (5c3dcd36d, notes-editor PASS, verify_claims 0 problems).'
+  - at: '2026-12-01T16:19:40+00:00'
+    text: '2026-12-01: plan claims had failed on sec:extrap-copy l.20650-20701. Its src (python3 analysis/extrap_explain/legs_test.py)
+      runs under whatever python3 is first on PATH; under /usr/bin/python3 (matplotlib 3.10.8) the one-line x label of legs_shape_errors
+      overflowed the canvas, so plot_style.layout_record raised FigureLayoutError. Under .venv-cpu it passed, which is why
+      the commit made with .venv-cpu first on PATH passed. Fix at 10931f157: the label is split onto two lines. plan claims
+      now passes (verified watermark 10931f157), pushed.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
