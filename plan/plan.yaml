@@ -69896,6 +69896,18 @@ entries:
       fine-tune 128 beats 2048 (r50 1.45); Z+4g at 1e3 ran at 128 (not searched). Covered: tree targets at 1e4 and 1e3 ->
       128. Not covered: every target at 1e2; one-loop gg -> ZH at 1e3/1e4 at 50 epochs (the one-loop searches ran 8500 steps
       at 3162) -> batch searched there. Profile FA-ccin2p3-3f940f83 may move the step times; the choice is redone on its rates.'
+  - at: '2026-12-01T17:26:15+00:00'
+    text: '2026-12-01 equal steps and epochs (Joaquin 2026-12-01: ''10 epochs, but for our datasets use an amount of data
+      per dataset so that the number of steps and epochs is equal in both cases''): Daniel''s catalogue 135.2M train events
+      = 82520 steps per 10 epochs at batch 16384; catalog_v4 must then train on 135.2M events. recipes/catalog_v4_train.yaml
+      asks 109.9M: 1045 tree classes at n_train 100000, 108 one-loop classes (v4_*_nlo) at 50000 (D102 sizes). Every class
+      is short of the ~117.3k uniform share (or, keeping the tree:loop 2:1 ratio, 123.0k / 61.5k). The existing pools cannot
+      make it up: a train pool is exactly its recipe''s n_train (mix_compose composes the 25% default share chunk by chunk
+      from a control pool of the same n_events, recipe id includes n), the 35% flat share of a 117k pool needs 41k flat rows
+      where the 100k control holds 35k, and val/test are not training data. So the missing ~25.3M events need generation:
+      either the train pools regenerated at the new n_train (existing path scripts/job_catalog_v4_regen.sh + dsh_ default-share
+      MadEvent pools; ~+27 GB on CC''s 42 GB free, the old pools kept), or a top-up generation of only the extra rows (needs
+      loader support for two train parts of one class, one set of statistics). Not padded.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
