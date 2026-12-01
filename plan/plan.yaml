@@ -55537,6 +55537,39 @@ entries:
       else holds: the deletion asserts, model-only deletion as his correction asks, the list-then-delete stages, grouping
       by N/train_size/datsize/iters so that each width or size keeps its own winner, and the generator tags, which I checked
       against condor/generate_jobs_*.py.'
+  - at: '2026-12-01T01:39:41+00:00'
+    question: 'Joaquin 2026-12-01 ''Look for anything that is part of a sweep and apply the same as here, keep only the winning
+      model, delete the rest'', corrected ''Of course don''t delete the whole run information, just the models'': in lxplus
+      /eos/user/j/joiturri/jitu/amplitude_DSI/runs (amplitude_dsi, 413 GB, 6506 dirs), delete the model files (*.pt, *.pth,
+      *.ckpt, *.safetensors) of every losing trial of each HP search; the winner keeps everything; configs, logs, results
+      pickles, preds and plots of every trial stay. Tool amplitude_dsi tools/sweep_prune.py @26780f0, job scripts/job_sweep_prune.sh
+      (condor CPU job, 4 CPUs 8G 3h, runs path $PROJECT_DIR/runs). Stage 1 lists (sweeps.tsv, files.tsv, unmatched.tsv in
+      SCRATCH/zz_sweep_prune) and deletes nothing; totals, every unmatched tag treated as a scan with its model GB, and the
+      aspect_ratio question go to Joaquin before stage 2 (PRUNE_ARGS=--delete) deletes exactly files.tsv.'
+    prior: 'No prior pruning of amplitude_dsi runs; searched docs/results.tex, plan.yaml, site decisions (D679, D680 the only
+      amplitude_dsi ones; D19, D149, D605, D606, D678 for FA). amplitude_dsi: no committed tool picks a winner (tools/scaling/discovery.py
+      reads every trial''s pickle; plots use pickles, never model files).'
+    measure: 'Stage 1: per family/status trials, files, GB; winner per sweep with its val MSE; unmatched.tsv per tag dirs
+      and model GB (coverage). Stage 2: SWEEP_PRUNE_DONE files and GB, eos quota before/after.'
+    check: 'amplitude_dsi tests/test_sweep_prune.py 1 passed @26780f0: winner by best (min) eval not last; a no-result trial
+      loses; a trial whose runs differ in batch size marks its sweep skip_mixed_setting; SAMPLESIZE scan untouched and listed
+      in unmatched.tsv; only losers'' .pt removed, logs kept. Name parsing checked on LR_OPTIM, FIX_COMPUTE_2_LR_OPTIM, L2_OPTIM_ONLY,
+      L2_lr_grid_optim, muP_TEST (matched) and SAMPLESIZE, BS_INCREASE, PARAMETERS (not matched).'
+    fixed: 'A sweep = runs/ dirs equal after removing the searched value(s) right after _FINAL_ for LR_OPTIM (incl FIX_COMPUTE[_2]_,
+      NO_MUP_INIT), L2_OPTIM (incl ONLY), L2_lr_grid_optim (2 values), BS_FINDER (lr), muP_TEST/datasetsize/iters (lr). Everything
+      else (SAMPLESIZE*, ITERATIONS*, PARAMETERS, aspect_ratio, BS_INCREASE, GPUS_TEST, tests) untouched and listed in unmatched.tsv;
+      aspect_ratio (depth vs width at fixed size and lr) asked to Joaquin. Winner = lowest mean over its runs of the best
+      (min over evaluations) val preprocessed MSE, as FA sweep/prune.py keeps the best checkpoint''s val loss; HETEROSC trials
+      ranked by the same MSE (the quantity the scans report and compare across losses), not their NLL. Skipped: single-trial
+      sweeps, any run or trial differing in batchsize/iterations/subsample, no scored trial. Delete asserts: not the winner,
+      under runs/, model suffix.'
+    control: 'none: a deletion; stage 2 GB against files.tsv total and the eos quota change'
+    seeds: none
+    outcome: 'yes: stage 1 lists sweeps with winners and GB and unmatched tags; Joaquin sees totals; stage 2 SWEEP_PRUNE_DONE
+      rc 0, quota drops by about the GB listed. no: a winner, grouping or unmatched tag wrong on reading: fix tool before
+      stage 2; rc!=0: deleted.tsv says what went, rerun lists the rest.'
+    sources: 'Joaquin 2026-12-01 words above; best-checkpoint val selection as FA sweep/prune.py (the ''same as here''); 4
+      CPUs/3 h: ~3000 trial dirs on EOS FUSE, an estimate'
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
