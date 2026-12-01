@@ -55904,6 +55904,31 @@ entries:
       per reader in <manifest>.kept.tsv. tests/test_delete_debris.py: 9 passed locally. Dry run, then delete at the dry run''s
       GiB per site. Models, configs, metrics and logs never match (asserted). The prior cites the run_outs dead end and the
       29.84/29.9 GiB finding. No arms or seeds: a deletion.'
+  - at: '2026-12-01T20:09:53+00:00'
+    question: 'D712 (Joaquin 2026-12-01 ''2. Yes'': delete the 20.6 GiB of stored predictions on CC that no committed code
+      reads) and D713 (''3. Yes'': D678 extends to amplitude_DSI''s 132 GB of stored per-event predictions on lxplus, aspect_ratio
+      runs kept whole): (A) FA run_preds on CC without the ''named by open work'' keep, @c076eee84; (B) amplitude_DSI tools/delete_preds.py
+      @030e0cf on lxplus runs/.'
+    prior: 'D678 run_preds CC delete FA-ccin2p3-d3d5ab67 freed 8.27 GiB and kept 20.77 GiB named by open work, 8.01 GiB read
+      by committed readers, 5.43 live job, 0.45 within a day; lxplus FA delete FA-lxplus-6812c5aa 0.96 GiB. amplitude_DSI
+      runs_usage @da485b9: preds .npy 132.43 GB of 409.06. Dead end: open-work keep over every path component (generic names).'
+    measure: (A) dry run 'listed run_preds' GiB (expect ~20.8 plus files aged past a day), KEPT per reason (no 'named by open
+      work' line); delete 'deleted run_preds', df before/after. (B) dry run 'listed preds' GB and KEPT aspect_ratio / within
+      a day GB; delete DELETE_PREDS_DONE GB, EOS quota project line before/after.
+    check: '(A) tests/test_delete_debris.py 10 passed @c076eee84: runs only named by a held entry (held_fam, kit/named_kit)
+      are now deleted; the zng_uq glob reader still keeps kit_A_uq_*; live job, within a day, pools INPUT, queue unreadable
+      keep-all unchanged. (B) tests/test_delete_preds.py 1 passed @030e0cf: deletes old runs/*/preds/*.npy, keeps aspect_ratio
+      runs, files under a day, model.pt, non-npy files; dry run deletes nothing; refuses over 2x --expect-gb.'
+    fixed: (A) roots, file patterns, reader keep, live-job keep, 1-day freshness, 2x guard as the passed D678 design. (B)
+      runs/<run>/**/preds/*.npy only (runs_usage.py's preds_npy kind); a run whose name contains aspect_ratio (any case) kept
+      whole; no amplitude_DSI job is running (site runs, 2026-12-01 21:05); symlinks skipped; 2x guard.
+    control: 'none: a deletion; df/quota change against the manifest total'
+    seeds: none
+    outcome: 'yes: dry runs list prediction files only, (A) about 20.8 GiB, (B) about 132 GB minus aspect_ratio''s; deletes
+      at the dry-run size free about that. no: a listing far off (over 2x) or a non-prediction file listed: stop and fix before
+      deleting.'
+    sources: D712, D713 (Joaquin's words), D678, the passed D678 design (2026-12-01T04:13), 2x guard and 1-day freshness as
+      D550/D605 practice
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
