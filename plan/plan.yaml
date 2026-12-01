@@ -69240,6 +69240,16 @@ entries:
       sidecar rule (job_vob_born.sh, step 1); sizes <- D102; threshold edge beta 1e-5 <- MK 'threshold to 1 TeV' and kit's
       certified edge (catalog_v4_datasaving_looptt_probe.yaml); WT 1.4915 <- D145; MT 172.5 <- LOCKED_MT, MK 'one consistent
       choice of m_t everywhere'; QCD only <- MK 'start with QCD corrections only'; 43 GB <- df on CC 2026-12-01 (reviewer).
+    passed_at: '2026-12-01T12:59:56+00:00'
+    reviewer: 'Third attempt at a764c994b. The pure-QCD tree u u~ > t t~ entry now has beams [2,-2,6,-6] (mg5_pipeline_final.py:1081).
+      T+L3 is restored to T + one-loop e+e- -> t t~ at WT 1.4915. Which tree q q~ -> t t~ the pretrainings read is deferred,
+      with a reason, to the held GPU design, and this job builds both trees. Every new top pool runs from threshold (345.00000001725-1000,
+      the kit benchmark''s certified edge, as Michael Kraemer''s ''threshold to 1 TeV'' asks), with one top width (1.4915,
+      D145). Check 2: the one-in-a-million re-read flagged 44554 of 50000 ee_dd_ew_nlo rows before regeneration and 0 after
+      (vb_cost.json); the V/B spread std ln|V/B| is 1.8e-12 on e+e- -> d d~ QCD against 1.35 on u u~ -> d d~. Check 3: generation
+      only, pool sizes from D102. Disk: under 6 GB against 43 GB free on CC (df 2026-12-01). The V/B comparisons are reported
+      only. Searched docs/results.tex for gg_ttbar, gg_ttx, qcdborn and g g -> t t~; decisions D17, D102, D130, D142, D145,
+      D154, D657; the kit benchmark probe recipe.'
   step_waits: {}
   targets:
   - batch: ltuudd_vob_born
