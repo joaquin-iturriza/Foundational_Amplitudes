@@ -70177,11 +70177,6 @@ entries:
   decisions:
   - D629
   next:
-    5: 'Diagram encoder cost (step-5 finding: ~480 of 616 ms per step at batch 4096 is the llm4lhc encoder over 45504 diagrams):
-      an exactly equivalent faster encode in models/diagram_encoder_llm4lhc.py (diagrams bucketed by node count instead of
-      padded to N_max 10; fused attention where edge_feature_mode allows), equivalence test on CPU (outputs and gradients
-      to float tolerance), then a re-profile of v4_b4096/v4_b16384 in one short job; a cap on diagrams per process (max_diagrams)
-      changes the model and is Joaquin''s call, only asked'
     6: 'Step 4 under D708 (match compute): both catalogues at batch 16384, each pretraining the same V100 time as 10 of Daniel''s
       epochs (82520 steps x his measured step on step 4''s setup; planning 0.474 s -> 10.9 h; ours ~42.6k steps at 0.922 s,
       ~6.35 epochs of 109.9M, on the existing pools); Daniel''s train pools must be prebuilt on CC first (not in its pool
@@ -71628,12 +71623,6 @@ entries:
       encoder cost/speed/time, diagram encoder ms, bucket (no earlier speed change); site decisions --project FA for encoder,
       max_diagrams, D708 (found D709, D5, D6, D79, D93).'
   step_why:
-    5:
-      feeds: the step rate of our cells, hence their steps at matched compute (D708)
-      if:
-      - 'faster and equivalent: every later run picks it up, step 4 re-priced (more steps for ours at the same GPU time)'
-      - 'no exact gain: the encoder cost stands as part of our model''s price under D708; the cap question goes to Joaquin
-        with its cost'
     6:
       feeds: the catalogue comparison (D629)
       if:
@@ -71642,7 +71631,6 @@ entries:
   step_waits:
     '6': step 5; the Daniel train-pool prebuild; extrap_explain's check of the catalog_v4 _smix W-plus-b train pools against
       the current generator (FA-ccin2p3-eedf35c2 12f1dffe fefaea39 1da8556d 74799524 1cd371bf 051f7522)
-    '5': 'owner''s next turn: the D708 answer handed back first (coordinator, 2026-12-01)'
   handoff:
     state: '2026-12-01 ~18:30 UTC. Step-5 profile read (FA-ccin2p3-3f940f83, finding 2026-12-01): catalog_v4 step-4 cell at
       V100 616 ms/step at batch 4096, 919 at 16384, 134.5 without the llm4lhc diagram encoder (45504 diagrams, max 808 per
