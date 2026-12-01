@@ -70564,7 +70564,7 @@ entries:
       tab:arch: slim ~1.5x FLOPs, 3.3-3.7x worse at equal compute; D721), decisions D720-D722.'
   step_waits:
     '5': FA-ccin2p3-1487d4b6 FA-ccin2p3-6788aea7 FA-ccin2p3-ff856d16
-    '1': FA-ccin2p3-1584adbd (the slim fine-tune smoke's eval_delta; S1, S2 and the cell-rate pair already ended clean)
+    '1': FA-ccin2p3-00a1544c (fine-tune smoke leg attempt 4's eval_delta, after cef26729)
     '2': FA-ccin2p3-1584adbd (the slim fine-tune smoke's eval_delta; S1, S2 and the cell-rate pair already ended clean)
     '3': FA-ccin2p3-1584adbd (the slim fine-tune smoke's eval_delta; S1, S2 and the cell-rate pair already ended clean)
   targets:
