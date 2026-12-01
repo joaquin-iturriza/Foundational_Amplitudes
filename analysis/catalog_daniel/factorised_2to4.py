@@ -69,6 +69,16 @@ def main():
         print("MEDIAN", tag, json.dumps(summ[tag]))
     json.dump({"summary": summ, "probes": res}, open(os.path.join(HERE, "data", "factorised_2to4.json"), "w"), indent=1)
     plot(res)
+    # the claims' line: per set the medians, the probes under the network floor, the photon median without leptons
+    ref = json.load(open(os.path.join(HERE, "data", "kshot_context_cmp.json")))
+    import mg5_pipeline_final as mg
+    lep = lambda p: any(abs(int(q)) in (11, 13, 15) for q in mg.PROCESSES[p]["pdg_ids"][2:])
+    for tag, sel, key in (("g", "_g", "2to4 +g"), ("a", "_a", "2to4 +a")):
+        rs = {p: r for p, r in res.items() if p.endswith(sel)}
+        summ["+" + tag].update(under=sum(r["learned"] < ref[key]["floor"] for r in rs.values()),
+                               net_under=sum(r["net_learned"] < ref[key]["floor"] for r in rs.values()),
+                               learned_nolep=float(np.median([r["learned"] for p, r in rs.items() if not lep(p)])))
+    print(json.dumps({k.lstrip("+"): v for k, v in summ.items()}))
 
 
 def plot(res):
