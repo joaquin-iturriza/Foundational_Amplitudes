@@ -54726,10 +54726,6 @@ entries:
     8: 'Joaquin 2026-12-01 (''Yes, it''s fine to delete those''; ''Then of course delete the model predictions''): copy runs_from_lxplus
       back to lxplus and delete CC''s copy; delete unread CC cache entries and tmp/zz_catft_* scratch; delete stored per-event
       predictions on CC and lxplus except those a running job reads; manifests; worker a276f2db9a966a540'
-    9: 'D678 (Joaquin 2026-12-01 ''Then of course delete the model predictions, why woukd they be there??''): a delete_debris
-      class for stored per-event predictions in every runs/ dir on CC and lxplus (patterns preds_*.npz/.gz/.h5/.npy and the
-      kit score outputs; D149''s keep superseded for them; keep only files a running job reads; manifest per site; lxplus
-      through a condor CPU job), tested, then applied'
     11: 'amplitude_DSI runs/ usage by file kind (runs_usage.py @eaf3423, job amplitude_dsi-lxplus-da860800, reads only): GB
       per kind total and top 10 families, to the main session for Joaquin''s call on whether D678 reaches amplitude_DSI'
     12: 'D678 on lxplus: the run_preds dry run FA-lxplus-89d0d21f kept everything (condor_q fails inside a condor worker job:
@@ -56016,7 +56012,6 @@ entries:
       deleted; EOS 924.17 GB logical.'
   step_waits:
     '7': lxplus EOS free >= 35 GiB (10 GB free on 2026-12-01; a cache cleanup is running)
-    '9': FA-ccin2p3-d3d5ab67
     '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
     '11': amplitude_dsi-lxplus-1cbff1cc amplitude_dsi-lxplus-2af57cc0
     '12': 'a next owner of cc_disk: the condor_q-from-worker fix to tools/delete_debris.py live_text (handed off at the context
@@ -56150,11 +56145,6 @@ entries:
       if:
       - 'done: GB freed and free space per site reported to Joaquin'
       - 'a deletion refused: the refusal and its cause reported'
-    9:
-      feeds: 'D678: free CC and lxplus space held by stored predictions'
-      if:
-      - 'applied: GB freed per site reported'
-      - 'a pattern ambiguous (a file both a prediction and an input): listed, not deleted'
     11:
       feeds: what on lxplus amplitude_DSI runs holds the 413 GB, for D678's reach
       if:
