@@ -70307,6 +70307,50 @@ entries:
       let''s also search a little bit the lr''), D697 (''0.01 wight decay is probably fine then. use 1e-8 for lr floor'');
       Muon factor measured: cov_v4_long_hpo8 best over law 3.3 at 17056, 2.8 at 68224; thresholds: the measured seed spread
       of each cell'
+    fix_at: '2026-12-01T15:44:39+00:00'
+    fix: 'Holds: 4 cells match D695; 10 epochs each (D694); lr centred at 3x the law with a small lr-only search (D696 is
+      his explicit yes to a one-HP search, so D241 is met; 4 trials for ''a little bit''); muon_weight_decay 0.01 and floor
+      1e-8 (D697); HETEROSC; target A2 keys checked in analysis/preproc_settle/launch.py ARM[''A2'']; zero-shot check 2 confirmed
+      (dan_on_v4.json 2-58x against seed spread 0.034-0.099); the Muon ratios check out from inventory.csv (7.82e-3 over 2.36e-3
+      = 3.3; 3.65e-3 over 1.29e-3 = 2.8). FIX: (1) Check 18/11, the setup: ''every other key the config/ default'' does not
+      describe a catalog pretraining. config/default.yaml has optimizer AdamW, muon_weight_decay 0.1 and cosanneal_eta_min
+      0. config/amplitudes.yaml has the 8-dataset ee list, memmap false, dimensionless inputs, internal-mass and off-shellness
+      inputs off, and alphas_input off. The catalog A2 cell the target is taken from ran through scripts/job_catalog_v3_short.sh
+      v4_het_default25 (DIM, NORM and the reads). Name the launch path and base (job script and arm, or a run''s config.yaml)
+      for both catalogues and the lr-search trials. List every key that differs from it, with its reason: recipe and source,
+      memmap, the input flags, validation size, alphas_input, steps, lr, wd, eta_min, use_PIDs. Check that nothing in that
+      base needs use_PIDs false (config/amplitudes.yaml: mass_from_momenta requires use_PIDs false). If anything does, a second
+      knob moves with the embedding, and that is Joaquin''s call. (2) Check 9, the fine-tune HPs and decisions in force: the
+      144 fine-tunes use the law lr with no search, batch and steps unstated. D687 (''Muon from scratch and fine-tuned keep
+      searching lr'') and D649 (small-data fine-tunes search the batch) are in force. D692 drops ''the 8-trial DyHPO per cell''
+      of the pretrainings only. Either search the fine-tunes as those decisions say, or ask Joaquin whether D692''s ''the
+      HPO is not needed'' extends to the fine-tunes, with the cost of each. Also state the fine-tune steps per D_train. (3)
+      Check 2 after fine-tuning: still ''no data yet'', the same gap as FIX 2026-11-28 (c). Cite a read where the parent changed
+      median |log ratio| at D_train 1e2-1e4 (e.g. analysis/ft_edge/data/readout.json fine-tune vs scratch, with its numbers,
+      as an upper bound on a parent effect). Otherwise state that the fine-tune leg measures its own sensitivity and that
+      a NO there cannot be read as ''no catalogue effect''. (4) Check 16 and FIX (e) carried over: the four fine-tune targets
+      are not named. Name them and show that each is held out of both training sets, Daniel''s list included. For every read
+      (our 12 axes, Daniel''s 49 interpolation and 32 extrapolation, the fine-tune test pools), state how its test events
+      were sampled (catalog mixture, flat, Daniel''s MadEvent dsigma) and how that matches the question. (5) Check 14: no
+      disk or memory plan. Daniel''s dc_ training caches were deleted on CC (D131, and again found purged 2026-11-30), so
+      they must be rebuilt. dancat_het_pre''s memmap was 40 GB (results.tex par. ''Pretraining on it''), and catalog_v4 needs
+      its own cache. Give the site(s) holding each catalogue''s raw pools, the cache size per catalogue (shared by the 3 seeds
+      and the lr trials of a cell, shown shared), host RAM if in memory, and df -h now on the chosen site. (6) Check 15: Daniel''s
+      rate is scaled from llmcmp_c trials at batch 24576. Either take the time limits of the lr-search trials from a rate
+      at batch 16384 on his pools, or size the production runs from the search trials'' own measured rate (they are the same
+      setup) and say so. Also state the 0.929 s/step source''s batch, pools and precision (cov_v4_long_hpo8_cc_68224: batch
+      16384, catalog_v4_default25 = catalog_v4_train, same 1153 pools: fine). (7) Check 5: prior omits the pID against quantum-number
+      rerun on catalog_v4 (results.tex Particle encoding, fig:pidqn, analysis/qn_embedding/pidqn_lnmed.py @ae43b365a: R=0.90
+      [0.88,0.92] pp, 0.94 held-out, 1.16 on H3; the H3 top-mass confound bears on the pID cells). It still omits the items
+      FIX 2026-11-28 (f) asked for: dancat_het_pre (D59, 37 GPU-h, hp58), par:kshot_level and par:v4_vs_v3 (seed spreads 0.08-0.12).
+      Name them with their results. (8) Check 4: the outcome gives no rule for the embedding cross that D695 adds (the question
+      says Daniel''s interpolation split is expected to favour quantum numbers). State what result on pID against quantum
+      numbers, per catalogue, means yes or no, with the same seed-spread bar. (9) Check 1 (FIX 2026-11-28 (i), still open):
+      state in control that process count, process weighting and sampling (his MadEvent dsigma pools against our mixture)
+      differ as part of the catalogue axis. (10) Check 2, lr transfer wording: both Muon search bests sat at the window''s
+      top edge (lr_edge_pos 0.996), so 3.3 and 2.8 are lower bounds and do not show the ratio holds within 1.2x. Carry the
+      2.5 to 10 epoch transfer on D686 (Muon follows the AdamW law''s t^-0.435) and say the edge caveat. A best at the window''s
+      edge already moves the window, as written.'
   step_why:
     2:
       feeds: 'the D629 answer: is catalog_v4 clearly better on the foundation-model extrapolations'
