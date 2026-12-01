@@ -59484,9 +59484,9 @@ entries:
       - 'design FIX again: record a dead end with plan dead-end --next'
   owner:
     agent: a35cdcf50b5c3c999
-    state: stopped
+    state: working
     since: '2026-12-01T01:09:56+00:00'
-    state_at: '2026-12-01T01:47:09.810000+00:00'
+    state_at: '2026-12-01T03:55:42.284000+00:00'
     context: 220386
     context_at: '2026-12-01T01:56:48+00:00'
   designs:
