@@ -191,6 +191,7 @@ class MuPLGATrSlim(nn.Module):
         loss: str = "MSE",
         out_channels: int | None = None,
         layout: str = "1.4.4",
+        sign_channel: bool = False,
         *,
         parametrization: str = "mup",
         mup_base_shapes: dict | None = None,
@@ -206,8 +207,12 @@ class MuPLGATrSlim(nn.Module):
         self.loss = loss
         self.out_shape = out_s_channels
         self.sigma_after_pool = True
+        # sign_channel (HETEROSC with training.sign_head; set by experiment.init_data), as models/lloca.py: one more
+        # scalar readout row, the sign logit, between mu and sigma: rows [mu (k), sign (1), sigma (k)]
+        assert not sign_channel or loss == "HETEROSC", "sign_channel is the HETEROSC readout's sign row"
+        self.sign_channel = bool(sign_channel)
         if loss == "HETEROSC":
-            out_s_channels = 2 * out_s_channels
+            out_s_channels = 2 * out_s_channels + int(self.sign_channel)
 
         self.linear_in = Linear(
             in_v_channels=in_v_channels, in_s_channels=in_s_channels,

@@ -21,13 +21,13 @@ from experiment import AmplitudeExperiment  # noqa: E402
 MP, SP, MO, SO = 0.22, 5.47, 0.72, 0.74   # parent / own target mean and std
 
 
-def _slim(loss):
+def _slim(loss, sign=False):
     from models.lgatr_slim_mup import MuPLGATrSlim
     from particle_ids import GLOBAL_PROPERTY_MATRIX as G
     from wrappers import AmplitudeLGATrSlimMuPWrapper
     net = MuPLGATrSlim(in_v_channels=1, out_v_channels=0, hidden_v_channels=8, in_s_channels=16, out_s_channels=1,
                        hidden_s_channels=16, num_blocks=2, num_heads=2, mlp_ratio=2, attn_ratio=2, loss=loss,
-                       out_channels=1)
+                       out_channels=1, sign_channel=sign)
     w = AmplitudeLGATrSlimMuPWrapper(net, token_size=0, d_particle_hidden=16)
     w.setup_particle_features(use_pids=False, property_matrix=G)
     with torch.no_grad():   # muP's zero-init readout would make every output 0: give it weights
@@ -282,3 +282,25 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             f()
             print(f"{name} OK")
+
+
+def test_sign_channel_rows_mu_sign_sigma():
+    """training.sign_head under HETEROSC on slim (experiment sets model.net.sign_channel): readout rows [mu, sign,
+    sigma]; the wrapper returns mu and the sign logit as pooled, sigma softplus-ed; the sigma stage trains the last row."""
+    torch.manual_seed(0)
+    w, b = _slim("HETEROSC", sign=True), _batch()
+    assert w.net.linear_out.readout_s.out_features == 3
+    out = _run(w, b)
+    assert out.shape == (6, 3), out.shape
+    fm, tok, ptr = b
+    with torch.no_grad():
+        from wrappers import _block_diagonal_attn_mask
+        z = w._run_net(fm, w._scalars(tok, fm, ptr, None), attn_mask=_block_diagonal_attn_mask(ptr, fm.device))
+        zp = z.view(6, 5, 3).mean(1)
+    torch.testing.assert_close(out[:, :2], zp[:, :2], rtol=1e-5, atol=1e-6)
+    torch.testing.assert_close(out[:, 2], F.softplus(zp[:, 2]).clamp_min(1e-6), rtol=1e-5, atol=1e-6)
+    try:
+        _slim("MSE", sign=True)
+        raise AssertionError("sign_channel without HETEROSC must be refused")
+    except AssertionError as e:
+        assert "sign row" in str(e)

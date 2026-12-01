@@ -2442,7 +2442,8 @@ class AmplitudeExperiment(BaseExperiment):
             # sigma], models/lloca.py sign_channel); out_channels stays the target's dimension, so the sigma split
             # (the last out_shape channels), the sign split (the last remaining one) and the sigma stage (the last
             # out_shape rows) read the rows by role
-            assert self.modelname == "LLOCAMuPTransformer", "sign_head under HETEROSC is implemented on the μP LLoCa net"
+            assert self.modelname in ("LLOCAMuPTransformer", "MuPLGATrSlim"), \
+                "sign_head under HETEROSC is implemented on the μP LLoCa and L-GATr slim nets"
             assert not int(self.cfg.model.get("sign_pair_dim", 0) or 0), \
                 "model.sign_pair_dim is not combined with HETEROSC (the pair channels would sit where sigma does)"
             assert self.cfg.model.net.get("sigma_after_pool", True), "sign_head under HETEROSC needs sigma_after_pool"
