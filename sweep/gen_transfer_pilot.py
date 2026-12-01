@@ -144,6 +144,9 @@ FIXED = {
     "data.generation_onehot": "true", "data.generation_feature": "true",
     "data.mass_from_momenta": "false", "data.coupling_scalars": "true",
     "data.internal_mass_scalars": "true", "data.offshell_per_event": "true",
+    # the study's target is the pre-R one: config/amplitudes.yaml's R default (preproc_settle) would stack on the factors
+    "data.target_physics_factor": "false", "data.target_physics_orders": "false", "data.target_physics_antenna": "false",
+    "data.target_physics_dim_only": "false", "data.target_physics_iden": "false",
     "data.target_propagators": "true", "data.target_propagator_tchannel": "false",
     "data.target_propagator_tchannel_max_final": 2, "data.internal_mass_pdgs": "[23,6,25,24]",
     "model": "lloca", "model.use_diagrams": "false", "model.particle_encoder_hidden": 0,

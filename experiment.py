@@ -198,9 +198,40 @@ MODEL_TITLE_DICT = {
 }
 
 
+# the keys of the target factor R (config/amplitudes.yaml) with the values of a run that predates them
+_R_KEYS = (("target_physics_factor", False), ("target_physics_orders", False), ("target_physics_antenna", False),
+           ("target_physics_dim_ref", "shat"), ("target_physics_dim_only", False), ("target_physics_iden", False),
+           ("target_physics_eikonal", False), ("target_physics_hybrid", False), ("target_physics_hybrid_blend", 0.0),
+           ("target_physics_s0", 289.0), ("target_physics_couplings", None), ("target_physics_alpha_inv", 132.507))
+
+
+def resolve_target_keys(cfg):
+    """R is the default target, but (a) a V/B target (data.target_over_born) is not R-divided, and (b) a fine-tune whose
+    parent trained on another target keeps the parent's keys, read from the parent's config.yaml (a key the parent's
+    config lacks was fitted at its old default); fine_tune.target_stats=own refits the target and keeps the run's keys."""
+    d = cfg.data
+    ft = cfg.get("fine_tune", None)
+    pp = ft.get("pretrained_path", None) if ft is not None else None
+    if pp and cfg.get("warm_start_idx", None) is None and str(ft.get("target_stats", "parent")) != "own":
+        pcfg = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(pp))), "config.yaml")
+        if os.path.exists(pcfg):
+            pd = OmegaConf.load(pcfg).get("data", {})
+            with open_dict(cfg):
+                for k, dflt in _R_KEYS:
+                    d[k] = pd.get(k, dflt)
+        else:
+            LOGGER.warning(f"fine-tune: no {pcfg}: the target keys stay as configured")
+    if bool(d.get("target_over_born", False)) and bool(d.get("target_physics_factor", False)):
+        with open_dict(cfg):
+            for k in ("target_physics_factor", "target_physics_orders", "target_physics_antenna",
+                      "target_physics_dim_only", "target_physics_iden"):
+                d[k] = False
+
+
 class AmplitudeExperiment(BaseExperiment):
     def init_physics(self):
         assert not self.cfg.training.force_xformers
+        resolve_target_keys(self.cfg)
 
         # Recipe-based data path: derive the dataset name list / amp_orders from
         # the `data.processes` spec before anything reads cfg.data.dataset.
