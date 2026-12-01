@@ -104,8 +104,9 @@ a.hist(ys, bins=30, color=ps.C.blue, label='converged sweeps')
 # both from their sources rather than typed in
 _tpl = yaml.safe_load(open(os.path.join(REPO, "sweep", "sweep_config_jeanzay_template.yaml")))
 _lr = next(e for e in _tpl["search_space"] if e["name"] == "training.lr")
-a.axvspan(math.log10(_lr["low"]), math.log10(_lr["high"]), color=ps.C.green, alpha=0.2,
-          label=rf'template window $[{ps_sci(_lr["low"])},{ps_sci(_lr["high"])}]$')
+if "low" in _lr:   # since D687 the template's window comes from sweep/lr_law.py at each sweep's (t, D)
+    a.axvspan(math.log10(_lr["low"]), math.log10(_lr["high"]), color=ps.C.green, alpha=0.2,
+              label=rf'template window $[{ps_sci(_lr["low"])},{ps_sci(_lr["high"])}]$')
 _med = 10 ** float(np.median(ys))
 a.axvline(math.log10(_med), color=ps.C.vermillion, ls='--', label=rf'median ${ps_sci(_med)}$')
 a.set_xlabel(r'$\log_{10}$ optimal learning rate'); a.set_ylabel('sweeps')

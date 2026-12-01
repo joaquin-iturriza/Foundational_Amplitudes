@@ -30,32 +30,26 @@ fixed_params:
   training.get_ID: 'false'
   training.regularization: L2
   training.save_intermediate: 'false'
-  training.scheduler: WSD
-  training.wsd_cooldown_frac: 0.125
+  # Joaquin's defaults of 2026-12-01 (D685, D687), fixed and not searched; set here as well as in config/default.yaml
+  # because a sweep with base_config (a fine-tune) otherwise inherits its parent run's values
+  training.scheduler: CosineAnnealingLR
+  training.cosanneal_warmup_frac: 0.10
+  training.regularization_lambda: 1e-8
+  ema: 'false'
+  fine_tune.layer_decay: 0.9         # inert without fine_tune.pretrained_path
 
-# HP search space — same format as before.
-# DyHPOSampler pre-samples n_candidates configs from this space at init.
-# Search space centred on the empirical HPO optima (422 converged sweeps; see
-# docs/results.tex sec:lrlaw). lr obeys the inverted-U law across horizon and
-# transfers across width (muP) -- NEVER re-sweep lr per width. The band below is
-# the peak/under-converged default (~1.2 decade). For a fixed-horizon sweep,
-# centre on lr_center(t) = 1e-2 * min((t/3000)**0.5, (t/3000)**-0.55) and set
-# low = lr_center/3, high = lr_center*3; apply the t^-0.55 decay only when
-# over-training a fixed dataset past its loss floor.
+# lr window from sweep/lr_law.py (D686, D687): see sweep/sweep_config_jeanzay_template.yaml
+lr_law:
+  setting: scratch      # pretraining | scratch | fine-tune
+  d_train: null         # training events per process (required for scratch and fine-tune)
 search_space:
 - name: training.lr
+  type: float_log       # low/high from lr_law
+- name: training.muon_weight_decay
   type: float_log
-  low: 1.0e-03      # peak band [1e-3, 3e-2]; was 1e-6..1e-2 (6 decades, mostly empty)
-  high: 3.0e-02
-- name: training.regularization_lambda
-  type: float_log
-  low: 1.0e-10      # optima p5-p95 within [2.5e-11, 9.8e-7]; cap high at 1e-6
-  high: 1.0e-06
-- name: training.cosanneal_warmup_frac
-  type: float_uniform
-  low: 0.05         # optima median 0.15; floor at 0.05 (was 0.0)
-  high: 0.2
+  low: 1.0e-03
+  high: 0.3
 - name: training.cosanneal_eta_min
   type: float_log
-  low: 1.0e-10      # weakest knob, spans full range; narrow (or fix ~1e-8)
+  low: 1.0e-10      # weakest knob, spans full range
   high: 1.0e-07

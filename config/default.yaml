@@ -103,7 +103,7 @@ training:
                       # compute floor; nw=4 no better, nw=6 oversubscribes 8 CPUs and hangs).
                       # local/none also sets 2; 0=main thread (safe on Windows).
 
- optimizer : AdamW
+ optimizer : MuonAdamW   # D685 (2026-12-01): Muon the default; old runs keep theirs through their saved config.yaml
  lr: 3.e-4
  batchsize: 16384        # decided operating point: biggest BS that fits (nh<=8 on V100 32GB).
                          # For the 448-dataset joint run this also keeps ~36 events/dataset per
@@ -120,10 +120,10 @@ training:
  muon_weight_decay: 0.1  # decoupled, Muon matrices only (Moonshot's value)
  muon_rms: 0.2           # update RMS at muP's base width (AdamW's typical RMS)
 
- scheduler: WSD
+ scheduler: CosineAnnealingLR   # D685: cosine (WSD's gain too small to leave it)
  scheduler_scale: 1
  cosanneal_warmup_steps: 0
- cosanneal_warmup_frac: 0.0   # if > 0, overrides warmup_steps: warmup = frac * increment_steps
+ cosanneal_warmup_frac: 0.10  # D685; if > 0, overrides warmup_steps: warmup = frac * increment_steps
  cosanneal_eta_min: 0
  wsd_cooldown_frac: 0.125  # scheduler WSD (D423): (1 - sqrt) cooldown over this last fraction of the steps; warmup and floor as the cosine's
  reduceplateau_factor: 0.1
@@ -223,7 +223,7 @@ training:
 
  regularization: L2       # decided default (was null): L2 penalty folded into loss_no_reg /
                           # checkpoint selection / HPO objective; lambda is a swept HP.
- regularization_lambda: 1e-5
+ regularization_lambda: 1e-8   # D685, fixed, not searched
 
  result_path: null
 
@@ -278,7 +278,7 @@ fine_tune:
  offshell_stats: parent       # off-shellness input: the parent's column scale where the parent saw it vary (else fitted here), or `own` (refit every column)
  parent_offshell_stats: null  # [mean, std] per column, for a parent older than data_stats.json's record (tools/offshell_stats.py)
  lr_scale: 0.1                # global LR multiplier on top of base LR (sweep: 0.01–1.0)
- layer_decay: 1.0             # LLRD: lr = base_lr * lr_scale * layer_decay^depth (1.0 = no decay)
+ layer_decay: 0.9             # D687, fixed, not searched; LLRD: lr = base_lr * lr_scale * layer_decay^depth (1.0 = no decay)
  freeze_blocks: []            # list of block indices to freeze, e.g. [0,1,2,3]
  reset_output_head: false     # re-init linear_out weights after loading
  grow_width: false            # the parent has half this run's num_heads: grow it function-preservingly (models/grow_width.py, D285)

@@ -56,9 +56,12 @@ def repo_config(name):
     f = os.path.join(ROOT, "sweep", f"sweep_config_{name}.yaml")
     if os.path.exists(f):
         try:
-            return yaml.safe_load(open(f))
+            cfg = yaml.safe_load(open(f))
         except Exception:
             return None
+        sys.path.insert(0, ROOT)
+        from sweep.lr_law import apply_lr_law   # a config whose lr window the law sets (drive.py keeps no copy)
+        return apply_lr_law(cfg)
     return None
 
 
