@@ -68349,9 +68349,9 @@ entries:
       text D702 approves.'
   owner:
     agent: a4bd1245ffd6fad1a
-    state: stopped
+    state: working
     since: '2026-12-01T17:31:44+00:00'
-    state_at: '2026-12-01T17:46:46.513000+00:00'
+    state_at: '2026-12-01T18:07:41.786000+00:00'
     context: 228086
     context_at: '2026-12-01T17:53:16+00:00'
   designs:
@@ -73191,9 +73191,9 @@ entries:
       - 'reproduced: only the val pools need the relabel'
   owner:
     agent: ab645606aae7025bc
-    state: working
+    state: stopped
     since: '2026-12-01T14:30:27+00:00'
-    state_at: '2026-12-01T17:52:52.083000+00:00'
+    state_at: '2026-12-01T18:01:12.225000+00:00'
     context: 235936
     context_at: '2026-12-01T18:07:05+00:00'
   designs:
