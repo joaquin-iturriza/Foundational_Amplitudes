@@ -54918,9 +54918,9 @@ entries:
     - 11
   owner:
     agent: a21b8d52cb75bf027
-    state: working
+    state: stopped
     since: '2026-12-01T05:05:13+00:00'
-    state_at: '2026-12-01T05:05:13+00:00'
+    state_at: '2026-12-01T05:21:09.374000+00:00'
     context: 102203
     context_at: '2026-12-01T05:26:21+00:00'
   designs:
@@ -71921,9 +71921,9 @@ entries:
       - 'does not: reported with step 3, the catalog model builds the extra leg itself'
   owner:
     agent: aca7b5e11137608a0
-    state: stopped
+    state: working
     since: '2026-12-01T04:31:04+00:00'
-    state_at: '2026-12-01T05:06:32.186000+00:00'
+    state_at: '2026-12-01T05:26:07.824000+00:00'
     context: 201456
     context_at: '2026-12-01T05:02:37+00:00'
   designs:
