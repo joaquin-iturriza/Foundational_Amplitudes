@@ -107,15 +107,19 @@ def main():
             import mg5_pipeline_final as mg
             for k, x in (("g", 21), ("a", 22), ("Z", 23), ("H", 25)):   # step 5's copy sets
                 for s in ("H2", "H2p5"):
-                    sets[f"{s} +{k}"] = [p for p in sets[s] + sorted(set(v4e) - set(sets[s])) if v4e.get(p) == x
+                    sets[f"{s}+{k}"] = [p for p in sets[s] + sorted(set(v4e) - set(sets[s])) if v4e.get(p) == x
                                          and p in V4_SET.get(s, ())]
+            held = set().union(*(set(sets[s]) for s in ("H2", "H2p5", "H3")))
             for fam, has in FAMILY.items():
-                sets[fam] = sorted(p for p in near if has([int(q) for q in mg.PROCESSES[p]["pdg_ids"][2:]]))
+                # held-out processes only: step 5 adds per-event reads of training parents to `near`
+                sets[fam] = sorted(p for p in near if p in held and has([int(q) for q in mg.PROCESSES[p]["pdg_ids"][2:]]))
         for s, ps in sets.items():
             rk = [ranks(near[p], par.get(p)) for p in ps if p in near]
             rk = [x for x in rk if x and x[-1] is not None]
             vs = [res["probes"][f"{arm}|{p}"] for p in ps if f"{arm}|{p}" in res["probes"]]
             vs = [v for v in vs if "refused" not in v]
+            if "+" in s and s[:1] == "H":
+                res.setdefault("sets", {})[s] = sorted(set(res.get("sets", {}).get(s, [])) | set(ps))
             res["summary"][f"{arm}|{s}"] = {
                 "n": len(ps), "n_parent_trained": len(rk),
                 "share_parent_first": float(np.mean([x[-1] == 1 for x in rk])) if rk else None,
@@ -140,29 +144,39 @@ def figures(res):
     import plot_style as ps
     ps.use()
     COL["v4_qn"] = ps.C.yellow; gc = "0.5"
-    # 1: per probe, the median shape error against its own truth and against the mapped parent, per arm (+g, +a)
-    fig, axs = ps.figure(2, 1)
-    for ax, tag in zip(axs, ("_g", "_a")):
-        keys = sorted({k.split("|")[1] for k in res["probes"] if k.endswith(tag)})
-        w = 0.8 / len(DC); vals = []
-        for ia, a in enumerate(DC):
+    def shape_panel(ax, arms, keys, ylabel):
+        """per probe, the median shape error against its own truth (filled) and the mapped parent's target (open)"""
+        w = 0.8 / len(arms); vals = []
+        for ia, a in enumerate(arms):
             for ik, p in enumerate(keys):
                 r = res["probes"].get(f"{a}|{p}")
                 if not r or "refused" in r:
                     continue
-                y = ik + (ia - (len(DC) - 1) / 2) * w
+                y = ik + (ia - (len(arms) - 1) / 2) * w
                 ax.plot([r["med_shape_own"]], [y], "o", ms=3, color=COL[a], label=ARM_NAMES[a] if ik == 0 else None)
                 ax.plot([r["med_shape_par"]], [y], "o", ms=3, mfc="none", color=COL[a]); vals += [r["med_shape_own"], r["med_shape_par"]]
         ax.plot([], [], "o", color=gc, label="vs own truth"); ax.plot([], [], "o", mfc="none", color=gc, label="vs parent's target at mapped event")
-        ax.set_xscale("log"); ax.set_yticks([]); ax.set_ylabel("probe" + (" + gluon" if tag == "_g" else " + photon"))
+        ax.set_xscale("log"); ax.set_yticks([]); ax.set_ylabel(ylabel)
         ax.set_xlabel(r"median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})-{\rm median}|$")
         ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
         if vals:
             lo, hi = int(np.floor(np.log10(min(vals)))), int(np.ceil(np.log10(max(vals))))
             ax.set_xlim(10.0 ** lo, 10.0 ** hi)
-        ax.set_ylim(len(keys) + 6, -1)      # room under the probes for the legend inside the axes
+        ax.set_ylim(len(keys) + max(6, len(keys) // 4), -1)      # room under the probes for the legend inside the axes
         ps.legend(ax, "lower right", ncol=2)
+    # 1: Daniel's probes (+g, +a), the four Daniel arms
+    fig, axs = ps.figure(2, 1)
+    for ax, tag in zip(axs, ("_g", "_a")):
+        shape_panel(ax, DC, sorted({k.split("|")[1] for k in res["probes"] if k.endswith(tag) and k.split("|")[0] in DC}),
+                    "probe" + (" + gluon" if tag == "_g" else " + photon"))
     ps.save(fig, os.path.join(FIGS, "legs_shape_errors"))
+    # 1b (step 5): catalog_v4's probes with a trained parent, one leg more (grouped by the added particle) and 2->5
+    v4p = {s: [p for k in ("g", "a", "Z", "H") for p in res.get("sets", {}).get(f"{s}+{k}", [])] for s in ("H2", "H2p5")}
+    if any(v4p.values()):
+        fig, axs = ps.figure(2, 1)
+        for ax, s in zip(axs, ("H2", "H2p5")):
+            shape_panel(ax, V4, v4p[s], "probe, " + SET_NAMES[s])
+        ps.save(fig, os.path.join(FIGS, "legs_v4_shape_errors"))
     # 2: the parent's median rank among the training processes against layer, per arm and set
     fig, axs = ps.figure(2, 1)
     for ax, arms, sets in ((axs[0], DC, ("+g", "+a")), (axs[1], V4, ("H2", "H2p5"))):
