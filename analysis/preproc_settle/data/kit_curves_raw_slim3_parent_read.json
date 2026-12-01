@@ -1,0 +1,20 @@
+{
+ "bars_nats": {
+  "separation": 0.5493061443340549,
+  "end_up": 0.34657359027997264
+ },
+ "rows": {
+  "kit_A_uq_zg_me2_n500000_t200000_pre_slim3_A0_seed43": {
+   "separation": 1.0757821113212724,
+   "end_up": 0.20826225582200486,
+   "v_min": -5.3915743758185535,
+   "v_min_step": null,
+   "v_end": -5.183312119996549,
+   "well": false,
+   "train_curve": "batch median",
+   "gap_min_step": 129000,
+   "gap_median_second_half": 0.036227595036020244,
+   "val_rises_over_bar": 33
+  }
+ }
+}

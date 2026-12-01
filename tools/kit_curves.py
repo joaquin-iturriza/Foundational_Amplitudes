@@ -243,12 +243,28 @@ def raw_read(data):
     d = json.load(open(data))
     rows = {}
     for run, e in sorted(d.items()):
-        if not e.get("train_eval"):
+        t, src = e.get("train_eval"), "train_eval"
+        if not t and e.get("ema") is False and not e.get("reg") and e.get("loss"):
+            # no EMA and no L2: the per-batch training loss has validation's weights and loss, so its median over each
+            # validation interval is the like-for-like pair (preproc_settle step 4, FA-lxplus-e27bd191, a joint run
+            # whose result.json kept no train_eval curve)
+            L, k = np.asarray(e["loss"], float), e["every"]
+            t, src = [float(np.nanmedian(L[i * k:(i + 1) * k])) for i in range(len(e["val_curve"]))], "batch median"
+        if not t:
             print(f"{run}: no train_eval curve")
             continue
-        q = quality(e["val_curve"], e["train_eval"], drop_first=False, settled=True)
+        v = np.asarray(e["val_curve"], float)
+        q = quality(v, t, drop_first=False, settled=True)
+        g = smooth(v) - smooth(t)
+        # the gap's own course (an overfit widens it steadily; a spiky run moves it both ways) and the validation
+        # rises above the separation bar between two evaluations
+        q.update(train_curve=src, gap_min_step=int(np.argmin(g) + 1) * e["every"],
+                 gap_median_second_half=float(np.median(g[len(g) // 2:])),
+                 val_rises_over_bar=int(np.sum(np.diff(v) > BAR["separation"])))
         rows[run] = q
-        print(f"{run:70s} sep {q['separation']:6.2f}  end_up {q['end_up']:6.2f}  " + ("good" if q["well"] else "BAD"))
+        print(f"{run:70s} sep {q['separation']:6.2f}  end_up {q['end_up']:6.2f}  " + ("good" if q["well"] else "BAD")
+              + f"  ({src}; gap min at step {q['gap_min_step']}, median gap 2nd half {q['gap_median_second_half']:.2f},"
+              f" {q['val_rises_over_bar']} val rises > {BAR['separation']:.2f})")
     print(f"{sum(q['well'] for q in rows.values())} of {len(rows)} good")
     json.dump({"bars_nats": BAR, "rows": rows}, open(data.replace(".json", "_read.json"), "w"), indent=1)
 
