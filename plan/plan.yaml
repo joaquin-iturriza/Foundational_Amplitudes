@@ -37066,6 +37066,12 @@ entries:
     answers_after: '2026-11-17T04:29:14+00:00'
     covers:
     - draft_rewrite
+  - said_at: '2026-12-01T20:03:30.427000+00:00'
+    text: 4. If possible yes
+    decision: D717
+    answers_after: '2026-11-29T02:56:32+00:00'
+    covers:
+    - draft_rewrite
   decisions:
   - D365
   - D445
@@ -37073,6 +37079,7 @@ entries:
   - D462
   - D464
   - D471
+  - D717
   next:
     3: 'Het loss vs MSE (Fig. 9, removed from the draft by Joaquin 2026-11-13): come back to it. The het network leaves ~1-11%
       of 2->2 test events unfitted with large sigma (median |Delta| better 118/146, MSE worse on most 2->2); evaluation checked,
@@ -37275,8 +37282,10 @@ entries:
       2026-11-17T10:50, 2026-11-04T19:36, 2026-11-16T20:00, 2026-10-05T02:23, 2026-11-11T02:09, 2026-11-27T12:55, 2026-11-26T16:45
       (other topics: loops, Sec. 2 resampling, transfer plan, catalog, KIT datasets and kit, sampling, writing skill, clusters):
       none says which of the twelve'
-    blocks_steps: &id002
+    blocks_steps:
     - 5
+    answered_at: '2026-12-01T20:03:30.427000+00:00'
+    decision: D717
   owner:
     agent: a4d6b61206a410633
     state: stopped
@@ -38082,21 +38091,6 @@ entries:
       if:
       - 'he names figures: their owners draw them as separate files'
       - 'he says none: nothing redrawn'
-  ask: 'Scope: whether all twelve figures of your Secs. 3-6 that show MSE (data saving, generation mix, pp coverage, steering,
-    pIDs vs quantum numbers, unseen, target, Muon, few events, ladder rung focus, KIT median, KIT bulk) get new versions in
-    the median of |log(|M|^2_pred/|M|^2_true)|, as separate files shown to you first, or only some of them.'
-  waiting_since: '2026-11-29T02:56:32+00:00'
-  searched: 'site decisions --project FA (D642: no draft figure redrawn, new figures shown first; D613/D614: relative measures
-    for future results; D643: target figure caption). His messages: 2026-11-28T19:09 (meeting notes: ''all plots in terms
-    of a relative measure'' said of the ladder/star transfer plots, ''do not show MSE'' a technical item; no draft figure
-    list, and D642 after it says he decides after seeing them); 2026-11-14T04:31 (draft LaTeX paste); 2026-11-10T02:08 (draft
-    rewrite request, before the meeting); 2026-11-17T01:19, 2026-11-17T03:17, 2026-10-27T04:01, 2026-10-09T14:36 (figure corrections
-    of those days, not the metric); 2026-10-14T16:48, 2026-11-13T06:45, 2026-10-06T00:17, 2026-10-29T15:59, 2026-11-17T10:50,
-    2026-11-04T19:36, 2026-11-16T20:00, 2026-10-05T02:23, 2026-11-11T02:09, 2026-11-27T12:55, 2026-11-26T16:45 (other topics:
-    loops, Sec. 2 resampling, transfer plan, catalog, KIT datasets and kit, sampling, writing skill, clusters): none says
-    which of the twelve'
-  blocks_steps: *id002
-  checked_until: '2026-12-01T04:09:37+00:00'
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
   question: 'How does our latest setup (emission-scale target, HETEROSC, mu-P LLoCa), from scratch and fine-tuned from a pretraining,
@@ -41701,7 +41695,7 @@ entries:
       (a pasted LaTeX template); 2026-11-10T02:08 (draft and slide uploads); 2026-10-26T17:18 (settings warnings relayed from
       another session); 2026-10-15T02:49 and 2026-10-06T00:17 (old transfer-study plan instructions, not this sentence)'
     blocks: nothing
-    blocks_steps: &id003 []
+    blocks_steps: &id002 []
   owner:
     agent: a275e674e217bc7c6
     state: stopped
@@ -43961,7 +43955,7 @@ entries:
     (a pasted LaTeX template); 2026-11-10T02:08 (draft and slide uploads); 2026-10-26T17:18 (settings warnings relayed from
     another session); 2026-10-15T02:49 and 2026-10-06T00:17 (old transfer-study plan instructions, not this sentence)'
   blocks: nothing
-  blocks_steps: *id003
+  blocks_steps: *id002
   writeup: ae083a6ab
   runs_override: the 14 listed sweeps were driven by sweep/drive.py with their state on the local machine (sweeps_local/<name>;
     'local' has no site registry); each summary.txt lists every trial finished, 0 failed, and every result is read in results.tex
@@ -54928,7 +54922,7 @@ entries:
       about another result); 2026-11-16T20:00, 2026-11-10T02:08, 2026-11-14T04:31, 2026-10-22T02:42, 2026-10-06T00:17, 2026-10-15T02:49:
       unrelated'
     blocks: deleting amplitude_DSI's stored predictions
-    blocks_steps: &id004
+    blocks_steps: &id003
     - 11
   owner:
     agent: a21b8d52cb75bf027
@@ -56202,7 +56196,7 @@ entries:
     about another result); 2026-11-16T20:00, 2026-11-10T02:08, 2026-11-14T04:31, 2026-10-22T02:42, 2026-10-06T00:17, 2026-10-15T02:49:
     unrelated'
   blocks: deleting amplitude_DSI's stored predictions
-  blocks_steps: *id004
+  blocks_steps: *id003
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
@@ -75307,7 +75301,7 @@ entries:
       or the 3x offset), 2026-10-26T02:03 (asks for quick Muon vs AdamW tests, not a default change), 2026-09-28T15:30 (diagram
       encoder and ema complaint, unrelated)'
     blocks: the default.yaml optimizer change only
-    blocks_steps: &id005
+    blocks_steps: &id004
     - 3
   owner:
     agent: acdebbc7902abe11c
@@ -75851,4 +75845,4 @@ entries:
     or the 3x offset), 2026-10-26T02:03 (asks for quick Muon vs AdamW tests, not a default change), 2026-09-28T15:30 (diagram
     encoder and ema complaint, unrelated)'
   blocks: the default.yaml optimizer change only
-  blocks_steps: *id005
+  blocks_steps: *id004
