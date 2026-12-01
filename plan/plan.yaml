@@ -72099,7 +72099,7 @@ entries:
   step_waits:
     '6': extrap_explain's relabel of the 52 W-plus-b classes (owner a6d078836b4d19700) and steps 7/8
     '7': FA-ccin2p3-90a1cc78
-    '8': the detached site copy dan_train_copy (its DONE event)
+    '8': FA-ccin2p3-117abded
   handoff:
     state: '2026-12-01 ~21:30 UTC. Joaquin: diagram encoder off (D709), compute matched as equal steps at equal batch (D710),
       and (latest) L-GATr slim the default network, the comparison''s four cells in slim with the same HPs. LLoCa no-encoder
