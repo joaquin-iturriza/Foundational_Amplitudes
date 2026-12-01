@@ -75602,8 +75602,9 @@ entries:
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
     '5': step 7 (the _smix W-plus-b relabel)
-    '8': 'the coordinator''s go on the relabel scope: all train/val/test pools of the 305 catalog_v4 processes labelled at
-      top width 0 (analysis/extrap_explain/data/wt0_processes.json), relabelled at 1.4915 by tools/relabel_pools.py --apply'
+    '8': 'FA-ccin2p3-daff6328 FA-ccin2p3-63b6c50d FA-ccin2p3-37ceb461 FA-ccin2p3-ea0f245d FA-ccin2p3-335d46cd FA-ccin2p3-74101943
+      FA-ccin2p3-ba4357da FA-ccin2p3-99738fa3 FA-ccin2p3-658ff0a7 FA-ccin2p3-bd85a027 FA-ccin2p3-aa1e4836 FA-ccin2p3-edaaa998
+      FA-ccin2p3-54340eed FA-ccin2p3-4d109946 FA-ccin2p3-95426891 FA-ccin2p3-2599e87e '
   targets:
   - batch: smoke
     wall_h: 1.0
