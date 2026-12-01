@@ -1,0 +1,114 @@
+"""Pretraining batch and length on the frontier of validation loss against GPU-hours (catalog_case, Joaquin 2026-12-01:
+"if we know that say we could do 20 epochs with a higher batchsize in roughly the same amount of time, then of course
+that should be done, this kind of pareto frontier has to be taken into account").
+
+Model (an estimate; its assumptions are printed with it):
+  L_16384(S)   the loss a catalog_v4 run at batch 16384 reaches at the end of S steps: the best val_loss_no_reg of the
+               best trial of each horizon's search (cov_v4_long_hpo8_cc_17056 / _68224 and the batch scan's 16384
+               search), fitted with L(S) = A S^-a + L_inf
+  B_crit(L)    the batch scan's critical batch at its three targets (par:cbs_scan: 2500, 4420, 6690 at -1.66, -2.08,
+               -2.30), linear in L, held at 6690 below -2.30 (the scan has no lower target)
+  S_B(L)       = S_16384(L) (1 + B_crit/B) / (1 + B_crit/16384)   (S = S_min(1 + B_crit/B), the scan's law)
+  GPU-h        = S_B(L) x t(B) / 3600, t(B) the measured V100 seconds per step (STEP_S)
+Usage: python3 analysis/catalog_case/batch_frontier.py collect   (CPU job on CC; run again to read)
+       python3 analysis/catalog_case/batch_frontier.py plot
+"""
+import json, os, sys
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "data", "frontier_curves.json")
+SWEEPS = ["cov_v4_long_hpo8_cc_17056", "cov_v4_long_hpo8_cc_68224", "cbs_b2048", "cbs_b4096", "cbs_b8192",
+          "cbs_b16384", "cbs_b32768"]
+# V100 s/step, the batch scan's (validation every 85 steps included; par:cbs_scan, scan_state.py @8fb4916cb);
+# replaced by the step-5 profile's pure rates when it is read
+STEP_S = {2048: 0.663, 4096: 0.72, 8192: 0.82, 16384: 1.02, 32768: 1.89}
+BCRIT = [(-1.66, 2500.0), (-2.08, 4420.0), (-2.30, 6690.0)]   # par:cbs_scan claims t166/t208/t230.B_crit
+N_TRAIN = 109_959_600                                          # catalog_v4 training events (preproc_settle smokes)
+
+REMOTE = r'''
+import glob, json, os, sys
+out = {}
+for s in sys.argv[1:]:
+    rs = []
+    for f in glob.glob(f"sweeps/{s}/results/*.json"):
+        r = json.load(open(f))
+        rs.append({k: r.get(k) for k in ("hp_idx", "t_steps", "val_loss", "val_curve", "validate_every")})
+    out[s] = rs
+print("FRONTIER " + json.dumps(out))
+'''
+
+
+def collect():
+    sys.path.insert(0, os.path.join(HERE, "..", ".."))
+    from analysis.common import site_python
+    d = site_python(REMOTE, SWEEPS, "FRONTIER")
+    os.makedirs(os.path.dirname(DATA), exist_ok=True)
+    json.dump(d, open(DATA, "w"))
+    print({k: len(v) for k, v in d.items()})
+
+
+def bcrit(L):
+    Ls, Bs = zip(*BCRIT)
+    return float(np.interp(-L, [-x for x in Ls], Bs))   # linear in L between targets, held at the ends
+
+
+def best_end(rs):
+    """(horizon steps, best val_loss_no_reg) of a search's best trial"""
+    ok = [r for r in rs if r.get("val_curve")]
+    r = min(ok, key=lambda r: min(r["val_curve"]))
+    return len(r["val_curve"]) * r["validate_every"], min(r["val_curve"]), r
+
+
+def fit(S, L):
+    from scipy.optimize import curve_fit
+    f = lambda s, A, a, Li: A * s ** -a + Li
+    p, _ = curve_fit(f, S, L, p0=(10.0, 0.3, min(L) - 0.3), maxfev=20000)
+    return lambda s: f(np.asarray(s, float), *p), p
+
+
+def plot():
+    d = json.load(open(DATA))
+    pts = []
+    for s in ("cbs_b16384", "cov_v4_long_hpo8_cc_17056", "cov_v4_long_hpo8_cc_68224"):
+        S, L, r = best_end(d[s])
+        pts.append((S, L)); print(f"{s}: best trial hp{r['hp_idx']} min val_loss_no_reg {L:.4f} by step {S}")
+    S16, L16 = map(np.array, zip(*sorted(pts)))
+    Lf, p = fit(S16, L16)
+    print(f"L_16384(S) = {p[0]:.3g} S^-{p[1]:.3g} + {p[2]:.4f}")
+    Sgrid = np.geomspace(1e3, 1.5e6, 400)                    # 16384-steps grid
+    res = {}
+    for B, t in STEP_S.items():
+        L = Lf(Sgrid)
+        SB = Sgrid * np.array([(1 + bcrit(l) / B) / (1 + bcrit(l) / 16384) for l in L])
+        res[B] = (SB * t / 3600, L, SB * B / N_TRAIN)
+    sys.path.insert(0, os.path.join(HERE, "..", ".."))
+    import plot_style as ps
+    fig, ax = ps.figure(1, 1, width="half")
+    for B, (h, L, ep) in res.items():
+        m = ep <= 40
+        ax.plot(h[m], L[m], label=f"$B={B}$")
+        for e in (5, 10, 20):
+            i = np.argmin(abs(ep - e))
+            if ep[i] <= 40:
+                ax.plot(h[i], L[i], "o", ms=3, color=ax.lines[-1].get_color())
+    ax.plot([], [], "o", ms=3, color="gray", label="5, 10, 20 epochs")
+    ax.set_xscale("log"); ax.set_xlabel(r"$t_{\rm V100}$ [GPU h]")
+    ax.set_ylabel(r"$\mathcal{L}_{\rm val}$")
+    ax.set_xlim(0.3, 400); ps.legend(ax, loc="upper right")
+    os.makedirs(os.path.join(HERE, "figs"), exist_ok=True)
+    ps.save(fig, os.path.join(HERE, "figs", "batch_frontier"))
+    summ = {}
+    for B, (h, L, ep) in res.items():
+        summ[B] = {f"ep{e}": {"gpu_h": float(np.interp(e, ep, h)), "L": float(np.interp(e, ep, L))} for e in (5, 10, 20, 40)}
+        for H in (25, 50, 100):
+            summ[B][f"L_at_{H}h"] = float(np.interp(H, h, L))
+    json.dump({"fit": list(map(float, p)), "points": [list(map(float, x)) for x in pts], "step_s": STEP_S,
+               "by_batch": summ}, open(os.path.join(HERE, "data", "batch_frontier.json"), "w"), indent=1)
+    for B, s in summ.items():
+        print(B, " ".join(f"{k}: {v['gpu_h']:.1f}h L={v['L']:.3f}" for k, v in s.items() if k.startswith("ep")),
+              " ".join(f"{k}={v:.3f}" for k, v in s.items() if k.startswith("L_at")))
+
+
+if __name__ == "__main__":
+    {"collect": collect, "plot": plot}[sys.argv[1]]()
