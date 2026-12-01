@@ -74028,7 +74028,11 @@ entries:
     - analysis/extrap_explain/legs_test.py
     - analysis/extrap_explain/neighbour_pools.py
     - scripts/job_extrap_copy.sh
-  dead_ends: []
+  dead_ends:
+  - tried: 'card variants as the cause of the _smix W-plus-b labels (width_check, FA-ccin2p3-5173010d: WT 1.4915/1.480327/1.508336,
+      WZ 2.4952, WW 2.085, sm UFO widths, MT 173)'
+    why: none reproduces any _smix pool; the medians are unchanged across the variants
+    at: '2026-12-01T19:41:18+00:00'
   asks: []
   step_why:
     2:
