@@ -72434,6 +72434,22 @@ entries:
   - at: '2026-12-01T02:18:11+00:00'
     text: '2026-12-01: correction to the previous finding: the standalone-rebuild fix of tools/factorised_2to4.py is commit
       0e17304f9.'
+  - at: '2026-12-01T03:30:52+00:00'
+    text: '2026-12-01: step 3 legs read (collect FA-ccin2p3-e8b62cc5, legs_test.py; no probe refused, 2000 events each). (a)
+      Daniel 2->4 probes, median over 20 per set, median|e - med| own truth vs parent''s target at the mapped event, C_med,
+      copy slope b of e_own on (t_P@map - t); verdict counts YES/partial/NO/not separable (median): with diagrams +g 0.97
+      vs 0.87, C_med 1.16, b 0.54, 13/3/4/0; +a 0.89 vs 0.96, 1.00, 0.49, 6/5/9/0. Without diagrams +g 0.99 vs 0.88, 1.10,
+      0.58, 10/8/2/0; +a 0.93 vs 1.08, 0.94, 0.47, 5/7/8/0. Diagrams+order target +g 1.00 vs 0.91, 1.12, 0.56, 11/3/6/0; +a
+      0.95 vs 0.92, 1.08, 0.53, 11/2/7/0. No top trained +g 1.07 vs 0.94, 1.12, 0.60, 9/5/4/2; +a 0.98 vs 1.13, 0.95, 0.47,
+      8/3/9/0. Gate: the parent''s own-pool error 0.07-0.12 against the probe/parent split >= 1.0, so all but 2 separable.
+      Reading: the prediction sits about halfway between the probe''s own truth and the parent''s target (b ~0.5): a partial
+      copy, slightly toward the parent with a gluon, level with a photon. Parent''s last-layer median rank among ~1350 training
+      processes: 10/7 (diagrams +g/+a), 47/2 (no diagrams), 6/3 (orders), 3/3 (no top); parent first in 5-35%. (b) catalog_v4
+      (parent trained in 102 of 218 one-leg-more and 30 of 38 2->5): parent''s last-layer median rank best run 280 / 3.5,
+      particle-ID 19 / 1, quantum-number 9 / 1; first 0% / 20%, 2% / 53%, 4% / 77%. Z + n g (8): rank 116.5 / 15.5 / 2.5;
+      W + n g (9): 334 / 40 / 4; H H (5 with a trained parent): 49 / 7 / 6. t t~ H family (27, no trained parent): nearest
+      training processes are heavy-top (mt300) t t~ / single-top + H, Z processes (e.g. g g -> t t~ H nearest g g -> t t~
+      Z at mt300 under particle-ID and quantum-number inputs). Single seed per arm. Figures figs/legs_shape_errors, figs/legs_parent_rank.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
