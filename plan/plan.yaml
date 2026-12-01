@@ -73086,7 +73086,7 @@ entries:
     - 5
   owner:
     agent: a70280f05ec2cf6ee
-    state: stopped
+    state: closed
     since: '2026-12-01T10:28:17+00:00'
     state_at: '2026-12-01T12:03:43.142000+00:00'
     context: 280638
@@ -73573,29 +73573,36 @@ entries:
   step_waits:
     '4': the Jean Zay scan read (detach jz_scan_read, owner a15be3d92b2a125a8) folded into collect and the figures
   handoff:
-    state: 'Figures v2 drawn by committed code at 522a9bc40 from CC + lxplus + Jean Zay + sweeps_local + 2026-09 harvest:
-      4734 searches, 4652 drawn, 82 excluded with reasons (data/excluded.json), 163 outliers; captions passing check_caption
-      in scratchpad caps3.json of session 71602535. Sensitivity figure (Joaquin 2026-12-01, D673): per-search tercile spread
-      vs a 200-shuffle null, binomial+Holm per HP and setting: lr passes in every setting; in fine-tunes the lr scale (0.53
-      of 449) and layer-wise lr decay (0.13 of 428, p 8e-11) also pass; every other HP is within noise (warm-up fine-tune
-      p 0.006 and Muon wd fine-tune p 0.043 nominal only). Before Jean Zay, layer-wise lr decay was nominal only (8 searches):
-      this changed with the redraw and goes to Joaquin as a question with the figure, not as a result. Pairs on median |ln
-      ratio| (score_zs_hp_defaults_pairs.json): Muon/AdamW 0.318 [0.281,0.358] pp, 0.364 [0.327,0.543] e+e-; WSD/cosine 0.930
-      [0.849,1.048], 0.895 [0.759,1.101], a tie. Open plan ask (holds step 3): does Joaquin agree with the proposed defaults,
-      EMA fixed or searched.'
-    decisions: 'Joaquin''s: D658 scope, D673 sensitivity, D649/D426 batch, D155/D158 Muon, D423 WSD. Mine: failure penalties
-      (15*1.5^k chains, old fixed 10.0) are not losses (collect marks them penalty); sensitivity only over trials at >=0.9
-      of a search''s longest trial (multi-fidelity), lr trend removed (quadratic in log effective lr) before other HPs; mattered
-      = beyond the search''s 95% shuffle null, per HP x setting a one-sided binomial vs 0.05 with Holm (design passed 2026-12-01);
-      pair tie band = class bootstrap widened by the 68k pair''s MSE seed ratio (assumption, no saved predictions of that
-      pair); setups never pooled'
-    ruled_out: 'uploading git bundles to Jean Zay through the relay (any size stalls: the relay->JZ path drops large segments
-      and the relay shell /usr/rbin cannot run the clamp; pacing 1 KB writes failed); site sync now has JZ fetch trunk from
-      GitHub itself'
+    state: 'Joaquin decided (2026-12-01, recorded by the coordinator): D685 cosine, warm-up 0.10, EMA off and not searched,
+      Muon, L2 1e-8; Muon from scratch and fine-tuned keep lr searched with the window centred on the AdamW law x Muon''s
+      measured factor (''1. yes, center the window and keep search''); layer-wise lr decay fixed at 0.9, not searched (''2.
+      yes''); pretraining takes the AdamW law (Muon agrees there, 1 search ratio 1.16). Step 5 NOT STARTED (no edits made):
+      carry all of it into config/default.yaml (scheduler CosineAnnealingLR, cosanneal_warmup_frac 0.10, ema false (already),
+      optimizer MuonAdamW, regularization_lambda 1e-8, fine_tune.layer_decay 0.9) and sweep/sweep_config_jeanzay_template.yaml
+      + sweep_config_template.yaml (scheduler cosine, drop wsd_cooldown_frac, drop ema/ema_decay/cosanneal_warmup_frac from
+      search_space and fix them, regularization_lambda fixed 1e-8, layer_decay out of fine-tune spaces at 0.9; lr window [c/3,3c]
+      with c = AdamW law x factor), plus .claude/context/fa-canonical-setup.txt and fa-sweeps-and-hpo rule 2/4 text. Planned
+      mechanism: new sweep/lr_law.py with lr_centre(setting, t_steps, d_train) and apply_lr_law(cfg) for a template block
+      lr_law: {setting, d_train}; called in sweep/generate_sweep.py init_sampler (covers generate_sweep and drive.py; run_trial
+      reads the space from the pickled state); fine-tune spaces that search fine_tune.lr_scale get the window divided by the
+      fixed training.lr; refuse outside the law''s steps range (Muon factor measured 533-8500 steps; AdamW laws: pretraining
+      500-1.3e5, scratch/fine-tune 4-7.2e4). Laws (lr_rules.json ''rules'', AdamW, MSE, random at batch 16384): pretraining
+      lr=10^-0.7873 t^-0.4346; scratch log10 lr=-2.8282-0.2803 lt-0.2196(lt-3.5)^2+0.3333 lD; fine-tune log10(lr x scale)=-2.0131-0.2298
+      lt-0.1257(lt-3.5)^2+0.1199 lD; Muon factors 6.2 scratch, 1.65 fine-tune (muon_on_adamw_law summary median_ratio), 1
+      pretraining. Cell-based generators (sweep configs with cells:) are not covered by init_sampler alone: check generate_finetune_ext/drive
+      cell expansion. Needs tests in .venv-cpu, the repo-reviewer before merge, worktree under worktrees/. Muon weight decay
+      stays searched (open). Figures and captions delivered: lr_steps_by_batch, lr_batch_by_steps, muon_on_adamw_law, layer_decay_loss
+      (scratchpad caps_lr2d.json), lr_rule_steps etc. (caps_batch.json).'
+    decisions: 'Joaquin''s: D685 (defaults), his 2026-12-01 answers above, D649 batch, D673 sensitivity. Mine: AdamW law =
+      ''AdamW, MSE, random'' fits at batch 16384 (largest setup); Muon factor = median ratio of Muon best lr over the AdamW
+      law (interior bests only); joint fit adds (log t-3.5)^2 where BIC prefers; one-trial runs are no search (lr_figs.load);
+      effective batch = min(B, n_train/2)'
+    ruled_out: single lr per setting (Joaquin); AdamW law unmodified for Muon from scratch/fine-tune (6.2x/1.65x off)
     running: none
-    files: analysis/hp_defaults/{collect,lr_figs,summary_figs,sensitivity,score_pairs,site_scan}.py, data/{inventory,excluded,sensitivity,lr_cells,other_hps,pairs,outliers}.json,
-      data/scan_{ccin2p3,lxplus,jeanzay}.txt, analysis/preproc_settle/data/score_zs_hp_defaults_pairs.json, figs/{lr_cells_*,other_hps,optimizer_scheduler,lr_outliers,hp_sensitivity}.png
-    written: '2026-12-01T02:06:51+00:00'
+    files: analysis/hp_defaults/lr_batch.py, analysis/hp_defaults/data/lr_rules.json, analysis/hp_defaults/figs/*, config/default.yaml,
+      sweep/sweep_config_jeanzay_template.yaml, sweep/sweep_config_template.yaml, sweep/generate_sweep.py (init_sampler),
+      .claude/context/fa-canonical-setup.txt
+    written: '2026-12-01T12:32:10+00:00'
   targets:
   - batch: lxplus_scan
     wall_h: 2.0
