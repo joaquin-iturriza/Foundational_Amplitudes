@@ -55746,6 +55746,7 @@ entries:
     '9': steps 8's worker (a276f2db9a966a540) finishing the copy, census and scratch deletions; then a cc_disk owner designs
       the predictions class
     '10': amplitude_dsi-lxplus-2ccd39c5
+    '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
   targets:
   - batch: disk_inventory
     wall_h: 1.0
