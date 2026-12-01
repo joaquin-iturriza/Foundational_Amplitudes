@@ -70195,6 +70195,8 @@ entries:
       two one-GPU jobs, 300 steps at batch 2048/4096/8192/16384/32768 on step 4''s catalog_v4 cell and on Daniel''s catalogue
       (trial_0058''s config), model.use_diagrams=false; then the batch frontier redrawn at those rates (batch_frontier.py
       STEP_S), the step count (steps matched at equal batch, D710) and the re-price of step 6'
+    8: 'Daniel''s no-encoder step rates: once prebuild FA-ccin2p3-17628c8c of recipes/catalog_daniel_train.yaml reads CACHED,
+      submit job_step_profile.sh STEP_PROFILE_SET=catalog_case_nodiag_dan (design passed 2026-12-01)'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -71754,6 +71756,11 @@ entries:
       - 'the frontier still puts 16384 (or 8192) on top: 82520 steps at 16384 for both (10 of Daniel''s epochs), re-priced'
       - 'another batch tops it: that batch, the step count re-derived as 10 of Daniel''s epochs at it, re-priced, sent to
         Joaquin as the proposal'
+    8:
+      feeds: the batch and step count of the catalogue comparison and its GPU cost
+      if:
+      - 'prebuild ends clean: submit the dan profile job'
+      - 'prebuild fails or disk short: read its log, fix, resubmit before the dan job'
   step_waits:
     '6': extrap_explain's W-plus-b label-check jobs FA-ccin2p3-eedf35c2 12f1dffe fefaea39 1da8556d 74799524 1cd371bf 051f7522
       and step 7
