@@ -73176,6 +73176,11 @@ entries:
       LaTeX draft, no HP default)'
     blocks_steps:
     - 3
+    answered_at: '2026-12-01T12:50:01+00:00'
+    decision: D685
+    withdrawn_at: '2026-12-01T12:50:01+00:00'
+    withdrawn_why: 'D685 (2026-12-01 10:40) settles the defaults: cosine, warm-up 0.10, EMA off and not searched, Muon, L2
+      1e-8'
   - ask: 'Scope: the lr defaults your words of 2026-11-30 ask us to agree on. Do you take the Muon lr rules of the lr-against-steps
       figure as defaults within the steps they cover, and beyond them keep searching lr, or should we run Muon lr searches
       to fill the gaps?'
