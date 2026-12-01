@@ -59676,6 +59676,11 @@ entries:
       cells; the disk layout and the readout tool keep moving
     blocks_steps:
     - 2
+    answered_at: '2026-12-01T20:29:25+00:00'
+    decision: D650
+    withdrawn_at: '2026-12-01T20:29:25+00:00'
+    withdrawn_why: D650 ('Okay, that's fine do that and please move on', 2026-11-29) approved the one-seed redesign of the
+      test that replaced these earlier, larger designs; they were never run
   - ask: 'GPU budget: 845 GPU-h (about 907 with the likely searches), above 30 with no decision covering it. Joaquin, do I
       run the preprocessing test once the critical-batch protocol is final (D623)? 602 runs: every target at each setting''s
       working-point HPs with three seeds, a search only for a target that loses there; spread over CC, lxplus and Jean Zay
