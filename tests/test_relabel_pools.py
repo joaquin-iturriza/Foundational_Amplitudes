@@ -62,5 +62,52 @@ def test_alphas_refusals():
             rp.alphas_sidecar(os.path.join(d, "e.alphas.npy"))
 
 
+def test_apply_rewrites_short_alphas(monkeypatch, tmp_path):
+    """--apply: a pool off at the current backend is relabelled (old kept as .pre_relabel), a short alphas sidecar is
+    rewritten whole (old kept), a reproduced pool with a full sidecar is left untouched"""
+    import json
+    import numpy as np
+    rng = np.random.default_rng(0)
+    n, nf = 50, 4
+    m = rng.normal(size=(n, nf, 4)); m[:, :2, 0] = 100 + np.abs(m[:, :2, 0])
+    amp = rng.uniform(1, 2, n)
+    monkeypatch.setitem(rp.mg.PROCESSES, "v4_fake", {"nfinal": 2, "pdg_ids": [1, -1, 1, -1], "mg5_generate": "x"})
+    monkeypatch.setattr(rp.datagen, "ensure_backend", lambda p: "sa")
+    monkeypatch.setattr(rp.mg, "detect_compiled_backend", lambda sa: (0, 0, "drv", "eff"))
+    monkeypatch.setattr(rp.mg, "row_to_slot_perm", lambda *a: None)
+    monkeypatch.setattr(rp, "live_reader", lambda *a: None)
+    scale = {"v": 1.0}
+
+    class Pipe:
+        def __init__(self, *a): pass
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def compute(self, ev, perm=None, alphas=None): return amp * scale["v"]
+    monkeypatch.setattr(rp.mg, "CppDriverPipe", Pipe)
+    rec = {"process": "v4_fake", "per_event_alphas": True, "physics": {"alpha_s": {"alphas_mz": 0.118, "rule": "1loop_nf5_mu_sqrt_shat"}}}
+    q = m[:, 0] + m[:, 1]
+    al = rp.mg.compute_alphas(np.sqrt(q[:, 0] ** 2 - (q[:, 1:] ** 2).sum(1)), alphas_mz=0.118)
+    man = str(tmp_path / "man.jsonl")
+
+    def pool(name, short):
+        path = str(tmp_path / name)
+        np.save(path, np.concatenate([m.reshape(n, 16), np.tile([1, -1, 1, -1], (n, 1)), amp[:, None]], 1))
+        json.dump(rec, open(path + ".recipe.json", "w"))
+        np.save(path[:-4] + ".alphas.npy", al[:10] if short else al)
+        return path
+    a = pool("a.npy", short=True)                      # reproduced, short sidecar
+    r = rp.relabel(a, apply=True, manifest=man)
+    assert r["reproduced"] and r["alphas_rewritten"] == n and not os.path.exists(a[:-4] + ".pre_relabel.npy")
+    assert np.array_equal(np.load(a[:-4] + ".alphas.npy"), al) and len(np.load(a[:-4] + ".alphas.pre_relabel.npy")) == 10
+    b = pool("b.npy", short=False)                     # reproduced, full sidecar: untouched
+    assert "time" not in rp.relabel(b, apply=True, manifest=man) and not os.path.exists(b[:-4] + ".alphas.pre_relabel.npy")
+    scale["v"] = 1.5
+    c = pool("c.npy", short=False)                     # off: relabelled, old kept
+    r = rp.relabel(c, apply=True, manifest=man)
+    assert not r["reproduced"] and "alphas_rewritten" not in r
+    assert np.allclose(np.load(c)[:, -1], amp * 1.5) and np.allclose(np.load(c[:-4] + ".pre_relabel.npy")[:, -1], amp)
+    assert len(open(man).readlines()) == 2
+
+
 if __name__ == "__main__":
     test_live_reader(); test_alphas_refusals(); print("ok")

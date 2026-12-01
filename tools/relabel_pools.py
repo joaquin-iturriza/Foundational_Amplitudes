@@ -6,13 +6,14 @@ is. Else, with --apply: labels non-finite or <= 0 refuse the pool, and so does a
 <pool>.pre_relabel.npy, the new one appears by one rename, <pool>.relabel.json records what changed, and a line goes
 to the manifest (path, rows, sha256 before and after, max / median relative change, rows changed, commit, time). The
 recipe sidecar is not touched (same events, same recipe); a memmap cache keys on the pool's end bytes and checks its
-canaries against the file, so a cache of the old labels is not reused.
+canaries against the file, so a cache of the old labels is not reused. With --apply a short <pool>.alphas.npy (fewer rows than
+the pool) is rewritten whole from the same rule, old file kept as <pool>.alphas.pre_relabel.npy, reproduced pool or not.
     python tools/relabel_pools.py --select wb [--roles val test train] [--tag smix] [--shard K/N] [--head N]
                                   [--apply --manifest M.jsonl] [pool.npy ...]
 --select v4: every catalog_v4 tree entry; --select wb: every catalog_v4 tree entry with a W (+-24) and a b (+-5) among its legs, its _<tag>_ pools of each role.
 --head N: label only the first N rows of each pool (a census; never writes). One RELABEL {json} line per pool.
 """
-import argparse, glob, hashlib, json, os, re, subprocess, sys, time
+import argparse, glob, hashlib, json, os, re, shutil, subprocess, sys, time
 
 import numpy as np
 import yaml
@@ -21,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import datagen  # noqa: E402
 import mg5_pipeline_final as mg  # noqa: E402
 
+FREE_FLOOR = 5e9   # bytes left free on the pool's filesystem after a write (shared disk: other jobs write there)
 TOL = 1e-6   # neighbour_pools' self-check: the current standalone reproduces the _smixq pools to <= 1.1e-10
 
 
@@ -156,27 +158,40 @@ def relabel(path, head=None, apply=False, manifest=None):
     r = {"pool": path, "process": p, "rows": int(n), "of": int(len(rows)), "max": float(d.max()), "median": float(np.median(d)),
          "changed": int((d > TOL).sum()), "sec_per_event": (time.time() - t0) / max(n, 1), "reproduced": bool(d.max() <= TOL),
          "alphas_sidecar_rows": int(len(side))}
-    if head is not None or r["reproduced"] or not apply:
+    short = len(side) != len(rows)   # a sidecar of fewer rows than its pool is rewritten whole from the same rule
+    if head is not None or not apply or (r["reproduced"] and not short):
         return r
     why = live_reader(path, p)
+    if not why and shutil.disk_usage(os.path.dirname(path)).free < os.path.getsize(path) + FREE_FLOOR:
+        why = f"less than {FREE_FLOOR / 1e9:.0f} GB free beside the pool"   # the old file stays: the new one is a full copy
     if why:
         r["refused"] = why
         return r
     bad = ~np.isfinite(new) | (new <= 0)
-    if bad.any():
+    if not r["reproduced"] and bad.any():
         r["refused"] = f"{int(bad.sum())} labels non-finite or <= 0"
         return r
-    data = np.array(rows)
-    data[:, -1] = new
-    keep = path[:-len(".npy")] + ".pre_relabel.npy"
-    assert not os.path.exists(keep), f"{keep} exists: relabelled before"
-    tmp = path[:-len(".npy")] + f".tmp{os.getpid()}.npy"
-    np.save(tmp, data)
-    r.update(sha_before=sha(path), sha_after=sha(tmp), time=time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+    r.update(time=time.strftime("%Y-%m-%dT%H:%M:%S%z"),
              commit=subprocess.run(["git", "-C", os.path.dirname(os.path.abspath(mg.__file__)), "rev-parse", "HEAD"],
-                                   capture_output=True, text=True).stdout.strip(), kept_as=keep)
-    os.link(path, keep)          # the old labels stay, same inode, before the new file replaces the name
-    os.replace(tmp, path)
+                                   capture_output=True, text=True).stdout.strip())
+    if short:
+        akeep = al_path[:-len(".npy")] + ".pre_relabel.npy"
+        assert not os.path.exists(akeep), f"{akeep} exists: rewritten before"
+        atmp = al_path[:-len(".npy")] + f".tmp{os.getpid()}.npy"
+        np.save(atmp, al)
+        os.link(al_path, akeep)
+        os.replace(atmp, al_path)
+        r.update(alphas_rewritten=int(len(al)), alphas_kept_as=akeep)
+    if not r["reproduced"]:
+        data = np.array(rows)
+        data[:, -1] = new
+        keep = path[:-len(".npy")] + ".pre_relabel.npy"
+        assert not os.path.exists(keep), f"{keep} exists: relabelled before"
+        tmp = path[:-len(".npy")] + f".tmp{os.getpid()}.npy"
+        np.save(tmp, data)
+        r.update(sha_before=sha(path), sha_after=sha(tmp), kept_as=keep)
+        os.link(path, keep)          # the old labels stay, same inode, before the new file replaces the name
+        os.replace(tmp, path)
     with open(path + ".relabel.json", "w") as f:
         json.dump(r, f, indent=1)
     with open(manifest, "a") as f:
