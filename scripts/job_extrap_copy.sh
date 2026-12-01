@@ -2,7 +2,7 @@
 #SBATCH --job-name=extrap_copy
 #SBATCH --cpus-per-task=8
 #SBATCH --time=04:00:00
-#SBATCH --tmp=5G                  # node-local $TMPDIR: width_check builds its private standalones there (13 processes, ~100-300 MB each)
+#SBATCH --tmp=0                   # width_check builds its private standalones in $TMPDIR: 3-4 MB each on CC (du of v4_bbx_gwpwm, v4_bbx_ghhwpwm, v4_udx_bbxwp), ~50 MB per job; idle htc nodes have no node tmp to reserve
 #SBATCH --output=extrap_copy_%j.out
 #SBATCH --error=extrap_copy_%j.out
 #
