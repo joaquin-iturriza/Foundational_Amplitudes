@@ -72377,6 +72377,13 @@ entries:
       7f4e8bc8, v4_pid f82423bc, v4_qn a958f121; atmap (afterok legs_pools) b8b2c38c, 4da5d98e, a85e3b04, 0f5fb585; collect
       e8b62cc5 afterok all 16. Target 3 h (Daniel jobs: 40 reads x ~200 s at 2000 events = 2.2 h; v4: 107k events at step
       1''s 2450/min = 44 min + 10 min build, qn 1.5x), limit 4 h; disk ~2.8 GB (480 reads x 5.4 MB) of 9 GB free.'
+  - at: '2026-12-01T02:17:35+00:00'
+    text: '2026-12-01: factorised_2to4 rerun FA-ccin2p3-b2a534d2 (log read): 33 of 40 probes refused ''no compiled C++ backend''
+      (parent standalones pruned under D209; the Daniel path never rebuilt them). The 7 read: var(log t4 - log t3) moved old
+      -> new by 0 to -0.24 (d4_uux_gzz_g 1.75 -> 1.62, d4_dbx_ubxwm_g 2.44 -> 2.20, d4_db_dba_g 2.57 -> 2.33; d4_uux_csxwm_g,
+      d4_gc_cccx_g unchanged). Fix 1dd... (factorised_2to4 rebuilds a pruned standalone on every probe). Rerun FA-ccin2p3-598f4763
+      (CPU, 4 h), then the network''s parent at the mapped events FA-ccin2p3-47167739 (1 GPU, afterok; 2 GPU-h declared).
+      Par ''Design (ii) on the data'' stands until both are read.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
