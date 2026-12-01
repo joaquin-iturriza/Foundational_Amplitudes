@@ -75523,6 +75523,22 @@ entries:
       from the pools'' rule, sidecar checked where it has the row. (c) The defect is likely catalog-wide, wherever the top
       width enters. Census of every catalog_v4 tree _smix val pool (--select v4, f54fd5415, 8 jobs: 8ed66018 c8fbae8f 746f9f52
       80662e76 045b5201 f458963d 160445ba 81687964). No --apply until the repo-reviewer passes.'
+  - at: '2026-12-01T21:17:04+00:00'
+    text: '2026-12-01: step 7 settled. (a) What labelled the old _smix pools: top width 0. The width test FA-ccin2p3-1c837df3
+      (width_check @abe888336, 200 val events) covered v4_bbx_gwpwm, v4_udx_bbxwp, v4_bbx_hhwpwm, v4_bb_bhtwm and v4_bbx_ahwpwm.
+      On each _smix pool, the indented card at 1.480327, the indented card at 1.4915 and WT = 0 all reproduce the labels to
+      <= 4e-16. The column-1 card at 1.4915 (the current generator) misses by max 2.8e-3 to 29, median 3e-7 to 5e-2. The _smixq
+      pools are reproduced only by the column-1 1.4915 card, and miss under WT 0 by the same amounts. So MadGraph read the
+      indented DECAY line as width 0, not as the compiled default 1.4915 that 7b00eb210 / 97bc94193 assumed. The premise of
+      V4_WT = 1.4915 (''the width every catalog_v4 pool built before the DECAY-column fix actually has'') is false: those
+      pools have WT = 0. (b) Census of every catalog_v4 tree _smix val pool (tools/relabel_pools.py --select v4 --head 200
+      @f54fd5415, 8 runs, all clean, E11695 acked): 1779 pools read, 0 errors, 305 not reproduced (> 1e-6), one per process
+      (list in analysis/extrap_explain/data/wt0_processes.json @91235c23c; 237 have a top in the final state). Per-pool median
+      relative difference: median 1.1e-4 over the 305 (10%-90%: 5e-6 to 5.6e-4, largest 5.0e-2, 14 above 1e-3). Per-pool largest
+      difference: median 1.2e-2, 63 pools above 0.1, 4 above 1 (largest 29, v4_bbx_hhwpwm). Train and test pools of those
+      305 processes: not read yet. The W-plus-b census found the same pattern on its train and test pools (52 of 73 train,
+      123 of 144 test) and 70 train .alphas.npy files with 10000 of 100000 rows. No --apply has run; the relabel scope goes
+      to Joaquin through the coordinator.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
