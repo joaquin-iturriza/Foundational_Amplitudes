@@ -52,6 +52,33 @@ run() {   # name, config dir, overrides...
 }
 C=runs/dancat_het_pre/trial_0058
 R=runs/tp3_jaff_r9/trial_0073
+if [ "${1:-}" = catalog_case ]; then
+    # catalog_case step 5: where the catalog_v4 step cost that does not shrink with the batch goes (the batch scan's
+    # V100 1000-step times with 12 validations: 655/710/1000/1880 s at batch 2048/4096/16384/32768). 300 steps each.
+    # The production cells of the comparison (v4_het_default25 with the design's changed keys) in memory on 10000
+    # train events per pool (the whole pools change the host memory, not the per-step gather), then one change each;
+    # Daniel's catalogue in memory as its production cell, and as dancat_het_pre trial_0058 ran (memmap, the cache
+    # on CC at its train cap 55296). v4_b4096 and v4_b16384 also log torch.profiler op tables over steps 200-209.
+    #   site submit auto FA scripts/job_step_profile.sh catalog_case --hdr=--mem=40G --hdr=--time=02:00:00
+    B=runs/catalog_v4_short/v4_het_default25
+    CELL=(data.train_subsample=10000 ++data.target_physics_antenna=true ++data.target_physics_dim_ref=shat
+          ++data.target_physics_dim_only=true ++data.target_physics_orders=true ++data.target_physics_iden=true
+          "data.internal_mass_pdgs=[23,6,25,24]" training.muon_weight_decay=0.01 training.cosanneal_eta_min=1e-8
+          training.cosanneal_warmup_frac=0.10 ema=false training.regularization_lambda=1e-8 training.lr=3.9e-3)
+    V4=(data.processes_file="$PROJECT_DIR/recipes/catalog_v4_train.yaml" "${CELL[@]}" training.batchsize=4096)
+    DC=(data.processes_file="$PROJECT_DIR/recipes/catalog_daniel_train.yaml" "${CELL[@]}" training.batchsize=4096)
+    COMMON=("${COMMON[@]/training.iterations=500/training.iterations=300}")
+    LLOCA_TORCH_PROFILE=200,10 run v4_b4096  "$B" "${V4[@]}"
+    LLOCA_TORCH_PROFILE=200,10 run v4_b16384 "$B" "${V4[@]}" training.batchsize=16384
+    run v4_b4096_pid    "$B" "${V4[@]}" data.use_PIDs=true
+    run v4_b4096_nodiag "$B" "${V4[@]}" model.use_diagrams=false
+    run v4_b4096_adamw  "$B" "${V4[@]}" training.optimizer=AdamW
+    run dc_b4096        "$B" "${DC[@]}"
+    run dc_mm_b4096     "$C" data.train_subsample=55296 training.batchsize=4096
+    run dc_mm_b16384    "$C" data.train_subsample=55296
+    for f in "$OUT"/v4_b4096.log "$OUT"/v4_b16384.log; do echo "== $f"; sed -n '/TORCH_PROFILE/,+46p' "$f"; done
+    exit 0
+fi
 run cat        "$C"
 run cat_nodiag "$C" model.use_diagrams=false
 run cat_19     "$C" data.processes_file="$SUB"

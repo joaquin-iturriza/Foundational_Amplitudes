@@ -1096,6 +1096,12 @@ class BaseExperiment:
         prof_data_sum = prof_step_sum = 0.0
         prof_n = 0
         _on_cuda = self.device == torch.device("cuda")
+        # LLOCA_TORCH_PROFILE="start,n": torch.profiler over steps [start, start+n), its op tables (by CPU and by CUDA
+        # time, the record_function labels of _step and the diagram encoder among them) logged as TORCH_PROFILE; those
+        # steps are left out of the LLOCA_PROFILE_STEP sums
+        _tp = os.environ.get("LLOCA_TORCH_PROFILE", "")
+        _tp_start, _tp_n = (int(x) for x in _tp.split(",")) if _tp else (-1, 0)
+        _tp_prof = None
 
         # the EMA restarted on the weights training starts from (a fine-tune's are the parent's, loaded after the EMA
         # was built), then a fine-tune's step 0: its validation before any update, logged and in the result JSON
@@ -1163,6 +1169,10 @@ class BaseExperiment:
             self.model.train()
             if self.cfg.training.optimizer == "ScheduleFree":
                 self.optimizer.train()
+            if step == _tp_start:
+                _acts = [torch.profiler.ProfilerActivity.CPU] + ([torch.profiler.ProfilerActivity.CUDA] if _on_cuda else [])
+                _tp_prof = torch.profiler.profile(activities=_acts)
+                _tp_prof.__enter__()
             if profile_step:
                 if _on_cuda:
                     torch.cuda.synchronize()
@@ -1176,7 +1186,7 @@ class BaseExperiment:
                     torch.cuda.synchronize()
                 _t2 = time.time()
                 # skip the first few steps (lazy init, cudnn autotune, worker warmup)
-                if step >= 5:
+                if step >= 5 and _tp_prof is None:
                     prof_data_sum += _t1 - _t0
                     prof_step_sum += _t2 - _t1
                     prof_n += 1
@@ -1188,6 +1198,12 @@ class BaseExperiment:
                     if step % int(self.cfg.BS_finding.every) == 0:
                         self._noise_log.append(self._noise_measure(data, step))
                 self._step(data, step)
+            if _tp_prof is not None and step == _tp_start + _tp_n - 1:
+                _tp_prof.__exit__(None, None, None)
+                for _key in ("cpu_time_total", "cuda_time_total"):
+                    LOGGER.info(f"TORCH_PROFILE over {_tp_n} steps by {_key}\n"
+                                + _tp_prof.key_averages().table(sort_by=_key, row_limit=40))
+                _tp_prof = None
 
             # --- divergence abort ---
             # A clean exception (not a result file) so a sweep trial takes the same
@@ -2246,12 +2262,14 @@ class BaseExperiment:
                        if mses and all(m is not None for m, _ in mses) else None)
             loss_no_reg = loss - reg
         else:
-            loss, loss_no_reg, mse_val = self._batch_loss(data)
+            with torch.profiler.record_function("step_forward_loss"):
+                loss, loss_no_reg, mse_val = self._batch_loss(data)
             if self.ewc is not None:
                 ewc_lambda = self.cfg.fine_tune.ewc.get("lambda", 1000.0)
                 loss = loss + (ewc_lambda / 2.0) * self.ewc.penalty(self.model)
             self.optimizer.zero_grad()
-            loss.backward()
+            with torch.profiler.record_function("step_backward"):
+                loss.backward()
         if self.cfg.training.clip_grad_value is not None:
             # clip gradients at a certain value (this is dangerous!)
             torch.nn.utils.clip_grad_value_(
@@ -2318,7 +2336,8 @@ class BaseExperiment:
             self.optimizer.muon_lr_mult = min(1.0, step / self._muon_warmup)
         if getattr(self, "_adamw_warmup", 0) > 0:
             self.optimizer.adamw_lr_mult = min(1.0, step / self._adamw_warmup)
-        self.optimizer.step()
+        with torch.profiler.record_function("step_optimizer"):
+            self.optimizer.step()
         if self.ema is not None:
             self.ema.update()
 

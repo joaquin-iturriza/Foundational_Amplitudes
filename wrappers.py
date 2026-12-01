@@ -1297,8 +1297,9 @@ class AmplitudeLLoCaWrapper(nn.Module):
                 token_add = process_token_add(enc.forward_events(fourmomenta, ptr, process_ids, s_hat_phys),
                                               None, ptr, fourmomenta.shape[0], enc.out_dim)
             else:
-                token_add = process_token_add(enc(), process_ids, ptr, fourmomenta.shape[0],
-                                              enc.out_dim)                     # (N_total, width)
+                with torch.profiler.record_function("diagram_encoder"):
+                    token_add = process_token_add(enc(), process_ids, ptr, fourmomenta.shape[0],
+                                                  enc.out_dim)                 # (N_total, width)
         elif self.use_diagrams and process_ids is not None:
             if self.use_diagram_virtuality:
                 feat_fn = (self._diagram_features_virtuality_pool
