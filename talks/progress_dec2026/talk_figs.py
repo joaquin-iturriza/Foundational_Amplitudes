@@ -192,26 +192,52 @@ def ladder_c0():
 
 
 # ---- Daniel's catalogue against ours (analysis/catalog_case/dan_on_v4.py) -------------------------------------------
-DAN_SETS = {"generalisation": {"H1": "new particle combinations", "H2": r"$2\to4$", "H2p5": r"$2\to5$", "H3": "top at other masses",
-                               "H5": "one loop", "H6": r"$\alpha_s=0.13$"},
-            "tests": {"H7E": r"$\sqrt{\hat s}$ 6-20 TeV", "H7c": r"$p_T\geq30$ GeV", "PP4": r"$pp$ test",
-                      "EE4": r"$e^+e^-$ test", "HD4": "held out, MadEvent", "HD5": "one loop, MadEvent"}}
+# rows: (axis, final-state multiplicity or None for all, label); held out = not in catalog_v4's training classes
+# (recipes/select_catalog_v4.py); H6/H7 take training classes at new alpha_s, energy or cut; MadEvent = default-sampled pools
+DAN_SETS = {"generalisation": [("H1", 2, r"unseen particle combinations, $2\to2$"),
+                               ("H1", 3, r"unseen particle combinations, $2\to3$"),
+                               ("H1", 4, r"unseen particle combinations, $2\to4$"),
+                               ("H2", None, r"unseen $2\to4$ families"),
+                               ("H2p5", None, r"$2\to5$, no $2\to5$ trained"),
+                               ("H3", None, "external top, trained at other masses"),
+                               ("H5", None, "one loop of unseen processes"),
+                               ("H6", None, r"trained processes at $\alpha_s=0.13$")],
+            "tests": [("H7E", None, r"trained processes, $\sqrt{\hat s}=6$-$20$ TeV"),
+                      ("H7c", None, r"trained processes, $p_T>30$ GeV"),
+                      ("PP4", None, r"trained processes, 13 TeV $pp$"),
+                      ("EE4", None, r"trained $e^+e^-$ processes, MadEvent"),
+                      ("HD4", None, r"MadEvent: $\sqrt{\hat s}$, $p_T$, $\alpha_s$, $2\to5$ sets"),
+                      ("HD5", None, "one loop of unseen processes, MadEvent")]}
+# the draft's names (~/drafts/fm_amplitudes_2026-11/paper.tex: Sec. 5.1 "The pretraining processes", Ref. [20] = arXiv:2606.23791)
+DAN_LEG, V4_LEG = "pretrained on the catalogue of Ref. [20]", "pretrained on the catalogue of Sec. 5.1"
+
+
+def dan_rows(which):
+    """(label, n probes, Daniel's median, ours) per row: medians over the row's probes of median |log(pred/true)|."""
+    import mg5_pipeline_final as mg
+    ax_ = load("catalog_case", "data", "dan_on_v4.json")["axes"]
+    out = []
+    for k, m, lab in DAN_SETS[which]:
+        pr = [v for n, v in ax_[k]["probes"].items()
+              if m is None or len(mg.PROCESSES.get(n, mg.PROCESSES.get(n.split("__")[0]))["pdg_ids"]) - 2 == m]
+        out.append((lab, len(pr), float(np.median([v["dan"]["med_abs_log"] for v in pr])),
+                    float(np.median([v["v4"]["med_abs_log"] for v in pr]))))
+    return out
 
 
 def dan_v4(which):
-    ax_ = load("catalog_case", "data", "dan_on_v4.json")["axes"]
-    names = DAN_SETS[which]
+    rs = dan_rows(which)
     fig, ax = ps.figure()
-    for i, k in enumerate(names):
-        s = ax_[k]["summary"]
-        ax.plot([s["median_dan"]], [i], "o", color=ps.C.blue)
-        ax.plot([s["median_v4"]], [i], "s", color=ps.C.orange)
-    rows(ax, list(names.values()), 2.0)
+    for i, (_, _, d, v) in enumerate(rs):
+        ax.plot([d], [i], "o", color=ps.C.blue)
+        ax.plot([v], [i], "s", color=ps.C.orange)
+    rows(ax, [lab for lab, *_ in rs], 2.0)
     ax.set_xscale("log"); ax.set_xlabel(YLAB)
-    ax.plot([], [], "o", color=ps.C.blue, label="pretrained on Daniel's catalogue")
-    ax.plot([], [], "s", color=ps.C.orange, label="pretrained on ours")
+    ax.plot([], [], "o", color=ps.C.blue, label=DAN_LEG)
+    ax.plot([], [], "s", color=ps.C.orange, label=V4_LEG)
     legend(fig, ax, "lower right")
     save(fig, f"dan_v4_{which}")
+    print(which, [(lab.replace("\n", " "), n, round(d, 3), round(v, 3)) for lab, n, d, v in rs])
 
 
 # ---- quantum-number inputs (analysis/qn_embedding/encoding_audit.py, pidqn_lnmed.py) -----------------------------
