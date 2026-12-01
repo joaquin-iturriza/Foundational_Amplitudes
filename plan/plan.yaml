@@ -72100,9 +72100,6 @@ entries:
       run --item hp_defaults --job jeanzay FA -- python analysis/hp_defaults/site_scan.py, output to data/scan_jeanzay.txt),
       rerun collect and the figures
     3: Joaquin's reading of the proposed defaults (figures v1, sent by the main session)
-    4: 'HP sensitivity figure (Joaquin 2026-12-01: how much each HP mattered to the loss): analysis/hp_defaults/sensitivity.py,
-      per search and swept HP over full-budget trials, the tercile spread of val_loss_no_reg (lr trend removed for the other
-      HPs) and the near-optimal band share of the window, against the seed spread 1.244'
   done_when: null
   notes_ref: null
   match: '*'
@@ -72591,12 +72588,6 @@ entries:
       if:
       - 'he agrees: write-up in docs/results.tex, config/ and the sweep template carry the defaults, plan done'
       - 'he changes one: redo that default as he says'
-    4:
-      feeds: which HPs get fixed defaults and stop being searched
-      if:
-      - 'only lr (and the fine-tune lr scale) moves the loss beyond the seed spread: fix every other HP at its median, search
-        lr only'
-      - 'another HP moves it beyond the seed spread in most searches: keep that HP searched or set by its trend'
   step_waits:
     '2': 'detach jz_sync50_scan: site sync to Jean Zay in 50-commit bundles, then the JZ scan CPU job'
   handoff:
