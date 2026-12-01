@@ -68192,10 +68192,6 @@ entries:
   decisions:
   - D628
   next:
-    2: 'MK''s QCD-only update (Zulip 2026-12-01), CPU: scripts/job_ltu_qcd_pools.sh on CC, probe (recipes/ltu_mk_qcd_pools_probe.yaml)
-      then full (recipes/ltu_mk_qcd_pools.yaml, LTU_VOB for the Born sidecars): tree and one-loop QCD g g -> t t~ 362/363-1000,
-      pure-QCD-born one loops of u u~ -> t t~ 362-1000 and u u~ -> d d~ 25-1000; MT 172.5, WT 0; then site copy CC -> lxplus;
-      V/B read against the mixed-born pools and kit''s v4_gg_ttx_nlo'
     3: 'MK''s setup with his 2026-12-01 update (QCD only, one m_t), GPU: pretrainings T (rungs 1-8 + tree u u~ -> Z Z + tree
       g g -> t t~), T+L1 (+ one-loop e+e- -> u u~, u u~ -> Z Z; for u u~ -> d d~), T+L2 (+ one-loop e+e- -> u u~, pure-QCD-born
       u u~ -> d d~; for u u~ -> Z Z), T+L3 (+ one-loop e+e- -> u u~, pure-QCD-born u u~ -> t t~; for g g -> t t~), same 64000
@@ -69270,8 +69266,7 @@ entries:
       only, pool sizes from D102. Disk: under 6 GB against 43 GB free on CC (df 2026-12-01). The V/B comparisons are reported
       only. Searched docs/results.tex for gg_ttbar, gg_ttx, qcdborn and g g -> t t~; decisions D17, D102, D130, D142, D145,
       D154, D657; the kit benchmark probe recipe.'
-  step_waits:
-    '2': FA-ccin2p3-779ffb09
+  step_waits: {}
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -69444,11 +69439,6 @@ entries:
       sweep/gen_transfer_pilot.py (LTU_PROBES), scratchpad audit3.py/audit3_cc.json
     written: '2026-12-01T14:36:08+00:00'
   step_why:
-    2:
-      feeds: 'MK 2026-12-01 / D657: the third target and the QCD-only targets'' pools and Borns'
-      if:
-      - 'all certify and reproduce with Born sidecars: the GPU design reads them'
-      - 'a pool fails certification or reproduction: its log read, the cause fixed, the probe rerun'
     3:
       feeds: 'D657/D628 and MK 2026-12-01: whether loop information transfers (T+L against T) and whether pretraining beats
         the V/B baseline'
