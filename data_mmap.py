@@ -348,6 +348,21 @@ def _alphas_path(pool):
     return pool[:-len(".npy")] + ".alphas.npy"
 
 
+def pool_rows(pool):
+    """a pool's row count, a composed pool's from its stub"""
+    stub = pool_stub(pool)
+    return stub["shape"][0] if stub is not None else np.load(pool, mmap_mode="r").shape[0]
+
+
+def load_alphas(pool):
+    """a pool's per-event alpha_s, refused unless it holds one value per pool row (a shorter one is left over from an
+    earlier pool: 278 catalog_v4 train sidecars, extrap_explain step 8; tools/relabel_pools.py --apply rewrites them)"""
+    ap = _alphas_path(pool)
+    a = np.load(ap, mmap_mode="r")
+    assert len(a) == pool_rows(pool), f"{ap}: {len(a)} rows for a pool of {pool_rows(pool)}"
+    return a
+
+
 def _jsonable(x):
     if isinstance(x, dict):
         return {str(k): _jsonable(v) for k, v in x.items()}
@@ -749,8 +764,7 @@ def _build_base(exp, c, d, need, key_doc):
                     slot = [int(x) for x in pdgs[0]]
                 del raw, parts, com, cm, q
             if alp is not None:
-                ap = _alphas_path(paths[r][n])
-                alp[eb:eb + k] = (np.asarray(np.load(ap, mmap_mode="r")[:k], dtype=np.float64)
+                alp[eb:eb + k] = (np.asarray(load_alphas(paths[r][n])[:k], dtype=np.float64)
                                   if key_doc["alphas"][r][ni] is not None else np.nan)
             segs.append({"role": r, "name": n, "ev0": eb, "n": int(k), "p0": pb, "P": int(P),
                          "uid": keyed_aug.pool_uid(key_doc["pools"][r][ni]),

@@ -1959,7 +1959,8 @@ class AmplitudeExperiment(BaseExperiment):
                         a_s = np.ones(amplitudes.shape[0])
                     else:
                         assert os.path.exists(ap), f"data.target_physics_orders / alphas_input: no per-event alpha_s for {paths[role][name]}"
-                        a_s = np.load(ap, mmap_mode="r")
+                        from data_mmap import load_alphas
+                        a_s = load_alphas(paths[role][name])
                     store[(role, name)]["alphas"] = np.asarray(a_s[:cap] if cap is not None else a_s, dtype=np.float64)
                     assert store[(role, name)]["alphas"].shape[0] == amplitudes.shape[0], (ap, a_s.shape, amplitudes.shape)
 

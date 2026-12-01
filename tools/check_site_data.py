@@ -44,6 +44,8 @@ if env_missing:
 import datagen
 import mg5_pipeline_final as mg
 import copy
+import numpy as np
+from keyed_aug import pool_stub
 _registry = copy.deepcopy(mg.PROCESSES)
 for spec in ARGS or DEFAULT:
     # each recipe from the same registry: register_recipe_processes writes a recipe's sampling onto the shared
@@ -87,6 +89,9 @@ for spec in ARGS or DEFAULT:
                 uncached.append(f"{p['name']}/{role}")
             elif needs_alphas(p["name"], rec) and not os.path.exists(path[:-len(".npy")] + ".alphas.npy"):
                 noalphas.append(f"{p['name']}/{role}")
+            elif needs_alphas(p["name"], rec) and (len(np.load(path[:-len(".npy")] + ".alphas.npy", mmap_mode="r"))
+                                                   != ((pool_stub(path) or {}).get("shape") or np.load(path, mmap_mode="r").shape)[0]):
+                noalphas.append(f"{p['name']}/{role} (alpha_s sidecar of another length than its pool)")
         cars = [f for f in (os.path.join(ROOT, "data", "diagrams", f"{c}.diagrams.json")
                             for c in ((mg.PROCESSES.get(p["name"]) or {}).get("diagrams_of"), p["name"], p.get("base"))
                             if c) if os.path.exists(f)]

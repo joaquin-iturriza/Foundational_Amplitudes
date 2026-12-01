@@ -118,5 +118,36 @@ def test_apply_rewrites_short_alphas(monkeypatch, tmp_path):
     assert len(open(man).readlines()) == 3
 
 
+def test_loaders_refuse_short_alphas(tmp_path):
+    """data_mmap.load_alphas (memmap build and experiment.py's in-memory path) refuses a sidecar shorter than its pool"""
+    import numpy as np
+    import pytest
+    from data_mmap import load_alphas
+    pool = str(tmp_path / "p_train_smix_amplitudes.npy")
+    np.save(pool, np.ones((20, 21)))
+    np.save(pool[:-4] + ".alphas.npy", np.full(20, 0.1))
+    assert len(load_alphas(pool)) == 20
+    np.save(pool[:-4] + ".alphas.npy", np.full(10, 0.1))
+    with pytest.raises(AssertionError):
+        load_alphas(pool)
+
+
+def test_stale_alphas_runs(tmp_path):
+    """a run is listed when orders or alphas_input is on and it read <= 10000 rows of a stale plain pool"""
+    from tools import stale_alphas_runs as sa
+    proc = next(iter(sa.STALE))
+    rec = tmp_path / "r.yaml"
+    rec.write_text("processes:\n- {name: %s, n_train: 100000}\n- {name: %s_x, n_train: 1000}\n" % (proc, proc))
+    def cfg(**data):
+        c = tmp_path / "config.yaml"
+        c.write_text("data:\n" + "".join(f"  {k}: {v}\n" for k, v in dict(processes_file=str(rec), **data).items()))
+        return str(c)
+    assert sa.affected(cfg(target_physics_orders="true", train_subsample=5000)) == [(proc, 5000)]
+    assert sa.affected(cfg(target_physics_orders="true")) == []          # 100000 rows: the length check failed it
+    assert sa.affected(cfg(target_physics_orders="false", train_subsample=5000)) == []
+    rec.write_text("processes:\n- {name: %s, n_train: 1000, sampling: {f_default: 0.25}}\n" % proc)
+    assert sa.affected(cfg(alphas_input="true")) == []                   # composed: alpha_s from its rows
+
+
 if __name__ == "__main__":
     test_live_reader(); test_alphas_refusals(); print("ok")
