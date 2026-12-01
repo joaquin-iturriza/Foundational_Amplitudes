@@ -14,7 +14,7 @@ cd "$PROJECT_DIR"
 O="$SCRATCH/zz_cc_disk"; mkdir -p "$O"
 echo "DF start $(df -B1M "$SCRATCH" | tail -1)"
 if [ -z "$CENSUS_APPLY" ]; then
-python analysis/storage/cache_readers.py --days 14 --plan plan/plan.yaml > "$O/cache_readers_d676.txt"; cat "$O/cache_readers_d676.txt"
+python analysis/storage/cache_readers.py --days 14 --plan plan/plan.yaml > "$O/cache_readers_d676.txt" || { echo READERS_FAILED; exit 1; }; cat "$O/cache_readers_d676.txt"
 INUSE="$(grep '^INUSE' "$O/cache_readers_d676.txt" | cut -f2)"
 set -f
 python analysis/storage/cache_census.py --in-use $INUSE --days 14 --workers 4 > "$O/census_d676.tsv" 2> "$O/census_d676.err"

@@ -66,18 +66,21 @@ def main():
             rid_recipes[rid].add(os.path.basename(path))
     logs = recent(glob.glob(os.path.join(ROOT, "*.out")) + glob.glob(os.path.join(ROOT, "runs", "**", "out_*.log"), recursive=True)
                   + (glob.glob(os.path.join(sweeps, "**", "*.log"), recursive=True) if sweeps else []), cut)   # sweep trials too
-    texts = {}
-    for p in logs:
-        try:
-            texts[p] = open(p, errors="replace").read()
-        except OSError:
-            pass
     from cache_guard import site_users
     root = os.path.join(scratch, "amp_mmap_cache")
-    for k in sorted(os.listdir(root)) if os.path.isdir(root) else []:
-        kd = os.path.join(root, k)
-        if not os.path.isdir(kd) or k.startswith("."):
+    keys = [k for k in sorted(os.listdir(root)) if os.path.isdir(os.path.join(root, k)) and not k.startswith(".")] \
+        if os.path.isdir(root) else []
+    readers_of = collections.defaultdict(list)       # one log in memory at a time: all of them at once was OOM-killed (D676)
+    for p in logs:
+        try:
+            t = open(p, errors="replace").read()
+        except OSError:
             continue
+        for k in keys:
+            if k in t:
+                readers_of[k].append(os.path.relpath(p, ROOT))
+    for k in keys:
+        kd = os.path.join(root, k)
         size = sum(os.lstat(os.path.join(d, f)).st_size for d, _, fs in os.walk(kd) for f in fs)
         deps = [d for d in os.listdir(kd) if os.path.isdir(os.path.join(kd, d)) and not d.startswith(".")]
         lu = [os.path.getmtime(os.path.join(kd, d, "last_used")) if os.path.exists(os.path.join(kd, d, "last_used"))
@@ -87,7 +90,7 @@ def main():
         names = kdoc.get("names", [])
         train = [i[0] for i in kdoc.get("pools", {}).get("train", []) if isinstance(i, list) and i]
         used_by = sorted(set().union(*[rid_recipes.get(rid, set()) for rid in train])) if train else []
-        readers = [os.path.relpath(p, ROOT) for p, t in texts.items() if k in t]
+        readers = readers_of[k]
         print("MMAP\t%s\t%.2f GiB\t%d depths\tlast used %.1f d ago\tlive %s\t%d recent logs %s\t%d processes %s"
               "\t%d train pools, %d of in-use recipes %s" % (
             k, size / 2 ** 30, len(deps), (time.time() - max(lu)) / 86400 if lu else -1, site_users(k) or "-",

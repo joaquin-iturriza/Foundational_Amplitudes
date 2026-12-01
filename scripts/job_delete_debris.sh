@@ -12,7 +12,7 @@ _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_
 source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
 mkdir -p "$SCRATCH/zz_cc_disk"
-[ -n "$DEBRIS_VERIFIED" ] && echo "$DEBRIS_VERIFIED" > "$SCRATCH/zz_cc_disk/runs_from_lxplus.verified"   # "<files> <bytes>" checked on lxplus (D676)
+[ -n "$DEBRIS_VERIFIED" ] && echo "${DEBRIS_VERIFIED//,/ }" > "$SCRATCH/zz_cc_disk/runs_from_lxplus.verified"   # "<files>,<bytes>" checked on lxplus (D676)
 df -B1M "$SCRATCH" | tail -1
 python tools/delete_debris.py --manifest "$SCRATCH/zz_cc_disk/${DEBRIS_MANIFEST:-deleted.tsv}" ${DEBRIS_ARGS:-}
 rc=$?
