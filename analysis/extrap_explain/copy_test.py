@@ -246,7 +246,9 @@ def figures(res, g):
             wn = np.exp(dn - dn.max()); wn *= len(wn) / wn.sum()
             ax = axs[0, col]
             rr = ps.true_pred_hist(ax, models, xlabel=lab)
-            rr.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(3))   # a wide ratio range: 0, 1, 6 crowded
+            lo_r, hi_r = rr.get_ylim()
+            if hi_r - lo_r > 3:   # a wide ratio range: its 0 and 1 labels crowd, so 1 and the top only
+                rr.set_yticks([1, int(np.floor(hi_r))])
             for st in ax.patches:   # the helper's "truth": name the process, and that the networks never trained on it
                 if st.get_label() == "truth":
                     st.set_label(f"{TEX[h]} truth, not trained")
