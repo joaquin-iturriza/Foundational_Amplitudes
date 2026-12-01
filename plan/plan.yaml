@@ -68192,24 +68192,21 @@ entries:
   decisions:
   - D628
   next:
-    3: 'MK''s story-line setup (backups/mk_loop_targets/mk_storyline_2026-12-01.txt, carried verbatim in every design), GPU:
-      four pretrainings at the same 64000 steps at hp73: T (ladder steps 1-8 + tree u u~ -> Z Z, q q~ -> t t~ as pure-QCD
-      u u~ -> t t~ 345-1000, g g -> t t~; recipes/ltu_mk_T.yaml @6117449fe), T+L1 (+ one-loop e+e- -> u u~, u u~ -> Z Z, q
-      q~ -> t t~; for u u~ -> d d~), T+L2 (+ one-loop e+e- -> u u~, u u~ -> d d~, q q~ -> t t~; for u u~ -> Z Z), T+L3 (+
-      one-loop e+e- -> u u~, u u~ -> d d~, u u~ -> Z Z, q q~ -> t t~; for g g -> t t~); per target (u u~ -> d d~ pure-QCD
-      born main, u u~ -> Z Z cross-check, g g -> t t~ 345-1000) the four networks MK lists: scratch on log V (sign head where
-      V changes sign: d d~ 39%, g g -> t t~ 0.9%), scratch on V/B x exact Born, fine-tuned from T, fine-tuned from its T+L;
-      D = 10^2..10^4, 8-trial searches with the batch searched, three seeds; median |ln(pred/true)| with median |delta V/B|
-      beside the MSE. Smoke first (D395); the batch after Joaquin''s GPU-h go (~122 GPU-h).'
-    4: 'Re-record the MK story-line design (his text quoted) with Joaquin''s answers (GPU-h go, ladder preprocessing now or
-      preproc_settle, one or two seeds of T, four networks) and his 2026-12-01T16:48 words on batch: the pretraining batch
-      chosen on the steps-batch Pareto from what we know (loss expected at given steps, the critical-batch scan), the fine-tunes
-      at the batches that worked in the ladder fine-tunes and short trainings, searched only where no such run exists; per-site
-      layout that fits (Jean Zay --allow-jeanzay to SCRATCH, lxplus sync working, CC disk), each search''s non-best models
-      pruned as it ends; then the design reviewer'
-    5: 'Third attempt: the same design with the cost bar at ~141 GPU-h (D702 + D707) at the smoke''s measured steady-state
-      rate; above it the pretrainings and fine-tunes wait on Joaquin with the measured rate and both totals, the scratch arms
-      (44 GPU-h) go either way; then the design reviewer, the smoke, the submissions'
+    1: 'Smoke S2/S3 read (D395): S2 eval_delta FA-ccin2p3-6db0308a (R and V/B runs: preds_test raw truth = pool V, rel 1e-6),
+      S3 fine-tune from the TL3 smoke checkpoint FA-ccin2p3-aff76dbe (offshell masks N=P, sigma stage, plots) and its eval_delta
+      FA-ccin2p3-e13dfd0f; then delete sweep/sweep_config_ltumk_ftTL_gg_ttbar_nlo_d4.yaml and runs/ltu_pre_TL3/trial_0099
+      (debris)'
+    2: 'Pretrainings T seed 42, T seed 43, TL1, TL2, TL3 (64000 steps, batch 16384, lr 1.33e-3, muon_wd 0.0217, eta_min 3e-9;
+      FA-ccin2p3-dafc8021, 7e818634, d4e5fff9, 9f31bedc, 472dd009; wall target 8.5 h at the smoke''s 0.414 s/step): when they
+      end, read each per-process val curve, generate ltumk_ftT (from T-42) and ltumk_ftTL (TL1 for u u~ -> d d~, TL2 for Z
+      Z, TL3 for g g -> t t~) configs with gen_transfer_pilot.py --canonical --bw-off --batch-search --parent-offshell auto,
+      drive them (8 trials 3,3,2, CC), then seed reruns 43/44 and ftT best HPs from T-43 at seeds 42-44'
+    3: 'Scratch arms (30 searches ltumk_scr/scrvb x 3 targets x k=4..8, drive.py detached ltumk_scr_drive, wall target 8 h
+      at 8 GPUs): when they end, prune non-best models (scripts/prune_site.sh ccin2p3), rerun each best at seeds 43 and 44
+      (job_rerun_trial.sh), job_eval_delta.sh on the bests'
+    4: 'Write analysis/loop_transfer_uudd/transfer_read.py (the design''s read: median |ln(|V|_pred/|V|_true)|, median |delta
+      V/B|, wrong-sign fraction, MSE beside, Delta histograms, sqrt(s)/cos theta distributions with ratio panels, per-quartile
+      errors, L(D) per arm with 3-seed median and range, saving D_scratch(L)/D_arm(L)), committed before the read'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -69927,9 +69924,6 @@ entries:
       R keys, MuonAdamW, 8 trials 3/3/2, batch searched (D649/D700). Searched: uubar_ddbar_nlo, qcdborn, V/B, target_over_born,
       relmeasure, cbs_scan, 16384, sign_head, HETEROSC.'
   step_waits:
-    '4': the design reviewer's verdict on the design recorded 2026-12-01 (and the repo-reviewer re-check of the --canonical
-      generator, uncommitted until it passes)
-    '3': step 4's design and its design-reviewer PASS
     '5': FA-ccin2p3-1487d4b6 FA-ccin2p3-6788aea7 FA-ccin2p3-ff856d16
   targets:
   - batch: ltuudd_vob_born
@@ -70172,23 +70166,26 @@ entries:
       design drafts /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/design/*.txt
     written: '2026-12-01T18:35:14+00:00'
   step_why:
+    1:
+      feeds: whether the fine-tune launch path and the V/B read run end to end before the fine-tunes go
+      if:
+      - 'PASS: fine-tunes go after their parents'
+      - 'FAIL: fix the stage, rerun the smoke'
+    2:
+      feeds: 'whether loop information transfers: arm 4 (from T+L) against arm 3 (from T), and both against the V/B baseline'
+      if:
+      - 'curves fall steadily, no blow-up: fine-tunes go'
+      - 'a parent blows up: listed apart with where, rerun designed'
     3:
-      feeds: 'D657/D628 and MK''s story line: whether loop information transfers (T+L against T) and whether pretraining beats
-        the V/B x Born baseline'
+      feeds: the reference (scratch on R) and the baseline to beat (scratch V/B x exact Born) per target and D
       if:
-      - 'T+L better than T: some loop information transfers (MK)'
-      - 'not: the network uses Born-like structure only; motivates specific loop pretraining (MK''s follow-up)'
+      - 'a best at its lr window edge (10% in log): re-search beyond it before reading'
+      - 'bests inside: seed reruns go'
     4:
-      feeds: the GPU batch of step 3
+      feeds: the read of every comparison of the design
       if:
-      - 'PASS and go: smoke (D395), then the batch at site pick''s width with its wall target recorded'
-      - 'FIX: revise once, else dead end'
-    5:
-      feeds: whether loop information transfers (T+L against T, pretraining against the V/B baseline) on the three QCD one-loop
-        targets
-      if:
-      - 'PASS: smoke, then pretrainings (if <=141 GPU-h) and scratch arms'
-      - 'FIX: revise once more or ask Joaquin'
+      - 'tested on the smoke runs'' preds: used for the read'
+      - 'fails on them: fixed before the read'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
