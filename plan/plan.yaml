@@ -70967,7 +70967,8 @@ entries:
       - 'design passes and cost <= ~285 GPU-h: submit'
       - 'cost above ~285 by more than the profile explains: ask Joaquin first'
   step_waits:
-    '6': step 5 (our step rate under D708) and the Daniel train-pool prebuild it lists
+    '6': step 5; the Daniel train-pool prebuild; extrap_explain's check of the catalog_v4 _smix W-plus-b train pools against
+      the current generator (FA-ccin2p3-eedf35c2 12f1dffe fefaea39 1da8556d 74799524 1cd371bf 051f7522)
     '5': 'owner''s next turn: the D708 answer handed back first (coordinator, 2026-12-01)'
   handoff:
     state: '2026-12-01 ~18:00 UTC. Step 2 (the comparison) redesigned three times today: v1/v2 on the sweep template FIXed
