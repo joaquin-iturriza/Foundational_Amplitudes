@@ -54728,10 +54728,6 @@ entries:
       predictions on CC and lxplus except those a running job reads; manifests; worker a276f2db9a966a540'
     11: 'amplitude_DSI runs/ usage by file kind (runs_usage.py @eaf3423, job amplitude_dsi-lxplus-da860800, reads only): GB
       per kind total and top 10 families, to the main session for Joaquin''s call on whether D678 reaches amplitude_DSI'
-    12: 'D678 on lxplus: the run_preds dry run FA-lxplus-89d0d21f kept everything (condor_q fails inside a condor worker job:
-      ''queue unreadable'', 941 files 8.27 GiB). Make live_text''s HTCondor branch read the schedd from the worker (condor_q
-      -name <schedd>, e.g. the job''s own ScheddName from $_CONDOR_JOB_AD, or -global), test it, rerun the lxplus dry run,
-      then delete at its GiB'
   done_when: null
   notes_ref: null
   match: cc_disk_*,zz_probe_*
@@ -56047,7 +56043,6 @@ entries:
     '7': lxplus EOS free >= 35 GiB (10 GB free on 2026-12-01; a cache cleanup is running)
     '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
     '11': amplitude_dsi-lxplus-1cbff1cc amplitude_dsi-lxplus-2af57cc0
-    '12': FA-lxplus-6812c5aa
   targets:
   - batch: disk_inventory
     wall_h: 1.0
@@ -56182,11 +56177,6 @@ entries:
       if:
       - 'most bytes in preds/*.npy: numbers to the main session, Joaquin decides on deleting them'
       - 'most bytes elsewhere: name that kind and its families to the main session'
-    12:
-      feeds: D678 deletion of stored predictions on lxplus
-      if:
-      - 'condor_q answers from the worker: dry run then delete'
-      - 'it never answers from a worker: run the class from the login node within its cap or report to the main session'
   ask: 'Scope: whether D678 (stored per-event predictions in FA runs/) extends to the amplitude_DSI project. amplitude_DSI
     on lxplus: its runs/ hold 409 GB in 6502 run dirs (EOS 923.8 GB of 1.00 TB used): 274.8 GB model files, 132.4 GB stored
     per-event predictions (preds .npy), 1.6 GB plots. Should your ''Then of course delete the model predictions'' also cover
