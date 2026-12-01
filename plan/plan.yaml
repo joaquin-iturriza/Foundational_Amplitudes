@@ -59445,11 +59445,13 @@ entries:
     - FA-ccin2p3-f48e7f41
     - FA-ccin2p3-fc0b09cd
     - FA-lxplus-e27bd191
-    commit: d5042cb35
+    commit: ec903cf57
     paths:
     - analysis/preproc_settle/colourless_read.py
+    - analysis/preproc_settle/compare_fig.py
     - analysis/preproc_settle/cost_model.py
     - analysis/preproc_settle/data/antenna_cost.json
+    - analysis/preproc_settle/data/compare_targets.json
     - analysis/preproc_settle/data/data_savings.json
     - analysis/preproc_settle/data/debris_zzv4_preds_held.txt
     - analysis/preproc_settle/data/factor_variance_summary.json
