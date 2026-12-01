@@ -68261,6 +68261,11 @@ entries:
       mixed-born tree u u~ > t t~ at 363; T+L3 (MK''s extension A, one-loop e+e- -> t t~) had been replaced outside this design''s
       scope (restored; the g g -> t t~ pretraining is T+L5)'
     at: '2026-12-01T12:57:30+00:00'
+  - tried: MK story-line GPU design (2026-12-01 18:09), revised once at 18:13 after the first FIX (disk on CC only, both pretraining
+      rates, V/B-without-R source, parallel smoke)
+    why: 'second FIX 18:15: the go/no-go cost bar of 160 GPU-h added a 15% slack of ours above the ~141 GPU-h Joaquin approved
+      (D702 ~122 + D707 ~19); no words of his allow it'
+    at: '2026-12-01T18:15:05+00:00'
   asks:
   - ask: 'GPU budget: 158 GPU-h above 30 with no decision covering it. Joaquin, MK''s loop setup is ready to run. Base, as
       he set it, 84 GPU-h: 3 pretrainings T, T+L1, T+L2 (1 run each, 8.5 GPU-h) and, on the one-loop u u~ -> d d~ and u u~
