@@ -37293,9 +37293,9 @@ entries:
     decision: D717
   owner:
     agent: aaf5dea4992a8c863
-    state: working
+    state: stopped
     since: '2026-12-01T21:13:02+00:00'
-    state_at: '2026-12-01T21:13:02+00:00'
+    state_at: '2026-12-01T21:22:35.347000+00:00'
     context: 162564
     context_at: '2026-12-01T21:20:07+00:00'
   step_waits:
@@ -54974,9 +54974,9 @@ entries:
     decision: D718
   owner:
     agent: a21b8d52cb75bf027
-    state: stopped
+    state: working
     since: '2026-12-01T05:05:13+00:00'
-    state_at: '2026-12-01T21:19:56.590000+00:00'
+    state_at: '2026-12-01T21:33:53.829000+00:00'
     context: 187823
     context_at: '2026-12-01T21:34:53+00:00'
   designs:
