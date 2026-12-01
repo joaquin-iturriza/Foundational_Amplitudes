@@ -69508,7 +69508,13 @@ entries:
     - recipes/catalog_daniel_v4_train.yaml
     - recipes/gen_catalog_daniel.py
     - scripts/job_dancat_v4_gen.sh
-  dead_ends: []
+  dead_ends:
+  - tried: Step-2 design on D692-D697 built on sweep/sweep_config_jeanzay_template.yaml with 'everything else the template'
+      (recorded 2026-12-01 15:40, revised 15:52)
+    why: 'Design review FIX twice: the template sets no input keys and the code defaults are off (dimensionless_inputs, shared_standardization,
+      target_physics_s0, sign_head, bsm_labels, catalog physics inputs), so the cells would not train on the settled catalog
+      setup step 3''s models and the catalog A2 cell ran on'
+    at: '2026-12-01T15:56:37+00:00'
   asks:
   - ask: 'Scope: Daniel''s catalogue regenerated in our conventions instead of his published pools. Joaquin, for the catalog
       comparison you asked for on 2026-11-28 ("design a test that properly shows that for the types of extrapolations that
