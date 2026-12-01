@@ -192,6 +192,25 @@ def legs_parent(p):
     return c.get("parent") or (m.group(1) if m else None)
 
 
+LEGS_V4E_K = 6   # step 5: the catalog_v4 per-event probes in K chunks (one pools job, per arm one own and one atmap job each)
+
+
+def legs_v4_probes():
+    """step 5: every catalog_v4 H2 / H2p5 process whose parent ('why' = '<parent>+<x>') is a training process, as
+    (probe, parent, extra pdg)"""
+    train = {e["name"] for e in entries("recipes/catalog_v4_default25_train.yaml")}
+    pdg = {"g": 21, "a": 22, "z": 23, "h": 25}
+    sys.path.insert(0, ROOT)
+    import mg5_pipeline_final as mg
+    out = []
+    for f in LEGS_V4[:2]:
+        for e in entries(f):
+            par = legs_parent(e["name"])
+            if par in train:
+                out.append((e["name"], par, pdg[str(mg.PROCESSES[e["name"]]["why"]).rsplit("+", 1)[1]]))
+    return out
+
+
 def legs_recipes(out):
     r = os.path.join(out, "recipes"); os.makedirs(r, exist_ok=True)
     pool = {}
@@ -208,6 +227,18 @@ def legs_recipes(out):
     put(os.path.join(r, "legs_dc.probes"), " ".join(os.path.join(r, n + ".yaml") for n in probes))
     put(os.path.join(r, "legs_dc.parents"), " ".join(os.path.join(r, n + ".yaml") for n in sorted(set(parents))))
     put(os.path.join(r, "legs_dc.atmap"), " ".join(f"{q}_at_{p}" for p, q in zip(probes, parents)))   # <P>_at_<probe>
+    # step 5: catalog_v4 per event, every read on the plain val pool (at_entry: no default mixture composed at load), the
+    # one build_legs maps, so probe row i and mapped parent row i are one event
+    v4 = legs_v4_probes()
+    for n in {x for p, q, _ in v4 for x in (p, q)}:
+        hd, e = pool[n]
+        put(os.path.join(r, n + ".yaml"), yaml.safe_dump({**hd, "processes": [no_train(at_entry(e))]}))
+    for c in range(LEGS_V4E_K):
+        ch = v4[c::LEGS_V4E_K]
+        put(os.path.join(r, f"legs_v4e.{c}.names"), " ".join(p for p, _, _ in ch))
+        put(os.path.join(r, f"legs_v4e.{c}.own"), " ".join(os.path.join(r, n + ".yaml") for n in
+                                                          [p for p, _, _ in ch] + sorted({q for _, q, _ in ch})))
+        put(os.path.join(r, f"legs_v4e.{c}.atmap"), " ".join(f"{q}_at_{p}" for p, q, _ in ch))
     hds = [header(f) for f in LEGS_V4]
     assert all(h == hds[0] for h in hds), "the held-out recipes' headers differ"
     put(os.path.join(r, "legs_v4.yaml"), yaml.safe_dump({**hds[0], "processes": [no_train(e) for f in LEGS_V4 for e in entries(f)]}))
@@ -218,8 +249,7 @@ def legs_recipes(out):
 def collect_legs(out):
     """per arm: each read's per-layer nearest training processes and its parent's rank; per Daniel read t, q, logF,
     pool_row (the copy-for-legs analysis is local, analysis/extrap_explain/legs_test.py)"""
-    f = os.path.join(out, "legs_pools.json")
-    res, arr = {"pools": json.load(open(f)) if os.path.exists(f) else []}, {}
+    res, arr = {"pools": [r for f in sorted(glob.glob(os.path.join(out, "legs_*pools*.json"))) for r in json.load(open(f))]}, {}
     for arm in ARMS:
         d = os.path.join(out, arm)
         names, T, mu = train_means(d)
@@ -317,6 +347,12 @@ if __name__ == "__main__":
         collect(sys.argv[2])
     elif cmd == "legs_recipes":
         legs_recipes(sys.argv[2])
+    elif cmd == "legs_v4_smoke":   # step 5's smoke probes: the first +g with light beams, +Z, and b-beam probe
+        v4 = legs_v4_probes(); sys.path.insert(0, ROOT)
+        import mg5_pipeline_final as mg
+        bb = lambda p: any(abs(int(q)) == 5 for q in mg.PROCESSES[p]["pdg_ids"][:2])
+        print(" ".join(next(p for p, _, x in v4 if f(p, x)) for f in (lambda p, x: x == 21 and not bb(p),
+                                                                      lambda p, x: x == 23, lambda p, x: bb(p))))
     elif cmd == "collect_legs":
         collect_legs(sys.argv[2])
     elif cmd == "check_at":   # before the v4 pairs rerun: each N@H recipe names the relabelled pool, and a mixture own read rebuilds

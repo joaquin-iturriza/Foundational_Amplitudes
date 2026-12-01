@@ -17,6 +17,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT); sys.path.insert(0, HERE)
+from copy_collect import legs_v4_probes  # noqa: E402
 from copy_test import DATA, FIGS, ARM_NAMES, COL, boot_ratio, boot_med_ratio, boot_med_lo, boot_var_lo, fetch  # noqa: E402
 
 FACT = os.path.join(ROOT, "analysis", "catalog_daniel", "data", "factorised_2to4")
@@ -31,6 +32,12 @@ FAMILY = {"HH": lambda f: f.count(25) >= 2, "ttH": lambda f: 6 in f and -6 in f 
           "Z+ng": _vng(23), "W+ng": _vng(24)}   # keys without spaces: % claim keys in results.tex
 
 
+def _v4_set(s):
+    import yaml
+    return {e["name"] for e in yaml.safe_load(open(os.path.join(ROOT, "recipes", f"catalog_v4_heldout_{s}.yaml")))["processes"]}
+
+
+V4_SET = {s: _v4_set(s) for s in ("H2", "H2p5")}
 SET_NAMES = {"H2": "one leg more", "H2p5": r"$2\to5$"}   # plain legend words for the held-out sets
 
 
@@ -81,7 +88,9 @@ def main():
     pool_refused = {r["probe"]: r["refused"] for r in js.get("pools", []) if "refused" in r}
     for arm in DC + V4:
         a = js.get(arm, {}); par = a.get("parent", {}); near = a.get("nearest", {})
-        probes = sorted(p for p in par if p.startswith("d4"))
+        # step 5: catalog_v4's H2 / H2p5 probes with a trained parent, read per event (legs_own)
+        v4e = {p: x for p, _, x in legs_v4_probes() if f"{arm}|{p}|q" in z.files} if arm in V4 else {}
+        probes = sorted(p for p in par if p.startswith("d4")) + sorted(v4e)
         for p in probes:
             # a probe refused in legs_pools, or with a read missing, is listed apart, never dropped
             r = ({"refused": pool_refused[p]} if p in pool_refused else probe_read(g, arm, p, par[p])
@@ -96,6 +105,10 @@ def main():
                 names = {e["name"] for e in yaml.safe_load(open(os.path.join(ROOT, "recipes", f"catalog_v4_heldout_{s}.yaml")))["processes"]}
                 sets[s] = sorted(names & set(near))
             import mg5_pipeline_final as mg
+            for k, x in (("g", 21), ("a", 22), ("Z", 23), ("H", 25)):   # step 5's copy sets
+                for s in ("H2", "H2p5"):
+                    sets[f"{s} +{k}"] = [p for p in sets[s] + sorted(set(v4e) - set(sets[s])) if v4e.get(p) == x
+                                         and p in V4_SET.get(s, ())]
             for fam, has in FAMILY.items():
                 sets[fam] = sorted(p for p in near if has([int(q) for q in mg.PROCESSES[p]["pdg_ids"][2:]]))
         for s, ps in sets.items():

@@ -105,7 +105,7 @@ def build(h, n):
     return rec
 
 
-def build_legs(probe, parent):
+def build_legs(probe, parent, extra=None):
     """step 3: the parent P's exact |M|^2 at the probe's val events mapped onto P's phase space (the Catani-Seymour
     initial-initial map, the beam-recoil map on b beams, the softest particle of the extra flavour removed:
     tools/factorised_2to4.py's), written as P's val pool in data_<P>_at_<probe> like build(), row for row (row i is the
@@ -116,8 +116,12 @@ def build_legs(probe, parent):
     fh, mh, ids4, amp_h, al_h, _ = pool_of(probe, "val")
     fn, mn, ids3, amp_n, al_n, _ = pool_of(parent, "val")
     ids4, ids3 = [int(i) for i in ids4], [int(i) for i in ids3]
-    extra = ids4[-1]                                # Daniel's 2->4 probe: its parent's legs plus a gluon or photon last
-    assert ids4[:-1] == ids3 and extra in (21, 22), (probe, ids4, ids3)
+    if extra is None:                               # Daniel's 2->4 probe: its parent's legs plus a gluon or photon last
+        extra = ids4[-1]
+        assert ids4[:-1] == ids3 and extra in (21, 22), (probe, ids4, ids3)
+    else:                                           # catalog_v4 (step 5): the parent's legs plus one `extra`, anywhere
+        fin = list(ids4[2:]); fin.remove(extra)
+        assert ids4[:2] == ids3[:2] and sorted(fin) == sorted(ids3[2:]), (probe, ids4, ids3, extra)
     rec = {"probe": probe, "parent": parent, "n_events": int(len(mh))}
     chk = label(parent, mn[:200], al_n[:200])
     rec["selfcheck_P"] = float(np.max(np.abs(chk / amp_n[:200] - 1)))
@@ -160,6 +164,10 @@ if __name__ == "__main__":
         import yaml
         ps = [e["name"] for e in yaml.safe_load(open(os.path.join(ROOT, "recipes", "catalog_2to4_heldout_orders.yaml")))["processes"]]
         print("LEGS_POOLS " + json.dumps([build_legs(p, mg.PROCESSES[p]["parent"]) for p in ps if not sys.argv[2:] or p in sys.argv[2:]]))
+        sys.exit(0)
+    if sys.argv[1:2] == ["legs_v4"]:   # step 5: the catalog_v4 H2 / H2p5 probes named (copy_collect's legs_v4e chunks)
+        from copy_collect import legs_v4_probes
+        print("LEGS_POOLS " + json.dumps([build_legs(p, q, x) for p, q, x in legs_v4_probes() if p in sys.argv[2:]]))
         sys.exit(0)
     want = sys.argv[1:]
     out = [build(h, n) for h, n in PAIRS if not want or f"{n}_at_{h}" in want]
