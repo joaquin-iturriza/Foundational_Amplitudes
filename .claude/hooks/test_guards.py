@@ -103,6 +103,14 @@ def notchecked():
         os.unlink(f.name)
         out.append(p.returncode == want)
         print(f"  [{'PASS' if out[-1] else 'FAIL'}] {desc}")
+    # the final message is clean, an earlier one holds the phrase: only the final one counts
+    with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
+        for tx in ("seeds not checked.", "Joaquin, nothing new."):
+            f.write(json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": tx}]}}) + "\n")
+    p = subprocess.run(["python3", hook], input=json.dumps({"transcript_path": f.name}), capture_output=True, text=True)
+    os.unlink(f.name)
+    out.append(p.returncode == 0)
+    print(f"  [{'PASS' if out[-1] else 'FAIL'}] earlier message ignored")
     return out
 
 

@@ -18,10 +18,18 @@ def main():
         inp = json.load(sys.stdin)
         if inp.get("agent_id") or inp.get("agent_type"):
             return 0
-        import stop_conditions as sc
-        last = sc.turn_of(sc._tail_records(inp.get("transcript_path") or ""))[1] or inp.get("last_assistant_message") or ""
+        last = inp.get("last_assistant_message") or ""
+        if not last:    # the transcript's final assistant text block only
+            import stop_conditions as sc
+            for r in reversed(sc._tail_records(inp.get("transcript_path") or "")):
+                bl = [b.get("text", "") for b in ((r.get("message") or {}).get("content") or [])
+                      if r.get("type") == "assistant" and isinstance(b, dict) and b.get("type") == "text"]
+                if bl:
+                    last = bl[-1]
+                    break
     except Exception:
         return 0
+    last = re.sub(r"\"[^\"]*\"|\u201c[^\u201d]*\u201d", lambda q: q.group(0) if MARKER.search(q.group(0)) else "", last)
     m = PHRASE.search(last)
     if m and not MARKER.search(last):
         print(MSG % m.group(0), file=sys.stderr)
