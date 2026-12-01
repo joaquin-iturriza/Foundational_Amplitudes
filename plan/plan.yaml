@@ -72542,6 +72542,21 @@ entries:
       interval and the gate''s 2.5% bound: the 2000 events'' bootstrap spread (measured noise); the gate''s level: the arm''s
       own error on the parent''s pool (measured noise); the embedding rule: non-overlap of those measured intervals (measured
       noise)'
+    passed_at: '2026-12-01T04:43:36+00:00'
+    reviewer: 'Re-check after the FIX. Both points fixed. Prior: now names catalog_v3''s network reads (results.tex l.5694-5718:
+      H2 zero-shot 0.47/1.15/0.81/0.73 against 0.55/1.23/0.90/1.34; 2->5 own parent at the mapped events 1.01 against 1.02;
+      parent error there 0.51 against 0.50), and says what this design adds: the regression of the probe''s error on the parent''s
+      target at the same event. Check 2: the separations 3.57/4.29/1.18/1.48 stand 7.6x/3.7x/1.5x/2.0x above catalog_v3''s
+      own network shape; per-probe gate; t_P@map is the atmap read''s own t in the arm''s target space. Check 3: one seed
+      per arm under D641, 2000-event bootstrap. Check 16: all three reads on the plain val pool via at_entry, row pairing
+      checked by pool_row overlap. CORRECTION to apply in the write-up: that pool is not D178''s ''how most users sample''.
+      D178 says that of the default generator sampling, which is the share at_entry drops. The plain pool is the smart mixture
+      (f_fwd 0.15). It is also the sampling the held-out recipes catalog_v4_heldout_H2/H2p5 define for these probes: their
+      header has no f_default. So the choice is right, but the D178 quote must not reach Joaquin as its reason. Also verified:
+      132 probes from mg.PROCESSES ''why'' against the 1153-process training list; particle-ID and quantum-number arms same
+      seed 42 and commit; CC SCRATCH 39 GB free against ~1200 reads at ~5.4 MB; only the atmap jobs wait on the pools job.
+      Searched for check 5: H2p5, factoris, mapped event, Catani, trial 1262, copy, mimic, parent in results.tex; plan show
+      extrap_explain; site decisions (D178, D364, D623, D632, D641, D649).'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
