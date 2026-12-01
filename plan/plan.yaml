@@ -69708,6 +69708,16 @@ entries:
       approved, ~122 (D702) + ~19 (D707), plus 15% estimate slack; rates 0.45 and 1.02 s/step <- measured step times (SEC_PER_STEP
       of the ladder, and par:cbs_scan); smoke <- D395; HETEROSC <- D52/D71, final model after the sigma fit D276; 5 GB disk
       margin <- the submit gate''s measured-free-disk refusal (D19 disk rule)'
+    fix_at: '2026-12-01T18:14:00+00:00'
+    fix: 'All four earlier points are fixed: CC only, 29 GB unpruned against 42 - 5 GB; both rates and both totals stated;
+      the steady-state rate read from S1''s last 25 steps; the V/B arm without R sourced to MK''s network 2 and resolve_target_keys
+      4b5e903d1; S1 and S2 run in parallel and only S3 waits on S1''s checkpoint. One threshold is left (thresholds cite a
+      source that gives that number; GPU budget rule): the go/no-go bar of 160 GPU-h is ''the approval + 15% estimate slack''.
+      The 15% is ours. Joaquin approved ~122 (D702) + ~19 (D707) = ~141 GPU-h, and CLAUDE.md lets work go without his confirmation
+      only at the cost a decision approves. Fix: set the bar at the approved ~141 GPU-h (at the smoke''s measured rate, the
+      pretrainings and fine-tunes wait on Joaquin above 141, with the measured rate and both totals; the 44 GPU-h of scratch
+      arms go either way), or cite words of his that allow the slack. I missed this in the first review; it is the only change
+      needed.'
   step_waits:
     '4': the design reviewer's verdict on the design recorded 2026-12-01 (and the repo-reviewer re-check of the --canonical
       generator, uncommitted until it passes)
