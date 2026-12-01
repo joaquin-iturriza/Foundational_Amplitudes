@@ -68249,6 +68249,13 @@ entries:
       CC 13 GB with a 5 GB margin; ~805 run dirs x 35 MB = 28 GB peak before pruning does not fit; (2) preprocessing (preproc_settle
       open, D624) must be Joaquin''s answer before the design passes, not ride with the confirm'
     at: '2026-11-30T14:48:41+00:00'
+  - tried: CPU generation design for MK's QCD-only update (2026-12-01), recorded and revised once after the first FIX (threshold
+      window, one top width 1.4915, pure-QCD tree u u~ > t t~, disk, V/B reads reported only)
+    why: 'second FIX: the new tree uubar_ttbar_qcdborn entry had gluon beams copied from gg_ttbar (labelling would have refused
+      it: row_to_slot_perm raises, test_perm_builder catches it; fixed a764c994b); the pretraining recipes still read the
+      mixed-born tree u u~ > t t~ at 363; T+L3 (MK''s extension A, one-loop e+e- -> t t~) had been replaced outside this design''s
+      scope (restored; the g g -> t t~ pretraining is T+L5)'
+    at: '2026-12-01T12:57:30+00:00'
   asks:
   - ask: 'GPU budget: 158 GPU-h above 30 with no decision covering it. Joaquin, MK''s loop setup is ready to run. Base, as
       he set it, 84 GPU-h: 3 pretrainings T, T+L1, T+L2 (1 run each, 8.5 GPU-h) and, on the one-loop u u~ -> d d~ and u u~
