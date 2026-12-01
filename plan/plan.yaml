@@ -70555,9 +70555,7 @@ entries:
       tab:arch: slim ~1.5x FLOPs, 3.3-3.7x worse at equal compute; D721), decisions D720-D722.'
   step_waits:
     '5': FA-ccin2p3-1487d4b6 FA-ccin2p3-6788aea7 FA-ccin2p3-ff856d16
-    '1': 'repo-reviewer pass (a5d9e1e762a679a50): its findings 2-4 in other agents'' work (config/default.yaml optimizer guard,
-      relabel_pools live readers, mup/scaling scripts model=lloca) block every commit; my finding 1 accepted in the working
-      tree'
+    '1': FA-ccin2p3-92d5e572 FA-ccin2p3-4fdbf66e FA-ccin2p3-315c400a FA-ccin2p3-13e3a620 FA-ccin2p3-114f3837 FA-ccin2p3-a05baf94
     '2': 'step 1: the slim smoke and its re-price against ~141 GPU-h'
     '3': 'step 1: the slim smoke and its re-price against ~141 GPU-h'
   targets:
