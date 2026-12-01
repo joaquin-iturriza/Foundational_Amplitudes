@@ -81,7 +81,7 @@ def plot():
     S16, L16 = map(np.array, zip(*sorted(pts)))
     Lf, p = fit(S16, L16)
     print(f"L_16384(S) = {p[0]:.3g} S^-{p[1]:.3g} + {p[2]:.4f}")
-    Sgrid = np.geomspace(1e3, 1.5e6, 400)                    # 16384-steps grid
+    Sgrid = np.geomspace(4264, 1.5e6, 400)   # 16384-steps grid from the data's first point; curves end at 20 epochs
     res = {}
     for B, t in STEP_S.items():
         L = Lf(Sgrid)
@@ -91,16 +91,16 @@ def plot():
     import plot_style as ps
     fig, ax = ps.figure(1, 1, width="half")
     for B, (h, L, ep) in res.items():
-        m = ep <= 40
+        m = ep <= 20.5
         ax.plot(h[m], L[m], label=f"$B={B}$")
         for e in (5, 10, 20):
             i = np.argmin(abs(ep - e))
-            if ep[i] <= 40:
+            if ep[i] <= 20.5:
                 ax.plot(h[i], L[i], "o", ms=3, color=ax.lines[-1].get_color())
     ax.plot([], [], "o", ms=3, color="gray", label="5, 10, 20 epochs")
     ax.set_xscale("log"); ax.set_xlabel(r"$t_{\rm V100}$ [GPU h]")
     ax.set_ylabel(r"$\mathcal{L}_{\rm val}$")
-    ax.set_xlim(0.3, 400); ps.legend(ax, loc="upper right")
+    ps.legend(ax, loc="upper right")
     os.makedirs(os.path.join(HERE, "figs"), exist_ok=True)
     ps.save(fig, os.path.join(HERE, "figs", "batch_frontier"))
     summ = {}
