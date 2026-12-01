@@ -54748,6 +54748,8 @@ entries:
       predictions on CC and lxplus except those a running job reads; manifests; worker a276f2db9a966a540'
     9: 'D712 on CC: run_preds without the open-work-name keep (@c076eee84): dry run, then delete at its GiB; report GiB freed
       and df'
+    10: 'D713 on lxplus: amplitude_DSI stored predictions (tools/delete_preds.py @9b4c4d1, aspect_ratio kept whole, live-job
+      keep): dry run, then delete at its GB; report GB freed and EOS'
   done_when: null
   notes_ref: null
   match: cc_disk_*,zz_probe_*
@@ -56288,6 +56290,11 @@ entries:
       if:
       - 'listed about 20.8 GiB or less, prediction files only: delete at that GiB'
       - 'listed over 2x or a non-prediction file: fix the tool before deleting'
+    10:
+      feeds: 'D713: lxplus EOS freed'
+      if:
+      - 'listed about 132 GB less aspect_ratio''s: delete at that GB'
+      - 'queue unreadable or listing far off: fix before deleting'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
