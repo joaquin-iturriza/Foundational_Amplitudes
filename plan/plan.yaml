@@ -68355,7 +68355,7 @@ entries:
     agent: ae2f0c1025ada5ccf
     state: working
     since: '2026-12-01T18:36:41+00:00'
-    state_at: '2026-12-01T19:07:33.294000+00:00'
+    state_at: '2026-12-01T19:23:23.966000+00:00'
     context: 241877
     context_at: '2026-12-01T19:23:37+00:00'
   designs:
@@ -70492,9 +70492,9 @@ entries:
       batch) replace the equal-epoch design it priced'
   owner:
     agent: aa4d837bc7193b557
-    state: working
+    state: stopped
     since: '2026-12-01T18:09:05+00:00'
-    state_at: '2026-12-01T19:07:30.805000+00:00'
+    state_at: '2026-12-01T19:12:49.717000+00:00'
     context: 232592
     context_at: '2026-12-01T19:23:59+00:00'
   findings:
@@ -74052,9 +74052,9 @@ entries:
       - 'reproduced: only the val pools need the relabel'
   owner:
     agent: ab645606aae7025bc
-    state: working
+    state: stopped
     since: '2026-12-01T14:30:27+00:00'
-    state_at: '2026-12-01T19:07:28.581000+00:00'
+    state_at: '2026-12-01T19:08:45.972000+00:00'
     context: 235936
     context_at: '2026-12-01T18:07:05+00:00'
   designs:
