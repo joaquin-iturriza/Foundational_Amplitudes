@@ -103,6 +103,22 @@ def live_reader(path, process, live=None):
     return None
 
 
+def pool_alphas_mz(rec):
+    """alpha_s(M_Z) a tree pool was labelled with: its sidecar's physics block (rule 1loop_nf5_mu_sqrt_shat), equal to
+    the recipe's alphas_mz where it has one; refused when absent (never a default: the 0.13 axis)"""
+    assert rec.get("per_event_alphas") is True, ("per_event_alphas", rec.get("per_event_alphas"))
+    a = ((rec.get("physics") or {}).get("alpha_s") or {})
+    assert a.get("rule") == "1loop_nf5_mu_sqrt_shat" and a.get("alphas_mz") is not None, ("physics.alpha_s", a)
+    assert rec.get("alphas_mz", a["alphas_mz"]) == a["alphas_mz"], ("alphas_mz", rec.get("alphas_mz"), a["alphas_mz"])
+    return float(a["alphas_mz"])
+
+
+def alphas_sidecar(al_path):
+    side = np.load(al_path)
+    assert len(side) > 0, f"{al_path}: empty"
+    return side
+
+
 def sha(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -120,14 +136,13 @@ def relabel(path, head=None, apply=False, manifest=None):
     assert rows.shape[1] == 5 * nf + 1, (path, rows.shape, nf)
     n = len(rows) if head is None else min(head, len(rows))
     m = np.asarray(rows[:n, :4 * nf], np.float64).reshape(n, nf, 4)
-    # each event's alpha_s by the tree pools' rule (write_own_alphas: alpha_s(sqrt(s_hat); alphas_mz)); the .alphas.npy
-    # sidecar must agree where it has the row (some train sidecars hold 10000 rows for a 100000-row pool: reported)
-    assert rec.get("per_event_alphas") is True, (path, rec.get("per_event_alphas"))
+    # each event's alpha_s by the tree pools' rule (write_own_alphas: alpha_s(sqrt(s_hat); alpha_s(M_Z))), the reference
+    # read from the pool's own sidecar; the .alphas.npy sidecar must exist and agree where it has the row (some train
+    # sidecars hold 10000 rows for a 100000-row pool: reported)
     q = m[:, 0] + m[:, 1]
-    al = mg.compute_alphas(np.sqrt(np.clip(q[:, 0] ** 2 - (q[:, 1:] ** 2).sum(1), 1e-300, None)),
-                           alphas_mz=float(rec.get("alphas_mz", cfg.get("alphas_mz", 0.118))))
+    al = mg.compute_alphas(np.sqrt(np.clip(q[:, 0] ** 2 - (q[:, 1:] ** 2).sum(1), 1e-300, None)), alphas_mz=pool_alphas_mz(rec))
     al_path = path[:-len(".npy")] + ".alphas.npy"
-    side = np.load(al_path) if os.path.exists(al_path) else np.zeros(0)
+    side = alphas_sidecar(al_path)
     k = min(len(side), n)
     assert np.allclose(side[:k], al[:k], rtol=1e-12, atol=0), f"{al_path}: differs from the alpha_s rule"
     old = np.asarray(rows[:n, -1], np.float64)

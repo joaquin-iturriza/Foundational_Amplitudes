@@ -45,5 +45,22 @@ def test_live_reader():
         dd.live_text = old
 
 
+def test_alphas_refusals():
+    import pytest
+    good = {"per_event_alphas": True, "physics": {"alpha_s": {"alphas_mz": 0.13, "rule": "1loop_nf5_mu_sqrt_shat"}}}
+    assert rp.pool_alphas_mz(good) == 0.13
+    for bad in ({"per_event_alphas": True}, {"per_event_alphas": True, "physics": {"alpha_s": {"rule": "1loop_nf5_mu_sqrt_shat"}}},
+                dict(good, alphas_mz=0.118)):
+        with pytest.raises(AssertionError):
+            rp.pool_alphas_mz(bad)
+    with tempfile.TemporaryDirectory() as d:
+        with pytest.raises(OSError):
+            rp.alphas_sidecar(os.path.join(d, "missing.alphas.npy"))
+        import numpy as np
+        np.save(os.path.join(d, "e.alphas.npy"), np.zeros(0))
+        with pytest.raises(AssertionError):
+            rp.alphas_sidecar(os.path.join(d, "e.alphas.npy"))
+
+
 if __name__ == "__main__":
-    test_live_reader(); print("ok")
+    test_live_reader(); test_alphas_refusals(); print("ok")
