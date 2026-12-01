@@ -5403,7 +5403,7 @@
    },
    "refused": []
   },
-  "v4_trial1262|H H": {
+  "v4_trial1262|HH": {
    "n": 23,
    "n_parent_trained": 5,
    "share_parent_first": 0.0,
@@ -5444,7 +5444,7 @@
    },
    "refused": []
   },
-  "v4_trial1262|t t~ H": {
+  "v4_trial1262|ttH": {
    "n": 27,
    "n_parent_trained": 0,
    "share_parent_first": null,
@@ -5475,7 +5475,7 @@
    },
    "refused": []
   },
-  "v4_trial1262|Z + n g": {
+  "v4_trial1262|Z+ng": {
    "n": 0,
    "n_parent_trained": 0,
    "share_parent_first": null,
@@ -5506,7 +5506,7 @@
    },
    "refused": []
   },
-  "v4_trial1262|W + n g": {
+  "v4_trial1262|W+ng": {
    "n": 1,
    "n_parent_trained": 1,
    "share_parent_first": 0.0,
@@ -5660,7 +5660,7 @@
    },
    "refused": []
   },
-  "v4_pid|H H": {
+  "v4_pid|HH": {
    "n": 23,
    "n_parent_trained": 5,
    "share_parent_first": 0.0,
@@ -5701,7 +5701,7 @@
    },
    "refused": []
   },
-  "v4_pid|t t~ H": {
+  "v4_pid|ttH": {
    "n": 27,
    "n_parent_trained": 0,
    "share_parent_first": null,
@@ -5732,7 +5732,7 @@
    },
    "refused": []
   },
-  "v4_pid|Z + n g": {
+  "v4_pid|Z+ng": {
    "n": 0,
    "n_parent_trained": 0,
    "share_parent_first": null,
@@ -5763,7 +5763,7 @@
    },
    "refused": []
   },
-  "v4_pid|W + n g": {
+  "v4_pid|W+ng": {
    "n": 1,
    "n_parent_trained": 1,
    "share_parent_first": 0.0,
@@ -5917,7 +5917,7 @@
    },
    "refused": []
   },
-  "v4_qn|H H": {
+  "v4_qn|HH": {
    "n": 23,
    "n_parent_trained": 5,
    "share_parent_first": 0.2,
@@ -5958,7 +5958,7 @@
    },
    "refused": []
   },
-  "v4_qn|t t~ H": {
+  "v4_qn|ttH": {
    "n": 27,
    "n_parent_trained": 0,
    "share_parent_first": null,
@@ -5989,7 +5989,7 @@
    },
    "refused": []
   },
-  "v4_qn|Z + n g": {
+  "v4_qn|Z+ng": {
    "n": 0,
    "n_parent_trained": 0,
    "share_parent_first": null,
@@ -6020,7 +6020,7 @@
    },
    "refused": []
   },
-  "v4_qn|W + n g": {
+  "v4_qn|W+ng": {
    "n": 1,
    "n_parent_trained": 1,
    "share_parent_first": 0.0,
