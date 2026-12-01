@@ -39,6 +39,14 @@
             "timeout": 300
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" notchecked_check.py"
+          }
+        ]
       }
     ],
     "PreToolUse": [
