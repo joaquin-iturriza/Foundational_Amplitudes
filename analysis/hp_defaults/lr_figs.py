@@ -95,6 +95,7 @@ def load():
                (x["best_val_from"] == "objective" and x["source"] != "hpo_optima.json") else
                f"setup {x['optimizer']}, {x['scheduler']}, {x['loss']} ({x['era']}) not drawn" if s is None else
                "no lr in the best trial" if lr is None else
+               "one trial: no search over lr" if (x["n_trials"] or 0) < 2 else
                "no training steps recorded" if not x["t_steps"] else
                "no training-set size recorded" if not x["D_per_proc"] else None)
         if why:

@@ -175,6 +175,11 @@
 "why": "no training-set size recorded"
 },
 {
+"sweep": "kit_hpo_smoke",
+"setting": "scratch",
+"why": "one trial: no search over lr"
+},
+{
 "sweep": "l2_bbb_uugg",
 "setting": null,
 "why": "no setting (neither fine-tune nor a process count)"
@@ -243,6 +248,16 @@
 "sweep": "preproc_perds_t1000",
 "setting": null,
 "why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "preproc_zngarch_lloca_z4g_smoke500",
+"setting": "scratch",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "preproc_zngarch_slim_z4g_smoke500",
+"setting": "scratch",
+"why": "one trial: no search over lr"
 },
 {
 "sweep": "pretrain25",
@@ -400,9 +415,379 @@
 "why": "best trial read from neither val_loss_no_reg nor the harvest objective"
 },
 {
+"sweep": "tp3_accrr_r9",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_accum_r9",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_eqd_r2",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_eqd_r3",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_eqd_r4",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_eqd_r5",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_eqd_r6",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_eqd_r7",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_eqd_r7fte_ee_ddbar_d8",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_eqd_r8",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_eqd_r8fte_ee_ttbar_d5_002",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_eqd_r9",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_eqd_r9fte_uubar_Zggg_d5",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_eqd_r9fte_uubar_gg_d5",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_finale",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_finale_synhm",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_finale_synhm_v2r2",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_finale_synhm_v3r2",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_finale_synhm_v4r2",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_finale_synhm_v5r2",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_finale_wng",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_finfte128k_uubar_Zgggg_d9",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_finfte_ee_ddbar_d5",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_finfte_ee_ddbarg_d5",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_finfte_ee_ttbar_d5",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_fsv4r2fte32k_uubar_Zgggg_d8",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_fsv4r2fte32k_uubar_Zggggg_d8",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_gstd_r9",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_hmscr128k_uubar_Zgggg_d9",
+"setting": "scratch",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_jaff_r9",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_jcaus_r9",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_jcausbnn_r9",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_levcoup",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_levdiag",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_levdiagl",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_levgen",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_levoffsh",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r1fte32k_ee_Za_d9",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r1fte32k_ee_nnbar_d7",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r1fte32k_ee_nnbar_d8",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r1fte32k_ud_ud_d9",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r2fte32k_ee_ddbar_d7",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r2fte32k_ee_ddbar_d8",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r2fte32k_ee_nnbar_d7",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r2fte32k_ee_nnbar_d8",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r3fte32k_ee_ddbar_d7",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r3fte32k_ee_ddbar_d8",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r3fte32k_ee_nnbar_d7",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r3fte32k_ee_nnbar_d8",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r4fte32k_ee_ddbar_d7",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r4fte32k_ee_ddbar_d8",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r5fte32k_ee_ddbar_d7",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r5fte32k_ee_ddbar_d8",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r6fte32k_ee_ddbar_d7",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r6fte32k_ee_ddbar_d8",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r7fte32k_ee_Za_d8",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r7fte32k_ee_ddbar_d8",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r7fte32k_uubar_Zggg_d7",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r9fte32k_ee_dd_nlo_d9",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r9fte32k_ee_ddbar_d10",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r9fte32k_ee_ddbar_d9",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r9fte_ee_dd_nlo_d6",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r9fte_ee_dd_nlo_d7",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r9fte_ee_dd_nlo_d8",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r9fte_ee_ddbar_d6",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r9fte_ee_ddbar_d7",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_r9fte_ee_ddbar_d8",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_star_sudakovew",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_star_wpole",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_synfte32k_ee_WW_d9",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_synth",
+"setting": "pretraining",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_wadd_ewcmixfte32k_uubar_Zggggg_d8",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
+"sweep": "tp3_wadd_ewcwfte32k_uubar_Zggggg_d8",
+"setting": "fine-tune",
+"why": "one trial: no search over lr"
+},
+{
 "sweep": "tp_het_sigonly_ee_ttbar_d8",
 "setting": "fine-tune",
 "why": "sigma-only search (no lr)"
+},
+{
+"sweep": "tp_zng_d1e4_adam_smoke50_zgggg",
+"setting": "scratch",
+"why": "one trial: no search over lr"
 },
 {
 "sweep": "ws_grow_k533_zeroshot_hpo8_rerun",

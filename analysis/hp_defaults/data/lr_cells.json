@@ -442,12 +442,12 @@
   "setup": "AdamW, MSE, random",
   "log10_steps": 3.5,
   "log10_D": 2.5,
-  "n": 254,
-  "n_interior": 156,
-  "median_lr": 0.0030169720519173204,
+  "n": 248,
+  "n_interior": 150,
+  "median_lr": 0.003030087206127858,
   "iqr": [
-   0.0017780110029347593,
-   0.004869976999698474
+   0.0018117289221375157,
+   0.0049942613486186685
   ],
   "processes": [
    "ee_WW",
@@ -544,12 +544,12 @@
   "setup": "AdamW, MSE, random",
   "log10_steps": 4.0,
   "log10_D": 3.0,
-  "n": 384,
-  "n_interior": 233,
+  "n": 382,
+  "n_interior": 231,
   "median_lr": 0.0028342697281710624,
   "iqr": [
-   0.0019244332094486365,
-   0.0045289459775204426
+   0.0019412036977171049,
+   0.004547571618581829
   ],
   "processes": [
    "ee_WW",
@@ -578,12 +578,12 @@
   "setup": "AdamW, MSE, random",
   "log10_steps": 4.0,
   "log10_D": 3.5,
-  "n": 271,
-  "n_interior": 161,
-  "median_lr": 0.0026611431091167776,
+  "n": 269,
+  "n_interior": 159,
+  "median_lr": 0.0026538410308495617,
   "iqr": [
-   0.0018716441120623182,
-   0.004168128098778073
+   0.0018642692302153982,
+   0.004152433055330777
   ],
   "processes": [
    "ee_WW",
@@ -610,12 +610,12 @@
   "setup": "AdamW, MSE, random",
   "log10_steps": 4.0,
   "log10_D": 4.0,
-  "n": 300,
-  "n_interior": 198,
-  "median_lr": 0.0028202658005781257,
+  "n": 297,
+  "n_interior": 196,
+  "median_lr": 0.002799435102353594,
   "iqr": [
-   0.0017889816923436616,
-   0.004483578508128013
+   0.001785791854482429,
+   0.004409098283480509
   ],
   "processes": [
    "ee_WW",
@@ -713,12 +713,12 @@
   "setup": "AdamW, MSE, random",
   "log10_steps": 4.5,
   "log10_D": 3.5,
-  "n": 155,
-  "n_interior": 67,
-  "median_lr": 0.0018224587346232259,
+  "n": 146,
+  "n_interior": 66,
+  "median_lr": 0.0018223881192553136,
   "iqr": [
-   0.0017600086307294719,
-   0.0019313958705394747
+   0.0017598310055800097,
+   0.0019317637754455498
   ],
   "processes": [
    "ee_WW",
@@ -745,12 +745,12 @@
   "setup": "AdamW, MSE, random",
   "log10_steps": 4.5,
   "log10_D": 4.0,
-  "n": 227,
-  "n_interior": 88,
+  "n": 217,
+  "n_interior": 86,
   "median_lr": 0.0018132242497387102,
   "iqr": [
-   0.001751726936531917,
-   0.0018935717786465983
+   0.0017534989599129517,
+   0.0018924429944303643
   ],
   "processes": [
    "ee_WW",
@@ -779,7 +779,7 @@
   "setup": "AdamW, MSE, random",
   "log10_steps": 4.5,
   "log10_D": 4.5,
-  "n": 37,
+  "n": 32,
   "n_interior": 18,
   "median_lr": 0.0018063507546402537,
   "iqr": [
@@ -811,7 +811,7 @@
   "setup": "AdamW, MSE, random",
   "log10_steps": 4.5,
   "log10_D": 5.0,
-  "n": 48,
+  "n": 47,
   "n_interior": 15,
   "median_lr": 0.001806413516250295,
   "iqr": [
@@ -1078,12 +1078,12 @@
   "setup": "AdamW, cosine, MSE",
   "log10_steps": 4.5,
   "log10_D": 4.0,
-  "n": 41,
-  "n_interior": 20,
-  "median_lr": 0.002187551606917625,
+  "n": 37,
+  "n_interior": 18,
+  "median_lr": 0.0022220647799401074,
   "iqr": [
    0.0018570924626715706,
-   0.002592866329691221
+   0.003261079242274033
   ],
   "processes": [
    "ee_ttbar",
@@ -1137,19 +1137,6 @@
    "uubar_Zgggg",
    "uubar_Zggggg",
    "uubar_gg"
-  ]
- },
- {
-  "setting": "fine-tune",
-  "setup": "AdamW, cosine, MSE",
-  "log10_steps": 5.0,
-  "log10_D": 4.5,
-  "n": 1,
-  "n_interior": 0,
-  "median_lr": null,
-  "iqr": null,
-  "processes": [
-   "uubar_Zgggg"
   ]
  },
  {
@@ -2347,54 +2334,15 @@
   "setting": "pretraining",
   "setup": "AdamW, MSE, random",
   "log10_steps": 5.0,
-  "log10_D": 4.0,
-  "n": 1,
-  "n_interior": 1,
-  "median_lr": 0.0018400056474234688,
-  "iqr": [
-   0.0018400056474234688,
-   0.0018400056474234688
-  ],
-  "processes": [
-   "transfer_ladder_r9"
-  ]
- },
- {
-  "setting": "pretraining",
-  "setup": "AdamW, MSE, random",
-  "log10_steps": 5.0,
-  "log10_D": 4.5,
-  "n": 5,
-  "n_interior": 5,
-  "median_lr": 0.0018400056474234688,
-  "iqr": [
-   0.0018400056474234688,
-   0.0018400056474234688
-  ],
-  "processes": [
-   "transfer_ladder_r4",
-   "transfer_ladder_r5",
-   "transfer_ladder_r6",
-   "transfer_ladder_r7",
-   "transfer_ladder_r8"
-  ]
- },
- {
-  "setting": "pretraining",
-  "setup": "AdamW, MSE, random",
-  "log10_steps": 5.0,
   "log10_D": 5.0,
-  "n": 32,
-  "n_interior": 32,
-  "median_lr": 0.0018400056474234688,
+  "n": 16,
+  "n_interior": 16,
+  "median_lr": 0.0010872075614277552,
   "iqr": [
-   0.0010872075614277552,
+   0.0009255158585067547,
    0.0018400056474234688
   ],
   "processes": [
-   "transfer_finale",
-   "transfer_finale_synhm",
-   "transfer_finale_wng",
    "transfer_ladder_r1",
    "transfer_ladder_r2",
    "transfer_ladder_r3",
@@ -2409,9 +2357,7 @@
    "transfer_star_resonance",
    "transfer_star_soft",
    "transfer_star_sudakov",
-   "transfer_star_sudakovew",
-   "transfer_star_threshold",
-   "transfer_star_wpole"
+   "transfer_star_threshold"
   ]
  },
  {
@@ -2477,26 +2423,6 @@
  },
  {
   "setting": "pretraining",
-  "setup": "AdamW, cosine, MSE",
-  "log10_steps": 5.0,
-  "log10_D": 5.0,
-  "n": 7,
-  "n_interior": 7,
-  "median_lr": 0.0018400056474234688,
-  "iqr": [
-   0.0018400056474234688,
-   0.0018400056474234688
-  ],
-  "processes": [
-   "transfer_finale_synhm_v2r2",
-   "transfer_finale_synhm_v3r2",
-   "transfer_finale_synhm_v4r2",
-   "transfer_finale_synhm_v5r2",
-   "transfer_ladder_r9"
-  ]
- },
- {
-  "setting": "pretraining",
   "setup": "AdamW, cosine, het. loss",
   "log10_steps": 4.5,
   "log10_D": 5.0,
@@ -2551,19 +2477,6 @@
   "iqr": null,
   "processes": [
    "catalog_v4_default25_train"
-  ]
- },
- {
-  "setting": "scratch",
-  "setup": "Adam, plateau, het. loss",
-  "log10_steps": 1.5,
-  "log10_D": 4.0,
-  "n": 1,
-  "n_interior": 0,
-  "median_lr": null,
-  "iqr": null,
-  "processes": [
-   "kit_uq_zgggg__me2"
   ]
  },
  {
@@ -3910,22 +3823,6 @@
  },
  {
   "setting": "scratch",
-  "setup": "AdamW, cosine, MSE",
-  "log10_steps": 5.0,
-  "log10_D": 4.5,
-  "n": 1,
-  "n_interior": 1,
-  "median_lr": 0.0014499748449939155,
-  "iqr": [
-   0.0014499748449939155,
-   0.0014499748449939155
-  ],
-  "processes": [
-   "uubar_Zgggg"
-  ]
- },
- {
-  "setting": "scratch",
   "setup": "AdamW, cosine, het. loss",
   "log10_steps": 4.0,
   "log10_D": 4.0,
@@ -3947,19 +3844,6 @@
  {
   "setting": "scratch",
   "setup": "Muon, WSD, het. loss",
-  "log10_steps": 1.5,
-  "log10_D": 5.0,
-  "n": 1,
-  "n_interior": 0,
-  "median_lr": null,
-  "iqr": null,
-  "processes": [
-   "kit_ee_uug__me2"
-  ]
- },
- {
-  "setting": "scratch",
-  "setup": "Muon, WSD, het. loss",
   "log10_steps": 2.5,
   "log10_D": 4.0,
   "n": 1,
@@ -3971,19 +3855,6 @@
   ],
   "processes": [
    "kit_uq_zgggg__me2"
-  ]
- },
- {
-  "setting": "scratch",
-  "setup": "Muon, WSD, het. loss",
-  "log10_steps": 2.5,
-  "log10_D": 6.0,
-  "n": 2,
-  "n_interior": 0,
-  "median_lr": null,
-  "iqr": null,
-  "processes": [
-   "kit_uq2_zgggg__me2"
   ]
  },
  {

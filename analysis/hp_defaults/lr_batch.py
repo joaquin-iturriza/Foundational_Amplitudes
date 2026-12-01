@@ -1,0 +1,308 @@
+#!/usr/bin/env python3
+"""The learning rate as a function of training steps at the protocol batch, and whether batch size confounds it
+(plan entry hp_defaults; Joaquin 2026-12-01: "how many steps? Have you looked at dependence with batchsize? Are you
+sure some of the effect of the lr is not correlated with the batchsize used?" and "how can you plainly recommend a
+single lr for all pretrainings without any mention of training lenght?").
+
+Rows: the searches of lr_figs.load() whose best lr is interior (not within 15 % of the log window from an edge).
+Effective batch B_eff = min(training.batchsize, n_train / 2), n_train = D_train per process x processes: the clamp of
+experiment.py _init_dataloader, so every search with fewer than 32768 training events ran at half its training set.
+
+1. lr rule (figs/lr_rule_steps, data/lr_rules.json["rules"]): at the protocol batch (training.batchsize 16384, D649),
+   per setting and setup (never pooled) with >= MIN_FIT searches, least squares of log10 best lr on log10 steps,
+   plus (log10 steps - 3.5)^2 and/or log10 D_train when BIC picks them (the inverted U of sec:lrlaw). Spread: the
+   residual standard deviation in log10 lr; the curve is drawn only over the steps the setup's searches cover, at the
+   setup's median D_train.
+2. lr against batch (figs/lr_vs_batch, ["batch"]): cells of equal setting, setup, half-decade of steps and of D_train
+   holding >= 2 effective batches; per optimizer, the slope d log10 lr / d log10 B_eff from the cell-demeaned values
+   (cell fixed effects), 95 % bootstrap over cells. Beside it, per setting and setup, the steps and D_train slopes of
+   the fit over every batch with and without log10 B_eff as a regressor.
+3. How much lr matters against batch (figs/lr_sens_batch, ["sensitivity"]): sensitivity.json's per-search lr spread
+   (max over min of the tercile medians of val_loss_no_reg) against B_eff, Spearman rho per setting.
+4. Fine-tune lr scale and Muon weight decay against steps at the protocol batch, cosine schedule (figs/scale_wd_steps,
+   ["other"]): Spearman rho with steps and D_train per setting and optimizer, the median and quartiles.
+Figures 1 and 4 draw Muon with cosine (Joaquin's decision of 2026-12-01) and, for pretraining, the AdamW random-era fit,
+the only step trend pretraining has.
+
+    python analysis/hp_defaults/lr_batch.py
+"""
+import json, math, os, sys
+from collections import defaultdict
+
+import numpy as np
+from matplotlib.ticker import NullFormatter
+from scipy import stats
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import lr_figs as L
+from lr_figs import ps
+
+MIN_FIT = 8
+PROTOCOL_B = 16384
+OPT = {"AdamW": "AdamW", "MuonAdamW": "Muon", "Adam": "Adam"}
+SETTING_C = {"pretraining": ps.C.blue, "scratch": ps.C.orange, "fine-tune": ps.C.green}
+SETTING_NAME = {"pretraining": "pretraining", "scratch": "from scratch", "fine-tune": "fine-tuned"}
+
+
+def b_eff(r):
+    return min(r["batchsize"], r["D_total"] / 2)
+
+
+def design(r, cols):
+    t, D = math.log10(r["t_steps"]), math.log10(r["D_per_proc"])
+    v = {"t": t, "t2": (t - 3.5) ** 2, "D": D, "B": math.log10(b_eff(r))}
+    return [1.0] + [v[c] for c in cols]
+
+
+def ols(rows, cols):
+    X = np.array([design(r, cols) for r in rows])
+    y = np.log10([r["eff"] for r in rows])
+    b, *_ = np.linalg.lstsq(X, y, rcond=None)
+    res = y - X @ b
+    n = len(y)
+    return b, float(res.std(ddof=X.shape[1])), n * math.log(np.mean(res ** 2)) + X.shape[1] * math.log(n)
+
+
+def rules(rows):
+    out = []
+    for st in L.SETTINGS:
+        for lab in L.SETUPS:
+            s = [r for r in rows if r["setting"] == st[0] and r["setup_label"] == lab and r["batchsize"] == PROTOCOL_B]
+            if len(s) < MIN_FIT:
+                continue
+            fits = {tuple(c): ols(s, c) for c in (["t"], ["t", "t2"], ["t", "D"], ["t", "t2", "D"])}
+            cols = min(fits, key=lambda c: fits[c][2])
+            b, sd, _ = fits[cols]
+            t = [r["t_steps"] for r in s]
+            out.append({"setting": st[0], "setup": lab, "n": len(s), "terms": list(cols),
+                        "coef": dict(zip(["const"] + list(cols), b.round(4).tolist())), "sd_log10": sd,
+                        "steps_range": [min(t), max(t)], "D_median": float(np.median([r["D_per_proc"] for r in s])),
+                        "D_range": [min(r["D_per_proc"] for r in s), max(r["D_per_proc"] for r in s)],
+                        "n_beff_protocol": sum(b_eff(r) >= PROTOCOL_B for r in s),
+                        "lr_at": {str(k): rule_lr({"coef": dict(zip(["const"] + list(cols), b)), "terms": cols},
+                                                  k, float(np.median([r["D_per_proc"] for r in s])))
+                                  for k in (1e3, 3e3, 1e4, 3e4, 1e5) if min(t) <= k <= max(t)}})
+    return out
+
+
+def rule_lr(f, t, D):
+    c, lt = f["coef"], math.log10(t)
+    v = c["const"] + c["t"] * lt + c.get("t2", 0) * (lt - 3.5) ** 2 + c.get("D", 0) * math.log10(D)
+    return 10 ** v
+
+
+def batch_test(rows):
+    cells = defaultdict(list)
+    for r in rows:
+        cells[(r["setting"], r["setup_label"], L.hd(r["t_steps"]), L.hd(r["D_per_proc"]))].append(r)
+    keep = {k: v for k, v in cells.items() if len({round(math.log2(b_eff(r))) for r in v}) >= 2}
+    out = {"cells": [], "slope": {}, "confound": []}
+    per_opt = defaultdict(list)
+    for k, v in keep.items():
+        x = np.log10([b_eff(r) for r in v]); y = np.log10([r["eff"] for r in v])
+        per_opt[k[1].split(",")[0]].append((x - x.mean(), y - y.mean()))
+        byb = defaultdict(list)
+        for r in v:
+            byb[b_eff(r)].append(r["eff"])
+        out["cells"].append({"setting": k[0], "setup": k[1], "log10_steps": k[2], "log10_D": k[3],
+                             "points": sorted((b, float(10 ** np.median(np.log10(e))), len(e)) for b, e in byb.items())})
+    rng = np.random.default_rng(0)
+    for opt, cs in per_opt.items():
+        def slope(idx):
+            x = np.concatenate([cs[i][0] for i in idx]); y = np.concatenate([cs[i][1] for i in idx])
+            return float((x * y).sum() / (x * x).sum()) if (x * x).sum() > 0 else float("nan")
+        boot = [slope(rng.integers(0, len(cs), len(cs))) for _ in range(2000)]
+        out["slope"][opt] = {"slope": slope(range(len(cs))), "ci95": np.nanpercentile(boot, [2.5, 97.5]).tolist(),
+                             "n_cells": len(cs), "n_searches": int(sum(len(c[0]) for c in cs))}
+    for st in L.SETTINGS:
+        for lab in L.SETUPS:
+            s = [r for r in rows if r["setting"] == st[0] and r["setup_label"] == lab]
+            if len(s) < MIN_FIT or len({round(math.log2(b_eff(r))) for r in s}) < 2:
+                continue
+            b0, sd0, _ = ols(s, ["t", "t2", "D"]); b1, sd1, _ = ols(s, ["t", "t2", "D", "B"])
+            out["confound"].append({"setting": st[0], "setup": lab, "n": len(s),
+                                    "without_B": dict(zip(["const", "t", "t2", "D"], b0.round(3).tolist()), sd=sd0),
+                                    "with_B": dict(zip(["const", "t", "t2", "D", "B"], b1.round(3).tolist()), sd=sd1),
+                                    "rho_B_D": float(stats.spearmanr([b_eff(r) for r in s], [r["D_per_proc"] for r in s])[0])})
+    return out
+
+
+def sensitivity(rows):
+    by = {r["sweep"]: r for r in L.load()}
+    sens = json.load(open(os.path.join(HERE, "data", "sensitivity.json")))["searches"]
+    pts = [(s["setting"], b_eff(by[s["sweep"]]), s["spread"], by[s["sweep"]]["optimizer"], s["mattered"])
+           for s in sens if s["hp"] == "training.lr" and s["sweep"] in by and s.get("spread")]
+    out = {}
+    for st, _ in L.SETTINGS:
+        p = [q for q in pts if q[0] == st]
+        if len(p) >= 5 and len({q[1] for q in p}) > 1:
+            rho, pv = stats.spearmanr([q[1] for q in p], [q[2] for q in p])
+            out[st] = {"n": len(p), "rho": float(rho), "p": float(pv), "n_batches": len({q[1] for q in p})}
+        else:
+            out[st] = {"n": len(p), "n_batches": len({q[1] for q in p})}
+    return pts, out
+
+
+def other(inv):
+    out = []
+    for key, sk in (("lr_scale", "lr_scale"), ("muon_wd", "muon_weight_decay")):
+        for st, _ in L.SETTINGS:
+            for opt in ("AdamW", "MuonAdamW"):
+                s = [x for x in inv if x["setting"] == st and x["optimizer"] == opt and sk in str(x.get("swept"))
+                     and x.get(key) is not None and x["scheduler"] == "CosineAnnealingLR"]
+                if len(s) < MIN_FIT:
+                    continue
+                v = [float(x[key]) for x in s]
+                t = [x["t_steps"] for x in s]; D = [x["D_per_proc"] for x in s]
+                rt, pt = stats.spearmanr(t, v); rd, pd = stats.spearmanr(D, v)
+                out.append({"hp": key, "setting": st, "optimizer": OPT[opt], "n": len(s), "rho_steps": float(rt),
+                            "p_steps": float(pt), "rho_D": float(rd), "p_D": float(pd),
+                            "median": float(np.median(v)), "q25_q75": np.percentile(v, [25, 75]).tolist(),
+                            "steps_range": [min(t), max(t)],
+                            "points": [(a, b) for a, b in zip(t, v)]})
+    return out
+
+
+def save(fig, base):
+    for ax in fig.axes:
+        ax.xaxis.set_minor_formatter(NullFormatter())   # minor labels overlap on axes spanning under a decade
+    ps.layout(fig)
+    return ps.save(fig, os.path.join(L.FIGS, base))
+
+
+def shown_setup(lab, st):
+    """Joaquin 2026-12-01 decided Muon and cosine: those setups, plus the one step trend pretraining has (AdamW)."""
+    return lab.startswith("Muon") and "cosine" in lab or (st == "pretraining" and lab == "AdamW, MSE, random")
+
+
+def fig_rules(all_rows, fits):
+    """Fitted setups: their searches, the fit and its band. Setups too few to fit in a setting where the current
+    optimizer (Muon) has protocol-batch searches: their searches alone. Best lrs at a window edge: crosses."""
+    rows = [r for r in all_rows if not r["edge"]]
+    shown = set()
+    fig, cells = ps.figure(1, 3)
+    for ax, (st, _) in zip(cells, L.SETTINGS):
+        fitted = {f["setup"] for f in fits if f["setting"] == st and shown_setup(f["setup"], st)}
+        extra = {r["setup_label"] for r in all_rows if r["setting"] == st and r["batchsize"] == PROTOCOL_B
+                 and shown_setup(r["setup_label"], st)} - fitted
+        for lab in fitted | extra:
+            c, m = L.SETUPS[lab]
+            e = [r for r in all_rows if r["setting"] == st and r["setup_label"] == lab and r["edge"]
+                 and r["batchsize"] == PROTOCOL_B]
+            ax.scatter([r["t_steps"] for r in e], [r["eff"] for r in e], marker="x", color=c, alpha=0.6)
+            shown.add(lab)
+        for lab in extra:
+            c, m = L.SETUPS[lab]
+            p = [r for r in rows if r["setting"] == st and r["setup_label"] == lab and r["batchsize"] == PROTOCOL_B]
+            ax.scatter([r["t_steps"] for r in p], [r["eff"] for r in p], marker=m, color=c, alpha=0.5)
+        for f in [f for f in fits if f["setting"] == st and f["setup"] in fitted]:
+            c, m = L.SETUPS[f["setup"]]
+            p = [r for r in rows if r["setting"] == st and r["setup_label"] == f["setup"] and r["batchsize"] == PROTOCOL_B]
+            full = [r for r in p if b_eff(r) >= PROTOCOL_B]
+            half = [r for r in p if b_eff(r) < PROTOCOL_B]
+            a = 0.2 if "random" in f["setup"] else 0.5
+            ax.scatter([r["t_steps"] for r in full], [r["eff"] for r in full], marker=m, color=c, alpha=a)
+            ax.scatter([r["t_steps"] for r in half], [r["eff"] for r in half], marker=m, facecolors="none",
+                       edgecolors=c, alpha=a)
+            ts = np.logspace(*np.log10(f["steps_range"]), 50)
+            y = np.array([rule_lr(f, t, f["D_median"]) for t in ts])
+            ax.plot(ts, y, color=c)
+            ax.fill_between(ts, y / 10 ** f["sd_log10"], y * 10 ** f["sd_log10"], color=c, alpha=0.15, lw=0)
+        ax.set_xscale("log"); ax.set_yscale("log")
+        ax.set_xlabel("training steps")
+        ax.set_ylabel({"pretraining": "best lr, pretraining", "scratch": "best lr, from scratch",
+                       "fine-tune": r"best lr $\times$ scale, fine-tuned"}[st])
+    labs = sorted(shown, key=list(L.SETUPS).index)
+    for lab in labs:
+        c, m = L.SETUPS[lab]
+        cells[0].scatter([], [], marker=m, color=c, label=lab)
+    cells[0].scatter([], [], marker="o", facecolors="none", edgecolors=ps.C.grey, label=r"batch $= D_{\rm train}/2$")
+    cells[0].scatter([], [], marker="x", color=ps.C.grey, label="at window edge")
+    cells[0].plot([], [], color=ps.C.grey, label=r"fit $\pm1\sigma$")
+    L.place_legend(fig, cells)
+    return save(fig, "lr_rule_steps")
+
+
+def fig_batch(bt):
+    fig, cells = ps.figure(1, 2)
+    for ax, opt in zip(cells, ("AdamW", "Muon")):
+        for c in [c for c in bt["cells"] if c["setup"].split(",")[0] == opt]:
+            b = [p[0] for p in c["points"]]; lr = [p[1] for p in c["points"]]
+            ax.plot(b, lr, color=SETTING_C[c["setting"]], marker="o", alpha=0.6)
+        ax.set_xscale("log"); ax.set_yscale("log")
+        ax.set_xlabel("effective batch size")
+        ax.set_ylabel(f"best lr, {opt}")
+    for st, c in SETTING_C.items():
+        cells[0].plot([], [], color=c, marker="o", label=SETTING_NAME[st])
+    L.place_legend(fig, cells)
+    return save(fig, "lr_vs_batch")
+
+
+def fig_sens(pts):
+    fig, cells = ps.figure(1, 3)
+    for ax, (st, _) in zip(cells, L.SETTINGS):
+        for opt, m in (("AdamW", "o"), ("MuonAdamW", "^")):
+            for mat in (True, False):
+                p = [q for q in pts if q[0] == st and q[3] == opt and q[4] == mat]
+                if p:
+                    ax.scatter([q[1] for q in p], [q[2] for q in p], marker=m, alpha=0.5,
+                               facecolors=SETTING_C[st] if mat else "none", edgecolors=SETTING_C[st])
+        ax.set_xscale("log"); ax.set_yscale("log")
+        ax.set_xlabel("effective batch size")
+        ax.set_ylabel(f"loss spread over lr, {SETTING_NAME[st]}")
+    cells[0].scatter([], [], marker="o", color=ps.C.grey, label="AdamW")
+    cells[0].scatter([], [], marker="^", color=ps.C.grey, label="Muon")
+    cells[0].scatter([], [], marker="o", facecolors="none", edgecolors=ps.C.grey, label="within shuffle null")
+    L.place_legend(fig, cells)
+    return save(fig, "lr_sens_batch")
+
+
+def fig_other(oth):
+    """Muon with cosine (Joaquin's decided setup), per setting, with its median and quartiles over the steps it covers."""
+    fig, cells = ps.figure(1, 2)
+    drawn = set()
+    for ax, key, ylab in ((cells[0], "lr_scale", "best fine-tune lr scale"), (cells[1], "muon_wd", "best Muon weight decay")):
+        for o in [o for o in oth if o["hp"] == key and o["optimizer"] == "Muon"]:
+            c = SETTING_C[o["setting"]]
+            ax.scatter([p[0] for p in o["points"]], [p[1] for p in o["points"]], marker="^", alpha=0.5, color=c)
+            ax.plot(o["steps_range"], [o["median"]] * 2, color=c)
+            ax.fill_between(o["steps_range"], *[[q] * 2 for q in o["q25_q75"]], color=c, alpha=0.15, lw=0)
+            drawn.add(o["setting"])
+        ax.set_xscale("log"); ax.set_yscale("log")
+        ax.set_xlabel("training steps"); ax.set_ylabel(ylab)
+    for st in sorted(drawn):
+        cells[1].scatter([], [], marker="^", color=SETTING_C[st], label=SETTING_NAME[st])
+    cells[1].plot([], [], color=ps.C.grey, label="median, quartiles")
+    L.place_legend(fig, [cells[1], cells[0]])
+    return save(fig, "scale_wd_steps")
+
+
+def main():
+    all_rows = [r for r in L.load() if r["D_total"]]
+    rows = [r for r in all_rows if not r["edge"]]
+    fits = rules(rows)
+    bt = batch_test(rows)
+    pts, sens = sensitivity(rows)
+    inv = [x for x in json.load(open(os.path.join(HERE, "data", "inventory.json")))
+           if x["batchsize"] == PROTOCOL_B and x["best_val_from"] == "val_loss_no_reg" and x["t_steps"] and x["D_per_proc"]]
+    oth = other(inv)
+    fig_rules(all_rows, fits); fig_batch(bt); fig_sens(pts); fig_other(oth)
+    for o in oth:
+        o.pop("points")
+    json.dump({"protocol_batch": PROTOCOL_B, "rules": fits, "batch": bt, "sensitivity": sens, "other": oth},
+              open(os.path.join(HERE, "data", "lr_rules.json"), "w"), indent=1)
+    for f in fits:
+        print("RULE", f["setting"], f["setup"], f["n"], f["terms"], f["coef"], f"sd {f['sd_log10']:.3f}",
+              "steps", f["steps_range"], "D", f["D_range"], "Beff16384", f["n_beff_protocol"],
+              {k: f"{v:.2e}" for k, v in f["lr_at"].items()})
+    print("SLOPE", bt["slope"])
+    for c in bt["confound"]:
+        print("CONF", c)
+    print("SENS", sens)
+    for o in oth:
+        print("OTHER", {k: (round(v, 3) if isinstance(v, float) else v) for k, v in o.items()})
+
+
+if __name__ == "__main__":
+    main()
