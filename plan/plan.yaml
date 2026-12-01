@@ -69545,6 +69545,10 @@ entries:
       base, memmap and in-memory, LLOCA_PROFILE_STEP=1, 500 steps each, one V100 job, <1 GPU-h): where the ~0.6 s batch-independent
       step cost goes (data, gather, per-process sampling or loss, diagram encoder over ~1150 processes per batch, Muon orthogonalisation),
       then fix it in the code or config every later run picks up and re-price the 4096 runs'
+    6: 'Generation for equal steps (Joaquin 2026-12-01): catalog_v4 train pools to 135.2M events in all (per class 117.3k,
+      or 123.0k trees / 61.5k one-loop keeping D102''s 2:1); design the cheaper of a full regeneration at the new n_train
+      and a top-up of only the extra rows (loader extension), probe CPU time per event (tree and MadLoop samplers, dsh_ MadEvent
+      pools), disk against CC''s free space, then design review and submit at site pick''s width'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -70926,6 +70930,11 @@ entries:
       if:
       - 'a fixable per-step cost found: fix it, re-measure, re-price step 4'
       - 'the cost is compute that does not shrink: state it, the 2.8x stands in the ask'
+    6:
+      feeds: the comparison runs both catalogues at equal steps and epochs (step 4)
+      if:
+      - 'pools built and checked: step 4''s catalog_v4 cells train on them'
+      - 'generation cost or disk beyond reach: the shortfall and its cost go to Joaquin before step 4 is submitted'
   step_waits:
     '5': FA-ccin2p3-3f940f83
     '4': step 5 profile job; Joaquin's go on the GPU ask
