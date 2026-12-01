@@ -35,7 +35,7 @@ def best_trial(sweep):
 
 def pick(n, hours):
     out = subprocess.run(["site", "pick", "FA", "--jobs", str(n), "--hours", "%.2f" % hours, "--mem", "32G", "--cpus", "4",
-                          "--allow-jeanzay", "--json"], cwd=ROOT, stdout=subprocess.PIPE, text=True).stdout
+                          "--allow-jeanzay", "--json"], cwd=ROOT, stdout=subprocess.PIPE, text=True, errors="replace").stdout
     plan = json.loads(out)["plan"]
     sites = [s for s, k in plan.items() for _ in range(k)]
     assert len(sites) >= n, f"site pick allotted {plan} for {n} jobs"
@@ -52,7 +52,7 @@ def submit(site, name, hours, env, args, dry):
     print(" ".join(cmd), flush=True)
     if dry:
         return None
-    out = subprocess.run(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True).stdout
+    out = subprocess.run(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace").stdout
     m = re.findall(r"FA-[a-z]+-[0-9a-f]{8}", out)
     print(out.strip().splitlines()[-1] if out.strip() else "(no output)", flush=True)
     if m:
