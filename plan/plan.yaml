@@ -68192,14 +68192,15 @@ entries:
   decisions:
   - D628
   next:
-    3: 'MK''s setup with his 2026-12-01 update (QCD only, one m_t), GPU: pretrainings T (rungs 1-8 + tree u u~ -> Z Z + tree
-      g g -> t t~), T+L1 (+ one-loop e+e- -> u u~, u u~ -> Z Z; for u u~ -> d d~), T+L2 (+ one-loop e+e- -> u u~, pure-QCD-born
-      u u~ -> d d~; for u u~ -> Z Z), T+L3 (+ one-loop e+e- -> u u~, pure-QCD-born u u~ -> t t~; for g g -> t t~), same 64000
-      steps at hp73; per target (u u~ -> d d~ pure-QCD born main, u u~ -> Z Z cross-check, g g -> t t~ the harder third) scratch
-      on ln|V| (sign head if V changes sign), scratch V/B x exact Born, fine-tuned from T, fine-tuned from T+L; D = 10^2..10^4,
-      8-trial searches with the batch searched, three seeds; read in median |ln(pred/true)| with median |delta V/B| beside
-      it. Electroweak extension and u u~ -> t t~ from e+e- -> t t~ dropped while QCD only. Smoke first (D395); the batch after
-      Joaquin''s confirm (~122 GPU-h).'
+    3: 'MK''s story-line setup (backups/mk_loop_targets/mk_storyline_2026-12-01.txt, carried verbatim in every design), GPU:
+      four pretrainings at the same 64000 steps at hp73: T (ladder steps 1-8 + tree u u~ -> Z Z, q q~ -> t t~ as pure-QCD
+      u u~ -> t t~ 345-1000, g g -> t t~; recipes/ltu_mk_T.yaml @6117449fe), T+L1 (+ one-loop e+e- -> u u~, u u~ -> Z Z, q
+      q~ -> t t~; for u u~ -> d d~), T+L2 (+ one-loop e+e- -> u u~, u u~ -> d d~, q q~ -> t t~; for u u~ -> Z Z), T+L3 (+
+      one-loop e+e- -> u u~, u u~ -> d d~, u u~ -> Z Z, q q~ -> t t~; for g g -> t t~); per target (u u~ -> d d~ pure-QCD
+      born main, u u~ -> Z Z cross-check, g g -> t t~ 345-1000) the four networks MK lists: scratch on log V (sign head where
+      V changes sign: d d~ 39%, g g -> t t~ 0.9%), scratch on V/B x exact Born, fine-tuned from T, fine-tuned from its T+L;
+      D = 10^2..10^4, 8-trial searches with the batch searched, three seeds; median |ln(pred/true)| with median |delta V/B|
+      beside the MSE. Smoke first (D395); the batch after Joaquin''s GPU-h go (~122 GPU-h).'
     4: 'Re-record the MK-setup design with Joaquin''s answers quoted (ladder setup now as MK''s text implies, or wait for
       preproc_settle; one pretraining seed or a seed twin of T; the GPU-h confirm) and a per-site layout that fits: Jean Zay
       (--allow-jeanzay, fswork, inode count per run dir, target and parent pools site-copied), each search''s non-best models
@@ -69440,11 +69441,11 @@ entries:
     written: '2026-12-01T14:36:08+00:00'
   step_why:
     3:
-      feeds: 'D657/D628 and MK 2026-12-01: whether loop information transfers (T+L against T) and whether pretraining beats
-        the V/B baseline'
+      feeds: 'D657/D628 and MK''s story line: whether loop information transfers (T+L against T) and whether pretraining beats
+        the V/B x Born baseline'
       if:
-      - 'T+L beats T beyond seed spread and the parent-seed factor: some loop information transfers (MK)'
-      - 'T+L does not beat T: the network uses Born-like structure only; motivates specific loop pretraining (MK''s follow-up)'
+      - 'T+L better than T: some loop information transfers (MK)'
+      - 'not: the network uses Born-like structure only; motivates specific loop pretraining (MK''s follow-up)'
     4:
       feeds: 'D657: whether loop information transfers (T+L vs T) and whether pretraining beats the V/B baseline'
       if:
