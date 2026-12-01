@@ -69787,9 +69787,9 @@ entries:
     - 4
   owner:
     agent: a767fdcda59c5ff42
-    state: working
+    state: stopped
     since: '2026-12-01T16:29:57+00:00'
-    state_at: '2026-12-01T17:36:11.254000+00:00'
+    state_at: '2026-12-01T17:38:40.261000+00:00'
     context: 251314
     context_at: '2026-12-01T17:30:32+00:00'
   findings:
