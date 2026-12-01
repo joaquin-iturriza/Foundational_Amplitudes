@@ -18,6 +18,9 @@ Also the loop-induced pools' offsets (names ending in _loop), against log((16 pi
 one-loop amplitude carries and no tree does (par. What a few labelled events fix, on Daniel's catalog).
     python3 analysis/catalog_v4/kshot_level.py   -> data/kshot_level.json, figs/kshot_level.{png,pdf}
     python3 analysis/catalog_v4/kshot_level.py --paper   -> figs/paper_kshot_level (the draft's Sec. 5, from the JSON)
+    python3 analysis/catalog_v4/kshot_level.py --paper-med   -> figs/paper_kshot_level_med, data/kshot_curves_med.json:
+        the same figure in the median of |ln(pred/true)| = |d| (D714): per probe med |d - offset| over its other events
+        (mean over the draws), median over the axis' probes; floor min_c med |d - c|
 The last line printed is the JSON of the numbers docs/results.tex quotes.
 """
 import glob, json, os, sys
@@ -137,7 +140,16 @@ def plot(res):
 KCURVE = (0, 1, 2, 4, 8, 16, 32, 64)
 
 
-def curves():
+def med_floor(v):
+    """min over offsets c of med |v - c|: c at the midpoint of the shortest window of h sorted points, h = n//2 and
+    n//2 + 1 (numpy's median of an even count averages those two order statistics; the lower of the two candidate sets
+    is kept, exact for odd n)"""
+    s = np.sort(v)
+    c = np.concatenate([(s[h - 1:] + s[:len(s) - h + 1]) / 2 for h in (len(s) // 2, len(s) // 2 + 1)])
+    return float(min(np.median(np.abs(v[None, :] - cc[:, None]), axis=1).min() for cc in np.array_split(c, 8)))
+
+
+def curves(med=False):
     """The 2026-10-27 talk's form (talks/progress_oct2026b, slide 'A few events of the process remove the level',
     from analysis/catalog_daniel/kshot_level.py) on catalog_v4: per held-out axis, the median over its probes of the
     MSE after one offset per process fitted on K events (K = 0 the zero-shot read), and the median floor var d."""
@@ -147,20 +159,21 @@ def curves():
         for ax in AXES:
             _, d, _ = load(run, ax)
             rows = {K: [] for K in KCURVE}
+            err = (lambda x: np.median(np.abs(x))) if med else (lambda x: np.mean(x ** 2))
             for v in d.values():
-                rows[0].append(float(np.mean(v ** 2)))
+                rows[0].append(float(err(v)))
                 for K in KCURVE[1:]:
                     m = []
                     for _ in range(NDRAW):
                         i = rng.permutation(len(v))
-                        m.append(np.mean((v[i[K:]] - v[i[:K]].mean()) ** 2))
+                        m.append(err(v[i[K:]] - v[i[:K]].mean()))
                     rows[K].append(float(np.mean(m)))
             out.setdefault(run, {})[ax] = {"n": len(d), "offset": [float(np.median(rows[K])) for K in KCURVE],
-                                           "floor": float(np.median([v.var() for v in d.values()]))}
+                                           "floor": float(np.median([med_floor(v) if med else v.var() for v in d.values()]))}
             r = out[run][ax]
             print(f"{run:30s} {ax:5s} n {r['n']:3d} floor {r['floor']:.3g} | "
                   + " ".join(f"K{K}:{x:.3g}" for K, x in zip(KCURVE, r["offset"])))
-    json.dump({"K": KCURVE, "runs": out}, open(os.path.join(HERE, "data", "kshot_curves.json"), "w"), indent=1)
+    json.dump({"K": KCURVE, "runs": out}, open(os.path.join(HERE, "data", "kshot_curves_med.json" if med else "kshot_curves.json"), "w"), indent=1)
     return out
 
 
@@ -168,13 +181,15 @@ NAMES = {"H1": "new combinations", "H2": r"$2\to4$ families", "H2p5": r"$2\to5$"
          "H5": "one loop", "H6": r"$\alpha_s(M_Z)=0.13$", "H7E": r"$6$ to $20$ TeV", "H7c": r"$p_T>30$ GeV"}
 
 
-def paper():
+def paper(med=False):
     """The paper draft's version (Sec. 5, D591): the talk's figure redrawn on catalog_v4's pretraining default (first
     seed; the second printed), the eight axes in two panels of four, ordered by the zero-shot error, each panel with its
-    own legend; dashed: each axis' floor."""
+    own legend; dashed: each axis' floor. med: in the median of |ln(pred/true)| (D714), y ticks from the data."""
     import plot_style as ps
-    R = curves()[RUNS[0]]
-    order = sorted(AXES, key=lambda a: -R[a]["offset"][0])
+    R = curves(med)[RUNS[0]]
+    # med: the MSE figure's panels, order and colours (from its JSON), so the two versions read side by side
+    O = json.load(open(os.path.join(HERE, "data", "kshot_curves.json")))["runs"][RUNS[0]] if med else R
+    order = sorted(AXES, key=lambda a: -O[a]["offset"][0])
     x = np.array(KCURVE) + 1
     fig, axs = ps.figure(ncols=2)
     for ax, axes, yt in zip(axs, (order[:4], order[4:]), ((0.4, 0.6, 1.0), (0.03, 0.1, 0.3))):
@@ -185,14 +200,16 @@ def paper():
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xticks(x, [str(k) if k in (0, 1, 4, 16, 64) else "" for k in KCURVE])
         ax.set_xticks([], minor=True)
-        ax.set_yticks(yt, [f"{v:g}" for v in yt]); ax.set_yticks([], minor=True)   # plain numbers, not 6x10^-1
+        if not med:
+            ax.set_yticks(yt, [f"{v:g}" for v in yt]); ax.set_yticks([], minor=True)   # plain numbers, not 6x10^-1
         ax.set_xlabel(r"$K$, events of the process")
-        ax.set_ylabel(r"median MSE$(\log|\mathcal{M}|^2)$")
+        ax.set_ylabel(r"$\mathrm{med}_{\rm proc}\,\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$" if med
+                      else r"median MSE$(\log|\mathcal{M}|^2)$")
     ps.layout(fig); ps.apply_headroom(fig)
     for ax in axs:
         ps.legend_free(ax, fontsize=ps.LEGEND_MIN_PT)
-    ps.save(fig, os.path.join(HERE, "figs", "paper_kshot_level"))
+    ps.save(fig, os.path.join(HERE, "figs", "paper_kshot_level_med" if med else "paper_kshot_level"))
 
 
 if __name__ == "__main__":
-    paper() if "--paper" in sys.argv else main()
+    paper(med=True) if "--paper-med" in sys.argv else (paper() if "--paper" in sys.argv else main())
