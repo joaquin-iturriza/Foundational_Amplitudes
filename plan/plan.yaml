@@ -55484,6 +55484,36 @@ entries:
       inventory). Seeds/control N/A (deletion). Searched docs/results.tex for preds_, save_predictions, remake, train=false;
       site decisions D19, D149, D550, D556, D605, D606; sweep/prune.py rules 1 and 4 (they bear only on the dropped run_outs
       class).'
+  - at: '2026-12-01T01:34:24+00:00'
+    question: 'Joaquin 2026-12-01 ''Look for anything that is part of a sweep and apply the same as here, keep only the winning
+      model, delete the rest'', corrected ''Of course don''t delete the whole run information, just the models'': in lxplus
+      /eos/user/j/joiturri/jitu/amplitude_DSI/runs (amplitude_dsi, 413 GB, 6506 dirs), delete the model files (*.pt, *.pth,
+      *.ckpt, *.safetensors) of every losing trial of each HP search; the winner keeps everything; configs, logs, results
+      pickles, preds and plots of every trial stay. Tool amplitude_dsi tools/sweep_prune.py @e79bb8e, job scripts/job_sweep_prune.sh
+      (condor CPU job, 4 CPUs 8G 3h). Stage 1 lists (sweeps.tsv, files.tsv in SCRATCH/zz_sweep_prune) and deletes nothing;
+      totals go to Joaquin before stage 2 (PRUNE_ARGS=--delete) deletes exactly files.tsv.'
+    prior: 'No prior pruning of amplitude_dsi runs; searched site decisions (D19, D149, D605, D606, D678 for FA preds), amplitude_dsi
+      code: no committed tool picks a winner (tools/scaling/discovery.py reads every trial''s results_intermediate.pkl, test
+      split, last iter; its plots use the pickles, never model files).'
+    measure: 'Stage 1: per family/status trials, files, GB; winner per sweep with its val MSE. Stage 2: SWEEP_PRUNE_DONE files
+      and GB, eos quota before/after.'
+    check: 'Local synthetic test (scratchpad spt): a 3-trial LR_OPTIM sweep (one trial 2 runs, one with no pickle) kept only
+      the lowest-mean-val trial''s .pt, deleted the other 3, left configs/logs/pickles; a sweep with different batch sizes
+      was skipped; a SAMPLESIZE scan was untouched. Name parsing checked on LR_OPTIM, FIX_COMPUTE_2_LR_OPTIM, L2_OPTIM_ONLY,
+      L2_lr_grid_optim, muP_TEST (matched) and SAMPLESIZE, BS_INCREASE, PARAMETERS (not matched).'
+    fixed: 'A sweep = runs/ dirs equal after removing the searched value(s) right after _FINAL_ for LR_OPTIM (incl FIX_COMPUTE[_2]_,
+      NO_MUP_INIT), L2_OPTIM (incl ONLY), L2_lr_grid_optim (2 values), BS_FINDER (lr), muP_TEST/datasetsize/iters (lr). Scans
+      (SAMPLESIZE*, ITERATIONS*, PARAMETERS, aspect_ratio, BS_INCREASE, GPUS_TEST, tests) untouched. Winner = lowest mean
+      over its runs of val preprocessed MSE at the last eval (the training objective; test stays for reporting). Skipped:
+      single-trial sweeps, trials differing in batchsize/iterations/subsample, no scored trial. Delete asserts: not the winner,
+      under runs/, model suffix.'
+    control: 'none: a deletion; stage 2 GB against files.tsv total and the eos quota change'
+    seeds: none
+    outcome: 'yes: stage 1 lists sweeps with winners and GB; Joaquin sees totals; stage 2 SWEEP_PRUNE_DONE rc 0, quota drops
+      by about the GB listed. no: a winner or grouping wrong on reading sweeps.tsv: fix tool before stage 2; rc!=0: deleted.tsv
+      says what went, rerun lists the rest.'
+    sources: 'Joaquin 2026-12-01 words above (keep only the winning model; just the models); the selection metric is val_loss-type
+      val MSE as FA''s checkpoint selection rule [D613]; 4 CPUs/3 h: ~3000 trial dirs on EOS FUSE, an estimate'
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
