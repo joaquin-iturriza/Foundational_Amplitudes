@@ -19,5 +19,7 @@ tools: SendUserFile
   - true against predicted distributions are drawn by `ps.true_pred_hist`: the ratio directly under its histogram on
     the same x axis, every event on the frame, the ratio in every bin with true events;
   - data is never clipped, masked or dropped for appearance.
+  - a label's notation stays as the series has it ($\sqrt{\hat s}$, never $\hat s^{1/2}$); a collision is fixed by layout
+    (spacing, figure height), never by rewriting a symbol.
 - `ps.save` prints `!!` for each breach it sees; `send_check` refuses a figure with one, one without its legend file
   or drawn by uncommitted code, a panel file or legend strip, and a caption that leaves a symbol entry undefined; a figure of the paper draft goes as made by `tools/draft_figure.py <label>`.
