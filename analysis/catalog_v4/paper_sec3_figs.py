@@ -178,7 +178,7 @@ def muon():
     import muon_long as ml
     g = pair_sets(ml.RUNS["muon"], ml.RUNS["adamw"], SETS, m.class_of())
     fig, axs = ps.figure(ncols=2, nrows=2)
-    scatter_ax(axs[0][0], g, *((f"{Q_LAB},\nMuon", f"{Q_LAB},\nAdamW") if MED else
+    scatter_ax(axs[0][0], g, *((f"{Q_LAB},\nMuon optimizer", f"{Q_LAB},\nAdamW optimizer") if MED else
                                (f"{MSE_LAB}, Muon optimizer", f"{MSE_LAB}, AdamW optimizer")), "paper_muon",
                legend="upper left")
     examples([axs[0][1], axs[1][0], axs[1][1]])
@@ -192,7 +192,7 @@ def examples(axes):
     col = {"muon": ps.C.blue, "adamw": ps.C.vermillion}
     lab = {"muon": "Muon optimizer", "adamw": "AdamW optimizer"}
     h = {k: json.load(open(os.path.join(m.READS, f"{run}_hists.json"))) for k, run in ml.RUNS.items()}
-    mu = m.read_of(ml.RUNS["muon"], "PP4", KEY)   # the examples at percentiles of the plotted error
+    mu = m.read_of(ml.RUNS["muon"], "PP4")   # the draft's examples in either measure: the histograms do not depend on it
     keys = sorted((p for p in mu if f"PP4:{p}" in h["muon"] and f"PP4:{p}" in h["adamw"]), key=lambda p: mu[p])
     pick = [keys[int(q * (len(keys) - 1))] for q in (0.1, 0.5, 0.9)]
     def rebin(e, c):
@@ -299,7 +299,8 @@ def target():
         groups.append((lab, np.array(xs), np.array(ys)))
     fig, axs = ps.figure(ncols=1 if MED else 2, width="half" if MED else "full")
     a = axs if MED else axs[0]
-    xl, yl = ((Q_LAB + ",\n" + r"target $|\mathcal{M}|^2$", Q_LAB + ",\n" + r"target $A^*$") if MED else
+    xl, yl = ((Q_LAB + ",\n" + r"trained on $|\mathcal{M}|^2$ in GeV", Q_LAB + ",\n" + r"trained on dimensionless $A^*$")
+              if MED else
               ("zero-shot " + MSE_LAB + ",\n" + r"trained on $\log|\mathcal{M}|^2$ in GeV",
                "zero-shot " + MSE_LAB + ",\n" + r"trained on dimensionless $\log|\mathcal{M}|^2$"))
     scatter_ax(a, groups, xl, yl, "paper_target",
@@ -366,7 +367,12 @@ def unseen(ax):
         print(f"  unseen {lab!r}: {v.size} processes, median {np.median(v):.3g}")
     ax.set_xticks(range(len(groups)), [lab for _, lab in groups]); ax.set_xlim(-0.6, len(groups) - 0.4)
     ax.set_yscale("log")
-    ax.set_ylabel(Q_LAB if MED else f"zero-shot {MSE_LAB}, pretrained\n" + r"without $\tau$, $\nu_\tau$, quartic vertices")
+    ax.set_ylabel(Q_LAB + ",\n" + r"no $\tau$, $\nu_\tau$, quartic vertices" if MED else
+                  f"zero-shot {MSE_LAB}, pretrained\n" + r"without $\tau$, $\nu_\tau$, quartic vertices")
+    if MED:   # plain major ticks, no minor labels (as kshot_level.py)
+        lo, hi = ax.get_ylim()
+        yt = [v for v in (0.1, 0.2, 0.5, 1, 2, 5, 10) if lo <= v <= hi]
+        ax.set_yticks(yt, [f"{v:g}" for v in yt]); ax.set_yticks([], minor=True)
     ax.plot([], [], color="k", lw=1.5, label="median")
     ps.legend(ax, "upper left")
 
