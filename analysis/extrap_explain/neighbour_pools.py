@@ -165,12 +165,18 @@ def build_legs(probe, parent, extra=None):
     return rec
 
 
-def width_check(process, widths=(1.4915, 1.480327, 1.508336), n=200):
-    """step 6: max and median relative difference between each of the process's val pools (_smix, _smixq, ...) and the
-    labeller run with the standalone's card at each top width WT (1.4915 catalog_v4's; 1.480327 the sidecars' pre-
-    migration value; 1.508336 the sm model default an indented DECAY line left in force). The card is patched, so the
-    standalone must be a private build: MG5_WORK_DIR under the job's TMPDIR (the driver reads the card by its absolute
-    path, so a copied standalone would still read the shared card)."""
+# catalog_v4's card values, and the alternatives that could have labelled a pool: the pre-migration sidecar top width,
+# the sm UFO's own widths (what an indented DECAY line left in force before 7b00eb210; fa-catalog-reference), MT 173
+V4_CARD = {"MT": 172.5, "ymt": 172.5, "WT": 1.4915, "WZ": 2.441404, "WW": 2.0476, "WH": 6.382339e-3}
+VARIANTS = {"v4": {}, "WT1.480327": {"WT": 1.480327}, "WT1.508336": {"WT": 1.508336}, "WZ2.4952": {"WZ": 2.4952},
+            "WW2.085": {"WW": 2.085}, "ufo_widths": {"WT": 1.508336, "WZ": 2.4952, "WW": 2.085}, "MT173": {"MT": 173.0, "ymt": 173.0}}
+
+
+def width_check(process, variants=tuple(VARIANTS), n=200, role="val"):
+    """step 6: max and median relative difference between each of the process's pools of `role` (_smix, _smixq, ...)
+    and the labeller run with the standalone's card at catalog_v4's values (V4_CARD) changed by each variant. The card is
+    patched, so the standalone must be a private build: MG5_WORK_DIR under the job's TMPDIR (the driver reads the card
+    by its absolute path, so a copied standalone would still read the shared card)."""
     assert os.environ.get("TMPDIR") and os.path.realpath(mg.WORK_DIR).startswith(os.path.realpath(os.environ["TMPDIR"])), \
         f"width_check patches the card: MG5_WORK_DIR must be private (under TMPDIR), got {mg.WORK_DIR}"
     assert not mg.is_lhe_pp(process), f"{process}: an lhe_pp process, not labelled by a standalone card"
@@ -179,27 +185,37 @@ def width_check(process, widths=(1.4915, 1.480327, 1.508336), n=200):
     _, _, drv, eff = mg.detect_compiled_backend(sa)
     card = os.path.join(eff, "Cards", "param_card.dat")
     nf = int(cfg["nfinal"]) + 2
-    fs = sorted(glob.glob(os.path.join(os.environ["DATA_DIR"], f"{process}_[0-9]*GeV_val_*amplitudes.npy")))
-    assert fs, f"{process}: no val pool in {os.environ['DATA_DIR']}"
-    out = {"process": process, "pools": {}}
+    d = datagen.dest_for_role(role)                 # train pools live in the train cache, val and test in DATA_DIR
+    fs = sorted(glob.glob(os.path.join(d, f"{process}_[0-9]*GeV_{role}_*amplitudes.npy")))
+    assert fs, f"{process}: no {role} pool in {d}"
+    base = {**V4_CARD, **(cfg.get("param_card_patches") or {})}
+    out = {"process": process, "role": role, "base": base, "pools": {}}
     for f in fs:
         m, _, amp = split_pool(np.load(f, mmap_mode="r")[:n], nf)
         alphas = pool_alphas(f, m, cfg)
         r = {}
-        for w in widths:
-            mg.patch_param_card_slha(card, {"WT": w})
+        for v in variants:
+            miss = mg.patch_param_card_slha(card, {**base, **VARIANTS[v]})
+            assert not miss, f"{process}: card has no {miss}"
             with mg.CppDriverPipe(drv, eff) as pipe:
                 x = np.asarray(pipe.compute([(y, None) for y in m], perm=mg.row_to_slot_perm(
                     cfg["pdg_ids"], cfg["mg5_generate"]), alphas=alphas), np.float64)
             d = np.abs(x / amp - 1)
-            r[str(w)] = [float(d.max()), float(np.median(d))]
+            r[v] = [float(d.max()), float(np.median(d)), int((d > 1e-6).sum())]
         out["pools"][os.path.basename(f)] = r
     return out
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["width_check"]:   # step 6: which top width reproduces each val pool of the processes named
-        print("WIDTH_CHECK " + json.dumps([width_check(p) for p in sys.argv[2:]]))
+    if sys.argv[1:2] == ["width_check"]:   # step 6: width_check [--role R] [--variants a,b] process ...
+        import argparse
+        ap = argparse.ArgumentParser(); ap.add_argument("--role", default="val"); ap.add_argument("--variants", default=",".join(VARIANTS))
+        ap.add_argument("procs", nargs="+"); a = ap.parse_args(sys.argv[2:])
+        for p in a.procs:   # one line per process: a failure on one leaves the others' lines
+            try:
+                print("WIDTH_CHECK " + json.dumps(width_check(p, a.variants.split(","), role=a.role)), flush=True)
+            except Exception as e:
+                print("WIDTH_CHECK " + json.dumps({"process": p, "error": repr(e)[:300]}), flush=True)
         sys.exit(0)
     if sys.argv[1:2] == ["legs"]:     # step 3: every 2->4 probe of recipes/catalog_2to4_heldout_orders.yaml
         import yaml
