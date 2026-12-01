@@ -72276,6 +72276,88 @@ entries:
       1.29/1.24/1.18 and EMA on/off 1.15/1.07/1.12, matching the check field). The four prediction folders exist on CC with
       1301 PP4 and 169 EE4 files each. The scheduler pair''s runs match the MSE pair''s (388dcd45 against 9538e607). Nothing
       trains, so the loss, preprocessing, sweep, disk and lr re-tune checks do not apply.'
+  - at: '2026-12-01T00:21:26+00:00'
+    question: 'How do the best HPs (lr, fine-tune lr_scale, warm-up fraction, L2 lambda, EMA on/off and decay, Muon weight
+      decay; batch from its own protocol) of every search we have depend on D_train per process and training steps, separately
+      for pretraining (multi-process), from-scratch single-process and fine-tune searches, and within each setup (optimizer
+      x scheduler x loss); which optimizer (AdamW vs MuonAdamW) and scheduler (cosine vs WSD) wins; which processes sit off
+      the trend of their cell. CPU only: a read-only scan of the sweep dirs on CC, Jean Zay and lxplus (analysis/hp_defaults/site_scan.py;
+      lxplus as a CPU job scripts/job_hp_scan.sh) plus sweeps_local and the 2026-09 harvest, merged by collect.py; the dedicated
+      optimizer/scheduler runs read from their run records; then figures. Added 2026-12-01 (Joaquin: ''some measure of how
+      much the hp mattered to the loss, I''d assume that for most hps other than lr they don''t affect the final loss much''):
+      per HP and setting, how much the HP moves the loss inside a search, against the seed spread.'
+    prior: 'sec:lrlaw (771 CC sweeps 2026-09, AdamW+cosine+MSE, random searches before 2026-10-10: inverted-U lr*(t) peaking
+      ~3e3 steps, slopes +0.43..0.51 / -0.55..-0.58, lr* ~ D^0.15-0.3 saturating by D~2k); HPO rules 2-4; Muon: par:v3_muon
+      (muon_test D144/D146), muon_hp D159, the 68k-step Muon/AdamW pair (optimizations_recap D454/D455); WSD: D423, par:v4_warm_start_fixes;
+      zng_uq_benchmark protocol test Adam+plateau vs Muon+WSD (D498, D514 batch); critical_batch protocol D560/D649; consistency
+      of HPs across cells: D75/D82 (het 2->3 cells), D91/D94/D97 (het fine-tune optima per cell, results.tex ~12260, ~12427),
+      D421, D478; D25 fixed fine-tune points; D426 no batch with lr. Sensitivity prior: docs/results.tex sec:catv2-census
+      (~l.15253, analysis/catalog_v2/solo_b1k_inspect.py), the within-sweep variance of the loss explained per HP at batch
+      1024: lr 34%, warm-up 3%, EMA 1%, L2 0.2%, final lr floor 0.1%. The tercile spread with its permutation null asks the
+      same question in loss-ratio units, per search and setting, over every search we have (that census covers one catalog_v2
+      solo set); its ranking (lr first, the rest near nothing) is the prior the new figure is read against, not recomputed.'
+    measure: 'Per search: best trial on val_loss_no_reg (results records; searches with only DyHPO''s objective, i.e. the
+      686 of the 2026-09 harvest and observation-only trials, are kept as their own labelled era, never pooled with val_loss_no_reg
+      reads), and its near-optimal lr band: the lr range of trials within the seed spread of the best. Setups kept apart:
+      optimizer, scheduler, loss (HETEROSC from 2026-10-31 9575cdb2, MSE before, inferred by date like the scheduler and marked),
+      random-search era (before 2026-10-10). lr trend: per setup and setting, binned medians in (log10 t, log10 D) cells (no
+      straight-line fit through the inverted U), with the inverted-U + saturating-D form of sec:lrlaw drawn where a setup
+      spans the peak; residuals checked flat in t. Outlier: a search whose near-optimal lr band misses its cell''s median
+      lr by more than the cell''s spread. Other HPs: per setup and setting, median and interquartile range of the best value,
+      its rank correlation with D and t; a default is the median when no correlation exceeds what the trial-to-trial spread
+      allows. Batch: the critical_batch protocol (D649: pretraining keeps the batch scan''s 16384; small-data fine-tunes search
+      it) and the zng_uq batch result (D514), not refitted. Optimizer and scheduler: the dedicated pairs listed in prior (val_loss_no_reg
+      and the median |log(|M|^2_pred/|M|^2_true)| where read) plus search cells matched in setting, process, D_train, steps
+      and loss. Sensitivity (analysis/hp_defaults/sensitivity.py): per search (>=9 trials trained to >=0.9 of its longest
+      trial''s steps, failure penalties excluded) and swept HP, spread = max/min of the median val_loss_no_reg over the HP''s
+      value terciles (EMA on/off: off vs on; EMA decay: trials with EMA on); for every HP but lr and the fine-tune lr scale
+      the loss is first divided by the search''s quadratic fit of log loss in log effective lr. Band = share of the HP''s
+      window (log units for log HPs) spanned by trials within the seed factor of the best. Mattered: per search, the spread
+      exceeds the 95th percentile of the same spread over 200 shuffles of the losses among that search''s full-budget trials;
+      per HP and setting the share of searches where it mattered, with median and IQR of the spread. Failures: the trials
+      that crashed or blew up at full budget (DyHPO''s imputed penalty, no loss) are kept out of the medians and reported
+      as the failure share per tercile of the HP beside its spread (never dropped). The seed factor 1.244 is drawn as a reference
+      only. Per-trial |ln ratio| is not recorded, so this reads val_loss_no_reg, labelled. Optimizer/scheduler pairs: the
+      median |ln(|M|^2_pred/|M|^2_true)| (median over classes of the class median) scored from the pairs'' saved PP4/EE4 predictions
+      (score_pairs.py through preproc_settle/score.py), MSE beside; the 4264-step searches have no saved predictions and stay
+      MSE only, stated. Pair tie band on |ln ratio|: R = x''s median over classes over y''s, its 95% bootstrap over the classes
+      both arms have, widened by the 68224-step seed pair''s ratio; that pair (804a65bc/66e8c31f) has no saved predictions
+      on CC (no zz_v4_long_v4_het_default25_w8_x1 folders), so its MSE R_seed (PP4 1.056, EE4 0.968, muon_long.json) widens
+      the |ln ratio| interval as an assumption, stated in the caption.'
+    check: 'Local inventory (collect.py at c55da8997, 969 searches): best lr spans ~1e-4..3e-2 and sec:lrlaw measured lr*
+      moving 2.2x with D and ~10x with t on the 2026-09 data, so binned medians move with the axes on existing data. Count
+      of current-setup (MuonAdamW) searches: 48 so far (25 with lr off the window edge), before the site scans; the figures
+      state per setup how many searches each cell rests on, and where the current setup has too few, the default says it rests
+      on the older setup''s trend and which cells. Sensitivity on the current inventory moves between HPs: median spread lr
+      1.79 (scratch, 98 searches), 3.38 (pretraining, 11), 1.67 (fine-tune, 28) against warm-up 1.29/1.24/1.18, L2 1.24/1.33/1.16,
+      EMA on/off 1.16/1.07/1.12, seed factor 1.244. Failure penalties (15*1.5^k chains and the old fixed 10.0, 1275 trials)
+      were read as val_loss_no_reg before 2b6089731 and are now excluded. With the permutation null (sensitivity.json at the
+      revised sensitivity.py): share of searches where the HP mattered, pretraining/scratch/fine-tune: lr 0.73/0.50/0.25 (fine-tune
+      lr scale 0.44), warm-up 0.00/0.06/0.08, L2 0.00/0.06/0.03, final lr floor 0.09/0.07/0.03, EMA on/off 0.00/0.09/0.19,
+      EMA decay -/0.08/0.06, Muon weight decay -/0.10/0.19, so the measure separates lr from the rest on existing data. Full-budget
+      failures are rare in the kept searches (3 of 98 scratch searches have any).'
+    fixed: 'No training; each search''s own model, loss, recipe and window as recorded. Searches whose best lr sits within
+      15% of the log window from an edge are drawn hollow and kept out of medians. Sensitivity: a guided search''s trials
+      co-vary in every HP; after the lr trend is removed the remaining spread still bounds the HP''s own move from above.'
+    control: 'Optimizer/scheduler: the dedicated pairs (same data, steps, seeds) and best-against-best matched search cells;
+      trends: each setup against the others on the same axes.'
+    seeds: As recorded; the seed spread is read from the paired seed runs that exist (par:v3_muon seeds 42/43, the 68k pair,
+      the seeds item) in val_loss_no_reg and the median |log ratio|.
+    outcome: 'Yes: per setting and current setup, an lr rule in (D, t) from the cell medians with its band and the named outlier
+      processes, a default for each other HP with its spread, a winner per optimizer/scheduler comparison. No (no move beyond
+      the spread): one default per setting with its spread, outliers listed; a comparison within the seed spread is reported
+      as a tie. Sensitivity: yes (Joaquin''s expectation) = for every HP but lr and the fine-tune lr scale the share of searches
+      where it mattered (beyond its permutation null) is below 0.5 in every setting -> fix them at their medians; no = an
+      HP with that share above 0.5 in a setting -> keep it searched or set by its trend there. Pairs: a widened |ln ratio|
+      interval that holds 1 is a tie; otherwise the arm below 1 wins.'
+    sources: 'edge 15% <- sweep/aggregate_hpo_optima.py EDGE_FRAC; near-optimal band and win threshold <- measured seed spread
+      of the paired seed runs (par:v3_muon, 68k pair); outlier <- measured spread of its cell; loss by date <- config/default.yaml
+      HETEROSC commit 9575cdb2 (D226); random-search era <- sec:lrlaw (fix 4606315, 2026-10-10); batch <- D649, D514; sensitivity
+      floor <- seed factor 1.244 (lr_figs.SEED, the paired seed runs); tercile split and >=9 trials <- three trials per tercile,
+      mine; full budget >=0.9 of the longest trial <- multi-fidelity searches stop trials early (finetune_eeuu_TEST_002: 10,
+      316, 500 steps); mattered <- 95th percentile of the search''s own permutation null (200 shuffles), share threshold 0.5
+      <- D673 (''for most hps other than lr they don''t affect the final loss much''); pair tie band <- results.tex ~l.3295
+      convention (95% class bootstrap widened by the seed ratio), seed ratio in MSE as an assumption'
   findings:
   - at: '2026-11-30T15:07:38+00:00'
     text: 'A stash -u by another agent (stash@{0} ''ltu_sync_others'', loop_transfer_uudd) removed untracked files of other
