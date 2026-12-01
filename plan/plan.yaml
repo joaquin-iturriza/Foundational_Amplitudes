@@ -73308,6 +73308,14 @@ entries:
       legs past the multiplicity they move partly toward it. Single seed per arm; pid vs qn medians close. Family sets (HH,
       W+ng) now restricted to held-out processes (step 5''s per-event parent reads had entered them); step 3''s claimed numbers
       unchanged.'
+  - at: '2026-12-01T14:46:17+00:00'
+    text: '2026-12-01: step 6, cause read so far: each of the 6 refused W-plus-b parents has two val pools on CC: _smix (2026-10-26,
+      its sidecar migrated from WT 1.480327 by tools/width_regen.py migrate, backup .recipe.json.wt1480327) and _smixq (2026-11-07,
+      the flat-quota regeneration, sidecar physics WT 1.4915). find_pool takes _smix, which sorts first. All 7 involve a top
+      (W b), where WT moves the gauge cancellation at high sqrt(s), so the selfcheck 0.003-29 fits a top-width mismatch. Test:
+      neighbour_pools.py width_check (b16957795, repo-reviewer PASS) relabels every val pool of the 6 parents and 7 probes
+      on a private standalone build at WT 1.4915 / 1.480327 / 1.508336; CPU job FA-ccin2p3-71c701b7 (target 3 h, limit 6 h).
+      Also committed: the step 5 paragraph (5c3dcd36d, notes-editor PASS, verify_claims 0 problems).'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
