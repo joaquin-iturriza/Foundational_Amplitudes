@@ -72455,6 +72455,14 @@ entries:
       W + n g (9): 334 / 40 / 4; H H (5 with a trained parent): 49 / 7 / 6. t t~ H family (27, no trained parent): nearest
       training processes are heavy-top (mt300) t t~ / single-top + H, Z processes (e.g. g g -> t t~ H nearest g g -> t t~
       Z at mt300 under particle-ID and quantum-number inputs). Single seed per arm. Figures figs/legs_shape_errors, figs/legs_parent_rank.'
+  - at: '2026-12-01T03:59:53+00:00'
+    text: '2026-12-01: correction (repo-reviewer a4adf6f823705239a): the earlier step 3 finding''s ''Z + n g (8)'' and ''W
+      + n g (9)'' used a family wider than the design''s (a V, a gluon and quark pairs). With the design''s family, one V
+      and gluons only (ef6fc5038), Z + n g has no member among the catalog_v4 held-out H2/H2p5/H3 processes and W + n g one:
+      u d~ -> W+ g g g, its parent ranked 16 / 9 / 4 (best run / particle-ID / quantum-number). H H with a trained parent
+      (5 processes): 49 / 7 / 6. The t t~ H family is t t~ H proper (27 processes), not single-top + H. Write-up: sec:extrap-copy
+      at 5e2f187d0. Step 6: rerun FA-ccin2p3-598f4763 COMPLETED with all 40 probes. The net read FA-ccin2p3-47167739 FAILED
+      (no train pool on CC); it is fixed in ef6fc5038 and resubmitted as FA-ccin2p3-93d6d58b (REREAD).'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
