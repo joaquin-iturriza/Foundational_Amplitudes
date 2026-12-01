@@ -69562,6 +69562,11 @@ entries:
       scripts/job_kit_pretrain.sh resume path ported to the catalog launch) since drive.py does not resume, in-memory for
       catalog_v4 (fit shown: 110M events at 128G) and Daniel''s fit read from the smoke''s peak RSS, the spike read and the
       two prior results (finding 2026-12-01) added; then re-review'
+    5: 'Diagram encoder cost (step-5 finding: ~480 of 616 ms per step at batch 4096 is the llm4lhc encoder over 45504 diagrams):
+      an exactly equivalent faster encode in models/diagram_encoder_llm4lhc.py (diagrams bucketed by node count instead of
+      padded to N_max 10; fused attention where edge_feature_mode allows), equivalence test on CPU (outputs and gradients
+      to float tolerance), then a re-profile of v4_b4096/v4_b16384 in one short job; a cap on diagrams per process (max_diagrams)
+      changes the model and is Joaquin''s call, only asked'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -70953,6 +70958,12 @@ entries:
       if:
       - 'PASS and go: configs, smokes, submit at site pick''s width'
       - 'FIX: revise once, else dead end'
+    5:
+      feeds: the step rate of our cells, hence their steps at matched compute (D708)
+      if:
+      - 'faster and equivalent: every later run picks it up, step 4 re-priced (more steps for ours at the same GPU time)'
+      - 'no exact gain: the encoder cost stands as part of our model''s price under D708; the cap question goes to Joaquin
+        with its cost'
   step_waits:
     '4': step 5 profile job; Joaquin's go on the GPU ask
   handoff:
