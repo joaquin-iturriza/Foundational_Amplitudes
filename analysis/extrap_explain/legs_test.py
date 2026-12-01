@@ -27,8 +27,8 @@ def _vng(b):   # the design's "Z/W + n g": one W or Z (|pdg| b) and only gluons 
 
 
 # the design's families, by the finals' PDG ids (mg5_pipeline_final.PROCESSES)
-FAMILY = {"H H": lambda f: f.count(25) >= 2, "t t~ H": lambda f: 6 in f and -6 in f and 25 in f,
-          "Z + n g": _vng(23), "W + n g": _vng(24)}
+FAMILY = {"HH": lambda f: f.count(25) >= 2, "ttH": lambda f: 6 in f and -6 in f and 25 in f,
+          "Z+ng": _vng(23), "W+ng": _vng(24)}   # keys without spaces: % claim keys in results.tex
 
 
 SET_NAMES = {"H2": "one leg more", "H2p5": r"$2\to5$"}   # plain legend words for the held-out sets
@@ -114,7 +114,7 @@ def main():
                 "counts_var": {k: sum(v["verdict"] == k for v in vs) for k in ("YES", "partial", "NO", "not separable")},
                 "counts_med_net": {k: sum(v["verdict_med_net"] == k for v in vs) for k in ("YES", "partial", "NO", "not separable")},
                 "refused": [p for p in ps if "refused" in res["probes"].get(f"{arm}|{p}", {})]}
-            if arm in V4 and s == "t t~ H":
+            if arm in V4 and s == "ttH":
                 res["nearest"][arm] = {p: near[p][-1]["top5"][0] for p in ps}
     json.dump(res, open(os.path.join(DATA, "legs_test.json"), "w"), indent=1)
     figures(res)
