@@ -70555,7 +70555,8 @@ entries:
       tab:arch: slim ~1.5x FLOPs, 3.3-3.7x worse at equal compute; D721), decisions D720-D722.'
   step_waits:
     '5': FA-ccin2p3-1487d4b6 FA-ccin2p3-6788aea7 FA-ccin2p3-ff856d16
-    '1': FA-ccin2p3-92d5e572 FA-ccin2p3-4fdbf66e FA-ccin2p3-315c400a FA-ccin2p3-13e3a620 FA-ccin2p3-114f3837 FA-ccin2p3-a05baf94
+    '1': 'FA-ccin2p3-953b15a3 FA-ccin2p3-1b5d9243 FA-ccin2p3-777ef1a4 FA-ccin2p3-c0da4b50 (slim smoke rerun after 85fac281c:
+      pass, f_pre, f_cell, dir sizes)'
     '2': FA-ccin2p3-92d5e572 FA-ccin2p3-4fdbf66e FA-ccin2p3-315c400a FA-ccin2p3-13e3a620 FA-ccin2p3-114f3837 FA-ccin2p3-a05baf94
       (the slim rates f_pre, f_cell and dir sizes that price and size the pretrainings)
     '3': FA-ccin2p3-92d5e572 FA-ccin2p3-4fdbf66e FA-ccin2p3-315c400a FA-ccin2p3-13e3a620 FA-ccin2p3-114f3837 FA-ccin2p3-a05baf94
