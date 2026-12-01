@@ -71690,6 +71690,45 @@ entries:
       s over batches); check 3 (4% spread from the memmap pair and the rung-9 variants); check 5 (searched results.tex for
       job_step_profile, nodiag, use_diagrams=false, s/step; decisions D708, D709, D710; no earlier no-encoder batch scan);
       the catalog_v4 job at 567b36787 (step 5''s cell keys, in memory, 300 steps, under its 3 h limit).'
+  - at: '2026-12-01T18:24:39+00:00'
+    question: After D709 (the diagram encoder off for the comparison), what is the pure training step of each catalogue's
+      pretraining in step 4's cell without the encoder at the batch scan's five batches (2048, 4096, 8192, 16384, 32768),
+      so that the batch frontier is redrawn at those rates (the best batch may move now that the ~0.48 s fixed encoder cost
+      is gone), the step count matched at equal batch (D710) is set, and step 6 is re-priced?
+    prior: 'Step 5 (FA-ccin2p3-3f940f83, V100, 300 steps): step 4''s catalog_v4 cell without the encoder 134.5 ms/step at
+      4096 (with it 616; 919 at 16384); no other batch without it; its Daniel cells dc_mm_b4096/_b16384 (trial_0058''s config
+      on memmap) failed at init (cache without derived inputs). Daniel''s catalogue (results.tex, job_step_profile.sh default
+      set, trial_0058''s config, V100, 500 steps): 0.474 s/step at 16384 with the encoder, 0.412 without (cat_nodiag); never
+      in step 4''s cell. The frontier (batch_frontier.py @4e63ce85f) used the scan''s rates with the encoder: 16384 and 8192
+      on top. Searched: results.tex (job_step_profile, PROFILE, s/step, nodiag, use_diagrams=false), plan show catalog_case,
+      site decisions (D708, D709, D710).'
+    measure: '(1) CPU job: scripts/prebuild_recipes.sh recipes/catalog_daniel_train.yaml --seed 42 on CC (Daniel''s 1352 train
+      pools, ~28 GB; df read at submission: 42 GB free), which step 6 needs anyway; its output (pools cached: sweep_manager._spec_fully_cached
+      CACHED) is the shown data step. (2) GPU job now: job_step_profile.sh STEP_PROFILE_SET=catalog_case_nodiag_v4 @59989e193
+      (v4_nodiag_b<B>: step 4''s catalog_v4 cell, model.use_diagrams=false). (3) GPU job when (1) reads CACHED: STEP_PROFILE_SET=catalog_case_nodiag_dan
+      (dan_nodiag_b<B>: the same cell keys on recipes/catalog_daniel_train.yaml, encoder off; then cat_nodiag, trial_0058''s
+      no-encoder run as the GPU anchor). B = 2048..32768, 300 steps each; read the PROFILE summary (compute ms/iter, data
+      wait) and the GPU name. Derived: t_v4(B), t_dan(B) as V100 s/step into batch_frontier.py STEP_S, and step 6''s GPU-h
+      = steps x t(B) per catalogue.'
+    check: 'Existing data move with the batch and the encoder switch: hp58 0.474 -> 0.412 s with the encoder off (results.tex);
+      catalog_v4 616 -> 134.5 ms at 4096 with it off; the cbs scan''s 1000-step times 655 -> 1880 s from batch 2048 to 32768.
+      Same counter (base_experiment''s PROFILE compute ms/iter) as step 5.'
+    fixed: 'Step 4''s cell for both catalogues: v4_het_default25 base, the A2 target keys, internal_mass_pdgs + W, wd 0.01,
+      eta_min 1e-8, warmup 0.10, EMA off, reg 1e-8, lr 3.9e-3, in memory on 10000 train events per pool, encoder off; only
+      data.processes_file differs. 300 steps, validate_frac 1.0, no evaluation, no sigma stage, seed 42; GPU not pinned (name
+      printed).'
+    control: 'Same-job GPU anchors: v4_nodiag_b4096 against step 5''s 134.5 ms (V100); cat_nodiag against the earlier 0.412
+      s (V100) in Daniel''s job (if trial_0058''s config no longer loads, the dan job''s own GPU name and v4''s anchor on
+      the same GPU type stand for it, stated).'
+    seeds: '42 (a timing measure; measured run-to-run spread 1-4%: the memmap pair 0.925 vs 0.935 s, rung-9 variants 0.360-0.374).'
+    outcome: 'Anchor within ~4%: rates used as read; off by more (another GPU): each rate scaled by its job''s anchor ratio
+      to the V100 reading, stated (no cbs whole-step factor). Then the frontier at fixed GPU-h: if 16384 (or 8192) stays on
+      top, the proposal is 82520 steps at 16384 for both (10 of Daniel''s epochs, ~12.3 of ours), re-priced; if a smaller
+      batch tops it, that batch and 10 of Daniel''s epochs at it, re-priced, as the proposal to Joaquin. Prebuild fails or
+      disk short: its log read and fixed before the dan job goes.'
+    sources: '~4% <- measured spread: the memmap pair FA-ccin2p3-18b98b55 and the rung-9 variants in results.tex; 134.5 ms
+      <- measured: step-5 profile FA-ccin2p3-3f940f83; 0.412 s <- measured: results.tex cat_nodiag; equal batch and steps
+      <- D710; encoder off <- D709'
   step_why:
     6:
       feeds: the catalogue comparison (D629)
