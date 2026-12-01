@@ -69918,6 +69918,15 @@ entries:
       approved, ~122 (D702) + ~19 (D707); rates 0.45 and 1.02 s/step <- measured step times (SEC_PER_STEP of the ladder, and
       par:cbs_scan); smoke <- D395; HETEROSC <- D52/D71, final model after the sigma fit D276; 5 GB disk margin <- the submit
       gate''s measured-free-disk refusal (D19 disk rule)'
+    passed_at: '2026-12-01T18:16:53+00:00'
+    reviewer: 'Third attempt; the only change from 18:13 is the cost bar, now ~141 GPU-h = D702 ~122 + D707 ~19, at the smoke''s
+      steady-state rate (diffed). Checked: CC only, 29 GB unpruned peak vs 42 GB free (df 2026-12-01) - 5 GB margin; pretraining
+      rates 0.45 (ladder) and 1.02 s/step (par:cbs_scan) both stated, ~136/~188 GPU-h, pretrainings and fine-tunes wait on
+      Joaquin above 141; V/B arm without R sourced to MK''s network 2 and resolve_target_keys; smoke S1 and S2 parallel, S3
+      after S1''s checkpoint. Measure response: relmeasure_cells.json fine-tune gains 1.47-4.84 vs search spread 1.04-2.38
+      per D; 3 seeds (D633) plus parent-seed factor from T seed 43. Configs: HETEROSC + sign head (experiment.py 2422-2430),
+      R keys, MuonAdamW, 8 trials 3/3/2, batch searched (D649/D700). Searched: uubar_ddbar_nlo, qcdborn, V/B, target_over_born,
+      relmeasure, cbs_scan, 16384, sign_head, HETEROSC.'
   step_waits:
     '4': the design reviewer's verdict on the design recorded 2026-12-01 (and the repo-reviewer re-check of the --canonical
       generator, uncommitted until it passes)
