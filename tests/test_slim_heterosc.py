@@ -304,3 +304,18 @@ def test_sign_channel_rows_mu_sign_sigma():
         raise AssertionError("sign_channel without HETEROSC must be refused")
     except AssertionError as e:
         assert "sign row" in str(e)
+
+
+def test_llrd_param_groups_on_slim():
+    """fine_tune.layer_decay on slim (FA-ccin2p3-cef26729: build_ft_param_groups read model.net.net, LLoCa's layout):
+    the readout gets the full lr, each block one decay step more, every trainable parameter in exactly one group."""
+    from fine_tune import build_ft_param_groups
+    torch.manual_seed(0)
+    w = _slim("HETEROSC", sign=True)
+    g = build_ft_param_groups(w, base_lr=1.0, lr_scale=1.0, layer_decay=0.5)
+    ids = [id(p) for x in g for p in x["params"]]
+    assert sorted(ids) == sorted(id(p) for p in w.parameters() if p.requires_grad) and len(ids) == len(set(ids))
+    lr = {id(p): x["lr"] for x in g for p in x["params"]}
+    assert all(lr[id(p)] == 1.0 for p in w.net.linear_out.parameters())
+    assert all(lr[id(p)] == 0.5 for p in w.net.blocks[-1].parameters() if p.requires_grad)
+    assert all(lr[id(p)] == 0.25 for p in w.net.blocks[-2].parameters() if p.requires_grad)

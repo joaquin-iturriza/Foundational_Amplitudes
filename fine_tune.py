@@ -221,16 +221,19 @@ def build_ft_param_groups(
     layer_decay : float
         Decay factor per depth level. 1.0 = no decay.
     """
-    transformer = model.net.net  # MuPTransformer
+    # LLoCa: wrapper.net (LLOCAMuPTransformer) .net (MuPTransformer); the L-GATr nets hold blocks/linear_in/linear_out
+    # directly under wrapper.net (models/lgatr_slim_mup.py), so the same depths read one level up
+    inner = model.net
+    transformer, pre = (inner.net, "net.net.") if hasattr(inner, "net") else (inner, "net.")
     n_blocks = len(transformer.blocks)
 
     # Map named-parameter prefix → depth (0 = shallowest / highest LR)
     prefix_to_depth: dict[str, int] = {}
-    prefix_to_depth["net.net.linear_out"] = 0
+    prefix_to_depth[pre + "linear_out"] = 0
     for i in range(n_blocks):
         # block index n_blocks-1 is closest to output → depth 1
-        prefix_to_depth[f"net.net.blocks.{n_blocks - 1 - i}"] = i + 1
-    prefix_to_depth["net.net.linear_in"] = n_blocks + 1
+        prefix_to_depth[f"{pre}blocks.{n_blocks - 1 - i}."] = i + 1
+    prefix_to_depth[pre + "linear_in"] = n_blocks + 1
     prefix_to_depth["net.framesnet"] = n_blocks + 2
     prefix_to_depth["net.trafo_fourmomenta"] = n_blocks + 2
 
