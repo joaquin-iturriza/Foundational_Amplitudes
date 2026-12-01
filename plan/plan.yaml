@@ -69435,6 +69435,27 @@ entries:
       its QCD loop, incl. gluon-EW boxes, change V/B by order 1, most below 500 GeV). g g -> t t~ ours vs kit v4_gg_ttx_nlo
       (345-1000, both at |cos theta_t| < 0.9 and pT_t > 10): 18.91/23.24 (kit''s log-beta sampling puts more rows near threshold
       inside the first quartile), 19.53/19.30, 22.83/22.28, 26.34/26.49 (within 2.5% above 510 GeV; kit n 2041/529/413/315).'
+  - at: '2026-12-01T17:02:09+00:00'
+    text: '2026-12-01 MK''s story-line text received (backups/mk_loop_targets/mk_storyline_2026-12-01.txt). Recipes rewritten
+      to it (6117449fe): T = ladder 1-8 + tree u u~ -> Z Z, q q~ -> t t~ (pure-QCD u u~ -> t t~ 345-1000; QCD is flavour-blind
+      so d d~ -> t t~ is the same amplitude) and g g -> t t~; T+L1/L2/L3 each add one-loop q q~ -> t t~; T+L3 is now his (e+e-
+      -> u u~, u u~ -> d d~, u u~ -> Z Z, q q~ -> t t~ for g g -> t t~), replacing extension A (e+e- -> t t~), which his text
+      drops; TL5 folded in. Every pool of the four recipes and of the three target probes is prebuilt on CC (check_site_data
+      --list; NOALPHAS only on tree u u~ -> Z Z, alpha_s power 0); diagram sidecars of the five new processes dumped on CC
+      (ccj_cf960ffee466: gg_ttbar 3, uubar_ttbar_qcdborn 1, gg_ttbar_nlo 39 (36 loop), uubar_ttbar_qcdborn_nlo 12 (11), uubar_ddbar_qcdborn_nlo
+      12 (11)) and copied to lxplus. lxplus check not done: site sync lxplus fails (git fetch of the bundle dies with a bus
+      error on lxplus, twice), so its checkout predates these recipes; its old check listed uubar_ZZ/train MISSING. Finite-part
+      checks: (1) e+e- -> u u~: stored V/B = 2.4928058681 = C_F(pi^2-8) on every row (finding 2026-12-01 12:43), i.e. alpha_s
+      C_F(pi^2-8)/(2pi) = 0.0468 at alpha_s 0.118 once alpha_s/2pi is restored; MK''s 0.13 needs alpha_s 0.33. (2) g g ->
+      t t~ threshold, prediction beta * V/B -> (11/42) pi^2 = 2.5849 in the stored coefficient (analysis/loop_transfer_uudd/vb_threshold.py
+      @b963ce282, data/vb_threshold.json): kit''s v4_gg_ttx_nlo threshold pool (log-beta, 12000 rows) median beta*c0 2.5087
+      at beta 1e-5-3e-5 (0.970), 2.5257 at 1e-4-3e-4 (0.977), 2.5632 at 1e-3-3e-3 (0.992), 2.622 at 3e-3-1e-2 (1.014), 3.29
+      at 0.03-0.1; fit c0 = A/beta + B0 + B1 ln beta over beta < 0.2: A = 2.558 (0.990); our gg_ttbar_nlo (uniform sqrt(s),
+      beta_min 0.013, 656 rows below 0.2): A = 2.541 (0.983). The 1/beta Coulomb term holds to 1-3%; beta * c0 still drifts
+      by about 0.016 per decade of beta down to 1e-5 (as a ln(beta)/beta term would; not expected at one loop as far as I
+      know, unexplained). Not the top width: the same 1000 kit rows re-evaluated with our standalone at the card width (1.4915)
+      and with DECAY 6 zeroed give the same median beta*c0 to 4 digits in every bin (vb_threshold_width.py @43a03d00d; reproduction
+      of the stored V 4.1e-7).'
   handoff:
     state: 'MK''s 2026-12-01 Zulip update (QCD only, one m_t, g g -> t t~ third target; backups/mk_loop_targets/kramer_zulip_2026-12-01.txt).
       Audit and finite-part check done and recorded (finding 2026-12-01; V/B on e+e- -> u u~ = C_F(pi^2-8) = 2.4928058681
