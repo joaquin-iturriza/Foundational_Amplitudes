@@ -70340,6 +70340,13 @@ entries:
       setup (FA-ccin2p3-fcb20d40 failed: no dc_*_train_lhe pools in amp_data_cache after the catalog_daniel_train prebuild),
       and the 52 W-plus-b classes relabelled (extrap_explain, owner a6d078836b4d19700); sweep configs set model.use_diagrams
       false; revise design, review, smoke, submit under the ~285 go'
+    7: 'Slim step rates (Joaquin 2026-12-01: L-GATr slim the default network, the comparison''s four cells in slim, same HPs):
+      (a) rebuild Daniel''s train pools on CC (prebuild_recipes.sh recipes/catalog_daniel_train.yaml --seed 42; the 17628c8c
+      prebuild built nothing: their .npy were gone and only sidecars were left, which datagen._is_cached trusted, fixed at
+      65152228c; disk ~28 GB of ~44 free); (b) design, review, then one short job_step_profile.sh set with model=lgatr_slim,
+      use_diagrams=false, step 4''s cell on both catalogues at batch 2048..32768 (the catalog_v4 half can go before (a) ends);
+      (c) redraw batch_frontier.py at slim rates, step count = 10 of Daniel''s epochs at the frontier''s batch (D710), price;
+      the LLoCa no-encoder frontier (497f858da) is superseded, not sent'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -71952,6 +71959,11 @@ entries:
       if:
       - 'Joaquin takes batch 4096 and the step count and the relabel is done: design, review, smoke, submit'
       - 'he keeps 16384: 82520 steps, ~198 GPU-h, same path'
+    7:
+      feeds: the batch, step count and cost of the catalogue comparison
+      if:
+      - 'rates read: frontier, step count, price to the main session'
+      - 'Daniel''s pools fail to build: read the prebuild log, fix, rebuild'
   step_waits:
     '6': 'owner a6d078836b4d19700 (extrap_explain): relabel of the 52 W-plus-b catalog_v4 default25 classes'
   handoff:
