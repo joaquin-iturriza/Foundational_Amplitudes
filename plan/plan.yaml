@@ -56192,6 +56192,12 @@ entries:
       MiB. Delete FA-ccin2p3-c4590a4b at 0.73. D713 amplitude_DSI dry run amplitude_dsi-lxplus-b4e4b5ae (delete_preds.py @9b4c4d1):
       56588 files 131.71 GB listed, aspect_ratio 0.71 GB kept, queue read (-global); EOS 922.67 GB; delete amplitude_dsi-lxplus-f4195214
       --expect-gb 131.71.'
+  - at: '2026-12-01T21:16:09+00:00'
+    text: '2026-12-01 D712 CC delete FA-ccin2p3-c4590a4b: deleted run_preds 190 files 0.73 GiB (manifest SCRATCH/zz_cc_disk/deleted_run_preds_d712.tsv);
+      /sps free 36,434 -> 25,348 MiB across the job (other writers, catalog_case copy). D713 amplitude_DSI delete amplitude_dsi-lxplus-f4195214
+      (delete_preds.py @9b4c4d1): DELETE_PREDS_DONE 56588 files 131.71 GB (manifest lxplus SCRATCH/zz_delete_preds/deleted.tsv),
+      aspect_ratio 0.71 GB kept; EOS logical 922.68 -> 790.98 GB of 1.00 TB (79.10%). EOS now has room for runs_from_lxplus
+      (step 7): copy CC->lxplus started (detached runs_from_lxplus_copy).'
   step_waits:
     '7': lxplus EOS free >= 35 GiB (10 GB free on 2026-12-01; a cache cleanup is running)
     '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
