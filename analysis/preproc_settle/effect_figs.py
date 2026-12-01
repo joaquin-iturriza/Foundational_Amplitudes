@@ -29,7 +29,7 @@ import plot_style as ps  # noqa: E402
 from verdict_figs import ARMS, ORDER, SAME, setting  # noqa: E402
 
 ROWS = [a for a in ORDER]
-XL = r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
+XL = r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
 FT = [("phase space, fine-tuned (bulk core)", "training region", "ee_uug_me2 bulk core", r"$e^+e^-\to u\bar ug$, $D=10^5$"),
       ("phase space, fine-tuned (bulk core)", "training region", "ee_uugg_me2 bulk core", r"$e^+e^-\to u\bar ugg$, $D=10^5$"),
       ("legs, fine-tuned", "legs, from scratch (control)", "Z+4g D_ft 1000", r"$Z+4g$, $D=10^3$"),
@@ -147,7 +147,7 @@ def main():
     a2.flat[0].plot([], [], "o", color=ps.C.blue, ms=4, label="fine-tuned")
     a2.flat[0].plot([], [], "s", color=ps.C.vermillion, ms=4, label="from scratch")
     if any_open:
-        a2.flat[0].plot([], [], "o", color="0.3", mfc="none", ms=4, label="open: fails curve test")
+        a2.flat[0].plot([], [], "o", color="0.3", mfc="none", ms=4, label=r"open: $\Delta(L_{\rm val}-L_{\rm train})>0.55$" "\n" r"or $L_{\rm val}^{\rm end}-\min L_{\rm val}>0.35$")
     lo, hi = a2.flat[0].get_xlim()
     a2.flat[0].set_xlim(lo, hi * 10)   # a decade right of the points: the legend sits there, over the lower rows
     ps.legend(a2.flat[0], "lower right", fontsize=ps.LEGEND_MIN_PT)

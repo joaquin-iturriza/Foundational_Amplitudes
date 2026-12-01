@@ -103,7 +103,7 @@ def main():
             xs = [p.get_xdata()[0] for p in ax.lines]
             ax.set_xlim(10 ** math.floor(math.log10(0.8 * min(xs))), 10 ** math.ceil(math.log10(1.25 * max(xs))))   # whole decades: two labelled ticks at least
             ax.xaxis.set_minor_formatter(NullFormatter())   # minor labels on a short log range run into each other
-            ax.set_xlabel(r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
+            ax.set_xlabel(r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
             if proc_label(r["read"]):
                 ps.process_label(ax, proc_label(r["read"]), loc="upper right")
         for a in arms:
@@ -111,7 +111,7 @@ def main():
                 report["empty"][a] = "Suprio's target was not run on the fine-tuned KIT reads (it applies there)" if a == "A2" and any(setting(r["read"]) == "kit" for r in rows) else WHY.get(a, "not run in this setting")
         REPORT[name] = report
         if any_open:   # the one legend entry, in the first panel: an open marker is a run failing the curve test
-            axs[0].plot([], [], "o", color=ps.C.blue, mfc="none", label="open: fails curve test")
+            axs[0].plot([], [], "o", color=ps.C.blue, mfc="none", label=r"open: $\Delta(L_{\rm val}-L_{\rm train})>0.55$" "\n" r"or $L_{\rm val}^{\rm end}-\min L_{\rm val}>0.35$")
             ps.legend(axs[0], loc="lower left")   # the process label holds the top right
         ps.save(fig, os.path.join(out, name))
     with open(os.path.join(out, "verdict_rows.txt"), "w") as f:
