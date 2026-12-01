@@ -75626,8 +75626,9 @@ entries:
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
     '5': step 7 (the _smix W-plus-b relabel)
-    '8': repo-reviewer a04edf55db9341e70 re-check of 5aea02d9c, then the second relabel pass; stale_alphas_runs CPU jobs ccin2p3
-      65457746 and jeanzay 1095854
+    '8': 'FA-ccin2p3-5869b813 FA-ccin2p3-56fbc06a FA-ccin2p3-7e2d0857 FA-ccin2p3-dc4e9abb FA-ccin2p3-b2ddfebc FA-ccin2p3-73336d1a
+      FA-ccin2p3-715bdcff FA-ccin2p3-aeb1741a FA-ccin2p3-1ccf656a FA-ccin2p3-79919cfc FA-ccin2p3-0096fc08 FA-ccin2p3-b8422c1b
+      FA-ccin2p3-987c1838 FA-ccin2p3-71a8f6b3 FA-ccin2p3-e039b816 FA-ccin2p3-d7623535 '
   targets:
   - batch: smoke
     wall_h: 1.0
