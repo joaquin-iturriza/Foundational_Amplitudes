@@ -71379,6 +71379,14 @@ entries:
       for both catalogues = 10 of Daniel''s epochs (135.2M events) = 12.3 of ours; ours 165039 x 0.1392 s = 6.4 h per run.
       Price waits on Daniel''s slim rate (FA-ccin2p3-55be695a); if his step is about ours, step 6 ~156 GPU-h (production 12
       x 6.4 = 77, lr search 16 x 1.6 = 26, reads ~14, fine-tunes ~38, smoke ~1), under the ~285 go.'
+  - at: '2026-12-01T23:33:03+00:00'
+    text: '2026-12-02 step 8 read (FA-ccin2p3-55be695a, V100-PCIE, catalog_case_slim_dan, all 6 ran): same-job anchor slim_v4_b4096
+      105.8 ms vs 105.7 in ca1d6209 (0.1%: rates used as read). Daniel''s catalogue in step 4''s cell on slim: 96.2 / 103.5
+      / 135.7 / 211.0 / 362.8 ms at 2048..32768 (ours 103.4 / 105.7 / 139.2 / 239.7 / 393.0). Price of step 6 at B=8192, 165039
+      steps (10 of Daniel''s epochs, 12.3 of ours; training steps only, validation and sigma stage not included): one run
+      ours 6.38 h, Daniel''s 6.22 h; production 4 cells (catalogue x QN/pID; pID step ~ QN, LLoCa 613 vs 616 ms) x 3 seeds
+      = 75.6 GPU-h; lr search 4 trials x 4 cells at a quarter horizon 25.3; zero-shot reads ~14, fine-tunes ~38 (both carried
+      from the LLoCa estimate, an upper bound on slim), smoke ~1: ~154 GPU-h, under the ~285 GPU-h go.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
