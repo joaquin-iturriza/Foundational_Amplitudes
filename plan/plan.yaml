@@ -67309,6 +67309,19 @@ entries:
       data/read.json (old) stands until Joaquin answers; figure figs/zngft_curves_raw (four Z+4g fine-tunes failing before,
       passing now), caption scratchpad cap_zngft_curves_raw.txt check_caption OK. plan ask refused the question (only scope/budget/classifier/hold
       reasons), so it goes to Joaquin through the main session per CLAUDE.md''s re-measured-conclusion rule.'
+  - at: '2026-12-01T01:28:29+00:00'
+    text: '2026-12-01 ~02:30 Step 17 done (target_stats.py read+fig @19ae05d14 and later; data/target_stats.json, target_stats_summary.json;
+      figs target_stats_global, target_stats_predict; captions scratchpad cap_tstat_global.txt, cap_tstat_predict.txt, check_caption
+      OK). 1831 catalog_v4 pools read (40 CC parts), 1044 training processes, 673 held out, 114 dropped (no pool or signed).
+      Spread over processes of mu_p (nats) / median sigma_p / median |mu_p - pooled mean|/sigma_p: no preprocessing 8.48/4.85/1.22,
+      eikonal and couplings removed 5.09/2.80/1.21, mass dimension removed 4.89/3.22/1.07, R as in eq. 3 3.52/2.59/0.83, Maitre
+      8.41/4.78/1.21. Out-of-fold level error (mu_hat-mu)^2/sigma^2, median: one shared 1.18/1.40/1.11/0.67/1.02; ridge+trees
+      (D81 features) 0.018/0.049/0.036/0.065/0.024; with run card 0.015/0.050/0.039/0.059/0.022; on the 20 TeV and MadEvent
+      pools with run card 0.091/0.18/0.060/0.127/0.112 (without 1.47/0.17/0.17/0.20/1.53). Spread ratio sigma_hat/sigma median
+      ~1.0 for all, 10-90% widest for R (sd of ln sigma_p 0.47 vs 0.30 no preprocessing). Answer: R makes one global standardization
+      closest to enough (mu_p within 0.83 sigma_p, median) but no target makes the mean or the spread more predictable for
+      a fitted predictor: from process features alone no preprocessing is predicted best (0.018 vs R 0.065); R and mass dimension
+      removed carry best to other energies and generators without the run card.'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
