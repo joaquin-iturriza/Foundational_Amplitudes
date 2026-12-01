@@ -70556,8 +70556,7 @@ entries:
   step_waits:
     '5': FA-ccin2p3-1487d4b6 FA-ccin2p3-6788aea7 FA-ccin2p3-ff856d16
     '1': FA-ccin2p3-1584adbd (the slim fine-tune smoke's eval_delta; S1, S2 and the cell-rate pair already ended clean)
-    '2': 'FA-ccin2p3-953b15a3 FA-ccin2p3-1b5d9243 FA-ccin2p3-777ef1a4 FA-ccin2p3-c0da4b50 (slim smoke rerun after 85fac281c:
-      pass, f_pre, f_cell, dir sizes)'
+    '2': FA-ccin2p3-1584adbd (the slim fine-tune smoke's eval_delta; S1, S2 and the cell-rate pair already ended clean)
     '3': 'FA-ccin2p3-953b15a3 FA-ccin2p3-1b5d9243 FA-ccin2p3-777ef1a4 FA-ccin2p3-c0da4b50 (slim smoke rerun after 85fac281c:
       pass, f_pre, f_cell, dir sizes)'
   targets:
