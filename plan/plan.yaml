@@ -73547,6 +73547,11 @@ entries:
       decay: median loss/best moves 1.47x (AdamW) and 1.41x (Muon) over 0.775-0.975, ~ seed spread 1.24; below 0.75 5-15x.
       lr_rules.json and layout files uncommitted: the review-backlog hook blocks commits until the notes-editor pillar runs
       (docs/results.tex changes of others).'
+  - at: '2026-12-01T12:02:31+00:00'
+    text: '2026-12-01 (7312b250f, a12c5f758): binned-median lr figures with the joint fit (squared log-steps term where BIC
+      prefers it). Loss vs optimizer in matched cells: Muon het / AdamW het 2.46 scratch (1 cell, 5/6 searches), 3.41 fine-tune
+      (3 cells, 9/24); AdamW het / AdamW MSE 1.03 fine-tune (3 cells), 1.56 scratch vs random era (1 cell): the Muon factor
+      is mostly the optimizer. Inverted U in steps holds at fixed batch; fine-tune flatness was the steps-only view.'
   step_why:
     3:
       feeds: 'D658/D685: the lr defaults still open after D685'
