@@ -70404,7 +70404,7 @@ entries:
     agent: aa4d837bc7193b557
     state: working
     since: '2026-12-01T18:09:05+00:00'
-    state_at: '2026-12-01T18:09:05+00:00'
+    state_at: '2026-12-01T18:15:00.437000+00:00'
   findings:
   - at: '2026-11-28T19:48:18+00:00'
     text: 'Step 1 collection (CPU, no new run). What exists on both sides: (a) catalog_v4 trial 1262 (68224 steps, width 8)
@@ -73854,7 +73854,7 @@ entries:
     agent: ab645606aae7025bc
     state: stopped
     since: '2026-12-01T14:30:27+00:00'
-    state_at: '2026-12-01T18:01:12.225000+00:00'
+    state_at: '2026-12-01T18:03:28.069000+00:00'
     context: 235936
     context_at: '2026-12-01T18:07:05+00:00'
   designs:
