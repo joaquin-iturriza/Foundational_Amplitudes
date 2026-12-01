@@ -63,10 +63,16 @@ def pool_of(name, role):
     n = int(cfg["nfinal"]) + 2
     m, pdg, amp = split_pool(np.load(f), n)
     al = f[:-len(".npy")] + ".alphas.npy"
-    alphas = np.load(al) if os.path.exists(al) else mg.compute_alphas(np.sqrt(np.clip(
+    return f, m, pdg[0], amp, pool_alphas(f, m, cfg), al if os.path.exists(al) else None
+
+
+def pool_alphas(f, m, cfg):
+    """a pool's per-event alpha_s: its .alphas.npy sidecar, else the running rule at sqrt(s_hat) the pools use"""
+    al = f[:-len(".npy")] + ".alphas.npy"
+    alphas = np.load(al)[:len(m)] if os.path.exists(al) else mg.compute_alphas(np.sqrt(np.clip(
         (m[:, 0, 0] + m[:, 1, 0]) ** 2 - ((m[:, 0, 1:] + m[:, 1, 1:]) ** 2).sum(1), 1e-300, None)),
         alphas_mz=float(cfg.get("alphas_mz", 0.118)))
-    return f, m, pdg[0], amp, np.asarray(alphas, np.float64), al if os.path.exists(al) else None
+    return np.asarray(alphas, np.float64)
 
 
 def build(h, n):
@@ -159,8 +165,43 @@ def build_legs(probe, parent, extra=None):
     return rec
 
 
+def width_check(process, widths=(1.4915, 1.480327, 1.508336), n=200):
+    """step 6: max and median relative difference between each of the process's val pools (_smix, _smixq, ...) and the
+    labeller run with the standalone's card at each top width WT (1.4915 catalog_v4's; 1.480327 the sidecars' pre-
+    migration value; 1.508336 the sm model default an indented DECAY line left in force). The card is patched, so the
+    standalone must be a private build: MG5_WORK_DIR under the job's TMPDIR (the driver reads the card by its absolute
+    path, so a copied standalone would still read the shared card)."""
+    assert os.environ.get("TMPDIR") and os.path.realpath(mg.WORK_DIR).startswith(os.path.realpath(os.environ["TMPDIR"])), \
+        f"width_check patches the card: MG5_WORK_DIR must be private (under TMPDIR), got {mg.WORK_DIR}"
+    assert not mg.is_lhe_pp(process), f"{process}: an lhe_pp process, not labelled by a standalone card"
+    cfg = mg.PROCESSES[process]
+    sa = datagen.ensure_backend(process)
+    _, _, drv, eff = mg.detect_compiled_backend(sa)
+    card = os.path.join(eff, "Cards", "param_card.dat")
+    nf = int(cfg["nfinal"]) + 2
+    fs = sorted(glob.glob(os.path.join(os.environ["DATA_DIR"], f"{process}_[0-9]*GeV_val_*amplitudes.npy")))
+    assert fs, f"{process}: no val pool in {os.environ['DATA_DIR']}"
+    out = {"process": process, "pools": {}}
+    for f in fs:
+        m, _, amp = split_pool(np.load(f, mmap_mode="r")[:n], nf)
+        alphas = pool_alphas(f, m, cfg)
+        r = {}
+        for w in widths:
+            mg.patch_param_card_slha(card, {"WT": w})
+            with mg.CppDriverPipe(drv, eff) as pipe:
+                x = np.asarray(pipe.compute([(y, None) for y in m], perm=mg.row_to_slot_perm(
+                    cfg["pdg_ids"], cfg["mg5_generate"]), alphas=alphas), np.float64)
+            d = np.abs(x / amp - 1)
+            r[str(w)] = [float(d.max()), float(np.median(d))]
+        out["pools"][os.path.basename(f)] = r
+    return out
+
+
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["legs"]:      # step 3: every 2->4 probe of recipes/catalog_2to4_heldout_orders.yaml
+    if sys.argv[1:2] == ["width_check"]:   # step 6: which top width reproduces each val pool of the processes named
+        print("WIDTH_CHECK " + json.dumps([width_check(p) for p in sys.argv[2:]]))
+        sys.exit(0)
+    if sys.argv[1:2] == ["legs"]:     # step 3: every 2->4 probe of recipes/catalog_2to4_heldout_orders.yaml
         import yaml
         ps = [e["name"] for e in yaml.safe_load(open(os.path.join(ROOT, "recipes", "catalog_2to4_heldout_orders.yaml")))["processes"]]
         print("LEGS_POOLS " + json.dumps([build_legs(p, mg.PROCESSES[p]["parent"]) for p in ps if not sys.argv[2:] or p in sys.argv[2:]]))
