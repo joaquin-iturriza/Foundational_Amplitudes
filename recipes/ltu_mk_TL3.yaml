@@ -1,4 +1,4 @@
-# plan loop_transfer_uudd, MK's loop-transfer setup (D657; backups/mk_loop_targets/joaquin_2026-11-30.txt): pretraining T+L3 (an extension MK names: u u~ -> t t~ pretrained on e+e- -> t t~): T plus one-loop e+e- -> t t~ over its full window.
+# plan loop_transfer_uudd, MK's story-line text 2026-12-01 (backups/mk_loop_targets/mk_storyline_2026-12-01.txt): pretraining (T+L3), for the g g -> t t~ target: T plus one-loop QCD e+e- -> u u~, u u~ -> d d~ (pure-QCD born), u u~ -> Z Z and q q~ -> t t~ (u u~ -> t t~, pure-QCD born).
 sampling: {mode: mixture}
 processes:
   - {name: ee_uu, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
@@ -19,4 +19,8 @@ processes:
   - {name: udbar_Wggg, sqrts: [85, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
   - {name: uubar_ZZ, sqrts: [191, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
   - {name: gg_ttbar, sqrts: [345.00000001725, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
-  - {name: ee_ttbar_nlo, sqrts: [362, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ttbar_qcdborn, sqrts: [345.00000001725, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: ee_uu_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ddbar_qcdborn_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ZZ_nlo, sqrts: [192, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ttbar_qcdborn_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
