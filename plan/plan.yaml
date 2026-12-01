@@ -72543,9 +72543,9 @@ entries:
         and send the pool to its owner (width_regen)'
   owner:
     agent: ab645606aae7025bc
-    state: working
+    state: stopped
     since: '2026-12-01T14:30:27+00:00'
-    state_at: '2026-12-01T15:42:57.193000+00:00'
+    state_at: '2026-12-01T15:46:37.936000+00:00'
     context: 164079
     context_at: '2026-12-01T15:43:37+00:00'
   designs:
