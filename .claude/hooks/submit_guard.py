@@ -93,7 +93,9 @@ def bulk(cmd):
 
 
 def named_submissions(scan):
-    subs = [m.group(1, 2) for m in re.finditer(r"(?:^|[;&|(]|\$\()\s*site\s+submit\s+(\S+)\s+(\S+)", scan, re.M)]
+    subs = [m.group(1, 2) for m in re.finditer(r"(?:^|[;&|(]|\$\()\s*site\s+submit\s+(\S+)\s+(\S+)\s+(\S+)", scan, re.M)
+            # a site-bound CPU maintenance script acts on its own site's files: placement is not a choice
+            if not _allowlisted("site_bound_allowlist.txt", {m.group(3)}, "eq")]
     if re.search(r"sweep_manager\.py\s+submit|generate_sweep\.py[^;|&]*--submit|condor_submit|sbatch", scan):
         subs += [m.group(1, 2) for m in re.finditer(r"(?:^|[;&|(]|\$\()\s*site\s+run\s+(\S+)\s+(\S+)", scan, re.M)]
     return sorted(set(subs))

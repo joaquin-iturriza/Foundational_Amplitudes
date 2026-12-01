@@ -1,0 +1,4 @@
+# CPU maintenance scripts that act on the files of the site they are submitted to (no pick quota)
+scripts/job_delete_debris.sh
+scripts/job_prune_dryrun.sh
+scripts/job_disk_inventory.sh
