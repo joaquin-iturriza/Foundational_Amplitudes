@@ -71871,7 +71871,7 @@ entries:
       - 'they do not move: a provenance line on the paragraph, no text change'
   owner:
     agent: aa3698a4393699742
-    state: working
+    state: closed
     since: '2026-11-30T22:36:20+00:00'
     state_at: '2026-12-01T04:26:41.431000+00:00'
     context: 273783
@@ -72450,29 +72450,38 @@ entries:
     start: '2026-12-01T02:17:19+00:00'
     at: '2026-12-01T02:17:19+00:00'
   handoff:
-    state: 'Step 1 written up: sec:extrap-copy in docs/results.tex (median verdicts C_med with the variance C beside; source
-      copy_test.py @9c8baa13d; rewrite in trunk via 3aaa2d63b, sources at d3c072a55). The notes-editor a56793c7185082d80 blocked
-      the first version (variance-only verdict); fixed, and its re-check was requested and is pending: on PASS, plan done
-      for step 1 is not yet due (entry open). Step 3 (extra legs) design PASSED 2026-11-30 (design-reviewer a3d061cd7dc3df2fc);
-      code committed 9c8baa13d (neighbour_pools.py build_legs/legs, copy_collect.py legs_recipes/collect_legs, legs_test.py,
-      job_extrap_copy.sh stages legs_smoke/legs_pools/legs_dc <arm> probes|parents|atmap/legs_v4/legs_collect). NEXT: site
-      sync ccin2p3 FA; submit the smoke (site submit ccin2p3 FA scripts/job_extrap_copy.sh --item extrap_explain -- legs_smoke),
-      read SMOKE_TIME, fetch its LEGS json (legs_test.py fetch <run>) and run legs_test.py on it as the end-to-end check;
-      then plan target and submit the 17-job batch as the design''s ''fixed'' layout (only the 4 atmap jobs afterok legs_pools;
-      collect afterok all 16). CC SCRATCH /sps/lpnhe was 99% full (9.5 GB free) on 2026-11-30: check df before. Step 5 (catalog_v4
-      copy for legs) waits on step 3''s read; step 2 waits on qn_embedding''s 4a; step 4 (reverse threshold direction, GPU)
-      is unblocked by D649 but not designed.'
-    decisions: 'Joaquin''s: D632 (the question), D623 met by D649, D641 (one seed first), D613/D614/D636 (median |log ratio|
-      first). Mine: verdicts in the median C_med with its own median gate (CLAUDE.md''s measure; the design''s variance C
-      beside) - requested by the notes-editor and repo-reviewer; step 3''s copy reference is the parent''s target at the Catani-Seymour-mapped
-      event, built as the parent''s val pool replaced row for row (design reviewer: plain log|M|^2 would carry logF offsets
-      ~1.4 in variance); refused probes listed apart, never cut; catalog_v4 copy for legs deferred to step 5; plus step 1''s
-      earlier ones in the previous hand-off.'
-    ruled_out: As before; also plain log|M|^2 comparison against the stored factorised t3 for the legs copy (wrong space).
-    running: none (smoke not yet submitted)
-    files: analysis/extrap_explain/{copy_test,copy_collect,neighbour_pools,legs_test}.py, scripts/job_extrap_copy.sh, analysis/extrap_explain/data/copy_test.json,
-      analysis/extrap_explain/figs/copy_*, docs/results.tex sec:extrap-copy
-    written: '2026-11-30T02:40:10+00:00'
+    state: 'Steps 1 and 3 written up in sec:extrap-copy (step 3 at 5e2f187d0, claims verified, repo-reviewer a4adf6f823705239a
+      PASS, watermark 53ef31855). Step 3 result: on Daniel''s 2->4 probes the prediction sits halfway between the probe''s
+      own truth and its 2->3 parent''s target at the Catani-Seymour-mapped event (copy slope b 0.47-0.60, C_med 0.94-1.16
+      in every model and set); the parent''s last-layer rank: 2-10 on Daniel (47 for +g without diagrams); catalog_v4 one-leg-more
+      280 / 19 / 9 (best run / particle-ID / quantum-number), 2->5 3.5 / 1 / 1; Z+ng family empty, W+ng one process (u d~
+      -> W+ggg). Step 6 OPEN: tools/factorised_2to4.py had a defect, fixed b7763dea3: Daniel probes'' mapped finals in probe
+      order when the parent holds the extra''s flavour; 0e17304f9 rebuilds pruned standalones; factorised_2to4_net n_train
+      0 at ef6fc5038. Reruns done on CC: FA-ccin2p3-598f4763 (all 40 t3), FA-ccin2p3-93d6d58b (net parent at mapped events).
+      NEXT: bring the npz home. A CPU job ccj_5bcdfe657dff (slurm 65358001) was pending: it runs a script that tars $SCRATCH/zz_factorised_2to4/*.npz
+      and zz_factorised_2to4_net/*.npz (28 MB) with tarfile w:gz and prints ''F24TAR ''+base64. Re-issue the same site run
+      --job command to read it (analysis/common/readers.site_python does it: marker F24TAR). Untar into analysis/catalog_daniel/data/factorised_2to4{,_net}/
+      (replacing the old files), run .venv-cpu/bin/python analysis/catalog_daniel/factorised_2to4.py, and compare every number
+      of par ''Design (ii) on the data'' (results.tex ~l.8568: 7.1/6.2, 2.5/3.1, 0.73/1.11, 17 and 14 of 20 under the floor
+      1.34/1.37, lepton probes 5.5-20, +a without leptons 0.98, the net parent''s MSE median 0.14 [0.05-0.71], refit 0.91/1.26,
+      16 and 11 of 20) against its spread. If a number moves beyond its spread: the figure analysis/catalog_daniel/figs/factorised_2to4
+      goes to Joaquin as a question, and the old text stands. Otherwise add only the provenance line. Partial evidence: on
+      the 7 probes the first rerun read, var(log t4 - log t3) moved 0 to -0.24. Then check the legs batch''s mapped labels
+      against the new t3 on every row (legs_test max_dlog_t3_vs_stored should drop to float32 level). Step 5 (catalog_v4 copy
+      for legs) is to be designed by the next owner after step 6. Steps 2 and 4 are held (D623).'
+    decisions: 'Joaquin''s: D632 (the question), D641 (one seed first), D613/D614/D636 (median first), D623 holds steps 2
+      and 4. Mine: (1) zero_shot_parent --own-stats for process means of a non-training list (the tokens do not depend on
+      the target stats; reviewer confirmed). (2) Z/W+ng families defined strictly as one V and gluons only, as the design
+      names them (repo-reviewer). (3) Step 6''s rerun is treated as a bug-fix re-read (REREAD of 47167739), not a new design.
+      (4) Smoke check ''labels equal stored t3 <1e-6'' was accepted on the 98 rows where the stored tool was right (1.3e-6
+      = float32), with the other 102 explained by the stored tool''s ordering bug, which was verified per row with k_slot
+      read on CC.'
+    ruled_out: As before; also the wider Z/W+ng family (a V, a gluon and quark pairs).
+    running: FA-ccin2p3-* none of mine; CPU fetch job ccj_5bcdfe657dff (slurm 65358001), PENDING
+    files: analysis/extrap_explain/{legs_test,copy_collect,neighbour_pools,copy_test}.py, analysis/extrap_explain/data/legs_{test,collect}.json,
+      legs_reads.npz, figs/legs_*, tools/factorised_2to4{,_net}.py, tools/zero_shot_parent.py (--own-stats), scripts/job_extrap_copy.sh,
+      docs/results.tex sec:extrap-copy, analysis/catalog_daniel/factorised_2to4.py
+    written: '2026-12-01T04:28:18+00:00'
   findings:
   - at: '2026-11-28T20:36:53+00:00'
     text: 'Smoke FA-ccin2p3-41e98a01 failed in neighbour_pools.py: the Daniel-catalog standalone dc_gg_ttxh_standalone had
