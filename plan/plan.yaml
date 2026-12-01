@@ -56010,6 +56010,17 @@ entries:
       logf0_shift 0.63, kit_zoom 0.42, ...); df free 39,293 MiB. Delete FA-ccin2p3-d3d5ab67 submitted (expect 8.27). lxplus
       FA-lxplus-89d0d21f: queue unreadable (condor_q fails inside a condor worker job), kept all 941 files 8.27 GiB, nothing
       deleted; EOS 924.17 GB logical.'
+  - at: '2026-12-01T05:18:08+00:00'
+    text: '2026-12-01 D678 run_preds delete on CC (FA-ccin2p3-d3d5ab67, delete_debris.py @1a00f38bf): deleted 2130 files 8.27
+      GiB of stored per-event predictions (manifest SCRATCH/zz_cc_disk/deleted_run_preds.tsv + .kept.tsv); /sps/lpnhe free
+      39,272 -> 47,741 MiB (46.6 GiB of 512 GiB). Kept: 20.77 GiB named by open work of entries (largest: catalog_coverage+preproc_settle+v3_prep_explore+warm_start
+      7.22, catalog_case+qn_embedding 4.91, 9-entry set incl. zng_uq_benchmark 3.73, storage 1.44, draft_rewrite/ft_edge/...
+      1.42), 8.01 GiB read by committed readers of open work, 5.43 GiB a live job names, 0.45 GiB written within a day. amplitude_DSI
+      sweep pruning pass 3 (.pt.gz fix @da485b9, amplitude_dsi-lxplus-f9ae4a89): deleted 1185 losing-trial model files 0.37
+      GB, EOS logical 924.17 -> 923.80 GB of 1.00 TB; three passes 1559 files 4.19 GB. amplitude_DSI runs/ usage (runs_usage.py
+      @da485b9, amplitude_dsi-lxplus-2af57cc0): 409.06 GB in 6502 dirs: model files 274.81, per-event predictions (preds .npy)
+      132.43, plots 1.56, other 0.26. lxplus condor queue fix @09a9ff78f (job ad schedd, then -global; test added), placement
+      allowlist for site-bound maintenance scripts @c42472e07 (worker); lxplus dry run FA-lxplus-e56e255f.'
   step_waits:
     '7': lxplus EOS free >= 35 GiB (10 GB free on 2026-12-01; a cache cleanup is running)
     '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
