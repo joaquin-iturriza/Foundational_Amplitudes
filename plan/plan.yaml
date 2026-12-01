@@ -54728,10 +54728,6 @@ entries:
       class for stored per-event predictions in every runs/ dir on CC and lxplus (patterns preds_*.npz/.gz/.h5/.npy and the
       kit score outputs; D149''s keep superseded for them; keep only files a running job reads; manifest per site; lxplus
       through a condor CPU job), tested, then applied'
-    10: 'amplitude_DSI sweep pruning (Joaquin 2026-12-01 ''keep only the winning model, delete the rest''; ''just the models''):
-      stage 1 listing amplitude_dsi-lxplus-8de09732 (tools/sweep_prune.py @26780f0) writes SCRATCH/zz_sweep_prune/{sweeps,files,unmatched}.tsv
-      on lxplus; read it, show Joaquin totals, the unmatched scan tags with GB and the aspect_ratio question, then stage 2
-      PRUNE_ARGS=--delete; report GB freed and eos quota'
     11: 'amplitude_DSI runs/ usage by file kind (runs_usage.py @eaf3423, job amplitude_dsi-lxplus-da860800, reads only): GB
       per kind total and top 10 families, to the main session for Joaquin''s call on whether D678 reaches amplitude_DSI'
   done_when: null
@@ -55797,7 +55793,6 @@ entries:
     '7': lxplus EOS free >= 35 GiB (10 GB free on 2026-12-01; a cache cleanup is running)
     '9': steps 8's worker (a276f2db9a966a540) finishing the copy, census and scratch deletions; then a cc_disk owner designs
       the predictions class
-    '10': amplitude_dsi-lxplus-45ebd11a
     '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
     '11': amplitude_dsi-lxplus-da860800
   targets:
@@ -55915,11 +55910,6 @@ entries:
       if:
       - 'applied: GB freed per site reported'
       - 'a pattern ambiguous (a file both a prediction and an input): listed, not deleted'
-    10:
-      feeds: 'what on lxplus amplitude_DSI runs can be deleted: losing HP-search trials'' model files'
-      if:
-      - 'listing reads right (winners, groups, unmatched tags): totals to Joaquin, then stage 2 deletes files.tsv'
-      - 'a winner, group or tag wrong: fix sweep_prune.py, rerun stage 1'
     11:
       feeds: what on lxplus amplitude_DSI runs holds the 413 GB, for D678's reach
       if:
