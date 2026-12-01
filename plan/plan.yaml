@@ -70828,6 +70828,19 @@ entries:
     sources: '~3% <- measured spread: the memmap pair 0.925 vs 0.935 s/iter (FA-ccin2p3-18b98b55); half of the gap <- Joaquin''s
       rule in CLAUDE.md "A margin above 2× ... is a finding to fix before it reaches me"; V100/H100 0.71/0.232 <- measured:
       cbs_b4096 trials (cbs_state.json)'
+    passed_at: '2026-12-01T16:50:32+00:00'
+    reviewer: 'Re-review of step 5 at 94076a59f (7 runs x 300 steps, one GPU). Earlier FIX items closed: the in-memory run
+      on Daniel''s catalogue is dropped and his cell is priced from the memmap run on the existing CC cache (amp_mmap_cache/99c164da...,
+      1352 processes, train55296; a missing cache raises rather than builds), stated; the outcome is now ratios on the job''s
+      own GPU, with the H100 to V100 scaling 0.71/0.232 taken from cbs_state.json; the prior adds the memmap pair, which I
+      confirmed in its out_0.log on CC (0.9250 vs 0.9345 s/iter, 4264 steps at batch 16384; avg_iter_time excludes validation,
+      base_experiment.py l.1221), and the long AdamW run FA-ccin2p3-f08e90e8. Check 2: hp58 went from 0.474 to 0.412 s/step
+      without the diagram encoder and to 0.394 on 19 processes (results.tex l.7799); cbs 1000-step times went from 655 to
+      1880 s between batch 2048 and 32768. Check 3: run-to-run spread is about 1% (the memmap pair) to 4% (rung 9 variants
+      0.360-0.374), under the ~3% bar and far under the 2x gap being explained. Catalog_v4 training pools are on CC (1863
+      in amp_data_cache). Departures accepted: 300 steps instead of 500, memmap on Daniel''s catalogue only, GPU not pinned.
+      Searched: results.tex job_step_profile, PROFILE, s/step, memmap, memory-mapped, default25; plan show catalog_case; site
+      decisions (D79).'
   step_why:
     4:
       feeds: 'the D629 answer: is catalog_v4 clearly better on the foundation-model extrapolations'
