@@ -8,7 +8,7 @@
   "eikonal and symmetry factors removed",
   "Maitre, eikonal, propagators removed",
   "no preprocessing",
-  "$V/B$",
+  "one-loop virtual over Born",
   "eikonal and propagators removed"
  ],
  "mean_rank": {
@@ -20,7 +20,7 @@
   "eikonal and symmetry factors removed": 0.583216619981326,
   "Maitre, eikonal, propagators removed": 0.6080765639589168,
   "no preprocessing": 0.6806139122315594,
-  "$V/B$": 0.7222222222222222,
+  "one-loop virtual over Born": 0.7222222222222222,
   "eikonal and propagators removed": 0.7925627240143371
  },
  "panels": [
@@ -28,7 +28,7 @@
    null,
    [
     [
-     "catalogue, pretrained",
+     "tree $2\\to\\leq4$ processes, pretrained",
      {
       "no preprocessing": 0.18567657797706794,
       "eikonal and couplings removed": 0.15425137958794188,
@@ -42,7 +42,7 @@
      }
     ],
     [
-     "$q\\bar q\\to Zg$, pretrained",
+     "$q\\bar q\\to Zg$, trained on $Z+\\leq3g$",
      {
       "no preprocessing": 0.0007554292678833008,
       "eikonal and couplings removed": 0.00013327598571777344,
@@ -55,7 +55,7 @@
      }
     ],
     [
-     "$q\\bar q\\to Zgg$, pretrained",
+     "$q\\bar q\\to Zgg$, trained on $Z+\\leq3g$",
      {
       "no preprocessing": 0.0035576820373535156,
       "eikonal and couplings removed": 0.0005071163177490234,
@@ -68,7 +68,7 @@
      }
     ],
     [
-     "$q\\bar q\\to Zggg$, pretrained",
+     "$q\\bar q\\to Zggg$, trained on $Z+\\leq3g$",
      {
       "no preprocessing": 0.00959014892578125,
       "eikonal and couplings removed": 0.005621910095214844,
@@ -114,7 +114,7 @@
      }
     ],
     [
-     "most collinear, from scratch",
+     "smallest $s_{qg}/s$, from scratch",
      {
       "no preprocessing": 3.0789580838594093,
       "eikonal and couplings removed": 7.916375120464936,
@@ -128,7 +128,7 @@
      }
     ],
     [
-     "most collinear, fine-tuned",
+     "smallest $s_{qg}/s$, fine-tuned",
      {
       "no preprocessing": 6.5732186788912985,
       "eikonal and couplings removed": 4.609578635865159,
@@ -142,7 +142,7 @@
      }
     ],
     [
-     "softest, from scratch",
+     "smallest $2E_g/\\sqrt{s}$, from scratch",
      {
       "no preprocessing": 21.897464801464285,
       "eikonal and couplings removed": 14.96264055803977,
@@ -156,7 +156,7 @@
      }
     ],
     [
-     "softest, fine-tuned",
+     "smallest $2E_g/\\sqrt{s}$, fine-tuned",
      {
       "no preprocessing": 20.191396310885004,
       "eikonal and couplings removed": 10.25664357578912,
@@ -203,7 +203,7 @@
      }
     ],
     [
-     "most $gg$ collinear, from scratch",
+     "smallest $s_{gg}/s$, from scratch",
      {
       "no preprocessing": 4.8194818126505,
       "eikonal and couplings removed": 8.090534969828193,
@@ -217,7 +217,7 @@
      }
     ],
     [
-     "most $gg$ collinear, fine-tuned",
+     "smallest $s_{gg}/s$, fine-tuned",
      {
       "no preprocessing": 5.363786127636594,
       "eikonal and couplings removed": 6.250342395488725,
@@ -231,7 +231,7 @@
      }
     ],
     [
-     "most $qg$ collinear, from scratch",
+     "smallest $s_{qg}/s$, from scratch",
      {
       "no preprocessing": 4.617541594838566,
       "eikonal and couplings removed": 7.131033345926521,
@@ -245,7 +245,7 @@
      }
     ],
     [
-     "most $qg$ collinear, fine-tuned",
+     "smallest $s_{qg}/s$, fine-tuned",
      {
       "no preprocessing": 7.161729834044634,
       "eikonal and couplings removed": 3.212940015432028,
@@ -259,7 +259,7 @@
      }
     ],
     [
-     "softest, from scratch",
+     "smallest $2E_g/\\sqrt{s}$, from scratch",
      {
       "no preprocessing": 22.985363342805975,
       "eikonal and couplings removed": 22.86970351116708,
@@ -273,7 +273,7 @@
      }
     ],
     [
-     "softest, fine-tuned",
+     "smallest $2E_g/\\sqrt{s}$, fine-tuned",
      {
       "no preprocessing": 21.304794391146867,
       "eikonal and couplings removed": 13.473260023876259,
@@ -306,7 +306,7 @@
      }
     ],
     [
-     "catalogue $2\\to4$, no training",
+     "held-out tree $2\\to4$, no training",
      {
       "no preprocessing": 0.7354898452758789,
       "eikonal and couplings removed": 0.42165033519268036,
@@ -320,7 +320,7 @@
      }
     ],
     [
-     "catalogue $2\\to5$, no training",
+     "tree $2\\to5$, no training",
      {
       "no preprocessing": 11.0944185256958,
       "eikonal and couplings removed": 0.6650511771440506,
@@ -425,7 +425,7 @@
       "Maitre and eikonal": 0.6931586761270871,
       "Maitre, eikonal, propagators removed": 0.726852375012468,
       "Maitre and mass dimension removed": 0.7533785713414881,
-      "$V/B$": 0.8313991405026911
+      "one-loop virtual over Born": 0.8313991405026911
      }
     ],
     [
@@ -440,7 +440,7 @@
       "Maitre and eikonal": 0.24440303956849396,
       "Maitre, eikonal, propagators removed": 1.5435450638892205,
       "Maitre and mass dimension removed": 0.25405397670319707,
-      "$V/B$": 2.6815476184330644
+      "one-loop virtual over Born": 2.6815476184330644
      }
     ],
     [
@@ -455,7 +455,7 @@
       "Maitre and eikonal": 0.07540941298829007,
       "Maitre, eikonal, propagators removed": 0.09267616387974928,
       "Maitre and mass dimension removed": 0.05275183987580645,
-      "$V/B$": 0.08654761814137732
+      "one-loop virtual over Born": 0.08654761814137732
      }
     ],
     [
@@ -470,7 +470,7 @@
       "Maitre and eikonal": 0.05077792771665353,
       "Maitre, eikonal, propagators removed": 0.1413629018624279,
       "Maitre and mass dimension removed": 0.03584283693014978,
-      "$V/B$": 0.10305574306152943
+      "one-loop virtual over Born": 0.10305574306152943
      }
     ]
    ]
@@ -490,7 +490,7 @@
       "Maitre and eikonal": 5.07804213688199e-05,
       "Maitre, eikonal, propagators removed": 0.0028657816739714502,
       "Maitre and mass dimension removed": 0.00019675261567758074,
-      "$V/B$": 0.00031507273401567486
+      "one-loop virtual over Born": 0.00031507273401567486
      }
     ],
     [
@@ -505,7 +505,7 @@
       "Maitre and eikonal": 0.0019033620819771423,
       "Maitre, eikonal, propagators removed": 0.0010804486661237763,
       "Maitre and mass dimension removed": 4.561631072135994e-05,
-      "$V/B$": 0.0010656596892301647
+      "one-loop virtual over Born": 0.0010656596892301647
      }
     ],
     [
@@ -520,7 +520,7 @@
       "Maitre and eikonal": 0.00016588088815358071,
       "Maitre, eikonal, propagators removed": 2.5730784086361898e-05,
       "Maitre and mass dimension removed": 0.00017026513632199957,
-      "$V/B$": 1.9535238148407134e-05
+      "one-loop virtual over Born": 1.9535238148407134e-05
      }
     ],
     [
@@ -535,7 +535,7 @@
       "Maitre and eikonal": 3.7835505366254384e-05,
       "Maitre, eikonal, propagators removed": 1.497009903631067e-05,
       "Maitre and mass dimension removed": 3.586222504103255e-05,
-      "$V/B$": 0.0009234726740496663
+      "one-loop virtual over Born": 0.0009234726740496663
      }
     ]
    ]
