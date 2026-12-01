@@ -2,6 +2,7 @@
 """zng_uq_benchmark: our runs and the lloca-experiments-uq networks on the same 1e6 test events per multiplicity.
 
     python analysis/zng_uq/benchmark.py collect [--theirs <study dir>] [--out analysis/zng_uq/data/benchmark.json]  (CC)
+    python analysis/zng_uq/benchmark.py uq2collect --out <json>   (each site with preproc_zngarch runs; step 18)
     python analysis/zng_uq/benchmark.py plot [--data analysis/zng_uq/data/benchmark.json]                         (local)
 
 collect (on the site with the data): per multiplicity n = 1..4,
@@ -137,6 +138,45 @@ def collect(theirs, out):
     json.dump(data, open(out, "w"), indent=1)
     for k, v in data["runs"].items():
         print(k, {a: v[a] for a in ("median_abs_delta", "pull_std") if a in v})
+
+
+def uq2collect(out):
+    """preproc_settle step 18 (D672 b): LLoCa against L-GATr slim on Suprio's split (tools/zng_uq.py --split uq2: 1e6
+    train, 5e5 test, uq2_<proc>.h5), per n and loss, on the site the runs are on (one --out per site). The 7 runs per
+    model are runs/kit/kit_A_uq2_<proc>_me2_n1000000_t200000_preproc_zngarch_<m>_n<n>_<het|mse>; the n=4
+    heteroscedastic cell is the best trial of the model's Z+4g search, scored in its trial dir (zngarch_launch.py
+    KIT_SCORE_DIR runs/preproc_zngarch_<m>_z4g/trial_<i>; only that trial has a kit_benchmark)."""
+    import h5py
+    data = {"bins_abs_delta": DBINS.tolist(), "bins_pull": PBINS.tolist(), "runs": {}}
+    root = os.environ.get("PROJECT_DIR", ".")
+    for n, p in PROCS.items():
+        with h5py.File(os.path.join(os.environ["DATA_DIR"], "zng_uq", f"uq2_{p}.h5"), "r") as f:
+            truth = np.log(10.0) * f["bulk_test/bulk/log10_me2"][:]
+            std_train = float(np.std(np.log(10.0) * f["bulk_train/bulk/log10_me2"][:1000000]))   # first 1e6 = train
+        for m in ("lloca", "slim"):
+            for loss in ("het", "mse"):
+                ds = sorted(glob.glob(os.path.join(root, "runs", "kit",
+                                                   f"kit_A_uq2_{p}_me2_n1000000_t200000_preproc_zngarch_{m}_n{n}_{loss}*")))
+                if n == 4 and loss == "het":
+                    ds = [d for d in sorted(glob.glob(os.path.join(root, "runs", f"preproc_zngarch_{m}_z4g", "trial_*")))
+                          if os.path.exists(os.path.join(d, "kit_benchmark", "predictions.h5"))]
+                ds = [d for d in ds if os.path.exists(os.path.join(d, "kit_benchmark", "predictions.h5"))]
+                if not ds:
+                    continue
+                assert len(ds) == 1, f"{m} n={n} {loss}: {len(ds)} scored runs {ds}; name the one to read"
+                kb = os.path.join(ds[0], "kit_benchmark")
+                with h5py.File(os.path.join(kb, "predictions.h5"), "r") as f:
+                    mu = np.log(10.0) * f["bulk_test/bulk/log10_me2"][:]
+                assert len(mu) == len(truth), f"{ds[0]}: {len(mu)} predictions, not the {len(truth)} test events"
+                sg = os.path.join(kb, "sigma_ln.npy")
+                sigma = np.load(sg)[-len(mu):] if loss == "het" and os.path.exists(sg) else None   # bulk_test is the last block
+                k = f"{m} {loss}|{n}"
+                data["runs"][k] = dict(metrics(truth, mu, sigma), run=ds[0], arm=f"{m} {loss}", n_gluons=n,
+                                       std_train_ln=std_train)
+                data["runs"][k]["mse_std"] = data["runs"][k]["mse_log"] / std_train ** 2
+    json.dump(data, open(out, "w"), indent=1)
+    for k, v in data["runs"].items():
+        print(k, {a: v[a] for a in ("median_abs_ln", "median_abs_delta", "pull_std") if a in v})
 
 
 PROC_LAB = {1: r"$q\bar q\to Zg$", 2: r"$q\bar q\to Zgg$", 3: r"$q\bar q\to Zggg$", 4: r"$q\bar q\to Zgggg$"}
@@ -800,7 +840,7 @@ def d507fig(data, search, v2=False):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=["collect", "plot", "summary", "parent", "b1b2", "stds", "ptdelta", "ptcollect", "stepread", "protocol_figs", "selection", "d507collect", "d507fig"])
+    ap.add_argument("cmd", choices=["collect", "plot", "summary", "parent", "b1b2", "stds", "ptdelta", "ptcollect", "stepread", "protocol_figs", "selection", "d507collect", "d507fig", "uq2collect"])
     ap.add_argument("--site", default="ccin2p3")
     ap.add_argument("--theirs", default=os.path.join(os.environ.get("WORK", ""), "ext", "uq_runs", "runs", "prod_het"))
     ap.add_argument("--out", default=os.path.join(HERE, "data", "benchmark.json"))
@@ -810,6 +850,8 @@ def main():
     a = ap.parse_args()
     if a.cmd == "collect":
         collect(a.theirs, a.out)
+    elif a.cmd == "uq2collect":
+        uq2collect(a.out)
     elif a.cmd == "parent":
         parent(os.path.join(HERE, "data", "parent_bbx.json"))
     elif a.cmd == "stds":
