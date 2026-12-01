@@ -72358,6 +72358,21 @@ entries:
       316, 500 steps); mattered <- 95th percentile of the search''s own permutation null (200 shuffles), share threshold 0.5
       <- D673 (''for most hps other than lr they don''t affect the final loss much''); pair tie band <- results.tex ~l.3295
       convention (95% class bootstrap widened by the seed ratio), seed ratio in MSE as an assumption'
+    fix_at: '2026-12-01T00:22:59+00:00'
+    fix: 'Re-check of the revision at b28f03fe6. Points 1, 3 and 4 of the last fix hold. Prior: the catalog_v2 census variance
+      shares are named. Failures: the share per tercile is in sensitivity.json, and only 3 of 98 scratch searches have any.
+      Pairs: the 68k seed pair has no saved predictions; the MSE seed ratio widens the class bootstrap, stated as an assumption.
+      One check still fails. Outcome threshold (sourcing and power): the 0.5 share-of-searches line is sourced to D673, but
+      his words (''for most hps other than lr they don''t affect the final loss much'') speak of most HPs, not of a share
+      of searches, so D673 does not give 0.5. The line also cannot see an HP that matters. With a 95th-percentile permutation
+      null, an HP with no effect is flagged in about 0.05 of searches. lr, which matters, reaches only 0.25 in fine-tune (28
+      searches) and 0.50 in scratch (98) (sensitivity.json). At the 0.5 line, lr itself would read as ''did not matter'' in
+      fine-tune, so the yes branch (''fix the others at their medians'') is confirmed whatever they do. Fix: read each HP
+      and setting against the null''s own false-positive rate 0.05, a binomial test on its count of searches (e.g. mattered
+      in that setting when P(X >= k | n, 0.05) < 0.05). Use lr as the positive control that the test detects in every setting.
+      Source: the permutation null; no new number needed. On the current table this changes the reading in fine-tune: EMA
+      on/off 0.19 of 21, Muon weight decay 0.19 of 16 and layer-wise lr decay 0.375 of 8 sit above the 0.05 false-positive
+      rate. Also correct the check field and the report: layer-wise lr decay (0.375 in fine-tune) is not ''at or below 0.19''.'
   findings:
   - at: '2026-11-30T15:07:38+00:00'
     text: 'A stash -u by another agent (stash@{0} ''ltu_sync_others'', loop_transfer_uudd) removed untracked files of other
