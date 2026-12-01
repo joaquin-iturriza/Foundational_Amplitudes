@@ -244,7 +244,7 @@ def opt_sched(p):
     a.xaxis.set_minor_formatter(NullFormatter())
     a.set_xlabel("lr"); a.set_ylabel(r"MSE$(\log|\mathcal{M}|^2)$, validation")
     ps.legend(a, "lower right")
-    ln = r"median per-class median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
+    ln = r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"   # per class, then over classes: caption
     for ax, src, key, arms, lab, yl in ((b, p["lnmed"], "long_68224", ("AdamW", "Muon"), None, ln),
                                         (c, p["lnmed"], "scheduler_scratch", ("cosine", "WSD"), "schedule", ln),
                                         (b2, p, "long_68224", ("AdamW", "Muon"), None,
