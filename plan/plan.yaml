@@ -54906,7 +54906,7 @@ entries:
     decision: D682
   owner:
     agent: a21a6eae158ca2a7d
-    state: working
+    state: closed
     since: '2026-12-01T03:53:58+00:00'
     state_at: '2026-12-01T04:57:37.184000+00:00'
     context: 272752
@@ -56113,25 +56113,32 @@ entries:
     start: '2026-12-01T04:59:25+00:00'
     at: '2026-12-01T04:59:25+00:00'
   handoff:
-    state: '2026-11-28: done on CC. Five deletion passes freed 45.5 GiB, from 6.77 to 24.25 GiB free: D550 debris 5.85; generation-queue
-      manifests, parts and events dirs 8.15; D556 superseded fine-tune models 15.01; D605 zero-shot prediction dirs 96, 13.57
-      GiB; D606 re-check 25 more, 2.94 GiB, 73 kept because an open entry''s open work names their arm. Write-up sec:cc_disk
-      at 274f533c9 (src analysis/storage/cc_disk_freed.py @4077f4d9f, data analysis/storage/data/cc_disk_2026-11/). CC''s
-      prune pass now runs the preds class after every pass (tools/delete_debris.py at trunk 2853833f2: open entries keep dirs
-      through any field but findings/history/evidence/dead_ends; a vanished file keeps; flock; the job exits with the tool''s
-      rc). Only step 7 is left: runs_from_lxplus (17.3 GiB, the only copy) waits on lxplus EOS room (978.34 GB of 1.00 TB
-      logical on 2026-11-28), re-checked 2026-12-05. plan done after step 7 and the notes-editor pass over sec:cc_disk.'
-    decisions: 'Joaquin''s: D605, D606, D550, D556, D149 (keep predictions results are plotted from), D19, D136, D208. Mine:
-      7-day staleness for preds; run-dir per-event predictions kept (29.84 of 29.9 GiB in families committed analyses name,
-      an estimate from a token match, under D149); no lxplus/Jean Zay re-scan (coordinator, 2026-11-28: nothing of ours in
-      the way; the ask was withdrawn); runs_from_lxplus is ours to move, not Joaquin''s call (coordinator, 2026-11-28)'
-    ruled_out: 'run_outs deletion class (reverted 9dee7b148: no verified rebuild, keep-rule gaps; D149 keeps them anyway);
-      a local count against plan.yaml (the plan-files hook refuses it); site run without --quote'
-    running: none
-    files: tools/delete_debris.py, scripts/job_delete_debris.sh, scripts/prune_site.sh, tests/test_delete_debris.py, analysis/storage/cc_disk_freed.py,
-      analysis/storage/data/cc_disk_2026-11/, docs/results.tex sec:cc_disk; CC SCRATCH/zz_cc_disk/{preds_20261128_1901.tsv,
-      preds_20261128_1934.tsv, listed_d606.tsv, runouts_1128.tsv}
-    written: '2026-11-28T19:01:20+00:00'
+    state: '2026-12-01 ~06:00. Step 9 (D678 run_preds, tools/delete_debris.py @1a00f38bf, design PASS): CC dry run FA-ccin2p3-b82ada54
+      listed 2130 files 8.27 GiB (kept: live job 5.43, within a day 0.45, open work ~20.6 by entry, readers of open work ~8.4
+      by reader file; see finding); CC delete FA-ccin2p3-d3d5ab67 running (expect 8.27, manifest SCRATCH/zz_cc_disk/deleted_run_preds.tsv
+      + .kept.tsv), step 9 waits on it: read ''deleted run_preds'' and df, report GB freed, free space and kept-by-open-work
+      GiB per entry to the main session. lxplus: queue unreadable inside condor, kept all (new step: condor_q from the worker).
+      Step 11 (amplitude_DSI): passes 1+2 of sweep pruning deleted 374 losing model files 3.82 GB (EOS 924.13 GB logical of
+      1.00 TB after); .pt.gz weights were missed, fixed at amplitude_dsi da485b9; pass-3 listing amplitude_dsi-lxplus-1cbff1cc
+      (zz_sweep_prune3) and usage rerun amplitude_dsi-lxplus-2af57cc0 running, step 11 waits on both: read pass-3 sweeps.tsv/files.tsv,
+      delete with job_sweep_prune.sh PRUNE_OUT=zz_sweep_prune3 PRUNE_ARGS=--delete (D679/D680 decided, no wait), then send
+      the usage table (GB per kind, top 10 families) to the main session for Joaquin''s call on D678''s reach into amplitude_DSI
+      (aspect_ratio stays in full, his words). Step 7 (runs_from_lxplus) and step 8 (worker a276f2db9a966a540) unchanged.'
+    decisions: 'Joaquin''s: D678, D679, D680, ''Aspect ratio stays in full'', D605, D606, D550, D556, D149 (superseded by
+      D678 for predictions). Mine: sweep winner = lowest mean over runs of the best val preprocessed MSE (FA sweep/prune.py''s
+      best-checkpoint rule), HETEROSC ranked by MSE; each (batchsize, iterations, subsample) of a sweep its own point; model
+      files = .pt/.pth/.ckpt/.safetensors (+.gz); run_preds keeps runs named by open work (containers ignored) or matched
+      by literals of committed readers of open work, files < 1 day, live jobs, everything when the queue is unreadable; cc_disk''s
+      own record keeps nothing'
+    ruled_out: run_preds open-work keep over every path component (kept all sigma_stage and runs/kit by generic names, design
+      FIX); skipping mixed-setting sweeps (left 86 sweeps unpruned)
+    running: FA-ccin2p3-d3d5ab67 (CC run_preds delete); amplitude_dsi-lxplus-1cbff1cc (sweep_prune pass-3 list); amplitude_dsi-lxplus-2af57cc0
+      (runs_usage rerun)
+    files: tools/delete_debris.py, tests/test_delete_debris.py, scripts/job_delete_debris.sh, tools/plan.py (RUN_ID_RE amplitude_dsi),
+      ~/work/amplitude_dsi/{tools/sweep_prune.py, tools/runs_usage.py, tests/test_sweep_prune.py, scripts/job_sweep_prune.sh,
+      scripts/job_runs_usage.sh}; lxplus /eos/user/j/joiturri/tmp/{zz_sweep_prune,zz_sweep_prune2,zz_sweep_prune3,runs_usage.tsv};
+      ~/.local/bin/site (branch quoting fix, backup site.bak-20261201-quotebranch)
+    written: '2026-12-01T05:01:29+00:00'
   step_why:
     7:
       feeds: 'what can be deleted on CC: the runs_from_lxplus duplicate once its only copy is back on lxplus'
