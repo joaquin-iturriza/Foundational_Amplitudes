@@ -181,7 +181,7 @@ def plot_runs(d, runs, base):
     step (running median of 3) on curve_panel's symlog axis; one legend, in the spare
     cell when the count is odd, else in the first panel's lower left; a run given as <run>=<label> gets that panel label"""
     import plot_style as ps
-    fig, axes = ps.figure(2, (len(runs) + 1) // 2, squeeze=False)
+    fig, axes = ps.figure(min(2, len(runs)), (len(runs) + 1) // 2, squeeze=False)
     for ax, run in zip(axes.flat, runs):
         run, _, lab = run.partition("=")
         curve_panel(ax, d[run])
@@ -237,19 +237,25 @@ def eval_steps(e):
     return e["log_steps"][-n:] if len(e["log_steps"]) >= n else [(i + 1) * e["every"] for i in range(n)]
 
 
+def train_pair(e):
+    """the training curve paired with val_curve: train_eval, or, in a run with no EMA and no L2 (the per-batch
+    training loss then has validation's weights and loss), the per-batch loss's median over each validation interval
+    (preproc_settle step 4, FA-lxplus-e27bd191, a joint run whose result.json kept no train_eval curve)"""
+    if e.get("train_eval"):
+        return e["train_eval"], "train_eval"
+    if e.get("ema") is False and not e.get("reg") and e.get("loss"):
+        L, k = np.asarray(e["loss"], float), e["every"]
+        return [float(np.nanmedian(L[i * k:(i + 1) * k])) for i in range(len(e["val_curve"]))], "batch median"
+    return None, None
+
+
 def raw_read(data):
     """the curve test on the like-for-like pair (val_curve against train_eval_loss_no_reg_curve: both EMA weights,
     no L2), every point kept (no interval median, hence no first interval to drop)"""
     d = json.load(open(data))
     rows = {}
     for run, e in sorted(d.items()):
-        t, src = e.get("train_eval"), "train_eval"
-        if not t and e.get("ema") is False and not e.get("reg") and e.get("loss"):
-            # no EMA and no L2: the per-batch training loss has validation's weights and loss, so its median over each
-            # validation interval is the like-for-like pair (preproc_settle step 4, FA-lxplus-e27bd191, a joint run
-            # whose result.json kept no train_eval curve)
-            L, k = np.asarray(e["loss"], float), e["every"]
-            t, src = [float(np.nanmedian(L[i * k:(i + 1) * k])) for i in range(len(e["val_curve"]))], "batch median"
+        t, src = train_pair(e)
         if not t:
             print(f"{run}: no train_eval curve")
             continue
@@ -274,15 +280,20 @@ def raw_fig(data, runs, base):
     training-event loss at the validation's weights at each validation, against step, raw, on a symlog y axis"""
     import plot_style as ps
     d = json.load(open(data))
-    fig, axes = ps.figure(2, (len(runs) + 1) // 2, squeeze=False)
+    fig, axes = ps.figure(min(2, len(runs)), (len(runs) + 1) // 2, squeeze=False)
     for ax, run in zip(axes.flat, runs):
         run, _, lab = run.partition("=")
         e = d[run]
         es = eval_steps(e)
         ax.plot(e["step"], e["loss"], color=ps.C.blue, lw=0.5, label="training, per batch")
         # the log's validations, step 0 (the parent before any fine-tune step) included
-        ax.plot(e["log_steps"], e["log_val"], color=ps.C.vermillion, marker="o", ms=2.5, label="validation")
-        ax.plot(es, e["train_eval"], color=ps.C.green, marker="s", ms=2, ls="--", label="training, as validation")
+        if e["log_steps"]:
+            ax.plot(e["log_steps"], e["log_val"], color=ps.C.vermillion, marker="o", ms=2.5, label="validation")
+        else:
+            ax.plot(es, e["val_curve"], color=ps.C.vermillion, marker="o", ms=2.5, label="validation")
+        t, src = train_pair(e)
+        ax.plot(es, t, color=ps.C.green, marker="s", ms=2, ls="--",
+                label="training, as validation" if src == "train_eval" else "training, interval median")
         # linear within 10 nats of zero, where the curves end; logarithmic above, where the first steps sit
         ax.set_yscale("symlog", linthresh=10.0, linscale=3.0)
         ax.set_xlabel("training step"); ax.set_ylabel("loss (negative\nlog-likelihood, nats)")
