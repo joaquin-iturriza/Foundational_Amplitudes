@@ -68296,6 +68296,26 @@ entries:
       not a decision), 2026-10-09T00:15 (synthetic data ideas), 2026-11-20T15:11 (other sweep complaint), 2026-10-08T19:02
       (synthetic generator questions), 2026-10-04T10:57 (complaint on ladder arms)'
     blocks: the GPU batch of loop_transfer_uudd
+    blocks_steps:
+    - 3
+    - 4
+  - ask: 'GPU budget: ~122 GPU-h above 30 with no decision covering it. Run Michael''s story-line loop setup as his text of
+      2026-12-01 gives it (4 pretrainings T, T+L1, T+L2, T+L3 at the same steps, ~19 GPU-h each; 3 one-loop QCD targets u
+      u~ -> d d~, u u~ -> Z Z, g g -> t t~ x his 4 networks x 5 data sizes x (8-trial search + 2 more seeds), ~46 GPU-h)?
+      Also: ladder preprocessing now or wait for preproc_settle; a second seed of T (+19 GPU-h) or one; his text says ''five
+      networks'' but lists four: run the four (ask him?); and the finite-part sentence he asks for in the draft (which section).'
+    at: '2026-12-01T17:01:22+00:00'
+    searched: 'site decisions --project FA (whole list; D628, D657, D633, D649 cover the study, none a GPU-h figure); backups/mk_loop_targets
+      (3 files). Joaquin''s messages: 2026-12-01T16:48 (Michael''s text and batch sizes chosen on the steps-batch Pareto,
+      fine-tunes at batches known to work: shapes the design, no GPU-h go, no seed or preprocessing answer, does not resolve
+      five vs four); 2026-12-01T12:26 (window centring, Michael''s thread: no GPU-h); 2026-11-30T13:58 (Michael''s first text:
+      no GPU-h); 2026-11-30T14:17 (D657: approves the setup, no cost figure); 2026-11-28T19:09 (meeting notes: no cost or
+      seed choice); 2026-11-28T21:58 and 2026-11-20T02:29 (seed remarks on other runs, not this pretraining); 2026-09-30T02:14
+      (old catalog split); 2026-11-14T04:31 (draft source, no section named for a finite-part sentence); 2026-11-11T02:09,
+      2026-11-11T02:02 (cluster state); 2026-11-16T20:00, 2026-11-17T01:19, 2026-11-03T09:01, 2026-11-13T04:16, 2026-11-12T01:19,
+      2026-11-13T00:03, 2026-11-17T15:41, 2026-11-10T02:08, 2026-11-22T02:55, 2026-11-16T21:18, 2026-10-26T12:32, 2026-10-09T00:15,
+      2026-11-30T18:48, 2026-10-22T00:15, 2026-10-04T10:57, 2026-09-30T14:47, 2026-10-26T22:16, 2026-11-01T03:32, 2026-11-06T22:31,
+      2026-11-17T11:15, 2026-11-30T15:25 (writing, figures, other studies: none on this budget)'
     blocks_steps: &id005
     - 3
     - 4
@@ -69451,22 +69471,23 @@ entries:
       if:
       - 'PASS: CPU job and smoke, then the batch at site pick''s width'
       - 'Joaquin waits for preproc_settle: the design is re-based on its adopted target once it closes'
-  ask: 'GPU budget: 122 GPU-h above 30 with no decision covering it. Run Michael''s QCD-only loop setup (4 pretrainings, 3
-    one-loop targets x 4 arms x 5 data sizes), with or without the +37 GPU-h extension; ladder preprocessing now or wait;
-    1 or 2 seeds of T; pure-QCD tree uu->tt from threshold or the ladder''s mixed one; plus the finite-part sentence in the
-    draft'
-  waiting_since: '2026-12-01T14:33:20+00:00'
-  searched: 'site decisions --project FA (whole list); Joaquin''s messages read, none settles it: 2026-11-28T21:58 (seeds/tree
-    complaint), 2026-09-30T02:14 (old catalog split), 2026-11-17T04:27 (soft/collinear), 2026-12-01T10:40 (D685 only), 2026-10-06T00:17
-    (D1 plan to finish), 2026-10-14T16:48 (an upload), 2026-11-11T02:09 (cluster status), 2026-11-17T01:19 (figure guidance),
-    2026-10-05T04:33, 2026-10-15T13:07, 2026-10-15T13:14, 2026-11-16T20:00 (writing style skill), 2026-11-06T19:52, 2026-11-10T02:08
-    (an upload); 2026-11-14T04:31 (the draft paper source, no budget answer), 2026-11-30T13:58 (Michael''s comments text,
-    proposes setup but no GPU approval), 2026-12-01T12:26 (yes to window centring and Michael''s thread; no GPU-h approval,
-    seeds or tree choice), 2026-11-28T19:09 (meeting notes story line, no cost or seed choice), 2026-11-03T09:01 (slide complaints),
-    2026-11-17T03:17 (figure comments), 2026-11-30T14:07 (his question whether pure QCD is required, a question not a decision),
-    2026-10-09T00:15 (synthetic data ideas), 2026-11-20T15:11 (other sweep complaint), 2026-10-08T19:02 (synthetic generator
-    questions), 2026-10-04T10:57 (complaint on ladder arms)'
-  blocks: the GPU batch of loop_transfer_uudd
+  ask: 'GPU budget: ~122 GPU-h above 30 with no decision covering it. Run Michael''s story-line loop setup as his text of
+    2026-12-01 gives it (4 pretrainings T, T+L1, T+L2, T+L3 at the same steps, ~19 GPU-h each; 3 one-loop QCD targets u u~
+    -> d d~, u u~ -> Z Z, g g -> t t~ x his 4 networks x 5 data sizes x (8-trial search + 2 more seeds), ~46 GPU-h)? Also:
+    ladder preprocessing now or wait for preproc_settle; a second seed of T (+19 GPU-h) or one; his text says ''five networks''
+    but lists four: run the four (ask him?); and the finite-part sentence he asks for in the draft (which section).'
+  waiting_since: '2026-12-01T17:01:22+00:00'
+  searched: 'site decisions --project FA (whole list; D628, D657, D633, D649 cover the study, none a GPU-h figure); backups/mk_loop_targets
+    (3 files). Joaquin''s messages: 2026-12-01T16:48 (Michael''s text and batch sizes chosen on the steps-batch Pareto, fine-tunes
+    at batches known to work: shapes the design, no GPU-h go, no seed or preprocessing answer, does not resolve five vs four);
+    2026-12-01T12:26 (window centring, Michael''s thread: no GPU-h); 2026-11-30T13:58 (Michael''s first text: no GPU-h); 2026-11-30T14:17
+    (D657: approves the setup, no cost figure); 2026-11-28T19:09 (meeting notes: no cost or seed choice); 2026-11-28T21:58
+    and 2026-11-20T02:29 (seed remarks on other runs, not this pretraining); 2026-09-30T02:14 (old catalog split); 2026-11-14T04:31
+    (draft source, no section named for a finite-part sentence); 2026-11-11T02:09, 2026-11-11T02:02 (cluster state); 2026-11-16T20:00,
+    2026-11-17T01:19, 2026-11-03T09:01, 2026-11-13T04:16, 2026-11-12T01:19, 2026-11-13T00:03, 2026-11-17T15:41, 2026-11-10T02:08,
+    2026-11-22T02:55, 2026-11-16T21:18, 2026-10-26T12:32, 2026-10-09T00:15, 2026-11-30T18:48, 2026-10-22T00:15, 2026-10-04T10:57,
+    2026-09-30T14:47, 2026-10-26T22:16, 2026-11-01T03:32, 2026-11-06T22:31, 2026-11-17T11:15, 2026-11-30T15:25 (writing, figures,
+    other studies: none on this budget)'
   blocks_steps: *id005
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
