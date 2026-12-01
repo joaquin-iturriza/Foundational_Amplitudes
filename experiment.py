@@ -245,6 +245,13 @@ def resolve_model_block(cfg):
             cfg.model = pm
 
 
+
+def parent_ckpt_exists(path):
+    """A fine-tune parent's checkpoint exists as given or gzipped (runs store model_run0_best.pt.gz; _torch_load reads
+    either)."""
+    p = os.path.expandvars(str(path))
+    return os.path.exists(p) or os.path.exists(p + ".gz")
+
 class AmplitudeExperiment(BaseExperiment):
     def init_physics(self):
         assert not self.cfg.training.force_xformers
@@ -279,8 +286,8 @@ class AmplitudeExperiment(BaseExperiment):
         elif ft_path is not None:
             # a missing parent checkpoint fails here, by name: past this point it surfaced as a fresh tokenizer and an
             # offshell_stats assert blaming the parent's age (FA-ccin2p3-28f017de, a parent retried into trial_*_r1)
-            if not os.path.exists(os.path.expandvars(str(ft_path))):
-                raise FileNotFoundError(f"fine_tune.pretrained_path {ft_path} does not exist")
+            if not parent_ckpt_exists(ft_path):
+                raise FileNotFoundError(f"fine_tune.pretrained_path {ft_path} (nor its .gz) does not exist")
             # Load tokenizer from pretrained model's run directory (two levels up from .pt)
             pretrained_run_dir = os.path.dirname(os.path.dirname(ft_path))
             pretrained_tok_path = os.path.join(pretrained_run_dir, "particle_tokenizer.json")

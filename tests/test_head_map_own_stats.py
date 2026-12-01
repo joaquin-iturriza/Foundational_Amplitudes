@@ -243,3 +243,15 @@ def test_affine_parent_maps_at_the_targets_multiplicity():
         mu_p, _ = parent(h)
         mu_o, _ = s.model(h)
     torch.testing.assert_close(MO + SO * mu_o, (a + b * n) + SP * mu_p, rtol=0, atol=1e-5)
+
+
+def test_parent_ckpt_exists_takes_the_gzipped_checkpoint(tmp_path):
+    """FA-ccin2p3-abc575df: the parent's model_run0_best.pt is stored as .pt.gz; the init check must accept it."""
+    from experiment import parent_ckpt_exists
+    p = tmp_path / "models" / "model_run0_best.pt"
+    p.parent.mkdir()
+    assert not parent_ckpt_exists(p)
+    (tmp_path / "models" / "model_run0_best.pt.gz").write_bytes(b"x")
+    assert parent_ckpt_exists(p)
+    p.write_bytes(b"x")
+    assert parent_ckpt_exists(p)
