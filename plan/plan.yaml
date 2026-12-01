@@ -54910,8 +54910,16 @@ entries:
       (upload), 2026-11-28T21:58, 2026-10-15T02:49, 2026-11-04T19:36, 2026-10-06T00:17 (transfer study plan), 2026-10-22T02:42
       (sample-agnostic targets) are about other things'
     blocks: deleting amplitude_DSI's stored predictions
-    blocks_steps: &id004
+    blocks_steps:
     - 11
+  - ask: 'Scope: should the 20.6 GiB of stored predictions on CC that open entries name but no committed code reads also be
+      deleted under D678 (CC would go from ~47 to ~67 GB free)?'
+    at: '2026-12-01T10:14:26+00:00'
+    searched: 'site decisions --project FA: D678 ''Then of course delete the model predictions'' (the tool kept what open
+      work names); no decision on named-but-unread predictions; 2026-11-16T20:00 (writing style skill), 2026-11-10T02:08 (an
+      upload on draft results) and 2026-11-14T04:31 (a pasted SciPost draft): none rules on deleting predictions'
+    blocks: nothing
+    blocks_steps: &id004 []
   owner:
     agent: a21b8d52cb75bf027
     state: stopped
@@ -56176,17 +56184,13 @@ entries:
       if:
       - 'most bytes in preds/*.npy: numbers to the main session, Joaquin decides on deleting them'
       - 'most bytes elsewhere: name that kind and its families to the main session'
-  ask: 'Scope: whether D678 (stored per-event predictions in FA runs/) extends to the amplitude_DSI project. amplitude_DSI
-    on lxplus: its runs/ hold 409 GB in 6502 run dirs (EOS 923.8 GB of 1.00 TB used): 274.8 GB model files, 132.4 GB stored
-    per-event predictions (preds .npy), 1.6 GB plots. Should your ''Then of course delete the model predictions'' also cover
-    amplitude_DSI''s 132 GB of stored predictions (aspect_ratio kept in full, as you said)?'
-  waiting_since: '2026-12-01T05:20:19+00:00'
-  searched: 'site decisions --project FA: D678 names stored per-event predictions in FA runs/ dirs only. Joaquin''s messages:
-    2026-12-01T01:25 ''Well, break down the amplitude dsi then...'' asks for the breakdown, not a deletion; 2026-12-01T02:07
-    ''Aspect ratio stays in full'' keeps one family, says nothing of the rest; 2026-11-14T04:31 (paper template), 2026-11-10T02:08
-    (upload), 2026-11-28T21:58, 2026-10-15T02:49, 2026-11-04T19:36, 2026-10-06T00:17 (transfer study plan), 2026-10-22T02:42
-    (sample-agnostic targets) are about other things'
-  blocks: deleting amplitude_DSI's stored predictions
+  ask: 'Scope: should the 20.6 GiB of stored predictions on CC that open entries name but no committed code reads also be
+    deleted under D678 (CC would go from ~47 to ~67 GB free)?'
+  waiting_since: '2026-12-01T10:14:26+00:00'
+  searched: 'site decisions --project FA: D678 ''Then of course delete the model predictions'' (the tool kept what open work
+    names); no decision on named-but-unread predictions; 2026-11-16T20:00 (writing style skill), 2026-11-10T02:08 (an upload
+    on draft results) and 2026-11-14T04:31 (a pasted SciPost draft): none rules on deleting predictions'
+  blocks: nothing
   blocks_steps: *id004
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
