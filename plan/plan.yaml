@@ -72283,6 +72283,11 @@ entries:
       of the same base; collect now prints any search sweeping muon_weight_decay under a non-Muon optimizer (0 left). Jean
       Zay sync: push hangs, the bundle fallback ends without moving refs/ccorch/trunk (JZ still at 31475f37c, 391 commits
       behind); retried detached with --timeout 1800.'
+  - at: '2026-12-01T00:12:39+00:00'
+    text: '2026-12-01: collect.py had read DyHPO''s imputed failure penalties (15*1.5^k chains, the old fixed 10.0) as val_loss_no_reg
+      in objective=val_loss sweeps: 1275 trials, 15 searches whose every trial failed; marked penalty since 2b6089731/854fc5c12
+      (bests mostly unchanged, the outlier count moved 120->116). Pairs on the median |ln ratio| (score_zs_hp_defaults_pairs.json,
+      c1abcbc0a): 68224-step Muon 0.080/0.096 vs AdamW 0.251/0.264 (PP4/EE4); WSD 0.249/0.281 vs cosine 0.267/0.314.'
   step_why:
     2:
       feeds: the defaults Joaquin agrees to (D658)
