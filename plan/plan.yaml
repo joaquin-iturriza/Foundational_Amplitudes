@@ -75036,8 +75036,8 @@ entries:
       design per the hand-off'
     '5': step 7 (the _smix W-plus-b relabel)
     '7': FA-ccin2p3-1c837df3
-    '8': FA-ccin2p3-8ed66018 FA-ccin2p3-c8fbae8f FA-ccin2p3-746f9f52 FA-ccin2p3-80662e76 FA-ccin2p3-045b5201 FA-ccin2p3-f458963d
-      FA-ccin2p3-160445ba FA-ccin2p3-81687964
+    '8': 'the coordinator''s go on the relabel scope: all train/val/test pools of the 305 catalog_v4 processes labelled at
+      top width 0 (analysis/extrap_explain/data/wt0_processes.json), relabelled at 1.4915 by tools/relabel_pools.py --apply'
   targets:
   - batch: smoke
     wall_h: 1.0
