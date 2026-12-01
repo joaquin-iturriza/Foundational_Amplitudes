@@ -202,7 +202,7 @@ def suprio_families(sp):
     llm = {n: float(np.median(np.abs(v))) for n, v in suprio.llm("medabs").items()}   # median over his 3 seeds
     ours = {t: {n: q["median_abs_delta"] for n, q in load("llm_compare", "data", "split", f"{t}_heldout.json")["processes"].items()}
             for t in ("c_best", "c_level_retrain")}
-    arms = [("Suprio's language model (LLM), particle IDs", llm, "k", "*"),
+    arms = [("Suprio's LLM, particle IDs", llm, "k", "*"),
             ("our Lorentz-equivariant network", ours["c_best"], ps.C.blue, "o"),
             ("our network, plus each process's\nmean " r"$\log|\mathcal{M}|^2$ from its diagrams", ours["c_level_retrain"], ps.C.vermillion, "D")]
     fig, ax = ps.figure()
