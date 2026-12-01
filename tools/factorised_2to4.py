@@ -188,7 +188,7 @@ def main():
         k_slot = np.asarray(cand)[pt.argmin(1)]
         b_beam = any(abs(q) == 5 for q in ids4[:2])
         Pm, x, a_emits = (beam_recoil_map if b_beam else ii_map)(P, k_slot)
-        if a.v3 and not os.path.isdir(f"{mg.WORK_DIR}/{parent}_standalone"):
+        if not os.path.isdir(f"{mg.WORK_DIR}/{parent}_standalone"):   # pruned standalones (D209) rebuilt
             import datagen
             datagen.ensure_backend(parent)
         # the kept finals in the parent's PDG order: also on Daniel's probes, whose parent holds the extra's flavour
