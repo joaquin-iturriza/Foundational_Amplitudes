@@ -73145,9 +73145,9 @@ entries:
       - 'not relabellable: they stay listed apart as unreadable'
   owner:
     agent: ab645606aae7025bc
-    state: working
+    state: stopped
     since: '2026-12-01T14:30:27+00:00'
-    state_at: '2026-12-01T17:30:02.117000+00:00'
+    state_at: '2026-12-01T17:40:13.533000+00:00'
     context: 192734
     context_at: '2026-12-01T17:37:02+00:00'
   designs:
