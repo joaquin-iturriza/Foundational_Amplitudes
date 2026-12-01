@@ -25,7 +25,9 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import siteconf  # noqa: E402
 import mg5_pipeline_final as mg  # noqa: E402
-from rebuild_run import _build, load_best_weights  # noqa: E402
+import datagen  # noqa: E402
+from rebuild_run import _build, load_best_weights, recipe_role_counts, stand_in_split_set  # noqa: E402
+_ENSURE_SPLIT_SET = datagen.ensure_split_set
 from kshot_context import cat_batches, parent_frame  # noqa: E402
 from factorised_2to4 import beam_recoil_map, ii_map, pool, to_parent_order, v3_probes  # noqa: E402
 
@@ -89,7 +91,10 @@ def main():
         if alphas is not None:
             np.save(vpath[:-len(".npy")] + ".alphas.npy", alphas)
         rec_path = os.path.join(rdir, par + ".yaml")
-        yaml.safe_dump({**top, "processes": [train[par]]}, open(rec_path, "w"))
+        # n_train 0: CC keeps no train pool; the parent's own target statistics then come from its val role
+        # (rebuild_run.stand_in_role), which the prediction q does not depend on (as tools/zero_shot_parent.py)
+        yaml.safe_dump({**top, "processes": [{**train[par], "n_train": 0}]}, open(rec_path, "w"))
+        datagen.ensure_split_set = stand_in_split_set(_ENSURE_SPLIT_SET, recipe_role_counts(rec_path), "val")
         cfg = OmegaConf.load(os.path.join(parent_run, "config.yaml"))
         with open_dict(cfg):
             cfg.train = False; cfg.evaluate = False; cfg.plot = False; cfg.save = False

@@ -22,11 +22,16 @@ from copy_test import DATA, FIGS, ARM_NAMES, COL, boot_ratio, boot_med_ratio, bo
 FACT = os.path.join(ROOT, "analysis", "catalog_daniel", "data", "factorised_2to4")
 DC = ["DlessIn", "DlessInNoDiag", "DlessInOrd", "DlessInOrd_notop"]
 V4 = ["v4_trial1262", "v4_pid", "v4_qn"]
-FAMILY = {"H H": r"hh", "t t~ H": r"h.*t.*tx|httx|htx", "Z + n g": r"^v4_(uux|ddx|udx|dux|epem)_(g+z|zg+)$",
-          "W + n g": r"^v4_(udx|dux|uux|ddx)_(g+w[pm]|w[pm]g+)$"}
+def _vng(b):   # the design's "Z/W + n g": one W or Z (|pdg| b) and only gluons besides it (repo-reviewer: no quarks)
+    return lambda f: sum(abs(q) == b for q in f) == 1 and f.count(21) == len(f) - 1
 
 
-SET_NAMES = {"H2": "one leg more", "H2p5": "2->5"}   # plain legend words for the held-out sets
+# the design's families, by the finals' PDG ids (mg5_pipeline_final.PROCESSES)
+FAMILY = {"H H": lambda f: f.count(25) >= 2, "t t~ H": lambda f: 6 in f and -6 in f and 25 in f,
+          "Z + n g": _vng(23), "W + n g": _vng(24)}
+
+
+SET_NAMES = {"H2": "one leg more", "H2p5": r"$2\to5$"}   # plain legend words for the held-out sets
 
 
 def verdict(sep, lo, hi):
@@ -90,8 +95,9 @@ def main():
                 import yaml
                 names = {e["name"] for e in yaml.safe_load(open(os.path.join(ROOT, "recipes", f"catalog_v4_heldout_{s}.yaml")))["processes"]}
                 sets[s] = sorted(names & set(near))
-            for fam, rx in FAMILY.items():
-                sets[fam] = sorted(p for p in near if re.search(rx, p))
+            import mg5_pipeline_final as mg
+            for fam, has in FAMILY.items():
+                sets[fam] = sorted(p for p in near if has([int(q) for q in mg.PROCESSES[p]["pdg_ids"][2:]]))
         for s, ps in sets.items():
             rk = [ranks(near[p], par.get(p)) for p in ps if p in near]
             rk = [x for x in rk if x and x[-1] is not None]
@@ -102,6 +108,8 @@ def main():
                 "share_parent_first": float(np.mean([x[-1] == 1 for x in rk])) if rk else None,
                 "median_rank_per_layer": [float(np.median([x[l] for x in rk])) for l in range(len(rk[0]))] if rk else None,
                 "median_C_med": float(np.median([v["C_med"] for v in vs])) if vs else None,
+                **{f"median_{k}": float(np.median([v[k] for v in vs])) if vs else None
+                   for k in ("slope", "med_shape_own", "med_shape_par", "split_med_lo", "par_own_med")},
                 "counts_med": {k: sum(v["verdict_med"] == k for v in vs) for k in ("YES", "partial", "NO", "not separable")},
                 "counts_var": {k: sum(v["verdict"] == k for v in vs) for k in ("YES", "partial", "NO", "not separable")},
                 "counts_med_net": {k: sum(v["verdict_med_net"] == k for v in vs) for k in ("YES", "partial", "NO", "not separable")},
@@ -151,7 +159,8 @@ def figures(res):
                 if m:
                     ax.plot(range(len(m)), m, ls, marker="o", ms=3, color=COL[a], label=f"{ARM_NAMES[a]}, {SET_NAMES.get(s, s)}")
         ax.set_yscale("log"); ax.set_xlabel("layer"); ax.set_ylabel("parent's median rank")
-        ps.legend(ax, "upper left")
+        ax.set_ylim(0.7, 3e4)   # room above the curves for the legend inside the axes
+        ps.legend(ax, "upper left", ncol=2)
     ps.save(fig, os.path.join(FIGS, "legs_parent_rank"))
 
 
