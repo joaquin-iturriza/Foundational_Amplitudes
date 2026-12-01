@@ -75626,7 +75626,8 @@ entries:
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
     '5': step 7 (the _smix W-plus-b relabel)
-    '8': repo-reviewer a04edf55db9341e70 re-check of 9716d7b6d, then the second relabel pass
+    '8': repo-reviewer a04edf55db9341e70 re-check of 2e3d4cf4b, then the second relabel pass; stale_alphas_runs CPU jobs ccin2p3
+      65457746 and jeanzay 1095854
   targets:
   - batch: smoke
     wall_h: 1.0
