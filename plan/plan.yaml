@@ -73879,6 +73879,8 @@ entries:
     '5': 'catalog_coverage''s owner: why the W-plus-b _smix val pools differ from the current standalone, and their relabel
       (routed through the main session 2026-12-01)'
     '6': FA-ccin2p3-5173010d
+    '7': FA-ccin2p3-eedf35c2 FA-ccin2p3-12f1dffe FA-ccin2p3-fefaea39 FA-ccin2p3-1da8556d FA-ccin2p3-74799524 FA-ccin2p3-1cd371bf
+      FA-ccin2p3-051f7522
   targets:
   - batch: smoke
     wall_h: 1.0
