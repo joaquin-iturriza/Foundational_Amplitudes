@@ -74837,12 +74837,10 @@ entries:
       - 'other processes'' pools differ too: widen the relabel to them and tell catalog_case that the defect is wider than
         W-plus-b'
   owner:
-    agent: a53998e4ff765f50c
-    state: closed
-    since: '2026-12-01T21:35:34+00:00'
-    state_at: '2026-12-01T23:02:53.562000+00:00'
-    context: 302305
-    context_at: '2026-12-01T23:32:16+00:00'
+    agent: a90df9bdef5e5dc3a
+    state: working
+    since: '2026-12-01T23:43:09+00:00'
+    state_at: '2026-12-01T23:43:09+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
