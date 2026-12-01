@@ -58,6 +58,14 @@ data:
  phase_space_on_pool: false   # momentum scale + target propagators from the whole train pool's momenta, amplitude stats from the train_subsample events (data-scaling grids)
  memmap: false               # recipe path: the arrays built once into memory-mapped files under $SCRATCH and gathered per batch (data_mmap.py); host RAM scales with the batch
  target_over_born: false      # the one-loop virtual over its exact Born, from each pool's <pool>.born.npy (plan virtual_over_born); in-memory path only
+ # the target is R of eq. 3 (antenna-factor, coupling-order and identical-particle division, s_hat-referenced, dimension only):
+ # preproc_settle arm A2's keys. Joaquin 2026-12-01: "R is decided to be the thing that we use, there is no question about it."
+ target_physics_factor: true
+ target_physics_orders: true
+ target_physics_antenna: true
+ target_physics_dim_ref: shat
+ target_physics_dim_only: true
+ target_physics_iden: true
  reshift_mass_scheme: false   # score a fine-tune parent on its own target: the shift tools/unshift_pools.py removed added back when the parent trained before the correction (per pool, from the parent's training time; refused when it overlaps); in-memory path only
  memmap_dir: null            # the cache root (default $SCRATCH/amp_mmap_cache)
  memmap_prebuild: false      # true: build the memmap cache of this config (a CPU job, scripts/job_mmap_prebuild.sh) and exit; a run never builds one
