@@ -55718,6 +55718,48 @@ entries:
       metrics or logs (asserted at delete), the ''pool'' input listing, the 1-day freshness, keeping everything when the queue
       is unreadable, dry run then delete at the dry run''s GiB per site, symlinks skipped, and tests/test_delete_debris.py
       at 53ef31855.'
+  - at: '2026-12-01T04:03:54+00:00'
+    question: 'D678 (Joaquin 2026-12-01 ''Then of course delete the model predictions, why woukd they be there??''; covers
+      stored per-event predictions in every FA runs/ dir on CC and lxplus, D149''s keep superseded): delete them on CC and
+      lxplus with a manifest per site. Class run_preds in tools/delete_debris.py @985631aea: roots $PROJECT_DIR/runs, runs_from_lxplus,
+      RESULTS_DIR, SWEEP_DIR. Files: <run>/preds_<split>.npz and sigma_<split>.npz (experiment.py save_predictions, eval_delta.py),
+      every .npy/.npz/.h5/.gz under a preds/ dir (base_experiment.py _save_preds_intermediate, kit preds), kit_benchmark/predictions.h5
+      and sigma_ln.npy (kit_predict.py). Per site: (1) dry run DEBRIS_CLASSES=run_preds DEBRIS_ARGS=--dry-run DEBRIS_MANIFEST=listed_run_preds.tsv;
+      (2) after reading it, the delete with --expect-gib run_preds=<dry run GiB>, DEBRIS_MANIFEST=deleted_run_preds.tsv. CC
+      slurm CPU job, lxplus condor CPU job. The GiB kept by open work, per entry, goes to Joaquin so he can decide whether
+      those go too. Same design also carries a repair of the passed amplitude_DSI sweep pruning (D679/D680): sweep_prune.py
+      @da485b9 counts gzipped weights (.pt.gz, the mlpi runs'' checkpoints, missed before) as model files; pass 3 lists into
+      zz_sweep_prune3 then deletes, and runs_usage reruns with .pt.gz as model (its first run left 236 of 409 GB in ''other'',
+      mostly .pt.gz).'
+    prior: 'D605/D606 deleted the SCRATCH zz_v4 prediction dirs (16.5 GiB). Dead end 2026-11-28 run_outs class (12283271e,
+      reverted 9dee7b148): refused because no committed tool remakes preds_<split>.npz and readers were missed (sigma_stage/models
+      stopped the run-dir climb; glob and f-string readers). Finding 2026-11-28: 29.84 of 29.9 GiB of CC run-dir per-event
+      outputs in families committed analyses name (D149 kept them). What differs now: D678 waives the remake and supersedes
+      D149 for these files; the open-work keep (any path component of the run dir, sigma_stage included, named by an open
+      entry''s open work) protects the readers of open entries (preproc_settle asymmetry.py on kit predictions.h5, data_saving,
+      ft_edge, catalog_v4, transfer readouts); readers of done entries lose their inputs by D678. Step 8 worker freed 32.2
+      GiB on CC (09a4712cd, 929ef1553, 8732236406), CC 38.4 GiB free.'
+    measure: 'Dry run: ''listed run_preds: N entries, X GiB'', KEPT lines with files and GiB per reason (live job, named by
+      open work of <entries>, within a day, queue unreadable), INPUT lines; delete: ''deleted run_preds'', df (CC) / eos quota
+      project line (lxplus) before and after.'
+    check: 'tests/test_delete_debris.py 9 passed @985631aea: run_preds deletes preds_val.npz, sigma_test.npz, preds/*.npy,
+      kit predictions.h5 and sigma_ln.npy, runs_from_lxplus preds_train.npz, a run named only in a held entry''s findings
+      (7); keeps a run a held entry''s next step names (''named by open work of held_one''; cc_disk''s own record keeps nothing),
+      model .pt, config, log, metrics json, kit_result.json, kit_strata_pool.npy, preds/pool_rows.npy (INPUT), a file written
+      today, a run a live job names (whole-name match), a file outside the roots; queue unreadable keeps all; dry run deletes
+      nothing. amplitude_dsi tests/test_sweep_prune.py 2 passed @da485b9 (.pt.gz deleted with .pt).'
+    fixed: Patterns as listed; models, configs, metrics, logs, plots never match (asserted at delete); 'pool' files INPUT,
+      never deleted; 1-day freshness; open-work keep from plan.yaml at run time (status not done/withdrawn; fields but findings,
+      history, evidence, dead_ends; cc_disk skipped); live-job keep; queue unreadable keeps all; 2x guard at the dry run's
+      GiB; symlinks skipped.
+    control: 'none: a deletion; df/quota change against the manifest total'
+    seeds: none
+    outcome: 'yes: dry run lists prediction files only, KEPT reasons read right; delete DEBRIS_DONE rc 0, free space up by
+      about the listed GiB; kept-by-open-work GiB per entry to Joaquin. no: a listed path not a prediction or an input: fix
+      the pattern before (2); queue unreadable on lxplus: keep and report.'
+    sources: D678 (Joaquin's words above; covers every runs/ dir on CC and lxplus, keep only files a running job reads); open-work
+      keep from D606's rule and the design review of 2026-12-01; D679/D680 for the .pt.gz repair; 2x guard and freshness as
+      D550/D605 tool practice
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
