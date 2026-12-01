@@ -200,8 +200,10 @@ def paper(med=False):
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xticks(x, [str(k) if k in (0, 1, 4, 16, 64) else "" for k in KCURVE])
         ax.set_xticks([], minor=True)
-        if not med:
-            ax.set_yticks(yt, [f"{v:g}" for v in yt]); ax.set_yticks([], minor=True)   # plain numbers, not 6x10^-1
+        if med:   # dashed floors do not autoscale: the axis reaches the lowest one
+            yt = {0: (0.35, 0.5, 0.7), 1: (0.08, 0.15, 0.3)}[int(ax is axs[1])]
+            ax.set_ylim(min(0.95 * min(R[a]["floor"] for a in axes), ax.get_ylim()[0]), ax.get_ylim()[1])
+        ax.set_yticks(yt, [f"{v:g}" for v in yt]); ax.set_yticks([], minor=True)   # plain numbers, not 6x10^-1
         ax.set_xlabel(r"$K$, events of the process")
         ax.set_ylabel(r"$\mathrm{med}_{\rm proc}\,\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$" if med
                       else r"median MSE$(\log|\mathcal{M}|^2)$")
