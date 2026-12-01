@@ -142,6 +142,33 @@ def copy_kin_tth_lnM(b="h"):
     save(fig, "copy_kin_tth_lnM" if b == "h" else "copy_kin_tt" + b + "_lnM")
 
 
+def copy_ratio_tth(b="h"):
+    """Per-event ln(|M|^2_net/|M|^2_X) on the copy_kin events: X = the true gg -> t tbar X, and u ubar -> t tbar X's exact |M|^2. The network's value is as stored, not rescaled."""
+    m, h, n = "DlessIn", f"dc_gg_ttx{b}", f"dc_uux_ttx{b}"
+    X = {"h": "H", "z": "Z"}[b]
+    z = np.load(os.path.join(A, "extrap_explain", "data", "copy_reads.npz"))
+    g = lambda kind, p, k: z[f"{m}|{kind}|{p}|{k}"]
+    off = lambda kind, p: (lambda f: f if f.size else 0)(g(kind, p, "logF"))
+    q = g("own", h, "q") - off("own", h)
+    r = {"true": q - (g("own", h, "t") - off("own", h)), "uu": q - (g(f"at_{h}", n, "t") - off(f"at_{h}", n))}
+    allr = np.concatenate(list(r.values()))
+    e = np.linspace(allr.min(), allr.max() + 1e-9, 41)
+    fig, ax = ps.figure()
+    for k, lab, c, ls in [("true", r"$X=gg\to t\bar t%s$, true" % X, FT, "-"), ("uu", r"$X=u\bar u\to t\bar t%s$" % X, ps.C.grey, "--")]:
+        ax.stairs(np.histogram(r[k], e)[0], e, color=c, ls=ls, label=lab)
+    ax.set_xlabel(r"$\ln(|\mathcal{M}|^2_{\rm net}/|\mathcal{M}|^2_X)$"); ax.set_ylabel("events")
+    ps.process_label(ax, r"$gg\to t\bar t%s$" % X)
+    ax.set_ylim(top=ax.get_ylim()[1] * 1.4)
+    ps.layout(fig); ps.legend(ax, "upper left", fontsize=9)
+    save(fig, "copy_ratio_tt" + b)
+    for k, v in r.items():
+        print(X, k, "median|d| %.4f" % np.median(abs(v)), "median|d-med| %.4f" % np.median(abs(v - np.median(v))), "n", len(v))
+
+
+def copy_ratio_ttz():
+    copy_ratio_tth("z")
+
+
 # ---- the one-loop d dbar and b bbar pools (analysis/transfer/ladder_data_check.py) --------------------------------
 def ladder_c0():
     """c0 per event (every role, as stored on 2026-11-28, the shift delta not included) against sqrt(s_hat), and the
