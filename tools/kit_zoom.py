@@ -4,6 +4,7 @@
 
     python tools/kit_zoom.py collect     (a CPU job on CC; call again once it has ended to read it)
     python tools/kit_zoom.py plot [--figs analysis/kit_benchmark/figs/zoom]
+    python tools/kit_zoom.py paper-med   -> figs/deck/kitvm_paper_{median,bulk}_med: the draft's KIT figures in median |ln ratio|
 
 Per event D = log10 pred - log10 truth (|M|^2; t t~ one loop: |V|). Two measures of a set of events: MSE(D) and the
 mean relative error <|10^D - 1|> = <|pred - true| / true>, unweighted (the largest amplitudes do not dominate it).
@@ -555,6 +556,60 @@ def stability():
     json.dump(rows, open(os.path.join(DATA, "kit_stability.json"), "w"), indent=0)
 
 
+LNMED = {"me2": r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
+         "virt": r"$\mathrm{med}\,|\log(|V|_{\rm pred}/|V|_{\rm true})|$"}
+
+
+def paper_med(figs):
+    """the draft's two KIT figures (kit_vs_mlp kitvm_paper_median, kitvm_paper_bulk; Sec. 7) in the median of
+    |ln(pred/true)| (D714): the same four panels (u u~ g collinear and soft, t t~ one loop high energy in TeV and
+    threshold, whole strata) and the bulk per process, from kit_zoom.json (bins of a fifth of a decade, where the
+    median figure's KIT bins are a quarter); the MLPs are our reruns, median over seeds 0-2 (the bulk figure's MSE took
+    Bakar's own evaluation, whose per-event predictions we do not have)"""
+    import plot_style as ps
+    from tools.kit_vs_mlp import LEG_PT, PROCESS
+    d = json.load(open(OUT))
+    out = []
+    fig, axs = ps.figure(ncols=2, nrows=2)
+    axs = list(np.ravel(axs))
+    for i, (p, fs) in enumerate((("ee_uug_me2", ("coll_y", "soft_x")), ("ee_tt_virt_finite", ("sudakov_sqrts", "threshold_beta")))):
+        rows = []
+        for f in fs:
+            b = d[p]["fams"][f]["all"]
+            sx = 1e-3 if f == "sudakov_sqrts" else 1.0
+            ys = {a: _seedmed(r, "lnmed") for a, r in b["arms"].items() if a in ORDER}
+            rows.append((sx * np.asarray(b["x"]), {"sty": _arms(p), "y": ys}, None))
+            for a, y in ys.items():
+                print(f"PAPER_MED {p} {f} {a}: " + " ".join(f"{x:.3g}:{v:.3g}" for x, v in zip(sx * np.asarray(b["x"]), y)))
+        labs = iter(fs)
+        from tools.kit_figures import XLAB
+        _panels(ps, axs[2 * i:2 * i + 2], rows, lambda ax: (lambda f: r"$\sqrt{s}$ [TeV]" if f == "sudakov_sqrts" else XLAB[f])(next(labs)),
+                LNMED["virt" if p.startswith("ee_tt") else "me2"], PROCESS[p])
+    axs[2].set_xticks([2, 5, 10, 20, 50], ["2", "5", "10", "20", "50"])
+    for i in (1, 3):   # one legend per process row, as the draft's
+        hl = {}
+        for a in axs[i - 1:i + 1]:
+            for h, l in zip(*a.get_legend_handles_labels()):
+                hl.setdefault(l, h)
+        ps.legend(axs[i], "lower left", handles=list(hl.values()), labels=list(hl), fontsize=LEG_PT)
+    out.append(ps.save(fig, os.path.join(figs, "kitvm_paper_median_med")))
+    fig, ax = ps.figure()
+    seen = {}
+    for j, a in enumerate(ORDER):
+        pts = [(i - 0.3 + 0.15 * j, float(_seedmed(d[p]["bulk"][a], "lnmed"))) for i, p in enumerate(PROCS) if a in d[p]["bulk"]]
+        if not pts:
+            continue
+        name, c, mk, _ = _arms("ee_tt_virt_finite" if a == "MLP thr" else "ee_uug_me2")[a]
+        ax.plot(*zip(*pts), mk, ls="", color=c, label=name)
+        print(f"PAPER_BULK_MED {a}: " + " ".join(f"{v:.3g}" for _, v in pts))
+    ax.set_xticks(range(3), [r"$u\bar ug$", r"$u\bar ugg$", r"$t\bar t$, one loop"]); ax.set_xlim(-0.6, 2.6)
+    ax.set_yscale("log"); ax.set_ylabel(LNMED["me2"])
+    ps.legend(ax, "upper left", fontsize=LEG_PT); ps.make_room(ax)
+    out.append(ps.save(fig, os.path.join(figs, "kitvm_paper_bulk_med")))
+    for w in out:
+        print("FIGURE", w)
+
+
 def main():   # dup-ok: argparse collect/plot boilerplate, every kit tool has it
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -567,11 +622,14 @@ def main():   # dup-ok: argparse collect/plot boilerplate, every kit tool has it
     sub.add_parser("stability")
     sub.add_parser("summary")
     sub.add_parser("spread")
+    pm = sub.add_parser("paper-med"); pm.add_argument("--figs", default=os.path.join(ROOT, "analysis/kit_benchmark/figs/deck"))
     p = sub.add_parser("plot"); p.add_argument("--figs", default=os.path.join(ROOT, "analysis/kit_benchmark/figs/zoom"))
     a = ap.parse_args()
     if a.cmd == "collect":
         assert not a.runs or a.out != OUT, "collect --runs needs its own --out (kit_zoom.json is RUNS' read)"
         return collect(json.load(open(a.runs)) if a.runs else None, a.out, site=a.site, bulk_first=a.bulk_first)
+    if a.cmd == "paper-med":
+        return paper_med(a.figs)
     {"stability": stability, "summary": summary, "spread": spread}.get(a.cmd, lambda: plot(a.figs))()
 
 
