@@ -72957,6 +72957,19 @@ entries:
       catalog_v4 sets). Smoke legs_v4smoke FA-ccin2p3-2522db28 at d5f67e06ff (probes v4_ddx_bbxgg +g, v4_dg_uwmzz +Z, v4_bbx_aagg
       b beams; 200 events; limit 1.5 h, target 0.4 h); CC 41 GB free. On its end: SMOKE_TIME, fetch, legs_test on it, then
       K, plan target and the batch (6 pools + 36 read jobs + collect).'
+  - at: '2026-12-01T05:48:24+00:00'
+    text: '2026-12-01: step 5 smoke FA-ccin2p3-2522db28 passed (log read, E11385 acked): 3 probes (v4_ddx_bbxgg +g, v4_dg_uwmzz
+      +Z, v4_bbx_aagg b beams) mapped, labeller self-check 0.0, no refusal; SMOKE_TIME 3 pools 41 s, six 200-event own reads
+      187 s, three atmap 153 s; legs_test on it: overlap 200/200, all separable, C_med 0.08-0.12 (NO) at 200 events, v4_trial1262
+      (smoke only, not a result). Batch legs_v4 at a56ea4b7a (chunks grouped by parent, so no two jobs build one parent''s
+      standalone at once: datagen.ensure_backend has no lock; the first 6 pools jobs at 983d603a6 were cancelled for that):
+      pools FA-ccin2p3-8a70a5cb de8d2ca5 8ea79c15 c8feb306 afb8c99c e4ef99b0 COMPLETED, 132 probes, 7 refused ''labeller does
+      not reproduce the parent''s own labels'' (all parents with a W and b or d beams; self-check 0.003-29): v4_dbx_bxgguwm,
+      v4_bbx_ddxgwpwm, v4_udx_abbxwp, v4_udx_bbxgwp, v4_bbx_ghhwpwm, v4_bbx_gghwpwm, v4_bbx_ggwpwm, listed apart, never cut;
+      the cause (likely the parent pool''s widths against the rebuilt standalone) is to be read after the batch. 36 read jobs
+      (3 arms x 6 chunks x own/atmap; 6 atmap resubmitted without afterok once their pools had ended, sbatch refused the dependency
+      on a purged job) and collect FA-ccin2p3-2cb5d8dc afterok all 36. Target 1.5 h (own job 44 reads x ~80 s at 2000 events
+      from the smoke, qn 1.5x), limit 3 h; disk ~10 GB of ~47 free.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
