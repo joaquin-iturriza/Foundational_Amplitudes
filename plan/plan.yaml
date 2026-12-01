@@ -58903,11 +58903,6 @@ entries:
       fail (separation 2.4-1152) with end gaps 0.0-0.5: fix the separation to skip the first interval (or the first interval
       of a fine-tune), test on these 20 and the Z+ng fine-tunes, re-read every flag; any axis verdict that changes goes to
       Joaquin as a question with its figure (the old reads stand until then)'
-    17: 'D669-style statistics check (Joaquin 2026-11-30, ''do the mean and the standard deviation ... become more predictable''):
-      per target (no preprocessing, eikonal and couplings removed, mass dimension removed, R as in eq. 3, Maitre) on catalog_v4
-      pools, the per-process mean and std: their spread across processes, and their prediction by a small network from process
-      features (stats_net.py''s, D81) plus the pool''s MadGraph run-card parameters (sqrt(s) window, cuts, sampling), cross-fitted
-      by relabelling class; then whether one global standardization leaves each process''s mean within its own std. CPU only.'
     18: 'D672 (b) (Joaquin 2026-11-30, Suprio''s text backups/suprio_target/zng_protocol_2026-12-01.txt; part (a) done: L-GATr
       slim at upstream lgatr''s current layout, model.net.layout 2.0, merged f9329fc80): LLoCa against L-GATr slim per n=1..4,
       HETEROSC and MSE separate runs, Suprio''s data/target/batch 1024/2e5 steps, MuonAdamW + WSD, one 8-trial single-fidelity
@@ -59249,12 +59244,6 @@ entries:
       if:
       - 'flags flip to pass: verdicts re-read, changes to Joaquin as a question'
       - 'they still fail after the fix: the fine-tunes are listed apart as now'
-    17:
-      feeds: which target we adopt (D624) and whether per-process or global standardization becomes workable after R
-      if:
-      - 'R''s per-process mean and std are predicted within a fraction of the within-process std: per-process standardization
-        with predicted statistics (or one global) becomes a candidate arm'
-      - 'not predictable: the level stays the network''s job, as now'
     18:
       feeds: 'D672: which architecture (LLoCa or L-GATr slim) on Suprio''s Z+ng setup adapted to ours'
       if:
@@ -67332,8 +67321,6 @@ entries:
       fine-tunes, then read.py''s curve flags re-read from it. CPU, a CC job.'
     '11': the local sweep driver pre_zng3hpo_A7 (tools/detach.py label pre_zng3hpo_A7, its DONE event when all 8 trials end;
       sweeps_local/pre_zng3hpo_A7)
-    '17': 40 CPU jobs of target_stats.py collect on CC (detach tstat_submit, resubmitted 2026-12-01 01:16); read by the same
-      site run --job calls
     '18': detach zngarch_prod5 (drive.py searches preproc_zngarch_lloca_z4g and preproc_zngarch_slim_z4g, then zngarch_launch.py
       production; finish about 2026-12-03T07:00); first wave FA-ccin2p3-24056f0a FA-ccin2p3-2b070676 FA-ccin2p3-4e8edfb8 FA-ccin2p3-44a4dfe7
       FA-ccin2p3-8c11b4bd FA-ccin2p3-f5c05a6a
