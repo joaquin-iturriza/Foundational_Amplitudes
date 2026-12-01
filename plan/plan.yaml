@@ -68296,18 +68296,14 @@ entries:
   decisions:
   - D628
   next:
-    1: 'Smoke S2/S3 read (D395): S2 eval_delta FA-ccin2p3-6db0308a (R and V/B runs: preds_test raw truth = pool V, rel 1e-6),
-      S3 fine-tune from the TL3 smoke checkpoint FA-ccin2p3-aff76dbe (offshell masks N=P, sigma stage, plots) and its eval_delta
-      FA-ccin2p3-e13dfd0f; then delete sweep/sweep_config_ltumk_ftTL_gg_ttbar_nlo_d4.yaml and runs/ltu_pre_TL3/trial_0099
-      (debris)'
-    2: 'Pretrainings T seed 42, T seed 43, TL1, TL2, TL3 (64000 steps, batch 16384, lr 1.33e-3, muon_wd 0.0217, eta_min 3e-9;
-      FA-ccin2p3-dafc8021, 7e818634, d4e5fff9, 9f31bedc, 472dd009; wall target 8.5 h at the smoke''s 0.414 s/step): when they
-      end, read each per-process val curve, generate ltumk_ftT (from T-42) and ltumk_ftTL (TL1 for u u~ -> d d~, TL2 for Z
-      Z, TL3 for g g -> t t~) configs with gen_transfer_pilot.py --canonical --bw-off --batch-search --parent-offshell auto,
-      drive them (8 trials 3,3,2, CC), then seed reruns 43/44 and ftT best HPs from T-43 at seeds 42-44'
-    3: 'Scratch arms (30 searches ltumk_scr/scrvb x 3 targets x k=4..8, drive.py detached ltumk_scr_drive, wall target 8 h
-      at 8 GPUs): when they end, prune non-best models (scripts/prune_site.sh ccin2p3), rerun each best at seeds 43 and 44
-      (job_rerun_trial.sh), job_eval_delta.sh on the bests'
+    1: 'Slim smoke (D395, new launch path after D721): sweep/trial_job.sh on ltu_pre_slim_TL3 50 steps (hp-idx 99, the design''s
+      pretraining HPs; timed: trainer avg s/step at batch 16384) and, chained after it, a detached fine-tune trial on sweep_config_ltumk_slim_ftTL_gg_ttbar_nlo_d4.yaml
+      from its checkpoint, then eval_delta on that; pass: exit 0 through sigma stage and plots, off-shell masks N=P, the fine-tune
+      log loading the parent''s weights and tokenizer; then delete the smoke config and both trial_0099 dirs'
+    2: 'Slim pretrainings T s42, T s43, TL1, TL2, TL3 (ltu_pre_slim_*), 64000 steps at the design''s HPs: when they end, read
+      per-process val curves, generate ltumk_slim_ftT / ltumk_slim_ftTL configs, drive them, seed reruns and the T-43 control'
+    3: 'Slim scratch arms: 30 searches ltumk_slim_scr/scrvb (drive.py, CC); when they end prune non-best models, rerun bests
+      at seeds 43/44, eval_delta on the bests'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -70029,10 +70025,6 @@ entries:
       relmeasure, cbs_scan, 16384, sign_head, HETEROSC.'
   step_waits:
     '5': FA-ccin2p3-1487d4b6 FA-ccin2p3-6788aea7 FA-ccin2p3-ff856d16
-    '1': FA-ccin2p3-96eac081 (S3b eval_delta, chained after the fine-tune trial smoke FA-ccin2p3-c28bf040); CC CPU job ccj_01bceab61ee7
-      (truth check of S2/S3 preds)
-    '2': FA-ccin2p3-dafc8021 FA-ccin2p3-7e818634 FA-ccin2p3-d4e5fff9 FA-ccin2p3-9f31bedc FA-ccin2p3-472dd009
-    '3': detach ltumk_scr_drive2 (drive.py restarted after the gate fix b42abeb3e)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -70298,19 +70290,20 @@ entries:
     written: '2026-12-01T18:35:14+00:00'
   step_why:
     1:
-      feeds: whether the fine-tune launch path and the V/B read run end to end before the fine-tunes go
+      feeds: whether the slim launch path runs end to end and what the pretrainings cost at the slim rate
       if:
-      - 'PASS: fine-tunes go after their parents'
-      - 'FAIL: fix the stage, rerun the smoke'
+      - 'PASS and total (slim price + ~8 GPU-h spent on the cancelled LLoCa runs) <= ~141 GPU-h: resubmit the 5 slim pretrainings
+        and the 30 slim scratch searches'
+      - 'above ~141: ask Joaquin with the measured rate and both totals before submitting; FAIL: fix the stage, re-smoke'
     2:
-      feeds: 'whether loop information transfers: arm 4 (from T+L) against arm 3 (from T), and both against the V/B baseline'
+      feeds: 'whether loop information transfers: from T+L against from T, both against the V/B baseline'
       if:
-      - 'curves fall steadily, no blow-up: fine-tunes go'
-      - 'a parent blows up: listed apart with where, rerun designed'
+      - 'curves fall steadily: fine-tunes go'
+      - 'a parent blows up: listed apart, rerun designed'
     3:
-      feeds: the reference (scratch on R) and the baseline to beat (scratch V/B x exact Born) per target and D
+      feeds: the reference (scratch on R) and the V/B baseline per target and D
       if:
-      - 'a best at its lr window edge (10% in log): re-search beyond it before reading'
+      - 'a best at its lr window edge: re-search beyond it'
       - 'bests inside: seed reruns go'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
