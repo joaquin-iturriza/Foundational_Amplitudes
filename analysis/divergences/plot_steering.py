@@ -58,10 +58,14 @@ REG_UUG = [("peak", r"$<3$"), ("peak_ir", r"$<3$, IR"), ("shoulder", r"$3\!-\!15
 def uug_multiscale(i, ylabel, name):
     fig, (axL, axR) = ps.figure(ncols=2)
     xr = np.arange(len(REG_UUG))
+    short = [r"uniform", r"$\sigma^\gamma$, $\gamma=1$", r"$\sigma^\gamma$, $\gamma=3$"]   # med: short arm names
     for j, (lab, t, c, m) in enumerate(UUG):
+        lab = short[j] if i == 3 else lab
         axL.plot(X, dec(t, i=i), m + "-", color=c, label=lab)
         axR.plot(xr + (j - 1) * 0.15, [F[t]["reg"][k][i] for k, _ in REG_UUG], m, color=c, label=lab)
     axL.set_yscale("log"); decade_axes(axL, ylabel)
+    if i == 3:   # the decade below -6 holds no test event: no tick for it
+        axL.set_xticks(X[1:]); axL.set_xticklabels(LBL[1:]); axL.set_xlim(X[1] - 0.4, X[-1] + 0.4)
     axL.set_xlabel(r"$\log_{10} y_{\min}$,  $y_{\min}=\min_{i<j} s_{ij}/\hat s$")
     ps.legend(axR, "lower left")
     ps.process_label(axL, r"$e^+e^-\to u\bar u g$")
