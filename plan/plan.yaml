@@ -72103,8 +72103,6 @@ entries:
     4: 'HP sensitivity figure (Joaquin 2026-12-01: how much each HP mattered to the loss): analysis/hp_defaults/sensitivity.py,
       per search and swept HP over full-budget trials, the tercile spread of val_loss_no_reg (lr trend removed for the other
       HPs) and the near-optimal band share of the window, against the seed spread 1.244'
-    5: 'median |ln ratio| of the optimizer and schedule pairs (repo-reviewer): read the CC CPU job of analysis/hp_defaults/score_pairs.py,
-      redraw optimizer_scheduler'
   done_when: null
   notes_ref: null
   match: '*'
@@ -72599,11 +72597,6 @@ entries:
       - 'only lr (and the fine-tune lr scale) moves the loss beyond the seed spread: fix every other HP at its median, search
         lr only'
       - 'another HP moves it beyond the seed spread in most searches: keep that HP searched or set by its trend'
-    5:
-      feeds: the optimizer and scheduler defaults (Muon, WSD)
-      if:
-      - 'same winner as on MSE: defaults stand'
-      - 'winner flips or ties on |ln ratio|: report it as the deciding measure (D613/D614) and revise the proposed default'
   step_waits:
     '2': 'detach jz_sync50_scan: site sync to Jean Zay in 50-commit bundles, then the JZ scan CPU job'
   handoff:
