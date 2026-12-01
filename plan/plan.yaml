@@ -37821,6 +37821,14 @@ entries:
       pre-existing line-20 errors. PDF scratchpad draft_target_M.pdf, diff draft_target_M.diff. 5(c) per D642: no draft figure
       redrawn; the 12 MSE figures of Secs. 3-6 listed in the previous finding, redrawn as separate files by their result''s
       owners.'
+  - at: '2026-12-01T21:05:22+00:00'
+    text: '2026-12-01 after hand-off: worker afa3b7435068f7b50 applied the cold-read/reviewer fixes to kshot (paper_kshot_level_med,
+      y = med_proc med|log r - <log r>_K|, floor as formula, headline dropped, axes defined), rung_focus_relm (ladder steps
+      defined in caption, y label med|log|; shared cells.YLAB changed for every relm figure: tell transfer_relmeasure), kitvm_paper_median_med
+      (caption: per-bin error, fifth-decade bins), kitvm_paper_bulk_med (y med|log(X_pred/X_true)|, marker inside, plain log-invariant
+      MLP has no t tbar predictions); commits 11ede72e6 + next; captions in its message to the owner (transcript agent-afa3b7435068f7b50.jsonl).
+      All ten _med figures now fixed; next: fresh cold read of each changed figure, re-check by reviewer a3c89658c610c918d,
+      then the batch to the main session.'
   designs:
   - at: '2026-11-13T03:11:20+00:00'
     question: 'How good is a given MSE of log|M|^2 in the draft''s data-saving figure (Sec. 2, analysis/data_saving/figs/old_setup_examples,
