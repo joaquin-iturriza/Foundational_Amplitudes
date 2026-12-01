@@ -75004,8 +75004,8 @@ entries:
       design per the hand-off'
     '5': step 7 (the _smix W-plus-b relabel)
     '7': FA-ccin2p3-1c837df3
-    '8': FA-ccin2p3-7ccadf8d FA-ccin2p3-cfb6b67b FA-ccin2p3-1ba94545 FA-ccin2p3-1cd77eab FA-ccin2p3-9f580ede FA-ccin2p3-4e14962e
-      FA-ccin2p3-71b58796 FA-ccin2p3-88ef3845
+    '8': FA-ccin2p3-8ed66018 FA-ccin2p3-c8fbae8f FA-ccin2p3-746f9f52 FA-ccin2p3-80662e76 FA-ccin2p3-045b5201 FA-ccin2p3-f458963d
+      FA-ccin2p3-160445ba FA-ccin2p3-81687964
   targets:
   - batch: smoke
     wall_h: 1.0
