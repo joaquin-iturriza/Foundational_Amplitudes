@@ -69562,10 +69562,6 @@ entries:
       scripts/job_kit_pretrain.sh resume path ported to the catalog launch) since drive.py does not resume, in-memory for
       catalog_v4 (fit shown: 110M events at 128G) and Daniel''s fit read from the smoke''s peak RSS, the spike read and the
       two prior results (finding 2026-12-01) added; then re-review'
-    5: 'Step-time profile at batch 4096 against 16384 on the catalog_v4 base (scripts/job_step_profile.sh extended: v4_het_default25
-      base, memmap and in-memory, LLOCA_PROFILE_STEP=1, 500 steps each, one V100 job, <1 GPU-h): where the ~0.6 s batch-independent
-      step cost goes (data, gather, per-process sampling or loss, diagram encoder over ~1150 processes per batch, Muon orthogonalisation),
-      then fix it in the code or config every later run picks up and re-price the 4096 runs'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -70957,13 +70953,7 @@ entries:
       if:
       - 'PASS and go: configs, smokes, submit at site pick''s width'
       - 'FIX: revise once, else dead end'
-    5:
-      feeds: the cost and wall time of the batch-4096 comparison (Joaquin's go)
-      if:
-      - 'a fixable per-step cost found: fix it, re-measure, re-price step 4'
-      - 'the cost is compute that does not shrink: state it, the 2.8x stands in the ask'
   step_waits:
-    '5': FA-ccin2p3-3f940f83
     '4': step 5 profile job; Joaquin's go on the GPU ask
   handoff:
     state: '2026-12-01 ~18:00 UTC. Step 2 (the comparison) redesigned three times today: v1/v2 on the sweep template FIXed
