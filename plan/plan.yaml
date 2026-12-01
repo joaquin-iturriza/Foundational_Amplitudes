@@ -70556,7 +70556,8 @@ entries:
   step_waits:
     '5': FA-ccin2p3-1487d4b6 FA-ccin2p3-6788aea7 FA-ccin2p3-ff856d16
     '1': FA-ccin2p3-92d5e572 FA-ccin2p3-4fdbf66e FA-ccin2p3-315c400a FA-ccin2p3-13e3a620 FA-ccin2p3-114f3837 FA-ccin2p3-a05baf94
-    '2': 'step 1: the slim smoke and its re-price against ~141 GPU-h'
+    '2': FA-ccin2p3-92d5e572 FA-ccin2p3-4fdbf66e FA-ccin2p3-315c400a FA-ccin2p3-13e3a620 FA-ccin2p3-114f3837 FA-ccin2p3-a05baf94
+      (the slim rates f_pre, f_cell and dir sizes that price and size the pretrainings)
     '3': 'step 1: the slim smoke and its re-price against ~141 GPU-h'
   targets:
   - batch: ltuudd_vob_born
