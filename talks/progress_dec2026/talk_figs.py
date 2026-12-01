@@ -98,16 +98,17 @@ def copy_kin_tth(b="h"):
     dn = (g(f"at_{h}", n, "t") - (fN if fN.size else 0)) - (g("own", h, "t") - (fH if fH.size else 0))
     wn = np.exp(dn - dn.max()); wn *= len(wn) / wn.sum()      # ... and by the closest trained process's truth
     fig, ax = ps.figure()
-    dw = np.diff(e)   # the test events are MadEvent's unweighted pp events (recipes/catalog_daniel_heldout_norelabel.yaml:3, docs/results.tex:561): a count per GeV is dsigma/dx up to normalisation
-    rr = ps.true_pred_hist(ax, [{"label": "predicted, trained with\n" r"$u\bar u\to t\bar t%s$, not $gg\to t\bar t%s$" % (X, X), "edges": e,
-                                 "pred": np.histogram(x, e, weights=w)[0] / dw, "truth": np.histogram(x, e)[0] / dw,
+    rr = ps.true_pred_hist(ax, [{"label": r"network trained without $gg\to t\bar t%s$" % X, "edges": e,
+                                 "pred": np.histogram(x, e, weights=w)[0], "truth": np.histogram(x, e)[0],
                                  "style": {"color": FT}}], xlabel=r"$\sqrt{\hat s}-\sum m_f$ [GeV]",
-                            ratio_label=r"$\mathrm{d}\sigma_{\rm pred}/\mathrm{d}\sigma_{\rm true}$")
-    ax.set_ylabel(r"$\mathrm{d}\sigma/\mathrm{d}(\sqrt{\hat s}-\sum m_f)$ [arb. units]")
+                            ratio_label=r"$N_{\rm net}/N_{\rm true}$")
+    ax.set_ylabel("events")
+    for p in ax.patches:
+        if p.get_label() == "truth": p.set_label(r"$gg\to t\bar t%s$, true" % X)
     if rr.get_ylim()[1] > 3:   # 0 and 1 crowd on a tall ratio range
         rr.set_yticks([1, 3]); rr.set_ylim(top=max(rr.get_ylim()[1], 3.5))
-    hn = np.histogram(x, e, weights=wn)[0] / dw
-    ax.stairs(hn, e, color=ps.C.grey, ls="--", label=r"true $|\mathcal{M}|^2$ of $u\bar u\to t\bar t%s$" "\nat the same momenta" % X)
+    hn = np.histogram(x, e, weights=wn)[0]
+    ax.stairs(hn, e, color=ps.C.grey, ls="--", label=r"$u\bar u\to t\bar t%s$'s $|\mathcal{M}|^2$" % X)
     ax.set_ylim(bottom=hn[hn > 0].min() / 2)   # every filled bin of the second truth on the frame
     ax.set_xscale("log"); rr.set_xscale("log")
     ps.process_label(ax, r"$gg\to t\bar t%s$" % X)
@@ -155,8 +156,8 @@ def dan_v4(which):
         ax.plot([s["median_v4"]], [i], "s", color=ps.C.orange)
     rows(ax, list(names.values()), 2.0)
     ax.set_xscale("log"); ax.set_xlabel(YLAB)
-    ax.plot([], [], "o", color=ps.C.blue, label="pretrained on Daniel's\ncatalogue, 5 epochs")
-    ax.plot([], [], "s", color=ps.C.orange, label="pretrained on our\ncatalogue, 10 epochs")
+    ax.plot([], [], "o", color=ps.C.blue, label="pretrained on Daniel's catalogue")
+    ax.plot([], [], "s", color=ps.C.orange, label="pretrained on ours")
     legend(fig, ax, "lower right")
     save(fig, f"dan_v4_{which}")
 
