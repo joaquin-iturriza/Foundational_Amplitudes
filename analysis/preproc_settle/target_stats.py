@@ -193,7 +193,7 @@ def fig():
                         "spread_q90": float(np.quantile(spr, 0.9))}
     x = np.arange(len(TARGETS))
     for i, (key, yl) in enumerate((("level_median", r"median level error $(\hat\mu_p-\mu_p)^2/\sigma_p^2$"),
-                                   ("spread", r"spread ratio $\hat\sigma_p/\sigma_p$, median and 10-90%"))):
+                                   ("spread", r"$\hat\sigma_p\,/\,\sigma_p$, median and 10-90%"))):
         for d, (m, lab, c, mk) in enumerate((("shared", "one shared", ps.C.grey, "s"),
                                              ("affine_N", r"linear in $N$", ps.C.purple, "D"),
                                              ("phys_gbr", "ridge + trees", ps.C.vermillion, "o"),
