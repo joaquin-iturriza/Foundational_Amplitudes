@@ -70547,6 +70547,16 @@ entries:
       approved, ~122 (D702) + ~19 (D707); rates 0.45 and 1.02 s/step <- measured step times (SEC_PER_STEP of the ladder, and
       par:cbs_scan); smoke <- D395; HETEROSC <- D52/D71, final model after the sigma fit D276; 5 GB disk margin <- the submit
       gate''s measured-free-disk refusal (D19 disk rule)'
+    passed_at: '2026-12-01T21:31:42+00:00'
+    reviewer: 'Re-check of the 21:30 revision after my FIX. Network switch only (D721, same HPs); controls, seeds, bands,
+      outcome and sources as in the passed 18:16 design (relmeasure fine-tune over scratch 2.6, bands 1.04-2.38; own 3-seed
+      spread; parent-seed factor from T-43). Cell time now from its own setup: f_cell = max over batch 5000 and 78 of slim/LLoCa
+      trainer s/step on the d8 pair (same config, same steps, one GPU type), f_pre from S1 against LLoCa''s 0.414 at batch
+      16384; generator gets STEP_FACTOR and CELL_STEP_FACTOR, configs regenerated before submission. Disk: CC 16 GB free (df
+      read at review), 11 GB usable; LLoCa-size peak 13.7 GB stated as not fitting; go whole only if 300 s_cell + 5 s_pre
+      fits at submission, else debris then two halves by target with pruning between (same searches and trials). Slim head
+      count corrected. Go bar ~141 GPU-h (D702+D707) incl. ~8 spent, Joaquin asked above it. Searched: slim, lgatr_slim (results.tex
+      tab:arch: slim ~1.5x FLOPs, 3.3-3.7x worse at equal compute; D721), decisions D720-D722.'
   step_waits:
     '5': FA-ccin2p3-1487d4b6 FA-ccin2p3-6788aea7 FA-ccin2p3-ff856d16
     '1': 'repo-reviewer pass (a5d9e1e762a679a50): its findings 2-4 in other agents'' work (config/default.yaml optimizer guard,
