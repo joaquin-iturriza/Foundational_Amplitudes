@@ -75621,6 +75621,12 @@ entries:
     units: null
     start: '2026-12-01T20:52:08+00:00'
     at: '2026-12-01T20:52:08+00:00'
+  - batch: relabel_v4_apply
+    wall_h: 0.7
+    jobs: 16
+    units: null
+    start: '2026-12-01T21:44:24+00:00'
+    at: '2026-12-01T21:44:24+00:00'
   handoff:
     state: 'Step 7 done (findings 2026-12-01). The old catalog_v4 _smix pools were labelled at top width 0: MadGraph read
       the indented '' DECAY 6'' line that the code before 7b00eb210 wrote as width 0, not as the compiled 1.4915 that 7b00eb210
