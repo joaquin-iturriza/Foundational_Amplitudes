@@ -59238,7 +59238,7 @@ entries:
       - 'design FIX again: record a dead end with plan dead-end --next'
   owner:
     agent: ad1cdf63d7c635683
-    state: working
+    state: closed
     since: '2026-11-30T23:53:45+00:00'
     state_at: '2026-12-01T00:49:18.912000+00:00'
     context: 277432
@@ -67287,25 +67287,34 @@ entries:
       preproc_zngarch_{lloca,slim}_z4g (8 trials each, CC and lxplus); at its end zngarch_launch.py submits each model's 7
       production runs and the scoring of its best trial. Then the read.
   handoff:
-    state: '2026-12-01 ~02:30. Step 10 done and dropped (789d5531a, e2094dd2a): A2 (R as in eq. 3) catalogue follow-ups read
-      and wired into read.py, effect_figs.py, colourless_read.py, verdict_figs.py; read.json re-read (only A2 rows added,
-      no other verdict changed); verdict/effect/colourless figures redrawn, captions scratchpad capa2_*.txt (check_caption
-      OK). Step 15 dropped (effect figure set complete with A2). Step 18 (a) done: L-GATr slim layout 2.0 = upstream lgatr
-      main''s slim net, merged f9329fc80 (repo review PASS), reproduction paths pinned to 1.4.4 (314788a94, 23fc5226e). Step
-      18 (b): design recorded, design reviewer FIX (5 points, on the step text); revision not started; first needs tools/zng_uq.py
-      convert with Suprio''s new split.'
-    decisions: 'Joaquin''s: D672 (latest slim, Muon, search or existing close HPs), D663 names, D645 one seed, D633 8 trials.
-      Mine (re-justify): latest = upstream main''s slim (2.0.0 layers), not the unmerged lightcone/fp16 PR 22 nor the separate
-      pseudoscalar net of slim-pseudo; code default layout 1.4.4 so saved configs rebuild as run, config/model default 2.0;
-      D672(b) keeps Suprio''s batch 1024 and 2e5 steps (16384 at 2e5 = 3300 epochs; matching epochs at 16384 = the tp_zng_hpo
-      setting that lost to his protocol); one search per model on Z+4g with HPs carried to n=1..3 and MSE; outcome per (n,
-      loss) cell at bar 1.51, YES if LLoCa better somewhere and worse nowhere.'
-    ruled_out: 'tp_zng_hpo HPs as close HPs for batch 1024 x 2e5 steps (D498 arm (a): unstable at that lr)'
-    running: none of mine (step 11 pre_zng3hpo_A7 search and step 17 tstat_collect detach from earlier owners)
-    files: models/lgatr_slim_mup.py, config/model/lgatr_slim.yaml, base_experiment.py (_check_slim_layout), tests/test_slim_heterosc.py,
-      tests/test_mup_coord_check_gatr.py, analysis/preproc_settle/{read.py,effect_figs.py,verdict_figs.py,colourless_read.py},
-      data/{read.json,score_ft_h5_a2.json,kit_curves_raw_catft_a2*.json,score_ft_cat_parents.json}, backups/suprio_target/zng_protocol_2026-12-01.txt
-    written: '2026-11-30T23:49:57+00:00'
+    state: '2026-12-01 ~02:10 UTC. Step 18 (D672 b, LLoCa against L-GATr slim 2.0 on Suprio''s Z+ng protocol, D674 go ~260
+      GPU-h): design PASSED (reviewer a4acfef9c0ec9d085). D395 smokes: LLoCa FA-ccin2p3-602bfba3 0.1205 s/step, slim FA-ccin2p3-1a79f56c
+      0.2298 s/step (V100); cost ~270 GPU-h. Detach chain zngarch_prod4 (one local driver, CC + lxplus) runs both 8-trial
+      searches preproc_zngarch_{lloca,slim}_z4g, then analysis/preproc_settle/zngarch_launch.py lloca and then slim; each
+      launcher submits the scoring of its model''s best trial (the n=4 heteroscedastic cell) and 7 production runs (n=1..3
+      heteroscedastic, n=1..4 MSE), recorded with plan run. Finish ~2026-12-03 07:00 UTC. Production-path smoke FA-ccin2p3-b500bbdc
+      (job_kit.sh, uq2, slim, MSE, 50 steps, kit_predict scoring) is running; read its log when it ends. TODO before reading
+      the results: a benchmark.py collect mode for the uq2_ files (it reads only uq_ files now), then figures and a verdict
+      per (n, loss). Step 17: all 40 CC CPU parts of target_stats.py collect are queued (detaches tstat_submit and tstat_submit2);
+      read them by re-running the same ''site run --job --timeout 2400 --item preproc_settle ccin2p3 FA -- python analysis/preproc_settle/target_stats.py
+      collect --part i/40'' calls. Step 13: left to do is the like-for-like curve re-read of the Z+ng and slim n=4 fine-tunes,
+      then read.py''s flags (CC CPU job). Step 16 is held by a plan ask; don''t take it. RISK: CC /sps/lpnhe has 8.9 GB free
+      against the 5 GB gate margin; a disk refusal makes the launcher fail loudly (an event).'
+    decisions: 'Joaquin''s: D672 (latest slim, Muon, search or close existing HPs), D674 (go, ~260 GPU-h), D645 (one seed),
+      D633 (8 trials). Mine (re-justify each): (1) lr window [8.3e-4, 7.5e-3] centred on the D507 Muon bests carried to 2e5
+      (lr_centre_zng.py), not on the AdamW surface''s 5.95e-4 (fa-canonical-setup: a Muon search centres on its own); (2)
+      no existing HPs are close, so production waits on the searches (keeps best-against-best); (3) one driver for both searches
+      (WSL OOM), so LLoCa''s production starts at slim''s search end and the overall finish is unchanged; (4) Jean Zay left
+      out (sync hangs at the relay, pick says DOWN); (5) betas [0.9,0.999] (ours) and mu_mse selection; (6) uq2 split written
+      once on CC and site-copied to lxplus and Jean Zay.'
+    ruled_out: 'As close HPs for batch 1024 x 2e5 steps x 1e6 events: tp_zng_hpo (batch 16384, unstable), D507 Muon searches
+      and _ep50 (1e4 events), cbs_pilot_zng_muon, pre_zng3hpo_A7 (Adam, n<=3)'
+    running: zngarch_prod4 chain (searches preproc_zngarch_lloca_z4g and preproc_zngarch_slim_z4g, then production); FA-ccin2p3-b500bbdc;
+      40 target_stats CPU jobs on CC (step 17); pre_zng3hpo_A7 detach (step 11, earlier owner)
+    files: tools/zng_uq.py (--split uq2), tools/kit_hardps.py, tools/kit_predict.py, sweep/drive.py (errors=replace), sweep/sweep_config_preproc_zngarch_{lloca,slim}_z4g[_smoke500].yaml,
+      recipes/zngarch_uq2_zgggg.yaml, analysis/preproc_settle/{zng_lloca_base/config.yaml,lr_centre_zng.py,zngarch_launch.py},
+      ~/.local/bin/site (run --timeout)
+    written: '2026-12-01T00:58:03+00:00'
   targets:
   - batch: smokes
     wall_h: 1.0
