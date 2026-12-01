@@ -57430,9 +57430,9 @@ entries:
       leg; delta is our generator''s add-on, dropped everywhere'
   owner:
     agent: a23b289489fe60a43
-    state: working
+    state: stopped
     since: '2026-11-29T06:36:24.474000+00:00'
-    state_at: '2026-12-01T00:27:58.833000+00:00'
+    state_at: '2026-12-01T00:30:17.363000+00:00'
     context: 256902
     context_at: '2026-12-01T00:12:52+00:00'
   designs:
@@ -71312,9 +71312,9 @@ entries:
       - 'does not: reported with step 3, the catalog model builds the extra leg itself'
   owner:
     agent: aa3698a4393699742
-    state: stopped
+    state: working
     since: '2026-11-30T22:36:20+00:00'
-    state_at: '2026-12-01T00:18:30.203000+00:00'
+    state_at: '2026-12-01T00:35:29.531000+00:00'
     context: 114955
     context_at: '2026-12-01T00:17:55+00:00'
   designs:
