@@ -70045,6 +70045,7 @@ entries:
       relmeasure, cbs_scan, 16384, sign_head, HETEROSC.'
   step_waits:
     '5': FA-ccin2p3-1487d4b6 FA-ccin2p3-6788aea7 FA-ccin2p3-ff856d16
+    '1': repo-reviewer (backlog blocks the slim commit), then the slim smoke runs
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
