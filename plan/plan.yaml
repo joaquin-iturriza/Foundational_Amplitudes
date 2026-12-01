@@ -59518,12 +59518,6 @@ entries:
       (CC, --mem 128G), smoke_tt_A2, smoke_ttloop_A2 once CC /sps/lpnhe has room past the site gate''s 5 GB margin; on their
       pass the 12 runs (cat_a2; pre_tt_A2 and pre_ttloop_scr_A2_d* at once; pre_ttloop_ft_A2_* on pre_tt_A2''s end; pre_catft_A2
       x2 and pre_h5ft/h5scr_a2_d* on cat_a2''s end), read by read.py, verdict_figs and colourless_read'
-    11: 'A7 Z+ng at the working point loses the legs axis to A1 (read.py after fa51bd697: Z+4g zero-shot raw A7 4.84 vs A1
-      0.211, affine-mapped 1.345 vs 0.202 and vs A0 0.438; fine-tuned D_ft 1e3 A7 0.764 vs A1 0.199; 1e4 level 0.0905 vs 0.0829;
-      A1''s n<=3 parent fails the curve test, sep 1.68). Per revision 11a''s NO-at-the-working-point branch: the conditional
-      8-trial single-fidelity DyHPO search of the sweep template for the A7 Z+ng n<=3 parent (and the same search for A1''s
-      cell, which has none), best against best, ~10 GPU-h each within D648''s ~41 GPU-h left; a search past that goes to Joaquin
-      as a budget question first. Design revision, design review, sweep smoke (D395), then the searches'
     18: 'D672 (b) (Joaquin 2026-11-30, Suprio''s text backups/suprio_target/zng_protocol_2026-12-01.txt; part (a) done: L-GATr
       slim at upstream lgatr''s current layout, model.net.layout 2.0, merged f9329fc80): LLoCa against L-GATr slim per n=1..4,
       HETEROSC and MSE separate runs, Suprio''s data/target/batch 1024/2e5 steps, MuonAdamW + WSD, one 8-trial single-fidelity
@@ -59911,12 +59905,6 @@ entries:
       if:
       - 'A2 wins an axis (>= 2 wins, no loss vs A0 and A1): the axis verdict is re-read with A2 as a winner'
       - 'A2 wins no new axis: the 11:45 verdict stands with A2''s rows added'
-    11:
-      feeds: 'which target to adopt (D624/D625): is A7 one target for both camps (YES) or not feasible with one target (NO
-        after search)'
-      if:
-      - 'A7 best or level with A1 after both searches: counts toward YES'
-      - 'A7 still loses: reported as not feasible with one target, legs axis named'
     18:
       feeds: 'D672: which architecture (LLoCa or L-GATr slim) on Suprio''s Z+ng setup adapted to ours'
       if:
@@ -68041,8 +68029,6 @@ entries:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
     '8': the A2 catalog chain of step 10 (its parent cat_a2, then pre_catft_A2 x2 and pre_h5ft/h5scr_a2)
-    '11': the local sweep driver pre_zng3hpo_A7 (tools/detach.py label pre_zng3hpo_A7, its DONE event when all 8 trials end;
-      sweeps_local/pre_zng3hpo_A7)
     '18': 'the detach chain zngarch_prod5 (tools/detach.py label zngarch_prod5: both 8-trial searches preproc_zngarch_{lloca,slim}_z4g,
       then zngarch_launch.py lloca, slim; its DONE event at the chain''s end, ~2026-12-03 07:00; wave 1 of six trials on CC
       listed in the 03:05 hand-off)'
