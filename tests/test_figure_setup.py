@@ -30,7 +30,7 @@ def test_ratio_as_own_cell_warned():
 def test_ratio_label_forms():
     """a stand-alone ratio figure ("MSE ratio", repo-review 2026-11-16) is allowed; \\frac{pred}{true} is caught"""
     for lab, warned in (("MSE ratio", False), ("density ratio", False), (r"$\frac{\rm pred}{\rm true}$", True),
-                        ("pred/true", True)):
+                        ("pred/true", True), (r"$N_{\rm pred}/N_{\rm true}$", True)):
         fig, ax = ps.figure()
         ax.set_ylabel(lab)
         assert any("ratio panel" in x for x in ps.style_warnings(fig)) == warned, lab

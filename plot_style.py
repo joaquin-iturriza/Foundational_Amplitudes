@@ -634,7 +634,7 @@ def ratio_range(rats, q=90):
     return (max(0.0, 1 - w), 1 + w)
 
 
-def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel=None, ratio_label="pred/true"):
+def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel=None, ratio_label=r"$N_{\rm pred}/N_{\rm true}$"):
     """True against predicted histograms with the pred/true ratio directly under them on the same x axis
     (hist_ratio): the one layout of the papers' true-vs-predicted figures (analysis/data_saving/example_reruns,
     analysis/catalog_v4/paper_sec3_figs, tools/kit_vs_mlp). `models`: dicts {label, edges, pred, truth, style, n}: one
@@ -1368,7 +1368,7 @@ ONE_FILE_WARN = ("a panel file or a legend strip of its own: a figure is one fil
                  "legend inside (ps.figure, the legend in a panel or a spare cell)")
 #: A y label that says "prediction over truth" (pred/true, \frac{pred}{true}): such an axes must be the hist_ratio inset
 #: under its histogram. A stand-alone ratio figure ("MSE ratio") is not one.
-_RATIO_YLABEL = re.compile(r"pred\w*\s*/?\s*(?:true|truth)\b|/\s*(?:true|truth)\b", re.I)
+_RATIO_YLABEL = re.compile(r"pred\w*\s*/?\s*(?:N\s*)?(?:true|truth)\b|/\s*(?:true|truth)\b", re.I)   # N pred/N true too
 
 
 def plain_text(label: str) -> str:

@@ -159,9 +159,9 @@ def figures(res):
                 ax.plot([r["med_shape_own"]], [y], "o", ms=3, color=COL[a], label=NAMES[a] if ik == 0 else None)
                 ax.plot([r["med_shape_par"]], [y], "o", ms=3, mfc="none", color=COL[a]); vals += [r["med_shape_own"], r["med_shape_par"]]
         ax.plot([], [], "o", color=gc, label="error vs true process"); ax.plot([], [], "o", mfc="none", color=gc, label="error vs process without\nthe extra particle")
-        ax.set_xscale("log"); ax.set_yticks([]); ax.set_ylabel("process, ordered by error")
+        ax.set_xscale("log"); ax.set_yticks([]); ax.set_ylabel(r"$\mathrm{rank}_p\,\epsilon_p$")
         ps.process_label(ax, ylabel)
-        ax.set_xlabel(r"median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})-{\rm median}|$")
+        ax.set_xlabel(r"$\epsilon_p=\mathrm{med}\,|\Delta-\mathrm{med}\,\Delta|$, $\Delta=\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$")
         ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
         if vals:
             lo, hi = int(np.floor(np.log10(min(vals)))), int(np.ceil(np.log10(max(vals))))
@@ -189,7 +189,7 @@ def figures(res):
                 m = res["summary"].get(f"{a}|{s}", {}).get("median_rank_per_layer")
                 if m:
                     ax.plot(range(len(m)), m, ls, marker="o", ms=3, color=COL[a], label=f"{NAMES[a]}, {SET_NAMES.get(s, s)}")
-        ax.set_yscale("log"); ax.set_xlabel("network layer"); ax.set_ylabel("rank of the process without\nthe extra particle (median)")
+        ax.set_yscale("log"); ax.set_xlabel(r"layer $\ell$"); ax.set_ylabel(r"$\mathrm{med}\,\mathrm{rank}_\ell(p_{-1})$")
         ax.set_ylim(0.7, 3e6)   # room above the curves for the legend inside the axes
         ps.legend(ax, "upper left", ncol=1)
     ps.save(fig, os.path.join(FIGS, "legs_parent_rank"))

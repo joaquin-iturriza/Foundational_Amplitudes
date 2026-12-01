@@ -21,7 +21,7 @@ sys.path[:0] = [ROOT, os.path.join(A, "extrap_explain"), os.path.join(A, "llm_co
 import plot_style as ps  # noqa: E402
 
 FIGS = os.path.join(HERE, "figs")
-YLAB = r"median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
+YLAB = r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
 SCR, FT = ps.C.blue, ps.C.vermillion
 load = lambda *p: json.load(open(os.path.join(A, *p)))
 
@@ -56,7 +56,7 @@ def ft_dsave(tg):
                      if k.startswith(f"dsave|{tg}|") and k.split("|")[3] == arm)
         ax.plot(*zip(*pts), mk + "-", color=col, label=name)
     ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(YLAB)
+    ax.set_xlabel(r"$D_{\rm train}$"); ax.set_ylabel(YLAB)
     ps.process_label(ax, PROC[tg])
     legend(fig, ax, "lower left")
     save(fig, f"ft_dsave_{tg}")
@@ -73,7 +73,7 @@ def ft_at_scratch():
         ys = [r["all"] for k, r in pr.items() if k.split("|")[3].split("_")[0] == arm]
         ax.plot(ys, [i] * len(ys), mk, color=col, ms=8, mfc="none", mew=1.5)
     rows(ax, [a[3] for a in arms], 1.0)
-    ax.plot([], [], "o", color=ps.C.grey, mfc="none", label="one training per\nrandom initialisation")
+    ax.plot([], [], "o", color=ps.C.grey, mfc="none", label="one seed")
     ax.set_xscale("log"); ax.set_xlabel(YLAB); ax.xaxis.set_minor_formatter(NullFormatter())
     ax.set_xticks([3e-5, 1e-4], [r"$3\times10^{-5}$", r"$10^{-4}$"])
     ps.process_label(ax, PROC["bbx_zz"])
@@ -101,7 +101,7 @@ def copy_kin_tth(b="h"):
     rr = ps.true_pred_hist(ax, [{"label": "predicted, trained with\n" r"$u\bar u\to t\bar t%s$, not $gg\to t\bar t%s$" % (X, X), "edges": e,
                                  "pred": np.histogram(x, e, weights=w)[0], "truth": np.histogram(x, e)[0].astype(float),
                                  "style": {"color": FT}}], xlabel=r"$\sqrt{\hat s}-\sum m_f$ [GeV]")
-    ax.set_ylabel("events; predicted: weighted\nby predicted over true $|\mathcal{M}|^2$")
+    ax.set_ylabel(r"events, predicted: $\sum w$," "\n" r"$w=|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true}$")
     if rr.get_ylim()[1] > 3:   # 0 and 1 crowd on a tall ratio range
         rr.set_yticks([1, 3]); rr.set_ylim(top=max(rr.get_ylim()[1], 3.5))
     hn = np.histogram(x, e, weights=wn)[0]
@@ -130,7 +130,7 @@ def ladder_c0():
     g = np.geomspace(25, 1000, 200)
     ax.plot(g, L.CF * (np.pi ** 2 - 8) + L.mitov_moch(g), color="k", ls="--", label=r"$b\bar b$ from $d\bar d$ plus" "\nthe $b$-mass logarithms")
     ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlabel(r"$\sqrt{\hat s}$ [GeV]"); ax.set_ylabel(r"finite part $c_0=V_{\rm fin}/(|\mathcal{M}_0|^2\alpha_s/2\pi)$")
+    ax.set_xlabel(r"$\sqrt{\hat s}$ [GeV]"); ax.set_ylabel(r"$c_0=V_{\rm fin}/(|\mathcal{M}_0|^2\alpha_s/2\pi)$")
     ps.layout(fig); ps.legend(ax, "upper left", title=r"$e^+e^-\to q\bar q$, one loop")
     ax.set_ylim(top=ax.get_ylim()[1] * 30)   # decades above the curves for the legend
     save(fig, "ladder_c0")
@@ -167,7 +167,7 @@ def qn_audit():
     fig, ax = ps.figure()
     ax.barh(range(len(names)), [ent[k]["unexplained"] for k in names], color=ps.C.blue)
     rows(ax, list(names.values()), 0)
-    ax.set_xlabel("share of its variance not linear\n" r"in the other quantum numbers, $1-R^2$")
+    ax.set_xlabel(r"$1-R^2$")
     save(fig, "qn_audit")
 
 
@@ -243,7 +243,7 @@ def pre_dots(reads, name, loc="lower right", proc=None):
     for _, lab, col, mk in PRE_ARMS:
         ax.plot([], [], mk, color=col, label=lab)
     if opened:
-        ax.plot([], [], "o", color=ps.C.grey, mfc="none", label="open: validation far\nabove training loss")
+        ax.plot([], [], "o", color=ps.C.grey, mfc="none", label=r"open: $s>0.55$ or $u>0.35$")
     rows(ax, rows_, 3.2 if opened else 2.2)
     legend(fig, ax, loc)   # the process is in the slide title and the row labels: no room in the box
     save(fig, name)
@@ -275,7 +275,7 @@ def pre_legs_zeroshot():
     pre_dots([(r"catalogue, $2\to4$ not trained", pre_read(lz, "H2 zero-shot")),
               (r"catalogue, $2\to5$ not trained", pre_read(lz, "H2p5 zero-shot")),
               (r"$Z+4g$ from $Z+1,2,3\,g$", pre_read(lz, "Z+4g zero-shot from n<=3 raw")),
-              ("same, predicted " r"$\log|\mathcal{M}|^2$" "\nlinearly fitted to true", pre_read(lz, "affine-mapped"))], "pre_legs_zeroshot")
+              (r"same, $a+b\log|\mathcal{M}|^2_{\rm pred}$", pre_read(lz, "affine-mapped"))], "pre_legs_zeroshot")
 
 
 def pre_legs():
@@ -306,7 +306,7 @@ def pre_pretraining():
 
 # ---- target shapes (analysis/preproc_settle/target_hists.py plot-merge, learned_power_plot.py), one panel each -------
 PS = os.path.join(A, "preproc_settle")
-SHIFTED = "target minus its median"
+SHIFTED = r"$T-\mathrm{med}\,T$, $T=\ln(|\mathcal{M}|^2/F)$"
 
 
 def merge_talk(k):
@@ -320,8 +320,8 @@ def merge_talk(k):
     for n, lab, col in arms:
         x = m[n] - np.nanmedian(m[n]); f = np.isfinite(x)
         th._band(ax, ly[f], x[f], 12, color=col, lw=2)
-    ax.set_xlabel(r"$\log_{10}$ of the smallest $2p_i\cdot p_j/\hat s$")
-    ax.set_ylabel(r"median of $\ln(\sum_t D_t/R)$ in the bin" "\nminus its overall median")
+    ax.set_xlabel(r"$\log_{10}y_{\min}$, $y_{\min}=\min_{i<j}2p_i\cdot p_j/\hat s$")
+    ax.set_ylabel(r"$\mathrm{med}_{\rm bin}U-\mathrm{med}\,U$," "\n" r"$U=\ln(\sum_t D_t/R)$")
     ps.process_label(ax, th.DS[k][2], loc="lower right" if k == "v4_gg_ggg" else "upper right")
     ps.layout(fig)
     save(fig, f"merge_{k}")
