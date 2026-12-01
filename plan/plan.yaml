@@ -72004,6 +72004,44 @@ entries:
       at equal batch per D710. Under 1 GPU-h. Searched: results.tex for job_step_profile, PROFILE, s/step, nodiag, use_diagrams=false,
       split-K, encoder cost; decisions D708, D709, D710. Risk: the A2 target keys on Daniel''s pools are not dry-run on CPU;
       a failure would show at init within minutes.'
+  - at: '2026-12-01T20:48:25+00:00'
+    question: 'With L-GATr slim the comparison''s network (D721: ''we settled on lgatr slim as the default network ... we
+      just switch lloca for it for now''), what is the pure training step of each catalogue''s pretraining in step 4''s cell
+      on slim at the batch scan''s five batches (2048, 4096, 8192, 16384, 32768), so that the batch frontier is redrawn at
+      slim rates, the step count matched at equal batch (D710) is set at the frontier''s batch, and step 6 is re-priced against
+      the ~285 GPU-h go?'
+    prior: 'LLoCa no-encoder rates of step 4''s catalog_v4 cell (FA-ccin2p3-583ef2e9, V100-PCIE, 300 steps): 91.9/146.3/253.0/469.5/901.8
+      ms at 2048..32768; step 5 anchor 134.5 ms at 4096 (FA-ccin2p3-3f940f83). Daniel''s cells never ran in step 4''s setup
+      (FA-ccin2p3-fcb20d40 failed at load: his train .npy absent on CC). No slim step rate on any catalogue: searched docs/results.tex
+      (slim with s/step, ms, s/iter, throughput), site decisions (D694, D701, D708, D709, D710, D721). Daniel''s train pools:
+      all 1491 .npy + .alphas.npy + sidecars exist on lxplus SCRATCH/amp_data_cache (generated there 2026-11-22, FA-lxplus-0c92a3ed..1f8de50d,
+      gate check_pp_pools 2982 pairs max |z| 4.08); no MadEvent generation needed: the 1352 train pools (21.5 GB) are being
+      copied lxplus -> CC amp_data_cache (site copy, detached dan_train_copy); CC free 41 GB.'
+    measure: '(1) GPU job now: job_step_profile.sh STEP_PROFILE_SET=catalog_case_slim_v4 @7c750d318: slim_v4_b<B>, step 4''s
+      catalog_v4 cell rebuilt on config/ defaults (model lgatr_slim = MuPLGATrSlim, checked with run.py --cfg job; slim has
+      no diagram encoder) with every non-model key in which v4_het_default25''s config differs from the defaults set explicitly
+      (data.source recipes, coupling_scalars, internal_mass_scalars, offshell_per_event, shared_standardization, dimensionless_inputs,
+      target_physics_s0 1.0, eval_subsample 200, evaluation.train_subsample 2000, HETEROSC, aggregation mean, seed 42, plus
+      the step-4 cell keys); a diff of the resolved configs leaves only training.ema_decay (EMA off). (2) GPU job when the
+      copy ends: STEP_PROFILE_SET=catalog_case_slim_dan: slim_v4_b4096 (same-job anchor) then slim_dan_b<B> on recipes/catalog_daniel_train.yaml.
+      300 steps each; read PROFILE summary compute+data ms/iter and GPU name. Derived: t_v4(B), t_dan(B) into batch_frontier.py
+      STEP_S; step count = 10 of Daniel''s epochs at the frontier''s batch; step 6 GPU-h = steps x t(B) per catalogue.'
+    check: 'Existing data move with batch: LLoCa no-encoder 91.9 -> 901.8 ms from 2048 to 32768 (583ef2e9); same PROFILE counter
+      as steps 5 and 7.'
+    fixed: 'Step 4''s cell on both catalogues: A2 target keys, internal_mass_pdgs [23,6,25,24], muon wd 0.01, eta_min 1e-8,
+      warmup 0.10, EMA off, reg 1e-8, lr 3.9e-3, in memory on 10000 train events per pool, slim default widths; only data.processes_file
+      differs. 300 steps, validate_frac 1.0, no evaluation, no sigma stage, seed 42; GPU not pinned (name printed).'
+    control: 'Same-job anchor: slim_v4_b4096 in both jobs; when the two jobs run on different GPU types, Daniel''s rates are
+      scaled by the v4 anchor ratio, stated.'
+    seeds: '42 (timing; measured run-to-run spread 1-4%: memmap pair 0.925/0.935 s, rung-9 variants 0.360-0.374)'
+    outcome: 'Anchors within ~4%: rates used as read; else scaled by the anchor ratio, stated. Frontier at fixed GPU-h on
+      slim rates: the top batch B* is the proposal, with 10 of Daniel''s epochs at B* for both catalogues (D694, D710), priced
+      (production 4 cells x 3 seeds, lr search 4 trials x 4 cells at a quarter horizon, reads, fine-tunes, smoke) against
+      the ~285 GPU-h go; above it, the price goes to Joaquin. A slim run that OOMs at 32768 is recorded as not fitting that
+      batch on that GPU. Copy short or failing: log read and fixed before the dan job goes. Wall targets: v4 job 1 h (limit
+      3 h; LLoCa set took 27 min), dan job 1.2 h (limit 3 h).'
+    sources: ~4% <- measured spread (memmap pair FA-ccin2p3-18b98b55, rung-9 variants, results.tex); slim <- D721; equal steps
+      at equal batch <- D710; encoder off <- D709; 10 epochs <- D694; ~285 GPU-h <- Joaquin's go
   step_why:
     6:
       feeds: the catalogue comparison (D629)
