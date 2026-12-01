@@ -58811,7 +58811,7 @@ entries:
     the new Sudakov and 1/beta terms); dipoles combined with the better of the other two; and the ''dumbest target'' proposals
     of D626 (every factor known from physics removed: couplings, symmetry and colour factors, propagator poles / Breit-Wigner,
     flux, thresholds, Born for loops), each either general (never hurts) or compartmentalised (switchable per structure).'
-  status: running
+  status: held
   quotes:
   - said_at: '2026-11-28T19:09:37.356000+00:00'
     text: But this has to be settled for once, so we stop poking at this.
@@ -58849,12 +58849,19 @@ entries:
     answers_after: '2026-11-30T19:54:08+00:00'
     covers:
     - preproc_settle
+  - said_at: '2026-12-01T01:05:46.074000+00:00'
+    text: No, drop maitre + R
+    decision: D675
+    answers_after: '2026-11-30T19:54:08+00:00'
+    covers:
+    - preproc_settle
   decisions:
   - D624
   - D650
   - D662
   - D672
   - D674
+  - D675
   next:
     4: 'L-GATr-slim Z+ng: read the slim n<=3 parent FA-lxplus-e27bd191 (--time 30 h) with its curves and joint scorer, then
       its n=4 fine-tunes pre_slimft3_A0_d1000/_d10000 (launch.py --wave ft --only pre_slimft3), then slim at the winner (design
@@ -59184,6 +59191,8 @@ entries:
       rest templates, figures, earlier studies): none sets search hours'
     blocks_steps:
     - 11
+    answered_at: '2026-12-01T01:05:46.074000+00:00'
+    decision: D675
   - ask: 'Scope: add one more arm, Maitre on the singular limits with the remainder learned on the R-divided target, to the
       preprocessing study?'
     at: '2026-11-30T19:54:08+00:00'
@@ -67576,6 +67585,7 @@ entries:
     units: null
     start: '2026-12-01T00:37:28+00:00'
     at: '2026-12-01T00:37:28+00:00'
+  hold_decision: D675
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
