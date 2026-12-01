@@ -113,8 +113,33 @@ def copy_kin_tth(b="h"):
     ax.set_xscale("log"); rr.set_xscale("log")
     ps.process_label(ax, r"$gg\to t\bar t%s$" % X)
     ax.set_ylim(top=ax.get_ylim()[1] * 10 ** 4)   # decades above the histograms for the legend
-    ps.layout(fig); ps.legend(ax, "upper left")
+    ps.layout(fig); ps.legend(ax, "upper left", fontsize=9)
     save(fig, "copy_kin_tth" if b == "h" else "copy_kin_tt" + b)
+
+
+def copy_kin_tth_lnM(b="h"):
+    """The same held-out events as copy_kin_tth, a plain histogram of ln|M|^2: true, the network's, and u ubar -> t tbar X's at the same momenta."""
+    m, h, n = "DlessIn", f"dc_gg_ttx{b}", f"dc_uux_ttx{b}"
+    X = {"h": "H", "z": "Z"}[b]
+    z = np.load(os.path.join(A, "extrap_explain", "data", "copy_reads.npz"))
+    g = lambda kind, p, k: z[f"{m}|{kind}|{p}|{k}"]
+    off = lambda kind, p: (lambda f: f if f.size else 0)(g(kind, p, "logF"))   # ln|M|^2 = stored value - logF
+    t = g("own", h, "t") - off("own", h)
+    q = g("own", h, "q") - off("own", h)
+    u = g(f"at_{h}", n, "t") - off(f"at_{h}", n)
+    e = np.linspace(min(t.min(), q.min(), u.min()), max(t.max(), q.max(), u.max()) * 1.0001 if t.max() > 0 else max(t.max(), q.max(), u.max()) + 1e-6, 26)
+    fig, ax = ps.figure()
+    rr = ps.true_pred_hist(ax, [{"label": r"network trained without $gg\to t\bar t%s$" % X, "edges": e, "pred": np.histogram(q, e)[0],
+                                 "truth": np.histogram(t, e)[0], "style": {"color": FT}}], xlabel=r"$\ln|\mathcal{M}|^2$",
+                            ratio_label=r"$N_{\rm net}/N_{\rm true}$")
+    ax.set_ylabel("events")
+    for p in ax.patches:
+        if p.get_label() == "truth": p.set_label(r"$gg\to t\bar t%s$, true" % X)
+    ax.stairs(np.histogram(u, e)[0], e, color=ps.C.grey, ls="--", label=r"$u\bar u\to t\bar t%s$'s $|\mathcal{M}|^2$" % X)
+    ps.process_label(ax, r"$gg\to t\bar t%s$" % X)
+    ax.set_ylim(top=ax.get_ylim()[1] * 10 ** 4)
+    ps.layout(fig); ps.legend(ax, "upper left", fontsize=9)
+    save(fig, "copy_kin_tth_lnM" if b == "h" else "copy_kin_tt" + b + "_lnM")
 
 
 # ---- the one-loop d dbar and b bbar pools (analysis/transfer/ladder_data_check.py) --------------------------------
