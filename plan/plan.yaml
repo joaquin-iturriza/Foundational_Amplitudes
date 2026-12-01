@@ -38096,6 +38096,7 @@ entries:
     loops, Sec. 2 resampling, transfer plan, catalog, KIT datasets and kit, sampling, writing skill, clusters): none says
     which of the twelve'
   blocks_steps: *id002
+  checked_until: '2026-12-01T04:09:37+00:00'
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
   question: 'How does our latest setup (emission-scale target, HETEROSC, mu-P LLoCa), from scratch and fine-tuned from a pretraining,
