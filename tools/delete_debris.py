@@ -32,7 +32,8 @@ CPU job (scripts/job_delete_debris.sh), never on a login node. Classes, each re-
            they be there??"; D149's keep superseded for them): preds_<split>.npz and sigma_<split>.npz (experiment.py
            save_predictions, eval_delta.py), every .npy/.npz/.h5/.gz under a preds/ dir (base_experiment.py
            _save_preds_intermediate, kit preds), kit_benchmark/predictions.h5 and sigma_ln.npy (kit_predict.py). Kept: a file
-           whose run dir a live job names (slurm or HTCondor), a file written within a day; a file that is also an input
+           whose run dir a live job names (slurm or HTCondor) or an open entry's open work names (a path component of the
+           run dir, as the preds class; KEPT counted per entry), a file written within a day; a file that is also an input
            (a pool: 'pool' in its name) is listed, never deleted; models, configs, metrics (kit_result.*) and logs never
            match. Only with --classes run_preds; KEPT/INPUT lines are counted, not printed one by one.
 Scheduler logs (*.out in the checkout root) are never deleted here: committed analyses parse them (ws_objective_check.py,
@@ -163,8 +164,20 @@ def pred_dirs(scratch, pred_days, plan):
                 yield e.path, None
 
 
-def run_pred_files(roots):
-    """(path, None) per stored per-event prediction file to delete, (path, why) per kept or input one (D678)"""
+def open_entry_words(plan, skip=()):
+    """{entry id: the words of its open work}: not-done entries, every field but the past-only ones (D606)"""
+    import yaml
+    past = ("findings", "history", "evidence", "dead_ends")
+    return {e["id"]: set(re.findall(r"[A-Za-z0-9_.*-]+", yaml.safe_dump({k: v for k, v in e.items() if k not in past})))
+            for e in yaml.safe_load(open(plan))["entries"]
+            if e.get("status") not in ("done", "withdrawn") and e.get("id") not in skip}
+
+
+def run_pred_files(roots, plan=None):
+    """(path, None) per stored per-event prediction file to delete, (path, why) per kept or input one (D678). A run dir
+    any of whose path components (under its root) an open entry's open work names is kept: committed readouts of open
+    entries read these files between jobs (design review 2026-12-01); cc_disk's own record (this deletion) is left out"""
+    words = open_entry_words(plan, skip=("cc_disk",)) if plan else {}
     live = live_text()
     now = time.time()
     seen = set()
@@ -189,6 +202,9 @@ def run_pred_files(roots):
                 elif any(re.search(r"(?<![\w.-])%s(?![\w.-])" % re.escape(x), live)   # a whole name, not a substring
                          for x in {os.path.relpath(run, root), os.path.basename(run)}):
                     yield p, "run named by a live job"
+                elif any(set(os.path.relpath(run, root).split(os.sep)) & w for w in words.values()):
+                    comps = set(os.path.relpath(run, root).split(os.sep))
+                    yield p, "named by open work of " + ",".join(sorted(e for e, w in words.items() if comps & w))
                 elif age <= 86400:
                     yield p, "written within a day"
                 else:
@@ -284,7 +300,7 @@ def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None, list
                 yield "mmap_listed", p
     if "run_preds" in classes:
         kept = {}
-        for p, why in run_pred_files(roots):
+        for p, why in run_pred_files(roots, plan):
             if why:
                 n, b = kept.get(why, (0, 0))
                 kept[why] = (n + 1, b + os.lstat(p).st_size)
