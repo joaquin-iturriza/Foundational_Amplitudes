@@ -101,6 +101,9 @@ legs_smoke)
     python $CC collect_legs "$S"; du -sh "$S" ;;
 # step 5, catalog_v4 per event (H2 / H2p5 probes whose parent trained, in copy_collect's LEGS_V4E_K chunks, on the
 # plain val pools): legs_v4pools <c> (the chunk's mapped parent pools); legs_v4e <arm> own|atmap <c>; legs_v4smoke (D395)
+width_check)    # step 6: which top width reproduces the val pools of the processes named (private standalone builds)
+    export MG5_WORK_DIR="${TMPDIR:?}/wc_mg"; mkdir -p "$MG5_WORK_DIR"; shift
+    python analysis/extrap_explain/neighbour_pools.py width_check "$@" | grep -v 'PIPE\]' | tee "$OUT/width_check.out" || exit 1 ;;
 legs_v4pools)
     python $CC legs_recipes "$OUT" || exit 1; C="${2:?chunk}"
     python analysis/extrap_explain/neighbour_pools.py legs_v4 $(cat "$OUT/recipes/legs_v4e.$C.names") > "$OUT/legs_v4pools_$C.out" || exit 1
