@@ -69489,6 +69489,10 @@ entries:
       fine-tunes on v4_epem_ccxg, v4_uux_azzz, v4_gg_zh_loop, dc_gg_ttxh at 1e2/1e3/1e4 with their own lr (and batch at 1e2)
       searches; ~305 GPU-h on Joaquin''s go. Configs (template copies, drive.py) and the D395 smoke per catalogue made once
       the review passes'
+    4: 'Step 2 re-designed on the catalog A2 cell''s own base: drive.py configs with base_config runs/catalog_v4_short/v4_het_default25
+      (the config the catalog cells and cov_v4_long searches run from), every key changed against it listed with value and
+      reason, the use_PIDs-dependent ones named, one D395 smoke per catalogue through sigma stage, zero-shot read and one
+      fine-tune; design review, then the GPU go (~305 GPU-h)'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -70496,6 +70500,11 @@ entries:
       if:
       - 'PASS and go: configs, D395 smoke, submit the searches at site pick''s width, record the target'
       - 'FIX again: dead end recorded, next attempt designed'
+    4:
+      feeds: 'the D629 answer: is catalog_v4 clearly better on the foundation-model extrapolations'
+      if:
+      - 'PASS and go: configs, smokes, submit at site pick''s width'
+      - 'FIX: revise once, else dead end'
   step_waits: {}
   handoff:
     state: 'Step 3 done 2026-11-30: Daniel''s best LLoCa (trial_1860 sigma stage) against trial 1262 zero shot on catalog_v4''s
