@@ -38,12 +38,42 @@ def pools(procs, roles, tag):
 
 
 RECIPE_RE = re.compile(r"[\w./${}-]*recipes/[\w./-]+\.ya?ml")
+SWEEP_RE = re.compile(r"[\w./${}-]*sweep_config[\w.-]*\.ya?ml")       # drive.py / run_trial.py --sweep-config
+CONFIG_PATH_RE = re.compile(r"--config-path[= ]+(\S+)")                 # run.py on a run dir's config.yaml
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _path(p):
+    """a path as a job names it: ${PROJECT_DIR} / $PROJECT_DIR resolved, a relative one from the checkout"""
+    proj = os.environ.get("PROJECT_DIR", ROOT)
+    p = p.replace("${PROJECT_DIR}", proj).replace("$PROJECT_DIR", proj)
+    return p if os.path.isabs(p) else os.path.join(ROOT, p)
+
+
+def _run_recipe(run_dir):
+    """data.processes_file of a run dir's config.yaml (raises when unreadable or absent)"""
+    rp = ((yaml.safe_load(open(os.path.join(_path(run_dir), "config.yaml"))) or {}).get("data") or {}).get("processes_file")
+    if not rp:
+        raise ValueError(f"{run_dir}/config.yaml names no data.processes_file")
+    return rp
+
+
+def _sweep_recipe(cfg_path):
+    """a sweep config's recipe: fixed_params['data.processes_file'], else its base_config run's config.yaml"""
+    c = yaml.safe_load(open(_path(cfg_path))) or {}
+    rp = (c.get("fixed_params") or {}).get("data.processes_file")
+    if rp:
+        return rp
+    if c.get("base_config"):
+        return _run_recipe(c["base_config"])
+    raise ValueError(f"{cfg_path} names no data.processes_file and no base_config")
 
 
 def live_reader(path, process, live=None):
     """why a live job may read this pool, or None: the user's live jobs' scontrol records and stdout
-    (delete_debris.live_text) name its file, or a recipe file whose processes include its process. Refuses when the
-    queue is unreadable. shortcut: a job whose recipe is named only inside a sweep config it does not print is missed."""
+    (delete_debris.live_text) name its file, or a recipe whose processes include its process, named directly, through a
+    sweep config (fixed_params data.processes_file, else its base_config run's config.yaml) or through --config-path
+    <dir> (<dir>/config.yaml). Refuses when the queue, a named config or a named recipe is unreadable."""
     if live is None:
         from tools.delete_debris import live_text
         live = live_text()
@@ -51,11 +81,16 @@ def live_reader(path, process, live=None):
         return "squeue unreadable: no pool can be shown unread"
     if os.path.basename(path) in live:
         return "pool named by a live job"
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    for rp in sorted(set(RECIPE_RE.findall(live))):
-        f = rp if os.path.isabs(rp) else os.path.join(root, rp[rp.index("recipes/"):])
+    recipes = set(RECIPE_RE.findall(live))
+    for get, refs in ((_sweep_recipe, SWEEP_RE.findall(live)), (_run_recipe, CONFIG_PATH_RE.findall(live))):
+        for ref in sorted(set(refs)):
+            try:
+                recipes.add(get(ref))
+            except (OSError, yaml.YAMLError, ValueError, AttributeError) as e:
+                return f"live job names {ref}, its recipe unreadable ({e!r:.120})"
+    for rp in sorted(recipes):
         try:
-            names = {e.get("name") for e in (yaml.safe_load(open(f)) or {}).get("processes", [])}
+            names = {e.get("name") for e in (yaml.safe_load(open(_path(rp))) or {}).get("processes", [])}
         except (OSError, yaml.YAMLError, AttributeError):
             return f"live job names recipe {rp}, unreadable"
         if process in names:
