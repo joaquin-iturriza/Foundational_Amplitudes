@@ -72,7 +72,8 @@ def uug_multiscale(i, ylabel, name):
     axR.set_yscale("log"); axR.set_xticks(xr); axR.set_xticklabels([l for _, l in REG_UUG])
     axR.set_xlabel(r"$|\sqrt{\hat s}-M_Z|$ [GeV];  IR: $y_{\min}<10^{-3}$"); axR.set_ylabel(ylabel)
     if i == 3:   # plain majors only, no minor tick labels (as kshot_level.py)
-        axR.set_yticks([], minor=True)   # one-line ticks (Joaquin 2026-11-17)
+        yt = [0.02, 0.05, 0.1]   # one labelled tick would leave the >15 GeV points unread
+        axR.set_yticks(yt, [f"{v:g}" for v in yt]); axR.set_yticks([], minor=True)   # one-line ticks (Joaquin 2026-11-17)
     ps.save(fig, os.path.join(OUT, name))
 
 
