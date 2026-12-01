@@ -398,12 +398,12 @@ def fig_layer_decay(out, summ):
     return save(fig, "layer_decay_loss")
 
 
-B_BINS = [(0, 64, r"$B\leq64$"), (64, 512, r"$64<B\leq512$"), (512, 4096, r"$512<B\leq4096$"),
-          (4096, 16383, r"$4096<B<16384$"), (16383, 1e9, r"$B=16384$")]
-T_BINS = [(0, 300, r"$t\leq300$"), (300, 3000, r"$300<t\leq3000$"), (3000, 30000, r"$3000<t\leq30000$"),
+B_BINS = [(0, 64, r"$B\leq64$"), (64, 512, r"$B\leq512$"), (512, 4096, r"$B\leq4096$"),
+          (4096, 16383, r"$B<16384$"), (16383, 1e9, r"$B=16384$")]   # each bin is above the one before
+T_BINS = [(0, 300, r"$t\leq300$"), (300, 3000, r"$t\leq3000$"), (3000, 30000, r"$t\leq30000$"),
           (30000, 1e9, r"$t>30000$")]
-D_SIZE = [(0, 1e3, 8, r"$D_{\rm train}\leq10^3$"), (1e3, 3e4, 22, r"$10^3<D_{\rm train}\leq3\times10^4$"),
-          (3e4, 1e9, 50, r"$D_{\rm train}>3\times10^4$")]
+D_SIZE = [(0, 1e3, 8, r"$D_{\rm train}\leq10^3$"), (1e3, 3e4, 22, r"$D_{\rm train}\leq3{\cdot}10^4$"),
+          (3e4, 1e9, 50, r"$D_{\rm train}>3{\cdot}10^4$")]
 OPT_M = {"AdamW": "o", "MuonAdamW": "^"}
 
 
