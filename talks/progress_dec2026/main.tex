@@ -1,5 +1,5 @@
 %=========================================================================
-%  Foundational Amplitudes, informal weekly update (early December 2026), the points of the 2026-11-27 meeting; figures from talk_figs.py
+%  Foundational Amplitudes, informal weekly update (2026-12-02), the points of the 2026-11-27 meeting; figures from talk_figs.py and analysis/preproc_settle
 %  Joaquin Iturriza Ramirez
 %  Compile (twice):  pdflatex -interaction=nonstopmode main.tex
 %=========================================================================
@@ -14,7 +14,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{xcolor}
 
-\graphicspath{{figs/}}
+\graphicspath{{figs/}{../../analysis/preproc_settle/figs/}}
 
 \definecolor{navy}{RGB}{38,38,110}
 
@@ -44,19 +44,70 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{$e^+e^-\to u\bar u$, fine-tuning wins up to 300 events}
+\begin{frame}{Pretraining accuracy, $R$ as in eq. 3 best}
   \centering
-  \fig{ft_dsave_ee_uu_talk.pdf}
+  \fig{pre_pretraining_talk.pdf}
 \end{frame}
 
-\begin{frame}{$b\bar b\to ZZ$, fine-tuning wins only below 100 events}
+\begin{frame}{Fine-tuned $e^+e^-\to u\bar ug(g)$, $R$ as in eq. 3 wins every region}
   \centering
-  \fig{ft_dsave_bbx_zz_talk.pdf}
+  \fig{pre_kit_finetuned_talk.pdf}
 \end{frame}
 
-\begin{frame}{At scratch's settings fine-tuning is 2.8x better on $b\bar b\to ZZ$}
+\begin{frame}{From scratch, Maitre and $R$ as in eq. 3 reach the limits}
   \centering
-  \fig{ft_at_scratch_talk.pdf}
+  \fig{pre_kit_scratch_talk.pdf}
+\end{frame}
+
+\begin{frame}{Dipoles over $R$, flat for $e^+e^-\to u\bar ug$, not for $gg\to ggg$}
+  \centering
+  \includegraphics[width=0.49\textwidth,height=0.78\textheight,keepaspectratio,trim=0 194 0 196,clip]{merge_ee_uug.pdf}\hfill
+  \includegraphics[width=0.49\textwidth,height=0.78\textheight,keepaspectratio,trim=0 406 0 190,clip]{merge_v4_gg_ggg.pdf}
+\end{frame}
+
+\begin{frame}{$R$ as in eq. 3 narrowest, fitting its power changes nothing}
+  \centering
+  \includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio,trim=0 440 0 0,clip]{learned_power_several_lines.pdf}
+\end{frame}
+
+\begin{frame}{A narrower target gives a smaller error}
+  \centering
+  \fig{narrow_check_all.pdf}
+\end{frame}
+
+\begin{frame}{Bulk accuracy against training events}
+  \centering
+  \fig{data_savings.pdf}
+\end{frame}
+
+\begin{frame}{One loop, $R$ as in eq. 3 best on the catalogue}
+  \centering
+  \fig{pre_loops_talk.pdf}
+\end{frame}
+
+\begin{frame}{Massive $b$ keeps its collinear logs in the finite part}
+  \centering
+  \fig{ladder_c0_talk.pdf}
+\end{frame}
+
+\begin{frame}{Zero-shot to more legs, eikonal and $R$ as in eq. 3 lead}
+  \centering
+  \fig{pre_legs_zeroshot_talk.pdf}
+\end{frame}
+
+\begin{frame}{$Z+4g$, $R$ as in eq. 3 best fine-tuned and from scratch}
+  \centering
+  \fig{pre_legs_talk.pdf}
+\end{frame}
+
+\begin{frame}{Interpolation, our LLoCa is 28 to 54 times below Suprio's LLM}
+  \centering
+  \fig{suprio_interp_talk.pdf}
+\end{frame}
+
+\begin{frame}{Extrapolation, our LLoCa beats the LLM on 3 of 6 families}
+  \centering
+  \fig{suprio_extrap_talk.pdf}
 \end{frame}
 
 \begin{frame}{$gg\to t\bar tH$ is not copied from $u\bar u\to t\bar tH$}
@@ -64,9 +115,9 @@
   \includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{copy_kin_tth_talk.pdf}
 \end{frame}
 
-\begin{frame}{Massive $b$ keeps its collinear logs in the finite part}
+\begin{frame}{$gg\to t\bar tZ$ is copied from $u\bar u\to t\bar tZ$}
   \centering
-  \fig{ladder_c0_talk.pdf}
+  \fig{copy_kin_ttz_talk.pdf}
 \end{frame}
 
 \begin{frame}{Our catalogue wins 5 of 6 generalisation tests}
@@ -89,14 +140,19 @@
   \fig{pid_qn_talk.pdf}
 \end{frame}
 
-\begin{frame}{Interpolation, our LLoCa is 28 to 54 times below Suprio's LLM}
+\begin{frame}{$e^+e^-\to u\bar u$, fine-tuning wins up to 300 events}
   \centering
-  \fig{suprio_interp_talk.pdf}
+  \fig{ft_dsave_ee_uu_talk.pdf}
 \end{frame}
 
-\begin{frame}{Extrapolation, our LLoCa beats the LLM on 3 of 6 families}
+\begin{frame}{$b\bar b\to ZZ$, fine-tuning wins only below 100 events}
   \centering
-  \fig{suprio_extrap_talk.pdf}
+  \fig{ft_dsave_bbx_zz_talk.pdf}
+\end{frame}
+
+\begin{frame}{At scratch's settings fine-tuning is 2.8x better on $b\bar b\to ZZ$}
+  \centering
+  \fig{ft_at_scratch_talk.pdf}
 \end{frame}
 
 \end{document}

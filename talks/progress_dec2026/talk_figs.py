@@ -80,10 +80,12 @@ def ft_at_scratch():
 
 
 # ---- copy test (analysis/extrap_explain/copy_test.py): one held-out process's distribution ----------------------
-def copy_kin_tth():
+def copy_kin_tth(b="h"):
+    """gg -> t tbar X held out, u ubar -> t tbar X trained (Daniel's split), X = H or Z."""
     import mg5_pipeline_final as mg
     from copy_test import kin
-    m, h, n = "DlessIn", "dc_gg_ttxh", "dc_uux_ttxh"
+    m, h, n = "DlessIn", f"dc_gg_ttx{b}", f"dc_uux_ttx{b}"
+    X = {"h": "H", "z": "Z"}[b]
     z = np.load(os.path.join(A, "extrap_explain", "data", "copy_reads.npz"))
     g = lambda kind, p, k: z[f"{m}|{kind}|{p}|{k}"]
     x, _ = kin(g("own", h, "mom"), mg.PROCESSES[h]["pdg_ids"])
@@ -98,13 +100,13 @@ def copy_kin_tth():
                                  "pred": np.histogram(x, e, weights=w)[0], "truth": np.histogram(x, e)[0].astype(float),
                                  "style": {"color": FT}}], xlabel=r"$\sqrt{\hat s}-\sum m_f$ [GeV]")
     hn = np.histogram(x, e, weights=wn)[0]
-    ax.stairs(hn, e, color=ps.C.grey, ls="--", label=r"truth of $u\bar u\to t\bar tH$ (trained)")
+    ax.stairs(hn, e, color=ps.C.grey, ls="--", label=r"truth of $u\bar u\to t\bar t%s$ (trained)" % X)
     ax.set_ylim(bottom=min(0.5, hn[hn > 0].min() / 2))   # every filled bin of the second truth on the frame
     ax.set_xscale("log"); rr.set_xscale("log")
-    ps.process_label(ax, r"$gg\to t\bar tH$")
+    ps.process_label(ax, r"$gg\to t\bar t%s$" % X)
     ps.layout(fig); ps.apply_headroom(fig)
     ps.legend_free(ax)
-    save(fig, "copy_kin_tth")
+    save(fig, "copy_kin_tth" if b == "h" else "copy_kin_tt" + b)
 
 
 # ---- the one-loop d dbar and b bbar pools (analysis/transfer/ladder_data_check.py) --------------------------------
@@ -203,10 +205,96 @@ def suprio_families(sp):
     legend(fig, ax, "lower right")
     save(fig, f"suprio_{sp}")
 
+# ---- preprocessing test (analysis/preproc_settle/read.py -> data/read.json, effect_figs.py -> data/effect_figs.json) -
+PRE_ARMS = [("A0", "no preprocessing", ps.C.blue, "o"), ("A1", "eikonal and couplings removed", ps.C.orange, "s"),
+            ("A3", "Maitre", ps.C.sky, "^"), ("A2", r"$R$ as in eq. 3", ps.C.green, "D")]   # verdict_figs.ARMS names
+PRE_READS = load("preproc_settle", "data", "read.json")["reads"]
+
+
+def pre_read(axis, sub):
+    hit = [r for r in PRE_READS if r["axis"] == axis and (sub in r["read"] or r["read"].endswith(sub.rstrip()) and sub.endswith(" "))]
+    assert len(hit) == 1, (axis, sub, len(hit))
+    return hit[0]["arms"]
+
+
+def pre_dots(reads, name, loc="lower right"):
+    """One row per read, one marker per target; open marker: the run fails the validation-curve test."""
+    fig, ax = ps.figure()
+    opened = False
+    for i, (_, arms) in enumerate(reads):
+        for j, (a, _, col, mk) in enumerate(PRE_ARMS):
+            v, ok = arms.get(a) or [None, None]
+            if v:
+                ax.plot([v], [i + (j - 1.5) * 0.12], mk, color=col, mfc="none" if ok is False else col)
+                opened |= ok is False
+    rows_ = [lab for lab, _ in reads]
+    ax.set_xscale("log"); ax.set_xlabel(YLAB)
+    for _, lab, col, mk in PRE_ARMS:
+        ax.plot([], [], mk, color=col, label=lab)
+    if opened:
+        ax.plot([], [], "o", color=ps.C.grey, mfc="none", label="open: fails curve test")
+    rows(ax, rows_, 2.6 if opened else 2.2)
+    legend(fig, ax, loc)
+    save(fig, name)
+
+
+KIT = [("ee_uug_me2", r"$u\bar ug$", [("bulk core", "bulk"), ("deepest coll_y", "deepest collinear"),
+                                        ("deepest soft_x", "deepest soft")]),
+       ("ee_uugg_me2", r"$u\bar ugg$", [("bulk core", "bulk"), ("deepest coll_gg_y", r"deepest $gg$ collinear"),
+                                          ("deepest coll_qg_y", r"deepest $qg$ collinear"), ("deepest soft_x", "deepest soft")])]
+
+
+def pre_kit(which):
+    """e+e- -> u ubar g(g) per region: fine-tuned from the catalogue parent, or from scratch."""
+    rows_ = []
+    for p, pl, regs in KIT:
+        for sub, lab in regs:
+            if which == "finetuned":
+                axis = "phase space, fine-tuned (bulk core)" if sub == "bulk core" else "phase space, fine-tuned"
+            else:
+                axis = "training region" if sub == "bulk core" else "phase space, from scratch"
+            rows_.append((f"{pl}, {lab}", pre_read(axis, f"{p} {sub}")))
+    pre_dots(rows_, f"pre_kit_{which}")
+
+
+def pre_legs_zeroshot():
+    lz = "legs, zero-shot"
+    pre_dots([(r"catalogue $2\to4$", pre_read(lz, "H2 zero-shot")),
+              (r"catalogue $2\to5$", pre_read(lz, "H2p5 zero-shot")),
+              (r"$Z+4g$", pre_read(lz, "Z+4g zero-shot from n<=3 raw")),
+              (r"$Z+4g$, shape only", pre_read(lz, "affine-mapped"))], "pre_legs_zeroshot")
+
+
+def pre_legs():
+    lf, ls = "legs, fine-tuned", "legs, from scratch (control)"
+    pre_dots([(r"$Z+4g$ fine-tuned, $D_{\rm train}=10^3$", pre_read(lf, "Z+4g D_ft 1000 ")),
+              (r"$Z+4g$ fine-tuned, $D_{\rm train}=10^4$", pre_read(lf, "Z+4g D_ft 10000")),
+              (r"$Z+4g$ from scratch, $D_{\rm train}=10^3$", pre_read(ls, "Z+4g D_ft 1000 ")),
+              (r"$Z+4g$ from scratch, $D_{\rm train}=10^4$", pre_read(ls, "Z+4g D_ft 10000"))], "pre_legs")
+
+
+def pre_loops():
+    f, s = "loops, fine-tuned", "loops, from scratch (control)"
+    pre_dots([("zero-shot", pre_read("loops, zero-shot", "H5 zero-shot")),
+              (r"fine-tuned, $D_{\rm train}=10^3$", pre_read(f, "H5 D_ft 1000 ")),
+              (r"fine-tuned, $D_{\rm train}=10^4$", pre_read(f, "H5 D_ft 10000")),
+              (r"from scratch, $D_{\rm train}=10^3$", pre_read(s, "H5 D_ft 1000 ")),
+              (r"from scratch, $D_{\rm train}=10^4$", pre_read(s, "H5 D_ft 10000"))], "pre_loops")
+
+
+def pre_pretraining():
+    e = load("preproc_settle", "data", "effect_figs.json")["pretraining"]
+    lab = {"catalogue parents": "catalogue pretraining"}
+    pre_dots([(lab.get(k, k.replace(r", $n\leq3$ parent", r" in the $n\leq3$ pretraining")), v) for k, v in e.items()],
+             "pre_pretraining")
+
 
 if __name__ == "__main__":
+    if sys.argv[1:]:   # one figure: python talk_figs.py pre_legs
+        globals()[sys.argv[1]](*sys.argv[2:]); sys.exit()
     ft_dsave("ee_uu"); ft_dsave("bbx_zz"); ft_at_scratch()
-    copy_kin_tth(); ladder_c0()
+    copy_kin_tth(); copy_kin_tth("z"); ladder_c0()
     dan_v4("generalisation"); dan_v4("tests")
     qn_audit(); pid_qn()
     suprio_families("interp"); suprio_families("extrap")
+    pre_kit("finetuned"); pre_kit("scratch"); pre_legs_zeroshot(); pre_legs(); pre_loops(); pre_pretraining()
