@@ -54709,12 +54709,19 @@ entries:
     answers_after: '2026-12-01T01:59:23+00:00'
     covers:
     - cc_disk
+  - said_at: '2026-12-01T20:03:30.427000+00:00'
+    text: 3. Yes
+    decision: D718
+    answers_after: '2026-12-01T10:17:05+00:00'
+    covers:
+    - cc_disk
   decisions:
   - D542
   - D556
   - D557
   - D605
   - D682
+  - D718
   next:
     7: 'runs_from_lxplus (17.3 GiB apparent on 2026-11-26, the only copy of lxplus sweeps'' trial dirs): once lxplus EOS has
       room for it (EOS ~24 GB logical free on 2026-11-26, too tight), copy it back with site copy FA ccin2p3 lxplus, verify
@@ -54924,8 +54931,10 @@ entries:
       about another result); 2026-11-16T20:00, 2026-11-10T02:08, 2026-11-14T04:31, 2026-10-22T02:42, 2026-10-06T00:17, 2026-10-15T02:49:
       unrelated'
     blocks: deleting amplitude_DSI's stored predictions
-    blocks_steps: &id003
+    blocks_steps:
     - 11
+    answered_at: '2026-12-01T12:26:27.869000+00:00'
+    decision: D718
   owner:
     agent: a21b8d52cb75bf027
     state: working
@@ -56215,15 +56224,6 @@ entries:
       if:
       - 'most bytes in preds/*.npy: numbers to the main session, Joaquin decides on deleting them'
       - 'most bytes elsewhere: name that kind and its families to the main session'
-  ask: 'Scope: D678 (''Then of course delete the model predictions'') was about FA''s runs. Should it also cover amplitude_DSI''s
-    132 GB of stored per-event predictions on lxplus (aspect_ratio kept whole)?'
-  waiting_since: '2026-12-01T10:17:05+00:00'
-  searched: 'site decisions --project FA: D678 (FA runs), the two amplitude_DSI sweep decisions: none names amplitude_DSI
-    predictions; 2026-12-01T02:07 (aspect_ratio only); 2026-12-01T01:25 (breakdown request); 2026-11-28T21:58 (a complaint
-    about another result); 2026-11-16T20:00, 2026-11-10T02:08, 2026-11-14T04:31, 2026-10-22T02:42, 2026-10-06T00:17, 2026-10-15T02:49:
-    unrelated'
-  blocks: deleting amplitude_DSI's stored predictions
-  blocks_steps: *id003
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
@@ -75327,7 +75327,7 @@ entries:
       or the 3x offset), 2026-10-26T02:03 (asks for quick Muon vs AdamW tests, not a default change), 2026-09-28T15:30 (diagram
       encoder and ema complaint, unrelated)'
     blocks: the default.yaml optimizer change only
-    blocks_steps: &id004
+    blocks_steps: &id003
     - 3
   owner:
     agent: acdebbc7902abe11c
@@ -75871,4 +75871,4 @@ entries:
     or the 3x offset), 2026-10-26T02:03 (asks for quick Muon vs AdamW tests, not a default change), 2026-09-28T15:30 (diagram
     encoder and ema complaint, unrelated)'
   blocks: the default.yaml optimizer change only
-  blocks_steps: *id004
+  blocks_steps: *id003
