@@ -101,6 +101,7 @@ def copy_kin_tth(b="h"):
     rr = ps.true_pred_hist(ax, [{"label": "predicted, trained with\n" r"$u\bar u\to t\bar t%s$, not $gg\to t\bar t%s$" % (X, X), "edges": e,
                                  "pred": np.histogram(x, e, weights=w)[0], "truth": np.histogram(x, e)[0].astype(float),
                                  "style": {"color": FT}}], xlabel=r"$\sqrt{\hat s}-\sum m_f$ [GeV]")
+    ax.set_ylabel("events, weight\n" r"$|\mathcal{M}|^2/|\mathcal{M}|^2_{\rm true}$")
     hn = np.histogram(x, e, weights=wn)[0]
     ax.stairs(hn, e, color=ps.C.grey, ls="--", label=r"true $|\mathcal{M}|^2$ of $u\bar u\to t\bar t%s$" "\nat the same momenta" % X)
     ax.set_ylim(bottom=min(0.5, hn[hn > 0].min() / 2))   # every filled bin of the second truth on the frame
@@ -134,7 +135,7 @@ def ladder_c0():
 
 
 # ---- Daniel's catalogue against ours (analysis/catalog_case/dan_on_v4.py) -------------------------------------------
-DAN_SETS = {"generalisation": {"H1": "new combinations", "H2": r"$2\to4$", "H2p5": r"$2\to5$", "H3": "top at other masses",
+DAN_SETS = {"generalisation": {"H1": "new particle combinations", "H2": r"$2\to4$", "H2p5": r"$2\to5$", "H3": "top at other masses",
                                "H5": "one loop", "H6": r"$\alpha_s=0.13$"},
             "tests": {"H7E": r"$\sqrt{\hat s}$ 6-20 TeV", "H7c": r"$p_T\geq30$ GeV", "PP4": r"$pp$ test",
                       "EE4": r"$e^+e^-$ test", "HD4": "held out, MadEvent", "HD5": "one loop, MadEvent"}}
@@ -185,6 +186,12 @@ def pid_qn():
 
 
 # ---- Suprio's LLM per family (analysis/llm_compare/heldout_per_process.py) ----------------------------------------
+# the interpolation families by initial state and final state (X: the family's final states, his row titles)
+ROWS = {r"$s\bar s$ annihilation": r"$s\bar s\to X$", r"$b\bar b\to\mu,\ \nu_\mu$": r"$b\bar b\to\mu$'s, $\nu_\mu$'s",
+        r"$gs$": r"$gs\to X$", r"$b\bar s$, $sb$": r"$b\bar s$, $sb\to X$", r"$c\bar u$": r"$c\bar u\to X$",
+        r"$ds$, $\bar s\bar s$": r"$ds$, $\bar s\bar s\to X$", r"$cb$, $\bar c\bar b$": r"$cb$, $\bar c\bar b\to X$"}
+
+
 def suprio_families(sp):
     import suprio
     from heldout_per_process import GROUPS
@@ -195,12 +202,12 @@ def suprio_families(sp):
             for t in ("c_best", "c_level_retrain")}
     arms = [("Suprio's language model, particle IDs", llm, "k", "*"),
             ("our Lorentz-equivariant network", ours["c_best"], ps.C.blue, "o"),
-            (r"same, plus mean $\log|\mathcal{M}|^2$ from diagrams", ours["c_level_retrain"], ps.C.vermillion, "D")]
+            ("same, each process's mean\n" r"$\log|\mathcal{M}|^2$ predicted from its diagrams", ours["c_level_retrain"], ps.C.vermillion, "D")]
     fig, ax = ps.figure()
     for i, (g, _) in enumerate(GROUPS[sp]):
         for _, d, col, mk in arms:
             ax.plot([np.median([d[n] for n in procs_of[g]])], [i], mk, color=col)
-    rows(ax, [short for _, short in GROUPS[sp]], 3.0)
+    rows(ax, [ROWS.get(short, short) for _, short in GROUPS[sp]], 3.0)
     ax.set_xscale("log"); ax.set_xlabel(YLAB)
     for lab, _, col, mk in arms:
         ax.plot([], [], mk, color=col, label=lab)
@@ -234,8 +241,8 @@ def pre_dots(reads, name, loc="lower right", proc=None):
     for _, lab, col, mk in PRE_ARMS:
         ax.plot([], [], mk, color=col, label=lab)
     if opened:
-        ax.plot([], [], "o", color=ps.C.grey, mfc="none", label="open: validation loss far\nabove training loss")
-    rows(ax, rows_, 2.6 if opened else 2.2)
+        ax.plot([], [], "o", color=ps.C.grey, mfc="none", label=r"open: validation $\gg$ training loss")
+    rows(ax, rows_, 2.7 if opened else 2.2)
     legend(fig, ax, loc)   # the process is in the slide title and the row labels: no room in the box
     save(fig, name)
 
