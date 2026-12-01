@@ -71875,6 +71875,10 @@ entries:
     5: 'Copy for legs on catalog_v4: the H2 (and H2p5) classes built as a trained class plus g, a, Z or H, read against their
       parent''s exact |M|^2 at the mapped event (tools/factorised_2to4.py extended to catalog_v4 names, parents compiled on
       CC), under v4_trial1262, v4_pid, v4_qn, with step 3''s C_med; design after step 3''s Daniel-split read'
+    6: 'Step 5''s 7 refused catalog_v4 probes (parents with a W and b or d beams: v4_dbx_bxguwm, v4_bbx_ddxwpwm, v4_udx_bbxwp,
+      v4_bbx_hhwpwm, v4_bbx_ghwpwm, v4_bbx_gwpwm): read why the labeller does not reproduce the parent''s val labels (v4_bbx_gwpwm''s
+      pool carries recipe.json.wt1480327: labels at the old top width 1.480327?), then label the mapped events at the pool''s
+      own physics and read the 7 under step 5''s design (REREAD of the legs_v4 batch).'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -71914,6 +71918,13 @@ entries:
       if:
       - 'copies on most classes: the copy reading for legs holds on the catalog model too'
       - 'does not: reported with step 3, the catalog model builds the extra leg itself'
+    6:
+      feeds: 'D632 for extra legs on catalog_v4: whether the ''no copy'' reading holds on every probe with a trained parent,
+        the W-parent ones included'
+      if:
+      - 'pool physics recoverable and the 7 read like the rest: add them to the step 5 counts and figure'
+      - 'pool labels unrecoverable or the pool mislabelled against its recipe: report the 7 as unreadable in sec:extrap-copy
+        and send the pool to its owner (width_regen)'
   owner:
     agent: aca7b5e11137608a0
     state: working
