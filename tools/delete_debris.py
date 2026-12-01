@@ -63,6 +63,9 @@ PRED_PREFIXES = ("zz_v4_short_", "zz_v4_long_")
 CATFT = ["zz_catft_sep", "zz_catft_emafix", "zz_catft_refit_emafix"]
 RUN_PRED_RE = re.compile(r"/(preds|sigma)_(train|val|test)\.npz$|/preds/[^/]+\.(npy|npz|h5|gz)$"
                          r"|/kit_benchmark/(predictions\.h5|sigma_ln\.npy)$")
+STAGES = ("preds", "kit_benchmark", "sigma_stage")   # subdirs a run writes predictions into
+# names too generic to say which run an entry reads: the stage subdirs and the dirs that hold many runs' families
+CONTAINERS = set(STAGES) | {"models", "plots", "kit", "runs", "sweeps", "runs_from_lxplus"}
 SCRATCH_PREFIXES = ("zeroshot_", "signed_ab_", "kshot_", "rebuild_", "f24net_run_", "kitprec_", "evalbest_")
 
 
@@ -190,7 +193,7 @@ def run_pred_files(roots, plan=None):
                 p = os.path.join(d, f)
                 if not RUN_PRED_RE.search(p) or os.path.islink(p):
                     continue
-                run = re.split(r"/(?:preds|kit_benchmark)(?:/|$)", d)[0] if re.search(r"/(preds|kit_benchmark)(/|$)", d) else d
+                run = re.split(r"/(?:%s)(?:/|$)" % "|".join(STAGES), d)[0]   # out of the stage subdirs to the run
                 try:
                     age = now - os.lstat(p).st_mtime
                 except OSError:          # vanished mid-walk
@@ -202,8 +205,8 @@ def run_pred_files(roots, plan=None):
                 elif any(re.search(r"(?<![\w.-])%s(?![\w.-])" % re.escape(x), live)   # a whole name, not a substring
                          for x in {os.path.relpath(run, root), os.path.basename(run)}):
                     yield p, "run named by a live job"
-                elif any(set(os.path.relpath(run, root).split(os.sep)) & w for w in words.values()):
-                    comps = set(os.path.relpath(run, root).split(os.sep))
+                elif any((set(os.path.relpath(run, root).split(os.sep)) - CONTAINERS) & w for w in words.values()):
+                    comps = set(os.path.relpath(run, root).split(os.sep)) - CONTAINERS
                     yield p, "named by open work of " + ",".join(sorted(e for e, w in words.items() if comps & w))
                 elif age <= 86400:
                     yield p, "written within a day"

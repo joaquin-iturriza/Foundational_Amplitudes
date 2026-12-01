@@ -219,14 +219,17 @@ def test_run_preds_only_prediction_files():
         for n, body in (("squeue", "exit 1"), ("scontrol", "echo StdOut=%s" % out)):
             open(os.path.join(b, n), "w").write("#!/bin/sh\n%s\n" % body)
         plan = os.path.join(t, "plan.yaml")
-        open(plan, "w").write("entries:\n- id: held_one\n  status: held\n  next: {1: 'read runs/held_fam preds'}\n"
+        open(plan, "w").write("entries:\n- id: held_one\n  status: held\n  next: {1: 'read runs/held_fam preds, sigma_stage of kit/named_kit'}\n"
                               "  findings: ['a done read of runs/past_fam']\n- id: cc_disk\n  next: {1: 'a'}\n")
-        for f in ("runs/held_fam/r/preds_val.npz", "runs/past_fam/r/preds_val.npz"):
+        for f in ("runs/held_fam/r/preds_val.npz", "runs/past_fam/r/preds_val.npz",
+                  "runs/kit/named_kit/sigma_stage/preds_val.npz", "runs/kit/other_kit/sigma_stage/preds_val.npz"):
             q = os.path.join(p, f)
             os.makedirs(os.path.dirname(q))
             open(q, "wb").write(b"\0" * 100)
             os.utime(q, (old, old))
-        files.update({"runs/held_fam/r/preds_val.npz": 0, "runs/past_fam/r/preds_val.npz": 1})
+        # 'kit' and 'sigma_stage' are containers: only the run the entry names by its own name is kept
+        files.update({"runs/held_fam/r/preds_val.npz": 0, "runs/past_fam/r/preds_val.npz": 1,
+                      "runs/kit/named_kit/sigma_stage/preds_val.npz": 0, "runs/kit/other_kit/sigma_stage/preds_val.npz": 1})
         txt = _run(s, p, b, "--classes", "run_preds", "--plan", plan)
         assert "queue unreadable" in txt and all(os.path.exists(os.path.join(p, f)) for f in files), txt
         open(os.path.join(b, "squeue"), "w").write("#!/bin/sh\necho 7\n")
@@ -237,5 +240,5 @@ def test_run_preds_only_prediction_files():
             assert os.path.exists(os.path.join(p, f)) != bool(gone), (f, txt)
         assert "INPUT run_preds" in txt and "pool_rows.npy" in txt and "run named by a live job" in txt, txt
         assert "named by open work of held_one" in txt, txt    # cc_disk's own record ('a') keeps nothing
-        assert "deleted run_preds: 7 entries" in txt, txt
-        assert len(open(os.path.join(s, "..", "m.tsv")).read().splitlines()) == 7
+        assert "deleted run_preds: 8 entries" in txt, txt
+        assert len(open(os.path.join(s, "..", "m.tsv")).read().splitlines()) == 8
