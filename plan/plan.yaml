@@ -70431,6 +70431,12 @@ entries:
     blocks: every submission of step 2
     blocks_steps:
     - 2
+    answered_at: '2026-12-01T19:11:43+00:00'
+    decision: D710
+    withdrawn_at: '2026-12-01T19:11:43+00:00'
+    withdrawn_why: 'Superseded by Joaquin''s later decisions on this comparison: D646 (the catalogue design), D708 ''match
+      compute, not epochs'', D710 (compute matched as equal steps at equal batch) and his go at ~285 GPU-h; the cost and the
+      regeneration scope this ask priced are no longer the design'
   - ask: 'GPU budget: about 761 GPU-h (V100 rates), above 100 with no decision covering it. Joaquin, the catalogue comparison
       at the catalog batch 4096 (the batch scan''s critical batch) with 10 epochs of each catalogue kept: 268311 steps on
       ours, 330078 on Daniel''s. At batch 4096 a V100 step on our catalogue takes 0.66 s (batch-scan trials at 4096, same
