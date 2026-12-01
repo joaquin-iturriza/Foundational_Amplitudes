@@ -54715,6 +54715,12 @@ entries:
     answers_after: '2026-12-01T10:17:05+00:00'
     covers:
     - cc_disk
+  - said_at: '2026-12-01T20:03:30.427000+00:00'
+    text: 2. Yes
+    decision: D719
+    answers_after: '2026-12-01T10:17:05+00:00'
+    covers:
+    - cc_disk
   decisions:
   - D542
   - D556
@@ -54722,6 +54728,7 @@ entries:
   - D605
   - D682
   - D718
+  - D719
   next:
     7: 'runs_from_lxplus (17.3 GiB apparent on 2026-11-26, the only copy of lxplus sweeps'' trial dirs): once lxplus EOS has
       room for it (EOS ~24 GB logical free on 2026-11-26, too tight), copy it back with site copy FA ccin2p3 lxplus, verify
@@ -54923,6 +54930,8 @@ entries:
       upload on draft results) and 2026-11-14T04:31 (a pasted SciPost draft): none rules on deleting predictions'
     blocks: nothing
     blocks_steps: []
+    answered_at: '2026-12-01T12:26:27.869000+00:00'
+    decision: D719
   - ask: 'Scope: D678 (''Then of course delete the model predictions'') was about FA''s runs. Should it also cover amplitude_DSI''s
       132 GB of stored per-event predictions on lxplus (aspect_ratio kept whole)?'
     at: '2026-12-01T10:17:05+00:00'
