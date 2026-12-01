@@ -75454,6 +75454,23 @@ entries:
       every _smix pool (val, test, train) of the 153 catalog_v4 W-plus-b tree processes at 200 events, 8 jobs (7ccadf8d cfb6b67b
       1ba94545 1cd77eab 9f580ede 4e14962e 71b58796 88ef3845), then --apply on what differs. repo-reviewer passed both (backlog
       advanced).'
+  - at: '2026-12-01T20:53:33+00:00'
+    text: '2026-12-01: step 7 read. (a) Cause: the generator code that wrote the _smix pools reproduces them exactly. smix_cause
+      at f85f4c30f, private builds from git archive: FA-ccin2p3-4b5f0606 at ebdf0e444 for 11 processes, 9fc7c445 at a7dca1956
+      for 2. On 200 val events of all 13 (6 W-plus-b parents, 7 probes) the largest relative difference is 0 to 8e-10. Those
+      builds'' cards carry the patched top width indented ('' DECAY 6 1.480327e+00 # WT''). The current code writes it in
+      column 1, and at 1.4915, 1.480327 or 1.508336 it does not reproduce them (step 6). So the labels follow from how the
+      indented line was read, and the claim behind V4_WT = 1.4915 (7b00eb210 / 97bc94193: an indented DECAY line is skipped,
+      the compiled default 1.4915 used, so every pre-fix pool has 1.4915) does not hold for these pools. Test: width_check
+      with the indented card at 1.480327 and 1.4915, and with WT 0 (FA-ccin2p3-1c837df3, @abe888336). (b) First census (tools/relabel_pools.py
+      --select wb --head 200 @af5994c15, 8 jobs, all failed on their own error records, log read, E11661-E11667 acked). Of
+      431 _smix pools of the 153 W-plus-b processes, 361 were read. Not reproduced: 52 of 73 train, 123 of 144 val, 123 of
+      144 test, 123 processes, including processes with an external top (v4_bb_bhtwm: median 1.3e-3, max 0.28). 70 train pools
+      refused: their .alphas.npy holds 10000 rows for a 100000-row pool (a sidecar defect a run with data.target_physics_orders
+      reads; to report to catalog_case). The labeller takes 1.2e-4 s per event (median), 1e-3 at most. Fix abe888336: alpha_s
+      from the pools'' rule, sidecar checked where it has the row. (c) The defect is likely catalog-wide, wherever the top
+      width enters. Census of every catalog_v4 tree _smix val pool (--select v4, f54fd5415, 8 jobs: 8ed66018 c8fbae8f 746f9f52
+      80662e76 045b5201 f458963d 160445ba 81687964). No --apply until the repo-reviewer passes.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
