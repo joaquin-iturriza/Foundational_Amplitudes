@@ -162,6 +162,10 @@ def pidqn():
               (f"{MSE_LAB}, particles encoded\nby their quantum numbers", f"{MSE_LAB}, particles encoded\nby particle IDs"))
     scatter_ax(a, g, xl, yl, "paper_pidqn", legend="upper left")
     ps.save(fig, os.path.join(FIGS, "paper_pidqn" + SUF))
+    unseen_fig()
+
+
+def unseen_fig():
     fig, b = ps.figure(width="half")
     unseen(b)
     ps.save(fig, os.path.join(FIGS, "paper_unseen" + SUF))
@@ -393,6 +397,6 @@ def inputs(ax):
 if __name__ == "__main__":
     fns = {"pidqn": pidqn, "muon": muon, "ft": ft, "ft_median": lambda: ft("muon_ft.json", FT_MEDIAN, "paper_muon_ft_median"), "ft_low": lambda: ft("muon_ft_lowloss.json", FT_LOW, "paper_muon_ft_lowloss"), "pp": pp, "target": target, "pp_direct": pp_direct, "pp_bound": pp_bound}
     if MED:   # pp_bound: its pp-only arm's predictions were deleted on CC; ft, pp, pp_direct are not this request's
-        fns = {k: fns[k] for k in ("pidqn", "muon", "target")}
+        fns = {k: fns[k] for k in ("pidqn", "muon", "target")} | {"unseen": unseen_fig}
     for k in (fns if sys.argv[1:] in ([], ["all"]) else sys.argv[1:]):
         fns[k]()
