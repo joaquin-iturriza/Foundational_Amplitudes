@@ -67416,6 +67416,11 @@ entries:
       closest to enough (mu_p within 0.83 sigma_p, median) but no target makes the mean or the spread more predictable for
       a fitted predictor: from process features alone no preprocessing is predicted best (0.018 vs R 0.065); R and mass dimension
       removed carry best to other energies and generators without the run card.'
+  - at: '2026-12-01T01:44:11+00:00'
+    text: '2026-12-01 ~02:45 Joaquin approved the corrected curve test (''Yes okay, that''s fine''). read.json = read_step13_settled.json
+      (checked identical, reproduced by read.py), committed dcde88a81. Redrawn: verdict_legs_zng, verdict_kit_finetuned_uugg,
+      effect_finetune (b25b31f48; captions scratchpad capb_*.txt, check_caption OK); every other verdict/effect png identical.
+      Repo review of bfea9242c and 71417f49e launched.'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
