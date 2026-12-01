@@ -67321,9 +67321,9 @@ entries:
       sweeps_local/pre_zng3hpo_A7)
     '17': 40 CPU jobs of target_stats.py collect on CC (detach tstat_submit, resubmitted 2026-12-01 01:16); read by the same
       site run --job calls
-    '18': FA-ccin2p3-b500bbdc (production-path smoke) and detach chain zngarch_prod4. The chain is one driver for both searches
-      preproc_zngarch_{lloca,slim}_z4g (8 trials each, CC and lxplus); at its end zngarch_launch.py submits each model's 7
-      production runs and the scoring of its best trial. Then the read.
+    '18': detach zngarch_prod5 (drive.py searches preproc_zngarch_lloca_z4g and preproc_zngarch_slim_z4g, then zngarch_launch.py
+      production; finish about 2026-12-03T07:00); first wave FA-ccin2p3-24056f0a FA-ccin2p3-2b070676 FA-ccin2p3-4e8edfb8 FA-ccin2p3-44a4dfe7
+      FA-ccin2p3-8c11b4bd FA-ccin2p3-f5c05a6a
   handoff:
     state: '2026-12-01 ~02:10 UTC. Step 18 (D672 b, LLoCa against L-GATr slim 2.0 on Suprio''s Z+ng protocol, D674 go ~260
       GPU-h): design PASSED (reviewer a4acfef9c0ec9d085). D395 smokes: LLoCa FA-ccin2p3-602bfba3 0.1205 s/step, slim FA-ccin2p3-1a79f56c
