@@ -70875,7 +70875,7 @@ entries:
       - 'a fixable per-step cost found: fix it, re-measure, re-price step 4'
       - 'the cost is compute that does not shrink: state it, the 2.8x stands in the ask'
   step_waits:
-    '5': design reviewer
+    '5': FA-ccin2p3-3f940f83
     '4': step 5 profile job; Joaquin's go on the GPU ask
   handoff:
     state: '2026-12-01 ~18:00 UTC. Step 2 (the comparison) redesigned three times today: v1/v2 on the sweep template FIXed
