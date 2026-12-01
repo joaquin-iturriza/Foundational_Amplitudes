@@ -202,7 +202,7 @@ DAN_ROWS = [("H1", 2, r"new particles, $2\to2$ (flat)"), ("H1", 3, r"new particl
             ("H2p5", None, r"$2\to5$ (flat)"), ("HD4", "", r"$2\to5$ ($d\sigma$)"),
             ("H3", None, "top at other masses (flat)"),
             ("H5", None, "one loop (flat)"), ("HD5", None, r"one loop ($d\sigma$)"),
-            ("H7E", None, r"$\hat s^{1/2}$ 6-20 TeV (flat)"), ("HD4", "E20", r"$\hat s^{1/2}$ 6-20 TeV ($d\sigma$)"),
+            ("H7E", None, r"$\sqrt{\hat s}$ 6-20 TeV (flat)"), ("HD4", "E20", r"$\sqrt{\hat s}$ 6-20 TeV ($d\sigma$)"),
             ("H7c", None, r"$p_T>30$ GeV (flat)"), ("HD4", "c30", r"$p_T>30$ GeV ($d\sigma$)"),
             ("H6", None, r"$\alpha_s=0.13$ (flat)"), ("HD4", "as130", r"$\alpha_s=0.13$ ($d\sigma$)"),
             ("PP4", None, r"$pp$ 13 TeV ($d\sigma$)"), ("EE4", None, r"$e^+e^-$ ($d\sigma$)")]
@@ -225,10 +225,10 @@ def dan_rows():
 
 
 def dan_v4():
-    """Top panel: processes our catalogue did not train; bottom: trained processes pushed out of range and the test sets."""
+    """Top panel: processes our catalogue did not train; middle: trained processes pushed out of range; bottom: the test sets."""
     rs = dan_rows()
-    fig, axs = ps.figure(nrows=2, sharex=True)
-    for ax, part, extra in ((axs[0], rs[:9], 0.0), (axs[1], rs[9:], 2.0)):
+    fig, axs = ps.figure(nrows=3, sharex=True)   # three boxes: 17 rows in two collide (a root over the row above)
+    for ax, part, extra in ((axs[0], rs[:9], 0.0), (axs[1], rs[9:15], 0.0), (axs[2], rs[15:], 1.6)):
         for i, (_, _, d, v) in enumerate(part):
             ax.plot([d], [i], "o", color=ps.C.blue)
             ax.plot([v], [i], "s", color=ps.C.orange)
