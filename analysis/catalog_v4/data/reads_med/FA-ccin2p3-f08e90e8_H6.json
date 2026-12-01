@@ -1,0 +1,17 @@
+{
+"axis": "H6",
+"folder": "zz_v4_long_v4_het_default25_w8_x16_hp1262_adamw/H6",
+"max_rel_mse_diff": 2.4626507614256e-06,
+"med": {
+"v4_bbx_gvevex__as130": 0.0441339,
+"v4_dbx_abxd__as130": 0.0139289,
+"v4_dg_adg__as130": 0.0207298,
+"v4_dg_dhz__as130": 0.0203413,
+"v4_epem_bbxg__as130": 0.0311844,
+"v4_gg_gg__as130": 0.0316756,
+"v4_udx_ddxwp__as130": 0.0271777,
+"v4_udx_ggwp__as130": 0.0130209
+},
+"n": 8,
+"run": "FA-ccin2p3-f08e90e8"
+}

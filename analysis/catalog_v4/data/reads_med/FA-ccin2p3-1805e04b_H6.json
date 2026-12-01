@@ -1,0 +1,17 @@
+{
+"axis": "H6",
+"folder": "zz_v4_long_v4_het_default25_w8_x1_pidqn_pid/H6",
+"max_rel_mse_diff": 0.00010200205292831832,
+"med": {
+"v4_bbx_gvevex__as130": 0.0712876,
+"v4_dbx_abxd__as130": 0.0275674,
+"v4_dg_adg__as130": 0.028018,
+"v4_dg_dhz__as130": 0.0298592,
+"v4_epem_bbxg__as130": 0.0410123,
+"v4_gg_gg__as130": 0.00810909,
+"v4_udx_ddxwp__as130": 0.0414258,
+"v4_udx_ggwp__as130": 0.0254614
+},
+"n": 8,
+"run": "FA-ccin2p3-1805e04b"
+}

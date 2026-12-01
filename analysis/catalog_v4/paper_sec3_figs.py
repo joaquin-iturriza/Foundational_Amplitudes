@@ -156,7 +156,9 @@ def pidqn():
     """Particle encoding: the per-class scatter (paper_pidqn) and, as its own figure (Joaquin 2026-11-17: 'what is the
     relation between them?' -- two quantities, two figures), the zero-shot errors of the pretraining without tau,
     nu_tau and quartic vertices (paper_unseen)."""
-    g = pair_sets(m.PIDQN["qn"], m.PIDQN["pid"], SETS, m.class_of())
+    import med_reads   # the median: both arms from their 2026-11-30 re-reads (the pid arm's own predictions are gone)
+    run = {k: next(r for r, o in med_reads.REREAD.items() if o == v) if MED else v for k, v in m.PIDQN.items()}
+    g = pair_sets(run["qn"], run["pid"], SETS, m.class_of())
     fig, a = ps.figure(width="half")
     xl, yl = ((f"{Q_LAB},\nquantum numbers", f"{Q_LAB},\nparticle IDs") if MED else   # axis = formula, arm in <=2 words
               (f"{MSE_LAB}, particles encoded\nby their quantum numbers", f"{MSE_LAB}, particles encoded\nby particle IDs"))
