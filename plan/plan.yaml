@@ -70310,6 +70310,12 @@ entries:
     blocks: the batch (step 2)
     blocks_steps:
     - 2
+    answered_at: '2026-12-01T19:10:56+00:00'
+    decision: D710
+    withdrawn_at: '2026-12-01T19:10:56+00:00'
+    withdrawn_why: 'Superseded by Joaquin''s later decisions on this comparison: D646 (the catalogue design), D708 ''match
+      compute, not epochs'', D710 (compute matched as equal steps at equal batch) and his go at ~285 GPU-h; the cost and the
+      regeneration scope this ask priced are no longer the design'
   - ask: 'Scope: Daniel''s catalogue regenerated in our conventions instead of his published pools. Joaquin, for the catalog
       comparison you asked for on 2026-11-28 ("design a test that properly shows that for the types of extrapolations that
       we expect from a foundational model, our catalog shows a clear improvement that makes the switch worth it"): his catalogue
