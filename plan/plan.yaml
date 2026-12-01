@@ -55973,6 +55973,35 @@ entries:
       top-level name match keeps those runs whole; the 1-day keep, the 2x guard and the dry run come first. Note for A: files
       the open-work keep used to hold now reach the reader check, so the listing may come in under 20.8 GiB; that is not a
       stop.'
+  - at: '2026-12-01T20:19:28+00:00'
+    question: 'D712 (Joaquin 2026-12-01 ''2. Yes'': delete the 20.6 GiB of stored predictions on CC that no committed code
+      reads) and D713 (''3. Yes'': D678 extends to amplitude_DSI''s 132 GB of stored per-event predictions on lxplus, aspect_ratio
+      runs kept whole): (A) FA run_preds on CC without the ''named by open work'' keep, @c076eee84; (B) amplitude_DSI tools/delete_preds.py
+      @9b4c4d1 on lxplus runs/.'
+    prior: 'D678 run_preds CC delete FA-ccin2p3-d3d5ab67 freed 8.27 GiB and kept 20.77 GiB named by open work, 8.01 GiB read
+      by committed readers, 5.43 live job, 0.45 within a day; lxplus FA delete FA-lxplus-6812c5aa 0.96 GiB. amplitude_DSI
+      runs_usage @da485b9: preds .npy 132.43 GB of 409.06. Dead end: open-work keep over every path component (generic names).
+      Design 2026-12-01T20:09 FIX: part B lacked the running-job keep (fixed @9b4c4d1).'
+    measure: (A) dry run 'listed run_preds' GiB (expect at most ~20.8 plus files aged past a day), KEPT per reason (no 'named
+      by open work' line); delete 'deleted run_preds', df before/after. (B) dry run 'listed preds' GB and KEPT lines (aspect_ratio,
+      within a day, run named by a live job, queue unreadable); delete DELETE_PREDS_DONE GB, EOS quota project line before/after.
+    check: '(A) tests/test_delete_debris.py 10 passed @c076eee84: runs only named by a held entry (held_fam, kit/named_kit)
+      are now deleted; the zng_uq glob reader still keeps kit_A_uq_*; live job, within a day, pools INPUT, queue unreadable
+      keep-all unchanged. (B) tests/test_delete_preds.py 1 passed @9b4c4d1: deletes old runs/*/preds/*.npy, keeps aspect_ratio
+      runs, files under a day, model.pt, non-npy files, a run a live job names (amp_live_4); unreadable queue lists nothing;
+      dry run deletes nothing; refuses over 2x --expect-gb.'
+    fixed: '(A) roots, file patterns, reader keep, live-job keep, 1-day freshness, 2x guard as the passed D678 design. (B)
+      runs/<run>/**/preds/*.npy only (runs_usage.py''s preds_npy kind); a run whose name contains aspect_ratio (any case)
+      kept whole; live condor queue read at run time (job ad''s schedd, then -global, plus each job''s stdout, as FA delete_debris
+      @09a9ff78f): a run whose whole name a live job names is kept, an unreadable queue keeps everything; symlinks skipped;
+      2x guard.'
+    control: 'none: a deletion; df/quota change against the manifest total'
+    seeds: none
+    outcome: 'yes: dry runs list prediction files only, (A) at most about 20.8 GiB, (B) about 132 GB minus aspect_ratio''s;
+      deletes at the dry-run size free about that. no: a listing over 2x, a non-prediction file listed, or (B) queue unreadable:
+      stop and fix before deleting.'
+    sources: D712, D713 (Joaquin's words), D678, the passed D678 design (2026-12-01T04:13), the design review of 2026-12-01T20:09
+      (running-job keep), 2x guard and 1-day freshness as D550/D605 practice
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
