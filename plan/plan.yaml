@@ -71151,9 +71151,9 @@ entries:
       batch) replace the equal-epoch design it priced'
   owner:
     agent: a3644fabd50ef33a7
-    state: working
+    state: stopped
     since: '2026-12-01T20:41:03+00:00'
-    state_at: '2026-12-01T22:58:32.880000+00:00'
+    state_at: '2026-12-01T23:02:22.234000+00:00'
     context: 205423
     context_at: '2026-12-01T23:03:23+00:00'
   findings:
@@ -74823,9 +74823,9 @@ entries:
         W-plus-b'
   owner:
     agent: a53998e4ff765f50c
-    state: stopped
+    state: working
     since: '2026-12-01T21:35:34+00:00'
-    state_at: '2026-12-01T22:51:46.872000+00:00'
+    state_at: '2026-12-01T23:02:53.562000+00:00'
     context: 224107
     context_at: '2026-12-01T23:03:36+00:00'
   designs:
