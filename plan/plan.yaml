@@ -54732,6 +54732,8 @@ entries:
       stage 1 listing amplitude_dsi-lxplus-8de09732 (tools/sweep_prune.py @26780f0) writes SCRATCH/zz_sweep_prune/{sweeps,files,unmatched}.tsv
       on lxplus; read it, show Joaquin totals, the unmatched scan tags with GB and the aspect_ratio question, then stage 2
       PRUNE_ARGS=--delete; report GB freed and eos quota'
+    11: 'amplitude_DSI runs/ usage by file kind (runs_usage.py @eaf3423, job amplitude_dsi-lxplus-da860800, reads only): GB
+      per kind total and top 10 families, to the main session for Joaquin''s call on whether D678 reaches amplitude_DSI'
   done_when: null
   notes_ref: null
   match: cc_disk_*,zz_probe_*
@@ -55917,6 +55919,11 @@ entries:
       if:
       - 'listing reads right (winners, groups, unmatched tags): totals to Joaquin, then stage 2 deletes files.tsv'
       - 'a winner, group or tag wrong: fix sweep_prune.py, rerun stage 1'
+    11:
+      feeds: what on lxplus amplitude_DSI runs holds the 413 GB, for D678's reach
+      if:
+      - 'most bytes in preds/*.npy: numbers to the main session, Joaquin decides on deleting them'
+      - 'most bytes elsewhere: name that kind and its families to the main session'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
