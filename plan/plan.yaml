@@ -70125,6 +70125,19 @@ entries:
       --list on lxplus (checkout 71237c18f+): every pool of ltu_mk_T/TL1/TL2/TL3 and the three target probes prebuilt, sidecars
       present (NOALPHAS only on tree u u~ -> Z Z, alpha_s power 0). Draft section: a writer agent (aba00325eab3e425f) writes
       \section{...}\label{sec:looptransfer} in ~/drafts/fm_amplitudes_2026-11/paper.tex with one fresh reviewer.'
+  - at: '2026-12-01T18:56:26+00:00'
+    text: '2026-12-01 smokes S1/S2 read (code bc21d7bd76, CC V100): S2 scratch on R (FA-ccin2p3-6788aea7) and on V/B (ff856d16),
+      u u~ -> d d~ pure-QCD born d4, 50 steps: SMOKE_EXIT 0, offshell masks 1/1, HETEROSC sigma stage 250 steps, plots. S1
+      pretraining TL3 (1487d4b6, 23 pools, 50 steps at batch 16384, V100-SXM2): clean through sigma stage and plots; trainer
+      avg 0.414 s/step over all 50 steps (training only, validation excluded; first step ~1.4 s), the wall between log lines
+      includes a validation every step (validate_frac 0.01 of 50 steps), about 2 s each, which at 64000 steps is every 640
+      steps (100 x 2 s). Priced at 0.414 s/step: 5 pretrainings x (64000 x 0.414 s + sigma + validation) = 5 x 7.45 = 37.3
+      GPU-h, + cells 87.6 + T-43 fine-tunes 6.6 + smoke ~1 = ~133 GPU-h, within the ~141 approved (D702 + D707): pretrainings
+      submitted 19:44 (wall target 8.5 h, limit 12:45). Scratch arms (30 searches) driven from 19:47 (drive.py, CC only; site
+      pick width 8 at once, target 8 h). Item est-gpu-hours set to 141 and ltumk_* added to its match. Reader analysis/loop_transfer_uudd/transfer_read.py
+      written and self-checked on synthetic runs (ac6c427ff, tests/test_ltu_transfer_read.py): a V/B run''s raw truth is V/B
+      (experiment.py divides by the Born before preprocessing), so the reader tells V from V/B by which the raw truth equals
+      on every row and multiplies by B where needed.'
   handoff:
     state: 'GPU design of MK''s story line (backups/mk_loop_targets/mk_storyline_2026-12-01.txt) PASSED 2026-12-01 18:16 (third
       attempt; dead end recorded for the second). Generator: sweep/gen_transfer_pilot.py --canonical (aa31478ab, repo-reviewed):
