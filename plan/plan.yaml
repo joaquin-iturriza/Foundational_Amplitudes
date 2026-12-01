@@ -70246,10 +70246,6 @@ entries:
       horizon; fine-tune grid 4 targets x 3 D_train (Joaquin''s ''7. yes''), batch 128 for tree targets at 1e3/1e4, searched
       at 1e2 and for gg->ZH; revise design, review, smoke, submit at site pick''s width under his go (~285 GPU-h; preliminary
       ~234)'
-    7: 'No-encoder step rates (D709): scripts/job_step_profile.sh STEP_PROFILE_SET=catalog_case_nodiag_v4 and _dan @567b36787,
-      two one-GPU jobs, 300 steps at batch 2048/4096/8192/16384/32768 on step 4''s catalog_v4 cell and on Daniel''s catalogue
-      (trial_0058''s config), model.use_diagrams=false; then the batch frontier redrawn at those rates (batch_frontier.py
-      STEP_S), the step count (steps matched at equal batch, D710) and the re-price of step 6'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -71862,16 +71858,9 @@ entries:
       if:
       - 'design passes and cost <= ~285 GPU-h: submit'
       - 'cost above ~285 by more than the profile explains: ask Joaquin first'
-    7:
-      feeds: the batch and step count of the catalogue comparison and its GPU cost
-      if:
-      - 'the frontier still puts 16384 (or 8192) on top: 82520 steps at 16384 for both (10 of Daniel''s epochs), re-priced'
-      - 'another batch tops it: that batch, the step count re-derived as 10 of Daniel''s epochs at it, re-priced, sent to
-        Joaquin as the proposal'
   step_waits:
     '6': extrap_explain's relabel of the 52 catalog_v4 default25 classes whose _smix train labels the current generator does
       not reproduce (cause open) and step 7's frontier
-    '7': FA-ccin2p3-fcb20d40
   handoff:
     state: '2026-12-01 ~18:30 UTC. Step-5 profile read (FA-ccin2p3-3f940f83, finding 2026-12-01): catalog_v4 step-4 cell at
       V100 616 ms/step at batch 4096, 919 at 16384, 134.5 without the llm4lhc diagram encoder (45504 diagrams, max 808 per
