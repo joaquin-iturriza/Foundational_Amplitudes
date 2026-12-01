@@ -74062,7 +74062,7 @@ entries:
       - 'no diff explains it: relabel anyway (labels brought to their definition) and report the cause as unknown'
   owner:
     agent: ab645606aae7025bc
-    state: working
+    state: closed
     since: '2026-12-01T14:30:27+00:00'
     state_at: '2026-12-01T19:38:53.106000+00:00'
     context: 235936
@@ -74831,25 +74831,35 @@ entries:
     start: '2026-12-01T17:56:25+00:00'
     at: '2026-12-01T17:56:25+00:00'
   handoff:
-    state: 'Step 6 done and written (983d603a6, src claims mode fdde711e4/6160a1ac1). Step 5 read done (collect FA-ccin2p3-2cb5d8dc,
-      legs_test.py @1b9e02f79, figs/legs_v4_shape_errors): catalog_v4 one leg more, median C_med 0.07-0.14 (best run), 0.20-0.39
-      (particle-ID, quantum-number), copy slope b 0.02-0.11, every separable probe NO but qn +Z one YES one partial; 2->5
-      +g C_med 0.87/0.68/0.79, b 0.29/0.19/0.25, NO 19/21/20 of 23: unlike Daniel''s models (b ~0.5) no copy one leg more.
-      Write-up paragraph ''Extra legs on catalog_v4: the prediction does not copy the parent'' + fig:extrap_legs_v4 is UNCOMMITTED
-      in docs/results.tex (with the notes-editor''s mechanical edit at ~l.20608 and its four requested fixes applied); notes-editor
-      a660fe8e938973897 holds the lock, its re-check verdict not received: continue it (SendMessage), on PASS commit docs/results.tex
-      with .venv-cpu/bin first on PATH (legs_test needs it, ~5 min per claims run), then drop step 5. Step 6 (the 7 refused
-      W-parent probes) is new and open. Steps 2 and 4 held (D623).'
+    state: 'Step 5 paragraph committed (5c3dcd36d; notes-editor PASS; plan claims passes after 10931f157''s two-line x label:
+      under /usr/bin/python3, matplotlib 3.10.8, the one-line label ran off the canvas). The step 5 figure legs_v4_shape_errors
+      was redrawn at e337bd9e5 and handed back with a check_caption-OK caption; it has 125 read probes and 7 W-plus-b probes
+      listed apart. Step 6 (old) read: the 7 W-plus-b probes are refused because their parents'' and their own _smix val pools
+      (2026-10-26, generator 8bef50d7) are not reproduced by the current standalone. The _smixq pools of the same processes
+      (2026-11-07) are reproduced to 1e-10. No card variant reproduces _smix (top, Z, W widths, sm UFO widths, MT 173: FA-ccin2p3-71c701b7,
+      5173010d): a dead end, recorded. Training data: 52 of the 91 W-plus-b classes of catalog_v4_default25_train have _smix
+      train pools not reproduced (largest 1.3e-3 to 35, median up to 3.2e-2; 4.5% of the classes, 3.5% of train events). trial
+      1262 and the particle-ID / quantum-number pair trained on them. The catalog_case owner aa4d837bc7193b557 is told (class
+      list in the 2026-12-01 finding). Next: step 7 (the cause from the generator diff 8bef50d7..dee35a3c, confirmed by a
+      private standalone built at 8bef50d7; then a committed relabel tool, momenta kept, labels rewritten with a manifest,
+      for the 52 train pools and the W-plus-b val/test pools), then step 5 (rebuild the 7 probes'' mapped pools: legs_v4pools
+      for their chunks, atmap reads of 3 arms, collect, as a REREAD of legs_v4; redraw). Open question for Joaquin, held by
+      the coordinator until the relabel: read 3 of the 7 (u d~ -> a b b~ W+, u d~ -> b b~ g W+, b b~ -> g g W+ W-) on _smixq
+      now (another sampling than the other 125)?'
     decisions: 'Joaquin''s: D632, D641 (one seed), D613/D614/D636, D623 holds 2 and 4. Mine: (1) catalog_v4 reads on the plain
-      val pool via at_entry (row pairing; the held-out recipes define that sampling; reviewer PASS). (2) chunks grouped by
-      parent (datagen.ensure_backend has no lock). (3) Step 6''s paragraph update made, not asked (plan ask refused it as
-      not Joaquin''s call). (4) family sets (HH, W+ng) restricted to held-out processes; step 3 claims unchanged.'
-    ruled_out: As before.
-    running: none (step 5 batch all ended)
-    files: analysis/extrap_explain/{legs_test,copy_collect,neighbour_pools}.py, scripts/job_extrap_copy.sh, analysis/extrap_explain/data/legs_{test,collect}.json,
-      legs_reads.npz, figs/legs_v4_shape_errors, analysis/catalog_daniel/factorised_2to4.py (claims mode), docs/results.tex
+      val pool via at_entry (reviewer PASS). (2) Chunks grouped by parent (ensure_backend has no lock). (3) The 7 stay listed
+      apart, never read against a labeller that does not reproduce their pools (the design''s 1e-6 self-check, not loosened).
+      (4) width_check builds private standalones (MG5_WORK_DIR under TMPDIR, asserted), because the driver reads the card
+      by an absolute path. (5) job_extrap_copy.sh asks --tmp=0: builds are 3-4 MB each, measured. (6) The relabel is a data
+      repair (labels brought back to their definition), no go needed (coordinator 2026-12-01).'
+    ruled_out: 'As before, and: top width (1.4915 / 1.480327 / 1.508336), Z width 2.4952, W width 2.085, the sm UFO widths,
+      MT 173 as the cause of the _smix labels.'
+    running: none
+    files: analysis/extrap_explain/neighbour_pools.py (width_check, VARIANTS, pool_alphas), scripts/job_extrap_copy.sh (width_check
+      stage), analysis/extrap_explain/legs_test.py, data/legs_test.json, figs/legs_v4_shape_errors; width_check outputs in
+      the logs of FA-ccin2p3-71c701b7, 5173010d, eedf35c2, 12f1dffe, fefaea39, 1da8556d, 74799524, 1cd371bf, 051f7522; docs/results.tex
       sec:extrap-copy
-    written: '2026-12-01T07:41:20+00:00'
+    written: '2026-12-01T19:43:16+00:00'
   findings:
   - at: '2026-11-28T20:36:53+00:00'
     text: 'Smoke FA-ccin2p3-41e98a01 failed in neighbour_pools.py: the Daniel-catalog standalone dc_gg_ttxh_standalone had
