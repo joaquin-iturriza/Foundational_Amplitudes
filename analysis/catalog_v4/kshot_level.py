@@ -18,7 +18,7 @@ Also the loop-induced pools' offsets (names ending in _loop), against log((16 pi
 one-loop amplitude carries and no tree does (par. What a few labelled events fix, on Daniel's catalog).
     python3 analysis/catalog_v4/kshot_level.py   -> data/kshot_level.json, figs/kshot_level.{png,pdf}
     python3 analysis/catalog_v4/kshot_level.py --paper   -> figs/paper_kshot_level (the draft's Sec. 5, from the JSON)
-    python3 analysis/catalog_v4/kshot_level.py --paper-med   -> figs/paper_kshot_level_med, data/kshot_curves_med.json:
+    python3 analysis/catalog_v4/kshot_level.py --paper-med [--replot]   -> figs/paper_kshot_level_med, data/kshot_curves_med.json:
         the same figure in the median of |ln(pred/true)| = |d| (D714): per probe med |d - offset| over its other events
         (mean over the draws), median over the axis' probes; floor min_c med |d - c|
 The last line printed is the JSON of the numbers docs/results.tex quotes.
@@ -186,7 +186,9 @@ def paper(med=False):
     seed; the second printed), the eight axes in two panels of four, ordered by the zero-shot error, each panel with its
     own legend; dashed: each axis' floor. med: in the median of |ln(pred/true)| (D714), y ticks from the data."""
     import plot_style as ps
-    R = curves(med)[RUNS[0]]
+    J = os.path.join(HERE, "data", "kshot_curves_med.json")
+    # --replot: the committed med curves, not recomputed (~10 min)
+    R = (json.load(open(J))["runs"] if med and "--replot" in sys.argv else curves(med))[RUNS[0]]
     # med: the MSE figure's panels, order and colours (from its JSON), so the two versions read side by side
     O = json.load(open(os.path.join(HERE, "data", "kshot_curves.json")))["runs"][RUNS[0]] if med else R
     order = sorted(AXES, key=lambda a: -O[a]["offset"][0])
@@ -196,7 +198,8 @@ def paper(med=False):
         for a, c in zip(axes, (ps.C.blue, ps.C.vermillion, ps.C.green, ps.C.purple)):
             ax.plot(x, R[a]["offset"], "-o", color=c, label=NAMES[a])
             ax.axhline(R[a]["floor"], color=c, ls="--")
-        ax.plot([], [], "--", color=ps.C.grey, label="floor: best offset per process")
+        ax.plot([], [], "--", color=ps.C.grey, label=r"floor: $\min_c\,\mathrm{med}\,|\log r-c|$" if med
+                else "floor: best offset per process")
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xticks(x, [str(k) if k in (0, 1, 4, 16, 64) else "" for k in KCURVE])
         ax.set_xticks([], minor=True)
@@ -205,7 +208,7 @@ def paper(med=False):
             ax.set_ylim(min(0.95 * min(R[a]["floor"] for a in axes), ax.get_ylim()[0]), ax.get_ylim()[1])
         ax.set_yticks(yt, [f"{v:g}" for v in yt]); ax.set_yticks([], minor=True)   # plain numbers, not 6x10^-1
         ax.set_xlabel(r"$K$, events of the process")
-        ax.set_ylabel(r"$\mathrm{med}_{\rm proc}\,\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$" if med
+        ax.set_ylabel(r"$\mathrm{med}_{\rm proc}\,\mathrm{med}\,|\log r-\langle\log r\rangle_K|$, $r=|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true}$" if med
                       else r"median MSE$(\log|\mathcal{M}|^2)$")
     ps.layout(fig); ps.apply_headroom(fig)
     for ax in axs:

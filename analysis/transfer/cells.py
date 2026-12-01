@@ -57,7 +57,7 @@ def _mse(t):
 # (no evaluation, or one that does not reproduce the record) are printed when the figure is drawn (relm_delta.report)
 MEASURE = os.environ.get("TP_MEASURE", "mse")
 SUFFIX = "_relm" if MEASURE == "relm" else ""
-YLAB = (r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$" if MEASURE == "relm"
+YLAB = (r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$" if MEASURE == "relm"
         else r"MSE$(\log|\mathcal{M}|^2)$")
 
 

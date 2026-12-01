@@ -603,7 +603,8 @@ def paper_med(figs):
         ax.plot(*zip(*pts), mk, ls="", color=c, label=name)
         print(f"PAPER_BULK_MED {a}: " + " ".join(f"{v:.3g}" for _, v in pts))
     ax.set_xticks(range(3), [r"$u\bar ug$", r"$u\bar ugg$", r"$t\bar t$, one loop"]); ax.set_xlim(-0.6, 2.6)
-    ax.set_yscale("log"); ax.set_ylabel(LNMED["me2"])
+    ax.set_yscale("log"); ax.set_ylabel(r"$\mathrm{med}\,|\log(X_{\rm pred}/X_{\rm true})|$, $X=|\mathcal{M}|^2$ or $|V|$")
+    ax.set_ylim(0.5 * min(min(l.get_ydata()) for l in ax.get_lines()), None)   # the lowest marker whole inside
     ps.legend(ax, "upper left", fontsize=LEG_PT); ps.make_room(ax)
     out.append(ps.save(fig, os.path.join(figs, "kitvm_paper_bulk_med")))
     for w in out:
