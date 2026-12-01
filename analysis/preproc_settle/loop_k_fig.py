@@ -20,8 +20,8 @@ def scatter(base, ys, ylab, loc, lo):
     ax.plot([lo, hi], [lo, hi], color="0.5", linestyle=":", label="$y=x$")
     for key, lab, c in ys:
         cat = [k for k in cl if k != "ee_tt_loop"]
-        ax.plot([cl[k]["V/B"] for k in cat], [cl[k][key] for k in cat], "o", color=c, label=lab + r", catalogue")
-        ax.plot([cl["ee_tt_loop"]["V/B"]], [cl["ee_tt_loop"][key]], "*", color=c, label=lab + r", $e^+e^-\to t\bar t$")
+        ax.plot([cl[k]["V/B"] for k in cat], [cl[k][key] for k in cat], "o", color=c, label=(lab + ", " if len(ys) > 1 else "") + "catalogue")
+        ax.plot([cl["ee_tt_loop"]["V/B"]], [cl["ee_tt_loop"][key]], "*", color=c, label=(lab + ", " if len(ys) > 1 else "") + r"$e^+e^-\to t\bar t$")
     ax.set_xlim(lo, hi); ax.set_ylim(lo, hi); ax._ps_equal_limits = True
     ax.set_xlabel(HW + r"$\ln|V/B|$"); ax.set_ylabel(ylab)
     ps.legend(ax, loc)
