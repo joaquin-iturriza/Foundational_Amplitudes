@@ -424,6 +424,12 @@ class Sweep:
                 res = self.result_of(t)
             except RuntimeError as e:                  # its log could not be read: stays in flight, read next pass
                 log("%s: trial %d: %s" % (self.name, t["idx"], e)); continue
+            if res is None and stt == "COMPLETED" and t.get("unread", 0) < 3:
+                # a clean end whose RESULT_JSON is not in the log yet (FA-ccin2p3-c9a1a4db, 2026-12-01: written, read
+                # as missing at the end): read again next pass before calling it lost
+                t["unread"] = t.get("unread", 0) + 1
+                log("%s: trial %d: COMPLETED, no RESULT_JSON yet (read %d of 3)" % (self.name, t["idx"], t["unread"]))
+                continue
             if res and not res.get("failed"):
                 self.sampler.observe(t["hp_idx"], t["t_steps"], float(res["observe_loss"]),
                                      res.get("proc_val_losses"))
