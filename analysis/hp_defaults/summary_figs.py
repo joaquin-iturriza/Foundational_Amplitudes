@@ -210,7 +210,25 @@ def lnmed_pairs():
     arm = lambda a, r: agg[a][r]["axis"]["lnmed"]
     return {"long_68224": {r: {"AdamW": arm("AdamW_68224", r), "Muon": arm("Muon_68224", r)} for r in ("PP4", "EE4")},
             "scheduler_scratch": {r: {"WSD": arm("WSD", r), "cosine": arm("cosine", r)} for r in ("PP4", "EE4")},
-            "n_classes": {a: {r: agg[a][r]["n_classes"] for r in agg[a]} for a in agg}}
+            "n_classes": {a: {r: agg[a][r]["n_classes"] for r in agg[a]} for a in agg},
+            "ratio": {f"{x} over {y}": {r: ratio_ci(agg, x, y, r) for r in ("PP4", "EE4")}
+                      for x, y in (("Muon_68224", "AdamW_68224"), ("WSD", "cosine"))}}
+
+
+def ratio_ci(agg, x, y, r, n=2000):
+    """x's median-over-classes |ln ratio| over y's, its 95% bootstrap over the classes both have, widened by the
+    68224-step seed pair's ratio (muon_long.json reads R_seed, read in MSE: no saved predictions of that pair, an
+    assumption that the seed scatter is the same in |ln ratio|). A widened interval holding 1 is a tie."""
+    cx, cy = agg[x][r]["classes"], agg[y][r]["classes"]
+    keys = sorted(set(cx) & set(cy))
+    a, b = np.array([cx[k]["lnmed"] for k in keys]), np.array([cy[k]["lnmed"] for k in keys])
+    rng = np.random.default_rng(0)
+    boot = [np.median(a[i]) / np.median(b[i]) for i in (rng.integers(0, len(keys), len(keys)) for _ in range(n))]
+    lo, hi = np.percentile(boot, [2.5, 97.5])
+    sd = json.load(open(os.path.join(ROOT, "analysis/catalog_v4/data/muon_long.json")))["reads"][r]["all"]["R_seed"]
+    w = max(sd, 1 / sd)
+    return {"R": float(np.median(a) / np.median(b)), "boot95": [float(lo), float(hi)],
+            "widened": [float(lo / w), float(hi * w)], "seed_widening": w, "n_classes": len(keys)}
 
 
 def opt_sched(p):

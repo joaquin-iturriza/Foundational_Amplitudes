@@ -11,9 +11,17 @@ trial's steps (searches with at least MIN_TRIALS of them; the
 For every HP but lr the loss is first divided by the search's own quadratic fit of log10 loss in log10 of the effective lr (lr times the fine-tune lr scale) (least
 squares over its trials), so the lr each trial drew does not count as the HP's move; lr and the lr scale read the raw loss.
 The trials' own median |ln(|M|^2_pred/|M|^2_true)| is not recorded per trial, so both read val_loss_no_reg.
+  mattered  the spread exceeds the 95th percentile of the same spread over N_NULL shuffles of the losses among the
+          search's trials (the spread an HP without effect shows at that trial count and scatter); the answer per HP
+          and setting is the share of searches where it mattered (yes above 0.5); the seed spread is a drawn reference.
+  failures  trials that crashed or blew up (DyHPO's imputed penalty, no loss) at full budget, binned like the trials:
+          the failure share per tercile (an HP that makes runs blow up mattered; they are counted, never dropped).
+Prior (docs/results.tex, catalog_v2 census, analysis/catalog_v2/solo_b1k_inspect.py): within-sweep variance of the loss
+explained per HP at batch 1024, lr 34%, warm-up 3%, EMA 1%, L2 0.2%, final lr floor 0.1%; the tercile spread reads the
+same question in loss-ratio units, per search and setting, on every search we have.
 A guided search's trials co-vary in every HP, so a spread holds the other HPs' moves too (an upper bound on the HP's own).
-Figure figs/hp_sensitivity: per setting, one row per HP, each search's spread, the median per HP, the seed spread as the
-floor. Table data/sensitivity.json.
+Figure figs/hp_sensitivity: per setting, one row per HP, each search's spread (filled beyond its shuffle null, hollow
+within it), the median per HP, the seed spread drawn as a reference. Table data/sensitivity.json.
 """
 import json, math, os, sys
 from collections import defaultdict
@@ -38,32 +46,61 @@ def num(v):
         return None
 
 
-def one(x, sp, trials):
-    """(spread, band) of HP `sp` in one search, None when too few trials carry it."""
+N_NULL = 200   # permutations per search and HP
+RNG = np.random.default_rng(0)
+
+
+def groups(k, hs):
+    """Group index of each HP value: EMA on/off its two values, else the value's tercile (sorted, equal counts)."""
+    if k == "ema":
+        return np.array([1 if h == "true" else 0 for h in hs])
+    g = np.empty(len(hs), int)
+    for n, idx in enumerate(np.array_split(np.argsort(hs, kind="stable"), 3)):
+        g[idx] = n
+    return g
+
+
+def spread(g, v):
+    meds = [np.median(v[g == n]) for n in np.unique(g)]
+    return max(meds) / min(meds)
+
+
+def one(x, sp, trials, failed):
+    """(spread, its permutation null's 95th percentile, band, failure share per group) of HP `sp` in one search, None
+    when too few trials carry it."""
     k = sp["name"]
     if k == "training.ema_decay":
         trials = [t for t in trials if str(t["hp"].get("ema")).lower() == "true"]
-    if k == "ema":
-        g = defaultdict(list)
-        for t in trials:
-            g[str(t["hp"].get(k)).lower()].append(t["val_loss"])
-        if set(g) != {"true", "false"} or min(len(v) for v in g.values()) < 3:
-            return None
-        meds = [np.median(v) for v in g.values()]
-        best = min(t["val_loss"] for t in trials)
-        inband = {str(t["hp"].get(k)).lower() for t in trials if t["val_loss"] <= L.SEED * best}
-        return max(meds) / min(meds), len(inband) / 2
-    pts = [(num(t["hp"].get(k)), t["val_loss"]) for t in trials]
-    pts = sorted(p for p in pts if p[0] is not None and (p[0] > 0 or "log" not in sp.get("type", "")))
-    if len(pts) < MIN_TRIALS:
+        failed = [t for t in failed if str(t["hp"].get("ema")).lower() == "true"]
+    log = "log" in sp.get("type", "")
+    val = (lambda h: str(h).lower() if str(h).lower() in ("true", "false") else None) if k == "ema" else \
+        (lambda h: num(h) if num(h) is not None and (num(h) > 0 or not log) else None)
+    ok = [(val(t["hp"].get(k)), t["val_loss"]) for t in trials if val(t["hp"].get(k)) is not None]
+    bad = [val(t["hp"].get(k)) for t in failed if val(t["hp"].get(k)) is not None]
+    if len(ok) < MIN_TRIALS:
         return None
-    meds = [np.median([v for _, v in c]) for c in np.array_split(np.array(pts), 3)]
-    f = (lambda v: math.log10(v)) if "log" in sp.get("type", "") else (lambda v: v)
-    lo, hi = num(sp.get("low")), num(sp.get("high"))
-    best = min(v for _, v in pts)
-    near = [f(h) for h, v in pts if v <= L.SEED * best]
-    band = (max(near) - min(near)) / (f(hi) - f(lo)) if lo is not None and hi is not None and f(hi) > f(lo) else None
-    return max(meds) / min(meds), band
+    hs, v = [h for h, _ in ok], np.array([l for _, l in ok])
+    g = groups(k, hs)
+    if len(np.unique(g)) < 2 or min(np.bincount(g)) < 3:
+        return None
+    s = spread(g, v)
+    null = np.percentile([spread(g, RNG.permutation(v)) for _ in range(N_NULL)], 95)
+    # failed trials (no loss) binned with the same groups: EMA by value, else by the tercile edges of the full-budget trials
+    if k == "ema":
+        gb = groups(k, bad)
+    else:
+        edges = [max(h for h, n in zip(hs, g) if n == m) for m in (0, 1)]
+        gb = np.searchsorted(edges, bad, side="left") if bad else np.array([], int)
+    fail = [float(np.sum(gb == m) / (np.sum(gb == m) + np.sum(g == m))) for m in np.unique(g)]
+    best = v.min()
+    if k == "ema":
+        band = len({h for h, l in ok if l <= L.SEED * best}) / 2
+    else:
+        f = (lambda q: math.log10(q)) if log else (lambda q: q)
+        lo, hi = num(sp.get("low")), num(sp.get("high"))
+        near = [f(h) for h, l in ok if l <= L.SEED * best]
+        band = (max(near) - min(near)) / (f(hi) - f(lo)) if lo is not None and hi is not None and f(hi) > f(lo) else None
+    return s, float(null), band, fail
 
 
 def table():
@@ -76,6 +113,8 @@ def table():
         # their higher loss is the budget's, not the HP's
         tmax = max((t.get("t_steps") or 0) for t in trials) if trials else 0
         trials = [t for t in trials if (t.get("t_steps") or 0) >= 0.9 * tmax]
+        failed = [t for t in x["trials"] if t.get("val_from") == "penalty" and t.get("hp")
+                  and (t.get("t_steps") or 0) >= 0.9 * tmax]   # a trial that crashed or blew up: its HP values, no loss
         if x["setting"] is None or len(trials) < MIN_TRIALS:
             continue
         lrs = [L.eff_lr(x, t["hp"]) for t in trials]   # the effective lr: lr x the fine-tune lr scale
@@ -86,11 +125,13 @@ def table():
         for sp in x["space"]:
             if sp["name"] not in dict(HPS):
                 continue
-            r = one(x, sp, trials if sp["name"] in ("training.lr", "fine_tune.lr_scale") or detr is None else detr)
+            raw = sp["name"] in ("training.lr", "fine_tune.lr_scale") or detr is None
+            r = one(x, sp, trials if raw else detr, failed)
             if r:
                 out.append({"sweep": x["sweep"], "setting": x["setting"], "setup": L.setup(x) or x["setup"],
-                            "hp": sp["name"], "lr_removed": detr is not None and sp["name"] not in ("training.lr", "fine_tune.lr_scale"), "n_trials": len(trials), "spread": float(r[0]),
-                            "band": None if r[1] is None else float(r[1])})
+                            "hp": sp["name"], "lr_removed": not raw, "n_trials": len(trials), "n_failed": len(failed),
+                            "spread": float(r[0]), "null95": r[1], "mattered": bool(r[0] > r[1]),
+                            "band": None if r[2] is None else float(r[2]), "fail_share_by_group": r[3]})
     return out
 
 
@@ -103,9 +144,11 @@ def draw(rows):
         for i, k in enumerate(keys):
             rs = [r for r in rows if r["setting"] == st and r["hp"] == k]
             for su, (c, m) in L.SETUPS.items():
-                v = [r["spread"] for r in rs if r["setup"] == su]
-                if v:
-                    ax.scatter(v, i + rng.uniform(-0.25, 0.25, len(v)), marker=m, color=c, alpha=0.5, s=12)
+                for hit in (True, False):   # filled: beyond the search's own shuffle null; hollow: within it
+                    v = [r["spread"] for r in rs if r["setup"] == su and r["mattered"] == hit]
+                    if v:
+                        ax.scatter(v, i + rng.uniform(-0.25, 0.25, len(v)), marker=m, s=12, alpha=0.6,
+                                   facecolors=c if hit else "none", edgecolors=c)
             if rs:
                 ax.plot([np.median([r["spread"] for r in rs])] * 2, [i - 0.35, i + 0.35], color="k", lw=2)
         ax.axvline(L.SEED, color=ps.C.grey, ls="--")
@@ -118,6 +161,7 @@ def draw(rows):
     for su, (c, m) in L.SETUPS.items():
         if su in present:
             cells[0].scatter([], [], marker=m, color=c, label=su)
+    cells[0].scatter([], [], marker="o", facecolors="none", edgecolors=ps.C.grey, label="within shuffle noise")
     cells[0].plot([], [], color="k", lw=2, label="median")
     cells[0].plot([], [], color=ps.C.grey, ls="--", label="seed spread")
     L.place_legend(fig, cells)
@@ -135,11 +179,16 @@ def main():
                 summ[f"{st} | {n}"] = {"n_searches": len(rs), "spread_median": float(np.median(s)),
                                        "spread_q25_q75": [float(q) for q in np.percentile(s, [25, 75])],
                                        "share_below_seed": float(np.mean(np.array(s) <= L.SEED)),
+                                       "share_mattered": float(np.mean([r["mattered"] for r in rs])),
+                                       "fail_gap_median": float(np.median([max(r["fail_share_by_group"]) -
+                                                                           min(r["fail_share_by_group"]) for r in rs])),
+                                       "n_with_failures": sum(r["n_failed"] > 0 for r in rs),
                                        "band_median": float(np.median(b)) if b else None}
     json.dump({"seed_factor": L.SEED, "min_trials": MIN_TRIALS, "summary": summ, "searches": rows},
               open(os.path.join(HERE, "data", "sensitivity.json"), "w"), indent=1)
     for k, v in summ.items():
-        print(f"{k:45s} n={v['n_searches']:4d} spread {v['spread_median']:.3f} below seed {v['share_below_seed']:.2f} band {v['band_median']}")
+        print(f"{k:40s} n={v['n_searches']:4d} spread {v['spread_median']:.3f} mattered {v['share_mattered']:.2f} "
+              f"below seed {v['share_below_seed']:.2f} fail gap {v['fail_gap_median']:.2f} ({v['n_with_failures']}) band {v['band_median']}")
     draw(rows)
 
 
