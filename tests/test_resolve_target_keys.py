@@ -47,3 +47,18 @@ def test_finetune_inherits_r_parent_and_own_keeps_run(tmp_path):
     c = cfg(ft={"pretrained_path": _parent(tmp_path, {}), "target_stats": "own"})
     resolve_target_keys(c)
     assert c.data.target_physics_factor is True
+
+
+def test_finetune_takes_parent_model_when_network_differs(tmp_path):
+    from experiment import resolve_model_block
+    (tmp_path / "models").mkdir(exist_ok=True)
+    OmegaConf.save({"model": {"net": {"_target_": "models.lloca.LLOCAMuPTransformer", "num_heads": 8}}}, tmp_path / "config.yaml")
+    ft = {"pretrained_path": str(tmp_path / "models" / "best.pt")}
+    c = OmegaConf.create({"model": {"net": {"_target_": "models.lgatr_slim_mup.MuPLGATrSlim", "num_heads": 2}},
+                          "fine_tune": ft, "warm_start_idx": None})
+    resolve_model_block(c)
+    assert c.model.net.num_heads == 8
+    c = OmegaConf.create({"model": {"net": {"_target_": "models.lloca.LLOCAMuPTransformer", "num_heads": 16}},
+                          "fine_tune": ft, "warm_start_idx": None})
+    resolve_model_block(c)
+    assert c.model.net.num_heads == 16

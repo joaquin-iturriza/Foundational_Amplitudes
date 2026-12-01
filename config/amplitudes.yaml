@@ -177,6 +177,8 @@ plotting:
 
 defaults:
  - _self_
- - model: lloca
+ # L-GATr slim is the default network [Joaquin 2026-12-01: "we settled on lgatr slim as the default network ... we just
+ # switch lloca for it for now, while we wait for the Z+ng comparison"]; `model=lloca` still selects LLoCa
+ - model: lgatr_slim
  - default
  - local: none   # override with `local=desktop` on your Windows machine

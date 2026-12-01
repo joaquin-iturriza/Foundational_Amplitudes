@@ -228,10 +228,28 @@ def resolve_target_keys(cfg):
                 d[k] = False
 
 
+def resolve_model_block(cfg):
+    """A fine-tune whose parent is another network than the config's (the default is L-GATr slim, parents may be LLoCa)
+    takes the parent's whole model block from its config.yaml; same network: the run's own block (grow_width etc.)."""
+    ft = cfg.get("fine_tune", None)
+    pp = ft.get("pretrained_path", None) if ft is not None else None
+    if not pp or cfg.get("warm_start_idx", None) is not None:
+        return
+    pcfg = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(pp))), "config.yaml")
+    if not os.path.exists(pcfg):
+        return
+    pm = OmegaConf.load(pcfg).get("model", None)
+    if pm is not None and pm.get("net", {}).get("_target_") != cfg.model.net.get("_target_"):
+        LOGGER.warning(f"fine-tune: parent is {pm.net._target_}, not {cfg.model.net._target_}: the parent's model block is used")
+        with open_dict(cfg):
+            cfg.model = pm
+
+
 class AmplitudeExperiment(BaseExperiment):
     def init_physics(self):
         assert not self.cfg.training.force_xformers
         resolve_target_keys(self.cfg)
+        resolve_model_block(self.cfg)
 
         # Recipe-based data path: derive the dataset name list / amp_orders from
         # the `data.processes` spec before anything reads cfg.data.dataset.
