@@ -71359,6 +71359,18 @@ entries:
       q), test against the dense block-diagonal mask (tests/test_slim_heterosc.py, 9 passed). Not tested on a GPU yet: the
       resubmitted profiles FA-ccin2p3-ca1d6209 (v4) and -55be695a (Daniel''s) are its first GPU run. Daniel''s pools loaded
       (the failure came after data load).'
+  - at: '2026-12-01T23:00:54+00:00'
+    text: '2026-12-02 step 7 read (FA-ccin2p3-ca1d6209, V100-PCIE, job_step_profile.sh catalog_case_slim_v4 @f53c6f46c, the
+      slim xformers fix''s first GPU run, all 5 ran): L-GATr slim, step 4''s catalog_v4 cell, PROFILE total 103.4 / 105.7
+      / 139.2 / 239.7 / 393.0 ms at batch 2048 / 4096 / 8192 / 16384 / 32768 (data wait 2.6-6.9 ms); a ~100 ms floor below
+      4096, so 2048 costs as much as 4096. Cross-check: loop study''s slim 0.2295 s at 16384 on V100-PCIE vs ours 0.2397 (4%).
+      Against LLoCa no-encoder (583ef2e9): 1.0x at 4096, 1.96x faster at 16384, 2.3x at 32768. Frontier redrawn (batch_frontier.py
+      @984461c33, figs/batch_frontier.png @1a4044238; estimate: LLoCa''s L(S) law and the scan''s B_crit carried to slim):
+      at fixed V100 GPU-h the order is 8192 > 4096 > 16384 > 2048 ~ 32768 (25 h: -4.733, -4.707, -4.655, -4.583, -4.564; 50
+      h: -4.919, -4.893, -4.842, -4.770, -4.751); 8192 and 4096 within 0.026. Proposal (D694, D710): B = 8192, 165039 steps
+      for both catalogues = 10 of Daniel''s epochs (135.2M events) = 12.3 of ours; ours 165039 x 0.1392 s = 6.4 h per run.
+      Price waits on Daniel''s slim rate (FA-ccin2p3-55be695a); if his step is about ours, step 6 ~156 GPU-h (production 12
+      x 6.4 = 77, lr search 16 x 1.6 = 26, reads ~14, fine-tunes ~38, smoke ~1), under the ~285 go.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
