@@ -70239,13 +70239,12 @@ entries:
   decisions:
   - D629
   next:
-    6: 'Step 4 under D708 (match compute): both catalogues at batch 16384, each pretraining the same V100 time as 10 of Daniel''s
-      epochs (82520 steps x his measured step on step 4''s setup; planning 0.474 s -> 10.9 h; ours ~42.6k steps at 0.922 s,
-      ~6.35 epochs of 109.9M, on the existing pools); Daniel''s train pools must be prebuilt on CC first (not in its pool
-      cache; ~28 GB of 42 free) or his memmap cache''s derived inputs built; lr search 4 trials per cell at a quarter of the
-      horizon; fine-tune grid 4 targets x 3 D_train (Joaquin''s ''7. yes''), batch 128 for tree targets at 1e3/1e4, searched
-      at 1e2 and for gg->ZH; revise design, review, smoke, submit at site pick''s width under his go (~285 GPU-h; preliminary
-      ~234)'
+    6: 'Step 4 under D709/D710: encoder off, both catalogues at batch 4096 (no-encoder frontier, finding 2026-12-01) for 330078
+      steps (10 of Daniel''s epochs, 12.3 of ours), 4 cells (catalogue x QN/pID) x 3 seeds; lr search 4 trials per cell at
+      a quarter horizon; fine-tune grid 4 targets x 3 D_train; ~246 GPU-h. Before it: Daniel''s cell must load in step 4''s
+      setup (FA-ccin2p3-fcb20d40 failed: no dc_*_train_lhe pools in amp_data_cache after the catalog_daniel_train prebuild),
+      and the 52 W-plus-b classes relabelled (extrap_explain, owner a6d078836b4d19700); sweep configs set model.use_diagrams
+      false; revise design, review, smoke, submit under the ~285 go'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -71856,11 +71855,9 @@ entries:
     6:
       feeds: the catalogue comparison (D629)
       if:
-      - 'design passes and cost <= ~285 GPU-h: submit'
-      - 'cost above ~285 by more than the profile explains: ask Joaquin first'
-  step_waits:
-    '6': extrap_explain's relabel of the 52 catalog_v4 default25 classes whose _smix train labels the current generator does
-      not reproduce (cause open) and step 7's frontier
+      - 'Joaquin takes batch 4096 and the step count and the relabel is done: design, review, smoke, submit'
+      - 'he keeps 16384: 82520 steps, ~198 GPU-h, same path'
+  step_waits: {}
   handoff:
     state: '2026-12-01 ~18:30 UTC. Step-5 profile read (FA-ccin2p3-3f940f83, finding 2026-12-01): catalog_v4 step-4 cell at
       V100 616 ms/step at batch 4096, 919 at 16384, 134.5 without the llm4lhc diagram encoder (45504 diagrams, max 808 per
