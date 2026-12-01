@@ -69640,6 +69640,12 @@ entries:
       coupling-order input, alpha_s rule), not catalogue breadth; on the not-in-his-training probes his model is a further
       ~3x worse (PP4 2.32 vs 0.71). Step 2''s zero-shot reads need this seen-by-both calibration (DANID axis or the --seen
       split) to separate breadth from convention.'
+  - at: '2026-12-01T14:04:17+00:00'
+    text: '2026-12-01 deck dan_v4 figures redrawn @0629e183a: rows named by set; H1 split by multiplicity: 2->2 n=2 (both
+      in Daniel''s training) 0.142 vs 0.177, 2->3 n=11 (10 in his training) 1.27 vs 0.085, 2->4 n=31 1.54 vs 0.118. Held out
+      of both catalogues at tree 2->2/2->3: on our probes 1 (H1 2->3) plus H3''s 9 top processes (confounded MT); on Daniel''s
+      b-free held-out (existing_cross.json) 0 at 2->2, 3 at 2->3 (gg>gtt~ 0.28 vs 0.71, gg>tt~a 0.66 vs 0.24, gg>tt~h 2.8
+      vs 0.43). Legend: draft Sec. 5.1 ''The pretraining processes'', Ref. [20] = arXiv:2606.23791.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
