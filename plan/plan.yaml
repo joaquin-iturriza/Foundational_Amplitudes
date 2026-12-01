@@ -69090,6 +69090,29 @@ entries:
       NOALPHAS only on tree u u~ -> Z Z, alpha_s power 0, read by no run here). MK''s premise that u u~ -> t t~ exists only
       at 363-450 GeV is wrong: u u~ -> t t~ and e+e- -> t t~ one loop exist at 362-1000 GeV with Born sidecars (val/test)
       on both sites. CC free disk 12 GB of 512.'
+  - at: '2026-12-01T12:43:39+00:00'
+    text: '2026-12-01 MK''s Zulip update (backups/mk_loop_targets/kramer_zulip_2026-12-01.txt): data audit and finite-part
+      check, read from each pool''s recipe.json physics block (lxplus DATA_DIR + amp_data_cache; CC the same, CPU job ccj_f8d49caeb651;
+      script scratchpad audit3.py). Tree u u~ -> t t~: uubar_ttbar 363-1000 (1e5 train smix / 1e4 / 1e4, both sites), ''u
+      u~ > t t~ QED<=2'' (QCD + gamma/Z born), MT 172.5. Tree g g -> t t~: none in this convention (uniform sqrt(s), |cos|<0.9);
+      only catalog_v4''s v4_gg_ttx 345-6000 log-uniform, v4 cuts. One-loop QCD u u~ -> t t~: uubar_ttbar_nlo 362-1000 (5e4/5e3/5e3,
+      Born sidecars, both sites), ''QED<=2 [virt=QCD]'', i.e. QCD corrections to the mixed born. One-loop QCD g g -> t t~:
+      none in this convention; only kit_benchmark''s v4_gg_ttx_nlo (345-431 GeV log-beta and 431-50000 log, 1e4/1e3/1e3, v4
+      cuts, WT 1.4915, CC only). One-loop u u~ -> d d~: uubar_ddbar_nlo 25-1000 ''QED<=2 [virt=QCD]'': QCD loops on the born
+      summed over QED^2 = 0,2,4 (alpha_s^2, alpha_s alpha, alpha^2) incl. gluon-EW boson boxes in the O(alpha_s^2 alpha) term:
+      QCD+EW in MK''s sense. u u~ -> Z Z (''u u~ > z z [virt=QCD]'', 191/192-1000) and e+e- -> u u~ (''e+ e- > u u~ [virt=QCD]'',
+      25-1000): EW born, QCD loop only: already QCD only. All one-loop pools: loop_sm, MT = ymt = 172.5 (nlo_conventions PARAM_CARD_PATCHES),
+      WT 1.4915, MB 4.7, G_mu inputs; trees without a top carry the sm card''s unused MT 173.0. Missing for MK''s list: tree
+      and one-loop g g -> t t~ and the pure-QCD-born one loops of u u~ -> t t~ and u u~ -> d d~; entries added f61c98c2d (names
+      gg_ttbar, gg_ttbar_nlo, uubar_ttbar_qcdborn_nlo, uubar_ddbar_qcdborn_nlo; order vectors [0,0,2,0], [1,0,2,0]; MT 172.5,
+      WT 0: tops internal only, exact amplitude has no width, D154). Finite part (tools/nlo_conventions.py knobs 1-4): V =
+      (alpha_s/2pi) B [c2/eps^2 + c1/eps + c0], (4pi)^eps/Gamma(1-eps) pulled out, CDR/''t Hooft-Veltman (BLHA), bare UV-renormalised
+      c0 (no I-operator), mu_R^2 = s, alpha_s(M_Z) 0.118 one-loop running nf 5 at mu = sqrt(s); pools store c0*B (alpha_s/2pi
+      stripped). e+e- -> u u~ on CC with MadLoop''s Born sidecars: V/B = 2.4928058681 on every row of train (5e4), val, test
+      (min-max 2.4928058676-2.4928058687) = C_F(pi^2-8) = 2.492805868. MK''s alpha_s C_F(pi^2-8)/(2pi): 0.0468 at alpha_s
+      0.118; with alpha_s(sqrt s) per event 0.035 (1 TeV) to 0.058 (25 GeV), e.g. 33.2 GeV 0.0548, 353.8 GeV 0.0392, 964.5
+      GeV 0.0349. His 0.13 needs alpha_s = 0.33; formula matches ours, the number does not (0.126 = C_F(pi^2-8)/(2 pi^2),
+      a likely slip). The pools'' .alphas.npy sidecar holds 0.118 (alpha_s(M_Z)), not the running value.'
   handoff:
     state: 'GPU transfer design (steps 2+3) recorded 2026-11-30T02:18; design reviewer FIX 02:24 (9 points). Two need Joaquin:
       (1) run now on the ladder''s setup (plain log|M|^2, factors off, MSE) or wait for preproc_settle (his meeting words
