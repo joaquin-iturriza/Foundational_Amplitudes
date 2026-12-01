@@ -73401,6 +73401,20 @@ entries:
       paper text uploads (lr transfer under muP); 2026-11-06T19:52 is damping AdamW under Muon; 2026-11-17T04:27 is process
       choice for a Muon/Adam split; 2026-11-11T02:09, 2026-10-26T18:58, 2026-11-28T21:58, 2026-09-24T10:58 and 2026-11-13T04:16
       do not mention lr'
+    blocks_steps:
+    - 3
+  - ask: 'Scope: whether config/default.yaml also switches to Muon and layer decay 0.9 (now only the sweep templates do),
+      and whether Muon pretraining is centred on the AdamW lr law or about 3x above it'
+    at: '2026-12-01T14:35:35+00:00'
+    searched: 'site decisions --project FA (whole list); Joaquin''s messages read, none settles it: 2026-11-28T21:58 (seeds/tree
+      complaint), 2026-09-30T02:14 (old catalog split), 2026-11-17T04:27 (soft/collinear), 2026-12-01T10:40 (D685 only), 2026-10-06T00:17
+      (D1 plan to finish), 2026-10-14T16:48 (an upload), 2026-11-11T02:09 (cluster status), 2026-11-17T01:19 (figure guidance),
+      2026-10-05T04:33, 2026-10-15T13:07, 2026-10-15T13:14, 2026-11-16T20:00 (writing style skill), 2026-11-06T19:52, 2026-11-10T02:08
+      (an upload); 2026-11-14T04:31 (the draft paper source, no answer on default.yaml), 2026-12-01T11:18 (asks whether Muon
+      and Adam agreed on the optimum lr and suggests using the Adam law, but is a question and says nothing on default.yaml
+      or the 3x offset), 2026-10-26T02:03 (asks for quick Muon vs AdamW tests, not a default change), 2026-09-28T15:30 (diagram
+      encoder and ema complaint, unrelated)'
+    blocks: the default.yaml optimizer change only
     blocks_steps: &id006
     - 3
   owner:
@@ -73933,17 +73947,16 @@ entries:
     units: null
     start: '2026-11-30T23:03:45+00:00'
     at: '2026-11-30T23:03:45+00:00'
-  ask: 'Scope: this would change your decision of 2026-12-01, 11:18 that the Muon pretraining lr follows the AdamW law. That
-    decision rests on one 4264-step catalog_v3 search, which agreed with the law to within 1.16x. The two catalog_v4 Muon
-    pretraining searches (17056 and 68224 steps, 8 trials each) both put their best lr at the top edge of their window: 7.8e-3
-    and 3.65e-3, which is 3.3x and 2.8x the AdamW law, and both are only lower bounds. A law-centred window [c/3, 3c] at 68224
-    steps is [4.3e-4, 3.9e-3], so the best known value sits at its top edge. Should Muon pretraining keep the AdamW law, or
-    be centred at the law times about 3?'
-  waiting_since: '2026-12-01T13:01:08+00:00'
-  searched: 'site decisions --project FA read: D685, D686, D687 set the defaults and the law, and none weighs the catalog_v4
-    searches at their window edge. Joaquin''s messages read, none sets a Muon pretraining lr: 2026-12-01T11:18 is D686 itself;
-    2026-10-26T02:03 suggests trying Muon; 2026-11-17T01:19 is optimizer labels; 2026-11-14T04:31 and 2026-11-10T02:08 are
-    paper text uploads (lr transfer under muP); 2026-11-06T19:52 is damping AdamW under Muon; 2026-11-17T04:27 is process
-    choice for a Muon/Adam split; 2026-11-11T02:09, 2026-10-26T18:58, 2026-11-28T21:58, 2026-09-24T10:58 and 2026-11-13T04:16
-    do not mention lr'
+  ask: 'Scope: whether config/default.yaml also switches to Muon and layer decay 0.9 (now only the sweep templates do), and
+    whether Muon pretraining is centred on the AdamW lr law or about 3x above it'
+  waiting_since: '2026-12-01T14:35:35+00:00'
+  searched: 'site decisions --project FA (whole list); Joaquin''s messages read, none settles it: 2026-11-28T21:58 (seeds/tree
+    complaint), 2026-09-30T02:14 (old catalog split), 2026-11-17T04:27 (soft/collinear), 2026-12-01T10:40 (D685 only), 2026-10-06T00:17
+    (D1 plan to finish), 2026-10-14T16:48 (an upload), 2026-11-11T02:09 (cluster status), 2026-11-17T01:19 (figure guidance),
+    2026-10-05T04:33, 2026-10-15T13:07, 2026-10-15T13:14, 2026-11-16T20:00 (writing style skill), 2026-11-06T19:52, 2026-11-10T02:08
+    (an upload); 2026-11-14T04:31 (the draft paper source, no answer on default.yaml), 2026-12-01T11:18 (asks whether Muon
+    and Adam agreed on the optimum lr and suggests using the Adam law, but is a question and says nothing on default.yaml
+    or the 3x offset), 2026-10-26T02:03 (asks for quick Muon vs AdamW tests, not a default change), 2026-09-28T15:30 (diagram
+    encoder and ema complaint, unrelated)'
+  blocks: the default.yaml optimizer change only
   blocks_steps: *id006
