@@ -67549,6 +67549,16 @@ entries:
   - at: '2026-12-01T01:46:05+00:00'
     text: '2026-12-01 ~02:55 Repo review (reviewer a8b73505d7c213e06): bfea9242c PASS, 71417f49e PASS; backlog watermark not
       advanced (other entries'' commits pending).'
+  - at: '2026-12-01T03:57:13+00:00'
+    text: '2026-12-01 ~03:05 Step 4 check. (a) The corrected curve test cannot be applied to the slim n<=3 parent FA-lxplus-e27bd191
+      (runs/kit/kit_A_uq_zg_me2_n500000_t200000_pre_slim3_A0_seed43): its result.json has no train_eval_loss_no_reg_curve
+      (a joint run; data/kit_curves_raw_slim3_parent.json), so the 1.07 separation is still the old read (EMA validation against
+      the live-weight per-batch training median with L2), the same comparison that step 13 showed misleading on the catalogue
+      fine-tunes; its fail flag is unverified, not confirmed. The like-for-like read needs a train_eval pass at the parent''s
+      checkpoints (CPU/GPU eval job) or validation-only reading. (b) Not superseded: step 18 compares architectures (LLoCa
+      vs slim 2.0) at one fixed target (R as in eq. 3) per single n on Suprio''s split; step 4 asks whether the adopted target''s
+      gain holds on a second network (slim at layout 1.4.4, n<=3 -> 4 fine-tune, A0 vs the winner). No open plan ask holds
+      step 4 (plan show: open question none).'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
