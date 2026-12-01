@@ -71,12 +71,13 @@ def ft_at_scratch():
             ("FatS", FT, "s", "fine-tuned from catalogue\n" r"without $f\bar f\to ZZ$," "\nsame learning rate\nand schedule"))
     for i, (arm, col, mk, _) in enumerate(arms):   # three trainings per arm, differing only in random initialisation
         ys = [r["all"] for k, r in pr.items() if k.split("|")[3].split("_")[0] == arm]
-        ax.plot(ys, [i] * len(ys), mk, color=col, ms=8, alpha=0.8)
-    rows(ax, [a[3] for a in arms], 0.6)
+        ax.plot(ys, [i] * len(ys), mk, color=col, ms=8, mfc="none", mew=1.5)
+    rows(ax, [a[3] for a in arms], 1.0)
+    ax.plot([], [], "o", color=ps.C.grey, mfc="none", label="one training per\nrandom initialisation")
     ax.set_xscale("log"); ax.set_xlabel(YLAB); ax.xaxis.set_minor_formatter(NullFormatter())
     ax.set_xticks([3e-5, 1e-4], [r"$3\times10^{-5}$", r"$10^{-4}$"])
     ps.process_label(ax, PROC["bbx_zz"])
-    ps.layout(fig)
+    legend(fig, ax, "lower right")
     save(fig, "ft_at_scratch")
 
 
@@ -105,8 +106,8 @@ def copy_kin_tth(b="h"):
     ax.set_ylim(bottom=min(0.5, hn[hn > 0].min() / 2))   # every filled bin of the second truth on the frame
     ax.set_xscale("log"); rr.set_xscale("log")
     ps.process_label(ax, r"$gg\to t\bar t%s$" % X)
-    ps.layout(fig); ps.apply_headroom(fig)
-    ps.legend_free(ax)
+    ax.set_ylim(top=ax.get_ylim()[1] * 10 ** 4)   # decades above the histograms for the legend
+    ps.layout(fig); ps.legend(ax, "upper left")
     save(fig, "copy_kin_tth" if b == "h" else "copy_kin_tt" + b)
 
 
@@ -127,8 +128,8 @@ def ladder_c0():
     ax.plot(g, L.CF * (np.pi ** 2 - 8) + L.mitov_moch(g), color="k", ls="--", label=r"$b\bar b$ from $d\bar d$ plus" "\nthe $b$-mass logarithms")
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel(r"$\sqrt{\hat s}$ [GeV]"); ax.set_ylabel(r"finite part $c_0=V_{\rm fin}/(|\mathcal{M}_0|^2\alpha_s/2\pi)$")
-    ps.process_label(ax, r"$e^+e^-\to q\bar q$, one loop", loc="lower right")
-    legend(fig, ax, "upper left")
+    ps.layout(fig); ps.legend(ax, "upper left", title=r"$e^+e^-\to q\bar q$, one loop")
+    ax.set_ylim(top=ax.get_ylim()[1] * 30)   # decades above the curves for the legend
     save(fig, "ladder_c0")
 
 
@@ -150,7 +151,7 @@ def dan_v4(which):
     rows(ax, list(names.values()), 2.0)
     ax.set_xscale("log"); ax.set_xlabel(YLAB)
     ax.plot([], [], "o", color=ps.C.blue, label="pretrained on Daniel's\ncatalogue, 5 epochs")
-    ax.plot([], [], "s", color=ps.C.orange, label="pretrained on our\ncatalogue, trained longer")
+    ax.plot([], [], "s", color=ps.C.orange, label="pretrained on our\ncatalogue, 10 epochs")
     legend(fig, ax, "lower right")
     save(fig, f"dan_v4_{which}")
 
@@ -192,14 +193,14 @@ def suprio_families(sp):
     llm = {n: float(np.median(np.abs(v))) for n, v in suprio.llm("medabs").items()}   # median over his 3 seeds
     ours = {t: {n: q["median_abs_delta"] for n, q in load("llm_compare", "data", "split", f"{t}_heldout.json")["processes"].items()}
             for t in ("c_best", "c_level_retrain")}
-    arms = [("Suprio's LLM, particle IDs", llm, "k", "*"),
-            ("our LLoCa, same training\nprocesses", ours["c_best"], ps.C.blue, "o"),
-            ("our LLoCa, plus process\nmean from its diagrams", ours["c_level_retrain"], ps.C.vermillion, "D")]
+    arms = [("Suprio's language model, particle IDs", llm, "k", "*"),
+            ("our Lorentz-equivariant network", ours["c_best"], ps.C.blue, "o"),
+            (r"same, plus mean $\log|\mathcal{M}|^2$ from diagrams", ours["c_level_retrain"], ps.C.vermillion, "D")]
     fig, ax = ps.figure()
     for i, (g, _) in enumerate(GROUPS[sp]):
         for _, d, col, mk in arms:
             ax.plot([np.median([d[n] for n in procs_of[g]])], [i], mk, color=col)
-    rows(ax, [short for _, short in GROUPS[sp]], 4.0)
+    rows(ax, [short for _, short in GROUPS[sp]], 3.0)
     ax.set_xscale("log"); ax.set_xlabel(YLAB)
     for lab, _, col, mk in arms:
         ax.plot([], [], mk, color=col, label=lab)
@@ -235,9 +236,7 @@ def pre_dots(reads, name, loc="lower right", proc=None):
     if opened:
         ax.plot([], [], "o", color=ps.C.grey, mfc="none", label="open: validation loss far\nabove training loss")
     rows(ax, rows_, 2.6 if opened else 2.2)
-    if proc:
-        ps.process_label(ax, proc, loc="lower left")   # the empty rows under the reads; the legend holds lower right
-    legend(fig, ax, loc)
+    legend(fig, ax, loc)   # the process is in the slide title and the row labels: no room in the box
     save(fig, name)
 
 
@@ -304,18 +303,16 @@ def merge_talk(k):
     sys.path.insert(0, PS)
     import target_hists as th
     m = th.merge_parts(np.load(th.NPZ), k)
-    arms = [("plain", "no preprocessing", ps.C.blue), ("suprio", r"$R$ as in eq. 3", ps.C.green),
-            ("dipole", "Maitre", ps.C.sky), ("merged", r"$|\mathcal{M}|^2/R$ minus" "\nfitted dipole sum", ps.C.vermillion),
-            ("u", r"$\ln$(dipole sum$/R$)", ps.C.purple)]
+    arms = [("u", "", ps.C.purple)]   # the dipole sum over R alone: the slide's claim
     fig, ax = ps.figure()
     ly = np.log10(m["ymin"])
     for n, lab, col in arms:
         x = m[n] - np.nanmedian(m[n]); f = np.isfinite(x)
-        th._band(ax, ly[f], x[f], 12, color=col, lw=2 if n == "u" else 1.2, label=lab)
+        th._band(ax, ly[f], x[f], 12, color=col, lw=2)
     ax.set_xlabel(r"$\log_{10}$ of the smallest $2p_i\cdot p_j/\hat s$")
-    ax.set_ylabel("median of the " + SHIFTED)
-    ps.process_label(ax, th.DS[k][2])
-    ps.layout(fig); ps.legend_free(ax); ps.make_room(ax)
+    ax.set_ylabel(r"median of $\ln(\sum_t D_t/R)$ in the bin" "\nminus its overall median")
+    ps.process_label(ax, th.DS[k][2], loc="lower right" if k == "v4_gg_ggg" else "upper right")
+    ps.layout(fig)
     save(fig, f"merge_{k}")
 
 
@@ -333,7 +330,7 @@ def learned_power_talk(cat="several lines"):
     arms = [("plain", "no preprocessing", ps.C.blue, "-"), ("emis", "eikonal and couplings removed", ps.C.orange, "-"),
             ("dipole", "Maitre", ps.C.sky, "-"),
             ("suprio", r"$R$ as in eq. 3", ps.C.green, "-"),
-            ("learned", r"$R$ as in eq. 3, power fitted", ps.C.vermillion, "-")]
+            ("learned", r"$R$ as in eq. 3, its powers" "\nfitted on training processes", ps.C.vermillion, "-")]
     v = {k: z[f"{s_}|{n}|{k}"].astype(float) for k, *_ in arms if f"{s_}|{n}|{k}" in z.files}
     v = {k: x - np.median(x) for k, x in v.items()}
     e = np.linspace(min(x.min() for x in v.values()), max(x.max() for x in v.values()), 61)

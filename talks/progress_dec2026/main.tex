@@ -39,8 +39,8 @@
 
 \begin{frame}{Critical Batchsize}
   \begin{itemize}
-    \item Pretraining keeps the batch from the full scan
-    \item Small trainings search the batch with the other hyperparameters
+    \item Pretraining keeps the batch size from the full batch-size scan
+    \item Small trainings search the batch size together with learning rate and the other hyperparameters
   \end{itemize}
 \end{frame}
 
@@ -54,14 +54,14 @@
   \fig{pre_kit_finetuned_talk.pdf}
 \end{frame}
 
-\begin{frame}{From scratch, Maitre and $R$ as in eq. 3 reach the limits}
+\begin{frame}{From scratch on $e^+e^-\to u\bar ug(g)$, Maitre and $R$ reach the limits}
   \centering
   \fig{pre_kit_scratch_talk.pdf}
 \end{frame}
 
-\begin{frame}{Dipoles over $R$, flat for $e^+e^-\to u\bar ug$, not for $gg\to ggg$}
+\begin{frame}{Maitre's dipoles $D_t$ over $R$, flat for $e^+e^-\to u\bar ug$, not for $gg\to ggg$}
   \centering
-  \figtop{merge_ee_uug_talk.pdf}\hfill\figtop{merge_v4_gg_ggg_talk.pdf}
+  \includegraphics[width=0.49\textwidth,height=0.74\textheight,keepaspectratio]{merge_ee_uug_talk.pdf}\hfill\includegraphics[width=0.49\textwidth,height=0.74\textheight,keepaspectratio]{merge_v4_gg_ggg_talk.pdf}
 \end{frame}
 
 \begin{frame}{$R$ as in eq. 3 narrowest, fitting its power changes nothing}
@@ -94,17 +94,17 @@
   \fig{pre_legs_zeroshot_talk.pdf}
 \end{frame}
 
-\begin{frame}{$Z+4g$, $R$ as in eq. 3 best fine-tuned and from scratch}
+\begin{frame}{$q\bar q\to Z+4g$, $R$ as in eq. 3 best fine-tuned and from scratch}
   \centering
   \fig{pre_legs_talk.pdf}
 \end{frame}
 
-\begin{frame}{Interpolation, our LLoCa is 28 to 54 times below Suprio's LLM}
+\begin{frame}{Interpolation, ours is 28 to 54 times below the language model}
   \centering
   \fig{suprio_interp_talk.pdf}
 \end{frame}
 
-\begin{frame}{Extrapolation, our LLoCa beats the LLM on 3 of 6 families}
+\begin{frame}{Extrapolation, ours beats the language model on 3 of 6 families}
   \centering
   \fig{suprio_extrap_talk.pdf}
 \end{frame}
@@ -149,7 +149,7 @@
   \fig{ft_dsave_bbx_zz_talk.pdf}
 \end{frame}
 
-\begin{frame}{At scratch's settings fine-tuning is 2.8x better on $b\bar b\to ZZ$}
+\begin{frame}{$b\bar b\to ZZ$, fine-tuned beats scratch at equal learning rate}
   \centering
   \fig{ft_at_scratch_talk.pdf}
 \end{frame}
