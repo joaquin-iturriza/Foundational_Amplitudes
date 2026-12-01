@@ -38,7 +38,8 @@ def _v4_set(s):
 
 
 V4_SET = {s: _v4_set(s) for s in ("H2", "H2p5")}
-SET_NAMES = {"H2": "one leg more", "H2p5": r"$2\to5$"}   # plain legend words for the held-out sets
+SET_NAMES = {"H2": "one leg more", "H2p5": r"$2\to5$", "+g": "+ gluon", "+a": "+ photon"}   # plain legend words for the held-out sets
+NAMES = dict(ARM_NAMES, v4_trial1262="quantum numbers, 16x longer,\nbest of 8 tuned runs")   # trial 1262 = the quantum-number-input recipe at 68224 steps (16x the pair's 4264), best of its 8-trial HP search
 
 
 def verdict(sep, lo, hi):
@@ -146,6 +147,8 @@ def figures(res):
     COL["v4_qn"] = ps.C.yellow; gc = "0.5"
     def shape_panel(ax, arms, keys, ylabel):
         """per probe, the median shape error against its own truth (filled) and the mapped parent's target (open)"""
+        keys = sorted(keys, key=lambda p: np.mean([res["probes"][f"{a}|{p}"]["med_shape_own"] for a in arms
+                                                   if f"{a}|{p}" in res["probes"] and "refused" not in res["probes"][f"{a}|{p}"]] or [np.inf]))
         w = 0.8 / len(arms); vals = []
         for ia, a in enumerate(arms):
             for ik, p in enumerate(keys):
@@ -153,29 +156,30 @@ def figures(res):
                 if not r or "refused" in r:
                     continue
                 y = len(keys) - 1 - ik + (ia - (len(arms) - 1) / 2) * w   # not inverted: make_room mis-grows an inverted axis
-                ax.plot([r["med_shape_own"]], [y], "o", ms=3, color=COL[a], label=ARM_NAMES[a] if ik == 0 else None)
+                ax.plot([r["med_shape_own"]], [y], "o", ms=3, color=COL[a], label=NAMES[a] if ik == 0 else None)
                 ax.plot([r["med_shape_par"]], [y], "o", ms=3, mfc="none", color=COL[a]); vals += [r["med_shape_own"], r["med_shape_par"]]
-        ax.plot([], [], "o", color=gc, label="vs own truth"); ax.plot([], [], "o", mfc="none", color=gc, label="vs parent's target at mapped event")
-        ax.set_xscale("log"); ax.set_yticks([]); ax.set_ylabel(ylabel)
+        ax.plot([], [], "o", color=gc, label="error vs true process"); ax.plot([], [], "o", mfc="none", color=gc, label="error vs process without\nthe extra particle")
+        ax.set_xscale("log"); ax.set_yticks([]); ax.set_ylabel("process, ordered by error")
+        ps.process_label(ax, ylabel)
         ax.set_xlabel(r"median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})-{\rm median}|$")
         ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
         if vals:
             lo, hi = int(np.floor(np.log10(min(vals)))), int(np.ceil(np.log10(max(vals))))
             ax.set_xlim(10.0 ** lo, 10.0 ** hi)
-        ax.set_ylim(-max(6, len(keys) // 4), len(keys) + max(2, len(keys) // 8))      # clear of the frame above; room under the probes for the legend inside the axes
+        ax.set_ylim(-max(8, len(keys) // 3), len(keys) + max(2, len(keys) // 8))      # clear of the frame above; room under the probes for the legend inside the axes
         ps.legend(ax, "lower right", ncol=2)
     # 1: Daniel's probes (+g, +a), the four Daniel arms
     fig, axs = ps.figure(2, 1)
     for ax, tag in zip(axs, ("_g", "_a")):
         shape_panel(ax, DC, sorted({k.split("|")[1] for k in res["probes"] if k.endswith(tag) and k.split("|")[0] in DC}),
-                    "probe" + (" + gluon" if tag == "_g" else " + photon"))
+                    "one gluon more" if tag == "_g" else "one photon more")
     ps.save(fig, os.path.join(FIGS, "legs_shape_errors"))
     # 1b (step 5): catalog_v4's probes with a trained parent, one leg more (grouped by the added particle) and 2->5
     v4p = {s: [p for k in ("g", "a", "Z", "H") for p in res.get("sets", {}).get(f"{s}+{k}", [])] for s in ("H2", "H2p5")}
     if any(v4p.values()):
         fig, axs = ps.figure(2, 1)
         for ax, s in zip(axs, ("H2", "H2p5")):
-            shape_panel(ax, V4, v4p[s], "probe, " + SET_NAMES[s])
+            shape_panel(ax, V4, v4p[s], SET_NAMES[s])
         ps.save(fig, os.path.join(FIGS, "legs_v4_shape_errors"))
     # 2: the parent's median rank among the training processes against layer, per arm and set
     fig, axs = ps.figure(2, 1)
@@ -184,10 +188,10 @@ def figures(res):
             for s, ls in zip(sets, ("-", "--")):
                 m = res["summary"].get(f"{a}|{s}", {}).get("median_rank_per_layer")
                 if m:
-                    ax.plot(range(len(m)), m, ls, marker="o", ms=3, color=COL[a], label=f"{ARM_NAMES[a]}, {SET_NAMES.get(s, s)}")
-        ax.set_yscale("log"); ax.set_xlabel("layer"); ax.set_ylabel("parent's median rank")
-        ax.set_ylim(0.7, 3e4)   # room above the curves for the legend inside the axes
-        ps.legend(ax, "upper left", ncol=2)
+                    ax.plot(range(len(m)), m, ls, marker="o", ms=3, color=COL[a], label=f"{NAMES[a]}, {SET_NAMES.get(s, s)}")
+        ax.set_yscale("log"); ax.set_xlabel("network layer"); ax.set_ylabel("rank of the process without\nthe extra particle (median)")
+        ax.set_ylim(0.7, 3e6)   # room above the curves for the legend inside the axes
+        ps.legend(ax, "upper left", ncol=1)
     ps.save(fig, os.path.join(FIGS, "legs_parent_rank"))
 
 
