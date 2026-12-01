@@ -73026,6 +73026,9 @@ entries:
       from analysis/hp_defaults/lr_batch.py), sent by the main session'
     4: Send Joaquin the seven hp_defaults figures (lr cells x3, other_hps, optimizer_scheduler, lr_outliers, hp_sensitivity)
       with captions from scratchpad/caps2.json once the Jean Zay scan is folded in (detach jz_scan_read)
+    5: 'After the lr is settled: carry the D685 defaults (cosine, warm-up 0.10, EMA off and not searched, Muon, L2 1e-8) and
+      the settled lr rule into config/ defaults and the sweep template (fa-canonical-setup), through a mechanical change reviewed
+      by the repo reviewer'
   done_when: null
   notes_ref: null
   match: '*'
@@ -73523,6 +73526,11 @@ entries:
       if:
       - 'scan folded: redraw and send all seven in order'
       - 'scan fails: send as is, captions naming Jean Zay missing'
+    5:
+      feeds: 'D685: the fixed defaults that end HPO'
+      if:
+      - 'lr settled: change config/ and the template, run the tests they touch, commit'
+      - 'lr not settled: wait on step 3'
   step_waits:
     '4': the Jean Zay scan read (detach jz_scan_read, owner a15be3d92b2a125a8) folded into collect and the figures
   handoff:
