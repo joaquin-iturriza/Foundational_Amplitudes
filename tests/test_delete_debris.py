@@ -219,17 +219,20 @@ def test_run_preds_only_prediction_files():
         for n, body in (("squeue", "exit 1"), ("scontrol", "echo StdOut=%s" % out)):
             open(os.path.join(b, n), "w").write("#!/bin/sh\n%s\n" % body)
         plan = os.path.join(t, "plan.yaml")
-        open(plan, "w").write("entries:\n- id: held_one\n  status: held\n  next: {1: 'read runs/held_fam preds, sigma_stage of kit/named_kit'}\n"
+        open(plan, "w").write("entries:\n- id: held_one\n  status: held\n  next: {1: 'read runs/held_fam preds, sigma_stage of kit/named_kit; zng_uq/benchmark.py'}\n"
                               "  findings: ['a done read of runs/past_fam']\n- id: cc_disk\n  next: {1: 'a'}\n")
         for f in ("runs/held_fam/r/preds_val.npz", "runs/past_fam/r/preds_val.npz",
-                  "runs/kit/named_kit/sigma_stage/preds_val.npz", "runs/kit/other_kit/sigma_stage/preds_val.npz"):
+                  "runs/kit/named_kit/sigma_stage/preds_val.npz", "runs/kit/other_kit/sigma_stage/preds_val.npz",
+                  "runs/kit/kit_A_uq_zgg_me2_n5_t1_pre_x_seed1/kit_benchmark/predictions.h5"):
             q = os.path.join(p, f)
             os.makedirs(os.path.dirname(q))
             open(q, "wb").write(b"\0" * 100)
             os.utime(q, (old, old))
         # 'kit' and 'sigma_stage' are containers: only the run the entry names by its own name is kept
         files.update({"runs/held_fam/r/preds_val.npz": 0, "runs/past_fam/r/preds_val.npz": 1,
-                      "runs/kit/named_kit/sigma_stage/preds_val.npz": 0, "runs/kit/other_kit/sigma_stage/preds_val.npz": 1})
+                      "runs/kit/named_kit/sigma_stage/preds_val.npz": 0, "runs/kit/other_kit/sigma_stage/preds_val.npz": 1,
+                      # a glob reader (analysis/zng_uq/benchmark.py: kit_A*_uq_{p}_me2_n*_t*_pre_*_seed*) an open step names
+                      "runs/kit/kit_A_uq_zgg_me2_n5_t1_pre_x_seed1/kit_benchmark/predictions.h5": 0})
         txt = _run(s, p, b, "--classes", "run_preds", "--plan", plan)
         assert "queue unreadable" in txt and all(os.path.exists(os.path.join(p, f)) for f in files), txt
         open(os.path.join(b, "squeue"), "w").write("#!/bin/sh\necho 7\n")
@@ -239,6 +242,7 @@ def test_run_preds_only_prediction_files():
         for f, gone in files.items():
             assert os.path.exists(os.path.join(p, f)) != bool(gone), (f, txt)
         assert "INPUT run_preds" in txt and "pool_rows.npy" in txt and "run named by a live job" in txt, txt
-        assert "named by open work of held_one" in txt, txt    # cc_disk's own record ('a') keeps nothing
+        assert "named by open work of held_one" in txt and "read by analysis/zng_uq/benchmark.py of open work" in txt, txt
+        assert "kit_A_uq_zgg" in open(os.path.join(s, "..", "m.tsv.kept.tsv")).read()    # cc_disk's own record ('a') keeps nothing
         assert "deleted run_preds: 8 entries" in txt, txt
         assert len(open(os.path.join(s, "..", "m.tsv")).read().splitlines()) == 8

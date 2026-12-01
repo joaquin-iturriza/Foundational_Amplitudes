@@ -63,6 +63,7 @@ PRED_PREFIXES = ("zz_v4_short_", "zz_v4_long_")
 CATFT = ["zz_catft_sep", "zz_catft_emafix", "zz_catft_refit_emafix"]
 RUN_PRED_RE = re.compile(r"/(preds|sigma)_(train|val|test)\.npz$|/preds/[^/]+\.(npy|npz|h5|gz)$"
                          r"|/kit_benchmark/(predictions\.h5|sigma_ln\.npy)$")
+KEPT_ROWS = []   # run_preds' exclusions, written beside the manifest (<manifest>.kept.tsv)
 STAGES = ("preds", "kit_benchmark", "sigma_stage")   # subdirs a run writes predictions into
 # names too generic to say which run an entry reads: the stage subdirs and the dirs that hold many runs' families
 CONTAINERS = set(STAGES) | {"models", "plots", "kit", "runs", "sweeps", "runs_from_lxplus"}
@@ -176,11 +177,47 @@ def open_entry_words(plan, skip=()):
             if e.get("status") not in ("done", "withdrawn") and e.get("id") not in skip}
 
 
+def reader_patterns(words):
+    """{name pattern: reader file}: the path components (f-string fields as *) of the string literals in the committed
+    readers of open entries: every .py under analysis/<open entry>/ and every analysis/ or tools/ .py an open entry's
+    open work names (path, file name or stem). Glob and f-string readers name no run in the plan (zng_uq/benchmark.py:
+    kit_A*_uq_{p}_me2_n*_t*_pre_*_seed*), so their literals are matched against each run's path components."""
+    import ast, warnings
+    names = set().union(*words.values()) if words else set()
+    pats = {}
+    for f in sorted(glob.glob(os.path.join(ROOT, "analysis", "**", "*.py"), recursive=True)
+                    + glob.glob(os.path.join(ROOT, "tools", "*.py"))):
+        rel = os.path.relpath(f, ROOT)
+        if not (rel.split(os.sep)[1] in words or {rel, os.path.basename(rel), os.path.splitext(os.path.basename(rel))[0]} & names):
+            continue
+        try:
+            with warnings.catch_warnings():     # old escape sequences in readers' strings are not ours to report
+                warnings.simplefilter("ignore")
+                tree = ast.parse(open(f).read())
+        except (SyntaxError, ValueError, OSError):
+            continue
+        for n in ast.walk(tree):
+            if isinstance(n, ast.JoinedStr):
+                lit = "".join(v.value if isinstance(v, ast.Constant) and isinstance(v.value, str) else "*" for v in n.values)
+            elif isinstance(n, ast.Constant) and isinstance(n.value, str):
+                lit = n.value
+            else:
+                continue
+            for c in lit.split("/"):
+                if c not in CONTAINERS and len(re.sub(r"[^A-Za-z0-9]", "", c.replace("*", ""))) >= 6 and not re.search(r"\s", c):
+                    pats.setdefault(c, rel)
+    return pats
+
+
 def run_pred_files(roots, plan=None):
     """(path, None) per stored per-event prediction file to delete, (path, why) per kept or input one (D678). A run dir
     any of whose path components (under its root) an open entry's open work names is kept: committed readouts of open
     entries read these files between jobs (design review 2026-12-01); cc_disk's own record (this deletion) is left out"""
+    import fnmatch
     words = open_entry_words(plan, skip=("cc_disk",)) if plan else {}
+    pats = reader_patterns(words)
+    exact = {c for c in pats if "*" not in c and "?" not in c and "[" not in c}
+    wild = [c for c in pats if c not in exact]
     live = live_text()
     now = time.time()
     seen = set()
@@ -208,6 +245,13 @@ def run_pred_files(roots, plan=None):
                 elif any((set(os.path.relpath(run, root).split(os.sep)) - CONTAINERS) & w for w in words.values()):
                     comps = set(os.path.relpath(run, root).split(os.sep)) - CONTAINERS
                     yield p, "named by open work of " + ",".join(sorted(e for e, w in words.items() if comps & w))
+                elif (set(os.path.relpath(run, root).split(os.sep)) - CONTAINERS) & exact or any(
+                        fnmatch.fnmatchcase(c, w) for c in set(os.path.relpath(run, root).split(os.sep)) - CONTAINERS
+                        for w in wild):
+                    c = next(c for c in os.path.relpath(run, root).split(os.sep) if c not in CONTAINERS and (
+                        c in exact or any(fnmatch.fnmatchcase(c, w) for w in wild)))
+                    w = c if c in exact else next(w for w in wild if fnmatch.fnmatchcase(c, w))
+                    yield p, "read by %s of open work" % pats[w]
                 elif age <= 86400:
                     yield p, "written within a day"
                 else:
@@ -305,6 +349,7 @@ def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None, list
         kept = {}
         for p, why in run_pred_files(roots, plan):
             if why:
+                KEPT_ROWS.append((why, os.lstat(p).st_size, p))
                 n, b = kept.get(why, (0, 0))
                 kept[why] = (n + 1, b + os.lstat(p).st_size)
                 if why == "input":
@@ -375,6 +420,10 @@ def main():
     for c in sorted(over):       # the 2x margin rule: a class far above what was approved is a finding, not deleted
         print("SKIPPED %s: listed %.2f GiB, over 2x the expected %.2f" % (c, listed[c] / 2 ** 30, expect.get(c, 0)))
     rows = [r for r in rows if r[0] not in over]
+    if KEPT_ROWS:               # what run_preds kept and why, for the report (preproc_settle zngarch readers, 2026-12-01)
+        with open(a.manifest + ".kept.tsv", "w") as f:
+            for r in KEPT_ROWS:
+                f.write("%s\t%d\t%s\n" % r)
     if rows:                    # a recurring pass that finds nothing leaves no empty manifest
         with open(a.manifest, "w") as f:
             for r in rows:
