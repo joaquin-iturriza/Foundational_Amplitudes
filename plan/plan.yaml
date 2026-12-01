@@ -69400,6 +69400,21 @@ entries:
       cancelled. Fix: sites/sites.yaml ccin2p3 cpu tmp: 0 (91a740551) and the site tool passes cpu.tmp as --tmp in site_flags
       and pick''s _test_flags (backup ~/.local/share/ccorch/site.bak-20261201-cputmp); full job FA-ccin2p3-779ffb09 started
       at once with --tmp=0.'
+  - at: '2026-12-01T16:32:35+00:00'
+    text: '2026-12-01 step 2 done: QCD-only pools full job FA-ccin2p3-779ffb09 (recipes/ltu_mk_qcd_pools.yaml @f53281c4c):
+      15 pools built (trees gg_ttbar, uubar_ttbar_qcdborn 345-1000 at 1e5/1e4/1e4; one loops gg_ttbar_nlo, uubar_ttbar_qcdborn_nlo
+      345-1000 and uubar_ddbar_qcdborn_nlo 25-1000 at 5e4/5e3/5e3); every one-loop pool (9 role files) re-read by MadLoop''s
+      Born with 0 unusable rows, max rel 0, n_rel_above_1e-6 = 0, .born.npy written; MadLoop Born s/point 0.86 ms (g g ->
+      t t~), 0.13 ms (u u~ -> t t~), 0.09 ms (u u~ -> d d~). LTU_VB train: gg_ttbar_nlo median V/B 20.07, 0.9% V<0, std ln
+      0.63; uubar_ttbar_qcdborn_nlo 21.15, 0.5%, 0.50; uubar_ddbar_qcdborn_nlo 0.75, 39.2%, 1.14. Copied CC -> lxplus by site
+      copy (42 val/test files to DATA_DIR, 21 train files to amp_data_cache), md5 identical on all 63. V/B against the neighbours
+      (analysis/loop_transfer_uudd/vb_qcdborn.py @25ea4fae4, data/vb_qcdborn.json; train pools with Born sidecars; median
+      V/B per quartile of the new pool''s sqrt(s); reported only): u u~ -> t t~ pure-QCD vs mixed born (362-1000): 12.20/12.31,
+      19.55/19.62, 25.31/25.33, 30.15/30.15, both 0% V<0 (the EW born pieces move V/B < 1%). u u~ -> d d~ pure-QCD vs mixed
+      born (25-1000): -0.62/0.90, 0.18/1.31, 2.04/2.99, 3.17/4.04; V<0 62%/37%, 47%/35%, 27%/29%, 21%/27% (the EW born and
+      its QCD loop, incl. gluon-EW boxes, change V/B by order 1, most below 500 GeV). g g -> t t~ ours vs kit v4_gg_ttx_nlo
+      (345-1000, both at |cos theta_t| < 0.9 and pT_t > 10): 18.91/23.24 (kit''s log-beta sampling puts more rows near threshold
+      inside the first quartile), 19.53/19.30, 22.83/22.28, 26.34/26.49 (within 2.5% above 510 GeV; kit n 2041/529/413/315).'
   handoff:
     state: 'MK''s 2026-12-01 Zulip update (QCD only, one m_t, g g -> t t~ third target; backups/mk_loop_targets/kramer_zulip_2026-12-01.txt).
       Audit and finite-part check done and recorded (finding 2026-12-01; V/B on e+e- -> u u~ = C_F(pi^2-8) = 2.4928058681
