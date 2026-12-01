@@ -69472,13 +69472,11 @@ entries:
   decisions:
   - D629
   next:
-    2: 'Design review of the comparison redesigned on D646 (Daniel''s published dc_ pools as generated: recipes/catalog_daniel_train.yaml
-      whole, massive b; every process with an external b or b~ out of every read; no regeneration), once step 3''s per-axis
-      zero-shot read is in (the measure''s check on our axes), preproc_settle has its target and critical_batch its protocol;
-      then the batch: 4 cells ({catalog_v4, Daniel''s published} x {quantum numbers, pIDs}) x 8-trial DyHPO at 17056 steps,
-      best on 2 more seeds, zero-shot reads on Daniel''s b-free held-out (81 of 139: 49 interpolation, 32 extrapolation) and
-      our b-free probes, fine-tunes at D_train 1e2/1e3/1e4 on four held-out targets x 3 seeds; ~326 GPU-h in all, ~187 its
-      own, on Joaquin''s go (above 100 GPU-h)'
+    2: 'Step 2 on D692-D697 (design recorded 2026-12-01, under design review): 4 cells {catalog_v4, Daniel''s published, b-free
+      reads} x {quantum numbers, pIDs}; per cell a 4-trial lr-only DyHPO at 2.5 epochs (window [C/2,2C], C = 3x the AdamW
+      pretraining law), best lr carried to 10 epochs by the law, 3 seeds at 10 epochs (wd 0.01, eta_min 1e-8, R as in eq.
+      3, batch 16384); zero-shot reads on our 12 axes and Daniel''s 81 b-free held-out, 144 fine-tunes; ~287 GPU-h on Joaquin''s
+      go. Configs (4 sweep configs, seed-run launcher) made once the review passes'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -70293,11 +70291,9 @@ entries:
     2:
       feeds: 'the D629 answer: is catalog_v4 clearly better on the foundation-model extrapolations'
       if:
-      - 'PASS and go: submit at site pick''s width, record the target'
+      - 'PASS and go: configs, D395 smoke, submit the searches at site pick''s width, record the target'
       - 'FIX: revise once, else dead end'
-  step_waits:
-    '2': 'step 3''s read and preproc_settle''s adopted target (the batch is settled: D649, 16384 for catalog pretraining);
-      then the design is re-recorded, reviewed, and the GPU ask'
+  step_waits: {}
   handoff:
     state: 'Step 3 done 2026-11-30: Daniel''s best LLoCa (trial_1860 sigma stage) against trial 1262 zero shot on catalog_v4''s
       12 held-out axes, b processes out (FA-ccin2p3-561a1ca4, 1376 reads, 0 errors; dan_on_v4.py @b8812de99, data/dan_on_v4.json,
