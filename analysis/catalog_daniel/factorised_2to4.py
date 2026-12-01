@@ -78,6 +78,9 @@ def main():
         summ["+" + tag].update(under=sum(r["learned"] < ref[key]["floor"] for r in rs.values()),
                                net_under=sum(r["net_learned"] < ref[key]["floor"] for r in rs.values()),
                                learned_nolep=float(np.median([r["learned"] for p, r in rs.items() if not lep(p)])))
+        summ["+" + tag]["misses"] = {p: round(r["learned"], 2) for p, r in rs.items() if r["learned"] >= ref[key]["floor"]}
+    mse = [float(np.mean(np.load(f)["e3"] ** 2)) for f in sorted(glob.glob(os.path.join(HERE, "data", "factorised_2to4_net", "*.npz")))]
+    summ["net_mse"] = {"median": float(np.median(mse)), "p10": float(np.percentile(mse, 10)), "p90": float(np.percentile(mse, 90))}
     print(json.dumps({k.lstrip("+"): v for k, v in summ.items()}))
 
 
