@@ -43,7 +43,7 @@ run() {   # name, config dir, overrides...
     local name="$1" dir="$2"; shift 2
     # result_path into the profile's own dir: the source trial's config names its sweep's result file, and this
     # job writing there on 2026-10-22 replaced hp58's recorded val_loss (sweep/prune.py then deleted its model)
-    python run.py --config-path "$PROJECT_DIR/$dir" --config-name config run_dir="$OUT/$name" "${COMMON[@]}" "$@" \
+    python run.py --config-path "$PROJECT_DIR/$dir" --config-name "${CFG_NAME:-config}" run_dir="$OUT/$name" "${COMMON[@]}" "$@" \
         training.result_path="$OUT/$name/result.json" training.is_dyhpo_run=false \
         > "$OUT/$name.log" 2>&1
     local fin prof
@@ -55,7 +55,7 @@ run() {   # name, config dir, overrides...
 C=runs/dancat_het_pre/trial_0058
 R=runs/tp3_jaff_r9/trial_0073
 SET="${1:-${STEP_PROFILE_SET:-}}"
-if [ "$SET" = catalog_case ] || [ "$SET" = catalog_case_nodiag_v4 ] || [ "$SET" = catalog_case_nodiag_dan ]; then
+if [ "$SET" = catalog_case ] || [[ "$SET" == catalog_case_nodiag_* ]] || [[ "$SET" == catalog_case_slim_* ]]; then
     # catalog_case step 5: where the catalog_v4 step cost that does not shrink with the batch goes (the batch scan's
     # V100 1000-step times with 12 validations: 655/710/1000/1880 s at batch 2048/4096/16384/32768). 300 steps each.
     # The production cells of the comparison (v4_het_default25 with the design's changed keys) in memory on 10000
@@ -79,6 +79,24 @@ if [ "$SET" = catalog_case ] || [ "$SET" = catalog_case_nodiag_v4 ] || [ "$SET" 
         DAN=(data.processes_file="$PROJECT_DIR/recipes/catalog_daniel_train.yaml" "${CELL[@]}")
         for b in 2048 4096 8192 16384 32768; do run "dan_nodiag_b$b" "$B" "${DAN[@]}" model.use_diagrams=false training.batchsize=$b; done
         run cat_nodiag "$C" model.use_diagrams=false
+        exit 0
+    fi
+    if [ "$SET" = catalog_case_slim_v4 ] || [ "$SET" = catalog_case_slim_dan ]; then
+        # catalog_case step 7 (Joaquin 2026-12-01: L-GATr slim the default network, the comparison's cells in slim, same
+        # HPs): step 4's cell rebuilt on config/ defaults (model lgatr_slim, no diagram encoder), every non-model key in
+        # which v4_het_default25's config differs from the defaults set here, at the batch scan's five batches.
+        # The dan set first reruns slim_v4_b4096 as the same-GPU anchor against the v4 job.
+        #   site submit auto FA scripts/job_step_profile.sh --env STEP_PROFILE_SET=catalog_case_slim_v4 --hdr=--mem=40G --hdr=--time=03:00:00
+        SLIM=(data.source=recipes data.coupling_scalars=true data.internal_mass_scalars=true data.offshell_per_event=true
+              data.shared_standardization=true ++data.dimensionless_inputs=true ++data.target_physics_s0=1.0
+              data.eval_subsample=200 evaluation.train_subsample=2000 training.loss=HETEROSC training.loss_aggregation=mean
+              seed=42 "${CELL[@]}")
+        CFG_NAME=amplitudes
+        [ "$SET" = catalog_case_slim_dan ] && run slim_v4_b4096 config data.processes_file="$PROJECT_DIR/recipes/catalog_v4_train.yaml" "${SLIM[@]}" training.batchsize=4096
+        [ "$SET" = catalog_case_slim_v4 ] && R=catalog_v4_train P=v4 || { R=catalog_daniel_train; P=dan; }
+        for b in 2048 4096 8192 16384 32768; do
+            run "slim_${P}_b$b" config data.processes_file="$PROJECT_DIR/recipes/$R.yaml" "${SLIM[@]}" training.batchsize=$b
+        done
         exit 0
     fi
     if [ "$SET" = catalog_case_nodiag_v4 ]; then
