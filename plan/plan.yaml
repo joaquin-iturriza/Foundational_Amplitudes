@@ -73910,6 +73910,12 @@ entries:
     units: null
     start: '2026-12-01T14:44:39+00:00'
     at: '2026-12-01T14:44:39+00:00'
+  - batch: smix_labels
+    wall_h: 0.25
+    jobs: 8
+    units: null
+    start: '2026-12-01T17:56:25+00:00'
+    at: '2026-12-01T17:56:25+00:00'
   handoff:
     state: 'Step 6 done and written (983d603a6, src claims mode fdde711e4/6160a1ac1). Step 5 read done (collect FA-ccin2p3-2cb5d8dc,
       legs_test.py @1b9e02f79, figs/legs_v4_shape_errors): catalog_v4 one leg more, median C_med 0.07-0.14 (best run), 0.20-0.39
