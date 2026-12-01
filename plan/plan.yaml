@@ -69600,6 +69600,26 @@ entries:
       changes the catalogue content the test compares. Regeneration keeps his whole list and his default coupling orders and
       changes only the convention (massless b, MT 172.5, our cuts and sampling), so both networks are scored on the same test
       events. It costs CPU generation only.'
+  - ask: 'GPU budget: about 217 GPU-h above 30 with no decision covering it (above 100 even with D629 naming the work). Joaquin,
+      the catalogue comparison as you set it today (both catalogues x quantum numbers or pIDs, 3 seeds each, 10 epochs of
+      each catalogue, no HPO, the settled defaults): 12 pretrainings ~189 GPU-h (17.8 h each on our catalogue at 67078 steps,
+      13.7 h on Daniel''s at 82520), zero-shot reads ~14, 144 fine-tunes ~14. Go at that cost? The Muon lr factor you are
+      already deciding (the AdamW law, 1.30e-3 / 1.19e-3, or about 3x above it) sets the lr; the cost does not change with
+      it. The rerun of ours at Daniel''s steps offered earlier is no longer needed: both catalogues now train at the same
+      batch, epochs and settings.'
+    at: '2026-12-01T15:34:05+00:00'
+    searched: 'site decisions --project FA (D629 names the work without a cost; D646, D685-D687, D692, D693; none prices this
+      batch). His messages: 2026-12-01T15:28 (10 epochs, both catalogues x embeddings, where x3 comes from, wd/eta_min values:
+      sets the design, no go at a cost); 2026-12-01T13:27 (why different steps: answered by equal epochs, no cost); 2026-12-01T11:18
+      (D686 lr law); 2026-11-28T21:58 and 2026-11-28T19:09 (the earlier HPO design and meeting notes, no cost for this batch);
+      2026-11-30T23:21, 2026-11-20T02:29, 2026-11-17T04:27, 2026-11-17T01:19, 2026-11-16T20:00, 2026-11-14T04:31, 2026-11-13T06:45,
+      2026-11-11T03:32, 2026-11-11T02:09, 2026-11-10T02:08, 2026-11-06T22:31, 2026-11-06T19:52, 2026-11-06T04:28, 2026-10-27T02:14,
+      2026-10-26T18:58, 2026-10-26T13:12, 2026-10-26T02:03, 2026-10-14T16:48, 2026-10-12T23:15, 2026-10-09T00:15, 2026-09-30T02:14:
+      other studies (L-GATr slim, generation, hooks, synthetic data, draft templates, Muon switch), none prices or approves
+      this batch'
+    blocks_steps: &id006
+    - 2
+    - 4
   owner:
     agent: a552bf0a5dd12076a
     state: closed
@@ -70215,6 +70235,24 @@ entries:
     units: null
     start: '2026-11-30T03:23:38+00:00'
     at: '2026-11-30T03:23:38+00:00'
+  ask: 'GPU budget: about 217 GPU-h above 30 with no decision covering it (above 100 even with D629 naming the work). Joaquin,
+    the catalogue comparison as you set it today (both catalogues x quantum numbers or pIDs, 3 seeds each, 10 epochs of each
+    catalogue, no HPO, the settled defaults): 12 pretrainings ~189 GPU-h (17.8 h each on our catalogue at 67078 steps, 13.7
+    h on Daniel''s at 82520), zero-shot reads ~14, 144 fine-tunes ~14. Go at that cost? The Muon lr factor you are already
+    deciding (the AdamW law, 1.30e-3 / 1.19e-3, or about 3x above it) sets the lr; the cost does not change with it. The rerun
+    of ours at Daniel''s steps offered earlier is no longer needed: both catalogues now train at the same batch, epochs and
+    settings.'
+  waiting_since: '2026-12-01T15:34:05+00:00'
+  searched: 'site decisions --project FA (D629 names the work without a cost; D646, D685-D687, D692, D693; none prices this
+    batch). His messages: 2026-12-01T15:28 (10 epochs, both catalogues x embeddings, where x3 comes from, wd/eta_min values:
+    sets the design, no go at a cost); 2026-12-01T13:27 (why different steps: answered by equal epochs, no cost); 2026-12-01T11:18
+    (D686 lr law); 2026-11-28T21:58 and 2026-11-28T19:09 (the earlier HPO design and meeting notes, no cost for this batch);
+    2026-11-30T23:21, 2026-11-20T02:29, 2026-11-17T04:27, 2026-11-17T01:19, 2026-11-16T20:00, 2026-11-14T04:31, 2026-11-13T06:45,
+    2026-11-11T03:32, 2026-11-11T02:09, 2026-11-10T02:08, 2026-11-06T22:31, 2026-11-06T19:52, 2026-11-06T04:28, 2026-10-27T02:14,
+    2026-10-26T18:58, 2026-10-26T13:12, 2026-10-26T02:03, 2026-10-14T16:48, 2026-10-12T23:15, 2026-10-09T00:15, 2026-09-30T02:14:
+    other studies (L-GATr slim, generation, hooks, synthetic data, draft templates, Muon switch), none prices or approves
+    this batch'
+  blocks_steps: *id006
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
@@ -73538,7 +73576,7 @@ entries:
       or the 3x offset), 2026-10-26T02:03 (asks for quick Muon vs AdamW tests, not a default change), 2026-09-28T15:30 (diagram
       encoder and ema complaint, unrelated)'
     blocks: the default.yaml optimizer change only
-    blocks_steps: &id006
+    blocks_steps: &id007
     - 3
   owner:
     agent: acdebbc7902abe11c
@@ -74082,4 +74120,4 @@ entries:
     or the 3x offset), 2026-10-26T02:03 (asks for quick Muon vs AdamW tests, not a default change), 2026-09-28T15:30 (diagram
     encoder and ema complaint, unrelated)'
   blocks: the default.yaml optimizer change only
-  blocks_steps: *id006
+  blocks_steps: *id007
