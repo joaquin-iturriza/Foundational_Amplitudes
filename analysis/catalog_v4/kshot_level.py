@@ -208,7 +208,7 @@ def paper(med=False):
             ax.set_ylim(min(0.95 * min(R[a]["floor"] for a in axes), ax.get_ylim()[0]), ax.get_ylim()[1])
         ax.set_yticks(yt, [f"{v:g}" for v in yt]); ax.set_yticks([], minor=True)   # plain numbers, not 6x10^-1
         ax.set_xlabel(r"$K$, events of the process")
-        ax.set_ylabel(r"$\mathrm{med}_{\rm proc}\,\mathrm{med}\,|\log r-\langle\log r\rangle_K|$, $r=|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true}$" if med
+        ax.set_ylabel(r"$\mathrm{med}_{\rm proc}\,\mathrm{med}\,|\log r-\langle\log r\rangle_K|$" if med   # r = |M|^2_pred/|M|^2_true, in the caption
                       else r"median MSE$(\log|\mathcal{M}|^2)$")
     ps.layout(fig); ps.apply_headroom(fig)
     for ax in axs:
