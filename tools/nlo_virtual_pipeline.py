@@ -63,6 +63,12 @@ VIRT_PROCESSES = {
     "uubar_gg":    {"mg5": "generate u u~ > g g [virt=QCD]",             "pdg_ids": [2, -2, 21, 21],  "m_finals": [0.0, 0.0]},
     "uubar_uubar": {"mg5": "generate u u~ > u u~ QED<=2 [virt=QCD]",     "pdg_ids": [2, -2, 2, -2],   "m_finals": [0.0, 0.0]},
     "uubar_ttbar": {"mg5": "generate u u~ > t t~ QED<=2 [virt=QCD]",     "pdg_ids": [2, -2, 6, -6],   "m_finals": [172.5, 172.5]},   # same mixed born as the tree entry
+    # QCD only at the pure-QCD born (no QED bound: MadGraph's minimal QED order), MT 172.5, WT 0: plan loop_transfer_uudd
+    "uubar_ddbar_qcdborn": {"mg5": "generate u u~ > d d~ [virt=QCD]", "qcd_born": True, "param_card_patches": {"WT": 0.0}, "pdg_ids": [2, -2, 1, -1], "m_finals": [0.0, 0.0]},
+    "uubar_ttbar_qcdborn": {"mg5": "generate u u~ > t t~ [virt=QCD]", "qcd_born": True, "no_shift": True, "param_card_patches": {"WT": 0.0},
+                            "pdg_ids": [2, -2, 6, -6], "m_finals": [172.5, 172.5]},
+    "gg_ttbar":    {"mg5": "generate g g > t t~ [virt=QCD]", "no_shift": True, "param_card_patches": {"WT": 0.0},
+                    "pdg_ids": [21, 21, 6, -6], "m_finals": [172.5, 172.5]},
     "uubar_mumu":  {"mg5": "generate u u~ > mu+ mu- [virt=QCD]",         "pdg_ids": [2, -2, -13, 13], "m_finals": [0.0, 0.0]},
     "uubar_Zg":    {"mg5": "generate u u~ > z g [virt=QCD]",             "pdg_ids": [2, -2, 23, 21],  "m_finals": [91.1880, 0.0]},
     "udbar_tbbar": {"mg5": "generate u d~ > t b~ [virt=QCD]",            "pdg_ids": [2, -1, 6, -5],   "m_finals": [172.5, 4.7]},

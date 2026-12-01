@@ -1063,6 +1063,15 @@ PROCESSES = {
         "pdg_ids": [2, -2, 6, -6],
         "m_final": LOCKED_MT,
     },
+    "gg_ttbar": {   # pure QCD; plan loop_transfer_uudd (MK 2026-12-01): WT 0, the t-channel top is never resonant (D154)
+        "mg5_generate": ["generate g g > t t~"],
+        "nfinal": 2,
+        "alphas_power": 2,
+        "param_card_patches": dict(TOP_PATCHES, WT=0.0),
+        "run_card_patches": {"lpp1": "0", "lpp2": "0"},
+        "pdg_ids": [21, 21, 6, -6],
+        "m_final": LOCKED_MT,
+    },
     "uubar_bbbar": {   # mixed
         "mg5_generate": ["generate u u~ > b b~ QED<=2"],
         "nfinal": 2,
@@ -1667,6 +1676,23 @@ PROCESSES = {
         "kind": "virt", "virt": True, "virt_base": "uubar_ttbar", "nfinal": 2,
         "n_loops": 1, "alphas_power": 3,
         "pdg_ids": [2, -2, 6, -6], "m_finals": [LOCKED_MT, LOCKED_MT], "param_card_patches": {},
+    },
+    # plan loop_transfer_uudd (MK 2026-12-01, "QCD corrections only", one m_t): one-loop QCD at the pure-QCD born
+    # (_qcdborn, D142's naming), and g g > t t~; MT 172.5, WT 0 (internal tops only, D154); MadLoop's own finite part
+    "uubar_ddbar_qcdborn_nlo": {
+        "kind": "virt", "virt": True, "virt_base": "uubar_ddbar_qcdborn", "nfinal": 2,
+        "n_loops": 1, "alphas_power": 3,
+        "pdg_ids": [2, -2, 1, -1], "m_finals": [0, 0], "param_card_patches": {"WT": 0.0},
+    },
+    "uubar_ttbar_qcdborn_nlo": {
+        "kind": "virt", "virt": True, "virt_base": "uubar_ttbar_qcdborn", "nfinal": 2,
+        "n_loops": 1, "alphas_power": 3,
+        "pdg_ids": [2, -2, 6, -6], "m_finals": [LOCKED_MT, LOCKED_MT], "param_card_patches": {"WT": 0.0},
+    },
+    "gg_ttbar_nlo": {
+        "kind": "virt", "virt": True, "virt_base": "gg_ttbar", "nfinal": 2,
+        "n_loops": 1, "alphas_power": 3,
+        "pdg_ids": [21, 21, 6, -6], "m_finals": [LOCKED_MT, LOCKED_MT], "param_card_patches": {"WT": 0.0},
     },
     "uubar_mumu_nlo": {   # HOLD-OUT: crossing of ee_uu_nlo
         "kind": "virt", "virt": True, "virt_base": "uubar_mumu", "nfinal": 2,

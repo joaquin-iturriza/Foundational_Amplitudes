@@ -1,0 +1,8 @@
+# plan loop_transfer_uudd: the generation probe of recipes/ltu_mk_qcd_pools.yaml (standalone builds the full run reuses,
+# pole certification, time per point), under its own names (<entry>__probe), so no catalog pool is written from it.
+sampling: {mode: mixture}
+processes:
+  - {name: gg_ttbar__probe, base: gg_ttbar, sqrts: [363, 1000], n_train: 200, n_val: 50, n_test: 50}
+  - {name: gg_ttbar_nlo__probe, base: gg_ttbar_nlo, sqrts: [362, 1000], n_train: 200, n_val: 50, n_test: 50}
+  - {name: uubar_ttbar_qcdborn_nlo__probe, base: uubar_ttbar_qcdborn_nlo, sqrts: [362, 1000], n_train: 200, n_val: 50, n_test: 50}
+  - {name: uubar_ddbar_qcdborn_nlo__probe, base: uubar_ddbar_qcdborn_nlo, sqrts: [25, 1000], n_train: 200, n_val: 50, n_test: 50}
