@@ -70892,6 +70892,12 @@ entries:
     units: null
     start: '2026-11-30T03:23:38+00:00'
     at: '2026-11-30T03:23:38+00:00'
+  - batch: step_profile
+    wall_h: 1.2
+    jobs: 1
+    units: null
+    start: '2026-12-01T16:55:52+00:00'
+    at: '2026-12-01T16:55:52+00:00'
   ask: 'GPU budget: about 761 GPU-h (V100 rates), above 100 with no decision covering it. Joaquin, the catalogue comparison
     at the catalog batch 4096 (the batch scan''s critical batch) with 10 epochs of each catalogue kept: 268311 steps on ours,
     330078 on Daniel''s. At batch 4096 a V100 step on our catalogue takes 0.66 s (batch-scan trials at 4096, same model, same
