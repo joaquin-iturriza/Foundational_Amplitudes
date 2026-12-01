@@ -243,7 +243,7 @@ def pre_dots(reads, name, loc="lower right", proc=None):
     for _, lab, col, mk in PRE_ARMS:
         ax.plot([], [], mk, color=col, label=lab)
     if opened:
-        ax.plot([], [], "o", color=ps.C.grey, mfc="none", label=r"open: $\Delta(L_{\rm val}-L_{\rm train})>0.55$" "\n" r"or $L_{\rm val}^{\rm end}-\min L_{\rm val}>0.35$")
+        ax.plot([], [], "o", color=ps.C.grey, mfc="none", label=r"open: $\Delta(L_{\rm v}-L_{\rm t})>0.55$" "\n" r"or $L_{\rm v}^{\rm end}-\min L_{\rm v}>0.35$")
     rows(ax, rows_, 3.2 if opened else 2.2)
     legend(fig, ax, loc)   # the process is in the slide title and the row labels: no room in the box
     save(fig, name)
