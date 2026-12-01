@@ -68373,6 +68373,8 @@ entries:
     4: 'Fine-tune smoke leg, attempt 4 (in flight): FA-ccin2p3-cef26729 (trial_0097, parent runs/ltu_pre_slim_TL3/trial_0099_r1,
       code 2f6ee0e2d) and eval_delta FA-ccin2p3-00a1544c afterok; pass: exit 0 through sigma stage, log loads the parent''s
       weights and tokenizer, row mapping by role, eval_delta done'
+    5: 'Fine-tune smoke leg, attempt 5 (in flight): FA-ccin2p3-ee5be939 (trial_0096, parent trial_0099_r1, code 3f44cc82e),
+      eval_delta FA-ccin2p3-b1e7738d afterok'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -70879,6 +70881,11 @@ entries:
       if:
       - 'PASS: set STEP_FACTOR 0.55 / CELL_STEP_FACTOR 0.76, regenerate configs, price, submit'
       - 'FAIL: triage its log, fix, and say so in the report'
+    5:
+      feeds: whether the slim fine-tune launch path runs end to end before the 5 pretrainings and 30 scratch searches go
+      if:
+      - 'PASS: set STEP_FACTOR 0.55 / CELL_STEP_FACTOR 0.76, regenerate configs, price, submit'
+      - 'FAIL: triage, reproduce on the CPU path first, fix'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
