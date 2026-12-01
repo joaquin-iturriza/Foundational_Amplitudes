@@ -19,13 +19,20 @@ sys.path.insert(0, ROOT); sys.path.insert(0, HERE)
 DATA, FIGS = os.path.join(HERE, "data"), os.path.join(HERE, "figs")
 from neighbour_pools import PAIRS  # noqa: E402
 
-ARM_NAMES = {"DlessIn": "with diagrams", "DlessInNoDiag": "without diagrams",
-             "DlessInOrd": "with diagrams and\norder target", "DlessInOrd_notop": "no top process trained",
-             "v4_trial1262": "best catalog model", "v4_pid": "particle-ID inputs", "v4_qn": "quantum-number inputs"}
-# pair labels, horizontal: the final state, then held-out initial state vs the trained neighbour's
-PAIR_LABEL = {"dc_uux_ttxh_at_dc_gg_ttxh": "ttH: gg vs uu", "dc_uux_ttxz_at_dc_gg_ttxz": "ttZ: gg vs uu",
-              "dc_uux_ttxa_at_dc_gg_ttxa": r"tt$\gamma$: gg vs uu", "dc_uux_gttx_at_dc_gg_gttx": "ttg: gg vs uu",
-              "v4_ddx_wpwm_at_v4_uux_wpwm": "WW: uu vs dd", "v4_epem_wpwm_at_v4_uux_wpwm": "WW: uu vs ee"}
+# each arm by what differs between them (run configs read 2026-12-02): Daniel's catalogue, recipes/catalog_daniel_train.yaml
+# (u u~ -> t t~ X trained, g g -> t t~ X held out), use_diagrams on/off; the no-top arm's recipe holds no top process;
+# catalog_v4: trial 1262 has quantum-number inputs at 68224 steps, the pid/qn pair 4264 steps, use_PIDs the one change
+ARM_NAMES = {"DlessIn": "network, with diagrams", "DlessInNoDiag": "network, without diagrams",
+             "DlessInOrd": "network, with diagrams, order target", "DlessInOrd_notop": "network, no top process trained",
+             "v4_trial1262": "network, quantum numbers, 68224 steps", "v4_pid": "network, particle IDs, 4264 steps",
+             "v4_qn": "network, quantum numbers, 4264 steps"}
+# pair labels, one line: the held-out process, then the trained neighbour's initial state
+PAIR_LABEL = {"dc_uux_ttxh_at_dc_gg_ttxh": r"$gg\to t\bar tH$ ($u\bar u$ trained)",
+              "dc_uux_ttxz_at_dc_gg_ttxz": r"$gg\to t\bar tZ$ ($u\bar u$ trained)",
+              "dc_uux_ttxa_at_dc_gg_ttxa": r"$gg\to t\bar t\gamma$ ($u\bar u$ trained)",
+              "dc_uux_gttx_at_dc_gg_gttx": r"$gg\to t\bar tg$ ($u\bar u$ trained)",
+              "v4_ddx_wpwm_at_v4_uux_wpwm": r"$u\bar u\to W^+W^-$ ($d\bar d$ trained)",
+              "v4_epem_wpwm_at_v4_uux_wpwm": r"$u\bar u\to W^+W^-$ ($e^+e^-$ trained)"}
 TEX = {"dc_gg_ttxh": r"$gg\to t\bar tH$", "dc_gg_ttxz": r"$gg\to t\bar tZ$", "dc_gg_ttxa": r"$gg\to t\bar t\gamma$",
        "dc_gg_gttx": r"$gg\to t\bar tg$", "v4_gg_httx": r"$gg\to t\bar tH$ (v4)", "v4_uux_wpwm": r"$u\bar u\to W^+W^-$",
        "dc_uux_ttxh": r"$u\bar u\to t\bar tH$", "dc_uux_ttxz": r"$u\bar u\to t\bar tZ$", "dc_uux_ttxa": r"$u\bar u\to t\bar t\gamma$",
@@ -175,10 +182,10 @@ def figures(res, g):
     # neighbour's own events as the reference marker
     for base, (ko, kn, kN), xlab in (
             ("copy_shape_errors", ("med_shape_own", "med_shape_nb", "med_N_own"),
-             r"median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})-{\rm median}|$"),
+             r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})-\mathrm{med}|$"),
             ("copy_shape_variance", ("shape_own", "shape_nb", "N_own_shape"),
-             r"var$(\log|\mathcal{M}|^2_{\rm pred}-\log|\mathcal{M}|^2_{\rm true})$")):
-        fig, axs = ps.figure(2, 1)
+             r"$\mathrm{var}(\log|\mathcal{M}|^2_{\rm pred}-\log|\mathcal{M}|^2_{\rm true})$")):
+        fig, axs = ps.figure(1, 2)   # stacked: the one-line pair labels need the full width
         for ax, arms in zip(axs, ([a for a in ARM_NAMES if not a.startswith("v4_")], [a for a in ARM_NAMES if a.startswith("v4_")])):
             keys = [k for k in (f"{n}_at_{h}" for h, n in PAIRS) if any(f"{a}|{k}" in res["pairs"] for a in arms)]
             w = 0.8 / len(arms); vals = []
@@ -193,9 +200,9 @@ def figures(res, g):
                     vals += [r[ko], r[kn]]
                     if r[kN] is not None:
                         ax.plot([r[kN]], [y], "|", ms=9, mew=1.5, color=COL[a]); vals.append(r[kN])
-            ax.plot([], [], "o", color=gc, label="vs own truth")
-            ax.plot([], [], "o", mfc="none", color=gc, label="vs neighbour's truth")
-            ax.plot([], [], "|", ms=9, mew=1.5, color=gc, label="neighbour, own events")
+            ax.plot([], [], "o", color=gc, label="true = held-out process")
+            ax.plot([], [], "o", mfc="none", color=gc, label="true = trained process, held-out events")
+            ax.plot([], [], "|", ms=9, mew=1.5, color=gc, label="trained process on its own events")
             ax.set_xscale("log"); ax.set_yticks(range(len(keys))); ax.set_yticklabels([PAIR_LABEL[k] for k in keys])
             ax.invert_yaxis()
             ax.set_xlabel(xlab)
@@ -237,25 +244,28 @@ def figures(res, g):
             wn = np.exp(dn - dn.max()); wn *= len(wn) / wn.sum()
             ax = axs[0, col]
             rr = ps.true_pred_hist(ax, models, xlabel=lab)
+            for st in ax.patches:   # the helper's "truth": name the process, and that the networks never trained on it
+                if st.get_label() == "truth":
+                    st.set_label(f"{TEX[h]} truth, not trained")
             # the neighbour's truth on H's events: a second truth, not a prediction, so drawn whole above and kept out
             # of the pred/true panel (its empty bins have no ratio on any axis)
-            ax.stairs(np.histogram(x, e, weights=wn)[0], e, color="0.6", ls="--", label="trained neighbour's truth")
+            ax.stairs(np.histogram(x, e, weights=wn)[0], e, color="0.6", ls="--", label=f"{TEX[n]} truth, trained")
             if col == 0:
                 ax.set_xscale("log"); rr.set_xscale("log")
-            ax.set_ylabel("events, reweighted")
+            ax.set_ylabel(r"$N_{\rm bin}\langle|\mathcal{M}|^2/|\mathcal{M}|^2_{\rm true}\rangle_{\rm bin}$")
             ps.process_label(ax, TEX.get(h, h))
             ax2 = axs[1, col]
             c = 0.5 * (e[1:] + e[:-1])
             for a, v in errs:
                 ax2.plot(c, v, "o-", color=COL[a], ms=3, label=ARM_NAMES[a])
             if col == 0:   # one legend, in the bottom panel (room above its curves); the top panels share its colours
-                ax2.plot([], [], color="k", label="truth")
-                ax2.plot([], [], color="0.6", ls="--", label="trained neighbour's truth")
-                ps.legend(ax2, "upper right", ncol=2)   # 3 rows: clear of the curves
+                ax2.plot([], [], color="k", label=f"{TEX[h]} truth, not trained")
+                ax2.plot([], [], color="0.6", ls="--", label=f"{TEX[n]} truth, trained")
+                ps.legend(ax2, "upper right", ncol=1)
             ax2.set_yscale("log"); ax2.set_xlabel(lab)
             if col == 0:
                 ax2.set_xscale("log")
-            ax2.set_ylabel(r"median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
+            ax2.set_ylabel(r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
         ps.save(fig, os.path.join(FIGS, f"copy_kin_{n}_at_{h}"))   # one file per pair: H has two neighbours
 
 
