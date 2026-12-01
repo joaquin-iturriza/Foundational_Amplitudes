@@ -69803,6 +69803,26 @@ entries:
       of 51-87 at 4096, 4-183 at 2048, 2-21 at 8192, 0-7 at 16384, 1-5 at 32768, incl. hp 1860 at lr 2.2e-3 (13 at 4096, 0
       at 16384), artefact or instability not yet read; (3) GPU/chain layout of the ~50 h runs open; (4) fine-tune grid is
       Joaquin''s call; (5) prior to add (catalog_v4 pID vs QN nearest-process ranks; Suprio''s LLM vs LLoCa on Daniel''s held-out).'
+  - at: '2026-12-01T16:16:58+00:00'
+    text: '2026-12-01 reads for the batch-4096 design (no GPU). (a) Validation spikes at small batch (cbs_trials.json): isolated
+      single readings, the next reading back on the trend, e.g. hp1860 at 4096: -1.76, 2.85e9, -1.79; -2.02, 2.98e9, -2.05;
+      the curve itself keeps falling to -2.32 like the 16384 trial''s -2.31; so training is not destabilised; the spike is
+      in the validation NLL at that checkpoint (mean HETEROSC NLL, where a few events with a collapsed sigma can dominate;
+      mechanism not read: per-event validation not saved). Selection on val_loss_no_reg never picks a spiked checkpoint; a
+      final model is read after the sigma refit, so a spike at the last step is the risk to check in the first lr-search trials''
+      curves. (b) Step time: the cbs scan''s V100 rates 0.65/0.72/0.82/1.02/1.89 s/step at 2048..32768 imply ~0.6 s of batch-independent
+      cost per step (the 0.12 s floor of the timing model came from lxplus batch-1581 runs of the nh 8 model, not this catalog
+      setup); no profiler output exists for the cbs trials (they ran without LLOCA_PROFILE_STEP; local artifacts hold no PROFILE
+      line); the 16384 profile of Daniel''s catalogue (results.tex, job_step_profile.sh) puts the data wait at 2-5 ms and
+      the diagram encoder at 0.062 s with 1352 processes per batch. Root cause not found from logs: needs a short profile
+      job. (c) Resume: drive.py only requeues a trial from scratch; a checkpoint-resumed chain exists in scripts/job_kit_pretrain.sh
+      (KIT_PRETRAIN_RESUME: warm_start_idx=0 run_idx=0 on the same run dir, same cosine continued). (d) Memory: the preproc_settle
+      catalog smokes loaded the whole catalog_v4 cell in memory (109,959,600 events, 24 min) at --mem 128G (64G was killed):
+      catalog_v4 fits 128G; Daniel''s 135.2M events of 4-5 particles not measured. (e) Prior: results.tex (Suprio''s LLM vs
+      LLoCa on Daniel''s 139 held-out, part (a)): our LLoCa pooled RMSE 0.241 on 96 relabels vs LLM 0.341, 1.767 on the 43
+      new vs LLM 1.193 (pID LLM better on new processes); extra-leg representation: parent median rank of 1153 at the last
+      layer 280 (best catalog model), 19 (pID), 9 (QN), so QN files an extra-leg process beside its parent: both predict QN
+      ahead of pID on extrapolations, with the pID LLM''s edge on Daniel''s new processes the counterpoint.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
