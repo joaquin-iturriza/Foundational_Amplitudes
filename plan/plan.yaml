@@ -71830,8 +71830,9 @@ entries:
     - FA-ccin2p3-41e98a01
     - FA-ccin2p3-6c67b9f0
     - FA-ccin2p3-e8b62cc5
-    commit: 5e2f187d0
+    commit: 983d603a6
     paths:
+    - analysis/catalog_daniel/data/factorised_2to4.json
     - analysis/extrap_explain/copy_collect.py
     - analysis/extrap_explain/copy_test.py
     - analysis/extrap_explain/data/copy_test.json
