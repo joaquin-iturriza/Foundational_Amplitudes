@@ -194,26 +194,17 @@ def ladder_c0():
 # ---- Daniel's catalogue against ours (analysis/catalog_case/dan_on_v4.py) -------------------------------------------
 # rows: (axis, final-state multiplicity, pool-name suffix (str) or None for all, label); held out = not in catalog_v4's training classes
 # (recipes/select_catalog_v4.py); H6/H7 take training classes at new alpha_s, energy or cut; MadEvent = default-sampled pools
-DAN_SETS = {"generalisation": [("H1", 2, r"unseen particle combinations, $2\to2$"),
-                               ("H1", 3, r"unseen particle combinations, $2\to3$"),
-                               ("H1", 4, r"unseen particle combinations, $2\to4$"),
-                               ("H2", None, r"unseen $2\to4$ families"),
-                               ("H2p5", None, r"$2\to5$, no $2\to5$ trained"),
-                               ("H3", None, "external top, trained at other masses"),
-                               ("H5", None, "one loop of unseen processes"),
-                               ("H6", None, r"trained processes at $\alpha_s=0.13$")],
-            # how the events were drawn: our sampler (ln sqrt(s_hat) flat, mixture of fiducial_cuts) or MadGraph's
-            # unweighted events, distributed as dsigma (pp13v4_/ee4_/hd_ pools, recipes/gen_catalog_v4_{pp,default,heldout_default}.py)
+DAN_SETS = {"generalisation": [("H1", 2, r"unseen, $2\to2$"), ("H1", 3, r"unseen, $2\to3$"), ("H1", 4, r"unseen, $2\to4$"),
+                               ("H2", None, r"unseen $2\to4$ families"), ("H2p5", None, r"$2\to5$"),
+                               ("H3", None, "top at other masses"), ("H5", None, "one loop, unseen"),
+                               ("H6", None, r"$\alpha_s=0.13$")],
+            # (flat): our sampler, flat in ln sqrt(s_hat); (dsigma): MadGraph's unweighted events (pp13v4_/ee4_/hd_ pools);
             # HD4 split by its pools' suffix: __E20, __c30, __as130, none (the 2->5 classes)
-            "tests": [("H7E", None, r"trained, $\sqrt{\hat s}$ 6-20 TeV, sampled flat in $\ln\sqrt{\hat s}$"),
-                      ("HD4", "E20", r"trained, $\sqrt{\hat s}$ 6-20 TeV, sampled as $d\sigma$"),
-                      ("H7c", None, r"trained, $p_T>30$ GeV, sampled flat in $\ln\sqrt{\hat s}$"),
-                      ("HD4", "c30", r"trained, $p_T>30$ GeV, sampled as $d\sigma$"),
-                      ("PP4", None, r"all, sampled as $d\sigma$ in 13 TeV proton collisions"),
-                      ("EE4", None, r"all $e^+e^-$, sampled as $d\sigma$ at fixed $\sqrt{s}$"),
-                      ("HD4", "as130", r"trained at $\alpha_s=0.13$, sampled as $d\sigma$"),
-                      ("HD4", "", r"$2\to5$, none trained, sampled as $d\sigma$"),
-                      ("HD5", None, r"one loop, unseen, sampled as $d\sigma_{\rm Born}$")]}
+            "tests": [("H7E", None, r"$\hat s^{1/2}$ 6-20 TeV (flat)"), ("HD4", "E20", r"$\hat s^{1/2}$ 6-20 TeV ($d\sigma$)"),
+                      ("H7c", None, r"$p_T>30$ GeV (flat)"), ("HD4", "c30", r"$p_T>30$ GeV ($d\sigma$)"),
+                      ("PP4", None, r"$pp$ 13 TeV ($d\sigma$)"), ("EE4", None, r"$e^+e^-$ ($d\sigma$)"),
+                      ("HD4", "as130", r"$\alpha_s=0.13$ ($d\sigma$)"), ("HD4", "", r"$2\to5$ ($d\sigma$)"),
+                      ("HD5", None, r"one loop ($d\sigma$)")]}
 # the draft's names (~/drafts/fm_amplitudes_2026-11/paper.tex: Sec. 5.1 "The pretraining processes", Ref. [20] = arXiv:2606.23791)
 DAN_LEG, V4_LEG = "pretrained on the catalogue of Ref. [20]", "pretrained on the catalogue of Sec. 5.1"
 
