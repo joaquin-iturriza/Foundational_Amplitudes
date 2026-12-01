@@ -70614,7 +70614,7 @@ entries:
       batch) replace the equal-epoch design it priced'
   owner:
     agent: aa4d837bc7193b557
-    state: working
+    state: closed
     since: '2026-12-01T18:09:05+00:00'
     state_at: '2026-12-01T20:21:02.200000+00:00'
     context: 244677
@@ -71975,38 +71975,32 @@ entries:
   step_waits:
     '6': 'owner a6d078836b4d19700 (extrap_explain): relabel of the 52 W-plus-b catalog_v4 default25 classes'
   handoff:
-    state: '2026-12-01 ~18:30 UTC. Step-5 profile read (FA-ccin2p3-3f940f83, finding 2026-12-01): catalog_v4 step-4 cell at
-      V100 616 ms/step at batch 4096, 919 at 16384, 134.5 without the llm4lhc diagram encoder (45504 diagrams, max 808 per
-      process, N_max 10, encoded every step) against Daniel''s 5875 diagrams: that, not particles (n 1.15x, n^2 1.34x), explains
-      ours 0.919 vs his 0.474 s. Frontier (analysis/catalog_case/batch_frontier.py @4e63ce85f, figs/batch_frontier.png, caption
-      in finding/hand-back) redrawn at training-step rates, the two-point L(S) labelled a diagnostic: 16384 and 8192 level
-      at top at every budget. Joaquin decided batch 16384, then D708 ''match compute, not epochs'': each pretraining gets
-      the V100 time of 10 of Daniel''s epochs (82520 x his step; planning 0.474 s -> 10.9 h; ours ~42.6k steps at 0.922 s,
-      ~6.35 epochs, existing pools); fine-tune grid 4 targets x 3 D_train kept (''7. yes''); go at ~285 GPU-h (preliminary
-      cost ~234). Next: step 5 (exact faster diagram encoder: bucketing by node count / fused attention, CPU equivalence test,
-      short re-profile), then step 6 (step 4 under D708: Daniel''s train pools prebuilt on CC first, revised design, review,
-      smoke, submit under the go; ask if >~285 beyond what the profile explains). Step 6 also waits on extrap_explain''s check
-      of the W-plus-b _smix train pools (7 CPU jobs). Open question to Joaquin: cap diagrams per process (max_diagrams, a
-      model change) to cut the ~480 ms?'
-    decisions: 'Joaquin''s: D629, D646, D649, D685-D687, D692-D697; 2026-12-01: batch from the frontier, not fixed; fine-tune
-      batch from existing runs, searched only where none (''Same for the finetunes...''); 16384; ''7. yes'' (fine-tune grid);
-      go ~285 GPU-h; D708 match compute. Mine: match at 10 of Daniel''s epochs (his chosen horizon; budget alternative only
-      scales both); in-memory catalog_v4 runs (memmap pair 0.925 vs 0.935 s: no rate difference); fine-tune batch 128 for
-      tree targets at 1e3/1e4 (Z+4g 1e4 50-epoch fine-tune: 128 beats 2048, r50 1.45; Z+4g 1e3 ran at 128), searched at 1e2
-      and for gg->ZH one loop (ftedge_s3 one-loop searches ran 8500 steps at 3162: other horizon); B_crit held at 6690 below
-      -2.30 in the frontier; non-measured batches'' rates = scan minus 0.10 s validation; L(S) two-point log law (L_inf undetermined);
-      pID cells priced at the QN rate (613 vs 616 ms); lr search 4 trials per cell at a quarter of the horizon.'
-    ruled_out: 'batch 4096 x 10 epochs (761 GPU-h; frontier); equal-epoch generation of extra catalog_v4 events (superseded
-      by D708); Daniel''s cell in memory on CC without a train-pool prebuild (pools absent); his memmap cache for trial_0058''s
-      config (no derived inputs: dc_mm runs failed)'
-    running: extrap_explain's CPU jobs FA-ccin2p3-eedf35c2 12f1dffe fefaea39 1da8556d 74799524 1cd371bf 051f7522 (W-plus-b
-      _smix train-pool label check; step 6 waits on them); none of catalog_case's own
-    files: 'analysis/catalog_case/batch_frontier.py, data/batch_frontier.json, data/frontier_curves.json, figs/batch_frontier.png;
-      scripts/job_step_profile.sh (STEP_PROFILE_SET=catalog_case); base_experiment.py LLOCA_TORCH_PROFILE + record_function
-      labels; wrappers.py diagram_encoder label; models/diagram_encoder_llm4lhc.py (encode_diagrams, GraphTransformerLayer:
-      the cost); profile logs on CC $SCRATCH/zz_step_profile_65423677/*.log (op tables in v4_b4096.log, v4_b16384.log); sweeps_local/ftedge_s3_*/summary.txt
-      (fine-tune batches)'
-    written: '2026-12-01T18:07:34+00:00'
+    state: '2026-12-01 ~21:30 UTC. Joaquin: diagram encoder off (D709), compute matched as equal steps at equal batch (D710),
+      and (latest) L-GATr slim the default network, the comparison''s four cells in slim with the same HPs. LLoCa no-encoder
+      rates read (FA-ccin2p3-583ef2e9, V100-PCIE, step 4''s catalog_v4 cell: 91.9/146.3/253.0/469.5/901.8 ms at 2048..32768,
+      x0.919 to the 134.5 ms anchor); frontier redrawn on them (batch_frontier.py @497f858da: 4096 ~ 2048 on top; 330078 steps
+      = 10 of Daniel''s epochs; ~246 GPU-h) but SUPERSEDED by slim, not to be sent. Daniel''s no-encoder profile FA-ccin2p3-fcb20d40
+      failed at load in all six runs: his train pools'' .npy are absent on CC (only .recipe.json/.identity.json sidecars left,
+      so the prebuild FA-ccin2p3-17628c8c ''cached'' everything and built nothing); datagen._is_cached now requires the .npy
+      (65152228c). Next: step 7 (slim rates: rebuild Daniel''s train pools, design + review + one short slim profile job on
+      both catalogues, frontier, step count, price), then step 6 (the comparison), which waits on extrap_explain''s relabel
+      of the 52 W-plus-b classes (owner a6d078836b4d19700).'
+    decisions: 'Joaquin''s: D629, D646, D649, D685-D687, D692-D697, D708, D709 (encoder off), D710 (equal steps at equal batch),
+      go ~285 GPU-h, 2026-12-01 slim default for the comparison; batch from the frontier. Mine: step count = 10 of Daniel''s
+      epochs at the frontier''s batch (coordinator''s suggestion, his chosen horizon); profile rates scaled by the same-job
+      anchor when it differs >4% (design); Daniel''s rate from trial_0058''s no-encoder 0.412 s anchor when not measured (stated
+      as anchor); lr search 4 trials per cell at a quarter horizon; fine-tune batch 128 at tree 1e3/1e4, searched at 1e2 and
+      for gg->ZH; job_catalog_v3_short.sh forces use_diagrams false for scratch arms only (warm-started arms keep their encoder
+      parents); wt-diagenc-fast merged (9a5729200, exact).'
+    ruled_out: 'encoder speedup as the fix (D709: encoder off; merged anyway for encoder-parent fine-tunes); batch 4096 x
+      10 epochs at 761 GPU-h (withdrawn); equal-epoch generation (D708); Daniel''s cell on trial_0058''s memmap cache (no
+      derived inputs / no deep cache); the LLoCa no-encoder frontier (superseded by slim)'
+    running: none of catalog_case's own
+    files: analysis/catalog_case/batch_frontier.py (STEP_S from the profile), data/batch_frontier.json, figs/batch_frontier.png;
+      scripts/job_step_profile.sh (sets catalog_case, catalog_case_nodiag_v4, catalog_case_nodiag_dan; RUN_SUMMARY end marker
+      bfeabcd50); scripts/job_catalog_v3_short.sh (ENC off); datagen.py _is_cached; recipes/catalog_daniel_train.yaml; profile
+      logs CC $SCRATCH/zz_step_profile_65431760 (v4 nodiag), _65433727 (dan, failed)
+    written: '2026-12-01T20:30:42+00:00'
   targets:
   - batch: catcase_dan_on_v4_smoke
     wall_h: 0.25
