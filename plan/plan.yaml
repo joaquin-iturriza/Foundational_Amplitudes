@@ -70569,7 +70569,7 @@ entries:
   step_waits:
     '5': FA-ccin2p3-1487d4b6 FA-ccin2p3-6788aea7 FA-ccin2p3-ff856d16
     '1': FA-ccin2p3-b1e7738d (fine-tune smoke leg attempt 5's eval_delta, after ee5be939)
-    '2': FA-ccin2p3-00a1544c (fine-tune smoke leg attempt 4's eval_delta, after cef26729)
+    '2': FA-ccin2p3-b1e7738d (fine-tune smoke leg attempt 5's eval_delta, after ee5be939)
     '3': FA-ccin2p3-00a1544c (fine-tune smoke leg attempt 4's eval_delta, after cef26729)
   targets:
   - batch: ltuudd_vob_born
