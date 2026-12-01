@@ -70803,6 +70803,14 @@ entries:
       (16 tests incl. test_het_sign_head pass). Not the slim launch path (model resolved correctly). Dead dependents cancelled.
       Rerun @85fac281c: S1 1b6c2e84, S2 8005866e/da442c51, eval 953b15a3, S3 28f017de, eval 1b5d9243, slim cell-rate pair
       777ef1a4 (5000)/c0da4b50 (78); LLoCa pair halves 114f3837/a05baf94 done clean.'
+  - at: '2026-12-01T22:35:59+00:00'
+    text: '2026-12-01 ~23:40 UTC: slim smoke rerun (85fac281c) read: S1 slim TL3 pretraining 1b6c2e84 clean through sigma
+      stage, masks 23/23, trainer avg 0.2295 s/step at 16384 (V100-PCIE) vs LLoCa 0.4139 (1487d4b6): f_pre 0.55; S2 slim scratch
+      R 8005866e and V/B da442c51 SMOKE_EXIT 0, masks 1/1, sign head on, eval_delta 953b15a3 2/2; cell-rate pair (trainer
+      avg, V100-PCIE): slim 0.1049 / 0.0898 s/step at batch 5000 / 78 vs LLoCa 0.1442 / 0.1175 -> 0.73 / 0.76, f_cell 0.76.
+      S3 fine-tune 28f017de failed: its config pointed at runs/ltu_pre_slim_TL3/trial_0099, the failed first S1''s empty dir
+      (the rerun took trial_0099_r1); fixed 0b4f0e77e (missing pretrained_path fails at init by name; config re-pointed);
+      rerun abc575df (trial_0098), eval 1584adbd. Raw-truth check of preds_test.npz against the pools still to read.'
   handoff:
     state: 'Switched to L-GATr slim (D721). LLoCa runs cancelled: 5 pretrainings (dafc8021, 7e818634, d4e5fff9, 9f31bedc,
       472dd009) and 54 scratch trials; 39 finished LLoCa scratch trials kept as a labelled side result (sweeps_local/ltumk_scr*,
