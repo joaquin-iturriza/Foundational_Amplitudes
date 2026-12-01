@@ -59703,6 +59703,11 @@ entries:
       KIT fine-tune cells
     blocks_steps:
     - 2
+    answered_at: '2026-12-01T20:29:59+00:00'
+    decision: D650
+    withdrawn_at: '2026-12-01T20:29:59+00:00'
+    withdrawn_why: D650 ('Okay, that's fine do that and please move on', 2026-11-29) approved the one-seed redesign of the
+      test that replaced these earlier, larger designs; they were never run
   - ask: 'GPU budget (CLAUDE.md: above 100 GPU-h needs your go): the one-seed preprocessing test is 221 GPU-h, 285 new runs,
       ~9 h of wall, plus 7 reused runs; searches only for a target that loses at its working point (4-59 GPU-h each). Joaquin,
       do I run it once the critical-batch protocol is final (D623)? Suprio''s target still runs only where his formula has
