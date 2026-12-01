@@ -241,8 +241,8 @@ def pre_dots(reads, name, loc="lower right", proc=None):
     for _, lab, col, mk in PRE_ARMS:
         ax.plot([], [], mk, color=col, label=lab)
     if opened:
-        ax.plot([], [], "o", color=ps.C.grey, mfc="none", label=r"open: validation $\gg$ training loss")
-    rows(ax, rows_, 2.7 if opened else 2.2)
+        ax.plot([], [], "o", color=ps.C.grey, mfc="none", label="open: validation far\nabove training loss")
+    rows(ax, rows_, 3.2 if opened else 2.2)
     legend(fig, ax, loc)   # the process is in the slide title and the row labels: no room in the box
     save(fig, name)
 
@@ -253,17 +253,19 @@ KIT = [("ee_uug_me2", r"$u\bar ug$", [("bulk core", "bulk of phase space"), ("de
                                           ("deepest coll_qg_y", r"most $qg$ collinear bin"), ("deepest soft_x", "softest bin")])]
 
 
-def pre_kit(which):
-    """e+e- -> u ubar g(g) per region: fine-tuned from the catalogue parent, or from scratch."""
+def pre_kit(which, only=None):
+    """e+e- -> u ubar g(g) per region: fine-tuned from the catalogue parent, or from scratch (one process: `only`)."""
     rows_ = []
     for p, pl, regs in KIT:
+        if only and p != only:
+            continue
         for sub, lab in regs:
             if which == "finetuned":
                 axis = "phase space, fine-tuned (bulk core)" if sub == "bulk core" else "phase space, fine-tuned"
             else:
                 axis = "training region" if sub == "bulk core" else "phase space, from scratch"
             rows_.append((f"{pl}, {lab}", pre_read(axis, f"{p} {sub}")))
-    pre_dots(rows_, f"pre_kit_{which}", proc=r"$e^+e^-\to u\bar ug(g)$")
+    pre_dots(rows_, f"pre_kit_{which}" + (f"_{only}" if only else ""))
 
 
 def pre_legs_zeroshot():
@@ -359,5 +361,5 @@ if __name__ == "__main__":
     dan_v4("generalisation"); dan_v4("tests")
     qn_audit(); pid_qn()
     suprio_families("interp"); suprio_families("extrap")
-    pre_kit("finetuned"); pre_kit("scratch"); pre_legs_zeroshot(); pre_legs(); pre_loops(); pre_pretraining()
+    pre_kit("finetuned"); pre_kit("scratch", "ee_uug_me2"); pre_kit("scratch", "ee_uugg_me2"); pre_legs_zeroshot(); pre_legs(); pre_loops(); pre_pretraining()
     merge_talk("ee_uug"); merge_talk("v4_gg_ggg"); learned_power_talk()
