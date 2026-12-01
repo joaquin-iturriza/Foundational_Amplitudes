@@ -68207,6 +68207,9 @@ entries:
       at the batches that worked in the ladder fine-tunes and short trainings, searched only where no such run exists; per-site
       layout that fits (Jean Zay --allow-jeanzay to SCRATCH, lxplus sync working, CC disk), each search''s non-best models
       pruned as it ends; then the design reviewer'
+    5: 'Third attempt: the same design with the cost bar at ~141 GPU-h (D702 + D707) at the smoke''s measured steady-state
+      rate; above it the pretrainings and fine-tunes wait on Joaquin with the measured rate and both totals, the scratch arms
+      (44 GPU-h) go either way; then the design reviewer, the smoke, the submissions'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -69944,6 +69947,12 @@ entries:
       if:
       - 'PASS and go: smoke (D395), then the batch at site pick''s width with its wall target recorded'
       - 'FIX: revise once, else dead end'
+    5:
+      feeds: whether loop information transfers (T+L against T, pretraining against the V/B baseline) on the three QCD one-loop
+        targets
+      if:
+      - 'PASS: smoke, then pretrainings (if <=141 GPU-h) and scratch arms'
+      - 'FIX: revise once more or ask Joaquin'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
