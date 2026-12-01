@@ -37096,7 +37096,7 @@ entries:
     - FA-ccin2p3-264b3f81
     - FA-ccin2p3-4fa87893
     - FA-ccin2p3-9f53a445
-    commit: 93b9382ec
+    commit: 4770a58c8
     paths:
     - .claude/skills/figure-style/SKILL.md
     - .claude/skills/paper-writing-style/SKILL.md
@@ -37126,6 +37126,7 @@ entries:
     - analysis/transfer/figs/rung_focus.png
     - analysis/transfer/het_delta_summary.py
     - analysis/transfer/het_eval_check.py
+    - analysis/transfer/rung_focus.py
     - analysis/transfer/rung_grid.py
     - analysis/transfer/star_arms.py
     - docs/results.tex
@@ -37135,6 +37136,7 @@ entries:
     - tools/kit_bulk_slope.py
     - tools/kit_figures.py
     - tools/kit_vs_mlp.py
+    - tools/kit_zoom.py
     - tools/nlo_conventions.py
   dead_ends: []
   asks:
