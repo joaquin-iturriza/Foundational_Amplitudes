@@ -1,0 +1,112 @@
+"""Relabel stored tree pools at the current generator, momenta kept (extrap_explain step 7: catalog_v4's W-plus-b _smix
+pools of 2026-10-26, whose labels the current standalone does not reproduce while their _smixq twins of 2026-11-07
+reproduce to 1e-10). Every row's |M|^2 is recomputed by its process's standalone (datagen.ensure_backend, the C++
+driver) at the pool's own per-event alpha_s (<pool>.alphas.npy). A pool whose labels all agree to TOL is left as it
+is. Else, with --apply: labels non-finite or <= 0 refuse the pool; the old file is kept beside it as
+<pool>.pre_relabel.npy, the new one appears by one rename, <pool>.relabel.json records what changed, and a line goes
+to the manifest (path, rows, sha256 before and after, max / median relative change, rows changed, commit, time). The
+recipe sidecar is not touched (same events, same recipe); a memmap cache keys on the pool's end bytes and checks its
+canaries against the file, so a cache of the old labels is not reused.
+    python tools/relabel_pools.py --select wb [--roles val test train] [--tag smix] [--shard K/N] [--head N]
+                                  [--apply --manifest M.jsonl] [pool.npy ...]
+--select wb: every catalog_v4 tree entry with a W (+-24) and a b (+-5) among its legs, its _<tag>_ pools of each role.
+--head N: label only the first N rows of each pool (a census; never writes). One RELABEL {json} line per pool.
+"""
+import argparse, glob, hashlib, json, os, subprocess, sys, time
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import datagen  # noqa: E402
+import mg5_pipeline_final as mg  # noqa: E402
+
+TOL = 1e-6   # neighbour_pools' self-check: the current standalone reproduces the _smixq pools to <= 1.1e-10
+
+
+def wb_processes():
+    return sorted(p for p, c in mg.PROCESSES.items() if p.startswith("v4_") and not mg.is_lhe_pp(p)
+                  and c.get("kind") != "virt" and c.get("mg5_generate") and {5, 24} <= {abs(int(x)) for x in c["pdg_ids"]})
+
+
+def pools(procs, roles, tag):
+    out = []
+    for p in procs:
+        for r in roles:
+            out += sorted(glob.glob(os.path.join(datagen.dest_for_role(r), f"{p}_[0-9]*GeV_{r}_{tag}_amplitudes.npy")))
+    return out
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 24), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def relabel(path, head=None, apply=False, manifest=None):
+    rec = json.load(open(path + ".recipe.json"))
+    p = rec["process"]
+    cfg = mg.PROCESSES[p]
+    nf = int(cfg["nfinal"]) + 2
+    rows = np.load(path, mmap_mode="r")
+    assert rows.shape[1] == 5 * nf + 1, (path, rows.shape, nf)
+    n = len(rows) if head is None else min(head, len(rows))
+    al_path = path[:-len(".npy")] + ".alphas.npy"
+    al = np.load(al_path)
+    assert len(al) == len(rows), (al_path, len(al), len(rows))
+    m = np.asarray(rows[:n, :4 * nf], np.float64).reshape(n, nf, 4)
+    old = np.asarray(rows[:n, -1], np.float64)
+    sa = datagen.ensure_backend(p)
+    _, _, drv, eff = mg.detect_compiled_backend(sa)
+    t0 = time.time()
+    with mg.CppDriverPipe(drv, eff) as pipe:
+        new = np.asarray(pipe.compute([(y, None) for y in m], perm=mg.row_to_slot_perm(cfg["pdg_ids"], cfg["mg5_generate"]),
+                                      alphas=al[:n]), np.float64)
+    d = np.abs(new / old - 1)
+    r = {"pool": path, "process": p, "rows": int(n), "of": int(len(rows)), "max": float(d.max()), "median": float(np.median(d)),
+         "changed": int((d > TOL).sum()), "sec_per_event": (time.time() - t0) / max(n, 1), "reproduced": bool(d.max() <= TOL)}
+    if head is not None or r["reproduced"] or not apply:
+        return r
+    bad = ~np.isfinite(new) | (new <= 0)
+    if bad.any():
+        r["refused"] = f"{int(bad.sum())} labels non-finite or <= 0"
+        return r
+    data = np.array(rows)
+    data[:, -1] = new
+    keep = path[:-len(".npy")] + ".pre_relabel.npy"
+    assert not os.path.exists(keep), f"{keep} exists: relabelled before"
+    tmp = path[:-len(".npy")] + f".tmp{os.getpid()}.npy"
+    np.save(tmp, data)
+    r.update(sha_before=sha(path), sha_after=sha(tmp), time=time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+             commit=subprocess.run(["git", "-C", os.path.dirname(os.path.abspath(mg.__file__)), "rev-parse", "HEAD"],
+                                   capture_output=True, text=True).stdout.strip(), kept_as=keep)
+    os.link(path, keep)          # the old labels stay, same inode, before the new file replaces the name
+    os.replace(tmp, path)
+    with open(path + ".relabel.json", "w") as f:
+        json.dump(r, f, indent=1)
+    with open(manifest, "a") as f:
+        f.write(json.dumps(r) + "\n")
+    return r
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("pools", nargs="*"); ap.add_argument("--select", choices=["wb"])
+    ap.add_argument("--roles", nargs="+", default=["val", "test", "train"]); ap.add_argument("--tag", default="smix")
+    ap.add_argument("--shard", default="0/1"); ap.add_argument("--head", type=int)
+    ap.add_argument("--apply", action="store_true"); ap.add_argument("--manifest")
+    a = ap.parse_args()
+    assert not a.apply or a.manifest, "--apply needs --manifest"
+    assert not (a.apply and a.head), "--head is a census, never written"
+    todo = list(a.pools) + (pools(wb_processes(), a.roles, a.tag) if a.select else [])
+    # sharded by process: ensure_backend has no lock, so two jobs never build one standalone at once
+    procs = sorted({os.path.basename(x).rsplit("_", 4)[0] for x in todo})
+    k, n = map(int, a.shard.split("/"))
+    mine = set(procs[k::n])
+    for path in [x for x in todo if os.path.basename(x).rsplit("_", 4)[0] in mine]:
+        try:
+            r = relabel(path, a.head, a.apply, a.manifest)
+        except Exception as e:  # one line per pool: a failure leaves the others'
+            r = {"pool": path, "error": repr(e)[:400]}
+        print("RELABEL " + json.dumps(r), flush=True)

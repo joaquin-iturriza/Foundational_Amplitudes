@@ -102,6 +102,10 @@ legs_smoke)
     python $CC collect_legs "$S"; du -sh "$S" ;;
 # step 5, catalog_v4 per event (H2 / H2p5 probes whose parent trained, in copy_collect's LEGS_V4E_K chunks, on the
 # plain val pools): legs_v4pools <c> (the chunk's mapped parent pools); legs_v4e <arm> own|atmap <c>; legs_v4smoke (D395)
+relabel)        # step 7: tools/relabel_pools.py with the arguments given (a --head census, or --apply --manifest), one log per job
+    shift; L="$OUT/relabel_${SLURM_JOB_ID:-local}.out"
+    python tools/relabel_pools.py "$@" | grep -v 'PIPE\]' | tee "$L" || exit 1
+    ! grep -q '^RELABEL .*"\(error\|refused\)"' "$L" || exit 1 ;;
 smix_cause)     # step 7: the processes named relabelled by the generator code of commit $SMIX_COMMIT (git archive, private build)
     export MG5_WORK_DIR="${TMPDIR:?}/sc_mg"; mkdir -p "$MG5_WORK_DIR" "$TMPDIR/sc_code"; shift
     git archive "${SMIX_COMMIT:?}" | tar -x -C "$TMPDIR/sc_code" || exit 1
