@@ -69926,6 +69926,7 @@ entries:
   step_waits:
     '5': FA-ccin2p3-1487d4b6 FA-ccin2p3-6788aea7 FA-ccin2p3-ff856d16
     '1': FA-ccin2p3-6db0308a FA-ccin2p3-e13dfd0f
+    '2': FA-ccin2p3-dafc8021 FA-ccin2p3-7e818634 FA-ccin2p3-d4e5fff9 FA-ccin2p3-9f31bedc FA-ccin2p3-472dd009
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
