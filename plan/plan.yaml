@@ -68370,6 +68370,9 @@ entries:
       per-process val curves, generate ltumk_slim_ftT / ltumk_slim_ftTL configs, drive them, seed reruns and the T-43 control'
     3: 'Slim scratch arms: 30 searches ltumk_slim_scr/scrvb (drive.py, CC); when they end prune non-best models, rerun bests
       at seeds 43/44, eval_delta on the bests'
+    4: 'Fine-tune smoke leg, attempt 4 (in flight): FA-ccin2p3-cef26729 (trial_0097, parent runs/ltu_pre_slim_TL3/trial_0099_r1,
+      code 2f6ee0e2d) and eval_delta FA-ccin2p3-00a1544c afterok; pass: exit 0 through sigma stage, log loads the parent''s
+      weights and tokenizer, row mapping by role, eval_delta done'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -70865,6 +70868,11 @@ entries:
       if:
       - 'a best at its lr window edge: re-search beyond it'
       - 'bests inside: seed reruns go'
+    4:
+      feeds: whether the slim fine-tune launch path runs end to end before the 5 pretrainings and 30 scratch searches go
+      if:
+      - 'PASS: set STEP_FACTOR 0.55 / CELL_STEP_FACTOR 0.76, regenerate configs, price, submit'
+      - 'FAIL: triage its log, fix, and say so in the report'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
