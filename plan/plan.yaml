@@ -70470,6 +70470,26 @@ entries:
     sources: 'D629, D646, D613, D633, D636, D649, D685, D686, D687, D692, D693, D694, D695, D696 (''3x it is then, though
       let''s also search a little bit the lr''), D697 (''0.01 wight decay is probably fine then. use 1e-8 for lr floor'');
       thresholds: each cell''s measured seed spread'
+    fix_at: '2026-12-01T15:54:49+00:00'
+    fix: 'Re-check of the 15:52 revision. Fixed: (2) fine-tunes search lr_scale (D687) and, at 1e2, the batch too (D649);
+      (3) the fine-tune check cites ft_edge readout.json, and the outcome reads a level result at 1e3/1e4 correctly; (4) the
+      four targets are named and each read''s sampling is stated; (5) disk: CC /sps/lpnhe has 42G free (read today), Daniel''s
+      1491 diagram sidecars are present, and amp_data_cache already holds 2991 dc_ and 6659 v4_ entries, so the ~28 GB rebuild
+      fits; (6) production is sized from the search trials'' own rate; (7) the prior adds pidqn, dancat_het_pre, v4_vs_v3
+      and kshot_level; (8) an embedding rule is added; (9) the catalogue axis is stated; (10) the lr carry rests on D686,
+      with the edge caveat. One fix remains (checks 10 and 18, input preprocessing). The cells are built from sweep/sweep_config_jeanzay_template.yaml
+      with ''everything else the template''. The template sets no input-side data keys, and the code defaults are off: experiment.py
+      data.get(''dimensionless_inputs'', False), and config/amplitudes.yaml has coupling_scalars, internal_mass_scalars and
+      offshell_per_event false. As written, the four cells train on dimensionful inputs without the off-shellness inputs.
+      That departs from the settled catalog setup that step 3''s models and the catalog A2 cell ran on. The A2 cell''s base
+      arm, v4_het_default25 in scripts/job_catalog_v3_short.sh, sets DIM: dimensionless_inputs true, shared_standardization
+      true, affine_multiplicity_std false, target_physics_s0 1.0. fa-canonical-setup also sets coupling_scalars, internal_mass_scalars
+      and offshell_per_event true for the production joint run, and sign_head on at the catalog working point. Add each of
+      these input and target keys to the ''keys set against the template'' list, read from the A2 cell''s run config.yaml
+      (Hydra --cfg job), with its value and reason: DIM, the physics levers with internal_mass_pdgs, sign_head, the diagram
+      encoder''s bsm_labels, and alphas_input (Daniel''s trial_1860 had it on; say off or on). Say which of them behave differently
+      under use_PIDs true. Also say that the D395 smoke, one per catalogue, runs the sigma stage, the zero-shot read and one
+      fine-tune, since the drive.py path for these cells and their fine-tunes has not run end to end. Nothing else changes.'
   step_why:
     2:
       feeds: 'the D629 answer: is catalog_v4 clearly better on the foundation-model extrapolations'
