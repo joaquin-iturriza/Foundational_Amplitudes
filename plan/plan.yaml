@@ -56094,6 +56094,12 @@ entries:
     units: null
     start: '2026-12-01T04:14:21+00:00'
     at: '2026-12-01T04:14:21+00:00'
+  - batch: run_preds_delete_cc
+    wall_h: 2.0
+    jobs: 1
+    units: null
+    start: '2026-12-01T04:59:25+00:00'
+    at: '2026-12-01T04:59:25+00:00'
   handoff:
     state: '2026-11-28: done on CC. Five deletion passes freed 45.5 GiB, from 6.77 to 24.25 GiB free: D550 debris 5.85; generation-queue
       manifests, parts and events dirs 8.15; D556 superseded fine-tune models 15.01; D605 zero-shot prediction dirs 96, 13.57
