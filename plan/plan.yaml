@@ -54919,7 +54919,17 @@ entries:
       work names); no decision on named-but-unread predictions; 2026-11-16T20:00 (writing style skill), 2026-11-10T02:08 (an
       upload on draft results) and 2026-11-14T04:31 (a pasted SciPost draft): none rules on deleting predictions'
     blocks: nothing
-    blocks_steps: &id004 []
+    blocks_steps: []
+  - ask: 'Scope: D678 (''Then of course delete the model predictions'') was about FA''s runs. Should it also cover amplitude_DSI''s
+      132 GB of stored per-event predictions on lxplus (aspect_ratio kept whole)?'
+    at: '2026-12-01T10:17:05+00:00'
+    searched: 'site decisions --project FA: D678 (FA runs), the two amplitude_DSI sweep decisions: none names amplitude_DSI
+      predictions; 2026-12-01T02:07 (aspect_ratio only); 2026-12-01T01:25 (breakdown request); 2026-11-28T21:58 (a complaint
+      about another result); 2026-11-16T20:00, 2026-11-10T02:08, 2026-11-14T04:31, 2026-10-22T02:42, 2026-10-06T00:17, 2026-10-15T02:49:
+      unrelated'
+    blocks: deleting amplitude_DSI's stored predictions
+    blocks_steps: &id004
+    - 11
   owner:
     agent: a21b8d52cb75bf027
     state: stopped
@@ -56184,13 +56194,14 @@ entries:
       if:
       - 'most bytes in preds/*.npy: numbers to the main session, Joaquin decides on deleting them'
       - 'most bytes elsewhere: name that kind and its families to the main session'
-  ask: 'Scope: should the 20.6 GiB of stored predictions on CC that open entries name but no committed code reads also be
-    deleted under D678 (CC would go from ~47 to ~67 GB free)?'
-  waiting_since: '2026-12-01T10:14:26+00:00'
-  searched: 'site decisions --project FA: D678 ''Then of course delete the model predictions'' (the tool kept what open work
-    names); no decision on named-but-unread predictions; 2026-11-16T20:00 (writing style skill), 2026-11-10T02:08 (an upload
-    on draft results) and 2026-11-14T04:31 (a pasted SciPost draft): none rules on deleting predictions'
-  blocks: nothing
+  ask: 'Scope: D678 (''Then of course delete the model predictions'') was about FA''s runs. Should it also cover amplitude_DSI''s
+    132 GB of stored per-event predictions on lxplus (aspect_ratio kept whole)?'
+  waiting_since: '2026-12-01T10:17:05+00:00'
+  searched: 'site decisions --project FA: D678 (FA runs), the two amplitude_DSI sweep decisions: none names amplitude_DSI
+    predictions; 2026-12-01T02:07 (aspect_ratio only); 2026-12-01T01:25 (breakdown request); 2026-11-28T21:58 (a complaint
+    about another result); 2026-11-16T20:00, 2026-11-10T02:08, 2026-11-14T04:31, 2026-10-22T02:42, 2026-10-06T00:17, 2026-10-15T02:49:
+    unrelated'
+  blocks: deleting amplitude_DSI's stored predictions
   blocks_steps: *id004
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
