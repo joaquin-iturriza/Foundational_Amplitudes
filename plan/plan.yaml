@@ -59777,12 +59777,10 @@ entries:
       - 'level or A0 better: the gain is LLoCa-specific; reported to Joaquin with both networks'' numbers before the target
         is adopted for good'
   owner:
-    agent: a8edcc7960215be5a
-    state: closed
-    since: '2026-12-01T04:10:27+00:00'
-    state_at: '2026-12-01T08:44:47.915000+00:00'
-    context: 264385
-    context_at: '2026-12-01T08:45:12+00:00'
+    agent: af4908aa3cfeec3ef
+    state: working
+    since: '2026-12-01T20:08:29+00:00'
+    state_at: '2026-12-01T20:08:29+00:00'
   designs:
   - at: '2026-11-28T19:58:30+00:00'
     question: 'Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625):
