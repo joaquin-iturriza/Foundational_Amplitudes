@@ -68302,7 +68302,7 @@ entries:
     agent: a3a7bb7626306eaf7
     state: stopped
     since: '2026-12-01T15:37:35+00:00'
-    state_at: '2026-12-01T16:33:38+00:00'
+    state_at: '2026-12-01T16:34:19.329000+00:00'
     context: 154062
     context_at: '2026-12-01T16:14:59+00:00'
   designs:
