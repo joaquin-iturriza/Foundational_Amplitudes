@@ -71666,6 +71666,29 @@ entries:
     sources: '~4% <- measured spread: the memmap pair FA-ccin2p3-18b98b55 and the rung-9 variants in results.tex; 134.5 ms
       <- measured: step-5 profile FA-ccin2p3-3f940f83; 0.412 s <- measured: results.tex cat_nodiag; V100/H100 0.71/0.232 <-
       measured: cbs_b4096 trials in cbs_state.json; equal batch and steps <- D710; encoder off <- D709'
+    fix_at: '2026-12-01T18:22:14+00:00'
+    fix: 'Check 15 (readout shown written by the exact job config) and check 1 (Daniel''s cell is not the setup step 6 runs).
+      (a) The Daniel-catalogue job will fail at init. catalog_case_nodiag_dan runs runs/dancat_het_pre/trial_0058''s config
+      as it ran, on memmap. Step 5''s identical cells dc_mm_b4096 and dc_mm_b16384 (FA-ccin2p3-3f940f83, site logs) both failed
+      with ''data.memmap: the cache .../amp_mmap_cache/99c164da4365de9d7c017b75/train55296_val10000_test10000 has no derived
+      inputs for this run''s target factor / off-shellness ... build them with a CPU prebuild job first''. The design''s own
+      hand-off rules this path out, and the design names no prebuild. (b) Even when it runs, trial_0058''s config is not step
+      4''s cell (the v4_het_default25 base with the A2 target keys, internal_mass_pdgs + W, wd 0.01, eta_min 1e-8, warmup
+      0.10, EMA off, reg 1e-8, lr 3.9e-3, in memory). So D710''s equal-step pricing would take Daniel''s rate from another
+      setup: other target and inputs, other per-event cost. Fix: profile Daniel''s catalogue with step 4''s exact cell keys
+      on recipes/catalog_daniel_train.yaml, the same CELL overrides as the catalog_v4 job, use_diagrams=false. First make
+      its data readable: either the train-pool prebuild on CC that step 6 already needs (about 28 GB of 42 GB free, read df
+      at submission), or a CPU memmap derived-input prebuild (scripts/job_mmap_prebuild.sh) for exactly that config. Show
+      it worked (the prebuild''s output, or a CPU dry run reaching the training loop) before the GPU job, and send the GPU
+      job as soon as that output exists. The step-5 anchor (cat_nodiag 0.412 s) is trial_0058''s setup, so it stays useful
+      only as a GPU-scale anchor, run as such in the same job. (c) Minor: drop the cbs 0.71/0.232 V100-over-H100 factor for
+      these no-encoder rates. It is a whole-step ratio with the encoder and validation. The same-job anchor ratio (134.5 ms
+      for catalog_v4, the trial_0058 no-encoder anchor for Daniel''s job) is the conversion the design already states. Holding:
+      check 0 (five batches, because Joaquin asked for the batch from the frontier and the encoder''s ~0.48 s fixed cost is
+      gone); check 2 (with the encoder off, 616 -> 134.5 ms at 4096 and 0.474 -> 0.412 s at 16384; the scan''s 655 -> 1880
+      s over batches); check 3 (4% spread from the memmap pair and the rung-9 variants); check 5 (searched results.tex for
+      job_step_profile, nodiag, use_diagrams=false, s/step; decisions D708, D709, D710; no earlier no-encoder batch scan);
+      the catalog_v4 job at 567b36787 (step 5''s cell keys, in memory, 300 steps, under its 3 h limit).'
   step_why:
     6:
       feeds: the catalogue comparison (D629)
