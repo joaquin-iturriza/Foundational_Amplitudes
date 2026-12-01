@@ -103,7 +103,7 @@ def copy_kin_tth(b="h"):
                                  "style": {"color": FT}}], xlabel=r"$\sqrt{\hat s}-\sum m_f$ [GeV]")
     ax.set_ylabel("events; predicted: weighted\nby predicted over true $|\mathcal{M}|^2$")
     if rr.get_ylim()[1] > 3:   # 0 and 1 crowd on a tall ratio range
-        rr.set_yticks([1, int(rr.get_ylim()[1] * 0.8)])
+        rr.set_yticks([1, 3]); rr.set_ylim(top=max(rr.get_ylim()[1], 3.5))
     hn = np.histogram(x, e, weights=wn)[0]
     ax.stairs(hn, e, color=ps.C.grey, ls="--", label=r"true $|\mathcal{M}|^2$ of $u\bar u\to t\bar t%s$" "\nat the same momenta" % X)
     ax.set_ylim(bottom=min(0.5, hn[hn > 0].min() / 2))   # every filled bin of the second truth on the frame
