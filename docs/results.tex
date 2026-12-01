@@ -8574,24 +8574,51 @@ state), the parent's exact $|\mathcal M|^2$ at the mapped event from its compile
 $\alpha_s$ (the backend reproduces each parent's own pool exactly, median and largest $|\log|$ ratio $0$). In
 $\log|\mathcal M|^2$, the per-probe mean removed (the level is the offset's business), median over the $20$ probes of each
 set (\code{analysis/catalog\_daniel/factorised\_2to4.py}, Fig.~\ref{fig:factorised_2to4}): the probe's own spread $7.1$
-($+g$) and $6.2$ ($+\gamma$); after dividing by the parent's $|\mathcal M|^2$, $2.5$ and $3.1$; after also removing a
+($+g$) and $6.2$ ($+\gamma$); after dividing by the parent's $|\mathcal M|^2$, $2.3$ and $3.1$; after also removing a
 correction learned on the other $39$ probes (a gradient-boosted regression of the log ratio on the splitting variables
 $s_{ak}/\hat s$, $s_{bk}/\hat s$, the nearest final's $s_{jk}/\hat s$, $p_{T,k}^2/\hat s$, $y_k$, $1-x$, $\hat s$, the
-emitted flavour and the nearest emitter's kind; leave-one-probe-out), $0.73$ and $1.11$. The network's own $2\to4$ floor
+emitted flavour and the nearest emitter's kind; leave-one-probe-out), $0.70$ and $0.91$. The network's own $2\to4$ floor
 (the variance of its zero-shot error, Fig.~\ref{fig:kshot_context}) is $1.34$ and $1.37$: the learned factorisation goes
-under it on $17$ of the $20$ $+g$ probes and $14$ of the $20$ $+\gamma$. The two budgets differ: the floor is
+under it on $17$ of the $20$ $+g$ probes and $15$ of the $20$ $+\gamma$. The two budgets differ: the floor is
 the network's zero-shot error with no labels of the probe, while the correction learned the true $|\mathcal M|^2$ of
 the other $39$ probes, so the comparison says what a head trained on other $2\to4$ processes could reach, not that the
-zero-shot network is beaten at equal information. The six it misses: the four photon probes with
-a charged lepton in the final state ($5.5$ to $20$, no better than the spread: a photon collinear to a final lepton is
-not the initial-state emission the map assumes, and few other probes teach the correction that region), and two $+g$
-probes with four coloured final particles ($3.8$, $1.9$). Without the four lepton probes the $+\gamma$ median is $0.98$.
+zero-shot network is beaten at equal information. The eight it misses: the four photon probes with
+a charged lepton in the final state ($5.4$ to $11.5$, no better than the spread: a photon collinear to a final lepton is
+not the initial-state emission the map assumes, and few other probes teach the correction that region), one more
+photon probe ($u\,d\to d\,d\,W^+\gamma$, $1.55$) and three $+g$ probes ($g\,c\to c\,c\,\bar c\,g$ $1.91$,
+$d\,\bar s\to u\,\bar c\,\gamma\,g$ $1.54$, $d\,b\to d\,b\,\gamma\,g$ $1.51$). Without the four lepton probes the $+\gamma$
+median is $0.78$.
 With the network in place of the exact parent (\code{tools/factorised\_2to4\_net.py}: the context-vector run's own
-prediction of each parent at the mapped events, the parent's $c_p$ from its table; its MSE there is small, median $0.14$
-over the $40$ probes, $10$--$90\%$ $0.05$--$0.71$), the correction refitted the same way: $0.91$ ($+g$) and $1.26$
-($+\gamma$), under the floor on $16$ and $11$ of the $20$. The factorised form keeps most of its gain with the network's
+prediction of each parent at the mapped events, the parent's $c_p$ from its table; its MSE there is small, median $0.11$
+over the $40$ probes, $10$--$90\%$ $0.03$--$0.48$), the correction refitted the same way: $0.96$ ($+g$) and $1.12$
+($+\gamma$), under the floor on $15$ and $12$ of the $20$. The factorised form keeps most of its gain with the network's
 own $2\to3$; how far it carries beyond emitted gauge bosons (an added $Z$, $W$, $H$ or quark pair has no universal soft
-or collinear factor) is a question for catalog\_v3, where the study moves (the user, 2026-10-25).
+or collinear factor) is a question for catalog\_v3, where the study moves (the user, 2026-10-25). Numbers re-read
+2026-12-01 on the parents' labels with the kept finals in the parent's order (\code{tools/factorised\_2to4.py} at
+b7763dea3; before it the probes whose parent holds the extra's flavour were read against a permuted parent).
+% src: python3 analysis/catalog_daniel/factorised_2to4.py @c7717a30c
+% claim: g.shape=7.1
+% claim: a.shape=6.2
+% claim: g.parent=2.3
+% claim: a.parent=3.1
+% claim: g.learned=0.70
+% claim: a.learned=0.91
+% claim: g.under=17
+% claim: a.under=15
+% claim: a.learned_nolep=0.78
+% claim: g.net_learned=0.96
+% claim: a.net_learned=1.12
+% claim: g.net_under=15
+% claim: a.net_under=12
+% claim: a.misses.d4_csx_amupvm_a=11.5
+% claim: a.misses.d4_gs_smummup_a=5.4
+% claim: a.misses.d4_ud_ddwp_a=1.55
+% claim: g.misses.d4_gc_cccx_g=1.91
+% claim: g.misses.d4_dsx_ucxa_g=1.54
+% claim: g.misses.d4_db_dba_g=1.51
+% claim: net_mse.median=0.11
+% claim: net_mse.p10=0.03
+% claim: net_mse.p90=0.48
 
 \begin{figure}[H]
 \centering
