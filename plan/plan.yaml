@@ -55665,6 +55665,39 @@ entries:
       delete (3.04 GB of models) is acceptable: the scan reports model GB, and the delete changes that. No arms, seeds or
       thresholds. Searched cc_disk findings and D678-D682: no earlier usage scan of amplitude_DSI; the sweep_prune listings
       measured models only.'
+  - at: '2026-12-01T04:00:39+00:00'
+    question: 'D678 (Joaquin 2026-12-01 ''Then of course delete the model predictions, why woukd they be there??''; covers
+      stored per-event predictions in every FA runs/ dir on CC and lxplus, D149''s keep superseded): delete them on CC and
+      lxplus with a manifest per site, keeping only files a running job reads. New class run_preds in tools/delete_debris.py
+      @53ef31855: roots $PROJECT_DIR/runs, runs_from_lxplus, RESULTS_DIR and SWEEP_DIR (siteconf, exported by scripts/job_delete_debris.sh).
+      Files: <run>/preds_<split>.npz and sigma_<split>.npz (experiment.py save_predictions L3720-3737, eval_delta.py L126),
+      every .npy/.npz/.h5/.gz under a preds/ dir (base_experiment.py _save_preds_intermediate L1516, kit preds dirs), kit_benchmark/predictions.h5
+      and sigma_ln.npy (kit_predict.py L97-98). Per site: (1) dry run DEBRIS_CLASSES=run_preds DEBRIS_ARGS=--dry-run DEBRIS_MANIFEST=listed_run_preds.tsv;
+      (2) after reading it, the delete with --expect-gib run_preds=<the dry run''s GiB>, DEBRIS_MANIFEST=deleted_run_preds.tsv.
+      CC as a slurm CPU job (site run --job / site submit), lxplus as a condor CPU job.'
+    prior: D605/D606 deleted the SCRATCH zz_v4 zero-shot prediction dirs (16.5 GiB). The 2026-11-28 scan ccj_c93fdd5812d0
+      measured preds_<split>.npz 27.6 GiB in 1752 CC run dirs (runs/ + runs_from_lxplus), kept then under D149; the run_outs
+      class (dead end 2026-11-28) was refused because no tool remakes them, which D678 now waives. Step 8 worker freed 32.2
+      GiB on CC (parts 1-3, 09a4712cd, 929ef1553, 8732236406); CC 38.4 GiB free. lxplus runs never scanned for predictions.
+    measure: 'Dry run: ''listed run_preds: N entries, X GiB'', KEPT lines per reason (live job, within a day, queue unreadable)
+      and INPUT lines; delete: ''deleted run_preds'', df (CC) / eos quota project line (lxplus) before and after.'
+    check: 'tests/test_delete_debris.py 9 passed @53ef31855; run_preds test: deletes preds_val.npz, sigma_test.npz, preds/*.npy,
+      kit predictions.h5 and sigma_ln.npy, runs_from_lxplus preds_train.npz (6); keeps model .pt, config.yaml, out_0.log,
+      metrics json, kit_result.json, kit_strata_pool.npy, preds/pool_rows.npy (listed INPUT), a file written today, a run
+      a live job''s stdout names (whole-name match, not substring), a file outside the roots; an unreadable queue keeps all;
+      dry run deletes nothing.'
+    fixed: Patterns as listed; models (.pt etc), configs, metrics (json/txt incl kit_result.*), logs, plots never match; a
+      file with 'pool' in its name is listed as INPUT and never deleted; a file newer than 1 day kept; a run dir named whole
+      by a live job (slurm scontrol+stdout, HTCondor condor_q ad fields+stdout) kept; queue unreadable keeps everything; 2x
+      guard on the dry run's GiB; symlinks skipped.
+    control: 'none: a deletion; df/quota change against the manifest total'
+    seeds: none
+    outcome: 'yes: dry run lists prediction files only, KEPT/INPUT reasons read right; delete DEBRIS_DONE rc 0, free space
+      up by about the listed GiB. no: a listed path that is not a prediction or is an input: fix the pattern before (2); queue
+      unreadable on lxplus (condor_q from a worker node): run the class where condor_q answers or keep and report.'
+    sources: D678 (Joaquin's words above, covers every runs/ dir on CC and lxplus, keep only files a running job reads); D149
+      superseded for these files by D678; 1-day freshness and the 2x guard as D605/D550's tool practice; 27.6 GiB from scan
+      ccj_c93fdd5812d0
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
