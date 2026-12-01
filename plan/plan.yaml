@@ -57802,8 +57802,8 @@ entries:
   step_waits:
     '4': 'the CC part is done (418 corrected, catalog pools rebuilt); remaining: lxplus parts (step 6) and the 4 non-catalog
       CC pools (v4_udx_awpz val, v4_uux_awpwm val, v4_udx_ccxwp val/test, uubar_ttbar_nlo all roles) to regenerate; 2026-11-30'
-    '3': detached jz_sync2 (Jean Zay sync retried 2026-12-01; the bundle fetch timed out on its login node 2026-11-30), then
-      the Jean Zay inventory CPU job (tools/unshift_pools.py inventory)
+    '3': Jean Zay's checkout reaching trunk (jz_sync2 left it at 31475f37c), fixed by hp_defaults' site-sync repair (owner
+      a15be3d92b2a125a8); then the Jean Zay inventory CPU job (tools/unshift_pools.py inventory)
     '5': 'step 3''s Jean Zay inventory (readers: CC and lxplus listed in finding 2026-11-29T02:32)'
   step_why:
     3:
