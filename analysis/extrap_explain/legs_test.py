@@ -161,7 +161,7 @@ def figures(res):
         ax.plot([], [], "o", color=gc, label="error vs true process"); ax.plot([], [], "o", mfc="none", color=gc, label="error vs process without\nthe extra particle")
         ax.set_xscale("log"); ax.set_yticks([]); ax.set_ylabel(r"$\mathrm{rank}_p\,\epsilon_p$")
         ps.process_label(ax, ylabel)
-        ax.set_xlabel(r"$\epsilon_p=\mathrm{med}\,|\Delta-\mathrm{med}\,\Delta|$, $\Delta=\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$")
+        ax.set_xlabel(r"$\epsilon_p=\mathrm{med}\,|\Delta-\mathrm{med}\,\Delta|$" "\n" r"$\Delta=\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$")   # two lines: one line overflows the canvas under matplotlib 3.10
         ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
         if vals:
             lo, hi = int(np.floor(np.log10(min(vals)))), int(np.ceil(np.log10(max(vals))))
