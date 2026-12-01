@@ -73070,8 +73070,20 @@ entries:
       through the hand-off plan, no HP value), 2026-10-23T02:46 (archiving models, unrelated), 2026-10-27T02:14 (figure text
       and slides, unrelated), 2026-11-12T18:42 (8 trials not enough per search, no default value), 2026-11-14T04:31 (the SciPost
       LaTeX draft, no HP default)'
+    blocks_steps:
+    - 3
+  - ask: 'Scope: the lr defaults your words of 2026-11-30 ask us to agree on. Do you take the Muon lr rules of the lr-against-steps
+      figure as defaults within the steps they cover, and beyond them keep searching lr, or should we run Muon lr searches
+      to fill the gaps?'
+    at: '2026-12-01T10:53:49+00:00'
+    searched: 'site decisions --project FA: D685 settles schedule, warm-up, EMA, optimizer and L2 and leaves lr open; D649
+      sets the batch; no decision sets lr outside measured steps. Matched messages, none sets an lr default: 2026-11-14T04:31
+      and 2026-11-10T02:08 uploads; 2026-11-11T02:09 cluster status; 2026-11-16T20:00 a writing style skill; 2026-11-17T01:19
+      figure labels; 2026-10-15T02:49 work through the hand-off; 2026-11-19T00:37 plain naming'
+    blocks: the lr default and its write-up into config/ (steps 3 and 5)
     blocks_steps: &id006
     - 3
+    - 5
   owner:
     agent: a70280f05ec2cf6ee
     state: working
@@ -73576,13 +73588,13 @@ entries:
     units: null
     start: '2026-11-30T23:03:45+00:00'
     at: '2026-11-30T23:03:45+00:00'
-  ask: 'Scope: the HP defaults your words of 2026-11-30 ask us to agree on. Do you agree with the values proposed beside figures
-    v1 of hp_defaults, and should EMA be fixed on or kept searched?'
-  waiting_since: '2026-11-30T23:10:47+00:00'
-  searched: 'site decisions --project FA grepped for default, warm-up, EMA, weight decay, lr scale: D63 fixes EMA checkpoints,
-    D155/D159 Muon, D423 WSD, D649 batch; none fixes these values. Joaquin''s messages flagged, read: 2026-10-15T02:49 (work
-    through the hand-off plan, no HP value), 2026-10-23T02:46 (archiving models, unrelated), 2026-10-27T02:14 (figure text
-    and slides, unrelated), 2026-11-12T18:42 (8 trials not enough per search, no default value), 2026-11-14T04:31 (the SciPost
-    LaTeX draft, no HP default)'
+  ask: 'Scope: the lr defaults your words of 2026-11-30 ask us to agree on. Do you take the Muon lr rules of the lr-against-steps
+    figure as defaults within the steps they cover, and beyond them keep searching lr, or should we run Muon lr searches to
+    fill the gaps?'
+  waiting_since: '2026-12-01T10:53:49+00:00'
+  searched: 'site decisions --project FA: D685 settles schedule, warm-up, EMA, optimizer and L2 and leaves lr open; D649 sets
+    the batch; no decision sets lr outside measured steps. Matched messages, none sets an lr default: 2026-11-14T04:31 and
+    2026-11-10T02:08 uploads; 2026-11-11T02:09 cluster status; 2026-11-16T20:00 a writing style skill; 2026-11-17T01:19 figure
+    labels; 2026-10-15T02:49 work through the hand-off; 2026-11-19T00:37 plain naming'
+  blocks: the lr default and its write-up into config/ (steps 3 and 5)
   blocks_steps: *id006
-  checked_until: '2026-12-01T02:11:22+00:00'
