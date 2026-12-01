@@ -71729,6 +71729,19 @@ entries:
     sources: '~4% <- measured spread: the memmap pair FA-ccin2p3-18b98b55 and the rung-9 variants in results.tex; 134.5 ms
       <- measured: step-5 profile FA-ccin2p3-3f940f83; 0.412 s <- measured: results.tex cat_nodiag; equal batch and steps
       <- D710; encoder off <- D709'
+    passed_at: '2026-12-01T18:25:22+00:00'
+    reviewer: 'Both catalogues now run step 4''s exact cell with the diagram encoder off (Joaquin''s decision D709); only
+      the processes file differs (job_step_profile.sh @59989e193, read). Daniel''s job waits on the one output it reads: the
+      CPU train-pool prebuild of recipes/catalog_daniel_train.yaml reading CACHED (~28 GB against 42 GB free, df read). The
+      step-5 failure of trial_0058''s memmap cells (site logs FA-ccin2p3-3f940f83: cache without derived inputs) is avoided.
+      If trial_0058''s cat_nodiag anchor still fails to load, the stated fallback is the GPU name plus the catalog_v4 anchor.
+      The whole-step H100 factor is dropped. Check 2: turning the encoder off moved the step 616 -> 134.5 ms at batch 4096
+      (step-5 PROFILE lines read) and 0.474 -> 0.412 s at 16384 (results.tex); the batch scan''s 1000-step times run 655 ->
+      1880 s over batches. Check 3: spread 1-4% (memmap pair 0.925/0.935 s, rung-9 variants 0.360-0.374), far below the batch
+      and catalogue differences measured. Five batches because Joaquin asked for the batch from the frontier; equal steps
+      at equal batch per D710. Under 1 GPU-h. Searched: results.tex for job_step_profile, PROFILE, s/step, nodiag, use_diagrams=false,
+      split-K, encoder cost; decisions D708, D709, D710. Risk: the A2 target keys on Daniel''s pools are not dry-run on CPU;
+      a failure would show at init within minutes.'
   step_why:
     6:
       feeds: the catalogue comparison (D629)
