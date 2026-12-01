@@ -71356,6 +71356,38 @@ entries:
       in amp_data_cache). Departures accepted: 300 steps instead of 500, memmap on Daniel''s catalogue only, GPU not pinned.
       Searched: results.tex job_step_profile, PROFILE, s/step, memmap, memory-mapped, default25; plan show catalog_case; site
       decisions (D79).'
+  - at: '2026-12-01T18:14:18+00:00'
+    question: 'Step 5 re-profile: does the diagram encoder change at wt-diagenc-fast (the two label-table products of each
+      graph-transformer layer cut into 8192-row chunks so their table gradient is a split-K product; the label bias looked
+      up on edges only; outputs and every gradient equal the direct transcription''s to 1e-10 in float64, tests/test_diagram_encoder_llm4lhc.py)
+      lower the training step of step 4''s catalog_v4 cell, and what are the new pure step rates at batch 4096 and 16384 that
+      step 6 is priced on?'
+    prior: 'Step 5 (FA-ccin2p3-3f940f83, V100, job_step_profile.sh catalog_case @d7e9e3dc9e, 300 steps): v4_b4096 616 ms/step,
+      v4_b16384 919, v4_b4096_nodiag 134.5 (so the encoder ~480 ms at 4096); torch.profiler over steps 200-209 at 4096 (CC
+      $SCRATCH/zz_step_profile_65423677/v4_b4096.log): aten::bmm 252 ms/step CUDA of which BmmBackward 232; volta_sgemm_128x32_nt
+      60 calls at 29.4 ms = 6 per step (3 layers x the r^K and r^V tables'' gradient, a product with the 455k node rows as
+      inner dimension, 8 CTAs) = 177 ms/step; embedding_dense_backward 37 ms/step (sum_and_scatter 15 ms x 2, the label bias
+      over all T*N*N=4.55M pairs). Searched results.tex (job_step_profile, PROFILE, diagram encoder, s/step) and plan show
+      catalog_case: no earlier change to these kernels.'
+    measure: 'One job, one GPU, scripts/job_step_profile.sh STEP_PROFILE_SET=catalog_case_fast at the merge commit: v4_b4096
+      and v4_b16384 (step 5''s cells, unchanged keys, torch.profiler 200,10) and v4_b4096_nodiag (no encoder, the same-GPU
+      anchor), 300 steps each; read the PROFILE split (step ms/iter, data wait) and the op tables (the sgemm 128x32_nt and
+      embedding_dense_backward rows). Derived: encoder cost = v4_b4096 - v4_b4096_nodiag on this job''s GPU, against step
+      5''s 481 ms; v4_b4096 and v4_b16384 step rates (scaled to V100 by 0.71/0.232 if on an H100).'
+    check: 'The step-5 op table moves with exactly these kernels: 177 ms/step in the 6 long-K sgemms and 37 ms in the embedding
+      backward are the targets; the CPU equivalence test shows the outputs do not move (1e-10), so only time can.'
+    fixed: 'Step 5''s design: same cells and keys (v4_het_default25 base, the A2 target keys, internal_mass_pdgs + W, wd 0.01,
+      eta_min 1e-8, warmup 0.10, EMA off, reg 1e-8, lr 3.9e-3, in memory on 10000 train events per pool), 300 steps, validate_frac
+      1.0, no evaluation, no sigma stage, seed 42, GPU not pinned (name printed).'
+    control: v4_b4096_nodiag in the same job (the no-encoder step on the same GPU); step 5's v4_b4096/v4_b16384/nodiag readings
+      (616/919/134.5 ms on V100) as the before.
+    seeds: '42 (a timing measure; run-to-run spread ~1-4%: the memmap pair 0.925 vs 0.935 s, rung-9 variants 0.360-0.374).'
+    outcome: 'Yes = the encoder cost (v4_b4096 - nodiag) falls by more than the ~3% spread from 481 ms (expected ~200 ms less
+      if the sgemms go to ~1 ms and the embedding backward to a fifth): merged change kept, step 6 re-priced at the new v4_b16384
+      rate. No = no move beyond the spread: the change is reverted (no gain for its code) and step 6 is priced at step 5''s
+      919 ms. Either way the op table names the next largest encoder kernel for a further exact change.'
+    sources: '~3% <- measured spread: the memmap pair FA-ccin2p3-18b98b55 and the rung-9 variants in results.tex; 481/177/37
+      ms <- measured: step-5 profile FA-ccin2p3-3f940f83; V100/H100 0.71/0.232 <- measured: cbs_b4096 trials in cbs_state.json'
   step_why:
     5:
       feeds: the step rate of our cells, hence their steps at matched compute (D708)
