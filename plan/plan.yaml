@@ -54743,6 +54743,8 @@ entries:
     8: 'Joaquin 2026-12-01 (''Yes, it''s fine to delete those''; ''Then of course delete the model predictions''): copy runs_from_lxplus
       back to lxplus and delete CC''s copy; delete unread CC cache entries and tmp/zz_catft_* scratch; delete stored per-event
       predictions on CC and lxplus except those a running job reads; manifests; worker a276f2db9a966a540'
+    9: 'D712 on CC: run_preds without the open-work-name keep (@c076eee84): dry run, then delete at its GiB; report GiB freed
+      and df'
   done_when: null
   notes_ref: null
   match: cc_disk_*,zz_probe_*
@@ -56249,6 +56251,11 @@ entries:
       if:
       - 'done: GB freed and free space per site reported to Joaquin'
       - 'a deletion refused: the refusal and its cause reported'
+    9:
+      feeds: 'D712: CC space freed'
+      if:
+      - 'listed about 20.8 GiB or less, prediction files only: delete at that GiB'
+      - 'listed over 2x or a non-prediction file: fix the tool before deleting'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
