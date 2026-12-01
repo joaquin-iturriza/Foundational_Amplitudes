@@ -233,8 +233,16 @@ def legs_recipes(out):
     for n in {x for p, q, _ in v4 for x in (p, q)}:
         hd, e = pool[n]
         put(os.path.join(r, n + ".yaml"), yaml.safe_dump({**hd, "processes": [no_train(at_entry(e))]}))
+    # every probe of one parent in one chunk: two jobs never build the same parent's standalone at once
+    # (datagen.ensure_backend has no lock); parents dealt to the least-filled chunk, largest families first
+    fam = {}
+    for x in v4:
+        fam.setdefault(x[1], []).append(x)
+    chunks = [[] for _ in range(LEGS_V4E_K)]
+    for q in sorted(fam, key=lambda q: (-len(fam[q]), q)):
+        min(chunks, key=len).extend(fam[q])
     for c in range(LEGS_V4E_K):
-        ch = v4[c::LEGS_V4E_K]
+        ch = chunks[c]
         put(os.path.join(r, f"legs_v4e.{c}.names"), " ".join(p for p, _, _ in ch))
         put(os.path.join(r, f"legs_v4e.{c}.own"), " ".join(os.path.join(r, n + ".yaml") for n in
                                                           [p for p, _, _ in ch] + sorted({q for _, q, _ in ch})))
