@@ -54721,6 +54721,10 @@ entries:
       class for stored per-event predictions in every runs/ dir on CC and lxplus (patterns preds_*.npz/.gz/.h5/.npy and the
       kit score outputs; D149''s keep superseded for them; keep only files a running job reads; manifest per site; lxplus
       through a condor CPU job), tested, then applied'
+    10: 'amplitude_DSI sweep pruning (Joaquin 2026-12-01 ''keep only the winning model, delete the rest''; ''just the models''):
+      stage 1 listing amplitude_dsi-lxplus-8de09732 (tools/sweep_prune.py @26780f0) writes SCRATCH/zz_sweep_prune/{sweeps,files,unmatched}.tsv
+      on lxplus; read it, show Joaquin totals, the unmatched scan tags with GB and the aspect_ratio question, then stage 2
+      PRUNE_ARGS=--delete; report GB freed and eos quota'
   done_when: null
   notes_ref: null
   match: cc_disk_*,zz_probe_*
@@ -55782,6 +55786,11 @@ entries:
       if:
       - 'applied: GB freed per site reported'
       - 'a pattern ambiguous (a file both a prediction and an input): listed, not deleted'
+    10:
+      feeds: 'what on lxplus amplitude_DSI runs can be deleted: losing HP-search trials'' model files'
+      if:
+      - 'listing reads right (winners, groups, unmatched tags): totals to Joaquin, then stage 2 deletes files.tsv'
+      - 'a winner, group or tag wrong: fix sweep_prune.py, rerun stage 1'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
