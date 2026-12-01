@@ -74161,7 +74161,7 @@ entries:
     - FA-ccin2p3-41e98a01
     - FA-ccin2p3-6c67b9f0
     - FA-ccin2p3-e8b62cc5
-    commit: 1b9e02f79
+    commit: af5994c15
     paths:
     - analysis/catalog_daniel/data/factorised_2to4.json
     - analysis/extrap_explain/copy_collect.py
@@ -74172,7 +74172,9 @@ entries:
     - analysis/extrap_explain/figs/legs_v4_shape_errors.png
     - analysis/extrap_explain/legs_test.py
     - analysis/extrap_explain/neighbour_pools.py
+    - analysis/extrap_explain/smix_cause.py
     - scripts/job_extrap_copy.sh
+    - tools/relabel_pools.py
   dead_ends:
   - tried: 'card variants as the cause of the _smix W-plus-b labels (width_check, FA-ccin2p3-5173010d: WT 1.4915/1.480327/1.508336,
       WZ 2.4952, WW 2.085, sm UFO widths, MT 173)'
