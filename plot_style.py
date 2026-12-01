@@ -1378,6 +1378,16 @@ def plain_text(label: str) -> str:
     return re.sub(r"[${}^_]", "", t)
 
 
+_AXIS_OK = {"events", "event", "training", "steps", "step", "epochs", "epoch", "samples", "data", "the", "and", "per"}
+
+
+def axis_label_phrase(label: str) -> bool:
+    """True when an axis label holds 3+ words of 3+ letters outside math, [units] and (units): a phrase, not a formula
+    (Joaquin 2026-12-01: an axis is its quantity's formula in math; short standard words like 'training steps' stay)."""
+    t = re.sub(r"\$[^$]*\$|\[[^\]]*\]|\([^)]*\)", " ", str(label))
+    return len([w for w in re.findall(r"[A-Za-z]{3,}", t) if w.lower() not in _AXIS_OK]) >= 3
+
+
 def legend_labels(fig) -> list:
     """Every legend entry of `fig`, axes legends and figure legends, in order, each once."""
     out = []
@@ -1407,6 +1417,11 @@ def style_warnings(fig) -> list:
         if _RATIO_YLABEL.search(plain_text(ax.get_ylabel().replace("\\frac", ""))) and not getattr(ax, "_ps_ratio", False):
             out.append(f"axes {ax.get_ylabel()!r} is a ratio panel of its own: draw it with ps.true_pred_hist or "
                        "ps.hist_ratio, under its histogram on the same x axis")
+    for ax in fig.axes:
+        for lab in (ax.get_xlabel(), ax.get_ylabel()):
+            if axis_label_phrase(lab):
+                out.append(f"axis label {lab!r} is a phrase: write the quantity as its formula in math "
+                           r"(e.g. $\ln|\mathcal{M}|^2-\mathrm{med}$), never words")
     return out
 
 
@@ -1420,10 +1435,23 @@ def _producer():
     return p, r.stdout.strip() if r.returncode == 0 else ""
 
 
+def _warn_uncommitted_producer(script: str, base: str) -> None:
+    """'!!' when the producing script differs from HEAD or is untracked: send_check refuses the figure at send time."""
+    import subprocess
+    if not os.path.isfile(script):
+        return
+    d, f = os.path.dirname(script), os.path.basename(script)
+    r = subprocess.run(["git", "-C", d, "status", "--porcelain", "--", f], capture_output=True, text=True)
+    if r.returncode == 0 and r.stdout.strip():
+        print(f"  !! {os.path.basename(base)}: producer {f} has uncommitted changes: commit it, then redraw "
+              "(send_check refuses a figure not drawn at committed content)")
+
+
 def write_legend_txt(base: str, labels: list, warns=()) -> None:
     """`<base>.legend.txt`: the producing script and its blob (send_check refuses a figure no committed tool drew),
     the style warnings of the save (send_check refuses those too), then one legend entry per line, as written."""
     script, blob = _producer()
+    _warn_uncommitted_producer(script, base)
     with open(base + ".legend.txt", "w", encoding="utf-8") as f:
         f.write(f"# producer: {script} {blob}\n")
         for w in warns:

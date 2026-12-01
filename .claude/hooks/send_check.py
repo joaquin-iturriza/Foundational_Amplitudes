@@ -214,14 +214,38 @@ GREEK.update({"varepsilon": "ε", "varphi": "φ", "vartheta": "θ", "ell": "l"})
 WORDS = ("log", "ln", "exp", "sin", "cos", "tan", "min", "max", "lim")
 
 
-def norm(text):
-    """Letters and digits only, lowercase, TeX greek as its letter, Unicode super/subscripts as plain digits (NFKC):
-    a legend entry and a caption reduced this way compare as substrings."""
+def _skeleton(text):
+    """text with TeX macros reduced (greek to its letter, \\bar/\\to/... dropped) and Unicode decomposed (NFKD: super/
+    subscripts to digits or signs, precomposed bars like u-macron to u plus a mark) with the combining marks removed."""
     import unicodedata
     t = re.sub(r"\\([A-Za-z]+)", lambda m: GREEK.get(m.group(1).lower(), "") if m.group(1).lower() in GREEK
                else (m.group(1) if m.group(1) in WORDS else ""), text)
-    t = unicodedata.normalize("NFKC", t)
-    return "".join(c for c in t.lower() if c.isalnum())
+    t = unicodedata.normalize("NFKD", t)
+    return "".join(c for c in t.lower() if not unicodedata.combining(c))
+
+
+def norm(text):
+    """Letters and digits only, lowercase, TeX greek as its letter, Unicode super/subscripts as plain digits, bars and
+    arrows gone: '$e^+e^-\\to u\\bar ug$' and 'e+e- -> u(u-bar)g' written in Unicode reduce to the same skeleton."""
+    return "".join(c for c in _skeleton(text) if c.isalnum())
+
+
+def defined_in(entry, caption):
+    """True when the caption holds the legend entry's skeleton (see norm). A process entry (with an arrow) must also not
+    run on into more letters of the caption: 'q qbar -> Z g' is not defined by 'q qbar -> Z g g'."""
+    ne = norm(entry)
+    if ne not in norm(caption):
+        return False
+    if not re.search(r"\\to\b|→|\\rightarrow", entry):
+        return True
+    sk = _skeleton(caption)
+    idx = [i for i, c in enumerate(sk) if c.isalnum()]
+    nc = "".join(sk[i] for i in idx)
+    for m in re.finditer(re.escape(ne), nc):
+        end = idx[m.end() - 1] + 1
+        if end >= len(sk) or not sk[end].isalpha():
+            return True
+    return False
 
 
 def plain_words(entry):
@@ -313,7 +337,7 @@ def rejected_producers(root=ROOT):
 def legend_findings(tool_input, cwd, drafts=None):
     """([refusal lines], [legend lines shown]) for the figures of a SendUserFile call (see the legend rule)."""
     cap = tool_input.get("caption") if isinstance(tool_input, dict) else None
-    ncap = norm(cap if isinstance(cap, str) else "")
+    cap_text = cap if isinstance(cap, str) else ""
     bad, shown, stems = [], [], None
     rejects = None
     for p in sent_files(tool_input, (".png", ".pdf")):
@@ -363,7 +387,7 @@ def legend_findings(tool_input, cwd, drafts=None):
                        % (p, script or "no script"))
         bad += ["%s: %s" % (p, w) for w in warns]
         shown.append("%s: %s" % (os.path.basename(p), " | ".join(labels) if labels else "(no legend)"))
-        miss = [l for l in labels if norm(l) and not plain_words(l) and norm(l) not in ncap]
+        miss = [l for l in labels if norm(l) and not plain_words(l) and not defined_in(l, cap_text)]
         if miss:
             bad.append("%s: the caption does not define these legend entries: %s (the legend holds: %s)"
                        % (p, " | ".join(miss), " | ".join(labels)))

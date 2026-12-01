@@ -208,3 +208,43 @@ def test_documents_outside_project_pass_but_fa_figure_without_legend_refused(tmp
     fig = os.path.join(sc.ROOT, "analysis", "zz_nolegend", "figs", "x.png")
     bad, _ = sc.legend_findings({"files": [fig], "caption": ""}, "/", drafts=str(tmp_path))
     assert bad and "not drawn through ps.save" in bad[0]
+
+
+def test_legend_match_on_plain_skeleton():
+    """a LaTeX legend entry is defined by the same process written in Unicode; one more gluon is not"""
+    assert sc.defined_in(r"$e^+e^-\to u\bar ug$", "e⁺e⁻ → uūg, at 1 TeV")
+    assert sc.defined_in(r"$q\bar q\to Zgg$", "qq̄ → Zgg.")
+    assert not sc.defined_in(r"$q\bar q\to Zg$", "qq̄ → Zgg")
+    assert sc.defined_in(r"$q\bar q\to Zg$", "qq̄ → Zg and qq̄ → Zgg")
+    assert sc.defined_in(r"$\sigma$", "σ is the width")
+
+
+def test_producer_by_blob_and_uncommitted_flag(tmp_path, capsys):
+    """the legend file records the producer's blob (content), send_check compares blobs; ps.save flags a dirty producer"""
+    repo = str(tmp_path)
+    run = lambda *a: subprocess.run(["git", "-C", repo, *a], capture_output=True, text=True, check=True)
+    run("init", "-q"); run("config", "user.email", "t@t"); run("config", "user.name", "t")
+    script = tmp_path / "draw.py"
+    script.write_text("x = 1\n")
+    run("add", "draw.py"); run("commit", "-qm", "c")
+    blob = subprocess.run(["git", "hash-object", str(script)], capture_output=True, text=True).stdout.strip()
+    assert sc.committed(str(script), blob)
+    ps._warn_uncommitted_producer(str(script), "f")
+    assert "!!" not in capsys.readouterr().out
+    script.write_text("x = 2\n")
+    ps._warn_uncommitted_producer(str(script), "f")
+    assert "!!" in capsys.readouterr().out
+    blob2 = subprocess.run(["git", "hash-object", str(script)], capture_output=True, text=True).stdout.strip()
+    assert not sc.committed(str(script), blob2)
+
+
+def test_axis_label_phrase():
+    """an axis label is a formula, not a phrase: 3+ words outside math are flagged; units and 'training steps' are not"""
+    for bad in ("target minus its median", "median error relative to no-preprocessing median error", "best lr × scale value"):
+        assert ps.axis_label_phrase(bad), bad
+    for good in (r"$\ln|M|^2-\mathrm{med}$", r"$\mathrm{med}|\ln(|M|^2_{\rm pred}/|M|^2_{\rm true})|/\mathrm{med}_{\rm none}$",
+                 "training steps", "$E$ [GeV]", "events", "", "learning rate"):
+        assert not ps.axis_label_phrase(good), good
+    fig, ax = ps.figure()
+    ax.plot([1, 2], [1, 2]); ax.set_ylabel("target minus its median")
+    assert any("phrase" in w for w in ps.style_warnings(fig))
