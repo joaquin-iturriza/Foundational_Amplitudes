@@ -72340,9 +72340,6 @@ entries:
   decisions:
   - D658
   next:
-    2: Read the Jean Zay scan once a mechanical-worker has fixed site sync's silent bundle failure and submitted it (site
-      run --item hp_defaults --job jeanzay FA -- python analysis/hp_defaults/site_scan.py, output to data/scan_jeanzay.txt),
-      rerun collect and the figures
     3: Joaquin's reading of the proposed defaults (figures v1, sent by the main session)
     4: Send Joaquin the seven hp_defaults figures (lr cells x3, other_hps, optimizer_scheduler, lr_outliers, hp_sensitivity)
       with captions from scratchpad/caps2.json once the Jean Zay scan is folded in (detach jz_scan_read)
@@ -72831,11 +72828,6 @@ entries:
       (bests mostly unchanged, the outlier count moved 120->116). Pairs on the median |ln ratio| (score_zs_hp_defaults_pairs.json,
       c1abcbc0a): 68224-step Muon 0.080/0.096 vs AdamW 0.251/0.264 (PP4/EE4); WSD 0.249/0.281 vs cosine 0.267/0.314.'
   step_why:
-    2:
-      feeds: the defaults Joaquin agrees to (D658)
-      if:
-      - 'cell medians of the current setup move beyond their IQR: revise the proposed defaults'
-      - 'they stay inside: defaults unchanged'
     3:
       feeds: the fixed defaults that end HPO (D658)
       if:
@@ -72847,8 +72839,6 @@ entries:
       - 'scan folded: redraw and send all seven in order'
       - 'scan fails: send as is, captions naming Jean Zay missing'
   step_waits:
-    '2': ccj_13b12dc9331b (Jean Zay CPU job 1042257, the scan; read with the same site run --job command, save HPSCAN lines
-      to data/scan_jeanzay.txt)
     '4': the Jean Zay scan read (detach jz_scan_read, owner a15be3d92b2a125a8) folded into collect and the figures
   handoff:
     state: 'Figures v1 drawn from CC + lxplus + sweeps_local + 2026-09 harvest: 3396 searches, 3075 drawn, 120 outliers (analysis/hp_defaults/summary_figs.py,
