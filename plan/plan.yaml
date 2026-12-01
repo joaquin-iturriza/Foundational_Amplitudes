@@ -69482,11 +69482,15 @@ entries:
   decisions:
   - D629
   next:
-    4: 'Step 2, third design (batch 4096, A2-cell base, recorded 2026-12-01, design review running): 4 cells {catalog_v4,
-      Daniel''s published, b-free reads} x {quantum numbers, pIDs}; per cell 4-trial lr-only DyHPO at 2.5 epochs, best lr
-      carried to 10 epochs (268311 / 330078 steps at batch 4096); 3 seeds; zero-shot reads; fine-tunes on v4_epem_ccxg, v4_uux_azzz,
-      v4_gg_zh_loop, dc_gg_ttxh at 1e2/1e3/1e4 with lr and batch searched (288 + 96); ~761 GPU-h on V100 rates, on Joaquin''s
-      go'
+    4: 'Step 2, third design (batch 4096; design review FIX 2026-12-01, held by the GPU ask): revise once the step-time profile
+      (step 5) is read: step rate and cost from it, the production runs as a checkpoint-resumed chain of <=18 h segments (the
+      scripts/job_kit_pretrain.sh resume path ported to the catalog launch) since drive.py does not resume, in-memory for
+      catalog_v4 (fit shown: 110M events at 128G) and Daniel''s fit read from the smoke''s peak RSS, the spike read and the
+      two prior results (finding 2026-12-01) added; then re-review'
+    5: 'Step-time profile at batch 4096 against 16384 on the catalog_v4 base (scripts/job_step_profile.sh extended: v4_het_default25
+      base, memmap and in-memory, LLOCA_PROFILE_STEP=1, 500 steps each, one V100 job, <1 GPU-h): where the ~0.6 s batch-independent
+      step cost goes (data, gather, per-process sampling or loss, diagram encoder over ~1150 processes per batch, Muon orthogonalisation),
+      then fix it in the code or config every later run picks up and re-price the 4096 runs'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -70696,6 +70700,11 @@ entries:
       if:
       - 'PASS and go: configs, smokes, submit at site pick''s width'
       - 'FIX: revise once, else dead end'
+    5:
+      feeds: the cost and wall time of the batch-4096 comparison (Joaquin's go)
+      if:
+      - 'a fixable per-step cost found: fix it, re-measure, re-price step 4'
+      - 'the cost is compute that does not shrink: state it, the 2.8x stands in the ask'
   step_waits: {}
   handoff:
     state: 'Step 3 done 2026-11-30: Daniel''s best LLoCa (trial_1860 sigma stage) against trial 1262 zero shot on catalog_v4''s
