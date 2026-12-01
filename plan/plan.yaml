@@ -55760,6 +55760,23 @@ entries:
     sources: D678 (Joaquin's words above; covers every runs/ dir on CC and lxplus, keep only files a running job reads); open-work
       keep from D606's rule and the design review of 2026-12-01; D679/D680 for the .pt.gz repair; 2x guard and freshness as
       D550/D605 tool practice
+    fix_at: '2026-12-01T04:04:58+00:00'
+    fix: 'Open-work keep (FA 985631aea): matching any path component keeps far more than open work reads, so the kept-by-open-work
+      GiB that goes to Joaquin would be wrong. run_pred_files climbs only out of preds/ and kit_benchmark/, so for <run>/sigma_stage/preds_val.npz
+      the ''run'' is <run>/sigma_stage and its components include ''sigma_stage''. I read open_entry_words(plan/plan.yaml,
+      skip cc_disk) at trunk: ''sigma_stage'' is a word of 10 open entries (catalog_case, catalog_coverage, dan_zeroshot_v4,
+      extrap_explain, optimizations_recap, preproc_settle, ...), ''kit'' of 6 (draft_rewrite, preproc_settle, pretrain_data_saving,
+      ...), ''preds'' of 5 and ''models'' of 18. So every heteroscedastic run''s sigma_stage predictions, and everything under
+      runs/kit/, would be kept as ''named by open work'' even when no entry names that run. Fix: (a) climb out of sigma_stage/
+      (and any stage subdir that save_predictions writes into) as is already done for preds/ and kit_benchmark/; (b) never
+      match fixed stage and container names (sigma_stage, preds, kit_benchmark, models, plots, and a container dir like kit
+      that holds many runs), so a run is kept only when its own name, or its family or sweep dir below the container, is named;
+      (c) add a test where an open entry names only ''sigma_stage'' and ''kit'' and an unnamed runs/kit/<run>/sigma_stage/preds_val.npz
+      is deleted, while a run the entry names is kept. Everything else now holds: the prior cites the run_outs dead end and
+      the 29.84/29.9 GiB finding with what differs; past-only fields and cc_disk''s own record are excluded; the KEPT lines
+      carry files and GiB per entry; the FA tests pass (9). The amplitude_dsi .pt.gz repair (da485b9: MODEL_RE and runs_usage''s
+      model kind take an optional .gz; 2 tests pass) is right and may go ahead (pass 3 listing, then delete; runs_usage rerun):
+      it brings D679/D680 to weights the tool missed.'
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
