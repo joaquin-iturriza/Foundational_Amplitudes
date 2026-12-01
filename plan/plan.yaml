@@ -72612,7 +72612,8 @@ entries:
       - 'catalog_v4 clearly better on the held-out probes and Daniel''s interpolation split: the switch is worth it, reported
         with figures'
       - 'no clear gain: reported as such, the continuity choice stands'
-  step_waits: {}
+  step_waits:
+    '6': extrap_explain's relabel second pass (train pools, .alphas sidecars) and the 52 W-plus-b relabel (owner a6d078836b4d19700)
   handoff:
     state: '2026-12-01 ~21:30 UTC. Joaquin: diagram encoder off (D709), compute matched as equal steps at equal batch (D710),
       and (latest) L-GATr slim the default network, the comparison''s four cells in slim with the same HPs. LLoCa no-encoder
