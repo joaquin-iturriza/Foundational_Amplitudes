@@ -37288,9 +37288,9 @@ entries:
     decision: D717
   owner:
     agent: a4d6b61206a410633
-    state: stopped
+    state: working
     since: '2026-11-28T19:33:07+00:00'
-    state_at: '2026-11-29T02:57:55.171000+00:00'
+    state_at: '2026-12-01T20:05:04.863000+00:00'
     context: 224839
     context_at: '2026-12-01T20:06:07+00:00'
   step_waits:
@@ -54926,9 +54926,9 @@ entries:
     - 11
   owner:
     agent: a21b8d52cb75bf027
-    state: stopped
+    state: working
     since: '2026-12-01T05:05:13+00:00'
-    state_at: '2026-12-01T06:35:13.187000+00:00'
+    state_at: '2026-12-01T20:05:02.427000+00:00'
     context: 136920
     context_at: '2026-12-01T20:07:40+00:00'
   designs:
@@ -70482,9 +70482,9 @@ entries:
       batch) replace the equal-epoch design it priced'
   owner:
     agent: aa4d837bc7193b557
-    state: stopped
+    state: working
     since: '2026-12-01T18:09:05+00:00'
-    state_at: '2026-12-01T19:46:17.297000+00:00'
+    state_at: '2026-12-01T20:05:00.290000+00:00'
     context: 244677
     context_at: '2026-12-01T19:54:10+00:00'
   findings:
