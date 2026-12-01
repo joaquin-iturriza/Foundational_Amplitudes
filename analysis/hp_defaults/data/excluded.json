@@ -1,0 +1,1657 @@
+[
+{
+"sweep": "DyPHO_sweep_test",
+"setting": "pretraining",
+"why": "no training-set size recorded"
+},
+{
+"sweep": "DyPHO_sweep_test_002",
+"setting": "pretraining",
+"why": "no training-set size recorded"
+},
+{
+"sweep": "DyPHO_sweep_test_003",
+"setting": "pretraining",
+"why": "no training-set size recorded"
+},
+{
+"sweep": "cbs_b16384",
+"setting": "pretraining",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "cbs_b2048",
+"setting": "pretraining",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "cbs_b32768",
+"setting": "pretraining",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "cbs_b4096",
+"setting": "pretraining",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "cbs_b8192",
+"setting": "pretraining",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "cbs_smoke_b32768",
+"setting": "pretraining",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "cscan_ft25_D100k_002_eettbarnlovirte4_t00008",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D100k_002_eettbarnlovirte4_t00023",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D100k_002_eettbarnlovirte4_t00077",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D100k_002_eettbarnlovirte4_t00232",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D100k_002_eettbarnlovirte4_t00774",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D100k_002_eettbarnlovirte4_t02323",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D100k_002_eettbarnlovirte4_t06193",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D100k_002_eeuunlovirte4_t00008",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D100k_002_eeuunlovirte4_t00023",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D100k_002_eeuunlovirte4_t00077",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D100k_002_eeuunlovirte4_t00232",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D100k_002_eeuunlovirte4_t00774",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D100k_002_eeuunlovirte4_t02323",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D100k_002_eeuunlovirte4_t06193",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D10k_eettbarnlovirte4_t00036",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D10k_eettbarnlovirte4_t00109",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D10k_eettbarnlovirte4_t00362",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D10k_eettbarnlovirte4_t01087",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D10k_eettbarnlovirte4_t03624",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D10k_eettbarnlovirte4_t10872",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D10k_eettbarnlovirte4_t28992",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D10k_eeuunlovirte4_t00036",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D10k_eeuunlovirte4_t00109",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D10k_eeuunlovirte4_t00362",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D10k_eeuunlovirte4_t01087",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D10k_eeuunlovirte4_t03624",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D10k_eeuunlovirte4_t10872",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D10k_eeuunlovirte4_t28992",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1M_eettbarnlovirte4_t00008",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1M_eettbarnlovirte4_t00023",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1M_eettbarnlovirte4_t00077",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1M_eettbarnlovirte4_t00232",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1M_eettbarnlovirte4_t00774",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1M_eettbarnlovirte4_t02323",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1M_eettbarnlovirte4_t06193",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1M_eeuunlovirte4_t00008",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1M_eeuunlovirte4_t00023",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1M_eeuunlovirte4_t00077",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1M_eeuunlovirte4_t00232",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1M_eeuunlovirte4_t00774",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1M_eeuunlovirte4_t02323",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1M_eeuunlovirte4_t06193",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1k_eettbarnlovirte4_t00362",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1k_eettbarnlovirte4_t01087",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1k_eettbarnlovirte4_t03624",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1k_eettbarnlovirte4_t10872",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1k_eettbarnlovirte4_t36240",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1k_eettbarnlovirte4_t72480",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1k_eeuunlovirte4_t00362",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1k_eeuunlovirte4_t01087",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1k_eeuunlovirte4_t03624",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1k_eeuunlovirte4_t10872",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1k_eeuunlovirte4_t36240",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft25_D1k_eeuunlovirte4_t72480",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D100k_eettbarnlovirte4_t00008",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D100k_eettbarnlovirte4_t00023",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D100k_eettbarnlovirte4_t00077",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D100k_eettbarnlovirte4_t00232",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D100k_eettbarnlovirte4_t00774",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D100k_eettbarnlovirte4_t02323",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D100k_eettbarnlovirte4_t06193",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D100k_eeuunlovirte4_t00008",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D100k_eeuunlovirte4_t00023",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D100k_eeuunlovirte4_t00077",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D100k_eeuunlovirte4_t00232",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D100k_eeuunlovirte4_t00774",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D100k_eeuunlovirte4_t02323",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D100k_eeuunlovirte4_t06193",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D10k_eettbarnlovirte4_t00036",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D10k_eettbarnlovirte4_t00109",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D10k_eettbarnlovirte4_t00362",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D10k_eettbarnlovirte4_t01087",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D10k_eettbarnlovirte4_t03624",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D10k_eettbarnlovirte4_t10872",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D10k_eettbarnlovirte4_t28992",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D10k_eeuunlovirte4_t00036",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D10k_eeuunlovirte4_t00109",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D10k_eeuunlovirte4_t00362",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D10k_eeuunlovirte4_t01087",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D10k_eeuunlovirte4_t03624",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D10k_eeuunlovirte4_t10872",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D10k_eeuunlovirte4_t28992",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1M_eettbarnlovirte4_t00008",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1M_eettbarnlovirte4_t00023",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1M_eettbarnlovirte4_t00077",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1M_eettbarnlovirte4_t00232",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1M_eettbarnlovirte4_t00774",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1M_eettbarnlovirte4_t02323",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1M_eettbarnlovirte4_t06193",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1M_eeuunlovirte4_t00008",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1M_eeuunlovirte4_t00023",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1M_eeuunlovirte4_t00077",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1M_eeuunlovirte4_t00232",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1M_eeuunlovirte4_t00774",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1M_eeuunlovirte4_t02323",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1M_eeuunlovirte4_t06193",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1k_eettbarnlovirte4_t00362",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1k_eettbarnlovirte4_t01087",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1k_eettbarnlovirte4_t03624",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1k_eettbarnlovirte4_t10872",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1k_eettbarnlovirte4_t36240",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1k_eettbarnlovirte4_t72480",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1k_eeuunlovirte4_t00362",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1k_eeuunlovirte4_t01087",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1k_eeuunlovirte4_t03624",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1k_eeuunlovirte4_t10872",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1k_eeuunlovirte4_t36240",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "cscan_ft8_D1k_eeuunlovirte4_t72480",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "dvirt_sweep",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "encab25_combo",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "encab25_combo_color",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "encab25_combo_mlp",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "encab2_combo",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "encab2_combo_color",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "encab2_combo_mlp",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "encab_spin",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "encab_spin_mass",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "encab_spin_std",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "finetune_10k_virt_eettbarnlovirte4_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_10k_virt_eettbarnlovirte4_t00013",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_10k_virt_eettbarnlovirte4_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_10k_virt_eettbarnlovirte4_t00126",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_10k_virt_eettbarnlovirte4_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_10k_virt_eettbarnlovirte4_t01265",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_10k_virt_eettbarnlovirte4_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_10k_virt_eettbarnlovirte4_t08000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_10k_virt_eeuunlovirte4_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_10k_virt_eeuunlovirte4_t00013",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_10k_virt_eeuunlovirte4_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_10k_virt_eeuunlovirte4_t00126",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_10k_virt_eeuunlovirte4_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_10k_virt_eeuunlovirte4_t01265",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_10k_virt_eeuunlovirte4_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_10k_virt_eeuunlovirte4_t08000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_ewc_scaling_virt_eettbarnlovirte4_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_ewc_scaling_virt_eettbarnlovirte4_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_ewc_scaling_virt_eettbarnlovirte4_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_ewc_scaling_virt_eettbarnlovirte4_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_ewc_scaling_virt_eettbarnlovirte4_t20000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_ewc_scaling_virt_eettbarnlovirte4_t40000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_ewc_scaling_virt_eettbarnlovirtratio_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_ewc_scaling_virt_eettbarnlovirtratio_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_ewc_scaling_virt_eettbarnlovirtratio_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_ewc_scaling_virt_eettbarnlovirtratio_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_ewc_scaling_virt_eeuunlovirte4_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_ewc_scaling_virt_eeuunlovirte4_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_ewc_scaling_virt_eeuunlovirte4_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_ewc_scaling_virt_eeuunlovirte4_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_ewc_scaling_virt_eeuunlovirte4_t20000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_ewc_scaling_virt_eeuunlovirte4_t40000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_ewc_scaling_virt_eeuunlovirtratio_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_ewc_scaling_virt_eeuunlovirtratio_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_ewc_scaling_virt_eeuunlovirtratio_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_ewc_scaling_virt_eeuunlovirtratio_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_freeze_scaling_virt_eettbarnlovirte4_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_freeze_scaling_virt_eettbarnlovirte4_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_freeze_scaling_virt_eettbarnlovirte4_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_freeze_scaling_virt_eettbarnlovirte4_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_freeze_scaling_virt_eettbarnlovirte4_t20000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_freeze_scaling_virt_eettbarnlovirte4_t40000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_freeze_scaling_virt_eettbarnlovirtratio_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_freeze_scaling_virt_eettbarnlovirtratio_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_freeze_scaling_virt_eettbarnlovirtratio_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_freeze_scaling_virt_eettbarnlovirtratio_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_freeze_scaling_virt_eeuunlovirte4_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_freeze_scaling_virt_eeuunlovirte4_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_freeze_scaling_virt_eeuunlovirte4_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_freeze_scaling_virt_eeuunlovirte4_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_freeze_scaling_virt_eeuunlovirte4_t20000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_freeze_scaling_virt_eeuunlovirte4_t40000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_freeze_scaling_virt_eeuunlovirtratio_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_freeze_scaling_virt_eeuunlovirtratio_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_freeze_scaling_virt_eeuunlovirtratio_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_freeze_scaling_virt_eeuunlovirtratio_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_lora_scaling_virt_eettbarnlovirte4_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_lora_scaling_virt_eettbarnlovirte4_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_lora_scaling_virt_eettbarnlovirte4_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_lora_scaling_virt_eettbarnlovirte4_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_lora_scaling_virt_eettbarnlovirte4_t20000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_lora_scaling_virt_eettbarnlovirte4_t40000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_lora_scaling_virt_eettbarnlovirtratio_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_lora_scaling_virt_eettbarnlovirtratio_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_lora_scaling_virt_eettbarnlovirtratio_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_lora_scaling_virt_eettbarnlovirtratio_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_lora_scaling_virt_eeuunlovirte4_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_lora_scaling_virt_eeuunlovirte4_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_lora_scaling_virt_eeuunlovirte4_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_lora_scaling_virt_eeuunlovirte4_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_lora_scaling_virt_eeuunlovirte4_t20000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_lora_scaling_virt_eeuunlovirte4_t40000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_lora_scaling_virt_eeuunlovirtratio_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_lora_scaling_virt_eeuunlovirtratio_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_lora_scaling_virt_eeuunlovirtratio_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_lora_scaling_virt_eeuunlovirtratio_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_pt25_eettbarnlovirt_eettbarnlovirte4_t00010",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_pt25_eettbarnlovirt_eettbarnlovirte4_t00032",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_pt25_eettbarnlovirt_eettbarnlovirte4_t00100",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_pt25_eettbarnlovirt_eettbarnlovirte4_t00316",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_pt25_eeuunlovirt_eeuunlovirte4_t00010",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_pt25_eeuunlovirt_eeuunlovirte4_t00032",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_pt25_eeuunlovirt_eeuunlovirte4_t00100",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_pt25_eeuunlovirt_eeuunlovirte4_t00316",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_resethead_scaling_virt_eettbarnlovirte4_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_resethead_scaling_virt_eettbarnlovirte4_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_resethead_scaling_virt_eettbarnlovirte4_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_resethead_scaling_virt_eettbarnlovirte4_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_resethead_scaling_virt_eettbarnlovirte4_t20000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_resethead_scaling_virt_eettbarnlovirte4_t40000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_resethead_scaling_virt_eettbarnlovirtratio_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_resethead_scaling_virt_eettbarnlovirtratio_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_resethead_scaling_virt_eettbarnlovirtratio_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_resethead_scaling_virt_eettbarnlovirtratio_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_resethead_scaling_virt_eeuunlovirte4_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_resethead_scaling_virt_eeuunlovirte4_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_resethead_scaling_virt_eeuunlovirte4_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_resethead_scaling_virt_eeuunlovirte4_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_resethead_scaling_virt_eeuunlovirte4_t20000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_resethead_scaling_virt_eeuunlovirte4_t40000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_resethead_scaling_virt_eeuunlovirtratio_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_resethead_scaling_virt_eeuunlovirtratio_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_resethead_scaling_virt_eeuunlovirtratio_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_resethead_scaling_virt_eeuunlovirtratio_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_eettbarnlovirt_004_eettbarnlovirte4_t00010",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_eettbarnlovirt_004_eettbarnlovirte4_t00032",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_eettbarnlovirt_004_eettbarnlovirte4_t00100",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_eettbarnlovirt_004_eettbarnlovirte4_t00316",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_eeuunlovirt_006_eeuunlovirte4_t00010",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_eeuunlovirt_006_eeuunlovirte4_t00032",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_eeuunlovirt_006_eeuunlovirte4_t00100",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_eeuunlovirt_006_eeuunlovirte4_t00316",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eettbarnlovirte4_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eettbarnlovirte4_t00013",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eettbarnlovirte4_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eettbarnlovirte4_t00126",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eettbarnlovirte4_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eettbarnlovirte4_t01265",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eettbarnlovirte4_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eettbarnlovirte4_t20000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eettbarnlovirte4_t40000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eettbarnlovirtratio_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eettbarnlovirtratio_t00013",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eettbarnlovirtratio_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eettbarnlovirtratio_t00126",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eettbarnlovirtratio_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eettbarnlovirtratio_t01265",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eettbarnlovirtratio_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eeuunlovirte4_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eeuunlovirte4_t00013",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eeuunlovirte4_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eeuunlovirte4_t00126",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eeuunlovirte4_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eeuunlovirte4_t01265",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eeuunlovirte4_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eeuunlovirte4_t20000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eeuunlovirte4_t40000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eeuunlovirtratio_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eeuunlovirtratio_t00013",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eeuunlovirtratio_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eeuunlovirtratio_t00126",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eeuunlovirtratio_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eeuunlovirtratio_t01265",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_002_eeuunlovirtratio_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_ext_eettbarnlovirte4_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_ext_eettbarnlovirte4_t00013",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_ext_eettbarnlovirte4_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_ext_eettbarnlovirte4_t00126",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_ext_eettbarnlovirte4_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_ext_eettbarnlovirte4_t01265",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_ext_eettbarnlovirte4_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_ext_eettbarnlovirte4_t08000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_ext_eeuunlovirte4_t00004",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_ext_eeuunlovirte4_t00013",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_ext_eeuunlovirte4_t00040",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_ext_eeuunlovirte4_t00126",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_ext_eeuunlovirte4_t00400",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_ext_eeuunlovirte4_t01265",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_ext_eeuunlovirte4_t04000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "finetune_scaling_virt_ext_eeuunlovirte4_t08000",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "llmcmp_c_qperp",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "lloca_test_sweep_001_localtest",
+"setting": "pretraining",
+"why": "no training-set size recorded"
+},
+{
+"sweep": "muon_hp_ft",
+"setting": "fine-tune",
+"why": "no lr in the best trial"
+},
+{
+"sweep": "my_sweep_name",
+"setting": "scratch",
+"why": "no training-set size recorded"
+},
+{
+"sweep": "pre_zng3hpo_A7",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "pre_zng3hpo_A7_smoke50",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "preproc_global",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "preproc_global_t1000",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "preproc_perds",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "preproc_perds_D1e5",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "preproc_perds_t1000",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "pretrain25",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "pretrain25_lgatr",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "pretrain25_lgatr.pre500k_500k_1782531742",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "pretrain25_lgatr_eqc",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "pretrain25_pid",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "pretrain25_slim",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "pretrain25_slim.pre500k_500k_1782531742",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "pretrain25_slim_eqc",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "pretrain25_zs_phys",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "pretrain25_zs_phys_002",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "pretrain25_zs_pid",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "pretrain25_zs_pid_002",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "ref_t1000_ee_aa",
+"setting": "scratch",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "ref_t1000_ee_bb_nlo",
+"setting": "scratch",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "ref_t1000_ee_ddbar",
+"setting": "scratch",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "ref_t1000_udbar_Wgg_nlo",
+"setting": "scratch",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "ref_t1000_udbar_WpZZ",
+"setting": "scratch",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "ref_t1000_udbar_WpZaa",
+"setting": "scratch",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "ref_t1000_uubar_ZaZ_nlo",
+"setting": "scratch",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "ref_t1000_uubar_ddbara_nlo",
+"setting": "scratch",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "ref_t1000_uubar_uubar",
+"setting": "scratch",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "ref_t500_ee_bb_nlo",
+"setting": "scratch",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "ref_t500_ee_ddbar",
+"setting": "scratch",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "ref_t500_ee_uug",
+"setting": "scratch",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "ref_t500_udbar_Wgg_nlo",
+"setting": "scratch",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "ref_t500_uubar_ZaZ_nlo",
+"setting": "scratch",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "ref_t500_uubar_ddbara_nlo",
+"setting": "scratch",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "scan_ab_diagram",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "scan_ab_off",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "scan_ab_scalar",
+"setting": null,
+"why": "no setting (neither fine-tune nor a process count)"
+},
+{
+"sweep": "sign_head_search",
+"setting": "pretraining",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+},
+{
+"sweep": "tp_het_sigonly_ee_ttbar_d8",
+"setting": "fine-tune",
+"why": "sigma-only search (no lr)"
+},
+{
+"sweep": "ws_grow_k533_zeroshot_hpo8_rerun",
+"setting": "fine-tune",
+"why": "best trial read from neither val_loss_no_reg nor the harvest objective"
+}
+]

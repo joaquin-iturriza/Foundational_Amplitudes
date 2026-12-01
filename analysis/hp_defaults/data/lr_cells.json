@@ -2102,6 +2102,67 @@
  },
  {
   "setting": "scratch",
+  "setup": "Adam, plateau, het. loss",
+  "log10_steps": 1.5,
+  "log10_D": 4.0,
+  "n": 1,
+  "n_interior": 0,
+  "median_lr": null,
+  "iqr": null,
+  "processes": [
+   "kit_uq_zgggg__me2"
+  ]
+ },
+ {
+  "setting": "scratch",
+  "setup": "Adam, plateau, het. loss",
+  "log10_steps": 2.5,
+  "log10_D": 4.0,
+  "n": 1,
+  "n_interior": 1,
+  "median_lr": 0.0029407815542543793,
+  "iqr": [
+   0.0029407815542543793,
+   0.0029407815542543793
+  ],
+  "processes": [
+   "kit_uq_zgggg__me2"
+  ]
+ },
+ {
+  "setting": "scratch",
+  "setup": "Adam, plateau, het. loss",
+  "log10_steps": 3.5,
+  "log10_D": 4.0,
+  "n": 2,
+  "n_interior": 2,
+  "median_lr": 0.004600339452753031,
+  "iqr": [
+   0.003617371263093462,
+   0.005850414995130483
+  ],
+  "processes": [
+   "kit_uq_zgggg__me2"
+  ]
+ },
+ {
+  "setting": "scratch",
+  "setup": "Adam, plateau, het. loss",
+  "log10_steps": 4.5,
+  "log10_D": 4.0,
+  "n": 1,
+  "n_interior": 1,
+  "median_lr": 0.000819952139551271,
+  "iqr": [
+   0.000819952139551271,
+   0.000819952139551271
+  ],
+  "processes": [
+   "kit_uq_zgggg__me2"
+  ]
+ },
+ {
+  "setting": "scratch",
   "setup": "AdamW, MSE, random",
   "log10_steps": 0.5,
   "log10_D": 4.0,
@@ -2415,11 +2476,11 @@
   "setup": "AdamW, MSE, random",
   "log10_steps": 2.5,
   "log10_D": 3.5,
-  "n": 21,
-  "n_interior": 21,
-  "median_lr": 0.0026753259881146215,
+  "n": 15,
+  "n_interior": 15,
+  "median_lr": 0.013479943426093233,
   "iqr": [
-   0.0018466129516193925,
+   0.0026753259881146215,
    0.013479943426093233
   ],
   "processes": [
@@ -2579,12 +2640,12 @@
   "setup": "AdamW, MSE, random",
   "log10_steps": 3.0,
   "log10_D": 3.5,
-  "n": 21,
-  "n_interior": 20,
+  "n": 12,
+  "n_interior": 11,
   "median_lr": 0.0026753259881146215,
   "iqr": [
-   0.0018466129516193925,
-   0.0040082476683687895
+   0.0026753259881146215,
+   0.013479943426093233
   ],
   "processes": [
    "ee_aa",

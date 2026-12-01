@@ -52,15 +52,15 @@
   "hp": "warmup_frac",
   "setting": "scratch",
   "setup": "AdamW, MSE, random",
-  "n": 716,
-  "n_interior": 348,
+  "n": 701,
+  "n_interior": 344,
   "median": 0.13796211131848396,
   "iqr": [
    0.1085211695637554,
    0.15300079486332835
   ],
-  "spearman_steps": -0.06759038109080157,
-  "spearman_D": 0.0384736657135411
+  "spearman_steps": -0.07233309340709354,
+  "spearman_D": 0.03227082986227301
  },
  {
   "hp": "warmup_frac",
@@ -227,7 +227,7 @@
   "hp": "reg_lambda",
   "setting": "scratch",
   "setup": "AdamW, MSE, random",
-  "n": 603,
+  "n": 588,
   "n_interior": 221,
   "median": 4.390319915010502e-09,
   "iqr": [
@@ -263,6 +263,20 @@
    5.734610050624632e-08
   ],
   "spearman_steps": null,
+  "spearman_D": null
+ },
+ {
+  "hp": "reg_lambda",
+  "setting": "scratch",
+  "setup": "Adam, plateau, het. loss",
+  "n": 5,
+  "n_interior": 3,
+  "median": 2.8851374392821063e-08,
+  "iqr": [
+   1.7696432139360095e-08,
+   2.968132487401211e-08
+  ],
+  "spearman_steps": -0.5,
   "spearman_D": null
  },
  {
@@ -422,6 +436,13 @@
  {
   "hp": "ema_on",
   "setting": "scratch",
+  "setup": "Adam, plateau, het. loss",
+  "n": 5,
+  "share_on": 0.8
+ },
+ {
+  "hp": "ema_on",
+  "setting": "scratch",
   "setup": "Muon, cosine, het. loss",
   "n": 58,
   "share_on": 0.4482758620689655
@@ -522,6 +543,13 @@
   "setting": "scratch",
   "setup": "AdamW, cosine, het. loss",
   "n": 5,
+  "n_interior": 1
+ },
+ {
+  "hp": "ema_gap",
+  "setting": "scratch",
+  "setup": "Adam, plateau, het. loss",
+  "n": 4,
   "n_interior": 1
  },
  {

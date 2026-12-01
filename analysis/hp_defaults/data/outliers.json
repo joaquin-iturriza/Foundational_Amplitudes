@@ -1,6 +1,6 @@
 {
  "seed_factor": 1.2435937496393947,
- "n_searches": 3075,
+ "n_searches": 3065,
  "outliers": [
   {
    "sweep": "scaling_solo_full_eeuunlovirtratio_t01265",
@@ -481,86 +481,6 @@
    ],
    "cell_n": 20,
    "factor_off": 0.1945285158291819
-  },
-  {
-   "sweep": "ref_t1000_ee_uug",
-   "process": "ee_uug",
-   "setting": "scratch",
-   "setup": "AdamW, MSE, random",
-   "t_steps": 1000.0,
-   "D_per_proc": 5000.0,
-   "best_lr": 0.013479943426093237,
-   "band": [
-    0.013479943426093237,
-    0.013479943426093237
-   ],
-   "cell_median": 0.0026753259881146215,
-   "cell_iqr": [
-    0.0018466129516193925,
-    0.0040082476683687895
-   ],
-   "cell_n": 20,
-   "factor_off": 5.0386171576768986
-  },
-  {
-   "sweep": "ref_t1000_ee_uugg",
-   "process": "ee_uugg",
-   "setting": "scratch",
-   "setup": "AdamW, MSE, random",
-   "t_steps": 1000.0,
-   "D_per_proc": 5000.0,
-   "best_lr": 0.013479943426093237,
-   "band": [
-    0.013479943426093237,
-    0.013479943426093237
-   ],
-   "cell_median": 0.0026753259881146215,
-   "cell_iqr": [
-    0.0018466129516193925,
-    0.0040082476683687895
-   ],
-   "cell_n": 20,
-   "factor_off": 5.0386171576768986
-  },
-  {
-   "sweep": "solo_t1000_ee_ddbar",
-   "process": "ee_ddbar",
-   "setting": "scratch",
-   "setup": "AdamW, MSE, random",
-   "t_steps": 1000.0,
-   "D_per_proc": 5000.0,
-   "best_lr": 0.013479943426093237,
-   "band": [
-    0.013479943426093237,
-    0.013479943426093237
-   ],
-   "cell_median": 0.0026753259881146215,
-   "cell_iqr": [
-    0.0018466129516193925,
-    0.0040082476683687895
-   ],
-   "cell_n": 20,
-   "factor_off": 5.0386171576768986
-  },
-  {
-   "sweep": "solo_t1000_uubar_ZaZ_nlo",
-   "process": "uubar_ZaZ_nlo",
-   "setting": "scratch",
-   "setup": "AdamW, MSE, random",
-   "t_steps": 1000.0,
-   "D_per_proc": 5000.0,
-   "best_lr": 0.013479943426093237,
-   "band": [
-    0.013479943426093237,
-    0.013479943426093237
-   ],
-   "cell_median": 0.0026753259881146215,
-   "cell_iqr": [
-    0.0018466129516193925,
-    0.0040082476683687895
-   ],
-   "cell_n": 20,
-   "factor_off": 5.0386171576768986
   },
   {
    "sweep": "solo_t2000_ee_bb_nlo",
