@@ -72,6 +72,8 @@ def main():
     # f axis says it is a sampling technique (flat in log|M|^2 against flat phase space)
     fig, (axL, axR) = ps.figure(ncols=2)
     FLAB = r"fraction sampled flat in $\log|\mathcal{M}|^2$"   # one short name on bar and axis (Joaquin 2026-11-17)
+    if med:   # the axis as its formula (send_check): training events sampled flat in log|M|^2 over all training events
+        FLAB = r"$f=N_{\rm train}^{{\rm flat}\,\log|\mathcal{M}|^2}/N_{\rm train}$"
     cmap, norm = matplotlib.colormaps[ps.CMAP], matplotlib.colors.Normalize(0, 1)
     for t in tags:
         b = np.array(by[t]["binmse"], float)
