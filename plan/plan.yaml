@@ -68204,9 +68204,6 @@ entries:
     3: 'Scratch arms (30 searches ltumk_scr/scrvb x 3 targets x k=4..8, drive.py detached ltumk_scr_drive, wall target 8 h
       at 8 GPUs): when they end, prune non-best models (scripts/prune_site.sh ccin2p3), rerun each best at seeds 43 and 44
       (job_rerun_trial.sh), job_eval_delta.sh on the bests'
-    4: 'Write analysis/loop_transfer_uudd/transfer_read.py (the design''s read: median |ln(|V|_pred/|V|_true)|, median |delta
-      V/B|, wrong-sign fraction, MSE beside, Delta histograms, sqrt(s)/cos theta distributions with ratio panels, per-quartile
-      errors, L(D) per arm with 3-seed median and range, saving D_scratch(L)/D_arm(L)), committed before the read'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -70184,11 +70181,6 @@ entries:
       if:
       - 'a best at its lr window edge (10% in log): re-search beyond it before reading'
       - 'bests inside: seed reruns go'
-    4:
-      feeds: the read of every comparison of the design
-      if:
-      - 'tested on the smoke runs'' preds: used for the read'
-      - 'fails on them: fixed before the read'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
