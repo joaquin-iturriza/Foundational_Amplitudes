@@ -146,7 +146,10 @@ def relabel(path, head=None, apply=False, manifest=None):
     al_path = path[:-len(".npy")] + ".alphas.npy"
     side = alphas_sidecar(al_path)
     k = min(len(side), n)
-    assert np.allclose(side[:k], al[:k], rtol=1e-12, atol=0), f"{al_path}: differs from the alpha_s rule"
+    stale = int((~np.isclose(side[:k], al[:k], rtol=1e-12, atol=0)).sum())
+    # a full-length sidecar must follow the rule; a short one is a leftover of an earlier, shorter pool (the 278 catalog_v4
+    # train sidecars of 10000 rows, dated before their 100000-row pool, match no row of it) and is rewritten whole below
+    assert not stale or len(side) < len(rows), f"{al_path}: differs from the alpha_s rule"
     old = np.asarray(rows[:n, -1], np.float64)
     sa = datagen.ensure_backend(p)
     _, _, drv, eff = mg.detect_compiled_backend(sa)
@@ -157,7 +160,7 @@ def relabel(path, head=None, apply=False, manifest=None):
     d = np.abs(new / old - 1)
     r = {"pool": path, "process": p, "rows": int(n), "of": int(len(rows)), "max": float(d.max()), "median": float(np.median(d)),
          "changed": int((d > TOL).sum()), "sec_per_event": (time.time() - t0) / max(n, 1), "reproduced": bool(d.max() <= TOL),
-         "alphas_sidecar_rows": int(len(side))}
+         "alphas_sidecar_rows": int(len(side)), "alphas_sidecar_stale_rows": stale}
     short = len(side) != len(rows)   # a sidecar of fewer rows than its pool is rewritten whole from the same rule
     if head is not None or not apply or (r["reproduced"] and not short):
         return r

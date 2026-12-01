@@ -67,6 +67,7 @@ def test_apply_rewrites_short_alphas(monkeypatch, tmp_path):
     rewritten whole (old kept), a reproduced pool with a full sidecar is left untouched"""
     import json
     import numpy as np
+    import pytest
     rng = np.random.default_rng(0)
     n, nf = 50, 4
     m = rng.normal(size=(n, nf, 4)); m[:, :2, 0] = 100 + np.abs(m[:, :2, 0])
@@ -99,6 +100,14 @@ def test_apply_rewrites_short_alphas(monkeypatch, tmp_path):
     r = rp.relabel(a, apply=True, manifest=man)
     assert r["reproduced"] and r["alphas_rewritten"] == n and not os.path.exists(a[:-4] + ".pre_relabel.npy")
     assert np.array_equal(np.load(a[:-4] + ".alphas.npy"), al) and len(np.load(a[:-4] + ".alphas.pre_relabel.npy")) == 10
+    s = pool("s.npy", short=True)                      # short sidecar of another pool: every row off, rewritten
+    np.save(s[:-4] + ".alphas.npy", al[:10] * 1.3)
+    r = rp.relabel(s, apply=True, manifest=man)
+    assert r["alphas_sidecar_stale_rows"] == 10 and r["alphas_rewritten"] == n and np.array_equal(np.load(s[:-4] + ".alphas.npy"), al)
+    f = pool("f.npy", short=False)                     # a full-length sidecar off the rule still refuses
+    np.save(f[:-4] + ".alphas.npy", al * 1.3)
+    with pytest.raises(AssertionError):
+        rp.relabel(f, apply=True, manifest=man)
     b = pool("b.npy", short=False)                     # reproduced, full sidecar: untouched
     assert "time" not in rp.relabel(b, apply=True, manifest=man) and not os.path.exists(b[:-4] + ".alphas.pre_relabel.npy")
     scale["v"] = 1.5
@@ -106,7 +115,7 @@ def test_apply_rewrites_short_alphas(monkeypatch, tmp_path):
     r = rp.relabel(c, apply=True, manifest=man)
     assert not r["reproduced"] and "alphas_rewritten" not in r
     assert np.allclose(np.load(c)[:, -1], amp * 1.5) and np.allclose(np.load(c[:-4] + ".pre_relabel.npy")[:, -1], amp)
-    assert len(open(man).readlines()) == 2
+    assert len(open(man).readlines()) == 3
 
 
 if __name__ == "__main__":
