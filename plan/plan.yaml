@@ -70699,6 +70699,52 @@ entries:
       0.034-0.099 (dan_on_v4_seed_spread.json) (2, 3); outcome thresholds from each cell''s measured 3-seed spread (4); HETEROSC
       (9); R eq. 3 via the A2 keys (D693) (10); a 4-trial lr-only search per D696''s words (12); reads on each probe''s own
       pools (16); changed keys listed against the base (18); ordering names its outputs (19).'
+  - at: '2026-12-01T16:36:23+00:00'
+    question: 'Step 5: where does the catalog_v4 step cost that does not shrink with the batch go? The batch scan (cbs_b*,
+      V100, same validation cadence of 85 steps at every batch) took 655/710/1000/1880 s for its first 1000 steps at batch
+      2048/4096/16384/32768, so ~0.6 s/step does not scale with batch; the timing model''s per-step floor is 0.12 s. Is it
+      the training step itself (diagram encoder over every process each step, Muon orthogonalisation, per-process loss, data
+      gather) or the validations inside those 1000-step times (12 per 1000 steps, each over every process''s validation pool),
+      and what is the pure training step rate at batch 4096 of each production cell of step 4 (catalog_v4 and Daniel''s, quantum
+      numbers and pIDs), which step 4''s cost must use?'
+    prior: 'docs/results.tex par. on Daniel''s catalogue (job_step_profile.sh, D79): at batch 16384 hp58 (Daniel''s catalogue,
+      memmap) 0.474 s/step pure training (LLOCA_PROFILE_STEP), rung 9 0.360; diagram encoder 0.062 s with 1352 processes;
+      data wait 2-5 ms; het loss free. That is half the cbs_b16384 V100 rate on catalog_v4 (~1.0 s per step including validations),
+      which points at validation inside the cbs rate; this job measures both on catalog_v4 at 4096 and 16384. analysis/critical_batch/scan_state.py:
+      the cbs sec_per_step is the time between validation lines over 85 steps, so it includes each validation. No profile
+      at batch 4096 or on catalog_v4 exists (searched results.tex ''job_step_profile'', ''PROFILE'', ''s/step''; plan show
+      catalog_case).'
+    measure: 'One job, one GPU, scripts/job_step_profile.sh catalog_case @1a749ade1: 8 runs of 300 steps, each printing the
+      LLOCA_PROFILE_STEP split (data wait vs step compute, ms/iter, steps >=5) and the avg s/iter; v4_b4096 and v4_b16384
+      also log torch.profiler op tables (LLOCA_TORCH_PROFILE=200,10: CPU and CUDA time by op and by the labels step_forward_loss,
+      step_backward, step_optimizer, diagram_encoder; those 10 steps left out of the split). Runs: v4_b4096 (step 4''s catalog_v4
+      quantum-number cell: base runs/catalog_v4_short/v4_het_default25 with the design''s changed keys: A2 target keys, internal_mass_pdgs
+      + W, wd 0.01, eta_min 1e-8, warmup 0.10, EMA off, reg 1e-8, lr 3.9e-3, batch 4096); v4_b16384 (batch only); v4_b4096_pid
+      (use_PIDs true); v4_b4096_nodiag (use_diagrams false); v4_b4096_adamw (optimizer AdamW instead of MuonAdamW); dc_b4096
+      (Daniel''s recipe, same cell); dc_mm_b4096 and dc_mm_b16384 (dancat_het_pre trial_0058 as it ran, memmap on the existing
+      CC cache at train cap 55296, batch 4096 / its own 16384). The one validation at step 300 is timed from the log (Finished
+      iteration 266 -> 300 lines less 33 steps at the measured rate) to price the validations in the cbs rates. Derived: per-step
+      cost at 4096 vs 16384, the share removed by each one-change run, the validation time per call.'
+    check: 'The quantity moves with the tested changes on existing data: the cbs 1000-step times move 655 -> 1880 s with the
+      batch (2048 -> 32768); the hp58 profile moved 0.474 -> 0.412 s/step with the diagram encoder off and 0.474 -> 0.394
+      with 19 processes; data wait 2-5 ms. The pure step rate (avg s/iter, validation excluded) is read by base_experiment''s
+      own counter, the one the earlier profile used.'
+    fixed: Same job, same GPU for all 8 runs (not pinned to a model; the job reports nvidia-smi's name); 300 steps each; validate_frac
+      1.0 (one validation, at the end); no evaluation, no sigma stage; seed 42; in-memory runs on the first 10000 train events
+      per pool (whole pools change the host memory the job needs, not the per-step gather of a batch from an in-memory tensor;
+      the cbs trials also ran on 10000 per pool); every other key as step 4's cell.
+    control: v4_b4096 is the control of each one-change run (v4_b16384, _pid, _nodiag, _adamw, dc_b4096); dc_mm_b16384 reproduces
+      the published hp58 0.474 s/step (results.tex), the anchor that the job's timing agrees with the earlier one.
+    seeds: '42 (a timing measure, one run per variant; run-to-run spread of the earlier profile: rung 9 variants 0.360-0.374).'
+    outcome: 'Read as: the batch-independent cost is validation when v4_b4096''s pure step is well below 0.66 s (<= 0.33 s,
+      half the cbs rate) and the one validation takes ~(0.66 - step) x 85 s; it is in the step when v4_b4096''s pure step
+      stays >= 0.5 s, and then the component whose one-change run removes most of it (diagram encoder, Muon, process count
+      via dc vs v4) is fixed in the code or config every later run picks up. Either way step 4 is re-priced from v4_b4096
+      / dc_b4096''s pure step rates and its validation cadence (validate_frac 0.02) times the measured validation time. The
+      pID cell is priced from v4_b4096_pid.'
+    sources: '0.66 s/step <- measured: cbs_b4096 V100 trials (analysis/critical_batch/data/cbs_state.json, median 0.72 incl.
+      validation); half (0.33) <- Joaquin''s rule in CLAUDE.md "A margin above 2× ... is a finding to fix before it reaches
+      me"; 0.5 s <- measured: hp58 0.474 s/step at 16384 (results.tex), the level the step alone reaches on a catalogue'
   step_why:
     4:
       feeds: 'the D629 answer: is catalog_v4 clearly better on the foundation-model extrapolations'
