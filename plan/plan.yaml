@@ -73676,6 +73676,7 @@ entries:
       - 'lr not settled: wait on step 3'
   step_waits:
     '4': the Jean Zay scan read (detach jz_scan_read, owner a15be3d92b2a125a8) folded into collect and the figures
+    '5': the repo reviewer ae8050d8c1452a5e0 re-check of b93bea319 and branch hpdefaults 77d315161
   handoff:
     state: 'Joaquin decided (2026-12-01, recorded by the coordinator): D685 cosine, warm-up 0.10, EMA off and not searched,
       Muon, L2 1e-8; Muon from scratch and fine-tuned keep lr searched with the window centred on the AdamW law x Muon''s
