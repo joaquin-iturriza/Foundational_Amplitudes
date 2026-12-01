@@ -20,9 +20,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data", "frontier_curves.json")
 SWEEPS = ["cov_v4_long_hpo8_cc_17056", "cov_v4_long_hpo8_cc_68224", "cbs_b2048", "cbs_b4096", "cbs_b8192",
           "cbs_b16384", "cbs_b32768"]
-# V100 s/step, the batch scan's (validation every 85 steps included; par:cbs_scan, scan_state.py @8fb4916cb);
-# replaced by the step-5 profile's pure rates when it is read
-STEP_S = {2048: 0.663, 4096: 0.72, 8192: 0.82, 16384: 1.02, 32768: 1.89}
+# V100 s/step of the training step alone (validation excluded): 4096 and 16384 measured by the step profile
+# (FA-ccin2p3-3f940f83, LLOCA_PROFILE_STEP total, step 4's catalog_v4 cell: 0.618 / 0.922 s); the other batches are
+# the scan's rates (validation every 85 steps included, par:cbs_scan) less the validation share those two measured
+# (scan - profile = 0.102 s at 4096, 0.098 s at 16384; 0.10 s taken), an estimate
+STEP_S = {2048: 0.663 - 0.10, 4096: 0.618, 8192: 0.82 - 0.10, 16384: 0.922, 32768: 1.89 - 0.10}
 BCRIT = [(-1.66, 2500.0), (-2.08, 4420.0), (-2.30, 6690.0)]   # par:cbs_scan claims t166/t208/t230.B_crit
 N_TRAIN = 109_959_600                                          # catalog_v4 training events (preproc_settle smokes)
 
@@ -94,8 +96,8 @@ def plot():
     # the two horizons' ends (each the best of its own 8-trial search, cosine to its horizon); mid-run points of a
     # cosine run sit far above a run that ends there and are not used; the batch scan's 16384 search is another base
     # (v4_het_control_wsd, WSD) stopped at -2.30, also not used. Two points fix L = a - b ln S only: L_inf of
-    # A S^-a + L_inf is not determined by them (shortcut: no saturation assumed past 68224 steps, optimistic for
-    # long runs; a third horizon would fix it). The batch ranking at fixed GPU-h does not depend on this L(S).
+    # A S^-a + L_inf (CLAUDE.md's form) is not determined by them, so the curves are this two-point law, a labelled
+    # diagnostic (no saturation assumed past 68224 steps, optimistic for long runs; a third horizon would fix L_inf). The batch ranking at fixed GPU-h does not depend on this L(S).
     pts = []
     for s in ("cov_v4_long_hpo8_cc_17056", "cov_v4_long_hpo8_cc_68224"):
         S, L, r = best_end(d[s])
