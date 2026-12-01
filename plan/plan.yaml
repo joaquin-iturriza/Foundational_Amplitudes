@@ -70647,6 +70647,15 @@ entries:
       (the CC memmap cache of his catalogue has no derived inputs for trial_0058''s config), so his step on step 4''s setup
       is not measured; 0.474 s (hp58, its own config) stands as the estimate. Frontier redrawn at these rates (batch_frontier.py
       @4e63ce85f): 16384 and 8192 level at the top at every budget (-4.293 / -4.291 at 25 h), 4096 -4.232; batch 16384 stands.'
+  - at: '2026-12-01T19:41:05+00:00'
+    text: '2026-12-01 step 7 read (FA-ccin2p3-583ef2e9, Tesla V100-PCIE-32GB, job_step_profile.sh catalog_case_nodiag_v4 @22f2b87138,
+      300 steps, step 4''s catalog_v4 cell with model.use_diagrams=false): PROFILE total ms/iter (compute + data wait) 91.9
+      / 146.3 / 253.0 / 469.5 / 901.8 at batch 2048 / 4096 / 8192 / 16384 / 32768 (data wait 1.9-4.5 ms); avg s/iter incl.
+      its one validation 0.097 / 0.152 / 0.259 / 0.475 / 0.907. Without the encoder the step is nearly proportional to the
+      batch (16384 over 4096 = 3.21x), against 616/919 ms with it. Anchor: 146.3 ms at 4096 vs step 5''s 134.5 ms (+8.8%,
+      above the 4% spread; this job ran on a V100-PCIE), so per the design the rates are scaled by 134.5/146.3 = 0.919 for
+      the frontier, stated. The job ended COMPLETED but was classed broke (E11543) for want of an end marker: job_step_profile.sh
+      now prints RUN_SUMMARY (bfeabcd50).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
