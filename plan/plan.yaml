@@ -70433,7 +70433,7 @@ entries:
     agent: aa4d837bc7193b557
     state: working
     since: '2026-12-01T18:09:05+00:00'
-    state_at: '2026-12-01T18:15:00.437000+00:00'
+    state_at: '2026-12-01T18:35:25.891000+00:00'
     context: 222296
     context_at: '2026-12-01T18:35:03+00:00'
   findings:
