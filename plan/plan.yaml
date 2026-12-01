@@ -69925,7 +69925,7 @@ entries:
       relmeasure, cbs_scan, 16384, sign_head, HETEROSC.'
   step_waits:
     '5': FA-ccin2p3-1487d4b6 FA-ccin2p3-6788aea7 FA-ccin2p3-ff856d16
-    '1': detach s3b_submit (S3b fine-tune trial smoke + eval_delta, submitted when the gate window has room); CC CPU job ccj_01bceab61ee7
+    '1': FA-ccin2p3-96eac081 (S3b eval_delta, chained after the fine-tune trial smoke FA-ccin2p3-c28bf040); CC CPU job ccj_01bceab61ee7
       (truth check of S2/S3 preds)
     '2': FA-ccin2p3-dafc8021 FA-ccin2p3-7e818634 FA-ccin2p3-d4e5fff9 FA-ccin2p3-9f31bedc FA-ccin2p3-472dd009
     '3': detach ltumk_scr_drive2 (drive.py restarted after the gate fix b42abeb3e)
