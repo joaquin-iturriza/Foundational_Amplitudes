@@ -68020,9 +68020,8 @@ entries:
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
-    '18': 'the detach chain zngarch_prod5 (tools/detach.py label zngarch_prod5: both 8-trial searches preproc_zngarch_{lloca,slim}_z4g,
-      then zngarch_launch.py lloca, slim; its DONE event at the chain''s end, ~2026-12-03 07:00; wave 1 of six trials on CC
-      listed in the 03:05 hand-off)'
+    '18': FA-ccin2p3-dee441ea FA-ccin2p3-721c4e25 FA-ccin2p3-3964ff16 FA-ccin2p3-63ca120d FA-ccin2p3-0465f474, then each model's
+      production runs (detach zngarch_prod6)
     '19': the slim search preproc_zngarch_slim_z4g's best trial (sweeps_local/preproc_zngarch_slim_z4g, inside detach chain
       zngarch_prod5; waves 3,3,2 on CC, ends ~2026-12-02 evening)
   handoff:
