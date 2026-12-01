@@ -56168,7 +56168,7 @@ entries:
   step_waits:
     '7': lxplus EOS free >= 35 GiB (10 GB free on 2026-12-01; a cache cleanup is running)
     '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
-    '9': the design reviewer
+    '9': FA-ccin2p3-bc144042
     '10': amplitude_dsi-lxplus-b4e4b5ae
   targets:
   - batch: disk_inventory
