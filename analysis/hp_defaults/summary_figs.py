@@ -171,7 +171,9 @@ def other_hps(rows):
         axs[0].scatter([], [], marker=STYLE[su][1], color=STYLE[su][0], label=NAME[su])
     axs[0].scatter([], [], marker="o", facecolors="none", edgecolors=ps.C.grey, label="best at window edge")
     axs[0].errorbar([], [], xerr=[], fmt="o", color="k", mfc=ps.C.grey, label="median and quartiles")
-    place_legend(fig, axs)
+    ps.layout(fig); ps.apply_headroom(fig)
+    h, lab = axs[0].get_legend_handles_labels()
+    ps.legend(axs[5], "lower right", handles=h, labels=lab, fontsize=ps.LEGEND_MIN_PT)   # the fine-tune lr scale panel has no pretraining or from-scratch data
     ps.save(fig, os.path.join(FIGS, "other_hps"))
     return table
 
