@@ -70072,6 +70072,50 @@ entries:
       GiB free on CC /sps/lpnhe. Check 2: existing_cross.json, seen by ours only 0.54 vs 0.13 (28 of 34 lower), Daniel''s
       only 0.0047 vs 2.28. Searched trial_1860, dan_c_best, dan_on_v4, Daniel-pretrained, dancat_het, heldout_zero_shot, llmcmp
       in results.tex/plan.yaml, D629/D633/D640/D646: no prior read of a Daniel model on catalog_v4 axes.'
+  - at: '2026-12-01T15:27:42+00:00'
+    question: 'Step 2 redesigned on D692/D693 (no HPO): for the extrapolations a foundation model is for, does pretraining
+      on catalog_v4 beat pretraining on Daniel''s published catalogue (D646: recipes/catalog_daniel_train.yaml whole, massive
+      b; every external-b process out of every read), each with quantum-number and with pID inputs (4 cells), at the settled
+      defaults, 3 seeds per cell, zero shot and after fine-tuning (D629, D613)?'
+    prior: 'Step 3 (FA-ccin2p3-561a1ca4, dan_on_v4.py @74fb2ab8b): Daniel''s trial_1860 vs our trial 1262 zero shot, ours
+      lower on the 10 tree axes by 2-58x, one loop level; unmatched steps, batch, HPs, target; seen-by-both calibration 6-60x
+      (pool convention). existing_cross.py @9beadd3ce on Daniel''s 139 held-out (seen by ours only 0.54 vs 0.13). The previous
+      step-2 design (8-trial DyHPO per cell, ~326 GPU-h) FIXed 2026-11-28 for open target/batch; D692 drops the HPO, D693
+      sets the target.'
+    measure: 'Per run at its sigma stage (D276): tools/zero_shot_parent.py --signed-magnitude on our b-free held-out axes
+      (H1,H2,H2p5,H3,H5,H6,H7E,H7c,PP4,EE4,HD4,HD5, as step 3) and Daniel''s b-free held-out (81 of 139: 49 interpolation,
+      32 extrapolation): median |log(|M|^2_pred/|M|^2_true)| per process, per-axis median over processes, the seen-by-both
+      split (dan_on_v4.py --seen) beside; delta plots and true-vs-predicted distributions per axis (D613); fine-tunes at D_train
+      1e2/1e3/1e4 on four held-out targets x 3 seeds per cell, same measure. Fine-tune lr from sweep/lr_law.py setting fine-tune
+      at its steps and D_train, layer decay 0.9 (D687).'
+    check: 'Step 3''s read: the measure moves with the pretraining set by 2-58x per axis (dan_on_v4.json), above the measured
+      seed spread 0.034-0.099 (dan_on_v4_seed_spread.json). After fine-tuning: no data yet that the measure moves with the
+      parent at D_train 1e2-1e4 (FIX 2026-11-28 (c)); ft_edge readout.json is the nearest (fine-tune vs scratch), not parent
+      vs parent.'
+    fixed: 'Model muP LLoCa width 8; MuonAdamW; cosine schedule, warm-up 0.10, EMA off, L2 1e-8 (D685); layer decay 0.9 for
+      fine-tunes (D687); target R as in eq. 3 (fixed power, D689/D693; its config keys read from preproc_settle''s adopted
+      config when the configs are made); loss HETEROSC with sigma fit; batch 16384 for both catalogues (fa-canonical-setup
+      training.batchsize row, D649: catalog pretraining fixed, no further batch measurement); steps 17056 for both (the design''s
+      horizon); lr = sweep/lr_law.py pretraining law at 17056 steps (2.36e-3) times the Muon factor Joaquin picks (1: 2.36e-3;
+      ~3: 7.1e-3); muon_weight_decay 0.0473 and cosanneal_eta_min 1.38e-8 = the best trial of both catalog_v4 cosine Muon
+      pretraining searches (cov_v4_long_hpo8_cc_17056 and _68224, analysis/hp_defaults/data/inventory.json; Daniel''s own
+      search best 0.028 / 4.1e-9; the floor did not move the loss in 10 of 11 pretraining searches, sensitivity.json); every
+      other key the config/ default; the same values in all 4 cells. Step 4 (ours rerun at Daniel''s 60840 x 24576) is not
+      needed for this test: both catalogues train at identical steps, batch and HPs here; it only matched step 3''s earlier-state
+      read.'
+    control: Within each embedding, the Daniel's-catalogue cell is the control of the catalog_v4 cell; pID vs quantum numbers
+      crossed inside each catalogue.
+    seeds: '3 per cell (42, 43, 44); fine-tunes paired with the parent''s seed, one per (cell, target, D_train, seed): 144.'
+    outcome: 'YES: per extrapolation axis, catalog_v4''s cell median below Daniel''s by more than the larger cell''s seed
+      spread (max/min over 3 seeds), zero shot and after fine-tuning; NO: no axis clears it, or catalog_v4 worse on the seen-by-both
+      split; MIXED reported per axis, Joaquin''s call. Cost (priced, not yet submitted): catalog_v4 pretraining ~4.9 GPU-h
+      each (17.6 h per 68224-step trial of cov_v4_long_hpo8_cc_68224 /4, + sigma stage), Daniel''s ~3.2 (llmcmp_c trials 14.1-15.1
+      h at 60840 x 24576, scaled to 17056 x 16384, + sigma stage): 12 runs ~49 GPU-h; reads 12 x ~1.2 h (step 3 eval FA-ccin2p3-561a1ca4
+      1.08 h on 1377 probes, + Daniel''s 81) ~14; 144 fine-tunes x ~0.1 h ~14; D395 smoke 0.3: ~77 GPU-h, under 100 and named
+      by D629/D692.'
+    sources: 'D629, D646, D613, D633, D685, D686 (lr law, sweep/lr_law.py), D687, D692, D693, D649; Muon factor measured:
+      cov_v4_long_hpo8 best over law 3.3 at 17056, 2.8 at 68224 (both at the window top edge), Daniel''s trial_1860 1.6e-3
+      over law 1.36e-3 at 60840 = 1.2; thresholds: the measured seed spread of each cell'
   step_why:
     2:
       feeds: 'the D629 answer: is catalog_v4 clearly better on the foundation-model extrapolations'
