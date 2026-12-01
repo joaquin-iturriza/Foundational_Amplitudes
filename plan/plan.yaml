@@ -70788,6 +70788,16 @@ entries:
       --canonical now writes model: lgatr_slim (config/model/lgatr_slim.yaml: 8 blocks, 2 heads, layout 2.0); the slim configs
       differ from their LLoCa twins only in the model block (diffed all 34). New launch path: D395 smoke of a slim pretraining
       (TL3, 50 steps, also timed) and a slim fine-tune trial from it, then re-price at the slim rate against ~141 GPU-h.'
+  - at: '2026-12-01T21:41:43+00:00'
+    text: '2026-12-01 ~21:40 UTC: reviewed diffs applied and committed (d4ea78b44: slim switch in gen_transfer_pilot/transfer_read,
+      head-map fix for per-dataset parents with tests/test_head_map_own_stats.py; 7 tests pass), CC synced. Design amended
+      for D721 (L-GATr slim), FIXed once (cell factor from cells'' own setup; CC disk 16 GB free not 42; head-count text),
+      revised and PASSED. Slim smoke out on CC @414dfba00f: S1 pretraining TL3 50 steps FA-ccin2p3-aaf25c5d; S2 scratch R
+      d4 b70355a4, V/B d4 11955dfc, eval_delta 92d5e572 (afterok S2); S3 fine-tune from S1 8fb03e23 (afterok S1), eval_delta
+      4fdbf66e (afterok S3); cell-rate pair at d8, 300 steps: slim batch 5000 315c400a, 78 13e3a620; LLoCa batch 5000 114f3837,
+      78 a05baf94. CPU du of LLoCa run dirs ccj_b38667fd72bb (read with the same site run --job command). Next on their end:
+      f_pre, f_cell, dir sizes -> STEP_FACTOR/CELL_STEP_FACTOR in gen_transfer_pilot, regenerate 35 configs, price vs ~141
+      GPU-h minus ~8 spent, disk peak vs free-5 GB, then pretrainings and scratch searches; delete smoke debris.'
   handoff:
     state: 'Switched to L-GATr slim (D721). LLoCa runs cancelled: 5 pretrainings (dafc8021, 7e818634, d4e5fff9, 9f31bedc,
       472dd009) and 54 scratch trials; 39 finished LLoCa scratch trials kept as a labelled side result (sweeps_local/ltumk_scr*,
