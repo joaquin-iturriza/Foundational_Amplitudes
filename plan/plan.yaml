@@ -73515,6 +73515,16 @@ entries:
       in objective=val_loss sweeps: 1275 trials, 15 searches whose every trial failed; marked penalty since 2b6089731/854fc5c12
       (bests mostly unchanged, the outlier count moved 120->116). Pairs on the median |ln ratio| (score_zs_hp_defaults_pairs.json,
       c1abcbc0a): 68224-step Muon 0.080/0.096 vs AdamW 0.251/0.264 (PP4/EE4); WSD 0.249/0.281 vs cosine 0.267/0.314.'
+  - at: '2026-12-01T10:50:17+00:00'
+    text: '2026-12-01: the 3.65e-3 pretraining lr is the best of the 8-trial catalog_v4 Muon search at 68224 steps, batch
+      16384, at the top edge of its window (a lower bound, not a law). The loader clamps the batch to n_train/2 (experiment.py
+      _init_dataloader), so 39 of 40 Muon from-scratch and 31 of 33 Muon fine-tune interior searches ran at batch D_train/2,
+      not 16384. Best lr does not move with effective batch at matched steps and D_train (AdamW within-cell slope -0.004 [-0.09,0.09],
+      18 cells; Muon 0.13 [-0.05,0.78], 5 cells); adding batch leaves the steps terms unchanged. Lr rules at batch 16384 (lr_rules.json):
+      pretraining AdamW lr=0.163 t^-0.435 (x1.49), Muon only 1 interior search; Muon scratch inverted U peaking 1.2e-2 near
+      2.9e3 steps; Muon fine-tune lr x scale 1.48e-3 t^0.14 (x2.1), flat; Muon data only 533-8500 steps. 77 one-trial runs
+      had been counted as lr searches (lr_figs.load), now excluded: 160 outliers, 4575 searches. scan_jeanzay.raw removed
+      (the .txt plus the job header line).'
   step_why:
     3:
       feeds: 'D658/D685: the lr defaults still open after D685'
