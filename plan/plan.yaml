@@ -55751,6 +55751,11 @@ entries:
       1e3, 2e3, 2e4, 2e6 in one dir). Model files are a small share of the 413 GB: unmatched scans hold 37 GB of models (PARAMETERS
       17.6, aspect_ratio 15.8 kept by Joaquin''s ''Aspect ratio stays in full'', the rest <1.1 each). Stage 2 delete amplitude_dsi-lxplus-2ccd39c5
       submitted.'
+  - at: '2026-12-01T02:16:48+00:00'
+    text: '2026-12-01 amplitude_DSI first pass deleted (amplitude_dsi-lxplus-2ccd39c5, sweep_prune.py @26780f0): SWEEP_PRUNE_DONE
+      152 model files 0.78 GB of losing HP-search trials, manifest lxplus /eos/user/j/joiturri/tmp/zz_sweep_prune/deleted.tsv.
+      EOS quota after (project line): 927.17 GB logical of 1.00 TB, 92.72%. Second pass (per-setting points for the 86 mixed
+      sweeps, @1eb3916, design PASS) listing amplitude_dsi-lxplus-45ebd11a into zz_sweep_prune2.'
   step_waits:
     '7': lxplus EOS free >= 35 GiB (10 GB free on 2026-12-01; a cache cleanup is running)
     '9': steps 8's worker (a276f2db9a966a540) finishing the copy, census and scratch deletions; then a cc_disk owner designs
