@@ -68208,9 +68208,6 @@ entries:
       preproc_settle; one pretraining seed or a seed twin of T; the GPU-h confirm) and a per-site layout that fits: Jean Zay
       (--allow-jeanzay, fswork, inode count per run dir, target and parent pools site-copied), each search''s non-best models
       pruned as it ends, searches in flight per site capped by its free disk, the peak per site stated; then the design reviewer'
-    5: 'Third attempt of the CPU generation design at a764c994b: same pools and jobs; the pretraining recipes and which tree
-      u u~ > t t~ T reads are the GPU design''s (held on Joaquin''s answers), not run by this job; T+L3 kept as MK''s extension
-      A; then the design reviewer'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -69410,11 +69407,6 @@ entries:
       if:
       - 'PASS: CPU job and smoke, then the batch at site pick''s width'
       - 'Joaquin waits for preproc_settle: the design is re-based on its adopted target once it closes'
-    5:
-      feeds: 'MK 2026-12-01 / D657: the QCD-only targets'' and the third target''s pools and Borns'
-      if:
-      - 'PASS: probe job, then the full job'
-      - 'FIX: dead end, next attempt'
   ask: 'GPU budget: 158 GPU-h above 30 with no decision covering it. Joaquin, MK''s loop setup is ready to run. Base, as he
     set it, 84 GPU-h: 3 pretrainings T, T+L1, T+L2 (1 run each, 8.5 GPU-h) and, on the one-loop u u~ -> d d~ and u u~ -> Z
     Z, 4 arms (scratch ln|V|, scratch V/B x B, fine-tune from T, fine-tune from T+L) at 5 data sizes, each an 8-trial search
