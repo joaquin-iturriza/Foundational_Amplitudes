@@ -73086,9 +73086,9 @@ entries:
     - 5
   owner:
     agent: a70280f05ec2cf6ee
-    state: working
+    state: stopped
     since: '2026-12-01T10:28:17+00:00'
-    state_at: '2026-12-01T11:55:34.474000+00:00'
+    state_at: '2026-12-01T12:03:43.142000+00:00'
     context: 280638
     context_at: '2026-12-01T12:14:03+00:00'
   designs:
