@@ -30,18 +30,20 @@ fixed_params:
   training.get_ID: 'false'
   training.regularization: L2
   training.save_intermediate: 'false'
-  # Joaquin's defaults of 2026-12-01 (D685, D687), fixed and not searched; set here as well as in config/default.yaml
-  # because a sweep with base_config (a fine-tune) otherwise inherits its parent run's values
+  # Joaquin's defaults of 2026-12-01 (D685, D687), fixed and not searched; set here (scheduler, warm-up and L2 also in
+  # config/default.yaml) because a sweep with base_config otherwise inherits its parent run's values
   training.scheduler: CosineAnnealingLR
   training.cosanneal_warmup_frac: 0.10
   training.regularization_lambda: 1e-8
   ema: 'false'
   fine_tune.layer_decay: 0.9         # inert without fine_tune.pretrained_path
+  training.optimizer: MuonAdamW      # D685 (config/default.yaml keeps AdamW for older sweep configs)
 
 # lr window from sweep/lr_law.py (D686, D687): see sweep/sweep_config_jeanzay_template.yaml
 lr_law:
   setting: scratch      # pretraining | scratch | fine-tune
   d_train: null         # training events per process (required for scratch and fine-tune)
+  n_processes: null     # processes the run trains on (required for scratch: its law has B_eff = min(B, n x D / 2))
 search_space:
 - name: training.lr
   type: float_log       # low/high from lr_law

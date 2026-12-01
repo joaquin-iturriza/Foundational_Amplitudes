@@ -4,7 +4,7 @@ factor for a MuonAdamW sweep; the window is [c/3, 3c] (HPO rule 2).
 
 A sweep config opts in with a block
     lr_law: {setting: pretraining | scratch | fine-tune, d_train: <training events per process>,
-             n_processes: <optional, 1>, optimizer: <optional>}
+             n_processes: <required for scratch>, optimizer: <optional>}
 and its search_space entry for training.lr (or, in a fine-tune, fine_tune.lr_scale) gets its low/high from it.
 The fine-tune law is for the effective lr, training.lr x fine_tune.lr_scale: whichever of the two is searched takes the
 window divided by the other, which must be in fixed_params.
@@ -26,7 +26,7 @@ LAWS = {   # log10 lr coefficients (lr_rules.json at b93bea319), steps range of 
 MUON_STEPS = (533, 8500)   # steps of the Muon searches the factors rest on
 
 
-def lr_centre(setting, t_steps, d_train=None, optimizer="MuonAdamW", batchsize=16384, n_processes=1):
+def lr_centre(setting, t_steps, d_train=None, optimizer="MuonAdamW", batchsize=16384, n_processes=None):
     """Centre of the lr window (fine-tune: of training.lr x fine_tune.lr_scale)."""
     if setting not in LAWS:
         raise ValueError(f"lr_law: setting {setting!r} is not one of {sorted(LAWS)}")
@@ -39,6 +39,8 @@ def lr_centre(setting, t_steps, d_train=None, optimizer="MuonAdamW", batchsize=1
         raise ValueError(f"lr_law: the {setting} law needs d_train (training events per process)")
     lt = math.log10(t_steps)
     lD = math.log10(d_train) if d_train else 0.0
+    if k["B"] and not n_processes:
+        raise ValueError(f"lr_law: the {setting} law has a B_eff term: set n_processes (processes the run trains on)")
     lB = math.log10(min(batchsize, n_processes * d_train / 2)) if k["B"] else 0.0
     c = 10 ** (k["const"] + k["t"] * lt + k["t2"] * (lt - 3.5) ** 2 + k["D"] * lD + k["B"] * lB)
     if optimizer == "MuonAdamW":
@@ -58,9 +60,15 @@ def apply_lr_law(cfg):
     (t,) = cfg["fidelity_schedule"]["t_steps"]
     fixed = cfg.get("fixed_params") or {}
     opt = law.get("optimizer") or fixed.get("training.optimizer") or "MuonAdamW"
-    c = lr_centre(law["setting"], t, law.get("d_train"), opt, int(fixed.get("training.batchsize", 16384)),
-                  int(law.get("n_processes", 1)))
     space = {e["name"]: e for e in cfg["search_space"]}
+    if LAWS.get(law["setting"], {}).get("B"):
+        # the batch enters the law: it must be the one the trials run at
+        if "training.batchsize" in space:
+            raise ValueError("lr_law: the batch is searched, but this law depends on B_eff: set the lr window by hand")
+        if "training.batchsize" not in fixed and cfg.get("base_config"):
+            raise ValueError("lr_law: set training.batchsize in fixed_params (the base_config run's may differ)")
+    c = lr_centre(law["setting"], t, law.get("d_train"), opt, int(fixed.get("training.batchsize", 16384)),
+                  law.get("n_processes"))
     if "training.lr" in space:
         name, other = "training.lr", "fine_tune.lr_scale"
     elif "fine_tune.lr_scale" in space:
