@@ -69925,6 +69925,7 @@ entries:
       relmeasure, cbs_scan, 16384, sign_head, HETEROSC.'
   step_waits:
     '5': FA-ccin2p3-1487d4b6 FA-ccin2p3-6788aea7 FA-ccin2p3-ff856d16
+    '1': FA-ccin2p3-6db0308a FA-ccin2p3-e13dfd0f
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
