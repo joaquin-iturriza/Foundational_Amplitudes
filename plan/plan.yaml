@@ -75353,6 +75353,18 @@ entries:
       v4_bbx_tapvtwm v4_bbx_tapvtwmz v4_bbx_uuxwpwm v4_bbx_vevexwpwm v4_bbx_wpwm v4_bbx_wpwmz v4_bbx_wpwmzz v4_bg_abwpwm v4_bg_bgwpwm
       v4_bg_bhwpwm v4_bg_bwpwm v4_bg_bwpwmz v4_db_abuwm v4_db_bguwm v4_db_bhuwm v4_db_buwm v4_db_buwmz v4_dbx_abxuwm v4_dbx_bxguwm
       v4_dbx_bxuwmz v4_dg_bbxuwm v4_epem_bbxwpwm v4_ub_abdwp v4_ub_bdwpz v4_ubx_bxdwpz v4_udx_bbxhwp v4_udx_bbxwp v4_uux_bbxwpwm'
+  - at: '2026-12-01T20:34:48+00:00'
+    text: '2026-12-01: step 7 started. Diff read: between the _smix pools'' generator (10-26 01:22-02:02, sidecar commits
+      a7dca1956 / 929e1a978 / e2e3d3d65 / 348a9845f / ebdf0e444 / 8bef50d7c, generator files identical from 929e1a978 on,
+      a7dca1956 differs only in datagen''s one-loop backend) and dee35a3c the W-plus-b entries change only WT (1.480327 ->
+      1.4915, written indented before 7b00eb210, so the compiled restrict_no_b_mass default 1.4915 was in force); generate
+      strings, model, row_to_slot_perm (only a QED^2 regex), the labeller (CppDriverPipe at per-event alpha_s) and the MG5
+      3.7.0 install (models/sm unchanged since 2026-01-05) are unchanged; the 10-26 standalones were replaced on 11-07. Test:
+      smix_cause (f85f4c30f) relabels 200 _smix val events of the 6 parents and 7 probes with the old code at a private build
+      (FA-ccin2p3-4b5f0606 at ebdf0e444, 9fc7c445 at a7dca1956). Repair tool tools/relabel_pools.py (af5994c15): census of
+      every _smix pool (val, test, train) of the 153 catalog_v4 W-plus-b tree processes at 200 events, 8 jobs (7ccadf8d cfb6b67b
+      1ba94545 1cd77eab 9f580ede 4e14962e 71b58796 88ef3845), then --apply on what differs. repo-reviewer passed both (backlog
+      advanced).'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
