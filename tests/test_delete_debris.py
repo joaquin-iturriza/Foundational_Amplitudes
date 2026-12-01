@@ -228,9 +228,9 @@ def test_run_preds_only_prediction_files():
             os.makedirs(os.path.dirname(q))
             open(q, "wb").write(b"\0" * 100)
             os.utime(q, (old, old))
-        # 'kit' and 'sigma_stage' are containers: only the run the entry names by its own name is kept
-        files.update({"runs/held_fam/r/preds_val.npz": 0, "runs/past_fam/r/preds_val.npz": 1,
-                      "runs/kit/named_kit/sigma_stage/preds_val.npz": 0, "runs/kit/other_kit/sigma_stage/preds_val.npz": 1,
+        # a run only named by open work, no committed reader matching it, is deleted (D712)
+        files.update({"runs/held_fam/r/preds_val.npz": 1, "runs/past_fam/r/preds_val.npz": 1,
+                      "runs/kit/named_kit/sigma_stage/preds_val.npz": 1, "runs/kit/other_kit/sigma_stage/preds_val.npz": 1,
                       # a glob reader (analysis/zng_uq/benchmark.py: kit_A*_uq_{p}_me2_n*_t*_pre_*_seed*) an open step names
                       "runs/kit/kit_A_uq_zgg_me2_n5_t1_pre_x_seed1/kit_benchmark/predictions.h5": 0})
         txt = _run(s, p, b, "--classes", "run_preds", "--plan", plan)
@@ -242,10 +242,10 @@ def test_run_preds_only_prediction_files():
         for f, gone in files.items():
             assert os.path.exists(os.path.join(p, f)) != bool(gone), (f, txt)
         assert "INPUT run_preds" in txt and "pool_rows.npy" in txt and "run named by a live job" in txt, txt
-        assert "named by open work of held_one" in txt and "read by analysis/zng_uq/benchmark.py of open work" in txt, txt
+        assert "named by open work" not in txt and "read by analysis/zng_uq/benchmark.py of open work" in txt, txt
         assert "kit_A_uq_zgg" in open(os.path.join(s, "..", "m.tsv.kept.tsv")).read()    # cc_disk's own record ('a') keeps nothing
-        assert "deleted run_preds: 8 entries" in txt, txt
-        assert len(open(os.path.join(s, "..", "m.tsv")).read().splitlines()) == 8
+        assert "deleted run_preds: 10 entries" in txt, txt
+        assert len(open(os.path.join(s, "..", "m.tsv")).read().splitlines()) == 10
 
 
 def test_condor_q_in_worker_asks_job_schedd(monkeypatch, tmp_path):

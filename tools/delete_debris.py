@@ -32,8 +32,8 @@ CPU job (scripts/job_delete_debris.sh), never on a login node. Classes, each re-
            they be there??"; D149's keep superseded for them): preds_<split>.npz and sigma_<split>.npz (experiment.py
            save_predictions, eval_delta.py), every .npy/.npz/.h5/.gz under a preds/ dir (base_experiment.py
            _save_preds_intermediate, kit preds), kit_benchmark/predictions.h5 and sigma_ln.npy (kit_predict.py). Kept: a file
-           whose run dir a live job names (slurm or HTCondor) or an open entry's open work names (a path component of the
-           run dir, as the preds class; KEPT counted per entry), a file written within a day; a file that is also an input
+           whose run dir a live job names (slurm or HTCondor) or a committed reader of open work matches (D712: a run only
+           named by open work is deleted; KEPT counted per reader), a file written within a day; a file that is also an input
            (a pool: 'pool' in its name) is listed, never deleted; models, configs, metrics (kit_result.*) and logs never
            match. Only with --classes run_preds; KEPT/INPUT lines are counted, not printed one by one.
 Scheduler logs (*.out in the checkout root) are never deleted here: committed analyses parse them (ws_objective_check.py,
@@ -234,9 +234,10 @@ def reader_patterns(words):
 
 
 def run_pred_files(roots, plan=None):
-    """(path, None) per stored per-event prediction file to delete, (path, why) per kept or input one (D678). A run dir
-    any of whose path components (under its root) an open entry's open work names is kept: committed readouts of open
-    entries read these files between jobs (design review 2026-12-01); cc_disk's own record (this deletion) is left out"""
+    """(path, None) per stored per-event prediction file to delete, (path, why) per kept or input one (D678). A run's
+    files are kept only when a committed reader of open work matches it (string literals, f-string fields as *), a live
+    job names it, or they are under a day old: a run merely named by open work is deleted (D712); cc_disk's own record
+    (this deletion) is left out"""
     import fnmatch
     words = open_entry_words(plan, skip=("cc_disk",)) if plan else {}
     pats = reader_patterns(words)
@@ -266,9 +267,6 @@ def run_pred_files(roots, plan=None):
                 elif any(re.search(r"(?<![\w.-])%s(?![\w.-])" % re.escape(x), live)   # a whole name, not a substring
                          for x in {os.path.relpath(run, root), os.path.basename(run)}):
                     yield p, "run named by a live job"
-                elif any((set(os.path.relpath(run, root).split(os.sep)) - CONTAINERS) & w for w in words.values()):
-                    comps = set(os.path.relpath(run, root).split(os.sep)) - CONTAINERS
-                    yield p, "named by open work of " + ",".join(sorted(e for e, w in words.items() if comps & w))
                 elif (set(os.path.relpath(run, root).split(os.sep)) - CONTAINERS) & exact or any(
                         fnmatch.fnmatchcase(c, w) for c in set(os.path.relpath(run, root).split(os.sep)) - CONTAINERS
                         for w in wild):
