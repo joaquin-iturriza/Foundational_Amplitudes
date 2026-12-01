@@ -68037,6 +68037,7 @@ entries:
       production runs (detach zngarch_prod6)
     '19': the best trial of step 18's slim search (FA-ccin2p3-3964ff16 FA-ccin2p3-63ca120d FA-ccin2p3-0465f474 and its wave
       3)
+    '20': 2026-12-02 (implementation of data.target_loop_k starts on the owner's next resume; not started this turn)
   handoff:
     state: '2026-12-01 ~10:30 UTC. (1) Step 4 dead end recorded: the slim n<=3 parent FA-lxplus-e27bd191 fails the like-for-like
       curve test (sep 1.07, end_up 0.21) through loss spikes, not overfit (gap median 0.04 in the 2nd half, 33 val rises >
