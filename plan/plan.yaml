@@ -72213,6 +72213,8 @@ entries:
       run --item hp_defaults --job jeanzay FA -- python analysis/hp_defaults/site_scan.py, output to data/scan_jeanzay.txt),
       rerun collect and the figures
     3: Joaquin's reading of the proposed defaults (figures v1, sent by the main session)
+    4: Send Joaquin the seven hp_defaults figures (lr cells x3, other_hps, optimizer_scheduler, lr_outliers, hp_sensitivity)
+      with captions from scratchpad/caps2.json once the Jean Zay scan is folded in (detach jz_scan_read)
   done_when: null
   notes_ref: null
   match: '*'
@@ -72708,6 +72710,11 @@ entries:
       if:
       - 'he agrees: write-up in docs/results.tex, config/ and the sweep template carry the defaults, plan done'
       - 'he changes one: redo that default as he says'
+    4:
+      feeds: 'D658: the defaults Joaquin and we agree on'
+      if:
+      - 'scan folded: redraw and send all seven in order'
+      - 'scan fails: send as is, captions naming Jean Zay missing'
   step_waits:
     '2': ccj_13b12dc9331b (Jean Zay CPU job 1042257, the scan; read with the same site run --job command, save HPSCAN lines
       to data/scan_jeanzay.txt)
