@@ -69250,7 +69250,8 @@ entries:
       only, pool sizes from D102. Disk: under 6 GB against 43 GB free on CC (df 2026-12-01). The V/B comparisons are reported
       only. Searched docs/results.tex for gg_ttbar, gg_ttx, qcdborn and g g -> t t~; decisions D17, D102, D130, D142, D145,
       D154, D657; the kit benchmark probe recipe.'
-  step_waits: {}
+  step_waits:
+    '2': FA-ccin2p3-9ef5e937
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
