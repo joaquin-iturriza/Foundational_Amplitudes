@@ -103,7 +103,7 @@ training:
                       # compute floor; nw=4 no better, nw=6 oversubscribes 8 CPUs and hangs).
                       # local/none also sets 2; 0=main thread (safe on Windows).
 
- optimizer : AdamW   # kept: 4770 sweep configs without base_config rely on it, and an extension would switch them to Muon mid-search; Muon (D685) is set by the sweep templates' fixed_params
+ optimizer : MuonAdamW   # default since D685 ("The muon effect is significant, so that does become the default"), as the sweep templates' fixed_params; configs setting training.optimizer explicitly keep theirs
  lr: 3.e-4
  batchsize: 16384        # decided operating point: biggest BS that fits (nh<=8 on V100 32GB).
                          # For the 448-dataset joint run this also keeps ~36 events/dataset per
@@ -278,7 +278,7 @@ fine_tune:
  offshell_stats: parent       # off-shellness input: the parent's column scale where the parent saw it vary (else fitted here), or `own` (refit every column)
  parent_offshell_stats: null  # [mean, std] per column, for a parent older than data_stats.json's record (tools/offshell_stats.py)
  lr_scale: 0.1                # global LR multiplier on top of base LR (sweep: 0.01–1.0)
- layer_decay: 1.0             # kept: 910 sweep configs rely on it; 0.9 (D687) is set by the sweep templates' fixed_params. LLRD: lr = base_lr * lr_scale * layer_decay^depth (1.0 = no decay)
+ layer_decay: 0.9             # default since D687 (as the sweep templates' fixed_params; inert without fine_tune.pretrained_path). LLRD: lr = base_lr * lr_scale * layer_decay^depth (1.0 = no decay)
  freeze_blocks: []            # list of block indices to freeze, e.g. [0,1,2,3]
  reset_output_head: false     # re-init linear_out weights after loading
  grow_width: false            # the parent has half this run's num_heads: grow it function-preservingly (models/grow_width.py, D285)
