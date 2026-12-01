@@ -9,7 +9,7 @@ recipe sidecar is not touched (same events, same recipe); a memmap cache keys on
 canaries against the file, so a cache of the old labels is not reused.
     python tools/relabel_pools.py --select wb [--roles val test train] [--tag smix] [--shard K/N] [--head N]
                                   [--apply --manifest M.jsonl] [pool.npy ...]
---select wb: every catalog_v4 tree entry with a W (+-24) and a b (+-5) among its legs, its _<tag>_ pools of each role.
+--select v4: every catalog_v4 tree entry; --select wb: every catalog_v4 tree entry with a W (+-24) and a b (+-5) among its legs, its _<tag>_ pools of each role.
 --head N: label only the first N rows of each pool (a census; never writes). One RELABEL {json} line per pool.
 """
 import argparse, glob, hashlib, json, os, re, subprocess, sys, time
@@ -27,6 +27,11 @@ TOL = 1e-6   # neighbour_pools' self-check: the current standalone reproduces th
 def wb_processes():
     return sorted(p for p, c in mg.PROCESSES.items() if p.startswith("v4_") and not mg.is_lhe_pp(p)
                   and c.get("kind") != "virt" and c.get("mg5_generate") and {5, 24} <= {abs(int(x)) for x in c["pdg_ids"]})
+
+
+def v4_processes():
+    return sorted(p for p, c in mg.PROCESSES.items() if p.startswith("v4_") and not mg.is_lhe_pp(p)
+                  and c.get("kind") != "virt" and c.get("mg5_generate"))
 
 
 def pools(procs, roles, tag):
@@ -166,14 +171,14 @@ def relabel(path, head=None, apply=False, manifest=None):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("pools", nargs="*"); ap.add_argument("--select", choices=["wb"])
+    ap.add_argument("pools", nargs="*"); ap.add_argument("--select", choices=["wb", "v4"])
     ap.add_argument("--roles", nargs="+", default=["val", "test", "train"]); ap.add_argument("--tag", default="smix")
     ap.add_argument("--shard", default="0/1"); ap.add_argument("--head", type=int)
     ap.add_argument("--apply", action="store_true"); ap.add_argument("--manifest")
     a = ap.parse_args()
     assert not a.apply or a.manifest, "--apply needs --manifest"
     assert not (a.apply and a.head), "--head is a census, never written"
-    todo = list(a.pools) + (pools(wb_processes(), a.roles, a.tag) if a.select else [])
+    todo = list(a.pools) + (pools({"wb": wb_processes, "v4": v4_processes}[a.select](), a.roles, a.tag) if a.select else [])
     # sharded by process: ensure_backend has no lock, so two jobs never build one standalone at once
     procs = sorted({os.path.basename(x).rsplit("_", 4)[0] for x in todo})
     k, n = map(int, a.shard.split("/"))
