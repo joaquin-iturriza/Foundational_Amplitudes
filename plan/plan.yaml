@@ -70966,7 +70966,8 @@ entries:
       if:
       - 'design passes and cost <= ~285 GPU-h: submit'
       - 'cost above ~285 by more than the profile explains: ask Joaquin first'
-  step_waits: {}
+  step_waits:
+    '6': step 5 (our step rate under D708) and the Daniel train-pool prebuild it lists
   handoff:
     state: '2026-12-01 ~18:00 UTC. Step 2 (the comparison) redesigned three times today: v1/v2 on the sweep template FIXed
       twice (input keys) -> dead end recorded; v3 (batch 4096 per the canonical row f55f97c9a and Joaquin''s ''Why 16384?
