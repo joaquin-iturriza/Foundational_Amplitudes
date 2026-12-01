@@ -69479,8 +69479,6 @@ entries:
       best on 2 more seeds, zero-shot reads on Daniel''s b-free held-out (81 of 139: 49 interpolation, 32 extrapolation) and
       our b-free probes, fine-tunes at D_train 1e2/1e3/1e4 on four held-out targets x 3 seeds; ~326 GPU-h in all, ~187 its
       own, on Joaquin''s go (above 100 GPU-h)'
-    4: 'Offered to Joaquin 2026-12-01, waits on his answer: rerun our catalogue''s pretraining at Daniel''s steps and batch
-      (60840 x 24576), ~20 GPU-h'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -70297,11 +70295,6 @@ entries:
       if:
       - 'PASS and go: submit at site pick''s width, record the target'
       - 'FIX: revise once, else dead end'
-    4:
-      feeds: 'D629: is catalog_v4 clearly better, at matched training'
-      if:
-      - 'he says yes: design, review and run the matched rerun, redraw the comparison'
-      - 'he says no: keep the unmatched comparison, stated in every caption'
   step_waits:
     '2': 'step 3''s read and preproc_settle''s adopted target (the batch is settled: D649, 16384 for catalog pretraining);
       then the design is re-recorded, reviewed, and the GPU ask'
