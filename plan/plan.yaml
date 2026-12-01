@@ -73112,8 +73112,8 @@ entries:
     state: working
     since: '2026-12-01T12:33:33+00:00'
     state_at: '2026-12-01T12:38:19.394000+00:00'
-    context: 144788
-    context_at: '2026-12-01T12:40:12+00:00'
+    context: 162106
+    context_at: '2026-12-01T12:44:07+00:00'
   designs:
   - at: '2026-11-30T14:44:08+00:00'
     question: 'How do the best HPs (lr, lr_scale, batch, warm-up, L2 lambda, EMA, Muon weight decay) of every DyHPO search
