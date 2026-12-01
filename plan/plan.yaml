@@ -75521,6 +75521,24 @@ entries:
     sources: TOL 1e-6 <- the measured gap between reproduced (<= 1.1e-10) and WT-0 pools (>= 2.8e-3 max; median down to 3e-7,
       but max decides) in FA-ccin2p3-1c837df3; 5 GB floor <- a safety margin on shared /sps, refusal only, no reported number
       depends on it (repo-reviewer)
+    fix_at: '2026-12-01T21:49:05+00:00'
+    fix: '(1) Batch layout and wall-time target missing (CLAUDE.md: every batch''s wall-time target stated before submission
+      and recorded on the entry, laid out to finish in one wave at the width site pick offers; time per unit from the same
+      setup). The design names no job count, shard layout (--shard K/N by process), CPUs, or target. State them from the W-plus-b
+      census of this same tool (median 1.2e-4 s per event, 1e-3 at most, plus the per-process standalone check/build time
+      read from the census jobs'' logs): total rows to recompute (CC holds 1718 v4 train _smix pools in tmp/amp_data_cache,
+      about 100000 rows each, plus every val and test pool), CPU-hours, jobs, --time with room, and record the target on the
+      entry. (2) Other consumers of the data not named: the relabel changes the labels every catalog_v4 pretraining reads
+      (the hand-off says so). The live-reader refusal only defers a write until a job ends, so a comparison in another open
+      entry can end with some arms on WT-0 labels and later arms on WT-1.4915 labels. List the open entries and queued runs
+      that train or read on catalog_v4 tree _smix pools (e.g. the pending trial FA-ccin2p3-8fb03e23 and eval_delta jobs on
+      CC), and say that their owners are told before the --apply, alongside catalog_case. Not blocking, to state in the design:
+      the _smix_n1e4 pools (278 per role on CC, all written after 2026-11-07 by the rebuilt standalones, so outside the cause)
+      are not covered by --tag smix; say this so ''every _smix pool'' is not over-claimed. docs/results.tex line 254 says
+      the data carry Gamma_t = 1.4915; the report should list it for correction once the relabel is done. Everything else
+      holds: the 1e-6 cut (reproduced <= 1.1e-10 against WT-0 >= 2.8e-3 max, FA-ccin2p3-1c837df3), the D145 label definition,
+      the matched control (each pool''s own labels), the disk (/sps 16 GB free now, 8.8 GB needed, 5 GB floor), and the lxplus
+      copy (lxplus holds v4_bb_bhtwm val/test _smix; its 131 train pools include none of the 305; Jean Zay has none).'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
