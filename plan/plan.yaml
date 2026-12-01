@@ -69387,6 +69387,18 @@ entries:
       0.118; with alpha_s(sqrt s) per event 0.035 (1 TeV) to 0.058 (25 GeV), e.g. 33.2 GeV 0.0548, 353.8 GeV 0.0392, 964.5
       GeV 0.0349. His 0.13 needs alpha_s = 0.33; formula matches ours, the number does not (0.126 = C_F(pi^2-8)/(2 pi^2),
       a likely slip). The pools'' .alphas.npy sidecar holds 0.118 (alpha_s(M_Z)), not the running value.'
+  - at: '2026-12-01T15:52:22+00:00'
+    text: '2026-12-01 QCD-only pools probe read (FA-ccin2p3-b3b439d4, recipes/ltu_mk_qcd_pools_probe.yaml @49d5e01d5, log
+      scratchpad probe_b3b439d4.log): all three one-loop standalones (gg_ttbar, uubar_ttbar_qcdborn, uubar_ddbar_qcdborn)
+      [CERTIFY] PASS, double pole max rel 9.5e-15 / 2.1e-14 / 1.7e-14; 15 probe pools built in 36 s; one-loop generation 24-34
+      ev/s per 200-event chunk with overhead. LTU_VB (200 train rows each, V/B from the pipeline''s Born, reported only):
+      gg_ttbar_nlo finite 1.0, V<0 0%, median V/B 21.0, std ln 0.56; uubar_ttbar_qcdborn_nlo 0.5% negative, median 20.4, std
+      ln 0.48; uubar_ddbar_qcdborn_nlo 40% negative, median 0.62, std ln 1.19. Blocker fixed: the first probe FA-ccin2p3-9ef5e937
+      pended 1.7 h because CC''s job_submit adds MinTmpDiskNode=50000M to every htc job and the idle htc nodes have 0 node
+      tmp; it had also been submitted without LTU_SPEC (SubmitLine), so it would have run the full recipe with no Born sidecars;
+      cancelled. Fix: sites/sites.yaml ccin2p3 cpu tmp: 0 (91a740551) and the site tool passes cpu.tmp as --tmp in site_flags
+      and pick''s _test_flags (backup ~/.local/share/ccorch/site.bak-20261201-cputmp); full job FA-ccin2p3-779ffb09 started
+      at once with --tmp=0.'
   handoff:
     state: 'MK''s 2026-12-01 Zulip update (QCD only, one m_t, g g -> t t~ third target; backups/mk_loop_targets/kramer_zulip_2026-12-01.txt).
       Audit and finite-part check done and recorded (finding 2026-12-01; V/B on e+e- -> u u~ = C_F(pi^2-8) = 2.4928058681
