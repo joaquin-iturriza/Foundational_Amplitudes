@@ -25,6 +25,8 @@ cd "$PROJECT_DIR"
 export LLOCA_PROFILE_STEP=1
 OUT="$SCRATCH/zz_step_profile_$SLURM_JOB_ID"; mkdir -p "$OUT"
 nvidia-smi --query-gpu=name --format=csv,noheader
+# the supervisor's end marker (RUN_SUMMARY ... rc=N): rc 1 when any profiled run failed, else the script's own status
+NFAIL=0; trap 'rc=$?; [ "$NFAIL" -gt 0 ] && [ "$rc" -eq 0 ] && rc=1; echo "RUN_SUMMARY step_profile ${SET:-default} failed_runs=$NFAIL rc=$rc"' EXIT
 SUB="$OUT/catalog_19.yaml"
 python - "$SUB" <<'PY'
 import random, sys, yaml
@@ -48,7 +50,7 @@ run() {   # name, config dir, overrides...
     fin=$(grep -a -m1 "Finished training" "$OUT/$name.log" | sed 's/.*Finished training: //')
     prof=$(grep -a "PROFILE summary" "$OUT/$name.log" | tail -1 | tr '\n' ' ')
     echo "PROFILE $name | ${fin:-FAILED, see $OUT/$name.log} | $prof"
-    [ -n "$fin" ] || tail -5 "$OUT/$name.log"
+    [ -n "$fin" ] || { tail -5 "$OUT/$name.log"; NFAIL=$((NFAIL + 1)); }
 }
 C=runs/dancat_het_pre/trial_0058
 R=runs/tp3_jaff_r9/trial_0073
