@@ -70245,6 +70245,16 @@ entries:
       written and self-checked on synthetic runs (ac6c427ff, tests/test_ltu_transfer_read.py): a V/B run''s raw truth is V/B
       (experiment.py divides by the Born before preprocessing), so the reader tells V from V/B by which the raw truth equals
       on every row and multiplies by B where needed.'
+  - at: '2026-12-01T20:24:33+00:00'
+    text: '2026-12-01 ~20:45: switched to L-GATr slim on Joaquin''s D721 (''we settled on lgatr slim as the default network
+      ... we just switch lloca for it for now''). Cancelled (scancel on CC): the five LLoCa pretrainings FA-ccin2p3-dafc8021
+      (T s42), 7e818634 (T s43), d4e5fff9 (TL1), 9f31bedc (TL2), 472dd009 (TL3), all RUNNING, none finished; and 54 pending/running
+      LLoCa scratch trials; the LLoCa scratch driver (ltumk_scr_drive2) stopped. Kept as a labelled LLoCa side result (not
+      deleted, not part of the slim study): the 39 LLoCa scratch trials that finished, in sweeps_local/ltumk_scr_* and ltumk_scrvb_*
+      (sweep family ltumk_ = LLoCa; the slim study is ltumk_slim_* and ltu_pre_slim_*), run dirs on CC runs/ltumk_scr*/. Generator
+      --canonical now writes model: lgatr_slim (config/model/lgatr_slim.yaml: 8 blocks, 2 heads, layout 2.0); the slim configs
+      differ from their LLoCa twins only in the model block (diffed all 34). New launch path: D395 smoke of a slim pretraining
+      (TL3, 50 steps, also timed) and a slim fine-tune trial from it, then re-price at the slim rate against ~141 GPU-h.'
   handoff:
     state: 'GPU design of MK''s story line (backups/mk_loop_targets/mk_storyline_2026-12-01.txt) PASSED 2026-12-01 18:16 (third
       attempt; dead end recorded for the second). Generator: sweep/gen_transfer_pilot.py --canonical (aa31478ab, repo-reviewed):
