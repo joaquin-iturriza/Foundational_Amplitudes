@@ -56004,6 +56004,14 @@ entries:
       SWEEP_PRUNE_DONE 222 files 3.04 GB, manifest lxplus /eos/user/j/joiturri/tmp/zz_sweep_prune2/deleted.tsv; EOS logical
       927.17 -> 924.13 GB of 1.00 TB (92.41%). Both passes: 374 losing model files, 3.82 GB. Some points'' winners hold no
       model file (their runs saved none), so such a point now holds no model.'
+  - at: '2026-12-01T05:00:32+00:00'
+    text: '2026-12-01 D678 run_preds dry runs @1a00f38bf. CC FA-ccin2p3-b82ada54: listed 2130 files 8.27 GiB; kept 5.43 GiB
+      a live job names, 0.45 GiB within a day, ~20.6 GiB named by open work (largest holders: catalog_coverage+preproc_settle+v3_prep_explore+warm_start
+      7.22, catalog_case+qn_embedding 4.91, 9-entry set incl. preproc_settle/zng_uq_benchmark 3.73, storage 1.44, draft_rewrite/ft_edge/...
+      1.42), ~8.4 GiB read by committed readers of open work (zng_uq/benchmark.py 4.08, kit_bakar_figs 0.82, effect_figs 0.76,
+      logf0_shift 0.63, kit_zoom 0.42, ...); df free 39,293 MiB. Delete FA-ccin2p3-d3d5ab67 submitted (expect 8.27). lxplus
+      FA-lxplus-89d0d21f: queue unreadable (condor_q fails inside a condor worker job), kept all 941 files 8.27 GiB, nothing
+      deleted; EOS 924.17 GB logical.'
   step_waits:
     '7': lxplus EOS free >= 35 GiB (10 GB free on 2026-12-01; a cache cleanup is running)
     '9': FA-ccin2p3-d3d5ab67
