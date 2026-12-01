@@ -278,6 +278,210 @@ def fig_other(oth):
     return save(fig, "scale_wd_steps")
 
 
+ADAMW_LAW = "AdamW, MSE, random"   # the setup whose lr laws span the steps (sec:lrlaw); Joaquin 2026-12-01 takes them for Muon
+
+
+def muon_vs_adamw(all_rows, fits):
+    """Each Muon search's best lr against the AdamW law of its setting at its own steps and D_train, with the
+    law's +-1 sigma; inside = within that band (window-edge bests are bounds and counted apart)."""
+    law = {f["setting"]: f for f in fits if f["setup"] == ADAMW_LAW}
+    pts = []
+    for r in all_rows:
+        f = law.get(r["setting"])
+        if r["optimizer"] != "MuonAdamW" or r["batchsize"] != PROTOCOL_B or f is None:
+            continue
+        pred = rule_lr(f, r["t_steps"], r["D_per_proc"])
+        inside_steps = f["steps_range"][0] <= r["t_steps"] <= f["steps_range"][1]
+        pts.append({"setting": r["setting"], "sweep": r["sweep"], "steps": r["t_steps"], "D": r["D_per_proc"],
+                    "lr": r["eff"], "law": pred, "edge": r["edge"], "in_steps": inside_steps,
+                    "log10_off": math.log10(r["eff"] / pred), "inside": abs(math.log10(r["eff"] / pred)) <= f["sd_log10"]})
+    summ = {}
+    for st, _ in L.SETTINGS:
+        p = [q for q in pts if q["setting"] == st and not q["edge"]]
+        if p:
+            off = [q["log10_off"] for q in p]
+            summ[st] = {"n": len(p), "share_inside_1sigma": sum(q["inside"] for q in p) / len(p),
+                        "median_ratio": 10 ** float(np.median(off)), "sigma_factor": 10 ** law[st]["sd_log10"],
+                        "n_edge": sum(q["edge"] for q in pts if q["setting"] == st)}
+    return pts, summ
+
+
+def fig_muon_adamw(pts, fits):
+    law = {f["setting"]: f for f in fits if f["setup"] == ADAMW_LAW}
+    fig, ax = ps.figure(1, 1)
+    lo = min(min(q["lr"], q["law"]) for q in pts) / 2; hi = max(max(q["lr"], q["law"]) for q in pts) * 2
+    x = np.logspace(math.log10(lo), math.log10(hi), 20)
+    ax.plot(x, x, color=ps.C.grey, label="AdamW law")
+    for st, _ in L.SETTINGS:
+        if st not in law:
+            continue
+        c = SETTING_C[st]
+        f = 10 ** law[st]["sd_log10"]
+        ax.fill_between(x, x / f, x * f, color=c, alpha=0.12, lw=0)
+        for edge, m in ((False, "^"), (True, "x")):
+            p = [q for q in pts if q["setting"] == st and q["edge"] == edge]
+            if p:
+                ax.scatter([q["law"] for q in p], [q["lr"] for q in p], marker=m, color=c, alpha=0.6,
+                           label=f"{SETTING_NAME[st]}" if not edge else None)
+    ax.scatter([], [], marker="x", color=ps.C.grey, label="window edge")
+    ax.fill_between([], [], [], color=ps.C.grey, alpha=0.2, label=r"$\pm1\sigma$")
+    ax.set_xscale("log"); ax.set_yscale("log")
+    ax.set_xlabel("AdamW law lr at the same steps and $D_{\\rm train}$")
+    ax.set_ylabel("best lr, Muon")
+    ax.set_xlim(lo, hi)
+    ps.legend(ax, loc="lower right")
+    return save(fig, "muon_on_adamw_law")
+
+
+def layer_decay():
+    """Fine-tune searches that varied the layer-wise lr decay: each full-budget trial's val_loss_no_reg over its
+    search's best, against the decay; binned medians per optimizer; the per-search tercile spread from
+    sensitivity.json (lr trend removed) beside."""
+    inv = json.load(open(os.path.join(HERE, "data", "inventory.json")))
+    sens = {(s["sweep"], s["hp"]): s for s in json.load(open(os.path.join(HERE, "data", "sensitivity.json")))["searches"]}
+    out = {"AdamW": [], "Muon": []}
+    spreads = {"AdamW": [], "Muon": []}
+    for x in inv:
+        if x["setting"] != "fine-tune" or "fine_tune.layer_decay" not in str(x.get("swept")):
+            continue
+        tr = [t for t in x["trials"] if t.get("val_from") == "val_loss_no_reg" and t.get("hp")
+              and t["hp"].get("fine_tune.layer_decay") is not None and t.get("val_loss")]
+        tmax = max((t.get("t_steps") or 0) for t in tr) if tr else 0
+        tr = [t for t in tr if (t.get("t_steps") or 0) >= 0.9 * tmax]   # full budget, as sensitivity.py
+        if len(tr) < 3:
+            continue
+        b = min(t["val_loss"] for t in tr)
+        if b <= 0:
+            continue
+        opt = OPT.get(x["optimizer"])
+        if opt not in out:
+            continue
+        out[opt] += [(float(t["hp"]["fine_tune.layer_decay"]), t["val_loss"] / b) for t in tr]
+        s = sens.get((x["sweep"], "fine_tune.layer_decay"))
+        if s and s.get("spread"):
+            spreads[opt].append(s["spread"])
+    edges = np.linspace(0.5, 1.0, 11)
+    summ = {}
+    for opt, p in out.items():
+        if not p:
+            continue
+        d = np.array([q[0] for q in p]); v = np.array([q[1] for q in p])
+        med = []
+        for a, c in zip(edges[:-1], edges[1:]):
+            v_ = v[(d >= a) & (d < c + 1e-9)]
+            if len(v_) >= 5:
+                med.append((float((a + c) / 2), float(np.median(v_)), int(len(v_)), *np.percentile(v_, [25, 75]).tolist()))
+        summ[opt] = {"n_trials": len(p), "n_searches": None, "bins": med,
+                     "bin_median_max_over_min": max(m[1] for m in med) / min(m[1] for m in med),
+                     "tercile_spread_median": float(np.median(spreads[opt])) if spreads[opt] else None,
+                     "tercile_spread_q25_q75": np.percentile(spreads[opt], [25, 75]).tolist() if spreads[opt] else None,
+                     "n_spread_searches": len(spreads[opt])}
+    return out, summ
+
+
+def fig_layer_decay(out, summ):
+    """Per bin of the decay (width 0.05, >= 5 trials): the median of the trials' loss over their search's best
+    (the quartiles, in lr_rules.json, span 1.1 to 120: the lr each trial drew dominates them)."""
+    fig, ax = ps.figure(1, 1)
+    for opt, c, m in (("AdamW", ps.C.blue, "o"), ("Muon", ps.C.vermillion, "^")):
+        if opt not in summ:
+            continue
+        b = summ[opt]["bins"]
+        x = [q[0] for q in b]
+        ax.plot(x, [q[1] for q in b], color=c, marker=m, label=f"{opt}, median")
+    ax.axhline(L.SEED, color=ps.C.grey, ls="--", label="seed-to-seed spread")
+    ax.set_yscale("log")
+    ax.set_ylim(bottom=1.0)   # the ratio is >= 1 by construction; keeps the seed-spread line on the axes
+    ax.set_xlabel("layer-wise lr decay")
+    ax.set_ylabel("val. loss / search's best")
+    ps.legend(ax, loc="upper right")
+    return save(fig, "layer_decay_loss")
+
+
+B_BINS = [(0, 64, r"$B\leq64$"), (64, 512, r"$64<B\leq512$"), (512, 4096, r"$512<B\leq4096$"),
+          (4096, 16383, r"$4096<B<16384$"), (16383, 1e9, r"$B=16384$")]
+T_BINS = [(0, 300, r"$t\leq300$"), (300, 3000, r"$300<t\leq3000$"), (3000, 30000, r"$3000<t\leq30000$"),
+          (30000, 1e9, r"$t>30000$")]
+D_SIZE = [(0, 1e3, 8, r"$D_{\rm train}\leq10^3$"), (1e3, 3e4, 22, r"$10^3<D_{\rm train}\leq3\times10^4$"),
+          (3e4, 1e9, 50, r"$D_{\rm train}>3\times10^4$")]
+OPT_M = {"AdamW": "o", "MuonAdamW": "^"}
+
+
+def bin_of(v, bins):
+    return next(i for i, b in enumerate(bins) if b[0] < v <= b[1])
+
+
+def fig_2d(rows, xkey, cbins, cval, base, xlabel):
+    """Best lr against x, coloured by the binned other axis, marker size by D_train, shape by optimizer (AdamW and
+    Muon; Adam left out). Interior bests only."""
+    cols = ps.sequence(len(cbins))
+    fig, cells = ps.figure(1, 3)
+    for ax, (st, _) in zip(cells, L.SETTINGS):
+        sub = [r for r in rows if r["setting"] == st and r["optimizer"] in OPT_M]
+        for opt, m in OPT_M.items():
+            for ci in range(len(cbins)):
+                for d in D_SIZE:
+                    p = [r for r in sub if r["optimizer"] == opt and bin_of(cval(r), cbins) == ci and d[0] < r["D_per_proc"] <= d[1]]
+                    if p:
+                        ax.scatter([xkey(r) for r in p], [r["eff"] for r in p], marker=m, s=d[2], color=cols[ci],
+                                   alpha=0.5 if opt == "MuonAdamW" else 0.25, lw=0)
+        ax.set_xscale("log"); ax.set_yscale("log")
+        ax.set_xlabel(xlabel)
+        ax.set_ylabel({"pretraining": "best lr, pretraining", "scratch": "best lr, from scratch",
+                       "fine-tune": r"best lr $\times$ scale, fine-tuned"}[st])
+    for ci, b in enumerate(cbins):
+        cells[0].scatter([], [], marker="s", color=cols[ci], label=b[2])
+    for d in D_SIZE:
+        cells[0].scatter([], [], marker="o", s=d[2], color=ps.C.grey, label=d[3])
+    cells[0].scatter([], [], marker="o", color=ps.C.grey, label="AdamW")
+    cells[0].scatter([], [], marker="^", color=ps.C.grey, label="Muon")
+    ps.legend(cells[0], loc="lower left", ncol=2)   # two columns: the one corner of the pretraining panel with room
+    return save(fig, base)
+
+
+def joint_fit(rows):
+    """Per setting and setup (>= MIN_FIT interior searches, every batch): log10 lr = a + alpha log10 t + beta log10 B
+    (+ gamma log10 D_train when |corr(log B, log D)| < 0.9, else B stands for both), 95 % bootstrap over searches
+    (1000). Beside it: the same with (log10 t - 3.5)^2, and the edge counts per steps bin."""
+    out = []
+    rng = np.random.default_rng(1)
+    for st, _ in L.SETTINGS:
+        for lab in L.SETUPS:
+            s = [r for r in rows if r["setting"] == st and r["setup_label"] == lab and not r["edge"]]
+            if len(s) < MIN_FIT:
+                continue
+            lB = np.log10([b_eff(r) for r in s]); lD = np.log10([r["D_per_proc"] for r in s])
+            lt = np.log10([r["t_steps"] for r in s])
+            rho = float(np.corrcoef(lB, lD)[0, 1]) if lB.std() > 0 and lD.std() > 0 else 1.0
+            sep = abs(rho) < 0.9
+            cols = ["t", "B", "D"] if sep else ["t", "B"]
+            if lB.std() < 0.05:
+                cols = ["t", "D"] if lD.std() > 0.05 else ["t"]
+            X = np.array([design(r, cols) for r in s]); y = np.log10([r["eff"] for r in s])
+            b = np.linalg.lstsq(X, y, rcond=None)[0]
+            boot = [np.linalg.lstsq(X[i], y[i], rcond=None)[0] for i in (rng.integers(0, len(y), len(y)) for _ in range(1000))]
+            ci = np.percentile(boot, [2.5, 97.5], axis=0)
+            X2 = np.array([design(r, cols + ["t2"]) for r in s]); b2 = np.linalg.lstsq(X2, y, rcond=None)[0]
+            r2 = y - X2 @ b2; r1 = y - X @ b
+            n = len(y)
+            bic1 = n * math.log(np.mean(r1 ** 2)) + X.shape[1] * math.log(n)
+            bic2 = n * math.log(np.mean(r2 ** 2)) + X2.shape[1] * math.log(n)
+            allr = [r for r in rows if r["setting"] == st and r["setup_label"] == lab]
+            out.append({"setting": st, "setup": lab, "n": n, "n_edge": sum(r["edge"] for r in allr),
+                        "n_edge_top": sum(r["edge"] and (r["lr_edge_pos"] or 0) > 0.5 for r in allr),
+                        "corr_logB_logD": rho, "corr_logt_logB": float(np.corrcoef(lt, lB)[0, 1]) if lB.std() > 0 else None,
+                        "B_and_D_separable": sep, "terms": cols,
+                        "coef": {c: [float(b[i + 1]), float(ci[0][i + 1]), float(ci[1][i + 1])] for i, c in enumerate(cols)},
+                        "sd_log10": float(r1.std(ddof=X.shape[1])),
+                        "with_t2": {c: float(v) for c, v in zip(cols + ["t2"], b2[1:])}, "t2_preferred_by_BIC": bic2 < bic1,
+                        "steps_bins": [{"log10_t": [lo, hi], "n": len(q), "n_edge": sum(r["edge"] for r in q),
+                                        "median_B": float(np.median([b_eff(r) for r in q])),
+                                        "median_D": float(np.median([r["D_per_proc"] for r in q]))}
+                                       for lo, hi in ((0, 2.75), (2.75, 3.25), (3.25, 3.75), (3.75, 6))
+                                       for q in [[r for r in allr if lo <= math.log10(r["t_steps"]) < hi]] if q]})
+    return out
+
+
 def main():
     all_rows = [r for r in L.load() if r["D_total"]]
     rows = [r for r in all_rows if not r["edge"]]
@@ -288,9 +492,24 @@ def main():
            if x["batchsize"] == PROTOCOL_B and x["best_val_from"] == "val_loss_no_reg" and x["t_steps"] and x["D_per_proc"]]
     oth = other(inv)
     fig_rules(all_rows, fits); fig_batch(bt); fig_sens(pts); fig_other(oth)
+    mpts, msumm = muon_vs_adamw(all_rows, fits)
+    fig_muon_adamw(mpts, fits)
+    fig_2d(rows, lambda r: r["t_steps"], B_BINS, b_eff, "lr_steps_by_batch", "training steps")
+    fig_2d(rows, b_eff, T_BINS, lambda r: r["t_steps"], "lr_batch_by_steps", "effective batch size")
+    jf = joint_fit(all_rows)
+    for j in jf:
+        print("JOINT", j["setting"], j["setup"], j["n"], "edge", j["n_edge"], "top", j["n_edge_top"],
+              "rBD %.2f" % j["corr_logB_logD"], {c: "%.2f [%.2f, %.2f]" % tuple(v) for c, v in j["coef"].items()},
+              "sd %.2f" % j["sd_log10"], "t2" if j["t2_preferred_by_BIC"] else "", {c: round(v, 2) for c, v in j["with_t2"].items()})
+    ld, ldsumm = layer_decay()
+    fig_layer_decay(ld, ldsumm)
+    print("MUON_ON_ADAMW", msumm)
+    print("LAYER_DECAY", {k: {kk: vv for kk, vv in v.items() if kk != "bins"} for k, v in ldsumm.items()},
+          {k: [tuple(round(q, 3) for q in b) for b in v["bins"]] for k, v in ldsumm.items()})
     for o in oth:
         o.pop("points")
-    json.dump({"protocol_batch": PROTOCOL_B, "rules": fits, "batch": bt, "sensitivity": sens, "other": oth},
+    json.dump({"protocol_batch": PROTOCOL_B, "rules": fits, "batch": bt, "sensitivity": sens, "other": oth,
+               "muon_on_adamw_law": {"summary": msumm, "points": mpts}, "layer_decay": ldsumm, "joint_fit": jf},
               open(os.path.join(HERE, "data", "lr_rules.json"), "w"), indent=1)
     for f in fits:
         print("RULE", f["setting"], f["setup"], f["n"], f["terms"], f["coef"], f"sd {f['sd_log10']:.3f}",
