@@ -70947,6 +70947,7 @@ entries:
   step_waits:
     '5': FA-ccin2p3-3f940f83
     '4': step 5 profile job; Joaquin's go on the GPU ask
+    '6': FA-ccin2p3-3f940f83 (owner resumes on it; generation design not dependent on it, started then)
   handoff:
     state: '2026-12-01 ~18:00 UTC. Step 2 (the comparison) redesigned three times today: v1/v2 on the sweep template FIXed
       twice (input keys) -> dead end recorded; v3 (batch 4096 per the canonical row f55f97c9a and Joaquin''s ''Why 16384?
