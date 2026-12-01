@@ -72603,6 +72603,12 @@ entries:
     units: null
     start: '2026-12-01T02:17:19+00:00'
     at: '2026-12-01T02:17:19+00:00'
+  - batch: legs_v4smoke
+    wall_h: 0.4
+    jobs: 1
+    units: null
+    start: '2026-12-01T04:57:02+00:00'
+    at: '2026-12-01T04:57:02+00:00'
   handoff:
     state: 'Steps 1 and 3 written up in sec:extrap-copy (step 3 at 5e2f187d0, claims verified, repo-reviewer a4adf6f823705239a
       PASS, watermark 53ef31855). Step 3 result: on Daniel''s 2->4 probes the prediction sits halfway between the probe''s
