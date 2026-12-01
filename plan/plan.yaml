@@ -68196,13 +68196,14 @@ entries:
       then full (recipes/ltu_mk_qcd_pools.yaml, LTU_VOB for the Born sidecars): tree and one-loop QCD g g -> t t~ 362/363-1000,
       pure-QCD-born one loops of u u~ -> t t~ 362-1000 and u u~ -> d d~ 25-1000; MT 172.5, WT 0; then site copy CC -> lxplus;
       V/B read against the mixed-born pools and kit''s v4_gg_ttx_nlo'
-    3: 'MK''s setup, GPU (D657): pretrainings T (rungs 1-8 + tree u u~ -> Z Z), T+L1 (+ one-loop e+e- -> u u~, u u~ -> Z Z),
-      T+L2 (+ one-loop e+e- -> u u~, u u~ -> d d~), same 64000 steps at hp73; per target (u u~ -> d d~ main, u u~ -> Z Z cross-check)
-      scratch on ln|V| with the sign head, scratch on V/B x exact Born, fine-tuned from T, fine-tuned from T+L; D = 10^2..10^4,
-      8-trial searches with the batch searched, three seeds; extensions u u~ -> t t~ one loop (T+L3 = T + one-loop e+e- ->
-      t t~, 362-1000) and electroweak e+e- -> d d~ one loop 25-1000 (T+L4 = T + EW e+e- -> u u~, mu+ mu-); read in median
-      |ln(pred/true)| with median |delta V/B| beside it. Smoke first (D395); the batch after Joaquin''s confirm (above 30
-      GPU-h).'
+    3: 'MK''s setup with his 2026-12-01 update (QCD only, one m_t), GPU: pretrainings T (rungs 1-8 + tree u u~ -> Z Z + tree
+      g g -> t t~), T+L1 (+ one-loop e+e- -> u u~, u u~ -> Z Z; for u u~ -> d d~), T+L2 (+ one-loop e+e- -> u u~, pure-QCD-born
+      u u~ -> d d~; for u u~ -> Z Z), T+L3 (+ one-loop e+e- -> u u~, pure-QCD-born u u~ -> t t~; for g g -> t t~), same 64000
+      steps at hp73; per target (u u~ -> d d~ pure-QCD born main, u u~ -> Z Z cross-check, g g -> t t~ the harder third) scratch
+      on ln|V| (sign head if V changes sign), scratch V/B x exact Born, fine-tuned from T, fine-tuned from T+L; D = 10^2..10^4,
+      8-trial searches with the batch searched, three seeds; read in median |ln(pred/true)| with median |delta V/B| beside
+      it. Electroweak extension and u u~ -> t t~ from e+e- -> t t~ dropped while QCD only. Smoke first (D395); the batch after
+      Joaquin''s confirm (~122 GPU-h).'
     4: 'Re-record the MK-setup design with Joaquin''s answers quoted (ladder setup now as MK''s text implies, or wait for
       preproc_settle; one pretraining seed or a seed twin of T; the GPU-h confirm) and a per-site layout that fits: Jean Zay
       (--allow-jeanzay, fswork, inode count per run dir, target and parent pools site-copied), each search''s non-best models
@@ -69203,9 +69204,10 @@ entries:
       - 'all certify and reproduce with Born sidecars: the GPU design reads them'
       - 'a pool fails certification or reproduction: its log read, the cause fixed, the probe rerun'
     3:
-      feeds: 'D657/D628: whether loop information transfers (T+L against T), and whether pretraining beats the V/B baseline'
+      feeds: 'D657/D628 and MK 2026-12-01: whether loop information transfers (T+L against T) and whether pretraining beats
+        the V/B baseline'
       if:
-      - 'T+L beats T beyond seed spread and the parent-seed factor 1.4: some loop information transfers (MK)'
+      - 'T+L beats T beyond seed spread and the parent-seed factor: some loop information transfers (MK)'
       - 'T+L does not beat T: the network uses Born-like structure only; motivates specific loop pretraining (MK''s follow-up)'
     4:
       feeds: 'D657: whether loop information transfers (T+L vs T) and whether pretraining beats the V/B baseline'
