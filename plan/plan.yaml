@@ -66774,6 +66774,21 @@ entries:
     sources: '1.51 <- the measured Z+ng three-seed spread (analysis/finetune_mechanism/data/d539s.json, val MSE 0.00779/0.00517);
       this is a val-MSE seed spread, conservative for the median; 8 trials <- D633; ~270 GPU-h <- D674 (Joaquin: ''Yes go
       ahead, just please send everything for once'')'
+    passed_at: '2026-12-01T00:32:49+00:00'
+    reviewer: 'Re-review of step 18 (D672 b) after my 5-point FIX; all five addressed. Scope = Suprio''s text plus listed
+      adaptations (betas, WSD, searched keys, layout 2.0) against base configs zng_lloca_base / zng_slim_base (b988a809 verbatim,
+      model block only differs). Check 2: Z+ng median |Delta| our LLoCa vs Suprio''s network 3.7/1.5/2.3/2.0x (results.tex
+      17920-17924), tab:arch 3.3-3.7x. Check 3: bar 1.51 = d539s.json zng_1e5 three-seed 0.007789/0.005170, stated as a val-MSE
+      spread (conservative for the median); one seed per D645. Check 15: rates from the uq2 Muon HETEROSC float64 n=4 batch-1024
+      smokes, LLoCa 0.1205 s/step -> 6.7 h, slim 2.0 0.2298 s/step -> 12.8 h (job limit 16 h); production path smoke runs
+      beside the searches, before any production run. Check 12: 8 trials, waves 3,3,2, t_steps [2e5], lr window [8.3e-4, 7.5e-3]
+      around c = 2.49e-3 = geometric mean of the D507 Muon bests carried to 2e5 (3.5e-3, 1.8e-3), per fa-canonical-setup;
+      the AdamW surface value 5.95e-4 sits just below the window, caught by the edge rule. Finish ~35 h LLoCa, ~53 h slim.
+      Check 14: data.memmap false, run dirs 40-41 MB (du on CC), <=2 GB alive + ~1.2 GB recipe caches against 8.9 GB free
+      on CC with its 5 GB gate margin: fits, thin; watch CC disk as production runs accumulate. Cost ~270 GPU-h under D674
+      (''Yes go ahead, just please send everything for once''). Searched: slim, Z+ng, zng, Suprio, LLoCa-Transformer, tab:arch,
+      seed in results.tex; sweep/*zng* configs (tp_zng_hpo, tp_zng_d1e4_muon_*, cbs_pilot_zng_muon, pre_zng3hpo_A7), all named
+      and ruled out in prior; site decisions D633/D645/D672/D674.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
