@@ -59532,6 +59532,14 @@ entries:
       no preprocessing (A0) and R as in eq. 3 (A2) at that trial''s HPs (same HPs both arms, the A2-tuned bias stated), and
       their n=4 fine-tunes D_ft 1e3/1e4 (zngft3 path), read like steps 6/10 (median |ln ratio|, curve test, 1.51 bar); estimate
       ~25-30 GPU-h (2 parents ~11-13 h + 4 short fine-tunes), inside the entry; above 30 GPU-h goes to Joaquin first'
+    20: 'R for one loop (Joaquin 2026-12-01: ''maitre was actually doing something for the loop divergences while R doesn''t
+      maybe we can think about how to adapt this''): CPU check done (loop_k_check.py @e101167b1). Implement data.target_loop_k:
+      the one-loop target divided by R K, K = c0 + c1 sum 1/beta (heavy coloured pairs) + c2 L + c3 L^2 (heavy coloured legs)
+      + c4 sum ln y_ij + c5 sum ln^2 y_ij (coloured pairs), coefficients fitted per process by least squares on its training
+      events'' V/B (Born sidecars), stored with the data stats, divided back at scoring; test, worktree, repo review. Then
+      design (and design review) e+e- -> t tbar one loop R K against R in the compare grid''s four cells (from scratch and
+      fine-tuned from the R tree parent, D 1e3 and 1e4) and the 28-class catalogue H5 fine-tunes, smoke (D395), run within
+      the entry'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -59910,6 +59918,12 @@ entries:
         a second network; R as in eq. 3 stands'
       - 'level or A0 better: the gain is LLoCa-specific; reported to Joaquin with both networks'' numbers before the target
         is adopted for good'
+    20:
+      feeds: 'D706 carried to loops: whether one-loop targets use R alone or R times the one-loop structure K'
+      if:
+      - 'R K better than R by more than the cell''s bar in the t tbar cells and not worse on the catalogue loop classes: R
+        K becomes the one-loop target, brought to Joaquin with the figures'
+      - 'level or worse: R alone stays the one-loop target; R K recorded as tried with its numbers'
   owner:
     agent: af4908aa3cfeec3ef
     state: stopped
