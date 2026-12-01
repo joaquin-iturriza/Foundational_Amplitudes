@@ -72555,7 +72555,7 @@ entries:
     '4': 'D623: critical_batch''s finalized protocol before any GPU job'
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
-    '5': step 6's read (CPU fetch job ccj_5bcdfe657dff, slurm 65358001) and a new owner (design)
+    '5': FA-ccin2p3-2522db28
   targets:
   - batch: smoke
     wall_h: 1.0
