@@ -69557,11 +69557,6 @@ entries:
   decisions:
   - D629
   next:
-    4: 'Step 2, third design (batch 4096; design review FIX 2026-12-01, held by the GPU ask): revise once the step-time profile
-      (step 5) is read: step rate and cost from it, the production runs as a checkpoint-resumed chain of <=18 h segments (the
-      scripts/job_kit_pretrain.sh resume path ported to the catalog launch) since drive.py does not resume, in-memory for
-      catalog_v4 (fit shown: 110M events at 128G) and Daniel''s fit read from the smoke''s peak RSS, the spike read and the
-      two prior results (finding 2026-12-01) added; then re-review'
     5: 'Diagram encoder cost (step-5 finding: ~480 of 616 ms per step at batch 4096 is the llm4lhc encoder over 45504 diagrams):
       an exactly equivalent faster encode in models/diagram_encoder_llm4lhc.py (diagrams bucketed by node count instead of
       padded to N_max 10; fused attention where edge_feature_mode allows), equivalence test on CPU (outputs and gradients
@@ -70960,11 +70955,6 @@ entries:
       Searched: results.tex job_step_profile, PROFILE, s/step, memmap, memory-mapped, default25; plan show catalog_case; site
       decisions (D79).'
   step_why:
-    4:
-      feeds: 'the D629 answer: is catalog_v4 clearly better on the foundation-model extrapolations'
-      if:
-      - 'PASS and go: configs, smokes, submit at site pick''s width'
-      - 'FIX: revise once, else dead end'
     5:
       feeds: the step rate of our cells, hence their steps at matched compute (D708)
       if:
@@ -70976,8 +70966,7 @@ entries:
       if:
       - 'design passes and cost <= ~285 GPU-h: submit'
       - 'cost above ~285 by more than the profile explains: ask Joaquin first'
-  step_waits:
-    '4': step 5 profile job; Joaquin's go on the GPU ask
+  step_waits: {}
   handoff:
     state: '2026-12-01 ~18:00 UTC. Step 2 (the comparison) redesigned three times today: v1/v2 on the sweep template FIXed
       twice (input keys) -> dead end recorded; v3 (batch 4096 per the canonical row f55f97c9a and Joaquin''s ''Why 16384?
