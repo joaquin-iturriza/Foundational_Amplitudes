@@ -69496,7 +69496,8 @@ entries:
       HETEROSC <- D52/D71, final model after the sigma fit D276; 5 GB disk margin <- the submit gate''s measured-free-disk
       refusal (D19 disk rule)'
   step_waits:
-    '4': the repo-reviewer pass of the repo backlog (blocks the generator's --canonical edit the design cites)
+    '4': the design reviewer's verdict on the design recorded 2026-12-01 (and the repo-reviewer re-check of the --canonical
+      generator, uncommitted until it passes)
     '3': step 4's design and its design-reviewer PASS
   targets:
   - batch: ltuudd_vob_born
