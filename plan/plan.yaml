@@ -70405,6 +70405,12 @@ entries:
     blocks: every submission of step 2
     blocks_steps:
     - 2
+    answered_at: '2026-12-01T19:11:31+00:00'
+    decision: D710
+    withdrawn_at: '2026-12-01T19:11:31+00:00'
+    withdrawn_why: 'Superseded by Joaquin''s later decisions on this comparison: D646 (the catalogue design), D708 ''match
+      compute, not epochs'', D710 (compute matched as equal steps at equal batch) and his go at ~285 GPU-h; the cost and the
+      regeneration scope this ask priced are no longer the design'
   - ask: 'GPU budget: about 305 GPU-h, above 100 with no decision covering this cost. Joaquin, the catalogue comparison as
       you set it today (both catalogues x quantum numbers or pIDs; 10 epochs of each catalogue; lr centred at 3x the AdamW
       law with a small search; Muon weight decay 0.01, lr floor 1e-8): per catalogue-and-input cell a 4-trial search of the
