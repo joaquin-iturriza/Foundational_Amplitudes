@@ -69268,7 +69268,7 @@ entries:
       only. Searched docs/results.tex for gg_ttbar, gg_ttx, qcdborn and g g -> t t~; decisions D17, D102, D130, D142, D145,
       D154, D657; the kit benchmark probe recipe.'
   step_waits:
-    '2': FA-ccin2p3-9ef5e937
+    '2': FA-ccin2p3-779ffb09
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
