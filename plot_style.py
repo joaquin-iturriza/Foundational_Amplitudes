@@ -1292,7 +1292,10 @@ def layout_record(fig, name: str = "figure") -> dict:
                 legend_inside = False
     if fig.legends:   # CLAUDE.md: legend inside the axes; a figure-level legend (ps.shared_legend) is outside
         legend_inside = False
-    rec = {"outside_text": outside, "rotated_ticks": rotated, "legend_inside": legend_inside}
+    # a table or a grid of numbers drawn as an image (CLAUDE.md 55b466b98): text annotations on a heatmap, or ax.table
+    cells = sum(len(ax.tables) + (len(ax.texts) if (ax.images or any(type(c).__name__ == "QuadMesh" for c in ax.collections))
+                                  and len(ax.texts) >= 4 else 0) for ax in fig.axes)
+    rec = {"outside_text": outside, "rotated_ticks": rotated, "legend_inside": legend_inside, "number_cells": cells}
     if outside or rotated or not legend_inside:
         raise FigureLayoutError(f"{name}: " + "; ".join(
             ([f"text outside the canvas: {', '.join(outside)}"] if outside else [])

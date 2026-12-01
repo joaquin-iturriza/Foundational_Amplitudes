@@ -347,6 +347,10 @@ def legend_findings(tool_input, cwd, drafts=None):
         elif lay.get("outside_text") or lay.get("rotated_ticks") or not lay.get("legend_inside"):
             bad.append("%s: layout record shows text off the canvas %s, %s rotated tick labels, or a legend outside "
                        "its axes: redraw it" % (p, lay.get("outside_text"), lay.get("rotated_ticks")))
+        if lay and lay.get("number_cells"):
+            bad.append("%s: a table or grid of numbers drawn as an image (%d annotated cells): plot the quantities "
+                       "themselves (CLAUDE.md: a result reaches Joaquin as a plot, never a table or grid of numbers)"
+                       % (p, lay["number_cells"]))
         if script and rejects is None:
             rejects = rejected_producers()       # read only when a sent figure names a producer
         rej = rejects.get(repo_rel(script)) if script else None
