@@ -58904,7 +58904,7 @@ entries:
     - FA-ccin2p3-d19efe98
     - FA-ccin2p3-f48e7f41
     - FA-ccin2p3-fc0b09cd
-    commit: f9329fc80
+    commit: a1aecd126
     paths:
     - analysis/preproc_settle/colourless_read.py
     - analysis/preproc_settle/cost_model.py
@@ -58923,20 +58923,26 @@ entries:
     - analysis/preproc_settle/data_savings.py
     - analysis/preproc_settle/factor_variance.py
     - analysis/preproc_settle/launch.py
+    - analysis/preproc_settle/lr_centre_zng.py
     - analysis/preproc_settle/narrow_check.py
     - analysis/preproc_settle/read.py
     - analysis/preproc_settle/score.py
     - analysis/preproc_settle/verdict_figs.py
+    - analysis/preproc_settle/zng_lloca_base/config.yaml
     - analysis/zng_uq/benchmark.py
     - models/lgatr_slim_mup.py
+    - recipes/zngarch_uq2_zgggg.yaml
     - scripts/job_kit.sh
     - scripts/job_pre_h5.sh
     - scripts/job_zng_zeroshot.sh
+    - sweep/sweep_config_zngarch_lloca_z4g.yaml
+    - sweep/sweep_config_zngarch_slim_z4g.yaml
     - tests/test_antenna_target.py
     - tests/test_preproc_score.py
     - tools/kit_curves.py
     - tools/kit_hardps.py
     - tools/kit_zoom.py
+    - tools/zng_uq.py
   dead_ends:
   - tried: Working-point design of 2026-11-28T22:57 (819 GPU-h, 584 runs, ~36 h at CC's 37 GPUs, cost_model.py @4818d9c4e),
       second design review
