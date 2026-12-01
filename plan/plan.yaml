@@ -54971,9 +54971,9 @@ entries:
     decision: D718
   owner:
     agent: a21b8d52cb75bf027
-    state: working
+    state: stopped
     since: '2026-12-01T05:05:13+00:00'
-    state_at: '2026-12-01T20:43:12.257000+00:00'
+    state_at: '2026-12-01T20:52:56.424000+00:00'
     context: 176803
     context_at: '2026-12-01T21:02:22+00:00'
   designs:
@@ -59947,7 +59947,7 @@ entries:
     agent: af4908aa3cfeec3ef
     state: stopped
     since: '2026-12-01T20:08:29+00:00'
-    state_at: '2026-12-01T20:47:13+00:00'
+    state_at: '2026-12-01T20:48:21.912000+00:00'
     context: 240070
     context_at: '2026-12-01T20:38:30+00:00'
   designs:
@@ -68525,9 +68525,9 @@ entries:
       text D702 approves.'
   owner:
     agent: ae2f0c1025ada5ccf
-    state: stopped
+    state: working
     since: '2026-12-01T18:36:41+00:00'
-    state_at: '2026-12-01T20:39:08.438000+00:00'
+    state_at: '2026-12-01T21:02:05.648000+00:00'
     context: 281104
     context_at: '2026-12-01T20:39:50+00:00'
   designs:
@@ -70683,7 +70683,7 @@ entries:
     agent: a3644fabd50ef33a7
     state: working
     since: '2026-12-01T20:41:03+00:00'
-    state_at: '2026-12-01T20:41:03+00:00'
+    state_at: '2026-12-01T21:02:07.629000+00:00'
     context: 145208
     context_at: '2026-12-01T21:02:40+00:00'
   findings:
