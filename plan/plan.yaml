@@ -68539,7 +68539,7 @@ entries:
       text D702 approves.'
   owner:
     agent: ae2f0c1025ada5ccf
-    state: stopped
+    state: closed
     since: '2026-12-01T18:36:41+00:00'
     state_at: '2026-12-01T21:07:34.642000+00:00'
     context: 296476
@@ -70339,46 +70339,36 @@ entries:
       differ from their LLoCa twins only in the model block (diffed all 34). New launch path: D395 smoke of a slim pretraining
       (TL3, 50 steps, also timed) and a slim fine-tune trial from it, then re-price at the slim rate against ~141 GPU-h.'
   handoff:
-    state: 'GPU design of MK''s story line (backups/mk_loop_targets/mk_storyline_2026-12-01.txt) PASSED 2026-12-01 18:16 (third
-      attempt; dead end recorded for the second). Generator: sweep/gen_transfer_pilot.py --canonical (aa31478ab, repo-reviewed):
-      Muon, HETEROSC + sign head, R as in eq. 3, template space, lr from lr_law, use_diagrams false; --vob = V/B with R off
-      (MK''s network 2); --ltu-pre = 4 pretrainings, n_trials 1. Configs committed: sweep/sweep_config_ltu_pre_{T,TL1,TL2,TL3}.yaml,
-      sweep_config_ltumk_{scr,scrvb}_{uubar_ddbar_qcdborn_nlo,uubar_ZZ_nlo,gg_ttbar_nlo}_d{4..8}.yaml. Smoke (D395), all on
-      CC at code bc21d7bd76: S1 FA-ccin2p3-1487d4b6 (trial_job.sh, ltu_pre_TL3, --hp-idx 99 --t-steps 50, lr 1.33e-3, muon_wd
-      0.0217, eta_min 3e-9; run dir runs/ltu_pre_TL3/trial_0099, delete after as debris) still out; S2 FA-ccin2p3-6788aea7
-      (job_config_smoke, ltumk_scr_uubar_ddbar_qcdborn_nlo_d4) and FA-ccin2p3-ff856d16 (ltumk_scrvb same cell) ended cleanly
-      per E11518 (left open for the next owner; logs not yet read). NEXT: (1) read the S2 logs: sigma stage, plots, offshell
-      masks N=P; job_eval_delta.sh on both runs/zz_smoke/<RUN> dirs, check preds_test raw truth = pool V (rel 1e-6) for R
-      and V/B; (2) when S1 ends: steady-state s/step over its last 25 steps at batch 16384; generate the fine-tune smoke config
-      (gen_transfer_pilot.py --canonical --bw-off --batch-search --family ltumk_ftTL --probes gg_ttbar_nlo --ks 4 --ft <S1
-      best ckpt on CC> --parent-offshell auto; delete the smoke config after) and run job_config_smoke.sh 50 steps + eval_delta;
-      (3) price: total = 5 x (64000 x rate + sigma) + 94 GPU-h of cells (0.73 GPU-h per 5-D row-run, re-check against the
-      S2 run time under Muon); <= ~141 GPU-h (D702 ~122 + D707 ~19): pretrainings go (T at seed 42 hp-idx 0 and seed 43 hp-idx
-      1 via --hp seed=43, TL1-TL3 hp-idx 0; same hp as S1; wall target 1.15 x 64000 x rate, limit 1.5x, plan target first);
-      > ~141: pretrainings + fine-tunes wait on Joaquin (plan ask with measured rate and both totals 136/188); (4) scratch
-      arms go either way: drive.py --config each of the 30 ltumk_scr/scrvb configs --item loop_transfer_uudd --sites ccin2p3,
-      waves 3,3,2, site pick width, plan target ~3 h, --est-gpu-hours from the design; site item set --est-gpu-hours ~141
-      from D702/D707 first; (5) after each search: best rerun at seeds 43, 44 (job_rerun_trial.sh <trial> - s<n> seed=<n>);
-      fine-tunes (ltumk_ftT from T-42, ltumk_ftTL from TL1/TL2/TL3 per target) after parents; ftT best HPs rerun from T-43
-      at seeds 42-44; (6) write analysis/loop_transfer_uudd/transfer_read.py while the runs train. CC disk 45 GB free, under
-      the 60 GB alarm floor; peak ~29 GB unpruned: prune each search''s non-best models as it ends (scripts/prune_site.sh).
-      Draft section done: ~/drafts/fm_amplitudes_2026-11/paper.tex sec:looptransfer (4956e27, bcd36e1, 654f5cd), reviewer
-      PASS.'
-    decisions: 'Joaquin''s: D628, D657, D702 (go ~122 GPU-h), D703 (four networks), D704 (new section), D706 (R), D707 (second
-      T seed), D698-D700 (batch), D633, D649, D613/D636, D395, D685/D687 (canonical), diagram encoder off (2026-12-01). Mine:
-      pretraining batch 16384 (on the steps-wall frontier from par:cbs_scan, level with 8192 within an estimate); pretraining
-      HPs fixed at the lr law centre 1.33e-3, muon_wd 0.0217 (template search best), eta_min 3e-9 (window middle), one run
-      each; fine-tune and scratch batch searched in every cell (no run exists in this Muon + R + one-loop regime, D700 exploration
-      branch); scratch lr window by hand from the law at min/max batch (lr_law refuses a searched batch with its B_eff term);
-      all on CC (lxplus quota unread, Jean Zay down and unstaged); family prefix ltumk_; cost bar exactly the approved ~141.'
-    ruled_out: R on the V/B arm (MK's network 2 is V/B; no words of Joaquin's give an exception, the source is MK's text);
-      a 15% cost slack above the approval; R stacked on the propagator factor (--canonical needs --bw-off); git stash in the
-      shared checkout (--allow-dirty used, others' files only).
-    running: FA-ccin2p3-1487d4b6 (smoke S1, pretraining TL3 50 steps); E11518 open (S2 runs 6788aea7, ff856d16 ended clean)
-    files: sweep/gen_transfer_pilot.py, tests/test_gen_transfer_pilot_set.py, sweep/sweep_config_ltu_pre_*.yaml, sweep/sweep_config_ltumk_*.yaml,
-      recipes/ltu_mk_T/TL1/TL2/TL3.yaml, analysis/loop_transfer_uudd/vb_threshold_width.py (guard e38187ba4), backups/mk_loop_targets/mk_storyline_2026-12-01.txt,
-      design drafts /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/design/*.txt
-    written: '2026-12-01T18:35:14+00:00'
+    state: 'Switched to L-GATr slim (D721). LLoCa runs cancelled: 5 pretrainings (dafc8021, 7e818634, d4e5fff9, 9f31bedc,
+      472dd009) and 54 scratch trials; 39 finished LLoCa scratch trials kept as a labelled side result (sweeps_local/ltumk_scr*,
+      CC runs/ltumk_scr*; family ltumk_ = LLoCa). Smokes S1 1487d4b6, S2 6788aea7, ff856d16 READ (clean; LLoCa rate 0.414
+      s/step at 16384); S2 eval_delta 6db0308a done 2/2; the truth-check CPU job ccj_01bceab61ee7 (raw truth vs pool V or
+      V/B) never read: rerun transfer_read.py collect on the zz_smoke tags. LLoCa fine-tune smoke c28bf040 found a defect:
+      _map_head_to_own_stats asserted on a per-dataset parent (23 standardizations); fixed (readout loaded unchanged) with
+      a test. Two diffs, uncommitted and WAITING ON THE REPO-REVIEWER PASS (agent a5d9e1e762a679a50; its findings 2-4 are
+      in other agents'' work: config/default.yaml optimizer guard, relabel_pools live readers, mup/scaling scripts model=lloca;
+      my finding 1 accepted): backups/loop_transfer_uudd/slim_switch.diff (gen_transfer_pilot --canonical -> model lgatr_slim,
+      ltu_pre_slim_* names, STEP_FACTOR lgatr_slim 1.5 estimate from tab:arch; transfer_read FAM ltumk_slim_; test) and backups/loop_transfer_uudd/headmap_fix.diff
+      (base_experiment.py + tests/test_head_map_own_stats.py). The 35 slim configs are in the checkout untracked (sweep/sweep_config_ltu_pre_slim_*,
+      ltumk_slim_*). After the pass: (1) git apply both diffs, commit, site sync ccin2p3; (2) slim smoke D395: trial_job.sh
+      ltu_pre_slim_TL3 50 steps hp-idx 99 (design HPs, timed) and chained a detached fine-tune trial on sweep_config_ltumk_slim_ftTL_gg_ttbar_nlo_d4.yaml
+      from its checkpoint, then eval_delta on it (check the fine-tune log loads the parent''s weights and tokenizer); (3)
+      replace STEP_FACTOR''s 1.5 with the measured slim rate (reviewer''s condition), regenerate the 35 configs; (4) re-price:
+      ~8 GPU-h already spent today (LLoCa, incl. cancelled) + slim total against ~141 GPU-h (D702+D707); above it ask Joaquin
+      first; (5) resubmit 5 slim pretrainings (T s42 hp-idx 0, T s43 hp-idx 1 --hp seed=43, TL1-TL3) with wall target from
+      the measured rate, and the 30 slim scratch searches by drive.py (CC); (6) delete smoke debris (ftTL smoke configs, runs/ltu_pre_TL3/trial_0099,
+      runs/ltu_pre_slim_TL3/trial_0099, runs/ltumk_ftTL_gg_ttbar_nlo_d4/trial_0099).'
+    decisions: 'Joaquin''s: D721 (slim, same HPs), D702 ~122 + D707 ~19 GPU-h, D703, D706, D628, D395. Mine: cell wall time
+      at 0.13 s/step (ladder cells'' slowest median, finetune_hp.json), drive.py declares est-gpu-hours on every site (b42abeb3e;
+      the gate counted the 1.5x limit); slim x1.5 step cost until measured; per-dataset parent -> head not mapped (no parent
+      function for a held-out target); LLoCa fine-tune smoke not resubmitted (slim smoke covers the path).'
+    ruled_out: 'raising the item estimate past 141; job_config_smoke.sh for a fine-tune smoke (it drops fine_tune.pretrained_path
+      without base_config: use trial_job.sh); LLoCa runs for this study'
+    running: none of this entry (all LLoCa jobs cancelled)
+    files: backups/loop_transfer_uudd/slim_switch.diff, backups/loop_transfer_uudd/headmap_fix.diff, sweep/gen_transfer_pilot.py,
+      sweep/drive.py, analysis/loop_transfer_uudd/transfer_read.py, tests/test_ltu_transfer_read.py, sweep/sweep_config_ltu_pre_slim_*.yaml,
+      sweep/sweep_config_ltumk_slim_*.yaml, backups/mk_loop_targets/mk_storyline_2026-12-01.txt
+    written: '2026-12-01T21:16:40+00:00'
   step_why:
     1:
       feeds: whether the slim launch path runs end to end and what the pretrainings cost at the slim rate
