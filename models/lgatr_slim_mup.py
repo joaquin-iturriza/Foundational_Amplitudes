@@ -20,6 +20,7 @@ optimize with ``lloca.mup.MuAdamW``.
 """
 
 import torch
+import torch.nn.functional as F
 from torch import nn
 from torch.utils.checkpoint import checkpoint
 
@@ -39,6 +40,23 @@ from mup import MuReadout
 from lloca.mup import mup_parametrized
 
 from models.attention_lloca_mup import _pair_ctx_attention
+
+try:
+    from xformers.ops import memory_efficient_attention
+except ImportError:
+    memory_efficient_attention = None
+
+
+def _xformers_block_attention(q, k, v, attn_bias):
+    """xformers block-diagonal attention at the backend's 1/sqrt(d), as lgatr 2.0's xformers backend computes it.
+    lgatr 2.0 refuses that backend below torch 2.4 (its torch.compile custom op), and CC's env runs torch 2.1.2
+    (catalog_case FA-ccin2p3-90a1cc78 failed at step 0), so the same kernel is called here as LLoCa calls it.
+    q, k, v: (1, H, N, C); the head dim is zero-padded to a multiple of 8 for the kernel's alignment, as lgatr does."""
+    *lead, H, N, C = q.shape
+    pad = -C % 8
+    q, k, v = (F.pad(t, (0, pad)).reshape(1, H, N, C + pad).transpose(1, 2).contiguous() for t in (q, k, v))
+    out = memory_efficient_attention(q, k, v, attn_bias=attn_bias, scale=C ** -0.5)
+    return out[..., :C].transpose(1, 2).reshape(*lead, H, N, C)
 
 
 class MuPSelfAttention(SlimSelfAttention):
@@ -63,6 +81,8 @@ class MuPSelfAttention(SlimSelfAttention):
         pair_ctx = attn_kwargs.pop("pair_ctx", None)
         if pair_ctx is not None:   # float64: padded per-event attention at the backend's 1/sqrt(d) (q pre-scaled above)
             out = _pair_ctx_attention(q, k, v, pair_ctx, q.shape[-1] ** -0.5)
+        elif attn_kwargs.get("attn_bias") is not None:
+            out = _xformers_block_attention(q, k, v, attn_kwargs["attn_bias"])
         else:
             out = _call_attention(q, k, v, **attn_kwargs)
         h_v, h_s = _post_attention_reshape(out, self.hidden_v_channels)

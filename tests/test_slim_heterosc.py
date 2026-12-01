@@ -240,6 +240,43 @@ def test_fine_tune_refuses_other_slim_layout():
                    os.path.join(run, "config.yaml"))
     _check_slim_layout(child(layout="2.0"), ck)   # a non-slim parent is left to the loader
 
+
+def test_xformers_path_matches_dense_mask():
+    """float32 with an xformers block-diagonal bias: the slim attention calls the kernel itself (lgatr 2.0's xformers
+    backend needs torch>=2.4; CC runs 2.1.2, FA-ccin2p3-90a1cc78). The kernel is replaced by a reference that takes
+    xformers' layout (1, N, H, C), its scale and the event lengths; the result equals the dense block-diagonal mask,
+    with mixed event sizes and a head dim the kernel pads."""
+    import models.lgatr_slim_mup as m
+
+    class Bias:
+        def __init__(self, lens):
+            self.lens = lens
+
+    def kernel(q, k, v, attn_bias, scale):
+        assert q.dim() == 4 and q.shape[0] == 1 and q.shape[-1] % 8 == 0
+        out, i = torch.zeros_like(q), 0
+        for n in attn_bias.lens:
+            s = torch.einsum("nhc,mhc->hnm", q[0, i:i + n], k[0, i:i + n]) * scale
+            out[0, i:i + n] = torch.einsum("hnm,mhc->nhc", s.softmax(-1), v[0, i:i + n])
+            i += n
+        return out
+
+    torch.manual_seed(0)
+    w = _slim("HETEROSC")
+    fm, tok, _ = _batch(n_ev=4, n=5)
+    ptr = torch.tensor([0, 5, 8, 14, 20])
+    saved = m.memory_efficient_attention
+    m.memory_efficient_attention = kernel
+    try:
+        with torch.no_grad():
+            from wrappers import _block_diagonal_attn_mask
+            sc = w._scalars(tok, fm, ptr, None)
+            fast = w._run_net(fm, sc, attn_bias=Bias([5, 3, 6, 6]))
+            dense = w._run_net(fm, sc, attn_mask=_block_diagonal_attn_mask(ptr, fm.device))
+    finally:
+        m.memory_efficient_attention = saved
+    torch.testing.assert_close(fast, dense, rtol=1e-5, atol=1e-6)
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):
