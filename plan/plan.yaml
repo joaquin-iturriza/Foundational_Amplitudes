@@ -68325,9 +68325,9 @@ entries:
     - 4
   owner:
     agent: a3a7bb7626306eaf7
-    state: working
+    state: stopped
     since: '2026-12-01T15:37:35+00:00'
-    state_at: '2026-12-01T16:49:37.165000+00:00'
+    state_at: '2026-12-01T17:02:53+00:00'
     context: 192740
     context_at: '2026-12-01T16:49:57+00:00'
   designs:
