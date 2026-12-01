@@ -24,7 +24,7 @@ def scatter(base, ys, ylab):
         ax.plot([cl["ee_tt_loop"]["V/B"]], [cl["ee_tt_loop"][key]], "*", color=c, label=lab + r", $e^+e^-\to t\bar t$")
     ax.set_xlim(lo, hi); ax.set_ylim(lo, hi); ax._ps_equal_limits = True
     ax.set_xlabel(HW + r"$\ln|V/B|$"); ax.set_ylabel(ylab)
-    ps.legend(ax, "upper left")
+    ps.legend(ax, "lower right")
     ps.save(fig, os.path.join(HERE, "figs", base))
 
 
