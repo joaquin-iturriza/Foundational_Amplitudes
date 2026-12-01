@@ -72239,6 +72239,33 @@ entries:
       floor <- seed factor 1.244 (lr_figs.SEED, the paired seed runs); tercile split and >=9 trials <- three trials per tercile,
       mine; full budget >=0.9 of the longest trial <- multi-fidelity searches stop trials early (finetune_eeuu_TEST_002: 10,
       316, 500 steps)'
+    fix_at: '2026-12-01T00:12:20+00:00'
+    fix: '(1) Not a repeat (prior incomplete): docs/results.tex ~l.15253 (sec:catv2-census, analysis/catalog_v2/solo_b1k_inspect.py)
+      already measured how much each HP moved the loss within sweeps at bs=1024: lr explained 34% of the within-sweep variance,
+      warm-up 3%, EMA 1%, L2 0.2%, final lr floor 0.1%. The prior field omits it. Name it with its numbers, and either compute
+      that same variance share in sensitivity.py beside the tercile spread or say why the tercile spread replaces it (and
+      check the two agree on the catalog_v2 solo sweeps). (2) The noise floor does not match the statistic, and the outcome
+      cannot decide. The floor 1.244 is one best-run-to-best-run seed ratio (a Muon catalog_v3 pretraining pair, lr_figs.SEED).
+      The statistic is max/min of three tercile medians of a few trials each, which also carry the co-varying HPs'' residuals.
+      A no-effect HP therefore gives a spread above 1 that grows as trials get fewer, so 1.244 is not its null. On data/sensitivity.json
+      every non-lr HP sits at share_below_seed 0.43-0.64 (e.g. scratch warm-up 0.44, L2 0.50, EMA on/off 0.64), right at the
+      ''most searches'' line. Fix: give each search a permutation null (shuffle the HP''s values across that search''s full-budget
+      trials and recompute the same spread, about 200 shuffles). An HP mattered in a search when its spread is above the null''s
+      95th percentile. Yes/no: the share of searches where it mattered is above or below 0.5. Source: the permutation, plus
+      D673''s words. Drop the unsourced ''at or near''. Keep the seed factor as a drawn reference only. (3) Excluding failure
+      penalties drops the HP''s largest effect. A trial that blew up at a warm-up or lr value is the HP mattering, and the
+      rules say a run that blows up is listed apart, never dropped. Keep the penalty values out of the medians (the 2b6089731/854fc5c12
+      fix is right for that), but report each HP''s failure share per tercile beside its spread in sensitivity.json and the
+      figure caption. This answers D673 (''how much the hp mattered''). (4) Tie band of the |ln ratio| pairs has no source.
+      The outcome of step 5 turns on ''flips or ties on |ln ratio|'', but score_pairs.py scores no seed pair, so no seed spread
+      in median |ln(|M|^2_pred/|M|^2_true)| exists for these reads. muon_long.json''s R_seed (PP4 1.056, EE4 0.968) is in
+      MSE. Fix: add the 68k seed pair (muon_long seed_pair FA-ccin2p3-804a65bc / 66e8c31f) to the same CPU scoring job if
+      its predictions are saved, and use the 95% bootstrap over classes widened by that |ln R_seed|, the convention of results.tex
+      l.3295. If its predictions are not saved, state that the MSE R_seed widens the |ln ratio| interval, as an assumption.
+      Checked and fine: the sensitivity moves between HPs on existing data (spread medians lr 1.79/3.38/1.67 against warm-up
+      1.29/1.24/1.18 and EMA on/off 1.15/1.07/1.12, matching the check field). The four prediction folders exist on CC with
+      1301 PP4 and 169 EE4 files each. The scheduler pair''s runs match the MSE pair''s (388dcd45 against 9538e607). Nothing
+      trains, so the loss, preprocessing, sweep, disk and lr re-tune checks do not apply.'
   findings:
   - at: '2026-11-30T15:07:38+00:00'
     text: 'A stash -u by another agent (stash@{0} ''ltu_sync_others'', loop_transfer_uudd) removed untracked files of other
