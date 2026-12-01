@@ -68300,9 +68300,9 @@ entries:
     - 4
   owner:
     agent: a3a7bb7626306eaf7
-    state: stopped
+    state: working
     since: '2026-12-01T15:37:35+00:00'
-    state_at: '2026-12-01T16:34:19.329000+00:00'
+    state_at: '2026-12-01T16:49:37.165000+00:00'
     context: 192740
     context_at: '2026-12-01T16:49:57+00:00'
   designs:
@@ -69723,7 +69723,7 @@ entries:
     agent: a767fdcda59c5ff42
     state: working
     since: '2026-12-01T16:29:57+00:00'
-    state_at: '2026-12-01T16:29:57+00:00'
+    state_at: '2026-12-01T16:49:43.724000+00:00'
     context: 152114
     context_at: '2026-12-01T16:50:09+00:00'
   findings:
