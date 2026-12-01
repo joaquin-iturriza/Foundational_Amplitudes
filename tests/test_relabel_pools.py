@@ -130,6 +130,11 @@ def test_loaders_refuse_short_alphas(tmp_path):
     np.save(pool[:-4] + ".alphas.npy", np.full(10, 0.1))
     with pytest.raises(AssertionError):
         load_alphas(pool)
+    from data_mmap import _alphas_identity   # the cache key path refuses it too, so an old cache is never reopened on it
+    with pytest.raises(AssertionError):
+        _alphas_identity(pool)
+    np.save(pool[:-4] + ".alphas.npy", np.full(20, 0.1))
+    assert _alphas_identity(pool) is not None
 
 
 def test_stale_alphas_runs(tmp_path):

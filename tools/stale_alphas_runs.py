@@ -9,6 +9,8 @@ import glob, json, os, sys
 
 import yaml
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STALE = {f.rsplit("_", 4)[0]: f for f in json.load(open(os.path.join(ROOT, "analysis/extrap_explain/data/stale_alphas_train.json")))}
 SIDE_ROWS = 10000
@@ -47,7 +49,8 @@ if __name__ == "__main__":
     roots = sys.argv[1:]
     if not roots:
         import siteconf
-        roots = [os.path.expanduser("~/.local/share/ccorch/artifacts/FA"), siteconf.RESULTS_DIR, siteconf.SWEEP_DIR]
+        from tools.cache_guard import ARTIFACTS
+        roots = [ARTIFACTS, siteconf.RESULTS_DIR, siteconf.SWEEP_DIR]
     n = 0
     for r in roots:
         for c in glob.iglob(os.path.join(r, "**", "config.yaml"), recursive=True):

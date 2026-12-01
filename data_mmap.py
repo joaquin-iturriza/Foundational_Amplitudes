@@ -412,7 +412,10 @@ def _alphas_identity(pool):
     if not os.path.exists(a):
         return None
     pid = pool_identity(pool)
-    return ["alphas_of_rows", pid] if str(pid[2]).startswith("rows:") else pool_identity(a)
+    if str(pid[2]).startswith("rows:"):
+        return ["alphas_of_rows", pid]
+    load_alphas(pool)   # a sidecar of another length refuses here too, so a cache built on it before is never reopened
+    return pool_identity(a)
 
 
 def write_pool_stub(train, others, z):
