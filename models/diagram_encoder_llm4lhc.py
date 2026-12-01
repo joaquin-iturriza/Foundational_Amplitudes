@@ -133,6 +133,24 @@ def _label(pdg, vocab):
     return vocab[pdg]
 
 
+# rows per chunk of the label-table products below: their table gradient is a product with a long inner dimension (all
+# T * N node rows) and a (V, d) output, which cuBLAS ran as one serial sgemm (29 ms each, 6 per step, on catalog_v4's
+# 45504 diagrams on a V100, profile FA-ccin2p3-3f940f83); per-chunk products summed (split-K) give the same sum
+LABEL_CHUNK = 8192
+
+
+def rows_at_table(a, table):
+    """``a @ table`` for a (h, K, c), table (h, c, V) -> (h, K, V), with K cut into LABEL_CHUNK-row chunks (zero-padded)
+    so that autograd forms the table's gradient as one product per chunk, summed over chunks by the expand."""
+    h, K, c = a.shape
+    if K <= LABEL_CHUNK:
+        return a @ table
+    C = -(-K // LABEL_CHUNK)
+    a = torch.nn.functional.pad(a, (0, 0, 0, C * LABEL_CHUNK - K)).view(h * C, LABEL_CHUNK, c)
+    t = table.unsqueeze(1).expand(h, C, c, table.shape[-1]).reshape(h * C, c, table.shape[-1])
+    return torch.bmm(a, t).view(h, C * LABEL_CHUNK, -1)[:, :K]
+
+
 # {lap_pe_key(adj): (n, k) float32}: Laplacian PEs as computed where a model was trained. Within a degenerate
 # eigenspace (b b~ > h h: eigenvalue 1 twice) eigh's basis is whatever the machine's LAPACK kernel returns, and a
 # model learned that basis: read on another CPU kernel the same model gave MSE 0.4173 against 0.2791 (dan_zeroshot_v4).
@@ -379,7 +397,10 @@ class GraphTransformerLayer(nn.Module):
             idx = labels.unsqueeze(1).expand(B, self.num_heads, -1, -1)       # (B, h, N, N)
         if key_table is not None:
             # q_i . r^K_{l_ij} for node pairs (i, j >= 1): a per-label table then a gather
-            qk_lab = torch.einsum("bhmd,vhd->bhmv", q[:, :, 1:], key_table)   # (B, h, N, V)
+            N = q.shape[2] - 1
+            qn = q[:, :, 1:].permute(1, 0, 2, 3).reshape(self.num_heads, B * N, -1)
+            qk_lab = rows_at_table(qn, key_table.permute(1, 2, 0)).view(
+                self.num_heads, B, N, -1).permute(1, 0, 2, 3)                # (B, h, N, V)
             ek = torch.gather(qk_lab, -1, idx) * adj_f * scale
             scores = scores.clone()
             scores[:, :, 1:, 1:] = scores[:, :, 1:, 1:] + ek
@@ -392,7 +413,10 @@ class GraphTransformerLayer(nn.Module):
             V = val_table.shape[0]
             mass = w.new_zeros(B, self.num_heads, w.shape[2], V)
             mass.scatter_add_(-1, idx, w)                               # (B, h, N, V)
-            ev = torch.einsum("bhmv,vhd->bhmd", mass, val_table)
+            N = mass.shape[2]
+            mn = mass.permute(1, 0, 2, 3).reshape(self.num_heads, B * N, V)
+            ev = rows_at_table(mn, val_table.permute(1, 0, 2)).view(
+                self.num_heads, B, N, -1).permute(1, 0, 2, 3)                # (B, h, N, d)
             out = out.clone()
             out[:, :, 1:] = out[:, :, 1:] + ev
         out = self.out(out.transpose(1, 2).reshape(B, M, H))
@@ -429,6 +453,10 @@ class LLM4LHCDiagramEncoder(nn.Module):
         for name in ("node_types", "node_mask", "adj", "edge_labels", "lap_pe", "seg",
                      "ext_label", "ext_dir", "ext_count", "n_diagrams"):
             self.register_buffer(name, getattr(diagrams, name), persistent=False)
+        # the edges' flat positions in (T, N, N) and their labels: the label bias is looked up on the edges only (its
+        # embedding backward, a sort over every index, then runs over the edges instead of all T * N * N pairs)
+        self.register_buffer("edge_pos", self.adj.reshape(-1).nonzero().squeeze(1), persistent=False)
+        self.register_buffer("edge_lab", self.edge_labels.reshape(-1)[self.edge_pos], persistent=False)
 
         H = self.hidden_size
         if mode in ("pooled", "per_diagram"):
@@ -492,7 +520,8 @@ class LLM4LHCDiagramEncoder(nn.Module):
         x = torch.cat([self.cls_token.to(dt).expand(T, 1, H), x], dim=1)        # (T, M, H)
         attn_mask = torch.cat([torch.ones(T, 1, dtype=torch.bool, device=x.device),
                                self.node_mask], dim=1)
-        eb = self.edge_label_bias(self.edge_labels).to(dt) * self.adj.unsqueeze(-1).to(dt)
+        eb = x.new_zeros(T * N * N, h).index_copy(0, self.edge_pos, self.edge_label_bias(self.edge_lab).to(dt))
+        eb = eb.view(T, N, N, h)                                                  # gated by the adjacency
         edge_bias = x.new_zeros(T, h, N + 1, N + 1)
         edge_bias[:, :, 1:, 1:] = eb.permute(0, 3, 1, 2)
         key_table = val_table = None
