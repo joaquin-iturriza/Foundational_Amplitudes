@@ -265,7 +265,7 @@ def plot(only=()):
         T = targets(z, k)
         v = {n: x - np.median(x) for n, x in T.items()}
         if k == "ee_tt_loop":
-            X = [(z[f"{k}/beta"].astype(float), r"top velocity $\beta$ in the $t\bar t$ frame"),
+            X = [(z[f"{k}/beta"].astype(float), r"$\beta_t$ ($t\bar t$ frame)"),
                  (z[f"{k}/cost"].astype(float), r"$\cos\theta_t$ to the beam")]
         elif k.startswith("ee_uug"):
             X = [(np.log10(z[f"{k}/ymin"].astype(float)), r"$\log_{10}y_{\min}$," "\n" r"$y_{\min}=\min_{i<j}2p_i\cdot p_j/\hat s$"),
@@ -279,13 +279,13 @@ def plot(only=()):
         e = np.linspace(lo, hi, 61)
         for n, x in v.items():
             axs[0].stairs(np.histogram(x, e)[0], e, color=col[n], **LS.get(n, {}))
-        axs[0].set_yscale("log"); axs[0].set_xlabel("target, shifted so its\noverall median is 0"); axs[0].set_ylabel("events")
+        axs[0].set_yscale("log"); axs[0].set_xlabel(r"$T-\mathrm{med}\,T$, $T=\ln(|\mathcal{M}|^2/F)$"); axs[0].set_ylabel("events")
         for i, (xv, xl) in enumerate(X, 1):
             ms = [_band(axs[i], xv, x, 12, color=col[n], **LS.get(n, {}), **({"label": NAMES[n]} if i == 2 else {}))
                   for n, x in v.items()]
             lo_, hi_ = min(m.min() for m in ms), max(m.max() for m in ms)
             axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + (2.6 if i == 2 else 0.05) * (hi_ - lo_ + 1e-9))   # headroom: the legend sits clear of the curves
-            axs[i].set_xlabel(xl); axs[i].set_ylabel("median per bin of the shifted target")
+            axs[i].set_xlabel(xl); axs[i].set_ylabel(r"$\mathrm{med}_{\rm bin}(T-\mathrm{med}\,T)$")
             axs[i].margins(x=0.06)
             a, b = axs[i].get_xlim()   # ticks off the panel's edges: an edge tick's label would leave the canvas
             axs[i].set_xticks([t for t in axs[i].get_xticks() if a + 0.05 * (b - a) < t < b - 0.05 * (b - a)])
@@ -341,7 +341,7 @@ def plot_tp():
                 if v != "lnM2":   # true_pred_hist's floor is one event; a weighted bin's share goes far below it
                     pos = [x for a in arms for x in np.asarray(d[a]) / nt if x > 0] + [x / nt for x in d["truth"] if x > 0]
                     axs[i].set_ylim(bottom=0.5 * min(pos))
-                axs[i].set_ylabel("events" if v == "lnM2" else r"fraction of true $\sum|\mathcal{M}|^2$")
+                axs[i].set_ylabel("events" if v == "lnM2" else r"$\sum_{\rm bin}|\mathcal{M}|^2/\sum|\mathcal{M}|^2_{\rm true}$")
             ps.process_label(axs[0], DS[k][2])
             ps.legend(axs[0], "upper left")
             ps.save(fig, os.path.join(HERE, "figs", f"truepred_{k}{suf}"))
@@ -398,7 +398,7 @@ def plot_merge(only=()):
         e = np.linspace(lo, hi, 61)
         for n, x in v.items():
             axs[0].stairs(np.histogram(x[np.isfinite(x)], e)[0], e, color=col[n], lw=2 if n == "u" else 1.2)
-        axs[0].set_yscale("log"); axs[0].set_xlabel("value, shifted so its\noverall median is 0"); axs[0].set_ylabel("events")
+        axs[0].set_yscale("log"); axs[0].set_xlabel(r"$V-\mathrm{med}\,V$"); axs[0].set_ylabel("events")
         X = [(ly, r"$\log_{10}y_{\min}$," "\n" r"$y_{\min}=\min_{i<j}2|p_i\cdot p_j|/\hat s$")]
         if not fixed:
             X.append((0.5 * m["lnshat"], r"$\ln\sqrt{\hat s}$," "\n" r"$\sqrt{\hat s}$ in GeV"))
@@ -410,7 +410,7 @@ def plot_merge(only=()):
                                 **({"label": lab[n]} if i == 1 else {})))
             lo_, hi_ = min(q.min() for q in ms), max(q.max() for q in ms)
             axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + 0.05 * (hi_ - lo_ + 1e-9))
-            axs[i].set_xlabel(xl); axs[i].set_ylabel("median per bin of the shifted value")
+            axs[i].set_xlabel(xl); axs[i].set_ylabel(r"$\mathrm{med}_{\rm bin}(V-\mathrm{med}\,V)$")
         a = axs[-1]
         eq = np.unique(np.quantile(ly, np.linspace(0, 1, 13)))
         b = np.clip(np.digitize(ly, eq[1:-1]), 0, len(eq) - 2)

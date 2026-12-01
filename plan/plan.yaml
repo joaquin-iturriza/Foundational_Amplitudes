@@ -68192,17 +68192,18 @@ entries:
   decisions:
   - D628
   next:
-    2: 'MK''s setup, CPU part (D657): settle-first checks recorded (finite part C_F(pi^2-8) on e+e- -> u u~, coupling orders,
-      tree vs loop inputs, sign), then scripts/job_ltu_ew_full.sh on CC: the electroweak one loops of e+e- -> u u~, d d~,
-      mu+ mu- over 25-1000 GeV (MK''s named extension) and the Born sidecars of the one-loop targets'' train pools (u u~ ->
-      d d~, u u~ -> Z Z, u u~ -> t t~)'
-    3: 'MK''s setup, GPU (D657): pretrainings T (rungs 1-8 + tree u u~ -> Z Z), T+L1 (+ one-loop e+e- -> u u~, u u~ -> Z Z),
-      T+L2 (+ one-loop e+e- -> u u~, u u~ -> d d~), same 64000 steps at hp73; per target (u u~ -> d d~ main, u u~ -> Z Z cross-check)
-      scratch on ln|V| with the sign head, scratch on V/B x exact Born, fine-tuned from T, fine-tuned from T+L; D = 10^2..10^4,
-      8-trial searches with the batch searched, three seeds; extensions u u~ -> t t~ one loop (T+L3 = T + one-loop e+e- ->
-      t t~, 362-1000) and electroweak e+e- -> d d~ one loop 25-1000 (T+L4 = T + EW e+e- -> u u~, mu+ mu-); read in median
-      |ln(pred/true)| with median |delta V/B| beside it. Smoke first (D395); the batch after Joaquin''s confirm (above 30
-      GPU-h).'
+    2: 'MK''s QCD-only update (Zulip 2026-12-01), CPU: scripts/job_ltu_qcd_pools.sh on CC, probe (recipes/ltu_mk_qcd_pools_probe.yaml)
+      then full (recipes/ltu_mk_qcd_pools.yaml, LTU_VOB for the Born sidecars): tree and one-loop QCD g g -> t t~ 362/363-1000,
+      pure-QCD-born one loops of u u~ -> t t~ 362-1000 and u u~ -> d d~ 25-1000; MT 172.5, WT 0; then site copy CC -> lxplus;
+      V/B read against the mixed-born pools and kit''s v4_gg_ttx_nlo'
+    3: 'MK''s setup with his 2026-12-01 update (QCD only, one m_t), GPU: pretrainings T (rungs 1-8 + tree u u~ -> Z Z + tree
+      g g -> t t~), T+L1 (+ one-loop e+e- -> u u~, u u~ -> Z Z; for u u~ -> d d~), T+L2 (+ one-loop e+e- -> u u~, pure-QCD-born
+      u u~ -> d d~; for u u~ -> Z Z), T+L3 (+ one-loop e+e- -> u u~, pure-QCD-born u u~ -> t t~; for g g -> t t~), same 64000
+      steps at hp73; per target (u u~ -> d d~ pure-QCD born main, u u~ -> Z Z cross-check, g g -> t t~ the harder third) scratch
+      on ln|V| (sign head if V changes sign), scratch V/B x exact Born, fine-tuned from T, fine-tuned from T+L; D = 10^2..10^4,
+      8-trial searches with the batch searched, three seeds; read in median |ln(pred/true)| with median |delta V/B| beside
+      it. Electroweak extension and u u~ -> t t~ from e+e- -> t t~ dropped while QCD only. Smoke first (D395); the batch after
+      Joaquin''s confirm (~122 GPU-h).'
     4: 'Re-record the MK-setup design with Joaquin''s answers quoted (ladder setup now as MK''s text implies, or wait for
       preproc_settle; one pretraining seed or a seed twin of T; the GPU-h confirm) and a per-site layout that fits: Jean Zay
       (--allow-jeanzay, fswork, inode count per run dir, target and parent pools site-copied), each search''s non-best models
@@ -68276,8 +68277,8 @@ entries:
     state: working
     since: '2026-12-01T12:29:46+00:00'
     state_at: '2026-12-01T12:29:46+00:00'
-    context: 115772
-    context_at: '2026-12-01T12:31:58+00:00'
+    context: 193988
+    context_at: '2026-12-01T12:41:46+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
@@ -69006,6 +69007,85 @@ entries:
       design must carry his answer. Fix: ask now with plan ask (ladder setup as MK''s text implies, ''from scratch on log
       V'' and ''ladder steps 1-8'', or wait for preproc_settle; it can be one message with the GPU-h confirm and the T seed-twin
       question) and record the design again with his answer quoted. Nothing else needs to change.'
+  - at: '2026-12-01T12:45:08+00:00'
+    question: 'CPU generation for MK''s update (Zulip 2026-12-01, backups/mk_loop_targets/kramer_zulip_2026-12-01.txt, carried
+      here: ''start with QCD corrections only ... with one consistent choice of m_t everywhere: tree-level qq->tt and gg->tt;
+      one-loop QCD qq->tt; one-loop QCD gg->tt; one-loop QCD-only versions of uu->dd, uu->ZZ, ee->uu, if the current ones
+      are QCD+EW''): do the four missing pools build, certify and carry exact Born sidecars in this study''s convention, so
+      the GPU arms can read them? Pools (recipes/ltu_mk_qcd_pools.yaml @f61c98c2d): tree g g > t t~ 363-1000 GeV (gg_ttbar,
+      1e5/1e4/1e4, the recipe''s mixture as the tree u u~ > t t~ of ltu_mk_T), one-loop QCD g g > t t~ 362-1000 (gg_ttbar_nlo),
+      and the pure-QCD-born one loops u u~ > t t~ 362-1000 (uubar_ttbar_qcdborn_nlo) and u u~ > d d~ 25-1000 (uubar_ddbar_qcdborn_nlo),
+      5e4/5e3/5e3 each (D102 sizes). u u~ > Z Z and e+e- -> u u~ one loops are already QCD only (EW born, [virt=QCD]); nothing
+      for them. Two CPU jobs on CC, scripts/job_ltu_qcd_pools.sh: (1) the probe, LTU_SPEC=recipes/ltu_mk_qcd_pools_probe.yaml
+      (<entry>__probe names, 200/50/50 per pool: standalone builds the full run reuses, pole certification, MadLoop s/point);
+      (2) after the probe is read, the full recipe with LTU_VOB=''gg_ttbar_nlo:362-1000 uubar_ttbar_qcdborn_nlo:362-1000 uubar_ddbar_qcdborn_nlo:25-1000''
+      (scripts/job_vob_born.sh: every one-loop row re-read for MadLoop''s Born, sidecar written only if all rows reproduce
+      to 1e-6), then the LTU_VB summary lines. Then site copy of the pools and sidecars CC -> lxplus (and Jean Zay if the
+      GPU layout puts runs there).'
+    prior: 'Entry finding 2026-12-01 (audit): no tree or one-loop g g > t t~ pool in the catalog_v3 convention (uniform sqrt(s),
+      |cos|<0.9) on CC or lxplus; kit_benchmark 11c made v4_gg_ttx_nlo and v4_ddx_ttx_nlo (catalog_v4 cuts, log-beta 345-431
+      and log 431-50000 GeV, 1e4/1e3/1e3, WT 1.4915, CC only; d d~ > t t~ on its pure-QCD born because the mixed one failed
+      the pole check, gen_datasaving_parent.py; probe 9a70779c found the one-loop sampler ignored log_beta and the mass-scheme
+      shift, both fixed), so g g > t t~ [virt=QCD] builds and certifies in loop_sm-no_b_mass. Catalog_v4''s QCD_BORN entries
+      (D142) use the pure-QCD born for the same reason, named _qcdborn. Existing uubar_ttbar_nlo 362-1000 (QED<=2) and uubar_ddbar_nlo
+      25-1000 (QED<=2) certify and reproduce (step 1, FA-ccin2p3-29a954c0; the e+e- -> d d~ EW width defect was caught by
+      the same 1e-6 re-read, FA-ccin2p3-e6b1a0f4). Searched results.tex, plan, site decisions for gg_ttbar, gg_ttx, qcdborn,
+      QCD_BORN, looptt, kit 11c.'
+    measure: 'Per pool: build and [CERTIFY] PASS of each standalone (double pole against -sum C_i/eps^2 to 1e-3 rel per event,
+      at most 2% unusable rows, tools/nlo_virtual_pipeline.py 597/715); rows written (n_train/n_val/n_test as the recipe);
+      BORN_OF_POOL n_rel_above_1e-6 = 0 on every one-loop pool and its .born.npy written; LTU_VB lines: finite fraction 1,
+      fraction of V < 0, median V/B and std ln|V/B|; MadLoop seconds per point (probe). Read: V/B of uubar_ttbar_qcdborn_nlo
+      against uubar_ttbar_nlo and of uubar_ddbar_qcdborn_nlo against uubar_ddbar_nlo per sqrt(s) quartile (medians), and gg_ttbar_nlo
+      against kit''s v4_gg_ttx_nlo over 362-1000 at |cos theta| < 0.9 (median V/B per sqrt(s) quartile).'
+    check: 'The checks catch what they test, on existing pools: the 1e-6 re-read flagged 89% of ee_dd_ew_nlo rows (median
+      3.4e-6, max 5.8%) made at other widths and passed the regenerated ones with 0 rows (FA-ccin2p3-29a954c0, -e6b1a0f4);
+      the pole check refused d d~ > t t~ at its mixed born (kit 11c) and the v4 QCD_BORN entries (D142); the probe of kit
+      11c (9a70779c) caught a sampler and a shift defect before the full pools. The V/B summary moves with the process: std
+      ln|V/B| 1.8e-12 on e+e- -> d d~ QCD, 1.35 on u u~ -> d d~, 0.40 on u u~ -> t t~ (step 1).'
+    fixed: Convention tools/nlo_conventions.py (CDR, (4pi)^eps/Gamma(1-eps) out, bare UV-renormalised c0, mu_R^2 = s, alpha_s(M_Z)
+      0.118 one-loop nf 5 at sqrt(s), G_mu inputs), stored c0*B, no mass-scheme shift (no_shift, D111); MT = ymt = 172.5 everywhere
+      (LOCKED_MT), WT 0 in the four new entries (the top is internal only and never on shell in g g > t t~ and in the loops;
+      exact amplitude, D154); model loop_sm (MB 4.7, as every one-loop pool of this study); catalog_v3 cuts (pT>10, |cos|<0.9,
+      dR>0.4, m>10), windows [1.05 sum m, 1000] (D17) as uubar_ttbar(_nlo); one-loop pools uniform sqrt(s), RAMBO, never shaped;
+      seed 42 (prebuild default); 8 cores.
+    control: 'The existing mixed-born one loops on the same windows (uubar_ttbar_nlo, uubar_ddbar_nlo) and kit''s v4_gg_ttx_nlo
+      on the overlap: same convention and code, differing only in the born''s QED orders, resp. in cuts, measure and top width.'
+    seeds: Generation seed 42 (prebuild_recipes.py default); train/val/test disjoint by the recipe's per-role seeds.
+    outcome: 'YES (pools ready): every standalone PASSes certification, every pool has its rows, every one-loop pool reproduces
+      with 0 rows above 1e-6 and has its Born sidecar, V/B finite on all rows. The QCD-only pools'' V/B medians sit near the
+      mixed ones where the gluon born dominates (u u~ -> t t~ everywhere; u u~ -> d d~ away from the Z pole and the high-sqrt(s)
+      EW region) and gg_ttbar_nlo''s medians agree with kit''s within the top-width effect; a difference is reported, not
+      a refusal (the born differs by design). NO: a pool fails certification or reproduction: its log read, the cause fixed
+      (as kit 11c''s probe), the probe rerun; a failure that needs another born or width is reported to Joaquin with the numbers.'
+    sources: 1e-3 per-event double-pole tolerance and 2% unusable <- tools/nlo_virtual_pipeline.py (catalog convention); 1e-6
+      reproduction <- born_of_pool's sidecar rule (job_vob_born.sh, step 1); sizes 1e5/1e4/1e4 and 5e4/5e3/5e3 <- D102; windows
+      <- D17; WT 0 <- D154 (exact amplitude); MT 172.5 <- LOCKED_MT, MK 'one consistent choice of m_t everywhere'; QCD only
+      <- MK 2026-12-01 'start with QCD corrections only'.
+    fix_at: '2026-12-01T12:48:27+00:00'
+    fix: '(1) Departure from MK''s text (check 6, spec rule): he asks for one-loop g g -> t t~ ''over the full kinematic range
+      (threshold to 1 TeV)''; the recipe starts gg_ttbar_nlo at 362 GeV (and tree gg_ttbar at 363), the catalog''s 1.05 x
+      sum(m) edge, which is an open convention, no decision of Joaquin''s (D17''s words do not name it). The 345-362 GeV strip
+      is where the one-loop Coulomb growth is, i.e. what makes it his ''harder'' target. Kit 11c already built and certified
+      g g > t t~ [virt=QCD] from 345.00000001725 GeV (recipes/catalog_v4_datasaving_looptt_probe.yaml, log_beta), so it can
+      be done. Fix: lower edge at threshold (2 m_t plus the numerical epsilon kit used) for both g g > t t~ pools, or name
+      the departure and put it to Joaquin with its reason; the same question for the u u~ -> t t~ one loop he lists beside
+      it. (2) Control mis-stated (check 1): uubar_ttbar_qcdborn_nlo and uubar_ddbar_qcdborn_nlo differ from uubar_ttbar_nlo
+      / uubar_ddbar_nlo in the born''s QED orders AND in WT (0 against 1.4915; the top runs in their loops), not ''only in
+      the born''s QED orders''. State both differences, or make the comparison one-change. Also MK asks for ''one consistent
+      choice of m_t everywhere'': the design must list the top width of every top-carrying pool the GPU arms will read (ee_ttbar_nlo
+      of T+L3 and uubar_ttbar_nlo are at WT 1.4915, the new ones at 0, D154) and either bring them to one width or say why
+      the difference is immaterial, with a number. (3) Tree q q~ -> t t~ (check 6/0): MK wants QCD only so ''we know what
+      structure is transferring''; the design gives the one-loop u u~ -> t t~ a pure-QCD born but keeps the mixed-born tree
+      uubar_ttbar (QED<=2, QCD + gamma/Z) as his ''tree-level qq -> tt''. State why, or add the pure-QCD tree u u~ > t t~
+      (1e5/1e4/1e4, same job, minutes of CPU). (4) Disk (check 14): no disk per job stated. CC /sps/lpnhe has 43 GB free now
+      (df 2026-12-01); state pool sizes (about 0.1 GB total) plus the three MadLoop standalones and the job_vob_born npz under
+      SCRATCH, and the free space at the copy destination (lxplus EOS had about 10 GB free at the last FIX). (5) Minor (check
+      4): the V/B comparisons against the mixed-born pools and kit''s v4_gg_ttx_nlo have no bar (''near'', ''within the top-width
+      effect''); mark them as reported only, never gating, or give a sourced band. Passed: measure shown to respond (vb_cost.json:
+      ee_dd_ew_nlo train 44554/50000 rows above 1e-6, regenerated 0; std ln|V/B| 1.8e-12 vs 1.35), sizes D102, sampling as
+      the study''s other one-loop pools, probe kept per fa-generation, probe names reuse standalones via base (mg5_pipeline_final.py:302),
+      qcd_born encoded in the order vector (D142). Searched: results.tex for gg_ttbar, gg_ttx, qcdborn, g g -> t t~; decisions
+      D17, D102, D142, D154, D657; kit 11c probe recipe.'
   step_waits: {}
   targets:
   - batch: ltuudd_vob_born
@@ -69090,6 +69170,29 @@ entries:
       NOALPHAS only on tree u u~ -> Z Z, alpha_s power 0, read by no run here). MK''s premise that u u~ -> t t~ exists only
       at 363-450 GeV is wrong: u u~ -> t t~ and e+e- -> t t~ one loop exist at 362-1000 GeV with Born sidecars (val/test)
       on both sites. CC free disk 12 GB of 512.'
+  - at: '2026-12-01T12:43:39+00:00'
+    text: '2026-12-01 MK''s Zulip update (backups/mk_loop_targets/kramer_zulip_2026-12-01.txt): data audit and finite-part
+      check, read from each pool''s recipe.json physics block (lxplus DATA_DIR + amp_data_cache; CC the same, CPU job ccj_f8d49caeb651;
+      script scratchpad audit3.py). Tree u u~ -> t t~: uubar_ttbar 363-1000 (1e5 train smix / 1e4 / 1e4, both sites), ''u
+      u~ > t t~ QED<=2'' (QCD + gamma/Z born), MT 172.5. Tree g g -> t t~: none in this convention (uniform sqrt(s), |cos|<0.9);
+      only catalog_v4''s v4_gg_ttx 345-6000 log-uniform, v4 cuts. One-loop QCD u u~ -> t t~: uubar_ttbar_nlo 362-1000 (5e4/5e3/5e3,
+      Born sidecars, both sites), ''QED<=2 [virt=QCD]'', i.e. QCD corrections to the mixed born. One-loop QCD g g -> t t~:
+      none in this convention; only kit_benchmark''s v4_gg_ttx_nlo (345-431 GeV log-beta and 431-50000 log, 1e4/1e3/1e3, v4
+      cuts, WT 1.4915, CC only). One-loop u u~ -> d d~: uubar_ddbar_nlo 25-1000 ''QED<=2 [virt=QCD]'': QCD loops on the born
+      summed over QED^2 = 0,2,4 (alpha_s^2, alpha_s alpha, alpha^2) incl. gluon-EW boson boxes in the O(alpha_s^2 alpha) term:
+      QCD+EW in MK''s sense. u u~ -> Z Z (''u u~ > z z [virt=QCD]'', 191/192-1000) and e+e- -> u u~ (''e+ e- > u u~ [virt=QCD]'',
+      25-1000): EW born, QCD loop only: already QCD only. All one-loop pools: loop_sm, MT = ymt = 172.5 (nlo_conventions PARAM_CARD_PATCHES),
+      WT 1.4915, MB 4.7, G_mu inputs; trees without a top carry the sm card''s unused MT 173.0. Missing for MK''s list: tree
+      and one-loop g g -> t t~ and the pure-QCD-born one loops of u u~ -> t t~ and u u~ -> d d~; entries added f61c98c2d (names
+      gg_ttbar, gg_ttbar_nlo, uubar_ttbar_qcdborn_nlo, uubar_ddbar_qcdborn_nlo; order vectors [0,0,2,0], [1,0,2,0]; MT 172.5,
+      WT 0: tops internal only, exact amplitude has no width, D154). Finite part (tools/nlo_conventions.py knobs 1-4): V =
+      (alpha_s/2pi) B [c2/eps^2 + c1/eps + c0], (4pi)^eps/Gamma(1-eps) pulled out, CDR/''t Hooft-Veltman (BLHA), bare UV-renormalised
+      c0 (no I-operator), mu_R^2 = s, alpha_s(M_Z) 0.118 one-loop running nf 5 at mu = sqrt(s); pools store c0*B (alpha_s/2pi
+      stripped). e+e- -> u u~ on CC with MadLoop''s Born sidecars: V/B = 2.4928058681 on every row of train (5e4), val, test
+      (min-max 2.4928058676-2.4928058687) = C_F(pi^2-8) = 2.492805868. MK''s alpha_s C_F(pi^2-8)/(2pi): 0.0468 at alpha_s
+      0.118; with alpha_s(sqrt s) per event 0.035 (1 TeV) to 0.058 (25 GeV), e.g. 33.2 GeV 0.0548, 353.8 GeV 0.0392, 964.5
+      GeV 0.0349. His 0.13 needs alpha_s = 0.33; formula matches ours, the number does not (0.126 = C_F(pi^2-8)/(2 pi^2),
+      a likely slip). The pools'' .alphas.npy sidecar holds 0.118 (alpha_s(M_Z)), not the running value.'
   handoff:
     state: 'GPU transfer design (steps 2+3) recorded 2026-11-30T02:18; design reviewer FIX 02:24 (9 points). Two need Joaquin:
       (1) run now on the ladder''s setup (plain log|M|^2, factors off, MSE) or wait for preproc_settle (his meeting words
@@ -69121,14 +69224,15 @@ entries:
     written: '2026-11-30T02:27:32+00:00'
   step_why:
     2:
-      feeds: 'D657: the V/B arm''s Born and the electroweak extension''s pools'
+      feeds: 'MK 2026-12-01 / D657: the third target and the QCD-only targets'' pools and Borns'
       if:
-      - 'pools reproduce with sidecars: smoke and GPU batch can read them'
-      - 'a pool fails its pole check below some sqrt(s): the window where it passes, reported against MK''s text'
+      - 'all certify and reproduce with Born sidecars: the GPU design reads them'
+      - 'a pool fails certification or reproduction: its log read, the cause fixed, the probe rerun'
     3:
-      feeds: 'D657/D628: whether loop information transfers (T+L against T), and whether pretraining beats the V/B baseline'
+      feeds: 'D657/D628 and MK 2026-12-01: whether loop information transfers (T+L against T) and whether pretraining beats
+        the V/B baseline'
       if:
-      - 'T+L beats T beyond seed spread and the parent-seed factor 1.4: some loop information transfers (MK)'
+      - 'T+L beats T beyond seed spread and the parent-seed factor: some loop information transfers (MK)'
       - 'T+L does not beat T: the network uses Born-like structure only; motivates specific loop pretraining (MK''s follow-up)'
     4:
       feeds: 'D657: whether loop information transfers (T+L vs T) and whether pretraining beats the V/B baseline'
@@ -73072,6 +73176,11 @@ entries:
       LaTeX draft, no HP default)'
     blocks_steps:
     - 3
+    answered_at: '2026-12-01T12:50:01+00:00'
+    decision: D685
+    withdrawn_at: '2026-12-01T12:50:01+00:00'
+    withdrawn_why: 'D685 (2026-12-01 10:40) settles the defaults: cosine, warm-up 0.10, EMA off and not searched, Muon, L2
+      1e-8'
   - ask: 'Scope: the lr defaults your words of 2026-11-30 ask us to agree on. Do you take the Muon lr rules of the lr-against-steps
       figure as defaults within the steps they cover, and beyond them keep searching lr, or should we run Muon lr searches
       to fill the gaps?'
@@ -73081,14 +73190,21 @@ entries:
       and 2026-11-10T02:08 uploads; 2026-11-11T02:09 cluster status; 2026-11-16T20:00 a writing style skill; 2026-11-17T01:19
       figure labels; 2026-10-15T02:49 work through the hand-off; 2026-11-19T00:37 plain naming'
     blocks: the lr default and its write-up into config/ (steps 3 and 5)
-    blocks_steps: &id006
+    blocks_steps:
     - 3
     - 5
+    answered_at: '2026-12-01T12:50:15+00:00'
+    decision: D687
+    withdrawn_at: '2026-12-01T12:50:15+00:00'
+    withdrawn_why: 'D687 (2026-12-01 12:26, ''1. yes, center the window and keep search''): Muon keeps lr searched, window
+      centred on the AdamW law x Muon''s factor; no gap-filling searches'
   owner:
     agent: acdebbc7902abe11c
     state: working
     since: '2026-12-01T12:33:33+00:00'
-    state_at: '2026-12-01T12:33:33+00:00'
+    state_at: '2026-12-01T12:38:19.394000+00:00'
+    context: 162106
+    context_at: '2026-12-01T12:44:07+00:00'
   designs:
   - at: '2026-11-30T14:44:08+00:00'
     question: 'How do the best HPs (lr, lr_scale, batch, warm-up, L2 lambda, EMA, Muon weight decay) of every DyHPO search
@@ -73550,6 +73666,14 @@ entries:
       prefers it). Loss vs optimizer in matched cells: Muon het / AdamW het 2.46 scratch (1 cell, 5/6 searches), 3.41 fine-tune
       (3 cells, 9/24); AdamW het / AdamW MSE 1.03 fine-tune (3 cells), 1.56 scratch vs random era (1 cell): the Muon factor
       is mostly the optimizer. Inverted U in steps holds at fixed batch; fine-tune flatness was the steps-only view.'
+  - at: '2026-12-01T12:50:27+00:00'
+    text: '2026-12-01 (b93bea319): the lr rule now carries log10 B_eff where BIC picks it. Pretraining and fine-tune AdamW
+      laws are unchanged. From scratch, B replaces D: log10 lr = -2.6704 - 0.3312 lt - 0.2348 (lt-3.5)^2 + 0.3895 log10 B_eff
+      (4.55e-3 at 1e3 steps at B_eff 3500, 8.3e-3 at 16384, against 9.1e-3 from the B_eff>=16384-only fit). Muon factors:
+      6.12 scratch, 1.65 fine-tune. Thresholds checked at neighbouring values (lr_rules.json robustness). Step 5 is on branch
+      hpdefaults (77d315161). Caveat on D686: in both catalog_v4 Muon pretraining searches (17056 and 68224 steps) the best
+      lr is at the window''s top edge, 3.3x and 2.8x the AdamW law (lower bounds), so the law window at 68224 steps, [4.3e-4,
+      3.9e-3], puts 3.65e-3 at its top edge; the 1.16 agreement rests only on the 4264-step catalog_v3 search.'
   step_why:
     3:
       feeds: 'D658/D685: the lr defaults still open after D685'
@@ -73570,6 +73694,8 @@ entries:
       - 'lr not settled: wait on step 3'
   step_waits:
     '4': the Jean Zay scan read (detach jz_scan_read, owner a15be3d92b2a125a8) folded into collect and the figures
+    '5': the repo reviewer ae8050d8c1452a5e0 re-check of b93bea319 and branch hpdefaults 77d315161
+    '3': detach lr_batch_redraw (figures and lr_rules.json at b93bea319), then the repo reviewer ae8050d8c1452a5e0
   handoff:
     state: 'Joaquin decided (2026-12-01, recorded by the coordinator): D685 cosine, warm-up 0.10, EMA off and not searched,
       Muon, L2 1e-8; Muon from scratch and fine-tuned keep lr searched with the window centred on the AdamW law x Muon''s
@@ -73608,13 +73734,3 @@ entries:
     units: null
     start: '2026-11-30T23:03:45+00:00'
     at: '2026-11-30T23:03:45+00:00'
-  ask: 'Scope: the lr defaults your words of 2026-11-30 ask us to agree on. Do you take the Muon lr rules of the lr-against-steps
-    figure as defaults within the steps they cover, and beyond them keep searching lr, or should we run Muon lr searches to
-    fill the gaps?'
-  waiting_since: '2026-12-01T10:53:49+00:00'
-  searched: 'site decisions --project FA: D685 settles schedule, warm-up, EMA, optimizer and L2 and leaves lr open; D649 sets
-    the batch; no decision sets lr outside measured steps. Matched messages, none sets an lr default: 2026-11-14T04:31 and
-    2026-11-10T02:08 uploads; 2026-11-11T02:09 cluster status; 2026-11-16T20:00 a writing style skill; 2026-11-17T01:19 figure
-    labels; 2026-10-15T02:49 work through the hand-off; 2026-11-19T00:37 plain naming'
-  blocks: the lr default and its write-up into config/ (steps 3 and 5)
-  blocks_steps: *id006

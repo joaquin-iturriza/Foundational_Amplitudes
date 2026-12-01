@@ -60,7 +60,7 @@ def plot():
         ax.set_yticks(range(len(OTHERS))); ax.set_yticklabels([LAB[a] for a in OTHERS[::-1]])
         ax.set_ylim(-0.6, len(OTHERS) + 0.9)   # an empty row on top holds the category label
         ps.process_label(ax, c)
-    axs[-1].set_xlabel("half-width over the half-width with no preprocessing")
+    axs[-1].set_xlabel(r"$w/w_{\rm no\ prep.}$, $w=(q_{84}-q_{16})/2$")
     for held, mk in ((False, "o"), (True, "^")):
         axs[0].scatter([], [], marker=mk, color="k", s=6, label=TT["held" if held else "train"])
     axs[0].set_xlim(0.03, 30)   # the category labels sit right of the dotted line (ratio 1)
@@ -85,8 +85,8 @@ def plot():
                    label={"learned": "fitted power", "learned_kept": "fitted power,\ngluon-less chains kept"}[a])
     for held, mk in ((False, "o"), (True, "^")):
         ax.scatter([], [], marker=mk, color="k", s=6, label=TT["held" if held else "train"])
-    ax.axvline(1.0, color="0.5", linestyle=":", label="equal width")
-    ax.set_xscale("log"); ax.set_xlabel("half-width over the half-width with $R$ at fixed power")
+    ax.axvline(1.0, color="0.5", linestyle=":", label=r"$w=w_R$")
+    ax.set_xscale("log"); ax.set_xlabel(r"$w/w_R$, $w=(q_{84}-q_{16})/2$")
     ax.set_yticks(range(len(CATS))); ax.set_yticklabels(CATS[::-1])
     ax.set_xlim(min(allq) / 1.5, max(allq) * 1.5)   # the data with padding; the legend sits in the empty rows above
     ax.set_ylim(-0.6, len(CATS) + 0.8)   # room above the several-lines outliers for the legend
@@ -113,14 +113,14 @@ def plot():
         e = np.linspace(min(x.min() for x in v.values()), max(x.max() for x in v.values()), 61)
         for k, x in v.items():
             axs[0].stairs(np.histogram(x, e)[0], e, color=col[k], label=LAB[k], **LS.get(k, {}))
-        axs[0].set_yscale("log"); axs[0].set_xlabel("target, shifted so its\noverall median is 0")
+        axs[0].set_yscale("log"); axs[0].set_xlabel(r"$T-\mathrm{med}\,T$, $T=\ln(|\mathcal{M}|^2/F)$")
         axs[0].set_ylabel("events")
         for i, (xv, xl) in enumerate(X, 1):
             for k, x in v.items():
                 _band(axs[i], xv, x, 12, color=col[k], **LS.get(k, {}))
             a, b = axs[i].get_ylim()
             axs[i].set_ylim(a, b + 0.05 * (b - a))
-            axs[i].set_xlabel(xl); axs[i].set_ylabel("median per bin of the shifted target")
+            axs[i].set_xlabel(xl); axs[i].set_ylabel(r"$\mathrm{med}_{\rm bin}(T-\mathrm{med}\,T)$")
             axs[i].margins(x=0.06)
         ps.process_label(axs[0], label(r["pdgs"]))
         lo, hi = axs[0].get_ylim(); axs[0].set_ylim(lo, hi * 10 ** 1.5)   # decades above the histograms for the six-entry legend

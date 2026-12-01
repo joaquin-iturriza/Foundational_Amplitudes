@@ -62,11 +62,11 @@ def main():
             pts = [(n, v) for n, v in zip(NS, y) if v is not None]
             ax.plot(*zip(*pts), color=c, marker=m, label=ARMS[a], **({"mfc": "none"} if fails else {}))
         if fails:
-            ax.plot([], [], color="0.3", marker="o", mfc="none", ls="", label="scores on two halves of\nthe test events disagree")
+            ax.plot([], [], color="0.3", marker="o", mfc="none", ls="", label=r"open: $\epsilon_a/\epsilon_b>%g$" % BAR)
         ax.axhline(ref, color="0.5", ls=":", label=r"no preprocessing at $D_{\rm train}=10^5$")
         ax.set_xscale("log"); ax.set_yscale("log")
-        ax.set_xlabel(r"training events $D_{\rm train}$")
-        ax.set_ylabel(r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
+        ax.set_xlabel(r"$D_{\rm train}$")
+        ax.set_ylabel(r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
         ps.process_label(ax, PROC[p], loc="upper right")
     lo = min(min(l.get_ydata()) for l in axs[0].lines)
     axs[0].set_ylim(lo / 60, None)   # under two decades of room under the lowest point for the legend, clear of curves and line

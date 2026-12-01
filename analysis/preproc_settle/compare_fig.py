@@ -1,12 +1,12 @@
-"""The preprocessing comparison as one grid (Joaquin 2026-12-01: "condense the plots you show for the preprocessing
-comparison ... drop the 'pass the curve test' distinction"; the dot-plot version: "No, this is not readable"): rows the
-tests, grouped, columns the ten target preprocessings (D663 names, ordered best to worst by mean rank over the tests),
-each cell the median |ln(|M|^2_pred/|M|^2_true)| written in it and coloured by log10 of it over the row's best, the
-row's best outlined. Replaces verdict_figs.py's and effect_figs.py's sets for sending.
+"""The preprocessing comparison (Joaquin 2026-12-01: "condense the plots you show for the preprocessing comparison ...
+drop the 'pass the curve test' distinction"; the dot-plot version: "No, this is not readable"): one panel per test
+group, the tests along x, the median |ln(|M|^2_pred/|M|^2_true)| up (log), one line per target preprocessing (D663
+names, ordered best to worst by mean tie-averaged rank over the tests). The annotated number grid is not drawn
+(CLAUDE.md: never a grid of numbers in place of a plot).
 Data: data/read.json (read.py) and effect_figs.pretraining(); an arm identical to another in a setting shows that arm's
 number (verdict_figs.SAME), except on the KIT fine-tunes, whose catalogue parents differ; a target not run on a test
 (one-loop virtual over Born on tree tests) is a blank cell.
-    python analysis/preproc_settle/compare_fig.py   # -> figs/compare_targets, data/compare_targets.json
+    python analysis/preproc_settle/compare_fig.py   # -> figs/compare_targets_plot, data/compare_targets.json
 """
 import json, os, sys
 
@@ -30,13 +30,6 @@ H5 = "catalog H5 D_ft {} per class (median over 28 classes)"
 TTR = "t tbar one-loop bulk core D_ft {}"
 HOW = (("from scratch", "{} (control)"), ("fine-tuned", "{}"))
 EV = {1000: "$10^3$", 10000: "$10^4$"}
-HEAD = {"$R$ as in eq. 3": "$R$ as in\neq. 3", "Maitre and mass dimension removed": "Maitre and\nmass dimension\nremoved",
-        "eikonal and couplings removed": "eikonal and\ncouplings\nremoved", "Maitre and eikonal": "Maitre\nand eikonal",
-        "eikonal and symmetry factors removed": "eikonal and\nsymmetry\nfactors removed",
-        "Maitre, eikonal, propagators removed": "Maitre,\neikonal,\npropagators\nremoved",
-        "no preprocessing": "no pre-\nprocessing", "one-loop virtual over Born": "one-loop\nvirtual\nover Born",
-        "eikonal and propagators removed": "eikonal and\npropagators\nremoved"}   # column headings on lines that fit a cell
-
 
 STY = {"A0": ("blue", "o"), "A1": ("orange", "s"), "A2": ("green", "D"), "A3": ("sky", "^"), "A4": ("vermillion", "v"),
        "A5a": ("purple", "P"), "A5b": ("grey", "X"), "A6": ("black", "<"), "A7": ("yellow", ">"), "A5c": ("#8B4513", "*")}
@@ -66,7 +59,7 @@ def plot_main(G, arms):
         ax.set_yscale("log")
         ax.set_xticks(range(len(tk)))
         ax.set_xticklabels(tk, fontsize=6.5)
-        ax.set_ylabel(r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
+        ax.set_ylabel(r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
         ps.process_label(ax, pl)
     hl = {l: h for a in axs for h, l in zip(*a.get_legend_handles_labels())}   # the one-loop target only runs in the last panel
     ps.legend(axs[0], handles=list(hl.values()), labels=list(hl), loc="upper left", ncol=2, fontsize=ps.LEGEND_MIN_PT)
@@ -112,62 +105,19 @@ def rows():
 
 
 def main():
-    import matplotlib.pyplot as plt
-    from matplotlib.patches import Rectangle
+    from scipy.stats import rankdata
     G = rows()
     flat = [r for _, g in G for r in g]
     rank = {a: [] for a in ORDER}   # mean rank over the tests where the target ran, 0 best, 1 worst
     for _, d in flat:
-        o = sorted(d, key=d.get)
-        for i, a in enumerate(o):
-            rank[a].append(i / max(len(o) - 1, 1))
+        o = list(d)
+        r = rankdata([d[a] for a in o])   # tied values (verdict_figs.SAME copies) share their mean rank
+        for a, x in zip(o, r):
+            rank[a].append((x - 1) / max(len(o) - 1, 1))
     arms = sorted((a for a in ORDER if rank[a]), key=lambda a: np.mean(rank[a]))
-    labels, M, Z = [], [], []
-    for gname, g in G:
-        labels.append(gname); M.append([np.nan] * len(arms)); Z.append(None)   # a group header row
-        for lab, d in g:
-            v = np.array([d.get(a, np.nan) for a in arms], float)
-            labels.append(lab); M.append(v); Z.append(np.log10(v / np.nanmin(v)))
-    M = np.array(M)
-    C = np.array([z if z is not None else [np.nan] * len(arms) for z in Z])
-    n, m = M.shape
-    cw, ch, left, top = 1.2, 0.30, 5.2, 1.5   # cell width and height, row-label and column-label room (inches)
-    W, H = left + cw * m + 1.6, top + ch * n + 0.2
-    fig, ax = ps.figure(1, 1, figsize=(W, H))
-    fig._ps_scaled = True   # read on screen and included scaled to the page (as Figs. 16-19, Joaquin 2026-11-17)
-    # a grid, not a plot box: cells sized for their numbers (a fixed aspect, so ps.layout leaves the axes where they are)
-    fig.subplots_adjust(left=left / W, right=(left + cw * m) / W, top=1 - top / H, bottom=0.2 / H)
-    cmap = plt.get_cmap("viridis").copy(); cmap.set_bad("white")
-    im = ax.imshow(C, cmap=cmap, vmin=0, vmax=2, aspect=ch / cw)
-    for i in range(n):
-        if Z[i] is None:
-            continue
-        b = int(np.nanargmin(M[i]))
-        for j in range(m):
-            if np.isfinite(M[i, j]):
-                ax.text(j, i, f"{M[i, j]:.2g}", ha="center", va="center", fontsize=10,
-                        color="black" if C[i, j] > 1.2 else "white")
-        ax.add_patch(Rectangle((b - 0.5, i - 0.5), 1, 1, fill=False, ec=ps.C.vermillion, lw=2))
-    ax.set_yticks(range(n))
-    ax.set_yticklabels(labels)
-    for t, z in zip(ax.get_yticklabels(), Z):
-        if z is None:
-            t.set_color(ps.C.vermillion)
-    ax.set_xticks(range(m))
-    ax.set_xticklabels([HEAD.get(ARMS[a], ARMS[a]) for a in arms])
-    ax.grid(False)
-    ax.xaxis.tick_top()
-    ax.tick_params(length=0)
-    for k, z in enumerate(Z):
-        if z is None and k:
-            ax.axhline(k - 0.5, color="black", lw=1)
-    cb = fig.colorbar(im, cax=fig.add_axes([(left + cw * m + 0.15) / W, 0.2 / H, 0.15 / W, ch * n / H]), extend="max")
-    cb.set_label(r"$\log_{10}$ of the median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$ over the row's lowest")
-    ps.save(fig, os.path.join(HERE, "figs", "compare_targets"))
     plot_main(G, arms)
     json.dump({"arms_best_to_worst": [ARMS[a] for a in arms], "mean_rank": {ARMS[a]: float(np.mean(rank[a])) for a in arms},
-               "rows": [[l, None if z is None else {ARMS[a]: float(x) for a, x in zip(arms, r) if np.isfinite(x)}]
-                        for l, r, z in zip(labels, M, Z)]},
+               "rows": [[gname, [[l, {ARMS[a]: float(d[a]) for a in arms if a in d}] for l, d in g]] for gname, g in G]},
               open(os.path.join(HERE, "data", "compare_targets.json"), "w"), indent=1)
 
 

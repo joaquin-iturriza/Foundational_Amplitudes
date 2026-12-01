@@ -168,8 +168,8 @@ def plot():
     for r in d["rows"]:
         ax.plot(r["dskew"], r["resid"], ls="none", marker=pm[r["ds"]], ms=5, color=col[r["t"]])
     ax.axhline(0, color=ps.C.grey, lw=0.6); ax.axvline(0, color=ps.C.grey, lw=0.6)
-    ax.set_xlabel(r"$|$skew$|$ of the target $-$" "\n" r"$|$skew$|$ with no preprocessing")
-    ax.set_ylabel(r"$\ln(\epsilon/\epsilon_{\rm none})$ left" "\n" "after the width fit")
+    ax.set_xlabel(r"$|\gamma|-|\gamma|_{\rm no\ prep.}$")
+    ax.set_ylabel(r"$\ln(\epsilon/\epsilon_{\rm none})-\hat f(w)$")
     ps.legend(ax, "lower left", handles=[Line2D([], [], color="0.3", ls="none", marker=pm[k], label=DSN[k])
                                          for k in DSN], fontsize=ps.LEGEND_MIN_PT)
     arm_t = {v: k for k, v in ARM.items()}
@@ -177,8 +177,8 @@ def plot():
         for arm, v in d["mechanism"][k].items():
             ax.plot(np.arange(20) * 0.05 + 0.025, v["median_err"], marker="o", ms=3, color=col[arm_t[arm]],
                     label=TN[arm_t[arm]])
-        ax.set_yscale("log"); ax.set_xlabel("quantile of the run's own target")
-        ax.set_ylabel(r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
+        ax.set_yscale("log"); ax.set_xlabel(r"$F_T(T)$")
+        ax.set_ylabel(r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
         ps.process_label(ax, DSN[k])
     ps.legend(axs[0, 1], "upper left", fontsize=ps.LEGEND_MIN_PT)
     ax = axs[1, 1]
@@ -193,7 +193,7 @@ def plot():
     ax.set_yticks(range(len(rows))); ax.set_yticklabels([r[0] for r in rows][::-1], fontsize=ps.LEGEND_MIN_PT)   # 11 rows in one panel
     ax.set_xlim(-0.5, 1.0)   # the legend sits right of every point but all-gluon's
     ax.set_ylim(-0.6, len(rows) - 0.4)
-    ax.set_xlabel(r"robust skew $(q_{84}+q_{16}-2q_{50})/(q_{84}-q_{16})$")
+    ax.set_xlabel(r"$\gamma=(q_{84}+q_{16}-2q_{50})/(q_{84}-q_{16})$")
     ps.legend(ax, "upper right", handles=[Line2D([], [], color=col[t], ls="none", marker="o", label=TN[t])
                                           for t in ("plain", "hybrid", "dipole", "vob")], fontsize=ps.LEGEND_MIN_PT)
     ps.save(fig, os.path.join(HERE, "figs", "asymmetry"))

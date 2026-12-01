@@ -91,16 +91,16 @@ def plot(res):
     for ax, sel, key, lab in ((axs[0], "_g", "2to4 +g", r"$2\to4$, $+g$"), (axs[1], "_a", "2to4 +a", r"$2\to4$, $+\gamma$")):
         ps_ = sorted((p for p in res if p.endswith(sel)), key=lambda p: res[p]["shape"])
         x = np.array([res[p]["shape"] for p in ps_])      # each process on the x axis at its own spread
-        ax.plot(x, x, "o", mfc="none", color=ps.C.grey, label="process alone")
-        ax.plot(x, [res[p]["parent"] for p in ps_], "s", color=ps.C.blue, label="divided by the process\nwithout the extra particle")
-        ax.plot(x, [res[p]["learned"] for p in ps_], "^", color=ps.C.vermillion, label="plus a correction fitted\non the other processes")
-        ax.plot([x.min(), x.max()], [ref[key]["floor"]] * 2, ls="--", color=ps.C.green, label="network's own error")
+        ax.plot(x, x, "o", mfc="none", color=ps.C.grey, label=r"$F=1$")
+        ax.plot(x, [res[p]["parent"] for p in ps_], "s", color=ps.C.blue, label=r"$F=|\mathcal{M}|^2_{2\to3}$")
+        ax.plot(x, [res[p]["learned"] for p in ps_], "^", color=ps.C.vermillion, label=r"$F=|\mathcal{M}|^2_{2\to3}e^{h}$")
+        ax.plot([x.min(), x.max()], [ref[key]["floor"]] * 2, ls="--", color=ps.C.green, label=r"$\mathrm{var}\,\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$")
         ax.set_xscale("log"); ax.set_yscale("log")
         import matplotlib.ticker as mt; ax.xaxis.set_minor_formatter(mt.NullFormatter())
         top = max(max(res[p][k] for k in ("shape", "parent", "learned")) for p in ps_)
         ax.set_ylim(top=top * 10)                        # clears the process label over the highest point
-        ax.set_xlabel(r"spread of $\log|\mathcal{M}|^2$ over events, process alone")
-        ax.set_ylabel(r"spread of $\log|\mathcal{M}|^2$ over events")
+        ax.set_xlabel(r"$\mathrm{var}\,\log|\mathcal{M}|^2_{2\to4}$")
+        ax.set_ylabel(r"$\mathrm{var}\,\log(|\mathcal{M}|^2_{2\to4}/F)$")
         ps.process_label(ax, lab)
     ps.legend(axs[0], "upper left")
     for ax in axs:

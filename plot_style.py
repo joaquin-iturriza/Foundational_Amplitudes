@@ -634,7 +634,7 @@ def ratio_range(rats, q=90):
     return (max(0.0, 1 - w), 1 + w)
 
 
-def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel=None, ratio_label="pred/true"):
+def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel=None, ratio_label=r"$N_{\rm pred}/N_{\rm true}$"):
     """True against predicted histograms with the pred/true ratio directly under them on the same x axis
     (hist_ratio): the one layout of the papers' true-vs-predicted figures (analysis/data_saving/example_reruns,
     analysis/catalog_v4/paper_sec3_figs, tools/kit_vs_mlp). `models`: dicts {label, edges, pred, truth, style, n}: one
@@ -1368,7 +1368,7 @@ ONE_FILE_WARN = ("a panel file or a legend strip of its own: a figure is one fil
                  "legend inside (ps.figure, the legend in a panel or a spare cell)")
 #: A y label that says "prediction over truth" (pred/true, \frac{pred}{true}): such an axes must be the hist_ratio inset
 #: under its histogram. A stand-alone ratio figure ("MSE ratio") is not one.
-_RATIO_YLABEL = re.compile(r"pred\w*\s*/?\s*(?:true|truth)\b|/\s*(?:true|truth)\b", re.I)
+_RATIO_YLABEL = re.compile(r"pred\w*\s*/?\s*(?:N\s*)?(?:true|truth)\b|/\s*(?:true|truth)\b", re.I)   # N pred/N true too
 
 
 def plain_text(label: str) -> str:
@@ -1376,6 +1376,16 @@ def plain_text(label: str) -> str:
     t = re.sub(r"\\(?:rm|mathrm|mathcal|mathbf|bar|hat|tilde)\b|\\[,;!]", "", str(label))
     t = re.sub(r"\\[A-Za-z]+", "x", t)
     return re.sub(r"[${}^_]", "", t)
+
+
+_AXIS_OK = {"events", "event", "training", "steps", "step", "epochs", "epoch", "samples", "data", "the", "and", "per"}
+
+
+def axis_label_phrase(label: str) -> bool:
+    """True when an axis label holds 3+ words of 3+ letters outside math, [units] and (units): a phrase, not a formula
+    (Joaquin 2026-12-01: an axis is its quantity's formula in math; short standard words like 'training steps' stay)."""
+    t = re.sub(r"\$[^$]*\$|\[[^\]]*\]|\([^)]*\)", " ", str(label))
+    return len([w for w in re.findall(r"[A-Za-z]{3,}", t) if w.lower() not in _AXIS_OK]) >= 3
 
 
 def legend_labels(fig) -> list:
@@ -1407,6 +1417,11 @@ def style_warnings(fig) -> list:
         if _RATIO_YLABEL.search(plain_text(ax.get_ylabel().replace("\\frac", ""))) and not getattr(ax, "_ps_ratio", False):
             out.append(f"axes {ax.get_ylabel()!r} is a ratio panel of its own: draw it with ps.true_pred_hist or "
                        "ps.hist_ratio, under its histogram on the same x axis")
+    for ax in fig.axes:
+        for lab in (ax.get_xlabel(), ax.get_ylabel()):
+            if axis_label_phrase(lab):
+                out.append(f"axis label {lab!r} is a phrase: write the quantity as its formula in math "
+                           r"(e.g. $\ln|\mathcal{M}|^2-\mathrm{med}$), never words")
     return out
 
 
@@ -1420,10 +1435,23 @@ def _producer():
     return p, r.stdout.strip() if r.returncode == 0 else ""
 
 
+def _warn_uncommitted_producer(script: str, base: str) -> None:
+    """'!!' when the producing script differs from HEAD or is untracked: send_check refuses the figure at send time."""
+    import subprocess
+    if not os.path.isfile(script):
+        return
+    d, f = os.path.dirname(script), os.path.basename(script)
+    r = subprocess.run(["git", "-C", d, "status", "--porcelain", "--", f], capture_output=True, text=True)
+    if r.returncode == 0 and r.stdout.strip():
+        print(f"  !! {os.path.basename(base)}: producer {f} has uncommitted changes: commit it, then redraw "
+              "(send_check refuses a figure not drawn at committed content)")
+
+
 def write_legend_txt(base: str, labels: list, warns=()) -> None:
     """`<base>.legend.txt`: the producing script and its blob (send_check refuses a figure no committed tool drew),
     the style warnings of the save (send_check refuses those too), then one legend entry per line, as written."""
     script, blob = _producer()
+    _warn_uncommitted_producer(script, base)
     with open(base + ".legend.txt", "w", encoding="utf-8") as f:
         f.write(f"# producer: {script} {blob}\n")
         for w in warns:

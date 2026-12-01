@@ -167,7 +167,7 @@ def fig():
     lim = max(max(v["sd_of_mu"], v["median_sd"]) for v in summ["targets"].values()) * 1.15
     ax.plot([0, lim], [0, lim], color=ps.C.grey, ls="--", lw=1, label="equal")
     ax.set_xlim(0, lim); ax.set_ylim(0, lim)
-    ax.set_xlabel(r"median over processes of $\sigma_p$"); ax.set_ylabel(r"standard deviation over processes of $\mu_p$")
+    ax.set_xlabel(r"$\mathrm{med}_p\,\sigma_p$"); ax.set_ylabel(r"$\mathrm{sd}_p\,\mu_p$")
     ps.legend(ax, "upper left", fontsize=7.5)
     ps.save(fig_, os.path.join(HERE, "figs", "target_stats_global")); plt.close(fig_)
     # (b) D81's predictor refitted per target, cross-fitted by relabelling class, with and without the run card
