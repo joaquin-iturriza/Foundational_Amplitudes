@@ -69061,6 +69061,31 @@ entries:
       reproduction <- born_of_pool's sidecar rule (job_vob_born.sh, step 1); sizes 1e5/1e4/1e4 and 5e4/5e3/5e3 <- D102; windows
       <- D17; WT 0 <- D154 (exact amplitude); MT 172.5 <- LOCKED_MT, MK 'one consistent choice of m_t everywhere'; QCD only
       <- MK 2026-12-01 'start with QCD corrections only'.
+    fix_at: '2026-12-01T12:48:27+00:00'
+    fix: '(1) Departure from MK''s text (check 6, spec rule): he asks for one-loop g g -> t t~ ''over the full kinematic range
+      (threshold to 1 TeV)''; the recipe starts gg_ttbar_nlo at 362 GeV (and tree gg_ttbar at 363), the catalog''s 1.05 x
+      sum(m) edge, which is an open convention, no decision of Joaquin''s (D17''s words do not name it). The 345-362 GeV strip
+      is where the one-loop Coulomb growth is, i.e. what makes it his ''harder'' target. Kit 11c already built and certified
+      g g > t t~ [virt=QCD] from 345.00000001725 GeV (recipes/catalog_v4_datasaving_looptt_probe.yaml, log_beta), so it can
+      be done. Fix: lower edge at threshold (2 m_t plus the numerical epsilon kit used) for both g g > t t~ pools, or name
+      the departure and put it to Joaquin with its reason; the same question for the u u~ -> t t~ one loop he lists beside
+      it. (2) Control mis-stated (check 1): uubar_ttbar_qcdborn_nlo and uubar_ddbar_qcdborn_nlo differ from uubar_ttbar_nlo
+      / uubar_ddbar_nlo in the born''s QED orders AND in WT (0 against 1.4915; the top runs in their loops), not ''only in
+      the born''s QED orders''. State both differences, or make the comparison one-change. Also MK asks for ''one consistent
+      choice of m_t everywhere'': the design must list the top width of every top-carrying pool the GPU arms will read (ee_ttbar_nlo
+      of T+L3 and uubar_ttbar_nlo are at WT 1.4915, the new ones at 0, D154) and either bring them to one width or say why
+      the difference is immaterial, with a number. (3) Tree q q~ -> t t~ (check 6/0): MK wants QCD only so ''we know what
+      structure is transferring''; the design gives the one-loop u u~ -> t t~ a pure-QCD born but keeps the mixed-born tree
+      uubar_ttbar (QED<=2, QCD + gamma/Z) as his ''tree-level qq -> tt''. State why, or add the pure-QCD tree u u~ > t t~
+      (1e5/1e4/1e4, same job, minutes of CPU). (4) Disk (check 14): no disk per job stated. CC /sps/lpnhe has 43 GB free now
+      (df 2026-12-01); state pool sizes (about 0.1 GB total) plus the three MadLoop standalones and the job_vob_born npz under
+      SCRATCH, and the free space at the copy destination (lxplus EOS had about 10 GB free at the last FIX). (5) Minor (check
+      4): the V/B comparisons against the mixed-born pools and kit''s v4_gg_ttx_nlo have no bar (''near'', ''within the top-width
+      effect''); mark them as reported only, never gating, or give a sourced band. Passed: measure shown to respond (vb_cost.json:
+      ee_dd_ew_nlo train 44554/50000 rows above 1e-6, regenerated 0; std ln|V/B| 1.8e-12 vs 1.35), sizes D102, sampling as
+      the study''s other one-loop pools, probe kept per fa-generation, probe names reuse standalones via base (mg5_pipeline_final.py:302),
+      qcd_born encoded in the order vector (D142). Searched: results.tex for gg_ttbar, gg_ttx, qcdborn, g g -> t t~; decisions
+      D17, D102, D142, D154, D657; kit 11c probe recipe.'
   step_waits: {}
   targets:
   - batch: ltuudd_vob_born
