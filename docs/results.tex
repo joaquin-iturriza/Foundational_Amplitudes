@@ -8583,7 +8583,7 @@ under it on $17$ of the $20$ $+g$ probes and $15$ of the $20$ $+\gamma$. The two
 the network's zero-shot error with no labels of the probe, while the correction learned the true $|\mathcal M|^2$ of
 the other $39$ probes, so the comparison says what a head trained on other $2\to4$ processes could reach, not that the
 zero-shot network is beaten at equal information. The eight it misses: the four photon probes with
-a charged lepton in the final state ($5.4$ to $11.5$, no better than the spread: a photon collinear to a final lepton is
+a charged lepton in the final state ($5.4$ to $11.5$, about the spread: a photon collinear to a final lepton is
 not the initial-state emission the map assumes, and few other probes teach the correction that region), one more
 photon probe ($u\,d\to d\,d\,W^+\gamma$, $1.55$) and three $+g$ probes ($g\,c\to c\,c\,\bar c\,g$ $1.91$,
 $d\,\bar s\to u\,\bar c\,\gamma\,g$ $1.54$, $d\,b\to d\,b\,\gamma\,g$ $1.51$). Without the four lepton probes the $+\gamma$
@@ -20605,8 +20605,7 @@ embedding files a process with an extra leg beside its parent; the best catalog 
 through the blocks (median rank 69 at the input, 12 at the next-to-last layer) and loses it at the last
 (fig.~\ref{fig:extrap_legs_rank}, right). The $t\bar tH$ family has no trained parent; under particle-ID and
 quantum-number inputs the nearest training process to $gg\to t\bar tH$ is $gg\to t\bar tZ$ with a 300\,GeV top
-(cosine 0.72 and 0.76). One seed each; the catalog\_v4 copy for extra legs, which needs the parents' exact
-$|\mathcal M|^2$ at the mapped events, is the next step.
+(cosine 0.72 and 0.76). One seed each; the catalog\_v4 copy for extra legs follows.
 % src: python3 analysis/extrap_explain/legs_test.py @d138aeefb
 % claim: summary.DlessInNoDiag|+g.median_rank_per_layer.8=47
 % claim: summary.DlessIn|+g.median_rank_per_layer.8=10
@@ -20646,6 +20645,59 @@ training process. Left: Daniel's probes, $+g$ a gluon added (20), $+a$ a photon 
 fig.~\ref{fig:extrap_legs_shapes}. Right: catalog\_v4's held-out processes with a trained parent, one leg more (102)
 and $2\to5$ (30), for the best catalog model, particle-ID inputs and quantum-number inputs. One seed
 each.}\label{fig:extrap_legs_rank}
+\end{figure}
+
+\paragraph{Extra legs on catalog\_v4: the prediction does not copy the parent (2026-12-01).} The same copy test on
+catalog\_v4: every held-out process of the one-leg-more and $2\to5$ sets whose parent is a training process, one leg more
+$+g$ $41$, $+\gamma$ $32$, $+Z$ $16$, $+H$ $13$, and $2\to5$ $+g$ $28$, $+\gamma$ $2$, each read on $2000$ events of its
+validation pool against its parent's target at the mapped event (\code{neighbour\_pools.py legs\_v4}: the Catani-Seymour
+map on massless beams, which carries a massive $Z$ or $H$, the beam-recoil map on $b$ beams), for the best catalog model,
+particle-ID inputs and quantum-number inputs. Seven probes are refused before any read, all with a $W$ and a $b$ or $d$
+beam in the parent, whose labeller does not reproduce the parent's own validation labels; they are listed apart (the \code{refused}
+entries of \code{analysis/extrap\_explain/data/legs\_test.json}). One leg
+more, the prediction stays with the probe's own truth: the median $C_{\rm med}$ is $0.11$ ($+g$), $0.14$ ($+\gamma$),
+$0.14$ ($+Z$) and $0.07$ ($+H$) for the best model, $0.33$ and $0.38$ with particle-ID and quantum-number inputs ($+g$),
+and the copy slope $b$ is $0.02$ for the best model ($+g$), against about one half on Daniel's probes; every separable
+probe reads NO but one $+Z$ YES and one partial with quantum-number inputs (fig.~\ref{fig:extrap_legs_v4}). One leg
+past the largest trained multiplicity ($2\to5$ with a gluon, its parent a trained $2\to4$) the error against its own truth grows and the prediction moves
+partly toward the parent: $C_{\rm med}$ $0.87$, $0.68$, $0.79$ and $b$ $0.29$, $0.19$, $0.25$ (best, particle-ID,
+quantum-number), still NO on $19$, $21$ and $20$ of the $23$ separable probes. Daniel's models copy the parent halfway; the catalog\_v4
+models do not (the two also differ in catalog, probe sets and maps, so no single cause is named). Particle-ID against quantum-number inputs moves the
+median little. One seed per model.
+% src: python3 analysis/extrap_explain/legs_test.py @1b9e02f79
+% claim: summary.v4_trial1262|H2+g.n=41
+% claim: summary.v4_trial1262|H2+a.n=32
+% claim: summary.v4_trial1262|H2+Z.n=16
+% claim: summary.v4_trial1262|H2+H.n=13
+% claim: summary.v4_trial1262|H2p5+g.n=28
+% claim: summary.v4_trial1262|H2p5+a.n=2
+% claim: summary.v4_trial1262|H2+g.median_C_med=0.11
+% claim: summary.v4_trial1262|H2+a.median_C_med=0.14
+% claim: summary.v4_trial1262|H2+Z.median_C_med=0.14
+% claim: summary.v4_trial1262|H2+H.median_C_med=0.07
+% claim: summary.v4_pid|H2+g.median_C_med=0.33
+% claim: summary.v4_qn|H2+g.median_C_med=0.38
+% claim: summary.v4_trial1262|H2+g.median_slope=0.02
+% claim: summary.v4_trial1262|H2p5+g.median_C_med=0.87
+% claim: summary.v4_pid|H2p5+g.median_C_med=0.68
+% claim: summary.v4_qn|H2p5+g.median_C_med=0.79
+% claim: summary.v4_trial1262|H2p5+g.median_slope=0.29
+% claim: summary.v4_pid|H2p5+g.median_slope=0.19
+% claim: summary.v4_qn|H2p5+g.median_slope=0.25
+% claim: summary.v4_trial1262|H2p5+g.counts_med.NO=19
+% claim: summary.v4_pid|H2p5+g.counts_med.NO=21
+% claim: summary.v4_qn|H2p5+g.counts_med.NO=20
+% allow: 2000 because it is the events per read
+% allow: 23 because it is the separable probes of the 24 read (one not separable)
+% allow: 5 because it is a multiplicity in 2->5
+% allow: 2 because it is the exponent of the squared amplitude and the initial-state count in the figure caption
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/legs_v4_shape_errors.pdf}
+\caption{Each catalog\_v4 held-out probe's median shape error, median $|\log(|\mathcal M|^2_{\rm pred}/|\mathcal
+M|^2_{\rm true})-{\rm median}|$ on $2000$ validation events, against its own truth (filled) and against its trained
+parent's target at the mapped event (open), one row per probe. Left: one leg more ($+g$, $+\gamma$, $+Z$, $+H$ in that
+order); right: $2\to5$ ($+g$, $+\gamma$). Best catalog model, particle-ID inputs, quantum-number inputs; one seed
+each.}\label{fig:extrap_legs_v4}
 \end{figure}
 
 \section{CC-IN2P3 upkeep as CPU jobs, off the login node}\label{sec:cc_login_jobs}
