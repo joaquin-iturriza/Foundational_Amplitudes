@@ -54732,9 +54732,6 @@ entries:
       through a condor CPU job), tested, then applied'
     11: 'amplitude_DSI runs/ usage by file kind (runs_usage.py @eaf3423, job amplitude_dsi-lxplus-da860800, reads only): GB
       per kind total and top 10 families, to the main session for Joaquin''s call on whether D678 reaches amplitude_DSI'
-    12: 'run_preds @09e1a2e6a: climb out of preds/kit_benchmark/sigma_stage; stage and container names (preds, kit_benchmark,
-      sigma_stage, models, plots, kit, runs, sweeps, runs_from_lxplus) never keep; test: an entry naming kit and sigma_stage
-      keeps only the kit run it names'
   done_when: null
   notes_ref: null
   match: cc_disk_*,zz_probe_*
@@ -56123,11 +56120,6 @@ entries:
       if:
       - 'most bytes in preds/*.npy: numbers to the main session, Joaquin decides on deleting them'
       - 'most bytes elsewhere: name that kind and its families to the main session'
-    12:
-      feeds: D678 deletion of stored predictions on CC and lxplus
-      if:
-      - 'review PASS: dry runs on CC and lxplus'
-      - 'review FIX: fix and re-review'
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
