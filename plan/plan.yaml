@@ -69482,10 +69482,11 @@ entries:
   decisions:
   - D629
   next:
-    4: 'Step 2 re-designed on the catalog A2 cell''s own base: drive.py configs with base_config runs/catalog_v4_short/v4_het_default25
-      (the config the catalog cells and cov_v4_long searches run from), every key changed against it listed with value and
-      reason, the use_PIDs-dependent ones named, one D395 smoke per catalogue through sigma stage, zero-shot read and one
-      fine-tune; design review, then the GPU go (~305 GPU-h)'
+    4: 'Step 2, third design (batch 4096, A2-cell base, recorded 2026-12-01, design review running): 4 cells {catalog_v4,
+      Daniel''s published, b-free reads} x {quantum numbers, pIDs}; per cell 4-trial lr-only DyHPO at 2.5 epochs, best lr
+      carried to 10 epochs (268311 / 330078 steps at batch 4096); 3 seeds; zero-shot reads; fine-tunes on v4_epem_ccxg, v4_uux_azzz,
+      v4_gg_zh_loop, dc_gg_ttxh at 1e2/1e3/1e4 with lr and batch searched (288 + 96); ~761 GPU-h on V100 rates, on Joaquin''s
+      go'
   done_when: null
   notes_ref: null
   match: catcase_*
