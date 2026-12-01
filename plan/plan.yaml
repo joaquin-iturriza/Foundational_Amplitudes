@@ -75585,6 +75585,16 @@ entries:
     sources: TOL 1e-6 <- the measured gap between reproduced (<= 1.1e-10) and WT-0 pools (max >= 2.8e-3) in FA-ccin2p3-1c837df3;
       5 GB floor <- safety margin on shared /sps, refusal only, no reported number depends on it (repo-reviewer); 0.7 h <-
       census rate 1.2e-4 s/event (FA-ccin2p3 census logs 7ccadf8d..88ef3845)
+    passed_at: '2026-12-01T21:51:22+00:00'
+    reviewer: 'Re-check after FIX. Layout now stated: 16 CPU jobs on CC htc, --shard k/16 by process, 8 CPUs, target 0.7 h
+      from the same tool''s census rate (1.2e-4 s/event x ~2.1e8 rows = 7 h, plus <=16 s/process load ~4 h, /16), --time 2
+      h, recorded; job_extrap_copy.sh relabel stage @ae3fcd65f read (per-job log, @OUT@ manifest, exit 1 on refused/error).
+      Consumers named and told before --apply (catalog_case owner, open entries reading v4 tree _smix, live runs checked).
+      Check 2: 1e-6 cut between reproduced <=1.1e-10 and WT-0 max >=2.8e-3 (FA-ccin2p3-1c837df3). Check 3: deterministic,
+      no seeds. Disk: /sps 16 GB free, 8.8 GB needed, 5 GB floor. lxplus holds val/test of the 305 and none of their train
+      (131 train pools checked); Jean Zay none. _smix_n1e4 stated uncovered with why; results.tex l.254 listed. Searched results.tex
+      (relabel_pools, width 0, WT 0, indented, 1.4915, pre_relabel, top width) and decisions (1.4915, width, relabel, smix,
+      305): D145, D716, no prior relabel.'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
