@@ -74838,7 +74838,7 @@ entries:
         W-plus-b'
   owner:
     agent: a53998e4ff765f50c
-    state: working
+    state: closed
     since: '2026-12-01T21:35:34+00:00'
     state_at: '2026-12-01T23:02:53.562000+00:00'
     context: 302305
@@ -75747,33 +75747,46 @@ entries:
     start: '2026-12-01T22:44:53+00:00'
     at: '2026-12-01T22:44:53+00:00'
   handoff:
-    state: 'Step 7 done (findings 2026-12-01). The old catalog_v4 _smix pools were labelled at top width 0: MadGraph read
-      the indented '' DECAY 6'' line that the code before 7b00eb210 wrote as width 0, not as the compiled 1.4915 that 7b00eb210
-      / 97bc94193 assumed. Shown by smix_cause (old code rebuilt, reproduces exactly) and width_check FA-ccin2p3-1c837df3
-      (indented card = WT0, both reproduce to 4e-16). Catalog-wide val census (tools/relabel_pools.py --select v4 --head 200
-      @f54fd5415): 305 of 1779 processes off; per-pool median relative difference has median 1.1e-4 (largest 5e-2); per-pool
-      max has median 1.2e-2, 63 pools above 0.1, largest 29. List in analysis/extrap_explain/data/wt0_processes.json. W-plus-b
-      census: train and test pools off alike; 70 train .alphas.npy files hold 10000 of 100000 rows. Step 8 (relabel --apply
-      of all roles of the 305, then re-copy to other sites, tell the catalog_case owner aa4d837bc7193b557) waits on the coordinator''s
-      go on scope. Then step 5''s REREAD of the 7 W-plus-b probes and the redraw of legs_v4_shape_errors. tools/relabel_pools.py
-      passed repo-reviewer (watermark 3b9f89ea3): live-job refusal, alpha_s(M_Z) from the sidecar physics block, .alphas.npy
-      required. plan ask refused the scope question until 22 keyword-matched messages of Joaquin''s are named; read so far:
-      11-02T05:20, 11-28T21:58 (''why there isn''t a correct answer ... why do you need me to answer''), 12-01T12:26.'
-    decisions: 'Joaquin''s: D632, D641, D613/D614/D636, D623 holds 2 and 4, V4_WT 1.4915 (''do 1.4915 for all'', 2026-10-26).
-      Mine: (1) relabel at the current generator (column-1 1.4915) is the decided definition, so a fix under CLAUDE.md''s
-      generator-bug rule; the coordinator holds the scope for Joaquin because it changes every catalog_v4 pretraining''s data.
-      (2) The census reads val only catalog-wide: the backend is per process, and --apply re-checks every pool before writing.
-      (3) alpha_s by the pools'' rule, sidecar checked (the short train sidecars). (4) Old files kept as .pre_relabel.npy
-      hard links plus a manifest; nothing deleted. (5) Submitted with --allow-dirty because of other agents'' uncommitted
-      files; only committed code was deployed.'
-    ruled_out: 'As before, and: column-1 cards at WT 1.4915 / 1.480327 / 1.508336 as the _smix labeller (indented card = WT
-      0 is).'
-    running: none
-    files: tools/relabel_pools.py, tests/test_relabel_pools.py, analysis/extrap_explain/smix_cause.py, analysis/extrap_explain/neighbour_pools.py
-      (width_check variants WT0, indent*), scripts/job_extrap_copy.sh (stages smix_cause, relabel), analysis/extrap_explain/data/wt0_processes.json;
-      census logs of FA-ccin2p3-8ed66018 c8fbae8f 746f9f52 80662e76 045b5201 f458963d 160445ba 81687964 and the W-plus-b census
-      7ccadf8d..88ef3845
-    written: '2026-12-01T21:21:57+00:00'
+    state: 'Step 8 (relabel of catalog_v4 tree _smix pools labelled at top width 0 to WT 1.4915, D145) is in progress. Pass
+      1: 16 CPU jobs on CC, run ids in analysis/extrap_explain/data/relabel_pass1_runs.txt, code @14fe95f3e1, design passed
+      2026-12-01 21:50, target 0.7 h. It read 5079 pools: 4131 reproduced; 670 relabelled (the val and test pools of all 305
+      processes in wt0_processes.json, plus 60 of their train pools); 13 train pools of the 305 already reproduced (<= 5e-9);
+      278 train pools refused because their .alphas.npy holds 10000 rows that are stale (left from an earlier, shorter pool,
+      off the alpha_s rule on every row; list in analysis/extrap_explain/data/stale_alphas_train.json, 231 of them in the
+      305). No half-writes: 670 .pre_relabel files, each with its .relabel.json, no tmp files; .pre_relabel disk 2.91 GB;
+      /sps had 13.3 GB free. Events E11719-E11734 acked. Fix: relabel_pools rewrites a short stale sidecar whole (9716d7b6d).
+      Shared loaders refuse a sidecar of the wrong length: data_mmap.load_alphas, used by the memmap build, experiment.py
+      and the cache key _alphas_identity (2e3d4cf4b, 5aea02d9c); check_site_data flags it; memmap fingerprint re-recorded
+      without an MMAP_VERSION bump. repo-reviewer PASS, watermark 5681f5a82. Pass 2: --select v4 --roles train --apply, 16
+      jobs, run ids in relabel_pass2_runs.txt, code @308998e2a2, target 0.4 h, manifests @OUT@/relabel_manifest_t2_<k>.jsonl.
+      It ENDED CLEAN (event E11775) and is NOT READ YET. Next: (a) read pass 2''s logs and manifests: the 278 sidecars rewritten,
+      pools relabelled, any refused, du of .pre_relabel and .alphas.pre_relabel, df; re-run any refused pool. (b) site copy
+      FA ccin2p3 lxplus --overwrite of the 305 processes'' relabelled val/test _smix pools (with .relabel.json and .alphas.npy);
+      check lxplus''s 131 train _smix pools and Jean Zay for stale sidecars (tools/check_site_data.py now flags them). (c)
+      Tell the catalog_case owner a3644fabd50ef33a7 that the relabel has ended, with the counts: its step 6 data waits on
+      it. (d) Read tools/stale_alphas_runs.py''s CPU jobs (site run --job --item extrap_explain <site> FA -- python tools/stale_alphas_runs.py,
+      re-call on ccin2p3 and jeanzay to read; the local artifact mirror found no affected run among 6851 configs, 7 ''recipe
+      unreadable'' lines for KIT recipes not in the checkout); any listed run goes to the main session for Joaquin. (e) Step
+      5''s REREAD of the 7 W-plus-b probes (REREAD of the legs_v4 batch: legs_v4pools for their chunks, the atmap reads of
+      3 arms, collect) and redraw legs_v4_shape_errors. (f) Correct results.tex l.254 (''data carry WT 1.4915'') with the
+      WT-0 finding and the relabel. The copy-test figures, redrawn 2026-12-02 for Joaquin''s comments, are with the main session:
+      8 cold reads READABLE, captions in the earlier hand-back; Tilman''s question answered there (DlessIn / DlessInNoDiag,
+      recipes/catalog_daniel_train.yaml: dc_uux_ttxh trained, dc_gg_ttxh held out).'
+    decisions: 'Joaquin''s: D145 (''do 1.4915 for all''), D632, D641, D613/D614/D636, D623 holds steps 2 and 4. Mine (the
+      next owner re-justifies each): (1) the relabel runs over every catalog_v4 tree _smix pool of every role, not only the
+      305 processes, because train and test of the others had never been read; it writes only pools off by more than 1e-6
+      (design reviewer PASS). (2) A short sidecar that disagrees with the rule is stale and is rewritten from the rule; a
+      full-length one that disagrees still refuses. (3) No MMAP_VERSION bump: the cache bytes are unchanged and a stale cache
+      is unreachable through the key (repo-reviewer agreed). (4) Old files kept as .pre_relabel hard links plus manifests;
+      nothing deleted. (5) A 5 GB free-disk floor on /sps: refusal only.'
+    ruled_out: 'As before. The top-width card variants as cause (the indented card = WT 0 is the cause). The short train sidecars
+      as valid prefixes of their pools: every row is off.'
+    running: none (pass 2 ended, E11775 open for the next owner; the stale_alphas_runs CPU jobs on ccin2p3 and jeanzay may
+      have ended, unread)
+    files: tools/relabel_pools.py, tests/test_relabel_pools.py, tools/stale_alphas_runs.py, data_mmap.py (load_alphas, pool_rows,
+      _alphas_identity), tools/check_site_data.py, scripts/job_extrap_copy.sh (relabel stage, @OUT@), analysis/extrap_explain/data/wt0_processes.json,
+      stale_alphas_train.json, relabel_pass1_runs.txt, relabel_pass2_runs.txt, analysis/extrap_explain/copy_test.py and figs/copy_*
+    written: '2026-12-01T23:32:30+00:00'
   findings:
   - at: '2026-11-28T20:36:53+00:00'
     text: 'Smoke FA-ccin2p3-41e98a01 failed in neighbour_pools.py: the Daniel-catalog standalone dc_gg_ttxh_standalone had
