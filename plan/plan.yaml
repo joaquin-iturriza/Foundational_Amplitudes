@@ -37096,7 +37096,7 @@ entries:
     - FA-ccin2p3-264b3f81
     - FA-ccin2p3-4fa87893
     - FA-ccin2p3-9f53a445
-    commit: 31dc26dd1
+    commit: 93b9382ec
     paths:
     - .claude/skills/figure-style/SKILL.md
     - .claude/skills/paper-writing-style/SKILL.md
@@ -37117,8 +37117,11 @@ entries:
     - analysis/data_saving/example_reruns.py
     - analysis/data_saving/figs/example_delta_a.png
     - analysis/data_saving/figs/example_dist_a.png
+    - analysis/divergences/eeuu_reson_clean_med.json
     - analysis/divergences/l2_eeuu_online.py
+    - analysis/divergences/plot_genmix_sweep.py
     - analysis/divergences/plot_steering.py
+    - analysis/divergences/steering_eval_summary.json
     - analysis/transfer/figs/finale_synth_paper.png
     - analysis/transfer/figs/rung_focus.png
     - analysis/transfer/het_delta_summary.py
