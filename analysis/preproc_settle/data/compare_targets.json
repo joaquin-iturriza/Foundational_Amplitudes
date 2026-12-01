@@ -12,16 +12,16 @@
   "eikonal and propagators removed"
  ],
  "mean_rank": {
-  "$R$ as in eq. 3": 0.08986928104575163,
-  "Maitre and mass dimension removed": 0.31853991596638653,
-  "Maitre": 0.47341853408029877,
-  "eikonal and couplings removed": 0.4840102707749767,
-  "Maitre and eikonal": 0.505923202614379,
-  "eikonal and symmetry factors removed": 0.583216619981326,
-  "Maitre, eikonal, propagators removed": 0.5952089169000934,
-  "no preprocessing": 0.6806139122315594,
-  "one-loop virtual over Born": 0.7222222222222222,
-  "eikonal and propagators removed": 0.7379032258064516
+  "$R$ as in eq. 3": 0.10084033613445376,
+  "Maitre and mass dimension removed": 0.338235294117647,
+  "Maitre": 0.5105042016806722,
+  "eikonal and couplings removed": 0.5294117647058822,
+  "Maitre and eikonal": 0.5441176470588234,
+  "eikonal and symmetry factors removed": 0.6218487394957982,
+  "Maitre, eikonal, propagators removed": 0.6281512605042016,
+  "no preprocessing": 0.7268907563025211,
+  "one-loop virtual over Born": 0.734375,
+  "eikonal and propagators removed": 0.75
  },
  "rows": [
   [

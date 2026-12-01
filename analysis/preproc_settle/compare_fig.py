@@ -108,13 +108,27 @@ def main():
     from scipy.stats import rankdata
     G = rows()
     flat = [r for _, g in G for r in g]
-    rank = {a: [] for a in ORDER}   # mean rank over the tests where the target ran, 0 best, 1 worst
+    # Order: targets with the most rows are ranked only over the rows all of them have (comparable); targets with
+    # fewer rows (e.g. V/B, one-loop only) are placed after them, in their own mean-rank order (fixed, stated position).
+    n = {a: sum(a in d for _, d in flat) for a in ORDER}
+    main_arms = [a for a in ORDER if n[a] == max(n.values())]
+    rank = {a: [] for a in ORDER}   # mean rank, 0 best, 1 worst
     for _, d in flat:
-        o = list(d)
+        if all(a in d for a in main_arms):
+            o = main_arms
+        else:
+            continue
         r = rankdata([d[a] for a in o])   # tied values (verdict_figs.SAME copies) share their mean rank
         for a, x in zip(o, r):
             rank[a].append((x - 1) / max(len(o) - 1, 1))
-    arms = sorted((a for a in ORDER if rank[a]), key=lambda a: np.mean(rank[a]))
+    rest = [a for a in ORDER if a not in main_arms and n[a]]
+    for a in rest:   # own rank among its rows, versus the main arms there
+        for _, d in flat:
+            if a in d:
+                o = [b for b in main_arms + [a] if b in d]
+                r = rankdata([d[b] for b in o])
+                rank[a].append((r[-1] - 1) / max(len(o) - 1, 1))
+    arms = sorted(main_arms, key=lambda a: np.mean(rank[a])) + sorted(rest, key=lambda a: np.mean(rank[a]))
     plot_main(G, arms)
     json.dump({"arms_best_to_worst": [ARMS[a] for a in arms], "mean_rank": {ARMS[a]: float(np.mean(rank[a])) for a in arms},
                "rows": [[gname, [[l, {ARMS[a]: float(d[a]) for a in arms if a in d}] for l, d in g]] for gname, g in G]},
