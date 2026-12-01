@@ -69458,6 +69458,15 @@ entries:
       know, unexplained). Not the top width: the same 1000 kit rows re-evaluated with our standalone at the card width (1.4915)
       and with DECAY 6 zeroed give the same median beta*c0 to 4 digits in every bin (vb_threshold_width.py @43a03d00d; reproduction
       of the stored V 4.1e-7).'
+  - at: '2026-12-01T17:27:46+00:00'
+    text: '2026-12-01 Joaquin: go at ~122 GPU-h (''2. yes, go''), four networks (''5. run the four''), new draft section for
+      this study (''6. ...create a new section for it''), target R as in eq. 3 for every run except scratch on V/B x Born
+      (''R is decided to be the thing that we use, there is no question about it.''); only the second seed of T still open.
+      uubar_ZZ tree train pool: it exists on CC as /amp_data_cache/uubar_ZZ_191-1000GeV_train_smix_amplitudes.npy (train pools
+      live in the train cache with _smix, not in DATA_DIR); lxplus had none, now site-copied with its recipe.json; check_site_data
+      --list on lxplus (checkout 71237c18f+): every pool of ltu_mk_T/TL1/TL2/TL3 and the three target probes prebuilt, sidecars
+      present (NOALPHAS only on tree u u~ -> Z Z, alpha_s power 0). Draft section: a writer agent (aba00325eab3e425f) writes
+      \section{...}\label{sec:looptransfer} in ~/drafts/fm_amplitudes_2026-11/paper.tex with one fresh reviewer.'
   handoff:
     state: 'MK''s 2026-12-01 Zulip update (QCD only, one m_t, g g -> t t~ third target; backups/mk_loop_targets/kramer_zulip_2026-12-01.txt).
       Audit and finite-part check done and recorded (finding 2026-12-01; V/B on e+e- -> u u~ = C_F(pi^2-8) = 2.4928058681
