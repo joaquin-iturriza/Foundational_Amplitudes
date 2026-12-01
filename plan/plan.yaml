@@ -69488,11 +69488,13 @@ entries:
   decisions:
   - D629
   next:
-    2: 'Step 2 on D692-D697 (design recorded 2026-12-01, under design review): 4 cells {catalog_v4, Daniel''s published, b-free
-      reads} x {quantum numbers, pIDs}; per cell a 4-trial lr-only DyHPO at 2.5 epochs (window [C/2,2C], C = 3x the AdamW
-      pretraining law), best lr carried to 10 epochs by the law, 3 seeds at 10 epochs (wd 0.01, eta_min 1e-8, R as in eq.
-      3, batch 16384); zero-shot reads on our 12 axes and Daniel''s 81 b-free held-out, 144 fine-tunes; ~287 GPU-h on Joaquin''s
-      go. Configs (4 sweep configs, seed-run launcher) made once the review passes'
+    2: 'Step 2 on D692-D697 (design revised 2026-12-01 on the reviewer''s FIX, re-review running): 4 cells {catalog_v4, Daniel''s
+      published, b-free reads} x {quantum numbers, pIDs}; per cell a 4-trial lr-only DyHPO at 2.5 epochs (window [C/2,2C],
+      C = 3x the AdamW pretraining law), best lr carried to 10 epochs by the law (D686), 3 seeds at 10 epochs (wd 0.01, eta_min
+      1e-8, R as in eq. 3, batch 16384, in-memory data); zero-shot reads on our 12 axes and Daniel''s 81 b-free held-out;
+      fine-tunes on v4_epem_ccxg, v4_uux_azzz, v4_gg_zh_loop, dc_gg_ttxh at 1e2/1e3/1e4 with their own lr (and batch at 1e2)
+      searches; ~305 GPU-h on Joaquin''s go. Configs (template copies, drive.py) and the D395 smoke per catalogue made once
+      the review passes'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -70473,7 +70475,7 @@ entries:
       feeds: 'the D629 answer: is catalog_v4 clearly better on the foundation-model extrapolations'
       if:
       - 'PASS and go: configs, D395 smoke, submit the searches at site pick''s width, record the target'
-      - 'FIX: revise once, else dead end'
+      - 'FIX again: dead end recorded, next attempt designed'
   step_waits: {}
   handoff:
     state: 'Step 3 done 2026-11-30: Daniel''s best LLoCa (trial_1860 sigma stage) against trial 1262 zero shot on catalog_v4''s
