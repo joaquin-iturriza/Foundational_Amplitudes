@@ -192,7 +192,7 @@ def ladder_c0():
 
 
 # ---- Daniel's catalogue against ours (analysis/catalog_case/dan_on_v4.py) -------------------------------------------
-# rows: (axis, final-state multiplicity or None for all, label); held out = not in catalog_v4's training classes
+# rows: (axis, final-state multiplicity, pool-name suffix (str) or None for all, label); held out = not in catalog_v4's training classes
 # (recipes/select_catalog_v4.py); H6/H7 take training classes at new alpha_s, energy or cut; MadEvent = default-sampled pools
 DAN_SETS = {"generalisation": [("H1", 2, r"unseen particle combinations, $2\to2$"),
                                ("H1", 3, r"unseen particle combinations, $2\to3$"),
@@ -204,11 +204,15 @@ DAN_SETS = {"generalisation": [("H1", 2, r"unseen particle combinations, $2\to2$
                                ("H6", None, r"trained processes at $\alpha_s=0.13$")],
             # how the events were drawn: our sampler (ln sqrt(s_hat) flat, mixture of fiducial_cuts) or MadGraph's
             # unweighted events, distributed as dsigma (pp13v4_/ee4_/hd_ pools, recipes/gen_catalog_v4_{pp,default,heldout_default}.py)
+            # HD4 split by its pools' suffix: __E20, __c30, __as130, none (the 2->5 classes)
             "tests": [("H7E", None, r"trained, $\sqrt{\hat s}$ 6-20 TeV, sampled flat in $\ln\sqrt{\hat s}$"),
+                      ("HD4", "E20", r"trained, $\sqrt{\hat s}$ 6-20 TeV, sampled as $d\sigma$"),
                       ("H7c", None, r"trained, $p_T>30$ GeV, sampled flat in $\ln\sqrt{\hat s}$"),
+                      ("HD4", "c30", r"trained, $p_T>30$ GeV, sampled as $d\sigma$"),
                       ("PP4", None, r"all, sampled as $d\sigma$ in 13 TeV proton collisions"),
                       ("EE4", None, r"all $e^+e^-$, sampled as $d\sigma$ at fixed $\sqrt{s}$"),
-                      ("HD4", None, r"$\sqrt{\hat s}$, $p_T$, $\alpha_s$, $2\to5$ sets, sampled as $d\sigma$"),
+                      ("HD4", "as130", r"trained at $\alpha_s=0.13$, sampled as $d\sigma$"),
+                      ("HD4", "", r"$2\to5$, none trained, sampled as $d\sigma$"),
                       ("HD5", None, r"one loop, unseen, sampled as $d\sigma_{\rm Born}$")]}
 # the draft's names (~/drafts/fm_amplitudes_2026-11/paper.tex: Sec. 5.1 "The pretraining processes", Ref. [20] = arXiv:2606.23791)
 DAN_LEG, V4_LEG = "pretrained on the catalogue of Ref. [20]", "pretrained on the catalogue of Sec. 5.1"
@@ -221,7 +225,8 @@ def dan_rows(which):
     out = []
     for k, m, lab in DAN_SETS[which]:
         pr = [v for n, v in ax_[k]["probes"].items()
-              if m is None or len(mg.PROCESSES.get(n, mg.PROCESSES.get(n.split("__")[0]))["pdg_ids"]) - 2 == m]
+              if m is None or ((n.split("__")[1] if "__" in n else "") == m if isinstance(m, str)
+                               else len(mg.PROCESSES.get(n, mg.PROCESSES.get(n.split("__")[0]))["pdg_ids"]) - 2 == m)]
         out.append((lab, len(pr), float(np.median([v["dan"]["med_abs_log"] for v in pr])),
                     float(np.median([v["v4"]["med_abs_log"] for v in pr]))))
     return out
