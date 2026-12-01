@@ -69146,6 +69146,25 @@ entries:
       sidecar rule (job_vob_born.sh, step 1); sizes <- D102; threshold edge beta 1e-5 <- MK 'threshold to 1 TeV' and kit's
       certified edge (catalog_v4_datasaving_looptt_probe.yaml); WT 1.4915 <- D145; MT 172.5 <- LOCKED_MT, MK 'one consistent
       choice of m_t everywhere'; QCD only <- MK 'start with QCD corrections only'; 43 GB <- df on CC 2026-12-01 (reviewer).
+    fix_at: '2026-12-01T12:54:22+00:00'
+    fix: 'Re-check of the revision at 89c55a620. Fixed: threshold windows (345.00000001725-1000 on every new top pool; kit''s
+      certified edge), one top width (WT 1.4915 everywhere, D145; the control now states its differences), disk (under 6 GB
+      against 43 GB free on CC; 0.1 GB copied to lxplus), V/B reads marked as reported only. Still failing: (1) Defect in
+      the new tree entry: mg5_pipeline_final.py:1081 gives uubar_ttbar_qcdborn (generate u u~ > t t~) pdg_ids [21, 21, 6,
+      -6], copied from gg_ttbar. They should be [2, -2, 6, -6]; with gluons there, the stored ID columns, the row-to-slot
+      permutation (line 5713) and the physics-block comparison (5760) all read the wrong beams. Fix it and re-commit. (2)
+      Nothing reads the new pure-QCD tree u u~ > t t~. ltu_mk_T, TL1, TL2, TL3 and TL4 still train on the mixed-born tree
+      uubar_ttbar at 363-1000, so the pretrainings'' tree q q~ -> t t~ is neither QCD only nor from threshold, against MK''s
+      ''QCD corrections only'' and ''threshold to 1 TeV'' that the revision applies to every other top pool. Either point
+      those recipes at uubar_ttbar_qcdborn 345-1000, or state why the mixed tree stays. (3) T+L3 was changed outside this
+      design''s scope. It used to be T + one-loop e+e- -> t t~ (MK''s extension A, as put to Joaquin: ''one-loop u u~ -> t
+      t~ from one-loop e+e- -> t t~''); the revision makes it T + e+e- -> u u~ + pure-QCD-born u u~ -> t t~ and drops e+e-
+      -> t t~. The stated reason, the width, does not hold: your own audit of 2026-12-01 reads WT 1.4915 on every one-loop
+      pool, ee_ttbar_nlo included, which is the width chosen here. Restore e+e- -> t t~ in T+L3, or name whose words change
+      that arm; changing an arm of MK''s setup is Joaquin''s call, not a generation fix. Passed otherwise: measure shown to
+      respond (vb_cost.json, 44554 of 50000 rows above 1e-6, then 0 after regeneration); sizes D102; sampling as the study''s
+      other pools; the probe covers every new entry. Searched: results.tex for gg_ttbar, gg_ttx, qcdborn; decisions D17, D102,
+      D130, D142, D145, D154, D657.'
   step_waits: {}
   targets:
   - batch: ltuudd_vob_born
