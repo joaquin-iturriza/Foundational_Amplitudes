@@ -69005,6 +69005,7 @@ entries:
     and D657 and name no target for it, so (a) stays open; 2026-11-30T14:17 D657 itself, which adopts MK''s setup but prices
     nothing and says nothing on preprocessing or parent seeds'
   blocks_steps: *id004
+  checked_until: '2026-12-01T04:09:49+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
