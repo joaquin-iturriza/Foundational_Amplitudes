@@ -74268,13 +74268,6 @@ entries:
       (catalog_coverage) has found why the _smix val pools of W-plus-b processes are not reproduced by the current standalone
       (the _smixq ones are, to 1e-10) and relabelled them, re-read the 7 under step 5''s design (REREAD of the legs_v4 batch:
       legs_v4pools for their chunks, the atmap reads of 3 arms, collect) and redraw legs_v4_shape_errors with them'
-    7: 'smix label cause, attempt 2: read the generator diff between 8bef50d7 (_smix creation, 2026-10-26 02:02) and dee35a3c
-      (_smixq, reproduced to 1e-10) for what changes a W-plus-b tree label: the standalone build (generate string, QED order
-      clause, model restriction, ymb, CKM), the slot permutation (row_to_slot_perm) or the per-event alpha_s passed to the
-      driver. Rebuild a standalone at 8bef50d7 privately and label 200 _smix events with it to confirm. Then relabel the 52
-      training classes'' _smix train pools and the W-plus-b _smix val/test pools at the current generator, through a committed
-      relabel tool that keeps the momenta and rewrites only the labels with a manifest; the catalog_case owner aa4d837bc7193b557
-      is told before'
     8: 'Relabel census and repair (step 7''s second half): read the 8 census jobs (tools/relabel_pools.py --select wb --head
       200 over val, test and train _smix pools of the 153 catalog_v4 W-plus-b tree processes, @af5994c15): which pools are
       not reproduced (max rel diff > 1e-6) beyond the 52 training classes and the 7 probes, and the labeller''s seconds per
@@ -74327,11 +74320,6 @@ entries:
       if:
       - 'relabelled: add them to the step 5 counts and figure'
       - 'not relabellable: they stay listed apart as unreadable'
-    7:
-      feeds: the repair of the _smix W-plus-b labels (training data of catalog_v4's pretrainings; D632's extra-legs read)
-      if:
-      - 'the diff names the cause: relabel at the current generator, then re-read the 7 probes (step 5)'
-      - 'no diff explains it: relabel anyway (labels brought to their definition) and report the cause as unknown'
     8:
       feeds: step 5's 7 refused W-plus-b probes (D632 copy test on catalog_v4) and the training data of the catalog_v4 pretrainings
       if:
@@ -75035,7 +75023,6 @@ entries:
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
     '5': step 7 (the _smix W-plus-b relabel)
-    '7': FA-ccin2p3-1c837df3
     '8': 'the coordinator''s go on the relabel scope: all train/val/test pools of the 305 catalog_v4 processes labelled at
       top width 0 (analysis/extrap_explain/data/wt0_processes.json), relabelled at 1.4915 by tools/relabel_pools.py --apply'
   targets:
