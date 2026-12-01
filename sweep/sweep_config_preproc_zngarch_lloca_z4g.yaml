@@ -1,9 +1,9 @@
 # preproc_settle step 18 (D672 b; Joaquin 2026-11-30 'Run these comparisons between lloca and lgatr in this setup, but
 # adapted to ours? So muon, run an hpo ...'; setup: backups/suprio_target/zng_protocol_2026-12-01.txt): the 8-trial
-# single-fidelity DyHPO search of muP L-GATr-slim on q qbar -> Z + 4g, Suprio's data (uq2 split: 1e6 train, 1e5 val, 5e5
+# single-fidelity DyHPO search of muP LLoCa on q qbar -> Z + 4g, Suprio's data (uq2 split: 1e6 train, 1e5 val, 5e5
 # test), target (R as in eq. 3, arm A2), batch 1024, 2e5 steps, no early stopping, validation every 1000 steps;
-# MuonAdamW + WSD and the template's space (ours). Base: zng_slim_base (b988a809's config.yaml with the slim block); its twin
-# sweep_config_zngarch_lloca_z4g.yaml differs only in base_config (the LLoCa model block) and model.net.layout.
+# MuonAdamW + WSD and the template's space (ours). Base: FA-ccin2p3-b988a809's config.yaml (zng_lloca_base); its twin
+# sweep_config_preproc_zngarch_slim_z4g.yaml differs only in base_config (the L-GATr-slim model block) and model.net.layout.
 cluster:
   scheduler: slurm
   auto_submit: false
@@ -12,8 +12,8 @@ cluster:
   cpus_per_task: 4
   time: "10:00:00"
 paths: null
-sweep_name: zngarch_slim_z4g
-base_config: ${PROJECT_DIR}/analysis/preproc_settle/zng_slim_base
+sweep_name: preproc_zngarch_lloca_z4g
+base_config: ${PROJECT_DIR}/analysis/preproc_settle/zng_lloca_base
 n_trials: 8
 dyhpo:
   surrogate: gp
@@ -31,7 +31,6 @@ fixed_params:
   data.train_subsample: 'null'
   data.eval_subsample: 'null'
   data.memmap: 'false'
-  model.net.layout: '"2.0"'                # upstream lgatr's current slim net (D672 a, f9329fc80); the base pins 1.4.4
   data.target_physics_antenna: 'true'      # arm A2 (launch.py ARM['A2']): Suprio's T' = log|M|^2 + (N-4) log s_hat - log K - log R
   data.target_physics_dim_ref: shat
   data.target_physics_dim_only: 'true'
