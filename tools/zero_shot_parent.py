@@ -79,11 +79,15 @@ ap.add_argument("--lap-pe", default=None, metavar="JSON",
 ap.add_argument("--layer-means", choices=("events", "process"), default=None,
                 help="also save emb: each event's mean token of the transformer input and of every block output, "
                      "(n, blocks+1, C) per event or its mean over the events (blocks+1, C) (extrap_explain)")
+ap.add_argument("--own-stats", action="store_true",
+                help="--layer-means process on a list other than the parent's training list (its frozen per-process "
+                     "transforms do not apply): the list's own target statistics, head not mapped (tokens only)")
 ap.add_argument("--reshift-mass-scheme", action="store_true",
                 help="score against the target a parent trained before tools/unshift_pools.py learned (data.reshift_mass_scheme)")
 ap.add_argument("recipes", nargs="+")
 a = ap.parse_args()
 assert a.layer_means is None or a.save_dir, "--layer-means needs --save-dir"
+assert not a.own_stats or a.layer_means == "process", "--own-stats is for --layer-means process"
 if a.lap_pe:
     from models import diagram_encoder_llm4lhc as _dge
     _dge.LAP_PE_TABLE.update({k: np.asarray(v, np.float32) for k, v in json.load(open(a.lap_pe)).items()})
@@ -206,7 +210,9 @@ def _read(recipe):
         cfg.data.affine_multiplicity_std = False
         cfg.fine_tune.pretrained_path = ckpt
         # --layer-means process reads tokens only (many processes: no one own standardization to map the head to)
-        cfg.fine_tune.target_stats = "parent" if a.layer_means == "process" else "own"
+        cfg.fine_tune.target_stats = "parent" if a.layer_means == "process" and not a.own_stats else "own"
+        if a.own_stats:   # tokens only: the head is never read, and its map needs one standardization per side
+            cfg.fine_tune.map_head = False
         if not torch.cuda.is_available():   # the dense CPU attention mask is (tokens)^2: keep a batch small
             cfg.evaluation.batchsize = min(int(cfg.evaluation.batchsize), 256)
         cfg.fine_tune.offshell_stats = "parent"

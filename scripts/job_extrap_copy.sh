@@ -81,7 +81,7 @@ legs_dc)
     fi ;;
 legs_v4)
     python $CC legs_recipes "$OUT" || exit 1
-    ZS_WORKERS=1 zs --layer-means process --train-subsample 200 --eval-subsample 200 --save-dir "$OUT/$ARM/legs_proc" \
+    ZS_WORKERS=1 zs --layer-means process --own-stats --train-subsample 200 --eval-subsample 200 --save-dir "$OUT/$ARM/legs_proc" \
         "$OUT/recipes/legs_v4.yaml" | grep -v ZERO_SHOT_HIST || exit 1 ;;
 legs_smoke)
     df -h "$SCRATCH" | tail -1; T0=$(date +%s)
@@ -94,7 +94,7 @@ legs_smoke)
     D="$OUT/data_dc_uux_gzz_at_d4_uux_gzz_g"; ARM=DlessInOrd AMP_FROZEN_DIR="$D" DATA_DIR="$D" zs --layer-means events --eval-subsample 200 \
         --save-dir "$S/DlessInOrd/legs_at_d4_uux_gzz_g" "$R/dc_uux_gzz.yaml" | grep -v ZERO_SHOT_HIST || exit 1
     echo "SMOKE_TIME the parent at the mapped events, 200 $(( $(date +%s) - T0 )) s"; T0=$(date +%s)
-    ARM=v4_trial1262 ZS_WORKERS=1 zs --layer-means process --train-subsample 5 --eval-subsample 5 --save-dir "$S/v4_trial1262/legs_proc" \
+    ARM=v4_trial1262 ZS_WORKERS=1 zs --layer-means process --own-stats --train-subsample 5 --eval-subsample 5 --save-dir "$S/v4_trial1262/legs_proc" \
         "$R/legs_v4.yaml" | grep -v ZERO_SHOT_HIST || exit 1
     echo "SMOKE_TIME catalog_v4 held-out list at 5 events, one build: $(( $(date +%s) - T0 )) s"
     for A in DlessInOrd v4_trial1262; do ln -sfn "$OUT/$A/train_emb" "$S/$A/train_emb"; done
