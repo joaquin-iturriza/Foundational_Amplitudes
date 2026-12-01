@@ -70567,6 +70567,7 @@ entries:
     '1': FA-ccin2p3-00a1544c (fine-tune smoke leg attempt 4's eval_delta, after cef26729)
     '2': FA-ccin2p3-00a1544c (fine-tune smoke leg attempt 4's eval_delta, after cef26729)
     '3': FA-ccin2p3-00a1544c (fine-tune smoke leg attempt 4's eval_delta, after cef26729)
+    '4': FA-ccin2p3-00a1544c (fine-tune smoke leg attempt 4's eval_delta, after cef26729)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
