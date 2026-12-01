@@ -148,7 +148,7 @@ def relabel(path, head=None, apply=False, manifest=None):
     k = min(len(side), n)
     stale = int((~np.isclose(side[:k], al[:k], rtol=1e-12, atol=0)).sum())
     # a full-length sidecar must follow the rule; a short one is a leftover of an earlier, shorter pool (the 278 catalog_v4
-    # train sidecars of 10000 rows, dated before their 100000-row pool, match no row of it) and is rewritten whole below
+    # train sidecars of 10000 rows match no row of their 100000-row pool; the two read were dated before it) and is rewritten whole below
     assert not stale or len(side) < len(rows), f"{al_path}: differs from the alpha_s rule"
     old = np.asarray(rows[:n, -1], np.float64)
     sa = datagen.ensure_backend(p)
