@@ -71843,8 +71843,8 @@ entries:
       - 'prebuild ends clean: submit the dan profile job'
       - 'prebuild fails or disk short: read its log, fix, resubmit before the dan job'
   step_waits:
-    '6': extrap_explain's W-plus-b label-check jobs FA-ccin2p3-eedf35c2 12f1dffe fefaea39 1da8556d 74799524 1cd371bf 051f7522
-      and step 7
+    '6': extrap_explain's relabel of the 52 catalog_v4 default25 classes whose _smix train labels the current generator does
+      not reproduce (cause open) and step 7's frontier
     '7': FA-ccin2p3-fcb20d40
     '8': FA-ccin2p3-fcb20d40
   handoff:
