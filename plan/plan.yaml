@@ -68325,7 +68325,7 @@ entries:
     - 4
   owner:
     agent: a3a7bb7626306eaf7
-    state: working
+    state: closed
     since: '2026-12-01T15:37:35+00:00'
     state_at: '2026-12-01T17:23:41.561000+00:00'
     context: 267175
@@ -69468,31 +69468,35 @@ entries:
       present (NOALPHAS only on tree u u~ -> Z Z, alpha_s power 0). Draft section: a writer agent (aba00325eab3e425f) writes
       \section{...}\label{sec:looptransfer} in ~/drafts/fm_amplitudes_2026-11/paper.tex with one fresh reviewer.'
   handoff:
-    state: 'MK''s 2026-12-01 Zulip update (QCD only, one m_t, g g -> t t~ third target; backups/mk_loop_targets/kramer_zulip_2026-12-01.txt).
-      Audit and finite-part check done and recorded (finding 2026-12-01; V/B on e+e- -> u u~ = C_F(pi^2-8) = 2.4928058681
-      every row; MK''s 0.13 is not alpha_s C_F(pi^2-8)/2pi = 0.047). New entries gg_ttbar, uubar_ttbar_qcdborn (trees), gg_ttbar_nlo,
-      uubar_ttbar_qcdborn_nlo, uubar_ddbar_qcdborn_nlo (one loops), MT 172.5, WT 1.4915, top pools from threshold 345.00000001725.
-      CPU generation design PASSED (third attempt, 12:59). Probe FA-ccin2p3-9ef5e937 pending on CC htc (Resources: needs 50
-      GB node tmp, idle nodes have 0); E11477 acked, kept on CC because site pick allots only CC (lxplus verify timeout, JZ
-      down): re-pick and move it if lxplus/JZ gets allotted. After the probe: full job (LTU_SPEC default, LTU_VOB=''gg_ttbar_nlo:345-1000
-      uubar_ttbar_qcdborn_nlo:345-1000 uubar_ddbar_qcdborn_nlo:25-1000'', target 0.6 h, record plan target first), then site
-      copy to lxplus, V/B read vs mixed-born pools and kit v4_gg_ttx_nlo (reported only). GPU design (steps 3/4) waits on
-      Joaquin: the restated GPU-h confirm (~122 GPU-h base: T, T+L1, T+L2, T+L5 + 3 targets x 4 arms x 5 D x (8+2); +37 MK''s
-      extension A; +19 seed twin of T), preprocessing (ladder now or preproc_settle), which tree u u~ -> t t~ in T (mixed
-      363 or pure-QCD 345), and MK''s updated story-line text (not in repo). Jean Zay WORK inodes 95.3%: GPU run dirs there
-      go to SCRATCH.'
-    decisions: 'Joaquin''s: D628, D657, D633, D649, D25, D613/D636, D395, D506, D145 (WT 1.4915). Mine: pure-QCD born for
-      the QCD-only versions as D142''s _qcdborn (MK ''QCD only''); top pools from threshold at beta 1e-5 (MK ''threshold to
-      1 TeV'', kit''s certified edge); T+L5 = T + one-loop e+e- -> u u~ + pure-QCD u u~ -> t t~ for the g g -> t t~ target
-      (my reading of MK''s pattern; check against his updated text); T + tree g g -> t t~ (MK lists it); EW extension off
-      while QCD only (MK); T+L3 kept as MK''s extension A.'
-    ruled_out: 'WT 0 for the new top pools (review: one width, D145); replacing T+L3 (outside scope); git stash in the shared
-      checkout (use site sync --allow-dirty, which ships commits only).'
-    running: FA-ccin2p3-9ef5e937 (probe, CC htc, pending)
-    files: mg5_pipeline_final.py, tools/nlo_virtual_pipeline.py, recipes/ltu_mk_qcd_pools.yaml, recipes/ltu_mk_qcd_pools_probe.yaml,
-      scripts/job_ltu_qcd_pools.sh, recipes/ltu_mk_T.yaml, ltu_mk_TL1/TL2/TL3/TL5.yaml, recipes/transfer_probe_{uubar_ddbar_qcdborn_nlo,gg_ttbar_nlo}.yaml,
-      sweep/gen_transfer_pilot.py (LTU_PROBES), scratchpad audit3.py/audit3_cc.json
-    written: '2026-12-01T14:36:08+00:00'
+    state: 'CPU side done: all pools of MK''s story-line setup (backups/mk_loop_targets/mk_storyline_2026-12-01.txt, the specification;
+      carry it verbatim in every design) built, certified, Born sidecars, on CC and lxplus (check_site_data clean on both,
+      uubar_ZZ train_smix copied to lxplus 2026-12-01); diagram sidecars of the 5 new processes on both; recipes recipes/ltu_mk_T/TL1/TL2/TL3.yaml
+      at 6117449fe follow his compositions. Finite-part checks done (finding 2026-12-01: e+e- -> u u~ exact; g g -> t t~ threshold
+      coefficient 0.98-0.99 of (11/42) pi^2 with an unexplained slow ln-beta drift, not the top width). Joaquin''s answers
+      2026-12-01: go at ~122 GPU-h; four networks; target R as in eq. 3 (canonical setup row, preproc_settle A2 keys) for
+      every run except scratch on V/B x Born; second seed of T still open (only it waits). NEXT (not started): the GPU design
+      and batch: record plan design with MK''s text quoted, R target keys, sign head on u u~ -> d d~ (39% V<0) and g g ->
+      t t~ (0.9%), batch per Joaquin 2026-12-01T16:48 (pretraining batch on the steps-batch Pareto from what we know, fine-tunes
+      at batches that worked in the ladder fine-tunes, searched only where unknown), 64000 steps for all four pretrainings,
+      D = 10^2..10^4, 8-trial searches, three seeds, disk per site (earlier FIX: lxplus EOS ~10 GB free, CC ~40 GB; prune
+      non-best models as each search ends; Jean Zay to SCRATCH); then design-reviewer; smoke (D395) through every stage incl.
+      the V/B x Born arm and R; then pretrainings + scratch arms at site pick''s width with plan target recorded; fine-tunes
+      after their parents. Generator: sweep/gen_transfer_pilot.py (LTU_PROBES; --pre64, --batch-search, --set) needs the R
+      keys and the V/B x Born arm checked. Draft section: writer agent aba00325eab3e425f (new \section, label sec:looptransfer,
+      ~/drafts/fm_amplitudes_2026-11/paper.tex, one fresh reviewer until PASS); its report comes to this entry''s owner.'
+    decisions: 'Joaquin''s: D628, D657, D633, D649, D613/D636, D395, D145 (WT 1.4915), 2026-12-01 go ~122 GPU-h, four networks,
+      new draft section, R as in eq. 3. Mine: pure-QCD born for the QCD-only versions (MK ''QCD only''); q q~ -> t t~ = u
+      u~ -> t t~ pure-QCD born 345-1000 (QCD flavour-blind, so d d~ identical), added to T beside the ladder''s own mixed-born
+      rung (MK ''ladder steps 1-8 plus tree q q~ -> t t~''); top pools from beta 1e-5 (kit''s certified edge); extension A
+      dropped (absent from MK''s text); CC CPU jobs at --tmp 0 by default, scripts that write node-local TMPDIR carry their
+      own --tmp (91a740551, ff84f618e).'
+    ruled_out: WT 0 for the new top pools (one width, D145); the top width as the cause of the threshold drift (identical
+      at zero width, vb_threshold_width.py); git stash in the shared checkout.
+    running: writer agent aba00325eab3e425f (draft section); no jobs
+    files: recipes/ltu_mk_T.yaml, recipes/ltu_mk_TL1.yaml, recipes/ltu_mk_TL2.yaml, recipes/ltu_mk_TL3.yaml, recipes/ltu_mk_qcd_pools.yaml,
+      scripts/job_ltu_qcd_pools.sh, analysis/loop_transfer_uudd/vb_qcdborn.py, vb_threshold.py, vb_threshold_width.py (+ data/*.json),
+      sweep/gen_transfer_pilot.py, backups/mk_loop_targets/mk_storyline_2026-12-01.txt
+    written: '2026-12-01T17:28:24+00:00'
   step_why:
     3:
       feeds: 'D657/D628 and MK''s story line: whether loop information transfers (T+L against T) and whether pretraining beats
