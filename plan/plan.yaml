@@ -72875,6 +72875,18 @@ entries:
       (5 processes): 49 / 7 / 6. The t t~ H family is t t~ H proper (27 processes), not single-top + H. Write-up: sec:extrap-copy
       at 5e2f187d0. Step 6: rerun FA-ccin2p3-598f4763 COMPLETED with all 40 probes. The net read FA-ccin2p3-47167739 FAILED
       (no train pool on CC); it is fixed in ef6fc5038 and resubmitted as FA-ccin2p3-93d6d58b (REREAD).'
+  - at: '2026-12-01T04:43:47+00:00'
+    text: '2026-12-01: step 6 read (data 686179136). The 80 rerun npz (FA-ccin2p3-598f4763 exact t3, FA-ccin2p3-93d6d58b net
+      parent) fetched; legs_test: the legs batch''s mapped parent labels equal the new t3 on all 160 probe-arm rows (max |dlog|
+      2.4e-6, float32). factorised_2to4.py, old -> new (median over 20; old bootstrap 95% of the median): +g after parent
+      2.50 [2.16,3.09] -> 2.34, learned 0.73 [0.52,0.93] -> 0.70, net learned 0.91 [0.75,1.06] -> 0.96; +a after parent 3.09
+      [1.89,3.24] -> 3.08, learned 1.11 [0.78,1.43] -> 0.91, net learned 1.26 [0.87,1.81] -> 1.12: every median inside its
+      spread. Under the floor 17 -> 17 (+g), 14 -> 15 (+a); net 16 -> 15, 11 -> 13. Per-probe details move: lepton photon
+      probes 5.5-20 -> 5.4-11.5; +a without leptons 0.98 -> 0.78; net parent MSE at mapped events median 0.14 [0.05-0.71]
+      -> 0.11 [0.03-0.48]; +g misses were d4_dxcx_guxsx_g 3.78, d4_gc_cccx_g 1.90, d4_dsx_ucxa_g 1.53, now d4_gc_cccx_g 1.91,
+      d4_dsx_ucxa_g 1.54, d4_db_dba_g 1.51 (d4_dxcx_guxsx_g 0.66): ''two +g probes with four coloured final particles (3.8,
+      1.9)'' no longer holds. Old text of par ''Design (ii) on the data'' stands; the update goes to Joaquin as a question
+      with figs/factorised_2to4.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
