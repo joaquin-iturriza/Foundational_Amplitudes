@@ -71870,12 +71870,10 @@ entries:
         before any text changes'
       - 'they do not move: a provenance line on the paragraph, no text change'
   owner:
-    agent: aa3698a4393699742
-    state: closed
-    since: '2026-11-30T22:36:20+00:00'
-    state_at: '2026-12-01T04:26:41.431000+00:00'
-    context: 273783
-    context_at: '2026-12-01T04:27:23+00:00'
+    agent: aca7b5e11137608a0
+    state: working
+    since: '2026-12-01T04:31:04+00:00'
+    state_at: '2026-12-01T04:31:04+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
