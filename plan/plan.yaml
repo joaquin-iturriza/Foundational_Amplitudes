@@ -71812,7 +71812,7 @@ entries:
     '6': extrap_explain's W-plus-b label-check jobs FA-ccin2p3-eedf35c2 12f1dffe fefaea39 1da8556d 74799524 1cd371bf 051f7522
       and step 7
     '7': FA-ccin2p3-583ef2e9
-    '8': FA-ccin2p3-17628c8c
+    '8': FA-ccin2p3-fcb20d40
   handoff:
     state: '2026-12-01 ~18:30 UTC. Step-5 profile read (FA-ccin2p3-3f940f83, finding 2026-12-01): catalog_v4 step-4 cell at
       V100 616 ms/step at batch 4096, 919 at 16384, 134.5 without the llm4lhc diagram encoder (45504 diagrams, max 808 per
