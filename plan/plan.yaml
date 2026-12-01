@@ -72142,6 +72142,11 @@ entries:
     why: 'design review FIX: 0.5 is not sourced by D673 and has no power (lr itself is flagged in only 0.25 of fine-tune searches,
       while an HP without effect gives 0.05)'
     at: '2026-12-01T00:26:41+00:00'
+  - tried: 'Jean Zay sync by uploading git bundles from the laptop through the ProxyJump relay: chunks of 300, 50 and 5 commits,
+      a relay-side segment clamp (relay shell is restricted to /usr/rbin, no python), and paced 1000-byte writes (60 KB at
+      0.2 s still stalled, 1 KB passed)'
+    why: the relay -> Jean Zay path drops large segments (sites.toml hop_mss) and nothing on the laptop side controls them
+    at: '2026-12-01T00:52:29+00:00'
   asks:
   - ask: 'Scope: the HP defaults your words of 2026-11-30 ask us to agree on. Do you agree with the values proposed beside
       figures v1 of hp_defaults, and should EMA be fixed on or kept searched?'
