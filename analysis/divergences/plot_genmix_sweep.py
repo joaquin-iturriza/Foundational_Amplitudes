@@ -91,7 +91,8 @@ def main():
     axR.plot(f, overall, "^--", color=ps.C.grey, label="all test events" if med else "mean over all test events")   # med: one median over the pooled events
     axR.set_yscale("log")
     axR.set_xlabel(FLAB)
-    axR.set_ylabel(YL)
+    # med: two of the three series are means of per-bin medians, so the axis is that mean (cold read 2026-12-01)
+    axR.set_ylabel(r"$\langle\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|\rangle_{\rm bins}$" if med else YL)
     ps.legend(axR, "upper left")
 
     ps.save(fig, os.path.join(AN, "eeuu_genmix_fraction_sweep" + ("_med" if med else "")))
