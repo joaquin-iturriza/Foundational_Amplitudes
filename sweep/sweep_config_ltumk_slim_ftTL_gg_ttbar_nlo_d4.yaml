@@ -1,4 +1,4 @@
-# Transfer pilot, fine-tune from ltu_pre_slim_TL3/trial_0099: gg_ttbar_nlo on D = 10^2 events.
+# Transfer pilot, fine-tune from ltu_pre_slim_TL3/trial_0099_r1 (the smoke parent; trial_0099 is the failed first attempt): gg_ttbar_nlo on D = 10^2 events.
 # Written by sweep/gen_transfer_pilot.py.
 cluster:
   scheduler: slurm
@@ -75,7 +75,7 @@ fixed_params:
   data.processes_file: ${PROJECT_DIR}/recipes/transfer_probe_gg_ttbar_nlo.yaml
   data.train_subsample: 100
   fine_tune.lr_scale: 1.0
-  fine_tune.pretrained_path: ${PROJECT_DIR}/runs/ltu_pre_slim_TL3/trial_0099/models/model_run0_best.pt
+  fine_tune.pretrained_path: ${PROJECT_DIR}/runs/ltu_pre_slim_TL3/trial_0099_r1/models/model_run0_best.pt
   fine_tune.target_stats: own
   fine_tune.offshell_stats: parent
 range_extension:

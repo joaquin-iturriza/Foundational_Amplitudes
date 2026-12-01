@@ -277,6 +277,10 @@ class AmplitudeExperiment(BaseExperiment):
             self.tokenizer = ParticleTokenizer.load(tokenizer_path)
             LOGGER.info(f"Loaded tokenizer with vocab_size={self.tokenizer.vocab_size}")
         elif ft_path is not None:
+            # a missing parent checkpoint fails here, by name: past this point it surfaced as a fresh tokenizer and an
+            # offshell_stats assert blaming the parent's age (FA-ccin2p3-28f017de, a parent retried into trial_*_r1)
+            if not os.path.exists(os.path.expandvars(str(ft_path))):
+                raise FileNotFoundError(f"fine_tune.pretrained_path {ft_path} does not exist")
             # Load tokenizer from pretrained model's run directory (two levels up from .pt)
             pretrained_run_dir = os.path.dirname(os.path.dirname(ft_path))
             pretrained_tok_path = os.path.join(pretrained_run_dir, "particle_tokenizer.json")
