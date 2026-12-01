@@ -68022,8 +68022,8 @@ entries:
       ladder (step 2) and the A7 waves (steps 6, 7)'
     '18': FA-ccin2p3-dee441ea FA-ccin2p3-721c4e25 FA-ccin2p3-3964ff16 FA-ccin2p3-63ca120d FA-ccin2p3-0465f474, then each model's
       production runs (detach zngarch_prod6)
-    '19': the slim search preproc_zngarch_slim_z4g's best trial (sweeps_local/preproc_zngarch_slim_z4g, inside detach chain
-      zngarch_prod5; waves 3,3,2 on CC, ends ~2026-12-02 evening)
+    '19': the best trial of step 18's slim search (FA-ccin2p3-3964ff16 FA-ccin2p3-63ca120d FA-ccin2p3-0465f474 and its wave
+      3)
   handoff:
     state: '2026-12-01 ~10:30 UTC. (1) Step 4 dead end recorded: the slim n<=3 parent FA-lxplus-e27bd191 fails the like-for-like
       curve test (sep 1.07, end_up 0.21) through loss spikes, not overfit (gap median 0.04 in the 2nd half, 33 val rises >
