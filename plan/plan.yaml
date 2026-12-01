@@ -56004,6 +56004,18 @@ entries:
       stop and fix before deleting.'
     sources: D712, D713 (Joaquin's words), D678, the passed D678 design (2026-12-01T04:13), the design review of 2026-12-01T20:09
       (running-job keep), 2x guard and 1-day freshness as D550/D605 practice
+    passed_at: '2026-12-01T20:21:52+00:00'
+    reviewer: 'Deletion design under D712 and D713/D678. Part A, FA delete_debris at c076eee84: drops only the open-work keep,
+      matching the D712 ask text (''open entries name but no committed code reads''); committed-reader, live-job, 1-day, input-file
+      and 2x keeps unchanged; tests/test_delete_debris.py 10 passed locally. Part B, amplitude_dsi delete_preds at 9b4c4d1
+      (no local changes): the pattern equals runs_usage''s preds_npy kind (132.43 GB of 409.06); aspect_ratio is matched on
+      the top-level run name (a run-name tag per tools/scaling/discovery.py), so those runs stay whole (D682); D678''s running-job
+      keep reads the live condor queue at run time (job''s scheduler, then -global, plus job stdout), and an unreadable queue
+      keeps everything; 1-day keep, dry run, then delete with the dry-run size, refusing over 2x; tests/test_delete_preds.py
+      1 passed locally, covering the live-job keep and the unreadable queue. Searched: D678, D679, D680, D682, D712, D713;
+      the ask texts on ''20.6 GiB'' and ''amplitude_DSI 132 GB'' in plan.yaml; the entry''s dead ends (open-work keep on generic
+      names, the run_outs class). Not applicable: control, seeds, training loss, preprocessing, HPO. Known limit: a job that
+      reads all of runs/ without naming a single run is not protected, the same rule as FA''s tool.'
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
