@@ -66706,6 +66706,74 @@ entries:
       Also name and rule in or out the other existing Muon searches on Z+4g (sweep_config_tp_zng_d1e4_muon_b128_zgggg / _b2048
       and their _ep50 variants, D507, 1e4 events; cbs_pilot_zng_muon) and step 11''s running batch-1024 2e5-step search pre_zng3hpo_A7
       (Adam, n<=3), each with why it is or is not a close configuration.'
+  - at: '2026-12-01T00:31:30+00:00'
+    question: 'Step 18, D672 (b), approved by D674 (~260 GPU-h). Joaquin, 2026-11-30: ''Run these comparisons between lloca
+      and lgatr in this setup, but adapted to ours? So muon, run an hpo or use existing if we have close hps to a similar
+      configuration, and so on?'' Setup: Suprio''s Z+ng protocol, text in backups/suprio_target/zng_protocol_2026-12-01.txt.
+      Question: on q qbar -> Z + n g, n = 1..4, one network per n, with Suprio''s data, target and evaluation and our optimiser
+      (MuonAdamW) and schedule (WSD), is muP LLoCa more accurate than muP L-GATr-slim at upstream lgatr''s current layout
+      (model.net.layout 2.0, merged f9329fc80)? Each model runs at the best trial of its own 8-trial single-fidelity DyHPO
+      search on Z+4g, with the heteroscedastic loss and with MSE as separate runs. Feeds the architecture choice of the Z+ng
+      / KIT results (tab:arch, storyline 3a).'
+    prior: '(1) tab:arch (results.tex ~11030): 25-process catalogue, ~1.6M params, budget-matched 20-trial sweeps; LLoCa has
+      3.3-3.7x lower val loss than slim at the lgatr 1.4.4 layout. That was a catalogue, not Z+ng, and the old slim layout.
+      (2) D484/D498 par. ''Searched HPs, Suprio''s protocol and his network'': LLoCa only, median |Delta| n=1..4 4.3e-5/3.9e-4/4.4e-3/1.6e-2
+      at the tp_zng_hpo HPs (batch 16384, 12,500 steps); 2.6e-5/3.4e-4/3.4e-3/8.7e-3 under Suprio''s Adam protocol. (3) Existing
+      HPs ruled out as close; none matches batch 1024 x 2e5 steps x 1e6 events with Muon. tp_zng_hpo (batch 16384): unstable
+      at batch 1024 for 2e5 steps (D498 arm a, lr 1.48e-2, spikes at n=2,4). The D507 Muon searches tp_zng_d1e4_muon_b128_zgggg
+      / _b2048 and their _ep50 variants: 1e4 events (100x fewer), 400 or 50 epochs, t = 31250/1953/3906/244, and their bests
+      fail the curve test (well=False). cbs_pilot_zng_muon: the b2048_ep50 best at 244 steps. pre_zng3hpo_A7 (step 11): Adam
+      with plateau decay and early stopping, n<=3 joint, A7 target. No Muon search exists for slim on Z+ng. Hence one search
+      per model. (4) Step 4''s slim n<=3 parent FA-lxplus-e27bd191 (Adam, layout 1.4.4) has not been read. Searched for: Z+ng,
+      zng_uq, tp_zng_hpo, protocol, slim, tab:arch, Muon, D484/D498/D507/D649/D672.'
+    measure: 'Per n and loss: the best-validation checkpoint (val_loss_no_reg; a HETEROSC run''s final model after the sigma
+      stage, D276) scored by kit_predict on Suprio''s 5e5 test events. Headline: median |ln(|M|^2_pred/|M|^2_true)|. Beside
+      it: delta plots, kinematic distributions (true vs predicted with a ratio panel), per-region errors, MSE(log|M|^2), and
+      for HETEROSC pull std and 68% coverage (benchmark.py metrics; a collect mode for the uq2 files is added before the read).
+      kit_curves curve test on every run. Figure: per n, the two models side by side, HETEROSC and MSE, log y.'
+    check: 'The measure moves with architecture: tab:arch 3.3-3.7x between LLoCa and slim; on Z+ng, median |Delta| moved 1.5-3.7x
+      between our LLoCa and Suprio''s LLoCa-Transformer under the same protocol (D498 par.), above the 1.51 bar. D395 smokes
+      on the new uq2 data, 500 steps, MuonAdamW, HETEROSC, float64, both through training and the sigma stage: LLoCa FA-ccin2p3-602bfba3
+      (V100-SXM2) 0.1205 s/step, val_loss 0.107 at step 500; slim 2.0 FA-ccin2p3-1a79f56c (V100-PCIE) 0.2298 s/step, val_loss
+      0.933 at step 500. The production-run path (job_kit.sh on uq2, MSE, kit_predict scoring) gets its own 50-step smoke
+      submitted with the searches; any production run starts only after the 7-14 h search waves, by which time that smoke
+      has ended.'
+    fixed: 'From Suprio''s text: data Zenodo 16793011 files 0-1 per n, 1e6 train / 1e5 val / 5e5 test, data seed 0 (tools/zng_uq.py
+      --split uq2, files uq2_z*.h5 on CC, lxplus and Jean Zay); target T'' = R as in eq. 3, standardised (arm A2); batch 1024;
+      2e5 steps; no early stopping; clip_grad_norm 5; validation every 1000 steps on the 1e5 val events; best-validation checkpoint;
+      HETEROSC and MSE as separate runs; float64. Base configs: LLoCa analysis/preproc_settle/zng_lloca_base/config.yaml (FA-ccin2p3-b988a809''s
+      config.yaml, verbatim); slim analysis/preproc_settle/zng_slim_base/config.yaml (the same config with the slim block
+      at 52/104 channels, 8 blocks, 2 heads, ~1.57M params vs LLoCa ~1.61M). Outside the model block the two bases are identical
+      (flattened diff). Keys differing from the base, each with its reason: data -> the uq2 recipe (Suprio''s split); A2 target
+      keys target_physics_antenna/iden true, dim_ref qperp -> shat (Suprio''s T''); optimizer Adam -> MuonAdamW, betas [0.99,0.999]
+      -> [0.9,0.999] (ours; his 0.99 belonged to Adam); scheduler ReduceLROnPlateau -> WSD with cooldown 0.125 (ours); es_patience
+      2e4 -> off (Suprio: no early stopping); heterosc_select nll -> mu_mse (every Z+ng run); lr, muon_weight_decay, regularization_lambda,
+      warmup_frac, eta_min, ema and ema_decay searched; slim only: model.net.layout 1.4.4 -> ''2.0'' (D672 a). Search per
+      model: template coupled space, t_steps [2e5], single fidelity, 8 trials, waves [3,3,2], seed 42, on n=4. Configs: sweep/sweep_config_preproc_zngarch_{lloca,slim}_z4g.yaml
+      @3a5628543. lr window [8.3e-4, 7.5e-3], c = 2.49e-3 (analysis/preproc_settle/lr_centre_zng.py): the D507 Z+4g Muon bests
+      (9.24e-3 at 31250 steps, 2.03e-2 at 1953 steps) carried to 2e5 by the high-D row''s decay t^-0.525 give 3.5e-3 and 1.8e-3.
+      Their geometric mean is the centre: a Muon search centres on its own searches (fa-canonical-setup). The AdamW high-D
+      row of lr*(t,D) (D=7e4, past the D saturation) read at t=2e5 gives 5.95e-4; the window stays below the 1.48e-2 that
+      was unstable at batch 1024. A best trial at a window edge is a finding fixed before the production runs. The best trial''s
+      HPs are then carried to n=1..3 and to MSE (zngarch_launch.py @e86160b73).'
+    control: LLoCa against L-GATr-slim, same n and loss, each at the best of its own identical 8-trial search on Z+4g (best
+      against best). Suprio's own numbers are shown beside when he sends them, not used as the control.
+    seeds: 'One seed per run (D645): trial and run seed 42, DyHPO seed 42.'
+    outcome: 'Per n and loss (8 cells): LLoCa better if slim''s median |ln ratio| over LLoCa''s exceeds 1.51; slim better
+      if LLoCa''s over slim''s exceeds 1.51; level otherwise. YES (LLoCa better on Suprio''s setup) if LLoCa is better in
+      some cell and worse in none. NO if slim is better in any cell, named. Level if every cell is level. A run failing the
+      curve test is listed apart and wins no cell. COST, from the smoke rates (V100; LLoCa per-n hours from protocol_steps.json
+      5.1/5.6/7.5 h and the smoke''s 6.9 h at n=4; slim per n = 12.8 h x particles/7: 7.3/9.1/11.0/12.8 h): LLoCa search 8
+      x 6.9 = 55 GPU-h, production 7 runs = 43 GPU-h; slim search 8 x 12.8 = 102 GPU-h, production 68 GPU-h; scoring and smoke
+      ~1 GPU-h; total ~270 GPU-h, within D674''s ~260 (+4%). WALL: searches in 3 waves, LLoCa ~22 h, slim ~40 h; each model''s
+      production runs go out at its search''s end (detach chain zngarch_prod), slim''s last ends ~13 h later: about 35 h for
+      LLoCa and 53 h for slim, at site pick''s width (CC now; Jean Zay DOWN, lxplus AVOID). DISK: run dir measured 40-41 MB
+      (smoke trials, du on CC), <=0.1 GB with predictions; 16 trials + 14 production runs <=3 GB, at most ~20 alive at once
+      (<=2 GB); recipe caches ~0.3 GB per n per site; uq2 data 1.28 GB already on all three sites. Free space: CC /sps/lpnhe
+      8.9 GB (99%, 5 GB gate margin), Jean Zay 4.6 TB, lxplus EOS guarded by site submit''s --disk-gb.'
+    sources: '1.51 <- the measured Z+ng three-seed spread (analysis/finetune_mechanism/data/d539s.json, val MSE 0.00779/0.00517);
+      this is a val-MSE seed spread, conservative for the median; 8 trials <- D633; ~270 GPU-h <- D674 (Joaquin: ''Yes go
+      ahead, just please send everything for once'')'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
