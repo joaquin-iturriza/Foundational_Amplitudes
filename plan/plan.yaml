@@ -72022,6 +72022,8 @@ entries:
       HPs) and the near-optimal band share of the window, against the seed spread 1.244'
     5: 'median |ln ratio| of the optimizer and schedule pairs (repo-reviewer): read the CC CPU job of analysis/hp_defaults/score_pairs.py,
       redraw optimizer_scheduler'
+    6: sensitivity outcome by a one-sided binomial test of each HP and setting's count of searches beyond the shuffle null
+      against 0.05, Holm over the family, lr as the power check (sensitivity.py at 3b7330092)
   done_when: null
   notes_ref: null
   match: '*'
@@ -72421,6 +72423,11 @@ entries:
       if:
       - 'same winner as on MSE: defaults stand'
       - 'winner flips or ties on |ln ratio|: report it as the deciding measure (D613/D614) and revise the proposed default'
+    6:
+      feeds: which HPs get fixed defaults and stop being searched
+      if:
+      - 'only lr and the fine-tune lr scale pass: fix every other HP at its median'
+      - 'another HP passes in a setting: keep it searched or set by its trend there'
   step_waits:
     '2': 'detach jz_sync50_scan: site sync to Jean Zay in 50-commit bundles, then the JZ scan CPU job'
   handoff:
