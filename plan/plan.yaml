@@ -73384,7 +73384,7 @@ entries:
     agent: acdebbc7902abe11c
     state: stopped
     since: '2026-12-01T12:33:33+00:00'
-    state_at: '2026-12-01T13:37:37+00:00'
+    state_at: '2026-12-01T13:38:32.701000+00:00'
     context: 244642
     context_at: '2026-12-01T13:09:45+00:00'
   designs:
