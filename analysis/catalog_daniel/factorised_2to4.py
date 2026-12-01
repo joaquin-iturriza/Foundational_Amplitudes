@@ -67,8 +67,6 @@ def main():
                                                                         "net_learned") if k in rs[0]}
         summ[tag]["n"] = len(rs)
         print("MEDIAN", tag, json.dumps(summ[tag]))
-    json.dump({"summary": summ, "probes": res}, open(os.path.join(HERE, "data", "factorised_2to4.json"), "w"), indent=1)
-    plot(res)
     # the claims' line: per set the medians, the probes under the network floor, the photon median without leptons
     ref = json.load(open(os.path.join(HERE, "data", "kshot_context_cmp.json")))
     import mg5_pipeline_final as mg
@@ -81,6 +79,8 @@ def main():
         summ["+" + tag]["misses"] = {p: round(r["learned"], 2) for p, r in rs.items() if r["learned"] >= ref[key]["floor"]}
     mse = [float(np.mean(np.load(f)["e3"] ** 2)) for f in sorted(glob.glob(os.path.join(HERE, "data", "factorised_2to4_net", "*.npz")))]
     summ["net_mse"] = {"median": float(np.median(mse)), "p10": float(np.percentile(mse, 10)), "p90": float(np.percentile(mse, 90))}
+    json.dump({"summary": summ, "probes": res}, open(os.path.join(HERE, "data", "factorised_2to4.json"), "w"), indent=1)
+    plot(res)
     print(json.dumps({k.lstrip("+"): v for k, v in summ.items()}))
 
 
@@ -106,5 +106,11 @@ def plot(res):
     ps.save(fig, os.path.join(HERE, "figs", "factorised_2to4"))
 
 
+def claims():
+    """the claims' line from the committed data/factorised_2to4.json (no refit: the src of results.tex's numbers)"""
+    summ = json.load(open(os.path.join(HERE, "data", "factorised_2to4.json")))["summary"]
+    print(json.dumps({k.lstrip("+"): v for k, v in summ.items()}))
+
+
 if __name__ == "__main__":
-    main()
+    claims() if sys.argv[1:] == ["claims"] else main()
