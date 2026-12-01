@@ -59436,7 +59436,6 @@ entries:
       no preprocessing (A0) and R as in eq. 3 (A2) at that trial''s HPs (same HPs both arms, the A2-tuned bias stated), and
       their n=4 fine-tunes D_ft 1e3/1e4 (zngft3 path), read like steps 6/10 (median |ln ratio|, curve test, 1.51 bar); estimate
       ~25-30 GPU-h (2 parents ~11-13 h + 4 short fine-tunes), inside the entry; above 30 GPU-h goes to Joaquin first'
-    20: Deck slide 7 title no longer matches its figure (fitted R dropped); asked Joaquin 2026-12-01 whether to retitle
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -59783,11 +59782,6 @@ entries:
         a second network; R as in eq. 3 stands'
       - 'level or A0 better: the gain is LLoCa-specific; reported to Joaquin with both networks'' numbers before the target
         is adopted for good'
-    20:
-      feeds: the deck's preprocessing slides
-      if:
-      - 'he says retitle: change the title to the fixed-power R claim and rebuild'
-      - 'he says keep: leave it'
   owner:
     agent: a8edcc7960215be5a
     state: closed
