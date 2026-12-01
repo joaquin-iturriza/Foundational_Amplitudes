@@ -72050,6 +72050,20 @@ entries:
       3 h; LLoCa set took 27 min), dan job 1.2 h (limit 3 h).'
     sources: ~4% <- measured spread (memmap pair FA-ccin2p3-18b98b55, rung-9 variants, results.tex); slim <- D721; equal steps
       at equal batch <- D710; encoder off <- D709; 10 epochs <- D694; ~285 GPU-h <- Joaquin's go
+    passed_at: '2026-12-01T20:53:21+00:00'
+    reviewer: 'Step 7 slim step profile (two short GPU jobs, job_step_profile.sh @7c750d318, sets catalog_case_slim_v4/_dan).
+      Checked: D721 quoted (slim, same HPs, catalog_case included); the slim sets compose locally (run.py --cfg job: MuPLGATrSlim
+      layout 2.0, MuonAdamW, HETEROSC with net.loss set by init_model, float32, A2 target keys, internal_mass_pdgs incl. 24,
+      EMA off); diff of that config against CC''s runs/catalog_v4_short/v4_het_default25/config.yaml leaves only the step-4
+      cell keys (batch, lr, muon wd, eta_min, warmup, reg, A2 keys, W in internal_mass_pdgs, EMA) plus defaults absent from
+      the old config: no inherited input key lost (the step-2 dead end). Check 2: the same PROFILE counter (base_experiment.train,
+      model-independent) moved 91.9 -> 901.8 ms from batch 2048 to 32768 on LLoCa (FA-ccin2p3-583ef2e9). Check 3: one seed
+      for timing, spread 1-4% (memmap pair 18b98b55, rung-9 variants), the frontier needs ~10% resolution; same-job v4 anchor
+      at 4096 covers GPU-type mismatch. Ordering: the dan job waits only on the copied train pools it reads. Disk: profile
+      outputs small; copy 21.5 GB vs ~41 GB free. Cost ~2-3 GPU-h. Note for step 6: rates are at slim default widths (hidden
+      8v/16s) and 10000 events per pool; production must use the same widths or re-profile. Searched for check 5: slim with
+      s/step, ms, s/iter, throughput, per step in results.tex; plan entries for slim rates (only the Z+ng float64 batch-1024
+      smokes, 0.2298 s/step, another setup); site decisions D694, D709, D710, D721.'
   step_why:
     6:
       feeds: the catalogue comparison (D629)
