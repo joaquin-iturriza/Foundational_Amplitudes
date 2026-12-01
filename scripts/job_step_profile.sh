@@ -52,7 +52,8 @@ run() {   # name, config dir, overrides...
 }
 C=runs/dancat_het_pre/trial_0058
 R=runs/tp3_jaff_r9/trial_0073
-if [ "${1:-${STEP_PROFILE_SET:-}}" = catalog_case ]; then
+SET="${1:-${STEP_PROFILE_SET:-}}"
+if [ "$SET" = catalog_case ] || [ "$SET" = catalog_case_fast ]; then
     # catalog_case step 5: where the catalog_v4 step cost that does not shrink with the batch goes (the batch scan's
     # V100 1000-step times with 12 validations: 655/710/1000/1880 s at batch 2048/4096/16384/32768). 300 steps each.
     # The production cells of the comparison (v4_het_default25 with the design's changed keys) in memory on 10000
@@ -69,6 +70,13 @@ if [ "${1:-${STEP_PROFILE_SET:-}}" = catalog_case ]; then
     COMMON=("${COMMON[@]/training.iterations=500/training.iterations=300}")
     LLOCA_TORCH_PROFILE=200,10 run v4_b4096  "$B" "${V4[@]}"
     LLOCA_TORCH_PROFILE=200,10 run v4_b16384 "$B" "${V4[@]}" training.batchsize=16384
+    if [ "$SET" = catalog_case_fast ]; then
+        # step 5's re-profile after the diagram encoder's split-K label-table products: the two cells and the
+        # no-encoder anchor on the same GPU
+        run v4_b4096_nodiag "$B" "${V4[@]}" model.use_diagrams=false
+        for f in "$OUT"/v4_b4096.log "$OUT"/v4_b16384.log; do echo "== $f"; sed -n '/TORCH_PROFILE/,+46p' "$f"; done
+        exit 0
+    fi
     run v4_b4096_pid    "$B" "${V4[@]}" data.use_PIDs=true
     run v4_b4096_nodiag "$B" "${V4[@]}" model.use_diagrams=false
     run v4_b4096_adamw  "$B" "${V4[@]}" training.optimizer=AdamW
