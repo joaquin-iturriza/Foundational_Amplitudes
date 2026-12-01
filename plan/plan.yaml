@@ -55956,6 +55956,20 @@ entries:
       deleting.'
     sources: D712, D713 (Joaquin's words), D678, the passed D678 design (2026-12-01T04:13), 2x guard and 1-day freshness as
       D550/D605 practice
+    fix_at: '2026-12-01T20:14:10+00:00'
+    fix: 'Joaquin''s keep in D678 (which D713 extends to amplitude_DSI) is ''keeping only those a running job reads''. Part
+      B of the design does not meet it. tools/delete_preds.py and scripts/job_delete_preds.sh at 030e0cf have no live-job
+      keep. The design''s fixed field rests on ''no amplitude_DSI job is running (site runs, 2026-12-01 21:05)''. That is
+      a registry snapshot taken before the delete runs, and it cannot see condor jobs submitted outside site (Joaquin''s own
+      lxplus jobs). Fix: make the delete job read the live queue at deletion time, the way FA''s run_preds does since 09a9ff78f
+      (condor_q from the job ad schedd, then -global), and either keep runs a live job names or refuse to delete while any
+      other job of the user is running. Add a test case for the keep or refusal. Alternatively, record in the design why no
+      running job can read runs/*/preds at deletion time. Everything else holds: A at c076eee84 drops only the open-work keep
+      (10 tests pass), matching the D712 ask text (''open entries name but no committed code reads''); B''s pattern equals
+      runs_usage''s preds_npy kind; aspect_ratio is a run-dir name tag (tools/scaling/discovery.py KNOWN_EXP_TYPES), so the
+      top-level name match keeps those runs whole; the 1-day keep, the 2x guard and the dry run come first. Note for A: files
+      the open-work keep used to hold now reach the reader check, so the listing may come in under 20.8 GiB; that is not a
+      stop.'
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
