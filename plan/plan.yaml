@@ -69792,6 +69792,17 @@ entries:
       (2.36e-3 at factor 1, 7.1e-3 at ~3: Joaquin''s open call), muon_weight_decay 0.0473 and eta_min 1.38e-8 from the catalog_v4
       cosine Muon searches'' best trial; ~77 GPU-h (49 pretraining, 14 reads, 14 fine-tunes). Step 4 not needed for the matched
       test.'
+  - at: '2026-12-01T16:05:29+00:00'
+    text: '2026-12-01 step 2 at batch 4096 (Joaquin: ''Why 16384? Didn''t we find a smaller b_crit?? Why 144 fine tunes?''):
+      third design recorded (A2-cell base runs/catalog_v4_short/v4_het_default25, keys listed; batch 4096, 10 epochs = 268311
+      / 330078 steps; the pretraining lr law has no batch term: 3x law at 2.5 epochs 3.91e-3 / 3.57e-3; fine-tune targets
+      v4_epem_ccxg, v4_uux_azzz, v4_gg_zh_loop, dc_gg_ttxh with lr+batch searched, 288+96 runs). Cost ~761 GPU-h on V100 rates:
+      cbs_b4096 V100 trials 0.67-0.72 s/step (cbs_state.json) vs 0.93 at 16384, so 10 epochs cost ~2.8x the 16384 cost; production
+      runs ~50 h on V100. Design review FIX: (1) whole pools in memory not shown to fit 128G, step rates not from this setup;
+      (2) the batch scan''s validation spikes far more at small batch: readings above 1e3 per trial (cbs_trials.json) 8-56
+      of 51-87 at 4096, 4-183 at 2048, 2-21 at 8192, 0-7 at 16384, 1-5 at 32768, incl. hp 1860 at lr 2.2e-3 (13 at 4096, 0
+      at 16384), artefact or instability not yet read; (3) GPU/chain layout of the ~50 h runs open; (4) fine-tune grid is
+      Joaquin''s call; (5) prior to add (catalog_v4 pID vs QN nearest-process ranks; Suprio''s LLM vs LLoCa on Daniel''s held-out).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
