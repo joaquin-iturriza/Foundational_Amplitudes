@@ -73085,12 +73085,10 @@ entries:
     - 3
     - 5
   owner:
-    agent: a70280f05ec2cf6ee
-    state: closed
-    since: '2026-12-01T10:28:17+00:00'
-    state_at: '2026-12-01T12:03:43.142000+00:00'
-    context: 301241
-    context_at: '2026-12-01T12:32:21+00:00'
+    agent: acdebbc7902abe11c
+    state: working
+    since: '2026-12-01T12:33:33+00:00'
+    state_at: '2026-12-01T12:33:33+00:00'
   designs:
   - at: '2026-11-30T14:44:08+00:00'
     question: 'How do the best HPs (lr, lr_scale, batch, warm-up, L2 lambda, EMA, Muon weight decay) of every DyHPO search
