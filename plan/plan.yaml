@@ -74215,6 +74215,19 @@ entries:
       overflowed the canvas, so plot_style.layout_record raised FigureLayoutError. Under .venv-cpu it passed, which is why
       the commit made with .venv-cpu first on PATH passed. Fix at 10931f157: the label is split onto two lines. plan claims
       now passes (verified watermark 10931f157), pushed.'
+  - at: '2026-12-01T17:37:53+00:00'
+    text: '2026-12-01: step 6 read (FA-ccin2p3-71c701b7, neighbour_pools.py width_check @c77a41e85, 200 val events per pool,
+      max / median relative difference against the labeller on a private standalone build). The top width is NOT the cause.
+      Each W-plus-b process''s _smix val pool (2026-10-26, the pool the copy test reads) is reproduced at no top width: the
+      difference is the same at WT 1.4915, 1.480327 and 1.508336 (parents: v4_bbx_gwpwm 2.8e-3/3.0e-4, v4_bbx_ddxwpwm 2.0e-2/4.3e-4,
+      v4_bbx_ghwpwm 5.1e-2/1.9e-3, v4_udx_bbxwp 0.21/3.3e-7, v4_dbx_bxguwm 0.32/5.0e-6, v4_bbx_hhwpwm 29/5.0e-2; probes 3.4e-3
+      to 16). The same processes'' _smixq pools (2026-11-07 flat-quota regeneration) are reproduced at WT 1.4915 to <= 1.1e-10,
+      and are 1e-5 to 2e-2 off at the other two widths. So the current generator labels _smixq exactly; the _smix labels of
+      these processes came from physics it does not reproduce. Their backfilled sidecar physics block records the current
+      backend, not what labelled them. Four probes have no _smixq pool (v4_dbx_bxgguwm, v4_bbx_ddxgwpwm, v4_bbx_ghhwpwm, v4_bbx_gghwpwm).
+      Per step 6''s recorded branch the 7 stay unreadable (listed apart in sec:extrap-copy, as already written) and the pool
+      defect goes to the pools'' owner (catalog_coverage / width_regen). The catalog_v4 models may have trained on _smix train
+      pools of W-plus-b processes: not checked.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
