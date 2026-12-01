@@ -67548,6 +67548,12 @@ entries:
     units: null
     start: '2026-12-01T00:37:12+00:00'
     at: '2026-12-01T00:37:12+00:00'
+  - batch: zngarch_slim
+    wall_h: 53.0
+    jobs: 16
+    units: null
+    start: '2026-12-01T00:37:28+00:00'
+    at: '2026-12-01T00:37:28+00:00'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
