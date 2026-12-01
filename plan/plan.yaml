@@ -74897,8 +74897,7 @@ entries:
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
     '5': step 7 (the _smix W-plus-b relabel)
-    '7': 'the next owner of extrap_explain (this owner closed near the context limit, hand-off 2026-12-01): ready, nothing
-      in flight'
+    '7': FA-ccin2p3-4b5f0606 FA-ccin2p3-9fc7c445
   targets:
   - batch: smoke
     wall_h: 1.0
