@@ -37,8 +37,8 @@ def plot():
     import plot_style as ps
     m = json.load(open(os.path.join(HERE, "data", "learned_power.json")))
     z = np.load(os.path.join(HERE, "data", "learned_power.npz"))
-    col = {"plain": ps.C.blue, "emis": ps.C.orange, "hybrid": ps.C.purple, "dipole": ps.C.sky, "suprio": ps.C.green,
-           "learned": ps.C.vermillion, "learned_kept": ps.C.grey}
+    col = {"plain": ps.C.blue, "emis": ps.C.vermillion, "hybrid": ps.C.orange, "dipole": ps.C.sky, "suprio": ps.C.green,
+           "learned": ps.C.purple, "learned_kept": ps.C.grey}
     ccol = dict(zip(CATS, (ps.C.blue, ps.C.orange, ps.C.green, ps.C.purple)))
     rows = [(s, n, r) for s, d in m["rows"].items() for n, r in d.items()]
     # 1a. learned_power_widths: one panel per category, one row per target, each process's half-width over its
