@@ -56039,6 +56039,10 @@ entries:
       @da485b9, amplitude_dsi-lxplus-2af57cc0): 409.06 GB in 6502 dirs: model files 274.81, per-event predictions (preds .npy)
       132.43, plots 1.56, other 0.26. lxplus condor queue fix @09a9ff78f (job ad schedd, then -global; test added), placement
       allowlist for site-bound maintenance scripts @c42472e07 (worker); lxplus dry run FA-lxplus-e56e255f.'
+  - at: '2026-12-01T06:32:27+00:00'
+    text: '2026-12-01 D678 lxplus delete FA-lxplus-6812c5aa (@0983a8751, queue read by condor_q -global): deleted 162 prediction
+      files 0.96 GiB (manifest SCRATCH/zz_cc_disk/deleted_run_preds.tsv + .kept.tsv); EOS logical 923.80 -> 922.77 GB of 1.00
+      TB (92.28%). Kept 7.31 GiB (open-work names 4.81, readers 2.46, <1 day 0.04).'
   step_waits:
     '7': lxplus EOS free >= 35 GiB (10 GB free on 2026-12-01; a cache cleanup is running)
     '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
