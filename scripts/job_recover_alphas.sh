@@ -4,6 +4,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=48
 #SBATCH --time=12:00:00
+#SBATCH --tmp=20G                  # node-local $TMPDIR: 48 MadEvent run dirs at 100-150 MB each, x3 room
 #SBATCH --output=recover_alphas_%j.out
 #SBATCH --error=recover_alphas_%j.out
 # CPU only. Each lhe_pp pool's per-event alpha_s (<pool>.alphas.npy) for pools built before build_lhe_pp saved it

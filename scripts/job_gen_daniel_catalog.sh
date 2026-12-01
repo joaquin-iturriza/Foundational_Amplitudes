@@ -4,6 +4,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=48
 #SBATCH --time=48:00:00
+#SBATCH --tmp=20G                  # node-local $TMPDIR: DANIEL_LOCAL_MG=1 puts the 48 workers' standalones and MadEvent dirs there
 #SBATCH --output=gen_daniel_%j.out
 #SBATCH --error=gen_daniel_%j.out
 # CPU only (no GPU). Generates the catalog_daniel pools (arXiv:2606.23791 regenerated with their

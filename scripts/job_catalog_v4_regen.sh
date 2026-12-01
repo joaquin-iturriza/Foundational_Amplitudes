@@ -2,6 +2,7 @@
 #SBATCH --job-name=cov_v4_regen
 #SBATCH --cpus-per-task=16
 #SBATCH --time=08:00:00
+#SBATCH --tmp=8G                  # node-local $TMPDIR: lhe_pp MadEvent dirs, 16 workers at 100-150 MB each, x3 room
 #SBATCH --output=cov_v4_regen_%j.out
 #SBATCH --error=cov_v4_regen_%j.out
 #

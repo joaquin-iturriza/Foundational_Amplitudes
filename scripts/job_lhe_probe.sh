@@ -2,6 +2,7 @@
 #SBATCH --job-name=lhe_probe
 #SBATCH --cpus-per-task=16
 #SBATCH --time=00:20:00
+#SBATCH --tmp=8G                  # node-local $TMPDIR: 16 MadEvent probe runs at 100-150 MB each, x3 room
 #SBATCH --output=lhe_probe_%j.out
 #SBATCH --error=lhe_probe_%j.out
 #

@@ -2,6 +2,7 @@
 #SBATCH --job-name=extrap_copy
 #SBATCH --cpus-per-task=8
 #SBATCH --time=04:00:00
+#SBATCH --tmp=5G                  # node-local $TMPDIR: width_check builds its private standalones there (13 processes, ~100-300 MB each)
 #SBATCH --output=extrap_copy_%j.out
 #SBATCH --error=extrap_copy_%j.out
 #

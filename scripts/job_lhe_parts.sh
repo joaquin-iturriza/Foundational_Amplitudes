@@ -2,6 +2,7 @@
 #SBATCH --job-name=lhe_parts
 #SBATCH --cpus-per-task=16
 #SBATCH --time=02:00:00
+#SBATCH --tmp=8G                  # node-local $TMPDIR: 16 MadEvent run dirs at 100-150 MB each, x3 room
 #SBATCH --output=lhe_parts_%j.out
 #SBATCH --error=lhe_parts_%j.out
 #
