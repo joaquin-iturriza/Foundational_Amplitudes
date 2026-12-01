@@ -70,7 +70,9 @@ def uug_multiscale(i, ylabel, name):
     ps.legend(axR, "lower left")
     ps.process_label(axL, r"$e^+e^-\to u\bar u g$")
     axR.set_yscale("log"); axR.set_xticks(xr); axR.set_xticklabels([l for _, l in REG_UUG])
-    axR.set_xlabel(r"$|\sqrt{\hat s}-M_Z|$ [GeV];  IR: $y_{\min}<10^{-3}$"); axR.set_ylabel(ylabel)   # one-line ticks (Joaquin 2026-11-17)
+    axR.set_xlabel(r"$|\sqrt{\hat s}-M_Z|$ [GeV];  IR: $y_{\min}<10^{-3}$"); axR.set_ylabel(ylabel)
+    if i == 3:   # plain majors only, no minor tick labels (as kshot_level.py)
+        axR.set_yticks([], minor=True)   # one-line ticks (Joaquin 2026-11-17)
     ps.save(fig, os.path.join(OUT, name))
 
 
