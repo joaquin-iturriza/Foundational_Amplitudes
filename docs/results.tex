@@ -20513,8 +20513,113 @@ verdicts are void ($t\bar tH$ and $t\bar tg$ not separable in the median). In ca
 embedding. One seed each. So the network does not just mimic a close example: it does on one final state
 ($t\bar tZ$), near the $t\bar tH$ threshold it leans toward the trained $q\bar q$ shape, and taking the diagrams away
 moves the prediction toward the neighbour on the three pairs it does not copy with them ($t\bar tZ$ copies either
-way). Open: the same read for extra legs, and the
-reverse direction ($u\bar u\to t\bar tH$ held out, $gg\to t\bar tH$ trained), which needs training.
+way). Open: the reverse direction ($u\bar u\to t\bar tH$ held out, $gg\to t\bar tH$ trained), which needs training.
+
+\paragraph{Extra legs: halfway between the probe and its parent (2026-12-01).} Each of Daniel's 40 held-out $2\to4$
+probes is a trained $2\to3$ process $P$ plus a gluon (20) or a photon (20). On the probe's first 2000 validation
+events the softest particle of the extra flavour is removed by the Catani-Seymour map (tools/factorised\_2to4.py's,
+with the kept finals in $P$'s order), $P$'s exact $|\mathcal M|^2$ is computed there at the probe's $\alpha_s$, and
+$P$ is read by the network on these mapped events; everything is compared in the model's target space. Per probe the
+copy index $C_{\rm med}$ is the median shape error against the probe's own truth over that against $P$'s target at the
+mapped event, with its 2000-event bootstrap interval; $b$ is the slope of the error against own truth on the
+difference between $P$'s target and the truth, 0 for a prediction that follows its own truth and 1 for one that copies
+$P$. The probes are far enough from their parents to tell the two apart: the parent's own error on its pool, the
+gate, is $0.07$--$0.12$ against a probe-parent difference of $1.0$ ($+g$) and $1.2$ ($+\gamma$), so all but two of
+the reads are separable. With the diagrams, the median over the gluon probes is $C_{\rm med}=1.16$ (13 copy, 3 partial, 4
+no copy) and $b=0.54$; over the photon probes $C_{\rm med}=1.00$ (6, 5, 9) and $b=0.49$. The other three models agree:
+$b$ between $0.47$ and $0.60$ in every set, $C_{\rm med}$ from $1.10$ to $1.12$ with a gluon and from $0.94$ to
+$1.08$ with a photon (fig.~\ref{fig:extrap_legs_shapes}). The network neither copies the parent nor finds the probe's
+own shape: its prediction sits about halfway between the two, a little nearer the parent when a gluon is added.
+Removing the diagrams changes little ($b$ $0.58$ and $0.47$), and so does training without any top process.
+% src: python3 analysis/extrap_explain/legs_test.py @d138aeefb
+% claim: summary.DlessIn|+g.median_C_med=1.16
+% claim: summary.DlessIn|+g.median_slope=0.54
+% claim: summary.DlessIn|+a.median_C_med=1.00
+% claim: summary.DlessIn|+a.median_slope=0.49
+% claim: summary.DlessIn|+g.counts_med.YES=13
+% claim: summary.DlessIn|+a.counts_med.NO=9
+% claim: summary.DlessInNoDiag|+g.median_C_med=1.10
+% claim: summary.DlessInOrd|+g.median_C_med=1.12
+% claim: summary.DlessInNoDiag|+a.median_C_med=0.94
+% claim: summary.DlessInOrd|+a.median_C_med=1.08
+% claim: summary.DlessInOrd_notop|+g.median_slope=0.60
+% claim: summary.DlessInNoDiag|+a.median_slope=0.47
+% claim: summary.DlessInNoDiag|+g.median_slope=0.58
+% claim: summary.DlessIn|+g.median_split_med_lo=1.0
+% claim: summary.DlessIn|+a.median_split_med_lo=1.2
+% claim: summary.DlessInOrd|+a.median_par_own_med=0.07
+% claim: summary.DlessInNoDiag|+g.median_par_own_med=0.12
+% claim: summary.DlessIn|+g.counts_med.partial=3
+% claim: summary.DlessIn|+g.counts_med.NO=4
+% claim: summary.DlessIn|+a.counts_med.YES=6
+% claim: summary.DlessIn|+a.counts_med.partial=5
+% allow: 20 40 2000 because they are the design's probe and event counts
+% allow: 0 1 because they are the slope's no-copy and copy references
+% allow: 2 because it is the exponent of the squared amplitude in the figure captions
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/legs_shape_errors.pdf}
+\caption{Daniel's 40 held-out $2\to4$ probes, one row each (left: a trained $2\to3$ process plus a gluon; right: plus
+a photon): the median of $|\log(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})-{\rm median}|$ of the zero-shot
+prediction on 2000 validation events, against the probe's own truth (filled) and against its parent's target at the
+mapped event (open). With diagrams; without diagrams; with diagrams and the order target; the last trained without
+any top process. One seed each.}\label{fig:extrap_legs_shapes}
+\end{figure}
+
+\paragraph{Where the extra-leg probe sits in the representation.} At the last layer, by the centred cosine of the
+process-mean token against every training process, the parent of a Daniel probe has a median rank between 2 and
+10 in every model and set except the gluon probes without diagrams (47), and ranks first on a share of $0.05$ to $0.35$ of the probes
+(fig.~\ref{fig:extrap_legs_rank}, left). In catalog\_v4, of the held-out processes one leg longer than a training
+class whose parent is itself trained (102 of 218), the best catalog model puts the parent at median rank 280 of 1153,
+the particle-ID model at 19, the quantum-number model at 9; for the $2\to5$ processes (30 of 38 with a trained
+parent) at 3.5, 1 and 1. Of the families the design named, $Z$ plus gluons has no member among these processes and $W$ plus
+gluons one, $u\bar d\to W^+ggg$, whose parent ranks 16, 9 and 4 in the three models; the parent of a double-Higgs
+process (5 with a trained parent) ranks 49, 7 and 6 in median. The quantum-number
+embedding files a process with an extra leg beside its parent; the best catalog model brings the parent closer
+through the blocks (median rank 69 at the input, 12 at the next-to-last layer) and loses it at the last
+(fig.~\ref{fig:extrap_legs_rank}, right). The $t\bar tH$ family has no trained parent; under particle-ID and
+quantum-number inputs the nearest training process to $gg\to t\bar tH$ is $gg\to t\bar tZ$ with a 300\,GeV top
+(cosine 0.72 and 0.76). One seed each; the catalog\_v4 copy for extra legs, which needs the parents' exact
+$|\mathcal M|^2$ at the mapped events, is the next step.
+% src: python3 analysis/extrap_explain/legs_test.py @d138aeefb
+% claim: summary.DlessInNoDiag|+g.median_rank_per_layer.8=47
+% claim: summary.DlessIn|+g.median_rank_per_layer.8=10
+% claim: summary.DlessInNoDiag|+a.median_rank_per_layer.8=2
+% claim: summary.v4_trial1262|H2.median_rank_per_layer.8=280
+% claim: summary.v4_pid|H2.median_rank_per_layer.8=19
+% claim: summary.v4_qn|H2.median_rank_per_layer.8=9
+% claim: summary.v4_trial1262|H2p5.median_rank_per_layer.8=3.5
+% claim: summary.v4_trial1262|Z+ng.n=0
+% claim: summary.v4_trial1262|W+ng.n=1
+% claim: summary.v4_trial1262|W+ng.median_rank_per_layer.8=16
+% claim: summary.v4_pid|W+ng.median_rank_per_layer.8=9
+% claim: summary.v4_qn|W+ng.median_rank_per_layer.8=4
+% claim: summary.v4_trial1262|HH.median_rank_per_layer.8=49
+% claim: summary.v4_pid|HH.median_rank_per_layer.8=7
+% claim: summary.v4_qn|HH.median_rank_per_layer.8=6
+% claim: summary.v4_trial1262|H2.median_rank_per_layer.7=12
+% claim: summary.v4_trial1262|H2.median_rank_per_layer.0=69
+% claim: summary.DlessInNoDiag|+g.share_parent_first=0.05
+% claim: summary.DlessInNoDiag|+a.share_parent_first=0.35
+% claim: summary.v4_trial1262|H2.n=218
+% claim: summary.v4_trial1262|H2.n_parent_trained=102
+% claim: summary.v4_trial1262|H2p5.n=38
+% claim: summary.v4_trial1262|H2p5.n_parent_trained=30
+% claim: summary.v4_trial1262|HH.n_parent_trained=5
+% claim: nearest.v4_pid.v4_gg_httx.1=0.72
+% claim: nearest.v4_qn.v4_gg_httx.1=0.76
+% allow: 1153 because it is catalog_v4's training-process count
+% allow: 300 because it is a top mass in a process name
+% allow: 0 1 8 because they are layer indices and rank 1
+% allow: 20 because it is a figure's probe count
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/legs_parent_rank.pdf}
+\caption{The parent's median rank among the training processes against layer (0: the transformer's input, 8: the
+last block), by the centred cosine of process-mean tokens; rank 1 means the network treats the parent as the closest
+training process. Left: Daniel's probes, $+g$ a gluon added (20), $+a$ a photon added (20), the four models of
+fig.~\ref{fig:extrap_legs_shapes}. Right: catalog\_v4's held-out processes with a trained parent, one leg more (102)
+and $2\to5$ (30), for the best catalog model, particle-ID inputs and quantum-number inputs. One seed
+each.}\label{fig:extrap_legs_rank}
+\end{figure}
 
 \section{CC-IN2P3 upkeep as CPU jobs, off the login node}\label{sec:cc_login_jobs}
 CC-IN2P3's user support asked on 2026-11-24 that no non-interactive script run on its login nodes (D544). The
