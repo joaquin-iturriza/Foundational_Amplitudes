@@ -72386,7 +72386,7 @@ entries:
     - 3
   owner:
     agent: a15be3d92b2a125a8
-    state: working
+    state: closed
     since: '2026-11-30T23:47:14+00:00'
     state_at: '2026-12-01T01:56:18.669000+00:00'
     context: 273512
@@ -72841,29 +72841,29 @@ entries:
   step_waits:
     '4': the Jean Zay scan read (detach jz_scan_read, owner a15be3d92b2a125a8) folded into collect and the figures
   handoff:
-    state: 'Figures v1 drawn from CC + lxplus + sweeps_local + 2026-09 harvest: 3396 searches, 3075 drawn, 120 outliers (analysis/hp_defaults/summary_figs.py,
-      lr_figs.py; tables data/lr_cells.json, other_hps.json, pairs.json, outliers.json; captions passing check_caption in
-      the scratchpad caps.json of session 71602535, last commit 721327b36). Proposed defaults for Muon+WSD+het: scratch lr
-      8e-3 near 3e3 steps, 6e-3 near 1e4; fine-tune lr scale 0.6; warm-up 0.12; L2 1e-8; Muon wd 0.015; pretraining lr stays
-      3.65e-3 (no Muon pretraining search inside its window); batch D649; WSD kept (tie 0.973 [0.912,1.037]). Open plan ask
-      (holds step 3): does Joaquin agree, and EMA fixed on (decay 0.95) or kept searched. Jean Zay scan missing: step 2 waits
-      on detach jz_sync50_scan (site sync in 50-commit bundles, then site run --item hp_defaults --job jeanzay FA -- python
-      analysis/hp_defaults/site_scan.py; read it with the same command, save HPSCAN lines to data/scan_jeanzay.txt, rerun
-      collect.py, lr_figs.py, summary_figs.py, update the captions'' ''Not yet in'' line). A worker is fixing the pretraining
-      figure''s legend now (lr_cells_pretraining, single panel since lxplus): check its result before sending.'
-    decisions: 'Joaquin''s: D658 scope; D649/D426 batch not refitted; D155/D158 Muon; D423 WSD. Mine: setups = optimizer x
-      schedule x loss x search era, never pooled (val_loss_no_reg and optimum differ); drive.py searches'' optimizer/scheduler/loss
-      from the best trial''s resolved config in the tier-0 mirror, else the base_config parent''s keys from another sweep
-      of the same base (156 Muon searches had been labelled AdamW; collect prints any muon_weight_decay search under non-Muon:
-      0); lr_cells panels only for setups with >=3 cells, sparser ones in the caption; EMA share and medians from searches
-      that swept the key; edge (15% of log window) hollow and out of medians'
-    ruled_out: 300-commit bundle chunks to Jean Zay (stall, 2026-12-01); plain push of a long gap (hangs)
-    running: 'detach jz_sync50_scan (Jean Zay sync then scan submission). Untested change to ~/.local/bin/site: send_bundle
-      chunks 300->50 commits and cmd_sync forces bundles above 50 commits behind (backup: scratchpad site.bak of session 71602535);
-      confirm it with site run jeanzay FA -- git log --oneline -1'
-    files: analysis/hp_defaults/summary_figs.py, lr_figs.py, collect.py, site_scan.py, data/inventory.json, data/scan_{ccin2p3,lxplus}.txt,
-      data/lr_cells.json, data/other_hps.json, data/pairs.json, data/outliers.json, figs/{lr_cells_*,other_hps,optimizer_scheduler,lr_outliers}.png
-    written: '2026-11-30T23:43:30+00:00'
+    state: 'Figures v2 drawn by committed code at 522a9bc40 from CC + lxplus + Jean Zay + sweeps_local + 2026-09 harvest:
+      4734 searches, 4652 drawn, 82 excluded with reasons (data/excluded.json), 163 outliers; captions passing check_caption
+      in scratchpad caps3.json of session 71602535. Sensitivity figure (Joaquin 2026-12-01, D673): per-search tercile spread
+      vs a 200-shuffle null, binomial+Holm per HP and setting: lr passes in every setting; in fine-tunes the lr scale (0.53
+      of 449) and layer-wise lr decay (0.13 of 428, p 8e-11) also pass; every other HP is within noise (warm-up fine-tune
+      p 0.006 and Muon wd fine-tune p 0.043 nominal only). Before Jean Zay, layer-wise lr decay was nominal only (8 searches):
+      this changed with the redraw and goes to Joaquin as a question with the figure, not as a result. Pairs on median |ln
+      ratio| (score_zs_hp_defaults_pairs.json): Muon/AdamW 0.318 [0.281,0.358] pp, 0.364 [0.327,0.543] e+e-; WSD/cosine 0.930
+      [0.849,1.048], 0.895 [0.759,1.101], a tie. Open plan ask (holds step 3): does Joaquin agree with the proposed defaults,
+      EMA fixed or searched.'
+    decisions: 'Joaquin''s: D658 scope, D673 sensitivity, D649/D426 batch, D155/D158 Muon, D423 WSD. Mine: failure penalties
+      (15*1.5^k chains, old fixed 10.0) are not losses (collect marks them penalty); sensitivity only over trials at >=0.9
+      of a search''s longest trial (multi-fidelity), lr trend removed (quadratic in log effective lr) before other HPs; mattered
+      = beyond the search''s 95% shuffle null, per HP x setting a one-sided binomial vs 0.05 with Holm (design passed 2026-12-01);
+      pair tie band = class bootstrap widened by the 68k pair''s MSE seed ratio (assumption, no saved predictions of that
+      pair); setups never pooled'
+    ruled_out: 'uploading git bundles to Jean Zay through the relay (any size stalls: the relay->JZ path drops large segments
+      and the relay shell /usr/rbin cannot run the clamp; pacing 1 KB writes failed); site sync now has JZ fetch trunk from
+      GitHub itself'
+    running: none
+    files: analysis/hp_defaults/{collect,lr_figs,summary_figs,sensitivity,score_pairs,site_scan}.py, data/{inventory,excluded,sensitivity,lr_cells,other_hps,pairs,outliers}.json,
+      data/scan_{ccin2p3,lxplus,jeanzay}.txt, analysis/preproc_settle/data/score_zs_hp_defaults_pairs.json, figs/{lr_cells_*,other_hps,optimizer_scheduler,lr_outliers,hp_sensitivity}.png
+    written: '2026-12-01T02:06:51+00:00'
   targets:
   - batch: lxplus_scan
     wall_h: 2.0
