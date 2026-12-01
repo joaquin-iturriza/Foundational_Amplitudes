@@ -57278,9 +57278,9 @@ entries:
     decision: D644
   owner:
     agent: aa8a517c6da34f2f3
-    state: working
+    state: stopped
     since: '2026-12-01T00:54:32+00:00'
-    state_at: '2026-12-01T00:54:32+00:00'
+    state_at: '2026-12-01T01:04:15+00:00'
     context: 155256
     context_at: '2026-12-01T01:01:17+00:00'
   findings:
