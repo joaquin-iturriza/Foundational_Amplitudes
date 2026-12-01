@@ -5,7 +5,7 @@
  },
  "rows": {
   "kit_A_uq_zg_me2_n500000_t200000_pre_slim3_A0_seed43": {
-   "separation": 1.0757821113212724,
+   "separation": 1.0701568633659502,
    "end_up": 0.20826225582200486,
    "v_min": -5.3915743758185535,
    "v_min_step": null,
@@ -13,7 +13,7 @@
    "well": false,
    "train_curve": "batch median",
    "gap_min_step": 129000,
-   "gap_median_second_half": 0.036227595036020244,
+   "gap_median_second_half": 0.03706968945740696,
    "val_rises_over_bar": 33
   }
  }

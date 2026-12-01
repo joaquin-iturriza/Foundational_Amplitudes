@@ -115,7 +115,7 @@ def quality(v, t, drop_first=True, settled=False):
     # separation bar of its end; before that both losses fall from the parent's unmapped head (pre_zngft1_A0_d1000:
     # 8.5e9 nats at step 1, the two 2e8 apart) and their gap measures the transient, not an overfit
     s = int(np.flatnonzero(lt <= lt[-1] + BAR["separation"])[0]) if settled else 0
-    q = {"separation": float(g[-1] - g[s:].min()), "end_up": float(lv[-1] - lv.min()),
+    q = {"separation": float(g[-1] - g[s:].min()), "end_up": float(lv[-1] - lv.min()), "gap_min_i": ok[s + int(np.argmin(g[s:]))],
          "v_min": float(lv.min()), "v_min_step": None, "v_end": float(lv[-1])}
     q["well"] = bool(q["separation"] <= BAR["separation"] and q["end_up"] <= BAR["end_up"])
     return q
@@ -217,7 +217,9 @@ for d in sorted(glob.glob(sys.argv[1])):
         "train_eval": j.get("train_eval_loss_no_reg_curve"),
         "every": t.get("validate_every_n_steps"), "reg": t.get("regularization_lambda"), "ema": c.get("ema"),
         "track_train_eval": t.get("track_train_eval"), "train_eval_n": c.get("evaluation", {}).get("train_subsample"),
-        "context_dim": m.get("context_dim"), "dropout": (m.get("net") or {}).get("dropout", m.get("dropout"))}
+        "context_dim": m.get("context_dim"), "dropout": (m.get("net") or {}).get("dropout", m.get("dropout")),
+        "context_dropout": m.get("context_dropout"), "loss_type": t.get("loss"),
+        "loss_agg": t.get("loss_aggregation", "geometric_mean"), "val_agg": t.get("val_aggregation", "geometric_mean")}
 print("KITRAW " + json.dumps(out))
 '''
 
@@ -238,15 +240,23 @@ def eval_steps(e):
 
 
 def train_pair(e):
-    """the training curve paired with val_curve: train_eval, or, in a run with no EMA and no L2 (the per-batch
-    training loss then has validation's weights and loss), the per-batch loss's median over each validation interval
-    (preproc_settle step 4, FA-lxplus-e27bd191, a joint run whose result.json kept no train_eval curve)"""
+    """the training curve paired with val_curve: train_eval, or, in a run whose per-batch training loss has
+    validation's weights and loss (no EMA, no L2, no dropout, no context, and the same aggregation over processes:
+    HETEROSC, or loss_aggregation = val_aggregation), the per-batch loss's median over each validation interval
+    (preproc_settle step 4, FA-lxplus-e27bd191, a joint run whose result.json kept no train_eval curve); a field the
+    collector did not record refuses"""
     if e.get("train_eval"):
         return e["train_eval"], "train_eval"
-    if e.get("ema") is False and not e.get("reg") and e.get("loss"):
-        L, k = np.asarray(e["loss"], float), e["every"]
-        return [float(np.nanmedian(L[i * k:(i + 1) * k])) for i in range(len(e["val_curve"]))], "batch median"
-    return None, None
+    same = (e.get("ema") is False and not e.get("reg") and not e.get("dropout") and "context_dropout" in e
+            and not (e.get("context_dim") and e["context_dropout"])
+            and (e.get("loss_type") == "HETEROSC" or (e.get("loss_agg") and e.get("loss_agg") == e.get("val_agg"))))
+    if not same or not e.get("loss"):
+        return None, None
+    st, L, prev, t = np.asarray(e["step"]), np.asarray(e["loss"], float), 0, []
+    for s in eval_steps(e)[-len(e["val_curve"]):]:   # the interval (prev, s] by step, as the site collector reads it
+        sel = L[(st > prev) & (st <= s) & np.isfinite(L)]
+        t.append(float(np.median(sel)) if len(sel) else None); prev = s
+    return t, "batch median"
 
 
 def raw_read(data):
@@ -264,7 +274,7 @@ def raw_read(data):
         g = smooth(v) - smooth(t)
         # the gap's own course (an overfit widens it steadily; a spiky run moves it both ways) and the validation
         # rises above the separation bar between two evaluations
-        q.update(train_curve=src, gap_min_step=int(np.argmin(g) + 1) * e["every"],
+        q.update(train_curve=src, gap_min_step=int(eval_steps(e)[q.pop("gap_min_i")]),
                  gap_median_second_half=float(np.median(g[len(g) // 2:])),
                  val_rises_over_bar=int(np.sum(np.diff(v) > BAR["separation"])))
         rows[run] = q

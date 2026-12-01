@@ -12,7 +12,8 @@ def test_first_interval_skipped():
     t[0] = 110.0                                   # the parent's unmapped head in the first interval's training median
     q = quality(v, t)
     assert q["well"] and abs(q["separation"]) < 0.1, q
-    assert quality([588.0] + v, [None] + t) == q   # a fine-tune's step-0 validation has no training median
+    q0 = quality([588.0] + v, [None] + t)          # a fine-tune's step-0 validation has no training median
+    assert q0.pop("gap_min_i") == q.pop("gap_min_i") + 1 and q0 == q   # the gap's minimum indexes the input curve
     t[1] = 105.0                                   # the second interval still counts
     assert quality(v, t)["separation"] > 50
     t[1] = t[2] + 0.02
@@ -33,3 +34,17 @@ def test_settled_transient():
 if __name__ == "__main__":
     test_first_interval_skipped()
     test_settled_transient()
+
+
+def test_train_pair_batch_median():
+    from tools.kit_curves import train_pair
+    e = {"ema": False, "reg": 0, "dropout": None, "context_dim": None, "context_dropout": None, "loss_type": "HETEROSC",
+         "loss_agg": "mean", "val_agg": "geometric_mean", "every": 2, "log_steps": [], "val_curve": [0.0, 0.0],
+         "step": [1, 2, 3, 4], "loss": [1.0, 3.0, 5.0, 7.0]}
+    assert train_pair(e) == ([2.0, 6.0], "batch median")   # intervals (0, 2], (2, 4] by step
+    assert train_pair({**e, "step": [3, 4], "loss": [5.0, 7.0]})[0] == [None, 6.0]   # a resumed segment: by step, not position
+    for bad in ({"dropout": 0.1}, {"loss_type": "MSE"}, {"context_dim": 4, "context_dropout": 0.5}, {"ema": True}):
+        assert train_pair({**e, **bad}) == (None, None), bad
+    assert train_pair({**e, "loss_type": "MSE", "val_agg": "mean"})[1] == "batch median"
+    k = dict(e); k.pop("context_dropout")
+    assert train_pair(k) == (None, None)   # an old collection without the field refuses
