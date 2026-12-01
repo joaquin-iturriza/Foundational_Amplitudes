@@ -111,7 +111,7 @@ def main():
                 report["empty"][a] = "Suprio's target was not run on the fine-tuned KIT reads (it applies there)" if a == "A2" and any(setting(r["read"]) == "kit" for r in rows) else WHY.get(a, "not run in this setting")
         REPORT[name] = report
         if any_open:   # the one legend entry, in the first panel: an open marker is a run failing the curve test
-            axs[0].plot([], [], "o", color=ps.C.blue, mfc="none", label=r"open: $\Delta(L_{\rm v}-L_{\rm t})>0.55$" "\n" r"or $L_{\rm v}^{\rm end}-\min L_{\rm v}>0.35$")
+            axs[0].plot([], [], "o", color=ps.C.blue, mfc="none", label="open: validation loss rises")
             ps.legend(axs[0], loc="lower left")   # the process label holds the top right
         ps.save(fig, os.path.join(out, name))
     with open(os.path.join(out, "verdict_rows.txt"), "w") as f:
