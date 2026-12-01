@@ -67281,9 +67281,9 @@ entries:
       sweeps_local/pre_zng3hpo_A7)
     '17': 40 CPU jobs of target_stats.py collect on CC (detach tstat_submit, resubmitted 2026-12-01 01:16); read by the same
       site run --job calls
-    '18': 'design PASSED 2026-12-01 (a4acfef9c0ec9d085, D674 go). Detach chain zngarch_prod: drive.py searches preproc_zngarch_{lloca,slim}_z4g
-      (8 trials each), and at each search''s end zngarch_launch.py submits that model''s 7 production runs and the scoring
-      of its best trial. Then the read: a benchmark.py collect mode for the uq2 files, figures, verdict per (n, loss).'
+    '18': FA-ccin2p3-b500bbdc (production-path smoke) and detach chain zngarch_prod4. The chain is one driver for both searches
+      preproc_zngarch_{lloca,slim}_z4g (8 trials each, CC and lxplus); at its end zngarch_launch.py submits each model's 7
+      production runs and the scoring of its best trial. Then the read.
   handoff:
     state: '2026-12-01 ~02:30. Step 10 done and dropped (789d5531a, e2094dd2a): A2 (R as in eq. 3) catalogue follow-ups read
       and wired into read.py, effect_figs.py, colourless_read.py, verdict_figs.py; read.json re-read (only A2 rows added,
