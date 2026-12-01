@@ -56006,7 +56006,7 @@ entries:
       model file (their runs saved none), so such a point now holds no model.'
   step_waits:
     '7': lxplus EOS free >= 35 GiB (10 GB free on 2026-12-01; a cache cleanup is running)
-    '9': FA-ccin2p3-b82ada54 FA-lxplus-89d0d21f
+    '9': FA-ccin2p3-d3d5ab67
     '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
     '11': amplitude_dsi-lxplus-1cbff1cc amplitude_dsi-lxplus-2af57cc0
   targets:
