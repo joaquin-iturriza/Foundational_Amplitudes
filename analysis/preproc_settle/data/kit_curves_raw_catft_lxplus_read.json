@@ -5,7 +5,7 @@
  },
  "rows": {
   "kit_A_ft_ee_uug_me2_n100000_t1831_pre_catft_A5b_seed43": {
-   "separation": 0.2722333981296359,
+   "separation": 0.11463467373852332,
    "end_up": 0.000927236917600105,
    "v_min": -4.2003760909400265,
    "v_min_step": null,
@@ -13,7 +13,7 @@
    "well": true
   },
   "kit_A_ft_ee_uugg_me2_n100000_t1831_pre_catft_A5b_seed43": {
-   "separation": 0.7468376169439959,
+   "separation": 0.6017994597125655,
    "end_up": 0.21723211768375927,
    "v_min": -2.652316531936829,
    "v_min_step": null,

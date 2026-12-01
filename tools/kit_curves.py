@@ -102,7 +102,7 @@ def smooth(x):
     return np.array([np.nanmedian(x[max(i - 1, 0):i + 2]) for i in range(len(x))])
 
 
-def quality(v, t, drop_first=True):
+def quality(v, t, drop_first=True, settled=False):
     """separation and end_up in nats on running-median-3 NLL curves; None entries (no training step: an empty
     interval, a fine-tune's step-0 validation) dropped, and the first interval with a training median too: that
     median spans the run's steepest fall (a fine-tune's from the parent's unmapped head, e.g. pre_catft_A4_r3 u ubar
@@ -111,7 +111,11 @@ def quality(v, t, drop_first=True):
     ok = [i for i in range(len(v)) if t[i] is not None and np.isfinite(v[i])][1 if drop_first else 0:]
     lv, lt = smooth([v[i] for i in ok]), smooth([t[i] for i in ok])
     g = lv - lt
-    q = {"separation": float(g[-1] - g.min()), "end_up": float(lv[-1] - lv.min()),
+    # settled (the like-for-like pair): the gap's minimum only from where the training-event loss is within the
+    # separation bar of its end; before that both losses fall from the parent's unmapped head (pre_zngft1_A0_d1000:
+    # 8.5e9 nats at step 1, the two 2e8 apart) and their gap measures the transient, not an overfit
+    s = int(np.flatnonzero(lt <= lt[-1] + BAR["separation"])[0]) if settled else 0
+    q = {"separation": float(g[-1] - g[s:].min()), "end_up": float(lv[-1] - lv.min()),
          "v_min": float(lv.min()), "v_min_step": None, "v_end": float(lv[-1])}
     q["well"] = bool(q["separation"] <= BAR["separation"] and q["end_up"] <= BAR["end_up"])
     return q
@@ -242,7 +246,7 @@ def raw_read(data):
         if not e.get("train_eval"):
             print(f"{run}: no train_eval curve")
             continue
-        q = quality(e["val_curve"], e["train_eval"], drop_first=False)
+        q = quality(e["val_curve"], e["train_eval"], drop_first=False, settled=True)
         rows[run] = q
         print(f"{run:70s} sep {q['separation']:6.2f}  end_up {q['end_up']:6.2f}  " + ("good" if q["well"] else "BAD"))
     print(f"{sum(q['well'] for q in rows.values())} of {len(rows)} good")

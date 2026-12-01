@@ -20,5 +20,16 @@ def test_first_interval_skipped():
     assert not quality(late, t)["well"]
 
 
+def test_settled_transient():
+    """the like-for-like pair (settled): a fine-tune's fall from the unmapped head does not count, a late overfit does"""
+    t = [8.7e9 / 2 ** i for i in range(30)] + [2.0] * 20; v = [x * 0.98 for x in t[:30]] + [2.0] * 20
+    assert quality(v, t, drop_first=False)["separation"] > 1e8         # the unsettled read: the transient's gap
+    q = quality(v, t, drop_first=False, settled=True)
+    assert q["well"] and q["separation"] < 0.01, q
+    v2 = v[:40] + [2.0 + 0.1 * (i + 1) for i in range(10)]               # validation leaves training at the end
+    assert not quality(v2, t, drop_first=False, settled=True)["well"]
+
+
 if __name__ == "__main__":
     test_first_interval_skipped()
+    test_settled_transient()

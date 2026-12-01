@@ -1,0 +1,16 @@
+{
+ "bars_nats": {
+  "separation": 0.5493061443340549,
+  "end_up": 0.34657359027997264
+ },
+ "rows": {
+  "kit_A_ft_uq_zgg_me2_n10000_t489_pre_zngft1_A7_d10000_seed43": {
+   "separation": 0.011372706127237509,
+   "end_up": 0.0,
+   "v_min": -0.5332319159222847,
+   "v_min_step": null,
+   "v_end": -0.5332319159222847,
+   "well": true
+  }
+ }
+}
