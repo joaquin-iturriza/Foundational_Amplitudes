@@ -59367,6 +59367,11 @@ entries:
       bar is a val-MSE seed spread (conservative for the median). Needs first: tools/zng_uq.py convert with Suprio''s new
       split (files 0-1, 1e6/1e5/5e5, data seed 0; repo review), a CPU job per site. Then re-review with the same design reviewer
       (a4acfef9c0ec9d085).'
+    19: '4b: slim Z+ng target gain on a second network at searched HPs: once step 18''s slim search preproc_zngarch_slim_z4g
+      (Muon, WSD, layout 2.0, Z+4g, R as in eq. 3) has its best trial, design (and design review) the slim n<=3 parents with
+      no preprocessing (A0) and R as in eq. 3 (A2) at that trial''s HPs (same HPs both arms, the A2-tuned bias stated), and
+      their n=4 fine-tunes D_ft 1e3/1e4 (zngft3 path), read like steps 6/10 (median |ln ratio|, curve test, 1.51 bar); estimate
+      ~25-30 GPU-h (2 parents ~11-13 h + 4 short fine-tunes), inside the entry; above 30 GPU-h goes to Joaquin first'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -59707,6 +59712,13 @@ entries:
       - 'revised design PASS and cost at or below 100 GPU-h: submit the two searches (D672 names this work), then the final
         runs at each model''s best HPs'
       - 'design FIX again: record a dead end with plan dead-end --next'
+    19:
+      feeds: 'D624: does the adopted target''s gain hold on a second network (legs axis)'
+      if:
+      - 'A2 better than A0 on slim at n=4 fine-tuned (ratio > 1.51, both pass the curve test): the target''s gain holds on
+        a second network; R as in eq. 3 stands'
+      - 'level or A0 better: the gain is LLoCa-specific; reported to Joaquin with both networks'' numbers before the target
+        is adopted for good'
   owner:
     agent: a8edcc7960215be5a
     state: working
