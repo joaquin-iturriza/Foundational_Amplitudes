@@ -56169,7 +56169,7 @@ entries:
     '7': lxplus EOS free >= 35 GiB (10 GB free on 2026-12-01; a cache cleanup is running)
     '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
     '9': FA-ccin2p3-c4590a4b
-    '10': amplitude_dsi-lxplus-b4e4b5ae
+    '10': amplitude_dsi-lxplus-f4195214
   targets:
   - batch: disk_inventory
     wall_h: 1.0
