@@ -55799,6 +55799,7 @@ entries:
       the predictions class
     '10': amplitude_dsi-lxplus-45ebd11a
     '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
+    '11': amplitude_dsi-lxplus-da860800
   targets:
   - batch: disk_inventory
     wall_h: 1.0
