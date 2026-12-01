@@ -16,8 +16,8 @@ ARMS_RUN = ["A0", "A1", "A2", "A3", "A4"]   # the 1e6 rung's arms (Laplace L1/L3
 NS = [10000, 100000, 1000000]
 BAR = 1.23   # KIT bulk-core seed spread (kit_zoom_spread.json)
 PROC = {"ee_uug_me2": r"$e^+e^-\to u\bar ug$", "ee_uugg_me2": r"$e^+e^-\to u\bar ugg$"}
-STY = {"A0": (ps.C.grey, "o"), "A1": (ps.C.blue, "s"), "A2": (ps.C.green, "D"), "A3": (ps.C.vermillion, "^"),
-       "A4": (ps.C.orange, "v")}
+STY = {"A0": (ps.C.blue, "o"), "A1": (ps.C.orange, "s"), "A2": (ps.C.green, "D"), "A3": (ps.C.sky, "^"),
+       "A4": (ps.C.vermillion, "v")}   # target_hists' colours, one per target in every preprocessing figure
 
 
 def core(d, p, key):
@@ -62,10 +62,10 @@ def main():
             pts = [(n, v) for n, v in zip(NS, y) if v is not None]
             ax.plot(*zip(*pts), color=c, marker=m, label=ARMS[a], **({"mfc": "none"} if fails else {}))
         if fails:
-            ax.plot([], [], color="0.3", marker="o", mfc="none", ls="", label="fails first/last check")
+            ax.plot([], [], color="0.3", marker="o", mfc="none", ls="", label="scores on two halves of\nthe test events disagree")
         ax.axhline(ref, color="0.5", ls=":", label=r"no preprocessing at $D_{\rm train}=10^5$")
         ax.set_xscale("log"); ax.set_yscale("log")
-        ax.set_xlabel(r"$D_{\rm train}$")
+        ax.set_xlabel(r"training events $D_{\rm train}$")
         ax.set_ylabel(r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
         ps.process_label(ax, PROC[p], loc="upper right")
     lo = min(min(l.get_ydata()) for l in axs[0].lines)

@@ -67,15 +67,16 @@ def ft_at_scratch():
     hyperparameters (the fine-tune at its own search best: 5 of 6 runs blew up, said aloud)."""
     pr = load("ft_edge", "data", "step2_read.json")["bbx_zz"]["arms"]["per_run"]
     fig, ax = ps.figure()
-    for arm, col, mk, name in (("S", SCR, "o", "from scratch"),
-                               ("FatS", FT, "s", r"catalogue without $f\bar f\to ZZ$," "\nfine-tuned, scratch's settings")):
-        pts = sorted((int(k.split("|")[4][1:]), r["all"]) for k, r in pr.items() if k.split("|")[3].split("_")[0] == arm)
-        ax.plot(*zip(*pts), mk, color=col, label=name)
-    ax.set_xticks([42, 43, 44]); ax.set_xlim(41.5, 44.5); ax.set_xlabel("seed")
-    ax.set_yscale("log"); ax.set_ylabel(YLAB); ax.yaxis.set_minor_formatter(NullFormatter())
-    ax.set_yticks([3e-5, 1e-4], [r"$3\times10^{-5}$", r"$10^{-4}$"])
+    arms = (("S", SCR, "o", "from scratch"),
+            ("FatS", FT, "s", "fine-tuned from catalogue\n" r"without $f\bar f\to ZZ$," "\nsame learning rate\nand schedule"))
+    for i, (arm, col, mk, _) in enumerate(arms):   # three trainings per arm, differing only in random initialisation
+        ys = [r["all"] for k, r in pr.items() if k.split("|")[3].split("_")[0] == arm]
+        ax.plot(ys, [i] * len(ys), mk, color=col, ms=8, alpha=0.8)
+    rows(ax, [a[3] for a in arms], 0.6)
+    ax.set_xscale("log"); ax.set_xlabel(YLAB); ax.xaxis.set_minor_formatter(NullFormatter())
+    ax.set_xticks([3e-5, 1e-4], [r"$3\times10^{-5}$", r"$10^{-4}$"])
     ps.process_label(ax, PROC["bbx_zz"])
-    legend(fig, ax, "upper left")
+    ps.layout(fig)
     save(fig, "ft_at_scratch")
 
 
@@ -96,11 +97,11 @@ def copy_kin_tth(b="h"):
     dn = (g(f"at_{h}", n, "t") - (fN if fN.size else 0)) - (g("own", h, "t") - (fH if fH.size else 0))
     wn = np.exp(dn - dn.max()); wn *= len(wn) / wn.sum()      # ... and by the closest trained process's truth
     fig, ax = ps.figure()
-    rr = ps.true_pred_hist(ax, [{"label": "predicted, pretrained on Daniel's\nsplit, with diagram encoder", "edges": e,
+    rr = ps.true_pred_hist(ax, [{"label": "predicted, trained with\n" r"$u\bar u\to t\bar t%s$, not $gg\to t\bar t%s$" % (X, X), "edges": e,
                                  "pred": np.histogram(x, e, weights=w)[0], "truth": np.histogram(x, e)[0].astype(float),
                                  "style": {"color": FT}}], xlabel=r"$\sqrt{\hat s}-\sum m_f$ [GeV]")
     hn = np.histogram(x, e, weights=wn)[0]
-    ax.stairs(hn, e, color=ps.C.grey, ls="--", label=r"truth of $u\bar u\to t\bar t%s$ (trained)" % X)
+    ax.stairs(hn, e, color=ps.C.grey, ls="--", label=r"true $|\mathcal{M}|^2$ of $u\bar u\to t\bar t%s$" "\nat the same momenta" % X)
     ax.set_ylim(bottom=min(0.5, hn[hn > 0].min() / 2))   # every filled bin of the second truth on the frame
     ax.set_xscale("log"); rr.set_xscale("log")
     ps.process_label(ax, r"$gg\to t\bar t%s$" % X)
@@ -119,11 +120,11 @@ def ladder_c0():
     cat = lambda n, k: np.concatenate([pp[n][2][k] for pp in P.values()])
     sq = lambda n: np.concatenate([pp[n][0][0] for pp in P.values()])
     fig, ax = ps.figure()
-    ax.scatter(sq("ee_dd_nlo"), cat("ee_dd_nlo", "c0"), s=2, color=ps.C.blue, rasterized=True, label=r"$d\bar d$ pool")
+    ax.scatter(sq("ee_dd_nlo"), cat("ee_dd_nlo", "c0"), s=2, color=ps.C.blue, rasterized=True, label=r"$e^+e^-\to d\bar d$")
     ax.scatter(sq("ee_bb_nlo"), cat("ee_bb_nlo", "c0"), s=2, color=ps.C.vermillion, rasterized=True,
-               label=r"$b\bar b$ pool, $m_b=4.7$ GeV")
+               label=r"$e^+e^-\to b\bar b$, $m_b=4.7$ GeV")
     g = np.geomspace(25, 1000, 200)
-    ax.plot(g, L.CF * (np.pi ** 2 - 8) + L.mitov_moch(g), color="k", ls="--", label=r"$b\bar b$, massless limit")
+    ax.plot(g, L.CF * (np.pi ** 2 - 8) + L.mitov_moch(g), color="k", ls="--", label=r"$b\bar b$ from $d\bar d$ plus" "\nthe $b$-mass logarithms")
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel(r"$\sqrt{\hat s}$ [GeV]"); ax.set_ylabel(r"finite part $c_0=V_{\rm fin}/(|\mathcal{M}_0|^2\alpha_s/2\pi)$")
     ps.process_label(ax, r"$e^+e^-\to q\bar q$, one loop", loc="lower right")
@@ -148,8 +149,8 @@ def dan_v4(which):
         ax.plot([s["median_v4"]], [i], "s", color=ps.C.orange)
     rows(ax, list(names.values()), 2.0)
     ax.set_xscale("log"); ax.set_xlabel(YLAB)
-    ax.plot([], [], "o", color=ps.C.blue, label="pretrained on Daniel's\ncatalogue, short run")
-    ax.plot([], [], "s", color=ps.C.orange, label="pretrained on our\ncatalogue, long run")
+    ax.plot([], [], "o", color=ps.C.blue, label="pretrained on Daniel's\ncatalogue, 5 epochs")
+    ax.plot([], [], "s", color=ps.C.orange, label="pretrained on our\ncatalogue, trained longer")
     legend(fig, ax, "lower right")
     save(fig, f"dan_v4_{which}")
 
@@ -162,13 +163,13 @@ def qn_audit():
     fig, ax = ps.figure()
     ax.barh(range(len(names)), [ent[k]["unexplained"] for k in names], color=ps.C.blue)
     rows(ax, list(names.values()), 0)
-    ax.set_xlabel(r"share not linear in the others, $1-R^2$")
+    ax.set_xlabel("share of its variance not linear\n" r"in the other quantum numbers, $1-R^2$")
     save(fig, "qn_audit")
 
 
 def pid_qn():
     s = load("qn_embedding", "out", "pidqn_lnmed.json")["summary"]["lnmed"]
-    sets = [("PP4", r"$pp$ test"), ("EE4", r"$e^+e^-$ test"), ("held", "held out"), ("HD", "held out, MadEvent"),
+    sets = [("PP4", r"$pp$ test"), ("EE4", r"$e^+e^-$ test"), ("held", "processes not trained"), ("HD", "not trained, MadEvent events"),
             ("H3", "top at other masses")]
     fig, ax = ps.figure()
     for i, (k, _) in enumerate(sets):
@@ -192,8 +193,8 @@ def suprio_families(sp):
     ours = {t: {n: q["median_abs_delta"] for n, q in load("llm_compare", "data", "split", f"{t}_heldout.json")["processes"].items()}
             for t in ("c_best", "c_level_retrain")}
     arms = [("Suprio's LLM, particle IDs", llm, "k", "*"),
-            ("our LLoCa, his training processes", ours["c_best"], ps.C.blue, "o"),
-            ("+ process mean from\ndiagrams, retrained", ours["c_level_retrain"], ps.C.vermillion, "D")]
+            ("our LLoCa, same training\nprocesses", ours["c_best"], ps.C.blue, "o"),
+            ("our LLoCa, plus process\nmean from its diagrams", ours["c_level_retrain"], ps.C.vermillion, "D")]
     fig, ax = ps.figure()
     for i, (g, _) in enumerate(GROUPS[sp]):
         for _, d, col, mk in arms:
@@ -217,7 +218,7 @@ def pre_read(axis, sub):
     return hit[0]["arms"]
 
 
-def pre_dots(reads, name, loc="lower right"):
+def pre_dots(reads, name, loc="lower right", proc=None):
     """One row per read, one marker per target; open marker: the run fails the validation-curve test."""
     fig, ax = ps.figure()
     opened = False
@@ -232,16 +233,18 @@ def pre_dots(reads, name, loc="lower right"):
     for _, lab, col, mk in PRE_ARMS:
         ax.plot([], [], mk, color=col, label=lab)
     if opened:
-        ax.plot([], [], "o", color=ps.C.grey, mfc="none", label="open: fails curve test")
+        ax.plot([], [], "o", color=ps.C.grey, mfc="none", label="open: validation loss far\nabove training loss")
     rows(ax, rows_, 2.6 if opened else 2.2)
+    if proc:
+        ps.process_label(ax, proc, loc="lower left")   # the empty rows under the reads; the legend holds lower right
     legend(fig, ax, loc)
     save(fig, name)
 
 
-KIT = [("ee_uug_me2", r"$u\bar ug$", [("bulk core", "bulk"), ("deepest coll_y", "deepest collinear"),
-                                        ("deepest soft_x", "deepest soft")]),
-       ("ee_uugg_me2", r"$u\bar ugg$", [("bulk core", "bulk"), ("deepest coll_gg_y", r"deepest $gg$ collinear"),
-                                          ("deepest coll_qg_y", r"deepest $qg$ collinear"), ("deepest soft_x", "deepest soft")])]
+KIT = [("ee_uug_me2", r"$u\bar ug$", [("bulk core", "bulk of phase space"), ("deepest coll_y", "most collinear bin"),
+                                        ("deepest soft_x", "softest bin")]),
+       ("ee_uugg_me2", r"$u\bar ugg$", [("bulk core", "bulk of phase space"), ("deepest coll_gg_y", r"most $gg$ collinear bin"),
+                                          ("deepest coll_qg_y", r"most $qg$ collinear bin"), ("deepest soft_x", "softest bin")])]
 
 
 def pre_kit(which):
@@ -254,39 +257,94 @@ def pre_kit(which):
             else:
                 axis = "training region" if sub == "bulk core" else "phase space, from scratch"
             rows_.append((f"{pl}, {lab}", pre_read(axis, f"{p} {sub}")))
-    pre_dots(rows_, f"pre_kit_{which}")
+    pre_dots(rows_, f"pre_kit_{which}", proc=r"$e^+e^-\to u\bar ug(g)$")
 
 
 def pre_legs_zeroshot():
     lz = "legs, zero-shot"
-    pre_dots([(r"catalogue $2\to4$", pre_read(lz, "H2 zero-shot")),
-              (r"catalogue $2\to5$", pre_read(lz, "H2p5 zero-shot")),
-              (r"$Z+4g$", pre_read(lz, "Z+4g zero-shot from n<=3 raw")),
-              (r"$Z+4g$, shape only", pre_read(lz, "affine-mapped"))], "pre_legs_zeroshot")
+    pre_dots([(r"catalogue, untrained $2\to4$", pre_read(lz, "H2 zero-shot")),
+              (r"catalogue, untrained $2\to5$", pre_read(lz, "H2p5 zero-shot")),
+              (r"$Z+4g$ from $Z+1,2,3\,g$", pre_read(lz, "Z+4g zero-shot from n<=3 raw")),
+              (r"same, $\log|\mathcal{M}|^2$ refit linearly", pre_read(lz, "affine-mapped"))], "pre_legs_zeroshot")
 
 
 def pre_legs():
     lf, ls = "legs, fine-tuned", "legs, from scratch (control)"
-    pre_dots([(r"$Z+4g$ fine-tuned, $D_{\rm train}=10^3$", pre_read(lf, "Z+4g D_ft 1000 ")),
-              (r"$Z+4g$ fine-tuned, $D_{\rm train}=10^4$", pre_read(lf, "Z+4g D_ft 10000")),
-              (r"$Z+4g$ from scratch, $D_{\rm train}=10^3$", pre_read(ls, "Z+4g D_ft 1000 ")),
-              (r"$Z+4g$ from scratch, $D_{\rm train}=10^4$", pre_read(ls, "Z+4g D_ft 10000"))], "pre_legs")
+    pre_dots([(r"fine-tuned on $10^3$ events", pre_read(lf, "Z+4g D_ft 1000 ")),
+              (r"fine-tuned on $10^4$ events", pre_read(lf, "Z+4g D_ft 10000")),
+              (r"from scratch on $10^3$ events", pre_read(ls, "Z+4g D_ft 1000 ")),
+              (r"from scratch on $10^4$ events", pre_read(ls, "Z+4g D_ft 10000"))], "pre_legs", proc=r"$q\bar q\to Z+4g$")
 
 
 def pre_loops():
     f, s = "loops, fine-tuned", "loops, from scratch (control)"
-    pre_dots([("zero-shot", pre_read("loops, zero-shot", "H5 zero-shot")),
-              (r"fine-tuned, $D_{\rm train}=10^3$", pre_read(f, "H5 D_ft 1000 ")),
-              (r"fine-tuned, $D_{\rm train}=10^4$", pre_read(f, "H5 D_ft 10000")),
-              (r"from scratch, $D_{\rm train}=10^3$", pre_read(s, "H5 D_ft 1000 ")),
-              (r"from scratch, $D_{\rm train}=10^4$", pre_read(s, "H5 D_ft 10000"))], "pre_loops")
+    pre_dots([("not trained on one loop", pre_read("loops, zero-shot", "H5 zero-shot")),
+              (r"fine-tuned on $10^3$ events", pre_read(f, "H5 D_ft 1000 ")),
+              (r"fine-tuned on $10^4$ events", pre_read(f, "H5 D_ft 10000")),
+              (r"from scratch on $10^3$ events", pre_read(s, "H5 D_ft 1000 ")),
+              (r"from scratch on $10^4$ events", pre_read(s, "H5 D_ft 10000"))], "pre_loops", proc="catalogue, one loop")
 
 
 def pre_pretraining():
     e = load("preproc_settle", "data", "effect_figs.json")["pretraining"]
-    lab = {"catalogue parents": "catalogue pretraining"}
-    pre_dots([(lab.get(k, k.replace(r", $n\leq3$ parent", r" in the $n\leq3$ pretraining")), v) for k, v in e.items()],
+    lab = {"catalogue parents": "catalogue, training processes"}
+    pre_dots([(lab.get(k, k.replace("$Z", "$Z+").replace(r", $n\leq3$ parent", r", trained on $Z+1,2,3\,g$")), v)
+              for k, v in e.items()],
              "pre_pretraining")
+
+
+
+# ---- target shapes (analysis/preproc_settle/target_hists.py plot-merge, learned_power_plot.py), one panel each -------
+PS = os.path.join(A, "preproc_settle")
+SHIFTED = "target minus its median"
+
+
+def merge_talk(k):
+    """Median per y_min bin of each target minus its median, and of ln(sum_t D_t/R) (target_hists.merge_parts)."""
+    sys.path.insert(0, PS)
+    import target_hists as th
+    m = th.merge_parts(np.load(th.NPZ), k)
+    arms = [("plain", "no preprocessing", ps.C.blue), ("suprio", r"$R$ as in eq. 3", ps.C.green),
+            ("dipole", "Maitre", ps.C.sky), ("merged", r"$|\mathcal{M}|^2/R$ minus" "\nfitted dipole sum", ps.C.vermillion),
+            ("u", r"$\ln$(dipole sum$/R$)", ps.C.purple)]
+    fig, ax = ps.figure()
+    ly = np.log10(m["ymin"])
+    for n, lab, col in arms:
+        x = m[n] - np.nanmedian(m[n]); f = np.isfinite(x)
+        th._band(ax, ly[f], x[f], 12, color=col, lw=2 if n == "u" else 1.2, label=lab)
+    ax.set_xlabel(r"$\log_{10}$ of the smallest $2p_i\cdot p_j/\hat s$")
+    ax.set_ylabel("median of the " + SHIFTED)
+    ps.process_label(ax, th.DS[k][2])
+    ps.layout(fig); ps.legend_free(ax); ps.make_room(ax)
+    save(fig, f"merge_{k}")
+
+
+def learned_power_talk(cat="several lines"):
+    """Target distributions of the process at the category's median fitted/fixed width ratio (learned_power_plot)."""
+    sys.path.insert(0, PS)
+    import learned_power_plot as lp
+    mj = load("preproc_settle", "data", "learned_power.json")
+    z = np.load(os.path.join(PS, "data", "learned_power.npz"))
+    rows_ = [(s_, n, r) for s_, d in mj["rows"].items() for n, r in d.items()]
+    dip = any("dipole" in r["hw"] for s_, n, r in rows_ if r["cat"] == cat)
+    rr = sorted([(r["hw"]["learned"] / r["hw"]["suprio"], s_, n, r) for s_, n, r in rows_
+                 if r["cat"] == cat and ("dipole" in r["hw"] or not dip)], key=lambda t: t[0])
+    _, s_, n, r = rr[len(rr) // 2]   # the same process as learned_power_plot's figure
+    arms = [("plain", "no preprocessing", ps.C.blue, "-"), ("emis", "eikonal and couplings removed", ps.C.orange, "-"),
+            ("dipole", "Maitre", ps.C.sky, "-"),
+            ("suprio", r"$R$ as in eq. 3", ps.C.green, "-"),
+            ("learned", r"$R$ as in eq. 3, power fitted", ps.C.vermillion, "-")]
+    v = {k: z[f"{s_}|{n}|{k}"].astype(float) for k, *_ in arms if f"{s_}|{n}|{k}" in z.files}
+    v = {k: x - np.median(x) for k, x in v.items()}
+    e = np.linspace(min(x.min() for x in v.values()), max(x.max() for x in v.values()), 61)
+    fig, ax = ps.figure()
+    for k, lab, col, ls in arms:
+        if k in v:
+            ax.stairs(np.histogram(v[k], e)[0], e, color=col, ls=ls, label=lab)
+    ax.set_yscale("log"); ax.set_xlabel(SHIFTED); ax.set_ylabel("events")
+    lo, hi = ax.get_ylim(); ax.set_ylim(0.5, hi * 10 ** 6)   # decades above the histograms for the legend
+    ps.layout(fig); ps.legend(ax, "upper left", title=lp.label(r["pdgs"]))   # the process heads the legend: no room beside it
+    save(fig, "learned_power")
 
 
 if __name__ == "__main__":
@@ -298,3 +356,4 @@ if __name__ == "__main__":
     qn_audit(); pid_qn()
     suprio_families("interp"); suprio_families("extrap")
     pre_kit("finetuned"); pre_kit("scratch"); pre_legs_zeroshot(); pre_legs(); pre_loops(); pre_pretraining()
+    merge_talk("ee_uug"); merge_talk("v4_gg_ggg"); learned_power_talk()

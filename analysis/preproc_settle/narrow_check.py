@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 ARM = {"plain": "A0", "emis": "A1", "suprio": "A2", "dipole": "A3", "vob": "A5c"}
 NAME = {"plain": "no preprocessing", "emis": "eikonal and couplings removed", "suprio": "$R$ as in eq. 3",
-        "dipole": "Maitre", "vob": "$V/B$"}
+        "dipole": "Maitre", "vob": "one loop over Born, $V/B$"}
 DSN = {"ee_uug": r"$e^+e^-\to u\bar ug$", "ee_uugg": r"$e^+e^-\to u\bar ugg$", "zg": r"$q\bar q\to Zg$",
        "zgg": r"$q\bar q\to Zgg$", "zggg": r"$q\bar q\to Zggg$", "zgggg": r"$q\bar q\to Zgggg$",
        "ee_tt_loop": r"$e^+e^-\to t\bar t$, one loop"}
@@ -74,7 +74,7 @@ def main():
     import plot_style as ps
     MK = ["o", "s", "D", "^", "v", "P", "X"]
     pm = dict(zip(DSN, MK))   # marker = process, colour = target
-    cl = {"plain": ps.C.blue, "emis": ps.C.vermillion, "suprio": ps.C.green, "dipole": ps.C.sky, "vob": ps.C.yellow}   # the colours of target_hists.col
+    cl = {"plain": ps.C.blue, "emis": ps.C.orange, "suprio": ps.C.green, "dipole": ps.C.sky, "vob": ps.C.yellow}   # the colours of target_hists.col
     fig, axs = ps.figure(2, 4)
     axs = np.ravel(axs)
     for i, (k, p) in enumerate(pts.items()):
@@ -121,7 +121,7 @@ def all_panel():
     from matplotlib.lines import Line2D
     import plot_style as ps
     pts = json.load(open(os.path.join(HERE, "data", "narrow_check.json")))["points"]
-    cl = {"plain": ps.C.blue, "emis": ps.C.vermillion, "suprio": ps.C.green, "dipole": ps.C.sky, "vob": ps.C.yellow}
+    cl = {"plain": ps.C.blue, "emis": ps.C.orange, "suprio": ps.C.green, "dipole": ps.C.sky, "vob": ps.C.yellow}
     pm = dict(zip(DSN, ["o", "s", "D", "^", "v", "P", "X"]))
     fig, ax = ps.figure(1, 1)
     for k, p in pts.items():
