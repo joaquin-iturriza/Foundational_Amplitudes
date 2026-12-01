@@ -69317,6 +69317,7 @@ entries:
       D154, D657; the kit benchmark probe recipe.'
   step_waits:
     '4': the repo-reviewer pass of the repo backlog (blocks the generator's --canonical edit the design cites)
+    '3': step 4's design and its design-reviewer PASS
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
