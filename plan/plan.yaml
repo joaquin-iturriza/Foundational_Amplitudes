@@ -73392,9 +73392,9 @@ entries:
     - 3
   owner:
     agent: acdebbc7902abe11c
-    state: working
+    state: stopped
     since: '2026-12-01T12:33:33+00:00'
-    state_at: '2026-12-01T12:38:19.394000+00:00'
+    state_at: '2026-12-01T13:01:53+00:00'
     context: 231868
     context_at: '2026-12-01T12:55:17+00:00'
   designs:
