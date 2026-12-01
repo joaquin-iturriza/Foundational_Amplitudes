@@ -55657,6 +55657,14 @@ entries:
       call on D678''s reach. no: the job fails or the kinds leave most bytes in other: refine kinds and rerun before reporting.'
     sources: D678 (the decision whose reach is asked); D679, D680 (the sweep pruning before it); top 10 families and the kind
       list as the main session asked, no threshold involved
+    passed_at: '2026-12-01T02:24:06+00:00'
+    reviewer: 'Read-only usage scan at amplitude_dsi eaf3423, for Joaquin''s call on whether D678 reaches amplitude_DSI; it
+      deletes nothing. The preds_npy kind matches what amplitude_dsi writes (base_experiment.py:899-907: run_dir/preds/<step>_<dataset>_<split>_<type>_{pred,sigmas,pull}.npy).
+      Model, pickle, log and plot kinds are as the sweep_prune tool uses. ''Other'' is a residue checked by the outcome: if
+      most bytes land there, kinds are refined before reporting. Tests pass locally (2 passed, 0.43 s). The wait for the pass-2
+      delete (3.04 GB of models) is acceptable: the scan reports model GB, and the delete changes that. No arms, seeds or
+      thresholds. Searched cc_disk findings and D678-D682: no earlier usage scan of amplitude_DSI; the sweep_prune listings
+      measured models only.'
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
