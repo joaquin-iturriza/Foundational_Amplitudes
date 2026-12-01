@@ -68524,12 +68524,10 @@ entries:
       question), D707 a second seed of the pretraining T. Tree q q~ -> t t~ is pure-QCD per Michael''s ''QCD only'' in the
       text D702 approves.'
   owner:
-    agent: ae2f0c1025ada5ccf
-    state: closed
-    since: '2026-12-01T18:36:41+00:00'
-    state_at: '2026-12-01T21:17:27+00:00'
-    context: 296476
-    context_at: '2026-12-01T21:12:04+00:00'
+    agent: a734d2b02c3ea92e5
+    state: working
+    since: '2026-12-01T21:21:03+00:00'
+    state_at: '2026-12-01T21:21:03+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
