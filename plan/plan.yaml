@@ -73128,6 +73128,9 @@ entries:
       legs_v4pools for their chunks, the atmap reads of 3 arms, collect) and redraw legs_v4_shape_errors with them'
     6: 'smix label cause: which card value reproduces the W-plus-b _smix val pools (width_check variants: top, Z, W widths,
       the sm UFO widths, MT 173) on the 6 parents and 7 probes'
+    7: 'smix train labels: are the _smix train pools of catalog_v4''s 91 W-plus-b training classes (tree, heavy-top layer
+      included) reproduced by the current standalone (200 events each)? If not, the catalog_v4 pretrainings trained on those
+      labels: classes and share of training events to the catalog_case owner'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -73172,6 +73175,11 @@ entries:
       if:
       - 'a variant reproduces them: that is the physics that labelled them; relabel the pools at catalog_v4''s card'
       - 'none does: read the generator diff between 8bef50d7 (their creation) and dee35a3c (the _smixq that reproduce)'
+    7:
+      feeds: whether catalog_v4's pretrainings (trial 1262, the particle-ID / quantum-number pair) trained on wrong labels
+      if:
+      - 'off: name the classes and their share of training events, warn catalog_case''s owner, relabel'
+      - 'reproduced: only the val pools need the relabel'
   owner:
     agent: ab645606aae7025bc
     state: working
