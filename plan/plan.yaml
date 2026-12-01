@@ -54705,11 +54705,18 @@ entries:
     answers_after: '2026-11-26T04:05:50+00:00'
     covers:
     - cc_disk
+  - said_at: '2026-12-01T02:07:08.238000+00:00'
+    text: Aspect ratio stays in full
+    decision: D682
+    answers_after: '2026-12-01T01:59:23+00:00'
+    covers:
+    - cc_disk
   decisions:
   - D542
   - D556
   - D557
   - D605
+  - D682
   next:
     7: 'runs_from_lxplus (17.3 GiB apparent on 2026-11-26, the only copy of lxplus sweeps'' trial dirs): once lxplus EOS has
       room for it (EOS ~24 GB logical free on 2026-11-26, too tight), copy it back with site copy FA ccin2p3 lxplus, verify
@@ -54883,7 +54890,9 @@ entries:
       scans), 2026-11-14T04:31 (a pasted SciPost draft) and 2026-12-01T01:25 (''break down the amplitude dsi'', a request
       for the breakdown): none says whether the aspect_ratio runs are a sweep'
     blocks: nothing
-    blocks_steps: &id004 []
+    blocks_steps: []
+    answered_at: '2026-12-01T02:07:08.238000+00:00'
+    decision: D682
   owner:
     agent: a21a6eae158ca2a7d
     state: working
@@ -55803,17 +55812,6 @@ entries:
       if:
       - 'listing reads right (winners, groups, unmatched tags): totals to Joaquin, then stage 2 deletes files.tsv'
       - 'a winner, group or tag wrong: fix sweep_prune.py, rerun stage 1'
-  ask: 'Scope: in amplitude_DSI on lxplus, do the aspect_ratio runs (depth against width at fixed size and fixed lr) count
-    as a sweep whose losing models are deleted, or are they kept as a scan like the sample-size and iteration scans?'
-  waiting_since: '2026-12-01T01:59:23+00:00'
-  searched: 'site decisions --project FA: the two 2026-12-01 decisions ''Look for anything that is part of a sweep...'' and
-    ''just the models'' name sweeps, not whether a fixed-lr architecture scan is one; 2026-10-06T00:17 (transfer study plan),
-    2026-10-22T02:42 (log|M|^2 sample agnostic), 2026-11-13T15:39 (an upload on a losing ratio), 2026-11-13T06:45 (section
-    2 resampling), 2026-11-13T03:05 (which draft results stay untouched), 2026-11-10T02:08 (an upload on draft scans), 2026-11-14T04:31
-    (a pasted SciPost draft) and 2026-12-01T01:25 (''break down the amplitude dsi'', a request for the breakdown): none says
-    whether the aspect_ratio runs are a sweep'
-  blocks: nothing
-  blocks_steps: *id004
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
@@ -67843,7 +67841,7 @@ entries:
       request; 2026-11-28T19:09 the meeting notes (''first decide on what preprocessing we do''), which predate MK''s setup
       and D657 and name no target for it, so (a) stays open; 2026-11-30T14:17 D657 itself, which adopts MK''s setup but prices
       nothing and says nothing on preprocessing or parent seeds'
-    blocks_steps: &id005
+    blocks_steps: &id004
     - 2
     - 3
     - 4
@@ -68728,7 +68726,7 @@ entries:
     request; 2026-11-28T19:09 the meeting notes (''first decide on what preprocessing we do''), which predate MK''s setup
     and D657 and name no target for it, so (a) stays open; 2026-11-30T14:17 D657 itself, which adopts MK''s setup but prices
     nothing and says nothing on preprocessing or parent seeds'
-  blocks_steps: *id005
+  blocks_steps: *id004
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
@@ -72382,7 +72380,7 @@ entries:
       through the hand-off plan, no HP value), 2026-10-23T02:46 (archiving models, unrelated), 2026-10-27T02:14 (figure text
       and slides, unrelated), 2026-11-12T18:42 (8 trials not enough per search, no default value), 2026-11-14T04:31 (the SciPost
       LaTeX draft, no HP default)'
-    blocks_steps: &id006
+    blocks_steps: &id005
     - 3
   owner:
     agent: a15be3d92b2a125a8
@@ -72879,5 +72877,5 @@ entries:
     through the hand-off plan, no HP value), 2026-10-23T02:46 (archiving models, unrelated), 2026-10-27T02:14 (figure text
     and slides, unrelated), 2026-11-12T18:42 (8 trials not enough per search, no default value), 2026-11-14T04:31 (the SciPost
     LaTeX draft, no HP default)'
-  blocks_steps: *id006
+  blocks_steps: *id005
   checked_until: '2026-12-01T01:57:05+00:00'
