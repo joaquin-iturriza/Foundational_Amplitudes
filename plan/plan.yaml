@@ -70650,6 +70650,20 @@ entries:
       above the 4% spread; this job ran on a V100-PCIE), so per the design the rates are scaled by 134.5/146.3 = 0.919 for
       the frontier, stated. The job ended COMPLETED but was classed broke (E11543) for want of an end marker: job_step_profile.sh
       now prints RUN_SUMMARY (bfeabcd50).'
+  - at: '2026-12-01T20:07:01+00:00'
+    text: '2026-12-01 frontier without the encoder (batch_frontier.py @497f858da, figs/batch_frontier.png; rates FA-ccin2p3-583ef2e9
+      scaled by 134.5/146.3): at fixed V100 GPU-h the order is now 4096 ~ 2048 > 8192 > 16384 > 32768 (at 25 h: -4.642, -4.638,
+      -4.595, -4.497, -4.364; at 50 h -4.829, -4.824, -4.781, -4.683, -4.550): with the encoder''s fixed ~0.48 s gone the
+      step is ~proportional to B, so the scan''s B_crit ~2500-6690 sets the optimum. Proposal (D710, equal steps at equal
+      batch): B = 4096, 330078 steps for both catalogues = 10 of Daniel''s epochs (135.2M train events) = 12.3 of ours (109.96M).
+      Price: ours 330078 x 0.1345 s = 12.3 h per run; Daniel''s 0.128 s at 4096 = his trial_0058 no-encoder anchor 0.412 s
+      at 16384 (results.tex cat_nodiag, a different config: an anchor) scaled by our 4096/16384 ratio 0.312, 11.8 h per run.
+      Step 6 total ~246 GPU-h (production 4 cells x 3 seeds 145, lr search 4 trials x 4 cells at a quarter horizon 48, zero-shot
+      reads ~14, fine-tunes ~38, smoke ~1), runs under the 20 h limit with no resume chain; 16384 for the same 10 of Daniel''s
+      epochs (82520 steps) would be ~198 GPU-h but ends ~0.2 higher in loss (-4.25 vs -4.45 at 12.3 epochs). Daniel''s own
+      no-encoder profile FA-ccin2p3-fcb20d40 failed in all six runs at load: step 4''s cell looks for dc_*_train_lhe_amplitudes.npy
+      in amp_data_cache, which the prebuild (CACHED under recipes/catalog_daniel_train.yaml) did not write; trial_0058''s
+      cat_nodiag now fails at memmap (''no cache deep enough''): a load-path gap step 6 must close before his cells run.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
