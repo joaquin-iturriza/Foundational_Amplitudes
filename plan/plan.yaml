@@ -68306,12 +68306,10 @@ entries:
     - 3
     - 4
   owner:
-    agent: a61167a5b789688ac
-    state: closed
-    since: '2026-12-01T12:29:46+00:00'
-    state_at: '2026-12-01T14:29:26.526000+00:00'
-    context: 285036
-    context_at: '2026-12-01T13:09:29+00:00'
+    agent: a3a7bb7626306eaf7
+    state: working
+    since: '2026-12-01T15:37:35+00:00'
+    state_at: '2026-12-01T15:37:35+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
