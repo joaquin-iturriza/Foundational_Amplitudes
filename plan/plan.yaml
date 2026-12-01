@@ -68358,7 +68358,7 @@ entries:
       text D702 approves.'
   owner:
     agent: a4bd1245ffd6fad1a
-    state: working
+    state: closed
     since: '2026-12-01T17:31:44+00:00'
     state_at: '2026-12-01T18:17:41.837000+00:00'
     context: 280791
@@ -70115,35 +70115,46 @@ entries:
       present (NOALPHAS only on tree u u~ -> Z Z, alpha_s power 0). Draft section: a writer agent (aba00325eab3e425f) writes
       \section{...}\label{sec:looptransfer} in ~/drafts/fm_amplitudes_2026-11/paper.tex with one fresh reviewer.'
   handoff:
-    state: 'CPU side done: all pools of MK''s story-line setup (backups/mk_loop_targets/mk_storyline_2026-12-01.txt, the specification;
-      carry it verbatim in every design) built, certified, Born sidecars, on CC and lxplus (check_site_data clean on both,
-      uubar_ZZ train_smix copied to lxplus 2026-12-01); diagram sidecars of the 5 new processes on both; recipes recipes/ltu_mk_T/TL1/TL2/TL3.yaml
-      at 6117449fe follow his compositions. Finite-part checks done (finding 2026-12-01: e+e- -> u u~ exact; g g -> t t~ threshold
-      coefficient 0.98-0.99 of (11/42) pi^2 with an unexplained slow ln-beta drift, not the top width). Joaquin''s answers
-      2026-12-01: go at ~122 GPU-h; four networks; target R as in eq. 3 (canonical setup row, preproc_settle A2 keys) for
-      every run except scratch on V/B x Born; second seed of T still open (only it waits). NEXT (not started): the GPU design
-      and batch: record plan design with MK''s text quoted, R target keys, sign head on u u~ -> d d~ (39% V<0) and g g ->
-      t t~ (0.9%), batch per Joaquin 2026-12-01T16:48 (pretraining batch on the steps-batch Pareto from what we know, fine-tunes
-      at batches that worked in the ladder fine-tunes, searched only where unknown), 64000 steps for all four pretrainings,
-      D = 10^2..10^4, 8-trial searches, three seeds, disk per site (earlier FIX: lxplus EOS ~10 GB free, CC ~40 GB; prune
-      non-best models as each search ends; Jean Zay to SCRATCH); then design-reviewer; smoke (D395) through every stage incl.
-      the V/B x Born arm and R; then pretrainings + scratch arms at site pick''s width with plan target recorded; fine-tunes
-      after their parents. Generator: sweep/gen_transfer_pilot.py (LTU_PROBES; --pre64, --batch-search, --set) needs the R
-      keys and the V/B x Born arm checked. Draft section: writer agent aba00325eab3e425f (new \section, label sec:looptransfer,
-      ~/drafts/fm_amplitudes_2026-11/paper.tex, one fresh reviewer until PASS); its report comes to this entry''s owner.'
-    decisions: 'Joaquin''s: D628, D657, D633, D649, D613/D636, D395, D145 (WT 1.4915), 2026-12-01 go ~122 GPU-h, four networks,
-      new draft section, R as in eq. 3. Mine: pure-QCD born for the QCD-only versions (MK ''QCD only''); q q~ -> t t~ = u
-      u~ -> t t~ pure-QCD born 345-1000 (QCD flavour-blind, so d d~ identical), added to T beside the ladder''s own mixed-born
-      rung (MK ''ladder steps 1-8 plus tree q q~ -> t t~''); top pools from beta 1e-5 (kit''s certified edge); extension A
-      dropped (absent from MK''s text); CC CPU jobs at --tmp 0 by default, scripts that write node-local TMPDIR carry their
-      own --tmp (91a740551, ff84f618e).'
-    ruled_out: WT 0 for the new top pools (one width, D145); the top width as the cause of the threshold drift (identical
-      at zero width, vb_threshold_width.py); git stash in the shared checkout.
-    running: writer agent aba00325eab3e425f (draft section); no jobs
-    files: recipes/ltu_mk_T.yaml, recipes/ltu_mk_TL1.yaml, recipes/ltu_mk_TL2.yaml, recipes/ltu_mk_TL3.yaml, recipes/ltu_mk_qcd_pools.yaml,
-      scripts/job_ltu_qcd_pools.sh, analysis/loop_transfer_uudd/vb_qcdborn.py, vb_threshold.py, vb_threshold_width.py (+ data/*.json),
-      sweep/gen_transfer_pilot.py, backups/mk_loop_targets/mk_storyline_2026-12-01.txt
-    written: '2026-12-01T17:28:24+00:00'
+    state: 'GPU design of MK''s story line (backups/mk_loop_targets/mk_storyline_2026-12-01.txt) PASSED 2026-12-01 18:16 (third
+      attempt; dead end recorded for the second). Generator: sweep/gen_transfer_pilot.py --canonical (aa31478ab, repo-reviewed):
+      Muon, HETEROSC + sign head, R as in eq. 3, template space, lr from lr_law, use_diagrams false; --vob = V/B with R off
+      (MK''s network 2); --ltu-pre = 4 pretrainings, n_trials 1. Configs committed: sweep/sweep_config_ltu_pre_{T,TL1,TL2,TL3}.yaml,
+      sweep_config_ltumk_{scr,scrvb}_{uubar_ddbar_qcdborn_nlo,uubar_ZZ_nlo,gg_ttbar_nlo}_d{4..8}.yaml. Smoke (D395), all on
+      CC at code bc21d7bd76: S1 FA-ccin2p3-1487d4b6 (trial_job.sh, ltu_pre_TL3, --hp-idx 99 --t-steps 50, lr 1.33e-3, muon_wd
+      0.0217, eta_min 3e-9; run dir runs/ltu_pre_TL3/trial_0099, delete after as debris) still out; S2 FA-ccin2p3-6788aea7
+      (job_config_smoke, ltumk_scr_uubar_ddbar_qcdborn_nlo_d4) and FA-ccin2p3-ff856d16 (ltumk_scrvb same cell) ended cleanly
+      per E11518 (left open for the next owner; logs not yet read). NEXT: (1) read the S2 logs: sigma stage, plots, offshell
+      masks N=P; job_eval_delta.sh on both runs/zz_smoke/<RUN> dirs, check preds_test raw truth = pool V (rel 1e-6) for R
+      and V/B; (2) when S1 ends: steady-state s/step over its last 25 steps at batch 16384; generate the fine-tune smoke config
+      (gen_transfer_pilot.py --canonical --bw-off --batch-search --family ltumk_ftTL --probes gg_ttbar_nlo --ks 4 --ft <S1
+      best ckpt on CC> --parent-offshell auto; delete the smoke config after) and run job_config_smoke.sh 50 steps + eval_delta;
+      (3) price: total = 5 x (64000 x rate + sigma) + 94 GPU-h of cells (0.73 GPU-h per 5-D row-run, re-check against the
+      S2 run time under Muon); <= ~141 GPU-h (D702 ~122 + D707 ~19): pretrainings go (T at seed 42 hp-idx 0 and seed 43 hp-idx
+      1 via --hp seed=43, TL1-TL3 hp-idx 0; same hp as S1; wall target 1.15 x 64000 x rate, limit 1.5x, plan target first);
+      > ~141: pretrainings + fine-tunes wait on Joaquin (plan ask with measured rate and both totals 136/188); (4) scratch
+      arms go either way: drive.py --config each of the 30 ltumk_scr/scrvb configs --item loop_transfer_uudd --sites ccin2p3,
+      waves 3,3,2, site pick width, plan target ~3 h, --est-gpu-hours from the design; site item set --est-gpu-hours ~141
+      from D702/D707 first; (5) after each search: best rerun at seeds 43, 44 (job_rerun_trial.sh <trial> - s<n> seed=<n>);
+      fine-tunes (ltumk_ftT from T-42, ltumk_ftTL from TL1/TL2/TL3 per target) after parents; ftT best HPs rerun from T-43
+      at seeds 42-44; (6) write analysis/loop_transfer_uudd/transfer_read.py while the runs train. CC disk 45 GB free, under
+      the 60 GB alarm floor; peak ~29 GB unpruned: prune each search''s non-best models as it ends (scripts/prune_site.sh).
+      Draft section done: ~/drafts/fm_amplitudes_2026-11/paper.tex sec:looptransfer (4956e27, bcd36e1, 654f5cd), reviewer
+      PASS.'
+    decisions: 'Joaquin''s: D628, D657, D702 (go ~122 GPU-h), D703 (four networks), D704 (new section), D706 (R), D707 (second
+      T seed), D698-D700 (batch), D633, D649, D613/D636, D395, D685/D687 (canonical), diagram encoder off (2026-12-01). Mine:
+      pretraining batch 16384 (on the steps-wall frontier from par:cbs_scan, level with 8192 within an estimate); pretraining
+      HPs fixed at the lr law centre 1.33e-3, muon_wd 0.0217 (template search best), eta_min 3e-9 (window middle), one run
+      each; fine-tune and scratch batch searched in every cell (no run exists in this Muon + R + one-loop regime, D700 exploration
+      branch); scratch lr window by hand from the law at min/max batch (lr_law refuses a searched batch with its B_eff term);
+      all on CC (lxplus quota unread, Jean Zay down and unstaged); family prefix ltumk_; cost bar exactly the approved ~141.'
+    ruled_out: R on the V/B arm (MK's network 2 is V/B; no words of Joaquin's give an exception, the source is MK's text);
+      a 15% cost slack above the approval; R stacked on the propagator factor (--canonical needs --bw-off); git stash in the
+      shared checkout (--allow-dirty used, others' files only).
+    running: FA-ccin2p3-1487d4b6 (smoke S1, pretraining TL3 50 steps); E11518 open (S2 runs 6788aea7, ff856d16 ended clean)
+    files: sweep/gen_transfer_pilot.py, tests/test_gen_transfer_pilot_set.py, sweep/sweep_config_ltu_pre_*.yaml, sweep/sweep_config_ltumk_*.yaml,
+      recipes/ltu_mk_T/TL1/TL2/TL3.yaml, analysis/loop_transfer_uudd/vb_threshold_width.py (guard e38187ba4), backups/mk_loop_targets/mk_storyline_2026-12-01.txt,
+      design drafts /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/design/*.txt
+    written: '2026-12-01T18:35:14+00:00'
   step_why:
     3:
       feeds: 'D657/D628 and MK''s story line: whether loop information transfers (T+L against T) and whether pretraining beats
