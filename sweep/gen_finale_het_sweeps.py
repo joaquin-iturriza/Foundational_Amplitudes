@@ -48,6 +48,7 @@ HP58_MODEL = {"model.use_diagrams": "true", "model.diagram_encoder_impl": "llm4l
 def het_cfg(src, name, lr=None, extra=None):
     c = yaml.safe_load(open(os.path.join(HERE, f"sweep_config_{src}.yaml")))
     c["sweep_name"] = name
+    c["fixed_params"].setdefault("model", "lloca")  # slim is the default model; keep these LLoCa
     c["fixed_params"].update(HET)
     c["fixed_params"].update(extra or {})
     n = int(c["n_trials"])
@@ -81,6 +82,7 @@ def main():
             s = f"tp3_finfte_{p}_d{k}"
             c = yaml.safe_load(open(os.path.join(HERE, f"sweep_config_{s}.yaml")))
             c["sweep_name"] = s + "_het"
+            c["fixed_params"].setdefault("model", "lloca")
             c["fixed_params"].update(HET)
             n = int(c["n_trials"])
             c.setdefault("dyhpo", {}).update({"waves": [3, 3, 2] if n == 8 else [3, n - 3]})

@@ -57,6 +57,8 @@ def build_command(cfg, hp_params, dataset, t_steps, result_path, run_dir):
     cmd.append("local=none")
 
     fixed = cfg.get("fixed_params", {})
+    if "model" not in fixed:  # slim is the default model; scaling trials are LLoCa
+        cmd.append("model=lloca")
     skip_keys = {"training.iterations", "data.dataset", "data.data_path"}
     for key, val in fixed.items():
         if key not in skip_keys:

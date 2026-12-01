@@ -73,6 +73,8 @@ def build_run_cmd(project_dir, fixed_params, shared_hps, num_heads, lr,
                   t_steps, run_dir, result_path):
     run_script = os.path.join(project_dir, "run.py")
     cmd = [sys.executable, run_script, "local=none"]
+    if "model" not in fixed_params:  # slim is the default model; this study is LLoCa
+        cmd.append("model=lloca")
 
     # fixed params from the reference cell, but force num_heads per width and
     # never pass training.iterations / training.lr (set explicitly below).

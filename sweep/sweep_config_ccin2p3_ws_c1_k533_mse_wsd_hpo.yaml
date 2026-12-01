@@ -35,6 +35,7 @@ fidelity_schedule:
   t_steps:
   - 533
 fixed_params:
+  model: lloca
   plot: 'true'
   training.batchsize: 16384
   evaluation.batchsize: 16384
