@@ -12,8 +12,10 @@ For every HP but lr the loss is first divided by the search's own quadratic fit 
 squares over its trials), so the lr each trial drew does not count as the HP's move; lr and the lr scale read the raw loss.
 The trials' own median |ln(|M|^2_pred/|M|^2_true)| is not recorded per trial, so both read val_loss_no_reg.
   mattered  the spread exceeds the 95th percentile of the same spread over N_NULL shuffles of the losses among the
-          search's trials (the spread an HP without effect shows at that trial count and scatter); the answer per HP
-          and setting is the share of searches where it mattered (yes above 0.5); the seed spread is a drawn reference.
+          search's trials (the spread an HP without effect shows at that trial count and scatter); per HP and setting
+          the count of searches where it mattered is tested against the 0.05 an HP without effect gives (one-sided
+          binomial, p < 0.05 after Holm over every HP and setting tested: the HP moves the loss in that setting); lr is the check that the test sees a real
+          effect; the share of searches is how often; the seed spread is a drawn reference.
   failures  trials that crashed or blew up (DyHPO's imputed penalty, no loss) at full budget, binned like the trials:
           the failure share per tercile (an HP that makes runs blow up mattered; they are counted, never dropped).
 Prior (docs/results.tex, catalog_v2 census, analysis/catalog_v2/solo_b1k_inspect.py): within-sweep variance of the loss
@@ -27,6 +29,7 @@ import json, math, os, sys
 from collections import defaultdict
 
 import numpy as np
+from scipy.stats import binomtest
 
 import lr_figs as L
 
@@ -180,15 +183,25 @@ def main():
                                        "spread_q25_q75": [float(q) for q in np.percentile(s, [25, 75])],
                                        "share_below_seed": float(np.mean(np.array(s) <= L.SEED)),
                                        "share_mattered": float(np.mean([r["mattered"] for r in rs])),
+                                       # an HP without effect beats its 95% shuffle null in 0.05 of searches: one-sided
+                                       # binomial test of the count against that rate
+                                       "p_binomial": float(binomtest(sum(r["mattered"] for r in rs), len(rs), 0.05,
+                                                                     alternative="greater").pvalue),
                                        "fail_gap_median": float(np.median([max(r["fail_share_by_group"]) -
                                                                            min(r["fail_share_by_group"]) for r in rs])),
                                        "n_with_failures": sum(r["n_failed"] > 0 for r in rs),
                                        "band_median": float(np.median(b)) if b else None}
+    # Holm over the HP x setting tests: one family, the question "which HPs move the loss"
+    ks = sorted(summ, key=lambda k: summ[k]["p_binomial"])
+    passing = True
+    for i, k in enumerate(ks):
+        passing = passing and summ[k]["p_binomial"] < 0.05 / (len(ks) - i)
+        summ[k]["moves_loss_holm"] = passing
     json.dump({"seed_factor": L.SEED, "min_trials": MIN_TRIALS, "summary": summ, "searches": rows},
               open(os.path.join(HERE, "data", "sensitivity.json"), "w"), indent=1)
     for k, v in summ.items():
         print(f"{k:40s} n={v['n_searches']:4d} spread {v['spread_median']:.3f} mattered {v['share_mattered']:.2f} "
-              f"below seed {v['share_below_seed']:.2f} fail gap {v['fail_gap_median']:.2f} ({v['n_with_failures']}) band {v['band_median']}")
+              f"p {v['p_binomial']:.1e} below seed {v['share_below_seed']:.2f} fail gap {v['fail_gap_median']:.2f} ({v['n_with_failures']}) band {v['band_median']}")
     draw(rows)
 
 
