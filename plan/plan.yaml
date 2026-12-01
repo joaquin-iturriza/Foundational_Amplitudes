@@ -58925,6 +58925,7 @@ entries:
     - FA-ccin2p3-7dddf5a9
     - FA-ccin2p3-96dd8293
     - FA-ccin2p3-b46a202b
+    - FA-ccin2p3-b500bbdc
     - FA-ccin2p3-b62539f5
     - FA-ccin2p3-b76ed2a0
     - FA-ccin2p3-c472cb16
@@ -58932,7 +58933,7 @@ entries:
     - FA-ccin2p3-d19efe98
     - FA-ccin2p3-f48e7f41
     - FA-ccin2p3-fc0b09cd
-    commit: a1aecd126
+    commit: bfea9242c
     paths:
     - analysis/preproc_settle/colourless_read.py
     - analysis/preproc_settle/cost_model.py
@@ -58945,8 +58946,10 @@ entries:
     - analysis/preproc_settle/data/kit_parents_zoom_cc.json
     - analysis/preproc_settle/data/kit_parents_zoom_lxplus.json
     - analysis/preproc_settle/data/learned_power.json
+    - analysis/preproc_settle/data/read_step13_settled.json
     - analysis/preproc_settle/data/score_zs_check.json
     - analysis/preproc_settle/data/score_zs_pre6.json
+    - analysis/preproc_settle/data/target_stats_summary.json
     - analysis/preproc_settle/data/zng_joint_benchmark.json
     - analysis/preproc_settle/data_savings.py
     - analysis/preproc_settle/factor_variance.py
