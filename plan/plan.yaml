@@ -58886,8 +58886,6 @@ entries:
       fail (separation 2.4-1152) with end gaps 0.0-0.5: fix the separation to skip the first interval (or the first interval
       of a fine-tune), test on these 20 and the Z+ng fine-tunes, re-read every flag; any axis verdict that changes goes to
       Joaquin as a question with its figure (the old reads stand until then)'
-    16: Arm 'Maitre on the limits, remainder learned on the R-divided target' (model.input_asym_factor with the regular part
-      on R as in eq. 3), only on Joaquin's go
     17: 'D669-style statistics check (Joaquin 2026-11-30, ''do the mean and the standard deviation ... become more predictable''):
       per target (no preprocessing, eikonal and couplings removed, mass dimension removed, R as in eq. 3, Maitre) on catalog_v4
       pools, the per-process mean and std: their spread across processes, and their prediction by a small network from process
@@ -59234,11 +59232,6 @@ entries:
       if:
       - 'flags flip to pass: verdicts re-read, changes to Joaquin as a question'
       - 'they still fail after the fix: the fine-tunes are listed apart as now'
-    16:
-      feeds: 'which target we adopt (D624): whether Maitre plus R beats R alone in the limits and the bulk'
-      if:
-      - 'it beats R alone on the KIT limits and bulk under the win rule: it becomes the candidate'
-      - 'level or worse: dropped, R alone stays'
     17:
       feeds: which target we adopt (D624) and whether per-process or global standardization becomes workable after R
       if:
