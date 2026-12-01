@@ -56008,8 +56008,7 @@ entries:
     '7': lxplus EOS free >= 35 GiB (10 GB free on 2026-12-01; a cache cleanup is running)
     '9': FA-ccin2p3-b82ada54 FA-lxplus-89d0d21f
     '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
-    '11': 'the design reviewer (a662b79304c113e03) on the cc_disk design of 2026-12-01 05:0x: then the runs_usage rerun and
-      sweep_prune pass 3 (.pt.gz) go out'
+    '11': amplitude_dsi-lxplus-1cbff1cc amplitude_dsi-lxplus-2af57cc0
   targets:
   - batch: disk_inventory
     wall_h: 1.0
