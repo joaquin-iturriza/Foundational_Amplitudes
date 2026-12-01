@@ -59800,6 +59800,12 @@ entries:
     blocks_steps:
     - 2
     - 6
+    answered_at: '2026-12-01T20:35:00+00:00'
+    decision: D706
+    withdrawn_at: '2026-12-01T20:35:00+00:00'
+    withdrawn_why: D706 ('R is decided to be the thing that we use, there is no question about it', 2026-12-01) settles the
+      target choice these runs fed (the KIT 1e6 rung relaunch and the A7 mixed-target arm); neither runs now; the slim part
+      of the 10:53 copy is D672's
   - ask: 'Your hold: ''No don''t do that.'' (2026-11-30). Joaquin, did it stop the 1e6 KIT rung relaunch (14 runs, ~11 GPU-h),
       the A7 mixed-target arm (29 runs, ~14 GPU-h), or both? Nothing submitted for either. Still open from 10:04, GPU budget:
       70 GPU-h above 30 with no decision covering it: run the 8-trial L-GATr-slim search on Z+ng (8 x ~8.8 h), or report slim
