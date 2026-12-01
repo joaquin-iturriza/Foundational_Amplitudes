@@ -72476,6 +72476,72 @@ entries:
       same plain pool, not the training mixture. (2, note, not failing alone) The separations quoted are plain log|M|^2. If
       the catalog_v4 arms'' target carries a factor F (s_hat power, orders), say that t_P@map comes from the atmap read in
       that target space at the mapped event, as step 3 required, and that the per-probe gate decides.'
+  - at: '2026-12-01T04:42:48+00:00'
+    question: 'Step 5, copy for legs on catalog_v4 (D632: ''is it just mimicking a close example?''): when a catalog_v4 pretraining
+      predicts a held-out process that is a trained process plus one g, a, Z or H, does its per-event prediction copy that
+      trained parent (its target at the Catani-Seymour-mapped event), and does the input embedding (particle-ID vs quantum
+      numbers) change that? Probes: every process of recipes/catalog_v4_heldout_H2.yaml and _H2p5.yaml whose parent (''why''
+      = ''<parent>+<x>'') is in the training list (catalog_v4_default25_train, 1153): H2 +g 41, +a 32, +Z 16, +H 13; H2p5
+      +g 28, +a 2; 132 probes. Arms v4_trial1262 (best run), v4_pid, v4_qn. CPU reads of existing models, no training.'
+    prior: 'Step 3 (sec:extrap-copy, 5e2f187d0): Daniel''s 40 2->4 probes, the prediction sits about halfway between own truth
+      and the parent''s target at the mapped event, copy slope b 0.47-0.60, C_med 0.94-1.16; catalog_v4 only the representation
+      read (parent''s last-layer median rank 280 / 19 / 9 best run / particle-ID / quantum-number one leg more, 3.5 / 1 /
+      1 for 2->5), no per-event copy test on catalog_v4. Step 1: catalog_v4 u u~ -> W+ W- no copy (C 1e-4 to 6e-3). catalog_v3
+      (results.tex ~l.5662-5718): the data alone, variance of log|M|^2 after the exact mapped parent 3.57 / 4.29 / 1.18 /
+      1.48 (g / a / Z / H, light beams); the network''s zero-shot shape on the held-out H2 families 0.47 / 1.15 / 0.81 / 0.73
+      against 0.55 / 1.23 / 0.90 / 1.34 for exact parent plus learned correction; on the 40 2->5 probes the network''s own
+      2->4 parent at the mapped events 1.01 against 1.02 zero-shot; the parent''s error at the mapped events 0.51, equal to
+      its own validation error 0.50. Those settle how large the errors are (the network''s zero-shot shape is below the probe-parent
+      separation, and its parent is as good at the mapped events as in distribution) but not whether the prediction follows
+      the parent: none regresses the probe''s error on the parent''s target at the same event. This design adds that (C_med,
+      b) on catalog_v4, the catalog the current pretrainings use, with the particle-ID vs quantum-number pair. Searched results.tex:
+      factorised, parent, mapped, copy, mimic, nearest, H2, H2p5, extra leg, Catani; plan show extrap_explain; site decisions
+      (D178, D632, D641, D623, D649).'
+    measure: 'Step 3''s measure (legs_test.py probe_read) unchanged, per arm and probe, in the arm''s target space log|M|^2
+      + logF as each read reports it (t, q, logF from zero_shot_parent; t_P@map is read from the atmap read''s own t in that
+      space, as step 3). Sampling: all three reads (probe own, parent own for the gate, parent at the mapped events) on each
+      process''s plain catalog_v4 val pool, the catalog''s own sampling (D178 ''how most users sample''), via copy_collect.at_entry
+      (no default-generator share composed at load), because build_legs maps exactly that pool row for row, so probe row i
+      and mapped parent row i are one event (checked by pool_row overlap); 2000 events of it per read. t_P@map = P''s stored-convention
+      label at the probe''s events mapped onto P''s phase space (tools/factorised_2to4.py''s map: softest final of the extra
+      flavour removed, CS initial-initial map on massless beams, which carries a massive Z or H; beam-recoil map on b beams;
+      finals in P''s order by to_parent_order), labelled by neighbour_pools.label at the probe''s alpha_s; q_P@map the network''s
+      read of P there; e_own = q - t, e_par = q - t_P@map, e_net = q - q_P@map. C_med = median|e_own - med| / median|e_par
+      - med| with its 2000-event bootstrap 95% interval; beside it C_med_net, C and the copy slope b of e_own on (t_P@map
+      - t). Per arm and set (H2 +g/+a/+Z/+H, H2p5 +g/+a): verdict counts, median C_med, median b. Figures: per probe median
+      shape error against own truth and against the parent''s target at the mapped event, per arm and set; png+pdf. Code:
+      neighbour_pools.py legs_v4, copy_collect.py legs_v4_probes / legs_recipes chunks, job_extrap_copy.sh legs_v4pools /
+      legs_v4e / legs_v4smoke, legs_test.py catalog_v4 sets.'
+    check: 'Existing data (catalog_v3, same construction, results.tex ~l.5681-5718): the probe-parent separation 3.57 / 4.29
+      / 1.18 / 1.48 (g / a / Z / H) is above the network''s own zero-shot shape on those families, 0.47 / 1.15 / 0.81 / 0.73,
+      by 7.6x / 3.7x / 1.5x / 2.0x, so a copy and a no-copy prediction are told apart in every set, least for Z; the per-probe
+      gate decides and a not-separable count is reported as such. Step 3 showed C_med and b move between probes and sets (13/3/4
+      +g vs 6/5/9 +a with diagrams). Smoke first (D395, one CPU job legs_v4smoke under v4_trial1262): three probes covering
+      the three paths (+g light beams v4_ddx_bbxgg, +Z v4_dg_uwmzz, b beams v4_bbx_aagg), 200 events each: mapped pools built
+      (labeller self-check on P''s own 200 events < 1e-6, map finite, labels finite and positive), probe, parent own and parent
+      at map read, collect_legs, legs_test.py on it (overlap 200 of 200); SMOKE_TIME per stage, du, df. A probe whose map
+      leaves an event unplaced or whose labels are non-finite or non-positive is refused and named, never cut.'
+    fixed: 'Existing models as stored (sigma stage, best checkpoint) and their train_emb from step 1; reads as step 3 (--reshift-mass-scheme,
+      target_stats own with n_train 0: val stand-in statistics), sampling as in measure; 2000 val events per probe, parent
+      and mapped parent (pools hold 10000, every row mapped); code at the submit commit. Layout: the 132 probes in K chunks;
+      per chunk one legs_v4pools job (labels are arm-independent), per arm and chunk one ''own'' job (probes and their parents)
+      at once and one ''atmap'' job afterok that chunk''s pools job; collect afterok all; K and the wall-time target from
+      the smoke''s SMOKE_TIME scaled to 2000 events, one wave at the width site pick offers, recorded with plan target; disk
+      per read from the smoke times ~1200 reads must fit CC SCRATCH free at submission.'
+    control: 'Per probe: the parent read on its own plain pool (the network''s in-distribution error, the gate''s level);
+      C_med = 1 (C = 1, b = 0) the no-preference references; v4_pid vs v4_qn (the input embedding the only change: same seed
+      42 and commit); step 3''s Daniel arms as the comparison in another catalog.'
+    seeds: One per arm (existing runs; D641 'First do it and then we decide if we need more seeds'); arm differences are single-seed
+      readings, said so wherever shown.
+    outcome: 'As step 3: per separable probe and arm, YES (copies the parent) when C_med''s 95% interval lies above 1, NO
+      when below, partial when it holds 1; C_med_net and the variance verdict beside it, a disagreement named. Separable when
+      the 2.5% bootstrap bound of median|(t - t_P@map) - med| exceeds the arm''s median|(q_P - t_P) - med| on the parent''s
+      own pool; else not separable. Per set the counts reported whole, no set-level threshold. The embedding changes the behaviour
+      on a probe when v4_pid''s and v4_qn''s verdicts are YES and NO or their C_med intervals do not overlap.'
+    sources: 'C_med = 1: the no-preference point of D632''s comparison (''is it just mimicking a close example?''); the 95%
+      interval and the gate''s 2.5% bound: the 2000 events'' bootstrap spread (measured noise); the gate''s level: the arm''s
+      own error on the parent''s pool (measured noise); the embedding rule: non-overlap of those measured intervals (measured
+      noise)'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
