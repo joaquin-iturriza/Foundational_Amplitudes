@@ -55,7 +55,7 @@ fixed_params:
 range_extension:
   enabled: false
 search_space:
-- {name: training.lr, type: float_log, low: 1.98e-04, high: 1.78e-03}   # HPO rule 2: [c/3, 3c], c = 5.95e-4 = the high-D row of lr*(t,D) at t = 2e5 (analysis/preproc_settle/lr_centre_zng.py)
+- {name: training.lr, type: float_log, low: 8.3e-04, high: 7.5e-03}   # [c/3, 3c], c = 2.49e-3: the D507 Z+4g Muon searches' bests carried to t = 2e5 by the high-D row's decay t^-0.525 (analysis/preproc_settle/lr_centre_zng.py; the AdamW surface alone gives 5.95e-4, below: a Muon search centres on its own searches, fa-canonical-setup)
 - {name: training.muon_weight_decay, type: float_log, low: 1.0e-03, high: 0.3}
 - {name: training.regularization_lambda, type: float_log, low: 1.0e-10, high: 1.0e-06}
 - {name: training.cosanneal_warmup_frac, type: float_uniform, low: 0.05, high: 0.2}
