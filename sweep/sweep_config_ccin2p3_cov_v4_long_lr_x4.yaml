@@ -30,7 +30,6 @@ fidelity_schedule:
   t_steps:
   - 17056
 fixed_params:
-  model: lloca
   data.train_subsample: 'null'
   data.eval_subsample: 200
   data.memmap: 'true'
