@@ -72086,7 +72086,7 @@ entries:
       - 'loads and runs at all five batches: rates into batch_frontier.py STEP_S, frontier, step count, price'
       - 'fails at load or copy short: log read, fixed, resubmitted'
   step_waits:
-    '6': 'owner a6d078836b4d19700 (extrap_explain): relabel of the 52 W-plus-b catalog_v4 default25 classes'
+    '6': extrap_explain's relabel of the 52 W-plus-b classes (owner a6d078836b4d19700) and steps 7/8
     '7': FA-ccin2p3-90a1cc78
     '8': the detached site copy dan_train_copy (its DONE event)
   handoff:
