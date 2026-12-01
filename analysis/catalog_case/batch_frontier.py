@@ -69,10 +69,15 @@ def fit(S, L):
 
 def plot():
     d = json.load(open(DATA))
+    # the two horizons' ends, and along the 68224-step best trial its running best from step 4264 on (a cosine run's
+    # loss mid-way sits above a run that ends there: those points are upper bounds, the fit errs toward long runs);
+    # the batch scan's 16384 search is left out: another base (v4_het_control_wsd, WSD) stopped at -2.30
     pts = []
-    for s in ("cbs_b16384", "cov_v4_long_hpo8_cc_17056", "cov_v4_long_hpo8_cc_68224"):
+    for s in ("cov_v4_long_hpo8_cc_17056", "cov_v4_long_hpo8_cc_68224"):
         S, L, r = best_end(d[s])
-        pts.append((S, L)); print(f"{s}: best trial hp{r['hp_idx']} min val_loss_no_reg {L:.4f} by step {S}")
+        pts.append((S, L)); print(f"{s}: best trial min val_loss_no_reg {L:.4f}, horizon {S} steps")
+    c, every = np.minimum.accumulate(r["val_curve"]), r["validate_every"]
+    pts += [((i + 1) * every, float(c[i])) for i in range(len(c) - 1) if (i + 1) * every >= 4264][::4]
     S16, L16 = map(np.array, zip(*sorted(pts)))
     Lf, p = fit(S16, L16)
     print(f"L_16384(S) = {p[0]:.3g} S^-{p[1]:.3g} + {p[2]:.4f}")
