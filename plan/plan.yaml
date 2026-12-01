@@ -70240,6 +70240,57 @@ entries:
       arm A2), D649, Joaquin 2026-12-01 ''3. let''s do 10 epochs each'' and ''4. yes, both catalogues x (quantum numbers or
       pIDs)''; Muon factor measured: cov_v4_long_hpo8 best over law 3.3 at 17056, 2.8 at 68224 (both at the window top edge),
       Daniel''s trial_1860 1.6e-3 over law 1.36e-3 at 60840 = 1.2; thresholds: the measured seed spread of each cell'
+  - at: '2026-12-01T15:40:10+00:00'
+    question: 'Step 2 on D692-D697: for the extrapolations a foundation model is for, does pretraining on catalog_v4 beat
+      pretraining on Daniel''s published catalogue (D646: recipes/catalog_daniel_train.yaml whole, massive b; every external-b
+      process out of every read), each with quantum-number (data.use_PIDs false) and pID (data.use_PIDs true) inputs (D695:
+      4 cells), each 10 epochs of its own catalogue (D694), lr centred at 3x the AdamW pretraining law with a small lr search
+      (D696), zero shot and after fine-tuning (D629, D613)?'
+    prior: 'Step 3 (FA-ccin2p3-561a1ca4, dan_on_v4.py @74fb2ab8b): Daniel''s trial_1860 vs our trial 1262 zero shot, ours
+      lower on the 10 tree axes by 2-58x, one loop level; unmatched steps, batch, HPs, target; seen-by-both calibration 6-60x
+      (pool convention). existing_cross.py @9beadd3ce on Daniel''s 139 held-out (seen by ours only 0.54 vs 0.13). Earlier
+      step-2 designs: 8-trial DyHPO per cell (FIX 2026-11-28, open target/batch), then no-HPO 3 seeds at the law (2026-12-01
+      15:31, unreviewed, superseded by D696/D697).'
+    measure: 'Per run at its sigma stage (D276): tools/zero_shot_parent.py --signed-magnitude on our b-free held-out axes
+      (H1,H2,H2p5,H3,H5,H6,H7E,H7c,PP4,EE4,HD4,HD5, as step 3) and Daniel''s b-free held-out (81 of 139: 49 interpolation,
+      32 extrapolation): median |log(|M|^2_pred/|M|^2_true)| per process, per-axis median over processes, the seen-by-both
+      split (dan_on_v4.py --seen) beside; delta plots and true-vs-predicted distributions per axis (D613); fine-tunes at D_train
+      1e2/1e3/1e4 on four held-out targets x 3 seeds per cell, same measure; fine-tune lr from sweep/lr_law.py setting fine-tune
+      at its steps and D_train, layer decay 0.9 (D687). lr search objective: val_loss_no_reg at the best checkpoint (D636).'
+    check: 'Step 3''s read: the measure moves with the pretraining set by 2-58x per axis (dan_on_v4.json), above the measured
+      seed spread 0.034-0.099 (dan_on_v4_seed_spread.json). lr transfer from the search horizon to 10 epochs by the law''s
+      t^-0.435: the catalog_v4 cosine Muon searches'' best over the law was 3.3 at 17056 steps and 2.8 at 68224 (cov_v4_long_hpo8_cc_17056/_68224),
+      so the best''s ratio to the law holds within 1.2x over a 4x change of steps, inside the search window''s 2x half-width.
+      After fine-tuning: no data yet that the measure moves with the parent at D_train 1e2-1e4; ft_edge readout.json is the
+      nearest (fine-tune vs scratch).'
+    fixed: 'Model muP LLoCa width 8; MuonAdamW; cosine, warm-up 0.10, EMA off, L2 1e-8 (D685); muon_weight_decay 0.01, cosanneal_eta_min
+      1e-8 (D697); layer decay 0.9 for fine-tunes (D687); target R as in eq. 3 (D693): the keys of analysis/preproc_settle/launch.py
+      ARM[''A2''] (data.target_physics_antenna true, target_physics_dim_ref shat, target_physics_dim_only true, target_physics_orders
+      true, target_physics_iden true) over data.target_physics_factor true, as the catalog A2 cell ran; loss HETEROSC with
+      sigma fit; batch 16384 for both (D649); alphas_input off in all cells (config default); 10 epochs (D694): catalog_v4
+      109.9M training events (recipes/catalog_v4_train.yaml) -> 67078 steps, Daniel''s 135.2M (1352 x 1e5) -> 82520 steps.
+      lr (D696): per cell a single-fidelity DyHPO on training.lr alone (D696 asks this one-HP search), 4 trials, waves [2,2],
+      seed 42, at 2.5 epochs of the cell''s catalogue (catalog_v4 16770 steps, Daniel''s 20630), window [C/2, 2C] with C =
+      3 x sweep/lr_law.py pretraining law at those steps (catalog_v4 C=7.14e-3: [3.57e-3, 1.43e-2]; Daniel''s C=6.53e-3: [3.26e-3,
+      1.31e-2]), set by hand (lr_law applies factor 1 to pretraining; D696 sets 3) and half-width 2 for ''a little bit'';
+      the best trial''s lr carried to 10 epochs by the law''s ratio (x0.547 for both: (1/4)^0.435). Every other key the config/
+      default; the same values in all 4 cells but the catalogue, use_PIDs and the searched lr. A best trial at a window edge
+      is reported and the window moved once before the seed runs.'
+    control: Within each embedding, the Daniel's-catalogue cell is the control of the catalog_v4 cell; pID vs quantum numbers
+      crossed inside each catalogue; every cell at its own searched lr.
+    seeds: 'lr search seed 42; production 3 per cell (42, 43, 44) at 10 epochs; fine-tunes paired with the parent''s seed,
+      one per (cell, target, D_train, seed): 144.'
+    outcome: 'YES: per extrapolation axis, catalog_v4''s cell median below Daniel''s by more than the larger cell''s seed
+      spread (max/min over 3 seeds), zero shot and after fine-tuning; NO: no axis clears it, or catalog_v4 worse on the seen-by-both
+      split; MIXED reported per axis, Joaquin''s call. Cost (not submitted): catalog_v4 0.929 s/step (cov_v4_long_hpo8_cc_68224),
+      Daniel''s 0.576 s/step (llmcmp_c trials scaled to batch 16384), +0.5 h sigma stage per run. lr search: 16 trials, catalog_v4
+      4.33+0.5=4.8 h x 8, Daniel''s 3.30+0.5=3.8 h x 8: ~69 GPU-h; production 12 runs (17.8 h / 13.7 h): ~189; reads 12 x
+      ~1.2 h ~14; 144 fine-tunes x ~0.1 h ~14; D395 smoke 0.3: ~287 GPU-h, above 100: Joaquin''s go. Wall ~10 h (two search
+      waves) + ~18 h + reads and fine-tunes ~2 h.'
+    sources: 'D629, D646, D613, D633, D636, D649, D685, D686, D687, D692, D693, D694, D695, D696 (''3x it is then, though
+      let''s also search a little bit the lr''), D697 (''0.01 wight decay is probably fine then. use 1e-8 for lr floor'');
+      Muon factor measured: cov_v4_long_hpo8 best over law 3.3 at 17056, 2.8 at 68224; thresholds: the measured seed spread
+      of each cell'
   step_why:
     2:
       feeds: 'the D629 answer: is catalog_v4 clearly better on the foundation-model extrapolations'
