@@ -212,7 +212,7 @@ def figures(res, g):
             ax.set_xticks([10.0 ** e for e in range(lo, hi + 1)])
             ax.set_xticklabels([rf"$10^{{{e}}}$" for e in range(lo, hi + 1)])
             ax.set_xlim(10.0 ** lo, 10.0 ** hi)
-            ax.set_ylim(len(keys) + 2.6, -0.6)   # room under the pairs for the legend inside the axes
+            ax.set_ylim(len(keys) + 2.6, -0.9)   # the first row's bars clear of the top edge   # room under the pairs for the legend inside the axes
             ps.legend(ax, "lower right", ncol=2)
         ps.save(fig, os.path.join(FIGS, base))
     # 2: per pair, the events reweighted by pred/true and by neighbour/own truth, in the two variables
@@ -225,6 +225,8 @@ def figures(res, g):
         pdg = mg.PROCESSES[h]["pdg_ids"]
         x1, x2 = kin(m, pdg)
         fig, axs = ps.figure(2, 2)
+        # the neighbour is in every arm's training but the no-top arm's
+        nlab = f"{TEX[n]} truth, trained" + ("\n(not by the no-top network)" if "DlessInOrd_notop" in arms else "")
         for col, (x, e, lab) in enumerate(((x1, np.geomspace(max(x1.min(), 1e-1), x1.max() * 1.0001, 25),
                                             r"$\sqrt{\hat s}-\sum m_f$ [GeV]"),
                                            (x2, np.linspace(-1, 1, 21), r"$\cos\theta_{t}$" if 6 in pdg else r"$\cos\theta_{W^+}$"))):
@@ -244,12 +246,13 @@ def figures(res, g):
             wn = np.exp(dn - dn.max()); wn *= len(wn) / wn.sum()
             ax = axs[0, col]
             rr = ps.true_pred_hist(ax, models, xlabel=lab)
+            rr.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(3))   # a wide ratio range: 0, 1, 6 crowded
             for st in ax.patches:   # the helper's "truth": name the process, and that the networks never trained on it
                 if st.get_label() == "truth":
                     st.set_label(f"{TEX[h]} truth, not trained")
             # the neighbour's truth on H's events: a second truth, not a prediction, so drawn whole above and kept out
             # of the pred/true panel (its empty bins have no ratio on any axis)
-            ax.stairs(np.histogram(x, e, weights=wn)[0], e, color="0.6", ls="--", label=f"{TEX[n]} truth, trained")
+            ax.stairs(np.histogram(x, e, weights=wn)[0], e, color="0.6", ls="--", label=nlab)
             if col == 0:
                 ax.set_xscale("log"); rr.set_xscale("log")
             ax.set_ylabel(r"$N_{\rm bin}\langle|\mathcal{M}|^2/|\mathcal{M}|^2_{\rm true}\rangle_{\rm bin}$")
@@ -260,9 +263,10 @@ def figures(res, g):
                 ax2.plot(c, v, "o-", color=COL[a], ms=3, label=ARM_NAMES[a])
             if col == 0:   # one legend, in the bottom panel (room above its curves); the top panels share its colours
                 ax2.plot([], [], color="k", label=f"{TEX[h]} truth, not trained")
-                ax2.plot([], [], color="0.6", ls="--", label=f"{TEX[n]} truth, trained")
+                ax2.plot([], [], color="0.6", ls="--", label=nlab)
                 ps.legend(ax2, "upper right", ncol=1)
             ax2.set_yscale("log"); ax2.set_xlabel(lab)
+            ax2.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
             if col == 0:
                 ax2.set_xscale("log")
             ax2.set_ylabel(r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
