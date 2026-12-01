@@ -68275,8 +68275,27 @@ entries:
       request; 2026-11-28T19:09 the meeting notes (''first decide on what preprocessing we do''), which predate MK''s setup
       and D657 and name no target for it, so (a) stays open; 2026-11-30T14:17 D657 itself, which adopts MK''s setup but prices
       nothing and says nothing on preprocessing or parent seeds'
-    blocks_steps: &id005
+    blocks_steps:
     - 2
+    - 3
+    - 4
+  - ask: 'GPU budget: 122 GPU-h above 30 with no decision covering it. Run Michael''s QCD-only loop setup (4 pretrainings,
+      3 one-loop targets x 4 arms x 5 data sizes), with or without the +37 GPU-h extension; ladder preprocessing now or wait;
+      1 or 2 seeds of T; pure-QCD tree uu->tt from threshold or the ladder''s mixed one; plus the finite-part sentence in
+      the draft'
+    at: '2026-12-01T14:33:20+00:00'
+    searched: 'site decisions --project FA (whole list); Joaquin''s messages read, none settles it: 2026-11-28T21:58 (seeds/tree
+      complaint), 2026-09-30T02:14 (old catalog split), 2026-11-17T04:27 (soft/collinear), 2026-12-01T10:40 (D685 only), 2026-10-06T00:17
+      (D1 plan to finish), 2026-10-14T16:48 (an upload), 2026-11-11T02:09 (cluster status), 2026-11-17T01:19 (figure guidance),
+      2026-10-05T04:33, 2026-10-15T13:07, 2026-10-15T13:14, 2026-11-16T20:00 (writing style skill), 2026-11-06T19:52, 2026-11-10T02:08
+      (an upload); 2026-11-14T04:31 (the draft paper source, no budget answer), 2026-11-30T13:58 (Michael''s comments text,
+      proposes setup but no GPU approval), 2026-12-01T12:26 (yes to window centring and Michael''s thread; no GPU-h approval,
+      seeds or tree choice), 2026-11-28T19:09 (meeting notes story line, no cost or seed choice), 2026-11-03T09:01 (slide
+      complaints), 2026-11-17T03:17 (figure comments), 2026-11-30T14:07 (his question whether pure QCD is required, a question
+      not a decision), 2026-10-09T00:15 (synthetic data ideas), 2026-11-20T15:11 (other sweep complaint), 2026-10-08T19:02
+      (synthetic generator questions), 2026-10-04T10:57 (complaint on ladder arms)'
+    blocks: the GPU batch of loop_transfer_uudd
+    blocks_steps: &id005
     - 3
     - 4
   owner:
@@ -69407,25 +69426,23 @@ entries:
       if:
       - 'PASS: CPU job and smoke, then the batch at site pick''s width'
       - 'Joaquin waits for preproc_settle: the design is re-based on its adopted target once it closes'
-  ask: 'GPU budget: 158 GPU-h above 30 with no decision covering it. Joaquin, MK''s loop setup is ready to run. Base, as he
-    set it, 84 GPU-h: 3 pretrainings T, T+L1, T+L2 (1 run each, 8.5 GPU-h) and, on the one-loop u u~ -> d d~ and u u~ -> Z
-    Z, 4 arms (scratch ln|V|, scratch V/B x B, fine-tune from T, fine-tune from T+L) at 5 data sizes, each an 8-trial search
-    and 2 seed reruns. Extension A (his; pools on disk): one-loop u u~ -> t t~ from one-loop e+e- -> t t~, 37 GPU-h. Extension
-    B (his; 3 new EW pools, CPU): EW e+e- -> d d~ one loop from EW e+e- -> u u~, mu+ mu-, 37 GPU-h. Which: base, +A, +B? Also:
-    (a) MK says "from scratch on log V" and "ladder steps 1-8", the ladder''s target: run now on it, or wait for the preprocessing
-    study (D624)? (b) 1 pretraining seed, the spread taken from catalog_v3, or a 2nd seed of T (+12 GPU-h)?'
-  waiting_since: '2026-11-30T14:52:51+00:00'
-  searched: 'site decisions --project FA through D658 (D657, D624, D633, D645, D71, D226, D153/D242/D244 budget): none approves
-    158 GPU-h for MK''s setup or settles the preprocessing hold. His messages flagged: 2026-11-14T04:31 a pasted SciPost LaTeX
-    template, no call; 2026-11-17T03:17 comments on figures; 2026-11-17T01:19 paper corrections in general; 2026-10-04T10:57
-    the old EW pools complaint, before MK''s setup; 2026-09-29T00:40 ''run the 3 seed reruns'' of an earlier study, not this
-    one''s parent seed; 2026-11-16T20:00 a writing-style skill; 2026-10-29T19:44 a design for continuous work; 2026-11-11T02:02
-    and 2026-11-11T03:32 a disk incident then; 2026-10-05T04:33 equal-process relabelling; 2026-10-22T12:14 Suprio''s meeting
-    request; 2026-11-28T19:09 the meeting notes (''first decide on what preprocessing we do''), which predate MK''s setup
-    and D657 and name no target for it, so (a) stays open; 2026-11-30T14:17 D657 itself, which adopts MK''s setup but prices
-    nothing and says nothing on preprocessing or parent seeds'
+  ask: 'GPU budget: 122 GPU-h above 30 with no decision covering it. Run Michael''s QCD-only loop setup (4 pretrainings, 3
+    one-loop targets x 4 arms x 5 data sizes), with or without the +37 GPU-h extension; ladder preprocessing now or wait;
+    1 or 2 seeds of T; pure-QCD tree uu->tt from threshold or the ladder''s mixed one; plus the finite-part sentence in the
+    draft'
+  waiting_since: '2026-12-01T14:33:20+00:00'
+  searched: 'site decisions --project FA (whole list); Joaquin''s messages read, none settles it: 2026-11-28T21:58 (seeds/tree
+    complaint), 2026-09-30T02:14 (old catalog split), 2026-11-17T04:27 (soft/collinear), 2026-12-01T10:40 (D685 only), 2026-10-06T00:17
+    (D1 plan to finish), 2026-10-14T16:48 (an upload), 2026-11-11T02:09 (cluster status), 2026-11-17T01:19 (figure guidance),
+    2026-10-05T04:33, 2026-10-15T13:07, 2026-10-15T13:14, 2026-11-16T20:00 (writing style skill), 2026-11-06T19:52, 2026-11-10T02:08
+    (an upload); 2026-11-14T04:31 (the draft paper source, no budget answer), 2026-11-30T13:58 (Michael''s comments text,
+    proposes setup but no GPU approval), 2026-12-01T12:26 (yes to window centring and Michael''s thread; no GPU-h approval,
+    seeds or tree choice), 2026-11-28T19:09 (meeting notes story line, no cost or seed choice), 2026-11-03T09:01 (slide complaints),
+    2026-11-17T03:17 (figure comments), 2026-11-30T14:07 (his question whether pure QCD is required, a question not a decision),
+    2026-10-09T00:15 (synthetic data ideas), 2026-11-20T15:11 (other sweep complaint), 2026-10-08T19:02 (synthetic generator
+    questions), 2026-10-04T10:57 (complaint on ladder arms)'
+  blocks: the GPU batch of loop_transfer_uudd
   blocks_steps: *id005
-  checked_until: '2026-12-01T04:09:49+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
