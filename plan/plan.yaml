@@ -74119,6 +74119,13 @@ entries:
       training classes'' _smix train pools and the W-plus-b _smix val/test pools at the current generator, through a committed
       relabel tool that keeps the momenta and rewrites only the labels with a manifest; the catalog_case owner aa4d837bc7193b557
       is told before'
+    8: 'Relabel census and repair (step 7''s second half): read the 8 census jobs (tools/relabel_pools.py --select wb --head
+      200 over val, test and train _smix pools of the 153 catalog_v4 W-plus-b tree processes, @af5994c15): which pools are
+      not reproduced (max rel diff > 1e-6) beyond the 52 training classes and the 7 probes, and the labeller''s seconds per
+      event; then relabel every non-reproduced pool whole (--apply --manifest $SCRATCH/zz_extrap_explain/relabel_manifest.jsonl,
+      old file kept as .pre_relabel.npy) in jobs sized from the census rate, sharded by process; re-copy relabelled val/test
+      pools to the other sites that hold them; tell the catalog_case owner aa4d837bc7193b557; then step 5''s REREAD of the
+      7 probes'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -74167,6 +74174,12 @@ entries:
       if:
       - 'the diff names the cause: relabel at the current generator, then re-read the 7 probes (step 5)'
       - 'no diff explains it: relabel anyway (labels brought to their definition) and report the cause as unknown'
+    8:
+      feeds: step 5's 7 refused W-plus-b probes (D632 copy test on catalog_v4) and the training data of the catalog_v4 pretrainings
+      if:
+      - 'only the known W-plus-b pools differ: relabel them, report the share of training events changed'
+      - 'other processes'' pools differ too: widen the relabel to them and tell catalog_case that the defect is wider than
+        W-plus-b'
   owner:
     agent: a6d078836b4d19700
     state: working
