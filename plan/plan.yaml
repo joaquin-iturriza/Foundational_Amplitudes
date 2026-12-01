@@ -72103,6 +72103,25 @@ entries:
       46cd1d953: zero_shot_parent --own-stats (the list''s own target stats, head not mapped; tokens only), used by legs_v4
       and legs_smoke only; step 1''s training-list reads unchanged. Smoke resubmitted FA-ccin2p3-03f8a080 at 6f14d78651; CC
       10 GB free.'
+  - at: '2026-12-01T01:03:07+00:00'
+    text: '2026-12-01: legs_smoke rerun FA-ccin2p3-03f8a080 passed: SMOKE_TIME two 200-event reads 84 s, one mapped parent
+      pool 9 s, the parent at the mapped events (200) 44 s, catalog_v4 held-out list at 5 events one build 163 s (PROCESS_MEANS
+      535 of 535); labeller self-check 0.0, map finite, no refusal; 21 MB. legs_test.py (after b7763dea3: its reader took
+      the mapped-parent keys with the wrong arity, and the rank legend used the set codes) on the smoke: overlap 200 of 200.
+      The design''s check ''mapped parent labels equal the stored factorised t3 (< 1e-6)'' held on the 98 rows where the removed
+      gluon is the probe''s last slot (max |dlog| 1.3e-6, float32 reads) and failed on the 102 where it is the parent''s own
+      gluon slot (median 0.44): tools/factorised_2to4.py (and _net) passed Daniel''s mapped finals in the probe''s order (Z
+      Z g) instead of the parent''s (g Z Z) whenever the parent holds the extra''s flavour; build_legs reorders (to_parent_order)
+      and is right. Fixed b7763dea3 (both tools reorder every probe). CONSEQUENCE: analysis/catalog_daniel/data/factorised_2to4/*.npz
+      (t3) and the results.tex paragraph built on it (''Design (ii) on the data'': after the exact mapped parent 2.5 / 3.1,
+      the net''s parent there 0.14) are wrong on the probes whose parent contains a gluon (+g) or photon (+a); to be regenerated
+      with the fixed tool and re-read before any text changes (the legs batch computes its own labels and is unaffected).
+      Batch: 17 CPU jobs at 60c643e35b (site sync''s bundle fetch fails on CC: ''invalid gitfile format''; the site commit
+      holds every file the batch runs, diff against HEAD empty): legs_pools e3260813; legs_dc probes/parents DlessIn 2b513ba8/80a520a0,
+      DlessInNoDiag bcd9438d/bc914a4d, DlessInOrd 5ec260f1/4ae27dc2, DlessInOrd_notop d871d3ed/ff2f5e6f; legs_v4 v4_trial1262
+      7f4e8bc8, v4_pid f82423bc, v4_qn a958f121; atmap (afterok legs_pools) b8b2c38c, 4da5d98e, a85e3b04, 0f5fb585; collect
+      e8b62cc5 afterok all 16. Target 3 h (Daniel jobs: 40 reads x ~200 s at 2000 events = 2.2 h; v4: 107k events at step
+      1''s 2450/min = 44 min + 10 min build, qn 1.5x), limit 4 h; disk ~2.8 GB (480 reads x 5.4 MB) of 9 GB free.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
