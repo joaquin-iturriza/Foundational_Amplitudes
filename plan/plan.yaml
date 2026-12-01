@@ -71626,6 +71626,40 @@ entries:
       both old paths: the edge-bias lookup is not reverted by LABEL_CHUNK alone). Searched: results.tex for split-K, LABEL_CHUNK,
       encoder cost/speed/time, diagram encoder ms, bucket (no earlier speed change); site decisions --project FA for encoder,
       max_diagrams, D708 (found D709, D5, D6, D79, D93).'
+  - at: '2026-12-01T18:20:02+00:00'
+    question: After D709 (the diagram encoder off for the comparison), what is the pure training step of each catalogue's
+      pretraining without the encoder at the batch scan's five batches (2048, 4096, 8192, 16384, 32768), so that the batch
+      frontier is redrawn at those rates (the best batch may move now that the ~0.48 s fixed encoder cost is gone), the step
+      count matched at equal batch (D710) is set, and step 6 is re-priced?
+    prior: 'Step 5 (FA-ccin2p3-3f940f83, V100, 300 steps, job_step_profile.sh catalog_case): step 4''s catalog_v4 cell without
+      the encoder 134.5 ms/step at 4096 (with it 616; 919 at 16384); no other batch without it. Daniel''s catalogue (results.tex,
+      job_step_profile.sh default set, hp58/trial_0058''s config, V100, 500 steps): 0.474 s/step at 16384 with the encoder,
+      0.412 without; no other batch. The frontier (batch_frontier.py @4e63ce85f) used the scan''s rates with the encoder:
+      16384 and 8192 on top. Searched: results.tex (job_step_profile, PROFILE, s/step, nodiag, use_diagrams=false), plan show
+      catalog_case, site decisions (D708, D709, D710).'
+    measure: 'Two one-GPU jobs at 567b36787: scripts/job_step_profile.sh STEP_PROFILE_SET=catalog_case_nodiag_v4 (v4_nodiag_b<B>:
+      step 4''s catalog_v4 cell, model.use_diagrams=false, batch B) and catalog_case_nodiag_dan (dc_nodiag_b<B>: Daniel''s
+      catalogue as trial_0058 ran, model.use_diagrams=false, batch B), B = 2048..32768, 300 steps each; read the PROFILE summary
+      (compute ms/iter, data wait) of each and the GPU name. Derived: t_v4(B), t_dan(B) as V100 s/step (an H100 reading scaled
+      by the cbs 0.71/0.232 ratio, stated), into batch_frontier.py STEP_S, and the GPU-h of step 6 = steps x t(B) per catalogue.'
+    check: 'Existing data move with the batch and with the encoder switch: hp58 0.474 -> 0.412 s with the encoder off (results.tex);
+      catalog_v4 616 -> 134.5 ms at 4096 with it off; the cbs scan''s 1000-step times 655 -> 1880 s from batch 2048 to 32768
+      (with the encoder). Same counter (base_experiment''s PROFILE compute ms/iter) as step 5.'
+    fixed: Step 5's cells and keys (v4_het_default25 base, the A2 target keys, internal_mass_pdgs + W, wd 0.01, eta_min 1e-8,
+      warmup 0.10, EMA off, reg 1e-8, lr 3.9e-3, in memory on 10000 train events per pool) for catalog_v4; trial_0058's config
+      as the profile's cat run for Daniel's; 300 steps, validate_frac 1.0, no evaluation, no sigma stage, seed 42; encoder
+      off in both; GPU not pinned (name printed).
+    control: 'v4_nodiag_b4096 against step 5''s v4_b4096_nodiag (134.5 ms on V100) and dc_nodiag_b16384 against the earlier
+      cat_nodiag (0.412 s on V100): the anchors that these jobs'' timing agrees with the earlier ones.'
+    seeds: '42 (a timing measure; measured run-to-run spread 1-4%: the memmap pair 0.925 vs 0.935 s, rung-9 variants 0.360-0.374).'
+    outcome: 'Each cell''s rate is read as is. Anchors within ~4% of 134.5 ms and 0.412 s: rates used directly; off by more:
+      the GPU or the job differs, the rates are taken as ratios to the anchor and scaled to it, stated. Then the frontier:
+      if 16384 (or 8192) stays on top at fixed GPU-h, the proposal is 82520 steps at 16384 for both (10 of Daniel''s epochs,
+      ~12.3 of ours), re-priced; if a smaller batch tops it, that batch and 10 of Daniel''s epochs at it, re-priced, as the
+      proposal to Joaquin.'
+    sources: '~4% <- measured spread: the memmap pair FA-ccin2p3-18b98b55 and the rung-9 variants in results.tex; 134.5 ms
+      <- measured: step-5 profile FA-ccin2p3-3f940f83; 0.412 s <- measured: results.tex cat_nodiag; V100/H100 0.71/0.232 <-
+      measured: cbs_b4096 trials in cbs_state.json; equal batch and steps <- D710; encoder off <- D709'
   step_why:
     6:
       feeds: the catalogue comparison (D629)
