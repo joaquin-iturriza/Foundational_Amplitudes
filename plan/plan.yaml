@@ -72170,8 +72170,6 @@ entries:
       run --item hp_defaults --job jeanzay FA -- python analysis/hp_defaults/site_scan.py, output to data/scan_jeanzay.txt),
       rerun collect and the figures
     3: Joaquin's reading of the proposed defaults (figures v1, sent by the main session)
-    4: 'Jean Zay fetches trunk itself from GitHub over its own ssh (git ls-remote there reads trunk at 1ae0886d9): site sync''s
-      new fetch-from-origin path for hop_mss sites, then the scan job'
   done_when: null
   notes_ref: null
   match: '*'
@@ -72667,11 +72665,6 @@ entries:
       if:
       - 'he agrees: write-up in docs/results.tex, config/ and the sweep template carry the defaults, plan done'
       - 'he changes one: redo that default as he says'
-    4:
-      feeds: the Jean Zay searches in the HP defaults figures
-      if:
-      - 'Jean Zay reaches trunk: submit the scan, read it, redraw'
-      - 'the fetch fails too: report the route as down to the main session with the hop that fails'
   step_waits:
     '2': ccj_13b12dc9331b (Jean Zay CPU job 1042257, the scan; read with the same site run --job command, save HPSCAN lines
       to data/scan_jeanzay.txt)
