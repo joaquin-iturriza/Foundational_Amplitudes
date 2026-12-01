@@ -89,6 +89,9 @@ for key, (kind, src) in spec.items():
         pc = mg.PROCESSES.get(src) or mg.PROCESSES[src.split("__")[0]]; o = mg.order_vector(pc); nl, q = int(o[0]), int(o[2]); name = src
         af = f[:-4] + ".alphas.npy"
         alphas = np.asarray(np.load(af, mmap_mode="r")[:NEV], dtype=np.float64) if os.path.exists(af) else None
+        bp = f[:-4] + ".born.npy"   # a one-loop pool's Born sidecar (tools/nlo_virtual_pipeline.born_path)
+        if nl and os.path.exists(bp):
+            born = np.asarray(np.load(bp, mmap_mode="r")[:NEV], dtype=np.float64)
     N = (rows.shape[1] - 1) // 5
     P = rows[:, :4 * N].reshape(-1, N, 4); pdg = [int(v) for v in rows[0, 4 * N:5 * N]]; amp = rows[:, -1]
     Gm = minkowski_dots(P); sh = np.abs(Gm[:, 0, 0] + Gm[:, 1, 1] + 2 * Gm[:, 0, 1])
@@ -113,6 +116,11 @@ for key, (kind, src) in spec.items():
     lse = torch.logsumexp(torch.where(on, logD, torch.full_like(logD, -torch.inf)), 1)
     r["logD"] = torch.where(on.any(1), lse, torch.zeros_like(lse)).numpy()
     r["on"] = on.any(1).numpy()
+    # sum over coloured pairs of ln y_ij and ln^2 y_ij: the one-loop I-operator's log structure (loop_k_check.py)
+    col = np.asarray(Gt[:N, 7]) > 0
+    cp = np.array([col[i] and col[j] for i, j in zip(*iu)])
+    ly = np.log(np.clip(y[:, cp], 1e-300, None)) if cp.any() else np.zeros((n_ev, 1))
+    r["L1"], r["L2"] = ly.sum(1), (ly ** 2).sum(1)
     me = types.SimpleNamespace(cfg=OmegaConf.create({"data": {"target_physics_antenna": True}}),
                                _slot_pdgs_by_name={name: pdg})
     r["lant"] = AmplitudeExperiment._antenna_log(me, name, P)   # Suprio's R on every process (R = 1 without colour)
