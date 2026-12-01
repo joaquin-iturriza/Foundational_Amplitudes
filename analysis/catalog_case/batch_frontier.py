@@ -4,8 +4,8 @@ that should be done, this kind of pareto frontier has to be taken into account")
 
 Model (an estimate; its assumptions are printed with it):
   L_16384(S)   the loss a catalog_v4 run at batch 16384 reaches at the end of S steps: the best val_loss_no_reg of the
-               best trial of each horizon's search (cov_v4_long_hpo8_cc_17056 / _68224 and the batch scan's 16384
-               search), fitted with L(S) = A S^-a + L_inf
+               best trial of each horizon's search (cov_v4_long_hpo8_cc_17056 / _68224), through which
+               L = a - b ln S (two points; see plot())
   B_crit(L)    the batch scan's critical batch at its three targets (par:cbs_scan: 2500, 4420, 6690 at -1.66, -2.08,
                -2.30), linear in L, held at 6690 below -2.30 (the scan has no lower target)
   S_B(L)       = S_16384(L) (1 + B_crit/B) / (1 + B_crit/16384)   (S = S_min(1 + B_crit/B), the scan's law)
@@ -60,27 +60,21 @@ def best_end(rs):
     return len(r["val_curve"]) * r["validate_every"], min(r["val_curve"]), r
 
 
-def fit(S, L):
-    from scipy.optimize import curve_fit
-    f = lambda s, A, a, Li: A * s ** -a + Li
-    p, _ = curve_fit(f, S, L, p0=(10.0, 0.3, min(L) - 0.3), maxfev=20000)
-    return lambda s: f(np.asarray(s, float), *p), p
-
-
 def plot():
     d = json.load(open(DATA))
-    # the two horizons' ends, and along the 68224-step best trial its running best from step 4264 on (a cosine run's
-    # loss mid-way sits above a run that ends there: those points are upper bounds, the fit errs toward long runs);
-    # the batch scan's 16384 search is left out: another base (v4_het_control_wsd, WSD) stopped at -2.30
+    # the two horizons' ends (each the best of its own 8-trial search, cosine to its horizon); mid-run points of a
+    # cosine run sit far above a run that ends there and are not used; the batch scan's 16384 search is another base
+    # (v4_het_control_wsd, WSD) stopped at -2.30, also not used. Two points fix L = a - b ln S only: L_inf of
+    # A S^-a + L_inf is not determined by them (shortcut: no saturation assumed past 68224 steps, optimistic for
+    # long runs; a third horizon would fix it). The batch ranking at fixed GPU-h does not depend on this L(S).
     pts = []
     for s in ("cov_v4_long_hpo8_cc_17056", "cov_v4_long_hpo8_cc_68224"):
         S, L, r = best_end(d[s])
         pts.append((S, L)); print(f"{s}: best trial min val_loss_no_reg {L:.4f}, horizon {S} steps")
-    c, every = np.minimum.accumulate(r["val_curve"]), r["validate_every"]
-    pts += [((i + 1) * every, float(c[i])) for i in range(len(c) - 1) if (i + 1) * every >= 4264][::4]
     S16, L16 = map(np.array, zip(*sorted(pts)))
-    Lf, p = fit(S16, L16)
-    print(f"L_16384(S) = {p[0]:.3g} S^-{p[1]:.3g} + {p[2]:.4f}")
+    b, a = np.polyfit(np.log(S16), L16, 1)
+    Lf, p = (lambda s: a + b * np.log(np.asarray(s, float))), (a, b)
+    print(f"L_16384(S) = {a:.4f} + {b:.4f} ln S")
     Sgrid = np.geomspace(4264, 1.5e6, 400)   # 16384-steps grid from the data's first point; curves end at 20 epochs
     res = {}
     for B, t in STEP_S.items():
