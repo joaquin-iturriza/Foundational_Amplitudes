@@ -72672,7 +72672,9 @@ entries:
       if:
       - 'Jean Zay reaches trunk: submit the scan, read it, redraw'
       - 'the fetch fails too: report the route as down to the main session with the hop that fails'
-  step_waits: {}
+  step_waits:
+    '2': ccj_13b12dc9331b (Jean Zay CPU job 1042257, the scan; read with the same site run --job command, save HPSCAN lines
+      to data/scan_jeanzay.txt)
   handoff:
     state: 'Figures v1 drawn from CC + lxplus + sweeps_local + 2026-09 harvest: 3396 searches, 3075 drawn, 120 outliers (analysis/hp_defaults/summary_figs.py,
       lr_figs.py; tables data/lr_cells.json, other_hps.json, pairs.json, outliers.json; captions passing check_caption in
