@@ -75488,6 +75488,39 @@ entries:
       seed 42 and commit; CC SCRATCH 39 GB free against ~1200 reads at ~5.4 MB; only the atmap jobs wait on the pools job.
       Searched for check 5: H2p5, factoris, mapped event, Catani, trial 1262, copy, mimic, parent in results.tex; plan show
       extrap_explain; site decisions (D178, D364, D623, D632, D641, D649).'
+  - at: '2026-12-01T21:43:09+00:00'
+    question: 'Step 8 (repair, generator bug): bring every catalog_v4 tree _smix pool (train, val, test) back to its decided
+      label, |M|^2 at the current generator with WT 1.4915 (D145 ''do 1.4915 for all''), where the stored labels were made
+      at top width 0 (MadGraph read the indented DECAY 6 line as 0; step 7, FA-ccin2p3-1c837df3); and give every short .alphas.npy
+      sidecar its full row count. Which pools are not reproduced, how many are relabelled, and what disk the kept old files
+      take.'
+    prior: 'Step 7 (findings 2026-12-01 21:17): val census of all 1779 catalog_v4 tree _smix pools at 200 events (tools/relabel_pools.py
+      --select v4 --head 200 @f54fd5415): 305 not reproduced (analysis/extrap_explain/data/wt0_processes.json), median rel
+      diff 1.1e-4, max up to 29; W-plus-b census: 52 of 73 train, 123 of 144 test not reproduced, 70 train .alphas.npy hold
+      10000 of 100000 rows; train and test of the other processes never read. Searched results.tex (relabel, indented, width
+      0, WT 0) and site decisions (1.4915, width, relabel): D145 only; no prior relabel.'
+    measure: 'tools/relabel_pools.py --select v4 --roles val test train --apply --manifest $SCRATCH/zz_extrap_explain/relabel_manifest.jsonl
+      @646f3d4ad (repo-reviewer PASS, watermark edf2dcdb1): every row of every pool recomputed by its process''s standalone
+      at the event''s alpha_s; per pool max / median relative change, rows changed; a pool with max > 1e-6 is rewritten (old
+      kept as .pre_relabel.npy hard link, .relabel.json, manifest line), a short sidecar rewritten whole (old kept). Counts
+      per role, inside and outside the 305, refused pools by reason, du of the .pre_relabel files. Then the relabelled val/test
+      copied CC -> lxplus (site copy --overwrite; lxplus holds the 305''s val and test, Jean Zay none).'
+    check: 'The tool reproduces the _smixq pools to <= 1.1e-10 and the old _smix pools under WT 0 to <= 4e-16 (FA-ccin2p3-1c837df3),
+      so a reproduced pool reads ~1e-10 and a WT-0 pool 1e-6..29: the 1e-6 cut separates them by 4 decades on existing data.
+      Apply path tested on CPU (tests/test_relabel_pools.py, 3 pass).'
+    fixed: Momenta, PDG ids, row order, recipe sidecars untouched; the generator at the submit commit (WT 1.4915 column 1);
+      alpha_s by the pools' rule (sidecar physics block, checked against .alphas.npy rows); TOL 1e-6; live-reader refusal
+      on (a pool a live job's recipe names is not written, listed, retried in a second pass once free); 5 GB free floor on
+      /sps (16 GB free, the 305 alone need 8.8 GB).
+    control: 'Every pool''s own labels: reproduced pools (max <= 1e-6) are the in-place control and are not written; the 305
+      val list from step 7 must be among the rewritten val pools.'
+    seeds: None (deterministic recomputation).
+    outcome: Done when every catalog_v4 tree _smix pool is either reproduced or rewritten, refusals listed with reason and
+      re-run when cleared; a val pool of the 305 left reproduced-without-rewrite, or a rewritten pool outside them, is named
+      in the report. No threshold beyond TOL.
+    sources: TOL 1e-6 <- the measured gap between reproduced (<= 1.1e-10) and WT-0 pools (>= 2.8e-3 max; median down to 3e-7,
+      but max decides) in FA-ccin2p3-1c837df3; 5 GB floor <- a safety margin on shared /sps, refusal only, no reported number
+      depends on it (repo-reviewer)
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
