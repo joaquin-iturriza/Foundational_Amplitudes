@@ -69006,6 +69006,60 @@ entries:
       design must carry his answer. Fix: ask now with plan ask (ladder setup as MK''s text implies, ''from scratch on log
       V'' and ''ladder steps 1-8'', or wait for preproc_settle; it can be one message with the GPU-h confirm and the T seed-twin
       question) and record the design again with his answer quoted. Nothing else needs to change.'
+  - at: '2026-12-01T12:45:08+00:00'
+    question: 'CPU generation for MK''s update (Zulip 2026-12-01, backups/mk_loop_targets/kramer_zulip_2026-12-01.txt, carried
+      here: ''start with QCD corrections only ... with one consistent choice of m_t everywhere: tree-level qq->tt and gg->tt;
+      one-loop QCD qq->tt; one-loop QCD gg->tt; one-loop QCD-only versions of uu->dd, uu->ZZ, ee->uu, if the current ones
+      are QCD+EW''): do the four missing pools build, certify and carry exact Born sidecars in this study''s convention, so
+      the GPU arms can read them? Pools (recipes/ltu_mk_qcd_pools.yaml @f61c98c2d): tree g g > t t~ 363-1000 GeV (gg_ttbar,
+      1e5/1e4/1e4, the recipe''s mixture as the tree u u~ > t t~ of ltu_mk_T), one-loop QCD g g > t t~ 362-1000 (gg_ttbar_nlo),
+      and the pure-QCD-born one loops u u~ > t t~ 362-1000 (uubar_ttbar_qcdborn_nlo) and u u~ > d d~ 25-1000 (uubar_ddbar_qcdborn_nlo),
+      5e4/5e3/5e3 each (D102 sizes). u u~ > Z Z and e+e- -> u u~ one loops are already QCD only (EW born, [virt=QCD]); nothing
+      for them. Two CPU jobs on CC, scripts/job_ltu_qcd_pools.sh: (1) the probe, LTU_SPEC=recipes/ltu_mk_qcd_pools_probe.yaml
+      (<entry>__probe names, 200/50/50 per pool: standalone builds the full run reuses, pole certification, MadLoop s/point);
+      (2) after the probe is read, the full recipe with LTU_VOB=''gg_ttbar_nlo:362-1000 uubar_ttbar_qcdborn_nlo:362-1000 uubar_ddbar_qcdborn_nlo:25-1000''
+      (scripts/job_vob_born.sh: every one-loop row re-read for MadLoop''s Born, sidecar written only if all rows reproduce
+      to 1e-6), then the LTU_VB summary lines. Then site copy of the pools and sidecars CC -> lxplus (and Jean Zay if the
+      GPU layout puts runs there).'
+    prior: 'Entry finding 2026-12-01 (audit): no tree or one-loop g g > t t~ pool in the catalog_v3 convention (uniform sqrt(s),
+      |cos|<0.9) on CC or lxplus; kit_benchmark 11c made v4_gg_ttx_nlo and v4_ddx_ttx_nlo (catalog_v4 cuts, log-beta 345-431
+      and log 431-50000 GeV, 1e4/1e3/1e3, WT 1.4915, CC only; d d~ > t t~ on its pure-QCD born because the mixed one failed
+      the pole check, gen_datasaving_parent.py; probe 9a70779c found the one-loop sampler ignored log_beta and the mass-scheme
+      shift, both fixed), so g g > t t~ [virt=QCD] builds and certifies in loop_sm-no_b_mass. Catalog_v4''s QCD_BORN entries
+      (D142) use the pure-QCD born for the same reason, named _qcdborn. Existing uubar_ttbar_nlo 362-1000 (QED<=2) and uubar_ddbar_nlo
+      25-1000 (QED<=2) certify and reproduce (step 1, FA-ccin2p3-29a954c0; the e+e- -> d d~ EW width defect was caught by
+      the same 1e-6 re-read, FA-ccin2p3-e6b1a0f4). Searched results.tex, plan, site decisions for gg_ttbar, gg_ttx, qcdborn,
+      QCD_BORN, looptt, kit 11c.'
+    measure: 'Per pool: build and [CERTIFY] PASS of each standalone (double pole against -sum C_i/eps^2 to 1e-3 rel per event,
+      at most 2% unusable rows, tools/nlo_virtual_pipeline.py 597/715); rows written (n_train/n_val/n_test as the recipe);
+      BORN_OF_POOL n_rel_above_1e-6 = 0 on every one-loop pool and its .born.npy written; LTU_VB lines: finite fraction 1,
+      fraction of V < 0, median V/B and std ln|V/B|; MadLoop seconds per point (probe). Read: V/B of uubar_ttbar_qcdborn_nlo
+      against uubar_ttbar_nlo and of uubar_ddbar_qcdborn_nlo against uubar_ddbar_nlo per sqrt(s) quartile (medians), and gg_ttbar_nlo
+      against kit''s v4_gg_ttx_nlo over 362-1000 at |cos theta| < 0.9 (median V/B per sqrt(s) quartile).'
+    check: 'The checks catch what they test, on existing pools: the 1e-6 re-read flagged 89% of ee_dd_ew_nlo rows (median
+      3.4e-6, max 5.8%) made at other widths and passed the regenerated ones with 0 rows (FA-ccin2p3-29a954c0, -e6b1a0f4);
+      the pole check refused d d~ > t t~ at its mixed born (kit 11c) and the v4 QCD_BORN entries (D142); the probe of kit
+      11c (9a70779c) caught a sampler and a shift defect before the full pools. The V/B summary moves with the process: std
+      ln|V/B| 1.8e-12 on e+e- -> d d~ QCD, 1.35 on u u~ -> d d~, 0.40 on u u~ -> t t~ (step 1).'
+    fixed: Convention tools/nlo_conventions.py (CDR, (4pi)^eps/Gamma(1-eps) out, bare UV-renormalised c0, mu_R^2 = s, alpha_s(M_Z)
+      0.118 one-loop nf 5 at sqrt(s), G_mu inputs), stored c0*B, no mass-scheme shift (no_shift, D111); MT = ymt = 172.5 everywhere
+      (LOCKED_MT), WT 0 in the four new entries (the top is internal only and never on shell in g g > t t~ and in the loops;
+      exact amplitude, D154); model loop_sm (MB 4.7, as every one-loop pool of this study); catalog_v3 cuts (pT>10, |cos|<0.9,
+      dR>0.4, m>10), windows [1.05 sum m, 1000] (D17) as uubar_ttbar(_nlo); one-loop pools uniform sqrt(s), RAMBO, never shaped;
+      seed 42 (prebuild default); 8 cores.
+    control: 'The existing mixed-born one loops on the same windows (uubar_ttbar_nlo, uubar_ddbar_nlo) and kit''s v4_gg_ttx_nlo
+      on the overlap: same convention and code, differing only in the born''s QED orders, resp. in cuts, measure and top width.'
+    seeds: Generation seed 42 (prebuild_recipes.py default); train/val/test disjoint by the recipe's per-role seeds.
+    outcome: 'YES (pools ready): every standalone PASSes certification, every pool has its rows, every one-loop pool reproduces
+      with 0 rows above 1e-6 and has its Born sidecar, V/B finite on all rows. The QCD-only pools'' V/B medians sit near the
+      mixed ones where the gluon born dominates (u u~ -> t t~ everywhere; u u~ -> d d~ away from the Z pole and the high-sqrt(s)
+      EW region) and gg_ttbar_nlo''s medians agree with kit''s within the top-width effect; a difference is reported, not
+      a refusal (the born differs by design). NO: a pool fails certification or reproduction: its log read, the cause fixed
+      (as kit 11c''s probe), the probe rerun; a failure that needs another born or width is reported to Joaquin with the numbers.'
+    sources: 1e-3 per-event double-pole tolerance and 2% unusable <- tools/nlo_virtual_pipeline.py (catalog convention); 1e-6
+      reproduction <- born_of_pool's sidecar rule (job_vob_born.sh, step 1); sizes 1e5/1e4/1e4 and 5e4/5e3/5e3 <- D102; windows
+      <- D17; WT 0 <- D154 (exact amplitude); MT 172.5 <- LOCKED_MT, MK 'one consistent choice of m_t everywhere'; QCD only
+      <- MK 2026-12-01 'start with QCD corrections only'.
   step_waits: {}
   targets:
   - batch: ltuudd_vob_born
