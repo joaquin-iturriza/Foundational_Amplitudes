@@ -70768,6 +70768,64 @@ entries:
       is in memory), GPU not pinned (CLAUDE.md), v4 in-memory pools present (1863 v4_ train pools in the cache), memmap runs
       raise rather than build (no disk risk), the one-change runs against v4_b4096, and check 2 (hp58 0.474 to 0.412 s/step
       without the diagram encoder, results.tex l.7799).'
+  - at: '2026-12-01T16:49:25+00:00'
+    question: 'Step 5: where does the catalog_v4 training-step cost that does not shrink with the batch go? Pure training
+      step (base_experiment''s avg s/iter, validation excluded) of v4_het_default25 at batch 16384 on CC: 0.925 s (memmap)
+      and 0.935 s (in memory), against 0.474 s for Daniel''s catalogue (hp58, same counter); the batch scan''s first 1000
+      steps (V100, validations included at the same cadence at every batch) took 655/710/1000/1880 s at batch 2048/4096/16384/32768,
+      so ~0.6 s/step does not scale with the batch, where the timing model''s floor is 0.12 s. Which part of the step holds
+      it (diagram encoder over every process each step, Muon, per-process loss, the input pipeline, process count), what is
+      the pure step rate at batch 4096 of step 4''s catalog_v4 cells (quantum numbers and pIDs) and of Daniel''s catalogue,
+      and can a fix every later run picks up remove it?'
+    prior: '(1) results.tex par. on Daniel''s catalogue (job_step_profile.sh, D79): batch 16384, V100, hp58 (Daniel''s, memmap)
+      0.474 s/step, rung 9 0.360; no diagram encoder 0.412; 19 processes 0.394; encoder 0.062 s with 1352 processes; data
+      wait 2-5 ms; het loss free. (2) runs/catalog_v4_short/v4_het_default25_memmap vs v4_het_default25_rerun (FA-ccin2p3-18b98b55;
+      configs differ only in data.memmap; 4264 steps at 16384, out_0.log): avg 0.9250 vs 0.9345 s/iter: memmap costs nothing
+      on this base, and the catalog_v4 step is ~2x Daniel''s at the same batch. (3) results.tex ''Muon against AdamW on the
+      longest pretraining'' FA-ccin2p3-f08e90e8: AdamW, memmap, V100, 68224 steps in 17.2 h (~0.91 s/step incl. validation):
+      AdamW is about as slow, so Muon is not the main cost. (4) analysis/critical_batch/scan_state.py: the cbs sec_per_step
+      includes each validation (85-step spacing). No profile at batch 4096 or on catalog_v4 exists (searched results.tex ''job_step_profile'',
+      ''PROFILE'', ''s/step'', ''memmap''; plan show catalog_case). This job adds the 4096 rates, the one-change splits on
+      catalog_v4 and torch.profiler op tables, which none of these has.'
+    measure: 'One job, one GPU, scripts/job_step_profile.sh catalog_case @94076a59f: 7 runs of 300 steps, each printing the
+      LLOCA_PROFILE_STEP split (data wait vs step compute, ms/iter, steps >=5) and avg s/iter; v4_b4096 and v4_b16384 also
+      log torch.profiler op tables (LLOCA_TORCH_PROFILE=200,10: CPU and CUDA time by op and by the labels step_forward_loss,
+      step_backward, step_optimizer, diagram_encoder; those 10 steps left out of the split). Runs: v4_b4096 (step 4''s catalog_v4
+      quantum-number cell: base runs/catalog_v4_short/v4_het_default25 with the design''s changed keys: A2 target keys, internal_mass_pdgs
+      + W, wd 0.01, eta_min 1e-8, warmup 0.10, EMA off, reg 1e-8, lr 3.9e-3, batch 4096, in memory on 10000 train events per
+      pool); v4_b16384 (batch only); v4_b4096_pid (use_PIDs true); v4_b4096_nodiag (use_diagrams false); v4_b4096_adamw (AdamW
+      instead of MuonAdamW); dc_mm_b4096 and dc_mm_b16384 (Daniel''s catalogue as dancat_het_pre trial_0058 ran, memmap on
+      the existing CC cache at train cap 55296, batch 4096 / its own 16384). Derived, as ratios on the job''s own GPU: each
+      one-change run''s step over v4_b4096''s; v4_b4096 over v4_b16384; v4 over Daniel''s at each batch; the op tables'' top
+      CPU and CUDA consumers; whether the step is CPU-bound (CPU time of the step >> its CUDA time).'
+    check: 'Existing data move with the tested changes: hp58''s step 0.474 -> 0.412 s with the encoder off and -> 0.394 on
+      19 processes (results.tex); the cbs 1000-step times 655 -> 1880 s from batch 2048 to 32768; memmap vs in memory 0.925
+      vs 0.935 s (no move, so in-memory runs stand for both). The counter is base_experiment''s avg s/iter, the one all these
+      used.'
+    fixed: 'Same job, same GPU for all 7 runs (not pinned; nvidia-smi''s name printed); 300 steps; validate_frac 1.0 (one
+      validation, at the end); no evaluation, no sigma stage; seed 42; in-memory catalog_v4 runs on the first 10000 train
+      events per pool (the per-step gather of a batch does not depend on the pool length; memmap vs in-memory measured level
+      above); every other key as step 4''s cell. Daniel''s cell runs on trial_0058''s config, not step 4''s keys: his train
+      pools are not in CC''s pool cache (design review 2026-12-01), so step 4''s in-memory Daniel cells need a train-pool
+      prebuild (or a memmap cache with step 4''s derived inputs) before they can run; recorded as a step-4 gap.'
+    control: v4_b4096 is the control of each one-change run (v4_b16384, _pid, _nodiag, _adamw); dc_mm_b16384 reproduces hp58's
+      0.474 s/step on a V100 (the anchor that this job's timing agrees with the earlier one; on another GPU it anchors the
+      ratio v4/Daniel at 16384 against the V100 ratio 0.93/0.474 = 1.96).
+    seeds: '42 (a timing measure, one run per variant; measured run-to-run spread: the memmap pair 0.925 vs 0.935 s, the earlier
+      profile''s rung-9 variants 0.360-0.374).'
+    outcome: 'All readings are ratios on the job''s own GPU, so they hold on V100 or H100. A component holds the batch-independent
+      cost when its one-change run lowers v4_b4096''s step by more than the measured run-to-run spread (~3%), and holds most
+      of it when it removes more than half of (v4_b4096 step - Daniel''s 4096 step); if none does, the op tables name it (a
+      CPU-bound step: step CPU time well above its CUDA time, many small kernels). Yes = a named cause, then fixed in the
+      code or config every later run picks up (or, if it is the diagram encoder or the inputs step 4 keeps by D695/D693, reported,
+      not removed). No = no one-change run moves the step beyond the spread and the op tables name no single consumer: the
+      cost is spread over the model, and step 4 is priced at the measured rate. Either way step 4 is re-priced from v4_b4096
+      and v4_b4096_pid (and Daniel''s from dc_mm_b4096 times the measured v4 cell / trial_0058-config ratio at 16384 is not
+      available: his cell priced at dc_mm_b4096 directly, stated as such). Scaled to V100 by the cbs V100/H100 ratio at 4096
+      (0.71/0.232 s) when the job lands on an H100.'
+    sources: '~3% <- measured spread: the memmap pair 0.925 vs 0.935 s/iter (FA-ccin2p3-18b98b55); half of the gap <- Joaquin''s
+      rule in CLAUDE.md "A margin above 2× ... is a finding to fix before it reaches me"; V100/H100 0.71/0.232 <- measured:
+      cbs_b4096 trials (cbs_state.json)'
   step_why:
     4:
       feeds: 'the D629 answer: is catalog_v4 clearly better on the foundation-model extrapolations'
