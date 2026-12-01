@@ -38,6 +38,44 @@ HEAD = {"$R$ as in eq. 3": "$R$ as in\neq. 3", "Maitre and mass dimension remove
         "eikonal and propagators removed": "eikonal and\npropagators\nremoved"}   # column headings on lines that fit a cell
 
 
+STY = {"A0": ("blue", "o"), "A1": ("orange", "s"), "A2": ("green", "D"), "A3": ("sky", "^"), "A4": ("vermillion", "v"),
+       "A5a": ("purple", "P"), "A5b": ("grey", "X"), "A6": ("black", "<"), "A7": ("yellow", ">"), "A5c": ("#8B4513", "*")}
+_SF = ["bulk, scratch", "bulk, fine-tuned", "coll. qg, scratch", "coll. qg, fine-tuned", "soft, scratch", "soft, fine-tuned"]
+TICKS = [["tree, pretrained", "$Z$+1g", "$Z$+2g", "$Z$+3g"], _SF[:2] + _SF[2:4] + _SF[4:],
+         ["bulk, scratch", "bulk, fine-tuned", "coll. gg, scratch", "coll. gg, fine-tuned", "coll. qg, scratch",
+          "coll. qg, fine-tuned", "soft, scratch", "soft, fine-tuned"],
+         ["$Z$+4g", "held-out $2\\to4$", "$2\\to5$"],
+         ["$10^3$, scratch", "$10^3$, fine-tuned", "$10^4$, scratch", "$10^4$, fine-tuned"],
+         ["28 proc., no train"] + [f"28 p., ${n}$, {h}" for n in ("10^3", "10^4") for h in ("scratch", "fine-tuned")]
+         + [f"$t\\bar t$, ${n}$, {h}" for n in ("10^3", "10^4") for h in ("scratch", "fine-tuned")]]
+PANEL = [r"training processes", r"$e^+e^-\to u\bar ug$", r"$e^+e^-\to u\bar ugg$", "more particles", r"$q\bar q\to Z+4g$", "one loop"]
+
+
+def plot_main(G, arms):
+    """compare_targets_plot: one panel per test group, tests along x, the median error (log) up, one line per target"""
+    ps.PLOT_W_IN = 7.2   # ten ticks of one line each need the width
+    fig, axs = ps.figure(1, len(G))
+    fig._ps_scaled = True   # read on screen, as the grid
+    for ax, (_, g), tk, pl in zip(axs, G, TICKS, PANEL):
+        assert len(g) == len(tk), (pl, len(g), len(tk))
+        for a in arms:
+            pts = [(i, d[a]) for i, (_, d) in enumerate(g) if a in d]
+            if pts:
+                c, m = STY[a]
+                ax.plot(*zip(*pts), color=getattr(ps.C, c, c), marker=m, lw=0.8, ms=4, label=HEAD_FLAT.get(ARMS[a], ARMS[a]))
+        ax.set_yscale("log")
+        ax.set_xticks(range(len(tk)))
+        ax.set_xticklabels(tk, fontsize=6.5)
+        ax.set_ylabel(r"median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
+        ps.process_label(ax, pl)
+    hl = {l: h for a in axs for h, l in zip(*a.get_legend_handles_labels())}   # the one-loop target only runs in the last panel
+    ps.legend(axs[0], handles=list(hl.values()), labels=list(hl), loc="upper left", ncol=2, fontsize=ps.LEGEND_MIN_PT)
+    ps.save(fig, os.path.join(HERE, "figs", "compare_targets_plot"))
+
+
+HEAD_FLAT = {"$R$ as in eq. 3": "$R$ as in eq. 3", "one-loop virtual over Born": "one-loop virtual over Born"}
+
+
 def rows():
     """[(group name, [(row label, {arm: value})])] top to bottom"""
     reads = json.load(open(os.path.join(HERE, "data", "read.json")))["reads"]
@@ -126,6 +164,7 @@ def main():
     cb = fig.colorbar(im, cax=fig.add_axes([(left + cw * m + 0.15) / W, 0.2 / H, 0.15 / W, ch * n / H]), extend="max")
     cb.set_label(r"$\log_{10}$ of the median $|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$ over the row's lowest")
     ps.save(fig, os.path.join(HERE, "figs", "compare_targets"))
+    plot_main(G, arms)
     json.dump({"arms_best_to_worst": [ARMS[a] for a in arms], "mean_rank": {ARMS[a]: float(np.mean(rank[a])) for a in arms},
                "rows": [[l, None if z is None else {ARMS[a]: float(x) for a, x in zip(arms, r) if np.isfinite(x)}]
                         for l, r, z in zip(labels, M, Z)]},
