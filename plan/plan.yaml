@@ -55698,6 +55698,26 @@ entries:
     sources: D678 (Joaquin's words above, covers every runs/ dir on CC and lxplus, keep only files a running job reads); D149
       superseded for these files by D678; 1-day freshness and the 2x guard as D605/D550's tool practice; 27.6 GiB from scan
       ccj_c93fdd5812d0
+    fix_at: '2026-12-01T04:01:52+00:00'
+    fix: '1) Open work loses its inputs. The design keeps only files that a running job names, but committed readouts of open
+      entries read these exact files as their input: analysis/preproc_settle/asymmetry.py reads kit_benchmark/predictions.h5,
+      and preproc_settle has a live owner now; analysis/data_saving/{stage2_readout,vb_test_mse,event_share,ft_defect,hmap_readout}.py,
+      analysis/ft_edge/reread.py, analysis/catalog_v4/{scaling_grid,size_figs,het_oneloop}.py and analysis/transfer/het_*.py
+      read sigma_stage/preds_<split>.npz, preds_<split>.npz or sigma_<split>.npz. An agent reading these between its jobs
+      is not a running job, so a step whose next read needs them would be broken. The predictions could then be remade only
+      by rerunning, and for HETEROSC runs the final model sits behind the sigma stage (D276), whose remake route the run_outs
+      dead end of 2026-11-28 found missing. Joaquin''s words (''why woukd they be there??'') say he believes nothing reads
+      them; the keep-only-running-jobs part is in the decision''s covers, not in his sentence. Fix: carry over the existing
+      preds class''s open-entry rule (pred_dirs with --plan: a run dir named by an open entry''s open work is kept) as a KEPT
+      reason ''named by open work'', counted with its files and GiB in the dry run. The rest deletes as designed. The main
+      session gives Joaquin the GiB kept by open work, and which entries hold them, so he can decide whether those go too.
+      2) The prior field omits work on this exact question. The run_outs dead end (2026-11-28) listed the readers this class
+      misses (sigma_stage/models stops the run-dir climb; glob and f-string readers were missed). The 2026-11-28 finding has
+      29.84 of 29.9 GiB in families that committed analyses name. Fix: cite both in prior and say what differs now (D678 waives
+      the remake; the open-work keep covers the readers). Everything else holds: the patterns never match models, configs,
+      metrics or logs (asserted at delete), the ''pool'' input listing, the 1-day freshness, keeping everything when the queue
+      is unreadable, dry run then delete at the dry run''s GiB per site, symlinks skipped, and tests/test_delete_debris.py
+      at 53ef31855.'
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
