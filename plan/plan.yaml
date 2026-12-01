@@ -67289,6 +67289,17 @@ entries:
       1e-10 (float64), muP coord check slopes 1.4.4 +0.073, 2.0 -0.083. (3) Step 18 (b): design recorded (LLoCa vs slim 2.0,
       per n=1..4, HETEROSC and MSE, Suprio''s data/target/batch/2e5 steps, MuonAdamW+WSD, one 8-trial DyHPO search per model
       on Z+4g); estimate ~260 GPU-h (> 100): goes to Joaquin; design reviewer running.'
+  - at: '2026-12-01T01:20:21+00:00'
+    text: '2026-12-01 ~02:20 Step 13 (bfea9242c): the like-for-like curve test took the gap''s minimum anywhere in the run;
+      in short fine-tunes that minimum is in the first steps, where both losses fall from the parent''s unmapped head (pre_zngft1_A0_d1000:
+      8.5e9 nats, curves 2e8 apart). Corrected: gap minimum from where the training-event loss is within the separation bar
+      (0.55) of its end (test tests/test_kit_curves_quality.py). Re-read: Z+ng fine-tunes on CC 68/74 good (38 before, kit_curves_raw_zngft_cc_read.json),
+      lxplus 1/1; KIT catalogue fine-tunes 21/22 (uugg A5a 0.60 -> 0.45 now good; A5b uugg still BAD 0.60). read.py with the
+      new flags -> data/read_step13_settled.json; ONE AXIS CHANGES, legs fine-tuned: A2 now WON vs A0 and vs A1 (Z+4g D_ft
+      1e3 0.083 vs 3.82/0.199, 1e4 0.029 vs 0.128/0.083; both reads were void), A1 won vs A0, A4 and A6 one loss each vs A0.
+      data/read.json (old) stands until Joaquin answers; figure figs/zngft_curves_raw (four Z+4g fine-tunes failing before,
+      passing now), caption scratchpad cap_zngft_curves_raw.txt check_caption OK. plan ask refused the question (only scope/budget/classifier/hold
+      reasons), so it goes to Joaquin through the main session per CLAUDE.md''s re-measured-conclusion rule.'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
