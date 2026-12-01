@@ -72224,12 +72224,10 @@ entries:
       - 'pool labels unrecoverable or the pool mislabelled against its recipe: report the 7 as unreadable in sec:extrap-copy
         and send the pool to its owner (width_regen)'
   owner:
-    agent: a80312d19ca8aa886
+    agent: ab645606aae7025bc
     state: working
-    since: '2026-12-01T07:52:53+00:00'
-    state_at: '2026-12-01T14:28:20.763000+00:00'
-    context: 101436
-    context_at: '2026-12-01T14:29:39+00:00'
+    since: '2026-12-01T14:30:27+00:00'
+    state_at: '2026-12-01T14:30:27+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
