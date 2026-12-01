@@ -73100,10 +73100,6 @@ entries:
     4: 'Reverse direction of the threshold copy test: u u~ -> t t~ H held out with g g -> t t~ H trained (a short Daniel-split
       arm with the swapped hold-out); needs GPU training, held by D623 until critical_batch''s protocol is final; design then,
       with its GPU cost'
-    6: 'Step 5''s 7 refused catalog_v4 probes (parents with a W and b or d beams: v4_dbx_bxguwm, v4_bbx_ddxwpwm, v4_udx_bbxwp,
-      v4_bbx_hhwpwm, v4_bbx_ghwpwm, v4_bbx_gwpwm): read why the labeller does not reproduce the parent''s val labels (v4_bbx_gwpwm''s
-      pool carries recipe.json.wt1480327: labels at the old top width 1.480327?), then label the mapped events at the pool''s
-      own physics and read the 7 under step 5''s design (REREAD of the legs_v4 batch).'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -73138,13 +73134,6 @@ entries:
       if:
       - 'the swapped arm also copies: the copy is the network''s general behaviour'
       - 'it does not: the direction matters, reported with step 1'
-    6:
-      feeds: 'D632 for extra legs on catalog_v4: whether the ''no copy'' reading holds on every probe with a trained parent,
-        the W-parent ones included'
-      if:
-      - 'pool physics recoverable and the 7 read like the rest: add them to the step 5 counts and figure'
-      - 'pool labels unrecoverable or the pool mislabelled against its recipe: report the 7 as unreadable in sec:extrap-copy
-        and send the pool to its owner (width_regen)'
   owner:
     agent: ab645606aae7025bc
     state: working
@@ -73841,7 +73830,6 @@ entries:
     '4': 'D623: critical_batch''s finalized protocol before any GPU job'
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
-    '6': FA-ccin2p3-71c701b7
   targets:
   - batch: smoke
     wall_h: 1.0
