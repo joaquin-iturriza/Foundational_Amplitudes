@@ -56169,6 +56169,7 @@ entries:
     '7': lxplus EOS free >= 35 GiB (10 GB free on 2026-12-01; a cache cleanup is running)
     '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
     '9': the design reviewer
+    '10': the design reviewer
   targets:
   - batch: disk_inventory
     wall_h: 1.0
