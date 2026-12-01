@@ -246,3 +246,22 @@ def test_run_preds_only_prediction_files():
         assert "kit_A_uq_zgg" in open(os.path.join(s, "..", "m.tsv.kept.tsv")).read()    # cc_disk's own record ('a') keeps nothing
         assert "deleted run_preds: 8 entries" in txt, txt
         assert len(open(os.path.join(s, "..", "m.tsv")).read().splitlines()) == 8
+
+
+def test_condor_q_in_worker_asks_job_schedd(monkeypatch, tmp_path):
+    """inside a condor worker the bare condor_q fails; the job ad's schedd (GlobalJobId) is asked and answers, and a
+    worker whose schedd and -global both fail gives None (queue unreadable, keep all)"""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import delete_debris
+    b = tmp_path / "bin"; b.mkdir()
+    f = b / "condor_q"
+    f.write_text('#!/bin/sh\ncase "$1" in -name) [ "$2" = bigbird10.cern.ch ] && echo "7 /iwd out.txt cmd" && exit 0;; esac\n'
+                 'echo "Failed to fetch ads" >&2; exit 1\n')
+    f.chmod(0o755)
+    ad = tmp_path / "ad"
+    ad.write_text('ClusterId = 7\nGlobalJobId = "bigbird10.cern.ch#13264430.0#1796098499"\n')
+    monkeypatch.setenv("PATH", f"{b}:{os.environ['PATH']}")
+    monkeypatch.setenv("_CONDOR_JOB_AD", str(ad))
+    assert delete_debris.condor_q().stdout.startswith("7 /iwd out.txt")
+    ad.write_text('GlobalJobId = "other.cern.ch#1.0#1"\n')
+    assert delete_debris.condor_q() is None

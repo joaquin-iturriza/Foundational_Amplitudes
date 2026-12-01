@@ -94,14 +94,38 @@ def newest(p):
         return time.time()
 
 
+def condor_q():
+    """condor_q of the user's jobs (ClusterId Iwd Out Cmd Args per line), None when no query answers. Inside a condor
+    worker job the local schedd is not the one that holds our jobs, so the job ad's schedd (GlobalJobId) is asked
+    first, then every schedd (-global)."""
+    user, args = os.environ.get("USER", ""), ["-nobatch", "-af", "ClusterId", "Iwd", "Out", "Cmd", "Args"]
+    tries, ad = [[]], os.environ.get("_CONDOR_JOB_AD")
+    if ad:
+        try:
+            m = re.search(r'^GlobalJobId\s*=\s*"([^#"]+)#', open(ad).read(), re.M)
+        except OSError:
+            m = None
+        tries = ([["-name", m.group(1)]] if m else []) + [["-global"]]
+    for t in tries:
+        try:
+            r = subprocess.run(["condor_q", *t, *([user] if user else []), *args], capture_output=True, text=True,
+                               timeout=60)
+        except Exception as e:
+            print(f"condor_q {' '.join(t)}: {e}", file=sys.stderr)
+            continue
+        if r.returncode == 0:
+            print(f"queue read: condor_q {' '.join(t)}", file=sys.stderr)
+            return r
+        print(f"condor_q {' '.join(t)}: rc {r.returncode}: {r.stderr.strip()[-300:]}", file=sys.stderr)
+    return None
+
+
 def live_text():
     """the scontrol records and stdout contents of the user's live slurm jobs (on HTCondor: condor_q's ad fields and
     stdout), joined; None when the queue is unreadable"""
-    if shutil.which("squeue") is None and shutil.which("condor_q"):      # lxplus, as cache_guard.site_users
-        try:
-            r = subprocess.run(["condor_q", "-nobatch", "-af", "ClusterId", "Iwd", "Out", "Cmd", "Args"],
-                               capture_output=True, text=True, timeout=60, check=True)
-        except Exception:
+    if shutil.which("squeue") is None and (shutil.which("condor_q") or os.environ.get("_CONDOR_JOB_AD")):  # lxplus
+        r = condor_q()
+        if r is None:
             return None
         out = [r.stdout]
         for ln in r.stdout.splitlines():
