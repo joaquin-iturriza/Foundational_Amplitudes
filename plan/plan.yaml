@@ -54903,6 +54903,19 @@ entries:
     blocks_steps: []
     answered_at: '2026-12-01T02:07:08.238000+00:00'
     decision: D682
+  - ask: 'Scope: whether D678 (stored per-event predictions in FA runs/) extends to the amplitude_DSI project. amplitude_DSI
+      on lxplus: its runs/ hold 409 GB in 6502 run dirs (EOS 923.8 GB of 1.00 TB used): 274.8 GB model files, 132.4 GB stored
+      per-event predictions (preds .npy), 1.6 GB plots. Should your ''Then of course delete the model predictions'' also cover
+      amplitude_DSI''s 132 GB of stored predictions (aspect_ratio kept in full, as you said)?'
+    at: '2026-12-01T05:20:19+00:00'
+    searched: 'site decisions --project FA: D678 names stored per-event predictions in FA runs/ dirs only. Joaquin''s messages:
+      2026-12-01T01:25 ''Well, break down the amplitude dsi then...'' asks for the breakdown, not a deletion; 2026-12-01T02:07
+      ''Aspect ratio stays in full'' keeps one family, says nothing of the rest; 2026-11-14T04:31 (paper template), 2026-11-10T02:08
+      (upload), 2026-11-28T21:58, 2026-10-15T02:49, 2026-11-04T19:36, 2026-10-06T00:17 (transfer study plan), 2026-10-22T02:42
+      (sample-agnostic targets) are about other things'
+    blocks: deleting amplitude_DSI's stored predictions
+    blocks_steps: &id004
+    - 11
   owner:
     agent: a21b8d52cb75bf027
     state: working
@@ -56168,6 +56181,18 @@ entries:
       if:
       - 'condor_q answers from the worker: dry run then delete'
       - 'it never answers from a worker: run the class from the login node within its cap or report to the main session'
+  ask: 'Scope: whether D678 (stored per-event predictions in FA runs/) extends to the amplitude_DSI project. amplitude_DSI
+    on lxplus: its runs/ hold 409 GB in 6502 run dirs (EOS 923.8 GB of 1.00 TB used): 274.8 GB model files, 132.4 GB stored
+    per-event predictions (preds .npy), 1.6 GB plots. Should your ''Then of course delete the model predictions'' also cover
+    amplitude_DSI''s 132 GB of stored predictions (aspect_ratio kept in full, as you said)?'
+  waiting_since: '2026-12-01T05:20:19+00:00'
+  searched: 'site decisions --project FA: D678 names stored per-event predictions in FA runs/ dirs only. Joaquin''s messages:
+    2026-12-01T01:25 ''Well, break down the amplitude dsi then...'' asks for the breakdown, not a deletion; 2026-12-01T02:07
+    ''Aspect ratio stays in full'' keeps one family, says nothing of the rest; 2026-11-14T04:31 (paper template), 2026-11-10T02:08
+    (upload), 2026-11-28T21:58, 2026-10-15T02:49, 2026-11-04T19:36, 2026-10-06T00:17 (transfer study plan), 2026-10-22T02:42
+    (sample-agnostic targets) are about other things'
+  blocks: deleting amplitude_DSI's stored predictions
+  blocks_steps: *id004
 - id: cc_login_jobs
   title: 'CC login node: recurring and long scripts moved to Slurm (CC support''s email)'
   question: 'Can every non-interactive script we run on CC''s login node (the supervisor''s maintain commands: disk_watch,
@@ -68227,7 +68252,7 @@ entries:
       request; 2026-11-28T19:09 the meeting notes (''first decide on what preprocessing we do''), which predate MK''s setup
       and D657 and name no target for it, so (a) stays open; 2026-11-30T14:17 D657 itself, which adopts MK''s setup but prices
       nothing and says nothing on preprocessing or parent seeds'
-    blocks_steps: &id004
+    blocks_steps: &id005
     - 2
     - 3
     - 4
@@ -69112,7 +69137,7 @@ entries:
     request; 2026-11-28T19:09 the meeting notes (''first decide on what preprocessing we do''), which predate MK''s setup
     and D657 and name no target for it, so (a) stays open; 2026-11-30T14:17 D657 itself, which adopts MK''s setup but prices
     nothing and says nothing on preprocessing or parent seeds'
-  blocks_steps: *id004
+  blocks_steps: *id005
   checked_until: '2026-12-01T04:09:49+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
@@ -72991,7 +73016,7 @@ entries:
       through the hand-off plan, no HP value), 2026-10-23T02:46 (archiving models, unrelated), 2026-10-27T02:14 (figure text
       and slides, unrelated), 2026-11-12T18:42 (8 trials not enough per search, no default value), 2026-11-14T04:31 (the SciPost
       LaTeX draft, no HP default)'
-    blocks_steps: &id005
+    blocks_steps: &id006
     - 3
   owner:
     agent: a83341824f4b270a0
@@ -73488,5 +73513,5 @@ entries:
     through the hand-off plan, no HP value), 2026-10-23T02:46 (archiving models, unrelated), 2026-10-27T02:14 (figure text
     and slides, unrelated), 2026-11-12T18:42 (8 trials not enough per search, no default value), 2026-11-14T04:31 (the SciPost
     LaTeX draft, no HP default)'
-  blocks_steps: *id005
+  blocks_steps: *id006
   checked_until: '2026-12-01T02:11:22+00:00'
