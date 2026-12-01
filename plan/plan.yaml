@@ -70407,6 +70407,12 @@ entries:
     blocks: every submission of step 2
     blocks_steps:
     - 2
+    answered_at: '2026-12-01T18:37:04+00:00'
+    decision: D710
+    withdrawn_at: '2026-12-01T18:37:04+00:00'
+    withdrawn_why: 'The 761 GPU-h ask (batch 4096, 10 epochs each) is superseded: Joaquin chose batch 16384 from the frontier
+      and gave his go at ~285 GPU-h; D708 ''match compute, not epochs'' and D710 (compute matched as equal steps at equal
+      batch) replace the equal-epoch design it priced'
   - ask: 'GPU budget: about 761 GPU-h (V100 rates), above 100 with no decision covering it. Joaquin, the catalogue comparison
       at the catalog batch 4096 (the batch scan''s critical batch) with 10 epochs of each catalogue kept: 268311 steps on
       ours, 330078 on Daniel''s. At batch 4096 a V100 step on our catalogue takes 0.66 s (batch-scan trials at 4096, same
@@ -70425,7 +70431,7 @@ entries:
       no cost for this batch); 2026-11-28T19:09 (meeting notes that start this entry, no cost); 2026-09-30T02:14,2026-09-30T03:20,2026-09-30T14:30,2026-10-02T11:24,2026-10-02T23:46,2026-10-05T19:32,2026-10-06T00:17,2026-10-14T16:48,2026-10-22T17:42,2026-10-23T02:46,2026-10-24T14:35,2026-10-26T22:16,2026-10-29T15:59,2026-11-01T16:09,2026-11-03T09:01,2026-11-06T19:52,2026-11-06T22:31,2026-11-10T02:08,2026-11-11T03:32,2026-11-12T18:42,2026-11-13T00:03,2026-11-13T04:16,2026-11-13T06:45,2026-11-14T04:31,2026-11-16T20:00,2026-11-20T01:46,2026-11-20T02:29,2026-11-20T15:11,2026-11-22T02:55,2026-12-01T13:27,2026-12-01T15:54:
       other studies or earlier designs, none prices or approves this batch.'
     blocks: every submission of step 4 (the comparison)
-    blocks_steps: &id005
+    blocks_steps:
     - 4
   owner:
     agent: aa4d837bc7193b557
@@ -71833,25 +71839,6 @@ entries:
     units: null
     start: '2026-12-01T18:29:35+00:00'
     at: '2026-12-01T18:29:35+00:00'
-  ask: 'GPU budget: about 761 GPU-h (V100 rates), above 100 with no decision covering it. Joaquin, the catalogue comparison
-    at the catalog batch 4096 (the batch scan''s critical batch) with 10 epochs of each catalogue kept: 268311 steps on ours,
-    330078 on Daniel''s. At batch 4096 a V100 step on our catalogue takes 0.66 s (batch-scan trials at 4096, same model, same
-    catalogue) against 0.93 s at 16384, so 10 epochs cost about 2.8x what they did at 16384. Per catalogue-and-input cell
-    a 4-trial lr search at 2.5 epochs (~181 GPU-h), its best lr carried to 10 epochs by the lr law; then 3 seeds x 4 cells
-    at 10 epochs (~527 GPU-h; ~50 h each on a V100 for ours, ~38 h for Daniel''s, so they need H100s, ~17 h, or a checkpoint-resumed
-    chain past the ~20 h job limits); zero-shot reads ~14; fine-tunes on four processes held out of both catalogues (e+e-
-    -> c c~ g, u u~ -> photon Z Z Z, one-loop g g -> Z H, g g -> t t~ H) at 1e2/1e3/1e4 events with the lr and batch searched
-    as the small-data rule requires, 384 short runs ~38. Go at that cost, or cut to fewer epochs (5 epochs halves the pretraining,
-    ~380 GPU-h in all)?'
-  waiting_since: '2026-12-01T16:00:48+00:00'
-  searched: 'site decisions --project FA: D629 names the work without a cost; D649 and D692-D697 set the design, none prices
-    it. Joaquin''s messages read: 2026-12-01 ''Why 16384? Didn''t we find a smaller b_crit?? Why 144 fine tunes?'' (relayed
-    by the main session: batch and fine-tune layout, no cost); 2026-12-01T15:35 (D696/D697: design, no go at a cost); 2026-12-01T15:28
-    (10 epochs, 4 cells: design, no cost); 2026-12-01T11:18 (D686 lr law, no cost); 2026-11-28T21:58 (the earlier HPO design,
-    no cost for this batch); 2026-11-28T19:09 (meeting notes that start this entry, no cost); 2026-09-30T02:14,2026-09-30T03:20,2026-09-30T14:30,2026-10-02T11:24,2026-10-02T23:46,2026-10-05T19:32,2026-10-06T00:17,2026-10-14T16:48,2026-10-22T17:42,2026-10-23T02:46,2026-10-24T14:35,2026-10-26T22:16,2026-10-29T15:59,2026-11-01T16:09,2026-11-03T09:01,2026-11-06T19:52,2026-11-06T22:31,2026-11-10T02:08,2026-11-11T03:32,2026-11-12T18:42,2026-11-13T00:03,2026-11-13T04:16,2026-11-13T06:45,2026-11-14T04:31,2026-11-16T20:00,2026-11-20T01:46,2026-11-20T02:29,2026-11-20T15:11,2026-11-22T02:55,2026-12-01T13:27,2026-12-01T15:54:
-    other studies or earlier designs, none prices or approves this batch.'
-  blocks: every submission of step 4 (the comparison)
-  blocks_steps: *id005
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
@@ -75216,7 +75203,7 @@ entries:
       or the 3x offset), 2026-10-26T02:03 (asks for quick Muon vs AdamW tests, not a default change), 2026-09-28T15:30 (diagram
       encoder and ema complaint, unrelated)'
     blocks: the default.yaml optimizer change only
-    blocks_steps: &id006
+    blocks_steps: &id005
     - 3
   owner:
     agent: acdebbc7902abe11c
@@ -75760,4 +75747,4 @@ entries:
     or the 3x offset), 2026-10-26T02:03 (asks for quick Muon vs AdamW tests, not a default change), 2026-09-28T15:30 (diagram
     encoder and ema complaint, unrelated)'
   blocks: the default.yaml optimizer change only
-  blocks_steps: *id006
+  blocks_steps: *id005
