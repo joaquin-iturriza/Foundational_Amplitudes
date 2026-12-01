@@ -7,6 +7,10 @@ an arm has two) under one setup against another, every set of classes in its own
   muon      AdamW against Muon, final models of the 68224-step pair (muon_long.RUNS)            -> figs/paper_muon
   examples  true and predicted ln|M|^2 on three pp test classes at Muon's 10/50/90th percentile of per-probe MSE,
             ratio panel below                                                                   -> figs/paper_muon_examples_{a,b,c}
+--med (pidqn, muon, target): the same figures in the median of |log(|M|^2_pred/|M|^2_true)| per probe (D714), the
+      catalog_v4 reads from data/reads_med (med_reads.py), the catalog_v3 short reads from their saved predictions
+      (catalog_v3/short_reads.py read); target's left panel alone (the 448-process arms of its right panel have no
+      per-event predictions)                                                            -> figs/<same name>_med
   ft        fine-tunes of the AdamW and Muon parents at the parent's standardization against D, each parent's
             zero shot (step 0) and scratch (analysis/catalog_v3/data/muon_ft.json)              -> figs/paper_muon_ft
   pp        catalog_v4 with a 0.25 default-sampled share against the arm that trains its hadronic tree classes on
@@ -30,11 +34,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, ROOT)
+sys.path.append(os.path.join(ROOT, "analysis", "catalog_v3"))   # short_reads (--med); after catalog_v4 so its names win
 import mixture_ab as m
 import plot_style as ps
 
 FIGS = os.path.join(HERE, "figs")
 MSE_LAB = r"MSE$(\log|\mathcal{M}|^2)$"
+MED = "--med" in sys.argv
+if MED:
+    sys.argv.remove("--med")
+Q_LAB = r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$" if MED else MSE_LAB
+SUF, KEY = ("_med", "med") if MED else ("", "mse")
 
 
 def by_class(x, cls):
@@ -55,7 +65,7 @@ def pair_sets(run_a, run_b, sets, cls):
         for r in reads:
             for run, acc in ((run_a, xa), (run_b, xb)):
                 seeds = run if isinstance(run, tuple) else (run,)
-                acc.update({(r, k): v for k, v in m.side([m.read_of(s, r) for s in seeds]).items()})
+                acc.update({(r, k): v for k, v in m.side([m.read_of(s, r, KEY) for s in seeds]).items()})
         keys = set(xa) & set(xb)
         a, b = by_class({k: xa[k] for k in keys}, cls), by_class({k: xb[k] for k in keys}, cls)
         cs = sorted(set(a) & set(b))
@@ -148,12 +158,13 @@ def pidqn():
     nu_tau and quartic vertices (paper_unseen)."""
     g = pair_sets(m.PIDQN["qn"], m.PIDQN["pid"], SETS, m.class_of())
     fig, a = ps.figure(width="half")
-    scatter_ax(a, g, f"{MSE_LAB}, particles encoded\nby their quantum numbers",
-               f"{MSE_LAB}, particles encoded\nby particle IDs", "paper_pidqn", legend="upper left")
-    ps.save(fig, os.path.join(FIGS, "paper_pidqn"))
+    xl, yl = ((f"{Q_LAB},\nquantum numbers", f"{Q_LAB},\nparticle IDs") if MED else   # axis = formula, arm in <=2 words
+              (f"{MSE_LAB}, particles encoded\nby their quantum numbers", f"{MSE_LAB}, particles encoded\nby particle IDs"))
+    scatter_ax(a, g, xl, yl, "paper_pidqn", legend="upper left")
+    ps.save(fig, os.path.join(FIGS, "paper_pidqn" + SUF))
     fig, b = ps.figure(width="half")
     unseen(b)
-    ps.save(fig, os.path.join(FIGS, "paper_unseen"))
+    ps.save(fig, os.path.join(FIGS, "paper_unseen" + SUF))
 
 
 def muon():
@@ -161,10 +172,11 @@ def muon():
     import muon_long as ml
     g = pair_sets(ml.RUNS["muon"], ml.RUNS["adamw"], SETS, m.class_of())
     fig, axs = ps.figure(ncols=2, nrows=2)
-    scatter_ax(axs[0][0], g, f"{MSE_LAB}, Muon optimizer", f"{MSE_LAB}, AdamW optimizer", "paper_muon",
+    scatter_ax(axs[0][0], g, *((f"{Q_LAB},\nMuon", f"{Q_LAB},\nAdamW") if MED else
+                               (f"{MSE_LAB}, Muon optimizer", f"{MSE_LAB}, AdamW optimizer")), "paper_muon",
                legend="upper left")
     examples([axs[0][1], axs[1][0], axs[1][1]])
-    ps.save(fig, os.path.join(FIGS, "paper_muon"))
+    ps.save(fig, os.path.join(FIGS, "paper_muon" + SUF))
 
 
 
@@ -174,7 +186,7 @@ def examples(axes):
     col = {"muon": ps.C.blue, "adamw": ps.C.vermillion}
     lab = {"muon": "Muon optimizer", "adamw": "AdamW optimizer"}
     h = {k: json.load(open(os.path.join(m.READS, f"{run}_hists.json"))) for k, run in ml.RUNS.items()}
-    mu = m.read_of(ml.RUNS["muon"], "PP4")
+    mu = m.read_of(ml.RUNS["muon"], "PP4", KEY)   # the examples at percentiles of the plotted error
     keys = sorted((p for p in mu if f"PP4:{p}" in h["muon"] and f"PP4:{p}" in h["adamw"]), key=lambda p: mu[p])
     pick = [keys[int(q * (len(keys) - 1))] for q in (0.1, 0.5, 0.9)]
     def rebin(e, c):
@@ -264,6 +276,9 @@ def pp():
 
 def target():
     res = json.load(open(os.path.join(ROOT, "analysis", "catalog_v3", "data", "short_reads.json")))
+    if MED:   # per probe from the saved predictions; the json's probe sets
+        import short_reads as sr
+        res = {k: {a: {"probes": sr.read(k, a)} for a in res[k]} for k in ("baseline", "dimensionless")}
     extra = ("H2p5", "H7E")
     groups = []
     for grp, lab in ((None, "held out, multiplicity\nand energy as pretrained"), ("H2p5", "held out, $2\\to5$\n(pretrained $\\leq2\\to4$)"),
@@ -274,14 +289,18 @@ def target():
                 continue
             px, py = res["baseline"][a].get("probes", {}), res["dimensionless"][a].get("probes", {})
             for p in sorted(set(px) & set(py)):
-                xs.append(px[p]["mse"]); ys.append(py[p]["mse"])
+                xs.append(px[p][KEY]); ys.append(py[p][KEY])
         groups.append((lab, np.array(xs), np.array(ys)))
-    fig, (a, b) = ps.figure(ncols=2)
-    scatter_ax(a, groups, "zero-shot " + MSE_LAB + ",\n" + r"trained on $\log|\mathcal{M}|^2$ in GeV",
-               "zero-shot " + MSE_LAB + ",\n" + r"trained on dimensionless $\log|\mathcal{M}|^2$", "paper_target",
+    fig, axs = ps.figure(ncols=1 if MED else 2, width="half" if MED else "full")
+    a = axs if MED else axs[0]
+    xl, yl = ((Q_LAB + ",\n" + r"target $|\mathcal{M}|^2$", Q_LAB + ",\n" + r"target $A^*$") if MED else
+              ("zero-shot " + MSE_LAB + ",\n" + r"trained on $\log|\mathcal{M}|^2$ in GeV",
+               "zero-shot " + MSE_LAB + ",\n" + r"trained on dimensionless $\log|\mathcal{M}|^2$"))
+    scatter_ax(a, groups, xl, yl, "paper_target",
                legend="upper left")
-    inputs(b)
-    ps.save(fig, os.path.join(FIGS, "paper_target"))
+    if not MED:
+        inputs(axs[1])
+    ps.save(fig, os.path.join(FIGS, "paper_target" + SUF))
 
 
 def pp_direct():
@@ -331,13 +350,17 @@ def unseen(ax):
     groups = (("H1", "only seen\nparticles,\nvertices"), ("H4", "unseen\nquartic\nvertex"), ("H3p", "unseen\n" r"$\tau$ or $\nu_\tau$"))
     rng = np.random.default_rng(0)
     for i, ((a, lab), c) in enumerate(zip(groups, COLS)):
-        v = np.array([x["mse"] for x in t[a]["probes"].values()])
+        if MED:
+            import short_reads as sr
+            v = np.array([sr.read("dimensionless_twin", a)[p]["med"] for p in t[a]["probes"]])
+        else:
+            v = np.array([x["mse"] for x in t[a]["probes"].values()])
         ax.scatter(i + rng.uniform(-0.25, 0.25, v.size), v, color=c, alpha=0.5, s=8, linewidths=0, rasterized=True)
         ax.plot([i - 0.35, i + 0.35], [np.median(v)] * 2, color="k", lw=1.5)
         print(f"  unseen {lab!r}: {v.size} processes, median {np.median(v):.3g}")
     ax.set_xticks(range(len(groups)), [lab for _, lab in groups]); ax.set_xlim(-0.6, len(groups) - 0.4)
     ax.set_yscale("log")
-    ax.set_ylabel(f"zero-shot {MSE_LAB}, pretrained\n" + r"without $\tau$, $\nu_\tau$, quartic vertices")
+    ax.set_ylabel(Q_LAB if MED else f"zero-shot {MSE_LAB}, pretrained\n" + r"without $\tau$, $\nu_\tau$, quartic vertices")
     ax.plot([], [], color="k", lw=1.5, label="median")
     ps.legend(ax, "upper left")
 
@@ -369,5 +392,7 @@ def inputs(ax):
 
 if __name__ == "__main__":
     fns = {"pidqn": pidqn, "muon": muon, "ft": ft, "ft_median": lambda: ft("muon_ft.json", FT_MEDIAN, "paper_muon_ft_median"), "ft_low": lambda: ft("muon_ft_lowloss.json", FT_LOW, "paper_muon_ft_lowloss"), "pp": pp, "target": target, "pp_direct": pp_direct, "pp_bound": pp_bound}
+    if MED:   # pp_bound: its pp-only arm's predictions were deleted on CC; ft, pp, pp_direct are not this request's
+        fns = {k: fns[k] for k in ("pidqn", "muon", "target")}
     for k in (fns if sys.argv[1:] in ([], ["all"]) else sys.argv[1:]):
         fns[k]()

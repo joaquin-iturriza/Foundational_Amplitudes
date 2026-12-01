@@ -4,6 +4,7 @@ its saved truth t and the run's prediction q, both log|M|^2 on 2000 validation e
   mse     mean (q - t)^2, the zero-shot error
   level   the mean of q - t squared, the part one number per process removes
   shape   the variance of q - t, what is left after that number
+  med     median |q - t|, the median of |log(|M|^2_pred/|M|^2_true)| (D714)
 Per arm and axis: the medians over its probes, the 10% and 90% quantiles of the MSE, the probe count against the
 axis recipe's (recipes/catalog_v3_heldout_<axis>.yaml; the pp-trained arm's and the twin's own axes likewise), and every
 expected probe with no prediction, listed by name (a probe that errored on the site writes no .npz). A sign-changing one-loop pool (H5, the twin's H3p) is read on
@@ -62,7 +63,7 @@ def read(arm, axis):
             continue
         d = z["q"].astype(float) - z["t"].astype(float)
         rows[os.path.basename(f)[:-4]] = {"mse": float(np.mean(d ** 2)), "level": float(np.mean(d) ** 2),
-                                          "shape": float(np.var(d))}
+                                          "shape": float(np.var(d)), "med": float(np.median(np.abs(d)))}
     if foreign:
         print(f"{arm} {axis}: {foreign} reads not of the axis recipe dropped")
     if phys["allowed"]:

@@ -338,16 +338,17 @@ def bound():
     print(json.dumps(out))
 
 
-def read_of(run, read):
+def read_of(run, read, key="mse"):
     """{probe: mse} of one run on one read (the held-out axes pooled, catalog_v4 probes only: a control job of the
-    shared-folder era also read catalog_v3's v3_* probes there), or None when a file is missing."""
+    shared-folder era also read catalog_v3's v3_* probes there), or None when a file is missing; key="med" the
+    median |log(|M|^2_pred/|M|^2_true)| instead (data/reads_med, med_reads.py)."""
     axes = HELD if read == "held" else (read,)
     out = {}
     for ax in axes:
-        f = os.path.join(READS, f"{run}_{ax}.json")
+        f = os.path.join(READS if key == "mse" else os.path.join(DATA, "reads_med"), f"{run}_{ax}.json")
         if not os.path.exists(f):
             return None
-        out.update({(ax, p) if read == "held" else p: x for p, x in json.load(open(f))["mse"].items()
+        out.update({(ax, p) if read == "held" else p: x for p, x in json.load(open(f))[key].items()
                     if read != "held" or p.startswith("v4_")})
     return out
 
