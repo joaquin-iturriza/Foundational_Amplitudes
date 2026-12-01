@@ -13,10 +13,10 @@ cl = {k: v for k, v in d.items() if isinstance(v, dict) and not k.startswith("_"
 HW = r"$(q_{84}-q_{16})/2$ of "
 
 
-def scatter(base, ys, ylab):
+def scatter(base, ys, ylab, loc, lo):
     fig, ax = ps.figure(1)
     ax.set_xscale("log"); ax.set_yscale("log")
-    lo, hi = 0.01, 5.0
+    hi = 5.0
     ax.plot([lo, hi], [lo, hi], color="0.5", linestyle=":", label="$y=x$")
     for key, lab, c in ys:
         cat = [k for k in cl if k != "ee_tt_loop"]
@@ -24,10 +24,10 @@ def scatter(base, ys, ylab):
         ax.plot([cl["ee_tt_loop"]["V/B"]], [cl["ee_tt_loop"][key]], "*", color=c, label=lab + r", $e^+e^-\to t\bar t$")
     ax.set_xlim(lo, hi); ax.set_ylim(lo, hi); ax._ps_equal_limits = True
     ax.set_xlabel(HW + r"$\ln|V/B|$"); ax.set_ylabel(ylab)
-    ps.legend(ax, "lower right")
+    ps.legend(ax, loc)
     ps.save(fig, os.path.join(HERE, "figs", base))
 
 
-scatter("loop_k", [("V/(BK)", r"$\ln|V/(BK)|$", ps.C.vermillion)], HW + r"$\ln|V/(BK)|$")
+scatter("loop_k", [("V/(BK)", r"$\ln|V/(BK)|$", ps.C.vermillion)], HW + r"$\ln|V/(BK)|$", "upper left", 1e-3)
 scatter("loop_stack", [("V/R", r"$\ln|V/R|$", ps.C.blue), ("V/(BR)", r"$\ln|V/(BR)|$", ps.C.vermillion)],
-        HW + "the target")
+        HW + "the target", "lower right", 1e-2)
