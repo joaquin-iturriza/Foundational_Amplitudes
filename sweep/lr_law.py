@@ -51,6 +51,24 @@ def lr_centre(setting, t_steps, d_train=None, optimizer="MuonAdamW", batchsize=1
     return c
 
 
+def require_explicit_defaults(cfg, where=""):
+    """Refuse a sweep config without base_config that leaves training.optimizer (and, with a parent, fine_tune.layer_decay)
+    to config/default.yaml: it became MuonAdamW / 0.9 (D685/D687/D722), so an older AdamW sweep would silently change."""
+    if not cfg or cfg.get("base_config"):
+        return cfg
+    fixed = cfg.get("fixed_params") or {}
+    names = {e.get("name") for e in cfg.get("search_space") or []}
+    need = ["training.optimizer"]
+    if str(fixed.get("fine_tune.pretrained_path", "null")) not in ("null", "None", ""):
+        need.append("fine_tune.layer_decay")
+    miss = [k for k in need if k not in fixed and k not in names]
+    if miss:
+        raise SystemExit("%ssweep config has no base_config and leaves %s to config/default.yaml (now MuonAdamW / layer_decay 0.9,"
+                         " D685/D687/D722): set %s explicitly in fixed_params to what the sweep's trials run (AdamW and 1.0 for"
+                         " an older one)" % (where + ": " if where else "", ", ".join(miss), "/".join(miss)))
+    return cfg
+
+
 def apply_lr_law(cfg):
     """Set the searched lr entry's window from cfg['lr_law'] at the sweep's single fidelity; returns cfg. Applied once:
     the window is recorded as lr_law.applied, so a later widening (sweep/extend_sweep.py) is kept."""

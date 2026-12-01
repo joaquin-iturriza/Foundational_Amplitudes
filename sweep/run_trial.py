@@ -77,7 +77,8 @@ RETRY_DELAY_S  = 30
 
 def load_config(path):
     with open(path) as f:
-        return siteconf.resolve(yaml.safe_load(f))
+        from sweep.lr_law import require_explicit_defaults
+        return require_explicit_defaults(siteconf.resolve(yaml.safe_load(f)), path)
 
 
 def compute_hpo_objective(result: dict, scaling_law_cfg: dict) -> float | None:

@@ -8,7 +8,7 @@ orders. Research threads: joint multi-process pretraining, scaling laws, fine-tu
 hyperparameter sweeps; the training data is a MadGraph process catalog generated here (catalog_v4).
 
 Entry points: `run.py` (Hydra, config root `config/`, default `amplitudes`) builds the experiment of `experiment.py`
-on `base_experiment.py`; the model is μP LLoCa (`models/lloca.py`, `config/model/lloca.yaml`); sweeps live in
+on `base_experiment.py`; the default model is μP L-GATr slim (`models/lgatr_slim_mup.py`, `config/model/lgatr_slim.yaml`); `model=lloca` selects μP LLoCa; sweeps live in
 `sweep/`; generation is `mg5_pipeline_final.py` driven by `recipes/gen_catalog_v4.py`; work in progress is
 `plan/plan.yaml`, read and written through `tools/plan.py`; results are `docs/results.tex`. The working copy is
 `~/work/FA` on branch `trunk`; the local machine has a CPU environment `.venv-cpu` for tests and dry runs, and GPUs exist only
@@ -64,7 +64,7 @@ on the sites (`~/work/CLAUDE.md`).
 - A brief to an agent starts from `plan/step_prompt.txt`; what is added may narrow the task, never override its scope or capacity rules.
 - What we give someone outside (a package, a repo) holds only what its use opens, traced by running it, never our code tree or data wholesale, and no instructions they do not need.
 - Work I ask for on someone else's specification (an email, slides) carries its text, saved in the checkout under a gitignored path, in every brief and design of it; a design without that text, or departing from it or from what I asked, fails design review and is fixed before it runs: naming a departure never makes it acceptable.
-- μP only: the maintained models are μP LLoCa (`model: lloca`, the default), μP L-GATr (`lgatr_mup`) and μP L-GATr slim (`lgatr_slim`); everything else is legacy, ignored unless I ask, never fixed or used in a solution.
+- μP only: the maintained models are μP L-GATr slim (`lgatr_slim`, the default), μP LLoCa (`lloca`) and μP L-GATr (`lgatr_mup`); everything else is legacy, ignored unless I ask, never fixed or used in a solution.
 - A hyperparameter question goes through a single-fidelity DyHPO sweep over the template's coupled space, never a hand-rolled grid, whatever it is called; a one-HP search runs only when I ask for it or on my yes to an explicit proposal with its reason [D241]; job arrays are for non-HP axes (seeds, data tags, ablation flags).
 - A code lookup (where something is defined, called or set in trunk's committed code) goes first to DeepSeek (`python3 tools/labllm.py lookup "<question>"`); the asker reads the functions it cites, records `labllm.py check`, and launches an Explore agent only when the answer is wrong or missing [D541]. Lookup agents (Explore, claude-code-guide) run at low effort.
 

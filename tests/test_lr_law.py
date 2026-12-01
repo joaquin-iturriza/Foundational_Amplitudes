@@ -100,3 +100,18 @@ def test_scaling_cells_get_their_own_window():
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+def test_require_explicit_defaults():
+    from sweep.lr_law import require_explicit_defaults
+    ok = {"fixed_params": {"training.optimizer": "AdamW"}}
+    assert require_explicit_defaults(ok) is ok
+    with pytest.raises(SystemExit):
+        require_explicit_defaults({"fixed_params": {}})
+    ft = {"fixed_params": {"training.optimizer": "AdamW", "fine_tune.pretrained_path": "/x.pt"}}
+    with pytest.raises(SystemExit):
+        require_explicit_defaults(ft)
+    ft["fixed_params"]["fine_tune.layer_decay"] = 1.0
+    require_explicit_defaults(ft)
+    require_explicit_defaults({"base_config": "/run", "fixed_params": {}})
+    require_explicit_defaults(TPL)

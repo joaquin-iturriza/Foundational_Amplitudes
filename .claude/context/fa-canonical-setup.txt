@@ -8,10 +8,10 @@ run config disagrees with this table, the table wins.
 
 | Knob | Value | Kind |
 |---|---|---|
-| `model` / `net.num_blocks` / `net.attn_reps` | `lloca` / `8` / `8x0n+2x1n` | fixed |
-| `net.num_heads` (μP width axis) | run-design (default 8); tune lr once, reuse across width | per-run |
+| `model` / `net.num_blocks` | `lgatr_slim` for every new run, HPs as for LLoCa, until the Z+ng LLoCa-vs-slim comparison [D721] / `8` | fixed |
+| μP width axis | `net.hidden_v_channels`/`hidden_s_channels` (slim; LLoCa: `net.num_heads`) | per-run |
 | `particle_encoder_hidden` (MLP embed) | `0` (off, linear embed; `docs/results.tex` `tab:bigrun_arms`) | fixed |
-| `use_diagrams` / `diagram_encoder_impl` / `d_diag` | `false` for every run, catalog pretrainings included [Joaquin 2026-12-01: "it should be disabled by default"]; on only where a decision names it (D45/D59 were for the runs on Daniel's catalogue of that round, never a catalog default) | fixed |
+| `use_diagrams` / `diagram_encoder_impl` / `d_diag` | `false` for every run, catalog pretrainings included; on only where a decision names it [D709] | fixed |
 | `use_PIDs` | `false` | fixed |
 | `spin_onehot`/`color_onehot`/`generation_onehot`/`prop_is_massless`/`standardize_props` | all `true` | fixed |
 | physics levers `coupling_scalars`/`internal_mass_scalars`/`offshell_per_event` | `true` for the production joint run (`internal_mass_scalars` carries the off-shellness columns); `internal_mass_pdgs=[23,6,25,24]` (the W added by D506, the config default; init_data refuses a new training run with off-shellness and no 24); `mass_from_momenta` stays `false` (redundant, `tab:levers`). Off-shellness needs the diagram sidecars `data/diagrams/<process>.diagrams.json` (gitignored; `tools/dump_diagrams.py --all`, CPU); the run log line `offshell_per_event: built propagator masks for N/P processes` must show N = P, else the flag is silently a no-op | per-run (need recipe+sidecars) |
@@ -19,17 +19,16 @@ run config disagrees with this table, the table wins.
 | target-side levers `data.target_propagators` (+`target_propagator_tchannel`, `_max_final: 2`) / `training.sign_head` | adopted at the catalog working point (catalog census, three seeds each; off by default, switch on for the full-horizon catalog sweep). Not for single-process runs: in the transfer study (`sec:ladder`) the t-channel factor sets a loss floor and the Breit-Wigner factor loses in all seeded cells, so it runs both off (`tp3_`; `tp2_` = t-channel off only). They change the target, so their `val_loss_no_reg` is not comparable to runs without them (`analysis/catalog_v2/signed_compare.py` re-bases the signed pools); frozen stats record `target_propagators` and a mismatch asserts | per-run |
 | `use_balanced_sampler` | `false` (equal/uniform sampler) | fixed |
 | `loss` / `loss_aggregation` / `regularization` | `HETEROSC` / `mean` (forced under HETEROSC, training and validation; `geometric_mean` is the default under MSE) / `L2` | `L2` fixed; loss HETEROSC [D52, D71], `MSE` only with a stated reason |
-| **model** | **L-GATr slim (`model: lgatr_slim`)** for every new run, HPs as for LLoCa, until the Z+ng LLoCa-vs-slim comparison decides [Joaquin 2026-12-01: "we settled on lgatr slim as the default network ... we just switch lloca for it for now"] | default |
-| **`training.batchsize`** | **`16384`** (biggest that fits; ~36 events/dataset/batch over 448 sets) | config default only; a catalog pretraining's batch and epochs are chosen on the loss-against-wall-time frontier at its compute budget, from the scan's law S=S_min(1+B_crit/B) (par:cbs_scan: B_crit 2500-6690 over the three targets), the loss reached at given steps and the measured step time per batch, never taken as a fixed value [D649, Joaquin 2026-12-01]; a fine-tune takes the batch that worked in existing fine-tunes or short trainings of its regime and searches it only in a regime with none; a study at another data size or in another comparison's conditions sets its own in its design [D514, D524]; |
-| target | **R as in eq. 3** (Suprio's antenna target with our extension, preproc_settle arm A2): `data.target_physics_factor`, `target_physics_antenna=true`, `target_physics_dim_ref=shat`, `target_physics_dim_only=true`, `target_physics_orders=true`, `target_physics_iden=true` | every new run, no exception [Joaquin 2026-12-01: "R is decided to be the thing that we use, there is no question about it."]; the older `qperp` eikonal target (trial_1262) is legacy |
+| **`training.batchsize`** | **`16384`** | config default. Catalog pretraining: batch and epochs on the loss-against-wall-time frontier at its budget, from S=S_min(1+B_crit/B) (`par:cbs_scan`), the loss at given steps and the step time per batch [D649, D698, D699]. Fine-tune: the batch of existing fine-tunes in its regime, searched only in a new regime [D700]. Another data size or comparison sets its own [D514, D524] |
+| target | **R** = the physics factor of the target, `data.target_physics_factor=true`, `target_physics_antenna=true`, `target_physics_dim_ref=shat`, `target_physics_dim_only=true`, `target_physics_orders=true`, `target_physics_iden=true` (`config/amplitudes.yaml`) | every new run, no exception [D706]; the older `qperp` eikonal target (trial_1262) is legacy |
 | **`evaluation.batchsize`** | **`16384`** (eval forward-only → match train BS) | fixed |
 | `num_workers` | `2` | fixed |
 | `dtype` / `allow_tf32` / `fused_optimizer` | `float32` / `true` (no-op V100) / `true` | fixed |
-| optimizer / betas / eps / weight_decay | `MuonAdamW` (`optim/muon.py`; Muon on μP hidden matrices, AdamW `[0.9,0.999]` / `1e-8` / `0` on the rest) for pretraining and fine-tuning, set in the template's `fixed_params` (`training.optimizer`; `config/default.yaml` keeps AdamW, which older sweep configs rely on) [D155, D158, D685] | optimizer fixed; `muon_weight_decay` swept |
+| optimizer / betas / eps / weight_decay | `MuonAdamW` (`optim/muon.py`; Muon on μP hidden matrices, AdamW `[0.9,0.999]` / `1e-8` / `0` on the rest) for pretraining and fine-tuning, also the `config/default.yaml` default; a sweep config without `base_config` must still set `training.optimizer` (and `fine_tune.layer_decay` with a parent) in `fixed_params`, refused otherwise (`sweep/lr_law.py` `require_explicit_defaults`) [D155, D158, D685, D722] | optimizer fixed; `muon_weight_decay` swept |
 | `scheduler` / `cosanneal_warmup_frac` / `clip_grad_norm` | `CosineAnnealingLR` / `0.10` / `5` | fixed [D685] |
 | `regularization_lambda` | `1e-8` | fixed [D685] |
 | `training.lr` | searched; window from the template's `lr_law` block (HPO rule 2) [D686, D687] | per-run |
 | EMA (`ema` top-level flag) | `false`, not searched | fixed [D685] |
-| fine-tune | full retrain + layer-decay `0.9` (not searched; the template's `fixed_params`, `config/default.yaml` keeps 1.0) [D687] | fixed |
+| fine-tune | full retrain + layer-decay `0.9` (not searched; `config/default.yaml` default and the template's `fixed_params`) [D687, D722] | fixed |
 
 Sweep search ranges: HPO rule 3 (section fa-sweeps-and-hpo). Quick tests pass `evaluation.train_subsample=2000` (default 10000 per process).

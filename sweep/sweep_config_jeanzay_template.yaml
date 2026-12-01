@@ -27,7 +27,7 @@ fidelity_schedule:
 fixed_params:
   data.data_path: ${PROJECT_DIR}/data/
   data.dataset: '[ee_uu_91GeV_amplitudes]'
-  model: lloca
+  model: lgatr_slim
   plot: 'true'
   training.batchsize: 16384          # decided operating point: biggest BS that fits (nh<=8, V100 32GB)
   evaluation.batchsize: 16384        # eval forward-only -> match train BS, never eval slower
@@ -45,7 +45,7 @@ fixed_params:
   fine_tune.layer_decay: 0.9         # inert without fine_tune.pretrained_path
   # MuonAdamW (optim/muon.py) for pretraining and fine-tuning, the user's switch to Muon (2026-10-26, "seems obvious
   # that we should switch to muon", D155; docs/results.tex par:v3_muon). Muon is the default since D685
-  # (2026-12-01), carried here: config/default.yaml keeps AdamW because 4770 older sweep configs rely on it.
+  # (2026-12-01), carried here.
   training.optimizer: MuonAdamW
 
 # lr window (D686, D687 "center the window and keep search"): sweep/lr_law.py sets training.lr's low/high to

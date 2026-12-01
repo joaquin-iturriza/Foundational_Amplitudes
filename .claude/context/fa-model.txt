@@ -4,6 +4,9 @@ Maintained wrappers: LLoCa `wrappers.AmplitudeLLoCaWrapper` → `models.lloca.LL
 `wrappers.AmplitudeLGATrMuPWrapper` → `models.lgatr_mup.MuPLGATr`; L-GATr slim `wrappers.AmplitudeLGATrSlimMuPWrapper`
 → `models.lgatr_slim_mup.MuPLGATrSlim`.
 
+Config `config/model/lgatr_slim.yaml` (default): wrapper `wrappers.AmplitudeLGATrSlimMuPWrapper` → `models.lgatr_slim_mup.MuPLGATrSlim`;
+μP width axes `net.hidden_v_channels`/`hidden_s_channels` (base/delta (4,8)/(8,16)); `num_heads` 2 is fixed structure; `layout` "2.0".
+
 Config `config/model/lloca.yaml`:
 - Wrapper: `wrappers.AmplitudeLLoCaWrapper` → net `models.lloca.LLOCAMuPTransformer`.
 - The net: `LearnedPDFrames` framesnet (equivariant local frames via `EquiMLP`)

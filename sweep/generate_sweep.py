@@ -30,9 +30,9 @@ if _project_dir not in sys.path:
 
 
 def load_config(path):
-    from sweep.lr_law import apply_lr_law
+    from sweep.lr_law import apply_lr_law, require_explicit_defaults
     with open(path) as f:
-        return apply_lr_law(siteconf.resolve(yaml.safe_load(f)))
+        return apply_lr_law(require_explicit_defaults(siteconf.resolve(yaml.safe_load(f)), path))
 
 
 def _sweep_dirs(cfg, sweep_name):

@@ -28,8 +28,8 @@ cmds: \bLLOCA_[A-Z_]+=, \bbench_workers_ab\.sh\b
 - **NOT done (deliberately):**
   - L2-reg → decoupled `weight_decay`: would remove a model-sized backward term, but
     the L2 reg is added into the tracked loss (`loss_no_reg`, `val_loss_no_reg`,
-    checkpoint selection, HPO objective) and `regularization_lambda` is a tuned sweep
-    HP — converting it would silently break continuity with existing sweep results.
+    checkpoint selection, HPO objective) and `regularization_lambda` was a tuned sweep
+    HP (now fixed, D685) — converting it would break continuity with existing sweep results.
   - `torch.compile`: the compute is dominated by the framesnet (torch_geometric
     message passing) and xformers attention, neither of which compiles — heavy graph
     breaks for ~no gain. Also `torch.compile(self.model)` prefixes `state_dict` keys
