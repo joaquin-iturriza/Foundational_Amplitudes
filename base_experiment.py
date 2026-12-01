@@ -1710,6 +1710,12 @@ class BaseExperiment:
             nm = list(self._amp_npart)
             m, sd, _ = parent_target_standardization(pst, [self._amp_npart[k] for k in nm], names=nm)
             pm, psd = np.unique(np.round(m, 12)), np.unique(np.round(sd, 12))
+        if len(pm) > 1 or len(psd) > 1:
+            # a per-dataset parent (data.preprocess_per_dataset over several processes) has one standardization per
+            # process and none for a process it never saw: no single parent function to preserve (FA-ccin2p3-c28bf040)
+            LOGGER.info(f"Fine-tuning: head NOT mapped (target_stats=own): the parent has {len(pm)} per-process target "
+                        f"standardizations; its readout is loaded unchanged")
+            return
         om, osd = (np.unique(np.round(np.ravel(np.asarray(x, dtype=float)), 12)) for x in (self.prepd_mean, self.prepd_std))
         assert len(pm) == len(psd) == len(om) == len(osd) == 1, (
             f"target_stats=own head map needs one target standardization on each side: parent {pm}, {psd}; run {om}, {osd}")

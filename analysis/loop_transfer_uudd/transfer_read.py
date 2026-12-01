@@ -31,6 +31,7 @@ PROBES = ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo")
 LAB = {"uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$, one loop", "uubar_ZZ_nlo": r"$u\bar u\to ZZ$, one loop",
        "gg_ttbar_nlo": r"$gg\to t\bar t$, one loop"}
 KS = (4, 5, 6, 7, 8)
+FAM = "ltumk_slim_"   # the L-GATr slim study (D721); ltumk_ is the cancelled LLoCa side result
 ARMS = ("scr", "scrvb", "ftT", "ftTL")
 NAME = {"scr": "from scratch", "scrvb": "$V/B$ from scratch", "ftT": "fine-tuned from\ntree pretraining",
         "ftTL": "fine-tuned from\ntree + loop pretraining"}
@@ -91,7 +92,7 @@ def tags():
     for p in PROBES:
         for a in ARMS:
             for k in KS:
-                s = f"ltumk_{a}_{p}_d{k}"
+                s = f"{FAM}{a}_{p}_d{k}"
                 b = best(s)
                 if b is None:
                     continue
@@ -138,7 +139,7 @@ def measures(vt, vp, b):
 
 
 def runs_of(z, p, a, k, sfx_map):
-    s = f"ltumk_{a}_{p}_d{k}"
+    s = f"{FAM}{a}_{p}_d{k}"
     b = best(s)
     if b is None:
         return {}

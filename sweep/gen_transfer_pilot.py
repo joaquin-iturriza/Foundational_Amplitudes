@@ -124,6 +124,9 @@ SEC_PER_STEP, OVERHEAD_MIN = 0.45, 15              # bs 16384 on a V100 (gen_sol
 # median trial walls (analysis/transfer/finetune_hp.json: 0.28 h for 8000 steps at k = 8), start-up and eval included;
 # cluster.time is then the trial's need (drive.py adds its 1.5x margin and declares it as the GPU-h estimate)
 CELL_SEC_PER_STEP, CELL_OVERHEAD_MIN = 0.13, 5
+# both rates above are LLoCa's; another network's step costs this factor more. L-GATr slim: 1.5, its FLOPs/step over
+# LLoCa's (docs/results.tex tab:arch), an estimate until its D395 smoke's measured s/step replaces it
+STEP_FACTOR = {"lloca": 1.0, "lgatr_slim": 1.5}
 # The ladder's pretrainings (docs/results.tex sec:ladder, Protocol): one search per rung, run to convergence
 # capped at 64k steps, factors off (tp3_), the lr window one decade either side of lr*(64k, high D).
 T_LADDER = 64000
@@ -252,11 +255,12 @@ def canon_lr(setting, T, k=None, bsp=()):
 
 def write(name, recipe, T, space, extra=None, head="", n_trials=None, seed=42, lr_law=None):
     fixed = dict(FIXED, **{"data.processes_file": f"${{PROJECT_DIR}}/recipes/{recipe}"}, **(extra or {}))
+    f = STEP_FACTOR[str(fixed.get("model", "lloca"))]   # a network with no known rate is refused (KeyError)
     c = {"cluster": {"scheduler": "slurm", "auto_submit": False, "request_gpus": 1, "mem": "8G",
                      "cpus_per_task": 4, "chain_width": 2,   # HTCondor DAG chained; SLURM: submit --chain
                      "time": "%02d:%02d:00" % divmod(
-                         max(15, int(T * CELL_SEC_PER_STEP / 60 + CELL_OVERHEAD_MIN)) if recipe.startswith("transfer_probe_")
-                         else max(30, int(T * SEC_PER_STEP / 60 * 1.5 + OVERHEAD_MIN)), 60)},
+                         max(15, int(T * CELL_SEC_PER_STEP * f / 60 + CELL_OVERHEAD_MIN)) if recipe.startswith("transfer_probe_")
+                         else max(30, int(T * SEC_PER_STEP * f / 60 * 1.5 + OVERHEAD_MIN)), 60)},
          "paths": None, "sweep_name": name, "n_trials": n_trials or N_TRIALS,
          "dyhpo": {"n_candidates": 200, "seed": seed, "n_startup": N_STARTUP, "total_budget": 10000},
          "fidelity_schedule": {"t_steps": [T]}, "fixed_params": fixed,
@@ -321,7 +325,7 @@ def main():
                     help="the decided setup (CANON: Muon, HETEROSC, R as in eq. 3, the template's space, lr from "
                          "sweep/lr_law.py); cells need --family and --bw-off")
     ap.add_argument("--vob", action="store_true", help="with --canonical: the V/B x exact Born arm (R off)")
-    ap.add_argument("--ltu-pre", action="store_true", help="with --canonical: MK's four pretraining configs (ltu_pre_<X>)")
+    ap.add_argument("--ltu-pre", action="store_true", help="with --canonical: MK's four pretraining configs (ltu_pre_slim_<X>)")
     a = ap.parse_args()
     if a.set and not a.family:   # a --set cell must not share the default family's names and overwrite its configs
         ap.error("--set needs --family (a name prefix of its own)")
@@ -330,13 +334,18 @@ def main():
             ap.error("--canonical cells need --family (a name prefix of their own) and --bw-off (R never stacks on the "
                      "propagator factors: no decision covers it)")
         FIXED.update(CANON)
+        # the default network is L-GATr slim (D721: "we just switch lloca for it for now"): its config/model block
+        # (8 blocks, the 2.0 layout, its own fixed 2 heads; no diagram encoder or particle-encoder MLP keys)
+        for k_ in ("model.use_diagrams", "model.particle_encoder_hidden", "model.net.num_heads"):
+            FIXED.pop(k_, None)
+        FIXED["model"] = "lgatr_slim"
         a.set = (["data.target_over_born=true"] + R_OFF if a.vob else []) + a.set
     FIXED.update(kv.split("=", 1) for kv in a.set)
     if a.canonical and a.ltu_pre:
         FIXED["data.target_propagators"] = "false"
         lr, law = canon_lr("pretraining", T_LADDER)
         # n_trials 1: each pretraining runs once as a detached trial at fixed HPs (the design); never a search
-        out = [write(f"ltu_pre_{x}", r, T_LADDER, [lr] + CANON_SPACE, lr_law=law, n_trials=1,
+        out = [write(f"ltu_pre_slim_{x}", r, T_LADDER, [lr] + CANON_SPACE, lr_law=law, n_trials=1,
                      head=f"MK's story line, pretraining {x} ({r}), {T_LADDER} steps, canonical setup, factors off.")
                for x, r in LTU_PRE.items()]
         print("\n".join(os.path.relpath(p, ROOT) for p in out))

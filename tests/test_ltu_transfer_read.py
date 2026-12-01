@@ -19,7 +19,7 @@ def test_read_and_plot_synthetic():
         for a, err in zip(T.ARMS, (0.3, 0.2, 0.1, 0.05)):
             for k in T.KS:
                 for sfx in list(T.SEEDS.values()) + list(T.PSEEDS.values()):
-                    t = f"ltumk_{a}_{p}_d{k}__trial_0001{sfx}"
+                    t = f"{T.FAM}{a}_{p}_d{k}__trial_0001{sfx}"
                     vt = rng.normal(1, 1, n); b = rng.uniform(1, 2, n)
                     have[f"{t}/vt"] = vt; have[f"{t}/vp"] = vt * np.exp(rng.normal(0, err / k, n))
                     have[f"{t}/born"] = b; have[f"{t}/mom"] = mom; have[f"{t}/raw"] = np.array("V")
