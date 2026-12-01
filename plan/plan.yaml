@@ -73217,7 +73217,7 @@ entries:
   match: '*'
   evidence:
     runs: []
-    commit: f747bf7fe
+    commit: 030acc718
     paths:
     - analysis/hp_defaults/collect.py
     - analysis/hp_defaults/data/excluded.json
@@ -73233,6 +73233,8 @@ entries:
     - analysis/hp_defaults/lr_figs.py
     - analysis/hp_defaults/site_scan.py
     - analysis/hp_defaults/summary_figs.py
+    - sweep/lr_law.py
+    - tests/test_lr_law.py
   dead_ends:
   - tried: 'sensitivity outcome: an HP mattered when it beats its shuffle null in more than 0.5 of searches (design of 2026-12-01
       01:2x)'
