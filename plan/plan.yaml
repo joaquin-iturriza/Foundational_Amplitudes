@@ -55603,6 +55603,29 @@ entries:
       files are removed). Generator name tags checked against condor/generate_jobs_*.py. No arms or seeds: a deletion with
       list-then-delete stages, the asserts kept, models only per D680. Searched amplitude_dsi, LR_OPTIM, jitu/, eos quota,
       winning trial in docs/results.tex, plan.yaml and all decisions: only D679 and D680.'
+  - at: '2026-12-01T02:13:26+00:00'
+    question: 'Second pass of Joaquin''s 2026-12-01 amplitude_DSI sweep pruning (''keep only the winning model, delete the
+      rest''; ''just the models''; ''Aspect ratio stays in full''): the first listing (amplitude_dsi-lxplus-8de09732) skipped
+      86 sweeps (1818 trial dirs) because their trial dirs hold reruns at different iteration budgets (1e3, 2e3, 2e4, 2e6
+      in one dir). sweep_prune.py @1eb3916 splits runs by (batchsize, iterations, subsample) from each run''s config.yaml:
+      each setting of a sweep is its own point with its own winner; loser dirs lose only the model files of their runs at
+      that setting. Stage 1 lists into SCRATCH/zz_sweep_prune2 (PRUNE_OUT), after stage 2 of the first pass (amplitude_dsi-lxplus-2ccd39c5,
+      152 files 0.78 GB) ends; then stage 2 deletes exactly that files.tsv (decided by Joaquin, no wait).'
+    prior: 'First pass @26780f0 (design PASS 2026-12-01): 259 sweeps, 173 clean, 152 files 0.78 GB; 86 mixed skipped. Searched
+      decisions D679, D680 (amplitude_dsi), sweep_prune design records.'
+    measure: 'Stage 1: per family/status points, files, GB; Stage 2: SWEEP_PRUNE_DONE files and GB, eos quota before/after.'
+    check: 'tests/test_sweep_prune.py 1 passed @1eb3916: a trial dir with runs at batch sizes 16 and 32: the bs16 point picks
+      its winner across dirs and deletes only the loser''s bs16 run model; the bs32 point (one trial) keeps its model; best-not-last
+      eval, no-result loser, SAMPLESIZE untouched and in unmatched.tsv.'
+    fixed: 'As the passed first-pass design (families, best-eval val MSE winner, model suffixes, unmatched scans incl aspect_ratio
+      untouched), except: the sweep point is (sweep, setting); points with one trial, no scored trial or no config skipped;
+      delete asserts unchanged (not the winner dir, under runs/, model suffix).'
+    control: 'none: a deletion; GB against files.tsv and eos quota'
+    seeds: none
+    outcome: 'yes: stage 1 lists the formerly mixed sweeps as per-setting points with winners; stage 2 SWEEP_PRUNE_DONE rc
+      0. no: a point''s winner or setting wrong on reading sweeps.tsv: fix before stage 2.'
+    sources: Joaquin 2026-12-01 words above; each iteration budget is a separate setting as the brief ('*_ITERATIONS_* scans
+      are separate settings'); best-eval selection as FA sweep/prune.py
   findings:
   - at: '2026-11-24T14:32:44+00:00'
     text: '2026-11-24 login-node reads: /sps/lpnhe 512 GiB group space at 98% (498 GiB used, 15 GiB free), .disk_full flag
