@@ -48,6 +48,35 @@ def collect():
     print({k: len(v) for k, v in d.items()})
 
 
+FT_SWEEPS = ["ftedge_s3_ft_bbx_zz", "ftedge_s3_scr_bbx_zz", "ftedge_s3_ft_ee_ttbar_nlo", "ftedge_s3_ft_ee_ttbar_nlo_002",
+             "ftedge_s3_scr_ee_ttbar_nlo", "dsave_tmpl2_ft_epem_ttx_d5_t8500", "dsave_tmpl2_scr_epem_ttx_d5_t8500",
+             "dsave_tmpl2_ft_epem_ttx_d7_t8500", "dsave_tmpl2_scr_epem_ttx_d7_t8500"]
+FT_REMOTE = r'''
+import glob, json, sys
+out = {}
+for s in sys.argv[1:]:
+    rs = []
+    for f in glob.glob(f"sweeps/{s}/results/*.json"):
+        r = json.load(open(f))
+        hp = r.get("hp_config") or r.get("config") or {}
+        rs.append({"val_loss": r.get("val_loss"), "hp": {k: v for k, v in hp.items() if "batch" in k or "lr" in k},
+                   "keys": sorted(r)[:40]})
+    out[s] = rs
+print("FTBATCH " + json.dumps(out))
+'''
+
+
+def ftbatch():
+    """The batch of the best trial of each fine-tune search that searched it (D649), by process, D_train, parent."""
+    sys.path.insert(0, os.path.join(HERE, "..", ".."))
+    from analysis.common import site_python
+    d = site_python(FT_REMOTE, FT_SWEEPS, "FTBATCH")
+    json.dump(d, open(os.path.join(HERE, "data", "ft_batch.json"), "w"), indent=1)
+    for s, rs in d.items():
+        ok = sorted((r for r in rs if r["val_loss"] is not None), key=lambda r: r["val_loss"])
+        print(s, len(rs), [(round(r["val_loss"], 5), r["hp"]) for r in ok[:3]], (rs[0]["keys"] if rs else ""))
+
+
 def bcrit(L):
     Ls, Bs = zip(*BCRIT)
     return float(np.interp(-L, [-x for x in Ls], Bs))   # linear in L between targets, held at the ends
@@ -110,4 +139,4 @@ def plot():
 
 
 if __name__ == "__main__":
-    {"collect": collect, "plot": plot}[sys.argv[1]]()
+    {"collect": collect, "plot": plot, "ftbatch": ftbatch}[sys.argv[1]]()
