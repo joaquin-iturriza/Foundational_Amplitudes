@@ -71625,9 +71625,6 @@ entries:
     2: 'Storyline 4b: the extrapolations of qn_embedding''s 4a setups (each conditioning) to t t~ H and multi-H, with kinematic
       distributions, zero-shot and fine-tuned; the ''two camps'' read on each: bulk accuracy and data saving (cross-section
       users) and the limits and low-data regime (pheno/KIT).'
-    3: 'Extra legs: the nearest-neighbour and copy read of the existing multiplicity probes (Z+ng, W+ng, the H H and t t~
-      H families) with the same tools (zero_shot_parent --layer-means, copy_collect nearest), once step 1''s collect shows
-      the CPU path reproduces the GPU reads'
     4: 'Reverse direction of the threshold copy test: u u~ -> t t~ H held out with g g -> t t~ H trained (a short Daniel-split
       arm with the swapped hold-out); needs GPU training, held by D623 until critical_batch''s protocol is final; design then,
       with its GPU cost'
@@ -71661,11 +71658,6 @@ entries:
       if:
       - 'a conditioning fixes the copy-the-neighbour behaviour: it is the argument for it'
       - 'none does: reported with the closest-process analysis as the explanation'
-    3:
-      feeds: 'D632: what the network does when extrapolating to extra legs, which trained process it treats as closest'
-      if:
-      - 'a held-out n+1 process sits nearest its n-leg parent: the copy reading for legs'
-      - 'it does not: reported with the per-layer neighbours'
     4:
       feeds: 'D632: whether the copy goes both ways (s-wave vs p-wave-like thresholds)'
       if:
@@ -72210,7 +72202,6 @@ entries:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
     '4': 'D623: critical_batch''s finalized protocol before any GPU job'
-    '3': a4adf6f823705239a
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
     '5': FA-ccin2p3-93d6d58b
