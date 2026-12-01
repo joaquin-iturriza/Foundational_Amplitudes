@@ -69678,6 +69678,12 @@ entries:
     text: '2026-12-01 deck dan_v4 figures: rows cut to a few words on Joaquin''s ask (sampling as (flat)/(dsigma) tags, the
       dsigma-sampled held-out set split into its sqrt(s_hat) 6-20 TeV, pT>30, alpha_s 0.13 and 2->5 parts: 3.16 vs 0.161,
       1.83 vs 0.056, 0.011 vs 0.009, 3.39 vs 1.02, Daniel''s vs ours median of median |log(pred/true)|).'
+  - at: '2026-12-01T15:28:09+00:00'
+    text: '2026-12-01 step 2 redesigned on D692 (no HPO) and D693 (target R eq. 3), design recorded, not submitted, not yet
+      reviewed: 4 cells x 3 seeds at the D685/D687 defaults, batch 16384 and 17056 steps for both, lr from sweep/lr_law.py
+      (2.36e-3 at factor 1, 7.1e-3 at ~3: Joaquin''s open call), muon_weight_decay 0.0473 and eta_min 1.38e-8 from the catalog_v4
+      cosine Muon searches'' best trial; ~77 GPU-h (49 pretraining, 14 reads, 14 fine-tunes). Step 4 not needed for the matched
+      test.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
