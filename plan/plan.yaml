@@ -57311,6 +57311,14 @@ entries:
       qn_embedding ablation + 4a, catalog_case (crossed with qn_embedding), extrap_explain arms; ft_edge''s trajectory study
       independent of the target. transfer_relmeasure''s verdict decides whether star/ladder substructures beyond loops/legs/phase
       space continue.'
+  - at: '2026-12-01T01:03:33+00:00'
+    text: '2026-12-01: deck for the 2026-12-02 meeting rebuilt (0953d66af): 23 slides, talks/progress_dec2026/main.pdf, 0
+      errors 0 Overfull, every page looked at. New: preprocessing test as talk panels from analysis/preproc_settle/data/read.json
+      and effect_figs.json (arms no preprocessing, eikonal and couplings removed, Maitre, R as in eq. 3; pretraining, KIT
+      fine-tuned and from scratch per region, legs zero-shot, Z+4g fine-tuned/scratch, catalogue one loop), merge row 2 (e+e-
+      -> u ubar g, g g -> g g g), learned_power_several_lines row 1, narrow_check_all, data_savings, gg -> t tbar Z copy panel.
+      Open ends (no slide): transfer scaling in the median measure (Jean Zay pools), hp_defaults summary (under review), extrap_explain
+      legs_* figures (in progress, uncommitted data).'
   step_why:
     1:
       feeds: every item of the 2026-11-27 notes placed (D622)
