@@ -76140,6 +76140,12 @@ entries:
       305 processes: not read yet. The W-plus-b census found the same pattern on its train and test pools (52 of 73 train,
       123 of 144 test) and 70 train .alphas.npy files with 10000 of 100000 rows. No --apply has run; the relabel scope goes
       to Joaquin through the coordinator.'
+  - at: '2026-12-01T23:19:57+00:00'
+    text: '2026-12-02: copy figures redrawn for Joaquin''s 12-02 comments (copy_test.py on trunk): network arms ''network,
+      ...'' named by what differs, truths by process and trained/not, pair labels name held-out and trained process, axes
+      as formulas; 8 cold reads READABLE, their fixes applied. Tilman''s question: gg->ttH was predicted by runs/catalog_norm_short/DlessIn
+      (with diagrams) and DlessInNoDiag (without) at their sigma stage, recipe recipes/catalog_daniel_train.yaml (1352 processes):
+      dc_uux_ttxh in, dc_gg_ttxh not; the no-top arm (catalog_daniel_train_notop, 1210) has neither.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
