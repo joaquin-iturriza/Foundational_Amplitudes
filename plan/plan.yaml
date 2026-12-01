@@ -59769,7 +59769,7 @@ entries:
         is adopted for good'
   owner:
     agent: a8edcc7960215be5a
-    state: working
+    state: closed
     since: '2026-12-01T04:10:27+00:00'
     state_at: '2026-12-01T08:44:47.915000+00:00'
     context: 264385
@@ -67867,29 +67867,32 @@ entries:
     '19': the slim search preproc_zngarch_slim_z4g's best trial (sweeps_local/preproc_zngarch_slim_z4g, inside detach chain
       zngarch_prod5; waves 3,3,2 on CC, ends ~2026-12-02 evening)
   handoff:
-    state: '2026-12-01 ~03:05 UTC. Step 18 (D672 b, D674): detach chain zngarch_prod5 (log ~/.local/share/ccorch/detached/20261201-021148_zngarch_prod5.log)
-      runs both 8-trial searches preproc_zngarch_{lloca,slim}_z4g then zngarch_launch.py lloca, slim; wave 1 RUNNING on CC
-      (FA-ccin2p3-24056f0a, -2b070676, -4e8edfb8, -44a4dfe7, -8c11b4bd, -f5c05a6a; steps 4000-9000 at 02:45); finish ~2026-12-03
-      07:00. Production-path smoke FA-ccin2p3-b500bbdc passed. Read with analysis/zng_uq/benchmark.py uq2collect --out <json>
-      per site (71417f49e, review PASS), then figures and a verdict per (n, loss) under the design''s 1.51 bar. Step 13 done:
-      corrected curve test (bfea9242c, review PASS) adopted by Joaquin (''Yes okay, that''s fine''); read.json updated (dcde88a81);
-      verdict_legs_zng, verdict_kit_finetuned_uugg, effect_finetune redrawn (captions scratchpad capb_*.txt). Step 17 done
-      (target_stats; finding 02:30). Step 4 ready, see finding 03:05: the slim parent''s curve fail is unverified (no train_eval
-      curve); next owner decides a like-for-like re-read (eval of train_eval at its checkpoints) before the design''s 8-trial
-      A0 slim search; not superseded by step 18.'
-    decisions: 'Joaquin''s: D672, D674 (step 18 go ~260 GPU-h), D645 (one seed), D633 (8 trials), corrected curve test approved
-      2026-12-01. Mine: (1) lr window [8.3e-4,7.5e-3] centred on D507 Muon bests carried to 2e5; (2) one local driver for
-      both searches; (3) Jean Zay included (--allow-jeanzay) but site pick placed wave 1 on CC; (4) the settled gap threshold
-      reuses the separation bar 0.55 nats (no new constant); (5) step 4 not superseded by step 18 (different question: target
-      gain on a second network vs architecture at fixed target).'
-    ruled_out: 'As close HPs for step 18: tp_zng_hpo, D507 Muon searches and _ep50, cbs_pilot_zng_muon, pre_zng3hpo_A7. Deleting
-      the empty sweeps_local state (refused by classifier; resumed instead, equivalent).'
-    running: zngarch_prod5 chain (6 trials of wave 1 on CC, then waves 2-3, then 14 production runs + 2 scorings); pre_zng3hpo_A7
-      (step 11, earlier owner)
-    files: analysis/zng_uq/benchmark.py (uq2collect), tools/kit_curves.py (settled), tests/test_kit_curves_quality.py, analysis/preproc_settle/{read.py,target_stats.py,zngarch_launch.py},
-      analysis/preproc_settle/data/{read.json,read_step13_settled.json,kit_curves_raw_zngft_*.json,kit_curves_raw_slim3_parent.json,target_stats*.json},
-      sweep/sweep_config_preproc_zngarch_{lloca,slim}_z4g.yaml
-    written: '2026-12-01T03:57:26+00:00'
+    state: '2026-12-01 ~10:30 UTC. (1) Step 4 dead end recorded: the slim n<=3 parent FA-lxplus-e27bd191 fails the like-for-like
+      curve test (sep 1.07, end_up 0.21) through loss spikes, not overfit (gap median 0.04 in the 2nd half, 33 val rises >
+      0.55); kit_curves rawread/rawfig read no-EMA/no-L2/no-dropout/same-aggregation runs on the per-batch interval median
+      (aa4fc4229, d5042cb35, review FIX fixed f4676d224, repo review PASS, watermark f4676d224); figure figs/slim3_parent_curves
+      (caption scratchpad cap_slim3_parent_curves.txt OK). Next attempt step 19 (slim A0 vs A2 n<=3 -> 4 at the best HPs of
+      step 18''s slim search), waits on that search. (2) Joaquin asked to condense the preprocessing figures: one grid figs/compare_targets
+      (compare_fig.py @ae360dbca, data/compare_targets.json @05f53b9f5): 34 tests x 10 targets, median |ln ratio| per cell,
+      colour log10 over the row''s best, best outlined, no curve-test marking; R as in eq. 3 best in 25 of 34 rows; caption
+      scratchpad cap_compare_grid.txt check_caption OK; ps.save prints one !! (plot box not 2.40x1.92: a grid is sized to
+      its cells, deliberate; fig._ps_scaled set for width). Not yet reviewed by the repo reviewer (compare_fig.py after the
+      f4676d224 watermark). (3) Step 18 chain zngarch_prod5 running on CC (searches then production), ends ~2026-12-03 07:00;
+      read with benchmark.py uq2collect.'
+    decisions: 'Joaquin''s: D672, D674 (step 18 ~260 GPU-h), D645 (one seed), D633 (8 trials), D663 (target names), D681 (corrected
+      curve test); 2026-12-01 ''condense the plots ... drop the pass the curve test distinction'' and ''No, this is not readable''
+      (grid redesign per the main session). Mine: (1) slim parent re-read on the per-batch interval median (no EMA, no L2,
+      HETEROSC: like-for-like), no eval job; (2) step 4''s 8-trial A0 slim search at Suprio''s Adam recipe not rerun: the
+      ~70 GPU-h ask was answered by D672 (step 18), next attempt reuses step 18''s slim best HPs for both arms (A2-tuned bias
+      to be stated); (3) compare grid colours by log10 over the row''s best (one scale for all rows), column order by mean
+      normalised rank; (4) fig._ps_scaled on the grid and the dot plot predecessor (width), the 2.40x1.92 box warning left
+      as a deliberate exception of a cell grid.'
+    ruled_out: 'A train_eval eval job for the slim parent (not needed: same weights and loss); the dot-plot compare figure
+      (Joaquin: not readable); separate verdict_*/effect_* sets for sending (replaced by compare_targets).'
+    running: zngarch_prod5 chain on CC (step 18); pre_zng3hpo_A7 (step 11, earlier owner)
+    files: tools/kit_curves.py, tests/test_kit_curves_quality.py, analysis/preproc_settle/compare_fig.py, analysis/preproc_settle/data/{compare_targets.json,kit_curves_raw_slim3_parent.json,kit_curves_raw_slim3_parent_read.json,read.json},
+      analysis/preproc_settle/figs/{compare_targets,slim3_parent_curves}.png
+    written: '2026-12-01T08:48:44+00:00'
   targets:
   - batch: smokes
     wall_h: 1.0
