@@ -56021,6 +56021,8 @@ entries:
     '9': FA-ccin2p3-d3d5ab67
     '8': mechanical worker a276f2db9a966a540, sent by the main session, doing these CC and lxplus deletions
     '11': amplitude_dsi-lxplus-1cbff1cc amplitude_dsi-lxplus-2af57cc0
+    '12': 'a next owner of cc_disk: the condor_q-from-worker fix to tools/delete_debris.py live_text (handed off at the context
+      limit, 2026-12-01)'
   targets:
   - batch: disk_inventory
     wall_h: 1.0
