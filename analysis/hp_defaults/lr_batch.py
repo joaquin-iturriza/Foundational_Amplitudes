@@ -30,6 +30,7 @@ import json, math, os, sys
 from collections import defaultdict
 
 import numpy as np
+import matplotlib.pyplot as plt
 from matplotlib.ticker import NullFormatter
 from scipy import stats
 
@@ -164,7 +165,13 @@ def other(inv):
     return out
 
 
+ONLY = set(sys.argv[1:])   # figure names to draw; none = all
+
+
 def save(fig, base):
+    if ONLY and base not in ONLY:
+        plt.close(fig)
+        return None
     for ax in fig.axes:
         ax.xaxis.set_minor_formatter(NullFormatter())   # minor labels overlap on axes spanning under a decade
     ps.layout(fig)
@@ -309,7 +316,8 @@ def muon_vs_adamw(all_rows, fits):
 def fig_muon_adamw(pts, fits):
     law = {f["setting"]: f for f in fits if f["setup"] == ADAMW_LAW}
     fig, ax = ps.figure(1, 1)
-    lo = min(min(q["lr"], q["law"]) for q in pts) / 2; hi = max(max(q["lr"], q["law"]) for q in pts) * 2
+    pts = [q for q in pts if not q["edge"]]   # edge bests are bounds: counted in lr_rules.json, not drawn
+    lo = min(q["law"] for q in pts) / 1.5; hi = max(q["law"] for q in pts) * 1.5   # x range of the data
     x = np.logspace(math.log10(lo), math.log10(hi), 20)
     ax.plot(x, x, color=ps.C.grey, label="AdamW law")
     for st, _ in L.SETTINGS:
@@ -318,18 +326,17 @@ def fig_muon_adamw(pts, fits):
         c = SETTING_C[st]
         f = 10 ** law[st]["sd_log10"]
         ax.fill_between(x, x / f, x * f, color=c, alpha=0.12, lw=0)
-        for edge, m in ((False, "^"), (True, "x")):
+        for edge, m in ((False, "^"),):
             p = [q for q in pts if q["setting"] == st and q["edge"] == edge]
             if p:
                 ax.scatter([q["law"] for q in p], [q["lr"] for q in p], marker=m, color=c, alpha=0.6,
                            label=f"{SETTING_NAME[st]}" if not edge else None)
-    ax.scatter([], [], marker="x", color=ps.C.grey, label="window edge")
     ax.fill_between([], [], [], color=ps.C.grey, alpha=0.2, label=r"$\pm1\sigma$")
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel("AdamW law lr at the same steps and $D_{\\rm train}$")
     ax.set_ylabel("best lr, Muon")
     ax.set_xlim(lo, hi)
-    ps.legend(ax, loc="lower right")
+    L.place_legend(fig, [ax])
     return save(fig, "muon_on_adamw_law")
 
 
@@ -411,32 +418,81 @@ def bin_of(v, bins):
     return next(i for i, b in enumerate(bins) if b[0] < v <= b[1])
 
 
-def fig_2d(rows, xkey, cbins, cval, base, xlabel):
-    """Best lr against x, coloured by the binned other axis, marker size by D_train, shape by optimizer (AdamW and
-    Muon; Adam left out). Interior bests only."""
+FIT_SETUP = {"AdamW": "AdamW, MSE, random", "Muon": "Muon, cosine, het. loss"}   # the joint fits drawn
+MIN_BIN = 5
+
+
+def joint_lr(f, t, B, D):
+    """The joint fit, with its (log10 t - 3.5)^2 term where BIC prefers it (the inverted U a line in log t misses)."""
+    v = {"t": math.log10(t), "B": math.log10(B), "D": math.log10(D), "t2": (math.log10(t) - 3.5) ** 2}
+    if f["t2_preferred_by_BIC"]:
+        return 10 ** (f["const_t2"] + sum(c_ * v[c] for c, c_ in f["with_t2"].items()))
+    return 10 ** (f["const"] + sum(f["coef"][c][0] * v[c] for c in f["terms"]))
+
+
+def fig_2d(rows, jf, xname, cbins, base, xlabel):
+    """Per setting (panel), optimizer (AdamW solid, Muon dashed; the setups FIT_SETUP) and colour bin of the other
+    axis: the median best lr per half-decade of x, with the band between the 33rd and 67th percentiles, bins of at
+    least MIN_BIN interior searches; dotted, the joint fit at the colour bin's median of the other axis and of D_train."""
+    xv = (lambda r: r["t_steps"]) if xname == "t" else b_eff
+    cv = b_eff if xname == "t" else (lambda r: r["t_steps"])
     cols = ps.sequence(len(cbins))
     fig, cells = ps.figure(1, 3)
     for ax, (st, _) in zip(cells, L.SETTINGS):
-        sub = [r for r in rows if r["setting"] == st and r["optimizer"] in OPT_M]
-        for opt, m in OPT_M.items():
-            for ci in range(len(cbins)):
-                for d in D_SIZE:
-                    p = [r for r in sub if r["optimizer"] == opt and bin_of(cval(r), cbins) == ci and d[0] < r["D_per_proc"] <= d[1]]
-                    if p:
-                        ax.scatter([xkey(r) for r in p], [r["eff"] for r in p], marker=m, s=d[2], color=cols[ci],
-                                   alpha=0.5 if opt == "MuonAdamW" else 0.25, lw=0)
+        for opt, ls in (("AdamW", "-"), ("Muon", "--")):
+            sub = [r for r in rows if r["setting"] == st and r["setup_label"] == FIT_SETUP[opt]]
+            f = next((j for j in jf if j["setting"] == st and j["setup"] == FIT_SETUP[opt]), None)
+            for ci, cb in enumerate(cbins):
+                p = [r for r in sub if cb[0] < cv(r) <= cb[1]]
+                byx = defaultdict(list)
+                for r in p:
+                    byx[L.hd(xv(r))].append(r)
+                xs = sorted(k for k, v in byx.items() if len(v) >= MIN_BIN)
+                if not xs:
+                    continue
+                q = [np.percentile([r["eff"] for r in byx[k]], [33.3, 50, 66.7]) for k in xs]
+                X = [10 ** k for k in xs]
+                ax.plot(X, [v[1] for v in q], ls=ls, color=cols[ci], marker="o" if opt == "AdamW" else "^", ms=3)
+                ax.fill_between(X, [v[0] for v in q], [v[2] for v in q], color=cols[ci], alpha=0.12, lw=0)
+                if f:
+                    used = [r for k in xs for r in byx[k]]
+                    mo = float(np.median([cv(r) for r in used])); mD = float(np.median([r["D_per_proc"] for r in used]))
+                    xx = np.logspace(min(xs), max(xs), 20)
+                    yy = [joint_lr(f, x, mo, mD) if xname == "t" else joint_lr(f, mo, x, mD) for x in xx]
+                    ax.plot(xx, yy, ls=":", color=cols[ci], lw=1)
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlabel(xlabel)
         ax.set_ylabel({"pretraining": "best lr, pretraining", "scratch": "best lr, from scratch",
                        "fine-tune": r"best lr $\times$ scale, fine-tuned"}[st])
     for ci, b in enumerate(cbins):
-        cells[0].scatter([], [], marker="s", color=cols[ci], label=b[2])
-    for d in D_SIZE:
-        cells[0].scatter([], [], marker="o", s=d[2], color=ps.C.grey, label=d[3])
-    cells[0].scatter([], [], marker="o", color=ps.C.grey, label="AdamW")
-    cells[0].scatter([], [], marker="^", color=ps.C.grey, label="Muon")
+        cells[0].plot([], [], color=cols[ci], label=b[2])
+    cells[0].plot([], [], color=ps.C.grey, ls="-", marker="o", ms=3, label="AdamW, median")
+    cells[0].plot([], [], color=ps.C.grey, ls="--", marker="^", ms=3, label="Muon, median")
+    cells[0].plot([], [], color=ps.C.grey, ls=":", label="joint fit")
     L.place_legend(fig, cells)
     return save(fig, base)
+
+
+def matched_pairs(rows):
+    """Loss against optimizer: median over matched cells (setting, half-decade of steps, of D_train) of the ratio of
+    two setups' median best lr, for the pairs that separate them."""
+    c = defaultdict(lambda: defaultdict(list))
+    for r in rows:
+        c[(r["setting"], L.hd(r["t_steps"]), L.hd(r["D_per_proc"]))][r["setup_label"]].append(math.log10(r["eff"]))
+    out = []
+    for a, b in (("Muon, cosine, het. loss", "AdamW, cosine, het. loss"),     # optimizer, same loss
+                 ("AdamW, cosine, het. loss", "AdamW, cosine, MSE"),          # loss, same optimizer
+                 ("AdamW, cosine, het. loss", "AdamW, MSE, random"),
+                 ("Muon, cosine, MSE", "AdamW, cosine, MSE"),
+                 ("Muon, cosine, het. loss", "AdamW, MSE, random")):
+        for st, _ in L.SETTINGS:
+            ks = [k for k, v in c.items() if k[0] == st and a in v and b in v]
+            if ks:
+                rat = [float(np.median(c[k][a]) - np.median(c[k][b])) for k in ks]
+                out.append({"num": a, "den": b, "setting": st, "cells": len(ks),
+                            "n_num": sum(len(c[k][a]) for k in ks), "n_den": sum(len(c[k][b]) for k in ks),
+                            "median_ratio": 10 ** float(np.median(rat)), "ratios": [10 ** x for x in rat]})
+    return out
 
 
 def joint_fit(rows):
@@ -470,10 +526,11 @@ def joint_fit(rows):
             out.append({"setting": st, "setup": lab, "n": n, "n_edge": sum(r["edge"] for r in allr),
                         "n_edge_top": sum(r["edge"] and (r["lr_edge_pos"] or 0) > 0.5 for r in allr),
                         "corr_logB_logD": rho, "corr_logt_logB": float(np.corrcoef(lt, lB)[0, 1]) if lB.std() > 0 else None,
-                        "B_and_D_separable": sep, "terms": cols,
+                        "B_and_D_separable": sep, "terms": cols, "const": float(b[0]),
                         "coef": {c: [float(b[i + 1]), float(ci[0][i + 1]), float(ci[1][i + 1])] for i, c in enumerate(cols)},
                         "sd_log10": float(r1.std(ddof=X.shape[1])),
-                        "with_t2": {c: float(v) for c, v in zip(cols + ["t2"], b2[1:])}, "t2_preferred_by_BIC": bic2 < bic1,
+                        "with_t2": {c: float(v) for c, v in zip(cols + ["t2"], b2[1:])}, "const_t2": float(b2[0]),
+                        "t2_preferred_by_BIC": bic2 < bic1,
                         "steps_bins": [{"log10_t": [lo, hi], "n": len(q), "n_edge": sum(r["edge"] for r in q),
                                         "median_B": float(np.median([b_eff(r) for r in q])),
                                         "median_D": float(np.median([r["D_per_proc"] for r in q]))}
@@ -494,9 +551,12 @@ def main():
     fig_rules(all_rows, fits); fig_batch(bt); fig_sens(pts); fig_other(oth)
     mpts, msumm = muon_vs_adamw(all_rows, fits)
     fig_muon_adamw(mpts, fits)
-    fig_2d(rows, lambda r: r["t_steps"], B_BINS, b_eff, "lr_steps_by_batch", "training steps")
-    fig_2d(rows, b_eff, T_BINS, lambda r: r["t_steps"], "lr_batch_by_steps", "effective batch size")
     jf = joint_fit(all_rows)
+    fig_2d(rows, jf, "t", B_BINS, "lr_steps_by_batch", "training steps")
+    fig_2d(rows, jf, "B", T_BINS, "lr_batch_by_steps", "effective batch size")
+    mp = matched_pairs(rows)
+    for m in mp:
+        print("PAIR", m["num"], "/", m["den"], m["setting"], m["cells"], m["n_num"], m["n_den"], "%.2f" % m["median_ratio"])
     for j in jf:
         print("JOINT", j["setting"], j["setup"], j["n"], "edge", j["n_edge"], "top", j["n_edge_top"],
               "rBD %.2f" % j["corr_logB_logD"], {c: "%.2f [%.2f, %.2f]" % tuple(v) for c, v in j["coef"].items()},
@@ -509,7 +569,8 @@ def main():
     for o in oth:
         o.pop("points")
     json.dump({"protocol_batch": PROTOCOL_B, "rules": fits, "batch": bt, "sensitivity": sens, "other": oth,
-               "muon_on_adamw_law": {"summary": msumm, "points": mpts}, "layer_decay": ldsumm, "joint_fit": jf},
+               "muon_on_adamw_law": {"summary": msumm, "points": mpts}, "layer_decay": ldsumm, "joint_fit": jf,
+               "matched_pairs": mp},
               open(os.path.join(HERE, "data", "lr_rules.json"), "w"), indent=1)
     for f in fits:
         print("RULE", f["setting"], f["setup"], f["n"], f["terms"], f["coef"], f"sd {f['sd_log10']:.3f}",
