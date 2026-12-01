@@ -55785,6 +55785,12 @@ entries:
       152 model files 0.78 GB of losing HP-search trials, manifest lxplus /eos/user/j/joiturri/tmp/zz_sweep_prune/deleted.tsv.
       EOS quota after (project line): 927.17 GB logical of 1.00 TB, 92.72%. Second pass (per-setting points for the 86 mixed
       sweeps, @1eb3916, design PASS) listing amplitude_dsi-lxplus-45ebd11a into zz_sweep_prune2.'
+  - at: '2026-12-01T02:24:28+00:00'
+    text: '2026-12-01 amplitude_DSI sweep pruning pass 2 (sweep_prune.py @1eb3916, per-setting points; listing amplitude_dsi-lxplus-45ebd11a:
+      350 points, 294 clean, 222 files 3.04 GB: L2 grid 2.29, LR 0.70, L2 0.05, muP lr 0.01): delete amplitude_dsi-lxplus-4f3d513a
+      SWEEP_PRUNE_DONE 222 files 3.04 GB, manifest lxplus /eos/user/j/joiturri/tmp/zz_sweep_prune2/deleted.tsv; EOS logical
+      927.17 -> 924.13 GB of 1.00 TB (92.41%). Both passes: 374 losing model files, 3.82 GB. Some points'' winners hold no
+      model file (their runs saved none), so such a point now holds no model.'
   step_waits:
     '7': lxplus EOS free >= 35 GiB (10 GB free on 2026-12-01; a cache cleanup is running)
     '9': steps 8's worker (a276f2db9a966a540) finishing the copy, census and scratch deletions; then a cc_disk owner designs
