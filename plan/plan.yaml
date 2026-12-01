@@ -68201,10 +68201,12 @@ entries:
       V changes sign: d d~ 39%, g g -> t t~ 0.9%), scratch on V/B x exact Born, fine-tuned from T, fine-tuned from its T+L;
       D = 10^2..10^4, 8-trial searches with the batch searched, three seeds; median |ln(pred/true)| with median |delta V/B|
       beside the MSE. Smoke first (D395); the batch after Joaquin''s GPU-h go (~122 GPU-h).'
-    4: 'Re-record the MK-setup design with Joaquin''s answers quoted (ladder setup now as MK''s text implies, or wait for
-      preproc_settle; one pretraining seed or a seed twin of T; the GPU-h confirm) and a per-site layout that fits: Jean Zay
-      (--allow-jeanzay, fswork, inode count per run dir, target and parent pools site-copied), each search''s non-best models
-      pruned as it ends, searches in flight per site capped by its free disk, the peak per site stated; then the design reviewer'
+    4: 'Re-record the MK story-line design (his text quoted) with Joaquin''s answers (GPU-h go, ladder preprocessing now or
+      preproc_settle, one or two seeds of T, four networks) and his 2026-12-01T16:48 words on batch: the pretraining batch
+      chosen on the steps-batch Pareto from what we know (loss expected at given steps, the critical-batch scan), the fine-tunes
+      at the batches that worked in the ladder fine-tunes and short trainings, searched only where no such run exists; per-site
+      layout that fits (Jean Zay --allow-jeanzay to SCRATCH, lxplus sync working, CC disk), each search''s non-best models
+      pruned as it ends; then the design reviewer'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -69467,10 +69469,10 @@ entries:
       - 'T+L better than T: some loop information transfers (MK)'
       - 'not: the network uses Born-like structure only; motivates specific loop pretraining (MK''s follow-up)'
     4:
-      feeds: 'D657: whether loop information transfers (T+L vs T) and whether pretraining beats the V/B baseline'
+      feeds: the GPU batch of step 3
       if:
-      - 'PASS: CPU job and smoke, then the batch at site pick''s width'
-      - 'Joaquin waits for preproc_settle: the design is re-based on its adopted target once it closes'
+      - 'PASS and go: smoke (D395), then the batch at site pick''s width with its wall target recorded'
+      - 'FIX: revise once, else dead end'
   ask: 'GPU budget: ~122 GPU-h above 30 with no decision covering it. Run Michael''s story-line loop setup as his text of
     2026-12-01 gives it (4 pretrainings T, T+L1, T+L2, T+L3 at the same steps, ~19 GPU-h each; 3 one-loop QCD targets u u~
     -> d d~, u u~ -> Z Z, g g -> t t~ x his 4 networks x 5 data sizes x (8-trial search + 2 more seeds), ~46 GPU-h)? Also:
