@@ -72963,6 +72963,18 @@ entries:
       (3 arms x 6 chunks x own/atmap; 6 atmap resubmitted without afterok once their pools had ended, sbatch refused the dependency
       on a purged job) and collect FA-ccin2p3-2cb5d8dc afterok all 36. Target 1.5 h (own job 44 reads x ~80 s at 2000 events
       from the smoke, qn 1.5x), limit 3 h; disk ~10 GB of ~47 free.'
+  - at: '2026-12-01T07:36:25+00:00'
+    text: '2026-12-01: step 5 read (collect FA-ccin2p3-2cb5d8dc, legs_test.py @1b9e02f79, figs/legs_v4_shape_errors). 132
+      catalog_v4 probes with a trained parent, 2000 events, 125 read, 7 refused (W parents: labeller does not reproduce the
+      parent''s own val labels; v4_bbx_gwpwm''s pool has a recipe.json.wt1480327 backup sidecar, so the likely cause is a
+      pool labelled at the pre-migration top width 1.480327 while the recipe and the rebuilt standalone say 1.4915; not confirmed).
+      Median C_med / slope b, one leg more: best run +g 0.11/0.02, +a 0.14/0.02, +Z 0.14/0.02, +H 0.07/0.03; particle-ID 0.33/0.04,
+      0.34/0.10, 0.33/0.09, 0.20/0.07; quantum-number 0.38/0.04, 0.38/0.10, 0.39/0.11, 0.21/0.10; every separable probe NO
+      except qn +Z one YES and one partial. 2->5 +g: C_med 0.87 / 0.68 / 0.79, b 0.29 / 0.19 / 0.25, NO 19 / 21 / 20 of 23
+      separable. Reading: unlike Daniel''s models (b ~0.5), the catalog_v4 models do not copy the parent one leg more; two
+      legs past the multiplicity they move partly toward it. Single seed per arm; pid vs qn medians close. Family sets (HH,
+      W+ng) now restricted to held-out processes (step 5''s per-event parent reads had entered them); step 3''s claimed numbers
+      unchanged.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
