@@ -59928,7 +59928,7 @@ entries:
     agent: af4908aa3cfeec3ef
     state: stopped
     since: '2026-12-01T20:08:29+00:00'
-    state_at: '2026-12-01T20:37:32.135000+00:00'
+    state_at: '2026-12-01T20:47:13+00:00'
     context: 240070
     context_at: '2026-12-01T20:38:30+00:00'
   designs:
