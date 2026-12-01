@@ -71981,6 +71981,14 @@ entries:
       Step 3 legs_smoke submitted under its passed design at 6140613d3e: FA-ccin2p3-1229e0f5 (CPU, limit 1.5 h, target 0.5
       h); CC SCRATCH 11 GB free at submission. On its end: SMOKE_TIME, legs_test.py fetch + check, then plan target and the
       17-job batch.'
+  - at: '2026-12-01T00:16:29+00:00'
+    text: '2026-12-01: legs_smoke FA-ccin2p3-1229e0f5 FAILED at its last read (log read): the Daniel part passed (SMOKE_TIME
+      two 200-event reads 103 s, one mapped parent pool 21 s, the parent at the mapped events 39 s); the catalog_v4 held-out
+      list (535 processes) under v4_trial1262 refused at build: ''frozen amp_trafos_pp has 1153 entries for 535 datasets''
+      (--layer-means process kept the parent''s per-process target stats, which exist only for its own training list). Fix
+      46cd1d953: zero_shot_parent --own-stats (the list''s own target stats, head not mapped; tokens only), used by legs_v4
+      and legs_smoke only; step 1''s training-list reads unchanged. Smoke resubmitted FA-ccin2p3-03f8a080 at 6f14d78651; CC
+      10 GB free.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
