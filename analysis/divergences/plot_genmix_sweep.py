@@ -5,7 +5,9 @@ f = fraction of training events drawn flat-log|M|^2, the rest uniform-sqrt(s).
   Left  : the three metrics vs f -> the interior optimum.
   Right : per-sqrt(s)-bin MSE coloured by f -> the bulk<->pole trade-off.
 
-Reads the CORRECTED re-eval (eeuu_reson_clean_summary.json). What the metrics mean, and why
+Reads the CORRECTED re-eval (eeuu_reson_clean_summary.json). D714: `--fetch-med` reads the same re-eval's per-event
+predictions (eeuu_reson_clean_<tag>.npz, on Jean Zay) into eeuu_reson_clean_med.json, the median
+|log(|M|^2_pred/|M|^2_true)| per sqrt(s) bin and over all events; `--med` draws the figure in it (_med). What the metrics mean, and why
 log-flat rather than the plain event mean, belongs in the results.tex caption, not on the axes.
 CPU only; emits .png and .pdf.
 """
@@ -30,8 +32,33 @@ TAG2F = {"raw": 0.0, "mix025": 0.25, "mix050": 0.5, "mix075": 0.75, "genflat": 1
 XTICKS = [91, 150, 300, 600, 1000]
 
 
+MED_JSON = os.path.join(AN, "eeuu_reson_clean_med.json")
+# the bins of eval_eeuu_resonance.SBINS, statistic per bin the median |pred - true| of ln|M|^2
+REMOTE = r'''
+import json
+import numpy as np
+SBINS = [(91, 93), (93, 95), (95, 100), (100, 110), (110, 150), (150, 300), (300, 600), (600, 1000)]
+out = []
+for t in ("raw", "mix025", "mix050", "mix075", "genflat"):
+    d = np.load(f"analysis/divergences/eeuu_reson_clean_{t}.npz")
+    a, s = np.abs(d["pred_logamp"] - d["true_logamp"]), d["sqrt_s"]
+    b = [[lo, hi, int(((s >= lo) & (s < hi)).sum()), float(np.median(a[(s >= lo) & (s < hi)]))] for lo, hi in SBINS]
+    out.append(dict(tag=t, overall=float(np.median(a)), logflat=float(np.mean([x[3] for x in b])), binmse=b,
+                    mse=float(np.mean(a ** 2))))
+print("GENMIX " + json.dumps(out))
+'''
+
+
 def main():
-    summ = json.load(open(os.path.join(AN, "eeuu_reson_clean_summary.json")))
+    if "--fetch-med" in sys.argv:
+        from analysis.common import site_python
+        json.dump(site_python(REMOTE, [], "GENMIX", site="jeanzay", timeout=600), open(MED_JSON, "w"), indent=1)
+        return print(f"wrote {MED_JSON}")
+    med = "--med" in sys.argv
+    # with --med the "binmse" and averages hold medians of |log ratio| (eeuu_reson_clean_med.json)
+    summ = json.load(open(MED_JSON if med else os.path.join(AN, "eeuu_reson_clean_summary.json")))
+    YL = (r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$" if med
+          else r"MSE$(\log|\mathcal{M}|^2)$")
     by = {d["tag"]: d for d in summ if d["tag"] in TAG2F}
     tags = sorted(by, key=lambda t: TAG2F[t])
     f = np.array([TAG2F[t] for t in tags])
@@ -53,19 +80,19 @@ def main():
     axL.set_xscale("log"); axL.set_yscale("log")
     axL.set_xticks(XTICKS); axL.set_xticklabels([str(t) for t in XTICKS]); axL.minorticks_off()
     axL.set_xlabel(r"$\sqrt{\hat s}$ of the test events [GeV]")
-    axL.set_ylabel(r"MSE$(\log|\mathcal{M}|^2)$")
+    axL.set_ylabel(YL)
     ps.process_label(axL, r"$e^+e^-\to u\bar u$")
     ps.colorbar(axL, matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap), FLAB)
 
     axR.plot(f, logflat, "o-", color=ps.C.blue, label=r"mean over $\sqrt{\hat s}$ bins," + "\nequal weight per bin")
     axR.plot(f, reson, "s-", color=ps.C.vermillion, label=r"mean over bins with $\sqrt{\hat s}<100$ GeV")
-    axR.plot(f, overall, "^--", color=ps.C.grey, label="mean over all test events")
+    axR.plot(f, overall, "^--", color=ps.C.grey, label="all test events" if med else "mean over all test events")   # med: one median over the pooled events
     axR.set_yscale("log")
     axR.set_xlabel(FLAB)
-    axR.set_ylabel(r"MSE$(\log|\mathcal{M}|^2)$")
+    axR.set_ylabel(YL)
     ps.legend(axR, "upper left")
 
-    ps.save(fig, os.path.join(AN, "eeuu_genmix_fraction_sweep"))
+    ps.save(fig, os.path.join(AN, "eeuu_genmix_fraction_sweep" + ("_med" if med else "")))
     print(f"{'f':>5} {'logflat':>12} {'resonance':>12} {'overall':>12}")
     for i, t in enumerate(tags):
         print(f"{f[i]:5.2f} {logflat[i]:12.4e} {reson[i]:12.4e} {overall[i]:12.4e}")

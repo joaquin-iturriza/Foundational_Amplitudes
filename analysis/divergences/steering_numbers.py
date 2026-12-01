@@ -9,7 +9,7 @@ inputs exist (main checkout, listed 2026-11-10): the held-out evaluations analys
 (per event: pred_logamp, true_logamp, y_min, sigma in preprocessed units, sqrt_s where the process has a resonance),
 the sweeps sweeps/l2_bbb_uugg/results/*.json and sweeps/l2_poly_uugg/results/*.json, and the saturation logs
 analysis/divergences/satlogs/uugg_<arm>_n<N>.json. Per evaluation file it keeps the event count and the MSE of
-log|M|^2 over all events, per y_min decade (DEC), per y_min band (BANDS) and per sqrt(s) region (REG), the mean
+log|M|^2 (and the median |log ratio|) over all events, per y_min decade (DEC), per y_min band (BANDS) and per sqrt(s) region (REG), the mean
 sigma over the same selections, the Spearman correlation of sigma with |error|, the span of the true log|M|^2, and
 the R^2 of degree-1 and degree-2 fits of log E[err^2 | sigma] against log sigma over 20 equal-count sigma bins.
 
@@ -46,7 +46,9 @@ REG = {"peak": lambda s, y: np.abs(s - MZ) < 3.0, "shoulder": lambda s, y: (np.a
        "continuum_ir": lambda s, y: (np.abs(s - MZ) >= 15.0) & (y < 1e-3)}
 def sel(m, e2, sg):
     n = int(m.sum())
-    return [n, float(e2[m].mean()) if n else None, float(sg[m].mean()) if (n and sg is not None) else None]
+    # [count, MSE, mean sigma, median |log(|M|^2_pred/|M|^2_true)|] (D714: the median beside the MSE)
+    return [n, float(e2[m].mean()) if n else None, float(sg[m].mean()) if (n and sg is not None) else None,
+            float(np.median(np.sqrt(e2[m]))) if n else None]
 def rank(a):
     return np.argsort(np.argsort(a))
 out = {"files": {}}
