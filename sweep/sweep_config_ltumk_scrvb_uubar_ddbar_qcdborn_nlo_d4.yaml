@@ -7,7 +7,7 @@ cluster:
   mem: 8G
   cpus_per_task: 4
   chain_width: 2
-  time: 00:46:00
+  time: 00:15:00
 paths: null
 sweep_name: ltumk_scrvb_uubar_ddbar_qcdborn_nlo_d4
 n_trials: 8

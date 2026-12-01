@@ -120,6 +120,10 @@ SETTLED = [2, 3, 4, 5, 6, 7, 8]
 STEER_KS = [5, 6, 7, 8]
 N_TRIALS, N_STARTUP = 8, 3
 SEC_PER_STEP, OVERHEAD_MIN = 0.45, 15              # bs 16384 on a V100 (gen_solo16k_configs)
+# a single-process cell (transfer_probe_* recipe): 0.13 s/step, the slowest per-step of the ladder fine-tune cells'
+# median trial walls (analysis/transfer/finetune_hp.json: 0.28 h for 8000 steps at k = 8), start-up and eval included;
+# cluster.time is then the trial's need (drive.py adds its 1.5x margin and declares it as the GPU-h estimate)
+CELL_SEC_PER_STEP, CELL_OVERHEAD_MIN = 0.13, 5
 # The ladder's pretrainings (docs/results.tex sec:ladder, Protocol): one search per rung, run to convergence
 # capped at 64k steps, factors off (tp3_), the lr window one decade either side of lr*(64k, high D).
 T_LADDER = 64000
@@ -250,7 +254,9 @@ def write(name, recipe, T, space, extra=None, head="", n_trials=None, seed=42, l
     fixed = dict(FIXED, **{"data.processes_file": f"${{PROJECT_DIR}}/recipes/{recipe}"}, **(extra or {}))
     c = {"cluster": {"scheduler": "slurm", "auto_submit": False, "request_gpus": 1, "mem": "8G",
                      "cpus_per_task": 4, "chain_width": 2,   # HTCondor DAG chained; SLURM: submit --chain
-                     "time": "%02d:%02d:00" % divmod(max(30, int(T * SEC_PER_STEP / 60 * 1.5 + OVERHEAD_MIN)), 60)},
+                     "time": "%02d:%02d:00" % divmod(
+                         max(15, int(T * CELL_SEC_PER_STEP / 60 + CELL_OVERHEAD_MIN)) if recipe.startswith("transfer_probe_")
+                         else max(30, int(T * SEC_PER_STEP / 60 * 1.5 + OVERHEAD_MIN)), 60)},
          "paths": None, "sweep_name": name, "n_trials": n_trials or N_TRIALS,
          "dyhpo": {"n_candidates": 200, "seed": seed, "n_startup": N_STARTUP, "total_budget": 10000},
          "fidelity_schedule": {"t_steps": [T]}, "fixed_params": fixed,

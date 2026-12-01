@@ -353,8 +353,10 @@ class Sweep:
                 "--hdr=--job-name=%s_%04d" % (self.name[:20], idx)]
         if self.gpu_min_mem:
             args.append("--hdr=--gpu-min-mem=%s" % self.gpu_min_mem)
+        # every site's GPU gate counts the declared estimate, else the wall limit (1.5x + 0.1 h over it)
+        args += ["--est-gpu-hours", "%.2f" % self.hours]
         if s == "jeanzay":
-            args += ["--est-gpu-hours", "%.2f" % self.hours, "--allow-jeanzay"]
+            args.append("--allow-jeanzay")
         args += ["--disk-gb", str(a.disk_gb)]
         args += ["--", "--sweep-config", self.config_rel, "--detached", "--trial-idx", str(idx),
                  "--hp-idx", str(hp_idx), "--t-steps", str(t_steps)]
