@@ -59436,6 +59436,7 @@ entries:
       no preprocessing (A0) and R as in eq. 3 (A2) at that trial''s HPs (same HPs both arms, the A2-tuned bias stated), and
       their n=4 fine-tunes D_ft 1e3/1e4 (zngft3 path), read like steps 6/10 (median |ln ratio|, curve test, 1.51 bar); estimate
       ~25-30 GPU-h (2 parents ~11-13 h + 4 short fine-tunes), inside the entry; above 30 GPU-h goes to Joaquin first'
+    20: Deck slide 7 title no longer matches its figure (fitted R dropped); asked Joaquin 2026-12-01 whether to retitle
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -59782,6 +59783,11 @@ entries:
         a second network; R as in eq. 3 stands'
       - 'level or A0 better: the gain is LLoCa-specific; reported to Joaquin with both networks'' numbers before the target
         is adopted for good'
+    20:
+      feeds: the deck's preprocessing slides
+      if:
+      - 'he says retitle: change the title to the fixed-power R claim and rebuild'
+      - 'he says keep: leave it'
   owner:
     agent: a8edcc7960215be5a
     state: closed
@@ -68208,6 +68214,7 @@ entries:
       preproc_settle; one pretraining seed or a seed twin of T; the GPU-h confirm) and a per-site layout that fits: Jean Zay
       (--allow-jeanzay, fswork, inode count per run dir, target and parent pools site-copied), each search''s non-best models
       pruned as it ends, searches in flight per site capped by its free disk, the peak per site stated; then the design reviewer'
+    5: Asked Joaquin 2026-12-01 for Michael's updated story-line loop-target text; every design carries it
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -68300,7 +68307,7 @@ entries:
     - 4
   owner:
     agent: a61167a5b789688ac
-    state: working
+    state: closed
     since: '2026-12-01T12:29:46+00:00'
     state_at: '2026-12-01T14:29:26.526000+00:00'
     context: 285036
@@ -69381,34 +69388,31 @@ entries:
       GeV 0.0349. His 0.13 needs alpha_s = 0.33; formula matches ours, the number does not (0.126 = C_F(pi^2-8)/(2 pi^2),
       a likely slip). The pools'' .alphas.npy sidecar holds 0.118 (alpha_s(M_Z)), not the running value.'
   handoff:
-    state: 'GPU transfer design (steps 2+3) recorded 2026-11-30T02:18; design reviewer FIX 02:24 (9 points). Two need Joaquin:
-      (1) run now on the ladder''s setup (plain log|M|^2, factors off, MSE) or wait for preproc_settle (his meeting words
-      ''First we really need to decide on what preprocessing we do''); (2) one or three seeds per pretraining (~67 vs ~160
-      GPU-h). plan ask refused until the 44 messages of his it flags are each read and named in --searched (the question text
-      is in the owner''s hand-back). Fixable now, for the revision: state why MSE (matches hp73 parent and ladder record);
-      df -h on CC and lxplus and disk per job with shared cache keys; finish time of 30 searches at site pick''s width; full
-      key-by-key diff vs runs/tp3_ladder_r6/trial_0073/config.yaml (scratchpad diff showed loss HETEROSC->MSE pinned, internal_mass_pdgs
-      +24, fine_tune.* and search keys); say what differs from relmeasure''s existing ee_dd_nlo cells (tp3_scr_/tp3_scrh_/tp3_ftp_ee_dd_nlo:
-      batch searched D649, W off-shellness D506) or reuse them; add the sudakovew star arm (ee_dd_ew_nlo, gain 1.20 vs scratch,
-      0.68 vs step 1) to prior; state how the uubar_ddbar_nlo and ee_dd_nlo test splits were sampled; protect each search''s
-      best-trial checkpoint from pruning until the reader ran; write analysis/loop_transfer_uudd/transfer_read.py (eval_delta
-      outputs -> median |log|, delta, kinematics, sqrt(s) regions, L(D), saving factors). Data setup done (finding 2026-11-30).'
-    decisions: 'Joaquin''s: D628, D639 (arms), D633 (HPOs around working points, seeds), D649 (batch searched in small-data
-      fine-tunes), D25 (pretrainings at hp73, 8-trial scratch searches), D613/D636 (measure), D395 (smoke), D506 (W in internal_mass_pdgs).
-      Mine: tree parent = ladder rung 6 (every 2->2 tree; rung 9 holds the target at one loop), rerun at hp73 with the EW
-      parents so all three share config, code and seed (the old r6 checkpoint lacks W off-shellness); ladder setup (MSE, AdamW,
-      cosine, factors off) to match the ladder parents and fte working point; fine-tune lr window 6.3e-4..5.7e-3 (fte median
-      best 1.9e-3 +- half decade; ''fixed lr, not scaled''); batch choices {B, B/4, B/16, B/64} >= 8, B = min(16384, D/2);
-      seeds 43/44 as reruns of each search''s best trial on the same D events; overwrote lxplus''s stale ee_dd_ew_nlo val/test
-      with CC''s (twins kept in CC quarantine).'
-    ruled_out: Reusing the r6 hp73 checkpoint as the tree parent (lacks W off-shellness, other code; not matched to new parents);
-      rung 8 as tree parent (has 2->3/2->4, not fixed legs); hp47 parents (D25 says hp73).
-    running: none (CC CPU job results read; nothing GPU submitted)
-    files: recipes/ltu_pretrain_tree_ewloop.yaml, recipes/transfer_probe_uubar_ddbar_nlo.yaml, scripts/job_rerun_trial.sh
-      (extra Hydra overrides, 6ce4d2467), sweep/gen_transfer_pilot.py (--batch-search, --ks, --family for scratch, LTU_PROBES,
-      MSE pinned, 2a49f0126), sweep/sweep_config_ltu_*.yaml (30 configs), CC runs/tp3_ladder_r6/trial_0073 (copied), data/diagrams/ee_ZZ_ew_nlo.diagrams.json
-      on CC and lxplus
-    written: '2026-11-30T02:27:32+00:00'
+    state: 'MK''s 2026-12-01 Zulip update (QCD only, one m_t, g g -> t t~ third target; backups/mk_loop_targets/kramer_zulip_2026-12-01.txt).
+      Audit and finite-part check done and recorded (finding 2026-12-01; V/B on e+e- -> u u~ = C_F(pi^2-8) = 2.4928058681
+      every row; MK''s 0.13 is not alpha_s C_F(pi^2-8)/2pi = 0.047). New entries gg_ttbar, uubar_ttbar_qcdborn (trees), gg_ttbar_nlo,
+      uubar_ttbar_qcdborn_nlo, uubar_ddbar_qcdborn_nlo (one loops), MT 172.5, WT 1.4915, top pools from threshold 345.00000001725.
+      CPU generation design PASSED (third attempt, 12:59). Probe FA-ccin2p3-9ef5e937 pending on CC htc (Resources: needs 50
+      GB node tmp, idle nodes have 0); E11477 acked, kept on CC because site pick allots only CC (lxplus verify timeout, JZ
+      down): re-pick and move it if lxplus/JZ gets allotted. After the probe: full job (LTU_SPEC default, LTU_VOB=''gg_ttbar_nlo:345-1000
+      uubar_ttbar_qcdborn_nlo:345-1000 uubar_ddbar_qcdborn_nlo:25-1000'', target 0.6 h, record plan target first), then site
+      copy to lxplus, V/B read vs mixed-born pools and kit v4_gg_ttx_nlo (reported only). GPU design (steps 3/4) waits on
+      Joaquin: the restated GPU-h confirm (~122 GPU-h base: T, T+L1, T+L2, T+L5 + 3 targets x 4 arms x 5 D x (8+2); +37 MK''s
+      extension A; +19 seed twin of T), preprocessing (ladder now or preproc_settle), which tree u u~ -> t t~ in T (mixed
+      363 or pure-QCD 345), and MK''s updated story-line text (not in repo). Jean Zay WORK inodes 95.3%: GPU run dirs there
+      go to SCRATCH.'
+    decisions: 'Joaquin''s: D628, D657, D633, D649, D25, D613/D636, D395, D506, D145 (WT 1.4915). Mine: pure-QCD born for
+      the QCD-only versions as D142''s _qcdborn (MK ''QCD only''); top pools from threshold at beta 1e-5 (MK ''threshold to
+      1 TeV'', kit''s certified edge); T+L5 = T + one-loop e+e- -> u u~ + pure-QCD u u~ -> t t~ for the g g -> t t~ target
+      (my reading of MK''s pattern; check against his updated text); T + tree g g -> t t~ (MK lists it); EW extension off
+      while QCD only (MK); T+L3 kept as MK''s extension A.'
+    ruled_out: 'WT 0 for the new top pools (review: one width, D145); replacing T+L3 (outside scope); git stash in the shared
+      checkout (use site sync --allow-dirty, which ships commits only).'
+    running: FA-ccin2p3-9ef5e937 (probe, CC htc, pending)
+    files: mg5_pipeline_final.py, tools/nlo_virtual_pipeline.py, recipes/ltu_mk_qcd_pools.yaml, recipes/ltu_mk_qcd_pools_probe.yaml,
+      scripts/job_ltu_qcd_pools.sh, recipes/ltu_mk_T.yaml, ltu_mk_TL1/TL2/TL3/TL5.yaml, recipes/transfer_probe_{uubar_ddbar_qcdborn_nlo,gg_ttbar_nlo}.yaml,
+      sweep/gen_transfer_pilot.py (LTU_PROBES), scratchpad audit3.py/audit3_cc.json
+    written: '2026-12-01T14:36:08+00:00'
   step_why:
     2:
       feeds: 'MK 2026-12-01 / D657: the third target and the QCD-only targets'' pools and Borns'
@@ -69426,6 +69430,11 @@ entries:
       if:
       - 'PASS: CPU job and smoke, then the batch at site pick''s width'
       - 'Joaquin waits for preproc_settle: the design is re-based on its adopted target once it closes'
+    5:
+      feeds: the GPU design of the loop runs
+      if:
+      - 'text received: save under backups/mk_loop_targets and carry it in the design'
+      - 'not available: design from his Zulip text of 2026-12-01 and say so'
   ask: 'GPU budget: 122 GPU-h above 30 with no decision covering it. Run Michael''s QCD-only loop setup (4 pretrainings, 3
     one-loop targets x 4 arms x 5 data sizes), with or without the +37 GPU-h extension; ladder preprocessing now or wait;
     1 or 2 seeds of T; pure-QCD tree uu->tt from threshold or the ladder''s mixed one; plus the finite-part sentence in the
@@ -69472,6 +69481,8 @@ entries:
       best on 2 more seeds, zero-shot reads on Daniel''s b-free held-out (81 of 139: 49 interpolation, 32 extrapolation) and
       our b-free probes, fine-tunes at D_train 1e2/1e3/1e4 on four held-out targets x 3 seeds; ~326 GPU-h in all, ~187 its
       own, on Joaquin''s go (above 100 GPU-h)'
+    4: 'Offered to Joaquin 2026-12-01, waits on his answer: rerun our catalogue''s pretraining at Daniel''s steps and batch
+      (60840 x 24576), ~20 GPU-h'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -69663,6 +69674,10 @@ entries:
       of both catalogues at tree 2->2/2->3: on our probes 1 (H1 2->3) plus H3''s 9 top processes (confounded MT); on Daniel''s
       b-free held-out (existing_cross.json) 0 at 2->2, 3 at 2->3 (gg>gtt~ 0.28 vs 0.71, gg>tt~a 0.66 vs 0.24, gg>tt~h 2.8
       vs 0.43). Legend: draft Sec. 5.1 ''The pretraining processes'', Ref. [20] = arXiv:2606.23791.'
+  - at: '2026-12-01T14:43:03+00:00'
+    text: '2026-12-01 deck dan_v4 figures: rows cut to a few words on Joaquin''s ask (sampling as (flat)/(dsigma) tags, the
+      dsigma-sampled held-out set split into its sqrt(s_hat) 6-20 TeV, pT>30, alpha_s 0.13 and 2->5 parts: 3.16 vs 0.161,
+      1.83 vs 0.056, 0.011 vs 0.009, 3.39 vs 1.02, Daniel''s vs ours median of median |log(pred/true)|).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
@@ -70063,6 +70078,11 @@ entries:
       if:
       - 'PASS and go: submit at site pick''s width, record the target'
       - 'FIX: revise once, else dead end'
+    4:
+      feeds: 'D629: is catalog_v4 clearly better, at matched training'
+      if:
+      - 'he says yes: design, review and run the matched rerun, redraw the comparison'
+      - 'he says no: keep the unmatched comparison, stated in every caption'
   step_waits:
     '2': 'step 3''s read and preproc_settle''s adopted target (the batch is settled: D649, 16384 for catalog pretraining);
       then the design is re-recorded, reviewed, and the GPU ask'
@@ -72245,8 +72265,8 @@ entries:
     state: working
     since: '2026-12-01T14:30:27+00:00'
     state_at: '2026-12-01T14:30:27+00:00'
-    context: 93727
-    context_at: '2026-12-01T14:32:08+00:00'
+    context: 133603
+    context_at: '2026-12-01T14:40:12+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
