@@ -68519,9 +68519,9 @@ entries:
       text D702 approves.'
   owner:
     agent: a734d2b02c3ea92e5
-    state: working
+    state: stopped
     since: '2026-12-01T21:21:03+00:00'
-    state_at: '2026-12-01T21:55:24.872000+00:00'
+    state_at: '2026-12-01T22:02:21.349000+00:00'
     context: 150284
     context_at: '2026-12-01T21:56:55+00:00'
   designs:
@@ -74819,9 +74819,9 @@ entries:
         W-plus-b'
   owner:
     agent: a53998e4ff765f50c
-    state: working
+    state: stopped
     since: '2026-12-01T21:35:34+00:00'
-    state_at: '2026-12-01T21:35:34+00:00'
+    state_at: '2026-12-01T22:02:14.497000+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
