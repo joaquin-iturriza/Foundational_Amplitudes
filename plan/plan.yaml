@@ -59773,6 +59773,11 @@ entries:
     blocks: 'the L-GATr-slim read (step 4): the search, then slim at the winner'
     blocks_steps:
     - 4
+    answered_at: '2026-12-01T20:31:33+00:00'
+    decision: D672
+    withdrawn_at: '2026-12-01T20:31:33+00:00'
+    withdrawn_why: D672 (2026-11-30) answered the slim search question with the Muon + DyHPO LLoCa vs L-GATr-slim comparison
+      (step 18), now running; the 10:56 copy of this ask was closed by it
   - ask: 'Your hold: ''No don''t do that.'' (2026-11-30). Joaquin, did it stop the 1e6 KIT rung relaunch (14 runs, ~11 GPU-h),
       the A7 mixed-target arm (29 runs, ~14 GPU-h), or both? Nothing submitted for either.'
     at: '2026-11-30T10:51:57+00:00'
