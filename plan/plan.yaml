@@ -70433,6 +70433,12 @@ entries:
     blocks: every submission of step 4 (the comparison)
     blocks_steps:
     - 4
+    answered_at: '2026-12-01T18:37:21+00:00'
+    decision: D710
+    withdrawn_at: '2026-12-01T18:37:21+00:00'
+    withdrawn_why: 'The 761 GPU-h ask (batch 4096, 10 epochs each) is superseded: Joaquin chose batch 16384 from the frontier
+      and gave his go at ~285 GPU-h; D708 ''match compute, not epochs'' and D710 (compute matched as equal steps at equal
+      batch) replace the equal-epoch design it priced'
   owner:
     agent: aa4d837bc7193b557
     state: working
