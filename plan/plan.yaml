@@ -74846,6 +74846,12 @@ entries:
     units: null
     start: '2026-12-01T17:56:25+00:00'
     at: '2026-12-01T17:56:25+00:00'
+  - batch: smix_cause
+    wall_h: 1.0
+    jobs: 2
+    units: null
+    start: '2026-12-01T20:10:31+00:00'
+    at: '2026-12-01T20:10:31+00:00'
   handoff:
     state: 'Step 5 paragraph committed (5c3dcd36d; notes-editor PASS; plan claims passes after 10931f157''s two-line x label:
       under /usr/bin/python3, matplotlib 3.10.8, the one-line label ran off the canvas). The step 5 figure legs_v4_shape_errors
