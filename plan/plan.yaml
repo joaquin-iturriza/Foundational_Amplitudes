@@ -71891,9 +71891,9 @@ entries:
       - 'does not: reported with step 3, the catalog model builds the extra leg itself'
   owner:
     agent: aca7b5e11137608a0
-    state: working
+    state: stopped
     since: '2026-12-01T04:31:04+00:00'
-    state_at: '2026-12-01T04:59:45.863000+00:00'
+    state_at: '2026-12-01T05:06:32.186000+00:00'
     context: 201456
     context_at: '2026-12-01T05:02:37+00:00'
   designs:
