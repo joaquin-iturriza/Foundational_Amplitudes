@@ -68018,6 +68018,25 @@ entries:
       So slim at Suprio''s Adam recipe (layout 1.4.4) is unstable, as design 20f''s search branch anticipated; that 8-trial
       A0 slim search (~70 GPU-h) was asked on 2026-11-30 and answered by D672 (the Muon+HPO LLoCa vs slim comparison, step
       18), whose slim search gives tuned Muon HPs for slim at layout 2.0.'
+  - at: '2026-12-01T20:36:35+00:00'
+    text: '2026-12-01 ~21:40 UTC. (A) Step 18 searches: every observed trial ran HETEROSC to 2e5 steps plus its sigma stage,
+      no divergence; val_loss (mu-MSE in standardised R units) 2.5e-5..2.1e-4, no mixed scales (2.88e-5 was read as 2.88).
+      LLoCa: wave 1 3.79e-5/2.88e-5/2.47e-5, wave 2 3.55e-5/1.03e-4/1.07e-4; slim: wave 1 2.06e-4/3.65e-5/6.42e-5, wave 2
+      at step ~80k. Broken: LLoCa trial 3 (FA-ccin2p3-c9a1a4db) finished clean with its RESULT_JSON but drive.py read the
+      log once as missing and marked it lost, holding wave 3 for ~4.5 h; fix da4d37c09 (a COMPLETED trial with no RESULT_JSON
+      is re-read for 3 passes; test tests/test_drive_unread_result.py), driver restarted with --recollect (3.55e-5 observed),
+      wave 3 out (FA-ccin2p3-dee441ea, -721c4e25). The chain now runs per model (detach zngarch_prod6): LLoCa production at
+      its own search end (~04:30 UTC Dec 2 + ~7.5 h), slim''s ~Dec 3 07:00, as the design said (the old chain waited on both).
+      (B) One loop: R loses only on e+e- -> t tbar one loop (4 cells, errors 1e-5..1e-4; R wins all 5 catalogue loop rows).
+      There R is identical to no preprocessing (2->2, no gluon). loop_k_check.py @e101167b1: V/B on t tbar = c0 + c1/beta
+      + c2 L + c3 L^2 (L = ln s/m_t^2; Maitre''s Coulomb and Sudakov terms) to 0.021 nats half-width from 0.298, c1 11.6 vs
+      C_F pi^2 = 13.2; Maitre''s terms at unit coefficients do not narrow (0.93 vs 0.84). Catalogue (27 classes with a Born,
+      massless; K = coloured-pair sums of ln y, ln^2 y, fitted per class, an upper bound): median 0.69 -> 0.60, 13 of 27 narrower
+      by >10% (bb->bb 0.45->0.09, d dbar->gamma g 1.12->0.21, e+e- -> d dbar Z 1.08->0.24); 22 of 27 have signed V. (C) R
+      stacked on V/B: median half-width ln|V/(BR)| 2.78 against ln|V/B| 0.69 and ln|V/R| 1.47; the statement Joaquin read
+      was the main session''s 17:54 UTC message (''applied ... on top of the V/B targets, so a V/B run would get R as well''),
+      code 4b5e903d1 resolve_target_keys. Figures figs/loop_k, figs/loop_stack (loop_k_fig.py), captions scratchpad cap_loop_k.txt,
+      cap_loop_stack.txt, check_caption OK.'
   step_waits:
     '5': 'merge of branch laststep-val (repo reviewer PASS at 8f28bfc0a) once the test''s last runs are submitted: the 1e6
       ladder (step 2) and the A7 waves (steps 6, 7)'
