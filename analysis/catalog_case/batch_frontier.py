@@ -20,12 +20,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data", "frontier_curves.json")
 SWEEPS = ["cov_v4_long_hpo8_cc_17056", "cov_v4_long_hpo8_cc_68224", "cbs_b2048", "cbs_b4096", "cbs_b8192",
           "cbs_b16384", "cbs_b32768"]
-# V100 s/step of the training step alone, diagram encoder off (D709): step 4's catalog_v4 cell, model.use_diagrams=false,
-# measured by FA-ccin2p3-583ef2e9 (job_step_profile.sh catalog_case_nodiag_v4, LLOCA_PROFILE_STEP total, V100-PCIE:
-# 91.9 / 146.3 / 253.0 / 469.5 / 901.8 ms at 2048..32768), scaled by the same-job anchor 134.5 / 146.3 (step 5's
-# no-encoder reading at 4096, FA-ccin2p3-3f940f83)
-_ANCHOR = 134.5 / 146.3
-STEP_S = {B: ms * _ANCHOR / 1000 for B, ms in {2048: 91.9, 4096: 146.3, 8192: 253.0, 16384: 469.5, 32768: 901.8}.items()}
+# V100 s/step of the training step alone on L-GATr slim (D721; no diagram encoder, D709): step 4's catalog_v4 cell on
+# config/ defaults, measured by FA-ccin2p3-ca1d6209 (job_step_profile.sh catalog_case_slim_v4 @f53c6f46c, LLOCA_PROFILE_STEP
+# total, V100-PCIE: 103.4 / 105.7 / 139.2 / 239.7 / 393.0 ms at 2048..32768), used as read (no slim anchor on another V100)
+STEP_S = {B: ms / 1000 for B, ms in {2048: 103.4, 4096: 105.7, 8192: 139.2, 16384: 239.7, 32768: 393.0}.items()}
 BCRIT = [(-1.66, 2500.0), (-2.08, 4420.0), (-2.30, 6690.0)]   # par:cbs_scan claims t166/t208/t230.B_crit
 N_TRAIN = 109_959_600                                          # catalog_v4 training events (preproc_settle smokes)
 
