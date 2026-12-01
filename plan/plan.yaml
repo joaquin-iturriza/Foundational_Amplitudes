@@ -67803,8 +67803,8 @@ entries:
     '11': the local sweep driver pre_zng3hpo_A7 (tools/detach.py label pre_zng3hpo_A7, its DONE event when all 8 trials end;
       sweeps_local/pre_zng3hpo_A7)
     '18': 'the detach chain zngarch_prod5 (tools/detach.py label zngarch_prod5: both 8-trial searches preproc_zngarch_{lloca,slim}_z4g,
-      then zngarch_launch.py lloca, slim; its DONE event at the chain''s end, ~2026-12-03 07:00; wave 1 FA-ccin2p3-24056f0a
-      -2b070676 -4e8edfb8 -44a4dfe7 -8c11b4bd -f5c05a6a)'
+      then zngarch_launch.py lloca, slim; its DONE event at the chain''s end, ~2026-12-03 07:00; wave 1 of six trials on CC
+      listed in the 03:05 hand-off)'
     '19': the slim search preproc_zngarch_slim_z4g's best trial (sweeps_local/preproc_zngarch_slim_z4g, inside detach chain
       zngarch_prod5; waves 3,3,2 on CC, ends ~2026-12-02 evening)
   handoff:
