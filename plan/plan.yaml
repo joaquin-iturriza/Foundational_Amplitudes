@@ -75142,6 +75142,28 @@ entries:
       Per step 6''s recorded branch the 7 stay unreadable (listed apart in sec:extrap-copy, as already written) and the pool
       defect goes to the pools'' owner (catalog_coverage / width_regen). The catalog_v4 models may have trained on _smix train
       pools of W-plus-b processes: not checked.'
+  - at: '2026-12-01T19:40:18+00:00'
+    text: '2026-12-01: steps 6 and 7 read (width_check @ac7378a32; 200 events per pool; largest / median relative difference
+      against the current standalone).
+
+      (6) Cause: the 6 W-plus-b parents'' and 7 probes'' _smix val pools are reproduced by NONE of the card variants: catalog_v4''s
+      card, WT 1.480327 or 1.508336, WZ 2.4952, WW 2.085, all sm UFO widths, MT=ymt 173. The medians stay at 3e-7 to 5e-2
+      under every variant, and MT 173 moves them further off (FA-ccin2p3-5173010d). The card values are ruled out. The _smix
+      pools date from 2026-10-26 02:02, generator 8bef50d7; the _smixq ones, which reproduce to 1e-10, are from 2026-11-07,
+      dee35a3c. Next: the generator diff between those commits.
+
+      (7) Training pools (FA-ccin2p3-eedf35c2 12f1dffe fefaea39 1da8556d 74799524 1cd371bf 051f7522): of the 91 W-plus-b classes
+      of recipes/catalog_v4_default25_train.yaml (tree and heavy-top layer, no _nlo), 52 have _smix train pools that are not
+      reproduced (largest 1.3e-3 to 35, median 9e-7 to 3.2e-2), and no variant reproduces them either. The 27 heavy-top-layer
+      classes (rebuilt after the width fix) and 12 SM ones are reproduced. The 52 are 4.5% of the 1153 training classes and
+      3.9M of the 109.9M train events (3.5%; 75% of each class''s n_train is _smix, the default share is not checked). So
+      trial 1262 and the particle-ID / quantum-number pair trained on these labels. The catalog_case owner aa4d837bc7193b557
+      is told. The 52: v4_bbx_aawpwm v4_bbx_acsxwm v4_bbx_aepvewm v4_bbx_agwpwm v4_bbx_ahwpwm v4_bbx_atapvtwm v4_bbx_awpwm
+      v4_bbx_awpwmz v4_bbx_bbxwpwm v4_bbx_chsxwm v4_bbx_csxwmz v4_bbx_ddxwpwm v4_bbx_epemwpwm v4_bbx_epgvewm v4_bbx_ephvewm
+      v4_bbx_epvewm v4_bbx_ghwpwm v4_bbx_gtapvtwm v4_bbx_gwpwm v4_bbx_gwpwmz v4_bbx_hhwpwm v4_bbx_htapvtwm v4_bbx_hwpwm v4_bbx_hwpwmz
+      v4_bbx_tapvtwm v4_bbx_tapvtwmz v4_bbx_uuxwpwm v4_bbx_vevexwpwm v4_bbx_wpwm v4_bbx_wpwmz v4_bbx_wpwmzz v4_bg_abwpwm v4_bg_bgwpwm
+      v4_bg_bhwpwm v4_bg_bwpwm v4_bg_bwpwmz v4_db_abuwm v4_db_bguwm v4_db_bhuwm v4_db_buwm v4_db_buwmz v4_dbx_abxuwm v4_dbx_bxguwm
+      v4_dbx_bxuwmz v4_dg_bbxuwm v4_epem_bbxwpwm v4_ub_abdwp v4_ub_bdwpz v4_ubx_bxdwpz v4_udx_bbxhwp v4_udx_bbxwp v4_uux_bbxwpwm'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
