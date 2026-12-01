@@ -65,31 +65,57 @@ def ols(rows, cols):
     return b, float(res.std(ddof=X.shape[1])), n * math.log(np.mean(res ** 2)) + X.shape[1] * math.log(n)
 
 
-def rules(rows):
+def _fit_rule(s, sets):
+    fits = {tuple(c): ols(s, c) for c in sets}
+    cols = min(fits, key=lambda c: fits[c][2])
+    b, sd, _ = fits[cols]
+    return list(cols), dict(zip(["const"] + list(cols), b.tolist())), sd
+
+
+def rules(rows, min_fit=None):
+    """Per setting and setup at the configured protocol batch: BIC picks the terms among t, (t - 3.5)^2, D_train and
+    log10 B_eff (searches below 32768 training events run at B_eff = n_train / 2, so B_eff is a regressor whenever it
+    varies; repo review 2026-12-01). Beside it, the move: the BIC fit without B_eff, and the same terms fitted only on
+    the searches that ran at B_eff >= 16384."""
+    min_fit = min_fit or MIN_FIT
+    base = (["t"], ["t", "t2"], ["t", "D"], ["t", "t2", "D"])
     out = []
     for st in L.SETTINGS:
         for lab in L.SETUPS:
             s = [r for r in rows if r["setting"] == st[0] and r["setup_label"] == lab and r["batchsize"] == PROTOCOL_B]
-            if len(s) < MIN_FIT:
+            if len(s) < min_fit:
                 continue
-            fits = {tuple(c): ols(s, c) for c in (["t"], ["t", "t2"], ["t", "D"], ["t", "t2", "D"])}
-            cols = min(fits, key=lambda c: fits[c][2])
-            b, sd, _ = fits[cols]
+            varies = len({b_eff(r) for r in s}) > 1
+            cols, coef, sd = _fit_rule(s, base + (tuple(c + ["B"] for c in base) if varies else ()))
             t = [r["t_steps"] for r in s]
-            out.append({"setting": st[0], "setup": lab, "n": len(s), "terms": list(cols),
-                        "coef": dict(zip(["const"] + list(cols), b.round(4).tolist())), "sd_log10": sd,
-                        "steps_range": [min(t), max(t)], "D_median": float(np.median([r["D_per_proc"] for r in s])),
-                        "D_range": [min(r["D_per_proc"] for r in s), max(r["D_per_proc"] for r in s)],
-                        "n_beff_protocol": sum(b_eff(r) >= PROTOCOL_B for r in s),
-                        "lr_at": {str(k): rule_lr({"coef": dict(zip(["const"] + list(cols), b)), "terms": cols},
-                                                  k, float(np.median([r["D_per_proc"] for r in s])))
-                                  for k in (1e3, 3e3, 1e4, 3e4, 1e5) if min(t) <= k <= max(t)}})
+            Dm = float(np.median([r["D_per_proc"] for r in s])); Bm = float(np.median([b_eff(r) for r in s]))
+            f = {"setting": st[0], "setup": lab, "n": len(s), "terms": cols,
+                 "coef": {k: round(v, 4) for k, v in coef.items()}, "sd_log10": sd,
+                 "steps_range": [min(t), max(t)], "D_median": Dm, "B_eff_median": Bm,
+                 "D_range": [min(r["D_per_proc"] for r in s), max(r["D_per_proc"] for r in s)],
+                 "B_eff_range": [min(b_eff(r) for r in s), max(b_eff(r) for r in s)],
+                 "n_beff_protocol": sum(b_eff(r) >= PROTOCOL_B for r in s),
+                 "lr_at": {str(k): rule_lr({"coef": coef}, k, Dm, Bm) for k in (1e3, 3e3, 1e4, 3e4, 1e5)
+                           if min(t) <= k <= max(t)}}
+            c0, k0, sd0 = _fit_rule(s, base)
+            f["without_B"] = {"terms": c0, "coef": {k: round(v, 4) for k, v in k0.items()}, "sd_log10": sd0,
+                              "lr_at": {k: rule_lr({"coef": k0}, float(k), Dm) for k in f["lr_at"]}}
+            sp = [r for r in s if b_eff(r) >= PROTOCOL_B]
+            nb = [c for c in cols if c != "B"]
+            if len(sp) >= min_fit and (len({r["D_per_proc"] for r in sp}) > 1 or "D" not in nb):
+                b, sdp, _ = ols(sp, nb)
+                kp = dict(zip(["const"] + nb, b.tolist()))
+                f["beff_protocol_only"] = {"n": len(sp), "terms": nb, "coef": {k: round(v, 4) for k, v in kp.items()},
+                                           "sd_log10": sdp,
+                                           "lr_at": {k: rule_lr({"coef": kp}, float(k), Dm) for k in f["lr_at"]}}
+            out.append(f)
     return out
 
 
-def rule_lr(f, t, D):
+def rule_lr(f, t, D, B=PROTOCOL_B):
     c, lt = f["coef"], math.log10(t)
-    v = c["const"] + c["t"] * lt + c.get("t2", 0) * (lt - 3.5) ** 2 + c.get("D", 0) * math.log10(D)
+    v = (c["const"] + c["t"] * lt + c.get("t2", 0) * (lt - 3.5) ** 2 + c.get("D", 0) * math.log10(D)
+         + c.get("B", 0) * math.log10(B))
     return 10 ** v
 
 
@@ -213,13 +239,13 @@ def fig_rules(all_rows, fits):
             ax.scatter([r["t_steps"] for r in half], [r["eff"] for r in half], marker=m, facecolors="none",
                        edgecolors=c, alpha=a)
             ts = np.logspace(*np.log10(f["steps_range"]), 50)
-            y = np.array([rule_lr(f, t, f["D_median"]) for t in ts])
+            y = np.array([rule_lr(f, t, f["D_median"], f["B_eff_median"]) for t in ts])
             ax.plot(ts, y, color=c)
             ax.fill_between(ts, y / 10 ** f["sd_log10"], y * 10 ** f["sd_log10"], color=c, alpha=0.15, lw=0)
         ax.set_xscale("log"); ax.set_yscale("log")
-        ax.set_xlabel("training steps")
-        ax.set_ylabel({"pretraining": "best lr, pretraining", "scratch": "best lr, from scratch",
-                       "fine-tune": r"best lr $\times$ scale, fine-tuned"}[st])
+        ax.set_xlabel(r"$t$")
+        ax.set_ylabel({"pretraining": r"$\eta^*_{\rm pretrain}$", "scratch": r"$\eta^*_{\rm scratch}$",
+                       "fine-tune": r"$(\eta\,s)^*_{\rm ft}$"}[st])
     labs = sorted(shown, key=list(L.SETUPS).index)
     for lab in labs:
         c, m = L.SETUPS[lab]
@@ -238,8 +264,8 @@ def fig_batch(bt):
             b = [p[0] for p in c["points"]]; lr = [p[1] for p in c["points"]]
             ax.plot(b, lr, color=SETTING_C[c["setting"]], marker="o", alpha=0.6)
         ax.set_xscale("log"); ax.set_yscale("log")
-        ax.set_xlabel("effective batch size")
-        ax.set_ylabel(f"best lr, {opt}")
+        ax.set_xlabel(r"$B_{\rm eff}$")
+        ax.set_ylabel(rf"$\eta^*_{{\rm {opt}}}$")
     for st, c in SETTING_C.items():
         cells[0].plot([], [], color=c, marker="o", label=SETTING_NAME[st])
     L.place_legend(fig, cells)
@@ -256,8 +282,8 @@ def fig_sens(pts):
                     ax.scatter([q[1] for q in p], [q[2] for q in p], marker=m, alpha=0.5,
                                facecolors=SETTING_C[st] if mat else "none", edgecolors=SETTING_C[st])
         ax.set_xscale("log"); ax.set_yscale("log")
-        ax.set_xlabel("effective batch size")
-        ax.set_ylabel(f"loss spread over lr, {SETTING_NAME[st]}")
+        ax.set_xlabel(r"$B_{\rm eff}$")
+        ax.set_ylabel(r"$(\max_k \tilde L_k/\min_k \tilde L_k)_{\rm %s}$" % {"pretraining": "pretrain", "fine-tune": "ft"}.get(st, st))
     cells[0].scatter([], [], marker="o", color=ps.C.grey, label="AdamW")
     cells[0].scatter([], [], marker="^", color=ps.C.grey, label="Muon")
     cells[0].scatter([], [], marker="o", facecolors="none", edgecolors=ps.C.grey, label="within shuffle null")
@@ -269,7 +295,7 @@ def fig_other(oth):
     """Muon with cosine (Joaquin's decided setup), per setting, with its median and quartiles over the steps it covers."""
     fig, cells = ps.figure(1, 2)
     drawn = set()
-    for ax, key, ylab in ((cells[0], "lr_scale", "best fine-tune lr scale"), (cells[1], "muon_wd", "best Muon weight decay")):
+    for ax, key, ylab in ((cells[0], "lr_scale", r"$s^*$"), (cells[1], "muon_wd", r"$\lambda^*_{\rm Muon}$")):
         for o in [o for o in oth if o["hp"] == key and o["optimizer"] == "Muon"]:
             c = SETTING_C[o["setting"]]
             ax.scatter([p[0] for p in o["points"]], [p[1] for p in o["points"]], marker="^", alpha=0.5, color=c)
@@ -277,7 +303,7 @@ def fig_other(oth):
             ax.fill_between(o["steps_range"], *[[q] * 2 for q in o["q25_q75"]], color=c, alpha=0.15, lw=0)
             drawn.add(o["setting"])
         ax.set_xscale("log"); ax.set_yscale("log")
-        ax.set_xlabel("training steps"); ax.set_ylabel(ylab)
+        ax.set_xlabel(r"$t$"); ax.set_ylabel(ylab)
     for st in sorted(drawn):
         cells[1].scatter([], [], marker="^", color=SETTING_C[st], label=SETTING_NAME[st])
     cells[1].plot([], [], color=ps.C.grey, label="median, quartiles")
@@ -297,7 +323,7 @@ def muon_vs_adamw(all_rows, fits):
         f = law.get(r["setting"])
         if r["optimizer"] != "MuonAdamW" or r["batchsize"] != PROTOCOL_B or f is None:
             continue
-        pred = rule_lr(f, r["t_steps"], r["D_per_proc"])
+        pred = rule_lr(f, r["t_steps"], r["D_per_proc"], b_eff(r))
         inside_steps = f["steps_range"][0] <= r["t_steps"] <= f["steps_range"][1]
         pts.append({"setting": r["setting"], "sweep": r["sweep"], "steps": r["t_steps"], "D": r["D_per_proc"],
                     "lr": r["eff"], "law": pred, "edge": r["edge"], "in_steps": inside_steps,
@@ -333,8 +359,8 @@ def fig_muon_adamw(pts, fits):
                            label=f"{SETTING_NAME[st]}" if not edge else None)
     ax.fill_between([], [], [], color=ps.C.grey, alpha=0.2, label=r"$\pm1\sigma$")
     ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlabel("AdamW law lr at the same steps and $D_{\\rm train}$")
-    ax.set_ylabel("best lr, Muon")
+    ax.set_xlabel(r"$\eta_{\rm AdamW\ law}(t, D_{\rm train}, B_{\rm eff})$")
+    ax.set_ylabel(r"$\eta^*_{\rm Muon}$")
     ax.set_xlim(lo, hi)
     L.place_legend(fig, [ax])
     return save(fig, "muon_on_adamw_law")
@@ -399,23 +425,19 @@ def fig_layer_decay(out, summ):
     ax.axhline(L.SEED, color=ps.C.grey, ls="--", label="seed-to-seed spread")
     ax.set_yscale("log")
     ax.set_ylim(bottom=1.0)   # the ratio is >= 1 by construction; keeps the seed-spread line on the axes
-    ax.set_xlabel("layer-wise lr decay")
-    ax.set_ylabel("val. loss / search's best")
+    ax.set_xlabel(r"$\gamma_{\rm layer}$")
+    ax.set_ylabel(r"$L_{\rm val}/L_{\rm val}^{\rm best}$")
     ps.legend(ax, loc="upper right")
     return save(fig, "layer_decay_loss")
 
 
 B_BINS = [(0, 64, r"$B\leq64$"), (64, 512, r"$B\leq512$"), (512, 4096, r"$B\leq4096$"),
-          (4096, 16383, r"$B<16384$"), (16383, 1e9, r"$B=16384$")]   # each bin is above the one before
+          (4096, 16383, r"$B<16384$"), (16383, 1e9, r"$B\geq16384$")]   # each bin is above the one before
 T_BINS = [(0, 300, r"$t\leq300$"), (300, 3000, r"$t\leq3000$"), (3000, 30000, r"$t\leq30000$"),
           (30000, 1e9, r"$t>30000$")]
 D_SIZE = [(0, 1e3, 8, r"$D_{\rm train}\leq10^3$"), (1e3, 3e4, 22, r"$D_{\rm train}\leq3{\cdot}10^4$"),
           (3e4, 1e9, 50, r"$D_{\rm train}>3{\cdot}10^4$")]
 OPT_M = {"AdamW": "o", "MuonAdamW": "^"}
-
-
-def bin_of(v, bins):
-    return next(i for i, b in enumerate(bins) if b[0] < v <= b[1])
 
 
 FIT_SETUP = {"AdamW": "AdamW, MSE, random", "Muon": "Muon, cosine, het. loss"}   # the joint fits drawn
@@ -432,8 +454,8 @@ def joint_lr(f, t, B, D):
 
 def fig_2d(rows, jf, xname, cbins, base, xlabel):
     """Per setting (panel), optimizer (AdamW solid, Muon dashed; the setups FIT_SETUP) and colour bin of the other
-    axis: the median best lr per half-decade of x, with the band between the 33rd and 67th percentiles, bins of at
-    least MIN_BIN interior searches; dotted, the joint fit at the colour bin's median of the other axis and of D_train."""
+    axis: the median best lr per half-decade of x, with the interquartile band (the spread the passed design of 2026-12-01 names), bins
+    of at least MIN_BIN interior searches; dotted, the joint fit at the colour bin's median of the other axis and of D_train."""
     xv = (lambda r: r["t_steps"]) if xname == "t" else b_eff
     cv = b_eff if xname == "t" else (lambda r: r["t_steps"])
     cols = ps.sequence(len(cbins))
@@ -450,7 +472,7 @@ def fig_2d(rows, jf, xname, cbins, base, xlabel):
                 xs = sorted(k for k, v in byx.items() if len(v) >= MIN_BIN)
                 if not xs:
                     continue
-                q = [np.percentile([r["eff"] for r in byx[k]], [33.3, 50, 66.7]) for k in xs]
+                q = [np.percentile([r["eff"] for r in byx[k]], [25, 50, 75]) for k in xs]
                 X = [10 ** k for k in xs]
                 ax.plot(X, [v[1] for v in q], ls=ls, color=cols[ci], marker="o" if opt == "AdamW" else "^", ms=3)
                 ax.fill_between(X, [v[0] for v in q], [v[2] for v in q], color=cols[ci], alpha=0.12, lw=0)
@@ -462,8 +484,8 @@ def fig_2d(rows, jf, xname, cbins, base, xlabel):
                     ax.plot(xx, yy, ls=":", color=cols[ci], lw=1)
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlabel(xlabel)
-        ax.set_ylabel({"pretraining": "best lr, pretraining", "scratch": "best lr, from scratch",
-                       "fine-tune": r"best lr $\times$ scale, fine-tuned"}[st])
+        ax.set_ylabel({"pretraining": r"$\eta^*_{\rm pretrain}$", "scratch": r"$\eta^*_{\rm scratch}$",
+                       "fine-tune": r"$(\eta\,s)^*_{\rm ft}$"}[st])
     for ci, b in enumerate(cbins):
         cells[0].plot([], [], color=cols[ci], label=b[2])
     cells[0].plot([], [], color=ps.C.grey, ls="-", marker="o", ms=3, label="AdamW, median")
@@ -495,7 +517,7 @@ def matched_pairs(rows):
     return out
 
 
-def joint_fit(rows):
+def joint_fit(rows, rho_cut=0.9, std_cut=0.05):
     """Per setting and setup (>= MIN_FIT interior searches, every batch): log10 lr = a + alpha log10 t + beta log10 B
     (+ gamma log10 D_train when |corr(log B, log D)| < 0.9, else B stands for both), 95 % bootstrap over searches
     (1000). Beside it: the same with (log10 t - 3.5)^2, and the edge counts per steps bin."""
@@ -509,10 +531,10 @@ def joint_fit(rows):
             lB = np.log10([b_eff(r) for r in s]); lD = np.log10([r["D_per_proc"] for r in s])
             lt = np.log10([r["t_steps"] for r in s])
             rho = float(np.corrcoef(lB, lD)[0, 1]) if lB.std() > 0 and lD.std() > 0 else 1.0
-            sep = abs(rho) < 0.9
+            sep = abs(rho) < rho_cut
             cols = ["t", "B", "D"] if sep else ["t", "B"]
-            if lB.std() < 0.05:
-                cols = ["t", "D"] if lD.std() > 0.05 else ["t"]
+            if lB.std() < std_cut:
+                cols = ["t", "D"] if lD.std() > std_cut else ["t"]
             X = np.array([design(r, cols) for r in s]); y = np.log10([r["eff"] for r in s])
             b = np.linalg.lstsq(X, y, rcond=None)[0]
             boot = [np.linalg.lstsq(X[i], y[i], rcond=None)[0] for i in (rng.integers(0, len(y), len(y)) for _ in range(1000))]
@@ -539,6 +561,32 @@ def joint_fit(rows):
     return out
 
 
+def robustness(rows, all_rows):
+    """The unsourced cuts at neighbouring values (repo review 2026-12-01): MIN_FIT (which setups get an lr rule; the
+    rules' coefficients do not depend on it), the joint fit's collinearity cut on |corr(log B, log D)| and its
+    no-spread cut on the std of log B and log D (the terms and the steps slope alpha), MIN_BIN (half-decade bins kept in the
+    binned-median figures, per setting, fitted setup and x axis, pooled over the colour axis)."""
+    out = {"MIN_FIT": {str(m): sorted([f["setting"], f["setup"], f["n"]] for f in rules(rows, m)) for m in (6, MIN_FIT, 12)},
+           "joint_fit": {}, "MIN_BIN": {}}
+    for rc, sc in ((0.8, 0.05), (0.9, 0.05), (0.95, 0.05), (0.9, 0.02), (0.9, 0.1)):
+        out["joint_fit"][f"rho<{rc}, std>{sc}"] = {f"{j['setting']} | {j['setup']}": {"terms": j["terms"],
+                                                    "alpha_t": round(j["coef"]["t"][0], 3),
+                                                    "B": round(j["coef"]["B"][0], 3) if "B" in j["coef"] else None}
+                                                    for j in joint_fit(all_rows, rc, sc)}
+    for mb in (3, MIN_BIN, 8):
+        n = 0
+        for st, _ in L.SETTINGS:
+            for opt in FIT_SETUP.values():
+                for xv in ((lambda r: r["t_steps"]), b_eff):
+                    byx = defaultdict(int)
+                    for r in rows:
+                        if r["setting"] == st and r["setup_label"] == opt:
+                            byx[L.hd(xv(r))] += 1
+                    n += sum(v >= mb for v in byx.values())
+        out["MIN_BIN"][str(mb)] = n
+    return out
+
+
 def main():
     all_rows = [r for r in L.load() if r["D_total"]]
     rows = [r for r in all_rows if not r["edge"]]
@@ -552,8 +600,8 @@ def main():
     mpts, msumm = muon_vs_adamw(all_rows, fits)
     fig_muon_adamw(mpts, fits)
     jf = joint_fit(all_rows)
-    fig_2d(rows, jf, "t", B_BINS, "lr_steps_by_batch", "training steps")
-    fig_2d(rows, jf, "B", T_BINS, "lr_batch_by_steps", "effective batch size")
+    fig_2d(rows, jf, "t", B_BINS, "lr_steps_by_batch", r"$t$")
+    fig_2d(rows, jf, "B", T_BINS, "lr_batch_by_steps", r"$B_{\rm eff}$")
     mp = matched_pairs(rows)
     for m in mp:
         print("PAIR", m["num"], "/", m["den"], m["setting"], m["cells"], m["n_num"], m["n_den"], "%.2f" % m["median_ratio"])
@@ -570,7 +618,7 @@ def main():
         o.pop("points")
     json.dump({"protocol_batch": PROTOCOL_B, "rules": fits, "batch": bt, "sensitivity": sens, "other": oth,
                "muon_on_adamw_law": {"summary": msumm, "points": mpts}, "layer_decay": ldsumm, "joint_fit": jf,
-               "matched_pairs": mp},
+               "matched_pairs": mp, "robustness": robustness(rows, all_rows)},
               open(os.path.join(HERE, "data", "lr_rules.json"), "w"), indent=1)
     for f in fits:
         print("RULE", f["setting"], f["setup"], f["n"], f["terms"], f["coef"], f"sd {f['sd_log10']:.3f}",
