@@ -8,8 +8,8 @@ tools: SendUserFile
   basename and `<base>.legend.txt`; never `fig.savefig`. Figures are gitignored (on disk, not committed). Single-format
   exceptions go in `.claude/figure_pair_ignore.txt`.
 - Load the figure-style skill before drawing. Binding, whatever a sibling script does:
-  - a figure reads without the text: what is compared is named on it in plain words (a legend entry, at most two
-    lines of 40 characters), each axis defines its quantity, a scanned parameter is a named colour bar, no internal
+  - a figure reads without the text: what is compared is named on it by its short arm name (a legend entry, at most
+    two lines of 40 characters), each axis its formula (CLAUDE.md), a scanned parameter is a named colour bar, no internal
     names; paper captions short (figure-style skill), captions sent to Joaquin full (CLAUDE.md);
   - readable but short: one short name per arm everywhere (`from scratch`, `fine-tuned`), $D_{\rm train}$ for the
     training-set size, one short name for a scanned parameter on its colour bar and axis, y label
