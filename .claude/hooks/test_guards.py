@@ -95,7 +95,8 @@ def notchecked():
     out = []
     for desc, text, want in (("not checked, no marker", "Joaquin, the run used 3 processes; seeds not checked.", 2),
                              ("not checked with marker", "Joaquin, seeds not checked (no lookup settles this: the "
-                              "site is down).", 0)):
+                              "site is down).", 0),
+                             ("phrase only quoted", 'Joaquin, I said "not checked" earlier.', 0)):
         with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
             f.write(json.dumps({"type": "user", "uuid": "u1", "message": {"content": "hi"}}) + "\n")
             f.write(json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": text}]}}) + "\n")
