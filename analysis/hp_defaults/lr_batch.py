@@ -435,7 +435,7 @@ def fig_2d(rows, xkey, cbins, cval, base, xlabel):
         cells[0].scatter([], [], marker="o", s=d[2], color=ps.C.grey, label=d[3])
     cells[0].scatter([], [], marker="o", color=ps.C.grey, label="AdamW")
     cells[0].scatter([], [], marker="^", color=ps.C.grey, label="Muon")
-    ps.legend(cells[0], loc="lower left", ncol=2)   # two columns: the one corner of the pretraining panel with room
+    ps.legend(cells[0], loc="lower left")
     return save(fig, base)
 
 
