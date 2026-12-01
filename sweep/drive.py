@@ -103,7 +103,8 @@ def site(*args, timeout=600, check=True, quiet=False, timeout_ok=True):
     otherwise it raises RuntimeError as a failed command does."""
     cmd = [SITE, "--timeout", str(int(min(timeout, 3600)))] + [str(a) for a in args]
     try:
-        p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        # errors="replace": a site's output can carry non-UTF-8 bytes (a login notice), which crashed the driver
+        p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
                            timeout=timeout + 60)
     except subprocess.TimeoutExpired:
         if check or not timeout_ok:
