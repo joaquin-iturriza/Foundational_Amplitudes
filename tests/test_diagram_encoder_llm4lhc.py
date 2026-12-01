@@ -260,6 +260,31 @@ def test_matches_reference():
         print(f"matches a direct transcription of their encoder ({efm}): max |diff| {err:.1e}")
 
 
+def test_gradients_match_reference():
+    """Outputs and every parameter's gradient equal the direct transcription's, with the label-table products run
+    whole and cut into chunks (rows_at_table's split-K path, forced by a chunk smaller than the T * N node rows)."""
+    keep = _m.LABEL_CHUNK
+    try:
+        for chunk in (keep, 7):
+            _m.LABEL_CHUNK = chunk
+            enc = build()
+            enc.eval()
+            g = torch.randn(enc.n_proc, enc.out_dim)
+            out = enc()
+            (out * g).sum().backward()
+            ours = {n: p.grad.clone() for n, p in enc.named_parameters()}
+            enc.zero_grad()
+            ref = reference_pooled(enc)[0]
+            (ref * g).sum().backward()
+            assert (out - ref).abs().max().item() < 1e-10
+            for n, p in enc.named_parameters():
+                err = (ours[n] - p.grad).abs().max().item()
+                assert err < 1e-10, (chunk, n, err)
+            print(f"outputs and gradients match the transcription (label chunk {chunk}): ok")
+    finally:
+        _m.LABEL_CHUNK = keep
+
+
 def test_determinism():
     a, b = build(seed=3), build(seed=3)
     assert torch.equal(a(), b()) and torch.equal(a(), a())
@@ -384,6 +409,7 @@ if __name__ == "__main__":
     test_laplacian_pe()
     test_shapes_and_modes()
     test_matches_reference()
+    test_gradients_match_reference()
     test_determinism()
     test_diagram_permutation()
     test_injection_and_gradients()
