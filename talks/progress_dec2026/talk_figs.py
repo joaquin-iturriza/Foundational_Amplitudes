@@ -98,15 +98,17 @@ def copy_kin_tth(b="h"):
     dn = (g(f"at_{h}", n, "t") - (fN if fN.size else 0)) - (g("own", h, "t") - (fH if fH.size else 0))
     wn = np.exp(dn - dn.max()); wn *= len(wn) / wn.sum()      # ... and by the closest trained process's truth
     fig, ax = ps.figure()
+    dw = np.diff(e)   # the test events are MadEvent's unweighted pp events (recipes/catalog_daniel_heldout_norelabel.yaml:3, docs/results.tex:561): a count per GeV is dsigma/dx up to normalisation
     rr = ps.true_pred_hist(ax, [{"label": "predicted, trained with\n" r"$u\bar u\to t\bar t%s$, not $gg\to t\bar t%s$" % (X, X), "edges": e,
-                                 "pred": np.histogram(x, e, weights=w)[0], "truth": np.histogram(x, e)[0].astype(float),
-                                 "style": {"color": FT}}], xlabel=r"$\sqrt{\hat s}-\sum m_f$ [GeV]")
-    ax.set_ylabel(r"events, predicted: $\sum w$," "\n" r"$w=|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true}$")
+                                 "pred": np.histogram(x, e, weights=w)[0] / dw, "truth": np.histogram(x, e)[0] / dw,
+                                 "style": {"color": FT}}], xlabel=r"$\sqrt{\hat s}-\sum m_f$ [GeV]",
+                            ratio_label=r"$\mathrm{d}\sigma_{\rm pred}/\mathrm{d}\sigma_{\rm true}$")
+    ax.set_ylabel(r"$\mathrm{d}\sigma/\mathrm{d}(\sqrt{\hat s}-\sum m_f)$ [arb. units]")
     if rr.get_ylim()[1] > 3:   # 0 and 1 crowd on a tall ratio range
         rr.set_yticks([1, 3]); rr.set_ylim(top=max(rr.get_ylim()[1], 3.5))
-    hn = np.histogram(x, e, weights=wn)[0]
+    hn = np.histogram(x, e, weights=wn)[0] / dw
     ax.stairs(hn, e, color=ps.C.grey, ls="--", label=r"true $|\mathcal{M}|^2$ of $u\bar u\to t\bar t%s$" "\nat the same momenta" % X)
-    ax.set_ylim(bottom=min(0.5, hn[hn > 0].min() / 2))   # every filled bin of the second truth on the frame
+    ax.set_ylim(bottom=hn[hn > 0].min() / 2)   # every filled bin of the second truth on the frame
     ax.set_xscale("log"); rr.set_xscale("log")
     ps.process_label(ax, r"$gg\to t\bar t%s$" % X)
     ax.set_ylim(top=ax.get_ylim()[1] * 10 ** 4)   # decades above the histograms for the legend
