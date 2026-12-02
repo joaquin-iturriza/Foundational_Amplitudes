@@ -70901,7 +70901,7 @@ entries:
       tab:arch: slim ~1.5x FLOPs, 3.3-3.7x worse at equal compute; D721), decisions D720-D722.'
   step_waits:
     '3': detach ltu_collect5 (test reads of the 5 fine-tune edge bests), then redraw ltr_answer
-    '4': detach ltu_rerun22 (22 d8 trial dirs rerun, eval_delta into zz_delta_trials; read the log for the earlier failure)
+    '4': FA-ccin2p3-4045b4c2
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
