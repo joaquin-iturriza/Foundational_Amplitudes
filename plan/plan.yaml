@@ -77307,6 +77307,17 @@ entries:
       29, htc ccwslurm0025 (AMD EPYC 7302) 0. So the 0143 kind computes the trained basis on these graphs and the 12-02 reads
       (made on 0143) are the likely right ones, the 12-01 reads (older EPYC 7302-kind nodes) the off ones; lap_cmp on the
       catalog_v4 graphs decides.'
+  - at: '2026-12-02T05:54:45+00:00'
+    text: '2026-12-02: lap_cmp read (e4ea3bea, ef0c2966 @3afb142d4): of the 40963 machine-dependent catalog_v4 diagram graphs
+      (467179 diagrams, 11595 sidecars, 25 BSM sidecars skipped), the htc ccwslurm0143 table (AMD EPYC 9335) equals the CC
+      V100 table (Xeon Silver 4214R, the kind trial 1262 trained on) on all 40963 (> 1e-5: 0); the ccwslurm0025 table (AMD
+      EPYC 7302) differs on 40779. Per probe: v4_uc_cgghu 24/24 graphs differ on 0025, v4_epem_aaavmvmx 24/24, v4_dsx_cxguuux
+      214/214, v4_ug_auvevex 6/6; the controls v4_bbx_ccxg (13) and v4_ud_duz (17) 0 (all their graphs are in the stored 29-graph
+      table). So the step-5 drift is the node, not a commit: the 12-02 reads (ccwslurm0143) are the trained-basis reads, the
+      12-01 legs/copy own reads made on EPYC 7302-kind nodes used a wrong Laplacian basis on held-out probes whose graphs
+      fall outside the stored table. V100 table installed at $DATA_DIR/lap_pe/catalog_v4_v100.npz on CC (zero_shot_parent
+      default). ef0c2966 failed only on the install race (cp after the other job installed); fixed 6b129a9dd. Phase 2 submitted:
+      zs_order tbl_0143 (78adcce8) and tbl_0025 (2d2ff41f), pinned.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
