@@ -236,7 +236,7 @@ def sweep_cfg(sweep_config, n_procs, out, extra=()):
     # the sweep's HPs do not touch the data; any in-range value builds the same pipeline
     ov = ["local=none"] + [f"{k}={v}" for k, v in fixed.items()]
     ov += ["training.lr=3e-3", "training.iterations=1", "use_mlflow=false", "warm_start_idx=null",
-           f"base_dir={pdir}", "exp_name=zz_memprof", f"run_dir={os.path.join(out, 'run')}"]
+           f"base_dir={pdir}", "exp_name=zz_memprof", f"run_dir={os.path.join(out, time.strftime('run_%Y%m%d_%H%M%S'))}"]
     ov += list(extra)
     from hydra import compose, initialize_config_dir
     with initialize_config_dir(config_dir=os.path.join(ROOT, "config"), version_base=None):
@@ -251,7 +251,7 @@ def run_cfg(run_dir, n_procs, out, extra=()):
     pdir = os.environ.get("PROJECT_DIR", ROOT)
     os.makedirs(out, exist_ok=True)
     ov = list(extra) + ["training.iterations=1", "use_mlflow=false", "warm_start_idx=null", f"base_dir={pdir}",
-                        "exp_name=zz_memprof", f"run_dir={os.path.join(out, 'run')}", "run_name=null"]
+                        "exp_name=zz_memprof", f"run_dir={os.path.join(out, time.strftime('run_%Y%m%d_%H%M%S'))}", "run_name=null"]
     with initialize_config_dir(config_dir=os.path.abspath(run_dir), version_base=None):
         cfg = compose(config_name="config", overrides=ov)
     recipe = cfg.data.get("processes_file")
