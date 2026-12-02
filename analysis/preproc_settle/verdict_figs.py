@@ -105,13 +105,16 @@ def main():
             ax.xaxis.set_minor_formatter(NullFormatter())   # minor labels on a short log range run into each other
             ax.set_xlabel(r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
             if proc_label(r["read"]):
-                ps.process_label(ax, proc_label(r["read"]), loc="upper right")
+                # a t tbar panel names its setting too: the four panels differ only by it
+                lab = proc_label(r["read"]) + (", " + row_name(r["axis"], r["read"]).replace("=$$", "=") if r["read"].startswith("t tbar") else "")
+                ps.process_label(ax, lab, loc="upper right")
         for a in arms:
             if not any((arm_of(r, a) or [None])[0] for r in rows):
                 report["empty"][a] = "Suprio's target was not run on the fine-tuned KIT reads (it applies there)" if a == "A2" and any(setting(r["read"]) == "kit" for r in rows) else WHY.get(a, "not run in this setting")
         REPORT[name] = report
         if any_open:   # the one legend entry, in the first panel: an open marker is a run failing the curve test
-            axs[0].plot([], [], "o", color=ps.C.blue, mfc="none", label="open: validation loss rises")
+            axs[0].plot([], [], "o", color=ps.C.blue, label="validation curve passes")
+            axs[0].plot([], [], "o", color=ps.C.blue, mfc="none", label="validation loss rises")
             ps.legend(axs[0], loc="lower left")   # the process label holds the top right
         ps.save(fig, os.path.join(out, name))
     with open(os.path.join(out, "verdict_rows.txt"), "w") as f:
