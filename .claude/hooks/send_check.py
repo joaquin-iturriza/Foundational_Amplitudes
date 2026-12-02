@@ -17,8 +17,8 @@ the text holds, on any page:
     on one side.
 
 Axes rule (2026-11-07, the user: "what is the x axis in the top plots?"): a figure (.png, .pdf, .svg) sent with a
-`caption` is also refused unless the caption names both axes: an x description ("x axis", "x-axis", "x:",
-"horizontal", or an x followed later by "against") and a y description ("y axis", "y-axis", "y:", "vertical"); the
+`caption` is also refused unless the caption names both axes: an x description ("x axis/axes", "x-axis", "x:",
+"horizontal", or an x followed later by "against") and a y description ("y axis/axes", "y-axis", "y:", "vertical"); the
 pattern "<y quantity> against <x quantity>" gives both. When the caption names panels "(a)", "(b)", ..., each
 panel's text must do so (a text before the first letter counts for all panels, so a shared "x axis ..." sentence
 there is enough).
@@ -162,8 +162,8 @@ def check(path, terms):
 
 FIG_EXT = (".png", ".pdf", ".svg")
 # "x is log|M|², y the events" and "log10|M|² (x) ... events (y)" name the axes too (2026-11-15, 11-16 refusals)
-X_AXIS = re.compile(r"\bx[\s-]*axis|\bx\s*:|\bx\s+is\b|\(x\)|horizontal|\bx\b.*\bagainst\b", re.I | re.S)
-Y_AXIS = re.compile(r"\by[\s-]*axis|\by\s*:|\by\s+(?:is|the)\b|\(y\)|vertical", re.I)
+X_AXIS = re.compile(r"\bx[\s-]*ax[ie]s|\bx\s*:|\bx\s+is\b|\(x\)|horizontal|\bx\b.*\bagainst\b", re.I | re.S)
+Y_AXIS = re.compile(r"\by[\s-]*ax[ie]s|\by\s*:|\by\s+(?:is|the)\b|\(y\)|vertical", re.I)
 AGAINST = re.compile(r"\S.*\bagainst\b\s*\S", re.I | re.S)
 PANEL = re.compile(r"(?:^|(?<=\. ))\(([a-h])\)", re.M)   # only a letter opening a line or sentence
 

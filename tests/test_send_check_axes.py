@@ -24,6 +24,10 @@ def test_x_y_axis_passes(tmp_path):
     assert run(str(p), "x axis: energy, y axis: loss").returncode == 0
 
 
+def test_plural_axes_passes(tmp_path):
+    assert run(str(tmp_path / "f.svg"), "y axis: N_bin. x axes: mass, p_T.").returncode == 0
+
+
 def test_against_passes(tmp_path):
     assert run(str(tmp_path / "f.svg"), "kept/quota against log10|M|^2").returncode == 0
 
