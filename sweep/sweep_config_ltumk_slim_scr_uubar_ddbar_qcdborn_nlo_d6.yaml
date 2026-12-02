@@ -10,7 +10,7 @@ cluster:
   time: 00:18:00
 paths: null
 sweep_name: ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d6
-n_trials: 8
+n_trials: 16   # 8 + 8 (2026-12-02 edge repair, sweep/extend_sweep.py, observations kept)
 dyhpo:
   n_candidates: 200
   seed: 1516294885
@@ -80,7 +80,7 @@ search_space:
 - name: training.lr
   type: float_log
   low: 0.0007749
-  high: 0.0206
+  high: 0.0618   # widened x3 from 0.0206 on 2026-12-02 (edge repair: the first 8 trials' best lr sat at 0.93 of the log window; design rule, top 10%; as preproc_settle step 18)
 - name: training.batchsize
   type: categorical
   choices:
