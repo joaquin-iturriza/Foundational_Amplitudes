@@ -77073,6 +77073,12 @@ entries:
     units: null
     start: '2026-12-02T07:01:43+00:00'
     at: '2026-12-02T07:01:43+00:00'
+  - batch: thr1_0026
+    wall_h: 0.25
+    jobs: 2
+    units: null
+    start: '2026-12-02T09:21:35+00:00'
+    at: '2026-12-02T09:21:35+00:00'
   handoff:
     state: 'Step 6 re-reads done; readouts (steps 8, 9) in progress, closing near the context limit (about 245k). Joaquin
       2026-12-02 ''make sure the data is correct''. All 60 re-reads (V100 Laplacian tables, strict, REREAD of the 12-01/11-29
