@@ -75678,9 +75678,6 @@ entries:
     2: 'Storyline 4b: the extrapolations of qn_embedding''s 4a setups (each conditioning) to t t~ H and multi-H, with kinematic
       distributions, zero-shot and fine-tuned; the ''two camps'' read on each: bulk accuracy and data saving (cross-section
       users) and the limits and low-data regime (pheno/KIT).'
-    4: 'Reverse direction of the threshold copy test: u u~ -> t t~ H held out with g g -> t t~ H trained (a short Daniel-split
-      arm with the swapped hold-out); needs GPU training, held by D623 until critical_batch''s protocol is final; design then,
-      with its GPU cost'
     7: 'Node test of v4_ug_auvevex, threads 1: zs_pair of the threads-1 reads thr1_0143 (FA-ccin2p3-8fb8329a, done) and thr1_0025
       (b37305b1) in FA-ccin2p3-e20f51b6 (log: ZS_PAIR lines). With the V100 table the multi-threaded reads differ on 8 of
       2000 events, max |dq| 0.023 at events 403 and 1766 (a76b07ea); the other two probes <= 1.4e-5.'
@@ -75763,11 +75760,6 @@ entries:
       if:
       - 'a conditioning fixes the copy-the-neighbour behaviour: it is the argument for it'
       - 'none does: reported with the closest-process analysis as the explanation'
-    4:
-      feeds: 'D632: whether the copy goes both ways (s-wave vs p-wave-like thresholds)'
-      if:
-      - 'the swapped arm also copies: the copy is the network''s general behaviour'
-      - 'it does not: the direction matters, reported with step 1'
     7:
       feeds: whether the re-read zero-shot values (D632 'is it mimicking a close example?') depend on the node beyond float
         noise
@@ -76883,7 +76875,6 @@ entries:
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
-    '4': 'D623: critical_batch''s finalized protocol before any GPU job'
     '7': FA-ccin2p3-e20f51b6
   targets:
   - batch: smoke
