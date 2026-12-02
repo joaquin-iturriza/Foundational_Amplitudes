@@ -68696,8 +68696,6 @@ entries:
       (D738), searches over lr and batch: design revised from the passed 2026-12-01 21:30 one, design review, CPU launch-path
       check (D395/D734), then 5 pretrainings + 645 cell runs, ~179 GPU-h; held on Joaquin''s go (GPU budget ask 2026-12-02
       21:05)'
-    7: 'Estimate the GPU-h of rerunning the study under D737 (shared standardization: 5 pretrainings plus every cell) and
-      ask Joaquin''s go with plan ask'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -71403,11 +71401,6 @@ entries:
       if:
       - 'Joaquin says go: design, review, CPU check, submit at site pick''s width'
       - 'Joaquin declines or narrows: withdraw or redesign to his words'
-    7:
-      feeds: loop transfer under D737
-      if:
-      - 'estimate ready: plan ask'
-      - 'under 30 GPU-h: run'
   ask: 'GPU budget: ~179 GPU-h above 30 with no decision covering it. Joaquin, the one-loop transfer study (u u~ -> d d~,
     u u~ -> Z Z, g g -> t t~) ran with per-process standardization, which you forbade (D737). Redoing it with the shared default
     (82fefbc6f) and your fixed muon weight decay and final lr (D738), otherwise as approved (D702, D703, D706, D633, D736):
