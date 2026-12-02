@@ -77897,6 +77897,18 @@ entries:
       t t~ Z 0.17 vs 0.04 (m_ttZ), 0.14 vs 0.03 (p_T^Z): copies; t t~ H 0.02 vs 0.13 (m_ttH), 0.04 vs 0.15 (m_tt): no copy
       of the u u~ threshold pile-up (p_T^H, y_H: truths 0.02 apart, cannot tell); t t~ g 0.04 vs 0.18 (m_ttg), 0.05 vs 0.12
       (p_T^g): no copy. Figures figs/mimic_kin_dc_gg_{ttxz,ttxh,gttx}; they replace mimic_scatter / mimic_dists for Joaquin.'
+  - at: '2026-12-02T12:59:36+00:00'
+    text: '2026-12-02: mimic_kin v2 (@21c76bd4b; data legs_moms_*.npz @163894bdc, the 40 probes'' read-event momenta fetched
+      from CC, aligned with the reads to std 7e-7 in log|M|^2). Daniel''s network with diagrams (4126 steps, seed 42); the
+      neighbour''s curve is the held-out events weighted by exp(t_N - t) in target space (pairs: same momenta; 2->4 probes:
+      parent at the Catani-Seymour-mapped event). Lean measure: D = mean over m_all, m_rest, p_T^X, y_X of TV(pred, own truth)
+      - TV(pred, neighbour), 200-resample bootstrap 95% interval. Pairs: t t~ Z copy [0.022, 0.073], t t~ gamma copy [0.034,
+      0.074] (in the masses; p_T^gamma follows own; C_med had said NO 0.85), t t~ H own [-0.063, -0.046], t t~ g own [-0.086,
+      -0.064]. 40 extra-particle probes: 2 copy (g d~ -> d~ gamma gamma gamma [0.008, 0.062], s s~ -> gamma gamma Z gamma
+      [0.002, 0.024]), 24 own, 14 undecided (wide intervals: a few events carry the parent''s weight, effective count down
+      to 2 of 2000). The per-event C_med lean (about half of the 40 above 1) is not seen in the distributions. Drawn: the
+      two copiers and the two clearest non-copiers with a parent curve of effective count >= 200 (c c~ -> gamma nu_tau nu_tau~
+      g, d d~ -> H nu_mu nu_mu~ gamma).'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
