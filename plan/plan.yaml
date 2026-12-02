@@ -68312,6 +68312,7 @@ entries:
       ~Dec 3 07:00); laststep-val (repo reviewer PASS at 8f28bfc0a, merges cleanly into trunk at 32f6b64ed) is merged then'
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
+    '19': FA-ccin2p3-5eeaa1de FA-ccin2p3-f05bc596
   handoff:
     state: '2026-12-02 ~03:40 UTC. (1) Step 18 (LLoCa vs L-GATr slim on Suprio''s Z+ng setup, D672/D674): LLoCa search done,
       8/8 observed: best trial 7 hp0369 FA-ccin2p3-721c4e25 val_loss 1.44e-5 (mu-MSE, standardised R), trial 6 hp1125 FA-ccin2p3-dee441ea
