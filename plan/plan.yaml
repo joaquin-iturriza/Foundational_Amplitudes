@@ -78813,12 +78813,9 @@ entries:
     - every default made the actual config default
   decisions:
   - D741
-  next:
-    1: Write the setup guide as a README.md section (every case, fixed vs searched, lr law, fine-tune start, preprocessing
-      and its past pitfalls, batch-size rule, data generation, sending runs, pinned environment), every value with its config
-      key and source; reviewed, committed, pushed
-    2: 'CPU check of the D738 defaults (ccj_4592d78c9f35, CC): config composition, model build, forward and backward through
-      the template'
+  next: Write the setup guide as a README.md section (every case, fixed vs searched, lr law, fine-tune start, preprocessing
+    and its past pitfalls, batch-size rule, data generation, sending runs, pinned environment), every value with its config
+    key and source; reviewed, committed, pushed
   done_when: null
   notes_ref: null
   match: zz_setup_guide*
@@ -78844,8 +78841,3 @@ entries:
       if:
       - 'reviewer passes: hand back with its commit for Joaquin'
       - 'reviewer blocks: fix and re-check the same reviewer'
-    2:
-      feeds: 'D738: the defaults run as set'
-      if:
-      - 'passes: report D738 change list for collaborators (D740)'
-      - 'fails: read its log, fix, rerun'
