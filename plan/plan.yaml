@@ -73671,7 +73671,7 @@ entries:
       - 'job fails or OOM on CPU: read log, resubmit as GPU job'
   step_waits:
     '6': FA-jeanzay-a9e4d990 FA-jeanzay-4212c896
-    '7': '2026-12-02T16:45 CC CPU job ccj_b0175ba7fb1f (slurm 65534362): read its result with the same site run --job command'
+    '7': '2026-12-02T15:45 CC CPU job ccj_b0175ba7fb1f (slurm 65534362): read its result with the same site run --job command'
   handoff:
     state: '2026-12-02 ~12:00. Step 6 design PASSED, GPU go D729 (''make sure the data is correct''). Data gate on CC: 0 pools
       without a passing audit (FA-ccin2p3-aa37a128, after the HD5 re-audit FA-ccin2p3-01cb9094 16/16; 2 HD5 test pools rebuilt
