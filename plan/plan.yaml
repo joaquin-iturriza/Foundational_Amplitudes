@@ -76972,6 +76972,7 @@ entries:
     '7': FA-ccin2p3-1e78eb71
     '8': '2026-12-03: lxplus access answering again (site run lxplus FA -- hostname) for the site copy of dc_gg_ttxh''s train
       pool; if still denied, its prebuild on CC (one process, CPU job) instead'
+    '9': the next owner (hand-off 2026-12-02 written at the context limit; this is its first step, CPU only, no run)
   targets:
   - batch: smoke
     wall_h: 1.0
