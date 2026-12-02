@@ -68374,8 +68374,6 @@ entries:
       per-process val curves, generate ltumk_slim_ftT / ltumk_slim_ftTL configs, drive them, seed reruns and the T-43 control'
     3: 'Slim scratch arms: 30 searches ltumk_slim_scr/scrvb (drive.py, CC); when they end prune non-best models, rerun bests
       at seeds 43/44, eval_delta on the bests'
-    5: 'Fine-tune smoke leg, attempt 5 (in flight): FA-ccin2p3-ee5be939 (trial_0096, parent trial_0099_r1, code 3f44cc82e),
-      eval_delta FA-ccin2p3-b1e7738d afterok'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -70571,7 +70569,6 @@ entries:
       count corrected. Go bar ~141 GPU-h (D702+D707) incl. ~8 spent, Joaquin asked above it. Searched: slim, lgatr_slim (results.tex
       tab:arch: slim ~1.5x FLOPs, 3.3-3.7x worse at equal compute; D721), decisions D720-D722.'
   step_waits:
-    '5': FA-ccin2p3-b1e7738d (fine-tune smoke leg attempt 5's eval_delta, after ee5be939)
     '1': FA-ccin2p3-b1e7738d (fine-tune smoke leg attempt 5's eval_delta, after ee5be939)
     '2': FA-ccin2p3-b1e7738d (fine-tune smoke leg attempt 5's eval_delta, after ee5be939)
     '3': FA-ccin2p3-b1e7738d (fine-tune smoke leg attempt 5's eval_delta, after ee5be939)
@@ -70882,11 +70879,6 @@ entries:
       if:
       - 'a best at its lr window edge: re-search beyond it'
       - 'bests inside: seed reruns go'
-    5:
-      feeds: whether the slim fine-tune launch path runs end to end before the 5 pretrainings and 30 scratch searches go
-      if:
-      - 'PASS: set STEP_FACTOR 0.55 / CELL_STEP_FACTOR 0.76, regenerate configs, price, submit'
-      - 'FAIL: triage, reproduce on the CPU path first, fix'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
