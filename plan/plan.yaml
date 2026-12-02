@@ -71691,9 +71691,9 @@ entries:
     decision: D729
   owner:
     agent: aa4dd1e020c4a4080
-    state: stopped
+    state: working
     since: '2026-12-02T16:50:03+00:00'
-    state_at: '2026-12-02T18:18:33.352000+00:00'
+    state_at: '2026-12-02T19:18:05.203000+00:00'
     context: 184785
     context_at: '2026-12-02T18:18:06+00:00'
   findings:
@@ -76039,9 +76039,9 @@ entries:
       - 'none affected: record the census as complete'
   owner:
     agent: a3a5d2152d0fc9d0a
-    state: working
+    state: stopped
     since: '2026-12-02T14:13:24+00:00'
-    state_at: '2026-12-02T18:56:40.592000+00:00'
+    state_at: '2026-12-02T18:58:56.359000+00:00'
     context: 222481
     context_at: '2026-12-02T16:49:49+00:00'
   designs:
