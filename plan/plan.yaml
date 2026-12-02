@@ -76465,6 +76465,50 @@ entries:
       is matched to the stored 12-01 and 12-02 q[:50]. Searched: build once, --build, read order, reproducib, deterministic_frame,
       ZS_BUILD, nondetermin, determin, zero shot in docs/results.tex, the plan and site decisions; none found on zero_shot_parent.
       The prior now names 4b5e903d1 and 86bea687e.'
+  - at: '2026-12-02T04:20:29+00:00'
+    question: 'Step 5 cause, revised: is the 12-01 vs 12-02 shift of held-out zero-shot own reads under v4_trial1262 (v4_uc_cgghu
+      bias 1.60188 vs 1.80788) the CPU node''s LAPACK kernel computing the diagram encoder''s Laplacian PEs of graphs with
+      a degenerate eigenspace that the stored trained-kernel table (evaluate_daniels_catalog/model/lap_pe.json, 29 graphs)
+      lacks, rather than a commit; which node kind computes the trained basis; and does extending the table make the read
+      node-independent?'
+    prior: 'zs_order bisect (finding 2026-12-02 04:06) attributed the shift to code in 0b4f0e77e..b1dc30cc6, but read against
+      the nodes: every current-code read ran on ccwslurm0143 (0d063be0 c179b574 c96a7e1b 776fcc22 97d0cf17 99415f0e e58d56e6:
+      12-02 values), every old_<commit> read on ccwslurm0025..0063 (e5aa6a52 62074fda c4b77f6f 53ba8ed9 38f9b05e 9c2c7f36
+      e63b53bf 93b370be 4873d4d7 faf39b2e 9fc7210a 9b5f6cce: 12-01 values), and git diff 85fac281c..3af9357b2 (the 12-02 reads''
+      commit) touches no forward-path code (data_mmap alpha_s length checks, a .gz parent check, LLRD param groups, tools).
+      4522c3ba1 (2026-11-17): degenerate eigenspaces are LAPACK-kernel dependent; Daniel''s model read on another CPU kernel
+      gave MSE 0.4173 against 0.2791; the table fixed that for Daniel''s catalog only. Local run of the new check: this desktop
+      (i5-10400F) reproduces 0 of the 29 stored graphs. Searched docs/results.tex (LAPACK, lap_pe, Laplacian PE, degenerate
+      eigen: none), the plan, site decisions.'
+    measure: 'Phase 1: scripts/job_extrap_copy.sh lap_table - <6 zs_order probes> as two CPU jobs on CC htc, one --nodelist=ccwslurm0143,
+      one --exclude=ccwslurm0143: LAP_PE_HOST (cpu model), LAP_PE_CHECK (how many of the 29 stored graphs this node reproduces
+      to 1e-5), LAP_PE_PROBE (per probe: diagrams, degenerate graphs, degenerate graphs not in the table), LAP_PE_NEW (catalog_v4
+      data/diagrams degenerate graphs not in the table, computed on that node). Phase 2: the passing node''s LAP_PE_NEW merged
+      into lap_pe.json (committed, synced; zero_shot_parent now loads it by default), then zs_order once_fwd v4_trial1262
+      on the same 6 probes twice, --nodelist=ccwslurm0143 and --exclude=ccwslurm0143, and zs_order_cmp: q per probe across
+      the two nodes and against the stored 12-01 / 12-02 q[:50].'
+    check: 'Existing data: the same read moved by median 0.20 (v4_uc_cgghu), 0.13, 0.04, 0.05 for four held-out probes between
+      node 0143 and the other nodes, with trained parent v4_bbx_ccxg and held-out v4_ud_duz <= 4e-5, and the node split coincides
+      exactly with the 12-01/12-02 split over 18 jobs; 4522c3ba1 measured the same mechanism moving Daniel''s read 0.2791
+      -> 0.4173.'
+    fixed: network v4_trial1262 at its best checkpoint (EMA as scored), the 6 probes and their 2000 val events, --reshift-mass-scheme,
+      one worker, --build once, the code at the submit commit (same for both nodes), numpy 1.26.4 of the CC env, k = 8 PE
+      columns, degeneracy at eigenvalue gaps < 1e-4.
+    control: The two jobs of each phase differ only in the node; the stored table's 29 graphs (computed on a CC GPU node where
+      the parents trained) are the reference each node is matched to; v4_bbx_ccxg (trained) and v4_ud_duz (held-out, reproduced)
+      are the in-job controls expected to have no degenerate graph outside the table.
+    seeds: None (deterministic reads and eigendecompositions).
+    outcome: 'Yes: exactly one node kind reproduces the stored 29 graphs to 1e-5 (that kind computes the trained basis, and
+      the date its reads made is the right one); the 4 drifted probes have degenerate graphs not in the table and the 2 controls
+      none; in phase 2 every probe''s q agrees across the two nodes to 1e-5 and equals the passing node kind''s stored date.
+      Then: every legs and copy-test own read re-read (REREAD) with the table, on any node. No: both or neither node reproduces
+      the table, or the drifted probes have no degenerate graph outside it, or phase 2 still differs by > 1e-5 across nodes
+      -> the node matters through something else (MKL threads in the forward, torch kernels): rerun once_fwd with OMP/MKL
+      threads 1 on both nodes, next.'
+    sources: '1e-5 <- a measured spread: the float noise of the same read where nothing changed, trained parents'' q across
+      the two dates <= 1.2e-5 max and atmap reads 6e-6 (legs_reads.npz HEAD vs legs_1202, hand-off finding 2026-12-02 01:26);
+      1e-4 eigenvalue gap <- tools convention: near-degenerate bases rotate with float noise, kept wide so no node-dependent
+      graph escapes (a wider net only adds table entries, never changes a non-degenerate PE)'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
