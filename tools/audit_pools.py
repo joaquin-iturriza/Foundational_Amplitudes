@@ -322,7 +322,15 @@ def _audit(process, role, path, rec, n_expected, head, virt_head):
             _built_virt(nlo)
             idx = _spread(N, virt_head); k = len(idx)
             amz = float((cfg.get("lhe") or {}).get("label_alphas_mz", 0.118)) if not virt else 0.118
-            new, ok, _, anew = mg.lhe_label_virt(nlo, mom[idx], amz)
+            new, ok, bnew, anew = mg.lhe_label_virt(nlo, mom[idx], amz)
+            # a pool made before the D111 fix stores (c0 + C_F(3 ln(s/m^2)+5)) x Born: told apart from other mismatches
+            import nlo_virtual_pipeline as nv
+            from unshift_pools import shift_term
+            ms = nv.stored_shift_mass(nv.VIRT_PROCESSES[mg.PROCESSES[nlo]["virt_base"]])
+            if ms > 0 and ok.any():
+                pre = bool(mg.PROCESSES[nlo].get("alphas_prefactor"))
+                old_rule = new + shift_term(a[idx, :-1], bnew, ms, pre, amz)
+                r["pre_d111_shift_max_rel"] = float(np.max(np.abs(old_rule[ok] / lab[idx][ok] - 1)))
             if al is not None and len(al) == N and not np.allclose(al[idx][ok], anew[ok], rtol=1e-10, atol=0):
                 F.append("alphas differ from MadLoop's at the relabelled rows")
             old = lab[idx]
@@ -341,7 +349,9 @@ def _audit(process, role, path, rec, n_expected, head, virt_head):
             d = np.abs(new / lab[idx] - 1)
         r["relabel_rows"], r["relabel_max"] = int(k), float(d.max())
         if not d.max() <= TOL:
-            F.append(f"labels not reproduced: max rel {d.max():.3g} over {k} rows")
+            F.append(f"labels not reproduced: max rel {d.max():.3g} over {k} rows" +
+                     (" (stored with the pre-D111 mass shift: reproduced to %.2g with it)" % r["pre_d111_shift_max_rel"]
+                      if r.get("pre_d111_shift_max_rel", 1) <= TOL else ""))
     except LookupError as e:
         F.append(str(e)[:200])
     except Exception as e:   # noqa: BLE001
