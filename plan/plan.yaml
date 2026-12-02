@@ -60016,9 +60016,9 @@ entries:
         is adopted for good'
   owner:
     agent: a2176eb3a948a6880
-    state: working
+    state: stopped
     since: '2026-12-02T03:37:36+00:00'
-    state_at: '2026-12-02T04:04:21.432000+00:00'
+    state_at: '2026-12-02T04:08:10.093000+00:00'
     context: 139932
     context_at: '2026-12-02T04:02:05+00:00'
   designs:
@@ -71460,9 +71460,9 @@ entries:
     decision: D729
   owner:
     agent: a318375d6804b0bc7
-    state: working
+    state: stopped
     since: '2026-12-02T02:45:55+00:00'
-    state_at: '2026-12-02T04:04:23.504000+00:00'
+    state_at: '2026-12-02T04:11:20.369000+00:00'
     context: 210621
     context_at: '2026-12-02T04:05:13+00:00'
   findings:
