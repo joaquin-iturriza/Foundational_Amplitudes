@@ -76621,6 +76621,19 @@ entries:
       two node kinds, max |dq| <= 4e-5 (FA-ccin2p3-0d063be0 against FA-ccin2p3-e5aa6a52); 1e-5 on PE entries <- a measured
       noise: float32 against float64 eigenvectors of 7720 simple-eigenvalue, untied columns of the local sidecars differ by
       at most 2.1e-8; 1e-4 eigenvalue gap <- a measured spread: nonzero eigenvalue gaps of 101290 local diagrams are >= 0.057'
+    passed_at: '2026-12-02T04:34:48+00:00'
+    reviewer: 'Re-check of the 04:33 design at 4d1408920. All three earlier fixes are in. (1) The phase-2 bar is max |dq|
+      <= 5e-5 per probe, from the controls'' measured cross-node spread (<= 4e-5, 0d063be0 against e5aa6a52). (2) A CC gpu_v100
+      job, the kind trial 1262 trained on, is added to phase 1 and submitted with the htc jobs; each htc table is judged against
+      it, the V100 table is the one installed, and ''neither matches'' is covered. (3) Both htc jobs are pinned (ccwslurm0143,
+      ccwslurm0025) and zs_order prints host and CPU. Check 2: 0d063be0 is job 65477419 on ccwslurm0143 (htc, 112 CPUs); held-out
+      probes moved by median 0.04-0.20, controls by <= 4e-5; the PE check moves with the kernel (local 0/29). Check 3: the
+      reads are deterministic (zs_order |dq| = 0), so no seeds are needed. Code read: load_lap_pe_table handles json and npz;
+      zero_shot_parent prints MISSING when the v4 table is absent; phase 2 needs lap_cmp''s installed npz, so it rightly waits.
+      Searched results.tex, the plan and the decisions for LAPACK, lap_pe, Laplacian, degenerate eigen and OpenBLAS: the prior
+      work is 4522c3ba1, 425f10d2a and the 11-17 finding, all cited. Cost: about 0.25 GPU-h plus CPU minutes. Remaining risk:
+      lap_cmp installs the V100 table only if none is there, so a stale file at $DATA_DIR/lap_pe/catalog_v4_v100.npz would
+      be kept.'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
