@@ -52,10 +52,10 @@ def test_save_load_roundtrip():
         assert set(back) == set(t) and all(np.array_equal(back[k], t[k]) for k in t)
 
 
-def _stub(run_dir, train, **model):
+def _stub(run_dir, train, ft=None, **model):
     from experiment import AmplitudeExperiment
     s = type("S", (), {})()
-    s.cfg = OmegaConf.create({"run_dir": run_dir, "train": train, "fine_tune": {"pretrained_path": None},
+    s.cfg = OmegaConf.create({"run_dir": run_dir, "train": train, "fine_tune": {"pretrained_path": ft},
                               "model": {"lap_pe_tables": [], **model}})
     return lambda: AmplitudeExperiment._lap_pe_basis(s)
 
@@ -80,6 +80,44 @@ def test_read_without_recorded_basis_or_table_is_refused():
                 pass
 
 
+
+def _parent_with_basis(d, pe, table_pe):
+    """a parent run dir whose lap_pe_basis.npz served `pe` for STAR, and a table giving `table_pe` for it"""
+    key = dge.lap_pe_key(STAR)
+    os.makedirs(os.path.join(d, "parent", "models"))
+    dge.save_lap_pe_table(os.path.join(d, "parent", "lap_pe_basis.npz"), {key: pe}, {"cpu": "x", "tables": []})
+    dge.save_lap_pe_table(os.path.join(d, "table.npz"), {key: table_pe}, {})
+    return os.path.join(d, "parent", "models", "model_run0_best.pt"), os.path.join(d, "table.npz")
+
+
+def test_parent_basis_wins_over_an_agreeing_table():
+    with tempfile.TemporaryDirectory() as d:
+        pe = np.full((6, 8), 0.25, np.float32)
+        ft, tab = _parent_with_basis(d, pe, pe + 1e-7)
+        with _stub(os.path.join(d, "run"), False, ft=ft, lap_pe_tables=[tab])():
+            assert np.array_equal(dge.laplacian_pe(STAR, 8), pe)
+
+
+def test_table_disagreeing_with_parent_basis_is_refused():
+    with tempfile.TemporaryDirectory() as d:
+        pe = np.full((6, 8), 0.25, np.float32)
+        ft, tab = _parent_with_basis(d, pe, -pe)          # one key, the other sign: another LAPACK kernel's basis
+        with pytest.raises(RuntimeError, match="differ from the loaded tables"):
+            with _stub(os.path.join(d, "run"), False, ft=ft, lap_pe_tables=[tab])():
+                pass
+
+
+def test_own_basis_with_a_changed_table_is_refused():
+    with tempfile.TemporaryDirectory() as d:
+        tab = os.path.join(d, "table.npz")
+        dge.save_lap_pe_table(tab, {dge.lap_pe_key(STAR): np.ones((6, 8), np.float32)}, {})
+        with _stub(d, True, lap_pe_tables=[tab])():
+            dge.laplacian_pe(STAR, 8)
+        dge.save_lap_pe_table(tab, {dge.lap_pe_key(STAR): np.ones((6, 8), np.float32)}, {"changed": 1})
+        dge.LAP_PE_TABLE.clear()
+        with pytest.raises(RuntimeError, match="missing or changed"):
+            with _stub(d, False, lap_pe_tables=[tab])():
+                pass
 
 def test_lloca_wrapper_accepts_every_model_key():
     """instantiate(cfg.model) passes every key of config/model/lloca.yaml to the wrapper (lap_pe_tables broke it)."""

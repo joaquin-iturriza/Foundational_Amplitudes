@@ -1175,8 +1175,9 @@ class AmplitudeExperiment(BaseExperiment):
     def _lap_pe_basis(self):
         """The Laplacian-PE basis a diagram encoder is built with (extrap_explain step 5: a degenerate eigenspace's basis
         is the CPU's LAPACK kernel's, so a read on another node must take the basis the network trained with).
-        Loaded: the parent's own basis (<parent run>/lap_pe_basis.npz, every PE it served, and its tables refused unless
-        their sha256 still match) and model.lap_pe_tables (each must exist). An eval-only read (train false) is strict:
+        Loaded: model.lap_pe_tables (each must exist), then over them the parent's own basis (<parent run>/lap_pe_basis.npz,
+        every PE it served) and the run's own, so the PEs a network was served win; a recorded basis whose tables' sha256
+        no longer match, or that a table contradicts by > 1e-5 on a graph, refuses. An eval-only read (train false) is strict:
         a graph in none of them refuses; a legacy parent (no basis file) is read only with model.lap_pe_tables named for
         its training node kind and model.lap_pe_legacy_parent true. Training computes the graphs outside the tables
         on its node. Every PE served is saved as <run_dir>/lap_pe_basis.npz with the node and the tables' sha256."""
@@ -1187,29 +1188,40 @@ class AmplitudeExperiment(BaseExperiment):
         recorded, strict = [], not bool(self.cfg.get("train", True))
         legacy_ok = bool(self.cfg.model.get("lap_pe_legacy_parent", False))
         own = os.path.join(str(self.cfg.get("run_dir", "") or ""), "lap_pe_basis.npz")
-        has_basis = bool(self.cfg.get("run_dir", None)) and os.path.exists(own)
-        if has_basis:   # a resumed run, or a re-read of a run in its own directory, keeps the basis it trained with
-            dge.LAP_PE_TABLE.update(dge.load_lap_pe_table(own))
+        bases = []   # recorded bases, applied after the tables in this order (parent, then the run's own): served PEs win
+
+        def _basis(pb, whose):
+            meta = json.loads(str(np.load(pb)["meta"]))
+            for t, h in meta.get("tables", []):
+                if not os.path.exists(t) or sha(t) != h:
+                    raise RuntimeError(f"lap_pe_basis: {whose} table {t} is missing or changed since it was recorded "
+                                       f"(sha256 {h[:12]}); its basis cannot be trusted")
+            bases.append((pb, dge.load_lap_pe_table(pb)))
+            return meta
         ft = (self.cfg.get("fine_tune", None) or {}).get("pretrained_path", None)
         if ft:
             pb = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(os.path.expandvars(str(ft))))),
                               "lap_pe_basis.npz")
             if os.path.exists(pb):
-                meta = json.loads(str(np.load(pb)["meta"]))
-                for t, h in meta.get("tables", []):
-                    if not os.path.exists(t) or sha(t) != h:
-                        raise RuntimeError(f"lap_pe_basis: the parent's table {t} is missing or changed since it "
-                                           f"trained (sha256 {h[:12]}); its basis cannot be rebuilt")
-                    if t not in tables:
-                        tables.append(t)
-                dge.LAP_PE_TABLE.update(dge.load_lap_pe_table(pb))
-                recorded.append((pb, sha(pb))); has_basis = True
+                meta = _basis(pb, "the parent's")
+                tables += [t for t, _ in meta.get("tables", []) if t not in tables]
+                recorded.append((pb, sha(pb)))
                 LOGGER.info(f"lap_pe_basis: the parent's own basis {pb} (trained on {meta.get('cpu')})")
+        if bool(self.cfg.get("run_dir", None)) and os.path.exists(own):
+            _basis(own, "the run's own basis's")   # a resumed run, or a re-read in its own directory, keeps its basis
+        has_basis = bool(bases)
         for t in tables:
             if not os.path.exists(t):
                 raise FileNotFoundError(f"lap_pe_basis: model.lap_pe_tables {t} does not exist on this site "
                                         "(site copy it from ccin2p3; computing the PEs here would take this CPU's basis)")
             dge.LAP_PE_TABLE.update(dge.load_lap_pe_table(t))
+        for pb, b in bases:   # a table that disagrees with a recorded basis would change what the network trained on
+            bad = [k for k, v in b.items() if k in dge.LAP_PE_TABLE and dge.LAP_PE_TABLE[k].shape == v.shape
+                   and float(np.abs(dge.LAP_PE_TABLE[k] - v).max()) > 1e-5]
+            if bad:
+                raise RuntimeError(f"lap_pe_basis: {len(bad)} graph PEs of the recorded basis {pb} differ from the loaded "
+                                   f"tables by > 1e-5 (first {bad[0][:40]}): the tables are not the basis it trained with")
+            dge.LAP_PE_TABLE.update(b)
         recorded += [(t, sha(t)) for t in tables]
         if strict and not has_basis and not legacy_ok:
             raise RuntimeError(f"lap_pe_basis: an eval-only read of a diagram network ({ft or self.cfg.get('run_dir')}) "
