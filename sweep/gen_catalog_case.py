@@ -56,7 +56,7 @@ def cell_config(name):
     cfg.pop("lr_law")   # the window is set by hand: D696 centres it at 3x the law (lr_law's own window is [c/3, 3c])
     cfg["dyhpo"]["n_startup"] = 3
     # in-memory whole pools (no CC disk for a memmap cache): host memory read by the D395 smoke's peak RSS
-    cfg["cluster"].update(mem="128G", time="03:00:00")
+    cfg["cluster"].update(mem="128G", time="03:00:00", cpus_per_task=5)   # 5 CPUs: the most a CC V100 takes
     return cfg
 
 
