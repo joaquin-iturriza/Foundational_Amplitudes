@@ -152,5 +152,25 @@ legs_v4smoke)   # three probes (+g light beams, +Z, b beams) at 200 events under
     python $CC collect_legs "$S"; du -sh "$S" "$OUT"/data_*_at_v4_*; df -h "$SCRATCH" | tail -1 ;;
 legs_collect)
     python $CC collect_legs "$OUT" ;;
+zs_order)       # step 5: is a zero-shot own read independent of the probes read before it? the probes named ($3...), read
+                # one worker each way: --build once and --build load, in the order given and reversed; ZS_ORDER per probe and pair
+    python $CC legs_recipes "$OUT" || exit 1; shift 2; R="$OUT/recipes"; D="$OUT/zs_order/$ARM"; rm -rf "$D"
+    F=(); for p in "$@"; do F+=("$R/$p.yaml"); done; B=(); for ((i=${#F[@]}-1; i>=0; i--)); do B+=("${F[$i]}"); done
+    for M in once load; do
+        ZS_WORKERS=1 ZS_BUILD=$M zs --save-dir "$D/${M}_fwd" "${F[@]}" | grep -v ZERO_SHOT_HIST || exit 1
+        ZS_WORKERS=1 ZS_BUILD=$M zs --save-dir "$D/${M}_rev" "${B[@]}" | grep -v ZERO_SHOT_HIST || exit 1
+    done
+    python - "$D" "$@" <<'EOF' || exit 1
+import json, sys, numpy as np, os
+d = sys.argv[1]
+for p in sys.argv[2:]:
+    z = {v: np.load(f"{d}/{v}/{p}.npz") for v in ("once_fwd", "once_rev", "load_fwd", "load_rev")}
+    q = {v: z[v]["q"] for v in z}
+    for a, b in (("once_fwd", "once_rev"), ("load_fwd", "load_rev"), ("once_fwd", "load_fwd"), ("once_rev", "load_rev")):
+        x = np.abs(q[a] - q[b])
+        print("ZS_ORDER " + json.dumps({"probe": p, "pair": f"{a}-{b}", "median": float(np.median(x)), "max": float(x.max()),
+                                     "mu_sd": [z[a]["mu_sd"].tolist(), z[b]["mu_sd"].tolist()], "t_same": bool(np.array_equal(z[a]["t"], z[b]["t"]))}))
+EOF
+    ;;
 *) echo "unknown stage $STAGE"; exit 1 ;;
 esac
