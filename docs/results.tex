@@ -20580,19 +20580,19 @@ mapped event, with its 2000-event bootstrap interval; $b$ is the slope of the er
 difference between $P$'s target and the truth, 0 for a prediction that follows its own truth and 1 for one that copies
 $P$. The probes are far enough from their parents to tell the two apart: the parent's own error on its pool, the
 gate, is $0.07$--$0.12$ against a probe-parent difference of $1.0$ ($+g$) and $1.2$ ($+\gamma$), so all but two of
-the reads are separable. With the diagrams, the median over the gluon probes is $C_{\rm med}=1.16$ (13 copy, 3 partial, 4
-no copy) and $b=0.54$; over the photon probes $C_{\rm med}=1.00$ (6, 5, 9) and $b=0.49$. The other three models agree:
+the reads are separable. With the diagrams, the median over the gluon probes is $C_{\rm med}=1.15$ (13 copy, 2 partial, 5
+no copy) and $b=0.54$; over the photon probes $C_{\rm med}=1.00$ (6, 6, 8) and $b=0.49$. The other three models agree:
 $b$ between $0.47$ and $0.60$ in every set, $C_{\rm med}$ from $1.10$ to $1.12$ with a gluon and from $0.94$ to
 $1.08$ with a photon (fig.~\ref{fig:extrap_legs_shapes}). The network neither copies the parent nor finds the probe's
 own shape: its prediction sits about halfway between the two, a little nearer the parent when a gluon is added.
 Removing the diagrams changes little ($b$ $0.58$ and $0.47$), and so does training without any top process.
-% src: python3 analysis/extrap_explain/legs_test.py @d138aeefb
-% claim: summary.DlessIn|+g.median_C_med=1.16
+% src: python3 analysis/extrap_explain/legs_test.py @9d96898fd
+% claim: summary.DlessIn|+g.median_C_med=1.15
 % claim: summary.DlessIn|+g.median_slope=0.54
 % claim: summary.DlessIn|+a.median_C_med=1.00
 % claim: summary.DlessIn|+a.median_slope=0.49
 % claim: summary.DlessIn|+g.counts_med.YES=13
-% claim: summary.DlessIn|+a.counts_med.NO=9
+% claim: summary.DlessIn|+a.counts_med.NO=8
 % claim: summary.DlessInNoDiag|+g.median_C_med=1.10
 % claim: summary.DlessInOrd|+g.median_C_med=1.12
 % claim: summary.DlessInNoDiag|+a.median_C_med=0.94
@@ -20604,10 +20604,10 @@ Removing the diagrams changes little ($b$ $0.58$ and $0.47$), and so does traini
 % claim: summary.DlessIn|+a.median_split_med_lo=1.2
 % claim: summary.DlessInOrd|+a.median_par_own_med=0.07
 % claim: summary.DlessInNoDiag|+g.median_par_own_med=0.12
-% claim: summary.DlessIn|+g.counts_med.partial=3
-% claim: summary.DlessIn|+g.counts_med.NO=4
+% claim: summary.DlessIn|+g.counts_med.partial=2
+% claim: summary.DlessIn|+g.counts_med.NO=5
 % claim: summary.DlessIn|+a.counts_med.YES=6
-% claim: summary.DlessIn|+a.counts_med.partial=5
+% claim: summary.DlessIn|+a.counts_med.partial=6
 % allow: 20 40 2000 because they are the design's probe and event counts
 % allow: 0 1 because they are the slope's no-copy and copy references
 % allow: 2 because it is the exponent of the squared amplitude in the figure captions
@@ -20626,7 +20626,7 @@ process-mean token against every training process, the parent of a Daniel probe 
 (fig.~\ref{fig:extrap_legs_rank}, left). In catalog\_v4, of the held-out processes one leg longer than a training
 class whose parent is itself trained (102 of 218), the best catalog model puts the parent at median rank 280 of 1153,
 the particle-ID model at 19, the quantum-number model at 9; for the $2\to5$ processes (30 of 38 with a trained
-parent) at 3.5, 1 and 1. Of the families the design named, $Z$ plus gluons has no member among these processes and $W$ plus
+parent) at 3, 1 and 1. Of the families the design named, $Z$ plus gluons has no member among these processes and $W$ plus
 gluons one, $u\bar d\to W^+ggg$, whose parent ranks 16, 9 and 4 in the three models; the parent of a double-Higgs
 process (5 with a trained parent) ranks 49, 7 and 6 in median. The quantum-number
 embedding files a process with an extra leg beside its parent; the best catalog model brings the parent closer
@@ -20634,14 +20634,14 @@ through the blocks (median rank 69 at the input, 12 at the next-to-last layer) a
 (fig.~\ref{fig:extrap_legs_rank}, right). The $t\bar tH$ family has no trained parent; under particle-ID and
 quantum-number inputs the nearest training process to $gg\to t\bar tH$ is $gg\to t\bar tZ$ with a 300\,GeV top
 (cosine 0.72 and 0.76). One seed each; the catalog\_v4 copy for extra legs follows.
-% src: python3 analysis/extrap_explain/legs_test.py @d138aeefb
+% src: python3 analysis/extrap_explain/legs_test.py @9d96898fd
 % claim: summary.DlessInNoDiag|+g.median_rank_per_layer.8=47
 % claim: summary.DlessIn|+g.median_rank_per_layer.8=10
 % claim: summary.DlessInNoDiag|+a.median_rank_per_layer.8=2
 % claim: summary.v4_trial1262|H2.median_rank_per_layer.8=280
 % claim: summary.v4_pid|H2.median_rank_per_layer.8=19
 % claim: summary.v4_qn|H2.median_rank_per_layer.8=9
-% claim: summary.v4_trial1262|H2p5.median_rank_per_layer.8=3.5
+% claim: summary.v4_trial1262|H2p5.median_rank_per_layer.8=3
 % claim: summary.v4_trial1262|Z+ng.n=0
 % claim: summary.v4_trial1262|W+ng.n=1
 % claim: summary.v4_trial1262|W+ng.median_rank_per_layer.8=16
@@ -20680,43 +20680,46 @@ catalog\_v4: every held-out process of the one-leg-more and $2\to5$ sets whose p
 $+g$ $41$, $+\gamma$ $32$, $+Z$ $16$, $+H$ $13$, and $2\to5$ $+g$ $28$, $+\gamma$ $2$, each read on $2000$ events of its
 validation pool against its parent's target at the mapped event (\code{neighbour\_pools.py legs\_v4}: the Catani-Seymour
 map on massless beams, which carries a massive $Z$ or $H$, the beam-recoil map on $b$ beams), for the best catalog model,
-particle-ID inputs and quantum-number inputs. Seven probes are refused before any read, all with a $W$ and a $b$ or $d$
-beam in the parent, whose labeller does not reproduce the parent's own validation labels; they are listed apart (the \code{refused}
-entries of \code{analysis/extrap\_explain/data/legs\_test.json}). One leg
-more, the prediction stays with the probe's own truth: the median $C_{\rm med}$ is $0.11$ ($+g$), $0.14$ ($+\gamma$),
-$0.14$ ($+Z$) and $0.07$ ($+H$) for the best model, $0.33$ and $0.38$ with particle-ID and quantum-number inputs ($+g$),
-and the copy slope $b$ is $0.02$ for the best model ($+g$), against about one half on Daniel's probes; every separable
+particle-ID inputs and quantum-number inputs. Seven probes, all with a $W$ and a $b$ or $d$
+beam in the parent, were refused in the first read because their labeller did not reproduce the parent's own validation
+labels; on the relabelled pools of 2026-12-01 they are read, and each reads NO in all three models. One leg
+more, the prediction stays with the probe's own truth: the median $C_{\rm med}$ is $0.12$ ($+g$), $0.14$ ($+\gamma$),
+$0.14$ ($+Z$) and $0.07$ ($+H$) for the best model, $0.32$ and $0.37$ with particle-ID and quantum-number inputs ($+g$),
+and the copy slope $b$ is $0.015$ for the best model ($+g$), against about one half on Daniel's probes; every separable
 probe reads NO but one $+Z$ YES and one partial with quantum-number inputs (fig.~\ref{fig:extrap_legs_v4}). One leg
 past the largest trained multiplicity ($2\to5$ with a gluon, its parent a trained $2\to4$) the error against its own truth grows and the prediction moves
-partly toward the parent: $C_{\rm med}$ $0.87$, $0.68$, $0.79$ and $b$ $0.29$, $0.19$, $0.25$ (best, particle-ID,
-quantum-number), still NO on $19$, $21$ and $20$ of the $23$ separable probes. Daniel's models copy the parent halfway; the catalog\_v4
+partly toward the parent: $C_{\rm med}$ $0.86$, $0.68$, $0.79$ and $b$ $0.29$, $0.19$, $0.25$ (best, particle-ID,
+quantum-number), still NO on $22$, $25$ and $24$ of the $27$ separable probes. Daniel's models copy the parent halfway; the catalog\_v4
 models do not (the two also differ in catalog, probe sets and maps, so no single cause is named). Particle-ID against quantum-number inputs moves the
-median little. One seed per model.
-% src: python3 analysis/extrap_explain/legs_test.py @1b9e02f79
+median little. One seed per model. All reads of this section were redone on 2026-12-02 with the
+Laplacian positional encodings of the diagram graphs that each network trained with (the 2026-12-01 reads, made on
+older CPU nodes, computed another eigenbasis for graphs with degenerate eigenvalues); the copy-test numbers above did
+not move at the precision quoted, the extra-leg numbers moved, most per-probe medians by a few per cent, and no conclusion changed.
+% src: python3 analysis/extrap_explain/legs_test.py @9d96898fd
 % claim: summary.v4_trial1262|H2+g.n=41
 % claim: summary.v4_trial1262|H2+a.n=32
 % claim: summary.v4_trial1262|H2+Z.n=16
 % claim: summary.v4_trial1262|H2+H.n=13
 % claim: summary.v4_trial1262|H2p5+g.n=28
 % claim: summary.v4_trial1262|H2p5+a.n=2
-% claim: summary.v4_trial1262|H2+g.median_C_med=0.11
+% claim: summary.v4_trial1262|H2+g.median_C_med=0.12
 % claim: summary.v4_trial1262|H2+a.median_C_med=0.14
 % claim: summary.v4_trial1262|H2+Z.median_C_med=0.14
 % claim: summary.v4_trial1262|H2+H.median_C_med=0.07
-% claim: summary.v4_pid|H2+g.median_C_med=0.33
-% claim: summary.v4_qn|H2+g.median_C_med=0.38
-% claim: summary.v4_trial1262|H2+g.median_slope=0.02
-% claim: summary.v4_trial1262|H2p5+g.median_C_med=0.87
+% claim: summary.v4_pid|H2+g.median_C_med=0.32
+% claim: summary.v4_qn|H2+g.median_C_med=0.37
+% claim: summary.v4_trial1262|H2+g.median_slope=0.015
+% claim: summary.v4_trial1262|H2p5+g.median_C_med=0.86
 % claim: summary.v4_pid|H2p5+g.median_C_med=0.68
 % claim: summary.v4_qn|H2p5+g.median_C_med=0.79
 % claim: summary.v4_trial1262|H2p5+g.median_slope=0.29
 % claim: summary.v4_pid|H2p5+g.median_slope=0.19
 % claim: summary.v4_qn|H2p5+g.median_slope=0.25
-% claim: summary.v4_trial1262|H2p5+g.counts_med.NO=19
-% claim: summary.v4_pid|H2p5+g.counts_med.NO=21
-% claim: summary.v4_qn|H2p5+g.counts_med.NO=20
+% claim: summary.v4_trial1262|H2p5+g.counts_med.NO=22
+% claim: summary.v4_pid|H2p5+g.counts_med.NO=25
+% claim: summary.v4_qn|H2p5+g.counts_med.NO=24
 % allow: 2000 because it is the events per read
-% allow: 23 because it is the separable probes of the 24 read (one not separable)
+% allow: 27 because it is the separable probes of the 28 read (one not separable)
 % allow: 5 because it is a multiplicity in 2->5
 % allow: 2 because it is the exponent of the squared amplitude and the initial-state count in the figure caption
 \begin{figure}[htbp]\centering
