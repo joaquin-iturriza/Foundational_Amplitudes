@@ -75520,7 +75520,7 @@ entries:
     - FA-ccin2p3-41e98a01
     - FA-ccin2p3-6c67b9f0
     - FA-ccin2p3-e8b62cc5
-    commit: ae3fcd65f
+    commit: 4d1408920
     paths:
     - analysis/catalog_daniel/data/factorised_2to4.json
     - analysis/extrap_explain/copy_collect.py
@@ -75532,6 +75532,8 @@ entries:
     - analysis/extrap_explain/legs_test.py
     - analysis/extrap_explain/neighbour_pools.py
     - analysis/extrap_explain/smix_cause.py
+    - evaluate_daniels_catalog/lap_pe_table.py
+    - models/diagram_encoder_llm4lhc.py
     - scripts/job_extrap_copy.sh
     - tools/relabel_pools.py
   dead_ends:
