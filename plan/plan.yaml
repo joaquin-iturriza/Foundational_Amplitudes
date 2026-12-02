@@ -67614,6 +67614,19 @@ entries:
       0.1 edge and x3 widening <- the passed step 18 design's edge rule, work approved by D674 (the 0.1 fraction and the factor
       3, the sampler's extend_factor default, are mine); 8 more trials <- D633's 8-trial budget, the same as the first search;
       55 GPU-h <- D672 names the work, under 100 GPU-h
+    fix_at: '2026-12-02T03:46:20+00:00'
+    fix: 'Check 0 / check 12 (layout, finish time): the 8 added trials are all guided (n_startup already met by the 8 kept
+      observations), yet waves [3,3,2,3,3,2] put them in three sequential waves (~3 x (6.9 h + ~1.5 h queue) = ~25 h). The
+      sibling layout (fa-sweeps-and-hpo ordering: 3 start-up, then the guided trials in two batches) and D674 (''send everything
+      for once'') call for two guided batches: set the continuation to waves [3,3,2,4,4] (drive.py --wave-sizes or dyhpo.waves),
+      which finishes the search ~8 h earlier (~17 h, LLoCa production ~Dec 3 06:00 UTC instead of 14:00) at the same 55 GPU-h;
+      restate WALL. Everything else holds and need not change: check 2 confirmed on summary.txt (val_loss 1.44e-5/1.60e-5
+      at wd ~1.1e-3 vs 1.03e-4/1.07e-4 at wd 0.125/0.243, 7x; the three best at lambda 8.4e-7..9.8e-7); config diff at 04082c6b4
+      is exactly the four windows, n_trials 16 and waves; dyhpo_state.pkl.bak kept; the trial addition is the passed design''s
+      own edge remedy (''window moved, its trials added'', approved by D674); disk 8 x 41 MB vs 12 GB free on CC /sps/lpnhe
+      (df read 2026-12-02); trial time 6.9 h from this search''s own trials. Optional to state, not a FIX: lambda is widened
+      upward to 3e-6 while D685 has since set L2 1e-8 as the default; the design''s reason (keep the passed space so the slim
+      twin matches) stands.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
