@@ -74,7 +74,11 @@ def ft_at_scratch():
         ax.plot(ys, [i] * len(ys), mk, color=col, ms=8, mfc="none", mew=1.5)
     rows(ax, [a[3] for a in arms], 1.0)
     ax.plot([], [], "o", color=ps.C.grey, mfc="none", label="one seed")
-    ax.set_xscale("log"); ax.set_xlabel(YLAB); ax.xaxis.set_minor_formatter(NullFormatter())
+    ax.set_xscale("log"); ax.set_xlabel(YLAB)
+    if held_both:
+        ax.set_xlim(dan_v4.__dict__["xlim"])   # identical axes to the full figure
+    else:
+        dan_v4.__dict__["xlim"] = ax.get_xlim(); ax.xaxis.set_minor_formatter(NullFormatter())
     ax.set_xticks([3e-5, 1e-4], [r"$3\times10^{-5}$", r"$10^{-4}$"])
     ps.process_label(ax, PROC["bbx_zz"])
     legend(fig, ax, "lower right")
@@ -209,15 +213,43 @@ DAN_ROWS = [("H1", 2, r"new particles, $2\to2$ (flat)"), ("H1", 3, r"new particl
 DAN_LEG, V4_LEG = "pretrained on the catalogue of Ref. [20]", "pretrained on the catalogue of Sec. 5.1"
 
 
-def dan_rows():
-    """(label, n probes, Daniel's values, ours) per row: each probe's median |log(pred/true)|."""
+def dan_held(n):
+    """True when Daniel's training (recipes/catalog_daniel_train.yaml, what trial_1860 trained on) holds probe n: a training
+    process with the same external particles (beams and finals as multisets), or one with the particles of a member of
+    n's |M|^2 equality class (analysis/catalog_v4/census_classes.json, tools/equal_processes.py); the rule of
+    analysis/catalog_case/dan_heldout_in_v4.py. One-loop (_nlo), alpha_s 0.13 (__as130) and top-mass (H3) probes are
+    other processes than his tree, default-alpha_s, MT-default ones: never held (step 6 design's 'held')."""
+    import yaml
+    import mg5_pipeline_final as mg
+    g = dan_held.__dict__
+    if "keys" not in g:
+        def key(ids):
+            return tuple(sorted(ids[:2])), tuple(sorted(ids[2:]))
+        dk = {key([int(x) for x in mg.PROCESSES[p["name"]]["pdg_ids"]])
+              for p in yaml.safe_load(open(os.path.join(ROOT, "recipes", "catalog_daniel_train.yaml")))["processes"]}
+        held = set(dk)
+        for mem in load("catalog_v4", "census_classes.json")["classes"].values():
+            ks = {key([int(x) for x in mg.PROCESSES[m]["pdg_ids"]]) for m in mem if m in mg.PROCESSES}
+            if ks & dk:
+                held |= ks
+        g["keys"], g["key"] = held, key
+    if n.endswith("_nlo") or n.endswith("__as130") or n in g.setdefault("h3", set(load("catalog_case", "data", "dan_on_v4.json")["axes"]["H3"]["probes"])):
+        return False
+    p = mg.PROCESSES.get(n) or mg.PROCESSES[n.split("__")[0]]
+    return g["key"]([int(x) for x in p["pdg_ids"]]) in g["keys"]
+
+
+def dan_rows(held_both=False):
+    """(label, n probes, Daniel's values, ours) per row: each probe's median |log(pred/true)|; held_both: only the
+    probes Daniel's training does not hold either (dan_held)."""
     import mg5_pipeline_final as mg
     ax_ = load("catalog_case", "data", "dan_on_v4.json")["axes"]
     out = []
     for k, m, lab in DAN_ROWS:
         pr = [v for n, v in ax_[k]["probes"].items()
-              if m is None or ((n.split("__")[1] if "__" in n else "") == m if isinstance(m, str)
-                               else len(mg.PROCESSES.get(n, mg.PROCESSES.get(n.split("__")[0]))["pdg_ids"]) - 2 == m)]
+              if (m is None or ((n.split("__")[1] if "__" in n else "") == m if isinstance(m, str)
+                                else len(mg.PROCESSES.get(n, mg.PROCESSES.get(n.split("__")[0]))["pdg_ids"]) - 2 == m))
+              and not (held_both and dan_held(n))]
         out.append((lab, len(pr), [v["dan"]["med_abs_log"] for v in pr], [v["v4"]["med_abs_log"] for v in pr]))
     return out
 
@@ -229,22 +261,33 @@ def boot95(x, n=10000):
     return np.quantile(b, [0.025, 0.975])
 
 
-def dan_v4():
-    """Top panel: processes our catalogue did not train; middle: trained processes pushed out of range; bottom: the test sets."""
-    rs = dan_rows()
+def dan_v4(held_both=False):
+    """Top panel: processes our catalogue did not train; middle: trained processes pushed out of range; bottom: the test sets.
+    held_both: the same figure on the probes held out from both catalogues (Joaquin 2026-12-02), on the full figure's x range."""
+    rs = dan_rows(held_both)
     fig, axs = ps.figure(nrows=3, sharex=True)   # three boxes: 17 rows in two collide (a root over the row above)
     for ax, part, extra in ((axs[0], rs[:9], 0.0), (axs[1], rs[9:15], 0.0), (axs[2], rs[15:], 1.6)):
         for i, (_, _, d, v) in enumerate(part):
-            for x, mk, col in ((d, "o", ps.C.blue), (v, "s", ps.C.orange)):
+            for x, mk, col in [] if not len(d) else ((d, "o", ps.C.blue), (v, "s", ps.C.orange)):
                 m = np.median(x)
                 ax.errorbar([m], [i], xerr=np.abs(boot95(x) - m)[:, None], fmt=mk, color=col, capsize=2.5)
         rows(ax, [lab for lab, *_ in part], extra)
     ax.set_xscale("log"); ax.set_xlabel(YLAB)
+    if held_both:
+        ax.set_xlim(dan_v4.__dict__["xlim"])   # identical axes to the full figure
+    else:
+        dan_v4.__dict__["xlim"] = ax.get_xlim()
     ax.plot([], [], "o", color=ps.C.blue, label=DAN_LEG)
     ax.plot([], [], "s", color=ps.C.orange, label=V4_LEG)
     legend(fig, ax, "lower right")
-    save(fig, "dan_v4")
-    print([(lab, n, *(np.round(np.r_[np.median(x), boot95(x)], 3).tolist() for x in (d, v))) for lab, n, d, v in rs])
+    save(fig, "dan_v4_heldboth" if held_both else "dan_v4")
+    print([(lab, n, *(np.round(np.r_[np.median(x), boot95(x)], 3).tolist() if len(x) else [] for x in (d, v)))
+           for lab, n, d, v in rs])
+
+
+def dan_v4_heldboth():
+    dan_v4()   # sets the x range the held-out-by-both version keeps
+    dan_v4(held_both=True)
 
 
 # ---- quantum-number inputs (analysis/qn_embedding/encoding_audit.py, pidqn_lnmed.py) -----------------------------
@@ -299,6 +342,10 @@ def suprio_families(sp):
             ax.plot([np.median([d[n] for n in procs_of[g]])], [i], mk, color=col, zorder=4 if col == "k" else 3)
     rows(ax, [ROWS.get(short, short) for _, short in GROUPS[sp]], 3.0)
     ax.set_xscale("log"); ax.set_xlabel(YLAB)
+    if held_both:
+        ax.set_xlim(dan_v4.__dict__["xlim"])   # identical axes to the full figure
+    else:
+        dan_v4.__dict__["xlim"] = ax.get_xlim()
     for lab, _, col, mk in arms:
         ax.plot([], [], mk, color=col, label=lab)
     legend(fig, ax, "lower right")
@@ -328,6 +375,10 @@ def pre_dots(reads, name, loc="lower right", proc=None):
                 opened |= ok is False
     rows_ = [lab for lab, _ in reads]
     ax.set_xscale("log"); ax.set_xlabel(YLAB)
+    if held_both:
+        ax.set_xlim(dan_v4.__dict__["xlim"])   # identical axes to the full figure
+    else:
+        dan_v4.__dict__["xlim"] = ax.get_xlim()
     for _, lab, col, mk in PRE_ARMS:
         ax.plot([], [], mk, color=col, label=lab)
     if opened:
@@ -447,7 +498,7 @@ if __name__ == "__main__":
         globals()[sys.argv[1]](*sys.argv[2:]); sys.exit()
     ft_dsave("ee_uu"); ft_dsave("bbx_zz"); ft_at_scratch()
     copy_kin_tth(); copy_kin_tth("z"); ladder_c0()
-    dan_v4()
+    dan_v4_heldboth()
     qn_audit(); pid_qn()
     suprio_families("interp"); suprio_families("extrap")
     pre_kit("finetuned"); pre_kit("scratch", "ee_uug_me2"); pre_kit("scratch", "ee_uugg_me2"); pre_legs_zeroshot(); pre_legs(); pre_loops(); pre_pretraining()
