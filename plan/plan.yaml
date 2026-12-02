@@ -68670,8 +68670,6 @@ entries:
   - D628
   - D736
   next:
-    2: 'Edge repair of the 4 scratch cells whose best lr sat at the window top (ltumk_slim_scr_edge_drive, 16 trials each):
-      when it ends, check the new best''s window position, then seed reruns s43/s44 and eval_delta on the 4 bests'
     4: 'Per-trial validation reads for Joaquin''s edge-cell call (his 2026-12-02 ask: figures in med|ln(|V_pred|/|V_true|)|,
       not the search loss): 32 CPU jobs (REREAD=FA-ccin2p3-55bcf6f0, ccin2p3 htc, 1 CPU each, 16 run dirs each, timeout 3
       h) run tools/eval_delta.py --out-dir $SCRATCH/zz_delta_trials on all 512 trial run dirs of the 60 ltumk_slim_* searches
@@ -71331,11 +71329,6 @@ entries:
       analysis/loop_transfer_uudd/figs/ltr_*, scratchpad chunk_lines.txt, ccj_reads.txt, cap_*.txt, ckpts.json, overlap.py
     written: '2026-12-02T11:40:48+00:00'
   step_why:
-    2:
-      feeds: arms 1 and 2 at those 4 cells
-      if:
-      - 'new best inside the window: seed reruns and eval_delta'
-      - 'new best again in the top 10%: widen once more and extend'
     4:
       feeds: Joaquin's call on the 9 edge cells (16 trials for them, for all, or read at 8)
       if:
