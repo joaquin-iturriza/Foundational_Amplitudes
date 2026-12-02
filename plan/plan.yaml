@@ -76912,6 +76912,16 @@ entries:
       not counted, resubmitted on another node of the class.'
     sources: '5e-5 <- a measured spread: the controls'' cross-node max |dq| <= 4e-5 (FA-ccin2p3-0d063be0 against FA-ccin2p3-e5aa6a52),
       the node-test design''s bar'
+    passed_at: '2026-12-02T09:17:14+00:00'
+    reviewer: 'Resubmission of the passed 12-02 04:33 node-test no-branch on another EPYC 7302-class node: only the node name
+      changes (0025 fully allocated, E12951; sinfo now: 0025 64/64 allocated, 0026 mixed 51/64, 13 CPUs idle). Control thr1_0143
+      FA-ccin2p3-8fb8329a log read: ZS_HOST ccwslurm0143 EPYC 9335 threads 1/1, table strict, 3 ZERO_SHOT reads, so the control
+      is truly single-threaded. Check 2: multi-threaded cross-kind pair a76b07ea v4_ug_auvevex max |dq| 0.023 on 8/2000 events
+      vs other probes <= 1.4e-5, a factor ~500 above the 5e-5 bar. Check 3: deterministic reads, bar from measured cross-node
+      control spread <= 4e-5 (0d063be0 vs e5aa6a52). ZS_HOST CPU-model gate guards the inferred node class. zs_pair waits
+      afterok on the read it compares (reads its output). Thread vars set for thr1_* at b20a51077 (script line 183). Check
+      5 searched: plan entry findings for thr1, threads, ZS_HOST, node test, lap_table; prior is this entry''s own passed
+      design.'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
