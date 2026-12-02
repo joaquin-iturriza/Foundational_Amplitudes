@@ -68659,8 +68659,9 @@ entries:
     - FA-ccin2p3-779ffb09
     - FA-ccin2p3-b3b439d4
     - FA-ccin2p3-e6b1a0f4
-    commit: ac6c427ff
+    commit: e447476d4
     paths:
+    - analysis/loop_transfer_uudd/data/transfer_read.npz
     - analysis/loop_transfer_uudd/data/vb_cost.json
     - analysis/loop_transfer_uudd/data/vb_qcdborn.json
     - analysis/loop_transfer_uudd/data/vb_threshold.json
