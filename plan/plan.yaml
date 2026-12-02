@@ -77711,6 +77711,15 @@ entries:
       copy). results.tex sec:extrap-copy: 14 legs claims updated, src @9d96898fd, refused sentence rewritten, a re-read sentence
       added. Figures legs_v4_shape_errors, legs_shape_errors, legs_parent_rank redrawn: changes small (largest: with-diagrams
       +g parent rank at layers 2-4, 29.5/26.5/26.5 -> 22.5/21.5/23).'
+  - at: '2026-12-02T11:25:18+00:00'
+    text: '2026-12-02: step 9 done (mimic_figs.py @8871270e8, no new reads, data/copy_test.json + legs_test.json + the reads
+      npz): mimic_scatter (error vs trained neighbour''s truth against error vs own truth, y=x) and mimic_dists (four overlays
+      of log(F|M|^2) - med, held-out truth / neighbour''s truth / prediction, N/N_true). Daniel''s four networks: 25 of 44
+      points below y=x each, median y/x 0.93-0.98 (halfway); catalog_v4: 2, 1, 4 of 134 below, median y/x 6.8 (trial 1262),
+      2.7 (pid), 2.5 (qn). Examples: g g -> t t~ Z (with diagrams) C_med 2.19 [2.00, 2.40] copy; b d~ -> t u~ Z g 1.45 [1.36,
+      1.56] copy; u u~ -> c s~ W- g 0.99 [0.92, 1.07] halfway; d g -> b b~ d H (trial 1262) 0.07 [0.07, 0.08] no copy. Captions
+      check_caption OK, in the owner''s hand-back; they replace legs_shape_errors / legs_v4_shape_errors / legs_parent_rank
+      for Joaquin.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
