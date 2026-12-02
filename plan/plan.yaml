@@ -71262,9 +71262,9 @@ entries:
     - 6
   owner:
     agent: ae122d5b7d085b262
-    state: working
+    state: stopped
     since: '2026-12-02T00:36:15+00:00'
-    state_at: '2026-12-02T01:14:28.997000+00:00'
+    state_at: '2026-12-02T01:16:26.737000+00:00'
     context: 235347
     context_at: '2026-12-02T01:14:48+00:00'
   findings:
