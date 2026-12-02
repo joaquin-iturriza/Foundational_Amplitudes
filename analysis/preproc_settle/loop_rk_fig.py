@@ -4,6 +4,8 @@ is a constant (2 -> 2, no gluon), so R K is the target of the 'Maitre' arm (A3, 
 runs. Per singular stratum of tools/kit_zoom.py (data/ttloop_zoom.json): median |ln(|M|^2_pred/|M|^2_true)| per bin,
 against beta (threshold) and sqrt(s) (Sudakov), fine-tuned and from scratch, one figure per D_train.
     python analysis/preproc_settle/loop_rk_fig.py     -> figs/loop_rk_d1000, figs/loop_rk_d10000
+    python analysis/preproc_settle/loop_rk_fig.py read  -> the numbers of the write-up, one JSON line (read.json's bulk
+        core and curve flags, the strata's deepest bins)
 """
 import json, os, sys
 
@@ -36,5 +38,23 @@ def main():
         ps.save(fig, os.path.join(HERE, "figs", f"loop_rk_d{d}"))
 
 
+def read():
+    rd = json.load(open(os.path.join(HERE, "data", "read.json")))["reads"]
+    out = {}
+    for r in rd:
+        if r["read"].startswith("t tbar"):
+            c = ("ft" if "fine-tuned" in r["axis"] else "scr") + r["read"].split()[-1]
+            out[c] = {"R": float("%.3g" % r["arms"]["A2"][0]), "RK": float("%.3g" % r["arms"]["A3"][0]),
+                      "R_ok": r["arms"]["A2"][1], "RK_ok": r["arms"]["A3"][1],
+                      "ratio": round(r["arms"]["A2"][0] / r["arms"]["A3"][0], 2)}
+            for fam, i, key in (("threshold_beta", 0, "thr"), ("sudakov_sqrts", -1, "sudtop"), ("sudakov_sqrts", 0, "sudlow")):
+                a = Z[fam]["all"]["arms"]
+                m = ("ft" if c.startswith("ft") else "scr") + " %s d" + c.lstrip("ftscr")
+                R, K = a[m % "A2"][0]["lnmed"][i], a[m % "A3"][0]["lnmed"][i]
+                out[c].update({key + "_R": round(R, 3 if R > 0.01 else 4), key + "_RK": round(K, 3 if K > 0.01 else 4),
+                               key + "_ratio": round(R / K, 1)})
+    print(json.dumps(out))
+
+
 if __name__ == "__main__":
-    main()
+    read() if sys.argv[1:] == ["read"] else main()
