@@ -72182,6 +72182,11 @@ entries:
       5b1dfc7f eff5f34f; dan_qn b706b5c9 3eaa9c72 d324e6ed; dan_pid 80b18dfa 500c3584 0c637c0b (all FA-jeanzay-); the guided
       trial per cell follows from the driver. CC left out (no memmap cache: 9.5 GB free), lxplus not verified yet (site env
       running, restamp out).'
+  - at: '2026-12-02T18:17:54+00:00'
+    text: '2026-12-02 ~19:15: lxplus verifies: site env lxplus FA passed (1715 s), the verify pass is recorded for site pick
+      (fix tested on this case; not fixed: after 24 h without a new site env, pick''s EOS timeout unverifies it again). Step
+      7 on restamp FA-lxplus-e958e09a: then both memmap caches there, then restart sweep/drive.py (resumable) with --sites
+      jeanzay lxplus for the guided and production trials.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
