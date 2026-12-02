@@ -68845,7 +68845,7 @@ entries:
     - 2
   owner:
     agent: aec43ab349de216ef
-    state: working
+    state: closed
     since: '2026-12-02T10:57:07+00:00'
     state_at: '2026-12-02T11:38:12.596000+00:00'
     context: 275307
@@ -71257,31 +71257,34 @@ entries:
       in val_loss_no_reg (ZZ ftT d6 0.014, uudd scr d6 0.037, ZZ ftTL d4 0.094, uudd scr d7 0.137, gg ftT d5 0.141, ZZ ftTL
       d5 0.198, gg scrvb d4 0.318, ZZ scrvb d6 0.406, gg ftTL d4 0.56), not 0.0-0.13 (that was not computed; now from edge_trials.cells()).'
   handoff:
-    state: 'Slim (D721) study: all 5 pretrainings done clean (T s42 runs/ltu_pre_slim_T/trial_0000 FA-ccin2p3-4b01cf7a, T
-      s43 trial_0001 eb635eed, TL1/TL2/TL3 trial_0000 94744cb6/5fcccba4/a45d7554; 64000 steps 3.66 h, no blow-up). Scratch
-      arms: 30 searches done; 26 settled cells x seeds 42-44 (78 runs) collected, raw-truth check passes on all (reader fix
-      228080f20: abslog-floored rows and float32 tolerated), reads committed e447476d4 (analysis/loop_transfer_uudd/data/transfer_read.npz).
-      Fine-tune arms: 30 searches done (ft drive, 0 failed); for the 25 non-edge cells, 50 seed reruns + 39 T-seed-43 control
-      runs + eval_delta FA-ccin2p3-a30f348a on the bests in flight (step 3 waits on these 90). 9 edge cells (best lr in top/bottom
-      10% of window: scr uubar_ddbar d6,d7; scrvb gg d4, ZZ d6; ftTL gg d4, ZZ d4, ZZ d5; ftT gg d5, ZZ d6) held on the open
-      question to Joaquin (trial counts, D372): the 4 scratch ones were extended to 16 trials (9e7d8d63a) and their 8 seed
-      reruns + eval_delta f94e5163 are submitted (step 2, held: do not read until he answers). Next: when step 3''s runs end,
-      transfer_read.py collect on the 25 ft cells x seeds (+ the T43 control tags, suffixes in transfer_read.py SEEDS/PSEEDS),
-      commit the npz, then read/plot the 51 settled cells and write up; the 9 edge cells per Joaquin''s answer.'
-    decisions: 'Joaquin''s: D721 (slim), D702+D707 (~141 GPU-h), D703, D706 (R), D628, D395, D372 (trial counts: question
-      open). Mine: edge cells extended in place (extend_sweep, lr top x3, 16 trials) as preproc_settle step 18, since cell_guard
-      refuses a separate sweep - now under Joaquin''s question; raw-truth check tolerates the abslog floor (truth clipped
-      by design, tools/zero_shot_parent.py:327), the read takes V from the pool so nothing changes; --allow-stale for rerun/eval
-      submits (they need no new code; site sync refuses over other agents'' dirty files); per-event reads committed because
-      zz_delta preds are deleted after 7 days (D605).'
-    ruled_out: separate scrh/scrvbh re-search sweeps (cell_guard); LLoCa runs for this study; reading the 9 edge cells before
-      Joaquin answers
-    running: 90 runs of step 3 (fine-tune seed reruns, T43 control, eval FA-ccin2p3-a30f348a; ids in plan wait 3); 9 runs
-      of step 2 (scratch edge reruns + eval FA-ccin2p3-f94e5163)
-    files: analysis/loop_transfer_uudd/transfer_read.py, analysis/loop_transfer_uudd/data/transfer_read.npz, sweep/gen_transfer_pilot.py,
-      sweep/sweep_config_ltumk_slim_{scr,scrvb,ftT,ftTL}_*.yaml, sweeps_local/ltumk_slim_*, scripts/job_rerun_trial.sh, scratchpad
-      ft_ok.txt/ft_jobs.txt/collect_args.txt/ask.txt
-    written: '2026-12-02T08:21:14+00:00'
+    state: 'Joaquin 2026-12-02 rejected ltr_searchbest on the search loss (''why are you showing that instead of the measure
+      we actually care about??''); the coordinator asked for ltr_edge_* and ltr_searchbest redrawn in med_val|ln(|V_pred|/|V_true|)|
+      per trial, with per-panel cell labels (process / arm / D_train, done in code), x ticks 1x and 3x per decade, legend
+      room by ps.make_room (window marks drawn as collections so make_room works). Code ready: analysis/loop_transfer_uudd/edge_trials.py
+      @d92e0fdc7 (''collect'' = CC CPU job reading $SCRATCH/zz_delta_trials/*/preds_val.npz against the val pool -> data/trial_val_medians.json;
+      then the bare run draws the 4 figures). Per-trial reads: 32 CPU jobs (REREAD=FA-ccin2p3-55bcf6f0, eval_delta on all
+      512 trial dirs, commands in scratchpad chunk_lines.txt line i = job i). At ~12:15: jobs 9-24 ended (EVAL_DELTA_DONE
+      16/16 except 18,19,21,22,23 15/16 and 20 14/16: 7 failed run dirs, their output was read once and not kept: find them
+      as trial dirs without eval_delta.json once all jobs end, rerun them as one CPU job, read the log first); jobs 1-8 and
+      25-32 RUNNING ~8 min (htc started them late), expect ~30 min. Next: re-issue each of the 32 commands to read them (site
+      run --job reads once), rerun the failures, run edge_trials.py collect twice (submit, read; the stale 208-trial partial
+      result was already read), commit trial_val_medians.json, redraw, look once at low res, rewrite captions (scratchpad
+      cap_uudd/gg/zz/sb.txt describe the old loss axis: y is now median |ln| on val events, log scale; searchbest now has
+      all four networks incl. V/B), check_caption, hand back to the coordinator (who runs the cold reads). Rest of the entry
+      unchanged: step 2 held on Joaquin''s edge-cell answer; step 3''s 90 fine-tune runs in flight (E13021 acked: a30f348a,
+      eval on ft bests, clean).'
+    decisions: 'Joaquin''s: D721, D702+D707 (~141 GPU-h), D703, D706, D628, D395, D372 (question on trial counts open). Mine:
+      per-trial medians on validation events by eval_delta on CPU (512 trial dirs, ~2 min each, no GPU hours), out-dir zz_delta_trials
+      kept apart from zz_delta (the study''s test reads) so no read is overwritten; best trial still chosen by val_loss_no_reg
+      (D613/D614); edge figure groups per target (uudd: scr d5-d8; gg: scrvb d4, ftT d4/d5, ftTL d4; ZZ: the 4 edge cells);
+      ltr_curve_* gaps where cells are unread (5e849ffeb). Train/test disjointness checked (0 shared events, gg and ZZ).'
+    ruled_out: the search loss (val_loss_no_reg) as the y axis of any figure for Joaquin; opaque legend over data; LLoCa runs;
+      reading the 9 edge cells' seed reruns before Joaquin answers
+    running: 16 CPU eval jobs (chunks 1-8, 25-32) on CC htc; step 3's fine-tune reruns/control/eval (plan wait 3); step 2's
+      9 runs (held)
+    files: analysis/loop_transfer_uudd/edge_trials.py, analysis/loop_transfer_uudd/transfer_read.py, analysis/loop_transfer_uudd/data/transfer_read.{npz,json},
+      analysis/loop_transfer_uudd/figs/ltr_*, scratchpad chunk_lines.txt, ccj_reads.txt, cap_*.txt, ckpts.json, overlap.py
+    written: '2026-12-02T11:40:48+00:00'
   step_why:
     2:
       feeds: arms 1 and 2 at those 4 cells
