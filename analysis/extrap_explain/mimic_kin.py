@@ -81,7 +81,8 @@ def main():
             ax.set_ylabel(r"$N_{\rm bin}$")
             if logb:
                 ax.set_xscale("log"); rr.set_xscale("log")
-                tk = [v for v in (10, 20, 50, 100, 200, 500, 1000, 2000, 5000) if e[0] <= v <= e[-1]]
+                steps = (10, 30, 100, 300, 1000, 3000) if e[-1] / e[0] > 30 else (200, 500, 1000, 2000, 5000)   # wide axes: fewer labels, no collision
+                tk = [v for v in steps if e[0] <= v <= e[-1]]
                 rr.set_xticks(tk, [f"{v:g}" for v in tk])   # plain GeV numbers: a decade-only axis showed one label
                 rr.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
             if ax is not np.ravel(axs)[0]:   # the first panel's legend names the process (a label there collided with it)
