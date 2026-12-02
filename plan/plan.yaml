@@ -71744,6 +71744,16 @@ entries:
       their MadLoop standalone is absent (no certified module), so labels and card cannot be checked; CPU job ccj_3f226d079f97
       (slurm 65479246) builds them (datagen.ensure_virt_backend, the canonical dir as the other 105 classes'') and audits
       those 9 pools. Every other check passes (H5 one-loop probes included).'
+  - at: '2026-12-02T04:10:27+00:00'
+    text: '2026-12-02 ~05:20: HD5 correction FA-ccin2p3-bb70da9b (unshift_pools @6645227bf, UNSHIFT_ONLY hd_*): 16 hd_ test
+      pools on CC, 14 corrected (each reproduced with the stored shift on every row to <=1e-9, then re-checked against the
+      fixed rule; incl. hd_uc_cuz_nlo and hd_uux_epemz_nlo, and 5 b-quark hd_ pools outside step 6), 2 left untouched by the
+      pre-check: hd_udx_ccxwp_nlo (1998 of 2000 rows MadLoop-unusable on the full re-evaluation, while the audit''s 10-row
+      relabel had 0 unusable and reproduced to 1.6e-15 with the shift: cause not read) and hd_uux_wpwm_nlo (12 of 2000 rows
+      off by up to 9.8e-5). Both test pools are regenerated with the fixed generator (UNSHIFT_MODE=rebuild, FA-ccin2p3-27d38676;
+      old files to datasets/quarantine). The 3 one-loop catalog_v4 classes: standalones built and certified, their 9 pools
+      audited, 0 failed (ccj_3f226d079f97). HD5 re-audit + gate over every step-6 recipe: CPU job ccj_d4775050025a, running.
+      D395 smoke FA-ccin2p3-df295710 submitted (its own init_data gate refuses any training pool without a passing audit).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
