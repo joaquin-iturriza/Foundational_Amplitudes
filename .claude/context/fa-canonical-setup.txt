@@ -24,11 +24,11 @@ run config disagrees with this table, the table wins.
 | **`evaluation.batchsize`** | **`16384`** (eval forward-only → match train BS) | fixed |
 | `num_workers` | `2` | fixed |
 | `dtype` / `allow_tf32` / `fused_optimizer` | `float32` / `true` (no-op V100) / `true` | fixed |
-| optimizer / betas / eps / weight_decay | `MuonAdamW` (`optim/muon.py`; Muon on μP hidden matrices, AdamW `[0.9,0.999]` / `1e-8` / `0` on the rest) for pretraining and fine-tuning, also the `config/default.yaml` default; a sweep config without `base_config` must still set `training.optimizer` (and `fine_tune.layer_decay` with a parent) in `fixed_params`, refused otherwise (`sweep/lr_law.py` `require_explicit_defaults`) [D155, D158, D685, D722] | optimizer fixed; `muon_weight_decay` swept |
-| `scheduler` / `cosanneal_warmup_frac` / `clip_grad_norm` | `CosineAnnealingLR` / `0.10` / `5` | fixed [D685] |
+| optimizer / betas / eps / weight_decay | `MuonAdamW` (`optim/muon.py`; Muon on μP hidden matrices, AdamW `[0.9,0.999]` / `1e-8` / `0` on the rest) for pretraining and fine-tuning, also the `config/default.yaml` default; a sweep config without `base_config` must still set `training.optimizer` (and `fine_tune.layer_decay` with a parent) in `fixed_params`, refused otherwise (`sweep/lr_law.py` `require_explicit_defaults`) [D155, D158, D685, D722]; `muon_weight_decay` `0.01` [D738] | fixed |
+| `scheduler` / `cosanneal_warmup_frac` / `cosanneal_eta_min` / `clip_grad_norm` | `CosineAnnealingLR` / `0.10` / `1e-8` / `5` | fixed [D685, D738] |
 | `regularization_lambda` | `1e-8` | fixed [D685] |
 | `training.lr` | searched; window from the template's `lr_law` block (HPO rule 2) [D686, D687] | per-run |
-| EMA (`ema` top-level flag) | `false`, not searched | fixed [D685] |
-| fine-tune | full retrain + layer-decay `0.9` (not searched; `config/default.yaml` default and the template's `fixed_params`) [D687, D722] | fixed |
+| EMA (`ema` top-level flag) | `false` | fixed [D685] |
+| fine-tune | full retrain + layer-decay `0.9` [D687, D722] | fixed |
 
 Sweep search ranges: HPO rule 3 (section fa-sweeps-and-hpo). Quick tests pass `evaluation.train_subsample=2000` (default 10000 per process).

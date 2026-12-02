@@ -64,13 +64,12 @@ HPO search-space rules (harvested from 422 converged sweeps; derivation in `docs
    `lr_law: {setting: pretraining|scratch|fine-tune, d_train, n_processes}` (`d_train` = training events per process for scratch and fine-tune; `n_processes` for scratch) and the generators
    (`generate_sweep.py`, `drive.py`, `generate_scaling_sweep.py`; not `generate_pretraining_scaling_sweeps.py`) set the searched lr to `[c/3, 3c]`, c = the AdamW lr law of
    that setting at the sweep's steps, D_train and effective batch (`analysis/hp_defaults/lr_batch.py`,
-   `analysis/hp_defaults/data/lr_rules.json`), times Muon's measured factor for a MuonAdamW sweep (pretraining 1). lr stays searched. A
+   `analysis/hp_defaults/data/lr_rules.json`), times Muon's measured factor for a MuonAdamW sweep (pretraining 1). A
    fine-tune's law is for `training.lr × fine_tune.lr_scale`: search one, fix the other. Outside the law's steps the
    generator refuses; the window is then set by hand with its reason.
-3. **Fixed, not searched** [D685, D687]: cosine schedule, `cosanneal_warmup_frac` 0.10, EMA off,
-   `regularization_lambda` 1e-8, `fine_tune.layer_decay` 0.9. Still searched: lr, `muon_weight_decay`,
-   `cosanneal_eta_min` `[1e-10, 1e-7]` (weakest knob). **Drop the exotic
-   sampler variants** (`sampler_sig_k`, `sampler_deficit_*`, … |ρ|≈0.1 = noise).
+3. **Fixed, not searched**: every knob fa-canonical-setup marks fixed [D685, D687, D738]; searched: lr only (a new
+   sweep config searching `muon_weight_decay` or `cosanneal_eta_min` is refused by `generate_sweep.py`, `drive.py` and
+   both scaling generators, `sweep/lr_law.py` `require_audit`). **Drop the exotic sampler variants** (`sampler_sig_k`, `sampler_deficit_*`, … |ρ|≈0.1 = noise).
 4. **Finetune:** the lr law above (setting `fine-tune`); its batch: fa-canonical-setup.
 5. A sweep's budget: ~8 observed trials (rule 3's narrowed space).
 6. Single-fidelity means `fidelity_schedule.t_steps: [T]`, one value; the multi-fidelity ladder is unused.
