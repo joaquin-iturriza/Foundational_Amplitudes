@@ -1,15 +1,19 @@
 """extrap_explain, Joaquin 2026-11-28 "look at what it does with the kinematic distributions, is it just mimicking a
-close example?": the kinematic distributions themselves, nothing derived, for three held-out processes of one network.
+close example?": the kinematic distributions themselves, nothing derived, for held-out processes of one network.
     python analysis/extrap_explain/mimic_kin.py   -> figs/mimic_kin_<process>; last line: the JSON of the numbers
-The network: Daniel's catalogue with diagrams (DlessIn), trained on u u~ -> t t~ X, never on g g -> t t~ X. The held-out
-events are the val pool's MadEvent pp events at 13 TeV (unweighted, so their histogram is the LO distribution dsigma/dx
-of g g -> t t~ X). Three curves on those events, each normalised to the events' count: the truth (counts), the
-prediction (each event weighted by |M|^2_pred / |M|^2_true), and the trained neighbour u u~ -> t t~ X's exact |M|^2 at
-the same momenta (weight |M|^2_uu / |M|^2_gg): the distribution the held-out process would have if the network had
-copied its neighbour. Per observable: the total-variation distance 0.5 sum|p - q| of the normalised histograms between
-each two curves (which one the prediction follows).
+The network: Daniel's catalogue with diagrams (DlessIn). The held-out events are each probe's first 2000 validation
+events, MadEvent pp events at 13 TeV (unweighted, so their histogram is the LO distribution dsigma/dx). Three curves on
+those events, each normalised to the events' count: the truth (counts), the prediction (each event weighted by
+|M|^2_pred / |M|^2_true), and the trained neighbour's truth at the same (pairs) or Catani-Seymour-mapped (extra
+particle) momenta, weight exp(t_N - t) in the network's target space t = log(F|M|^2) (the copy test's: a network that
+copies outputs t_N): the distribution the held-out process would have if the network had copied its neighbour.
+(1) pairs: g g -> t t~ X held out, u u~ -> t t~ X trained (copy_reads.npz); (2) Daniel's 40 2->4 probes, a trained
+2->3 parent plus one g or photon (legs_reads.npz, momenta from legs_moms.py): all 40 are classified, the clearest
+copiers and non-copiers drawn. Per observable: the total-variation distance 0.5 sum|p - q| of the normalised
+histograms between each two curves; a probe leans to copying when its prediction is closer to the neighbour's curve
+than to its own truth, averaged over the four observables.
 """
-import json, os, sys
+import glob, json, os, sys
 
 import numpy as np
 
@@ -17,85 +21,160 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT); sys.path.insert(0, HERE)
 from copy_test import DATA, FIGS, COL, TEX  # noqa: E402
+from mimic_figs import _TEX, tex  # noqa: E402
 
 ARM = "DlessIn"
-# copies (C_med 2.19 [2.00, 2.40]), the threshold case Joaquin named (0.83 [0.77, 0.88]), follows its own (0.66 [0.60, 0.71])
-CASES = [("dc_gg_ttxz", "dc_uux_ttxz"), ("dc_gg_ttxh", "dc_uux_ttxh"), ("dc_gg_gttx", "dc_uux_gttx")]
-XTEX = {23: "Z", 25: "H", 21: "g", 22: r"\gamma"}
+# copies (C_med 2.19 [2.00, 2.40]), the threshold case Joaquin named (0.83 [0.77, 0.88]), photon (0.85 [0.78, 0.92]),
+# follows its own (0.66 [0.60, 0.71])
+CASES = [("dc_gg_ttxz", "dc_uux_ttxz"), ("dc_gg_ttxh", "dc_uux_ttxh"), ("dc_gg_ttxa", "dc_uux_ttxa"),
+         ("dc_gg_gttx", "dc_uux_gttx")]
+N_LEGS_DRAWN = 2       # copiers and non-copiers drawn each
+WORD = {21: "gluon", 22: "photon"}
 
 
-def observables(m, pdg):
-    """{name: (values, xlabel, log-binned)}: the final state's mass, the boson's (gluon's) pT and rapidity, m_tt~"""
+def ptex(i):
+    return _TEX[i] if i in _TEX else r"\bar " + _TEX[-i]
+
+
+def observables(m, pdg, x):
+    """{name: (values, xlabel, log-binned)}: the final state's mass, the rest's mass (without particle x), x's pT and
+    rapidity; m (N, n, 4) with the beams first, x the index of the extra particle"""
     m = m.astype(np.float64)
     mass = lambda p: np.sqrt(np.clip(p[..., 0] ** 2 - (p[..., 1:] ** 2).sum(-1), 0, None))
     fin = list(range(2, len(pdg)))
-    x = next(i for i in fin if abs(pdg[i]) != 6)
-    tt = [i for i in fin if abs(pdg[i]) == 6]
+    rest = [i for i in fin if i != x]
     px = m[:, x]
-    X = XTEX[pdg[x]]
-    pt = np.hypot(px[:, 1], px[:, 2])
-    y = 0.5 * np.log((px[:, 0] + px[:, 3]) / (px[:, 0] - px[:, 3]))
-    return {"m_all": (mass(m[:, fin].sum(1)), rf"$m_{{t\bar t{X}}}$ [GeV]", True),
-            "m_tt": (mass(m[:, tt].sum(1)), r"$m_{t\bar t}$ [GeV]", True),
-            "pt_X": (pt, rf"$p_T^{{{X}}}$ [GeV]", True),
-            "y_X": (y, rf"$y_{{{X}}}$", False)}
+    X = ptex(pdg[x])
+    lab = lambda idx: "".join("{" + ptex(pdg[i]) + "}" for i in idx)   # braces: \\gamma g never fuses
+    with np.errstate(divide="ignore", invalid="ignore"):
+        y = 0.5 * np.log((px[:, 0] + px[:, 3]) / (px[:, 0] - px[:, 3]))
+    return {"m_all": (mass(m[:, fin].sum(1)), rf"$m_{{{lab(fin)}}}$ [GeV]", True),
+            "m_rest": (mass(m[:, rest].sum(1)), rf"$m_{{{lab(rest)}}}$ [GeV]", True),
+            "pt_X": (np.hypot(px[:, 1], px[:, 2]), rf"$p_T^{{{X}}}$ [GeV]", True),
+            "y_X": (y, rf"rapidity $y_{{{X}}}$", False)}
 
 
 def tv(a, b):
     return float(0.5 * np.abs(a / a.sum() - b / b.sum()).sum())
 
 
-def main():
+def hists(mom, pdg, x, w_pred, w_nb):
+    """per observable: edges, truth, prediction and neighbour histograms, and the three distances"""
+    res = {}
+    for k, (v, lab, logb) in observables(mom, pdg, x).items():
+        e = np.geomspace(v.min(), v.max() * 1.0001, 21) if logb else np.linspace(v.min(), v.max() + 1e-9, 21)
+        tc = np.histogram(v, e)[0].astype(float)
+        hp, hn = np.histogram(v, e, weights=w_pred)[0], np.histogram(v, e, weights=w_nb)[0]
+        res[k] = (e, tc, hp, hn, lab, logb, {"pred_true": tv(hp, tc), "pred_neighbour": tv(hp, hn),
+                                             "true_neighbour": tv(tc, hn)})
+    return res
+
+
+def weights(t, q, tN):
+    """prediction and copied-neighbour weights on the held-out events, both normalised to the events' count"""
+    N = len(t)
+    w_pred = np.exp(q - t); w_pred *= N / w_pred.sum()
+    d = tN - t
+    w_nb = np.exp(d - d.max()); w_nb *= N / w_nb.sum()
+    return w_pred, w_nb
+
+
+def draw(ps, base, h_tex, nb_label, H):
     import matplotlib
+    fig, axs = ps.figure(2, 2)
+    for ax, (k, (e, tc, hp, hn, lab, logb, _)) in zip(np.ravel(axs), H.items()):
+        models = [{"label": "network prediction", "edges": e, "pred": hp, "truth": tc, "style": {"color": COL[ARM]}},
+                  {"label": nb_label, "edges": e, "pred": hn, "truth": tc, "style": {"color": "0.5", "ls": "--"}}]
+        with np.errstate(divide="ignore", invalid="ignore"):   # every bin inside the ratio strip: none clipped
+            top = np.nanmax(np.where(tc > 0, np.maximum(hp, hn) / tc, np.nan))
+        hi = max(2.0, float(np.ceil(top * 2) / 2))
+        rr = ps.true_pred_hist(ax, models, xlabel=lab, ratio_label=r"$N/N_{\rm true}$", ratio=(0, hi))
+        if top > 3:   # a tall strip: its 0 and 1 labels collide, so 1 and the top only
+            rr.set_yticks([1, hi], ["1", f"{hi:g}"])
+        for st in ax.patches:
+            if st.get_label() == "truth":
+                st.set_label(f"true {h_tex} (not trained)")
+        ax.set_yscale("linear"); ax.set_ylim(0, max(tc.max(), hp.max(), hn.max()) * 1.05)
+        ax.set_ylabel(r"$N_{\rm bin}$")
+        if logb:
+            ax.set_xscale("log"); rr.set_xscale("log")
+            steps = (10, 30, 100, 300, 1000, 3000) if e[-1] / e[0] > 30 else (200, 500, 1000, 2000, 5000)   # wide axes: fewer labels, no collision
+            tk = [v for v in steps if e[0] <= v <= e[-1]]
+            rr.set_xticks(tk, [f"{v:g}" for v in tk])
+            rr.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+        if ax is not np.ravel(axs)[0]:   # the first panel's legend names the process (a label there collided with it)
+            ps.process_label(ax, h_tex)
+    ps.legend(np.ravel(axs)[0], "upper left")
+    ps.save(fig, os.path.join(FIGS, base))
+
+
+def summary(H):
+    d = {k: v[-1] for k, v in H.items()}
+    own = float(np.mean([v["pred_true"] for v in d.values()]))
+    nb = float(np.mean([v["pred_neighbour"] for v in d.values()]))
+    sep = float(np.mean([v["true_neighbour"] for v in d.values()]))
+    return {"tv": d, "mean_pred_true": own, "mean_pred_neighbour": nb, "mean_true_neighbour": sep,
+            "leans": "copy" if nb < own else "own"}
+
+
+def main():
     import plot_style as ps
     import mg5_pipeline_final as mg
     ps.use()
+    out = {"pairs": {}, "legs": {}}
     z = np.load(os.path.join(DATA, "copy_reads.npz"))
-    c = json.load(open(os.path.join(DATA, "copy_test.json")))["pairs"]
-    out = {}
     for h, n in CASES:
         g = lambda kind, p, k: z[f"{ARM}|{kind}|{p}|{k}"]
         _, i, j = np.intersect1d(g("own", h, "pool_row"), g(f"at_{h}", n, "pool_row"), return_indices=True)
-        lm = lambda kind, p, idx: (g(kind, p, "t") - g(kind, p, "logF"))[idx]     # t - logF = log|M|^2
-        t, tN = lm("own", h, i), lm(f"at_{h}", n, j)
-        q = (g("own", h, "q") - g("own", h, "logF"))[i]
-        N = len(t)
-        w_pred = np.exp(q - t); w_pred *= N / w_pred.sum()
-        w_nb = np.exp(tN - t - (tN - t).max()); w_nb *= N / w_nb.sum()
+        t, q, tN = g("own", h, "t")[i], g("own", h, "q")[i], g(f"at_{h}", n, "t")[j]
         pdg = mg.PROCESSES[h]["pdg_ids"]
-        fig, axs = ps.figure(2, 2)
-        r = c[f"{ARM}|{n}_at_{h}"]
-        out[h] = {"neighbour": n, "n_events": int(N), "C_med": r["C_med"], "C_med_95": r["C_med_95"], "tv": {}}
-        for ax, (k, (x, lab, logb)) in zip(np.ravel(axs), observables(g("own", h, "mom")[i], pdg).items()):
-            e = (np.geomspace(x.min(), x.max() * 1.0001, 21) if logb else np.linspace(x.min(), x.max() + 1e-9, 21))
-            tc = np.histogram(x, e)[0].astype(float)
-            hp, hn = np.histogram(x, e, weights=w_pred)[0], np.histogram(x, e, weights=w_nb)[0]
-            models = [{"label": "network prediction", "edges": e, "pred": hp, "truth": tc, "style": {"color": COL[ARM]}},
-                      {"label": f"true {TEX[n]} (trained),\nat the same momenta", "edges": e, "pred": hn, "truth": tc,
-                       "style": {"color": "0.5", "ls": "--"}}]
-            with np.errstate(divide="ignore", invalid="ignore"):   # every bin inside the ratio strip: none clipped
-                top = np.nanmax(np.where(tc > 0, np.maximum(hp, hn) / tc, np.nan))
-            rr = ps.true_pred_hist(ax, models, xlabel=lab, ratio_label=r"$N/N_{\rm true}$",
-                                   ratio=(0, max(2.0, float(np.ceil(top * 2) / 2))))
-            if top > 3:   # a tall strip: its 0 and 1 labels collide, so 1 and the top only
-                hi = max(2.0, float(np.ceil(top * 2) / 2))
-                rr.set_yticks([1, hi], ["1", f"{hi:g}"])
-            for st in ax.patches:
-                if st.get_label() == "truth":
-                    st.set_label(f"true {TEX[h]} (not trained)")
-            ax.set_yscale("linear"); ax.set_ylim(0, max(tc.max(), hp.max(), hn.max()) * 1.05)
-            ax.set_ylabel(r"$N_{\rm bin}$")
-            if logb:
-                ax.set_xscale("log"); rr.set_xscale("log")
-                steps = (10, 30, 100, 300, 1000, 3000) if e[-1] / e[0] > 30 else (200, 500, 1000, 2000, 5000)   # wide axes: fewer labels, no collision
-                tk = [v for v in steps if e[0] <= v <= e[-1]]
-                rr.set_xticks(tk, [f"{v:g}" for v in tk])   # plain GeV numbers: a decade-only axis showed one label
-                rr.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-            if ax is not np.ravel(axs)[0]:   # the first panel's legend names the process (a label there collided with it)
-                ps.process_label(ax, TEX[h])
-            out[h]["tv"][k] = {"pred_true": tv(hp, tc), "pred_neighbour": tv(hp, hn), "true_neighbour": tv(tc, hn)}
-        ps.legend(np.ravel(axs)[0], "upper left")
-        ps.save(fig, os.path.join(FIGS, f"mimic_kin_{h}"))
+        x = next(k for k in range(2, len(pdg)) if abs(pdg[k]) != 6)
+        H = hists(g("own", h, "mom")[i], pdg, x, *weights(t, q, tN))
+        draw(ps, f"mimic_kin_{h}", TEX[h], f"true {TEX[n]} (trained),\nat the same momenta", H)
+        out["pairs"][h] = {"neighbour": n, "n_events": int(len(t)), **summary(H)}
+
+    l = np.load(os.path.join(DATA, "legs_reads.npz"))
+    M = {}
+    for f in sorted(glob.glob(os.path.join(DATA, "legs_moms_*.npz"))):
+        zz = np.load(f)
+        M.update({k: zz[k] for k in zz.files})
+    lg = json.load(open(os.path.join(DATA, "legs_test.json")))["probes"]
+    drawn = {}
+    for key in sorted(k for k in lg if k.startswith(f"{ARM}|")):
+        p = key.split("|")[1]
+        par = mg.PROCESSES[p]["parent"]
+        if f"{p}|mom" not in M:
+            out["legs"][p] = {"missing": "no momenta fetched"}
+            continue
+        g = lambda k: l[f"{ARM}|{p}|{k}"]
+        ga = lambda k: l[f"{ARM}|at_{p}|{par}|{k}"]
+        _, i, j = np.intersect1d(g("pool_row"), ga("pool_row"), return_indices=True)
+        rows = g("pool_row")[i]
+        mom, lm = M[f"{p}|mom"][rows], M[f"{p}|logM2"][rows]
+        t, q, tN = g("t")[i], g("q")[i], ga("t")[j]
+        # the fetched rows must be the read's events: the pool's log|M|^2 against the read's, up to the target factor
+        align = float(np.std((t - g("logF")[i]) - lm)) if g("logF").size else float(np.std(t - lm))
+        pdg = mg.PROCESSES[p]["pdg_ids"]
+        x = len(pdg) - 1    # the extra particle is the last final (the probe is its parent plus it)
+        H = hists(mom, pdg, x, *weights(t, q, tN))
+        out["legs"][p] = {"parent": par, "n_events": int(len(t)), "align_std": align,
+                          "C_med": lg[key]["C_med"], "C_med_95": lg[key]["C_med_95"], **summary(H)}
+        drawn[p] = (H, pdg, par)
+    ok = {p: r for p, r in out["legs"].items() if "leans" in r}
+    # how strongly each copies: mean distance to own truth over mean distance to the neighbour's curve (> 1 copies)
+    order = sorted(ok, key=lambda p: ok[p]["mean_pred_true"] / ok[p]["mean_pred_neighbour"], reverse=True)
+    sep = [p for p in order if ok[p]["mean_true_neighbour"] > np.median([ok[q]["mean_true_neighbour"] for q in ok])]
+    pick = [p for p in sep if ok[p]["leans"] == "copy"][:N_LEGS_DRAWN] + \
+           [p for p in sep if ok[p]["leans"] == "own"][::-1][:N_LEGS_DRAWN][::-1]
+    for p in pick:
+        H, pdg, par = drawn[p]
+        nb = f"true {tex(par)}, trained,\none {WORD[abs(pdg[-1])]} fewer, mapped momenta"
+        draw(ps, f"mimic_kin_{p}", tex(p), nb, H)
+    out["legs_order"] = [(p, ok[p]["mean_pred_true"] / ok[p]["mean_pred_neighbour"]) for p in order]
+    out["legs_counts"] = {"copy": sum(r["leans"] == "copy" for r in ok.values()),
+                          "own": sum(r["leans"] == "own" for r in ok.values()), "n": len(ok),
+                          "missing": len(out["legs"]) - len(ok)}
+    out["legs_drawn"] = pick
     print(json.dumps(out))
 
 
