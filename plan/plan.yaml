@@ -59600,6 +59600,8 @@ entries:
       no preprocessing (A0) and R as in eq. 3 (A2) at that trial''s HPs (same HPs both arms, the A2-tuned bias stated), and
       their n=4 fine-tunes D_ft 1e3/1e4 (zngft3 path), read like steps 6/10 (median |ln ratio|, curve test, 1.51 bar); estimate
       ~25-30 GPU-h (2 parents ~11-13 h + 4 short fine-tunes), inside the entry; above 30 GPU-h goes to Joaquin first'
+    20: 'zngarch_launch.py ended its first chain with ''AssertionError: a submission failed'' although all 8 jobs were submitted;
+      find why and fix before the LLoCa production launch of the extended search'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -60014,6 +60016,11 @@ entries:
         a second network; R as in eq. 3 stands'
       - 'level or A0 better: the gain is LLoCa-specific; reported to Joaquin with both networks'' numbers before the target
         is adopted for good'
+    20:
+      feeds: the LLoCa against slim comparison on Z+ng production goes out correctly
+      if:
+      - 'a real submission failure: fix and resubmit what failed'
+      - 'a false assertion: fix the check so production chains end clean'
   owner:
     agent: a2176eb3a948a6880
     state: working
