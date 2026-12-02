@@ -232,5 +232,5 @@ if __name__ == "__main__":
               + (f"; 16-trial best trial {c['best'][0]} at {c['u_all']:.2f} of the widened window, "
                  f"val {c['best'][2]:.3f} vs {c['best8'][2]:.3f}" if c["hi2"] else ""))
     print("edge cells:", sum(c["edge"] for c in C.values()), "of", len(C))
-    draw_edges(C)
+    # draw_edges(C): no edge figures (Joaquin 2026-12-02: every cell read at its first 8 trials)
     draw_searchbest(C)
