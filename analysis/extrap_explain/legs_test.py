@@ -188,7 +188,9 @@ def figures(res):
             for s, ls in zip(sets, ("-", "--")):
                 m = res["summary"].get(f"{a}|{s}", {}).get("median_rank_per_layer")
                 if m:
-                    ax.plot(range(len(m)), m, ls, marker="o", ms=3, color=COL[a], label=f"{NAMES[a]}, {SET_NAMES.get(s, s)}")
+                    ax.plot(range(len(m)), m, ls, marker="o", ms=3, color=COL[a], label=NAMES[a] if s == sets[0] else None)
+        for s, ls in zip(sets, ("-", "--")):   # the set by line style, the network by colour: one entry each keeps the legend in its box
+            ax.plot([], [], ls, color="0.5", label=SET_NAMES.get(s, s))
         ax.set_yscale("log"); ax.set_xlabel(r"layer $\ell$"); ax.set_ylabel(r"$\mathrm{med}\,\mathrm{rank}_\ell(p_{-1})$")
         ax.set_ylim(0.7, 3e6)   # room above the curves for the legend inside the axes
         ps.legend(ax, "upper left", ncol=1)
