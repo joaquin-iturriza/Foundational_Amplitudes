@@ -73612,7 +73612,7 @@ entries:
         it, then the fine-tunes'
       - 'level or worse on some axes: report axis by axis with the figures, then the fine-tunes'
   step_waits:
-    '6': FA-ccin2p3-c08dc274
+    '6': 'detached catcase_lr_search (drive.py pid 2068418): its trials'' run ids once submitted'
   handoff:
     state: '2026-12-02 ~12:00. Step 6 design PASSED, GPU go D729 (''make sure the data is correct''). Data gate on CC: 0 pools
       without a passing audit (FA-ccin2p3-aa37a128, after the HD5 re-audit FA-ccin2p3-01cb9094 16/16; 2 HD5 test pools rebuilt
