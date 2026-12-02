@@ -71303,6 +71303,22 @@ entries:
       5 fine-tune edge cells have their seed-42 test read (flagged edge, out of verdicts); their seed reruns and the T43 control
       at 2 of them are what the open edge-cell question (holding step 2) blocks. 22-dir eval: CPU 8 GB job FA-ccin2p3-ad4575c5
       and GPU job FA-ccin2p3-4045b4c2 both queued; detach ltu_firststart cancels the later starter.'
+  - at: '2026-12-02T14:17:18+00:00'
+    text: '2026-12-02 ~15:30 (owner adb4b76031db9c97c). Training curves (Joaquin 2026-12-02 ''can you send me the training
+      curves of the loop results? And tell me if they were trained in the setup we agreed on''): collector fixed (single-process
+      runs write no per_process_metrics.json; curves read from the trial result file, d93301e03; pretrainings'' result file
+      by hp idx); 65/65 collected; figs ltr_trainpre, ltr_train_<target> on val mu-MSE (log), train_curves.py @8b7cb10f5.
+      Findings: pretrainings'' pooled val mu-MSE is lowest at step 27500-35800 and ends 1.2-1.9x above it while the selection
+      NLL falls to 64000; target runs: 46 of 60 end within 1.1x of their mu-MSE minimum; selection on NLL picks checkpoints
+      far from the mu-MSE minimum in a few runs (gg scr d6: 7.1x, ZZ ftT d8 2.4x, gg ftTL d4 3.7x, gg ftT d4 2.4x); the validation
+      NLL rises after its minimum in 15 of 60 runs (mostly D_train <= 10^2.5) by 3-19000 nats while the mu-MSE stays within
+      1.6x (sigma shrinking). Config against the canonical composition (run.py --cfg job): model, target R (arms 1,3,4), HETEROSC,
+      MuonAdamW, cosine/warm-up 0.10, L2 1e-8, layer decay 0.9 all canonical; differences: batch searched (D649/D700), lr/muon_wd/eta_min
+      searched or law-set (D685-D687), steps 2816/4576/8000 by D (T_CELL, sec:ladder rule, 2026-09-30 user rule, unrecorded
+      in the ledger), V/B arm target_over_born with R keys off (D702/D703), sign head on (design, D287 for HETEROSC+sign),
+      physics levers coupling_scalars/internal_mass_scalars/offshell_per_event on (canonical table ''per-run''; no decision
+      of Joaquin''s), fine_tune.target_stats own and lr_scale 1 (design; lr law on training.lr, HPO rule 2), evaluation.train_subsample
+      2000 (train-subset eval only; canonical default 10000; no decision).'
   handoff:
     state: 'Joaquin 2026-12-02 rejected ltr_searchbest on the search loss (''why are you showing that instead of the measure
       we actually care about??''); the coordinator asked for ltr_edge_* and ltr_searchbest redrawn in med_val|ln(|V_pred|/|V_true|)|
