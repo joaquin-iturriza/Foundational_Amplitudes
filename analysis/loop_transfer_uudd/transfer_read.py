@@ -236,7 +236,7 @@ def answer(R, STY):
     the 3-seed median with bars from the smallest to the largest seed; edge cells hollow (outside the verdicts)."""
     import matplotlib.pyplot as plt
     import plot_style as ps
-    fig, axs = ps.figure(3, 1)
+    fig, axs = ps.figure(1, 3, sharex=True)   # one column of three: three across overruns the page width
     for ax, p in zip(np.ravel(axs), PROBES):
         for a in ARMS:
             ks = [k for k in KS if f"{p}/{a}/d{k}" in R]

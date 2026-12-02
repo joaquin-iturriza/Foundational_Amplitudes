@@ -1,0 +1,3074 @@
+{
+"ltumk_slim_ftTL_gg_ttbar_nlo_d4__trial_0001": {
+"med_abs_ln": 0.005537596263618676,
+"med_dvb": 0.1261801060262775,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d4__trial_0026": {
+"med_abs_ln": 0.002506465495529728,
+"med_dvb": 0.04873429101855893,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d4__trial_0034": {
+"med_abs_ln": 0.007225338885839637,
+"med_dvb": 0.1433689141066143,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d4__trial_0053": {
+"med_abs_ln": 0.0027424756976055006,
+"med_dvb": 0.05601915049894244,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d4__trial_0121": {
+"med_abs_ln": 0.0070379629916673,
+"med_dvb": 0.14503085723486753,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d4__trial_0125": {
+"med_abs_ln": 0.009582564463097847,
+"med_dvb": 0.19326690678297617,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d4__trial_0138": {
+"med_abs_ln": 0.0008451431664073983,
+"med_dvb": 0.015113158116043364,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d4__trial_0141": {
+"med_abs_ln": 0.005267630036148106,
+"med_dvb": 0.11643299282958938,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d5__trial_0038": {
+"med_abs_ln": 0.0007966696141220624,
+"med_dvb": 0.016976680875824504,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d5__trial_0063": {
+"med_abs_ln": 0.001615105004965113,
+"med_dvb": 0.03198626040079311,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d5__trial_0091": {
+"med_abs_ln": 0.00455199765948063,
+"med_dvb": 0.0939900436814082,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d5__trial_0096": {
+"med_abs_ln": 0.0013299553513752265,
+"med_dvb": 0.029024238340195473,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d5__trial_0135": {
+"med_abs_ln": 0.0015477275348916345,
+"med_dvb": 0.03382705033326579,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d5__trial_0168": {
+"med_abs_ln": 0.001008832390528988,
+"med_dvb": 0.018799902776343004,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d5__trial_0184": {
+"med_abs_ln": 0.0009110386192592542,
+"med_dvb": 0.018243189167895208,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d5__trial_0192": {
+"med_abs_ln": 0.0010853850335727868,
+"med_dvb": 0.022698155731836808,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d6__trial_0007": {
+"med_abs_ln": 7.472892504735575e-05,
+"med_dvb": 0.001462414389117649,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d6__trial_0035": {
+"med_abs_ln": 8.419958847863504e-05,
+"med_dvb": 0.0017031777715824084,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d6__trial_0059": {
+"med_abs_ln": 8.816913779071558e-05,
+"med_dvb": 0.0017557858655276987,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d6__trial_0063": {
+"med_abs_ln": 0.00010834841170991846,
+"med_dvb": 0.002212259810890265,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d6__trial_0083": {
+"med_abs_ln": 0.00010865835620613676,
+"med_dvb": 0.0022445174425821776,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d6__trial_0092": {
+"med_abs_ln": 8.35016234471692e-05,
+"med_dvb": 0.0016895641646353043,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d6__trial_0098": {
+"med_abs_ln": 0.0004042069920203301,
+"med_dvb": 0.008744915188394806,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d6__trial_0151": {
+"med_abs_ln": 9.3341962897369e-05,
+"med_dvb": 0.0019075682434014653,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d7__trial_0000": {
+"med_abs_ln": 8.250282080310574e-05,
+"med_dvb": 0.0016567550159095968,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d7__trial_0012": {
+"med_abs_ln": 8.907233334625094e-05,
+"med_dvb": 0.001809988115650943,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d7__trial_0024": {
+"med_abs_ln": 9.198510498070071e-05,
+"med_dvb": 0.0018468079664877846,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d7__trial_0040": {
+"med_abs_ln": 7.665029763218378e-05,
+"med_dvb": 0.0015530204755738258,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d7__trial_0054": {
+"med_abs_ln": 6.899391713781399e-05,
+"med_dvb": 0.0013734286288464314,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d7__trial_0080": {
+"med_abs_ln": 8.79892910391785e-05,
+"med_dvb": 0.0017346408065237995,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d7__trial_0172": {
+"med_abs_ln": 8.038843597341343e-05,
+"med_dvb": 0.0016088608915653948,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d7__trial_0192": {
+"med_abs_ln": 9.055183543790163e-05,
+"med_dvb": 0.0017939451348764888,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d8__trial_0004": {
+"med_abs_ln": 8.627836598617991e-05,
+"med_dvb": 0.0017269490818885862,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d8__trial_0022": {
+"med_abs_ln": 7.23987002495384e-05,
+"med_dvb": 0.0014475456935038387,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d8__trial_0038": {
+"med_abs_ln": 8.008758759996419e-05,
+"med_dvb": 0.0016255421835351062,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d8__trial_0064": {
+"med_abs_ln": 7.727771919451386e-05,
+"med_dvb": 0.0015112762215061491,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d8__trial_0118": {
+"med_abs_ln": 7.396319378444804e-05,
+"med_dvb": 0.0014622828379891708,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d8__trial_0122": {
+"med_abs_ln": 7.566653222977313e-05,
+"med_dvb": 0.001516368862340121,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d8__trial_0140": {
+"med_abs_ln": 6.682408614022819e-05,
+"med_dvb": 0.0012917961207920227,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_gg_ttbar_nlo_d8__trial_0160": {
+"med_abs_ln": 7.487495034055744e-05,
+"med_dvb": 0.001540940729922938,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d4__trial_0021": {
+"med_abs_ln": 0.007116305426623004,
+"med_dvb": 0.01702625012523285,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d4__trial_0052": {
+"med_abs_ln": 0.0017440451247583524,
+"med_dvb": 0.005037171649431118,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d4__trial_0081": {
+"med_abs_ln": 0.007563793004763276,
+"med_dvb": 0.017328652962765582,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d4__trial_0101": {
+"med_abs_ln": 0.0018827468912256287,
+"med_dvb": 0.005224365224234555,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d4__trial_0121": {
+"med_abs_ln": 0.003320009883062571,
+"med_dvb": 0.008234239631059573,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d4__trial_0156": {
+"med_abs_ln": 0.003273179353878286,
+"med_dvb": 0.008453436369651098,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d4__trial_0184": {
+"med_abs_ln": 0.0017344690039831387,
+"med_dvb": 0.004622114678085152,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d4__trial_0196": {
+"med_abs_ln": 0.00483881135696604,
+"med_dvb": 0.01114120757373514,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d5__trial_0014": {
+"med_abs_ln": 0.0003127933984798827,
+"med_dvb": 0.0008004711119071857,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d5__trial_0062": {
+"med_abs_ln": 0.0002858319946077388,
+"med_dvb": 0.0007740647098744629,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d5__trial_0066": {
+"med_abs_ln": 0.003962008299737066,
+"med_dvb": 0.010657011182339724,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d5__trial_0094": {
+"med_abs_ln": 0.0009888780197556284,
+"med_dvb": 0.002509606377465277,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d5__trial_0118": {
+"med_abs_ln": 0.00916188905177994,
+"med_dvb": 0.02352290345842374,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d5__trial_0138": {
+"med_abs_ln": 0.00033459824135467694,
+"med_dvb": 0.0008588841480078495,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d5__trial_0158": {
+"med_abs_ln": 0.00040635189474177085,
+"med_dvb": 0.0010508362813308179,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d5__trial_0186": {
+"med_abs_ln": 0.00033452116443889333,
+"med_dvb": 0.0008506400518728754,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d6__trial_0016": {
+"med_abs_ln": 0.00015343113996454932,
+"med_dvb": 0.00042027784597491424,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d6__trial_0071": {
+"med_abs_ln": 0.00014299914273749103,
+"med_dvb": 0.0003738507356839325,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d6__trial_0119": {
+"med_abs_ln": 0.00012364413879847007,
+"med_dvb": 0.00033019441685848037,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d6__trial_0156": {
+"med_abs_ln": 0.00015866709298004053,
+"med_dvb": 0.00039690557484106426,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d6__trial_0159": {
+"med_abs_ln": 0.00012302194746102046,
+"med_dvb": 0.0003255646658691508,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d6__trial_0174": {
+"med_abs_ln": 0.00019770957532527046,
+"med_dvb": 0.0005320344043743361,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d6__trial_0175": {
+"med_abs_ln": 0.00011197119531980272,
+"med_dvb": 0.00029531882930647655,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d6__trial_0176": {
+"med_abs_ln": 0.00016325910037268734,
+"med_dvb": 0.00041610799056283795,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d7__trial_0006": {
+"med_abs_ln": 0.00013730214613970237,
+"med_dvb": 0.00036696813246331247,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d7__trial_0013": {
+"med_abs_ln": 0.0001291548242581931,
+"med_dvb": 0.0003345395014142195,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d7__trial_0064": {
+"med_abs_ln": 0.0001491835285775307,
+"med_dvb": 0.00039263524063757563,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d7__trial_0112": {
+"med_abs_ln": 0.00016378165757489435,
+"med_dvb": 0.0004274026164863975,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d7__trial_0118": {
+"med_abs_ln": 0.00011209182987218851,
+"med_dvb": 0.0002893028287131247,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d7__trial_0154": {
+"med_abs_ln": 0.00013871466143028447,
+"med_dvb": 0.00034267048016588047,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d7__trial_0174": {
+"med_abs_ln": 0.00012592779746157035,
+"med_dvb": 0.000317586301164143,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d7__trial_0192": {
+"med_abs_ln": 0.00015223531950311295,
+"med_dvb": 0.00040179378590827943,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d8__trial_0007": {
+"med_abs_ln": 0.00015918273262051602,
+"med_dvb": 0.00042242200899777647,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d8__trial_0046": {
+"med_abs_ln": 0.00012821739090275723,
+"med_dvb": 0.00033539151905522294,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d8__trial_0048": {
+"med_abs_ln": 0.0001456960670111017,
+"med_dvb": 0.00037735106863498143,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d8__trial_0060": {
+"med_abs_ln": 0.00013870362297916573,
+"med_dvb": 0.0003626716666174009,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d8__trial_0104": {
+"med_abs_ln": 0.00013767864432276958,
+"med_dvb": 0.00034834255628394417,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d8__trial_0136": {
+"med_abs_ln": 0.0001286865613592076,
+"med_dvb": 0.0003368027024903085,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d8__trial_0168": {
+"med_abs_ln": 0.00013878989974660868,
+"med_dvb": 0.0003630701606730281,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ZZ_nlo_d8__trial_0172": {
+"med_abs_ln": 0.0001358023582257599,
+"med_dvb": 0.0003528745765790449,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d4__trial_0038": {
+"med_abs_ln": 0.7524503984558847,
+"med_dvb": 1.3197029217525171,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d4__trial_0039": {
+"med_abs_ln": 0.07890884454771314,
+"med_dvb": 0.17765091907503355,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d4__trial_0071": {
+"med_abs_ln": 0.13409413672407516,
+"med_dvb": 0.2337645221677016,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d4__trial_0143": {
+"med_abs_ln": 0.1017680498322262,
+"med_dvb": 0.23744894049022697,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d4__trial_0159": {
+"med_abs_ln": 0.06550302270662064,
+"med_dvb": 0.1253161403104967,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d4__trial_0177": {
+"med_abs_ln": 0.33911799780577395,
+"med_dvb": 0.5986450360573139,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d4__trial_0183": {
+"med_abs_ln": 0.10017387817273149,
+"med_dvb": 0.21988068728355947,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d4__trial_0199": {
+"med_abs_ln": 0.07881235569447745,
+"med_dvb": 0.15126513094887634,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d5__trial_0023": {
+"med_abs_ln": 0.008820927069826576,
+"med_dvb": 0.015615998204440278,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d5__trial_0027": {
+"med_abs_ln": 0.01416517003124865,
+"med_dvb": 0.02884733634583573,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d5__trial_0047": {
+"med_abs_ln": 0.04445845586532382,
+"med_dvb": 0.0786451350658453,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d5__trial_0065": {
+"med_abs_ln": 0.057798250308254986,
+"med_dvb": 0.12047198933417413,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d5__trial_0079": {
+"med_abs_ln": 0.022722958965247782,
+"med_dvb": 0.04029619530801456,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d5__trial_0103": {
+"med_abs_ln": 0.018950667560298624,
+"med_dvb": 0.032619300346245134,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d5__trial_0123": {
+"med_abs_ln": 0.015545326241017045,
+"med_dvb": 0.03069504763310371,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d5__trial_0124": {
+"med_abs_ln": 0.026609370806740765,
+"med_dvb": 0.06725911945231296,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d6__trial_0001": {
+"med_abs_ln": 0.014154267011030036,
+"med_dvb": 0.027969068671041403,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d6__trial_0031": {
+"med_abs_ln": 0.009545231084513531,
+"med_dvb": 0.01960206843977104,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d6__trial_0096": {
+"med_abs_ln": 0.03451501393849171,
+"med_dvb": 0.08097593512894521,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d6__trial_0105": {
+"med_abs_ln": 0.015030513147628804,
+"med_dvb": 0.03238064863546676,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d6__trial_0137": {
+"med_abs_ln": 0.015446926106887901,
+"med_dvb": 0.03394450593217805,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d6__trial_0141": {
+"med_abs_ln": 0.020743335279677137,
+"med_dvb": 0.04359162458509369,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d6__trial_0157": {
+"med_abs_ln": 0.01507109417187893,
+"med_dvb": 0.03196039107610979,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d6__trial_0187": {
+"med_abs_ln": 0.01867525318533021,
+"med_dvb": 0.043467525556227446,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d7__trial_0002": {
+"med_abs_ln": 0.004508893264629164,
+"med_dvb": 0.010379580880252221,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d7__trial_0049": {
+"med_abs_ln": 0.0016696551293669346,
+"med_dvb": 0.0033387848086161415,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d7__trial_0066": {
+"med_abs_ln": 0.0022389995328743113,
+"med_dvb": 0.005161413463978435,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d7__trial_0089": {
+"med_abs_ln": 0.0017111622136727132,
+"med_dvb": 0.00445642825102161,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d7__trial_0133": {
+"med_abs_ln": 0.0006131604652161289,
+"med_dvb": 0.0014271411106141249,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d7__trial_0161": {
+"med_abs_ln": 0.0013966271222291089,
+"med_dvb": 0.002964373500667749,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d7__trial_0173": {
+"med_abs_ln": 0.0007617301550582889,
+"med_dvb": 0.001775222758444326,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d7__trial_0189": {
+"med_abs_ln": 0.000711458422556934,
+"med_dvb": 0.001513001926995688,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d8__trial_0052": {
+"med_abs_ln": 0.0003484458264000491,
+"med_dvb": 0.0007427875186614952,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d8__trial_0070": {
+"med_abs_ln": 0.0003341783702307799,
+"med_dvb": 0.0007154112109564799,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d8__trial_0112": {
+"med_abs_ln": 0.00039247444644227916,
+"med_dvb": 0.0008326071849884579,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d8__trial_0132": {
+"med_abs_ln": 0.0007975478607803526,
+"med_dvb": 0.0017190151958515053,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d8__trial_0140": {
+"med_abs_ln": 0.00039635252484067763,
+"med_dvb": 0.0008304069777644818,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d8__trial_0166": {
+"med_abs_ln": 0.00034350838369148334,
+"med_dvb": 0.0007345198194985724,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d8__trial_0182": {
+"med_abs_ln": 0.0003575707401691769,
+"med_dvb": 0.00076594592962211,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftTL_uubar_ddbar_qcdborn_nlo_d8__trial_0186": {
+"med_abs_ln": 0.00031260405406767185,
+"med_dvb": 0.0006625491316228952,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d4__trial_0004": {
+"med_abs_ln": 0.013842727223329025,
+"med_dvb": 0.2991206217302636,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d4__trial_0032": {
+"med_abs_ln": 0.01334338434368364,
+"med_dvb": 0.23560196486743612,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d4__trial_0063": {
+"med_abs_ln": 0.01393606259308495,
+"med_dvb": 0.2951055911718352,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d4__trial_0104": {
+"med_abs_ln": 0.01250643339666227,
+"med_dvb": 0.2505901201291343,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d4__trial_0134": {
+"med_abs_ln": 0.009991645139846822,
+"med_dvb": 0.2058986538870483,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d4__trial_0161": {
+"med_abs_ln": 0.012344225363940673,
+"med_dvb": 0.24801842193452928,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d4__trial_0176": {
+"med_abs_ln": 0.00650637184987995,
+"med_dvb": 0.1365978979340025,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d4__trial_0193": {
+"med_abs_ln": 0.011413486904764774,
+"med_dvb": 0.24444258101609728,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d5__trial_0001": {
+"med_abs_ln": 0.0052599529345062675,
+"med_dvb": 0.10582107998190915,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d5__trial_0015": {
+"med_abs_ln": 0.00566889847557692,
+"med_dvb": 0.12090344426990052,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d5__trial_0046": {
+"med_abs_ln": 0.0065184701295531305,
+"med_dvb": 0.1304245625191306,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d5__trial_0067": {
+"med_abs_ln": 0.0028025372647559666,
+"med_dvb": 0.05554445466483663,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d5__trial_0098": {
+"med_abs_ln": 0.005996903645384138,
+"med_dvb": 0.12611421372547477,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d5__trial_0103": {
+"med_abs_ln": 0.005765357139148033,
+"med_dvb": 0.11652639911415617,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d5__trial_0155": {
+"med_abs_ln": 0.003514899747951652,
+"med_dvb": 0.07430235882651175,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d5__trial_0191": {
+"med_abs_ln": 0.003626751116865795,
+"med_dvb": 0.07120282982892719,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d6__trial_0006": {
+"med_abs_ln": 8.591452067613001e-05,
+"med_dvb": 0.0017930738946638092,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d6__trial_0034": {
+"med_abs_ln": 8.703750725528317e-05,
+"med_dvb": 0.0017450866899845858,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d6__trial_0046": {
+"med_abs_ln": 0.00015245231620960697,
+"med_dvb": 0.002977143858880435,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d6__trial_0063": {
+"med_abs_ln": 8.129475470817785e-05,
+"med_dvb": 0.0016426382443810693,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d6__trial_0072": {
+"med_abs_ln": 8.235278331598029e-05,
+"med_dvb": 0.0016679002662003662,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d6__trial_0082": {
+"med_abs_ln": 7.053607621282856e-05,
+"med_dvb": 0.0014576117161128753,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d6__trial_0096": {
+"med_abs_ln": 7.984677240535785e-05,
+"med_dvb": 0.001644050678063428,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d6__trial_0178": {
+"med_abs_ln": 7.3758369083397e-05,
+"med_dvb": 0.0014912810227281376,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d7__trial_0031": {
+"med_abs_ln": 0.00010764281156555595,
+"med_dvb": 0.002104545450801143,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d7__trial_0056": {
+"med_abs_ln": 0.0001254291964444166,
+"med_dvb": 0.0025527423173688085,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d7__trial_0083": {
+"med_abs_ln": 9.244371940407429e-05,
+"med_dvb": 0.0018362252122455299,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d7__trial_0088": {
+"med_abs_ln": 9.54373291246548e-05,
+"med_dvb": 0.001925855337294427,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d7__trial_0124": {
+"med_abs_ln": 9.691051054585812e-05,
+"med_dvb": 0.0019738115456854506,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d7__trial_0156": {
+"med_abs_ln": 9.755137777826643e-05,
+"med_dvb": 0.001896698376319059,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d7__trial_0175": {
+"med_abs_ln": 0.0001004933037703054,
+"med_dvb": 0.001993283307749974,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d7__trial_0185": {
+"med_abs_ln": 8.957055973179409e-05,
+"med_dvb": 0.0017791151937206983,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d8__trial_0016": {
+"med_abs_ln": 9.957343254806075e-05,
+"med_dvb": 0.001940407133099686,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d8__trial_0054": {
+"med_abs_ln": 8.764362768391427e-05,
+"med_dvb": 0.0017102970439378967,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d8__trial_0096": {
+"med_abs_ln": 9.964319425487467e-05,
+"med_dvb": 0.0019206691302520614,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d8__trial_0112": {
+"med_abs_ln": 8.914191475403473e-05,
+"med_dvb": 0.001782970552523442,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d8__trial_0116": {
+"med_abs_ln": 9.252110344987935e-05,
+"med_dvb": 0.001865695704788109,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d8__trial_0126": {
+"med_abs_ln": 8.9883535942092e-05,
+"med_dvb": 0.001814065615577419,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d8__trial_0168": {
+"med_abs_ln": 8.890459136573232e-05,
+"med_dvb": 0.0018033005166955172,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_gg_ttbar_nlo_d8__trial_0171": {
+"med_abs_ln": 0.00011349459714822172,
+"med_dvb": 0.0022226388755474543,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d4__trial_0010": {
+"med_abs_ln": 0.005064534163431781,
+"med_dvb": 0.013384657510453677,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d4__trial_0023": {
+"med_abs_ln": 0.001593289945217884,
+"med_dvb": 0.0037872619802407064,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d4__trial_0067": {
+"med_abs_ln": 0.0023214356500771477,
+"med_dvb": 0.005712281359028887,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d4__trial_0083": {
+"med_abs_ln": 0.0046357228471525045,
+"med_dvb": 0.012401333096217795,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d4__trial_0095": {
+"med_abs_ln": 0.005355820140601736,
+"med_dvb": 0.013039331694951837,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d4__trial_0123": {
+"med_abs_ln": 0.00975999199565646,
+"med_dvb": 0.02451983426437903,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d4__trial_0135": {
+"med_abs_ln": 0.004212476603350818,
+"med_dvb": 0.010393522625115018,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d4__trial_0148": {
+"med_abs_ln": 0.0038267217567091805,
+"med_dvb": 0.00978471456514396,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d5__trial_0015": {
+"med_abs_ln": 0.0009037836148098344,
+"med_dvb": 0.0023728639931424704,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d5__trial_0018": {
+"med_abs_ln": 0.0002930476154041,
+"med_dvb": 0.0007309621642112502,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d5__trial_0099": {
+"med_abs_ln": 0.0006167009766437376,
+"med_dvb": 0.0015461551516773267,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d5__trial_0115": {
+"med_abs_ln": 0.00037304744648409535,
+"med_dvb": 0.0009097429199228577,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d5__trial_0127": {
+"med_abs_ln": 0.0006828492456897767,
+"med_dvb": 0.0017554714215294706,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d5__trial_0130": {
+"med_abs_ln": 0.003996837106444037,
+"med_dvb": 0.010571819780919072,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d5__trial_0131": {
+"med_abs_ln": 0.0003812214872818325,
+"med_dvb": 0.0009479311161397011,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d5__trial_0143": {
+"med_abs_ln": 0.002261762297890769,
+"med_dvb": 0.005546368663340514,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d6__trial_0016": {
+"med_abs_ln": 0.00018009666722532136,
+"med_dvb": 0.0004631274815182462,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d6__trial_0041": {
+"med_abs_ln": 0.00012784969993949832,
+"med_dvb": 0.00034745754216653884,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d6__trial_0057": {
+"med_abs_ln": 0.0001472655158371774,
+"med_dvb": 0.0003796324704200514,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d6__trial_0094": {
+"med_abs_ln": 0.00013364217297871016,
+"med_dvb": 0.0003518169657340535,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d6__trial_0105": {
+"med_abs_ln": 0.00015302779659840258,
+"med_dvb": 0.0003900110688485164,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d6__trial_0113": {
+"med_abs_ln": 0.00014175619274023197,
+"med_dvb": 0.0003762277411243811,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d6__trial_0177": {
+"med_abs_ln": 0.00014221908249425748,
+"med_dvb": 0.0003770984704979971,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d6__trial_0181": {
+"med_abs_ln": 0.0001358793128869003,
+"med_dvb": 0.0003638810017365142,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d7__trial_0001": {
+"med_abs_ln": 0.00011270599999535361,
+"med_dvb": 0.0002837883439528744,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d7__trial_0016": {
+"med_abs_ln": 0.00013425653874381645,
+"med_dvb": 0.0003492800232147927,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d7__trial_0040": {
+"med_abs_ln": 0.0001119285663105769,
+"med_dvb": 0.00028753132764836823,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d7__trial_0072": {
+"med_abs_ln": 0.00012823155747907405,
+"med_dvb": 0.00033418336762744633,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d7__trial_0096": {
+"med_abs_ln": 0.00011765399332349952,
+"med_dvb": 0.00030651124091756095,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d7__trial_0137": {
+"med_abs_ln": 0.00012853743066420923,
+"med_dvb": 0.00032952301383102863,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d7__trial_0153": {
+"med_abs_ln": 0.00015841141643493272,
+"med_dvb": 0.00041688174264335515,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d7__trial_0184": {
+"med_abs_ln": 0.0001275729398498599,
+"med_dvb": 0.0003410889062083882,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d8__trial_0012": {
+"med_abs_ln": 0.00014543839705123397,
+"med_dvb": 0.00037855740779046585,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d8__trial_0027": {
+"med_abs_ln": 0.00014472448932440418,
+"med_dvb": 0.0003812353144212287,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d8__trial_0101": {
+"med_abs_ln": 0.00013471329238413574,
+"med_dvb": 0.0003518746866168404,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d8__trial_0107": {
+"med_abs_ln": 0.00017911385970375413,
+"med_dvb": 0.0004660040153355958,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d8__trial_0121": {
+"med_abs_ln": 0.00016417730120813132,
+"med_dvb": 0.0004280018098635699,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d8__trial_0153": {
+"med_abs_ln": 0.00013611788881737191,
+"med_dvb": 0.00035373221540793253,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d8__trial_0179": {
+"med_abs_ln": 0.00018088547113548253,
+"med_dvb": 0.00046981091153911446,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ZZ_nlo_d8__trial_0195": {
+"med_abs_ln": 0.00014579323051691596,
+"med_dvb": 0.00038701668641722504,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d4__trial_0015": {
+"med_abs_ln": 0.17393473230754297,
+"med_dvb": 0.40291112413582775,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d4__trial_0026": {
+"med_abs_ln": 0.06775515777594363,
+"med_dvb": 0.1525058467033378,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d4__trial_0058": {
+"med_abs_ln": 0.16910733284877288,
+"med_dvb": 0.39854533941227926,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d4__trial_0106": {
+"med_abs_ln": 0.06861653649407146,
+"med_dvb": 0.19824930648406983,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d4__trial_0120": {
+"med_abs_ln": 0.07018705302309494,
+"med_dvb": 0.1911395264602126,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d4__trial_0154": {
+"med_abs_ln": 0.13609199458720794,
+"med_dvb": 0.23762266552307348,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d4__trial_0178": {
+"med_abs_ln": 0.07398714650312352,
+"med_dvb": 0.16851156907273934,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d4__trial_0194": {
+"med_abs_ln": 0.13859808813422592,
+"med_dvb": 0.2211196016075436,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d5__trial_0026": {
+"med_abs_ln": 0.027757656650865742,
+"med_dvb": 0.06615735481095283,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d5__trial_0027": {
+"med_abs_ln": 0.024483789064230325,
+"med_dvb": 0.054719162757463885,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d5__trial_0033": {
+"med_abs_ln": 0.02264079199520362,
+"med_dvb": 0.04813643915589011,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d5__trial_0084": {
+"med_abs_ln": 0.02418264645579973,
+"med_dvb": 0.0569140315828852,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d5__trial_0094": {
+"med_abs_ln": 0.018827455794131878,
+"med_dvb": 0.03470173767530643,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d5__trial_0139": {
+"med_abs_ln": 0.024191824826958606,
+"med_dvb": 0.045625351150279575,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d5__trial_0160": {
+"med_abs_ln": 0.2291881024817921,
+"med_dvb": 0.4440793166166035,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d5__trial_0197": {
+"med_abs_ln": 0.021773470452621145,
+"med_dvb": 0.05078729905486544,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d6__trial_0026": {
+"med_abs_ln": 0.01232849296356665,
+"med_dvb": 0.026275988459496743,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d6__trial_0028": {
+"med_abs_ln": 0.005181492447863725,
+"med_dvb": 0.009679224743417529,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d6__trial_0060": {
+"med_abs_ln": 0.004193715151691061,
+"med_dvb": 0.009264444432491558,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d6__trial_0072": {
+"med_abs_ln": 0.007708879646173327,
+"med_dvb": 0.015268178719136015,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d6__trial_0108": {
+"med_abs_ln": 0.005030648383176873,
+"med_dvb": 0.011125236439054605,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d6__trial_0110": {
+"med_abs_ln": 0.017880029089328446,
+"med_dvb": 0.04040765895815528,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d6__trial_0140": {
+"med_abs_ln": 0.0038824382886377333,
+"med_dvb": 0.009194018144898545,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d6__trial_0156": {
+"med_abs_ln": 0.006144902977955213,
+"med_dvb": 0.014908121208282924,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d7__trial_0022": {
+"med_abs_ln": 0.004318195725485453,
+"med_dvb": 0.009923186189834352,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d7__trial_0062": {
+"med_abs_ln": 0.004132310860838787,
+"med_dvb": 0.008930641770438681,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d7__trial_0098": {
+"med_abs_ln": 0.009158600327431213,
+"med_dvb": 0.020672161587455697,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d7__trial_0102": {
+"med_abs_ln": 0.0007131964390655393,
+"med_dvb": 0.001477668363815349,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d7__trial_0106": {
+"med_abs_ln": 0.004727654182409776,
+"med_dvb": 0.011294426735124492,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d7__trial_0116": {
+"med_abs_ln": 0.00630947109778671,
+"med_dvb": 0.014965249866932555,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d7__trial_0154": {
+"med_abs_ln": 0.006298409089371491,
+"med_dvb": 0.014661740082512286,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d7__trial_0193": {
+"med_abs_ln": 0.006083748731573876,
+"med_dvb": 0.015981295708406625,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d8__trial_0019": {
+"med_abs_ln": 0.0003904669536741688,
+"med_dvb": 0.000803362392792329,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d8__trial_0040": {
+"med_abs_ln": 0.00041656887024373534,
+"med_dvb": 0.0008192437847243566,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d8__trial_0060": {
+"med_abs_ln": 0.0003873390871789836,
+"med_dvb": 0.0008104423097590721,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d8__trial_0124": {
+"med_abs_ln": 0.0005082242435759835,
+"med_dvb": 0.001012356189333874,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d8__trial_0127": {
+"med_abs_ln": 0.0004283950737634529,
+"med_dvb": 0.0008861037826223862,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d8__trial_0167": {
+"med_abs_ln": 0.00040069568883995996,
+"med_dvb": 0.0008061201760713323,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d8__trial_0179": {
+"med_abs_ln": 0.0003876474226152366,
+"med_dvb": 0.0007922857708531895,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_ftT_uubar_ddbar_qcdborn_nlo_d8__trial_0192": {
+"med_abs_ln": 0.0003971806471346878,
+"med_dvb": 0.0008239969727658805,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d4__trial_0003": {
+"med_abs_ln": 0.0014510339872549475,
+"med_dvb": 0.029270444338865626,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d4__trial_0039": {
+"med_abs_ln": 0.0016124267877646696,
+"med_dvb": 0.03258587939517761,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d4__trial_0059": {
+"med_abs_ln": 0.000726954022870692,
+"med_dvb": 0.014601219660845393,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d4__trial_0064": {
+"med_abs_ln": 0.0009245948913546224,
+"med_dvb": 0.017160345104695725,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d4__trial_0075": {
+"med_abs_ln": 0.0018726076032407682,
+"med_dvb": 0.041037519878478576,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d4__trial_0093": {
+"med_abs_ln": 0.41856567990101956,
+"med_dvb": 7.537982475833294,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d4__trial_0117": {
+"med_abs_ln": 0.5156033953028429,
+"med_dvb": 8.647263320960562,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d4__trial_0147": {
+"med_abs_ln": 0.0010675832066272513,
+"med_dvb": 0.022613840444683356,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d5__trial_0036": {
+"med_abs_ln": 0.00030096643533489065,
+"med_dvb": 0.006014038750721229,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d5__trial_0052": {
+"med_abs_ln": 0.0010084717880157754,
+"med_dvb": 0.0195438026477711,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d5__trial_0055": {
+"med_abs_ln": 0.0003007612326178878,
+"med_dvb": 0.006274635824491493,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d5__trial_0107": {
+"med_abs_ln": 0.0002815043538718125,
+"med_dvb": 0.005621873286609035,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d5__trial_0131": {
+"med_abs_ln": 0.0006574188819419373,
+"med_dvb": 0.012859382967686149,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d5__trial_0134": {
+"med_abs_ln": 0.44864470295101416,
+"med_dvb": 7.828866220759515,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d5__trial_0159": {
+"med_abs_ln": 0.0004445556033775286,
+"med_dvb": 0.008640793452736783,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d5__trial_0167": {
+"med_abs_ln": 0.0005177397118070763,
+"med_dvb": 0.011221068261272525,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d6__trial_0010": {
+"med_abs_ln": 0.0006024113665575184,
+"med_dvb": 0.013303220164527788,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d6__trial_0034": {
+"med_abs_ln": 0.00021471274301284465,
+"med_dvb": 0.004298055797332305,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d6__trial_0046": {
+"med_abs_ln": 0.0013045514589374837,
+"med_dvb": 0.025731989773928807,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d6__trial_0108": {
+"med_abs_ln": 0.000794882935910395,
+"med_dvb": 0.016779252635787383,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d6__trial_0114": {
+"med_abs_ln": 0.000596656151056536,
+"med_dvb": 0.01156036945120169,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d6__trial_0150": {
+"med_abs_ln": 0.00046473045114100845,
+"med_dvb": 0.008826748853921368,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d6__trial_0156": {
+"med_abs_ln": 0.00035313814127595146,
+"med_dvb": 0.007540534489797628,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d6__trial_0174": {
+"med_abs_ln": 0.0015802807507673202,
+"med_dvb": 0.03270036139009218,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d7__trial_0000": {
+"med_abs_ln": 0.000492357879034477,
+"med_dvb": 0.010960636497470333,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d7__trial_0003": {
+"med_abs_ln": 0.00011699287321011952,
+"med_dvb": 0.002319633402713109,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d7__trial_0052": {
+"med_abs_ln": 0.00013796334538656273,
+"med_dvb": 0.0028092864861753728,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d7__trial_0085": {
+"med_abs_ln": 7.796650059237352e-05,
+"med_dvb": 0.0015400403682782828,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d7__trial_0099": {
+"med_abs_ln": 0.00014231479082731053,
+"med_dvb": 0.0028284153392223827,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d7__trial_0141": {
+"med_abs_ln": 0.00012765473317150972,
+"med_dvb": 0.0024378948032675327,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d7__trial_0187": {
+"med_abs_ln": 6.100856127750517e-05,
+"med_dvb": 0.001221253841464662,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d7__trial_0197": {
+"med_abs_ln": 0.00011884555525958112,
+"med_dvb": 0.00244739668381589,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d8__trial_0002": {
+"med_abs_ln": 0.00014792735799555262,
+"med_dvb": 0.002959330724627986,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d8__trial_0003": {
+"med_abs_ln": 8.766442252376517e-05,
+"med_dvb": 0.0017803232645099074,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d8__trial_0020": {
+"med_abs_ln": 6.702756376082872e-05,
+"med_dvb": 0.0013352588920586407,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d8__trial_0048": {
+"med_abs_ln": 8.026004288481467e-05,
+"med_dvb": 0.0016540832908748518,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d8__trial_0061": {
+"med_abs_ln": 0.0001882418835493684,
+"med_dvb": 0.003730761413674344,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d8__trial_0092": {
+"med_abs_ln": 9.086695750486055e-05,
+"med_dvb": 0.0018144602237306936,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d8__trial_0132": {
+"med_abs_ln": 0.00011259738578706106,
+"med_dvb": 0.0022144738155339145,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_gg_ttbar_nlo_d8__trial_0163": {
+"med_abs_ln": 8.511249513189968e-05,
+"med_dvb": 0.0016945925020097619,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d4__trial_0027": {
+"med_abs_ln": 0.01307556838961729,
+"med_dvb": 0.03256872246763206,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d4__trial_0051": {
+"med_abs_ln": 0.006124400875469385,
+"med_dvb": 0.014646003142263943,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d4__trial_0079": {
+"med_abs_ln": 0.002342335305572038,
+"med_dvb": 0.00607005783077708,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d4__trial_0099": {
+"med_abs_ln": 0.004924844657415795,
+"med_dvb": 0.012524299729440304,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d4__trial_0127": {
+"med_abs_ln": 0.015723894316128258,
+"med_dvb": 0.04124389821166352,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d4__trial_0147": {
+"med_abs_ln": 0.004380423114898748,
+"med_dvb": 0.011288279298680433,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d4__trial_0151": {
+"med_abs_ln": 0.002472366732431005,
+"med_dvb": 0.006278990123233574,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d4__trial_0175": {
+"med_abs_ln": 0.005832112881828926,
+"med_dvb": 0.014895785076676505,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d5__trial_0035": {
+"med_abs_ln": 0.01432102107672083,
+"med_dvb": 0.03928803168212813,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d5__trial_0046": {
+"med_abs_ln": 0.004593321550012102,
+"med_dvb": 0.012117864991199143,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d5__trial_0057": {
+"med_abs_ln": 0.002201702878782211,
+"med_dvb": 0.005706559749287565,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d5__trial_0122": {
+"med_abs_ln": 0.008905744418240866,
+"med_dvb": 0.02205430684889205,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d5__trial_0134": {
+"med_abs_ln": 0.001975753326957593,
+"med_dvb": 0.004873059370788434,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d5__trial_0141": {
+"med_abs_ln": 0.0031772730993684076,
+"med_dvb": 0.008351568745575369,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d5__trial_0154": {
+"med_abs_ln": 0.01597639380417682,
+"med_dvb": 0.043659633353933885,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d5__trial_0169": {
+"med_abs_ln": 0.0039290105373443445,
+"med_dvb": 0.01004142407782083,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d6__trial_0044": {
+"med_abs_ln": 0.00033035359448925234,
+"med_dvb": 0.000895148278830756,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d6__trial_0060": {
+"med_abs_ln": 0.00046090658911019576,
+"med_dvb": 0.001165483206793431,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d6__trial_0079": {
+"med_abs_ln": 0.0003652424366030851,
+"med_dvb": 0.0009287923368644828,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d6__trial_0121": {
+"med_abs_ln": 0.00038518124899710403,
+"med_dvb": 0.000995250884575276,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d6__trial_0128": {
+"med_abs_ln": 0.0003182216700553638,
+"med_dvb": 0.0008676481973844901,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d6__trial_0132": {
+"med_abs_ln": 0.00053671849671015,
+"med_dvb": 0.0014568465985385893,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d6__trial_0138": {
+"med_abs_ln": 0.0007247081917588867,
+"med_dvb": 0.001771695509328419,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d6__trial_0152": {
+"med_abs_ln": 0.0004228230295343435,
+"med_dvb": 0.0012060294804166732,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d7__trial_0010": {
+"med_abs_ln": 0.00046113991345757244,
+"med_dvb": 0.0012205906999224686,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d7__trial_0022": {
+"med_abs_ln": 0.0002873088971243002,
+"med_dvb": 0.0007995573854077179,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d7__trial_0026": {
+"med_abs_ln": 0.0007335073516970393,
+"med_dvb": 0.0019708445111241714,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d7__trial_0058": {
+"med_abs_ln": 0.0006451583554172415,
+"med_dvb": 0.0017148962807783815,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d7__trial_0082": {
+"med_abs_ln": 0.0002960218166209247,
+"med_dvb": 0.000784317870428862,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d7__trial_0094": {
+"med_abs_ln": 0.00024059347914668445,
+"med_dvb": 0.0006529638723327803,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d7__trial_0122": {
+"med_abs_ln": 0.0006733414069634456,
+"med_dvb": 0.0017841562878513173,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d7__trial_0176": {
+"med_abs_ln": 0.0013722230560227829,
+"med_dvb": 0.0037375144302937103,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d8__trial_0026": {
+"med_abs_ln": 0.000306888834048526,
+"med_dvb": 0.0008507071150646521,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d8__trial_0042": {
+"med_abs_ln": 0.00021198238454179358,
+"med_dvb": 0.0005794730220907698,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d8__trial_0062": {
+"med_abs_ln": 0.0002512829046518155,
+"med_dvb": 0.0006910350338353226,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d8__trial_0103": {
+"med_abs_ln": 0.000150522101089073,
+"med_dvb": 0.00039431758109320766,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d8__trial_0138": {
+"med_abs_ln": 0.0003053268574971991,
+"med_dvb": 0.0008164405216117021,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d8__trial_0174": {
+"med_abs_ln": 0.0001942687104258167,
+"med_dvb": 0.0005154886885970289,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d8__trial_0189": {
+"med_abs_ln": 0.0004315538327792456,
+"med_dvb": 0.0011837778838068398,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ZZ_nlo_d8__trial_0197": {
+"med_abs_ln": 0.0002886537751689653,
+"med_dvb": 0.0007952849609099892,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d4__trial_0016": {
+"med_abs_ln": 0.11947670287721979,
+"med_dvb": 0.20078405551855363,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d4__trial_0042": {
+"med_abs_ln": 0.10030446562393547,
+"med_dvb": 0.1678046381448659,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d4__trial_0058": {
+"med_abs_ln": 0.12513793309853893,
+"med_dvb": 0.2483302695015126,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d4__trial_0065": {
+"med_abs_ln": 0.11062336365758271,
+"med_dvb": 0.2099242350001031,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d4__trial_0074": {
+"med_abs_ln": 0.08213307024362822,
+"med_dvb": 0.15791970439455472,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d4__trial_0128": {
+"med_abs_ln": 0.07423295795340074,
+"med_dvb": 0.12879174732133503,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d4__trial_0158": {
+"med_abs_ln": 0.13572062205391716,
+"med_dvb": 0.2725693534024529,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d4__trial_0168": {
+"med_abs_ln": 0.09783236026582404,
+"med_dvb": 0.14458118730696484,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d5__trial_0038": {
+"med_abs_ln": 0.00564141795616288,
+"med_dvb": 0.010083917151474886,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d5__trial_0058": {
+"med_abs_ln": 0.020621132831446745,
+"med_dvb": 0.04546152438672134,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d5__trial_0101": {
+"med_abs_ln": 0.08260016135734712,
+"med_dvb": 0.10649781891777346,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d5__trial_0110": {
+"med_abs_ln": 0.012632689999159258,
+"med_dvb": 0.023571213318594787,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d5__trial_0114": {
+"med_abs_ln": 0.018930678360860875,
+"med_dvb": 0.039675435412137,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d5__trial_0117": {
+"med_abs_ln": 0.06567935126697921,
+"med_dvb": 0.1473499990658344,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d5__trial_0128": {
+"med_abs_ln": 0.011722925872256824,
+"med_dvb": 0.02295723634841449,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d5__trial_0198": {
+"med_abs_ln": 0.011760228261769548,
+"med_dvb": 0.022640795624682304,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d6__trial_0009": {
+"med_abs_ln": 0.01306472903658153,
+"med_dvb": 0.027675720924658868,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d6__trial_0010": {
+"med_abs_ln": 0.004157688742003413,
+"med_dvb": 0.007830311934001716,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d6__trial_0013": {
+"med_abs_ln": 0.008125356160245869,
+"med_dvb": 0.016344430085489962,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d6__trial_0054": {
+"med_abs_ln": 0.012208803748013088,
+"med_dvb": 0.027059723004558306,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d6__trial_0086": {
+"med_abs_ln": 0.01897634631444759,
+"med_dvb": 0.03728080311686932,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d6__trial_0101": {
+"med_abs_ln": 0.006997547404617434,
+"med_dvb": 0.014241534116411074,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d6__trial_0114": {
+"med_abs_ln": 0.007482334403237334,
+"med_dvb": 0.01607378306852575,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d6__trial_0169": {
+"med_abs_ln": 0.0066266384666358626,
+"med_dvb": 0.016211323417446275,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d6__trial_0177": {
+"med_abs_ln": 0.020409363983744933,
+"med_dvb": 0.044018403437535436,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d6__trial_0185": {
+"med_abs_ln": 0.012863661670769265,
+"med_dvb": 0.030507735459513942,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d6__trial_0189": {
+"med_abs_ln": 0.008293010295096315,
+"med_dvb": 0.017439452208895756,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d6__trial_0201": {
+"med_abs_ln": 0.0062463270046452714,
+"med_dvb": 0.015281141792911571,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d6__trial_0210": {
+"med_abs_ln": 0.007788229350083744,
+"med_dvb": 0.0164525789904384,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d6__trial_0225": {
+"med_abs_ln": 0.006725547920813476,
+"med_dvb": 0.014760317954876546,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d6__trial_0236": {
+"med_abs_ln": 0.007368370879858268,
+"med_dvb": 0.01588359356808812,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d6__trial_0241": {
+"med_abs_ln": 0.004822230231549609,
+"med_dvb": 0.01029950115571383,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d7__trial_0009": {
+"med_abs_ln": 0.0005101357208354116,
+"med_dvb": 0.0011608567154595,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d7__trial_0044": {
+"med_abs_ln": 0.004173980534800712,
+"med_dvb": 0.010132853162858993,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d7__trial_0045": {
+"med_abs_ln": 0.0014107702460854524,
+"med_dvb": 0.00327199492399949,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d7__trial_0049": {
+"med_abs_ln": 0.00043807222848805114,
+"med_dvb": 0.0009523759387659381,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d7__trial_0061": {
+"med_abs_ln": 0.0005474991431429765,
+"med_dvb": 0.0011939673898462805,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d7__trial_0101": {
+"med_abs_ln": 0.0006310592662079402,
+"med_dvb": 0.0013862925142937514,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d7__trial_0116": {
+"med_abs_ln": 0.0004812248098659301,
+"med_dvb": 0.0010170879365206317,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d7__trial_0117": {
+"med_abs_ln": 0.0005522761811347267,
+"med_dvb": 0.001152434472366621,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d7__trial_0137": {
+"med_abs_ln": 0.002302103038637777,
+"med_dvb": 0.005296701825843131,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d7__trial_0149": {
+"med_abs_ln": 0.0034190796805738757,
+"med_dvb": 0.007474312421772421,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d7__trial_0151": {
+"med_abs_ln": 0.00158055873355184,
+"med_dvb": 0.003647097427875749,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d7__trial_0153": {
+"med_abs_ln": 0.0004996317789006392,
+"med_dvb": 0.0010575453284318308,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d7__trial_0173": {
+"med_abs_ln": 0.0013927975404724171,
+"med_dvb": 0.0027654935205632843,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d7__trial_0177": {
+"med_abs_ln": 0.007723929328080685,
+"med_dvb": 0.015067874791196218,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d7__trial_0193": {
+"med_abs_ln": 0.0010150342567455933,
+"med_dvb": 0.0019616883063956056,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d7__trial_0201": {
+"med_abs_ln": 0.0006985910989645778,
+"med_dvb": 0.001512182303893364,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d8__trial_0003": {
+"med_abs_ln": 0.0005434798729463941,
+"med_dvb": 0.001187912710267651,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d8__trial_0021": {
+"med_abs_ln": 0.000381611727194986,
+"med_dvb": 0.0008286032602427842,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d8__trial_0055": {
+"med_abs_ln": 0.00035622108211281177,
+"med_dvb": 0.0007849021900107115,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d8__trial_0074": {
+"med_abs_ln": 0.00042767537964542526,
+"med_dvb": 0.0008810978952508237,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d8__trial_0139": {
+"med_abs_ln": 0.0004034882016383367,
+"med_dvb": 0.0008704132939575985,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d8__trial_0167": {
+"med_abs_ln": 0.0003650556051377034,
+"med_dvb": 0.0007681551863985916,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d8__trial_0175": {
+"med_abs_ln": 0.0003703369670755212,
+"med_dvb": 0.0007908349914450817,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scr_uubar_ddbar_qcdborn_nlo_d8__trial_0177": {
+"med_abs_ln": 0.0007213131722032771,
+"med_dvb": 0.001496387024122079,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d4__trial_0000": {
+"med_abs_ln": 0.006088409188708115,
+"med_dvb": 0.11858292856667225,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d4__trial_0005": {
+"med_abs_ln": 0.007979773994588938,
+"med_dvb": 0.1656540554299244,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d4__trial_0009": {
+"med_abs_ln": 0.0028848021253287046,
+"med_dvb": 0.05680957577954372,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d4__trial_0030": {
+"med_abs_ln": 0.0041000476830576095,
+"med_dvb": 0.08802684503488373,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d4__trial_0046": {
+"med_abs_ln": 0.003037826504089074,
+"med_dvb": 0.06484458981758906,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d4__trial_0049": {
+"med_abs_ln": 0.012970327145167293,
+"med_dvb": 0.2747167684490075,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d4__trial_0073": {
+"med_abs_ln": 0.0029340871063499377,
+"med_dvb": 0.05744557458970681,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d4__trial_0086": {
+"med_abs_ln": 0.005900757757182998,
+"med_dvb": 0.11316934593007123,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d4__trial_0102": {
+"med_abs_ln": 0.010963178395910482,
+"med_dvb": 0.23108277332668972,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d4__trial_0130": {
+"med_abs_ln": 0.01841254239093265,
+"med_dvb": 0.39428357824396004,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d4__trial_0131": {
+"med_abs_ln": 0.016509417425447884,
+"med_dvb": 0.34385374797724566,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d4__trial_0146": {
+"med_abs_ln": 0.006063177905468611,
+"med_dvb": 0.11890625031324677,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d4__trial_0168": {
+"med_abs_ln": 0.004414376840488255,
+"med_dvb": 0.0960445009722457,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d4__trial_0192": {
+"med_abs_ln": 0.008026986600333174,
+"med_dvb": 0.172887042646551,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d4__trial_0196": {
+"med_abs_ln": 0.025586421448898878,
+"med_dvb": 0.44521257653028035,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d4__trial_0230": {
+"med_abs_ln": 0.008043659119624787,
+"med_dvb": 0.16547613639315234,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d5__trial_0032": {
+"med_abs_ln": 0.0005576353011800771,
+"med_dvb": 0.01081777328076974,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d5__trial_0046": {
+"med_abs_ln": 0.29116993036373695,
+"med_dvb": 5.335617024763445,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d5__trial_0049": {
+"med_abs_ln": 0.2842783166651357,
+"med_dvb": 5.249866279064356,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d5__trial_0091": {
+"med_abs_ln": 0.0008990436290610029,
+"med_dvb": 0.017250567396760164,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d5__trial_0165": {
+"med_abs_ln": 0.00040374615147593864,
+"med_dvb": 0.00791571285460015,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d5__trial_0167": {
+"med_abs_ln": 0.0002780609295306947,
+"med_dvb": 0.005203097120974914,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d5__trial_0176": {
+"med_abs_ln": 0.00027738837868722225,
+"med_dvb": 0.005520059970440206,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d5__trial_0181": {
+"med_abs_ln": 0.0004273692204980053,
+"med_dvb": 0.008767987904256374,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d6__trial_0032": {
+"med_abs_ln": 8.062264796915979e-05,
+"med_dvb": 0.001617500110077784,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d6__trial_0046": {
+"med_abs_ln": 0.0005798248229618027,
+"med_dvb": 0.011319455222613241,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d6__trial_0060": {
+"med_abs_ln": 8.411140693548403e-05,
+"med_dvb": 0.0017629701733884642,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d6__trial_0068": {
+"med_abs_ln": 0.00014040695440816202,
+"med_dvb": 0.002792686819862713,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d6__trial_0136": {
+"med_abs_ln": 0.00010589109757224424,
+"med_dvb": 0.002138476632156127,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d6__trial_0148": {
+"med_abs_ln": 0.00010892537387190233,
+"med_dvb": 0.002166097917042518,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d6__trial_0160": {
+"med_abs_ln": 7.969066422979591e-05,
+"med_dvb": 0.001576553208722447,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d6__trial_0190": {
+"med_abs_ln": 0.0004086780711222934,
+"med_dvb": 0.007452278369757809,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d7__trial_0006": {
+"med_abs_ln": 9.326545032200208e-05,
+"med_dvb": 0.0018554798994986005,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d7__trial_0008": {
+"med_abs_ln": 0.000116217232935707,
+"med_dvb": 0.002408999444705015,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d7__trial_0062": {
+"med_abs_ln": 0.0003006504390188075,
+"med_dvb": 0.005908980756569796,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d7__trial_0094": {
+"med_abs_ln": 0.0001228037688634629,
+"med_dvb": 0.002432246236395223,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d7__trial_0111": {
+"med_abs_ln": 8.335645958835937e-05,
+"med_dvb": 0.0015987816497233017,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d7__trial_0118": {
+"med_abs_ln": 9.227812169912888e-05,
+"med_dvb": 0.0018050627258824467,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d7__trial_0134": {
+"med_abs_ln": 9.873732911307748e-05,
+"med_dvb": 0.0019494676493991337,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d7__trial_0174": {
+"med_abs_ln": 0.00010830652765857635,
+"med_dvb": 0.002233301405095989,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d8__trial_0001": {
+"med_abs_ln": 6.549068049971506e-05,
+"med_dvb": 0.001291086430068388,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d8__trial_0008": {
+"med_abs_ln": 9.018302390258653e-05,
+"med_dvb": 0.0017909040646238296,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d8__trial_0022": {
+"med_abs_ln": 6.562447716877232e-05,
+"med_dvb": 0.0013179410818392964,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d8__trial_0071": {
+"med_abs_ln": 7.16424687110264e-05,
+"med_dvb": 0.001404189379165441,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d8__trial_0131": {
+"med_abs_ln": 6.344722747208436e-05,
+"med_dvb": 0.0012720764854523663,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d8__trial_0137": {
+"med_abs_ln": 0.00019925145927630967,
+"med_dvb": 0.0037854278790048768,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d8__trial_0140": {
+"med_abs_ln": 6.076318602015195e-05,
+"med_dvb": 0.0012061424207430722,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_gg_ttbar_nlo_d8__trial_0148": {
+"med_abs_ln": 0.00012398659897668767,
+"med_dvb": 0.002495156487496491,
+"n": 5000,
+"pool": "gg_ttbar_nlo_345-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d4__trial_0011": {
+"med_abs_ln": 0.0019995261954232255,
+"med_dvb": 0.004738673914255935,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d4__trial_0055": {
+"med_abs_ln": 0.0037163775436376053,
+"med_dvb": 0.00947005499049108,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d4__trial_0058": {
+"med_abs_ln": 0.002870185831893564,
+"med_dvb": 0.007322210104609475,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d4__trial_0127": {
+"med_abs_ln": 0.005944422528540849,
+"med_dvb": 0.014081830885865926,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d4__trial_0134": {
+"med_abs_ln": 0.00395344023949448,
+"med_dvb": 0.010033337541477873,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d4__trial_0167": {
+"med_abs_ln": 0.0014517136984791052,
+"med_dvb": 0.0038966183266929385,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d4__trial_0179": {
+"med_abs_ln": 0.0029676661422638655,
+"med_dvb": 0.008040212022637097,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d4__trial_0185": {
+"med_abs_ln": 0.0017428889486377237,
+"med_dvb": 0.004212405907251851,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d5__trial_0041": {
+"med_abs_ln": 0.0021558591115087983,
+"med_dvb": 0.0051675876077892525,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d5__trial_0060": {
+"med_abs_ln": 0.0005771962528286819,
+"med_dvb": 0.0014982785939721163,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d5__trial_0066": {
+"med_abs_ln": 0.001541859705450578,
+"med_dvb": 0.004171579723371947,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d5__trial_0078": {
+"med_abs_ln": 0.002104171319887467,
+"med_dvb": 0.005265962624958166,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d5__trial_0089": {
+"med_abs_ln": 0.0013617299443096057,
+"med_dvb": 0.0032375481926590548,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d5__trial_0106": {
+"med_abs_ln": 0.0011558384189315567,
+"med_dvb": 0.002978351408506886,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d5__trial_0129": {
+"med_abs_ln": 0.0028824136368273924,
+"med_dvb": 0.00724181580671253,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d5__trial_0165": {
+"med_abs_ln": 0.002418547726842345,
+"med_dvb": 0.006198565900902949,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d6__trial_0018": {
+"med_abs_ln": 0.00022986461742092302,
+"med_dvb": 0.0006263990208713626,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d6__trial_0029": {
+"med_abs_ln": 0.0007880965985755241,
+"med_dvb": 0.0020943163074480992,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d6__trial_0036": {
+"med_abs_ln": 0.004772453539263133,
+"med_dvb": 0.011098236324565318,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d6__trial_0037": {
+"med_abs_ln": 0.0002275205258556768,
+"med_dvb": 0.0006206141309605473,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d6__trial_0038": {
+"med_abs_ln": 0.0004241673954408743,
+"med_dvb": 0.0011177153657914436,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d6__trial_0042": {
+"med_abs_ln": 0.0007165654871862429,
+"med_dvb": 0.0019610192647994446,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d6__trial_0085": {
+"med_abs_ln": 0.00018985477453520435,
+"med_dvb": 0.0004982388308600017,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d6__trial_0130": {
+"med_abs_ln": 0.00044210706083137267,
+"med_dvb": 0.0010547939242938637,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d6__trial_0142": {
+"med_abs_ln": 0.00036295717768414443,
+"med_dvb": 0.0009809136184405853,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d6__trial_0165": {
+"med_abs_ln": 0.0002516772068226971,
+"med_dvb": 0.0006416676677812043,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d6__trial_0170": {
+"med_abs_ln": 0.0004952021946127661,
+"med_dvb": 0.0012731800874500013,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d6__trial_0196": {
+"med_abs_ln": 0.0020248372264569684,
+"med_dvb": 0.005408552238169941,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d6__trial_0202": {
+"med_abs_ln": 0.0001395998774130246,
+"med_dvb": 0.0003321575123115263,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d6__trial_0215": {
+"med_abs_ln": 0.00020577038240463886,
+"med_dvb": 0.0005299604654874369,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d6__trial_0245": {
+"med_abs_ln": 0.0004215509097912207,
+"med_dvb": 0.0010595984820540435,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d6__trial_0246": {
+"med_abs_ln": 0.00027885114872083707,
+"med_dvb": 0.0007034885735603546,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d7__trial_0031": {
+"med_abs_ln": 0.00016741822895202188,
+"med_dvb": 0.000433282330894892,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d7__trial_0034": {
+"med_abs_ln": 7.33538632928812e-05,
+"med_dvb": 0.0001953281970094336,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d7__trial_0044": {
+"med_abs_ln": 0.0007286462755246895,
+"med_dvb": 0.002186042824749823,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d7__trial_0074": {
+"med_abs_ln": 0.00016880868294516215,
+"med_dvb": 0.0004508858643558213,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d7__trial_0088": {
+"med_abs_ln": 0.00012291398617583408,
+"med_dvb": 0.0003191783981282536,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d7__trial_0151": {
+"med_abs_ln": 0.00011823356713118364,
+"med_dvb": 0.0003219886092924293,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d7__trial_0154": {
+"med_abs_ln": 0.0004171774286484,
+"med_dvb": 0.001129631379032769,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d7__trial_0170": {
+"med_abs_ln": 0.0001253888537955882,
+"med_dvb": 0.0003332159133042962,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d8__trial_0015": {
+"med_abs_ln": 6.803904022717359e-05,
+"med_dvb": 0.00018455176911161085,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d8__trial_0068": {
+"med_abs_ln": 0.00010322785009794357,
+"med_dvb": 0.0002850340183059167,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d8__trial_0096": {
+"med_abs_ln": 8.352747459529765e-05,
+"med_dvb": 0.00022714108854693206,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d8__trial_0111": {
+"med_abs_ln": 9.704760476391011e-05,
+"med_dvb": 0.00026595994252594983,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d8__trial_0114": {
+"med_abs_ln": 8.923561393198375e-05,
+"med_dvb": 0.00024987528340573826,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d8__trial_0141": {
+"med_abs_ln": 9.584190670811304e-05,
+"med_dvb": 0.00025662176085529214,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d8__trial_0159": {
+"med_abs_ln": 8.66228754437774e-05,
+"med_dvb": 0.00023000411765656536,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ZZ_nlo_d8__trial_0176": {
+"med_abs_ln": 9.337131337031347e-05,
+"med_dvb": 0.000267629347551809,
+"n": 5000,
+"pool": "uubar_ZZ_nlo_192-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d4__trial_0013": {
+"med_abs_ln": 0.19472337266283907,
+"med_dvb": 0.28022069712479847,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d4__trial_0015": {
+"med_abs_ln": 0.17444316401271448,
+"med_dvb": 0.34206111072262035,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d4__trial_0039": {
+"med_abs_ln": 0.11558921958385256,
+"med_dvb": 0.21535766588574684,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d4__trial_0087": {
+"med_abs_ln": 0.14126842904157644,
+"med_dvb": 0.2654586853650139,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d4__trial_0137": {
+"med_abs_ln": 0.32962936320345926,
+"med_dvb": 0.4048444242572856,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d4__trial_0141": {
+"med_abs_ln": 0.09764432888252399,
+"med_dvb": 0.18027858560964743,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d4__trial_0153": {
+"med_abs_ln": 0.12091048182778354,
+"med_dvb": 0.19892061847287568,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d4__trial_0182": {
+"med_abs_ln": 0.2607167231737353,
+"med_dvb": 0.3083290247613665,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d5__trial_0020": {
+"med_abs_ln": 0.03690388415939379,
+"med_dvb": 0.048963799920043655,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d5__trial_0036": {
+"med_abs_ln": 0.02027187071696044,
+"med_dvb": 0.04168529853243739,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d5__trial_0051": {
+"med_abs_ln": 0.017299679972798052,
+"med_dvb": 0.03259398967808272,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d5__trial_0099": {
+"med_abs_ln": 0.03224237001902672,
+"med_dvb": 0.06936805973813567,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d5__trial_0131": {
+"med_abs_ln": 0.06973144788037058,
+"med_dvb": 0.13124322862130017,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d5__trial_0163": {
+"med_abs_ln": 0.02008449556303577,
+"med_dvb": 0.046262506729200556,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d5__trial_0179": {
+"med_abs_ln": 0.017077664374079565,
+"med_dvb": 0.025305813663440258,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d5__trial_0191": {
+"med_abs_ln": 0.016855740500810956,
+"med_dvb": 0.03178016075437479,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d6__trial_0045": {
+"med_abs_ln": 0.005857626605009899,
+"med_dvb": 0.01290174317063576,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d6__trial_0082": {
+"med_abs_ln": 0.0014815645542559837,
+"med_dvb": 0.002924577377110827,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d6__trial_0106": {
+"med_abs_ln": 0.004814759849681542,
+"med_dvb": 0.008912944760799797,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d6__trial_0113": {
+"med_abs_ln": 0.0014814671114033373,
+"med_dvb": 0.0026909288448764435,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d6__trial_0145": {
+"med_abs_ln": 0.0019243614937807282,
+"med_dvb": 0.0036296383530468063,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d6__trial_0165": {
+"med_abs_ln": 0.0029269933157672744,
+"med_dvb": 0.005160345485721767,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d6__trial_0194": {
+"med_abs_ln": 0.0014386246102168266,
+"med_dvb": 0.0025176188322524554,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d6__trial_0197": {
+"med_abs_ln": 0.002609322185442197,
+"med_dvb": 0.004920887215861822,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d7__trial_0018": {
+"med_abs_ln": 0.0004564116618758422,
+"med_dvb": 0.0009154375064251582,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d7__trial_0086": {
+"med_abs_ln": 0.0005840868372239401,
+"med_dvb": 0.001135894998559419,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d7__trial_0090": {
+"med_abs_ln": 0.00047623779233209074,
+"med_dvb": 0.0009333790455463729,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d7__trial_0114": {
+"med_abs_ln": 0.0004361229980248116,
+"med_dvb": 0.0009237732194328212,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d7__trial_0130": {
+"med_abs_ln": 0.0006208592804254551,
+"med_dvb": 0.0012382096874141778,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d7__trial_0158": {
+"med_abs_ln": 0.003784159247273546,
+"med_dvb": 0.007470333291901249,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d7__trial_0177": {
+"med_abs_ln": 0.0016937640380228084,
+"med_dvb": 0.0029128875257951993,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d7__trial_0180": {
+"med_abs_ln": 0.0008872213617579682,
+"med_dvb": 0.0019136360656680684,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d8__trial_0005": {
+"med_abs_ln": 0.0005399374611814863,
+"med_dvb": 0.0010581675281209997,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d8__trial_0019": {
+"med_abs_ln": 0.0005250577969806709,
+"med_dvb": 0.0010314006985459776,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d8__trial_0022": {
+"med_abs_ln": 0.000670267274128981,
+"med_dvb": 0.0012889605758646468,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d8__trial_0076": {
+"med_abs_ln": 0.0003861820425748446,
+"med_dvb": 0.0008138698061736648,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d8__trial_0138": {
+"med_abs_ln": 0.0003712355333355693,
+"med_dvb": 0.000713504927643139,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d8__trial_0139": {
+"med_abs_ln": 0.0004495427724544238,
+"med_dvb": 0.0009227241898686154,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d8__trial_0147": {
+"med_abs_ln": 0.00039962905393905914,
+"med_dvb": 0.0008171238779676314,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+},
+"ltumk_slim_scrvb_uubar_ddbar_qcdborn_nlo_d8__trial_0162": {
+"med_abs_ln": 0.00035305775250168655,
+"med_dvb": 0.0006943725160320404,
+"n": 5000,
+"pool": "uubar_ddbar_qcdborn_nlo_25-1000GeV_val_amplitudes.npy"
+}
+}
