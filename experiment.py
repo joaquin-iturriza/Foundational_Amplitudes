@@ -44,6 +44,9 @@ import psutil, os
 # the caller takes list(range(len(...))) — i.e. only the LENGTH (= n_particles) is used, and each
 # particle stays distinct. That avoids asserting a symmetry that does not hold (u and ubar are
 # NOT identical particles, so they must not share a token).
+# train events a recipe run may hold in host memory (~0.9 KB each: 36 GB); above it data.memmap is required
+MAX_IN_MEMORY_TRAIN_EVENTS = 40_000_000
+
 TYPE_TOKEN_DICT = {
     # e+ e- -> u ubar g   : 5 particles
     "ee_uug_91-1000GeV_amplitudes":  [0, 1, 2, 3, 4],
@@ -1957,6 +1960,15 @@ class AmplitudeExperiment(BaseExperiment):
         if stats_on_pool:
             train_cap = None
         cap_for   = {"train": train_cap, "val": eval_cap, "test": eval_cap}
+
+        # a catalog-sized train set in memory needs ~0.9 KB of host RAM per event (catalog_v4's 110M: 99 GB peak, the
+        # catalog_case smoke3, 2026-12-02), which no CC V100 or lxplus GPU slot holds: such runs stream from the memmap
+        _cap = self.cfg.data.get("train_subsample", None)
+        _cap = None if _cap in (None, "null", "none") else int(_cap)
+        n_train_ev = sum(s["n_train"] if _cap is None else min(s["n_train"], _cap) for s in specs)
+        assert bool(self.cfg.data.get("memmap", False)) or n_train_ev <= MAX_IN_MEMORY_TRAIN_EVENTS, (
+            f"{n_train_ev / 1e6:.1f}M train events in memory (limit {MAX_IN_MEMORY_TRAIN_EVENTS / 1e6:.0f}M): set "
+            f"data.memmap=true (data_mmap.py; its cache is built by scripts/job_mmap_prebuild.sh)")
 
         if bool(self.cfg.data.get("memmap", False)):
             assert not bool(self.cfg.data.get("target_over_born", False)), \

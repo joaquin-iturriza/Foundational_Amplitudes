@@ -5,7 +5,7 @@ cluster:
   request_gpus: 1
   cpus_per_task: 5
   time: 03:00:00
-  mem: 128G
+  mem: 40G
 paths: null
 sweep_name: catcase_v4_pid
 n_trials: 4
@@ -56,6 +56,7 @@ fixed_params:
   training.muon_weight_decay: 0.01
   training.cosanneal_eta_min: 1.0e-08
   data.require_audit: 'true'
+  data.memmap: 'true'
   data.processes_file: ${PROJECT_DIR}/recipes/catalog_v4_train.yaml
   data.use_PIDs: 'true'
 search_space:

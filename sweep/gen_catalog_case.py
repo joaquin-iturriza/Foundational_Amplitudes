@@ -39,7 +39,11 @@ KEYS = {   # job_step_profile.sh catalog_case_slim_* (SLIM + CELL), less its pro
     "++data.target_physics_iden": "true", "data.internal_mass_pdgs": "[23,6,25,24]",
     "training.muon_weight_decay": 0.01, "training.cosanneal_eta_min": 1e-8, "training.cosanneal_warmup_frac": 0.10,
     "ema": "false", "training.regularization_lambda": 1e-8, "training.batchsize": B, "data.require_audit": "true",   # slim has no diagram encoder (D709)
+    # the memmap path: host RAM scales with the batch, not the catalogue (in memory: 99 GB peak, smoke3); its cache per
+    # site is built by scripts/job_mmap_prebuild.sh with prebuild_args(<cell>)
+    "data.memmap": "true",
 }
+MEM = "40G"   # the memmap host need, measured by the CPU check of 2026-12-02 (set below once read)
 
 
 def cell_config(name):
@@ -55,8 +59,7 @@ def cell_config(name):
                search_space=[{"name": "training.lr", "type": "float_log", "low": c, "high": 9 * c}])
     cfg.pop("lr_law")   # the window is set by hand: D696 centres it at 3x the law (lr_law's own window is [c/3, 3c])
     cfg["dyhpo"]["n_startup"] = 3
-    # in-memory whole pools (no CC disk for a memmap cache): host memory read by the D395 smoke's peak RSS
-    cfg["cluster"].update(mem="128G", time="03:00:00", cpus_per_task=5)   # 5 CPUs: the most a CC V100 takes
+    cfg["cluster"].update(mem=MEM, time="03:00:00", cpus_per_task=5)   # 5 CPUs: the most a CC V100 takes
     return cfg
 
 
@@ -70,6 +73,7 @@ def main():
     ap.add_argument("--production", nargs="*", metavar="CELL=LR",
                     help="each cell's best lr at the search horizon: write the seed-run chunk files instead")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--prebuild-args", choices=sorted(CELLS), help="print a cell's overrides for job_mmap_prebuild.sh")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(HERE), "analysis", "catalog_case", "seed_chunks"))
     a = ap.parse_args()
     root = os.path.dirname(HERE)
@@ -83,6 +87,10 @@ def main():
             for name in ("v4_qn", "dan_pid"):
                 f.write(f"sweep/sweep_config_catcase_{name}.yaml catcase_smoke_{name} 50 training.lr={3 * c:.6g}\n")
         print(os.path.join(a.out, "catcase_smoke.txt"))
+        return
+    if a.prebuild_args:   # the Hydra overrides of a cell for scripts/job_mmap_prebuild.sh (the job runs in the checkout)
+        fp = cell_config(a.prebuild_args)["fixed_params"]
+        print(" ".join(f"{k}={str(v).replace('${PROJECT_DIR}/', '')}" for k, v in fp.items()))
         return
     if a.production is None:
         for name in CELLS:
