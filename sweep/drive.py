@@ -369,6 +369,8 @@ class Sweep:
         args += ["--est-gpu-hours", "%.2f" % self.hours]
         if s == "jeanzay":
             args.append("--allow-jeanzay")
+        if a.yes:          # a decision in force covers the cost above the site's per-job confirm line (site submit --yes)
+            args.append("--yes")
         args += ["--disk-gb", str(a.disk_gb)]
         args += ["--", "--sweep-config", self.config_rel, "--detached", "--trial-idx", str(idx),
                  "--hp-idx", str(hp_idx), "--t-steps", str(t_steps)]
@@ -692,6 +694,8 @@ def main():
                     help="stop submitting when the last N finished trials all failed with the same error (0: never)")
     ap.add_argument("--no-fetch", dest="fetch", action="store_false", help="do not mirror each trial's tier-0 outputs locally")
     ap.add_argument("--once", action="store_true", help="one pass (collect, then submit what fits) and exit")
+    ap.add_argument("--yes", action="store_true",
+                    help="pass --yes to site submit: a decision in force (named in the plan's design) covers a per-job estimate above a limited-hours site's confirm line")
     ap.add_argument("--retry-lost", action="store_true",
                     help="resubmit every lost trial (no RESULT_JSON: the job died without reporting, which includes a "
                          "TIMEOUT or OUT_OF_MEM as well as a crash of the site) at its hp, its penalty taken back out of "
