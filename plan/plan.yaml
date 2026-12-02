@@ -71387,9 +71387,16 @@ entries:
     answers_after: '2026-12-02T01:15:22+00:00'
     covers:
     - catalog_case
+  - said_at: '2026-12-02T12:56:36.783000+00:00'
+    text: Did you change anything that needs a GPU to be checked, if not, then you don't need it, it's pretty obvious.
+    decision: D735
+    answers_after: '2026-12-02T01:15:22+00:00'
+    covers:
+    - catalog_case
   decisions:
   - D629
   - D729
+  - D735
   next:
     6: 'Step 6, the comparison, on L-GATr slim (D721), encoder off (D709), batch 8192, equal steps T = 134156 (D710; 10 epochs
       of catalog_v4''s 109.9M, 11.1 of Daniel''s b-free 99.0M, D694), Daniel''s catalogue without its b processes (D646: recipes/catalog_daniel_train_nob.yaml,
