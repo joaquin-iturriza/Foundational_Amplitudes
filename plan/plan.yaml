@@ -75665,16 +75665,6 @@ entries:
   decisions:
   - D632
   next:
-    1: 'CPU first: list pairs with a known different threshold or shape behaviour where one side is trained and the other
-      held out in catalog_v4 (q q~ / g g -> t t~ H, t t~, Z H vs W H, H H families), and check which of them the held-out
-      split already contains; with the existing best catalog_v4 pretraining (dan_zeroshot_v4''s trial 1262 or the canonical
-      model) draw true against predicted distributions in sqrt(s-hat) near threshold and the angles, the zero-shot prediction
-      against the closest trained process''s truth (copy test: is the error smaller against the neighbour than against its
-      own truth?), and the per-process embedding similarity (CKA / cosine of mean token activations per layer) with its nearest
-      trained process; then design the conditioning arms (QN, diagrams) and extra-leg extrapolations with fine-tuning, shared
-      with qn_embedding and preproc_settle where possible. Prior: zero-shot on gg -> t t~ H R^2 0.50 (catalog_v3 hp58 held-out
-      split, sec:catv2-census) against at most 0.53 in Suprio''s draft section; no representation-similarity analysis found
-      (searched results.tex: CKA, activation, embedding space, closest process, attribution, explainab).'
     2: 'Storyline 4b: the extrapolations of qn_embedding''s 4a setups (each conditioning) to t t~ H and multi-H, with kinematic
       distributions, zero-shot and fine-tuned; the ''two camps'' read on each: bulk accuracy and data saving (cross-section
       users) and the limits and low-data regime (pheno/KIT).'
