@@ -73562,6 +73562,7 @@ entries:
       - 'files missing or differing: recopy those with --overwrite, digest again'
   step_waits:
     '6': FA-ccin2p3-c08dc274
+    '7': ccj_0b1eb93d3b04 ccj_3d7a33637f61
   handoff:
     state: '2026-12-02 ~12:00. Step 6 design PASSED, GPU go D729 (''make sure the data is correct''). Data gate on CC: 0 pools
       without a passing audit (FA-ccin2p3-aa37a128, after the HD5 re-audit FA-ccin2p3-01cb9094 16/16; 2 HD5 test pools rebuilt
