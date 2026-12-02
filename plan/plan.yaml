@@ -71396,6 +71396,10 @@ entries:
       lr search 4 trials per cell at T/4 (sweep/gen_catalog_case.py @8eeace2b9); D395 smoke catcase_smoke.txt; zero-shot reads;
       ~97 GPU-h for the pretraining phase, fine-tunes ~38 after (grid Joaquin''s call). Order: design review, Joaquin''s GPU
       go (main session), smoke, lr search, production, reads.'
+    7: 'Same-events read for Joaquin''s held-out-from-both figure: catalog_v4 trial_1262 (sigma stage) zero shot on the first
+      1e4 TEST events of Daniel''s 65 b-free held-out pools held out from catalog_v4 (recipes/catalog_case_dan_both: 44 interpolation,
+      21 extrapolation), CC CPU job ccj_b0175ba7fb1f (slurm 65534362, job_zero_shot_parent.sh @88c24788a), predictions SCRATCH/zz_catcase_dan_both_v4test;
+      then collect and redraw with both networks on the same events, interpolation and extrapolation rows'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -73660,6 +73664,11 @@ entries:
       - 'catalog_v4 clearly better on the extrapolation axes and not worse on Daniel''s split: report the switch as worth
         it, then the fine-tunes'
       - 'level or worse on some axes: report axis by axis with the figures, then the fine-tunes'
+    7:
+      feeds: 'D629: is the switch to catalog_v4 worth it, read on Daniel''s own held-out split'
+      if:
+      - 'read complete: redraw and hand back'
+      - 'job fails or OOM on CPU: read log, resubmit as GPU job'
   step_waits:
     '6': FA-jeanzay-a9e4d990 FA-jeanzay-4212c896
   handoff:
