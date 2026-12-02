@@ -195,6 +195,16 @@ if [ -n "${FA_SMOKE_STEPS:-}" ]; then
     EXTRA=("${EXTRA[@]/#training.iterations=*/training.iterations=$FA_SMOKE_STEPS}")
     EXTRA=("${EXTRA[@]/#++training.heterosc_sigma_stage_steps=*/++training.heterosc_sigma_stage_steps=10}")
 fi
+# FA_CPU_CHECK=N (D734, a recipe change needs no GPU): FA_SMOKE_STEPS's path on CPU with N train and N val events per
+# process (every pool of the recipe still opened), held-out scoring of FA_ONLY (default one held-out process, as the
+# smoke's); submitted through scripts/job_catalog_norm_cpu.sh
+if [ -n "${FA_CPU_CHECK:-}" ]; then
+    [ -n "${FA_SMOKE_STEPS:-}" ] || { echo "FA_CPU_CHECK needs FA_SMOKE_STEPS"; exit 1; }
+    EXTRA=("${EXTRA[@]/#++data.train_subsample=*/++data.train_subsample=$FA_CPU_CHECK}")
+    EXTRA=("${EXTRA[@]/#++data.eval_subsample=*/++data.eval_subsample=$FA_CPU_CHECK}")
+    EXTRA=("${EXTRA[@]/#evaluation.train_subsample=*/evaluation.train_subsample=$FA_CPU_CHECK}")
+    FA_ONLY="${FA_ONLY:-dc_scx_wmhh}"
+fi
 # FA_SEED: a rerun at another seed (a run that diverged, 2026-10-23 Dpair), into <OUT>_seed<N> and <PRED>_seed<N>
 if [ -n "${FA_SEED:-}" ]; then
     OUT="${OUT}_seed$FA_SEED"; PRED="${PRED}_seed$FA_SEED"; EXTRA+=(seed=$FA_SEED)
