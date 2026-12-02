@@ -17,3 +17,6 @@ R=${AUDIT_RECIPES:-"recipes/catalog_v4_train.yaml recipes/catalog_daniel_train_n
 export AUDIT_BUILD_DIR="${TMPDIR:-$SCRATCH}/audit_mg_${SLURM_JOB_ID:-$$}"
 trap 'rm -rf "$AUDIT_BUILD_DIR"' EXIT
 python tools/audit_pools.py $R --shard "${AUDIT_SHARD:-0/1}" ${AUDIT_ARGS:-}
+rc=$?
+[ $rc -eq 3 ] && { echo "AUDIT_JOB_DONE: pools failed (listed above; a result, not a job failure)"; exit 0; }
+exit $rc

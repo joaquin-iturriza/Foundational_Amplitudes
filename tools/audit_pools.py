@@ -25,7 +25,7 @@ for other bytes (keyed_aug.pool_identity and mtime, the alpha_s sidecar's sha256
 pool's labels (the pool's bytes untouched).
     python tools/audit_pools.py recipes/A.yaml ... [--head 100] [--virt-head 10] [--shard K/N] [--log F]   (CPU job)
     python tools/audit_pools.py --gate recipes/A.yaml ...                                          (seconds)
-One AUDIT {json} line per pool; AUDIT_SUMMARY {json} at the end; exit 1 when any pool fails.
+One AUDIT {json} line per pool; AUDIT_SUMMARY {json} at the end; exit 3 when any pool fails (1: a crash).
 """
 import argparse, copy, hashlib, json, os, subprocess, sys, time, zlib
 
@@ -447,7 +447,7 @@ def main():
     summ = {"pools": len(mine), "of": len(pools), "failed": nfail, "by_check": counts}
     print("AUDIT_SUMMARY " + json.dumps(summ))
     out.write(json.dumps({"summary": summ}) + "\n"); out.close()
-    sys.exit(1 if nfail else 0)
+    sys.exit(3 if nfail else 0)   # 3: pools failed (a result); 1 stays a crash
 
 
 if __name__ == "__main__":
