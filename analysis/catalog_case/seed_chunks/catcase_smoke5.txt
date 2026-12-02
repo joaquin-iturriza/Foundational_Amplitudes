@@ -1,0 +1,2 @@
+sweep/sweep_config_catcase_v4_qn.yaml catcase_smoke5_v4_qn 50 training.lr=0.00528466
+sweep/sweep_config_catcase_dan_pid.yaml catcase_smoke5_dan_pid 50 training.lr=0.00528466
