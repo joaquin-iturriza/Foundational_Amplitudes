@@ -76089,6 +76089,7 @@ entries:
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
     '5': FA-ccin2p3-9793a6cd
+    '8': FA-ccin2p3-9793a6cd (and the detached relabel_copy_lxplus, jz_stale_scan2 events)
   targets:
   - batch: smoke
     wall_h: 1.0
