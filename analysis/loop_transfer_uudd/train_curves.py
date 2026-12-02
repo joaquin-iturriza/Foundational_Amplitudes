@@ -130,7 +130,8 @@ def draw_targets(D, ps):
             ax.set_xlabel("training step"); ax.set_ylabel(YL)
             ax.plot([], [], color=ps.C.grey, label=NAME[a])   # the panel's network; the colour bar gives D_train
             # ps.make_room does not grow a symlog axis: two more decades on top keep the legend off the curves
-            ax.set_ylim(top=10 ** (np.ceil(np.log10(max(ax.get_ylim()[1], 1.0))) + 2))
+            y = np.concatenate([l.get_ydata() for l in ax.lines if len(l.get_ydata())])
+            ax.set_ylim(-10 ** np.ceil(np.log10(max(-y.min(), 1.0))), 10 ** (np.ceil(np.log10(max(y.max(), 1.0))) + 2))
             ps.legend(ax, "upper right")
             ps.process_label(ax, LAB[p], loc="lower left")
             ps.colorbar(ax, mpl.cm.ScalarMappable(norm=norm, cmap=cmap), r"$\log_{10} D_{\rm train}$", ticks=[k / 2 for k in KS])
