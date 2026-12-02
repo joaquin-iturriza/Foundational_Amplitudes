@@ -104,10 +104,11 @@ def test_unshift_restores_madloop_finite_part(patched, tmp_path, pre):
     assert 0 < share < 1
 
 
-@pytest.mark.parametrize("passes", [True, False])
+@pytest.mark.parametrize("passes", [True, False, None])
 def test_correct_holds_new_id_until_check(patched, tmp_path, monkeypatch, passes):
     """tools/unshift_pools.correct writes the new recipe_id only when its re-evaluation check passes; a failed check
-    leaves the stored pool, its recipe.json and its Born identity as they were, the corrected file beside it."""
+    leaves the stored pool, its recipe.json and its Born identity as they were, the corrected file beside it; a pool
+    whose rows do not reproduce with the stored shift (passes None: labelled after the fix) is left untouched."""
     import json
     import unshift_pools as U
     import mg5_pipeline_final as mg
@@ -121,7 +122,8 @@ def test_correct_holds_new_id_until_check(patched, tmp_path, monkeypatch, passes
     before = U._sha(pool)
     monkeypatch.setattr(U, "_sidecar_ok", lambda p: True)
     monkeypatch.setattr(U, "_born_of", lambda *a, **k: {"n_evaluated": 200, "n_unusable": 0, "max_rel": 0.0,
-                                                         "n_rel_above_1e-6": 0 if passes else 1})
+                                                         "n_rel_above_1e-6": int(not (passes or
+                                                                                   (passes is False and k.get("stored_shift"))))})
     e = {"pool": pool, "virt_base": "ee_ttbar", "process": "ee_ttbar_nlo", "m": 172.5, "prefactor": False,
          "alphas_mz": 0.118}
     rec = U.correct(e, str(tmp_path))
@@ -131,9 +133,11 @@ def test_correct_holds_new_id_until_check(patched, tmp_path, monkeypatch, passes
     if passes:
         assert rec["status"] == "corrected" and side["mass_shift"] == "none" and side["recipe_id"] == rec["recipe_id"]
         assert U._sha(pool) != before and ident != "old"
-    else:
+    elif passes is False:
         assert rec["status"] == "check_failed" and side == r and ident == "old"
         assert U._sha(pool) == before and os.path.exists(pool + ".unshifted")
+    else:
+        assert rec["status"] == "no_sidecar" and side == r and ident == "old" and U._sha(pool) == before
 
 
 
@@ -172,3 +176,15 @@ def test_recipe_measure_reaches_threshold(patched, tmp_path):
     p = np.load(out)[:, 8:16].reshape(-1, 2, 4).sum(1)
     beta = np.sqrt(np.clip(1 - thr ** 2 / (p[:, 0] ** 2 - (p[:, 1:] ** 2).sum(1)), 0, None))
     assert beta.min() < 1e-3 and (beta < 1e-2).mean() > 0.5
+
+
+def test_lhe_label_virt_pools_carry_the_shift_rule():
+    """A MadEvent entry labelled by a shifted one-loop entry (HD5's hd_uux_wpwm_nlo, W mass) is in the unshift set with
+    its labeller's (base, m), and its recipe carries mass_shift none; one with an unshifted labeller (hd_dd_add_nlo) is in
+    neither."""
+    import unshift_pools as U
+    import mg5_pipeline_final as mg
+    ent = U._shifted_entries()
+    assert ent["hd_uux_wpwm_nlo"] == ent["v4_uux_wpwm_nlo"] and "hd_dd_add_nlo" not in ent
+    rec = lambda p: mg.variable_energy_recipe(p, 13000.0, 13000.0, 2000, role="test", seed=42)
+    assert rec("hd_uux_wpwm_nlo")["mass_shift"] == "none" and "mass_shift" not in rec("hd_dd_add_nlo")

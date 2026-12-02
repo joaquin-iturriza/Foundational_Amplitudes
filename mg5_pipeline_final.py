@@ -5222,6 +5222,14 @@ def lhe_iseed(process, seed):
     return int(hashlib.sha256(key.encode()).hexdigest(), 16) % 20000 + 1
 
 
+def _label_virt_shifted(cfg):
+    """True when the one-loop entry labelling this MadEvent entry (lhe.label_virt) is one whose pre-D111 pools stored
+    the mass-scheme shift (the one-loop recipe's mass_shift rule)."""
+    from tools.nlo_virtual_pipeline import VIRT_PROCESSES, stored_shift_mass
+    vb = PROCESSES.get(cfg["lhe"].get("label_virt"), {}).get("virt_base")
+    return vb in VIRT_PROCESSES and stored_shift_mass(VIRT_PROCESSES[vb]) > 0
+
+
 def lhe_pp_recipe(process, sqrts_min, sqrts_max, n_events, role=None, seed=None):
     """Identity of an lhe_pp pool. sqrts_min/max only label the path (the hadronic 13 TeV); the
     events are fixed by the cards, the generate line, iseed, the events asked of MadEvent and the
@@ -5256,6 +5264,9 @@ def lhe_pp_recipe(process, sqrts_min, sqrts_max, n_events, role=None, seed=None)
            else {}),
         # the label rule 'virt': the one-loop entry whose MadLoop labels the events (part of the pool's identity)
         **({"label_virt": str(cfg["lhe"]["label_virt"])} if cfg["lhe"].get("label_alphas") == "virt" else {}),
+        # D111 on every pool, as the one-loop recipe: a pool labelled before the fix (tools/unshift_pools.py) never
+        # stands in for its corrected twin
+        **({"mass_shift": "none"} if cfg["lhe"].get("label_alphas") == "virt" and _label_virt_shifted(cfg) else {}),
         "label_convention": "mg5_slot_v2",
         "lhe": {
             "model":             cfg["lhe"].get("model", "sm"),

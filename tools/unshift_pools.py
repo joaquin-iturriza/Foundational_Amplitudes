@@ -38,6 +38,12 @@ def _shifted_entries():
             m = nv.stored_shift_mass(nv.VIRT_PROCESSES[vb])
             if m > 0:
                 out[name] = (vb, m)
+    # MadEvent pools labelled by a one-loop entry (lhe.label_virt, the HD5 probes) store that entry's shift too
+    for name, cfg in mg.PROCESSES.items():
+        lv = (cfg.get("lhe") or {}).get("label_virt")
+        if lv in out:
+            assert not mg.PROCESSES[lv].get("alphas_prefactor"), f"{name}: a prefactor label_virt needs its alpha_s rule here"
+            out[name] = out[lv]
     return out
 
 
@@ -188,6 +194,14 @@ def correct(e, workdir):
         rec["reproduce"] = {k: s.get(k) for k in ("n_unusable", "max_rel", "n_rel_above_1e-6")}
         if not s.get("sidecar"):
             rec["status"] = "no_sidecar"      # the stored pool does not reproduce: left as it is, traced by hand
+            return rec
+    else:
+        # a Born sidecar alone does not show the pool stores the shift (a MadEvent pool labelled after the fix carries
+        # no mass_shift stamp): N_CHECK rows must reproduce with it before anything is subtracted
+        s = _born_of(vb, pool, tag + ".pre.npz", n=N_CHECK, stored_shift=True, pre=e["prefactor"], amz=e["alphas_mz"])
+        rec["reproduce"] = {k: s.get(k) for k in ("n_unusable", "max_rel", "n_rel_above_1e-6")}
+        if s["n_unusable"] or s["n_rel_above_1e-6"]:
+            rec["status"] = "no_sidecar"
             return rec
     d = np.load(pool)
     born = np.load(born_path(pool))
