@@ -68324,6 +68324,14 @@ entries:
       6.42e-5, trial 0 2.06e-4. The provisional best, trial 3, has regularization_lambda 5.77e-7 at 0.94 of [1e-10,1e-6] (at_edge).
       Trial 5 has eta_min at 0.95. Trial 4 sits off every edge and is 8% behind the best. Wave 3 (FA-ccin2p3-5eeaa1de, -f05bc596,
       submitted 05:16 UTC, ~13 h + queue) decides the final best; step 19 now waits on those two runs.'
+  - at: '2026-12-02T18:02:12+00:00'
+    text: '2026-12-02 ~19:00 UTC (E13104 acked). Slim Z+4g search done: 8 of 8 observed, none failed. The last two trials
+      scored val_loss 2.91e-5 (trial 7) and 2.38e-5 (trial 8, hp0623, FA-ccin2p3-f05bc596). The best is trial 8 at 2.38e-5.
+      It sits at two window edges: cosanneal_warmup_frac at 0.971 of [0.05,0.2] and cosanneal_eta_min at 0.008 of [1e-10,1e-7].
+      Its regularization_lambda edge (the provisional best''s) is gone. zngarch_launch.py slim refused production, as designed.
+      LLoCa extension: trial 9 scored 1.43e-5 and trial 13 1.57e-5. The best is still trial 10 at 8.89e-6, whose eta_min is
+      at the edge of the widened window. Wave 5 (FA-ccin2p3-52448759, -872206b4, -14dde5ef, -2a19875e) is running. Slim''s
+      widening (~102 GPU-h) and the 16-vs-8 trial asymmetry (D372) wait on Joaquin.'
   step_waits:
     '5': 'on or after 2026-12-03T09:00: step 18''s slim production runs submitted by detach zngarch_prod6 (slim search ends
       ~Dec 3 07:00); laststep-val (repo reviewer PASS at 8f28bfc0a, merges cleanly into trunk at 32f6b64ed) is merged then'
