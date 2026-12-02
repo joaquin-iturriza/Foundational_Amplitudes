@@ -76573,6 +76573,54 @@ entries:
       node), or have zs_order print the host and CPU model as lap_table does. Everything else holds: deterministic reads (zs_order
       |dq| = 0), node split checked (FA-ccin2p3-0d063be0 = job 65477419 on ccwslurm0143, htc, 112 CPUs, forward 1.4 s against
       104 s on e5aa6a52), phase 2 reads phase 1''s table, cost is CPU minutes, prior search verified.'
+  - at: '2026-12-02T04:33:35+00:00'
+    question: 'Step 5 cause, revised: is the 12-01 vs 12-02 shift of held-out zero-shot own reads under v4_trial1262 (v4_uc_cgghu
+      bias 1.60188 vs 1.80788) the CPU node''s LAPACK kernel computing the diagram encoder''s Laplacian PEs of catalog_v4
+      graphs whose PE is machine-dependent (a degenerate eigenspace or a sign-fix tie) and absent from the stored table (lap_pe.json,
+      29 graphs of Daniel''s catalog), rather than a commit; which htc node kind computes the basis trial 1262 learned on
+      its CC V100 training nodes; and does a table from a V100 node make the read node-independent?'
+    prior: 'zs_order bisect (finding 2026-12-02 04:06) attributed the shift to code in 0b4f0e77e..b1dc30cc6, but every current-code
+      read ran on ccwslurm0143 (0d063be0 c179b574 c96a7e1b 776fcc22 97d0cf17 99415f0e e58d56e6: 12-02 values) and every old_<commit>
+      read on ccwslurm0025..0063 (e5aa6a52 and the 12 bisect jobs: 12-01 values); git diff 85fac281c..3af9357b2 touches no
+      forward-path code. 4522c3ba1 / 425f10d2a and the 11-17 finding: degenerate eigenspaces are LAPACK-kernel dependent (Daniel''s
+      model: GPU-node kernel 0.2791, a Haswell CPU 0.4173, a Prescott-type 0.2898); lap_pe.json was computed on an lxplus
+      GPU node (FA-lxplus-86b24e3b) for Daniel''s catalog only. trial 1262 trained on CC V100 (its out_0.log: GPU max_total
+      34.1 GB, 2026-11-04). Local measurement (152 sidecars in the local data/diagrams, 101290 diagrams): every graph has
+      a degenerate eigenspace among its 8 PE columns (nonzero eigenvalue gaps >= 0.057), and of the simple-eigenvalue columns
+      5770 of 13490 have a sign-fix tie; this desktop reproduces 0 of the 29 stored graphs. Searched docs/results.tex (LAPACK,
+      lap_pe, Laplacian PE, degenerate eigen: none), the plan, site decisions.'
+    measure: 'Phase 1, three jobs submitted together (code 4d1408920): scripts/job_extrap_copy.sh lap_table <name> <6 zs_order
+      probes> on a CC gpu_v100 node (name v100; the trained kernel; 1 GPU held ~15 min), on htc --nodelist=ccwslurm0143 (n0143)
+      and htc --nodelist=ccwslurm0025 (n0025, an older node that made 12-01 values): LAP_PE_HOST, LAP_PE_CHECK (of the 29
+      stored graphs, how many reproduce to 1e-5), LAP_PE_PROBE (per probe: diagrams, machine-dependent graphs, those not in
+      the stored table), the node''s table /lap_table/<name>.npz. Then lap_cmp (one CPU job): v100 against n0143 and v100
+      against n0025, graphs that differ > 1e-5 overall and per probe; it installs v100.npz as $DATA_DIR/lap_pe/catalog_v4_v100.npz,
+      which zero_shot_parent loads by default. Phase 2: zs_order v4_trial1262 once/forward on the same 6 probes on --nodelist=ccwslurm0143
+      and --nodelist=ccwslurm0025 (variants tbl_0143, tbl_0025, each printing host and cpu model), and zs_order_cmp: per probe
+      max |dq| across the two nodes and q[:50] against the stored 12-01 / 12-02 reads.'
+    check: 'Existing data: the same read moved by median 0.20 (v4_uc_cgghu), 0.13, 0.04, 0.05 for four held-out probes between
+      node 0143 and the older nodes, with trained parent v4_bbx_ccxg and held-out v4_ud_duz <= 4e-5 (0d063be0 against e5aa6a52),
+      and the node split coincides with the 12-01/12-02 split over 18 jobs; 4522c3ba1 measured the same mechanism moving Daniel''s
+      read 0.2791 -> 0.4173; the PE itself moves between kernels (local machine 0/29 of the stored graphs).'
+    fixed: network v4_trial1262 at its best checkpoint (EMA as scored), the 6 probes and their 2000 val events, --reshift-mass-scheme,
+      one worker, --build once, the code at the submit commit (same for every job), numpy 1.26.4 of the CC env, k = 8 PE columns,
+      machine-dependent = eigenvalue gap < 1e-4 or sign-fix tie < 1e-5.
+    control: 'Phase 1: the three jobs differ only in the node; the V100 node (the kind trial 1262 trained on) is the reference
+      each htc node''s table is matched to; the stored 29 graphs (lxplus GPU) checked on all three. Phase 2: the two jobs
+      differ only in the named node; v4_bbx_ccxg (trained) and v4_ud_duz (held-out, reproduced) are the in-job controls.'
+    seeds: None (deterministic reads and eigendecompositions).
+    outcome: 'Yes: lap_cmp shows the 4 drifted probes have graphs on which the n0143 and n0025 tables disagree, and the 2
+      controls none or fewer; the v100 table equals one htc kind''s on every graph of the 6 probes (that kind''s date is the
+      trained basis); in phase 2 every probe''s max |dq| across the two nodes <= 5e-5, and q equals the V100-matching kind''s
+      stored date. Neither htc kind matches V100: the V100 table still makes reads node-independent and phase 2 runs with
+      it (both stored dates then off for held-out probes). Then: every legs and copy-test own read re-read (REREAD) with the
+      table. No: the drifted probes have no graph the htc tables disagree on, or phase 2 still differs by > 5e-5 across nodes
+      -> the node acts through something else (threaded kernels in the forward): once_fwd with OMP/MKL threads 1 on both nodes,
+      next.'
+    sources: '5e-5 (max |dq| per probe across nodes) <- a measured spread: the controls v4_bbx_ccxg and v4_ud_duz across the
+      two node kinds, max |dq| <= 4e-5 (FA-ccin2p3-0d063be0 against FA-ccin2p3-e5aa6a52); 1e-5 on PE entries <- a measured
+      noise: float32 against float64 eigenvectors of 7720 simple-eigenvalue, untied columns of the local sidecars differ by
+      at most 2.1e-8; 1e-4 eigenvalue gap <- a measured spread: nonzero eigenvalue gaps of 101290 local diagrams are >= 0.057'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
