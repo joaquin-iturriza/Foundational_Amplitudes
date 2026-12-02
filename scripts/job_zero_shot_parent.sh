@@ -21,5 +21,6 @@ recipes=$(for p in ${PROBES//,/ }; do echo recipes/transfer_probe_$p.yaml; done)
 [ -n "${PROBE_RECIPES:-}" ] && recipes=${PROBE_RECIPES//,/ }
 for parent in ${PARENTS//,/ } "$@"; do
   [ -f "$parent/data_stats.json" ] || { echo "ZERO_SHOT_MISSING $parent"; continue; }
-  python tools/zero_shot_parent.py --parent "$parent" $recipes
+  # ZS_ARGS: extra zero_shot_parent.py flags (e.g. --split test --eval-subsample 10000); ZS_SAVE: per-probe npz under $SCRATCH
+  python tools/zero_shot_parent.py --parent "$parent" ${ZS_ARGS:-} ${ZS_SAVE:+--save-dir "$SCRATCH/$ZS_SAVE"} $recipes
 done

@@ -2,7 +2,10 @@
 (recipes/catalog_v4_train.yaml) holds: (1) the same name after the prefix; (2) the same external particles (initial and
 final multisets: the same process, names may order legs differently); (3) the same particles as a member of a |M|^2
 equality class (analysis/catalog_v4/census_classes.json, tools/equal_processes.py) that holds a training entry.
-    python analysis/catalog_case/dan_heldout_in_v4.py
+    python analysis/catalog_case/dan_heldout_in_v4.py [--write-recipes DIR]
+--write-recipes: one single-process recipe per process held out from both (his interpolation and extrapolation
+groups, analysis/catalog_daniel/data/v4_heldout_overlap.json), n_train 0 (his train pools are gone, D131: the probe's
+own statistics from its val pool, as axis DAN of job_catalog_v3_short.sh), plus DIR/groups.json.
 """
 import json, os, sys
 
@@ -58,3 +61,14 @@ if __name__ == "__main__":
     print(f"{len(eq)} more equal by |M|^2 class to a training entry:")
     for x in eq:
         print("  ", *x)
+    if "--write-recipes" in sys.argv:
+        out = sys.argv[sys.argv.index("--write-recipes") + 1]
+        os.makedirs(out, exist_ok=True)
+        inv4 = {x[0] for x in same + eq}
+        grp = json.load(open(R("analysis", "catalog_daniel", "data", "v4_heldout_overlap.json")))["processes"]
+        entry = {p["name"]: p for p in yaml.safe_load(open(R("recipes", "catalog_daniel_heldout_nob.yaml")))["processes"]}
+        keep = {n: grp[n]["group"] for n in held if n not in inv4}
+        for n in keep:
+            yaml.safe_dump({"processes": [{**entry[n], "n_train": 0}]}, open(os.path.join(out, n + ".yaml"), "w"))
+        json.dump(keep, open(os.path.join(out, "groups.json"), "w"), indent=1)
+        print(f"{len(keep)} recipes -> {out}:", {g: list(keep.values()).count(g) for g in set(keep.values())})

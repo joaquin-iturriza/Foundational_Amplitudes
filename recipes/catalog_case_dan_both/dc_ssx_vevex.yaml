@@ -1,0 +1,8 @@
+processes:
+- n_test: 10000
+  n_train: 0
+  n_val: 10000
+  name: dc_ssx_vevex
+  sqrts:
+  - 13000
+  - 13000
