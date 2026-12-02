@@ -71816,6 +71816,15 @@ entries:
       ''[23,6,25,24]''. Fixed @529fa7518 (gen_catalog_case.py writes it bare, 4 configs regenerated, resolved locally with
       run.py --cfg job: [23, 6, 25, 24] for v4_qn and dan_pid); run_trial.build_command now refuses a quoted list in fixed_params.
       Smoke resubmitted FA-ccin2p3-ba8cccee (--allow-unfit: no CC GPU fits 128G now, it queues).'
+  - at: '2026-12-02T05:07:23+00:00'
+    text: '2026-12-02 ~06:15 sites for the lr search and production (coordinator: every site that is up, Jean Zay included,
+      never capped at CC''s queue). Jean Zay is up but holds none of step 6''s training pools (0 of 8701 catalog_v4 train-recipe
+      pools, 0 of 2970 of Daniel''s b-free; read on JZ @e6d7e8128), 447 diagram sidecars (step 6 needs every process''s),
+      no v4 MadLoop standalones; its WORK store (DATA_DIR, where val/test pools live) is at 476594/500000 inodes (idr_quota_user),
+      so the val/test pools with their sidecars may not fit there; file count and GB being read on CC (CPU job, site_python
+      FLIST). A JZ copy also re-audits there (the gate keys mtime). lxplus: site env FA failed: Kerberos ticket expired 02:36
+      with its renew window ended (no AFS/EOS access); E12518 acked as needing Joaquin''s 2FA relogin. CC: 22 running + 87
+      queued of ours against the 100 cap.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
