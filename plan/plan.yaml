@@ -71854,6 +71854,11 @@ entries:
       the two use_diagrams encoder setups (diff lines 16, 34), so the step-6 cells (slim, use_diagrams/use_pair_bias false)
       never load or refuse a table; the offshell-mask path is outside it. The smoke eedfb690 runs @db16ae9e7 (before it);
       production picks it up with no change in behaviour for these cells.'
+  - at: '2026-12-02T06:35:04+00:00'
+    text: '2026-12-02 ~08:40: data gate passes. HD5 re-audit FA-ccin2p3-01cb9094: 16 of 16 val,test pools pass, 0 failed (incl.
+      the rebuilt hd_udx_ccxwp_nlo and hd_uux_wpwm_nlo). Gate FA-ccin2p3-aa37a128 over every step-6 recipe: AUDIT_GATE ok,
+      0 pools without a passing audit. Joaquin''s ''make sure the data is correct'' is met on CC. Next: the D395 smoke FA-ccin2p3-eedfb690
+      (queued); JZ copies wait on Joaquin (pruning).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
