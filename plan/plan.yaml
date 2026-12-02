@@ -70882,21 +70882,7 @@ entries:
   step_waits:
     '2': 'FA-ccin2p3-2deeed41 FA-ccin2p3-43c96b02 FA-ccin2p3-53fd511d FA-ccin2p3-6e73be7d FA-ccin2p3-9f1ac3d4 FA-ccin2p3-ae43756d
       FA-ccin2p3-bce4a8b9 FA-ccin2p3-ddee3f76 FA-ccin2p3-f94e5163 '
-    '3': FA-ccin2p3-738e07c4 FA-ccin2p3-15e5a64a FA-ccin2p3-9a3203e2 FA-ccin2p3-a2617841 FA-ccin2p3-00cfe0b3 FA-ccin2p3-f877c5cd
-      FA-ccin2p3-02d94959 FA-ccin2p3-779d5250 FA-ccin2p3-ee625228 FA-ccin2p3-b4fa3053 FA-ccin2p3-ec835267 FA-ccin2p3-c48be450
-      FA-ccin2p3-4204d85f FA-ccin2p3-f6822d53 FA-ccin2p3-7fc161ac FA-ccin2p3-6b790c64 FA-ccin2p3-e2116057 FA-ccin2p3-bc79f74e
-      FA-ccin2p3-5c6015ec FA-ccin2p3-2d2eeb86 FA-ccin2p3-706e937d FA-ccin2p3-f365e255 FA-ccin2p3-9bbf1b66 FA-ccin2p3-94499b92
-      FA-ccin2p3-40157453 FA-ccin2p3-cdba1684 FA-ccin2p3-03543461 FA-ccin2p3-2fe65b55 FA-ccin2p3-e5c6ed28 FA-ccin2p3-d7a2c739
-      FA-ccin2p3-e6a092b0 FA-ccin2p3-3c94448d FA-ccin2p3-4e468856 FA-ccin2p3-f98ce147 FA-ccin2p3-0c56af11 FA-ccin2p3-59fff668
-      FA-ccin2p3-1d8c2999 FA-ccin2p3-22fceb8c FA-ccin2p3-167a5b6e FA-ccin2p3-e3cd6f83 FA-ccin2p3-6132b8b3 FA-ccin2p3-695db340
-      FA-ccin2p3-fc6c32fa FA-ccin2p3-fdff0d9f FA-ccin2p3-5bc2f12b FA-ccin2p3-5c50d492 FA-ccin2p3-c0d5006a FA-ccin2p3-c53231be
-      FA-ccin2p3-4276be23 FA-ccin2p3-ec7d91d2 FA-ccin2p3-ded14824 FA-ccin2p3-527fe39b FA-ccin2p3-9375cb69 FA-ccin2p3-a4688538
-      FA-ccin2p3-042f866c FA-ccin2p3-e5e00ef1 FA-ccin2p3-3c46add0 FA-ccin2p3-974da844 FA-ccin2p3-e28ebb7d FA-ccin2p3-b50919f8
-      FA-ccin2p3-b19660c8 FA-ccin2p3-61466155 FA-ccin2p3-d5418986 FA-ccin2p3-d39542e8 FA-ccin2p3-db4cdcac FA-ccin2p3-e8aa36c7
-      FA-ccin2p3-6cbe932a FA-ccin2p3-8b1e8941 FA-ccin2p3-affe0e30 FA-ccin2p3-d57926eb FA-ccin2p3-98f37013 FA-ccin2p3-f9b7b786
-      FA-ccin2p3-75634de3 FA-ccin2p3-b2c34361 FA-ccin2p3-ec87ef81 FA-ccin2p3-a6ab5369 FA-ccin2p3-2e364845 FA-ccin2p3-1c394f2a
-      FA-ccin2p3-7d20a9a4 FA-ccin2p3-d7811d49 FA-ccin2p3-220876db FA-ccin2p3-3572f8d2 FA-ccin2p3-5c94e513 FA-ccin2p3-460df04d
-      FA-ccin2p3-b8a34baa FA-ccin2p3-a57560d2 FA-ccin2p3-93aa5327 FA-ccin2p3-d745efcd FA-ccin2p3-bb9c488f FA-ccin2p3-a30f348a
+    '3': detach ltu_collect (transfer_read.py collect of the 147 new runs, CC CPU jobs) then read + plot ltr_answer
     '4': 2026-12-02T13:00 (16 of the 32 CPU eval jobs still running at ~12:15, started late on htc; 16 ended with 7 run dirs
       failed in jobs 18-23)
   targets:
