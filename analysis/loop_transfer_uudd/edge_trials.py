@@ -133,7 +133,7 @@ def cells():
 
 
 LEG = {"uubar_ddbar_qcdborn_nlo": (0, "lower right"), "gg_ttbar_nlo": (1, "lower left"),
-       "uubar_ZZ_nlo": (3, "lower right")}   # (panel, corner) of the legend, where the trials leave room
+       "uubar_ZZ_nlo": (1, "lower right")}   # (panel, corner) of the legend, where the trials leave room
 CELL = {"scr": "from scratch", "scrvb": "from scratch on $V/B$", "ftT": "fine-tuned from tree",
         "ftTL": "fine-tuned from tree + loop"}
 DTR = {4: "10^{2}", 5: "10^{2.5}", 6: "10^{3}", 7: "10^{3.5}", 8: "10^{4}"}
