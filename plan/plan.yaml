@@ -68300,6 +68300,13 @@ entries:
       reviewer: FIX on 3 sequential waves (fixed: two guided waves of 4), then PASS. Chain detach zngarch_lloca_ext: drive.py
       continues the search, then zngarch_launch.py lloca, which refuses again at an edge best. Cost 55 GPU-h (D672, under
       100). Expected end: search ~Dec 2 22:00 UTC, production ~Dec 3 06:00 UTC.'
+  - at: '2026-12-02T04:06:01+00:00'
+    text: '2026-12-02 ~05:10 UTC. Step 20 done (9b8a224fd). zngarch_launch.submit read run ids with the regex FA-[a-z]+-[0-9a-f]{8}.
+      That pattern cannot match FA-ccin2p3-* because the site name holds digits. So every CC submission read as failed: ZNGARCH_IDS
+      were all null, the closing assert fired, and plan run recorded none of the 8 runs. Fixed to [a-z0-9]+. Tested on the
+      failing chain''s log (zngarch_prod6.log.1): all 8 run ids are now found. The same regex in analysis/preproc_settle/launch.py:296
+      is fixed in the same commit. Earlier CC submissions through launch.py may therefore be missing from plan run records
+      (not checked). Not tested: a live submission through the fixed path; the next one is the LLoCa production launch.'
   step_waits:
     '5': 'on or after 2026-12-03T09:00: step 18''s slim production runs submitted by detach zngarch_prod6 (slim search ends
       ~Dec 3 07:00); laststep-val (repo reviewer PASS at 8f28bfc0a, merges cleanly into trunk at 32f6b64ed) is merged then'
