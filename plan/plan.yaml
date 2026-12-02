@@ -76871,6 +76871,31 @@ entries:
     sources: 1 <- the definition of C_med (equal error against own and neighbour); 95% bootstrap interval and the separability
       gate <- the forward test's convention (copy_test.py, sec:extrap-copy); one seed <- D727; ~4 GPU-h <- DlessIn short's
       measured 3.49 h on one V100 (FA-ccin2p3-4042f476), under the 30 GPU-h budget.
+    fix_at: '2026-12-02T09:05:01+00:00'
+    fix: '(1) Checks 2/5, numbers misquoted: copy_test.json @591d3e4f1 gives the forward DlessIn t t~ H pair median shape
+      error 0.40 against own truth vs 0.48 against the neighbour''s (C_med 0.83 [0.77, 0.88]), not 0.34 vs 0.55 (0.34/0.51
+      is the t t~ g pair). In the check, 0.34 is the median absolute deviation of the label split t_N@H - t_H (copy_reads.npz:
+      mean 0.65, std 0.68), not ''the network''s own shape error''; the gate''s floor is the network''s error on u u~ -> t
+      t~ H''s own events, 0.032. Restate prior and check from the json. (2) Checks 1/11/18, a second difference not stated
+      and no config diff: the forward DlessIn (FA-ccin2p3-4042f476, 2026-10-22) trained on the 2026-10-15 CC train pools (FA-ccin2p3-17f91455,
+      since deleted, D131); the swapped run would train on the lxplus 2026-11-22 regeneration copied to CC on 12-01, and on
+      today''s trunk instead of 4042f476''s commit. List every key where the swaptth job''s resolved config (run.py --cfg
+      job through job_catalog_norm.sh) differs from runs/catalog_norm_short/DlessIn/config.yaml, with its reason; state the
+      train-pool regeneration (generator commit, cards: top mass/widths, b mass, seed) and show it is the same physics as
+      the val pools the reads use (e.g. labeller self-check of a few regenerated train pools, the check_pp_pools gate numbers),
+      or say it is part of the comparison. (3) Check 14, disk: CC /sps/lpnhe has 10 GB free now (df 2026-12-02, 99%); the
+      design gives no disk per job. Read DlessIn short''s run dir + held-out preds size and the reverse neighbour pool''s,
+      show they fit with margin or name what is cleared first (D676 debris) or another site. (4) Checks 15/19, D395 and ordering:
+      the new read path (neighbour_pools reverse pair dc_gg_ttxh_at_dc_uux_ttxh, its labeller self-check, the DlessIn_swaptth
+      arm in copy_collect) must run once end to end: run the pairs stage on the smoke''s checkpoint. The neighbour pool and
+      its self-check do not need the network: send them out with the smoke, not after training; state what each later job
+      waits on (the pairs read only on the checkpoint). Wall-time target from the job''s run time, not submit-to-finish of
+      4042f476 (12562 s includes queue). (5) Check 3/4: no seed spread of C_med exists and seeds are fixed by Joaquin (D641
+      ''First do it and then we decide if we need more seeds...'', D727); the Yes branch''s ''the direction matters'' compares
+      two single-seed networks: word it as a single-seed reading (as sec:extrap-copy does) and cite D641. (6) The CC V100
+      pin needs its stated reason (CLAUDE.md: never pinned to a GPU model): the basis is now recorded at training, so the
+      reason left is matched precision with the forward run (H100 TF32 vs V100); state it. Also name that the basis recording
+      (453f63d7e) is still under repo-review re-check and the launch waits on its pass.'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
