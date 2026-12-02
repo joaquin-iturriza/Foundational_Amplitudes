@@ -37297,6 +37297,16 @@ entries:
     - 5
     answered_at: '2026-12-01T20:03:30.427000+00:00'
     decision: D717
+  - ask: 'Scope: which of the three draft figures whose predictions are gone get GPU reruns: data saving (32 of 56 cells,
+      ~11 GPU-h, or all 56 ~19), pp coverage (2 re-evaluations, ~3 GPU-h), the target figure''s right panel (retrain)?'
+    at: '2026-12-02T01:36:40+00:00'
+    searched: 'site decisions --project FA, docs/results.tex and the entry findings: no word of Joaquin''s names a rerun of
+      these figures'' predictions. Messages the tool listed, read by time: 2026-11-10T02:08 (rewrite brief: says rerun ''if
+      needed'', no figure or cost named); 2026-11-14T04:31 (pasted LaTeX draft, no instruction); 2026-11-30T13:58 (pasted
+      collaborator comment on loop targets, no rerun scope); 2026-11-16T20:00 (pasted writing-style skill); 2026-10-06T00:17
+      (older transfer-study task, other figures).'
+    blocks: nothing
+    blocks_steps: &id002 []
   owner:
     agent: aaf5dea4992a8c863
     state: stopped
@@ -38123,6 +38133,16 @@ entries:
       if:
       - 'he names figures: their owners draw them as separate files'
       - 'he says none: nothing redrawn'
+  ask: 'Scope: which of the three draft figures whose predictions are gone get GPU reruns: data saving (32 of 56 cells, ~11
+    GPU-h, or all 56 ~19), pp coverage (2 re-evaluations, ~3 GPU-h), the target figure''s right panel (retrain)?'
+  waiting_since: '2026-12-02T01:36:40+00:00'
+  searched: 'site decisions --project FA, docs/results.tex and the entry findings: no word of Joaquin''s names a rerun of
+    these figures'' predictions. Messages the tool listed, read by time: 2026-11-10T02:08 (rewrite brief: says rerun ''if
+    needed'', no figure or cost named); 2026-11-14T04:31 (pasted LaTeX draft, no instruction); 2026-11-30T13:58 (pasted collaborator
+    comment on loop targets, no rerun scope); 2026-11-16T20:00 (pasted writing-style skill); 2026-10-06T00:17 (older transfer-study
+    task, other figures).'
+  blocks: nothing
+  blocks_steps: *id002
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
   question: 'How does our latest setup (emission-scale target, HETEROSC, mu-P LLoCa), from scratch and fine-tuned from a pretraining,
@@ -41727,7 +41747,7 @@ entries:
       (a pasted LaTeX template); 2026-11-10T02:08 (draft and slide uploads); 2026-10-26T17:18 (settings warnings relayed from
       another session); 2026-10-15T02:49 and 2026-10-06T00:17 (old transfer-study plan instructions, not this sentence)'
     blocks: nothing
-    blocks_steps: &id002 []
+    blocks_steps: &id003 []
   owner:
     agent: a275e674e217bc7c6
     state: stopped
@@ -43987,7 +44007,7 @@ entries:
     (a pasted LaTeX template); 2026-11-10T02:08 (draft and slide uploads); 2026-10-26T17:18 (settings warnings relayed from
     another session); 2026-10-15T02:49 and 2026-10-06T00:17 (old transfer-study plan instructions, not this sentence)'
   blocks: nothing
-  blocks_steps: *id002
+  blocks_steps: *id003
   writeup: ae083a6ab
   runs_override: the 14 listed sweeps were driven by sweep/drive.py with their state on the local machine (sweeps_local/<name>;
     'local' has no site registry); each summary.txt lists every trial finished, 0 failed, and every result is read in results.tex
@@ -59951,7 +59971,7 @@ entries:
       2026-09-30T01:01, 2026-11-30T11:40 (HP windows, reruns, sites, transfer write-up, sampling, catalog, Laplace loss: other
       questions, shared words only)'
     blocks: the implementation of R K (step 20's code); everything else moves
-    blocks_steps: &id003
+    blocks_steps: &id004
     - 20
   step_why:
     5:
@@ -68428,7 +68448,7 @@ entries:
     2026-11-30T11:40 (HP windows, reruns, sites, transfer write-up, sampling, catalog, Laplace loss: other questions, shared
     words only)'
   blocks: the implementation of R K (step 20's code); everything else moves
-  blocks_steps: *id003
+  blocks_steps: *id004
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
@@ -71258,7 +71278,7 @@ entries:
       skill), 2026-11-10T02:08 (draft upload), 2026-11-28T19:09 (meeting notes story line: extrapolation topics, no GPU-h
       figure): none a budget answer'
     blocks: step 6 submission
-    blocks_steps: &id004
+    blocks_steps: &id005
     - 6
   owner:
     agent: ae122d5b7d085b262
@@ -73098,7 +73118,7 @@ entries:
     design dropped by D692. Messages 2026-11-14T04:31 (pasted SciPost template), 2026-11-16T20:00 (writing-style skill), 2026-11-10T02:08
     (draft upload), 2026-11-28T19:09 (meeting notes story line: extrapolation topics, no GPU-h figure): none a budget answer'
   blocks: step 6 submission
-  blocks_steps: *id004
+  blocks_steps: *id005
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
@@ -75259,7 +75279,7 @@ entries:
       2026-10-05T21:17 2026-10-26T17:18. No decision on seeds for extrap_explain (site decisions searched: seed, extrap_explain,
       copy). CLAUDE.md: more seeds than the design is his call [D372]'
     blocks: step 9 (seed twins) only
-    blocks_steps: &id005
+    blocks_steps: &id006
     - 9
   step_why:
     2:
@@ -76675,7 +76695,7 @@ entries:
     2026-10-26T17:18. No decision on seeds for extrap_explain (site decisions searched: seed, extrap_explain, copy). CLAUDE.md:
     more seeds than the design is his call [D372]'
   blocks: step 9 (seed twins) only
-  blocks_steps: *id005
+  blocks_steps: *id006
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
