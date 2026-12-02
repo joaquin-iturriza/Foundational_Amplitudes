@@ -59938,12 +59938,10 @@ entries:
         K becomes the one-loop target, brought to Joaquin with the figures'
       - 'level or worse: R alone stays the one-loop target; R K recorded as tried with its numbers'
   owner:
-    agent: af4908aa3cfeec3ef
-    state: closed
-    since: '2026-12-01T20:08:29+00:00'
-    state_at: '2026-12-02T00:18:04+00:00'
-    context: 240070
-    context_at: '2026-12-01T20:38:30+00:00'
+    agent: abede3a1b06a2fa98
+    state: working
+    since: '2026-12-02T00:21:21+00:00'
+    state_at: '2026-12-02T00:21:21+00:00'
   designs:
   - at: '2026-11-28T19:58:30+00:00'
     question: 'Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625):
