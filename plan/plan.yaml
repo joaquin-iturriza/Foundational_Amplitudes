@@ -72060,6 +72060,16 @@ entries:
       @6f0e76aed, --mem 128G --cpus 5 (16 on JZ) --hours 2.2, CC+JZ+lxplus allowed (detached catcase_lr_search, pid 2068418,
       log ~/.local/share/ccorch/detached/20261202-140524_catcase_lr_search.log). A duplicate driver (20261202-140816) started
       by mistake was killed at its first sync, before any submit.'
+  - at: '2026-12-02T13:25:32+00:00'
+    text: '2026-12-02 ~14:40 (Joaquin: ''we already have a way of not having to hold everything in memory''): the four cells
+      now stream from the memmap (data.memmap=true @c8f1359b3; data_mmap.py: same batches per seed as in memory, host RAM
+      scales with the batch). Why they were in memory: a choice at 8eeace2b9 (gen_catalog_case.py ''in-memory whole pools
+      (no CC disk for a memmap cache)''; design ''whole train pools in memory (no memmap: CC disk)''), on the config default
+      data.memmap=false; earlier catalog pretrainings (cov_v4_long, dancat_het_pre, llmcmp) ran memmap (host peak 25.2 GB,
+      21.8 GB cache). Recurrence check: experiment.py refuses a recipe run with >40M train events in memory (MAX_IN_MEMORY_TRAIN_EVENTS).
+      lr search driver stopped before any trial was submitted (it was at lxplus pick). Next: memmap prebuild of both recipes
+      on JZ (CC /sps has 9.4 GB free, the caches are ~22 GB each), the peak-RAM CPU check (tools/mem_profile_data.py, full
+      v4 recipe, --val-pass), then --mem from it and the search relaunched.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
