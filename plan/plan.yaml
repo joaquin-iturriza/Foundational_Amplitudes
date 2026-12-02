@@ -68528,7 +68528,7 @@ entries:
       text D702 approves.'
   owner:
     agent: a734d2b02c3ea92e5
-    state: working
+    state: closed
     since: '2026-12-01T21:21:03+00:00'
     state_at: '2026-12-02T00:11:40.672000+00:00'
     context: 278005
@@ -70832,36 +70832,38 @@ entries:
       (the rerun took trial_0099_r1); fixed 0b4f0e77e (missing pretrained_path fails at init by name; config re-pointed);
       rerun abc575df (trial_0098), eval 1584adbd. Raw-truth check of preds_test.npz against the pools still to read.'
   handoff:
-    state: 'Switched to L-GATr slim (D721). LLoCa runs cancelled: 5 pretrainings (dafc8021, 7e818634, d4e5fff9, 9f31bedc,
-      472dd009) and 54 scratch trials; 39 finished LLoCa scratch trials kept as a labelled side result (sweeps_local/ltumk_scr*,
-      CC runs/ltumk_scr*; family ltumk_ = LLoCa). Smokes S1 1487d4b6, S2 6788aea7, ff856d16 READ (clean; LLoCa rate 0.414
-      s/step at 16384); S2 eval_delta 6db0308a done 2/2; the truth-check CPU job ccj_01bceab61ee7 (raw truth vs pool V or
-      V/B) never read: rerun transfer_read.py collect on the zz_smoke tags. LLoCa fine-tune smoke c28bf040 found a defect:
-      _map_head_to_own_stats asserted on a per-dataset parent (23 standardizations); fixed (readout loaded unchanged) with
-      a test. Two diffs, uncommitted and WAITING ON THE REPO-REVIEWER PASS (agent a5d9e1e762a679a50; its findings 2-4 are
-      in other agents'' work: config/default.yaml optimizer guard, relabel_pools live readers, mup/scaling scripts model=lloca;
-      my finding 1 accepted): backups/loop_transfer_uudd/slim_switch.diff (gen_transfer_pilot --canonical -> model lgatr_slim,
-      ltu_pre_slim_* names, STEP_FACTOR lgatr_slim 1.5 estimate from tab:arch; transfer_read FAM ltumk_slim_; test) and backups/loop_transfer_uudd/headmap_fix.diff
-      (base_experiment.py + tests/test_head_map_own_stats.py). The 35 slim configs are in the checkout untracked (sweep/sweep_config_ltu_pre_slim_*,
-      ltumk_slim_*). After the pass: (1) git apply both diffs, commit, site sync ccin2p3; (2) slim smoke D395: trial_job.sh
-      ltu_pre_slim_TL3 50 steps hp-idx 99 (design HPs, timed) and chained a detached fine-tune trial on sweep_config_ltumk_slim_ftTL_gg_ttbar_nlo_d4.yaml
-      from its checkpoint, then eval_delta on it (check the fine-tune log loads the parent''s weights and tokenizer); (3)
-      replace STEP_FACTOR''s 1.5 with the measured slim rate (reviewer''s condition), regenerate the 35 configs; (4) re-price:
-      ~8 GPU-h already spent today (LLoCa, incl. cancelled) + slim total against ~141 GPU-h (D702+D707); above it ask Joaquin
-      first; (5) resubmit 5 slim pretrainings (T s42 hp-idx 0, T s43 hp-idx 1 --hp seed=43, TL1-TL3) with wall target from
-      the measured rate, and the 30 slim scratch searches by drive.py (CC); (6) delete smoke debris (ftTL smoke configs, runs/ltu_pre_TL3/trial_0099,
-      runs/ltu_pre_slim_TL3/trial_0099, runs/ltumk_ftTL_gg_ttbar_nlo_d4/trial_0099).'
-    decisions: 'Joaquin''s: D721 (slim, same HPs), D702 ~122 + D707 ~19 GPU-h, D703, D706, D628, D395. Mine: cell wall time
-      at 0.13 s/step (ladder cells'' slowest median, finetune_hp.json), drive.py declares est-gpu-hours on every site (b42abeb3e;
-      the gate counted the 1.5x limit); slim x1.5 step cost until measured; per-dataset parent -> head not mapped (no parent
-      function for a held-out target); LLoCa fine-tune smoke not resubmitted (slim smoke covers the path).'
-    ruled_out: 'raising the item estimate past 141; job_config_smoke.sh for a fine-tune smoke (it drops fine_tune.pretrained_path
-      without base_config: use trial_job.sh); LLoCa runs for this study'
-    running: none of this entry (all LLoCa jobs cancelled)
-    files: backups/loop_transfer_uudd/slim_switch.diff, backups/loop_transfer_uudd/headmap_fix.diff, sweep/gen_transfer_pilot.py,
-      sweep/drive.py, analysis/loop_transfer_uudd/transfer_read.py, tests/test_ltu_transfer_read.py, sweep/sweep_config_ltu_pre_slim_*.yaml,
-      sweep/sweep_config_ltumk_slim_*.yaml, backups/mk_loop_targets/mk_storyline_2026-12-01.txt
-    written: '2026-12-01T21:16:40+00:00'
+    state: 'Slim (D721) study running. Slim smoke done (D395): pretraining TL3 1b6c2e84, scratch R/V-B 8005866e/da442c51 +
+      eval 953b15a3, fine-tune ee5be939 + eval b1e7738d all clean after four launch-path fixes (85fac281c slim sign head under
+      HETEROSC; 0b4f0e77e+2f6ee0e2d missing-parent check incl. .pt.gz; 3f44cc82e LLRD on the L-GATr layout); the whole parent->gzip->fine-tune->eval
+      path also ran on CPU (scratchpad ftcpu/run_ftcpu.py, synthetic pools + alpha_s sidecars). Measured V100 trainer-avg
+      rates: pretraining slim 0.2295 vs LLoCa 0.4139 s/step (f_pre 0.55); cells at d8 slim/LLoCa 0.73 (batch 5000), 0.76 (78):
+      f_cell 0.76; in gen_transfer_pilot (4fce418b1), config wall times patched (pretraining 6:51, cells 15/18 min). Price:
+      5 pretrainings ~21 GPU-h (4.2 h each) + 120 cell runs x 0.555 = 66.6 + T-43 fine-tunes 5.0 + smokes ~3 + ~8 spent LLoCa
+      = ~104 GPU-h <= 141 (D702+D707): went without asking. Disk: CC 13 GB free (df 2026-12-02); slim dirs 24 MB (pretraining
+      smoke), 7 MB (fine-tune d4); peak 300 cells x <=24 MB + 5 x ~50 MB <= 7.5 GB < 13-5: whole batch. Submitted 2026-12-02
+      ~01:15 UTC on CC @a3e6ff6a3f: pretrainings T s42 FA-ccin2p3-4b01cf7a, T s43 eb635eed (hp-idx 1, seed=43), TL1 94744cb6,
+      TL2 5fcccba4, TL3 a45d7554 (target 4.7 h, limit 6:51; site pick said first start ~3.4 h behind 31 queued); 30 scratch
+      searches by the detached driver ltumk_slim_scr_drive (pid 191984, log ~/.local/share/ccorch/detached/20261202-012248_ltumk_slim_scr_drive.log;
+      --sites ccin2p3 --wave-sizes 3,3,2 --disk-gb 0.03; target 3 h). Next: when pretrainings end read per-process val curves,
+      generate ltumk_slim_ftT/ftTL configs with --ft each pretraining''s real run_dir from its RESULT_JSON (may carry _r<k>)
+      + /models/model_run0_best.pt, drive them, seed reruns, T-43 control; when the searches end prune non-best, rerun bests
+      at seeds 43/44, eval_delta; raw-truth check of S2 preds_test.npz vs pools still unread (transfer_read.py collect on
+      the zz_smoke tags). Smoke debris to delete with a manifest (tools/delete_debris.py): runs/ltu_pre_slim_TL3/trial_0099
+      and _r1, runs/ltumk_slim_ftTL_gg_ttbar_nlo_d4/trial_0096-0099, runs/zz_smoke/*ltumk_slim*, the LLoCa trial_0099s, zz_delta
+      outputs, smoke config sweep_config_ltumk_slim_ftTL_gg_ttbar_nlo_d4.yaml (regenerate from the real parent).'
+    decisions: 'Joaquin''s: D721 (slim, same HPs), D702 ~122 + D707 ~19 GPU-h, D703 four networks, D706 R, D628, D395. Mine:
+      f_cell = the larger of the two batch ratios (design passed); trainer avg (validation excluded) as the rate measure,
+      as LLoCa''s 0.414 was read; config wall times patched in place rather than regenerated, because the current generator
+      writes a different search space (lr_law block, no batch choice) than the committed configs (batch searched per D700)
+      - next owner: check why before generating the ftT/ftTL configs; pretraining time keeps the generator''s formula (0.45
+      x 0.55 x 1.5 + 15 min); scratch driver CC only (Jean Zay down, lxplus setup incomplete) as the passed design.'
+    ruled_out: LLoCa runs for this study; raising the estimate past 141; a hardcoded parent trial dir in a fine-tune config
+      (retries suffix _r<k>)
+    running: 5 pretrainings 4b01cf7a eb635eed 94744cb6 5fcccba4 a45d7554; driver ltumk_slim_scr_drive (30 searches, 240 trials)
+    files: sweep/gen_transfer_pilot.py, sweep/sweep_config_ltu_pre_slim_*.yaml, sweep/sweep_config_ltumk_slim_*.yaml, models/lgatr_slim_mup.py,
+      fine_tune.py, experiment.py, tests/test_slim_heterosc.py, tests/test_head_map_own_stats.py, analysis/loop_transfer_uudd/transfer_read.py,
+      scratchpad ftcpu/run_ftcpu.py
+    written: '2026-12-02T00:29:52+00:00'
   step_why:
     2:
       feeds: 'whether loop information transfers: from T+L against from T, both against the V/B baseline'
