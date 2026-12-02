@@ -72349,6 +72349,16 @@ entries:
       MaxDiskRead 70 GB (the cache re-read from Lustre ~4x). Fixed @b6cb9665e: MEM 48G, drive.py cpus_on at 3.75 GB/CPU (48G
       -> 13 CPUs on JZ). Expected trial ~1 h of steps at 0.1 s/step. The 10 pending trials were submitted at 6 CPUs and must
       be cancelled and resubmitted at the fix; the 2 running ones finish at 6 CPUs (~2.7 h, within the 3:24 limit).'
+  - at: '2026-12-02T22:50:56+00:00'
+    text: '2026-12-02 23:50 (owner a1f0b388dac85e927): lr search start-up wave resubmitted at the memory fix (@b6cb9665e):
+      driver catcase_lr_drive5 stopped, the 10 pending 6-CPU trials cancelled, drive.py --retry-lost --mem 48G --cpus 5 --hours
+      1.5 --sites jeanzay --allow-jeanzay (detach catcase_lr_drive6). New runs (all FA-jeanzay-): v4_qn t1 8477e30b, t2 ed4baa8c;
+      v4_pid t1 89dcfeda, t2 35e0078d; dan_qn t0 a2a55736, t1 ba2ca6bf, t2 a9f1a94f; dan_pid t0 0f098c7a, t1 a934e3f3, t2
+      1e15c46a. 13 CPUs, limit 2:21; Slurm start 2026-12-03 11:10-13:10 (one not estimated), later than the 6-CPU jobs'' 06:20
+      (the 13-CPU request queues longer); wall target 1.0 h (batch catcase_lr_startup_48G). c31fcd57 / 62f36a02 keep running
+      at 6 CPUs (end ~00:50 / ~01:00). lxplus recopy (E13162): the 402-file data tar hit EOS ''Cannot open: Input/output error''
+      on extraction (rc=2), a plain rerun hung 33 min writing nothing; a one-file copy goes through, so the list now goes
+      in 17 chunks of 24 with 3 retries each (detach lxplus_recopy_chunks); then restamp and the v4 cache.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
