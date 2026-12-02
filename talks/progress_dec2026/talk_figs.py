@@ -98,17 +98,17 @@ def copy_kin_tth(b="h"):
     dn = (g(f"at_{h}", n, "t") - (fN if fN.size else 0)) - (g("own", h, "t") - (fH if fH.size else 0))
     wn = np.exp(dn - dn.max()); wn *= len(wn) / wn.sum()      # ... and by the closest trained process's truth
     fig, ax = ps.figure()
-    rr = ps.true_pred_hist(ax, [{"label": r"network trained without $gg\to t\bar t%s$" % X, "edges": e,
+    rr = ps.true_pred_hist(ax, [{"label": "network, with diagrams", "edges": e,
                                  "pred": np.histogram(x, e, weights=w)[0], "truth": np.histogram(x, e)[0],
                                  "style": {"color": FT}}], xlabel=r"$\sqrt{\hat s}-\sum m_f$ [GeV]",
                             ratio_label=r"$N_{\rm net}/N_{\rm true}$")
-    ax.set_ylabel("events")
+    ax.set_ylabel(r"$N_{\rm bin}\langle|\mathcal{M}|^2/|\mathcal{M}|^2_{\rm true}\rangle_{\rm bin}$")   # names as copy_test.py (Joaquin 2026-12-02)
     for p in ax.patches:
-        if p.get_label() == "truth": p.set_label(r"$gg\to t\bar t%s$, true" % X)
+        if p.get_label() == "truth": p.set_label(r"$gg\to t\bar t%s$ truth, not trained" % X)
     if rr.get_ylim()[1] > 3:   # 0 and 1 crowd on a tall ratio range
         rr.set_yticks([1, 3]); rr.set_ylim(top=max(rr.get_ylim()[1], 3.5))
     hn = np.histogram(x, e, weights=wn)[0]
-    ax.stairs(hn, e, color=ps.C.grey, ls="--", label=r"$u\bar u\to t\bar t%s$'s $|\mathcal{M}|^2$" % X)
+    ax.stairs(hn, e, color=ps.C.grey, ls="--", label=r"$u\bar u\to t\bar t%s$ truth, trained" % X)
     ax.set_ylim(bottom=hn[hn > 0].min() / 2)   # every filled bin of the second truth on the frame
     ax.set_xscale("log"); rr.set_xscale("log")
     ps.process_label(ax, r"$gg\to t\bar t%s$" % X)
