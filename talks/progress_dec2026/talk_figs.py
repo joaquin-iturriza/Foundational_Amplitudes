@@ -210,7 +210,7 @@ DAN_LEG, V4_LEG = "pretrained on the catalogue of Ref. [20]", "pretrained on the
 
 
 def dan_rows():
-    """(label, n probes, Daniel's median, ours) per row: medians over the row's probes of median |log(pred/true)|."""
+    """(label, n probes, Daniel's values, ours) per row: each probe's median |log(pred/true)|."""
     import mg5_pipeline_final as mg
     ax_ = load("catalog_case", "data", "dan_on_v4.json")["axes"]
     out = []
@@ -218,9 +218,15 @@ def dan_rows():
         pr = [v for n, v in ax_[k]["probes"].items()
               if m is None or ((n.split("__")[1] if "__" in n else "") == m if isinstance(m, str)
                                else len(mg.PROCESSES.get(n, mg.PROCESSES.get(n.split("__")[0]))["pdg_ids"]) - 2 == m)]
-        out.append((lab, len(pr), float(np.median([v["dan"]["med_abs_log"] for v in pr])),
-                    float(np.median([v["v4"]["med_abs_log"] for v in pr]))))
+        out.append((lab, len(pr), [v["dan"]["med_abs_log"] for v in pr], [v["v4"]["med_abs_log"] for v in pr]))
     return out
+
+
+def boot95(x, n=10000):
+    """95% bootstrap interval of the median of x, resampling x (Joaquin 2026-12-02: error bars on dan_v4)"""
+    x = np.asarray(x, float)
+    b = np.median(x[np.random.default_rng(0).integers(0, len(x), (n, len(x)))], axis=1)
+    return np.quantile(b, [0.025, 0.975])
 
 
 def dan_v4():
@@ -229,15 +235,16 @@ def dan_v4():
     fig, axs = ps.figure(nrows=3, sharex=True)   # three boxes: 17 rows in two collide (a root over the row above)
     for ax, part, extra in ((axs[0], rs[:9], 0.0), (axs[1], rs[9:15], 0.0), (axs[2], rs[15:], 1.6)):
         for i, (_, _, d, v) in enumerate(part):
-            ax.plot([d], [i], "o", color=ps.C.blue)
-            ax.plot([v], [i], "s", color=ps.C.orange)
+            for x, mk, col in ((d, "o", ps.C.blue), (v, "s", ps.C.orange)):
+                m = np.median(x)
+                ax.errorbar([m], [i], xerr=np.abs(boot95(x) - m)[:, None], fmt=mk, color=col, capsize=2.5)
         rows(ax, [lab for lab, *_ in part], extra)
     ax.set_xscale("log"); ax.set_xlabel(YLAB)
     ax.plot([], [], "o", color=ps.C.blue, label=DAN_LEG)
     ax.plot([], [], "s", color=ps.C.orange, label=V4_LEG)
     legend(fig, ax, "lower right")
     save(fig, "dan_v4")
-    print([(lab, n, round(d, 3), round(v, 3)) for lab, n, d, v in rs])
+    print([(lab, n, *(np.round(np.r_[np.median(x), boot95(x)], 3).tolist() for x in (d, v))) for lab, n, d, v in rs])
 
 
 # ---- quantum-number inputs (analysis/qn_embedding/encoding_audit.py, pidqn_lnmed.py) -----------------------------
