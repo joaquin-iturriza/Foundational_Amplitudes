@@ -72989,6 +72989,15 @@ entries:
       lr centred at 3x the law with a small search: D696; wd and eta_min: D697; R: D706; seeds: D633; measure: D613; batch
       8192: D698 and D699 (the frontier at the budget); thresholds: the measured 3-seed spreads; types: D629''s words (the
       entry question);'
+    passed_at: '2026-12-02T00:54:03+00:00'
+    reviewer: 'Step 6 at 00:53 (third review). Only one setting moves per comparison: the four catcase configs @4841a4f7f
+      differ in processes_file and use_PIDs only, each cell at its own searched lr (D696), equal steps 134156 (D708, D710).
+      The measure moves: dan_on_v4.json H1 ratio 9.96 (log10 gap 0.998) against a seed spread of 0.034-0.099 log10 (dan_on_v4_seed_spread.json).
+      The bar is s_v4+s_dan from the new 3-seed std. ''Held'' now means the same tree process at Daniel''s orders, masses
+      and alpha_s. C is computed from tree held probes only (PP4 149, H1 12, HD4 11, H7E 3, H7c 3). The one-loop G is read
+      on 16+16 probes and the hard-region G on 30 per axis. YES/NO is per D629 type. Disk 2-4 MB per run plus ~2 GB of predictions
+      against 12 GB free on CC. 5 CPUs, --mem 128G, times stated. Searched: results.tex Daniel, dancat, pID, quantum-number,
+      llmcmp, extrap, slim, sign_head, seen-by-both, convention gap; plan show catalog_case; site decisions D629-D721.'
   step_why:
     6:
       feeds: 'D629: is the switch to catalog_v4 worth it'
