@@ -68364,10 +68364,6 @@ entries:
   decisions:
   - D628
   next:
-    1: 'Slim smoke (D395, new launch path after D721): sweep/trial_job.sh on ltu_pre_slim_TL3 50 steps (hp-idx 99, the design''s
-      pretraining HPs; timed: trainer avg s/step at batch 16384) and, chained after it, a detached fine-tune trial on sweep_config_ltumk_slim_ftTL_gg_ttbar_nlo_d4.yaml
-      from its checkpoint, then eval_delta on that; pass: exit 0 through sigma stage and plots, off-shell masks N=P, the fine-tune
-      log loading the parent''s weights and tokenizer; then delete the smoke config and both trial_0099 dirs'
     2: 'Slim pretrainings T s42, T s43, TL1, TL2, TL3 (ltu_pre_slim_*), 64000 steps at the design''s HPs: when they end, read
       per-process val curves, generate ltumk_slim_ftT / ltumk_slim_ftTL configs, drive them, seed reruns and the T-43 control'
     3: 'Slim scratch arms: 30 searches ltumk_slim_scr/scrvb (drive.py, CC); when they end prune non-best models, rerun bests
@@ -70567,7 +70563,6 @@ entries:
       count corrected. Go bar ~141 GPU-h (D702+D707) incl. ~8 spent, Joaquin asked above it. Searched: slim, lgatr_slim (results.tex
       tab:arch: slim ~1.5x FLOPs, 3.3-3.7x worse at equal compute; D721), decisions D720-D722.'
   step_waits:
-    '1': FA-ccin2p3-b1e7738d (fine-tune smoke leg attempt 5's eval_delta, after ee5be939)
     '2': FA-ccin2p3-b1e7738d (fine-tune smoke leg attempt 5's eval_delta, after ee5be939)
     '3': FA-ccin2p3-b1e7738d (fine-tune smoke leg attempt 5's eval_delta, after ee5be939)
   targets:
@@ -70861,12 +70856,6 @@ entries:
       sweep/sweep_config_ltumk_slim_*.yaml, backups/mk_loop_targets/mk_storyline_2026-12-01.txt
     written: '2026-12-01T21:16:40+00:00'
   step_why:
-    1:
-      feeds: whether the slim launch path runs end to end and what the pretrainings cost at the slim rate
-      if:
-      - 'PASS and total (slim price + ~8 GPU-h spent on the cancelled LLoCa runs) <= ~141 GPU-h: resubmit the 5 slim pretrainings
-        and the 30 slim scratch searches'
-      - 'above ~141: ask Joaquin with the measured rate and both totals before submitting; FAIL: fix the stage, re-smoke'
     2:
       feeds: 'whether loop information transfers: from T+L against from T, both against the V/B baseline'
       if:
