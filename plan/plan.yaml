@@ -73877,8 +73877,8 @@ entries:
   step_waits:
     '6': FA-jeanzay-c31fcd57 FA-jeanzay-62f36a02 FA-jeanzay-8477e30b FA-jeanzay-89dcfeda FA-jeanzay-a2a55736 FA-jeanzay-0f098c7a
       FA-jeanzay-ed4baa8c FA-jeanzay-35e0078d FA-jeanzay-ba2ca6bf FA-jeanzay-a934e3f3 FA-jeanzay-a9f1a94f FA-jeanzay-1e15c46a
-    '7': detach lxplus_recopy (site copy CC to lxplus of the 108 catalog_v4 pools the lxplus audit gate refused, with their
-      sidecars); then restamp, then the v4 memmap prebuild on lxplus
+    '7': detached lxplus_recopy_chunks (pid 3157101, ~/.local/share/ccorch/detached/20261202-234948_lxplus_recopy_chunks.log),
+      then restamp and v4 memmap cache on lxplus
   handoff:
     state: '2026-12-02 23:20 (owner aa4dd1e020c4a4080, closed at context limit). Step 6 lr search on JZ via sweep/drive.py
       (detach catcase_lr_drive5, running): 2 trials training (FA-jeanzay-c31fcd57 v4_qn hp1860, -62f36a02 v4_pid hp1860, 6
