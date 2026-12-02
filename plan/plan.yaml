@@ -76896,6 +76896,8 @@ entries:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
     '7': FA-ccin2p3-e20f51b6
+    '8': '2026-12-03: lxplus access answering again (site run lxplus FA -- hostname) for the site copy of dc_gg_ttxh''s train
+      pool; if still denied, its prebuild on CC (one process, CPU job) instead'
   targets:
   - batch: smoke
     wall_h: 1.0
