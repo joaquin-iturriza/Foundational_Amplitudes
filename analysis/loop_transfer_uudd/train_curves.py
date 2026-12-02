@@ -82,10 +82,75 @@ def collect():
     print(f"{sum(v is not None for v in got.values())} of {len(got)} runs with curves")
 
 
+YL = r"$\langle (y_{\rm pred}-y_{\rm true})^2/2\sigma^2+\ln\sigma\rangle_{\rm val}$"
+LOOP = {"ee_uu_nlo": r"$e^+e^-\to u\bar u$, one loop", "uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$, one loop",
+        "uubar_ZZ_nlo": r"$u\bar u\to ZZ$, one loop", "uubar_ttbar_qcdborn_nlo": r"$u\bar u\to t\bar t$, one loop"}
+PRE_STEPS = 64000
+
+
+def draw_pre(D, ps):
+    """per-process validation NLL against step: tree-level processes grey, each one-loop process its colour."""
+    col = dict(zip(LOOP, (ps.C.vermillion, ps.C.blue, ps.C.green, ps.C.orange)))
+    for base, keys in (("ltr_trainpre_T", ("T s42", "T s43")), ("ltr_trainpre_TL", ("TL1", "TL2", "TL3"))):
+        fig, axs = ps.figure(ncols=len(keys)) if len(keys) == 2 else ps.figure(nrows=3)
+        for ax, k in zip(np.ravel(axs), keys):
+            pv = D["data"][D["runs"][k]]["proc_val_losses_no_reg"]
+            if k.startswith("T s"):   # the two seeds of the tree-level pretraining, told apart
+                ax.plot([], [], color="none", label=f"tree-level pretraining, seed {k[3:]}")
+            tree = [p for p in pv if p not in LOOP]
+            for i, p in enumerate(tree):
+                c = pv[p]
+                ax.plot(PRE_STEPS / len(c) * np.arange(1, len(c) + 1), c, color=ps.C.grey, alpha=0.6,
+                        label=f"{len(tree)} tree-level processes" if i == 0 else None)
+            for p in LOOP:
+                if p in pv:
+                    c = pv[p]
+                    ax.plot(PRE_STEPS / len(c) * np.arange(1, len(c) + 1), c, color=col[p], label=LOOP[p])
+            ax.set_yscale("symlog", linthresh=1.0)
+            ax.set_xlabel("training step"); ax.set_ylabel(YL)
+            ps.legend(ax, "upper right")
+        ps.save(fig, os.path.join(HERE, "figs", base))
+
+
+def draw_targets(D, ps):
+    """per target, one panel per network: the validation NLL of the best run at each D_train, colour = log10 D_train."""
+    import matplotlib as mpl
+    cmap = mpl.colors.ListedColormap(ps.sequence(len(KS)))
+    norm = mpl.colors.BoundaryNorm(np.arange(len(KS) + 1) * 0.5 + KS[0] / 2 - 0.25, cmap.N)
+    for p in PROBES:
+        fig, axs = ps.figure(ncols=2, nrows=2)
+        for ax, a in zip(np.ravel(axs), ARMS):
+            for i, k in enumerate(KS):
+                r = D["data"].get(D["runs"].get(f"{p}/{a}/d{k}"))
+                if r is None:
+                    continue
+                c = r["val_curve"]
+                ax.plot(r["validate_every"] * np.arange(1, len(c) + 1), c, color=cmap(i))
+            ax.set_yscale("symlog", linthresh=1.0)
+            ax.set_xlabel("training step"); ax.set_ylabel(YL)
+            ax.plot([], [], color=ps.C.grey, label=NAME[a])   # the panel's network; the colour bar gives D_train
+            ps.legend(ax, "upper right")
+            ps.process_label(ax, LAB[p], loc="lower left")
+            ps.colorbar(ax, mpl.cm.ScalarMappable(norm=norm, cmap=cmap), r"$\log_{10} D_{\rm train}$")
+        ps.save(fig, os.path.join(HERE, "figs", f"ltr_train_{p}"))
+
+
+def report(D):
+    """per run: where its validation NLL is lowest and how far it ends above that (the read is at the lowest)."""
+    for key, run in D["runs"].items():
+        r = D["data"][run]
+        v = np.array(r["val_curve"] if "val_curve" in r else r["val_loss_no_reg"])
+        ve = r.get("validate_every") or PRE_STEPS / len(v)
+        i = int(np.argmin(v))
+        print(f"{key:36s} min {v[i]:9.3g} at step {int((i + 1) * ve):6d} of {int(len(v) * ve):6d}, "
+              f"end {v[-1]:9.3g} (+{v[-1] - v[i]:.3g})")
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["collect"]:
         collect(); sys.exit()
     D = json.load(open(OUT))
-    for key, run in D["runs"].items():
-        r = D["data"].get(run)
-        print(key, run, None if r is None else r["keys"])
+    report(D)
+    import plot_style as ps
+    draw_pre(D, ps)
+    draw_targets(D, ps)
