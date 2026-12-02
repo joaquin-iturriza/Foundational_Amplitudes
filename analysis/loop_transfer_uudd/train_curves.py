@@ -105,8 +105,7 @@ def draw_pre(D, ps):
         v = r["val_mse_curve"]
         ax.plot(steps(r, len(v)), v, color=c, label=PRE_NAME[k], ls="--" if k == "T s43" else "-")
     ax.set_yscale("log"); ax.set_xlabel("training step"); ax.set_ylabel(YL)
-    lo, hi = ax.get_ylim()
-    ax.set_ylim(lo, hi * (hi / lo))   # the five-row legend takes the top half: the curves in the bottom half
+    ax.set_ylim(top=10.0)   # one decade above the curves' start (1): the legend sits over steps past ~10000, where they are below 0.03
     ps.legend(ax, "upper right")
     ps.save(fig, os.path.join(HERE, "figs", "ltr_trainpre"))
 
