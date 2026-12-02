@@ -91,9 +91,13 @@ print("LTREAD " + json.dumps(out))
 
 
 def best(sweep):
-    """(trial dir name, val_loss) of a driven search's lowest-val_loss trial, None before any result."""
+    """(trial dir name, val_loss) of a driven search's lowest-val_loss trial among its first 8 (the 8-trial search;
+    Joaquin 2026-12-02: every cell read at its first 8 trials, a widened window's trials 9-16 ignored), None before any
+    result."""
+    st = json.load(open(os.path.join(ROOT, "sweeps_local", sweep, "driver_state.json")))["trials"]
+    first8 = {int(t["hp_idx"]) for t in st.values() if int(t["idx"]) < 8}
     rs = [json.load(open(f)) for f in glob.glob(os.path.join(ROOT, "sweeps_local", sweep, "results", "*.json"))]
-    rs = [r for r in rs if r.get("val_loss") is not None and np.isfinite(r["val_loss"])]
+    rs = [r for r in rs if int(r["hp_idx"]) in first8 and r.get("val_loss") is not None and np.isfinite(r["val_loss"])]
     if not rs:
         return None
     r = min(rs, key=lambda r: r["val_loss"])
@@ -165,16 +169,8 @@ def seed_stats(vals):
     return {"median": float(np.median(v)), "min": float(v.min()), "max": float(v.max()), "n": int(v.size)}
 
 
-def edge_cells():
-    """{(probe, arm, k)} of the cells whose first-8 best lr sits in its window's outer 10% (edge_trials.cells()): held
-    out of the verdicts while Joaquin's call on them (16 trials or read at 8) is open."""
-    from edge_trials import cells
-    return {c for c, v in cells().items() if v["edge"]}
-
-
 def read():
     z = np.load(NPZ)
-    edge = edge_cells()
     spread = json.load(open(os.path.join(ROOT, "analysis", "transfer", "relmeasure_cells.json")))["search_spread"]
     res = {"cells": {}, "comparisons": {}, "src": "analysis/loop_transfer_uudd/transfer_read.py read"}
     for p in PROBES:
@@ -187,7 +183,6 @@ def read():
                     m = {sd: measures(z[f"{t}/vt"], z[f"{t}/vp"], z[f"{t}/born"]) for sd, t in rr.items()}
                     q = {key: seed_stats([m[s][key] for s in m]) for key in m[next(iter(m))]}
                     q["runs"] = rr; q["raw"] = {sd: str(z[f"{t}/raw"]) for sd, t in rr.items()}
-                    q["edge"] = (p, a, k) in edge
                     res["cells"][f"{p}/{a}{ctl}/d{k}"] = q
     C = res["cells"]
     for p in PROBES:
@@ -201,7 +196,7 @@ def read():
             per = {}
             for k in KS:
                 w, l = C.get(f"{p}/{win}/d{k}"), C.get(f"{p}/{lose}/d{k}")
-                if not (w and l) or (p, win, k) in edge or (p, lose, k) in edge:
+                if not (w and l):
                     continue
                 r = l["med_abs_ln"]["median"] / w["med_abs_ln"]["median"]    # > 1: `win` is better
                 own = max(c["med_abs_ln"]["max"] / c["med_abs_ln"]["min"] for c in (w, l))
@@ -235,26 +230,21 @@ def read():
 
 def answer(R, STY):
     """The study's answer: median |ln| on the test events against D_train, the four networks, one panel per target;
-    the 3-seed median with bars from the smallest to the largest seed; edge cells hollow (outside the verdicts)."""
+    the 3-seed median with bars from the smallest to the largest seed; an unread cell is a gap, never bridged."""
     import matplotlib.pyplot as plt
     import plot_style as ps
     fig, axs = ps.figure(1, 3, sharex=True)   # one column of three: three across overruns the page width
     for ax, p in zip(np.ravel(axs), PROBES):
         for a in ARMS:
-            ks = [k for k in KS if f"{p}/{a}/d{k}" in R]
-            c = [R[f"{p}/{a}/d{k}"]["med_abs_ln"] for k in ks]
-            d, m = np.array([10 ** (k / 2) for k in ks]), np.array([x["median"] for x in c])
-            lo, hi = m - [x["min"] for x in c], [x["max"] for x in c] - m
-            e = np.array([R[f"{p}/{a}/d{k}"].get("edge", False) for k in ks], bool)
-            ax.plot([10 ** (k / 2) for k in KS], [R[f"{p}/{a}/d{k}"]["med_abs_ln"]["median"] if k in ks else np.nan
-                                                  for k in KS], color=STY[a]["color"],
-                    label=NAME[a].replace("\n", " "))   # an unread cell is a gap, never bridged
-            for sel, face in ((~e, None), (e, "none")):
-                ax.errorbar(d[sel], m[sel], yerr=[lo[sel], hi[sel]], ls="none", capsize=2, mfc=face, **STY[a])
+            c = [R.get(f"{p}/{a}/d{k}", {}).get("med_abs_ln") for k in KS]
+            d = np.array([10 ** (k / 2) for k in KS])
+            m = np.array([x["median"] if x else np.nan for x in c])
+            lo = m - np.array([x["min"] if x else np.nan for x in c])
+            hi = np.array([x["max"] if x else np.nan for x in c]) - m
+            ax.errorbar(d, m, yerr=[lo, hi], capsize=2, label=NAME[a].replace("\n", " "), **STY[a])
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(YLAB)
         ps.process_label(ax, LAB[p])
-    np.ravel(axs)[0].plot([], [], ls="none", marker="o", mfc="none", color="k", label=r"best $\eta$ at window edge")
     ps.layout(fig); ps.apply_headroom(fig)
     ps.legend_free(np.ravel(axs)[0])
     ps.save(fig, os.path.join(FIG, "ltr_answer")); plt.close(fig)
