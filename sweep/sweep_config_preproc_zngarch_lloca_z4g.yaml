@@ -14,7 +14,7 @@ cluster:
 paths: null
 sweep_name: preproc_zngarch_lloca_z4g
 base_config: ${PROJECT_DIR}/analysis/preproc_settle/zng_lloca_base
-n_trials: 8
+n_trials: 16   # 8 + 8 (2026-12-02 edge repair: the first 8's best hp_0369 sat at the lr, muon_weight_decay, regularization_lambda, eta_min window edges; windows widened 3x past those edges by sweep/extend_sweep.py, observations kept)
 dyhpo:
   surrogate: gp
   n_candidates: 2000
@@ -22,7 +22,7 @@ dyhpo:
   seed: 42
   n_startup: 3
   total_budget: 10000
-  waves: [3, 3, 2]
+  waves: [3, 3, 2, 3, 3, 2]
 fidelity_schedule:
   t_steps: [200000]
 fixed_params:
@@ -55,10 +55,10 @@ fixed_params:
 range_extension:
   enabled: false
 search_space:
-- {name: training.lr, type: float_log, low: 8.3e-04, high: 7.5e-03}   # [c/3, 3c], c = 2.49e-3: the D507 Z+4g Muon searches' bests carried to t = 2e5 by the high-D row's decay t^-0.525 (analysis/preproc_settle/lr_centre_zng.py; the AdamW surface alone gives 5.95e-4, below: a Muon search centres on its own searches, fa-canonical-setup)
-- {name: training.muon_weight_decay, type: float_log, low: 1.0e-03, high: 0.3}
-- {name: training.regularization_lambda, type: float_log, low: 1.0e-10, high: 1.0e-06}
+- {name: training.lr, type: float_log, low: 8.3e-04, high: 2.25e-02}   # [c/3, 9c] (top widened from 3c on 2026-12-02, edge repair), c = 2.49e-3: the D507 Z+4g Muon searches' bests carried to t = 2e5 by the high-D row's decay t^-0.525 (analysis/preproc_settle/lr_centre_zng.py; the AdamW surface alone gives 5.95e-4, below: a Muon search centres on its own searches, fa-canonical-setup)
+- {name: training.muon_weight_decay, type: float_log, low: 3.3e-04, high: 0.3}
+- {name: training.regularization_lambda, type: float_log, low: 1.0e-10, high: 3.0e-06}
 - {name: training.cosanneal_warmup_frac, type: float_uniform, low: 0.05, high: 0.2}
-- {name: training.cosanneal_eta_min, type: float_log, low: 1.0e-10, high: 1.0e-07}
+- {name: training.cosanneal_eta_min, type: float_log, low: 1.0e-10, high: 3.0e-07}
 - {name: ema, type: categorical, choices: ["false", "true"]}
 - {name: training.ema_decay, type: float_uniform, low: 0.9, high: 0.999}
