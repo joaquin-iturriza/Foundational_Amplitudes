@@ -71534,6 +71534,18 @@ entries:
       4 trials x 4 cells at T/4 = 33539 steps 20.5; zero-shot reads ~14 and fine-tunes ~38 (LLoCa estimates, upper bounds),
       smoke ~1: ~135 GPU-h in all, of which the pretraining phase (search, production, reads, smoke) ~97 GPU-h. Validation,
       final evaluation and sigma stage not in these; the D395 smoke reads them.'
+  - at: '2026-12-02T01:49:47+00:00'
+    text: '2026-12-02 Joaquin''s go for step 6 (main session recorded it) came with: ''make sure the data is correct''. Data
+      audit tool tools/audit_pools.py @9ec240d38 (labels relabelled at the current generator on the first --head rows, alpha_s
+      sidecar length and rule, sidecar card vs backend card, identity/Born sidecars, finiteness/zero/negative) writes <pool>.audit.json
+      keyed on pool_identity + mtime + alphas sidecar; gate: data.require_audit (config default false) checked in experiment.init_data,
+      set true by the catcase configs; sweep/lr_law.require_audit makes new pretraining sweep configs set it at submission
+      (drive.py, generate_sweep.py; sweeps already started skip). tests/test_audit_pools.py passes. Pools to audit for step
+      6: 15545 (catalog_v4_train 8701 incl. default-share sources as resolved locally, Daniel b-free train 2970, his held-out
+      243, our probes 3631). First site test (CPU job 65477363 on H6/HD5 probes) found a tool gap: HD5 pools are MadEvent
+      Born events labelled by MadLoop (lhe label rule virt), and the audit sent them to the tree standalone, whose ensure_backend
+      tried to BUILD a standalone_cpp for gg->ZH loop under mg5amcnlo/hd_gg_zh_loop_standalone (failed; side effect left there).
+      A resubmitted copy (65477388) was cancelled. Not run yet: the full audit.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
