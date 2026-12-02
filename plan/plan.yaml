@@ -71811,7 +71811,7 @@ entries:
     agent: aa4dd1e020c4a4080
     state: working
     since: '2026-12-02T16:50:03+00:00'
-    state_at: '2026-12-02T21:54:03.598000+00:00'
+    state_at: '2026-12-02T22:02:27.930000+00:00'
     context: 294301
     context_at: '2026-12-02T22:02:40+00:00'
   findings:
@@ -76185,9 +76185,9 @@ entries:
       - 'none affected: record the census as complete'
   owner:
     agent: a3a5d2152d0fc9d0a
-    state: working
+    state: stopped
     since: '2026-12-02T14:13:24+00:00'
-    state_at: '2026-12-02T21:55:57.063000+00:00'
+    state_at: '2026-12-02T21:58:01.043000+00:00'
     context: 238074
     context_at: '2026-12-02T21:56:26+00:00'
   designs:
