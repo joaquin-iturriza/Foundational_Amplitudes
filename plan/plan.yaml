@@ -70839,7 +70839,7 @@ entries:
       count corrected. Go bar ~141 GPU-h (D702+D707) incl. ~8 spent, Joaquin asked above it. Searched: slim, lgatr_slim (results.tex
       tab:arch: slim ~1.5x FLOPs, 3.3-3.7x worse at equal compute; D721), decisions D720-D722.'
   step_waits:
-    '1': 'FA-ccin2p3-e96841ae FA-ccin2p3-04cd4463 FA-ccin2p3-06fcafa0 FA-ccin2p3-86d0d411 FA-ccin2p3-b6a766a5 FA-ccin2p3-676ab976
+    '1': FA-ccin2p3-e96841ae FA-ccin2p3-04cd4463 FA-ccin2p3-06fcafa0 FA-ccin2p3-86d0d411 FA-ccin2p3-b6a766a5 FA-ccin2p3-676ab976
       FA-ccin2p3-634e848d FA-ccin2p3-6cc09331 FA-ccin2p3-5c05ddde FA-ccin2p3-58f1399d FA-ccin2p3-11a24ea3 FA-ccin2p3-3a5e4a84
       FA-ccin2p3-53abc420 FA-ccin2p3-b7572241 FA-ccin2p3-fd1ab4ff FA-ccin2p3-9713edc8 FA-ccin2p3-2c9ba074 FA-ccin2p3-9dfc24f6
       FA-ccin2p3-ac728e80 FA-ccin2p3-592c2250 FA-ccin2p3-762f809c FA-ccin2p3-e69ed71b FA-ccin2p3-5c2bd919 FA-ccin2p3-ac12863b
@@ -70847,7 +70847,7 @@ entries:
       FA-ccin2p3-cad96b72 FA-ccin2p3-0c67520e FA-ccin2p3-84afd70c FA-ccin2p3-c7a589e8 FA-ccin2p3-a2e06990 FA-ccin2p3-2dcabd6d
       FA-ccin2p3-bbfe9efe FA-ccin2p3-baf3130c FA-ccin2p3-5cbd93a6 FA-ccin2p3-6fae2768 FA-ccin2p3-8008ba86 FA-ccin2p3-678c1a3d
       FA-ccin2p3-279ae0cf FA-ccin2p3-1985d143 FA-ccin2p3-f43264a1 FA-ccin2p3-5c6e4865 FA-ccin2p3-5f6d0695 FA-ccin2p3-95fc02e4
-      FA-ccin2p3-f481fa0c FA-ccin2p3-0993e6b0 FA-ccin2p3-2fc28501 FA-ccin2p3-90049314 '
+      FA-ccin2p3-f481fa0c FA-ccin2p3-0993e6b0 FA-ccin2p3-2fc28501 FA-ccin2p3-90049314 FA-ccin2p3-1ede8c47
     '2': detach:ltumk_slim_scr_edge_drive (pid 939774, log ~/.local/share/ccorch/detached/20261202-052524_ltumk_slim_scr_edge_drive.log)
     '3': detach:ltumk_slim_ft_drive (pid 941578, log ~/.local/share/ccorch/detached/20261202-052618_ltumk_slim_ft_drive.log)
   targets:
