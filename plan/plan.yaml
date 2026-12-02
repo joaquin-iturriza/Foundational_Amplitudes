@@ -75287,7 +75287,7 @@ entries:
       - 'Joaquin no: the section keeps its single-seed wording; step dropped'
   owner:
     agent: a90df9bdef5e5dc3a
-    state: working
+    state: closed
     since: '2026-12-01T23:43:09+00:00'
     state_at: '2026-12-02T01:11:55.972000+00:00'
     context: 236165
@@ -76200,46 +76200,34 @@ entries:
     start: '2026-12-02T00:04:14+00:00'
     at: '2026-12-02T00:04:14+00:00'
   handoff:
-    state: 'Step 8 (relabel of catalog_v4 tree _smix pools labelled at top width 0 to WT 1.4915, D145) is in progress. Pass
-      1: 16 CPU jobs on CC, run ids in analysis/extrap_explain/data/relabel_pass1_runs.txt, code @14fe95f3e1, design passed
-      2026-12-01 21:50, target 0.7 h. It read 5079 pools: 4131 reproduced; 670 relabelled (the val and test pools of all 305
-      processes in wt0_processes.json, plus 60 of their train pools); 13 train pools of the 305 already reproduced (<= 5e-9);
-      278 train pools refused because their .alphas.npy holds 10000 rows that are stale (left from an earlier, shorter pool,
-      off the alpha_s rule on every row; list in analysis/extrap_explain/data/stale_alphas_train.json, 231 of them in the
-      305). No half-writes: 670 .pre_relabel files, each with its .relabel.json, no tmp files; .pre_relabel disk 2.91 GB;
-      /sps had 13.3 GB free. Events E11719-E11734 acked. Fix: relabel_pools rewrites a short stale sidecar whole (9716d7b6d).
-      Shared loaders refuse a sidecar of the wrong length: data_mmap.load_alphas, used by the memmap build, experiment.py
-      and the cache key _alphas_identity (2e3d4cf4b, 5aea02d9c); check_site_data flags it; memmap fingerprint re-recorded
-      without an MMAP_VERSION bump. repo-reviewer PASS, watermark 5681f5a82. Pass 2: --select v4 --roles train --apply, 16
-      jobs, run ids in relabel_pass2_runs.txt, code @308998e2a2, target 0.4 h, manifests @OUT@/relabel_manifest_t2_<k>.jsonl.
-      It ENDED CLEAN (event E11775) and is NOT READ YET. Next: (a) read pass 2''s logs and manifests: the 278 sidecars rewritten,
-      pools relabelled, any refused, du of .pre_relabel and .alphas.pre_relabel, df; re-run any refused pool. (b) site copy
-      FA ccin2p3 lxplus --overwrite of the 305 processes'' relabelled val/test _smix pools (with .relabel.json and .alphas.npy);
-      check lxplus''s 131 train _smix pools and Jean Zay for stale sidecars (tools/check_site_data.py now flags them). (c)
-      Tell the catalog_case owner a3644fabd50ef33a7 that the relabel has ended, with the counts: its step 6 data waits on
-      it. (d) Read tools/stale_alphas_runs.py''s CPU jobs (site run --job --item extrap_explain <site> FA -- python tools/stale_alphas_runs.py,
-      re-call on ccin2p3 and jeanzay to read; the local artifact mirror found no affected run among 6851 configs, 7 ''recipe
-      unreadable'' lines for KIT recipes not in the checkout); any listed run goes to the main session for Joaquin. (e) Step
-      5''s REREAD of the 7 W-plus-b probes (REREAD of the legs_v4 batch: legs_v4pools for their chunks, the atmap reads of
-      3 arms, collect) and redraw legs_v4_shape_errors. (f) Correct results.tex l.254 (''data carry WT 1.4915'') with the
-      WT-0 finding and the relabel. The copy-test figures, redrawn 2026-12-02 for Joaquin''s comments, are with the main session:
-      8 cold reads READABLE, captions in the earlier hand-back; Tilman''s question answered there (DlessIn / DlessInNoDiag,
-      recipes/catalog_daniel_train.yaml: dc_uux_ttxh trained, dc_gg_ttxh held out).'
-    decisions: 'Joaquin''s: D145 (''do 1.4915 for all''), D632, D641, D613/D614/D636, D623 holds steps 2 and 4. Mine (the
-      next owner re-justifies each): (1) the relabel runs over every catalog_v4 tree _smix pool of every role, not only the
-      305 processes, because train and test of the others had never been read; it writes only pools off by more than 1e-6
-      (design reviewer PASS). (2) A short sidecar that disagrees with the rule is stale and is rewritten from the rule; a
-      full-length one that disagrees still refuses. (3) No MMAP_VERSION bump: the cache bytes are unchanged and a stale cache
-      is unreachable through the key (repo-reviewer agreed). (4) Old files kept as .pre_relabel hard links plus manifests;
-      nothing deleted. (5) A 5 GB free-disk floor on /sps: refusal only.'
-    ruled_out: 'As before. The top-width card variants as cause (the indented card = WT 0 is the cause). The short train sidecars
-      as valid prefixes of their pools: every row is off.'
-    running: none (pass 2 ended, E11775 open for the next owner; the stale_alphas_runs CPU jobs on ccin2p3 and jeanzay may
-      have ended, unread)
-    files: tools/relabel_pools.py, tests/test_relabel_pools.py, tools/stale_alphas_runs.py, data_mmap.py (load_alphas, pool_rows,
-      _alphas_identity), tools/check_site_data.py, scripts/job_extrap_copy.sh (relabel stage, @OUT@), analysis/extrap_explain/data/wt0_processes.json,
-      stale_alphas_train.json, relabel_pass1_runs.txt, relabel_pass2_runs.txt, analysis/extrap_explain/copy_test.py and figs/copy_*
-    written: '2026-12-01T23:32:30+00:00'
+    state: 'Step 8 (relabel to WT 1.4915) is DONE on CC: 5079 pools read, 670 rewritten (val+test of the 305 + 60 train),
+      278 stale train alpha_s sidecars rewritten, old files kept as .pre_relabel (2.91 GB + 22 MB); results.tex l.254 corrected
+      (3af9357b2). Close-out open: (a) the CC->lxplus copy of the 610 val/test pools + .relabel.json (detached relabel_copy_lxplus,
+      slow: EOS dir ops hang while it writes); then check 3 pools'' sha vs CC and the lxplus train sidecars by stat of the
+      278 named files only (scratchpad lx_stale cmd; a full dir listing times out). (b) stale_alphas_runs: CC read (analysis/extrap_explain/data/stale_alphas_runs_cc.txt,
+      68f26e311): 20 pretrain_data_saving runs (runs/data_saving/dsave_parent_*) read the 278 stale sidecars (10000 rows,
+      target_physics_orders on): already reported to the main session for Joaquin and that entry''s owner a615bb43cac09b049
+      (via main); size of the alpha_s error not measured. Jean Zay rescan: detached jz_stale_scan2 (sync then site run --job;
+      re-call to read). Step 5: the 7 W-plus-b probes re-read (collect FA-ccin2p3-76a38f7f): all NO. But the own reads re-run
+      in chunks 0,1,5 do not reproduce 12-01''s for the other held-out probes (finding 2026-12-02): the determinism check
+      FA-ccin2p3-99415f0e (v4_trial1262 own chunk 2) -> collect 9793a6cd decides whether the zero-shot read drifts; then re-read
+      everything at one commit and redraw legs_v4_shape_errors (not sent: it mixed dates). The 12-02 fetch (legs_collect.json,
+      legs_reads.npz, legs_test.json) is saved in the session scratchpad legs_1202/, HEAD keeps the 12-01 data; the 12-01
+      reads for comparison: git show HEAD:analysis/extrap_explain/data/legs_reads.npz. Step 9 (seed twins, ~29 GPU-h for all
+      7 networks, 3.4 for Daniel''s 4) waits on Joaquin''s answer to the plan ask.'
+    decisions: 'Joaquin''s: D145, D632, D641 (seeds decided after the copy test: question asked), D613/D614/D636, D623 holds
+      steps 2 and 4. Mine: relabel scope every catalog_v4 tree _smix pool (reviewer PASS); short stale sidecars rewritten
+      from the rule; no MMAP_VERSION bump (the cache key hashes pool bytes, rewritten pools change >= 31% rows); lxplus copy
+      of pool + .relabel.json only (val/test sidecars were not rewritten); step 5 re-read covers whole chunks 0,1,5 as the
+      design''s stages; KIT-recipe configs in the stale scan judged not affected (kit_A_* recipes name no catalog_v4 _smix
+      pool: inferred from names, not read).'
+    ruled_out: As before; the relabel or the diagram sidecars as the cause of the own-read drift (drift starts before any
+      relabelled process; sidecars dated 10-26).
+    running: FA-ccin2p3-99415f0e -> 9793a6cd (determinism check, CPU); detached relabel_copy_lxplus and jz_stale_scan2
+    files: tools/relabel_pools.py, tools/stale_alphas_runs.py, analysis/extrap_explain/legs_test.py, copy_collect.py, scripts/job_extrap_copy.sh
+      (legs_v4pools takes the chunk as $2, legs_v4e as $4), analysis/extrap_explain/data/{wt0_processes.json,stale_alphas_train.json,stale_alphas_runs_cc.txt,relabel_pass1_runs.txt,relabel_pass2_runs.txt},
+      tools/zero_shot_parent.py
+    written: '2026-12-02T01:28:16+00:00'
   findings:
   - at: '2026-11-28T20:36:53+00:00'
     text: 'Smoke FA-ccin2p3-41e98a01 failed in neighbour_pools.py: the Daniel-catalog standalone dc_gg_ttxh_standalone had
