@@ -77244,6 +77244,12 @@ entries:
     units: null
     start: '2026-12-02T11:50:20+00:00'
     at: '2026-12-02T11:50:20+00:00'
+  - batch: swaptth_full
+    wall_h: 2.0
+    jobs: 1
+    units: null
+    start: '2026-12-02T11:50:40+00:00'
+    at: '2026-12-02T11:50:40+00:00'
   handoff:
     state: 'Steps 8/9 (old numbering) of the re-read readout done 2026-12-02: copy test unchanged (0 of 440 pair values moved
       > 2%, reads max |dq| 0.0088; copy figures stand); legs moved a few per cent per probe, the 7 W-plus-b probes now read
