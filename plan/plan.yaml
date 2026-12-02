@@ -70902,7 +70902,7 @@ entries:
   step_waits:
     '2': 'FA-ccin2p3-2deeed41 FA-ccin2p3-43c96b02 FA-ccin2p3-53fd511d FA-ccin2p3-6e73be7d FA-ccin2p3-9f1ac3d4 FA-ccin2p3-ae43756d
       FA-ccin2p3-bce4a8b9 FA-ccin2p3-ddee3f76 FA-ccin2p3-f94e5163 '
-    '3': detach ltu_collect (transfer_read.py collect of the 147 new runs, CC CPU jobs) then read + plot ltr_answer
+    '3': detach ltu_rerun22 (test eval of the 5 fine-tune edge bests into zz_delta; then collect those 5 and redraw ltr_answer)
     '4': detach ltu_rerun22 (22 d8 trial dirs rerun, eval_delta into zz_delta_trials; read the log for the earlier failure)
   targets:
   - batch: ltuudd_vob_born
