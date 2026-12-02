@@ -55,6 +55,7 @@ fixed_params:
   data.internal_mass_pdgs: '''[23,6,25,24]'''
   training.muon_weight_decay: 0.01
   training.cosanneal_eta_min: 1.0e-08
+  data.require_audit: 'true'
   data.processes_file: ${PROJECT_DIR}/recipes/catalog_v4_train.yaml
   data.use_PIDs: 'true'
 search_space:

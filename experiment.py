@@ -1662,6 +1662,14 @@ class AmplitudeExperiment(BaseExperiment):
         roles     = ("train", "val", "test")
         count_key = {"train": "n_train", "val": "n_val", "test": "n_test"}
 
+        # data.require_audit: every stored pool of the recipe passed tools/audit_pools.py at its current bytes (labels
+        # reproduced, alpha_s, card, sidecars); a pool never audited, failed or changed since refuses the run
+        if bool(self.cfg.data.get("require_audit", False)):
+            from tools.audit_pools import gate
+            bad = gate([self.cfg.data.processes_file])
+            assert not bad, (f"data.require_audit: {len(bad)} pools without a passing audit at their current bytes "
+                             f"(tools/audit_pools.py), e.g. {bad[:3]}")
+            LOGGER.info(f"data.require_audit: every pool of {self.cfg.data.processes_file} passed its audit")
         # --- materialize the three role pools (frozen val/test, cached train) ---
         # require_cache (default true on the recipe path) means a GPU training job
         # never generates data inline — it expects the prebuild job

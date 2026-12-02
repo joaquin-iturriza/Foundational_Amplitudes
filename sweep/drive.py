@@ -80,7 +80,7 @@ except ImportError:
 import siteconf                                   # noqa: E402
 from sweep.dyhpo_sampler import DyHPOSampler     # noqa: E402
 from sweep.generate_sweep import init_sampler    # noqa: E402
-from sweep.lr_law import apply_lr_law, require_explicit_defaults    # noqa: E402
+from sweep.lr_law import apply_lr_law, require_audit, require_explicit_defaults    # noqa: E402
 from sweep import ordering                        # noqa: E402
 
 SITE = os.path.expanduser("~/.local/bin/site")
@@ -144,7 +144,7 @@ class Sweep:
     def __init__(self, config_path, a):
         self.config_rel = os.path.relpath(os.path.abspath(config_path), ROOT)
         with open(config_path) as f:
-            self.cfg = apply_lr_law(require_explicit_defaults(siteconf.resolve(yaml.safe_load(f)), config_path))
+            self.cfg = apply_lr_law(require_audit(require_explicit_defaults(siteconf.resolve(yaml.safe_load(f)), config_path), config_path))
         self.cfg.setdefault("fixed_params", {}).setdefault("seed", 42)
         self.name = self.cfg["sweep_name"]
         self.dir = (tempfile.mkdtemp(prefix="zz_drive_dry_%s_" % self.name) if a.dry_run

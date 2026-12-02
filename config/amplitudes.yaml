@@ -49,6 +49,7 @@ data:
  # never spent materializing data. Set false to allow inline generation (e.g. a
  # quick local/dev run without a separate prebuild step).
  require_cache: true
+ require_audit: false   # true: refuse pools without a passing tools/audit_pools.py stamp at their current bytes (pretraining sweep configs must set it, sweep/lr_law.py)
  # Per-dataset load caps (recipe path): the frozen pools may hold far more than a
  # single run trains on (e.g. 10M/process). Only this many train / val+test events
  # per process are pulled into memory (mmap slice — the full file is never read).
