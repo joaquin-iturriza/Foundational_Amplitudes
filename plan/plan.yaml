@@ -77386,6 +77386,25 @@ entries:
       kind''s table is named; lloca config loads the V100 tables (each must exist); scoped to the encoder set-up (catalog_case
       owner checked: its slim step 6 untouched). Table copied to Jean Zay (sha256 e730d05f... equal to CC); lxplus copy failed:
       its AFS/EOS token has lapsed (Permission denied on /eos/user/j and ~/.bashrc, retried once), needs Joaquin''s relogin.'
+  - at: '2026-12-02T06:54:49+00:00'
+    text: '2026-12-02: census of diagram-input networks by CPU kernel family (read-only agent; tables in scratchpad D.pkl).
+      Scope: every LLoCa diagram config uses llm4lhc (4554 of 4555), so the whole lineage takes its Laplacian PEs from the
+      node''s LAPACK kernel: catalog_v3 dimensionless, catalog_v4 short/long incl. trial_1262 and pidqn, catalog_norm_short
+      DlessIn*, data_saving parents and fine-tunes, kit, ftmech, selres, tp_zng, muon_hp_ft, llmcmp_c_*, tp3_hp58fte, tp3_levdiag.
+      Measured families: A = CC V100 (Xeon 4214R) and htc 0143 (EPYC 9335); B = htc 0025 (EPYC 7302), with 12 nodes 0026-0063
+      shown B by the bisect. Flagged (trained in one family, read or fine-tuned in another or unknown): (1) trial_1262 (V100):
+      extrap_explain reads on B/B? (bisect, copy/legs 66cc1a76 7c32cd8d 66634785 2522db28 75e94aeb 2d93ba09 ea0dc311 c44c14bc)
+      and 12 legs_v4e 12-01 reads on unmeasured htc 0064-0372. (2) pidqn pid/qn (V100): most of their 31/36 extrap_explain
+      reads on B? or unmeasured htc. (3) catalog_norm_short DlessIn/DlessInOrd/_notop: training node unknown (logs gone),
+      reads on B?/unmeasured htc, protected only for graphs in Daniel''s 29. (4) dsave_parent_finale_zng_uq_w_noset (trained
+      H100 0202, CPU unknown) fine-tuned by 77 V100 ftmech runs. (5) zng_uq_w_cc (V100 0108) fine-tuned on H100 (6460d605
+      acbbb1c8 a71a0f51 75e4c6cc). (6) lxplus-trained parents (heldoutbbzz_cosrerun2, wsdrerun3, zng_uq finale, llmcmp_c_level
+      trial_1860) used on CC. (7) CC V100 parents fine-tuned on lxplus (heldoutqqg_a2 28, zng_uq_w_cc 23, heldout_r4 14, heldoutbbzz
+      9, wsd 9, snapfp32 7). (8) llmcmp_c_qperp trial_1860 read on H100 and unknown GPUs. Not flagged: ~690 data_saving V100->V100
+      fine-tunes, kit_hpo, dan_zeroshot_v4. Undetermined: 3342 CC runs not read, lxplus logs unreadable (token lapsed), CC
+      logs >30 days gone, all Jean Zay sweeps. Next owner: measure the H100 (ccwgslurm0200-0202), lxplus, Jean Zay and htc
+      0064+/0144/0319+ kernels with lap_table (check vs the V100 table), then name which reads and figures of other entries
+      change.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
