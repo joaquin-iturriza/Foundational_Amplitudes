@@ -37,7 +37,7 @@ case "$CCORCH_SITE" in
     conda activate /lustre/fswork/projects/rech/itg/ulm49ia/conda/envs/foundational
     export WORK="${WORK:-/lustre/fswork/projects/rech/itg/ulm49ia}"
     export SCRATCH="${SCRATCH:-/lustre/fsn1/projects/rech/itg/ulm49ia}"
-    export DATA_DIR="${DATA_DIR:-/lustre/fswork/projects/rech/itg/ulm49ia/datasets}"
+    export DATA_DIR="${DATA_DIR:-/lustre/fsn1/projects/rech/itg/ulm49ia/datasets}"   # fsn1: WORK has no inodes left (catalog_case, 2026-12-02)
     export SUBMIT_DIR="${SUBMIT_DIR:-/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes}"
     ;;
   lxplus)

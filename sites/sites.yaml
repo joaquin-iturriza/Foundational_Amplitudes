@@ -43,7 +43,7 @@ jeanzay:
   project_dir: /lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes
   sweep_dir:   /lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps
   scratch:     /lustre/fsn1/projects/rech/itg/ulm49ia
-  data_dir:    /lustre/fswork/projects/rech/itg/ulm49ia/datasets
+  data_dir:    /lustre/fsn1/projects/rech/itg/ulm49ia/datasets   # WORK out of inodes (2026-12-02)
   setup_commands:
     - source /lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sites/activate.sh
   cluster:

@@ -56,7 +56,7 @@ from pathlib import Path
 
 _WORK = os.environ.get("WORK")
 _def_root = f"{_WORK}/mg5amcnlo" if _WORK else "/home/joaquin/mg5amcnlo"
-_def_out  = f"{_WORK}/datasets"  if _WORK else "/home/joaquin/datasets"
+_def_out  = os.environ.get("DATA_DIR") or (f"{_WORK}/datasets" if _WORK else "/home/joaquin/datasets")  # DATA_DIR: the site's frozen pools (JZ: fsn1, WORK is out of inodes)
 
 MG5_BIN    = os.environ.get("MG5_BIN",        f"{_def_root}/bin/mg5_aMC")
 WORK_DIR   = os.environ.get("MG5_WORK_DIR",   _def_root)

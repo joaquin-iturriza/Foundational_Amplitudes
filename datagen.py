@@ -74,6 +74,8 @@ def frozen_dir():
     d = os.environ.get("AMP_FROZEN_DIR")
     if d:
         return d
+    if os.environ.get("DATA_DIR"):   # the site's frozen pools (sites.yaml data_dir); = $WORK/datasets except on JZ
+        return os.environ["DATA_DIR"]
     work = os.environ.get("WORK")
     return f"{work}/datasets" if work else mg.OUTPUT_DIR
 

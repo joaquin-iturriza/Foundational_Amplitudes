@@ -14,7 +14,7 @@ verify() {
   command -v gfortran >/dev/null 2>&1 || miss+=("gfortran")
   command -v g++ >/dev/null 2>&1 || miss+=("g++")
   [ -x "$BIN" ] || miss+=("MadGraph at $ROOT")
-  [ -d "$WORK/datasets" ] || miss+=("$WORK/datasets")
+  [ -d "${DATA_DIR:-$WORK/datasets}" ] || miss+=("${DATA_DIR:-$WORK/datasets}")
   # where jobs are submitted from must be writable (lxplus: AFS, which needs a live token;
   # without one every sweep generation fails with Permission denied)
   local sd="${SUBMIT_DIR:-$PROJECT_DIR}/sweeps" probe
@@ -32,7 +32,7 @@ verify() {
 }
 [ "${1:-}" = "--verify" ] && { verify; exit $?; }
 
-mkdir -p "$WORK/datasets" "${SCRATCH:-$WORK}/amp_data_cache"
+mkdir -p "${DATA_DIR:-$WORK/datasets}" "${SCRATCH:-$WORK}/amp_data_cache"
 if [ ! -x "$BIN" ]; then
   echo "installing MadGraph $MG5_VER into $ROOT"
   tmp=$(mktemp -d)
