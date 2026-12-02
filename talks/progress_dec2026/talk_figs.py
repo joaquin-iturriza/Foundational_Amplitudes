@@ -111,7 +111,6 @@ def copy_kin_tth(b="h"):
     ax.stairs(hn, e, color=ps.C.grey, ls="--", label=r"$u\bar u\to t\bar t%s$ truth, trained" % X)
     ax.set_ylim(bottom=hn[hn > 0].min() / 2)   # every filled bin of the second truth on the frame
     ax.set_xscale("log"); rr.set_xscale("log")
-    ps.process_label(ax, r"$gg\to t\bar t%s$" % X)
     ax.set_ylim(top=ax.get_ylim()[1] * 10 ** 4)   # decades above the histograms for the legend
     ps.layout(fig); ps.legend(ax, "upper left", fontsize=9)
     save(fig, "copy_kin_tth" if b == "h" else "copy_kin_tt" + b)
