@@ -72035,6 +72035,14 @@ entries:
       -R forward on the master made the re-forward a no-op). site ensure_agent_on now cancels before forwarding (~/.local/bin/site,
       tested on the PE-table copy: 1 file written to lxplus). Copies rerun as lxplus_copy_env2; site env lxplus FA follows
       only if all copies exit 0.'
+  - at: '2026-12-02T11:51:38+00:00'
+    text: '2026-12-02 ~13:00: E13025 jz_copy_datasets done (44809/44809 data-root files written to JZ fsn1, 5281 old-JZ files,
+      PE table). JZ check of the copy: tools/copy_digest.py @4dc0a2dd2 (size+md5 per listed file) on CC (ccj_0b1eb93d3b04)
+      and JZ (ccj_3d7a33637f61), compare locally (step 7); site env jeanzay FA rerun (detached jz_env). The physics re-audit
+      is not repeated on JZ: same bytes as the CC pools the gate passed, and audit_pools cannot audit the one-loop pools there
+      (their 108 MadLoop standalones are absent and never built by it). scripts/job_copy_digest.sh @9e6fee21e (same digest
+      as a registered job) committed, not submitted (submit_guard wants a pick unit for a per-site job; the ccj jobs already
+      run it).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
