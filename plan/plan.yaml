@@ -68809,9 +68809,9 @@ entries:
       text D702 approves.'
   owner:
     agent: aad17468412260677
-    state: working
+    state: stopped
     since: '2026-12-02T04:02:31+00:00'
-    state_at: '2026-12-02T07:21:11.364000+00:00'
+    state_at: '2026-12-02T07:37:13.885000+00:00'
     context: 250658
     context_at: '2026-12-02T07:44:33+00:00'
   designs:
@@ -71526,9 +71526,9 @@ entries:
     decision: D729
   owner:
     agent: a948af96025b9fc7a
-    state: working
+    state: stopped
     since: '2026-12-02T05:46:31+00:00'
-    state_at: '2026-12-02T07:27:28.426000+00:00'
+    state_at: '2026-12-02T07:34:36.761000+00:00'
     context: 211089
     context_at: '2026-12-02T07:44:52+00:00'
   findings:
