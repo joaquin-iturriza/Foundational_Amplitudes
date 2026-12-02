@@ -71958,6 +71958,17 @@ entries:
       jeanzay FA ran: checkout, env and activate OK; it reports not runnable only for the dataset-root val/test pools (6637
       of catalog_v4_train''s), whose copy (44809 files, 15.7 GB) waits on ~22k WORK inodes (JZ pruning, with Joaquin). Then:
       copy, site env again, JZ audit and gate.'
+  - at: '2026-12-02T10:44:27+00:00'
+    text: '2026-12-02 ~10:15: D395 smoke3 read (FA-ccin2p3-229d68a9, interactive V100-SXM2, @d1020d348): catcase_smoke3_v4_qn:
+      propagator masks 1153/1153 (dan_pid 990/990 in smoke2); data load 27 min (09:24 to 09:51), 50 steps in 1.1 min (validating
+      every step), evaluation and plots 3.5 min, plots_0 and per_process_metrics written; sigma stage started (data reused;
+      250 sigma-only steps 09:59-10:00, its val predictions saved 10:03), then the srun was cancelled at 39 min elapsed (sacct
+      CANCELLED by our uid; 1 h limit; client log shows no cause) before the sigma stage''s evaluation ended and before dan_pid
+      ran. Peak RSS (sacct MaxRSS): 99.1 GB in this job (v4_qn incl. sigma stage), 84.1 GB in smoke2 (dan_pid at model init):
+      128G is needed and fits. Run dir 42 MB, 33 files (under the 100 MB the disk plan allows). Not yet seen: the sigma stage''s
+      end and the dan_pid run on the new slim PID path (@c6d840a8b). Completion smoke4 on the batch partition FA-ccin2p3-c08dc274
+      (2 h; CC wait ~7.9 h now). Consequence for the batches: every run loads for ~27 min before training, so the lr search''s
+      --hours must be ~2.2 (1.3 h of steps + load + eval + sigma stage), not 1.3; production 5.2 h of steps fits --time 09:00.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
