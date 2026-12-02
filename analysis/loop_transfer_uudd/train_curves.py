@@ -9,7 +9,7 @@ Runs: the 5 pretrainings and, per target, arm and D_train, the search's best tri
 transfer_read.best). Each run's validation curve from runs/<run>/plots_0/per_process_metrics.json (per-process
 val_loss_no_reg at every validation) and its config.yaml.
 """
-import json, os, sys
+import glob, json, os, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,13 +24,22 @@ PRE = {"T s42": "ltu_pre_slim_T/trial_0000", "T s43": "ltu_pre_slim_T/trial_0001
 REMOTE = r'''
 import json, os, sys
 out = {}
-for d in sys.argv[1:]:
+for a in sys.argv[1:]:
+    d, res = (a.split("@") + [""])[:2]
     f = f"runs/{d}/plots_0/per_process_metrics.json"
-    if not os.path.exists(f):
+    if os.path.exists(f):
+        m = json.load(open(f))
+    elif res and os.path.exists(res):
+        # a single-process run writes no per_process_metrics.json: its curves are in the trial's result file
+        r = json.load(open(res))
+        m = {k: v for k, v in r.items() if k.endswith("_curve") or k in ("validate_every", "best_step", "val_loss_step0")}
+    else:
         out[d] = None
         continue
-    m = json.load(open(f))
     rec = {"keys": sorted(m)}
+    for k in ("validate_every", "best_step", "val_loss_step0"):
+        if k in m:
+            rec[k] = m[k]
     for k, v in m.items():
         if isinstance(v, list) and v and isinstance(v[0], (int, float)):
             rec[k] = v
@@ -41,6 +50,15 @@ for d in sys.argv[1:]:
     out[d] = rec
 print("LTCURVES " + json.dumps(out, default=float))
 '''
+
+
+def result_path(sweep, trial):
+    """the trial's result file on the site (sweeps_local/<sweep>/results/*.json, by its run_dir)."""
+    for f in glob.glob(os.path.join(ROOT, "sweeps_local", sweep, "results", "*.json")):
+        r = json.load(open(f))
+        if r["run_dir"].rstrip("/").endswith("/" + trial):
+            return r["result_path"]
+    return ""
 
 
 def runs():
@@ -58,7 +76,8 @@ def runs():
 def collect():
     from analysis.common.readers import site_python
     want = runs()
-    got = site_python(REMOTE, sorted(set(want.values())), "LTCURVES", timeout=1800)
+    args = [f"{run}@{result_path(*run.split('/'))}" if run not in PRE.values() else run for run in sorted(set(want.values()))]
+    got = site_python(REMOTE, args, "LTCURVES", timeout=1800)
     json.dump({"runs": want, "data": got}, open(OUT, "w"))
     print(f"{sum(v is not None for v in got.values())} of {len(got)} runs with curves")
 
