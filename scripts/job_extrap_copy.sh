@@ -195,6 +195,20 @@ lap_cmp)        # lap_cmp <a> <b> <probes...>: the graphs two node tables disagr
     python evaluate_daniels_catalog/lap_pe_table.py --compare "$OUT/lap_table/$A.npz" "$OUT/lap_table/$B.npz" \
         --sidecars "$PROJECT_DIR/data/diagrams" --report "$@" || exit 1
     mkdir -p "$(dirname "$LAP_V4")"; cp -nv "$OUT/lap_table/v100.npz" "$LAP_V4" || [[ -e "$LAP_V4" ]] ;;   # -n: never over an installed table (two lap_cmp jobs raced, ef0c2966)
+zs_pair)        # zs_pair <arm> <variant a> <variant b> <probes...>: per probe median / max |dq| between two variants and every
+                # event with |dq| > 5e-5 (index, q_a, q_b, t); the node test's bar (passed design 2026-12-02 04:33)
+    D="$OUT/zs_order/$2"; A="${3:?}"; B="${4:?}"; shift 4
+    python - "$D" "$A" "$B" "$@" <<'EOF' || exit 1
+import json, sys, numpy as np
+d, a, b = sys.argv[1:4]
+for p in sys.argv[4:]:
+    za, zb = np.load(f"{d}/{a}/{p}.npz"), np.load(f"{d}/{b}/{p}.npz")
+    x = np.abs(za["q"] - zb["q"]); i = np.flatnonzero(x > 5e-5)
+    print("ZS_PAIR " + json.dumps({"probe": p, "a": a, "b": b, "n": int(x.size), "median": float(np.median(x)), "max": float(x.max()),
+          "n_over": int(i.size), "t_same": bool(np.array_equal(za["t"], zb["t"])),
+          "over": [[int(k), float(za["q"][k]), float(zb["q"][k]), float(za["t"][k])] for k in i[:50]]}))
+EOF
+    ;;
 zs_order_cmp)   # the zs_order variants' q per probe against once_fwd: median / max |dq|, own (mu, sd), t identical; q[:50]
     D="$OUT/zs_order/$ARM"; shift 2
     python - "$D" "$@" <<'EOF' || exit 1
