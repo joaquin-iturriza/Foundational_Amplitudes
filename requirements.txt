@@ -48,4 +48,6 @@ xformers
 mup
 # the mup-parametrization build (models.lloca imports lloca.mup; the PyPI release has no mup)
 lloca @ git+https://github.com/joaquin-iturriza/lloca.git@111caa040113179b29d3695e79c52dfcec7d586f
+# L-GATr slim (the default model, D721) needs lgatr.layers.slim_layers, first in 2.0.0 (JZ had 1.4.4: catcase trials failed, 2026-12-02)
+lgatr==2.0.0
 # xmlrpclib==1.0.1
