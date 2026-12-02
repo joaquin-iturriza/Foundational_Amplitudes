@@ -75581,11 +75581,6 @@ entries:
     4: 'Reverse direction of the threshold copy test: u u~ -> t t~ H held out with g g -> t t~ H trained (a short Daniel-split
       arm with the swapped hold-out); needs GPU training, held by D623 until critical_batch''s protocol is final; design then,
       with its GPU cost'
-    5: 'Zero-shot own reads changed with the code between 12-01 (a56ea4b7a) and 12-02 (finding 2026-12-02, zs_order): read
-      the bisect of v4_uc_cgghu at 14 read-path commits (old_<commit> variants, runs in the finding), name the commit that
-      moves q, decide which behaviour is the parent''s own (the read must equal what the parent computes for a trained process),
-      fix it in the shared code where every read picks it up, then re-read every legs (6 chunks x 3 networks, own and atmap)
-      and copy-test own read at one commit, redraw legs_v4_shape_errors and the copy-test figures, cold-read, hand back'
     6: 'Step 5 remainder (node-independence of v4_ug_auvevex): with the V100 table the read of v4_ug_auvevex still differs
       between ccwslurm0143 and ccwslurm0025 on a few events (median |dq| 1.4e-6, max 2.3e-2; FA-ccin2p3-ceb53e07). Under the
       passed design''s no-branch: list the events with |dq| > 5e-5 from the two npz (zs_order/v4_trial1262/tbl_0143, tbl_0025),
@@ -75673,12 +75668,6 @@ entries:
       if:
       - 'the swapped arm also copies: the copy is the network''s general behaviour'
       - 'it does not: the direction matters, reported with step 1'
-    5:
-      feeds: 'D632: what the network does when it extrapolates; every legs and copy-test number rests on these reads'
-      if:
-      - 'a commit changed the read wrongly: fix it there, re-read all at one commit'
-      - 'the new behaviour is the correct one: the 12-01 reads (and the copy-test figures sent from them) are wrong: re-read
-        all at one commit, say which figures sent to Joaquin change'
     6:
       feeds: whether the legs and copy-test zero-shot reads (the 'is it mimicking a close example?' answer, D632) are correct
       if:
@@ -76733,7 +76722,6 @@ entries:
     '4': 'D623: critical_batch''s finalized protocol before any GPU job'
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
-    '5': FA-ccin2p3-ceb53e07
   targets:
   - batch: smoke
     wall_h: 1.0
