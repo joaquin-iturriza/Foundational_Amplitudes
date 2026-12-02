@@ -76832,6 +76832,45 @@ entries:
       work is 4522c3ba1, 425f10d2a and the 11-17 finding, all cited. Cost: about 0.25 GPU-h plus CPU minutes. Remaining risk:
       lap_cmp installs the V100 table only if none is there, so a stale file at $DATA_DIR/lap_pe/catalog_v4_v100.npz would
       be kept.'
+  - at: '2026-12-02T09:01:00+00:00'
+    question: 'Step 4, the reverse direction of the threshold copy test: with g g -> t t~ H trained and q q~ -> t t~ H held
+      out (u u~, d d~, s s~, c c~, b b~: the whole class), does the zero-shot prediction on u u~ -> t t~ H copy the trained
+      g g -> t t~ H (C_med 95% interval above 1), as the forward test asked the other way (D632: ''is it just mimicking a
+      close example?'')?'
+    prior: 'Forward test (sec:extrap-copy, re-read 2026-12-02 with the training Laplacian basis, copy_test.json @591d3e4f1):
+      DlessIn on g g -> t t~ H held out, u u~ -> t t~ H trained: median shape error 0.34 against own truth vs 0.55 against
+      the neighbour''s target, C_med 0.83 [0.77, 0.88], NO copy; without diagrams partial 1.21 [0.93, 1.59]; with the order
+      target partial 1.06 [0.97, 1.14]; t t~ Z copies (2.19 [2.00, 2.40]). No reverse-direction run exists (searched results.tex:
+      reverse, swapped, swaptth; plan: step 4 only; decisions: D623 held it until critical_batch''s protocol was final, D649
+      made it final).'
+    measure: 'Train DlessIn short with the swapped hold-out (scripts/job_catalog_norm.sh DlessIn short, FA_HOLDOUT=swaptth:
+      recipes/catalog_daniel_train_swaptth.yaml = catalog_daniel_train minus the five q q~ -> t t~ H plus dc_gg_ttxh, 1348
+      processes), then the copy test''s pairs stage on it (scripts/job_extrap_copy.sh pairs DlessIn_swaptth: u u~ -> t t~
+      H own on 2000 val events, and g g -> t t~ H read at u u~''s events, neighbour_pools.py pair dc_gg_ttxh_at_dc_uux_ttxh),
+      copy_test.py: C_med = med shape error vs own truth / vs the neighbour''s target, 2000-event bootstrap 95% interval,
+      the variance index C and slope b beside it, the sqrt(s-hat) near-threshold distributions (copy_kin figure). Cost: one
+      V100 ~3.5 h (DlessIn short FA-ccin2p3-4042f476: 3.49 h) plus a ~50-step smoke (D395, new recipe) and CPU reads: ~4 GPU-h.'
+    check: 'On existing data the measure separates copy from no copy on this network and family: forward t t~ H 0.83 [0.77,
+      0.88] NO against t t~ Z 2.19 [2.00, 2.40] YES (DlessIn, copy_test.json); the two processes are far enough apart to tell:
+      the neighbour-over-own label log ratio at the held-out''s events has spread 0.70 (mean 0.65, copy_collect.json pairs,
+      forward) against the network''s own shape error 0.34; the reverse pair''s own separability gate (split_med_lo > par_own_med)
+      is read in the job.'
+    fixed: DlessIn short exactly (dimensionless target and inputs, llm4lhc diagram encoder, hp58 HPs, 4126 steps, 1e4 train
+      and 200 val events per process, HETEROSC with the 150-step sigma stage, seed 42), CC V100 node (the training node records
+      its Laplacian basis, lap_pe_basis.npz), the reads with that basis (strict), 2000 val events per read, --reshift-mass-scheme;
+      the only change is the training set (5 q q~ -> t t~ H out, g g -> t t~ H in).
+    control: 'The forward read of the same network family: DlessIn (u u~ -> t t~ H trained, g g -> t t~ H held out) on the
+      mirrored pair, re-read 2026-12-02; and the swapped network''s best combined val_loss_no_reg beside DlessIn''s, to show
+      the swap did not change the network elsewhere (reported, not a gate).'
+    seeds: 'One (seed 42), as every arm of the forward test (D727: no second seed).'
+    outcome: 'Yes (C_med interval above 1): the reverse direction copies while the forward does not: the direction matters
+      (a network trained on the s-channel q q~ threshold does not impose it on g g, but one trained on g g imposes its shape
+      on q q~), reported with step 1. No (interval below 1): no copy in either direction: the network does not mimic the closest
+      process for t t~ H. Partial (interval holds 1): undecided at one seed, reported as such with the forward partial arms.
+      Not separable: the pair cannot answer on this network, stated.'
+    sources: 1 <- the definition of C_med (equal error against own and neighbour); 95% bootstrap interval and the separability
+      gate <- the forward test's convention (copy_test.py, sec:extrap-copy); one seed <- D727; ~4 GPU-h <- DlessIn short's
+      measured 3.49 h on one V100 (FA-ccin2p3-4042f476), under the 30 GPU-h budget.
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
