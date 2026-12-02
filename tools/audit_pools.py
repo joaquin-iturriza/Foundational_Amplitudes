@@ -136,21 +136,68 @@ def _built_virt(nlo):
         raise LookupError(f"no backend: {sa} has no certified MadLoop module")
 
 
-def _built_tree(process):
-    """(driver, eff) of the process's compiled C++ standalone as it is: never built here; an own (mass-scan) backend
-    gets datagen.ensure_backend's card re-patch, which compiles nothing"""
+def _compiled(d):
     import mg5_pipeline_final as mg
-    sa = mg.standalone_name(process)
-    d = f"{mg.WORK_DIR}/{sa}_standalone"
-    backend, sub, drv, eff = mg.detect_compiled_backend(d)
-    if not sub or drv is None:
-        raise LookupError(f"no backend: {d} has no compiled C++ driver")
-    if sa == process:
-        mg.repatch_standalone_param_cards(d, dict(mg.PROCESSES[sa]))
-    return drv, eff
+    _, sub, drv, eff = mg.detect_compiled_backend(d)
+    return (drv, eff) if sub and drv is not None and os.path.exists(f"{d}/Cards/param_card.dat") else None
+
+
+def _tree_backend(process):
+    """make the tree (or MadEvent-pool) standalone that labels `process` available: the shared one under MG5_WORK_DIR
+    when compiled; else, with AUDIT_BUILD_DIR set (the job's node-local dir, removed at its end), built there and
+    mg.WORK_DIR pointed at it for this pool's audit, so the shared MadGraph dir is never written. The standalones were
+    pruned after generation (D208, D209), so a MadEvent pool's labels and card are checkable only on a rebuild."""
+    import datagen
+    import mg5_pipeline_final as mg
+    from pool_physics import backend_dir
+    if _compiled(backend_dir(process)) or not os.environ.get("AUDIT_BUILD_DIR"):
+        return
+    mg.WORK_DIR = os.environ["AUDIT_BUILD_DIR"]
+    os.makedirs(mg.WORK_DIR, exist_ok=True)
+    if _compiled(backend_dir(process)):
+        return
+    if mg.PROCESSES[process].get("kind") == "lhe_pp":
+        mg.lhe_prepare(process, mg.WORK_DIR, os.path.join(mg.WORK_DIR, f"{process}_mg5.log"), madevent=False)
+    else:
+        datagen.ensure_backend(process)
+
+
+def _built_tree(process):
+    """(driver, eff) of the standalone _tree_backend made available; an own (mass-scan) backend gets
+    datagen.ensure_backend's card re-patch, which compiles nothing"""
+    import mg5_pipeline_final as mg
+    from pool_physics import backend_dir
+    d = backend_dir(process)
+    got = _compiled(d)
+    if not got:
+        raise LookupError(f"no backend: {d} has no compiled C++ driver" +
+                          ("" if os.environ.get("AUDIT_BUILD_DIR") else " (AUDIT_BUILD_DIR unset: nothing built)"))
+    if mg.PROCESSES[process].get("kind") != "lhe_pp" and mg.standalone_name(process) == process:
+        mg.repatch_standalone_param_cards(d, dict(mg.PROCESSES[process]))
+    return got
 
 
 def audit(process, role, path, rec, n_expected, head, virt_head):
+    """_audit with the pool's tree backend made available first (a build failure is reported by the label check)"""
+    import mg5_pipeline_final as mg
+    shared = mg.WORK_DIR
+    note = None
+    try:
+        cfg = mg.PROCESSES.get(process) or {}
+        if cfg.get("kind") != "virt" and not (cfg.get("lhe") or {}).get("label_virt") and os.path.exists(path):
+            try:
+                _tree_backend(process)
+            except Exception as e:   # noqa: BLE001 - the label check then fails 'no backend'
+                note = f"build failed: {e!r:.200}"
+        r = _audit(process, role, path, rec, n_expected, head, virt_head)
+    finally:
+        mg.WORK_DIR = shared
+    if note and any(f.startswith("no backend") for f in r["fail"]):
+        r["fail"].append(note)
+    return r
+
+
+def _audit(process, role, path, rec, n_expected, head, virt_head):
     import datagen
     import mg5_pipeline_final as mg
     from pool_physics import safe_block, CARD_FIELDS
@@ -224,6 +271,8 @@ def audit(process, role, path, rec, n_expected, head, virt_head):
             diff["alpha_s"] = (sa, sb)
         if not have:
             F.append("no physics block in the sidecar")
+        elif blk.get("card", True) is None:
+            F.append(f"card absent: {blk.get('backend')} has no param card to check the sidecar against")
         elif diff:
             F.append(f"card differs: {json.dumps(diff, default=str):.300}")
     except Exception as e:   # noqa: BLE001 - an unreadable card is a failure, never a pass
@@ -292,7 +341,8 @@ def _backend_key(process):
     cfg = mg.PROCESSES.get(process) or {}
     nlo = process if cfg.get("kind") == "virt" else (cfg.get("lhe") or {}).get("label_virt")
     try:
-        return "virt:" + mg.PROCESSES[nlo]["virt_base"] if nlo else "lo:" + mg.standalone_name(process)
+        from pool_physics import backend_dir
+        return "virt:" + mg.PROCESSES[nlo]["virt_base"] if nlo else "lo:" + os.path.basename(backend_dir(process))
     except Exception:   # noqa: BLE001 - a process outside the table (synthetic, KIT) has no backend to share
         return "p:" + process
 

@@ -40,6 +40,8 @@ def test_no_backend_is_built(tmp_path, monkeypatch):
     monkeypatch.setattr(mg, "WORK_DIR", str(tmp_path))
     tree = next(p for p, c in mg.PROCESSES.items() if c.get("mg5_generate") and c.get("kind") != "virt")
     nlo = next(p for p, c in mg.PROCESSES.items() if c.get("kind") == "virt")
+    monkeypatch.delenv("AUDIT_BUILD_DIR", raising=False)
+    ap._tree_backend(tree)          # without a build dir nothing is built
     with pytest.raises(LookupError, match="no backend"):
         ap._built_tree(tree)
     with pytest.raises(LookupError, match="no backend"):

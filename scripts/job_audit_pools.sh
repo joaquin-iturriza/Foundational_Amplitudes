@@ -12,4 +12,7 @@ source "$_CCORCH_ROOT/sites/activate.sh"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 cd "$PROJECT_DIR"
 R=${AUDIT_RECIPES:-"recipes/catalog_v4_train.yaml recipes/catalog_daniel_train_nob.yaml recipes/catalog_daniel_heldout_nob.yaml $(ls recipes/catalog_case_probes/*_nob.yaml | tr '\n' ' ')"}
+# a standalone pruned after generation (D208) is rebuilt node-local for the label and card checks, then removed
+export AUDIT_BUILD_DIR="${TMPDIR:-$SCRATCH}/audit_mg_${SLURM_JOB_ID:-$$}"
+trap 'rm -rf "$AUDIT_BUILD_DIR"' EXIT
 python tools/audit_pools.py $R --shard "${AUDIT_SHARD:-0/1}" ${AUDIT_ARGS:-}
