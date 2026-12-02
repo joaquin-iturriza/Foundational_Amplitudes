@@ -75292,12 +75292,10 @@ entries:
         WT 1.4915 pools, stated), review, submit, re-run copy_test and legs_test with both seeds'
       - 'Joaquin no: the section keeps its single-seed wording; step dropped'
   owner:
-    agent: a90df9bdef5e5dc3a
-    state: closed
-    since: '2026-12-01T23:43:09+00:00'
-    state_at: '2026-12-02T01:28:28+00:00'
-    context: 236165
-    context_at: '2026-12-02T00:56:36+00:00'
+    agent: a00798da701491c66
+    state: working
+    since: '2026-12-02T01:30:23+00:00'
+    state_at: '2026-12-02T01:30:23+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
