@@ -246,8 +246,8 @@ def answer(R, STY):
         ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(YLAB)
         ps.process_label(ax, LAB[p])
     ps.layout(fig); ps.apply_headroom(fig)
-    ps.legend(np.ravel(axs)[1], "lower left")   # the Z Z panel's lower left is free of points
-    ps.make_room(np.ravel(axs)[1])
+    ps.legend(np.ravel(axs)[0], "lower left")   # the u u~ -> d d~ panel's lower left is free of points
+    ps.make_room(np.ravel(axs)[0])
     ps.save(fig, os.path.join(FIG, "ltr_answer")); plt.close(fig)
 
 
