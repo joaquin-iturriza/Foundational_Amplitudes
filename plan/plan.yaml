@@ -75891,10 +75891,11 @@ entries:
     - FA-ccin2p3-a76b07ea
     - FA-ccin2p3-e8b62cc5
     - FA-lxplus-39c8a107
+    - FA-lxplus-51663d83
     - FA-lxplus-7bcc1847
     - FA-lxplus-8c83af85
     - FA-lxplus-f5e99b56
-    commit: 959a1105a
+    commit: 0621f850e
     paths:
     - analysis/catalog_daniel/data/factorised_2to4.json
     - analysis/extrap_explain/copy_collect.py
