@@ -74073,8 +74073,6 @@ entries:
       - 'restamp passes (0 not identical): submit both memmap prebuilds on lxplus, then rerun site pick FA verify'
       - 'restamp reports pools not identical: list them, copy those again from CC (site copy) and restamp again'
   step_waits:
-    '6': FA-jeanzay-c31fcd57 FA-jeanzay-62f36a02 FA-jeanzay-8477e30b FA-jeanzay-89dcfeda FA-jeanzay-a2a55736 FA-jeanzay-0f098c7a
-      FA-jeanzay-ed4baa8c FA-jeanzay-35e0078d FA-jeanzay-ba2ca6bf FA-jeanzay-a934e3f3 FA-jeanzay-a9f1a94f FA-jeanzay-1e15c46a
     '7': detached lxplus_recopy_chunks (pid 3157101, ~/.local/share/ccorch/detached/20261202-234948_lxplus_recopy_chunks.log),
       then restamp and v4 memmap cache on lxplus
   handoff:
