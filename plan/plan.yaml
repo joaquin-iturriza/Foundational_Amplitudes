@@ -72361,6 +72361,14 @@ entries:
       at 6 CPUs (end ~00:50 / ~01:00). lxplus recopy (E13162): the 402-file data tar hit EOS ''Cannot open: Input/output error''
       on extraction (rc=2), a plain rerun hung 33 min writing nothing; a one-file copy goes through, so the list now goes
       in 17 chunks of 24 with 3 retries each (detach lxplus_recopy_chunks); then restamp and the v4 cache.'
+  - at: '2026-12-02T23:43:59+00:00'
+    text: '2026-12-03 00:45 (owner a1f0b388dac85e927): full-length lr search out under the passed design (configs @66ba48c1e,
+      drive.py --yes @665c84ca0; detach catcase_lr_fullT_drive3, --mem 48G = 13 CPUs, --hours 8.7 = Slurm limit 13:09, first
+      6 at 19:36 from an earlier driver start). 7 of 12 start-up trials submitted: v4_qn a76f3b66 69fef920 f4a83854, v4_pid
+      5569de9d 5cced78d, dan_qn 168b5026, dan_pid aea7bf85 (all FA-jeanzay-); the JZ gate admits only ~135 GPU-h of wall limits
+      per 60 min (the item estimate), so the driver submits the other 5 as the window rolls (~01:36). Slurm start 2026-12-03
+      11:50-12:10; end ~16:00-16:20 at 0.10 s/step, ~23:30-24:00 at the 6-CPU 0.30 s/step. Rate to be read ~30 min after start
+      (design: >0.15 s/step -> reprice, ask Joaquin).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
