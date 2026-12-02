@@ -72089,6 +72089,20 @@ entries:
       the CC source (tested on a copied and a differing pool), commit waiting on the repo-reviewer backlog. (3) site submit
       now strips an in-script #SBATCH --mem for a site with no mem (Jean Zay) via a filtered copy of the script (~/.local/bin/site,
       backup site.bak-20261202-nomem), so the scripts keep their CC memory.'
+  - at: '2026-12-02T14:05:51+00:00'
+    text: '2026-12-02 ~15:10 (owner a70850ca6ce92c466, after the interrupt): (1) copy_digest restamp reviewed: the repo-reviewer
+      blocked the first version (it trusted a destination digest that could be stale, and read file names the digest mode
+      never wrote); fixed @ea5c05b36: restamp hashes the destination pool and its .audit.json at restamp time and compares
+      them with CC''s digest (plus identity and alpha_s), atomic stamp write. Tested locally on 3 pools: byte-identical copy
+      carried over; pool differing everywhere and pool differing in one middle row (which pool_identity cannot see) both left
+      alone; rerun idempotent. Reviewer re-check passed items 1-3 (its open items 4-5 are extrap_explain''s mimic_kin.py).
+      gen_catalog_case MEM=40G now marked a placeholder. (2) site pick called Jean Zay DOWN ''in connection backoff'' while
+      site run answered: ccorch''s 45 s poll writes the backoff on one timeout. ~/.local/bin/site probe_site now tries one
+      fresh ssh before honouring a backoff (backup site.bak-20261202-backoff); tested: pick then probed JZ UP. (3) Submitted
+      on JZ (pick: 5 CPU jobs, ~5.7 h with the prepost queue): restamp FA-jeanzay-1738bd48 -> memmap prebuilds FA-jeanzay-3cc58b2c
+      (catalog_v4_train) and FA-jeanzay-561fa857 (Daniel''s b-free) -> memory profiles FA-jeanzay-a9e4d990 (v4_qn) and FA-jeanzay-4212c896
+      (dan_pid, the PID path), all afterok, code d93301e03f. Next: --mem = max measured peak plus room, then the lr search
+      relaunched over every site up. lxplus: copy lxplus_copy_env2 still running (cache copy).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
