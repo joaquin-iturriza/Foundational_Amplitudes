@@ -71198,12 +71198,10 @@ entries:
       and gave his go at ~285 GPU-h; D708 ''match compute, not epochs'' and D710 (compute matched as equal steps at equal
       batch) replace the equal-epoch design it priced'
   owner:
-    agent: a3644fabd50ef33a7
-    state: closed
-    since: '2026-12-01T20:41:03+00:00'
-    state_at: '2026-12-01T23:35:43.093000+00:00'
-    context: 205423
-    context_at: '2026-12-01T23:03:23+00:00'
+    agent: ae122d5b7d085b262
+    state: working
+    since: '2026-12-02T00:36:15+00:00'
+    state_at: '2026-12-02T00:36:15+00:00'
   findings:
   - at: '2026-11-28T19:48:18+00:00'
     text: 'Step 1 collection (CPU, no new run). What exists on both sides: (a) catalog_v4 trial 1262 (68224 steps, width 8)
