@@ -68931,7 +68931,7 @@ entries:
     - 6
   owner:
     agent: adb4b76031db9c97c
-    state: working
+    state: closed
     since: '2026-12-02T13:52:20+00:00'
     state_at: '2026-12-02T20:58:05.496000+00:00'
     context: 300174
@@ -71382,34 +71382,28 @@ entries:
       of Joaquin''s), fine_tune.target_stats own and lr_scale 1 (design; lr law on training.lr, HPO rule 2), evaluation.train_subsample
       2000 (train-subset eval only; canonical default 10000; no decision).'
   handoff:
-    state: 'Joaquin 2026-12-02 rejected ltr_searchbest on the search loss (''why are you showing that instead of the measure
-      we actually care about??''); the coordinator asked for ltr_edge_* and ltr_searchbest redrawn in med_val|ln(|V_pred|/|V_true|)|
-      per trial, with per-panel cell labels (process / arm / D_train, done in code), x ticks 1x and 3x per decade, legend
-      room by ps.make_room (window marks drawn as collections so make_room works). Code ready: analysis/loop_transfer_uudd/edge_trials.py
-      @d92e0fdc7 (''collect'' = CC CPU job reading $SCRATCH/zz_delta_trials/*/preds_val.npz against the val pool -> data/trial_val_medians.json;
-      then the bare run draws the 4 figures). Per-trial reads: 32 CPU jobs (REREAD=FA-ccin2p3-55bcf6f0, eval_delta on all
-      512 trial dirs, commands in scratchpad chunk_lines.txt line i = job i). At ~12:15: jobs 9-24 ended (EVAL_DELTA_DONE
-      16/16 except 18,19,21,22,23 15/16 and 20 14/16: 7 failed run dirs, their output was read once and not kept: find them
-      as trial dirs without eval_delta.json once all jobs end, rerun them as one CPU job, read the log first); jobs 1-8 and
-      25-32 RUNNING ~8 min (htc started them late), expect ~30 min. Next: re-issue each of the 32 commands to read them (site
-      run --job reads once), rerun the failures, run edge_trials.py collect twice (submit, read; the stale 208-trial partial
-      result was already read), commit trial_val_medians.json, redraw, look once at low res, rewrite captions (scratchpad
-      cap_uudd/gg/zz/sb.txt describe the old loss axis: y is now median |ln| on val events, log scale; searchbest now has
-      all four networks incl. V/B), check_caption, hand back to the coordinator (who runs the cold reads). Rest of the entry
-      unchanged: step 2 held on Joaquin''s edge-cell answer; step 3''s 90 fine-tune runs in flight (E13021 acked: a30f348a,
-      eval on ft bests, clean).'
-    decisions: 'Joaquin''s: D721, D702+D707 (~141 GPU-h), D703, D706, D628, D395, D372 (question on trial counts open). Mine:
-      per-trial medians on validation events by eval_delta on CPU (512 trial dirs, ~2 min each, no GPU hours), out-dir zz_delta_trials
-      kept apart from zz_delta (the study''s test reads) so no read is overwritten; best trial still chosen by val_loss_no_reg
-      (D613/D614); edge figure groups per target (uudd: scr d5-d8; gg: scrvb d4, ftT d4/d5, ftTL d4; ZZ: the 4 edge cells);
-      ltr_curve_* gaps where cells are unread (5e849ffeb). Train/test disjointness checked (0 shared events, gg and ZZ).'
-    ruled_out: the search loss (val_loss_no_reg) as the y axis of any figure for Joaquin; opaque legend over data; LLoCa runs;
-      reading the 9 edge cells' seed reruns before Joaquin answers
-    running: 16 CPU eval jobs (chunks 1-8, 25-32) on CC htc; step 3's fine-tune reruns/control/eval (plan wait 3); step 2's
-      9 runs (held)
-    files: analysis/loop_transfer_uudd/edge_trials.py, analysis/loop_transfer_uudd/transfer_read.py, analysis/loop_transfer_uudd/data/transfer_read.{npz,json},
-      analysis/loop_transfer_uudd/figs/ltr_*, scratchpad chunk_lines.txt, ccj_reads.txt, cap_*.txt, ckpts.json, overlap.py
-    written: '2026-12-02T11:40:48+00:00'
+    state: '2026-12-02 21:10. Training curves done: collector fixed (d93301e03: single-process runs'' curves from trial result
+      files; pretrainings'' by hp idx), 65/65 collected; figures on val mu-MSE (log): ltr_trainpre (2 panels), ltr_train_<target>
+      (4 panels each, colour bar D_train), train_curves.py @3b394d9fa; captions with definitions in scratchpad cap3_*.txt
+      (check_caption OK), sent to the coordinator. Config differences vs canonical and convergence numbers recorded as a finding
+      (2026-12-02 ~15:30). D737 (no per-process standardization) invalidates the study''s setup: rerun priced at ~179 GPU-h
+      (train_curves.py cost @f2a57eaa4, data/train_cost.json: pretrain 18.4 + cells 106.6 training + ~54 overhead estimate
+      at 5 min/job), asked (GPU budget ask 21:09, holds step 6). Step 5: 18 seed reruns of the old setup on CC (16 pending
+      at 14:30) under plan wait; when they land, transfer_read collect/read/summarize/plot refills ltr_answer, labelled as
+      the per-process-standardized setup.,'
+    decisions: 'Joaquin''s: D702/D703/D706/D707/D721 (study), D736 (first 8 trials), D737 (no per-process standardization),
+      D738 (muon_wd 0.01, eta_min 1e-8 fixed). Mine: y axis val mu-MSE (the median measure is not logged during training;
+      coordinator''s instruction after the NLL version failed a cold read); per-process pretraining curves not available (only
+      NLL per process), so pooled mu-MSE; overhead 5 min/job in the rerun estimate is the generator''s CELL_OVERHEAD_MIN,
+      an estimate (measure it from the first rerun jobs); let the 18 old-setup reruns finish (already queued, ~4 GPU-h) and
+      read them as the old setup''s result.,'
+    ruled_out: NLL / symlog y axes on any figure for Joaquin; legend over data; y range far above the data
+    running: '18 GPU seed reruns of the old setup on CC (step 5 wait): FA-ccin2p3-fe760902 059a8e08 cb4b025d 1ca19721 7511736c
+      b4177752 b8493795 69462553 c6b018a7 cef8c11e 3a7f42a3 01e6b40c 2f53ca76 2f32141c 7f3f31bf b0ec2a9a 7a0ac74e 8b578f68'
+    files: analysis/loop_transfer_uudd/train_curves.py, analysis/loop_transfer_uudd/data/train_curves.json, analysis/loop_transfer_uudd/data/train_cost.json,
+      analysis/loop_transfer_uudd/transfer_read.py, analysis/loop_transfer_uudd/figs/ltr_trainpre.png, ltr_train_*.png, scratchpad
+      cap3_*.txt, handback3.txt
+    written: '2026-12-02T21:11:08+00:00'
   step_why:
     5:
       feeds: ltr_answer with all 60 cells at 3 seeds
