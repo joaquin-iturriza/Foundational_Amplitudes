@@ -68140,6 +68140,15 @@ entries:
       the one-loop target; R K written up as tried and not adopted in docs/results.tex (9be19fadf, src loop_rk_fig.py read
       @404f120e5, verify_claims 0 problems); step 20 dropped, no further R K work. verdict_loops_tt relabelled (panel settings,
       two-entry legend, rows defined in caption), cold read READABLE.'
+  - at: '2026-12-02T03:22:35+00:00'
+    text: '2026-12-02 03:21 UTC. Step 18 LLoCa search ended (8 observed, 0 failed): best trial 7 hp0369 FA-ccin2p3-721c4e25
+      val_loss (mu-MSE, standardised R units) 1.44e-5, then trial 6 hp1125 FA-ccin2p3-dee441ea 1.60e-5, trial 4 2.47e-5. EDGE:
+      trial 7''s lr 6.86e-3 sits at 0.96 of the log window [8.3e-4, 7.5e-3], muon_weight_decay 1.11e-3 at 0.02 of [1e-3, 0.3],
+      regularization_lambda 8.6e-7 at 0.98 of [1e-10, 1e-6]; trial 6 also has wd 1.05e-3 and lambda 9.8e-7 at their edges.
+      The passed design says a best trial at a window edge is a finding fixed before the production runs, but the detach chain
+      zngarch_prod6 had already started zngarch_launch.py lloca (04:21 CET, best hp0369) when this was read; stopping it (kill
+      of the local launcher) was refused by the permission classifier, so the 7 LLoCa production runs and the best trial''s
+      scoring go out at the edge best unless the main session stops them. The slim chain still runs its search (wave 2/3).'
   step_waits:
     '5': 'on or after 2026-12-03T09:00: step 18''s slim production runs submitted by detach zngarch_prod6 (slim search ends
       ~Dec 3 07:00); laststep-val (repo reviewer PASS at 8f28bfc0a, merges cleanly into trunk at 32f6b64ed) is merged then'
