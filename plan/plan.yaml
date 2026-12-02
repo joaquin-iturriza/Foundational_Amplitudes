@@ -71598,9 +71598,9 @@ entries:
     decision: D729
   owner:
     agent: a948af96025b9fc7a
-    state: working
+    state: stopped
     since: '2026-12-02T05:46:31+00:00'
-    state_at: '2026-12-02T08:19:51.891000+00:00'
+    state_at: '2026-12-02T08:26:37.224000+00:00'
     context: 244545
     context_at: '2026-12-02T08:38:30+00:00'
   findings:
