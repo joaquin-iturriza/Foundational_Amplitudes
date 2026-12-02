@@ -59562,24 +59562,32 @@ entries:
     runs:
     - FA-ccin2p3-02e8437a
     - FA-ccin2p3-1de391e6
+    - FA-ccin2p3-436130a6
     - FA-ccin2p3-4934c24c
     - FA-ccin2p3-54dfd5e5
     - FA-ccin2p3-5bb27cd6
     - FA-ccin2p3-5ef87403
+    - FA-ccin2p3-6bf927ab
     - FA-ccin2p3-76e15dfc
+    - FA-ccin2p3-78d62f88
+    - FA-ccin2p3-7c462627
     - FA-ccin2p3-7dddf5a9
+    - FA-ccin2p3-80afa67b
     - FA-ccin2p3-96dd8293
     - FA-ccin2p3-b46a202b
     - FA-ccin2p3-b500bbdc
     - FA-ccin2p3-b62539f5
     - FA-ccin2p3-b76ed2a0
+    - FA-ccin2p3-bb10d353
     - FA-ccin2p3-c472cb16
     - FA-ccin2p3-d07bc081
+    - FA-ccin2p3-d1773419
     - FA-ccin2p3-d19efe98
+    - FA-ccin2p3-e74b6199
     - FA-ccin2p3-f48e7f41
     - FA-ccin2p3-fc0b09cd
     - FA-lxplus-e27bd191
-    commit: 05f53b9f5
+    commit: 32f6b64ed
     paths:
     - analysis/preproc_settle/colourless_read.py
     - analysis/preproc_settle/compare_fig.py
@@ -59592,6 +59600,7 @@ entries:
     - analysis/preproc_settle/data/kit_curves_pre_1e6.json
     - analysis/preproc_settle/data/kit_curves_pre_lxplus.json
     - analysis/preproc_settle/data/kit_curves_raw_slim3_parent_read.json
+    - analysis/preproc_settle/data/kit_curves_raw_ttloop_read.json
     - analysis/preproc_settle/data/kit_parents_zoom_cc.json
     - analysis/preproc_settle/data/kit_parents_zoom_lxplus.json
     - analysis/preproc_settle/data/learned_power.json
@@ -59603,6 +59612,7 @@ entries:
     - analysis/preproc_settle/data_savings.py
     - analysis/preproc_settle/factor_variance.py
     - analysis/preproc_settle/launch.py
+    - analysis/preproc_settle/loop_rk_fig.py
     - analysis/preproc_settle/lr_centre_zng.py
     - analysis/preproc_settle/narrow_check.py
     - analysis/preproc_settle/read.py
