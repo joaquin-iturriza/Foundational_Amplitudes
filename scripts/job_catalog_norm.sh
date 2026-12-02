@@ -191,7 +191,7 @@ elif [ -n "${FA_HOLDOUT:-}" ]; then echo "unknown FA_HOLDOUT $FA_HOLDOUT"; exit 
 # sigma stage, held-out scoring) at N steps and a 10-step sigma stage, into $SCRATCH/zz_catalog_norm_smoke_<arm>_<job>
 if [ -n "${FA_SMOKE_STEPS:-}" ]; then
     [ "$SMOKE" = short ] || { echo "FA_SMOKE_STEPS is for mode short"; exit 1; }
-    OUT="$SCRATCH/zz_catalog_norm_smoke_${ARM}_${SLURM_JOB_ID:-$(date +%s)}"   # HTCondor sets no SLURM_JOB_ID; PRED="$OUT/preds"
+    OUT="$SCRATCH/zz_catalog_norm_smoke_${ARM}_${SLURM_JOB_ID:-$(date +%s)}"; PRED="$OUT/preds"   # HTCondor sets no SLURM_JOB_ID
     EXTRA=("${EXTRA[@]/#training.iterations=*/training.iterations=$FA_SMOKE_STEPS}")
     EXTRA=("${EXTRA[@]/#++training.heterosc_sigma_stage_steps=*/++training.heterosc_sigma_stage_steps=10}")
 fi
