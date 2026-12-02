@@ -68841,7 +68841,7 @@ entries:
     agent: aec43ab349de216ef
     state: working
     since: '2026-12-02T10:57:07+00:00'
-    state_at: '2026-12-02T11:21:09.767000+00:00'
+    state_at: '2026-12-02T11:25:01.452000+00:00'
     context: 231617
     context_at: '2026-12-02T11:25:53+00:00'
   designs:
@@ -71617,7 +71617,7 @@ entries:
     agent: a040a0ade20156428
     state: stopped
     since: '2026-12-02T11:19:53+00:00'
-    state_at: '2026-12-02T11:26:28+00:00'
+    state_at: '2026-12-02T11:27:20.564000+00:00'
     context: 88364
     context_at: '2026-12-02T11:26:43+00:00'
   findings:
