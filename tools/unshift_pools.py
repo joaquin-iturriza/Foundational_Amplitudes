@@ -284,7 +284,10 @@ def run(part, of, workers, only=None):
     workdir = os.path.join(os.environ["SCRATCH"], "zz_unshift")
     os.makedirs(workdir, exist_ok=True)
     print(f"UNSHIFT part {part}/{of}: {len(todo)} pools", flush=True)
-    datagen.ensure_backends(sorted({e["process"] for e in todo}), workers=workers)
+    import mg5_pipeline_final as mg
+    # a MadEvent pool's backend here is its labeller's MadLoop standalone, never a tree build of its own entry
+    lab = lambda p: (mg.PROCESSES[p].get("lhe") or {}).get("label_virt") or p
+    datagen.ensure_backends(sorted({lab(e["process"]) for e in todo}), workers=workers)
     man = os.path.join(workdir, f"manifest_{part}.jsonl")
     by_base = {}
     for e in todo:
