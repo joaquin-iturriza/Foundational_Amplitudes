@@ -70883,8 +70883,8 @@ entries:
     '2': 'FA-ccin2p3-2deeed41 FA-ccin2p3-43c96b02 FA-ccin2p3-53fd511d FA-ccin2p3-6e73be7d FA-ccin2p3-9f1ac3d4 FA-ccin2p3-ae43756d
       FA-ccin2p3-bce4a8b9 FA-ccin2p3-ddee3f76 FA-ccin2p3-f94e5163 '
     '3': detach ltu_collect (transfer_read.py collect of the 147 new runs, CC CPU jobs) then read + plot ltr_answer
-    '4': 2026-12-02T13:00 (16 of the 32 CPU eval jobs still running at ~12:15, started late on htc; 16 ended with 7 run dirs
-      failed in jobs 18-23)
+    '4': 'detach ltu_collect (edge_trials.py collect: trial_val_medians.json); 22 of 512 trial dirs failed eval_delta, found
+      from its list'
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
