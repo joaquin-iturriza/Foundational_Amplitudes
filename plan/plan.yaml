@@ -75310,6 +75310,9 @@ entries:
     5: 'Step 5 re-read consistency (finding 2026-12-02): read the determinism check FA-ccin2p3-99415f0e/9793a6cd (v4_trial1262
       own chunk 2 vs the 12-01 read in git HEAD''s analysis/extrap_explain/data/legs_reads.npz; scratch copy legs_reads_old.npz);
       then redraw legs_v4_shape_errors with all probes read at one commit, cold-read, hand back.'
+    6: 'Read zs_order_cmp FA-ccin2p3-e196fe19 (once_fwd/once_rev/load_fwd/load_rev/seq, the old-code variant still running
+      under step 5): per probe |dq| between variants and q[:50] against the stored 12-01 (HEAD legs_reads.npz) and 12-02 (scratchpad
+      legs_1202) reads'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -75395,6 +75398,12 @@ entries:
       - 'chunk-2 re-read differs: the zero-shot read is not reproducible: find the cause in tools/zero_shot_parent.py (diff
         a56ea4b7a..92fa4fbb8 of the read path, seeds), fix, re-read all 6 chunks x 3 networks at one commit (and check the
         copy test''s own reads), redraw'
+    6:
+      feeds: 'step 5: the cause of the non-reproducible zero-shot own reads'
+      if:
+      - 'order or build mode moves a held-out probe > 1e-5: fix zero_shot_parent (--build once leak or per-probe seeding /
+        deterministic frame noise), then re-read every legs and copy own read at one commit'
+      - 'all <= 1e-5: the cause is the code between a56ea4b7a and now, read with step 5''s old variant'
   owner:
     agent: a00798da701491c66
     state: working
