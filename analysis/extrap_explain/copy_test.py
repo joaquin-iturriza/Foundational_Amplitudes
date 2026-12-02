@@ -18,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT); sys.path.insert(0, HERE)
 DATA, FIGS = os.path.join(HERE, "data"), os.path.join(HERE, "figs")
 from neighbour_pools import PAIRS  # noqa: E402
+from copy_collect import ARMS  # noqa: E402
 
 # each arm by what differs between them (run configs read 2026-12-02): Daniel's catalogue, recipes/catalog_daniel_train.yaml
 # (u u~ -> t t~ X trained, g g -> t t~ X held out), use_diagrams on/off; the no-top arm's recipe holds no top process;
@@ -159,7 +160,7 @@ def main():
     res["contrasts"] = contrasts(res)
     # each held-out process's nearest training processes at the last layer (centred cosine of process-mean tokens)
     res["nearest"] = {a: {k.split("|", 1)[1]: v[-1] for k, v in js[a]["nearest"].items()
-                          if k.startswith("own|") and k.split("|", 1)[1] in {h for h, _ in PAIRS}} for a in ARM_NAMES if a in js}
+                          if k.startswith("own|") and k.split("|", 1)[1] in {h for h, _ in ARMS[a][1]}} for a in ARM_NAMES if a in js}
     json.dump(res, open(os.path.join(DATA, "copy_test.json"), "w"), indent=1)
     figures(res, g)
     print(json.dumps(res))   # bare last line: tools/verify_claims.py reads it

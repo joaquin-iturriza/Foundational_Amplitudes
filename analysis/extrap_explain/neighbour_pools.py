@@ -23,6 +23,9 @@ from common.readers import find_pool, split_pool  # noqa: E402
 PAIRS = [("dc_gg_ttxh", "dc_uux_ttxh"), ("dc_gg_ttxz", "dc_uux_ttxz"), ("dc_gg_ttxa", "dc_uux_ttxa"),
          ("dc_gg_gttx", "dc_uux_gttx"),
          ("v4_gg_httx", "v4_ddx_httx"), ("v4_uux_wpwm", "v4_ddx_wpwm"), ("v4_uux_wpwm", "v4_epem_wpwm")]
+# the reverse direction (step 4): u u~ -> t t~ H held out, g g -> t t~ H trained (arm DlessIn_swaptth only)
+SWAP = [("dc_uux_ttxh", "dc_gg_ttxh")]
+PAIRS += SWAP
 OUT = os.path.join(os.environ.get("SCRATCH", "."), "zz_extrap_explain")
 TOL = 1e-6
 

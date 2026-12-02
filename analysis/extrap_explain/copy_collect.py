@@ -18,10 +18,10 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "analysis", "extrap_explain"))
-from neighbour_pools import PAIRS  # noqa: E402
+from neighbour_pools import PAIRS, SWAP  # noqa: E402
 from common.readers import find_pool  # noqa: E402
 
-DC = [p for p in PAIRS if p[0].startswith("dc_")]
+DC = [p for p in PAIRS if p[0].startswith("dc_") and p not in SWAP]
 V4 = [p for p in PAIRS if p[0].startswith("v4_")]
 SHORT = "runs/catalog_norm_short/{}/sigma_stage"
 # arm: parent run dir, the pairs it reads, its training recipe, the stored GPU reads of its held-out probes
@@ -33,6 +33,8 @@ ARMS = {
                    ["zz_catalog_norm_short_DlessInOrd_sigstage"]),
     "DlessInOrd_notop": (SHORT.format("DlessInOrd_notop"), DC, "recipes/catalog_daniel_train_notop.yaml",
                          ["zz_catalog_norm_short_DlessInOrd_notop_sigstage_top"]),
+    # step 4, the reverse copy test: DlessIn trained with g g -> t t~ H in and the five q q~ -> t t~ H out
+    "DlessIn_swaptth": (SHORT.format("DlessIn_swaptth"), SWAP, "recipes/catalog_daniel_train_swaptth.yaml", []),
     "v4_trial1262": ("runs/catalog_v4_long/best_cov_v4_long_hpo8_cc_68224_trial_1262/sigma_stage", V4,
                      "recipes/catalog_v4_default25_train.yaml",
                      [f"zz_v4_long_best_cov_v4_long_hpo8_cc_68224_trial_1262/{a}" for a in ("H3", "H1")]),
@@ -123,7 +125,8 @@ def recipes(out):
             put(os.path.join(r, e["name"] + "_at.yaml"), yaml.safe_dump({**hd, "processes": [no_train(at_entry(e))]}))
         put(os.path.join(r, arm + ".own"), " ".join(os.path.join(r, n + ".yaml") for n in names))
         put(os.path.join(r, arm + ".at"), " ".join(f"{n}_at_{h}" for h, n in prs if f"{n}_at_{h}" in ok))
-        train_recipe(out, arm)
+        if os.path.exists(os.path.join(ROOT, ARMS[arm][0], "config.yaml")):   # an arm still training has no config yet
+            train_recipe(out, arm)
     print(f"recipes: {len(os.listdir(r))} files; pairs built {sorted(ok)}")
 
 

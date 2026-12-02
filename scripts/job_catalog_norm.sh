@@ -179,7 +179,20 @@ if [ -n "${FA_HOLDOUT:-}" ] && [ "$SMOKE" != short ] && [ "$SMOKE" != eval ]; th
     echo "FA_HOLDOUT is for the short runs and their scoring (mode $SMOKE sets its own processes_file)"; exit 1; fi
 if [ "${FA_HOLDOUT:-}" = top ]; then
     OUT="${OUT}_notop"; PRED="${PRED}_notop"; EXTRA+=(data.processes_file="$PROJECT_DIR/recipes/catalog_daniel_train_notop.yaml")
+# FA_HOLDOUT=swaptth (extrap_explain step 4, the reverse copy test): g g -> t t~ H trained, the five q q~ -> t t~ H held
+# out (recipes/catalog_daniel_train_swaptth.yaml, 1348 processes; the same steps, HPs and settings), into <OUT>_swaptth;
+# read by scripts/job_extrap_copy.sh pairs DlessIn_swaptth
+elif [ "${FA_HOLDOUT:-}" = swaptth ]; then
+    OUT="${OUT}_swaptth"; PRED="${PRED}_swaptth"; EXTRA+=(data.processes_file="$PROJECT_DIR/recipes/catalog_daniel_train_swaptth.yaml")
 elif [ -n "${FA_HOLDOUT:-}" ]; then echo "unknown FA_HOLDOUT $FA_HOLDOUT"; exit 1; fi
+# FA_SMOKE_STEPS=N (D395 for a new training recipe): the short run's whole path (build of the FA_HOLDOUT recipe, training,
+# sigma stage, held-out scoring) at N steps and a 10-step sigma stage, into $SCRATCH/zz_catalog_norm_smoke_<arm>_<job>
+if [ -n "${FA_SMOKE_STEPS:-}" ]; then
+    [ "$SMOKE" = short ] || { echo "FA_SMOKE_STEPS is for mode short"; exit 1; }
+    OUT="$SCRATCH/zz_catalog_norm_smoke_${ARM}_$SLURM_JOB_ID"; PRED="$OUT/preds"
+    EXTRA=("${EXTRA[@]/#training.iterations=*/training.iterations=$FA_SMOKE_STEPS}")
+    EXTRA=("${EXTRA[@]/#++training.heterosc_sigma_stage_steps=*/++training.heterosc_sigma_stage_steps=10}")
+fi
 # FA_SEED: a rerun at another seed (a run that diverged, 2026-10-23 Dpair), into <OUT>_seed<N> and <PRED>_seed<N>
 if [ -n "${FA_SEED:-}" ]; then
     OUT="${OUT}_seed$FA_SEED"; PRED="${PRED}_seed$FA_SEED"; EXTRA+=(seed=$FA_SEED)
