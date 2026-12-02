@@ -72343,6 +72343,14 @@ entries:
       the sigma fit, eval and plots. Production at 134156 steps: ~3.7 h of steps + ~1.7 h of validation, set its --time from
       this. lxplus: recopy of the 108 refused v4 pools from CC running (detach lxplus_recopy); their train pools match CC
       in size and mtime, so the refusal came from sidecars (alphas/born) that differ; then restamp and the v4 cache.'
+  - at: '2026-12-02T22:05:21+00:00'
+    text: '2026-12-02 23:20: the 2.6 h trials are not validation: between validations the trials run 335 steps in 33 s (0.1
+      s/step incl. the val), but stall ~10 min every ~10 validations. Cause: memory. JZ gpu_p5 gives 3750 MB per CPU (scontrol
+      MinMemoryCPU), so the trials at --mem 32G got 6 CPUs = 22.5 GB, while the memory profiles (FA-jeanzay-d182547c v4: main
+      RSS 25.9 GB incl. the memmap page cache, anon 8.0; -ca46a321 Daniel: 17.3 GB) need the ~15-18 GB cache resident; sstat
+      MaxDiskRead 70 GB (the cache re-read from Lustre ~4x). Fixed @b6cb9665e: MEM 48G, drive.py cpus_on at 3.75 GB/CPU (48G
+      -> 13 CPUs on JZ). Expected trial ~1 h of steps at 0.1 s/step. The 10 pending trials were submitted at 6 CPUs and must
+      be cancelled and resubmitted at the fix; the 2 running ones finish at 6 CPUs (~2.7 h, within the 3:24 limit).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
