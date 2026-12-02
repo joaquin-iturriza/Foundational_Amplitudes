@@ -35,6 +35,8 @@ ap.add_argument("--seen", action="store_true",
                 help="local, from data/dan_on_v4.json: each axis's probes split by whether Daniel's training recipe "
                      "(recipes/catalog_daniel_train.yaml) holds a process with the same external particles (beams and "
                      "finals as multisets; tree pools, his default coupling orders) -> data/dan_on_v4_seen.json")
+ap.add_argument("--axes-only", action="store_true",
+                help="local: redraw figs/dan_on_v4_axes (with its error bars) from data/dan_on_v4.json")
 a = ap.parse_args()
 
 
@@ -100,11 +102,60 @@ def seen_split():
     json.dump(res, open(os.path.join(HERE, "data", "dan_on_v4_seen.json"), "w"), indent=1)
 
 
+def draw_axes(out):
+    """per-axis medians over probes, axes ordered by the ratio (ours most ahead first); thick bar: 95% bootstrap interval of
+    the median (probes resampled, 10000 draws); thin bar: the 16-84% quantiles of the per-probe values (Joaquin 2026-12-02:
+    'could you put some error bars to the results?')"""
+    from matplotlib.ticker import NullFormatter
+    rng = np.random.default_rng(0)
+
+    def bars(v):
+        v = np.asarray(v)
+        b = np.median(v[rng.integers(0, len(v), (10000, len(v)))], axis=1)
+        return np.median(v), np.quantile(b, [0.025, 0.975]), np.quantile(v, [0.16, 0.84])
+
+    st = {k: {c: bars([p[c]["med_abs_log"] for p in out["axes"][k]["probes"].values()]) for c in ("dan", "v4")}
+          for k in out["axes"]}
+    order = sorted(out["axes"], key=lambda k: -out["axes"][k]["summary"]["ratio_median"])
+    # one row per axis, named in plain words (12 names do not fit unrotated under an x axis); top panel the catalogue's
+    # own held-out axes (val pools, our sampling), bottom the test pools: HD4/HD5 held-out classes (MadEvent-sampled),
+    # PP4/EE4 the default-sampled test splits of trained and held-out classes alike (not zero-shot for our model)
+    fig, axs = ps.figure(nrows=2)
+    groups = [[k for k in order if k in AXES[:8]], [k for k in order if k not in AXES[:8]]]
+    allv = [x for k in order for c in ("dan", "v4") for x in st[k][c][2]]
+    for ax, g in zip(axs, groups):
+        y = np.arange(len(g))[::-1].astype(float)
+        for c, dy, mk, col, lab in (("dan", 0.17, "s", ps.C.vermillion, DAN), ("v4", -0.17, "o", ps.C.blue, OURS)):
+            m = np.array([st[k][c][0] for k in g])
+            ci = np.array([st[k][c][1] for k in g]).T
+            qq = np.array([st[k][c][2] for k in g]).T
+            ax.errorbar(m, y + dy, xerr=np.abs(qq - m), fmt="none", ecolor=col, elinewidth=0.8, capsize=2.5)
+            ax.errorbar(m, y + dy, xerr=np.abs(ci - m), fmt=mk, color=col, elinewidth=3.5, capsize=0, label=lab)
+        ax.set_xscale("log")
+        ax.set_xlim(min(allv) / 1.6, max(allv) * 1.6)     # one x range for both panels
+        ax.xaxis.set_minor_formatter(NullFormatter())     # decade labels only
+        ax.set_yticks(y)
+        ax.set_yticklabels([NAMES[k] for k in g])
+        ax.set_ylim(-0.6, len(g) - 0.4 + (2.6 if ax is axs[1] else 0))   # room for the legend inside the lower panel
+    axs[1].set_xlabel(r"median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
+    ps.legend(axs[1], "upper right")
+    ps.save(fig, os.path.join(HERE, "figs", "dan_on_v4_axes"))
+    json.dump({k: {c: {"median": v[0], "boot95": list(v[1]), "q16_84": list(v[2])} for c, v in d.items()}
+               for k, d in st.items()}, open(os.path.join(HERE, "data", "dan_on_v4_axes_bars.json"), "w"), indent=1,
+              default=float)
+    for k in order:
+        print(k, out["axes"][k]["summary"]["n"], {c: np.round(np.r_[v[0], v[1], v[2]], 3).tolist() for c, v in st[k].items()})
+
+
+
 if a.seed_spread:
     seed_spread()
     sys.exit(0)
 if a.seen:
     seen_split()
+    sys.exit(0)
+if a.axes_only:
+    draw_axes(json.load(open(os.path.join(HERE, "data", "dan_on_v4.json"))))
     sys.exit(0)
 # the bar per axis: the larger catalogue's measured seed spread on that axis, else over all axes (source: the measured
 # seed spread of data/dan_on_v4_seed_spread.json, made by --seed-spread @57f44e8a7 from the short runs' seed pairs;
@@ -141,28 +192,7 @@ for ax_ in AXES:
 os.makedirs(os.path.join(HERE, "data"), exist_ok=True)
 json.dump(out, open(os.path.join(HERE, "data", "dan_on_v4.json"), "w"), indent=1)
 
-# per-axis medians, axes ordered by the ratio (ours most ahead first)
-order = sorted(out["axes"], key=lambda k: -out["axes"][k]["summary"]["ratio_median"])
-# one row per axis, named in plain words (12 names do not fit unrotated under an x axis); top panel the catalogue's own
-# held-out axes (val pools, our sampling), bottom the test pools: HD4/HD5 held-out classes (MadEvent-sampled), PP4/EE4 the
-# default-sampled test splits of trained and held-out classes alike (not zero-shot for our model; results.tex PP4/EE4)
-from matplotlib.ticker import NullFormatter
-fig, axs = ps.figure(nrows=2)
-groups = [[k for k in order if k in AXES[:8]], [k for k in order if k not in AXES[:8]]]
-allv = [out["axes"][k]["summary"][f] for k in order for f in ("median_dan", "median_v4")]
-for ax, g in zip(axs, groups):
-    y = np.arange(len(g))[::-1]
-    ax.plot([out["axes"][k]["summary"]["median_dan"] for k in g], y, "s", color=ps.C.vermillion, label=DAN)
-    ax.plot([out["axes"][k]["summary"]["median_v4"] for k in g], y, "o", color=ps.C.blue, label=OURS)
-    ax.set_xscale("log")
-    ax.set_xlim(min(allv) / 1.6, max(allv) * 1.6)     # one x range for both panels
-    ax.xaxis.set_minor_formatter(NullFormatter())     # decade labels only
-    ax.set_yticks(y)
-    ax.set_yticklabels([NAMES[k] for k in g])
-    ax.set_ylim(-0.6, len(g) - 0.4 + (2.6 if ax is axs[1] else 0))   # room for the legend inside the lower panel
-axs[1].set_xlabel(r"median $|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
-ps.legend(axs[1], "upper right")
-ps.save(fig, os.path.join(HERE, "figs", "dan_on_v4_axes"))
+draw_axes(out)
 
 for k, ev in data.items():
     dd = np.concatenate([e[0][1] - e[0][0] for e in ev.values()])
