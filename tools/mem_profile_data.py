@@ -327,8 +327,9 @@ def main():
     peak = max(s["rss"] + s.get("workers_private_dirty", 0) for s in rec.samples)
     mdir = getattr(exp, "_mmap_dir", None)
     out = {"n_procs": len(exp.cfg.data.dataset), "mmap_dir": mdir,
-           "mmap_gb": (sum(os.path.getsize(os.path.join(mdir, f)) for f in os.listdir(mdir)) / GB if mdir else None), "n_events": int(exp.N_events),
-           "n_particles": int(exp.particles_flat.shape[0]), "role_counts": list(exp._role_counts),
+           "mmap_gb": (sum(os.path.getsize(os.path.join(mdir, f)) for f in os.listdir(mdir)) / GB if mdir else None), "n_events": (int(exp.N_events) if hasattr(exp, "N_events") else None),
+           "n_particles": (int(exp.particles_flat.shape[0]) if hasattr(exp, "particles_flat") else None),   # absent on the memmap path
+           "role_counts": list(getattr(exp, "_role_counts", ())),
            "overrides": ov, "peak_rss_gb": max(s["rss"] for s in rec.samples) / GB,
            "peak_anon_gb": max(s["anon"] for s in rec.samples) / GB,
            "peak_rss_plus_workers_private_gb": peak / GB,
