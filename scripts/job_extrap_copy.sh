@@ -19,7 +19,9 @@ cd "$PROJECT_DIR"
 set -o pipefail
 STAGE="${1:?stage}"; ARM="${2:-DlessInOrd}"
 OUT="$SCRATCH/zz_extrap_explain"; mkdir -p "$OUT/recipes"
-LAP="$PROJECT_DIR/evaluate_daniels_catalog/model/lap_pe.json"
+LAP_REF="$PROJECT_DIR/evaluate_daniels_catalog/model/lap_pe.json"; LAP_V4="$DATA_DIR/lap_pe/catalog_v4_v100.npz"
+# the trained-kernel Laplacian PEs: Daniel's catalog (lxplus GPU) and catalog_v4 (CC V100, where trial 1262 trained)
+LAP="$LAP_REF,$LAP_V4"
 export ZS_WORKERS="${ZS_WORKERS:-6}"
 CC=analysis/extrap_explain/copy_collect.py
 # a read that errors (zero_shot_parent prints it and goes on) fails the stage
@@ -178,14 +180,20 @@ EOF
         mkdir -p "$TMPDIR/zo_code/data"; ln -sfn "$PROJECT_DIR/data/diagrams" "$TMPDIR/zo_code/data/diagrams"
     fi
     M=once; case "$V" in load_*) M=load ;; esac
+    echo "ZS_HOST $(hostname) $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)"
     ZS_WORKERS=1 ZS_BUILD=$M python "$ZS" --parent "$(python $CC parent "$ARM")" --lap-pe "$LAP" --reshift-mass-scheme \
         --save-dir "$D" "${F[@]}" | grep -v ZERO_SHOT_HIST | tee "$OUT/zs_order_${ARM}_$V.out" || exit 1
     ! grep -q '^ZERO_SHOT .*"error"' "$OUT/zs_order_${ARM}_$V.out" || exit 1 ;;
-lap_table)      # step 5: this node's Laplacian PEs against the stored trained-kernel table, and the catalog_v4 diagram
-                # graphs with a degenerate eigenspace that table lacks (LAP_PE_NEW, written only where the check passes)
-                # lap_table - <probes to report...>
-    shift 2; python evaluate_daniels_catalog/lap_pe_table.py --check "$LAP" --sidecars "$PROJECT_DIR/data/diagrams" \
-        --report "$@" --print ;;
+lap_table)      # step 5: this node's Laplacian PEs of every catalog_v4 diagram graph whose PE is machine-dependent, against
+                # the stored table: lap_table <name> <probes to report...> -> $OUT/lap_table/<name>.npz
+    N="${2:?name}"; shift 2; mkdir -p "$OUT/lap_table"
+    python evaluate_daniels_catalog/lap_pe_table.py --check "$LAP_REF" --sidecars "$PROJECT_DIR/data/diagrams" \
+        --out "$OUT/lap_table/$N.npz" --report "$@" ;;
+lap_cmp)        # lap_cmp <a> <b> <probes...>: the graphs two node tables disagree on; installs v100's as $LAP_V4 if absent
+    A="${2:?}"; B="${3:?}"; shift 3
+    python evaluate_daniels_catalog/lap_pe_table.py --compare "$OUT/lap_table/$A.npz" "$OUT/lap_table/$B.npz" \
+        --sidecars "$PROJECT_DIR/data/diagrams" --report "$@" || exit 1
+    [[ -e "$LAP_V4" ]] || { mkdir -p "$(dirname "$LAP_V4")"; cp -v "$OUT/lap_table/v100.npz" "$LAP_V4"; } ;;
 zs_order_cmp)   # the zs_order variants' q per probe against once_fwd: median / max |dq|, own (mu, sd), t identical; q[:50]
     D="$OUT/zs_order/$ARM"; shift 2
     python - "$D" "$@" <<'EOF' || exit 1

@@ -157,6 +157,17 @@ def rows_at_table(a, table):
 LAP_PE_TABLE = {}
 
 
+def load_lap_pe_table(path):
+    """{lap_pe_key: (n, k) float32} from a .json table (evaluate_daniels_catalog/model/lap_pe.json) or an .npz one
+    (keys, n per key, the stacked pe rows; evaluate_daniels_catalog/lap_pe_table.py --sidecars)"""
+    if str(path).endswith(".npz"):
+        z = np.load(path)
+        rows = np.split(z["pe"].astype(np.float32), np.cumsum(z["n"])[:-1]) if len(z["n"]) else []
+        return dict(zip(map(str, z["keys"]), rows))
+    with open(path) as f:
+        return {k: np.asarray(v, np.float32) for k, v in json.load(f).items()}
+
+
 def lap_pe_key(adj):
     a = np.asarray(adj, dtype=bool)
     return f"{a.shape[0]}:" + np.packbits(a).tobytes().hex()

@@ -4,11 +4,11 @@ evaluate_daniels_catalog/model/lap_pe.json {lap_pe_key(adjacency): (n, k) list}.
 CC-IN2P3 or lxplus GPU node: both reproduce the stored read, MSE 0.2791): a degenerate eigenspace's basis depends on
 the machine's LAPACK kernel, and evaluate.py loads this table so a read anywhere uses the trained basis.
     python evaluate_daniels_catalog/lap_pe_table.py [--out <path>] [--k 8]
---sidecars DIR adds the graphs of DIR/*.diagrams.json (catalog_v4's data/diagrams) that have a degenerate eigenspace
-among their PE columns (the others are machine-independent); --check REF first recomputes every graph of REF and
-refuses to write unless this machine reproduces it (the trained kernel), keeping REF's entries; --print prints the
-added entries as one LAP_PE_NEW line instead of writing a file.
-    python evaluate_daniels_catalog/lap_pe_table.py --sidecars data/diagrams --check evaluate_daniels_catalog/model/lap_pe.json --print
+--sidecars DIR adds the graphs of DIR/*.diagrams.json (catalog_v4's data/diagrams) whose PE is machine-dependent: a
+degenerate eigenspace among their PE columns or a sign-fix tie (the others agree to float noise, 2e-8); --check REF first recomputes every graph of REF and
+reports whether this machine reproduces it; with --sidecars the graphs not in REF go to --out (.npz: keys, n, pe);
+--compare A.npz B.npz lists the graphs two machines' tables disagree on.
+    python evaluate_daniels_catalog/lap_pe_table.py --sidecars data/diagrams --check evaluate_daniels_catalog/model/lap_pe.json --out t.npz
 """
 import argparse, glob, json, os, platform, sys, tarfile
 
@@ -17,14 +17,14 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 from models.diagram_encoder_llm4lhc import (graph_from_sidecar_diagram, lap_pe_key, laplacian_pe,  # noqa: E402
-                                            particle_label_vocab)
+                                            load_lap_pe_table, particle_label_vocab)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--out", default=os.path.join(HERE, "model", "lap_pe.json"))
 ap.add_argument("--k", type=int, default=8, help="model.diagram_encoder_llm4lhc.laplacian_pe_dim")
 ap.add_argument("--sidecars", default=None, help="a directory of <process>.diagrams.json: its degenerate graphs added")
 ap.add_argument("--check", default=None, help="a stored table: refuse unless this machine reproduces it to 1e-5")
-ap.add_argument("--print", dest="print_new", action="store_true", help="print the added entries, write nothing")
+ap.add_argument("--compare", nargs=2, default=None, help="two .npz node tables: graphs whose PE differs (per --report process with --sidecars)")
 ap.add_argument("--report", nargs="*", default=[], help="processes whose degenerate graph counts are printed")
 a = ap.parse_args()
 
@@ -38,11 +38,15 @@ def adjacency(sub, d, vocab):
 
 
 def degenerate(A, k):
-    """an eigenvalue repeated among the PE columns or across their cut (1e-4: near-degenerate bases move too)"""
+    """the PE is machine-dependent: an eigenvalue repeated among the PE columns or across their cut (gaps < 1e-4; on
+    catalog diagrams they are 0 or >= 0.057), or a column whose sign fix ties (its two largest |entries| equal)"""
     deg = A.sum(1)
     dinv = np.where(deg > 0, 1 / np.sqrt(np.maximum(deg, 1)), 0)
-    ev = np.linalg.eigvalsh(np.eye(len(A)) - dinv[:, None] * A * dinv[None, :])
-    return bool(np.any(np.diff(ev[1:k + 2]) < 1e-4))
+    ev, V = np.linalg.eigh(np.eye(len(A)) - dinv[:, None] * A * dinv[None, :])
+    if np.any(np.diff(ev[1:k + 2]) < 1e-4):
+        return True
+    top = -np.sort(-np.abs(V[:, 1:k + 1]), axis=0)
+    return bool(len(A) > 1 and np.any(top[0] - top[1] < 1e-5))
 
 
 cpu = next((l.split(":", 1)[1].strip() for l in open("/proc/cpuinfo") if l.startswith("model name")), "?") \
@@ -61,9 +65,19 @@ if a.check:
         if d > 1e-5:
             bad.append((key[:24], d))
     print(f"LAP_PE_CHECK {a.check}: {len(ref)} graphs, {len(bad)} not reproduced on this machine {bad[:5]}", flush=True)
-    if bad:
-        sys.exit(3)
     table = {k: v for k, v in ref.items()}
+if a.compare:
+    # two node tables (npz) against each other: graphs whose PE differs, overall and per --report process
+    T = [load_lap_pe_table(f) for f in a.compare]
+    diff = {k for k in T[0].keys() & T[1].keys() if np.max(np.abs(T[0][k] - T[1][k])) > 1e-5}
+    print(f"LAP_PE_COMPARE {a.compare[0]} vs {a.compare[1]}: {len(T[0])} / {len(T[1])} graphs, "
+          f"{len(T[0].keys() & T[1].keys())} common, {len(diff)} differ > 1e-5", flush=True)
+    for name in a.report:
+        f = os.path.join(a.sidecars, name + ".diagrams.json")
+        keys = [lap_pe_key(adjacency(sub, d, vocab)) for sub in json.load(open(f))["subprocesses"] for d in sub["diagrams"]]
+        print("LAP_PE_COMPARE_PROBE " + json.dumps({"process": name, "graphs": len(keys),
+                                                    "differ": sum(k in diff for k in keys)}), flush=True)
+    sys.exit(0)
 if a.sidecars:
     new, per = {}, {}
     for f in sorted(glob.glob(os.path.join(a.sidecars, "*.diagrams.json"))):
@@ -79,18 +93,20 @@ if a.sidecars:
                 key = lap_pe_key(A)
                 if key not in table:
                     n_x += 1
-                    new.setdefault(key, laplacian_pe(A, a.k).tolist())
+                    if key not in new:
+                        new[key] = laplacian_pe(A, a.k)
         per[name] = (n_g, n_d, n_x)
     for name in a.report:
         g, d, x = per.get(name, (None, None, None))
-        print("LAP_PE_PROBE " + json.dumps({"process": name, "graphs": g, "degenerate": d, "degenerate_not_in_ref": x}))
+        print("LAP_PE_PROBE " + json.dumps({"process": name, "graphs": g, "machine_dependent": d, "not_in_ref": x}))
     print(f"LAP_PE_SIDECARS {a.sidecars}: {len(per)} processes, {sum(p[0] for p in per.values())} diagrams, "
-          f"{sum(p[1] > 0 for p in per.values())} processes with a degenerate graph, {len(new)} distinct degenerate "
-          f"graphs not in the table", flush=True)
-    if a.print_new:
-        print("LAP_PE_NEW " + json.dumps(new))
-        sys.exit(0)
-    table.update(new)
+          f"{sum(p[1] > 0 for p in per.values())} processes with a machine-dependent graph, {len(new)} distinct such "
+          f"graphs not in the table -> {a.out}", flush=True)
+    assert a.out.endswith(".npz"), "--sidecars writes the new graphs as .npz (tens of thousands: no JSON)"
+    keys = sorted(new)
+    np.savez_compressed(a.out, keys=np.array(keys), n=np.array([len(new[k]) for k in keys]),
+                        pe=np.concatenate([new[k] for k in keys]) if keys else np.zeros((0, a.k), np.float32))
+    sys.exit(0)
 else:
     with tarfile.open(os.path.join(HERE, "diagrams.tar.gz")) as t:
         for m in t:
