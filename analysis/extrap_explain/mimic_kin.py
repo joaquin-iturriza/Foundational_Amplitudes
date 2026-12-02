@@ -81,8 +81,11 @@ def main():
             ax.set_ylabel(r"$N_{\rm bin}$")
             if logb:
                 ax.set_xscale("log"); rr.set_xscale("log")
+                tk = [v for v in (10, 20, 50, 100, 200, 500, 1000, 2000, 5000) if e[0] <= v <= e[-1]]
+                rr.set_xticks(tk, [f"{v:g}" for v in tk])   # plain GeV numbers: a decade-only axis showed one label
                 rr.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-            ps.process_label(ax, TEX[h])
+            if ax is not np.ravel(axs)[0]:   # the first panel's legend names the process (a label there collided with it)
+                ps.process_label(ax, TEX[h])
             out[h]["tv"][k] = {"pred_true": tv(hp, tc), "pred_neighbour": tv(hp, hn), "true_neighbour": tv(tc, hn)}
         ps.legend(np.ravel(axs)[0], "upper left")
         ps.save(fig, os.path.join(FIGS, f"mimic_kin_{h}"))
