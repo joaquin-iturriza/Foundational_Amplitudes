@@ -77090,6 +77090,7 @@ entries:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
     '7': FA-ccin2p3-1e78eb71
+    '8': repo-reviewer pass of 453f63d7e (reviewer af63e2449387ed84c holds the lock); then submit the smoke and read ccj_89442a995fbb
   targets:
   - batch: smoke
     wall_h: 1.0
