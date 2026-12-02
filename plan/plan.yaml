@@ -75586,6 +75586,14 @@ entries:
       moves q, decide which behaviour is the parent''s own (the read must equal what the parent computes for a trained process),
       fix it in the shared code where every read picks it up, then re-read every legs (6 chunks x 3 networks, own and atmap)
       and copy-test own read at one commit, redraw legs_v4_shape_errors and the copy-test figures, cold-read, hand back'
+    6: 'Step 5 remainder (node-independence of v4_ug_auvevex): with the V100 table the read of v4_ug_auvevex still differs
+      between ccwslurm0143 and ccwslurm0025 on a few events (median |dq| 1.4e-6, max 2.3e-2; FA-ccin2p3-ceb53e07). Under the
+      passed design''s no-branch: list the events with |dq| > 5e-5 from the two npz (zs_order/v4_trial1262/tbl_0143, tbl_0025),
+      and re-read that probe with OMP_NUM_THREADS=MKL_NUM_THREADS=OPENBLAS_NUM_THREADS=1 on both nodes; if still different,
+      look for another linear-algebra call on the read path (LLoCa frames, polar decomposition) on those events. Then re-read
+      every legs read (6 chunks x 3 networks, own and atmap) and copy-test own read with --lap-pe (REREAD of their runs),
+      collect, redraw legs_v4_shape_errors and the copy-test figures, cold read, hand back saying which figures sent to Joaquin
+      change.'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -75671,6 +75679,12 @@ entries:
       - 'a commit changed the read wrongly: fix it there, re-read all at one commit'
       - 'the new behaviour is the correct one: the 12-01 reads (and the copy-test figures sent from them) are wrong: re-read
         all at one commit, say which figures sent to Joaquin change'
+    6:
+      feeds: whether the legs and copy-test zero-shot reads (the 'is it mimicking a close example?' answer, D632) are correct
+      if:
+      - 'threads=1 makes it agree to 5e-5: re-reads run with threads 1 on any node'
+      - 'still differs: find the second node-dependent call on those events and fix it in shared code before the re-reads;
+        meanwhile the re-reads run on the V100-matching kind (EPYC 9335 / Xeon), where the table reads equal 12-02'
   owner:
     agent: ac09f80a4d90af638
     state: working
