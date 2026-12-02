@@ -77107,6 +77107,15 @@ entries:
       one-loop entry corrected like the one-loop pools; the legs reads run --reshift-mass-scheme), or a file outside the bisected
       list. Ruled out: the head map (same log line), the diagram encoder rewrite, the R-default config, resolve_target_keys/resolve_model_block,
       read order, build mode, nondeterminism.'
+  - at: '2026-12-02T04:21:23+00:00'
+    text: '2026-12-02: the zs_order bisect''s ''code change'' is confounded with the CPU node: every current-code read of
+      v4_uc_cgghu ran on ccwslurm0143 (0d063be0 c179b574 c96a7e1b 776fcc22 97d0cf17, and 99415f0e, e58d56e6: 12-02 values,
+      bias 1.80788), every old_<commit> read on ccwslurm0025..0063 (e5aa6a52 and the 12 bisect jobs: 12-01 values, 1.60188);
+      git diff 85fac281c..3af9357b2 (the 12-02 reads'' commit) has no forward-path change. Suspect: the diagram encoder''s
+      Laplacian PEs of graphs with a degenerate eigenspace outside the stored trained-kernel table (lap_pe.json, 29 graphs
+      from Daniel''s catalog), computed live by the node''s LAPACK kernel (the mechanism of 4522c3ba1). Bisect failures E12441/E12442
+      (0b4f0e77e, 2e3d4cf4b: .pt.gz refused) acked. Test designed (lap_table on both node kinds, then cross-node once_fwd
+      with the extended table); code 4ce2a8e48.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
