@@ -74,11 +74,7 @@ def ft_at_scratch():
         ax.plot(ys, [i] * len(ys), mk, color=col, ms=8, mfc="none", mew=1.5)
     rows(ax, [a[3] for a in arms], 1.0)
     ax.plot([], [], "o", color=ps.C.grey, mfc="none", label="one seed")
-    ax.set_xscale("log"); ax.set_xlabel(YLAB)
-    if held_both:
-        ax.set_xlim(dan_v4.__dict__["xlim"])   # identical axes to the full figure
-    else:
-        dan_v4.__dict__["xlim"] = ax.get_xlim(); ax.xaxis.set_minor_formatter(NullFormatter())
+    ax.set_xscale("log"); ax.set_xlabel(YLAB); ax.xaxis.set_minor_formatter(NullFormatter())
     ax.set_xticks([3e-5, 1e-4], [r"$3\times10^{-5}$", r"$10^{-4}$"])
     ps.process_label(ax, PROC["bbx_zz"])
     legend(fig, ax, "lower right")
@@ -338,10 +334,6 @@ def suprio_families(sp):
             ax.plot([np.median([d[n] for n in procs_of[g]])], [i], mk, color=col, zorder=4 if col == "k" else 3)
     rows(ax, [ROWS.get(short, short) for _, short in GROUPS[sp]], 3.0)
     ax.set_xscale("log"); ax.set_xlabel(YLAB)
-    if held_both:
-        ax.set_xlim(dan_v4.__dict__["xlim"])   # identical axes to the full figure
-    else:
-        dan_v4.__dict__["xlim"] = ax.get_xlim()
     for lab, _, col, mk in arms:
         ax.plot([], [], mk, color=col, label=lab)
     legend(fig, ax, "lower right")
@@ -371,10 +363,6 @@ def pre_dots(reads, name, loc="lower right", proc=None):
                 opened |= ok is False
     rows_ = [lab for lab, _ in reads]
     ax.set_xscale("log"); ax.set_xlabel(YLAB)
-    if held_both:
-        ax.set_xlim(dan_v4.__dict__["xlim"])   # identical axes to the full figure
-    else:
-        dan_v4.__dict__["xlim"] = ax.get_xlim()
     for _, lab, col, mk in PRE_ARMS:
         ax.plot([], [], mk, color=col, label=lab)
     if opened:
