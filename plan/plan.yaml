@@ -72132,6 +72132,14 @@ entries:
       (+ dc_udx_wphh, dc_uux_htamtap); 9 more equal by |M|^2 class (census_classes.json): dc_ddx_htamtap, dc_ddx_zhh, dc_ddx_zzz,
       dc_ds_ds, dc_ds_dsa, dc_ds_dsh, dc_ds_dsz, dc_ds_gds, dc_uux_zhh: 16 of 81 in all. The dan_on_v4_axes figure itself
       reads none of Daniel''s held-out split: it is our 12 b-free probe axes (1376 probes).'
+  - at: '2026-12-02T14:34:19+00:00'
+    text: '2026-12-02 ~16:30 (Joaquin: ''keep the ones that are "interpolation" in daniel''s''): talks/progress_dec2026/figs/dan_v4_interp_talk
+      (talk_figs.py dan_interp): 44 of Daniel''s 49 b-free interpolation held-out processes are held out from catalog_v4 too
+      (dan_heldout_in_v4.held_in_v4: 5 held as the same process or |M|^2 twin). Median over the 44 of per-process median |log(pred/true)|:
+      Daniel''s network 0.004 [95% bootstrap 0.004-0.005], ours 0.239 [0.129-0.425] (existing_cross.py reads: his on test
+      1e4 events, ours on val 2000 events of the same process pools). Daniel''s extrapolation split (21 of 32 b-free held
+      out from both) not drawn. A superseded per-row filter of our probes (dan_v4_heldboth_talk) drawn @ before the correction,
+      not for sending.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
