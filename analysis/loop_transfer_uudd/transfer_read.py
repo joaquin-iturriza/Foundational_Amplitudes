@@ -12,7 +12,7 @@ seed 42 = the search's best trial <sweep>__<trial>; seeds 43, 44 = its reruns (s
 s43 seed=43) <sweep>__<trial>_reruns43, _reruns44; arm ftT's parent-seed control = its best HPs from T seed 43 at
 seeds 42-44, <sweep>__<trial>_rerunT43s42, _rerunT43s43, _rerunT43s44.
 Per run: V_true, V_pred (a V/B run's raw prediction and truth are V/B: both are multiplied by the pool's exact Born,
-told apart by which of V or V/B the raw truth equals on every row, rel 1e-6), B, sqrt(s_hat), cos(theta*).
+told apart by which of V or V/B the raw truth equals on every row, rtol 1e-5, but the rows the abslog floor raised), B, sqrt(s_hat), cos(theta*).
 Measures: median |ln(|V|_pred/|V|_true)| (headline, D613/D636), median |V_pred - V_true|/B, the wrong-sign fraction,
 MSE(ln|V|) beside. Outcome (design): per comparison, target and D, the ratio of the two arms' 3-seed medians against
 the band max(larger arm's 3-seed max/min, relmeasure's search-to-search spread at that D), times the parent-seed factor
@@ -44,6 +44,18 @@ REMOTE = r'''
 import base64, glob, io, json, os, sys
 import numpy as np
 out = {}
+
+
+def same(tr, x):
+    """The raw truth is x on every row, to float32 round trip (rtol 1e-5), except rows the sign head's abslog floor
+    raised (|x| below the floor s times the event's factor: |raw truth| > |x|, same sign; about 1% of a signed pool)."""
+    ok = np.isclose(tr, x, rtol=1e-5, atol=0)
+    floored = (np.abs(tr) > np.abs(x)) & (np.sign(tr) == np.sign(x))
+    return bool(np.all(ok | floored)) and ok.mean() > 0.95
+
+
+_x = np.linspace(1.0, 2.0, 100); _x[0] = -0.01; _t = _x * (1 + 1e-6); _t[0] = -0.5   # one floored row
+assert same(_t, _x) and not same(_t * 1.25, _x) and not same(-_t, _x)
 for arg in sys.argv[1:]:
     t, probe = arg.split("@")
     f = os.path.join(os.environ["SCRATCH"], "zz_delta", t, "preds_test.npz")
@@ -58,9 +70,9 @@ for arg in sys.argv[1:]:
         if a.shape[0] <= row.max() or not os.path.exists(bp):
             continue
         v, b = np.asarray(a[row, -1], np.float64), np.load(bp)[row].astype(np.float64)
-        if np.allclose(tr, v, rtol=1e-6, atol=0):
+        if same(tr, v):
             raw = "V"
-        elif np.allclose(tr, v / b, rtol=1e-6, atol=0):
+        elif same(tr, v / b):
             raw = "V/B"
         else:
             continue
@@ -111,7 +123,7 @@ def collect():
         have = {f: old[f] for f in old.files}
     for t, rec in got.items():
         if rec.get("pool") is None:
-            print(f"{t}: raw truth matches no test pool as V or V/B (rel 1e-6)")
+            print(f"{t}: raw truth matches no test pool as V or V/B (rtol 1e-5 off the abslog floor)")
             continue
         z = np.load(io.BytesIO(base64.b64decode(rec["arrays"])))
         for k in z.files:
