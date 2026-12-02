@@ -72079,6 +72079,16 @@ entries:
       lr search driver stopped before any trial was submitted (it was at lxplus pick). Next: memmap prebuild of both recipes
       on JZ (CC /sps has 9.4 GB free, the caches are ~22 GB each), the peak-RAM CPU check (tools/mem_profile_data.py, full
       v4 recipe, --val-pass), then --mem from it and the search relaunched.'
+  - at: '2026-12-02T13:41:32+00:00'
+    text: '2026-12-02 ~14:45: (1) CC debris: tools/delete_debris.py dry run (ccj_17785eacb4ad, classes smoke,mmap,scratch,smoke_models,preds,run_preds)
+      lists 0.00 GiB deletable (2 scratch entries); every per-event prediction set is read by a committed reader of open work
+      (largest: catalog_v3/train_levels 7.29 GiB, dan_on_v4 5.90, ws_het_split 4.03, epoch_count 3.73). CC /sps 9.4 GB free
+      < the ~45 GB of the two memmap caches: the search runs on Jean Zay and lxplus. (2) JZ prebuilds FA-jeanzay-d1b98049/-ae52f355
+      FAILED at data.require_audit: 5986 pools ''changed since its audit'' (audit_pools.stamp_key holds the mtime, which the
+      copy changed). Fix: copy_digest.py restamp carries a stamp over when the pool''s whole md5 and its stamp file match
+      the CC source (tested on a copied and a differing pool), commit waiting on the repo-reviewer backlog. (3) site submit
+      now strips an in-script #SBATCH --mem for a site with no mem (Jean Zay) via a filtered copy of the script (~/.local/bin/site,
+      backup site.bak-20261202-nomem), so the scripts keep their CC memory.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
