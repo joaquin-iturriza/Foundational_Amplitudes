@@ -39,6 +39,8 @@ NAME = {"scr": "from scratch on $V$", "scrvb": "from scratch on $V/B$,\ntimes ex
         "ftT": "fine-tuned from\ntree-level pretraining", "ftTL": "fine-tuned from tree-level\n+ one-loop pretraining"}
 SEEDS = {42: "", 43: "_reruns43", 44: "_reruns44"}
 PSEEDS = {s: f"_rerunT43s{s}" for s in (42, 43, 44)}
+SHORT = {"scr": "scratch on $V$", "scrvb": r"scratch on $V/B$, $\times B$", "ftT": "tree-level pretrained",
+         "ftTL": "tree + one-loop pretrained"}   # one line each in the three-panel figure; the caption gives the data
 YLAB = r"$\mathrm{med}\,|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$"
 DVB = r"$\mathrm{med}\,|V_{\rm pred}-V_{\rm true}|/B$"
 
@@ -241,7 +243,7 @@ def answer(R, STY):
             m = np.array([x["median"] if x else np.nan for x in c])
             lo = m - np.array([x["min"] if x else np.nan for x in c])
             hi = np.array([x["max"] if x else np.nan for x in c]) - m
-            ax.errorbar(d, m, yerr=[lo, hi], capsize=2, label=NAME[a], **STY[a])
+            ax.errorbar(d, m, yerr=[lo, hi], capsize=2, label=SHORT[a], **STY[a])
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(YLAB)
         ps.process_label(ax, LAB[p])
