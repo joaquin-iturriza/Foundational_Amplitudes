@@ -71297,7 +71297,7 @@ entries:
     agent: a87b1c3fd9abc242d
     state: working
     since: '2026-12-02T01:52:15+00:00'
-    state_at: '2026-12-02T01:52:15+00:00'
+    state_at: '2026-12-02T02:08:44.440000+00:00'
     context: 150379
     context_at: '2026-12-02T02:09:16+00:00'
   findings:
