@@ -78851,8 +78851,8 @@ entries:
     state: working
     since: '2026-12-02T20:53:23+00:00'
     state_at: '2026-12-02T21:05:40.736000+00:00'
-    context: 115782
-    context_at: '2026-12-02T20:56:11+00:00'
+    context: 241953
+    context_at: '2026-12-02T21:14:46+00:00'
   step_waits:
     '1': repo-reviewer a67e3963b5ff1ee4b advance after the talk_figs.py fix
   step_why:
