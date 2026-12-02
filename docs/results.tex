@@ -251,7 +251,11 @@ the stored value (par.~\ref{par:v4_loop_born_events}). So the ladder's $e^+e^-\t
 $(c_0+\delta)|\mathcal M_0|^2$ with $\delta$ at $m_b=4.7$\,GeV until 2026-11-29 and stores $c_0|\mathcal M_0|^2$ since, with massive $b$ kinematics, while $e^+e^-\to d\bar d$
 stores $c_0|\mathcal M_0|^2$ with massless $d$ quarks. Per event on both pools, $\delta$ was the smaller part of the $b\bar b$ target and the quasi-collinear logarithms of $c_0$ the larger (par.~\ref{par:ladder_data_check}). Light quarks ($u,d,s,c$) are massless everywhere; the $b$ is at
 $4.7$\,GeV in the hand-written table and catalog\_v3, massless in catalog\_v4; the top is at its pole mass $172.5$\,GeV
-with the card width $\Gamma_t=1.4915$\,GeV in the data (Sec.~\ref{sec:catalog}). The network sees $\log|V|$, or its signed log on a pool that
+with the card width $\Gamma_t=1.4915$\,GeV in the data (Sec.~\ref{sec:catalog}). The catalog\_v4 tree pools written
+before the generator wrote the top's DECAY line in column one (\code{7b00eb210}) were labelled at $\Gamma_t=0$, not at
+$1.4915$\,GeV: MadGraph read the indented line as a zero width, and the card at $\Gamma_t=0$ reproduces their labels
+exactly. Every such pool was relabelled at $\Gamma_t=1.4915$\,GeV by \code{tools/relabel\_pools.py}, its old file kept
+beside it (Sec.~\ref{sec:extrap-copy}); runs trained before the relabel saw the zero-width labels on those processes. The network sees $\log|V|$, or its signed log on a pool that
 changes sign (Eq.~\eqref{eq:trafo}): the log is the encoding only.
 
 \section{The process catalog}\label{sec:catalog}
