@@ -68867,7 +68867,7 @@ entries:
     agent: a0d18eb95b446e7c0
     state: working
     since: '2026-12-02T11:53:48+00:00'
-    state_at: '2026-12-02T12:36:10.206000+00:00'
+    state_at: '2026-12-02T12:41:32.713000+00:00'
     context: 178284
     context_at: '2026-12-02T12:41:48+00:00'
   designs:
@@ -75886,9 +75886,9 @@ entries:
       - 'it does not: no copy either way for t t~ H'
   owner:
     agent: a842237f0d2bc8bdb
-    state: stopped
+    state: working
     since: '2026-12-02T12:12:25+00:00'
-    state_at: '2026-12-02T12:38:00+00:00'
+    state_at: '2026-12-02T12:42:19.181000+00:00'
     context: 223150
     context_at: '2026-12-02T12:34:45+00:00'
   designs:
