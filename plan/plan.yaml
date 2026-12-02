@@ -74217,6 +74217,8 @@ entries:
   step_waits:
     '7': detached lxplus_recopy_chunks (pid 3157101, ~/.local/share/ccorch/detached/20261202-234948_lxplus_recopy_chunks.log),
       then restamp and v4 memmap cache on lxplus
+    '8': FA-jeanzay-a76f3b66 FA-jeanzay-5569de9d FA-jeanzay-168b5026 FA-jeanzay-aea7bf85 FA-jeanzay-69fef920 FA-jeanzay-5cced78d
+      FA-jeanzay-f4a83854
   handoff:
     state: '2026-12-02 23:20 (owner aa4dd1e020c4a4080, closed at context limit). Step 6 lr search on JZ via sweep/drive.py
       (detach catcase_lr_drive5, running): 2 trials training (FA-jeanzay-c31fcd57 v4_qn hp1860, -62f36a02 v4_pid hp1860, 6
