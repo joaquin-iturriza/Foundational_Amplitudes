@@ -75523,7 +75523,7 @@ entries:
         all at one commit, say which figures sent to Joaquin change'
   owner:
     agent: a00798da701491c66
-    state: working
+    state: closed
     since: '2026-12-02T01:30:23+00:00'
     state_at: '2026-12-02T04:04:25.263000+00:00'
     context: 270330
@@ -76566,34 +76566,29 @@ entries:
     start: '2026-12-02T03:41:38+00:00'
     at: '2026-12-02T03:41:38+00:00'
   handoff:
-    state: 'Step 8 (relabel to WT 1.4915) is DONE on CC: 5079 pools read, 670 rewritten (val+test of the 305 + 60 train),
-      278 stale train alpha_s sidecars rewritten, old files kept as .pre_relabel (2.91 GB + 22 MB); results.tex l.254 corrected
-      (3af9357b2). Close-out open: (a) the CC->lxplus copy of the 610 val/test pools + .relabel.json (detached relabel_copy_lxplus,
-      slow: EOS dir ops hang while it writes); then check 3 pools'' sha vs CC and the lxplus train sidecars by stat of the
-      278 named files only (scratchpad lx_stale cmd; a full dir listing times out). (b) stale_alphas_runs: CC read (analysis/extrap_explain/data/stale_alphas_runs_cc.txt,
-      68f26e311): 20 pretrain_data_saving runs (runs/data_saving/dsave_parent_*) read the 278 stale sidecars (10000 rows,
-      target_physics_orders on): already reported to the main session for Joaquin and that entry''s owner a615bb43cac09b049
-      (via main); size of the alpha_s error not measured. Jean Zay rescan: detached jz_stale_scan2 (sync then site run --job;
-      re-call to read). Step 5: the 7 W-plus-b probes re-read (collect FA-ccin2p3-76a38f7f): all NO. But the own reads re-run
-      in chunks 0,1,5 do not reproduce 12-01''s for the other held-out probes (finding 2026-12-02): the determinism check
-      FA-ccin2p3-99415f0e (v4_trial1262 own chunk 2) -> collect 9793a6cd decides whether the zero-shot read drifts; then re-read
-      everything at one commit and redraw legs_v4_shape_errors (not sent: it mixed dates). The 12-02 fetch (legs_collect.json,
-      legs_reads.npz, legs_test.json) is saved in the session scratchpad legs_1202/, HEAD keeps the 12-01 data; the 12-01
-      reads for comparison: git show HEAD:analysis/extrap_explain/data/legs_reads.npz. Step 9 (seed twins, ~29 GPU-h for all
-      7 networks, 3.4 for Daniel''s 4) waits on Joaquin''s answer to the plan ask.'
-    decisions: 'Joaquin''s: D145, D632, D641 (seeds decided after the copy test: question asked), D613/D614/D636, D623 holds
-      steps 2 and 4. Mine: relabel scope every catalog_v4 tree _smix pool (reviewer PASS); short stale sidecars rewritten
-      from the rule; no MMAP_VERSION bump (the cache key hashes pool bytes, rewritten pools change >= 31% rows); lxplus copy
-      of pool + .relabel.json only (val/test sidecars were not rewritten); step 5 re-read covers whole chunks 0,1,5 as the
-      design''s stages; KIT-recipe configs in the stale scan judged not affected (kit_A_* recipes name no catalog_v4 _smix
-      pool: inferred from names, not read).'
-    ruled_out: As before; the relabel or the diagram sidecars as the cause of the own-read drift (drift starts before any
-      relabelled process; sidecars dated 10-26).
-    running: FA-ccin2p3-99415f0e -> 9793a6cd (determinism check, CPU); detached relabel_copy_lxplus and jz_stale_scan2
-    files: tools/relabel_pools.py, tools/stale_alphas_runs.py, analysis/extrap_explain/legs_test.py, copy_collect.py, scripts/job_extrap_copy.sh
-      (legs_v4pools takes the chunk as $2, legs_v4e as $4), analysis/extrap_explain/data/{wt0_processes.json,stale_alphas_train.json,stale_alphas_runs_cc.txt,relabel_pass1_runs.txt,relabel_pass2_runs.txt},
-      tools/zero_shot_parent.py
-    written: '2026-12-02T01:28:16+00:00'
+    state: 'Step 5 (priority, Joaquin 2026-12-02 ''make sure the data is correct''): zero-shot own reads of held-out processes
+      (tools/zero_shot_parent.py) are deterministic but changed with the code between 12-01 and 12-02 (held-out median |dq|
+      0.04-0.20, trained parents <= 4e-5, t identical). Bisect (finding 2026-12-02, last): the change lies after 85fac281c,
+      in 0b4f0e77e..b1dc30cc6: 2f6ee0e2d, 5aea02d9c, 9ec240d38, 40318d73a (unshift_pools change; reads use --reshift-mass-scheme:
+      first suspect), 0b4f0e77e/2e3d4cf4b unreadable alone (parent .pt check; test them with 2f6ee0e2d''s one-line .gz acceptance
+      cherry-picked, or read 2f6ee0e2d first). Next: submit zs_order old_<commit> v4_uc_cgghu for 2f6ee0e2d 5aea02d9c 9ec240d38
+      40318d73a and 40318d73a^ (same design, passed; ~4 min each, 0.5 h limit); grep the ZERO_SHOT bias (12-01 = 1.60188,
+      12-02 = 1.80788); read the commit''s diff, decide which read is the parent''s own setup (the shift the parent trained
+      on), fix in the shared code (unshift/reshift logic or zero_shot_parent), then re-read every legs (legs_v4pools/legs_v4e
+      6 chunks x 3 networks own+atmap, legs_dc) and copy-test own read at one commit, collect, redraw legs_v4_shape_errors
+      and the copy-test figures, cold read, hand back; say which figures already sent to Joaquin change. Step 8 closed (lxplus
+      copy sha-identical, no stale sidecars there, JZ scan nothing new). Step 9 dropped (D727).'
+    decisions: 'Joaquin''s: D145, D632, D727 (no second seed: never raise seeds), D613/D614/D636, D623 holds steps 2 and 4,
+      ''make sure the data is correct and stop wasting my time'' (2026-12-02: no question to him on this). Mine: zs_order
+      design (reviewer PASS) covers the bisect variants old_<commit>; 1e-5 reproduction bar from the parents'' measured float
+      spread; site_python puts the checkout on PYTHONPATH (479c9d6cd, repo-reviewer passed it).'
+    ruled_out: Read order, --build once vs load, worker sequence, nondeterminism (all |dq| = 0); head map (same log line both
+      codes); commits a56ea4b7a..85fac281c (bisect, bias identical); the relabel and diagram sidecars (earlier).
+    running: none
+    files: scripts/job_extrap_copy.sh (zs_order old_<commit>, zs_order_cmp), tools/zero_shot_parent.py, tools/rebuild_run.py,
+      tools/unshift_pools.py, analysis/extrap_explain/copy_collect.py, analysis/extrap_explain/legs_test.py, analysis/extrap_explain/data/legs_reads.npz
+      (HEAD = 12-01 reads), scratchpad legs_1202/ (12-02 reads), analysis/extrap_explain/data/stale_alphas_runs_{cc,jz}.txt
+    written: '2026-12-02T04:07:21+00:00'
   findings:
   - at: '2026-11-28T20:36:53+00:00'
     text: 'Smoke FA-ccin2p3-41e98a01 failed in neighbour_pools.py: the Daniel-catalog standalone dc_gg_ttxh_standalone had
