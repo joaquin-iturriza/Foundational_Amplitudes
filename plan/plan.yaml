@@ -73066,7 +73066,18 @@ entries:
       - 'catalog_v4 clearly better on the extrapolation axes and not worse on Daniel''s split: report the switch as worth
         it, then the fine-tunes'
       - 'level or worse on some axes: report axis by axis with the figures, then the fine-tunes'
-  step_waits: {}
+  step_waits:
+    '6': 'audit shards: FA-ccin2p3-36d34566 FA-ccin2p3-4292c2f2 FA-ccin2p3-6e1344ce FA-ccin2p3-797207ad FA-ccin2p3-3b6c6eec
+      FA-ccin2p3-522ab01e FA-ccin2p3-0847faea FA-ccin2p3-eecda813 FA-ccin2p3-425f971d FA-ccin2p3-7a0791cf FA-ccin2p3-282f1ba4
+      FA-ccin2p3-0720ac42 FA-ccin2p3-8c966b53 FA-ccin2p3-8762207b FA-ccin2p3-4842adfb FA-ccin2p3-6f019f64 FA-ccin2p3-c413e412
+      FA-ccin2p3-b8b428da FA-ccin2p3-e2de0b0d FA-ccin2p3-cf631b4b FA-ccin2p3-19f15612 FA-ccin2p3-0075952e FA-ccin2p3-10b8fd64
+      FA-ccin2p3-02cafb63 FA-ccin2p3-25d8cc48 FA-ccin2p3-dca7d140 FA-ccin2p3-fc251a77 FA-ccin2p3-4e6bdc7e FA-ccin2p3-ef780f87
+      FA-ccin2p3-3b172e67 FA-ccin2p3-1fc999f7 FA-ccin2p3-f4a1cd6e FA-ccin2p3-8e5ab864 FA-ccin2p3-25a500f7 FA-ccin2p3-b46a614b
+      FA-ccin2p3-f9fac67f FA-ccin2p3-dd300e0b FA-ccin2p3-c4705ebb FA-ccin2p3-976eb586 FA-ccin2p3-777bb201 FA-ccin2p3-e8b9afa4
+      FA-ccin2p3-24956587 FA-ccin2p3-4a3979f4 FA-ccin2p3-4d11f2c1 FA-ccin2p3-59bbad12 FA-ccin2p3-7e67a149 FA-ccin2p3-c5e7cf7f
+      FA-ccin2p3-01f09988 FA-ccin2p3-b1413716 FA-ccin2p3-f591c5a1 FA-ccin2p3-eae033da FA-ccin2p3-3c1a2bf7 FA-ccin2p3-9e46f057
+      FA-ccin2p3-d9d266e7 FA-ccin2p3-e1557330 FA-ccin2p3-8bcd6652 FA-ccin2p3-4a867896 FA-ccin2p3-2b9459e6 FA-ccin2p3-5149a91e
+      FA-ccin2p3-1ce19f59 FA-ccin2p3-21852016 FA-ccin2p3-db499678 FA-ccin2p3-37e9ea9f FA-ccin2p3-3dccf518 '
   handoff:
     state: '2026-12-02 ~03:00. Step 6 design PASSED (2026-12-02T00:53; sweep/gen_catalog_case.py, four sweep/sweep_config_catcase_*.yaml
       @9ec240d38 with data.require_audit true, smoke chunk analysis/catalog_case/seed_chunks/catcase_smoke.txt). Joaquin gave
