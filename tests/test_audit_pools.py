@@ -22,8 +22,15 @@ def test_gate_stamp(tmp_path, monkeypatch):
     a = np.ones((10, 11)); a[0, -1] = 2.0
     np.save(pool, a)                                                                 # labels rewritten, same size
     assert ap.gate(["x"]) == [(pool, "changed since its audit")]
+    json.dump({"ok": True, "key": ap.stamp_key(pool)}, open(pool + ".audit.json", "w"))
+    np.save(str(tmp_path / "p_train_amplitudes.alphas.npy"), np.full(10, 0.119))   # same size, other values
+    assert ap.gate(["x"]) == [(pool, "changed since its audit")]
     json.dump({"ok": False, "key": ap.stamp_key(pool)}, open(pool + ".audit.json", "w"))
     assert ap.gate(["x"]) == [(pool, "audit failed")]
+
+
+def test_spread():
+    assert list(ap._spread(1000, 5)) == [0, 250, 500, 749, 999] and list(ap._spread(3, 10)) == [0, 1, 2]
 
 
 def test_no_backend_is_built(tmp_path, monkeypatch):

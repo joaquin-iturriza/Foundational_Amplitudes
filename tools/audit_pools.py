@@ -14,18 +14,18 @@ the default source's stored pools (mg.default_share_pools), as tools/check_site_
               process's backend cards give now (tools/pool_physics.safe_block)
   sidecars    an identity stub (.identity.json) and a Born sidecar (.born.npy + .json) where present: of this pool
               (keyed_aug.pool_identity), as many rows as the pool
-  labels      the first --head rows relabelled at the current generator (trees and MadEvent pools: the process's C++
+  labels      --head rows spread evenly over the pool relabelled at the current generator (trees and MadEvent pools: the process's C++
               standalone at each event's alpha_s, as tools/relabel_pools.py; one-loop: the MadLoop evaluator the pool
               was made with, tools/nlo_virtual_pipeline.virt_evaluator, in a subprocess per process), relative
               difference <= 1e-6 (relabel_pools.TOL)
-A pool that passes every check gets <pool>.audit.json {identity, alphas size, checks, commit, time}; the gate
+A pool that passes every check gets <pool>.audit.json {identity, mtime, alphas sha256, checks, commit, time}; the gate
 (gate(), experiment.init_data under data.require_audit) refuses any pool whose stamp is absent, failed, or written
-for other bytes (keyed_aug.pool_identity, the alpha_s sidecar's size). No pool is ever changed here.
+for other bytes (keyed_aug.pool_identity and mtime, the alpha_s sidecar's sha256). No pool is ever changed here.
     python tools/audit_pools.py recipes/A.yaml ... [--head 100] [--virt-head 10] [--shard K/N] [--log F]   (CPU job)
     python tools/audit_pools.py --gate recipes/A.yaml ...                                          (seconds)
 One AUDIT {json} line per pool; AUDIT_SUMMARY {json} at the end; exit 1 when any pool fails.
 """
-import argparse, copy, json, os, subprocess, sys, time, zlib
+import argparse, copy, hashlib, json, os, subprocess, sys, time, zlib
 
 import numpy as np
 import yaml
@@ -95,12 +95,17 @@ def _stem(path):
     return path[:-len(".npy")]
 
 
+def _spread(N, k):
+    """k row indices spread evenly over the pool, first and last included (a defect confined to a block is seen)"""
+    return np.unique(np.linspace(0, N - 1, min(k, N)).round().astype(int))
+
+
 def stamp_key(path):
     from keyed_aug import pool_identity
     al = _stem(path) + ".alphas.npy"
     st = os.stat(path)   # mtime too: pool_identity hashes only the first and last 64 KiB; a copy to another site re-audits
     return {"identity": list(pool_identity(path)), "mtime_ns": st.st_mtime_ns,
-            "alphas": [os.path.getsize(al), os.stat(al).st_mtime_ns] if os.path.exists(al) else None}
+            "alphas": hashlib.sha256(open(al, "rb").read()).hexdigest() if os.path.exists(al) else None}
 
 
 def gate(specs):
@@ -246,23 +251,23 @@ def audit(process, role, path, rec, n_expected, head, virt_head):
         nlo = process if virt else (cfg.get("lhe") or {}).get("label_virt")
         if nlo:   # one-loop labels, catalog pool or MadEvent pool with lhe label rule virt: the MadLoop rule that wrote them
             _built_virt(nlo)
-            k = min(virt_head, N)
+            idx = _spread(N, virt_head); k = len(idx)
             amz = float((cfg.get("lhe") or {}).get("label_alphas_mz", 0.118)) if not virt else 0.118
-            new, ok, _, _ = mg.lhe_label_virt(nlo, mom[:k], amz)
-            old = lab[:k]
+            new, ok, _, _ = mg.lhe_label_virt(nlo, mom[idx], amz)
+            old = lab[idx]
             d = np.abs(new[ok] / old[ok] - 1) if ok.any() else np.array([np.inf])
             r["unusable"] = int((~ok).sum())
         else:
-            k = min(head, N)
-            if al is not None and len(al) >= k:
-                alk = al[:k]
+            idx = _spread(N, head); k = len(idx)
+            if al is not None and len(al) == N:
+                alk = al[idx]
             else:
-                alk = mg.compute_alphas(sq[:k], alphas_mz=float(side.get("alphas_mz", 0.118)))
+                alk = mg.compute_alphas(sq[idx], alphas_mz=float(side.get("alphas_mz", 0.118)))
             drv, eff = _built_tree(process)
             with mg.CppDriverPipe(drv, eff) as pipe:
-                new = np.asarray(pipe.compute([(y, None) for y in mom[:k]],
+                new = np.asarray(pipe.compute([(y, None) for y in mom[idx]],
                                               perm=mg.row_to_slot_perm(cfg["pdg_ids"], cfg["mg5_generate"]), alphas=alk), np.float64)
-            d = np.abs(new / lab[:k] - 1)
+            d = np.abs(new / lab[idx] - 1)
         r["relabel_rows"], r["relabel_max"] = int(k), float(d.max())
         if not d.max() <= TOL:
             F.append(f"labels not reproduced: max rel {d.max():.3g} over {k} rows")

@@ -71,8 +71,8 @@ def require_explicit_defaults(cfg, where=""):
 
 def require_audit(cfg, where=""):
     """At submission (generate_sweep.py, drive.py; never at a trial's start, so queued trials are untouched): a
-    pretraining sweep config (lr_law setting pretraining, or a recipe run without a parent) must set data.require_audit
-    true, so its trials read only pools tools/audit_pools.py passed at their current bytes (experiment.init_data checks;
+    pretraining sweep config (lr_law setting pretraining; every new sweep config carries lr_law, HPO rule 2) must set
+    data.require_audit true, so its trials read only pools tools/audit_pools.py passed at their current bytes (experiment.init_data checks;
     catalog_case 2026-12-02: three data defects in a few days)."""
     if not cfg:
         return cfg
@@ -84,13 +84,6 @@ def require_audit(cfg, where=""):
     if any(os.path.isdir(os.path.join(d, str(cfg.get("sweep_name")))) for d in (os.path.join(root, "sweeps_local"), sweep_dir) if d):
         return cfg   # a sweep started before this rule (driven, or on a site: --extend) goes on as it was
     pre = (cfg.get("lr_law") or {}).get("setting") == "pretraining"
-    rp = str(fixed.get("data.processes_file") or "")
-    if not pre and str(fixed.get("data.source")) == "recipes" and "fine_tune.pretrained_path" not in fixed and rp:
-        rp = rp.replace("${PROJECT_DIR}", root).replace("$PROJECT_DIR", root)
-        try:   # a multi-process recipe without a parent is a pretraining; a single-process scratch run is not
-            pre = len((yaml.safe_load(open(rp if os.path.isabs(rp) else os.path.join(root, rp))) or {}).get("processes", [])) >= 10
-        except (OSError, AttributeError):
-            pre = False
     if pre and str(fixed.get("data.require_audit", "")).lower() != "true":
         raise SystemExit("%sa pretraining sweep config must set data.require_audit: 'true' (run tools/audit_pools.py on "
                          "its recipe first)" % (where + ": " if where else ""))
