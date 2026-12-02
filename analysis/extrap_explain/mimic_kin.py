@@ -77,6 +77,9 @@ def main():
                 top = np.nanmax(np.where(tc > 0, np.maximum(hp, hn) / tc, np.nan))
             rr = ps.true_pred_hist(ax, models, xlabel=lab, ratio_label=r"$N/N_{\rm true}$",
                                    ratio=(0, max(2.0, float(np.ceil(top * 2) / 2))))
+            if top > 3:   # a tall strip: its 0 and 1 labels collide, so 1 and the top only
+                hi = max(2.0, float(np.ceil(top * 2) / 2))
+                rr.set_yticks([1, hi], ["1", f"{hi:g}"])
             for st in ax.patches:
                 if st.get_label() == "truth":
                     st.set_label(f"true {TEX[h]} (not trained)")
