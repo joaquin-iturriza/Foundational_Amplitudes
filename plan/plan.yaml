@@ -75773,7 +75773,7 @@ entries:
     - FA-ccin2p3-8fb8329a
     - FA-ccin2p3-a76b07ea
     - FA-ccin2p3-e8b62cc5
-    commit: 8871270e8
+    commit: a0d44c3e8
     paths:
     - analysis/catalog_daniel/data/factorised_2to4.json
     - analysis/extrap_explain/copy_collect.py
@@ -75789,8 +75789,10 @@ entries:
     - evaluate_daniels_catalog/lap_pe_table.py
     - experiment.py
     - models/diagram_encoder_llm4lhc.py
+    - scripts/job_catalog_norm.sh
     - scripts/job_extrap_copy.sh
     - tests/test_lap_pe_basis.py
+    - tools/cfg_diff.py
     - tools/relabel_pools.py
     - wrappers.py
   dead_ends:
