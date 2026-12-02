@@ -74060,6 +74060,25 @@ entries:
       lr centred at 3x the law with a small search: D696; wd and eta_min: D697; R: D706; seeds: D633; measure: D613; batch
       8192: D698 and D699 (the frontier at the budget); thresholds: the measured 3-seed spreads; types: D629''s words (the
       entry question);'
+    fix_at: '2026-12-02T23:18:38+00:00'
+    fix: 'Time per unit (check 15): the 05:30 job limit and the 4.2 h wall target rest on 0.10 s/step ''off its memory stalls'',
+      a rate no run of this setup has shown at the 13-CPU/48G memory fix. The only measured rate of this exact config is FA-jeanzay-c31fcd57
+      (A100, batch 8192, catalog_v4, 6 CPUs): iteration 18633 after 5637 s = 0.30 s/step overall. At that rate 134156 steps
+      take ~11.2 h, so all 12 start-up trials would hit the 5.5 h limit and be lost (~66 GPU-h). Fix: set the trials'' --time
+      to cover the measured rate (~12-13 h, under JZ''s A100 20 h cap; jobs end when done, so it costs no GPU-h if the fix
+      works), price the search at both rates in the GPU go asked of Joaquin, and size seeds 43/44 --time from the full-T trials''
+      own measured rate; or show the 13-CPU rate on a run of this config before sizing. Common sense (check 0): the 10 pending
+      13-CPU trials submitted 23:25 (FA-jeanzay-8477e30b, ed4baa8c, 89dcfeda, 35e0078d, a2a55736, ba2ca6bf, a9f1a94f, 0f098c7a,
+      a934e3f3, 1e15c46a) belong to the dropped T/4 search (sweep names without _fullT, limit 2:21); the design does not say
+      they are cancelled: cancel them (or say what they read). Step 6''s own text still says ''lr search 4 trials per cell
+      at T/4 (@8eeace2b9) ~97 GPU-h'': update it to this design. Disk (check 14): JZ /lustre/fswork, where the run dirs go,
+      is at 492195/500000 inodes (7805 free, 99%); the design states bytes only (2-4 MB per run). State files per run (a finished
+      catalog_v4 run dir on CC holds ~16 files, plus the sweep dir''s files) times 24 runs, and the zero-shot read jobs''
+      files (save-dir per probe over ~1460 probes x 12 jobs) and on which site and filesystem they write; route reads off
+      fswork or prune first if they do not fit. Everything else holds: cells differ only in processes_file and use_PIDs (diffed
+      the four configs @e850c9947), lr window [0.000964, 0.00868] = [c, 9c] per D696, lr-only with 4 trials per D692/D696/D738,
+      T = 134156 single fidelity (rule 6), HETEROSC, R keys (D706), measure moved 2-58x per axis in step 3 against seed spread
+      0.034-0.10 (dan_on_v4_seed_spread.json), bar from 3-seed spreads.'
   step_why:
     7:
       feeds: 'D629: is the switch to catalog_v4 worth it (step 6''s lr search and production run wider with lxplus in)'
