@@ -71475,6 +71475,18 @@ entries:
       rewritten to 100000 rows; covers the 52 W-plus-b classes. Off-shellness: the slim profiles built propagator masks for
       1153/1153 (catalog_v4) and 1352/1352 (Daniel''s) processes, pdgs [23, 6, 25, 24] (run logs zz_step_profile_65451949
       / _65451966). No memmap cache of ours is used (in-memory cells).'
+  - at: '2026-12-02T00:43:30+00:00'
+    text: '2026-12-02 D646 folded into step 6 (analysis/catalog_case/dan_nob_recipes.py @6a0316568; rule: b or b~ a leg of
+      the generate string, the same as existing_cross.py and the read path''s pdg-5 filter): Daniel''s training recipe recipes/catalog_daniel_train_nob.yaml
+      990 of 1352 processes (362 with an external b out), 99.0M train events; his held-out split recipes/catalog_daniel_heldout_nob.yaml
+      81 of 139 (58 out). catalog_v4''s recipe: 1153 processes, 109.9M events (its b is massless; kept). Equal steps at batch
+      8192 (D710) with 10 epochs each (D694): 10 epochs of the larger catalogue, T = ceil(10 x 109.9M / 8192) = 134156 steps
+      = 10.0 epochs of ours and 11.1 of Daniel''s b-free (10 of his would leave ours at 9.0). Price (training steps only,
+      slim V100 rates FA-ccin2p3-ca1d6209/-55be695a at 8192, Daniel''s rate measured on his 1352-process recipe): one run
+      ours 134156 x 0.1392 s = 5.19 h, Daniel''s x 0.1357 s = 5.06 h; production 4 cells x 3 seeds = 61.5 GPU-h; lr search
+      4 trials x 4 cells at T/4 = 33539 steps 20.5; zero-shot reads ~14 and fine-tunes ~38 (LLoCa estimates, upper bounds),
+      smoke ~1: ~135 GPU-h in all, of which the pretraining phase (search, production, reads, smoke) ~97 GPU-h. Validation,
+      final evaluation and sigma stage not in these; the D395 smoke reads them.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
