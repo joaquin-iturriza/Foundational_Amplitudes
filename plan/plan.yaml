@@ -76130,6 +76130,43 @@ entries:
       (131 train pools checked); Jean Zay none. _smix_n1e4 stated uncovered with why; results.tex l.254 listed. Searched results.tex
       (relabel_pools, width 0, WT 0, indented, 1.4915, pre_relabel, top width) and decisions (1.4915, width, relabel, smix,
       305): D145, D716, no prior relabel.'
+  - at: '2026-12-02T01:38:27+00:00'
+    question: 'Step 5 cause: is a zero-shot own read (tools/zero_shot_parent.py, held-out catalog_v4 probe under v4_trial1262)
+      independent of which probes the same worker read before it, under --build once (backbone reused, the default since 080fdf874)
+      and --build load (fresh build per probe)? The 12-02 re-run of chunks 0,1,5 moved held-out probes'' q by median |dq|
+      1e-3..0.2 (v4_uc_cgghu 0.20, max 0.60) while trained parents'' q and every t reproduced to ~1e-6 (scratchpad legs_reads_old.npz
+      vs legs_1202).'
+    prior: 'Hand-off finding 2026-12-02 01:26 (drift found; relabel and diagram sidecars ruled out); determinism check FA-ccin2p3-99415f0e/9793a6cd
+      (chunk 2 own re-read, same list and order as 12-01) running. No prior test of read order or build mode: searched docs/results.tex
+      (build once, --build, reproducib, deterministic_frame) and site decisions (determinis, reproduc, build once): none on
+      zero_shot_parent. rebuild_run.deterministic_frame_noise exists (lloca frame regularizers'' randn noise made a hash),
+      used by rebuild()/evaluate_daniels_catalog, not by zero_shot_parent. This design differs from the running check: it
+      changes order and build mode at fixed probes, the check repeats one order.'
+    measure: 'scripts/job_extrap_copy.sh zs_order v4_trial1262 <6 probes> (one CPU job, htc): 4 reads of the same 6 probes,
+      one worker each (ZS_WORKERS=1): --build once in the given order and reversed, --build load in the given order and reversed,
+      val split 2000 events as the legs reads; per probe and pair (once fwd/rev, load fwd/rev, once/load fwd, once/load rev)
+      median and max |dq| of q (log|M|^2), the probe''s own (mu,sd) and whether t is identical. Probes: v4_uc_cgghu, v4_epem_aaavmvmx,
+      v4_dsx_cxguuux, v4_ug_auvevex (held-out, drifted 0.20/0.13/0.04/0.05 median), v4_bbx_ccxg (trained parent, reproduced
+      3e-7), v4_ud_duz (held-out, reproduced exactly).'
+    check: 'Existing data: the 12-01 vs 12-02 own reads of the same probes under the same network moved by up to 0.2 median
+      for held-out probes and 3e-7 for parents (scratchpad legs_reads_old.npz vs legs_1202/legs_reads.npz, 207 probes of v4_trial1262),
+      so |dq| between two reads is the quantity that moved; the reads differed in their job''s probe list (W-plus-b probes
+      added after the relabel), commit (a56ea4b7a vs 3af9357b2) and worker assignment (ZS_WORKERS=6, probes dealt w::6).'
+    fixed: network v4_trial1262 at its best checkpoint (EMA as scored), the 6 probes, their val pools (2000 events, same rows),
+      the commit of submission, --reshift-mass-scheme and --lap-pe as every legs read, CPU, one worker per read.
+    control: 'Pairs that differ in one thing: once fwd vs once rev (order, backbone reused), load fwd vs load rev (order,
+      fresh build), once vs load at the same order (build mode); the trained parent v4_bbx_ccxg as the in-job control that
+      reproduced across dates.'
+    seeds: None (a deterministic read is the question; the run seed of the parent config, as every read).
+    outcome: 'Yes, the read depends on what came before: |dq| median > 1e-5 for a held-out probe between once fwd and once
+      rev -> --build once leaks probe state (fix in zero_shot_parent/_adopt_net so every probe''s read equals its --build
+      load read, then re-read all legs and copy own reads at one commit); load fwd vs load rev also > 1e-5 -> state outside
+      the build (global RNG, lloca frame noise): fix by seeding per probe and deterministic_frame_noise. No (all pairs <=
+      1e-5): order is not the cause; the drift is the commit or the data between a56ea4b7a and 3af9357b2, read next by a re-read
+      at a56ea4b7a (git archive) of the same probes.'
+    sources: '1e-5 <- a measured spread: the float noise of the same read where nothing changed, trained parents'' q across
+      the two dates <= 1.2e-5 max and atmap reads 6e-6 (legs_reads_old.npz vs legs_1202/legs_reads.npz, hand-off finding 2026-12-02
+      01:26)'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
