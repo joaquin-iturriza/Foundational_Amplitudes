@@ -1,0 +1,479 @@
+# catalog_v4_heldout_H3.yaml without its 184 probes with an external b (D646): 95.
+# Written by analysis/catalog_case/dan_nob_recipes.py; do not edit by hand.
+sampling: {mode: mixture, f_fwd: 0.15, fwd_cand: 0.3333333333333333}
+processes:
+- name: v4_ddx_aattx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ddx_agttx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ddx_ahttx
+  sqrts: [481, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ddx_attx
+  sqrts: [356, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ddx_attxz
+  sqrts: [447, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ddx_ddxttx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ddx_epemttx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ddx_ggttx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ddx_ghttx
+  sqrts: [481, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ddx_gttx
+  sqrts: [356, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ddx_gttxz
+  sqrts: [447, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ddx_hhttx
+  sqrts: [595, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ddx_httx
+  sqrts: [470, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ddx_httxz
+  sqrts: [562, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ddx_ttaptamtx
+  sqrts: [366, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ddx_tttxtx
+  sqrts: [690, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ddx_ttx
+  sqrts: [345, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ddx_ttxuux
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ddx_ttxvevex
+  sqrts: [345, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ddx_ttxz
+  sqrts: [437, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ddx_ttxzz
+  sqrts: [528, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_dg_adttx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_dg_dgttx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_dg_dhttx
+  sqrts: [481, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_dg_dttx
+  sqrts: [356, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_dg_dttxz
+  sqrts: [447, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_aattx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_agttx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_ahttx
+  sqrts: [481, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_attx
+  sqrts: [356, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_attxz
+  sqrts: [447, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_ddxttx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_epemttx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_ggttx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_ghttx
+  sqrts: [481, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_gttx
+  sqrts: [356, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_gttxz
+  sqrts: [447, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_hhttx
+  sqrts: [595, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_httx
+  sqrts: [470, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_httxz
+  sqrts: [562, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_mupmumttx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_ttaptamtx
+  sqrts: [366, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_tttxtx
+  sqrts: [690, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_ttx
+  sqrts: [345, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_ttxuux
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_ttxvevex
+  sqrts: [345, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_ttxz
+  sqrts: [437, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_epem_ttxzz
+  sqrts: [528, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_gg_aattx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_gg_agttx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_gg_ahttx
+  sqrts: [481, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_gg_attx
+  sqrts: [356, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_gg_attxz
+  sqrts: [447, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_gg_ddxttx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_gg_epemttx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_gg_ggttx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_gg_ghttx
+  sqrts: [481, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_gg_gttx
+  sqrts: [356, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_gg_gttxz
+  sqrts: [447, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_gg_hhttx
+  sqrts: [595, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_gg_httx
+  sqrts: [470, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_gg_httxz
+  sqrts: [562, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_gg_ttx
+  sqrts: [345, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_gg_ttxuux
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_gg_ttxvevex
+  sqrts: [345, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_gg_ttxz
+  sqrts: [437, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_gg_ttxzz
+  sqrts: [528, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_udx_attxwp
+  sqrts: [436, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_udx_gttxwp
+  sqrts: [436, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_udx_httxwp
+  sqrts: [551, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_udx_ttxwp
+  sqrts: [426, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_udx_ttxwpz
+  sqrts: [517, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ug_attxu
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ug_gttxu
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ug_httxu
+  sqrts: [481, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ug_ttxu
+  sqrts: [356, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_ug_ttxuz
+  sqrts: [447, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_uux_aattx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_uux_agttx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_uux_ahttx
+  sqrts: [481, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_uux_attx
+  sqrts: [356, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_uux_attxz
+  sqrts: [447, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_uux_ddxttx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_uux_epemttx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_uux_ggttx
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_uux_ghttx
+  sqrts: [481, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_uux_gttx
+  sqrts: [356, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_uux_gttxz
+  sqrts: [447, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_uux_httxz
+  sqrts: [562, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_uux_ttaptamtx
+  sqrts: [366, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_uux_tttxtx
+  sqrts: [690, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_uux_ttxuux
+  sqrts: [365, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_uux_ttxvevex
+  sqrts: [345, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_uux_ttxz
+  sqrts: [437, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: v4_uux_ttxzz
+  sqrts: [528, 6000]
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
