@@ -5,7 +5,7 @@ cluster:
   request_gpus: 1
   cpus_per_task: 5
   time: 03:00:00
-  mem: 40G
+  mem: 32G
 paths: null
 sweep_name: catcase_dan_pid
 n_trials: 4

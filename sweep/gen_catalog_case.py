@@ -43,7 +43,7 @@ KEYS = {   # job_step_profile.sh catalog_case_slim_* (SLIM + CELL), less its pro
     # site is built by scripts/job_mmap_prebuild.sh with prebuild_args(<cell>)
     "data.memmap": "true",
 }
-MEM = "40G"   # placeholder, NOT measured: replaced by the peak of the memmap memory profile (tools/mem_profile_data.py) plus room once it reads
+MEM = "32G"   # >3x the Slurm MaxRSS of the memmap-path profiles that ran through the dataloaders and train batches before crashing in the summary: v4_qn 9.8 GB (FA-jeanzay-a9e4d990), dan_pid 6.2 GB (FA-jeanzay-4212c896); checked against the full profiles FA-jeanzay-d182547c, -ca46a321
 
 
 def cell_config(name):
