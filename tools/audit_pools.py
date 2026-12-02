@@ -301,7 +301,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("recipes", nargs="*")
     ap.add_argument("--gate", action="store_true")
-    ap.add_argument("--collect", default=None, help="a shard log glob: counts of pools and failures by check and by "
+    ap.add_argument("--collect", nargs="+", default=None, help="shard log files or globs: counts of pools and failures by check and by "
                     "process family (the name's prefix to its first '_'), and the failed pools to --out")
     ap.add_argument("--out", default=None)
     ap.add_argument("--head", type=int, default=100)
@@ -312,7 +312,7 @@ def main():
     if a.collect:
         import glob
         recs = {}
-        for f in sorted(glob.glob(a.collect)):
+        for f in sorted({f for g in a.collect for f in glob.glob(g)}):
             for ln in open(f):
                 r = json.loads(ln)
                 if "pool" in r:
