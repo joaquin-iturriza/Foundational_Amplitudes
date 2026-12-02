@@ -78,7 +78,8 @@ def main():
           "leg5": ("v", r"trained: one particle fewer, $2\to5$")}
     fig, axs = ps.figure(2, 1)
     allv = [v for a in pts for x, y, *_ in pts[a] for v in (x, y)]
-    lo, hi = 10.0 ** np.floor(np.log10(min(allv))), 10.0 ** np.ceil(np.log10(max(allv)))
+    # one decade below the lowest point: room for the legend under the diagonal, clear of the data
+    lo, hi = 10.0 ** (np.floor(np.log10(min(allv))) - 1), 10.0 ** np.ceil(np.log10(max(allv)))
     for ax, arms in zip(axs, (DC, V4)):
         ax.plot([lo, hi], [lo, hi], color="0.5", ls="--", zorder=1, label="$y=x$")
         for a in arms:
