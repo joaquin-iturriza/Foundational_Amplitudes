@@ -76325,6 +76325,7 @@ entries:
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
     '5': FA-ccin2p3-0d063be0 FA-ccin2p3-c179b574 FA-ccin2p3-c96a7e1b FA-ccin2p3-776fcc22 FA-ccin2p3-97d0cf17 FA-ccin2p3-e5aa6a52
+    '6': FA-ccin2p3-e196fe19
   targets:
   - batch: smoke
     wall_h: 1.0
