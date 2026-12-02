@@ -71805,9 +71805,9 @@ entries:
     decision: D729
   owner:
     agent: aa4dd1e020c4a4080
-    state: working
+    state: stopped
     since: '2026-12-02T16:50:03+00:00'
-    state_at: '2026-12-02T21:15:33.277000+00:00'
+    state_at: '2026-12-02T21:19:42.510000+00:00'
     context: 262920
     context_at: '2026-12-02T21:18:18+00:00'
   findings:
@@ -78876,9 +78876,9 @@ entries:
   asks: []
   owner:
     agent: a2ff4ff485293b97d
-    state: working
+    state: stopped
     since: '2026-12-02T20:53:23+00:00'
-    state_at: '2026-12-02T21:05:40.736000+00:00'
+    state_at: '2026-12-02T21:14:08.092000+00:00'
     context: 241953
     context_at: '2026-12-02T21:14:46+00:00'
   step_waits:
