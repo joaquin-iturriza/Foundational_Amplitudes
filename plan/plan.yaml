@@ -71969,6 +71969,15 @@ entries:
       end and the dan_pid run on the new slim PID path (@c6d840a8b). Completion smoke4 on the batch partition FA-ccin2p3-c08dc274
       (2 h; CC wait ~7.9 h now). Consequence for the batches: every run loads for ~27 min before training, so the lr search''s
       --hours must be ~2.2 (1.3 h of steps + load + eval + sigma stage), not 1.3; production 5.2 h of steps fits --time 09:00.'
+  - at: '2026-12-02T11:00:18+00:00'
+    text: '2026-12-02 ~12:00 JZ inode gap (Joaquin: ''you run it, that''s your job''; the coordinator ran prune_site.sh jeanzay:
+      0 freed, 321 parents protected): JZ frozen pools moved to fsn1 @040274555. sites.yaml data_dir and activate.sh DATA_DIR
+      are now /lustre/fsn1/projects/rech/itg/ulm49ia/datasets. datagen.frozen_dir, mg5_pipeline_final OUTPUT_DIR and setup.sh
+      read DATA_DIR, which equals $WORK/datasets on CC and lxplus, so nothing changes there. Copies to fsn1 running (detached
+      jz_copy_datasets): step 6''s 44809 data-root files; the 5270 files that were in JZ WORK/datasets (other entries''),
+      from their CC copies; the V100 PE table. A JZ debris dry run (delete_debris --dry-run, ccj_289903d2d35b) was started
+      before the move; it deletes nothing and is moot. lxplus: site env lxplus FA running (detached lxplus_env), after Joaquin''s
+      relogin.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
