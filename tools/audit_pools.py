@@ -294,13 +294,35 @@ def _backend_key(process):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("recipes", nargs="+")
+    ap.add_argument("recipes", nargs="*")
     ap.add_argument("--gate", action="store_true")
+    ap.add_argument("--collect", default=None, help="a shard log glob: counts of pools and failures by check and by "
+                    "process family (the name's prefix to its first '_'), and the failed pools to --out")
+    ap.add_argument("--out", default=None)
     ap.add_argument("--head", type=int, default=100)
     ap.add_argument("--virt-head", type=int, default=10)
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--log", default=None, help="file the AUDIT lines also go to (default $SCRATCH/audit_pools/shard_K_N.jsonl)")
     a = ap.parse_args()
+    if a.collect:
+        import glob
+        recs = {}
+        for f in sorted(glob.glob(a.collect)):
+            for ln in open(f):
+                r = json.loads(ln)
+                if "pool" in r:
+                    recs[r["pool"]] = r
+        fam = lambda r: r["process"].split("_")[0]
+        tab = {}
+        for r in recs.values():
+            for c in (r["fail"] and [x.split(":")[0][:40] for x in r["fail"]] or ["PASS"]):
+                tab.setdefault(c, {}).setdefault(fam(r), 0)
+                tab[c][fam(r)] += 1
+        print("AUDIT_COLLECT " + json.dumps({"pools": len(recs), "failed": sum(bool(r["fail"]) for r in recs.values()),
+                                             "by_check_family": tab}))
+        if a.out:
+            json.dump([r for r in recs.values() if r["fail"]], open(a.out, "w"))
+        return
     if a.gate:
         bad = gate(a.recipes)
         for p, why in bad:
