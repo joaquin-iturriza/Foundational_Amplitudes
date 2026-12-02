@@ -76623,6 +76623,14 @@ entries:
       probes (the only legs_v4 probes whose probe or parent pool was relabelled; the other 125 are untouched): chunks 0, 1,
       5 pools, own and atmap of 3 arms, collect FA-ccin2p3-76a38f7f; a first pools submission passed the chunk as the wrong
       argument and built nothing (218d4b5f 54dc4bd9 f70701d4), its 9 atmap jobs cancelled before the pools existed.'
+  - at: '2026-12-02T01:18:25+00:00'
+    text: '2026-12-02: stale alpha_s scan on CC (tools/stale_alphas_runs.py @a6b4d5ee2, CPU job ccj_eb24a6c71bf0, 15381 run
+      configs under the CC mirror, runs/ and sweeps/; lines in analysis/extrap_explain/data/stale_alphas_runs_cc.txt). 20
+      runs of pretrain_data_saving read all 278 stale train sidecars at their stale alpha_s (10000 rows each, data.target_physics_orders
+      on): runs/data_saving/dsave_parent_{treesin,treesin_r3,treesin_r4,treesin_r5,heldout,heldout_r3,heldout_r4,heldout_r5,heldout_r5smoke,heldoutthr_r5,heldoutthr_r5beta,heldoutthr_r5beta_smoke..smoke4,heldoutthrloop_r5loop,heldoutthrloop_r5loop_rerun,heldoutthrloop_r5loopbeta,heldoutthrloop_r5beta_smoke,heldoutthrloop_r5beta_smoke2}.
+      12 configs (6 runs) could not be judged: their KIT recipes (kit_A_*) are absent from CC''s checkout; they are KIT single-process
+      runs, which name no catalog_v4 _smix pool. Size of the alpha_s error on those rows not measured. Jean Zay rescan resubmitted
+      after sync (detached jz_stale_scan2). Goes to the main session for Joaquin and to pretrain_data_saving''s owner.'
   ask: 'Scope: more seeds than the copy test''s design (one per network), which you kept for yourself on 28 November (''First
     do it and then we decide if we need more seeds''). Should we train one more seed (43) of each of the seven networks it
     reads? Cost, single V100 each, run times of the originals: Daniel''s catalogue, four short pretrainings (with diagrams
