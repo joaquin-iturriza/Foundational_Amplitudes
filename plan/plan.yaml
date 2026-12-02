@@ -22119,7 +22119,7 @@ entries:
     results beyond uugg; existing results, no new study), 2026-11-16T20:00 (writing-style skill), 2026-11-17T03:17 (draft
     figure comments), 2026-11-14T04:31 (a SciPost LaTeX template): none says what form the generation itself takes'
   blocks_steps: *id001
-  checked_until: '2026-12-01T04:09:27+00:00'
+  checked_until: '2026-12-02T04:01:32+00:00'
 - id: pretrain_data_saving
   title: 'pretraining saves target data: dataset-size scaling, fine-tuned against scratch, on the current catalog setup'
   question: 'On the current setup (big catalog, every accumulated optimization, the fixed single-fidelity DyHPO), how much
