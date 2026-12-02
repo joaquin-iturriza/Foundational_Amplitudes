@@ -73145,6 +73145,12 @@ entries:
     units: null
     start: '2026-12-02T02:00:15+00:00'
     at: '2026-12-02T02:00:15+00:00'
+  - batch: audit_pools_r2
+    wall_h: 1.0
+    jobs: 256
+    units: null
+    start: '2026-12-02T02:19:42+00:00'
+    at: '2026-12-02T02:19:42+00:00'
   ask: 'GPU budget: about 135 GPU-h above 30 with no decision covering it: the b-free catalogue comparison on L-GATr slim
     (batch 8192, 134156 steps; lr search 20.5, production 61.5, reads 14, smoke 1, fine-tunes 38 GPU-h)'
   waiting_since: '2026-12-02T01:15:22+00:00'
