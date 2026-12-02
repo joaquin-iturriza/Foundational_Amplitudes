@@ -71669,7 +71669,7 @@ entries:
     decision: D729
   owner:
     agent: a70850ca6ce92c466
-    state: working
+    state: closed
     since: '2026-12-02T13:52:00+00:00'
     state_at: '2026-12-02T16:24:06.160000+00:00'
     context: 276613
@@ -73673,42 +73673,31 @@ entries:
   step_waits:
     '6': FA-jeanzay-c1487f3d FA-jeanzay-4212c896
   handoff:
-    state: '2026-12-02 ~12:00. Step 6 design PASSED, GPU go D729 (''make sure the data is correct''). Data gate on CC: 0 pools
-      without a passing audit (FA-ccin2p3-aa37a128, after the HD5 re-audit FA-ccin2p3-01cb9094 16/16; 2 HD5 test pools rebuilt
-      via lhe_parts queue hd5_rebuild_catcase). D395 smoke: smoke3 (FA-ccin2p3-229d68a9, interactive) showed v4_qn masks 1153/1153,
-      27 min data load, training, eval and plots OK, the sigma stage started, then it was cancelled at 39 min. MaxRSS 99.1
-      GB (128G needed), run dir 42 MB. dan_pid masks 990/990 (smoke2). dan_pid failed on the LLoCa-only assert for PIDs+dimensionless;
-      slim now supports it @c6d840a8b (tests/test_pid_dimless.py). Completion smoke4 FA-ccin2p3-c08dc274 (CC batch, 2 h, chunk
-      names catcase_smoke4_*) queued (CC wait ~7.9 h at submit). NEXT: (a) smoke4 ends: check the sigma stage ends for v4_qn
-      and dan_pid runs through (SEED_DONE x2, plots, fixed.json). Then lr search: drive.py --config sweep/sweep_config_catcase_{v4,dan}_{qn,pid}.yaml
-      --item catalog_case --mem 128G --cpus 5 --hours 2.2 (1.3 h of steps + 27 min load + eval/sigma; plan target 1.3 h of
-      steps, 16 jobs), at site pick width over CC, JZ (once ready) and lxplus (Joaquin relogged; site env lxplus FA running
-      detached lxplus_env). Then production: gen_catalog_case.py --production, job_seed_batch one chunk per job, --time 09:00:00,
-      plan target 5.2 h, 12 jobs. Reads after. (b) JZ: frozen pools moved to fsn1 @040274555 (WORK inode quota). Copies running
-      (detached jz_copy_datasets: 44809 step-6 files, 5270 old JZ WORK/datasets files from CC, PE table). Cache 16687 files,
-      3600 diagram sidecars and PE table already on JZ. After the copies: site env jeanzay FA (it failed only on ''pools not
-      prebuilt''). Then the JZ audit: scripts/job_audit_pools.sh shards with default recipes, then AUDIT_ARGS=--gate. The
-      one-loop v4 MadLoop standalones it needs (108) would go to WORK/mg5amcnlo, which has no inodes: build them node-local
-      (AUDIT_BUILD_DIR) or with MG5_WORK_DIR on fsn1. Never into WORK.'
-    decisions: 'Joaquin''s: D629, D646, D694-D697, D706, D708, D710, D721, D729 (go, ''make sure the data is correct''), 2026-12-02
-      ''Don''t make running the pruning my problem, you run it'' (pruning ran: 0 freed). Mine: job_unshift_pools rebuild on
-      node-local TMPDIR (D180) @e4bfef5b0; the HD5 lhe.parts pools rebuilt through lhe_parts (the tool their recipe names)
-      with probe file lhe_probe_yields_hd_h5.json; job_seed_batch exits 1 on a failed run @311e3975e (an all-failed chunk
-      ended COMPLETED); unshift_pools already_unshifted branch @0c2b3d3c1 (reviewer passed); slim wrappers take PIDs under
-      dimensionless_inputs @c6d840a8b (the design''s dan_pid cell needs it; same column drop as LLoCa); smoke moved to the
-      interactive partition then back to batch; memory kept at 128G (measured 99 GB); JZ data_dir to fsn1 (the coordinator''s
-      fallback after pruning freed 0) @040274555, CC and lxplus unchanged; Laplacian PE: step 6 never feeds it (use_diagrams
-      false), extrap_explain''s refusal scoped to the encoder paths (3a5ebbffe).'
-    ruled_out: prebuild_recipes rebuild for lhe.parts pools (refused by design); JZ WORK for the frozen pools (inode quota
-      476594/500000, pruning frees 0); interactive partition for a 2-run smoke (the srun was cancelled at 39 min); fewer than
-      128G memory (MaxRSS 99 GB).
-    running: FA-ccin2p3-c08dc274 (smoke4, queued); detached jz_copy_datasets (3 site copies to JZ fsn1); detached lxplus_env
-      (site env lxplus FA); JZ ccj_289903d2d35b (delete_debris --dry-run, moot)
-    files: sweep/gen_catalog_case.py, sweep/sweep_config_catcase_*.yaml, analysis/catalog_case/seed_chunks/catcase_smoke.txt,
-      scripts/job_seed_batch.sh, scripts/job_unshift_pools.sh, scripts/job_audit_pools.sh, tools/audit_pools.py, tools/unshift_pools.py,
-      wrappers.py (_AmplitudeGATrMuPBase dimless PIDs), experiment.py, datagen.py frozen_dir, sites/sites.yaml, sites/activate.sh,
-      sites/setup.sh; copy lists in the scratchpad (copy_data.txt, copy_cache.txt, copy_diag.txt; also on CC SCRATCH/zz_catcase_copy_{data,cache}.txt)
-    written: '2026-12-02T11:01:22+00:00'
+    state: '2026-12-02 ~18:45 (owner a70850ca6ce92c466). Step 6 lr search not yet out. JZ: restamp FA-jeanzay-1738bd48 OK
+      (9382+147 stamps carried, 0 differ); v4 memmap cache FA-jeanzay-3cc58b2c built; Daniel''s cache FA-jeanzay-561fa857
+      pending (prepost, Priority, no start estimate); memory profiles FA-jeanzay-c1487f3d (v4_qn rerun after the mem_profile_data
+      memmap-summary fix) and FA-jeanzay-4212c896 (dan_pid, after 561fa857). Step 6 waits on those two profiles. NEXT: set
+      gen_catalog_case MEM (placeholder 40G) to the larger measured peak plus room, regenerate configs, relaunch sweep/drive.py
+      over sweep/sweep_config_catcase_{v4,dan}_{qn,pid}.yaml --item catalog_case on every site up (--allow-jeanzay), plan
+      target 1.3 h of steps (--hours 2.2 incl 27 min load), 16 jobs; hand back trial run ids and end times. lxplus: data+env
+      ready (E13074), CC digests at lxplus SCRATCH/zz_catcase_digest_cc/, but its restamp (scripts/job_copy_digest.sh restamp)
+      and own caches are not run yet, and site pick does not allot lxplus (verify >180 s). Figures for Joaquin today (all
+      sent through the main session): talks/progress_dec2026/figs/dan_v4_talk (error bars, 95% bootstrap of the median), dan_v4_heldboth_talk
+      (drop a probe only when Daniel''s training holds the same process; no empty rows), dan_v4_interp_talk (Daniel''s split
+      held out from both, interpolation 44 / extrapolation 21, both networks on the same first 1e4 test events).'
+    decisions: 'Joaquin''s: D629, D646, D694-D697, D706, D708, D710, D721, D729; 2026-12-02 error bars on the deck figure
+      only, one bar type; held-out-from-both keeps Daniel''s interpolation kind (drop only same process); no empty rows. Mine:
+      copy_digest restamp hashes destination at restamp time (reviewer passed items 1-3); site probe_site tries one fresh
+      ssh before honouring a backoff (~/.local/bin/site, backup site.bak-20261202-backoff); dan_pid memory profiled as well
+      as v4_qn; same-events read on CC CPU with --lap-pe (trial_1262 legacy diagram parent); job_zero_shot_parent exits 1
+      on any probe error; mem_profile_data summary tolerant of memmap.'
+    ruled_out: CC for the memmap caches (9.4 GB free on /sps vs ~22 GB per cache); in-memory training (>40M events refused,
+      99 GB peak).
+    running: FA-jeanzay-561fa857 (Daniel's cache), FA-jeanzay-c1487f3d, FA-jeanzay-4212c896 (memory profiles); lxplus nothing.
+    files: sweep/gen_catalog_case.py, tools/copy_digest.py, scripts/job_copy_digest.sh, tools/mem_profile_data.py, scripts/job_zero_shot_parent.sh,
+      talks/progress_dec2026/talk_figs.py (dan_v4, dan_v4_heldboth, dan_interp), analysis/catalog_case/dan_heldout_in_v4.py,
+      analysis/catalog_case/dan_both_read.py, analysis/catalog_case/data/dan_both_v4test.json, recipes/catalog_case_dan_both/
+    written: '2026-12-02T16:37:56+00:00'
   targets:
   - batch: catcase_dan_on_v4_smoke
     wall_h: 0.25
