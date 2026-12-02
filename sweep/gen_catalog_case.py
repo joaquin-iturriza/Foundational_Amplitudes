@@ -67,7 +67,7 @@ def cell_config(name):
                search_space=[{"name": "training.lr", "type": "float_log", "low": c, "high": 9 * c}])
     cfg.pop("lr_law")   # the window is set by hand: D696 centres it at 3x the law (lr_law's own window is [c/3, 3c])
     cfg["dyhpo"]["n_startup"] = 3
-    cfg["cluster"].update(mem=MEM, time="05:30:00", cpus_per_task=5)   # 5 CPUs: the most a CC V100 takes
+    cfg["cluster"].update(mem=MEM, time="13:00:00", cpus_per_task=5)   # 5 CPUs: the most a CC V100 takes
     return cfg
 
 
