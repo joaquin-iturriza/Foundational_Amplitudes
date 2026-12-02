@@ -68673,6 +68673,9 @@ entries:
     5: 'Seed reruns of the 5 former-edge fine-tune cells (s43/s44, tree-only T43 control s42-44 at ftT g g -> t t~ d5 and
       ftT Z Z d6) and of the first-8 best of scratch u u~ -> d d~ d6 (trial_0101, s43/s44, + its seed-42 test eval), so every
       cell has 3 seeds read at its first 8 trials (Joaquin 2026-12-02): 18 GPU reruns + 1 CPU eval; then transfer_read collect/read/summarize/plot'
+    6: 'Seed reruns of the 5 former-edge fine-tune cells (s43/s44, tree-only T43 control s42-44 at ftT g g -> t t~ d5 and
+      ftT Z Z d6) and of the first-8 best of scratch u u~ -> d d~ d6 (trial_0101, s43/s44, + its seed-42 test eval), so every
+      cell has 3 seeds read at its first 8 trials (Joaquin 2026-12-02): 18 GPU reruns + 1 CPU eval; then transfer_read collect/read/summarize/plot'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -71323,6 +71326,11 @@ entries:
     written: '2026-12-02T11:40:48+00:00'
   step_why:
     5:
+      feeds: ltr_answer with all 60 cells at 3 seeds
+      if:
+      - 'all end clean: collect, redraw, hand back'
+      - 'a failure: read its log, fix, rerun that one'
+    6:
       feeds: ltr_answer with all 60 cells at 3 seeds
       if:
       - 'all end clean: collect, redraw, hand back'
