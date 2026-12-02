@@ -75754,6 +75754,12 @@ entries:
     units: null
     start: '2026-12-01T22:44:53+00:00'
     at: '2026-12-01T22:44:53+00:00'
+  - batch: legs_v4_reread7
+    wall_h: 1.5
+    jobs: 22
+    units: null
+    start: '2026-12-02T00:04:14+00:00'
+    at: '2026-12-02T00:04:14+00:00'
   handoff:
     state: 'Step 8 (relabel of catalog_v4 tree _smix pools labelled at top width 0 to WT 1.4915, D145) is in progress. Pass
       1: 16 CPU jobs on CC, run ids in analysis/extrap_explain/data/relabel_pass1_runs.txt, code @14fe95f3e1, design passed
