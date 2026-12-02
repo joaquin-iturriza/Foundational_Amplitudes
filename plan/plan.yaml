@@ -75676,7 +75676,7 @@ entries:
         meanwhile the re-reads run on the V100-matching kind (EPYC 9335 / Xeon), where the table reads equal 12-02'
   owner:
     agent: ac09f80a4d90af638
-    state: working
+    state: closed
     since: '2026-12-02T04:11:28+00:00'
     state_at: '2026-12-02T06:34:11.793000+00:00'
     context: 295065
@@ -76857,29 +76857,42 @@ entries:
     start: '2026-12-02T05:47:03+00:00'
     at: '2026-12-02T05:47:03+00:00'
   handoff:
-    state: 'Step 5 (priority, Joaquin 2026-12-02 ''make sure the data is correct''): zero-shot own reads of held-out processes
-      (tools/zero_shot_parent.py) are deterministic but changed with the code between 12-01 and 12-02 (held-out median |dq|
-      0.04-0.20, trained parents <= 4e-5, t identical). Bisect (finding 2026-12-02, last): the change lies after 85fac281c,
-      in 0b4f0e77e..b1dc30cc6: 2f6ee0e2d, 5aea02d9c, 9ec240d38, 40318d73a (unshift_pools change; reads use --reshift-mass-scheme:
-      first suspect), 0b4f0e77e/2e3d4cf4b unreadable alone (parent .pt check; test them with 2f6ee0e2d''s one-line .gz acceptance
-      cherry-picked, or read 2f6ee0e2d first). Next: submit zs_order old_<commit> v4_uc_cgghu for 2f6ee0e2d 5aea02d9c 9ec240d38
-      40318d73a and 40318d73a^ (same design, passed; ~4 min each, 0.5 h limit); grep the ZERO_SHOT bias (12-01 = 1.60188,
-      12-02 = 1.80788); read the commit''s diff, decide which read is the parent''s own setup (the shift the parent trained
-      on), fix in the shared code (unshift/reshift logic or zero_shot_parent), then re-read every legs (legs_v4pools/legs_v4e
-      6 chunks x 3 networks own+atmap, legs_dc) and copy-test own read at one commit, collect, redraw legs_v4_shape_errors
-      and the copy-test figures, cold read, hand back; say which figures already sent to Joaquin change. Step 8 closed (lxplus
-      copy sha-identical, no stale sidecars there, JZ scan nothing new). Step 9 dropped (D727).'
-    decisions: 'Joaquin''s: D145, D632, D727 (no second seed: never raise seeds), D613/D614/D636, D623 holds steps 2 and 4,
-      ''make sure the data is correct and stop wasting my time'' (2026-12-02: no question to him on this). Mine: zs_order
-      design (reviewer PASS) covers the bisect variants old_<commit>; 1e-5 reproduction bar from the parents'' measured float
-      spread; site_python puts the checkout on PYTHONPATH (479c9d6cd, repo-reviewer passed it).'
-    ruled_out: Read order, --build once vs load, worker sequence, nondeterminism (all |dq| = 0); head map (same log line both
-      codes); commits a56ea4b7a..85fac281c (bisect, bias identical); the relabel and diagram sidecars (earlier).
-    running: none
-    files: scripts/job_extrap_copy.sh (zs_order old_<commit>, zs_order_cmp), tools/zero_shot_parent.py, tools/rebuild_run.py,
-      tools/unshift_pools.py, analysis/extrap_explain/copy_collect.py, analysis/extrap_explain/legs_test.py, analysis/extrap_explain/data/legs_reads.npz
-      (HEAD = 12-01 reads), scratchpad legs_1202/ (12-02 reads), analysis/extrap_explain/data/stale_alphas_runs_{cc,jz}.txt
-    written: '2026-12-02T04:07:21+00:00'
+    state: 'Step 6 (Joaquin 2026-12-02 ''make sure the data is correct''). The step-5 drift of the zero-shot own reads is
+      the CPU node, not a commit. The diagram encoder''s Laplacian PEs take the CPU''s LAPACK basis for nearly every graph.
+      ccwslurm0143 (EPYC 9335) = CC V100 (Xeon 4214R, where trial 1262 trained) on all 40963 catalog_v4 graphs; ccwslurm0025
+      (EPYC 7302) differs on 40779. So the 12-02 reads are right and the 12-01 legs/copy own reads (EPYC 7302-kind nodes)
+      are wrong for held-out probes whose graphs fall outside Daniel''s 29. With the V100 table, reads agree across nodes
+      to <= 3.8e-5 for 5 of 6 probes and equal 12-02 (ceb53e07). v4_ug_auvevex still differs on a few events (max 2.3e-2,
+      median 1.4e-6). Threads-1 reads are in flight on both nodes (bcaffda7 n0143, 699cc8e3 n0025; variants thr1_*; then zs_order_cmp,
+      which compares against once_fwd). They also smoke the new basis code. Then step 6: re-read every legs read (6 chunks
+      x 3 networks, own and atmap) and every copy-test own read with --lap-pe as REREADs, collect, redraw legs_v4_shape_errors
+      and the copy figures, cold read, and say which figures sent to Joaquin change (the 12-01-based ones). OPEN 1: E12665
+      acked, but test_amp.py''s check_attention_routing fails (diff 2.17) on trunk while it passes on the 242262e4b archive.
+      The only other .py changes since then are sweep/gen_catalog_case.py and sweep/run_trial.py (others''), plus mine (no
+      models/lloca change): find out whether it is flaky or env-dependent, or whether I broke it, before the repo review.
+      OPEN 2: census of diagram runs trained and read on different kernel families. A COLD READ general-purpose agent (a8e358868d62dd390)
+      is running it; its report comes to this entry''s owner and goes into a finding. OPEN 3: lxplus copy of $DATA_DIR/lap_pe/catalog_v4_v100.npz
+      failed because the AFS/EOS token lapsed (needs Joaquin''s relogin); redo with site copy FA ccin2p3 lxplus <path> --to
+      /eos/user/j/joiturri/datasets/lap_pe --item extrap_explain once it is back. OPEN 4: the ''ours'' encoder has no basis
+      table tool (lap_pe_table.py builds llm4lhc graphs only), so an eval-only read of a legacy ''ours'' diagram network now
+      refuses; build an ''ours'' table mode if such a read is needed.'
+    decisions: 'Joaquin''s: D145, D632, D727 (no second seed), D613/D614/D636, D623 holds steps 2 and 4, ''make sure the data
+      is correct'' (2026-12-02). Mine: the passed node-test design (2026-12-02 04:33, bars 5e-5 max |dq| from the controls''
+      cross-node spread, 1e-5 on PE entries from float noise 2e-8, 1e-4 eigenvalue gap from measured gaps >= 0.057); the reference
+      basis is the CC V100 node''s (trial 1262 trained there, out_0.log 34.1 GB GPU); the table holds every machine-dependent
+      graph (degenerate eigenspace or sign-fix tie); basis mechanism 3a5ebbffe (per-run lap_pe_basis.npz, strict eval-only
+      reads, legacy parent only with a named table, refusal scoped to the encoder set-up at the catalog_case owner''s request);
+      BSM sidecars (PDG 37) skipped in the table (no parent reads them).'
+    ruled_out: A commit between 12-01 and 12-02 (bisect confounded with node; diff 85fac281c..3af9357b2 has no forward-path
+      change); read order, build mode, nondeterminism (zs_order |dq|=0); relabel and diagram sidecars; the copy race of lap_cmp
+      (fixed 6b129a9dd).
+    running: FA-ccin2p3-bcaffda7, FA-ccin2p3-699cc8e3 (threads-1 reads, step 6 waits on them); census agent a8e358868d62dd390
+      (read-only).
+    files: evaluate_daniels_catalog/lap_pe_table.py, models/diagram_encoder_llm4lhc.py (serve_lap_pe, lap_pe_scope, save/load
+      tables), diagram_graphs.py, experiment.py (_lap_pe_basis), config/model/lloca.yaml (lap_pe_tables), tools/zero_shot_parent.py
+      (--lap-pe into cfg), evaluate_daniels_catalog/evaluate.py, tests/test_lap_pe_basis.py, scripts/job_extrap_copy.sh (lap_table,
+      lap_cmp, zs_order host line), CC $DATA_DIR/lap_pe/catalog_v4_v100.npz (sha256 e730d05f..., also on Jean Zay), $SCRATCH/zz_extrap_explain/lap_table/{v100,n0143,n0025}.npz
+    written: '2026-12-02T06:36:30+00:00'
   findings:
   - at: '2026-11-28T20:36:53+00:00'
     text: 'Smoke FA-ccin2p3-41e98a01 failed in neighbour_pools.py: the Daniel-catalog standalone dc_gg_ttxh_standalone had
