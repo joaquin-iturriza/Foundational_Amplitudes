@@ -191,7 +191,7 @@ elif [ -n "${FA_HOLDOUT:-}" ]; then echo "unknown FA_HOLDOUT $FA_HOLDOUT"; exit 
 # sigma stage, held-out scoring) at N steps and a 10-step sigma stage, into $SCRATCH/zz_catalog_norm_smoke_<arm>_<job>
 if [ -n "${FA_SMOKE_STEPS:-}" ]; then
     [ "$SMOKE" = short ] || { echo "FA_SMOKE_STEPS is for mode short"; exit 1; }
-    OUT="$SCRATCH/zz_catalog_norm_smoke_${ARM}_$SLURM_JOB_ID"; PRED="$OUT/preds"
+    OUT="$SCRATCH/zz_catalog_norm_smoke_${ARM}_${SLURM_JOB_ID:-$(date +%s)}"   # HTCondor sets no SLURM_JOB_ID; PRED="$OUT/preds"
     EXTRA=("${EXTRA[@]/#training.iterations=*/training.iterations=$FA_SMOKE_STEPS}")
     EXTRA=("${EXTRA[@]/#++training.heterosc_sigma_stage_steps=*/++training.heterosc_sigma_stage_steps=10}")
 fi
@@ -203,6 +203,9 @@ if [ -n "${FA_CPU_CHECK:-}" ]; then
     EXTRA=("${EXTRA[@]/#++data.train_subsample=*/++data.train_subsample=$FA_CPU_CHECK}")
     EXTRA=("${EXTRA[@]/#++data.eval_subsample=*/++data.eval_subsample=$FA_CPU_CHECK}")
     EXTRA=("${EXTRA[@]/#evaluation.train_subsample=*/evaluation.train_subsample=$FA_CPU_CHECK}")
+    # a 16384 batch's forward and backward on CPU exceeds 60 GB (lxplus 13278551 and 13278736 held at training start,
+    # the build done in < 12 GB): the check's few events go in small batches
+    EXTRA+=(training.batchsize=512 evaluation.batchsize=512)
     FA_ONLY="${FA_ONLY:-dc_scx_wmhh}"
 fi
 # FA_SEED: a rerun at another seed (a run that diverged, 2026-10-23 Dpair), into <OUT>_seed<N> and <PRED>_seed<N>
