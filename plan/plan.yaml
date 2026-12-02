@@ -75677,12 +75677,10 @@ entries:
       - 'still differs: find the second node-dependent call on those events and fix it in shared code before the re-reads;
         meanwhile the re-reads run on the V100-matching kind (EPYC 9335 / Xeon), where the table reads equal 12-02'
   owner:
-    agent: ac09f80a4d90af638
-    state: closed
-    since: '2026-12-02T04:11:28+00:00'
-    state_at: '2026-12-02T06:34:11.793000+00:00'
-    context: 295065
-    context_at: '2026-12-02T06:34:50+00:00'
+    agent: a59eb8d117e5a5b91
+    state: working
+    since: '2026-12-02T06:49:54+00:00'
+    state_at: '2026-12-02T06:49:54+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
