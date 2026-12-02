@@ -73863,8 +73863,8 @@ entries:
     '6': FA-jeanzay-c31fcd57 FA-jeanzay-62f36a02 FA-jeanzay-34b3593b FA-jeanzay-a0809cac FA-jeanzay-4c47b676 FA-jeanzay-5b0c53d5
       FA-jeanzay-bca0a350 FA-jeanzay-2c69105b FA-jeanzay-5f2cc0eb FA-jeanzay-18aca751 FA-jeanzay-a3cfbccb FA-jeanzay-719af0df
       memory profiles FA-jeanzay-d182547c FA-jeanzay-ca46a321 (check 32G)
-    '7': FA-lxplus-81a54b42 (list of v4 pools on lxplus failing the audit gate; then site copy them from CC, restamp, rebuild
-      the v4 memmap cache; Daniel's cache FA-lxplus-c5eb930d built)
+    '7': detach lxplus_recopy (site copy CC->lxplus of the 108 catalog_v4 pools the gate FA-lxplus-81a54b42 refused, with
+      their alphas/born/audit/recipe sidecars); then restamp, then the v4 memmap prebuild on lxplus
   handoff:
     state: '2026-12-02 ~18:45 (owner a70850ca6ce92c466). Step 6 lr search not yet out. JZ: restamp FA-jeanzay-1738bd48 OK
       (9382+147 stamps carried, 0 differ); v4 memmap cache FA-jeanzay-3cc58b2c built; Daniel''s cache FA-jeanzay-561fa857
