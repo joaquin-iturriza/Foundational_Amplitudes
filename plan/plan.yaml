@@ -76432,6 +76432,12 @@ entries:
     units: null
     start: '2026-12-02T01:46:27+00:00'
     at: '2026-12-02T01:46:27+00:00'
+  - batch: zs_bisect
+    wall_h: 0.1
+    jobs: 14
+    units: null
+    start: '2026-12-02T03:41:38+00:00'
+    at: '2026-12-02T03:41:38+00:00'
   handoff:
     state: 'Step 8 (relabel to WT 1.4915) is DONE on CC: 5079 pools read, 670 rewritten (val+test of the 305 + 60 train),
       278 stale train alpha_s sidecars rewritten, old files kept as .pre_relabel (2.91 GB + 22 MB); results.tex l.254 corrected
