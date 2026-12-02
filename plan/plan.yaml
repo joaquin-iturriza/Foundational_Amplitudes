@@ -77345,18 +77345,18 @@ entries:
     units: null
     start: '2026-12-02T09:21:35+00:00'
     at: '2026-12-02T09:21:35+00:00'
-  - batch: swaptth_full
-    wall_h: 2.0
-    jobs: 1
-    units: null
-    start: '2026-12-02T11:50:40+00:00'
-    at: '2026-12-02T11:50:40+00:00'
   - batch: swaptth_smoke
     wall_h: 1.2
     jobs: 1
     units: null
     start: '2026-12-02T12:28:57+00:00'
     at: '2026-12-02T12:28:57+00:00'
+  - batch: swaptth_full
+    wall_h: 2.0
+    jobs: 1
+    units: null
+    start: '2026-12-02T14:26:07+00:00'
+    at: '2026-12-02T14:26:07+00:00'
   handoff:
     state: '2026-12-02: kinematic figures for Joaquin done: mimic_kin.py @21c76bd4b draws g g -> t t~ Z / H / gamma / g against
       u u~ -> t t~ X and 4 of Daniel''s 40 extra-particle probes (2 copiers, 2 clearest non-copiers); all with ''rapidity
