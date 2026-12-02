@@ -15,10 +15,13 @@ source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
 CHUNK="$1"
 W=$(python -c "import siteconf;print(siteconf.SWEEP_DIR)")
+FAIL=0
 while read -r CFG NAME STEPS HP; do
   [ -z "$CFG" ] && continue
   if [ -f "$W/$NAME/results/fixed.json" ]; then echo "SEED_SKIP $NAME (done)"; continue; fi
   echo "SEED_RUN $NAME"
   python sweep/run_fixed_hp.py --config "$CFG" --name "$NAME" --steps "$STEPS" $HP evaluation.train_subsample=2000 \
-    && echo "SEED_DONE $NAME" || echo "SEED_FAILED $NAME"
+    && echo "SEED_DONE $NAME" || { echo "SEED_FAILED $NAME"; FAIL=1; }
 done < "$CHUNK"
+exit $FAIL   # a failed run fails the job, so the supervisor never reads it as a clean end
+
