@@ -173,6 +173,8 @@ EOF
     ZS="tools/zero_shot_parent.py"
     if [ "$V" = old ]; then
         mkdir -p "$TMPDIR/zo_code"; git archive "${OLD_COMMIT:?}" | tar -x -C "$TMPDIR/zo_code" || exit 1; ZS="$TMPDIR/zo_code/$ZS"
+        # the archive holds tracked files only: the gitignored diagram sidecars the reads need come from the checkout
+        mkdir -p "$TMPDIR/zo_code/data"; ln -sfn "$PROJECT_DIR/data/diagrams" "$TMPDIR/zo_code/data/diagrams"
     fi
     M=once; case "$V" in load_*) M=load ;; esac
     ZS_WORKERS=1 ZS_BUILD=$M python "$ZS" --parent "$(python $CC parent "$ARM")" --lap-pe "$LAP" --reshift-mass-scheme \
