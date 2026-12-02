@@ -52,12 +52,12 @@ def test_save_load_roundtrip():
         assert set(back) == set(t) and all(np.array_equal(back[k], t[k]) for k in t)
 
 
-def _stub(run_dir, train, ft=None, **model):
+def _stub(run_dir, train, ft=None, impl="llm4lhc", **model):
     from experiment import AmplitudeExperiment
     s = type("S", (), {})()
     s.cfg = OmegaConf.create({"run_dir": run_dir, "train": train, "fine_tune": {"pretrained_path": ft},
                               "model": {"lap_pe_tables": [], **model}})
-    return lambda: AmplitudeExperiment._lap_pe_basis(s)
+    return lambda: AmplitudeExperiment._lap_pe_basis(s, impl)
 
 
 def test_training_records_its_basis_and_a_read_reuses_it():
@@ -118,6 +118,38 @@ def test_own_basis_with_a_changed_table_is_refused():
         with pytest.raises(RuntimeError, match="missing or changed"):
             with _stub(d, False, lap_pe_tables=[tab])():
                 pass
+
+def test_moved_table_is_found_by_its_content(monkeypatch):
+    """a basis recorded with a table at one site's path reads on another site, where the same table lies elsewhere"""
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(os.path.join(d, "a")); os.makedirs(os.path.join(d, "b", "lap_pe"))
+        tab = os.path.join(d, "a", "table.npz")
+        dge.save_lap_pe_table(tab, {dge.lap_pe_key(STAR): np.ones((6, 8), np.float32)}, {})
+        with _stub(d, True, lap_pe_tables=[tab])():
+            pe = dge.laplacian_pe(STAR, 8)
+        moved = os.path.join(d, "b", "lap_pe", "table.npz")
+        os.rename(tab, moved)
+        for model in ({"lap_pe_tables": [moved]}, {}):     # named in the config, or only in $DATA_DIR/lap_pe
+            monkeypatch.setenv("DATA_DIR", os.path.join(d, "b"))
+            dge.LAP_PE_TABLE.clear()
+            with _stub(d, False, **model)():
+                assert np.array_equal(dge.laplacian_pe(STAR, 8), pe)
+        dge.save_lap_pe_table(moved, {dge.lap_pe_key(STAR): np.ones((6, 8), np.float32)}, {"changed": 1})
+        dge.LAP_PE_TABLE.clear()
+        with pytest.raises(RuntimeError, match="missing or changed"):   # moved and changed: still refused
+            with _stub(d, False, lap_pe_tables=[moved])():
+                pass
+
+
+def test_ours_parent_without_basis_is_read():
+    """an 'ours'-encoder parent trained before the basis files: no table holds ours{k} keys, so it reads with this
+    node's PEs (the llm4lhc encoder still refuses, test_read_without_recorded_basis_or_table_is_refused)"""
+    from diagram_graphs import _laplacian_pe
+    with tempfile.TemporaryDirectory() as d:
+        with _stub(d, False, impl="ours")():
+            assert _laplacian_pe(STAR.astype(float), 8).shape == (6, 8)
+        assert not os.path.exists(os.path.join(d, "lap_pe_basis.npz"))   # a read writes no basis into the run it reads
+
 
 def test_lloca_wrapper_accepts_every_model_key():
     """instantiate(cfg.model) passes every key of config/model/lloca.yaml to the wrapper (lap_pe_tables broke it)."""

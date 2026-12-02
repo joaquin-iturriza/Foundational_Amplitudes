@@ -891,14 +891,14 @@ class AmplitudeExperiment(BaseExperiment):
             if self._use_diagrams and self._diag_impl == "llm4lhc":
                 # arXiv:2606.23791's encoder: its vector is added to the token
                 # embeddings inside the backbone, so n_scalars is NOT widened.
-                with self._lap_pe_basis():
+                with self._lap_pe_basis("llm4lhc"):
                     self._setup_diagram_set_llm4lhc(list(self.cfg.data.dataset))
             elif self._use_diagrams:
                 assert not (self._prop_ablation_kw()["drop_properties"] or self._prop_ablation_kw()["species_onehot"]), \
                     "the 'ours' diagram encoder builds its nodes from the full property table: no drop_properties/species_onehot"
                 self._d_diag = int(self.cfg.model.get("d_diag", 32))
                 self._use_diag_virt = bool(self.cfg.model.get("use_diagram_virtuality", False))
-                with self._lap_pe_basis():
+                with self._lap_pe_basis("ours"):
                     self._setup_diagram_registry(
                         list(self.cfg.data.dataset),
                         spin_onehot=spin_onehot, color_onehot=color_onehot,
@@ -1172,7 +1172,7 @@ class AmplitudeExperiment(BaseExperiment):
         return by_proc
 
     @contextlib.contextmanager
-    def _lap_pe_basis(self):
+    def _lap_pe_basis(self, impl):
         """The Laplacian-PE basis a diagram encoder is built with (extrap_explain step 5: a degenerate eigenspace's basis
         is the CPU's LAPACK kernel's, so a read on another node must take the basis the network trained with).
         Loaded: model.lap_pe_tables (each must exist), then over them the parent's own basis (<parent run>/lap_pe_basis.npz,
@@ -1180,22 +1180,43 @@ class AmplitudeExperiment(BaseExperiment):
         no longer match, or that a table contradicts by > 1e-5 on a graph, refuses. An eval-only read (train false) is strict:
         a graph in none of them refuses; a legacy parent (no basis file) is read only with model.lap_pe_tables named for
         its training node kind and model.lap_pe_legacy_parent true. Training computes the graphs outside the tables
-        on its node. Every PE served is saved as <run_dir>/lap_pe_basis.npz with the node and the tables' sha256."""
+        on its node. Every PE served is saved as <run_dir>/lap_pe_basis.npz with the node and the tables' sha256.
+        A recorded table is found by its sha256: at its recorded path, else at a table of the same name among
+        model.lap_pe_tables' directories or $DATA_DIR/lap_pe (another site keeps it elsewhere). An "ours"-encoder parent
+        that records no basis is read with this node's PEs, as before the basis existed: no table holds its graphs."""
         import hashlib, platform
         from models import diagram_encoder_llm4lhc as dge
-        sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest()
+        shas = {}
+
+        def sha(f):
+            if f not in shas:
+                shas[f] = hashlib.sha256(open(f, "rb").read()).hexdigest()
+            return shas[f]
         tables = [os.path.expandvars(str(t)) for t in (self.cfg.model.get("lap_pe_tables", None) or [])]
-        recorded, strict = [], not bool(self.cfg.get("train", True))
+        eval_only = not bool(self.cfg.get("train", True))
+        recorded, strict = [], eval_only
+
+        def _resolve(t, h):
+            name = os.path.basename(t)
+            dirs = [os.path.dirname(c) for c in tables] + ([os.path.join(os.environ["DATA_DIR"], "lap_pe")]
+                                                           if os.environ.get("DATA_DIR") else [])
+            return next((c for c in [t, *tables, *(os.path.join(x, name) for x in dirs)]
+                         if os.path.exists(c) and sha(c) == h), None)
         legacy_ok = bool(self.cfg.model.get("lap_pe_legacy_parent", False))
         own = os.path.join(str(self.cfg.get("run_dir", "") or ""), "lap_pe_basis.npz")
         bases = []   # recorded bases, applied after the tables in this order (parent, then the run's own): served PEs win
 
         def _basis(pb, whose):
             meta = json.loads(str(np.load(pb)["meta"]))
+            found = []
             for t, h in meta.get("tables", []):
-                if not os.path.exists(t) or sha(t) != h:
+                r = _resolve(t, h)
+                if r is None:
                     raise RuntimeError(f"lap_pe_basis: {whose} table {t} is missing or changed since it was recorded "
-                                       f"(sha256 {h[:12]}); its basis cannot be trusted")
+                                       f"(sha256 {h[:12]}, no table of that content on this site); its basis cannot "
+                                       "be trusted")
+                found.append((r, h))
+            meta["tables"] = found   # this site's paths
             bases.append((pb, dge.load_lap_pe_table(pb)))
             return meta
         ft = (self.cfg.get("fine_tune", None) or {}).get("pretrained_path", None)
@@ -1223,7 +1244,11 @@ class AmplitudeExperiment(BaseExperiment):
                                    f"tables by > 1e-5 (first {bad[0][:40]}): the tables are not the basis it trained with")
             dge.LAP_PE_TABLE.update(b)
         recorded += [(t, sha(t)) for t in tables]
-        if strict and not has_basis and not legacy_ok:
+        if strict and not has_basis and impl == "ours":
+            LOGGER.warning("lap_pe_basis: an 'ours'-encoder parent that records no Laplacian basis (trained before "
+                           "lap_pe_basis.npz): its PEs are computed on this node, as when it trained (no table holds them)")
+            strict = False
+        elif strict and not has_basis and not legacy_ok:
             raise RuntimeError(f"lap_pe_basis: an eval-only read of a diagram network ({ft or self.cfg.get('run_dir')}) "
                                "that records no Laplacian basis (trained before lap_pe_basis.npz): name the table of its "
                                "training node kind in model.lap_pe_tables and set model.lap_pe_legacy_parent=true "
@@ -1235,7 +1260,7 @@ class AmplitudeExperiment(BaseExperiment):
         computed = sum(k not in dge.LAP_PE_TABLE for k in served)
         LOGGER.info(f"lap_pe_basis: {len(served)} graph PEs served ({computed} computed on {platform.node()}, {cpu}), "
                     f"tables {[t for t, _ in recorded]}, strict={strict}")
-        if self.cfg.get("run_dir", None) and not strict:   # a read never rewrites the basis of the run it reads
+        if self.cfg.get("run_dir", None) and not eval_only:   # a read never rewrites the basis of the run it reads
             os.makedirs(self.cfg.run_dir, exist_ok=True)
             dge.save_lap_pe_table(os.path.join(self.cfg.run_dir, "lap_pe_basis.npz"), served,
                                   {"host": platform.node(), "cpu": cpu, "tables": recorded, "computed_here": computed})
