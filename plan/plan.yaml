@@ -72204,6 +72204,13 @@ entries:
       lxplus 0 free slots and caches building, CC down/no room): nothing moved. site pick fixed to read SLURM''s estimate
       on JZ (now 12.5 h for a new job). lxplus caches FA-lxplus-5181800b/-c5eb930d out; on them restart drive.py with --sites
       jeanzay lxplus.'
+  - at: '2026-12-02T20:54:47+00:00'
+    text: '2026-12-02 21:50: all 12 start-up trials (started early, ~21:05) failed at init_model: JZ env had lgatr 1.4.4,
+      no lgatr.layers.slim_layers (CC, lxplus: 2.0.0). Fixed: lgatr 2.0.0 into JZ env, pinned in requirements.txt, checked
+      by site verify @8b5155025. Resubmitted by drive.py --retry-failed: FA-jeanzay-c31fcd57 62f36a02 34b3593b a0809cac 4c47b676
+      5b0c53d5 bca0a350 2c69105b 5f2cc0eb 18aca751 a3cfbccb 719af0df; squeue --start first 23:46 (Priority). lxplus: Daniel''s
+      memmap cache built (FA-lxplus-c5eb930d); v4 cache FA-lxplus-5181800b refused: 108 v4 pools changed since their audit
+      (lxplus copies differ from CC, the restamp''s 77+41 not identical); lxplus stays out of the driver until those are recopied.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
