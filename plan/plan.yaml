@@ -71157,6 +71157,19 @@ entries:
       configs (8b514162c; ftT from T trial_0000, ftTL from TL1/TL2/TL3 trial_0000 by target; differ from scratch twins only
       by the parent keys and the fine-tune lr_law) driven by ltumk_slim_ft_drive (240 trials, site pick 6.8 h on CC alone,
       17 at once; disk ~8 MB a trial dir, 11 GB free).'
+  - at: '2026-12-02T07:34:57+00:00'
+    text: '2026-12-02 ~09:00 UTC: (1) Edge repair done (E12698): 4 searches at 16 trials, 0 failed; best lr now at 0.86, 0.76,
+      0.66, 0.69 of the widened windows (none in the top 10%); scratch u u~ -> d d~ d6 best moved to trial_0201 (val -3.748
+      vs -3.618), the other three kept their first-8 best (d7 trial_0061, scrvb g g -> t t~ d4 trial_0009, scrvb Z Z d6 trial_0085);
+      their seed reruns s43/s44 + eval_delta (9 jobs) submitted. (2) Raw-truth check of the 78 settled scratch runs (transfer_read.py
+      collect): 24 passed, 54 failed the every-row rel 1e-6 rule; diagnosed on CC (scratchpad rawdiag*.py): the failing rows
+      are the sign head''s abslog floor at the 1% quantile (data_stats amp_trafos_pp abslog:0.1389 on g g -> t t~; 67/5000
+      rows on g g -> t t~ d6, 41 on u u~ -> d d~ d8 R, 43 on its V/B twin, all |V| below the 1% quantile, 0 sign mismatches;
+      the truth is clipped there by design, tools/zero_shot_parent.py:327) and one u u~ -> Z Z row at rel 1.14e-6 (float32
+      under exp); row alignment and V vs V/B identity are right (99% exact). The reader''s measures take V from the pool,
+      so no number changes. Check fixed in transfer_read.py (same(): rtol 1e-5 off the floor, floored rows |truth| > |V| same
+      sign, >95% exact; repo-reviewer passed it) - uncommitted: the commit hook refuses while the repo-reviewer backlog is
+      blocked on another entry''s unshift_pools finding; re-collect running as CPU job ccj_2adad7906b2e.'
   handoff:
     state: 'Slim (D721) study running. Slim smoke done (D395): pretraining TL3 1b6c2e84, scratch R/V-B 8005866e/da442c51 +
       eval 953b15a3, fine-tune ee5be939 + eval b1e7738d all clean after four launch-path fixes (85fac281c slim sign head under
