@@ -71530,6 +71530,12 @@ entries:
     7: 'Bring lxplus into step 6''s width: restamp FA-lxplus-e958e09a (CC audit stamps onto lxplus''s copies), then the two
       memmap caches there (scripts/job_mmap_prebuild.sh with gen_catalog_case --prebuild-args v4_qn and dan_pid), then check
       site pick verifies lxplus'
+    8: 'Step 6, the comparison, with the lr searched at the production length (Joaquin 2026-12-03 rejected T/4): L-GATr slim
+      (D721), encoder off (D709), batch 8192, T = 134156 steps for search and production (D710), b-free Daniel catalogue (D646)
+      and probes; 4 cells; lr search 4 trials per cell at T, seed 42, window [0.000964, 0.00868] (sweep/gen_catalog_case.py
+      @e850c9947, sweeps catcase_<cell>_fullT), best trial = seed-42 run; then seeds 43, 44 at that lr (gen_catalog_case.py
+      --production); zero-shot reads; ~115 GPU-h this phase, entry ~159 against D724''s ~135. Order: design review, Joaquin''s
+      GPU go (plan ask), search, seeds 43/44, reads.'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -74060,6 +74066,11 @@ entries:
       if:
       - 'restamp passes (0 not identical): submit both memmap prebuilds on lxplus, then rerun site pick FA verify'
       - 'restamp reports pools not identical: list them, copy those again from CC (site copy) and restamp again'
+    8:
+      feeds: 'D629: is the switch to catalog_v4 worth it'
+      if:
+      - 'catalog_v4 clearly better (G > bar) on every extrapolation type: YES, switch'
+      - 'clearly worse on any type or level on all: NO'
   step_waits:
     '7': detached lxplus_recopy_chunks (pid 3157101, ~/.local/share/ccorch/detached/20261202-234948_lxplus_recopy_chunks.log),
       then restamp and v4 memmap cache on lxplus
