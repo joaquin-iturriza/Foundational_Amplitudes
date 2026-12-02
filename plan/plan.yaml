@@ -77150,6 +77150,7 @@ entries:
       GPU job
     '7': FA-ccin2p3-1e78eb71
     '8': FA-lxplus-35155088
+    '9': the next owner of extrap_explain (hand-off 2026-12-02; previous owner closed at the context limit)
   targets:
   - batch: smoke
     wall_h: 1.0
