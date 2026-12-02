@@ -75716,19 +75716,6 @@ entries:
       as a single-seed reading (D641, D727); (6) V100 pinned for precision matched to the forward run (TF32 on H100), launch
       after the repo-review pass of 453f63d7e. Data: dc_gg_ttxh''s train pool is on lxplus only, so the site copy to CC waits
       on Joaquin''s lxplus relogin (AFS token lapsed).'
-    9: 'FIRST: Joaquin 2026-12-02 on legs_shape_errors and legs_parent_rank: ''I have no idea how to read those figures about
-      the mimicking, sorry, they tell me nothing at all''. Answer his 11-28 question (''look at what it does with the kinematic
-      distributions, is it just mimicking a close example?'') with figures readable at a glance; the rank-ordered error plots
-      (legs_shape_errors, legs_v4_shape_errors) and the representation-rank plot (legs_parent_rank) are retired for him. Figure
-      1: per held-out process one point, x = med|log(|M|^2_pred/|M|^2_true)| against its own truth, y = the same against the
-      trained neighbour''s (parent''s) truth at the mapped event, diagonal y = x (below: copies the neighbour; above: follows
-      its own process); one panel per network family (Daniel''s networks: copy pairs and 2->4 probes; catalog_v4 networks:
-      copy pairs and one-leg-more / 2->5 probes), arms as colours; data already in data/legs_test.json (med_shape_own, med_shape_par)
-      and data/copy_test.json (pairs: med_shape_own, med_shape_nb), no new reads. Figure 2: 3-4 representative held-out processes
-      (a clear copier, e.g. Daniel''s t t~ Z pair or a +g probe with C_med > 1 interval; a clear non-copier, e.g. catalog_v4
-      +g; one halfway), a kinematic distribution or ln|M|^2 histogram with held-out truth, neighbour''s truth at the mapped
-      event and the prediction overlaid, ps.true_pred_hist with the ratio panel (arrays in data/copy_reads.npz and data/legs_reads.npz).
-      Captions: one sentence each, what to look at and what it shows, with numbers; check_caption OK; cold read before sending.'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -75822,11 +75809,6 @@ entries:
       if:
       - 'the swapped arm copies: the copy depends on direction, reported with step 1 as a single-seed reading'
       - 'it does not: no copy either way for t t~ H'
-    9:
-      feeds: 'D632: is the network just mimicking a close example (Joaquin 2026-11-28)'
-      if:
-      - 'points mostly above the diagonal: it follows its own process, shown with the overlays'
-      - 'points on or below the diagonal for a family: it copies there, shown with the overlays'
   owner:
     agent: aa712053af7fbe077
     state: working
@@ -76977,7 +76959,6 @@ entries:
     '7': FA-ccin2p3-1e78eb71
     '8': '2026-12-03: lxplus access answering again (site run lxplus FA -- hostname) for the site copy of dc_gg_ttxh''s train
       pool; if still denied, its prebuild on CC (one process, CPU job) instead'
-    '9': the next owner (hand-off 2026-12-02 written at the context limit; this is its first step, CPU only, no run)
   targets:
   - batch: smoke
     wall_h: 1.0
