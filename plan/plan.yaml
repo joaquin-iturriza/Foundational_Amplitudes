@@ -70900,8 +70900,6 @@ entries:
       count corrected. Go bar ~141 GPU-h (D702+D707) incl. ~8 spent, Joaquin asked above it. Searched: slim, lgatr_slim (results.tex
       tab:arch: slim ~1.5x FLOPs, 3.3-3.7x worse at equal compute; D721), decisions D720-D722.'
   step_waits:
-    '2': 'FA-ccin2p3-2deeed41 FA-ccin2p3-43c96b02 FA-ccin2p3-53fd511d FA-ccin2p3-6e73be7d FA-ccin2p3-9f1ac3d4 FA-ccin2p3-ae43756d
-      FA-ccin2p3-bce4a8b9 FA-ccin2p3-ddee3f76 FA-ccin2p3-f94e5163 '
     '3': detach ltu_rerun22 (test eval of the 5 fine-tune edge bests into zz_delta; then collect those 5 and redraw ltr_answer)
     '4': detach ltu_rerun22 (22 d8 trial dirs rerun, eval_delta into zz_delta_trials; read the log for the earlier failure)
   targets:
