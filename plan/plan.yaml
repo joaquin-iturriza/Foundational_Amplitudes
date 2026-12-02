@@ -77851,6 +77851,14 @@ entries:
       1.56] copy; u u~ -> c s~ W- g 0.99 [0.92, 1.07] halfway; d g -> b b~ d H (trial 1262) 0.07 [0.07, 0.08] no copy. Captions
       check_caption OK, in the owner''s hand-back; they replace legs_shape_errors / legs_v4_shape_errors / legs_parent_rank
       for Joaquin.'
+  - at: '2026-12-02T12:20:03+00:00'
+    text: '2026-12-02: kinematic distributions for Joaquin (mimic_kin.py @e1c376a55, no new reads: copy_reads.npz momenta
+      and reads of Daniel''s network with diagrams, 4126 steps, seed 42): three held-out g g -> t t~ X, 2000 13 TeV MadEvent
+      val events each, truth vs prediction (events weighted by |M|^2_pred/|M|^2_true) vs the trained u u~ -> t t~ X''s exact
+      |M|^2 at the same momenta, in m_ttX, m_tt, p_T^X, y_X. Total-variation distance prediction-to-own-truth vs prediction-to-neighbour:
+      t t~ Z 0.17 vs 0.04 (m_ttZ), 0.14 vs 0.03 (p_T^Z): copies; t t~ H 0.02 vs 0.13 (m_ttH), 0.04 vs 0.15 (m_tt): no copy
+      of the u u~ threshold pile-up (p_T^H, y_H: truths 0.02 apart, cannot tell); t t~ g 0.04 vs 0.18 (m_ttg), 0.05 vs 0.12
+      (p_T^g): no copy. Figures figs/mimic_kin_dc_gg_{ttxz,ttxh,gttx}; they replace mimic_scatter / mimic_dists for Joaquin.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
