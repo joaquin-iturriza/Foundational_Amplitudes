@@ -70897,8 +70897,7 @@ entries:
       count corrected. Go bar ~141 GPU-h (D702+D707) incl. ~8 spent, Joaquin asked above it. Searched: slim, lgatr_slim (results.tex
       tab:arch: slim ~1.5x FLOPs, 3.3-3.7x worse at equal compute; D721), decisions D720-D722.'
   step_waits:
-    '4': FA-ccin2p3-ad4575c5 FA-ccin2p3-4045b4c2 (same 22-dir eval, CPU 8 GB and GPU; the first to start is kept, the other
-      cancelled by detach ltu_firststart)
+    '4': FA-ccin2p3-ad4575c5 (CPU 8 GB eval of the 22 dirs; GPU twin 4045b4c2 cancelled)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
