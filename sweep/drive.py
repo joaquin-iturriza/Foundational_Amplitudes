@@ -51,6 +51,7 @@ nearly every sweep runs anyway (single fidelity).
 """
 import argparse
 import json
+import math
 import os
 import re
 import subprocess
@@ -337,6 +338,15 @@ class Sweep:
         return False
 
     # ---- one trial out
+    def cpus_on(self, s):
+        """Jean Zay takes no --mem: host RAM comes with the CPUs (gpu_p5 A100 nodes: 512 GB / 64 cores = 8 GB each),
+        so a trial there asks the CPUs that hold its --mem"""
+        if s != "jeanzay" or not self.mem:
+            return self.cpus
+        m = re.match(r"(\d+(?:\.\d+)?)([GM])", str(self.mem), re.I)
+        gb = float(m.group(1)) / (1024 if m.group(2).upper() == "M" else 1) if m else 0
+        return max(self.cpus, math.ceil(gb / 8))
+
     def submit(self, s, a, t0=None):
         retry = [t0] if t0 else self.trials("retry")
         if retry:
@@ -349,7 +359,7 @@ class Sweep:
         args = ["submit", s, PROJECT, JOB, "--no-sync", "--allow-stale", "--item", a.item,
                 "--note", "%s hp%04d t%d" % (self.name, hp_idx, t_steps),
                 "--hdr=--mem=%s" % self.mem, "--hdr=--time=%s" % self.time,
-                "--hdr=--cpus-per-task=%d" % self.cpus,
+                "--hdr=--cpus-per-task=%d" % self.cpus_on(s),
                 "--hdr=--job-name=%s_%04d" % (self.name[:20], idx)]
         if self.gpu_min_mem:
             args.append("--hdr=--gpu-min-mem=%s" % self.gpu_min_mem)
