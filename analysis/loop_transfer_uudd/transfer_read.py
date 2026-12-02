@@ -37,8 +37,8 @@ NAME = {"scr": "from scratch", "scrvb": "$V/B$ from scratch", "ftT": "fine-tuned
         "ftTL": "fine-tuned from\ntree + loop pretraining"}
 SEEDS = {42: "", 43: "_reruns43", 44: "_reruns44"}
 PSEEDS = {s: f"_rerunT43s{s}" for s in (42, 43, 44)}
-YLAB = r"median $|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$"
-DVB = r"median $|V_{\rm pred}-V_{\rm true}|/B$"
+YLAB = r"$\mathrm{med}\,|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$"
+DVB = r"$\mathrm{med}\,|V_{\rm pred}-V_{\rm true}|/B$"
 
 REMOTE = r'''
 import base64, glob, io, json, os, sys
@@ -235,12 +235,12 @@ def plot():
         fig, axs = ps.figure(2)
         for ax, key, yl in ((axs[0], "med_abs_ln", YLAB), (axs[1], "med_dvb", DVB)):
             for a in ARMS:
-                ks = [k for k in KS if f"{p}/{a}/d{k}" in R]
-                if not ks:
+                if not any(f"{p}/{a}/d{k}" in R for k in KS):
                     continue
-                c = [R[f"{p}/{a}/d{k}"][key] for k in ks]
+                nan = {"median": np.nan, "min": np.nan, "max": np.nan}   # a cell not read yet: a gap, never bridged
+                c = [R[f"{p}/{a}/d{k}"][key] if f"{p}/{a}/d{k}" in R else nan for k in KS]
                 m = np.array([x["median"] for x in c])
-                ax.errorbar([10 ** (k / 2) for k in ks], m, yerr=[m - [x["min"] for x in c], [x["max"] for x in c] - m],
+                ax.errorbar([10 ** (k / 2) for k in KS], m, yerr=[m - [x["min"] for x in c], [x["max"] for x in c] - m],
                             capsize=2, label=NAME[a], **STY[a])
             ax.set_xscale("log"); ax.set_yscale("log")
             ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(yl)
