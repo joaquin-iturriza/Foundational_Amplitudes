@@ -70563,7 +70563,7 @@ entries:
       count corrected. Go bar ~141 GPU-h (D702+D707) incl. ~8 spent, Joaquin asked above it. Searched: slim, lgatr_slim (results.tex
       tab:arch: slim ~1.5x FLOPs, 3.3-3.7x worse at equal compute; D721), decisions D720-D722.'
   step_waits:
-    '2': FA-ccin2p3-b1e7738d (fine-tune smoke leg attempt 5's eval_delta, after ee5be939)
+    '2': FA-ccin2p3-4b01cf7a FA-ccin2p3-eb635eed FA-ccin2p3-94744cb6 FA-ccin2p3-5fcccba4 FA-ccin2p3-a45d7554 (the 5 slim pretrainings)
     '3': FA-ccin2p3-b1e7738d (fine-tune smoke leg attempt 5's eval_delta, after ee5be939)
   targets:
   - batch: ltuudd_vob_born
