@@ -35,8 +35,8 @@ LAB = {"uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$, one loop", "uubar_ZZ_n
 KS = (4, 5, 6, 7, 8)
 FAM = "ltumk_slim_"   # the L-GATr slim study (D721); ltumk_ is the cancelled LLoCa side result
 ARMS = ("scr", "scrvb", "ftT", "ftTL")
-NAME = {"scr": "from scratch", "scrvb": "$V/B$ from scratch", "ftT": "fine-tuned from\ntree pretraining",
-        "ftTL": "fine-tuned from\ntree + loop pretraining"}
+NAME = {"scr": "from scratch on $V$", "scrvb": "from scratch on $V/B$, times exact $B$",
+        "ftT": "fine-tuned from\ntree-level pretraining", "ftTL": "fine-tuned from tree-level\n+ one-loop pretraining"}
 SEEDS = {42: "", 43: "_reruns43", 44: "_reruns44"}
 PSEEDS = {s: f"_rerunT43s{s}" for s in (42, 43, 44)}
 YLAB = r"$\mathrm{med}\,|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$"
