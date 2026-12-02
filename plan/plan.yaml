@@ -71122,6 +71122,25 @@ entries:
       S3 fine-tune 28f017de failed: its config pointed at runs/ltu_pre_slim_TL3/trial_0099, the failed first S1''s empty dir
       (the rerun took trial_0099_r1); fixed 0b4f0e77e (missing pretrained_path fails at init by name; config re-pointed);
       rerun abc575df (trial_0098), eval 1584adbd. Raw-truth check of preds_test.npz against the pools still to read.'
+  - at: '2026-12-02T04:28:03+00:00'
+    text: '2026-12-02 ~05:30 UTC (owner aad17468412260677): (1) Slim scratch arms: driver ltumk_slim_scr_drive ended rc 0
+      (E12182), 30 searches x 8 trials, 0 failed, 01:22-04:51 UTC. Edge rule (best lr in top/bottom 10% of the log window):
+      4 cells at the top (scr u u~ -> d d~ d6 0.93, d7 0.98; scrvb g g -> t t~ d4 0.92; scrvb u u~ -> Z Z d6 0.93), none at
+      the bottom; repaired as one search each (cell_guard refused separate scrh sweeps, E12444, nothing submitted): lr top
+      widened x3, 8 more trials (16), observations kept by sweep/extend_sweep.py (9e7d8d63a, as preproc_settle step 18), driver
+      ltumk_slim_scr_edge_drive. Seed reruns s43/s44 of the 26 other search bests (52 jobs, job_rerun_trial.sh, each with
+      its eval_delta) and eval_delta on the 26 bests submitted on CC @a3125f7661; the 4 edge cells'' reruns wait for their
+      extended search. (2) Slim pretrainings all ended clean, 64000 steps in 3.66-3.67 h (0.203-0.204 s/step, V100-PCIE) +
+      sigma stage 0.8 min: T s42 FA-ccin2p3-4b01cf7a runs/ltu_pre_slim_T/trial_0000 val -6.827; T s43 eb635eed trial_0001
+      -6.881; TL1 94744cb6 ltu_pre_slim_TL1/trial_0000 -6.791; TL2 5fcccba4 TL2/trial_0000 -6.812; TL3 a45d7554 TL3/trial_0000
+      -6.795 (aggregate val_loss_no_reg over each recipe''s own processes, not comparable across recipes). Curves (plots_0/per_process_metrics.json,
+      100 validations, scratchpad pcurve.py read): every aggregate falls from ~0.49 to its best at the last validation; largest
+      upward step 0.31-0.53 mid-run (16-52% of steps), recovered; no blow-up. (3) The hand-off''s generator question settled:
+      the committed configs were written with --batch-search (regenerating the 30 scratch configs with --canonical --bw-off
+      --batch-search --ks 4,5,6,7,8 gives identical files); --lr-shift was ignored on that path, fixed 2ea290173. (4) 30 fine-tune
+      configs (8b514162c; ftT from T trial_0000, ftTL from TL1/TL2/TL3 trial_0000 by target; differ from scratch twins only
+      by the parent keys and the fine-tune lr_law) driven by ltumk_slim_ft_drive (240 trials, site pick 6.8 h on CC alone,
+      17 at once; disk ~8 MB a trial dir, 11 GB free).'
   handoff:
     state: 'Slim (D721) study running. Slim smoke done (D395): pretraining TL3 1b6c2e84, scratch R/V-B 8005866e/da442c51 +
       eval 953b15a3, fine-tune ee5be939 + eval b1e7738d all clean after four launch-path fixes (85fac281c slim sign head under
