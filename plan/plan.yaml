@@ -76163,6 +76163,29 @@ entries:
     sources: '1e-5 <- a measured spread: the float noise of the same read where nothing changed, trained parents'' q across
       the two dates <= 1.2e-5 max and atmap reads 6e-6 (legs_reads_old.npz vs legs_1202/legs_reads.npz, hand-off finding 2026-12-02
       01:26)'
+    fix_at: '2026-12-02T01:42:58+00:00'
+    fix: '(1) Common sense and nothing-waits rule: the No branch orders a re-read at a56ea4b7a after this job, but that read
+      needs none of this job''s output, and both are single CPU jobs. The range a56ea4b7a..3af9357b2 holds two commits that
+      change how a fine-tune build (zero_shot_parent''s path) resolves its config: 4b5e903d1 (a fine-tune inherits its parent''s
+      target keys, resolve_target_keys) and 86bea687e (resolve_model_block). The prior does not name them. Fix: put the git-archive
+      read at a56ea4b7a of the same 6 probes (the smix_cause stage already does git archive) in this job or in a parallel
+      one. Also compare each of this job''s reads with the stored 12-01 (HEAD legs_reads.npz) and 12-02 (legs_1202) reads
+      of the same probes. That costs nothing, and the result then says which date''s read the current code reproduces, which
+      the outcome needs in both branches. (2) Order coverage: reversing the 6-probe list does not recreate what preceded v4_uc_cgghu
+      and the other drifted probes on 12-01 (their worker''s w::6 list in their chunk). A leak that depends on a particular
+      predecessor (multiplicity, particle types) would give a false No (''order is not the cause''). Fix: add one once-mode
+      read of v4_uc_cgghu''s exact 12-01 worker sequence up to and including it, or narrow the No to ''not these 6 orders''.
+      (3) Time from the same setup: the design states no wall-time target, and the 30 s per read is not measured for one worker.
+      The only 2000-event CPU reads of v4_trial1262 on record (FA-ccin2p3-99415f0e, running) take 142-186 s of forward per
+      5-particle probe with 6 workers on 8 CPUs. At that rate 24 reads come to about 76 min, and more for the 6- and 7-particle
+      probes, which is over a 1 h limit. Fix: record the target with its source and set the limit from the measured worst
+      case (about 2.5-3 h; it is a CPU job and costs no GPU budget), and have the job print each read''s s_stages. (4) Inherited
+      settings: the setup is named after the legs_v4e own reads. List every difference: ZS_WORKERS 1 vs 6 and build mode are
+      stated, but the dropped --layer-means events is not (state it; it adds forward hooks only). (5) Disk: not stated. CC
+      /sps/lpnhe has 12 GB free now (98% used); 24 npz plus the per-probe zeroshot_ temp dirs fit, but record it. Checks that
+      hold: the measure (q from the npz key q, present for v4_trial1262 because parent_stats is shared) moved 0.20 median
+      between the 12-01 and 12-02 reads, against at most 1.2e-5 for trained parents. That spread sources the 1e-5 threshold.
+      The pairs isolate order and build mode. Seeds are not applicable. No prior test was found.'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
