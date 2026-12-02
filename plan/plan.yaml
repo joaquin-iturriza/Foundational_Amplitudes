@@ -68647,6 +68647,12 @@ entries:
     3: 'Slim fine-tune arms: 30 searches ltumk_slim_ftT/ftTL (ltumk_slim_ft_drive, 240 trials): when they end, edge check,
       seed reruns s43/s44 of each best, ftT best HPs rerun from T seed 43 (ltu_pre_slim_T/trial_0001) at seeds 42-44 (45 runs),
       eval_delta on the bests'
+    4: 'Per-trial validation reads for Joaquin''s edge-cell call (his 2026-12-02 ask: figures in med|ln(|V_pred|/|V_true|)|,
+      not the search loss): 32 CPU jobs (REREAD=FA-ccin2p3-55bcf6f0, ccin2p3 htc, 1 CPU each, 16 run dirs each, timeout 3
+      h) run tools/eval_delta.py --out-dir $SCRATCH/zz_delta_trials on all 512 trial run dirs of the 60 ltumk_slim_* searches
+      (the command lines in scratchpad chunk_lines.txt); when they end: re-issue each command to read it, then edge_trials.py
+      collect -> data/trial_val_medians.json, commit, redraw ltr_edge_* and ltr_searchbest in that measure, hand back to the
+      coordinator'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -71285,6 +71291,11 @@ entries:
       if:
       - 'all searches clean: seed reruns and T-43 control, then the read'
       - 'a search with failed trials: triage, retry the failed trials (drive.py --retry-failed)'
+    4:
+      feeds: Joaquin's call on the 9 edge cells (16 trials for them, for all, or read at 8)
+      if:
+      - 'all 512 read: redraw and hand back'
+      - 'some jobs failed or timed out: read their logs, rerun those run dirs only, then redraw'
   ask: 'Scope: 9 of the 60 cells of the loop-transfer study would get 16 learning-rate trials instead of the 8 their sibling
     cells get (D372). The study asks whether fine-tuning from a tree + one-loop pretraining beats a tree-only one on one-loop
     u u~ -> d d~, u u~ -> Z Z and g g -> t t~ at D = 10^2..10^4; every cell is an 8-trial learning-rate search. In 9 cells
