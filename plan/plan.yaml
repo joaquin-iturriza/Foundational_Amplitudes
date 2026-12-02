@@ -72171,6 +72171,17 @@ entries:
       >180 s EOS verify falls back on it; site env lxplus FA running detached. site pick FA --jobs 16 (18:55): JZ 45 GPUs
       fit, wait ~6 min; lxplus 1 slot free; CC probe timed out twice. CC still cannot hold the caches (9.5 GB free of the
       lpnhe group''s 512 GB).'
+  - at: '2026-12-02T18:05:12+00:00'
+    text: '2026-12-02 18:58 (owner aa4dd1e020c4a4080): step 6 lr search out on Jean Zay (coordinator: not held on the profiles).
+      --mem 32G (@913e1ddc1), >3x the Slurm MaxRSS of the memmap-path profiles that ran through the dataloaders and batches
+      before crashing in the summary (v4 9.8 GB, Daniel''s 6.2 GB); checked against FA-jeanzay-d182547c/-ca46a321 when they
+      land. Two launch fixes: drive.py sent --hdr=--mem to Jean Zay, which refuses it (fixed @f6886407e, Jean Zay gets the
+      RAM as CPUs via cpus_on; the repick test''s fake lacked cpus_on since 2da3ebbf1, fixed); the JZ gate refused above 10
+      GPU-h/h without an item estimate: site item set FA catalog_case --est-gpu-hours 135 (D724: ''~135 GPU-h''). Start-up
+      wave, 3 per cell at T/4=33539 steps, lr window [0.001762, 0.01585]: v4_qn 92419b41 87461cfa 5290657b; v4_pid dd43ed32
+      5b1dfc7f eff5f34f; dan_qn b706b5c9 3eaa9c72 d324e6ed; dan_pid 80b18dfa 500c3584 0c637c0b (all FA-jeanzay-); the guided
+      trial per cell follows from the driver. CC left out (no memmap cache: 9.5 GB free), lxplus not verified yet (site env
+      running, restamp out).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
