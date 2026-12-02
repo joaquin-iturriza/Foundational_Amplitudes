@@ -75301,8 +75301,13 @@ entries:
       2026-10-05T21:17 2026-10-26T17:18. No decision on seeds for extrap_explain (site decisions searched: seed, extrap_explain,
       copy). CLAUDE.md: more seeds than the design is his call [D372]'
     blocks: step 9 (seed twins) only
-    blocks_steps: &id006
+    blocks_steps:
     - 9
+    answered_at: '2026-12-02T01:41:04+00:00'
+    decision: D727
+    withdrawn_at: '2026-12-02T01:41:04+00:00'
+    withdrawn_why: 'Joaquin forbids a second seed of the copy-test networks: step 9 (seed twins) is dropped, the copy test
+      stays single-seed as designed'
   step_why:
     2:
       feeds: the paper's 'putting things together' section (D632, D622)
@@ -76725,36 +76730,6 @@ entries:
       (code drift since a56ea4b7a or nondeterminism) and every legs/copy own read needs re-reading at one commit. legs_v4_shape_errors
       redrawn but NOT to be sent: it mixes reads of two dates. legs_test.py parent-rank legend fixed (0a7323966); data files
       legs_*.json/npz uncommitted (working tree holds the 12-02 fetch; HEAD the 12-01 one).'
-  ask: 'Scope: more seeds than the copy test''s design (one per network), which you kept for yourself on 28 November (''First
-    do it and then we decide if we need more seeds''). Should we train one more seed (43) of each of the seven networks it
-    reads? Cost, single V100 each, run times of the originals: Daniel''s catalogue, four short pretrainings (with diagrams
-    0.9 h, without diagrams 0.9 h, with diagrams and the coupling-order target 0.8 h, the same without top processes 0.8 h)
-    = 3.4 GPU-h; catalog_v4, the 68224-step pretraining (estimated 19.6 h from its same-size twin) and the particle-ID and
-    quantum-number pretrainings (2.9 h each) = 25.4 GPU-h; together about 29 GPU-h, plus CPU re-reads. What it settles: on
-    Daniel''s split t t~ Z copies u u~ -> t t~ Z with diagrams (C_med = median shape error against its own truth over that
-    against the neighbour''s truth = 2.19, interval 2.00-2.40) and without (1.48, 1.31-1.67), but not with the coupling-order
-    target (0.81 to 0.88). Those intervals are over events only, so a seed could move them: a second seed tells whether ''the
-    coupling-order target stops the copy'' holds beyond seed noise, i.e. whether the seed-to-seed change of C_med is smaller
-    than the 0.6 to 1.3 gap. On catalog_v4 it tells whether the close particle-ID and quantum-number medians (one leg more,
-    C_med 0.33 vs 0.38 for +g) differ. The catalog_v4 twins would train on the relabelled top-width data, so they differ from
-    the originals in seed and in the labels of 60 training pools. The 4 Daniel twins alone (3.4 GPU-h) settle the t t~ Z question.'
-  waiting_since: '2026-12-02T00:46:33+00:00'
-  searched: 'D641 (2026-11-28T21:58, item 6: ''First do it and then we decide if we need more seeds...'') keeps the seed count
-    for after the single-seed copy test. Seed messages read: 2026-11-28T19:09 (''we want clear results, HPOs around the working
-    points that we already have, multiple seeds, etc.'': a general wish, made specific for this test by D641 three hours later);
-    2026-11-20T02:29 (''If the cost is so little, we might as well...'': seeds of another sweep''s trials); 2026-11-16T21:18
-    (seed noise in the transfer text); 2026-11-07T01:04 (seed noise numbers of an earlier study); 2026-11-01T03:32 (no seed-43
-    run in place of an HPO); 2026-09-29T08:17 (a figure of seed noise). None asks seeds for this test. The other flagged messages
-    share only common words (physics terms, cost, CPU) in unrelated text: 2026-11-14T04:31 2026-11-10T02:08 2026-11-17T01:19
-    2026-11-30T13:58 2026-12-01T16:48 2026-11-16T20:00 2026-10-22T12:14 2026-10-06T00:17 2026-10-21T23:24 2026-11-03T03:22
-    2026-10-14T16:48 2026-11-17T04:16 2026-10-29T15:59 2026-11-13T06:45 2026-10-24T14:35 2026-11-03T09:01 2026-11-13T00:03
-    2026-11-30T16:04 2026-11-06T19:52 2026-10-22T17:42 2026-09-30T02:14 2026-11-17T11:15 2026-11-06T22:31 2026-11-01T00:12
-    2026-10-22T02:33 2026-11-30T09:27 2026-10-09T00:15 2026-11-12T02:28 2026-10-29T02:02 2026-11-11T02:02 2026-10-22T21:18
-    2026-10-23T20:25 2026-10-15T13:07 2026-10-15T13:14 2026-11-13T00:57 2026-10-26T04:04 2026-11-28T19:24 2026-10-05T21:17
-    2026-10-26T17:18. No decision on seeds for extrap_explain (site decisions searched: seed, extrap_explain, copy). CLAUDE.md:
-    more seeds than the design is his call [D372]'
-  blocks: step 9 (seed twins) only
-  blocks_steps: *id006
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
