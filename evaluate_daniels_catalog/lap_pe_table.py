@@ -79,29 +79,33 @@ if a.compare:
                                                     "differ": sum(k in diff for k in keys)}), flush=True)
     sys.exit(0)
 if a.sidecars:
-    new, per = {}, {}
+    new, per, skipped = {}, {}, []
     for f in sorted(glob.glob(os.path.join(a.sidecars, "*.diagrams.json"))):
         name = os.path.basename(f)[:-len(".diagrams.json")]
         n_g = n_d = n_x = 0
-        for sub in json.load(open(f))["subprocesses"]:
-            for d in sub["diagrams"]:
-                A = adjacency(sub, d, vocab)
-                n_g += 1
-                if not degenerate(A, a.k):
-                    continue
-                n_d += 1
-                key = lap_pe_key(A)
-                if key not in table:
-                    n_x += 1
-                    if key not in new:
-                        new[key] = laplacian_pe(A, a.k)
+        try:
+            As = [adjacency(sub, d, vocab) for sub in json.load(open(f))["subprocesses"] for d in sub["diagrams"]]
+        except KeyError as e:   # a particle outside the encoder's vocabulary (BSM, e.g. PDG 37): no parent reads it
+            skipped.append((name, str(e)[:80]))
+            continue
+        for A in As:
+            n_g += 1
+            if not degenerate(A, a.k):
+                continue
+            n_d += 1
+            key = lap_pe_key(A)
+            if key not in table:
+                n_x += 1
+                if key not in new:
+                    new[key] = laplacian_pe(A, a.k)
         per[name] = (n_g, n_d, n_x)
     for name in a.report:
         g, d, x = per.get(name, (None, None, None))
         print("LAP_PE_PROBE " + json.dumps({"process": name, "graphs": g, "machine_dependent": d, "not_in_ref": x}))
     print(f"LAP_PE_SIDECARS {a.sidecars}: {len(per)} processes, {sum(p[0] for p in per.values())} diagrams, "
           f"{sum(p[1] > 0 for p in per.values())} processes with a machine-dependent graph, {len(new)} distinct such "
-          f"graphs not in the table -> {a.out}", flush=True)
+          f"graphs not in the table -> {a.out}; {len(skipped)} sidecars skipped (particle outside the vocabulary) "
+          f"{skipped[:3]}", flush=True)
     assert a.out.endswith(".npz"), "--sidecars writes the new graphs as .npz (tens of thousands: no JSON)"
     keys = sorted(new)
     np.savez_compressed(a.out, keys=np.array(keys), n=np.array([len(new[k]) for k in keys]),
