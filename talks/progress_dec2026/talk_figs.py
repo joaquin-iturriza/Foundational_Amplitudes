@@ -262,6 +262,7 @@ def dan_v4(held_both=False):
     rs = dan_rows(held_both)
     fig, axs = ps.figure(nrows=3, sharex=True)   # three boxes: 17 rows in two collide (a root over the row above)
     for ax, part, extra in ((axs[0], rs[:9], 0.0), (axs[1], rs[9:15], 0.0), (axs[2], rs[15:], 1.6)):
+        part = [r for r in part if r[1]]   # a row with no probe is never drawn (Joaquin 2026-12-02)
         for i, (_, _, d, v) in enumerate(part):
             for x, mk, col in [] if not len(d) else ((d, "o", ps.C.blue), (v, "s", ps.C.orange)):
                 m = np.median(x)
