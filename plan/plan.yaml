@@ -75771,15 +75771,13 @@ entries:
       (b37305b1) in FA-ccin2p3-e20f51b6 (log: ZS_PAIR lines). With the V100 table the multi-threaded reads differ on 8 of
       2000 events, max |dq| 0.023 at events 403 and 1766 (a76b07ea); the other two probes <= 1.4e-5.'
     8: 'Reverse direction of the threshold copy test (u u~ -> t t~ H held out with the four other q q~ -> t t~ H, g g -> t
-      t~ H trained; DlessIn short retrained): design revised and PASSED 2026-12-02 (six FIX points answered: cfg_diff 3 keys
-      + allow_tf32 off @a0d44c3e8, train pools only on lxplus $SCRATCH/amp_data_cache so training on lxplus, reads on CC).
-      Chain: (a) neighbour pool dc_gg_ttxh_at_dc_uux_ttxh on CC submitted (CPU job ccj_89442a995fbb; read it with site run
-      --job --timeout 1800 ccin2p3 FA --item extrap_explain -- python analysis/extrap_explain/neighbour_pools.py dc_gg_ttxh_at_dc_uux_ttxh,
-      then add its NEIGHBOUR_POOLS entry to $SCRATCH/zz_extrap_explain/neighbour_pools.json) and the 50-step smoke on lxplus
-      (site submit lxplus FA scripts/job_catalog_norm.sh --item extrap_explain --env FA_HOLDOUT=swaptth --env FA_SMOKE_STEPS=50
-      --hdr=--time=02:00:00 -- DlessIn short), which waits on the repo-review pass of 453f63d7e (the reviewer''s FIX point
-      6); (b) smoke sigma_stage site copy lxplus -> CC, pairs stage on it (EXTRAP_PARENT); (c) full run on lxplus (target
-      2.0 h, --time 4h); (d) copy, pairs, collect, copy_test.py.'
+      t~ H trained; DlessIn short retrained; design PASSED 2026-12-02, repo review of 453f63d7e passed (watermark c7b749300)).
+      Done: (a) neighbour pool dc_gg_ttxh_at_dc_uux_ttxh built on CC (ccj_89442a995fbb, selfchecks 0.0, 10000 events) and
+      merged into $SCRATCH/zz_extrap_explain/neighbour_pools.json (neighbour_pools.py --merge @a6643d6ad, ccj_d53a9926c80c,
+      8 pairs); 50-step smoke submitted on lxplus FA-lxplus-35155088 (@8af44ecfda, --time 2h, target 1.2 h; site pick said
+      ccin2p3 / lxplus AVOID for missing catalog_v4 pools, but only lxplus holds the Daniel train pools the design trains
+      on). Next: (b) on its end read its log, site copy the smoke''s sigma_stage lxplus -> CC, pairs stage on it (EXTRAP_PARENT);
+      (c) full run on lxplus (target 2.0 h, --time 4h); (d) copy, pairs, collect, copy_test.py.'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -77106,7 +77104,6 @@ entries:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
     '7': FA-ccin2p3-1e78eb71
-    '8': repo-reviewer pass of 453f63d7e (reviewer af63e2449387ed84c holds the lock); then submit the smoke and read ccj_89442a995fbb
   targets:
   - batch: smoke
     wall_h: 1.0
