@@ -77247,6 +77247,14 @@ entries:
       from Daniel''s catalog), computed live by the node''s LAPACK kernel (the mechanism of 4522c3ba1). Bisect failures E12441/E12442
       (0b4f0e77e, 2e3d4cf4b: .pt.gz refused) acked. Test designed (lap_table on both node kinds, then cross-node once_fwd
       with the extended table); code 4ce2a8e48.'
+  - at: '2026-12-02T04:39:41+00:00'
+    text: '2026-12-02: step 5 phase 1 submitted under the passed design (node test, code 4d1408920 / submit 2f18937525): lap_table
+      on a V100 node (FA-ccin2p3-fd6578e7, the kind trial 1262 trained on: its out_0.log GPU 34.1 GB), htc ccwslurm0143 (9cc9615f)
+      and htc ccwslurm0025 (18d8b93f). Local measurement on 152 sidecars (101290 diagrams): every diagram graph has a degenerate
+      eigenspace among its 8 Laplacian PE columns, and 5770 of 13490 simple-eigenvalue columns have a sign-fix tie, so nearly
+      every catalog PE is LAPACK-kernel dependent; the stored table covers only Daniel''s 29 graphs. Next on their end: lap_cmp
+      v100 vs n0143 and vs n0025 (installs $DATA_DIR/lap_pe/catalog_v4_v100.npz, which zero_shot_parent now loads by default),
+      then zs_order tbl_0143 / tbl_0025 pinned, bar max |dq| <= 5e-5.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
