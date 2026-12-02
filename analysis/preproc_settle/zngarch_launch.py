@@ -33,6 +33,24 @@ def best_trial(sweep):
     return min(ok, key=lambda t: t["val_loss"]), len(ok)
 
 
+EDGE = 0.1   # a searched value within this fraction of its window (log scale for float_log) is at the edge
+
+
+def at_edge(hp, space):
+    """[(name, position in its window)] of the searched floats of `hp` within EDGE of a window end: the design's rule,
+    a best trial at a window edge is a finding fixed before any production run (preproc_settle step 18)"""
+    import math
+    out = []
+    for d in space:
+        if d["type"] not in ("float_log", "float_uniform") or d["name"] not in hp:
+            continue
+        f = math.log if d["type"] == "float_log" else (lambda x: x)
+        x = (f(float(hp[d["name"]])) - f(d["low"])) / (f(d["high"]) - f(d["low"]))
+        if x < EDGE or x > 1 - EDGE:
+            out.append((d["name"], round(x, 3)))
+    return out
+
+
 def pick(n, hours):
     out = subprocess.run(["site", "pick", "FA", "--jobs", str(n), "--hours", "%.2f" % hours, "--mem", "32G", "--cpus", "4",
                           "--allow-jeanzay", "--json"], cwd=ROOT, stdout=subprocess.PIPE, text=True, errors="replace").stdout
@@ -79,6 +97,8 @@ def main():
     keys += [f"++{k}={v}" for k, v in best["hp"].items()]
     print(f"{sweep}: best trial hp{best['hp_idx']:04d} ({best['rid']}, {best['site']}) val_loss {best['val_loss']:.6g}",
           flush=True)
+    edge = at_edge(best["hp"], cfg["search_space"])
+    assert a.dry or not edge, f"{sweep}: the best trial sits at a window edge {edge}: widen and extend the search first"
     runs = [(n, "HETEROSC") for n in (1, 2, 3)] + [(n, "MSE") for n in (1, 2, 3, 4)]
     sites = pick(len(runs), max(hours))
     env = {"KIT_PARENT": BASE[a.model], "KIT_NTEST": "500000"}
