@@ -37316,6 +37316,17 @@ entries:
       no instruction), 2026-11-10T02:08 (rewrite brief, general story, no placement of this figure or sentence), 2026-11-16T20:00
       (pasted writing-style skill), 2026-10-06T00:17 (older transfer-study task).'
     blocks: nothing
+    blocks_steps: []
+  - ask: 'Scope: in the median measure the draft''s Sec. 5.7 claim that a few events remove the zero-shot bias holds on 3
+      of 8 held-out axes: what should be done with that sentence?'
+    at: '2026-12-02T01:37:56+00:00'
+    searched: 'site decisions --project FA, docs/results.tex and the entry findings: none says what to do when the Sec. 5.7
+      claim fails in the median measure. Read by time: 2026-10-24T14:35 (other claim); 2026-10-15T02:49 (hand-off work order);
+      2026-11-13T08:41 (style review); 2026-10-29T15:59 (catalog design); 2026-11-26T17:55 (LLM plot ordering); 2026-11-28T19:24
+      (MSE vs median for picking winners, not this sentence); 2026-11-28T19:09 (meeting notes). Also 2026-11-14T04:31 (pasted
+      LaTeX draft, no instruction), 2026-11-10T02:08 (rewrite brief, general story, no placement of this figure or sentence),
+      2026-11-16T20:00 (pasted writing-style skill), 2026-10-06T00:17 (older transfer-study task).'
+    blocks: nothing
     blocks_steps: &id002 []
   owner:
     agent: aaf5dea4992a8c863
@@ -38143,14 +38154,15 @@ entries:
       if:
       - 'he names figures: their owners draw them as separate files'
       - 'he says none: nothing redrawn'
-  ask: 'Scope: the new KIT hard-region figure plots the per-bin error, not the draft''s per-bin median log|M|^2 against truth:
-    beside the original, in place of it, or not at all?'
-  waiting_since: '2026-12-02T01:37:38+00:00'
-  searched: 'site decisions --project FA, docs/results.tex and the entry findings: none says where the per-bin-error KIT hard-region
-    figure goes. Read by time: 2026-11-28T19:09 (meeting notes, no figure placement); 2026-11-12T13:59 (KIT frames, other
-    question); 2026-11-27T12:55 (bulk zoom request, other figure). Also 2026-11-14T04:31 (pasted LaTeX draft, no instruction),
-    2026-11-10T02:08 (rewrite brief, general story, no placement of this figure or sentence), 2026-11-16T20:00 (pasted writing-style
-    skill), 2026-10-06T00:17 (older transfer-study task).'
+  ask: 'Scope: in the median measure the draft''s Sec. 5.7 claim that a few events remove the zero-shot bias holds on 3 of
+    8 held-out axes: what should be done with that sentence?'
+  waiting_since: '2026-12-02T01:37:56+00:00'
+  searched: 'site decisions --project FA, docs/results.tex and the entry findings: none says what to do when the Sec. 5.7
+    claim fails in the median measure. Read by time: 2026-10-24T14:35 (other claim); 2026-10-15T02:49 (hand-off work order);
+    2026-11-13T08:41 (style review); 2026-10-29T15:59 (catalog design); 2026-11-26T17:55 (LLM plot ordering); 2026-11-28T19:24
+    (MSE vs median for picking winners, not this sentence); 2026-11-28T19:09 (meeting notes). Also 2026-11-14T04:31 (pasted
+    LaTeX draft, no instruction), 2026-11-10T02:08 (rewrite brief, general story, no placement of this figure or sentence),
+    2026-11-16T20:00 (pasted writing-style skill), 2026-10-06T00:17 (older transfer-study task).'
   blocks: nothing
   blocks_steps: *id002
 - id: zng_uq_benchmark
