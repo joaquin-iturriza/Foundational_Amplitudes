@@ -74079,6 +74079,112 @@ entries:
       the four configs @e850c9947), lr window [0.000964, 0.00868] = [c, 9c] per D696, lr-only with 4 trials per D692/D696/D738,
       T = 134156 single fidelity (rule 6), HETEROSC, R keys (D706), measure moved 2-58x per axis in step 3 against seed spread
       0.034-0.10 (dan_on_v4_seed_spread.json), bar from 3-seed spreads.'
+  - at: '2026-12-02T23:20:14+00:00'
+    question: 'Step 6, the comparison (D629): does pretraining on catalog_v4 give a clear improvement over pretraining on
+      Daniel''s published catalogue without its b processes (D646) on the extrapolations a foundation model is for, read on
+      Daniel''s own held-out split and on our held-out axes (both without b), each pretraining at its own lr searched at the
+      production length, 3 seeds, in median |log(|M|^2_pred/|M|^2_true)| with delta plots and kinematic distributions (D613),
+      zero shot? This design covers the pretrainings, their lr search, the D395 smoke and the zero-shot reads; the fine-tunes
+      (4 targets x 3 D_train, flagged in the 2026-12-01T16:04 FIX as Joaquin''s call) get their own design once he answers.
+      Revised 2026-12-03 after Joaquin rejected the search at a quarter of the length ("how would you search the learning
+      rate at a quarter of the length?? Huh????"): the lr search now runs at the production horizon T itself.'
+    prior: 'Step 3 (finding 2026-11-30, dan_on_v4.py @74fb2ab8b, FA-ccin2p3-561a1ca4): zero shot, LLoCa on Daniel''s catalogue
+      (trial_1860, with his b processes) vs LLoCa on catalog_v4 (trial 1262), per-axis median over 1376 b-free probes of median
+      |log ratio|: H1 1.39 vs 0.113, H2 2.26 vs 0.179, H2p5 1.77 vs 0.931, H3 1.49 vs 0.403, H5 1.64 vs 2.02 (ours not better
+      on one loop), H6 0.073 vs 0.006; seed spread 0.034-0.099 (dan_on_v4_seed_spread.json). Different setups (targets, steps,
+      HPs) in those two runs: step 6 is the controlled version. llmcmp part (a)/(c) (results.tex sec:llmcmp): on Daniel''s
+      139 held-out, LLoCa pooled RMSE 0.068 on his 96 relabels vs 2.116 on his 43 new processes: his split is mostly relabels.
+      extrap_explain (results.tex): catalog_v4 pID vs QN nearest-training-process ranks 19 vs 9 on H2; legs 0.33 vs 0.38 on
+      +g: QN expected to help on new combinations, little on legs. Slim rates (FA-ccin2p3-ca1d6209, -55be695a, V100-PCIE):
+      139.2 ms (ours) and 135.7 ms (Daniel''s 1352-process recipe) per step at batch 8192. Frontier (batch_frontier.py @d6516b3a3,
+      an estimate: LLoCa''s L(S) and B_crit carried to slim): 8192 on top at fixed GPU-h, 4096 within 0.026. Seen-by-both
+      calibration (finding 2026-11-30, data/dan_on_v4_seen.json: each b-free probe split by whether Daniel''s training recipe
+      holds a process with the same external particles): even on probes his training holds, his model reads our pools far
+      worse (PP4 0.71 vs 0.011 over 149 probes, H1 0.87 vs 0.077 over 12, HD4 0.071 vs 0.012 over 11): a convention offset
+      (sampling, cuts, sqrt(s) range of our pools) that step 3''s ours-lower-on-94-100%-of-probes carries whatever the breadth
+      does; the b-free training recipe holds no b process, so the same split carries over unchanged. Searched: results.tex
+      (Daniel, dancat, pID, quantum-number, llmcmp, extrap, slim), plan show catalog_case, site decisions D629 D646 D692-D701
+      D708-D710 D721.'
+    measure: 'Per cell and seed, zero shot, on the test split of each probe (tools/zero_shot_parent.py --save-dir, job_zero_shot_parent.sh
+      PROBE_RECIPES): our 12 axes without b (recipes/catalog_case_probes/<axis>_nob.yaml @fa2ca5f5f: H1 44, H2 143, H2p5 25,
+      H3 95, H5 16, H6 5, H7E 30, H7c 30, PP4 739, EE4 144, HD4 90, HD5 16 probes) and Daniel''s held-out split without b
+      (recipes/catalog_daniel_heldout_nob.yaml, 81 of 139). Per probe median |log(|M|^2_pred/|M|^2_true)| (primary; m below),
+      MSE(log|M|^2) beside it, median |Delta|; each probe of our axes split into held by Daniel''s b-free training and held
+      by neither, ''held'' meaning a training process with the same external particles at tree level, at his default coupling
+      orders, with the generator''s masses and alpha_s (the same process as his): one-loop (H5, HD5), top-mass (H3) and alpha_s
+      0.13 (H6) probes are never held (dan_on_v4_seen.json''s external-particle rule, which ignores these, is narrowed accordingly);
+      Daniel''s split into his relabels and his new processes (llmcmp''s split). The gap that answers the question: per probe
+      g = log10(m_Daniel''s-catalogue cell / m_catalog_v4 cell) (3-seed means of log10 m), and per axis the breadth gap G
+      = median g over its probes held by neither, minus the convention offset C = median g over the tree probes held that
+      way (PP4 149, H1 12, HD4 11, H7E 3, H7c 3 by the step-3 counts; pooled: what our pool conventions alone cost his model).
+      The one-loop type''s G is read on all its probes (H5 16, HD5 16); the hard-region type''s (H7E, H7c) on all 30 probes
+      of each, since there the region, not the process, is extrapolated. G, not the raw gap, answers ''a clear improvement
+      for the extrapolations'' because only it removes the convention offset that step 3 cannot separate from breadth; on
+      Daniel''s split the offset runs the other way (his conventions), read as G_dan = median g over his new processes minus
+      median g over his relabels. Spread bar per axis: s = median over the axis''s probes of the 3-seed standard deviation
+      of log10 m, in log10 units, bar = s_v4 + s_dan; delta plots and true-against-predicted kinematic distributions per axis
+      (D613). Pretraining runs: sweep/gen_catalog_case.py @4841a4f7f writes sweep/sweep_config_catcase_{v4,dan}_{qn,pid}.yaml
+      (the template plus the job_step_profile.sh catalog_case_slim_* key list); lr search sweep/drive.py over sweep/sweep_config_catcase_{v4,dan}_{qn,pid}.yaml
+      @e850c9947 (sweep names catcase_<cell>_fullT), 4 trials per cell (3 random start-up + 1 guided, waves [3,1]) at the
+      production horizon T = 134156 steps, seed 42, lr only in [c, 9c] = [0.000964, 0.00868], c = the AdamW pretraining law
+      at T (D696: centred at 3c; T is 3.5% past the law''s fitted 129590 steps, carried there by the law''s own step exponent
+      -0.4346); the best trial (lowest val_loss_no_reg at its best checkpoint) IS the cell''s seed-42 production run (a trial
+      is built by run_trial.build_command, the same command sweep/run_fixed_hp.py builds, same T, same schedule); production
+      adds seeds 43 and 44 at that lr via sweep/run_fixed_hp.py (gen_catalog_case.py --production, scripts/job_seed_batch.sh,
+      one run per job). Checkpoint selection on val_loss_no_reg; the HETEROSC run''s model is its final one after the sigma
+      fit (D276).'
+    check: 'Step 3''s zero-shot read moves 2-58x per axis with the pretraining catalogue (dan_on_v4.json) against a seed spread
+      of 0.034-0.099 (dan_on_v4_seed_spread.json): the measure moves with the tested change on existing data.'
+    fixed: 'Both catalogues: L-GATr slim at default widths (D721, the widths the rates were measured at), encoder off (D709),
+      batch 8192, T = 134156 steps for every production run (D710 equal steps at equal batch; = 10 epochs of catalog_v4''s
+      109.9M train events (D694), 11.1 of Daniel''s b-free 99.0M), validate_frac 0.01, target R (A2 keys, D706), internal_mass_pdgs
+      [23,6,25,24], offshell_per_event, coupling/internal mass scalars, dimensionless_inputs, shared_standardization, target_physics_s0
+      1.0, HETEROSC, aggregation mean, MuonAdamW, muon wd 0.01, eta_min 1e-8 (D697), warmup 0.10, EMA off, reg 1e-8, eval_subsample
+      200, evaluation.train_subsample 2000, train pools read through the memmap cache (data.memmap true, built per site by
+      scripts/job_mmap_prebuild.sh; host memory 48G). Only data.processes_file (recipes/catalog_v4_train.yaml | recipes/catalog_daniel_train_nob.yaml)
+      and data.use_PIDs differ between cells, plus each cell''s own lr. Same probe pools for all reads.'
+    control: Within each embedding, the Daniel's-catalogue cell is the control of the catalog_v4 cell; within each catalogue,
+      the pID cell is the control of the quantum-number cell; each at its own searched lr. The catalogue axis carries everything
+      the two catalogues differ in (process count 1153 vs 990, per-process events, sampling, cuts, coupling orders); Daniel's
+      split separates relabels from new processes.
+    seeds: 42, 43, 44 per cell (D633 several seeds); the lr search at seed 42, its best trial being the seed-42 run.
+    outcome: 'Per extrapolation type of Joaquin''s D629/entry words, each from its axes held by neither: unseen processes
+      inside the SM content (H1, PP4, EE4, HD4), more legs (H2, H2p5), one loop (H5, HD5), toward the hard regions (H7E, H7c);
+      the high-precision end is the fine-tunes'' (later). A type is clearly better on catalog_v4 when G > bar on each of its
+      axes (with QN; the pID cells read the same way as the embedding check), clearly worse when G < -bar on any, else level.
+      YES (the switch is worth it, D629) = clearly better on every type the zero shot tests and G_dan not < -bar; NO = clearly
+      worse on any type, or level on all; anything between is reported type by type, naming each, with the figures (step 3
+      had one loop level or worse: H5 1.64 vs 2.02). The rule takes the types from his words (''for the types of extrapolations
+      that we expect from a foundational model ... a clear improvement''), the bar from the measured spreads. No GPU smoke
+      (D734/D735: no change needs a GPU check; the 2026-12-02 T/4 trials ran this launch path on JZ A100 through training).
+      Layout: Jean Zay A100 (both memmap caches there; lxplus joins when its v4 cache is built; CC has no cache room), --mem
+      48G (= 13 CPUs at JZ''s 3.75 GB/CPU, the memory profiles'' 26 GB incl. page cache), search: drive.py --hours 13 (Slurm
+      limit 13 h, under JZ''s 20 h A100 cap: covers the only measured rate of this config, 0.30 s/step at 6 CPUs with memory
+      stalls, FA-jeanzay-c31fcd57 18633 steps in 5637 s, i.e. 11.2 h of steps; a job ends when it finishes, so the room costs
+      nothing if the 48G fix gives 0.10 s/step) --sites jeanzay [lxplus] --allow-jeanzay, 12 start-up trials together then
+      4 guided; production 8 jobs (seeds 43, 44 x 4 cells) one wave at site pick''s width, --hdr=--time from the full-T trials''
+      own measured rate (end-to-end time of the 12 start-up trials plus 30% room); reads 12 jobs ~1 h each. Time per run:
+      134156 steps at 0.10 s/step (A100, FA-jeanzay-c31fcd57: 1000 steps in 102 s, 335 steps per validation interval in 33
+      s incl. the validation, off its memory stalls) = 3.7 h, + ~0.5 h load, sigma fit, evaluation and plots = ~4.2 h (batch
+      target 5.5 h recorded; the supervisor alerts past 2x). Read from the batch''s own first jobs: the start-up trials''
+      rate is read from their logs ~30 min after start (s per step over the validation intervals); at >0.15 s/step the search
+      is priced at the measured rate and Joaquin''s go asked again before it continues (at 0.30 s/step: 16 x 11.7 h = 187
+      GPU-h for the search alone, against 67 at 0.10). Price: search 16 trials x 4.2 h = 67 GPU-h (includes the 4 seed-42
+      production runs); seeds 43, 44: 8 x 4.2 h = 34 GPU-h; reads ~14; pretraining phase ~115 GPU-h; fine-tunes ~38 later;
+      already spent on the dropped T/4 search ~6 GPU-h (c31fcd57, 62f36a02 finishing); entry total ~159 GPU-h against D724''s
+      ~135: above it, so Joaquin''s GPU go is asked (plan ask) before submission. Disk: a slim run dir 2-4 MB; caches already
+      on JZ. The 10 quarter-length 13-CPU trials submitted 2026-12-02 23:25 (FA-jeanzay-8477e30b ed4baa8c 89dcfeda 35e0078d
+      a2a55736 ba2ca6bf a9f1a94f 0f098c7a a934e3f3 1e15c46a) were cancelled 2026-12-03 00:12 (scancel 1142968-1142991, squeue
+      shows none); c31fcd57 and 62f36a02 finish and feed no decision. Step 6''s text is rewritten to this design. Inodes:
+      JZ /lustre/fswork has 7805 inodes free (492195 of 500000); a slim run dir is ~16 files, the 24 runs plus 4 sweep dirs
+      ~600 files: fits. The reads write one .npz per probe (tools/zero_shot_parent.py --save-dir): ~1460 x 12 = ~17.5k files,
+      which do not fit fswork: their --save-dir goes to $SCRATCH (JZ fsscratch, own inode quota) or to the site site pick
+      gives with its free inodes read at the reads'' submission; fswork is never their target.'
+    sources: 'b-free: D646; slim: D721; encoder off: D709; equal steps at equal batch: D710, with D708 (''match compute, not
+      epochs'', after D701''s equal steps and epochs) why the epochs differ (10.0 vs 11.1); 10 epochs: D694; 4 cells: D695;
+      lr centred at 3x the law with a small search: D696; wd and eta_min: D697; R: D706; seeds: D633; measure: D613; batch
+      8192: D698 and D699 (the frontier at the budget); thresholds: the measured 3-seed spreads; types: D629''s words (the
+      entry question);'
   step_why:
     7:
       feeds: 'D629: is the switch to catalog_v4 worth it (step 6''s lr search and production run wider with lxplus in)'
