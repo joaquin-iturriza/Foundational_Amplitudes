@@ -181,6 +181,11 @@ EOF
     ZS_WORKERS=1 ZS_BUILD=$M python "$ZS" --parent "$(python $CC parent "$ARM")" --lap-pe "$LAP" --reshift-mass-scheme \
         --save-dir "$D" "${F[@]}" | grep -v ZERO_SHOT_HIST | tee "$OUT/zs_order_${ARM}_$V.out" || exit 1
     ! grep -q '^ZERO_SHOT .*"error"' "$OUT/zs_order_${ARM}_$V.out" || exit 1 ;;
+lap_table)      # step 5: this node's Laplacian PEs against the stored trained-kernel table, and the catalog_v4 diagram
+                # graphs with a degenerate eigenspace that table lacks (LAP_PE_NEW, written only where the check passes)
+                # lap_table - <probes to report...>
+    shift 2; python evaluate_daniels_catalog/lap_pe_table.py --check "$LAP" --sidecars "$PROJECT_DIR/data/diagrams" \
+        --report "$@" --print ;;
 zs_order_cmp)   # the zs_order variants' q per probe against once_fwd: median / max |dq|, own (mu, sd), t identical; q[:50]
     D="$OUT/zs_order/$ARM"; shift 2
     python - "$D" "$@" <<'EOF' || exit 1

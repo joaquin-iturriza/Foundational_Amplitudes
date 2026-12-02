@@ -4,8 +4,13 @@ evaluate_daniels_catalog/model/lap_pe.json {lap_pe_key(adjacency): (n, k) list}.
 CC-IN2P3 or lxplus GPU node: both reproduce the stored read, MSE 0.2791): a degenerate eigenspace's basis depends on
 the machine's LAPACK kernel, and evaluate.py loads this table so a read anywhere uses the trained basis.
     python evaluate_daniels_catalog/lap_pe_table.py [--out <path>] [--k 8]
+--sidecars DIR adds the graphs of DIR/*.diagrams.json (catalog_v4's data/diagrams) that have a degenerate eigenspace
+among their PE columns (the others are machine-independent); --check REF first recomputes every graph of REF and
+refuses to write unless this machine reproduces it (the trained kernel), keeping REF's entries; --print prints the
+added entries as one LAP_PE_NEW line instead of writing a file.
+    python evaluate_daniels_catalog/lap_pe_table.py --sidecars data/diagrams --check evaluate_daniels_catalog/model/lap_pe.json --print
 """
-import argparse, json, os, sys, tarfile
+import argparse, glob, json, os, platform, sys, tarfile
 
 import numpy as np
 
@@ -17,26 +22,88 @@ from models.diagram_encoder_llm4lhc import (graph_from_sidecar_diagram, lap_pe_k
 ap = argparse.ArgumentParser()
 ap.add_argument("--out", default=os.path.join(HERE, "model", "lap_pe.json"))
 ap.add_argument("--k", type=int, default=8, help="model.diagram_encoder_llm4lhc.laplacian_pe_dim")
+ap.add_argument("--sidecars", default=None, help="a directory of <process>.diagrams.json: its degenerate graphs added")
+ap.add_argument("--check", default=None, help="a stored table: refuse unless this machine reproduces it to 1e-5")
+ap.add_argument("--print", dest="print_new", action="store_true", help="print the added entries, write nothing")
+ap.add_argument("--report", nargs="*", default=[], help="processes whose degenerate graph counts are printed")
 a = ap.parse_args()
+
+
+def adjacency(sub, d, vocab):
+    nt, edges = graph_from_sidecar_diagram(d, sub.get("external"), vocab)
+    A = np.zeros((len(nt), len(nt)), dtype=bool)
+    for i, j, _ in edges:                        # as load_llm4lhc_diagram_set builds adj
+        A[i, j] = A[j, i] = True
+    return A
+
+
+def degenerate(A, k):
+    """an eigenvalue repeated among the PE columns or across their cut (1e-4: near-degenerate bases move too)"""
+    deg = A.sum(1)
+    dinv = np.where(deg > 0, 1 / np.sqrt(np.maximum(deg, 1)), 0)
+    ev = np.linalg.eigvalsh(np.eye(len(A)) - dinv[:, None] * A * dinv[None, :])
+    return bool(np.any(np.diff(ev[1:k + 2]) < 1e-4))
+
+
+cpu = next((l.split(":", 1)[1].strip() for l in open("/proc/cpuinfo") if l.startswith("model name")), "?") \
+    if os.path.exists("/proc/cpuinfo") else "?"
+print(f"LAP_PE_HOST {platform.node()} {cpu} numpy {np.__version__}", flush=True)
 vocab, table, n_diag, n_degen = particle_label_vocab(), {}, 0, 0
-with tarfile.open(os.path.join(HERE, "diagrams.tar.gz")) as t:
-    for m in t:
-        if not m.name.endswith(".diagrams.json"):
-            continue
-        for sub in json.load(t.extractfile(m))["subprocesses"]:
+if a.check:
+    ref = json.load(open(a.check))
+    bad = []
+    for key, v in ref.items():
+        n, bits = key.split(":", 1)
+        n = int(n)
+        A = np.unpackbits(np.frombuffer(bytes.fromhex(bits), np.uint8))[:n * n].reshape(n, n).astype(bool)
+        assert lap_pe_key(A) == key
+        d = float(np.max(np.abs(laplacian_pe(A, a.k) - np.asarray(v, np.float32)))) if n else 0.0
+        if d > 1e-5:
+            bad.append((key[:24], d))
+    print(f"LAP_PE_CHECK {a.check}: {len(ref)} graphs, {len(bad)} not reproduced on this machine {bad[:5]}", flush=True)
+    if bad:
+        sys.exit(3)
+    table = {k: v for k, v in ref.items()}
+if a.sidecars:
+    new, per = {}, {}
+    for f in sorted(glob.glob(os.path.join(a.sidecars, "*.diagrams.json"))):
+        name = os.path.basename(f)[:-len(".diagrams.json")]
+        n_g = n_d = n_x = 0
+        for sub in json.load(open(f))["subprocesses"]:
             for d in sub["diagrams"]:
-                nt, edges = graph_from_sidecar_diagram(d, sub.get("external"), vocab)
-                A = np.zeros((len(nt), len(nt)), dtype=bool)
-                for i, j, _ in edges:                        # as load_llm4lhc_diagram_set builds adj
-                    A[i, j] = A[j, i] = True
-                n_diag += 1
+                A = adjacency(sub, d, vocab)
+                n_g += 1
+                if not degenerate(A, a.k):
+                    continue
+                n_d += 1
                 key = lap_pe_key(A)
                 if key not in table:
-                    table[key] = laplacian_pe(A, a.k).tolist()
-                    deg = A.sum(1)
-                    dinv = np.where(deg > 0, 1 / np.sqrt(np.maximum(deg, 1)), 0)
-                    ev = np.linalg.eigvalsh(np.eye(len(A)) - dinv[:, None] * A * dinv[None, :])
-                    n_degen += bool(np.any(np.diff(ev[1:a.k + 1]) < 1e-6))
+                    n_x += 1
+                    new.setdefault(key, laplacian_pe(A, a.k).tolist())
+        per[name] = (n_g, n_d, n_x)
+    for name in a.report:
+        g, d, x = per.get(name, (None, None, None))
+        print("LAP_PE_PROBE " + json.dumps({"process": name, "graphs": g, "degenerate": d, "degenerate_not_in_ref": x}))
+    print(f"LAP_PE_SIDECARS {a.sidecars}: {len(per)} processes, {sum(p[0] for p in per.values())} diagrams, "
+          f"{sum(p[1] > 0 for p in per.values())} processes with a degenerate graph, {len(new)} distinct degenerate "
+          f"graphs not in the table", flush=True)
+    if a.print_new:
+        print("LAP_PE_NEW " + json.dumps(new))
+        sys.exit(0)
+    table.update(new)
+else:
+    with tarfile.open(os.path.join(HERE, "diagrams.tar.gz")) as t:
+        for m in t:
+            if not m.name.endswith(".diagrams.json"):
+                continue
+            for sub in json.load(t.extractfile(m))["subprocesses"]:
+                for d in sub["diagrams"]:
+                    A = adjacency(sub, d, vocab)
+                    n_diag += 1
+                    key = lap_pe_key(A)
+                    if key not in table:
+                        table[key] = laplacian_pe(A, a.k).tolist()
+                        n_degen += degenerate(A, a.k)
+    print(f"LAP_PE_TABLE {n_diag} diagrams, {len(table)} distinct graphs, {n_degen} with a degenerate eigenspace among "
+          f"their PE columns -> {a.out}")
 json.dump(table, open(a.out, "w"))
-print(f"LAP_PE_TABLE {n_diag} diagrams, {len(table)} distinct graphs, {n_degen} with a degenerate eigenspace among "
-      f"their PE columns -> {a.out}")

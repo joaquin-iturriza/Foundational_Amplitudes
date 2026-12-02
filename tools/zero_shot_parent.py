@@ -73,9 +73,11 @@ ap.add_argument("--workers", type=int, default=int(os.environ.get("ZS_WORKERS", 
                 help="probes scored in parallel by this many processes, sharing the GPU (0: one per two CPUs of the "
                      "job, at most 8 and at most one per probe). Default 1: in the A/B FA-ccin2p3-bfec5501 (V100, 62 H1 "
                      "probes) 4 spawned workers took 155 s against 44 s for one, each worker paying its own start-up")
-ap.add_argument("--lap-pe", default=None, metavar="JSON",
+ap.add_argument("--lap-pe", default=os.path.join(ROOT, "evaluate_daniels_catalog", "model", "lap_pe.json"), metavar="JSON",
                 help="Laplacian PE table {lap_pe_key: (n, k)} computed where the parent was trained (evaluate_daniels_catalog/"
-                     "lap_pe_table.py): a CPU read then uses the trained basis of the degenerate eigenspaces")
+                     "lap_pe_table.py): a CPU read then uses the trained basis of the degenerate eigenspaces, whatever "
+                     "node it runs on (a graph outside it moved held-out reads by up to 0.2 in log|M|^2 between CC "
+                     "CPU nodes, extrap_explain step 5); '' reads without it")
 ap.add_argument("--layer-means", choices=("events", "process"), default=None,
                 help="also save emb: each event's mean token of the transformer input and of every block output, "
                      "(n, blocks+1, C) per event or its mean over the events (blocks+1, C) (extrap_explain)")
