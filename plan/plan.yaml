@@ -76627,7 +76627,7 @@ entries:
     '4': 'D623: critical_batch''s finalized protocol before any GPU job'
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
-    '5': the design reviewer (lap_table node test, design 2026-12-02)
+    '5': the design reviewer re-check (lap_table node test, revised design)
   targets:
   - batch: smoke
     wall_h: 1.0
