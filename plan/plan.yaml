@@ -75908,9 +75908,9 @@ entries:
       - 'none affected: record the census as complete'
   owner:
     agent: a842237f0d2bc8bdb
-    state: closed
+    state: working
     since: '2026-12-02T12:12:25+00:00'
-    state_at: '2026-12-02T13:02:14+00:00'
+    state_at: '2026-12-02T13:08:48+00:00'
     context: 303787
     context_at: '2026-12-02T13:00:42+00:00'
   designs:
