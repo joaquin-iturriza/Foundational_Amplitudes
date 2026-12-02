@@ -1,0 +1,107 @@
+"""catalog_case step 6 (D629): the four pretraining cells, {catalog_v4, Daniel's published catalogue without its b
+processes (D646)} x {quantum numbers, pIDs} (D695), on L-GATr slim (D721), encoder off (D709), batch 8192 (the slim
+frontier's top, analysis/catalog_case/batch_frontier.py), equal steps for both catalogues (D710): 10 epochs of the
+larger catalogue (D694: catalog_v4's 109.9M train events; Daniel's b-free 99.0M then sees 11.1).
+
+Each cell is the sweep template (sweep/sweep_config_jeanzay_template.yaml) plus every non-model key in which step 4's
+cell (runs/catalog_v4_short/v4_het_default25 with the design's changed keys) differs from the config/ defaults, the key
+list of scripts/job_step_profile.sh catalog_case_slim_* (the step-2 dead end: no inherited input key may be lost).
+Muon weight decay 0.01 and eta_min 1e-8 fixed (D697); only the lr is searched (D696: centred at 3x the AdamW
+pretraining law, window [c, 9c] at the search's horizon), 4 trials at a quarter of the production horizon.
+
+    python sweep/gen_catalog_case.py                 # the 4 lr-search configs sweep/sweep_config_catcase_<cell>.yaml
+    python sweep/gen_catalog_case.py --production v4_qn=<lr at T/4> ...   # one-run chunk files per cell and seed,
+        each lr carried from T/4 to T by the law's step exponent (D686), for scripts/job_seed_batch.sh
+    python sweep/gen_catalog_case.py --smoke         # the D395 smoke chunk: v4_qn and dan_pid, 50 steps each
+"""
+import argparse, math, os, sys
+
+import yaml
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from lr_law import LAWS, lr_centre  # noqa: E402
+
+B = 8192
+EVENTS = {"v4": 109_900_000, "dan": 99_000_000}          # train events of the two recipes (asserted in main)
+RECIPE = {"v4": "catalog_v4_train.yaml", "dan": "catalog_daniel_train_nob.yaml"}
+T = math.ceil(10 * max(EVENTS.values()) / B)               # 134156
+T_SEARCH = math.ceil(T / 4)                                # 33539
+SEEDS = (42, 43, 44)
+CELLS = {f"{c}_{e}": (c, e) for c in ("v4", "dan") for e in ("qn", "pid")}
+KEYS = {   # job_step_profile.sh catalog_case_slim_* (SLIM + CELL), less its profile-only train_subsample and lr
+    "data.source": "recipes", "data.coupling_scalars": "true", "data.internal_mass_scalars": "true",
+    "data.offshell_per_event": "true", "data.shared_standardization": "true", "++data.dimensionless_inputs": "true",
+    "++data.target_physics_s0": 1.0, "data.eval_subsample": 200, "evaluation.train_subsample": 2000,
+    "training.loss": "HETEROSC", "training.loss_aggregation": "mean", "seed": 42,
+    "++data.target_physics_antenna": "true", "++data.target_physics_dim_ref": "shat",
+    "++data.target_physics_dim_only": "true", "++data.target_physics_orders": "true",
+    "++data.target_physics_iden": "true", "data.internal_mass_pdgs": "'[23,6,25,24]'",
+    "training.muon_weight_decay": 0.01, "training.cosanneal_eta_min": 1e-8, "training.cosanneal_warmup_frac": 0.10,
+    "ema": "false", "training.regularization_lambda": 1e-8, "training.batchsize": B,   # slim has no diagram encoder (D709)
+}
+
+
+def cell_config(name):
+    cat, emb = CELLS[name]
+    cfg = yaml.safe_load(open(os.path.join(HERE, "sweep_config_jeanzay_template.yaml")))
+    fp = {k: v for k, v in cfg["fixed_params"].items() if k not in ("data.dataset", "training.loss_aggregation")}
+    fp.update(KEYS)
+    fp["data.processes_file"] = "${PROJECT_DIR}/recipes/" + RECIPE[cat]
+    fp["data.use_PIDs"] = "true" if emb == "pid" else "false"
+    c = lr_centre("pretraining", T_SEARCH, batchsize=B)
+    cfg.update(sweep_name=f"catcase_{name}", n_trials=4, fixed_params=fp,
+               fidelity_schedule={"t_steps": [T_SEARCH]},
+               search_space=[{"name": "training.lr", "type": "float_log", "low": c, "high": 9 * c}])
+    cfg.pop("lr_law")   # the window is set by hand: D696 centres it at 3x the law (lr_law's own window is [c/3, 3c])
+    cfg["dyhpo"]["n_startup"] = 3
+    # in-memory whole pools (no CC disk for a memmap cache): host memory read by the D395 smoke's peak RSS
+    cfg["cluster"].update(mem="128G", time="03:00:00")
+    return cfg
+
+
+def chunk(out, run, name, steps, hp):
+    with open(os.path.join(out, run + ".txt"), "w") as f:
+        f.write(f"sweep/sweep_config_catcase_{name}.yaml {run} {steps} {hp}\n")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--production", nargs="*", metavar="CELL=LR",
+                    help="each cell's best lr at the search horizon: write the seed-run chunk files instead")
+    ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--out", default=os.path.join(os.path.dirname(HERE), "analysis", "catalog_case", "seed_chunks"))
+    a = ap.parse_args()
+    root = os.path.dirname(HERE)
+    for cat, n in EVENTS.items():
+        got = sum(p["n_train"] for p in yaml.safe_load(open(os.path.join(root, "recipes", RECIPE[cat])))["processes"])
+        assert got == n, (cat, got, n)
+    os.makedirs(a.out, exist_ok=True)
+    c = lr_centre("pretraining", T_SEARCH, batchsize=B)
+    if a.smoke:   # both catalogues, both embeddings, through every stage (sigma fit, evaluation, plots)
+        with open(os.path.join(a.out, "catcase_smoke.txt"), "w") as f:
+            for name in ("v4_qn", "dan_pid"):
+                f.write(f"sweep/sweep_config_catcase_{name}.yaml catcase_smoke_{name} 50 training.lr={3 * c:.6g}\n")
+        print(os.path.join(a.out, "catcase_smoke.txt"))
+        return
+    if a.production is None:
+        for name in CELLS:
+            path = os.path.join(HERE, f"sweep_config_catcase_{name}.yaml")
+            with open(path, "w") as f:
+                f.write("# Written by sweep/gen_catalog_case.py; do not edit by hand.\n")
+                yaml.safe_dump(cell_config(name), f, sort_keys=False, width=200)
+            print(path)
+        print(f"T={T} steps (search {T_SEARCH}); lr window [{c:.4g}, {9 * c:.4g}]; epochs: " +
+              ", ".join(f"{k} {T * B / n:.2f}" for k, n in EVENTS.items()))
+        return
+    carry = (T / T_SEARCH) ** LAWS["pretraining"]["t"]   # the law's step dependence, T/4 -> T
+    for item in a.production:
+        name, lr = item.split("=")
+        assert name in CELLS, name
+        for s in SEEDS:
+            chunk(a.out, f"catcase_{name}_s{s}", name, T, f"training.lr={float(lr) * carry:.6g} seed={s}")
+            print(f"catcase_{name}_s{s}", float(lr) * carry)
+
+
+if __name__ == "__main__":
+    main()
