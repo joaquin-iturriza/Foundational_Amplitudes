@@ -76223,6 +76223,17 @@ entries:
       read is re-read at one commit.'
     sources: '1e-5 <- a measured spread: the float noise of the same read where nothing changed, trained parents'' q across
       the two dates <= 1.2e-5 max and atmap reads 6e-6 (legs_reads.npz HEAD vs legs_1202, hand-off finding 2026-12-02 01:26)'
+    passed_at: '2026-12-02T01:47:36+00:00'
+    reviewer: 'Re-check after FIX. Variants once_fwd/once_rev/load_fwd/load_rev/seq/old each differ from once_fwd in one thing
+      (order, build mode, the 12-01 predecessors of v4_uc_cgghu, the code at a56ea4b7a); old runs entirely from the git archive
+      (zero_shot_parent puts its own ROOT first on sys.path); seq rebuilds the 12-01 w::6 dealing from the chunk .own lists,
+      which copy_collect has not changed since a56ea4b7a, and prints the list. Check 2: q moved by a median of 0.20 (v4_uc_cgghu)
+      between the 12-01 and 12-02 reads, against at most 1.2e-5 for trained parents, which sources the 1e-5 bar. Check 3:
+      deterministic read, no seeds. Time: FA-ccin2p3-99415f0e forward 142-186 s per 2000-event read with 6 workers; worst
+      job about 10 reads, so under 1.5 h even at that rate. Disk: /sps/lpnhe 12 GB free, outputs under 1 GB. Each variant
+      is matched to the stored 12-01 and 12-02 q[:50]. Searched: build once, --build, read order, reproducib, deterministic_frame,
+      ZS_BUILD, nondetermin, determin, zero shot in docs/results.tex, the plan and site decisions; none found on zero_shot_parent.
+      The prior now names 4b5e903d1 and 86bea687e.'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
