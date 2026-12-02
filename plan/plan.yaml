@@ -68664,9 +68664,6 @@ entries:
   next:
     2: 'Edge repair of the 4 scratch cells whose best lr sat at the window top (ltumk_slim_scr_edge_drive, 16 trials each):
       when it ends, check the new best''s window position, then seed reruns s43/s44 and eval_delta on the 4 bests'
-    3: 'Slim fine-tune arms: 30 searches ltumk_slim_ftT/ftTL (ltumk_slim_ft_drive, 240 trials): when they end, edge check,
-      seed reruns s43/s44 of each best, ftT best HPs rerun from T seed 43 (ltu_pre_slim_T/trial_0001) at seeds 42-44 (45 runs),
-      eval_delta on the bests'
     4: 'Per-trial validation reads for Joaquin''s edge-cell call (his 2026-12-02 ask: figures in med|ln(|V_pred|/|V_true|)|,
       not the search loss): 32 CPU jobs (REREAD=FA-ccin2p3-55bcf6f0, ccin2p3 htc, 1 CPU each, 16 run dirs each, timeout 3
       h) run tools/eval_delta.py --out-dir $SCRATCH/zz_delta_trials on all 512 trial run dirs of the 60 ltumk_slim_* searches
@@ -71322,11 +71319,6 @@ entries:
       if:
       - 'new best inside the window: seed reruns and eval_delta'
       - 'new best again in the top 10%: widen once more and extend'
-    3:
-      feeds: 'arms 3 and 4: loop transfer (4 over 3) and pretraining over the V/B baseline (3, 4 over 2)'
-      if:
-      - 'all searches clean: seed reruns and T-43 control, then the read'
-      - 'a search with failed trials: triage, retry the failed trials (drive.py --retry-failed)'
     4:
       feeds: Joaquin's call on the 9 edge cells (16 trials for them, for all, or read at 8)
       if:
