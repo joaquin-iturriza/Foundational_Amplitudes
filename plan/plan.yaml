@@ -68692,8 +68692,6 @@ entries:
     5: 'Seed reruns of the 5 former-edge fine-tune cells (s43/s44, tree-only T43 control s42-44 at ftT g g -> t t~ d5 and
       ftT Z Z d6) and of the first-8 best of scratch u u~ -> d d~ d6 (trial_0101, s43/s44, + its seed-42 test eval), so every
       cell has 3 seeds read at its first 8 trials (Joaquin 2026-12-02): 18 GPU reruns + 1 CPU eval; then transfer_read collect/read/summarize/plot'
-    6: Redraw the training-curve captions defining the legend's 'no X' (the target's own one loop held out) and D_train (training
-      events of the target), then hand back for sending to Joaquin
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -71394,11 +71392,6 @@ entries:
       if:
       - 'all end clean: collect, redraw, hand back'
       - 'a failure: read its log, fix, rerun that one'
-    6:
-      feeds: whether the loop runs trained properly
-      if:
-      - 'drawn: send to Joaquin'
-      - 'unreadable: redraw'
   ask: 'GPU budget: ~179 GPU-h above 30 with no decision covering it. Joaquin, the one-loop transfer study (u u~ -> d d~,
     u u~ -> Z Z, g g -> t t~) ran with per-process standardization, which you forbade (D737). Redoing it with the shared default
     (82fefbc6f) and your fixed muon weight decay and final lr (D738), otherwise as approved (D702, D703, D706, D633, D736):
