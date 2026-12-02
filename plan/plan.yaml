@@ -75238,11 +75238,6 @@ entries:
     5: 'Step 5 re-read consistency (finding 2026-12-02): read the determinism check FA-ccin2p3-99415f0e/9793a6cd (v4_trial1262
       own chunk 2 vs the 12-01 read in git HEAD''s analysis/extrap_explain/data/legs_reads.npz; scratch copy legs_reads_old.npz);
       then redraw legs_v4_shape_errors with all probes read at one commit, cold-read, hand back.'
-    8: 'Step 8 close-out (relabel done on CC, finding 2026-12-02): read the CC -> lxplus copy of the 610 relabelled val/test
-      pools (detached relabel_copy_lxplus) and check 3 pools'' sha against CC; read lxplus train _smix sidecar sizes (detached
-      lxplus_train_sidecars2, scratchpad lx_train_sizes.txt: a .alphas.npy of 80 kB beside a 100000-row pool is stale; copy
-      CC''s rewritten one); re-call site run --job --item extrap_explain ccin2p3|jeanzay FA -- python tools/stale_alphas_runs.py
-      (@a6b4d5ee2, scans runs/ and .hydra) and pass any listed run to the main session.'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -75328,11 +75323,6 @@ entries:
       - 'chunk-2 re-read differs: the zero-shot read is not reproducible: find the cause in tools/zero_shot_parent.py (diff
         a56ea4b7a..92fa4fbb8 of the read path, seeds), fix, re-read all 6 chunks x 3 networks at one commit (and check the
         copy test''s own reads), redraw'
-    8:
-      feeds: the catalog_v4 data every open entry trains and reads (D145 WT 1.4915)
-      if:
-      - 'lxplus copy clean, no stale sidecar, no affected run: step 8 dropped as done'
-      - 'a run listed by stale_alphas_runs: to the main session for Joaquin with the list'
   owner:
     agent: a00798da701491c66
     state: working
@@ -76254,7 +76244,6 @@ entries:
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
     '5': FA-ccin2p3-9793a6cd
-    '8': FA-ccin2p3-9793a6cd (and the detached relabel_copy_lxplus, jz_stale_scan2 events)
   targets:
   - batch: smoke
     wall_h: 1.0
