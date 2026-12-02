@@ -1411,6 +1411,7 @@ class _AmplitudeGATrMuPBase(nn.Module):
     _apply_mass_from_momenta = AmplitudeLLoCaWrapper._apply_mass_from_momenta
     setup_dimless_mass = AmplitudeLLoCaWrapper.setup_dimless_mass
     _apply_dimless_mass = AmplitudeLLoCaWrapper._apply_dimless_mass
+    setup_dimless_pids = AmplitudeLLoCaWrapper.setup_dimless_pids
 
     # identical to AmplitudeLLoCaWrapper.setup_particle_features
     def setup_particle_features(self, use_pids: bool, property_matrix=None,
@@ -1431,6 +1432,8 @@ class _AmplitudeGATrMuPBase(nn.Module):
             scalars = torch.nn.functional.one_hot(
                 particle_type_indices, num_classes=self.token_size
             ).to(dtype=self.network_dtype, device=fourmomenta.device)
+            if getattr(self, "dimless_pids", False):   # as AmplitudeLLoCaWrapper: log10 sqrt(s_hat) never reaches the net
+                order_labels = order_labels[:, :-1]
         else:
             raw_props = self.property_matrix[particle_type_indices]
             if self.mass_from_momenta:

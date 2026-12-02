@@ -1489,7 +1489,6 @@ class AmplitudeExperiment(BaseExperiment):
             if self.cfg.data.get("dimensionless_inputs", False) and use_pids:
                 # one-hot PIDs carry no mass column: the momenta and off-shellness are per sqrt(s_hat) as with the
                 # property encoding, and the wrapper only takes the log10 sqrt(s_hat) column off the order features
-                assert self.modelname == "LLOCAMuPTransformer", "use_PIDs with dimensionless_inputs: LLoCa only"
                 model.setup_dimless_pids()
                 LOGGER.info("dimensionless_inputs under use_PIDs: no mass column; log10 sqrt(s_hat) column dropped")
             elif self.cfg.data.get("dimensionless_inputs", False):

@@ -61,7 +61,24 @@ def test_order_columns_kept():
     print("order columns kept: ok")
 
 
+def test_gatr_scalars_drop_lrs():
+    """the L-GATr wrappers (_AmplitudeGATrMuPBase._scalars, slim included) take the same column off"""
+    from wrappers import _AmplitudeGATrMuPBase
+    w = _AmplitudeGATrMuPBase(nn.Identity(), token_size=TOK)
+    w.setup_particle_features(use_pids=True)
+    w.setup_dimless_pids()
+    ptr = torch.tensor([0, 3, 7, 10])
+    mom, tok = torch.randn(10, 4), torch.randint(1, TOK, (10,))
+    o = torch.randn(3, NORD + 1)
+    sc = w._scalars(tok, mom, ptr, o)
+    assert sc.shape == (10, TOK + NORD), sc.shape
+    o2 = o.clone(); o2[:, -1] += 3.0
+    assert torch.equal(sc, w._scalars(tok, mom, ptr, o2))
+    print("L-GATr: log10 sqrt(s_hat) column dropped: ok")
+
+
 if __name__ == "__main__":
+    test_gatr_scalars_drop_lrs()
     test_lrs_column_dropped()
     test_order_columns_kept()
     print("all passed")
