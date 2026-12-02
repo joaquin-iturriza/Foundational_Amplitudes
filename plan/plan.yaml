@@ -76840,7 +76840,6 @@ entries:
     '4': 'D623: critical_batch''s finalized protocol before any GPU job'
     '1': FA-ccin2p3-26f0525e
     '7': FA-ccin2p3-e20f51b6
-    '8': FA-ccin2p3-26f0525e
   targets:
   - batch: smoke
     wall_h: 1.0
