@@ -71176,8 +71176,15 @@ entries:
     decision: D629
     covers:
     - catalog_case (our catalog against Daniel's on foundation-model extrapolations)
+  - said_at: '2026-12-02T01:38:54.023000+00:00'
+    text: 1. Why are you asking, you already said it was below what I approved
+    decision: D729
+    answers_after: '2026-12-02T01:15:22+00:00'
+    covers:
+    - catalog_case
   decisions:
   - D629
+  - D729
   next:
     6: 'Step 6, the comparison, on L-GATr slim (D721), encoder off (D709), batch 8192, equal steps T = 134156 (D710; 10 epochs
       of catalog_v4''s 109.9M, 11.1 of Daniel''s b-free 99.0M, D694), Daniel''s catalogue without its b processes (D646: recipes/catalog_daniel_train_nob.yaml,
@@ -71450,8 +71457,10 @@ entries:
       skill), 2026-11-10T02:08 (draft upload), 2026-11-28T19:09 (meeting notes story line: extrapolation topics, no GPU-h
       figure): none a budget answer'
     blocks: step 6 submission
-    blocks_steps: &id005
+    blocks_steps:
     - 6
+    answered_at: '2026-12-02T01:38:54.023000+00:00'
+    decision: D729
   owner:
     agent: a318375d6804b0bc7
     state: stopped
@@ -73345,14 +73354,6 @@ entries:
     units: null
     start: '2026-12-02T02:19:42+00:00'
     at: '2026-12-02T02:19:42+00:00'
-  ask: 'GPU budget: about 135 GPU-h above 30 with no decision covering it: the b-free catalogue comparison on L-GATr slim
-    (batch 8192, 134156 steps; lr search 20.5, production 61.5, reads 14, smoke 1, fine-tunes 38 GPU-h)'
-  waiting_since: '2026-12-02T01:15:22+00:00'
-  searched: 'site decisions D692-D710 set the design with no cost; D702 is the loop study; the 326 GPU-h ask priced the 8-trial-HPO
-    design dropped by D692. Messages 2026-11-14T04:31 (pasted SciPost template), 2026-11-16T20:00 (writing-style skill), 2026-11-10T02:08
-    (draft upload), 2026-11-28T19:09 (meeting notes story line: extrapolation topics, no GPU-h figure): none a budget answer'
-  blocks: step 6 submission
-  blocks_steps: *id005
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
