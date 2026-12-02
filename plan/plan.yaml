@@ -73689,7 +73689,10 @@ entries:
       - 'restamp passes (0 not identical): submit both memmap prebuilds on lxplus, then rerun site pick FA verify'
       - 'restamp reports pools not identical: list them, copy those again from CC (site copy) and restamp again'
   step_waits:
-    '6': FA-jeanzay-d182547c FA-jeanzay-ca46a321
+    '6': the lr search sweeps catcase_v4_qn catcase_v4_pid catcase_dan_qn catcase_dan_pid (sweep/drive.py, detach catcase_lr_drive3),
+      start-up trials FA-jeanzay-92419b41 FA-jeanzay-dd43ed32 FA-jeanzay-87461cfa FA-jeanzay-5b1dfc7f FA-jeanzay-b706b5c9
+      FA-jeanzay-80b18dfa FA-jeanzay-5290657b FA-jeanzay-eff5f34f FA-jeanzay-3eaa9c72 FA-jeanzay-500c3584 FA-jeanzay-d324e6ed
+      FA-jeanzay-0c637c0b; memory profiles FA-jeanzay-d182547c FA-jeanzay-ca46a321 check 32G
     '7': FA-lxplus-e958e09a
   handoff:
     state: '2026-12-02 ~18:45 (owner a70850ca6ce92c466). Step 6 lr search not yet out. JZ: restamp FA-jeanzay-1738bd48 OK
