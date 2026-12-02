@@ -71806,6 +71806,16 @@ entries:
       old files to datasets/quarantine). The 3 one-loop catalog_v4 classes: standalones built and certified, their 9 pools
       audited, 0 failed (ccj_3f226d079f97). HD5 re-audit + gate over every step-6 recipe: CPU job ccj_d4775050025a, running.
       D395 smoke FA-ccin2p3-df295710 submitted (its own init_data gate refuses any training pool without a passing audit).'
+  - at: '2026-12-02T05:00:20+00:00'
+    text: '2026-12-02 ~06:00: gate over every step-6 recipe (ccj_d4775050025a, after re-auditing the 16 HD5 probes): every
+      pool passes except the 2 HD5 test pools being regenerated (hd_udx_ccxwp_nlo, hd_uux_wpwm_nlo), absent since the rebuild
+      FA-ccin2p3-27d38676 quarantined them and stopped at DISK_LOW (CC 11.9 GB free, MadEvent floor 16.5 GB; E12455 acked).
+      Our debris classes deleted by FA-ccin2p3-8986a080 (manifest SCRATCH/zz_cc_disk/deleted_catcase_20261202.tsv), rebuild
+      FA-ccin2p3-ae4db5da chained after it. D395 smoke FA-ccin2p3-df295710 failed both runs at init_physics: the catcase configs
+      passed data.internal_mass_pdgs as a shell-quoted list, which reaches Hydra through run_fixed_hp''s argv as the string
+      ''[23,6,25,24]''. Fixed @529fa7518 (gen_catalog_case.py writes it bare, 4 configs regenerated, resolved locally with
+      run.py --cfg job: [23, 6, 25, 24] for v4_qn and dan_pid); run_trial.build_command now refuses a quoted list in fixed_params.
+      Smoke resubmitted FA-ccin2p3-ba8cccee (--allow-unfit: no CC GPU fits 128G now, it queues).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
