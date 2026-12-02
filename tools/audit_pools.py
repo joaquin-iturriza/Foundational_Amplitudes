@@ -20,7 +20,9 @@ the default source's stored pools (mg.default_share_pools), as tools/check_site_
               difference <= 1e-6 (relabel_pools.TOL)
 A pool that passes every check gets <pool>.audit.json {identity, mtime, alphas sha256, checks, commit, time}; the gate
 (gate(), experiment.init_data under data.require_audit) refuses any pool whose stamp is absent, failed, or written
-for other bytes (keyed_aug.pool_identity and mtime, the alpha_s sidecar's sha256). No pool is ever changed here.
+for other bytes (keyed_aug.pool_identity and mtime, the alpha_s sidecar's sha256). No pool is ever changed here; with
+--repair-sidecars a sidecar whose physics block lacks card fields gets them from the backend whose card reproduces the
+pool's labels (the pool's bytes untouched).
     python tools/audit_pools.py recipes/A.yaml ... [--head 100] [--virt-head 10] [--shard K/N] [--log F]   (CPU job)
     python tools/audit_pools.py --gate recipes/A.yaml ...                                          (seconds)
 One AUDIT {json} line per pool; AUDIT_SUMMARY {json} at the end; exit 1 when any pool fails.
@@ -34,6 +36,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 SEED = 42
 TOL = 1e-6
+REPAIR = False   # --repair-sidecars: fill a sidecar's absent card fields from the backend whose card reproduces the labels
 ROLES = {"train": "n_train", "val": "n_val", "test": "n_test"}
 
 
@@ -56,8 +59,11 @@ def needs_alphas(name, rec):
 
 def recipe_pools(spec, fn=None):
     """[(process, role, path, recipe, expected rows or None)] of the stored pools a run on `spec` reads; fn(t), when
-    given, is called on each while the recipe's entries are registered (its sampling is part of the pools' identity)"""
+    given, is called on each while the recipe's entries are registered (its sampling is part of the pools' identity).
+    `spec` may end in :<role>,<role> to keep only the roles its use reads (a held-out recipe read zero shot: val,test)"""
     import datagen
+    spec, _, only = spec.partition(":")
+    roles = {k: v for k, v in ROLES.items() if not only or k in only.split(",")}
     import mg5_pipeline_final as mg
     reg = copy.deepcopy(mg.PROCESSES)
     doc = yaml.safe_load(open(_path(spec)))
@@ -66,7 +72,7 @@ def recipe_pools(spec, fn=None):
     out = []
     try:
         for p in procs:
-            for role, key in ROLES.items():
+            for role, key in roles.items():
                 n = int(p[key])
                 if n == 0:
                     continue
@@ -198,6 +204,7 @@ def audit(process, role, path, rec, n_expected, head, virt_head):
 
 
 def _audit(process, role, path, rec, n_expected, head, virt_head):
+    fill = None
     import datagen
     import mg5_pipeline_final as mg
     from pool_physics import safe_block, CARD_FIELDS
@@ -239,16 +246,20 @@ def _audit(process, role, path, rec, n_expected, head, virt_head):
         if len(al) != N:
             F.append(f"alphas rows {len(al)} != pool {N}")
         elif lhe:
+            # the lhe label rule's alpha_s (mg5_pipeline_final lhe.label_alphas): running alpha_s(sqrt(s_hat);
+            # label_alphas_mz), MadLoop's (checked against lhe_label_virt's at the relabel below), else MadEvent's AQCDUP
             aq = _stem(path) + ".aqcdup.npy"
-            rule = ((side.get("physics") or {}).get("alpha_s") or {}).get("rule")
-            if rule == "1loop_nf5_mu_sqrt_shat":
-                ref = mg.compute_alphas(sq, alphas_mz=float(side["physics"]["alpha_s"]["alphas_mz"]))
+            la = (cfg.get("lhe") or {}).get("label_alphas")
+            if la == "running_sqrt_shat":
+                ref = mg.compute_alphas(sq, alphas_mz=float(cfg["lhe"].get("label_alphas_mz", 0.118)))
+            elif lhe_virt:
+                ref = False
             elif os.path.exists(aq):
                 ref = np.load(aq)
             else:
                 ref = None
-            if ref is not None and (len(ref) != N or not np.allclose(al, ref, rtol=1e-10, atol=0)):
-                F.append("alphas differ from the pool's rule")
+            if ref is not None and ref is not False and (len(ref) != N or not np.allclose(al, ref, rtol=1e-10, atol=0)):
+                F.append(f"alphas differ from the pool's rule ({la or 'madevent'})")
             if ref is None and not np.all((al > 0.05) & (al < 0.4)):
                 F.append("alphas outside (0.05, 0.4)")
         else:
@@ -265,6 +276,11 @@ def _audit(process, role, path, rec, n_expected, head, virt_head):
     try:
         blk = safe_block(process, recipe=side)
         have = side.get("physics") or {}
+        if lhe_virt and have and not have.get("labels_from"):
+            # a sidecar written before 2026-10-31 as the Born tree's block (pool_physics.labelled_block): read as the
+            # labeller's, its card values kept
+            from pool_physics import labelled_block
+            have = labelled_block(have, cfg, backend=False)
         diff = {k: (have.get(k), blk.get(k)) for k in CARD_FIELDS + ("model",) if k in blk and have.get(k) != blk.get(k)}
         sa, sb = (have.get("alpha_s") or {}), (blk.get("alpha_s") or {})
         if sa.get("alphas_mz") != sb.get("alphas_mz") or sa.get("rule") != sb.get("rule"):
@@ -273,6 +289,9 @@ def _audit(process, role, path, rec, n_expected, head, virt_head):
             F.append("no physics block in the sidecar")
         elif blk.get("card", True) is None:
             F.append(f"card absent: {blk.get('backend')} has no param card to check the sidecar against")
+        elif diff and all(h is None for k, (h, _) in diff.items() if k != "alpha_s") and "alpha_s" not in diff:
+            F.append(f"card fields absent in the sidecar: {sorted(diff)}")
+            fill = blk
         elif diff:
             F.append(f"card differs: {json.dumps(diff, default=str):.300}")
     except Exception as e:   # noqa: BLE001 - an unreadable card is a failure, never a pass
@@ -288,7 +307,8 @@ def _audit(process, role, path, rec, n_expected, head, virt_head):
     bp = _stem(path) + ".born.npy"
     if os.path.exists(bp):
         if not os.path.exists(bp + ".json"):
-            F.append("Born sidecar without its record")
+            # read only under data.target_over_born, which asserts the record itself (experiment.py): noted, not failed
+            r["note"] = "Born sidecar without its record"
         else:
             br = json.load(open(bp + ".json"))
             if list(br.get("pool_identity") or []) != list(pool_identity(path)):
@@ -302,7 +322,9 @@ def _audit(process, role, path, rec, n_expected, head, virt_head):
             _built_virt(nlo)
             idx = _spread(N, virt_head); k = len(idx)
             amz = float((cfg.get("lhe") or {}).get("label_alphas_mz", 0.118)) if not virt else 0.118
-            new, ok, _, _ = mg.lhe_label_virt(nlo, mom[idx], amz)
+            new, ok, _, anew = mg.lhe_label_virt(nlo, mom[idx], amz)
+            if al is not None and len(al) == N and not np.allclose(al[idx][ok], anew[ok], rtol=1e-10, atol=0):
+                F.append("alphas differ from MadLoop's at the relabelled rows")
             old = lab[idx]
             d = np.abs(new[ok] / old[ok] - 1) if ok.any() else np.array([np.inf])
             r["unusable"] = int((~ok).sum())
@@ -326,6 +348,17 @@ def _audit(process, role, path, rec, n_expected, head, virt_head):
         F.append(f"relabel failed: {e!r:.200}")
     if r["negative"] and not (virt or lhe_virt) and any(f.startswith(("labels", "relabel")) for f in F):
         F.append(f"{r['negative']} negative labels not reproduced")
+    if fill is not None and REPAIR and len(F) == 1 and F[0].startswith("card fields absent") and r.get("relabel_max", 1) <= TOL:
+        # the labels reproduce at the backend's card: its values are the pool's; the sidecar's block is filled with them
+        # (bytes of the pool untouched), as tools/backfill_pool_physics.py writes a block: a temporary file, then rename
+        full = json.load(open(path + ".recipe.json"))
+        rid = full.get("recipe_id")
+        full["physics"] = dict(fill, filled_by="audit_pools", filled_from=fill.get("backend"))
+        tmp = path + ".recipe.json.tmp"
+        json.dump(full, open(tmp, "w"), indent=2, default=str)
+        assert json.load(open(tmp)).get("recipe_id") == rid
+        os.replace(tmp, path + ".recipe.json")
+        r["repaired"] = F.pop()
     if not F:
         with open(path + ".audit.json", "w") as f:
             json.dump({"ok": True, "key": stamp_key(path), "checks": r, "time": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
@@ -354,6 +387,7 @@ def main():
     ap.add_argument("--collect", nargs="+", default=None, help="shard log files or globs: counts of pools and failures by check and by "
                     "process family (the name's prefix to its first '_'), and the failed pools to --out")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--repair-sidecars", action="store_true")
     ap.add_argument("--head", type=int, default=100)
     ap.add_argument("--virt-head", type=int, default=10)
     ap.add_argument("--shard", default="0/1")
@@ -384,6 +418,8 @@ def main():
             print(f"AUDIT_GATE {why}: {p}")
         print(f"AUDIT_GATE {'refused' if bad else 'ok'}: {len(bad)} pools without a passing audit")
         sys.exit(1 if bad else 0)
+    global REPAIR
+    REPAIR = a.repair_sidecars
     k, n = map(int, a.shard.split("/"))
     nfail, total, counts, done = 0, 0, {}, set()
     # a site run --job prints its output once: the lines are kept on the site for a second read
