@@ -60023,9 +60023,9 @@ entries:
       - 'Joaquin no: R alone stays the one-loop target; R K recorded as tried with these numbers'
   owner:
     agent: abede3a1b06a2fa98
-    state: stopped
+    state: working
     since: '2026-12-02T00:21:21+00:00'
-    state_at: '2026-12-02T01:04:02.577000+00:00'
+    state_at: '2026-12-02T01:39:58.560000+00:00'
     context: 261356
     context_at: '2026-12-02T01:10:51+00:00'
   designs:
@@ -71304,9 +71304,9 @@ entries:
     - 6
   owner:
     agent: ae122d5b7d085b262
-    state: stopped
+    state: working
     since: '2026-12-02T00:36:15+00:00'
-    state_at: '2026-12-02T01:16:26.737000+00:00'
+    state_at: '2026-12-02T01:39:55.051000+00:00'
     context: 248125
     context_at: '2026-12-02T01:40:46+00:00'
   findings:
@@ -75333,7 +75333,7 @@ entries:
     agent: a00798da701491c66
     state: working
     since: '2026-12-02T01:30:23+00:00'
-    state_at: '2026-12-02T01:30:23+00:00'
+    state_at: '2026-12-02T01:39:56.960000+00:00'
     context: 174176
     context_at: '2026-12-02T01:40:20+00:00'
   designs:
