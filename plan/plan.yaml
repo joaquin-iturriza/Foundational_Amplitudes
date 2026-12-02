@@ -68044,6 +68044,27 @@ entries:
       was the main session''s 17:54 UTC message (''applied ... on top of the V/B targets, so a V/B run would get R as well''),
       code 4b5e903d1 resolve_target_keys. Figures figs/loop_k, figs/loop_stack (loop_k_fig.py), captions scratchpad cap_loop_k.txt,
       cap_loop_stack.txt, check_caption OK.'
+  - at: '2026-12-02T00:34:43+00:00'
+    text: '2026-12-02 ~01:40 UTC. Step 20 (R for one loop, Joaquin 2026-12-01 ''maitre was actually doing something for the
+      loop divergences while R doesn''t''), read from existing runs, no fit: K = Maitre''s one-loop terms with network-learned
+      coefficients (Coulomb exp(c)/beta per heavy coloured pair, Sudakov exp(c) ln^2(s/m^2) per heavy coloured leg; wrappers._asym_terms).
+      (1) Where K exists: only on one-loop processes with a heavy coloured leg. None of the 28 catalogue H5 loop classes has
+      one (v4 b is the massless species 5000000, particle_ids.b_mass_of_process), so on the catalogue R K = R by construction.
+      On e+e- -> t tbar R as in eq. 3 is a constant (2->2, no gluon), so R K there is the ''Maitre'' arm A3 and its runs (FA-ccin2p3-6bf927ab,
+      -78d62f88 ft; -7c462627, -80afa67b scratch) are the R K runs; R''s are FA-ccin2p3-436130a6, -e74b6199 (ft), -d1773419,
+      -bb10d353 (scratch). Caveat: A3''s fine-tunes start from the A3 tree parent (plain target + asym head, no term on at
+      tree level), not the R parent: same function up to the tanh-bounded readout and parent seed noise. (2) Corrected curve
+      test (kit_curves rawread, approved 2026-12-01) applied to the 38 t tbar loop runs for the first time (data/kit_curves_raw_ttloop_read.json
+      @32f6b64ed): 30 of 38 good; all ft D1e4 good (was only A3/A7), ft D1e3 all bad but L1/L3, scratch D1e3 all good but
+      A3. read.json re-read: A2''s loop verdicts unchanged (WON vs A0 and A1, fine-tuned and scratch), other arms'' loop axes
+      move (A1 and L3 now WON fine-tuned loops vs A0; A4 now WON scratch loops vs A1). (3) R K against R (median |ln ratio|;
+      bars KIT_CORE 1.23, KIT_DEEP 3.35): bulk core ft D1e4 3.59e-5 vs 7.90e-5 (2.20x, R K better), scratch D1e4 1.70e-4 vs
+      1.44e-4 (level), ft D1e3 4.56e-5 vs 1.06e-4 (both fail curve test), scratch D1e3 1.97e-4 vs 2.43e-4 (R K fails). Threshold
+      stratum deepest bin beta~1.3e-4: ft D1e4 1.65 vs 7.28 (4.4x, better), scratch D1e4 5.84 vs 7.35 (level); R''s error
+      grows linearly in ln(1/beta), R K''s is flat at ~1.65 below beta 1e-2. Sudakov stratum sqrt(s) 2.1..45 TeV: ft D1e4
+      0.0021..0.98 vs 0.082..2.63 (top bin 2.7x, level under 3.35; 38x at 2.1 TeV), scratch D1e4 0.022..1.12 vs 0.054..1.87
+      (level). No counted loss. Figures figs/loop_rk_d10000, loop_rk_d1000 (loop_rk_fig.py @7c06c4e7e), verdict_loops_tt redrawn;
+      captions scratchpad cap_loop_rk_d*.txt, cap_verdict_loops_tt.txt, check_caption OK.'
   step_waits:
     '5': 2026-12-03 (merge only after step 18's last runs, ~2026-12-03 07:00)
     '18': FA-ccin2p3-dee441ea FA-ccin2p3-721c4e25 FA-ccin2p3-3964ff16 FA-ccin2p3-63ca120d FA-ccin2p3-0465f474, then each model's
