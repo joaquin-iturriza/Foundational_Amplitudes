@@ -14079,6 +14079,30 @@ rate, at $0.1$ and $0.5$ of it, and at the best of a 16-trial search (searched).
 \label{fig:kit-heldout}
 \end{figure}
 
+\paragraph{Tried and not adopted: $R$ times the learned one-loop terms on $e^+e^-\to t\bar t$ (2026-12-02).} Does the
+one-loop target gain from Maitre's one-loop terms on top of $R$ of eq.~3 (Joaquin, 2026-12-01: ``maitre was actually
+doing something for the loop divergences while R doesn't'')? $K$ is the Coulomb term $e^{c}/\beta$ of a heavy coloured
+pair and the Sudakov term $e^{c}\ln^2(s/m^2)$ of each heavy coloured leg, $c$ read out by the network (no fitted
+coefficients). It exists only with a heavy coloured leg: none of the catalogue's one-loop classes has one (the
+catalog\_v4 $b$ is massless), so there $RK=R$. On $e^+e^-\to t\bar t$ $R$ is a constant, so $RK$ is the target of the
+asymptotic-factor arm and its runs are the $RK$ runs (fine-tuned from that arm's tree parent, not from $R$'s; one seed,
+$8500$ steps, read with the like-for-like curve test). Fine-tuned on $10^4$ one-loop events, the bulk core's median
+$|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ is $3.59\times10^{-5}$ against $R$'s $7.9\times10^{-5}$,
+the deepest threshold bin (smallest $\beta$) $1.654$ against $7.284$ (R's error grows as $\ln(1/\beta)$, $RK$'s is
+flat), the highest-energy bin $0.979$ against $2.63$; from scratch the bulk is level ($1.7\times10^{-4}$ against
+$1.44\times10^{-4}$); at $10^3$ events the cells fail the curve test. Joaquin kept $R$ alone (2026-12-02: ``r alone for
+now''); figures \code{analysis/preproc\_settle/figs/loop\_rk\_d10000}, \code{loop\_rk\_d1000}.
+% src: python3 analysis/preproc_settle/loop_rk_fig.py read @404f120e5
+% claim: ft10000.RK=3.59e-05
+% claim: ft10000.R=7.9e-05
+% claim: ft10000.thr_RK=1.654
+% claim: ft10000.thr_R=7.284
+% claim: ft10000.sudtop_RK=0.979
+% claim: ft10000.sudtop_R=2.63
+% claim: scr10000.RK=1.7e-4
+% claim: scr10000.R=1.44e-4
+% allow: 3 10^4 10^3 8500 2 1 because they are the equation number, the training sizes, the step count, the square of |M| and the 1 of ln(1/beta)
+
 \subsection{The singular-limit benchmark: MadEvent on the surrogate (2026-11-27)}\label{sec:kit-mc-madevent}
 The question (D571, the benchmark's slide 11 done exactly): with the asymptotic-factor surrogate as MadEvent's
 integrand, is the cross section the exact one, and how efficient is the second unweighting stage that makes the sample
