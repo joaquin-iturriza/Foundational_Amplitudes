@@ -1,0 +1,4 @@
+# tools/stale_alphas_runs.py @a6b4d5ee2 on jeanzay (CPU job ccj_eb24a6c71bf0, ended 2026-12-02 02:29, 7996 run configs under artifacts/FA, runs/, sweeps/): configs reading stale 10000-row train .alphas.npy sidecars (all 278 each)
+runs/data_saving/dsave_parent_heldout_r4/config.yaml
+runs/data_saving/dsave_parent_heldout_r5/config.yaml
+runs/data_saving/dsave_parent_heldout_r5/sigma_stage/config.yaml
