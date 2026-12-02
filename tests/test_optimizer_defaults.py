@@ -1,5 +1,5 @@
 """CPU check (no torch) of the switch to Muon (the user, 2026-10-26, D155): the canonical sweep template pretrains and
-fine-tunes with MuonAdamW (lr window from sweep/lr_law.py, tests/test_lr_law.py; muon_weight_decay in [1e-3, 0.3]);
+fine-tunes with MuonAdamW (lr window from sweep/lr_law.py, tests/test_lr_law.py; muon_weight_decay 0.01 and cosanneal_eta_min 1e-8 fixed, D738);
 tools/catalog_ft.py fine-tunes with MuonAdamW unless told otherwise; config/default.yaml is MuonAdamW with layer_decay 0.9 (D685, D687), and nothing forces a fine-tune onto AdamW.
     python tests/test_optimizer_defaults.py        (or pytest tests/test_optimizer_defaults.py)
 """
@@ -18,9 +18,9 @@ def test_template_muon():
     assert t["fixed_params"]["training.optimizer"] == "MuonAdamW"
     ss = {s["name"]: s for s in t["search_space"]}
     assert "low" not in ss["training.lr"] and t["lr_law"]["d_train"] is None      # the window comes from lr_law
-    wd = ss["training.muon_weight_decay"]
-    assert (wd["type"], wd["low"], wd["high"]) == ("float_log", 1e-3, 0.3)
-    assert wd["low"] <= 0.0217 <= wd["high"]
+    assert list(ss) == ["training.lr"]                                              # D738: nothing else searched
+    fp = t["fixed_params"]
+    assert (fp["training.muon_weight_decay"], fp["training.cosanneal_eta_min"]) == (0.01, 1e-8)
 
 
 def test_catalog_ft_default_muon():
@@ -34,6 +34,7 @@ def test_catalog_ft_default_muon():
 def test_default_yaml_muon_and_no_forced_adamw():
     d = yaml.safe_load(open(os.path.join(ROOT, "config", "default.yaml")))
     assert d["training"]["optimizer"] == "MuonAdamW" and d["fine_tune"]["layer_decay"] == 0.9   # D685, D687
+    assert (d["training"]["muon_weight_decay"], d["training"]["cosanneal_eta_min"]) == (0.01, 1e-8)   # D738
     assert "optimizer" not in d["fine_tune"]               # a fine-tune takes training.optimizer (its parent's config)
 
 

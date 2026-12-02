@@ -115,3 +115,12 @@ def test_require_explicit_defaults():
     require_explicit_defaults(ft)
     require_explicit_defaults({"base_config": "/run", "fixed_params": {}})
     require_explicit_defaults(TPL)
+
+
+def test_require_audit_refuses_settled_search():
+    from sweep.lr_law import require_audit
+    require_audit(copy.deepcopy(TPL))
+    bad = copy.deepcopy(TPL)
+    bad["search_space"].append({"name": "training.cosanneal_eta_min", "type": "float_log", "low": 1e-10, "high": 1e-7})
+    with pytest.raises(SystemExit, match="D738"):
+        require_audit(bad)

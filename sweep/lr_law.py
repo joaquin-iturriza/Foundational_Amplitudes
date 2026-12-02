@@ -69,8 +69,11 @@ def require_explicit_defaults(cfg, where=""):
     return cfg
 
 
+SETTLED = {"training.muon_weight_decay", "training.cosanneal_eta_min"}   # D738: fixed for every run, never searched
+
+
 def require_audit(cfg, where=""):
-    """At submission (generate_sweep.py, drive.py; never at a trial's start, so queued trials are untouched): a
+    """At submission (also: a new sweep config may not search a SETTLED default, D738) (generate_sweep.py, drive.py; never at a trial's start, so queued trials are untouched): a
     pretraining sweep config (lr_law setting pretraining; every new sweep config carries lr_law, HPO rule 2) must set
     data.require_audit true, so its trials read only pools tools/audit_pools.py passed at their current bytes (experiment.init_data checks;
     catalog_case 2026-12-02: three data defects in a few days)."""
@@ -83,6 +86,10 @@ def require_audit(cfg, where=""):
     sweep_dir = (cfg.get("paths") or {}).get("sweep_dir") or ""
     if any(os.path.isdir(os.path.join(d, str(cfg.get("sweep_name")))) for d in (os.path.join(root, "sweeps_local"), sweep_dir) if d):
         return cfg   # a sweep started before this rule (driven, or on a site: --extend) goes on as it was
+    settled = sorted({e.get("name") for e in cfg.get("search_space") or []} & SETTLED)
+    if settled:
+        raise SystemExit("%s%s are settled defaults (D738: muon_weight_decay 0.01, cosanneal_eta_min 1e-8, "
+                         "config/default.yaml), not searched: drop them from search_space" % (where + ": " if where else "", ", ".join(settled)))
     pre = (cfg.get("lr_law") or {}).get("setting") == "pretraining"
     if pre and str(fixed.get("data.require_audit", "")).lower() != "true":
         raise SystemExit("%sa pretraining sweep config must set data.require_audit: 'true' (run tools/audit_pools.py on "

@@ -43,6 +43,9 @@ fixed_params:
   training.regularization_lambda: 1e-8
   ema: 'false'
   fine_tune.layer_decay: 0.9         # inert without fine_tune.pretrained_path
+  # D738 (2026-12-02): Muon weight decay and the cosine's final lr are settled defaults, not searched (D697's values)
+  training.muon_weight_decay: 0.01
+  training.cosanneal_eta_min: 1.0e-8
   # MuonAdamW (optim/muon.py) for pretraining and fine-tuning, the user's switch to Muon (2026-10-26, "seems obvious
   # that we should switch to muon", D155; docs/results.tex par:v3_muon). Muon is the default since D685
   # (2026-12-01), carried here.
@@ -60,11 +63,3 @@ lr_law:
 search_space:
 - name: training.lr
   type: float_log       # low/high from lr_law
-- name: training.muon_weight_decay
-  type: float_log
-  low: 1.0e-03      # the Muon search's window (best 0.0217); decoupled, Muon's matrices only; still searched
-  high: 0.3
-- name: training.cosanneal_eta_min
-  type: float_log
-  low: 1.0e-10      # weakest knob, spans full range
-  high: 1.0e-07

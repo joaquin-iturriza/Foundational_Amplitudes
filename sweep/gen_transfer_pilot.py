@@ -183,16 +183,15 @@ COMMON_SPACE = [
 ]
 # --canonical (plan loop_transfer_uudd, MK's story line): the decided setup of new runs, as the sweep template carries it
 # (fa-canonical-setup): MuonAdamW, cosine, warm-up 0.10, L2 1e-8, EMA off, layer decay 0.9 (D685, D687), HETEROSC (D52,
-# D71), target R as in eq. 3 (D706); searched: lr (window from sweep/lr_law.py), muon_weight_decay, eta_min (HPO rule 3)
+# D71), target R as in eq. 3 (D706), muon_weight_decay 0.01 and eta_min 1e-8 (D738; cells generated before 2026-12-02
+# searched them); searched: lr only (window from sweep/lr_law.py)
 CANON = {"training.optimizer": "MuonAdamW", "training.loss": "HETEROSC", "training.cosanneal_warmup_frac": 0.10,
+         "training.muon_weight_decay": 0.01, "training.cosanneal_eta_min": 1e-8,
          "training.regularization_lambda": 1e-8, "ema": "false", "fine_tune.layer_decay": 0.9,
          "data.target_physics_factor": "true", "data.target_physics_orders": "true",
          "data.target_physics_antenna": "true", "data.target_physics_dim_ref": "shat",
          "data.target_physics_dim_only": "true", "data.target_physics_iden": "true"}
-CANON_SPACE = [
-    {"name": "training.muon_weight_decay", "type": "float_log", "low": 1.0e-3, "high": 0.3},
-    {"name": "training.cosanneal_eta_min", "type": "float_log", "low": 1.0e-10, "high": 1.0e-7},
-]
+CANON_SPACE = []   # D738
 # the V/B x exact Born arm is the one run without R: MK's network 2 is 'from scratch on V/B, multiplied by the exact
 # Born afterwards' (backups/mk_loop_targets/mk_storyline_2026-12-01.txt; D702, D703), so its target is V/B itself
 R_OFF = ["data.target_physics_factor=false", "data.target_physics_orders=false", "data.target_physics_antenna=false",
