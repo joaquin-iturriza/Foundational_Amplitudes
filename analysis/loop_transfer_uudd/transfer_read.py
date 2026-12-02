@@ -163,8 +163,16 @@ def seed_stats(vals):
     return {"median": float(np.median(v)), "min": float(v.min()), "max": float(v.max()), "n": int(v.size)}
 
 
+def edge_cells():
+    """{(probe, arm, k)} of the cells whose first-8 best lr sits in its window's outer 10% (edge_trials.cells()): held
+    out of the verdicts while Joaquin's call on them (16 trials or read at 8) is open."""
+    from edge_trials import cells
+    return {c for c, v in cells().items() if v["edge"]}
+
+
 def read():
     z = np.load(NPZ)
+    edge = edge_cells()
     spread = json.load(open(os.path.join(ROOT, "analysis", "transfer", "relmeasure_cells.json")))["search_spread"]
     res = {"cells": {}, "comparisons": {}, "src": "analysis/loop_transfer_uudd/transfer_read.py read"}
     for p in PROBES:
@@ -177,6 +185,7 @@ def read():
                     m = {sd: measures(z[f"{t}/vt"], z[f"{t}/vp"], z[f"{t}/born"]) for sd, t in rr.items()}
                     q = {key: seed_stats([m[s][key] for s in m]) for key in m[next(iter(m))]}
                     q["runs"] = rr; q["raw"] = {sd: str(z[f"{t}/raw"]) for sd, t in rr.items()}
+                    q["edge"] = (p, a, k) in edge
                     res["cells"][f"{p}/{a}{ctl}/d{k}"] = q
     C = res["cells"]
     for p in PROBES:
@@ -190,7 +199,7 @@ def read():
             per = {}
             for k in KS:
                 w, l = C.get(f"{p}/{win}/d{k}"), C.get(f"{p}/{lose}/d{k}")
-                if not (w and l):
+                if not (w and l) or (p, win, k) in edge or (p, lose, k) in edge:
                     continue
                 r = l["med_abs_ln"]["median"] / w["med_abs_ln"]["median"]    # > 1: `win` is better
                 own = max(c["med_abs_ln"]["max"] / c["med_abs_ln"]["min"] for c in (w, l))
@@ -222,6 +231,31 @@ def read():
         print(f"{key}: {v['answer']} ({v['D_for']} of {len(v['per_D'])} D beyond the band in its favour)")
 
 
+def answer(R, STY):
+    """The study's answer: median |ln| on the test events against D_train, the four networks, one panel per target;
+    the 3-seed median with bars from the smallest to the largest seed; edge cells hollow (outside the verdicts)."""
+    import matplotlib.pyplot as plt
+    import plot_style as ps
+    fig, axs = ps.figure(3, 1)
+    for ax, p in zip(np.ravel(axs), PROBES):
+        for a in ARMS:
+            ks = [k for k in KS if f"{p}/{a}/d{k}" in R]
+            c = [R[f"{p}/{a}/d{k}"]["med_abs_ln"] for k in ks]
+            d, m = np.array([10 ** (k / 2) for k in ks]), np.array([x["median"] for x in c])
+            lo, hi = m - [x["min"] for x in c], [x["max"] for x in c] - m
+            e = np.array([R[f"{p}/{a}/d{k}"].get("edge", False) for k in ks], bool)
+            ax.plot(d, m, color=STY[a]["color"], label=NAME[a].replace("\n", " "))
+            for sel, face in ((~e, None), (e, "none")):
+                ax.errorbar(d[sel], m[sel], yerr=[lo[sel], hi[sel]], ls="none", capsize=2, mfc=face, **STY[a])
+        ax.set_xscale("log"); ax.set_yscale("log")
+        ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(YLAB)
+        ps.process_label(ax, LAB[p])
+    np.ravel(axs)[0].plot([], [], ls="none", marker="o", mfc="none", color="k", label=r"best $\eta$ at window edge")
+    ps.layout(fig); ps.apply_headroom(fig)
+    ps.legend_free(np.ravel(axs)[0])
+    ps.save(fig, os.path.join(FIG, "ltr_answer")); plt.close(fig)
+
+
 def plot():
     import matplotlib.pyplot as plt
     import plot_style as ps
@@ -230,6 +264,7 @@ def plot():
     STY = {"scr": dict(color=ps.C.blue, marker="o"), "scrvb": dict(color=ps.C.orange, marker="s"),
            "ftT": dict(color=ps.C.green, marker="^"), "ftTL": dict(color=ps.C.vermillion, marker="D")}
     os.makedirs(FIG, exist_ok=True)
+    answer(R, STY)
     for p in PROBES:
         # L(D): the 3-seed median, bars from the smallest to the largest seed
         fig, axs = ps.figure(2)
