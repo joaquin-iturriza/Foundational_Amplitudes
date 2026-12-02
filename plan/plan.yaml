@@ -71209,6 +71209,13 @@ entries:
       so no number changes. Check fixed in transfer_read.py (same(): rtol 1e-5 off the floor, floored rows |truth| > |V| same
       sign, >95% exact; repo-reviewer passed it) - uncommitted: the commit hook refuses while the repo-reviewer backlog is
       blocked on another entry''s unshift_pools finding; re-collect running as CPU job ccj_2adad7906b2e.'
+  - at: '2026-12-02T08:10:58+00:00'
+    text: '2026-12-02 ~09:15 UTC: scratch arms read for the 26 settled cells x 3 seeds (78 runs): raw-truth check with the
+      fixed reader (228080f20) passes on all 78, V on the 39 R runs and V/B on the 39 V/B runs; per-event test reads committed
+      (e447476d4). Fine-tune searches (E12797): 30 x 8 trials, 0 failed; 5 bests at their lr window edge (ftTL g g -> t t~
+      d4 0.94, ftTL Z Z d4 0.97 and d5 0.00, ftT g g -> t t~ d5 0.10, ftT Z Z d6 0.06), held with the 4 scratch edge cells
+      on the open question to Joaquin (trial counts, D372); for the 25 other fine-tune cells: seed reruns s43/s44 (50) and
+      the tree-only parent-seed control from T seed 43 at seeds 42-44 (13 cells x 3 = 39) submitted on CC.'
   handoff:
     state: 'Slim (D721) study running. Slim smoke done (D395): pretraining TL3 1b6c2e84, scratch R/V-B 8005866e/da442c51 +
       eval 953b15a3, fine-tune ee5be939 + eval b1e7738d all clean after four launch-path fixes (85fac281c slim sign head under
