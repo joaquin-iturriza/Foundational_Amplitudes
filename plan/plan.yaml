@@ -76856,6 +76856,12 @@ entries:
     units: null
     start: '2026-12-02T05:47:03+00:00'
     at: '2026-12-02T05:47:03+00:00'
+  - batch: thr1
+    wall_h: 0.5
+    jobs: 2
+    units: null
+    start: '2026-12-02T06:55:54+00:00'
+    at: '2026-12-02T06:55:54+00:00'
   handoff:
     state: 'Step 6 (Joaquin 2026-12-02 ''make sure the data is correct''). The step-5 drift of the zero-shot own reads is
       the CPU node, not a commit. The diagram encoder''s Laplacian PEs take the CPU''s LAPACK basis for nearly every graph.
