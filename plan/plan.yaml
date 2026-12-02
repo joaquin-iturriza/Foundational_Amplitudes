@@ -71425,8 +71425,6 @@ entries:
     7: 'Bring lxplus into step 6''s width: restamp FA-lxplus-e958e09a (CC audit stamps onto lxplus''s copies), then the two
       memmap caches there (scripts/job_mmap_prebuild.sh with gen_catalog_case --prebuild-args v4_qn and dan_pid), then check
       site pick verifies lxplus'
-    8: Also submit the start-up trials on Jean Zay V100 (itg@v100, gpu_p13) in parallel with the A100 ones, keeping whichever
-      starts first, as the main session told Joaquin
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -73750,11 +73748,6 @@ entries:
       if:
       - 'restamp passes (0 not identical): submit both memmap prebuilds on lxplus, then rerun site pick FA verify'
       - 'restamp reports pools not identical: list them, copy those again from CC (site copy) and restamp again'
-    8:
-      feeds: D629 catalogue comparison
-      if:
-      - 'V100 starts first: cancel the A100 twin'
-      - 'A100 starts first: cancel the V100 twin'
   step_waits:
     '6': FA-jeanzay-c31fcd57 FA-jeanzay-62f36a02 FA-jeanzay-34b3593b FA-jeanzay-a0809cac FA-jeanzay-4c47b676 FA-jeanzay-5b0c53d5
       FA-jeanzay-bca0a350 FA-jeanzay-2c69105b FA-jeanzay-5f2cc0eb FA-jeanzay-18aca751 FA-jeanzay-a3cfbccb FA-jeanzay-719af0df
