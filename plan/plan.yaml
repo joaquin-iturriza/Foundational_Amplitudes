@@ -73097,51 +73097,7 @@ entries:
       - 'catalog_v4 clearly better on the extrapolation axes and not worse on Daniel''s split: report the switch as worth
         it, then the fine-tunes'
       - 'level or worse on some axes: report axis by axis with the figures, then the fine-tunes'
-  step_waits:
-    '6': 'audit round 2 (256 CPU shards; then collect, HD5/H5 shift diagnostic, smoke): FA-ccin2p3-e9675e30 FA-ccin2p3-3386ea7e
-      FA-ccin2p3-5df246f7 FA-ccin2p3-737a59fb FA-ccin2p3-03a05814 FA-ccin2p3-e337aef9 FA-ccin2p3-06f1bb1b FA-ccin2p3-7c3dce5a
-      FA-ccin2p3-2fd2b940 FA-ccin2p3-88974b71 FA-ccin2p3-debdaf2b FA-ccin2p3-f9a6c9f1 FA-ccin2p3-12c29109 FA-ccin2p3-99ea90a1
-      FA-ccin2p3-fa011c53 FA-ccin2p3-4917b2a6 FA-ccin2p3-837acf2b FA-ccin2p3-76188418 FA-ccin2p3-be4480d3 FA-ccin2p3-a7cdfbb0
-      FA-ccin2p3-e16ca59f FA-ccin2p3-870b8073 FA-ccin2p3-865200b9 FA-ccin2p3-5458556a FA-ccin2p3-3f6f54d6 FA-ccin2p3-37018392
-      FA-ccin2p3-f2cf4842 FA-ccin2p3-b39e4f2c FA-ccin2p3-0dc2ed5b FA-ccin2p3-5152de8b FA-ccin2p3-c1109795 FA-ccin2p3-c27ede45
-      FA-ccin2p3-73250f3d FA-ccin2p3-2746056c FA-ccin2p3-8eb6929d FA-ccin2p3-9f7cdd18 FA-ccin2p3-681178c4 FA-ccin2p3-bd4dd4aa
-      FA-ccin2p3-68052915 FA-ccin2p3-9dcda8f2 FA-ccin2p3-1834e280 FA-ccin2p3-c992c639 FA-ccin2p3-f1a3d38e FA-ccin2p3-4de7c798
-      FA-ccin2p3-37e29d09 FA-ccin2p3-292d0520 FA-ccin2p3-22948798 FA-ccin2p3-6cf7f96b FA-ccin2p3-b35ceabd FA-ccin2p3-c2559900
-      FA-ccin2p3-dcbcbe4d FA-ccin2p3-b7865aa0 FA-ccin2p3-0d87187b FA-ccin2p3-538d18f6 FA-ccin2p3-7bf303e4 FA-ccin2p3-aeb7acb8
-      FA-ccin2p3-409b94e6 FA-ccin2p3-e8ac4e38 FA-ccin2p3-410c024f FA-ccin2p3-3f94dbe6 FA-ccin2p3-08f8d3f1 FA-ccin2p3-2322ccce
-      FA-ccin2p3-3da72423 FA-ccin2p3-d4b0c462 FA-ccin2p3-3fc0edc0 FA-ccin2p3-7158efe9 FA-ccin2p3-c789aabf FA-ccin2p3-844f5cb9
-      FA-ccin2p3-f73a2c13 FA-ccin2p3-cd158312 FA-ccin2p3-2923e418 FA-ccin2p3-bea9717a FA-ccin2p3-a07117f6 FA-ccin2p3-18490e5e
-      FA-ccin2p3-04b5e956 FA-ccin2p3-46a7cfb3 FA-ccin2p3-1b466b76 FA-ccin2p3-31636986 FA-ccin2p3-d9602948 FA-ccin2p3-81cebfbd
-      FA-ccin2p3-29ad525e FA-ccin2p3-9b66de5f FA-ccin2p3-09c6d753 FA-ccin2p3-fdf09160 FA-ccin2p3-605ced39 FA-ccin2p3-4463d90d
-      FA-ccin2p3-a2e21510 FA-ccin2p3-935ca775 FA-ccin2p3-46097f05 FA-ccin2p3-a97c0d14 FA-ccin2p3-d545a3c1 FA-ccin2p3-4b6741aa
-      FA-ccin2p3-64df220d FA-ccin2p3-b2e809f7 FA-ccin2p3-529dee88 FA-ccin2p3-e8f5fb02 FA-ccin2p3-6d5c3171 FA-ccin2p3-dad8fc0a
-      FA-ccin2p3-4c699875 FA-ccin2p3-a139a42e FA-ccin2p3-0493d4eb FA-ccin2p3-8db77a99 FA-ccin2p3-1d6e5a96 FA-ccin2p3-9667777e
-      FA-ccin2p3-ca73040d FA-ccin2p3-7610b573 FA-ccin2p3-9e0fc200 FA-ccin2p3-3234a7b6 FA-ccin2p3-bc5c14e5 FA-ccin2p3-96efb5d2
-      FA-ccin2p3-87913b77 FA-ccin2p3-3afbadc9 FA-ccin2p3-239f71ba FA-ccin2p3-85cf73c9 FA-ccin2p3-cf4fc994 FA-ccin2p3-8cbbc62d
-      FA-ccin2p3-71cad548 FA-ccin2p3-e7fcc080 FA-ccin2p3-d746d6f7 FA-ccin2p3-b95fc2f0 FA-ccin2p3-bb8859da FA-ccin2p3-f5e4b9b5
-      FA-ccin2p3-cffcfcba FA-ccin2p3-78386c75 FA-ccin2p3-d6bb408b FA-ccin2p3-8744a261 FA-ccin2p3-eb08880d FA-ccin2p3-491dcdfc
-      FA-ccin2p3-aa833b10 FA-ccin2p3-51c6acd7 FA-ccin2p3-c4de8ed1 FA-ccin2p3-e7493c64 FA-ccin2p3-ad2c5126 FA-ccin2p3-6fcb386d
-      FA-ccin2p3-5d943563 FA-ccin2p3-c5a2fa0f FA-ccin2p3-3daed64d FA-ccin2p3-93f71055 FA-ccin2p3-afca7329 FA-ccin2p3-1b57ab89
-      FA-ccin2p3-fb90f29e FA-ccin2p3-45bfc335 FA-ccin2p3-8b7bb034 FA-ccin2p3-d07fd15a FA-ccin2p3-96a1e981 FA-ccin2p3-dd04134e
-      FA-ccin2p3-3ae11bc7 FA-ccin2p3-ce9f8497 FA-ccin2p3-e7b87167 FA-ccin2p3-fbadd037 FA-ccin2p3-71cb0608 FA-ccin2p3-0699db01
-      FA-ccin2p3-c018241c FA-ccin2p3-a38fa265 FA-ccin2p3-85c3c8f5 FA-ccin2p3-e34f1894 FA-ccin2p3-ae7ea068 FA-ccin2p3-218a7e8e
-      FA-ccin2p3-407049a0 FA-ccin2p3-0698f307 FA-ccin2p3-c4bdec3d FA-ccin2p3-dbc6d0c5 FA-ccin2p3-e53cc09c FA-ccin2p3-a22e2437
-      FA-ccin2p3-d28c630e FA-ccin2p3-d9507999 FA-ccin2p3-0e3e95d5 FA-ccin2p3-e118ac50 FA-ccin2p3-0f7078ac FA-ccin2p3-8c76eb14
-      FA-ccin2p3-94d32733 FA-ccin2p3-557cd0f2 FA-ccin2p3-2630749e FA-ccin2p3-2d85aabd FA-ccin2p3-7b663dff FA-ccin2p3-561c85de
-      FA-ccin2p3-88b0723a FA-ccin2p3-be03d76b FA-ccin2p3-4e3df717 FA-ccin2p3-91e91b3f FA-ccin2p3-98fb6266 FA-ccin2p3-a828306c
-      FA-ccin2p3-8efac36b FA-ccin2p3-90435862 FA-ccin2p3-b4679ffb FA-ccin2p3-694922b8 FA-ccin2p3-5be74fe6 FA-ccin2p3-5a005a34
-      FA-ccin2p3-6e571c52 FA-ccin2p3-0102fc22 FA-ccin2p3-e09b181b FA-ccin2p3-3e7b4a95 FA-ccin2p3-95ddaddc FA-ccin2p3-99541625
-      FA-ccin2p3-0095a5cb FA-ccin2p3-36610751 FA-ccin2p3-05620e11 FA-ccin2p3-10455a95 FA-ccin2p3-86f0ecd2 FA-ccin2p3-dbdd70bb
-      FA-ccin2p3-231a766d FA-ccin2p3-8dfebc75 FA-ccin2p3-b95a054f FA-ccin2p3-5d048def FA-ccin2p3-53f259c5 FA-ccin2p3-1d0fd68d
-      FA-ccin2p3-94e06d74 FA-ccin2p3-33eb4e39 FA-ccin2p3-7708069f FA-ccin2p3-c4f06866 FA-ccin2p3-e7500acf FA-ccin2p3-1473bb88
-      FA-ccin2p3-8270b71a FA-ccin2p3-a0d314d6 FA-ccin2p3-31d8a388 FA-ccin2p3-e85ca49b FA-ccin2p3-265ba9d7 FA-ccin2p3-3e993921
-      FA-ccin2p3-8b0fd640 FA-ccin2p3-68932374 FA-ccin2p3-6707d5dd FA-ccin2p3-7a898030 FA-ccin2p3-1fddc06b FA-ccin2p3-c16335d2
-      FA-ccin2p3-6ae5a664 FA-ccin2p3-9a456689 FA-ccin2p3-253a445a FA-ccin2p3-60438f04 FA-ccin2p3-d2f71f18 FA-ccin2p3-0951965f
-      FA-ccin2p3-16fb98dd FA-ccin2p3-645af74d FA-ccin2p3-f1501a47 FA-ccin2p3-1666288d FA-ccin2p3-b7eb81b1 FA-ccin2p3-b5d8c2bc
-      FA-ccin2p3-4400e6ef FA-ccin2p3-21ef4e67 FA-ccin2p3-d6160fd9 FA-ccin2p3-2e97913e FA-ccin2p3-1a5295da FA-ccin2p3-c5b6db85
-      FA-ccin2p3-0ba5a484 FA-ccin2p3-d9577b63 FA-ccin2p3-5d5f2010 FA-ccin2p3-ba2ebcf9 FA-ccin2p3-cacf85e2 FA-ccin2p3-5b8303cb
-      FA-ccin2p3-46c38a58 FA-ccin2p3-d593a6d5 FA-ccin2p3-bb688a13 FA-ccin2p3-0e5a3d7a FA-ccin2p3-17e65d20 FA-ccin2p3-8e2172c1
-      FA-ccin2p3-5fb72c7d FA-ccin2p3-ba76fe05 '
+  step_waits: {}
   handoff:
     state: '2026-12-02 ~03:00. Step 6 design PASSED (2026-12-02T00:53; sweep/gen_catalog_case.py, four sweep/sweep_config_catcase_*.yaml
       @9ec240d38 with data.require_audit true, smoke chunk analysis/catalog_case/seed_chunks/catcase_smoke.txt). Joaquin gave
