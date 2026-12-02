@@ -68371,6 +68371,23 @@ entries:
       then --compare it with $DATA_DIR/lap_pe/catalog_v4_v100.npz, on a V100 node if Z+ng graphs are missing. Then complete
       backups/collab_zng/send/README.txt''s Laplacian part (now: no table needed for the base config; the npz only for config/model/lloca.yaml
       defaults).'
+  - at: '2026-12-02T21:41:15+00:00'
+    text: '2026-12-02T22:45: Laplacian encodings of the Z+4g LLoCa search (collaborators'' package). All 16 trials trained
+      on CC V100 nodes (sacct NodeList: ccwgslurm0101-0112; Xeon Silver 4214R or 4114, from the four logs and cores per socket)
+      and computed their 428 Z+4g PEs there (config names no table). The 4 trials that saved lap_pe_basis.npz (2135, 2063
+      on 0101; 2056 on 0111; 0925 on 0110, a 4114) equal catalog_v4_v100.npz on 428/428 graphs (lap_pe_table --compare, ccj_ab3525db09cc
+      @e72701ee6). The best, FA-ccin2p3-a5fd10db (trial 2152), ran on ccwgslurm0101 at 05:08 before 3a5ebbffe (07:22) and
+      saved no basis. A V100-node build of the Z+ng graphs (FA-ccin2p3-a465e73b, ccwgslurm0107 Xeon 4114, @1aef01dcb, lap_pe_table
+      --only) gives 478 graphs (Z+3g 50, Z+4g 428; Z+1g/2g''s 10 are in lap_pe.json, reproduced 29/29), equal to the V100
+      table and to trial 2135''s basis (0 differ, ccj_f6bf8bea2f50); an AMD EPYC 7302 node differs on 425/428 Z+4g, 47/50
+      Z+3g and 29/29 stored graphs (ccj_e670b2bdb516). Sent as backups/collab_zng/send/lap_pe_zng_v100.npz (sha256 2e717610d050).
+      Scoring defect: the step-20 LLoCa read FA-ccin2p3-e7a17471 would have refused (eval-only rebuild of a diagram network
+      without a recorded basis, no table named): cancelled while pending, rerun FA-ccin2p3-305f599c with REBUILD_SET naming
+      catalog_v4_v100.npz and lap_pe_legacy_parent (the table equals the basis of the best trial''s node); rebuild_run now
+      also carries a run''s own lap_pe_basis.npz into its scratch run dir (df7bec855), which it looked up there and missed.
+      CPU smokes of the LLoCa Z+4g config at c96272866 (scripts/job_config_smoke_cpu.sh, 16 GB; the 2 GB site run --job and
+      16 GB at batch 1000 were OOM): plain FA-ccin2p3-a20115f1 RUN_DONE (428 PEs computed on an EPYC 9335 node); with lap_pe_tables=[lap_pe.json,
+      zng_v100.npz] FA-ccin2p3-bb0a06c3 served 428 with 0 computed.'
   step_waits:
     '5': 'on or after 2026-12-03T09:00: step 18''s slim production runs submitted by detach zngarch_prod6 (slim search ends
       ~Dec 3 07:00); laststep-val (repo reviewer PASS at 8f28bfc0a, merges cleanly into trunk at 32f6b64ed) is merged then'
