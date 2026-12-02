@@ -59600,10 +59600,12 @@ entries:
       no preprocessing (A0) and R as in eq. 3 (A2) at that trial''s HPs (same HPs both arms, the A2-tuned bias stated), and
       their n=4 fine-tunes D_ft 1e3/1e4 (zngft3 path), read like steps 6/10 (median |ln ratio|, curve test, 1.51 bar); estimate
       ~25-30 GPU-h (2 parents ~11-13 h + 4 short fine-tunes), inside the entry; above 30 GPU-h goes to Joaquin first'
-    20: 'Score both Z+4g bests on Suprio''s 5e5 test events: LLoCa''s best of 16 (FA-ccin2p3-a5fd10db, scored by FA-ccin2p3-e7a17471)
-      and slim''s best of 8 (FA-ccin2p3-f05bc596, scored by FA-ccin2p3-565381de). Draw one figure of median |log(|M|^2_pred/|M|^2_true)|
-      for both arms, delta plots beside it, and hand it back at once for Joaquin''s open question on extending slim. Only
-      n=4 exists: the edge guard refused production at n=1..3.'
+    20: 'Score both Z+4g bests on Suprio''s 5e5 test events: LLoCa''s best of 16 (FA-ccin2p3-a5fd10db, scored by FA-ccin2p3-305f599c
+      with REBUILD_SET naming catalog_v4_v100.npz, which equals the basis of its training node; e7a17471 cancelled, it would
+      have refused the eval-only diagram read) and slim''s best of 8 (FA-ccin2p3-f05bc596, scored by FA-ccin2p3-565381de).
+      Draw one figure of median |log(|M|^2_pred/|M|^2_true)| for both arms, delta plots beside it, noting that our LLoCa Z+ng
+      runs have the diagram encoder on, and hand it back at once for Joaquin''s open question on extending slim. Only n=4
+      exists: the edge guard refused production at n=1..3.'
   done_when: null
   notes_ref: null
   match: preproc_*
