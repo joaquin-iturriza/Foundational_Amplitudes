@@ -176,6 +176,17 @@ def cost():
         v = np.array(fam[k])
         print(f"{k:12s} n {len(v):3d}  median {np.median(v):.3f} h  max {v.max():.3f} h")
     json.dump({k: list(map(float, v)) for k, v in fam.items()}, open(os.path.join(HERE, "data", "train_cost.json"), "w"))
+    # the rerun's GPU-h at the measured medians: 5 pretrainings; per target, arm and D_train 8 trials + 2 seed reruns,
+    # and 3 tree-level-seed-43 control runs per ftT cell; plus a per-job overhead (start-up, sigma stage, eval) of
+    # CELL_OVERHEAD_MIN = 5 min (sweep/gen_transfer_pilot.py; an estimate, not measured here)
+    med = {k: float(np.median(v)) for k, v in fam.items()}
+    pre = 5 * med["pre"]
+    runs = {a: 3 * (10 + (3 if a == "ftT" else 0)) for a in ARMS}   # per D_train, over the 3 targets
+    cell = sum(runs[a] * med[f"{a}/d{k}"] for a in ARMS for k in KS)
+    jobs = 5 + sum(runs.values()) * len(KS)
+    over = jobs * 5 / 60
+    print(f"rerun: pretrainings {pre:.1f} GPU-h, cells {cell:.1f} GPU-h ({jobs - 5} runs), training total {pre + cell:.1f}; "
+          f"+ overhead {over:.1f} (5 min x {jobs} jobs, estimate) = {pre + cell + over:.1f} GPU-h")
 
 
 if __name__ == "__main__":
