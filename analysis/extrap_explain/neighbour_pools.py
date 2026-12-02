@@ -239,6 +239,12 @@ if __name__ == "__main__":
         from copy_collect import legs_v4_probes
         print("LEGS_POOLS " + json.dumps([build_legs(p, q, x) for p, q, x in legs_v4_probes() if p in sys.argv[2:]]))
         sys.exit(0)
-    want = sys.argv[1:]
+    merge = sys.argv[2] if sys.argv[1:2] == ["--merge"] else None   # --merge <neighbour_pools.json> pair ...: add to a stage's list
+    want = sys.argv[3:] if merge else sys.argv[1:]
     out = [build(h, n) for h, n in PAIRS if not want or f"{n}_at_{h}" in want]
     print("NEIGHBOUR_POOLS " + json.dumps(out))
+    if merge:
+        new = {(e["H"], e["N"]) for e in out}
+        old = [e for e in json.load(open(merge)) if (e["H"], e["N"]) not in new] if os.path.exists(merge) else []
+        json.dump(old + out, open(merge, "w"))
+        print(f"merged {len(out)} into {merge} ({len(old) + len(out)} pairs)")
