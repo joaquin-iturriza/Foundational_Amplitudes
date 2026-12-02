@@ -72220,6 +72220,11 @@ entries:
       5b0c53d5 bca0a350 2c69105b 5f2cc0eb 18aca751 a3cfbccb 719af0df; squeue --start first 23:46 (Priority). lxplus: Daniel''s
       memmap cache built (FA-lxplus-c5eb930d); v4 cache FA-lxplus-5181800b refused: 108 v4 pools changed since their audit
       (lxplus copies differ from CC, the restamp''s 77+41 not identical); lxplus stays out of the driver until those are recopied.'
+  - at: '2026-12-02T20:59:28+00:00'
+    text: '2026-12-02 ~22:05: step 8 (V100 twins) not done: Slurm''s V100 estimate (itg@v100 gpu_p13, sbatch --test-only)
+      is 2026-12-04 03:31, later than the queued A100 trials (first 2026-12-02 23:46, last ~2026-12-03 02:00); gpu_p2 refuses
+      the request. D738 check: all four catcase configs fix training.muon_weight_decay 0.01 and cosanneal_eta_min 1e-8 in
+      fixed_params and search only training.lr; data.shared_standardization true (D737).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
