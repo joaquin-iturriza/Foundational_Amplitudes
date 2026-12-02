@@ -75589,14 +75589,6 @@ entries:
     4: 'Reverse direction of the threshold copy test: u u~ -> t t~ H held out with g g -> t t~ H trained (a short Daniel-split
       arm with the swapped hold-out); needs GPU training, held by D623 until critical_batch''s protocol is final; design then,
       with its GPU cost'
-    6: 'Step 5 remainder (node-independence of v4_ug_auvevex): with the V100 table the read of v4_ug_auvevex still differs
-      between ccwslurm0143 and ccwslurm0025 on a few events (median |dq| 1.4e-6, max 2.3e-2; FA-ccin2p3-ceb53e07). Under the
-      passed design''s no-branch: list the events with |dq| > 5e-5 from the two npz (zs_order/v4_trial1262/tbl_0143, tbl_0025),
-      and re-read that probe with OMP_NUM_THREADS=MKL_NUM_THREADS=OPENBLAS_NUM_THREADS=1 on both nodes; if still different,
-      look for another linear-algebra call on the read path (LLoCa frames, polar decomposition) on those events. Then re-read
-      every legs read (6 chunks x 3 networks, own and atmap) and copy-test own read with --lap-pe (REREAD of their runs),
-      collect, redraw legs_v4_shape_errors and the copy-test figures, cold read, hand back saying which figures sent to Joaquin
-      change.'
     7: 'Node test of v4_ug_auvevex, threads 1: zs_pair of the threads-1 reads thr1_0143 (FA-ccin2p3-8fb8329a, done) and thr1_0025
       (b37305b1) in FA-ccin2p3-e20f51b6 (log: ZS_PAIR lines). With the V100 table the multi-threaded reads differ on 8 of
       2000 events, max |dq| 0.023 at events 403 and 1766 (a76b07ea); the other two probes <= 1.4e-5.'
@@ -75685,12 +75677,6 @@ entries:
       if:
       - 'the swapped arm also copies: the copy is the network''s general behaviour'
       - 'it does not: the direction matters, reported with step 1'
-    6:
-      feeds: whether the legs and copy-test zero-shot reads (the 'is it mimicking a close example?' answer, D632) are correct
-      if:
-      - 'threads=1 makes it agree to 5e-5: re-reads run with threads 1 on any node'
-      - 'still differs: find the second node-dependent call on those events and fix it in shared code before the re-reads;
-        meanwhile the re-reads run on the V100-matching kind (EPYC 9335 / Xeon), where the table reads equal 12-02'
     7:
       feeds: whether the re-read zero-shot values (D632 'is it mimicking a close example?') depend on the node beyond float
         noise
@@ -76757,7 +76743,6 @@ entries:
     '4': 'D623: critical_batch''s finalized protocol before any GPU job'
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
-    '6': FA-ccin2p3-bcaffda7 FA-ccin2p3-699cc8e3
   targets:
   - batch: smoke
     wall_h: 1.0
