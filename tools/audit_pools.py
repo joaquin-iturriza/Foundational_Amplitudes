@@ -307,7 +307,7 @@ def main():
     ap.add_argument("--head", type=int, default=100)
     ap.add_argument("--virt-head", type=int, default=10)
     ap.add_argument("--shard", default="0/1")
-    ap.add_argument("--log", default=None, help="file the AUDIT lines also go to (default $SCRATCH/audit_pools/shard_K_N.jsonl)")
+    ap.add_argument("--log", default=None, help="file the AUDIT lines also go to (default $SCRATCH/audit_pools/shard_<recipes crc>_K_N.jsonl)")
     a = ap.parse_args()
     if a.collect:
         import glob
@@ -337,7 +337,7 @@ def main():
     k, n = map(int, a.shard.split("/"))
     nfail, total, counts, done = 0, 0, {}, set()
     # a site run --job prints its output once: the lines are kept on the site for a second read
-    log = a.log or os.path.join(os.environ.get("SCRATCH") or ROOT, "audit_pools", f"shard_{k}_{n}.jsonl")
+    log = a.log or os.path.join(os.environ.get("SCRATCH") or ROOT, "audit_pools", f"shard_{zlib.crc32(' '.join(a.recipes).encode()):08x}_{k}_{n}.jsonl")   # the recipe set in the name: two audits never share a log
     os.makedirs(os.path.dirname(log), exist_ok=True)
     out = open(log, "w")
 

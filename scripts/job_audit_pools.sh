@@ -6,7 +6,7 @@
 #SBATCH --error=audit_pools_%j.out
 #
 # CPU only: one shard of tools/audit_pools.py over the recipes in AUDIT_RECIPES (space-separated; default catalog_case's
-# training recipes and probes), AUDIT_SHARD=K/N; per-pool lines also in $SCRATCH/audit_pools/shard_K_N.jsonl.
+# training recipes and probes), AUDIT_SHARD=K/N; per-pool lines also in $SCRATCH/audit_pools/shard_<crc>_K_N.jsonl.
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
