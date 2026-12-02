@@ -106,7 +106,7 @@ def copy_kin_tth(b="h"):
     for p in ax.patches:
         if p.get_label() == "truth": p.set_label(r"$gg\to t\bar t%s$ truth, not trained" % X)
     if rr.get_ylim()[1] > 3:   # 0 and 1 crowd on a tall ratio range
-        rr.set_yticks([1, 3]); rr.set_ylim(top=max(rr.get_ylim()[1], 3.5))
+        rr.set_yticks([1, int(np.floor(rr.get_ylim()[1]))]); rr.set_yticklabels(["1", str(int(np.floor(rr.get_ylim()[1])))])   # 1 and the top, as copy_test.py
     hn = np.histogram(x, e, weights=wn)[0]
     ax.stairs(hn, e, color=ps.C.grey, ls="--", label=r"$u\bar u\to t\bar t%s$ truth, trained" % X)
     ax.set_ylim(bottom=hn[hn > 0].min() / 2)   # every filled bin of the second truth on the frame
