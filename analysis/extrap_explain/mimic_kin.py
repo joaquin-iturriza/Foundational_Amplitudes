@@ -70,6 +70,23 @@ def hists(mom, pdg, x, w_pred, w_nb):
     return res
 
 
+def boot_lean(mom, pdg, x, w_pred, w_nb, n=200, seed=0):
+    """95% interval of D = mean over the observables of TV(pred, own truth) - TV(pred, neighbour's curve), resampling the
+    events (a few heavy neighbour weights make the neighbour's curve noisy: the interval carries it)"""
+    obs = [(v, np.geomspace(v.min(), v.max() * 1.0001, 21) if lb else np.linspace(v.min(), v.max() + 1e-9, 21))
+           for v, _, lb in observables(mom, pdg, x).values()]
+    rng = np.random.default_rng(seed); D = []
+    for _ in range(n):
+        i = rng.integers(0, len(w_pred), len(w_pred))
+        d = []
+        for v, e in obs:
+            tc = np.histogram(v[i], e)[0].astype(float)
+            hp, hn = np.histogram(v[i], e, weights=w_pred[i])[0], np.histogram(v[i], e, weights=w_nb[i])[0]
+            d.append(tv(hp, tc) - tv(hp, hn))
+        D.append(np.mean(d))
+    return [float(np.quantile(D, 0.025)), float(np.quantile(D, 0.975))]
+
+
 def weights(t, q, tN):
     """prediction and copied-neighbour weights on the held-out events, both normalised to the events' count"""
     N = len(t)
@@ -98,8 +115,10 @@ def draw(ps, base, h_tex, nb_label, H):
         ax.set_ylabel(r"$N_{\rm bin}$")
         if logb:
             ax.set_xscale("log"); rr.set_xscale("log")
-            steps = (10, 30, 100, 300, 1000, 3000) if e[-1] / e[0] > 30 else (200, 500, 1000, 2000, 5000)   # wide axes: fewer labels, no collision
-            tk = [v for v in steps if e[0] <= v <= e[-1]]
+            for m in ((1, 2, 5), (1, 3), (1,)):   # the densest 1-2-5 / 1-3 / decade set with 2 to 5 labels in range
+                tk = [c * 10.0 ** k for k in range(-1, 5) for c in m if e[0] <= c * 10.0 ** k <= e[-1]]
+                if len(tk) <= 5:
+                    break
             rr.set_xticks(tk, [f"{v:g}" for v in tk])
             rr.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
         if ax is not np.ravel(axs)[0]:   # the first panel's legend names the process (a label there collided with it)
@@ -108,13 +127,15 @@ def draw(ps, base, h_tex, nb_label, H):
     ps.save(fig, os.path.join(FIGS, base))
 
 
-def summary(H):
+def summary(H, mom, pdg, x, w_pred, w_nb):
     d = {k: v[-1] for k, v in H.items()}
     own = float(np.mean([v["pred_true"] for v in d.values()]))
     nb = float(np.mean([v["pred_neighbour"] for v in d.values()]))
     sep = float(np.mean([v["true_neighbour"] for v in d.values()]))
-    return {"tv": d, "mean_pred_true": own, "mean_pred_neighbour": nb, "mean_true_neighbour": sep,
-            "leans": "copy" if nb < own else "own"}
+    ci = boot_lean(mom, pdg, x, w_pred, w_nb)
+    return {"tv": d, "mean_pred_true": own, "mean_pred_neighbour": nb, "mean_true_neighbour": sep, "D_95": ci,
+            "ess_neighbour": float(w_nb.sum() ** 2 / (w_nb ** 2).sum()),
+            "leans": "copy" if ci[0] > 0 else "own" if ci[1] < 0 else "undecided"}
 
 
 def main():
@@ -129,9 +150,10 @@ def main():
         t, q, tN = g("own", h, "t")[i], g("own", h, "q")[i], g(f"at_{h}", n, "t")[j]
         pdg = mg.PROCESSES[h]["pdg_ids"]
         x = next(k for k in range(2, len(pdg)) if abs(pdg[k]) != 6)
-        H = hists(g("own", h, "mom")[i], pdg, x, *weights(t, q, tN))
+        W = weights(t, q, tN); mom = g("own", h, "mom")[i]
+        H = hists(mom, pdg, x, *W)
         draw(ps, f"mimic_kin_{h}", TEX[h], f"true {TEX[n]} (trained),\nat the same momenta", H)
-        out["pairs"][h] = {"neighbour": n, "n_events": int(len(t)), **summary(H)}
+        out["pairs"][h] = {"neighbour": n, "n_events": int(len(t)), **summary(H, mom, pdg, x, *W)}
 
     l = np.load(os.path.join(DATA, "legs_reads.npz"))
     M = {}
@@ -156,24 +178,27 @@ def main():
         align = float(np.std((t - g("logF")[i]) - lm)) if g("logF").size else float(np.std(t - lm))
         pdg = mg.PROCESSES[p]["pdg_ids"]
         x = len(pdg) - 1    # the extra particle is the last final (the probe is its parent plus it)
-        H = hists(mom, pdg, x, *weights(t, q, tN))
+        W = weights(t, q, tN)
+        H = hists(mom, pdg, x, *W)
         out["legs"][p] = {"parent": par, "n_events": int(len(t)), "align_std": align,
-                          "C_med": lg[key]["C_med"], "C_med_95": lg[key]["C_med_95"], **summary(H)}
+                          "C_med": lg[key]["C_med"], "C_med_95": lg[key]["C_med_95"], **summary(H, mom, pdg, x, *W)}
         drawn[p] = (H, pdg, par)
     ok = {p: r for p, r in out["legs"].items() if "leans" in r}
     # how strongly each copies: mean distance to own truth over mean distance to the neighbour's curve (> 1 copies)
     order = sorted(ok, key=lambda p: ok[p]["mean_pred_true"] / ok[p]["mean_pred_neighbour"], reverse=True)
-    sep = [p for p in order if ok[p]["mean_true_neighbour"] > np.median([ok[q]["mean_true_neighbour"] for q in ok])]
-    pick = [p for p in sep if ok[p]["leans"] == "copy"][:N_LEGS_DRAWN] + \
-           [p for p in sep if ok[p]["leans"] == "own"][::-1][:N_LEGS_DRAWN][::-1]
+    # drawn: decided probes whose neighbour curve is not carried by a handful of events (effective count >= 10% of the
+    # events; a display choice, the counts below take every probe)
+    show = [p for p in order if ok[p]["ess_neighbour"] >= 0.1 * ok[p]["n_events"]]
+    pick = [p for p in show if ok[p]["leans"] == "copy"][:N_LEGS_DRAWN] + \
+           [p for p in show if ok[p]["leans"] == "own"][::-1][:N_LEGS_DRAWN][::-1]
     for p in pick:
         H, pdg, par = drawn[p]
         nb = f"true {tex(par)}, trained,\none {WORD[abs(pdg[-1])]} fewer, mapped momenta"
         draw(ps, f"mimic_kin_{p}", tex(p), nb, H)
     out["legs_order"] = [(p, ok[p]["mean_pred_true"] / ok[p]["mean_pred_neighbour"]) for p in order]
-    out["legs_counts"] = {"copy": sum(r["leans"] == "copy" for r in ok.values()),
-                          "own": sum(r["leans"] == "own" for r in ok.values()), "n": len(ok),
-                          "missing": len(out["legs"]) - len(ok)}
+    out["legs_counts"] = {k: sum(r["leans"] == k for r in ok.values()) for k in ("copy", "own", "undecided")}
+    out["legs_counts"].update({"n": len(ok),
+                               "missing": len(out["legs"]) - len(ok)})
     out["legs_drawn"] = pick
     print(json.dumps(out))
 
