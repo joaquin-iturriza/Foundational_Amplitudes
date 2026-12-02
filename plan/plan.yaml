@@ -60009,7 +60009,7 @@ entries:
         is adopted for good'
   owner:
     agent: abede3a1b06a2fa98
-    state: working
+    state: closed
     since: '2026-12-02T00:21:21+00:00'
     state_at: '2026-12-02T03:18:30.672000+00:00'
     context: 294199
@@ -68157,37 +68157,38 @@ entries:
     '18': FA-ccin2p3-3964ff16 FA-ccin2p3-63ca120d FA-ccin2p3-0465f474 (slim search wave 2) and the main session's call on
       the LLoCa production launched at an edge best (finding 2026-12-02 03:21 UTC)
   handoff:
-    state: '2026-12-02. (1) Step 18 (LLoCa vs L-GATr-slim on Suprio''s Z+ng setup, D672/D674): searches on CC driven locally
-      by detach zngarch_prod6, one chain per model (drive.py then zngarch_launch.py at that model''s search end). All observed
-      trials ran HETEROSC 2e5 steps + sigma stage, no divergence; val_loss (mu-MSE, standardised R units) LLoCa 3.79e-5/2.88e-5/2.47e-5,
-      3.55e-5/1.03e-4/1.07e-4, wave 3 FA-ccin2p3-dee441ea/-721c4e25; slim 2.06e-4/3.65e-5/6.42e-5, wave 2 FA-ccin2p3-3964ff16/-63ca120d/-0465f474
-      then wave 3. LLoCa production ~Dec 2 12:00 UTC, slim ~Dec 3 07:00. drive.py fix da4d37c09 (COMPLETED trial without RESULT_JSON
-      re-read 3 passes; c9a1a4db recollected). (2) Step 20, R for one loop, unwaited and NOT started. CPU check loop_k_check.py
-      @e101167b1 (figs loop_k, loop_stack, loop_k_fig.py): R is identical to no preprocessing on e+e- -> t tbar one loop (2->2,
-      no gluon), the only loop process where R lost (4 cells, errors 1e-5..1e-4). IMPORTANT, Joaquin 2026-12-02 on the loop_k
-      figure: ''What do you mean fit coefficients? What are you talking about?'' The per-class least-squares fit of K''s coefficients
-      on the same events (t tbar 0.298 -> 0.021, catalogue median 0.69 -> 0.60) is in-sample and is NOT evidence; do not report
-      it as a result. Step 20''s design must test K with physics-fixed coefficients (Catani I-operator colour factors; the
-      known Coulomb C_F pi^2/beta and Sudakov coefficients, in the pool''s V/B normalisation) or K''s coefficients learned
-      by the network as in Maitre''s form, against R alone, in training (t tbar one-loop compare-grid cells from scratch and
-      fine-tuned at D 1e3/1e4, and the 28-class catalogue loop fine-tunes); nothing goes out before the design reviewer passes
-      it. Only the unit-coefficient check is out-of-sample: Maitre''s terms at unit coefficients do not narrow t tbar (0.93
-      vs 0.84). (3) R stacked on V/B widens the target (median half-width ln|V/(BR)| 2.78 vs ln|V/B| 0.69, ln|V/R| 1.47; no
-      fit involved): answered to Joaquin. (4) Withdrew 7 stale asks (D650, D672, D706); dropped steps 8 (done) and 11 (A7
-      search, settled by D706). (5) Step 5 (last-step validation fix) not started, merge after step 18''s last runs.'
-    decisions: 'Joaquin''s: D672, D674 (step 18 ~270 GPU-h), D645 (one seed), D633 (8 trials), D663 (names), D681 (curve test),
-      D706 (R adopted), D677 (no Maitre+R limits arm). Mine: (a) step 18 chain split per model so each model''s production
-      starts at its own search end (the design''s wording); (b) step 11 dropped as settled by D706, the next owner re-justifies
-      it or asks Joaquin; (c) step 20''s candidate K form (Coulomb, Sudakov, coloured-pair ln y and ln^2 y), to be re-justified
-      against Joaquin''s 2026-12-02 objection to fitted coefficients.'
-    ruled_out: Per-class fitted K coefficients as evidence (in-sample; Joaquin 2026-12-02); stacking R on V/B (widens the
-      target).
-    running: detach zngarch_prod6 (drive.py LLoCa and slim searches on CC, then zngarch_launch.py production per model); LLoCa
-      wave 3 FA-ccin2p3-dee441ea, -721c4e25; slim wave 2 FA-ccin2p3-3964ff16, -63ca120d, -0465f474
-    files: sweep/drive.py, tests/test_drive_unread_result.py, analysis/preproc_settle/loop_k_check.py, analysis/preproc_settle/loop_k_fig.py,
-      analysis/preproc_settle/target_hists.py (Born sidecars, L1/L2 columns), analysis/preproc_settle/data/{loop_k.npz,loop_k_check.json},
-      analysis/preproc_settle/figs/{loop_k,loop_stack}.png, analysis/preproc_settle/zngarch_launch.py, sweeps_local/preproc_zngarch_{lloca,slim}_z4g
-    written: '2026-12-02T00:17:27+00:00'
+    state: '2026-12-02 ~03:40 UTC. (1) Step 18 (LLoCa vs L-GATr slim on Suprio''s Z+ng setup, D672/D674): LLoCa search done,
+      8/8 observed: best trial 7 hp0369 FA-ccin2p3-721c4e25 val_loss 1.44e-5 (mu-MSE, standardised R), trial 6 hp1125 FA-ccin2p3-dee441ea
+      1.60e-5. The best sits at window edges (log position): lr 6.86e-3 at 0.96 of [8.3e-4,7.5e-3], muon_weight_decay 1.11e-3
+      at 0.02 of [1e-3,0.3], regularization_lambda 8.6e-7 at 0.98 of [1e-10,1e-6], cosanneal_eta_min at 0.93; trial 6 also
+      has wd and lambda at edges. Under the passed design this is a repair inside the approved work (main session 2026-12-02):
+      a mechanical worker kills the launcher pid 3538387 and cancels the preproc_zngarch_lloca_* production jobs it submitted.
+      NEXT: widen the lr (upward, e.g. to 3x the old top), muon_weight_decay (downward), regularization_lambda (upward) and
+      cosanneal_eta_min (upward) windows in sweep/sweep_config_preproc_zngarch_lloca_z4g.yaml (or a continuation config),
+      extend the LLoCa search by the same trial budget (8 trials, waves 3,3,2, 2e5 steps, ~6.9 h each on V100) keeping the
+      observed trials, record the design revision and get the design reviewer''s pass, then run production (zngarch_launch.py
+      lloca) only from a best trial not at an edge. zngarch_launch.py now refuses production at an edge best (at_edge, EDGE
+      0.1, commit on trunk), so the slim chain (detach zngarch_prod6, slim search wave 2 FA-ccin2p3-3964ff16/-63ca120d/-0465f474,
+      then wave 3, ends ~Dec 3) stops there if its best is at an edge too; then the same widening applies to slim. (2) Step
+      20 closed: Joaquin ''2. r alone for now''; R K written up as tried (docs/results.tex 9be19fadf, src loop_rk_fig.py read
+      @404f120e5). (3) t tbar one-loop runs re-read with the approved like-for-like curve test (kit_curves_raw_ttloop_read.json
+      @32f6b64ed); read.json updated (A2 verdicts unchanged; A1, L3, A4 gain loop-axis wins); verdict_loops_tt relabelled
+      (panel settings, two-entry legend), cold read READABLE. (4) Step 5: laststep-val (repo reviewer PASS at 8f28bfc0a, merges
+      clean) waits to 2026-12-03T09:00, merge after step 18''s last production runs are submitted. (5) Step 19 waits on the
+      slim search''s best (non-edge) trial.'
+    decisions: 'Joaquin''s: D672, D674 (~270 GPU-h), D645 (one seed), D633 (8 trials), D663 (names), D681 (curve test), D706
+      (R), D677, and 2026-12-02 ''2. r alone for now'' (one-loop target stays R). Main session''s: the edge best is fixed
+      before production as a repair inside the design. Mine: (a) the t tbar R K runs are the A3 runs (R constant there), re-justify
+      if R K comes back; (b) edge rule threshold 0.1 of the log window in zngarch_launch.at_edge; (c) the curve test carried
+      to the t tbar loop runs as a fix of an approved decision, reported as a question with the figure'
+    ruled_out: 'Per-class fitted K coefficients (in-sample); R stacked on V/B (widens the target); R K for one-loop top targets
+      (Joaquin: R alone for now); production at an edge best'
+    running: slim search (detach zngarch_prod6, drive.py; wave 2 FA-ccin2p3-3964ff16, -63ca120d, -0465f474) then its guarded
+      zngarch_launch.py slim; LLoCa launcher and production being cancelled by a mechanical worker
+    files: sweep/sweep_config_preproc_zngarch_{lloca,slim}_z4g.yaml, analysis/preproc_settle/zngarch_launch.py, sweeps_local/preproc_zngarch_{lloca,slim}_z4g,
+      analysis/preproc_settle/{read.py,verdict_figs.py,loop_rk_fig.py}, analysis/preproc_settle/data/{read.json,kit_curves_raw_ttloop_read.json},
+      docs/results.tex (R K paragraph after fig:kit-heldout), worktrees/wt-laststep-val
+    written: '2026-12-02T03:35:49+00:00'
   targets:
   - batch: smokes
     wall_h: 1.0
