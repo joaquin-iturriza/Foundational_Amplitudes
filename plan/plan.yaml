@@ -72151,6 +72151,16 @@ entries:
       vs ours 0.167 [0.042-0.346] (95% bootstrap of the median). (2) E13092: v4_qn memory profile FA-jeanzay-a9e4d990 measured,
       then mem_profile_data''s summary crashed on particles_flat (absent on memmap); fixed, rerun FA-jeanzay-c1487f3d; step
       6 waits on it and FA-jeanzay-4212c896.'
+  - at: '2026-12-02T17:09:40+00:00'
+    text: '2026-12-02 ~19:10 (owner aa4dd1e020c4a4080): E13097: Daniel''s-catalogue memory profile FA-jeanzay-4212c896 crashed
+      in mem_profile_data''s summary (no particles_flat on the memmap path), as the v4 one did; it ran at d93301e03f, before
+      the fix 00a3558b0. Its Slurm MaxRSS was 6.2 GB (v4''s FA-jeanzay-a9e4d990: 9.8 GB), sampled, so not the --mem figure.
+      The v4 rerun FA-jeanzay-c1487f3d aborted on the existing run dir; fixed @8f14d2303 (fresh run_<time> dir). Both reruns
+      out: FA-jeanzay-d182547c (v4_qn), FA-jeanzay-ca46a321 (dan_pid). lxplus: restamp FA-lxplus-e958e09a out; site tool now
+      records a verify pass from a passing ''site env'' (backup ~/.local/bin/site.bak-20261202-envverify), so site pick''s
+      >180 s EOS verify falls back on it; site env lxplus FA running detached. site pick FA --jobs 16 (18:55): JZ 45 GPUs
+      fit, wait ~6 min; lxplus 1 slot free; CC probe timed out twice. CC still cannot hold the caches (9.5 GB free of the
+      lpnhe group''s 512 GB).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
