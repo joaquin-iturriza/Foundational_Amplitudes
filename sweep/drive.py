@@ -358,9 +358,11 @@ class Sweep:
             idx = self.issued()
         args = ["submit", s, PROJECT, JOB, "--no-sync", "--allow-stale", "--item", a.item,
                 "--note", "%s hp%04d t%d" % (self.name, hp_idx, t_steps),
-                "--hdr=--mem=%s" % self.mem, "--hdr=--time=%s" % self.time,
+                "--hdr=--time=%s" % self.time,
                 "--hdr=--cpus-per-task=%d" % self.cpus_on(s),
                 "--hdr=--job-name=%s_%04d" % (self.name[:20], idx)]
+        if s != "jeanzay":   # Jean Zay's sbatch refuses any --mem (2026-12-02, catcase trials); cpus_on asks its RAM
+            args.append("--hdr=--mem=%s" % self.mem)
         if self.gpu_min_mem:
             args.append("--hdr=--gpu-min-mem=%s" % self.gpu_min_mem)
         # every site's GPU gate counts the declared estimate, else the wall limit (1.5x + 0.1 h over it)

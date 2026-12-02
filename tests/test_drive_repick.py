@@ -92,7 +92,7 @@ def test_retry_submit_without_run_id_keeps_hp_healthy(monkeypatch):
     t = dict(idx=3, hp_idx=7, hp={}, t_steps=10, status="retry", rid="FA-ccin2p3-x", lost_runs=["FA-ccin2p3-x"])
     sw = types.SimpleNamespace(sampler=smp, st={"trials": {"3": t}}, name="t", mem="8G", time="01:00:00", cpus=4,
                                gpu_min_mem=None, hours=1.0, config_rel="c.yaml", issued=lambda: 4,
-                               trials=lambda *st: [t])
+                               trials=lambda *st: [t], cpus_on=lambda s: 4)
     monkeypatch.setattr(drive, "site", lambda *a, **k: "submitted nothing")
     a = types.SimpleNamespace(item="x", dry_run=False, disk_gb=0.1)
     try:
