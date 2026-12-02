@@ -71295,9 +71295,9 @@ entries:
     - 6
   owner:
     agent: a318375d6804b0bc7
-    state: working
+    state: stopped
     since: '2026-12-02T02:45:55+00:00'
-    state_at: '2026-12-02T02:45:55+00:00'
+    state_at: '2026-12-02T03:05:37.205000+00:00'
   findings:
   - at: '2026-11-28T19:48:18+00:00'
     text: 'Step 1 collection (CPU, no new run). What exists on both sides: (a) catalog_v4 trial 1262 (68224 steps, width 8)
@@ -75381,9 +75381,9 @@ entries:
       - 'all <= 1e-5: the cause is the code between a56ea4b7a and now, read with step 5''s old variant'
   owner:
     agent: a00798da701491c66
-    state: working
+    state: stopped
     since: '2026-12-02T01:30:23+00:00'
-    state_at: '2026-12-02T02:43:38.084000+00:00'
+    state_at: '2026-12-02T02:49:42.792000+00:00'
     context: 228295
     context_at: '2026-12-02T02:45:34+00:00'
   designs:
