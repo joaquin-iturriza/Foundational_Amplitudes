@@ -71841,6 +71841,14 @@ entries:
       PE table (coordinator): step 6 never feeds lap_pe to the model. use_diagrams and use_pair_bias are false, and the only
       diagram path, _setup_offshell_masks, uses masks and M² only. The extrap_explain owner was asked to put the missing-table
       refusal on the encoder paths only.'
+  - at: '2026-12-02T06:10:28+00:00'
+    text: '2026-12-02 ~08:20: JZ WORK inode breakdown (lfs find, ccj_0b1521c86192): checkout 276897, of it sweeps 134835 and
+      runs 109706. JZ has never been pruned: scripts/prune_site.sh jeanzay was taken out of the supervisor''s maintain list
+      on 2026-10-10 because JZ was out of sync (~/.config/ccorch/projects.toml line 39), and artifacts/FA/prune/jeanzay.jsonl
+      is empty. JZ is now synced (6b129a9dd). Running prune_site.sh jeanzay (D19, D605), and earlier a dry run of pool_physics
+      prune-standalones, were both refused by this session''s auto-mode permission classifier as destructive. So the copy
+      of the 44809 data-root files to JZ WORK waits on that permission, or on a call to point JZ data_dir at fsn1. Cache,
+      diagram and PE-table copies continue.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
