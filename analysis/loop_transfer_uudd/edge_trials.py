@@ -18,7 +18,7 @@ sys.path.insert(0, ROOT); sys.path.insert(0, HERE)
 from transfer_read import PROBES, LAB, KS, FAM, ARMS, NAME   # noqa: E402
 
 EDGE = 0.10
-YL = r"$\langle\frac{(y-\mu)^2}{2\sigma^2}+\ln\sigma\rangle_{\rm val}+w\,{\rm BCE}_{\rm sign}$"
+YL = r"$\langle\frac{(y-\mu)^2}{2\sigma^2}+\ln\sigma\rangle_{\rm val}$"   # val_loss_no_reg under HETEROSC (losses.py); the sign BCE is in val_total, not here
 
 
 def window(name):
