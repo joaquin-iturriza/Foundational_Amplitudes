@@ -1,0 +1,3 @@
+# audit_pools' tree-standalone build of the HD5 gg->ZH loop pool (CPU job 65477363, 2026-12-02 02:48 CET), not a pool's backend
+hd_gg_zh_loop_standalone
+hd_gg_zh_loop_events
