@@ -208,6 +208,14 @@ def _build(cfg, swap, path, name, net=None):
     return exp
 
 
+def _keep_lap_basis(run_dir, scratch):
+    """The run's Laplacian-PE basis beside the scratch run dir: an eval-only read of a diagram network takes the PEs
+    it trained with from <run_dir>/lap_pe_basis.npz (experiment._lap_pe_basis), and refuses when none is found."""
+    b = os.path.join(run_dir, "lap_pe_basis.npz")
+    if os.path.exists(b):
+        shutil.copy(b, scratch)
+
+
 def own_offshell_stats(run_dir):
     """The off-shellness column stats [mean, std] the run trained with, from a build on its own pools (for runs
     older than their record in data_stats.json); checked against the run's frozen amplitude stats."""
@@ -220,6 +228,7 @@ def own_offshell_stats(run_dir):
         cfg.warm_start_idx = None; cfg.fine_tune.pretrained_path = None
         cfg.run_dir = tempfile.mkdtemp(prefix="rebuild_", dir=os.environ["SCRATCH"])
         atexit.register(shutil.rmtree, cfg.run_dir, True)  # a scratch run dir: nothing reads it after the process
+    _keep_lap_basis(run_dir, cfg.run_dir)
     exp = _build(cfg, None, None, name)
     saved = json.load(open(os.path.join(run_dir, "data_stats.json")))
     assert np.allclose([float(x) for x in exp.prepd_std], saved["prepd_std"], rtol=1e-6), "not the run's own build"
@@ -305,6 +314,7 @@ def rebuild(run_dir, role, path, n_events, event_frame=False):
             deterministic_frame_noise()
         cfg.run_dir = tempfile.mkdtemp(prefix="rebuild_", dir=os.environ["SCRATCH"])
         atexit.register(shutil.rmtree, cfg.run_dir, True)  # a scratch run dir: nothing reads it after the process
+    _keep_lap_basis(run_dir, cfg.run_dir)
     if OmegaConf.select(load_cfg(run_dir), "fine_tune.pretrained_path"):
         # a fine-tuned run trained on frozen stats (its parent's, kept in its own data_stats.json), not on stats of
         # its own train split (protocol B adds hard events, which moves mom_div): the experiment reads frozen stats
