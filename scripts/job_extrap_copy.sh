@@ -157,7 +157,7 @@ legs_collect)
 zs_order)       # step 5: is a zero-shot own read independent of what the worker read before it? zs_order <arm> <variant> <probes...>
                 # variants (one worker each, every read's s_stages printed): once_fwd once_rev load_fwd load_rev (--build once|load,
                 # the probes in the order given or reversed); seq (--build once, the 12-01 worker's list: chunk file's own list dealt
-                # w::6, up to and including the first probe named); old (once_fwd with the code of $OLD_COMMIT, git archive)
+                # w::6, up to and including the first probe named); old (once_fwd with the code of $OLD_COMMIT, git archive); thr1_* (once_fwd, OMP/MKL/OpenBLAS threads 1)
     python $CC legs_recipes "$OUT" || exit 1; V="${3:?variant}"; shift 3; R="$OUT/recipes"; D="$OUT/zs_order/$ARM/$V"; rm -rf "$D"
     F=(); for p in "$@"; do F+=("$R/$p.yaml"); done
     case "$V" in
@@ -180,7 +180,8 @@ EOF
         mkdir -p "$TMPDIR/zo_code/data"; ln -sfn "$PROJECT_DIR/data/diagrams" "$TMPDIR/zo_code/data/diagrams"
     fi
     M=once; case "$V" in load_*) M=load ;; esac
-    echo "ZS_HOST $(hostname) $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)"
+    [[ "$V" == thr1* ]] && export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1   # thr1_<node>: single-threaded kernels
+    echo "ZS_HOST $(hostname) $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2) threads ${OMP_NUM_THREADS:-unset}/$(python -c 'import torch; print(torch.get_num_threads())')"
     ZS_WORKERS=1 ZS_BUILD=$M python "$ZS" --parent "$(python $CC parent "$ARM")" --lap-pe "$LAP" --reshift-mass-scheme \
         --save-dir "$D" "${F[@]}" | grep -v ZERO_SHOT_HIST | tee "$OUT/zs_order_${ARM}_$V.out" || exit 1
     ! grep -q '^ZERO_SHOT .*"error"' "$OUT/zs_order_${ARM}_$V.out" || exit 1 ;;
