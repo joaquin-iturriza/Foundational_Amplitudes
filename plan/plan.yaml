@@ -77271,6 +77271,13 @@ entries:
       every catalog PE is LAPACK-kernel dependent; the stored table covers only Daniel''s 29 graphs. Next on their end: lap_cmp
       v100 vs n0143 and vs n0025 (installs $DATA_DIR/lap_pe/catalog_v4_v100.npz, which zero_shot_parent now loads by default),
       then zs_order tbl_0143 / tbl_0025 pinned, bar max |dq| <= 5e-5.'
+  - at: '2026-12-02T05:06:25+00:00'
+    text: '2026-12-02: phase-1 lap_table jobs failed after their check line on a BSM sidecar (PDG 37), fixed 885def584 and
+      resubmitted (V100 436c0631, n0143 56f3a4cc, n0025 b7d8468b). Their check lines already read: of the 29 stored trained-kernel
+      graphs (lxplus GPU), the CC V100 node ccwgislurm0100 (Xeon Silver 4214R) reproduces 29, htc ccwslurm0143 (AMD EPYC 9335)
+      29, htc ccwslurm0025 (AMD EPYC 7302) 0. So the 0143 kind computes the trained basis on these graphs and the 12-02 reads
+      (made on 0143) are the likely right ones, the 12-01 reads (older EPYC 7302-kind nodes) the off ones; lap_cmp on the
+      catalog_v4 graphs decides.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
