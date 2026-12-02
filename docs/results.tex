@@ -20733,6 +20733,59 @@ order); right: $2\to5$ ($+g$, $+\gamma$). Best catalog model, particle-ID inputs
 each.}\label{fig:extrap_legs_v4}
 \end{figure}
 
+\paragraph{The distributions themselves (2026-12-02).} The copy index works event by event; the question asks about
+the kinematic distributions. On the same reads of Daniel's network with diagrams, each held-out process's first 2000
+validation events are histogrammed in four observables, the final state's mass, the mass without the extra particle
+$X$, $p_T^X$ and $y_X$, three ways: counted once (the truth), weighted by $|\mathcal M|^2_{\rm pred}/|\mathcal
+M|^2_{\rm true}$ (the prediction), and weighted by $\exp(t_N-t)$ in the target space, the distribution the held-out
+process would have if the network output its trained neighbour's target (at the same momenta for the pairs, at the
+Catani-Seymour-mapped event for the extra-leg probes). The lean $D$ is the mean over the four observables of the
+total-variation distance $\tfrac12\sum|p-q|$ between prediction and own truth minus that between prediction and the
+neighbour's curve, with a 200-resample bootstrap 95\% interval: copy when it lies above 0, own when below. $t\bar tZ$
+copies, $D\in[0.022, 0.073]$ ($m_{t\bar tZ}$: $0.17$ to its own truth against $0.039$ to the neighbour);
+$t\bar t\gamma$ leans to the neighbour too, $[0.034, 0.074]$, in the masses, while $p_T^\gamma$ follows its own truth
+($0.088$ against $0.21$), so here the distributions and the per-event index (no copy) disagree; $t\bar tH$ keeps its
+own shape, $[-0.063, -0.046]$: near threshold the prediction does not take up the $u\bar u$ shape ($m_{t\bar tH}$:
+$0.022$ against $0.13$; fig.~\ref{fig:extrap_mimic_kin_tth}), and $t\bar tg$ likewise, $[-0.086, -0.064]$. Of the 40
+extra-leg probes, 2 copy ($g\bar d\to\bar d\gamma\gamma\gamma$, $[0.008, 0.062]$, and $s\bar s\to\gamma\gamma Z\gamma$,
+$[0.002, 0.024]$), 24 keep their own shape and 14 are undecided, their intervals wide because a few events carry most
+of the parent's weight. The per-event index's lean toward the parent with a gluon (the paragraph on extra legs above)
+does not show in the distributions. One seed.
+% src: python3 analysis/extrap_explain/mimic_kin.py @92fdbc8fe
+% claim: pairs.dc_gg_ttxz.D_95.0=0.022
+% claim: pairs.dc_gg_ttxz.D_95.1=0.073
+% claim: pairs.dc_gg_ttxz.tv.m_all.pred_true=0.17
+% claim: pairs.dc_gg_ttxz.tv.m_all.pred_neighbour=0.039
+% claim: pairs.dc_gg_ttxa.D_95.0=0.034
+% claim: pairs.dc_gg_ttxa.D_95.1=0.074
+% claim: pairs.dc_gg_ttxa.tv.pt_X.pred_true=0.088
+% claim: pairs.dc_gg_ttxa.tv.pt_X.pred_neighbour=0.21
+% claim: pairs.dc_gg_ttxh.D_95.0=-0.063
+% claim: pairs.dc_gg_ttxh.D_95.1=-0.046
+% claim: pairs.dc_gg_ttxh.tv.m_all.pred_true=0.022
+% claim: pairs.dc_gg_ttxh.tv.m_all.pred_neighbour=0.13
+% claim: pairs.dc_gg_gttx.D_95.0=-0.086
+% claim: pairs.dc_gg_gttx.D_95.1=-0.064
+% claim: legs.d4_gdx_dxaa_a.D_95.0=0.008
+% claim: legs.d4_gdx_dxaa_a.D_95.1=0.062
+% claim: legs.d4_ssx_aaz_a.D_95.0=0.002
+% claim: legs.d4_ssx_aaz_a.D_95.1=0.024
+% claim: legs_counts.copy=2
+% claim: legs_counts.own=24
+% claim: legs_counts.undecided=14
+% claim: legs_counts.n=40
+% allow: 2000 200 because they are the events per read and the bootstrap resamples
+% allow: 95 because it is the interval's level
+% allow: 0 1 because they are the lean's and the index's boundaries
+% allow: 2 because it is the exponent of the squared amplitude in the figure caption
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.8\textwidth]{../analysis/extrap_explain/figs/mimic_kin_dc_gg_ttxh.pdf}
+\caption{$gg\to t\bar tH$ held out, $u\bar u\to t\bar tH$ trained, Daniel's network with diagrams, one seed: event
+counts per bin of 2000 validation events against $m_{t\bar tH}$, $m_{t\bar t}$, $p_T^H$ and $y_H$; the truth, the
+prediction (events weighted by $|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true}$) and the trained process's truth
+at the same momenta; below, each over the truth.}\label{fig:extrap_mimic_kin_tth}
+\end{figure}
+
 \section{CC-IN2P3 upkeep as CPU jobs, off the login node}\label{sec:cc_login_jobs}
 CC-IN2P3's user support asked on 2026-11-24 that no non-interactive script run on its login nodes (D544). The
 supervisor's three upkeep commands there (the disk watch, the queue feeder, the prune) now run as one-CPU jobs on the
