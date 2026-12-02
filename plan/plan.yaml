@@ -76839,6 +76839,7 @@ entries:
       GPU job
     '4': 'D623: critical_batch''s finalized protocol before any GPU job'
     '7': FA-ccin2p3-e20f51b6
+    '8': 'a new owner: closed at the context limit, hand-off 2026-12-02 (collect FA-ccin2p3-26f0525e done)'
   targets:
   - batch: smoke
     wall_h: 1.0
