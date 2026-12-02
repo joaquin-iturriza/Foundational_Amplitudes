@@ -76509,6 +76509,29 @@ entries:
       the two dates <= 1.2e-5 max and atmap reads 6e-6 (legs_reads.npz HEAD vs legs_1202, hand-off finding 2026-12-02 01:26);
       1e-4 eigenvalue gap <- tools convention: near-degenerate bases rotate with float noise, kept wide so no node-dependent
       graph escapes (a wider net only adds table entries, never changes a non-degenerate PE)'
+    fix_at: '2026-12-02T04:24:59+00:00'
+    fix: '(1) Threshold stricter than its source (check 4): phase 2''s yes needs every probe''s q to agree across the two
+      nodes to 1e-5, but the design''s own check field says the controls (trained v4_bbx_ccxg, held-out v4_ud_duz) already
+      differ across the same two nodes by up to 4e-5, and the cited source (trained parents across dates <= 1.2e-5 max) is
+      itself above 1e-5. As written, float noise alone gives a NO and sends the work to the threads test. Fix: take the bar
+      from the measured cross-node spread of the controls (max |dq| about 4e-5, e.g. 5e-5), say whether it applies to the
+      median or the max of |dq|, and cite those runs (0d063be0 against e5aa6a52). (2) The reference is not the trained kernel
+      (checks 2 and 6): lap_pe.json is Daniel''s catalog table, computed on an lxplus GPU node (FA-lxplus-86b24e3b, commit
+      425f10d2a, evaluate_daniels_catalog/README), not ''on a CC GPU node where the parents trained'' as the control field
+      says. v4_trial1262 trained on CC GPU nodes (runs/catalog_v4_long/..._hpo8_cc_68224_trial_1262). The 11-17 finding (plan,
+      Daniel entry) found at least three kernel families giving different bases (lxplus/CC GPU, local Haswell 0.4173, Prescott
+      0.2898). Matching 29 Daniel graphs on an htc node is therefore only indirect evidence for the basis trial 1262 learned,
+      and ''neither htc node reproduces'' is a live outcome that the NO branch wrongly sends to MKL threads. Fix: add to phase
+      1 the same lap_table stage on the CC GPU node kind trial 1262 trained on (read from its training logs or sacct; minutes
+      of one GPU, under 0.1 GPU-h), together with the two htc jobs, not after them. Its LAP_PE_CHECK and LAP_PE_NEW are the
+      trained-kernel reference: the table''s new entries come from that node, and each htc node is judged by whether its LAP_PE_NEW
+      equals that one. Reword the control and outcome (yes: the GPU node reproduces the 29 graphs, and exactly one htc kind
+      matches its new entries; neither matches: the table from the GPU node still makes the reads node-independent, so phase
+      2 runs with it). (3) Only the node moves (check 1): --exclude=ccwslurm0143 can land on another node of the new 112-CPU
+      kind. Pin the phase-2 control job to a named node of the older kind (one that made the 12-01 values, e.g. a ccwslurm0025..0063
+      node), or have zs_order print the host and CPU model as lap_table does. Everything else holds: deterministic reads (zs_order
+      |dq| = 0), node split checked (FA-ccin2p3-0d063be0 = job 65477419 on ccwslurm0143, htc, 112 CPUs, forward 1.4 s against
+      104 s on e5aa6a52), phase 2 reads phase 1''s table, cost is CPU minutes, prior search verified.'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
