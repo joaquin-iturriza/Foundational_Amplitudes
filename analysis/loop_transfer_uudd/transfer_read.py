@@ -246,7 +246,9 @@ def answer(R, STY):
             d, m = np.array([10 ** (k / 2) for k in ks]), np.array([x["median"] for x in c])
             lo, hi = m - [x["min"] for x in c], [x["max"] for x in c] - m
             e = np.array([R[f"{p}/{a}/d{k}"].get("edge", False) for k in ks], bool)
-            ax.plot(d, m, color=STY[a]["color"], label=NAME[a].replace("\n", " "))
+            ax.plot([10 ** (k / 2) for k in KS], [R[f"{p}/{a}/d{k}"]["med_abs_ln"]["median"] if k in ks else np.nan
+                                                  for k in KS], color=STY[a]["color"],
+                    label=NAME[a].replace("\n", " "))   # an unread cell is a gap, never bridged
             for sel, face in ((~e, None), (e, "none")):
                 ax.errorbar(d[sel], m[sel], yerr=[lo[sel], hi[sel]], ls="none", capsize=2, mfc=face, **STY[a])
         ax.set_xscale("log"); ax.set_yscale("log")
