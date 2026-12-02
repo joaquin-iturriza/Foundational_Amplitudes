@@ -1,4 +1,4 @@
-# catalog_v4_ee_test.yaml without its 26 probes with an external b (D646): 144.
+# catalog_v4_ee_test.yaml without its 26 probes with an external b (D646) and ee4_epem_cgsxwm (dropped by decision: pool_physics.DROPPED): 143.
 # Written by analysis/catalog_case/dan_nob_recipes.py; do not edit by hand.
 processes:
 - name: ee4_epem_aaccx
@@ -257,11 +257,6 @@ processes:
   n_val: 0
   n_test: 2000
 - name: ee4_epem_ccxzz
-  sqrts: [13000, 13000]
-  n_train: 0
-  n_val: 0
-  n_test: 2000
-- name: ee4_epem_cgsxwm
   sqrts: [13000, 13000]
   n_train: 0
   n_val: 0
