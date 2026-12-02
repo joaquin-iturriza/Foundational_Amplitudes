@@ -71674,7 +71674,7 @@ entries:
     agent: aa4dd1e020c4a4080
     state: working
     since: '2026-12-02T16:50:03+00:00'
-    state_at: '2026-12-02T16:50:03+00:00'
+    state_at: '2026-12-02T17:20:37.299000+00:00'
     context: 151758
     context_at: '2026-12-02T17:20:52+00:00'
   findings:
