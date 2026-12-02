@@ -71261,6 +71261,16 @@ entries:
     text: 'Correction to the 12:00 finding: at the 9 edge cells the first-8 best leads the second-best trial by 0.014-0.56
       in val_loss_no_reg (ZZ ftT d6 0.014, uudd scr d6 0.037, ZZ ftTL d4 0.094, uudd scr d7 0.137, gg ftT d5 0.141, ZZ ftTL
       d5 0.198, gg scrvb d4 0.318, ZZ scrvb d6 0.406, gg ftTL d4 0.56), not 0.0-0.13 (that was not computed; now from edge_trials.cells()).'
+  - at: '2026-12-02T12:23:00+00:00'
+    text: '2026-12-02 ~13:30 UTC (owner a0d18eb95b446e7c0): step 3 read. 204 runs on test (transfer_read.py @d8ac50e40; npz
+      untracked, figures from data/transfer_figs.json, claims data/transfer_read.json). Main target u u~ -> d d~: tree+loop
+      over tree-only fine-tune ratio of 3-seed medians of med|ln| 1.18, 1.17, 0.41, 4.39, 1.10 at D 10^2..10^4, all inside
+      the bands 3.07, 2.80, 1.93, 11.5, 1.16 (band includes the parent-seed factor): NO at 0 of 5 D. u u~ -> Z Z: fine-tunes
+      and V/B below scratch at D >= 10^3 (scr 3.3e-4, 2.8e-4, 1.9e-4; ftTL 1.2e-4, 1.3e-4, 1.4e-4; V/B 1.7e-4 (edge), 9.6e-5,
+      9.0e-5); ftTL over ftT at its 2 non-edge D 0.95, 1.12, within band. g g -> t t~: every arm within ~1.5x of 7e-5 at D
+      >= 10^3; ftTL over ftT 1.08, 1.07, 1.39 within bands 1.51, 3.06, 1.81. 9 edge cells held out of verdicts. Per-trial
+      val medians 512 of 512; the 22 trial dirs without eval_delta.json (all D=10^4) had preds written before failing, rerun
+      as one CPU job to read the cause (detach ltu_rerun22); test eval of the 5 fine-tune edge bests in the same batch.'
   handoff:
     state: 'Joaquin 2026-12-02 rejected ltr_searchbest on the search loss (''why are you showing that instead of the measure
       we actually care about??''); the coordinator asked for ltr_edge_* and ltr_searchbest redrawn in med_val|ln(|V_pred|/|V_true|)|
