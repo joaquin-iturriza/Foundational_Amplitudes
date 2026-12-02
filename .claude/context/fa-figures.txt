@@ -23,3 +23,4 @@ tools: SendUserFile
     (spacing, figure height), never by rewriting a symbol.
 - `ps.save` prints `!!` for each breach it sees; `send_check` refuses a figure with one, one without its legend file
   or drawn by uncommitted code, a panel file or legend strip, and a caption that leaves a symbol entry undefined; a figure of the paper draft goes as made by `tools/draft_figure.py <label>`.
+- The send record is `.claude/.sent_figs` (sha1 plus basename, written by `record_sent` in `.claude/hooks/send_check.py`); an entry is matched by sha1.
