@@ -70848,6 +70848,7 @@ entries:
       FA-ccin2p3-bbfe9efe FA-ccin2p3-baf3130c FA-ccin2p3-5cbd93a6 FA-ccin2p3-6fae2768 FA-ccin2p3-8008ba86 FA-ccin2p3-678c1a3d
       FA-ccin2p3-279ae0cf FA-ccin2p3-1985d143 FA-ccin2p3-f43264a1 FA-ccin2p3-5c6e4865 FA-ccin2p3-5f6d0695 FA-ccin2p3-95fc02e4
       FA-ccin2p3-f481fa0c FA-ccin2p3-0993e6b0 FA-ccin2p3-2fc28501 FA-ccin2p3-90049314 '
+    '2': detach:ltumk_slim_scr_edge_drive (pid 939774, log ~/.local/share/ccorch/detached/20261202-052524_ltumk_slim_scr_edge_drive.log)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
