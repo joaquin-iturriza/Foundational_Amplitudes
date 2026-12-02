@@ -71642,9 +71642,9 @@ entries:
     decision: D729
   owner:
     agent: a040a0ade20156428
-    state: working
+    state: stopped
     since: '2026-12-02T11:19:53+00:00'
-    state_at: '2026-12-02T11:39:23+00:00'
+    state_at: '2026-12-02T11:52:25+00:00'
     context: 104221
     context_at: '2026-12-02T11:38:46+00:00'
   findings:
