@@ -77028,6 +77028,16 @@ entries:
       c4b77f6f 53ba8ed9 38f9b05e 9c2c7f36 e63b53bf 93b370be 4873d4d7 faf39b2e 9fc7210a 9b5f6cce 939f1c3a 94e76f9c 8d37c5f6;
       commits 77d315161 dd3f6fdf6 1a749ade1 e12f6a4c2 4b5e903d1 e5aafb8ef 2905713e4 65152228c 86bea687e d4ea78b44 bf8a903ed
       85fac281c 0b4f0e77e 2e3d4cf4b).'
+  - at: '2026-12-02T04:06:54+00:00'
+    text: '2026-12-02: bisect read (u c -> c g g h u under v4_trial1262, one CPU job per commit, stage zs_order old_<commit>
+      @1b097f86d): the ZERO_SHOT bias is 1.60188 (the 12-01 read) at a56ea4b7a and at every commit through 85fac281c (77d315161
+      dd3f6fdf6 1a749ade1 e12f6a4c2 4b5e903d1 e5aafb8ef 2905713e4 65152228c 86bea687e d4ea78b44 bf8a903ed 85fac281c), 1.80788
+      (the 12-02 read) at the current code. 0b4f0e77e and 2e3d4cf4b refuse the read (their new parent check wants models/model_run0_best.pt;
+      the parent holds only the .pt.gz, accepted from 2f6ee0e2d). So the change is in 0b4f0e77e..b1dc30cc6 on the read path:
+      0b4f0e77e, 2e3d4cf4b, 5aea02d9c, 2f6ee0e2d, 9ec240d38, 40318d73a (unshift_pools: MadEvent pools labelled by a shifted
+      one-loop entry corrected like the one-loop pools; the legs reads run --reshift-mass-scheme), or a file outside the bisected
+      list. Ruled out: the head map (same log line), the diagram encoder rewrite, the R-default config, resolve_target_keys/resolve_model_block,
+      read order, build mode, nondeterminism.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
