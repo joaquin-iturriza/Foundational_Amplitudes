@@ -71809,7 +71809,7 @@ entries:
     decision: D729
   owner:
     agent: aa4dd1e020c4a4080
-    state: working
+    state: closed
     since: '2026-12-02T16:50:03+00:00'
     state_at: '2026-12-02T22:02:27.930000+00:00'
     context: 294301
@@ -73883,31 +73883,29 @@ entries:
     '7': detach lxplus_recopy (site copy CC to lxplus of the 108 catalog_v4 pools the lxplus audit gate refused, with their
       sidecars); then restamp, then the v4 memmap prebuild on lxplus
   handoff:
-    state: '2026-12-02 ~18:45 (owner a70850ca6ce92c466). Step 6 lr search not yet out. JZ: restamp FA-jeanzay-1738bd48 OK
-      (9382+147 stamps carried, 0 differ); v4 memmap cache FA-jeanzay-3cc58b2c built; Daniel''s cache FA-jeanzay-561fa857
-      pending (prepost, Priority, no start estimate); memory profiles FA-jeanzay-c1487f3d (v4_qn rerun after the mem_profile_data
-      memmap-summary fix) and FA-jeanzay-4212c896 (dan_pid, after 561fa857). Step 6 waits on those two profiles. NEXT: set
-      gen_catalog_case MEM (placeholder 40G) to the larger measured peak plus room, regenerate configs, relaunch sweep/drive.py
-      over sweep/sweep_config_catcase_{v4,dan}_{qn,pid}.yaml --item catalog_case on every site up (--allow-jeanzay), plan
-      target 1.3 h of steps (--hours 2.2 incl 27 min load), 16 jobs; hand back trial run ids and end times. lxplus: data+env
-      ready (E13074), CC digests at lxplus SCRATCH/zz_catcase_digest_cc/, but its restamp (scripts/job_copy_digest.sh restamp)
-      and own caches are not run yet, and site pick does not allot lxplus (verify >180 s). Figures for Joaquin today (all
-      sent through the main session): talks/progress_dec2026/figs/dan_v4_talk (error bars, 95% bootstrap of the median), dan_v4_heldboth_talk
-      (drop a probe only when Daniel''s training holds the same process; no empty rows), dan_v4_interp_talk (Daniel''s split
-      held out from both, interpolation 44 / extrapolation 21, both networks on the same first 1e4 test events).'
-    decisions: 'Joaquin''s: D629, D646, D694-D697, D706, D708, D710, D721, D729; 2026-12-02 error bars on the deck figure
-      only, one bar type; held-out-from-both keeps Daniel''s interpolation kind (drop only same process); no empty rows. Mine:
-      copy_digest restamp hashes destination at restamp time (reviewer passed items 1-3); site probe_site tries one fresh
-      ssh before honouring a backoff (~/.local/bin/site, backup site.bak-20261202-backoff); dan_pid memory profiled as well
-      as v4_qn; same-events read on CC CPU with --lap-pe (trial_1262 legacy diagram parent); job_zero_shot_parent exits 1
-      on any probe error; mem_profile_data summary tolerant of memmap.'
-    ruled_out: CC for the memmap caches (9.4 GB free on /sps vs ~22 GB per cache); in-memory training (>40M events refused,
-      99 GB peak).
-    running: FA-jeanzay-561fa857 (Daniel's cache), FA-jeanzay-c1487f3d, FA-jeanzay-4212c896 (memory profiles); lxplus nothing.
-    files: sweep/gen_catalog_case.py, tools/copy_digest.py, scripts/job_copy_digest.sh, tools/mem_profile_data.py, scripts/job_zero_shot_parent.sh,
-      talks/progress_dec2026/talk_figs.py (dan_v4, dan_v4_heldboth, dan_interp), analysis/catalog_case/dan_heldout_in_v4.py,
-      analysis/catalog_case/dan_both_read.py, analysis/catalog_case/data/dan_both_v4test.json, recipes/catalog_case_dan_both/
-    written: '2026-12-02T16:37:56+00:00'
+    state: '2026-12-02 23:20 (owner aa4dd1e020c4a4080, closed at context limit). Step 6 lr search on JZ via sweep/drive.py
+      (detach catcase_lr_drive5, running): 2 trials training (FA-jeanzay-c31fcd57 v4_qn hp1860, -62f36a02 v4_pid hp1860, 6
+      CPUs, ~2.7 h each, limit 3:24), 10 pending (34b3593b a0809cac 4c47b676 5b0c53d5 bca0a350 2c69105b 5f2cc0eb 18aca751
+      a3cfbccb 719af0df, Slurm start 2026-12-03 06:20) submitted at 6 CPUs = 22.5 GB, too little (finding 23:20). NEXT, at
+      once: stop the driver, cancel those 10, rerun drive.py with --mem 48G --cpus 5 --hours 1.5 --disk-gb 1 --sites jeanzay
+      [+lxplus when ready] --allow-jeanzay --retry-lost/--retry-failed so they go at 13 CPUs (@b6cb9665e); record ids, plan
+      wait 6 on them, hand back ids and end times. Step 7 lxplus: detach lxplus_recopy (site copy CC->lxplus of the 108 v4
+      pools the audit gate FA-lxplus-81a54b42 refused; lists in my scratchpad lx_rel_cache.txt, lx_rel_data.txt) running;
+      then scripts/job_copy_digest.sh restamp on lxplus, the v4 memmap prebuild (gen_catalog_case --prebuild-args v4_qn; Daniel''s
+      cache FA-lxplus-c5eb930d built), then lxplus into the driver. Production --time from the trials'' measured rate.'
+    decisions: 'Joaquin''s: D629, D646, D694-D697, D706, D708, D710, D721, D724 (~135 GPU-h, recorded as item estimate), D729,
+      D734/D735, D737, D738 (configs fix wd 0.01, eta_min 1e-8, search lr only). Mine: lr search on JZ only (CC: no memmap
+      cache room, probe down; lxplus caches pending); MEM 48G from the memory profiles (page cache counted); drive.py: no
+      --mem on JZ, 3.75 GB per CPU; lgatr 2.0.0 installed in JZ env (pinned, verify checks slim_layers); no V100 twins (V100
+      estimate later than A100); site tool: env records verify pass, pick reads slurm test-only estimate on JZ (-C, no --mem),
+      held jobs not counted.'
+    ruled_out: CC for memmap caches (9.5 GB free of the group's 512 GB); V100 twins (start 2026-12-04); fewer validations
+      (validation costs ~0.1 s/step-equivalent; the stalls were memory).
+    running: drive.py catcase_lr_drive5 (local), FA-jeanzay-c31fcd57, -62f36a02 (training), 10 pending listed in state, detach
+      lxplus_recopy.
+    files: sweep/gen_catalog_case.py, sweep/sweep_config_catcase_{v4,dan}_{qn,pid}.yaml, sweep/drive.py, tools/mem_profile_data.py,
+      tools/check_site_data.py, requirements.txt, ~/.local/bin/site (backups site.bak-20261202-envverify, -jzest), sweeps_local/catcase_*
+    written: '2026-12-02T22:06:23+00:00'
   targets:
   - batch: catcase_dan_on_v4_smoke
     wall_h: 0.25
