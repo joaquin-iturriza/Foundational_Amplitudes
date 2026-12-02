@@ -78753,11 +78753,12 @@ entries:
     - every default made the actual config default
   decisions:
   - D741
-  next: '1: audit config/ defaults against the decisions in force (D685-D687, D697/D738, D706, D737, D721, batch D698-D700)
-    and set each as the real default; 2: write the guide (README section): HPs and what is fixed vs searched, fine-tune schedule
-    and warm-up, preprocessing (transform, R, shared standardization) with past pitfalls and their fixes, batch-size rule
-    by steps and data size incl. short small-batch trainings, data generation, submission; 3: send Joaquin the change list
-    for collaborators (D740)'
+  next:
+    1: Write the setup guide as a README.md section (every case, fixed vs searched, lr law, fine-tune start, preprocessing
+      and its past pitfalls, batch-size rule, data generation, sending runs, pinned environment), every value with its config
+      key and source; reviewed, committed, pushed
+    2: 'CPU check of the D738 defaults (ccj_4592d78c9f35, CC): config composition, model build, forward and backward through
+      the template'
   done_when: null
   notes_ref: null
   match: zz_setup_guide*
@@ -78774,3 +78775,14 @@ entries:
     state_at: '2026-12-02T20:53:23+00:00'
     context: 115782
     context_at: '2026-12-02T20:56:11+00:00'
+  step_why:
+    1:
+      feeds: 'D741: the collaborators'' reference'
+      if:
+      - 'reviewer passes: hand back with its commit for Joaquin'
+      - 'reviewer blocks: fix and re-check the same reviewer'
+    2:
+      feeds: 'D738: the defaults run as set'
+      if:
+      - 'passes: report D738 change list for collaborators (D740)'
+      - 'fails: read its log, fix, rerun'
