@@ -75183,10 +75183,9 @@ entries:
     4: 'Reverse direction of the threshold copy test: u u~ -> t t~ H held out with g g -> t t~ H trained (a short Daniel-split
       arm with the swapped hold-out); needs GPU training, held by D623 until critical_batch''s protocol is final; design then,
       with its GPU cost'
-    5: 'The 7 W-plus-b probes refused for unreproducible _smix labels (step 6 finding 2026-12-01): once the pools'' owner
-      (catalog_coverage) has found why the _smix val pools of W-plus-b processes are not reproduced by the current standalone
-      (the _smixq ones are, to 1e-10) and relabelled them, re-read the 7 under step 5''s design (REREAD of the legs_v4 batch:
-      legs_v4pools for their chunks, the atmap reads of 3 arms, collect) and redraw legs_v4_shape_errors with them'
+    5: 'Step 5 re-read consistency (finding 2026-12-02): read the determinism check FA-ccin2p3-99415f0e/9793a6cd (v4_trial1262
+      own chunk 2 vs the 12-01 read in git HEAD''s analysis/extrap_explain/data/legs_reads.npz; scratch copy legs_reads_old.npz);
+      then redraw legs_v4_shape_errors with all probes read at one commit, cold-read, hand back.'
     8: 'Step 8 close-out (relabel done on CC, finding 2026-12-02): read the CC -> lxplus copy of the 610 relabelled val/test
       pools (detached relabel_copy_lxplus) and check 3 pools'' sha against CC; read lxplus train _smix sidecar sizes (detached
       lxplus_train_sidecars2, scratchpad lx_train_sizes.txt: a .alphas.npy of 80 kB beside a 100000-row pool is stale; copy
@@ -75270,8 +75269,11 @@ entries:
     5:
       feeds: 'D632 for extra legs on catalog_v4: whether the no-copy reading holds on the W-parent probes too'
       if:
-      - 'relabelled: add them to the step 5 counts and figure'
-      - 'not relabellable: they stay listed apart as unreadable'
+      - 'chunk-2 re-read equals 12-01: find what differs in chunks 0,1,5 (read inputs per probe), then re-read so every probe
+        is at one commit, redraw, cold read, hand back'
+      - 'chunk-2 re-read differs: the zero-shot read is not reproducible: find the cause in tools/zero_shot_parent.py (diff
+        a56ea4b7a..92fa4fbb8 of the read path, seeds), fix, re-read all 6 chunks x 3 networks at one commit (and check the
+        copy test''s own reads), redraw'
     8:
       feeds: the catalog_v4 data every open entry trains and reads (D145 WT 1.4915)
       if:
