@@ -79,8 +79,8 @@ def _make_cell_cfg(outer_cfg, dataset, t_steps, cell_name):
     dyhpo.setdefault("n_startup", 10)
     dyhpo.setdefault("total_budget", outer_cfg["n_trials_per_level"] * 10)
 
-    from sweep.lr_law import apply_lr_law
-    return apply_lr_law({
+    from sweep.lr_law import apply_lr_law, require_audit
+    return apply_lr_law(require_audit({
         "cluster":           outer_cfg["cluster"],
         "paths":             outer_cfg["paths"],
         "sweep_name":        cell_name,
@@ -90,7 +90,7 @@ def _make_cell_cfg(outer_cfg, dataset, t_steps, cell_name):
         "fixed_params":      fixed,
         "search_space":      copy.deepcopy(outer_cfg["search_space"]),
         "lr_law":            copy.deepcopy(outer_cfg.get("lr_law")),
-    })
+    }, cell_name))
 
 
 # ---------------------------------------------------------------------------

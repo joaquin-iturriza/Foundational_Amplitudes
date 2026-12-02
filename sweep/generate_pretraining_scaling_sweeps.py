@@ -21,6 +21,7 @@ Usage:
 """
 
 import argparse
+import copy
 import json
 import math
 import os
@@ -495,7 +496,10 @@ def main():
     print(f"\nGenerating {len(cells)} sweep cells...")
     cell_dirs: list[str] = []
 
+    from sweep.lr_law import require_audit
     for cell_name, cfg in cells:
+        # D685/D738: its SEARCH_SPACE searches settled defaults, so a new cell is refused (a started one goes on)
+        require_audit(siteconf.resolve(copy.deepcopy(cfg)), cell_name)
         config_path = os.path.join(configs_dir, f"{cell_name}.yaml")
         with open(config_path, "w") as f:
             yaml.dump(cfg, f, default_flow_style=False)
