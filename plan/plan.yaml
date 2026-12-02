@@ -59922,6 +59922,30 @@ entries:
     - 16
     answered_at: '2026-12-01T00:16:11.943000+00:00'
     decision: D674
+  - ask: 'Scope: the one-loop target for processes with a top pair would change from R (D706) to R times Maitre''s learned
+      one-loop terms. On e+e- -> t tbar at one loop, R times the learned Coulomb (1/beta) and Sudakov (ln^2(s/m_t^2)) terms
+      halves R''s bulk error fine-tuned at D_train=1e4 (3.6e-5 vs 7.9e-5) and keeps the threshold error flat at 1.65 where
+      R''s grows to 7.3 at beta=1e-4; from scratch it is level; it changes nothing on the catalogue''s 28 loop classes (none
+      has a top). Do we make R K the one-loop target for processes with a heavy coloured leg, R alone everywhere else? Yes
+      means a switch that turns on only these loop terms on top of R (no tree dipoles, D677), tested and reviewed, then used
+      by every later one-loop top run.'
+    at: '2026-12-02T00:39:13+00:00'
+    searched: 'Decisions: D706 (''R is decided to be the thing that we use'') fixes R for all new runs; D677 drops Maitre+R
+      on the tree limits; none covers learned loop terms on top of R; CLAUDE.md: a change of target is Joaquin''s call. His
+      flagged messages, each read: 2026-12-01 (the ''maitre was actually doing something for the loop divergences while R
+      doesn''t maybe we can think about how to adapt this'' that opened step 20: asks to explore, adopts nothing); 2026-11-30T13:58
+      and 2026-12-01T16:48 (MK''s loop-target comments for loop_transfer_uudd: gg -> t tbar''s Coulomb singularity as a target,
+      no target choice); 2026-11-28T19:09 (meeting notes: the candidate list and per-structure switches, D624-D626, no choice);
+      2026-11-30T16:51 (Maitre alone loses in the bulk: tree targets); 2026-11-13T00:03 (fine-tuning keeps no edge: transfer,
+      not targets); 2026-11-14T04:31, 2026-11-10T02:08, 2026-11-15T17:28, 2026-11-16T20:00 (draft text, uploads, abstract,
+      style skill: no decision); 2026-11-17T01:19, 2026-11-17T03:17, 2026-11-17T02:12, 2026-10-27T02:14, 2026-10-05T21:17
+      (figure-readability comments); 2026-12-01T12:26, 2026-11-12T03:19, 2026-10-12T20:14, 2026-10-06T00:17, 2026-10-04T10:57,
+      2026-10-26T17:18, 2026-11-27T12:55, 2026-11-28T21:58, 2026-11-13T06:45, 2026-10-22T13:03, 2026-11-04T19:36, 2026-11-06T19:52,
+      2026-09-30T01:01, 2026-11-30T11:40 (HP windows, reruns, sites, transfer write-up, sampling, catalog, Laplace loss: other
+      questions, shared words only)'
+    blocks: the implementation of R K (step 20's code); everything else moves
+    blocks_steps: &id003
+    - 20
   step_why:
     5:
       feeds: correct checkpoint selection of every later run
@@ -68374,6 +68398,29 @@ entries:
     units: null
     start: '2026-12-01T01:12:09+00:00'
     at: '2026-12-01T01:12:09+00:00'
+  ask: 'Scope: the one-loop target for processes with a top pair would change from R (D706) to R times Maitre''s learned one-loop
+    terms. On e+e- -> t tbar at one loop, R times the learned Coulomb (1/beta) and Sudakov (ln^2(s/m_t^2)) terms halves R''s
+    bulk error fine-tuned at D_train=1e4 (3.6e-5 vs 7.9e-5) and keeps the threshold error flat at 1.65 where R''s grows to
+    7.3 at beta=1e-4; from scratch it is level; it changes nothing on the catalogue''s 28 loop classes (none has a top). Do
+    we make R K the one-loop target for processes with a heavy coloured leg, R alone everywhere else? Yes means a switch that
+    turns on only these loop terms on top of R (no tree dipoles, D677), tested and reviewed, then used by every later one-loop
+    top run.'
+  waiting_since: '2026-12-02T00:39:13+00:00'
+  searched: 'Decisions: D706 (''R is decided to be the thing that we use'') fixes R for all new runs; D677 drops Maitre+R
+    on the tree limits; none covers learned loop terms on top of R; CLAUDE.md: a change of target is Joaquin''s call. His
+    flagged messages, each read: 2026-12-01 (the ''maitre was actually doing something for the loop divergences while R doesn''t
+    maybe we can think about how to adapt this'' that opened step 20: asks to explore, adopts nothing); 2026-11-30T13:58 and
+    2026-12-01T16:48 (MK''s loop-target comments for loop_transfer_uudd: gg -> t tbar''s Coulomb singularity as a target,
+    no target choice); 2026-11-28T19:09 (meeting notes: the candidate list and per-structure switches, D624-D626, no choice);
+    2026-11-30T16:51 (Maitre alone loses in the bulk: tree targets); 2026-11-13T00:03 (fine-tuning keeps no edge: transfer,
+    not targets); 2026-11-14T04:31, 2026-11-10T02:08, 2026-11-15T17:28, 2026-11-16T20:00 (draft text, uploads, abstract, style
+    skill: no decision); 2026-11-17T01:19, 2026-11-17T03:17, 2026-11-17T02:12, 2026-10-27T02:14, 2026-10-05T21:17 (figure-readability
+    comments); 2026-12-01T12:26, 2026-11-12T03:19, 2026-10-12T20:14, 2026-10-06T00:17, 2026-10-04T10:57, 2026-10-26T17:18,
+    2026-11-27T12:55, 2026-11-28T21:58, 2026-11-13T06:45, 2026-10-22T13:03, 2026-11-04T19:36, 2026-11-06T19:52, 2026-09-30T01:01,
+    2026-11-30T11:40 (HP windows, reruns, sites, transfer write-up, sampling, catalog, Laplace loss: other questions, shared
+    words only)'
+  blocks: the implementation of R K (step 20's code); everything else moves
+  blocks_steps: *id003
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
