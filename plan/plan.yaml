@@ -75548,12 +75548,10 @@ entries:
       - 'the new behaviour is the correct one: the 12-01 reads (and the copy-test figures sent from them) are wrong: re-read
         all at one commit, say which figures sent to Joaquin change'
   owner:
-    agent: a00798da701491c66
-    state: closed
-    since: '2026-12-02T01:30:23+00:00'
-    state_at: '2026-12-02T04:04:25.263000+00:00'
-    context: 270330
-    context_at: '2026-12-02T04:02:17+00:00'
+    agent: ac09f80a4d90af638
+    state: working
+    since: '2026-12-02T04:11:28+00:00'
+    state_at: '2026-12-02T04:11:28+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
