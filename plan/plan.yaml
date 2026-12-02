@@ -71166,7 +71166,7 @@ entries:
       batch) replace the equal-epoch design it priced'
   owner:
     agent: a3644fabd50ef33a7
-    state: stopped
+    state: closed
     since: '2026-12-01T20:41:03+00:00'
     state_at: '2026-12-01T23:35:43.093000+00:00'
     context: 205423
@@ -72624,32 +72624,31 @@ entries:
   step_waits:
     '6': extrap_explain's relabel second pass (train pools, .alphas sidecars) and the 52 W-plus-b relabel (owner a6d078836b4d19700)
   handoff:
-    state: '2026-12-01 ~21:30 UTC. Joaquin: diagram encoder off (D709), compute matched as equal steps at equal batch (D710),
-      and (latest) L-GATr slim the default network, the comparison''s four cells in slim with the same HPs. LLoCa no-encoder
-      rates read (FA-ccin2p3-583ef2e9, V100-PCIE, step 4''s catalog_v4 cell: 91.9/146.3/253.0/469.5/901.8 ms at 2048..32768,
-      x0.919 to the 134.5 ms anchor); frontier redrawn on them (batch_frontier.py @497f858da: 4096 ~ 2048 on top; 330078 steps
-      = 10 of Daniel''s epochs; ~246 GPU-h) but SUPERSEDED by slim, not to be sent. Daniel''s no-encoder profile FA-ccin2p3-fcb20d40
-      failed at load in all six runs: his train pools'' .npy are absent on CC (only .recipe.json/.identity.json sidecars left,
-      so the prebuild FA-ccin2p3-17628c8c ''cached'' everything and built nothing); datagen._is_cached now requires the .npy
-      (65152228c). Next: step 7 (slim rates: rebuild Daniel''s train pools, design + review + one short slim profile job on
-      both catalogues, frontier, step count, price), then step 6 (the comparison), which waits on extrap_explain''s relabel
-      of the 52 W-plus-b classes (owner a6d078836b4d19700).'
-    decisions: 'Joaquin''s: D629, D646, D649, D685-D687, D692-D697, D708, D709 (encoder off), D710 (equal steps at equal batch),
-      go ~285 GPU-h, 2026-12-01 slim default for the comparison; batch from the frontier. Mine: step count = 10 of Daniel''s
-      epochs at the frontier''s batch (coordinator''s suggestion, his chosen horizon); profile rates scaled by the same-job
-      anchor when it differs >4% (design); Daniel''s rate from trial_0058''s no-encoder 0.412 s anchor when not measured (stated
-      as anchor); lr search 4 trials per cell at a quarter horizon; fine-tune batch 128 at tree 1e3/1e4, searched at 1e2 and
-      for gg->ZH; job_catalog_v3_short.sh forces use_diagrams false for scratch arms only (warm-started arms keep their encoder
-      parents); wt-diagenc-fast merged (9a5729200, exact).'
-    ruled_out: 'encoder speedup as the fix (D709: encoder off; merged anyway for encoder-parent fine-tunes); batch 4096 x
-      10 epochs at 761 GPU-h (withdrawn); equal-epoch generation (D708); Daniel''s cell on trial_0058''s memmap cache (no
-      derived inputs / no deep cache); the LLoCa no-encoder frontier (superseded by slim)'
-    running: none of catalog_case's own
-    files: analysis/catalog_case/batch_frontier.py (STEP_S from the profile), data/batch_frontier.json, figs/batch_frontier.png;
-      scripts/job_step_profile.sh (sets catalog_case, catalog_case_nodiag_v4, catalog_case_nodiag_dan; RUN_SUMMARY end marker
-      bfeabcd50); scripts/job_catalog_v3_short.sh (ENC off); datagen.py _is_cached; recipes/catalog_daniel_train.yaml; profile
-      logs CC $SCRATCH/zz_step_profile_65431760 (v4 nodiag), _65433727 (dan, failed)
-    written: '2026-12-01T20:30:42+00:00'
+    state: '2026-12-02 ~01:00 UTC. Step 7 done: slim step rates on both catalogues (V100-PCIE, step 4''s cell on config/ defaults):
+      ours 103.4/105.7/139.2/239.7/393.0 ms, Daniel''s 96.2/103.5/135.7/211.0/362.8 ms at 2048..32768 (FA-ccin2p3-ca1d6209,
+      -55be695a; anchor 105.8 vs 105.7). Frontier at slim rates (batch_frontier.py @984461c33, fig @1a4044238): 8192 on top
+      at fixed GPU-h (-4.733 at 25 h; 4096 -0.026 behind). Step 6 rewritten: B=8192, 165039 steps (10 of Daniel''s epochs,
+      12.3 of ours), ~154 GPU-h. Data ready: Daniel''s 1352 train pools on CC (copied from lxplus), extrap_explain''s relabel
+      ended (WT 1.4915, 52 W-plus-b classes included), off-shellness masks built N=P on both catalogues. The frontier figure
+      + price went to the main session for Joaquin. Next: step 6''s design (revise the batch-4096 design record of 2026-12-01T16:05
+      and its FIX points: launch path on config/ defaults with the slim key list, not base_config/job_catalog_v3_short.sh;
+      in-memory whole pools: catalog_v4 fit 128G in preproc_settle smokes, Daniel''s 135.2M events (~7% more particles) not
+      measured -> the D395 smoke reads peak RSS; CC disk ~15 GB free rules out a memmap cache; lr search per D696 at a quarter
+      horizon; fine-tune grid 4 targets x 3 D_train was flagged in that FIX as Joaquin''s call), review, smoke, submit.'
+    decisions: 'Joaquin''s: D629, D646, D692-D697, D701, D708, D709, D710, D721 (slim), and ''2. yes, go'' (2026-12-01T17:22,
+      the go recorded in plan notes as ~285 GPU-h; NOT in the ledger: site decisions has no catalog_case approve at that cost,
+      so step 6 at ~154 GPU-h > 100 needs that go recorded by the main session (site decide) or confirmed before submission).
+      Mine: batch 8192 from the slim frontier (fixed-GPU-h top; 4096 within 0.026, the LLoCa L(S) and B_crit carried to slim,
+      an estimate); step count = 10 of Daniel''s epochs at that batch (D694 with D710); rates used as read (anchor within
+      0.1%); slim launched on config/ defaults with every non-model key of v4_het_default25 that differs set explicitly (job_step_profile.sh
+      catalog_case_slim_*), resolved-config diff leaves only ema_decay; slim xformers fix bf8a903ed (lgatr 2.0''s backend
+      refuses torch<2.4).'
+    ruled_out: LLoCa frontiers (superseded by D721); job_catalog_v3_short.sh / base_config for slim (its saved LLoCa model
+      dict); MadEvent regeneration of Daniel's train pools (they were on lxplus); memmap caches on CC (no disk)
+    running: none
+    files: 'analysis/catalog_case/batch_frontier.py, data/batch_frontier.json, figs/batch_frontier.png; scripts/job_step_profile.sh
+      (catalog_case_slim_v4/_dan: the slim key list); models/lgatr_slim_mup.py (_xformers_block_attention), tests/test_slim_heterosc.py'
+    written: '2026-12-02T00:00:40+00:00'
   targets:
   - batch: catcase_dan_on_v4_smoke
     wall_h: 0.25
