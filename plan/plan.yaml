@@ -71824,6 +71824,23 @@ entries:
       read was lost (the result line was read once and not printed); rewritten to keep the lists on CC (SCRATCH/zz_catcase_copy_{data,cache}.txt)
       and resubmitted. JZ WORK inode scan (du --inodes) running. site pick still reports jeanzay ''DOWN in connection backoff''
       while site run on jeanzay answers.'
+  - at: '2026-12-02T06:08:09+00:00'
+    text: '2026-12-02 ~08:10: (1) HD5 rebuild: the 2nd try (FA-ccin2p3-ae4db5da) stopped at DISK_LOW again (11.6 GB free on
+      /sps, floor 16.5; the debris job had freed only 0.12 GiB) because job_unshift_pools.sh put MadEvent run dirs on /sps,
+      not on node-local TMPDIR (D180): fixed @e4bfef5b0. The 3rd try (FA-ccin2p3-6f56ab10) got past the disk check, but these
+      pools set lhe.parts, and prebuild refuses them in series. Built through tools/lhe_parts.py instead (queue hd5_rebuild_catcase,
+      probe file lhe_probe_yields_hd_h5.json, worker FA-ccin2p3-22415944): both test pools assembled (8/8 tasks, 0 failed).
+      Re-audit of HD5 val,test (FA-ccin2p3-01cb9094) then the gate over every step-6 recipe (FA-ccin2p3-aa37a128, afterok).
+      (2) Smoke ba8cccee ran nothing: runs/catcase_smoke_* from the first smoke already existed, so run.py refused, and the
+      job still ended COMPLETED. Fixed: fresh names catcase_smoke2_* (@db16ae9e7), smoke resubmitted as FA-ccin2p3-eedfb690.
+      job_seed_batch.sh now exits 1 when any run of its chunk fails (@311e3975e). (3) JZ data: the CC file list (scratchpad
+      flist.py, one directory listing per directory) gives data root 44809 files / 15.7 GB (train recipes all roles plus probe
+      and held-out val,test) and cache 16687 files / 60.6 GB. Diagram sidecars needed: 3600. JZ WORK inodes: 476594/500000
+      used. By lfs find: checkout 276897, mg5amcnlo 98056, datasets 5460, so the data needs ~22k more inodes freed on WORK.
+      Cache, diagrams and the V100 Laplacian PE table are being copied to JZ (detached jz_copy_cache_diag). (4) Laplacian
+      PE table (coordinator): step 6 never feeds lap_pe to the model. use_diagrams and use_pair_bias are false, and the only
+      diagram path, _setup_offshell_masks, uses masks and M² only. The extrap_explain owner was asked to put the missing-table
+      refusal on the encoder paths only.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
