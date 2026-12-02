@@ -104,11 +104,12 @@ def test_unshift_restores_madloop_finite_part(patched, tmp_path, pre):
     assert 0 < share < 1
 
 
-@pytest.mark.parametrize("passes", [True, False, None])
+@pytest.mark.parametrize("passes", [True, False, None, "neither"])
 def test_correct_holds_new_id_until_check(patched, tmp_path, monkeypatch, passes):
     """tools/unshift_pools.correct writes the new recipe_id only when its re-evaluation check passes; a failed check
     leaves the stored pool, its recipe.json and its Born identity as they were, the corrected file beside it; a pool
-    whose rows do not reproduce with the stored shift (passes None: labelled after the fix) is left untouched."""
+    whose rows reproduce unshifted only (passes None: labelled after the fix) keeps its rows and gets the new id and
+    Born identity (already_unshifted); one that reproduces neither way is left untouched."""
     import json
     import unshift_pools as U
     import mg5_pipeline_final as mg
@@ -122,20 +123,24 @@ def test_correct_holds_new_id_until_check(patched, tmp_path, monkeypatch, passes
     before = U._sha(pool)
     monkeypatch.setattr(U, "_sidecar_ok", lambda p: True)
     monkeypatch.setattr(U, "_born_of", lambda *a, **k: {"n_evaluated": 200, "n_unusable": 0, "max_rel": 0.0,
-                                                         "n_rel_above_1e-6": int(not (passes or
-                                                                                   (passes is False and k.get("stored_shift"))))})
+                                                         "n_rel_above_1e-6": int(not (passes is True or
+                                                                                   (passes is False and k.get("stored_shift")) or
+                                                                                   (passes is None and not k.get("stored_shift"))))})
     e = {"pool": pool, "virt_base": "ee_ttbar", "process": "ee_ttbar_nlo", "m": 172.5, "prefactor": False,
          "alphas_mz": 0.118}
     rec = U.correct(e, str(tmp_path))
     side = json.load(open(pool + ".recipe.json"))
     ident = json.load(open(NV.born_path(pool) + ".json"))["pool_identity"]
     assert not os.path.exists(pool + ".shifted")
-    if passes:
+    if passes is True:
         assert rec["status"] == "corrected" and side["mass_shift"] == "none" and side["recipe_id"] == rec["recipe_id"]
         assert U._sha(pool) != before and ident != "old"
     elif passes is False:
         assert rec["status"] == "check_failed" and side == r and ident == "old"
         assert U._sha(pool) == before and os.path.exists(pool + ".unshifted")
+    elif passes is None:
+        assert rec["status"] == "already_unshifted" and side["mass_shift"] == "none" and side["recipe_id"] == rec["recipe_id"]
+        assert side["recipe_id"] != r["recipe_id"] and ident != "old" and U._sha(pool) == before
     else:
         assert rec["status"] == "no_sidecar" and side == r and ident == "old" and U._sha(pool) == before
 

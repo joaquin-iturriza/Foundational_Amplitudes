@@ -201,7 +201,23 @@ def correct(e, workdir):
         s = _born_of(vb, pool, tag + ".pre.npz", n=N_CHECK, stored_shift=True, pre=e["prefactor"], amz=e["alphas_mz"])
         rec["reproduce"] = {k: s.get(k) for k in ("n_unusable", "max_rel", "n_rel_above_1e-6")}
         if s["n_unusable"] or s["n_rel_above_1e-6"]:
-            rec["status"] = "no_sidecar"
+            # labelled after the 11-28 fix: the same rows reproduce unshifted, so only the stamp and id are stale
+            u = _born_of(vb, pool, tag + ".pre_unshifted.npz", n=N_CHECK, pre=e["prefactor"], amz=e["alphas_mz"])
+            rec["reproduce_unshifted"] = {k: u.get(k) for k in ("n_unusable", "max_rel", "n_rel_above_1e-6")}
+            if u["n_unusable"] or u["n_rel_above_1e-6"]:
+                rec["status"] = "no_sidecar"
+                return rec
+            side = pool + ".recipe.json"
+            r = json.load(open(side))
+            assert mg.recipe_id(r) == r["recipe_id"], f"{side}: recipe_id does not recompute"
+            r["mass_shift"] = "none"
+            r["recipe_id"] = rec["recipe_id"] = mg.recipe_id(r)
+            json.dump(r, open(side + ".tmp", "w"), indent=1)
+            os.replace(side + ".tmp", side)
+            json.dump({"pool_identity": pool_identity(pool), "n_rows": int(np.load(pool, mmap_mode="r").shape[0])},
+                      open(born_path(pool) + ".json", "w"))
+            rec["status"] = "already_unshifted"
+            rec["wall_s"] = time.time() - rec.pop("t0")
             return rec
     d = np.load(pool)
     born = np.load(born_path(pool))
