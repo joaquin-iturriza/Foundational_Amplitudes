@@ -60037,12 +60037,10 @@ entries:
       - 'ratio within 1.51 either way (level): reported with the figure; at a level result an extension decides the verdict,
         his call'
   owner:
-    agent: a2176eb3a948a6880
-    state: closed
-    since: '2026-12-02T03:37:36+00:00'
-    state_at: '2026-12-02T21:14:59+00:00'
-    context: 301635
-    context_at: '2026-12-02T21:14:14+00:00'
+    agent: aec609ff4eda0ae87
+    state: working
+    since: '2026-12-02T21:18:59+00:00'
+    state_at: '2026-12-02T21:18:59+00:00'
   designs:
   - at: '2026-11-28T19:58:30+00:00'
     question: 'Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625):
