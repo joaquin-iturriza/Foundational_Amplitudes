@@ -43,7 +43,7 @@ KEYS = {   # job_step_profile.sh catalog_case_slim_* (SLIM + CELL), less its pro
     # site is built by scripts/job_mmap_prebuild.sh with prebuild_args(<cell>)
     "data.memmap": "true",
 }
-MEM = "40G"   # the memmap host need, measured by the CPU check of 2026-12-02 (set below once read)
+MEM = "40G"   # placeholder, NOT measured: replaced by the peak of the memmap memory profile (tools/mem_profile_data.py) plus room once it reads
 
 
 def cell_config(name):
