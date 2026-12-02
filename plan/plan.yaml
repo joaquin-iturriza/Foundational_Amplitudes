@@ -78804,8 +78804,9 @@ entries:
   match: zz_setup_guide*
   evidence:
     runs: []
-    commit: de74bda34
-    paths: []
+    commit: 00e884ca0
+    paths:
+    - README.md
   dead_ends: []
   asks: []
   owner:
