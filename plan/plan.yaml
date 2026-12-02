@@ -67681,6 +67681,14 @@ entries:
       0.1 edge and x3 widening <- the passed step 18 design's edge rule, work approved by D674 (the 0.1 fraction and the factor
       3, the sampler's extend_factor default, are mine); 8 more trials <- D633's 8-trial budget, the same as the first search;
       55 GPU-h <- D672 names the work, under 100 GPU-h
+    passed_at: '2026-12-02T03:47:49+00:00'
+    reviewer: 'Re-review after FIX on the wave layout: waves now [3,3,2,4,4] (config @7453d917c, only that line changed vs
+      04082c6b4), the 8 guided trials in two batches, wall ~17 h restated, cost 55 GPU-h unchanged. Check 2: summary.txt val_loss
+      1.44e-5/1.60e-5 at wd ~1.1e-3 vs 1.03e-4/1.07e-4 at wd 0.125/0.243 (7x), best at window positions 0.96/0.02/0.98/0.93
+      (at_edge, EDGE 0.1). Check 3: one seed per D645, repair reads a 7x gap between trials; comparison bar 1.51 from d539s.json
+      unchanged. Trial addition is the passed design''s own edge remedy approved by D674; slim matched if it also hits an
+      edge. Disk 8 x 41 MB vs 12 GB free on CC. Searched for check 5: extend_sweep, window edge, at the edge, edge repair,
+      zngarch in docs/results.tex, the entry, site decisions: no prior repair of this search.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
