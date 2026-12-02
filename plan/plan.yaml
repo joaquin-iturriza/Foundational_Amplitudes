@@ -60016,9 +60016,9 @@ entries:
         is adopted for good'
   owner:
     agent: a2176eb3a948a6880
-    state: working
+    state: stopped
     since: '2026-12-02T03:37:36+00:00'
-    state_at: '2026-12-02T04:51:50.834000+00:00'
+    state_at: '2026-12-02T04:54:41.823000+00:00'
     context: 152552
     context_at: '2026-12-02T04:53:30+00:00'
   designs:
@@ -71514,7 +71514,7 @@ entries:
     agent: a318375d6804b0bc7
     state: working
     since: '2026-12-02T02:45:55+00:00'
-    state_at: '2026-12-02T04:51:52.764000+00:00'
+    state_at: '2026-12-02T05:02:25.383000+00:00'
     context: 264462
     context_at: '2026-12-02T05:02:08+00:00'
   findings:
@@ -75612,9 +75612,9 @@ entries:
         all at one commit, say which figures sent to Joaquin change'
   owner:
     agent: ac09f80a4d90af638
-    state: stopped
+    state: working
     since: '2026-12-02T04:11:28+00:00'
-    state_at: '2026-12-02T04:40:53.783000+00:00'
+    state_at: '2026-12-02T05:01:48.437000+00:00'
     context: 192914
     context_at: '2026-12-02T04:52:44+00:00'
   designs:
