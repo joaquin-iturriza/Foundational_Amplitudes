@@ -98,7 +98,7 @@ def main():
                 ax.plot([v], [len(arms) - 1 - arms.index(a)], "o", color=ps.C.blue, mfc=ps.C.blue if ok is not False else "none")
             ax.set_yticks(range(len(arms)))
             ax.set_yticklabels([ARMS[a] for a in arms][::-1])
-            ax.set_ylim(-1.6, len(arms) + 0.4)   # an empty row on top holds the process label, one at the bottom the one-line legend
+            ax.set_ylim(-1.6, len(arms) + 0.9)   # an empty row on top holds the process label, one at the bottom the one-line legend
             ax.set_xscale("log")
             xs = [p.get_xdata()[0] for p in ax.lines]
             ax.set_xlim(10 ** math.floor(math.log10(0.8 * min(xs))), 10 ** math.ceil(math.log10(1.25 * max(xs))))   # whole decades: two labelled ticks at least
