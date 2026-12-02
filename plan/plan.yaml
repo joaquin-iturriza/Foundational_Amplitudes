@@ -57924,9 +57924,9 @@ entries:
     decision: D644
   owner:
     agent: a1bbc977a9f18f895
-    state: working
+    state: stopped
     since: '2026-12-02T00:18:47+00:00'
-    state_at: '2026-12-02T00:18:47+00:00'
+    state_at: '2026-12-02T00:34:41.105000+00:00'
     context: 158991
     context_at: '2026-12-02T00:35:38+00:00'
   findings:
@@ -74876,9 +74876,9 @@ entries:
       - 'a run listed by stale_alphas_runs: to the main session for Joaquin with the list'
   owner:
     agent: a90df9bdef5e5dc3a
-    state: stopped
+    state: working
     since: '2026-12-01T23:43:09+00:00'
-    state_at: '2026-12-02T00:28:34+00:00'
+    state_at: '2026-12-02T00:35:13.871000+00:00'
     context: 166064
     context_at: '2026-12-02T00:11:56+00:00'
   designs:
