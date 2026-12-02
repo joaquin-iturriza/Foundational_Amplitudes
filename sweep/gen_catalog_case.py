@@ -36,7 +36,7 @@ KEYS = {   # job_step_profile.sh catalog_case_slim_* (SLIM + CELL), less its pro
     "training.loss": "HETEROSC", "training.loss_aggregation": "mean", "seed": 42,
     "++data.target_physics_antenna": "true", "++data.target_physics_dim_ref": "shat",
     "++data.target_physics_dim_only": "true", "++data.target_physics_orders": "true",
-    "++data.target_physics_iden": "true", "data.internal_mass_pdgs": "'[23,6,25,24]'",
+    "++data.target_physics_iden": "true", "data.internal_mass_pdgs": "[23,6,25,24]",
     "training.muon_weight_decay": 0.01, "training.cosanneal_eta_min": 1e-8, "training.cosanneal_warmup_frac": 0.10,
     "ema": "false", "training.regularization_lambda": 1e-8, "training.batchsize": B, "data.require_audit": "true",   # slim has no diagram encoder (D709)
 }

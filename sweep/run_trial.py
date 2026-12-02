@@ -345,6 +345,10 @@ def build_command(cfg, hp_params, run_dir, run_idx, result_path, t_steps,
     skip_keys = {"training.iterations"}
     for key, val in cfg.get("fixed_params", {}).items():
         if key not in skip_keys:
+            # the command is an argv, never a shell line: a quoted list reaches Hydra as a string (Hydra keeps quotes
+            # as its string syntax, so a quoted scalar such as layout "2.0" is meant and allowed)
+            assert not (isinstance(val, str) and val[:1] in "'\"" and val[-1:] == val[:1] and val[1:2] in "[{"), \
+                f"fixed_params {key}={val}: a quoted list or dict reaches Hydra as a string (write it bare)"
             cmd.append(f"{pre}{key}={val}")
 
     # Suggested HP params
