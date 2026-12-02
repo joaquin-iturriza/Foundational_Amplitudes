@@ -74,6 +74,7 @@ What changed, and why
    has no analogue without prefix tokens and is refused by the wrapper.
 """
 
+import contextlib
 import json
 import math
 
@@ -155,6 +156,52 @@ def rows_at_table(a, table):
 # eigenspace (b b~ > h h: eigenvalue 1 twice) eigh's basis is whatever the machine's LAPACK kernel returns, and a
 # model learned that basis: read on another CPU kernel the same model gave MSE 0.4173 against 0.2791 (dan_zeroshot_v4).
 LAP_PE_TABLE = {}
+# Inside lap_pe_scope (the diagram encoders' set-up, experiment._lap_pe_basis): every PE handed to an encoder is kept
+# in LAP_PE_SERVED (the run's own basis, saved with it), and under strict (an eval-only read) a graph outside
+# LAP_PE_TABLE refuses instead of being computed on this node's LAPACK kernel. Outside a scope nothing is refused
+# (the off-shellness masks build diagrams too and never read their PEs).
+LAP_PE_SERVED = None
+LAP_PE_STRICT = False
+
+
+class LapPEMissing(KeyError):
+    pass
+
+
+@contextlib.contextmanager
+def lap_pe_scope(strict):
+    global LAP_PE_SERVED, LAP_PE_STRICT
+    prev = (LAP_PE_SERVED, LAP_PE_STRICT)
+    LAP_PE_SERVED, LAP_PE_STRICT = {}, bool(strict)
+    try:
+        yield LAP_PE_SERVED
+    finally:
+        LAP_PE_SERVED, LAP_PE_STRICT = prev
+
+
+def serve_lap_pe(key, shape, compute):
+    """the PE of one graph: from the table, else computed here (refused under a strict scope)"""
+    hit = LAP_PE_TABLE.get(key)
+    if hit is None or tuple(hit.shape) != tuple(shape):
+        if LAP_PE_STRICT:
+            raise LapPEMissing(f"Laplacian PE of graph {key[:40]} is in no loaded basis table: computed on this node it "
+                               f"would take this CPU's LAPACK basis, not the one the network trained with (extrap_explain "
+                               f"step 5). Extend the parent's table on its training node kind "
+                               f"(evaluate_daniels_catalog/lap_pe_table.py --sidecars) or name it in model.lap_pe_tables")
+        hit = np.asarray(compute(), np.float32)
+    if LAP_PE_SERVED is not None:
+        LAP_PE_SERVED[key] = hit
+    return np.array(hit, dtype=np.float32, copy=True)
+
+
+def save_lap_pe_table(path, table, meta):
+    """{key: (n, k)} as .npz: keys, n and k per key, the flattened PEs, meta (json)"""
+    keys = sorted(table)
+    arr = [np.asarray(table[k], np.float32) for k in keys]
+    np.savez_compressed(path, keys=np.array(keys, dtype=str), n=np.array([a.shape[0] for a in arr], dtype=np.int64),
+                        k=np.array([a.shape[1] for a in arr], dtype=np.int64),
+                        flat=np.concatenate([a.ravel() for a in arr]) if arr else np.zeros(0, np.float32),
+                        meta=np.array(json.dumps(meta)))
 
 
 def load_lap_pe_table(path):
@@ -162,6 +209,10 @@ def load_lap_pe_table(path):
     (keys, n per key, the stacked pe rows; evaluate_daniels_catalog/lap_pe_table.py --sidecars)"""
     if str(path).endswith(".npz"):
         z = np.load(path)
+        if "flat" in z:                                  # save_lap_pe_table: per-key (n, k)
+            sz = z["n"] * z["k"]
+            parts = np.split(z["flat"].astype(np.float32), np.cumsum(sz)[:-1]) if len(sz) else []
+            return {str(key): p.reshape(n, k) for key, p, n, k in zip(z["keys"], parts, z["n"], z["k"])}
         rows = np.split(z["pe"].astype(np.float32), np.cumsum(z["n"])[:-1]) if len(z["n"]) else []
         return dict(zip(map(str, z["keys"]), rows))
     with open(path) as f:
@@ -180,9 +231,12 @@ def laplacian_pe(adj, k):
     n = adj.shape[0]
     if n == 0:
         return np.zeros((0, k), dtype=np.float32)
-    hit = LAP_PE_TABLE.get(lap_pe_key(adj))
-    if hit is not None and hit.shape == (n, k):
-        return hit.copy()
+    key = lap_pe_key(adj) if k == 8 else f"k{k}:{lap_pe_key(adj)}"
+    return serve_lap_pe(key, (n, k), lambda: _laplacian_pe_here(adj, k))
+
+
+def _laplacian_pe_here(adj, k):
+    n = adj.shape[0]
     a = adj.astype(np.float32)
     deg = a.sum(axis=1)
     with np.errstate(divide="ignore"):

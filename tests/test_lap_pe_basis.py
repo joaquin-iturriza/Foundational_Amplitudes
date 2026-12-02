@@ -1,0 +1,84 @@
+"""Laplacian-PE basis (extrap_explain step 5): a read takes the basis the network trained with, never this CPU's."""
+import os
+import sys
+import tempfile
+
+import numpy as np
+import pytest
+from omegaconf import OmegaConf
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from models import diagram_encoder_llm4lhc as dge  # noqa: E402
+
+STAR = np.zeros((6, 6), bool)          # 2 -> 2 s-channel: legs 0,1 on vertex 4, legs 2,3 on vertex 5 (degenerate)
+for i, j in ((0, 4), (1, 4), (2, 5), (3, 5), (4, 5)):
+    STAR[i, j] = STAR[j, i] = True
+
+
+def setup_function():
+    dge.LAP_PE_TABLE.clear()
+
+
+def test_strict_scope_refuses_a_graph_outside_the_tables():
+    with dge.lap_pe_scope(strict=True):
+        with pytest.raises(dge.LapPEMissing):
+            dge.laplacian_pe(STAR, 8)
+    dge.laplacian_pe(STAR, 8)          # outside a scope (off-shellness masks): computed, never refused
+
+
+def test_table_hit_is_served_and_recorded():
+    fake = np.full((6, 8), 0.5, np.float32)
+    dge.LAP_PE_TABLE[dge.lap_pe_key(STAR)] = fake
+    with dge.lap_pe_scope(strict=True) as served:
+        assert np.array_equal(dge.laplacian_pe(STAR, 8), fake)
+    assert list(served) == [dge.lap_pe_key(STAR)]
+
+
+def test_ours_encoder_goes_through_the_same_table():
+    from diagram_graphs import _laplacian_pe
+    with dge.lap_pe_scope(strict=True):
+        with pytest.raises(dge.LapPEMissing):
+            _laplacian_pe(STAR.astype(float), 8)
+    with dge.lap_pe_scope(strict=False) as served:
+        pe = _laplacian_pe(STAR.astype(float), 8)
+    assert pe.shape == (6, 8) and list(served) == ["ours8:" + dge.lap_pe_key(STAR)]
+
+
+def test_save_load_roundtrip():
+    with tempfile.TemporaryDirectory() as d:
+        t = {dge.lap_pe_key(STAR): np.arange(48, dtype=np.float32).reshape(6, 8), "k4:x": np.ones((2, 4), np.float32)}
+        dge.save_lap_pe_table(os.path.join(d, "b.npz"), t, {"cpu": "x"})
+        back = dge.load_lap_pe_table(os.path.join(d, "b.npz"))
+        assert set(back) == set(t) and all(np.array_equal(back[k], t[k]) for k in t)
+
+
+def _stub(run_dir, train, **model):
+    from experiment import AmplitudeExperiment
+    s = type("S", (), {})()
+    s.cfg = OmegaConf.create({"run_dir": run_dir, "train": train, "fine_tune": {"pretrained_path": None},
+                              "model": {"lap_pe_tables": [], **model}})
+    return lambda: AmplitudeExperiment._lap_pe_basis(s)
+
+
+def test_training_records_its_basis_and_a_read_reuses_it():
+    with tempfile.TemporaryDirectory() as d:
+        with _stub(d, True)():
+            pe = dge.laplacian_pe(STAR, 8)
+        assert os.path.exists(os.path.join(d, "lap_pe_basis.npz"))
+        dge.LAP_PE_TABLE.clear()
+        with _stub(d, False)():        # an eval-only re-read in the run's directory: its own basis, strict
+            assert np.array_equal(dge.laplacian_pe(STAR, 8), pe)
+
+
+def test_read_without_recorded_basis_or_table_is_refused():
+    with tempfile.TemporaryDirectory() as d:
+        with pytest.raises(RuntimeError, match="records no Laplacian basis"):
+            with _stub(d, False)():
+                pass
+        with pytest.raises(FileNotFoundError):
+            with _stub(d, False, lap_pe_tables=[os.path.join(d, "missing.npz")], lap_pe_legacy_parent=True)():
+                pass
+
+
+if __name__ == "__main__":
+    sys.exit(pytest.main([__file__, "-q"]))

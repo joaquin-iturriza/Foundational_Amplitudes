@@ -174,9 +174,17 @@ def _laplacian_pe(adj, k):
     Returns ``(n_nodes, k)``.
     """
     n = adj.shape[0]
-    pe = np.zeros((n, k), dtype=np.float32)
     if n <= 1:
-        return pe
+        return np.zeros((n, k), dtype=np.float32)
+    # through the basis table of models.diagram_encoder_llm4lhc (its eigenvectors are LAPACK-kernel dependent: a read
+    # on another CPU must take the training node's basis, extrap_explain step 5)
+    from models.diagram_encoder_llm4lhc import lap_pe_key, serve_lap_pe
+    return serve_lap_pe(f"ours{k}:{lap_pe_key(adj > 0)}", (n, k), lambda: _laplacian_pe_here(adj, k))
+
+
+def _laplacian_pe_here(adj, k):
+    n = adj.shape[0]
+    pe = np.zeros((n, k), dtype=np.float32)
     deg = adj.sum(axis=1)
     dinv = np.where(deg > 0, 1.0 / np.sqrt(deg), 0.0)
     lap = np.eye(n) - (dinv[:, None] * adj * dinv[None, :])

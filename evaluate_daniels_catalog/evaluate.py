@@ -98,6 +98,9 @@ def score(name, pool, n_val, n_score, model, seed=42):
         cfg.run_dir = parent
         cfg.seed = int(seed)
         cfg.data.unaugmented_roles = ["train", "val"]    # uid None reaches model_momenta_chunks: keyed per event below
+        # a legacy diagram network: its Laplacian basis is the table below (experiment._lap_pe_basis refuses otherwise)
+        cfg.model.lap_pe_tables = [os.environ.get("EVALUATE_LAP_PE", os.path.join(HERE, "model", "lap_pe.json"))]
+        cfg.model.lap_pe_legacy_parent = True
     OmegaConf.save(cfg, os.path.join(parent, "config.yaml"))
     recipe = os.path.join(tmp, name + ".yaml")
     yaml.safe_dump({"processes": [{"name": name, "sqrts": [13000, 13000], "n_train": 0, "n_val": n_val, "n_test": 0}]},

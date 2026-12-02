@@ -120,6 +120,13 @@ diagram_encoder:             # graph-transformer hyperparameters (standard-param
 # embedding (after linear_in), n_scalars unchanged; d_diag, diagram_encoder, the virtuality and
 # scanned-mass options do not apply. Needs a sidecar for every process.
 diagram_encoder_impl: ours
+# Laplacian-PE basis tables (with use_diagrams): a degenerate eigenspace's basis is the CPU's LAPACK kernel's, so every
+# node takes these, computed on CC V100 nodes (experiment._lap_pe_basis; each must exist, the run records their sha256
+# and every PE it served in lap_pe_basis.npz). Jean Zay and lxplus need $DATA_DIR/lap_pe copied from ccin2p3.
+lap_pe_tables:
+  - ${oc.env:PROJECT_DIR,.}/evaluate_daniels_catalog/model/lap_pe.json
+  - ${oc.env:DATA_DIR,data}/lap_pe/catalog_v4_v100.npz
+lap_pe_legacy_parent: false  # an eval-only read of a parent without lap_pe_basis.npz: true once lap_pe_tables names its training node kind's table
 diagram_encoder_llm4lhc:     # their defaults (config/graph_pooled.yaml, App. B)
   mode: pooled               # pooled | pooled_external (per_diagram has no injection site here)
   hidden_size: 256           # encoder width (SP, fixed); out_proj maps it to the backbone width

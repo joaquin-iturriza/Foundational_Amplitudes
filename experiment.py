@@ -891,23 +891,25 @@ class AmplitudeExperiment(BaseExperiment):
             if self._use_diagrams and self._diag_impl == "llm4lhc":
                 # arXiv:2606.23791's encoder: its vector is added to the token
                 # embeddings inside the backbone, so n_scalars is NOT widened.
-                self._setup_diagram_set_llm4lhc(list(self.cfg.data.dataset))
+                with self._lap_pe_basis():
+                    self._setup_diagram_set_llm4lhc(list(self.cfg.data.dataset))
             elif self._use_diagrams:
                 assert not (self._prop_ablation_kw()["drop_properties"] or self._prop_ablation_kw()["species_onehot"]), \
                     "the 'ours' diagram encoder builds its nodes from the full property table: no drop_properties/species_onehot"
                 self._d_diag = int(self.cfg.model.get("d_diag", 32))
                 self._use_diag_virt = bool(self.cfg.model.get("use_diagram_virtuality", False))
-                self._setup_diagram_registry(
-                    list(self.cfg.data.dataset),
-                    spin_onehot=spin_onehot, color_onehot=color_onehot,
-                    is_massless=is_massless, standardize=standardize,
-                    generation_onehot=generation_onehot, generation_feature=generation_feature,
-                    build_virtuality=self._use_diag_virt,
-                    couplings_by_pid=getattr(self, "_coupling_by_pid", None),
-                    internal_mass_by_pid=getattr(self, "_internal_mass_by_proc", None),
-                    internal_mass_pdgs=getattr(self, "_internal_mass_pdgs", None),
-                    scanned_mass=bool(self.cfg.model.get("diagram_scanned_mass", False)),
-                )
+                with self._lap_pe_basis():
+                    self._setup_diagram_registry(
+                        list(self.cfg.data.dataset),
+                        spin_onehot=spin_onehot, color_onehot=color_onehot,
+                        is_massless=is_massless, standardize=standardize,
+                        generation_onehot=generation_onehot, generation_feature=generation_feature,
+                        build_virtuality=self._use_diag_virt,
+                        couplings_by_pid=getattr(self, "_coupling_by_pid", None),
+                        internal_mass_by_pid=getattr(self, "_internal_mass_by_proc", None),
+                        internal_mass_pdgs=getattr(self, "_internal_mass_pdgs", None),
+                        scanned_mass=bool(self.cfg.model.get("diagram_scanned_mass", False)),
+                    )
                 n_scalars += self._d_diag
                 LOGGER.info(
                     f"Diagram conditioning: ON (d_diag={self._d_diag}); "
@@ -1168,6 +1170,63 @@ class AmplitudeExperiment(BaseExperiment):
         LOGGER.info(f"pair_bias: built propagator pair specs for {n_ok}/{len(names)} "
                     f"processes ({n_props_tot} propagators total, cap {max_props}/proc)")
         return by_proc
+
+    @contextlib.contextmanager
+    def _lap_pe_basis(self):
+        """The Laplacian-PE basis a diagram encoder is built with (extrap_explain step 5: a degenerate eigenspace's basis
+        is the CPU's LAPACK kernel's, so a read on another node must take the basis the network trained with).
+        Loaded: the parent's own basis (<parent run>/lap_pe_basis.npz, every PE it served, and its tables refused unless
+        their sha256 still match) and model.lap_pe_tables (each must exist). An eval-only read (train false) is strict:
+        a graph in none of them refuses; a legacy parent (no basis file) is read only with model.lap_pe_tables named for
+        its training node kind and model.lap_pe_legacy_parent true. Training computes the graphs outside the tables
+        on its node. Every PE served is saved as <run_dir>/lap_pe_basis.npz with the node and the tables' sha256."""
+        import hashlib, platform
+        from models import diagram_encoder_llm4lhc as dge
+        sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest()
+        tables = [os.path.expandvars(str(t)) for t in (self.cfg.model.get("lap_pe_tables", None) or [])]
+        recorded, strict = [], not bool(self.cfg.get("train", True))
+        legacy_ok = bool(self.cfg.model.get("lap_pe_legacy_parent", False))
+        own = os.path.join(str(self.cfg.get("run_dir", "") or ""), "lap_pe_basis.npz")
+        has_basis = bool(self.cfg.get("run_dir", None)) and os.path.exists(own)
+        if has_basis:   # a resumed run, or a re-read of a run in its own directory, keeps the basis it trained with
+            dge.LAP_PE_TABLE.update(dge.load_lap_pe_table(own))
+        ft = (self.cfg.get("fine_tune", None) or {}).get("pretrained_path", None)
+        if ft:
+            pb = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(os.path.expandvars(str(ft))))),
+                              "lap_pe_basis.npz")
+            if os.path.exists(pb):
+                meta = json.loads(str(np.load(pb)["meta"]))
+                for t, h in meta.get("tables", []):
+                    if not os.path.exists(t) or sha(t) != h:
+                        raise RuntimeError(f"lap_pe_basis: the parent's table {t} is missing or changed since it "
+                                           f"trained (sha256 {h[:12]}); its basis cannot be rebuilt")
+                    if t not in tables:
+                        tables.append(t)
+                dge.LAP_PE_TABLE.update(dge.load_lap_pe_table(pb))
+                recorded.append((pb, sha(pb))); has_basis = True
+                LOGGER.info(f"lap_pe_basis: the parent's own basis {pb} (trained on {meta.get('cpu')})")
+        for t in tables:
+            if not os.path.exists(t):
+                raise FileNotFoundError(f"lap_pe_basis: model.lap_pe_tables {t} does not exist on this site "
+                                        "(site copy it from ccin2p3; computing the PEs here would take this CPU's basis)")
+            dge.LAP_PE_TABLE.update(dge.load_lap_pe_table(t))
+        recorded += [(t, sha(t)) for t in tables]
+        if strict and not has_basis and not legacy_ok:
+            raise RuntimeError(f"lap_pe_basis: an eval-only read of a diagram network ({ft or self.cfg.get('run_dir')}) "
+                               "that records no Laplacian basis (trained before lap_pe_basis.npz): name the table of its "
+                               "training node kind in model.lap_pe_tables and set model.lap_pe_legacy_parent=true "
+                               "(zero_shot_parent --lap-pe); computing the PEs on this node takes its CPU's basis")
+        cpu = next((l.split(":", 1)[1].strip() for l in open("/proc/cpuinfo") if l.startswith("model name")), "?") \
+            if os.path.exists("/proc/cpuinfo") else "?"
+        with dge.lap_pe_scope(strict) as served:
+            yield
+        computed = sum(k not in dge.LAP_PE_TABLE for k in served)
+        LOGGER.info(f"lap_pe_basis: {len(served)} graph PEs served ({computed} computed on {platform.node()}, {cpu}), "
+                    f"tables {[t for t, _ in recorded]}, strict={strict}")
+        if self.cfg.get("run_dir", None) and not strict:   # a read never rewrites the basis of the run it reads
+            os.makedirs(self.cfg.run_dir, exist_ok=True)
+            dge.save_lap_pe_table(os.path.join(self.cfg.run_dir, "lap_pe_basis.npz"), served,
+                                  {"host": platform.node(), "cpu": cpu, "tables": recorded, "computed_here": computed})
 
     def _setup_diagram_set_llm4lhc(self, names):
         """Build the arXiv:2606.23791 diagram set (models/diagram_encoder_llm4lhc) for

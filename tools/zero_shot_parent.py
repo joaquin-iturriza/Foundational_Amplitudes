@@ -73,12 +73,11 @@ ap.add_argument("--workers", type=int, default=int(os.environ.get("ZS_WORKERS", 
                 help="probes scored in parallel by this many processes, sharing the GPU (0: one per two CPUs of the "
                      "job, at most 8 and at most one per probe). Default 1: in the A/B FA-ccin2p3-bfec5501 (V100, 62 H1 "
                      "probes) 4 spawned workers took 155 s against 44 s for one, each worker paying its own start-up")
-ap.add_argument("--lap-pe", default=os.path.join(ROOT, "evaluate_daniels_catalog", "model", "lap_pe.json")
-                + ",${DATA_DIR}/lap_pe/catalog_v4_v100.npz", metavar="FILES",
-                help="Laplacian PE table {lap_pe_key: (n, k)} computed where the parent was trained (evaluate_daniels_catalog/"
-                     "lap_pe_table.py): a CPU read then uses the trained basis of the degenerate eigenspaces, whatever "
-                     "node it runs on (a graph outside it moved held-out reads by up to 0.2 in log|M|^2 between CC "
-                     "CPU nodes, extrap_explain step 5); '' reads without it")
+ap.add_argument("--lap-pe", default=None, metavar="FILES",
+                help="comma-separated Laplacian PE tables of the parent's training node kind (evaluate_daniels_catalog/"
+                     "lap_pe_table.py), for a parent trained before runs recorded their basis (lap_pe_basis.npz): its "
+                     "degenerate eigenspaces then take that basis on any CPU (extrap_explain step 5). A parent with "
+                     "a recorded basis needs none; a legacy diagram parent without it is refused")
 ap.add_argument("--layer-means", choices=("events", "process"), default=None,
                 help="also save emb: each event's mean token of the transformer input and of every block output, "
                      "(n, blocks+1, C) per event or its mean over the events (blocks+1, C) (extrap_explain)")
@@ -91,14 +90,7 @@ ap.add_argument("recipes", nargs="+")
 a = ap.parse_args()
 assert a.layer_means is None or a.save_dir, "--layer-means needs --save-dir"
 assert not a.own_stats or a.layer_means == "process", "--own-stats is for --layer-means process"
-if a.lap_pe:
-    from models import diagram_encoder_llm4lhc as _dge
-    for _f in a.lap_pe.split(","):
-        _f = os.path.expandvars(_f)
-        if os.path.exists(_f):
-            _dge.LAP_PE_TABLE.update(_dge.load_lap_pe_table(_f))
-        print(f"LAP_PE_TABLE {_f}: {'loaded' if os.path.exists(_f) else 'MISSING, PEs of its graphs computed on this node'} "
-              f"({len(_dge.LAP_PE_TABLE)} graphs)", flush=True)
+# --lap-pe goes into each probe's config (experiment._lap_pe_basis loads and checks it)
 
 
 def _workers():
@@ -210,6 +202,9 @@ def _read(recipe):
             cfg.data.signed_abslog = True
         if a.reshift_mass_scheme:
             cfg.data.reshift_mass_scheme = True
+        if a.lap_pe:   # a legacy diagram parent read in the basis of its training node kind
+            cfg.model.lap_pe_tables = [os.path.expandvars(f) for f in a.lap_pe.split(",")]
+            cfg.model.lap_pe_legacy_parent = True
         # a het run's sigma_stage/config.yaml written before run.py kept the unresolved base carries the main run's
         # resolved representative ('signedlog:<s>'), which resolve_amp_trafos would pass through to every probe
         cfg.data.amp_trafos = unresolved_amp_trafos(cfg.data.amp_trafos)
