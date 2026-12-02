@@ -25,7 +25,7 @@ for other bytes (keyed_aug.pool_identity, the alpha_s sidecar's size). No pool i
     python tools/audit_pools.py --gate recipes/A.yaml ...                                          (seconds)
 One AUDIT {json} line per pool; AUDIT_SUMMARY {json} at the end; exit 1 when any pool fails.
 """
-import argparse, copy, json, os, subprocess, sys, time
+import argparse, copy, json, os, subprocess, sys, time, zlib
 
 import numpy as np
 import yaml
@@ -280,6 +280,18 @@ def audit(process, role, path, rec, n_expected, head, virt_head):
     return r
 
 
+def _backend_key(process):
+    """the shard key: every pool sharing a backend (a MadLoop base, an own standalone whose card is re-patched) in one
+    shard, so no two jobs write one backend's cards at once"""
+    import mg5_pipeline_final as mg
+    cfg = mg.PROCESSES.get(process) or {}
+    nlo = process if cfg.get("kind") == "virt" else (cfg.get("lhe") or {}).get("label_virt")
+    try:
+        return "virt:" + mg.PROCESSES[nlo]["virt_base"] if nlo else "lo:" + mg.standalone_name(process)
+    except Exception:   # noqa: BLE001 - a process outside the table (synthetic, KIT) has no backend to share
+        return "p:" + process
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("recipes", nargs="+")
@@ -305,7 +317,7 @@ def main():
     def one(t):
         nonlocal nfail, total
         total += 1
-        if (total - 1) % n != k or t[2] in done:
+        if zlib.crc32(_backend_key(t[0]).encode()) % n != k or t[2] in done:
             return
         done.add(t[2])
         r = audit(*t, a.head, a.virt_head)
