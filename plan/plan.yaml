@@ -74185,6 +74185,16 @@ entries:
       lr centred at 3x the law with a small search: D696; wd and eta_min: D697; R: D706; seeds: D633; measure: D613; batch
       8192: D698 and D699 (the frontier at the budget); thresholds: the measured 3-seed spreads; types: D629''s words (the
       entry question);'
+    passed_at: '2026-12-02T23:21:08+00:00'
+    reviewer: 'Re-check after FIX: trial limit 13 h in all four configs @66ba48c1e (covers the only measured rate of this
+      config, c31fcd57 18633 steps in 5637 s = 0.30 s/step -> 11.2 h of steps), rate re-read from the start-up trials'' own
+      logs at ~30 min with repricing (187 vs 67 GPU-h) and Joaquin''s go again above 0.15 s/step, production --time from the
+      trials'' measured rate; the 10 quarter-length trials are cancelled (site poll: CANCELLED); step 6 text rewritten; fswork
+      inodes 7805 free vs ~600 files for 24 runs + 4 sweep dirs, the ~17.5k read .npz files routed off fswork. Unchanged from
+      the first review: cells differ only in processes_file and use_PIDs (configs diffed), lr window [0.000964, 0.00868] =
+      [c, 9c] per D696, lr only per D692/D696/D738, single fidelity at T = 134156; check 2: step 3 moved the measure 2-58x
+      per axis (dan_on_v4.json); check 3: seed spread 0.034-0.10 per axis (dan_on_v4_seed_spread.json), 3 seeds per cell;
+      check 5 searched Daniel, dancat, pID, quantum-number, llmcmp, extrap, slim, T/4, quarter in results.tex, plan and decisions.'
   step_why:
     7:
       feeds: 'D629: is the switch to catalog_v4 worth it (step 6''s lr search and production run wider with lxplus in)'
