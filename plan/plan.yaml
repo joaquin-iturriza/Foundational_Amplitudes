@@ -73670,7 +73670,7 @@ entries:
       - 'read complete: redraw and hand back'
       - 'job fails or OOM on CPU: read log, resubmit as GPU job'
   step_waits:
-    '6': FA-jeanzay-a9e4d990 FA-jeanzay-4212c896
+    '6': FA-jeanzay-c1487f3d FA-jeanzay-4212c896
     '7': '2026-12-02T16:30 CC CPU job ccj_f48dae19c80d (slurm 65541996; the first, ccj_b0175ba7fb1f, refused all 65 probes
       at lap_pe_basis: trial_1262 is a legacy diagram parent, now read with --lap-pe as extrap_explain does)'
   handoff:
