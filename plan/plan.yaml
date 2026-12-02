@@ -27630,6 +27630,12 @@ entries:
       (3.08, 1.56); L/C pooled 0.88 against 2.53, WITHIN. Test L 5.7e-4 / 7.6e-6 / 1.26e-7 (D=3162 val >> test again, as W;
       not checked which event). Template unchanged; nothing more run. Figures figs/step6_lost_vs_warmup (green points at warmup
       0.35-0.6 sit at 0.14-0.16, below the warmup-end line), step6_best, step6_curves_{a,b,c}, step6_ratio_{a,b,c}.'
+  - at: '2026-12-02T01:29:52+00:00'
+    text: '2026-12-02 (extrap_explain''s stale-alpha_s scan, analysis/extrap_explain/data/stale_alphas_runs_cc.txt @68f26e311):
+      20 run configs of runs/data_saving/dsave_parent_* (treesin, treesin_r3/r4/r5, heldout, heldout_r3/r4/r5, heldoutthr_r5,
+      r5beta, heldoutthrloop_r5loop, reruns, smokes) read the 278 stale 10000-row train .alphas.npy sidecars with target_physics_orders
+      on; the size of the alpha_s error on those rows is not yet measured. Sidecars rewritten 2026-12-02; loaders now refuse
+      a length mismatch.'
   targets:
   - batch: calib_trees
     wall_h: 4.0
