@@ -70564,7 +70564,8 @@ entries:
       tab:arch: slim ~1.5x FLOPs, 3.3-3.7x worse at equal compute; D721), decisions D720-D722.'
   step_waits:
     '2': FA-ccin2p3-4b01cf7a FA-ccin2p3-eb635eed FA-ccin2p3-94744cb6 FA-ccin2p3-5fcccba4 FA-ccin2p3-a45d7554 (the 5 slim pretrainings)
-    '3': FA-ccin2p3-b1e7738d (fine-tune smoke leg attempt 5's eval_delta, after ee5be939)
+    '3': 'the detached driver ltumk_slim_scr_drive (pid 191984, log ~/.local/share/ccorch/detached/20261202-012248_ltumk_slim_scr_drive.log):
+      30 searches ltumk_slim_scr/scrvb, its DONE event'
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
