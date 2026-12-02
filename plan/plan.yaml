@@ -75811,7 +75811,7 @@ entries:
       - 'points on or below the diagonal for a family: it copies there, shown with the overlays'
   owner:
     agent: a8e314c07ae1641dd
-    state: working
+    state: closed
     since: '2026-12-02T08:38:49+00:00'
     state_at: '2026-12-02T11:12:29.491000+00:00'
     context: 277527
@@ -77111,40 +77111,31 @@ entries:
     start: '2026-12-02T09:21:35+00:00'
     at: '2026-12-02T09:21:35+00:00'
   handoff:
-    state: 'Step 6 re-reads done; readouts (steps 8, 9) in progress, closing near the context limit (about 245k). Joaquin
-      2026-12-02 ''make sure the data is correct''. All 60 re-reads (V100 Laplacian tables, strict, REREAD of the 12-01/11-29
-      runs; list: copy pairs/train of DlessIn, DlessInOrd, DlessInOrd_notop, v4_trial1262, v4_pid, v4_qn; legs_dc probes/parents/atmap
-      of the three Daniel diagram networks; legs_v4 of the three v4 networks; legs_v4e own/atmap x 6 chunks x 3) and both
-      collects COMPLETED: copy collect FA-ccin2p3-26f0525e, legs collect FA-ccin2p3-50beb14b. Done locally: legs_test.py fetch
-      50beb14b (data/legs_collect.json, legs_reads.npz updated, uncommitted); legs_test.py was running (output to the session
-      scratchpad legs_new.out) when I closed: if figs/legs_*.png are older than 09:00 on 12-02, run it again (.venv-cpu python).
-      Old versions Joaquin got are saved for side-by-side: scratchpad legs_old/ and copy_old/ (png + legend.txt; /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/).
-      Next: (step 9) python analysis/extrap_explain/compare_reads.py HEAD data/legs_test.json lists the summary values that
-      moved > 2%; redraw, cold read, captions (check_caption), hand back each changed figure beside its old version with what
-      changed; results.tex sec:extrap-copy numbers re-checked (plan claims). (step 8) copy_test.py fetch FA-ccin2p3-26f0525e,
-      copy_test.py, same comparison (compare_reads.py works on any json with a ''summary'' block; copy_test.json may need
-      a different key), redraw copy_* and hand back. The re-reads also carry the 12-01 pool relabels; neighbour pools of 11-28
-      not rebuilt (t t~ H, t t~, Z H / W H, H H: not among relabelled internal-top processes; not verified). (step 7) threads
-      node test: thr1_0143 8fb8329a done, thr1_0025 b37305b1 pending (node busy), compare e20f51b6 afterok; with the V100
-      table the multi-threaded reads of v4_ug_auvevex differ across nodes on 8/2000 events (max 0.023, events 403 and 1766),
-      other probes <= 1.4e-5 (a76b07ea). OPEN: lxplus V100 table copy still fails (AFS token lapsed, needs Joaquin''s relogin);
-      ''ours'' encoder has no table tool; check_attention_routing passes on trunk in .venv-cpu (not reproduced); .venv-cpu
-      test_amp.py stops later at an lgatr gatr_config ImportError (local env). Repo-reviewer a73614e0902322162 re-check of
-      453f63d7e pending (lap_pe_basis load order).'
-    decisions: 'Joaquin''s: D145, D632, D727 (no second seed), D613/D614/D636, D623 holds steps 2 and 4, ''make sure the data
-      is correct'' (2026-12-02). Mine: re-read every diagram-network read of this entry, not only legs and copy own (train_emb
-      and legs_dc too), because every one ran on htc nodes without the trained basis; DlessInNoDiag not re-read (no diagrams,
-      no PE); Daniel networks take the V100 table because their training logs show 34.1 GB GPUs (CC V100); the re-reads are
-      multi-threaded on any node (residual node effect <= 0.023 on 8/2000 events of one probe, pending the threads test);
-      passed node-test design 2026-12-02 04:33 covers all (outcome yes-branch: re-read with the table).'
-    ruled_out: 'As before (commit between 12-01 and 12-02; read order, build mode, nondeterminism; relabel and sidecars; lap_cmp
-      copy race). New: the thr1 failure was the wrapper refusing lap_pe_tables (fixed 9ea3218bb), not the reads.'
-    running: FA-ccin2p3-b37305b1 (thr1_0025), FA-ccin2p3-e20f51b6 (zs_pair thr1, afterok); repo-reviewer a73614e0902322162
-      re-check of 453f63d7e
-    files: analysis/extrap_explain/legs_test.py, copy_test.py, compare_reads.py (d504055c1), copy_collect.py, scripts/job_extrap_copy.sh
-      (zs_pair stage, thr1 threads), wrappers.py (9ea3218bb), experiment.py _lap_pe_basis (453f63d7e), tests/test_lap_pe_basis.py,
-      scratchpad reread_subs.txt (new run -> replaced run)
-    written: '2026-12-02T08:26:55+00:00'
+    state: 'Steps 8/9 (old numbering) of the re-read readout done 2026-12-02: copy test unchanged (0 of 440 pair values moved
+      > 2%, reads max |dq| 0.0088; copy figures stand); legs moved a few per cent per probe, the 7 W-plus-b probes now read
+      (all NO), conclusions unchanged; results.tex sec:extrap-copy updated (ae13f0721, verify_claims 0 problems). Joaquin
+      2026-12-02 cannot read legs_shape_errors / legs_parent_rank (''they tell me nothing at all''): step 9 (FIRST) replaces
+      them for him with the own-vs-neighbour error scatter and kinematic overlays; do it next. legs_v4_shape_errors failed
+      the main session''s cold read; fixed in legs_test.py 16bfdcbf7 (shared x range, rings on top of lighter filled points,
+      rank axis ticked 1..N), redraw at committed code was running locally when I closed (output scratchpad legs_redraw2.out):
+      if figs/legs_v4_shape_errors.png is older than 16bfdcbf7, rerun .venv-cpu/bin/python analysis/extrap_explain/legs_test.py;
+      that figure is now retired for Joaquin anyway by step 9. Step 7 threads test resubmitted on ccwslurm0026 after E12951
+      (0025 fully allocated): read FA-ccin2p3-11f49c2a, compare FA-ccin2p3-1e78eb71 (ZS_PAIR lines; check ZS_HOST reads AMD
+      EPYC 7302, else not counted). Step 8 reverse copy test: code ed986e9d5, design got FIX (six points in the step text),
+      data dc_gg_ttxh train pool on lxplus only (AFS token lapsed), wait re-check 2026-12-03, fallback prebuild on CC.'
+    decisions: 'Joaquin''s: D632, D727 / D641 (one seed), D613/D614/D636, D623 met by D649, ''make sure the data is correct''
+      (2026-12-02), ''I have no idea how to read those figures about the mimicking ... they tell me nothing at all'' (2026-12-02).
+      Mine: step 4 (reverse test) taken as released by D649 since D623''s condition was the critical-batch protocol (re-justify);
+      whole q q~ -> t t~ H class held out in the swap (u, d, s, c, b), only t t~ H swapped (the step names it); results.tex
+      numbers updated without asking because no conclusion changed; ccwslurm0026 chosen as the EPYC 7302-kind node (inferred,
+      checked in-job).'
+    ruled_out: 'As before; plus: copy-test figures need no redraw (data unchanged at quoted precision).'
+    running: FA-ccin2p3-11f49c2a (thr1_0026 read), FA-ccin2p3-1e78eb71 (zs_pair, afterok); local legs_test.py redraw (may
+      have finished)
+    files: analysis/extrap_explain/legs_test.py (16bfdcbf7), copy_test.py, copy_collect.py, neighbour_pools.py, compare_reads.py
+      (block arg), data/legs_test.json, data/copy_test.json, data/copy_reads.npz, data/legs_reads.npz, recipes/catalog_daniel_train_swaptth.yaml,
+      scripts/job_catalog_norm.sh (FA_HOLDOUT=swaptth, FA_SMOKE_STEPS), scripts/job_extrap_copy.sh, docs/results.tex sec:extrap-copy
+    written: '2026-12-02T11:14:19+00:00'
   findings:
   - at: '2026-11-28T20:36:53+00:00'
     text: 'Smoke FA-ccin2p3-41e98a01 failed in neighbour_pools.py: the Daniel-catalog standalone dc_gg_ttxh_standalone had
