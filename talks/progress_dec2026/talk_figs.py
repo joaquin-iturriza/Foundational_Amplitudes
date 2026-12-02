@@ -214,10 +214,8 @@ DAN_LEG, V4_LEG = "pretrained on the catalogue of Ref. [20]", "pretrained on the
 
 
 def dan_held(n):
-    """True when Daniel's training (recipes/catalog_daniel_train.yaml, what trial_1860 trained on) holds probe n: a training
-    process with the same external particles (beams and finals as multisets), or one with the particles of a member of
-    n's |M|^2 equality class (analysis/catalog_v4/census_classes.json, tools/equal_processes.py); the rule of
-    analysis/catalog_case/dan_heldout_in_v4.py. One-loop (_nlo), alpha_s 0.13 (__as130) and top-mass (H3) probes are
+    """True when Daniel's training (recipes/catalog_daniel_train.yaml, what trial_1860 trained on) holds probe n as the
+    same process: a training process with the same external particles (beams and finals as multisets). One-loop (_nlo), alpha_s 0.13 (__as130) and top-mass (H3) probes are
     other processes than his tree, default-alpha_s, MT-default ones: never held (step 6 design's 'held')."""
     import yaml
     import mg5_pipeline_final as mg
@@ -227,12 +225,9 @@ def dan_held(n):
             return tuple(sorted(ids[:2])), tuple(sorted(ids[2:]))
         dk = {key([int(x) for x in mg.PROCESSES[p["name"]]["pdg_ids"]])
               for p in yaml.safe_load(open(os.path.join(ROOT, "recipes", "catalog_daniel_train.yaml")))["processes"]}
-        held = set(dk)
-        for mem in load("catalog_v4", "census_classes.json")["classes"].values():
-            ks = {key([int(x) for x in mg.PROCESSES[m]["pdg_ids"]]) for m in mem if m in mg.PROCESSES}
-            if ks & dk:
-                held |= ks
-        g["keys"], g["key"] = held, key
+        # only the same process: a probe his training holds as a relabel or an |M|^2-equal twin is his 'interpolation'
+        # kind and is kept (Joaquin 2026-12-02: 'keep the ones that are "interpolation" in daniel's')
+        g["keys"], g["key"] = dk, key
     if n.endswith("_nlo") or n.endswith("__as130") or n in g.setdefault("h3", set(load("catalog_case", "data", "dan_on_v4.json")["axes"]["H3"]["probes"])):
         return False
     p = mg.PROCESSES.get(n) or mg.PROCESSES[n.split("__")[0]]
