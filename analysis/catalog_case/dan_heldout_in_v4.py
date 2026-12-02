@@ -32,22 +32,29 @@ def by_particles(names):
     return d
 
 
-byT, byC = by_particles(train), by_particles(cls)
-meta = {"dc_" + p["folder"]: p for p in json.load(open(R("analysis", "catalog_daniel", "classes_default.json")))["processes"]}
-held = [p["name"] for p in yaml.safe_load(open(R("recipes", "catalog_daniel_heldout_nob.yaml")))["processes"]]
-exact = [n for n in held if "v4_" + n[3:] in train]
-same, eq = [], []
-for n in held:
-    a, b = meta[n]["process"].split(">")
-    k = (tuple(sorted(mg_pdg(t) for t in a.split())), tuple(sorted(mg_pdg(t) for t in b.split())))
-    if k in byT:
-        same.append((n, meta[n]["process"], byT[k]))
-    elif k in byC:
-        eq.append((n, meta[n]["process"], byC[k]))
-print(f"{len(held)} held out; {len(exact)} same name: {exact}")
-print(f"{len(same)} same external particles as a training entry:")
-for x in same:
-    print("  ", *x)
-print(f"{len(eq)} more equal by |M|^2 class to a training entry:")
-for x in eq:
-    print("  ", *x)
+def held_in_v4():
+    """(held, exact, same, eq): Daniel's b-free held-out names and the three matches below"""
+    byT, byC = by_particles(train), by_particles(cls)
+    meta = {"dc_" + p["folder"]: p for p in json.load(open(R("analysis", "catalog_daniel", "classes_default.json")))["processes"]}
+    held = [p["name"] for p in yaml.safe_load(open(R("recipes", "catalog_daniel_heldout_nob.yaml")))["processes"]]
+    exact = [n for n in held if "v4_" + n[3:] in train]
+    same, eq = [], []
+    for n in held:
+        a, b = meta[n]["process"].split(">")
+        k = (tuple(sorted(mg_pdg(t) for t in a.split())), tuple(sorted(mg_pdg(t) for t in b.split())))
+        if k in byT:
+            same.append((n, meta[n]["process"], byT[k]))
+        elif k in byC:
+            eq.append((n, meta[n]["process"], byC[k]))
+    return held, exact, same, eq
+
+
+if __name__ == "__main__":
+    held, exact, same, eq = held_in_v4()
+    print(f"{len(held)} held out; {len(exact)} same name: {exact}")
+    print(f"{len(same)} same external particles as a training entry:")
+    for x in same:
+        print("  ", *x)
+    print(f"{len(eq)} more equal by |M|^2 class to a training entry:")
+    for x in eq:
+        print("  ", *x)

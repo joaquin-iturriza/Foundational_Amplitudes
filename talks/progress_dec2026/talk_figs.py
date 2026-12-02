@@ -493,12 +493,40 @@ def learned_power_talk(cat="several lines"):
     save(fig, "learned_power")
 
 
+def dan_interp():
+    """Daniel's own 'interpolation' held-out processes (b-free, recipes/catalog_daniel_heldout_nob.yaml; his relabels,
+    analysis/catalog_daniel/data/v4_heldout_overlap.json 'interp') that catalog_v4's training holds neither as the same
+    process nor as an |M|^2-equal twin (analysis/catalog_case/dan_heldout_in_v4.py): held out from both catalogues
+    (Joaquin 2026-12-02: 'keep the ones that are "interpolation" in daniel's'). Per process median |log(pred/true)| of the
+    two networks of dan_v4, from analysis/catalog_case/existing_cross.py's reads; the deck figure's style and x range."""
+    sys.path.insert(0, os.path.join(A, "catalog_case"))
+    from dan_heldout_in_v4 import held_in_v4
+    held, _, same, eq = held_in_v4()
+    inv4 = {x[0] for x in same + eq}
+    grp = load("catalog_daniel", "data", "v4_heldout_overlap.json")["processes"]
+    ex = load("catalog_case", "data", "existing_cross.json")["processes"]
+    keep = [n for n in held if grp[n]["group"] == "interp" and n not in inv4]
+    d, v = [ex[n]["dan"][0] for n in keep], [ex[n]["v4"][0] for n in keep]
+    dan_v4()   # the deck figure's x range
+    fig, ax = ps.figure()
+    for x, mk, col in ((d, "o", ps.C.blue), (v, "s", ps.C.orange)):
+        m = np.median(x)
+        ax.errorbar([m], [0], xerr=np.abs(boot95(x) - m)[:, None], fmt=mk, color=col, capsize=2.5)
+    rows(ax, [r"interpolation, held out from both"], 1.6)
+    ax.set_xscale("log"); ax.set_xlabel(YLAB); ax.set_xlim(dan_v4.__dict__["xlim"])
+    ax.plot([], [], "o", color=ps.C.blue, label=DAN_LEG)
+    ax.plot([], [], "s", color=ps.C.orange, label=V4_LEG)
+    legend(fig, ax, "lower right")
+    save(fig, "dan_v4_interp")
+    print(len(keep), [np.round(np.r_[np.median(x), boot95(x)], 3).tolist() for x in (d, v)])
+
+
 if __name__ == "__main__":
     if sys.argv[1:]:   # one figure: python talk_figs.py pre_legs
         globals()[sys.argv[1]](*sys.argv[2:]); sys.exit()
     ft_dsave("ee_uu"); ft_dsave("bbx_zz"); ft_at_scratch()
     copy_kin_tth(); copy_kin_tth("z"); ladder_c0()
-    dan_v4_heldboth()
+    dan_v4(); dan_interp()
     qn_audit(); pid_qn()
     suprio_families("interp"); suprio_families("extrap")
     pre_kit("finetuned"); pre_kit("scratch", "ee_uug_me2"); pre_kit("scratch", "ee_uugg_me2"); pre_legs_zeroshot(); pre_legs(); pre_loops(); pre_pretraining()
