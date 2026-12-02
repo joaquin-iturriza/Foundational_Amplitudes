@@ -133,7 +133,7 @@ def draw_targets(D, ps):
             y = np.concatenate([l.get_ydata() for l in ax.lines if len(l.get_ydata())])
             ax.set_ylim(-10 ** np.ceil(np.log10(max(-np.nanmin(y), 1.0))), 10 ** (np.ceil(np.log10(max(np.nanmax(y), 1.0))) + 3))
             ps.legend(ax, "upper right")
-            ps.process_label(ax, LAB[p], loc="lower left")
+            ps.process_label(ax, LAB[p], loc="upper left")
             ps.colorbar(ax, mpl.cm.ScalarMappable(norm=norm, cmap=cmap), r"$\log_{10} D_{\rm train}$", ticks=[k / 2 for k in KS])
         ps.save(fig, os.path.join(HERE, "figs", f"ltr_train_{p}"))
 
