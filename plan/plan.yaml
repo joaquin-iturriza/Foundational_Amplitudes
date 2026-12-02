@@ -76894,6 +76894,34 @@ entries:
       pin needs its stated reason (CLAUDE.md: never pinned to a GPU model): the basis is now recorded at training, so the
       reason left is matched precision with the forward run (H100 TF32 vs V100); state it. Also name that the basis recording
       (453f63d7e) is still under repo-review re-check and the launch waits on its pass.'
+  - at: '2026-12-02T09:14:48+00:00'
+    question: 'Step 7 (the passed node-test design''s no-branch, 2026-12-02 04:33): with the V100 Laplacian table, v4_trial1262''s
+      own read of v4_ug_auvevex still differs across CPU kinds on 8 of 2000 events (max |dq| 0.023, a76b07ea, multi-threaded).
+      Is the residual from multi-threaded kernels: does a single-threaded read (OMP/MKL/OpenBLAS threads 1) on an EPYC 7302-kind
+      htc node equal the single-threaded read on ccwslurm0143 (EPYC 9335, FA-ccin2p3-8fb8329a, done) within 5e-5?'
+    prior: 'Node-test design passed 2026-12-02 04:34: phase 2 (zs_order_cmp FA-ccin2p3-ceb53e07) made 5 of 6 probes node-independent
+      with the table (max |dq| <= 3.8e-5), v4_ug_auvevex median 1.4e-6 but max 2.3e-2; its no-branch names this threads-1
+      read. thr1_0143 done (8fb8329a); the first thr1_0025 (b37305b1) never started: ccwslurm0025 fully allocated for 1.9
+      h (E12951), cancelled with its pair job e20f51b6.'
+    measure: 'scripts/job_extrap_copy.sh zs_order v4_trial1262 thr1_0026 v4_ug_auvevex v4_uc_cgghu v4_bbx_ccxg pinned --nodelist=ccwslurm0026
+      (htc, 64 CPUs, 192000 MB, the 0025 class; the job prints ZS_HOST with the CPU model, which must read AMD EPYC 7302 or
+      the read is not counted), then zs_pair v4_trial1262 thr1_0143 thr1_0026 on the same probes afterok: per probe median
+      and max |dq|.'
+    check: 'Existing data: the multi-threaded cross-kind pair (a76b07ea) gives v4_ug_auvevex max |dq| 0.023 on 8 events and
+      the two other probes <= 1.4e-5, so the measure separates a node effect from float noise on these exact probes.'
+    fixed: network v4_trial1262 at its best checkpoint, the V100 Laplacian table (strict), the 3 probes and their 2000 val
+      events, --reshift-mass-scheme, one worker, build once, single-threaded kernels, the code at the submit commit; only
+      the CPU kind differs from thr1_0143 (an EPYC 7302 host, checked from ZS_HOST, as measured for ccwslurm0025 by lap_table
+      FA-ccin2p3-b7d8468b).
+    control: thr1_0143 (FA-ccin2p3-8fb8329a, same variant on an EPYC 9335 node); in-job controls v4_uc_cgghu (table-only effect,
+      already <= 1.4e-5) and v4_bbx_ccxg (trained process).
+    seeds: None (deterministic reads).
+    outcome: 'Yes (every probe max |dq| <= 5e-5): threads are the residual''s cause; the step-6 multi-threaded re-reads carry
+      <= 0.023 on <= 0.4% of one probe''s events, stated beside the figures. No (> 5e-5 on v4_ug_auvevex): find the other
+      node-dependent call on those 8 events (LLoCa frames, polar decomposition) and re-read with it fixed. Host not EPYC 7302:
+      not counted, resubmitted on another node of the class.'
+    sources: '5e-5 <- a measured spread: the controls'' cross-node max |dq| <= 4e-5 (FA-ccin2p3-0d063be0 against FA-ccin2p3-e5aa6a52),
+      the node-test design''s bar'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
