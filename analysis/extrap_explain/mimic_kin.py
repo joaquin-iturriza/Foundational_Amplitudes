@@ -28,8 +28,14 @@ ARM = "DlessIn"
 # follows its own (0.66 [0.60, 0.71])
 CASES = [("dc_gg_ttxz", "dc_uux_ttxz"), ("dc_gg_ttxh", "dc_uux_ttxh"), ("dc_gg_ttxa", "dc_uux_ttxa"),
          ("dc_gg_gttx", "dc_uux_gttx")]
-N_LEGS_DRAWN = 2       # copiers and non-copiers drawn each
-WORD = {21: "gluon", 22: "photon"}
+# every copier is drawn (2 of the 40), and as many of the clearest non-copiers beside them, for contrast
+N_LEGS_DRAWN = 2
+# a drawn curve needs ~10 effective events per bin (Poisson error <= 1/sqrt(10) ~ 0.3 per bin) over its 20 bins: 200 of
+# the 2000 events; the copy counts take every probe whatever its effective count
+MIN_ESS_FRAC = 0.1
+# the fetched momenta are the read's events when the pool's log|M|^2 equals the read's truth up to float32 rounding of
+# values ~10-50 (~1e-5); 1e-4 stays far below the network's own error on trained events (0.032, copy test)
+ALIGN_TOL = 1e-4
 
 
 def ptex(i):
@@ -176,6 +182,7 @@ def main():
         t, q, tN = g("t")[i], g("q")[i], ga("t")[j]
         # the fetched rows must be the read's events: the pool's log|M|^2 against the read's, up to the target factor
         align = float(np.std((t - g("logF")[i]) - lm)) if g("logF").size else float(np.std(t - lm))
+        assert align < ALIGN_TOL, f"{p}: fetched momenta are not the read's events (std {align:.2g})"
         pdg = mg.PROCESSES[p]["pdg_ids"]
         x = len(pdg) - 1    # the extra particle is the last final (the probe is its parent plus it)
         W = weights(t, q, tN)
@@ -186,15 +193,14 @@ def main():
     ok = {p: r for p, r in out["legs"].items() if "leans" in r}
     # how strongly each copies: mean distance to own truth over mean distance to the neighbour's curve (> 1 copies)
     order = sorted(ok, key=lambda p: ok[p]["mean_pred_true"] / ok[p]["mean_pred_neighbour"], reverse=True)
-    # drawn: decided probes whose neighbour curve is not carried by a handful of events (effective count >= 10% of the
-    # events; a display choice, the counts below take every probe)
-    show = [p for p in order if ok[p]["ess_neighbour"] >= 0.1 * ok[p]["n_events"]]
+    show = [p for p in order if ok[p]["ess_neighbour"] >= MIN_ESS_FRAC * ok[p]["n_events"]]
     pick = [p for p in show if ok[p]["leans"] == "copy"][:N_LEGS_DRAWN] + \
            [p for p in show if ok[p]["leans"] == "own"][::-1][:N_LEGS_DRAWN][::-1]
     for p in pick:
         H, pdg, par = drawn[p]
-        # the parent's truth on the probe's events with the extra particle removed (Catani-Seymour recoil)
-        nb = f"true {tex(par)} (trained):\nthe same events with one {WORD[abs(pdg[-1])]} removed"
+        # weight exp(t_N - t): the network's output had it copied the parent's target t_N (whose log F differs from the
+        # probe's, std 0.6-1.1), so a copied prediction, not the parent's true |M|^2 (the pairs share log F: theirs is)
+        nb = f"copy of {tex(par)} (trained)"
         draw(ps, f"mimic_kin_{p}", tex(p), nb, H)
     out["legs_order"] = [(p, ok[p]["mean_pred_true"] / ok[p]["mean_pred_neighbour"]) for p in order]
     out["legs_counts"] = {k: sum(r["leans"] == k for r in ok.values()) for k in ("copy", "own", "undecided")}
