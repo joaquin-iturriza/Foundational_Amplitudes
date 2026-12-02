@@ -1,0 +1,73 @@
+# CPU check of the dan_pid cell's code path (Joaquin 2026-12-02: no GPU smoke needed): every 99th process of
+# recipes/catalog_daniel_train_nob.yaml, pools as they are.
+processes:
+- name: dc_cc_cc
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: dc_cdx_cuxwp
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: dc_ddx_azh
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: dc_dux_duxh
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: dc_gcx_cxaz
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: dc_gg_ggg
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: dc_gux_gux
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: dc_ssx_avtvtx
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: dc_ud_ud
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
+- name: dc_uux_duxwp
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000
