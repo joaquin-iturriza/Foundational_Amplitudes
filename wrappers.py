@@ -500,6 +500,7 @@ class AmplitudeLLoCaWrapper(nn.Module):
                  pair_bias_logit_cap: float = 8.0,    # ditto: consumed by the experiment (spec build + setup_pair_bias)
                  diagram_encoder_impl: str = "ours",  # "ours" | "llm4lhc" (models/diagram_encoder_llm4lhc.py)
                  diagram_encoder_llm4lhc=None,        # its hyperparameters; consumed by the experiment
+                 lap_pe_tables=None, lap_pe_legacy_parent: bool = False,   # read in experiment._lap_pe_basis
                  context_dim: int = 0, context_dropout: float = 0.5,   # read in experiment._post_instantiate_model
                  context_names_file=None,
                  sign_pair_dim: int = 0, sign_pair_hidden: int = 32, sign_pair_bound: bool = False,

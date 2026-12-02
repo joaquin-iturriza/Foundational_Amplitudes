@@ -80,5 +80,14 @@ def test_read_without_recorded_basis_or_table_is_refused():
                 pass
 
 
+
+def test_lloca_wrapper_accepts_every_model_key():
+    """instantiate(cfg.model) passes every key of config/model/lloca.yaml to the wrapper (lap_pe_tables broke it)."""
+    import inspect
+    from omegaconf import OmegaConf
+    import wrappers
+    keys = set(OmegaConf.load(os.path.join(os.path.dirname(__file__), "..", "config", "model", "lloca.yaml"))) - {"_target_"}
+    assert keys - set(inspect.signature(wrappers.AmplitudeLLoCaWrapper.__init__).parameters) == set()
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
