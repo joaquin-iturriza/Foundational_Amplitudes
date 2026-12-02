@@ -156,30 +156,45 @@ def figures(res):
                 if not r or "refused" in r:
                     continue
                 y = len(keys) - 1 - ik + (ia - (len(arms) - 1) / 2) * w   # not inverted: make_room mis-grows an inverted axis
-                ax.plot([r["med_shape_own"]], [y], "o", ms=3, color=COL[a], label=NAMES[a] if ik == 0 else None)
-                ax.plot([r["med_shape_par"]], [y], "o", ms=3, mfc="none", color=COL[a]); vals += [r["med_shape_own"], r["med_shape_par"]]
-        ax.plot([], [], "o", color=gc, label="error vs true process"); ax.plot([], [], "o", mfc="none", color=gc, label="error vs process without\nthe extra particle")
-        ax.set_xscale("log"); ax.set_yticks([]); ax.set_ylabel(r"$\mathrm{rank}_p\,\epsilon_p$")
+                # filled points light and under, rings opaque and on top: the rings stay readable where they overlap
+                ax.plot([r["med_shape_own"]], [y], "o", ms=3, color=COL[a], alpha=0.4, mew=0, zorder=2)
+                ax.plot([r["med_shape_par"]], [y], "o", ms=4, mfc="none", mew=0.9, color=COL[a], zorder=3)
+                vals += [r["med_shape_own"], r["med_shape_par"]]
+        for a in arms:                                   # the network colours, at full strength in the legend
+            ax.plot([], [], "o", ms=3, color=COL[a], label=NAMES[a])
+        ax.plot([], [], "o", color=gc, alpha=0.4, mew=0, label="error vs true process")
+        ax.plot([], [], "o", ms=4, mfc="none", mew=0.9, color=gc, label="error vs process without\nthe extra particle")
+        # the processes ordered by their error, rank 1 (smallest) at the top
+        ax.set_xscale("log"); ax.set_yticks([len(keys) - 1, 0], ["1", str(len(keys))]); ax.set_ylabel(r"$\mathrm{rank}(\epsilon_p)$")
         ps.process_label(ax, ylabel)
         ax.set_xlabel(r"$\epsilon_p=\mathrm{med}\,|\Delta-\mathrm{med}\,\Delta|$" "\n" r"$\Delta=\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$")   # two lines: one line overflows the canvas under matplotlib 3.10
         ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-        if vals:
-            lo, hi = int(np.floor(np.log10(min(vals)))), int(np.ceil(np.log10(max(vals))))
-            ax.set_xlim(10.0 ** lo, 10.0 ** hi)
         ax.set_ylim(-max(8, len(keys) // 3), len(keys) + max(2, len(keys) // 8))      # clear of the frame above; room under the probes for the legend inside the axes
         ps.legend(ax, "lower right", ncol=2)
+        return vals
+
+    def same_x(axs, vals):
+        """one x range for every panel of a figure, whole decades around all points"""
+        if vals:
+            lo, hi = int(np.floor(np.log10(min(vals)))), int(np.ceil(np.log10(max(vals))))
+            for ax in axs:
+                ax.set_xlim(10.0 ** lo, 10.0 ** hi)
     # 1: Daniel's probes (+g, +a), the four Daniel arms
     fig, axs = ps.figure(2, 1)
+    vals = []
     for ax, tag in zip(axs, ("_g", "_a")):
-        shape_panel(ax, DC, sorted({k.split("|")[1] for k in res["probes"] if k.endswith(tag) and k.split("|")[0] in DC}),
+        vals += shape_panel(ax, DC, sorted({k.split("|")[1] for k in res["probes"] if k.endswith(tag) and k.split("|")[0] in DC}),
                     "one gluon more" if tag == "_g" else "one photon more")
+    same_x(axs, vals)
     ps.save(fig, os.path.join(FIGS, "legs_shape_errors"))
     # 1b (step 5): catalog_v4's probes with a trained parent, one leg more (grouped by the added particle) and 2->5
     v4p = {s: [p for k in ("g", "a", "Z", "H") for p in res.get("sets", {}).get(f"{s}+{k}", [])] for s in ("H2", "H2p5")}
     if any(v4p.values()):
         fig, axs = ps.figure(2, 1)
+        vals = []
         for ax, s in zip(axs, ("H2", "H2p5")):
-            shape_panel(ax, V4, v4p[s], SET_NAMES[s])
+            vals += shape_panel(ax, V4, v4p[s], SET_NAMES[s])
+        same_x(axs, vals)
         ps.save(fig, os.path.join(FIGS, "legs_v4_shape_errors"))
     # 2: the parent's median rank among the training processes against layer, per arm and set
     fig, axs = ps.figure(2, 1)
