@@ -75425,6 +75425,11 @@ entries:
     4: 'Reverse direction of the threshold copy test: u u~ -> t t~ H held out with g g -> t t~ H trained (a short Daniel-split
       arm with the swapped hold-out); needs GPU training, held by D623 until critical_batch''s protocol is final; design then,
       with its GPU cost'
+    5: 'Zero-shot own reads changed with the code between 12-01 (a56ea4b7a) and 12-02 (finding 2026-12-02, zs_order): read
+      the bisect of v4_uc_cgghu at 14 read-path commits (old_<commit> variants, runs in the finding), name the commit that
+      moves q, decide which behaviour is the parent''s own (the read must equal what the parent computes for a trained process),
+      fix it in the shared code where every read picks it up, then re-read every legs (6 chunks x 3 networks, own and atmap)
+      and copy-test own read at one commit, redraw legs_v4_shape_errors and the copy-test figures, cold-read, hand back'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -75502,6 +75507,12 @@ entries:
       if:
       - 'the swapped arm also copies: the copy is the network''s general behaviour'
       - 'it does not: the direction matters, reported with step 1'
+    5:
+      feeds: 'D632: what the network does when it extrapolates; every legs and copy-test number rests on these reads'
+      if:
+      - 'a commit changed the read wrongly: fix it there, re-read all at one commit'
+      - 'the new behaviour is the correct one: the 12-01 reads (and the copy-test figures sent from them) are wrong: re-read
+        all at one commit, say which figures sent to Joaquin change'
   owner:
     agent: a00798da701491c66
     state: working
