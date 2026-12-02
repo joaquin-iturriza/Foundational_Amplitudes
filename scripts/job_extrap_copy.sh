@@ -193,7 +193,7 @@ lap_cmp)        # lap_cmp <a> <b> <probes...>: the graphs two node tables disagr
     A="${2:?}"; B="${3:?}"; shift 3
     python evaluate_daniels_catalog/lap_pe_table.py --compare "$OUT/lap_table/$A.npz" "$OUT/lap_table/$B.npz" \
         --sidecars "$PROJECT_DIR/data/diagrams" --report "$@" || exit 1
-    [[ -e "$LAP_V4" ]] || { mkdir -p "$(dirname "$LAP_V4")"; cp -v "$OUT/lap_table/v100.npz" "$LAP_V4"; } ;;
+    mkdir -p "$(dirname "$LAP_V4")"; cp -nv "$OUT/lap_table/v100.npz" "$LAP_V4" || [[ -e "$LAP_V4" ]] ;;   # -n: never over an installed table (two lap_cmp jobs raced, ef0c2966)
 zs_order_cmp)   # the zs_order variants' q per probe against once_fwd: median / max |dq|, own (mu, sd), t identical; q[:50]
     D="$OUT/zs_order/$ARM"; shift 2
     python - "$D" "$@" <<'EOF' || exit 1
