@@ -68283,6 +68283,16 @@ entries:
       submitted all 8 runs); cancelled on CC pending slurm jobs 65479526,65479528,65479529,65479530,65479531,65479532,65479533,65479535
       (kit jobs tag=preproc_zngarch_lloca_n1..n4 het/mse, runs FA-ccin2p3-40e860fb and 7 others, none had started). Slim chain
       untouched.'
+  - at: '2026-12-02T03:54:17+00:00'
+    text: '2026-12-02 ~04:50 UTC. Step 18 LLoCa edge repair. The 8 edge-best production jobs are cancelled (slurm 65479526-35,
+      registry CANCELLED; no zngarch LLoCa job in CC''s queue, read 03:40 UTC); the launcher had exited. Four windows widened
+      x3 past their edges with sweep/extend_sweep.py on sweeps_local/preproc_zngarch_lloca_z4g; the pre-repair state is backed
+      up in the scratchpad at lloca_z4g_state_backup. lr [8.3e-4,7.5e-3]->[8.3e-4,2.25e-2], muon_weight_decay [1e-3,0.3]->[3.3e-4,0.3],
+      regularization_lambda [1e-10,1e-6]->[1e-10,3e-6], cosanneal_eta_min [1e-10,1e-7]->[1e-10,3e-7]. Each added zone gets
+      50 candidates, 2200 in all, and all 8 observations are kept. n_trials 16, waves [3,3,2,4,4] (config @7453d917c). Design
+      reviewer: FIX on 3 sequential waves (fixed: two guided waves of 4), then PASS. Chain detach zngarch_lloca_ext: drive.py
+      continues the search, then zngarch_launch.py lloca, which refuses again at an edge best. Cost 55 GPU-h (D672, under
+      100). Expected end: search ~Dec 2 22:00 UTC, production ~Dec 3 06:00 UTC.'
   step_waits:
     '5': 'on or after 2026-12-03T09:00: step 18''s slim production runs submitted by detach zngarch_prod6 (slim search ends
       ~Dec 3 07:00); laststep-val (repo reviewer PASS at 8f28bfc0a, merges cleanly into trunk at 32f6b64ed) is merged then'
