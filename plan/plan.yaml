@@ -76950,6 +76950,17 @@ entries:
       val/test pools sha-identical on lxplus and CC, lxplus holds none of the 278 stale-sidecar train pools, Jean Zay scan
       lists only 2 runs already in CC''s 20 (stale_alphas_runs_jz.txt 13206e3e0). site_python puts the checkout on PYTHONPATH
       (479c9d6cd). Step 9 dropped (D727).'
+  - at: '2026-12-02T03:45:31+00:00'
+    text: '2026-12-02: zs_order read (6 variants FA-ccin2p3-0d063be0 c179b574 c96a7e1b 776fcc22 97d0cf17 e5aa6a52, compares
+      e196fe19 12de78c8, stage @1016a3c43): the zero-shot own read is deterministic: --build once vs load, given vs reversed
+      order and the exact 12-01 worker sequence of v4_uc_cgghu all give identical q (|dq| = 0) and identical own (mu, sd)
+      and t on all 6 probes. The code is the cause: the read with a56ea4b7a''s code reproduces the 12-01 reads to <= 5e-7
+      (max over q[:50]) and the current code reproduces the 12-02 reads to <= 5e-7; between them the 4 held-out probes move
+      by median 0.04-0.20 (max 0.57-1.42), the trained parent v4_bbx_ccxg and held-out v4_ud_duz by <= 4e-5. Bisect submitted:
+      v4_uc_cgghu read with the code of each of 14 read-path commits a56ea4b7a..b5ebbed36 (old_<commit> variants, FA-ccin2p3-62074fda
+      c4b77f6f 53ba8ed9 38f9b05e 9c2c7f36 e63b53bf 93b370be 4873d4d7 faf39b2e 9fc7210a 9b5f6cce 939f1c3a 94e76f9c 8d37c5f6;
+      commits 77d315161 dd3f6fdf6 1a749ade1 e12f6a4c2 4b5e903d1 e5aafb8ef 2905713e4 65152228c 86bea687e d4ea78b44 bf8a903ed
+      85fac281c 0b4f0e77e 2e3d4cf4b).'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
