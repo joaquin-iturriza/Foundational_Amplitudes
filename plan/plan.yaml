@@ -78764,7 +78764,7 @@ entries:
   match: zz_setup_guide*
   evidence:
     runs: []
-    commit: 7dd598db9
+    commit: de74bda34
     paths: []
   dead_ends: []
   asks: []
