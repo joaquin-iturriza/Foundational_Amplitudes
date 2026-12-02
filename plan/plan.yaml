@@ -71269,6 +71269,18 @@ entries:
       >= 10^3; ftTL over ftT 1.08, 1.07, 1.39 within bands 1.51, 3.06, 1.81. 9 edge cells held out of verdicts. Per-trial
       val medians 512 of 512; the 22 trial dirs without eval_delta.json (all D=10^4) had preds written before failing, rerun
       as one CPU job to read the cause (detach ltu_rerun22); test eval of the 5 fine-tune edge bests in the same batch.'
+  - at: '2026-12-02T12:39:01+00:00'
+    text: '2026-12-02 (owner a0d18eb95b446e7c0): step 2''s 9 runs ended clean (FA-ccin2p3-2deeed41, 43c96b02, 53fd511d, 6e73be7d,
+      9f1ac3d4, ae43756d, bce4a8b9, ddee3f76: seed 43/44 reruns of the 4 widened scratch edge cells, each EVAL_DELTA_DONE
+      1/1; f94e5163: eval_delta on the 4 bests, 4/4). Already in data/transfer_read.json (collected with step 3), flagged
+      edge, held out of every verdict until Joaquin answers the edge question. 3-seed median of med|ln| on test [min,max]:
+      u u~ -> d d~ scratch d6 (16-trial best trial_0201) 6.22e-3 [6.18e-3, 1.28e-2]; d7 (trial_0061) 5.22e-4 [4.37e-4, 7.38e-4];
+      g g -> t t~ V/B d4 (trial_0009) 6.06e-3 [2.97e-3, 8.67e-3]; u u~ -> Z Z V/B d6 (trial_0085) 1.72e-4 [1.12e-4, 1.93e-4].
+      Use per answer: (a) 16 trials for edge cells: these 4 cells are ready as they stand; the 5 fine-tune edge cells need
+      8 more trials each, then reruns. (b) 16 for all: these 4 ready; the other 56 searches extend. (c) read at 8: for d7,
+      g g -> t t~ d4 and Z Z d6 the first-8 best is the 16-trial best, so these runs serve as they are; u u~ -> d d~ scratch
+      d6''s first-8 best is trial_0101 (hp_idx 101, val -3.618), whose seed 43/44 reruns are not run (2 cell runs, ~0.2 GPU-h);
+      the 5 fine-tune edge cells need their seed 43/44 reruns (10) and the tree-only T43 control at 2 of them (6).'
   handoff:
     state: 'Joaquin 2026-12-02 rejected ltr_searchbest on the search loss (''why are you showing that instead of the measure
       we actually care about??''); the coordinator asked for ltr_edge_* and ltr_searchbest redrawn in med_val|ln(|V_pred|/|V_true|)|
