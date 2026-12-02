@@ -76999,6 +76999,74 @@ entries:
       afterok on the read it compares (reads its output). Thread vars set for thr1_* at b20a51077 (script line 183). Check
       5 searched: plan entry findings for thr1, threads, ZS_HOST, node test, lap_table; prior is this entry''s own passed
       design.'
+  - at: '2026-12-02T11:47:09+00:00'
+    question: 'Step 8, the reverse copy test (D632, Joaquin 2026-11-28 ''is it just mimicking a close example?''): when g
+      g -> t t~ H is trained and u u~ -> t t~ H is held out (with the other four q q~ -> t t~ H, one class), does DlessIn
+      short''s prediction for u u~ -> t t~ H copy g g -> t t~ H''s shape at the same events, as the forward direction does
+      not?'
+    prior: 'Forward test, copy_test.json @591d3e4f1 (sec:extrap-copy, re-read 2026-12-02 with the training Laplacian basis):
+      DlessIn, u u~ -> t t~ H trained, g g -> t t~ H held out: median shape error 0.40 against own truth vs 0.48 against the
+      neighbour''s truth at the same events, C_med 0.83 [0.77, 0.88] NO; without diagrams 1.21 [0.93, 1.59] partial; order
+      target 1.06 [0.97, 1.14] partial; t t~ Z copies 2.19 [2.00, 2.40]. No reverse run exists (searched results.tex: reverse,
+      swapped, swaptth; plan: this step only; decisions D623 held it until critical_batch''s protocol was final, D649 made
+      it final). Step 9''s own-vs-neighbour scatter (mimic_figs.py @8871270e8): Daniel''s networks halfway (25 of 44 points
+      below y = x per arm).'
+    measure: 'Train DlessIn short with the swapped hold-out (scripts/job_catalog_norm.sh DlessIn short, FA_HOLDOUT=swaptth:
+      recipes/catalog_daniel_train_swaptth.yaml = catalog_daniel_train minus the five q q~ -> t t~ H plus dc_gg_ttxh, 1348
+      processes) on lxplus, the one site holding the train pools ($SCRATCH/amp_data_cache there: the 1491 regenerated 2026-11-22;
+      CC holds only identity stubs and 3 dc_ train pools, /sps 9.7 GB free, so the in-memory run cannot load there). Then
+      the pairs stage on CC (site copy of the run dir lxplus -> CC, 139 MB like DlessIn''s; reads on the same CPU kind and
+      with the same Laplacian tables as the forward reads): scripts/job_extrap_copy.sh pairs DlessIn_swaptth (u u~ -> t t~
+      H own on its 2000 val events, g g -> t t~ H''s exact |M|^2 at those events from neighbour_pools.py pair dc_gg_ttxh_at_dc_uux_ttxh),
+      collect, copy_test.py: C_med = med shape error vs own truth / vs neighbour''s truth, 2000-event bootstrap 95% interval;
+      the variance index C and slope b beside it; copy_kin near-threshold figure. Order (D395, new recipe and read path):
+      (a) now, together: the neighbour pool + its labeller self-check (CC CPU job, python analysis/extrap_explain/neighbour_pools.py
+      dc_gg_ttxh_at_dc_uux_ttxh) and the 50-step smoke (FA_SMOKE_STEPS=50: build of the 1348-process recipe, 50 steps, 10-step
+      sigma stage, held-out scoring) on lxplus; (b) on the smoke''s end: its sigma_stage copied to CC and the pairs stage
+      on it (EXTRAP_PARENT=<smoke sigma_stage>, a0d44c3e8), which waits on (a) both; (c) on (b) passing: the full run on lxplus;
+      (d) its copy to CC and the pairs stage, collect, copy_test.py. Wall-time target from run time: forward DlessIn out_0.log:
+      training 4126 steps in 36.6 min (0.494 s/step, V100), sigma stage 0.7 min, start 23:28 to the last held-out prediction
+      file 01:28 = 2.0 h of work; target 2.0 h, --time 4h; smoke: load ~4 min, 50 steps, scoring of 139 held-out ~1 h: target
+      1.2 h, --time 2h. Disk: run dir 139 MB + held-out predictions 38 MB (DlessIn''s, du 2026-12-02) on lxplus EOS (~77 GB
+      free of the quota, 11-22 read) and again on CC (/sps 9.7 GB free, df 2026-12-02); the neighbour pool 2000 events x 5
+      legs ~0.4 MB; fits with margin. Cost: smoke ~1.2 GPU-h + full ~2 GPU-h + CPU reads.'
+    check: 'On existing data the measure separates copy from no copy on this network family: forward t t~ H 0.83 [0.77, 0.88]
+      NO against t t~ Z 2.19 [2.00, 2.40] YES (DlessIn, copy_test.json @591d3e4f1). The two truths are far enough apart to
+      tell: the neighbour-minus-own label gap at the held-out events, t_N@H - t_H, has mean 0.65 and std 0.68 (copy_reads.npz,
+      forward pair), against the network''s own error on the trained neighbour''s events of 0.032 (the separability gate''s
+      floor, med_N_own); the reverse pair''s own gate (split_med_lo > par_own_med) is read in the job.'
+    fixed: 'DlessIn short''s resolved config exactly: tools/cfg_diff.py --base runs/dancat_het_pre/trial_0058 with job_catalog_norm.sh''s
+      DlessIn short overrides plus data.processes_file=swaptth, against runs/catalog_norm_short/DlessIn/config.yaml (CC CPU
+      job ccj_a9d96ca6a3cd, 2026-12-02 12:42): CFG_DIFF 3 keys: data.processes_file (the tested change), data.memmap_dir (a
+      per-job temp path, unused with memmap false), warm_start_idx (set at run time, 0 in both). One key added beside it:
+      training.allow_tf32=false (a0d44c3e8): the forward run trained on a V100 where TF32 does not exist, so fp32 matmuls
+      on whatever GPU lxplus gives; no GPU model pinned (Joaquin 2026-11-22: ''why would I want ... the jobs pinned to that
+      gpu type????''). So: dimensionless target and inputs, llm4lhc diagram encoder with the V100 Laplacian tables (config/model/lloca.yaml),
+      hp58 HPs, 4126 steps, 1e4 train and 200 val events per process, HETEROSC with the 150-step sigma stage, seed 42; reads
+      strict on the run''s recorded basis, 2000 val events, --reshift-mass-scheme, on CC CPU nodes as the forward reads. Differences
+      not removable, stated as part of the comparison: (i) train pools: the forward run trained on the 2026-10-15 CC train
+      pools (deleted under D131); this run on the lxplus 2026-11-22 regeneration (MG5 3.7.0 as CC''s, seed 42, the same catalog_daniel
+      recipes and cards), whose labels passed tools/check_pp_pools.py --labels against the same val/test pools the reads use
+      (2982 pairs, every |z| < 5, max |z| 4.08); the val pools of the reads are the same files; (ii) code: today''s trunk
+      (a0d44c3e8) against the forward''s 5a912e6d (out_0.log git_hash); the resolved config is equal except the keys above;
+      (iii) GPU and site (lxplus, unknown model, fp32) against a CC V100.'
+    control: 'The forward read of the same family: DlessIn (u u~ -> t t~ H trained, g g -> t t~ H held out) on the mirrored
+      pair, re-read 2026-12-02 (copy_test.json @591d3e4f1); and the swapped network''s best combined val_loss_no_reg beside
+      DlessIn''s, to show the swap did not change the network elsewhere (reported, not a gate).'
+    seeds: 'One (seed 42), as every arm of the forward test: Joaquin D641 (''First do it and then we decide if we need more
+      seeds'') and D727.'
+    outcome: 'A single-seed reading (D641, D727) of the swapped network: Yes (C_med 95% interval above 1): at seed 42 the
+      reverse direction copies while the forward does not (0.83 [0.77, 0.88]): a network trained on g g -> t t~ H imposes
+      its shape on u u~ -> t t~ H, one trained on u u~ does not impose its threshold on g g; reported with step 1 as one seed
+      each. No (interval below 1): no copy in either direction at one seed: for t t~ H the network does not mimic the closest
+      process. Partial (interval holds 1): undecided at one seed, reported as such beside the forward partial arms. Not separable
+      (the pair''s gate fails): this pair cannot answer on this network, stated. Smoke (b) fails: the read path is fixed and
+      the smoke rerun before (c).'
+    sources: '1 <- D632 (Joaquin 2026-11-28 ''is it just mimicking a close example?'': the prediction as close to the neighbour''s
+      truth as to its own is the boundary of mimicking, C_med = 1); 95% interval <- a measured spread: the 2000-event bootstrap
+      of the read itself (copy_test.py boot_med_ratio), the forward test''s convention; separability gate <- a measured noise:
+      the network''s own error on the trained neighbour''s events (med_N_own, 0.032 forward); one seed <- D641, D727; ~3.2
+      GPU-h <- a cost he set: the 30 GPU-h budget (CLAUDE.md), from the forward DlessIn''s measured 2.0 h of work'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
