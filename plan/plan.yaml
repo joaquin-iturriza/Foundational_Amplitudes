@@ -70897,6 +70897,7 @@ entries:
       FA-ccin2p3-75634de3 FA-ccin2p3-b2c34361 FA-ccin2p3-ec87ef81 FA-ccin2p3-a6ab5369 FA-ccin2p3-2e364845 FA-ccin2p3-1c394f2a
       FA-ccin2p3-7d20a9a4 FA-ccin2p3-d7811d49 FA-ccin2p3-220876db FA-ccin2p3-3572f8d2 FA-ccin2p3-5c94e513 FA-ccin2p3-460df04d
       FA-ccin2p3-b8a34baa FA-ccin2p3-a57560d2 FA-ccin2p3-93aa5327 FA-ccin2p3-d745efcd FA-ccin2p3-bb9c488f FA-ccin2p3-a30f348a
+    '4': 2026-12-02T12:10 (32 CPU eval jobs ccj, ~1 min per run dir, 121/512 done at 11:47)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
