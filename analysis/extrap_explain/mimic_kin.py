@@ -193,7 +193,8 @@ def main():
            [p for p in show if ok[p]["leans"] == "own"][::-1][:N_LEGS_DRAWN][::-1]
     for p in pick:
         H, pdg, par = drawn[p]
-        nb = f"true {tex(par)}, trained,\none {WORD[abs(pdg[-1])]} fewer, mapped momenta"
+        # the parent's truth on the probe's events with the extra particle removed (Catani-Seymour recoil)
+        nb = f"true {tex(par)} (trained):\nthe same events with one {WORD[abs(pdg[-1])]} removed"
         draw(ps, f"mimic_kin_{p}", tex(p), nb, H)
     out["legs_order"] = [(p, ok[p]["mean_pred_true"] / ok[p]["mean_pred_neighbour"]) for p in order]
     out["legs_counts"] = {k: sum(r["leans"] == k for r in ok.values()) for k in ("copy", "own", "undecided")}
