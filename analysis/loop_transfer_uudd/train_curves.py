@@ -26,14 +26,17 @@ import json, os, sys
 out = {}
 for a in sys.argv[1:]:
     d, res = (a.split("@") + [""])[:2]
+    if not res:   # a detached pretraining: its result file is the one whose run_dir is d
+        import glob
+        res = next((f for f in glob.glob(f"sweeps/{d.split('/')[0]}/results/*.json")
+                    if json.load(open(f)).get("run_dir", "").rstrip("/").endswith(d)), "")
     f = f"runs/{d}/plots_0/per_process_metrics.json"
-    if os.path.exists(f):
-        m = json.load(open(f))
-    elif res and os.path.exists(res):
-        # a single-process run writes no per_process_metrics.json: its curves are in the trial's result file
+    m = json.load(open(f)) if os.path.exists(f) else {}
+    if res and os.path.exists(res):
+        # the curves of the trial's result file (a single-process run writes no per_process_metrics.json)
         r = json.load(open(res))
-        m = {k: v for k, v in r.items() if k.endswith("_curve") or k in ("validate_every", "best_step", "val_loss_step0")}
-    else:
+        m.update({k: v for k, v in r.items() if k.endswith("_curve") or k in ("validate_every", "best_step", "val_loss_step0")})
+    if not m:
         out[d] = None
         continue
     rec = {"keys": sorted(m)}
