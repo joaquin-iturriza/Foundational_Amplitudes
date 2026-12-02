@@ -73478,8 +73478,7 @@ entries:
       - 'catalog_v4 clearly better on the extrapolation axes and not worse on Daniel''s split: report the switch as worth
         it, then the fine-tunes'
       - 'level or worse on some axes: report axis by axis with the figures, then the fine-tunes'
-  step_waits:
-    '6': FA-ccin2p3-95082428 (D395 smoke, interactive partition; the data gate passed)
+  step_waits: {}
   handoff:
     state: '2026-12-02 ~06:45. Step 6 design PASSED, Joaquin''s GPU go recorded (D729) with ''make sure the data is correct''.
       Data audit: every pool of every step-6 recipe passes the gate (ccj_d4775050025a) except 2 HD5 test pools being regenerated
