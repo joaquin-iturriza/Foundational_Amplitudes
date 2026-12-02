@@ -490,32 +490,37 @@ def learned_power_talk(cat="several lines"):
 
 
 def dan_interp():
-    """Daniel's own 'interpolation' held-out processes (b-free, recipes/catalog_daniel_heldout_nob.yaml; his relabels,
-    analysis/catalog_daniel/data/v4_heldout_overlap.json 'interp') that catalog_v4's training holds neither as the same
-    process nor as an |M|^2-equal twin (analysis/catalog_case/dan_heldout_in_v4.py): held out from both catalogues
-    (Joaquin 2026-12-02: 'keep the ones that are "interpolation" in daniel's'). Per process median |log(pred/true)| of the
-    two networks of dan_v4, from analysis/catalog_case/existing_cross.py's reads; the deck figure's style and x range."""
+    """Daniel's own held-out split (b-free, recipes/catalog_daniel_heldout_nob.yaml) without the processes catalog_v4's
+    training holds as the same process or an |M|^2-equal twin (analysis/catalog_case/dan_heldout_in_v4.py): held out from
+    both catalogues, one row per group of his split (interpolation = his relabels, extrapolation = his new processes;
+    analysis/catalog_daniel/data/v4_heldout_overlap.json). Both networks on the same first 1e4 test events of each pool:
+    Daniel's network from existing_cross.py's read, ours from data/dan_both_v4test.json (dan_both_read.py over the
+    zero-shot read of trial_1262's sigma stage, ccj_f48dae19c80d). The deck figure's style and x range."""
     sys.path.insert(0, os.path.join(A, "catalog_case"))
     from dan_heldout_in_v4 import held_in_v4
     held, _, same, eq = held_in_v4()
     inv4 = {x[0] for x in same + eq}
     grp = load("catalog_daniel", "data", "v4_heldout_overlap.json")["processes"]
     ex = load("catalog_case", "data", "existing_cross.json")["processes"]
-    keep = [n for n in held if grp[n]["group"] == "interp" and n not in inv4]
-    d, v = [ex[n]["dan"][0] for n in keep], [ex[n]["v4"][0] for n in keep]
+    ours = load("catalog_case", "data", "dan_both_v4test.json")
+    rs = []
+    for g, lab in (("interp", "interpolation"), ("extrap", "extrapolation")):
+        keep = [n for n in held if grp[n]["group"] == g and n not in inv4]
+        assert all(n in ours and ours[n]["n"] == 10000 for n in keep), "a process without its 1e4-event test read"
+        rs.append((lab, len(keep), [ex[n]["dan"][0] for n in keep], [ours[n]["med_abs_log"] for n in keep]))
     dan_v4()   # the deck figure's x range
     fig, ax = ps.figure()
-    for x, mk, col in ((d, "o", ps.C.blue), (v, "s", ps.C.orange)):
-        m = np.median(x)
-        ax.errorbar([m], [0], xerr=np.abs(boot95(x) - m)[:, None], fmt=mk, color=col, capsize=2.5)
-    rows(ax, [r"interpolation, held out from both"], 1.6)
+    for i, (_, _, d, v) in enumerate(rs):
+        for x, mk, col in ((d, "o", ps.C.blue), (v, "s", ps.C.orange)):
+            m = np.median(x)
+            ax.errorbar([m], [i], xerr=np.abs(boot95(x) - m)[:, None], fmt=mk, color=col, capsize=2.5)
+    rows(ax, [lab for lab, *_ in rs], 1.6)
     ax.set_xscale("log"); ax.set_xlabel(YLAB); ax.set_xlim(dan_v4.__dict__["xlim"])
     ax.plot([], [], "o", color=ps.C.blue, label=DAN_LEG)
     ax.plot([], [], "s", color=ps.C.orange, label=V4_LEG)
     legend(fig, ax, "lower right")
     save(fig, "dan_v4_interp")
-    print(len(keep), [np.round(np.r_[np.median(x), boot95(x)], 3).tolist() for x in (d, v)])
-
+    print([(lab, n, *(np.round(np.r_[np.median(x), boot95(x)], 3).tolist() for x in (d, v))) for lab, n, d, v in rs])
 
 if __name__ == "__main__":
     if sys.argv[1:]:   # one figure: python talk_figs.py pre_legs
