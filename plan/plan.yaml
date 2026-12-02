@@ -60011,7 +60011,7 @@ entries:
     agent: a2176eb3a948a6880
     state: working
     since: '2026-12-02T03:37:36+00:00'
-    state_at: '2026-12-02T03:37:36+00:00'
+    state_at: '2026-12-02T03:39:49.193000+00:00'
     context: 92853
     context_at: '2026-12-02T03:40:03+00:00'
   designs:
@@ -75397,9 +75397,9 @@ entries:
       - 'all <= 1e-5: the cause is the code between a56ea4b7a and now, read with step 5''s old variant'
   owner:
     agent: a00798da701491c66
-    state: stopped
+    state: working
     since: '2026-12-02T01:30:23+00:00'
-    state_at: '2026-12-02T02:49:42.792000+00:00'
+    state_at: '2026-12-02T03:39:11.192000+00:00'
     context: 240734
     context_at: '2026-12-02T03:39:39+00:00'
   designs:
