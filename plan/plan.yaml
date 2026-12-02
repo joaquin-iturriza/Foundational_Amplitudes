@@ -68147,6 +68147,11 @@ entries:
       zngarch_prod6 had already started zngarch_launch.py lloca (04:21 CET, best hp0369) when this was read; stopping it (kill
       of the local launcher) was refused by the permission classifier, so the 7 LLoCa production runs and the best trial''s
       scoring go out at the edge best unless the main session stops them. The slim chain still runs its search (wave 2/3).'
+  - at: '2026-12-02T03:37:48+00:00'
+    text: 'Z+ng LLoCa production launched at an edge-best trial was stopped: launcher pid 3538387 had already exited (it had
+      submitted all 8 runs); cancelled on CC pending slurm jobs 65479526,65479528,65479529,65479530,65479531,65479532,65479533,65479535
+      (kit jobs tag=preproc_zngarch_lloca_n1..n4 het/mse, runs FA-ccin2p3-40e860fb and 7 others, none had started). Slim chain
+      untouched.'
   step_waits:
     '5': 'on or after 2026-12-03T09:00: step 18''s slim production runs submitted by detach zngarch_prod6 (slim search ends
       ~Dec 3 07:00); laststep-val (repo reviewer PASS at 8f28bfc0a, merges cleanly into trunk at 32f6b64ed) is merged then'
