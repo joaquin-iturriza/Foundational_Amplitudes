@@ -77561,6 +77561,20 @@ entries:
       one probe between verdict classes per set (e.g. no-top +a var YES 7 -> 5). Not yet judged against spread; figures redrawn
       locally at 09:30 (uncommitted data), old versions in the session scratchpad legs_old/, full list legs_compare.txt there.
       Next owner: judge, cold-read, hand back the changed figures beside the old.'
+  - at: '2026-12-02T08:49:21+00:00'
+    text: '2026-12-02: steps 8 and 9 read on the re-reads with each network''s training Laplacian basis (V100 tables, strict).
+      Copy test (collect FA-ccin2p3-26f0525e, copy_test.py; compare_reads.py <ref> data/copy_test.json pairs against 47cccd284,
+      the version Joaquin got): 0 of 440 pair values moved by > 2%; the reads themselves moved by at most 0.0088 in log|M|^2
+      (v4_qn own v4_epem_wpwm), 44 of 345 arrays by > 5e-5; no results.tex claim changed: the copy-test figures stand. Legs
+      (collect 50beb14b, against 1b9e02f79): same 556 probe reads; the 7 probes refused on 12-01 (W with a b or d beam parent:
+      v4_bbx_ddxgwpwm, gghwpwm, ggwpwm, ghhwpwm, v4_dbx_bxgguwm, v4_udx_abbxwp, bbxgwp) are now read (relabelled pools) and
+      read NO in all three v4 networks; per-probe median shape error own moves in median 0.6% (DlessIn, max 5.7%), 0 (DlessInOrd),
+      2.5% (no-top, max 23%), 1.1% (trial 1262, max 13%), 0.4% / 0.3% (pid / qn). Verdicts: DlessIn +g 13/3/4 -> 13/2/5, +a
+      6/5/9 -> 6/6/8 (YES/partial/NO); v4 2->5 +g NO 22, 25, 24 of 27 separable (was 19, 21, 20 of 23); trial 1262 +g C_med
+      0.11 -> 0.12, b 0.02 -> 0.015; 2->5 rank 3.5 -> 3. Conclusions unchanged (Daniel''s networks halfway, catalog_v4 no
+      copy). results.tex sec:extrap-copy: 14 legs claims updated, src @9d96898fd, refused sentence rewritten, a re-read sentence
+      added. Figures legs_v4_shape_errors, legs_shape_errors, legs_parent_rank redrawn: changes small (largest: with-diagrams
+      +g parent rank at layers 2-4, 29.5/26.5/26.5 -> 22.5/21.5/23).'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
