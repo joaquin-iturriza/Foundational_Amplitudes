@@ -97,7 +97,7 @@ def copy_kin_tth(b="h"):
     fN, fH = g(f"at_{h}", n, "logF"), g("own", h, "logF")
     dn = (g(f"at_{h}", n, "t") - (fN if fN.size else 0)) - (g("own", h, "t") - (fH if fH.size else 0))
     wn = np.exp(dn - dn.max()); wn *= len(wn) / wn.sum()      # ... and by the closest trained process's truth
-    w, h = ps.figsize(1, 1, "full"); fig, ax = ps.figure(figsize=(w, 1.15 * h))   # room for the two-level ratio label
+    fw, fh = ps.figsize(1, 1, "full"); fig, ax = ps.figure(figsize=(fw, 1.15 * fh))   # room for the two-level ratio label
     rr = ps.true_pred_hist(ax, [{"label": "network, with diagrams", "edges": e,
                                  "pred": np.histogram(x, e, weights=w)[0], "truth": np.histogram(x, e)[0],
                                  "style": {"color": FT}}], xlabel=r"$\sqrt{\hat s}-\sum m_f$ [GeV]",
