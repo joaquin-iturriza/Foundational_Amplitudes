@@ -255,6 +255,13 @@ def parent_ckpt_exists(path):
     p = os.path.expandvars(str(path))
     return os.path.exists(p) or os.path.exists(p + ".gz")
 
+def refuse_per_process_std(data_cfg, n_processes):
+    """D737: no per-process standardization of the target in a multi-process run."""
+    if n_processes > 1 and not data_cfg.get("shared_standardization", False) \
+            and not data_cfg.get("allow_per_process_std", False):
+        raise ValueError("D737: data.shared_standardization=false standardizes the target per process; "
+                         "refused for a multi-process run (give ++data.allow_per_process_std=true to allow it)")
+
 class AmplitudeExperiment(BaseExperiment):
     def init_physics(self):
         assert not self.cfg.training.force_xformers
@@ -2646,6 +2653,7 @@ class AmplitudeExperiment(BaseExperiment):
         assert not self.cfg.data.get("level_file") or (
             per_dataset and self.cfg.data.get("shared_standardization", False)), \
             "data.level_file sets the means of data.shared_standardization (per-dataset transforms, one sigma)"
+        refuse_per_process_std(self.cfg.data, len(names))
         self._amp_npart = {nm: int(npart_of(nm)) for nm in names}   # the head map of a fine-tune reads it
         _pts = getattr(self, "_ft_parent_target_stats", None)
         if prepd_means is None and _pts is not None:

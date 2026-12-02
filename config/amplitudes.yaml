@@ -23,7 +23,8 @@ data:
  # small/complex processes by letting large-amplitude ones dominate the loss);
  # the advantage grows with data. See sweeps/preproc_comparison.
  preprocess_per_dataset: true
- shared_standardization: false  # one pooled (mu, sigma), per-process transforms kept: zero-shot scoring (results.tex)
+ shared_standardization: true  # D737: one pooled (mu, sigma) over all processes, per-process transforms kept; false (per-process mu, sigma) is refused unless allow_per_process_std
+ allow_per_process_std: false  # D737: only with this true may a multi-process run have shared_standardization false
  affine_multiplicity_std: false  # with shared_standardization: mu_N = a + b N over the particle count, one sigma (draft Sec. 5, multiplicity_extrap.py)
  level_file: null  # with shared_standardization: each process's mean from a frozen per-process level file ({"levels": {name: mean log|M|^2}}, repo-relative), one sigma (llm_compare step 16)
  level_events: null  # with level_file (the same file): the per-event part b_p.(x - x0_p)/sx of the anchored level as a target factor ({"levels", "coef", "sx"}, perevent_level.py --write-level-events; llm_compare step 28)
