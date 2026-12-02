@@ -339,13 +339,13 @@ class Sweep:
 
     # ---- one trial out
     def cpus_on(self, s):
-        """Jean Zay takes no --mem: host RAM comes with the CPUs (gpu_p5 A100 nodes: 512 GB / 64 cores = 8 GB each),
+        """Jean Zay takes no --mem: host RAM comes with the CPUs (gpu_p5 gives 3750 MB per CPU (scontrol MinMemoryCPU)),
         so a trial there asks the CPUs that hold its --mem"""
         if s != "jeanzay" or not self.mem:
             return self.cpus
         m = re.match(r"(\d+(?:\.\d+)?)([GM])", str(self.mem), re.I)
         gb = float(m.group(1)) / (1024 if m.group(2).upper() == "M" else 1) if m else 0
-        return max(self.cpus, math.ceil(gb / 8))
+        return max(self.cpus, math.ceil(gb / 3.75))   # measured: scontrol MinMemoryCPU=3750M on gpu_p5 (2026-12-02, catcase trials)
 
     def submit(self, s, a, t0=None):
         retry = [t0] if t0 else self.trials("retry")

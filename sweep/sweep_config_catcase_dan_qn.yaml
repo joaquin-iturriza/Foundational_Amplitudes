@@ -5,7 +5,7 @@ cluster:
   request_gpus: 1
   cpus_per_task: 5
   time: 03:00:00
-  mem: 32G
+  mem: 48G
 paths: null
 sweep_name: catcase_dan_qn
 n_trials: 4
@@ -34,6 +34,8 @@ fixed_params:
   training.regularization_lambda: 1.0e-08
   ema: 'false'
   fine_tune.layer_decay: 0.9
+  training.muon_weight_decay: 0.01
+  training.cosanneal_eta_min: 1.0e-08
   training.optimizer: MuonAdamW
   data.source: recipes
   data.coupling_scalars: 'true'
@@ -53,8 +55,6 @@ fixed_params:
   ++data.target_physics_orders: 'true'
   ++data.target_physics_iden: 'true'
   data.internal_mass_pdgs: '[23,6,25,24]'
-  training.muon_weight_decay: 0.01
-  training.cosanneal_eta_min: 1.0e-08
   data.require_audit: 'true'
   data.memmap: 'true'
   data.processes_file: ${PROJECT_DIR}/recipes/catalog_daniel_train_nob.yaml

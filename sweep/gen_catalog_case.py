@@ -43,7 +43,7 @@ KEYS = {   # job_step_profile.sh catalog_case_slim_* (SLIM + CELL), less its pro
     # site is built by scripts/job_mmap_prebuild.sh with prebuild_args(<cell>)
     "data.memmap": "true",
 }
-MEM = "32G"   # >3x the Slurm MaxRSS of the memmap-path profiles that ran through the dataloaders and train batches before crashing in the summary: v4_qn 9.8 GB (FA-jeanzay-a9e4d990), dan_pid 6.2 GB (FA-jeanzay-4212c896); checked against the full profiles FA-jeanzay-d182547c, -ca46a321
+MEM = "48G"   # memory profiles FA-jeanzay-d182547c (v4: main RSS 25.9 GB incl. the memmap page cache, anon 8.0) and -ca46a321 (Daniel: 17.3 GB): the trials at 32G got 22.5 GB on JZ and re-read the cache from Lustre (sstat MaxDiskRead 70 GB, 10-min stalls)
 
 
 def cell_config(name):
