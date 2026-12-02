@@ -71238,6 +71238,10 @@ entries:
       at 10^3.5). Scratch V/B vs R in med|ln|: below R on Z Z at every read D (factor ~2-3), on g g -> t t~ at 10^2.5-10^3,
       level on u u~ -> d d~. Train/test disjoint checked on CC (0 shared events of 5000 test vs 50000 train, gg_ttbar_nlo
       and uubar_ZZ_nlo; CPU job ccj, scratchpad overlap.py), since g g -> t t~ scratch reaches med|ln| 2.4e-3 at D 10^2.'
+  - at: '2026-12-02T11:16:33+00:00'
+    text: 'Correction to the 12:00 finding: at the 9 edge cells the first-8 best leads the second-best trial by 0.014-0.56
+      in val_loss_no_reg (ZZ ftT d6 0.014, uudd scr d6 0.037, ZZ ftTL d4 0.094, uudd scr d7 0.137, gg ftT d5 0.141, ZZ ftTL
+      d5 0.198, gg scrvb d4 0.318, ZZ scrvb d6 0.406, gg ftTL d4 0.56), not 0.0-0.13 (that was not computed; now from edge_trials.cells()).'
   handoff:
     state: 'Slim (D721) study: all 5 pretrainings done clean (T s42 runs/ltu_pre_slim_T/trial_0000 FA-ccin2p3-4b01cf7a, T
       s43 trial_0001 eb635eed, TL1/TL2/TL3 trial_0000 94744cb6/5fcccba4/a45d7554; 64000 steps 3.66 h, no blow-up). Scratch
