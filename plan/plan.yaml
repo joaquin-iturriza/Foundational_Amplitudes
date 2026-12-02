@@ -76838,7 +76838,6 @@ entries:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
     '4': 'D623: critical_batch''s finalized protocol before any GPU job'
-    '1': FA-ccin2p3-26f0525e
     '7': FA-ccin2p3-e20f51b6
   targets:
   - batch: smoke
