@@ -75371,9 +75371,6 @@ entries:
     4: 'Reverse direction of the threshold copy test: u u~ -> t t~ H held out with g g -> t t~ H trained (a short Daniel-split
       arm with the swapped hold-out); needs GPU training, held by D623 until critical_batch''s protocol is final; design then,
       with its GPU cost'
-    5: 'Step 5 re-read consistency (finding 2026-12-02): read the determinism check FA-ccin2p3-99415f0e/9793a6cd (v4_trial1262
-      own chunk 2 vs the 12-01 read in git HEAD''s analysis/extrap_explain/data/legs_reads.npz; scratch copy legs_reads_old.npz);
-      then redraw legs_v4_shape_errors with all probes read at one commit, cold-read, hand back.'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -75451,14 +75448,6 @@ entries:
       if:
       - 'the swapped arm also copies: the copy is the network''s general behaviour'
       - 'it does not: the direction matters, reported with step 1'
-    5:
-      feeds: 'D632 for extra legs on catalog_v4: whether the no-copy reading holds on the W-parent probes too'
-      if:
-      - 'chunk-2 re-read equals 12-01: find what differs in chunks 0,1,5 (read inputs per probe), then re-read so every probe
-        is at one commit, redraw, cold read, hand back'
-      - 'chunk-2 re-read differs: the zero-shot read is not reproducible: find the cause in tools/zero_shot_parent.py (diff
-        a56ea4b7a..92fa4fbb8 of the read path, seeds), fix, re-read all 6 chunks x 3 networks at one commit (and check the
-        copy test''s own reads), redraw'
   owner:
     agent: a00798da701491c66
     state: working
@@ -76379,7 +76368,6 @@ entries:
     '4': 'D623: critical_batch''s finalized protocol before any GPU job'
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
-    '5': FA-ccin2p3-0d063be0 FA-ccin2p3-c179b574 FA-ccin2p3-c96a7e1b FA-ccin2p3-776fcc22 FA-ccin2p3-97d0cf17 FA-ccin2p3-e5aa6a52
   targets:
   - batch: smoke
     wall_h: 1.0
