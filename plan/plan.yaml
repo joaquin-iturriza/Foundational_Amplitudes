@@ -71859,6 +71859,12 @@ entries:
       the rebuilt hd_udx_ccxwp_nlo and hd_uux_wpwm_nlo). Gate FA-ccin2p3-aa37a128 over every step-6 recipe: AUDIT_GATE ok,
       0 pools without a passing audit. Joaquin''s ''make sure the data is correct'' is met on CC. Next: the D395 smoke FA-ccin2p3-eedfb690
       (queued); JZ copies wait on Joaquin (pruning).'
+  - at: '2026-12-02T07:06:51+00:00'
+    text: '2026-12-02 ~09:00 JZ copies done (jz_copy_cache_diag rc=0): train cache 16687 files (= CC list), 57 GiB on /lustre/fsn1/.../amp_data_cache;
+      3600 step-6 diagram sidecars (JZ data/diagrams 12521 files); V100 Laplacian PE table in JZ datasets/lap_pe. site env
+      jeanzay FA ran: checkout, env and activate OK; it reports not runnable only for the dataset-root val/test pools (6637
+      of catalog_v4_train''s), whose copy (44809 files, 15.7 GB) waits on ~22k WORK inodes (JZ pruning, with Joaquin). Then:
+      copy, site env again, JZ audit and gate.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
