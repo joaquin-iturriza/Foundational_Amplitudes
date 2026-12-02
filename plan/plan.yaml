@@ -76162,6 +76162,21 @@ entries:
       as formulas; 8 cold reads READABLE, their fixes applied. Tilman''s question: gg->ttH was predicted by runs/catalog_norm_short/DlessIn
       (with diagrams) and DlessInNoDiag (without) at their sigma stage, recipe recipes/catalog_daniel_train.yaml (1352 processes):
       dc_uux_ttxh in, dc_gg_ttxh not; the no-top arm (catalog_daniel_train_notop, 1210) has neither.'
+  - at: '2026-12-02T00:21:47+00:00'
+    text: '2026-12-02: step 8 relabel read. Pass 2 (16 CC jobs, tools/relabel_pools.py --select v4 --roles train --apply @308998e2a2,
+      E11775 acked): all 1521 catalog_v4 tree train _smix pools (the same 1521 pass 1 read) reproduced at WT 1.4915 to <=
+      1e-6, none rewritten, 0 refused or errored; the 278 stale 10000-row .alphas.npy sidecars rewritten to 100000 rows (old
+      kept as .alphas.pre_relabel.npy, 22 MB). Totals over both passes: 5079 pools read (1779 val, 1779 test, 1521 train);
+      670 rewritten (val and test of the 305 in wt0_processes.json, 60 train), old kept as .pre_relabel.npy (610 in datasets
+      1.47 GB, 60 in tmp/amp_data_cache 1.44 GB), no tmp files; /sps 13 GB free. Rewritten pools changed 31% to 100% of their
+      rows, so the memmap cache key (pool_identity: sha256 of the first and last 64 KiB) changes with them. lxplus holds all
+      610 rewritten val/test pools: copy CC -> lxplus (pool + .relabel.json, --overwrite; val/test sidecars were not rewritten)
+      in flight. Jean Zay: 798 _smix pools, none train, none with an alpha_s sidecar, nothing to fix. catalog_case owner told
+      (it recorded it). results.tex l.254 corrected (3af9357b2). tools/stale_alphas_runs.py read 0 configs on CC (runs/ not
+      scanned, .hydra hidden): fixed 9338d2fac/a6b4d5ee2, rescans on CC and Jean Zay submitted. Step 5 REREAD of the 7 W-plus-b
+      probes (the only legs_v4 probes whose probe or parent pool was relabelled; the other 125 are untouched): chunks 0, 1,
+      5 pools, own and atmap of 3 arms, collect FA-ccin2p3-76a38f7f; a first pools submission passed the chunk as the wrong
+      argument and built nothing (218d4b5f 54dc4bd9 f70701d4), its 9 atmap jobs cancelled before the pools existed.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
