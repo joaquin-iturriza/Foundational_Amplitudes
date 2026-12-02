@@ -106,7 +106,8 @@ def main():
             ax.set_xlabel(r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
             if proc_label(r["read"]):
                 # a t tbar panel names its setting too: the four panels differ only by it
-                lab = proc_label(r["read"]) + (", " + row_name(r["axis"], r["read"]).replace("=$$", "=") if r["read"].startswith("t tbar") else "")
+                # (the setting alone: with the process too the label runs into the left frame; the caption names the process)
+                lab = row_name(r["axis"], r["read"]).replace("=$$", "=") if r["read"].startswith("t tbar") else proc_label(r["read"])
                 ps.process_label(ax, lab, loc="upper right")
         for a in arms:
             if not any((arm_of(r, a) or [None])[0] for r in rows):
