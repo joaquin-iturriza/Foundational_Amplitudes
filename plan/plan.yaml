@@ -74781,13 +74781,11 @@ entries:
       (catalog_coverage) has found why the _smix val pools of W-plus-b processes are not reproduced by the current standalone
       (the _smixq ones are, to 1e-10) and relabelled them, re-read the 7 under step 5''s design (REREAD of the legs_v4 batch:
       legs_v4pools for their chunks, the atmap reads of 3 arms, collect) and redraw legs_v4_shape_errors with them'
-    8: 'Relabel census and repair (step 7''s second half): read the 8 census jobs (tools/relabel_pools.py --select wb --head
-      200 over val, test and train _smix pools of the 153 catalog_v4 W-plus-b tree processes, @af5994c15): which pools are
-      not reproduced (max rel diff > 1e-6) beyond the 52 training classes and the 7 probes, and the labeller''s seconds per
-      event; then relabel every non-reproduced pool whole (--apply --manifest $SCRATCH/zz_extrap_explain/relabel_manifest.jsonl,
-      old file kept as .pre_relabel.npy) in jobs sized from the census rate, sharded by process; re-copy relabelled val/test
-      pools to the other sites that hold them; tell the catalog_case owner aa4d837bc7193b557; then step 5''s REREAD of the
-      7 probes'
+    8: 'Step 8 close-out (relabel done on CC, finding 2026-12-02): read the CC -> lxplus copy of the 610 relabelled val/test
+      pools (detached relabel_copy_lxplus) and check 3 pools'' sha against CC; read lxplus train _smix sidecar sizes (detached
+      lxplus_train_sidecars2, scratchpad lx_train_sizes.txt: a .alphas.npy of 80 kB beside a 100000-row pool is stale; copy
+      CC''s rewritten one); re-call site run --job --item extrap_explain ccin2p3|jeanzay FA -- python tools/stale_alphas_runs.py
+      (@a6b4d5ee2, scans runs/ and .hydra) and pass any listed run to the main session.'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -74834,11 +74832,10 @@ entries:
       - 'relabelled: add them to the step 5 counts and figure'
       - 'not relabellable: they stay listed apart as unreadable'
     8:
-      feeds: step 5's 7 refused W-plus-b probes (D632 copy test on catalog_v4) and the training data of the catalog_v4 pretrainings
+      feeds: the catalog_v4 data every open entry trains and reads (D145 WT 1.4915)
       if:
-      - 'only the known W-plus-b pools differ: relabel them, report the share of training events changed'
-      - 'other processes'' pools differ too: widen the relabel to them and tell catalog_case that the defect is wider than
-        W-plus-b'
+      - 'lxplus copy clean, no stale sidecar, no affected run: step 8 dropped as done'
+      - 'a run listed by stale_alphas_runs: to the main session for Joaquin with the list'
   owner:
     agent: a90df9bdef5e5dc3a
     state: working
@@ -75643,9 +75640,6 @@ entries:
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
     '5': step 7 (the _smix W-plus-b relabel)
-    '8': 'FA-ccin2p3-5869b813 FA-ccin2p3-56fbc06a FA-ccin2p3-7e2d0857 FA-ccin2p3-dc4e9abb FA-ccin2p3-b2ddfebc FA-ccin2p3-73336d1a
-      FA-ccin2p3-715bdcff FA-ccin2p3-aeb1741a FA-ccin2p3-1ccf656a FA-ccin2p3-79919cfc FA-ccin2p3-0096fc08 FA-ccin2p3-b8422c1b
-      FA-ccin2p3-987c1838 FA-ccin2p3-71a8f6b3 FA-ccin2p3-e039b816 FA-ccin2p3-d7623535 '
   targets:
   - batch: smoke
     wall_h: 1.0
