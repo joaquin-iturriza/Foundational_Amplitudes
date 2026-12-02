@@ -37078,6 +37078,12 @@ entries:
     answers_after: '2026-11-29T02:56:32+00:00'
     covers:
     - draft_rewrite
+  - said_at: '2026-12-02T01:38:54.023000+00:00'
+    text: Dont care about the rest now
+    decision: D731
+    answers_after: '2026-12-02T01:37:56+00:00'
+    covers:
+    - draft_rewrite
   decisions:
   - D365
   - D445
@@ -37086,6 +37092,7 @@ entries:
   - D464
   - D471
   - D717
+  - D731
   next:
     3: 'Het loss vs MSE (Fig. 9, removed from the draft by Joaquin 2026-11-13): come back to it. The het network leaves ~1-11%
       of 2->2 test events unfitted with large sigma (median |Delta| better 118/146, MSE worse on most 2->2); evaluation checked,
@@ -37327,7 +37334,9 @@ entries:
       LaTeX draft, no instruction), 2026-11-10T02:08 (rewrite brief, general story, no placement of this figure or sentence),
       2026-11-16T20:00 (pasted writing-style skill), 2026-10-06T00:17 (older transfer-study task).'
     blocks: nothing
-    blocks_steps: &id002 []
+    blocks_steps: []
+    answered_at: '2026-12-02T01:38:54.023000+00:00'
+    decision: D731
   owner:
     agent: aaf5dea4992a8c863
     state: stopped
@@ -38154,17 +38163,6 @@ entries:
       if:
       - 'he names figures: their owners draw them as separate files'
       - 'he says none: nothing redrawn'
-  ask: 'Scope: in the median measure the draft''s Sec. 5.7 claim that a few events remove the zero-shot bias holds on 3 of
-    8 held-out axes: what should be done with that sentence?'
-  waiting_since: '2026-12-02T01:37:56+00:00'
-  searched: 'site decisions --project FA, docs/results.tex and the entry findings: none says what to do when the Sec. 5.7
-    claim fails in the median measure. Read by time: 2026-10-24T14:35 (other claim); 2026-10-15T02:49 (hand-off work order);
-    2026-11-13T08:41 (style review); 2026-10-29T15:59 (catalog design); 2026-11-26T17:55 (LLM plot ordering); 2026-11-28T19:24
-    (MSE vs median for picking winners, not this sentence); 2026-11-28T19:09 (meeting notes). Also 2026-11-14T04:31 (pasted
-    LaTeX draft, no instruction), 2026-11-10T02:08 (rewrite brief, general story, no placement of this figure or sentence),
-    2026-11-16T20:00 (pasted writing-style skill), 2026-10-06T00:17 (older transfer-study task).'
-  blocks: nothing
-  blocks_steps: *id002
 - id: zng_uq_benchmark
   title: Our model on the Z + n gluon UQ datasets (Zenodo 16793011)
   question: 'How does our latest setup (emission-scale target, HETEROSC, mu-P LLoCa), from scratch and fine-tuned from a pretraining,
@@ -41769,7 +41767,7 @@ entries:
       (a pasted LaTeX template); 2026-11-10T02:08 (draft and slide uploads); 2026-10-26T17:18 (settings warnings relayed from
       another session); 2026-10-15T02:49 and 2026-10-06T00:17 (old transfer-study plan instructions, not this sentence)'
     blocks: nothing
-    blocks_steps: &id003 []
+    blocks_steps: &id002 []
   owner:
     agent: a275e674e217bc7c6
     state: stopped
@@ -44029,7 +44027,7 @@ entries:
     (a pasted LaTeX template); 2026-11-10T02:08 (draft and slide uploads); 2026-10-26T17:18 (settings warnings relayed from
     another session); 2026-10-15T02:49 and 2026-10-06T00:17 (old transfer-study plan instructions, not this sentence)'
   blocks: nothing
-  blocks_steps: *id003
+  blocks_steps: *id002
   writeup: ae083a6ab
   runs_override: the 14 listed sweeps were driven by sweep/drive.py with their state on the local machine (sweeps_local/<name>;
     'local' has no site registry); each summary.txt lists every trial finished, 0 failed, and every result is read in results.tex
