@@ -75239,9 +75239,6 @@ entries:
       lxplus_train_sidecars2, scratchpad lx_train_sizes.txt: a .alphas.npy of 80 kB beside a 100000-row pool is stale; copy
       CC''s rewritten one); re-call site run --job --item extrap_explain ccin2p3|jeanzay FA -- python tools/stale_alphas_runs.py
       (@a6b4d5ee2, scans runs/ and .hydra) and pass any listed run to the main session.'
-    9: 'Seed twins of the copy-test arms (D641, asked 2026-12-02): one more seed (43) of Daniel''s DlessIn, DlessInNoDiag,
-      DlessInOrd, DlessInOrd_notop and catalog_v4''s trial 1262, particle-ID, quantum-number; then copy_test and legs_test
-      on both seeds. Waits on Joaquin''s answer.'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -75332,12 +75329,6 @@ entries:
       if:
       - 'lxplus copy clean, no stale sidecar, no affected run: step 8 dropped as done'
       - 'a run listed by stale_alphas_runs: to the main session for Joaquin with the list'
-    9:
-      feeds: 'D641: whether the copy test needs more seeds (the ttZ copy and the pid/qn legs reading are single-seed)'
-      if:
-      - 'Joaquin yes: design the 7 seed-43 twins (same configs, seed only changed; catalog_v4 twins train on the relabelled
-        WT 1.4915 pools, stated), review, submit, re-run copy_test and legs_test with both seeds'
-      - 'Joaquin no: the section keeps its single-seed wording; step dropped'
   owner:
     agent: a00798da701491c66
     state: working
