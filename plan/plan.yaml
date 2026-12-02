@@ -67627,6 +67627,60 @@ entries:
       (df read 2026-12-02); trial time 6.9 h from this search''s own trials. Optional to state, not a FIX: lambda is widened
       upward to 3e-6 while D685 has since set L2 1e-8 as the default; the design''s reason (keep the passed space so the slim
       twin matches) stands.'
+  - at: '2026-12-02T03:47:12+00:00'
+    question: 'Step 18 repair (D672 b, D674), LLoCa half: the passed design''s rule ''a best trial at a window edge is a finding
+      fixed before the production runs'' fired. The 8-trial LLoCa Z+4g search (sweeps_local/preproc_zngarch_lloca_z4g) ended
+      with best hp_0369 (FA-ccin2p3-721c4e25, val_loss 1.44e-5) at lr 6.86e-3 = 0.96 of [8.3e-4, 7.5e-3], muon_weight_decay
+      1.11e-3 = 0.02 of [1e-3, 0.3], regularization_lambda 8.6e-7 = 0.98 of [1e-10, 1e-6], cosanneal_eta_min 6.1e-8 = 0.93
+      of [1e-10, 1e-7]; runner-up hp_1125 (1.60e-5) has wd 1.05e-3 and lambda 9.8e-7 at the same edges. Question unchanged
+      from the passed design (is muP LLoCa more accurate than muP L-GATr-slim layout 2.0 on Suprio''s Z+ng setup, per n and
+      loss); this design only fixes where LLoCa''s optimum is: widen those four windows past their edges and continue the
+      same search by the same trial budget (8 more trials), keeping its 8 observations, then run LLoCa''s production only
+      from a best trial off every edge.'
+    prior: 'The passed step 18 design (recorded 2026-12-01T00:31, PASS 00:32) and its 8 observed LLoCa trials (summary.txt:
+      1.44e-5, 1.60e-5, 2.47e-5, 2.88e-5, 3.55e-5, 3.79e-5, 1.03e-4, 1.07e-4); the 8 production jobs launched at the edge
+      best were cancelled (slurm 65479526-35; none left in CC''s queue, checked 2026-12-02 03:40 UTC). Same mechanism used
+      before: sweep/extend_sweep.py (extend_range: widen one HP, sample candidates in the added zone, observations kept) then
+      continue the sweep; DyHPO''s own check_and_extend_ranges uses a factor 3 per extension. Searched: plan show preproc_settle
+      (hand-off, findings 2026-12-02T03:22), site decisions --project FA (D672, D674, D633, D645, D685-D687).'
+    measure: 'Unchanged from the passed design (per n and loss: best-validation checkpoint, median |ln(|M|^2_pred/|M|^2_true)|
+      on Suprio''s 5e5 test events, delta plots, kinematic distributions, per-region errors, MSE beside, curve test). For
+      this repair: the search''s best val_loss (mu-MSE, standardised R) after 16 observed trials and the position of each
+      searched float of the best trial in its widened window (zngarch_launch.at_edge, EDGE 0.1 of the log window).'
+    check: 'The objective moves with these four HPs on this search''s own data: val_loss 1.44e-5 and 1.60e-5 at wd ~1.1e-3
+      against 1.03e-4 and 1.07e-4 at wd 0.125 and 0.243 (7x); the three best all have lambda 8.4e-7..9.8e-7 against 2.5x..7x
+      worse at lambda <= 3e-7; lr 6.9e-3 and 3.5e-3 both lead. Hence the optimum may lie outside the old windows and the edge
+      rule applies.'
+    fixed: 'Everything of the passed design: Suprio''s uq2 data/target (R as in eq. 3, arm A2)/batch 1024/2e5 steps/no early
+      stopping/validation every 1000 steps, float64, HETEROSC mu_mse selection, MuonAdamW [0.9,0.999], WSD cooldown 0.125,
+      base config zng_lloca_base, seed 42, single fidelity t=2e5, Z+4g. Searched space and its other windows unchanged (warmup
+      [0.05,0.2], ema, ema_decay [0.9,0.999]). Changed windows (x3 past the edge, the sampler''s extend_factor 3.0 and the
+      hand-off''s 3x): lr [8.3e-4, 7.5e-3] -> [8.3e-4, 2.25e-2]; muon_weight_decay [1e-3, 0.3] -> [3.3e-4, 0.3]; regularization_lambda
+      [1e-10, 1e-6] -> [1e-10, 3e-6]; cosanneal_eta_min [1e-10, 1e-7] -> [1e-10, 3e-7]; 50 new candidates per added zone (2200
+      in all), done locally by sweep/extend_sweep.py on sweeps_local/preproc_zngarch_lloca_z4g (state backed up first). n_trials
+      8 -> 16, waves [3,3,2] -> [3,3,2,4,4] (all 8 new trials are guided, in two batches as the sibling sweeps'' guided trials;
+      design review FIX 2026-12-02). Config sweep/sweep_config_preproc_zngarch_lloca_z4g.yaml @7453d917c. D685 (2026-12-01
+      10:40: cosine, warm-up 0.10, EMA off unsearched, L2 1e-8 as defaults) postdates this search''s start; the search keeps
+      the passed design''s space (WSD, searched EMA, warm-up, lambda) because switching mid-search voids its 8 observations
+      and the slim twin must match; stated, not changed. lr 2.25e-2 lies above the 1.48e-2 that spiked with Adam at batch
+      1024 (D498): a diverging trial is an observation, and the curve test still applies.'
+    control: 'Unchanged: LLoCa against L-GATr-slim, same n and loss, each at the best of its own search; if slim''s best also
+      sits at an edge, the same widening (same factor, same +8 trials) applies to slim, so the two searches stay matched in
+      budget (16 each).'
+    seeds: 'One seed (D645): trial and run seed 42, DyHPO seed 42.'
+    outcome: 'Repair outcome: the best of 16 trials is taken for production only if no searched float lies within 0.1 of its
+      widened window''s end (zngarch_launch.at_edge refuses otherwise); if it is again at an edge, that is a dead end of this
+      attempt and the next widening is designed. Step 18''s comparison outcome unchanged (per cell: LLoCa better if slim/LLoCa
+      median |ln ratio| > 1.51, slim better if the inverse > 1.51, level otherwise; YES/NO/level as passed). COST: 8 trials
+      x 6.9 h (V100, the 8 observed trials) = 55 GPU-h, under D672''s named work and below 100 GPU-h; step 18 total ~270 ->
+      ~325 GPU-h (+55); a matching slim extension would add 8 x 12.8 = 102 GPU-h, which goes to Joaquin before submission.
+      WALL: 2 waves of 4 x (6.9 h + CC queue ~1.5 h) ~ 17 h, then LLoCa production (7 runs, 5.1-7.5 h) ~8 h: LLoCa done ~Dec
+      3 06:00 UTC. Per-trial time limit 11.35 h (--hours 7.5 x 1.5). DISK: 8 run dirs x 41 MB < 0.4 GB, at most 4 alive, against
+      CC''s free space read at submission (site submit --disk-gb 0.1 per trial).'
+    sources: 1.51 <- the measured Z+ng three-seed spread (analysis/finetune_mechanism/data/d539s.json), as in the passed design;
+      0.1 edge and x3 widening <- the passed step 18 design's edge rule, work approved by D674 (the 0.1 fraction and the factor
+      3, the sampler's extend_factor default, are mine); 8 more trials <- D633's 8-trial budget, the same as the first search;
+      55 GPU-h <- D672 names the work, under 100 GPU-h
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
