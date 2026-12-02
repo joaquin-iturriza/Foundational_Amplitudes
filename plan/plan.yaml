@@ -72880,6 +72880,24 @@ entries:
       lr centred at 3x the law with a small search: D696; wd and eta_min: D697; R: D706; seeds: D633; measure: D613; batch
       8192: D698 and D699 (the frontier at the budget); thresholds: the measured 3-seed spreads; types: D629''s words (the
       entry question);'
+    fix_at: '2026-12-02T00:52:49+00:00'
+    fix: 'Re-review of the 00:51 design. Four of the five earlier points are fixed. Disk: slim run dirs are 1.9-3.7 MB, the
+      predictions about 2 GB, 12 GB free on CC, and the smoke reads the run-dir size. The bar is now one number: s_v4 + s_dan
+      in log10 units, s = median over probes of the 3-seed std. D708 and D710 are cited for the epoch difference. The configs
+      ask cpus_per_task 5 (@4841a4f7f), and the drive.py and production flags and finish times are stated. The YES/NO rule
+      per extrapolation type, with the types taken from D629''s words, is sharp. One point is left: the split behind G and
+      C (checks 2 and 4). dan_on_v4_seen.json marks a probe as held by Daniel''s training when a training process has the
+      same external particles. That ignores loop order, top mass and alpha_s. So 13 of 16 H5 probes and 13 of 16 HD5 probes
+      (one loop, which Daniel''s tree-only catalogue never holds), all 5 H6 (alpha_s 0.13) and 12 of 95 H3 (top mass) count
+      as held by both. Two consequences. (a) The one-loop type''s G would rest on 3 + 3 probes. (b) About 56 of the roughly
+      211 held-by-both probes in the pooled convention offset C are real extrapolations, not conventions. Their g has the
+      opposite sign on H5: log10(1.44/1.84) < 0, against PP4 log10(0.71/0.011) = +1.8. So C is biased and the gap G for every
+      type moves with it. Fix: define ''held'' as the same external particles at tree level, at Daniel''s coupling orders
+      and the generator''s masses and alpha_s (the same as his training process). Under that rule the one-loop, H3 and H6
+      probes are never held. Compute C only from tree probes held that way (PP4 149, H1 12, HD4 11, H7E 3, H7c 3). Read the
+      one-loop type''s G on all its probes (H5 16, HD5 16). Say whether G for the hard regions (H7E, H7c) uses the held-by-neither
+      probes (27 each) or all 30, since there the region, not the process, is what is extrapolated. Then record the revised
+      design; nothing else needs to change.'
   step_why:
     6:
       feeds: 'D629: is the switch to catalog_v4 worth it'
