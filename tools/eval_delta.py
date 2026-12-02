@@ -142,6 +142,7 @@ def main():
     ap.add_argument("--list", help="a file of run directories, one per line (long lists hang the login shell)")
     ap.add_argument("run_dirs", nargs="*")
     a = ap.parse_args()
+    a.out_dir = os.path.expandvars(a.out_dir)   # '$SCRATCH/...' passed through a job script's "$@" arrives unexpanded
     if a.list:
         a.run_dirs += [l.strip() for l in open(a.list) if l.strip() and not l.startswith("#")]
     if len(a.run_dirs) > 1:
