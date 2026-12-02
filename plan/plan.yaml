@@ -73728,7 +73728,7 @@ entries:
       start-up trials FA-jeanzay-92419b41 FA-jeanzay-dd43ed32 FA-jeanzay-87461cfa FA-jeanzay-5b1dfc7f FA-jeanzay-b706b5c9
       FA-jeanzay-80b18dfa FA-jeanzay-5290657b FA-jeanzay-eff5f34f FA-jeanzay-3eaa9c72 FA-jeanzay-500c3584 FA-jeanzay-d324e6ed
       FA-jeanzay-0c637c0b; memory profiles FA-jeanzay-d182547c FA-jeanzay-ca46a321 check 32G
-    '7': FA-lxplus-e958e09a
+    '7': FA-lxplus-5181800b FA-lxplus-c5eb930d
   handoff:
     state: '2026-12-02 ~18:45 (owner a70850ca6ce92c466). Step 6 lr search not yet out. JZ: restamp FA-jeanzay-1738bd48 OK
       (9382+147 stamps carried, 0 differ); v4 memmap cache FA-jeanzay-3cc58b2c built; Daniel''s cache FA-jeanzay-561fa857
