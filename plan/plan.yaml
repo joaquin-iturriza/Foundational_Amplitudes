@@ -75687,9 +75687,6 @@ entries:
     8: 'Copy-test re-read readout (V100 Laplacian tables, strict): copy_test.py fetch FA-ccin2p3-26f0525e, copy_test.py, redraw
       copy_* figures, compare each against the version Joaquin got (12-01 reads), cold read, hand back every changed figure
       beside the one it replaces with what changed.'
-    9: 'Legs re-read readout (V100 Laplacian tables, strict): legs_test.py fetch FA-ccin2p3-50beb14b, legs_test.py, redraw
-      legs_v4_shape_errors, legs_shape_errors and legs_parent_rank, compare against the 12-01 versions, cold read, hand back
-      changed figures beside the ones they replace.'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -75787,11 +75784,6 @@ entries:
       if:
       - 'figures change: sent as redraws beside the old ones, with the list of changes'
       - 'no change beyond spread: Joaquin told the earlier figures stand'
-    9:
-      feeds: 'D632 extra legs (storyline 4b): what the network does with one more leg, on correct reads'
-      if:
-      - 'figures change: redraws sent beside the old ones, results.tex sec:extrap-copy numbers re-checked'
-      - 'no change: the earlier figures stand'
   owner:
     agent: a8e314c07ae1641dd
     state: working
@@ -76902,7 +76894,6 @@ entries:
     '4': 'D623: critical_batch''s finalized protocol before any GPU job'
     '7': FA-ccin2p3-e20f51b6
     '8': 'a new owner: closed at the context limit, hand-off 2026-12-02 (copy collect done)'
-    '9': 'a new owner: closed at the context limit, hand-off 2026-12-02 (legs redrawn locally 09:30, compare in finding)'
   targets:
   - batch: smoke
     wall_h: 1.0
