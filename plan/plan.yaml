@@ -77067,6 +77067,20 @@ entries:
       of the read itself (copy_test.py boot_med_ratio), the forward test''s convention; separability gate <- a measured noise:
       the network''s own error on the trained neighbour''s events (med_N_own, 0.032 forward); one seed <- D641, D727; ~3.2
       GPU-h <- a cost he set: the 30 GPU-h budget (CLAUDE.md), from the forward DlessIn''s measured 2.0 h of work'
+    passed_at: '2026-12-02T11:49:35+00:00'
+    reviewer: 'Revision answers the six FIX points: (1) prior read from copy_test.json @591d3e4f1, confirmed: forward DlessIn
+      t t~ H C_med 0.826 [0.768, 0.879], t t~ Z 2.188 [1.996, 2.399], label gap mean 0.65/std 0.68 vs own-error floor 0.032;
+      (2) key list via cfg_diff --base (51f950137): 3 keys plus allow_tf32=false (a0d44c3e8, read), train-pool regeneration
+      stated as part of the comparison with its check_pp_pools gate (max |z| 4.08); (3) disk ~180 MB per site against CC /sps
+      9.7 GB and lxplus EOS; dc_gg_ttxh train pool read on lxplus today; (4) smoke + neighbour pool together, pairs stage
+      on the smoke checkpoint (EXTRAP_PARENT), the full run after it as D395 requires, wall target from run time (4126 steps
+      x 0.494 s/step V100, 2.0 h work, --time 4h; the smoke''s own rate covers the unknown lxplus GPU); (5) Yes branch worded
+      single-seed (D641, D727); (6) V100 pin replaced by fp32 on any GPU, consistent with Joaquin''s 11-22 no-pinning words.
+      Check 2: measure separates copy 2.19 from no copy 0.83 on this family. Check 3: one seed as every sibling arm, D641/D727;
+      the interval is the 2000-event bootstrap. Check 5 searched: results.tex ''swaptth'', ''swapped'', ''reverse direction'',
+      ''reverse copy'', ''trained on g g'' (only l.20571 ''Open: the reverse direction''), decisions D623/D649/D632/D641/D727.
+      Condition: the design text does not name the repo-review gate of 453f63d7e; submit only after that pass, as the owner
+      stated.'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
