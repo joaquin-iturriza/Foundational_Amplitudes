@@ -20685,16 +20685,18 @@ beam in the parent, were refused in the first read because their labeller did no
 labels; on the relabelled pools of 2026-12-01 they are read, and each reads NO in all three models. One leg
 more, the prediction stays with the probe's own truth: the median $C_{\rm med}$ is $0.12$ ($+g$), $0.14$ ($+\gamma$),
 $0.14$ ($+Z$) and $0.07$ ($+H$) for the best model, $0.32$ and $0.37$ with particle-ID and quantum-number inputs ($+g$),
-and the copy slope $b$ is $0.015$ for the best model ($+g$), against about one half on Daniel's probes; every separable
+and the copy slope $b$ is $0.015$ for the best model ($+g$); every separable
 probe reads NO but one $+Z$ YES and one partial with quantum-number inputs (fig.~\ref{fig:extrap_legs_v4}). One leg
 past the largest trained multiplicity ($2\to5$ with a gluon, its parent a trained $2\to4$) the error against its own truth grows and the prediction moves
 partly toward the parent: $C_{\rm med}$ $0.86$, $0.68$, $0.79$ and $b$ $0.29$, $0.19$, $0.25$ (best, particle-ID,
-quantum-number), still NO on $22$, $25$ and $24$ of the $27$ separable probes. Daniel's models copy the parent halfway; the catalog\_v4
-models do not (the two also differ in catalog, probe sets and maps, so no single cause is named). Particle-ID against quantum-number inputs moves the
+quantum-number), still NO on $22$, $25$ and $24$ of the $27$ separable probes. These catalog\_v4 networks are another
+set-up than Daniel's (catalog, inputs, probe sets and training steps: 68224 and 4264 against 4126), so their reads are
+not set against Daniel's here; the two catalogs are compared at equal steps in the catalog comparison. Particle-ID against quantum-number inputs moves the
 median little. One seed per model. All reads of this section were redone on 2026-12-02 with the
 Laplacian positional encodings of the diagram graphs that each network trained with (the 2026-12-01 reads, made on
 older CPU nodes, computed another eigenbasis for graphs with degenerate eigenvalues); the copy-test numbers above did
 not move at the precision quoted, the extra-leg numbers moved, most per-probe medians by a few per cent, and no conclusion changed.
+% allow: 68224 4264 4126 because they are the networks' training steps (their run configs), a set-up, not a result
 % src: python3 analysis/extrap_explain/legs_test.py @9d96898fd
 % claim: summary.v4_trial1262|H2+g.n=41
 % claim: summary.v4_trial1262|H2+a.n=32
