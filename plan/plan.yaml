@@ -75867,12 +75867,10 @@ entries:
       - 'the swapped arm copies: the copy depends on direction, reported with step 1 as a single-seed reading'
       - 'it does not: no copy either way for t t~ H'
   owner:
-    agent: aa712053af7fbe077
-    state: stopped
-    since: '2026-12-02T11:16:57+00:00'
-    state_at: '2026-12-02T11:54:29.349000+00:00'
-    context: 255548
-    context_at: '2026-12-02T11:53:35+00:00'
+    agent: a842237f0d2bc8bdb
+    state: working
+    since: '2026-12-02T12:12:25+00:00'
+    state_at: '2026-12-02T12:12:25+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
