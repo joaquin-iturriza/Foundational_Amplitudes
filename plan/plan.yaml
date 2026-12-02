@@ -75681,6 +75681,21 @@ entries:
     7: 'Node test of v4_ug_auvevex, threads 1: zs_pair of the threads-1 reads thr1_0143 (FA-ccin2p3-8fb8329a, done) and thr1_0025
       (b37305b1) in FA-ccin2p3-e20f51b6 (log: ZS_PAIR lines). With the V100 table the multi-threaded reads differ on 8 of
       2000 events, max |dq| 0.023 at events 403 and 1766 (a76b07ea); the other two probes <= 1.4e-5.'
+    8: 'Reverse direction of the threshold copy test (u u~ -> t t~ H held out with the four other q q~ -> t t~ H, g g -> t
+      t~ H trained; DlessIn short retrained, ~4 GPU-h; D623 met by D649): code committed ed986e9d5 (recipe catalog_daniel_train_swaptth,
+      FA_HOLDOUT=swaptth and FA_SMOKE_STEPS in job_catalog_norm.sh, reverse pair and DlessIn_swaptth arm). Design 2026-12-02
+      got FIX from the reviewer; revise once with: (1) prior from copy_test.json @591d3e4f1: forward t t~ H median shape error
+      0.40 own vs 0.48 neighbour, C_med 0.83 [0.77, 0.88]; the check''s spread is the neighbour-minus-own label gap at the
+      held-out events (copy_reads.npz mean 0.65, std 0.68), the gate floor the network''s own error 0.032; (2) every key where
+      run.py --cfg job of the new job differs from runs/catalog_norm_short/DlessIn/config.yaml, plus the train pools: the
+      forward run trained on the 2026-10-15 CC pools (deleted under D131), the new one on the lxplus 2026-11-22 regeneration
+      (check_pp_pools gate max |z| 4.08), stated as part of the comparison or shown to be the same physics; (3) disk: CC /sps
+      had 10 GB free on 12-02, so give the disk for the run, the predictions and the neighbour pool, or clear D676 debris
+      first; (4) the smoke (FA_SMOKE_STEPS=50) followed by the pairs stage on the smoke''s checkpoint, with the neighbour
+      pool built alongside the smoke, and the wall target taken from run time, not submit-to-finish; (5) the Yes branch worded
+      as a single-seed reading (D641, D727); (6) V100 pinned for precision matched to the forward run (TF32 on H100), launch
+      after the repo-review pass of 453f63d7e. Data: dc_gg_ttxh''s train pool is on lxplus only, so the site copy to CC waits
+      on Joaquin''s lxplus relogin (AFS token lapsed).'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -75768,6 +75783,11 @@ entries:
         of one probe''s events, stated beside the figures'
       - 'still > 5e-5: find the other node-dependent call on those 8 events (LLoCa frames, polar decomposition) and re-read
         with it fixed'
+    8:
+      feeds: 'D632: whether the copy goes both ways (s-wave vs p-wave-like thresholds)'
+      if:
+      - 'the swapped arm copies: the copy depends on direction, reported with step 1 as a single-seed reading'
+      - 'it does not: no copy either way for t t~ H'
   owner:
     agent: a8e314c07ae1641dd
     state: working
