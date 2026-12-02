@@ -73,7 +73,10 @@ def main():
             models = [{"label": "network prediction", "edges": e, "pred": hp, "truth": tc, "style": {"color": COL[ARM]}},
                       {"label": f"true {TEX[n]} (trained),\nat the same momenta", "edges": e, "pred": hn, "truth": tc,
                        "style": {"color": "0.5", "ls": "--"}}]
-            rr = ps.true_pred_hist(ax, models, xlabel=lab, ratio_label=r"$N/N_{\rm true}$")
+            with np.errstate(divide="ignore", invalid="ignore"):   # every bin inside the ratio strip: none clipped
+                top = np.nanmax(np.where(tc > 0, np.maximum(hp, hn) / tc, np.nan))
+            rr = ps.true_pred_hist(ax, models, xlabel=lab, ratio_label=r"$N/N_{\rm true}$",
+                                   ratio=(0, max(2.0, float(np.ceil(top * 2) / 2))))
             for st in ax.patches:
                 if st.get_label() == "truth":
                     st.set_label(f"true {TEX[h]} (not trained)")
