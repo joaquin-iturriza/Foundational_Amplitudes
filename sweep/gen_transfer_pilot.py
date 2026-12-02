@@ -124,9 +124,13 @@ SEC_PER_STEP, OVERHEAD_MIN = 0.45, 15              # bs 16384 on a V100 (gen_sol
 # median trial walls (analysis/transfer/finetune_hp.json: 0.28 h for 8000 steps at k = 8), start-up and eval included;
 # cluster.time is then the trial's need (drive.py adds its 1.5x margin and declares it as the GPU-h estimate)
 CELL_SEC_PER_STEP, CELL_OVERHEAD_MIN = 0.13, 5
-# both rates above are LLoCa's; another network's step costs this factor more. L-GATr slim: 1.5, its FLOPs/step over
-# LLoCa's (docs/results.tex tab:arch), an estimate until its D395 smoke's measured s/step replaces it
-STEP_FACTOR = {"lloca": 1.0, "lgatr_slim": 1.5}
+# both rates above are LLoCa's; another network's step costs these factors of them, measured on V100 as trainer-average
+# s/step (validation excluded) against LLoCa's at the same config and batch (plan loop_transfer_uudd, 2026-12-01):
+# pretraining TL3 at 16384, slim 0.2295 (FA-ccin2p3-1b6c2e84) / LLoCa 0.4139 (1487d4b6) = 0.55; a single-process cell
+# at d8, the larger of batch 5000 (0.1049 777ef1a4 / 0.1442 114f3837 = 0.73) and 78 (0.0898 c0da4b50 / 0.1175 a05baf94
+# = 0.76)
+STEP_FACTOR = {"lloca": 1.0, "lgatr_slim": 0.55}
+CELL_STEP_FACTOR = {"lloca": 1.0, "lgatr_slim": 0.76}
 # The ladder's pretrainings (docs/results.tex sec:ladder, Protocol): one search per rung, run to convergence
 # capped at 64k steps, factors off (tp3_), the lr window one decade either side of lr*(64k, high D).
 T_LADDER = 64000
@@ -255,11 +259,12 @@ def canon_lr(setting, T, k=None, bsp=()):
 
 def write(name, recipe, T, space, extra=None, head="", n_trials=None, seed=42, lr_law=None):
     fixed = dict(FIXED, **{"data.processes_file": f"${{PROJECT_DIR}}/recipes/{recipe}"}, **(extra or {}))
-    f = STEP_FACTOR[str(fixed.get("model", "lloca"))]   # a network with no known rate is refused (KeyError)
+    m_ = str(fixed.get("model", "lloca"))   # a network with no known rate is refused (KeyError)
+    f, fc = STEP_FACTOR[m_], CELL_STEP_FACTOR[m_]
     c = {"cluster": {"scheduler": "slurm", "auto_submit": False, "request_gpus": 1, "mem": "8G",
                      "cpus_per_task": 4, "chain_width": 2,   # HTCondor DAG chained; SLURM: submit --chain
                      "time": "%02d:%02d:00" % divmod(
-                         max(15, int(T * CELL_SEC_PER_STEP * f / 60 + CELL_OVERHEAD_MIN)) if recipe.startswith("transfer_probe_")
+                         max(15, int(T * CELL_SEC_PER_STEP * fc / 60 + CELL_OVERHEAD_MIN)) if recipe.startswith("transfer_probe_")
                          else max(30, int(T * SEC_PER_STEP * f / 60 * 1.5 + OVERHEAD_MIN)), 60)},
          "paths": None, "sweep_name": name, "n_trials": n_trials or N_TRIALS,
          "dyhpo": {"n_candidates": 200, "seed": seed, "n_startup": N_STARTUP, "total_budget": 10000},
