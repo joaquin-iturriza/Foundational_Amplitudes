@@ -77552,6 +77552,15 @@ entries:
       heldoutbbzz_wsd 9 config paths); (8) llmcmp_c_qperp trial_1860 read on H100 and unknown CC GPUs. Not read: 3342 CC logs
       (time), 488 lxplus logs (token lapsed), logs older than 30 days; H100 and lxplus CPU kinds unmeasured. Items (4)-(8)
       are other entries'' runs.'
+  - at: '2026-12-02T08:30:38+00:00'
+    text: '2026-12-02: step 9 first read (legs collect FA-ccin2p3-50beb14b, legs_test.py on the re-reads with the V100 Laplacian
+      tables; compare_reads.py d504055c1 against HEAD''s data/legs_test.json): 124 of 435 summary values moved by > 2%. More
+      catalog_v4 probes are now read (e.g. particle-ID network H2: 99 -> 102 classified, H2p5: 26 -> 30), so the verdict counts
+      grow, all of the new ones NO for the v4 networks; best run (trial 1262) medians move 2-16% (C_med H2 0.129 -> 0.127,
+      H2+H 0.074 -> 0.073; H2p5 median shape error own 0.73 -> 0.66, at the parent 0.94 -> 0.79); Daniel networks shift by
+      one probe between verdict classes per set (e.g. no-top +a var YES 7 -> 5). Not yet judged against spread; figures redrawn
+      locally at 09:30 (uncommitted data), old versions in the session scratchpad legs_old/, full list legs_compare.txt there.
+      Next owner: judge, cold-read, hand back the changed figures beside the old.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
