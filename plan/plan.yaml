@@ -73453,6 +73453,12 @@ entries:
     units: null
     start: '2026-12-02T04:08:34+00:00'
     at: '2026-12-02T04:08:34+00:00'
+  - batch: hd5_rebuild_catcase
+    wall_h: 0.5
+    jobs: 1
+    units: null
+    start: '2026-12-02T05:55:27+00:00'
+    at: '2026-12-02T05:55:27+00:00'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
