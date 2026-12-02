@@ -3,8 +3,9 @@ QCD target and D_train = 10^(k/2), k = 4..8, the four networks (from scratch on 
 Born; fine-tuned from the tree pretraining T; fine-tuned from the target's tree + one-loop pretraining T+L), three seeds
 each, read on the 5000 test events from tools/eval_delta.py's preds_test.npz.
 
-    python analysis/loop_transfer_uudd/transfer_read.py collect [tag@probe ...]  # CC CPU job (call again to read)
+    python analysis/loop_transfer_uudd/transfer_read.py collect [tag@probe ...]  # CC CPU job (call again to read): data/transfer_read.npz, untracked
     python analysis/loop_transfer_uudd/transfer_read.py read                     # data/transfer_read.json
+    python analysis/loop_transfer_uudd/transfer_read.py summarize                # data/transfer_figs.json (binned)
     python analysis/loop_transfer_uudd/transfer_read.py plot                     # figs/ltr_*
 
 Runs of a cell (sweep ltumk_<arm>_<probe>_d<k>, its best trial = lowest val_loss in sweeps_local/<sweep>/results):
@@ -26,6 +27,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT); sys.path.insert(0, os.path.join(ROOT, "analysis"))
 NPZ = os.path.join(HERE, "data", "transfer_read.npz")
 OUT = os.path.join(HERE, "data", "transfer_read.json")
+FIGD = os.path.join(HERE, "data", "transfer_figs.json")   # binned per-event data of the figures (summarize)
 FIG = os.path.join(HERE, "figs")
 PROBES = ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo")
 LAB = {"uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$, one loop", "uubar_ZZ_nlo": r"$u\bar u\to ZZ$, one loop",
@@ -259,8 +261,8 @@ def answer(R, STY):
 def plot():
     import matplotlib.pyplot as plt
     import plot_style as ps
-    z = np.load(NPZ)
     R = json.load(open(OUT))["cells"]
+    FD = json.load(open(FIGD))
     STY = {"scr": dict(color=ps.C.blue, marker="o"), "scrvb": dict(color=ps.C.orange, marker="s"),
            "ftT": dict(color=ps.C.green, marker="^"), "ftTL": dict(color=ps.C.vermillion, marker="D")}
     os.makedirs(FIG, exist_ok=True)
@@ -281,60 +283,79 @@ def plot():
             ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(yl)
         ps.process_label(axs[0], LAB[p]); ps.legend(axs[1], "upper right")
         ps.save(fig, os.path.join(FIG, f"ltr_curve_{p}")); plt.close(fig)
-        # Delta histograms and true against predicted sqrt(s), cos(theta*) at the smallest and largest D, seed 42
+        # Delta histograms, true against predicted sqrt(s) and cos(theta*), per-region errors (binned in FIGD)
         for k in (4, 8):
-            runs = {a: R[f"{p}/{a}/d{k}"]["runs"]["42"] for a in ARMS if f"{p}/{a}/d{k}" in R}
-            if not runs:
+            F = FD.get(f"{p}/d{k}")
+            if not F:
                 continue
             fig, ax = ps.figure(1)
-            d = {a: np.log(np.abs(z[f"{t}/vp"]) / np.abs(z[f"{t}/vt"])) for a, t in runs.items()}
-            lo, hi = min(v.min() for v in d.values()), max(v.max() for v in d.values())
-            for a, v in d.items():
-                ax.hist(v, np.linspace(lo, hi, 61), histtype="step", label=NAME[a], color=STY[a]["color"])
+            for a, h in F["delta"].items():
+                ax.stairs(h, F["delta_edges"], label=NAME[a], color=STY[a]["color"])
             ax.set_yscale("log"); ax.set_xlabel(r"$\ln(|V_{\rm pred}|/|V_{\rm true}|)$"); ax.set_ylabel("events")
             ps.process_label(ax, LAB[p]); ps.legend(ax, "upper left")
             ps.save(fig, os.path.join(FIG, f"ltr_delta_{p}_d{k}")); plt.close(fig)
             fig, axs = ps.figure(2)
-            t0 = next(iter(runs.values()))
-            sq0, c0 = kin(z[f"{t0}/mom"])
-            for ax, (j, xl, e) in zip(axs, ((0, r"$\sqrt{\hat s}$ [GeV]", np.linspace(sq0.min(), sq0.max(), 31)),
-                                            (1, r"$\cos\theta^*$", np.linspace(-1, 1, 31)))):
-                models = []
-                for a, t in runs.items():
-                    x = kin(z[f"{t}/mom"])[j]
-                    models.append(dict(label=NAME[a], edges=e, style=dict(color=STY[a]["color"]),
-                                       pred=np.histogram(x, e, weights=np.abs(z[f"{t}/vp"]))[0],
-                                       truth=np.histogram(x, e, weights=np.abs(z[f"{t}/vt"]))[0]))
-                ps.true_pred_hist(ax, models, xlabel=xl)
+            for ax, (j, xl) in zip(axs, (("sqrt_s", r"$\sqrt{\hat s}$ [GeV]"), ("cos", r"$\cos\theta^*$"))):
+                ps.true_pred_hist(ax, [dict(label=NAME[a], edges=F[j]["edges"], style=dict(color=STY[a]["color"]),
+                                            pred=h["pred"], truth=h["truth"]) for a, h in F[j]["arms"].items()],
+                                  xlabel=xl)
                 ax.set_ylabel(r"$\sum|V|$ per bin")
             ps.process_label(axs[0], LAB[p]); ps.legend(axs[1], "upper left")
             ps.save(fig, os.path.join(FIG, f"ltr_kin_{p}_d{k}")); plt.close(fig)
-            # per-region error: median |ln| in the four sqrt(s) quartiles (g g -> t t~: also per beta decade)
             fig, ax = ps.figure(1)
-            for a, t in runs.items():
-                sq = kin(z[f"{t}/mom"])[0]
-                ad = np.abs(d[a]); e = np.quantile(sq, np.linspace(0, 1, 5))
-                i = np.clip(np.digitize(sq, e[1:-1]), 0, 3)
-                ax.plot(0.5 * (e[1:] + e[:-1]), [np.median(ad[i == n]) for n in range(4)], label=NAME[a], **STY[a])
+            for a, (x, y) in F["region"].items():
+                ax.plot(x, y, label=NAME[a], **STY[a])
             ax.set_yscale("log"); ax.set_xlabel(r"$\sqrt{\hat s}$ [GeV], quartile centres"); ax.set_ylabel(YLAB)
             ps.process_label(ax, LAB[p]); ps.legend(ax, "upper left")
             ps.save(fig, os.path.join(FIG, f"ltr_region_{p}_d{k}")); plt.close(fig)
-            if p != "gg_ttbar_nlo":
+            if "beta" not in F:
                 continue
-            # near threshold: median |ln| per decade of the top velocity beta = sqrt(1 - 4 m_t^2 / s_hat), m_t 172.5
             fig, ax = ps.figure(1)
-            for a, t in runs.items():
-                lb = np.log10(np.sqrt(np.maximum(1 - 4 * 172.5 ** 2 / kin(z[f"{t}/mom"])[0] ** 2, 1e-30)))
-                e = np.arange(np.floor(lb.min()), 0.01, 1.0)
-                e[-1] = max(e[-1], lb.max())
-                i = np.clip(np.digitize(lb, e[1:-1]), 0, len(e) - 2)
-                ok = [n for n in range(len(e) - 1) if np.any(i == n)]
-                ax.plot([0.5 * (e[n] + e[n + 1]) for n in ok], [np.median(np.abs(d[a])[i == n]) for n in ok],
-                        label=NAME[a], **STY[a])
+            for a, (x, y) in F["beta"].items():
+                ax.plot(x, y, label=NAME[a], **STY[a])
             ax.set_yscale("log"); ax.set_xlabel(r"$\log_{10}\beta$, $\beta=\sqrt{1-4m_t^2/\hat s}$")
             ax.set_ylabel(YLAB); ps.process_label(ax, LAB[p]); ps.legend(ax, "upper left")
             ps.save(fig, os.path.join(FIG, f"ltr_beta_{p}_d{k}")); plt.close(fig)
 
 
+def summarize():
+    """data/transfer_figs.json: the binned per-event quantities the Delta, kinematic and per-region figures draw, at
+    the smallest and largest D, seed 42 (the per-event npz is a local, untracked collect output; this file is committed)."""
+    z = np.load(NPZ)
+    R = json.load(open(OUT))["cells"]
+    out = {"src": "analysis/loop_transfer_uudd/transfer_read.py summarize"}
+    for p in PROBES:
+        for k in (4, 8):
+            runs = {a: R[f"{p}/{a}/d{k}"]["runs"]["42"] for a in ARMS if "42" in R.get(f"{p}/{a}/d{k}", {}).get("runs", {})}
+            if not runs:
+                continue
+            d = {a: np.log(np.abs(z[f"{t}/vp"]) / np.abs(z[f"{t}/vt"])) for a, t in runs.items()}
+            lo, hi = min(v.min() for v in d.values()), max(v.max() for v in d.values())
+            de = np.linspace(lo, hi, 61)
+            F = {"runs": runs, "delta_edges": de.tolist(), "delta": {a: np.histogram(v, de)[0].tolist() for a, v in d.items()}}
+            sq0 = kin(z[f"{next(iter(runs.values()))}/mom"])[0]
+            for j, key, e in ((0, "sqrt_s", np.linspace(sq0.min(), sq0.max(), 31)), (1, "cos", np.linspace(-1, 1, 31))):
+                F[key] = {"edges": e.tolist(), "arms": {}}
+                for a, t in runs.items():
+                    x = kin(z[f"{t}/mom"])[j]
+                    F[key]["arms"][a] = {"pred": np.histogram(x, e, weights=np.abs(z[f"{t}/vp"]))[0].tolist(),
+                                         "truth": np.histogram(x, e, weights=np.abs(z[f"{t}/vt"]))[0].tolist()}
+            F["region"] = {}
+            for a, t in runs.items():   # median |ln| in the four sqrt(s) quartiles
+                sq = kin(z[f"{t}/mom"])[0]; ad = np.abs(d[a]); e = np.quantile(sq, np.linspace(0, 1, 5))
+                i = np.clip(np.digitize(sq, e[1:-1]), 0, 3)
+                F["region"][a] = [(0.5 * (e[1:] + e[:-1])).tolist(), [float(np.median(ad[i == n])) for n in range(4)]]
+            if p == "gg_ttbar_nlo":   # near threshold: per decade of beta = sqrt(1 - 4 m_t^2 / s_hat), m_t 172.5
+                F["beta"] = {}
+                for a, t in runs.items():
+                    lb = np.log10(np.sqrt(np.maximum(1 - 4 * 172.5 ** 2 / kin(z[f"{t}/mom"])[0] ** 2, 1e-30)))
+                    e = np.arange(np.floor(lb.min()), 0.01, 1.0); e[-1] = max(e[-1], lb.max())
+                    i = np.clip(np.digitize(lb, e[1:-1]), 0, len(e) - 2)
+                    ok = [n for n in range(len(e) - 1) if np.any(i == n)]
+                    F["beta"][a] = [[0.5 * (e[n] + e[n + 1]) for n in ok], [float(np.median(np.abs(d[a])[i == n])) for n in ok]]
+            out[f"{p}/d{k}"] = F
+    json.dump(out, open(FIGD, "w"))
+
+
 if __name__ == "__main__":
-    {"collect": collect, "read": read, "plot": plot}[sys.argv[1]]()
+    {"collect": collect, "read": read, "summarize": summarize, "plot": plot}[sys.argv[1]]()
