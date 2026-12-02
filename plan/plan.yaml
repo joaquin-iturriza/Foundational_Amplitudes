@@ -59993,6 +59993,17 @@ entries:
     - 20
     answered_at: '2026-12-02T01:38:54.023000+00:00'
     decision: D730
+  - ask: 'Scope: the Z+ng LLoCa search was widened at its window edges and extended from 8 to 16 trials; L-GATr slim had 8.
+      Extend slim to 16 the same way (about 8 x 12.8 = 102 GPU-h), or read LLoCa at its first-8 best against slim at 8?'
+    at: '2026-12-02T12:07:58+00:00'
+    searched: 'CLAUDE.md D372; site decisions D633 D672 D674; Joaquin''s messages 2026-11-14T04:31 (paper template), 2026-11-13T06:45
+      (resampling cells), 2026-10-21T23:24 (widen one other sweep''s lr window), 2026-11-28T19:09 (meeting notes), 2026-10-05T21:47
+      (preprocessing), 2026-11-30T09:45 (draft table 3 runs), 2026-11-30T23:21 (latest slim implementation), 2026-12-01T20:20
+      (slim default): none names a trial count for this comparison'
+    blocks: the LLoCa against slim verdict on Z+ng
+    blocks_steps: &id003
+    - 18
+    - 19
   step_why:
     5:
       feeds: correct checkpoint selection of every later run
@@ -68617,6 +68628,15 @@ entries:
     units: null
     start: '2026-12-02T03:43:34+00:00'
     at: '2026-12-02T03:43:34+00:00'
+  ask: 'Scope: the Z+ng LLoCa search was widened at its window edges and extended from 8 to 16 trials; L-GATr slim had 8.
+    Extend slim to 16 the same way (about 8 x 12.8 = 102 GPU-h), or read LLoCa at its first-8 best against slim at 8?'
+  waiting_since: '2026-12-02T12:07:58+00:00'
+  searched: 'CLAUDE.md D372; site decisions D633 D672 D674; Joaquin''s messages 2026-11-14T04:31 (paper template), 2026-11-13T06:45
+    (resampling cells), 2026-10-21T23:24 (widen one other sweep''s lr window), 2026-11-28T19:09 (meeting notes), 2026-10-05T21:47
+    (preprocessing), 2026-11-30T09:45 (draft table 3 runs), 2026-11-30T23:21 (latest slim implementation), 2026-12-01T20:20
+    (slim default): none names a trial count for this comparison'
+  blocks: the LLoCa against slim verdict on Z+ng
+  blocks_steps: *id003
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
@@ -68841,7 +68861,7 @@ entries:
       trial counts of edge cells'
     blocks: reading the 9 edge cells (their seed reruns, the tree-only seed-43 control at its two edge cells, their place
       in the comparison); the other 51 cells' reruns and eval go on
-    blocks_steps: &id003
+    blocks_steps: &id004
     - 2
   owner:
     agent: a0d18eb95b446e7c0
@@ -71316,7 +71336,7 @@ entries:
     trial counts of edge cells'
   blocks: reading the 9 edge cells (their seed reruns, the tree-only seed-43 control at its two edge cells, their place in
     the comparison); the other 51 cells' reruns and eval go on
-  blocks_steps: *id003
+  blocks_steps: *id004
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
