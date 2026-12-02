@@ -78807,7 +78807,8 @@ entries:
     - every default made the actual config default
   decisions:
   - D741
-  next: null
+  next: Close the entry once the repo-reviewer backlog advances (my four commits passed; the backlog is held by talks/progress_dec2026/talk_figs.py
+    held_both NameError, d7fcb4694, the talk owner's fix)
   done_when: null
   notes_ref: null
   match: zz_setup_guide*
@@ -78828,3 +78829,9 @@ entries:
     context: 115782
     context_at: '2026-12-02T20:56:11+00:00'
   step_waits: {}
+  step_why:
+    1:
+      feeds: 'D741: the guide merged under a passed backlog'
+      if:
+      - 'backlog advanced: plan done setup_guide'
+      - 'Joaquin comments on the guide: revise README and re-check the same reviewer'
