@@ -308,6 +308,9 @@ class AmplitudeExperiment(BaseExperiment):
                     f"Fine-tuning: loaded tokenizer from pretrained run at {pretrained_tok_path} "
                     f"(vocab_size={self.tokenizer.vocab_size})"
                 )
+            elif self.cfg.data.get("use_PIDs", False):
+                # one-hot PIDs index the parent's vocabulary: a fresh tokenizer would silently remap them
+                raise FileNotFoundError(f"fine-tune with use_PIDs: the parent run has no {pretrained_tok_path}")
             else:
                 LOGGER.warning(
                     f"Fine-tuning: no tokenizer found at {pretrained_tok_path}, using fresh tokenizer"
@@ -1826,8 +1829,10 @@ class AmplitudeExperiment(BaseExperiment):
         elif ft_path is not None:
             cand = os.path.join(os.path.dirname(os.path.dirname(ft_path)),
                                 "data_stats.json")
-            if os.path.exists(cand):
-                stats_src = cand
+            if not os.path.exists(cand):
+                # without it the stats were refit here and the backbone saw inputs in another normalization
+                raise FileNotFoundError(f"fine-tune: the parent run has no {cand}: its frozen stats are required")
+            stats_src = cand
 
         # Amplitude preprocessing scope: global (single train-only scale, keeps
         # the relative magnitude differences between processes) vs per-dataset

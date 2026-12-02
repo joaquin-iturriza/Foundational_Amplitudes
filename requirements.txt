@@ -44,7 +44,7 @@ tornado==6.4.2
 trove_classifiers==2025.3.13.13
 urllib3_secure_extra==0.1.0
 wget==3.2
-xformers
+xformers==0.0.23.post1   # the build for torch 2.1.2 (+cu118 from the index above), as on CC
 mup
 # the mup-parametrization build (models.lloca imports lloca.mup; the PyPI release has no mup)
 lloca @ git+https://github.com/joaquin-iturriza/lloca.git@111caa040113179b29d3695e79c52dfcec7d586f
