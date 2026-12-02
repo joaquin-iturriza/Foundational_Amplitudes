@@ -75,8 +75,11 @@ if a.compare:
     for name in a.report:
         f = os.path.join(a.sidecars, name + ".diagrams.json")
         keys = [lap_pe_key(adjacency(sub, d, vocab)) for sub in json.load(open(f))["subprocesses"] for d in sub["diagrams"]]
-        print("LAP_PE_COMPARE_PROBE " + json.dumps({"process": name, "graphs": len(keys),
-                                                    "differ": sum(k in diff for k in keys)}), flush=True)
+        u = set(keys)   # distinct graphs: coverage of each table (a graph in neither is computed live by the node)
+        print("LAP_PE_COMPARE_PROBE " + json.dumps({"process": name, "graphs": len(keys), "distinct": len(u),
+                                                    "differ": sum(k in diff for k in keys),
+                                                    "distinct_in_a": len(u & T[0].keys()),
+                                                    "distinct_in_b": len(u & T[1].keys())}), flush=True)
     sys.exit(0)
 if a.sidecars:
     new, per, skipped = {}, {}, []
