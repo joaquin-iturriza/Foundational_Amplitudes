@@ -71507,7 +71507,7 @@ entries:
     agent: a948af96025b9fc7a
     state: working
     since: '2026-12-02T05:46:31+00:00'
-    state_at: '2026-12-02T06:05:53.877000+00:00'
+    state_at: '2026-12-02T06:34:10.798000+00:00'
     context: 196165
     context_at: '2026-12-02T06:34:29+00:00'
   findings:
@@ -75678,7 +75678,7 @@ entries:
     agent: ac09f80a4d90af638
     state: working
     since: '2026-12-02T04:11:28+00:00'
-    state_at: '2026-12-02T06:05:50.257000+00:00'
+    state_at: '2026-12-02T06:34:11.793000+00:00'
     context: 295065
     context_at: '2026-12-02T06:34:50+00:00'
   designs:
