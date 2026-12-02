@@ -71650,7 +71650,7 @@ entries:
     agent: a040a0ade20156428
     state: stopped
     since: '2026-12-02T11:19:53+00:00'
-    state_at: '2026-12-02T12:10:39+00:00'
+    state_at: '2026-12-02T12:11:15.669000+00:00'
     context: 145435
     context_at: '2026-12-02T11:53:06+00:00'
   findings:
