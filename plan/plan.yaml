@@ -71644,7 +71644,7 @@ entries:
     agent: a040a0ade20156428
     state: stopped
     since: '2026-12-02T11:19:53+00:00'
-    state_at: '2026-12-02T11:52:25+00:00'
+    state_at: '2026-12-02T11:53:05.466000+00:00'
     context: 145435
     context_at: '2026-12-02T11:53:06+00:00'
   findings:
@@ -75862,9 +75862,9 @@ entries:
       - 'it does not: no copy either way for t t~ H'
   owner:
     agent: aa712053af7fbe077
-    state: working
+    state: stopped
     since: '2026-12-02T11:16:57+00:00'
-    state_at: '2026-12-02T11:16:57+00:00'
+    state_at: '2026-12-02T11:54:29.349000+00:00'
     context: 255548
     context_at: '2026-12-02T11:53:35+00:00'
   designs:
