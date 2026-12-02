@@ -119,8 +119,10 @@ def one(run_dir, out_dir, seed=None, tf32=None):
             # the predicted sigma per event (standardized log|M|^2 units), for the pulls
             # train too: sigma fitted where it was trained tells an optimization limit from a generalization gap
             loaders = [("val", exp.val_loader), ("test", exp.test_loader)]
-            if getattr(exp, "train_loader", None) is not None and not exp._train_stand_in:
-                loaders.append(("train", exp.train_loader))
+            # the train events of preds_train (train_eval_loader, capped by evaluation.train_subsample): the training
+            # loader itself went out of memory at D_train = 10^4 (2 GB and 8 GB CPU jobs, CC 65511976, 65515751)
+            if getattr(exp, "train_eval_loader", None) is not None and not exp._train_stand_in:
+                loaders.append(("train", exp.train_eval_loader))
             for role, loader in loaders:
                 pr, tr, sg = exp._collect_predictions(loader)[:3]
                 np.savez_compressed(os.path.join(out_dir, f"sigma_{role}.npz"), pred=pr, truth=tr, sigma=sg)
