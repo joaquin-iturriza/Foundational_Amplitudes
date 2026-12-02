@@ -76177,6 +76177,52 @@ entries:
       hold: the measure (q from the npz key q, present for v4_trial1262 because parent_stats is shared) moved 0.20 median
       between the 12-01 and 12-02 reads, against at most 1.2e-5 for trained parents. That spread sources the 1e-5 threshold.
       The pairs isolate order and build mode. Seeds are not applicable. No prior test was found.'
+  - at: '2026-12-02T01:45:51+00:00'
+    question: 'Step 5 cause: is a zero-shot own read (tools/zero_shot_parent.py, held-out catalog_v4 probe under v4_trial1262)
+      a function of the probe alone, or does it depend on what the worker read before it (--build once reuses the backbone,
+      the default since 080fdf874) or on the code between the two read dates (a56ea4b7a on 12-01, 3af9357b2 on 12-02)? The
+      12-02 re-run of chunks 0,1,5 moved held-out probes'' q by median |dq| 1e-3..0.2 (v4_uc_cgghu 0.20, max 0.60) while trained
+      parents'' q and every t reproduced to ~1e-6.'
+    prior: 'Hand-off finding 2026-12-02 01:26 (drift found; relabel and diagram sidecars ruled out); determinism check FA-ccin2p3-99415f0e
+      (done) / collect 9793a6cd (running): chunk 2 re-read at 92fa4fbb8 with the same list, order and 6 workers. Code between
+      the dates that changes a fine-tune build (the path zero_shot_parent uses): 4b5e903d1 (resolve_target_keys: a fine-tune
+      inherits its parent''s target keys, skipped when fine_tune.target_stats=own, which zero_shot_parent sets) and 86bea687e
+      (resolve_model_block: a fine-tune whose parent is another network takes the parent''s model block, L-GATr slim the new
+      config default); copy_collect.py (the chunk lists) unchanged since a56ea4b7a. No prior test of read order or build mode:
+      searched docs/results.tex (build once, --build, reproducib, deterministic_frame) and site decisions (determinis, reproduc,
+      build once). rebuild_run.deterministic_frame_noise exists, not used by zero_shot_parent.'
+    measure: 'scripts/job_extrap_copy.sh zs_order v4_trial1262 <variant> <6 probes>, 6 parallel CPU jobs on CC htc, one per
+      variant, each one worker (ZS_WORKERS=1): once_fwd, once_rev, load_fwd, load_rev (--build once|load, given order or reversed),
+      seq (--build once, the exact 12-01 worker list of v4_uc_cgghu: its chunk''s own list dealt w::6, up to and including
+      it), old (once_fwd with the code of a56ea4b7a from git archive, OLD_COMMIT). Then zs_order_cmp (one CPU job): per probe
+      and variant, median and max |dq| against once_fwd, own (mu, sd), t identical, q[:50]; locally the q[:50] of each variant
+      against the stored 12-01 reads (git HEAD analysis/extrap_explain/data/legs_reads.npz) and 12-02 reads (scratchpad legs_1202)
+      of the same probes and rows. Probes: v4_uc_cgghu, v4_epem_aaavmvmx, v4_dsx_cxguuux, v4_ug_auvevex (held-out, drifted
+      0.20/0.13/0.04/0.05 median), v4_bbx_ccxg (trained parent, 3e-7), v4_ud_duz (held-out, reproduced exactly). Settings
+      that differ from the legs_v4e own reads: one worker instead of 6, the build mode, no --layer-means events (forward hooks
+      only, q unchanged), save dir. Every read prints its s_stages.'
+    check: 'Existing data: the 12-01 vs 12-02 own reads of the same probes under the same network moved by up to 0.2 median
+      for held-out probes and 3e-7 for parents (legs_reads.npz at HEAD vs legs_1202/legs_reads.npz, 207 probes of v4_trial1262),
+      so |dq| between two reads is the quantity that moved; those reads differed in commit and in data of the W-plus-b probes
+      of the same chunks, with the same list, order and 6 workers.'
+    fixed: network v4_trial1262 at its best checkpoint (EMA as scored), the 6 probes, their val pools (2000 events, same rows),
+      --reshift-mass-scheme and --lap-pe as every legs read, CPU, one worker per read, recipes from copy_collect legs_recipes
+      (unchanged since a56ea4b7a).
+    control: 'Pairs that differ in one thing: once_fwd vs once_rev (order, backbone reused), load_fwd vs load_rev (order,
+      fresh build), once vs load (build mode), seq vs once_fwd (the 12-01 predecessors of v4_uc_cgghu), old vs once_fwd (code
+      a56ea4b7a vs submit commit); the trained parent v4_bbx_ccxg as the in-job control; the stored 12-01 and 12-02 reads
+      as the reference each variant is matched to.'
+    seeds: None (a deterministic read is the question; the parent config's seed, as every read).
+    outcome: 'Order: a held-out probe''s |dq| median > 1e-5 between once_fwd and once_rev or seq -> --build once leaks probe
+      state: fix in zero_shot_parent/_adopt_net so every read equals its --build load read; load_fwd vs load_rev > 1e-5 too
+      -> state outside the build (global RNG, lloca frame noise): seed per probe and deterministic_frame_noise. Code: old
+      vs once_fwd > 1e-5 -> a commit between the dates changed the read: bisect a56ea4b7a..HEAD on the read path, keep the
+      correct one (the parent''s own setup), fix. Which date is right: the variant that equals the 12-01 or 12-02 stored q[:50]
+      within 1e-5. All pairs <= 1e-5 and none equals 12-02: the drift is in the data the 12-02 jobs read (pools or sidecars
+      of the probe), read next from the pools'' mtimes and sha. Whatever the cause, after the fix every legs and copy own
+      read is re-read at one commit.'
+    sources: '1e-5 <- a measured spread: the float noise of the same read where nothing changed, trained parents'' q across
+      the two dates <= 1.2e-5 max and atmap reads 6e-6 (legs_reads.npz HEAD vs legs_1202, hand-off finding 2026-12-02 01:26)'
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
