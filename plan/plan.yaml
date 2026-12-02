@@ -68360,6 +68360,19 @@ entries:
 
       Checks now running together (detach zng_lap_checks): the smoke again, and lap_pe_table.py over data/diagrams with --report
       ddbar_Z*, compared with catalog_v4_v100.npz.'
+  - at: '2026-12-02T21:17:05+00:00'
+    text: '2026-12-02 ~22:20 UTC, for the next owner (E13151 acked):
+
+      (1) The CPU smoke of the LLoCa Z+4g config now composes (110fd6d56). It logged lap_pe_basis: 428 graph PEs served, all
+      computed on ccwslurm0045 (AMD EPYC 7302), tables []. This confirms the Z+ng base config reads no Laplacian table. It
+      was then killed (rc 137), probably the 2 GB CPU-job memory while loading 1e6 events. Composition and model build passed;
+      the training steps were not reached.
+
+      (2) The Lap-PE coverage check did not run: $SCRATCH is unset under site run --job. Rerun lap_pe_table.py --check evaluate_daniels_catalog/model/lap_pe.json
+      --sidecars data/diagrams --out <a path in the checkout or $DATA_DIR> --report ddbar_Zg ddbar_Zgg ddbar_Zggg ddbar_Zgggg,
+      then --compare it with $DATA_DIR/lap_pe/catalog_v4_v100.npz, on a V100 node if Z+ng graphs are missing. Then complete
+      backups/collab_zng/send/README.txt''s Laplacian part (now: no table needed for the base config; the npz only for config/model/lloca.yaml
+      defaults).'
   step_waits:
     '5': 'on or after 2026-12-03T09:00: step 18''s slim production runs submitted by detach zngarch_prod6 (slim search ends
       ~Dec 3 07:00); laststep-val (repo reviewer PASS at 8f28bfc0a, merges cleanly into trunk at 32f6b64ed) is merged then'
