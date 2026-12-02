@@ -59548,13 +59548,14 @@ entries:
       their n=4 fine-tunes D_ft 1e3/1e4 (zngft3 path), read like steps 6/10 (median |ln ratio|, curve test, 1.51 bar); estimate
       ~25-30 GPU-h (2 parents ~11-13 h + 4 short fine-tunes), inside the entry; above 30 GPU-h goes to Joaquin first'
     20: 'R for one loop (Joaquin 2026-12-01: ''maitre was actually doing something for the loop divergences while R doesn''t
-      maybe we can think about how to adapt this''): CPU check done (loop_k_check.py @e101167b1). Implement data.target_loop_k:
-      the one-loop target divided by R K, K = c0 + c1 sum 1/beta (heavy coloured pairs) + c2 L + c3 L^2 (heavy coloured legs)
-      + c4 sum ln y_ij + c5 sum ln^2 y_ij (coloured pairs), coefficients fitted per process by least squares on its training
-      events'' V/B (Born sidecars), stored with the data stats, divided back at scoring; test, worktree, repo review. Then
-      design (and design review) e+e- -> t tbar one loop R K against R in the compare grid''s four cells (from scratch and
-      fine-tuned from the R tree parent, D 1e3 and 1e4) and the 28-class catalogue H5 fine-tunes, smoke (D395), run within
-      the entry'
+      maybe we can think about how to adapt this''). Read done from existing runs (finding 2026-12-02 ~01:40; figs loop_rk_d10000/_d1000
+      @7c06c4e7e): K = Maitre''s one-loop terms with network-learned coefficients (Coulomb 1/beta per heavy coloured pair,
+      Sudakov ln^2(s/m^2) per heavy coloured leg), never a per-class fit. Exists only with a heavy coloured leg: none of the
+      28 catalogue loop classes (R K = R there), on e+e- -> t tbar R is constant so R K = the Maitre arm''s runs: fine-tuned
+      D1e4 bulk 2.2x and threshold 4.4x better, Sudakov and from-scratch level, D1e3 cells void (curve test). Held by the
+      ask (scope: changing D706''s target for top-pair loops). On yes: implement a switch turning on only these loop terms
+      on top of R (model.input_asym_factor''s Coulomb/Sudakov, no dipoles, D677; R as the data factor), test, worktree, repo
+      review; every later one-loop top run uses it'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -59968,11 +59969,10 @@ entries:
       - 'level or A0 better: the gain is LLoCa-specific; reported to Joaquin with both networks'' numbers before the target
         is adopted for good'
     20:
-      feeds: 'D706 carried to loops: whether one-loop targets use R alone or R times the one-loop structure K'
+      feeds: 'D706 carried to loops: R alone or R times the learned one-loop terms for heavy coloured legs'
       if:
-      - 'R K better than R by more than the cell''s bar in the t tbar cells and not worse on the catalogue loop classes: R
-        K becomes the one-loop target, brought to Joaquin with the figures'
-      - 'level or worse: R alone stays the one-loop target; R K recorded as tried with its numbers'
+      - 'Joaquin yes: implement the loop-only switch on R, test, repo review, then the one-loop top runs use it'
+      - 'Joaquin no: R alone stays the one-loop target; R K recorded as tried with these numbers'
   owner:
     agent: abede3a1b06a2fa98
     state: working
