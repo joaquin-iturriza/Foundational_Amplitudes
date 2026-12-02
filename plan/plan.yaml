@@ -71849,6 +71849,11 @@ entries:
       prune-standalones, were both refused by this session''s auto-mode permission classifier as destructive. So the copy
       of the 44809 data-root files to JZ WORK waits on that permission, or on a call to point JZ data_dir at fsn1. Cache,
       diagram and PE-table copies continue.'
+  - at: '2026-12-02T06:23:51+00:00'
+    text: '2026-12-02: extrap_explain''s Laplacian PE basis change 3a5ebbffe read here: experiment._lap_pe_basis wraps only
+      the two use_diagrams encoder setups (diff lines 16, 34), so the step-6 cells (slim, use_diagrams/use_pair_bias false)
+      never load or refuse a table; the offshell-mask path is outside it. The smoke eedfb690 runs @db16ae9e7 (before it);
+      production picks it up with no change in behaviour for these cells.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
