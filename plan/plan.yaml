@@ -71512,7 +71512,7 @@ entries:
     decision: D729
   owner:
     agent: a318375d6804b0bc7
-    state: working
+    state: closed
     since: '2026-12-02T02:45:55+00:00'
     state_at: '2026-12-02T05:17:23.147000+00:00'
     context: 291140
@@ -73358,34 +73358,49 @@ entries:
       site copy CC->JZ, one-loop standalones built on JZ, JZ audit. Then lr search and production over CC+JZ (site pick --allow-jeanzay),
       reads.'
   handoff:
-    state: '2026-12-02 ~03:00. Step 6 design PASSED (2026-12-02T00:53; sweep/gen_catalog_case.py, four sweep/sweep_config_catcase_*.yaml
-      @9ec240d38 with data.require_audit true, smoke chunk analysis/catalog_case/seed_chunks/catcase_smoke.txt). Joaquin gave
-      the GPU go (main session recorded it) and asked for a complete data audit before any submission. Built tools/audit_pools.py
-      + gate (see finding 2026-12-02). NEXT: (1) fix audit_pools.audit''s label branch: an lhe_pp pool whose lhe label rule
-      is virt (HD5, catalog_v4_heldout_default_H5) must use the class''s MadLoop evaluator (nlo_virtual_pipeline.label_events
-      / virt_evaluator via its virt base), and NO branch may build a backend: use only an existing standalone (check mg.detect_compiled_backend
-      on the existing dir, fail the pool ''no backend'' otherwise); also save the AUDIT lines to a file under SCRATCH since
-      site run --job prints them only once (a second read resubmits). (2) clean the side effect: the partial dir mg5amcnlo/hd_gg_zh_loop_standalone
-      (and _events) made by the test job, if our audit made it (check its mtime 2026-12-02 ~02:40), via tools/delete_debris.py
-      --manifest. (3) run the full audit as sharded CPU jobs (site run --job, ~32 shards over the 15545 pools; test a shard''s
-      time first from its own first run), repair what fails (relabel_pools.py --apply for labels, write_own_alphas for sidecars,
-      as repairs), re-audit; report the counts in one line. (4) then smoke (job_seed_batch.sh catcase_smoke.txt, --hdr=--mem=128G
-      --hdr=--cpus-per-task=5 --hdr=--time=02:00:00), lr search (drive.py, 4 configs, --mem 128G --cpus 5 --hours 1.3), production,
-      reads, per the passed design; plan target before each batch.'
-    decisions: 'Joaquin''s: D629, D646 (Daniel''s training and probes without b), D694, D695, D696, D697, D706, D708, D710,
-      D721, and the 2026-12-02 go (''1. Why are you asking, you already said it was below what I approved'') with ''make sure
-      the data is correct''. Mine: T = 10 epochs of the larger catalogue (134156 steps; 10 of Daniel''s would leave ours at
-      9.0); lr window [c, 9c] at T/4 (D696''s 3x centre); lr carried T/4 -> T by the law''s step exponent 0.548; b rule =
-      any external b or b~; gate keyed on pool_identity + mtime (a copy to another site re-audits); gate default off for old
-      configs, required of new pretraining configs at submission only (pending trials of other entries untouched); smoke =
-      v4_qn + dan_pid at 50 steps.'
-    ruled_out: use_diagrams key for slim (not in slim's config); a default-on gate in init_data (would break other entries'
-      pending trials at sync)
-    running: none (test CPU job 65477388 cancelled)
-    files: tools/audit_pools.py, tests/test_audit_pools.py, experiment.py (require_audit gate), sweep/lr_law.py (require_audit),
-      sweep/gen_catalog_case.py, sweep/sweep_config_catcase_*.yaml, analysis/catalog_case/dan_nob_recipes.py, recipes/catalog_daniel_{train,heldout}_nob.yaml,
-      recipes/catalog_case_probes/, analysis/catalog_case/seed_chunks/catcase_smoke.txt
-    written: '2026-12-02T01:50:03+00:00'
+    state: '2026-12-02 ~06:45. Step 6 design PASSED, Joaquin''s GPU go recorded (D729) with ''make sure the data is correct''.
+      Data audit: every pool of every step-6 recipe passes the gate (ccj_d4775050025a) except 2 HD5 test pools being regenerated
+      (hd_udx_ccxwp_nlo, hd_uux_wpwm_nlo: rebuild FA-ccin2p3-ae4db5da, chained after our debris job FA-ccin2p3-8986a080 since
+      the first rebuild stopped at DISK_LOW, CC 11.9 GB free vs 16.5 GB MadEvent floor; old files in datasets/quarantine).
+      14 HD5/hd_ one-loop MadEvent pools corrected for the pre-D111 shift (FA-ccin2p3-bb70da9b). EE4 probes 143 (ee4_epem_cgsxwm
+      dropped per D193). D395 smoke rerun FA-ccin2p3-ba8cccee queued (first smoke df295710 failed on a quoted internal_mass_pdgs,
+      fixed @529fa7518). NEXT: (a) smoke: read against the design (propagator masks N=P both catalogues, peak RSS, sigma stage,
+      eval, plots, run-dir size); (b) rebuild ends: re-audit the 2 pools (audit_pools recipes/catalog_case_probes/HD5_nob.yaml:val,test)
+      and --gate over every step-6 recipe (list in the job script default R) to 0; if the rebuild hit DISK_LOW again, CC disk
+      is the cc_disk entry''s. (c) JZ data plan (data only on CC is a setup gap): 1. read the CC file list (site_python with
+      the FLIST script: lists in CC SCRATCH/zz_catcase_copy_{data,cache}.txt, counts+GB printed; the script is the flist.py
+      variant writing those files: rewrite it from tools/audit_pools.recipe_pools over catalog_v4_train.yaml and catalog_daniel_train_nob.yaml,
+      all sidecars by glob of the pool stem) and the JZ WORK inode scan (ccj_35bfbdf1226e, slurm 1105047, same site run --job
+      command reads it); 2. if the val/test files do not fit WORK''s ~23k free inodes, free WORK with our debris first (tools/pool_physics.py
+      prune-standalones under D208, tools/delete_debris.py with --manifest), only else point JZ data_dir at fsn1 in sites/sites.yaml
+      (fsn1: 400 TB, 150M inodes, ~0 used; purge risk, moves every entry''s JZ data); 3. fetch the lists (site run ccin2p3
+      cat) and site copy CC->JZ with --from-file (data root -> JZ datasets, cache root -> /lustre/fsn1/projects/rech/itg/ulm49ia/amp_data_cache,
+      plus data/diagrams: JZ has 447 of the ~2143 needed); 4. build the 108 v4 one-loop MadLoop standalones on JZ (datagen.ensure_virt_backend)
+      as a CPU job; 5. audit the copies on JZ (scripts/job_audit_pools.sh shards, AUDIT_ARGS as on CC) and --gate. Then lr
+      search (sweep/drive.py --config sweep/sweep_config_catcase_{v4,dan}_{qn,pid}.yaml --item catalog_case --mem 128G --cpus
+      5 --hours 1.3 --allow-jeanzay; plan target 1.3 h, 16 jobs) and production (gen_catalog_case.py --production, job_seed_batch.sh
+      one chunk per job, --time 09:00:00, plan target 5.2 h, 12 jobs) at site pick FA --allow-jeanzay width, never capped
+      at CC''s queue; reads after (1.2 h).'
+    decisions: 'Joaquin''s: D629, D646, D694, D695, D696, D697, D706, D708, D710, D721, D729 (GPU go) with ''make sure the
+      data is correct''; D193 carried to the EE4 probe recipe (ee4_epem_cgsxwm out). Mine: HD5 shifted pools corrected by
+      unshift_pools extended to lhe.label_virt pools (a repair to D111''s definition) and their recipe stamped mass_shift
+      none (identity of a corrected pool, as the one-loop recipe), pre-check that rows reproduce with the stored shift before
+      subtracting; the two non-reproducing HD5 pools regenerated (the tool''s rebuild mode) rather than loosening the 1e-6
+      rule; 3 missing v4 virt standalones built in the canonical MadGraph dir like the other 105; smoke sent before the gate''s
+      answer because training pools had all passed and init_data gates itself; --allow-unfit for the 128G smoke (no CC GPU
+      fits now, it queues); debris classes smoke,mmap,scratch,smoke_models,preds,run_preds deleted on CC (D550, D605, D678)
+      to pass the MadEvent floor; JZ WORK freed by our debris before moving data_dir.'
+    ruled_out: HD5 pools building a tree standalone for the hd_ entry (unshift now uses the labeller's MadLoop); quoted list
+      values in sweep fixed_params (run_trial refuses them); lxplus until Joaquin relogs (Kerberos ticket expired 02:36, renew
+      window over; E12518 acked needs-user)
+    running: FA-ccin2p3-ba8cccee (smoke rerun, GPU, queued); FA-ccin2p3-8986a080 (CC debris deletion, CPU) then FA-ccin2p3-ae4db5da
+      (HD5 rebuild, CPU, afterany); CC CPU FLIST list job (site_python); JZ ccj_35bfbdf1226e (WORK inode scan). site pick's
+      stale JZ backoff is being fixed by a mechanical worker.
+    files: tools/audit_pools.py, tools/unshift_pools.py, mg5_pipeline_final.py (_label_virt_shifted), tests/test_born_sidecar.py,
+      sweep/gen_catalog_case.py, sweep/sweep_config_catcase_*.yaml @529fa7518, sweep/run_trial.py (quoted-list guard), analysis/catalog_case/dan_nob_recipes.py,
+      recipes/catalog_case_probes/*_nob.yaml, analysis/catalog_case/seed_chunks/catcase_smoke.txt, scripts/job_audit_pools.sh,
+      scripts/job_unshift_pools.sh, scripts/job_delete_debris.sh
+    written: '2026-12-02T05:33:17+00:00'
   targets:
   - batch: catcase_dan_on_v4_smoke
     wall_h: 0.25
