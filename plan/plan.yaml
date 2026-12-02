@@ -59975,9 +59975,9 @@ entries:
       - 'Joaquin no: R alone stays the one-loop target; R K recorded as tried with these numbers'
   owner:
     agent: abede3a1b06a2fa98
-    state: working
+    state: stopped
     since: '2026-12-02T00:21:21+00:00'
-    state_at: '2026-12-02T00:55:40.512000+00:00'
+    state_at: '2026-12-02T01:04:02.577000+00:00'
     context: 243107
     context_at: '2026-12-02T00:56:07+00:00'
   designs:
@@ -71246,9 +71246,9 @@ entries:
       batch) replace the equal-epoch design it priced'
   owner:
     agent: ae122d5b7d085b262
-    state: working
+    state: stopped
     since: '2026-12-02T00:36:15+00:00'
-    state_at: '2026-12-02T00:36:15+00:00'
+    state_at: '2026-12-02T00:58:56.205000+00:00'
     context: 223985
     context_at: '2026-12-02T00:56:20+00:00'
   findings:
