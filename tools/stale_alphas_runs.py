@@ -53,7 +53,7 @@ if __name__ == "__main__":
         roots = sorted({ARTIFACTS, siteconf.RESULTS_DIR, siteconf.SWEEP_DIR, os.path.join(siteconf.PROJECT_DIR, "runs")})
     n = 0
     for r in roots:
-        for c in glob.iglob(os.path.join(r, "**", "config.yaml"), recursive=True, include_hidden=True)  # a trial's .hydra/config.yaml:
+        for c in glob.iglob(os.path.join(r, "**", "config.yaml"), recursive=True, include_hidden=True):  # a trial's .hydra/config.yaml
             n += 1
             a = affected(c)
             if a:
