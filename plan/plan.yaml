@@ -76441,6 +76441,9 @@ entries:
     '4': 'D623: critical_batch''s finalized protocol before any GPU job'
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
+    '5': FA-ccin2p3-62074fda FA-ccin2p3-c4b77f6f FA-ccin2p3-53ba8ed9 FA-ccin2p3-38f9b05e FA-ccin2p3-9c2c7f36 FA-ccin2p3-e63b53bf
+      FA-ccin2p3-93b370be FA-ccin2p3-4873d4d7 FA-ccin2p3-faf39b2e FA-ccin2p3-9fc7210a FA-ccin2p3-9b5f6cce FA-ccin2p3-939f1c3a
+      FA-ccin2p3-94e76f9c FA-ccin2p3-8d37c5f6
   targets:
   - batch: smoke
     wall_h: 1.0
