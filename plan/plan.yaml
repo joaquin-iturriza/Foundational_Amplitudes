@@ -71546,6 +71546,22 @@ entries:
       Born events labelled by MadLoop (lhe label rule virt), and the audit sent them to the tree standalone, whose ensure_backend
       tried to BUILD a standalone_cpp for gg->ZH loop under mg5amcnlo/hd_gg_zh_loop_standalone (failed; side effect left there).
       A resubmitted copy (65477388) was cancelled. Not run yet: the full audit.'
+  - at: '2026-12-02T02:31:48+00:00'
+    text: '2026-12-02 ~04:00 data audit (tools/audit_pools.py). Round 1 (64 CPU shards, @b82e0e29a, first 100 rows, no rebuild;
+      shard logs $SCRATCH/audit_pools/shard_*_64.jsonl): 13946 distinct pools, 8623 failed: 8157 ''no backend'' (pp13v4 1398,
+      dsh 2736, pp13 993, dc 3012, v4 18: MadEvent pools whose standalones were pruned after generation, D208/D209), 374 card
+      (358 catalog_v4 sidecars with the card fields absent, all on scan/own backends whose re-patched card reproduces the
+      labels to 1e-15; 16 HD5 one-loop sidecars in the pre-2026-10-31 Born-tree format), 80 absent (train pools of Daniel''s
+      held-out processes: no zero-shot read loads them), 21 HD alpha_s against the wrong rule (audit bug: lhe label rule ignored),
+      22 Born sidecars with no record (read only under target_over_born, which asserts it), 1 recipe id (ee4_epem_cgsxwm test),
+      and 11 HD5 one-loop probe pools whose labels are not reproduced (max rel 0.39-592 over 10 rows): all 11 have a W, Z
+      or H final, the 5 HD5 pools that pass have none, and they were generated 2026-10-31 at 8b4d989, before the D111 shift
+      fix (38cfe4401, 2026-11-28), so they very probably store the pre-D111 mass-scheme shift (not yet tested). The tool was
+      fixed and the review passed: alpha_s keyed on sha256, labels on rows spread over the pool, pruned standalones rebuilt
+      node-local (AUDIT_BUILD_DIR), lhe alpha_s by its label rule, old-format label-virt sidecars read as the labeller''s,
+      --repair-sidecars fills absent card fields, held-out/probe recipes audited on val,test, exit 3 for failed pools. Round
+      2: 256 shards (@8c227b3d5/383011d8e) running. Mass-shift diagnostic committed (pre_d111_shift_max_rel), to be read on
+      HD5/H5 after round 2.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
