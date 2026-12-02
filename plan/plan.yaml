@@ -72334,6 +72334,15 @@ entries:
       is 2026-12-04 03:31, later than the queued A100 trials (first 2026-12-02 23:46, last ~2026-12-03 02:00); gpu_p2 refuses
       the request. D738 check: all four catcase configs fix training.muon_weight_decay 0.01 and cosanneal_eta_min 1e-8 in
       fixed_params and search only training.lr; data.shared_standardization true (D737).'
+  - at: '2026-12-02T21:59:13+00:00'
+    text: '2026-12-02 23:00: lr search status: v4_qn trial 0 (FA-jeanzay-c31fcd57, started 22:08) and v4_pid trial 0 (FA-jeanzay-62f36a02,
+      22:18) training on A100, val_loss_no_reg falling (-1.47/-1.49 and -1.35/-1.40 after ~7000 and ~5700 steps); the other
+      10 pending, Slurm start 2026-12-03 06:20-06:30. Rate: 0.10 s/step between validations (iteration 1000 at 129 s) but
+      0.28 s/step overall with the 100 validations of validate_frac 0.01 (each ~60 s over 990-1153 per-process loaders): 33539
+      steps ~2.6 h against the 1.3 h target (>2x, a finding: the target counted steps only). Limit 3:24 leaves ~30 min for
+      the sigma fit, eval and plots. Production at 134156 steps: ~3.7 h of steps + ~1.7 h of validation, set its --time from
+      this. lxplus: recopy of the 108 refused v4 pools from CC running (detach lxplus_recopy); their train pools match CC
+      in size and mtime, so the refusal came from sidecars (alphas/born) that differ; then restamp and the v4 cache.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
