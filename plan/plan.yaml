@@ -59939,7 +59939,7 @@ entries:
       - 'level or worse: R alone stays the one-loop target; R K recorded as tried with its numbers'
   owner:
     agent: af4908aa3cfeec3ef
-    state: stopped
+    state: closed
     since: '2026-12-01T20:08:29+00:00'
     state_at: '2026-12-01T20:48:21.912000+00:00'
     context: 240070
@@ -68051,32 +68051,37 @@ entries:
     '19': the best trial of step 18's slim search (FA-ccin2p3-3964ff16 FA-ccin2p3-63ca120d FA-ccin2p3-0465f474 and its wave
       3)
   handoff:
-    state: '2026-12-01 ~10:30 UTC. (1) Step 4 dead end recorded: the slim n<=3 parent FA-lxplus-e27bd191 fails the like-for-like
-      curve test (sep 1.07, end_up 0.21) through loss spikes, not overfit (gap median 0.04 in the 2nd half, 33 val rises >
-      0.55); kit_curves rawread/rawfig read no-EMA/no-L2/no-dropout/same-aggregation runs on the per-batch interval median
-      (aa4fc4229, d5042cb35, review FIX fixed f4676d224, repo review PASS, watermark f4676d224); figure figs/slim3_parent_curves
-      (caption scratchpad cap_slim3_parent_curves.txt OK). Next attempt step 19 (slim A0 vs A2 n<=3 -> 4 at the best HPs of
-      step 18''s slim search), waits on that search. (2) Joaquin asked to condense the preprocessing figures: one grid figs/compare_targets
-      (compare_fig.py @ae360dbca, data/compare_targets.json @05f53b9f5): 34 tests x 10 targets, median |ln ratio| per cell,
-      colour log10 over the row''s best, best outlined, no curve-test marking; R as in eq. 3 best in 25 of 34 rows; caption
-      scratchpad cap_compare_grid.txt check_caption OK; ps.save prints one !! (plot box not 2.40x1.92: a grid is sized to
-      its cells, deliberate; fig._ps_scaled set for width). Not yet reviewed by the repo reviewer (compare_fig.py after the
-      f4676d224 watermark). (3) Step 18 chain zngarch_prod5 running on CC (searches then production), ends ~2026-12-03 07:00;
-      read with benchmark.py uq2collect.'
-    decisions: 'Joaquin''s: D672, D674 (step 18 ~260 GPU-h), D645 (one seed), D633 (8 trials), D663 (target names), D681 (corrected
-      curve test); 2026-12-01 ''condense the plots ... drop the pass the curve test distinction'' and ''No, this is not readable''
-      (grid redesign per the main session). Mine: (1) slim parent re-read on the per-batch interval median (no EMA, no L2,
-      HETEROSC: like-for-like), no eval job; (2) step 4''s 8-trial A0 slim search at Suprio''s Adam recipe not rerun: the
-      ~70 GPU-h ask was answered by D672 (step 18), next attempt reuses step 18''s slim best HPs for both arms (A2-tuned bias
-      to be stated); (3) compare grid colours by log10 over the row''s best (one scale for all rows), column order by mean
-      normalised rank; (4) fig._ps_scaled on the grid and the dot plot predecessor (width), the 2.40x1.92 box warning left
-      as a deliberate exception of a cell grid.'
-    ruled_out: 'A train_eval eval job for the slim parent (not needed: same weights and loss); the dot-plot compare figure
-      (Joaquin: not readable); separate verdict_*/effect_* sets for sending (replaced by compare_targets).'
-    running: zngarch_prod5 chain on CC (step 18); pre_zng3hpo_A7 (step 11, earlier owner)
-    files: tools/kit_curves.py, tests/test_kit_curves_quality.py, analysis/preproc_settle/compare_fig.py, analysis/preproc_settle/data/{compare_targets.json,kit_curves_raw_slim3_parent.json,kit_curves_raw_slim3_parent_read.json,read.json},
-      analysis/preproc_settle/figs/{compare_targets,slim3_parent_curves}.png
-    written: '2026-12-01T08:48:44+00:00'
+    state: '2026-12-02. (1) Step 18 (LLoCa vs L-GATr-slim on Suprio''s Z+ng setup, D672/D674): searches on CC driven locally
+      by detach zngarch_prod6, one chain per model (drive.py then zngarch_launch.py at that model''s search end). All observed
+      trials ran HETEROSC 2e5 steps + sigma stage, no divergence; val_loss (mu-MSE, standardised R units) LLoCa 3.79e-5/2.88e-5/2.47e-5,
+      3.55e-5/1.03e-4/1.07e-4, wave 3 FA-ccin2p3-dee441ea/-721c4e25; slim 2.06e-4/3.65e-5/6.42e-5, wave 2 FA-ccin2p3-3964ff16/-63ca120d/-0465f474
+      then wave 3. LLoCa production ~Dec 2 12:00 UTC, slim ~Dec 3 07:00. drive.py fix da4d37c09 (COMPLETED trial without RESULT_JSON
+      re-read 3 passes; c9a1a4db recollected). (2) Step 20, R for one loop, unwaited and NOT started. CPU check loop_k_check.py
+      @e101167b1 (figs loop_k, loop_stack, loop_k_fig.py): R is identical to no preprocessing on e+e- -> t tbar one loop (2->2,
+      no gluon), the only loop process where R lost (4 cells, errors 1e-5..1e-4). IMPORTANT, Joaquin 2026-12-02 on the loop_k
+      figure: ''What do you mean fit coefficients? What are you talking about?'' The per-class least-squares fit of K''s coefficients
+      on the same events (t tbar 0.298 -> 0.021, catalogue median 0.69 -> 0.60) is in-sample and is NOT evidence; do not report
+      it as a result. Step 20''s design must test K with physics-fixed coefficients (Catani I-operator colour factors; the
+      known Coulomb C_F pi^2/beta and Sudakov coefficients, in the pool''s V/B normalisation) or K''s coefficients learned
+      by the network as in Maitre''s form, against R alone, in training (t tbar one-loop compare-grid cells from scratch and
+      fine-tuned at D 1e3/1e4, and the 28-class catalogue loop fine-tunes); nothing goes out before the design reviewer passes
+      it. Only the unit-coefficient check is out-of-sample: Maitre''s terms at unit coefficients do not narrow t tbar (0.93
+      vs 0.84). (3) R stacked on V/B widens the target (median half-width ln|V/(BR)| 2.78 vs ln|V/B| 0.69, ln|V/R| 1.47; no
+      fit involved): answered to Joaquin. (4) Withdrew 7 stale asks (D650, D672, D706); dropped steps 8 (done) and 11 (A7
+      search, settled by D706). (5) Step 5 (last-step validation fix) not started, merge after step 18''s last runs.'
+    decisions: 'Joaquin''s: D672, D674 (step 18 ~270 GPU-h), D645 (one seed), D633 (8 trials), D663 (names), D681 (curve test),
+      D706 (R adopted), D677 (no Maitre+R limits arm). Mine: (a) step 18 chain split per model so each model''s production
+      starts at its own search end (the design''s wording); (b) step 11 dropped as settled by D706, the next owner re-justifies
+      it or asks Joaquin; (c) step 20''s candidate K form (Coulomb, Sudakov, coloured-pair ln y and ln^2 y), to be re-justified
+      against Joaquin''s 2026-12-02 objection to fitted coefficients.'
+    ruled_out: Per-class fitted K coefficients as evidence (in-sample; Joaquin 2026-12-02); stacking R on V/B (widens the
+      target).
+    running: detach zngarch_prod6 (drive.py LLoCa and slim searches on CC, then zngarch_launch.py production per model); LLoCa
+      wave 3 FA-ccin2p3-dee441ea, -721c4e25; slim wave 2 FA-ccin2p3-3964ff16, -63ca120d, -0465f474
+    files: sweep/drive.py, tests/test_drive_unread_result.py, analysis/preproc_settle/loop_k_check.py, analysis/preproc_settle/loop_k_fig.py,
+      analysis/preproc_settle/target_hists.py (Born sidecars, L1/L2 columns), analysis/preproc_settle/data/{loop_k.npz,loop_k_check.json},
+      analysis/preproc_settle/figs/{loop_k,loop_stack}.png, analysis/preproc_settle/zngarch_launch.py, sweeps_local/preproc_zngarch_{lloca,slim}_z4g
+    written: '2026-12-02T00:17:27+00:00'
   targets:
   - batch: smokes
     wall_h: 1.0
