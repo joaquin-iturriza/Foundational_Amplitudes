@@ -26,6 +26,7 @@ ap.add_argument("--sidecars", default=None, help="a directory of <process>.diagr
 ap.add_argument("--check", default=None, help="a stored table: refuse unless this machine reproduces it to 1e-5")
 ap.add_argument("--compare", nargs=2, default=None, help="two .npz node tables: graphs whose PE differs (per --report process with --sidecars)")
 ap.add_argument("--report", nargs="*", default=[], help="processes whose degenerate graph counts are printed")
+ap.add_argument("--only", nargs="*", default=None, help="with --sidecars: read only these processes' sidecars")
 a = ap.parse_args()
 
 
@@ -85,6 +86,8 @@ if a.sidecars:
     new, per, skipped = {}, {}, []
     for f in sorted(glob.glob(os.path.join(a.sidecars, "*.diagrams.json"))):
         name = os.path.basename(f)[:-len(".diagrams.json")]
+        if a.only is not None and name not in a.only:
+            continue
         n_g = n_d = n_x = 0
         try:
             As = [adjacency(sub, d, vocab) for sub in json.load(open(f))["subprocesses"] for d in sub["diagrams"]]

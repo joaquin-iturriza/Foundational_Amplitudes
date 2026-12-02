@@ -187,9 +187,10 @@ EOF
     ! grep -q '^ZERO_SHOT .*"error"' "$OUT/zs_order_${ARM}_$V.out" || exit 1 ;;
 lap_table)      # step 5: this node's Laplacian PEs of every catalog_v4 diagram graph whose PE is machine-dependent, against
                 # the stored table: lap_table <name> <probes to report...> -> $OUT/lap_table/<name>.npz
-    N="${2:?name}"; shift 2; mkdir -p "$OUT/lap_table"
+                # LAP_ONLY="p1 p2": only those processes' sidecars; LAP_OUT_DIR: another output dir (e.g. under runs/, for site fetch)
+    N="${2:?name}"; shift 2; LD="${LAP_OUT_DIR:-$OUT/lap_table}"; mkdir -p "$LD"
     python evaluate_daniels_catalog/lap_pe_table.py --check "$LAP_REF" --sidecars "$PROJECT_DIR/data/diagrams" \
-        --out "$OUT/lap_table/$N.npz" --report "$@" ;;
+        --out "$LD/$N.npz" --report "$@" ${LAP_ONLY:+--only $LAP_ONLY} ;;
 lap_cmp)        # lap_cmp <a> <b> <probes...>: the graphs two node tables disagree on; installs v100's as $LAP_V4 if absent
     A="${2:?}"; B="${3:?}"; shift 3
     python evaluate_daniels_catalog/lap_pe_table.py --compare "$OUT/lap_table/$A.npz" "$OUT/lap_table/$B.npz" \
