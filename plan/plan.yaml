@@ -77192,7 +77192,8 @@ entries:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
     '7': FA-ccin2p3-1e78eb71
-    '8': FA-lxplus-35155088
+    '8': FA-lxplus-8c83af85 (full swaptth run; D734 CPU check FA-lxplus-7bcc1847 beside it replaces the cancelled GPU smoke
+      FA-lxplus-35155088)
     '9': the next owner of extrap_explain (hand-off 2026-12-02; previous owner closed at the context limit)
   targets:
   - batch: smoke
