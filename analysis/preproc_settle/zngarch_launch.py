@@ -71,7 +71,7 @@ def submit(site, name, hours, env, args, dry):
     if dry:
         return None
     out = subprocess.run(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace").stdout
-    m = re.findall(r"FA-[a-z]+-[0-9a-f]{8}", out)
+    m = re.findall(r"FA-[a-z0-9]+-[0-9a-f]{8}", out)   # site names carry digits (ccin2p3)
     print(out.strip().splitlines()[-1] if out.strip() else "(no output)", flush=True)
     if m:
         subprocess.run(["python3", "tools/plan.py", "run", "preproc_settle", m[-1]], cwd=ROOT)
