@@ -131,7 +131,7 @@ def draw_targets(D, ps):
             ax.plot([], [], color=ps.C.grey, label=NAME[a])   # the panel's network; the colour bar gives D_train
             ps.legend(ax, "upper right")
             ps.process_label(ax, LAB[p], loc="lower left")
-            ps.colorbar(ax, mpl.cm.ScalarMappable(norm=norm, cmap=cmap), r"$\log_{10} D_{\rm train}$")
+            ps.colorbar(ax, mpl.cm.ScalarMappable(norm=norm, cmap=cmap), r"$\log_{10} D_{\rm train}$", ticks=[k / 2 for k in KS])
         ps.save(fig, os.path.join(HERE, "figs", f"ltr_train_{p}"))
 
 
