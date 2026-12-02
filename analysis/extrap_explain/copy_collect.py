@@ -341,8 +341,8 @@ if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "arms":
         print(" ".join(ARMS))
-    elif cmd == "parent":
-        print(os.path.join(ROOT, ARMS[sys.argv[2]][0]))
+    elif cmd == "parent":   # EXTRAP_PARENT: another checkpoint of the arm's setup (a D395 smoke's sigma stage)
+        print(os.environ.get("EXTRAP_PARENT") or os.path.join(ROOT, ARMS[sys.argv[2]][0]))
     elif cmd == "check_parent":   # the parent exists and its training recipe (the held-out roles depend on it)
         import omegaconf
         d = os.path.join(ROOT, ARMS[sys.argv[2]][0])

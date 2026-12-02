@@ -183,7 +183,9 @@ if [ "${FA_HOLDOUT:-}" = top ]; then
 # out (recipes/catalog_daniel_train_swaptth.yaml, 1348 processes; the same steps, HPs and settings), into <OUT>_swaptth;
 # read by scripts/job_extrap_copy.sh pairs DlessIn_swaptth
 elif [ "${FA_HOLDOUT:-}" = swaptth ]; then
-    OUT="${OUT}_swaptth"; PRED="${PRED}_swaptth"; EXTRA+=(data.processes_file="$PROJECT_DIR/recipes/catalog_daniel_train_swaptth.yaml")
+    # fp32 matmuls on any GPU: the forward DlessIn trained on a V100, where TF32 does not exist (no GPU model pinned)
+    OUT="${OUT}_swaptth"; PRED="${PRED}_swaptth"; EXTRA+=(data.processes_file="$PROJECT_DIR/recipes/catalog_daniel_train_swaptth.yaml"
+                                                       ++training.allow_tf32=false)
 elif [ -n "${FA_HOLDOUT:-}" ]; then echo "unknown FA_HOLDOUT $FA_HOLDOUT"; exit 1; fi
 # FA_SMOKE_STEPS=N (D395 for a new training recipe): the short run's whole path (build of the FA_HOLDOUT recipe, training,
 # sigma stage, held-out scoring) at N steps and a 10-step sigma stage, into $SCRATCH/zz_catalog_norm_smoke_<arm>_<job>
