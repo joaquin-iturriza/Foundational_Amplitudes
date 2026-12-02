@@ -251,7 +251,7 @@ def canon_lr(setting, T, k=None, bsp=()):
     D = round(10 ** (k / 2)) if k else None
     if setting == "scratch" and bsp:
         bs = [int(b) for b in bsp[0]["choices"]]
-        lo, hi = (lr_centre("scratch", T, D, batchsize=b, n_processes=1) for b in (min(bs), max(bs)))
+        lo, hi = (lr_centre("scratch", T, D, batchsize=b, n_processes=1) * 10 ** LR_SHIFT for b in (min(bs), max(bs)))
         return {"name": "training.lr", "type": "float_log", "low": float(f"{lo / 3:.4g}"), "high": float(f"{3 * hi:.4g}")}, None
     law = {"setting": setting, "d_train": D, "n_processes": 1 if setting == "scratch" else None}
     return {"name": "training.lr", "type": "float_log"}, {k_: v for k_, v in law.items() if v is not None}
