@@ -3,7 +3,7 @@
 data.target_physics_orders or data.alphas_input was on, its recipe read that plain pool (an entry with a default share,
 sampling.f_default > 0, is composed at load with alpha_s recomputed from its rows: mix_compose.alphas_of_rows), and at
 most 10000 rows of it were loaded (more failed on the length check). One line per such run config.
-    python tools/stale_alphas_runs.py [root ...]    (default: the local artifact mirror and this site's results and sweeps)
+    python tools/stale_alphas_runs.py [root ...]    (default: the local artifact mirror and this site's runs, results and sweeps)
 """
 import glob, json, os, sys
 
@@ -50,10 +50,10 @@ if __name__ == "__main__":
     if not roots:
         import siteconf
         from tools.cache_guard import ARTIFACTS
-        roots = [ARTIFACTS, siteconf.RESULTS_DIR, siteconf.SWEEP_DIR]
+        roots = sorted({ARTIFACTS, siteconf.RESULTS_DIR, siteconf.SWEEP_DIR, os.path.join(siteconf.PROJECT_DIR, "runs")})
     n = 0
     for r in roots:
-        for c in glob.iglob(os.path.join(r, "**", "config.yaml"), recursive=True):
+        for c in glob.iglob(os.path.join(r, "**", "config.yaml"), recursive=True, include_hidden=True)  # a trial's .hydra/config.yaml:
             n += 1
             a = affected(c)
             if a:
