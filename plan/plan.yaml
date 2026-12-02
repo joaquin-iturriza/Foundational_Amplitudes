@@ -78709,3 +78709,42 @@ entries:
     units: null
     start: '2026-11-30T23:03:45+00:00'
     at: '2026-11-30T23:03:45+00:00'
+- id: setup_guide
+  title: repo setup guide and real config defaults for collaborators
+  question: What does a run of each kind (from scratch, catalogue pretraining, fine-tune) use, and how are data generated
+    and runs sent, written once in the repo with every default being the actual config default, so collaborators run under
+    our conditions?
+  status: running
+  quotes:
+  - said_at: '2026-12-02T20:50:31.903000+00:00'
+    text: The point is to have something in the repo we can point to that clearly defines what to do in every case, and make
+      anything that is the default be the actual default in the configs, so that the collaborators can run things in the same
+      conditions as us with our repo, from how to generate the data, to sending the runs, etc.
+    decision: D741
+    covers:
+    - 'setup_guide: a setup guide in the repo for every case (scratch'
+    - pretraining
+    - 'fine-tune: HPs'
+    - schedule
+    - warm-up
+    - preprocessing
+    - batch-size rule by steps
+    - data generation
+    - submission)
+    - every default made the actual config default
+  decisions:
+  - D741
+  next: '1: audit config/ defaults against the decisions in force (D685-D687, D697/D738, D706, D737, D721, batch D698-D700)
+    and set each as the real default; 2: write the guide (README section): HPs and what is fixed vs searched, fine-tune schedule
+    and warm-up, preprocessing (transform, R, shared standardization) with past pitfalls and their fixes, batch-size rule
+    by steps and data size incl. short small-batch trainings, data generation, submission; 3: send Joaquin the change list
+    for collaborators (D740)'
+  done_when: null
+  notes_ref: null
+  match: zz_setup_guide*
+  evidence:
+    runs: []
+    commit: null
+    paths: []
+  dead_ends: []
+  asks: []
