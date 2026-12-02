@@ -129,11 +129,11 @@ def draw_targets(D, ps):
             ax.set_yscale("symlog", linthresh=1.0)
             ax.set_xlabel("training step"); ax.set_ylabel(YL)
             ax.plot([], [], color=ps.C.grey, label=NAME[a])   # the panel's network; the colour bar gives D_train
-            # ps.make_room does not grow a symlog axis: three more decades on top keep the legend off the curves
+            # ps.make_room does not grow a symlog axis: three more decades on top and two below keep the legend and the process label off the curves
             y = np.concatenate([l.get_ydata() for l in ax.lines if len(l.get_ydata())])
-            ax.set_ylim(-10 ** np.ceil(np.log10(max(-np.nanmin(y), 1.0))), 10 ** (np.ceil(np.log10(max(np.nanmax(y), 1.0))) + 3))
+            ax.set_ylim(-10 ** (np.ceil(np.log10(max(-np.nanmin(y), 1.0))) + 2), 10 ** (np.ceil(np.log10(max(np.nanmax(y), 1.0))) + 3))
             ps.legend(ax, "upper right")
-            ps.process_label(ax, LAB[p], loc="upper left")
+            ps.process_label(ax, LAB[p], loc="lower left")
             ps.colorbar(ax, mpl.cm.ScalarMappable(norm=norm, cmap=cmap), r"$\log_{10} D_{\rm train}$", ticks=[k / 2 for k in KS])
         ps.save(fig, os.path.join(HERE, "figs", f"ltr_train_{p}"))
 
