@@ -71225,6 +71225,19 @@ entries:
       d4 0.94, ftTL Z Z d4 0.97 and d5 0.00, ftT g g -> t t~ d5 0.10, ftT Z Z d6 0.06), held with the 4 scratch edge cells
       on the open question to Joaquin (trial counts, D372); for the 25 other fine-tune cells: seed reruns s43/s44 (50) and
       the tree-only parent-seed control from T seed 43 at seeds 42-44 (13 cells x 3 = 39) submitted on CC.'
+  - at: '2026-12-02T11:14:34+00:00'
+    text: '2026-12-02 ~12:00 UTC (owner aec43ab349de216ef): figures for Joaquin''s edge-cell call (analysis/loop_transfer_uudd/edge_trials.py
+      @a912dac3f; transfer_read.py plot now leaves unread cells as gaps, 5e849ffeb): figs/ltr_edge_{uubar_ddbar_qcdborn_nlo,gg_ttbar_nlo,uubar_ZZ_nlo}
+      (every trial''s val_loss_no_reg against lr with the window, the 10% edge zones and the widened top; trials 9-16 apart),
+      figs/ltr_searchbest (each search''s first-8 best val_loss_no_reg against D_train for the three arms on R, edge cells
+      hollow), figs/ltr_curve_* (med|ln(|V_pred|/|V_true|)| and med|dV|/B, 3 seeds, scratch arms, the 26 settled cells; fine-tunes
+      not read yet). The script''s own recount confirms 9 of 60 edge cells. Search bests (val_loss_no_reg): at the edge cells
+      the edge best beats the next trial by 0.0-0.13; the one extension that moved (scr uudd d6) went -3.62 -> -3.75, against
+      ftT -4.01 and ftTL -3.16 at that D, so arm order unchanged. Fine-tunes vs scratch on val loss: Z Z and g g -> t t~ fine-tunes
+      below scratch at D >= 10^3 (Z Z at every D); u u~ -> d d~ no consistent order (ftTL below ftT at 4 of 5 D, scratch best
+      at 10^3.5). Scratch V/B vs R in med|ln|: below R on Z Z at every read D (factor ~2-3), on g g -> t t~ at 10^2.5-10^3,
+      level on u u~ -> d d~. Train/test disjoint checked on CC (0 shared events of 5000 test vs 50000 train, gg_ttbar_nlo
+      and uubar_ZZ_nlo; CPU job ccj, scratchpad overlap.py), since g g -> t t~ scratch reaches med|ln| 2.4e-3 at D 10^2.'
   handoff:
     state: 'Slim (D721) study: all 5 pretrainings done clean (T s42 runs/ltu_pre_slim_T/trial_0000 FA-ccin2p3-4b01cf7a, T
       s43 trial_0001 eb635eed, TL1/TL2/TL3 trial_0000 94744cb6/5fcccba4/a45d7554; 64000 steps 3.66 h, no blow-up). Scratch
