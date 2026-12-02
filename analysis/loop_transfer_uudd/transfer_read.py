@@ -35,7 +35,7 @@ LAB = {"uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$, one loop", "uubar_ZZ_n
 KS = (4, 5, 6, 7, 8)
 FAM = "ltumk_slim_"   # the L-GATr slim study (D721); ltumk_ is the cancelled LLoCa side result
 ARMS = ("scr", "scrvb", "ftT", "ftTL")
-NAME = {"scr": "from scratch on $V$", "scrvb": "from scratch on $V/B$, times exact $B$",
+NAME = {"scr": "from scratch on $V$", "scrvb": "from scratch on $V/B$,\ntimes exact $B$",
         "ftT": "fine-tuned from\ntree-level pretraining", "ftTL": "fine-tuned from tree-level\n+ one-loop pretraining"}
 SEEDS = {42: "", 43: "_reruns43", 44: "_reruns44"}
 PSEEDS = {s: f"_rerunT43s{s}" for s in (42, 43, 44)}
@@ -241,7 +241,7 @@ def answer(R, STY):
             m = np.array([x["median"] if x else np.nan for x in c])
             lo = m - np.array([x["min"] if x else np.nan for x in c])
             hi = np.array([x["max"] if x else np.nan for x in c]) - m
-            ax.errorbar(d, m, yerr=[lo, hi], capsize=2, label=NAME[a].replace("\n", " "), **STY[a])
+            ax.errorbar(d, m, yerr=[lo, hi], capsize=2, label=NAME[a], **STY[a])
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(YLAB)
         ps.process_label(ax, LAB[p])
