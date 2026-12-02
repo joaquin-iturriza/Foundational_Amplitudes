@@ -21,7 +21,7 @@ the default source's stored pools (mg.default_share_pools), as tools/check_site_
 A pool that passes every check gets <pool>.audit.json {identity, alphas size, checks, commit, time}; the gate
 (gate(), experiment.init_data under data.require_audit) refuses any pool whose stamp is absent, failed, or written
 for other bytes (keyed_aug.pool_identity, the alpha_s sidecar's size). No pool is ever changed here.
-    python tools/audit_pools.py recipes/A.yaml ... [--head 100] [--virt-head 10] [--shard K/N]   (CPU job on the site)
+    python tools/audit_pools.py recipes/A.yaml ... [--head 100] [--virt-head 10] [--shard K/N] [--log F]   (CPU job)
     python tools/audit_pools.py --gate recipes/A.yaml ...                                          (seconds)
 One AUDIT {json} line per pool; AUDIT_SUMMARY {json} at the end; exit 1 when any pool fails.
 """
@@ -121,24 +121,28 @@ def gate(specs):
     return bad
 
 
-def _virt_labels(process, mom, sq):
-    """one-loop labels of the given rows by the evaluator the pool was made with, in a subprocess (MadLoop chdirs)"""
-    import tempfile
-    with tempfile.TemporaryDirectory() as d:
-        np.save(os.path.join(d, "m.npy"), mom); np.save(os.path.join(d, "s.npy"), sq)
-        code = ("import sys, numpy as np; sys.path[:0]=[%r, %r]\n"
-                "from nlo_virtual_pipeline import virt_evaluator\n"
-                "ev, bal, last, info = virt_evaluator(%r)\n"
-                "m = np.load(%r); s = np.load(%r)\n"
-                "r = [ev(bal(x), float(q)) for x, q in zip(m, s)]\n"
-                "np.save(%r, np.array([[v, ok] for v, ok in r], float))\n") % (
-            ROOT, os.path.join(ROOT, "tools"), process, os.path.join(d, "m.npy"), os.path.join(d, "s.npy"),
-            os.path.join(d, "o.npy"))
-        cp = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=3600)
-        if cp.returncode:
-            raise RuntimeError(f"virt evaluator failed: {cp.stderr[-400:]}")
-        o = np.load(os.path.join(d, "o.npy"))
-    return o[:, 0], o[:, 1].astype(bool)
+def _built_virt(nlo):
+    """the one-loop entry's MadLoop standalone as it is: never built here (a pool's audit leaves no side effect)"""
+    import glob, datagen
+    import mg5_pipeline_final as mg
+    sa = datagen._virt_standalone_dir(nlo)
+    certified = os.path.exists(f"{sa}/.certified") or not mg.PROCESSES[nlo]["virt_base"].startswith("v4_")
+    if not (glob.glob(f"{sa}/SubProcesses/P0_*/matrix2py*.so") and certified):
+        raise LookupError(f"no backend: {sa} has no certified MadLoop module")
+
+
+def _built_tree(process):
+    """(driver, eff) of the process's compiled C++ standalone as it is: never built here; an own (mass-scan) backend
+    gets datagen.ensure_backend's card re-patch, which compiles nothing"""
+    import mg5_pipeline_final as mg
+    sa = mg.standalone_name(process)
+    d = f"{mg.WORK_DIR}/{sa}_standalone"
+    backend, sub, drv, eff = mg.detect_compiled_backend(d)
+    if not sub or drv is None:
+        raise LookupError(f"no backend: {d} has no compiled C++ driver")
+    if sa == process:
+        mg.repatch_standalone_param_cards(d, dict(mg.PROCESSES[sa]))
+    return drv, eff
 
 
 def audit(process, role, path, rec, n_expected, head, virt_head):
@@ -155,6 +159,7 @@ def audit(process, role, path, rec, n_expected, head, virt_head):
     side = json.load(open(path + ".recipe.json"))
     cfg = mg.PROCESSES.get(process) or {}
     virt = cfg.get("kind") == "virt" or datagen.is_virt(process)
+    lhe_virt = bool((cfg.get("lhe") or {}).get("label_virt"))
     lhe = mg.is_lhe_pp(process)
     rows = np.load(path, mmap_mode="r")
     N = len(rows)
@@ -169,7 +174,7 @@ def audit(process, role, path, rec, n_expected, head, virt_head):
     r["negative"] = int((lab < 0).sum())
     if r["nonfinite"]:
         F.append(f"{r['nonfinite']} rows non-finite")
-    if r["zero"] and not virt:
+    if r["zero"] and not (virt or lhe_virt):
         F.append(f"{r['zero']} labels exactly 0")
     mom = a[:, :4 * nf].reshape(N, nf, 4)
     q = mom[:, 0] + mom[:, 1]
@@ -238,9 +243,12 @@ def audit(process, role, path, rec, n_expected, head, virt_head):
                 F.append("Born sidecar shorter than the pool")
     # labels
     try:
-        if virt:
+        nlo = process if virt else (cfg.get("lhe") or {}).get("label_virt")
+        if nlo:   # one-loop labels, catalog pool or MadEvent pool with lhe label rule virt: the MadLoop rule that wrote them
+            _built_virt(nlo)
             k = min(virt_head, N)
-            new, ok = _virt_labels(process, a[:k, :4 * nf], sq[:k])
+            amz = float((cfg.get("lhe") or {}).get("label_alphas_mz", 0.118)) if not virt else 0.118
+            new, ok, _, _ = mg.lhe_label_virt(nlo, mom[:k], amz)
             old = lab[:k]
             d = np.abs(new[ok] / old[ok] - 1) if ok.any() else np.array([np.inf])
             r["unusable"] = int((~ok).sum())
@@ -250,8 +258,7 @@ def audit(process, role, path, rec, n_expected, head, virt_head):
                 alk = al[:k]
             else:
                 alk = mg.compute_alphas(sq[:k], alphas_mz=float(side.get("alphas_mz", 0.118)))
-            sa_dir = datagen.ensure_backend(process)
-            _, _, drv, eff = mg.detect_compiled_backend(sa_dir)
+            drv, eff = _built_tree(process)
             with mg.CppDriverPipe(drv, eff) as pipe:
                 new = np.asarray(pipe.compute([(y, None) for y in mom[:k]],
                                               perm=mg.row_to_slot_perm(cfg["pdg_ids"], cfg["mg5_generate"]), alphas=alk), np.float64)
@@ -259,9 +266,11 @@ def audit(process, role, path, rec, n_expected, head, virt_head):
         r["relabel_rows"], r["relabel_max"] = int(k), float(d.max())
         if not d.max() <= TOL:
             F.append(f"labels not reproduced: max rel {d.max():.3g} over {k} rows")
+    except LookupError as e:
+        F.append(str(e)[:200])
     except Exception as e:   # noqa: BLE001
         F.append(f"relabel failed: {e!r:.200}")
-    if r["negative"] and not virt and any(f.startswith(("labels", "relabel")) for f in F):
+    if r["negative"] and not (virt or lhe_virt) and any(f.startswith(("labels", "relabel")) for f in F):
         F.append(f"{r['negative']} negative labels not reproduced")
     if not F:
         with open(path + ".audit.json", "w") as f:
@@ -278,6 +287,7 @@ def main():
     ap.add_argument("--head", type=int, default=100)
     ap.add_argument("--virt-head", type=int, default=10)
     ap.add_argument("--shard", default="0/1")
+    ap.add_argument("--log", default=None, help="file the AUDIT lines also go to (default $SCRATCH/audit_pools/shard_K_N.jsonl)")
     a = ap.parse_args()
     if a.gate:
         bad = gate(a.recipes)
@@ -287,6 +297,10 @@ def main():
         sys.exit(1 if bad else 0)
     k, n = map(int, a.shard.split("/"))
     nfail, total, counts, done = 0, 0, {}, set()
+    # a site run --job prints its output once: the lines are kept on the site for a second read
+    log = a.log or os.path.join(os.environ.get("SCRATCH") or ROOT, "audit_pools", f"shard_{k}_{n}.jsonl")
+    os.makedirs(os.path.dirname(log), exist_ok=True)
+    out = open(log, "w")
 
     def one(t):
         nonlocal nfail, total
@@ -296,6 +310,7 @@ def main():
         done.add(t[2])
         r = audit(*t, a.head, a.virt_head)
         print("AUDIT " + json.dumps(r), flush=True)
+        out.write(json.dumps(r) + "\n"); out.flush()
         nfail += bool(r["fail"])
         for f in r["fail"]:
             key = f.split(":")[0][:40]
@@ -304,7 +319,9 @@ def main():
         recipe_pools(spec, one)
     mine = done
     pools = range(total)
-    print("AUDIT_SUMMARY " + json.dumps({"pools": len(mine), "of": len(pools), "failed": nfail, "by_check": counts}))
+    summ = {"pools": len(mine), "of": len(pools), "failed": nfail, "by_check": counts}
+    print("AUDIT_SUMMARY " + json.dumps(summ))
+    out.write(json.dumps({"summary": summ}) + "\n"); out.close()
     sys.exit(1 if nfail else 0)
 
 

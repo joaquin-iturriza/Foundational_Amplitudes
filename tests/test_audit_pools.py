@@ -26,6 +26,20 @@ def test_gate_stamp(tmp_path, monkeypatch):
     assert ap.gate(["x"]) == [(pool, "audit failed")]
 
 
+def test_no_backend_is_built(tmp_path, monkeypatch):
+    """a process without a compiled standalone fails 'no backend' and nothing is written under WORK_DIR"""
+    import mg5_pipeline_final as mg
+    import pytest
+    monkeypatch.setattr(mg, "WORK_DIR", str(tmp_path))
+    tree = next(p for p, c in mg.PROCESSES.items() if c.get("mg5_generate") and c.get("kind") != "virt")
+    nlo = next(p for p, c in mg.PROCESSES.items() if c.get("kind") == "virt")
+    with pytest.raises(LookupError, match="no backend"):
+        ap._built_tree(tree)
+    with pytest.raises(LookupError, match="no backend"):
+        ap._built_virt(nlo)
+    assert os.listdir(tmp_path) == []
+
+
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))
