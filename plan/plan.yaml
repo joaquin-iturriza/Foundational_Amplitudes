@@ -76714,8 +76714,7 @@ entries:
     '4': 'D623: critical_batch''s finalized protocol before any GPU job'
     '1': 'a new owner: af428ccd341be013c closed at its context limit; the step-1 write-up in docs/results.tex and step 3''s
       design per the hand-off'
-    '5': the zs_order_cmp job being submitted (cross-node compare of 78adcce8 / 2d2ff41f) and the local test run of the basis
-      code
+    '5': FA-ccin2p3-ceb53e07
   targets:
   - batch: smoke
     wall_h: 1.0
