@@ -68807,6 +68807,37 @@ entries:
       D704 a new draft section holding the finite-part definition, D706 R as in eq. 3 for every new run (the preprocessing
       question), D707 a second seed of the pretraining T. Tree q q~ -> t t~ is pure-QCD per Michael''s ''QCD only'' in the
       text D702 approves.'
+  - ask: 'Scope: 9 of the 60 cells of the loop-transfer study would get 16 learning-rate trials instead of the 8 their sibling
+      cells get (D372). The study asks whether fine-tuning from a tree + one-loop pretraining beats a tree-only one on one-loop
+      u u~ -> d d~, u u~ -> Z Z and g g -> t t~ at D = 10^2..10^4; every cell is an 8-trial learning-rate search. In 9 cells
+      the best trial sits at the edge of its learning-rate window (top or bottom 10% on a log scale): from scratch on R, u
+      u~ -> d d~ at D = 10^3 and 10^3.5; from scratch on V/B, g g -> t t~ at 10^2 and Z Z at 10^3; fine-tuned from tree +
+      loop, g g -> t t~ at 10^2 and Z Z at 10^2 and 10^2.5; fine-tuned from tree only, g g -> t t~ at 10^2.5 and Z Z at 10^3.
+      The design says such a cell is searched further past the edge before it is read. I already did that for the four scratch
+      cells (window top widened 3x, 8 more trials): one improved (u u~ -> d d~ at 10^3, validation loss -3.75 against -3.62),
+      the other three kept their first best, which now sits inside the window. Which do you want? (a) The 9 edge cells get
+      16 trials, the other 51 stay at 8 (about 5 more GPU-h; an edge cell''s best is then found with twice the trials of its
+      neighbours). (b) Every cell gets 16 trials, all searched alike (about 56 x 8 more trials, roughly 70 GPU-h, above the
+      ~141 GPU-h you approved). (c) Every cell is read at its first 8 trials, the 9 edge cells flagged as possibly under-searched
+      (no extra cost; the four scratch cells'' extra trials ignored).'
+    at: '2026-12-02T08:05:07+00:00'
+    searched: 'CLAUDE.md (What you may do: scope, D372), the passed design''s outcome rule (edge cells re-searched beyond
+      the edge), site decisions --project FA (D372, D702, D707). Joaquin''s messages read: 2026-10-21T23:24 (''the lr window
+      should be widened and a few more runs added to that sweep'': one sweep of another study, the closest precedent, for
+      option (a), but not a rule for unequal counts between sibling cells here); 2026-11-01T16:09 (8-trial HPOs in waves for
+      everything: sets the 8, says nothing on an edge cell''s extension); 2026-11-12T18:42 (8 trials a compromise, not enough:
+      favours more, names no asymmetry); 2026-11-12T17:57 (too few trials among the causes of bad searches: a diagnosis);
+      2026-10-12T15:31 (asks whether scaling-plot scratch points all had 8 trials: a question, no rule); 2026-10-07T11:04
+      (58 trials per rung never decided: a refusal of another count); 2026-11-12T03:19 (HPO found no proper lr in the transfer
+      cells, get to the bottom: a diagnosis request); 2026-12-01T12:26 (''center the window and keep search'': the canonical
+      lr window centre, not an edge extension); 2026-11-20T02:29 (two seeds of the best trial rather than of each: seeds,
+      not trial counts); 2026-11-17T01:19 (figures self-contained: figure style). The others (2026-09-30T03:20,2026-09-30T07:38,2026-09-30T14:30,2026-10-02T23:46,2026-10-04T10:57,2026-10-05T02:23,2026-10-06T00:17,2026-10-06T16:02,2026-10-14T16:48,2026-10-15T02:49,2026-10-15T13:14,2026-10-22T12:01,2026-10-22T17:42,2026-10-24T14:35,2026-10-26T18:58,2026-10-27T02:14,2026-10-29T15:59,2026-10-30T04:54,2026-11-06T04:28,2026-11-10T02:08,2026-11-11T02:27,2026-11-12T01:19,2026-11-13T03:05,2026-11-13T04:16,2026-11-13T06:45,2026-11-13T15:39,2026-11-14T04:31,2026-11-15T17:28,2026-11-16T20:00,2026-11-16T21:18,2026-11-17T02:12,2026-11-18T23:56,2026-11-19T09:32,2026-11-22T02:55,2026-11-26T14:09,2026-11-28T19:09,2026-11-28T21:58,2026-11-30T13:58,2026-11-30T18:48,2026-12-01T10:27,2026-12-01T16:48)
+      match only on common words (paper templates and drafts, figure comments, MK''s text, other studies) and do not address
+      trial counts of edge cells'
+    blocks: reading the 9 edge cells (their seed reruns, the tree-only seed-43 control at its two edge cells, their place
+      in the comparison); the other 51 cells' reruns and eval go on
+    blocks_steps: &id003
+    - 2
   owner:
     agent: aad17468412260677
     state: working
@@ -71220,6 +71251,36 @@ entries:
       if:
       - 'all searches clean: seed reruns and T-43 control, then the read'
       - 'a search with failed trials: triage, retry the failed trials (drive.py --retry-failed)'
+  ask: 'Scope: 9 of the 60 cells of the loop-transfer study would get 16 learning-rate trials instead of the 8 their sibling
+    cells get (D372). The study asks whether fine-tuning from a tree + one-loop pretraining beats a tree-only one on one-loop
+    u u~ -> d d~, u u~ -> Z Z and g g -> t t~ at D = 10^2..10^4; every cell is an 8-trial learning-rate search. In 9 cells
+    the best trial sits at the edge of its learning-rate window (top or bottom 10% on a log scale): from scratch on R, u u~
+    -> d d~ at D = 10^3 and 10^3.5; from scratch on V/B, g g -> t t~ at 10^2 and Z Z at 10^3; fine-tuned from tree + loop,
+    g g -> t t~ at 10^2 and Z Z at 10^2 and 10^2.5; fine-tuned from tree only, g g -> t t~ at 10^2.5 and Z Z at 10^3. The
+    design says such a cell is searched further past the edge before it is read. I already did that for the four scratch cells
+    (window top widened 3x, 8 more trials): one improved (u u~ -> d d~ at 10^3, validation loss -3.75 against -3.62), the
+    other three kept their first best, which now sits inside the window. Which do you want? (a) The 9 edge cells get 16 trials,
+    the other 51 stay at 8 (about 5 more GPU-h; an edge cell''s best is then found with twice the trials of its neighbours).
+    (b) Every cell gets 16 trials, all searched alike (about 56 x 8 more trials, roughly 70 GPU-h, above the ~141 GPU-h you
+    approved). (c) Every cell is read at its first 8 trials, the 9 edge cells flagged as possibly under-searched (no extra
+    cost; the four scratch cells'' extra trials ignored).'
+  waiting_since: '2026-12-02T08:05:07+00:00'
+  searched: 'CLAUDE.md (What you may do: scope, D372), the passed design''s outcome rule (edge cells re-searched beyond the
+    edge), site decisions --project FA (D372, D702, D707). Joaquin''s messages read: 2026-10-21T23:24 (''the lr window should
+    be widened and a few more runs added to that sweep'': one sweep of another study, the closest precedent, for option (a),
+    but not a rule for unequal counts between sibling cells here); 2026-11-01T16:09 (8-trial HPOs in waves for everything:
+    sets the 8, says nothing on an edge cell''s extension); 2026-11-12T18:42 (8 trials a compromise, not enough: favours more,
+    names no asymmetry); 2026-11-12T17:57 (too few trials among the causes of bad searches: a diagnosis); 2026-10-12T15:31
+    (asks whether scaling-plot scratch points all had 8 trials: a question, no rule); 2026-10-07T11:04 (58 trials per rung
+    never decided: a refusal of another count); 2026-11-12T03:19 (HPO found no proper lr in the transfer cells, get to the
+    bottom: a diagnosis request); 2026-12-01T12:26 (''center the window and keep search'': the canonical lr window centre,
+    not an edge extension); 2026-11-20T02:29 (two seeds of the best trial rather than of each: seeds, not trial counts); 2026-11-17T01:19
+    (figures self-contained: figure style). The others (2026-09-30T03:20,2026-09-30T07:38,2026-09-30T14:30,2026-10-02T23:46,2026-10-04T10:57,2026-10-05T02:23,2026-10-06T00:17,2026-10-06T16:02,2026-10-14T16:48,2026-10-15T02:49,2026-10-15T13:14,2026-10-22T12:01,2026-10-22T17:42,2026-10-24T14:35,2026-10-26T18:58,2026-10-27T02:14,2026-10-29T15:59,2026-10-30T04:54,2026-11-06T04:28,2026-11-10T02:08,2026-11-11T02:27,2026-11-12T01:19,2026-11-13T03:05,2026-11-13T04:16,2026-11-13T06:45,2026-11-13T15:39,2026-11-14T04:31,2026-11-15T17:28,2026-11-16T20:00,2026-11-16T21:18,2026-11-17T02:12,2026-11-18T23:56,2026-11-19T09:32,2026-11-22T02:55,2026-11-26T14:09,2026-11-28T19:09,2026-11-28T21:58,2026-11-30T13:58,2026-11-30T18:48,2026-12-01T10:27,2026-12-01T16:48)
+    match only on common words (paper templates and drafts, figure comments, MK''s text, other studies) and do not address
+    trial counts of edge cells'
+  blocks: reading the 9 edge cells (their seed reruns, the tree-only seed-43 control at its two edge cells, their place in
+    the comparison); the other 51 cells' reruns and eval go on
+  blocks_steps: *id003
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
