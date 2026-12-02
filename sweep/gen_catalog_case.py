@@ -7,11 +7,13 @@ Each cell is the sweep template (sweep/sweep_config_jeanzay_template.yaml) plus 
 cell (runs/catalog_v4_short/v4_het_default25 with the design's changed keys) differs from the config/ defaults, the key
 list of scripts/job_step_profile.sh catalog_case_slim_* (the step-2 dead end: no inherited input key may be lost).
 Muon weight decay 0.01 and eta_min 1e-8 fixed (D697); only the lr is searched (D696: centred at 3x the AdamW
-pretraining law, window [c, 9c] at the search's horizon), 4 trials at a quarter of the production horizon.
+pretraining law, window [c, 9c] at T), 4 trials per cell at the production horizon T itself (Joaquin 2026-12-03:
+"how would you search the learning rate at a quarter of the length??"); the best trial is the cell's seed-42 run, only
+seeds 43 and 44 are added.
 
     python sweep/gen_catalog_case.py                 # the 4 lr-search configs sweep/sweep_config_catcase_<cell>.yaml
-    python sweep/gen_catalog_case.py --production v4_qn=<lr at T/4> ...   # one-run chunk files per cell and seed,
-        each lr carried from T/4 to T by the law's step exponent (D686), for scripts/job_seed_batch.sh
+    python sweep/gen_catalog_case.py --production v4_qn=<best trial's lr> ...   # one-run chunk files per cell for
+        seeds 43 and 44 at that lr, for scripts/job_seed_batch.sh (seed 42 is the best search trial)
     python sweep/gen_catalog_case.py --smoke         # the D395 smoke chunk: v4_qn and dan_pid, 50 steps each
 """
 import argparse, math, os, sys
@@ -26,8 +28,7 @@ B = 8192
 EVENTS = {"v4": 109_900_000, "dan": 99_000_000}          # train events of the two recipes (asserted in main)
 RECIPE = {"v4": "catalog_v4_train.yaml", "dan": "catalog_daniel_train_nob.yaml"}
 T = math.ceil(10 * max(EVENTS.values()) / B)               # 134156
-T_SEARCH = math.ceil(T / 4)                                # 33539
-SEEDS = (42, 43, 44)
+SEEDS = (43, 44)                                           # seed 42: the best search trial (same T, same lr)
 CELLS = {f"{c}_{e}": (c, e) for c in ("v4", "dan") for e in ("qn", "pid")}
 KEYS = {   # job_step_profile.sh catalog_case_slim_* (SLIM + CELL), less its profile-only train_subsample and lr
     "data.source": "recipes", "data.coupling_scalars": "true", "data.internal_mass_scalars": "true",
@@ -46,6 +47,13 @@ KEYS = {   # job_step_profile.sh catalog_case_slim_* (SLIM + CELL), less its pro
 MEM = "48G"   # memory profiles FA-jeanzay-d182547c (v4: main RSS 25.9 GB incl. the memmap page cache, anon 8.0) and -ca46a321 (Daniel: 17.3 GB): the trials at 32G got 22.5 GB on JZ and re-read the cache from Lustre (sstat MaxDiskRead 70 GB, 10-min stalls)
 
 
+def law_c():
+    """The AdamW pretraining law's lr at T. T = 134156 is 3.5% past the law's fitted steps (129590): carried there by
+    the law's own step exponent, as lr_law refuses outside its range."""
+    hi = 129590
+    return lr_centre("pretraining", min(T, hi), batchsize=B) * (T / min(T, hi)) ** LAWS["pretraining"]["t"]
+
+
 def cell_config(name):
     cat, emb = CELLS[name]
     cfg = yaml.safe_load(open(os.path.join(HERE, "sweep_config_jeanzay_template.yaml")))
@@ -53,13 +61,13 @@ def cell_config(name):
     fp.update(KEYS)
     fp["data.processes_file"] = "${PROJECT_DIR}/recipes/" + RECIPE[cat]
     fp["data.use_PIDs"] = "true" if emb == "pid" else "false"
-    c = lr_centre("pretraining", T_SEARCH, batchsize=B)
-    cfg.update(sweep_name=f"catcase_{name}", n_trials=4, fixed_params=fp,
-               fidelity_schedule={"t_steps": [T_SEARCH]},
+    c = law_c()
+    cfg.update(sweep_name=f"catcase_{name}_fullT", n_trials=4, fixed_params=fp,
+               fidelity_schedule={"t_steps": [T]},
                search_space=[{"name": "training.lr", "type": "float_log", "low": c, "high": 9 * c}])
     cfg.pop("lr_law")   # the window is set by hand: D696 centres it at 3x the law (lr_law's own window is [c/3, 3c])
     cfg["dyhpo"]["n_startup"] = 3
-    cfg["cluster"].update(mem=MEM, time="03:00:00", cpus_per_task=5)   # 5 CPUs: the most a CC V100 takes
+    cfg["cluster"].update(mem=MEM, time="05:30:00", cpus_per_task=5)   # 5 CPUs: the most a CC V100 takes
     return cfg
 
 
@@ -81,7 +89,7 @@ def main():
         got = sum(p["n_train"] for p in yaml.safe_load(open(os.path.join(root, "recipes", RECIPE[cat])))["processes"])
         assert got == n, (cat, got, n)
     os.makedirs(a.out, exist_ok=True)
-    c = lr_centre("pretraining", T_SEARCH, batchsize=B)
+    c = law_c()
     if a.smoke:   # both catalogues, both embeddings, through every stage (sigma fit, evaluation, plots)
         with open(os.path.join(a.out, "catcase_smoke.txt"), "w") as f:
             for name in ("v4_qn", "dan_pid"):
@@ -99,16 +107,15 @@ def main():
                 f.write("# Written by sweep/gen_catalog_case.py; do not edit by hand.\n")
                 yaml.safe_dump(cell_config(name), f, sort_keys=False, width=200)
             print(path)
-        print(f"T={T} steps (search {T_SEARCH}); lr window [{c:.4g}, {9 * c:.4g}]; epochs: " +
+        print(f"T={T} steps (search and production); lr window [{c:.4g}, {9 * c:.4g}]; epochs: " +
               ", ".join(f"{k} {T * B / n:.2f}" for k, n in EVENTS.items()))
         return
-    carry = (T / T_SEARCH) ** LAWS["pretraining"]["t"]   # the law's step dependence, T/4 -> T
     for item in a.production:
         name, lr = item.split("=")
         assert name in CELLS, name
         for s in SEEDS:
-            chunk(a.out, f"catcase_{name}_s{s}", name, T, f"training.lr={float(lr) * carry:.6g} seed={s}")
-            print(f"catcase_{name}_s{s}", float(lr) * carry)
+            chunk(a.out, f"catcase_{name}_s{s}", name, T, f"training.lr={float(lr):.6g} seed={s}")
+            print(f"catcase_{name}_s{s}", float(lr))
 
 
 if __name__ == "__main__":

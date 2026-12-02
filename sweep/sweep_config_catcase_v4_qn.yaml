@@ -4,10 +4,10 @@ cluster:
   auto_submit: false
   request_gpus: 1
   cpus_per_task: 5
-  time: 03:00:00
+  time: 05:30:00
   mem: 48G
 paths: null
-sweep_name: catcase_v4_qn
+sweep_name: catcase_v4_qn_fullT
 n_trials: 4
 dyhpo:
   surrogate: gp
@@ -18,7 +18,7 @@ dyhpo:
   total_budget: 10000
 fidelity_schedule:
   t_steps:
-  - 33539
+  - 134156
 fixed_params:
   data.data_path: ${PROJECT_DIR}/data/
   model: lgatr_slim
@@ -62,5 +62,5 @@ fixed_params:
 search_space:
 - name: training.lr
   type: float_log
-  low: 0.0017615538437998532
-  high: 0.015853984594198678
+  low: 0.0009643632461444009
+  high: 0.008679269215299608
