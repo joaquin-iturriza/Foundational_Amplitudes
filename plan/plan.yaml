@@ -77425,6 +77425,27 @@ entries:
       logs >30 days gone, all Jean Zay sweeps. Next owner: measure the H100 (ccwgslurm0200-0202), lxplus, Jean Zay and htc
       0064+/0144/0319+ kernels with lap_table (check vs the V100 table), then name which reads and figures of other entries
       change.'
+  - at: '2026-12-02T07:08:06+00:00'
+    text: '2026-12-02: (a) The threads-1 reads bcaffda7 / 699cc8e3 never read: 3a5ebbffe put lap_pe_tables / lap_pe_legacy_parent
+      in config/model/lloca.yaml and instantiate(cfg.model) passed them to AmplitudeLLoCaWrapper, which refused them (every
+      LLoCa build from 3a5ebbffe, 07:22 CET, to 9ea3218bb broke; no other entry''s run started in that window: the loop_transfer_uudd
+      trials were still pending when CC was synced at 9ea3218bb). Fix 9ea3218bb: the wrapper accepts both (read in experiment._lap_pe_basis),
+      test that every lloca.yaml key is accepted. The thr1 variant did not set any thread count in the job script: b20a51077
+      sets OMP/MKL/OpenBLAS threads 1 for thr1_* and prints them. 699cc8e3 cancelled (pending, old script); resubmitted thr1_0143
+      FA-ccin2p3-8fb8329a, thr1_0025 b37305b1, zs_pair tbl_0143 vs tbl_0025 a76b07ea and thr1 pair e20f51b6 (afterok; zs_pair
+      stage 5b6f4c646). (b) Census of diagram networks against their read nodes (cold-read agent a8e358868d62dd390, read-only;
+      tables in the session scratchpad): 4554 of 4555 mirrored LLoCa diagram configs use llm4lhc, so every diagram lineage
+      takes Laplacian PEs from the node''s LAPACK. Kernel families: A = CC V100 (Xeon 4214R) and htc ccwslurm0143 (EPYC 9335),
+      B = htc ccwslurm0025 (EPYC 7302), htc 0026-0063 inferred B (12 nodes measured through the bisect), the rest unmeasured.
+      Cross-family pairs: (1) trial 1262 (V100): 34 extrap_explain reads on B or unmeasured htc nodes (bisect, copy, legs_v4e
+      12-01); (2) v4 pid/qn pair (V100): 22 / 33 reads on B or unmeasured; (3) catalog_norm_short DlessIn* (training out_0.log
+      max_total 34.1 GB: V100): 22 reads on B or unmeasured; (4) dsave_parent_finale_zng_uq_w_noset (H100 ccwgslurm0202) fine-tuned
+      by 77 V100 ftmech runs; (5) zng_uq_w_lr1p89e-3_cc (V100) fine-tuned on H100 by 4 runs; (6) lxplus-trained parents used
+      on CC (heldoutbbzz_cosrerun2 5 runs, wsdrerun3 4, zng_uq finale 2 reads, llmcmp_c_level 1, llmcmp nooffshell smoke 1);
+      (7) CC V100 parents fine-tuned on lxplus (heldoutqqg_a2 28, zng_uq_w_cc 23, snapfp32 7, heldout_r4 14, heldoutbbzz 9,
+      heldoutbbzz_wsd 9 config paths); (8) llmcmp_c_qperp trial_1860 read on H100 and unknown CC GPUs. Not read: 3342 CC logs
+      (time), 488 lxplus logs (token lapsed), logs older than 30 days; H100 and lxplus CPU kinds unmeasured. Items (4)-(8)
+      are other entries'' runs.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
