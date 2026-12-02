@@ -146,7 +146,8 @@ def site_python(script, args, marker, site="ccin2p3", timeout=900):
     import base64, subprocess, sys
     b64 = base64.b64encode(script.encode()).decode()
     f = f"$SCRATCH/zz_probe_{marker.lower()}_$$.py"   # the remote shell's pid: two calls with one marker never share it
-    cmd = f"echo {b64} | base64 -d > {f} && python {f} {' '.join(args)}; rm -f {f}"
+    # the script sits in $SCRATCH: the checkout (cwd) goes on its path, so it imports siteconf and the repo modules
+    cmd = f"echo {b64} | base64 -d > {f} && PYTHONPATH=$PWD${{PYTHONPATH:+:$PYTHONPATH}} python {f} {' '.join(args)}; rm -f {f}"
     job = ["--job"] if site == "ccin2p3" else []   # CC's login nodes are not for scripts (its support, D544)
     r = subprocess.run(["site", "--timeout", str(timeout), "run", *job, site, "FA", "--", cmd], capture_output=True,
                        text=True, timeout=timeout + 100)
