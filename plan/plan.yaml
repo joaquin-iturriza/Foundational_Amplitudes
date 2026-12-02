@@ -68670,12 +68670,6 @@ entries:
   - D628
   - D736
   next:
-    4: 'Per-trial validation reads for Joaquin''s edge-cell call (his 2026-12-02 ask: figures in med|ln(|V_pred|/|V_true|)|,
-      not the search loss): 32 CPU jobs (REREAD=FA-ccin2p3-55bcf6f0, ccin2p3 htc, 1 CPU each, 16 run dirs each, timeout 3
-      h) run tools/eval_delta.py --out-dir $SCRATCH/zz_delta_trials on all 512 trial run dirs of the 60 ltumk_slim_* searches
-      (the command lines in scratchpad chunk_lines.txt); when they end: re-issue each command to read it, then edge_trials.py
-      collect -> data/trial_val_medians.json, commit, redraw ltr_edge_* and ltr_searchbest in that measure, hand back to the
-      coordinator'
     5: 'Seed reruns of the 5 former-edge fine-tune cells (s43/s44, tree-only T43 control s42-44 at ftT g g -> t t~ d5 and
       ftT Z Z d6) and of the first-8 best of scratch u u~ -> d d~ d6 (trial_0101, s43/s44, + its seed-42 test eval), so every
       cell has 3 seeds read at its first 8 trials (Joaquin 2026-12-02): 18 GPU reruns + 1 CPU eval; then transfer_read collect/read/summarize/plot'
@@ -70907,8 +70901,7 @@ entries:
       fits at submission, else debris then two halves by target with pruning between (same searches and trials). Slim head
       count corrected. Go bar ~141 GPU-h (D702+D707) incl. ~8 spent, Joaquin asked above it. Searched: slim, lgatr_slim (results.tex
       tab:arch: slim ~1.5x FLOPs, 3.3-3.7x worse at equal compute; D721), decisions D720-D722.'
-  step_waits:
-    '4': FA-ccin2p3-3c9e775f
+  step_waits: {}
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -71329,11 +71322,6 @@ entries:
       analysis/loop_transfer_uudd/figs/ltr_*, scratchpad chunk_lines.txt, ccj_reads.txt, cap_*.txt, ckpts.json, overlap.py
     written: '2026-12-02T11:40:48+00:00'
   step_why:
-    4:
-      feeds: Joaquin's call on the 9 edge cells (16 trials for them, for all, or read at 8)
-      if:
-      - 'all 512 read: redraw and hand back'
-      - 'some jobs failed or timed out: read their logs, rerun those run dirs only, then redraw'
     5:
       feeds: ltr_answer with all 60 cells at 3 seeds
       if:
