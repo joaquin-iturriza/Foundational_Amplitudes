@@ -152,24 +152,44 @@ legs_v4smoke)   # three probes (+g light beams, +Z, b beams) at 200 events under
     python $CC collect_legs "$S"; du -sh "$S" "$OUT"/data_*_at_v4_*; df -h "$SCRATCH" | tail -1 ;;
 legs_collect)
     python $CC collect_legs "$OUT" ;;
-zs_order)       # step 5: is a zero-shot own read independent of the probes read before it? the probes named ($3...), read
-                # one worker each way: --build once and --build load, in the order given and reversed; ZS_ORDER per probe and pair
-    python $CC legs_recipes "$OUT" || exit 1; shift 2; R="$OUT/recipes"; D="$OUT/zs_order/$ARM"; rm -rf "$D"
-    F=(); for p in "$@"; do F+=("$R/$p.yaml"); done; B=(); for ((i=${#F[@]}-1; i>=0; i--)); do B+=("${F[$i]}"); done
-    for M in once load; do
-        ZS_WORKERS=1 ZS_BUILD=$M zs --save-dir "$D/${M}_fwd" "${F[@]}" | grep -v ZERO_SHOT_HIST || exit 1
-        ZS_WORKERS=1 ZS_BUILD=$M zs --save-dir "$D/${M}_rev" "${B[@]}" | grep -v ZERO_SHOT_HIST || exit 1
-    done
+zs_order)       # step 5: is a zero-shot own read independent of what the worker read before it? zs_order <arm> <variant> <probes...>
+                # variants (one worker each, every read's s_stages printed): once_fwd once_rev load_fwd load_rev (--build once|load,
+                # the probes in the order given or reversed); seq (--build once, the 12-01 worker's list: chunk file's own list dealt
+                # w::6, up to and including the first probe named); old (once_fwd with the code of $OLD_COMMIT, git archive)
+    python $CC legs_recipes "$OUT" || exit 1; V="${3:?variant}"; shift 3; R="$OUT/recipes"; D="$OUT/zs_order/$ARM/$V"; rm -rf "$D"
+    F=(); for p in "$@"; do F+=("$R/$p.yaml"); done
+    case "$V" in
+    *_rev) B=(); for ((i=${#F[@]}-1; i>=0; i--)); do B+=("${F[$i]}"); done; F=("${B[@]}") ;;
+    seq)   F=($(python - "$R" "$1" <<'EOF'
+import glob, sys
+r, p = sys.argv[1], sys.argv[2]
+for f in sorted(glob.glob(f"{r}/legs_v4e.*.own")):
+    L = open(f).read().split(); t = f"{r}/{p}.yaml"
+    if t in L:
+        i = L.index(t); w = L[i % 6::6]; print(" ".join(w[:w.index(t) + 1])); break
+EOF
+)); echo "ZS_ORDER_SEQ ${F[*]##*/}" ;;
+    esac
+    ZS="tools/zero_shot_parent.py"
+    if [ "$V" = old ]; then
+        mkdir -p "$TMPDIR/zo_code"; git archive "${OLD_COMMIT:?}" | tar -x -C "$TMPDIR/zo_code" || exit 1; ZS="$TMPDIR/zo_code/$ZS"
+    fi
+    M=once; case "$V" in load_*) M=load ;; esac
+    ZS_WORKERS=1 ZS_BUILD=$M python "$ZS" --parent "$(python $CC parent "$ARM")" --lap-pe "$LAP" --reshift-mass-scheme \
+        --save-dir "$D" "${F[@]}" | grep -v ZERO_SHOT_HIST | tee "$OUT/zs_order_${ARM}_$V.out" || exit 1
+    ! grep -q '^ZERO_SHOT .*"error"' "$OUT/zs_order_${ARM}_$V.out" || exit 1 ;;
+zs_order_cmp)   # the zs_order variants' q per probe against once_fwd: median / max |dq|, own (mu, sd), t identical; q[:50]
+    D="$OUT/zs_order/$ARM"; shift 2
     python - "$D" "$@" <<'EOF' || exit 1
-import json, sys, numpy as np, os
+import json, os, sys, numpy as np
 d = sys.argv[1]
 for p in sys.argv[2:]:
-    z = {v: np.load(f"{d}/{v}/{p}.npz") for v in ("once_fwd", "once_rev", "load_fwd", "load_rev")}
-    q = {v: z[v]["q"] for v in z}
-    for a, b in (("once_fwd", "once_rev"), ("load_fwd", "load_rev"), ("once_fwd", "load_fwd"), ("once_rev", "load_rev")):
-        x = np.abs(q[a] - q[b])
-        print("ZS_ORDER " + json.dumps({"probe": p, "pair": f"{a}-{b}", "median": float(np.median(x)), "max": float(x.max()),
-                                     "mu_sd": [z[a]["mu_sd"].tolist(), z[b]["mu_sd"].tolist()], "t_same": bool(np.array_equal(z[a]["t"], z[b]["t"]))}))
+    z = {v: np.load(f"{d}/{v}/{p}.npz") for v in sorted(os.listdir(d)) if os.path.exists(f"{d}/{v}/{p}.npz")}
+    for v in z:
+        x = np.abs(z[v]["q"] - z["once_fwd"]["q"])
+        print("ZS_ORDER " + json.dumps({"probe": p, "variant": v, "median": float(np.median(x)), "max": float(x.max()),
+              "mu_sd": z[v]["mu_sd"].tolist(), "t_same": bool(np.array_equal(z[v]["t"], z["once_fwd"]["t"])),
+              "q50": np.round(z[v]["q"][:50].astype(float), 6).tolist()}))
 EOF
     ;;
 *) echo "unknown stage $STAGE"; exit 1 ;;
