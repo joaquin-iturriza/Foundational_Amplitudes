@@ -68135,6 +68135,11 @@ entries:
       0.0021..0.98 vs 0.082..2.63 (top bin 2.7x, level under 3.35; 38x at 2.1 TeV), scratch D1e4 0.022..1.12 vs 0.054..1.87
       (level). No counted loss. Figures figs/loop_rk_d10000, loop_rk_d1000 (loop_rk_fig.py @7c06c4e7e), verdict_loops_tt redrawn;
       captions scratchpad cap_loop_rk_d*.txt, cap_verdict_loops_tt.txt, check_caption OK.'
+  - at: '2026-12-02T01:44:17+00:00'
+    text: '2026-12-02: Joaquin answered step 20''s ask: ''2. r alone for now'' (recorded by the main session). R alone stays
+      the one-loop target; R K written up as tried and not adopted in docs/results.tex (9be19fadf, src loop_rk_fig.py read
+      @404f120e5, verify_claims 0 problems); step 20 dropped, no further R K work. verdict_loops_tt relabelled (panel settings,
+      two-entry legend, rows defined in caption), cold read READABLE.'
   step_waits:
     '5': 'on or after 2026-12-03T09:00: step 18''s slim production runs submitted by detach zngarch_prod6 (slim search ends
       ~Dec 3 07:00); laststep-val (repo reviewer PASS at 8f28bfc0a, merges cleanly into trunk at 32f6b64ed) is merged then'
