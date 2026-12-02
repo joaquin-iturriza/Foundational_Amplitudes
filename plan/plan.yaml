@@ -76841,7 +76841,6 @@ entries:
     '1': FA-ccin2p3-26f0525e
     '7': FA-ccin2p3-e20f51b6
     '8': FA-ccin2p3-26f0525e
-    '9': FA-ccin2p3-50beb14b
   targets:
   - batch: smoke
     wall_h: 1.0
