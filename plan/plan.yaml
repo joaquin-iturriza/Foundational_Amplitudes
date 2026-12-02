@@ -77356,6 +77356,20 @@ entries:
       fall outside the stored table. V100 table installed at $DATA_DIR/lap_pe/catalog_v4_v100.npz on CC (zero_shot_parent
       default). ef0c2966 failed only on the install race (cp after the other job installed); fixed 6b129a9dd. Phase 2 submitted:
       zs_order tbl_0143 (78adcce8) and tbl_0025 (2d2ff41f), pinned.'
+  - at: '2026-12-02T06:25:26+00:00'
+    text: '2026-12-02: phase 2 read (zs_order_cmp FA-ccin2p3-ceb53e07; reads 78adcce8 on ccwslurm0143 EPYC 9335 and 2d2ff41f
+      on ccwslurm0025 EPYC 7302, both with the V100 table 40992 graphs loaded): with the table the read no longer depends
+      on the node for 5 of 6 probes: max |dq| across nodes v4_uc_cgghu 1.4e-5, v4_epem_aaavmvmx 2.3e-5, v4_dsx_cxguuux 1.4e-5,
+      controls v4_bbx_ccxg 1.2e-5, v4_ud_duz 3.8e-5 (bar 5e-5), and both equal the 12-02 reads (ZERO_SHOT bias of v4_uc_cgghu
+      1.80788 on both nodes), against the table-less read on the EPYC 7302 kind: median 0.04-0.20, max 0.57-1.42. One probe
+      misses the bar on its max: v4_ug_auvevex median 1.4e-6 but max 2.3e-2 (a few events): the node acts there through something
+      else too (outcome''s no-branch for that probe). So the 12-02 reads are the trained-basis ones and the 12-01 legs/copy
+      own reads (EPYC 7302-kind nodes) are wrong for held-out probes with graphs outside Daniel''s 29. Shared fix 3a5ebbffe:
+      every diagram run records the basis it trained with (lap_pe_basis.npz), reads and fine-tunes load the parent''s and
+      refuse a changed table, an eval-only read refuses a graph outside its basis and a legacy parent unless its training
+      kind''s table is named; lloca config loads the V100 tables (each must exist); scoped to the encoder set-up (catalog_case
+      owner checked: its slim step 6 untouched). Table copied to Jean Zay (sha256 e730d05f... equal to CC); lxplus copy failed:
+      its AFS/EOS token has lapsed (Permission denied on /eos/user/j and ~/.bashrc, retried once), needs Joaquin''s relogin.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
