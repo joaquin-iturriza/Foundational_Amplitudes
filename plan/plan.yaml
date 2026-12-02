@@ -68637,10 +68637,13 @@ entries:
   decisions:
   - D628
   next:
-    2: 'Slim pretrainings T s42, T s43, TL1, TL2, TL3 (ltu_pre_slim_*), 64000 steps at the design''s HPs: when they end, read
-      per-process val curves, generate ltumk_slim_ftT / ltumk_slim_ftTL configs, drive them, seed reruns and the T-43 control'
-    3: 'Slim scratch arms: 30 searches ltumk_slim_scr/scrvb (drive.py, CC); when they end prune non-best models, rerun bests
-      at seeds 43/44, eval_delta on the bests'
+    1: 'Slim scratch arms: 52 seed reruns (s43/s44) of the 26 settled search bests with their eval_delta, and eval_delta on
+      those 26 bests: when they end, transfer_read.py collect on them (raw-truth check of preds_test.npz against the pools)'
+    2: 'Edge repair of the 4 scratch cells whose best lr sat at the window top (ltumk_slim_scr_edge_drive, 16 trials each):
+      when it ends, check the new best''s window position, then seed reruns s43/s44 and eval_delta on the 4 bests'
+    3: 'Slim fine-tune arms: 30 searches ltumk_slim_ftT/ftTL (ltumk_slim_ft_drive, 240 trials): when they end, edge check,
+      seed reruns s43/s44 of each best, ftT best HPs rerun from T seed 43 (ltu_pre_slim_T/trial_0001) at seeds 42-44 (45 runs),
+      eval_delta on the bests'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -70835,10 +70838,7 @@ entries:
       fits at submission, else debris then two halves by target with pruning between (same searches and trials). Slim head
       count corrected. Go bar ~141 GPU-h (D702+D707) incl. ~8 spent, Joaquin asked above it. Searched: slim, lgatr_slim (results.tex
       tab:arch: slim ~1.5x FLOPs, 3.3-3.7x worse at equal compute; D721), decisions D720-D722.'
-  step_waits:
-    '2': FA-ccin2p3-4b01cf7a FA-ccin2p3-eb635eed FA-ccin2p3-94744cb6 FA-ccin2p3-5fcccba4 FA-ccin2p3-a45d7554 (the 5 slim pretrainings)
-    '3': 'the detached driver ltumk_slim_scr_drive (pid 191984, log ~/.local/share/ccorch/detached/20261202-012248_ltumk_slim_scr_drive.log):
-      30 searches ltumk_slim_scr/scrvb, its DONE event'
+  step_waits: {}
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -71175,16 +71175,21 @@ entries:
       scratchpad ftcpu/run_ftcpu.py
     written: '2026-12-02T00:29:52+00:00'
   step_why:
+    1:
+      feeds: the scratch reference (arm 1) and V/B baseline (arm 2) of every comparison
+      if:
+      - 'all clean and raw truth matches: they enter the read'
+      - 'a run broken or raw truth mismatched: fix the cause where every later run picks it up, rerun that run'
     2:
-      feeds: 'whether loop information transfers: from T+L against from T, both against the V/B baseline'
+      feeds: arms 1 and 2 at those 4 cells
       if:
-      - 'curves fall steadily: fine-tunes go'
-      - 'a parent blows up: listed apart, rerun designed'
+      - 'new best inside the window: seed reruns and eval_delta'
+      - 'new best again in the top 10%: widen once more and extend'
     3:
-      feeds: the reference (scratch on R) and the V/B baseline per target and D
+      feeds: 'arms 3 and 4: loop transfer (4 over 3) and pretraining over the V/B baseline (3, 4 over 2)'
       if:
-      - 'a best at its lr window edge: re-search beyond it'
-      - 'bests inside: seed reruns go'
+      - 'all searches clean: seed reruns and T-43 control, then the read'
+      - 'a search with failed trials: triage, retry the failed trials (drive.py --retry-failed)'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
