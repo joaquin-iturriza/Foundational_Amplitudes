@@ -76800,6 +76800,17 @@ entries:
       (code drift since a56ea4b7a or nondeterminism) and every legs/copy own read needs re-reading at one commit. legs_v4_shape_errors
       redrawn but NOT to be sent: it mixes reads of two dates. legs_test.py parent-rank legend fixed (0a7323966); data files
       legs_*.json/npz uncommitted (working tree holds the 12-02 fetch; HEAD the 12-01 one).'
+  - at: '2026-12-02T01:56:55+00:00'
+    text: '2026-12-02: determinism check read (FA-ccin2p3-99415f0e @92fa4fbb8, collect 9793a6cd): chunk 2 re-read with the
+      same probe list, order and 6 workers does NOT reproduce the 12-01 reads (git HEAD legs_reads.npz): of the 104 v4_trial1262
+      own probes the 12-02 re-run left untouched, 34 moved; held-out probes by median |dq| up to 0.08 (v4_epem_chsxwm, max
+      0.98; v4_epem_cgsxwm max 1.79), trained parents at float noise (<= 4e-5), t identical everywhere. So the zero-shot own
+      read of a held-out probe is not reproducible across the two dates whatever the list: code drift a56ea4b7a..92fa4fbb8
+      or nondeterminism. Test in flight under the passed zs_order design: 6 CPU jobs (once_fwd 0d063be0, once_rev c179b574,
+      load_fwd c96a7e1b, load_rev 776fcc22, seq 97d0cf17, old @a56ea4b7a 0ec4948d), then zs_order_cmp. Step 8 closed: 12 relabelled
+      val/test pools sha-identical on lxplus and CC, lxplus holds none of the 278 stale-sidecar train pools, Jean Zay scan
+      lists only 2 runs already in CC''s 20 (stale_alphas_runs_jz.txt 13206e3e0). site_python puts the checkout on PYTHONPATH
+      (479c9d6cd). Step 9 dropped (D727).'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
