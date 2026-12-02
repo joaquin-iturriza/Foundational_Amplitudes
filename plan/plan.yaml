@@ -72708,6 +72708,66 @@ entries:
       8v/16s) and 10000 events per pool; production must use the same widths or re-profile. Searched for check 5: slim with
       s/step, ms, s/iter, throughput, per step in results.tex; plan entries for slim rates (only the Z+ng float64 batch-1024
       smokes, 0.2298 s/step, another setup); site decisions D694, D709, D710, D721.'
+  - at: '2026-12-02T00:47:22+00:00'
+    question: 'Step 6, the comparison (D629): does pretraining on catalog_v4 give a clear improvement over pretraining on
+      Daniel''s published catalogue without its b processes (D646) on the extrapolations a foundation model is for, read on
+      Daniel''s own held-out split and on our held-out axes (both without b), each pretraining at its own searched lr, 3 seeds,
+      in median |log(|M|^2_pred/|M|^2_true)| with delta plots and kinematic distributions (D613), zero shot? This design covers
+      the pretrainings, their lr search, the D395 smoke and the zero-shot reads; the fine-tunes (4 targets x 3 D_train, flagged
+      in the 2026-12-01T16:04 FIX as Joaquin''s call) get their own design once he answers.'
+    prior: 'Step 3 (finding 2026-11-30, dan_on_v4.py @74fb2ab8b, FA-ccin2p3-561a1ca4): zero shot, LLoCa on Daniel''s catalogue
+      (trial_1860, with his b processes) vs LLoCa on catalog_v4 (trial 1262), per-axis median over 1376 b-free probes of median
+      |log ratio|: H1 1.39 vs 0.113, H2 2.26 vs 0.179, H2p5 1.77 vs 0.931, H3 1.49 vs 0.403, H5 1.64 vs 2.02 (ours not better
+      on one loop), H6 0.073 vs 0.006; seed spread 0.034-0.099 (dan_on_v4_seed_spread.json). Different setups (targets, steps,
+      HPs) in those two runs: step 6 is the controlled version. llmcmp part (a)/(c) (results.tex sec:llmcmp): on Daniel''s
+      139 held-out, LLoCa pooled RMSE 0.068 on his 96 relabels vs 2.116 on his 43 new processes: his split is mostly relabels.
+      extrap_explain (results.tex): catalog_v4 pID vs QN nearest-training-process ranks 19 vs 9 on H2; legs 0.33 vs 0.38 on
+      +g: QN expected to help on new combinations, little on legs. Slim rates (FA-ccin2p3-ca1d6209, -55be695a, V100-PCIE):
+      139.2 ms (ours) and 135.7 ms (Daniel''s 1352-process recipe) per step at batch 8192. Frontier (batch_frontier.py @d6516b3a3,
+      an estimate: LLoCa''s L(S) and B_crit carried to slim): 8192 on top at fixed GPU-h, 4096 within 0.026. Searched: results.tex
+      (Daniel, dancat, pID, quantum-number, llmcmp, extrap, slim), plan show catalog_case, site decisions D629 D646 D692-D701
+      D708-D710 D721.'
+    measure: 'Per cell and seed, zero shot, on the test split of each probe (tools/zero_shot_parent.py --save-dir, job_zero_shot_parent.sh
+      PROBE_RECIPES): our 12 axes without b (recipes/catalog_case_probes/<axis>_nob.yaml @fa2ca5f5f: H1 44, H2 143, H2p5 25,
+      H3 95, H5 16, H6 5, H7E 30, H7c 30, PP4 739, EE4 144, HD4 90, HD5 16 probes) and Daniel''s held-out split without b
+      (recipes/catalog_daniel_heldout_nob.yaml, 81 of 139). Per probe median |log(|M|^2_pred/|M|^2_true)| (primary), MSE(log|M|^2)
+      beside it, median |Delta|; per axis the median over probes, each cell''s 3-seed mean and spread; delta plots and true-against-predicted
+      kinematic distributions per axis (D613). Pretraining runs: sweep/gen_catalog_case.py @8eeace2b9 writes sweep/sweep_config_catcase_{v4,dan}_{qn,pid}.yaml
+      (the template plus the job_step_profile.sh catalog_case_slim_* key list); lr search sweep/drive.py, 4 trials per cell
+      (3 random start-up + 1 guided) at T/4 = 33539 steps, lr only in [c, 9c], c = the AdamW pretraining law at 33539 steps
+      (D696: centred at 3x the law); production: each cell''s best lr carried to T = 134156 steps by the law''s step exponent
+      (x(4)^-0.4346 = 0.548, D686), 3 seeds (42, 43, 44) via sweep/run_fixed_hp.py (scripts/job_seed_batch.sh, one run per
+      job). Checkpoint selection on val_loss_no_reg; the HETEROSC run''s model is its final one after the sigma fit (D276).'
+    check: 'Step 3''s zero-shot read moves 2-58x per axis with the pretraining catalogue (dan_on_v4.json) against a seed spread
+      of 0.034-0.099 (dan_on_v4_seed_spread.json): the measure moves with the tested change on existing data.'
+    fixed: 'Both catalogues: L-GATr slim at default widths (D721, the widths the rates were measured at), encoder off (D709),
+      batch 8192, T = 134156 steps for every production run (D710 equal steps at equal batch; = 10 epochs of catalog_v4''s
+      109.9M train events (D694), 11.1 of Daniel''s b-free 99.0M), validate_frac 0.01, target R (A2 keys, D706), internal_mass_pdgs
+      [23,6,25,24], offshell_per_event, coupling/internal mass scalars, dimensionless_inputs, shared_standardization, target_physics_s0
+      1.0, HETEROSC, aggregation mean, MuonAdamW, muon wd 0.01, eta_min 1e-8 (D697), warmup 0.10, EMA off, reg 1e-8, eval_subsample
+      200, evaluation.train_subsample 2000, whole train pools in memory (no memmap: CC disk). Only data.processes_file (recipes/catalog_v4_train.yaml
+      | recipes/catalog_daniel_train_nob.yaml) and data.use_PIDs differ between cells, plus each cell''s own lr. Same probe
+      pools for all reads.'
+    control: Within each embedding, the Daniel's-catalogue cell is the control of the catalog_v4 cell; within each catalogue,
+      the pID cell is the control of the quantum-number cell; each at its own searched lr. The catalogue axis carries everything
+      the two catalogues differ in (process count 1153 vs 990, per-process events, sampling, cuts, coupling orders); Daniel's
+      split separates relabels from new processes.
+    seeds: 42, 43, 44 per cell (D633 several seeds); the lr search at seed 42.
+    outcome: 'Per axis and embedding: catalog_v4 clearly better when its 3-seed mean of the per-axis median |log ratio| is
+      below Daniel''s by more than the sum of the two cells'' 3-seed spreads (measured, never set by hand); clearly worse
+      in the reverse case; otherwise level. The switch is worth it (D629) when catalog_v4 is clearly better on the extrapolation
+      axes (H1, H2, H2p5, H3, H5, H7E/H7c, HD4/HD5) and not clearly worse on Daniel''s split; anything else is reported as
+      it is, axis by axis, with the figures. Before production: the D395 smoke (one job, scripts/job_seed_batch.sh analysis/catalog_case/seed_chunks/catcase_smoke.txt
+      @8eeace2b9: v4_qn and dan_pid at 50 steps, resolved configs checked locally with run.py --cfg job) must show for both
+      catalogues the ''built propagator masks N/P'' line with N = P, peak RSS under the job''s --mem (128G), the sigma stage,
+      evaluation and plots ending; a fail is fixed before the batch. Wall targets (training at the measured rates plus room
+      for validation, sigma stage, evaluation): search trials 1.3 h, --time 03:00:00; production 5.2 h, --time 09:00:00; smoke
+      1 h. Price: production 61.5 + search 20.5 + reads ~14 + smoke ~1 = ~97 GPU-h (fine-tunes ~38 later, ~135 in all); nothing
+      goes before Joaquin''s GPU go (asked by the main session).'
+    sources: 'b-free: D646; slim: D721; encoder off: D709; equal steps at equal batch: D710; 10 epochs: D694; 4 cells: D695;
+      lr centred at 3x the law with a small search: D696; wd and eta_min: D697; R: D706; seeds: D633; measure: D613; batch
+      8192: the slim frontier (batch_frontier.py @d6516b3a3, an estimate); thresholds: the measured 3-seed spreads; rates:
+      FA-ccin2p3-ca1d6209, -55be695a.'
   step_why:
     6:
       feeds: does catalog_v4 pretraining beat Daniel's catalogue on the extrapolations (D629)
