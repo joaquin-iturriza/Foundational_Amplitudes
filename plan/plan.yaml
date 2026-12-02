@@ -75597,6 +75597,9 @@ entries:
       every legs read (6 chunks x 3 networks, own and atmap) and copy-test own read with --lap-pe (REREAD of their runs),
       collect, redraw legs_v4_shape_errors and the copy-test figures, cold read, hand back saying which figures sent to Joaquin
       change.'
+    7: 'Node test of v4_ug_auvevex, threads 1: zs_pair of the threads-1 reads thr1_0143 (FA-ccin2p3-8fb8329a, done) and thr1_0025
+      (b37305b1) in FA-ccin2p3-e20f51b6 (log: ZS_PAIR lines). With the V100 table the multi-threaded reads differ on 8 of
+      2000 events, max |dq| 0.023 at events 403 and 1766 (a76b07ea); the other two probes <= 1.4e-5.'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -75682,6 +75685,14 @@ entries:
       - 'threads=1 makes it agree to 5e-5: re-reads run with threads 1 on any node'
       - 'still differs: find the second node-dependent call on those events and fix it in shared code before the re-reads;
         meanwhile the re-reads run on the V100-matching kind (EPYC 9335 / Xeon), where the table reads equal 12-02'
+    7:
+      feeds: whether the re-read zero-shot values (D632 'is it mimicking a close example?') depend on the node beyond float
+        noise
+      if:
+      - 'thr1 pair max |dq| <= 5e-5: threads are the cause; the step-6 re-reads (multi-threaded) carry <= 0.023 on <= 0.4%
+        of one probe''s events, stated beside the figures'
+      - 'still > 5e-5: find the other node-dependent call on those 8 events (LLoCa frames, polar decomposition) and re-read
+        with it fixed'
   owner:
     agent: a59eb8d117e5a5b91
     state: working
