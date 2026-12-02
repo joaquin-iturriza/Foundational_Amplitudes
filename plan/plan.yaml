@@ -71809,9 +71809,9 @@ entries:
     decision: D729
   owner:
     agent: a1f0b388dac85e927
-    state: working
+    state: stopped
     since: '2026-12-02T22:08:11.997000+00:00'
-    state_at: '2026-12-02T22:08:52+00:00'
+    state_at: '2026-12-02T22:51:13+00:00'
   findings:
   - at: '2026-11-28T19:48:18+00:00'
     text: 'Step 1 collection (CPU, no new run). What exists on both sides: (a) catalog_v4 trial 1262 (68224 steps, width 8)
