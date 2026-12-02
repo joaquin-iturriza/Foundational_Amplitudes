@@ -148,9 +148,41 @@ def report(D):
               f"fall last fifth {fall:6.3g}")
 
 
+COST = r'''
+import glob, json, re
+out = {}
+for f in glob.glob("sweeps/ltumk_slim_*/results/*.json") + glob.glob("sweeps/ltu_pre_slim_*/results/*.json"):
+    r = json.load(open(f))
+    if r.get("traintime_hours") is not None:
+        out[f] = r["traintime_hours"]
+print("LTCOST " + json.dumps(out))
+'''
+
+
+def cost():
+    """measured training hours of the study's runs (result files' traintime_hours: training only, no start-up, sigma
+    stage or eval), per family (pretraining; cell arm and D_train), for the D737 rerun's GPU-h estimate."""
+    from analysis.common.readers import site_python
+    import re
+    got = site_python(COST, [], "LTCOST", timeout=900)
+    fam = {}
+    for f, h in got.items():
+        m = re.search(r"sweeps/(ltu_pre_slim_\w+|ltumk_slim_(\w+?)_(\w+)_d(\d))/results/hp\d+_t(\d+)_", f)
+        if not m or int(m.group(5)) < 1000:   # the pretrainings' 50-step smokes
+            continue
+        key = "pre" if m.group(1).startswith("ltu_pre") else f"{m.group(2)}/d{m.group(4)}"
+        fam.setdefault(key, []).append(h)
+    for k in sorted(fam):
+        v = np.array(fam[k])
+        print(f"{k:12s} n {len(v):3d}  median {np.median(v):.3f} h  max {v.max():.3f} h")
+    json.dump({k: list(map(float, v)) for k, v in fam.items()}, open(os.path.join(HERE, "data", "train_cost.json"), "w"))
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["collect"]:
         collect(); sys.exit()
+    if sys.argv[1:] == ["cost"]:
+        cost(); sys.exit()
     D = json.load(open(OUT))
     report(D)
     import plot_style as ps
