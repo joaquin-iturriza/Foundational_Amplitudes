@@ -68343,6 +68343,23 @@ entries:
       LLoCa extension: trial 9 scored 1.43e-5 and trial 13 1.57e-5. The best is still trial 10 at 8.89e-6, whose eta_min is
       at the edge of the widened window. Wave 5 (FA-ccin2p3-52448759, -872206b4, -14dde5ef, -2a19875e) is running. Slim''s
       widening (~102 GPU-h) and the 16-vs-8 trial asymmetry (D372) wait on Joaquin.'
+  - at: '2026-12-02T21:13:35+00:00'
+    text: '2026-12-02 ~22:15 UTC. Collaborators'' package written at backups/collab_zng/send (gitignored; README.txt):
+
+      - hps_zng_z4g.yaml: both bests and their windows. Neither is final.
+
+      - The four ddbar_Z* sidecars, sha256 identical to CC''s.
+
+      - The CC pip freeze.
+
+      - Our Z+ng LLoCa runs read no Lap-PE table: the base config has no model.lap_pe_tables key, so their PEs were computed
+      on each run''s node.
+
+      The CPU smoke of the LLoCa Z+4g config (job_config_smoke.sh) failed at composition: its plain training.heterosc_sigma_stage_validations
+      override is absent from the old base config. Fixed in 110fd6d56 (++, pushed, CC synced).
+
+      Checks now running together (detach zng_lap_checks): the smoke again, and lap_pe_table.py over data/diagrams with --report
+      ddbar_Z*, compared with catalog_v4_v100.npz.'
   step_waits:
     '5': 'on or after 2026-12-03T09:00: step 18''s slim production runs submitted by detach zngarch_prod6 (slim search ends
       ~Dec 3 07:00); laststep-val (repo reviewer PASS at 8f28bfc0a, merges cleanly into trunk at 32f6b64ed) is merged then'
