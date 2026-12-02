@@ -71244,6 +71244,16 @@ entries:
     withdrawn_why: 'The 761 GPU-h ask (batch 4096, 10 epochs each) is superseded: Joaquin chose batch 16384 from the frontier
       and gave his go at ~285 GPU-h; D708 ''match compute, not epochs'' and D710 (compute matched as equal steps at equal
       batch) replace the equal-epoch design it priced'
+  - ask: 'GPU budget: about 135 GPU-h above 30 with no decision covering it: the b-free catalogue comparison on L-GATr slim
+      (batch 8192, 134156 steps; lr search 20.5, production 61.5, reads 14, smoke 1, fine-tunes 38 GPU-h)'
+    at: '2026-12-02T01:15:22+00:00'
+    searched: 'site decisions D692-D710 set the design with no cost; D702 is the loop study; the 326 GPU-h ask priced the
+      8-trial-HPO design dropped by D692. Messages 2026-11-14T04:31 (pasted SciPost template), 2026-11-16T20:00 (writing-style
+      skill), 2026-11-10T02:08 (draft upload), 2026-11-28T19:09 (meeting notes story line: extrapolation topics, no GPU-h
+      figure): none a budget answer'
+    blocks: step 6 submission
+    blocks_steps: &id004
+    - 6
   owner:
     agent: ae122d5b7d085b262
     state: working
@@ -73075,6 +73085,14 @@ entries:
     units: null
     start: '2026-12-01T21:01:20+00:00'
     at: '2026-12-01T21:01:20+00:00'
+  ask: 'GPU budget: about 135 GPU-h above 30 with no decision covering it: the b-free catalogue comparison on L-GATr slim
+    (batch 8192, 134156 steps; lr search 20.5, production 61.5, reads 14, smoke 1, fine-tunes 38 GPU-h)'
+  waiting_since: '2026-12-02T01:15:22+00:00'
+  searched: 'site decisions D692-D710 set the design with no cost; D702 is the loop study; the 326 GPU-h ask priced the 8-trial-HPO
+    design dropped by D692. Messages 2026-11-14T04:31 (pasted SciPost template), 2026-11-16T20:00 (writing-style skill), 2026-11-10T02:08
+    (draft upload), 2026-11-28T19:09 (meeting notes story line: extrapolation topics, no GPU-h figure): none a budget answer'
+  blocks: step 6 submission
+  blocks_steps: *id004
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
@@ -75236,7 +75254,7 @@ entries:
       2026-10-05T21:17 2026-10-26T17:18. No decision on seeds for extrap_explain (site decisions searched: seed, extrap_explain,
       copy). CLAUDE.md: more seeds than the design is his call [D372]'
     blocks: step 9 (seed twins) only
-    blocks_steps: &id004
+    blocks_steps: &id005
     - 9
   step_why:
     2:
@@ -76636,7 +76654,7 @@ entries:
     2026-10-26T17:18. No decision on seeds for extrap_explain (site decisions searched: seed, extrap_explain, copy). CLAUDE.md:
     more seeds than the design is his call [D372]'
   blocks: step 9 (seed twins) only
-  blocks_steps: *id004
+  blocks_steps: *id005
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
