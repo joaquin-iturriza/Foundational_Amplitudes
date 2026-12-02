@@ -30,7 +30,8 @@ def curve_flags():
     # the training-event loss at the same EMA weights, no L2), replacing the per-batch training median of the files above
     for f in ("kit_curves_raw_catft_read.json", "kit_curves_raw_catft_lxplus_read.json", "kit_curves_raw_catft_a7_read.json",
               "kit_curves_raw_catft_a2_read.json", "kit_curves_raw_zngft_cc_read.json",
-              "kit_curves_raw_zngft_lxplus_read.json"):   # and the Z+ng fine-tunes (step 13, settled gap)
+              "kit_curves_raw_zngft_lxplus_read.json",
+              "kit_curves_raw_ttloop_read.json"):   # and the Z+ng and t tbar one-loop fine-tunes and controls (settled gap)
         for run, q in (J(f) or {"rows": {}})["rows"].items():
             well[run] = q["well"]
     return well

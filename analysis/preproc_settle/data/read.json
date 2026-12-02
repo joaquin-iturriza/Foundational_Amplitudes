@@ -1137,11 +1137,11 @@
     ],
     "L1": [
      0.00021568768805279358,
-     false
+     true
     ],
     "L3": [
      0.001416456378563889,
-     false
+     true
     ],
     "A2": [
      0.00010580556789126381,
@@ -1172,7 +1172,7 @@
      "A1": "loss (control's curve test failed, not counted)"
     },
     "L1": {
-     "A0": "win (curve test failed, not counted)",
+     "A0": "win",
      "A1": "loss (control's curve test failed, not counted)"
     },
     "L3": {
@@ -1192,7 +1192,7 @@
    "arms": {
     "A0": [
      0.0003171624622794464,
-     false
+     true
     ],
     "A1": [
      0.00022657535466810637,
@@ -1204,11 +1204,11 @@
     ],
     "A4": [
      5.07804213688199e-05,
-     false
+     true
     ],
     "A5c": [
      0.00031507273401567486,
-     false
+     true
     ],
     "A6": [
      0.0028657816739714502,
@@ -1216,7 +1216,7 @@
     ],
     "L1": [
      0.00023083574595224803,
-     false
+     true
     ],
     "L3": [
      0.00016828545573203255,
@@ -1224,7 +1224,7 @@
     ],
     "A2": [
      0.00024293210148083254,
-     false
+     true
     ]
    },
    "vs": {
@@ -1239,19 +1239,19 @@
      "A1": "level"
     },
     "A4": {
-     "A0": "win (curve test failed, not counted)",
-     "A1": "win (curve test failed, not counted)"
+     "A0": "win",
+     "A1": "win"
     },
     "A5c": {
      "A0": "level",
      "A1": "loss"
     },
     "A6": {
-     "A0": "loss (control's curve test failed, not counted)",
+     "A0": "loss",
      "A1": "loss"
     },
     "L1": {
-     "A0": "win (curve test failed, not counted)",
+     "A0": "win",
      "A1": "level"
     },
     "L3": {
@@ -1259,7 +1259,7 @@
      "A1": "win"
     },
     "A2": {
-     "A0": "win (curve test failed, not counted)",
+     "A0": "win",
      "A1": "level"
     }
    }
@@ -1271,11 +1271,11 @@
    "arms": {
     "A0": [
      0.00013778644357797748,
-     false
+     true
     ],
     "A1": [
      8.708171869978468e-05,
-     false
+     true
     ],
     "A3": [
      3.586222504103255e-05,
@@ -1283,62 +1283,62 @@
     ],
     "A4": [
      3.7835505366254384e-05,
-     false
+     true
     ],
     "A5c": [
      0.0009234726740496663,
-     false
+     true
     ],
     "A6": [
      1.497009903631067e-05,
-     false
+     true
     ],
     "L1": [
      0.0001892633216272649,
-     false
+     true
     ],
     "L3": [
      3.0156871057394597e-05,
-     false
+     true
     ],
     "A2": [
      7.901840018180707e-05,
-     false
+     true
     ]
    },
    "vs": {
     "A0": {
-     "A1": "loss (control's curve test failed, not counted)"
+     "A1": "loss"
     },
     "A1": {
-     "A0": "win (curve test failed, not counted)"
+     "A0": "win"
     },
     "A3": {
      "A0": "win",
      "A1": "win"
     },
     "A4": {
-     "A0": "win (curve test failed, not counted)",
-     "A1": "win (curve test failed, not counted)"
+     "A0": "win",
+     "A1": "win"
     },
     "A5c": {
-     "A0": "loss (control's curve test failed, not counted)",
-     "A1": "loss (control's curve test failed, not counted)"
+     "A0": "loss",
+     "A1": "loss"
     },
     "A6": {
-     "A0": "win (curve test failed, not counted)",
-     "A1": "win (curve test failed, not counted)"
+     "A0": "win",
+     "A1": "win"
     },
     "L1": {
-     "A0": "loss (control's curve test failed, not counted)",
-     "A1": "loss (control's curve test failed, not counted)"
+     "A0": "loss",
+     "A1": "loss"
     },
     "L3": {
-     "A0": "win (curve test failed, not counted)",
-     "A1": "win (curve test failed, not counted)"
+     "A0": "win",
+     "A1": "win"
     },
     "A2": {
-     "A0": "win (curve test failed, not counted)",
+     "A0": "win",
      "A1": "level"
     }
    }
@@ -3046,8 +3046,8 @@
   "loops, fine-tuned vs A1": {
    "A0": {
     "win": 0,
-    "loss": 1,
-    "level": 3,
+    "loss": 2,
+    "level": 2,
     "won": false
    },
    "A3": {
@@ -3057,33 +3057,33 @@
     "won": false
    },
    "A4": {
-    "win": 0,
-    "loss": 0,
-    "level": 4,
-    "won": false
-   },
-   "A5c": {
-    "win": 0,
-    "loss": 2,
-    "level": 2,
-    "won": false
-   },
-   "A6": {
-    "win": 0,
-    "loss": 2,
-    "level": 2,
-    "won": false
-   },
-   "L1": {
     "win": 1,
     "loss": 0,
     "level": 3,
     "won": false
    },
-   "L3": {
+   "A5c": {
+    "win": 0,
+    "loss": 3,
+    "level": 1,
+    "won": false
+   },
+   "A6": {
+    "win": 1,
+    "loss": 2,
+    "level": 1,
+    "won": false
+   },
+   "L1": {
     "win": 1,
     "loss": 1,
     "level": 2,
+    "won": false
+   },
+   "L3": {
+    "win": 2,
+    "loss": 1,
+    "level": 1,
     "won": false
    },
    "A2": {
@@ -3113,10 +3113,10 @@
   },
   "loops, fine-tuned vs A0": {
    "A1": {
-    "win": 1,
+    "win": 2,
     "loss": 0,
-    "level": 3,
-    "won": false
+    "level": 2,
+    "won": true
    },
    "A3": {
     "win": 1,
@@ -3125,39 +3125,39 @@
     "won": false
    },
    "A4": {
-    "win": 1,
+    "win": 2,
     "loss": 1,
-    "level": 2,
+    "level": 1,
     "won": false
    },
    "A5c": {
     "win": 0,
-    "loss": 2,
-    "level": 2,
+    "loss": 3,
+    "level": 1,
     "won": false
    },
    "A6": {
-    "win": 0,
+    "win": 1,
     "loss": 2,
-    "level": 2,
+    "level": 1,
     "won": false
    },
    "L1": {
-    "win": 1,
-    "loss": 0,
-    "level": 3,
+    "win": 2,
+    "loss": 1,
+    "level": 1,
     "won": false
    },
    "L3": {
-    "win": 1,
-    "loss": 0,
-    "level": 3,
-    "won": false
-   },
-   "A2": {
     "win": 2,
     "loss": 0,
     "level": 2,
+    "won": true
+   },
+   "A2": {
+    "win": 3,
+    "loss": 0,
+    "level": 1,
     "won": true
    },
    "A5a": {
@@ -3193,10 +3193,10 @@
     "won": false
    },
    "A4": {
-    "win": 1,
+    "win": 2,
     "loss": 0,
-    "level": 3,
-    "won": false
+    "level": 2,
+    "won": true
    },
    "A5c": {
     "win": 1,
@@ -3261,9 +3261,9 @@
     "won": false
    },
    "A4": {
-    "win": 2,
+    "win": 3,
     "loss": 0,
-    "level": 2,
+    "level": 1,
     "won": true
    },
    "A5c": {
@@ -3274,14 +3274,14 @@
    },
    "A6": {
     "win": 2,
-    "loss": 1,
-    "level": 1,
+    "loss": 2,
+    "level": 0,
     "won": false
    },
    "L1": {
-    "win": 1,
+    "win": 2,
     "loss": 1,
-    "level": 2,
+    "level": 1,
     "won": false
    },
    "L3": {
@@ -3291,9 +3291,9 @@
     "won": false
    },
    "A2": {
-    "win": 2,
+    "win": 3,
     "loss": 0,
-    "level": 2,
+    "level": 1,
     "won": true
    },
    "A5a": {
