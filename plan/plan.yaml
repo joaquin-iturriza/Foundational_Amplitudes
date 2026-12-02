@@ -68507,6 +68507,12 @@ entries:
     units: null
     start: '2026-12-01T01:12:09+00:00'
     at: '2026-12-01T01:12:09+00:00'
+  - batch: zngarch_lloca_ext
+    wall_h: 7.5
+    jobs: 8
+    units: null
+    start: '2026-12-02T03:43:34+00:00'
+    at: '2026-12-02T03:43:34+00:00'
   ask: 'Scope: the one-loop target for processes with a top pair would change from R (D706) to R times Maitre''s learned one-loop
     terms. On e+e- -> t tbar at one loop, R times the learned Coulomb (1/beta) and Sudakov (ln^2(s/m_t^2)) terms halves R''s
     bulk error fine-tuned at D_train=1e4 (3.6e-5 vs 7.9e-5) and keeps the threshold error flat at 1.65 where R''s grows to
