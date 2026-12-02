@@ -15,6 +15,7 @@
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
+TMPDIR="${TMPDIR:-/tmp}"
 PROBES=${PROBES:-udbar_Wgggg,uubar_Zg,uubar_Zgg,uubar_Zggg,uubar_Zgggg,uubar_Zggggg}
 recipes=$(for p in ${PROBES//,/ }; do echo recipes/transfer_probe_$p.yaml; done)
 # PROBE_RECIPES: comma-separated recipe paths, in place of PROBES (e.g. the data-saving targets)
@@ -22,5 +23,8 @@ recipes=$(for p in ${PROBES//,/ }; do echo recipes/transfer_probe_$p.yaml; done)
 for parent in ${PARENTS//,/ } "$@"; do
   [ -f "$parent/data_stats.json" ] || { echo "ZERO_SHOT_MISSING $parent"; continue; }
   # ZS_ARGS: extra zero_shot_parent.py flags (e.g. --split test --eval-subsample 10000); ZS_SAVE: per-probe npz under $SCRATCH
-  python tools/zero_shot_parent.py --parent "$parent" ${ZS_ARGS:-} ${ZS_SAVE:+--save-dir "$SCRATCH/$ZS_SAVE"} $recipes
+  python tools/zero_shot_parent.py --parent "$parent" ${ZS_ARGS:-} ${ZS_SAVE:+--save-dir "$SCRATCH/$ZS_SAVE"} $recipes | tee "$TMPDIR/zs_$$.out"
+  # a probe that errors makes the job fail (2026-12-02: 65 of 65 refused at lap_pe_basis and the job ended exit 0)
+  grep '^ZERO_SHOT ' "$TMPDIR/zs_$$.out" | grep -q '"error"' && { echo "ZERO_SHOT_ERRORS $parent"; rc=1; }
 done
+exit ${rc:-0}
