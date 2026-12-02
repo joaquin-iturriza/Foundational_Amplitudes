@@ -75795,6 +75795,8 @@ entries:
       ccin2p3 / lxplus AVOID for missing catalog_v4 pools, but only lxplus holds the Daniel train pools the design trains
       on). Next: (b) on its end read its log, site copy the smoke''s sigma_stage lxplus -> CC, pairs stage on it (EXTRAP_PARENT);
       (c) full run on lxplus (target 2.0 h, --time 4h); (d) copy, pairs, collect, copy_test.py.'
+    9: Route each diagram-input study trained and read on different CPU kinds (census finding of 2026-12-02) to its owner
+      for a re-read with the training-node basis, once the census covers the 3342 CC logs and lxplus
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -75891,6 +75893,11 @@ entries:
       if:
       - 'the swapped arm copies: the copy depends on direction, reported with step 1 as a single-seed reading'
       - 'it does not: no copy either way for t t~ H'
+    9:
+      feeds: every diagram-input result read with the encodings its network trained with
+      if:
+      - 'a study is affected: its owner re-reads it under REREAD'
+      - 'none affected: record the census as complete'
   owner:
     agent: a842237f0d2bc8bdb
     state: stopped
