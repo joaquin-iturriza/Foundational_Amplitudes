@@ -76631,6 +76631,23 @@ entries:
       12 configs (6 runs) could not be judged: their KIT recipes (kit_A_*) are absent from CC''s checkout; they are KIT single-process
       runs, which name no catalog_v4 _smix pool. Size of the alpha_s error on those rows not measured. Jean Zay rescan resubmitted
       after sync (detached jz_stale_scan2). Goes to the main session for Joaquin and to pretrain_data_saving''s owner.'
+  - at: '2026-12-02T01:26:03+00:00'
+    text: '2026-12-02: step 5 re-read of the 7 W-plus-b probes read (collect FA-ccin2p3-76a38f7f @3af9357b2; pools e58d56e6
+      fe5abf98 52c02420, 22 probes each, 0 refused, parent self-check <= 2.1e-11). All 7 read under the 3 networks, every
+      one NO in the median measure: one leg more (v4_bbx_ggwpwm, v4_udx_abbxwp, v4_udx_bbxgwp) C_med 0.11-0.14 (68224-step
+      quantum-number), 0.32-0.39 (particle-ID), 0.35-0.41 (quantum-number); 2->5 (v4_dbx_bxgguwm, v4_bbx_ddxgwpwm, v4_bbx_ghhwpwm,
+      v4_bbx_gghwpwm) 0.56-0.90, 0.49-0.76, 0.52-0.88. Set medians move little (68224-step one leg more 0.129 -> 0.127, 2->5
+      0.864 -> 0.860; counts NO 99 -> 102, 21 -> 24). DEFECT FOUND: the own reads re-run in chunks 0, 1, 5 do not reproduce
+      the 2026-12-01 reads for the 59 other held-out probes per network of those chunks: truth t identical, physics factor
+      identical, the atmap reads reproduce to 6e-6 and the trained parents'' own reads to ~1e-6, but held-out probes'' predictions
+      q move by a per-probe median |dq| of 1e-3 to 0.2 (v4_uc_cgghu under the 68224-step network: median shift -0.20 in log|M|^2,
+      max 0.60); per-probe C_med up to 6%, one verdict changed. Chunk 2 (not re-run) is identical. Not the relabel (the shift
+      starts at the first probe of each list, before any relabelled process) and not the diagram sidecars (dated 10-26 for
+      these probes). Check submitted: v4_trial1262 own chunk 2 re-read at 92fa4fbb8 (FA-ccin2p3-99415f0e, collect 9793a6cd):
+      equal to 12-01 -> the change is chunk-specific; different -> the zero-shot read of a held-out probe is not reproducible
+      (code drift since a56ea4b7a or nondeterminism) and every legs/copy own read needs re-reading at one commit. legs_v4_shape_errors
+      redrawn but NOT to be sent: it mixes reads of two dates. legs_test.py parent-rank legend fixed (0a7323966); data files
+      legs_*.json/npz uncommitted (working tree holds the 12-02 fetch; HEAD the 12-01 one).'
   ask: 'Scope: more seeds than the copy test''s design (one per network), which you kept for yourself on 28 November (''First
     do it and then we decide if we need more seeds''). Should we train one more seed (43) of each of the seven networks it
     reads? Cost, single V100 each, run times of the originals: Daniel''s catalogue, four short pretrainings (with diagrams
