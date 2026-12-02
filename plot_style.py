@@ -1353,7 +1353,7 @@ def save(fig, base: str, repo: str | None = None) -> str:
     fig.savefig(base + ".pdf")
     with open(base + ".layout.json", "w") as f:
         json.dump(rec, f)
-    write_legend_txt(base, legend_labels(fig), warns)
+    write_legend_txt(base, legend_labels(fig), warns, [a.get_ylabel() for a in fig.axes])
     print(f"saved {base}.png / .pdf")
     return base
 
@@ -1447,7 +1447,7 @@ def _warn_uncommitted_producer(script: str, base: str) -> None:
               "(send_check refuses a figure not drawn at committed content)")
 
 
-def write_legend_txt(base: str, labels: list, warns=()) -> None:
+def write_legend_txt(base: str, labels: list, warns=(), ylabels=()) -> None:
     """`<base>.legend.txt`: the producing script and its blob (send_check refuses a figure no committed tool drew),
     the style warnings of the save (send_check refuses those too), then one legend entry per line, as written."""
     script, blob = _producer()
@@ -1456,6 +1456,9 @@ def write_legend_txt(base: str, labels: list, warns=()) -> None:
         f.write(f"# producer: {script} {blob}\n")
         for w in warns:
             f.write(f"# warn: {w}\n")
+        for y in ylabels:   # send_check reads these: a figure whose y axis is the training objective is refused
+            if y:
+                f.write("ylabel: " + y.replace("\n", "\\n") + "\n")
         for lab in labels:
             f.write(lab.replace("\n", "\\n") + "\n")
 

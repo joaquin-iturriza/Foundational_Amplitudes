@@ -268,9 +268,31 @@ def read_legend(path):
             script, _, blob = line[len("# producer: "):].rpartition(" ")
         elif line.startswith("# warn: "):
             warns.append(line[len("# warn: "):])
-        elif line.strip():
+        elif line.strip() and not line.startswith("ylabel: "):
             labels.append(line)
     return script, blob, warns, labels
+
+
+OBJECTIVE = re.compile(r"\\ln\s*\\sigma|\(y\s*-\s*\\mu\)|val[_ ]loss|validation loss|\bNLL\b", re.I)
+MEDIAN = re.compile(r"med\b.*(?:\\log|\\ln|log|ln)", re.I | re.S)
+
+
+def ylabels(path):
+    p = legend_file(path)
+    if not os.path.exists(p):
+        return []
+    return [l[len("ylabel: "):] for l in open(p, encoding="utf-8").read().splitlines() if l.startswith("ylabel: ")]
+
+
+def objective_findings(tool_input, cwd):
+    """Refusals for sent figures whose y axis is the training objective, unless the send holds a median-measure figure."""
+    figs = [p if os.path.isabs(p) else os.path.join(cwd, p) for p in sent_files(tool_input, (".png", ".pdf"))]
+    ys = {p: ylabels(p) for p in figs}
+    if any(MEDIAN.search(y) for v in ys.values() for y in v):
+        return []
+    return ["%s: y axis is the training objective; CLAUDE.md: every result is shown in "
+            "med|log(|M|^2_pred/|M|^2_true)|, the objective only beside it" % p
+            for p, v in ys.items() if any(OBJECTIVE.search(y) for y in v)]
 
 
 def committed(script, blob):
@@ -477,6 +499,7 @@ def evaluate(ev, terms, cwd):
         bad += check(p if os.path.isabs(p) else os.path.join(cwd, p), terms)
     ax = axes_findings(ev.get("tool_input") or {}, cwd)
     lg, shown = legend_findings(ev.get("tool_input") or {}, cwd)
+    lg += objective_findings(ev.get("tool_input") or {}, cwd)
     if lg:
         sys.stderr.write("send_check: a figure must be one file drawn by a committed tool through ps.save, its legend "
                          "entries in plain words or each defined in the caption:\n  " + "\n  ".join(lg) + "\n")
