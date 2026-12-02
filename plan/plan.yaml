@@ -78807,9 +78807,7 @@ entries:
     - every default made the actual config default
   decisions:
   - D741
-  next: Write the setup guide as a README.md section (every case, fixed vs searched, lr law, fine-tune start, preprocessing
-    and its past pitfalls, batch-size rule, data generation, sending runs, pinned environment), every value with its config
-    key and source; reviewed, committed, pushed
+  next: null
   done_when: null
   notes_ref: null
   match: zz_setup_guide*
@@ -78829,11 +78827,4 @@ entries:
     state_at: '2026-12-02T21:05:40.736000+00:00'
     context: 115782
     context_at: '2026-12-02T20:56:11+00:00'
-  step_why:
-    1:
-      feeds: 'D741: the collaborators'' reference'
-      if:
-      - 'reviewer passes: hand back with its commit for Joaquin'
-      - 'reviewer blocks: fix and re-check the same reviewer'
-  step_waits:
-    '1': repo-reviewer a67e3963b5ff1ee4b on a06e1f407, df97926ec, de74bda34, 00e884ca0
+  step_waits: {}
