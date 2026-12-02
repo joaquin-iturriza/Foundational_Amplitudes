@@ -98,15 +98,18 @@ def steps(r, n):
 
 
 def draw_pre(D, ps):
-    """the pretrainings' validation mu-MSE (all processes pooled; per process it is logged only at the end)."""
-    fig, ax = ps.figure()
-    for k, c in zip(PRE_NAME, (ps.C.blue, ps.C.sky, ps.C.vermillion, ps.C.green, ps.C.orange)):
-        r = D["data"][D["runs"][k]]
-        v = r["val_mse_curve"]
-        ax.plot(steps(r, len(v)), v, color=c, label=PRE_NAME[k], ls="--" if k == "T s43" else "-")
-    ax.set_yscale("log"); ax.set_xlabel("training step"); ax.set_ylabel(YL)
-    ax.set_ylim(top=10.0)   # one decade above the curves' start (1): the legend sits over steps past ~10000, where they are below 0.03
-    ps.legend(ax, "upper right")
+    """the pretrainings' validation mu-MSE (each run's own processes pooled; per process it is logged only at the end):
+    left the tree-level one at two seeds, right the three tree + one-loop ones, same y range."""
+    fig, axs = ps.figure(ncols=2, sharey=True)
+    col = dict(zip(PRE_NAME, (ps.C.blue, ps.C.sky, ps.C.vermillion, ps.C.green, ps.C.orange)))
+    for ax, keys in zip(axs, (("T s42", "T s43"), ("TL1", "TL2", "TL3"))):
+        for k in keys:
+            r = D["data"][D["runs"][k]]
+            v = r["val_mse_curve"]
+            ax.plot(steps(r, len(v)), v, color=col[k], label=PRE_NAME[k])
+        ax.set_yscale("log"); ax.set_xlabel("training step"); ax.set_ylabel(YL)
+        ax.set_ylim(top=10.0)   # one decade above the curves' start (1): the legend sits where they are below 0.03
+        ps.legend(ax, "upper right")
     ps.save(fig, os.path.join(HERE, "figs", "ltr_trainpre"))
 
 
