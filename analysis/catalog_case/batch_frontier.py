@@ -10,6 +10,8 @@ Model (an estimate; its assumptions are printed with it):
                -2.30), linear in L, held at 6690 below -2.30 (the scan has no lower target)
   S_B(L)       = S_16384(L) (1 + B_crit/B) / (1 + B_crit/16384)   (S = S_min(1 + B_crit/B), the scan's law)
   GPU-h        = S_B(L) x t(B) / 3600, t(B) the measured V100 seconds per step (STEP_S)
+Assumption: L(S) and B_crit are LLoCa's (the catalog_v4 searches above and par:cbs_scan were LLoCa runs), carried to
+L-GATr slim under D721; t(B) is slim's. A slim batch scan would remove it.
 Usage: python3 analysis/catalog_case/batch_frontier.py collect   (CPU job on CC; run again to read)
        python3 analysis/catalog_case/batch_frontier.py plot
 """
@@ -105,6 +107,8 @@ def plot():
     b, a = np.polyfit(np.log(S16), L16, 1)
     Lf, p = (lambda s: a + b * np.log(np.asarray(s, float))), (a, b)
     print(f"L_16384(S) = {a:.4f} + {b:.4f} ln S")
+    print("ASSUMPTION: L(S) and B_crit are LLoCa's (catalog_v4 searches, par:cbs_scan), carried to L-GATr slim under "
+          "D721; t(B) is slim's")
     Sgrid = np.geomspace(4264, 1.5e6, 400)   # 16384-steps grid from the data's first point; curves end at 20 epochs
     res = {}
     for B, t in STEP_S.items():
