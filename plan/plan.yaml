@@ -72766,6 +72766,33 @@ entries:
       lr centred at 3x the law with a small search: D696; wd and eta_min: D697; R: D706; seeds: D633; measure: D613; batch
       8192: the slim frontier (batch_frontier.py @d6516b3a3, an estimate); thresholds: the measured 3-seed spreads; rates:
       FA-ccin2p3-ca1d6209, -55be695a.'
+    fix_at: '2026-12-02T00:49:55+00:00'
+    fix: 'Checks 1, 2, 3, 6, 7, 8, 9, 10, 11, 16, 17, 18 and 19 hold. The cells differ only in data.processes_file and data.use_PIDs
+      plus each cell''s own lr (the four sweep/sweep_config_catcase_*.yaml at 8eeace2b9 diff only there). The measure moves:
+      dan_on_v4.json H1 ratio 9.96 (log10 gap 0.998) against a 2-seed bar of 0.045. A lr-only search of 4 trials is Joaquin''s
+      ''search a little bit the lr'' (D696, after D692). Five points to fix. (1) Disk (check 14): CC /sps/lpnhe has 12 GB
+      free now (df: 501G of 512G used), and the design gives no disk per run. Read the run-dir size (checkpoints, plots, saved
+      test predictions) of a slim run on this setup, e.g. the slim profiles FA-ccin2p3-ca1d6209 / -55be695a or a ltumk_slim
+      run, and multiply by the runs that will be in flight at once (4 search trials, then 12 production runs, then the reads).
+      Show that it fits with margin, or place the runs where it fits (site pick, pools copied). (2) Convention against breadth
+      (checks 4 and 5): this entry''s 2026-11-30 finding says Daniel''s model reads our pools far worse even on the probes
+      his training holds (PP4 0.71 vs 0.011 on 149 seen-by-both, H1 0.87 vs 0.077), so ''part of every gap is a pool-convention
+      gap'', and the reads need the seen-by-both calibration (dan_on_v4_seen.json, the --seen split). The prior field leaves
+      that finding out, and the outcome does not use it. Step 3 has ours lower on 94-100% of probes on the 10 tree axes, so
+      a ''clearly better on our axes'' YES is close to certain whatever the catalogue breadth does. Fix: add the finding to
+      prior. Report each axis split into probes held by Daniel''s b-free training and probes held by neither. Say in the outcome
+      which part answers Joaquin''s ''clear improvement for the extrapolations'': the not-held part against the seen-by-both
+      gap, or the whole gap with the convention counted on purpose, and why. (3) The outcome''s YES is not sharp (check 4):
+      ''clearly better on the extrapolation axes (H1, H2, H2p5, H3, H5, H7E/H7c, HD4/HD5)'' does not say whether all, most,
+      or how many count. H5/HD5 (one loop) were not better in step 3. State the count or rule, with its source. Also define
+      ''3-seed spread'' (std, half-range or log10 units as in dan_on_v4_seed_spread.json) so the bar is one number. (4) Equal
+      epochs (sources, check 4): D701 asks for equal steps and epochs, but the design runs 10.0 epochs of ours against 11.1
+      of Daniel''s. Cite D708 (''match compute, not epochs'') and D710 as what overrides D701''s equal epochs, so the 134156-step
+      choice has its source. (5) Layout and time (checks 12, 13, 15): the sweep configs ask cpus_per_task 8 on CC, where a
+      V100 job takes at most 5 CPUs. That either fails or pins the jobs to H100, while the wall targets come from V100 rates.
+      Set the CPUs the V100 takes, or state H100 rates. State drive.py''s --mem 128G (its default is 8G; whole pools in memory)
+      and --cpus. State when the lr search and the production finish (wave layout 3+1 per cell, then 12 runs in one wave at
+      the width site pick offers). Then record the revised design.'
   step_why:
     6:
       feeds: 'D629: is the switch to catalog_v4 worth it'
