@@ -60038,9 +60038,9 @@ entries:
         his call'
   owner:
     agent: a2176eb3a948a6880
-    state: stopped
+    state: working
     since: '2026-12-02T03:37:36+00:00'
-    state_at: '2026-12-02T21:01:42.526000+00:00'
+    state_at: '2026-12-02T21:10:52.802000+00:00'
     context: 281511
     context_at: '2026-12-02T21:06:03+00:00'
   designs:
