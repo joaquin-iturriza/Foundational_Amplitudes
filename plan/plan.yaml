@@ -57976,6 +57976,25 @@ entries:
       -> u ubar g, g g -> g g g), learned_power_several_lines row 1, narrow_check_all, data_savings, gg -> t tbar Z copy panel.
       Open ends (no slide): transfer scaling in the median measure (Jean Zay pools), hp_defaults summary (under review), extrap_explain
       legs_* figures (in progress, uncommitted data).'
+  - at: '2026-12-02T00:32:14+00:00'
+    text: '2026-12-02 step 1 check (plan show of each entry, site decisions --project FA incl. --all): folded: preproc_settle
+      D643 (its designs carry 3b in Fig. 19''s layout, per held-out class zero-shot); ladder_data_check D111 (steps 3-5: inventory,
+      correction stored - delta*Born, readers); draft_rewrite D642 (5(b) formulas in |M|^2, draft 68fc9fb; 5(c) no draft figure
+      redrawn; step 5''s text ''Ask Joaquin which of the twelve figures'' is answered by D714/D717 (''If possible yes''),
+      the work under way per its hand-off, so only the step''s wording is stale); loop_transfer_uudd D639 (its ''held by which
+      loop'' step is gone; the design runs Michael Kraemer''s setup approved later, D702/D703: target one-loop u u~ -> d d~
+      with its box, pretraining T+L1 with one-loop e+e- -> u u~, u u~ -> Z Z, q q~ -> t t~; D639''s own words ''do whatever
+      matches what they asked for'' cover the change from its covers'' EW e+e- -> d d~ / e+e- -> Z Z; stale only: the entry''s
+      question still names e+e- -> d d~ and e+e- -> Z Z as the pretraining). Gaps: (a) catalog_case: D640 superseded by D646
+      and the regeneration dropped, but step 6 trains Daniel''s catalogue on all 1352 processes of recipes/catalog_daniel_train.yaml,
+      of which 334 carry a b by a name count (dc_bb_*, dc_bbx_*, ...); D646 (''the processes with a b dropped from the comparison'')
+      is not in step 6 nor its recipe; only existing_cross.py''s read splits no_b. Its owner is closed: the next owner folds
+      D646 into step 6 (pretraining recipe without b processes, the equal-steps count recomputed, probes b-free) before its
+      design. (b) extrap_explain D641: the copy test ran on the one-seed arms (finding 2026-11-29T17:13), but ''then we decide
+      if we need more seeds'' was never put to Joaquin (searched: site decisions --project FA for extrap_explain (D632, D641,
+      D716 only), plan.yaml for ''more seeds''/''seed twin'', plan show extrap_explain): its live owner puts the question
+      with each arm''s seed-twin cost. Step 2: deck copy panels (slides 16-17) renamed as copy_test.py after Joaquin''s 2026-12-01T23:01Z
+      comments (a86180b5b and following); deck rebuilt 23 pages, 0 errors, 0 Overfull.'
   step_why:
     1:
       feeds: every item of the 2026-11-27 notes placed (D622)
