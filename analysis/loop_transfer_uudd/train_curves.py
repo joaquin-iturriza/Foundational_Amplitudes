@@ -89,8 +89,8 @@ def collect():
 YL = r"$\langle (y_{\rm pred}-y_{\rm true})^2\rangle_{\rm val}$"
 PRE_STEPS = 64000
 PRE_NAME = {"T s42": "tree level, seed 42", "T s43": "tree level, seed 43",
-            "TL1": "tree + 1-loop, no $u\\bar u\\to d\\bar d$ out", "TL2": "tree + one loop, $u\\bar u\\to ZZ$",
-            "TL3": "tree + 1-loop, no $gg\\to t\\bar t$"}
+            "TL1": r"tree + 1-loop, no $u\bar u\to d\bar d$", "TL2": r"tree + 1-loop, no $u\bar u\to ZZ$",
+            "TL3": r"tree + 1-loop, no $gg\to t\bar t$"}
 
 
 def steps(r, n):
