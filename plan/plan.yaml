@@ -76639,6 +76639,12 @@ entries:
     units: null
     start: '2026-12-02T03:41:38+00:00'
     at: '2026-12-02T03:41:38+00:00'
+  - batch: lap_table
+    wall_h: 0.5
+    jobs: 2
+    units: null
+    start: '2026-12-02T04:22:14+00:00'
+    at: '2026-12-02T04:22:14+00:00'
   handoff:
     state: 'Step 5 (priority, Joaquin 2026-12-02 ''make sure the data is correct''): zero-shot own reads of held-out processes
       (tools/zero_shot_parent.py) are deterministic but changed with the code between 12-01 and 12-02 (held-out median |dq|
