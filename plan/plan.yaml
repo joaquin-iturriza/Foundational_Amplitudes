@@ -71403,6 +71403,7 @@ entries:
       and ccj_3d7a33637f61 (JZ), then copy_digest compare locally; then site env jeanzay FA (jz_env running) and JZ enters
       site pick. A physics re-audit on JZ instead is not run: the files are the CC files the gate passed, and its 108 one-loop
       MadLoop standalones are absent on JZ (audit_pools never builds them, it would fail them as ''no backend'').'
+    8: Commit the CLAUDE.md dry-run rule once the claudemd-keeper passes, and send Joaquin its diff
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -73600,6 +73601,11 @@ entries:
       if:
       - '0 missing, 0 differing: JZ data correct, JZ takes step-6 jobs'
       - 'files missing or differing: recopy those with --overwrite, digest again'
+    8:
+      feeds: no launch-path bug costs a GPU queue wait again
+      if:
+      - 'keeper passes: commit, push, send the diff'
+      - 'keeper blocks: fix the wording and re-run it'
   step_waits:
     '6': FA-ccin2p3-c08dc274
     '7': ccj_d3fa05350da1 ccj_cd414ef06b98
