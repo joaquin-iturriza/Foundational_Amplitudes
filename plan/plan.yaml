@@ -68104,8 +68104,9 @@ entries:
   step_waits:
     '5': 'on or after 2026-12-03T09:00: step 18''s slim production runs submitted by detach zngarch_prod6 (slim search ends
       ~Dec 3 07:00); laststep-val (repo reviewer PASS at 8f28bfc0a, merges cleanly into trunk at 32f6b64ed) is merged then'
-    '18': FA-ccin2p3-dee441ea FA-ccin2p3-721c4e25 FA-ccin2p3-3964ff16 FA-ccin2p3-63ca120d FA-ccin2p3-0465f474, then each model's
-      production runs (detach zngarch_prod6)
+    '18': 'on or after 2026-12-02T05:30: the LLoCa search ends (wave 3 FA-ccin2p3-dee441ea, -721c4e25, ~6.7 h from ~22:00
+      UTC) and zngarch_launch.py lloca (detach zngarch_prod6) submits the 7 LLoCa production runs; record them (plan run)
+      and wait on them, so the LLoCa half is read at its end (~12:00 UTC) and not held behind slim''s (Dec 3)'
     '19': the best trial of step 18's slim search (FA-ccin2p3-3964ff16 FA-ccin2p3-63ca120d FA-ccin2p3-0465f474 and its wave
       3)
   handoff:
