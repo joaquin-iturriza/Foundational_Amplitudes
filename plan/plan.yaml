@@ -68678,6 +68678,9 @@ entries:
       (the command lines in scratchpad chunk_lines.txt); when they end: re-issue each command to read it, then edge_trials.py
       collect -> data/trial_val_medians.json, commit, redraw ltr_edge_* and ltr_searchbest in that measure, hand back to the
       coordinator'
+    5: 'Seed reruns of the 5 former-edge fine-tune cells (s43/s44, tree-only T43 control s42-44 at ftT g g -> t t~ d5 and
+      ftT Z Z d6) and of the first-8 best of scratch u u~ -> d d~ d6 (trial_0101, s43/s44, + its seed-42 test eval), so every
+      cell has 3 seeds read at its first 8 trials (Joaquin 2026-12-02): 18 GPU reruns + 1 CPU eval; then transfer_read collect/read/summarize/plot'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -71338,6 +71341,11 @@ entries:
       if:
       - 'all 512 read: redraw and hand back'
       - 'some jobs failed or timed out: read their logs, rerun those run dirs only, then redraw'
+    5:
+      feeds: ltr_answer with all 60 cells at 3 seeds
+      if:
+      - 'all end clean: collect, redraw, hand back'
+      - 'a failure: read its log, fix, rerun that one'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
