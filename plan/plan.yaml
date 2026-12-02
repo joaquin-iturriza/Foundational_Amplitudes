@@ -72198,6 +72198,12 @@ entries:
       (fix tested on this case; not fixed: after 24 h without a new site env, pick''s EOS timeout unverifies it again). Step
       7 on restamp FA-lxplus-e958e09a: then both memmap caches there, then restart sweep/drive.py (resumable) with --sites
       jeanzay lxplus for the guided and production trials.'
+  - at: '2026-12-02T19:33:16+00:00'
+    text: '2026-12-02 20:35 CET: step 6 start-up trials pending Priority on JZ A100; squeue --start 2026-12-03 01:40-02:20,
+      start-up wave ending ~04:00-04:30 CET (2.2 h each). No sooner site (A100 new job ~09:00, V100 2026-12-04, no H100 account,
+      lxplus 0 free slots and caches building, CC down/no room): nothing moved. site pick fixed to read SLURM''s estimate
+      on JZ (now 12.5 h for a new job). lxplus caches FA-lxplus-5181800b/-c5eb930d out; on them restart drive.py with --sites
+      jeanzay lxplus.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
