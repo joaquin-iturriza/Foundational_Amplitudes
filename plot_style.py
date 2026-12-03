@@ -1457,7 +1457,7 @@ def _warn_uncommitted_producer(script: str, base: str) -> None:
 
 
 def data_hash(fig) -> str:
-    """sha1 of every artist's plotted data (lines' xy, collections' offsets, patches' extents): send_check resends only on a change."""
+    """sha1 of every artist's plotted data (lines' xy, collections' offsets and paths, patches' vertices): send_check resends only on a change."""
     import hashlib
     h = hashlib.sha1()
     for ax in fig.axes:
@@ -1465,8 +1465,10 @@ def data_hash(fig) -> str:
             h.update(np.asarray(a.get_xydata(), float).tobytes())
         for a in ax.collections:
             h.update(np.asarray(a.get_offsets(), float).tobytes())
-        for a in ax.patches:
-            h.update(np.asarray(a.get_extents().get_points(), float).tobytes())
+            for pa in a.get_paths():   # fill_between / errorbar segments, in data space
+                h.update(np.asarray(pa.vertices, float).tobytes())
+        for a in ax.patches:   # data space (not get_extents: pixels)
+            h.update(np.asarray(a.get_patch_transform().transform(a.get_path().vertices), float).tobytes())
     return h.hexdigest()
 
 

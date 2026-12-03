@@ -248,3 +248,16 @@ def test_axis_label_phrase():
     fig, ax = ps.figure()
     ax.plot([1, 2], [1, 2]); ax.set_ylabel("target minus its median")
     assert any("phrase" in w for w in ps.style_warnings(fig))
+
+
+def test_data_hash_tracks_data_not_view():
+    import matplotlib; matplotlib.use("Agg")
+    import matplotlib.pyplot as plt, numpy as np, plot_style as ps
+    def mk(v=1.0, xlim=None):
+        f, ax = plt.subplots()
+        ax.hist(np.arange(6), bins=6, weights=[1, 2, v, 2, 1, 1])
+        ax.fill_between([0, 1, 2], [0, 1, 0], [1, 2, 1])
+        ax.errorbar([0, 1], [1, 2], yerr=[.1, .2])
+        if xlim: ax.set_xlim(*xlim)
+        h = ps.data_hash(f); plt.close(f); return h
+    assert mk() == mk(xlim=(-3, 9)) and mk() != mk(v=3.0)
