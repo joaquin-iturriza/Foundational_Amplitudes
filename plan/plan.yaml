@@ -69398,7 +69398,7 @@ entries:
     agent: a0cb154bc67d7530e
     state: working
     since: '2026-12-03T12:07:38.491000+00:00'
-    state_at: '2026-12-03T12:45:24.214000+00:00'
+    state_at: '2026-12-03T12:47:36.042000+00:00'
     context: 205944
     context_at: '2026-12-03T12:45:30+00:00'
   designs:
@@ -71779,7 +71779,7 @@ entries:
     '6': detach ltu_shstd_ft_drive2 (30 fine-tune searches; the 29 Jean Zay quota failures requeued, penalty removed; CC+lxplus
       until Jean Zay is clean, then restarted with --allow-jeanzay) and detach ltu_shstd_scratch_drive3 (30 scratch searches,
       CC+lxplus); then the seed reruns and T-seed-43 controls
-    '8': FA-ccin2p3-5f5b5ec8
+    '8': FA-jeanzay-6031da2a FA-jeanzay-48770b04 FA-jeanzay-5eefd4d8
     '9': detach ltu_rerun_rest
     '10': FA-ccin2p3-c5971f01
   targets:
@@ -72310,7 +72310,7 @@ entries:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
     '7': '2026-12-03T11:37:28+00:00'
-    '8': '2026-12-03T12:15:11+00:00'
+    '8': '2026-12-03T12:49:17+00:00'
     '9': '2026-12-03T12:15:13+00:00'
     '10': '2026-12-03T12:15:12+00:00'
 - id: catalog_case
@@ -80185,21 +80185,27 @@ entries:
     - unchecked statements
   decisions:
   - D745
-  next: After Joaquin applies the settings and CLAUDE.md diffs (read gate on Read; brief_guard on Agent|SendMessage; the budget-range
-    rule with PLAN_BUDGET_RANGE=1; mistake-rule wording), check each guard fires live on its replay and close the entry
+  next:
+    1: After Joaquin applies the settings and CLAUDE.md diffs (read gate on Read; brief_guard on Agent|SendMessage; the budget-range
+      rule with PLAN_BUDGET_RANGE=1; mistake-rule wording), check each guard fires live on its replay and close the entry
+    2: Merge branch plottool (tools/plot.py, plot_script_guard, the four ports; worktrees/wt-plottool) into trunk once repo-reviewer
+      acd93ce511183ee0c and claudemd-keeper a476a9118fd2b8a79 pass, then remove the worktree with scripts/remove_worktree.sh
   done_when: null
   notes_ref: null
   match: zz_guard_*
   evidence:
     runs: []
-    commit: 6d74eea66
+    commit: f246f435e
     paths:
+    - .claude/hooks/plot_script_guard.py
     - tests/test_brief_guard_words.py
     - tests/test_budget_range.py
     - tests/test_carried_scope.py
     - tests/test_heard_mapping.py
     - tests/test_plan_ask_no_search_refusal.py
+    - tests/test_plot_tool.py
     - tests/test_state_claims.py
+    - tools/plot.py
   dead_ends: []
   asks:
   - ask: 'Scope: two settings Joaquin holds. (1) Register the figure read gate in .claude/settings.json (PreToolUse Read ->
@@ -80230,13 +80236,21 @@ entries:
     state: working
     since: '2026-12-03T12:45:56.325000+00:00'
     state_at: '2026-12-03T12:45:56.325000+00:00'
+    context: 80653
+    context_at: '2026-12-03T12:47:37+00:00'
   step_why:
     1:
       feeds: 'D745: the guards live'
       if:
       - 'applied: replay each guard live, write up, plan done'
       - 'declined: drop that guard''s registration, keep the code'
-  step_waits: {}
+    2:
+      feeds: 'D745: the guards live'
+      if:
+      - 'PASS: merge, remove the worktree'
+      - 'FIX: fix, re-check with the same reviewer'
+  step_waits:
+    '2': repo-reviewer acd93ce511183ee0c and claudemd-keeper a476a9118fd2b8a79
   handoff:
     state: 'Branch guardrails (worktrees/guardrails, 302b6944a..9ba38f800) holds: R1 plan.py C YAML parser (17-24 s -> 0.5
       s per plan call); C1/C2 config/decided.yaml + tools/decided.py + tests/test_decided_defaults.py + lr_law.require_audit;
@@ -80268,5 +80282,6 @@ entries:
     2026-12-03 11:59 and the permission check refused, asking Joaquin to run it; no decision records his answer'
   step_waits_at:
     '1': '2026-12-03T12:10:39+00:00'
+    '2': '2026-12-03T12:52:26+00:00'
   blocks: guards live on SendMessage, the budget-range rule, the read gate, the mistake-rule wording
   blocks_steps: *id005

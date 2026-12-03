@@ -72,7 +72,7 @@ HPO search-space rules (harvested from 422 converged sweeps; derivation in `docs
    both scaling generators, `sweep/lr_law.py` `require_audit`). **Drop the exotic sampler variants** (`sampler_sig_k`, `sampler_deficit_*`, … |ρ|≈0.1 = noise).
 4. **Finetune:** the lr law above (setting `fine-tune`); its batch: fa-canonical-setup.
 5. A sweep's budget: ~8 observed trials (rule 3's narrowed space).
-6. Single-fidelity means `fidelity_schedule.t_steps: [T]`, one value; the multi-fidelity ladder is unused. T is the production run's own steps: a search at a shorter horizon whose lr is carried to the production length by the law is never designed.
+6. Single-fidelity means `fidelity_schedule.t_steps: [T]`, one value; the multi-fidelity ladder is unused. T is the production run's own steps, never a shorter horizon whose lr the law carries over.
 
 Sweeps across sites (`sweep/drive.py`):
 `generate_sweep` + `sweep_manager` keep the

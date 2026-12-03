@@ -44,7 +44,7 @@ KEYS = {   # job_step_profile.sh catalog_case_slim_* (SLIM + CELL), less its pro
     # site is built by scripts/job_mmap_prebuild.sh with prebuild_args(<cell>)
     "data.memmap": "true",
 }
-MEM = "90G"   # 48G was not enough either: full-T trial FA-jeanzay-5569de9d (13 CPUs) hit sstat MaxRSS 45.9 GB of 48 with MaxDiskRead 70 GB and stalled (0.65 s/step in -69fef920); 90G = 24 CPUs on JZ, ~2x that peak. Earlier: memory profiles FA-jeanzay-d182547c (v4: main RSS 25.9 GB incl. the memmap page cache, anon 8.0) and -ca46a321 (Daniel: 17.3 GB): the trials at 32G got 22.5 GB on JZ and re-read the cache from Lustre (sstat MaxDiskRead 70 GB, 10-min stalls)
+MEM = "64G"   # 90G (24 CPUs) fit no JZ A100 slot (Slurm 80 h wait, 2026-12-03 13:47); 64G = 17 CPUs, 18 GB over the measured peak. 48G was not enough either: full-T trial FA-jeanzay-5569de9d (13 CPUs) hit sstat MaxRSS 45.9 GB of 48 with MaxDiskRead 70 GB and stalled (0.65 s/step in -69fef920); 90G = 24 CPUs on JZ, ~2x that peak. Earlier: memory profiles FA-jeanzay-d182547c (v4: main RSS 25.9 GB incl. the memmap page cache, anon 8.0) and -ca46a321 (Daniel: 17.3 GB): the trials at 32G got 22.5 GB on JZ and re-read the cache from Lustre (sstat MaxDiskRead 70 GB, 10-min stalls)
 
 
 def law_c():
