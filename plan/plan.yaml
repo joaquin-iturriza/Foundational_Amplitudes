@@ -69573,9 +69573,6 @@ entries:
   next:
     8: 'V/B arm (D748): design 11:43 under review; configs sweep/sweep_config_ltu_pre_vb_TL{1,2,3}.yaml, sweep_config_ltumk_shstd_ftTLvb_*
       @3e1c59ee9'
-    9: '3-seed read of the D746 rerun: 217 of 225 runs read (transfer_read_shstd.json @4040115ee, sofar 3-seed figures f407d0b67);
-      the 8 seed reruns rerun_args.txt never listed (ftTL u u~ -> d d~ d5 trial_0129_r1, scrvb u u~ -> d d~ d6/d7/d8 trials
-      0171/0017/0102, s43/s44) on lxplus; then collect them and redraw'
     11: 'Zero-shot lines (Joaquin 2026-12-03 ''could you plot the zero shoot performance as a horizontal line of each pretrained
       model?''): 4 eval-only Jean Zay jobs (zero_shot_parent.py --split test --eval-subsample 5000; T on the 3 targets, TL1/2/3
       on theirs), then transfer_read.py zeroshot + sofar (7b29da776); hand back the 3 figures'
@@ -72952,8 +72949,6 @@ entries:
       ccwgslurm0106 losses); Maitre parents FA-ccin2p3-d0b9df75, FA-lxplus-4bf5efe7, FA-lxplus-3ea566d9, FA-lxplus-d7243048
     '18': FA-lxplus-3ea566d9 FA-lxplus-d7243048
     '19': FA-lxplus-4bf5efe7
-    '9': FA-jeanzay-2b4ffdd7 FA-jeanzay-4ca87892 FA-jeanzay-4dd1b37e FA-jeanzay-72f9d6fa FA-jeanzay-50fccb62 FA-jeanzay-56787fd8
-      FA-jeanzay-6c3eed8c FA-jeanzay-0d83139b
     '8': FA-jeanzay-529af516 FA-jeanzay-6416a274 FA-jeanzay-e23c2058 FA-jeanzay-2b13ac73 FA-jeanzay-af932456 FA-jeanzay-78a474c7
       FA-jeanzay-87a250fc FA-jeanzay-2a523d45 FA-jeanzay-884352fb FA-jeanzay-0d429cf5 FA-jeanzay-fcec8837 FA-jeanzay-0e0f6e26
       FA-jeanzay-d61c5865 FA-jeanzay-823f91c9 FA-jeanzay-efd02248 FA-jeanzay-c390351a FA-jeanzay-afa3ca76 FA-jeanzay-3a321dac
@@ -73563,11 +73558,6 @@ entries:
       - 'design PASS: CPU launch-path check of ltu_pre_vb_TL3, then the 3 pretrainings on CC, then 15 ftTLvb searches by drive.py
         and seed reruns'
       - 'design FIX: revise once, else dead end'
-    9:
-      feeds: the D746 rerun's verdicts (3 seeds per cell, design 2026-12-03 00:34)
-      if:
-      - 'the 8 end clean: collect, read, sofar; the u u~ -> d d~ verdicts with all cells at 3 seeds'
-      - 'some break: read the logs, fix, rerun'
     11:
       feeds: 'whether pretraining lowers the data needed on each one-loop target (D628): how much of it the parent gives with
         no fine-tuning'
