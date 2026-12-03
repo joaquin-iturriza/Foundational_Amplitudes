@@ -69146,6 +69146,9 @@ entries:
     9: Seed reruns s43/s44 of the 56 finished searches' first-8 bests and the 45 ftT controls from T seed 43 (scripts/job_rerun_trial.sh,
       args in scratchpad rerun_args.txt), submitted by a mechanical-worker at site pick's width
     10: CPU smoke of the V/B fine-tune (ftTLvb g g -> t t~ d4) from the V/B TL3 smoke parent, FA-ccin2p3-e17d70ff
+    11: 'Zero-shot lines (Joaquin 2026-12-03 ''could you plot the zero shoot performance as a horizontal line of each pretrained
+      model?''): 4 eval-only Jean Zay jobs (zero_shot_parent.py --split test --eval-subsample 5000; T on the 3 targets, TL1/2/3
+      on theirs), then transfer_read.py zeroshot + sofar (7b29da776); hand back the 3 figures'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -72306,6 +72309,13 @@ entries:
       if:
       - 'exit 0 through the sigma stage: the 15 ftTLvb searches go out by drive.py once the pretrainings end'
       - 'fails: read the log, fix in the fine-tune path, rerun the smoke'
+    11:
+      feeds: 'whether pretraining lowers the data needed on each one-loop target (D628): how much of it the parent gives with
+        no fine-tuning'
+      if:
+      - 'a zero-shot line at or below the fine-tunes at small D_train: the pretraining alone carries the gain, say so with
+        the figure'
+      - 'zero-shot lines far above every fine-tune: the gain comes from fine-tuning on the target, say so with the figure'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
