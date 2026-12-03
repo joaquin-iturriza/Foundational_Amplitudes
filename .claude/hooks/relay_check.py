@@ -206,12 +206,17 @@ def refusals(records, msgs=None):
     nums = [float(x) for x in _READ_NUMS.findall(reads)]
     out = []
     retracted = [{m.group(0) for s in _sentences(t) if RETRACT.search(s) for m in TOKEN.finditer(s)} for t in msgs]
+    quoted = [[q.lower() for q in re.findall(r"\"([^\"\n]{8,})\"|“([^”]{8,})”|'([^'\n]{8,})'", t) for q in q if q]
+               if RETRACT.search(t) else [] for t in msgs]    # fragments a retracting message quotes
     for i, t in enumerate(msgs):
         later = set().union(*retracted[i + 1:])
+        cleared = [q for qs in quoted[i + 1:] for q in qs]
         for s in _sentences(t):
             toks = [m.group(0) for m in TOKEN.finditer(s)]
-            if RETRACT.search(s):
+            if RETRACT.search(s) or any(q in s.lower() for q in cleared):
                 toks = []
+                if not RETRACT.search(s):
+                    continue    # a sentence claim quoted in a later retraction
             toks = [x for x in toks if x not in later]
             ok = [x for x in toks if x in rules or found(x, reads, cmds, nums)]
             out += ["'%s'" % x for x in toks if x not in ok]

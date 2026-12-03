@@ -194,3 +194,14 @@ def test_retracted_token_cleared_by_later_message():
     recs = [user("how long is the wait?"), say(M_WAIT)]
     assert "'100 h'" in rc.refusals(recs)
     assert rc.refusals(recs + [say(M_RETRACT)]) == []
+
+
+M_REV = "The rewritten preprocessing subsection is back from its owner, and its reviewer passed it."
+M_REV_RETRACT = ("Joaquin, \"its reviewer passed it\" in my message about the runs is unverified: it comes from the "
+                 "agent's report, not from anything I read.")
+
+
+def test_sentence_claim_cleared_by_quoting_retraction():
+    recs = [user("status?"), say("Joaquin, " + M_REV)]
+    assert rc.refusals(recs) != []
+    assert rc.refusals(recs + [say(M_REV_RETRACT)]) == []
