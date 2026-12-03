@@ -72504,6 +72504,70 @@ entries:
       t t~ d8 config diff on CC shows only the named keys differ (plus the allow_per_process_std guard, no effect for one
       process); one-process shared standardization is a no-op (experiment.py 2721-2731); CC /sps/lpnhe 7.3 GB free, rerun
       dirs 7.9 MB; job_rerun_trial.sh writes the eval_delta read.'
+  - at: '2026-12-03T16:58:39+00:00'
+    question: 'Why is the D746 rerun (ltumk_shstd_) worse than the first run (ltumk_slim_) in 45 of 60 cells (median ratio
+      of 3-seed medians new/old 1.30, worst 17.6)? Three things separate the two runs'' bests in a cell: (a) the search''s
+      choice of lr and batch (each run searched its own); (b) muon_weight_decay and cosanneal_eta_min, searched in the first
+      run, fixed at 0.01 and 1e-8 in the rerun (D738), in the fine-tune and in its parent; (c) for fine-tunes the parent and
+      its target standardization: the first run''s per-process-standardized parent with own target stats, against the rerun''s
+      shared-standardized parent ltu_pre_shstd_T/trial_0000_r1 (itself trained at the D738 values, on Jean Zay A100) with
+      parent_shared stats (D737/D746). Which of them carries the loss?'
+    prior: 'Searched docs/results.tex for muon weight decay, eta_min, cosanneal, shared standardization, parent_shared, ltumk_shstd.
+      (1) ~7404-7407 (Muon vs AdamW search, catalog pretraining): Muon flat between 0.00286 and 0.00322 over weight decay
+      1e-3..0.3, ''neither second HP, over two decades, moves its optimizer by as much as the gap between them''; (2) tab:searchspace
+      ~9111/9135: cosanneal_eta_min the weakest knob (Spearman 0.20), optima over the whole range, ''fix ~1e-8''. Both predict
+      B ~ A. (3) ~17836-17841: shared standardization cost the catalog parent in-distribution accuracy, geometric-mean MSE
+      of log|M|^2 9.4e-5 vs 7.6e-6 (12x; 2.3-420x by process), one seed, ''hp73 was tuned for per-process units'': a prior
+      for both the parent''s standardization and HPs tuned in other units. Catalog-level shared-standardization comparisons
+      ~158, 5721, 8025-8135; nothing on single-process fine-tunes. Entry findings: 2026-12-03T11:51 seed-42 old vs new; 3-seed
+      read transfer_sofar.json @4040115ee. Decisions D685-D687, D697, D737, D738, D746. Config diffs (scratchpad cfgdiff/diff.txt;
+      reviewer''s g g -> t t~ d8 diff on CC): only shared_standardization, target_stats, muon_weight_decay, cosanneal_eta_min,
+      the parent, lr and batch differ (plus the allow_per_process_std guard, no effect for one process). experiment.py 2721-2731:
+      one-process shared standardization is a no-op.'
+    measure: 'Three cells with the gap beyond the seed spread (transfer_sofar.json @4040115ee): u u~ -> Z Z D_train 10^3 scratch
+      on R (old trial_0128: lr 2.77e-3, batch 31, muon_wd 0.0333, eta_min 3.57e-9; old 3.28e-4 [2.65e-4, 3.72e-4], new 2.55e-3
+      [1.74e-3, 2.61e-3]); u u~ -> Z Z 10^3 tree-level fine-tune (old trial_0057: lr 1.69e-3, muon_wd 1.79e-3, eta_min 9.8e-10;
+      1.49e-4 [1.45e-4, 1.55e-4] vs 3.75e-4 [3.21e-4, 4.36e-4]); g g -> t t~ 10^4 tree-level fine-tune (old trial_0016: lr
+      5.42e-3, batch 1250, muon_wd 1.68e-3, eta_min 1.28e-8; 9.82e-5 [9.57e-5, 1.04e-4] vs 1.70e-4 [1.45e-4, 2.08e-4]). Quantity:
+      med |ln(|V_pred|/|V_true|)| on the 5000 test events (tools/eval_delta.py, written by job_rerun_trial.sh), median and
+      min/max over 3 seeds. Runs on CC, scripts/job_rerun_trial.sh on each old trial (its own lr and batch), args in scratchpad
+      step20_args.txt: A (rgA_s<seed>) = the rerun''s setup at the old lr/batch: seed=<s> data.shared_standardization=true
+      training.muon_weight_decay=0.01 training.cosanneal_eta_min=1e-08, fine-tunes also parent runs/ltu_pre_shstd_T/trial_0000_r1/models/model_run0_best.pt
+      and fine_tune.target_stats=parent_shared (9 runs); B (rgB_s<seed>) = A without the two Muon/cosine overrides, i.e. the
+      trial''s own muon_wd/eta_min (a named diagnostic departure from D738, a prefer; never a production setting) (9 runs).
+      18 runs x ~0.25 h (d6 0.207 h, d8 ~0.21 h, train_cost.json, + start-up and eval) ~ 4.5 GPU-h. Disk: CC /sps/lpnhe 7.3
+      GB free, rerun dirs 7.9 MB, 18 x 7.9 MB ~ 0.14 GB fits. Read: transfer_read.py collect on the new tags, same measure,
+      the GPU model of every run (A, B, old, new) read from its log and listed, one figure per cell (old, new, A, B).'
+    check: The measure moves between the two runs by 7.8x, 2.5x and 1.7x in these cells, beyond both runs' 3-seed max/min
+      (transfer_sofar.json @4040115ee; seed bands Z Z scratch 1.40/1.50, Z Z ftT 1.07/1.36, g g -> t t~ ftT 1.08/1.43); the
+      first run's best trials rerun from config.yaml at seeds 43/44 reproduced its seed-42 value (the old bands); job_rerun_trial.sh
+      passes trailing Hydra overrides (used by step 9 with seed=).
+    fixed: Everything of the first run's best trial config.yaml (model lgatr_slim, target R in all three cells, HETEROSC +
+      sign head, MuonAdamW, cosine warm-up 0.10, L2 1e-8, layer decay 0.9, that trial's lr and batch, steps 4576/8000, the
+      pools, test set, data.seed 42) except the keys each variant names.
+    control: The first run's own 3-seed values of the same trial (old) and the rerun's 3-seed values of the same cell (new),
+      both already read; for the scratch cell B is the old setup run again.
+    seeds: 42, 43, 44 per variant and cell (seed=).
+    outcome: 'Per cell, band = the larger 3-seed max/min ratio of the two compared arms (the D746 design''s band, seed part);
+      a step counts only beyond its band. new -> A is the search''s lr/batch choice: A at the new level -> the search is not
+      the cause; A at the old level -> the rerun''s search picked worse HPs (on val_loss_no_reg) and the setup loses nothing.
+      A -> B is the run''s own muon_wd/eta_min: B below A beyond the band -> D738''s fixed values carry that share. The priors
+      (Muon flat over wd 1e-3..0.3, eta_min the weakest knob) predict B ~ A; B is still run because they come from catalog
+      pretraining on large data at long horizons, while these are single-process runs at D_train 10^3-10^4 over 4576-8000
+      steps, where weight decay acts most as a regulariser, and the trials'' values (wd 1.7e-3..3.3e-2, eta_min 1e-9..1.3e-8)
+      differ from 0.01/1e-8; B ~ A confirms the prior in this regime and removes (b) as a cause. B -> old (fine-tunes) is
+      the parent swap together with its standardization and its own D738 values (not separable here; separating needs a shared-standardized
+      parent at old wd/eta, ~3.7 GPU-h, not in this design): B above old beyond the band -> the parent swap carries that share.
+      Scratch cell: B is the old setup again (shared standardization a no-op for one process), so it tests code and GPU drift
+      between the runs (old on CC V100; new trials partly on Jean Zay A100 / CC H100 with tf32 on; B may land on V100 or H100):
+      B within old''s band -> no drift, the cell''s A/B shares are read; B outside it -> drift, reported with the GPU models,
+      and the shares of all cells are read only against B, not old. Partial case: each step''s share of ln(new/old) = ln(X_before/X_after)/ln(new/old),
+      reported per cell; a step inside its band counts 0 and shares need not sum to 1. The result goes to Joaquin with the
+      figure before any verdict text changes.'
+    sources: 'cells, values, bands <- transfer_sofar.json @4040115ee; old trial HPs <- each trial''s config.yaml on CC (cfgdiff/diff.txt,
+      CC read 2026-12-03); priors <- docs/results.tex ~7404-7407, tab:searchspace ~9111/9135, ~17836-17841; settings <- D737,
+      D738, D746; no-op for one process <- experiment.py 2721-2731; band rule <- the passed D746 design; cost <- train_cost.json
+      medians; disk <- df on CC 2026-12-03; GPU budget <- CLAUDE.md (under 30 GPU-h: run)'
   step_waits:
     '8': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
     '11': mechanical-worker a1748a0c9aeb88e64 (tree-level zero-shot resubmit and the sofar redraw)
