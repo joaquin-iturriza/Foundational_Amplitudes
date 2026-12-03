@@ -59717,6 +59717,11 @@ entries:
       rises > 0.55 nats; gap median 0.04 in the second half, no overfit); its reads are listed apart, and the 70 GPU-h A0
       slim search at that recipe was answered by D672 with step 18 instead
     at: '2026-12-01T04:15:24+00:00'
+  - tried: Z+1g..3g current-setup runs, one per network per n at the Z+4g best lr (configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_fixed.yaml
+      @8d19f46c0, ~20-23 GPU-h), design 2026-12-03
+    why: 'design reviewer FIX twice on check 3: one run per n is fewer trials than the 8-trial Z+4g cells, Joaquin''s call
+      (CLAUDE.md scope rule); the coordinator''s brief is not his decision'
+    at: '2026-12-03T12:03:42+00:00'
   asks:
   - ask: 'GPU budget: 1,630 GPU-h (full) or 384-961 GPU-h (smaller) above 30 with no decision covering it. Joaquin, which
       design of the preprocessing test runs once the critical batch protocol is final (D623)? Full: 10 target arms, an 8-trial
