@@ -60084,7 +60084,7 @@ entries:
     agent: a9c53267844019ef5
     state: working
     since: '2026-12-03T15:43:32+00:00'
-    state_at: '2026-12-03T16:31:16.291000+00:00'
+    state_at: '2026-12-03T16:35:01.680000+00:00'
     context: 248941
     context_at: '2026-12-03T16:35:41+00:00'
   designs:
@@ -73411,9 +73411,9 @@ entries:
     - 8
   owner:
     agent: abd91df3a8f768342
-    state: stopped
+    state: working
     since: '2026-12-03T14:11:40+00:00'
-    state_at: '2026-12-03T15:33:37.616000+00:00'
+    state_at: '2026-12-03T16:35:04.088000+00:00'
     context: 239843
     context_at: '2026-12-03T16:35:42+00:00'
   findings:
