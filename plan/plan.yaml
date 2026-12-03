@@ -68956,7 +68956,7 @@ entries:
     - FA-ccin2p3-b3b439d4
     - FA-ccin2p3-cb6e0c9b
     - FA-ccin2p3-e6b1a0f4
-    commit: 4aefe3d18
+    commit: cc7acecd2
     paths:
     - analysis/loop_transfer_uudd/data/train_curves.json
     - analysis/loop_transfer_uudd/data/transfer_read.npz
