@@ -60079,7 +60079,7 @@ entries:
         the n=4 lr)'
   owner:
     agent: a48b57363c0d47697
-    state: working
+    state: closed
     since: '2026-12-03T17:09:59+00:00'
     state_at: '2026-12-03T21:03:01.234000+00:00'
     context: 249300
@@ -68882,25 +68882,23 @@ entries:
     '22': detach zng_collab_reads (collect + curve test of the five finished D749 runs)
     '23': FA-ccin2p3-b602571c
   handoff:
-    state: '2026-12-03 ~14:40 local. Collaborators'' three figures (MSE of standardised ln|M|^2; median |Delta|, Delta=|M|^2_pred/|M|^2_true-1;
-      median |ln ratio|; against n) sent as v1 (figs/zng_collab_*_v1.png, data zng_collab_metrics_v1.json): n=4 current setup
-      (D747 wave-1 bests), n=1..3 earlier runs. D749: one current-setup run per network per n=1..3 at the Z+4g best lr; design
-      PASS 12:11. Six runs moved to Jean Zay (sooner start than lxplus): FA-jeanzay-c2b27744/6c537c3b/8f9a86d6 (LLoCa n=1,2,3),
-      eed9c454/d9ce6e62/0ca19962 (slim n=1,2,3), PENDING; lxplus twins removed (condor_rm 13283234-38, 13283240) after these
-      queued. Step 22 waits on them: then zng_collab_metrics.py collect (reads data/zng_collab_runs.json) and plot, curve
-      test each, redraw the three figures beside v1 listing the changes, check_caption; again with the Z+4g final best when
-      waves 2/3 end (driver detach zng4_lr_defaults_waves23b; slim trial 5 requeued after a full /dev/shm on CC node ccwgslurm0106).
-      CPU config checks FA-ccin2p3-9d285903, -455208e7 not read. Repo review of 37015b296..HEAD sent to lock holder ae0542586415f7827,
-      verdict not back.'
-    decisions: 'D749, D747, D645 one seed, D737/D738/D709. Mine: n=1..3 earlier points are the lowest median |ln ratio| among
-      from-scratch LLoCa Z+ng parents and slim''s only Z+ng run; Delta per Suprio''s metrics.py; MSE standardised by the training
-      std of ln|M|^2 (2505.20280 eq. 26); Jean Zay 9 CPUs for 32G.'
+    state: '2026-12-03 ~23:00 local. Step 22 ready to draw: D749 runs collected (zng_collab_metrics.json @ab239e37b). Current
+      setup, 5e5 uq2 test events, med|ln ratio| / MSE_std: LLoCa n=1 2.43e-4 / 1.47e-6 (earlier setup 7.0e-6; the flagged
+      n=1 lr bias), n=3 3.89e-4 / 5.44e-6, n=4 5.16e-4; slim n=1 2.69e-5 / 3.3e-8, n=2 4.72e-4 / 7.6e-6, n=3 4.69e-4 / 6.6e-6,
+      n=4 4.59e-4. LLoCa n=2 still the earlier-setup point: D749 run c6f6acfa diverged at step 38674, identical rerun FA-ccin2p3-b602571c
+      queued (step 23). Curve test kit_curves_zng_collab.json not read (tools/kit_curves.py rawread). Next: rawread, plot,
+      redraw the three figures beside figs/zng_collab_*_v1 listing changes, check_caption, hand back. Z+4g: 4 trials lost
+      on node ccwgslurm0106 retried by driver zng4_lr_defaults_retry (step 19). Draft target subsection rewritten, reviewer
+      PASS (scratchpad target_subsection.txt). Maitre redraws handed back.'
+    decisions: 'D749, D747, D645 one seed, D737/D738/D709. Mine: identical rerun of c6f6acfa as the repair attempt (diverges
+      again: ask Joaquin about a lower lr); Z+2g Maitre curve from the zngft1 A3 fine-tune (median |ln ratio| 5.04) pending
+      Joaquin, alternative zngscr1_A3_d10000_r2 (0.090); driver restarted with --allow-jeanzay.'
     ruled_out: Per-n lr searches (D749 chose one run each).
-    running: FA-jeanzay-c2b27744, -6c537c3b, -8f9a86d6, -eed9c454, -d9ce6e62, -0ca19962; driver zng4_lr_defaults_waves23b;
-      FA-ccin2p3-9d285903, -455208e7
+    running: driver zng4_lr_defaults_retry; FA-ccin2p3-b602571c
     files: analysis/preproc_settle/zng_collab_metrics.py, data/zng_collab_metrics.json, data/zng_collab_metrics_v1.json, data/zng_collab_runs.json,
-      figs/zng_collab_*, sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_fixed.yaml, recipes/zngarch_uq2_{zg,zgg,zggg}.yaml
-    written: '2026-12-03T12:41:40+00:00'
+      data/kit_curves_zng_collab.json, figs/zng_collab_*, target_hists.py; scratchpad target_subsection.txt, target_subsection_changes.txt,
+      catani_bib_snippet.bib
+    written: '2026-12-03T21:07:19+00:00'
   targets:
   - batch: smokes
     wall_h: 1.0
