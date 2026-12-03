@@ -76050,7 +76050,7 @@ entries:
     '8': FA-lxplus-ddc0f64b FA-lxplus-929f8c18 FA-lxplus-13900d56 FA-lxplus-9370ddc1 FA-lxplus-cc63ac32 FA-lxplus-734381a0
       FA-lxplus-d6889786 FA-lxplus-6d12c0fe FA-lxplus-2d119740 FA-jeanzay-e26fa440 FA-jeanzay-a96b2e6d FA-jeanzay-9c21c54e
       FA-jeanzay-300ee378
-    '9': detach cc_move_copy2 (4 parallel site copies CC->EOS, 12727 files 40.7 GB)
+    '9': FA-lxplus-3e125475 (EOS digest of the copied files; then CC compare+delete, CC memmap caches, driver with ccin2p3)
   handoff:
     state: '2026-12-03 15:20 (owner a1f0b388dac85e927, closed at context limit). Step 8 (step 6 at full length; Joaquin 2026-12-02T23:09
       rejected T/4): lr search at T=134156, 4 trials per cell, window [0.000964, 0.00868], best trial = seed-42 run, then
@@ -76183,7 +76183,7 @@ entries:
   step_waits_at:
     '7': '2026-12-03T04:34:34+00:00'
     '8': '2026-12-03T14:34:47+00:00'
-    '9': '2026-12-03T16:36:43+00:00'
+    '9': '2026-12-03T19:32:20+00:00'
   ask: 'Scope: run the 6 Daniel-catalogue trials on CC, either loading data in memory (128G jobs, about 20 h per run on V100,
     new price) or after freeing about 30 GB of CC disk with prune_site.sh; Jean Zay estimates about 100 h before a start and
     lxplus has no 64G slot'
