@@ -86,6 +86,9 @@ def test_plain_words_and_same_stem_resend(tmp_path, monkeypatch):
     assert sc.axes_findings(ti, "/x") == []
     assert sc.axes_findings({"files": ["/x/newfig_zz.png"], "caption": "a figure"}, "/x") != []
     assert not sc.defined_in("$\\kappa_5$ fit", "a caption")
+    # another figure sharing only a prefix is not the same figure: its axes are still required
+    for n in ("target_ee_tt_loop.png", "relm_kin_dist_ee_new.png"):
+        assert sc.stem_sent("/x/" + n) is None and sc.axes_findings({"files": ["/x/" + n], "caption": "a figure"}, "/x") != []
 
 
 if __name__ == "__main__":

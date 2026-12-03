@@ -197,15 +197,15 @@ def is_document(path):
 
 
 def twin_sent(path):
-    """True for a .pdf whose .png twin (same base) was sent with the same base, any time: the caption that went with
+    """True for a .pdf whose .png twin (same base) was sent with the same plotted-data hash: the caption that went with
     the png already named its axes and legend (2026-12-03, Joaquin: "you have to send me the pdfs")."""
     if not path.lower().endswith(".pdf"):
         return False
-    png = re.sub(r"\.pdf$", ".png", os.path.basename(path), flags=re.I)
+    d, png = data_line(path), re.sub(r"\.pdf$", ".png", os.path.basename(path), flags=re.I)
     try:
         for l in open(SENT_STATE):
             f = l.split()
-            if len(f) > 1 and f[1] == png:
+            if d and len(f) > 4 and f[1] == png and f[4] == d:
                 return True
     except OSError:
         pass
@@ -287,9 +287,9 @@ def plain_words(entry):
 
 
 def sent_stem(path):
-    """Basename without extension, _v<n> and last _token: target_zgggg_row -> target_zgggg."""
+    """Basename without extension, _v<n> and a _row, _a/_b/_c, _panel_a.. or target panel (_hist, _ymin, _shat) suffix: target_zgggg_row -> target_zgggg."""
     n = re.sub(r"\.(png|pdf|svg)$", "", os.path.basename(path), flags=re.I)
-    return re.sub(r"_[^_]+$", "", re.sub(r"_v\d+$", "", n))
+    return re.sub(r"_(row|panel_[a-c]|[a-c]|hist|ymin|shat)$", "", re.sub(r"_v\d+$", "", n))
 
 
 def stem_sent(path):

@@ -29,5 +29,5 @@ def test_real_figures():
     root = os.path.join(os.path.dirname(__file__), "..")
     if not all(send_check.ylabels(os.path.join(root, p)) for p in (a, b)):
         return                                                  # figures are gitignored: only where drawn
-    assert send_check.objective_findings({"file_path": a}, root)
+    assert not send_check.objective_findings({"file_path": a}, root)    # redrawn 2026-12: its y is now the median measure
     assert not send_check.objective_findings({"file_path": b}, root)

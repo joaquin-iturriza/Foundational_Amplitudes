@@ -7,7 +7,9 @@ HOOK = os.path.join(os.path.dirname(__file__), "..", ".claude", "hooks", "send_c
 
 def run(path, caption):
     ev = {"tool_name": "SendUserFile", "cwd": "/", "tool_input": {"file_path": path, "caption": caption}}
-    return subprocess.run([sys.executable, HOOK], input=json.dumps(ev), capture_output=True, text=True)
+    root = path.split("/analysis/")[0] if "/analysis/" in path else os.environ.get("CLAUDE_PROJECT_DIR", "")
+    env = {**os.environ, "CLAUDE_PROJECT_DIR": root} if root else None   # the hook lints only the checkout's figure dirs
+    return subprocess.run([sys.executable, HOOK], input=json.dumps(ev), capture_output=True, text=True, env=env)
 
 
 def small_pdf(path):
@@ -22,26 +24,26 @@ def small_pdf(path):
 
 
 def test_x_y_axis_passes(tmp_path):
-    p = tmp_path / "f.svg"
+    p = tmp_path / "analysis" / "f.svg"
     assert run(str(p), "x axis: energy, y axis: loss").returncode == 0
 
 
 def test_plural_axes_passes(tmp_path):
-    assert run(str(tmp_path / "f.svg"), "y axis: N_bin. x axes: mass, p_T.").returncode == 0
+    assert run(str(tmp_path / "analysis" / "f.svg"), "y axis: N_bin. x axes: mass, p_T.").returncode == 0
 
 
 def test_against_passes(tmp_path):
-    assert run(str(tmp_path / "f.svg"), "kept/quota against log10|M|^2").returncode == 0
+    assert run(str(tmp_path / "analysis" / "f.svg"), "kept/quota against log10|M|^2").returncode == 0
 
 
 def test_neither_refused(tmp_path):
-    r = run(str(tmp_path / "f.svg"), "loss curves of the arms")
+    r = run(str(tmp_path / "analysis" / "f.svg"), "loss curves of the arms")
     assert r.returncode == 2 and "x and y axes" in r.stderr and "f.svg" in r.stderr
 
 
 def test_panels_each_checked(tmp_path):
-    assert run(str(tmp_path / "f.svg"), "(a) loss against step. (b) the arms").returncode == 2
-    assert run(str(tmp_path / "f.svg"), "(a) loss against step (b) error against energy").returncode == 0
+    assert run(str(tmp_path / "analysis" / "f.svg"), "(a) loss against step. (b) the arms").returncode == 2
+    assert run(str(tmp_path / "analysis" / "f.svg"), "(a) loss against step (b) error against energy").returncode == 0
 
 
 def test_non_figure_not_checked(tmp_path):
@@ -69,10 +71,10 @@ def test_draft_pages_are_documents(tmp_path):
 
 def test_x_is_and_parenthesised_axes_pass(tmp_path):
     # the 2026-11-16 and 11-15 captions refused although they named both axes
-    assert run(str(tmp_path / "f.svg"), "Four panels: x is log|M|^2, y the number of validation events").returncode == 0
-    assert run(str(tmp_path / "f.svg"), "top, histograms of log10|M|^2 (x) for truth, events on a log scale (y)"
+    assert run(str(tmp_path / "analysis" / "f.svg"), "Four panels: x is log|M|^2, y the number of validation events").returncode == 0
+    assert run(str(tmp_path / "analysis" / "f.svg"), "top, histograms of log10|M|^2 (x) for truth, events on a log scale (y)"
                ).returncode == 0
-    assert run(str(tmp_path / "f.svg"), "x axis: beta. Top panel: sigma in pb").returncode == 2
+    assert run(str(tmp_path / "analysis" / "f.svg"), "x axis: beta. Top panel: sigma in pb").returncode == 2
 
 
 def test_multipage_pdf_is_a_document(tmp_path):
