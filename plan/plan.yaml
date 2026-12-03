@@ -59630,6 +59630,10 @@ entries:
       best when waves 2/3 end'
     23: Send Joaquin the three zng_collab figures with the LLoCa n=2 best-before-divergence point and its values, and the
       four Maitre redraws (target_zg, target_zgg, target_ee_uug, target_ee_tt_loop)
+    24: 'Slim speed against Suprio''s figure (Joaquin 2026-12-03 23:07 ''What you say is not what suprio sees...'': in his
+      figure L-GATr slim (layout 2.0) and LLoCa-Transformer train in about the same time at Z+1g and Z+4g; ours slim is 1.4-1.8x
+      LLoCa, finding 2026-12-03T13:51): compare Suprio''s slim config, width, batch, GPU and timing definition with ours (zng_slim_base)
+      from existing logs and his text, find the difference'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -60091,6 +60095,11 @@ entries:
       if:
       - 'figures ready and cold-read: send'
       - 'a figure fails the cold read: back to its owner'
+    24:
+      feeds: whether our slim timing reading stands (LLoCa against slim on Z+ng)
+      if:
+      - 'a setting of ours explains the gap: report it with the matched numbers'
+      - 'no setting does: say so with what was compared'
   owner:
     agent: a2babc773664f7081
     state: working
