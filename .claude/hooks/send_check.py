@@ -230,7 +230,7 @@ def axes_findings(tool_input, cwd):
     cap = " ".join(_captions(tool_input))
     out = []
     for p in sent_files(tool_input, FIG_EXT):
-        if is_deck(p) or is_draft(p) or is_document(p) or (panel_strip(p) and p[:-4].endswith("_legend")) or twin_sent(p if os.path.isabs(p) else os.path.join(cwd, p)):
+        if is_deck(p) or is_draft(p) or is_document(p) or (panel_strip(p) and p[:-4].endswith("_legend")) or twin_sent(p if os.path.isabs(p) else os.path.join(cwd, p)) or stem_sent(p) is not None:
             continue
         if axes_missing(cap):
             out.append("%s: its caption must say what the x and y axes are (e.g. \"x axis: ..., y axis: ...\" or "
@@ -280,7 +280,31 @@ def defined_in(entry, caption):
 
 def plain_words(entry):
     """True when a legend entry names its curve in words: two words of three letters or more outside $...$ math."""
-    return len(re.findall(r"[A-Za-z]{3,}", re.sub(r"\$[^$]*\$", " ", entry))) >= 2
+    if len(re.findall(r"[A-Za-z]{3,}", re.sub(r"\$[^$]*\$", " ", entry))) >= 2:
+        return True
+    # no math at all and every word 2+ letters ("no preprocessing", "Maitre"): needs no definition (2026-12-03)
+    return not re.search(r"[$\\^_=<>+*/|0-9]", entry) and bool(re.fullmatch(r"[A-Za-z]{2,}(?: [A-Za-z]{2,})*", entry.strip()))
+
+
+def sent_stem(path):
+    """Basename without extension, _v<n> and last _token: target_zgggg_row -> target_zgggg."""
+    n = re.sub(r"\.(png|pdf|svg)$", "", os.path.basename(path), flags=re.I)
+    return re.sub(r"_[^_]+$", "", re.sub(r"_v\d+$", "", n))
+
+
+def stem_sent(path):
+    """Legend entries (None when no record) of figures ever sent with the same basename stem, any age: a redraw keeps
+    the legend and axes already sent (2026-12-03, Joaquin: "I asked you to fix the hook")."""
+    from urllib.parse import unquote
+    st, out = sent_stem(path), None
+    try:
+        for l in open(SENT_STATE):
+            f = l.split()
+            if len(f) > 1 and f[1].endswith(".png") and sent_stem(f[1]) == st:
+                out = (out or []) + (unquote(f[5]).split("\n") if len(f) > 5 and f[5] != "-" else [])
+    except OSError:
+        pass
+    return out
 
 
 def legend_file(path):
@@ -471,7 +495,8 @@ def legend_findings(tool_input, cwd, drafts=None):
         if pset and not stem.endswith("_legend"):
             labels = labels + (read_legend(pset) or (0, 0, 0, []))[3]     # the strip's entries stand for all panels
         shown.append("%s: %s" % (os.path.basename(p), " | ".join(labels) if labels else "(no legend)"))
-        miss = [l for l in labels if norm(l) and not plain_words(l) and not defined_in(l, cap_text)]
+        old = stem_sent(p) or []
+        miss = [l for l in labels if norm(l) and not plain_words(l) and l not in old and not defined_in(l, cap_text)]
         if miss and not twin_sent(p):
             bad.append("%s: the caption does not define these legend entries: %s (the legend holds: %s)"
                        % (p, " | ".join(miss), " | ".join(labels)))

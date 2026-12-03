@@ -71,6 +71,23 @@ def test_no_real_send_is_refused():
     assert not bad, "send_check would refuse real sends:\n" + "\n".join(bad)
 
 
+def test_plain_words_and_same_stem_resend(tmp_path, monkeypatch):
+    """2026-12-03 misfires: plain-word entries and a redraw of a stem already sent (any age) pass; an undefined math symbol is refused."""
+    from urllib.parse import quote
+    for e in ("no preprocessing", "Maitre"):
+        assert sc.plain_words(e)
+    assert not sc.plain_words("$R$ as in eq. 3") and not sc.plain_words("$\\kappa_5$")
+    st = tmp_path / "sent"
+    st.write_text("aa target_zgggg_hist.png 1 bb cc %s\n" % quote("no preprocessing\n$R$ as in eq. 3\nMaitre"))
+    monkeypatch.setattr(sc, "SENT_STATE", str(st))
+    assert sc.stem_sent("/x/target_zgggg_row.pdf") == ["no preprocessing", "$R$ as in eq. 3", "Maitre"]
+    assert sc.stem_sent("/x/newfig_zz.png") is None          # new figure: the entry and axes checks still apply
+    ti = {"files": ["/x/target_zgggg_row.pdf"], "caption": "redraw"}
+    assert sc.axes_findings(ti, "/x") == []
+    assert sc.axes_findings({"files": ["/x/newfig_zz.png"], "caption": "a figure"}, "/x") != []
+    assert not sc.defined_in("$\\kappa_5$ fit", "a caption")
+
+
 if __name__ == "__main__":
     n, bad = replay()
     print("replayed %d, refused %d" % (n, len(bad)))
