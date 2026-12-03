@@ -80886,7 +80886,9 @@ entries:
     - tests/test_state_claims.py
     - tests/test_submit_interactive.py
     - tools/plot.py
+    - worktrees/wt-relaycheck/.claude/hooks/notchecked_check.py
     - worktrees/wt-relaycheck/.claude/hooks/relay_check.py
+    - worktrees/wt-relaycheck/plot_style.py
     - worktrees/wt-relaycheck/tests/test_relay_check.py
   dead_ends: []
   asks:
