@@ -59628,7 +59628,6 @@ entries:
       zng_collab_metrics.py collect and plot (tools/plot.py), curve test each (tools/kit_curves.py), redraw the three collaborator
       figures with current points at every n beside the _v1 versions listing the changes; again with the Z+4g search''s final
       best when waves 2/3 end'
-    23: 'Each figure meant for Joaquin''s draft: the worker reads how his draft handles that kind of figure and follows it'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -60070,11 +60069,6 @@ entries:
       if:
       - 'all six finish clean: redraw and hand back'
       - 'a run breaks: read its log, fix, rerun under the same design'
-    23:
-      feeds: how the preprocessing figures go into the draft
-      if:
-      - 'the draft has a model figure of that kind: follow its layout'
-      - 'the draft offers no clear model: ask Joaquin'
   owner:
     agent: a48b57363c0d47697
     state: working
