@@ -80194,7 +80194,7 @@ entries:
   match: zz_guard_*
   evidence:
     runs: []
-    commit: f28e7c832
+    commit: 6d74eea66
     paths:
     - tests/test_brief_guard_words.py
     - tests/test_budget_range.py
