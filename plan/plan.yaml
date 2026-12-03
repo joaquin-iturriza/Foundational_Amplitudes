@@ -72338,6 +72338,50 @@ entries:
       searches and pretrainings go out together; fine-tunes wait on the named parent files. Submission waits for Joaquin''s
       go at ~105 GPU-h. Searched: Maitre, asymptotic, A3, RK, loop_rk, R only in results.tex; the entry''s evidence and dead
       ends; site decisions (D677, D725, D663, D667, D702, D748).'
+  - at: '2026-12-03T16:14:10+00:00'
+    question: 'Why is the D746 rerun (ltumk_shstd_) worse than the first run (ltumk_slim_) in 45 of 60 cells (median ratio
+      of 3-seed medians new/old 1.29, worst 17.6)? Two changes separate the runs: (a) muon_weight_decay and cosanneal_eta_min
+      searched in the first run, fixed at 0.01 and 1e-8 (D738) in the rerun, in the searches and the parents; (b) the target
+      standardization: per-process with the fine-tune refitting its target (target_stats own) in the first run, the parent''s
+      pooled mean and sigma (shared_standardization, parent_shared, D737/D746) in the rerun. Which one carries the loss?'
+    prior: 'Searched docs/results.tex (shared standardization: catalog-level comparisons only, lines ~158, 5721, 8025-8135;
+      nothing on single-process fine-tunes), the entry''s findings (2026-12-03T11:51 first seed-42 comparison old vs new;
+      the 3-seed read 4040115ee: transfer_sofar.json) and site decisions (D737, D738, D746). Config diff of the four arms''
+      u u~ -> Z Z d6 bests (handed back 2026-12-03 ~17:30): only shared_standardization, target_stats, muon_weight_decay,
+      cosanneal_eta_min, the parent (same two changes), and the searched lr/batch differ. Code: experiment.py 2721-2731: with
+      one process the pooled (mu, sigma) equals the process''s own (sd^2 + (mu_p - mu)^2 with mu = mu_p), so for a from-scratch
+      single-process run (b) is a no-op and only (a) and the search''s spread separate the runs.'
+    measure: 'Three cells where the gap is beyond the seed spread: u u~ -> Z Z D_train 10^3 scratch on V (old 3.28e-4 [2.65e-4,
+      3.72e-4], new 2.55e-3 [1.74e-3, 2.61e-3]), u u~ -> Z Z 10^3 tree-level fine-tune (old 1.49e-4 [1.45e-4, 1.54e-4], new
+      3.75e-4 [3.20e-4, 4.36e-4]), g g -> t t~ 10^4 tree-level fine-tune (old 9.82e-5 [9.57e-5, 1.04e-4], new 1.70e-4 [1.45e-4,
+      2.08e-4]); median |ln(|V_pred|/|V_true|)| on the 5000 test events (eval_delta), 3 seeds. Runs: the first run''s best
+      trial of each cell (ltumk_slim_scr_uubar_ZZ_nlo_d6/trial_0128, ltumk_slim_ftT_uubar_ZZ_nlo_d6/trial_0057, ltumk_slim_ftT_gg_ttbar_nlo_d8/trial_0016,
+      all on CC) rerun from its own config.yaml by scripts/job_rerun_trial.sh at its own lr and batch, seeds 42/43/44, in
+      two variants: X1 = only training.muon_weight_decay=0.01 training.cosanneal_eta_min=1e-08 (first-run parent, per-process
+      standardization, own target stats kept): all 3 cells, 9 runs; X2 (fine-tune cells only) = the first run''s HPs incl.
+      its own muon_wd/eta_min, but the rerun''s parent ltu_pre_shstd_T/trial_0000_r1 with data.shared_standardization=true
+      fine_tune.target_stats=parent_shared: 6 runs. 15 runs x ~0.25 h (d6 0.207 h, d8 at 8000 steps ~0.21 h, train_cost.json,
+      + start-up/eval) ~ 4 GPU-h. Read: transfer_read collect on the new tags, same measure, 3-seed median/min/max, one figure
+      per cell (old, new, X1, X2).'
+    check: The measure moves between the two runs by 7.8x, 2.5x and 1.7x in these cells beyond both runs' 3-seed max/min (transfer_sofar.json
+      @4040115ee); the first run's best trials rerun from config.yaml at seeds 43/44 already reproduced its seed-42 value
+      (those are the 'old' bands), so a rerun of the same config at fixed seeds reproduces the old level; job_rerun_trial.sh
+      passes trailing Hydra overrides (its header, used by step 9 with seed=).
+    fixed: Everything of the first run's best trial config.yaml (model lgatr_slim, HETEROSC + sign head, MuonAdamW, cosine
+      warm-up 0.10, L2 1e-8, layer decay 0.9, lr and batch of that trial, steps 4576/8000, the pools, test set, data.seed
+      42) except the one or two keys each variant names.
+    control: The first run's own 3-seed values of the same trial (old) and the rerun's 3-seed values of the same cell (new),
+      both already read.
+    seeds: 42, 43, 44 per variant and cell (seed=).
+    outcome: 'Per cell: X1 at the new level (its 3-seed median above the old max by more than the band) -> the fixed muon_wd/eta_min
+      (D738) carries the loss; X1 at the old level (within the band of old) -> it does not. X2 at the new level -> the shared
+      standardization with the rerun''s parent carries it; X2 at the old level -> it does not. Band = max of the two compared
+      cells'' 3-seed max/min (the D746 design''s band, seed part). If neither X1 nor X2 reaches the new level in a fine-tune
+      cell, the remainder is the search (the rerun found other lr/batch), checked by reading the rerun''s search trials at
+      the old lr/batch region. The result goes to Joaquin with the figure before any verdict text changes.'
+    sources: 'cells and values <- transfer_sofar.json @4040115ee; settings <- config diff of 2026-12-03 and D737, D738, D746;
+      no-op for one process <- experiment.py 2721-2731; band <- the passed D746 design; cost <- train_cost.json medians; GPU
+      budget <- CLAUDE.md (under 30 GPU-h: run)'
   step_waits:
     '8': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
     '11': mechanical-worker a1748a0c9aeb88e64 (tree-level zero-shot resubmit and the sofar redraw)
