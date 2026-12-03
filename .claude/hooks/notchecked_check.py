@@ -162,6 +162,21 @@ def main():
     if m and not MARKER.search(last):
         print(MSG % m.group(0), file=sys.stderr)
         return 2
+    return relay(inp)
+
+
+def relay(inp):
+    """relay_check.py, run from this registered entry: what the message states rests on a primary read."""
+    try:
+        if "notchecked_check.py:relay" in json.load(open(os.path.join(os.path.dirname(__file__), "disabled.json"))):
+            return 0
+    except (OSError, ValueError):
+        pass
+    import relay_check
+    why = relay_check.check(inp)
+    if why:
+        print(why + "\nDISPATCH-CONDITIONS disableable=relay core=", file=sys.stderr)
+        return 2
     return 0
 
 
