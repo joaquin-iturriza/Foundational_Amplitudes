@@ -43,7 +43,9 @@ for arg in sys.argv[1:]:
         p, t = P[s][st][k][:], T[s][st][k][:]
         assert p.shape == t.shape, (p.shape, t.shape)
         d[name] = (p - t) * np.log(10.0)                 # log10 in the files -> natural log
-        out[name] = {"block": "%s/%s/%s" % (s, st, k), "n": int(len(p)), "n_nonfinite": int((~np.isfinite(d[name])).sum()),
+        bad = int((~np.isfinite(d[name])).sum())
+        d[name] = d[name][np.isfinite(d[name])]          # counted in n_nonfinite; the histogram needs finite edges
+        out[name] = {"block": "%s/%s/%s" % (s, st, k), "n": int(len(p)), "n_nonfinite": bad,
                      "run_dir": P.attrs["run_dir"], "med_abs": float(np.median(np.abs(d[name]))),
                      "mse": float(np.mean(d[name] ** 2)), "q16": float(np.quantile(d[name], .16)),
                      "q84": float(np.quantile(d[name], .84)), "median": float(np.median(d[name]))}

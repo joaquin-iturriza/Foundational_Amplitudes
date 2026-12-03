@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""preproc_settle step 19 (D747): per observed trial of the lr-only Z+4g searches (zng4_{lloca,slim}_lr_defaults), the
+median |ln(|M|^2_pred/|M|^2_true)| on Suprio's 5e5 test events, read from the trial's own sigma_stage/preds_test.npz
+(raw_pred - raw_truth: the target R = |M|^2/F in log, F cancels in the ratio). The log base of raw_* is fixed by a
+check row: the step 18 slim best (runs/preproc_zngarch_slim_z4g/trial_0623) read the same way against its
+kit_predict median (data/zng4_arch_oldbests.json, natural log).
+
+    python analysis/preproc_settle/zng4_lr_read.py collect   # LLoCa on Jean Zay (login read), slim on CC (CPU job)
+    python analysis/preproc_settle/zng4_lr_read.py plot      # -> figs/zng4_lr_wave.{png,pdf}"""
+import argparse
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, HERE)
+
+OUT = os.path.join(HERE, "data", "zng4_lr_read.json")
+OLD = os.path.join(HERE, "data", "zng4_arch_oldbests.json")
+FIG = os.path.join(HERE, "figs", "zng4_lr_wave")
+CHECK = "runs/preproc_zngarch_slim_z4g/trial_0623"
+SITE = r'''
+import glob, json, sys
+import numpy as np, yaml
+out = {}
+for pat in sys.argv[1:]:
+    for f in sorted(glob.glob(pat + "/sigma_stage/preds_test.npz")):
+        z = np.load(f); d = (z["raw_pred"] - z["raw_truth"]).ravel()
+        run = f[:-len("/sigma_stage/preds_test.npz")]
+        lr = float(yaml.safe_load(open(run + "/config.yaml"))["training"]["lr"])
+        out[run] = {"n": int(d.size), "n_nonfinite": int((~np.isfinite(d)).sum()), "lr": lr,
+                    "med_abs_raw": float(np.median(np.abs(d[np.isfinite(d)])))}
+print("ZNG4LR " + json.dumps(out))
+'''
+
+
+def collect():
+    from analysis.common.readers import site_python
+    lloca = site_python(SITE, ["runs/zng4_lloca_lr_defaults/trial_*"], "ZNG4LR", site="jeanzay")
+    slim = site_python(SITE, ["runs/zng4_slim_lr_defaults/trial_*", CHECK], "ZNG4LR")
+    old = json.load(open(OLD))["slim"]["med_abs"]
+    chk = slim.pop(CHECK)["med_abs_raw"]
+    # natural log if the check row equals kit_predict's ln median, log10 if it equals it over ln 10
+    scale = 1.0 if abs(chk / old - 1) < 0.05 else (2.302585 if abs(chk * 2.302585 / old - 1) < 0.05 else None)
+    assert scale, f"preds_test raw median {chk} matches neither ln nor log10 of kit_predict's {old}"
+    res = {"check": {"preds_test_raw": chk, "kit_predict_ln": old, "scale_to_ln": scale}, "trials": {}}
+    for net, d in (("lloca", lloca), ("slim", slim)):
+        for run, v in d.items():
+            res["trials"][run] = {"net": net, **v, "med_abs_ln": v["med_abs_raw"] * scale}
+    json.dump(res, open(OUT, "w"), indent=1)
+    print(json.dumps(res["check"]))
+    for run, v in sorted(res["trials"].items(), key=lambda kv: (kv[1]["net"], kv[1]["lr"])):
+        print(v["net"], run.split("/")[-1], "lr %.3g" % v["lr"], "med|ln ratio| %.3g" % v["med_abs_ln"],
+              "n %d nonfinite %d" % (v["n"], v["n_nonfinite"]))
+
+
+def plot():
+    import numpy as np
+    import plot_style as ps
+    from zngarch_launch import best_trial
+    ps.use()
+    d, old = json.load(open(OUT)), json.load(open(OLD))
+    fig, ax = ps.figure()
+    sty = {"lloca": ps.C.vermillion, "slim": ps.C.blue}
+    name = {"lloca": "LLoCa", "slim": "L-GATr slim"}
+    for net in ("lloca", "slim"):
+        t = sorted((v["lr"], v["med_abs_ln"]) for v in d["trials"].values() if v["net"] == net)
+        ax.plot(*np.array(t).T, "o-", color=sty[net], label=name[net] + ", current defaults")
+        ob, _ = best_trial(f"preproc_zngarch_{net}_z4g")
+        ax.plot([ob["hp"]["training.lr"]], [old[net]["med_abs"]], "s", mfc="none", color=sty[net],
+                label=name[net] + ", earlier search best")
+    ax.set_xscale("log"); ax.set_yscale("log")
+    ax.set_xlabel(r"learning rate $\eta$")
+    ax.set_ylabel(r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
+    ps.legend(ax, "upper left")
+    ps.process_label(ax, r"$q\bar q\to Z+4g$")
+    ps.save(fig, FIG)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("cmd", choices=["collect", "plot"])
+    {"collect": collect, "plot": plot}[ap.parse_args().cmd]()
