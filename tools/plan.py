@@ -2781,6 +2781,92 @@ def _prior_ok(prior):
                  "search terms; at least %d characters" % PRIOR_MIN)
 
 
+# ---------------------------------------------------------------- scope carried over (guardrails vii)
+# D747 ("Rerun con current config, sear around lr this search found", 2026-12-03) replaced step 18's Z+ng production
+# at n = 1..4; its design ran Z+4g only and nothing brought n = 1..3 back until Joaquin asked at 11:58.
+RERUN = re.compile(r"\b(?:re-?run|re-?do|again|repeat|replac\w*|instead|redesign\w*)\b", re.I)
+
+
+def parse_cells(s):
+    """'n: 1,2,3,4; network: lloca, slim' -> {'n': {'1','2','3','4'}, 'network': {'lloca','slim'}}."""
+    out = {}
+    for part in (s or "").split(";"):
+        if ":" in part:
+            k, v = part.split(":", 1)
+            out[k.strip().lower()] = {x.strip().lower() for x in re.split(r"[,\s]+", v) if x.strip()}
+    return out
+
+
+def text_cells(t):
+    """The multiplicities (axis n) a design's text names: Z+Ng, n = a..b, n = a, b."""
+    if not re.search(r"Z\+\d", t):
+        return {}       # shortcut: only the Z+ng multiplicity axis is read from text; others need --cells recorded
+    ns = set(re.findall(r"Z\+(\d)g", t))
+    for a, b in re.findall(r"\bn\s*=\s*(\d)\s*(?:\.\.|-|\u2013|to)\s*(\d)\b", t) + \
+            re.findall(r"Z\+(\d)g\s*(?:\.\.|-|\u2013|to)\s*(?:Z\+)?(\d)g", t):
+        ns |= {str(i) for i in range(int(a), int(b) + 1)}
+    for lst in re.findall(r"\bn\s*=\s*(\d(?:\s*,\s*\d)+)(?![\d.])", t):
+        ns |= set(re.findall(r"\d", lst))
+    return {"n": ns} if ns else {}
+
+
+def design_cells(x):
+    """The cells a design's own work names (question, measure, fixed, control, seeds; never prior or check, which cite
+    other work)."""
+    return text_cells(" ".join(str(x.get(k) or "") for k in ("question", "measure", "fixed", "control", "seeds")))
+
+
+def _names_cell(quote, axis, v):
+    pat = r"Z\+%s\s*g|\b%sg\b|\bn\s*=\s*%s\b" % ((re.escape(v),) * 3) if axis == "n" else r"\b%s\b" % re.escape(v)
+    return re.search(pat, quote or "", re.I) is not None
+
+
+def carried_scope(e, vals, cells, dropped_by, before=None):
+    """Why the design drops cells of the earlier work it reruns or replaces, '' when it does not. The design reruns
+    when a decision its question cites (D<n>) says rerun/redo/replace/instead. The
+    earlier work is the passed designs before that decision that share a 'step N' with it (else the latest passed
+    one); their cells (recorded --cells, else the multiplicities their text names) must all be in --cells, unless a
+    decision in force on the entry, said after them (--dropped-by D<n>), names each dropped cell."""
+    text = vals.get("question", "") + " " + vals.get("prior", "")
+    # the decision the design carries out sits in its question; its prior only cites other work
+    cited = [(x, decision(x)) for x in dict.fromkeys(re.findall(r"\bD\d+\b", vals.get("question", "")))]
+    reruns = [dd for _, dd in cited if dd and RERUN.search(dd["quote"] or "")]
+    if not reruns:
+        return ""
+    t0 = min((dd["said_at"] for dd in reruns if dd["said_at"]), default=None)
+    designs = [x for x in (e.get("designs") or []) if x.get("passed_at") and x is not before and
+               (t0 is None or parse(x["at"]) < t0)]
+    steps = set(re.findall(r"\bstep (\d+)", text, re.I))
+    earlier = [x for x in designs if steps & set(re.findall(r"\bstep (\d+)", x.get("question", "") + " " +
+                                                           x.get("prior", ""), re.I))] or designs[-1:]
+    old = {}
+    for x in earlier:
+        for k, v in (parse_cells(x["cells"]) if x.get("cells") else design_cells(x)).items():
+            old.setdefault(k, set()).update(v)
+    if not old:
+        return ""
+    show = "; ".join("%s: %s" % (k, ", ".join(sorted(v))) for k, v in sorted(old.items()))
+    new = parse_cells(cells) if cells else design_cells(vals)
+    if not cells and all(old[k] <= new.get(k, set()) for k in old):
+        return ""
+    if cells is None:
+        return ("this design reruns or replaces earlier work (%s); list its cells with --cells (the earlier design's: "
+                "%s), and drop one only under a decision of Joaquin's that names it (--dropped-by D<n>)" % (
+                    ", ".join(x for x, dd in cited if dd in reruns), show))
+    dropped = sorted((k, v) for k, vs in old.items() for v in vs if v not in new.get(k, set()))
+    if not dropped:
+        return ""
+    dd = decision(dropped_by) if dropped_by else None
+    t_old = max(parse(x["at"]) for x in earlier)
+    ok = dd and dd["in_force"] and names_it(dd, dropped_by, e["id"]) and dd["said_at"] and dd["said_at"] > t_old
+    left = [(k, v) for k, v in dropped if not (ok and _names_cell(dd["quote"], k, v))]
+    if not left:
+        return ""
+    return ("this design drops cells of the earlier work it reruns (%s) with no decision of Joaquin's naming them: "
+            "keep them in --cells (earlier: %s), or ask him (plan ask: 'Scope: drop ...'), or cite the decision "
+            "whose words drop them (--dropped-by D<n>)" % (", ".join("%s=%s" % x for x in left), show))
+
+
 def cmd_design(a):
     """A job answers its question only if its measurement can see the tested change (the sign head search,
     2026-10-26: an objective blind to the sign, a comparison that changed two things at once, untuned arms; the user:
@@ -2798,8 +2884,13 @@ def cmd_design(a):
                  % CHECK_MIN)
     with transaction() as (d, st):
         e = entry(d, a.id)
+        why = carried_scope(e, vals, a.cells, a.dropped_by)
+        if why:
+            sys.exit("plan: " + why)
+        extra = {k: v for k, v in (("cells", a.cells), ("dropped_by", a.dropped_by)) if v}
         e.setdefault("designs", []).append(dict(at=now().isoformat(), **vals, **({"sources": a.sources.strip()}
-                                                                                   if a.sources.strip() else {})))
+                                                                                   if a.sources.strip() else {}),
+                                                **extra))
     print("plan: design recorded on %s; now run the design-reviewer subagent on it (Agent tool, subagent_type "
           "design-reviewer); submissions for it pass design_guard for %d h once it passes" % (a.id, DESIGN_H))
 
@@ -2811,6 +2902,9 @@ def cmd_design_pass(a):
             sys.exit("plan: %s has no design to pass" % a.id)
         if not a.reviewer.strip():
             sys.exit("plan: --reviewer needs the reviewer's note")
+        why = carried_scope(entry(d, a.id), x, x.get("cells"), x.get("dropped_by"), before=x)
+        if why:
+            sys.exit("plan: not passed: " + why)
         x.update(passed_at=now().isoformat(), reviewer=a.reviewer.strip())
         x.pop("fix_at", None), x.pop("fix", None)
     print("plan: the latest design of %s passed review" % a.id)
@@ -3991,6 +4085,9 @@ def main(argv=None):
             "control": "the matched control",
             "seeds": "the seeds",
             "outcome": "how the outcome reads as yes and as no"}.get(k)) for k in DESIGN_FIELDS],
+        A("--cells", help="the design's cells by axis, 'n: 1,2,3,4; network: lloca, slim'; required when it reruns "
+          "or replaces earlier work (every earlier cell kept unless --dropped-by)"),
+        A("--dropped-by", metavar="D<n>", help="the decision of Joaquin's whose words drop earlier cells"),
         A("--sources", default="", help="required when --outcome sets a threshold (a bar, ratio, band, count): each "
           "threshold and where it comes from, ';'-separated, e.g. '1.38x <- the control's seed spread (run X)'; "
           "a source is Joaquin's words (quoted), a decision (D<n>), a measured spread or noise, or a cost he set"))
