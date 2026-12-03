@@ -72343,7 +72343,8 @@ entries:
     '10': FA-ccin2p3-b0275100
     '11': mechanical-worker a1748a0c9aeb88e64 (tree-level zero-shot resubmit and the sofar redraw)
     '16': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
-    '13': detach ltu_fttvb_launch3 (CPU check then drive.py ltu_fttvb_drive)
+    '13': detach ltu_fttvb_switch_smoke (CPU check of fine_tune.target_switch=vb, 830c1788c), then drive.py of the 9 ftTvb
+      d4-d6 searches
     '15': detach ltu_hz16k_drive2 (drive.py, 30 searches)
     '14': agent a6e6a7cba32f8d4af (mechanical-worker submitting the 4 Maitre pretrainings and 10 scratch searches); then runs/ltu_pre_maitre_T/trial_0000/models/model_run0_best.pt
   targets:
@@ -72943,7 +72944,7 @@ entries:
     '10': '2026-12-03T14:57:32+00:00'
     '11': '2026-12-03T14:03:51+00:00'
     '12': '2026-12-03T14:03:52+00:00'
-    '13': '2026-12-03T14:57:33+00:00'
+    '13': '2026-12-03T15:18:58+00:00'
     '14': '2026-12-03T14:57:54+00:00'
     '16': '2026-12-03T14:37:32+00:00'
     '15': '2026-12-03T14:57:35+00:00'
