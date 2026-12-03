@@ -9,6 +9,7 @@
 # from CC to somewhere where the is space, I don't care"; catalog_case: room for the memmap caches), in three steps:
 #   src <fam>...      on CC: list every regular file of runs/<fam> and digest it (size, md5) -> $SCRATCH/zz_ccmove/src.json
 #   srcsel <days>     the same over the run dirs tools/cc_move_select.py picks (finished: older than <days>)
+#   split <inodes>    on CC: this move in two (tags <tag>s, <tag>e), the first fitting an inode-capped destination
 #   dst <root>        on the destination, after `site copy` put the families under <root> and src.json in $SCRATCH/zz_ccmove/:
 #                     digest the same files there -> $SCRATCH/zz_ccmove/dst.json
 #   delete            on CC, with dst.json copied back to $SCRATCH/zz_ccmove/dst_remote/: compare (every file present and
@@ -31,6 +32,30 @@ case $mode in
     (cd runs && tr '\n' '\0' < "$O/dirs.txt" | xargs -0 -r -I{} find {} -type f | sort -u) > "$O/list.txt"
     echo "files $(wc -l < "$O/list.txt")"
     python tools/copy_digest.py digest "$PROJECT_DIR/runs" "$O/list.txt" "$O/src.json" ;;
+  split)    # $O's move in two: ${O}s, the families with most bytes per inode up to $1 inodes (an inode-capped
+            # destination: Jean Zay STORE), and ${O}e, the rest; each a move of its own (src.json, list.txt)
+    python - "$O" "$1" <<'EOF'
+import collections, json, os, sys
+o, cap = sys.argv[1], int(sys.argv[2])
+src = json.load(open(o + "/src.json"))
+b, files, dirs = collections.Counter(), collections.Counter(), collections.defaultdict(set)
+for p, (x, _) in src.items():
+    q = p.split("/"); b[q[0]] += x; files[q[0]] += 1
+    dirs[q[0]].update("/".join(q[:i]) for i in range(1, len(q)))
+ino = lambda f: files[f] + len(dirs[f])
+s, n = set(), 0
+for f in sorted(b, key=lambda f: -b[f] / ino(f)):
+    if n + ino(f) > cap:
+        break
+    s.add(f); n += ino(f)
+for tag, keep in (("s", lambda f: f in s), ("e", lambda f: f not in s)):
+    sub = {p: v for p, v in src.items() if keep(p.split("/")[0])}
+    os.makedirs(o + tag, exist_ok=True)
+    json.dump(sub, open(o + tag + "/src.json", "w"))
+    open(o + tag + "/list.txt", "w").write("".join(p + "\n" for p in sorted(sub)))
+    print("SPLIT %s files %d GiB %.2f" % (o + tag, len(sub), sum(v[0] for v in sub.values()) / 2**30))
+EOF
+    ;;
   dst)
     python -c "import json,sys; print('\n'.join(json.load(open(sys.argv[1]))))" "$O/src.json" > "$O/list_dst.txt"
     python tools/copy_digest.py digest "$1" "$O/list_dst.txt" "$O/dst.json" ;;
