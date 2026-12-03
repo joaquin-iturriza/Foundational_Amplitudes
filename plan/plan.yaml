@@ -71620,6 +71620,7 @@ entries:
       CC+lxplus); then the seed reruns and T-seed-43 controls
     '7': FA-ccin2p3-b1c09e46 FA-ccin2p3-d205b4c8 FA-ccin2p3-2b12770d FA-ccin2p3-a3b02016 FA-ccin2p3-3524e9ee FA-ccin2p3-21c79064
     '8': FA-ccin2p3-ea2da54a FA-ccin2p3-d9cb99ce
+    '9': af39aa54e08f99ad8
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -72145,6 +72146,7 @@ entries:
     '6': '2026-12-03T06:06:55+00:00'
     '7': '2026-12-03T11:37:28+00:00'
     '8': '2026-12-03T11:48:38+00:00'
+    '9': '2026-12-03T11:52:44+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
