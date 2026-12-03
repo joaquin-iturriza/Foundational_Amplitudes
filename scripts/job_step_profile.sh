@@ -68,7 +68,7 @@ if [ "$SET" = zng_slim_speed ]; then
         python - "$PROJECT_DIR/sweep/$1" <<'PY'
 import os, sys, yaml
 c = yaml.safe_load(open(sys.argv[1])); P = os.environ["PROJECT_DIR"]
-print(c["base_config"].replace("${PROJECT_DIR}", P))
+print(c["base_config"].replace("${PROJECT_DIR}/", ""))   # relative: run() prefixes $PROJECT_DIR
 for k, v in c["fixed_params"].items():
     print("++%s=%s" % (k, str(v).replace("${PROJECT_DIR}", P)))
 PY
