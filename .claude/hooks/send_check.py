@@ -41,6 +41,7 @@ A term listed in docs/glossary.txt (term<TAB>plain definition) is allowed, in it
 Read-only use: python3 .claude/hooks/send_check.py --scan FILE... prints the findings (a .txt file is read as one
 page, for tests) and exits 1 when there are any.
 """
+import time
 import json, os, re, subprocess, sys
 
 ROOT = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(os.path.dirname(os.path.dirname(
@@ -196,27 +197,40 @@ def is_document(path):
 
 
 def twin_sent(path):
-    """True for a .pdf whose .png twin (same base) was sent with the same plotted-data hash: the caption that went with
+    """True for a .pdf whose .png twin (same base) was sent with the same base, any time: the caption that went with
     the png already named its axes and legend (2026-12-03, Joaquin: "you have to send me the pdfs")."""
     if not path.lower().endswith(".pdf"):
         return False
-    d, png = data_line(path), re.sub(r"\.pdf$", ".png", os.path.basename(path), flags=re.I)
+    png = re.sub(r"\.pdf$", ".png", os.path.basename(path), flags=re.I)
     try:
         for l in open(SENT_STATE):
             f = l.split()
-            if d and len(f) > 4 and f[1] == png and f[4] == d:
+            if len(f) > 1 and f[1] == png:
                 return True
     except OSError:
         pass
     return False
 
 
+def scoped(tool_input, cwd):
+    """tool_input with every file outside the repo's figure directories (analysis, talks, docs) blanked: a scratchpad
+    page, a compiled document or a text file is never linted as a figure (2026-12-03)."""
+    if isinstance(tool_input, dict):
+        return {k: scoped(v, cwd) for k, v in tool_input.items()}
+    if isinstance(tool_input, list):
+        return [scoped(v, cwd) for v in tool_input]
+    if isinstance(tool_input, str) and tool_input.lower().endswith(FIG_EXT + (".txt",)) and "/" in tool_input:
+        a = os.path.abspath(tool_input if os.path.isabs(tool_input) else os.path.join(cwd, tool_input))
+        if not any(a.startswith(os.path.join(os.path.abspath(ROOT), d) + os.sep) for d in ("analysis", "talks", "docs")):
+            return ""
+    return tool_input
+
+
 def axes_findings(tool_input, cwd):
-    cap = tool_input.get("caption") if isinstance(tool_input, dict) else None
-    cap = cap if isinstance(cap, str) else ""
+    cap = " ".join(_captions(tool_input))
     out = []
     for p in sent_files(tool_input, FIG_EXT):
-        if is_deck(p) or is_draft(p) or is_document(p) or twin_sent(p if os.path.isabs(p) else os.path.join(cwd, p)):
+        if is_deck(p) or is_draft(p) or is_document(p) or (panel_strip(p) and p[:-4].endswith("_legend")) or twin_sent(p if os.path.isabs(p) else os.path.join(cwd, p)):
             continue
         if axes_missing(cap):
             out.append("%s: its caption must say what the x and y axes are (e.g. \"x axis: ..., y axis: ...\" or "
@@ -372,23 +386,51 @@ def rejected_producers(root=ROOT):
     return out
 
 
+def recent_entries(ttl=1800):
+    """Legend entries of figures sent in the last `ttl` s (recorded only by sends that passed, so already defined): a
+    batch's later figures may say "same legend" (2026-12-03)."""
+    from urllib.parse import unquote
+    out = []
+    try:
+        for l in open(SENT_STATE):
+            f = l.split()
+            if len(f) > 5 and f[5] != "-" and time.time() - float(f[2]) < ttl:
+                out += unquote(f[5]).split("\n")
+    except (OSError, ValueError):
+        pass
+    return out
+
+
+def panel_strip(path):
+    """The legend-strip file <base>_legend.png of a panel set when `path` is <base>_[a-j] or that strip, else ''."""
+    m = re.fullmatch(r"(.+)_(?:[a-j]|legend)\.(?:png|pdf|svg)", path, flags=re.I)
+    strip = m and m.group(1) + "_legend.png"
+    return strip if strip and os.path.exists(legend_file(strip)) else ""
+
+
+def _captions(x):
+    if isinstance(x, dict):
+        return [c for k, v in x.items() for c in ([v] if k == "caption" and isinstance(v, str) else _captions(v))]
+    return [c for v in x for c in _captions(v)] if isinstance(x, list) else []
+
+
 def legend_findings(tool_input, cwd, drafts=None):
     """([refusal lines], [legend lines shown]) for the figures of a SendUserFile call (see the legend rule)."""
-    cap = tool_input.get("caption") if isinstance(tool_input, dict) else None
-    cap_text = cap if isinstance(cap, str) else ""
+    cap_text = " ".join(_captions(tool_input) + recent_entries())   # a caption of any file of the call counts for all
     bad, shown, stems = [], [], None
     rejects = None
     for p in sent_files(tool_input, (".png", ".pdf")):
         p = p if os.path.isabs(p) else os.path.join(cwd, p)
-        if is_deck(p) or is_draft(p) or is_run_plot(p) or "run_plots" in os.path.normpath(p).split(os.sep):
+        if twin_sent(p) or is_deck(p) or is_draft(p) or is_run_plot(p) or "run_plots" in os.path.normpath(p).split(os.sep):
             continue
         if p.lower().endswith(".pdf") and (is_document(p) or not os.path.abspath(p).startswith(os.path.abspath(ROOT) + os.sep)):
             continue                              # a PDF outside the checkout, or of several pages, is a document
+        pset = panel_strip(p)      # a ps.save_panels file or its ps.shared_legend strip: the draft's own format
         stems = draft_stems(drafts) if stems is None else stems
         lg0 = read_legend(p)
         made_by_tool = lg0 is not None and os.path.basename(lg0[0]) == "draft_figure.py"   # the figure itself
         stem = re.sub(r"\.(png|pdf)$", "", os.path.basename(p), flags=re.I)
-        if not made_by_tool and stem in stems and re.search(r"_(?:[a-j]|legend)$", stem):
+        if not pset and not made_by_tool and stem in stems and re.search(r"_(?:[a-j]|legend)$", stem):
             bad.append("%s: a figure of the paper draft: make it standalone with tools/draft_figure.py <label> "
                        "(legend strip plus panels, no caption) and send that file, never the loose panel" % p)
             continue
@@ -404,7 +446,9 @@ def legend_findings(tool_input, cwd, drafts=None):
             lay = json.load(open(re.sub(r"\.(png|pdf|svg)$", "", p, flags=re.I) + ".layout.json"))
         except (OSError, ValueError):
             lay = None
-        if lay is None:
+        if lay is None and pset and stem.endswith("_legend"):
+            pass                                   # the strip is a legend alone: no axes to lay out
+        elif lay is None:
             bad.append("%s: no .layout.json: not saved by the current ps.save; redraw it" % p)
         elif lay.get("outside_text") or lay.get("rotated_ticks") or not lay.get("legend_inside"):
             bad.append("%s: layout record shows text off the canvas %s, %s rotated tick labels, or a legend outside "
@@ -423,7 +467,9 @@ def legend_findings(tool_input, cwd, drafts=None):
         if not committed(script, blob):
             bad.append("%s: drawn by %s, not committed at the content that drew it: commit the script and redraw"
                        % (p, script or "no script"))
-        bad += ["%s: %s" % (p, w) for w in warns]
+        bad += ["%s: %s" % (p, w) for w in warns if not (pset and w.startswith("a panel file or a legend strip"))]
+        if pset and not stem.endswith("_legend"):
+            labels = labels + (read_legend(pset) or (0, 0, 0, []))[3]     # the strip's entries stand for all panels
         shown.append("%s: %s" % (os.path.basename(p), " | ".join(labels) if labels else "(no legend)"))
         miss = [l for l in labels if norm(l) and not plain_words(l) and not defined_in(l, cap_text)]
         if miss and not twin_sent(p):
@@ -497,13 +543,12 @@ def label_findings(tool_input, cwd):
     copy next to the new figure."""
     if os.environ.get("SEND_LABELS_OK"):
         return []
-    from urllib.parse import unquote
     recs = []
     try:
         for l in open(SENT_STATE):
             f = l.split()
             if len(f) >= 2 and f[1].endswith(".png"):
-                recs.append((f[1][:-4], f[0], unquote(f[5]).split("\n") if len(f) > 5 and f[5] != "-" else None))
+                recs.append((f[1][:-4], f[0], f[3] if len(f) > 3 else "-"))
     except OSError:
         return []
     bad = []
@@ -511,19 +556,18 @@ def label_findings(tool_input, cwd):
         p = p if os.path.isabs(p) else os.path.join(cwd, p)
         d, n = os.path.split(p)
         n, new = n[:-4], sent_entries(p)
-        if new is None:
-            continue
-        for b, sha, stored in reversed(recs):
+        if new is None or panel_strip(p):
+            continue            # a panel file or strip is not a redraw of the whole figure
+        for b, sha, lh in reversed(recs):
             stem = re.sub(r"_v\d+$", "", b)
             if not (n == b or n.startswith(b + "_") or n == stem or n.startswith(stem + "_")):
                 continue
-            old = stored
-            if old is None:
-                cands = [b] + sorted(f[:-11] for f in (os.listdir(d) if os.path.isdir(d) else [])
-                                     if re.fullmatch(re.escape(stem) + r"_v\d+\.legend\.txt", f))
-                old = next((sent_entries(os.path.join(d, c + ".png")) for c in cands if c != n
-                            and sent_entries(os.path.join(d, c + ".png")) is not None
-                            and _sha(os.path.join(d, c + ".png")) == sha), None)   # only the copy whose bytes were sent
+            cands = [b] + sorted(f[:-11] for f in (os.listdir(d) if os.path.isdir(d) else [])
+                                 if re.fullmatch(re.escape(stem) + r"_v\d+\.legend\.txt", f))
+            old = next((sent_entries(os.path.join(d, c + ".png")) for c in cands if c != n
+                        and sent_entries(os.path.join(d, c + ".png")) is not None
+                        and _sha(os.path.join(d, c + ".png")) == sha
+                        and lh in ("-", legend_hash(os.path.join(d, c + ".png")))), None)   # the copy whose bytes and legend were sent
             if old is None:
                 continue
             if old != new:
@@ -587,7 +631,7 @@ def main(argv):
     mp = os.path.join(os.environ.get("SEND_CHECK_STATE") or os.path.expanduser("~/.cache"),
                       "send_check_refused_%s.json" % re.sub(r"\W", "_", str(ev.get("session_id") or "none")))
     files = {os.path.abspath(p if os.path.isabs(p) else os.path.join(cwd, p))
-             for p in sent_files(ev.get("tool_input") or {}, FIG_EXT)}
+             for p in sent_files(scoped(ev.get("tool_input") or {}, cwd), FIG_EXT)}
     try:
         mk = json.load(open(mp)) if ev.get("session_id") else None
         if mk and time.time() - mk["time"] >= REFUSED_TTL:
@@ -633,6 +677,7 @@ def read_gate(ev, terms):
 
 
 def evaluate(ev, terms, cwd):
+    ev = dict(ev, tool_input=scoped(ev.get("tool_input") or {}, cwd))
     bad = []
     for p in sent_files(ev.get("tool_input") or {}):
         bad += check(p if os.path.isabs(p) else os.path.join(cwd, p), terms)
