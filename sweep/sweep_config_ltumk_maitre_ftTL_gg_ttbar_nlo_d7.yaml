@@ -1,4 +1,4 @@
-# Transfer pilot, fine-tune from ltu_pre_maitre_TL3/trial_0000: gg_ttbar_nlo on D = 10^3.5 events. Maitre target (Kraemer 2026-12-03 'Please also run R only and Maitre for comparison').
+# Transfer pilot, fine-tune from ltu_pre_maitre_TL3/trial_0000: gg_ttbar_nlo on D = 10^3.5 events. Maitre target (Kraemer 2026-12-03 'Please also run R only and Maitre for comparison'). 16000 steps (D760).
 # Written by sweep/gen_transfer_pilot.py.
 cluster:
   scheduler: slurm
@@ -7,7 +7,7 @@ cluster:
   mem: 8G
   cpus_per_task: 4
   chain_width: 2
-  time: 00:18:00
+  time: 00:27:00
 paths: null
 sweep_name: ltumk_maitre_ftTL_gg_ttbar_nlo_d7
 n_trials: 8
@@ -18,7 +18,7 @@ dyhpo:
   total_budget: 10000
 fidelity_schedule:
   t_steps:
-  - 8000
+  - 16000
 fixed_params:
   data.source: recipes
   data.require_cache: 'false'
