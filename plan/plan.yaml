@@ -59628,8 +59628,6 @@ entries:
       zng_collab_metrics.py collect and plot (tools/plot.py), curve test each (tools/kit_curves.py), redraw the three collaborator
       figures with current points at every n beside the _v1 versions listing the changes; again with the Z+4g search''s final
       best when waves 2/3 end'
-    23: 'LLoCa Z+2g D749 rerun FA-ccin2p3-b602571c (identical config to c6f6acfa, which diverged at step 38674): when it ends,
-      collect (zng_collab_metrics.py collect), curve test it and redraw the three collaborator figures with it'
     24: 'LLoCa Z+2g D749 point, next attempt only after Joaquin answers: (i) same config and lr 7.157e-3 at seed 43, ~4.1
       h on a CC V100, 4.7 GPU-h; or (ii) a lower lr for LLoCa n=2 only (his call, D749 fixes the lr). Then collect, curve-test,
       redraw the three collaborator figures'
@@ -60083,12 +60081,6 @@ entries:
       if:
       - 'all six finish clean: redraw and hand back'
       - 'a run breaks: read its log, fix, rerun under the same design'
-    23:
-      feeds: D749's LLoCa point at n=2 in the MSE / Delta / median |ln ratio| against n figures
-      if:
-      - 'it completes: its point replaces the earlier-setup n=2 LLoCa point; redraw and hand back'
-      - 'it diverges again: list it apart with where it blew up and ask Joaquin whether LLoCa n=2 gets a lower lr (D749 fixed
-        the n=4 lr)'
     24:
       feeds: the Z+ng LLoCa against L-GATr slim curves for Suprio's group (D749)
       if:
@@ -68917,7 +68909,6 @@ entries:
     '21': FA-jeanzay-d13c341f FA-jeanzay-c9cc7475 FA-jeanzay-9b5c13b6 FA-jeanzay-e4992fc4
     '22': FA-jeanzay-d13c341f FA-jeanzay-c9cc7475 FA-jeanzay-9b5c13b6 FA-jeanzay-e4992fc4 (the four retried Z+4g trials; figures
       at n=1..3 done 2026-12-03, redraw only if a search best changes)
-    '23': FA-ccin2p3-b602571c
   handoff:
     state: '2026-12-03 ~23:00 local. Step 22 ready to draw: D749 runs collected (zng_collab_metrics.json @ab239e37b). Current
       setup, 5e5 uq2 test events, med|ln ratio| / MSE_std: LLoCa n=1 2.43e-4 / 1.47e-6 (earlier setup 7.0e-6; the flagged
