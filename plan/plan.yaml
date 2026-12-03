@@ -79779,4 +79779,5 @@ entries:
       if:
       - 'PASS: merge with scripts/remove_worktree.sh and report each guard live'
       - 'FIX: fix the findings in the worktree, re-check with the same reviewer'
-  step_waits: {}
+  step_waits:
+    '1': repo-reviewer ae98762b80d644791 re-check of trunk...guardrails at 9ba38f800
