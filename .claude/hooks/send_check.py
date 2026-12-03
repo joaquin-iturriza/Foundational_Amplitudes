@@ -460,6 +460,8 @@ def main(argv):
         ev = json.load(sys.stdin)
     except ValueError:
         return 0
+    if ev.get("tool_name") == "Read":
+        return read_gate(ev, terms)
     if ev.get("tool_name") != "SendUserFile":
         return 0
     # figures arrive in order (2026-11-30): after a refusal, a send within REFUSED_TTL that lacks the refused file is refused
@@ -491,6 +493,26 @@ def main(argv):
     except OSError:
         pass
     return rc
+
+
+def read_gate(ev, terms):
+    """PreToolUse(Read), main session only (no agent_id): opening a figure of the checkout shows it to Joaquin
+    (2026-12-01 08:43, "You literally just sent a figure"), so it must pass this check first, caption aside: its text,
+    its legend file, layout record, style warnings and committed producer. Agents read freely; files outside the
+    checkout (his own images) and other types pass."""
+    p = (ev.get("tool_input") or {}).get("file_path") or ""
+    if ev.get("agent_id") or not p.lower().endswith((".png", ".pdf")):
+        return 0
+    p = os.path.abspath(p)
+    if not p.startswith(os.path.abspath(ROOT) + os.sep):
+        return 0
+    lg, _shown = legend_findings({"files": [p]}, ROOT)
+    bad = check(p, terms) + [x for x in lg if "the caption does not define" not in x]
+    if not bad:
+        return 0
+    sys.stderr.write("send_check: opening a figure in the main session shows it to Joaquin, and this one would be "
+                     "refused at send; its owner redraws it first:\n  " + "\n  ".join(bad) + "\n")
+    return 2
 
 
 def evaluate(ev, terms, cwd):
