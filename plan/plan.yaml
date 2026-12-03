@@ -74687,7 +74687,7 @@ entries:
       - 'catalog_v4 clearly better (G > bar) on every extrapolation type: YES, switch'
       - 'clearly worse on any type or level on all: NO'
   step_waits:
-    '7': detached lxplus_recopy_onefile (pid 3824135), then restamp and the v4 memmap cache on lxplus
+    '7': FA-lxplus-dc296660
     '8': FA-jeanzay-a76f3b66 FA-jeanzay-5569de9d FA-jeanzay-168b5026 FA-jeanzay-aea7bf85 FA-jeanzay-69fef920 FA-jeanzay-5cced78d
       FA-jeanzay-f4a83854
   handoff:
@@ -74818,7 +74818,7 @@ entries:
     start: '2026-12-02T23:23:36+00:00'
     at: '2026-12-02T23:23:36+00:00'
   step_waits_at:
-    '7': '2026-12-03T02:23:26+00:00'
+    '7': '2026-12-03T03:13:15+00:00'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
