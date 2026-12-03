@@ -64,6 +64,9 @@ except Exception as e:                                      # noqa: BLE001
     print(json.dumps({"_warn": "protect list: %r" % e}), flush=True)
 
 for root in sys.argv[1:]:
+    if not os.path.isdir(root):    # a root moved away (runs_from_lxplus, D676) must not stop the roots after it
+        print(json.dumps({"_warn": "root absent: %s" % root}), flush=True)
+        continue
     for fam in sorted(os.listdir(root)):
         top = os.path.join(root, fam)
         if not os.path.isdir(top) or os.path.islink(top):
