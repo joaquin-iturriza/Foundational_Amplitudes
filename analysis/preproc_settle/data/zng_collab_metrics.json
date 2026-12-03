@@ -708,7 +708,8 @@
    "trial_run": "FA-jeanzay-4932d374",
    "lr": 0.007157106691185649,
    "val_loss": 3.437995084303631e-05,
-   "site": "jeanzay"
+   "site": "jeanzay",
+   "current": true
   }
  },
  "slim": {
@@ -1420,7 +1421,8 @@
    "trial_run": "FA-ccin2p3-4e4627d2",
    "lr": 0.006907761182402348,
    "val_loss": 4.174338541166175e-05,
-   "site": "ccin2p3"
+   "site": "ccin2p3",
+   "current": true
   }
  }
 }

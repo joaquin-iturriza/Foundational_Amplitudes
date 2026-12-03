@@ -9,7 +9,8 @@
 
 Points: n = 4, the current setup (D747 lr-only searches zng4_{lloca,slim}_lr_defaults, Suprio's uq2 split, 5e5 test
 events): each network's trial with the lowest observed validation loss in its driver_state.json, read from its
-sigma_stage/preds_test.npz on the site. n = 1..3: no run under the current setup exists; the earlier runs are read
+sigma_stage/preds_test.npz on the site; at n = 1..3 the one-run configs zng<n>_<net>_lr_fixed (data/zng_collab_runs.json)
+once finished. Where no current-setup run has finished, the earlier runs are read
 from the committed benchmark JSONs (uq split, 1e6 test events): LLoCa the from-scratch Z+ng parent n<=k (k >= n, so no
 zero-shot) with the lowest median |ln ratio| at n (zng_joint_benchmark.json); L-GATr slim its only Z+ng run, the n<=3
 parent pre_slim3_A0 (zng_ft_benchmark_r3.json).
@@ -38,6 +39,8 @@ for run in sys.argv[1:]:
         with h5py.File(os.path.join(os.environ["DATA_DIR"], run), "r") as f:
             out[run] = {"std_train_ln": float(np.std(np.log(10.0) * f["bulk_train/bulk/log10_me2"][:1000000]))}
         continue
+    if not os.path.exists(run + "/sigma_stage/preds_test.npz"):
+        continue                                             # not finished: the earlier point stays
     z = np.load(run + "/sigma_stage/preds_test.npz")
     with np.errstate(all="ignore"):
         q = np.log(z["raw_pred"].ravel() / z["raw_truth"].ravel())   # raw_* are linear |M|^2 (zng4_lr_read check row)
@@ -71,22 +74,36 @@ def earlier():
     return pts
 
 
+RUNS = os.path.join(HERE, "data", "zng_collab_runs.json")   # n<=3 current-setup runs: {"<net>|<n>": {site, run, rid}}
+PROC = {1: "zg", 2: "zgg", 3: "zggg", 4: "zgggg"}
+
+
 def collect():
     from analysis.common.readers import site_python
     res = earlier()
-    sel = {net: best_d747(net) for net in ("lloca", "slim")}
+    cur = {}   # (net, n) -> (site, run dir, extra)
+    for net in ("lloca", "slim"):
+        t, site, run = best_d747(net)
+        cur[(net, 4)] = (site, run, dict(trial_run=t["rid"], lr=t["hp"]["training.lr"], val_loss=t["val_loss"]))
+    if os.path.exists(RUNS):
+        for k, r in json.load(open(RUNS)).items():
+            net, n = k.split("|")
+            cur[(net, int(n))] = (r["site"], r["run"], dict(trial_run=r["rid"], lr=r["lr"]))
     by_site = {}
-    for net, (t, site, run) in sel.items():
-        by_site.setdefault(site, []).append(run)
-    by_site.setdefault("ccin2p3", []).append("zng_uq/uq2_zgggg.h5")
+    for (net, n), (site, run, _) in cur.items():
+        by_site.setdefault(site, set()).update({run, "zng_uq/uq2_%s.h5" % PROC[n]})
     got = {}
     for site, args in by_site.items():
-        got.update(site_python(SITE, args, "ZNGCOLLAB", site=site))
-    std = got["zng_uq/uq2_zgggg.h5"]["std_train_ln"]
-    for net, (t, site, run) in sel.items():
-        v = got[run]
-        res[net][4] = dict(v, mse_std=v["mse_log"] / std ** 2, std_train_ln=std, label=run, trial_run=t["rid"],
-                           lr=t["hp"]["training.lr"], val_loss=t["val_loss"], site=site)
+        try:
+            for k, v in site_python(SITE, sorted(args), "ZNGCOLLAB", site=site).items():
+                got[(site, k)] = v
+        except SystemExit as e:   # a run not finished yet (no preds_test.npz) or a CC CPU job pending: keep the rest
+            print(f"{site}: not read ({str(e)[-200:]})")
+    for (net, n), (site, run, extra) in cur.items():
+        if (site, run) not in got:
+            continue
+        v, std = got[(site, run)], got[(site, "zng_uq/uq2_%s.h5" % PROC[n])]["std_train_ln"]
+        res[net][n] = dict(v, mse_std=v["mse_log"] / std ** 2, std_train_ln=std, label=run, site=site, current=True, **extra)
     json.dump(res, open(OUT, "w"), indent=1)
     show(res)
 
@@ -116,9 +133,11 @@ def plot():
             d = res[net]
             ns = [1, 2, 3, 4]
             ax.plot(ns, [d[str(n)][key] for n in ns], "-", color=col[net], lw=1)
-            ax.plot([1, 2, 3], [d[str(n)][key] for n in (1, 2, 3)], mk[net], mfc="none", color=col[net],
-                    label=NAME[net] + ", earlier")
-            ax.plot([4], [d["4"][key]], mk[net], color=col[net], label=NAME[net] + ", current")
+            for cur, lab in ((False, ", earlier"), (True, ", current")):
+                m = [n for n in ns if bool(d[str(n)].get("current")) == cur]
+                if m:
+                    ax.plot(m, [d[str(n)][key] for n in m], mk[net], mfc=col[net] if cur else "none", color=col[net],
+                            label=NAME[net] + lab)
         ax.set_yscale("log")
         vals = [res[net][n][key] for net in res for n in res[net]]
         ax.set_ylim(min(vals) / 3, max(vals) * 1e3)   # the four-entry legend sits above the data
