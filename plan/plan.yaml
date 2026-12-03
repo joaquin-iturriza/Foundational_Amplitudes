@@ -73642,6 +73642,16 @@ entries:
       drive.py''s data_ready to learn the memmap cache (open). Driver restarted (catcase_lr_fullT_drive9, 64G, jeanzay+lxplus):
       15:06 nothing placed: JZ Slurm estimate 100 h for a new job (mine 44 running + 72 queued of other entries), lxplus fits
       0 of the trials at 64G. CC: no memmap cache room (9.5 GB free of the lpnhe group''s 512 GB; v4 cache 18.5 GB + Daniel''s).'
+  - at: '2026-12-03T14:35:17+00:00'
+    text: '2026-12-03 15:35 (owner abd91df3a8f768342): E14206 fixed and acked: sweep_manager._spec_fully_cached called lxplus''s
+      v4 pools missing because 912 of 1153 are load-time default-share mixtures (mix_compose, never stored); @9f0d251f1 a
+      pool counts as present when stored, stubbed, or (a mixture) when its control and default-source pools are built (tests/test_spec_cached_composed.py);
+      lxplus now reads catalog_v4_train and catalog_daniel_train_nob ready. All 13 lr-search trials are placed: v4 6 on lxplus
+      (IDLE), Daniel 3 on lxplus (IDLE: d6889786, 6d12c0fe, 2d119740) + 4 on JZ (PENDING: e26fa440, a96b2e6d, 9c21c54e, 300ee378;
+      Slurm ~100 h); none started, no rate to read. CC move under Joaquin''s 2026-12-03 words (step 9): CC 7.5 GB free of
+      512; copy of 8 run families (12776 files, ~55 GB) to EOS cc_moved/runs running (detach cc_move_copy), CC source digest
+      ccj_c70cbdae7ac2; caches needed on CC: v4 18 GB + Daniel b-free 15 GB (JZ sizes). site pick reads CC GPU wait ~19 h
+      at 32G/4cpu now.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
