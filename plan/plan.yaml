@@ -68107,6 +68107,31 @@ entries:
       and 23:07 ''What you say is not what suprio sees...'' (the question); Joaquin 2026-12-03 ''NONONO, I DON''T WANT MORE
       RUNS'' (respected: 300-step timing runs, no model kept, no Z+ng training); 1.4-1.8x measured in the D749 logs (finding
       2026-12-03T13:51).'
+    fix_at: '2026-12-03T23:23:50+00:00'
+    fix: 'Check 5/6/0 (prior incomplete, the comparison with Suprio''s setup not made): the step asks to compare Suprio''s
+      config, width, batch, GPU and timing definition from existing text; the design says his widths and GPU are not known,
+      but backups/collab_zng/their_claude_2026-12-02.txt (received 2026-12-02) names them: the collaborators run on A30s,
+      the launch they run hard-codes float64, where attention leaves xformers for a slower float64 path, their LLoCa has the
+      diagram encoder on (166k extra parameters), networks 1.78M/1.57M parameters. Also omitted: D526 (Joaquin 2026-11-22:
+      ''training time might be mostly because of how weirdly he implements batches''), and our own float64 rates from the
+      step-18 searches (slim ~13.3 h vs LLoCa ~7.4 h per 2e5 steps; say whether same GPU) and Suprio''s text (Adam, batch
+      1024, validation every 1e3 on 1e5 events). Fix: cite these in prior; make the job''s variants Suprio''s differences,
+      each one change against its as-run cell: float64 for both networks (lloca_z4_f64, slim_z4_f64, and at z1 if his figure''s
+      n=1 point is to be matched), LLoCa with the diagram encoder on, Adam (kept); drop or justify the narrow slim widths
+      16/32 and 8/16 (not his setting; his networks are larger); state which code produced his figure (his or ours) and his
+      timing definition (total wall incl. validation?), from Joaquin''s 23:07 message, and put what the text cannot give (his
+      GPU and timing definition if not A30/as stated) as one plan ask to Joaquin in parallel, not waited on. Check 3 (spread):
+      no run-to-run spread of s/step is cited; cite one (e.g. lloca_z1/slim_z1 of this job against the D749 first-1000-step
+      rates on the same GPU model, or one cell repeated in the job, ~2 min) and state that the 1.4-1.8x gap and each variant''s
+      shift stand above it. Check 4 (thresholds): ''near 1'' has no source; set the yes band from Suprio''s figure ratios
+      (3.6/3.8=0.95 at Z+1g, 5.05/5.0=1.01 at Z+4g) widened by the measured timing spread, and say what yes/no changes (the
+      reading of our slim timing reported to Joaquin). Check 15 (readout): the zng_slim_speed branch is new and has never
+      run; show the PROFILE/Finished-training lines written by it, by one CPU job on the site (site run --job, a few steps
+      of one zng cell through config composition and a forward/backward, D395/D734), or state that the first cell''s output
+      is read before the rest counts. Passing as they stand: one-change variants against as-run cells in one job on one GPU
+      (checks 1, 11); measure moves on existing logs (D749: LLoCa 0.073-0.077 s/step flat over n=1..3, slim 0.109->0.141)
+      (check 2); HETEROSC, target R, batch 1024, float32 from the D747/D749 sweep configs (checks 9, 10, 18); ~0.5 GPU-h,
+      ~10 MB disk; D766 ''no more runs'' respected (300-step timing, no model kept).'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
