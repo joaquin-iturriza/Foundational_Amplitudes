@@ -68177,6 +68177,22 @@ entries:
       model kept); D526 (his batching need not be replicated); 1.4-1.8x, 0.077 and 0.109 measured in the D749 logs (finding
       2026-12-03T13:51); Joaquin 2026-12-02 ''I was also sent this, I assume this is what his claude session gathered from
       going through the repo'' (0.93M, 1.07M, A30, float64).'
+    fix_at: '2026-12-03T23:26:58+00:00'
+    fix: 'Check 1/11 (one-sided size change): the size variant moves only slim to Suprio''s size (hidden 40/80 = 0.93M, about
+      0.60x ours) while LLoCa stays at our 1.61M; his LLoCa is 1.07M (about 0.66x ours, their_claude_2026-12-02.txt). A slim/LLoCa
+      ratio read from shrunk slim against full LLoCa is not his setting and would ''explain'' the gap by the mismatch alone.
+      Fix: add LLoCa at his size (a width or num_heads giving ~1.07M on a CPU build, at Z+1g and Z+4g like slim_w40) and read
+      the size outcome as slim_w40 / lloca_at_his_size, both against their as-run cells. Check 4 (outcome tied to his setting):
+      his text does not say his dtype, nor that his LLoCa runs the diagram encoder (the +166k and the float64 launch in that
+      note are about our step-18 setup). State in the outcome that a yes through float64 or diagrams counts as the explanation
+      only if his figure''s runs had that setting, and add it to the open question to Joaquin (his dtype, diagram encoder,
+      GPU and timing definition), asked in parallel and not waited on. Check 15 (readout of the variants): the f64, Adam and
+      diag variants override a key that fixed_params already sets (training.dtype=float32, training.optimizer=MuonAdamW, model.use_diagrams=false),
+      and the later ++ value has to win. Read each variant''s own log for the setting it ran with (dtype line, optimizer,
+      parameter count including the +166k for diag) before its time counts. Reading only the first cell''s log is not enough
+      for these. Holding: the prior now cites the collaborator note, D526, the step-18 float64 rates (slim/LLoCa 1.8x) and
+      his protocol; the spread comes from lloca_z1 run twice plus the D749 rates 0.077/0.109; the band 0.95/1.01 is sourced
+      from his figure; the cost is ~0.7 GPU-h, logs only; one job on one GPU; D766 is respected.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
