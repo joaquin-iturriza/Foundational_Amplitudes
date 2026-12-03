@@ -69211,6 +69211,8 @@ entries:
     17: 'Maitre tree-level fine-tunes (D761): the 10 ltumk_maitre_ftT_* searches by drive.py on every site once the Maitre
       T seed-42 parent FA-ccin2p3-d0b9df75 ends (runs/ltu_pre_maitre_T/trial_0000/models/model_run0_best.pt), then seed reruns
       43/44'
+    18: 'Maitre tree + one-loop fine-tunes (D761): the 10 ltumk_maitre_ftTL_* searches by drive.py once the Maitre TL1 FA-lxplus-3ea566d9
+      (u u~ -> d d~) and TL3 FA-lxplus-d7243048 (g g -> t t~) parents end (copied to every site), then seed reruns 43/44'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -72912,6 +72914,11 @@ entries:
       if:
       - 'parent ends clean: launch the 10 searches'
       - 'parent fails: fix it from its log, rerun it, then launch'
+    18:
+      feeds: 'Kraemer''s comparison: Maitre against R only, tree + one-loop fine-tune cells'
+      if:
+      - 'parents end clean: copy them to CC/Jean Zay, launch the 10 searches'
+      - 'a parent fails: fix it from its log, rerun it, then launch'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
