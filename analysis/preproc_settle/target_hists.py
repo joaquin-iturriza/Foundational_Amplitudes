@@ -379,7 +379,7 @@ NAMES = {"plain": "no preprocessing",
          "suprio": "$R$ as in eq. 3",
          "hybrid": "mass dimension removed",
          "bw": "eikonal and $Z$ propagator\nremoved",
-         "dipole": "Maitre, learned $c_t$",
+         "dipole": "Maitre",
          "vob": "$V/B$"}
 
 
