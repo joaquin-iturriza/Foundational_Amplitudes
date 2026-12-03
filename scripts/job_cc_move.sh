@@ -10,6 +10,7 @@
 #   src <fam>...      on CC: list every regular file of runs/<fam> and digest it (size, md5) -> $SCRATCH/zz_ccmove/src.json
 #   srcsel <days>     the same over the run dirs tools/cc_move_select.py picks (finished: older than <days>)
 #   split <inodes>    on CC: this move in two (tags <tag>s, <tag>e), the first fitting an inode-capped destination
+#   gone              on CC: drop from src.json the files removed at the source since the digest (gone.txt)
 #   dst <root>        on the destination, after `site copy` put the families under <root> and src.json in $SCRATCH/zz_ccmove/:
 #                     digest the same files there -> $SCRATCH/zz_ccmove/dst.json
 #   delete            on CC, with dst.json copied back to $SCRATCH/zz_ccmove/dst_remote/: compare (every file present and
@@ -54,6 +55,22 @@ for tag, keep in (("s", lambda f: f in s), ("e", lambda f: f not in s)):
     json.dump(sub, open(o + tag + "/src.json", "w"))
     open(o + tag + "/list.txt", "w").write("".join(p + "\n" for p in sorted(sub)))
     print("SPLIT %s files %d GiB %.2f" % (o + tag, len(sub), sum(v[0] for v in sub.values()) / 2**30))
+EOF
+    ;;
+  gone)     # files of src.json removed at the source since the digest (another job's prune): dropped from the move,
+            # listed in $O/gone.txt; a file whose size changed stops it
+    python - "$O" <<'EOF'
+import json, os, sys
+o = sys.argv[1]; root = os.path.join(os.environ["PROJECT_DIR"], "runs")
+src = json.load(open(o + "/src.json"))
+gone = [p for p in src if not os.path.isfile(os.path.join(root, p))]
+changed = [p for p, (b, _) in src.items() if p not in gone and os.path.getsize(os.path.join(root, p)) != b]
+assert not changed, "changed since digested: %d, e.g. %s" % (len(changed), changed[:5])
+open(o + "/gone.txt", "a").write("".join(p + "\n" for p in gone))
+for p in gone:
+    del src[p]
+json.dump(src, open(o + "/src.json.tmp", "w")); os.replace(o + "/src.json.tmp", o + "/src.json")
+print("GONE %d dropped (%s), %d left" % (len(gone), sorted({p.split("/")[0] for p in gone})[:20], len(src)))
 EOF
     ;;
   dst)
