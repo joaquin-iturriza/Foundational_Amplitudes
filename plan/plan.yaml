@@ -60079,9 +60079,9 @@ entries:
         the n=4 lr)'
   owner:
     agent: a48b57363c0d47697
-    state: stopped
+    state: working
     since: '2026-12-03T17:09:59+00:00'
-    state_at: '2026-12-03T20:35:05.387000+00:00'
+    state_at: '2026-12-03T21:03:01.234000+00:00'
     context: 249300
     context_at: '2026-12-03T20:37:57+00:00'
   designs:
@@ -73632,9 +73632,9 @@ entries:
     - 8
   owner:
     agent: abd91df3a8f768342
-    state: stopped
+    state: working
     since: '2026-12-03T14:11:40+00:00'
-    state_at: '2026-12-03T20:38:45.459000+00:00'
+    state_at: '2026-12-03T21:03:04.816000+00:00'
     context: 271518
     context_at: '2026-12-03T21:03:08+00:00'
   findings:
