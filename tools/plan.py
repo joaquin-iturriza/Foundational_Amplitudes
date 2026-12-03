@@ -1612,7 +1612,7 @@ def waited_runs_ended(text):
                                                     "NODE_FAIL") for v in got.values())
 
 
-WAIT_TOKEN_RE = re.compile(r"%s|\b[DE]\d+\b|\ba[0-9a-f]{16}\b|\bdetach(?:ed)?\s+\w|\bsteps?\s+\d+|\b20\d\d-\d\d-\d\d\b"
+WAIT_TOKEN_RE = re.compile(r"%s|\b[DE]\d+\b|\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b|\ba[0-9a-f]{16}\b|\bdetach(?:ed)?\s+\w|\bsteps?\s+\d+|\b20\d\d-\d\d-\d\d\b"
                            % RUN_ID_RE)
 
 
@@ -1630,15 +1630,16 @@ def wait_checkable(text, d=None):
 
 
 def wait_over(text, e=None, d=None):
-    """Why a wait no longer holds, or '': its runs have ended; every plan entry it names (not its own) is done; or a
-    decision recorded after the newest one it names (or after the wait, when recorded) covers an entry it names
-    (guardrails E1: qn_embedding waited on "preproc_settle's adopted target (D624)" for two days after D706 adopted R)."""
+    """Why a wait no longer holds, or '': its runs have ended; or, for a wait recorded with its time (from guardrails on),
+    every plan entry it names (not its own) is done, or a decision recorded after it covers an entry it names
+    (qn_embedding waited on "preproc_settle's adopted target (D624)" for two days after D706 adopted R)."""
     if waited_runs_ended(text):
         return "its runs have ended"
     text = str(text or "")
     others = [x for x in (d or {}).get("entries", []) if not e or x["id"] != e["id"]]
     named = [x for x in others if re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(x["id"]), text)]
-    at = (e.get("step_waits_at") or {}).get(text) if e else None   # waits recorded before guardrails have none
+    at = next((t for k, t in (e.get("step_waits_at") or {}).items()
+               if str((e.get("step_waits") or {}).get(k)) == text), None) if e else None   # none before guardrails
     if at and named and all(x.get("status") == "done" for x in named):
         return "%s done" % ", ".join(x["id"] for x in named)
     try:
@@ -1651,14 +1652,9 @@ def _decided_after(text, named, at):
     c = db() if named else None
     if not c:
         return ""
-    since = None
-    for did in re.findall(r"\bD\d+\b", text):
-        x = decision(did)
-        if x and x["said_at"] and (since is None or x["said_at"] > since):
-            since = x["said_at"]
-    since = max([x for x in (since, parse(at) if at else None) if x], default=None)
-    if since is None:
-        return ""
+    if not at:
+        return ""                      # a wait recorded before its time was kept: no decision is known to be newer
+    since = parse(at)
     try:
         rows = c.execute("SELECT id, covers, said_at FROM decisions WHERE project=? AND in_force=1 ORDER BY said_at DESC",
                          (PROJECT,)).fetchall()
@@ -1722,7 +1718,7 @@ def leave_problems(eid, t=None):
     out = []
     for k in [k for k, _ in nexts(e)]:   # not step_keys: its [1] for an entry with no next step flagged an empty step
         w = (e.get("step_waits") or {}).get(str(k)) or (e.get("step_waits") or {}).get(k)
-        if k in held or (w and not wait_over(w, e, d) and not wait_due(w, t)):
+        if k in held or (w and not waited_runs_ended(w) and not wait_due(w, t)):   # an owner leaves on runs, not on wait_over's reading
             continue
         r = why_moves(e, st, msgs, t, d, checks, sweeps, key=k)
         if r and r[0].startswith("nothing in flight"):
@@ -3066,8 +3062,7 @@ HOLDS_ALL_MIN = 40           # characters: why nothing in the entry can move wit
 def ask_settled(ask, eid):
     """Why a question is already settled, or '' (guardrails A1, backups/review_2026-12-03.txt mechanism A): it names a
     setting of config/decided.yaml without naming the decision that set it (Muon as the default asked at 12-01 14:35
-    and 19:52 after D685), or it asks a GPU go the entry's item already covers (its recorded estimate, set from the
-    approving decision, at or above the figure asked: the catalogue comparison at 12-02 01:15)."""
+    and 19:52 after D685). A GPU go is not judged here: an item's estimate is a total, not what is left of it."""
     sys.path.insert(0, os.path.join(HERE, "tools"))
     try:
         from decided import settled
@@ -3077,18 +3072,6 @@ def ask_settled(ask, eid):
     if rows:
         return "; ".join("%s is %s (%s): act on it; a question to change it names %s" % (
             r["key"], r.get("value", "never " + str(r.get("not"))), r["decision"], r["decision"]) for r in rows)
-    if ask_reason(ask) == "gpu":
-        # the largest figure: "above 100 GPU-h needs your go: ... is 221 GPU-h" asks 221
-        m = max(re.findall(r"(\d+(?:\.\d+)?)\s*gpu-?h", ask, re.I), key=float, default=None)
-        c = db()
-        try:
-            r = c.execute("SELECT est_gpu_hours, decision FROM items WHERE project=? AND id=? AND status='active'",
-                          (PROJECT, eid)).fetchone() if c else None
-        except sqlite3.Error:
-            r = None
-        if m and r and r[0] and float(m) <= float(r[0]):
-            return ("%s GPU-h is within the %g GPU-h the item %s carries (from %s): submit it and report what ran"
-                    % (m, r[0], eid, r[1]))
     return ""
 
 
@@ -3480,7 +3463,7 @@ def cmd_wait(a):
                      "event id, an agent id, `detach <name>`, a step or entry, a date YYYY-MM-DD, or a path the step "
                      "reads; work that waits on nothing of these is not waiting (do it, or drop it)" % (a.id, a.n, a.on[:80]))
         e.setdefault("step_waits", {})[str(a.n)] = a.on
-        e.setdefault("step_waits_at", {})[a.on] = now().isoformat()
+        e.setdefault("step_waits_at", {})[str(a.n)] = now().isoformat()
     print("plan: %s step %d waits on: %s" % (a.id, a.n, a.on))
     ids = wait_run_ids(a.on)
     # what the supervisor will read: its RUN_DONE comes when these runs (per batch) have ended
@@ -3491,8 +3474,8 @@ def cmd_wait(a):
 def cmd_unwait(a):
     with transaction() as (d, st):
         e = entry(d, a.id)
-        w = (e.get("step_waits") or {}).pop(str(a.n), None)
-        (e.get("step_waits_at") or {}).pop(w, None)
+        (e.get("step_waits") or {}).pop(str(a.n), None)
+        (e.get("step_waits_at") or {}).pop(str(a.n), None)
     print("plan: %s step %d no longer waits" % (a.id, a.n))
 
 

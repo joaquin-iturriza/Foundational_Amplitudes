@@ -372,7 +372,9 @@ def _design_allows(item, key):
         x = e and plan.design_fresh(e)
     except BaseException:
         return False
-    return bool(re.search(r"(?<![\w.])%s\b" % re.escape(key), " ".join(str(v) for v in (x or {}).values())))
+    # an undotted key (model, ema) is a common word: the design must set it (model=lloca, ema: true)
+    pat = r"(?<![\w.])%s\b" % re.escape(key) if "." in key else r"(?<![\w.])%s\s*[=:]" % re.escape(key)
+    return bool(re.search(pat, " ".join(str(v) for v in (x or {}).values())))
 
 
 def _run_text(text, args):

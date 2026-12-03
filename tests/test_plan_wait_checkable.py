@@ -37,7 +37,8 @@ def test_free_text_refused(tmp_path, on):
 
 
 @pytest.mark.parametrize("on", ["FA-ccin2p3-12cb7292", "detach zngarch_prod6", "repo-reviewer aa2f7de38f319a5b0",
-                                "step 2 (its figures)", "other's adopted target", "on or after 2026-12-15", "E13191 acked"])
+                                "step 2 (its figures)", "other's adopted target", "on or after 2026-12-15", "E13191 acked",
+                                "repo-reviewer pass over fe50d1b28..b9f39e9f2"])
 def test_checkable_passes(tmp_path, on):
     plan = load(tmp_path); put(tmp_path, {"id": "other", "status": "running"})
     wait(plan, 1, on)
@@ -61,6 +62,29 @@ def test_stale_decision_wait_over(tmp_path, monkeypatch):
     monkeypatch.setattr(plan, "db", lambda: C())
     monkeypatch.setattr(plan, "decision", lambda did: {"said_at": dec[did]} if did in dec else None)
     w = "preproc_settle's adopted target (D624; 'the best preprocessing')"
+    e["step_waits"] = {"1": w}
+    assert plan.wait_over(w, e, d) == ""                          # recorded before its time was kept: never judged
+    e["step_waits_at"] = {"1": "2026-11-30T00:00:00+00:00"}
     assert "D706" in plan.wait_over(w, e, d)
-    dec["D624"] = plan.parse("2026-12-02T00:00:00+00:00")       # no decision after the one it names: still waiting
+    e["step_waits_at"] = {"1": "2026-12-02T00:00:00+00:00"}       # no decision after the wait: still waiting
+    assert plan.wait_over(w, e, d) == ""
+
+
+def test_unrelated_older_decision_leaves_legacy_wait(tmp_path, monkeypatch):
+    # transfer_relmeasure step 4 waits on ladder_data_check's D111 correction; D622 (the 11-28 meeting-plan approval)
+    # covers ladder_data_check but is not what it waits for: a wait without its recorded time is not judged
+    plan = load(tmp_path)
+    put(tmp_path, {"id": "ladder_data_check", "status": "running"})
+    d = plan.load()[0]
+    e = d["entries"][0]
+    w = "ladder_data_check's Jean Zay D111 correction of the ee_bb_nlo pools"
+    e["step_waits"] = {"4": w}
+
+    class C:
+        def execute(self, *a):
+            class R:
+                def fetchall(_):
+                    return [("D622", "meeting_plan,ladder_data_check", "2026-11-28T19:09:00+00:00")]
+            return R()
+    monkeypatch.setattr(plan, "db", lambda: C())
     assert plan.wait_over(w, e, d) == ""

@@ -28,9 +28,12 @@ def test_muon_default_asked_after_d685_refused(monkeypatch):
     assert "training.optimizer is MuonAdamW (D685)" in why and "fine_tune.layer_decay" in why
 
 
-def test_covered_gpu_go_refused(monkeypatch):
-    monkeypatch.setattr(plan, "db", lambda: Db(135.0))   # the item's estimate (synthetic: its value at 01:15 is not kept)
-    assert "within the 135 GPU-h" in plan.ask_settled(CAT_0115, "catalog_case")
+def test_gpu_go_left_to_the_budget_rules(monkeypatch):
+    # an item's estimate is a total, not what is left of it (repo review 2026-12-03): a GPU go is never refused here
+    monkeypatch.setattr(plan, "db", lambda: Db(179.0))
+    assert plan.ask_settled("GPU budget: the extra rerun is 60 GPU-h beyond the 179 GPU-h approved; your go?",
+                            "loop_transfer_uudd") == ""
+    assert plan.ask_settled(CAT_0115, "catalog_case") == ""
 
 
 def test_open_questions_pass(monkeypatch):
@@ -40,9 +43,3 @@ def test_open_questions_pass(monkeypatch):
     assert plan.ask_settled("Scope: extend the L-GATr slim search to 16 trials like LLoCa (102 GPU-h)?", "preproc_settle") == ""
     assert plan.ask_settled("Scope: change training.optimizer back to AdamW (D685) for the KIT rerun?", "x") == ""
 
-
-def test_threshold_figure_not_taken_as_the_cost(monkeypatch):
-    monkeypatch.setattr(plan, "db", lambda: Db(100.0))
-    # preproc_settle 2026-11-29 03:14: the 100 is the rule's threshold, the cost is 221
-    assert plan.ask_settled("GPU budget (CLAUDE.md: above 100 GPU-h needs your go): the one-seed preprocessing test is "
-                            "221 GPU-h, 285 new runs", "preproc_settle") == ""
