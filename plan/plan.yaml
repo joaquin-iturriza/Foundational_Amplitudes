@@ -79125,6 +79125,14 @@ entries:
       treesin_r5), finetune_mechanism 145 (heldoutbbzz_cosrerun2, _wsdrerun3, _snap), ft_edge 49, kit_benchmark 16. Owners:
       only pretrain_data_saving has one (a615bb43cac09b049, entry held); the others have no live owner: routing goes through
       the main session. Not measured: how far the Laplacian PEs move between family A and the H100 or lxplus CPUs.'
+  - at: '2026-12-03T11:01:45+00:00'
+    text: '2026-12-03: step 3 done (cpu_census.py fetch jeanzay + reclassify, data 7e7dee5ae): Jean Zay 2123 logs, 644 scheduler
+      jobs, 0 built the llm4lhc diagram encoder, and none of the 9 unplaced data_saving parents has a run dir in any Jean
+      Zay log. Census over CC, lxplus, Jean Zay: 10313 jobs, 4585 with the diagram encoder, 0 flagged A vs B, 176 unmeasured
+      (finetune_mechanism 98, critical_batch 50, kit_benchmark 28), 9 parents still unplaced (939 parent-job pairs: heldout_r4
+      310, treesin_r4 304, heldoutbbzz 124, heldoutbbzz_cosrerun2 72, _wsdrerun3 72, heldout_r5 28, _wsd 24, treesin_r5 4,
+      zng_uq_w_lr1p89e-3_snap 1): no log on any site names their training node. Routing unchanged from 10:22, handed to the
+      main session.'
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
     '3': '2026-12-03T10:35:04+00:00'
