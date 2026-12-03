@@ -534,7 +534,7 @@ def regress():
         spec = {"kind": "strip", "out": os.path.join(FIG, f"ltr_regress_{p}_{a}_d{k}"), "records": recs,
                 "arms": {v: {"label": RG_LAB[v], "color": col[v], "marker": "o"} for v in ("old", "new", "A", "B")},
                 "ylabel": YLAB, "yscale": "log", "process": LAB[p], "legend": "upper left",
-                "process_loc": "lower right", "ylim": [min(r["y"] for r in recs) / 2.5, None]}   # room under the points for the label
+                "process_loc": "lower right", "ylim": [min(r["y"] for r in recs) / 8, None]}   # room under the points for the label
         sp = os.path.join(HERE, "data", f"step21_{p}_{a}_d{k}.spec.json")
         json.dump(spec, open(sp, "w"), indent=1)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), sp], check=True)
