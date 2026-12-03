@@ -235,9 +235,6 @@ def maitre_spec():
             "ee_tt_loop": (DS["ee_tt_loop"][1], t["ft A3 d10000"][0])}
 
 
-MAITRE_KEYS = ("ee_uug", "ee_uugg", "zg", "zgg", "zggg", "zgggg", "ee_tt_loop")   # maitre_spec's datasets
-
-
 def _learned_lnA(alpha, ptr, n, logD, on, members, sd):
     """(B,) ln sum_t exp(c_t) D_t of wrappers._asym_mu (its own c_t = sd * mean over the term's legs of the bounded
     per-particle readout), in the model's target units (ln|M|^2 minus the run's mean, a constant per process)."""
@@ -263,7 +260,11 @@ def maitre_remote(s):
     import tools.kit_hardps as kh
     from tools.rebuild_run import rebuild
     torch.set_num_threads(int(os.environ.get("SLURM_CPUS_PER_TASK", 1)))
-    os.environ["REBUILD_SET"] = "evaluation.batchsize=1024"   # CPU: the 16384 eval batch is OOM-killed (E14077)
+    # CPU: the 16384 eval batch is OOM-killed (E14077). The A3 runs are diagram networks trained before runs recorded
+    # their Laplacian basis: read them in the CC V100 table (config/model/lloca.yaml); the rebuilt predictions are checked
+    # against the run's own kit_benchmark predictions (pred_check), which a different basis would move
+    os.environ["REBUILD_SET"] = ("evaluation.batchsize=1024,model.lap_pe_legacy_parent=true,"
+                                 "model.lap_pe_tables=[" + os.path.expandvars("$DATA_DIR/lap_pe/catalog_v4_v100.npz") + "]")
     orig, cap = wrappers._asym_mu, []
 
     def hook(mu_raw, alpha, ptr, n, logD, on, members, sd, out=None, logF=None):
@@ -292,7 +293,8 @@ def _maitre_one(src, run, cap, kh, rebuild, torch):
     a_s = kh.target_info(kh.metadata(stem), target)[3]
     tmp = tempfile.mkdtemp(prefix="zz_probe_maitre_", dir=os.environ["SCRATCH"])
     try:
-        return _maitre_read_pool(src, run, cap, rows, a_s, tmp, rebuild, torch)
+        out = _maitre_read_pool(src, run, cap, rows, a_s, tmp, rebuild, torch)
+        return out
     finally:
         shutil.rmtree(tmp, True)
 
@@ -305,12 +307,35 @@ def _maitre_read_pool(src, run, cap, rows, a_s, tmp, rebuild, torch):
     assert exp.cfg.model.get("input_asym_factor", False), f"{run}: not a Maitre (input_asym_factor) run"
     cap.clear()
     with torch.no_grad():
-        exp._collect_predictions(loader)
+        pred, truth, _ = exp._collect_predictions(loader)
     lnA = torch.cat(cap).numpy()
+    perm = np.asarray(exp._role_perm["test"])[:len(lnA)]
     v = np.full(len(rows), np.nan)
-    v[np.asarray(exp._role_perm["test"])[:len(lnA)]] = lnA
+    v[perm] = lnA
     assert np.isfinite(v).all(), f"{run}: an event without a learned factor"
-    return {"run": run, "lnA": base64.b64encode(v.astype(np.float32).tobytes()).decode()}
+    res = np.full(len(rows), np.nan)
+    res[perm] = (np.asarray(pred, np.float64).reshape(-1) - np.asarray(truth, np.float64).reshape(-1))[:len(perm)] \
+        * float(exp.prepd_std[0])
+    chk = _pred_check(src, run, res)
+    print(run, "pred_check", json.dumps(chk), flush=True)
+    return {"run": run, "check": chk, "lnA": base64.b64encode(v.astype(np.float32).tobytes()).decode()}
+
+
+def _pred_check(src, run, res):
+    """The rebuilt model's ln(pred/true) per event against the run's own kit_benchmark/predictions.h5 on the same
+    first NEV bulk_test events: median and max |difference| (nats), None when the run has no stored predictions."""
+    import h5py
+    import tools.kit_hardps as kh
+    fp = os.path.join(run, "kit_benchmark", "predictions.h5")
+    if not os.path.exists(fp):
+        return None
+    stem, target, _ = kh.parse(src)
+    ln = kh.log10_name(stem, target)
+    with h5py.File(fp, "r") as f, h5py.File(kh.h5_path(stem), "r") as t:
+        stored = np.log(10.0) * (f[f"bulk_test/bulk/{ln}"][:len(res)] - t[f"bulk_test/bulk/{ln}"][:len(res)])
+    d = np.abs(res - stored)
+    return {"med_abs_diff": float(np.median(d)), "max_abs_diff": float(d.max()),
+            "med_abs_res": float(np.median(np.abs(stored)))}
 
 
 def maitre_read(log):
@@ -324,6 +349,7 @@ def maitre_read(log):
             have.pop(f"{k}/lnA3", None)
         else:
             have[f"{k}/lnA3"] = np.frombuffer(base64.b64decode(d["lnA"]), dtype=np.float32)
+            have[f"{k}/A3check"] = np.array(json.dumps(d.get("check")))
             have.pop(f"{k}/A3fail", None)
     np.savez_compressed(NPZ, **have)
     print("->", NPZ, sorted(k for k in have if k.endswith("/lnA3")))
@@ -387,6 +413,7 @@ def plot(only=(), split=False):
     import matplotlib.pyplot as plt
     import plot_style as ps
     z = np.load(NPZ)
+    maitre = set(maitre_spec())
     col = {"plain": ps.C.blue, "emis": ps.C.vermillion, "suprio": ps.C.green, "hybrid": ps.C.orange,
            "bw": ps.C.purple, "dipole": ps.C.sky, "vob": ps.C.yellow}
     sf = os.path.join(HERE, "data", "target_hists_summary.json")
@@ -395,7 +422,7 @@ def plot(only=(), split=False):
         if (only and k not in only) or f"{k}/lnM2" not in z.files:
             continue
         T = targets(z, k)
-        if k in MAITRE_KEYS and "dipole" not in T:
+        if k in maitre and "dipole" not in T:
             print(f"  !! target_{k}: no learned Maitre curve ({str(z[f'{k}/A3fail']) if f'{k}/A3fail' in z.files else 'not read yet: maitre-remote, maitre-read'})")
         v = {n: x - np.median(x) for n, x in T.items()}
         if k == "ee_tt_loop":
