@@ -68818,6 +68818,15 @@ entries:
       and events for both. No per-step data/compute split exists (LLOCA_PROFILE_STEP unset). No fixable slowdown found: the
       cost is slim''s width at equal parameters (about 3x the activation memory per token) at a batch where LLoCa is still
       overhead-bound.'
+  - at: '2026-12-03T15:52:46+00:00'
+    text: '2026-12-03 ~18:00 local. Z+4g target figures for the draft (Joaquin 2026-12-03 ''put the panels as different figures
+      and explain all this as it would go in the draft''): three standalone figures figs/target_zgggg_{hist,ymin,shat} (target_hists.py
+      plot-split @ece2714a4, own legends, ordered widest to narrowest target), numbers from the plotted data data/target_split_zgggg.json
+      (b3b912a92): half-width (q84-q16)/2 mass dimension 3.03, plain 2.61, dipole sum 1.39, emission scales 1.06, antenna
+      0.52; range of binned medians vs log10 y_min 9.27/3.50/1.45 (opposite sign)/1.75/0.10, vs ln sqrt(shat) 6.90/3.61/3.21/0.99/0.38.
+      Draft subsection text passed a fresh reviewer (3 rounds), scratchpad target_subsection.txt. rebuild_run.py REBUILD_SET
+      now takes list values (ece2714a4); target_hists maitre-remote passes both Laplacian tables, for the four failed learned-coefficient
+      reads (Z+g, Z+2g, u u~ g, t tbar loop).'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
