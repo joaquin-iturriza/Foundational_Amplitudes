@@ -12,3 +12,12 @@ def test_one_line_when_unchanged(tmp_path):
         again = cg.post_text(items, f)
         assert len(again.encode()) <= 300 and "4 items pending; listed at" in again
     assert len(cg.post_text(items + ["new"], f)) > 10000      # set changed: full list again
+
+
+def test_live_items_drops_cached_unmapped(tmp_path, monkeypatch):
+    import sys
+    sys.path.insert(0, ".claude/hooks")
+    import context_guard as g
+    monkeypatch.setattr(g, "checked_items", lambda: ["a message of Joaquin's on no plan step, x", "model item"])
+    monkeypatch.setattr(g, "unmapped_lines", lambda p: [])
+    assert g.live_items("p") == ["model item"]

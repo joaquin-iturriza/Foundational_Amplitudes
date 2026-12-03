@@ -342,6 +342,13 @@ def checked_items():
         return []
 
 
+def live_items(path):
+    """The cached model items plus the unmapped messages read now: a `plan heard` takes effect at once, not at the next
+    Stop (2026-12-03: 11:10-11:17 stayed listed after they were mapped)."""
+    return [x for x in checked_items() if not x.startswith("a message of Joaquin's on no plan step")] + \
+        unmapped_lines(path)
+
+
 def post_text(got, listed=None):
     """PostToolUse text: the full instruction and list the first time in a turn and whenever the set changes (the
     Stop check clears LISTED), else one line (2026-12-03: 12-15 KB after every call filled the context)."""
@@ -426,7 +433,7 @@ def main():
         if os.path.exists(WANTED) or context_tokens(inp.get("transcript_path")) >= notes_at():
             open(WANTED, "w").close()
             print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext":
-                              post_text(checked_items())}}))
+                              post_text(live_items(inp.get("transcript_path")))}}))
     return 0
 
 
