@@ -76113,8 +76113,8 @@ entries:
     '8': FA-lxplus-ddc0f64b FA-lxplus-929f8c18 FA-lxplus-13900d56 FA-lxplus-9370ddc1 FA-lxplus-cc63ac32 FA-lxplus-734381a0
       FA-lxplus-d6889786 FA-lxplus-6d12c0fe FA-lxplus-2d119740 FA-jeanzay-e26fa440 FA-jeanzay-a96b2e6d FA-jeanzay-9c21c54e
       FA-jeanzay-300ee378
-    '9': detach ccmove2_reads (CC jobs ccj_43f58b10a3db selection+digest of finished runs, ccj_7ec3db773f11 cache census vs
-      open recipes)
+    '9': detach ccmove2_copy (16 site copy streams CC->JZ STORE /lustre/fsstor/projects/rech/itg/ulm49ia/cc_moved/runs and
+      EOS cc_moved/runs); CC jobs ccj_321af6c9cee1 (split), ccj_7ec3db773f11 (pool census)
   handoff:
     state: '2026-12-03 22:20 CET (owner abd91df3a8f768342, closed at context limit). Step 8 (lr search at full T, design passed):
       all 13 trials IDLE on lxplus, none started (v4: FA-lxplus-ddc0f64b 929f8c18 13900d56 9370ddc1 cc63ac32 734381a0; Daniel:
@@ -76262,7 +76262,7 @@ entries:
   step_waits_at:
     '7': '2026-12-03T04:34:34+00:00'
     '8': '2026-12-03T14:34:47+00:00'
-    '9': '2026-12-03T21:09:36+00:00'
+    '9': '2026-12-03T22:10:21+00:00'
   ask: 'Scope: run the 6 Daniel-catalogue trials on CC, either loading data in memory (128G jobs, about 20 h per run on V100,
     new price) or after freeing about 30 GB of CC disk with prune_site.sh; Jean Zay estimates about 100 h before a start and
     lxplus has no 64G slot'
