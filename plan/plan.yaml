@@ -68314,6 +68314,55 @@ entries:
       Check 2: D749 LLoCa 0.073-0.077 s/step against slim 0.109-0.141; earlier float64 searches slim/LLoCa about 1.8x. Check
       3: LLoCa Z+1g run twice in the job plus D749 0.077/0.109; band 0.95/1.01 from Suprio''s figure. Check 5 terms: s/step,
       slim, throughput, tab:arch, float64, A30, Suprio, timing, speed, more runs, anchor, run-to-run.'
+  - at: '2026-12-03T23:52:13+00:00'
+    question: 'D771 (Joaquin 2026-12-03 23:44 ''Can you please then run the lr search for the z+1,2,3g centered at a reasonable
+      lr given the batch and the steps?''): at Z+1g, Z+2g and Z+3g in the current Z+ng setup (batch 1024, 2e5 steps, uq2 split,
+      target R, MuonAdamW cosine), which lr gives each network (muP LLoCa, muP L-GATr slim layout 2.0) its lowest validation
+      mu-MSE, so the per-n points of the collaborator figures are each network at its own searched lr instead of the n=4 lr
+      carried down (D749)?'
+    prior: '(1) n=4 lr-only searches of this setup (D747, sweeps_local/zng4_{lloca,slim}_lr_defaults, 8 trials each): LLoCa
+      best lr 7.15e-3 val 3.44e-5 (2.2e-3 gave 4.30e-5), slim best 6.91e-3 val 4.17e-5 (3.46e-3 4.76e-5, 1.06e-3 6.0e-5).
+      (2) D749 one run per n at the n=4 lr (sweep_config_zng{1,2,3}_{lloca,slim}_lr_fixed.yaml @8d19f46c0): val mu-MSE LLoCa
+      n=1 1.75e-5, n=2 diverged at step 38674 (lr 7.16e-3, near peak), n=3 8.25e-5; slim n=1 2.0e-7, n=2 1.62e-4, n=3 7.0e-5;
+      every run fails the curve test. (3) 2026-11-18 per-n search, older setup (batch 16384, WSD, all HPs searched; analysis/zng_uq/data/b1_search.json):
+      best lr 2.16e-3 / 1.17e-2 / 1.49e-2 / 1.48e-2 at n=1..4; at n=1 1.8-2.2e-3 -> 5.9e-8..1e-6, 8.2e-3 -> 1.1e-5. (4) earlier
+      LLoCa Adam lr 1e-3 n=1 run val 9.9e-8 (finding 2026-12-03T22:41). Difference here: a searched lr per n and network in
+      the current setup, 8 trials each (the n=4 cells'' count). Searched: plan show preproc_settle, site decisions --project
+      FA (lr, Z+ng, zng, D747, D749, D771), docs/results.tex (Z+1g, per-n, lr search).'
+    measure: 'Per search: the best trial''s lr and val mu-MSE (val_loss_no_reg under HETEROSC mu_mse selection, the driver''s
+      objective), whether the best sits inside the window (not in its outer 10% in log lr); then each best scored on the 5e5
+      test events: median |log(|M|^2_pred/|M|^2_true)| with delta plots, per network per n beside the D749 points and the
+      n=4 searched bests (collaborator figures zng_collab_*), curve test (tools/kit_curves.py).'
+    check: 'Validation mu-MSE moves with lr at fixed n in existing data of this batch and steps: n=4 searches 7.15e-3 -> 3.44e-5
+      vs 1.43e-2 -> 2.35e-4 (LLoCa) and 1.06e-3 -> 6.0e-5 vs 6.91e-3 -> 4.17e-5 (slim); at n=1 LLoCa at 7.16e-3 (D749) 1.75e-5
+      vs Adam 1e-3 9.9e-8; old per-n search n=1 2e-3 -> 6e-8 vs 8.2e-3 -> 1.1e-5. The optimum moves with n (old search: 2.16e-3
+      at n=1 to ~1.5e-2 at n>=3).'
+    fixed: 'Everything of sweep/sweep_config_zng4_{lloca,slim}_lr_defaults.yaml (base zng_{lloca,slim}_base, uq2 split, target
+      R as eq. 3, float32, MuonAdamW betas 0.9/0.999, cosine 10% warm-up to 1e-8, Muon wd 0.01, L2 1e-8, no EMA, shared standardization,
+      diagrams off, slim layout 2.0, HETEROSC mu_mse, batch 1024, 2e5 steps single fidelity, validation every 1000 steps,
+      no early stop, seed 42); only recipe (zngarch_uq2_zg/zgg/zggg, as D749), sweep name and lr window differ. Configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_search.yaml
+      @c1dc42933. Window [c/3, 3c] (HPO rule 2 shape, D687), set by hand because sweep/lr_law.py refuses 2e5 steps (fit to
+      72,480): n=1 c=2e-3 [6.67e-4, 6e-3] (old n=1 optimum 2.16e-3; x0.48, the n=4 current/old optimum ratio, = 1.04e-3; Adam
+      1e-3 good; LLoCa 7.16e-3 177x worse); n=2 c=4e-3 [1.33e-3, 1.2e-2] (old 1.17e-2 x0.48 = 5.65e-3; LLoCa diverged at 7.16e-3
+      near peak lr); n=3 c=6e-3 [2e-3, 1.8e-2] (old 1.49e-2 x0.48 = 7.2e-3; n=4 bests 6.9-7.15e-3). Same window for both networks
+      (their n=4 optima agree within 4%). Driver: sweep/drive.py all six configs, --n-trials 8 --wave-sizes 3,3,2 --allow-jeanzay
+      (D769) --disk-gb 0.1 (56-100 MB per run measured on CC).'
+    control: 'The same network at the same n in D749 (one run at the n=4 lr) and the n=4 searched best: same setup, data,
+      batch and steps; the two networks against each other at each n, each at its own searched lr.'
+    seeds: Seed 42 per trial (D645 one seed; the n=4 cells' seed).
+    outcome: 'Yes (lr carried from n=4 was off): a search''s best beats its D749 run by more than the 1.51x val-MSE seed spread
+      (conservative for the median) - the collaborator figures take the searched point. No: within 1.51x - the D749 point
+      stands and the n=4 lr carries. A best in the window''s outer 10% (log lr) is a window miss: the search is extended toward
+      that edge (sweep/extend_sweep.py), stated. COST: 48 trials; LLoCa 24 x ~4.5 h (V100 0.073-0.077 s/step x 2e5 + stages;
+      A100 ~2.9 h), slim 24 x ~6.5-8 h (0.109/0.117/0.141 s/step) = ~110 + ~175 = ~285 GPU-h expected, ~325 at the driver''s
+      per-trial estimates (5.0 / 8.5 h); approved by D771 with D769 (runs anywhere, no GPU-h confirm). Waves 18/18/12 trials;
+      finish ~3 waves x 8-13 h at the width site pick gives. DISK: 0.1 GB per trial, ~5 GB in all, checked by site submit
+      per site.'
+    sources: D771 (the work, its window centred 'at a reasonable lr given the batch and the steps'); D769 (any site, no GPU-h
+      confirm); D747 (n=4 searches, their setup); D749 (one run per n at the n=4 lr, the control); D645 (one seed); D687 (window
+      [c/3, 3c] centred); 1.51x measured val-MSE seed spread (step 6/10 bar in this entry); 0.073-0.141 s/step measured in
+      D749 logs (finding 2026-12-03T13:51); disk 56-100 MB per run measured (du on CC, dead end of 2026-11-28).
+    cells: 'n: 1,2,3; network: lloca, slim'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
