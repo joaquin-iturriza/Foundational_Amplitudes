@@ -69233,6 +69233,12 @@ entries:
       (u u~ -> d d~) and TL3 FA-lxplus-d7243048 (g g -> t t~) parents end (copied to every site), then seed reruns 43/44'
     19: 'Maitre parent-seed control (D761): each ltumk_maitre_ftT cell''s first-8 best rerun from the Maitre T seed-43 parent
       FA-lxplus-4bf5efe7 (runs/ltu_pre_maitre_T/trial_0001) at seeds 42-44 (scripts/job_rerun_trial.sh)'
+    20: 'Cause of the rerun''s regression (first run lower in 45 of 60 cells): 15 reruns of the first run''s bests (Z Z 10^3
+      scratch on V trial_0128, Z Z 10^3 tree-level fine-tune trial_0057, g g -> t t~ 10^4 tree-level fine-tune trial_0016;
+      CC) by scripts/job_rerun_trial.sh, seeds 42-44: X1 muon_weight_decay=0.01 cosanneal_eta_min=1e-08 only (9), X2 the rerun''s
+      parent ltu_pre_shstd_T/trial_0000_r1 with shared_standardization=true target_stats=parent_shared (6); ~4 GPU-h; design
+      recorded 2026-12-03 ~17:40, design-reviewer running; on PASS submit at site pick''s width, then collect and one figure
+      per cell (old, new, X1, X2)'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -72998,6 +73004,11 @@ entries:
       if:
       - 'parent ends clean and the ftT searches are done: submit the 30 reruns'
       - 'parent fails: fix it from its log, rerun it'
+    20:
+      feeds: 'why the D746 rerun is worse than the first run: D738''s fixed Muon settings or the shared standardization (D737/D746)'
+      if:
+      - 'X1 at the new level: the fixed muon_wd/eta_min carry it; report to Joaquin with the figure'
+      - 'X2 at the new level: the shared standardization / parent carries it; report with the figure'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
