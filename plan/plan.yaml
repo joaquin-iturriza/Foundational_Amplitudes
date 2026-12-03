@@ -71879,6 +71879,54 @@ entries:
       decisions (D366, D375, D667, D748, D757). Notes for the owner: transfer_read.py ARMS lacks ftTvb/ftTLvb and their comparisons
       (one-line additions; raw V vs V/B is detected from the data); the sibling V/B fine-tune smoke FA-ccin2p3-9dd4a86b failed
       on ''Interpolation key PROJECT_DIR not found'', which this design''s CPU smoke will hit unless fixed first.'
+  - at: '2026-12-03T14:00:18+00:00'
+    question: 'D758 (Joaquin 2026-12-03 ''Also, the last D=1e3.5 and 1e4 cells seem to be plateauing, probably we need more
+      steps there, and of course an appropriate lr there for all configurations''): at D_train = 10^3.5 and 10^4, do the cells
+      of every arm (scratch on V, scratch V/B x B, tree-level and tree + one-loop fine-tunes on R, tree-level and tree + one-loop
+      fine-tunes on V/B) reach a lower median |ln(|V|_pred/|V|_true)| on the 5000 test events when trained longer, with the
+      lr searched at the new length, so that L(D) at its top two points is read at converged training?'
+    prior: 'Searched docs/results.tex (T_CELL, horizon, steps rule, sec:ladder, longer horizons), plan show loop_transfer_uudd,
+      site decisions (steps): T_CELL {4: 2816, 5: 4576, 6-8: 8000, 9-10: 16000} (sweep/gen_transfer_pilot.py:117), set on
+      ee->dd~ in the ladder study (2026-09-30) and capped at 8000 by the 1-hour rule (D383 ''cap the runs to 1 hour ... if
+      the larger Ds start to plateau, so be it''); the ladder hand-off listed ''longer horizons, last'' (gen_transfer_pilot
+      --horizon, tp3_scr32k_) for D = 10^3.5, 10^4 at the ladder, not run in this study. Curves of this study (finding 2026-12-02T14:17,
+      per-process standardization): validation NLL rising after its minimum in 15 of 60 runs, mostly D <= 10^2.5.'
+    measure: 'New steps: d7 (10^3.5) 13000, d8 (10^4) 21000: the ladder''s own growth of T_CELL per half decade (2816 -> 4576,
+      x1.625) continued from d6''s 8000 where the 1-hour cap (D383, lifted by D758) stopped it (8000 x 1.625 = 13000, x 1.625^2
+      = 21125). Cells: 6 arms (ltumk_shstd_scr, scrvb, ftT, ftTL, ftTvb, ftTLvb) x 3 targets (u u~ -> d d~ main, u u~ -> Z
+      Z, g g -> t t~) x k = 7, 8 = 36 searches, sweep configs generated as their 8000-step twins with only fidelity_schedule.t_steps,
+      the sweep name (suffix _h13k / _h21k) and the lr window changed: lr_law block unchanged, so sweep/lr_law.py sets [c/3,
+      3c] at the new steps (HPO rule 2, rule 6: searched at the production length); batch searched as before. 8 trials (3,3,2)
+      by drive.py; first-8 best rerun at seeds 43, 44; ftT cells also the T seed-43 parent control at seeds 42-44 (as D746).
+      Read: eval_delta on test, transfer_read L(D) with the 10^3.5 and 10^4 points at the new length beside the old, median
+      |ln| headline, delta plots, kinematics, per-region errors; validation curves beside.'
+    check: 'Curves of the 8000-step bests read now (36 runs, d6-d8 of the 4 existing arms, scratchpad hz/curves_d678_shstd.json,
+      from each site''s result files): at d7 and d8 the validation NLL (val_loss_no_reg, the selection metric) has its minimum
+      at the last validation in 22 of 24 runs (the other two at 0.96 of the run) and falls 0.94-2.50 nats over the last quarter;
+      the validation mu-MSE''s running minimum falls x1.06-2.45 over the last quarter (median ~1.4); at d6 3 of 12 have their
+      minimum before 0.9 of the run and 3 fall < 0.6 nats in the last quarter. So the measure moves with steps at d7, d8.
+      The configs change only t_steps and the lr window; same launch path as the passed cells (no smoke needed: no code or
+      config path change, D734).'
+    fixed: 'Everything of the passed D746 rerun design and the two V/B designs (model, inputs, HETEROSC + sign head, MuonAdamW,
+      cosine warm-up 0.10, eta_min 1e-8, muon_wd 0.01, L2 1e-8, layer decay 0.9, shared std, parent_shared, the same parents,
+      D events and test sets, data.seed 42, train_subsample eval 2000), but t_steps and the lr window. Cost: training 0.21
+      h per 8000 steps on these cells (train_cost.json ft and scrvb d7/d8 medians), so 0.341 h at 13000 and 0.551 h at 21000,
+      + 0.014 h start-up: per D 6 arms x 3 targets x 10 runs + 9 T-43 controls = 189 runs; 189 x 0.355 + 189 x 0.565 = 174
+      GPU-h, + test reads ~2 = ~176 GPU-h; without the two V/B fine-tune arms ~119 GPU-h. Disk 378 runs x 9 MB = 3.4 GB.'
+    control: Each cell's own 8000-step search best (same arm, target, D, seeds) is the control for the length; across arms
+      the D746 and V/B designs' comparisons unchanged.
+    seeds: 3 per cell (42 in the search, 43 and 44 at its best), plus the T seed-43 parent control at the ftT cells, as the
+      sibling cells.
+    outcome: 'Per arm, target and D: longer helps when the 3-seed median of median |ln| at the new length is below the 8000-step
+      one by more than band = max(the two arms'' 3-seed max/min, relmeasure''s search spread at that D) (D746 design); not
+      when within. The new length is enough when the new bests'' validation NLL has its minimum before 0.9 of the run or falls
+      less than 0.5 nats over the last quarter (as the d6 cells that settled); still falling at the end: one more x1.625 at
+      that D, designed as the next attempt. The arm comparisons at 10^3.5, 10^4 are then read at the new length (YES at 2
+      of 5 D etc. as D746).'
+    sources: steps <- the ladder T_CELL growth x1.625 per half decade (sweep/gen_transfer_pilot.py:117, user 2026-09-30) and
+      D758 lifting D383's cap; band, 2 of 5 D <- passed D746 design; 'enough' threshold 0.5 nats / 0.9 <- the d6 cells of
+      this read (measured late drops 0-0.6 nats where settled); lr <- HPO rules 2 and 6, D686, D687; cost <- train_cost.json
+      measured training hours; arms <- D746, D748, D757
   step_waits:
     '8': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
     '9': 'FA-lxplus-6575922b FA-lxplus-c648311b FA-jeanzay-382fe899 FA-jeanzay-f450950e FA-jeanzay-02c1238c FA-jeanzay-ae4163d3
