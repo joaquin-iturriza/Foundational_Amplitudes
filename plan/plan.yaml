@@ -57955,7 +57955,7 @@ entries:
   match: zz_meeting_plan_*
   evidence:
     runs: []
-    commit: 0953d66af
+    commit: b7995cb29
     paths:
     - talks/progress_dec2026/main.tex
     - talks/progress_dec2026/talk_figs.py
