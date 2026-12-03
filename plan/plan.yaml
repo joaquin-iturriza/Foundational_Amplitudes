@@ -69857,7 +69857,7 @@ entries:
     decision: D761
   owner:
     agent: a65c5073d915c081b
-    state: working
+    state: closed
     since: '2026-12-03T22:42:17+00:00'
     state_at: '2026-12-03T23:27:03.701000+00:00'
     context: 234444
@@ -73446,29 +73446,32 @@ entries:
       nil, B->old 1.38 beyond 1.08 (share 0.59): the parent swap (shared-standardized parent at D738 values with parent_shared
       stats) carries it. D738''s fixed muon_wd/eta_min cost nothing in any cell (A->B within band, as the priors predicted).'
   handoff:
-    state: '2026-12-03 ~23:40 CET (owner a3179cfe61f2eafad, closed near the context limit). Step 8 (8000-step tree + one-loop
-      V/B fine-tunes): all 15 searches done, 0 failed (E14862 acked); first-8 bests all on Jean Zay (data/fttlvb_bests.txt
-      @cafc4202f). NEXT: site pick FA --jobs 30 --hours 0.3 --allow-jeanzay, then submit the 30 seed 43/44 reruns (data/fttlvb_rerun_args.txt:
-      scripts/job_rerun_trial.sh -- <trial> - s<seed> seed=<seed>; the trial dirs are on Jean Zay, copy them where pick allots),
-      ~9 GPU-h; also the seed-42 bests need their test read (eval_delta); then transfer_read collect/sofar with the ftTLvb
-      arm. Step 21 (why the D746 rerun is worse): A/B design passed 16:59 UTC; 18 CC reruns in flight (data/step20_ids.txt;
-      ecb951b4 and 4b44d470 lost on ccwgslurm0106, replaced by 84b99435 rgB_s42r and 1b9c0e83 rgA_s42r on the interactive
-      partition); read per the design: old, new, A, B per cell, GPU model of each run, figure per cell. CC node ccwgslurm0106
-      has a full /dev/shm (other users'' files): excluded via sites.yaml cluster.exclude + drive.py (3f90f9434) and ExcNodeList
-      on pending jobs; drop the exclude when CC fixes it.'
-    decisions: 'Joaquin''s: D737, D738, D746, D748, D758, D760, D761, D762. Mine: step-21 A/B split (A = rerun setup at old
-      lr/batch, B = A with old muon_wd/eta_min as a named D738 diagnostic) after two FIXes; E14495 not moved (no site finishes
-      the CC queue sooner: lxplus not starting, Jean Zay Priority); the 16k/fttlvb/maitre/ftTvb drivers restarted for the
-      node exclude with --retry-failed limited to node losses; sofar draws cells with n<3 seeds open (repo-reviewer, 9ec883aed).'
-    ruled_out: 'X1 (per-process std, own target stats) in step 21: D737/D746 forbid it; site submit has no exclude key (only
-      drive.py reads sites.yaml cluster.exclude; hand submissions add --hdr=--exclude=ccwgslurm0106).'
-    running: drivers ltu_hz16k_drive4 (step 15), ltu_fttlvb16k_drive2 (step 16), ltu_fttvb_drive2 (step 13), ltu_maitre_scr2
-      (step 14), ltu_maitre_ftT_drive (step 17); step-21 reruns (data/step20_ids.txt); lxplus Maitre parents 4bf5efe7, 3ea566d9,
-      d7243048 (steps 18, 19); step-9 lxplus reruns cc5e8b25 8d1da59d 06458e9e 73f947c9 c5f477fd 892ae45f f43bb250 b6225b17.
-    files: analysis/loop_transfer_uudd/transfer_read.py (sofar fix 9ec883aed), data/transfer_sofar.json (5dbbd33f9), data/fttlvb_bests.txt,
-      fttlvb_rerun_args.txt, step20_args.txt, step20_ids.txt (cafc4202f); sweep/drive.py + sites/sites.yaml exclude (3f90f9434);
-      scripts/job_probe.sh /dev/shm print (8e839a8b1)
-    written: '2026-12-03T22:37:56+00:00'
+    state: '2026-12-04 ~00:35 CET (owner a65c5073d915c081b, closed near the context limit). Step 8: 30 seed 43/44 reruns of
+      the 15 ftTLvb first-8 bests + one seed-42 test-read job (FA-jeanzay-a4793f86, eval_delta on the 15 bests) on Jean Zay,
+      ids in plan wait of step 8; NEXT on their end: site copy the 45 $SCRATCH/zz_delta/ltumk_shstd_ftTLvb_* dirs jeanzay
+      -> ccin2p3 (Jean Zay scratch /lustre/fsn1/projects/rech/itg/ulm49ia/zz_delta, CC /sps/lpnhe/jiturrizaramirez01/tmp/zz_delta;
+      lxplus->jeanzay direct copy times out, go via CC), then LTR_FAM=ltumk_shstd_ python analysis/loop_transfer_uudd/transfer_read.py
+      collect (CC CPU job, call twice) and sofar (arms ftTvb/ftTLvb now read, a2c1f5e5a). Step 9: the 8 lxplus reruns moved
+      to Jean Zay (2b4ffdd7 4ca87892 4dd1b37e 72f9d6fa 50fccb62 56787fd8 6c3eed8c 0d83139b; lxplus twins condor_rm''d), then
+      collect + redraw. Step 21 read and dropped: finding 2026-12-04 (scratch Z Z gap = the rerun search''s lr/batch; g g
+      -> t t~ ftT 59% the parent swap; D738 values cost nothing); figures figs/ltr_regress_<cell>.png with captions in the
+      hand-back (main session decides whether they go to Joaquin). Drivers restarted 12-04 00:07-00:29 (old ones died 23:28-23:30):
+      ltu_hz16k_drive7 (step 15, 30 searches), ltu_fttvb_drive3b (step 13), ltu_maitre_scr3b (step 14), ltu_maitre_ftT_drive3
+      (step 17), ltu_fttlvb16k_drive4 (step 16: its 6 searches had only 6 of 8 trials when the old driver ended rc=0); commands
+      scratchpad restart_*.txt (drive.py now needs --disk-gb; 0.1 used). E14966 held JZ job 1191301 released.'
+    decisions: 'Joaquin''s: D737, D738, D746, D748, D758, D760, D761, D762, D769 (no Jean Zay GPU-h confirm for approved work).
+      Mine: step-21 figure is a strip plot (plot.py kind strip, arms in the legend, x carries no quantity) since the four
+      setups are categories; caption says so. Wait model in site pick/drive.py NOT changed: repick_dest''s finish_h uses hours
+      alone when a site has free fitting slots (Jean Zay 118 fit), so the 186 h Slurm estimate never entered; the idle lxplus
+      trials were the hz16k driver''s (45) whose start-up sync had left lxplus out, so pick --only excluded lxplus and repick_dest
+      returned None (cur not in rows); 29 more ''IDLE'' lxplus runs in the registry were already removed by moves (stale until
+      polled). Fixed the cause: sync_site retries the race messages (6d7a65f95).'
+    ruled_out: The site-pick wait estimate as the reason the lxplus trials did not move (finish_h short-circuits on free slots).
+    running: 'step 8: 31 Jean Zay jobs; step 9: 8 Jean Zay reruns; drivers ltu_hz16k_drive7, ltu_fttvb_drive3b, ltu_maitre_scr3b,
+      ltu_maitre_ftT_drive3, ltu_fttlvb16k_drive4; lxplus Maitre parents 4bf5efe7, 3ea566d9, d7243048 (steps 18, 19).'
+    files: analysis/loop_transfer_uudd/transfer_read.py (regress, arms; a2c1f5e5a..bb1687f1b), data/step21_regress.json, data/fttlvb_rerun_args.txt,
+      tools/plot.py (strip), sweep/drive.py (6d7a65f95), scratchpad restart_*.txt, cap_*.txt, step8_ids.txt, missing8_ids.txt
+    written: '2026-12-03T23:29:36+00:00'
   step_why:
     8:
       feeds: 'D748: does a V/B-trained tree + one-loop pretraining help the V/B fine-tunes on the one-loop targets'
