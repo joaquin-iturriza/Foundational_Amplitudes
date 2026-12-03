@@ -72658,9 +72658,9 @@ entries:
     - 9
   owner:
     agent: a1f0b388dac85e927
-    state: working
+    state: stopped
     since: '2026-12-02T22:08:11.997000+00:00'
-    state_at: '2026-12-03T12:42:38.948000+00:00'
+    state_at: '2026-12-03T13:13:12.747000+00:00'
     context: 273525
     context_at: '2026-12-03T13:04:25+00:00'
   findings:
@@ -80255,9 +80255,9 @@ entries:
     - 1
   owner:
     agent: a10c030b13864d8ce
-    state: stopped
+    state: working
     since: '2026-12-03T12:45:56.325000+00:00'
-    state_at: '2026-12-03T12:58:56.800000+00:00'
+    state_at: '2026-12-03T13:13:49.205000+00:00'
     context: 174211
     context_at: '2026-12-03T13:02:43+00:00'
   step_why:
