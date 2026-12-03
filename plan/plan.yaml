@@ -73610,8 +73610,8 @@ entries:
     state: stopped
     since: '2026-12-03T14:11:40+00:00'
     state_at: '2026-12-03T19:32:44.864000+00:00'
-    context: 239843
-    context_at: '2026-12-03T16:35:42+00:00'
+    context: 258131
+    context_at: '2026-12-03T19:33:42+00:00'
   findings:
   - at: '2026-11-28T19:48:18+00:00'
     text: 'Step 1 collection (CPU, no new run). What exists on both sides: (a) catalog_v4 trial 1262 (68224 steps, width 8)
