@@ -59628,6 +59628,10 @@ entries:
       zng_collab_metrics.py collect and plot (tools/plot.py), curve test each (tools/kit_curves.py), redraw the three collaborator
       figures with current points at every n beside the _v1 versions listing the changes; again with the Z+4g search''s final
       best when waves 2/3 end'
+    23: 'LLoCa Z+2g point = FA-ccin2p3-c6f6acfa''s best checkpoint before its divergence at step 38674 (Joaquin 2026-12-03
+      ''NO, FIND THE LOWEST LOSS FOR THAT RUN BEFORE IT DIVERGED''): eval-only re-read FA-ccin2p3-191f0991 (tools/eval_delta.py,
+      interactive GPU); when it ends: zng_collab_metrics.py collect, plot, redraw the three figures with it as ''LLoCa, current'',
+      caption naming the step'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -60084,6 +60088,11 @@ entries:
       if:
       - 'all six finish clean: redraw and hand back'
       - 'a run breaks: read its log, fix, rerun under the same design'
+    23:
+      feeds: the Z+ng LLoCa against L-GATr slim curves for Suprio's group (D749)
+      if:
+      - 'preds_test.npz written and val_loss_rebuilt matches the log''s best: redraw and hand back'
+      - 'the re-read fails: read its log, fix, re-read'
   owner:
     agent: a2babc773664f7081
     state: working
