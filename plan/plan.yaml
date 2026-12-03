@@ -72400,6 +72400,7 @@ entries:
     '19': FA-lxplus-4bf5efe7
     '9': 'FA-lxplus-cc5e8b25 FA-lxplus-8d1da59d FA-lxplus-06458e9e FA-lxplus-73f947c9 FA-lxplus-c5f477fd FA-lxplus-892ae45f
       FA-lxplus-f43bb250 FA-lxplus-b6225b17 '
+    '20': agent a72a0c363c585a5e7 (design-reviewer)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -73025,6 +73026,7 @@ entries:
     '17': '2026-12-03T15:44:14+00:00'
     '18': '2026-12-03T15:44:15+00:00'
     '19': '2026-12-03T15:44:16+00:00'
+    '20': '2026-12-03T16:14:27+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
