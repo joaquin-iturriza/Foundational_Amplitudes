@@ -66,7 +66,7 @@ def parent_orders_flag(parent):
     return ORDERS_FLAG[src], src, how
 
 
-def command(parent, optimizer, recipe, D, T, run_dir, result_path, exp_name, scratch=False, target_stats="own",
+def command(parent, optimizer, recipe, D, T, run_dir, result_path, exp_name, scratch=False, target_stats="parent_shared",
             orders_from_diagrams=True):
     ft = [] if scratch else [
         f"fine_tune.pretrained_path={os.path.abspath(parent)}/models/model_run0_best.pt",
@@ -99,7 +99,7 @@ def main():
     pname = os.path.basename(os.path.normpath(a.parent))
     assert not (a.scratch and a.keep_parent_stats), "scratch has no parent statistics"
     kind = "scratch" if a.scratch else ("catft_parentstats" if a.keep_parent_stats else "catft")
-    target_stats = "parent_shared" if a.keep_parent_stats else "own"
+    target_stats = "parent_shared"  # D746: never the probe's own statistics; --keep-parent-stats is now the default
     ofd, osrc, ohow = parent_orders_flag(a.parent)
     print(f"CATFT_ORDERS parent source {osrc} ({ohow}): data.orders_from_diagrams={str(ofd).lower()}", flush=True)
     base = os.path.join(a.out, f"{kind}_{pname}_{a.optimizer}")

@@ -10,7 +10,7 @@ the tree levels in the pretraining"), so model and inputs match and only the key
   fine-tune  full retrain from the parent's final model (models/model_run0_best.pt, which the sigma stage, the end of
              the parent's training, leaves as its final model, D276) with layer decay (fine_tune.lr_scale [0.1, 10] around
              training.lr = c, fine_tune.layer_decay [0.75, 1]: --ft-space llrd, the one-loop default) or scratch's window
-             (--ft-space scratch: layer_decay 1, lr_scale [1/3, 3], the tree default); the target's own amplitude stats, the parent's
+             (--ft-space scratch: layer_decay 1, lr_scale [1/3, 3], the tree default); the parent's pooled target mean and sigma (parent_shared, D746), the parent's
              off-shellness scale (as scripts/job_data_saving.sh ft)
 c = 7.82114e-3 (max(T,3000)/17056)^-0.55 min(1, T/3000)^0.5 times the transfer study's D factor (the calibration's law,
 job_data_saving.sh, with HPO rule 2's inverted U below t* = 3000 steps), halved where the calibration cell trained at half lr.
@@ -109,7 +109,7 @@ def write(name, tgt, k, T, arm, rate, parent, lr_factor=1.0, offshell="parent", 
                   "high": float(f"{3 * c:.3g}")}] + space
     else:
         fixed.update({"training.lr": float(f"{c:.4g}"), "fine_tune.pretrained_path": f"{parent}/models/{ckpt}.pt",
-                      "fine_tune.target_stats": "own", "fine_tune.offshell_stats": offshell})
+                      "fine_tune.target_stats": "parent_shared", "fine_tune.offshell_stats": offshell})
         if ft_space == "scratch":
             # step 3 (2026-11-12): the scratch arm's space, the parent's weights the only difference: one param group
             # (layer_decay 1) and lr = c x lr_scale over scratch's [c/3, 3c]

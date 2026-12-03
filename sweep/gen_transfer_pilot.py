@@ -51,7 +51,8 @@ one decade either side instead of CLAUDE.md's half decade:
                       --eff-lr, the rung fine-tune grid's direct search)
                       (--lr-scale; the tp3_ fine-tunes search [1, 100]),
                       fine_tune.layer_decay [0.75, 1], lambda, warm-up, eta_min, EMA;
-                      amplitude stats fitted on the probe (fine_tune.target_stats=own)
+                      the parent's pooled target mean and sigma on the probe (fine_tune.target_stats=parent_shared,
+                      every probe held out of its parent; D746)
   fine-tune, --eff-lr  (*_fte_; the rung fine-tune grid, the user's call 2026-10-02) training.lr itself searched over
                       the given window, no batch scaling, fine_tune.lr_scale = layer_decay = 1: over the 84 ee_uu
                       fine-tune cells the best lr * lr_scale sat at a median 2.3e-3 (half of them in 0.8-7e-3) with no
@@ -480,7 +481,7 @@ def main():
                 out.append(write(name, recipe, T_CELL[k],
                                  ([lr_e] if a.canonical else ft_space) + bsp(k) + (CANON_SPACE if a.canonical else COMMON_SPACE),
                                  {"data.train_subsample": int(round(10 ** (k / 2))), **lr,
-                                  "fine_tune.pretrained_path": a.ft, "fine_tune.target_stats": "own", **osh},
+                                  "fine_tune.pretrained_path": a.ft, "fine_tune.target_stats": "parent_shared", **osh},
                                  n_trials=a.n_trials, lr_law=law,
                                  seed=zlib.crc32(name.encode()) % 2 ** 31 if a.eff_lr or a.canonical else 42,
                                  head=f"Transfer pilot, fine-tune from {os.path.relpath(os.path.dirname(os.path.dirname(a.ft)), os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(a.ft)))))}: {p} on D = 10^{k / 2:g} events."))

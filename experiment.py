@@ -255,12 +255,20 @@ def parent_ckpt_exists(path):
     p = os.path.expandvars(str(path))
     return os.path.exists(p) or os.path.exists(p + ".gz")
 
-def refuse_per_process_std(data_cfg, n_processes):
-    """D737: no per-process standardization of the target in a multi-process run."""
-    if n_processes > 1 and not data_cfg.get("shared_standardization", False) \
-            and not data_cfg.get("allow_per_process_std", False):
+def refuse_per_process_std(data_cfg, n_processes, ft=None, train=True):
+    """D737: no per-process standardization of the target in a multi-process run; D746: no fine-tune that trains on
+    the target standardized with its own statistics (fine_tune.target_stats=own), whatever the process count: a target
+    the parent never saw takes the parent's pooled mean and sigma (parent_shared), a seen one the parent's (parent).
+    An evaluation-only build (train=false: the data tools reading a pool on its own statistics) is not a run."""
+    if data_cfg.get("allow_per_process_std", False):
+        return
+    if n_processes > 1 and not data_cfg.get("shared_standardization", False):
         raise ValueError("D737: data.shared_standardization=false standardizes the target per process; "
                          "refused for a multi-process run (give ++data.allow_per_process_std=true to allow it)")
+    if train and ft is not None and ft.get("pretrained_path", None) and str(ft.get("target_stats", "parent")) == "own":
+        raise ValueError("D746: fine_tune.target_stats=own standardizes the fine-tune's target with its own statistics; "
+                         "use parent_shared (a target the parent never saw) or parent (a seen one) "
+                         "(give ++data.allow_per_process_std=true to allow it)")
 
 class AmplitudeExperiment(BaseExperiment):
     def init_physics(self):
@@ -2658,7 +2666,8 @@ class AmplitudeExperiment(BaseExperiment):
         assert not self.cfg.data.get("level_file") or (
             per_dataset and self.cfg.data.get("shared_standardization", False)), \
             "data.level_file sets the means of data.shared_standardization (per-dataset transforms, one sigma)"
-        refuse_per_process_std(self.cfg.data, len(names))
+        refuse_per_process_std(self.cfg.data, len(names), self.cfg.get("fine_tune", None),
+                               bool(self.cfg.get("train", True)) and not self.warm_start)
         self._amp_npart = {nm: int(npart_of(nm)) for nm in names}   # the head map of a fine-tune reads it
         _pts = getattr(self, "_ft_parent_target_stats", None)
         if prepd_means is None and _pts is not None:

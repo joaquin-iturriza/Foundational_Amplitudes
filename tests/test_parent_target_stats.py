@@ -44,7 +44,8 @@ def _method():
          "preprocess_amplitude": preprocessing.preprocess_amplitude,
          "fit_affine_multiplicity": multiplicity_extrap.fit_affine_multiplicity,
          "parent_target_standardization": parent_target_standardization}
-    exec(compile(ast.Module([fn], []), "experiment.py", "exec"), g)
+    ref = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "refuse_per_process_std")
+    exec(compile(ast.Module([ref, fn], []), "experiment.py", "exec"), g)
     return g["_resolve_amp_preprocessing"]
 
 
@@ -117,7 +118,7 @@ def test_tools_share_the_helper():
     zs = open(os.path.join(ROOT, "tools", "zero_shot_parent.py")).read()
     ft = open(os.path.join(ROOT, "tools", "catalog_ft.py")).read()
     assert "parent_target_standardization(pstats, [N])" in zs
-    assert '"parent_shared" if a.keep_parent_stats' in ft and "fine_tune.target_stats={target_stats}" in ft
+    assert 'target_stats = "parent_shared"' in ft and "fine_tune.target_stats={target_stats}" in ft
 
 def test_signed_magnitude_target_trains_on_abslog():
     """data.signed_magnitude_target: a sign-changing pool resolves to abslog (log max(|x|, s)) with train on and no
