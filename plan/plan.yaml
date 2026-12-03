@@ -78278,7 +78278,7 @@ entries:
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
-    '9': the next owner of extrap_explain (hand-off 2026-12-02; previous owner closed at the context limit)
+    '9': detach cpu_census (cpu_census.py fetch lxplus + CC job ccj_e1ce085f08ce read), then classify and route
   targets:
   - batch: smoke
     wall_h: 1.0
@@ -79096,7 +79096,8 @@ entries:
       redrawn, db9ebf451..), copy_shape_errors/variance gain the reverse row (blue squares; the arm was unlabelled and coloured
       as ''without diagrams'' before: fixed db9ebf451). results.tex ''The reverse direction (2026-12-03)'' 9ba41f597, captions
       c3d2c5120/758c02fe0. Repo review needed for eb3e22cc8..(copy_test.py, mimic_kin.py) and 4e7389de7.'
-  step_waits_at: {}
+  step_waits_at:
+    '9': '2026-12-03T09:39:21+00:00'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
