@@ -71529,6 +71529,7 @@ entries:
     '6': detach ltu_shstd_ft_drive2 (30 fine-tune searches; the 29 Jean Zay quota failures requeued, penalty removed; CC+lxplus
       until Jean Zay is clean, then restarted with --allow-jeanzay) and detach ltu_shstd_scratch_drive3 (30 scratch searches,
       CC+lxplus); then the seed reruns and T-seed-43 controls
+    '7': FA-ccin2p3-b1c09e46 FA-ccin2p3-d205b4c8 FA-ccin2p3-2b12770d FA-ccin2p3-a3b02016 FA-ccin2p3-3524e9ee FA-ccin2p3-21c79064
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -72025,6 +72026,7 @@ entries:
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
+    '7': '2026-12-03T11:37:28+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
