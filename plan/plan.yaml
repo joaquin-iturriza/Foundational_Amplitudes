@@ -80229,7 +80229,7 @@ entries:
   match: zz_guard_*
   evidence:
     runs: []
-    commit: 1ae417d2e
+    commit: 6d3a12129
     paths:
     - .claude/hooks/plot_script_guard.py
     - tests/test_brief_guard_words.py
