@@ -61,7 +61,8 @@ if [ "$SET" = zng_slim_speed ]; then
     # them equal. The D747/D749 runs as configured (sweep configs zng{1,4}_{lloca,slim}_*: base run dir + fixed_params),
     # 300 steps each, then one change each toward Suprio's side (backups/collab_zng/their_claude_2026-12-02.txt: his
     # slim 0.93M and LLoCa 1.07M params; his protocol text: Adam): Adam instead of MuonAdamW, float64, LLoCa with the
-    # diagram encoder, slim at hidden 40/80 (0.93M params); lloca_z1 run twice for the in-job spread.
+    # diagram encoder, slim at hidden 40/80 (0.93M params), LLoCa at 6 and 7 heads (0.91M / 1.24M, his 1.07M between);
+    # lloca_z1 run twice for the in-job spread; a SETTINGS line per variant from its own log.
     #   site submit auto FA scripts/job_step_profile.sh --env STEP_PROFILE_SET=zng_slim_speed --hdr=--mem=32G --hdr=--time=01:30:00
     zng() {   # sweep config -> its base dir and fixed_params as ++overrides (run_trial.build_command's form)
         python - "$PROJECT_DIR/sweep/$1" <<'PY'
@@ -79,18 +80,37 @@ PY
         mapfile -t A < <(zng "sweep_config_${cell%%:*}.yaml"); base="${A[0]}"; A=("${A[@]:1}")
         name="${cell##*:}"
         case "$name" in
-            lloca_z1) run lloca_z1 "$base" "${A[@]}"; run lloca_z1_repeat "$base" "${A[@]}" ;;
+            lloca_z1) run lloca_z1 "$base" "${A[@]}"; run lloca_z1_repeat "$base" "${A[@]}"
+                      run lloca_z1_h6 "$base" "${A[@]}" ++model.net.num_heads=6
+                      run lloca_z1_h7 "$base" "${A[@]}" ++model.net.num_heads=7 ;;
             slim_z1)  run slim_z1 "$base" "${A[@]}"
                       run slim_z1_w40 "$base" "${A[@]}" ++model.net.hidden_v_channels=40 ++model.net.hidden_s_channels=80 ;;
             *)        LLOCA_TORCH_PROFILE=200,10 run "$name" "$base" "${A[@]}"
                       run "${name}_adam" "$base" "${A[@]}" ++training.optimizer=Adam
                       run "${name}_f64" "$base" "${A[@]}" ++training.dtype=float64 ;;
         esac
-        [ "$name" = lloca_z4 ] && run lloca_z4_diag "$base" "${A[@]}" ++model.use_diagrams=true
+        if [ "$name" = lloca_z4 ]; then
+            run lloca_z4_diag "$base" "${A[@]}" ++model.use_diagrams=true
+            run lloca_z4_h6 "$base" "${A[@]}" ++model.net.num_heads=6
+            run lloca_z4_h7 "$base" "${A[@]}" ++model.net.num_heads=7
+        fi
         [ "$name" = slim_z4 ] && run slim_z4_w40 "$base" "${A[@]}" ++model.net.hidden_v_channels=40 ++model.net.hidden_s_channels=80
     done
     for f in "$OUT"/lloca_z4.log "$OUT"/slim_z4.log; do echo "== $f"; sed -n '/TORCH_PROFILE/,+46p' "$f"; done
-    grep -a -h -E "learnable parameters|Peak|peak" "$OUT"/*.log | sort | uniq -c | head -20
+    for f in "$OUT"/*.log; do   # what each variant ran with, from its own saved config (a later ++ override wins)
+        n=$(basename "$f" .log)
+        python - "$OUT/$n/config.yaml" "$n" "$(grep -a -m1 -o '[0-9]* learnable parameters' "$f")" <<'PY'
+import sys, yaml
+try:
+    c = yaml.safe_load(open(sys.argv[1]))
+except OSError:
+    sys.exit(print("SETTINGS", sys.argv[2], "| no config.yaml"))
+t, m = c["training"], c["model"]
+print("SETTINGS", sys.argv[2], "|", sys.argv[3], "| dtype", t["dtype"], "| optimizer", t["optimizer"], "| diagrams",
+      m.get("use_diagrams"), "| heads", m["net"].get("num_heads"), "| hidden", m["net"].get("hidden_v_channels"),
+      m["net"].get("hidden_s_channels"), "| batch", t["batchsize"])
+PY
+    done
     exit 0
 fi
 if [ "$SET" = catalog_case ] || [[ "$SET" == catalog_case_nodiag_* ]] || [[ "$SET" == catalog_case_slim_* ]]; then
