@@ -72015,9 +72015,6 @@ entries:
   - D729
   - D735
   next:
-    7: 'Bring lxplus into step 6''s width: restamp FA-lxplus-e958e09a (CC audit stamps onto lxplus''s copies), then the two
-      memmap caches there (scripts/job_mmap_prebuild.sh with gen_catalog_case --prebuild-args v4_qn and dan_pid), then check
-      site pick verifies lxplus'
     8: 'Step 6, the comparison, with the lr searched at the production length (Joaquin 2026-12-03 rejected T/4): L-GATr slim
       (D721), encoder off (D709), batch 8192, T = 134156 steps for search and production (D710), b-free Daniel catalogue (D646)
       and probes; 4 cells; lr search 4 trials per cell at T, seed 42, window [0.000964, 0.00868] (sweep/gen_catalog_case.py
@@ -74701,18 +74698,12 @@ entries:
       per axis (dan_on_v4.json); check 3: seed spread 0.034-0.10 per axis (dan_on_v4_seed_spread.json), 3 seeds per cell;
       check 5 searched Daniel, dancat, pID, quantum-number, llmcmp, extrap, slim, T/4, quarter in results.tex, plan and decisions.'
   step_why:
-    7:
-      feeds: 'D629: is the switch to catalog_v4 worth it (step 6''s lr search and production run wider with lxplus in)'
-      if:
-      - 'restamp passes (0 not identical): submit both memmap prebuilds on lxplus, then rerun site pick FA verify'
-      - 'restamp reports pools not identical: list them, copy those again from CC (site copy) and restamp again'
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
       if:
       - 'catalog_v4 clearly better (G > bar) on every extrapolation type: YES, switch'
       - 'clearly worse on any type or level on all: NO'
   step_waits:
-    '7': FA-lxplus-af7a3ddd
     '8': FA-jeanzay-a76f3b66 FA-jeanzay-5569de9d FA-jeanzay-168b5026 FA-jeanzay-aea7bf85 FA-jeanzay-69fef920 FA-jeanzay-5cced78d
       FA-jeanzay-f4a83854
   handoff:
