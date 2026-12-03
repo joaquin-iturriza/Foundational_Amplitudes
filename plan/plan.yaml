@@ -69149,6 +69149,9 @@ entries:
     11: 'Zero-shot lines (Joaquin 2026-12-03 ''could you plot the zero shoot performance as a horizontal line of each pretrained
       model?''): 4 eval-only Jean Zay jobs (zero_shot_parent.py --split test --eval-subsample 5000; T on the 3 targets, TL1/2/3
       on theirs), then transfer_read.py zeroshot + sofar (7b29da776); hand back the 3 figures'
+    12: 'Missing u u~ -> d d~ tree+one-loop point at D_train=10^2.5: trial 4 of ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5
+      (FA-ccin2p3-345fce7e) failed on a full /dev/shm on node ccwgslurm0106 (SemLock ENOSPC in the DataLoader); requeued by
+      drive.py --retry-failed (detach ltu_shstd_ft_drive3); draw the point from the search''s best when its 8 trials end'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -72316,6 +72319,11 @@ entries:
       - 'a zero-shot line at or below the fine-tunes at small D_train: the pretraining alone carries the gain, say so with
         the figure'
       - 'zero-shot lines far above every fine-tune: the gain comes from fine-tuning on the target, say so with the figure'
+    12:
+      feeds: the tree + one-loop against tree-only comparison on u u~ -> d d~ at D_train=10^2.5 (D628)
+      if:
+      - 'the search ends with 8 trials: draw its first-8 best on ltr_sofar and hand the figure back'
+      - 'the requeued trial fails again: read its log, fix the cause and requeue once more'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
