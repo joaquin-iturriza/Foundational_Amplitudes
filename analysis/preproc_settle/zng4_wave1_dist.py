@@ -122,7 +122,42 @@ def plot():
               % (net, v["rid"], v["lr"], v["val_loss"], v["mse"], v["median"], v["med_abs"]))
 
 
+QTY = {"mse": (r"$\mathrm{MSE}(\Delta)=\langle\Delta^2\rangle$", True),
+       "median": (r"$\mathrm{med}\,\Delta$", False),
+       "med_abs": (r"$\mathrm{med}\,|\Delta|$", True)}
+
+
+def plot_lr():
+    """One figure per quantity (Joaquin 2026-12-03: "the mse, median delta and our measure's plots"): the quantity
+    against the learning rate, one line per network, its earlier search best (step 18, kit_predict on the same test
+    events, zng4_arch_oldbests.json) as an open square at its lr."""
+    import plot_style as ps
+    from zngarch_launch import best_trial
+    ps.use()
+    res = json.load(open(OUT))
+    old = json.load(open(os.path.join(HERE, "data", "zng4_arch_oldbests.json")))
+    for q, (ylab, logy) in QTY.items():
+        fig, ax = ps.figure()
+        for net in LABEL:
+            col = getattr(ps.C, STYLE[net])
+            t = sorted((v["lr"], v[q]) for v in res["trials"].values() if v["net"] == net)
+            ax.plot(*np.array(t).T, "o-", color=col, label=LABEL[net])
+            ob, _ = best_trial(f"preproc_zngarch_{net}_z4g")
+            ax.plot([ob["hp"]["training.lr"]], [old[net][q]], "s", mfc="none", color=col,
+                    label=LABEL[net] + ", earlier best")
+        ax.set_xscale("log")
+        if logy:
+            ax.set_yscale("log")
+        else:
+            ax.axhline(0.0, color=ps.C.grey, ls=":", label=r"$\mathrm{med}\,\Delta=0$")
+        ax.set_xlabel(r"learning rate $\eta$")
+        ax.set_ylabel(ylab)
+        ps.legend(ax, "upper left")
+        ps.process_label(ax, r"$q\bar q\to Z+4g$")
+        ps.save(fig, os.path.join(HERE, "figs", "zng4_wave1_lr_" + q))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=["collect", "plot"])
-    {"collect": collect, "plot": plot}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["collect", "plot", "plot_lr"])
+    {"collect": collect, "plot": plot, "plot_lr": plot_lr}[ap.parse_args().cmd]()
