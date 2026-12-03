@@ -72597,7 +72597,9 @@ entries:
     '19': FA-lxplus-4bf5efe7
     '9': 'FA-lxplus-cc5e8b25 FA-lxplus-8d1da59d FA-lxplus-06458e9e FA-lxplus-73f947c9 FA-lxplus-c5f477fd FA-lxplus-892ae45f
       FA-lxplus-f43bb250 FA-lxplus-b6225b17 '
-    '21': the design reviewer (a2279843ff7131f62)
+    '21': 'FA-ccin2p3-31469e64 FA-ccin2p3-ecb951b4 FA-ccin2p3-4b44d470 FA-ccin2p3-ef0df568 FA-ccin2p3-bb8dd9b8 FA-ccin2p3-4d3aa8a3
+      FA-ccin2p3-b7cfbddc FA-ccin2p3-9195b94f FA-ccin2p3-22b4027c FA-ccin2p3-11fe2d8e FA-ccin2p3-6de886fd FA-ccin2p3-5ef58b5b
+      FA-ccin2p3-71bc8fcc FA-ccin2p3-14b0bae7 FA-ccin2p3-74e23bba FA-ccin2p3-19f0f13f FA-ccin2p3-b5b31273 FA-ccin2p3-aa044fd3 '
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -73234,7 +73236,7 @@ entries:
     '18': '2026-12-03T15:44:15+00:00'
     '19': '2026-12-03T15:44:16+00:00'
     '20': '2026-12-03T16:14:27+00:00'
-    '21': '2026-12-03T16:58:50+00:00'
+    '21': '2026-12-03T17:05:27+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
