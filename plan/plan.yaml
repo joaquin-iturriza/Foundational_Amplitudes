@@ -77067,7 +77067,7 @@ entries:
       - 'none does: reported with the closest-process analysis as the explanation'
   owner:
     agent: a3c3d1c702eaed3f9
-    state: working
+    state: closed
     since: '2026-12-03T11:00:33.768000+00:00'
     state_at: '2026-12-03T11:00:33.768000+00:00'
   designs:
@@ -78457,19 +78457,18 @@ entries:
     at: '2026-12-02T14:26:07+00:00'
   handoff:
     state: '2026-12-03: step 10 done and sent (reverse t t~ H: per event no copy either way, C_med 0.71 [0.65, 0.75]; distributions
-      undecided D [-0.073, 0.004], m_ttH leans to g g in point values; results.tex 9ba41f597). Step 9 census at 6f0ff7729:
-      CC+lxplus, 9669 jobs, 4585 diagram, 0 flagged A vs B, 176 unmeasured (finetune_mechanism, critical_batch, kit_benchmark;
-      H100/lxplus CPUs never measured), 9 data_saving parents (1012 jobs) unknown node. Jean Zay scan job submitted, read
-      by detach cpu_census_jz; then reclassify and hand routing to the main session. Repo-reviewer af01f588db29164b8 re-checking
-      cpu_census fixes. Step 2 waits on qn_embedding 4a and D623.'
+      undecided D [-0.073, 0.004]; results.tex 9ba41f597). Step 3 (census) closed at 7e7dee5ae: CC+lxplus+Jean Zay, 10313
+      jobs, 4585 diagram, 0 flagged A vs B, 176 unmeasured (finetune_mechanism 98, critical_batch 50, kit_benchmark 28), 9
+      data_saving parents unplaced on every site (939 parent-job pairs); routing handed to the main session. Repo-reviewer
+      af01f588db29164b8 was re-checking cpu_census fixes. Step 2 (storyline 4b) waits on qn_embedding 4a and D623.'
     decisions: 'Joaquin''s: D632, D641/D727 one seed, D734. Mine: lean D by bootstrap with per-observable intervals; reverse
       network drawn in the with-diagrams colour with squares; census families only A/B compared, B includes bisect-inferred
       0026-0063, unmeasured listed apart; parents with no node placed by GPU memory (34.1 GB = V100).'
     ruled_out: as before
-    running: detach cpu_census_jz (JZ CPU scan job)
+    running: none
     files: analysis/extrap_explain/cpu_census.py, data/cpu_census*.json*, tests/test_cpu_census.py, copy_test.py, mimic_kin.py,
       figs/cap_*.txt, docs/results.tex sec:extrap-copy
-    written: '2026-12-03T10:35:05+00:00'
+    written: '2026-12-03T11:02:05+00:00'
   findings:
   - at: '2026-11-28T20:36:53+00:00'
     text: 'Smoke FA-ccin2p3-41e98a01 failed in neighbour_pools.py: the Daniel-catalog standalone dc_gg_ttxh_standalone had
