@@ -67956,6 +67956,63 @@ entries:
       trials of the same launch path wrote (zng4_lr_read.py reproduces 4.4788e-4); measure moves with n (zng_collab_metrics.json
       LLoCa med|ln| 7.0e-6 / 2.85e-4 / 1.54e-3 / 5.16e-4); 1.51 bar from d539s.json; time limits 5 h / 9 h cover the n=4 measured
       or float64-bound times; test events are Suprio''s uq2 5e5 test split as the collaborators'' figures need.'
+  - at: '2026-12-03T12:02:31+00:00'
+    question: 'Joaquin 2026-12-03: ''I want MSE, DELTA which is none of those, and what we use now, as a function of z+1g,
+      2g, 3g, 4g'' (figures for Suprio''s group, sent with n=1..3 from earlier setups only). One current-setup (D747) run
+      per network at Z+1g, Z+2g, Z+3g, so the three figures show current points at every n.'
+    prior: '(a) zng_collab_metrics.py @4c6ac4e92: n=4 D747 wave-1 bests LLoCa FA-jeanzay-4932d374 (lr 7.16e-3) MSE_std 1.79e-6,
+      med|Delta| 5.16e-4; slim FA-ccin2p3-4e4627d2 (lr 6.91e-3) 2.78e-6, 4.59e-4. n=1..3 earlier setups: LLoCa pre_zng1_A2
+      / pre_zng3_A2 med|ln| 7.0e-6, 2.85e-4, 1.54e-3; slim only pre_slim3_A0 (fails curve test) 1.2e-2, 8.8e-3, 1.5e-2. (b)
+      zng_uq_benchmark (LLoCa, our older protocol, MuonAdamW/WSD, batch 16384, 12,500 steps, 5e5 events, emission-scale target):
+      8-trial searches per n tp_zng_hpo_zg/zgg/zggg/zgggg (b1_search.json), best lr 2.16e-3, 1.17e-2, 1.49e-2, 1.48e-2 at
+      n=1..4 (n=2..4 at or near their window top, co-searched with wd, warm-up, eta_min, EMA); protocol-test arm ''ours at
+      batch 1024, 2e5 steps'' median |Delta| 2.9e-4, 1.6e-3, 3.9e-3, 1.2e-2 at n=1..4 (protocol_test_*.json); Suprio''s own
+      LLoCa per n (benchmark.json: 6.9e-6, 2.3e-4, 1.5e-3, 4.4e-3); figures zng_median_delta, zng_protocol_test_delta in docs/results.tex.
+      This design differs: current defaults (float32, cosine, D737/D738/D709), target R, uq2 split, both networks. (c) Step
+      18''s per-n LLoCa runs preproc_zngarch_lloca_n1..n3 were cancelled 12-02 before running. Searched: docs/results.tex
+      (Z+1g..3g, zng_uq, multiplicity, zngarch, pre_zng, pre_slim3, uq2), plan show preproc_settle and zng_uq_benchmark, site
+      decisions D20-D748.'
+    measure: 'Per run, on the 5e5 test events of the uq2 split of its multiplicity (sigma_stage/preds_test.npz, best val checkpoint,
+      HETEROSC mu): MSE of the standardised log amplitude mean((ln pred - ln true)^2)/var_train(ln|M|^2) (arXiv:2505.20280
+      eq. 26), median |Delta|, Delta = |M|^2_pred/|M|^2_true - 1 (Suprio''s metrics.py), median |ln(|M|^2_pred/|M|^2_true)|
+      (D636), by analysis/preproc_settle/zng_collab_metrics.py @4c6ac4e92 (reads zng_collab_runs.json); curve test (tools/kit_curves.py)
+      per run, a failing run flagged in the caption.'
+    check: 'Measures move with n and network on existing runs: LLoCa med|ln ratio| 7.0e-6, 2.85e-4, 1.54e-3, 5.2e-4 at n=1..4;
+      MSE_std 4.9e-8 to 5.9e-5 (zng_collab_metrics.json); n=4 current pair 1.12x (median) and 1.55x (MSE) apart. lr effect
+      on this setup (D747 wave 1, LLoCa n=4): 2.2e-3 -> 5.04e-4, 7.16e-3 -> 5.16e-4 (flat over 3.3x down), 1.43e-2 -> 1.62e-3
+      (3.1x worse at 2x up); slim 1.06e-3 -> 4.97e-4, 3.46e-3 / 6.91e-3 -> 4.59e-4 (flat over 6.5x).'
+    fixed: 'Everything of D747''s configs sweep/sweep_config_zng4_{lloca,slim}_lr_defaults.yaml (bases zng_lloca_base / zng_slim_base,
+      float32, MuonAdamW betas [0.9,0.999], cosine 10% warm-up, eta_min 1e-8, Muon wd 0.01, L2 1e-8, no EMA, shared standardization
+      D737, diagram encoder off D709, slim layout 2.0, target R eq. 3, HETEROSC mu_mse selection, batch 1024, 2e5 steps, validation
+      every 1000, no early stopping, seed 42, uq2 split 1e6/1e5/5e5 data seed 0). Changed only: data.processes_file -> recipes/zngarch_uq2_{zg,zgg,zggg}.yaml,
+      and training.lr fixed at each network''s Z+4g best (LLoCa 7.157e-3, slim 6.908e-3), per the coordinator''s brief for
+      Joaquin''s request. Configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_fixed.yaml @8d19f46c0 (differ from zng4 only
+      in sweep_name, n_trials, processes_file; checked by the reviewer), each one detached trial (sweep/trial_job.sh --detached
+      --hp-idx <n=4 trial''s> --t-steps 200000 --hp training.lr=<lr>), the n=4 trials'' launch path. Inherited non-default
+      keys as in D747''s passed design; amp_orders from the recipe per process.'
+    control: 'LLoCa against L-GATr slim at the same n, data, steps, defaults and lr rule; the D747 n=4 bests complete each
+      curve. Deviation, stated in every caption: n=4 points are the best of an 8-trial lr search, n=1..3 one run each at the
+      carried lr (fewer trials than the n=4 cells; the trial count is put to Joaquin in the hand-back with both prices, the
+      runs go now as the coordinator directed). LR bias, quantified: on this setup the measure is flat for lr down to 3.3x
+      (LLoCa) and 6.5x (slim) below the carried value and 3.1x worse at 2x above; the old per-n LLoCa searches put the n=1
+      optimum ~7x below n=4''s (2.16e-3 vs 1.48e-2, confounded with co-searched HPs) and n=2, 3 within 1.3x of it, so n=2,
+      3 are near their optimum and n=1 sits above it by up to ~7x, where a factor up to ~3 in the measure is possible; the
+      n=1 points are flagged as possibly lr-limited.'
+    seeds: 'One seed (D645): seed 42, as the n=4 trials.'
+    outcome: 'Descriptive (Joaquin asked for the curves). Per n, LLoCa better if slim/LLoCa median |ln ratio| > 1.51, slim
+      better if LLoCa/slim > 1.51, level otherwise; a curve-test failure flagged; n=1 read with the lr caveat. COST: 6 runs.
+      Time per run = n=4 trial time (LLoCa A100 ~3.0 h, V100 ~4.7 h est.; slim V100 8.5 h measured) x the measured LLoCa n-scaling
+      at batch 1024, 2e5 steps on CC V100 (3.61 h n=1, 4.08 h n<=2 vs 7.4 h n=4: 0.49, 0.55; n=3 ~0.66 est.), sum 1.7x: LLoCa
+      5-8 GPU-h, slim 14.5 GPU-h, total ~20-23 GPU-h (estimate; upper bound at the n=4 cost 27-40). Limits 5 h (LLoCa), 9
+      h (slim). WALL: one wave of 6; site pick 13:01: CC 3 free GPUs but my queue ahead, ~70.8 h; lxplus unverified; Jean
+      Zay AVOID for an unwritable sweeps dir, being repaired now (site env jeanzay FA, detached jz_env): submit where pick
+      places them once Jean Zay verifies (its A100 rates: LLoCa 2.9 h). DISK: 6 x ~41 MB = 0.25 GB; free: CC /sps/lpnhe 8.3
+      GB (reviewer''s read today, while the 157 loop seed reruns go out: those write under the loop entry, the 0.25 GB here
+      fits in any case), Jean Zay /lustre/fswork 4.6 TB, lxplus not read; uq2 pools already on all three. One CPU config check
+      per network on zng1 (scripts/job_config_smoke_cpu.sh) goes with the batch (D395/D734).'
+    sources: 1.51 <- measured Z+ng three-seed spread (analysis/finetune_mechanism/data/d539s.json), as in D747's passed design;
+      one seed <- D645; lr carried from n=4 and one run per n <- the coordinator's brief 2026-12-03 for Joaquin's request;
+      7x, 3.3x, 6.5x, 3.1x <- b1_search.json and D747 wave 1 (zng4_lr_read.json)
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
