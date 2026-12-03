@@ -435,7 +435,7 @@ def plot(only=(), split=False, row=False):
             figs = ps.panels(3, width="half")
             axs = [a for _, a in figs]
         else:
-            fig, axs = ps.figure(3, 1) if row else ps.figure(1, 3)
+            fig, axs = ps.figure(3, 1, figsize=(6.9, 2.9)) if row else ps.figure(1, 3)
             axs = np.ravel(axs)
         lo, hi = min(x.min() for x in v.values()), max(x.max() for x in v.values())
         e = np.linspace(lo, hi, 61)
@@ -447,7 +447,7 @@ def plot(only=(), split=False, row=False):
             ms = [_band(axs[i], xv, x, 12, color=col[n], **LS.get(n, {}), **({"label": _lab(n, split)} if split or i == 2 else {}))
                   for n, x in v.items()]
             lo_, hi_ = min(m.min() for m in ms), max(m.max() for m in ms)
-            axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + (2.6 if i == 2 and not split else 0.05) * (hi_ - lo_ + 1e-9))   # headroom: the legend (two lines per entry) sits clear of the curves
+            axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + (2.6 if i == 2 and not split and not row else 0.05) * (hi_ - lo_ + 1e-9))   # headroom: the legend (two lines per entry) sits clear of the curves
             axs[i].set_xlabel(xl.split("\n")[0].rstrip(",") if split else xl); axs[i].set_ylabel(r"$\mathrm{med}_{\rm bin}(T-\mathrm{med}\,T)$")
             axs[i].margins(x=0.06)
             a, b = axs[i].get_xlim()   # ticks off the panel's edges: an edge tick's label would leave the canvas
@@ -468,7 +468,10 @@ def plot(only=(), split=False, row=False):
             plt.close("all")
             continue   # the summary is the full figure's (written below only without split)
         ps.process_label(axs[0], lab)
-        ps.legend(axs[2], "upper right", fontsize=7.5)   # the process label holds panel 0's corner
+        if row:   # the histogram's empty upper-left area, so no panel's data range changes
+            ps.legend(axs[0], "upper left", handles=axs[2].get_lines(), fontsize=5.5)
+        else:
+            ps.legend(axs[2], "upper right", fontsize=7.5)   # the process label holds panel 0's corner
         ps.save(fig, os.path.join(HERE, "figs", f"target_{k}" + ("_row" if row else "")))   # row: Joaquin's draft format, one canvas, three panels
         plt.close(fig)
         if row:
