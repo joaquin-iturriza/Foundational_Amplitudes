@@ -255,7 +255,6 @@ def _learned_lnA(alpha, ptr, n, logD, on, members, sd):
 def maitre_remote(s):
     """On CC (scripts/job_target_hists_cpu.sh): per dataset of `s` (base64 JSON of maitre_spec()), the A3 model
     rebuilt on the same NEV test events as collect and its ln sum_t exp(c_t) D_t per event, in collect's event order."""
-    import shutil, tempfile
     import torch
     import wrappers
     import tools.kit_hardps as kh
@@ -271,26 +270,35 @@ def maitre_remote(s):
     wrappers._asym_mu = hook
     res = {}
     for key, (src, run) in json.loads(base64.b64decode(s)).items():
-        rows = kh.role_rows(src, "test", NEV)
-        stem, target, _ = kh.parse(src)
-        a_s = kh.target_info(kh.metadata(stem), target)[3]
-        tmp = tempfile.mkdtemp(prefix="zz_probe_maitre_", dir=os.environ["SCRATCH"])
-        pool = os.path.join(tmp, "pool.npy")
-        np.save(pool, rows)
-        np.save(pool[:-4] + ".alphas.npy", np.full(len(rows), a_s))
-        exp, loader = rebuild(run, "test", pool, len(rows), event_frame=True)
-        assert exp.cfg.model.get("input_asym_factor", False), f"{run}: not a Maitre (input_asym_factor) run"
-        cap.clear()
-        with torch.no_grad():
-            exp._collect_predictions(loader)
-        lnA = torch.cat(cap).numpy()
-        v = np.full(len(rows), np.nan)
-        v[np.asarray(exp._role_perm["test"])[:len(lnA)]] = lnA
-        assert np.isfinite(v).all(), f"{key}: an event without a learned factor"
-        res[key] = {"run": run, "lnA": base64.b64encode(v.astype(np.float32).tobytes()).decode()}
-        shutil.rmtree(tmp, True)
-        print(key, "done", flush=True)
+        try:
+            res[key] = _maitre_one(src, run, cap, kh, rebuild, torch)
+            print(key, "done", flush=True)
+        except Exception as e:   # one run that cannot be rebuilt leaves the others' reads
+            print("MAITRE_FAIL", key, repr(e)[:400], flush=True)
     print("MAITRE " + json.dumps(res))
+
+
+def _maitre_one(src, run, cap, kh, rebuild, torch):
+    """One A3 run's ln sum_t exp(c_t) D_t on the NEV test events of `src` (maitre_remote)."""
+    import shutil, tempfile
+    rows = kh.role_rows(src, "test", NEV)
+    stem, target, _ = kh.parse(src)
+    a_s = kh.target_info(kh.metadata(stem), target)[3]
+    tmp = tempfile.mkdtemp(prefix="zz_probe_maitre_", dir=os.environ["SCRATCH"])
+    pool = os.path.join(tmp, "pool.npy")
+    np.save(pool, rows)
+    np.save(pool[:-4] + ".alphas.npy", np.full(len(rows), a_s))
+    exp, loader = rebuild(run, "test", pool, len(rows), event_frame=True)
+    assert exp.cfg.model.get("input_asym_factor", False), f"{run}: not a Maitre (input_asym_factor) run"
+    cap.clear()
+    with torch.no_grad():
+        exp._collect_predictions(loader)
+    lnA = torch.cat(cap).numpy()
+    v = np.full(len(rows), np.nan)
+    v[np.asarray(exp._role_perm["test"])[:len(lnA)]] = lnA
+    assert np.isfinite(v).all(), f"{run}: an event without a learned factor"
+    shutil.rmtree(tmp, True)
+    return {"run": run, "lnA": base64.b64encode(v.astype(np.float32).tobytes()).decode()}
 
 
 def maitre_read(log):
