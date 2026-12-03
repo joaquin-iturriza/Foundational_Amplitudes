@@ -69390,7 +69390,7 @@ entries:
     withdrawn_why: Joaquin's '1 yes' (2026-12-03T00:10) approves the ~179 GPU-h rerun under D737 and D738 that the ask priced
   owner:
     agent: a91b9560c651af9e8
-    state: working
+    state: closed
     since: '2026-12-03T11:27:11.098000+00:00'
     state_at: '2026-12-03T11:55:35.612000+00:00'
     context: 294989
@@ -72247,32 +72247,31 @@ entries:
       at 10^4; ftTL below scr at 10^2.5, 10^3 in the new run (7.5e-4 vs 3.3e-3; 2.0e-4 vs 1.7e-3). g g -> t t~: mixed, all
       arms within 2x of 1e-4 at D >= 10^3.5. One seed: no verdict.'
   handoff:
-    state: '2026-12-03 ~08:00 UTC, owner a0ec2f7d5f2a0fbfd closing at ~235k context. D746 rerun: 5 pretrainings done clean
-      (ltu_pre_shstd_T s42 trial_0000_r1, T s43 trial_0001_r1, TL1/TL2/TL3 trial_0000_r1; curves in plan finding 04:00; parents
-      md5-identical on CC, lxplus, Jean Zay). Scratch and fine-tune searches by drive.py (detach ltu_shstd_scratch_drive3,
-      ltu_shstd_ft_drive2; CC+lxplus only while Jean Zay WORK was over quota; restart both with ''--sites ccin2p3 lxplus jeanzay
-      --allow-jeanzay'' when the worker reports Jean Zay clean; commands in scratchpad scr_cmd.txt/ft_cmd.txt). Coordinator:
-      56 of 60 searches done. OPEN ASK (Joaquin 2026-12-03 ''can you show the results we have for now?''): per target, med|ln(|V_pred|/|V_true|)|
-      on test against D_train, scratch / ftT / ftTL, new (shared standardization) beside old (LTR_FAM default), one seed,
-      gaps for unfinished cells, caption saying one seed and 4 cells pending, check_caption. Not started: the driven trials
-      wrote no test preds (no $SCRATCH/zz_delta/ltumk_shstd_* on CC), so first (1) best trial of each finished search: LTR_FAM=ltumk_shstd_
-      transfer_read.best (first 8 trials, D736) and its site from sweeps_local/<sweep>/driver_state.json; (2) scripts/job_eval_delta.sh
-      on those run dirs on the site each lives on (eval-only re-read, REREAD=<run id>, site pick); (3) transfer_read.collect
-      reads only CC (site_python default): add a site argument, or copy the zz_delta dirs to CC with site copy; (4) a new
-      figure function beside answer(): old arms hollow, new filled, same colours; LTR_FAM=ltumk_shstd_ writes data/transfer_read_shstd.*
-      and figs_shstd/ (c85595f36). Then seed reruns s43/s44 of each best (scripts/job_rerun_trial.sh) and 45 T-seed-43 controls,
-      then the full read.'
-    decisions: 'Joaquin''s: D737, D738, D746, D736. Mine: drive.py re-pick stall rule (cc7acecd2: a trial queued over 2x its
-      site''s predicted wait with none of mine running counts its stay as its age again; 62d90b963: a recently moved trial
-      may move again when stalled), for E13253/E13757; Jean Zay allowed in both drivers (site pick placed there; probe pools
-      gg_ttbar_nlo copied CC -> JZ); 29 Jean Zay quota failures requeued with penalty removed (all Disk quota exceeded or
-      no log); transfer_read run family by LTR_FAM (c85595f36).'
-    ruled_out: target_stats own; searching muon_wd/eta_min; a SyntaxError in tracked code on Jean Zay (checkout clean at c85595f36;
-      the line came from no file now matching the job ids)
-    running: detach ltu_shstd_ft_drive2 and ltu_shstd_scratch_drive3 (drive.py, CC+lxplus)
-    files: analysis/loop_transfer_uudd/transfer_read.py; sweep/drive.py; tests/test_drive_repick.py; sweep/sweep_config_ltumk_shstd_*.yaml;
-      scratchpad pre_shstd_curves.json, scr_cmd.txt, ft_cmd.txt, ltr_answer_caption.txt
-    written: '2026-12-03T11:25:50+00:00'
+    state: '2026-12-03 ~13:10 UTC, owner a91b9560c651af9e8 closing at 300k. (1) Results so far handed back and sent to Joaquin:
+      figs_shstd/ltr_sofar (transfer_read.py sofar, data/transfer_sofar.json @9d56aa505; finding 13:15); 56 of 60 search bests
+      read on test (6 eval_delta jobs, all done; 16 lxplus/JZ bests copied to CC). (2) D748 V/B arm: code 3e1c59ee9 (data.target_over_born_tree_r,
+      target_over_born_on_r=[ee_uu_nlo]); configs sweep_config_ltu_pre_vb_TL{1,2,3}, ltumk_shstd_ftTLvb_<target>_d4..8; design
+      PASSED (11:43). CPU launch-path smoke: first two attempts OOM because the eval sets were not capped (ea2da54a 16G, 7a894ede
+      32G); now FA-ccin2p3-5f5b5ec8 (data.eval_subsample=300, 32G) RUNNING but slow (27-35 s/step vs 0.7 s in the shstd smoke
+      cb6e0c9b); control FA-ccin2p3-c213b1cc (shstd TL3 config, same overrides, current code) submitted to tell code drift
+      from V/B; fine-tune smoke FA-ccin2p3-c5971f01 chained afterok on 5f5b5ec8. NEXT: when 5f5b5ec8 exits 0 (log shows ''on
+      V/B [uubar_ddbar_qcdborn_nlo, uubar_ZZ_nlo, uubar_ttbar_qcdborn_nlo], on R the other 20 pools'', seen) submit the 3
+      pretrainings: site submit <site> FA sweep/trial_job.sh --item loop_transfer_uudd --est-gpu-hours 5 --disk-gb 0.05 --hdr=--time=07:00:00
+      -- --sweep-config sweep/sweep_config_ltu_pre_vb_TL<n>.yaml --trial-idx 0 --detached --hp-idx 0 --t-steps 64000 --hp
+      training.lr=1.33e-3; hand back run ids at once (coordinator asks). Placement: site pick 13:00 gave CC ~75 h, lxplus
+      unverified, Jean Zay AVOID (sweeps dir not writable; site env jeanzay fails on github fetch); fine-tune configs point
+      at runs/ltu_pre_vb_TL<n>/trial_0000 (regenerate if the dir differs). Then 15 ftTLvb searches by drive.py and their seed
+      reruns. (3) Step 9: mechanical-worker af39aa54e08f99ad8 submitting 157 seed reruns (rerun_args.txt in the old scratchpad).'
+    decisions: 'Joaquin''s: D746, D737, D738, D736, D748, D375. Mine: tree pools on R and one-loop pools on V/B in the V/B
+      pretraining (D706 for trees; trees have no V/B); ee_uu_nlo kept on R (its V/B is a constant, D375 carried); 16 non-CC
+      bests copied to CC instead of extending collect to other sites (lxplus queue ~5 h, Jean Zay AVOID); sofar figure: three
+      networks (scratch on R, ftT, ftTL), seed 42, new filled / old hollow.'
+    ruled_out: 'the OOM is not the V/B code: it came from uncapped val/test (10000 x 23 pools) in the smoke command'
+    running: FA-ccin2p3-5f5b5ec8, FA-ccin2p3-c213b1cc, FA-ccin2p3-c5971f01 (CPU smokes); drive.py ltu_shstd_scratch_drive3
+      and ltu_shstd_ft_drive2; mechanical-worker af39aa54e08f99ad8 (157 reruns)
+    files: experiment.py (_vb_pool, _tree_on_r); config/amplitudes.yaml; tests/test_resolve_target_keys.py; sweep/sweep_config_ltu_pre_vb_TL*.yaml;
+      sweep/sweep_config_ltumk_shstd_ftTLvb_*.yaml; analysis/loop_transfer_uudd/transfer_read.py (sofar); data/transfer_sofar.json
+    written: '2026-12-03T12:06:15+00:00'
   step_why:
     6:
       feeds: ltu_answer under the setup Joaquin agreed on (D737/D738/D746)
