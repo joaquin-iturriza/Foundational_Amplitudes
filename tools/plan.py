@@ -3078,16 +3078,17 @@ def ask_settled(ask, eid):
         return "; ".join("%s is %s (%s): act on it; a question to change it names %s" % (
             r["key"], r.get("value", "never " + str(r.get("not"))), r["decision"], r["decision"]) for r in rows)
     if ask_reason(ask) == "gpu":
-        m = re.search(r"(\d+(?:\.\d+)?)\s*gpu-?h", ask, re.I)
+        # the largest figure: "above 100 GPU-h needs your go: ... is 221 GPU-h" asks 221
+        m = max(re.findall(r"(\d+(?:\.\d+)?)\s*gpu-?h", ask, re.I), key=float, default=None)
         c = db()
         try:
             r = c.execute("SELECT est_gpu_hours, decision FROM items WHERE project=? AND id=? AND status='active'",
                           (PROJECT, eid)).fetchone() if c else None
         except sqlite3.Error:
             r = None
-        if m and r and r[0] and float(m.group(1)) <= float(r[0]):
+        if m and r and r[0] and float(m) <= float(r[0]):
             return ("%s GPU-h is within the %g GPU-h the item %s carries (from %s): submit it and report what ran"
-                    % (m.group(1), r[0], eid, r[1]))
+                    % (m, r[0], eid, r[1]))
     return ""
 
 

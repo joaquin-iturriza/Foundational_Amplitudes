@@ -39,3 +39,10 @@ def test_open_questions_pass(monkeypatch):
                             "loop_transfer_uudd") == ""
     assert plan.ask_settled("Scope: extend the L-GATr slim search to 16 trials like LLoCa (102 GPU-h)?", "preproc_settle") == ""
     assert plan.ask_settled("Scope: change training.optimizer back to AdamW (D685) for the KIT rerun?", "x") == ""
+
+
+def test_threshold_figure_not_taken_as_the_cost(monkeypatch):
+    monkeypatch.setattr(plan, "db", lambda: Db(100.0))
+    # preproc_settle 2026-11-29 03:14: the 100 is the rule's threshold, the cost is 221
+    assert plan.ask_settled("GPU budget (CLAUDE.md: above 100 GPU-h needs your go): the one-seed preprocessing test is "
+                            "221 GPU-h, 285 new runs", "preproc_settle") == ""
