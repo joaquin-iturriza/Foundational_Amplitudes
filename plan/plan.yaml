@@ -80877,6 +80877,8 @@ entries:
     - tests/test_state_claims.py
     - tests/test_submit_interactive.py
     - tools/plot.py
+    - worktrees/wt-relaycheck/.claude/hooks/relay_check.py
+    - worktrees/wt-relaycheck/tests/test_relay_check.py
   dead_ends: []
   asks:
   - ask: 'Scope: two settings Joaquin holds. (1) Register the figure read gate in .claude/settings.json (PreToolUse Read ->
