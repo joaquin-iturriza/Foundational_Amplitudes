@@ -30,6 +30,8 @@ A command is refused (exit 2, every reason found) when
              the named site: its run would abort at start (BaseExperiment._init_directory).
   data       a FA training job whose recipe's pools are not prebuilt on the named site (tools/check_site_data.py run
              there), unless it is chained afterok on that site's prebuild run of the recipe (see data()).
+  interactive  an eval-only submission (REREAD=, or a script named eval/score/zero_shot) under 1 GPU-h without
+             --interactive, or a `site run --job` eval, while the site's interactive partition has a free GPU.
 Each check's verdict is the old guard's on the same command (tests/test_hooks_real.py replays the night's submissions
 through both). It fails closed on a submission like design_guard did; a command that submits nothing is never refused.
 Env for tests: the PLAN_* variables of tools/plan.py; SUBMIT_RUNS_DB (default the site registry); HOME (placement)."""
@@ -395,6 +397,76 @@ def _run_text(text, args):
             if m and m.group(0) not in parts:
                 parts.append(m.group(0))
     return "\n".join(parts)
+
+
+# ------------------------------------------------------------------ interactive (Joaquin 2026-12-03)
+# "How long can it take to do a simple evaluation, use an interactive session, how many times do I have to say this?"
+# An eval-only submission (REREAD= set, or a script named for eval, score or zero_shot: job_eval_delta*.sh,
+# job_zero_shot_parent.sh, ...) under 1 GPU-h in all goes to the site's interactive partition (`site submit
+# --interactive`) whenever that partition has the GPUs free now (`site pick --hours` offers it then, D589); a CPU
+# eval goes as a batch or `site run --job` CPU job only when no interactive GPU is free. Replay: FA-ccin2p3-a8581dec.
+# Only a site with an interactive_partition (CC) is read: an eval reads runs on its own site.
+EVAL_NAME = re.compile(r"(?:^|/)[^/\s]*(?:eval|score|zero_shot)[^/\s]*\.(?:sh|py)$")
+INTERACTIVE_MAX_GPUH = 1.0
+
+
+def interactive_free(site):
+    """Free GPUs now on `site`'s interactive partition, 0 when it has none or cannot be read; SUBMIT_INTERACTIVE_FREE
+    ("ccin2p3=2,...") stands in for the read in tests."""
+    fake = os.environ.get("SUBMIT_INTERACTIVE_FREE")
+    if fake is not None:
+        return dict((k, int(v)) for k, v in (p.split("=") for p in fake.split(",") if "=" in p)).get(site, 0)
+    if os.environ.get("SUBMIT_TEST") == "1":
+        return 0            # a test never reads a cluster
+    try:
+        import importlib.machinery, shutil
+        st = importlib.machinery.SourceFileLoader("site_tool", shutil.which("site")).load_module()
+        sc = st.site_of(site)
+        return st.interactive_free(sc) if sc.get("interactive_partition") and sc.get("scheduler") == "slurm" else 0
+    except Exception:
+        return 0            # not readable: the interactive partition is not offered
+
+
+def interactive_check(cmd, segs):
+    out, evals, gpu_h, cpu_runs = [], [], 0.0, []
+    reread = bool(REREAD.search(cmdparse.code_text(cmd)))
+    for toks in segs or []:
+        if toks[:2] == ["site", "submit"]:
+            s = site_submits([toks])
+            if not s:
+                continue
+            site, project, script, item, est, _ = s[0]
+            if "--interactive" in (toks[:toks.index("--")] if "--" in toks else toks):
+                continue
+            if reread or EVAL_NAME.search(script):
+                evals.append((site, script, asks_gpu(script)))
+                gpu_h += max(est or 0.0, 0.0) if asks_gpu(script) else 0.0
+        elif toks[:2] == ["site", "run"] and "--job" in toks and "--" in toks:
+            head, body = toks[2:toks.index("--")], toks[toks.index("--") + 1:]
+            pos = [t for t in head if not t.startswith("-")]
+            if pos and (reread or any(EVAL_NAME.search(t) for t in body)):
+                cpu_runs.append(pos[0])
+    if gpu_h >= INTERACTIVE_MAX_GPUH:
+        return out
+    seen = {}
+    for site, script, gpu in evals:
+        for s in (["ccin2p3"] if site == "auto" else [site]):
+            free = seen.setdefault(s, interactive_free(s))
+            if free >= 1:
+                out.append("interactive: `site submit %s ... %s` is an eval-only job (%s, %.2f GPU-h in all, under %g) and "
+                           "%s's interactive partition has %d free GPU%s now: submit it with --interactive (Joaquin "
+                           "2026-12-03: \"use an interactive session, how many times do I have to say this?\")%s"
+                           % (site, script, "REREAD" if reread else "an eval script", gpu_h, INTERACTIVE_MAX_GPUH, s,
+                              free, "s" if free != 1 else "", "" if gpu else
+                              "; a CPU eval goes as a CPU job only when no interactive GPU is free"))
+                break
+    for site in cpu_runs:
+        free = seen.setdefault(site, interactive_free(site))
+        if free >= 1:
+            out.append("interactive: `site run --job %s` runs an eval on CPU while %s's interactive partition has %d "
+                       "free GPU%s: submit its job script with `site submit %s FA <job.sh> --interactive` (Joaquin "
+                       "2026-12-03: \"use an interactive session\")" % (site, site, free, "s" if free != 1 else "", site))
+    return out
 
 
 def decided_check(cmd, segs):
@@ -1161,7 +1233,8 @@ def problems(inp):
     checks = (("placement", lambda: placement(cmd, scan)), ("hpo", lambda: hpo(cmd)), ("plot", lambda: plot(cmd, segs)),
               ("design", design_check), ("budget", lambda: budget(cmd, segs)), ("data", lambda: data(segs)), ("rundir", lambda: rundir(segs)),
               ("expect", lambda: expect(segs)), ("epoch", lambda: epoch(segs)), ("wall", lambda: wall(segs)), ("cache", lambda: cache_delete(segs)),
-              ("datadelete", lambda: data_delete(segs)), ("decided", lambda: decided_check(cmd, segs)))
+              ("datadelete", lambda: data_delete(segs)), ("decided", lambda: decided_check(cmd, segs)),
+              ("interactive", lambda: interactive_check(cmd, segs)))
     out = []
     for name, f in checks:
         if only and name not in only:
