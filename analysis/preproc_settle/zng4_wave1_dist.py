@@ -122,9 +122,10 @@ def plot():
               % (net, v["rid"], v["lr"], v["val_loss"], v["mse"], v["median"], v["med_abs"]))
 
 
-QTY = {"mse": (r"$\mathrm{MSE}(\Delta)=\langle\Delta^2\rangle$", True),
-       "median": (r"$\mathrm{med}\,\Delta$", False),
-       "med_abs": (r"$\mathrm{med}\,|\Delta|$", True)}
+R = r"\ln(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})"
+QTY = {"mse": (r"$\langle[" + R + r"]^2\rangle$", True),
+       "median": (r"$\mathrm{med}\," + R + r"$", False),
+       "med_abs": (r"$\mathrm{med}\,|" + R + r"|$", True)}
 
 
 def plot_lr():
@@ -149,7 +150,8 @@ def plot_lr():
         if logy:
             ax.set_yscale("log")
         else:
-            ax.axhline(0.0, color=ps.C.grey, ls=":", label=r"$\mathrm{med}\,\Delta=0$")
+            ax.axhline(0.0, color=ps.C.grey, ls=":", label="no bias")
+            ax.ticklabel_format(axis="y", style="sci", scilimits=(0, 0), useMathText=True)
         ax.set_xlabel(r"learning rate $\eta$")
         ax.set_ylabel(ylab)
         ps.legend(ax, "upper left")
