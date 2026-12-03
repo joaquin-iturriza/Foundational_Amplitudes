@@ -86,6 +86,13 @@ def require_audit(cfg, where=""):
     sweep_dir = (cfg.get("paths") or {}).get("sweep_dir") or ""
     if any(os.path.isdir(os.path.join(d, str(cfg.get("sweep_name")))) for d in (os.path.join(root, "sweeps_local"), sweep_dir) if d):
         return cfg   # a sweep started before this rule (driven, or on a site: --extend) goes on as it was
+    import sys
+    sys.path.insert(0, os.path.join(root, "tools"))
+    from decided import sweep_departures   # config/decided.yaml: Joaquin's decided settings (guardrails C2)
+    bad = sweep_departures(cfg)
+    if bad:
+        raise SystemExit("%sdeparts from decided settings (config/decided.yaml): %s. Set the decided value, or name the "
+                         "decision allowing it in decided_exempt {key: D<n>}" % (where + ": " if where else "", "; ".join(bad)))
     settled = sorted({e.get("name") for e in cfg.get("search_space") or []} & SETTLED)
     if settled:
         raise SystemExit("%s%s are settled defaults (D738: muon_weight_decay 0.01, cosanneal_eta_min 1e-8, "

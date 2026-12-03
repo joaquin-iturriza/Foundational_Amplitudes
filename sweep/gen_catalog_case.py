@@ -63,7 +63,7 @@ def cell_config(name):
     fp["data.use_PIDs"] = "true" if emb == "pid" else "false"
     c = law_c()
     cfg.update(sweep_name=f"catcase_{name}_fullT", n_trials=4, fixed_params=fp,
-               fidelity_schedule={"t_steps": [T]},
+               fidelity_schedule={"t_steps": [T]}, production_steps=T,
                search_space=[{"name": "training.lr", "type": "float_log", "low": c, "high": 9 * c}])
     cfg.pop("lr_law")   # the window is set by hand: D696 centres it at 3x the law (lr_law's own window is [c/3, 3c])
     cfg["dyhpo"]["n_startup"] = 3

@@ -1,0 +1,25 @@
+# Joaquin's decided run settings, one row per key: the value every new run uses, or a value no run may use (not:).
+# Read by tools/decided.py: tests/test_decided_defaults.py (config/ and the sweep template carry them),
+# sweep/lr_law.py require_audit (every sweep generator, before submission) and .claude/hooks/submit_guard.py (run.py
+# overrides in a submitted command or job script). A run that departs names the key and the decision allowing it:
+# a sweep config in decided_exempt {key: D<n>}, a submission in its entry's passed design ("<key> D<n>").
+# The Z+ng reruns run under these values (D747).
+- {key: training.optimizer, value: MuonAdamW, decision: D685}
+- {key: training.muon_weight_decay, value: 0.01, decision: D738, searched: false}
+- {key: training.cosanneal_eta_min, value: 1.0e-8, decision: D738, searched: false}
+- {key: training.scheduler, value: CosineAnnealingLR, decision: D685}
+- {key: training.cosanneal_warmup_frac, value: 0.1, decision: D685}
+- {key: training.regularization_lambda, value: 1.0e-8, decision: D685}
+- {key: ema, value: false, decision: D685}
+- {key: fine_tune.layer_decay, value: 0.9, decision: D711}
+- {key: model, value: lgatr_slim, decision: D721}
+- {key: model.use_diagrams, value: false, decision: D709}
+- {key: data.shared_standardization, value: true, decision: D737}
+- {key: data.allow_per_process_std, value: false, decision: D737}
+- {key: fine_tune.target_stats, not: own, decision: D746}
+- {key: data.target_physics_factor, value: true, decision: D706}
+- {key: data.target_physics_orders, value: true, decision: D706}
+- {key: data.target_physics_antenna, value: true, decision: D706}
+- {key: data.target_physics_dim_ref, value: shat, decision: D706}
+- {key: data.target_physics_dim_only, value: true, decision: D706}
+- {key: data.target_physics_iden, value: true, decision: D706}
