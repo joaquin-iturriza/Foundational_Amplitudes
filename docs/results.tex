@@ -20568,7 +20568,8 @@ verdicts are void ($t\bar tH$ and $t\bar tg$ not separable in the median). In ca
 embedding. One seed each. So the network does not just mimic a close example: it does on one final state
 ($t\bar tZ$), near the $t\bar tH$ threshold it leans toward the trained $q\bar q$ shape, and taking the diagrams away
 moves the prediction toward the neighbour on the three pairs it does not copy with them ($t\bar tZ$ copies either
-way). Open: the reverse direction ($u\bar u\to t\bar tH$ held out, $gg\to t\bar tH$ trained), which needs training.
+way). The reverse direction ($u\bar u\to t\bar tH$ held out, $gg\to t\bar tH$ trained) does not copy per event
+either; its distributions are read in the paragraph on the reverse direction below.
 
 \paragraph{Extra legs: halfway between the probe and its parent (2026-12-01).} Each of Daniel's 40 held-out $2\to4$
 probes is a trained $2\to3$ process $P$ plus a gluon (20) or a photon (20). On the probe's first 2000 validation
@@ -20784,6 +20785,61 @@ does not show in the distributions. One seed.
 counts per bin of 2000 validation events against $m_{t\bar tH}$, $m_{t\bar t}$, $p_T^H$ and $y_H$; the truth, the
 prediction (events weighted by $|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true}$) and the trained process's truth
 at the same momenta; below, each over the truth.}\label{fig:extrap_mimic_kin_tth}
+\end{figure}
+
+\paragraph{The reverse direction (2026-12-03).} Daniel's network with diagrams retrained with $gg\to t\bar tH$ in its
+training and the five $q\bar q\to t\bar tH$ out, every other setting as the forward network's (seed 42, trained on
+lxplus, read on CC CPU nodes with its own Laplacian basis), read on $u\bar u\to t\bar tH$'s first 2000 validation
+events. Per event it does not copy: the median shape error is $0.287$ against its own truth and $0.407$ against
+$gg\to t\bar tH$'s truth at the same momenta, $C_{\rm med}=0.71$, $[0.65, 0.75]$, and the copy slope $b=-0.01$; the
+pair is separable (the truths' median difference is at least $0.333$ against the network's own error of $0.0773$ on
+$gg\to t\bar tH$). With the forward $0.83$, $[0.77, 0.88]$, there is no per-event copy in either direction, the
+design's no branch. The distributions are undecided, $D\in[-0.073, 0.004]$: $m_{t\bar t}$ keeps its own shape (its
+lean $[-0.150, -0.070]$), while in $m_{t\bar tH}$ the prediction lies nearer $gg\to t\bar tH$'s curve ($0.079$
+against $0.135$ to its own truth) with an interval holding 0, $[-0.011, 0.092]$: a few high-mass events carry much of
+$gg\to t\bar tH$'s weight at these momenta (its effective count is $315$ of the 2000). Above threshold the
+prediction's $\sqrt{\hat s}-\sum m_f$ histogram lies on $gg\to t\bar tH$'s, not on its own truth, while
+$\cos\theta_t$ follows its own (fig.~\ref{fig:extrap_copy_kin_tth_rev}): the threshold shape of the trained $gg$
+process is taken up in the $t\bar tH$ mass, and nowhere event by event. The swap leaves the network unchanged
+elsewhere: the median best $\mathrm{val\_loss\_no\_reg}$ over the $1347$ processes both networks trained on is
+$-3.0451$ against the forward network's $-3.0455$. One seed each.
+% src: python3 analysis/extrap_explain/copy_test.py @d11ed1a03
+% claim: pairs.DlessIn_swaptth|dc_gg_ttxh_at_dc_uux_ttxh.med_shape_own=0.287
+% claim: pairs.DlessIn_swaptth|dc_gg_ttxh_at_dc_uux_ttxh.med_shape_nb=0.407
+% claim: pairs.DlessIn_swaptth|dc_gg_ttxh_at_dc_uux_ttxh.C_med=0.71
+% claim: pairs.DlessIn_swaptth|dc_gg_ttxh_at_dc_uux_ttxh.C_med_95.0=0.65
+% claim: pairs.DlessIn_swaptth|dc_gg_ttxh_at_dc_uux_ttxh.C_med_95.1=0.75
+% claim: pairs.DlessIn_swaptth|dc_gg_ttxh_at_dc_uux_ttxh.slope=-0.01
+% claim: pairs.DlessIn_swaptth|dc_gg_ttxh_at_dc_uux_ttxh.relabel_true_med_lo=0.333
+% claim: pairs.DlessIn_swaptth|dc_gg_ttxh_at_dc_uux_ttxh.med_N_own=0.0773
+% claim: pairs.DlessIn|dc_uux_ttxh_at_dc_gg_ttxh.C_med=0.83
+% claim: pairs.DlessIn|dc_uux_ttxh_at_dc_gg_ttxh.C_med_95.0=0.77
+% claim: pairs.DlessIn|dc_uux_ttxh_at_dc_gg_ttxh.C_med_95.1=0.88
+% src: python3 analysis/extrap_explain/mimic_kin.py @82d243133
+% claim: pairs.dc_uux_ttxh.D_95.0=-0.073
+% claim: pairs.dc_uux_ttxh.D_95.1=0.004
+% claim: pairs.dc_uux_ttxh.D_95_per_observable.m_rest.0=-0.150
+% claim: pairs.dc_uux_ttxh.D_95_per_observable.m_rest.1=-0.070
+% claim: pairs.dc_uux_ttxh.tv.m_all.pred_neighbour=0.079
+% claim: pairs.dc_uux_ttxh.tv.m_all.pred_true=0.135
+% claim: pairs.dc_uux_ttxh.D_95_per_observable.m_all.0=-0.011
+% claim: pairs.dc_uux_ttxh.D_95_per_observable.m_all.1=0.092
+% claim: pairs.dc_uux_ttxh.ess_neighbour=315
+% src: python3 analysis/extrap_explain/copy_test.py control @d11ed1a03
+% claim: n_common=1347
+% claim: DlessIn_swaptth.median_common=-3.0451
+% claim: DlessIn.median_common=-3.0455
+% allow: 2000 because it is the events per read
+% allow: 0 because it is the lean's boundary
+% allow: 42 because it is the training seed
+% allow: 2 because it is the exponent of the squared amplitude in the figure caption
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.8\textwidth]{../analysis/extrap_explain/figs/copy_kin_dc_gg_ttxh_at_dc_uux_ttxh.pdf}
+\caption{$u\bar u\to t\bar tH$ held out, $gg\to t\bar tH$ trained (the reverse of
+fig.~\ref{fig:extrap_copy_kin_tth}), Daniel's network with diagrams, one seed: events per bin of 2000 validation
+events, each weighted by its curve's $|\mathcal M|^2$ over the true one, against $\sqrt{\hat s}-\sum m_f$ and
+$\cos\theta_t$, with the network's curve over the truth below; bottom, the median per-event
+$|\log(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ per bin.}\label{fig:extrap_copy_kin_tth_rev}
 \end{figure}
 
 \section{CC-IN2P3 upkeep as CPU jobs, off the login node}\label{sec:cc_login_jobs}
