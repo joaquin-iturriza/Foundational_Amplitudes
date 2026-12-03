@@ -69197,9 +69197,9 @@ entries:
   next:
     8: 'V/B arm (D748): design 11:43 under review; configs sweep/sweep_config_ltu_pre_vb_TL{1,2,3}.yaml, sweep_config_ltumk_shstd_ftTLvb_*
       @3e1c59ee9'
-    9: '3-seed read of the D746 rerun: all 157 seed reruns ended (56 Jean Zay jz_ids2 + 95 Jean Zay + 6 lxplus, all COMPLETED);
-      their eval dirs copied to CC zz_delta (151 from Jean Zay, 6 from lxplus); LTR_FAM=ltumk_shstd_ transfer_read collect/read/summarize/plot
-      (detach ltu_shstd_read), then the sofar figures with the 3 seeds folded in (median, min-max band)'
+    9: '3-seed read of the D746 rerun: 217 of 225 runs read (transfer_read_shstd.json @4040115ee, sofar 3-seed figures f407d0b67);
+      the 8 seed reruns rerun_args.txt never listed (ftTL u u~ -> d d~ d5 trial_0129_r1, scrvb u u~ -> d d~ d6/d7/d8 trials
+      0171/0017/0102, s43/s44) on lxplus; then collect them and redraw'
     11: 'Zero-shot lines (Joaquin 2026-12-03 ''could you plot the zero shoot performance as a horizontal line of each pretrained
       model?''): 4 eval-only Jean Zay jobs (zero_shot_parent.py --split test --eval-subsample 5000; T on the 3 targets, TL1/2/3
       on theirs), then transfer_read.py zeroshot + sofar (7b29da776); hand back the 3 figures'
@@ -72338,7 +72338,6 @@ entries:
     '13': detach ltu_fttvb_drive (drive.py, 9 ftTvb d4-d6 searches with target_switch=vb, 830c1788c)
     '15': detach ltu_hz16k_drive2 (drive.py, 30 searches)
     '14': detach ltu_maitre_scr (the 10 Maitre scratch searches)
-    '9': detach ltu_shstd_read
     '17': FA-ccin2p3-d0b9df75
     '18': FA-lxplus-3ea566d9 FA-lxplus-d7243048
     '19': FA-lxplus-4bf5efe7
@@ -72900,8 +72899,8 @@ entries:
     9:
       feeds: the D746 rerun's verdicts (3 seeds per cell, design 2026-12-03 00:34)
       if:
-      - 'all cells collected: verdicts per comparison and D, figures redrawn with seeds, sent to Joaquin'
-      - 'cells missing preds: list them, rerun their eval_delta'
+      - 'the 8 end clean: collect, read, sofar; the u u~ -> d d~ verdicts with all cells at 3 seeds'
+      - 'some break: read the logs, fix, rerun'
     11:
       feeds: 'whether pretraining lowers the data needed on each one-loop target (D628): how much of it the parent gives with
         no fine-tuning'
