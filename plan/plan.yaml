@@ -59634,6 +59634,11 @@ entries:
       figure L-GATr slim (layout 2.0) and LLoCa-Transformer train in about the same time at Z+1g and Z+4g; ours slim is 1.4-1.8x
       LLoCa, finding 2026-12-03T13:51): compare Suprio''s slim config, width, batch, GPU and timing definition with ours (zng_slim_base)
       from existing logs and his text, find the difference'
+    25: 'D771 Z+1g..3g lr-only searches (zng{1,2,3}_{lloca,slim}_lr_search, configs @c1dc42933, design PASS 2026-12-04, driver
+      detach zng123_lr_search2, 48 trials, ~285-325 GPU-h): when the driver ends, read each search''s best lr and val mu-MSE,
+      flag a best in the window''s outer 10% (log lr) and extend that search toward the edge; score each best on the 5e5 uq2
+      test events (median |log(|M|^2_pred/|M|^2_true)|, delta plots, MSE_std), curve test (tools/kit_curves.py sweep), redraw
+      zng_collab_{lnratio,delta,mse} with the searched points beside the D749 versions, listing changes'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -60100,6 +60105,12 @@ entries:
       if:
       - 'a setting of ours explains the gap: report it with the matched numbers'
       - 'no setting does: say so with what was compared'
+    25:
+      feeds: 'D771: which lr each network takes at Z+1g..3g in the current setup, and the per-n points of the collaborator
+        figures'
+      if:
+      - 'best beats its D749 run by >1.51x val MSE: the figures take the searched point'
+      - 'within 1.51x: the D749 point stands'
   owner:
     agent: a679d5411a07d06ae
     state: working
