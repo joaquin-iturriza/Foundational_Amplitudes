@@ -67786,6 +67786,28 @@ entries:
       18 design; 0.1 edge and x3 widening <- D674 (the step 18 design's edge rule, work D674 approved); [c/3, 3c] <- HPO rule
       2's window shape, c from Joaquin's words 'sear around lr this search found' (D747); 8 trials <- D633 and HPO rule 5;
       100 GPU-h <- CLAUDE.md GPU budget with D747 naming the work
+    fix_at: '2026-12-03T00:23:29+00:00'
+    fix: '1. Cost and wait (checks 0, 15, 19; the question the caller asked): drop the separate 300-step GPU timing job before
+      the search. CLAUDE.md: a batch goes out whole, never behind a separate probe; its time per unit is read from its own
+      first jobs. Wave 1 does not need the probe''s output: at the float64 upper bound it costs 3 x 7.4 + 3 x 13.7 = 63 GPU-h,
+      under the 100 GPU-h that D747''s work may spend without a further go. So send wave 1 of both searches at once. Read
+      the float32 step time from the first trials'' ''Finished iteration N after Xs | estimate'' log lines, on each GPU model
+      the trials land on (CC runs gpu_v100 and gpu_h100, whichever starts first, so one probe on one GPU model gives no bound;
+      price at the slowest rate). Price the remaining 10 trials before wave 2 goes out: a total at or below 100 GPU-h goes
+      ahead, above it the price goes to Joaquin before wave 2. Set the later waves'' time limits from that measured rate:
+      10 h and 16 h are float64 needs, more than 2x the expected float32 need. 2. Launch-path check (D395, CLAUDE.md): the
+      two new sweep configs change the launch path (float32, cosine schedule, LLoCa diagram encoder off, Muon weight decay
+      and L2 fixed). Add one CPU job per network on the site, run like the earlier LLoCa CPU smoke FA-ccin2p3-a20115f1 (batch
+      64), going through config composition, model build and a forward and backward pass. It goes out together with wave 1,
+      not ahead of it by a GPU wait. 3. Check field (check 2): the slim numbers are misquoted. The slim search''s results
+      (sweeps_local/preproc_zngarch_slim_z4g/results) are 2.38e-5 at lr 2.38e-3, 2.8e-5 to 3.6e-5 at lr 2.3e-3 to 5.9e-3,
+      6.4e-5 at lr 4.1e-3 and 2.06e-4 at lr 1.09e-3; no trial gave 1.03e-4 or 1.07e-4. Quote the real values and say that
+      these lr effects are confounded with the other HPs searched at the same time. LLoCa''s 8.9e-6 at 4.94e-3, 2.1e-5 at
+      2.45e-3 and 2.8e-5 at 1.6e-3 check out. 4. Inherited settings (check 18): also name training.loss_aggregation mean (default
+      geometric_mean; the two are the same for one process), training.track_train_eval true, training.validate_frac 0 and
+      data.amp_orders [[0,0,1,1]], each with its reason. Everything else holds: matched arms, lr-only search asked in D747,
+      waves [3,3,2] with 8 trials, HETEROSC, target A2, shared standardization, one seed per D645, 1.51 bar from d539s.json,
+      disk 8 x 41 MB against 9.4 GB free on CC /sps/lpnhe.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
