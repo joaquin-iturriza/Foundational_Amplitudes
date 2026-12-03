@@ -396,11 +396,6 @@ FNAME = {"plain": "$F=1$",
          "vob": r"$F=B$"}
 
 
-# the draft's names (plot-split): each by what F removes, R defined in the draft's own equation
-DRAFT_NAMES = {"plain": "no preprocessing", "emis": "emission scales", "suprio": "antenna", "hybrid": "mass dimension",
-               "bw": "emission scales and $Z$ propagator", "dipole": "dipole sum", "vob": "Born"}
-
-
 LS = {"hybrid": {"linestyle": "--"}}   # dashed: at fixed s_hat (KIT, t tbar) it lies on ln|M|^2
 
 
