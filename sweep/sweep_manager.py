@@ -204,9 +204,31 @@ def _spec_fully_cached(spec, seed):
             rec = mg.variable_energy_recipe(
                 p["name"], float(p["sqrts"][0]), float(p["sqrts"][1]),
                 int(p[ck[role]]), role=role, seed=seed)
-            if not datagen._is_cached(mg.recipe_output_path(rec, dest), mg.recipe_id(rec)):
+            if not _pool_present(datagen, mg, rec, p, int(p[ck[role]]), role, seed, mg.recipe_output_path(rec, dest)):
                 return False
     return True
+
+
+def _pool_present(datagen, mg, rec, p, n, role, seed, out):
+    """A pool counts as present when it is stored, when an identity stub stands for it beside a memmap cache
+    (keyed_aug.pool_stub), or, for a load-time default-share mixture, when the pools the loader composes it from are
+    (mix_compose.ensure_composed: the control pool and the default source's lhe pools). Missing the last two, the
+    driver started a v4 pool build on lxplus whose cache was ready (catalog_case, 2026-12-03, FA-lxplus-0412378d)."""
+    import keyed_aug
+    if datagen._is_cached(out, mg.recipe_id(rec)) or keyed_aug.pool_stub(out) is not None:
+        return True
+    pol = rec.get("sampling") or {}
+    if float(pol.get("f_default", 0) or 0) <= 0:
+        return False
+    import mix_compose
+    with mix_compose._Swap(p["name"], mix_compose.control_config(p["name"])):
+        rc = mg.variable_energy_recipe(p["name"], float(p["sqrts"][0]), float(p["sqrts"][1]),
+                                       n, role=role, seed=seed)
+        ctrl = mg.recipe_output_path(rc, datagen.dest_for_role(role))
+        ok = datagen._is_cached(ctrl, mg.recipe_id(rc))
+    # shortcut: the default source read at the run's seed; a chunk with its own default_seed is not checked here
+    return ok and all(datagen._is_cached(path, mg.recipe_id(r))
+                      for _, r, path in mg.default_share_pools(pol["default_source"], role, seed))
 
 
 def submit_prebuilds(sweep_dirs, dry_run=False):
