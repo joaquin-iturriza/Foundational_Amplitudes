@@ -69214,7 +69214,7 @@ entries:
     withdrawn_why: Joaquin's '1 yes' (2026-12-03T00:10) approves the ~179 GPU-h rerun under D737 and D738 that the ask priced
   owner:
     agent: a0ec2f7d5f2a0fbfd
-    state: working
+    state: closed
     since: '2026-12-03T01:14:02+00:00'
     state_at: '2026-12-03T11:25:09.860000+00:00'
     context: 231743
@@ -71974,28 +71974,32 @@ entries:
       on Jean Zay (train_curves.REMOTE), scratchpad pre_shstd_curves.json. Parents copied to CC and lxplus (md5 identical
       on all 3 sites); wave 2 (30 fine-tune searches) out by drive.py (detach ltu_shstd_ft_drive).'
   handoff:
-    state: '2026-12-03 ~02:10 UTC. D746 rerun (shared standardization D737, muon_wd 0.01 / eta_min 1e-8 D738, fine-tunes parent_shared
-      D746) in flight. Fixes: 0a2e2c96e + 03db05f59 (refuse_per_process_std refuses training fine-tunes with target_stats=own,
-      no opt-out; generators write parent_shared). Configs 81c7da4b2 (+4aefe3d18 fine-tunes repointed to trial_000*_r1). Design
-      passed 2026-12-03 (disk and overhead measured: cell dir <=9 MB, pretraining 28 MB; overhead 0.6-1.0 min per job; total
-      ~136 GPU-h of the ~179 approved). CPU checks passed (FA-ccin2p3-00e74499, 201cf224, cb6e0c9b, 1df74c79). Wave 1: 5 pretrainings
-      on Jean Zay, started 01:53, 0.13 s/step, end ~04:15-04:20 UTC, run dirs runs/ltu_pre_shstd_{T,TL1,TL2,TL3}/trial_0000_r1
-      and T/trial_0001_r1 (seed 43); scratch driver detach ltu_shstd_scratch_drive (30 searches, CC+lxplus, 8 trials, 3,3,2).
-      Next: scratch seed reruns (s43/s44 at each best, scripts/job_rerun_trial.sh); wave 2 = 30 fine-tune searches by drive.py
-      on sweep_config_ltumk_shstd_ft*.yaml once the parents exist (copy them to the chosen site; place by free disk read then:
-      CC if free-5GB >= 3.1 GB else lxplus), then 60 seed reruns + 45 controls from T seed 43 (trial_0001_r1); then transfer_read
-      beside the first run. Old setup: all 18 step-5 seed reruns ended clean (E13235); transfer_read collect/read/summarize/plot
-      to refill ltr_answer, labelled the per-process-standardized setup, not yet done.'
-    decisions: 'Joaquin: D737, D738, D746 (rerun approved, no own-stat fine-tunes), D736 (first 8 trials, no edge repairs).
-      Mine: no opt-out on the D746 refusal (repo-reviewer; departs from the coordinator''s ''same opt-out''); pretrainings
-      placed on Jean Zay by site pick after copying its pools from CC; Jean Zay excluded from the scratch driver (probe pools
-      not copied there).'
-    ruled_out: target_stats own for any fine-tune; searching muon_wd or eta_min; the 5-min-per-job overhead estimate
-    running: FA-jeanzay-d4c0ac40 63665ca1 5e897ff5 fdacdd3d 6d08b61f (pretrainings); detach ltu_shstd_scratch_drive (pid 3566851)
-    files: experiment.py refuse_per_process_std; tests/test_per_process_std_refusal.py; tests/test_parent_target_stats.py;
-      sweep/gen_transfer_pilot.py; sweep/sweep_config_ltu_pre_shstd_*.yaml; sweep/sweep_config_ltumk_shstd_*.yaml; scratchpad
-      ltu_sacct.txt, ltu_du.txt
-    written: '2026-12-03T01:12:19+00:00'
+    state: '2026-12-03 ~08:00 UTC, owner a0ec2f7d5f2a0fbfd closing at ~235k context. D746 rerun: 5 pretrainings done clean
+      (ltu_pre_shstd_T s42 trial_0000_r1, T s43 trial_0001_r1, TL1/TL2/TL3 trial_0000_r1; curves in plan finding 04:00; parents
+      md5-identical on CC, lxplus, Jean Zay). Scratch and fine-tune searches by drive.py (detach ltu_shstd_scratch_drive3,
+      ltu_shstd_ft_drive2; CC+lxplus only while Jean Zay WORK was over quota; restart both with ''--sites ccin2p3 lxplus jeanzay
+      --allow-jeanzay'' when the worker reports Jean Zay clean; commands in scratchpad scr_cmd.txt/ft_cmd.txt). Coordinator:
+      56 of 60 searches done. OPEN ASK (Joaquin 2026-12-03 ''can you show the results we have for now?''): per target, med|ln(|V_pred|/|V_true|)|
+      on test against D_train, scratch / ftT / ftTL, new (shared standardization) beside old (LTR_FAM default), one seed,
+      gaps for unfinished cells, caption saying one seed and 4 cells pending, check_caption. Not started: the driven trials
+      wrote no test preds (no $SCRATCH/zz_delta/ltumk_shstd_* on CC), so first (1) best trial of each finished search: LTR_FAM=ltumk_shstd_
+      transfer_read.best (first 8 trials, D736) and its site from sweeps_local/<sweep>/driver_state.json; (2) scripts/job_eval_delta.sh
+      on those run dirs on the site each lives on (eval-only re-read, REREAD=<run id>, site pick); (3) transfer_read.collect
+      reads only CC (site_python default): add a site argument, or copy the zz_delta dirs to CC with site copy; (4) a new
+      figure function beside answer(): old arms hollow, new filled, same colours; LTR_FAM=ltumk_shstd_ writes data/transfer_read_shstd.*
+      and figs_shstd/ (c85595f36). Then seed reruns s43/s44 of each best (scripts/job_rerun_trial.sh) and 45 T-seed-43 controls,
+      then the full read.'
+    decisions: 'Joaquin''s: D737, D738, D746, D736. Mine: drive.py re-pick stall rule (cc7acecd2: a trial queued over 2x its
+      site''s predicted wait with none of mine running counts its stay as its age again; 62d90b963: a recently moved trial
+      may move again when stalled), for E13253/E13757; Jean Zay allowed in both drivers (site pick placed there; probe pools
+      gg_ttbar_nlo copied CC -> JZ); 29 Jean Zay quota failures requeued with penalty removed (all Disk quota exceeded or
+      no log); transfer_read run family by LTR_FAM (c85595f36).'
+    ruled_out: target_stats own; searching muon_wd/eta_min; a SyntaxError in tracked code on Jean Zay (checkout clean at c85595f36;
+      the line came from no file now matching the job ids)
+    running: detach ltu_shstd_ft_drive2 and ltu_shstd_scratch_drive3 (drive.py, CC+lxplus)
+    files: analysis/loop_transfer_uudd/transfer_read.py; sweep/drive.py; tests/test_drive_repick.py; sweep/sweep_config_ltumk_shstd_*.yaml;
+      scratchpad pre_shstd_curves.json, scr_cmd.txt, ft_cmd.txt, ltr_answer_caption.txt
+    written: '2026-12-03T11:25:50+00:00'
   step_why:
     6:
       feeds: ltu_answer under the setup Joaquin agreed on (D737/D738/D746)
