@@ -71973,6 +71973,87 @@ entries:
       change (steps plus the lr window, as D758 asks), HETEROSC loss, shared standardization, same test sets, 8 trials (3,3,2)
       as the sibling searches, 3 seeds as the sibling cells, twin configs listing their differences, cost 0.21 h per 8000
       steps read from train_cost.json d7/d8 medians (0.19-0.25 h).'
+  - at: '2026-12-03T14:18:43+00:00'
+    question: 'D758 (Joaquin 2026-12-03 ''Also, the last D=1e3.5 and 1e4 cells seem to be plateauing, probably we need more
+      steps there, and of course an appropriate lr there for all configurations''): at D_train = 10^3.5 and 10^4, do the cells
+      of every arm (scratch on V, scratch on V/B x B, tree-level and tree + one-loop fine-tunes on R, tree-level and tree
+      + one-loop fine-tunes on V/B) reach a lower median |ln(|V|_pred/|V|_true)| on the 5000 test events when trained 16000
+      steps instead of 8000, with the lr searched at 16000, so that L(D) at its top two points is read at converged training?'
+    prior: 'Searched docs/results.tex (T_CELL, horizon, horizon_test, het loss trained longer, sec:ladder), plan show loop_transfer_uudd,
+      site decisions (steps, horizon). (a) Ladder horizon test (results.tex ~15745-15757, analysis/transfer horizon_test.py,
+      Fig. ladder_horizon): four probes'' 8k-step bests re-run at 32k with the same HPs: at 10^3.5 ud->ud, ee->ttbar, ee->Z
+      gamma drop 4.3-4.5x in MSE(log|M|^2), at 10^4 ee->ttbar 4.8x, ee->Z gamma 1.2x, u u~->Zg none; best checkpoints at the
+      last step, nearly all gain in the last fifth of the anneal; two runs diverged before the anneal, both at the largest
+      lr of the eight (tuned for 8k). (b) Het loss trained longer (D61, results.tex ~12032): ee->ttbar at 10^4, 8k/16k/32k
+      each best at its last step, median|Delta| 6.2e-5 -> 1.9e-5 -> 1.2e-5: 8k->16k gives 3.3x, 16k->32k a further 1.6x, i.e.
+      16k takes ~70% of the log gain to 32k at half its cost. (c) The ladder''s T_CELL (sweep/gen_transfer_pilot.py:117) grew
+      x1.625 per half decade (2816, 4576, 8000) and was capped at 8000 by D383''s 1-hour rule, which D758 lifts. (d) ee->dd~
+      kept improving to 64k at 10^4.5-10^5 (results.tex ~15736). Choice against them: 16000 steps at both D (x2), not the
+      earlier 13000/21000: (b) shows x2 captures most of the gain, (a) shows gains continue to 32k so 13000 at 10^3.5 would
+      sit well short of them; 32000 would cost 2x for the last ~30% of the log gain on (b). The ''enough'' rule below decides
+      whether a second step (32000) is designed. Curves of this study (finding 2026-12-02T14:17): validation NLL rising after
+      its minimum in 15 of 60 runs, mostly D <= 10^2.5, none at d7/d8.'
+    measure: 'Cells: 6 arms (ltumk_shstd_scr, scrvb, ftT, ftTL, ftTvb, ftTLvb) x 3 targets (u u~ -> d d~ main, u u~ -> Z Z,
+      g g -> t t~) x D_train 10^3.5, 10^4 = 36 searches ltumk_shstd_<arm>16k_<target>_d{7,8}, configs = their 8000-step twins
+      with only fidelity_schedule.t_steps 16000, the sweep name, cluster.time 00:27:00 and the lr window changed (scratchpad
+      hz/configs16, committed when the repo-reviewer backlog allows; the family weighs ~1700 lines against its 520). lr at
+      16000: fine-tune cells by their lr_law block (sweep/lr_law.py [c/3, 3c], c 3.94e-3 at d7, 4.52e-3 at d8 vs 5.09e-3,
+      5.84e-3 at 8000); scratch cells search the batch so their window is set by gen_transfer_pilot.canon_lr at 16000 (d7
+      [4.656e-4, 2.141e-2], d8 [7.369e-4, 3.353e-2], reproducing the 8000-step windows exactly at T=8000). Extrapolation stated:
+      Muon''s factor (1.65 fine-tune, 6.12 scratch) was measured over 533-8500 steps (lr_law.MUON_STEPS), so the window at
+      16000 extrapolates it (lr_law warns); the ladder''s long runs diverged at too-high lr. Edge rule: a search whose best
+      lr lies in the top or bottom 10% of its log window, or which has a diverged trial at the top, gets its window extended
+      x3 past that edge and 8 more trials (16 in all), as this entry''s 2026-12-02 edge repair (finding 2026-12-02T12:39:
+      widened cells read at 16 trials). 8 trials (3,3,2) by drive.py; first-8 best rerun at seeds 43, 44; ftT cells also the
+      T seed-43 parent control at seeds 42-44. Read: eval_delta on test, transfer_read L(D) with the 10^3.5 and 10^4 points
+      at 16000 beside the 8000-step ones, median |ln| headline, delta plots, kinematics, per-region errors; validation curves
+      beside. Mixed step counts: every L(D) figure that shows d4-d6 at <= 8000 steps with d7/d8 at 16000 says so in its legend/caption
+      (16k marked by its own marker) and in every message that carries it. The tree-level and tree + one-loop V/B fine-tune
+      arms (ftTvb, ftTLvb) have no 8000-step d7/d8 searches: cut (ftTvb launch restricted to d4-d6 at 15:09 before it started;
+      ftTLvb not launched), so their d7/d8 run at 16000 only; their ''enough'' is read from the four arms that have both lengths
+      at the same target and D. Kraemer''s R-only and Maitre cells (step 14) run d7/d8 at 16000 when designed.'
+    check: 'Curves of the 8000-step bests (36 runs, d6-d8 of the 4 existing arms, scratchpad hz/curves_d678_shstd.json, read
+      from each site''s result files): at d7/d8, 21 of 24 have their validation NLL minimum at the last validation (the other
+      three at 0.96 u u~->dd~ ftTL d7, 0.96 g g->ttbar scr d7, 0.98 u u~->ZZ scrvb d8), falling 0.94-2.50 nats over the last
+      quarter, and the mu-MSE running minimum falls x1.06-2.45 over the last quarter. Since the cosine anneal puts the minimum
+      at the end by construction, that alone does not show non-convergence; the response of the measure to steps is the ladder
+      horizon test''s 4.3-4.8x in MSE(log|M|^2) at 10^3.5/10^4 for 8k->32k on three of four probes and the het loss''s 3.3x
+      in median|Delta| for 8k->16k at 10^4 (prior a, b): the measure moves with steps in this regime. Same launch path as
+      the passed cells (only t_steps, the time and the lr window change: no smoke, D734); drive.py --dry-run on ftTL16k u
+      u~->dd~ d8 and scr16k u u~->dd~ d7 issued t16000 trials with lr inside the new windows.'
+    fixed: 'Everything of the passed D746 rerun design and the two V/B designs (model lgatr_slim, inputs, HETEROSC + sign
+      head, MuonAdamW, cosine warm-up 0.10, eta_min 1e-8, muon_wd 0.01, L2 1e-8, layer decay 0.9, shared std, parent_shared,
+      the same parents, D events and test sets, data.seed 42, train_subsample eval 2000, the batch searched as before), but
+      t_steps and the lr window. Cost: 0.21 h per 8000 steps (train_cost.json ft and scrvb d7/d8 medians, 0.19-0.25 h) ->
+      0.42 h at 16000 + 0.014 h start-up = 0.434 h per run; per D 6 arms x 3 targets x 10 runs + 9 T-43 controls = 189 runs;
+      378 x 0.434 = 164 GPU-h + test reads ~2 = ~166 GPU-h; without the two V/B fine-tune arms 258 runs, ~114 GPU-h. Jobs:
+      drive.py --hours 0.45 -> --time 00:46:30 each (0.45 x 1.5 + 0.1). Wall: 4 dependent phases (waves 3,3,2, then the seed
+      reruns) x 0.45 h = 1.8 h at full width (108 trials in each of the first two waves, 72 in the third, 117 reruns); site
+      pick FA --jobs 108 --hours 0.65 at 15:12: CC probe timed out (site run answers), Jean Zay held for hours (wait ~102
+      h), lxplus 2 free slots and its 9 queued jobs not starting -> batch done in ~79 h at today''s width; the target is recorded
+      with plan target from site pick at submission. Disk read 15:20-15:30: per run 8 MB and 33 files (ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d8/trial_0105
+      on CC), 378 runs = 3.0 GB, 12.5k files. CC /sps/lpnhe 7.4 GB free of 512 GB (fits 3.0 GB but leaves 4.4 GB: CC takes
+      at most half the runs, ~1.5 GB); lxplus EOS user quota 887 GB of 1.00 TB used (113 GB free: fits all); Jean Zay WORK
+      4.5 TiB free but 492199 of 500000 inodes used (7.8k free: at most ~150 runs = 5k files there, pruned per prune_site.sh
+      between waves).'
+    control: Each cell's own 8000-step search best (same arm, target, D, seeds 42-44) is the control for the length for scr,
+      scrvb, ftT, ftTL; ftTvb and ftTLvb have none (their 8000-step d7/d8 cut), and are compared across arms at 16000 only.
+      Across arms the D746 and V/B designs' comparisons are unchanged, read at 16000 at d7/d8.
+    seeds: 3 per cell (42 in the search, 43 and 44 at its first-8 best), plus the T seed-43 parent control at the ftT cells,
+      as the sibling cells.
+    outcome: 'Per arm (of the four with an 8000-step control), target and D: 16000 helps when the 3-seed median of median
+      |ln| at 16000 is below the 8000-step one by more than band = max(the two lengths'' 3-seed max/min, relmeasure''s search
+      spread at that D) (D746 design''s band); the length is enough at that target and D when the 16000-step median is within
+      that band of the 8000-step one. Gains beyond the band at a D in any of the four arms: the next attempt (32000 steps
+      at that D, the horizon test''s length) is designed and priced, not launched. Then the arm comparisons at 10^3.5, 10^4
+      are read at 16000 (YES at 2 of 5 D etc. as D746), with the d7/d8 points labelled as 16000 steps.'
+    sources: 'steps 16000 <- het loss trained longer (D61, results.tex ~12032: 8k->16k 3.3x of 5.2x to 32k) and the ladder
+      horizon test (results.tex ~15745) against D758 lifting D383''s cap; band and enough rule <- passed D746 design''s band,
+      the reviewer''s FIX of 2026-12-03 14:02; edge rule <- the 2026-12-02 edge repair of this entry; lr <- HPO rules 2 and
+      6, D686, D687, gen_transfer_pilot.canon_lr; cost <- train_cost.json measured training hours; disk <- du/find on CC,
+      eos quota, idr_quota_user read 2026-12-03; arms <- D746, D748, D757; R-only/Maitre <- Kraemer 2026-12-03 13:50 (backups/mk_loop_targets/mk_zulip_2026-12-03_1350.txt)'
+    cells: 'arm: scr, scrvb, ftT, ftTL, ftTvb, ftTLvb; target: uubar_ddbar_qcdborn_nlo, uubar_ZZ_nlo, gg_ttbar_nlo; D_train:
+      10^3.5, 10^4; steps: 16000'
   step_waits:
     '8': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
     '9': 'FA-lxplus-6575922b FA-lxplus-c648311b FA-jeanzay-382fe899 FA-jeanzay-f450950e FA-jeanzay-02c1238c FA-jeanzay-ae4163d3
