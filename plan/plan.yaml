@@ -68586,6 +68586,14 @@ entries:
       is higher for slim. Figure analysis/preproc_settle/figs/zng4_arch_oldbests.png (tool zng4_arch_fig.py @dc5d2d2c0 region,
       data data/zng4_arch_oldbests.json). Wave-1 float32 step rates: LLoCa on A100 (Jean Zay) 2.95 h per 2e5-step trial; slim
       on V100 (CC) 8.2 h. The LLoCa V100 float32 rate is not yet measured.'
+  - at: '2026-12-03T09:12:17+00:00'
+    text: '2026-12-03 ~10:15 local. Step 5 done. laststep-val (repo reviewer PASS at 8f28bfc0a) merged into trunk as 86c15f209
+      and pushed; worktree removed with scripts/remove_worktree.sh and its branch deleted. From now on a run whose iterations
+      are not a multiple of validate_every_n_steps also validates at its last step and records the step in val_steps; readers
+      use val_steps. Runs of 2e5 steps at a 1000-step cadence are unchanged, the D747 trials included. Tests: tests/test_val_total.py
+      9/9 pass. Of the curve, trial and validation tests, 21 pass and 2 fail in tests/test_sweep_trial_hps.py; those 2 fail
+      because the sweep config they name (ws_grow_k533_zeroshot_hpo8) no longer exists, which is unrelated to this merge.
+      tests/test_amp.py does not import in .venv-cpu: the installed lgatr has no gatr_config (unrelated).'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
