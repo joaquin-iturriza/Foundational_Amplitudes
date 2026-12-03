@@ -69247,6 +69247,18 @@ entries:
       passed that item): blow-up step 38674 on the curve figure, cross in per-n and context figures, new zng_collab_nll_lloca_n2
       (val NLL from its log: lowest -4.11 at 32000, checkpoint read 34000 at -3.90). Captions scratchpad cap_{lnratio,delta,mse,context,curves_lloca}_v3.txt,
       cap_nll_lloca_n2.txt (check_caption OK).'
+  - at: '2026-12-03T23:59:07+00:00'
+    text: '2026-12-04 ~01:00. Step 24 read (profile FA-ccin2p3-513453b4, V100-SXM2, 300 steps each, batch 1024, step time
+      = profiler total over steps>=5; SETTINGS lines confirm each variant''s change). Z+1g: LLoCa 62.1/62.6 ms (repeat), 6
+      heads (0.92M) 62.2, 7 heads (1.24M) 62.8; slim 103.0, slim 40/80 (0.92M) 95.9 -> slim/LLoCa 1.65 ours, 1.53 at Suprio''s
+      sizes. Z+4g: LLoCa 70.8, h6 64.0, h7 66.2, Adam 48.1, float64 93.0, diagrams 83.1; slim 127.2, 40/80 107.0, Adam 84.6,
+      float64 220.4 -> slim/LLoCa ours 1.80, his sizes 1.65, Adam 1.76, float64 2.37, LLoCa with diagrams 1.53. Suprio''s
+      band 0.95-1.01: no single change reaches it (best 1.53). Data wait 1.5 ms in all. Op tables (Z+4g, 10 profiled steps,
+      CUDA ms/step): slim 87.6 vs LLoCa 40.6; slim elementwise mul 21.0 (LLoCa 1.5) plus pow/mul backward, attention backward
+      10.6 vs 6.4 (slim''s 2 heads of large head dim run xformers'' k65536 kernel, LLoCa k32), MuonAdamW 17.2 vs 9.1 CUDA
+      and 74 vs 38 ms CPU (64 vs 32 Muon matrices). Muon is 33% of slim''s step and 32% of LLoCa''s. LLoCa''s step hardly
+      moves with size (0.92M->1.61M +11% at Z+4g); slim''s does (+19%). Not tested: his slim heads/attention config, his GPU
+      (A30), dtype and timing definition (all unstated in his text).'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
