@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""q qbar -> Z + n g, n = 1..4: LLoCa and L-GATr slim in three measures, for Suprio's group (Joaquin 2026-12-03:
+'I want MSE, DELTA which is none of those, and what we use now, as a function of z+1g, 2g, 3g, 4g').
+
+  MSE    their test MSE of the standardised log amplitude, mean((ln|M|^2_pred - ln|M|^2_true)^2) / std_train(ln|M|^2)^2
+         (arXiv:2505.20280 App. D.2 eq. 26 standardisation; data/../zng_uq/data/paper_mse.json; benchmark.py mse_std)
+  Delta  their experiments/uq/metrics.py: Delta = |M|^2_pred/|M|^2_true - 1 = expm1(ln ratio), summarised by median |Delta|
+  ours   median |ln(|M|^2_pred/|M|^2_true)| (D636)
+
+Points: n = 4, the current setup (D747 lr-only searches zng4_{lloca,slim}_lr_defaults, Suprio's uq2 split, 5e5 test
+events): each network's trial with the lowest observed validation loss in its driver_state.json, read from its
+sigma_stage/preds_test.npz on the site. n = 1..3: no run under the current setup exists; the earlier runs are read
+from the committed benchmark JSONs (uq split, 1e6 test events): LLoCa the from-scratch Z+ng parent n<=k (k >= n, so no
+zero-shot) with the lowest median |ln ratio| at n (zng_joint_benchmark.json); L-GATr slim its only Z+ng run, the n<=3
+parent pre_slim3_A0 (zng_ft_benchmark_r3.json).
+
+    python analysis/preproc_settle/zng_collab_metrics.py collect   # n=4 from the sites (CC: a CPU job, call again)
+    python analysis/preproc_settle/zng_collab_metrics.py plot      # -> figs/zng_collab_{mse,delta,lnratio}.{png,pdf}"""
+import argparse
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, ROOT)
+
+OUT = os.path.join(HERE, "data", "zng_collab_metrics.json")
+JOINT = os.path.join(HERE, "data", "zng_joint_benchmark.json")
+SLIMB = os.path.join(HERE, "data", "zng_ft_benchmark_r3.json")
+SITE = r'''
+import json, os, sys
+import numpy as np
+out = {}
+for run in sys.argv[1:]:
+    if run.endswith(".h5"):   # the training events' std of ln|M|^2 (uq2: bulk_train = 1e6 train then 1e5 val)
+        import h5py
+        with h5py.File(os.path.join(os.environ["DATA_DIR"], run), "r") as f:
+            out[run] = {"std_train_ln": float(np.std(np.log(10.0) * f["bulk_train/bulk/log10_me2"][:1000000]))}
+        continue
+    z = np.load(run + "/sigma_stage/preds_test.npz")
+    with np.errstate(all="ignore"):
+        q = np.log(z["raw_pred"].ravel() / z["raw_truth"].ravel())   # raw_* are linear |M|^2 (zng4_lr_read check row)
+    ok = np.isfinite(q)
+    out[run] = {"n": int(q.size), "n_nonfinite": int((~ok).sum()), "median_abs_ln": float(np.median(np.abs(q[ok]))),
+                "median_abs_delta": float(np.median(np.abs(np.expm1(q[ok])))), "mse_log": float(np.mean(q[ok] ** 2))}
+print("ZNGCOLLAB " + json.dumps(out))
+'''
+NAME = {"lloca": "LLoCa", "slim": "L-GATr slim"}
+
+
+def best_d747(net):
+    """(site, run dir) of the observed trial with the lowest validation loss of zng4_<net>_lr_defaults."""
+    st = json.load(open(os.path.join(ROOT, "sweeps_local", f"zng4_{net}_lr_defaults", "driver_state.json")))
+    t = min((t for t in st["trials"].values() if t.get("status") == "observed"), key=lambda t: t["val_loss"])
+    sfx = "_r1" if t["site"] == "jeanzay" else ""   # Jean Zay trials ran as requeues (run dirs trial_<hp>_r1)
+    return t, t["site"], "runs/zng4_%s_lr_defaults/trial_%04d%s" % (net, t["hp_idx"], sfx)
+
+
+def earlier():
+    """n = 1..3 points from the committed benchmark JSONs (uq split, 1e6 test events)."""
+    j, s = json.load(open(JOINT))["runs"], json.load(open(SLIMB))["runs"]
+    pts = {"lloca": {}, "slim": {}}
+    for n in (1, 2, 3):
+        cand = [(v["median_abs_ln"], k) for k, v in j.items() if k.startswith("joint pre_zng") and "affine" not in k
+                and k.endswith("|%d" % n) and int(k.split("pre_zng")[1][0]) >= n]
+        _, k = min(cand)
+        pts["lloca"][n] = dict(j[k], label=k)
+        k = "joint pre_slim3_A0_n1000000|%d" % n
+        pts["slim"][n] = dict(s[k], label=k)
+    return pts
+
+
+def collect():
+    from analysis.common.readers import site_python
+    res = earlier()
+    sel = {net: best_d747(net) for net in ("lloca", "slim")}
+    by_site = {}
+    for net, (t, site, run) in sel.items():
+        by_site.setdefault(site, []).append(run)
+    by_site.setdefault("ccin2p3", []).append("zng_uq/uq2_zgggg.h5")
+    got = {}
+    for site, args in by_site.items():
+        got.update(site_python(SITE, args, "ZNGCOLLAB", site=site))
+    std = got["zng_uq/uq2_zgggg.h5"]["std_train_ln"]
+    for net, (t, site, run) in sel.items():
+        v = got[run]
+        res[net][4] = dict(v, mse_std=v["mse_log"] / std ** 2, std_train_ln=std, label=run, trial_run=t["rid"],
+                           lr=t["hp"]["training.lr"], val_loss=t["val_loss"], site=site)
+    json.dump(res, open(OUT, "w"), indent=1)
+    show(res)
+
+
+def show(res):
+    for net in ("lloca", "slim"):
+        for n in sorted(res[net], key=int):
+            v = res[net][n]
+            print(f"{NAME[net]:12s} n={n} MSE_std {v['mse_std']:.3g}  med|Delta| {v['median_abs_delta']:.3g}  "
+                  f"med|ln ratio| {v['median_abs_ln']:.3g}  ({v['label']})")
+
+
+MEAS = {"mse": ("mse_std", r"$\langle(\ln|\mathcal{M}|^2_{\rm pred}-\ln|\mathcal{M}|^2_{\rm true})^2\rangle/\sigma^2_{\ln|\mathcal{M}|^2}$"),
+        "delta": ("median_abs_delta", r"$\mathrm{med}\,|\,|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true}-1\,|$"),
+        "lnratio": ("median_abs_ln", r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")}
+
+
+def plot():
+    import plot_style as ps
+    ps.use()
+    res = json.load(open(OUT))
+    col = {"lloca": ps.C.vermillion, "slim": ps.C.blue}
+    mk = {"lloca": "o", "slim": "s"}
+    for tag, (key, ylab) in MEAS.items():
+        fig, ax = ps.figure()
+        for net in ("lloca", "slim"):
+            d = res[net]
+            ns = [1, 2, 3, 4]
+            ax.plot(ns, [d[str(n)][key] for n in ns], "-", color=col[net], lw=1)
+            ax.plot([1, 2, 3], [d[str(n)][key] for n in (1, 2, 3)], mk[net], mfc="none", color=col[net],
+                    label=NAME[net] + ", earlier runs")
+            ax.plot([4], [d["4"][key]], mk[net], color=col[net], label=NAME[net] + ", current setup")
+        ax.set_yscale("log")
+        ax.set_xticks([1, 2, 3, 4])
+        ax.set_xlabel(r"number of gluons $n$")
+        ax.set_ylabel(ylab)
+        ps.legend(ax, "upper left")
+        ps.process_label(ax, r"$q\bar q\to Z+ng$", loc="lower right")
+        ps.save(fig, os.path.join(HERE, "figs", "zng_collab_" + tag))
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("cmd", choices=["collect", "plot", "show"])
+    a = ap.parse_args().cmd
+    {"collect": collect, "plot": plot, "show": lambda: show(json.load(open(OUT)))}[a]()
