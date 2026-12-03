@@ -73376,10 +73376,17 @@ entries:
     answers_after: '2026-12-02T01:15:22+00:00'
     covers:
     - catalog_case
+  - said_at: '2026-12-03T22:58:19.041000+00:00'
+    text: I already asked you to free up space in CC moving stuff, what are you talking about?
+    decision: D768
+    answers_after: '2026-12-03T14:12:13+00:00'
+    covers:
+    - catalog_case
   decisions:
   - D629
   - D729
   - D735
+  - D768
   next:
     8: 'Step 6, the comparison, with the lr searched at the production length (Joaquin 2026-12-03 rejected T/4): L-GATr slim
       (D721), encoder off (D709), batch 8192, T = 134156 steps for search and production (D710), b-free Daniel catalogue (D646)
@@ -73687,8 +73694,10 @@ entries:
     searched: 'site decisions --project FA read for catalog_case placement and memory: D724 approves the comparison and its
       ~135 GPU-h, none sets in-memory loading or a CC disk prune for it'
     blocks: the 6 Daniel-catalogue trials
-    blocks_steps: &id004
+    blocks_steps:
     - 8
+    answered_at: '2026-12-03T22:58:19.041000+00:00'
+    decision: D768
   owner:
     agent: aa0016f602ceb0f17
     state: working
@@ -76303,14 +76312,6 @@ entries:
     '7': '2026-12-03T04:34:34+00:00'
     '8': '2026-12-03T22:10:22+00:00'
     '9': '2026-12-03T22:24:24+00:00'
-  ask: 'Scope: run the 6 Daniel-catalogue trials on CC, either loading data in memory (128G jobs, about 20 h per run on V100,
-    new price) or after freeing about 30 GB of CC disk with prune_site.sh; Jean Zay estimates about 100 h before a start and
-    lxplus has no 64G slot'
-  waiting_since: '2026-12-03T14:12:13+00:00'
-  searched: 'site decisions --project FA read for catalog_case placement and memory: D724 approves the comparison and its
-    ~135 GPU-h, none sets in-memory loading or a CC disk prune for it'
-  blocks: the 6 Daniel-catalogue trials
-  blocks_steps: *id004
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
@@ -81374,7 +81375,7 @@ entries:
     searched: 'CLAUDE.md: a change needing a setting I hold goes to me as a concrete diff; the main session tried (2)+(3)
       at 2026-12-03 11:59 and the permission check refused, asking Joaquin to run it; no decision records his answer'
     blocks: guards live on SendMessage, the budget-range rule, the read gate, the mistake-rule wording
-    blocks_steps: &id005
+    blocks_steps: &id004
     - 1
   owner:
     agent: a712ae2f81c46383e
@@ -81435,4 +81436,4 @@ entries:
     '3': '2026-12-03T13:20:06+00:00'
     '2': '2026-12-03T16:45:20+00:00'
   blocks: guards live on SendMessage, the budget-range rule, the read gate, the mistake-rule wording
-  blocks_steps: *id005
+  blocks_steps: *id004
