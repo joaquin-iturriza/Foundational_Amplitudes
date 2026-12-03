@@ -52,7 +52,7 @@ print("SCAN " + base64.b64encode(gzip.compress(json.dumps(out).encode())).decode
 '''
 
 # site -> (log roots relative to the checkout, how the scan runs)
-ROOTS = {"ccin2p3": ["."], "lxplus": ["$SUBMIT_DIR/logs", "."]}
+ROOTS = {"ccin2p3": ["."], "lxplus": ["$SUBMIT_DIR/logs", "."], "jeanzay": ["."]}
 
 
 def fetch(site, roots=None, name=None):
@@ -61,7 +61,7 @@ def fetch(site, roots=None, name=None):
     b64 = base64.b64encode(SCAN_SRC.encode()).decode()
     f = "$SCRATCH/zz_probe_cpu_census_$$.py"
     cmd = f"echo {b64} | base64 -d > {f} && python {f} {' '.join(roots or ROOTS[site])}; rm -f {f}"
-    job = ["--job", "--timeout", "3000"] if site == "ccin2p3" else []
+    job = ["--job", "--timeout", "3000"]   # a scan of thousands of logs is CPU work, never a login node's (D544)
     r = subprocess.run(["site", "--timeout", "3000", "run", *job, site, "FA", "--", cmd], capture_output=True,
                        text=True, timeout=3200)
     line = next((l for l in r.stdout.splitlines() if l.startswith("SCAN ")), None)
@@ -75,10 +75,11 @@ def fetch(site, roots=None, name=None):
 
 
 def family(node):
-    if node in ("A", "H100 (CPU unmeasured)"):   # a parent placed by its GPU (classify)
-        return node
-    """kernel family of a node (census finding 2026-12-02): A measured (CC V100 4214R, htc 0143 EPYC 9335), B measured
-    (htc 0025 EPYC 7302) or inferred (htc 0026-0063), else unmeasured"""
+    """kernel family of a node (census finding 2026-12-02): "A" measured (CC V100 4214R, htc 0143 EPYC 9335), "B"
+    measured (htc 0025 EPYC 7302) or inferred from the 12-01 bisect (htc 0026-0063), "unmeasured" for every other
+    node (other htc, CC H100, lxplus, Jean Zay) and "unknown" when no node was found"""
+    if node == "A":   # a parent placed by its GPU's memory (classify)
+        return "A"
     if not node:
         return "unknown"
     m = re.match(r"ccwgi?slurm0(\d+)", node)
@@ -87,8 +88,8 @@ def family(node):
     m = re.match(r"ccwslurm0*(\d+)", node)
     if m:
         n = int(m.group(1))
-        return "A" if n == 143 else "B" if n == 25 else "B?" if 26 <= n <= 63 else f"htc{n:04d}"
-    return node.split(".")[0]
+        return "A" if n == 143 else "B" if 25 <= n <= 63 else "unmeasured"
+    return "unmeasured"
 
 
 def jobid(f):
@@ -130,14 +131,14 @@ def classify():
                 trained.setdefault(rd(d), node(r))
     # parents with no node in any job log: their own out_N.log name the GPU by its memory (`parents` scan)
     pp = os.path.join(DATA, "cpu_census_parents_ccin2p3.json.gz")
-    gpu_family = {"34.1 GB": "A", "1e+02 GB": "H100 (CPU unmeasured)"}   # V100 node: 4214R, family A; CC H100 nodes
+    gpu_family = {"34.1 GB": "A", "1e+02 GB": "H100"}   # V100 node: 4214R, family A; CC H100 nodes
     if os.path.exists(pp):
         for r in json.load(gzip.open(pp, "rt")):
             d = rd(os.path.dirname(r["path"]).replace("runs/", "/runs/", 1))
             fam = gpu_family.get((r.get("gpu_total") or [None])[0])
             if fam and d not in trained:
                 trained[d] = fam
-    flagged, unknown, n_diag = [], {}, 0
+    flagged, unknown, unmeasured, n_diag = [], {}, [], 0
     for (site, j), r in jobs.items():
         if not r["diag"]:
             continue
@@ -150,15 +151,22 @@ def classify():
             fp = family(trained.get(p))
             rec = {"run": rid, "item": item, "site": site, "job": j, "node": node(r), "family": fr, "parent": p,
                    "parent_node": trained.get(p), "parent_family": fp}
-            if fp == "unknown" or fr == "unknown":
+            if r["basis"]:
+                continue   # read with the training basis
+            if "unknown" in (fp, fr):
                 unknown.setdefault(p, []).append(rec)
-            elif fp != fr and not r["basis"]:
+            elif "unmeasured" in (fp, fr):
+                unmeasured.append(rec)   # its CPU kind was never measured: listed apart, never flagged
+            elif fp != fr:
                 flagged.append(rec)
-    by_item = {}
-    for f in flagged:
-        by_item.setdefault(f["item"] or "unregistered", set()).add(f["parent"])
-    out = {"n_jobs": len(jobs), "n_diag": n_diag, "n_flagged": len(flagged),
-           "by_item": {k: sorted(v) for k, v in sorted(by_item.items())},
+    def by_item(recs):
+        b = {}
+        for f in recs:
+            b.setdefault(f["item"] or "unregistered", set()).add(f["parent"])
+        return {k: sorted(v) for k, v in sorted(b.items())}
+    out = {"sites_scanned": sorted({k[0] for k in jobs}), "n_jobs": len(jobs), "n_diag": n_diag,
+           "n_flagged": len(flagged), "by_item": by_item(flagged),
+           "n_unmeasured": len(unmeasured), "unmeasured_by_item": by_item(unmeasured),
            "unknown_parents": {p: len(v) for p, v in sorted(unknown.items())}, "flagged": flagged}
     json.dump(out, open(os.path.join(DATA, "cpu_census.json"), "w"), indent=1)
     print(json.dumps(out))
