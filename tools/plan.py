@@ -3325,7 +3325,7 @@ def price_low(ask):
     114') when it gives one, else its largest GPU-h figure (the total); None without a figure."""
     lows = [float(a) for a, _ in re.findall(r"(\d+(?:\.\d+)?)\s*(?:-|\u2013|to)\s*(?:about\s*)?(\d+(?:\.\d+)?)\s*GPU-h", ask)]
     lows += [float(a) for a, _ in re.findall(r"from (?:about )?(\d+(?:\.\d+)?)\b[^.;]{0,80}?\bto (?:about )?"
-                                             r"(\d+(?:\.\d+)?)", ask)]
+                                             r"(\d+(?:\.\d+)?)\s*GPU-h", ask)]
     if lows:
         return min(lows)
     tot = [float(x) for x in re.findall(r"(\d+(?:\.\d+)?)\s*GPU-h", ask)]

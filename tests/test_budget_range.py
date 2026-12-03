@@ -36,6 +36,7 @@ def test_price_low():
     assert plan.price_low(ASK_1021) == 93
     assert plan.price_low("GPU budget: 93-114 GPU-h") == 93
     assert plan.price_low("GPU budget: about 135 GPU-h above 30") == 135
+    assert plan.price_low("GPU budget: Z+ng from 1 to 4 gluons, three seeds: 150 GPU-h") == 150   # a range of no price
 
 
 if __name__ == "__main__":

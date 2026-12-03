@@ -356,20 +356,23 @@ def summarize():
 
 
 def sofar():
-    """The results so far (Joaquin 2026-12-03 'can you show the results we have for now?'): per target, median |ln| on
-    the test events against D_train for scratch on R and the two fine-tunes, seed 42 (each search's first-8 best), the
-    D746 rerun (shared standardization, parent_shared; data/transfer_read_shstd.npz) filled beside the first run
-    (per-process standardization; data/transfer_read.npz) hollow, same colours; an unread cell is a gap. Numbers in
-    data/transfer_sofar.json."""
+    """The results so far (Joaquin 2026-12-03 'can you show the results we have for now?'), one figure per target
+    (Joaquin 2026-12-03 'can you just send the new runs? those plots you sent are unreadable'): median |ln| on the test
+    events against D_train for scratch on R and the two fine-tunes, seed 42 (each search's first-8 best), the D746
+    rerun only (shared standardization, parent_shared; data/transfer_read_shstd.npz); an unread cell is a gap. Numbers
+    in data/transfer_sofar.json, the first run's (per-process standardization; data/transfer_read.npz) beside them."""
     import matplotlib.pyplot as plt
     import plot_style as ps
     STY = {"scr": dict(color=ps.C.blue, marker="o"), "ftT": dict(color=ps.C.green, marker="^"),
            "ftTL": dict(color=ps.C.vermillion, marker="D")}
     runs = {"new": ("ltumk_shstd_", "transfer_read_shstd.npz"), "old": ("ltumk_slim_", "transfer_read.npz")}
     out = {"src": "analysis/loop_transfer_uudd/transfer_read.py sofar", "seed": 42, "cells": {}}
-    fig, axs = ps.figure(1, 3, sharex=True)
+    # one figure per target, shared standardization only (Joaquin 2026-12-03 'can you just send the new runs? those
+    # plots you sent are unreadable'); the per-process-standardization cells stay in the json only
     d = np.array([10 ** (k / 2) for k in KS])
-    for ax, p in zip(np.ravel(axs), PROBES):
+    os.makedirs(FIG, exist_ok=True)
+    for p in PROBES:
+        fig, ax = ps.figure(1)
         for a in STY:
             for which, (fam, f) in runs.items():
                 z = np.load(os.path.join(HERE, "data", f))
@@ -381,21 +384,15 @@ def sofar():
                          if t and f"{t}/vt" in z.files else np.nan)
                     m.append(v)
                     out["cells"][f"{p}/{a}/d{k}/{which}"] = {"run": t, "med_abs_ln": None if np.isnan(v) else v}
-                new = which == "new"
-                ax.plot(d, m, ls="-" if new else "--", mfc=STY[a]["color"] if new else "none", **STY[a])
-        if p == PROBES[0]:   # legend: colour = network, filled solid / hollow dashed = target standardization
-            for a in STY:
-                ax.plot([], [], ls="-", label=SHORT[a], **STY[a])
-            ax.plot([], [], color="0.3", marker="o", ls="-", label="shared standardization")
-            ax.plot([], [], color="0.3", marker="o", mfc="none", ls="--", label="per-process standardization")
+                if which == "new":
+                    ax.plot(d, m, ls="-", label=SHORT[a], **STY[a])
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(YLAB)
         ps.process_label(ax, LAB[p])
-    ps.layout(fig); ps.apply_headroom(fig)
-    ps.legend(np.ravel(axs)[0], "lower left", ncol=2)
-    ps.make_room(np.ravel(axs)[0])
-    os.makedirs(FIG, exist_ok=True)
-    ps.save(fig, os.path.join(FIG, "ltr_sofar")); plt.close(fig)
+        ps.layout(fig); ps.apply_headroom(fig)
+        ps.legend(ax, "lower left")
+        ps.make_room(ax)
+        ps.save(fig, os.path.join(FIG, f"ltr_sofar_{p}")); plt.close(fig)
     json.dump(out, open(os.path.join(HERE, "data", "transfer_sofar.json"), "w"), indent=1)
 
 
