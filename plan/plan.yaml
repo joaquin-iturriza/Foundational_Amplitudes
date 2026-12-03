@@ -69188,7 +69188,8 @@ entries:
       @3e1c59ee9'
     9: Seed reruns s43/s44 of the 56 finished searches' first-8 bests and the 45 ftT controls from T seed 43 (scripts/job_rerun_trial.sh,
       args in scratchpad rerun_args.txt), submitted by a mechanical-worker at site pick's width
-    10: CPU smoke of the V/B fine-tune (ftTLvb g g -> t t~ d4) from the V/B TL3 smoke parent, FA-ccin2p3-e17d70ff
+    10: CPU smoke of the V/B fine-tune (ftTLvb g g -> t t~ d4) from the V/B TL3 smoke parent, third attempt FA-ccin2p3-b0275100
+      (relative parent path)
     11: 'Zero-shot lines (Joaquin 2026-12-03 ''could you plot the zero shoot performance as a horizontal line of each pretrained
       model?''): 4 eval-only Jean Zay jobs (zero_shot_parent.py --split test --eval-subsample 5000; T on the 3 targets, TL1/2/3
       on theirs), then transfer_read.py zeroshot + sofar (7b29da776); hand back the 3 figures'
