@@ -1,0 +1,20 @@
+2 ftT_uubar_ZZ_nlo_d6/trial_0057 rgB_s42   run FA-ccin2p3-ecb951b4
+3 ftT_gg_ttbar_nlo_d8/trial_0016 rgA_s42   run FA-ccin2p3-4b44d470
+4 ftT_gg_ttbar_nlo_d8/trial_0016 rgB_s42   run FA-ccin2p3-ef0df568
+5 scr_uubar_ZZ_nlo_d6/trial_0128 rgA_s42   run FA-ccin2p3-bb8dd9b8
+6 scr_uubar_ZZ_nlo_d6/trial_0128 rgB_s42   run FA-ccin2p3-4d3aa8a3
+7 ftT_uubar_ZZ_nlo_d6/trial_0057 rgA_s43   run FA-ccin2p3-b7cfbddc
+8 ftT_uubar_ZZ_nlo_d6/trial_0057 rgB_s43   run FA-ccin2p3-9195b94f
+9 ftT_gg_ttbar_nlo_d8/trial_0016 rgA_s43   run FA-ccin2p3-22b4027c
+10 ftT_gg_ttbar_nlo_d8/trial_0016 rgB_s43   run FA-ccin2p3-11fe2d8e
+11 scr_uubar_ZZ_nlo_d6/trial_0128 rgA_s43   run FA-ccin2p3-6de886fd
+12 scr_uubar_ZZ_nlo_d6/trial_0128 rgB_s43   run FA-ccin2p3-5ef58b5b
+13 ftT_uubar_ZZ_nlo_d6/trial_0057 rgA_s44   run FA-ccin2p3-71bc8fcc
+14 ftT_uubar_ZZ_nlo_d6/trial_0057 rgB_s44   run FA-ccin2p3-14b0bae7
+15 ftT_gg_ttbar_nlo_d8/trial_0016 rgA_s44   run FA-ccin2p3-74e23bba
+16 ftT_gg_ttbar_nlo_d8/trial_0016 rgB_s44   run FA-ccin2p3-19f0f13f
+17 scr_uubar_ZZ_nlo_d6/trial_0128 rgA_s44   run FA-ccin2p3-b5b31273
+18 scr_uubar_ZZ_nlo_d6/trial_0128 rgB_s44   run FA-ccin2p3-aa044fd3
+1 ftT_uubar_ZZ_nlo_d6/trial_0057 rgA_s42   run FA-ccin2p3-31469e64
+2r ftT_uubar_ZZ_nlo_d6/trial_0057 rgB_s42r   run FA-ccin2p3-84b99435 (replaces ecb951b4, lost on ccwgslurm0106)
+3r ftT_gg_ttbar_nlo_d8/trial_0016 rgA_s42r   run FA-ccin2p3-1b9c0e83 (replaces 4b44d470, lost on ccwgslurm0106)

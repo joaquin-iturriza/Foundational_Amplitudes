@@ -1,0 +1,18 @@
+runs/ltumk_slim_ftT_uubar_ZZ_nlo_d6/trial_0057 runs/ltu_pre_shstd_T/trial_0000_r1/models/model_run0_best.pt rgA_s42 seed=42 data.shared_standardization=true fine_tune.target_stats=parent_shared training.muon_weight_decay=0.01 training.cosanneal_eta_min=1e-08
+runs/ltumk_slim_ftT_uubar_ZZ_nlo_d6/trial_0057 runs/ltu_pre_shstd_T/trial_0000_r1/models/model_run0_best.pt rgB_s42 seed=42 data.shared_standardization=true fine_tune.target_stats=parent_shared
+runs/ltumk_slim_ftT_gg_ttbar_nlo_d8/trial_0016 runs/ltu_pre_shstd_T/trial_0000_r1/models/model_run0_best.pt rgA_s42 seed=42 data.shared_standardization=true fine_tune.target_stats=parent_shared training.muon_weight_decay=0.01 training.cosanneal_eta_min=1e-08
+runs/ltumk_slim_ftT_gg_ttbar_nlo_d8/trial_0016 runs/ltu_pre_shstd_T/trial_0000_r1/models/model_run0_best.pt rgB_s42 seed=42 data.shared_standardization=true fine_tune.target_stats=parent_shared
+runs/ltumk_slim_scr_uubar_ZZ_nlo_d6/trial_0128 - rgA_s42 seed=42 data.shared_standardization=true training.muon_weight_decay=0.01 training.cosanneal_eta_min=1e-08
+runs/ltumk_slim_scr_uubar_ZZ_nlo_d6/trial_0128 - rgB_s42 seed=42 data.shared_standardization=true
+runs/ltumk_slim_ftT_uubar_ZZ_nlo_d6/trial_0057 runs/ltu_pre_shstd_T/trial_0000_r1/models/model_run0_best.pt rgA_s43 seed=43 data.shared_standardization=true fine_tune.target_stats=parent_shared training.muon_weight_decay=0.01 training.cosanneal_eta_min=1e-08
+runs/ltumk_slim_ftT_uubar_ZZ_nlo_d6/trial_0057 runs/ltu_pre_shstd_T/trial_0000_r1/models/model_run0_best.pt rgB_s43 seed=43 data.shared_standardization=true fine_tune.target_stats=parent_shared
+runs/ltumk_slim_ftT_gg_ttbar_nlo_d8/trial_0016 runs/ltu_pre_shstd_T/trial_0000_r1/models/model_run0_best.pt rgA_s43 seed=43 data.shared_standardization=true fine_tune.target_stats=parent_shared training.muon_weight_decay=0.01 training.cosanneal_eta_min=1e-08
+runs/ltumk_slim_ftT_gg_ttbar_nlo_d8/trial_0016 runs/ltu_pre_shstd_T/trial_0000_r1/models/model_run0_best.pt rgB_s43 seed=43 data.shared_standardization=true fine_tune.target_stats=parent_shared
+runs/ltumk_slim_scr_uubar_ZZ_nlo_d6/trial_0128 - rgA_s43 seed=43 data.shared_standardization=true training.muon_weight_decay=0.01 training.cosanneal_eta_min=1e-08
+runs/ltumk_slim_scr_uubar_ZZ_nlo_d6/trial_0128 - rgB_s43 seed=43 data.shared_standardization=true
+runs/ltumk_slim_ftT_uubar_ZZ_nlo_d6/trial_0057 runs/ltu_pre_shstd_T/trial_0000_r1/models/model_run0_best.pt rgA_s44 seed=44 data.shared_standardization=true fine_tune.target_stats=parent_shared training.muon_weight_decay=0.01 training.cosanneal_eta_min=1e-08
+runs/ltumk_slim_ftT_uubar_ZZ_nlo_d6/trial_0057 runs/ltu_pre_shstd_T/trial_0000_r1/models/model_run0_best.pt rgB_s44 seed=44 data.shared_standardization=true fine_tune.target_stats=parent_shared
+runs/ltumk_slim_ftT_gg_ttbar_nlo_d8/trial_0016 runs/ltu_pre_shstd_T/trial_0000_r1/models/model_run0_best.pt rgA_s44 seed=44 data.shared_standardization=true fine_tune.target_stats=parent_shared training.muon_weight_decay=0.01 training.cosanneal_eta_min=1e-08
+runs/ltumk_slim_ftT_gg_ttbar_nlo_d8/trial_0016 runs/ltu_pre_shstd_T/trial_0000_r1/models/model_run0_best.pt rgB_s44 seed=44 data.shared_standardization=true fine_tune.target_stats=parent_shared
+runs/ltumk_slim_scr_uubar_ZZ_nlo_d6/trial_0128 - rgA_s44 seed=44 data.shared_standardization=true training.muon_weight_decay=0.01 training.cosanneal_eta_min=1e-08
+runs/ltumk_slim_scr_uubar_ZZ_nlo_d6/trial_0128 - rgB_s44 seed=44 data.shared_standardization=true
