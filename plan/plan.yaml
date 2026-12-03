@@ -76153,8 +76153,8 @@ entries:
   step_waits:
     '8': step 9 (CC room, caches) and the 13 IDLE lxplus trials FA-lxplus-ddc0f64b 929f8c18 13900d56 9370ddc1 cc63ac32 734381a0
       d6889786 6d12c0fe 2d119740 5e8f0cbf f573ac66 df06469c 0dfad9e0; Joaquin's open question on the Daniel trials
-    '9': detach ccmove2_gone_read (CC job ccj_b12d9a5ff12c, gone check), then rerun of copy streams 6, 12, 13-16; pool census
-      ccj_7ec3db773f11
+    '9': CC caches FA-ccin2p3-58c7dc89 FA-ccin2p3-f6294fbd; detach ccmove2_copy_retry (streams 6, 12 remainders, 13-16); pool
+      census ccj_7ec3db773f11
   handoff:
     state: '2026-12-03 22:20 CET (owner abd91df3a8f768342, closed at context limit). Step 8 (lr search at full T, design passed):
       all 13 trials IDLE on lxplus, none started (v4: FA-lxplus-ddc0f64b 929f8c18 13900d56 9370ddc1 cc63ac32 734381a0; Daniel:
@@ -76308,7 +76308,7 @@ entries:
   step_waits_at:
     '7': '2026-12-03T04:34:34+00:00'
     '8': '2026-12-03T22:10:22+00:00'
-    '9': '2026-12-03T22:24:24+00:00'
+    '9': '2026-12-03T23:07:07+00:00'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
