@@ -73241,6 +73241,18 @@ entries:
       (Hydra InterpolationKeyError), not code; resubmission with the relative parent path is in ltu_seedreruns_jz3_smoke.
       V/B pretrainings: TL1 FA-jeanzay-6031da2a, TL2 FA-ccin2p3-41300f59, TL3 FA-ccin2p3-ae5affe1 running (step 8 waits on
       them).'
+  - at: '2026-12-03T23:06:16+00:00'
+    text: '2026-12-04 ~00:30 CET (owner a65c5073d915c081b): step 21 read (transfer_read.py regress @bb1687f1b, data/step21_regress.json,
+      figs/ltr_regress_<cell>). med|ln(|V_pred|/|V_true|)| on 5000 test events, 3-seed medians: (1) u u~ -> Z Z scratch D=10^3:
+      old 3.28e-4, new 2.55e-3, A 2.93e-4, B 3.05e-4: the whole gap is new->A (8.7x beyond band 1.50, share 1.05): the rerun''s
+      8-trial search picked a worse lr/batch (lr 2.77e-3 batch 31 restores it under shared std. and D738 values); B within
+      old''s band, so no code or GPU drift (old/A/B all V100, new seeds 43/44 on A100). (2) u u~ -> Z Z tree fine-tune D=10^3:
+      old 1.49e-4, new 3.75e-4, A 3.14e-4, B 2.51e-4; no step beyond its band (new->A 1.20 in 1.36; A->B 1.25 and B->old 1.68
+      inside 4.38, widened by one B seed at 1.08e-3, 4x its siblings 2.45e-4/2.51e-4; its val NLL rose from -6.28 at step
+      6800 to -5.97 at 8000 while val mu-MSE stayed 2.5e-4); without that seed B->old would be the largest step (1.65x). (3)
+      g g -> t t~ tree fine-tune D=10^4: old 9.82e-5, new 1.70e-4, A 1.37e-4, B 1.36e-4: new->A 1.24 inside 1.43, A->B 1.01
+      nil, B->old 1.38 beyond 1.08 (share 0.59): the parent swap (shared-standardized parent at D738 values with parent_shared
+      stats) carries it. D738''s fixed muon_wd/eta_min cost nothing in any cell (A->B within band, as the priors predicted).'
   handoff:
     state: '2026-12-03 ~23:40 CET (owner a3179cfe61f2eafad, closed near the context limit). Step 8 (8000-step tree + one-loop
       V/B fine-tunes): all 15 searches done, 0 failed (E14862 acked); first-8 bests all on Jean Zay (data/fttlvb_bests.txt
