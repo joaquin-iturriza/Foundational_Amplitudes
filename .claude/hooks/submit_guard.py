@@ -93,9 +93,10 @@ def bulk(cmd):
 
 
 def named_submissions(scan):
-    subs = [m.group(1, 2) for m in re.finditer(r"(?:^|[;&|(]|\$\()\s*site\s+submit\s+(\S+)\s+(\S+)\s+(\S+)", scan, re.M)
+    subs = [m.group(1, 2) for m in re.finditer(r"(?:^|[;&|(]|\$\()\s*site\s+submit\s+(\S+)\s+(\S+)\s+(\S+)([^;&|\n]*)", scan, re.M)
             # a site-bound CPU maintenance script acts on its own site's files: placement is not a choice
-            if not _allowlisted("site_bound_allowlist.txt", {m.group(3)}, "eq")]
+            if not _allowlisted("site_bound_allowlist.txt", {m.group(3)}, "eq")
+            and not re.search(r"(?:^|\s)--check(?:\s|$)", m.group(4).split(" -- ")[0])]   # --check submits nothing
     if re.search(r"sweep_manager\.py\s+submit|generate_sweep\.py[^;|&]*--submit|condor_submit|sbatch", scan):
         subs += [m.group(1, 2) for m in re.finditer(r"(?:^|[;&|(]|\$\()\s*site\s+run\s+(\S+)\s+(\S+)", scan, re.M)]
     return sorted(set(subs))
@@ -278,7 +279,8 @@ def submissions(cmd, segs):
             continue
         if os.path.basename(toks[0]) == "site" and len(toks) > 1:
             rest, verb = toks[1:], toks[1]
-            if verb == "submit" or (verb == "launch" and "add" in rest[:2]):
+            if (verb == "submit" and "--check" not in (rest[:rest.index("--")] if "--" in rest else rest)) or (
+                    verb == "launch" and "add" in rest[:2]):
                 out.append(items_of(rest))
             elif verb == "run" and "--" in rest:
                 k = rest.index("--")
@@ -358,6 +360,66 @@ def design(cmd, inp, subs):
             "\"<what the job answers>\" --prior \"<prior work found, or none found + terms>\" --measure \"<the number that answers it>\" --check \"<how it was seen to move "
             "with the change, on which data>\" --fixed \"<what is held fixed>\" --control \"<the matched control>\" "
             "--seeds \"<seeds>\" --outcome \"<what yes and what no look like>\" --sources \"<each threshold <- its source>\"\nthen submit again." % (hours, ", ".join(bad))]
+
+
+# ------------------------------------------------------------------ decided (guardrails C3)
+def _design_allows(item, key):
+    """The entry's latest passed design names the key: the departure was designed and reviewed (an ablation, a
+    decision allowing it), not inherited unseen."""
+    try:
+        plan = _plan()
+        e = {x["id"]: x for x in plan.load()[0]["entries"]}.get(item)
+        x = e and plan.design_fresh(e)
+    except BaseException:
+        return False
+    # an undotted key (model, ema) is a common word: the design must set it (model=lloca, ema: true)
+    pat = r"(?<![\w.])%s\b" % re.escape(key) if "." in key else r"(?<![\w.])%s\s*[=:]" % re.escape(key)
+    return bool(re.search(pat, " ".join(str(v) for v in (x or {}).values())))
+
+
+def _run_text(text, args):
+    """What one run of a job script passes to run.py: a launcher with a `case "$ARM" in` dispatch gives its arm's branch
+    (the first job argument), the arrays it names ("${NAME[@]}", two levels) and the lines outside the case that call
+    run.py; an arm not found gives '' (never refused on a guess); any other script, all of it."""
+    if not re.search(r'^case "\$ARM" in\s*$', text, re.M):
+        return text
+    arm = next((a for a in args if not a.startswith("-")), None)
+    branch = _arm_branch(text, arm) if arm else ""
+    if not branch:
+        return ""
+    parts = [branch] + [l for l in text.split('case "$ARM" in')[0].splitlines() + text.split("esac", 1)[-1].splitlines()
+                        if "run.py" in l]
+    for _ in range(2):
+        for name in set(re.findall(r"\$\{(\w+)\[@\]\}", "\n".join(parts))):
+            m = re.search(r"^\s*%s=\((.*?)\)\s*$" % name, text, re.M | re.S)
+            if m and m.group(0) not in parts:
+                parts.append(m.group(0))
+    return "\n".join(parts)
+
+
+def decided_check(cmd, segs):
+    """A run.py override in the command or a submitted job script that sets a key of config/decided.yaml to another
+    value, unless the item's passed design names the key (backups/review_2026-12-03.txt, mechanism C)."""
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    import decided
+    jobs = []
+    for toks in segs or []:
+        if not toks or os.path.basename(toks[0]) != "site" or toks[1:2] != ["submit"] or "--check" in toks:
+            continue
+        script, args, _hdr = _submit_parts(toks)
+        if script and os.path.isfile(_path(script)):
+            text = _run_text(open(_path(script), errors="replace").read(), args)
+            jobs.append(((items_of(toks[2:]) or [None])[-1], text))
+    for toks in segs or []:
+        if toks and os.path.basename(toks[0]) == "site" and toks[1:2] == ["run"] and "--" in toks:
+            jobs.append(((items_of(toks[2:toks.index("--")]) or [None])[-1], " ".join(toks[toks.index("--") + 1:])))
+    out = []
+    for item, text in jobs:
+        bad = [f for f in decided.departures(decided.overrides(text)) if not _design_allows(item, f.split("=")[0].split()[0])]
+        if bad:
+            out.append("decided: %s; set the decided value, or name the key and why it departs (the decision or the "
+                       "ablation) in the entry's design and have it passed" % "; ".join(bad))
+    return out
 
 
 # ------------------------------------------------------------------ budget (new)
@@ -1099,7 +1161,7 @@ def problems(inp):
     checks = (("placement", lambda: placement(cmd, scan)), ("hpo", lambda: hpo(cmd)), ("plot", lambda: plot(cmd, segs)),
               ("design", design_check), ("budget", lambda: budget(cmd, segs)), ("data", lambda: data(segs)), ("rundir", lambda: rundir(segs)),
               ("expect", lambda: expect(segs)), ("epoch", lambda: epoch(segs)), ("wall", lambda: wall(segs)), ("cache", lambda: cache_delete(segs)),
-              ("datadelete", lambda: data_delete(segs)))
+              ("datadelete", lambda: data_delete(segs)), ("decided", lambda: decided_check(cmd, segs)))
     out = []
     for name, f in checks:
         if only and name not in only:

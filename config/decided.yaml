@@ -1,0 +1,26 @@
+# Joaquin's decided run settings, one row per key: the value every new run uses, or a value no run may use (not:).
+# Read by tools/decided.py: tests/test_decided_defaults.py (config/ and the sweep template carry them),
+# sweep/lr_law.py require_audit (every sweep generator, before submission) and .claude/hooks/submit_guard.py (run.py
+# overrides in a submitted command or job script). A run that departs names the key and why: a sweep config in
+# decided_exempt {key: D<n> or a reason}, a submission in its entry's passed design.
+# The Z+ng reruns run under these values (D747). words: how a question names the setting; `plan ask` refuses a
+# question naming one unless it names the row's decision (a question to change it shows Joaquin what he decided).
+- {key: training.optimizer, value: MuonAdamW, decision: D685, words: [switch to Muon, switches to Muon, Muon as the default, Muon as default, default optimizer]}
+- {key: training.muon_weight_decay, value: 0.01, decision: D738, searched: false, words: [Muon weight decay]}
+- {key: training.cosanneal_eta_min, value: 1.0e-8, decision: D738, searched: false, words: [lr floor, final lr, final learning rate]}
+- {key: training.scheduler, value: CosineAnnealingLR, decision: D685}
+- {key: training.cosanneal_warmup_frac, value: 0.1, decision: D685, words: [warm-up fraction, warmup fraction]}
+- {key: training.regularization_lambda, value: 1.0e-8, decision: D685}
+- {key: ema, value: false, decision: D685, words: [EMA on, EMA off, turn EMA, switch EMA]}
+- {key: fine_tune.layer_decay, value: 0.9, decision: D711, words: [layer decay]}
+- {key: model, value: lgatr_slim, decision: D721}
+- {key: model.use_diagrams, value: false, decision: D709, words: [diagram encoder]}
+- {key: data.shared_standardization, value: true, decision: D737, words: [per-process standardi, per process standardi]}
+- {key: data.allow_per_process_std, value: false, decision: D737}
+- {key: fine_tune.target_stats, not: own, decision: D746, words: [own statistics, own stats]}
+- {key: data.target_physics_factor, value: true, decision: D706}
+- {key: data.target_physics_orders, value: true, decision: D706}
+- {key: data.target_physics_antenna, value: true, decision: D706}
+- {key: data.target_physics_dim_ref, value: shat, decision: D706}
+- {key: data.target_physics_dim_only, value: true, decision: D706}
+- {key: data.target_physics_iden, value: true, decision: D706}

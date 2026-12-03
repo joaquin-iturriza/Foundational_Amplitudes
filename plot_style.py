@@ -1378,6 +1378,10 @@ def plain_text(label: str) -> str:
     return re.sub(r"[${}^_]", "", t)
 
 
+# our bookkeeping, never physics (CLAUDE.md: a figure's labels speak physics; Joaquin 2026-12-01 08:15: "'Nats'? Can you
+# explain to me how on earth are you even thinking about sending these figures?",
+# "best catalog model", "mapped event", "network floor"; 2026-12-01 08:24 "drop the 'pass the curve test' distinction")
+_BOOKKEEPING = re.compile(r"\b(?:nats?|floor|mapped|learned|probes?|curve test|best\b[\w\s]{0,20}\bmodel)\b", re.I)
 _AXIS_OK = {"events", "event", "training", "steps", "step", "epochs", "epoch", "samples", "data", "the", "and", "per"}
 
 
@@ -1417,6 +1421,11 @@ def style_warnings(fig) -> list:
         if _RATIO_YLABEL.search(plain_text(ax.get_ylabel().replace("\\frac", ""))) and not getattr(ax, "_ps_ratio", False):
             out.append(f"axes {ax.get_ylabel()!r} is a ratio panel of its own: draw it with ps.true_pred_hist or "
                        "ps.hist_ratio, under its histogram on the same x axis")
+    for lab in legend_labels(fig) + [l for ax in fig.axes for l in (ax.get_xlabel(), ax.get_ylabel())]:
+        m = _BOOKKEEPING.search(re.sub(r"\$[^$]*\$", " ", str(lab)))
+        if m:
+            out.append(f"label {lab!r} names our bookkeeping ({m.group(0)!r}), not physics: name what differs between "
+                       "the arms (inputs, data, model) or the quantity's formula")
     for ax in fig.axes:
         for lab in (ax.get_xlabel(), ax.get_ylabel()):
             if axis_label_phrase(lab):

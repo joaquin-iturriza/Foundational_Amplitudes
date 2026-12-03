@@ -76,6 +76,7 @@ def test_refused_command_keeps_its_pick_unit():
     g.RUNS_DB = _db([])
     g.design = lambda *a: []
     g.budget = lambda *a: []
+    g.decided_check = lambda *a: []   # the arm departs from decided settings; these tests are about placement
     try:
         cmd = "site submit ccin2p3 FA scripts/job_catalog_v3_short.sh --item x -- v4_dimensionless_muon_default50"
         g._site_data_ok = lambda site, r: (False, "missing")
@@ -103,6 +104,7 @@ def test_refused_submit_returns_its_pick_unit():
     g.RUNS_DB = _db([])
     g.design = lambda *a: []
     g.budget = lambda *a: []
+    g.decided_check = lambda *a: []   # the arm departs from decided settings; these tests are about placement
     g._site_data_ok = lambda site, r: (True, "ok")
     cmd = "site submit ccin2p3 FA scripts/job_catalog_v3_short.sh --item x -- v4_dimensionless_muon_default50"
     inp = {"tool_input": {"command": cmd}}
@@ -153,6 +155,7 @@ def test_reserve_then_spend():
     g.RUNS_DB = _db([])
     g.design = lambda *a: []
     g.budget = lambda *a: []
+    g.decided_check = lambda *a: []   # the arm departs from decided settings; these tests are about placement
     g._site_data_ok = lambda site, r: (True, "ok")
     g.RESERVE = True
     cmd = "site submit ccin2p3 FA scripts/job_catalog_v3_short.sh --item x -- v4_dimensionless_muon_default50"
