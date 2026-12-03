@@ -81345,6 +81345,8 @@ entries:
       main session has sent it. (b) an owner closed at its context limit with a ready submission unsent (loop_transfer_uudd
       step 8, 30 reruns, args at cafc4202f); plan handoff refuses, or plan next flags it, while a step''s runs are ready to
       submit. Each with a replay test on that case.'
+    4: 'Step 3 checks (handoff ready-submission refusal, UNSENT findings + plan sent) at 85ee1b18e, branch relaymiss: repo-reviewer
+      a6b8a5b04bd7bfe79 verdict'
   done_when: null
   notes_ref: null
   match: zz_guard_*
@@ -81416,6 +81418,11 @@ entries:
       if:
       - 'the checks catch both replayed cases (slim-verdict finding, 30 unsent reruns): merge them'
       - 'a check misses a replayed case: revise it before merge'
+    4:
+      feeds: which checks stop each failure mechanism
+      if:
+      - 'PASS: merge into trunk, remove worktree, hand back the commit'
+      - 'FIX: fix, continue the same reviewer'
   step_waits:
     '2': worker aa50f4192ec5b3e58
   handoff:
