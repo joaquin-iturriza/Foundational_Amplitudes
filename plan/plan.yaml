@@ -68872,6 +68872,16 @@ entries:
       consecutive non-finite gradients at step 38674 of 2e5 (lr 7.157e-3), listed apart; one identical rerun (same config,
       seed 42, ~4.7 GPU-h) goes as the repair attempt. Collect and curve test CPU jobs submitted (ccj_ad8956421055 curves),
       re-read by detach zng_collab_reads.'
+  - at: '2026-12-03T21:24:57+00:00'
+    text: '2026-12-03 ~23:30 local. Step 22: the D749 curve test had read nothing (kit_curves_zng_collab.json was {}: raw
+      collect needs result.json in the run dir; detached trials keep their curves in sweeps/<name>/results). Fixed kit_curves.py
+      sweep: detached one-run configs listed without checkpoint_index.json (c34c813cb), one site read lists and reads all
+      named searches (37449b352; a CC CPU-job read is consumed once, so two reads per call never both finished). Curve read
+      of zng{1,3}_lloca_lr_fixed, zng{1,2,3}_slim_lr_fixed, zng4_{lloca,slim}_lr_defaults in flight (detach zng_collab_curves).
+      Figures zng_collab_{mse,delta,lnratio} redrawn (specs ebb23263a), v1 legend texts kept; changes vs v1: current-setup
+      points at n=1,3 LLoCa and n=1,2,3 slim; LLoCa n=4 now trial hp0670 (4.93e-4, was hp0353 5.16e-4); ''L-GATr slim, earlier''
+      entry gone (no earlier slim point left). Med|ln ratio| now LLoCa 2.43e-4 / 2.85e-4 (earlier, n=2) / 3.89e-4 / 4.93e-4,
+      slim 2.69e-5 / 4.72e-4 / 4.69e-4 / 4.59e-4 at n=1..4.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
