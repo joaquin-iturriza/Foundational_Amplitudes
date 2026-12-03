@@ -77073,12 +77073,10 @@ entries:
       - 'Jean Zay diagram jobs cross families: their entries join the routing'
       - 'none on Jean Zay: the census is complete as at 6f0ff7729 (0 flagged, 176 unmeasured)'
   owner:
-    agent: add69ac9ea31d3449
-    state: closed
-    since: '2026-12-03T09:00:48.255000+00:00'
-    state_at: '2026-12-03T10:33:10.555000+00:00'
-    context: 259148
-    context_at: '2026-12-03T10:33:13+00:00'
+    agent: a3c3d1c702eaed3f9
+    state: working
+    since: '2026-12-03T11:00:33.768000+00:00'
+    state_at: '2026-12-03T11:00:33.768000+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
