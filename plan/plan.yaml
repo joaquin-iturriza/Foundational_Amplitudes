@@ -68307,6 +68307,13 @@ entries:
       model kept); D526 (his batching need not be replicated); 1.4-1.8x, 0.077 and 0.109 measured in the D749 logs (finding
       2026-12-03T13:51); Joaquin 2026-12-02 ''I was also sent this, I assume this is what his claude session gathered from
       going through the repo'' (0.93M, 1.07M, A30).'
+    passed_at: '2026-12-03T23:34:11+00:00'
+    reviewer: 'Re-recorded 23:33 design. Diffed against the 23:29 one I passed: only the fixed field changed. It now names
+      the keys each variant changes: training.optimizer=Adam, a timing ablation against D685; training.dtype=float64; model.use_diagrams=true,
+      a timing ablation against D709. Script unchanged at commit c90b4c05e. Every check of the earlier pass carries over.
+      Check 2: D749 LLoCa 0.073-0.077 s/step against slim 0.109-0.141; earlier float64 searches slim/LLoCa about 1.8x. Check
+      3: LLoCa Z+1g run twice in the job plus D749 0.077/0.109; band 0.95/1.01 from Suprio''s figure. Check 5 terms: s/step,
+      slim, throughput, tab:arch, float64, A30, Suprio, timing, speed, more runs, anchor, run-to-run.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
