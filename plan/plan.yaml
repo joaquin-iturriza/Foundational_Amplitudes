@@ -68587,8 +68587,6 @@ entries:
       data data/zng4_arch_oldbests.json). Wave-1 float32 step rates: LLoCa on A100 (Jean Zay) 2.95 h per 2e5-step trial; slim
       on V100 (CC) 8.2 h. The LLoCa V100 float32 rate is not yet measured.'
   step_waits:
-    '5': 'on or after 2026-12-03T09:00: step 18''s slim production runs submitted by detach zngarch_prod6 (slim search ends
-      ~Dec 3 07:00); laststep-val (repo reviewer PASS at 8f28bfc0a, merges cleanly into trunk at 32f6b64ed) is merged then'
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
     '19': FA-ccin2p3-d54374eb FA-ccin2p3-f4f5bc85 FA-ccin2p3-4e4627d2 FA-jeanzay-ad3de77a FA-jeanzay-4932d374 FA-jeanzay-0d596fa0
