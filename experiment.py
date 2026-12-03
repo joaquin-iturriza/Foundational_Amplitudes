@@ -2268,9 +2268,12 @@ class AmplitudeExperiment(BaseExperiment):
                         spans.append(float(np.mean(logF)))
                     rec["amp_factor"] = rec.get("amp_factor", np.ones_like(rec["raw_amp"])) * F
                     rec["raw_amp"] = rec["raw_amp"] * F
-            LOGGER.info(f"target_physics_factor ON: {len(names)} processes, s0 = {np.exp(self._phys_ls0):.4g} GeV^2, "
-                        f"mean log F over the train pools: median {np.median(spans):.3g}, "
-                        f"5-95% {np.percentile(spans, 5):.3g} to {np.percentile(spans, 95):.3g}")
+            if spans:   # a fine-tune on one V/B pool (target_over_born_tree_r) has no pool on R: no factor computed
+                LOGGER.info(f"target_physics_factor ON: {len(names)} processes, s0 = {np.exp(self._phys_ls0):.4g} GeV^2, "
+                            f"mean log F over the train pools: median {np.median(spans):.3g}, "
+                            f"5-95% {np.percentile(spans, 5):.3g} to {np.percentile(spans, 95):.3g}")
+            else:
+                LOGGER.info("target_physics_factor: every pool trains on V/B, no R factor applied")
         if train_keep is not None:
             for n in names:
                 rec = store[("train", n)]
