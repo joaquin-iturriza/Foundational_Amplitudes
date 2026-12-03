@@ -218,13 +218,9 @@
    "std": 5.533912162026343,
    "slope_x1": -1.4173332851439875
   },
-  "dipole": {
-   "half_width_16_84": 4.2388750219345095,
-   "std": 4.170290350369982,
-   "slope_x1": 1.852923636497044
-  },
   "dipole_share_on": 1.0,
-  "n": 10000
+  "n": 10000,
+  "dipole_missing": "no trained Maitre model on this process alone"
  },
  "v4_epem_bbxgz": {
   "plain": {
@@ -247,13 +243,9 @@
    "std": 2.4724817696380463,
    "slope_x1": -2.0413941143743495
   },
-  "dipole": {
-   "half_width_16_84": 5.2529087734222415,
-   "std": 4.918414235313662,
-   "slope_x1": 1.7682692645407838
-  },
   "dipole_share_on": 1.0,
-  "n": 10000
+  "n": 10000,
+  "dipole_missing": "no trained Maitre model on this process alone"
  },
  "v4_epem_wpwm": {
   "plain": {
@@ -326,5 +318,105 @@
   },
   "dipole_share_on": 0.0,
   "n": 10000
+ },
+ "v4_epem_ghttx__mt300": {
+  "plain": {
+   "half_width_16_84": 3.8291909027099607,
+   "std": 3.641853267511727,
+   "slope_x1": -0.8842153101463095
+  },
+  "emis": {
+   "half_width_16_84": 1.654442084133625,
+   "std": 1.6843644693107733,
+   "slope_x1": 1.7600785790275761
+  },
+  "suprio": {
+   "half_width_16_84": 1.6168099916167555,
+   "std": 1.662551541018445,
+   "slope_x1": -0.26056255276564794
+  },
+  "hybrid": {
+   "half_width_16_84": 1.6186761793494222,
+   "std": 1.7997944848498628,
+   "slope_x1": -1.736303599869919
+  },
+  "dipole_share_on": 1.0,
+  "n": 10000,
+  "dipole_missing": "no trained Maitre model on this process alone"
+ },
+ "v4_bg_bgg": {
+  "plain": {
+   "half_width_16_84": 4.6625118970870965,
+   "std": 5.0336616496570645,
+   "slope_x1": -3.3981500366980626
+  },
+  "emis": {
+   "half_width_16_84": 2.430953174829483,
+   "std": 3.459206540853406,
+   "slope_x1": -2.2527303458151464
+  },
+  "suprio": {
+   "half_width_16_84": 2.5662880352139474,
+   "std": 3.0062041536173,
+   "slope_x1": -1.007601772210653
+  },
+  "hybrid": {
+   "half_width_16_84": 3.599710505604744,
+   "std": 4.772663452730982,
+   "slope_x1": -4.439995138416649
+  },
+  "dipole_share_on": 1.0,
+  "n": 10000,
+  "dipole_missing": "no trained Maitre model on this process alone"
+ },
+ "v4_bbx_ccxg": {
+  "plain": {
+   "half_width_16_84": 3.9020551776885988,
+   "std": 3.4597376246899074,
+   "slope_x1": -0.5430844098481987
+  },
+  "emis": {
+   "half_width_16_84": 1.217425513267517,
+   "std": 1.5484656375519337,
+   "slope_x1": 0.5292552590428649
+  },
+  "suprio": {
+   "half_width_16_84": 1.1593426769971846,
+   "std": 1.699672682136265,
+   "slope_x1": 0.6799858925341081
+  },
+  "hybrid": {
+   "half_width_16_84": 1.5986319232732056,
+   "std": 1.8965213842868673,
+   "slope_x1": -1.6252483395809105
+  },
+  "dipole_share_on": 1.0,
+  "n": 10000,
+  "dipole_missing": "no trained Maitre model on this process alone"
+ },
+ "v4_gg_ggg": {
+  "plain": {
+   "half_width_16_84": 4.566206259727478,
+   "std": 4.933150289459712,
+   "slope_x1": -3.7769339955484007
+  },
+  "emis": {
+   "half_width_16_84": 2.2787068933062256,
+   "std": 3.2207971064082015,
+   "slope_x1": -2.61984995001186
+  },
+  "suprio": {
+   "half_width_16_84": 0.2840027117659337,
+   "std": 0.270638293530213,
+   "slope_x1": -0.19787546853904914
+  },
+  "hybrid": {
+   "half_width_16_84": 3.7481950165331357,
+   "std": 4.861124984341733,
+   "slope_x1": -4.799988066366702
+  },
+  "dipole_share_on": 1.0,
+  "n": 10000,
+  "dipole_missing": "no trained Maitre model on this process alone"
  }
 }
