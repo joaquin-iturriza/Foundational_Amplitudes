@@ -16537,7 +16537,8 @@ entries:
       be started by hand)
     '30': the main session resuming this owner for part (3) routing (single run failures folded into their batch's result;
       probe_site tries ssh before DOWN), 2026-11-24
-    '35': '2026-12-03'
+    '35': the guardrails entry's fixes to submit_guard placement (--check counted as a submission) and the reserve/spend registration,
+      then 2026-12-10 re-measure
   owner:
     agent: aa1b0df8208df7e6a
     state: working
