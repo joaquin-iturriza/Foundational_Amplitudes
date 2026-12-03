@@ -73521,6 +73521,14 @@ entries:
       g g -> t t~ tree fine-tune D=10^4: old 9.82e-5, new 1.70e-4, A 1.37e-4, B 1.36e-4: new->A 1.24 inside 1.43, A->B 1.01
       nil, B->old 1.38 beyond 1.08 (share 0.59): the parent swap (shared-standardized parent at D738 values with parent_shared
       stats) carries it. D738''s fixed muon_wd/eta_min cost nothing in any cell (A->B within band, as the priors predicted).'
+  - at: '2026-12-03T23:39:09+00:00'
+    text: '2026-12-04 ~00:50 CET (owner acb05fcf8174ecadc): Joaquin 2026-12-04 ''when I asked for D1e3.5 and 4 to run for
+      longer, that means that there is no point on running those points at 8k steps for the new cases'': 8000-step d7/d8 (D_train
+      10^3.5, 10^4) runs not finished cancelled: step-9 scratch-on-V/B u u~ -> d d~ reruns d7 trial_0017 s43/s44 (FA-jeanzay-50fccb62,
+      56787fd8, both RUNNING) and d8 trial_0102 s43/s44 (6c3eed8c RUNNING, 0d83139b PENDING). The 12 tree+one-loop V/B d7/d8
+      seed reruns of step 8 had all COMPLETED before the cancel (poll 00:48), so none of them was cancelled. Every Maitre
+      d7/d8 config and the tree-level V/B d7/d8 (step 13) are at 16000 steps already; the 16k cells of steps 15/16 replace
+      the 8k d7/d8 cells, which are dropped from any figure where the 16k cell exists.'
   handoff:
     state: '2026-12-04 ~00:35 CET (owner a65c5073d915c081b, closed near the context limit). Step 8: 30 seed 43/44 reruns of
       the 15 ftTLvb first-8 bests + one seed-42 test-read job (FA-jeanzay-a4793f86, eval_delta on the 15 bests) on Jean Zay,
