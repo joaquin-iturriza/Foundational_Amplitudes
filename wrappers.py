@@ -1395,7 +1395,8 @@ class _AmplitudeGATrMuPBase(nn.Module):
     ``_run_net`` (embed 4-momenta, call the geometric net, return a scalar per particle).
     """
 
-    def __init__(self, net, token_size, d_particle_hidden: int = 16):
+    def __init__(self, net, token_size, d_particle_hidden: int = 16, input_asym_factor: bool = False,
+                 input_asym_sudakov_single: bool = False, input_asym_initial: bool = False):
         super().__init__()
         self.net = net
         self.network_dtype = torch.float32
@@ -1405,6 +1406,17 @@ class _AmplitudeGATrMuPBase(nn.Module):
         self.mass_from_momenta = False
         self._mom_div = 1.0
         self._mass_spec = None
+        # model.input_asym_factor (and its two options), as AmplitudeLLoCaWrapper: log|M|^2 = log A + g, the net's
+        # extra per-particle row (models/lgatr_slim_mup.py extra_main, set by experiment.init_data) the coefficients;
+        # asym_sd and asym_out set by experiment._post_instantiate_model; no input_asym_regular_target here
+        self.input_asym_factor = bool(input_asym_factor)
+        assert not (input_asym_sudakov_single or input_asym_initial) or self.input_asym_factor, \
+            "input_asym_sudakov_single / input_asym_initial need input_asym_factor"
+        if self.input_asym_factor:
+            self.register_buffer("asym_sd", torch.ones((), dtype=torch.float64))
+            self.register_buffer("asym_out", torch.tensor([0.0, float("nan")], dtype=torch.float64))
+        self.asym_kappa = nn.Parameter(torch.zeros(1)) if input_asym_sudakov_single else None
+        self.input_asym_initial = bool(input_asym_initial)
 
     # identical to AmplitudeLLoCaWrapper.setup_mass_from_momenta / _apply_mass_from_momenta
     setup_mass_from_momenta = AmplitudeLLoCaWrapper.setup_mass_from_momenta
@@ -1476,7 +1488,25 @@ class _AmplitudeGATrMuPBase(nn.Module):
             amp_per_particle = self._run_net(fm, scalars, attn_mask=attn_mask)
         if amp_per_particle.dim() == 1:
             amp_per_particle = amp_per_particle.unsqueeze(-1)
+        if self.input_asym_factor:   # rows [mu, alpha, sign, sigma]: the per-particle coefficient leaves before the pool
+            k0 = self.net.out_shape
+            alpha = amp_per_particle[:, k0]
+            amp_per_particle = torch.cat([amp_per_particle[:, :k0], amp_per_particle[:, k0 + 1:]], dim=-1)
         pooled = _pool_events(amp_per_particle, ptr)  # (B, 1), or (B, 2) [mu, sigma logit] under HETEROSC
+        if self.input_asym_factor:   # as AmplitudeLLoCaWrapper.forward
+            assert not self.use_pids, "model.input_asym_factor reads the property table"
+            from particle_ids import GLOBAL_PROPERTY_MATRIX as _G
+            G = torch.as_tensor(_G, device=fourmomenta.device)
+            cnt = ptr[1:] - ptr[:-1]
+            n = int(max(seq_lens)) if seq_lens is not None else int(cnt.max())
+            loops = order_labels[:, 0] if order_labels is not None else None   # L_QCD of the target
+            logD, on, mem = _asym_terms(fourmomenta, ptr, n, G[particle_type_indices, 7],
+                                        G[particle_type_indices, 2] >= 0, loops, self.asym_kappa,
+                                        self.input_asym_initial)
+            if getattr(self, "asym_terms_off", False):   # data.target_over_born (experiment sets it): no term on
+                on = torch.zeros_like(on)
+            mu = _asym_mu(pooled[:, 0], alpha, ptr, n, logD, on, mem, self.asym_sd, self.asym_out)
+            pooled = torch.cat([mu[:, None].to(pooled.dtype), pooled[:, 1:]], dim=-1)
         if getattr(self.net, "loss", None) == "HETEROSC":   # sigma = softplus(mean_i z_i), as AmplitudeLLoCaWrapper
             k = self.net.out_shape
             sigma = torch.clamp(torch.nn.functional.softplus(pooled[..., -k:]), min=1e-6)

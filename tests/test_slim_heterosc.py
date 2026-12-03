@@ -319,3 +319,57 @@ def test_llrd_param_groups_on_slim():
     assert all(lr[id(p)] == 1.0 for p in w.net.linear_out.parameters())
     assert all(lr[id(p)] == 0.5 for p in w.net.blocks[-1].parameters() if p.requires_grad)
     assert all(lr[id(p)] == 0.25 for p in w.net.blocks[-2].parameters() if p.requires_grad)
+
+
+def test_slim_asym_factor_head():
+    """model.input_asym_factor on L-GATr slim (loop_transfer_uudd step 14, Kraemer's Maitre arm): the net's extra row
+    [mu, alpha, sign, sigma] leaves before the pool, the output is [mu, sign, sigma]; with every term off
+    (data.target_over_born) mu is the bounded regular readout alone; with the terms on (one loop, initial-state
+    dipoles) the per-particle coefficient row gets a gradient."""
+    from models.lgatr_slim_mup import MuPLGATrSlim
+    from particle_ids import GLOBAL_PROPERTY_MATRIX as G, global_encode
+    from wrappers import AmplitudeLGATrSlimMuPWrapper, _ASYM_BOUND, _block_diagonal_attn_mask
+    torch.manual_seed(0)
+    net = MuPLGATrSlim(in_v_channels=1, out_v_channels=0, hidden_v_channels=8, in_s_channels=20, out_s_channels=1,
+                       hidden_s_channels=16, num_blocks=2, num_heads=2, mlp_ratio=2, attn_ratio=2, loss="HETEROSC",
+                       out_channels=1, sign_channel=True, extra_main=1)
+    w = AmplitudeLGATrSlimMuPWrapper(net, token_size=0, d_particle_hidden=16, input_asym_factor=True,
+                                     input_asym_initial=True)
+    w.setup_particle_features(use_pids=False, property_matrix=G)
+    assert net.linear_out.readout_s.out_features == 4
+    with torch.no_grad():
+        net.linear_out.readout_s.weight.normal_()
+        net.linear_out.readout_s.bias.normal_()
+    sd = 2.5
+    w.asym_sd.fill_(sd)
+    w.asym_out.copy_(torch.tensor([0.0, sd], dtype=torch.float64))
+    th = torch.tensor([0.3, 1.1, 2.0, 3.1])   # u u~ -> d d~ at sqrt(s) = 2, the last one near the backward limit
+    E = torch.ones_like(th)
+    z0 = torch.zeros_like(th)
+    fm = torch.stack([torch.stack([E, z0, z0, E], -1), torch.stack([E, z0, z0, -E], -1),
+                      torch.stack([E, th.sin(), z0, th.cos()], -1), torch.stack([E, -th.sin(), z0, -th.cos()], -1)],
+                     1).reshape(-1, 4)
+    tok = torch.tensor(np.tile(global_encode(np.array([2, -2, 1, -1])), 4))
+    ptr = torch.arange(0, 17, 4)
+    orders = torch.tensor([[1.0, 0.0, 2.0, 0.0]] * 4)   # one QCD loop
+    out = w(fm, tok, 0.0, 1.0, ptr, order_labels=orders)
+    assert out.shape == (4, 3) and torch.isfinite(out).all(), out
+    # terms off: mu = B tanh(mu_raw / B), mu_raw the pooled mu row
+    w.asym_terms_off = True
+    off = w(fm, tok, 0.0, 1.0, ptr, order_labels=orders)
+    with torch.no_grad():
+        zr = w._run_net(fm, w._scalars(tok, fm, ptr, orders), attn_mask=_block_diagonal_attn_mask(ptr, fm.device))
+        mu_raw = zr.view(4, 4, 4).mean(1)[:, 0].double()
+    torch.testing.assert_close(off[:, 0].double(), _ASYM_BOUND * torch.tanh(mu_raw / _ASYM_BOUND), rtol=1e-5, atol=1e-5)
+    torch.testing.assert_close(off[:, 1:], out[:, 1:])
+    # u u~ -> d d~ has no singular term at one loop (no D_t on): mu is the regular readout there too
+    w.asym_terms_off = False
+    torch.testing.assert_close(w(fm, tok, 0.0, 1.0, ptr, order_labels=orders), off)
+    # g g -> t t~ (Coulomb 1/beta and Sudakov log^2 on the tops): the coefficient row (readout row 1) trains through mu
+    pt = (1 - 0.8625 ** 2) ** 0.5   # m_t / (sqrt(s)/2) = 172.5 / 200
+    fm_t = fm.view(4, 4, 4).clone()
+    fm_t[:, 2:, 1:] *= pt
+    tok_t = torch.tensor(np.tile(global_encode(np.array([21, 21, 6, -6])), 4))
+    w.zero_grad()
+    w(fm_t.reshape(-1, 4), tok_t, 0.0, 1.0, ptr, order_labels=orders)[:, 0].sum().backward()
+    assert net.linear_out.readout_s.weight.grad[1].abs().sum() > 0

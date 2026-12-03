@@ -192,6 +192,7 @@ class MuPLGATrSlim(nn.Module):
         out_channels: int | None = None,
         layout: str = "1.4.4",
         sign_channel: bool = False,
+        extra_main: int = 0,
         *,
         parametrization: str = "mup",
         mup_base_shapes: dict | None = None,
@@ -213,6 +214,10 @@ class MuPLGATrSlim(nn.Module):
         self.sign_channel = bool(sign_channel)
         if loss == "HETEROSC":
             out_s_channels = 2 * out_s_channels + int(self.sign_channel)
+        # extra_main k, as models/lloca.py: k more per-particle rows after mu (model.input_asym_factor's coefficient
+        # alpha_i), read by the wrapper before the pool: rows [mu (k), extra, sign (1), sigma (k)]
+        self.extra_main = int(extra_main or 0)
+        out_s_channels += self.extra_main
 
         self.linear_in = Linear(
             in_v_channels=in_v_channels, in_s_channels=in_s_channels,
