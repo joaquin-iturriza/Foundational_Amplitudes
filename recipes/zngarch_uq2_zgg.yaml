@@ -1,0 +1,8 @@
+# preproc_settle step 18 (D672 b): Suprio's 2026-12-01 split of q qbar -> zgg (Z + gluons) (tools/zng_uq.py --split uq2): train the first
+# 1e6 of bulk_train, validation its last 1e5, test the 5e5 of bulk_test
+processes:
+- name: kit_uq2_zgg__me2
+  sqrts: [1000, 1000]
+  n_train: 1000000
+  n_val: 100000
+  n_test: 500000
