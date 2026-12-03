@@ -37,6 +37,7 @@ WANTED = os.path.join(REPO, ".claude", ".compact_wanted")
 
 CHECKED = os.path.join(REPO, ".claude", ".compact_checked")
 REFUSED = os.path.join(REPO, ".claude", ".compact_refused")   # a PreCompact refusal happened this cycle
+LISTED = os.path.join(REPO, ".claude", ".compact_listed")     # the item set PostToolUse last printed in full this turn
 CARRY = os.path.join(REPO, ".claude", ".compact_carry")       # omissions still pending when compaction was let through
 
 INSTR = ("CONTEXT GUARD: the context is near compaction. Before it, record on the plan and the ledger what it would "
@@ -341,6 +342,24 @@ def checked_items():
         return []
 
 
+def post_text(got, listed=None):
+    """PostToolUse text: the full instruction and list the first time in a turn and whenever the set changes (the
+    Stop check clears LISTED), else one line (2026-12-03: 12-15 KB after every call filled the context)."""
+    import time
+    listed = LISTED if listed is None else listed
+    try:
+        last = json.load(open(listed))
+    except (OSError, ValueError):
+        last = {}
+    if last.get("items") == got:
+        return "CONTEXT GUARD: %d items pending; listed at %s" % (len(got), last.get("at", ""))
+    try:
+        json.dump({"items": got, "at": time.strftime("%H:%M:%S")}, open(listed, "w"))
+    except OSError:
+        pass
+    return INSTR + ("\nPending now:\n" + "\n".join("  - " + g for g in got) if got else "")
+
+
 def _clear(path):
     try:
         os.unlink(path)
@@ -399,15 +418,15 @@ def main():
     if ev == "Stop":
         if inp.get("stop_hook_active"):
             return 0
+        _clear(LISTED)                    # the next turn's first tool call lists in full again
         got = stop_items(inp)
         if got:
             print(json.dumps({"decision": "block", "reason": got[0]}))
     elif ev == "PostToolUse" and not inp.get("agent_id"):
         if os.path.exists(WANTED) or context_tokens(inp.get("transcript_path")) >= notes_at():
             open(WANTED, "w").close()
-            got = checked_items()
             print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext":
-                              INSTR + ("\nPending now:\n" + "\n".join("  - " + g for g in got) if got else "")}}))
+                              post_text(checked_items())}}))
     return 0
 
 
