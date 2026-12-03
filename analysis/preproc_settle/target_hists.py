@@ -435,7 +435,7 @@ def plot(only=(), split=False, row=False):
             figs = ps.panels(3, width="half")
             axs = [a for _, a in figs]
         else:
-            fig, axs = ps.figure(3, 1) if row else ps.figure(1, 3)
+            fig, axs = ps.figure(3, 1, figsize=(10.5, 3.0)) if row else ps.figure(1, 3)
             axs = np.ravel(axs)
         lo, hi = min(x.min() for x in v.values()), max(x.max() for x in v.values())
         e = np.linspace(lo, hi, 61)
