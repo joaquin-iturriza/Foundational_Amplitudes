@@ -5,10 +5,45 @@ I-531d1e89 (figures_handed_back refused twice and switched off the whole Stop ga
     .venv-cpu/bin/python tests/test_dispatch_conditions.py
 """
 import _tmpdir  # noqa: F401
-import json, os, shutil, subprocess, sys, tempfile
-import test_plan_check_reply_disabled as base
+import json, os, shutil, subprocess, sys, tempfile, types
+import importlib
 
-HOOKS = base.HOOKS
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HOOKS = os.path.join(ROOT, ".claude", "hooks")
+
+
+def world(disabled):
+    t = tempfile.mkdtemp(prefix="reply_disabled_")
+    os.makedirs(os.path.join(t, ".claude", "hooks"))
+    with open(os.path.join(t, ".claude", "settings.json"), "w") as fh:
+        json.dump({"hooks": {"Stop": [{"hooks": [{"type": "command", "command":
+                   "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" plan_check.py"}]}]}}, fh)
+    if disabled is not None:
+        with open(os.path.join(t, ".claude", "hooks", "disabled.json"), "w") as fh:
+            json.dump(disabled, fh)
+    old = {k: v for k, v in os.environ.items() if k.startswith("PLAN_")}
+    for k in old:
+        del os.environ[k]
+    os.environ.update(PLAN_TEST="1", PLAN_ROOT=t, PLAN_SITE="true")
+    try:
+        sys.path[:0] = [os.path.join(ROOT, "tools"), HOOKS]
+        import plan, stop_conditions, plan_check
+        importlib.reload(plan)
+        sc = importlib.reload(stop_conditions)
+        pc = importlib.reload(plan_check)
+    finally:
+        for k in ("PLAN_TEST", "PLAN_ROOT", "PLAN_SITE"):
+            os.environ.pop(k, None)
+        os.environ.update(old)
+    for part in ("figure_pairs", "context", "ledger", "incidents"):
+        setattr(sc, part, lambda *a, **k: ([], []))
+    return pc
+
+
+INP = {"hook_event_name": "Stop", "session_id": "s", "transcript_path": "/nonexistent"}
+
+
+base = types.SimpleNamespace(HOOKS=HOOKS, world=world, INP=INP)   # was test_plan_check_reply_disabled, deleted in 8e53d6eb0
 STUB = '''import os, sys
 sys.stdin.read()
 sys.stderr.write(open(os.path.join(os.path.dirname(__file__), "msg.txt")).read())
@@ -116,6 +151,26 @@ def test_plan_check_skips_disabled_condition_but_not_core():
     bad, _ = pc.stop_conditions(base.INP, [])
     assert "no armed waiter" in bad and "context" not in bad, bad    # ledger is core: its entry in disabled.json is ignored
     assert pc.REFUSED == {"ledger": True}, pc.REFUSED
+
+
+def test_latex_pdfs_must_be_sent():
+    # 2026-12-03: target_subsection.txt named figs/preproc/target_zgggg_{hist,ymin,shat}.pdf; the pdfs were not sent
+    sys.path.insert(0, HOOKS)
+    import stop_conditions as sc
+    d = tempfile.mkdtemp(prefix="latexpdf_")
+    for n in ("hist", "ymin", "shat"):
+        os.makedirs(os.path.join(d, "analysis", "x", "figs"), exist_ok=True)
+        open(os.path.join(d, "analysis", "x", "figs", "target_zgggg_%s.pdf" % n), "w").write("p")
+    txt = os.path.join(d, "sub.txt")
+    open(txt, "w").write("\\includegraphics[width=\\linewidth]{figs/preproc/target_zgggg_{hist,ymin,shat}.pdf}")
+    user = {"type": "user", "timestamp": "2026-12-03T10:00:00Z", "uuid": "u", "message": {"content": "hi"}}
+    def send(files):
+        return {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "SendUserFile", "input": {"files": files}}]}}
+    pdfs = [os.path.join(d, "analysis", "x", "figs", "target_zgggg_%s.pdf" % n) for n in ("hist", "ymin", "shat")]
+    assert sc.latex_pdfs_sent({}, [user, send([txt])], d)[0]
+    assert sc.latex_pdfs_sent({}, [user, send([txt]), send(pdfs[:2])], d)[0]
+    assert not sc.latex_pdfs_sent({}, [user, send([txt] + pdfs)], d)[0]
+    assert not sc.latex_pdfs_sent({}, [send([txt]), user], d)[0]          # sent in an earlier turn
 
 
 if __name__ == "__main__":

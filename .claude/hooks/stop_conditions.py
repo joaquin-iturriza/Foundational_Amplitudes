@@ -208,6 +208,58 @@ def figures_handed_back(inp, records=None, spool=SPOOL):
             % ", ".join(missing)], []
 
 
+_INC = re.compile(r"\\includegraphics(?:\[[^\]]*\])?\{((?:[^{}]|\{[^{}]*\})*)\}")
+
+
+def latex_pdfs_sent(inp, records=None, repo=REPO):
+    """The turn sent (SendUserFile) a text file, or wrote in its message, LaTeX with \\includegraphics{...<name>.pdf}
+    (2026-12-03, Joaquin: "you have to send me the pdfs... You have the draft"): every <name>.pdf that exists under
+    analysis/ must also have been sent in this turn. {a,b} in a name expands."""
+    if inp.get("agent_id") or inp.get("agent_type"):
+        return [], []
+    records = _tail_records(inp.get("transcript_path") or "") if records is None else records
+    texts, sent = [], set()
+    for r in records:
+        if turn_of([r])[0]:
+            texts, sent = [], set()                    # a new user message opens the turn
+        m = r.get("message") or {}
+        if r.get("type") != "assistant":
+            continue
+        texts += _texts(m.get("content"))
+        for b in m.get("content") if isinstance(m.get("content"), list) else []:
+            if isinstance(b, dict) and b.get("type") == "tool_use" and "SendUserFile" in (b.get("name") or ""):
+                for f in (b.get("input") or {}).get("files") or []:
+                    sent.add(os.path.basename(f))
+                    if f.lower().endswith((".txt", ".tex", ".md")):
+                        try:
+                            texts.append(open(f).read())
+                        except OSError:
+                            pass
+    names = set()
+    for m in _INC.finditer("\n".join(texts)):
+        arg = m.group(1).strip()
+        g = re.search(r"\{([^{}]*)\}", arg)
+        for alt in (g.group(1).split(",") if g else [None]):
+            n = os.path.basename(arg[:g.start()] + alt + arg[g.end():] if g else arg)
+            if n.lower().endswith((".pdf", ".png")):
+                names.add(n[:-4] + ".pdf")
+            elif "." not in n:
+                names.add(n + ".pdf")
+    if not names:
+        return [], []
+    found = {}
+    for d, ds, fs in os.walk(os.path.join(repo, "analysis")):
+        ds[:] = [x for x in ds if x not in (".git", "worktrees", "node_modules")]
+        for f in fs:
+            if f in names:
+                found.setdefault(f, os.path.join(d, f))
+    missing = sorted(p for n, p in found.items() if n not in sent)
+    if not missing:
+        return [], []
+    return ["LaTeX of this turn includes pdfs that were not sent: %s; send them (SendUserFile) before ending the turn"
+            % ", ".join(missing)], []
+
+
 def skip_figure(path):
     """Record '<sha1> <basename> <time> skip' so figures_handed_back treats these bytes as handled."""
     import hashlib, time
