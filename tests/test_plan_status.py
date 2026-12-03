@@ -46,9 +46,9 @@ def test_status_stalled_and_gate(tmp_path):
     assert "STALLED" in line and "steps 11, 14 wait on runs that ended" in line, out
     gate = os.path.join(REPO, ".claude", "hooks", "plan_check.py")
     r = subprocess.run([sys.executable, gate], input="{}", env=env, capture_output=True, text=True)
-    # a stalled entry whose owner is stopped is a note (what it waits on is in its hand-back); one with no owner refuses
+    # a stalled entry refuses with or without an owner: a stopped owner is resumed (257ceb358, Joaquin 2026-11-30)
     assert r.returncode == 2 and "multi_step is STALLED" in r.stderr, r.stderr
-    assert "catalog_coverage is STALLED" not in r.stderr, r.stderr
+    assert "catalog_coverage is STALLED" in r.stderr and "owner astopped0000 stopped" in r.stderr, r.stderr
     r = subprocess.run([sys.executable, gate], input=json.dumps({"agent_id": "x"}), env=env, capture_output=True,
                        text=True)
     assert "STALLED" not in r.stderr
@@ -69,8 +69,9 @@ def test_supervisor_stalled_event(tmp_path):
     import site_runends as R
     db = tmp_path / "ev.db"
     c = sqlite3.connect(db)
-    c.executescript(sqlite3.connect(os.path.expanduser("~/.local/share/ccorch/runs.db")).execute(
-        "select sql from sqlite_master where name='events'").fetchone()[0])
+    for t in ("events", "decisions"):         # stalled_pass reads the decisions in force too (site_runends.py)
+        c.executescript(sqlite3.connect(os.path.expanduser("~/.local/share/ccorch/runs.db")).execute(
+            "select sql from sqlite_master where name=?", (t,)).fetchone()[0])
     pr = {"local": REPO, "run_ends": {}}
     old = dict(os.environ)
     try:
