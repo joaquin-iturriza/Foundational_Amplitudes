@@ -81425,6 +81425,7 @@ entries:
       - 'FIX: fix, continue the same reviewer'
   step_waits:
     '2': worker aa50f4192ec5b3e58
+    '4': repo-reviewer aac33ec1c39e8c4bf
   handoff:
     state: 'Branch guardrails (worktrees/guardrails, 302b6944a..9ba38f800) holds: R1 plan.py C YAML parser (17-24 s -> 0.5
       s per plan call); C1/C2 config/decided.yaml + tools/decided.py + tests/test_decided_defaults.py + lr_law.require_audit;
@@ -81458,5 +81459,6 @@ entries:
     '1': '2026-12-03T12:10:39+00:00'
     '3': '2026-12-03T13:20:06+00:00'
     '2': '2026-12-03T16:45:20+00:00'
+    '4': '2026-12-03T23:14:22+00:00'
   blocks: guards live on SendMessage, the budget-range rule, the read gate, the mistake-rule wording
   blocks_steps: *id004
