@@ -40,9 +40,10 @@ for run in sys.argv[1:]:
         with h5py.File(os.path.join(os.environ["DATA_DIR"], run), "r") as f:
             out[run] = {"std_train_ln": float(np.std(np.log(10.0) * f["bulk_train/bulk/log10_me2"][:1000000]))}
         continue
-    if not os.path.exists(run + "/sigma_stage/preds_test.npz"):
+    f = run if run.endswith(".npz") else run + "/sigma_stage/preds_test.npz"   # .npz: an eval-only re-read's predictions
+    if not os.path.exists(f):
         continue                                             # not finished: the earlier point stays
-    z = np.load(run + "/sigma_stage/preds_test.npz")
+    z = np.load(f)
     with np.errstate(all="ignore"):
         q = np.log(z["raw_pred"].ravel() / z["raw_truth"].ravel())   # raw_* are linear |M|^2 (zng4_lr_read check row)
     ok = np.isfinite(q)
@@ -89,7 +90,7 @@ def collect():
     if os.path.exists(RUNS):
         for k, r in json.load(open(RUNS)).items():
             net, n = k.split("|")
-            cur[(net, int(n))] = (r["site"], r["run"], dict(trial_run=r["rid"], lr=r["lr"]))
+            cur[(net, int(n))] = (r["site"], r.get("preds", r["run"]), dict(trial_run=r["rid"], lr=r["lr"]))
     by_site = {}
     for (net, n), (site, run, _) in cur.items():
         by_site.setdefault(site, set()).update({run, "zng_uq/uq2_%s.h5" % PROC[n]})

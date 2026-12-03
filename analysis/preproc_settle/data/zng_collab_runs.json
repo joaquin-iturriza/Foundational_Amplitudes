@@ -8,11 +8,12 @@
  },
  "lloca|2": {
   "site": "ccin2p3",
-  "rid": "FA-ccin2p3-b602571c",
+  "rid": "FA-ccin2p3-c6f6acfa",
   "lr": 0.007157106691185649,
   "run": "runs/zng2_lloca_lr_fixed/trial_0353",
+  "preds": "/sps/lpnhe/jiturrizaramirez01/tmp/zz_reread_c6f6acfa/zng2_lloca_lr_fixed__trial_0353/preds_test.npz",
   "replaced": "Jean Zay twin cancelled (held at Priority ~83 h), run on CC",
-  "diverged": "FA-ccin2p3-c6f6acfa: 50 non-finite-gradient steps at step 38674"
+  "diverged": "50 non-finite-gradient steps at step 38674; its best checkpoint before that, re-read by tools/eval_delta.py (Joaquin 2026-12-03 'FIND THE LOWEST LOSS FOR THAT RUN BEFORE IT DIVERGED'); identical rerun b602571c cancelled"
  },
  "lloca|3": {
   "site": "ccin2p3",
