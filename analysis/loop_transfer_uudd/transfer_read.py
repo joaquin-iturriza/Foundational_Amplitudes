@@ -97,12 +97,22 @@ print("LTREAD " + json.dumps(out))
 '''
 
 
+def sweep_of(fam, a, p, k):
+    """The search of a cell. In the shared-standardization rerun, at D_train 10^3.5 and 10^4 (k = 7, 8) only the
+    16000-step search <fam><arm>16k_... counts (D760; Joaquin 2026-12-03 23:36 UTC 'there is no point on running those
+    points at 8k steps for the new cases that came up'). The first run (ltumk_slim_) has no 16k search: its own 8000-step
+    d7/d8 stay (a figure putting them beside 16k points says the compute differs)."""
+    if k >= 7 and fam == "ltumk_shstd_":
+        return f"{fam}{a}16k_{p}_d{k}"
+    return f"{fam}{a}_{p}_d{k}"
+
+
 def best(sweep):
     """(trial dir name, val_loss) of a driven search's lowest-val_loss trial among its first 8 (the 8-trial search;
     Joaquin 2026-12-02: every cell read at its first 8 trials, a widened window's trials 9-16 ignored), None before any
     result."""
-    f = os.path.join(ROOT, "sweeps_local", sweep, "driver_state.json")
-    if not os.path.exists(f):   # an arm this family never ran (the first run has no V/B fine-tunes)
+    f = os.path.join(ROOT, "sweeps_local", sweep or "", "driver_state.json")
+    if sweep is None or not os.path.exists(f):   # an arm this family never ran (the first run has no V/B fine-tunes)
         return None
     st = json.load(open(f))["trials"]
     first8 = {int(t["hp_idx"]) for t in st.values() if int(t["idx"]) < 8}
@@ -120,7 +130,7 @@ def tags():
     for p in PROBES:
         for a in ARMS:
             for k in KS:
-                s = f"{FAM}{a}_{p}_d{k}"
+                s = sweep_of(FAM, a, p, k)
                 b = best(s)
                 if b is None:
                     continue
@@ -132,7 +142,9 @@ def tags():
 def collect():
     from common.readers import site_python
     want = dict(a.split("@") for a in sys.argv[2:]) if len(sys.argv) > 2 else tags()
-    got = site_python(REMOTE, [f"{t}@{p}" for t, p in sorted(want.items())], "LTREAD", timeout=1800)
+    # LTR_SITE=jeanzay reads test reads that live on Jean Zay's scratch in place (a CPU job there), no copy to CC
+    got = site_python(REMOTE, [f"{t}@{p}" for t, p in sorted(want.items())], "LTREAD", timeout=1800,
+                      site=os.environ.get("LTR_SITE", "ccin2p3"), job=True)
     have = {}
     if os.path.exists(NPZ):
         old = np.load(NPZ)
@@ -167,7 +179,7 @@ def measures(vt, vp, b):
 
 
 def runs_of(z, p, a, k, sfx_map):
-    s = f"{FAM}{a}_{p}_d{k}"
+    s = sweep_of(FAM, a, p, k)
     b = best(s)
     if b is None:
         return {}
@@ -429,9 +441,10 @@ def sofar():
                 z = np.load(os.path.join(HERE, "data", f))
                 m, lo, hi, n = [], [], [], []
                 for k in KS:
-                    b = best(f"{fam}{a}_{p}_d{k}")
+                    s = sweep_of(fam, a, p, k)
+                    b = best(s)
                     # seeds 42-44: the search's first-8 best and its two reruns; only those with a test read count
-                    ts = [t for t in ([f"{fam}{a}_{p}_d{k}__{b[0]}{x}" for x in SEEDS.values()] if b else [])
+                    ts = [t for t in ([f"{s}__{b[0]}{x}" for x in SEEDS.values()] if b else [])
                           if f"{t}/vt" in z.files]
                     vs = [measures(z[f"{t}/vt"], z[f"{t}/vp"], z[f"{t}/born"])["med_abs_ln"] for t in ts]
                     st = seed_stats(vs) if vs else None
@@ -439,7 +452,7 @@ def sofar():
                     lo.append(st["min"] if st else np.nan); hi.append(st["max"] if st else np.nan)
                     n.append(len(vs))
                     out["cells"][f"{p}/{a}/d{k}/{which}"] = {"runs": ts, "med_abs_ln": st}
-                if which == "new":
+                if which == "new" and any(n):   # an arm with no cell read yet stays out of the legend
                     full = [i for i, c in enumerate(n) if c >= 3]
                     part = [i for i, c in enumerate(n) if 0 < c < 3]
                     ax.plot(d, m, ls="-", label=SHORT[a], markevery=full, **STY[a])

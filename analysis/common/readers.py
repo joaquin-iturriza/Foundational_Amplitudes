@@ -138,7 +138,7 @@ def ratio_stats(num, den):
             "n_num_lower": int((lr < 0).sum()), "gap": float(np.median(np.abs(lr)))}
 
 
-def site_python(script, args, marker, site="ccin2p3", timeout=900):
+def site_python(script, args, marker, site="ccin2p3", timeout=900, job=None):
     """Run a short read-only Python `script` on a site (site run, in the checkout, env active; on CC-IN2P3 as a CPU job,
     `site run --job`: the first call submits it and exits, a later one reads it) with `args`
     and return the JSON after the first output line starting with `marker` + " " (the script prints it). The script
@@ -148,7 +148,8 @@ def site_python(script, args, marker, site="ccin2p3", timeout=900):
     f = f"$SCRATCH/zz_probe_{marker.lower()}_$$.py"   # the remote shell's pid: two calls with one marker never share it
     # the script sits in $SCRATCH: the checkout (cwd) goes on its path, so it imports siteconf and the repo modules
     cmd = f"echo {b64} | base64 -d > {f} && PYTHONPATH=$PWD${{PYTHONPATH:+:$PYTHONPATH}} python {f} {' '.join(args)}; rm -f {f}"
-    job = ["--job"] if site == "ccin2p3" else []   # CC's login nodes are not for scripts (its support, D544)
+    # CC's login nodes are not for scripts (its support, D544); job=True runs a long read as a CPU job on any Slurm site
+    job = ["--job"] if (site == "ccin2p3" if job is None else job) else []
     r = subprocess.run(["site", "--timeout", str(timeout), "run", *job, site, "FA", "--", cmd], capture_output=True,
                        text=True, timeout=timeout + 100)
     if job and r.returncode == 75 and "CCJ_NO_RESULT" in r.stdout:

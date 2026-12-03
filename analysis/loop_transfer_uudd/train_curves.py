@@ -15,7 +15,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT); sys.path.insert(0, HERE)
-from transfer_read import PROBES, LAB, KS, FAM, ARMS, NAME, best   # noqa: E402
+from transfer_read import PROBES, LAB, KS, FAM, ARMS, NAME, best, sweep_of   # noqa: E402
 
 OUT = os.path.join(HERE, "data", "train_curves.json")
 PRE = {"T s42": "ltu_pre_slim_T/trial_0000", "T s43": "ltu_pre_slim_T/trial_0001", "TL1": "ltu_pre_slim_TL1/trial_0000",
@@ -70,7 +70,7 @@ def runs():
     for p in PROBES:
         for a in ARMS:
             for k in KS:
-                s = f"{FAM}{a}_{p}_d{k}"
+                s = sweep_of(FAM, a, p, k)   # d7/d8: the 16000-step search only
                 b = best(s)
                 if b:
                     r[f"{p}/{a}/d{k}"] = f"{s}/{b[0]}"
