@@ -385,17 +385,6 @@ NAMES = {"plain": "no preprocessing",
          "vob": "$V/B$"}
 
 
-# F of each curve: every curve is ln(|M|^2/F) up to a per-process constant, which the median subtraction removes
-# (module docstring); the Maitre curve is the trained A3 model's remainder with its own learned c_t (maitre_spec)
-FNAME = {"plain": "$F=1$",
-         "emis": r"$F=(4\pi\alpha_s)^q/\prod_k q_{\perp,k}^2$",
-         "suprio": r"$F=\hat s^{4-N}(4\pi\alpha_s)^q N_c^{1+n_g}R$",
-         "hybrid": r"$F=\hat s^{4-N}(4\pi\alpha_s)^q$",
-         "bw": r"$F=(4\pi\alpha_s)^q|P_Z(\hat s)|^2/\prod_k q_{\perp,k}^2$",
-         "dipole": r"$F=\sum_t e^{c_t}D_t$",
-         "vob": r"$F=B$"}
-
-
 LS = {"hybrid": {"linestyle": "--"}}   # dashed: at fixed s_hat (KIT, t tbar) it lies on ln|M|^2
 
 
@@ -410,9 +399,9 @@ def _band(ax, x, v, nb, **st):
 
 
 def _lab(n, split):
-    """Legend entry: in split figures exactly the names of the version Joaquin was sent (target_zgggg_v1: NAMES; he
-    asked for no label change, 2026-12-03), else the name and its F on a second line."""
-    return NAMES[n] if split else NAMES[n].replace("\n", " ") + ",\n" + FNAME[n]
+    """Legend entry: exactly the names of the versions Joaquin was sent (target_<dataset>_v1: NAMES; he asked for no
+    label change, 2026-12-03)."""
+    return NAMES[n]
 
 
 def plot(only=(), split=False):
@@ -453,13 +442,13 @@ def plot(only=(), split=False):
         for n, x in v.items():
             axs[0].stairs(np.histogram(x, e)[0], e, color=col[n], **LS.get(n, {}), **({"label": _lab(n, split)} if split else {}))
         axs[0].set_yscale("log"); axs[0].set_ylabel("events")
-        axs[0].set_xlabel(r"$T-\mathrm{med}\,T$, $T=\ln(|\mathcal{M}|^2/F)$" if split else r"$\ln(|\mathcal{M}|^2/F)-\mathrm{med}$")   # split: v1's labels
+        axs[0].set_xlabel(r"$T-\mathrm{med}\,T$, $T=\ln(|\mathcal{M}|^2/F)$")   # v1's labels
         for i, (xv, xl) in enumerate(X, 1):
             ms = [_band(axs[i], xv, x, 12, color=col[n], **LS.get(n, {}), **({"label": _lab(n, split)} if split or i == 2 else {}))
                   for n, x in v.items()]
             lo_, hi_ = min(m.min() for m in ms), max(m.max() for m in ms)
-            axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + (0.6 * len(v) if i == 2 and not split else 0.05) * (hi_ - lo_ + 1e-9))   # headroom: the legend (two lines per entry) sits clear of the curves
-            axs[i].set_xlabel(xl); axs[i].set_ylabel(r"$\mathrm{med}_{\rm bin}(T-\mathrm{med}\,T)$" if split else r"$\mathrm{med}_{\rm bin}\ln(|\mathcal{M}|^2/F)-\mathrm{med}$")
+            axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + (2.6 if i == 2 and not split else 0.05) * (hi_ - lo_ + 1e-9))   # headroom: the legend (two lines per entry) sits clear of the curves
+            axs[i].set_xlabel(xl); axs[i].set_ylabel(r"$\mathrm{med}_{\rm bin}(T-\mathrm{med}\,T)$")
             axs[i].margins(x=0.06)
             a, b = axs[i].get_xlim()   # ticks off the panel's edges: an edge tick's label would leave the canvas
             axs[i].set_xticks([t for t in axs[i].get_xticks() if a + 0.05 * (b - a) < t < b - 0.05 * (b - a)])
