@@ -72096,6 +72096,70 @@ entries:
       het loss trained longer, D383, D758 in results.tex, plan entry and decisions. Condition: ~166 GPU-h is above 100, so
       Joaquin''s go is needed and the entry''s open ask still quotes 13000/21000 steps and ~176 GPU-h: re-ask with 16000 at
       both D, ~166 (~114 without the two V/B fine-tune arms) before submitting.'
+  - at: '2026-12-03T14:39:52+00:00'
+    question: 'Kraemer 2026-12-03 13:50 (backups/mk_loop_targets/mk_zulip_2026-12-03_1350.txt, pasted by Joaquin): ''R at
+      tree level, V/B at one loop, for uu -> dd and gg -> tt as in the plan. Please also run R only and Maitre for comparison''.
+      On the one-loop targets u u~ -> d d~ and g g -> t t~, does the Maitre target (no physics factor, the asymptotic head:
+      Catani-Seymour dipoles incl. initial-state ones, Coulomb 1/beta and Sudakov log^2 on heavy coloured legs, learned per-leg
+      coefficients) reach a lower or higher median |ln(|V|_pred/|V|_true)| on the 5000 test events than R of eq. 3 (''R only'',
+      the existing ltumk_shstd R arms), from scratch, fine-tuned from a tree-level pretraining and from a tree + one-loop
+      pretraining, at D_train 10^2..10^4?'
+    prior: 'Searched docs/results.tex (Maitre, asymptotic factor, A3, RK, loop_rk), plan show loop_transfer_uudd, site decisions
+      (Maitre, R only, Kraemer). (a) results.tex ~14082 ''R times the learned one-loop terms on e+e- -> t t~'' (2026-12-02,
+      LLoCa, one seed, 8500 steps): fine-tuned on 10^4 one-loop events median|ln| 3.59e-5 (asymptotic head) vs 7.9e-5 (R),
+      deepest threshold bin 1.654 vs 7.284, highest-energy bin 0.979 vs 2.63; from scratch level (1.7e-4 vs 1.44e-4); at 10^3
+      the cells failed the curve test; Joaquin kept R alone (''r alone for now''). (b) the singular-limit benchmark (results.tex
+      ~13834, sec:kit-emis): the asymptotic factor lowers the deepest-bin error on e+e- -> u u~ g(g). (c) preproc_settle A3
+      arm (analysis/preproc_settle/launch.py ARM[''A3''] + INITIAL) is this target. This design differs: L-GATr slim (port
+      760d0825d, merged 4ceaa623e), the hadronic one-loop targets of this study, three arms, five D, three seeds, under shared
+      standardization (D737). On u u~ -> d d~ no singular term exists at one loop (no gluon leg, no heavy leg: _asym_terms
+      returns none on, tests/test_slim_heterosc.py::test_slim_asym_factor_head), so Maitre there is the bounded regular readout
+      of ln|V| with factor and orders off; on g g -> t t~ the Coulomb and Sudakov terms of the tops and the initial-state
+      dipoles of the gluon beams are on.'
+    measure: 'Cells: 3 arms (scratch ltumk_maitre_scr, tree-level fine-tune ltumk_maitre_ftT from ltu_pre_maitre_T, tree +
+      one-loop fine-tune ltumk_maitre_ftTL from ltu_pre_maitre_TL1 for u u~ -> d d~ and ltu_pre_maitre_TL3 for g g -> t t~)
+      x 2 targets x D_train 10^2, 10^2.5, 10^3, 10^3.5, 10^4 = 30 searches, configs sweep/sweep_config_ltumk_maitre_* @701c4485f
+      (twins of ltumk_shstd_* R cells: data.target_physics_factor and target_physics_orders false, model.input_asym_factor
+      and input_asym_initial true, parent path; d7/d8 at 16000 steps as D760''s R cells, d4-d6 at 2816/4576/8000 as before).
+      Parents: sweep/sweep_config_ltu_pre_maitre_{T,TL1,TL3}.yaml (twins of ltu_pre_shstd_*, 64000 steps), plus T at seed
+      43 for the parent-seed control. 8 trials (3,3,2) by drive.py, lr by lr_law (fine-tunes) / canon_lr (scratch); first-8
+      best rerun at seeds 43, 44. Read: eval_delta on test, median|ln| per cell, L(D) beside the R arms (same figure, same
+      arm names style D663: ''R as in eq. 3'', ''Maitre''), delta plots, kinematic distributions, per-region errors including
+      the t t~ threshold (smallest beta) and highest-energy bins as in (a); validation curves beside. Figures mixing d4-d6
+      at <= 8000 steps with d7/d8 at 16000 say so.'
+    check: 'Launch path: CPU checks on CC passed (SMOKE_EXIT 0): FA-ccin2p3-9f5f1539 the Maitre TL3 pretraining config (20
+      steps), FA-ccin2p3-37df9021 the Maitre ftTL g g -> t t~ d4 fine-tune from it (step-0 validation 6.2e-2, then training).
+      The measure moves with the target change: (a) the same head on e+e- -> t t~ one loop moved median|ln| 2.2x in the bulk
+      and 4.4x at threshold against R at 10^4 fine-tuned; from scratch level within 1.2x. Unit test of the slim head (tests/test_slim_heterosc.py::test_slim_asym_factor_head):
+      terms off -> bounded regular readout exactly; g g -> t t~ terms on -> coefficient row trains.'
+    fixed: 'Everything of the passed D746 rerun design and D760 (model lgatr_slim, HETEROSC + sign head, MuonAdamW, cosine
+      warm-up 0.10, eta_min 1e-8, muon_wd 0.01, L2 1e-8, layer decay 0.9, shared std, parent_shared, the same pools, D events
+      and test sets, data.seed 42, train_subsample eval 2000, steps per D, batch searched) but the target (factor and orders
+      off) and the asymptotic head, and the parents (same recipes ltu_mk_T/TL1/TL3, Maitre target). Cost: per run training
+      medians of train_cost.json (scr/ftT/ftTL at d4 0.071-0.075 h, d5 0.118-0.121, d6 0.205-0.207 per their steps) + 0.014
+      h start-up, d7/d8 0.434 h at 16000 (D760 design): per arm-target 10 runs x (0.087 + 0.134 + 0.220 + 0.434 + 0.434) =
+      13.1 h, x 6 = 78.5 GPU-h; T seed-43 parent control at the ftT cells 2 targets x 5 D x 3 seeds = 30 runs, 7.9 GPU-h;
+      4 pretrainings (T s42, T s43, TL1, TL3) x ~4.3 h (64000 steps on A100, the D746 pretrainings) = 17.2 GPU-h; test reads
+      ~1: ~105 GPU-h. Jobs: drive.py --hours per the config''s cluster.time (x1.5 + 0.1); pretrainings --time as ltu_pre_shstd
+      (06:51:00). Disk: 330 runs x 8 MB = 2.6 GB, 11k files; CC 7.4 GB free, lxplus 113 GB, Jean Zay ~7.8k inodes (shared
+      with D760''s batch: Maitre runs placed on CC/lxplus when Jean Zay''s inodes are short).'
+    control: 'The R arms of the same study (''R only''): ltumk_shstd_{scr,ftT,ftTL}_<target>_d{4..8} (d7/d8 the D760 16000-step
+      searches), same pools, D, seeds 42-44, steps, parents'' recipes; each Maitre cell against the R cell of the same arm,
+      target and D.'
+    seeds: 3 per cell (42 in the search, 43 and 44 at its first-8 best) plus the T seed-43 parent control at the ftT cells,
+      as the R cells.
+    outcome: 'Per arm, target and D: Maitre better when the 3-seed median of median|ln| is below R''s by more than band =
+      max(the two cells'' 3-seed max/min, relmeasure''s search spread at that D) (D746 design''s band), worse when above by
+      more than the band, else level; reported per D on the L(D) figure with R, and the t t~ threshold and high-energy bins
+      beside it. Expected from (a): Maitre ahead on g g -> t t~ after fine-tuning (Coulomb/Sudakov), level from scratch; on
+      u u~ -> d d~ (no term) level or behind R (R''s dimension and coupling factors removed there). Either way the result
+      is shown to Kraemer as asked, with no change to the study''s R/V-B arms.'
+    sources: arms and targets <- Kraemer 2026-12-03 13:50 as pasted by Joaquin (backups/mk_loop_targets/mk_zulip_2026-12-03_1350.txt);
+      Maitre key set <- preproc_settle ARM['A3'] + INITIAL (analysis/preproc_settle/launch.py:34-79); band <- passed D746
+      design; steps <- D746 ladder and D760; lr <- HPO rules 2 and 6, D686, D687; cost <- train_cost.json medians, D746 pretraining
+      hours; legend names <- D663
+    cells: 'arm: scr, ftT, ftTL; target: uubar_ddbar_qcdborn_nlo, gg_ttbar_nlo; D_train: 10^2, 10^2.5, 10^3, 10^3.5, 10^4;
+      target_form: Maitre'
   step_waits:
     '8': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
     '9': 'FA-lxplus-6575922b FA-lxplus-c648311b FA-jeanzay-382fe899 FA-jeanzay-f450950e FA-jeanzay-02c1238c FA-jeanzay-ae4163d3
