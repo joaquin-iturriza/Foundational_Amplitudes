@@ -72650,7 +72650,7 @@ entries:
     agent: a1f0b388dac85e927
     state: working
     since: '2026-12-02T22:08:11.997000+00:00'
-    state_at: '2026-12-03T09:02:04.948000+00:00'
+    state_at: '2026-12-03T12:33:11.812000+00:00'
     context: 258558
     context_at: '2026-12-03T09:50:13+00:00'
   findings:
