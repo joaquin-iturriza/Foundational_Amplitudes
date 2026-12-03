@@ -1,4 +1,6 @@
 import json, os, subprocess, sys
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".claude", "hooks"))
+import send_check  # noqa: E402
 
 HOOK = os.path.join(os.path.dirname(__file__), "..", ".claude", "hooks", "send_check.py")
 
@@ -91,3 +93,16 @@ def test_multipage_pdf_is_a_document(tmp_path):
     small_pdf(d / "one.pdf")
     assert send_check.axes_findings({"file_path": str(d / "paper.pdf"), "caption": "the whole paper"}, "/") == []
     assert send_check.axes_findings({"file_path": str(d / "one.pdf"), "caption": "the whole paper"}, "/") != []
+
+
+def test_pdf_twin_of_sent_png_needs_no_caption(tmp_path, monkeypatch):
+    # 2026-12-03: target_zgggg_{hist,ymin,shat}.pdf were refused after their pngs went with a full caption
+    monkeypatch.setattr(send_check, "SENT_STATE", str(tmp_path / "sent"))
+    (tmp_path / "t.png").write_text("x")
+    (tmp_path / "t.pdf").write_text("x")
+    (tmp_path / "t.legend.txt").write_text("# producer: s.py abc\n# data: h1\na\n")
+    (tmp_path / "sent").write_text("sha t.png 1 lh h1 -\n")
+    pdf = str(tmp_path / "t.pdf")
+    assert send_check.twin_sent(pdf) and not send_check.axes_findings({"files": [pdf], "caption": ""}, str(tmp_path))
+    (tmp_path / "t.legend.txt").write_text("# producer: s.py abc\n# data: h2\na\n")     # data changed: not a twin
+    assert not send_check.twin_sent(pdf)

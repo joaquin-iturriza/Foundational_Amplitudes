@@ -195,12 +195,28 @@ def is_document(path):
         return False
 
 
+def twin_sent(path):
+    """True for a .pdf whose .png twin (same base) was sent with the same plotted-data hash: the caption that went with
+    the png already named its axes and legend (2026-12-03, Joaquin: "you have to send me the pdfs")."""
+    if not path.lower().endswith(".pdf"):
+        return False
+    d, png = data_line(path), re.sub(r"\.pdf$", ".png", os.path.basename(path), flags=re.I)
+    try:
+        for l in open(SENT_STATE):
+            f = l.split()
+            if d and len(f) > 4 and f[1] == png and f[4] == d:
+                return True
+    except OSError:
+        pass
+    return False
+
+
 def axes_findings(tool_input, cwd):
     cap = tool_input.get("caption") if isinstance(tool_input, dict) else None
     cap = cap if isinstance(cap, str) else ""
     out = []
     for p in sent_files(tool_input, FIG_EXT):
-        if is_deck(p) or is_draft(p) or is_document(p):
+        if is_deck(p) or is_draft(p) or is_document(p) or twin_sent(p if os.path.isabs(p) else os.path.join(cwd, p)):
             continue
         if axes_missing(cap):
             out.append("%s: its caption must say what the x and y axes are (e.g. \"x axis: ..., y axis: ...\" or "
@@ -410,7 +426,7 @@ def legend_findings(tool_input, cwd, drafts=None):
         bad += ["%s: %s" % (p, w) for w in warns]
         shown.append("%s: %s" % (os.path.basename(p), " | ".join(labels) if labels else "(no legend)"))
         miss = [l for l in labels if norm(l) and not plain_words(l) and not defined_in(l, cap_text)]
-        if miss:
+        if miss and not twin_sent(p):
             bad.append("%s: the caption does not define these legend entries: %s (the legend holds: %s)"
                        % (p, " | ".join(miss), " | ".join(labels)))
     return bad, shown
