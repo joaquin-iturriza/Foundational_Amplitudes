@@ -69179,6 +69179,14 @@ entries:
       0.3, patience 10) + early stop 20k vs cosine 10% warm-up to 1e-8, no early stop; float64 vs float32; L2 0 vs 1e-8; diagrams
       on vs off; seed 43 vs 42; train 5e5 (uq) vs 1e6 (uq2); same batch 1024, 2e5 steps max, target R, shared standardization,
       mu_mse selection, clip 5.'
+  - at: '2026-12-03T23:35:52+00:00'
+    text: '2026-12-04 ~00:45 local. Step 24: timing profile FA-ccin2p3-fb3d734e running (CC V100 interactive, job_step_profile.sh
+      zng_slim_speed @c90b4c05e, design PASS after two FIX rounds): 17 runs x 300 steps, slim vs LLoCa at our sizes and at
+      Suprio''s (slim 40/80 = 930,842 params; LLoCa 6/7 heads = 0.91M/1.24M; his 0.93M/1.07M from their_claude_2026-12-02.txt),
+      Adam, float64, LLoCa diagrams, op tables. Repo-review block on the diverged LLoCa Z+2g run fixed (168a2731b, reviewer
+      passed that item): blow-up step 38674 on the curve figure, cross in per-n and context figures, new zng_collab_nll_lloca_n2
+      (val NLL from its log: lowest -4.11 at 32000, checkpoint read 34000 at -3.90). Captions scratchpad cap_{lnratio,delta,mse,context,curves_lloca}_v3.txt,
+      cap_nll_lloca_n2.txt (check_caption OK).'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
