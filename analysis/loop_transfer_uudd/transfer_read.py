@@ -405,8 +405,8 @@ def sofar():
     in data/transfer_sofar.json, the first run's (per-process standardization; data/transfer_read.npz) beside them."""
     import matplotlib.pyplot as plt
     import plot_style as ps
-    STY = {"scr": dict(color=ps.C.blue, marker="o"), "ftT": dict(color=ps.C.green, marker="^"),
-           "ftTL": dict(color=ps.C.vermillion, marker="D")}
+    STY = {"scr": dict(color=ps.C.blue, marker="o"), "scrvb": dict(color=ps.C.orange, marker="s"),
+           "ftT": dict(color=ps.C.green, marker="^"), "ftTL": dict(color=ps.C.vermillion, marker="D")}
     runs = {"new": ("ltumk_shstd_", "transfer_read_shstd.npz"), "old": ("ltumk_slim_", "transfer_read.npz")}
     out = {"src": "analysis/loop_transfer_uudd/transfer_read.py sofar", "seed": 42, "cells": {}}
     # one figure per target, shared standardization only (Joaquin 2026-12-03 'can you just send the new runs? those
