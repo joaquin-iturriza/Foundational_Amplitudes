@@ -1,0 +1,33 @@
+{
+ "src": "analysis/loop_transfer_uudd/transfer_read.py zeroshot",
+ "split": "test",
+ "cells": {
+  "uubar_ddbar_qcdborn_nlo": {
+   "ftT": null,
+   "ftTL": {
+    "med_abs_ln_lo": 1.829399585723877,
+    "med_abs_ln": 1.8606269359588623,
+    "n": 5000,
+    "frac_at_floor": 0.0082
+   }
+  },
+  "uubar_ZZ_nlo": {
+   "ftT": null,
+   "ftTL": {
+    "med_abs_ln_lo": 1.0144935846328735,
+    "med_abs_ln": 1.0144935846328735,
+    "n": 5000,
+    "frac_at_floor": 0.0
+   }
+  },
+  "gg_ttbar_nlo": {
+   "ftT": null,
+   "ftTL": {
+    "med_abs_ln_lo": 3.1511390209198,
+    "med_abs_ln": 3.1634254455566406,
+    "n": 5000,
+    "frac_at_floor": 0.0116
+   }
+  }
+ }
+}
