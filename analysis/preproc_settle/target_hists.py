@@ -217,6 +217,93 @@ def collect_tp():
     print("->", NPZ[:-4] + "_truepred.json")
 
 
+def maitre_spec():
+    """{dataset: (KIT/uq dataset name, A3 run dir)}: the trained Maitre model (preproc_settle arm A3, stored target
+    plain ln|M|^2, learned per-term coefficients c_t) on each dataset that has one trained on that process alone; the
+    same runs the true-against-predicted figures read (KIT 1e5 parents, Z+ng D_ft 1e4 fine-tunes, Z+g its n<=1
+    parent, t tbar one loop its D_ft 1e4 fine-tune). The catalog_v4 pools have none (no single-process A3 run)."""
+    k = json.load(open(os.path.join(HERE, "data", "kit_parents_runs_cc.json")))
+    z = json.load(open(os.path.join(HERE, "data", "zng_ft_benchmark_r3.json")))["runs"]
+    t = json.load(open(os.path.join(HERE, "data", "ttloop_runs.json")))["ee_tt_virt_finite"]
+    rel = lambda d: d.split("Foundational_Amplitudes/", 1)[-1]   # noqa: E731  project-relative (the job's cwd)
+    return {"ee_uug": (DS["ee_uug"][1], k["ee_uug_me2"]["A3 n100000"][0]),
+            "ee_uugg": (DS["ee_uugg"][1], k["ee_uugg_me2"]["A3 n100000"][0]),
+            "zg": (DS["zg"][1], rel(z["pre zng1_A3_r2|1"]["run"])),
+            "zgg": (DS["zgg"][1], rel(z["pre zngft1_A3_d10000_r2|2"]["run"])),
+            "zggg": (DS["zggg"][1], rel(z["pre zngft2_A3_d10000_r2|3"]["run"])),
+            "zgggg": (DS["zgggg"][1], rel(z["pre zngft3_A3_d10000_r2|4"]["run"])),
+            "ee_tt_loop": (DS["ee_tt_loop"][1], t["ft A3 d10000"][0])}
+
+
+def _learned_lnA(alpha, ptr, n, logD, on, members, sd):
+    """(B,) ln sum_t exp(c_t) D_t of wrappers._asym_mu (its own c_t = sd * mean over the term's legs of the bounded
+    per-particle readout), in the model's target units (ln|M|^2 minus the run's mean, a constant per process)."""
+    import torch
+    import wrappers
+    B_ = wrappers._ASYM_BOUND
+    cnt = ptr[1:] - ptr[:-1]
+    ar = torch.arange(n, device=ptr.device)
+    valid = (ar[None, :] < cnt[:, None]).to(torch.float64)
+    al = (B_ * torch.tanh(alpha.to(torch.float64) / B_))[(ptr[:-1, None] + ar[None, :]).clamp(max=alpha.shape[0] - 1)]
+    al = torch.cat([al * valid, torch.zeros_like(al[:, :1])], 1)
+    mem = torch.where(members < 0, torch.full_like(members, n), members)
+    cbar = al[:, mem].sum(-1) / (members >= 0).sum(-1).to(torch.float64)
+    terms = torch.where(on, sd.to(torch.float64) * cbar + logD, torch.full_like(logD, -torch.inf))
+    return torch.logsumexp(terms, 1)
+
+
+def maitre_remote(s):
+    """On CC (scripts/job_target_hists_cpu.sh): per dataset of `s` (base64 JSON of maitre_spec()), the A3 model
+    rebuilt on the same NEV test events as collect and its ln sum_t exp(c_t) D_t per event, in collect's event order."""
+    import shutil, tempfile
+    import torch
+    import wrappers
+    import tools.kit_hardps as kh
+    from tools.rebuild_run import rebuild
+    torch.set_num_threads(int(os.environ.get("SLURM_CPUS_PER_TASK", 1)))
+    os.environ["REBUILD_SET"] = "evaluation.batchsize=1024"   # CPU: the 16384 eval batch is OOM-killed (E14077)
+    orig, cap = wrappers._asym_mu, []
+
+    def hook(mu_raw, alpha, ptr, n, logD, on, members, sd, out=None, logF=None):
+        assert logF is None, "an emission-target Maitre run: its terms carry F"
+        cap.append(_learned_lnA(alpha, ptr, n, logD, on, members, sd))
+        return orig(mu_raw, alpha, ptr, n, logD, on, members, sd, out, logF)
+    wrappers._asym_mu = hook
+    res = {}
+    for key, (src, run) in json.loads(base64.b64decode(s)).items():
+        rows = kh.role_rows(src, "test", NEV)
+        stem, target, _ = kh.parse(src)
+        a_s = kh.target_info(kh.metadata(stem), target)[3]
+        tmp = tempfile.mkdtemp(prefix="zz_probe_maitre_", dir=os.environ["SCRATCH"])
+        pool = os.path.join(tmp, "pool.npy")
+        np.save(pool, rows)
+        np.save(pool[:-4] + ".alphas.npy", np.full(len(rows), a_s))
+        exp, loader = rebuild(run, "test", pool, len(rows), event_frame=True)
+        assert exp.cfg.model.get("input_asym_factor", False), f"{run}: not a Maitre (input_asym_factor) run"
+        cap.clear()
+        with torch.no_grad():
+            exp._collect_predictions(loader)
+        lnA = torch.cat(cap).numpy()
+        v = np.full(len(rows), np.nan)
+        v[np.asarray(exp._role_perm["test"])[:len(lnA)]] = lnA
+        assert np.isfinite(v).all(), f"{key}: an event without a learned factor"
+        res[key] = {"run": run, "lnA": base64.b64encode(v.astype(np.float32).tobytes()).decode()}
+        shutil.rmtree(tmp, True)
+        print(key, "done", flush=True)
+    print("MAITRE " + json.dumps(res))
+
+
+def maitre_read(log):
+    """The MAITRE line of the job's log (site logs <run> -n 100000 > file) into the npz as <dataset>/lnA3."""
+    line = next(l for l in open(log) if l.startswith("MAITRE "))
+    have = dict(np.load(NPZ))
+    for k, d in json.loads(line.split(" ", 1)[1]).items():
+        have[f"{k}/lnA3"] = np.frombuffer(base64.b64decode(d["lnA"]), dtype=np.float32)
+        have[f"{k}/A3run"] = np.array(d["run"])
+    np.savez_compressed(NPZ, **have)
+    print("->", NPZ, sorted(k for k in have if k.endswith("/lnA3")))
+
+
 def targets(z, k):
     """{name: per-event target} of dataset k (module docstring)."""
     g = lambda x: z[f"{k}/{x}"].astype(np.float64)   # noqa: E731
@@ -231,8 +318,8 @@ def targets(z, k):
             T["bw"] = T["emis"] + g("lbw")
     else:
         T["vob"] = lm - g("lnB")
-    if z[f"{k}/on"].any():
-        T["dipole"] = lm - g("logD")
+    if f"{k}/lnA3" in z.files:   # the trained Maitre model's remainder, its own learned c_t (maitre_spec)
+        T["dipole"] = lm - g("lnA3")
     return T
 
 
@@ -241,7 +328,7 @@ NAMES = {"plain": "no preprocessing",
          "suprio": "$R$ as in eq. 3",
          "hybrid": "mass dimension removed",
          "bw": "eikonal and $Z$ propagator\nremoved",
-         "dipole": "Maitre",
+         "dipole": "Maitre, learned $c_t$",
          "vob": "$V/B$"}
 
 
@@ -252,7 +339,7 @@ FNAME = {"plain": "$F=1$",
          "suprio": r"$F=\hat s^{4-N}(4\pi\alpha_s)^q N_c^{1+n_g}R$",
          "hybrid": r"$F=\hat s^{4-N}(4\pi\alpha_s)^q$",
          "bw": r"$F=(4\pi\alpha_s)^q|P_Z(\hat s)|^2/\prod_k q_{\perp,k}^2$",
-         "dipole": r"$F=\sum_t D_t$",
+         "dipole": r"$F=\sum_t e^{c_t}D_t$",
          "vob": r"$F=B$"}
 
 
@@ -393,7 +480,8 @@ def merge_parts(z, k):
     merged = np.full(len(frac), np.nan)
     merged[pos] = T["suprio"][on][pos] + np.log1p(-frac[pos])
     return {"u": lD - lant, "frac": frac, "frac1": np.exp(lD - hyb), "merged": merged, "pos": pos, "on": on, "ymin": y,
-            "lnshat": g("lnshat")[on], "plain": T["plain"][on], "suprio": T["suprio"][on], "dipole": T["dipole"][on]}
+            "lnshat": g("lnshat")[on], "plain": T["plain"][on], "suprio": T["suprio"][on],
+            "dipole": (T["plain"] - g("logD"))[on]}   # unit coefficients, as this figure's fit
 
 
 def plot_merge(only=()):
@@ -470,4 +558,9 @@ def plot_merge(only=()):
 
 if __name__ == "__main__":
     c, only = sys.argv[1], tuple(sys.argv[2:])   # collect|plot [dataset ...]
-    {"collect": collect, "collect-tp": collect_tp, "plot": plot, "plot-tp": plot_tp, "plot-merge": plot_merge}[c](*((only,) if only else ()))
+    if c == "maitre-spec":   # the argument maitre-remote takes
+        print(base64.b64encode(json.dumps(maitre_spec()).encode()).decode())
+    elif c in ("maitre-remote", "maitre-read"):
+        {"maitre-remote": maitre_remote, "maitre-read": maitre_read}[c](sys.argv[2])
+    else:
+        {"collect": collect, "collect-tp": collect_tp, "plot": plot, "plot-tp": plot_tp, "plot-merge": plot_merge}[c](*((only,) if only else ()))
