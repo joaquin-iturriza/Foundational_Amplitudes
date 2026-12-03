@@ -69451,12 +69451,10 @@ entries:
     blocks_steps: &id004
     - 15
   owner:
-    agent: a7ecc4ab4c15e6de0
-    state: closed
-    since: '2026-12-03T13:10:24.593000+00:00'
-    state_at: '2026-12-03T14:02:59+00:00'
-    context: 275878
-    context_at: '2026-12-03T14:00:09+00:00'
+    agent: a3416c6e3176a2657
+    state: working
+    since: '2026-12-03T14:08:29+00:00'
+    state_at: '2026-12-03T14:08:29+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
