@@ -67808,6 +67808,69 @@ entries:
       data.amp_orders [[0,0,1,1]], each with its reason. Everything else holds: matched arms, lr-only search asked in D747,
       waves [3,3,2] with 8 trials, HETEROSC, target A2, shared standardization, one seed per D645, 1.51 bar from d539s.json,
       disk 8 x 41 MB against 9.4 GB free on CC /sps/lpnhe.'
+  - at: '2026-12-03T00:24:49+00:00'
+    question: 'D747 (Joaquin 2026-12-03: ''2. Rerun con current config, sear around lr this search found''): is muP LLoCa
+      or muP L-GATr-slim (layout 2.0) more accurate on Suprio''s q qbar -> Z+4g setup when both run under the current defaults
+      (D737 shared standardization; D685/D738 cosine with 10% warm-up, eta_min 1e-8, Muon weight decay 0.01, L2 1e-8, no EMA;
+      D709 diagram encoder off; float32), each at the best lr of an lr-only search centred on its earlier best? Replaces the
+      open question on extending slim''s old search.'
+    prior: 'Step 18''s searches on the same data/target/steps (sweeps_local/preproc_zngarch_{lloca,slim}_z4g, configs @7453d917c):
+      LLoCa 16 trials (8 + 8 after widening), best FA-ccin2p3-a5fd10db val mu-MSE 8.89e-6 at lr 4.94e-3, eta_min at its window
+      edge; slim 8 trials, best FA-ccin2p3-f05bc596 2.38e-5 at lr 2.38e-3, warm-up and eta_min at edges; production refused
+      at the edges; their test-set scoring (FA-ccin2p3-305f599c, -565381de) still runs as the reference. Those searches searched
+      wd, eta_min, lambda, warm-up, EMA under WSD, float64, LLoCa with the diagram encoder on; every binding edge was on a
+      setting D685/D738 now fix. Searched: plan show preproc_settle (hand-off 2026-12-02T21:14, findings), site decisions
+      --project FA (D672, D674, D633, D685, D709, D737, D738, D747), docs/results.tex (zngarch, Z+4g, LLoCa against L-GATr:
+      no write-up yet).'
+    measure: 'Per network: the search''s best val mu-MSE (standardised R, 1e5 val events) over 8 trials at 2e5 steps (single
+      fidelity = the production length, HPO rule 6, so the best trial is the production run); then on Suprio''s 5e5 test events,
+      median |log(|M|^2_pred/|M|^2_true)| with delta plots, kinematic distributions and per-region errors (tools/kit_predict.py
+      via job_kit.sh KIT_SCORE_ONLY), MSE beside; curve test (tools/kit_curves.py) on the best trials. Position of the best
+      lr in its window (zngarch_launch.at_edge, EDGE 0.1 of the log window).'
+    check: 'lr moves the objective on this setup''s own data: in the earlier LLoCa search, val mu-MSE 8.9e-6 at lr 4.94e-3
+      against 2.1e-5 at 2.45e-3 and 2.8e-5 at 1.6e-3 (summary.txt); slim (sweeps_local/preproc_zngarch_slim_z4g/results) 2.38e-5
+      at lr 2.38e-3, 2.8e-5 to 3.6e-5 at 2.3e-3 to 5.9e-3, 6.4e-5 at 4.1e-3, 2.06e-4 at 1.09e-3. These lr effects are confounded
+      with the other HPs searched at the same time; they show the objective moves over a factor ~3 in lr. A window [c/3, 3c]
+      spans those lr values.'
+    fixed: 'Earlier search''s base configs (analysis/preproc_settle/zng_lloca_base, zng_slim_base), data recipes/zngarch_uq2_zgggg.yaml
+      (uq2 split 1e6/1e5/5e5, data seed 0), target R as in eq. 3 (A2: target_physics_antenna, dim_ref shat, dim_only, orders,
+      iden), batch 1024, 2e5 steps, no early stopping, validation every 1000 steps, HETEROSC with mu_mse selection, MuonAdamW
+      betas [0.9,0.999], seed 42, slim layout 2.0, evaluation.train_subsample 2000. Changed against the earlier search (Hydra
+      --cfg job of base + fixed_params, scratchpad compose.py): training.dtype float64->float32; scheduler WSD->CosineAnnealingLR
+      (wsd_cooldown_frac dropped); cosanneal_warmup_frac searched->0.1; cosanneal_eta_min searched->1e-8; muon_weight_decay
+      searched->0.01; regularization_lambda searched->1e-8; ema searched->false; LLoCa model.use_diagrams true->false; data.internal_mass_pdgs
+      [23,6,25]->[23,6,25,24] (the config/ default; no W in Z+ng, inputs unchanged); shared_standardization true (unchanged,
+      set explicitly). Searched: training.lr only, LLoCa [1.65e-3, 1.48e-2], slim [7.95e-4, 7.16e-3] (c/3..3c, c = each earlier
+      best). Inherited settings that differ from config/ defaults and stay because they are this setup''s (named): data.coupling_scalars,
+      internal_mass_scalars, offshell_per_event, dimensionless_inputs true, target_physics_s0 1.0 (the earlier search''s inputs/target),
+      batch 1024, validate_every 1000, es off, heterosc_select mu_mse, evaluation.train_subsample 2000, iterations 2e5, training.validate_frac
+      0 (validation by validate_every_n_steps 1000 instead), training.track_train_eval true (the train mu-MSE curve the curve
+      test reads), training.loss_aggregation mean (HETEROSC forces mean; one process, same as geometric_mean), data.amp_orders
+      [[0,0,1,1]] (the base''s; the recipe''s own orders for Z+ng, alpha_s and alpha_ew powers); the rest differ only in features
+      that are off or unused here (BS_finding, fine_tune.*, reduceplateau_*, diagram_encoder_* with diagrams off, ema_decay
+      with EMA off). Configs sweep/sweep_config_zng4_{lloca,slim}_lr_defaults.yaml @1b635e77c, driven by sweep/drive.py, waves
+      [3,3,2], 8 trials each.'
+    control: 'LLoCa against L-GATr-slim, same data, target, steps, defaults and trial budget (8 each), each at the best of
+      its own lr search; reference: the earlier searches'' bests scored on the same 5e5 test events (step 20).'
+    seeds: 'One seed (D645): trial and run seed 42, DyHPO seed 42.'
+    outcome: 'Per network the best trial is taken if its lr is not within 0.1 of a window end (at_edge); at an edge the window
+      is widened x3 on that side with the same +trials rule (a dead end of this attempt, next designed). Comparison at n=4
+      on the test set: LLoCa better if slim/LLoCa median |log ratio| > 1.51, slim better if LLoCa/slim > 1.51, level otherwise;
+      both best trials must pass the curve test, a failing one is listed apart. COST: 16 trials x the float32 trial time.
+      Float64 trials took 6.6-7.4 h (LLoCa) and 12.8-13.7 h (slim) (registry), 158 GPU-h for 8+8, an upper bound; float32
+      is expected faster (estimate ~2x, results par:dancat 0.36 vs 0.8 s/step), ~80 GPU-h, not measured. Wave 1 of both searches
+      (3 + 3 trials) goes out at once: at the float64 upper bound 3 x 7.4 + 3 x 13.7 = 63 GPU-h, under D747''s 100 GPU-h.
+      With it, one CPU config check per network (scripts/job_config_smoke_cpu.sh, 2 steps, batch 64, as FA-ccin2p3-a20115f1:
+      composition, model build, forward and backward; D395/D734). The float32 step time is read from wave 1''s logs (''Finished
+      iteration N after Xs''), per GPU model (CC runs gpu_v100 or gpu_h100), and the remaining 10 trials are priced at the
+      slowest rate before wave 2 goes out: total at or below 100 GPU-h goes ahead; above, the price goes to Joaquin first.
+      Later waves'' time limits are set from the measured rate (wave 1 keeps the float64 needs, 10 h / 16 h, x1.5 by the driver).
+      WALL: 3 waves x trial time + queue. DISK: 8 x ~41 MB per search, at most 3 alive per search. Per-trial limits 10 h (LLoCa)
+      / 16 h (slim).'
+    sources: 1.51 <- the measured Z+ng three-seed spread (analysis/finetune_mechanism/data/d539s.json), as in the passed step
+      18 design; 0.1 edge and x3 widening <- D674 (the step 18 design's edge rule, work D674 approved); [c/3, 3c] <- HPO rule
+      2's window shape, c from Joaquin's words 'sear around lr this search found' (D747); 8 trials <- D633 and HPO rule 5;
+      100 GPU-h <- CLAUDE.md GPU budget with D747 naming the work
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
