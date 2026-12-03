@@ -69398,7 +69398,7 @@ entries:
     agent: a0cb154bc67d7530e
     state: working
     since: '2026-12-03T12:07:38.491000+00:00'
-    state_at: '2026-12-03T12:42:03.059000+00:00'
+    state_at: '2026-12-03T12:45:24.214000+00:00'
     context: 205944
     context_at: '2026-12-03T12:45:30+00:00'
   designs:
@@ -80226,12 +80226,10 @@ entries:
     blocks_steps: &id005
     - 1
   owner:
-    agent: a51d0ced6b69bd990
-    state: stopped
-    since: '2026-12-03T11:40:28.653000+00:00'
-    state_at: '2026-12-03T12:13:49.780000+00:00'
-    context: 280772
-    context_at: '2026-12-03T12:10:30+00:00'
+    agent: a10c030b13864d8ce
+    state: working
+    since: '2026-12-03T12:45:56.325000+00:00'
+    state_at: '2026-12-03T12:45:56.325000+00:00'
   step_why:
     1:
       feeds: 'D745: the guards live'
