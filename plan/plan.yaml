@@ -69448,6 +69448,22 @@ entries:
     at: '2026-12-03T14:02:33+00:00'
     searched: 'site decisions --project FA: D758 names the work but no cost; D748 (~60-70 GPU-h) covers the V/B arms at 8000
       steps only; CLAUDE.md GPU budget rule'
+    blocks_steps:
+    - 15
+  - ask: 'GPU budget: ~166 GPU-h, above 30 GPU-h, and no decision covers it at that cost. D758 names the work but not its
+      cost, and above 100 GPU-h a decision cannot cover it without a price. Joaquin, these are the longer runs you asked for
+      at D_train = 10^3.5 and 10^4 (''Also, the last D=1e3.5 and 1e4 cells seem to be plateauing, probably we need more steps
+      there, and of course an appropriate lr there for all configurations''). They are 36 searches = 6 networks (scratch on
+      V, scratch on V/B x B, tree-level and tree + one-loop fine-tunes on R, the same two on V/B) x 3 targets x the 2 D_train.
+      Each runs 16000 steps instead of 8000 at both D_train: our earlier het-loss run at 10^4 gained 3.3x from 8k to 16k and
+      only a further 1.6x at 32k. Each search has 8 trials with the lr searched at 16000, plus seeds 43 and 44 at each best
+      and the tree-level parent-seed control: 189 runs per D_train at 0.434 h each. Without the two V/B fine-tune networks
+      it is ~114 GPU-h. With CC''s disk at 7.4 GB free, Jean Zay held for its hours and lxplus starting few jobs, today''s
+      width finishes it in ~79 h. Go at ~166?'
+    at: '2026-12-03T14:22:38+00:00'
+    searched: site decisions --project FA (D758 names the work, not a cost; D153/D242/D244/D511/D536 cap at 30, 100 GPU-h);
+      the design passed review 2026-12-03 ~15:40
+    blocks: step 15 (the longer-horizon searches) only
     blocks_steps: &id004
     - 15
   owner:
@@ -72673,16 +72689,20 @@ entries:
     '12': '2026-12-03T14:03:52+00:00'
     '13': '2026-12-03T13:51:06+00:00'
     '14': '2026-12-03T13:54:12+00:00'
-  ask: 'GPU budget: ~176 GPU-h above 30 with no decision covering it at that cost (D758 names the work, not its cost; above
-    100 a decision cannot cover it without a price). Joaquin, the longer runs you asked for at D_train = 10^3.5 and 10^4 (''Also,
-    the last D=1e3.5 and 1e4 cells seem to be plateauing, probably we need more steps there, and of course an appropriate
-    lr there for all configurations''): 36 searches = 6 networks (scratch on V, scratch on V/B x B, tree-level and tree +
-    one-loop fine-tunes on R, the same two on V/B) x 3 targets x the 2 D_train, 13000 steps at 10^3.5 and 21000 at 10^4 (8000
-    now), 8 trials each with the lr searched at the new length, plus seeds 43, 44 at each best and the tree-level parent-seed
-    control: 189 runs per D_train at 0.355 h and 0.565 h each. Without the two V/B fine-tune networks ~119 GPU-h. Go at ~176?'
-  waiting_since: '2026-12-03T14:02:33+00:00'
-  searched: 'site decisions --project FA: D758 names the work but no cost; D748 (~60-70 GPU-h) covers the V/B arms at 8000
-    steps only; CLAUDE.md GPU budget rule'
+  ask: 'GPU budget: ~166 GPU-h, above 30 GPU-h, and no decision covers it at that cost. D758 names the work but not its cost,
+    and above 100 GPU-h a decision cannot cover it without a price. Joaquin, these are the longer runs you asked for at D_train
+    = 10^3.5 and 10^4 (''Also, the last D=1e3.5 and 1e4 cells seem to be plateauing, probably we need more steps there, and
+    of course an appropriate lr there for all configurations''). They are 36 searches = 6 networks (scratch on V, scratch
+    on V/B x B, tree-level and tree + one-loop fine-tunes on R, the same two on V/B) x 3 targets x the 2 D_train. Each runs
+    16000 steps instead of 8000 at both D_train: our earlier het-loss run at 10^4 gained 3.3x from 8k to 16k and only a further
+    1.6x at 32k. Each search has 8 trials with the lr searched at 16000, plus seeds 43 and 44 at each best and the tree-level
+    parent-seed control: 189 runs per D_train at 0.434 h each. Without the two V/B fine-tune networks it is ~114 GPU-h. With
+    CC''s disk at 7.4 GB free, Jean Zay held for its hours and lxplus starting few jobs, today''s width finishes it in ~79
+    h. Go at ~166?'
+  waiting_since: '2026-12-03T14:22:38+00:00'
+  searched: site decisions --project FA (D758 names the work, not a cost; D153/D242/D244/D511/D536 cap at 30, 100 GPU-h);
+    the design passed review 2026-12-03 ~15:40
+  blocks: step 15 (the longer-horizon searches) only
   blocks_steps: *id004
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
