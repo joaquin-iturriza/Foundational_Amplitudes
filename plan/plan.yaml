@@ -80192,14 +80192,17 @@ entries:
   match: zz_guard_*
   evidence:
     runs: []
-    commit: 6d74eea66
+    commit: 18bd36eda
     paths:
+    - .claude/hooks/plot_script_guard.py
     - tests/test_brief_guard_words.py
     - tests/test_budget_range.py
     - tests/test_carried_scope.py
     - tests/test_heard_mapping.py
     - tests/test_plan_ask_no_search_refusal.py
+    - tests/test_plot_tool.py
     - tests/test_state_claims.py
+    - tools/plot.py
   dead_ends: []
   asks:
   - ask: 'Scope: two settings Joaquin holds. (1) Register the figure read gate in .claude/settings.json (PreToolUse Read ->
