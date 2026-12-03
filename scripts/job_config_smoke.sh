@@ -38,9 +38,10 @@ EOF
 RUN=zz_smoke_$(basename "$CFG" .yaml)_${SLURM_JOB_ID:-$(date +%s)_$RANDOM}
 echo "SMOKE $CFG steps=$STEPS run=$RUN"
 # validate_frac=0: a config's validate_frac (a fraction of the run) would override validate_every_n_steps.
-# sigma stage: 2 validations, not 25 (each is a full validation pass: 25 took 2.5 h at 64 heads, FA-ccin2p3-1cdc28b2)
+# sigma stage: 2 validations, not 25 (each is a full validation pass: 25 took 2.5 h at 64 heads, FA-ccin2p3-1cdc28b2),
+# and 20 steps, not 250 (the stage's 250 steps on CPU ran the slim Z+4g check past its 1 h, FA-ccin2p3-81afea3d)
 python run.py $OVR training.iterations=$STEPS training.validate_frac=0 training.validate_every_n_steps=100 \
-  ++training.heterosc_sigma_stage_validations=2 evaluation.train_subsample=2000 use_mlflow=false run_name=$RUN exp_name=zz_smoke \
+  ++training.heterosc_sigma_stage_validations=2 ++training.heterosc_sigma_stage_steps=20 evaluation.train_subsample=2000 use_mlflow=false run_name=$RUN exp_name=zz_smoke \
   run_dir="$PROJECT_DIR/runs/zz_smoke/$RUN" "$@"   # explicit: a base_config's run_dir is the parent run's own
 RC=$?
 echo "SMOKE_EXIT $RC"
