@@ -1,0 +1,181 @@
+{
+ "kind": "metric",
+ "out": "analysis/preproc_settle/figs/zng_collab_context",
+ "arms": {
+  "lloca": {
+   "label": "LLoCa, current",
+   "color": "vermillion",
+   "marker": "o",
+   "lw": 1,
+   "open": false
+  },
+  "slim": {
+   "label": "L-GATr slim, current",
+   "color": "blue",
+   "marker": "s",
+   "lw": 1,
+   "open": false
+  },
+  "adamR": {
+   "label": "LLoCa, Adam, $R$",
+   "color": "vermillion",
+   "marker": "o",
+   "lw": 1,
+   "open": true
+  },
+  "adamD": {
+   "label": "LLoCa, Adam, $\\hat s^{4-N}$",
+   "color": "green",
+   "marker": "^",
+   "lw": 1,
+   "open": true
+  },
+  "muonD": {
+   "label": "LLoCa, batch $16384$, $\\hat s^{4-N}$",
+   "color": "purple",
+   "marker": "v",
+   "lw": 1,
+   "open": true
+  },
+  "lt": {
+   "label": "LLoCa-Transformer",
+   "color": "grey",
+   "marker": "D",
+   "lw": 1,
+   "open": false
+  }
+ },
+ "records": [
+  {
+   "arm": "lloca",
+   "x": 1,
+   "y": 0.00024289205436794914
+  },
+  {
+   "arm": "lloca",
+   "x": 2,
+   "y": 0.002523426417369301
+  },
+  {
+   "arm": "lloca",
+   "x": 3,
+   "y": 0.00038939290865219744
+  },
+  {
+   "arm": "lloca",
+   "x": 4,
+   "y": 0.000493386181403821
+  },
+  {
+   "arm": "slim",
+   "x": 1,
+   "y": 2.694812672965341e-05
+  },
+  {
+   "arm": "slim",
+   "x": 2,
+   "y": 0.00047238631589385793
+  },
+  {
+   "arm": "slim",
+   "x": 3,
+   "y": 0.0004687142033141245
+  },
+  {
+   "arm": "slim",
+   "x": 4,
+   "y": 0.00045895271113027825
+  },
+  {
+   "arm": "adamR",
+   "x": 1,
+   "y": 7.0333728175467134e-06
+  },
+  {
+   "arm": "adamR",
+   "x": 2,
+   "y": 0.0002849887942923675
+  },
+  {
+   "arm": "adamR",
+   "x": 3,
+   "y": 0.0015414980855118475
+  },
+  {
+   "arm": "adamD",
+   "x": 1,
+   "y": 2.5850320157481528e-05
+  },
+  {
+   "arm": "adamD",
+   "x": 2,
+   "y": 0.0003438767092608185
+  },
+  {
+   "arm": "adamD",
+   "x": 3,
+   "y": 0.0034420546767302603
+  },
+  {
+   "arm": "adamD",
+   "x": 4,
+   "y": 0.008686759093615961
+  },
+  {
+   "arm": "muonD",
+   "x": 1,
+   "y": 4.287837050424951e-05
+  },
+  {
+   "arm": "muonD",
+   "x": 2,
+   "y": 0.00039291035267820457
+  },
+  {
+   "arm": "muonD",
+   "x": 3,
+   "y": 0.004432874412871531
+  },
+  {
+   "arm": "muonD",
+   "x": 4,
+   "y": 0.0163634547205564
+  },
+  {
+   "arm": "lt",
+   "x": 1,
+   "y": 6.903136097440331e-06
+  },
+  {
+   "arm": "lt",
+   "x": 2,
+   "y": 0.0002303997428727386
+  },
+  {
+   "arm": "lt",
+   "x": 3,
+   "y": 0.0014950349209000608
+  },
+  {
+   "arm": "lt",
+   "x": 4,
+   "y": 0.004397746957355315
+  }
+ ],
+ "xlabel": "number of gluons $n$",
+ "ylabel": "$\\mathrm{med}\\,|\\,|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true}-1\\,|$",
+ "yscale": "log",
+ "xticks": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "ylim": [
+  2.3010453658134436e-06,
+  16363454.720556399
+ ],
+ "legend": "upper left",
+ "process": "$q\\bar q\\to Z+ng$",
+ "process_loc": "lower right"
+}

@@ -151,8 +151,40 @@ def plot():
         print(f"python tools/plot.py {os.path.relpath(p, ROOT)}")
 
 
+def context():
+    """median |Delta| against n: the current-setup points beside the earlier LLoCa runs on the uq split (Joaquin
+    2026-12-03: "But don't we have a search for learning rate from the previous setup?"): the Adam 1e-3 runs with target
+    R (data/zng_collab_metrics_v1.json, earlier points), and zng_uq_benchmark's arms on the mass-dimension target
+    (analysis/zng_uq/data/benchmark.json: Adam 1e-3 = Suprio's protocol; MuonAdamW batch 16384 at the lr searched per n;
+    Suprio's LLoCa-Transformer). Same MadGraph files and distribution; the uq test events (1e6, files 0-2) differ from
+    uq2's (5e5, files 0-1) and the uq runs trained on 5e5 events, uq2 on 1e6."""
+    cur, v1 = json.load(open(OUT)), json.load(open(OUT.replace(".json", "_v1.json")))
+    bench = json.load(open(os.path.join(ROOT, "analysis", "zng_uq", "data", "benchmark.json")))["runs"]
+    arms, recs = {}, []
+    sets = [("lloca", "LLoCa, current", "vermillion", "o", False, {int(n): v["median_abs_delta"] for n, v in cur["lloca"].items()}),
+            ("slim", "L-GATr slim, current", "blue", "s", False, {int(n): v["median_abs_delta"] for n, v in cur["slim"].items()}),
+            ("adamR", r"LLoCa, Adam, $R$", "vermillion", "o", True,
+             {int(n): v["median_abs_delta"] for n, v in v1["lloca"].items() if v["label"].startswith("joint")}),
+            ("adamD", r"LLoCa, Adam, $\hat s^{4-N}$", "green", "^", True,
+             {n: bench[f"from scratch, Suprio's protocol|{n}"]["median_abs_delta"] for n in (1, 2, 3, 4)}),
+            ("muonD", r"LLoCa, batch $16384$, $\hat s^{4-N}$", "purple", "v", True,
+             {n: bench[f"from scratch, searched HPs|{n}"]["median_abs_delta"] for n in (1, 2, 3, 4)}),
+            ("lt", "LLoCa-Transformer", "grey", "D", False, {n: bench[f"LLoCa-Transformer|{n}"]["median_abs_delta"] for n in (1, 2, 3, 4)})]
+    for k, lab, col, mk, op, pts in sets:
+        arms[k] = {"label": lab, "color": col, "marker": mk, "lw": 1, "open": op}
+        recs += [{"arm": k, "x": n, "y": y} for n, y in sorted(pts.items())]
+    ys = [r["y"] for r in recs]
+    spec = {"kind": "metric", "out": "analysis/preproc_settle/figs/zng_collab_context", "arms": arms, "records": recs,
+            "xlabel": r"number of gluons $n$", "ylabel": MEAS["delta"][1], "yscale": "log", "xticks": [1, 2, 3, 4],
+            "ylim": [min(ys) / 3, max(ys) * 1e9], "legend": "upper left", "process": r"$q\bar q\to Z+ng$",
+            "process_loc": "lower right"}
+    pth = os.path.join(HERE, "data", "zng_collab_context.plot.json")
+    json.dump(spec, open(pth, "w"), indent=1)
+    print(f"python tools/plot.py {os.path.relpath(pth, ROOT)}")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=["collect", "plot", "show"])
+    ap.add_argument("cmd", choices=["collect", "plot", "show", "context"])
     a = ap.parse_args().cmd
-    {"collect": collect, "plot": plot, "show": lambda: show(json.load(open(OUT)))}[a]()
+    {"collect": collect, "plot": plot, "context": context, "show": lambda: show(json.load(open(OUT)))}[a]()
