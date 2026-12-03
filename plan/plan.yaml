@@ -79301,8 +79301,8 @@ entries:
     - every default made the actual config default
   decisions:
   - D741
-  next: Close the entry once the repo-reviewer backlog advances (my four commits passed; the backlog is held by talks/progress_dec2026/talk_figs.py
-    held_both NameError, d7fcb4694, the talk owner's fix)
+  next: Commit and push the fine-tune-section fix and the generator list (README.md, config/default.yaml comment) once repo-reviewer
+    aa2f7de38f319a5b0 passes; hand the diff and the audit list to Joaquin (D740)
   done_when: null
   notes_ref: null
   match: zz_setup_guide*
@@ -79322,14 +79322,13 @@ entries:
     state_at: '2026-12-03T00:18:15.778000+00:00'
     context: 241953
     context_at: '2026-12-02T21:14:46+00:00'
-  step_waits:
-    '1': repo-reviewer a67e3963b5ff1ee4b advance after the talk_figs.py fix
+  step_waits: {}
   step_why:
     1:
-      feeds: 'D741: the guide merged under a passed backlog'
+      feeds: 'D741, D746: the collaborators'' fine-tune rule'
       if:
-      - 'backlog advanced: plan done setup_guide'
-      - 'Joaquin comments on the guide: revise README and re-check the same reviewer'
+      - 'PASS: commit, push, hand back'
+      - 'BLOCK: fix my items, re-check the same reviewer'
 - id: guardrails
   title: Mechanical guards against the failures of 2026-11-29..12-03
   question: Which checks in code, hooks and tools make each failure mechanism of the 2026-12-03 review (backups/review_2026-12-03.txt)
