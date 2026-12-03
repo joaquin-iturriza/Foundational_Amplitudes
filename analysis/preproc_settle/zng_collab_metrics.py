@@ -117,8 +117,8 @@ def plot():
             ns = [1, 2, 3, 4]
             ax.plot(ns, [d[str(n)][key] for n in ns], "-", color=col[net], lw=1)
             ax.plot([1, 2, 3], [d[str(n)][key] for n in (1, 2, 3)], mk[net], mfc="none", color=col[net],
-                    label=NAME[net] + ", earlier runs")
-            ax.plot([4], [d["4"][key]], mk[net], color=col[net], label=NAME[net] + ", current setup")
+                    label=NAME[net] + ", earlier")
+            ax.plot([4], [d["4"][key]], mk[net], color=col[net], label=NAME[net] + ", current")
         ax.set_yscale("log")
         vals = [res[net][n][key] for net in res for n in res[net]]
         ax.set_ylim(min(vals) / 3, max(vals) * 1e3)   # the four-entry legend sits above the data
