@@ -8,6 +8,7 @@
 # CPU only. Moves finished run families off CC to another site (Joaquin 2026-12-03: "Move whatever you need to move
 # from CC to somewhere where the is space, I don't care"; catalog_case: room for the memmap caches), in three steps:
 #   src <fam>...      on CC: list every regular file of runs/<fam> and digest it (size, md5) -> $SCRATCH/zz_ccmove/src.json
+#   srcsel <days>     the same over the run dirs tools/cc_move_select.py picks (finished: older than <days>)
 #   dst <root>        on the destination, after `site copy` put the families under <root> and src.json in $SCRATCH/zz_ccmove/:
 #                     digest the same files there -> $SCRATCH/zz_ccmove/dst.json
 #   delete            on CC, with dst.json copied back to $SCRATCH/zz_ccmove/dst_remote/: compare (every file present and
@@ -17,12 +18,18 @@ _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_
 source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
 set -euo pipefail
-O="$SCRATCH/zz_ccmove"; mkdir -p "$O"
+# CCMOVE_TAG (env) names a separate move: its files in $SCRATCH/zz_ccmove_<tag> (none: $SCRATCH/zz_ccmove, the first move)
+O="$SCRATCH/zz_ccmove${CCMOVE_TAG:+_$CCMOVE_TAG}"; mkdir -p "$O"
 mode=$1; shift
 case $mode in
   src)
     (cd runs && find "$@" -type f) > "$O/list.txt"
     echo "files $(wc -l < "$O/list.txt"); not regular files (left in place): $(cd runs && find "$@" ! -type f ! -type d | wc -l)"
+    python tools/copy_digest.py digest "$PROJECT_DIR/runs" "$O/list.txt" "$O/src.json" ;;
+  srcsel)   # the run dirs tools/cc_move_select.py picks (older than $1 days, no parent, no live job)
+    python tools/cc_move_select.py --days "$1" > "$O/dirs.txt"
+    (cd runs && tr '\n' '\0' < "$O/dirs.txt" | xargs -0 -r -I{} find {} -type f | sort -u) > "$O/list.txt"
+    echo "files $(wc -l < "$O/list.txt")"
     python tools/copy_digest.py digest "$PROJECT_DIR/runs" "$O/list.txt" "$O/src.json" ;;
   dst)
     python -c "import json,sys; print('\n'.join(json.load(open(sys.argv[1]))))" "$O/src.json" > "$O/list_dst.txt"
