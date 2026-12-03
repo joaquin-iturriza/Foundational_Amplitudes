@@ -18133,6 +18133,14 @@ entries:
       and test_reserve_concurrent (2x50 reserves keep 100; without the flock only 50 survived). Not fixed: site pick rewrites
       FA.json without this lock (held reservations count against a new plan for up to 15 min); one unreproduced failure of
       the chain case in a direct run (1 of 21).'
+  - at: '2026-12-03T00:12:53+00:00'
+    text: '2026-12-03 step 31 done (read only): D534 part 3 routing works on its real cases. (a) broken search trials folded
+      with no wake: confirmed 2026-11-26 (E9276, E8630, E9321; a repeat failure kind opened E9273). (b) first lxplus down
+      report since: main session 2026-11-26T19:00 told Joaquin lxplus is down until cluster_up lxplus, after two site list
+      probes (17:09 and 19:00, both ''lxplus UNREACHABLE condor 2FA''; site list itself checks the master twice and tries
+      a direct ssh), naming the hop (the 2FA ssh master) and what brings it back. Events since 2026-11-26 (RUN 2778, HANDBACK
+      624, DONE 218, RUN_DONE 115, STALLED 82, OVERRUN 23, MAINTAIN 10, ALERT 3, GUARD 1) hold no site-down event; one later
+      mention (2026-11-27T00:34) gave lxplus being down as the reason for a choice, not a second down report.'
   handoff:
     state: '2026-11-26: D562 audit done (step 36: removed open-ask matcher 8da026b88, reply check at Stop 8e53d6eb0, brief_guard
       cut check 2022ad363; fixed send_check axes a675aee7a; kept the rest, see finding 2026-11-25). Owner misbooking fixed:
