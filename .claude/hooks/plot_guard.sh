@@ -62,6 +62,9 @@ emit() {
 }
 
 if [ "$tool" = "Write" ]; then
+  # a new single-use figure script under analysis/ or tools/ (plot_script_guard.py); its crash (exit 1) never blocks
+  printf '%s' "$input" | python3 "$(dirname "${BASH_SOURCE[0]}")/plot_script_guard.py"
+  [ $? -eq 2 ] && exit 2
   fp=$(printf '%s' "$input" | python3 -c 'import sys,json
 try: print(json.load(sys.stdin).get("tool_input",{}).get("file_path",""))
 except Exception: print("")' 2>/dev/null)

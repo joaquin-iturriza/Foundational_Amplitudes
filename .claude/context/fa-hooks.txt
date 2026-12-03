@@ -17,7 +17,7 @@ cmds: \bhook_incident\.py\b, \bswitch_settings\.py\b
   refuses). PreToolUse: `submit_guard.py` (placement, design, HP grids, plotting off in a submitted script, GPU budget,
   wall-time target), `git_verify_guard.py` (claims check bypasses, attribution in a commit message), `review_guard.py`
   (reviewer locks, one reviewer per backlog), `brief_guard.py` (briefs), `plan_files_guard.py`, `md_guard.sh`,
-  `plot_guard.sh` (config writes), `worktree_guard.sh` (advisory), `worktree_fold_guard.sh`, `review_backlog.sh
+  `plot_guard.sh` (config writes; a new figure script under analysis/ or tools/, `plot_script_guard.py`), `worktree_guard.sh` (advisory), `worktree_fold_guard.sh`, `review_backlog.sh
   gate|bashpre`, `hook_syntax_guard.py`, `no_blocking_question.sh`, `send_check.py`, `wait_guard.py` (no waiting on jobs), and the user-level
   `sleep_guard.sh`. PostToolUse: `review_guard.py` (records reviewer ids), `owner_context.py` (context after a
   hand-back), `delegation_note.py` (a note, never a refusal, when the main session edits code, runs an analysis or
