@@ -298,7 +298,8 @@ print("CONTROL " + json.dumps(out))
 def control(arms=("DlessIn", "DlessIn_swaptth")):
     """the design's control: each network's best combined val_loss_no_reg (its run's last per_process_metrics.json, the
     sigma stage's), and the median per-process val_loss_no_reg over the processes both trained on (the combined one
-    averages over different sets: the swap moves t t~ H processes in and out) -> data/copy_control.json"""
+    averages over different sets: the swap moves t t~ H processes in and out) -> data/copy_control.json
+    (`copy_test.py control fetch`; `copy_test.py control` prints the saved read)"""
     sys.path.insert(0, ROOT)
     from analysis.common.readers import site_python
     r = site_python(CONTROL_SRC, list(arms), "CONTROL")
@@ -312,7 +313,7 @@ def control(arms=("DlessIn", "DlessIn_swaptth")):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "control":
-        control()
+    if len(sys.argv) > 1 and sys.argv[1] == "control":   # `control fetch` reads the runs on CC; `control` the saved read
+        control() if sys.argv[2:] == ["fetch"] else print(json.dumps(json.load(open(os.path.join(DATA, "copy_control.json")))))
     else:
         fetch(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[1] == "fetch" else main()
