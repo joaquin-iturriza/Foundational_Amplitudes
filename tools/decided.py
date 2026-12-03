@@ -77,6 +77,21 @@ def overrides(text, rows=None):
     return out
 
 
+def settled(text, rows=None):
+    """Rows whose setting a question names (its key's identifier, muon_weight_decay, or one of its phrases, "switches to
+    Muon") without naming the row's decision: a question already settled (guardrails A1). Phrases, not bare words:
+    "Muon" alone was in 10 of the 75 asks since 11-25, none of them settled by D685."""
+    out = []
+    for r in rows if rows is not None else table():
+        if re.search(r"\b%s\b" % r["decision"], text):
+            continue
+        last = r["key"].split(".")[-1]
+        names = ([last] if "_" in last else []) + list(r.get("words") or [])
+        if any(re.search(r"(?<![\w-])%s(?![\w])" % re.escape(w), text, re.I) for w in names):
+            out.append(r)
+    return out
+
+
 def main(argv):
     import yaml
     bad = 0

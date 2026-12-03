@@ -3063,6 +3063,34 @@ def answered_asks(d):
 HOLDS_ALL_MIN = 40           # characters: why nothing in the entry can move without the answer
 
 
+def ask_settled(ask, eid):
+    """Why a question is already settled, or '' (guardrails A1, backups/review_2026-12-03.txt mechanism A): it names a
+    setting of config/decided.yaml without naming the decision that set it (Muon as the default asked at 12-01 14:35
+    and 19:52 after D685), or it asks a GPU go the entry's item already covers (its recorded estimate, set from the
+    approving decision, at or above the figure asked: the catalogue comparison at 12-02 01:15)."""
+    sys.path.insert(0, os.path.join(HERE, "tools"))
+    try:
+        from decided import settled
+        rows = settled(ask)
+    except Exception:
+        rows = []
+    if rows:
+        return "; ".join("%s is %s (%s): act on it; a question to change it names %s" % (
+            r["key"], r.get("value", "never " + str(r.get("not"))), r["decision"], r["decision"]) for r in rows)
+    if ask_reason(ask) == "gpu":
+        m = re.search(r"(\d+(?:\.\d+)?)\s*gpu-?h", ask, re.I)
+        c = db()
+        try:
+            r = c.execute("SELECT est_gpu_hours, decision FROM items WHERE project=? AND id=? AND status='active'",
+                          (PROJECT, eid)).fetchone() if c else None
+        except sqlite3.Error:
+            r = None
+        if m and r and r[0] and float(m.group(1)) <= float(r[0]):
+            return ("%s GPU-h is within the %g GPU-h the item %s carries (from %s): submit it and report what ran"
+                    % (m.group(1), r[0], eid, r[1]))
+    return ""
+
+
 def cmd_ask(a):
     """An open question on the entry. Only what needs the answer waits (CLAUDE.md 0g): the entry stays running, routed
     by plan next, and its step prompt names the question and what it blocks. --holds-all (the whole entry waits)
@@ -3087,6 +3115,9 @@ def cmd_ask(a):
     if a.holds_all is not None and len(a.holds_all.strip()) < HOLDS_ALL_MIN:
         sys.exit("plan: --holds-all must say why nothing else in the entry can move without the answer, in at least "
                  "%d characters (otherwise pass --blocks: only what needs the answer waits)" % HOLDS_ALL_MIN)
+    why = ask_settled(a.ask, a.id)
+    if why:
+        sys.exit("plan: not asked, already settled: %s" % why)
     with transaction() as (d, st):
         e = entry(d, a.id)
         if e.get("status") not in ("running", "waiting_user", "held"):
