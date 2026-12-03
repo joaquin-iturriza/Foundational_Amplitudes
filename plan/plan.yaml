@@ -72126,8 +72126,6 @@ entries:
     '11': mechanical-worker a1748a0c9aeb88e64 (tree-level zero-shot resubmit and the sofar redraw)
     '13': 'detached ltu_fttvb_launch: CPU smoke of ftTvb on CC after the GPU gate window clears ~15:34 CET, then drive.py
       over the 15 ftTvb searches (detach ltu_fttvb_drive)'
-    '14': a reviewer (repo-reviewer a6b8a5b04bd7bfe79 on the 33 Maitre configs, uncommitted in sweep/, before the CPU launch-path
-      check on CC)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -72697,7 +72695,6 @@ entries:
     '11': '2026-12-03T14:03:51+00:00'
     '12': '2026-12-03T14:03:52+00:00'
     '13': '2026-12-03T13:51:06+00:00'
-    '14': '2026-12-03T14:27:44+00:00'
   ask: 'GPU budget: ~166 GPU-h, above 30 GPU-h, and no decision covers it at that cost. D758 names the work but not its cost,
     and above 100 GPU-h a decision cannot cover it without a price. Joaquin, these are the longer runs you asked for at D_train
     = 10^3.5 and 10^4 (''Also, the last D=1e3.5 and 1e4 cells seem to be plateauing, probably we need more steps there, and
