@@ -71790,7 +71790,7 @@ entries:
     '6': detach ltu_shstd_ft_drive2 (30 fine-tune searches; the 29 Jean Zay quota failures requeued, penalty removed; CC+lxplus
       until Jean Zay is clean, then restarted with --allow-jeanzay) and detach ltu_shstd_scratch_drive3 (30 scratch searches,
       CC+lxplus); then the seed reruns and T-seed-43 controls
-    '8': FA-jeanzay-6031da2a FA-jeanzay-48770b04 FA-jeanzay-5eefd4d8
+    '8': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
     '9': detach ltu_rerun_rest
     '10': FA-ccin2p3-9dd4a86b
     '11': FA-jeanzay-e6d68404 FA-jeanzay-90f51107 FA-jeanzay-8bfc7651 FA-jeanzay-ef11e31a
@@ -72339,7 +72339,7 @@ entries:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
     '7': '2026-12-03T11:37:28+00:00'
-    '8': '2026-12-03T13:26:23+00:00'
+    '8': '2026-12-03T13:26:48+00:00'
     '9': '2026-12-03T12:15:13+00:00'
     '10': '2026-12-03T13:01:03+00:00'
     '11': '2026-12-03T12:58:04+00:00'
