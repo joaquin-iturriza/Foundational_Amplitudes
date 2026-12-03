@@ -20,7 +20,7 @@ SendMessage to an agent; guardrails 2026-12-03) are refused when
     quotes that he typed (`plan brief --quote`);
   - a figure is named as the model layout ("layout of X") that his quoted words and his references (plan intent
     --ref) never name;
-  - his deliverable is put behind other work ("the submission can finish first", "once wave 2 is submitted").
+  - his deliverable is put behind other work ("the submission can finish first", "first, submit ...").
 SendMessage is checked only once registered on PreToolUse SendMessage (settings.json, Joaquin's).
 Python on purpose: a crash exits 1, which blocks nothing."""
 import json, os, re, sys
@@ -118,11 +118,10 @@ FOR_HIM = re.compile(r"\b(?:Joaquin|for him|to him|he asked|he wants|he will|his
 DELIVER = re.compile(r"\b(?:figures?|plots?|numbers|tables?|slides|deck|histograms?|captions?)\b", re.I)
 MODEL_FIG = re.compile(r"\b(?:layout|style) of (?:the )?(?:figure )?[`'\"]?([A-Za-z0-9][\w.-]*[_.][\w.-]*)", re.I)
 WORK = r"(?:submi\w*|wave|sweep|launch\w*|resubmi\w*|rerun|investigat\w*|speed|profil\w*|fix\w*|driver?)"
+# only an order that puts unrelated work first: "once the rerun is done, redraw it from its predictions" is a figure
+# reading that work's output, which may wait on it (CLAUDE.md: nothing waits on work whose output it does not read)
 AFTER = [re.compile(p, re.I) for p in (
     WORK + r"[^.;\n]{0,30}\b(?:can|may|should|will|to) (?:finish|go|come|land|be done) first\b",
-    r"\bafter (?:the |you(?:'ve| have)? |your )?" + WORK,
-    r"\bonce (?:the |you(?:'ve| have)? |your )?[\w' -]{0,40}?\b(?:is |are |has been |have been )?"
-    r"(?:submitted|launched|sent out|done|finished|resubmitted)\b",
     r"\bfirst[,:]? (?:submit|send wave|launch|resubmit|investigate|finish the)\b")]
 
 
@@ -188,7 +187,7 @@ def words_check(text, brief=False):
         m = p.search(text)
         if m:
             out.append("his deliverable is put behind other work (%r): what he waits on goes first, as its own hand-back "
-                       "the moment it is ready, never after a submission, a fix or an investigation" % m.group(0))
+                       "the moment it is ready; it never waits on work whose output it does not read" % m.group(0))
             break
     return out
 

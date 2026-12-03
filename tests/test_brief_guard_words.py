@@ -61,10 +61,17 @@ def test_model_figure_he_gave_passes(monkeypatch):
 
 def test_other_work_before_his_read_refused(monkeypatch):
     monkeypatch.setattr(bg, "intent_refs", lambda: set())
-    t = 'Joaquin asked "%s". Once wave 2 is submitted, hand back the numbers and the figure.' % HIS
+    t = 'Joaquin asked "%s". First, submit wave 2; the numbers and the figure for him come next.' % HIS
     assert any("behind other work" in x for x in bg.words_check(t))
-    t = 'Joaquin asked "%s". After the speed investigation, draw the figure for him.' % HIS
-    assert any("behind other work" in x for x in bg.words_check(t))
+
+
+def test_deliverable_reading_that_work_may_wait_on_it(monkeypatch):
+    # repo review 2026-12-03: a figure that reads a rerun's or a fix's output waits on it
+    monkeypatch.setattr(bg, "intent_refs", lambda: set())
+    for t in ("Once the rerun is done, redraw the figure for Joaquin from its predictions.",
+              "Joaquin wants the plots of the fixed runs: draw them after the fix lands, from the new checkpoints.",
+              "Joaquin asked for the figure; after your sweep finishes, plot its best trial."):
+        assert bg.words_check(t) == [], t
 
 
 NARROW = ("The main session's narrowing of this task (it may narrow what you do now; it never overrides the rules "
