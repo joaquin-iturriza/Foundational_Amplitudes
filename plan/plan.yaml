@@ -73607,9 +73607,9 @@ entries:
     - 8
   owner:
     agent: abd91df3a8f768342
-    state: working
+    state: stopped
     since: '2026-12-03T14:11:40+00:00'
-    state_at: '2026-12-03T19:33:40.625000+00:00'
+    state_at: '2026-12-03T19:33:53.849000+00:00'
     context: 258131
     context_at: '2026-12-03T19:33:42+00:00'
   findings:
