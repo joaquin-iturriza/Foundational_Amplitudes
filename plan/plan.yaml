@@ -68243,6 +68243,17 @@ entries:
       model kept); D526 (his batching need not be replicated); 1.4-1.8x, 0.077 and 0.109 measured in the D749 logs (finding
       2026-12-03T13:51); Joaquin 2026-12-02 ''I was also sent this, I assume this is what his claude session gathered from
       going through the repo'' (0.93M, 1.07M, A30).'
+    passed_at: '2026-12-03T23:29:29+00:00'
+    reviewer: 'Third version, script at commit c90b4c05e. Every variant is one change against its as-run cell from the D747/D749
+      sweep configs, all in one job on one GPU. Size is now changed on both networks: slim 40/80 (0.93M) over LLoCa at 6 and
+      7 heads (0.91M and 1.24M, bracketing his 1.07M), at Z+1g and Z+4g. Check 2: step time moves on existing logs (D749 LLoCa
+      0.073-0.077 s/step flat over n=1..3, slim 0.109->0.141; earlier float64 slim/LLoCa about 1.8x). Check 3: spread from
+      LLoCa Z+1g run twice in the job plus the D749 rates 0.077/0.109; the effect looked for is 1.4-1.8x against his 0.95/1.01.
+      Check 4: band sourced from his figure; a yes through float64 or the diagram encoder is conditional, and that question
+      goes to Joaquin in parallel. Check 15: a SETTINGS line per variant from its own saved config.yaml and log, and a later
+      ++ override winning was checked by Hydra compose. About 0.9 GPU-h, logs only; D766 respected. Terms searched: s/step,
+      slim, throughput, tab:arch, float64, A30, Suprio, timing, speed, more runs, anchor, run-to-run, in docs/results.tex,
+      the plan entry, site decisions --project FA, backups/suprio_target and backups/collab_zng.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
