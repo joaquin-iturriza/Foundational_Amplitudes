@@ -30,3 +30,16 @@ def test_old_record_never_refuses(tmp_path, monkeypatch):
     kin = fig(tmp_path, "copy_kin_tth", "true")
     (tmp_path / "sent").write_text("abc copy_kin_tth.png 1\n")
     assert not send_check.resend_findings({"files": [kin]}, str(tmp_path))
+
+
+def test_changed_data_same_legend_passes(tmp_path, monkeypatch):
+    monkeypatch.setattr(send_check, "SENT_STATE", str(tmp_path / "sent"))
+    monkeypatch.delenv("SEND_RESEND_OK", raising=False)
+    f = fig(tmp_path, "ltr", "a")
+    lg = tmp_path / "ltr.legend.txt"
+    body = lg.read_text()
+    lg.write_text(body + "# data: h1\n")
+    send_check.record_sent([f], str(tmp_path))
+    assert send_check.resend_findings({"files": [f]}, str(tmp_path))      # same legend, same data
+    lg.write_text(body + "# data: h2\n")
+    assert not send_check.resend_findings({"files": [f]}, str(tmp_path))  # 4 points added

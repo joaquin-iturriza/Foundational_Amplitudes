@@ -1353,7 +1353,7 @@ def save(fig, base: str, repo: str | None = None) -> str:
     fig.savefig(base + ".pdf")
     with open(base + ".layout.json", "w") as f:
         json.dump(rec, f)
-    write_legend_txt(base, legend_labels(fig), warns, [a.get_ylabel() for a in fig.axes])
+    write_legend_txt(base, legend_labels(fig), warns, [a.get_ylabel() for a in fig.axes], fig)
     print(f"saved {base}.png / .pdf")
     return base
 
@@ -1456,13 +1456,29 @@ def _warn_uncommitted_producer(script: str, base: str) -> None:
               "(send_check refuses a figure not drawn at committed content)")
 
 
-def write_legend_txt(base: str, labels: list, warns=(), ylabels=()) -> None:
+def data_hash(fig) -> str:
+    """sha1 of every artist's plotted data (lines' xy, collections' offsets, patches' extents): send_check resends only on a change."""
+    import hashlib
+    h = hashlib.sha1()
+    for ax in fig.axes:
+        for a in ax.lines:
+            h.update(np.asarray(a.get_xydata(), float).tobytes())
+        for a in ax.collections:
+            h.update(np.asarray(a.get_offsets(), float).tobytes())
+        for a in ax.patches:
+            h.update(np.asarray(a.get_extents().get_points(), float).tobytes())
+    return h.hexdigest()
+
+
+def write_legend_txt(base: str, labels: list, warns=(), ylabels=(), fig=None) -> None:
     """`<base>.legend.txt`: the producing script and its blob (send_check refuses a figure no committed tool drew),
     the style warnings of the save (send_check refuses those too), then one legend entry per line, as written."""
     script, blob = _producer()
     _warn_uncommitted_producer(script, base)
     with open(base + ".legend.txt", "w", encoding="utf-8") as f:
         f.write(f"# producer: {script} {blob}\n")
+        if fig is not None:
+            f.write(f"# data: {data_hash(fig)}\n")
         for w in warns:
             f.write(f"# warn: {w}\n")
         for y in ylabels:   # send_check reads these: a figure whose y axis is the training objective is refused

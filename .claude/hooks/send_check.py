@@ -426,8 +426,16 @@ def legend_hash(path):
     p = legend_file(path)
     if not os.path.exists(p):
         return ""
-    body = "\n".join(l for l in open(p, encoding="utf-8").read().splitlines() if not l.startswith("# producer"))
+    body = "\n".join(l for l in open(p, encoding="utf-8").read().splitlines() if not l.startswith(("# producer", "# data:")))
     return hashlib.sha1(body.encode()).hexdigest()
+
+
+def data_line(path):
+    """The '# data:' hash ps.save wrote into the legend file, '' when there is none."""
+    p = legend_file(path)
+    if not os.path.exists(p):
+        return ""
+    return next((l[7:].strip() for l in open(p, encoding="utf-8") if l.startswith("# data:")), "")
 
 
 def resend_findings(tool_input, cwd):
@@ -439,16 +447,16 @@ def resend_findings(tool_input, cwd):
         for l in open(SENT_STATE):
             f = l.split()
             if len(f) >= 2:
-                last[f[1]] = f[3] if len(f) > 3 and f[3] != "-" else ""
+                last[f[1]] = (f[3] if len(f) > 3 and f[3] != "-" else "", f[4] if len(f) > 4 and f[4] != "-" else "")
     except OSError:
         return []
     bad = []
     for p in sent_files(tool_input, (".png",)):
         p = p if os.path.isabs(p) else os.path.join(cwd, p)
         h, b = legend_hash(p), os.path.basename(p)
-        if h and last.get(b) == h:
-            bad.append("%s was already sent with the same legend; a cosmetic redraw is not resent. Resend only when the "
-                       "plotted data or arms change." % b)
+        if h and last.get(b) == (h, data_line(p)):
+            bad.append("%s was already sent with the same legend and plotted data; a cosmetic redraw is not resent. Resend only "
+                       "when the plotted data or arms change." % b)
     return bad
 
 
@@ -460,8 +468,8 @@ def record_sent(files, cwd):
             for p in files:
                 p = p if os.path.isabs(p) else os.path.join(cwd, p)
                 if p.lower().endswith(".png") and os.path.isfile(p):
-                    f.write("%s %s %d %s\n" % (hashlib.sha1(open(p, "rb").read()).hexdigest(), os.path.basename(p), time.time(),
-                                             legend_hash(p) or "-"))
+                    f.write("%s %s %d %s %s\n" % (hashlib.sha1(open(p, "rb").read()).hexdigest(), os.path.basename(p), time.time(),
+                                             legend_hash(p) or "-", data_line(p) or "-"))
     except OSError:
         pass
 
