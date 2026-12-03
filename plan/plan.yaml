@@ -68793,7 +68793,7 @@ entries:
     '19': the main session's answer on the wave-2 price (~101 GPU-h total at the slowest-GPU estimate, over D747's 100), asked
       2026-12-03T10:10
     '21': 'the D747 slim search zng4_slim_lr_defaults best trial: waves 2-3 wait on the wave-2 price answer (step 19)'
-    '22': FA-lxplus-edb3352b FA-lxplus-b6a061dc FA-lxplus-be572eda FA-lxplus-1f2d6fb8 FA-lxplus-4ea97b61 FA-lxplus-1f9e3e12
+    '22': FA-jeanzay-c2b27744 FA-jeanzay-6c537c3b FA-jeanzay-8f9a86d6 FA-jeanzay-eed9c454 FA-jeanzay-d9ce6e62 FA-jeanzay-0ca19962
   handoff:
     state: '2026-12-03 01:37 UTC. D747 rerun (''2. Rerun con current config, sear around lr this search found''): lr-only
       Z+4g searches of LLoCa and L-GATr slim under the current defaults (float32, cosine 10% warm-up, eta_min 1e-8, Muon wd
@@ -69115,7 +69115,7 @@ entries:
     '19': '2026-12-03T10:10:22+00:00'
     '20': '2026-12-03T01:53:58+00:00'
     '21': '2026-12-03T10:10:31+00:00'
-    '22': '2026-12-03T12:13:45+00:00'
+    '22': '2026-12-03T12:40:08+00:00'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
