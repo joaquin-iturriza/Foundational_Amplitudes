@@ -59628,8 +59628,6 @@ entries:
       zng_collab_metrics.py collect and plot (tools/plot.py), curve test each (tools/kit_curves.py), redraw the three collaborator
       figures with current points at every n beside the _v1 versions listing the changes; again with the Z+4g search''s final
       best when waves 2/3 end'
-    25: LLoCa Z+2g current-setup run at a lower lr chosen by the owner (D749's 7.16e-3 diverged at step 38674), one run, for
-      the Z+ng collaborator figures
     26: 'target_zgg: Maitre curve from the from-scratch Zgg model (median |ln ratio| 0.090) instead of the failed fine-tune
       (5.04), v1 labels kept'
   done_when: null
@@ -60082,11 +60080,6 @@ entries:
       if:
       - 'all six finish clean: redraw and hand back'
       - 'a run breaks: read its log, fix, rerun under the same design'
-    25:
-      feeds: 'Joaquin: ''Just give me a value for it'' (lower lr for LLoCa n=2)'
-      if:
-      - 'converges: redraw the three zng_collab figures with it'
-      - 'diverges again: next lower lr, same rule'
     26:
       feeds: the Maitre curve source on Zgg
       if:
