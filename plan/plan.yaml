@@ -68606,6 +68606,19 @@ entries:
       The earlier-search bests are LLoCa 4.42e-4 and slim 4.48e-4. Under the current defaults both networks are within 1.15x
       of their earlier bests and of each other, well inside the 1.51 bar. Figure figs/zng4_lr_wave.png. zng4_arch_fig.py now
       counts non-finite events apart before binning (52db13fa1), per the repo reviewer''s non-blocking note.'
+  - at: '2026-12-03T11:44:30+00:00'
+    text: '2026-12-03 ~13:45 local. Collaborators'' three figures (Joaquin 2026-12-03: MSE, Delta, our measure against n=1..4),
+      analysis/preproc_settle/zng_collab_metrics.py @4b12245be (data/zng_collab_metrics.json; figs zng_collab_{mse,delta,lnratio}).
+      Definitions: MSE = mean((ln pred - ln true)^2)/sigma^2_train(ln|M|^2) (arXiv:2505.20280 eq. 26 standardisation; paper_mse.json);
+      Delta = |M|^2_pred/|M|^2_true - 1, median |Delta| (their experiments/uq/metrics.py, as in analysis/zng_uq/benchmark.py;
+      Bahl et al. 2412.12069 eq. 42). n=4 current setup (D747, best val after wave 1): LLoCa FA-jeanzay-4932d374 (lr 7.16e-3)
+      MSE 1.79e-6, med|Delta| 5.16e-4, med|ln| 5.16e-4; slim FA-ccin2p3-4e4627d2 (lr 6.91e-3) 2.78e-6, 4.59e-4, 4.59e-4 (5e5
+      uq2 test events, sigma_train 2.652). n=1..3: no current-setup run of either network (step 18''s per-n LLoCa runs were
+      cancelled 12-02); earlier runs on the uq 1e6 test split: LLoCa pre_zng1_A2 (n=1) 4.9e-8 / 7.03e-6, pre_zng3_A2 (n=2)
+      1.27e-5 / 2.85e-4, (n=3) 5.94e-5 / 1.54e-3; slim only pre_slim3_A0 (FA-lxplus-e27bd191, A0, fails the curve test) 7.25e-4
+      / 1.20e-2, 3.62e-4 / 8.82e-3, 1.65e-3 / 1.50e-2. med|Delta| equals med|ln ratio| to 3 digits at every point (errors
+      << 1). Price of the missing current-setup runs (estimate, step time assumed proportional to the n+3 particles, not measured):
+      one run per network per n=1..3 at the n=4 best lr ~25-35 GPU-h; an 8-trial lr search per network per n ~200-230 GPU-h.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
