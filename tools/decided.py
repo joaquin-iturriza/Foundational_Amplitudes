@@ -37,6 +37,10 @@ def departures(flat, exempt=None, rows=None, searched=()):
         k = r["key"]
         if k in exempt and (DID.match(str(exempt[k])) or len(str(exempt[k])) >= 10):
             continue
+        # unless: [{key, value, decision}]: a later decision of Joaquin's sets another target for runs carrying that
+        # setting (V/B: data.target_over_born, D702/D748), so the row does not apply to them
+        if any(u["key"] in flat and same(flat[u["key"]], u["value"]) for u in r.get("unless") or []):
+            continue
         if k in searched and (r.get("searched") is False or "value" in r):
             out.append("%s is searched, but %s fixes it at %s" % (k, r["decision"], r.get("value", "not " + str(r.get("not")))))
         if k not in flat:

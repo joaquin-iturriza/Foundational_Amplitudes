@@ -2,7 +2,8 @@
 # Read by tools/decided.py: tests/test_decided_defaults.py (config/ and the sweep template carry them),
 # sweep/lr_law.py require_audit (every sweep generator, before submission) and .claude/hooks/submit_guard.py (run.py
 # overrides in a submitted command or job script). A run that departs names the key and why: a sweep config in
-# decided_exempt {key: D<n> or a reason}, a submission in its entry's passed design.
+# decided_exempt {key: D<n> or a reason}, a submission in its entry's passed design. unless: a later decision sets
+# another target for runs carrying that setting (V/B one-loop target, D702 Kraemer's setup, D748), and the row does not apply.
 # The Z+ng reruns run under these values (D747). words: how a question names the setting; `plan ask` refuses a
 # question naming one unless it names the row's decision (a question to change it shows Joaquin what he decided).
 - {key: training.optimizer, value: MuonAdamW, decision: D685, words: [switch to Muon, switches to Muon, Muon as the default, Muon as default, default optimizer]}
@@ -18,9 +19,9 @@
 - {key: data.shared_standardization, value: true, decision: D737, words: [per-process standardi, per process standardi]}
 - {key: data.allow_per_process_std, value: false, decision: D737}
 - {key: fine_tune.target_stats, not: own, decision: D746, words: [own statistics, own stats]}
-- {key: data.target_physics_factor, value: true, decision: D706}
-- {key: data.target_physics_orders, value: true, decision: D706}
-- {key: data.target_physics_antenna, value: true, decision: D706}
+- {key: data.target_physics_factor, value: true, decision: D706, unless: [{key: data.target_over_born, value: true, decision: D748}]}
+- {key: data.target_physics_orders, value: true, decision: D706, unless: [{key: data.target_over_born, value: true, decision: D748}]}
+- {key: data.target_physics_antenna, value: true, decision: D706, unless: [{key: data.target_over_born, value: true, decision: D748}]}
 - {key: data.target_physics_dim_ref, value: shat, decision: D706}
-- {key: data.target_physics_dim_only, value: true, decision: D706}
-- {key: data.target_physics_iden, value: true, decision: D706}
+- {key: data.target_physics_dim_only, value: true, decision: D706, unless: [{key: data.target_over_born, value: true, decision: D748}]}
+- {key: data.target_physics_iden, value: true, decision: D706, unless: [{key: data.target_over_born, value: true, decision: D748}]}

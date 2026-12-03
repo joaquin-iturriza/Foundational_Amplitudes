@@ -99,3 +99,16 @@ if __name__ == "__main__":
         if k.startswith("test_"):
             v()
     print("ok")
+
+
+def test_vb_target_passes_and_r_factor_off_refused():
+    # 2026-12-03 15:40: drive.py refused the V/B scratch config of D760 (factor keys false under data.target_over_born,
+    # D702/D748: V/B is Joaquin's one-loop target there); the R cells with the factor off stay refused (D706)
+    vb = at("c28d429b5", "sweep/sweep_config_ltumk_shstd_scrvb16k_uubar_ddbar_qcdborn_nlo_d7.yaml")
+    assert decided.sweep_departures(vb) == []
+    r = at("c28d429b5", "sweep/sweep_config_ltumk_shstd_scr16k_uubar_ddbar_qcdborn_nlo_d7.yaml")
+    assert decided.sweep_departures(r) == []
+    r["fixed_params"]["data.target_physics_factor"] = "false"
+    assert any("target_physics_factor=false, but D706" in x for x in decided.sweep_departures(r))
+    vb["fixed_params"]["data.target_over_born"] = "false"
+    assert any("D706" in x for x in decided.sweep_departures(vb))

@@ -97,3 +97,6 @@ search_space:
 lr_law:
   setting: fine-tune
   d_train: 3162
+decided_exempt:
+  data.target_physics_factor: Maitre target, Kraemer 2026-12-03 'Please also run R only and Maitre for comparison' (backups/mk_loop_targets/mk_zulip_2026-12-03_1350.txt), against D706's R cells
+  data.target_physics_orders: Maitre target (factor off takes orders off), Kraemer 2026-12-03, as above
