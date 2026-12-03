@@ -60068,7 +60068,7 @@ entries:
       - 'a run breaks: read its log, fix, rerun under the same design'
   owner:
     agent: a8630706966144f78
-    state: working
+    state: closed
     since: '2026-12-03T11:31:39.585000+00:00'
     state_at: '2026-12-03T12:33:50.363000+00:00'
     context: 287203
@@ -68785,30 +68785,25 @@ entries:
     '21': 'the D747 slim search zng4_slim_lr_defaults best trial: waves 2-3 wait on the wave-2 price answer (step 19)'
     '22': FA-jeanzay-c2b27744 FA-jeanzay-6c537c3b FA-jeanzay-8f9a86d6 FA-jeanzay-eed9c454 FA-jeanzay-d9ce6e62 FA-jeanzay-0ca19962
   handoff:
-    state: '2026-12-03 01:37 UTC. D747 rerun (''2. Rerun con current config, sear around lr this search found''): lr-only
-      Z+4g searches of LLoCa and L-GATr slim under the current defaults (float32, cosine 10% warm-up, eta_min 1e-8, Muon wd
-      0.01, L2 1e-8, no EMA, diagram encoder off, shared standardization), lr [c/3,3c] around the old bests (LLoCa 4.94e-3,
-      slim 2.38e-3), 2e5 steps, configs sweep/sweep_config_zng4_{lloca,slim}_lr_defaults.yaml @1b635e77c; design PASS (reviewer
-      aef0dd7c03062613c, after one FIX). Wave 1 (3+3 trials) driver launched detached at 01:31 (log ~/.local/share/ccorch/detached/20261203-013138_zng4_lr_defaults_wave1b.log,
-      drive.py --n-trials 3 --wave-sizes 3); at 01:37 it was still syncing lxplus, no trial submitted yet: the next owner
-      reads the trial run ids from that log / sweeps_local/zng4_*/driver_state.json, records them (plan run --next 19) and
-      hands them back with end estimates (site pick at 01:25: CC 1 at once ~62 h, lxplus ~48 h, Jean Zay down). CPU config
-      checks FA-ccin2p3-0d48357c (LLoCa) and -81afea3d (slim) running: both composed, built, trained step 1 in float32 with
-      cosine and no EMA; LLoCa logs no diagram conditioning (off); end not read. After wave 1 logs a step time: price the
-      other 10 trials at the slowest GPU model''s rate; <=100 GPU-h -> resume drive.py with --n-trials 8 --wave-sizes 3,3,2
-      and time limits from the measured rate; above -> price to Joaquin. Item estimate set to 100 GPU-h (site item set). Step
-      20 scoring: LLoCa FA-ccin2p3-305f599c (REBUILD_SET with catalog_v4_v100.npz) and slim -565381de still PENDING. Collaborators''
-      package done (README Laplacian part, lap_pe_zng_v100.npz) and handed back.'
-    decisions: 'D747 (rerun, lr only, around old bests) replaces the open question on extending slim; D737, D738, D685, D709;
-      D645 one seed; up to 100 GPU-h under D747 without a further go. Mine: [c/3,3c] window shape from HPO rule 2; wave 1
-      sent before pricing per the reviewer (63 GPU-h at the float64 bound); internal_mass_pdgs reset to the default [23,6,25,24].'
-    ruled_out: 'A separate GPU timing probe before the search (reviewer FIX: a batch goes out whole).'
-    running: drive.py wave 1 (pid 3517925, detached); FA-ccin2p3-0d48357c, -81afea3d (CPU checks); FA-ccin2p3-305f599c, -565381de
-      (step 20 scoring).
-    files: sweep/sweep_config_zng4_{lloca,slim}_lr_defaults.yaml, sweeps_local/zng4_{lloca,slim}_lr_defaults, scripts/job_config_smoke_cpu.sh,
-      tools/rebuild_run.py (df7bec855), evaluate_daniels_catalog/lap_pe_table.py, backups/collab_zng/send/README.txt, scratchpad
-      compose.py and diff_{lloca,slim}.txt (config diffs)
-    written: '2026-12-03T00:37:02+00:00'
+    state: '2026-12-03 ~14:40 local. Collaborators'' three figures (MSE of standardised ln|M|^2; median |Delta|, Delta=|M|^2_pred/|M|^2_true-1;
+      median |ln ratio|; against n) sent as v1 (figs/zng_collab_*_v1.png, data zng_collab_metrics_v1.json): n=4 current setup
+      (D747 wave-1 bests), n=1..3 earlier runs. D749: one current-setup run per network per n=1..3 at the Z+4g best lr; design
+      PASS 12:11. Six runs moved to Jean Zay (sooner start than lxplus): FA-jeanzay-c2b27744/6c537c3b/8f9a86d6 (LLoCa n=1,2,3),
+      eed9c454/d9ce6e62/0ca19962 (slim n=1,2,3), PENDING; lxplus twins removed (condor_rm 13283234-38, 13283240) after these
+      queued. Step 22 waits on them: then zng_collab_metrics.py collect (reads data/zng_collab_runs.json) and plot, curve
+      test each, redraw the three figures beside v1 listing the changes, check_caption; again with the Z+4g final best when
+      waves 2/3 end (driver detach zng4_lr_defaults_waves23b; slim trial 5 requeued after a full /dev/shm on CC node ccwgslurm0106).
+      CPU config checks FA-ccin2p3-9d285903, -455208e7 not read. Repo review of 37015b296..HEAD sent to lock holder ae0542586415f7827,
+      verdict not back.'
+    decisions: 'D749, D747, D645 one seed, D737/D738/D709. Mine: n=1..3 earlier points are the lowest median |ln ratio| among
+      from-scratch LLoCa Z+ng parents and slim''s only Z+ng run; Delta per Suprio''s metrics.py; MSE standardised by the training
+      std of ln|M|^2 (2505.20280 eq. 26); Jean Zay 9 CPUs for 32G.'
+    ruled_out: Per-n lr searches (D749 chose one run each).
+    running: FA-jeanzay-c2b27744, -6c537c3b, -8f9a86d6, -eed9c454, -d9ce6e62, -0ca19962; driver zng4_lr_defaults_waves23b;
+      FA-ccin2p3-9d285903, -455208e7
+    files: analysis/preproc_settle/zng_collab_metrics.py, data/zng_collab_metrics.json, data/zng_collab_metrics_v1.json, data/zng_collab_runs.json,
+      figs/zng_collab_*, sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_fixed.yaml, recipes/zngarch_uq2_{zg,zgg,zggg}.yaml
+    written: '2026-12-03T12:41:40+00:00'
   targets:
   - batch: smokes
     wall_h: 1.0
