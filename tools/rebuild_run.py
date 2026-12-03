@@ -9,7 +9,7 @@ fitted on every role together, so they are pinned to the run's own (data.offshel
 data_stats.json, or for older runs a build on the run's own pools): a swapped split otherwise shifts
 every event's input (the steering cross-pool offset, docs/results.tex sec:ladder).
 """
-import copy, gzip, io, json, os, sys, tempfile
+import copy, gzip, io, json, os, re, sys, tempfile
 import atexit, shutil
 
 import numpy as np
@@ -290,11 +290,11 @@ def rebuild(run_dir, role, path, n_events, event_frame=False):
     event_frame: that role unaugmented (data.unaugmented_roles), each event read in its own centre-of-mass frame, so
     its prediction depends on the event alone, not on the pool (the augmentation is keyed on the pool's identity), and
     the frames' degeneracy noise a function of each particle (deterministic_frame_noise).
-    REBUILD_SET (env, comma-separated key=value): config keys set on the rebuilt run, e.g. an input map switched on at
+    REBUILD_SET (env, comma-separated key=value; a value may be a [a,b] list): config keys set on the rebuilt run, e.g. an input map switched on at
     evaluation (selective_rescale D561: model.input_soft_eps=1e-8,model.input_soft_x0=0.009)."""
     cfg = load_cfg(run_dir)
     if os.environ.get("REBUILD_SET"):
-        cfg = OmegaConf.merge(cfg, OmegaConf.from_dotlist(os.environ["REBUILD_SET"].split(",")))
+        cfg = OmegaConf.merge(cfg, OmegaConf.from_dotlist(re.split(r",(?![^\[]*\])", os.environ["REBUILD_SET"])))   # commas inside [..] stay: a list value
     own_recipe = os.path.expandvars(str(cfg.data.processes_file))
     rec = yaml.safe_load(open(own_recipe))
     (spec,) = rec["processes"]

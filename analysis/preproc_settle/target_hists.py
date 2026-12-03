@@ -263,8 +263,10 @@ def maitre_remote(s):
     # CPU: the 16384 eval batch is OOM-killed (E14077). The A3 runs are diagram networks trained before runs recorded
     # their Laplacian basis: read them in the CC V100 table (config/model/lloca.yaml); the rebuilt predictions are checked
     # against the run's own kit_benchmark predictions (pred_check), which a different basis would move
-    os.environ["REBUILD_SET"] = ("evaluation.batchsize=1024,model.lap_pe_legacy_parent=true,"
-                                 "model.lap_pe_tables=[" + os.path.expandvars("$DATA_DIR/lap_pe/catalog_v4_v100.npz") + "]")
+    # both tables of config/model/lloca.yaml: Z+1g, Z+2g, u u~ g and t tbar trained on graphs only the first holds
+    os.environ["REBUILD_SET"] = ("evaluation.batchsize=1024,model.lap_pe_legacy_parent=true,model.lap_pe_tables=["
+                                 + os.path.expandvars("$PROJECT_DIR/evaluate_daniels_catalog/model/lap_pe.json,"
+                                                      "$DATA_DIR/lap_pe/catalog_v4_v100.npz") + "]")
     orig, cap = wrappers._asym_mu, []
 
     def hook(mu_raw, alpha, ptr, n, logD, on, members, sd, out=None, logF=None):
@@ -436,6 +438,8 @@ def plot(only=(), split=False):
         if k in maitre and "dipole" not in T:
             print(f"  !! target_{k}: no learned Maitre curve ({str(z[f'{k}/A3fail']) if f'{k}/A3fail' in z.files else 'not read yet: maitre-remote, maitre-read'})")
         v = {n: x - np.median(x) for n, x in T.items()}
+        if split:   # the draft's order: widest target to narrowest (reviewer 2026-12-03: one order in text and legend)
+            v = {n: v[n] for n in sorted(v, key=lambda n: -np.subtract(*np.quantile(v[n], [0.84, 0.16])))}
         if k == "ee_tt_loop":
             X = [(z[f"{k}/beta"].astype(float), r"$\beta_t$ ($t\bar t$ frame)"),
                  (z[f"{k}/cost"].astype(float), r"$\cos\theta_t$ to the beam")]
