@@ -72132,6 +72132,7 @@ entries:
     '14': 'detach ltu_maitre_smoke: FA-ccin2p3-9f5f1539 (Maitre TL3 pretraining smoke), then the ftTL g g -> t t~ d4 fine-tune
       smoke from it; then the Maitre design'
     '15': detach ltu_hz16k_drive (drive.py, 30 searches ltumk_shstd_{scr,scrvb,ftT,ftTL,ftTvb}16k_{uubar_ddbar_qcdborn_nlo,uubar_ZZ_nlo,gg_ttbar_nlo}_d{7,8})
+    '16': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -72714,6 +72715,7 @@ entries:
     '13': '2026-12-03T13:51:06+00:00'
     '14': '2026-12-03T14:30:39+00:00'
     '15': '2026-12-03T14:37:31+00:00'
+    '16': '2026-12-03T14:37:32+00:00'
   ask: 'GPU budget: ~166 GPU-h, above 30 GPU-h, and no decision covers it at that cost. D758 names the work but not its cost,
     and above 100 GPU-h a decision cannot cover it without a price. Joaquin, these are the longer runs you asked for at D_train
     = 10^3.5 and 10^4 (''Also, the last D=1e3.5 and 1e4 cells seem to be plateauing, probably we need more steps there, and
