@@ -80911,7 +80911,7 @@ entries:
     agent: a712ae2f81c46383e
     state: working
     since: '2026-12-03T14:57:48+00:00'
-    state_at: '2026-12-03T14:57:48+00:00'
+    state_at: '2026-12-03T15:05:20.890000+00:00'
     context: 158101
     context_at: '2026-12-03T15:04:55+00:00'
   step_why:
