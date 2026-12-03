@@ -79042,6 +79042,18 @@ entries:
       FA-lxplus-51663d83 (batch 512, 64 events per process) trained, ran the sigma stage and hit the same refusal in its one
       held-out read: same cause, same fix. Next: run dir copied lxplus -> CC (detached swaptth_copy_cc), then the pairs stage
       on CC.'
+  - at: '2026-12-03T08:49:19+00:00'
+    text: '2026-12-03: step 8 read, the reverse copy test (pairs FA-ccin2p3-80729ae1 on CC with the run''s own Laplacian basis,
+      trained on lxplus Xeon 8468; collect FA-ccin2p3-2c8f9428; copy_test.py @this commit with arm DlessIn_swaptth). DlessIn
+      short retrained with g g -> t t~ H in and the five q q~ -> t t~ H out (FA-lxplus-39c8a107, seed 42), u u~ -> t t~ H
+      read on 2000 val events: median shape error vs own truth 0.287, vs g g -> t t~ H''s truth at the same events 0.407,
+      C_med 0.71 [0.65, 0.75] NO (separable: truths'' median difference lower bound 0.33 > the network''s own error on g g
+      -> t t~ H 0.077); variance index C 0.37 [0.35, 0.40] NO; copy slope b = -0.01. Forward direction (u u~ trained, g g
+      held out): C_med 0.83 [0.77, 0.88] NO. So per event, no copy in either direction (single seed, D641/D727). But the distribution
+      figure copy_kin_dc_gg_ttxh_at_dc_uux_ttxh shows the prediction''s sqrt(s_hat) - sum m_f histogram lying on the g g truth
+      near threshold (pred/true about 0.6 below 100 GeV, rising to about 2-3 above 1 TeV) rather than on its own: a lean the
+      per-event measure does not see (as for t t~ gamma). Not yet quantified by the distribution lean D (mimic_kin), and the
+      figure''s lower panels lack y tick labels (lower right has none): not sendable yet.'
   step_waits_at:
     '8': '2026-12-03T06:52:07+00:00'
 - id: hp_defaults
