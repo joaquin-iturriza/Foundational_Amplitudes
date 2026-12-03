@@ -106,7 +106,7 @@ CONTRASTS = [("DlessIn", "DlessInNoDiag"), ("v4_pid", "v4_qn"), ("DlessInOrd", "
 def contrasts(res):
     out = {}
     for a, b in CONTRASTS:
-        for k in {k.split("|", 1)[1] for k in res["pairs"]}:
+        for k in sorted({k.split("|", 1)[1] for k in res["pairs"]}):
             ra, rb = res["pairs"].get(f"{a}|{k}"), res["pairs"].get(f"{b}|{k}")
             if ra and rb:
                 apart = ra["C_95"][0] > rb["C_95"][1] or rb["C_95"][0] > ra["C_95"][1]
@@ -272,11 +272,47 @@ def figures(res, g):
                 ps.legend(ax2, "upper right", ncol=1)
             ax2.set_yscale("log"); ax2.set_xlabel(lab)
             ax2.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+            lo_y, hi_y = ax2.get_ylim()   # a range under a decade has no decade label: the densest 1-2-5 set of 2 to 5
+            for mm in ((1, 2, 3, 5), (1, 2, 5), (1, 3), (1,)):
+                tk = [c * 10.0 ** k for k in range(-4, 4) for c in mm if lo_y <= c * 10.0 ** k <= hi_y]
+                if len(tk) <= 5:
+                    break
+            ax2.set_yticks(tk, [f"{v:g}" for v in tk]); ax2.set_ylim(lo_y, hi_y)
             if col == 0:
                 ax2.set_xscale("log")
             ax2.set_ylabel(r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
         ps.save(fig, os.path.join(FIGS, f"copy_kin_{n}_at_{h}"))   # one file per pair: H has two neighbours
 
 
+CONTROL_SRC = """
+import json, sys
+from analysis.common.readers import run_metrics, best_checkpoint
+out = {}
+for a in sys.argv[1:]:
+    i, v, per = best_checkpoint(run_metrics(f"runs/catalog_norm_short/{a}"))
+    out[a] = {"best_index": i, "val_loss_no_reg": v, "per_process": per}
+print("CONTROL " + json.dumps(out))
+"""
+
+
+def control(arms=("DlessIn", "DlessIn_swaptth")):
+    """the design's control: each network's best combined val_loss_no_reg (its run's last per_process_metrics.json, the
+    sigma stage's), and the median per-process val_loss_no_reg over the processes both trained on (the combined one
+    averages over different sets: the swap moves t t~ H processes in and out) -> data/copy_control.json"""
+    sys.path.insert(0, ROOT)
+    from analysis.common.readers import site_python
+    r = site_python(CONTROL_SRC, list(arms), "CONTROL")
+    common = sorted(set.intersection(*(set(r[a]["per_process"]) for a in arms)))
+    summ = {a: {"best_index": r[a]["best_index"], "val_loss_no_reg": r[a]["val_loss_no_reg"],
+                "n_processes": len(r[a]["per_process"]),
+                "median_common": float(np.median([r[a]["per_process"][p] for p in common]))} for a in arms}
+    summ["n_common"] = len(common)
+    json.dump(summ, open(os.path.join(DATA, "copy_control.json"), "w"), indent=1)
+    print(json.dumps(summ))
+
+
 if __name__ == "__main__":
-    fetch(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[1] == "fetch" else main()
+    if len(sys.argv) > 1 and sys.argv[1] == "control":
+        control()
+    else:
+        fetch(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[1] == "fetch" else main()

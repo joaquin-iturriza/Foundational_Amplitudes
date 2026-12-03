@@ -25,9 +25,9 @@ from mimic_figs import _TEX, tex  # noqa: E402
 
 ARM = "DlessIn"
 # copies (C_med 2.19 [2.00, 2.40]), the threshold case Joaquin named (0.83 [0.77, 0.88]), photon (0.85 [0.78, 0.92]),
-# follows its own (0.66 [0.60, 0.71])
-CASES = [("dc_gg_ttxz", "dc_uux_ttxz"), ("dc_gg_ttxh", "dc_uux_ttxh"), ("dc_gg_ttxa", "dc_uux_ttxa"),
-         ("dc_gg_gttx", "dc_uux_gttx")]
+# follows its own (0.66 [0.60, 0.71]); the reverse t t~ H pair (u u~ held out, g g trained) on the swapped network
+CASES = [(ARM, "dc_gg_ttxz", "dc_uux_ttxz"), (ARM, "dc_gg_ttxh", "dc_uux_ttxh"), (ARM, "dc_gg_ttxa", "dc_uux_ttxa"),
+         (ARM, "dc_gg_gttx", "dc_uux_gttx"), ("DlessIn_swaptth", "dc_uux_ttxh", "dc_gg_ttxh")]
 # every copier is drawn (2 of the 40), and as many of the clearest non-copiers beside them, for contrast
 N_LEGS_DRAWN = 2
 # a drawn curve needs ~10 effective events per bin (Poisson error <= 1/sqrt(10) ~ 0.3 per bin) over its 20 bins: 200 of
@@ -102,11 +102,11 @@ def weights(t, q, tN):
     return w_pred, w_nb
 
 
-def draw(ps, base, h_tex, nb_label, H):
+def draw(ps, base, h_tex, nb_label, H, arm=ARM):
     import matplotlib
     fig, axs = ps.figure(2, 2)
     for ax, (k, (e, tc, hp, hn, lab, logb, _)) in zip(np.ravel(axs), H.items()):
-        models = [{"label": "network prediction", "edges": e, "pred": hp, "truth": tc, "style": {"color": COL[ARM]}},
+        models = [{"label": "network prediction", "edges": e, "pred": hp, "truth": tc, "style": {"color": COL[arm]}},
                   {"label": nb_label, "edges": e, "pred": hn, "truth": tc, "style": {"color": "0.5", "ls": "--"}}]
         with np.errstate(divide="ignore", invalid="ignore"):   # every bin inside the ratio strip: none clipped
             top = np.nanmax(np.where(tc > 0, np.maximum(hp, hn) / tc, np.nan))
@@ -150,16 +150,16 @@ def main():
     ps.use()
     out = {"pairs": {}, "legs": {}}
     z = np.load(os.path.join(DATA, "copy_reads.npz"))
-    for h, n in CASES:
-        g = lambda kind, p, k: z[f"{ARM}|{kind}|{p}|{k}"]
+    for arm, h, n in CASES:
+        g = lambda kind, p, k: z[f"{arm}|{kind}|{p}|{k}"]
         _, i, j = np.intersect1d(g("own", h, "pool_row"), g(f"at_{h}", n, "pool_row"), return_indices=True)
         t, q, tN = g("own", h, "t")[i], g("own", h, "q")[i], g(f"at_{h}", n, "t")[j]
         pdg = mg.PROCESSES[h]["pdg_ids"]
         x = next(k for k in range(2, len(pdg)) if abs(pdg[k]) != 6)
         W = weights(t, q, tN); mom = g("own", h, "mom")[i]
         H = hists(mom, pdg, x, *W)
-        draw(ps, f"mimic_kin_{h}", TEX[h], f"true {TEX[n]} (trained),\nat the same momenta", H)
-        out["pairs"][h] = {"neighbour": n, "n_events": int(len(t)), **summary(H, mom, pdg, x, *W)}
+        draw(ps, f"mimic_kin_{h}", TEX[h], f"true {TEX[n]} (trained),\nat the same momenta", H, arm)
+        out["pairs"][h] = {"arm": arm, "neighbour": n, "n_events": int(len(t)), **summary(H, mom, pdg, x, *W)}
 
     l = np.load(os.path.join(DATA, "legs_reads.npz"))
     M = {}
