@@ -60095,7 +60095,7 @@ entries:
     agent: a2babc773664f7081
     state: working
     since: '2026-12-03T21:17:08.022000+00:00'
-    state_at: '2026-12-03T22:28:13.861000+00:00'
+    state_at: '2026-12-03T22:37:25.530000+00:00'
     context: 245779
     context_at: '2026-12-03T22:37:37+00:00'
   designs:
@@ -69649,9 +69649,9 @@ entries:
     decision: D761
   owner:
     agent: a3179cfe61f2eafad
-    state: stopped
+    state: working
     since: '2026-12-03T16:41:20+00:00'
-    state_at: '2026-12-03T22:33:47.819000+00:00'
+    state_at: '2026-12-03T22:36:17.332000+00:00'
     context: 272825
     context_at: '2026-12-03T22:36:47+00:00'
   designs:
