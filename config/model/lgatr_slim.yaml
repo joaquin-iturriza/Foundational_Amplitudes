@@ -2,6 +2,11 @@ _target_: wrappers.AmplitudeLGATrSlimMuPWrapper
 
 token_size: 0
 d_particle_hidden: 16   # fixed projection dim (n_features -> d_particle_hidden), as for lloca
+# input_asym_factor: log|M|^2 = log A + g (wrappers._asym_mu, as config/model/lloca.yaml); _initial adds the
+# initial-state dipoles of coloured beams, _sudakov_single the learned single log; the net's extra row is set by experiment
+input_asym_factor: false
+input_asym_sudakov_single: false
+input_asym_initial: false
 
 net:
   _target_: models.lgatr_slim_mup.MuPLGATrSlim
