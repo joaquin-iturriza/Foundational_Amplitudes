@@ -463,6 +463,79 @@ def sofar():
         ps.save(fig, os.path.join(FIG, f"ltr_sofar_{p}")); plt.close(fig)
     json.dump(out, open(os.path.join(HERE, "data", "transfer_sofar.json"), "w"), indent=1)
 
+# step 21 (design passed 2026-12-03 16:59): why the D746 rerun is worse; per cell the first run's best trial
+RG_CELLS = (("uubar_ZZ_nlo", "scr", 6, "trial_0128"), ("uubar_ZZ_nlo", "ftT", 6, "trial_0057"),
+            ("gg_ttbar_nlo", "ftT", 8, "trial_0016"))
+RG_RETRY = {("ftT", "uubar_ZZ_nlo", "rgB_s42"): "rgB_s42r", ("ftT", "gg_ttbar_nlo", "rgA_s42"): "rgA_s42r"}   # node losses
+RG_LAB = {"old": "per-process std.", "new": "shared std.,\nits own lr, batch", "A": "shared std.,\nper-process lr, batch",
+          "B": "shared std., per-process\nlr, batch, $\\lambda_{\\rm Muon}$, $\\eta_{\\min}$"}
+
+
+def _gpu(tag):
+    """The GPU model a run trained on: a search trial's from its driver result, a rerun's from its RUN_SUMMARY in the
+    run registry."""
+    import re, sqlite3
+    sweep, trial = tag.split("__")
+    if "_rerun" not in trial:
+        r = [json.load(open(f)) for f in glob.glob(os.path.join(ROOT, "sweeps_local", sweep, "results", "*.json"))]
+        return next((x.get("gpu") for x in r if os.path.basename(x["run_dir"].rstrip("/")) == trial), None)
+    db = sqlite3.connect(os.path.expanduser("~/.local/share/ccorch/runs.db"))
+    for (sm,) in db.execute("select summary from runs where state='COMPLETED' and summary like ?",
+                            (f'%{sweep}/{trial}"%',)):
+        m = re.search(r'"gpu": "([^"]+)"', sm)
+        if m:
+            return m.group(1)
+    return None
+
+
+def regress():
+    """Step 21's read: per cell med|ln| on the test events of old (first run), new (D746 rerun), A (rerun setup at the
+    old trial's lr and batch), B (A with the old trial's muon weight decay and eta_min), seeds 42-44, the GPU of each
+    run; each step's share of ln(new/old), 0 inside its band (larger 3-seed max/min of the two arms). One strip figure
+    per cell (tools/plot.py), numbers in data/step21_regress.json."""
+    import subprocess
+    zo, zn = np.load(NPZ), np.load(os.path.join(HERE, "data", "transfer_read_shstd.npz"))
+    out = {"src": "analysis/loop_transfer_uudd/transfer_read.py regress", "cells": {}}
+    for p, a, k, trial in RG_CELLS:
+        so, sn = f"ltumk_slim_{a}_{p}_d{k}", f"ltumk_shstd_{a}_{p}_d{k}"
+        assert best(so)[0] == trial, (so, best(so))
+        tn = best(sn)[0]
+        tags = {"old": [(zo, f"{so}__{trial}{x}") for x in SEEDS.values()],
+                "new": [(zn, f"{sn}__{tn}{x}") for x in SEEDS.values()]}
+        for v in "AB":
+            tags[v] = [(zo, f"{so}__{trial}_rerun{RG_RETRY.get((a, p, f'rg{v}_s{sd}'), f'rg{v}_s{sd}')}")
+                       for sd in SEEDS]
+        arm = {}
+        for v, ts in tags.items():
+            vals = {t: measures(z[f"{t}/vt"], z[f"{t}/vp"], z[f"{t}/born"])["med_abs_ln"] for z, t in ts
+                    if f"{t}/vt" in z.files}
+            arm[v] = {"runs": {t: {"med_abs_ln": x, "gpu": _gpu(t)} for t, x in vals.items()},
+                      "med_abs_ln": seed_stats(list(vals.values())) if vals else None}
+        med = {v: arm[v]["med_abs_ln"]["median"] for v in arm if arm[v]["med_abs_ln"]}
+        steps = {}
+        if len(med) == 4:
+            tot = np.log(med["new"] / med["old"])
+            for x, y in (("new", "A"), ("A", "B"), ("B", "old")):
+                band = max(arm[v]["med_abs_ln"]["max"] / arm[v]["med_abs_ln"]["min"] for v in (x, y))
+                r = med[x] / med[y]
+                beyond = max(r, 1 / r) > band
+                steps[f"{x}->{y}"] = {"ratio": r, "band": band, "beyond": bool(beyond),
+                                      "share": float(np.log(r) / tot) if beyond else 0.0}
+        out["cells"][f"{p}/{a}/d{k}"] = {"arms": arm, "steps": steps}
+        recs = [{"arm": v, "y": x["med_abs_ln"]} for v in ("old", "new", "A", "B") for x in arm[v]["runs"].values()]
+        col = {"old": "blue", "new": "vermillion", "A": "green", "B": "orange"}
+        spec = {"kind": "strip", "out": os.path.join(FIG, f"ltr_regress_{p}_{a}_d{k}"), "records": recs,
+                "arms": {v: {"label": RG_LAB[v], "color": col[v], "marker": "o"} for v in ("old", "new", "A", "B")},
+                "ylabel": YLAB, "yscale": "log", "process": LAB[p], "legend": "upper left"}
+        sp = os.path.join(HERE, "data", f"step21_{p}_{a}_d{k}.spec.json")
+        json.dump(spec, open(sp, "w"), indent=1)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), sp], check=True)
+    json.dump(out, open(os.path.join(HERE, "data", "step21_regress.json"), "w"), indent=1)
+    for c, v in out["cells"].items():
+        print(c, {a: (x["med_abs_ln"] or {}).get("median") for a, x in v["arms"].items()},
+              {s: (round(x["ratio"], 2), round(x["band"], 2), round(x["share"], 2)) for s, x in v["steps"].items()})
+        print("  gpus", {a: sorted({r["gpu"] for r in x["runs"].values()}, key=str) for a, x in v["arms"].items()})
+
 
 if __name__ == "__main__":
-    {"collect": collect, "read": read, "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot}[sys.argv[1]]()
+    {"collect": collect, "read": read, "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot, "regress": regress}[sys.argv[1]]()

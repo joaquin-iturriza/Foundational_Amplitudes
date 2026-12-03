@@ -16,6 +16,8 @@ kind "metric": records {arm, x, y, yerr? (a value, or [below, above])}; each arm
 kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, two panels: its histogram (log counts) and
   P(|Delta| > eps) against eps, each run's median |Delta| marked at P = 1/2. Records {arm, edges, counts, eps, exceed,
   med_abs}; key eps_xlim ([lo, hi]) on the right panel.
+kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
+  median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the x tick labels are the arms' short labels.
 kind "truepred": true against predicted histograms with the ratio panel (plot_style.true_pred_hist). Records {arm,
   edges, pred, truth}; keys xlabel, log_ratio."""
 import argparse
@@ -108,6 +110,23 @@ def delta(ps, spec, recs):
     return fig, b, a   # one legend: both panels draw the same runs in the same colours
 
 
+def strip(ps, spec, recs):
+    fig, ax = ps.figure()
+    arms = [k for k in spec["arms"] if any(d["arm"] == k for d in recs)]
+    for i, arm in enumerate(arms):
+        y = np.array([d["y"] for d in recs if d["arm"] == arm], float)
+        kw = _style(ps, spec["arms"][arm])
+        kw["linestyle"] = "None"
+        ax.plot(np.full(y.size, i), y, **{**kw, "label": None})
+        ax.plot([i - 0.25, i + 0.25], [np.median(y)] * 2, color=kw["color"], lw=2)
+    ax.set_xticks(range(len(arms)), [spec["arms"][a].get("label") or a for a in arms])
+    ax.set_xlim(-0.6, len(arms) - 0.4)
+    _axes(ax, spec, "y")
+    ax.plot([], [], "o", color=ps.C.grey, label="one seed")
+    ax.plot([], [], "-", lw=2, color=ps.C.grey, label="median over seeds")
+    return fig, ax, ax
+
+
 def truepred(ps, spec, recs):
     fig, ax = ps.figure()
     by = {d["arm"]: d for d in recs}
@@ -117,7 +136,7 @@ def truepred(ps, spec, recs):
     return fig, ax, ax
 
 
-KINDS = {"metric": metric, "delta": delta, "truepred": truepred}
+KINDS = {"metric": metric, "delta": delta, "truepred": truepred, "strip": strip}
 
 
 def draw(spec, out=None):
