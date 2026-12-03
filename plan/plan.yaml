@@ -69160,6 +69160,10 @@ entries:
     12: 'Missing u u~ -> d d~ tree+one-loop point at D_train=10^2.5: trial 4 of ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5
       (FA-ccin2p3-345fce7e) failed on a full /dev/shm on node ccwgslurm0106 (SemLock ENOSPC in the DataLoader); requeued by
       drive.py --retry-failed (detach ltu_shstd_ft_drive3); draw the point from the search''s best when its 8 trials end'
+    13: 'Tree-level V/B arm (D748; Joaquin 2026-12-03 ''the tree level pretrained needs nothing more, just to be finetuned
+      on V/B instead of the R preprocessing''): 15 searches sweep_config_ltumk_shstd_ftTvb_<target>_d4..8 @c6fdcda35 from
+      ltu_pre_shstd_T/trial_0000_r1; CPU launch-path check ftTvb g g -> t t~ d4 on CC, then drive.py on every site (scratchpad
+      fttvb_launch.sh, detach ltu_fttvb_launch), then seed reruns s43/s44 of the first-8 bests'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -72416,6 +72420,12 @@ entries:
       if:
       - 'the search ends with 8 trials: draw its first-8 best on ltr_sofar and hand the figure back'
       - 'the requeued trial fails again: read its log, fix the cause and requeue once more'
+    13:
+      feeds: 'D748: does the tree-level parent fine-tuned on V/B beat scratch V/B and the same parent on R; figures gain ''tree-level
+        pretrained, V/B'''
+      if:
+      - 'smoke exit 0: the 15 searches run, then seed reruns and the read'
+      - 'smoke fails: read its log, fix the fine-tune path, rerun it'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
