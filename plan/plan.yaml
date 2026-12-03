@@ -71841,6 +71841,20 @@ entries:
     sources: band and 2 of 5 D <- the passed D746 rerun design (relmeasure_cells.json; relmeasure outcome); parent-seed factor
       <- measured T s42/s43; arm and cost <- D748 (~60-70 GPU-h) and Joaquin 2026-12-03 'the tree level pretrained needs nothing
       more, just to be finetuned on V/B instead of the R preprocessing'; arms, D, seeds, steps <- D657/D702/D703/D633/D736
+    passed_at: '2026-12-03T13:50:52+00:00'
+    reviewer: 'Tree-level V/B fine-tunes (15 searches @c6fdcda35). Configs diff against the ftT twins in exactly the three
+      V/B data keys (plus sweep name and sampler seed, as every sibling); resolve_target_keys (experiment.py:213) takes the
+      T parent''s keys (tree_r false) and so turns R off on the V/B target, matching scratch V/B; HETEROSC + sign head, 8
+      trials / 3 start-up, same lr law and batch space as ftT. Check 2: transfer_read.json shows the measure moving with V/B
+      vs R (u u~ -> Z Z scrvb/scr 1.90, 2.92 beyond 1.73, 2.66; u u~ -> d d~ 2.93 beyond 1.12 at d6) and with pretraining
+      (Z Z ftTL/scr 4.69, 2.64 beyond 1.98, 1.40). Check 3: 3 seeds as the sibling cells, band = max(3-seed max/min, search
+      spread), parent-seed factors 1.01-5.35 in the same file. Cost ~27 GPU-h, ~68 with ftTLvb inside D748; D757 (Joaquin''s
+      words) names this arm. Disk: CC 7.4 GB free, Jean Zay 4.9 TB, ftT search dir 51 MB per 8-trial cell; parent trial_0000_r1
+      present on both. Searched: over_born, target_over_born, V/B fine-tune, tree-level pretrained V/B, ftTvb in results.tex
+      (June V/B fine-tunes par:vob_june on e+e- -> u u~/t t~, other parent and targets; sec:datasaving), plan dead ends, site
+      decisions (D366, D375, D667, D748, D757). Notes for the owner: transfer_read.py ARMS lacks ftTvb/ftTLvb and their comparisons
+      (one-line additions; raw V vs V/B is detected from the data); the sibling V/B fine-tune smoke FA-ccin2p3-9dd4a86b failed
+      on ''Interpolation key PROJECT_DIR not found'', which this design''s CPU smoke will hit unless fixed first.'
   step_waits:
     '8': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
     '9': 'FA-lxplus-6575922b FA-lxplus-c648311b FA-jeanzay-382fe899 FA-jeanzay-f450950e FA-jeanzay-02c1238c FA-jeanzay-ae4163d3
