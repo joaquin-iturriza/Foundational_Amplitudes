@@ -469,7 +469,7 @@ def plot(only=(), split=False, row=False):
             ps.save_panels(figs, os.path.join(HERE, "figs", f"target_{k}"))
             plt.close("all")
             continue   # the summary is the full figure's (written below only without split)
-        ps.process_label(axs[0], lab)
+        ps.process_label(axs[1 if row else 0], lab)   # row: the histogram's corner holds the legend
         if row:   # the histogram's empty upper-left area, so no panel's data range changes
             ps.legend(axs[0], "upper left", handles=axs[2].get_lines(), fontsize=5.5)
         else:
