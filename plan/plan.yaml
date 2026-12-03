@@ -68882,6 +68882,14 @@ entries:
       points at n=1,3 LLoCa and n=1,2,3 slim; LLoCa n=4 now trial hp0670 (4.93e-4, was hp0353 5.16e-4); ''L-GATr slim, earlier''
       entry gone (no earlier slim point left). Med|ln ratio| now LLoCa 2.43e-4 / 2.85e-4 (earlier, n=2) / 3.89e-4 / 4.93e-4,
       slim 2.69e-5 / 4.72e-4 / 4.69e-4 / 4.59e-4 at n=1..4.'
+  - at: '2026-12-03T21:26:53+00:00'
+    text: '2026-12-03 ~23:45 local. Step 22 figures ready (zng_collab_{lnratio,delta,mse}, specs ebb23263a; curve read kit_curves_zng_collab.json
+      via kit_curves.py sweep @37449b352). Every plotted run fails the curve test (sep bar 3; separation LLoCa n=1/3/4 1350/18/31,
+      slim n=1..4 483/6.5/4.5/3.2; earlier LLoCa n<=3 parent 1.68 nats vs 0.55); training mu-MSE ends 2.4-2000x below validation
+      in all but slim n=4 (v/t 1.3, fails on a 0.5 dip at 150k); validation ends 1.0-1.5x its min except LLoCa n=1 3.1x (best
+      ckpt step 98k). In the Z+4g searches 0 of 6 LLoCa and 1 of 6 slim observed trials pass (slim hp0757, val 5.47e-5 vs
+      best 4.17e-5). Med|ln ratio| slim/LLoCa: n=1 0.11, n=2 1.66 (vs earlier-setup LLoCa), n=3 1.21, n=4 0.93; MSE_std slim/LLoCa
+      0.023, 0.60, 1.21, 1.53.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
