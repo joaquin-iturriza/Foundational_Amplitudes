@@ -71937,6 +71937,16 @@ entries:
       as inside). scratch u u~ -> d d~ d6 at its first-8 best trial_0101: 7.46e-3 (was 6.22e-3 at the 16-trial trial_0201).
       u u~ -> Z Z: tree+loop over scratch YES (4.69, 2.64 beyond bands 1.98, 1.40 at 10^2.5, 10^3); V/B over scratch YES (1.90,
       2.92 beyond 1.73, 2.66 at 10^3, 10^3.5); tree+loop over tree-only NO. g g -> t t~: every comparison NO or between. figs/ltr_answer.png.'
+  - at: '2026-12-03T03:57:34+00:00'
+    text: '2026-12-03 ~04:00 UTC (owner a0ec2f7d5f2a0fbfd): the 5 D746 pretrainings (ltu_pre_shstd_T s42/s43, TL1-3, Jean
+      Zay A100, 64000 steps) ended clean; val_loss_no_reg (HETEROSC NLL, the selection metric) falls to its minimum at the
+      last step in all 5 (end -7.87, -7.91, -7.83, -7.80, -7.71; first run under per-process standardization -6.79..-6.88,
+      not comparable across standardizations), with mid-run excursions above its running minimum of 0.32-0.56 nats (first
+      run 0.31-0.58); no NaN. Validation mu-MSE: minimum at step 26240-45440 and ends 1.1-2.0x above it (T s42 1.27, T s43
+      1.97, TL1 1.18, TL2 1.12, TL3 1.29; first run 1.19-1.85), with mid-run spikes to 6.3x its running minimum in T s42 (step
+      22400), 2.5x T s43 (26240), 2.2x TL3 (16000), 1.4x TL1, 1.1x TL2, each recovered. Curves read from the result files
+      on Jean Zay (train_curves.REMOTE), scratchpad pre_shstd_curves.json. Parents copied to CC and lxplus (md5 identical
+      on all 3 sites); wave 2 (30 fine-tune searches) out by drive.py (detach ltu_shstd_ft_drive).'
   handoff:
     state: '2026-12-03 ~02:10 UTC. D746 rerun (shared standardization D737, muon_wd 0.01 / eta_min 1e-8 D738, fine-tunes parent_shared
       D746) in flight. Fixes: 0a2e2c96e + 03db05f59 (refuse_per_process_std refuses training fine-tunes with target_stats=own,
