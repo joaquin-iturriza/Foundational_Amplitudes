@@ -69137,6 +69137,10 @@ entries:
       CLAUDE.md GPU budget: above 30 GPU-h confirm unless a decision approves that work at that cost; none does.'
     blocks: nothing
     blocks_steps: []
+    answered_at: '2026-12-03T00:42:39+00:00'
+    decision: D746
+    withdrawn_at: '2026-12-03T00:42:39+00:00'
+    withdrawn_why: Joaquin's '1 yes' (2026-12-03T00:10) approves the ~179 GPU-h rerun under D737 and D738 that the ask priced
   - ask: 'GPU budget: ~179 GPU-h above 30 with no decision covering it. Joaquin, the one-loop transfer study (u u~ -> d d~,
       u u~ -> Z Z, g g -> t t~) ran with per-process standardization, which you forbade (D737). Redoing it with the shared
       default (82fefbc6f) and your fixed muon weight decay and final lr (D738), otherwise as approved (D702, D703, D706, D633,
@@ -69155,7 +69159,7 @@ entries:
       2026-09-30T03:20, 2026-10-24T14:35, 2026-11-03T09:01, 2026-11-13T00:03, 2026-11-20T02:29, 2026-10-26T13:12, 2026-11-19T00:37.
       CLAUDE.md GPU budget: above 30 GPU-h confirm unless a decision approves that work at that cost; none does.'
     blocks: the rerun under the shared standardization (step 6)
-    blocks_steps: &id004
+    blocks_steps:
     - 6
   owner:
     agent: ad2095010721bc980
@@ -71928,25 +71932,6 @@ entries:
       if:
       - 'all end clean: seed reruns, wave 2, then transfer_read beside the first run''s result'
       - 'a failure: read its log, fix, rerun that one'
-  ask: 'GPU budget: ~179 GPU-h above 30 with no decision covering it. Joaquin, the one-loop transfer study (u u~ -> d d~,
-    u u~ -> Z Z, g g -> t t~) ran with per-process standardization, which you forbade (D737). Redoing it with the shared default
-    (82fefbc6f) and your fixed muon weight decay and final lr (D738), otherwise as approved (D702, D703, D706, D633, D736):
-    5 pretrainings x 3.68 h = 18.4 GPU-h; 645 cell runs (8 trials + 2 seeds per target, network and D_train, plus 45 control
-    runs) = 106.6 GPU-h of training; about 54 GPU-h start-up and evaluation (5 min a job, an estimate). Measured hours: analysis/loop_transfer_uudd/data/train_cost.json.
-    Go?'
-  waiting_since: '2026-12-02T21:09:48+00:00'
-  searched: 'site decisions --project FA read in full: D702 (''2. yes, go'', ~122 GPU-h) and D707 (~19 GPU-h) approve the
-    study''s first run, not a rerun; D737 (2026-12-02T20:32) forbids per-process standardization and says nothing on rerunning
-    or its cost; D738 (2026-12-02T20:50) fixes muon weight decay and final lr, no cost; 2026-12-01T16:48 (batch from existing
-    fine-tunes) and 2026-11-30T13:58 (MK''s text) and 2026-11-28T19:09 (meeting notes: several seeds) set the design, not
-    a rerun budget; 2026-12-01T11:18 (Muon lr law) is about the lr law. The other matches predate this study and are on other
-    work (catalog, ladder transfer study, slides, drafts, sweeps): 2026-11-14T04:31, 2026-10-06T00:17, 2026-11-10T02:08, 2026-10-26T02:03,
-    2026-11-06T19:52, 2026-10-05T02:23, 2026-09-30T02:14, 2026-11-16T20:00, 2026-10-09T00:15, 2026-09-28T15:30, 2026-10-26T22:54,
-    2026-10-02T23:46, 2026-11-06T04:28, 2026-11-11T02:09, 2026-11-20T15:11, 2026-10-15T13:07, 2026-10-15T13:14, 2026-09-30T03:20,
-    2026-10-24T14:35, 2026-11-03T09:01, 2026-11-13T00:03, 2026-11-20T02:29, 2026-10-26T13:12, 2026-11-19T00:37. CLAUDE.md
-    GPU budget: above 30 GPU-h confirm unless a decision approves that work at that cost; none does.'
-  blocks: the rerun under the shared standardization (step 6)
-  blocks_steps: *id004
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
