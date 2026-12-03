@@ -75346,29 +75346,31 @@ entries:
   step_waits:
     '8': FA-lxplus-ddc0f64b FA-lxplus-929f8c18 FA-lxplus-13900d56 FA-lxplus-9370ddc1 FA-lxplus-cc63ac32 FA-lxplus-734381a0
   handoff:
-    state: '2026-12-02 23:20 (owner aa4dd1e020c4a4080, closed at context limit). Step 6 lr search on JZ via sweep/drive.py
-      (detach catcase_lr_drive5, running): 2 trials training (FA-jeanzay-c31fcd57 v4_qn hp1860, -62f36a02 v4_pid hp1860, 6
-      CPUs, ~2.7 h each, limit 3:24), 10 pending (34b3593b a0809cac 4c47b676 5b0c53d5 bca0a350 2c69105b 5f2cc0eb 18aca751
-      a3cfbccb 719af0df, Slurm start 2026-12-03 06:20) submitted at 6 CPUs = 22.5 GB, too little (finding 23:20). NEXT, at
-      once: stop the driver, cancel those 10, rerun drive.py with --mem 48G --cpus 5 --hours 1.5 --disk-gb 1 --sites jeanzay
-      [+lxplus when ready] --allow-jeanzay --retry-lost/--retry-failed so they go at 13 CPUs (@b6cb9665e); record ids, plan
-      wait 6 on them, hand back ids and end times. Step 7 lxplus: detach lxplus_recopy (site copy CC->lxplus of the 108 v4
-      pools the audit gate FA-lxplus-81a54b42 refused; lists in my scratchpad lx_rel_cache.txt, lx_rel_data.txt) running;
-      then scripts/job_copy_digest.sh restamp on lxplus, the v4 memmap prebuild (gen_catalog_case --prebuild-args v4_qn; Daniel''s
-      cache FA-lxplus-c5eb930d built), then lxplus into the driver. Production --time from the trials'' measured rate.'
-    decisions: 'Joaquin''s: D629, D646, D694-D697, D706, D708, D710, D721, D724 (~135 GPU-h, recorded as item estimate), D729,
-      D734/D735, D737, D738 (configs fix wd 0.01, eta_min 1e-8, search lr only). Mine: lr search on JZ only (CC: no memmap
-      cache room, probe down; lxplus caches pending); MEM 48G from the memory profiles (page cache counted); drive.py: no
-      --mem on JZ, 3.75 GB per CPU; lgatr 2.0.0 installed in JZ env (pinned, verify checks slim_layers); no V100 twins (V100
-      estimate later than A100); site tool: env records verify pass, pick reads slurm test-only estimate on JZ (-C, no --mem),
-      held jobs not counted.'
-    ruled_out: CC for memmap caches (9.5 GB free of the group's 512 GB); V100 twins (start 2026-12-04); fewer validations
-      (validation costs ~0.1 s/step-equivalent; the stalls were memory).
-    running: drive.py catcase_lr_drive5 (local), FA-jeanzay-c31fcd57, -62f36a02 (training), 10 pending listed in state, detach
-      lxplus_recopy.
-    files: sweep/gen_catalog_case.py, sweep/sweep_config_catcase_{v4,dan}_{qn,pid}.yaml, sweep/drive.py, tools/mem_profile_data.py,
-      tools/check_site_data.py, requirements.txt, ~/.local/bin/site (backups site.bak-20261202-envverify, -jzest), sweeps_local/catcase_*
-    written: '2026-12-02T22:06:23+00:00'
+    state: '2026-12-03 15:20 (owner a1f0b388dac85e927, closed at context limit). Step 8 (step 6 at full length; Joaquin 2026-12-02T23:09
+      rejected T/4): lr search at T=134156, 4 trials per cell, window [0.000964, 0.00868], best trial = seed-42 run, then
+      seeds 43/44 (gen_catalog_case.py --production); design passed. Driver detach catcase_lr_fullT_drive9 (local; state sweeps_local/catcase_<cell>_fullT),
+      --mem 64G --cpus 5 --hours 8.7 (limit 13:09) --sites jeanzay lxplus --allow-jeanzay --yes --retry-lost. Placed 15:07
+      on lxplus: v4_qn FA-lxplus-ddc0f64b 929f8c18 13900d56, v4_pid 9370ddc1 cc63ac32 734381a0 (step 8 waits on them); the
+      6 dan trials wait in the driver (JZ Slurm estimate ~100 h, priority: 44 running + 72 queued of other entries). FIRST:
+      read their step rate ~30 min after start (design: >0.15 s/step -> reprice, ask Joaquin); 64G is untested (48G stalled:
+      MaxRSS 45.9 GB, MaxDiskRead 70 GB, 0.65 s/step; 90G fit no JZ slot). dan_pid trial 3 (hp1851) is a guided pick from
+      penalised start-ups requeued as lost: effectively a 4th random point. OPEN BUG: drive.py data_ready uses sweep_manager._spec_fully_cached,
+      which ignores the memmap cache and called lxplus''s v4 pools MISSING although the v4 cache passed require_audit (FA-lxplus-af7a3ddd);
+      its prebuilds started regenerating v4 train pools on lxplus (FA-lxplus-0d05da1c/-0412378d failed, -b2129405/-d32fae38
+      condor_rm''d); SHORTCUT: prebuild.lxplus=''ok'' set by hand in driver_state.json of catcase_v4_{qn,pid}_fullT; fix data_ready
+      to accept a built memmap cache. CC (in-memory 128G or freeing ~30 GB of CC disk) is with Joaquin via the main session.'
+    decisions: 'Joaquin''s: D629, D646, D694-D697, D706, D708, D710, D721, D724 (~135 GPU-h; full-T step 6 ~121 inside it
+      per the main session), D734/D735, D737, D738, D750 (JZ WORK archive); his 2026-12-02T23:09 rejection of T/4. Mine (re-justify):
+      window [c,9c] with c from the law carried 3.5% past its fitted steps by its own exponent; best trial doubles as seed
+      42 (same build_command as run_fixed_hp); 64G (17 CPUs) after 48G stalled and 90G fit nowhere; limit 13:09 to cover the
+      slow measured rate; drive.py --yes passes site submit''s >10 GPU-h JZ confirm under D724 (@665c84ca0); lxplus data-ready
+      shortcut; one-file EOS copies.'
+    ruled_out: T/4 search (Joaquin); 48G (stalls); 90G (no JZ slot); CC memmap cache (9.5 GB free); regenerating v4 pools
+      on lxplus (would differ from CC).
+    running: detach catcase_lr_fullT_drive9; FA-lxplus-ddc0f64b 929f8c18 13900d56 9370ddc1 cc63ac32 734381a0.
+    files: sweep/gen_catalog_case.py, sweep/sweep_config_catcase_{v4,dan}_{qn,pid}.yaml (@9ab502503), sweep/drive.py (--yes
+      @665c84ca0), sweeps_local/catcase_*_fullT/driver_state.json, tools/copy_digest.py, scripts/job_copy_digest.sh, scripts/job_mmap_prebuild.sh
+    written: '2026-12-03T14:10:19+00:00'
   targets:
   - batch: catcase_dan_on_v4_smoke
     wall_h: 0.25
