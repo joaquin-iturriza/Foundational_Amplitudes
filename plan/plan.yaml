@@ -72165,6 +72165,22 @@ entries:
       hours; legend names <- D663
     cells: 'arm: scr, ftT, ftTL; target: uubar_ddbar_qcdborn_nlo, gg_ttbar_nlo; D_train: 10^2, 10^2.5, 10^3, 10^3.5, 10^4;
       target_form: Maitre'
+    fix_at: '2026-12-03T14:44:28+00:00'
+    fix: '(1) Common sense / rule in force (GPU budget): the design prices the Maitre arm at ~105 GPU-h, above 100, and no
+      decision names this work at a cost: D702 (~122 GPU-h) was Kraemer''s 2026-12-01 setup, D748 is the V/B arm, and step
+      14''s note ''under D748 + this request''s 100'' misreads both. Fix: state in the design that submission waits for Joaquin''s
+      go at ~105 GPU-h (the confirm lists each arm, runs, seeds, hours per run and Kraemer''s words ''Please also run R only
+      and Maitre for comparison''); only the CPU checks already done go ahead without it. (2) An arm the outcome never reads:
+      the Maitre tree-level pretraining at seed 43 plus its 30 fine-tune runs (~12 GPU-h) are in the design to match the R
+      cells, but the outcome''s band (max of the two cells'' 3-seed max/min and the search spread) does not use them. Keep
+      them (the R siblings have them), and say how they are read: the parent-seed spread of the tree-level fine-tune cells
+      enters that arm''s band (or the yes/no for that arm), as it did for the R cells under the D746 design. (3) Inherited
+      setting not listed (a setup named after a run): the R parents ran with training.lr=1.33e-3 pinned at launch (the pretraining
+      law''s centre) and seed 43 by --hp seed=43; the Maitre pretraining configs carry only an lr window and a new dyhpo seed
+      (1030152672 etc. against 42), so a plain one-trial launch would draw a different parent lr than R''s. List the pretraining
+      launch keys (training.lr=1.33e-3, seed=43 for the control parent, the job script and --time) so both parents differ
+      only in the target and the head. (4) Ordering: say the 10 scratch searches go out at once with the 4 pretrainings (they
+      read no parent), and only the 20 fine-tune searches wait, naming the parent model file they read.'
   step_waits:
     '8': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
     '9': 'FA-lxplus-6575922b FA-lxplus-c648311b FA-jeanzay-382fe899 FA-jeanzay-f450950e FA-jeanzay-02c1238c FA-jeanzay-ae4163d3
