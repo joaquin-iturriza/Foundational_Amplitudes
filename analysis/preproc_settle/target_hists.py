@@ -401,7 +401,7 @@ def _band(ax, x, v, nb, **st):
 def _lab(n, split):
     """Legend entry: exactly the names of the versions Joaquin was sent (target_<dataset>_v1: NAMES; he asked for no
     label change, 2026-12-03)."""
-    return NAMES[n]
+    return NAMES[n].replace("\n", " ")
 
 
 def plot(only=(), split=False):
@@ -432,7 +432,7 @@ def plot(only=(), split=False):
             X = [(np.log10(z[f"{k}/ymin"].astype(float)), r"$\log_{10}y_{\min}$," "\n" r"$y_{\min}=\min_{i<j}2|p_i\cdot p_j|/\hat s$"),
                  (0.5 * z[f"{k}/lnshat"].astype(float), r"$\ln\sqrt{\hat s}$," "\n" r"$\sqrt{\hat s}$ in GeV")]
         if split:   # Joaquin 2026-12-03: the panels as different figures, each one whole (own legend, ps.save)
-            figs = [ps.figure(1, 1, width="half") for _ in range(3)]
+            figs = ps.panels(3, width="half")
             axs = [a for _, a in figs]
         else:
             fig, axs = ps.figure(1, 3)
@@ -461,10 +461,10 @@ def plot(only=(), split=False):
                            "bin_medians": [[float(y) for y in a_.get_lines()[j].get_ydata()] for a_ in axs[1:]]}
                        for j, (n, x) in enumerate(v.items())},
                       open(os.path.join(HERE, "data", f"target_split_{k}.json"), "w"), indent=1)
-            for (f_, a_), nm in zip(figs, ("hist", "ymin", "shat")):
+            for f_, a_ in figs:
                 ps.process_label(a_, lab, loc="upper left")
-                ps.legend(a_, "upper right", fontsize=7.5)
-                ps.save(f_, os.path.join(HERE, "figs", f"target_{k}_{nm}"))
+            ps.legend_strip(axs[0], os.path.join(HERE, "figs", f"target_{k}_legend"), width=2 * figs[0][0].get_figwidth())
+            ps.save_panels(figs, os.path.join(HERE, "figs", f"target_{k}"))
             plt.close("all")
             continue   # the summary is the full figure's (written below only without split)
         ps.process_label(axs[0], lab)
