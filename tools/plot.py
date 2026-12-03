@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""The general plotting tool (Joaquin 2026-12-03: "I asked many many times to write general scripts for plotting, not
+a single new script per plot"): one JSON spec in, one house figure out through plot_style (png, pdf, legend.txt).
+
+    python tools/plot.py <spec.json> [--out <base>]
+
+A reader writes the spec (data and labels, no matplotlib); this draws it. Spec keys:
+  kind      "metric" | "delta" | "truepred"
+  out       output base, repo-relative or absolute, no extension (--out overrides)
+  records   a list of records, or the path of a JSON file holding that list (repo-relative or absolute)
+  arms      {arm: {label, color, marker, line, open, lw}} in legend order; color a plot_style.C name or a colour;
+            label null draws without a legend entry; marker null draws the line alone; line "" draws markers alone
+  process, process_loc   the process label and its corner;  legend   the legend's corner (default "upper left")
+kind "metric": records {arm, x, y, yerr?}; each arm's records sorted by x. Keys xlabel, ylabel, xscale, yscale
+  ("log"|"linear"), xlim, ylim ([lo, hi], null keeps a side), xticks, sci_y (scientific y ticks), hline {y, label}.
+kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, two panels: its histogram (log counts) and
+  P(|Delta| > eps) against eps, each run's median |Delta| marked at P = 1/2. Records {arm, edges, counts, eps, exceed,
+  med_abs}; key eps_xlim ([lo, hi]) on the right panel.
+kind "truepred": true against predicted histograms with the ratio panel (plot_style.true_pred_hist). Records {arm,
+  edges, pred, truth}; keys xlabel, log_ratio."""
+import argparse
+import json
+import os
+import sys
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+DELTA = r"\Delta=\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})"
+
+
+def _path(p):
+    return p if os.path.isabs(p) else os.path.join(ROOT, p)
+
+
+def _style(ps, a):
+    """matplotlib keywords of one arm."""
+    c = a.get("color", "blue")
+    c = getattr(ps.C, c, c)
+    kw = {"color": c, "label": a.get("label")}
+    kw["marker"] = a.get("marker", "o") or "None"
+    kw["linestyle"] = a.get("line", "-") or "None"
+    if a.get("open"):
+        kw["mfc"] = "none"
+    if "lw" in a:
+        kw["lw"] = a["lw"]
+    return kw
+
+
+def _axes(ax, spec, x="x"):
+    if spec.get(x + "label"):
+        getattr(ax, f"set_{x}label")(spec[x + "label"])
+    if spec.get(x + "scale"):
+        getattr(ax, f"set_{x}scale")(spec[x + "scale"])
+    if spec.get(x + "lim"):
+        getattr(ax, f"set_{x}lim")(*spec[x + "lim"])
+
+
+def metric(ps, spec, recs):
+    fig, ax = ps.figure()
+    for arm, a in spec["arms"].items():
+        r = sorted((d for d in recs if d["arm"] == arm), key=lambda d: d["x"])
+        if not r:
+            continue
+        x, y = [d["x"] for d in r], [d["y"] for d in r]
+        kw = _style(ps, a)
+        if any("yerr" in d for d in r):
+            ax.errorbar(x, y, yerr=[d.get("yerr", 0) for d in r], capsize=2, **kw)
+        else:
+            ax.plot(x, y, **kw)
+    if spec.get("hline"):
+        h = spec["hline"]
+        ax.axhline(h["y"], color=ps.C.grey, ls=":", label=h.get("label"))
+    for k in "xy":
+        _axes(ax, spec, k)
+    if spec.get("xticks"):
+        ax.set_xticks(spec["xticks"])
+    if spec.get("sci_y"):
+        ax.ticklabel_format(axis="y", style="sci", scilimits=(0, 0), useMathText=True)
+    return fig, ax, ax
+
+
+def delta(ps, spec, recs):
+    fig, (a, b) = ps.figure(ncols=2)
+    by = {d["arm"]: d for d in recs}
+    for arm, s in spec["arms"].items():
+        if arm not in by:
+            continue
+        d, c = by[arm], _style(ps, s)["color"]
+        a.stairs(d["counts"], d["edges"], color=c)
+        e, p = np.asarray(d["eps"], float), np.asarray(d["exceed"], float)
+        b.plot(e[p > 0], p[p > 0], color=c, label=s.get("label"))   # P = 0 has no place on a log axis
+        b.plot([d["med_abs"]], [0.5], "o", color=c)
+    a.set_yscale("log")
+    a.set_xlabel("$" + DELTA + "$")
+    a.set_ylabel("events per bin")
+    b.set_xscale("log"); b.set_yscale("log")
+    if spec.get("eps_xlim"):
+        b.set_xlim(*spec["eps_xlim"])
+    b.set_xlabel(r"$\epsilon$")
+    b.set_ylabel(r"$P(|\Delta|>\epsilon)$")
+    b.plot([], [], "o", color=ps.C.grey, label=r"$\mathrm{med}\,|\Delta|$ at $P=1/2$")
+    spec.setdefault("legend", "lower left")
+    return fig, b, a   # one legend: both panels draw the same runs in the same colours
+
+
+def truepred(ps, spec, recs):
+    fig, ax = ps.figure()
+    by = {d["arm"]: d for d in recs}
+    models = [{"label": s.get("label"), "edges": by[k]["edges"], "pred": by[k]["pred"], "truth": by[k]["truth"],
+               "style": {"color": _style(ps, s)["color"]}} for k, s in spec["arms"].items() if k in by]
+    ps.true_pred_hist(ax, models, log_ratio=bool(spec.get("log_ratio")), xlabel=spec.get("xlabel"))
+    return fig, ax, ax
+
+
+KINDS = {"metric": metric, "delta": delta, "truepred": truepred}
+
+
+def draw(spec, out=None):
+    import plot_style as ps
+    ps.use()
+    recs = spec["records"]
+    if isinstance(recs, str):
+        recs = json.load(open(_path(recs)))
+    missing = {d["arm"] for d in recs} - set(spec["arms"])
+    assert not missing, f"records of arms the spec does not style: {sorted(missing)}"   # nothing dropped silently
+    fig, leg_ax, proc_ax = KINDS[spec["kind"]](ps, spec, recs)
+    ps.legend(leg_ax, spec.get("legend", "upper left"))
+    if spec.get("process"):
+        ps.process_label(proc_ax, spec["process"], loc=spec.get("process_loc", "upper right"))
+    return ps.save(fig, _path(out or spec["out"]))
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("spec")
+    ap.add_argument("--out", help="output base, overrides the spec's out")
+    a = ap.parse_args()
+    draw(json.load(open(a.spec)), a.out)

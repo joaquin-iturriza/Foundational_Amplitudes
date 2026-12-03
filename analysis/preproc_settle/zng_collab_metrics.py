@@ -16,7 +16,8 @@ zero-shot) with the lowest median |ln ratio| at n (zng_joint_benchmark.json); L-
 parent pre_slim3_A0 (zng_ft_benchmark_r3.json).
 
     python analysis/preproc_settle/zng_collab_metrics.py collect   # n=4 from the sites (CC: a CPU job, call again)
-    python analysis/preproc_settle/zng_collab_metrics.py plot      # -> figs/zng_collab_{mse,delta,lnratio}.{png,pdf}"""
+    python analysis/preproc_settle/zng_collab_metrics.py plot      # -> data/zng_collab_{mse,delta,lnratio}.plot.json
+    for m in mse delta lnratio; do python tools/plot.py analysis/preproc_settle/data/zng_collab_$m.plot.json; done"""
 import argparse
 import json
 import os
@@ -122,31 +123,30 @@ MEAS = {"mse": ("mse_std", r"$\langle(\ln|\mathcal{M}|^2_{\rm pred}-\ln|\mathcal
 
 
 def plot():
-    import plot_style as ps
-    ps.use()
+    """One spec per measure, drawn by tools/plot.py: the measure against n per network, a thin line through n = 1..4,
+    open markers for the earlier runs, filled for the current setup."""
     res = json.load(open(OUT))
-    col = {"lloca": ps.C.vermillion, "slim": ps.C.blue}
-    mk = {"lloca": "o", "slim": "s"}
+    ns = [1, 2, 3, 4]
     for tag, (key, ylab) in MEAS.items():
-        fig, ax = ps.figure()
-        for net in ("lloca", "slim"):
+        recs, arms = [], {}
+        for net, col, mk in (("lloca", "vermillion", "o"), ("slim", "blue", "s")):
             d = res[net]
-            ns = [1, 2, 3, 4]
-            ax.plot(ns, [d[str(n)][key] for n in ns], "-", color=col[net], lw=1)
-            for cur, lab in ((False, ", earlier"), (True, ", current")):
-                m = [n for n in ns if bool(d[str(n)].get("current")) == cur]
-                if m:
-                    ax.plot(m, [d[str(n)][key] for n in m], mk[net], mfc=col[net] if cur else "none", color=col[net],
-                            label=NAME[net] + lab)
-        ax.set_yscale("log")
+            arms[net] = {"label": None, "color": col, "marker": None, "lw": 1}
+            arms[net + "_earlier"] = {"label": NAME[net] + ", earlier", "color": col, "marker": mk, "line": "", "open": True}
+            arms[net + "_current"] = {"label": NAME[net] + ", current", "color": col, "marker": mk, "line": ""}
+            for n in ns:
+                v = d[str(n)][key]
+                recs += [{"arm": net, "x": n, "y": v},
+                         {"arm": net + ("_current" if d[str(n)].get("current") else "_earlier"), "x": n, "y": v}]
         vals = [res[net][n][key] for net in res for n in res[net]]
-        ax.set_ylim(min(vals) / 3, max(vals) * 1e3)   # the four-entry legend sits above the data
-        ax.set_xticks([1, 2, 3, 4])
-        ax.set_xlabel(r"number of gluons $n$")
-        ax.set_ylabel(ylab)
-        ps.legend(ax, "upper left")
-        ps.process_label(ax, r"$q\bar q\to Z+ng$", loc="lower right")
-        ps.save(fig, os.path.join(HERE, "figs", "zng_collab_" + tag))
+        fig = os.path.join(HERE, "figs", "zng_collab_" + tag)
+        spec = {"kind": "metric", "out": os.path.relpath(fig, ROOT), "arms": arms, "records": recs,
+                "xlabel": r"number of gluons $n$", "ylabel": ylab, "yscale": "log", "xticks": ns,
+                "ylim": [min(vals) / 3, max(vals) * 1e3],   # the four-entry legend sits above the data
+                "legend": "upper left", "process": r"$q\bar q\to Z+ng$", "process_loc": "lower right"}
+        p = os.path.join(HERE, "data", "zng_collab_" + tag + ".plot.json")
+        json.dump(spec, open(p, "w"), indent=1)
+        print(f"python tools/plot.py {os.path.relpath(p, ROOT)}")
 
 
 if __name__ == "__main__":

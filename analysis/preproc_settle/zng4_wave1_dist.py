@@ -7,7 +7,8 @@ median(Delta) signed, median |Delta|, non-finite count. Each network's best tria
 selection, sweeps_local/<sweep>/driver_state.json) gets the figure of zng4_arch_oldbests.png's layout.
 
     python analysis/preproc_settle/zng4_wave1_dist.py collect   # LLoCa on Jean Zay (login read), slim on CC (CPU job)
-    python analysis/preproc_settle/zng4_wave1_dist.py plot      # -> figs/zng4_wave1_best.{png,pdf}
+    python analysis/preproc_settle/zng4_wave1_dist.py plot      # -> data/zng4_wave1_best.plot.json (plot_lr: data/zng4_wave1_lr_*.plot.json)
+    python tools/plot.py analysis/preproc_settle/data/zng4_wave1_best.plot.json   # -> figs/zng4_wave1_best.{png,pdf}
 
 Histograms are made on the site on a fine fixed grid (FINE, 1e-3 wide on [-30, 30], overflow counted and refused)
 and merged here into 200 bins over the union of both networks' Delta ranges, snapped outward to the fine grid, so
@@ -85,8 +86,8 @@ def best(res):
 
 
 def plot():
-    import plot_style as ps
-    ps.use()
+    """The best trials' Delta figure as a spec (kind delta), drawn by tools/plot.py: the site's fine histograms merged
+    into ~200 bins over the union of both networks' ranges, snapped outward to the fine grid."""
     res = json.load(open(OUT))
     b = best(res)
     fine = np.linspace(-30.0, 30.0, 60001)
@@ -96,30 +97,28 @@ def plot():
     step = max((i1 - i0 + 199) // 200, 1)                       # ~200 bins of whole fine bins over the union
     cuts = list(range(i0, i1, step)) + [i1]
     eps = np.logspace(-12, 2, 1401)
-    fig, (a, r) = ps.figure(ncols=2)
+    recs = []
     for net, v in b.items():
-        col = getattr(ps.C, STYLE[net])
         h = np.add.reduceat(np.array(v["fine"]), cuts[:-1])[:len(cuts) - 1]
         h[-1] = int(np.sum(v["fine"][cuts[-2]:cuts[-1]]))          # the last coarse bin stops at the union's end
         assert h.sum() == v["n"] - v["n_nonfinite"], (net, h.sum())
-        a.stairs(h, fine[cuts], color=col)
-        x = np.array(v["exceed"]); m = x > 0
-        r.plot(eps[m], x[m], color=col, label=LABEL[net])
-        r.plot([v["med_abs"]], [0.5], "o", color=col)
-    a.set_yscale("log")
-    a.set_xlabel(r"$\Delta=\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$")
-    a.set_ylabel(r"events per bin")
-    r.set_xscale("log"); r.set_yscale("log")
-    r.set_xlim(eps[np.argmax(np.array(b["slim"]["exceed"]) < 1)] / 10, None)
-    r.set_xlabel(r"$\epsilon$")
-    r.set_ylabel(r"$P(|\Delta|>\epsilon)$")
-    r.plot([], [], "o", color=ps.C.grey, label=r"$\mathrm{med}\,|\Delta|$ at $P=1/2$")
-    ps.legend(r, "lower left")
-    ps.process_label(a, r"$q\bar q\to Z+4g$")
-    ps.save(fig, FIG)
+        recs.append({"arm": net, "edges": fine[cuts].tolist(), "counts": h.tolist(), "eps": eps.tolist(),
+                     "exceed": v["exceed"], "med_abs": v["med_abs"]})
+    spec = {"kind": "delta", "out": os.path.relpath(FIG, ROOT), "records": recs,
+            "arms": {net: {"label": LABEL[net], "color": STYLE[net]} for net in b},
+            "eps_xlim": [float(eps[np.argmax(np.array(b["slim"]["exceed"]) < 1)] / 10), None],
+            "process": r"$q\bar q\to Z+4g$"}
+    _spec(spec, FIG)
     for net, v in b.items():
         print("best %s: %s lr %.3g val %.3g MSE %.3g median %+.3g med|D| %.3g"
               % (net, v["rid"], v["lr"], v["val_loss"], v["mse"], v["median"], v["med_abs"]))
+
+
+def _spec(spec, fig):
+    """Write a figure's spec next to the data, drawn by tools/plot.py."""
+    p = os.path.join(HERE, "data", os.path.basename(fig) + ".plot.json")
+    json.dump(spec, open(p, "w"))
+    print(f"python tools/plot.py {os.path.relpath(p, ROOT)}")
 
 
 R = r"\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})"
@@ -131,32 +130,28 @@ QTY = {"mse": (r"$\langle[" + R + r"]^2\rangle$", True),
 def plot_lr():
     """One figure per quantity (Joaquin 2026-12-03: "the mse, median delta and our measure's plots"): the quantity
     against the learning rate, one line per network, its earlier search best (step 18, kit_predict on the same test
-    events, zng4_arch_oldbests.json) as an open square at its lr."""
-    import plot_style as ps
+    events, zng4_arch_oldbests.json) as an open square at its lr. Specs drawn by tools/plot.py."""
     from zngarch_launch import best_trial
-    ps.use()
     res = json.load(open(OUT))
     old = json.load(open(os.path.join(HERE, "data", "zng4_arch_oldbests.json")))
     for q, (ylab, logy) in QTY.items():
-        fig, ax = ps.figure()
+        recs, arms = [], {}
         for net in LABEL:
-            col = getattr(ps.C, STYLE[net])
-            t = sorted((v["lr"], v[q]) for v in res["trials"].values() if v["net"] == net)
-            ax.plot(*np.array(t).T, "o-", color=col, label=LABEL[net])
+            arms[net] = {"label": LABEL[net], "color": STYLE[net]}
+            arms[net + "_old"] = {"label": LABEL[net] + ", earlier best", "color": STYLE[net], "marker": "s",
+                                  "line": "", "open": True}
+            recs += [{"arm": net, "x": v["lr"], "y": v[q]} for v in res["trials"].values() if v["net"] == net]
             ob, _ = best_trial(f"preproc_zngarch_{net}_z4g")
-            ax.plot([ob["hp"]["training.lr"]], [old[net][q]], "s", mfc="none", color=col,
-                    label=LABEL[net] + ", earlier best")
-        ax.set_xscale("log")
+            recs.append({"arm": net + "_old", "x": ob["hp"]["training.lr"], "y": old[net][q]})
+        fig = os.path.join(HERE, "figs", "zng4_wave1_lr_" + q)
+        spec = {"kind": "metric", "out": os.path.relpath(fig, ROOT), "arms": arms, "records": recs,
+                "xlabel": r"learning rate $\eta$", "ylabel": ylab, "xscale": "log",
+                "legend": "upper left", "process": r"$q\bar q\to Z+4g$"}
         if logy:
-            ax.set_yscale("log")
+            spec["yscale"] = "log"
         else:
-            ax.axhline(0.0, color=ps.C.grey, ls=":", label="no bias")
-            ax.ticklabel_format(axis="y", style="sci", scilimits=(0, 0), useMathText=True)
-        ax.set_xlabel(r"learning rate $\eta$")
-        ax.set_ylabel(ylab)
-        ps.legend(ax, "upper left")
-        ps.process_label(ax, r"$q\bar q\to Z+4g$")
-        ps.save(fig, os.path.join(HERE, "figs", "zng4_wave1_lr_" + q))
+            spec.update(hline={"y": 0.0, "label": "no bias"}, sci_y=True)
+        _spec(spec, fig)
 
 
 if __name__ == "__main__":

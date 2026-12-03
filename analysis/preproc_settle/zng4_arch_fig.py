@@ -4,7 +4,8 @@
 tools/kit_predict.py (job_kit.sh KIT_SCORE_ONLY): the per-event error Delta = ln(|M|^2_pred/|M|^2_true).
 
     python analysis/preproc_settle/zng4_arch_fig.py collect   # CPU job on CC (site_python) -> data/zng4_arch_oldbests.json
-    python analysis/preproc_settle/zng4_arch_fig.py plot      # -> figs/zng4_arch_oldbests.{png,pdf}
+    python analysis/preproc_settle/zng4_arch_fig.py plot      # -> data/zng4_arch_oldbests.plot.json
+    python tools/plot.py analysis/preproc_settle/data/zng4_arch_oldbests.plot.json   # -> figs/zng4_arch_oldbests.{png,pdf}
 
 Figure, 1x2: (a) the distribution of Delta per network (log counts); (b) the fraction of test events with
 |Delta| > eps against eps, each network's median |Delta| marked where its curve crosses 1/2."""
@@ -13,13 +14,13 @@ import json
 import os
 import sys
 
-import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT)
 DATA = os.path.join(HERE, "data", "zng4_arch_oldbests.json")
 FIG = os.path.join(HERE, "figs", "zng4_arch_oldbests")
+SPEC = os.path.join(HERE, "data", "zng4_arch_oldbests.plot.json")   # drawn by tools/plot.py
 # run whose kit_benchmark/predictions.h5 is read: the search's best trial dir, scored in place
 RUNS = {"lloca": ("runs/preproc_zngarch_lloca_z4g/trial_2152", "FA-ccin2p3-a5fd10db", "FA-ccin2p3-305f599c"),
         "slim": ("runs/preproc_zngarch_slim_z4g/trial_0623", "FA-ccin2p3-f05bc596", "FA-ccin2p3-565381de")}
@@ -74,27 +75,15 @@ def collect():
 
 
 def plot():
-    import plot_style as ps
-    ps.use()
+    """The spec of the figure, drawn by tools/plot.py (kind delta)."""
     d = json.load(open(DATA))
-    edges, eps = np.array(d["edges"]), np.array(d["eps"])
-    fig, (a, b) = ps.figure(ncols=2)
-    for k in RUNS:
-        c, m = STYLE[k]
-        a.stairs(d[k]["hist"], edges, color=getattr(ps.C, c))
-        b.plot(eps, d[k]["exceed"], color=getattr(ps.C, c), label=LABEL[k])
-        b.plot([d[k]["med_abs"]], [0.5], m, color=getattr(ps.C, c))
-    a.set_yscale("log")
-    a.set_xlabel(r"$\Delta=\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$")
-    a.set_ylabel(r"events per bin")
-    # P = 0 past the largest |Delta| has no place on a log axis: masked, not drawn as a drop to the frame under the legend
-    b.set_xscale("log"); b.set_yscale("log", nonpositive="mask")
-    b.set_xlabel(r"$\epsilon$")
-    b.set_ylabel(r"$P(|\Delta|>\epsilon)$")
-    b.plot([], [], "o", color=ps.C.grey, label=r"$\mathrm{med}\,|\Delta|$ at $P=1/2$")
-    ps.legend(b, "lower left")   # one legend: both panels draw the same two networks in the same colours
-    ps.process_label(a, r"$q\bar q\to Z+4g$")
-    ps.save(fig, FIG)
+    recs = [{"arm": k, "edges": d["edges"], "counts": d[k]["hist"], "eps": d["eps"], "exceed": d[k]["exceed"],
+             "med_abs": d[k]["med_abs"]} for k in RUNS]
+    arms = {k: {"label": LABEL[k], "color": STYLE[k][0]} for k in RUNS}
+    spec = {"kind": "delta", "out": os.path.relpath(FIG, ROOT), "arms": arms, "records": recs,
+            "process": r"$q\bar q\to Z+4g$"}
+    json.dump(spec, open(SPEC, "w"))
+    print(f"python tools/plot.py {os.path.relpath(SPEC, ROOT)}")
 
 
 if __name__ == "__main__":
