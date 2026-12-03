@@ -59628,9 +59628,6 @@ entries:
       zng_collab_metrics.py collect and plot (tools/plot.py), curve test each (tools/kit_curves.py), redraw the three collaborator
       figures with current points at every n beside the _v1 versions listing the changes; again with the Z+4g search''s final
       best when waves 2/3 end'
-    24: 'LLoCa Z+2g D749 point, next attempt only after Joaquin answers: (i) same config and lr 7.157e-3 at seed 43, ~4.1
-      h on a CC V100, 4.7 GPU-h; or (ii) a lower lr for LLoCa n=2 only (his call, D749 fixes the lr). Then collect, curve-test,
-      redraw the three collaborator figures'
     25: LLoCa Z+2g current-setup run at a lower lr chosen by the owner (D749's 7.16e-3 diverged at step 38674), one run, for
       the Z+ng collaborator figures
     26: 'target_zgg: Maitre curve from the from-scratch Zgg model (median |ln ratio| 0.090) instead of the failed fine-tune
@@ -60085,12 +60082,6 @@ entries:
       if:
       - 'all six finish clean: redraw and hand back'
       - 'a run breaks: read its log, fix, rerun under the same design'
-    24:
-      feeds: the Z+ng LLoCa against L-GATr slim curves for Suprio's group (D749)
-      if:
-      - 'finishes without divergence and passes or fails the curve test: its point replaces the earlier-setup LLoCa n=2 point
-        in the three figures, flagged as the others'
-      - 'diverges again: its step and log go to Joaquin with the lower-lr option priced'
     25:
       feeds: 'Joaquin: ''Just give me a value for it'' (lower lr for LLoCa n=2)'
       if:
