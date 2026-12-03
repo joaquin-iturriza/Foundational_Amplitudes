@@ -69530,7 +69530,7 @@ entries:
     decision: D761
   owner:
     agent: a3416c6e3176a2657
-    state: working
+    state: closed
     since: '2026-12-03T14:08:29+00:00'
     state_at: '2026-12-03T14:52:16.502000+00:00'
     context: 289666
@@ -72856,24 +72856,36 @@ entries:
       V/B pretrainings: TL1 FA-jeanzay-6031da2a, TL2 FA-ccin2p3-41300f59, TL3 FA-ccin2p3-ae5affe1 running (step 8 waits on
       them).'
   handoff:
-    state: '14:20 UTC, owner a0cb154bc67d7530e at 300k. URGENT (Joaquin: best current point + plot now): ltr_sofar figs (transfer_read.py
-      sofar, LTR_FAM=ltumk_shstd_) need (a) the u u~ -> d d~ tree+one-loop 10^2.5 point from trial_0129_r1 (val -3.2998, FA-ccin2p3-e36187b0),
-      which has no preds_test.npz: eval_delta on test, then collect ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5__trial_0129_r1@uubar_ddbar_qcdborn_nlo;
-      (b) zero-shot lines: data/transfer_zeroshot.json @f7214af38 holds the T+L parents (med|ln| 1.86 udd TL1, 1.01 ZZ TL2,
-      3.16 gg TL3), but sofar draws them outside the y range: widen the y limits; the tree-only T zero shot FA-jeanzay-e6d68404
-      was refused (physics mismatch loop_sm vs sm): resubmit with ZS_ARGS adding --allow-physics-mismatch, REREAD=FA-jeanzay-d4c0ac40.
-      V/B pretrainings already submitted by me on Jean Zay at af0aff86fa: FA-jeanzay-6031da2a, 48770b04, 5eefd4d8 (cancel
-      duplicates a worker sent). V/B fine-tune smoke fixed 7c68b7d3d, rerun FA-ccin2p3-9dd4a86b. Seed reruns: 83 on lxplus
-      (scratchpad rest_ids.txt, sub_all.out), the other ~56 unsubmitted; coordinator wants them moved to Jean Zay (site copy
-      of the 48 trial dirs, then submit, cancel lxplus twins). d5 search trials 6,7 FA-ccin2p3-57a4b328, 3dccfb7a running.'
-    decisions: 'Joaquin''s: D746, D748, D737, D738, D375, one sofar figure per target with new runs only, zero-shot lines,
-      best-so-far point. Mine: zero-shot median bracketed over the ~1% abslog-floor events (0 and inf), drawn at the upper
-      end; V/B pretrainings on Jean Zay at its deployed commit (site sync''s git fetch there times out)'
-    ruled_out: slow CPU smoke is node load, not V/B code or drift
-    running: FA-jeanzay-6031da2a 48770b04 5eefd4d8; FA-ccin2p3-9dd4a86b; FA-ccin2p3-57a4b328 3dccfb7a; drive ltu_shstd_ft_drive3;
-      lxplus seed reruns
-    files: analysis/loop_transfer_uudd/transfer_read.py; data/transfer_zeroshot.json; figs_shstd/ltr_sofar_*; experiment.py
-    written: '2026-12-03T13:07:52+00:00'
+    state: '2026-12-03 ~16:00 UTC (owner a3416c6e3176a2657, closed at context limit). Step 15 (D760, 16000 steps at D_train
+      10^3.5/10^4, 30 searches ltumk_shstd_{scr,scrvb,ftT,ftTL,ftTvb}16k_<target>_d{7,8} @c28d429b5): drive.py relaunched
+      as detach ltu_hz16k_drive2 after the decided-check fix 7d5ea4985 (E14396); at last read 13 of 30 DyHPO states initialised,
+      NO trial issued yet (read first ids from site runs, notes ltumk_shstd_*16k_*); then seed reruns 43/44 of each first-8
+      best and the T43 parent control (scripts/job_rerun_trial.sh). Wall target ltu_hz16k 80 h / 240 jobs. Jean Zay WORK has
+      only ~7.8k free inodes (492199/500000) at ~33 files per run: waves 1-2 (~180 runs) fit, wave 3 and the reruns do not
+      unless JZ debris is cleared or they go to CC/lxplus. Step 16: 6 searches ltumk_shstd_ftTLvb16k_* wait on their V/B parents
+      FA-jeanzay-6031da2a (TL1), FA-ccin2p3-41300f59 (TL2), FA-ccin2p3-ae5affe1 (TL3). Step 14 (Maitre, D761 go): design passed
+      14:46; a mechanical-worker is submitting the 4 Maitre pretrainings (ltu_pre_maitre_T s42 idx0, T s43 idx1 --hp seed=43,
+      TL1, TL3; trial_job.sh --detached --t-steps 64000 --hp training.lr=1.33e-3) and the 10 scratch searches ltumk_maitre_scr_*;
+      the 20 fine-tune searches ltumk_maitre_{ftT,ftTL}_* wait on runs/ltu_pre_maitre_{T,TL1,TL3}/trial_0000/models/model_run0_best.pt,
+      the T43 control on trial_0001. Step 13: ftTvb launcher (detach ltu_fttvb_launch2) runs the CPU check then 9 searches
+      d4-d6 only (d7/d8 only at 16000). Step 10: V/B fine-tune CPU smoke FA-ccin2p3-b0275100 queued. Step 9: 56 Jean Zay seed
+      reruns out (scratchpad jz_ids2.txt).'
+    decisions: 'Joaquin''s: D760 (16000-step runs, ~166 GPU-h), D761 (Maitre runs, ~105 GPU-h), D758, D748, D746, D737, D738.
+      Mine: 16000 steps at both D instead of 13000/21000 (het-loss 8k->16k 3.3x of 5.2x to 32k; horizon test), passed design
+      review; the 8000-step d7/d8 searches of the two V/B fine-tune arms cut (design FIX), so those cells run only at 16000;
+      Maitre keys = preproc_settle A3 + input_asym_initial (hadronic beams); decided.yaml unless-clause for V/B (data.target_over_born,
+      D748) and decided_exempt text on the Maitre configs naming Kraemer''s request (could now name D761); Maitre parents
+      launched as the R parents (lr 1.33e-3 pinned).'
+    ruled_out: '13000/21000 steps (reviewer FIX: short of the horizon test''s gains); committing the 69 configs before the
+      repo-reviewer pass (backlog hook); polling for drive ids (wait_guard).'
+    running: detach ltu_hz16k_drive2 (step 15, no trials yet); detach ltu_fttvb_launch2 (step 13); FA-ccin2p3-b0275100 (step
+      10 smoke); V/B pretrainings FA-jeanzay-6031da2a, FA-ccin2p3-41300f59, FA-ccin2p3-ae5affe1; 56 Jean Zay seed reruns (step
+      9); Maitre pretrainings + scratch searches being submitted by a mechanical-worker (step 14).
+    files: sweep/sweep_config_ltumk_shstd_*16k_*.yaml, sweep/sweep_config_ltumk_maitre_*.yaml, sweep/sweep_config_ltu_pre_maitre_{T,TL1,TL3}.yaml
+      (7d5ea4985); wrappers.py _AmplitudeGATrMuPBase asym head, models/lgatr_slim_mup.py extra_main, tests/test_slim_heterosc.py
+      (4ceaa623e); tools/decided.py, config/decided.yaml, tests/test_decided_defaults.py (7d5ea4985); scratchpad fttvb_launch2.sh,
+      maitre_smoke.sh, hz/curves_d678_shstd.json; analysis/loop_transfer_uudd/data/train_cost.json
+    written: '2026-12-03T14:53:10+00:00'
   step_why:
     8:
       feeds: 'D748: does a V/B-trained tree + one-loop pretraining help the V/B fine-tunes on the one-loop targets'
