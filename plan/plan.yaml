@@ -60079,9 +60079,9 @@ entries:
         the n=4 lr)'
   owner:
     agent: a2babc773664f7081
-    state: working
+    state: stopped
     since: '2026-12-03T21:17:08.022000+00:00'
-    state_at: '2026-12-03T21:17:08.022000+00:00'
+    state_at: '2026-12-03T21:27:49.573000+00:00'
     context: 142937
     context_at: '2026-12-03T21:38:12+00:00'
   designs:
