@@ -203,7 +203,9 @@ config without `base_config` must set `training.optimizer` (and, with a parent, 
   [frontier](#batch-efficient-frontier); our catalogue runs read the pools through the memmap cache (`data.memmap: true`,
   host RAM scales with the batch, `sweep/gen_catalog_case.py`) and only pools that passed the audit (`data.require_audit: true`, required of a pretraining sweep config).
   The physics inputs `data.coupling_scalars`, `internal_mass_scalars`, `offshell_per_event` (with
-  `internal_mass_pdgs` [23, 6, 25, 24], D506) are on for our joint pretraining; they need the diagram sidecars
+  `internal_mass_pdgs` [23, 6, 25, 24], D506) are on for our joint pretraining, and so are the dimensionless inputs
+  (`data.dimensionless_inputs: true`: momenta and masses per √ŝ, off-shellness per ŝ) with the target's reference scale
+  `data.target_physics_s0: 1.0` (D90; every catalogue pretraining of ours, `sweep/gen_catalog_case.py` `KEYS`); they need the diagram sidecars
   (`tools/dump_diagrams.py --all`), and the run log line `offshell_per_event: built propagator masks for N/P processes`
   must show N = P.
 - **Fine-tune**: `fine_tune.pretrained_path=<parent run>/models/model_run0_best.pt`, `lr_law: {setting: fine-tune,
@@ -286,7 +288,7 @@ config without `base_config` must set `training.optimizer` (and, with a parent, 
   `sweep/gen_data_saving.py` (searches `lr_scale`, `layer_decay`, `cosanneal_warmup_frac`; WSD with `--wsd`/`--tmpl2`),
   `sweep/gen_transfer_pilot.py` without `--canonical` (LLoCa, MSE, no R, searches L2, warm-up, floor, EMA, layer decay),
   `sweep/gen_finale_het_sweeps.py` (LLoCa; its fine-tunes of the hp58 parent carry that parent's diagram encoder),
-  `sweep/gen_catalog_case.py` (`data.dimensionless_inputs: true`, an lr window centred at 3× the law, D696, and 4 trials per search), and
+  `sweep/gen_catalog_case.py` (an lr window centred at 3× the law, D696, and 4 trials per search), and
   the per-arm job scripts (`scripts/job_catalog_v3_short.sh`, `job_catalog_norm.sh`: each arm's own hyperparameters).
 - **Paths and sites**: code asks `siteconf` for paths; job scripts source `sites/activate.sh`. On a new cluster add its
   entry to `sites/sites.yaml` (paths, partition, account, GPU flag) and a case to `sites/activate.sh`, or export
