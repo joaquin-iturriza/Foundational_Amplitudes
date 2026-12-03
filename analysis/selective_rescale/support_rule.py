@@ -38,7 +38,7 @@ for a in sys.argv[1:]:
         n = len(yaml.safe_load(open(log[7:]))["processes"])
         ps = subprocess.run([sys.executable, "tools/check_site_data.py", "--paths", log[7:]], capture_output=True, text=True).stdout
         pools = [(re.search(r"GeV_(train|val|test)", q).group(1), q) for q in
-                 (l[5:] for l in ps.splitlines() if l.startswith("POOL ") and l.endswith(".npy"))]
+                 (l[5:] for l in ps.splitlines() if l.startswith("POOL ") and l.endswith(".npy") and not l.endswith(".alphas.npy"))]
         assert len(pools) == 3 * n and all(os.path.exists(q) for _, q in pools), (n, [q for _, q in pools if not os.path.exists(q)], ps[-2000:])
     else:
         pools = re.findall(r"\[(train|val|test)\] \S+: \d+ events.*? from (\S+\.npy)",

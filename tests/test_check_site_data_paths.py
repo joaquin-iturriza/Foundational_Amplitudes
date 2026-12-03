@@ -33,5 +33,19 @@ def test_mixture_components_and_no_carry_over():
         assert line_of(run(t, a, b), b) == line_of(run(t, b), b)   # b after a resolves as b alone (no carried sampling)
 
 
+def test_alphas_sidecar_and_parts():
+    """a present pool's .alphas.npy is listed, and the bytes present are summed per part"""
+    with tempfile.TemporaryDirectory() as t:
+        b = os.path.join(t, "b.yaml")
+        yaml.safe_dump({"processes": [P]}, open(b, "w"))
+        val = next(f for f in paths(t, b) if "_val" in f and f.endswith(".npy"))
+        al = val[:-len(".npy")] + ".alphas.npy"
+        for f, n in ((val, 1000), (al, 80)):
+            open(f, "wb").write(b"x" * n)
+        out = run(t, "--paths", b)
+        assert f"POOL {al}" in out.splitlines()
+        assert "PRESENT_val 2 files, 0.000 GB" in out and "PRESENT_train 0 files" in out
+
+
 if __name__ == "__main__":
-    test_mixture_components_and_no_carry_over(); print("ok")
+    test_mixture_components_and_no_carry_over(); test_alphas_sidecar_and_parts(); print("ok")
