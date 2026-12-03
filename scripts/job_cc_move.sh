@@ -1,0 +1,50 @@
+#!/bin/bash
+#SBATCH --job-name=cc_move
+#SBATCH --cpus-per-task=2
+#SBATCH --time=04:00:00
+#SBATCH --output=cc_move_%j.out
+#SBATCH --error=cc_move_%j.out
+#
+# CPU only. Moves finished run families off CC to another site (Joaquin 2026-12-03: "Move whatever you need to move
+# from CC to somewhere where the is space, I don't care"; catalog_case: room for the memmap caches), in three steps:
+#   src <fam>...      on CC: list every regular file of runs/<fam> and digest it (size, md5) -> $SCRATCH/zz_ccmove/src.json
+#   dst <root>        on the destination, after `site copy` put the families under <root> and src.json in $SCRATCH/zz_ccmove/:
+#                     digest the same files there -> $SCRATCH/zz_ccmove/dst.json
+#   delete            on CC, with dst.json copied back to $SCRATCH/zz_ccmove/dst_remote/: compare (every file present and
+#                     identical, else stop), check each file still has the size it was digested at, write the manifest
+#                     $SCRATCH/zz_ccmove/deleted.tsv (bytes, path), then delete the files and the empty dirs
+_CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
+source "$_CCORCH_ROOT/sites/activate.sh"
+cd "$PROJECT_DIR"
+set -euo pipefail
+O="$SCRATCH/zz_ccmove"; mkdir -p "$O"
+mode=$1; shift
+case $mode in
+  src)
+    (cd runs && find "$@" -type f) > "$O/list.txt"
+    echo "files $(wc -l < "$O/list.txt"); not regular files (left in place): $(cd runs && find "$@" ! -type f ! -type d | wc -l)"
+    python tools/copy_digest.py digest "$PROJECT_DIR/runs" "$O/list.txt" "$O/src.json" ;;
+  dst)
+    python -c "import json,sys; print('\n'.join(json.load(open(sys.argv[1]))))" "$O/src.json" > "$O/list_dst.txt"
+    python tools/copy_digest.py digest "$1" "$O/list_dst.txt" "$O/dst.json" ;;
+  delete)
+    python tools/copy_digest.py compare "$O/src.json" "$O/dst_remote/dst.json"
+    python - "$O" <<'EOF'
+import json, os, sys
+o = sys.argv[1]
+src = json.load(open(o + "/src.json"))
+root = os.path.join(os.environ["PROJECT_DIR"], "runs")
+changed = [p for p, (b, _) in src.items() if os.path.getsize(os.path.join(root, p)) != b]
+assert not changed, "changed since digested: %s" % changed[:5]
+with open(o + "/deleted.tsv.tmp", "w") as f:
+    for p, (b, _) in src.items():
+        f.write("%d\t%s\n" % (b, os.path.join(root, p)))
+os.replace(o + "/deleted.tsv.tmp", o + "/deleted.tsv")
+for p in src:
+    os.remove(os.path.join(root, p))
+print("MOVED_DELETED files %d GiB %.2f" % (len(src), sum(b for b, _ in src.values()) / 2**30))
+EOF
+    for fam in $(cut -d/ -f1 "$O/list.txt" | sort -u); do find "runs/$fam" -depth -type d -empty -delete || true; done
+    df -B1G "$SCRATCH" | tail -1 ;;
+esac
+echo CC_MOVE_DONE
