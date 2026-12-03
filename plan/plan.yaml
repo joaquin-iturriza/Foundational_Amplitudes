@@ -76930,9 +76930,11 @@ entries:
     runs:
     - FA-ccin2p3-11f49c2a
     - FA-ccin2p3-1e78eb71
+    - FA-ccin2p3-2c8f9428
     - FA-ccin2p3-2cb5d8dc
     - FA-ccin2p3-41e98a01
     - FA-ccin2p3-6c67b9f0
+    - FA-ccin2p3-80729ae1
     - FA-ccin2p3-8fb8329a
     - FA-ccin2p3-a76b07ea
     - FA-ccin2p3-e8b62cc5
@@ -76941,7 +76943,7 @@ entries:
     - FA-lxplus-7bcc1847
     - FA-lxplus-8c83af85
     - FA-lxplus-f5e99b56
-    commit: 4e7389de7
+    commit: 85b6f3366
     paths:
     - analysis/catalog_daniel/data/factorised_2to4.json
     - analysis/extrap_explain/copy_collect.py
