@@ -1848,6 +1848,11 @@ def leave_problems(eid, t=None):
             out.append("step %s: %s" % (k, (dict(nexts(e)).get(k) or "")[:90]))
         elif w:
             out.append("step %s: its wait (%s) is over" % (k, str(w)[:60]))
+    # guardrails 2026-12-03: E14396 (a detached driver, rc=1) went unread and was reported as launched
+    for _, _, ln in events_by_item().get(eid, []):
+        if ln.split()[4:5] == ["FAIL"]:
+            out.append("%s: an open failure, not acked: %s; read its log, fix it, `site ack` it with what was done"
+                       % (ln.split()[0], " ".join(ln.split()[6:])[:120]))
     return out
 
 

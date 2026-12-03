@@ -81,3 +81,31 @@ def test_hook_wiring(tmp_path):
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+E14396 = ("  E14396 12-03 15:40 FA       DONE      loop_transfer_uudd       ltu_hz16k_drive exited rc=1; log /x.log; "
+          "last line: Traceback")
+E_OK = "  E14394 12-03 15:33 FA       DONE      loop_transfer_uudd       ltu_seedreruns exited rc=0; log /x.log; last line: ok"
+
+
+def test_open_failure_contradicting_launch_claim_refused():
+    recs = [user("status?"), bash("t1", "site runs"), result("t1", ""),
+            say("Joaquin, the 16k loop searches are launched.")]
+    bad = nc.open_failures(recs, lambda: E14396 + "\n" + E_OK)
+    assert len(bad) == 1 and bad[0].startswith("E14396 says ltu_hz16k_drive exited rc=1")
+
+
+def test_open_failure_named_or_clean_passes():
+    named = [user("status?"), say("Joaquin, the 16k searches are launched, but E14396 says the driver exited rc=1.")]
+    assert nc.open_failures(named, lambda: E14396) == []
+    assert nc.open_failures([user("x"), say("Joaquin, the searches are launched.")], lambda: E_OK) == []
+    assert nc.open_failures([user("x"), say("Joaquin, nothing new.")], lambda: 1 / 0) == []     # no claim, no check
+
+
+OTHER_RUN = "  E14500 12-03 16:00 FA       RUN       preproc_settle           FA-ccin2p3-aaaaaaaa ended FAILED"
+
+
+def test_other_items_open_run_event_passes():
+    recs = [user("status?"), say("Joaquin, the 16k loop searches are launched.")]
+    assert nc.open_failures(recs, lambda: OTHER_RUN) == []
+    assert len(nc.open_failures(recs, lambda: OTHER_RUN + "\n" + E14396)) == 1

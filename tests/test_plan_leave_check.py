@@ -189,3 +189,23 @@ if __name__ == "__main__":
         if k.startswith("test_"):
             f(); n += 1; print("ok", k, flush=True)
     print("%d passed" % n)
+
+
+E14396 = ("E14396 12-03 15:40 FA       FAIL      agent_redesign           FAILED: ltu_hz16k_drive exited rc=1; log /x.log; "
+          "last line: Traceback")
+
+
+def test_open_detach_failure_blocks_leaving():
+    setup_module()
+    with plan.transaction() as (d, st):
+        e = plan.entry(d, "agent_redesign")
+        e["step_waits"] = {str(k): "x" for k, _ in plan.nexts(e)}
+    old = plan.events_by_item
+    try:
+        plan.events_by_item = lambda strict=False: {"agent_redesign": [("E14396", None, E14396)]}
+        bad = plan.leave_problems("agent_redesign")
+        assert len(bad) == 1 and bad[0].startswith("E14396") and "rc=1" in bad[0], bad      # the incident: refused
+        plan.events_by_item = lambda strict=False: {"agent_redesign": [("E1", None, E14396.replace("FAIL ", "DONE"))]}
+        assert plan.leave_problems("agent_redesign") == []                                  # a clean DONE: passes
+    finally:
+        plan.events_by_item = old

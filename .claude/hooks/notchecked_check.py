@@ -7,7 +7,7 @@ Also (guardrails vi, 2026-12-03): a sentence of the turn's messages to Joaquin c
 being sent, in the queue, running, done, exists...) about runs, jobs, trials, a batch or a sweep is refused unless the
 turn ran a live read (`site runs|poll|logs|status|items`, the item's watchdog check) that names the runs or batch it
 names (any live read when it names none)."""
-import json, os, re, sys
+import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 PHRASE = re.compile(r"not checked|haven'?t (yet )?(checked|confirmed|verified)|not yet (checked|confirmed|verified)"
@@ -22,10 +22,10 @@ MSG = ("notchecked_check: your message says something is not checked/confirmed (
 # registry in the turn and nothing submitted; 11:34: "The 10 remaining Z+4g runs: being sent; done tonight".
 CLAIM = re.compile(r"\b(?:submitted|being (?:sent|submitted|set up)|going out|in the queue|queued|(?:is|are|still) "
                    r"running|running (?:now|on)|are done|is done|have finished|has finished|are finished|exists?|"
-                   r"done tonight|have ended|has ended)\b", re.I)
+                   r"done tonight|have ended|has ended|launch(?:ed|ing)|started|driving|running)\b", re.I)
 # a promise conditioned on the state ("the run ids when it's submitted") claims nothing yet
 COND = re.compile(r"\b(?:when|once|the moment|as soon as|after|until|if|whether)\b[^,;:]*$", re.I)
-CONTEXT = re.compile(r"\b(?:runs?|jobs?|trials?|batch(?:es)?|sweeps?|waves?|queue|FA-[\w-]+)\b", re.I)
+CONTEXT = re.compile(r"\b(?:runs?|jobs?|trials?|batch(?:es)?|sweeps?|searches|drivers?|waves?|queue|FA-[\w-]+)\b", re.I)
 LIVE = re.compile(r"\bsite\s+(?:runs|poll|logs|status|items)\b|watchdog\.py[^\n]*--units|\bsite\s+run\b[^\n]*"
                   r"(?:squeue|condor_q|--units)")
 IDENT = re.compile(r"\b[A-Za-z]+-[a-z0-9]+-[0-9a-f]{8}\b|\b(?=[a-f0-9]*[a-f])[0-9a-f]{8}\b")
@@ -87,6 +87,43 @@ def unread_claims(records):
     return out
 
 
+# 2026-12-03 15:50: "the 16k searches are launched" while E14396 (DONE, "ltu_hz16k_drive exited rc=1") sat open.
+def _claims(texts):
+    for t in texts:
+        t = re.sub(r"\"[^\"]*\"|\u201c[^\u201d]*\u201d", "", t)
+        for sen in re.split(r"(?<=[.!?:])\s+|\n+", t):
+            m = CLAIM.search(sen)
+            if m and CONTEXT.search(sen) and not COND.search(sen[:m.start()]):
+                yield sen
+
+
+def _tokens(*words):
+    """Distinctive lowercase tokens of an item id or run label: split on non-alphanumerics and letter/digit edges."""
+    return {t for w in words for t in re.findall(r"[a-z]+|\d+[a-z]*", w.lower()) if len(t) >= 3} - {"drive", "run", "log"}
+
+
+def open_failures(records, events_fn):
+    """Open failure events (kind FAIL or RUN, or a message with a nonzero rc=) that the turn's messages to Joaquin
+    do not name and whose item or run label the claim sentence names: [refusal text]. events_fn() reads the events
+    only once a claim is found."""
+    texts, _ = turn(records)
+    claims = list(_claims(texts))
+    if not claims:
+        return []
+    said, words = "\n".join(texts), set(re.findall(r"[a-z]+|\d+[a-z]*", " ".join(claims).lower()))
+    out = []
+    for ln in events_fn().splitlines():
+        w = ln.split()
+        if len(w) < 6 or not re.fullmatch(r"E\d+", w[0]) or w[0] in said:
+            continue
+        msg = " ".join(w[6:])
+        if (w[4] in ("FAIL", "RUN") or any(int(x) for x in re.findall(r"\brc=(\d+)", msg))) \
+                and _tokens(w[5], w[6] if len(w) > 6 else "") & words:
+            out.append("%s says %s: an open failure contradicts a launch/running claim; read it and say it"
+                       % (w[0], msg[:200]))
+    return out
+
+
 def main():
     try:
         inp = json.load(sys.stdin)
@@ -108,6 +145,15 @@ def main():
         bad = unread_claims(sc._tail_records(inp.get("transcript_path") or ""))
     except Exception:       # noqa: BLE001
         bad = []
+    if not bad:
+        try:
+            fails = open_failures(sc._tail_records(inp.get("transcript_path") or ""), lambda: subprocess.run(
+                ["site", "events", "--project", "FA"], capture_output=True, text=True, timeout=60).stdout)
+        except Exception:       # noqa: BLE001
+            fails = []
+        if fails:
+            print("notchecked_check: " + fails[0], file=sys.stderr)
+            return 2
     if bad:
         print(CLAIM_MSG % bad[0], file=sys.stderr)
         return 2
