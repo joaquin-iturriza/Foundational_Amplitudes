@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """preproc_settle step 19 (D747): per observed trial of the lr-only Z+4g searches (zng4_{lloca,slim}_lr_defaults), the
 median |ln(|M|^2_pred/|M|^2_true)| on Suprio's 5e5 test events, read from the trial's own sigma_stage/preds_test.npz
-(raw_pred - raw_truth: the target R = |M|^2/F in log, F cancels in the ratio). The log base of raw_* is fixed by a
-check row: the step 18 slim best (runs/preproc_zngarch_slim_z4g/trial_0623) read the same way against its
+(raw_pred against raw_truth; F of the target R = |M|^2/F cancels in the ratio). How raw_* is read (linear values or
+logs) is fixed by a check row: the step 18 slim best (runs/preproc_zngarch_slim_z4g/trial_0623) read the same way against its
 kit_predict median (data/zng4_arch_oldbests.json, natural log).
 
     python analysis/preproc_settle/zng4_lr_read.py collect   # LLoCa on Jean Zay (login read), slim on CC (CPU job)
@@ -27,11 +27,15 @@ import numpy as np, yaml
 out = {}
 for pat in sys.argv[1:]:
     for f in sorted(glob.glob(pat + "/sigma_stage/preds_test.npz")):
-        z = np.load(f); d = (z["raw_pred"] - z["raw_truth"]).ravel()
+        z = np.load(f); rp, rt = z["raw_pred"].ravel(), z["raw_truth"].ravel()
+        d = rp - rt                                          # raw_* in log
+        with np.errstate(all="ignore"):
+            q = np.log(rp / rt)                              # raw_* linear (|M|^2 or R)
         run = f[:-len("/sigma_stage/preds_test.npz")]
         lr = float(yaml.safe_load(open(run + "/config.yaml"))["training"]["lr"])
-        out[run] = {"n": int(d.size), "n_nonfinite": int((~np.isfinite(d)).sum()), "lr": lr,
-                    "med_abs_raw": float(np.median(np.abs(d[np.isfinite(d)])))}
+        out[run] = {"n": int(d.size), "lr": lr, "raw_min": float(rt.min()), "raw_max": float(rt.max()),
+                    "diff": {"n_nonfinite": int((~np.isfinite(d)).sum()), "med": float(np.median(np.abs(d[np.isfinite(d)])))},
+                    "lnratio": {"n_nonfinite": int((~np.isfinite(q)).sum()), "med": float(np.median(np.abs(q[np.isfinite(q)])))}}
 print("ZNG4LR " + json.dumps(out))
 '''
 
@@ -41,14 +45,17 @@ def collect():
     lloca = site_python(SITE, ["runs/zng4_lloca_lr_defaults/trial_*"], "ZNG4LR", site="jeanzay")
     slim = site_python(SITE, ["runs/zng4_slim_lr_defaults/trial_*", CHECK], "ZNG4LR")
     old = json.load(open(OLD))["slim"]["med_abs"]
-    chk = slim.pop(CHECK)["med_abs_raw"]
-    # natural log if the check row equals kit_predict's ln median, log10 if it equals it over ln 10
-    scale = 1.0 if abs(chk / old - 1) < 0.05 else (2.302585 if abs(chk * 2.302585 / old - 1) < 0.05 else None)
-    assert scale, f"preds_test raw median {chk} matches neither ln nor log10 of kit_predict's {old}"
-    res = {"check": {"preds_test_raw": chk, "kit_predict_ln": old, "scale_to_ln": scale}, "trials": {}}
+    c = slim.pop(CHECK)
+    # which reading of raw_* reproduces kit_predict's ln median on the check row: ln(pred/true) of linear values,
+    # or a difference of logs (natural or base 10)
+    ways = {("lnratio", 1.0): c["lnratio"]["med"], ("diff", 1.0): c["diff"]["med"], ("diff", 2.302585): c["diff"]["med"] * 2.302585}
+    hit = [w for w, m in ways.items() if abs(m / old - 1) < 0.05]
+    assert len(hit) == 1, f"check row {c} against kit_predict's {old}: {hit}"
+    (key, scale), = hit
+    res = {"check": {"row": c, "kit_predict_ln": old, "reading": key, "scale_to_ln": scale}, "trials": {}}
     for net, d in (("lloca", lloca), ("slim", slim)):
         for run, v in d.items():
-            res["trials"][run] = {"net": net, **v, "med_abs_ln": v["med_abs_raw"] * scale}
+            res["trials"][run] = {"net": net, **v, "n_nonfinite": v[key]["n_nonfinite"], "med_abs_ln": v[key]["med"] * scale}
     json.dump(res, open(OUT, "w"), indent=1)
     print(json.dumps(res["check"]))
     for run, v in sorted(res["trials"].items(), key=lambda kv: (kv[1]["net"], kv[1]["lr"])):
