@@ -57,9 +57,11 @@ R=runs/tp3_jaff_r9/trial_0073
 SET="${1:-${STEP_PROFILE_SET:-}}"
 if [ "$SET" = zng_slim_speed ]; then
     # preproc_settle step 24 (Joaquin 2026-12-03 'What you say is not what suprio sees...'): why our L-GATr slim
-    # (layout 2.0, hidden 52/104) runs 1.4-1.8x our LLoCa's step time on Z+ng while Suprio's figure has them equal.
-    # The D747/D749 runs as configured (sweep configs zng{1,4}_{lloca,slim}_*: base run dir + fixed_params), 300 steps
-    # each, then one change each: Adam instead of MuonAdamW (the Newton-Schulz cost), slim at hidden 16/32 and 8/16.
+    # (layout 2.0, hidden 52/104, 1.55M params) runs 1.4-1.8x our LLoCa's step time on Z+ng while Suprio's figure has
+    # them equal. The D747/D749 runs as configured (sweep configs zng{1,4}_{lloca,slim}_*: base run dir + fixed_params),
+    # 300 steps each, then one change each toward Suprio's side (backups/collab_zng/their_claude_2026-12-02.txt: his
+    # slim 0.93M and LLoCa 1.07M params; his protocol text: Adam): Adam instead of MuonAdamW, float64, LLoCa with the
+    # diagram encoder, slim at hidden 40/80 (0.93M params); lloca_z1 run twice for the in-job spread.
     #   site submit auto FA scripts/job_step_profile.sh --env STEP_PROFILE_SET=zng_slim_speed --hdr=--mem=32G --hdr=--time=01:30:00
     zng() {   # sweep config -> its base dir and fixed_params as ++overrides (run_trial.build_command's form)
         python - "$PROJECT_DIR/sweep/$1" <<'PY'
@@ -76,16 +78,16 @@ PY
     for cell in zng1_lloca_lr_fixed:lloca_z1 zng1_slim_lr_fixed:slim_z1 zng4_lloca_lr_defaults:lloca_z4 zng4_slim_lr_defaults:slim_z4; do
         mapfile -t A < <(zng "sweep_config_${cell%%:*}.yaml"); base="${A[0]}"; A=("${A[@]:1}")
         name="${cell##*:}"
-        if [[ $name == *_z4 ]]; then
-            LLOCA_TORCH_PROFILE=200,10 run "$name" "$base" "${A[@]}"
-            run "${name}_adam" "$base" "${A[@]}" ++training.optimizer=Adam
-        else
-            run "$name" "$base" "${A[@]}"
-        fi
-        if [ "$name" = slim_z4 ]; then
-            run slim_z4_w16 "$base" "${A[@]}" ++model.net.hidden_v_channels=16 ++model.net.hidden_s_channels=32
-            run slim_z4_w8  "$base" "${A[@]}" ++model.net.hidden_v_channels=8 ++model.net.hidden_s_channels=16
-        fi
+        case "$name" in
+            lloca_z1) run lloca_z1 "$base" "${A[@]}"; run lloca_z1_repeat "$base" "${A[@]}" ;;
+            slim_z1)  run slim_z1 "$base" "${A[@]}"
+                      run slim_z1_w40 "$base" "${A[@]}" ++model.net.hidden_v_channels=40 ++model.net.hidden_s_channels=80 ;;
+            *)        LLOCA_TORCH_PROFILE=200,10 run "$name" "$base" "${A[@]}"
+                      run "${name}_adam" "$base" "${A[@]}" ++training.optimizer=Adam
+                      run "${name}_f64" "$base" "${A[@]}" ++training.dtype=float64 ;;
+        esac
+        [ "$name" = lloca_z4 ] && run lloca_z4_diag "$base" "${A[@]}" ++model.use_diagrams=true
+        [ "$name" = slim_z4 ] && run slim_z4_w40 "$base" "${A[@]}" ++model.net.hidden_v_channels=40 ++model.net.hidden_s_channels=80
     done
     for f in "$OUT"/lloca_z4.log "$OUT"/slim_z4.log; do echo "== $f"; sed -n '/TORCH_PROFILE/,+46p' "$f"; done
     grep -a -h -E "learnable parameters|Peak|peak" "$OUT"/*.log | sort | uniq -c | head -20
