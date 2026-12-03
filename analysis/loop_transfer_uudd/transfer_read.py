@@ -25,15 +25,18 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT); sys.path.insert(0, os.path.join(ROOT, "analysis"))
-NPZ = os.path.join(HERE, "data", "transfer_read.npz")
-OUT = os.path.join(HERE, "data", "transfer_read.json")
-FIGD = os.path.join(HERE, "data", "transfer_figs.json")   # binned per-event data of the figures (summarize)
-FIG = os.path.join(HERE, "figs")
+# LTR_FAM=ltumk_shstd_ reads the D746 rerun (shared standardization, parent_shared) into its own files (_shstd);
+# the default ltumk_slim_ is the first run (L-GATr slim, D721; per-process standardization); ltumk_ the cancelled LLoCa
+FAM = os.environ.get("LTR_FAM", "ltumk_slim_")
+SFX = "" if FAM == "ltumk_slim_" else "_" + FAM[len("ltumk_"):].rstrip("_")
+NPZ = os.path.join(HERE, "data", f"transfer_read{SFX}.npz")
+OUT = os.path.join(HERE, "data", f"transfer_read{SFX}.json")
+FIGD = os.path.join(HERE, "data", f"transfer_figs{SFX}.json")   # binned per-event data of the figures (summarize)
+FIG = os.path.join(HERE, "figs" + SFX)
 PROBES = ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo")
 LAB = {"uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$, one loop", "uubar_ZZ_nlo": r"$u\bar u\to ZZ$, one loop",
        "gg_ttbar_nlo": r"$gg\to t\bar t$, one loop"}
 KS = (4, 5, 6, 7, 8)
-FAM = "ltumk_slim_"   # the L-GATr slim study (D721); ltumk_ is the cancelled LLoCa side result
 ARMS = ("scr", "scrvb", "ftT", "ftTL")
 NAME = {"scr": "from scratch on $V$", "scrvb": "from scratch on $V/B$,\ntimes exact $B$",
         "ftT": "fine-tuned from\ntree-level pretraining", "ftTL": "fine-tuned from tree-level\n+ one-loop pretraining"}
