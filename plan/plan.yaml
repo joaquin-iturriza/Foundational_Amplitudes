@@ -69642,9 +69642,9 @@ entries:
     decision: D761
   owner:
     agent: a3179cfe61f2eafad
-    state: working
+    state: stopped
     since: '2026-12-03T16:41:20+00:00'
-    state_at: '2026-12-03T22:29:56+00:00'
+    state_at: '2026-12-03T22:33:47.819000+00:00'
     context: 257692
     context_at: '2026-12-03T21:17:05+00:00'
   designs:
