@@ -69389,12 +69389,10 @@ entries:
     withdrawn_at: '2026-12-03T00:43:01+00:00'
     withdrawn_why: Joaquin's '1 yes' (2026-12-03T00:10) approves the ~179 GPU-h rerun under D737 and D738 that the ask priced
   owner:
-    agent: a91b9560c651af9e8
-    state: closed
-    since: '2026-12-03T11:27:11.098000+00:00'
-    state_at: '2026-12-03T12:06:16+00:00'
-    context: 294989
-    context_at: '2026-12-03T12:03:43+00:00'
+    agent: a0cb154bc67d7530e
+    state: working
+    since: '2026-12-03T12:07:38.491000+00:00'
+    state_at: '2026-12-03T12:07:38.491000+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
