@@ -68986,6 +68986,8 @@ entries:
       new filled, old hollow, seed 42'
     8: 'V/B arm (D748): design 11:43 under review; configs sweep/sweep_config_ltu_pre_vb_TL{1,2,3}.yaml, sweep_config_ltumk_shstd_ftTLvb_*
       @3e1c59ee9'
+    9: Seed reruns s43/s44 of the 56 finished searches' first-8 bests and the 45 ftT controls from T seed 43 (scripts/job_rerun_trial.sh,
+      args in scratchpad rerun_args.txt), submitted by a mechanical-worker at site pick's width
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -72133,6 +72135,11 @@ entries:
       - 'design PASS: CPU launch-path check of ltu_pre_vb_TL3, then the 3 pretrainings on CC, then 15 ftTLvb searches by drive.py
         and seed reruns'
       - 'design FIX: revise once, else dead end'
+    9:
+      feeds: the D746 rerun's verdicts (3 seeds per cell, design 2026-12-03 00:34)
+      if:
+      - 'all 157 end clean: full read (transfer_read collect/read/summarize/plot with LTR_FAM=ltumk_shstd_)'
+      - 'some break: owner reads the logs, fixes, reruns those'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
