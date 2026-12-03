@@ -78278,7 +78278,7 @@ entries:
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
-    '9': detach cpu_census (cpu_census.py fetch lxplus + CC job ccj_e1ce085f08ce read), then classify and route
+    '9': detach cpu_census_parents (the 14 unknown parents' run dirs), then classify and route
   targets:
   - batch: smoke
     wall_h: 1.0
@@ -79104,7 +79104,7 @@ entries:
       (GPU memory names the node type) through ''cpu_census.py parents ccin2p3'' (CC CPU job, read by detach cpu_census_parents).
       Reads by EXTRAP_PARENT (this entry''s) were already re-read with the training basis (12-02).'
   step_waits_at:
-    '9': '2026-12-03T09:39:21+00:00'
+    '9': '2026-12-03T10:05:51+00:00'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
