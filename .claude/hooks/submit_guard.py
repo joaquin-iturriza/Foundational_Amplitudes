@@ -360,6 +360,64 @@ def design(cmd, inp, subs):
             "--seeds \"<seeds>\" --outcome \"<what yes and what no look like>\" --sources \"<each threshold <- its source>\"\nthen submit again." % (hours, ", ".join(bad))]
 
 
+# ------------------------------------------------------------------ decided (guardrails C3)
+def _design_allows(item, key):
+    """The entry's latest passed design names the key: the departure was designed and reviewed (an ablation, a
+    decision allowing it), not inherited unseen."""
+    try:
+        plan = _plan()
+        e = {x["id"]: x for x in plan.load()[0]["entries"]}.get(item)
+        x = e and plan.design_fresh(e)
+    except BaseException:
+        return False
+    return bool(re.search(r"(?<![\w.])%s\b" % re.escape(key), " ".join(str(v) for v in (x or {}).values())))
+
+
+def _run_text(text, args):
+    """What one run of a job script passes to run.py: a launcher with a `case "$ARM" in` dispatch gives its arm's branch
+    (the first job argument), the arrays it names ("${NAME[@]}", two levels) and the lines outside the case that call
+    run.py; an arm not found gives '' (never refused on a guess); any other script, all of it."""
+    if not re.search(r'^case "\$ARM" in\s*$', text, re.M):
+        return text
+    arm = next((a for a in args if not a.startswith("-")), None)
+    branch = _arm_branch(text, arm) if arm else ""
+    if not branch:
+        return ""
+    parts = [branch] + [l for l in text.split('case "$ARM" in')[0].splitlines() + text.split("esac", 1)[-1].splitlines()
+                        if "run.py" in l]
+    for _ in range(2):
+        for name in set(re.findall(r"\$\{(\w+)\[@\]\}", "\n".join(parts))):
+            m = re.search(r"^\s*%s=\((.*?)\)\s*$" % name, text, re.M | re.S)
+            if m and m.group(0) not in parts:
+                parts.append(m.group(0))
+    return "\n".join(parts)
+
+
+def decided_check(cmd, segs):
+    """A run.py override in the command or a submitted job script that sets a key of config/decided.yaml to another
+    value, unless the item's passed design names the key (backups/review_2026-12-03.txt, mechanism C)."""
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    import decided
+    jobs = []
+    for toks in segs or []:
+        if not toks or os.path.basename(toks[0]) != "site" or toks[1:2] != ["submit"] or "--check" in toks:
+            continue
+        script, args, _hdr = _submit_parts(toks)
+        if script and os.path.isfile(_path(script)):
+            text = _run_text(open(_path(script), errors="replace").read(), args)
+            jobs.append(((items_of(toks[2:]) or [None])[-1], text))
+    for toks in segs or []:
+        if toks and os.path.basename(toks[0]) == "site" and toks[1:2] == ["run"] and "--" in toks:
+            jobs.append(((items_of(toks[2:toks.index("--")]) or [None])[-1], " ".join(toks[toks.index("--") + 1:])))
+    out = []
+    for item, text in jobs:
+        bad = [f for f in decided.departures(decided.overrides(text)) if not _design_allows(item, f.split("=")[0].split()[0])]
+        if bad:
+            out.append("decided: %s; set the decided value, or name the key and why it departs (the decision or the "
+                       "ablation) in the entry's design and have it passed" % "; ".join(bad))
+    return out
+
+
 # ------------------------------------------------------------------ budget (new)
 SUBMIT_VALUED = {"--branch", "--note", "--est-gpu-hours", "--hdr", "--env", "--item", "--expect"}
 
@@ -1099,7 +1157,7 @@ def problems(inp):
     checks = (("placement", lambda: placement(cmd, scan)), ("hpo", lambda: hpo(cmd)), ("plot", lambda: plot(cmd, segs)),
               ("design", design_check), ("budget", lambda: budget(cmd, segs)), ("data", lambda: data(segs)), ("rundir", lambda: rundir(segs)),
               ("expect", lambda: expect(segs)), ("epoch", lambda: epoch(segs)), ("wall", lambda: wall(segs)), ("cache", lambda: cache_delete(segs)),
-              ("datadelete", lambda: data_delete(segs)))
+              ("datadelete", lambda: data_delete(segs)), ("decided", lambda: decided_check(cmd, segs)))
     out = []
     for name, f in checks:
         if only and name not in only:

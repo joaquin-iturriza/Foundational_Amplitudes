@@ -90,7 +90,7 @@ def test_current_catalog_config_passes():
 
 
 def test_overrides_parsed():
-    o = decided.overrides("FOO=1 python run.py training.optimizer=AdamW ++fine_tune.target_stats=own -m x\nmodel=lloca")
+    o = decided.overrides("FOO=1 python run.py training.optimizer=AdamW ++fine_tune.target_stats=own -m x\n# model=lloca\nX=${A/ema=*/ema=true} y=$x model=$M")
     assert o == {"training.optimizer": "AdamW", "fine_tune.target_stats": "own"}
 
 

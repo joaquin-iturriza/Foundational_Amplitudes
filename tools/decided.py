@@ -30,12 +30,12 @@ def same(a, b):
 
 def departures(flat, exempt=None, rows=None, searched=()):
     """Findings for settings `flat` ({dotted key: value}) and the searched key names, against the table; a key named in
-    `exempt` ({key: D<n>}) with a decision id is allowed."""
+    `exempt` ({key: D<n> or a reason of 10+ characters, read by the design reviewer}) is allowed."""
     exempt = exempt or {}
     out = []
     for r in rows if rows is not None else table():
         k = r["key"]
-        if k in exempt and DID.match(str(exempt[k])):
+        if k in exempt and (DID.match(str(exempt[k])) or len(str(exempt[k])) >= 10):
             continue
         if k in searched and (r.get("searched") is False or "value" in r):
             out.append("%s is searched, but %s fixes it at %s" % (k, r["decision"], r.get("value", "not " + str(r.get("not")))))
@@ -63,20 +63,17 @@ def sweep_departures(cfg, rows=None):
     return out
 
 
-OVR = re.compile(r"(?:^|\s)\+{0,2}([A-Za-z_][\w.]*)=('[^']*'|\"[^\"]*\"|[^\s;&|]+)")
-
-
-def overrides(text):
-    """The Hydra overrides key=value of the run.py calls in a command or a job script (the last one of a key wins);
-    shell assignments (UPPER=...) are not overrides."""
+def overrides(text, rows=None):
+    """The Hydra overrides of the table's keys in a command or a job script (key=value, ++key=value; the last one of a
+    key wins), over the whole text so arrays and continued lines count; comments and values from shell variables
+    ($x) are skipped."""
+    text = "\n".join(l for l in text.splitlines() if not l.lstrip().startswith("#"))
     out = {}
-    for line in text.splitlines():
-        if "run.py" not in line and "run_trial.py" not in line:
-            continue
-        for k, v in OVR.findall(line.split("run.py", 1)[-1] if "run.py" in line else line):
-            if k.isupper() or not (k.islower() or "." in k):
-                continue
-            out[k] = v
+    for r in rows if rows is not None else table():
+        found = re.findall(r"(?<![\w.$/-])\+{0,2}%s=('[^']*'|\"[^\"]*\"|[^\s;&|)]+)" % re.escape(r["key"]), text)
+        found = [v for v in found if not v.lstrip("'\"").startswith("$") and not set("*}{") & set(v)]   # not a ${x/a/b} pattern
+        if found:
+            out[r["key"]] = found[-1].strip("'\"")
     return out
 
 
