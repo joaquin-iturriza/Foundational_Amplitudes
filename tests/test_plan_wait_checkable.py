@@ -1,0 +1,66 @@
+"""guardrails E1: `plan wait` names something a tool can read, and a wait whose condition has moved is reported over
+(backups/review_2026-12-03.txt, mechanism E)."""
+import argparse, os, sys
+import pytest
+import yaml
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def load(tmp):
+    os.environ.update(PLAN_TEST="1", PLAN_ROOT=str(tmp), PLAN_OWNER_MODE="1")
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import importlib, plan
+    return importlib.reload(plan)
+
+
+def put(tmp, *extra, **kw):
+    e = {"id": "ent", "status": "running", "next": {1: "A", 2: "B"}}
+    e.update(kw)
+    os.makedirs(os.path.join(str(tmp), "plan"), exist_ok=True)
+    with open(os.path.join(str(tmp), "plan", "plan.yaml"), "w") as f:
+        yaml.safe_dump({"entries": [e] + list(extra), "migrated_at": "2026-10-01T00:00:00+00:00"}, f)
+
+
+def wait(plan, n, on):
+    plan.cmd_wait(argparse.Namespace(id="ent", n=n, on=on))
+
+
+@pytest.mark.parametrize("on", ["waits for room on lxplus, until 5 December",     # cc_disk, 11-30 22:37
+                                "Jean Zay sync",                                  # meeting plan, 12-01 00:36
+                                "the w3 and old generation workers ending"])
+def test_free_text_refused(tmp_path, on):
+    plan = load(tmp_path); put(tmp_path)
+    with pytest.raises(SystemExit) as x:
+        wait(plan, 1, on)
+    assert "names nothing a tool can read" in str(x.value)
+
+
+@pytest.mark.parametrize("on", ["FA-ccin2p3-12cb7292", "detach zngarch_prod6", "repo-reviewer aa2f7de38f319a5b0",
+                                "step 2 (its figures)", "other's adopted target", "on or after 2026-12-15", "E13191 acked"])
+def test_checkable_passes(tmp_path, on):
+    plan = load(tmp_path); put(tmp_path, {"id": "other", "status": "running"})
+    wait(plan, 1, on)
+
+
+def test_stale_decision_wait_over(tmp_path, monkeypatch):
+    # qn_embedding waited on "preproc_settle's adopted target (D624)" after D706 (12-01 17:26) adopted R
+    plan = load(tmp_path)
+    put(tmp_path, {"id": "preproc_settle", "status": "running"})
+    d = plan.load()[0]
+    e = d["entries"][0]
+    dec = {"D624": plan.parse("2026-11-28T19:09:00+00:00")}
+
+    class C:
+        def execute(self, *a):
+            class R:
+                def fetchall(_):
+                    return [("D706", "target preprocessing for all new runs (preproc_settle arm A2 keys)",
+                             "2026-12-01T17:26:00+00:00")]
+            return R()
+    monkeypatch.setattr(plan, "db", lambda: C())
+    monkeypatch.setattr(plan, "decision", lambda did: {"said_at": dec[did]} if did in dec else None)
+    w = "preproc_settle's adopted target (D624; 'the best preprocessing')"
+    assert "D706" in plan.wait_over(w, e, d)
+    dec["D624"] = plan.parse("2026-12-02T00:00:00+00:00")       # no decision after the one it names: still waiting
+    assert plan.wait_over(w, e, d) == ""

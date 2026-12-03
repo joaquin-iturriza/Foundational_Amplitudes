@@ -1612,6 +1612,65 @@ def waited_runs_ended(text):
                                                     "NODE_FAIL") for v in got.values())
 
 
+WAIT_TOKEN_RE = re.compile(r"%s|\b[DE]\d+\b|\ba[0-9a-f]{16}\b|\bdetach(?:ed)?\s+\w|\bsteps?\s+\d+|\b20\d\d-\d\d-\d\d\b"
+                           % RUN_ID_RE)
+
+
+def wait_checkable(text, d=None):
+    """A wait names something a tool can read: a run id, a decision or event id, an agent id, a detached job, a step
+    of an entry, a plan entry, a date, or an existing path (guardrails E1: "waits for room on lxplus, until 5
+    December" and "waiting on Jean Zay" were free text that nothing re-read)."""
+    text = str(text or "")
+    if WAIT_TOKEN_RE.search(text):
+        return True
+    ids = {e["id"] for e in (d or {}).get("entries", [])}
+    if any(re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(i), text) for i in ids):
+        return True
+    return any(os.path.exists(os.path.join(ROOT, w)) for w in re.findall(r"[\w.\-]+/[\w.\-/]+", text))
+
+
+def wait_over(text, e=None, d=None):
+    """Why a wait no longer holds, or '': its runs have ended; every plan entry it names (not its own) is done; or a
+    decision recorded after the newest one it names (or after the wait, when recorded) covers an entry it names
+    (guardrails E1: qn_embedding waited on "preproc_settle's adopted target (D624)" for two days after D706 adopted R)."""
+    if waited_runs_ended(text):
+        return "its runs have ended"
+    text = str(text or "")
+    others = [x for x in (d or {}).get("entries", []) if not e or x["id"] != e["id"]]
+    named = [x for x in others if re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(x["id"]), text)]
+    at = (e.get("step_waits_at") or {}).get(text) if e else None   # waits recorded before guardrails have none
+    if at and named and all(x.get("status") == "done" for x in named):
+        return "%s done" % ", ".join(x["id"] for x in named)
+    try:
+        return _decided_after(text, named, at)
+    except sqlite3.Error:
+        return ""
+
+
+def _decided_after(text, named, at):
+    c = db() if named else None
+    if not c:
+        return ""
+    since = None
+    for did in re.findall(r"\bD\d+\b", text):
+        x = decision(did)
+        if x and x["said_at"] and (since is None or x["said_at"] > since):
+            since = x["said_at"]
+    since = max([x for x in (since, parse(at) if at else None) if x], default=None)
+    if since is None:
+        return ""
+    try:
+        rows = c.execute("SELECT id, covers, said_at FROM decisions WHERE project=? AND in_force=1 ORDER BY said_at DESC",
+                         (PROJECT,)).fetchall()
+    except sqlite3.Error:
+        return ""
+    for did, cov, said in rows:
+        hit = [x["id"] for x in named if re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(x["id"]), cov or "")]
+        if said and parse(said) > since and hit:
+            return "%s, recorded after it, decides on %s" % (did, ", ".join(hit))
+    return ""
+
+
 def entry_reason(e, st, msgs, t, d, checks, sweeps):
     """(reason, since) of a running entry's next steps that can move (waits and held steps left out), every one of
     them in one reason (2026-11-09: steps 18, 19 and 21 came back one stop refusal at a time). A date wait (wait_date)
@@ -1620,8 +1679,9 @@ def entry_reason(e, st, msgs, t, d, checks, sweeps):
     ready, other = [], None
     for k in step_keys(e):
         w = (e.get("step_waits") or {}).get(k) or (e.get("step_waits") or {}).get(str(k))
-        if w and k not in held and waited_runs_ended(w):
-            return ("step %s waited on %s: those runs have ended (plan unwait it once read)" % (k, w[:120]), None)
+        over = w and k not in held and wait_over(w, e, d)
+        if over:
+            return ("step %s waited on %s: %s (plan unwait it once read)" % (k, w[:120], over), None)
         if w and k not in held and wait_due(w, t):
             ready.append((k, ("step %s waited until %s: the date has come (plan unwait it and take it)" % (
                 k, wait_date(w).isoformat()[:16]), None)))
@@ -1662,7 +1722,7 @@ def leave_problems(eid, t=None):
     out = []
     for k in [k for k, _ in nexts(e)]:   # not step_keys: its [1] for an entry with no next step flagged an empty step
         w = (e.get("step_waits") or {}).get(str(k)) or (e.get("step_waits") or {}).get(k)
-        if k in held or (w and not waited_runs_ended(w) and not wait_due(w, t)):
+        if k in held or (w and not wait_over(w, e, d) and not wait_due(w, t)):
             continue
         r = why_moves(e, st, msgs, t, d, checks, sweeps, key=k)
         if r and r[0].startswith("nothing in flight"):
@@ -2237,11 +2297,15 @@ def entry_status(d, st, events=None):
         if evs:
             why.append("open events %s with no owner working (%s)" % (", ".join(x[0] for x in evs[:5]),
                        "owner %s stopped, not resumed" % o["agent"] if o else "no owner launched"))
-        ended = [(k, w) for k, w in sorted((e.get("step_waits") or {}).items(), key=lambda kv: str(kv[0]))
-                 if waited_runs_ended(w)]
+        over = [(k, w, wait_over(w, e, d)) for k, w in sorted((e.get("step_waits") or {}).items(), key=lambda kv: str(kv[0]))]
+        ended = [(k, w) for k, w, o in over if o == "its runs have ended"]
         if ended:
             ids = sorted({r for _k, w in ended for r in wait_run_ids(w)})
             why.append("steps %s wait on runs that ended (%s)" % (", ".join(str(k) for k, _w in ended), ", ".join(ids)))
+        moved = [(k, o) for k, _w, o in over if o and o != "its runs have ended"]
+        if moved:
+            why.append("; ".join("step %s's wait is over: %s" % (k, o) for k, o in moved))
+        ended = ended or moved
         live_steps = {str(k) for k in step_keys(e)}     # a wait left on a dropped step wakes nothing
         due = [str(k) for k, w in sorted((e.get("step_waits") or {}).items(), key=lambda kv: str(kv[0]))
                if w and str(k) in live_steps and wait_due(w)]
@@ -3379,7 +3443,12 @@ def cmd_wait(a):
                         " (its open question holds steps %s)" % sorted(blocked_steps(e)) if blocked_steps(e) else
                         " (no open question)" if not open_question(e) else "",
                         a.id, a.n))
+        if not WAIT_USER_RE.search(a.on or "") and not wait_checkable(a.on, d):   # a user wait is its open ask's
+            sys.exit("plan: %s step %d waits on %r, which names nothing a tool can read. Name it: run ids, a decision or "
+                     "event id, an agent id, `detach <name>`, a step or entry, a date YYYY-MM-DD, or a path the step "
+                     "reads; work that waits on nothing of these is not waiting (do it, or drop it)" % (a.id, a.n, a.on[:80]))
         e.setdefault("step_waits", {})[str(a.n)] = a.on
+        e.setdefault("step_waits_at", {})[a.on] = now().isoformat()
     print("plan: %s step %d waits on: %s" % (a.id, a.n, a.on))
     ids = wait_run_ids(a.on)
     # what the supervisor will read: its RUN_DONE comes when these runs (per batch) have ended
@@ -3390,7 +3459,8 @@ def cmd_wait(a):
 def cmd_unwait(a):
     with transaction() as (d, st):
         e = entry(d, a.id)
-        (e.get("step_waits") or {}).pop(str(a.n), None)
+        w = (e.get("step_waits") or {}).pop(str(a.n), None)
+        (e.get("step_waits_at") or {}).pop(w, None)
     print("plan: %s step %d no longer waits" % (a.id, a.n))
 
 
