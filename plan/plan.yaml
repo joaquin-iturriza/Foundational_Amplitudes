@@ -80292,6 +80292,7 @@ entries:
   step_waits:
     '2': repo-reviewer acd93ce511183ee0c re-check after the loop_transfer_uudd owner fixes its FIX on 7b29da776 (zero-shot
       line scored against floor-clipped truth on 5000 other events); plottool is passed by both reviewers otherwise
+    '3': repo-reviewer acd93ce511183ee0c on 1ae417d2e; loop_transfer_uudd fix of 7b29da776
   handoff:
     state: 'Branch guardrails (worktrees/guardrails, 302b6944a..9ba38f800) holds: R1 plan.py C YAML parser (17-24 s -> 0.5
       s per plan call); C1/C2 config/decided.yaml + tools/decided.py + tests/test_decided_defaults.py + lr_law.require_audit;
@@ -80324,5 +80325,6 @@ entries:
   step_waits_at:
     '1': '2026-12-03T12:10:39+00:00'
     '2': '2026-12-03T12:58:36+00:00'
+    '3': '2026-12-03T13:20:06+00:00'
   blocks: guards live on SendMessage, the budget-range rule, the read gate, the mistake-rule wording
   blocks_steps: *id005
