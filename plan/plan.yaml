@@ -71927,6 +71927,14 @@ entries:
       physics levers coupling_scalars/internal_mass_scalars/offshell_per_event on (canonical table ''per-run''; no decision
       of Joaquin''s), fine_tune.target_stats own and lr_scale 1 (design; lr law on training.lr, HPO rule 2), evaluation.train_subsample
       2000 (train-subset eval only; canonical default 10000; no decision).'
+  - at: '2026-12-03T01:26:01+00:00'
+    text: '2026-12-03 ~01:30 UTC (owner a0ec2f7d5f2a0fbfd): step 5 read, per-process-standardized setup (before D737), every
+      one of 60 cells at 3 seeds, first 8 trials (D736); transfer_read.py @ef4c0834d. u u~ -> d d~ tree+loop over tree-only
+      ratio of 3-seed medians of med|ln| 1.18, 1.17, 0.41, 4.39, 1.10 at D 10^2..10^4 against bands 3.07, 2.80, 1.93, 11.5,
+      1.16: NO (0 of 5 in its favour; at 10^3 beyond the band against it, 1/0.41 = 2.44 > 1.93, which the 12:23 finding listed
+      as inside). scratch u u~ -> d d~ d6 at its first-8 best trial_0101: 7.46e-3 (was 6.22e-3 at the 16-trial trial_0201).
+      u u~ -> Z Z: tree+loop over scratch YES (4.69, 2.64 beyond bands 1.98, 1.40 at 10^2.5, 10^3); V/B over scratch YES (1.90,
+      2.92 beyond 1.73, 2.66 at 10^3, 10^3.5); tree+loop over tree-only NO. g g -> t t~: every comparison NO or between. figs/ltr_answer.png.'
   handoff:
     state: '2026-12-03 ~02:10 UTC. D746 rerun (shared standardization D737, muon_wd 0.01 / eta_min 1e-8 D738, fine-tunes parent_shared
       D746) in flight. Fixes: 0a2e2c96e + 03db05f59 (refuse_per_process_std refuses training fine-tunes with target_stats=own,
