@@ -71495,6 +71495,9 @@ entries:
     '5': FA-ccin2p3-fe760902 FA-ccin2p3-059a8e08 FA-ccin2p3-cb4b025d FA-ccin2p3-1ca19721 FA-ccin2p3-7511736c FA-ccin2p3-b4177752
       FA-ccin2p3-b8493795 FA-ccin2p3-69462553 FA-ccin2p3-c6b018a7 FA-ccin2p3-cef8c11e FA-ccin2p3-3a7f42a3 FA-ccin2p3-01e6b40c
       FA-ccin2p3-2f53ca76 FA-ccin2p3-2f32141c FA-ccin2p3-7f3f31bf FA-ccin2p3-b0ec2a9a FA-ccin2p3-7a0ac74e FA-ccin2p3-8b578f68
+    '6': 'FA-jeanzay-d4c0ac40 FA-jeanzay-63665ca1 FA-jeanzay-5e897ff5 FA-jeanzay-fdacdd3d FA-jeanzay-6d08b61f (pretrainings,
+      ~04:20 UTC: their checkpoints runs/ltu_pre_shstd_*/trial_000*_r1 feed the fine-tune wave) and detach ltu_shstd_scratch_drive
+      (30 scratch searches; their bests feed the seed reruns)'
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
