@@ -68869,8 +68869,7 @@ entries:
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
-    '19': the main session's answer on the wave-2 price (~101 GPU-h total at the slowest-GPU estimate, over D747's 100), asked
-      2026-12-03T10:10
+    '19': detach zng4_lr_defaults_retry (4 retried trials)
     '21': 'the D747 slim search zng4_slim_lr_defaults best trial: waves 2-3 wait on the wave-2 price answer (step 19)'
     '22': FA-ccin2p3-30b3cf91 FA-ccin2p3-c6f6acfa FA-ccin2p3-b158ca67 FA-ccin2p3-147ca45a FA-ccin2p3-2e17cb24 FA-ccin2p3-c5079450
   handoff:
@@ -69186,7 +69185,7 @@ entries:
   blocks: the LLoCa against slim verdict on Z+ng
   blocks_steps: *id003
   step_waits_at:
-    '19': '2026-12-03T10:10:22+00:00'
+    '19': '2026-12-03T20:32:49+00:00'
     '20': '2026-12-03T01:53:58+00:00'
     '21': '2026-12-03T10:10:31+00:00'
     '22': '2026-12-03T13:36:51+00:00'
