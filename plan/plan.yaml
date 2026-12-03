@@ -60093,9 +60093,9 @@ entries:
       - 'a figure fails the cold read: back to its owner'
   owner:
     agent: a2babc773664f7081
-    state: stopped
+    state: working
     since: '2026-12-03T21:17:08.022000+00:00'
-    state_at: '2026-12-03T23:02:17.203000+00:00'
+    state_at: '2026-12-03T23:08:21.409000+00:00'
     context: 277289
     context_at: '2026-12-03T22:42:13+00:00'
   designs:
