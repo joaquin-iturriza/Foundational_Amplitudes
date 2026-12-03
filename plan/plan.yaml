@@ -68783,6 +68783,15 @@ entries:
       h there. The six D749 runs were cancelled on Jean Zay and run on CC: FA-ccin2p3-30b3cf91, c6f6acfa, b158ca67 (LLoCa
       n=1,2,3), 147ca45a, 2e17cb24, c5079450 (slim n=1,2,3), all RUNNING. zng_collab_runs.json still names the cancelled Jean
       Zay ids and must be updated before the redraw.'
+  - at: '2026-12-03T13:37:15+00:00'
+    text: '2026-12-03 ~14:45 local. E14077 acked: the D749 CPU config checks FA-ccin2p3-9d285903 (LLoCa) and -455208e7 (slim)
+      composed, built and trained 67 steps (fwd+bwd), then were OOM-killed in 16 GB at their step-100 validation (eval batch
+      16384 on full 1e6 events, on CPU). No risk to the GPU runs: all six D749 runs on CC (32 GB host) are past step 1000
+      and its validation, at 0.073-0.077 s/step LLoCa (~4.1-4.3 h) and 0.109-0.141 s/step slim (~6.1-7.8 h), inside the 5
+      h / 9 h limits. Fixed the check (70f3c15e4): job_config_smoke_cpu.sh defaults to 2 steps, 2000 train/eval events, batch
+      64 (overrides after STEPS still win); re-check FA-ccin2p3-5e1a712a on zng1_lloca. zng_collab_runs.json now names the
+      CC ids (24ff692a4); step 22 waits on the six. Driver zng4_lr_defaults_waves23b alive (pid 625240); it keeps Jean Zay
+      out since trunk moved (Jean Zay queue ~91 h now, so no restart).'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
