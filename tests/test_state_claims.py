@@ -117,3 +117,10 @@ def test_instruction_to_agent_is_no_state_claim():
     assert nc.unread_claims([user("x"), say(s)]) == []
     assert nc.unread_claims([user("x"), say("Joaquin, the 16k searches are running.")])
     assert nc.unread_claims([user("x"), say("Joaquin, the owner says the 16k searches are launched.")])
+
+
+def test_failure_stated_by_rc_value_passes_unmentioned_refuses():
+    ev = "  E14975 12-04 00:10 FA       FAILED    catalog_case             ccmove2_copy_retry: 6 commands ended, rc=2 (3:rc=2)"
+    said = [user("x"), say("Joaquin, the ccmove2_copy retry is running again? No: it ended, four parts failed with rc=2.")]
+    assert nc.open_failures(said, lambda: ev) == []
+    assert len(nc.open_failures([user("x"), say("Joaquin, the ccmove2_copy retry job is running.")], lambda: ev)) == 1

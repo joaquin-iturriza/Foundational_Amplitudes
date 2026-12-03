@@ -125,6 +125,9 @@ def open_failures(records, events_fn):
         if len(w) < 6 or not re.fullmatch(r"E\d+", w[0]) or w[0] in said:
             continue
         msg = " ".join(w[6:])
+        # E14976: a failure the message states by its rc value ("failed with rc=2") is said, though not by event id
+        if any(r in said for r in set(re.findall(r"\brc=[1-9]\d*", msg))):
+            continue
         if (w[4] in ("FAIL", "RUN") or any(int(x) for x in re.findall(r"\brc=(\d+)", msg))) \
                 and _tokens(w[5], w[6] if len(w) > 6 else "") & words:
             out.append("%s says %s: an open failure contradicts a launch/running claim; read it and say it"
