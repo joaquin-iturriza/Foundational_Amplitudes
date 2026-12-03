@@ -69074,6 +69074,12 @@ entries:
     units: null
     start: '2026-12-03T11:17:56+00:00'
     at: '2026-12-03T11:17:56+00:00'
+  - batch: zng123_lr_fixed
+    wall_h: 9.0
+    jobs: 6
+    units: null
+    start: '2026-12-03T12:03:13+00:00'
+    at: '2026-12-03T12:03:13+00:00'
   ask: 'Scope: the Z+ng LLoCa search was widened at its window edges and extended from 8 to 16 trials; L-GATr slim had 8.
     Extend slim to 16 the same way (about 8 x 12.8 = 102 GPU-h), or read LLoCa at its first-8 best against slim at 8?'
   waiting_since: '2026-12-02T12:07:58+00:00'
