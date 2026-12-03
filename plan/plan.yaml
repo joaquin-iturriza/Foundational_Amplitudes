@@ -68916,6 +68916,18 @@ entries:
       mu_mse; lowest NLL was -4.1097 at 32000). 5e5 test events: med|ln ratio| 2.53e-3, med|Delta| 2.52e-3, MSE_std 1.39e-5
       (slim n=2 4.72e-4 / 7.61e-6). Figures redrawn (806866068); collect no longer overwrites stored points when a site read
       is pending (fixed in this turn).'
+  - at: '2026-12-03T22:41:42+00:00'
+    text: '2026-12-04. Why current-setup Z+ng LLoCa is worse than the earlier setup (Joaquin ''orders of magnitude worse...'').
+      Figures zng_collab_curves_{lloca,slim}, zng_collab_context (21808d403). n=1: earlier Adam 1e-3 run val mu-MSE 9.9e-8
+      (step 93k), current LLoCa at the carried lr 7.16e-3 1.75e-5 (step 98k), 177x; its validation rose from 3.0e-4 (10k)
+      to 1.1e-3 (50k) at peak lr and fell only as the cosine decayed. Old per-n search (batch 16384, b1_search.json) at n=1:
+      lr 1.8-2.2e-3 -> val 5.9e-8..1e-6, 8.2e-3 -> 1.1e-5, 1.2e-2 -> 2.9e-4; at n=2..4 val is flat or improves up to 1.5e-2.
+      Slim in the current setup reaches val 2.0e-7 at n=1. n=2 LLoCa point is a step-34k checkpoint at near-peak lr (6.97e-3),
+      before the cosine decay. n=3, 4: current LLoCa 3.89e-4 / 4.93e-4 vs earlier 1.54e-3 / old searched 1.64e-2: current
+      better. Config diff (config.yaml): Adam lr 1e-3 betas 0.99 vs MuonAdamW 7.157e-3 betas 0.9; ReduceLROnPlateau (factor
+      0.3, patience 10) + early stop 20k vs cosine 10% warm-up to 1e-8, no early stop; float64 vs float32; L2 0 vs 1e-8; diagrams
+      on vs off; seed 43 vs 42; train 5e5 (uq) vs 1e6 (uq2); same batch 1024, 2e5 steps max, target R, shared standardization,
+      mu_mse selection, clip 5.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
