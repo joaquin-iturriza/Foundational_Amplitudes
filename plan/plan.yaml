@@ -81317,6 +81317,11 @@ entries:
     2: 'send_check false refusals (Joaquin 16:43 ''I will tell you one last time to fix the hook''): worker aa50f4192ec5b3e58
       fixes non-figure files, pdf twins, batch captions, label guard sha1; replays today''s refusals; then send Joaquin the
       commit'
+    3: 'Checks for two misses of 2026-12-03: (a) an answer to a question of Joaquin''s written only as a plan finding (preproc_settle
+      13:51 UTC, why slim is slower) was never relayed; plan next lists a finding that answers one of his messages until the
+      main session has sent it. (b) an owner closed at its context limit with a ready submission unsent (loop_transfer_uudd
+      step 8, 30 reruns, args at cafc4202f); plan handoff refuses, or plan next flags it, while a step''s runs are ready to
+      submit. Each with a replay test on that case.'
   done_when: null
   notes_ref: null
   match: zz_guard_*
@@ -81383,6 +81388,11 @@ entries:
       if:
       - 'all today''s valid refusals pass and the replay is clean: send Joaquin the commit'
       - 'a valid send still refuses: fix it before reporting'
+    3:
+      feeds: which checks stop each failure mechanism
+      if:
+      - 'the checks catch both replayed cases (slim-verdict finding, 30 unsent reruns): merge them'
+      - 'a check misses a replayed case: revise it before merge'
   step_waits:
     '2': worker aa50f4192ec5b3e58
   handoff:
