@@ -60061,9 +60061,9 @@ entries:
         is adopted for good'
   owner:
     agent: a331421d16aeae130
-    state: working
+    state: stopped
     since: '2026-12-03T00:41:33+00:00'
-    state_at: '2026-12-03T01:52:30.026000+00:00'
+    state_at: '2026-12-03T02:01:49.224000+00:00'
     context: 185085
     context_at: '2026-12-03T02:12:04+00:00'
   designs:
