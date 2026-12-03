@@ -3222,6 +3222,37 @@ def ask_settled(ask, eid):
     return ""
 
 
+NAMED_CAP = 100.0     # CLAUDE.md GPU budget: work a decision of his names goes ahead while it stays under 100 GPU-h
+RANGE_RULE = "PLAN_BUDGET_RANGE"   # flag: the range reading below is live only once Joaquin takes its CLAUDE.md diff
+
+
+def price_low(ask):
+    """The lowest end of the price an ask quotes: the low end of a range ('93-114 GPU-h', 'from about 93 ... to about
+    114') when it gives one, else its largest GPU-h figure (the total); None without a figure."""
+    lows = [float(a) for a, _ in re.findall(r"(\d+(?:\.\d+)?)\s*(?:-|\u2013|to)\s*(?:about\s*)?(\d+(?:\.\d+)?)\s*GPU-h", ask)]
+    lows += [float(a) for a, _ in re.findall(r"from (?:about )?(\d+(?:\.\d+)?)\b[^.;]{0,80}?\bto (?:about )?"
+                                             r"(\d+(?:\.\d+)?)", ask)]
+    if lows:
+        return min(lows)
+    tot = [float(x) for x in re.findall(r"(\d+(?:\.\d+)?)\s*GPU-h", ask)]
+    return max(tot) if tot else None
+
+
+def budget_go(ask, eid, decisions):
+    """Behind RANGE_RULE (guardrails v): a GPU-budget ask on work a decision in force names is no question when its
+    price's range reaches below NAMED_CAP: an estimate of 101 GPU-h (93 to 114) held D747's Z+4g wave 2 from 11:10 to
+    12:15 on 2026-12-03. '' when the ask stands. `decisions` [(id, dict)] of the decisions in force to read."""
+    if not ENV.get(RANGE_RULE) or not ask.lstrip().startswith("GPU budget:"):
+        return ""
+    lo = price_low(ask)
+    named = [did for did, dd in decisions if dd and dd.get("in_force") and names_it(dd, did, eid)]
+    if lo is None or lo >= NAMED_CAP or not named:
+        return ""
+    return ("%s names this work and the price reaches %g GPU-h, below %g: submit it, setting the item's estimate to the "
+            "top of the range (site item set FA %s --est-gpu-hours <top>), and report what ran" % (
+                named[0], lo, NAMED_CAP, eid))
+
+
 def cmd_ask(a):
     """An open question on the entry. Only what needs the answer waits (CLAUDE.md 0g): the entry stays running, routed
     by plan next, and its step prompt names the question and what it blocks. --holds-all (the whole entry waits)
@@ -3246,6 +3277,11 @@ def cmd_ask(a):
         sys.exit("plan: --holds-all must say why nothing else in the entry can move without the answer, in at least "
                  "%d characters (otherwise pass --blocks: only what needs the answer waits)" % HOLDS_ALL_MIN)
     why = ask_settled(a.ask, a.id)
+    if not why and ENV.get(RANGE_RULE):
+        d0, _ = load()
+        e0 = entry(d0, a.id)
+        why = budget_go(a.ask, a.id, [(x, decision(x)) for x in
+                                      (e0.get("decisions") or []) + [item_decision(a.id)] if x])
     if why:
         sys.exit("plan: not asked, already settled: %s" % why)
     with transaction() as (d, st):
