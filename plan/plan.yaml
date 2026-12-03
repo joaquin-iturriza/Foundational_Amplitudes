@@ -59631,6 +59631,8 @@ entries:
     24: 'LLoCa Z+2g D749 point, next attempt only after Joaquin answers: (i) same config and lr 7.157e-3 at seed 43, ~4.1
       h on a CC V100, 4.7 GPU-h; or (ii) a lower lr for LLoCa n=2 only (his call, D749 fixes the lr). Then collect, curve-test,
       redraw the three collaborator figures'
+    25: LLoCa Z+2g current-setup run at a lower lr chosen by the owner (D749's 7.16e-3 diverged at step 38674), one run, for
+      the Z+ng collaborator figures
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -60087,6 +60089,11 @@ entries:
       - 'finishes without divergence and passes or fails the curve test: its point replaces the earlier-setup LLoCa n=2 point
         in the three figures, flagged as the others'
       - 'diverges again: its step and log go to Joaquin with the lower-lr option priced'
+    25:
+      feeds: 'Joaquin: ''Just give me a value for it'' (lower lr for LLoCa n=2)'
+      if:
+      - 'converges: redraw the three zng_collab figures with it'
+      - 'diverges again: next lower lr, same rule'
   owner:
     agent: a2babc773664f7081
     state: working
