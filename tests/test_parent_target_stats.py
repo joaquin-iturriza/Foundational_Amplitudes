@@ -140,11 +140,6 @@ def test_signed_magnitude_target_trains_on_abslog():
 
 
 
-if __name__ == "__main__":
-    for k, f in list(globals().items()):
-        if k.startswith("test_"):
-            f()
-            print("ok", k)
 
 
 def test_parent_stats_on_another_process_list_refused():
@@ -160,3 +155,32 @@ def test_parent_stats_on_another_process_list_refused():
             assert ok, names
         except ValueError:
             assert not ok, names
+
+
+def test_target_switch_vb_declared_only():
+    """An R parent's frozen stats (target_over_born false) under a V/B fine-tune are accepted only with
+    fine_tune.target_switch=vb (D748); the undeclared mismatch, and the reverse V/B -> R, stay refused"""
+    src = open(os.path.join(ROOT, "experiment.py")).read()
+    fn = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "check_frozen_target_over_born")
+    g = {}
+    exec(compile(ast.Module([fn], []), "experiment.py", "exec"), g)
+    chk = g["check_frozen_target_over_born"]
+    r_stats, vb_stats = {"target_over_born": False}, {"target_over_born": True}
+    vb, r = {"target_over_born": True}, {"target_over_born": False}
+    chk(r_stats, vb, {"target_switch": "vb"}, False)     # declared: accepted
+    chk(r_stats, r, {"target_switch": None}, False)      # same target: accepted
+    chk(r_stats, vb, {"target_switch": None}, True)      # own refits the target
+    for stats, cfg, ft in ((r_stats, vb, {"target_switch": None}), (r_stats, vb, None),
+                           (vb_stats, r, {"target_switch": "vb"})):
+        try:
+            chk(stats, cfg, ft, False)
+            raise RuntimeError(f"accepted {stats} -> {cfg} with {ft}")
+        except AssertionError:
+            pass
+
+
+if __name__ == "__main__":
+    for k, f in list(globals().items()):
+        if k.startswith("test_"):
+            f()
+            print("ok", k)

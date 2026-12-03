@@ -258,6 +258,19 @@ def parent_ckpt_exists(path):
     p = os.path.expandvars(str(path))
     return os.path.exists(p) or os.path.exists(p + ".gz")
 
+def check_frozen_target_over_born(stats, data_cfg, ft, own):
+    """The V/B target (data.target_over_born) must match the one the frozen stats were fitted on, unless the fine-tune
+    refits its target (own) or declares the switch: fine_tune.target_switch=vb fine-tunes a parent fitted on R onto V/B
+    under the parent's standardization (D748, D746); any other mismatch is refused."""
+    _vb_stats = bool(stats.get("target_over_born", False))
+    _vb_cfg = bool(data_cfg.get("target_over_born", False))
+    switch = str(ft.get("target_switch", None)) if ft is not None else "None"
+    if own or _vb_stats == _vb_cfg or (switch == "vb" and _vb_cfg and not _vb_stats):
+        return
+    raise AssertionError(f"frozen data stats were fitted with target_over_born={_vb_stats}, this run sets {_vb_cfg}"
+                         + " (a fine-tune from an R parent onto V/B declares fine_tune.target_switch=vb)")
+
+
 def refuse_per_process_std(data_cfg, n_processes, ft=None, train=True):
     """D737: no per-process standardization of the target in a multi-process run; D746: no fine-tune that trains on
     the target standardized with its own statistics (fine_tune.target_stats=own), whatever the process count: a target
@@ -1907,10 +1920,8 @@ class AmplitudeExperiment(BaseExperiment):
             _di_cfg = bool(self.cfg.data.get("dimensionless_inputs", False))
             assert _di_stats == _di_cfg, (f"frozen data stats were fitted with dimensionless_inputs={_di_stats}, "
                                           f"this run sets {_di_cfg}")
-            _vb_stats = bool(stats.get("target_over_born", False))
-            _vb_cfg = bool(self.cfg.data.get("target_over_born", False))
-            assert _own or _vb_stats == _vb_cfg, (f"frozen data stats were fitted with target_over_born={_vb_stats}, "
-                                          f"this run sets {_vb_cfg}")
+            check_frozen_target_over_born(stats, self.cfg.data, ft if ft_path is not None and not self.warm_start
+                                          else None, _own)
             _tp_stats = bool(stats.get("target_propagators", False))
             _tp_cfg = bool(self.cfg.data.get("target_propagators", False))
             assert _own or _tp_stats == _tp_cfg, (
