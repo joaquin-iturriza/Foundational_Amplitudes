@@ -10,7 +10,7 @@ cluster:
   request_gpus: 1
   mem: 32G
   cpus_per_task: 4
-  time: "10:00:00"   # the earlier float64 trials took 6.6-7.4 h (registry); float32 is not slower
+  time: "05:00:00"   # float32: A100 2.9 h + stages (wave 1, Jean Zay); V100 not measured, ~4.7 h from slim float64->float32 x0.64 on LLoCa float64 7.4 h; the driver adds x1.5
 paths: null
 sweep_name: zng4_lloca_lr_defaults
 base_config: ${PROJECT_DIR}/analysis/preproc_settle/zng_lloca_base

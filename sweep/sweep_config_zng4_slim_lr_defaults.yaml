@@ -10,7 +10,7 @@ cluster:
   request_gpus: 1
   mem: 32G
   cpus_per_task: 4
-  time: "16:00:00"   # the earlier float64 trials took 12.8-13.7 h (registry); float32 is not slower
+  time: "08:30:00"   # float32 V100 wave 1: 7.5-7.6 h training + sigma stage and scoring (FA-ccin2p3-d54374eb, -f4f5bc85, -4e4627d2); the driver adds x1.5
 paths: null
 sweep_name: zng4_slim_lr_defaults
 base_config: ${PROJECT_DIR}/analysis/preproc_settle/zng_slim_base
