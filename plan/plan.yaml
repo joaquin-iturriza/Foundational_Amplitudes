@@ -69325,12 +69325,6 @@ entries:
       (u u~ -> d d~) and TL3 FA-lxplus-d7243048 (g g -> t t~) parents end (copied to every site), then seed reruns 43/44'
     19: 'Maitre parent-seed control (D761): each ltumk_maitre_ftT cell''s first-8 best rerun from the Maitre T seed-43 parent
       FA-lxplus-4bf5efe7 (runs/ltu_pre_maitre_T/trial_0001) at seeds 42-44 (scripts/job_rerun_trial.sh)'
-    21: 'Cause of the rerun''s regression, A/B design (18 runs, ~4.5 GPU-h, CC; args scratchpad step20_args.txt): scripts/job_rerun_trial.sh
-      on ltumk_slim_scr_uubar_ZZ_nlo_d6/trial_0128 (scratch on R), ltumk_slim_ftT_uubar_ZZ_nlo_d6/trial_0057, ltumk_slim_ftT_gg_ttbar_nlo_d8/trial_0016
-      at seeds 42-44; A (rgA_s<seed>) = seed=<s> data.shared_standardization=true training.muon_weight_decay=0.01 training.cosanneal_eta_min=1e-08
-      (+ fine-tunes: parent runs/ltu_pre_shstd_T/trial_0000_r1/models/model_run0_best.pt, fine_tune.target_stats=parent_shared);
-      B (rgB_s<seed>) = A without the two Muon/cosine overrides; on the design reviewer''s PASS submit at site pick''s width,
-      collect, one figure per cell (old, new, A, B), GPU model per run'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -72683,9 +72677,6 @@ entries:
     '19': FA-lxplus-4bf5efe7
     '9': 'FA-lxplus-cc5e8b25 FA-lxplus-8d1da59d FA-lxplus-06458e9e FA-lxplus-73f947c9 FA-lxplus-c5f477fd FA-lxplus-892ae45f
       FA-lxplus-f43bb250 FA-lxplus-b6225b17 '
-    '21': 'FA-ccin2p3-11fe2d8e FA-ccin2p3-14b0bae7 FA-ccin2p3-19f0f13f FA-ccin2p3-1b9c0e83 FA-ccin2p3-22b4027c FA-ccin2p3-31469e64
-      FA-ccin2p3-4d3aa8a3 FA-ccin2p3-5ef58b5b FA-ccin2p3-6de886fd FA-ccin2p3-71bc8fcc FA-ccin2p3-74e23bba FA-ccin2p3-84b99435
-      FA-ccin2p3-9195b94f FA-ccin2p3-aa044fd3 FA-ccin2p3-b5b31273 FA-ccin2p3-b7cfbddc FA-ccin2p3-bb8dd9b8 FA-ccin2p3-ef0df568 '
     '8': FA-jeanzay-529af516 FA-jeanzay-6416a274 FA-jeanzay-e23c2058 FA-jeanzay-2b13ac73 FA-jeanzay-af932456 FA-jeanzay-78a474c7
       FA-jeanzay-87a250fc FA-jeanzay-2a523d45 FA-jeanzay-884352fb FA-jeanzay-0d429cf5 FA-jeanzay-fcec8837 FA-jeanzay-0e0f6e26
       FA-jeanzay-d61c5865 FA-jeanzay-823f91c9 FA-jeanzay-efd02248 FA-jeanzay-c390351a FA-jeanzay-afa3ca76 FA-jeanzay-3a321dac
@@ -73333,12 +73324,6 @@ entries:
       if:
       - 'parent ends clean and the ftT searches are done: submit the 30 reruns'
       - 'parent fails: fix it from its log, rerun it'
-    21:
-      feeds: 'why the D746 rerun is worse than the first run: the search''s lr/batch, D738''s fixed Muon/cosine settings,
-        or the parent swap with its standardization'
-      if:
-      - 'PASS: submit the 18 reruns'
-      - 'FIX: dead end, the question to Joaquin'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
