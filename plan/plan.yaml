@@ -68570,6 +68570,15 @@ entries:
       CPU smokes of the LLoCa Z+4g config at c96272866 (scripts/job_config_smoke_cpu.sh, 16 GB; the 2 GB site run --job and
       16 GB at batch 1000 were OOM): plain FA-ccin2p3-a20115f1 RUN_DONE (428 PEs computed on an EPYC 9335 node); with lap_pe_tables=[lap_pe.json,
       zng_v100.npz] FA-ccin2p3-bb0a06c3 served 428 with 0 computed.'
+  - at: '2026-12-03T00:49:53+00:00'
+    text: '2026-12-03 ~01:50 UTC. Wave-1 driver (step 19) could not place LLoCa trials 1-2 on lxplus: site submit refuses
+      --mem 32G with 4 CPUs (HTCondor gives 3000 MB per CPU) and drive.py raised CPUs for Jean Zay only. Fixed a247c274c:
+      Sweep.cpus_on asks lxplus ceil(M/3000 MB) CPUs (32G -> 11, checked; 8G -> 4 unchanged). tests/test_drive_repick.py:
+      10 pass, 1 fails unrelated (test namespace lacks a.yes). Driver stopped (pid 3517926) and restarted with --allow-jeanzay
+      (detach zng4_lr_defaults_wave1c); its re-pick moves queued CC trials to a site that ends them sooner (site pick 01:45:
+      CC wait 12.7 h, Jean Zay 240 free GPUs, plan all 6 on Jean Zay, ~15 h). CPU config checks FA-ccin2p3-0d48357c (LLoCa)
+      and -81afea3d (slim): float32, cosine, no EMA; slim trained 2 steps and scored 2000 train events; LLoCa trained and
+      entered its sigma stage; both still running at 01:44 (end not read).'
   step_waits:
     '5': 'on or after 2026-12-03T09:00: step 18''s slim production runs submitted by detach zngarch_prod6 (slim search ends
       ~Dec 3 07:00); laststep-val (repo reviewer PASS at 8f28bfc0a, merges cleanly into trunk at 32f6b64ed) is merged then'
