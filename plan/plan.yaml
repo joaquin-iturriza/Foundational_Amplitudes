@@ -69195,7 +69195,7 @@ entries:
     '22': FA-jeanzay-d13c341f FA-jeanzay-c9cc7475 FA-jeanzay-9b5c13b6 FA-jeanzay-e4992fc4 (the four retried Z+4g trials; figures
       at n=1..3 done 2026-12-03, redraw only if a search best changes)
     '23': 'the main session sending them: figures and captions handed back by the owner 2026-12-04 (806866068)'
-    '24': FA-ccin2p3-fb3d734e
+    '24': FA-ccin2p3-513453b4
   handoff:
     state: '2026-12-04. Step 22 (D749 Z+1g..3g figures) done: zng_collab_{lnratio,delta,mse} redrawn with current-setup points
       at every n (806866068); LLoCa n=2 = FA-ccin2p3-c6f6acfa''s best checkpoint before divergence (step 34000, val_loss_rebuilt
@@ -69528,7 +69528,7 @@ entries:
     '21': '2026-12-03T21:26:50+00:00'
     '22': '2026-12-03T21:26:48+00:00'
     '23': '2026-12-03T22:42:14+00:00'
-    '24': '2026-12-03T23:35:24+00:00'
+    '24': '2026-12-03T23:38:57+00:00'
   blocks: the four PENDING Jean Zay trials
   blocks_steps: *id003
 - id: loop_transfer_uudd
