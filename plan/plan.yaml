@@ -58042,6 +58042,14 @@ entries:
       D716 only), plan.yaml for ''more seeds''/''seed twin'', plan show extrap_explain): its live owner puts the question
       with each arm''s seed-twin cost. Step 2: deck copy panels (slides 16-17) renamed as copy_test.py after Joaquin''s 2026-12-01T23:01Z
       comments (a86180b5b and following); deck rebuilt 23 pages, 0 errors, 0 Overfull.'
+  - at: '2026-12-03T00:25:04+00:00'
+    text: '2026-12-03 (E13197): deck talks/progress_dec2026/main.pdf brought up to date at b7995cb29, 37 slides, 0 errors
+      0 Overfull, every page looked at. Only files whose sha1 is in .claude/.sent_figs: mimic_scatter, mimic_dists, mimic_kin
+      x8 (the sent versions were overwritten on disk at 959a1105a; redrawn byte-identical from mimic_kin.py @92fdbc8fe under
+      /usr/bin/python3 in a scratch copy) replace the unsent copy_kin_tth/ttz_talk panels; dan_v4_talk (error bars), dan_v4_heldboth_talk,
+      dan_v4_interp_talk; ltr_trainpre and ltr_train_{uubar_ddbar_qcdborn_nlo,uubar_ZZ_nlo,gg_ttbar_nlo}. Catalogue titles
+      made neutral (error bars overlap on 2->2, one loop, alpha_s dsigma). Not added (sent, not asked by the coordinator):
+      ltr_answer, ltr_edge_*, ltr_searchbest, legs_*, batch_frontier, the draft _med figures.'
   step_why:
     2:
       feeds: what we have on each meeting point, shown in one deck
