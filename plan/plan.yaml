@@ -74202,6 +74202,13 @@ entries:
       512; copy of 8 run families (12776 files, ~55 GB) to EOS cc_moved/runs running (detach cc_move_copy), CC source digest
       ccj_c70cbdae7ac2; caches needed on CC: v4 18 GB + Daniel b-free 15 GB (JZ sizes). site pick reads CC GPU wait ~19 h
       at 32G/4cpu now.'
+  - at: '2026-12-03T20:27:29+00:00'
+    text: '2026-12-03 21:30 CET (owner abd91df3a8f768342): CC move: all 12776 files on EOS (/eos/user/j/joiturri/cc_moved/runs)
+      digested on lxplus (FA-lxplus-3e125475: 0 absent); dst.json on CC; compare-and-delete running as CC CPU job ccj_c90aae7f370d
+      (slurm 65705774), read it with: site run --job --timeout 3600 --item catalog_case ccin2p3 FA -- bash scripts/job_cc_move.sh
+      delete. Then: prebuild the v4 and Daniel b-free caches on CC (scripts/job_mmap_prebuild.sh with gen_catalog_case.py
+      --prebuild-args v4_qn / dan_pid, --hdr=--mem=16G), then restart the driver at current trunk with --sites ccin2p3 jeanzay
+      lxplus. All 13 lr trials are IDLE on lxplus.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
