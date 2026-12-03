@@ -8,6 +8,8 @@ sys.path.insert(0, os.path.join(ROOT, ".claude", "hooks"))
 import cmdparse  # noqa: E402
 import submit_guard as g  # noqa: E402
 
+CHECK = g.decided_check     # taken at import: other submit tests stub g.decided_check for the rest of the session
+
 
 def script(text):
     f = tempfile.NamedTemporaryFile("w", suffix=".sh", delete=False)
@@ -20,7 +22,7 @@ def run(cmd, allows=lambda item, key: False):
     old = g._design_allows
     g._design_allows = allows
     try:
-        return g.decided_check(cmd, cmdparse.commands(cmd))
+        return CHECK(cmd, cmdparse.commands(cmd))
     finally:
         g._design_allows = old
 

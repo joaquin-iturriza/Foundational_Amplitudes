@@ -93,9 +93,10 @@ def bulk(cmd):
 
 
 def named_submissions(scan):
-    subs = [m.group(1, 2) for m in re.finditer(r"(?:^|[;&|(]|\$\()\s*site\s+submit\s+(\S+)\s+(\S+)\s+(\S+)", scan, re.M)
+    subs = [m.group(1, 2) for m in re.finditer(r"(?:^|[;&|(]|\$\()\s*site\s+submit\s+(\S+)\s+(\S+)\s+(\S+)([^;&|\n]*)", scan, re.M)
             # a site-bound CPU maintenance script acts on its own site's files: placement is not a choice
-            if not _allowlisted("site_bound_allowlist.txt", {m.group(3)}, "eq")]
+            if not _allowlisted("site_bound_allowlist.txt", {m.group(3)}, "eq")
+            and not re.search(r"(?:^|\s)--check(?:\s|$)", m.group(4).split(" -- ")[0])]   # --check submits nothing
     if re.search(r"sweep_manager\.py\s+submit|generate_sweep\.py[^;|&]*--submit|condor_submit|sbatch", scan):
         subs += [m.group(1, 2) for m in re.finditer(r"(?:^|[;&|(]|\$\()\s*site\s+run\s+(\S+)\s+(\S+)", scan, re.M)]
     return sorted(set(subs))
@@ -278,7 +279,8 @@ def submissions(cmd, segs):
             continue
         if os.path.basename(toks[0]) == "site" and len(toks) > 1:
             rest, verb = toks[1:], toks[1]
-            if verb == "submit" or (verb == "launch" and "add" in rest[:2]):
+            if (verb == "submit" and "--check" not in (rest[:rest.index("--")] if "--" in rest else rest)) or (
+                    verb == "launch" and "add" in rest[:2]):
                 out.append(items_of(rest))
             elif verb == "run" and "--" in rest:
                 k = rest.index("--")
