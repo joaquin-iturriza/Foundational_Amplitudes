@@ -71599,6 +71599,19 @@ entries:
       parent-seed factor <- measured T s42/s43 of the rerun; one pretraining per target and its cost <- D748 ('And I understand
       that you didn't do the V/b pretraining that I asked for?', ~60-70 GPU-h); ee_uu_nlo on R <- D375; tree pools on R <-
       D706; arms, D, seeds, steps <- D657/D702/D703/D633/D736
+    passed_at: '2026-12-03T11:47:04+00:00'
+    reviewer: 'D748 V/B tree+one-loop pretraining arm: configs ltu_pre_vb_TL1-3 and 15 ftTLvb differ from ltu_pre_shstd_TL*/ftTL
+      twins only in data.target_over_born, target_over_born_tree_r, target_over_born_on_r=[ee_uu_nlo] and the parent path
+      (diffed; DyHPO sampler seed differs as in every sibling); code committed 3e1c59ee9 (V/B on _nlo pools without R, trees
+      and ee_uu_nlo on R per D706/D375, fine-tune inherits the parent''s keys). Check 2: transfer_read.json (first run) u
+      u~ -> Z Z scratch V/B over R 1.90, 2.92 beyond bands 1.73, 2.66 at 10^3, 10^3.5; T+L fine-tune over scratch 4.69, 2.64
+      beyond 1.98, 1.40. Check 3: 3 seeds as the sibling cells, bands 1.16-17.7 from the passed D746 design, one pretraining
+      per target as D748 names. Cost ~41 GPU-h (train_cost.json ftTL medians 0.07-0.21 h, pretraining 0.2295 s/step slim TL3
+      batch 16384) inside D748''s ~60-70; CC free 8.3 GB now vs 1.45 GB. 8-trial 3/3/2 lr-only fine-tune searches as siblings;
+      HETEROSC+sign head, shared std, parent_shared unchanged; CPU smoke before the pretrainings. Searched: V/B pretrain,
+      target_over_born, over_born, trained on V/B, parent.*V/B, fair NLO in docs/results.tex, plan.yaml, decisions: no V/B
+      pretraining exists; related, not named in prior: sec:datasaving one-loop fine-tunes on V/B from tree parents and sec:kit-fairnlo''s
+      V/B baseline (neither pretrains on V/B).'
   step_waits:
     '6': detach ltu_shstd_ft_drive2 (30 fine-tune searches; the 29 Jean Zay quota failures requeued, penalty removed; CC+lxplus
       until Jean Zay is clean, then restarted with --allow-jeanzay) and detach ltu_shstd_scratch_drive3 (30 scratch searches,
