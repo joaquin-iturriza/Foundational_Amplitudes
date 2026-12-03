@@ -76512,7 +76512,7 @@ entries:
   step_waits:
     '8': driver catcase_lr_fullT_drive10 (pid 2930290, all sites); 13 lxplus trials FA-lxplus-ddc0f64b 929f8c18 13900d56 9370ddc1
       cc63ac32 734381a0 d6889786 6d12c0fe 2d119740 5e8f0cbf f573ac66 df06469c 0dfad9e0
-    '9': detach ccmove2_pack_copy (4 r2e tars to JZ STORE); CC delete ccj_01b8cd66298d (r2s); CC caches FA-ccin2p3-58c7dc89
+    '9': detach ccmove2_delete_read (CC deletes ccj_01b8cd66298d r2s, ccj_2f06d59364c3 r2e); CC caches FA-ccin2p3-58c7dc89
       FA-ccin2p3-f6294fbd; pool census ccj_7ec3db773f11
   handoff:
     state: '2026-12-03 22:20 CET (owner abd91df3a8f768342, closed at context limit). Step 8 (lr search at full T, design passed):
@@ -76667,7 +76667,7 @@ entries:
   step_waits_at:
     '7': '2026-12-03T04:34:34+00:00'
     '8': '2026-12-03T23:07:26+00:00'
-    '9': '2026-12-03T23:49:46+00:00'
+    '9': '2026-12-03T23:52:39+00:00'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
