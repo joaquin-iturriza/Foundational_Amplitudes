@@ -72863,9 +72863,9 @@ entries:
     - 9
   owner:
     agent: a1f0b388dac85e927
-    state: stopped
+    state: working
     since: '2026-12-02T22:08:11.997000+00:00'
-    state_at: '2026-12-03T13:13:12.747000+00:00'
+    state_at: '2026-12-03T14:00:05.917000+00:00'
     context: 273525
     context_at: '2026-12-03T13:04:25+00:00'
   findings:
