@@ -469,6 +469,9 @@ def plot(only=(), split=False, row=False):
             ps.save_panels(figs, os.path.join(HERE, "figs", f"target_{k}"))
             plt.close("all")
             continue   # the summary is the full figure's (written below only without split)
+        if row:   # a top tick on the frame edge has its label cut by the canvas: keep ticks off the top 8% of every y range
+            for a_ in axs[1:]:
+                lo_, hi_ = a_.get_ylim(); a_.set_yticks([t for t in a_.get_yticks() if lo_ <= t <= hi_ - 0.08 * (hi_ - lo_)]); a_.set_ylim(lo_, hi_)
         ps.process_label(axs[1 if row else 0], lab)   # row: the histogram's corner holds the legend
         if row:   # the histogram's empty upper-left area, so no panel's data range changes
             ps.legend(axs[0], "upper left", handles=axs[2].get_lines())
