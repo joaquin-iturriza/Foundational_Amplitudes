@@ -11,6 +11,8 @@ _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_
 source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
 echo "site=$CCORCH_SITE host=$(hostname) project=$PROJECT_DIR data=$DATA_DIR"
+# node-local space (a full /dev/shm kills every DataLoader at SemLock: ccwgslurm0106, 2026-12-03) and who holds it
+df -h /dev/shm /tmp 2>&1; ls -l /dev/shm 2>/dev/null | awk 'NR>1{n[$3]++; b[$3]+=$5} END{for(u in n) print "shm", u, n[u], "files", b[u], "bytes"}'
 python -c "import sys,torch;print(f\"python={sys.version.split()[0]} torch={torch.__version__} cuda={torch.cuda.is_available()} gpu={torch.cuda.get_device_name(0) if torch.cuda.is_available() else None}\")"
 # the attention kernel the model uses (xformers, CUDA only): a GPU it has no kernels for fails here, not in a trial
 # RUN_DONE (projects.toml end_markers) only when it passed: printing it holds this script to it (marker_producers);
