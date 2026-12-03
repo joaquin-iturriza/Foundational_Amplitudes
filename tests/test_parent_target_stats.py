@@ -145,3 +145,18 @@ if __name__ == "__main__":
         if k.startswith("test_"):
             f()
             print("ok", k)
+
+
+def test_parent_stats_on_another_process_list_refused():
+    """target_stats=parent reloads the per-process transforms by position: a run on another process list or order
+    than the one the stats record (data_stats.json "datasets") is refused, never silently given another pool's"""
+    amps = _amps()
+    tpp = [["log", "standardization"]] * 2
+    for names, ok in ((["a", "b"], True), (["b", "a"], False)):
+        e = _exp(); e._frozen_names = ["a", "b"]
+        try:
+            _method()(e, names, ["train", "val"], lambda r, n: amps[r], amps["train"], lambda n: 5, True,
+                      ["log", "standardization"], tpp, [0.0, 0.0], [1.0, 1.0])
+            assert ok, names
+        except ValueError:
+            assert not ok, names

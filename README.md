@@ -216,13 +216,20 @@ config without `base_config` must set `training.optimizer` (and, with a parent, 
     extra warm-up: `muon_warmup_steps`, `adamw_warmup_steps` and `moment_fill_steps` are 0, because none moved the
     results (D303, `docs/results.tex` `par:v4_warm_start_repairs`).
   - **Step 0**: the parent is validated on the new data before any update (`val_loss_step0`, the zero-shot point).
-  - **Data stats**: the parent's frozen `data_stats.json`: momentum scale always; target transform and mean/σ with
-    `fine_tune.target_stats: parent` (default; `own` refits them for a target the parent never saw and rewrites the
-    head to them, `map_head: true`); mass and off-shellness columns `mass_stats: parent`, `offshell_stats: parent`.
-    A parent run without `data_stats.json` is refused.
+  - **Target statistics**, one rule per case (D737, D746): the fine-tune never standardizes its target with its own
+    statistics.
+    - The parent's own process list, in its order: `fine_tune.target_stats: parent` (the default): the parent's
+      frozen transforms and mean and σ, stored by position; any other process set or order is refused (the stats
+      record their process list) and takes `parent_shared`.
+    - Any other target (a new process, a new loop order, a subset of the parent's): `fine_tune.target_stats: parent_shared`: the
+      transform (log, or signedlog for a signed pool) resolved on the target's own train split, standardized with the
+      parent's pooled mean and σ (its μ_N for a multiplicity-affine parent), so step 0 is the parent's zero-shot.
+    - `target_stats: own` is refused at init (`experiment.py` `refuse_per_process_std`).
+  - **Other stats**: the parent's frozen `data_stats.json`: the momentum scale always; mass and off-shellness columns
+    with `mass_stats: parent`, `offshell_stats: parent`. A parent run without `data_stats.json` is refused.
   - **Tokenizer and model**: the parent's `particle_tokenizer.json` (refused when missing under `use_PIDs`); the
-    parent's model block when it is another network than the config's; the parent's target keys (R or not) unless
-    `target_stats: own`. Init asserts that parent and child agree on the target definition.
+    parent's model block when it is another network than the config's; the parent's target keys (R or not). Init
+    asserts that parent and child agree on the target definition.
 
 ### Preprocessing
 
@@ -238,10 +245,10 @@ config without `base_config` must set `training.optimizer` (and, with a parent, 
   the run (`data_stats.json`).
 - **Pitfalls met, and what holds them now**:
   - per-process target standardization: refused at init (D737, `experiment.py` `refuse_per_process_std`);
-  - a fine-tune refitting the stats on its own data: the parent's frozen stats, refused without them;
+  - a fine-tune refitting the input stats on its own data: the parent's frozen stats, refused without them;
   - a fine-tune inheriting the R default while its parent trained without R: the parent's target keys are taken
     (`resolve_target_keys`), and a parent/child mismatch of the target asserts;
-  - `target_stats: own` with the parent's head in the parent's units: the head is rewritten (`map_head`);
+  - a fine-tune standardizing its target with its own statistics: refused (D746, `refuse_per_process_std`);
   - a slim parent of the other layout (`lgatr` 1.4.4 against 2.0) loading half its weights: refused
     (`_check_slim_layout`); `lgatr==2.0.0` is pinned;
   - a new run with off-shellness inputs but no W in `internal_mass_pdgs`: refused (D506);
@@ -273,6 +280,13 @@ config without `base_config` must set `training.optimizer` (and, with a parent, 
   `fidelity_schedule.t_steps`, `lr_law`, then on the cluster's login node `python sweep/generate_sweep.py --config
   sweep/<cfg>.yaml` and `python sweep/sweep_manager.py submit <sweep_dir>/<name>` (waves 3, 3, 2, chained).
   `sweep/drive.py` (state on a local machine, trials on any site) needs our `site` tool.
+- **Study generators are not the defaults.** These write the settings of their own study and differ from this guide;
+  never start a new run from them: `tools/catalog_ft.py` (`fine_tune.lr_scale` 1, `layer_decay` 1),
+  `sweep/gen_data_saving.py` (searches `lr_scale`, `layer_decay`, `cosanneal_warmup_frac`; WSD with `--wsd`/`--tmpl2`),
+  `sweep/gen_transfer_pilot.py` without `--canonical` (LLoCa, MSE, no R, searches L2, warm-up, floor, EMA, layer decay),
+  `sweep/gen_finale_het_sweeps.py` (LLoCa; its fine-tunes of the hp58 parent carry that parent's diagram encoder),
+  `sweep/gen_catalog_case.py` (`data.dimensionless_inputs: true`, an lr window centred at 3× the law, D696, and 4 trials per search), and
+  the per-arm job scripts (`scripts/job_catalog_v3_short.sh`, `job_catalog_norm.sh`: each arm's own hyperparameters).
 - **Paths and sites**: code asks `siteconf` for paths; job scripts source `sites/activate.sh`. On a new cluster add its
   entry to `sites/sites.yaml` (paths, partition, account, GPU flag) and a case to `sites/activate.sh`, or export
   `WORK`, `SCRATCH` and `DATA_DIR`. A checkout under `/sps`, `/lustre` or `/eos` is taken for one of our sites.
