@@ -72006,7 +72006,7 @@ entries:
       FA-jeanzay-008a394a FA-jeanzay-e70569c3 FA-jeanzay-49a47e4b '
     '10': detached job ltu_seedreruns_jz3_smoke (submits the smoke after 15:32 UTC, when the GPU gate's 60-min window clears;
       its end resumes the owner)
-    '11': FA-jeanzay-e6d68404 FA-jeanzay-90f51107 FA-jeanzay-8bfc7651 FA-jeanzay-ef11e31a
+    '11': mechanical-worker a1748a0c9aeb88e64 (tree-level zero-shot resubmit and the sofar redraw)
     '12': FA-ccin2p3-57a4b328 FA-ccin2p3-3dccfb7a
     '13': 'detached ltu_fttvb_launch: CPU smoke of ftTvb on CC after the GPU gate window clears ~15:34 CET, then drive.py
       over the 15 ftTvb searches (detach ltu_fttvb_drive)'
@@ -72583,7 +72583,7 @@ entries:
     '8': '2026-12-03T13:26:48+00:00'
     '9': '2026-12-03T13:40:50+00:00'
     '10': '2026-12-03T13:39:19+00:00'
-    '11': '2026-12-03T12:58:04+00:00'
+    '11': '2026-12-03T14:03:51+00:00'
     '12': '2026-12-03T13:02:17+00:00'
     '13': '2026-12-03T13:51:06+00:00'
     '14': '2026-12-03T13:54:12+00:00'
