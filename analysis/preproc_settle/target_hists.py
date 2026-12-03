@@ -409,6 +409,8 @@ def plot(only=(), split=False, row=False):
     standalone figures figs/target_<dataset>_{hist,ymin,shat}, each with its own legend (for the draft)."""
     import matplotlib.pyplot as plt
     import plot_style as ps
+    if row:   # canvas <= 585pt (the draft's paper_target, centred and included at 0.85, starts 3.5pt from the page edge)
+        ps.PLOT_W_IN = 2.1; ps.PLOT_H_IN = ps.PLOT_W_IN / ps.PANEL_ASPECT
     z = np.load(NPZ)
     maitre = set(maitre_spec())
     col = {"plain": ps.C.blue, "emis": ps.C.vermillion, "suprio": ps.C.green, "hybrid": ps.C.orange,
@@ -474,7 +476,7 @@ def plot(only=(), split=False, row=False):
                 lo_, hi_ = a_.get_ylim(); a_.set_yticks([t for t in a_.get_yticks() if lo_ <= t <= hi_ - 0.08 * (hi_ - lo_)]); a_.set_ylim(lo_, hi_)
         ps.process_label(axs[1 if row else 0], lab)   # row: the histogram's corner holds the legend
         if row:   # the histogram's empty upper-left area, so no panel's data range changes
-            ps.legend(axs[0], "upper left", handles=axs[2].get_lines())
+            ps.legend(axs[0], "upper left", handles=axs[2].get_lines(), fontsize=6.5)
         else:
             ps.legend(axs[2], "upper right", fontsize=7.5)   # the process label holds panel 0's corner
         ps.save(fig, os.path.join(HERE, "figs", f"target_{k}" + ("_row" if row else "")))   # row: Joaquin's draft format, one canvas, three panels
