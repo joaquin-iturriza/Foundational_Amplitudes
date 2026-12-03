@@ -67879,6 +67879,15 @@ entries:
       18 design; 0.1 edge and x3 widening <- D674 (the step 18 design's edge rule, work D674 approved); [c/3, 3c] <- HPO rule
       2's window shape, c from Joaquin's words 'sear around lr this search found' (D747); 8 trials <- D633 and HPO rule 5;
       100 GPU-h <- CLAUDE.md GPU budget with D747 naming the work
+    passed_at: '2026-12-03T00:25:48+00:00'
+    reviewer: 'Re-check after FIX: the separate GPU timing job is gone. Wave 1 (3+3 trials, 63 GPU-h at the float64 bound,
+      under D747''s 100 GPU-h) goes out at once with one CPU config check per network. The float32 rate is read per GPU model
+      from wave 1''s logs and prices the other 10 trials before wave 2 (above 100 GPU-h goes to Joaquin). Check 2: lr moves
+      val mu-MSE on this setup, LLoCa 8.9e-6 at 4.94e-3 against 2.8e-5 at 1.6e-3 (summary.txt), slim 2.38e-5 at 2.38e-3 against
+      2.06e-4 at 1.09e-3 (results/*.json), confounded with co-searched HPs as stated. Check 3: one seed (D645), bar 1.51 =
+      measured Z+ng 3-seed spread (d539s.json). Only the network and its lr window differ between arms; defaults match fa-canonical-setup
+      and D685, D737, D738, D709. Inherited keys named. Disk 6 x 41 MB vs 9.4 GB free on CC. Searched: zngarch, Z+4g, LLoCa
+      against, lr_defaults in docs/results.tex; D672, D674, D747 in site decisions; step 18 in the plan.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
