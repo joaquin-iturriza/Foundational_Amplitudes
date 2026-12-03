@@ -68938,9 +68938,6 @@ entries:
   - D628
   - D736
   next:
-    5: 'Seed reruns of the 5 former-edge fine-tune cells (s43/s44, tree-only T43 control s42-44 at ftT g g -> t t~ d5 and
-      ftT Z Z d6) and of the first-8 best of scratch u u~ -> d d~ d6 (trial_0101, s43/s44, + its seed-42 test eval), so every
-      cell has 3 seeds read at its first 8 trials (Joaquin 2026-12-02): 18 GPU reruns + 1 CPU eval; then transfer_read collect/read/summarize/plot'
     6: 'Rerun under shared standardization (D737), muon_wd 0.01 / eta_min 1e-8 fixed (D738), fine-tunes parent_shared (D746,
       fixes 0a2e2c96e, 03db05f59), configs @81c7da4b2; design passed 2026-12-03; CPU launch-path checks passed (FA-ccin2p3-201cf224
       scrvb, cb6e0c9b TL3 pretraining: one pooled mean 0.316, sigma 3.100 over 23 processes; 1df74c79 ftTL g g -> t t~ under
@@ -71503,7 +71500,6 @@ entries:
       standardi, loop_transfer, ltu_ in results.tex; loop_transfer/shared standard/parent_shared/target_stats in site decisions;
       only the tp3_gstd_r9 zero-shot work (another question).'
   step_waits:
-    '5': detach ltr_refill_step5 (collect of the 19 runs, CPU job ccj_79853aef00e3, then read/summarize/plot)
     '6': 'FA-jeanzay-d4c0ac40 FA-jeanzay-63665ca1 FA-jeanzay-5e897ff5 FA-jeanzay-fdacdd3d FA-jeanzay-6d08b61f (pretrainings,
       ~04:20 UTC: their checkpoints runs/ltu_pre_shstd_*/trial_000*_r1 feed the fine-tune wave) and detach ltu_shstd_scratch_drive
       (30 scratch searches; their bests feed the seed reruns)'
@@ -71955,11 +71951,6 @@ entries:
       ltu_sacct.txt, ltu_du.txt
     written: '2026-12-03T01:12:19+00:00'
   step_why:
-    5:
-      feeds: ltr_answer with all 60 cells at 3 seeds
-      if:
-      - 'all end clean: collect, redraw, hand back'
-      - 'a failure: read its log, fix, rerun that one'
     6:
       feeds: ltu_answer under the setup Joaquin agreed on (D737/D738/D746)
       if:
