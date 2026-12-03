@@ -15823,8 +15823,6 @@ entries:
       brief and hand-off; (2) a pre-send check comparing what goes to Joaquin (figures, results, questions) against that record;
       (3) event routing that wakes the main session and owners only for results and calls; (4) consolidation of the rule set
       so what remains is followed. Each part shown working by replaying the real cases through the real path.'
-    31: 'Check the D534 part 3 routing on its first real cases: a broken search trial acked as folded with no wake, and the
-      next lxplus ssh-master drop probed twice before ''down'''
     35: 'Refusal cost after the D558 fixes (133a1b102, 2026-11-25): python3 tools/token_share.py --refusals --since 2026-11-26T00:00
       --until 2026-12-03T00:00, per role and check against the 2026-11-09..23 window (13.7% of all tokens upper, 5.0% lower;
       main session 32.1%, owners 6.5%); per day, since the windows differ in length; add the after-window to par:refusal-cost'
@@ -16522,11 +16520,6 @@ entries:
       if:
       - 'a part replays clean on its cases: keep it, report with the cases'
       - 'a part fails a replay: redesign it before reporting'
-    31:
-      feeds: whether the routing works live
-      if:
-      - 'works: note it on the entry'
-      - 'fails: fix and replay'
     35:
       feeds: 'D558: whether the fixes cut the tokens spent after refusals'
       if:
@@ -16544,7 +16537,6 @@ entries:
       be started by hand)
     '30': the main session resuming this owner for part (3) routing (single run failures folded into their batch's result;
       probe_site tries ssh before DOWN), 2026-11-24
-    '31': '2026-12-03'
     '35': '2026-12-03'
   owner:
     agent: aa1b0df8208df7e6a
