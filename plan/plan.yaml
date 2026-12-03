@@ -80222,7 +80222,8 @@ entries:
       if:
       - 'PASS: merge, remove the worktree with scripts/remove_worktree.sh, report each guard live'
       - 'FIX: fix in the worktree, re-check with the same reviewer'
-  step_waits: {}
+  step_waits:
+    '1': 'a reviewer: repo-reviewer ae0542586415f7827 on e64bed6e8..guardrails2 and on trunk''s backlog'
   handoff:
     state: 'Branch guardrails (worktrees/guardrails, 302b6944a..9ba38f800) holds: R1 plan.py C YAML parser (17-24 s -> 0.5
       s per plan call); C1/C2 config/decided.yaml + tools/decided.py + tests/test_decided_defaults.py + lr_law.require_audit;
@@ -80254,4 +80255,4 @@ entries:
   blocks: read gate live; mistake-rule wording
   blocks_steps: *id005
   step_waits_at:
-    '1': '2026-12-03T12:01:37+00:00'
+    '1': '2026-12-03T12:10:39+00:00'
