@@ -216,4 +216,8 @@ def test_paraphrase_of_read_code_passes_but_launched_still_refused():
     assert rc.refusals(base + [a]) == [] and rc.refusals(base + [b]) == []
     assert rc.refusals([user("why?"), a])
     assert rc.refusals(base + [say("Joaquin, the lhe_pp_recipe runs are launched.")])
+    # the distinctive-word bypass is for "shows" only: committed / tested / fixed need their own kind of read
+    cg = [user("why?"), call("g2", "Read", {"file_path": "/x/context_guard.py"}), result("g2", "def context_guard(): pass"), say("Joaquin, nothing new."), user(HANDBACK),
+          say("Joaquin, the context_guard fix is committed and tested.")]
+    assert rc.refusals(cg)
     assert rc.refusals(base + [say("Joaquin, I checked the claim against the code and it holds.")]) == []

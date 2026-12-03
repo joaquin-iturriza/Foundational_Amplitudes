@@ -230,6 +230,7 @@ def refusals(records, msgs=None):
                 m = v.search(s)
                 if m and not NOT_YET.search(s[:m.start()]) and not kind.search(now if n == 0 else cmds):
                     if n and (CHECKED.search(s) and reads.strip() or
+                              (n == 4 or (n == 3 and s[m.end():].lstrip().startswith("by "))) and    # "shows"; "fixed by the cards" is no fix claim
                               any(d.group(0) in reads for d in DISTINCT.finditer(s))):
                         break
                     out.append("the claim '%s'" % s[:160])
