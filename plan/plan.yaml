@@ -16541,9 +16541,9 @@ entries:
       then 2026-12-10 re-measure
   owner:
     agent: aa1b0df8208df7e6a
-    state: working
+    state: stopped
     since: '2026-11-26T23:55:24+00:00'
-    state_at: '2026-12-03T00:09:25.054000+00:00'
+    state_at: '2026-12-03T00:20:08.627000+00:00'
     context: 265195
     context_at: '2026-12-03T00:18:49+00:00'
   designs:
