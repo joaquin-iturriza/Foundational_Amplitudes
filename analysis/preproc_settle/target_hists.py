@@ -235,6 +235,9 @@ def maitre_spec():
             "ee_tt_loop": (DS["ee_tt_loop"][1], t["ft A3 d10000"][0])}
 
 
+MAITRE_KEYS = ("ee_uug", "ee_uugg", "zg", "zgg", "zggg", "zgggg", "ee_tt_loop")   # maitre_spec's datasets
+
+
 def _learned_lnA(alpha, ptr, n, logD, on, members, sd):
     """(B,) ln sum_t exp(c_t) D_t of wrappers._asym_mu (its own c_t = sd * mean over the term's legs of the bounded
     per-particle readout), in the model's target units (ln|M|^2 minus the run's mean, a constant per process)."""
@@ -273,9 +276,12 @@ def maitre_remote(s):
         try:
             res[key] = _maitre_one(src, run, cap, kh, rebuild, torch)
             print(key, "done", flush=True)
-        except Exception as e:   # one run that cannot be rebuilt leaves the others' reads
-            print("MAITRE_FAIL", key, repr(e)[:400], flush=True)
+        except Exception as e:   # one run that cannot be rebuilt leaves the others' reads, and is recorded
+            res[key] = {"run": run, "fail": repr(e)[:400]}
+            print("MAITRE_FAIL", key, res[key]["fail"], flush=True)
     print("MAITRE " + json.dumps(res))
+    if any("fail" in d for d in res.values()):
+        sys.exit(1)
 
 
 def _maitre_one(src, run, cap, kh, rebuild, torch):
@@ -285,6 +291,13 @@ def _maitre_one(src, run, cap, kh, rebuild, torch):
     stem, target, _ = kh.parse(src)
     a_s = kh.target_info(kh.metadata(stem), target)[3]
     tmp = tempfile.mkdtemp(prefix="zz_probe_maitre_", dir=os.environ["SCRATCH"])
+    try:
+        return _maitre_read_pool(src, run, cap, rows, a_s, tmp, rebuild, torch)
+    finally:
+        shutil.rmtree(tmp, True)
+
+
+def _maitre_read_pool(src, run, cap, rows, a_s, tmp, rebuild, torch):
     pool = os.path.join(tmp, "pool.npy")
     np.save(pool, rows)
     np.save(pool[:-4] + ".alphas.npy", np.full(len(rows), a_s))
@@ -297,7 +310,6 @@ def _maitre_one(src, run, cap, kh, rebuild, torch):
     v = np.full(len(rows), np.nan)
     v[np.asarray(exp._role_perm["test"])[:len(lnA)]] = lnA
     assert np.isfinite(v).all(), f"{run}: an event without a learned factor"
-    shutil.rmtree(tmp, True)
     return {"run": run, "lnA": base64.b64encode(v.astype(np.float32).tobytes()).decode()}
 
 
@@ -306,8 +318,13 @@ def maitre_read(log):
     line = next(l for l in open(log) if l.startswith("MAITRE "))
     have = dict(np.load(NPZ))
     for k, d in json.loads(line.split(" ", 1)[1]).items():
-        have[f"{k}/lnA3"] = np.frombuffer(base64.b64decode(d["lnA"]), dtype=np.float32)
         have[f"{k}/A3run"] = np.array(d["run"])
+        if "fail" in d:
+            have[f"{k}/A3fail"] = np.array(d["fail"])
+            have.pop(f"{k}/lnA3", None)
+        else:
+            have[f"{k}/lnA3"] = np.frombuffer(base64.b64decode(d["lnA"]), dtype=np.float32)
+            have.pop(f"{k}/A3fail", None)
     np.savez_compressed(NPZ, **have)
     print("->", NPZ, sorted(k for k in have if k.endswith("/lnA3")))
 
@@ -341,7 +358,7 @@ NAMES = {"plain": "no preprocessing",
 
 
 # F of each curve: every curve is ln(|M|^2/F) up to a per-process constant, which the median subtraction removes
-# (module docstring); the Maitre curve is no training target, only ln|M|^2 - ln sum_t D_t at unit coefficients
+# (module docstring); the Maitre curve is the trained A3 model's remainder with its own learned c_t (maitre_spec)
 FNAME = {"plain": "$F=1$",
          "emis": r"$F=(4\pi\alpha_s)^q/\prod_k q_{\perp,k}^2$",
          "suprio": r"$F=\hat s^{4-N}(4\pi\alpha_s)^q N_c^{1+n_g}R$",
@@ -364,8 +381,9 @@ def _band(ax, x, v, nb, **st):
     return m
 
 
-def plot(only=()):
-    """only: the datasets to draw (default: all); the summary keeps the others' entries."""
+def plot(only=(), split=False):
+    """only: the datasets to draw (default: all); the summary keeps the others' entries. split: the three panels as
+    separate figures figs/target_<dataset>_panel_{a,b,c} (ps.panels, for the draft)."""
     import matplotlib.pyplot as plt
     import plot_style as ps
     z = np.load(NPZ)
@@ -377,6 +395,8 @@ def plot(only=()):
         if (only and k not in only) or f"{k}/lnM2" not in z.files:
             continue
         T = targets(z, k)
+        if k in MAITRE_KEYS and "dipole" not in T:
+            print(f"  !! target_{k}: no learned Maitre curve ({str(z[f'{k}/A3fail']) if f'{k}/A3fail' in z.files else 'not read yet: maitre-remote, maitre-read'})")
         v = {n: x - np.median(x) for n, x in T.items()}
         if k == "ee_tt_loop":
             X = [(z[f"{k}/beta"].astype(float), r"$\beta_t$ ($t\bar t$ frame)"),
@@ -387,8 +407,12 @@ def plot(only=()):
         else:
             X = [(np.log10(z[f"{k}/ymin"].astype(float)), r"$\log_{10}y_{\min}$," "\n" r"$y_{\min}=\min_{i<j}2|p_i\cdot p_j|/\hat s$"),
                  (0.5 * z[f"{k}/lnshat"].astype(float), r"$\ln\sqrt{\hat s}$," "\n" r"$\sqrt{\hat s}$ in GeV")]
-        fig, axs = ps.figure(1, 3)
-        axs = np.ravel(axs)
+        if split:
+            figs = ps.panels(3, width="half")
+            axs = [a for _, a in figs]
+        else:
+            fig, axs = ps.figure(1, 3)
+            axs = np.ravel(axs)
         lo, hi = min(x.min() for x in v.values()), max(x.max() for x in v.values())
         e = np.linspace(lo, hi, 61)
         for n, x in v.items():
@@ -406,6 +430,10 @@ def plot(only=()):
             axs[i].set_xlim(a, b)
         ps.process_label(axs[0], lab)
         ps.legend(axs[2], "upper right", fontsize=7.5)   # the process label holds panel 0's corner
+        if split:
+            ps.save_panels(figs, os.path.join(HERE, "figs", f"target_{k}_panel"))
+            plt.close("all")
+            continue   # the summary is the full figure's (written below only without split)
         ps.save(fig, os.path.join(HERE, "figs", f"target_{k}"))
         plt.close(fig)
         iq = lambda x: float(np.subtract(*np.quantile(x, [0.84, 0.16])) / 2)   # noqa: E731
@@ -413,6 +441,11 @@ def plot(only=()):
                        "slope_x1": float(np.polyfit(X[0][0], x, 1)[0])} for n, x in v.items()}
         summ[k]["dipole_share_on"] = float(np.mean(z[f"{k}/on"]))
         summ[k]["n"] = int(len(z[f"{k}/lnM2"]))
+        if "dipole" not in v and z[f"{k}/on"].any():   # a process with singular terms but no Maitre curve: say why
+            summ[k]["dipole_missing"] = (str(z[f"{k}/A3fail"]) if f"{k}/A3fail" in z.files
+                                         else "no trained Maitre model on this process alone")
+    if split:
+        return   # the summary is the full figures'
     json.dump(summ, open(sf, "w"), indent=1)
     print("TARGETS " + json.dumps(summ))
 
@@ -568,6 +601,8 @@ if __name__ == "__main__":
     c, only = sys.argv[1], tuple(sys.argv[2:])   # collect|plot [dataset ...]
     if c == "maitre-spec":   # the argument maitre-remote takes
         print(base64.b64encode(json.dumps(maitre_spec()).encode()).decode())
+    elif c == "plot-split":
+        plot(only, split=True)
     elif c in ("maitre-remote", "maitre-read"):
         {"maitre-remote": maitre_remote, "maitre-read": maitre_read}[c](sys.argv[2])
     else:
