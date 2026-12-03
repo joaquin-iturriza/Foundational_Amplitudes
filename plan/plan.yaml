@@ -71887,6 +71887,8 @@ entries:
       its end resumes the owner)
     '11': FA-jeanzay-e6d68404 FA-jeanzay-90f51107 FA-jeanzay-8bfc7651 FA-jeanzay-ef11e31a
     '12': FA-ccin2p3-57a4b328 FA-ccin2p3-3dccfb7a
+    '13': 'detached ltu_fttvb_launch: CPU smoke of ftTvb on CC after the GPU gate window clears ~15:34 CET, then drive.py
+      over the 15 ftTvb searches (detach ltu_fttvb_drive)'
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -72449,6 +72451,7 @@ entries:
     '10': '2026-12-03T13:39:19+00:00'
     '11': '2026-12-03T12:58:04+00:00'
     '12': '2026-12-03T13:02:17+00:00'
+    '13': '2026-12-03T13:51:06+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
