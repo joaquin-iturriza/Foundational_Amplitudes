@@ -69537,7 +69537,7 @@ entries:
     agent: ad265d1203c68f02f
     state: working
     since: '2026-12-03T14:54:15+00:00'
-    state_at: '2026-12-03T15:32:24.998000+00:00'
+    state_at: '2026-12-03T15:44:26.275000+00:00'
     context: 204555
     context_at: '2026-12-03T15:43:23+00:00'
   designs:
@@ -73290,9 +73290,9 @@ entries:
     - 8
   owner:
     agent: abd91df3a8f768342
-    state: working
+    state: stopped
     since: '2026-12-03T14:11:40+00:00'
-    state_at: '2026-12-03T15:31:34.134000+00:00'
+    state_at: '2026-12-03T15:33:37.616000+00:00'
     context: 219268
     context_at: '2026-12-03T15:43:25+00:00'
   findings:
