@@ -71261,6 +71261,27 @@ entries:
       D702, D703, D706, D707, D721, D633); batch searched <- D649/D700; lr windows <- sweep/lr_law.py (D686/D687); band 1.04-2.38
       <- relmeasure_cells.json measured spread; 2 of 5 D <- relmeasure outcome (one D can be an outlier); hours <- train_cost.json
       measured; CPU check only <- D734.
+    fix_at: '2026-12-03T00:26:18+00:00'
+    fix: '(1) Disk (check 14): the design gives no disk per run and defers the read to submission (''prune_site.sh if needed'').
+      CC /sps/lpnhe has 9.4 GB free now (512G size, 503G used, 99%, read 2026-12-03 with site run ccin2p3 FA -- df -h), and
+      the batch is 645 cell run dirs + 5 pretraining dirs; at the 15-35 MB per run measured for earlier CC cell runs that
+      is ~10-23 GB, which does not fit, and the first run''s outputs (kept as the per-process-standardized result) sit on
+      the same disk. Fix: read the per-run disk (run dir, checkpoints gzipped or not, eval_delta predictions, sweep dir, any
+      memmap cache the jobs share) from the first run''s ltumk_slim_* and ltu_pre_slim_* dirs (a CPU du job), multiply by
+      the jobs that exist at the peak (before any pruning the design can name), add shared caches, and show it fits CC''s
+      free disk with margin, or name where the rest goes (another site via site pick, with its free disk read; pruning only
+      of our cheap debris such as per-event predictions no open entry reads, or by prune_site.sh under its rules). (2) Overhead
+      (check 15): the ~54 GPU-h start-up and evaluation is an estimate (5 min a job) carrying 30% of the approved ~179 GPU-h,
+      while ~600 jobs of the identical setup (same configs, same scripts) ran in the first run; read their elapsed time minus
+      training time (sacct or the logs) and restate the total against D746''s ~179 GPU-h. (3) Check-field numbers (check 2):
+      ''u u~ -> Z Z fine-tunes 2.4-2.8x below scratch at D >= 10^3'' does not match analysis/loop_transfer_uudd/data/transfer_read.json:
+      ftTL over scr is 2.64, 2.22, 1.38 and ftT over scr 2.19, 2.34, 1.23 at D=10^3, 10^3.5, 10^4 (beyond band at 10^2.5 and
+      10^3 for ftTL: 4.68 vs band 1.98, 2.64 vs 1.40). Quote these. Everything else holds: the 64 configs at 81c7da4b2 differ
+      from ltu_pre_slim_*/ltumk_slim_* only by muon_weight_decay 0.01 and cosanneal_eta_min 1e-8 fixed (removed from the search
+      space), fine_tune.target_stats own -> parent_shared (30 fine-tune configs), parents renamed to ltu_pre_shstd_*, edge-repair
+      widenings and n_trials 16 reverted to 8 (D736), and new DyHPO sampler seeds (crc32 of the new names); shared_standardization
+      comes from the config/amplitudes.yaml default (82fefbc6f); no fine-tune target is in its parent''s recipe, so parent_shared
+      is the right statistic; 0a2e2c96e refuses target_stats=own on a training fine-tune with tests.'
   step_waits:
     '5': FA-ccin2p3-fe760902 FA-ccin2p3-059a8e08 FA-ccin2p3-cb4b025d FA-ccin2p3-1ca19721 FA-ccin2p3-7511736c FA-ccin2p3-b4177752
       FA-ccin2p3-b8493795 FA-ccin2p3-69462553 FA-ccin2p3-c6b018a7 FA-ccin2p3-cef8c11e FA-ccin2p3-3a7f42a3 FA-ccin2p3-01e6b40c
