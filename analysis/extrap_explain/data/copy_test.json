@@ -108,6 +108,7 @@
     "rms_q": 3.2430191367893713e-06
    }
   },
+  "DlessIn_swaptth": {},
   "v4_trial1262": {
    "v4_ddx_httx": {
     "stored": "zz_v4_long_best_cov_v4_long_hpo8_cc_68224_trial_1262/H3",
@@ -390,6 +391,22 @@
      0.22685951878890848,
      0.2341493311777399,
      0.24865198090449284
+    ]
+   }
+  },
+  "DlessIn_swaptth": {
+   "dc_gg_ttxh_at_dc_uux_ttxh": {
+    "n": 2000,
+    "per_layer": [
+     0.08862689586912122,
+     0.07961841734578812,
+     0.08405452312853538,
+     0.11630634155979852,
+     0.1223052508879191,
+     0.13492109320825713,
+     0.152277408714066,
+     0.14984371424176415,
+     0.1714387040712307
     ]
    }
   },
@@ -1232,19 +1249,53 @@
    "relabel_true_med_lo": 2.998314690589905,
    "separable_med": true,
    "verdict_med": "NO"
+  },
+  "DlessIn_swaptth|dc_gg_ttxh_at_dc_uux_ttxh": {
+   "n": 2000,
+   "shape_own": 0.17737413942813873,
+   "shape_nb": 0.47332993149757385,
+   "mse_own": 3.917424201965332,
+   "mse_nb": 1.5868502855300903,
+   "C": 0.3747367858886719,
+   "C_95": [
+    0.34623528718948365,
+    0.4025043539702892
+   ],
+   "relabel_net": 0.39419689774513245,
+   "relabel_true": 0.2895098924636841,
+   "var_t": 0.7816487550735474,
+   "var_tn": 0.9173541069030762,
+   "N_own_shape": 0.04000835493206978,
+   "slope": -0.011132364758917693,
+   "relabel_true_lo": 0.2604160405695438,
+   "med_shape_own": 0.28728532791137695,
+   "med_shape_nb": 0.4070119857788086,
+   "med_N_own": 0.07731841504573822,
+   "med_abs_log": 1.9891691207885742,
+   "med_abs_delta": 0.8631909489631653,
+   "separable": true,
+   "verdict": "NO",
+   "C_med": 0.7058399701956264,
+   "C_med_95": [
+    0.6537488237023353,
+    0.7474832341074943
+   ],
+   "relabel_true_med_lo": 0.3329531908035278,
+   "separable_med": true,
+   "verdict_med": "NO"
   }
  },
  "contrasts": {
-  "DlessIn vs DlessInNoDiag|dc_uux_ttxz_at_dc_gg_ttxz": "changes",
   "DlessIn vs DlessInNoDiag|dc_uux_gttx_at_dc_gg_gttx": "changes",
   "DlessIn vs DlessInNoDiag|dc_uux_ttxh_at_dc_gg_ttxh": "changes",
   "DlessIn vs DlessInNoDiag|dc_uux_ttxa_at_dc_gg_ttxa": "changes",
-  "v4_pid vs v4_qn|v4_ddx_wpwm_at_v4_uux_wpwm": "changes",
+  "DlessIn vs DlessInNoDiag|dc_uux_ttxz_at_dc_gg_ttxz": "changes",
   "v4_pid vs v4_qn|v4_epem_wpwm_at_v4_uux_wpwm": "changes",
-  "DlessInOrd vs DlessInOrd_notop|dc_uux_ttxz_at_dc_gg_ttxz": "changes",
+  "v4_pid vs v4_qn|v4_ddx_wpwm_at_v4_uux_wpwm": "changes",
   "DlessInOrd vs DlessInOrd_notop|dc_uux_gttx_at_dc_gg_gttx": "changes",
   "DlessInOrd vs DlessInOrd_notop|dc_uux_ttxh_at_dc_gg_ttxh": "changes",
-  "DlessInOrd vs DlessInOrd_notop|dc_uux_ttxa_at_dc_gg_ttxa": "changes"
+  "DlessInOrd vs DlessInOrd_notop|dc_uux_ttxa_at_dc_gg_ttxa": "changes",
+  "DlessInOrd vs DlessInOrd_notop|dc_uux_ttxz_at_dc_gg_ttxz": "changes"
  },
  "nearest": {
   "DlessIn": {
@@ -1679,6 +1730,7 @@
     "rank_of_N": {}
    }
   },
+  "DlessIn_swaptth": {},
   "v4_trial1262": {
    "v4_uux_wpwm": {
     "top5": [
