@@ -69649,7 +69649,7 @@ entries:
     decision: D761
   owner:
     agent: a3179cfe61f2eafad
-    state: working
+    state: closed
     since: '2026-12-03T16:41:20+00:00'
     state_at: '2026-12-03T22:36:17.332000+00:00'
     context: 272825
@@ -73219,39 +73219,29 @@ entries:
       V/B pretrainings: TL1 FA-jeanzay-6031da2a, TL2 FA-ccin2p3-41300f59, TL3 FA-ccin2p3-ae5affe1 running (step 8 waits on
       them).'
   handoff:
-    state: '2026-12-03 ~17:45 CET (owner ad265d1203c68f02f, closed near the context limit). Step 20 (regression cause): design
-      recorded ~17:40, design-reviewer agent a72a0c363c585a5e7 running; on PASS submit the 15 reruns (scripts/job_rerun_trial.sh
-      on CC trials ltumk_slim_scr_uubar_ZZ_nlo_d6/trial_0128, ltumk_slim_ftT_uubar_ZZ_nlo_d6/trial_0057, ltumk_slim_ftT_gg_ttbar_nlo_d8/trial_0016;
-      X1 = ''- wdfix_s<seed> seed=<s> training.muon_weight_decay=0.01 training.cosanneal_eta_min=1e-08''; X2 (fine-tunes)
-      = ''runs/ltu_pre_shstd_T/trial_0000_r1/models/model_run0_best.pt shp_s<seed> seed=<s> data.shared_standardization=true
-      fine_tune.target_stats=parent_shared'') at site pick''s width, ~4 GPU-h, record plan target first; collect with transfer_read.py
-      collect tag@probe (eval tags in $SCRATCH/zz_delta, copy to CC if run elsewhere), figure per cell with tools/plot.py.
-      Code check done: one-process shared standardization is a no-op (experiment.py 2721-2731). Step 9: 3-seed read done (217/225,
-      transfer_read_shstd.json + sofar 3-seed figures @f407d0b67/4040115ee); the 8 missing reruns (ftTL uudd d5, scrvb uudd
-      d6-d8, s43/s44) run on lxplus FA-lxplus-cc5e8b25 8d1da59d 06458e9e 73f947c9 c5f477fd 892ae45f f43bb250 b6225b17; then
-      copy their zz_delta dirs to CC, collect/read/summarize/plot/sofar. Standardization comparison figures figs_shstd/ltr_stdcmp_<target>_<arm>
-      (12) handed back, specs in scratchpad spec_stdcmp_*.json (uncommitted builder; must become a transfer_read subcommand
-      before sending). Step 13: ftTvb d4-d6 driver ltu_fttvb_drive (target_switch=vb, 830c1788c); step 15: ltu_hz16k_drive2
-      (30 searches 16000 steps, Jean Zay excluded: its sync times out at 120 s, checkout af9f3bd1b lacks 830c1788c; restart
-      drivers once a Jean Zay sync succeeds). Step 14: Maitre scratch driver ltu_maitre_scr (30 trials on Jean Zay PENDING;
-      its re-pick moves them when Jean Zay answers and another site ends them sooner); steps 17/18/19 wait on the Maitre parents
-      FA-ccin2p3-d0b9df75 (T s42), FA-lxplus-3ea566d9 (TL1), FA-lxplus-d7243048 (TL3), FA-lxplus-4bf5efe7 (T s43). Step 16
-      waits on the V/B parents FA-jeanzay-6031da2a, FA-ccin2p3-41300f59, FA-ccin2p3-ae5affe1.'
-    decisions: 'Joaquin''s: D762 (tree-level V/B fine-tunes keep the R parent''s standardization: fine_tune.target_switch=vb),
-      D761, D760, D758, D748, D746, D738, D737. Mine: target_switch as an explicit config key accepting only R->V/B (coordinator''s
-      spec, refuses every undeclared mismatch, test_target_switch_vb_declared_only); the 8 missing seed reruns sent to lxplus
-      per site pick (design''s seeds); the regression test''s cells (largest gaps beyond seed spread) and its X1/X2 split.'
-    ruled_out: fine_tune.target_stats=own for V/B fine-tunes (D746); a blanket parent_shared exemption of the target_over_born
-      check (replaced by the declared switch); sweep/rebalance.py for drive.py trials (it moves sweep_manager sweeps only);
-      one 8-entry figure per target for the standardization comparison (legend does not fit one plot box).
-    running: ltu_fttvb_drive, ltu_hz16k_drive2, ltu_maitre_scr (detach drivers); Maitre pretrainings FA-ccin2p3-d0b9df75,
-      FA-lxplus-4bf5efe7, FA-lxplus-3ea566d9, FA-lxplus-d7243048; V/B pretrainings FA-jeanzay-6031da2a, FA-ccin2p3-41300f59,
-      FA-ccin2p3-ae5affe1; 8 lxplus seed reruns (step 9); design-reviewer a72a0c363c585a5e7 (step 20).
-    files: experiment.py check_frozen_target_over_born, config/default.yaml fine_tune.target_switch, tests/test_parent_target_stats.py,
-      sweep/sweep_config_ltumk_shstd_ftTvb*.yaml (830c1788c); analysis/loop_transfer_uudd/transfer_read.py sofar (f407d0b67);
-      data/transfer_read_shstd.json, transfer_sofar.json (4040115ee); tools/plot.py asymmetric yerr; scratchpad missing8_ids.txt,
-      spec_stdcmp_*.json, cfgdiff/diff.txt, fttvb_launch2.sh
-    written: '2026-12-03T16:15:50+00:00'
+    state: '2026-12-03 ~23:40 CET (owner a3179cfe61f2eafad, closed near the context limit). Step 8 (8000-step tree + one-loop
+      V/B fine-tunes): all 15 searches done, 0 failed (E14862 acked); first-8 bests all on Jean Zay (data/fttlvb_bests.txt
+      @cafc4202f). NEXT: site pick FA --jobs 30 --hours 0.3 --allow-jeanzay, then submit the 30 seed 43/44 reruns (data/fttlvb_rerun_args.txt:
+      scripts/job_rerun_trial.sh -- <trial> - s<seed> seed=<seed>; the trial dirs are on Jean Zay, copy them where pick allots),
+      ~9 GPU-h; also the seed-42 bests need their test read (eval_delta); then transfer_read collect/sofar with the ftTLvb
+      arm. Step 21 (why the D746 rerun is worse): A/B design passed 16:59 UTC; 18 CC reruns in flight (data/step20_ids.txt;
+      ecb951b4 and 4b44d470 lost on ccwgslurm0106, replaced by 84b99435 rgB_s42r and 1b9c0e83 rgA_s42r on the interactive
+      partition); read per the design: old, new, A, B per cell, GPU model of each run, figure per cell. CC node ccwgslurm0106
+      has a full /dev/shm (other users'' files): excluded via sites.yaml cluster.exclude + drive.py (3f90f9434) and ExcNodeList
+      on pending jobs; drop the exclude when CC fixes it.'
+    decisions: 'Joaquin''s: D737, D738, D746, D748, D758, D760, D761, D762. Mine: step-21 A/B split (A = rerun setup at old
+      lr/batch, B = A with old muon_wd/eta_min as a named D738 diagnostic) after two FIXes; E14495 not moved (no site finishes
+      the CC queue sooner: lxplus not starting, Jean Zay Priority); the 16k/fttlvb/maitre/ftTvb drivers restarted for the
+      node exclude with --retry-failed limited to node losses; sofar draws cells with n<3 seeds open (repo-reviewer, 9ec883aed).'
+    ruled_out: 'X1 (per-process std, own target stats) in step 21: D737/D746 forbid it; site submit has no exclude key (only
+      drive.py reads sites.yaml cluster.exclude; hand submissions add --hdr=--exclude=ccwgslurm0106).'
+    running: drivers ltu_hz16k_drive4 (step 15), ltu_fttlvb16k_drive2 (step 16), ltu_fttvb_drive2 (step 13), ltu_maitre_scr2
+      (step 14), ltu_maitre_ftT_drive (step 17); step-21 reruns (data/step20_ids.txt); lxplus Maitre parents 4bf5efe7, 3ea566d9,
+      d7243048 (steps 18, 19); step-9 lxplus reruns cc5e8b25 8d1da59d 06458e9e 73f947c9 c5f477fd 892ae45f f43bb250 b6225b17.
+    files: analysis/loop_transfer_uudd/transfer_read.py (sofar fix 9ec883aed), data/transfer_sofar.json (5dbbd33f9), data/fttlvb_bests.txt,
+      fttlvb_rerun_args.txt, step20_args.txt, step20_ids.txt (cafc4202f); sweep/drive.py + sites/sites.yaml exclude (3f90f9434);
+      scripts/job_probe.sh /dev/shm print (8e839a8b1)
+    written: '2026-12-03T22:37:56+00:00'
   step_why:
     8:
       feeds: 'D748: does a V/B-trained tree + one-loop pretraining help the V/B fine-tunes on the one-loop targets'
