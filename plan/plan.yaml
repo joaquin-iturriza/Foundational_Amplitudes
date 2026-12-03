@@ -79096,6 +79096,13 @@ entries:
       redrawn, db9ebf451..), copy_shape_errors/variance gain the reverse row (blue squares; the arm was unlabelled and coloured
       as ''without diagrams'' before: fixed db9ebf451). results.tex ''The reverse direction (2026-12-03)'' 9ba41f597, captions
       c3d2c5120/758c02fe0. Repo review needed for eb3e22cc8..(copy_test.py, mimic_kin.py) and 4e7389de7.'
+  - at: '2026-12-03T10:05:50+00:00'
+    text: '2026-12-03: step 9 census (cpu_census.py @02ef83a78, data/cpu_census*.json*): one scan of every job log, CC 12512
+      and lxplus 882. 9669 scheduler jobs, 4585 built the llm4lhc encoder; none loads a parent trained in a known other kernel
+      family. 1228 jobs load one of 14 data_saving parents (dsave_parent_heldout_r4 310, treesin_r4 304, heldoutbbzz 124,
+      finale_zng_uq_w_noset 112, ...) whose training job left no log naming its node. Next: those parents'' own out_N.log
+      (GPU memory names the node type) through ''cpu_census.py parents ccin2p3'' (CC CPU job, read by detach cpu_census_parents).
+      Reads by EXTRAP_PARENT (this entry''s) were already re-read with the training basis (12-02).'
   step_waits_at:
     '9': '2026-12-03T09:39:21+00:00'
 - id: hp_defaults
