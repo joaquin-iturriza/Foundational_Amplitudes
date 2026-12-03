@@ -24,7 +24,7 @@ FIG = os.path.join(HERE, "figs", "zng4_arch_oldbests")
 RUNS = {"lloca": ("runs/preproc_zngarch_lloca_z4g/trial_2152", "FA-ccin2p3-a5fd10db", "FA-ccin2p3-305f599c"),
         "slim": ("runs/preproc_zngarch_slim_z4g/trial_0623", "FA-ccin2p3-f05bc596", "FA-ccin2p3-565381de")}
 LABEL = {"lloca": "LLoCa, diagram encoder on", "slim": "L-GATr slim"}
-STYLE = {"lloca": ("vermillion", "o"), "slim": ("blue", "s")}
+STYLE = {"lloca": ("vermillion", "o"), "slim": ("blue", "o")}
 
 SITE = r'''
 import json, sys
@@ -79,8 +79,8 @@ def plot():
     fig, (a, b) = ps.figure(ncols=2)
     for k in RUNS:
         c, m = STYLE[k]
-        a.stairs(d[k]["hist"], edges, color=getattr(ps.C, c), label=LABEL[k])
-        b.plot(eps, d[k]["exceed"], color=getattr(ps.C, c))
+        a.stairs(d[k]["hist"], edges, color=getattr(ps.C, c))
+        b.plot(eps, d[k]["exceed"], color=getattr(ps.C, c), label=LABEL[k])
         b.plot([d[k]["med_abs"]], [0.5], m, color=getattr(ps.C, c))
     a.set_yscale("log")
     a.set_xlabel(r"$\Delta=\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$")
@@ -89,8 +89,7 @@ def plot():
     b.set_xlabel(r"$\epsilon$")
     b.set_ylabel(r"$P(|\Delta|>\epsilon)$")
     b.plot([], [], "o", color=ps.C.grey, label=r"$\mathrm{med}\,|\Delta|$ at $P=1/2$")
-    ps.legend(a, "upper left")
-    ps.legend(b, "lower left")
+    ps.legend(b, "lower left")   # one legend: both panels draw the same two networks in the same colours
     ps.process_label(a, r"$q\bar q\to Z+4g$")
     ps.save(fig, FIG)
 
