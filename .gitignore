@@ -69,6 +69,7 @@ data/*.dat
 # Generated figures (all formats; already-tracked figures stay tracked)
 *.pdf
 *.legend.txt
+*.data.json
 
 # Profiling / smoke scratch outputs
 compare_models/_probe_*

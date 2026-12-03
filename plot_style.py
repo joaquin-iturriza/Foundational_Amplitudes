@@ -1488,6 +1488,11 @@ def write_legend_txt(base: str, labels: list, warns=(), ylabels=(), fig=None) ->
                 f.write("ylabel: " + y.replace("\n", "\\n") + "\n")
         for lab in labels:
             f.write(lab.replace("\n", "\\n") + "\n")
+    if fig is not None:     # the plotted values, so a number quoted from the figure traces to it (relay_check.py)
+        with open(base + ".data.json", "w") as f:
+            json.dump([[np.asarray(a.get_xydata(), float).tolist() for a in ax.lines] +
+                       [np.asarray(c.get_offsets(), float).tolist() for c in ax.collections]
+                       for ax in fig.axes], f)
 
 
 def check_panels(fig, name: str) -> None:
