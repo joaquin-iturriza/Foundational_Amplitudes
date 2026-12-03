@@ -69444,6 +69444,12 @@ entries:
     units: null
     start: '2026-12-03T20:34:16+00:00'
     at: '2026-12-03T20:34:16+00:00'
+  - batch: zng_slim_speed
+    wall_h: 1.0
+    jobs: 1
+    units: null
+    start: '2026-12-03T23:32:46+00:00'
+    at: '2026-12-03T23:32:46+00:00'
   ask: 'Scope: cancel the four Z+4g lr-search trials retried on Jean Zay (lost on the broken CC node), part of D747?'
   waiting_since: '2026-12-03T22:20:48+00:00'
   searched: D747 approves the search; the 22:18 forbid names the collaborator figures' runs
