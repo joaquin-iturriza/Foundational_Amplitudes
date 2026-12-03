@@ -60071,9 +60071,9 @@ entries:
       - 'a run breaks: read its log, fix, rerun under the same design'
   owner:
     agent: a48b57363c0d47697
-    state: stopped
+    state: working
     since: '2026-12-03T17:09:59+00:00'
-    state_at: '2026-12-03T19:00:07.974000+00:00'
+    state_at: '2026-12-03T20:25:30.149000+00:00'
     context: 210453
     context_at: '2026-12-03T20:25:35+00:00'
   designs:
@@ -69590,7 +69590,7 @@ entries:
     agent: a3179cfe61f2eafad
     state: stopped
     since: '2026-12-03T16:41:20+00:00'
-    state_at: '2026-12-03T20:25:04+00:00'
+    state_at: '2026-12-03T20:25:31.512000+00:00'
     context: 236762
     context_at: '2026-12-03T20:25:16+00:00'
   designs:
@@ -73608,9 +73608,9 @@ entries:
     - 8
   owner:
     agent: abd91df3a8f768342
-    state: stopped
+    state: working
     since: '2026-12-03T14:11:40+00:00'
-    state_at: '2026-12-03T19:33:53.849000+00:00'
+    state_at: '2026-12-03T20:25:32.154000+00:00'
     context: 258131
     context_at: '2026-12-03T19:33:42+00:00'
   findings:
