@@ -68072,6 +68072,41 @@ entries:
       one seed per D645 as the n=4 trials, 1.51 bar from d539s.json. Disk 0.25 GB vs CC 8.3 GB free (df re-read now). Searched:
       Z+1g/2g/3g, zng1-3, zngarch, pre_zng, pre_slim3, uq2, zng_uq, multiplicity in docs/results.tex, plan show preproc_settle
       and zng_uq_benchmark, site decisions D20-D749.'
+  - at: '2026-12-03T23:20:37+00:00'
+    question: 'Joaquin 2026-12-03 23:07 ''What you say is not what suprio sees...'' (Suprio''s figure: L-GATr-slim and LLoCa-Transformer,
+      version 2.0, train in about the same time, Z+1g ~3.6 vs ~3.8 h, Z+4g ~5.05 vs ~5.0 h). Ours: slim 1.4-1.8x LLoCa per
+      step on Z+ng. Where does our slim step time go (data wait, forward/backward ops, the Muon Newton-Schulz step, width),
+      and is the gap a setting of ours?'
+    prior: 'tab:arch (docs/results.tex 11060-11090): at ~1.6M params slim costs 74.3 against LLoCa''s 48.8 GFLOP/step (1.52x),
+      bs 1024 fwd+bwd, FLOPs only, no wall split. Finding 2026-12-03T13:51 (plan show preproc_settle): D749 first-1000-step
+      rates on CC V100-PCIE LLoCa 0.077/0.073/0.077 s/step n=1/2/3, slim 0.109/0.117/0.141; slim n=4 0.1234 (V100-SXM2); dtype,
+      checkpoint_blocks, num_workers, loader ruled out by config reading; no data/compute split was measured. job_step_profile.sh
+      catalog_case sets profiled catalog cells, not Z+ng. Searched: docs/results.tex (s/step, slim, throughput, tab:arch),
+      plan show preproc_settle, site decisions --project FA (slim, speed).'
+    measure: 'Per variant, 300 steps at batch 1024 float32 on one GPU, in one job (same GPU for all): avg s/iter (Finished
+      training), LLOCA_PROFILE_STEP data-wait vs step split (steps >=5), torch.profiler op tables (CPU and CUDA time) over
+      steps 200-209 for lloca_z4 and slim_z4, parameter count. Ratios slim/LLoCa per n, Muon minus Adam per network, slim
+      s/step against width (52/104, 16/32, 8/16).'
+    check: 'Step time moves with the network and n on existing runs (D749 logs: LLoCa flat 0.073-0.077 across n=1..3, slim
+      0.109->0.141), and with width (loop study: 38k-param slim at 0.55x LLoCa''s time, finding 13:51). Muon''s per-step cost
+      scales with the number of 2D matrices (slim 64 vs LLoCa 32), measured directly by the Adam variant.'
+    fixed: 'Everything of the D747/D749 sweep configs sweep/sweep_config_zng1_{lloca,slim}_lr_fixed.yaml and zng4_{lloca,slim}_lr_defaults.yaml
+      (base run dir + fixed_params, as run_trial.build_command passes them): data uq2 split, target R, float32, batch 1024,
+      HETEROSC, num_workers 2, layout 2.0 for slim, diagrams off; only training.iterations=300, evaluation and sigma stage
+      off, one change per variant. Script scripts/job_step_profile.sh STEP_PROFILE_SET=zng_slim_speed @089f632d6.'
+    control: LLoCa at the same n, data, batch, dtype, GPU and job; each one-change variant against its own as-run cell in
+      the same job.
+    seeds: Seed 42 (timing only; no accuracy read).
+    outcome: 'Yes (a setting of ours explains it): a variant that removes the gap (slim_z4_adam/lloca_z4_adam near 1 while
+      MuonAdamW is 1.4-1.8x, or the narrow slim at LLoCa''s time) or op tables showing slim''s excess in a component of ours
+      (wrapper, Muon, data). No: the excess sits in slim''s own layers at this width (op tables), reported with the numbers
+      and what was compared against Suprio''s setup (Adam, his widths and GPU not known: stated). COST: one job, 10 runs x
+      300 steps (~1-2 min each incl. load) ~0.5 GPU-h, CC V100 interactive if free (site pick), 1:30 limit. DISK: logs only,
+      under SCRATCH/zz_step_profile_<job> (~10 MB).'
+    sources: 'Joaquin 2026-12-03 22:58 ''I also asked you to explain why slim is slower, did you do that? what is the verdict?''
+      and 23:07 ''What you say is not what suprio sees...'' (the question); Joaquin 2026-12-03 ''NONONO, I DON''T WANT MORE
+      RUNS'' (respected: 300-step timing runs, no model kept, no Z+ng training); 1.4-1.8x measured in the D749 logs (finding
+      2026-12-03T13:51).'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
