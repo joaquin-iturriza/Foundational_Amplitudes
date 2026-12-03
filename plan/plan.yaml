@@ -68942,12 +68942,16 @@ entries:
   match: ltuudd_*
   evidence:
     runs:
+    - FA-ccin2p3-00e74499
     - FA-ccin2p3-1487d4b6
+    - FA-ccin2p3-1df74c79
+    - FA-ccin2p3-201cf224
     - FA-ccin2p3-29a954c0
     - FA-ccin2p3-779ffb09
     - FA-ccin2p3-b3b439d4
+    - FA-ccin2p3-cb6e0c9b
     - FA-ccin2p3-e6b1a0f4
-    commit: 8b7cb10f5
+    commit: 4aefe3d18
     paths:
     - analysis/loop_transfer_uudd/data/train_curves.json
     - analysis/loop_transfer_uudd/data/transfer_read.npz
