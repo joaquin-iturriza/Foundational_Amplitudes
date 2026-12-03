@@ -13,8 +13,10 @@
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
+set -o pipefail; rc=0   # a failed arm fails the job, and F25NET_DONE is not printed
 for ARM in ${ARMS:-baseline dimensionless dimensionless_context dimensionless_twin}; do
     python tools/factorised_2to4_net.py --parent "$PROJECT_DIR/runs/catalog_v3_short/$ARM" --v3-nfinal 5 \
-        --f24 "$SCRATCH/zz_factorised_v3_2to5" --out "$SCRATCH/zz_factorised_v3_2to5_net_$ARM" | sed -u "s/^/$ARM /"
+        --f24 "$SCRATCH/zz_factorised_v3_2to5" --out "$SCRATCH/zz_factorised_v3_2to5_net_$ARM" | sed -u "s/^/$ARM /" || { echo "FAILED arm $ARM"; rc=1; }
 done
-echo F25NET_DONE
+[ $rc = 0 ] && echo F25NET_DONE
+exit $rc

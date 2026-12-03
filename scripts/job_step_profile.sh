@@ -25,8 +25,8 @@ cd "$PROJECT_DIR"
 export LLOCA_PROFILE_STEP=1
 OUT="$SCRATCH/zz_step_profile_$SLURM_JOB_ID"; mkdir -p "$OUT"
 nvidia-smi --query-gpu=name --format=csv,noheader
-# the supervisor's end marker (RUN_SUMMARY ... rc=N): rc 1 when any profiled run failed, else the script's own status
-NFAIL=0; trap 'rc=$?; [ "$NFAIL" -gt 0 ] && [ "$rc" -eq 0 ] && rc=1; echo "RUN_SUMMARY step_profile ${SET:-default} failed_runs=$NFAIL rc=$rc"' EXIT
+# the supervisor's end marker (RUN_SUMMARY ... rc=N): rc 1 when any profiled run failed, else the script's own status; the trap exits with that rc (without it the job ended COMPLETED with all 16 runs failed, 2026-12-04)
+NFAIL=0; trap 'rc=$?; [ "$NFAIL" -gt 0 ] && [ "$rc" -eq 0 ] && rc=1; echo "RUN_SUMMARY step_profile ${SET:-default} failed_runs=$NFAIL rc=$rc"; exit $rc' EXIT
 SUB="$OUT/catalog_19.yaml"
 python - "$SUB" <<'PY'
 import random, sys, yaml

@@ -13,7 +13,9 @@ _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_
 source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
 P="$1"; SEED="$2"
+rc=0   # a failed run fails the job
 for T in 63 125 250 500 1000 2000 4000; do
   HP=$(python -c "import json; h=json.load(open('analysis/catalog_v2/solo16k_besthp_2to2.json'))['$P|$T']['hp']; print(' '.join(f'{k}={v}' for k, v in h.items()))")
-  python sweep/run_fixed_hp.py --config sweep/sweep_config_solo16k_t${T}_${P}.yaml --name solo16kseed_t${T}_${P}_s${SEED} --steps $T $HP seed=$SEED
+  python sweep/run_fixed_hp.py --config sweep/sweep_config_solo16k_t${T}_${P}.yaml --name solo16kseed_t${T}_${P}_s${SEED} --steps $T $HP seed=$SEED || { echo "FAILED T=$T"; rc=1; }
 done
+exit $rc

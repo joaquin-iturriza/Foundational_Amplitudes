@@ -11,4 +11,6 @@ _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_
 source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
 L="$1"; shift
-for s in "$@"; do python tools/eval_delta.py --out-dir "$SCRATCH/zz_delta_seeds" --seed "$s" --list "$L"; done
+rc=0   # a failed seed fails the job (the loop alone would end with the last seed's status)
+for s in "$@"; do python tools/eval_delta.py --out-dir "$SCRATCH/zz_delta_seeds" --seed "$s" --list "$L" || { echo "FAILED seed $s"; rc=1; }; done
+exit $rc

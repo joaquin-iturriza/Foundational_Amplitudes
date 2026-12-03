@@ -497,6 +497,44 @@ def decided_check(cmd, segs):
     return out
 
 
+# ------------------------------------------------------------------ launch path (Joaquin 2026-12-04)
+# "How are you still having wrong config path errors, are you fucking stupid? do you not know how to send a job?"
+# job_step_profile.sh got new launch code (c90b4c05e) and went straight to GPU job FA-ccin2p3-fb3d734e: all 16 runs
+# failed on a doubled path. A GPU submission of a job script whose file changed in a commit after the last COMPLETED CPU
+# check of it is refused. Shortcut: the registry has no partition column and `site run --job` leaves no record, so a CPU
+# check is a COMPLETED run of the script with est_gpu_hours 0 or NULL deployed at or after that commit.
+def _git(*args):
+    r = __import__("subprocess").run(["git", "-C", REPO] + list(args), capture_output=True, text=True, timeout=30)
+    return r.returncode, r.stdout.strip()
+
+
+def launch_check(cmd, segs, rev="HEAD"):
+    out = []
+    for site, project, script, item, est, _ in site_submits(segs):
+        p = _path(script)
+        if not os.path.isfile(p) or not asks_gpu(script):
+            continue
+        rel = os.path.relpath(os.path.realpath(p), os.path.realpath(REPO))
+        if rel.startswith(".."):
+            continue   # not a script of this repo
+        rc, last = _git("log", "-1", "--format=%H", rev, "--", rel)
+        if rc or not last:
+            continue
+        try:
+            c = sqlite3.connect("file:%s?mode=ro" % RUNS_DB, uri=True, timeout=10)
+            shas = [r[0] for r in c.execute("SELECT commit_sha FROM runs WHERE job=? AND state='COMPLETED' AND "
+                                            "(est_gpu_hours IS NULL OR est_gpu_hours=0)", (rel,)) if r[0]]
+            c.close()
+        except sqlite3.Error:
+            continue        # registry unreadable: not refused on a guess (as _registry)
+        if not any(_git("merge-base", "--is-ancestor", last, s)[0] == 0 for s in shas):
+            out.append("launch: `site submit %s %s %s` goes to a GPU but the script changed in %s after its last completed "
+                       "CPU check (none recorded: a CPU run of it with --est-gpu-hours 0, or config composition, model build "
+                       "and a forward/backward pass on a few events as `site run --job`); check it on CPU first "
+                       "(Joaquin 2026-12-04: \"do you not know how to send a job?\")" % (site, project, script, last[:9]))
+    return out
+
+
 # ------------------------------------------------------------------ budget (new)
 SUBMIT_VALUED = {"--branch", "--note", "--est-gpu-hours", "--hdr", "--env", "--item", "--expect"}
 
@@ -1237,7 +1275,7 @@ def problems(inp):
               ("design", design_check), ("budget", lambda: budget(cmd, segs)), ("data", lambda: data(segs)), ("rundir", lambda: rundir(segs)),
               ("expect", lambda: expect(segs)), ("epoch", lambda: epoch(segs)), ("wall", lambda: wall(segs)), ("cache", lambda: cache_delete(segs)),
               ("datadelete", lambda: data_delete(segs)), ("decided", lambda: decided_check(cmd, segs)),
-              ("interactive", lambda: interactive_check(cmd, segs)))
+              ("interactive", lambda: interactive_check(cmd, segs)), ("launch", lambda: launch_check(cmd, segs)))
     out = []
     for name, f in checks:
         if only and name not in only:

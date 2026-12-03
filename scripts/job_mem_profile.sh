@@ -16,9 +16,11 @@ cd "$PROJECT_DIR"
 if [ -n "${MEMPROF_NPROCS:-}" ]; then
   args=("$@"); out=""
   for ((i=0; i<${#args[@]}; i++)); do [ "${args[i]}" = "--out" ] && out="${args[i+1]}" && unset 'args[i]' 'args[i+1]'; done
+  rc=0   # a failed n-procs run fails the job
   for n in ${MEMPROF_NPROCS//:/ }; do
-    python tools/mem_profile_data.py "${args[@]}" --n-procs "$n" --out "${out}_n$n"
+    python tools/mem_profile_data.py "${args[@]}" --n-procs "$n" --out "${out}_n$n" || { echo "FAILED n=$n"; rc=1; }
   done
+  exit $rc
 else
   python tools/mem_profile_data.py "$@"
 fi

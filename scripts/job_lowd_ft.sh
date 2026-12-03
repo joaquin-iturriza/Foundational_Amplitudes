@@ -18,5 +18,7 @@ if [ "$M" = readout ]; then
   python tools/linear_readout.py --out "$SCRATCH/zz_lowd/readout" $CFGS
 else
   # FA_ONLY="r7_d3 ..." restricts to those cells (the smoke test); for a smoke, several methods: M="lpft l2sp freeze"
-  for m in $M; do python tools/lowd_ft.py --method "$m" --probe "$P" --out "$SCRATCH/zz_lowd${FA_ONLY:+_smoke}" ${FA_ONLY:+--only $FA_ONLY}; done
+  rc=0   # a failed method fails the job
+  for m in $M; do python tools/lowd_ft.py --method "$m" --probe "$P" --out "$SCRATCH/zz_lowd${FA_ONLY:+_smoke}" ${FA_ONLY:+--only $FA_ONLY} || { echo "FAILED method $m"; rc=1; }; done
+  exit $rc
 fi

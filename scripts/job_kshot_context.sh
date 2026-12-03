@@ -37,12 +37,14 @@ for p in yaml.safe_load(open("recipes/catalog_2to4_heldout_orders.yaml"))["proce
         yaml.safe_dump({"processes": [p]}, open(f"{R}/2to4/{p['name']}.yaml", "w")); m += 1
 print(n, "new held-out,", m, "2->4 +g/+a recipes")
 PY
+rc=0   # a failed set fails the job
 for S in new43 2to4; do
     P=("$R/$S"/*.yaml); [ "$SMOKE" = smoke ] && P=("${P[@]:0:2}")
     mkdir -p "$OUT/$S"
     if [ "$SMOKE" = smoke ]; then
-        python tools/kshot_context.py --parent "$PAR" --ks 1 4 --draws 2 --steps 20 --save-dir "$OUT/$S" "${P[@]}"
+        python tools/kshot_context.py --parent "$PAR" --ks 1 4 --draws 2 --steps 20 --save-dir "$OUT/$S" "${P[@]}" || rc=1
     else
-        python tools/kshot_context.py --parent "$PAR" --save-dir "$OUT/$S" "${P[@]}"
+        python tools/kshot_context.py --parent "$PAR" --save-dir "$OUT/$S" "${P[@]}" || rc=1
     fi
 done
+exit $rc
