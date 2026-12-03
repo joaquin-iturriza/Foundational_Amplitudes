@@ -382,13 +382,17 @@ def sofar():
                     m.append(v)
                     out["cells"][f"{p}/{a}/d{k}/{which}"] = {"run": t, "med_abs_ln": None if np.isnan(v) else v}
                 new = which == "new"
-                ax.plot(d, m, ls="-" if new else "--", mfc=STY[a]["color"] if new else "none", **STY[a],
-                        label=SHORT[a] + (", shared std." if new else ", per-process std."))
+                ax.plot(d, m, ls="-" if new else "--", mfc=STY[a]["color"] if new else "none", **STY[a])
+        if p == PROBES[0]:   # legend: colour = network, filled solid / hollow dashed = target standardization
+            for a in STY:
+                ax.plot([], [], ls="-", label=SHORT[a], **STY[a])
+            ax.plot([], [], color="0.3", marker="o", ls="-", label="shared standardization")
+            ax.plot([], [], color="0.3", marker="o", mfc="none", ls="--", label="per-process standardization")
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(YLAB)
         ps.process_label(ax, LAB[p])
     ps.layout(fig); ps.apply_headroom(fig)
-    ps.legend(np.ravel(axs)[0], "lower left")
+    ps.legend(np.ravel(axs)[0], "upper right", ncol=2)
     ps.make_room(np.ravel(axs)[0])
     os.makedirs(FIG, exist_ok=True)
     ps.save(fig, os.path.join(FIG, "ltr_sofar")); plt.close(fig)
