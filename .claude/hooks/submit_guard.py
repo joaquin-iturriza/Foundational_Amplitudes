@@ -448,11 +448,14 @@ def interactive_check(cmd, segs):
                 cpu_runs.append(pos[0])
     if gpu_h >= INTERACTIVE_MAX_GPUH:
         return out
-    seen = {}
+    seen, need = {}, {}
+    for site, script, gpu in evals:   # each job takes one GPU slot there, a CPU eval included (--interactive)
+        s = "ccin2p3" if site == "auto" else site
+        need[s] = need.get(s, 0) + 1
     for site, script, gpu in evals:
         for s in (["ccin2p3"] if site == "auto" else [site]):
             free = seen.setdefault(s, interactive_free(s))
-            if free >= 1:
+            if free >= need[s]:   # site pick offers the partition only when it holds the whole batch (interactive_pick)
                 out.append("interactive: `site submit %s ... %s` is an eval-only job (%s, %.2f GPU-h in all, under %g) and "
                            "%s's interactive partition has %d free GPU%s now: submit it with --interactive (Joaquin "
                            "2026-12-03: \"use an interactive session, how many times do I have to say this?\")%s"
@@ -462,7 +465,7 @@ def interactive_check(cmd, segs):
                 break
     for site in cpu_runs:
         free = seen.setdefault(site, interactive_free(site))
-        if free >= 1:
+        if free >= cpu_runs.count(site):
             out.append("interactive: `site run --job %s` runs an eval on CPU while %s's interactive partition has %d "
                        "free GPU%s: submit its job script with `site submit %s FA <job.sh> --interactive` (Joaquin "
                        "2026-12-03: \"use an interactive session\")" % (site, site, free, "s" if free != 1 else "", site))

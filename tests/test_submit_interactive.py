@@ -45,6 +45,14 @@ def test_gpu_eval_by_name_and_budget():
     assert run(c.replace("ccin2p3", "jeanzay") % "0.5", "ccin2p3=3") == []
 
 
+def test_whole_batch_must_fit():
+    """repo-reviewer FIX: site pick offers the partition only when it holds the whole batch."""
+    c = ("site submit ccin2p3 FA scripts/job_eval_delta.sh --item x --est-gpu-hours 0.2 -- runs/a; "
+         "site submit ccin2p3 FA scripts/job_eval_delta.sh --item x --est-gpu-hours 0.2 -- runs/b")
+    assert run(c, "ccin2p3=1") == []
+    assert len(run(c, "ccin2p3=2")) >= 1
+
+
 def test_training_and_cpu_run_job():
     assert run("site submit ccin2p3 FA scripts/job_catalog_v3_short.sh --item x --est-gpu-hours 0.5 -- a", "ccin2p3=3") == []
     assert len(run("site run --job ccin2p3 FA -- python tools/eval_delta.py runs/x", "ccin2p3=1")) == 1
