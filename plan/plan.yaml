@@ -68980,10 +68980,6 @@ entries:
       42/43, TL1-3) + 30 scratch searches by drive.py (detach ltu_shstd_scratch_drive, CC+lxplus); then their seed reruns;
       wave 2 (30 fine-tune searches, 60 seed reruns, 45 T-43 controls) on the pretrainings'' checkpoints, placed on the free
       disk read at its submission'
-    7: 'Results so far (D746 rerun): test re-read of the 56 finished searches'' first-8 bests on CC (eval_delta, FA-ccin2p3-b1c09e46
-      d205b4c8 2b12770d a3b02016 3524e9ee 21c79064; the 16 lxplus/Jean Zay bests copied to CC), then transfer_read collect/read
-      with LTR_FAM=ltumk_shstd_, figure per target of med|ln| against D_train, scratch / tree-only / tree+one-loop fine-tune,
-      new filled, old hollow, seed 42'
     8: 'V/B arm (D748): design 11:43 under review; configs sweep/sweep_config_ltu_pre_vb_TL{1,2,3}.yaml, sweep_config_ltumk_shstd_ftTLvb_*
       @3e1c59ee9'
     9: Seed reruns s43/s44 of the 56 finished searches' first-8 bests and the 45 ftT controls from T seed 43 (scripts/job_rerun_trial.sh,
@@ -71618,7 +71614,6 @@ entries:
     '6': detach ltu_shstd_ft_drive2 (30 fine-tune searches; the 29 Jean Zay quota failures requeued, penalty removed; CC+lxplus
       until Jean Zay is clean, then restarted with --allow-jeanzay) and detach ltu_shstd_scratch_drive3 (30 scratch searches,
       CC+lxplus); then the seed reruns and T-seed-43 controls
-    '7': FA-ccin2p3-b1c09e46 FA-ccin2p3-d205b4c8 FA-ccin2p3-2b12770d FA-ccin2p3-a3b02016 FA-ccin2p3-3524e9ee FA-ccin2p3-21c79064
     '8': FA-ccin2p3-ea2da54a FA-ccin2p3-d9cb99ce
     '9': af39aa54e08f99ad8
   targets:
@@ -72124,12 +72119,6 @@ entries:
       if:
       - 'all end clean: seed reruns, wave 2, then transfer_read beside the first run''s result'
       - 'a failure: read its log, fix, rerun that one'
-    7:
-      feeds: 'Joaquin''s 2026-12-03 ''can you show the results we have for now?'': whether the shared-standardization rerun
-        moves the arms'' order'
-      if:
-      - 'arm order as in the first run: the seed reruns and controls go on as designed, read in full'
-      - 'order changed: shown to Joaquin as a question with the figure, seed reruns go on as designed'
     8:
       feeds: 'D748: does a V/B-trained tree + one-loop pretraining help the V/B fine-tunes on the one-loop targets'
       if:
