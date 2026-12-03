@@ -69405,8 +69405,8 @@ entries:
     state: working
     since: '2026-12-03T12:07:38.491000+00:00'
     state_at: '2026-12-03T12:47:36.042000+00:00'
-    context: 205944
-    context_at: '2026-12-03T12:45:30+00:00'
+    context: 287072
+    context_at: '2026-12-03T13:02:41+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
