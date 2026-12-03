@@ -69173,9 +69173,16 @@ entries:
     answers_after: '2026-12-02T08:05:07+00:00'
     covers:
     - loop_transfer_uudd
+  - said_at: '2026-12-03T14:51:10.475000+00:00'
+    text: Yes, send all those runs please
+    decision: D761
+    answers_after: '2026-12-03T14:47:17+00:00'
+    covers:
+    - loop_transfer_uudd
   decisions:
   - D628
   - D736
+  - D761
   next:
     8: 'V/B arm (D748): design 11:43 under review; configs sweep/sweep_config_ltu_pre_vb_TL{1,2,3}.yaml, sweep_config_ltumk_shstd_ftTLvb_*
       @3e1c59ee9'
@@ -69517,8 +69524,10 @@ entries:
       now'', D760 the 16000-step runs; none names Maitre at a cost); CLAUDE.md GPU budget (above 100 GPU-h: confirm); design
       passed review 2026-12-03'
     blocks: step 14 (the Maitre runs) only
-    blocks_steps: &id004
+    blocks_steps:
     - 14
+    answered_at: '2026-12-03T14:51:10.475000+00:00'
+    decision: D761
   owner:
     agent: a3416c6e3176a2657
     state: working
@@ -72924,22 +72933,6 @@ entries:
     '14': '2026-12-03T14:46:05+00:00'
     '16': '2026-12-03T14:37:32+00:00'
     '15': '2026-12-03T14:44:43+00:00'
-  ask: 'GPU budget: ~105 GPU-h, above 100 GPU-h with no decision covering it (D702 covered Michael''s 2026-12-01 setup, D748
-    the V/B arm). Joaquin, Michael asked on 2026-12-03 (''Please also run R only and Maitre for comparison''); ''R only''
-    is the R runs we already have, so this is Maitre (no physics factor; the network learns coefficients of the known one-loop
-    singular terms: Coulomb 1/beta and Sudakov log^2 on the tops, the beams'' dipoles) on the one-loop u u~ -> d d~ and g
-    g -> t t~, built exactly like the R cells. (1) Scratch: 2 targets x 5 D_train x 10 runs (8 trials + seeds 43, 44) at 0.087,
-    0.134, 0.22, 0.434, 0.434 h for D_train 10^2..10^4 (16000 steps at the top two, as the runs you just approved) = 26.2
-    GPU-h. (2) Fine-tuned from a Maitre tree-level pretraining: the same 26.2 GPU-h, plus the seed-43 parent control (30 runs,
-    7.9 GPU-h). (3) Fine-tuned from a Maitre tree + one-loop pretraining: 26.2 GPU-h. (4) The 4 Maitre pretrainings (tree-level
-    at seeds 42 and 43, tree + one-loop for each target), 64000 steps, ~4.3 h each = 17.2 GPU-h. Plus test reads ~1. On u
-    u~ -> d d~ there is no singular term at one loop, so Maitre there is just ln|V| with the factor off. Go at ~105?'
-  waiting_since: '2026-12-03T14:47:17+00:00'
-  searched: 'site decisions --project FA (D702 ~122 GPU-h Kraemer''s 2026-12-01 setup, D748 V/B arm, D725 ''r alone for now'',
-    D760 the 16000-step runs; none names Maitre at a cost); CLAUDE.md GPU budget (above 100 GPU-h: confirm); design passed
-    review 2026-12-03'
-  blocks: step 14 (the Maitre runs) only
-  blocks_steps: *id004
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
@@ -73281,7 +73274,7 @@ entries:
     searched: 'site decisions --project FA read for catalog_case placement and memory: D724 approves the comparison and its
       ~135 GPU-h, none sets in-memory loading or a CC disk prune for it'
     blocks: the 6 Daniel-catalogue trials
-    blocks_steps: &id005
+    blocks_steps: &id004
     - 8
   owner:
     agent: abd91df3a8f768342
@@ -75869,7 +75862,7 @@ entries:
   searched: 'site decisions --project FA read for catalog_case placement and memory: D724 approves the comparison and its
     ~135 GPU-h, none sets in-memory loading or a CC disk prune for it'
   blocks: the 6 Daniel-catalogue trials
-  blocks_steps: *id005
+  blocks_steps: *id004
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
@@ -80899,7 +80892,7 @@ entries:
     searched: 'CLAUDE.md: a change needing a setting I hold goes to me as a concrete diff; the main session tried (2)+(3)
       at 2026-12-03 11:59 and the permission check refused, asking Joaquin to run it; no decision records his answer'
     blocks: guards live on SendMessage, the budget-range rule, the read gate, the mistake-rule wording
-    blocks_steps: &id006
+    blocks_steps: &id005
     - 1
   owner:
     agent: a10c030b13864d8ce
@@ -80949,4 +80942,4 @@ entries:
     '2': '2026-12-03T12:58:36+00:00'
     '3': '2026-12-03T13:20:06+00:00'
   blocks: guards live on SendMessage, the budget-range rule, the read gate, the mistake-rule wording
-  blocks_steps: *id006
+  blocks_steps: *id005
