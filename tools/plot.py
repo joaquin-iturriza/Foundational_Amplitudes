@@ -11,7 +11,7 @@ A reader writes the spec (data and labels, no matplotlib); this draws it. Spec k
   arms      {arm: {label, color, marker, line, open, lw}} in legend order; color a plot_style.C name or a colour;
             label null draws without a legend entry; marker null draws the line alone; line "" draws markers alone
   process, process_loc   the process label and its corner;  legend   the legend's corner (default "upper left")
-kind "metric": records {arm, x, y, yerr?}; each arm's records sorted by x. Keys xlabel, ylabel, xscale, yscale
+kind "metric": records {arm, x, y, yerr? (a value, or [below, above])}; each arm's records sorted by x. Keys xlabel, ylabel, xscale, yscale
   ("log"|"linear"), xlim, ylim ([lo, hi], null keeps a side), xticks, sci_y (scientific y ticks), hline {y, label}.
 kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, two panels: its histogram (log counts) and
   P(|Delta| > eps) against eps, each run's median |Delta| marked at P = 1/2. Records {arm, edges, counts, eps, exceed,
@@ -66,7 +66,10 @@ def metric(ps, spec, recs):
         x, y = [d["x"] for d in r], [d["y"] for d in r]
         kw = _style(ps, a)
         if any("yerr" in d for d in r):
-            ax.errorbar(x, y, yerr=[d.get("yerr", 0) for d in r], capsize=2, **kw)
+            e = [d.get("yerr", 0) for d in r]
+            # [below, above] per point (a min-max band on a log axis) or one symmetric value
+            e = np.array([v if isinstance(v, (list, tuple)) else [v, v] for v in e], float).T
+            ax.errorbar(x, y, yerr=e, capsize=2, **kw)
         else:
             ax.plot(x, y, **kw)
     if spec.get("hline"):
