@@ -68829,6 +68829,13 @@ entries:
       Draft subsection text passed a fresh reviewer (3 rounds), scratchpad target_subsection.txt. rebuild_run.py REBUILD_SET
       now takes list values (ece2714a4); target_hists maitre-remote passes both Laplacian tables, for the four failed learned-coefficient
       reads (Z+g, Z+2g, u u~ g, t tbar loop).'
+  - at: '2026-12-03T16:04:42+00:00'
+    text: '2026-12-03 ~18:30 local. Full preprocessing formulas (Joaquin 2026-12-03 ''give me the full formulas for the preprocessings'')
+      written into the draft subsection (scratchpad target_subsection.txt), checked against experiment._physics_logF/_antenna_log/_iden_log,
+      physics_scales.qperp_logs/hybrid_cp, wrappers._asym_terms. As trained on the Z+4g fine-tunes (config.yaml on CC): A1
+      emission scales F=K prod s0/(q_perp^2), q_perp^2 = min s_ak s_bk/s_ab + m_k^2, no IDEN; A7 mass dimension F=K (shat/s0)^(4-N)
+      e^(-c_p), no IDEN; A2 antenna F=K/IDEN (shat/s0)^(4-N) N_c^(L+n_g) R, IDEN=864; K=(4pi alpha_s)^n_s (4pi alpha)^n_e,
+      alpha=1/132.507, s0=1 GeV^2. A1/A7 have no target_physics_iden key (predate D706''s default true).'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
