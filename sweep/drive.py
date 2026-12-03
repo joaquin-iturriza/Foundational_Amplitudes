@@ -341,10 +341,12 @@ class Sweep:
     def cpus_on(self, s):
         """Jean Zay takes no --mem: host RAM comes with the CPUs (gpu_p5 gives 3750 MB per CPU (scontrol MinMemoryCPU)),
         so a trial there asks the CPUs that hold its --mem"""
-        if s != "jeanzay" or not self.mem:
+        if s not in ("jeanzay", "lxplus") or not self.mem:
             return self.cpus
         m = re.match(r"(\d+(?:\.\d+)?)([GM])", str(self.mem), re.I)
         gb = float(m.group(1)) / (1024 if m.group(2).upper() == "M" else 1) if m else 0
+        if s == "lxplus":   # HTCondor gives 3000 MB per CPU; site submit refuses a --mem the CPUs do not hold
+            return max(self.cpus, math.ceil(gb * 1024 / 3000))
         return max(self.cpus, math.ceil(gb / 3.75))   # measured: scontrol MinMemoryCPU=3750M on gpu_p5 (2026-12-02, catcase trials)
 
     def submit(self, s, a, t0=None):
