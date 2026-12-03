@@ -60088,7 +60088,7 @@ entries:
     agent: a2babc773664f7081
     state: working
     since: '2026-12-03T21:17:08.022000+00:00'
-    state_at: '2026-12-03T22:23:54.433000+00:00'
+    state_at: '2026-12-03T22:28:13.861000+00:00'
     context: 211384
     context_at: '2026-12-03T22:28:17+00:00'
   designs:
@@ -73670,9 +73670,9 @@ entries:
     - 8
   owner:
     agent: aa0016f602ceb0f17
-    state: working
+    state: stopped
     since: '2026-12-03T22:04:11.990000+00:00'
-    state_at: '2026-12-03T22:21:45.711000+00:00'
+    state_at: '2026-12-03T22:24:47.178000+00:00'
     context: 124650
     context_at: '2026-12-03T22:28:19+00:00'
   findings:
