@@ -77029,7 +77029,7 @@ entries:
       - 'D interval at or below 0: no copy in either direction for t t~ H, the threshold is not mimicked'
   owner:
     agent: a3a5d2152d0fc9d0a
-    state: working
+    state: closed
     since: '2026-12-02T14:13:24+00:00'
     state_at: '2026-12-03T08:44:08.757000+00:00'
     context: 272391
@@ -78421,26 +78421,31 @@ entries:
     start: '2026-12-02T14:26:07+00:00'
     at: '2026-12-02T14:26:07+00:00'
   handoff:
-    state: '2026-12-02: kinematic figures for Joaquin done: mimic_kin.py @21c76bd4b draws g g -> t t~ Z / H / gamma / g against
-      u u~ -> t t~ X and 4 of Daniel''s 40 extra-particle probes (2 copiers, 2 clearest non-copiers); all with ''rapidity
-      y_X'' on the axis and ratio strips spanning every bin; captions (check_caption OK) in the owner''s hand-back. Counts:
-      pairs Z, gamma copy (gamma in the masses only), H, g own; probes 2 copy / 24 own / 14 undecided by the bootstrap of
-      D = mean TV(pred,own) - TV(pred,neighbour). Joaquin 12-02 on v1: ''Can you define y ... are these the only examples
-      we have? for now only the one with Z copies''. results.tex sec:extrap-copy: cross-catalogue contrasts removed (2a31f6a28);
-      not yet updated with the distribution counts. Step 8 reverse copy test: smoke FA-lxplus-35155088 submitted (wait set),
-      neighbour pool merged on CC. Lap-PE repo-review FIX done (cc904cedd, PASS). New step 9 (census routing) not started.'
-    decisions: 'Joaquin''s: D632, D641/D727 (one seed), ''look at what it does with the kinematic distributions'' (11-28),
-      ''Can you define y in the figure? ... for now only the one with Z copies'' (12-02). Mine (re-justify): copied-neighbour
-      curve = events weighted by exp(t_N - t) in target space (the copy test''s definition); lean classification by a 200-resample
-      bootstrap 95% interval of D (the forward test''s bootstrap convention); drawn probes need neighbour effective count
-      >= 10% of events (display choice only); the smoke went to lxplus against site pick''s ccin2p3 because only lxplus holds
-      the Daniel train pools the passed design trains on.'
-    ruled_out: As before; the per-event C_med lean of about half the 40 probes is not seen in their distributions (2 of 40
-      copy).
-    running: FA-lxplus-35155088 (swaptth smoke, step 8); FA-ccin2p3-11f49c2a, FA-ccin2p3-1e78eb71 (step 7, pending)
-    files: analysis/extrap_explain/mimic_kin.py, legs_moms.py, data/legs_moms_*.npz, neighbour_pools.py (--merge), experiment.py
-      _lap_pe_basis, tests/test_lap_pe_basis.py, docs/results.tex sec:extrap-copy
-    written: '2026-12-02T13:01:51+00:00'
+    state: '2026-12-03: reverse copy test read. Per event no copy either way: u u~ -> t t~ H with g g -> t t~ H trained C_med
+      0.71 [0.65, 0.75] NO, slope -0.01 (copy_test.py @9ee-ish HEAD, arm DlessIn_swaptth; forward 0.83 [0.77, 0.88] NO). But
+      figs/copy_kin_dc_gg_ttxh_at_dc_uux_ttxh shows the predicted sqrt(s_hat)-sum m_f histogram near threshold on the g g
+      truth, not its own: unquantified distribution lean. Step 10 is ready: mimic_kin''s lean D for the reverse pair, fix
+      copy_kin''s lower-panel y ticks, control val_loss, caption, hand back to Joaquin on its own, results.tex. Earlier today:
+      mimic_kin extra-particle legend ''copy of <parent> (trained)'' (959a1105a, captions bfab7c4b0, repo-review PASS for
+      these); results.tex ''The distributions themselves'' (6004f3454). Step 7 done (CPU-kind residual on 6/2000 events of
+      v4_ug_auvevex, max 0.017, not threads, not Lap-PE). Lap-PE fix 4e7389de7 (sigma_stage reads take the root run''s basis)
+      needs repo review in the next backlog.'
+    decisions: 'Joaquin''s: D632, D641/D727 (one seed), D734 (no GPU smoke unless GPU-only change), ''look at what it does
+      with the kinematic distributions'' (11-28), ''Can you define y ... for now only the one with Z copies'' (12-02). Mine
+      (re-justify): extra-particle neighbour curve = exp(t_N - t) labelled ''copy of <parent>'' (its log F differs from the
+      probe''s; pairs share log F so theirs is the true |M|^2 ratio); lean D by 200-resample bootstrap; drawn probes: every
+      copier plus as many clearest non-copiers, ESS >= 10% of events; swaptth ran on lxplus without a site pick allotment
+      (only site with Daniel train pools; JZ holds 0 of 1348, CC stubs), 10 CPUs / 30000 MB (lxplus 3 GB/CPU); FA_CPU_CHECK
+      trains at batch 512 (16384 on CPU blew 60 GB); moved the single-thread node read 11f49c2a from ccwslurm0026 to ccwslurm0055
+      (same htc spec, inferred EPYC 7302, confirmed by its log).'
+    ruled_out: As before; threads and Laplacian PEs as the cause of the residual CPU-kind difference on v4_ug_auvevex (both
+      excluded by step 7).
+    running: none
+    files: analysis/extrap_explain/copy_test.py (arm DlessIn_swaptth), mimic_kin.py, figs/cap_mimic_kin_*.txt, figs/copy_kin_dc_gg_ttxh_at_dc_uux_ttxh.png,
+      data/copy_test.json, scripts/job_catalog_norm.sh (FA_CPU_CHECK), scripts/job_catalog_norm_cpu.sh, experiment.py _lap_pe_basis,
+      tests/test_lap_pe_basis.py, docs/results.tex sec:extrap-copy; runs/catalog_norm_short/DlessIn_swaptth on lxplus and
+      CC
+    written: '2026-12-03T08:50:06+00:00'
   findings:
   - at: '2026-11-28T20:36:53+00:00'
     text: 'Smoke FA-ccin2p3-41e98a01 failed in neighbour_pools.py: the Daniel-catalog standalone dc_gg_ttxh_standalone had
