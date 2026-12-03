@@ -71913,6 +71913,8 @@ entries:
     '12': FA-ccin2p3-57a4b328 FA-ccin2p3-3dccfb7a
     '13': 'detached ltu_fttvb_launch: CPU smoke of ftTvb on CC after the GPU gate window clears ~15:34 CET, then drive.py
       over the 15 ftTvb searches (detach ltu_fttvb_drive)'
+    '14': the repo-reviewer pass on its backlog since 7cfc947a9 (review_backlog.sh advance repo-reviewer), which unblocks
+      edits to wrappers.py
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -72482,6 +72484,7 @@ entries:
     '11': '2026-12-03T12:58:04+00:00'
     '12': '2026-12-03T13:02:17+00:00'
     '13': '2026-12-03T13:51:06+00:00'
+    '14': '2026-12-03T13:54:12+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
