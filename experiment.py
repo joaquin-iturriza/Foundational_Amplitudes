@@ -4,6 +4,7 @@ import numpy as np
 import torch
 
 import contextlib
+import re
 import os
 import json
 import time
@@ -205,7 +206,8 @@ MODEL_TITLE_DICT = {
 _R_KEYS = (("target_physics_factor", False), ("target_physics_orders", False), ("target_physics_antenna", False),
            ("target_physics_dim_ref", "shat"), ("target_physics_dim_only", False), ("target_physics_iden", False),
            ("target_physics_eikonal", False), ("target_physics_hybrid", False), ("target_physics_hybrid_blend", 0.0),
-           ("target_physics_s0", 289.0), ("target_physics_couplings", None), ("target_physics_alpha_inv", 132.507))
+           ("target_physics_s0", 289.0), ("target_physics_couplings", None), ("target_physics_alpha_inv", 132.507),
+           ("target_over_born_tree_r", False), ("target_over_born_on_r", None))
 
 
 def resolve_target_keys(cfg):
@@ -224,7 +226,8 @@ def resolve_target_keys(cfg):
                     d[k] = pd.get(k, dflt)
         else:
             LOGGER.warning(f"fine-tune: no {pcfg}: the target keys stay as configured")
-    if bool(d.get("target_over_born", False)) and bool(d.get("target_physics_factor", False)):
+    if (bool(d.get("target_over_born", False)) and bool(d.get("target_physics_factor", False))
+            and not bool(d.get("target_over_born_tree_r", False))):   # tree_r: R stays on, for the tree pools only
         with open_dict(cfg):
             for k in ("target_physics_factor", "target_physics_orders", "target_physics_antenna",
                       "target_physics_dim_only", "target_physics_iden"):
@@ -2050,7 +2053,7 @@ class AmplitudeExperiment(BaseExperiment):
                 amplitudes = data_raw[:, [-1]]
                 if _reshift is not None:
                     amplitudes = self._reshift_mass_scheme(paths[role][name], data_raw, amplitudes, *_reshift)
-                if bool(self.cfg.data.get("target_over_born", False)):
+                if bool(self.cfg.data.get("target_over_born", False)) and not self._tree_on_r(name):
                     # the one-loop virtual over its exact Born, event by event (plan virtual_over_born, D366; the KIT NLO
                     # protocol's V/B baseline): the Born is MadLoop's |M0|^2 on the same row, kept as the row-aligned
                     # sidecar <pool>.born.npy (tools/nlo_virtual_pipeline.born_path). Every relative error (log-space MSE,
@@ -2230,6 +2233,9 @@ class AmplitudeExperiment(BaseExperiment):
         #     out of the raw predictions at evaluation, like target_propagators. ---
         if _phys_on:
             spans = []
+            if bool(self.cfg.data.get("target_over_born_tree_r", False)):
+                LOGGER.info(f"target_over_born_tree_r: on V/B {[n for n in names if self._vb_pool(n)]}, on R the other "
+                            f"{sum(not self._vb_pool(n) for n in names)} pools")
             # data.target_physics_hybrid: one constant per process, c_p, shared by its roles. A process the frozen data
             # stats carry a c_p for (a fine-tune's parent trained on it, a resumed run) keeps that one, the target the
             # stats were fitted on; any other is fitted on its own momenta (its train events, a held-out probe's own
@@ -2250,6 +2256,8 @@ class AmplitudeExperiment(BaseExperiment):
                             f"frozen data stats), median {np.median(_cps):.3g}, "
                             f"5-95% {np.percentile(_cps, 5):.3g} to {np.percentile(_cps, 95):.3g}")
             for name in names:
+                if self._vb_pool(name):
+                    continue   # data.target_over_born_tree_r: a one-loop pool trains on V/B, never R-divided
                 for role in roles:
                     if (role, name) not in store:
                         continue
@@ -3333,6 +3341,21 @@ class AmplitudeExperiment(BaseExperiment):
         LOGGER.info(f"reshift_mass_scheme: {r['process']} {n} events, the stored shift added back "
                     f"(median |shift / stored| {np.median(np.abs(add / amplitudes[:, 0])):.3g})")
         return amplitudes + add.reshape(-1, 1)
+
+    def _vb_pool(self, name):
+        """data.target_over_born with data.target_over_born_tree_r (D748, the V/B tree + one-loop pretraining): a
+        one-loop pool (catalog names <entry>_nlo, loop-induced <entry>_loop) trains on V/B with no R factor, a tree pool
+        on R. Without tree_r every pool is V/B and resolve_target_keys turns R off, as before."""
+        d = self.cfg.data
+        return (bool(d.get("target_over_born", False)) and bool(d.get("target_over_born_tree_r", False))
+                and re.search(r"_(nlo|loop)(_|$)", name) is not None and not self._tree_on_r(name))
+
+    def _tree_on_r(self, name):
+        d = self.cfg.data
+        # a one-loop pool whose V/B is a constant (massless e+e- -> q q~) stays on R as well (D375: "The ones that are
+        # literally constant then should be trained only on V."): data.target_over_born_on_r names them
+        return bool(d.get("target_over_born_tree_r", False)) and (
+            re.search(r"_(nlo|loop)(_|$)", name) is None or name in list(d.get("target_over_born_on_r", None) or []))
 
     @staticmethod
     def _born_of_pool(pool, n, loop_induced_ok=False):

@@ -62,3 +62,19 @@ def test_finetune_takes_parent_model_when_network_differs(tmp_path):
                           "fine_tune": ft, "warm_start_idx": None})
     resolve_model_block(c)
     assert c.model.net.num_heads == 16
+
+
+def test_over_born_tree_r_keeps_r_and_splits_pools(tmp_path):
+    from experiment import AmplitudeExperiment
+    c = cfg(vob=True); c.data.target_over_born_tree_r = True
+    resolve_target_keys(c)
+    assert all(c.data[k] == v for k, v in R.items())   # R stays on, for the tree pools
+    x = AmplitudeExperiment.__new__(AmplitudeExperiment); x.cfg = c
+    assert x._vb_pool("uubar_ZZ_nlo") and x._vb_pool("gg_h_loop") and not x._vb_pool("uubar_ZZ")
+    assert x._tree_on_r("ee_uu") and not x._tree_on_r("ee_uu_nlo")
+    c.data.target_over_born_on_r = ["ee_uu_nlo"]   # a constant-V/B one-loop pool stays on R (D375)
+    assert x._tree_on_r("ee_uu_nlo") and not x._vb_pool("ee_uu_nlo") and x._vb_pool("uubar_ZZ_nlo")
+    # a fine-tune from such a parent inherits the flag under parent statistics
+    ft = cfg(vob=True, ft={"pretrained_path": _parent(tmp_path, dict(R, target_over_born=True, target_over_born_tree_r=True))})
+    resolve_target_keys(ft)
+    assert ft.data.target_over_born_tree_r is True and ft.data.target_physics_factor is True
