@@ -167,7 +167,9 @@ def parse(s):
 
 
 def _read():
-    d = (yaml.safe_load(open(PLAN_FILE)) if os.path.exists(PLAN_FILE) else None) or {}
+    # the C parser: the plan is megabytes, pure-Python yaml took 17-24 s per call (guardrails R1)
+    d = (yaml.load(open(PLAN_FILE), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
+         if os.path.exists(PLAN_FILE) else None) or {}
     d.setdefault("entries", [])
     st = json.load(open(STATE_FILE)) if os.path.exists(STATE_FILE) else {}
     ledger_sync(d)
@@ -234,7 +236,8 @@ def transaction(write=True):
         yield d, st
         if write:
             _write_atomic(PLAN_FILE, "# The plan: the only source of truth for open work. Edit through tools/plan.py.\n"
-                          + yaml.safe_dump(d, sort_keys=False, allow_unicode=True, width=120))
+                          + yaml.dump(d, Dumper=getattr(yaml, "CSafeDumper", yaml.SafeDumper), sort_keys=False,
+                                    allow_unicode=True, width=120))
             _write_atomic(STATE_FILE, json.dumps(st, indent=1, sort_keys=True))
             commit_plan()
 
