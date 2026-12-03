@@ -168,7 +168,9 @@ def main():
     print(json.dumps(res))   # bare last line: tools/verify_claims.py reads it
 
 
-COL = {"DlessIn": "C0", "DlessInNoDiag": "C1", "DlessInOrd": "C2", "DlessInOrd_notop": "C3", "DlessIn_swaptth": "C8", "v4_trial1262": "C4", "v4_pid": "C5", "v4_qn": "C7"}   # set to ps.C.yellow below (C0..C6 are taken; black is the truth)
+COL = {"DlessIn": "C0", "DlessInNoDiag": "C1", "DlessInOrd": "C2", "DlessInOrd_notop": "C3", "DlessIn_swaptth": "C0", "v4_trial1262": "C4", "v4_pid": "C5", "v4_qn": "C7"}   # set to ps.C.yellow below (C0..C6 are taken; black is the truth)
+# the swapped network is the with-diagrams network on another training set: its colour, a square marker
+MK = {"DlessIn_swaptth": "s"}
 
 
 def figures(res, g):
@@ -191,15 +193,16 @@ def figures(res, g):
         fig, axs = ps.figure(1, 2)   # stacked: the one-line pair labels need the full width
         for ax, arms in zip(axs, ([a for a in ARM_NAMES if not a.startswith("v4_")], [a for a in ARM_NAMES if a.startswith("v4_")])):
             keys = [k for k in (f"{n}_at_{h}" for h, n in PAIRS) if any(f"{a}|{k}" in res["pairs"] for a in arms)]
-            w = 0.8 / len(arms); vals = []
+            w = 0.8 / len(arms); vals = []; done = set()
             for ia, a in enumerate(arms):
                 for ik, k in enumerate(keys):
                     r = res["pairs"].get(f"{a}|{k}")
                     if r is None:
                         continue
                     y = ik + (ia - (len(arms) - 1) / 2) * w
-                    ax.plot([r[ko]], [y], "o", color=COL[a], label=ARM_NAMES[a] if ik == 0 else None)
-                    ax.plot([r[kn]], [y], "o", mfc="none", color=COL[a])
+                    mk = MK.get(a, "o")   # labelled at its first row: an arm may hold only a later pair
+                    ax.plot([r[ko]], [y], mk, color=COL[a], label=None if a in done else ARM_NAMES[a]); done.add(a)
+                    ax.plot([r[kn]], [y], mk, mfc="none", color=COL[a])
                     vals += [r[ko], r[kn]]
                     if r[kN] is not None:
                         ax.plot([r[kN]], [y], "|", ms=9, mew=1.5, color=COL[a]); vals.append(r[kN])
