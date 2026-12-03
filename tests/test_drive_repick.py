@@ -130,3 +130,11 @@ def test_stalled_home_moves():
     # with jobs of mine running there the queue is moving: the pick's estimate stands
     rows[0]["mine_run"] = 3
     assert drive.repick_dest("lxplus", rows, 0.3, queued_h=1.2) is None
+
+
+def test_recently_moved_moves_only_when_stalled():
+    rows = [row("lxplus", wait_h=0.5, mine_q=41), row("jeanzay", slots=100)]
+    assert drive.repick_dest("lxplus", rows, 0.3, queued_h=0.5, stalled_only=True) is None
+    assert drive.repick_dest("lxplus", rows, 0.3, queued_h=1.8, stalled_only=True) == "jeanzay"
+    rows = [row("ccin2p3", wait_h=10, mine_q=5), row("lxplus", slots=3)]   # clearly sooner, but not stalled
+    assert drive.repick_dest("ccin2p3", rows, 2.0, stalled_only=True) is None

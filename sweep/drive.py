@@ -545,11 +545,12 @@ def finish_h(r, hours, stays=False):
     return (r.get("wait_now") or 0) / 3600.0 + ahead / float(conc) * run_h + hours
 
 
-def repick_dest(cur, rows, hours, queued_h=0.0):
+def repick_dest(cur, rows, hours, queued_h=0.0, stalled_only=False):
     """The site a trial queued on `cur` should move to, or None to keep it: the other site of the pick's rows (already
     limited to --sites / --allow-jeanzay) that ends it soonest, when that beats staying by > MOVE_H hours and MOVE_X
     times. A current site that takes no work (cap 0, held, no GPU fits) loses to any that does; one the pick did not
-    probe keeps its trial (its queue is unknown)."""
+    probe keeps its trial (its queue is unknown). stalled_only (a trial moved in the last STAY_S): it moves only when
+    its site is stalled by the rule below."""
     by = {r["site"]: r for r in rows}
     if cur not in by:
         return None
@@ -562,7 +563,10 @@ def repick_dest(cur, rows, hours, queued_h=0.0):
     if home.get("state") != "UP":
         return None                            # down or held for now: its queue is unknown, the trial keeps its place
     stay = finish_h(home, hours, stays=True)
-    if not home.get("mine_run") and queued_h > MOVE_X * (stay - hours):
+    stalled = not home.get("mine_run") and queued_h > MOVE_X * (stay - hours)
+    if stalled_only and not stalled:
+        return None
+    if stalled:
         # pick's wait is belied by the trial's own queue age with none of mine running there (lxplus 2026-12-03:
         # predicted ~30 min, 19 trials idle 1.2 h, no slot matching): assume it waits at least as long again
         stay = max(stay, queued_h + hours)
@@ -600,13 +604,15 @@ def took(rows, s):
 
 def repick(sweeps, a, rows, now=None):
     """Move each trial still queued on its site to the site `site pick` (rows) says ends it clearly sooner; a trial
-    moved in the last STAY_S stays."""
+    moved in the last STAY_S stays unless its new site is stalled (2026-12-03: trials moved Jean Zay -> lxplus sat 1.8 h
+    in lxplus's full GPU pool, held there by STAY_S)."""
     now = now or time.time()
     for sw in sweeps:
         for t in sw.in_flight():
-            if t.get("sched_state") not in QUEUED or now - t.get("moved", 0) < STAY_S:
+            if t.get("sched_state") not in QUEUED:
                 continue
-            dest = repick_dest(t["site"], rows, sw.hours, (now - t.get("submitted", now)) / 3600.0)
+            dest = repick_dest(t["site"], rows, sw.hours, (now - t.get("submitted", now)) / 3600.0,
+                               stalled_only=now - t.get("moved", 0) < STAY_S)
             if dest and sw.move(t, dest, a):
                 took(rows, dest)
 
