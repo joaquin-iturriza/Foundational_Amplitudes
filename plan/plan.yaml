@@ -71782,7 +71782,7 @@ entries:
       until Jean Zay is clean, then restarted with --allow-jeanzay) and detach ltu_shstd_scratch_drive3 (30 scratch searches,
       CC+lxplus); then the seed reruns and T-seed-43 controls
     '8': FA-ccin2p3-5f5b5ec8
-    '9': af39aa54e08f99ad8
+    '9': detach ltu_rerun_rest
     '10': FA-ccin2p3-c5971f01
   targets:
   - batch: ltuudd_vob_born
@@ -72313,7 +72313,7 @@ entries:
     '6': '2026-12-03T06:06:55+00:00'
     '7': '2026-12-03T11:37:28+00:00'
     '8': '2026-12-03T12:15:11+00:00'
-    '9': '2026-12-03T11:52:44+00:00'
+    '9': '2026-12-03T12:15:13+00:00'
     '10': '2026-12-03T12:15:12+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
