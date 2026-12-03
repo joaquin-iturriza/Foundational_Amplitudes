@@ -80068,8 +80068,8 @@ entries:
     - unchecked statements
   decisions:
   - D745
-  next: Merge branch guardrails into trunk after the repo reviewer's verdict on trunk...guardrails (fix and re-check on FIX);
-    then hand Joaquin the settings.json registration of send_check on Read and the CLAUDE.md diff of the mistake rule
+  next: 'Merge branch guardrails2 (worktrees/guardrails2: guards i-v of 2026-12-03, a8ea1fa04..70306f3d2) into trunk after
+    the repo reviewer''s verdict on trunk...guardrails2'
   done_when: null
   notes_ref: null
   match: zz_guard_*
@@ -80101,10 +80101,9 @@ entries:
     1:
       feeds: 'D745: the guards live in trunk'
       if:
-      - 'PASS: merge with scripts/remove_worktree.sh and report each guard live'
-      - 'FIX: fix the findings in the worktree, re-check with the same reviewer'
-  step_waits:
-    '1': repo-reviewer ae98762b80d644791 re-check of trunk...guardrails at 9ba38f800
+      - 'PASS: merge, remove the worktree with scripts/remove_worktree.sh, report each guard live'
+      - 'FIX: fix in the worktree, re-check with the same reviewer'
+  step_waits: {}
   handoff:
     state: 'Branch guardrails (worktrees/guardrails, 302b6944a..9ba38f800) holds: R1 plan.py C YAML parser (17-24 s -> 0.5
       s per plan call); C1/C2 config/decided.yaml + tools/decided.py + tests/test_decided_defaults.py + lr_law.require_audit;
