@@ -79264,3 +79264,36 @@ entries:
       if:
       - 'backlog advanced: plan done setup_guide'
       - 'Joaquin comments on the guide: revise README and re-check the same reviewer'
+- id: guardrails
+  title: Mechanical guards against the failures of 2026-11-29..12-03
+  question: Which checks in code, hooks and tools make each failure mechanism of the 2026-12-03 review (backups/review_2026-12-03.txt)
+    impossible or caught automatically, and which existing rules, hooks and bookkeeping can be removed because they produce
+    noise or delay without catching anything?
+  status: running
+  quotes:
+  - said_at: '2026-12-03T00:05:13.121000+00:00'
+    text: And okay, please design things so that these can't happen again
+    decision: D745
+    covers:
+    - 'guardrails: mechanical checks (code'
+    - hooks
+    - 'tools) against the failure mechanisms of the 2026-11-29..12-03 review: settled questions asked'
+    - agent output relayed unread
+    - setups that differ from decisions
+    - figure rules broken
+    - work stalled on free-text waits
+    - unchecked statements
+  decisions:
+  - D745
+  next: 'Design from the review: one guard per mechanism (A settled questions asked, B output relayed unread, C setup differs
+    from decisions, D figure rules, E free-text waits and stalled requests, F unchecked statements, G rule edits as fixes);
+    each guard named by file with the cases from the review it would have caught, tested on those cases; plus what to remove'
+  done_when: null
+  notes_ref: null
+  match: zz_guard_*
+  evidence:
+    runs: []
+    commit: null
+    paths: []
+  dead_ends: []
+  asks: []
