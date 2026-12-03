@@ -69527,9 +69527,9 @@ entries:
     decision: D761
   owner:
     agent: ad265d1203c68f02f
-    state: working
+    state: stopped
     since: '2026-12-03T14:54:15+00:00'
-    state_at: '2026-12-03T14:54:15+00:00'
+    state_at: '2026-12-03T14:58:37.106000+00:00'
     context: 123692
     context_at: '2026-12-03T14:58:32+00:00'
   designs:
