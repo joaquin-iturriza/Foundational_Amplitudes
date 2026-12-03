@@ -72303,6 +72303,18 @@ entries:
       (TL2), FA-ccin2p3-ae5affe1 (TL3), RUNNING; the Jean Zay twins 48770b04 and 5eefd4d8 are cancelled; TL1 FA-jeanzay-6031da2a
       is RUNNING on Jean Zay. The V/B fine-tune configs point at runs/ltu_pre_vb_TL<n>/trial_0000 on the site; TL2 and TL3
       now live on CC.'
+  - at: '2026-12-03T13:39:45+00:00'
+    text: '2026-12-03 ~14:45 UTC (owner a7ecc4ab4c15e6de0): every ltumk_shstd_ search done (60 of 60 at 8 trials, sweeps_local
+      summaries). Seed reruns (157 lines of rerun_args.txt): 6 stay on lxplus (4 COMPLETED: 2219e9aa 5a639210 26b8c1af 39e8ffc3;
+      2 running: 6575922b c648311b), 95 unstarted lxplus twins cancelled after their Jean Zay copies queued, 56 that never
+      went out sent to Jean Zay (26 queued by 14:45, the rest by detach ltu_seedreruns_jz2/jz3 once the GPU gate''s 60-min
+      window clears ~15:32). 47 trial configs copied to Jean Zay (39 from CC, 8 lxplus via CC; md5 identical); fine-tune lines
+      name their parent explicitly (same file as each sweep config''s pretrained_path). Slip of mine: a tab-split bug sent
+      51 Jean Zay jobs with no arguments; all 51 cancelled before starting, plus 4 Jean Zay duplicates of lxplus runs that
+      had started. V/B fine-tune smoke 9dd4a86b (E14097) failed on a literal PROJECT_DIR interpolation in its parent override
+      (Hydra InterpolationKeyError), not code; resubmission with the relative parent path is in ltu_seedreruns_jz3_smoke.
+      V/B pretrainings: TL1 FA-jeanzay-6031da2a, TL2 FA-ccin2p3-41300f59, TL3 FA-ccin2p3-ae5affe1 running (step 8 waits on
+      them).'
   handoff:
     state: '14:20 UTC, owner a0cb154bc67d7530e at 300k. URGENT (Joaquin: best current point + plot now): ltr_sofar figs (transfer_read.py
       sofar, LTR_FAM=ltumk_shstd_) need (a) the u u~ -> d d~ tree+one-loop 10^2.5 point from trial_0129_r1 (val -3.2998, FA-ccin2p3-e36187b0),
