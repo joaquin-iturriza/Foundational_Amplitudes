@@ -74704,7 +74704,8 @@ entries:
       if:
       - 'catalog_v4 clearly better (G > bar) on every extrapolation type: YES, switch'
       - 'clearly worse on any type or level on all: NO'
-  step_waits: {}
+  step_waits:
+    '8': a466ff9bd1c4b22fe
   handoff:
     state: '2026-12-02 23:20 (owner aa4dd1e020c4a4080, closed at context limit). Step 6 lr search on JZ via sweep/drive.py
       (detach catcase_lr_drive5, running): 2 trials training (FA-jeanzay-c31fcd57 v4_qn hp1860, -62f36a02 v4_pid hp1860, 6
@@ -74834,6 +74835,7 @@ entries:
     at: '2026-12-02T23:23:36+00:00'
   step_waits_at:
     '7': '2026-12-03T04:34:34+00:00'
+    '8': '2026-12-03T06:14:40+00:00'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
