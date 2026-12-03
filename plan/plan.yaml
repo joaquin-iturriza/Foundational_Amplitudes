@@ -69242,6 +69242,12 @@ entries:
       parent ltu_pre_shstd_T/trial_0000_r1 with shared_standardization=true target_stats=parent_shared (6); ~4 GPU-h; design
       recorded 2026-12-03 ~17:40, design-reviewer running; on PASS submit at site pick''s width, then collect and one figure
       per cell (old, new, X1, X2)'
+    21: 'Cause of the rerun''s regression, A/B design (18 runs, ~4.5 GPU-h, CC; args scratchpad step20_args.txt): scripts/job_rerun_trial.sh
+      on ltumk_slim_scr_uubar_ZZ_nlo_d6/trial_0128 (scratch on R), ltumk_slim_ftT_uubar_ZZ_nlo_d6/trial_0057, ltumk_slim_ftT_gg_ttbar_nlo_d8/trial_0016
+      at seeds 42-44; A (rgA_s<seed>) = seed=<s> data.shared_standardization=true training.muon_weight_decay=0.01 training.cosanneal_eta_min=1e-08
+      (+ fine-tunes: parent runs/ltu_pre_shstd_T/trial_0000_r1/models/model_run0_best.pt, fine_tune.target_stats=parent_shared);
+      B (rgB_s<seed>) = A without the two Muon/cosine overrides; on the design reviewer''s PASS submit at site pick''s width,
+      collect, one figure per cell (old, new, A, B), GPU model per run'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -73129,6 +73135,12 @@ entries:
       if:
       - 'X1 at the new level: the fixed muon_wd/eta_min carry it; report to Joaquin with the figure'
       - 'X2 at the new level: the shared standardization / parent carries it; report with the figure'
+    21:
+      feeds: 'why the D746 rerun is worse than the first run: the search''s lr/batch, D738''s fixed Muon/cosine settings,
+        or the parent swap with its standardization'
+      if:
+      - 'PASS: submit the 18 reruns'
+      - 'FIX: dead end, the question to Joaquin'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
