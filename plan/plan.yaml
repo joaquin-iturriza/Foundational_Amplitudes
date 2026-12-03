@@ -80222,6 +80222,8 @@ entries:
       rule with PLAN_BUDGET_RANGE=1; mistake-rule wording), check each guard fires live on its replay and close the entry
     2: Merge branch plottool (tools/plot.py, plot_script_guard, the four ports; worktrees/wt-plottool) into trunk once repo-reviewer
       acd93ce511183ee0c and claudemd-keeper a476a9118fd2b8a79 pass, then remove the worktree with scripts/remove_worktree.sh
+    3: Merge branch evalguard (submit_guard interactive check, worktrees/wt-evalguard) into trunk once repo-reviewer acd93ce511183ee0c
+      passes it and the loop_transfer_uudd FIX on 7b29da776 is fixed; remove the worktree
   done_when: null
   notes_ref: null
   match: zz_guard_*
@@ -80278,6 +80280,11 @@ entries:
       - 'applied: replay each guard live, write up, plan done'
       - 'declined: drop that guard''s registration, keep the code'
     2:
+      feeds: 'D745: the guards live'
+      if:
+      - 'PASS: merge, remove the worktree'
+      - 'FIX: fix, re-check with the same reviewer'
+    3:
       feeds: 'D745: the guards live'
       if:
       - 'PASS: merge, remove the worktree'
