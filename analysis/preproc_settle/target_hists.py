@@ -245,6 +245,17 @@ NAMES = {"plain": "no preprocessing",
          "vob": "$V/B$"}
 
 
+# F of each curve: every curve is ln(|M|^2/F) up to a per-process constant, which the median subtraction removes
+# (module docstring); the Maitre curve is no training target, only ln|M|^2 - ln sum_t D_t at unit coefficients
+FNAME = {"plain": "$F=1$",
+         "emis": r"$F=(4\pi\alpha_s)^q/\prod_k q_{\perp,k}^2$",
+         "suprio": r"$F=\hat s^{4-N}(4\pi\alpha_s)^q N_c^{1+n_g}R$",
+         "hybrid": r"$F=\hat s^{4-N}(4\pi\alpha_s)^q$",
+         "bw": r"$F=(4\pi\alpha_s)^q|P_Z(\hat s)|^2/\prod_k q_{\perp,k}^2$",
+         "dipole": r"$F=\sum_t D_t$",
+         "vob": r"$F=B$"}
+
+
 LS = {"hybrid": {"linestyle": "--"}}   # dashed: at fixed s_hat (KIT, t tbar) it lies on ln|M|^2
 
 
@@ -287,13 +298,13 @@ def plot(only=()):
         e = np.linspace(lo, hi, 61)
         for n, x in v.items():
             axs[0].stairs(np.histogram(x, e)[0], e, color=col[n], **LS.get(n, {}))
-        axs[0].set_yscale("log"); axs[0].set_xlabel(r"$T-\mathrm{med}\,T$, $T=\ln(|\mathcal{M}|^2/F)$"); axs[0].set_ylabel("events")
+        axs[0].set_yscale("log"); axs[0].set_xlabel(r"$\ln(|\mathcal{M}|^2/F)-\mathrm{med}$"); axs[0].set_ylabel("events")
         for i, (xv, xl) in enumerate(X, 1):
-            ms = [_band(axs[i], xv, x, 12, color=col[n], **LS.get(n, {}), **({"label": NAMES[n]} if i == 2 else {}))
+            ms = [_band(axs[i], xv, x, 12, color=col[n], **LS.get(n, {}), **({"label": NAMES[n].replace("\n", " ") + ",\n" + FNAME[n]} if i == 2 else {}))
                   for n, x in v.items()]
             lo_, hi_ = min(m.min() for m in ms), max(m.max() for m in ms)
             axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + (2.6 if i == 2 else 0.05) * (hi_ - lo_ + 1e-9))   # headroom: the legend sits clear of the curves
-            axs[i].set_xlabel(xl); axs[i].set_ylabel(r"$\mathrm{med}_{\rm bin}(T-\mathrm{med}\,T)$")
+            axs[i].set_xlabel(xl); axs[i].set_ylabel(r"$\mathrm{med}_{\rm bin}\ln(|\mathcal{M}|^2/F)-\mathrm{med}$")
             axs[i].margins(x=0.06)
             a, b = axs[i].get_xlim()   # ticks off the panel's edges: an edge tick's label would leave the canvas
             axs[i].set_xticks([t for t in axs[i].get_xticks() if a + 0.05 * (b - a) < t < b - 0.05 * (b - a)])
