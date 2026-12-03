@@ -276,9 +276,9 @@ def figures(res, g):
             ax2.set_yscale("log"); ax2.set_xlabel(lab)
             ax2.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
             lo_y, hi_y = ax2.get_ylim()   # a range under a decade has no decade label: the densest 1-2-5 set of 2 to 5
-            for mm in ((1, 1.5, 2, 3, 5, 7), (1, 2, 3, 5), (1, 2, 5), (1, 3), (1,)):
+            for mm in ((1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 7), (1, 1.5, 2, 3, 5, 7), (1, 2, 3, 5), (1, 2, 5), (1, 3), (1,)):
                 tk = [c * 10.0 ** k for k in range(-4, 4) for c in mm if lo_y <= c * 10.0 ** k <= hi_y]
-                if len(tk) <= 5:
+                if 2 <= len(tk) <= 5 or mm == (1,):
                     break
             ax2.set_yticks(tk, [f"{v:g}" for v in tk]); ax2.set_ylim(lo_y, hi_y)
             if col == 0:
