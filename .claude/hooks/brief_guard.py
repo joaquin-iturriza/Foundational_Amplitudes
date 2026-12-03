@@ -14,6 +14,14 @@ then ~/.claude/agents/) is refused for every type, the exempt ones included: the
 owners went out on sonnet on 2026-10-30 against definitions saying opus; nobody decided it). No `model` given passes.
 Also exempt: a cold read, a prompt starting with the line `COLD READ:` that names no `site submit|run|copy|sync`,
 `git commit|push` or other writing command.
+The main session's own words to an agent (a brief's narrowing and quote block, the brief file it names, or a
+SendMessage to an agent; guardrails 2026-12-03) are refused when
+  - a brief names a deliverable for Joaquin (his name and a figure, plot, numbers, table...) without his words in
+    quotes that he typed (`plan brief --quote`);
+  - a figure is named as the model layout ("layout of X") that his quoted words and his references (plan intent
+    --ref) never name;
+  - his deliverable is put behind other work ("the submission can finish first", "first, submit ...").
+SendMessage is checked only once registered on PreToolUse SendMessage (settings.json, Joaquin's).
 Python on purpose: a crash exits 1, which blocks nothing."""
 import json, os, re, sys
 
@@ -100,14 +108,107 @@ def mech_check(prompt):
     return 0
 
 
+# ---------------------------------------------------------------- his words carried, his deliverable first (guardrails)
+# 2026-12-03 11:21: Joaquin asked for "the mse, median delta and our measure's plots"; the main session's message to the
+# owner added "Draw one figure in the layout of zng4_arch_oldbests.png", a figure he never asked for (sent twice), and
+# let "wave 2's submission finish first" ahead of his read of 6 numbers already on disk.
+NARROW_BEGIN = "The main session's narrowing of this task"
+NARROW_END = "Whatever the narrowing says"
+FOR_HIM = re.compile(r"\b(?:Joaquin|for him|to him|he asked|he wants|he will|his collaborators)\b", re.I)
+DELIVER = re.compile(r"\b(?:figures?|plots?|numbers|tables?|slides|deck|histograms?|captions?)\b", re.I)
+MODEL_FIG = re.compile(r"\b(?:layout|style) of (?:the )?(?:figure )?[`'\"]?([A-Za-z0-9][\w.-]*[_.][\w.-]*)", re.I)
+WORK = r"(?:submi\w*|wave|sweep|launch\w*|resubmi\w*|rerun|investigat\w*|speed|profil\w*|fix\w*|driver?)"
+# only an order that puts unrelated work first: "once the rerun is done, redraw it from its predictions" is a figure
+# reading that work's output, which may wait on it (CLAUDE.md: nothing waits on work whose output it does not read)
+AFTER = [re.compile(p, re.I) for p in (
+    WORK + r"[^.;\n]{0,30}\b(?:can|may|should|will|to) (?:finish|go|come|land|be done) first\b",
+    r"\bfirst[,:]? (?:submit|send wave|launch|resubmit|investigate|finish the)\b")]
+
+
+def plan_mod():
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import plan
+    return plan
+
+
+def task_text(ti, prompt):
+    """The main session's own words to the agent: a brief's narrowing and quote block, or a SendMessage's text."""
+    if "message" in ti:
+        return ti.get("message") or ""
+    for f in re.findall(r"(/[^\s`'\"]+\.txt)\b", prompt):     # a brief passed as its rendered file
+        try:
+            t = open(f).read()
+        except OSError:
+            continue
+        if NARROW_BEGIN in t:
+            prompt = t + "\n" + prompt
+            break
+    i, j = prompt.find(NARROW_BEGIN), prompt.find(NARROW_END)
+    narrowing = prompt[i:j] if i >= 0 and j > i else ""
+    plan = plan_mod()
+    k = prompt.find(plan.USER_WORDS)
+    head = prompt[k:prompt.find("\n\n", k)] if k >= 0 else ""
+    return head + "\n" + narrowing
+
+
+def intent_refs():
+    """Stems of the reference files Joaquin gave (plan intent --ref) on any entry."""
+    try:
+        d, _ = plan_mod().load()
+    except (Exception, SystemExit):              # noqa: BLE001
+        return set()
+    return {os.path.splitext(os.path.basename(x["ref"]))[0] for e in d.get("entries") or []
+            for x in e.get("intent") or [] if x.get("ref")}
+
+
+def words_check(text, brief=False):
+    """Refusal lines for the main session's words to an agent: (i) a deliverable for Joaquin without his words, or a
+    model figure his words and references never name; (iii) his deliverable put behind other work."""
+    if not (FOR_HIM.search(text) and DELIVER.search(text)):
+        return []
+    out = []
+    figs = MODEL_FIG.findall(plan_mod().QUOTE_RE.sub(" ", text))     # a name inside a quote is cited, not asked for
+    quotes = plan_mod().his_quotes(text) if brief or figs else []    # ~3 s a quote not yet seen: only when needed
+    if brief and not quotes:
+        out.append("a deliverable for Joaquin without his words: quote the message that asks for it, verbatim (`plan "
+                   "brief <entry> --quote \"<his words>\" --add ...`, or in double quotes in the message); a quote he "
+                   "never typed does not count")
+    said = " ".join(q for q, _ in quotes).lower()
+    refs = None
+    for name in figs:
+        stem = os.path.splitext(name)[0].rstrip(".")
+        if stem.lower() in said:
+            continue
+        refs = intent_refs() if refs is None else refs
+        if stem not in refs:
+            out.append("%r as the model figure: Joaquin's quoted words do not name it and he gave it as no reference "
+                       "(plan intent --ref); draw what his words ask for" % name)
+    for p in AFTER:
+        m = p.search(text)
+        if m:
+            out.append("his deliverable is put behind other work (%r): what he waits on goes first, as its own hand-back "
+                       "the moment it is ready; it never waits on work whose output it does not read" % m.group(0))
+            break
+    return out
+
+
 def main():
     try:
         inp = json.loads(sys.stdin.read() or "{}")
     except ValueError:
         return 0
-    if not isinstance(inp, dict) or inp.get("tool_name") not in (None, "Agent"):
+    if not isinstance(inp, dict) or inp.get("tool_name") not in (None, "Agent", "SendMessage"):
         return 0
     ti = inp.get("tool_input") or {}
+    if inp.get("tool_name") == "SendMessage":
+        # the main session's messages to its agents (an agent's own messages go up, not out to work)
+        if inp.get("agent_id") or ti.get("to") == "main":
+            return 0
+        bad = words_check(ti.get("message") or "")
+        if bad:
+            sys.stderr.write("brief_guard: " + "\n  ".join(bad) + "\n")
+            return 2
+        return 0
     bad_model = model_mismatch(ti)
     if bad_model:
         sys.stderr.write(bad_model)
@@ -121,6 +222,11 @@ def main():
         return 0
     if ti.get("subagent_type") == MECH_TYPE and not block_re(b).search(norm(prompt)):
         return mech_check(prompt)
+    if block_re(b).search(norm(prompt)) and not inp.get("agent_id"):
+        bad = words_check(task_text(ti, prompt), brief=True)
+        if bad:
+            sys.stderr.write("brief_guard: " + "\n  ".join(bad) + "\n")
+            return 2
     if not block_re(b).search(norm(prompt)):
         sys.stderr.write("brief_guard: this brief lacks the rules block of plan/step_prompt.txt (CLAUDE.md: a brief to "
                          "an agent starts from it). Build it with `python3 tools/plan.py brief <entry> --add "

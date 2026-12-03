@@ -966,52 +966,175 @@ def typed_at(quote, since=None):
     return sorted(parse(x) for x in S().user_said(quote, PROJECT) if x and x != "?")
 
 
-SAID_RARE = 0.01     # a term is distinctive when at most this share of the user's messages hold it
-SAID_MIN = 2         # distinctive terms a message must share with the question
-SAID_TOP = 3
+# ---------------------------------------------------------------- Joaquin's words carried and mapped (guardrails ii)
+# A quote the main session relays is checked as typed by him; each of his requests must sit on the plan (an open step,
+# done, his question, a reply) before an owner closes or the main session compacts (2026-12-02 13:25: "And there is no
+# V/B pretraining then, because it was never asked for?" was lost in a compaction and never started).
+QUOTE_RE = re.compile(r'["\u201c]([^"\u201c\u201d\n]{20,}?)["\u201d]|(?<!\w)[\'\u2018]([^\n]{20,}?)[\'\u2019](?!\w)')
+TYPED_CACHE = os.path.join(ROOT, ".claude", ".typed_quotes.json")
+HEARD_MIN_WORDS = 4          # "ok", "go", "yes do it": no request to map
 
 
-def user_said(ask, top=SAID_TOP):
-    """The user's own typed messages that may already answer `ask`: those sharing at least SAID_MIN of its rare terms
-    (held by at most SAID_RARE of his messages), best first by the summed idf of the shared terms; [(time, text,
-    shared terms)]. (2026-11-10: the sweep template's fidelity question was asked again although he had said on 10-23
-    'I never asked to run a multifidelity sweep': a remark, not an answer to a recorded ask, so only his messages held it.)"""
-    texts, seen = [], set()
-    for ts, role, t in messages():
-        k = re.sub(r"\s+", " ", t).strip()
-        if role == "user" and k not in seen:     # a message queued mid-turn is logged twice (enqueue, then delivery)
-            seen.add(k)
-            texts.append((ts, t, ask_terms(t)))
-    n = len(texts)
-    df = {}
-    for _, _, w in texts:
-        for x in w:
-            df[x] = df.get(x, 0) + 1
-    rare = {x for x in ask_terms(ask) if 0 < df.get(x, 0) <= max(1, SAID_RARE * n)}
-    hits = []
-    for ts, t, w in texts:
-        h = rare & w
-        if len(h) >= SAID_MIN:
-            hits.append((sum(math.log(n / df[x]) for x in h), ts, t, sorted(h)))
-    hits.sort(key=lambda x: (-x[0], x[1]))
-    return [(ts, t, h) for _, ts, t, h in hits[:top]]   # top=None: all
+def said_minute(quote):
+    """'YYYY-MM-DDTHH:MM' (UTC) of the first time Joaquin typed `quote`, None when he never did. Answers are cached
+    (typed_at costs ~3 s a call; a quote is relayed after he typed it, so a miss stays a miss)."""
+    k = re.sub(r"\s+", " ", quote).strip().lower()
+    cache = {}
+    if not ENV.get("PLAN_TRANSCRIPTS"):
+        try:
+            cache = json.load(open(TYPED_CACHE))
+        except (OSError, ValueError):
+            cache = {}
+        if k in cache:
+            return cache[k]
+    ts = typed_at(quote)
+    m = ts[0].astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M") if ts else None
+    if not ENV.get("PLAN_TRANSCRIPTS"):
+        cache[k] = m
+        try:
+            _write_atomic(TYPED_CACHE, json.dumps(cache))
+        except OSError:
+            pass
+    return m
 
 
-def _said_stamp(ts):
-    return ts.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M")
+def quoted(text):
+    """The quoted spans of `text`, double or single quotes (an apostrophe inside a word does not end one)."""
+    return [(a or b).strip() for a, b in QUOTE_RE.findall(text or "")]
 
 
-def _said_ok(ask, searched):
-    """A question is asked only after the user's own messages that may answer it were read: each one user_said finds
-    is named in --searched by its time (YYYY-MM-DDTHH:MM UTC, or with a space for the T)."""
-    s = searched or ""
-    missing = [(ts, t, h) for ts, t, h in user_said(ask, top=None)
-               if _said_stamp(ts) not in s and _said_stamp(ts).replace("T", " ") not in s]
-    if missing:
-        sys.exit("plan: Joaquin's own messages share this question's rare terms and may already answer it; read each "
-                 "and name it in --searched by its time (UTC), with why it does not settle the question:\n" + "\n".join(
-                     "  %s [%s] %s" % (_said_stamp(ts), ", ".join(h), re.sub(r"\s+", " ", t)[:80])
-                     for ts, t, h in missing))
+def his_quotes(text):
+    """[(quote, minute)] of the double-quoted spans of `text` that Joaquin typed."""
+    out, seen = [], set()
+    for q in quoted(text):
+        if q not in seen:
+            seen.add(q)
+            m = said_minute(q)
+            if m:
+                out.append((q, m))
+    return out
+
+
+def _n(s):
+    return re.sub(r"\s+", " ", s or "").strip().lower()
+
+
+def recorded_words(d):
+    """His words already on the plan or the ledger, normalised: entry quotes, intents, brief quotes, decisions."""
+    out = []
+    for e in d.get("entries") or []:
+        for k in ("quotes", "intent", "brief_quotes"):
+            out += [_n(x.get("text")) for x in e.get(k) or [] if x.get("text")]
+    c = db()
+    if c:
+        try:
+            out += [_n(q) for (q,) in c.execute("SELECT quote FROM decisions WHERE project=?", (PROJECT,)) if q]
+        except sqlite3.Error:
+            pass
+    return [x for x in out if len(x) >= 12]
+
+
+def unmapped(msgs, d, st):
+    """[(minute, text)] of Joaquin's messages `msgs` ([(time, text)]) that sit nowhere on the plan: no `plan heard`
+    record for their minute, and none of his words recorded (an entry's quotes or intent, a decision) in them."""
+    heard, words, out = st.get("_heard") or {}, recorded_words(d), []
+    for ts, t in msgs:
+        ts = parse(ts) if isinstance(ts, str) else ts
+        if not ts or len(re.findall(r"\w+", t or "")) < HEARD_MIN_WORDS:
+            continue
+        m = ts.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M")
+        nt = _n(t)
+        if m in heard or any(w in nt or nt in w for w in words):
+            continue
+        if all(x[0] != m for x in out):
+            out.append((m, t))
+    return out
+
+
+HEARD_HOW = ("map it: plan heard --said <minute> --entry <id> (--step N | --done <commit> | --ask | --answer "
+             "<minute of the reply> | --none \"<why it asks for nothing>\")")
+
+
+def owner_heard(agent_id):
+    """[(time, text)] of the brief and messages the owner `agent_id` received, from its transcript."""
+    base = ENV.get("PLAN_AGENTS")
+    pat = os.path.join(base, "agent-%s.jsonl" % agent_id) if base else \
+        os.path.join(S().TRANSCRIPTS, slug() + "*", "*", "subagents", "agent-%s.jsonl" % agent_id)
+    out = []
+    for f in glob.glob(pat) if re.fullmatch(r"[A-Za-z0-9_-]+", agent_id or "") else []:
+        for line in open(f, errors="replace"):
+            if '"type":"user"' not in line.replace(" ", "") or '"tool_use_id"' in line:
+                continue
+            try:
+                m = json.loads(line)
+            except ValueError:
+                continue
+            c = (m.get("message") or {}).get("content")
+            t = c if isinstance(c, str) else " ".join(x.get("text", "") for x in c or [] if isinstance(x, dict))
+            if t.strip():
+                out.append((m.get("timestamp"), t))
+                for b in re.findall(r"(/[^\s`'\"]+\.txt)\b", t):     # a brief passed as its rendered file
+                    try:
+                        out.append((m.get("timestamp"), open(b).read()))
+                    except OSError:
+                        pass
+    return out
+
+
+def owner_unmapped(e, d, st):
+    """His words relayed to the entry's owner (brief quotes, quotes in its brief and messages) not on the plan."""
+    o = owner_of(e) or {}
+    texts = [x["text"] for x in e.get("brief_quotes") or [] if x.get("at", "") >= (o.get("since") or "")]
+    qs = {}
+    for _, t in owner_heard(o.get("agent")):
+        texts += quoted(t)
+    words = recorded_words(d)
+    for q in texts:
+        nq = _n(q)
+        if len(nq) < 20 or any(nq in w or w in nq for w in words) or q in qs:
+            continue
+        m = said_minute(q)
+        if m:
+            qs[q] = m
+    return unmapped([(parse(m + ":00+00:00"), q) for q, m in qs.items()], d, st)
+
+
+def cmd_heard(a):
+    """Map one message of Joaquin's (by its minute) to where it sits: an open step, done work, an ask, a reply."""
+    if not a.said or not all(re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d", x) for x in a.said):
+        sys.exit("plan: --said is the message's minute, YYYY-MM-DDTHH:MM (UTC), once per message")
+    kinds = [k for k in ("step", "done", "ask", "answer", "none") if getattr(a, k) not in (None, False)]
+    if len(kinds) != 1:
+        sys.exit("plan: map it to one of --step N, --done <commit>, --ask, --answer <minute>, --none WHY")
+    k = kinds[0]
+    with transaction() as (d, st):
+        rec = {"how": k, "at": now().isoformat()}
+        if k != "none":
+            e = entry(d, a.entry or "")
+            rec["entry"] = e["id"]
+            if k == "step":
+                if a.step not in dict(nexts(e)):
+                    sys.exit("plan: %s has no open step %s" % (e["id"], a.step))
+                rec["step"] = a.step
+            elif k == "ask" and not open_question(e):
+                sys.exit("plan: %s has no open question (plan ask first)" % e["id"])
+            elif k == "done":
+                ok = subprocess.run(["git", "-C", ROOT, "cat-file", "-e", a.done + "^{commit}"],
+                                    capture_output=True).returncode == 0
+                if not ok and e.get("status") != "done":
+                    sys.exit("plan: --done names a commit of trunk or a done entry")
+                rec["done"] = a.done
+            elif k == "answer":
+                if not (a.answer or "") >= max(a.said):
+                    sys.exit("plan: --answer is the minute of the reply sent after his message")
+                rec["answer"] = a.answer
+        else:
+            if len((a.none or "").strip()) < 8:
+                sys.exit("plan: --none says why the message asks for nothing")
+            rec["why"] = a.none
+        for x in a.said:
+            st.setdefault("_heard", {})[x] = rec
+    print("plan: Joaquin's message(s) of %s mapped (%s)" % (", ".join(a.said), k))
 
 
 _AGENTS = {}
@@ -1908,6 +2031,11 @@ def cmd_handoff(a):
     """The owner's hand-off: what the next owner needs, written before it closes (near CONTEXT_CLOSE)."""
     if not (a.state or "").strip() or not (a.running or "").strip():
         sys.exit("plan: a hand-off needs --state (where the work stands) and --running (what is in flight, or 'none')")
+    d0, st0 = load()
+    left = owner_unmapped(entry(d0, a.id), d0, st0)
+    if left:
+        sys.exit("plan: Joaquin's words relayed to this owner sit on no step, answer or ask; " + HEARD_HOW + ":\n" +
+                 "\n".join('  %s "%s"' % (m, re.sub(r"\s+", " ", t)[:300]) for m, t in left))
     with transaction() as (d, st):
         e = entry(d, a.id)
         e["handoff"] = {k: v for k, v in (("state", a.state), ("decisions", a.decisions), ("ruled_out", a.ruled_out),
@@ -1992,7 +2120,27 @@ def cmd_brief(a):
         return
     if e.get("status") != "running":
         sys.exit("plan: %s is %s; only a running entry gets an owner" % (a.id, e.get("status")))
-    print(owner_brief(e, a.add))
+    qs = []
+    for q in a.quote or []:
+        m = said_minute(q)
+        if not m:
+            sys.exit("plan: Joaquin never typed %r (searched his messages); quote him exactly" % q[:120])
+        qs.append((q, m))
+    if qs:
+        with transaction() as (d, st):
+            e = entry(d, a.id)
+            have = {x["text"] for x in e.get("brief_quotes") or []}
+            e.setdefault("brief_quotes", []).extend({"text": q, "said_at": m, "at": now().isoformat()}
+                                                    for q, m in qs if q not in have)
+    print(user_words_block(qs) + owner_brief(e, a.add))
+
+
+USER_WORDS = "THE USER'S WORDS ON THIS TASK (verbatim, checked against his messages; the brief below serves them, never replaces them):"
+
+
+def user_words_block(qs):
+    """Joaquin's words the main session relays with the brief, first (brief_guard checks they are his)."""
+    return (USER_WORDS + "\n" + "\n".join('  "%s" (%s)' % (q, m) for q, m in qs) + "\n\n") if qs else ""
 
 
 # ---------------------------------------------------------------- site writes
@@ -2633,6 +2781,92 @@ def _prior_ok(prior):
                  "search terms; at least %d characters" % PRIOR_MIN)
 
 
+# ---------------------------------------------------------------- scope carried over (guardrails vii)
+# D747 ("Rerun con current config, sear around lr this search found", 2026-12-03) replaced step 18's Z+ng production
+# at n = 1..4; its design ran Z+4g only and nothing brought n = 1..3 back until Joaquin asked at 11:58.
+RERUN = re.compile(r"\b(?:re-?run|re-?do|again|repeat|replac\w*|instead|redesign\w*)\b", re.I)
+
+
+def parse_cells(s):
+    """'n: 1,2,3,4; network: lloca, slim' -> {'n': {'1','2','3','4'}, 'network': {'lloca','slim'}}."""
+    out = {}
+    for part in (s or "").split(";"):
+        if ":" in part:
+            k, v = part.split(":", 1)
+            out[k.strip().lower()] = {x.strip().lower() for x in re.split(r"[,\s]+", v) if x.strip()}
+    return out
+
+
+def text_cells(t):
+    """The multiplicities (axis n) a design's text names: Z+Ng, n = a..b, n = a, b."""
+    if not re.search(r"Z\+\d", t):
+        return {}       # shortcut: only the Z+ng multiplicity axis is read from text; others need --cells recorded
+    ns = set(re.findall(r"Z\+(\d)g", t))
+    for a, b in re.findall(r"\bn\s*=\s*(\d)\s*(?:\.\.|-|\u2013|to)\s*(\d)\b", t) + \
+            re.findall(r"Z\+(\d)g\s*(?:\.\.|-|\u2013|to)\s*(?:Z\+)?(\d)g", t):
+        ns |= {str(i) for i in range(int(a), int(b) + 1)}
+    for lst in re.findall(r"\bn\s*=\s*(\d(?:\s*,\s*\d)+)(?![\d.])", t):
+        ns |= set(re.findall(r"\d", lst))
+    return {"n": ns} if ns else {}
+
+
+def design_cells(x):
+    """The cells a design's own work names (question, measure, fixed, control, seeds; never prior or check, which cite
+    other work)."""
+    return text_cells(" ".join(str(x.get(k) or "") for k in ("question", "measure", "fixed", "control", "seeds")))
+
+
+def _names_cell(quote, axis, v):
+    pat = r"Z\+%s\s*g|\b%sg\b|\bn\s*=\s*%s\b" % ((re.escape(v),) * 3) if axis == "n" else r"\b%s\b" % re.escape(v)
+    return re.search(pat, quote or "", re.I) is not None
+
+
+def carried_scope(e, vals, cells, dropped_by, before=None):
+    """Why the design drops cells of the earlier work it reruns or replaces, '' when it does not. The design reruns
+    when a decision its question cites (D<n>) says rerun/redo/replace/instead. The
+    earlier work is the passed designs before that decision that share a 'step N' with it (else the latest passed
+    one); their cells (recorded --cells, else the multiplicities their text names) must all be in --cells, unless a
+    decision in force on the entry, said after them (--dropped-by D<n>), names each dropped cell."""
+    text = vals.get("question", "") + " " + vals.get("prior", "")
+    # the decision the design carries out sits in its question; its prior only cites other work
+    cited = [(x, decision(x)) for x in dict.fromkeys(re.findall(r"\bD\d+\b", vals.get("question", "")))]
+    reruns = [dd for _, dd in cited if dd and RERUN.search(dd["quote"] or "")]
+    if not reruns:
+        return ""
+    t0 = min((dd["said_at"] for dd in reruns if dd["said_at"]), default=None)
+    designs = [x for x in (e.get("designs") or []) if x.get("passed_at") and x is not before and
+               (t0 is None or parse(x["at"]) < t0)]
+    steps = set(re.findall(r"\bstep (\d+)", text, re.I))
+    earlier = [x for x in designs if steps & set(re.findall(r"\bstep (\d+)", x.get("question", "") + " " +
+                                                           x.get("prior", ""), re.I))] or designs[-1:]
+    old = {}
+    for x in earlier:
+        for k, v in (parse_cells(x["cells"]) if x.get("cells") else design_cells(x)).items():
+            old.setdefault(k, set()).update(v)
+    if not old:
+        return ""
+    show = "; ".join("%s: %s" % (k, ", ".join(sorted(v))) for k, v in sorted(old.items()))
+    new = parse_cells(cells) if cells else design_cells(vals)
+    if not cells and all(old[k] <= new.get(k, set()) for k in old):
+        return ""
+    if cells is None:
+        return ("this design reruns or replaces earlier work (%s); list its cells with --cells (the earlier design's: "
+                "%s), and drop one only under a decision of Joaquin's that names it (--dropped-by D<n>)" % (
+                    ", ".join(x for x, dd in cited if dd in reruns), show))
+    dropped = sorted((k, v) for k, vs in old.items() for v in vs if v not in new.get(k, set()))
+    if not dropped:
+        return ""
+    dd = decision(dropped_by) if dropped_by else None
+    t_old = max(parse(x["at"]) for x in earlier)
+    ok = dd and dd["in_force"] and names_it(dd, dropped_by, e["id"]) and dd["said_at"] and dd["said_at"] > t_old
+    left = [(k, v) for k, v in dropped if not (ok and _names_cell(dd["quote"], k, v))]
+    if not left:
+        return ""
+    return ("this design drops cells of the earlier work it reruns (%s) with no decision of Joaquin's naming them: "
+            "keep them in --cells (earlier: %s), or ask him (plan ask: 'Scope: drop ...'), or cite the decision "
+            "whose words drop them (--dropped-by D<n>)" % (", ".join("%s=%s" % x for x in left), show))
+
+
 def cmd_design(a):
     """A job answers its question only if its measurement can see the tested change (the sign head search,
     2026-10-26: an objective blind to the sign, a comparison that changed two things at once, untuned arms; the user:
@@ -2650,8 +2884,13 @@ def cmd_design(a):
                  % CHECK_MIN)
     with transaction() as (d, st):
         e = entry(d, a.id)
+        why = carried_scope(e, vals, a.cells, a.dropped_by)
+        if why:
+            sys.exit("plan: " + why)
+        extra = {k: v for k, v in (("cells", a.cells), ("dropped_by", a.dropped_by)) if v}
         e.setdefault("designs", []).append(dict(at=now().isoformat(), **vals, **({"sources": a.sources.strip()}
-                                                                                   if a.sources.strip() else {})))
+                                                                                   if a.sources.strip() else {}),
+                                                **extra))
     print("plan: design recorded on %s; now run the design-reviewer subagent on it (Agent tool, subagent_type "
           "design-reviewer); submissions for it pass design_guard for %d h once it passes" % (a.id, DESIGN_H))
 
@@ -2663,6 +2902,9 @@ def cmd_design_pass(a):
             sys.exit("plan: %s has no design to pass" % a.id)
         if not a.reviewer.strip():
             sys.exit("plan: --reviewer needs the reviewer's note")
+        why = carried_scope(entry(d, a.id), x, x.get("cells"), x.get("dropped_by"), before=x)
+        if why:
+            sys.exit("plan: not passed: " + why)
         x.update(passed_at=now().isoformat(), reviewer=a.reviewer.strip())
         x.pop("fix_at", None), x.pop("fix", None)
     print("plan: the latest design of %s passed review" % a.id)
@@ -2734,7 +2976,6 @@ def cmd_add(a):
     if a.ask:
         _ask_ok(a.ask)
         _searched_ok(a.searched)
-        _said_ok(a.ask, a.searched)
     with transaction() as (d, st):
         if any(e["id"] == a.id for e in d["entries"]):
             sys.exit("plan: entry %s exists" % a.id)
@@ -3075,6 +3316,37 @@ def ask_settled(ask, eid):
     return ""
 
 
+NAMED_CAP = 100.0     # CLAUDE.md GPU budget: work a decision of his names goes ahead while it stays under 100 GPU-h
+RANGE_RULE = "PLAN_BUDGET_RANGE"   # flag: the range reading below is live only once Joaquin takes its CLAUDE.md diff
+
+
+def price_low(ask):
+    """The lowest end of the price an ask quotes: the low end of a range ('93-114 GPU-h', 'from about 93 ... to about
+    114') when it gives one, else its largest GPU-h figure (the total); None without a figure."""
+    lows = [float(a) for a, _ in re.findall(r"(\d+(?:\.\d+)?)\s*(?:-|\u2013|to)\s*(?:about\s*)?(\d+(?:\.\d+)?)\s*GPU-h", ask)]
+    lows += [float(a) for a, _ in re.findall(r"from (?:about )?(\d+(?:\.\d+)?)\b[^.;]{0,80}?\bto (?:about )?"
+                                             r"(\d+(?:\.\d+)?)", ask)]
+    if lows:
+        return min(lows)
+    tot = [float(x) for x in re.findall(r"(\d+(?:\.\d+)?)\s*GPU-h", ask)]
+    return max(tot) if tot else None
+
+
+def budget_go(ask, eid, decisions):
+    """Behind RANGE_RULE (guardrails v): a GPU-budget ask on work a decision in force names is no question when its
+    price's range reaches below NAMED_CAP: an estimate of 101 GPU-h (93 to 114) held D747's Z+4g wave 2 from 11:10 to
+    12:15 on 2026-12-03. '' when the ask stands. `decisions` [(id, dict)] of the decisions in force to read."""
+    if not ENV.get(RANGE_RULE) or not ask.lstrip().startswith("GPU budget:"):
+        return ""
+    lo = price_low(ask)
+    named = [did for did, dd in decisions if dd and dd.get("in_force") and names_it(dd, did, eid)]
+    if lo is None or lo >= NAMED_CAP or not named:
+        return ""
+    return ("%s names this work and the price reaches %g GPU-h, below %g: submit it, setting the item's estimate to the "
+            "top of the range (site item set FA %s --est-gpu-hours <top>), and report what ran" % (
+                named[0], lo, NAMED_CAP, eid))
+
+
 def cmd_ask(a):
     """An open question on the entry. Only what needs the answer waits (CLAUDE.md 0g): the entry stays running, routed
     by plan next, and its step prompt names the question and what it blocks. --holds-all (the whole entry waits)
@@ -3082,7 +3354,6 @@ def cmd_ask(a):
     froze the entry's independent work for 8 h.)"""
     _ask_ok(a.ask)
     _searched_ok(a.searched)
-    _said_ok(a.ask, a.searched)
     bsteps = None
     if (a.blocks_steps or "").strip().lower() == "none":
         bsteps = []   # explicitly holds no next step (the question blocks only what --blocks names)
@@ -3100,6 +3371,11 @@ def cmd_ask(a):
         sys.exit("plan: --holds-all must say why nothing else in the entry can move without the answer, in at least "
                  "%d characters (otherwise pass --blocks: only what needs the answer waits)" % HOLDS_ALL_MIN)
     why = ask_settled(a.ask, a.id)
+    if not why and ENV.get(RANGE_RULE):
+        d0, _ = load()
+        e0 = entry(d0, a.id)
+        why = budget_go(a.ask, a.id, [(x, decision(x)) for x in
+                                      (e0.get("decisions") or []) + [item_decision(a.id)] if x])
     if why:
         sys.exit("plan: not asked, already settled: %s" % why)
     with transaction() as (d, st):
@@ -3809,6 +4085,9 @@ def main(argv=None):
             "control": "the matched control",
             "seeds": "the seeds",
             "outcome": "how the outcome reads as yes and as no"}.get(k)) for k in DESIGN_FIELDS],
+        A("--cells", help="the design's cells by axis, 'n: 1,2,3,4; network: lloca, slim'; required when it reruns "
+          "or replaces earlier work (every earlier cell kept unless --dropped-by)"),
+        A("--dropped-by", metavar="D<n>", help="the decision of Joaquin's whose words drop earlier cells"),
         A("--sources", default="", help="required when --outcome sets a threshold (a bar, ratio, band, count): each "
           "threshold and where it comes from, ';'-separated, e.g. '1.38x <- the control's seed spread (run X)'; "
           "a source is Joaquin's words (quoted), a decision (D<n>), a measured spread or noise, or a cost he set"))
@@ -3882,6 +4161,13 @@ def main(argv=None):
         A("--state", help="where the work stands (required)"), A("--decisions", help="what was decided, and why"),
         A("--ruled-out", help="what was ruled out"), A("--running", help="what is in flight, or 'none' (required)"),
         A("--files", help="the files that matter"))
+    cmd("heard", cmd_heard, "map a message of Joaquin's to where it sits on the plan (owner close, compaction)",
+        A("--said", required=True, action="append", help="the message's minute, YYYY-MM-DDTHH:MM UTC (repeatable: "
+          "several messages mapped the same way)"), A("--entry"),
+        A("--step", type=int, help="an open step of the entry"), A("--done", help="the commit that did it"),
+        A("--ask", action="store_true", help="the entry's open question to him holds it"),
+        A("--answer", help="the minute of the reply that answered it"),
+        A("--none", metavar="WHY", help="it asks for nothing (why)"))
     cmd("finding", cmd_finding, "a finding about the work itself (a compaction inside an owner's turn)", ID,
         A("--text", required=True, help="the finding"))
     cmd("describe", cmd_describe, "the entry's objective, the mechanism it tests and the expected outcome", ID,
@@ -3892,6 +4178,8 @@ def main(argv=None):
         A("--rejects", help="a script or file his words reject (send_check refuses figures it drew)"))
     cmd("brief", cmd_brief, "the owner's brief of the entry (plan/step_prompt.txt filled)", ID,
         A("--add", help="the main session's narrowing (it never overrides the rules block)"),
+        A("--quote", action="append", help="Joaquin's words the narrowing serves, verbatim (repeatable); checked "
+          "against his messages and placed first"),
         A("--mechanical", metavar="STEP", help="instead: a mechanical-worker's brief for this one step "
           "(plan/mechanical_prompt.txt, D213)"))
     cmd("dead-end", cmd_dead_end, "record something tried that did not work", ID,

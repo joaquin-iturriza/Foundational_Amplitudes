@@ -1,0 +1,38 @@
+{
+ "lloca|1": {
+  "site": "lxplus",
+  "rid": "FA-lxplus-edb3352b",
+  "lr": 0.007157106691185649,
+  "run": "runs/zng1_lloca_lr_fixed/trial_0353"
+ },
+ "lloca|2": {
+  "site": "lxplus",
+  "rid": "FA-lxplus-b6a061dc",
+  "lr": 0.007157106691185649,
+  "run": "runs/zng2_lloca_lr_fixed/trial_0353"
+ },
+ "lloca|3": {
+  "site": "lxplus",
+  "rid": "FA-lxplus-be572eda",
+  "lr": 0.007157106691185649,
+  "run": "runs/zng3_lloca_lr_fixed/trial_0353"
+ },
+ "slim|1": {
+  "site": "lxplus",
+  "rid": "FA-lxplus-1f2d6fb8",
+  "lr": 0.006907761182402348,
+  "run": "runs/zng1_slim_lr_fixed/trial_1333"
+ },
+ "slim|2": {
+  "site": "lxplus",
+  "rid": "FA-lxplus-4ea97b61",
+  "lr": 0.006907761182402348,
+  "run": "runs/zng2_slim_lr_fixed/trial_1333"
+ },
+ "slim|3": {
+  "site": "lxplus",
+  "rid": "FA-lxplus-1f9e3e12",
+  "lr": 0.006907761182402348,
+  "run": "runs/zng3_slim_lr_fixed/trial_1333"
+ }
+}
