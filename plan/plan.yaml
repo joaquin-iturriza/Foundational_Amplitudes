@@ -72072,6 +72072,16 @@ entries:
       22400), 2.5x T s43 (26240), 2.2x TL3 (16000), 1.4x TL1, 1.1x TL2, each recovered. Curves read from the result files
       on Jean Zay (train_curves.REMOTE), scratchpad pre_shstd_curves.json. Parents copied to CC and lxplus (md5 identical
       on all 3 sites); wave 2 (30 fine-tune searches) out by drive.py (detach ltu_shstd_ft_drive).'
+  - at: '2026-12-03T11:51:29+00:00'
+    text: '2026-12-03 ~13:15 UTC (owner a91b9560c651af9e8): results so far of the D746 rerun (shared standardization, parent_shared),
+      seed 42 only, each search''s first-8 best read on test (56 of 60 searches; eval_delta FA-ccin2p3-b1c09e46 d205b4c8 2b12770d
+      a3b02016 3524e9ee 21c79064, all EVAL_DELTA_DONE; 16 lxplus/Jean Zay bests copied to CC by site copy since lxplus waited
+      ~5 h and Jean Zay is AVOID), figs_shstd/ltr_sofar, transfer_read.py sofar @0bdeedf, numbers data/transfer_sofar.json
+      @9d56aa505. med|ln| new (old): u u~ -> d d~ at 10^4 scr 4.26e-4 (3.57e-4), ftT 4.13e-4 (3.90e-4), ftTL 3.09e-4 (3.11e-4);
+      at 10^3 scr 1.59e-2 (7.08e-3), ftT 6.24e-3 (4.15e-3), ftTL 5.54e-3 (9.18e-3). u u~ -> Z Z: every arm worse under shared
+      std. at D <= 10^3 (scr 10^3 1.74e-3 vs 3.28e-4; ftT 10^2.5 6.99e-3 vs 3.92e-4; ftTL 10^3 1.97e-4 vs 1.24e-4), level
+      at 10^4; ftTL below scr at 10^2.5, 10^3 in the new run (7.5e-4 vs 3.3e-3; 2.0e-4 vs 1.7e-3). g g -> t t~: mixed, all
+      arms within 2x of 1e-4 at D >= 10^3.5. One seed: no verdict.'
   handoff:
     state: '2026-12-03 ~08:00 UTC, owner a0ec2f7d5f2a0fbfd closing at ~235k context. D746 rerun: 5 pretrainings done clean
       (ltu_pre_shstd_T s42 trial_0000_r1, T s43 trial_0001_r1, TL1/TL2/TL3 trial_0000_r1; curves in plan finding 04:00; parents
