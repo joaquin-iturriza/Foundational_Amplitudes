@@ -56,6 +56,8 @@ HEADER = re.compile(r"^\W*\*\*[^*]{0,60}\*\*\W*$")
 NOT_YET = re.compile(r"\b(?:will|would|to be|going to|once|when|if|after|until|as soon as|whether|before)\b"
                      r"[^,;:.]*$", re.I)
 SUP = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻−", "0123456789--")
+# a sentence retracting a figure as unverified clears that token in the turn's earlier messages
+RETRACT = re.compile(r"agent'?s report|not from anything I read|unverified|not checked", re.I)
 MSG = ("relay_check: %s is only in an agent's report: read its source (git show, site runs, the file, the test run) "
        "before saying it")
 
@@ -203,9 +205,14 @@ def refusals(records, msgs=None):
     reads, cmds, now, rules = evidence(records)
     nums = [float(x) for x in _READ_NUMS.findall(reads)]
     out = []
-    for t in msgs:
+    retracted = [{m.group(0) for s in _sentences(t) if RETRACT.search(s) for m in TOKEN.finditer(s)} for t in msgs]
+    for i, t in enumerate(msgs):
+        later = set().union(*retracted[i + 1:])
         for s in _sentences(t):
             toks = [m.group(0) for m in TOKEN.finditer(s)]
+            if RETRACT.search(s):
+                toks = []
+            toks = [x for x in toks if x not in later]
             ok = [x for x in toks if x in rules or found(x, reads, cmds, nums)]
             out += ["'%s'" % x for x in toks if x not in ok]
             if toks or s.rstrip().endswith("?") or HEADER.match(s):

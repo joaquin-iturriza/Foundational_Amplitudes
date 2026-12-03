@@ -183,3 +183,14 @@ def test_registered_stop_entry_runs_relay_check(tmp_path):
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+M_WAIT = "Joaquin, this morning's queue wait was about 83 to 100 h on Jean Zay."
+M_RETRACT = ("Joaquin, the about 83 to 100 h Jean Zay wait I quoted came from an agent's report this morning, "
+             "not from anything I read myself.")
+
+
+def test_retracted_token_cleared_by_later_message():
+    recs = [user("how long is the wait?"), say(M_WAIT)]
+    assert "'100 h'" in rc.refusals(recs)
+    assert rc.refusals(recs + [say(M_RETRACT)]) == []
