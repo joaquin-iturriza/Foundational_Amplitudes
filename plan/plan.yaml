@@ -60072,7 +60072,7 @@ entries:
         is adopted for good'
   owner:
     agent: aec609ff4eda0ae87
-    state: working
+    state: closed
     since: '2026-12-02T21:18:59+00:00'
     state_at: '2026-12-03T00:12:55.201000+00:00'
     context: 245186
@@ -68579,46 +68579,30 @@ entries:
       zngarch_prod6'
     '20': FA-ccin2p3-e7a17471 FA-ccin2p3-565381de
   handoff:
-    state: '2026-12-02 ~22:15 UTC. Step 18, LLoCa against L-GATr slim on Suprio''s Z+4g setup: both searches have ended.
-
-      - LLoCa: 16 trials (8 more after widening four windows x3, design PASS). Best is trial 10, FA-ccin2p3-a5fd10db, 8.89e-6,
-      with cosanneal_eta_min at the edge (0.984 of [1e-10, 3e-7]).
-
-      - Slim: 8 trials. Best is FA-ccin2p3-f05bc596, 2.38e-5, at the warm-up (0.97) and eta_min (0.008) edges.
-
-      - zngarch_launch refused production for both; no production run exists.
-
-      - Open question to Joaquin (asked 12:07 by the main session): extend slim (102 GPU-h), or not. It holds step 19.
-
-      - New facts for that question: every binding edge is on a setting D685/D738 now fix; LLoCa ran with the diagram encoder
-      on (base config), slim without, against D709 (the diagram encoder off by default).
-
-      Step 20: test-set scoring of both bests, FA-ccin2p3-e7a17471 (LLoCa) and -565381de (slim), KIT_SCORE_ONLY, only n=4.
-      Next: draw median |log ratio| for both arms plus delta plots.
-
-      The search-comparison figure is drafted at the scratchpad figdraft/zngarch_search.png. It is blocked because the repo-review
-      backlog is FIX: other entries'' Lap-PE findings, plus the 16-vs-8 scope question for Joaquin. The script waits to be
-      committed under analysis/preproc_settle.
-
-      Collaborators'' package at backups/collab_zng/send: README.txt, hps, sidecars, pip freeze. Pending: the zng_lap_checks
-      result. If Z+ng machine-dependent graphs are missing from catalog_v4_v100.npz, build them on a V100 node (job_extrap_copy.sh
-      lap_table mode) and add them; then complete README''s Laplacian part and hand the note back.
-
-      Run-id regex fixed (9b8a224fd). Step 5 waits to 2026-12-03T09:00.'
-    decisions: 'Joaquin''s: D672, D674 (~260 GPU-h), D633 (8 trials), D645 (one seed), D685/D738 (defaults: cosine, warm-up
-      0.10, no EMA, L2 1e-8, Muon wd 0.01, eta_min 1e-8, lr only searched), D709 (diagram encoder off by default), ''2. r
-      alone for now''. Main session''s: the edge best fixed before production as a repair inside the design. Mine: (a) x3
-      widening and 8 more trials for LLoCa, waves [3,3,2,4,4] (design reviewer PASS); (b) both searches kept the passed design''s
-      space, not D685''s, for continuity, which is now Joaquin''s call; (c) scoring sent to CC, not lxplus as site pick allotted,
-      because the trial dirs are on CC; (d) package excludes catalog_v4_v100.npz until the check says Z+ng needs it.'
-    ruled_out: Production at an edge best; R K for one-loop top targets; per-class fitted K; R stacked on V/B.
-    running: FA-ccin2p3-e7a17471 and FA-ccin2p3-565381de (test scoring, step 20 waits on them); detach zng_lap_checks (CPU
-      smoke of the LLoCa Z+4g config plus the Lap-PE coverage of the Z+ng sidecars), log ~/.local/share/ccorch/detached/20261202-221251_zng_lap_checks.log.
-    files: sweep/sweep_config_preproc_zngarch_{lloca,slim}_z4g.yaml (7453d917c), sweeps_local/preproc_zngarch_{lloca,slim}_z4g,
-      analysis/preproc_settle/zngarch_launch.py (9b8a224fd), scripts/job_config_smoke.sh (110fd6d56), backups/collab_zng/send/,
-      scratchpad figdraft/zngarch_search_fig.py and caption.txt, evaluate_daniels_catalog/lap_pe_table.py, tools/kit_hardps.py
-      DIAGRAMS_OF
-    written: '2026-12-02T21:14:27+00:00'
+    state: '2026-12-03 01:37 UTC. D747 rerun (''2. Rerun con current config, sear around lr this search found''): lr-only
+      Z+4g searches of LLoCa and L-GATr slim under the current defaults (float32, cosine 10% warm-up, eta_min 1e-8, Muon wd
+      0.01, L2 1e-8, no EMA, diagram encoder off, shared standardization), lr [c/3,3c] around the old bests (LLoCa 4.94e-3,
+      slim 2.38e-3), 2e5 steps, configs sweep/sweep_config_zng4_{lloca,slim}_lr_defaults.yaml @1b635e77c; design PASS (reviewer
+      aef0dd7c03062613c, after one FIX). Wave 1 (3+3 trials) driver launched detached at 01:31 (log ~/.local/share/ccorch/detached/20261203-013138_zng4_lr_defaults_wave1b.log,
+      drive.py --n-trials 3 --wave-sizes 3); at 01:37 it was still syncing lxplus, no trial submitted yet: the next owner
+      reads the trial run ids from that log / sweeps_local/zng4_*/driver_state.json, records them (plan run --next 19) and
+      hands them back with end estimates (site pick at 01:25: CC 1 at once ~62 h, lxplus ~48 h, Jean Zay down). CPU config
+      checks FA-ccin2p3-0d48357c (LLoCa) and -81afea3d (slim) running: both composed, built, trained step 1 in float32 with
+      cosine and no EMA; LLoCa logs no diagram conditioning (off); end not read. After wave 1 logs a step time: price the
+      other 10 trials at the slowest GPU model''s rate; <=100 GPU-h -> resume drive.py with --n-trials 8 --wave-sizes 3,3,2
+      and time limits from the measured rate; above -> price to Joaquin. Item estimate set to 100 GPU-h (site item set). Step
+      20 scoring: LLoCa FA-ccin2p3-305f599c (REBUILD_SET with catalog_v4_v100.npz) and slim -565381de still PENDING. Collaborators''
+      package done (README Laplacian part, lap_pe_zng_v100.npz) and handed back.'
+    decisions: 'D747 (rerun, lr only, around old bests) replaces the open question on extending slim; D737, D738, D685, D709;
+      D645 one seed; up to 100 GPU-h under D747 without a further go. Mine: [c/3,3c] window shape from HPO rule 2; wave 1
+      sent before pricing per the reviewer (63 GPU-h at the float64 bound); internal_mass_pdgs reset to the default [23,6,25,24].'
+    ruled_out: 'A separate GPU timing probe before the search (reviewer FIX: a batch goes out whole).'
+    running: drive.py wave 1 (pid 3517925, detached); FA-ccin2p3-0d48357c, -81afea3d (CPU checks); FA-ccin2p3-305f599c, -565381de
+      (step 20 scoring).
+    files: sweep/sweep_config_zng4_{lloca,slim}_lr_defaults.yaml, sweeps_local/zng4_{lloca,slim}_lr_defaults, scripts/job_config_smoke_cpu.sh,
+      tools/rebuild_run.py (df7bec855), evaluate_daniels_catalog/lap_pe_table.py, backups/collab_zng/send/README.txt, scratchpad
+      compose.py and diff_{lloca,slim}.txt (config diffs)
+    written: '2026-12-03T00:37:02+00:00'
   targets:
   - batch: smokes
     wall_h: 1.0
