@@ -72915,8 +72915,17 @@ entries:
       issue of then), 2026-10-15T01:13 (TF32 test), 2026-12-01T10:27 and 2026-12-02T23:09 (lr questions), 2026-10-06T00:17
       (transfer study plan), 2026-11-11T02:02 (a session issue)'
     blocks: step 9, the Jean Zay archive
-    blocks_steps: &id005
+    blocks_steps:
     - 9
+  - ask: 'Scope: run the 6 Daniel-catalogue trials on CC, either loading data in memory (128G jobs, about 20 h per run on
+      V100, new price) or after freeing about 30 GB of CC disk with prune_site.sh; Jean Zay estimates about 100 h before a
+      start and lxplus has no 64G slot'
+    at: '2026-12-03T14:12:13+00:00'
+    searched: 'site decisions --project FA read for catalog_case placement and memory: D724 approves the comparison and its
+      ~135 GPU-h, none sets in-memory loading or a CC disk prune for it'
+    blocks: the 6 Daniel-catalogue trials
+    blocks_steps: &id005
+    - 8
   owner:
     agent: abd91df3a8f768342
     state: working
@@ -75475,19 +75484,13 @@ entries:
   step_waits_at:
     '7': '2026-12-03T04:34:34+00:00'
     '8': '2026-12-03T14:10:18+00:00'
-  ask: 'Scope: archiving 401 finished tp3_ run families (about 100k files) from Jean Zay WORK to STORE and removing them from
-    WORK after the tar check, which no decision of yours covers. WORK is at its inode limit (477k of 500k), which stopped
-    the catalogue comparison''s learning-rate trials there. May we?'
-  waiting_since: '2026-12-03T09:04:27+00:00'
-  searched: 'site decisions --project FA read: D19 and D605 allow pruning only through scripts/prune_site.sh; none covers
-    archiving finished runs off WORK. Joaquin''s messages the tool flags, none a go to move or remove runs: 2026-11-14T04:31
-    (a LaTeX template), 2026-12-02T20:50 (muon wd and eta_min defaults), 2026-10-15T02:49 (work the results.tex hand-off),
-    2026-11-12T01:19 (results), 2026-11-06T04:28 (notes review), 2026-10-31T00:28 (drop unused items of another list), 2026-09-30T14:48
-    (Jean Zay allowed for compute), 2026-10-02T08:24 and 2026-10-04T19:25 (where results are), 2026-10-10T01:38 (Jean Zay
-    hours), 2026-10-10T02:08 (questions a storage-problem claim, no go to remove runs), 2026-10-10T16:48 (fix the Jean Zay
-    issue of then), 2026-10-15T01:13 (TF32 test), 2026-12-01T10:27 and 2026-12-02T23:09 (lr questions), 2026-10-06T00:17 (transfer
-    study plan), 2026-11-11T02:02 (a session issue)'
-  blocks: step 9, the Jean Zay archive
+  ask: 'Scope: run the 6 Daniel-catalogue trials on CC, either loading data in memory (128G jobs, about 20 h per run on V100,
+    new price) or after freeing about 30 GB of CC disk with prune_site.sh; Jean Zay estimates about 100 h before a start and
+    lxplus has no 64G slot'
+  waiting_since: '2026-12-03T14:12:13+00:00'
+  searched: 'site decisions --project FA read for catalog_case placement and memory: D724 approves the comparison and its
+    ~135 GPU-h, none sets in-memory loading or a CC disk prune for it'
+  blocks: the 6 Daniel-catalogue trials
   blocks_steps: *id005
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
