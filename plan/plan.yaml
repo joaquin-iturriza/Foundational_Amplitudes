@@ -72294,6 +72294,21 @@ entries:
     - 6
     answered_at: '2026-12-02T01:38:54.023000+00:00'
     decision: D729
+  - ask: 'Scope: archiving 401 finished tp3_ run families (about 100k files) from Jean Zay WORK to STORE and removing them
+      from WORK after the tar check, which no decision of yours covers. WORK is at its inode limit (477k of 500k), which stopped
+      the catalogue comparison''s learning-rate trials there. May we?'
+    at: '2026-12-03T09:04:27+00:00'
+    searched: 'site decisions --project FA read: D19 and D605 allow pruning only through scripts/prune_site.sh; none covers
+      archiving finished runs off WORK. Joaquin''s messages the tool flags, none a go to move or remove runs: 2026-11-14T04:31
+      (a LaTeX template), 2026-12-02T20:50 (muon wd and eta_min defaults), 2026-10-15T02:49 (work the results.tex hand-off),
+      2026-11-12T01:19 (results), 2026-11-06T04:28 (notes review), 2026-10-31T00:28 (drop unused items of another list), 2026-09-30T14:48
+      (Jean Zay allowed for compute), 2026-10-02T08:24 and 2026-10-04T19:25 (where results are), 2026-10-10T01:38 (Jean Zay
+      hours), 2026-10-10T02:08 (questions a storage-problem claim, no go to remove runs), 2026-10-10T16:48 (fix the Jean Zay
+      issue of then), 2026-10-15T01:13 (TF32 test), 2026-12-01T10:27 and 2026-12-02T23:09 (lr questions), 2026-10-06T00:17
+      (transfer study plan), 2026-11-11T02:02 (a session issue)'
+    blocks: step 9, the Jean Zay archive
+    blocks_steps: &id004
+    - 9
   owner:
     agent: a1f0b388dac85e927
     state: working
@@ -74842,6 +74857,20 @@ entries:
   step_waits_at:
     '7': '2026-12-03T04:34:34+00:00'
     '8': '2026-12-03T06:14:40+00:00'
+  ask: 'Scope: archiving 401 finished tp3_ run families (about 100k files) from Jean Zay WORK to STORE and removing them from
+    WORK after the tar check, which no decision of yours covers. WORK is at its inode limit (477k of 500k), which stopped
+    the catalogue comparison''s learning-rate trials there. May we?'
+  waiting_since: '2026-12-03T09:04:27+00:00'
+  searched: 'site decisions --project FA read: D19 and D605 allow pruning only through scripts/prune_site.sh; none covers
+    archiving finished runs off WORK. Joaquin''s messages the tool flags, none a go to move or remove runs: 2026-11-14T04:31
+    (a LaTeX template), 2026-12-02T20:50 (muon wd and eta_min defaults), 2026-10-15T02:49 (work the results.tex hand-off),
+    2026-11-12T01:19 (results), 2026-11-06T04:28 (notes review), 2026-10-31T00:28 (drop unused items of another list), 2026-09-30T14:48
+    (Jean Zay allowed for compute), 2026-10-02T08:24 and 2026-10-04T19:25 (where results are), 2026-10-10T01:38 (Jean Zay
+    hours), 2026-10-10T02:08 (questions a storage-problem claim, no go to remove runs), 2026-10-10T16:48 (fix the Jean Zay
+    issue of then), 2026-10-15T01:13 (TF32 test), 2026-12-01T10:27 and 2026-12-02T23:09 (lr questions), 2026-10-06T00:17 (transfer
+    study plan), 2026-11-11T02:02 (a session issue)'
+  blocks: step 9, the Jean Zay archive
+  blocks_steps: *id004
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
@@ -79841,7 +79870,7 @@ entries:
       2026-10-29T03:33 (an old tool option), 2026-11-17T01:19 (corrections in general): none names the read gate or this mistake-rule
       wording'
     blocks: read gate live; mistake-rule wording
-    blocks_steps: &id004 []
+    blocks_steps: &id005 []
   owner:
     agent: ab77e50e597b5fdf5
     state: closed
@@ -79886,4 +79915,4 @@ entries:
     (diagram encoder), 2026-10-29T18:53 (rule contradictions in general), 2026-11-24T13:41 (B_simple), 2026-10-29T03:33 (an
     old tool option), 2026-11-17T01:19 (corrections in general): none names the read gate or this mistake-rule wording'
   blocks: read gate live; mistake-rule wording
-  blocks_steps: *id004
+  blocks_steps: *id005
