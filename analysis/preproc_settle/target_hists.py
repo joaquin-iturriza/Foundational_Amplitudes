@@ -412,9 +412,15 @@ def _band(ax, x, v, nb, **st):
     return m
 
 
+def _lab(n, split):
+    """Legend entry: the draft's arm name alone in split figures (its F is in the caption: five two-line entries
+    covered a half-width figure's curves), else the name and its F on a second line."""
+    return DRAFT_NAMES[n] if split else NAMES[n].replace("\n", " ") + ",\n" + FNAME[n]
+
+
 def plot(only=(), split=False):
     """only: the datasets to draw (default: all); the summary keeps the others' entries. split: the three panels as
-    separate figures figs/target_<dataset>_panel_{a,b,c} (ps.panels, for the draft)."""
+    standalone figures figs/target_<dataset>_{hist,ymin,shat}, each with its own legend (for the draft)."""
     import matplotlib.pyplot as plt
     import plot_style as ps
     z = np.load(NPZ)
@@ -439,8 +445,8 @@ def plot(only=(), split=False):
         else:
             X = [(np.log10(z[f"{k}/ymin"].astype(float)), r"$\log_{10}y_{\min}$," "\n" r"$y_{\min}=\min_{i<j}2|p_i\cdot p_j|/\hat s$"),
                  (0.5 * z[f"{k}/lnshat"].astype(float), r"$\ln\sqrt{\hat s}$," "\n" r"$\sqrt{\hat s}$ in GeV")]
-        if split:
-            figs = ps.panels(3, width="half")
+        if split:   # Joaquin 2026-12-03: the panels as different figures, each one whole (own legend, ps.save)
+            figs = [ps.figure(1, 1, width="half") for _ in range(3)]
             axs = [a for _, a in figs]
         else:
             fig, axs = ps.figure(1, 3)
@@ -448,24 +454,34 @@ def plot(only=(), split=False):
         lo, hi = min(x.min() for x in v.values()), max(x.max() for x in v.values())
         e = np.linspace(lo, hi, 61)
         for n, x in v.items():
-            axs[0].stairs(np.histogram(x, e)[0], e, color=col[n], **LS.get(n, {}))
+            axs[0].stairs(np.histogram(x, e)[0], e, color=col[n], **LS.get(n, {}), **({"label": _lab(n, split)} if split else {}))
         axs[0].set_yscale("log"); axs[0].set_xlabel(r"$\ln(|\mathcal{M}|^2/F)-\mathrm{med}$"); axs[0].set_ylabel("events")
         for i, (xv, xl) in enumerate(X, 1):
-            ms = [_band(axs[i], xv, x, 12, color=col[n], **LS.get(n, {}), **({"label": (DRAFT_NAMES[n] if split else NAMES[n].replace("\n", " ")) + ",\n" + FNAME[n]} if i == 2 else {}))
+            ms = [_band(axs[i], xv, x, 12, color=col[n], **LS.get(n, {}), **({"label": _lab(n, split)} if split or i == 2 else {}))
                   for n, x in v.items()]
             lo_, hi_ = min(m.min() for m in ms), max(m.max() for m in ms)
-            axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + (0.6 * len(v) if i == 2 else 0.05) * (hi_ - lo_ + 1e-9))   # headroom: the legend (two lines per entry) sits clear of the curves
+            axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + (0.6 * len(v) if i == 2 and not split else 0.05) * (hi_ - lo_ + 1e-9))   # headroom: the legend (two lines per entry) sits clear of the curves
             axs[i].set_xlabel(xl); axs[i].set_ylabel(r"$\mathrm{med}_{\rm bin}\ln(|\mathcal{M}|^2/F)-\mathrm{med}$")
             axs[i].margins(x=0.06)
             a, b = axs[i].get_xlim()   # ticks off the panel's edges: an edge tick's label would leave the canvas
             axs[i].set_xticks([t for t in axs[i].get_xticks() if a + 0.05 * (b - a) < t < b - 0.05 * (b - a)])
             axs[i].set_xlim(a, b)
-        ps.process_label(axs[0], lab)
-        ps.legend(axs[2], "upper right", fontsize=7.5)   # the process label holds panel 0's corner
-        if split:
-            ps.save_panels(figs, os.path.join(HERE, "figs", f"target_{k}_panel"))
+        if split:   # the draft text's numbers, from the plotted values
+            json.dump({n: {"half_width_16_84": float(np.subtract(*np.quantile(x, [0.84, 0.16])) / 2),
+                           "min": float(x.min()), "max": float(x.max()),
+                           "bin_median_range": [float(np.ptp([l_.get_ydata() for l_ in a_.get_lines()][j]))
+                                                for a_ in axs[1:]],
+                           "bin_medians": [[float(y) for y in a_.get_lines()[j].get_ydata()] for a_ in axs[1:]]}
+                       for j, (n, x) in enumerate(v.items())},
+                      open(os.path.join(HERE, "data", f"target_split_{k}.json"), "w"), indent=1)
+            for (f_, a_), nm in zip(figs, ("hist", "ymin", "shat")):
+                ps.process_label(a_, lab, loc="upper left")
+                ps.legend(a_, "upper right", fontsize=7.5)
+                ps.save(f_, os.path.join(HERE, "figs", f"target_{k}_{nm}"))
             plt.close("all")
             continue   # the summary is the full figure's (written below only without split)
+        ps.process_label(axs[0], lab)
+        ps.legend(axs[2], "upper right", fontsize=7.5)   # the process label holds panel 0's corner
         ps.save(fig, os.path.join(HERE, "figs", f"target_{k}"))
         plt.close(fig)
         iq = lambda x: float(np.subtract(*np.quantile(x, [0.84, 0.16])) / 2)   # noqa: E731
