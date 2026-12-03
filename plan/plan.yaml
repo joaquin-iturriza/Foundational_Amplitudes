@@ -77036,12 +77036,10 @@ entries:
         of the threshold shape the per-event index misses, as for t t~ gamma'
       - 'D interval at or below 0: no copy in either direction for t t~ H, the threshold is not mimicked'
   owner:
-    agent: a3a5d2152d0fc9d0a
-    state: closed
-    since: '2026-12-02T14:13:24+00:00'
-    state_at: '2026-12-03T08:50:07+00:00'
-    context: 272391
-    context_at: '2026-12-03T06:51:21+00:00'
+    agent: add69ac9ea31d3449
+    state: working
+    since: '2026-12-03T09:00:48.255000+00:00'
+    state_at: '2026-12-03T09:00:48.255000+00:00'
   designs:
   - at: '2026-11-28T19:59:27+00:00'
     question: 'Does a pretrained network, predicting a process it never trained on, copy a close trained process''s kinematic
