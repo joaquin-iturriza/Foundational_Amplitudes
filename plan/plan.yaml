@@ -68598,6 +68598,14 @@ entries:
       D747''s 100. At the float64 bound for LLoCa it is about 114; with LLoCa on A100 about 93. The price went to the main
       session before wave 2. Per-trial test median |ln ratio| waits: the reader analysis/preproc_settle/zng4_lr_read.py is
       refused by the repo-reviewer backlog (~524 lines past the 520 threshold since fb5189d60).'
+  - at: '2026-12-03T10:39:02+00:00'
+    text: '2026-12-03 ~11:40 local. D747 wave 1 on the test events: median |ln(|M|^2_pred/|M|^2_true)| over 5e5 events, all
+      finite, read by analysis/preproc_settle/zng4_lr_read.py @6e9e14f68. The trial''s preds_test.npz gives ln(raw_pred/raw_truth);
+      its check row (the step-18 slim best) reproduces kit_predict''s 4.4788e-4 as 4.4790e-4. LLoCa: lr 2.20e-3 gives 5.04e-4,
+      7.16e-3 gives 5.16e-4, 1.43e-2 gives 1.62e-3. Slim: lr 1.06e-3 gives 4.97e-4, 3.46e-3 gives 4.59e-4, 6.91e-3 gives 4.59e-4.
+      The earlier-search bests are LLoCa 4.42e-4 and slim 4.48e-4. Under the current defaults both networks are within 1.15x
+      of their earlier bests and of each other, well inside the 1.51 bar. Figure figs/zng4_lr_wave.png. zng4_arch_fig.py now
+      counts non-finite events apart before binning (52db13fa1), per the repo reviewer''s non-blocking note.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
