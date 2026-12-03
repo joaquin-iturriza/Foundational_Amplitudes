@@ -71812,7 +71812,8 @@ entries:
       FA-jeanzay-8619a8b9 FA-jeanzay-b3767297 FA-jeanzay-d49969aa FA-jeanzay-d5ae6465 FA-jeanzay-249cde0f FA-jeanzay-9b70d67c
       FA-jeanzay-da3ecaff FA-jeanzay-9378b3ee FA-jeanzay-f9d5ffb8 FA-jeanzay-1b5afa74 FA-jeanzay-52faa69c FA-jeanzay-7396fcd4
       FA-jeanzay-02a31acc FA-jeanzay-85602967 FA-jeanzay-610c5932 '
-    '10': FA-ccin2p3-9dd4a86b
+    '10': detached job ltu_seedreruns_jz3_smoke (submits the smoke after 15:32 UTC, when the GPU gate's 60-min window clears;
+      its end resumes the owner)
     '11': FA-jeanzay-e6d68404 FA-jeanzay-90f51107 FA-jeanzay-8bfc7651 FA-jeanzay-ef11e31a
     '12': FA-ccin2p3-57a4b328 FA-ccin2p3-3dccfb7a
   targets:
@@ -72356,7 +72357,7 @@ entries:
     '7': '2026-12-03T11:37:28+00:00'
     '8': '2026-12-03T13:26:48+00:00'
     '9': '2026-12-03T13:39:13+00:00'
-    '10': '2026-12-03T13:01:03+00:00'
+    '10': '2026-12-03T13:39:19+00:00'
     '11': '2026-12-03T12:58:04+00:00'
     '12': '2026-12-03T13:02:17+00:00'
 - id: catalog_case
