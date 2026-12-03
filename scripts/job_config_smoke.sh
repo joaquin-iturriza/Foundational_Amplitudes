@@ -13,7 +13,7 @@
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
-CFG=$1; STEPS=${2:-300}; shift 2 2>/dev/null || shift $#
+CFG=$1; STEPS=${2:-${SMOKE_STEPS:-300}}; shift 2 2>/dev/null || shift $#
 OVR=$(python - "$CFG" <<'EOF'
 import os, sys, yaml
 sys.path.insert(0, "sweep")
@@ -41,7 +41,7 @@ echo "SMOKE $CFG steps=$STEPS run=$RUN"
 # sigma stage: 2 validations, not 25 (each is a full validation pass: 25 took 2.5 h at 64 heads, FA-ccin2p3-1cdc28b2),
 # and 20 steps, not 250 (the stage's 250 steps on CPU ran the slim Z+4g check past its 1 h, FA-ccin2p3-81afea3d)
 python run.py $OVR training.iterations=$STEPS training.validate_frac=0 training.validate_every_n_steps=100 \
-  ++training.heterosc_sigma_stage_validations=2 ++training.heterosc_sigma_stage_steps=20 evaluation.train_subsample=2000 use_mlflow=false run_name=$RUN exp_name=zz_smoke \
+  ++training.heterosc_sigma_stage_validations=2 ++training.heterosc_sigma_stage_steps=20 evaluation.train_subsample=2000 use_mlflow=false run_name=$RUN exp_name=zz_smoke $SMOKE_PRE \
   run_dir="$PROJECT_DIR/runs/zz_smoke/$RUN" "$@"   # explicit: a base_config's run_dir is the parent run's own
 RC=$?
 echo "SMOKE_EXIT $RC"
