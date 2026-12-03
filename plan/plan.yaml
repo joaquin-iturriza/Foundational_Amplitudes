@@ -81135,7 +81135,7 @@ entries:
   asks: []
   owner:
     agent: a84ce8744e2cd4ff1
-    state: working
+    state: closed
     since: '2026-12-03T19:02:55.507000+00:00'
     state_at: '2026-12-03T19:39:09.142000+00:00'
     context: 300436
@@ -81149,17 +81149,32 @@ entries:
       - 'same: ROUTINE: sizes confirmed'
       - 'differs or train recipe not prebuilt: hand back the differences'
   handoff:
-    state: 'README setup guide pushed (00e884ca0, fix c75e22efd: fine-tune target stats one rule per case, study generators
-      listed). D738 defaults and refusals committed and checked by CPU jobs. experiment.py now stores the process list in
-      data_stats.json and refuses target_stats=parent on another list or order (landed inside 03db05f59).'
-    decisions: D738, D741, D743, D746, D740 (report pushed changes)
-    ruled_out: editing refuse_per_process_std (the D746 owner's; done in 03db05f59); changing study generators' settings mid-study
-      (reported to Joaquin instead)
-    running: repo-reviewer aa2f7de38f319a5b0 re-check of c75e22efd (it was resumed by the D746 owner); close the entry when
-      that backlog advances
-    files: README.md, config/default.yaml, sweep/lr_law.py, sweep/sweep_config_jeanzay_template.yaml, experiment.py, tests/test_parent_target_stats.py,
-      scratchpad ft_section.diff
-    written: '2026-12-03T00:27:36+00:00'
+    state: 'Suprio reply (backups/suprio_requests/2026-12-03_catalog_v4.txt): points 2 and 3 and point 1 are with Joaquin
+      (point 1 text /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/point1.txt;
+      full draft /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/reply_draft.txt).
+      The coordinator confirmed point 1 against job 65704879 from the held-out group on. ONE line left to confirm: the trained
+      group (recipes/catalog_v4_train.yaml) at 46.3 GB, 27,172 files (train 38.414, val 3.849, test 3.850, diagrams 0.143
+      GB, read from my job 65704782), plus whether its status line says ''pools prebuilt''. The armed one-shot read ''detach
+      v4sizes74d'' (fires about 20:53 CET) writes job 65704879''s output to /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/sizes_74d.txt.
+      On its event: compare that group''s lines with point1.txt and hand back only what differs, else ''ROUTINE: sizes confirmed''.
+      If it FAILs (job still running), re-arm one delayed read; a plain ''site run --job'' read consumes the result and resubmits.
+      Pushed: 75b900e86 (check_site_data --paths lists alphas files and per-part bytes, test added) and b0ebd7ff3 (README
+      catalogue case: dimensionless inputs and target_physics_s0 1.0), both to report to Joaquin under D740. Gap found, not
+      investigated: held-out e+e- test pool ee4_epem_cgsxwm/test does not match trunk''s recipe (''not prebuilt'').'
+    decisions: 'D741, D743, D740, D746, D738 (Joaquin''s). Mine: README catalogue case lists dimensionless_inputs and s0=1
+      because every catalogue pretraining of ours uses them (gen_catalog_case KEYS, trial_1262, c_best); reference LLoCa runs
+      chosen as trial_1262 (catalog_v4) and FA-ccin2p3-29ce8950 (LLM catalogue), from a search of all 11,732 runs.db FA runs
+      against fetched configs'
+    ruled_out: 'a slim reference run (none finished: the catcase full-T trials are queued on lxplus); a byte-identical regeneration
+      claim (never checked)'
+    running: detach v4sizes74d (one read of Slurm 65704879 / ccj_74d387343ce4)
+    files: /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/point1.txt, /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/reply_draft.txt,
+      /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/diff_catalog_v4_lloca.txt,
+      /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/diff_llmcat_lloca.txt,
+      /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/ref_*.yaml, /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/cfgdiff.py,
+      /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/sizes_cmd.txt, /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/suprio/read_74d.sh,
+      tools/check_site_data.py, README.md
+    written: '2026-12-03T19:39:25+00:00'
   step_waits_at:
     '1': '2026-12-03T19:38:35+00:00'
 - id: guardrails
