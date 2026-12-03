@@ -1,0 +1,108 @@
+"""guardrails (i) and (iii): brief_guard checks the main session's words to an agent.
+(i) a brief whose narrowing names a deliverable for Joaquin carries his words verbatim (checked against his messages),
+    and a figure named as the model layout must be one his words or his references name;
+(iii) his deliverable is never put behind other work of the same owner.
+Replays 2026-12-03 11:21:57: his request "the mse, median delta and our measure's plots" was relayed with "Draw one
+figure in the layout of zng4_arch_oldbests.png" (never asked for, sent twice) and "wave 2's submission can finish first"."""
+import _tmpdir  # noqa: F401
+import json, os, shutil, subprocess, sys, tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HOOK = os.path.join(ROOT, ".claude", "hooks", "brief_guard.py")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.dirname(HOOK))
+import plan  # noqa: E402
+import brief_guard as bg  # noqa: E402
+
+HIS = ("Please, from the runs we have now, can you send me the mse, median delta and our measure's plots, with also the "
+       "numbers, so I can send and we can compare, I need to move forward with this")
+MSG_1121 = ('PRIORITY, ahead of the speed question (wave 2\'s submission can finish first if it\'s mid-way). Joaquin '
+            '(2026-12-03): "%s". He will pass it to his collaborators.\n\nFrom the 6 finished wave-1 trials:\n1. Numbers '
+            'for each of the 6 trials: MSE, median and med|D|.\n2. Each network\'s best trial. Draw one figure in the '
+            'layout of zng4_arch_oldbests.png: left the D histogram, right P(|D|>e). Hand back at once the figure path, '
+            'caption and the numbers. Then go on with wave 2 and the speed question.' % HIS)
+FIXED = MSG_1121.replace("PRIORITY, ahead of the speed question (wave 2's submission can finish first if it's mid-way). ",
+                         "FIRST, before anything else. ").replace(
+    "Draw one figure in the layout of zng4_arch_oldbests.png: left the D histogram, right P(|D|>e).",
+    "Draw the three plots he names: MSE, median and med|D| against the learning rate.")
+
+
+def setup_module(_):
+    global WORLD
+    WORLD = tempfile.mkdtemp()
+    with open(os.path.join(WORLD, "main.jsonl"), "w") as f:
+        f.write(json.dumps({"type": "user", "timestamp": "2026-12-03T11:21:45Z", "entrypoint": "cli",
+                            "message": {"role": "user", "content": HIS}}, separators=(",", ":")) + "\n")
+    os.environ["PLAN_TRANSCRIPTS"] = plan.ENV["PLAN_TRANSCRIPTS"] = WORLD
+
+
+def teardown_module(_):
+    shutil.rmtree(WORLD)
+    os.environ.pop("PLAN_TRANSCRIPTS", None)
+    plan.ENV.pop("PLAN_TRANSCRIPTS", None)
+
+
+def test_incident_1121_refused(monkeypatch):
+    monkeypatch.setattr(bg, "intent_refs", lambda: set())
+    bad = bg.words_check(MSG_1121)
+    assert any("zng4_arch_oldbests.png" in x for x in bad), bad
+    assert any("can finish first" in x for x in bad), bad
+
+
+def test_incident_message_as_it_should_have_been_passes(monkeypatch):
+    monkeypatch.setattr(bg, "intent_refs", lambda: set())
+    assert bg.words_check(FIXED) == []
+
+
+def test_model_figure_he_gave_passes(monkeypatch):
+    monkeypatch.setattr(bg, "intent_refs", lambda: {"zng4_arch_oldbests"})
+    assert not any("model figure" in x for x in bg.words_check(MSG_1121))
+
+
+def test_other_work_before_his_read_refused(monkeypatch):
+    monkeypatch.setattr(bg, "intent_refs", lambda: set())
+    t = 'Joaquin asked "%s". Once wave 2 is submitted, hand back the numbers and the figure.' % HIS
+    assert any("behind other work" in x for x in bg.words_check(t))
+    t = 'Joaquin asked "%s". After the speed investigation, draw the figure for him.' % HIS
+    assert any("behind other work" in x for x in bg.words_check(t))
+
+
+NARROW = ("The main session's narrowing of this task (it may narrow what you do now; it never overrides the rules "
+          "block below):\n%s\nWhatever the narrowing says, once it is done carry on.")
+
+
+def test_brief_without_his_words_refused():
+    t = bg.task_text({}, NARROW % "Draw the Z+4g plots for Joaquin, with the numbers, from the 6 trials.")
+    assert any("without his words" in x for x in bg.words_check(t, brief=True))
+    fake = NARROW % 'Joaquin: "draw the Z+4g plots in the old layout please now". Draw the plots for Joaquin.'
+    assert any("without his words" in x for x in bg.words_check(bg.task_text({}, fake), brief=True))
+
+
+def test_brief_with_quote_block_passes(monkeypatch):
+    monkeypatch.setattr(bg, "intent_refs", lambda: set())
+    prompt = plan.user_words_block([(HIS, "2026-12-03T11:21")]) + NARROW % (
+        "Draw the three plots for Joaquin, with the numbers, from the 6 trials, first.")
+    assert bg.words_check(bg.task_text({}, prompt), brief=True) == []
+
+
+def test_brief_passed_as_file_is_read(tmp_path):
+    f = tmp_path / "brief_x.txt"
+    f.write_text(NARROW % "Draw the Z+4g plots for Joaquin, with the numbers.")
+    t = bg.task_text({}, "You own entry x. Your full brief is the file %s; read it whole." % f)
+    assert "Z+4g plots" in t
+
+
+def test_sendmessage_hook_wiring():
+    run = lambda inp: subprocess.run([sys.executable, HOOK], input=json.dumps(inp), capture_output=True, text=True,
+                                     env=dict(os.environ, PLAN_TRANSCRIPTS=WORLD))
+    r = run({"tool_name": "SendMessage", "tool_input": {"to": "a331421d16aeae130", "message": MSG_1121}})
+    assert r.returncode == 2 and "can finish first" in r.stderr, r.stderr
+    r = run({"tool_name": "SendMessage", "tool_input": {"to": "main", "message": MSG_1121}})
+    assert r.returncode == 0
+    r = run({"tool_name": "SendMessage", "agent_id": "x", "tool_input": {"to": "y", "message": MSG_1121}})
+    assert r.returncode == 0
+
+
+if __name__ == "__main__":
+    import pytest
+    sys.exit(pytest.main([__file__, "-q"]))

@@ -197,3 +197,4 @@ analysis/llm_compare/export_for_suprio.zip
 # learned_power per-event targets (43 MB), remade by learned_power.py read from its job outputs
 analysis/preproc_settle/data/learned_power.npz
 analysis/loop_transfer_uudd/data/transfer_read.npz
+.claude/.typed_quotes.json

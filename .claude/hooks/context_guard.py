@@ -272,6 +272,23 @@ def pending(path, ask=None, steps=None):
         return []
 
 
+def unmapped_lines(path, lines=None):
+    """Joaquin's messages since the last compaction that sit on no plan step, answer or ask (plan.unmapped), as
+    refusal lines with the message whole: mechanical, no model (2026-12-02 13:25, "And there is no V/B pretraining
+    then, because it was never asked for?", was a question of his to the model check, dropped, and never started)."""
+    try:
+        users, _, _ = window(path, lines)
+        if not users:
+            return []
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import plan
+        d, st = plan.load()
+        return ["a message of Joaquin's on no plan step, answer or ask (%s): %s \"%s\"" % (plan.HEARD_HOW, m, t[:1500])
+                for m, t in plan.unmapped(users, d, st)]
+    except (Exception, SystemExit):     # noqa: BLE001
+        return []
+
+
 def stop_items(inp, ask=None, repo=REPO, steps=None, notes=None):
     """Stop: the refusal lines, once per state of the transcript (its size), while a compaction is wanted. At most
     one refusal per wanted period (until the markers are cleared at compaction); later omissions go to `notes` only
@@ -291,9 +308,12 @@ def stop_items(inp, ask=None, repo=REPO, steps=None, notes=None):
     if last.get("size") == size:
         return []                       # this state was checked: never block twice on it
     got = pending(path, ask, steps)
+    um = unmapped_lines(path)
     refused = list(last.get("refused") or [])
     new = [] if refused else got        # one refusal per wanted period: the model rewords its quotes, so keys never match
-    json.dump({"size": size, "items": got, "refused": refused + ["refused"] * bool(new)}, open(checked, "w"))
+    new += [x for x in um if x not in (last.get("um") or [])]   # his messages are exact: each one blocks until mapped
+    got += um
+    json.dump({"size": size, "items": got, "um": um, "refused": refused + ["refused"] * bool(new)}, open(checked, "w"))
     if got and not new and notes is not None:
         notes.append("context guard: refused once already this period, still open: " + "; ".join(got))
     return [INSTR + "\n" + "\n".join("  - " + g for g in got)] if new else []
@@ -338,7 +358,8 @@ def main():
         if inp.get("trigger") != "auto" or inp.get("agent_id"):
             return 0
         open(WANTED, "w").close()
-        got = pending(inp.get("transcript_path"))
+        um = unmapped_lines(inp.get("transcript_path"))
+        got = pending(inp.get("transcript_path")) + um
         if not got:
             return 0
         try:                                  # PostToolUse only reads this list (no model call on its hot path)
@@ -346,7 +367,8 @@ def main():
         except OSError:
             pass
         # the 1.3x bound: a stuck refusal can never let the context pass ~650k at a 500k window
-        if os.path.exists(REFUSED) or context_tokens(inp.get("transcript_path")) > 1.3 * window_tokens():
+        # an unmapped message of his holds every auto-compaction up to the bound; the model's items hold one
+        if (os.path.exists(REFUSED) and not um) or context_tokens(inp.get("transcript_path")) > 1.3 * window_tokens():
             open(CARRY, "w").write("\n".join("  - " + g for g in got) + "\n")   # let it through; nothing is lost
             return 0
         open(REFUSED, "w").close()

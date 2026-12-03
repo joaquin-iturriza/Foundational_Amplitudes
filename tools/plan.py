@@ -966,6 +966,177 @@ def typed_at(quote, since=None):
     return sorted(parse(x) for x in S().user_said(quote, PROJECT) if x and x != "?")
 
 
+# ---------------------------------------------------------------- Joaquin's words carried and mapped (guardrails ii)
+# A quote the main session relays is checked as typed by him; each of his requests must sit on the plan (an open step,
+# done, his question, a reply) before an owner closes or the main session compacts (2026-12-02 13:25: "And there is no
+# V/B pretraining then, because it was never asked for?" was lost in a compaction and never started).
+QUOTE_RE = re.compile(r'["\u201c]([^"\u201c\u201d\n]{20,}?)["\u201d]|(?<!\w)[\'\u2018]([^\n]{20,}?)[\'\u2019](?!\w)')
+TYPED_CACHE = os.path.join(ROOT, ".claude", ".typed_quotes.json")
+HEARD_MIN_WORDS = 4          # "ok", "go", "yes do it": no request to map
+
+
+def said_minute(quote):
+    """'YYYY-MM-DDTHH:MM' (UTC) of the first time Joaquin typed `quote`, None when he never did. Answers are cached
+    (typed_at costs ~3 s a call; a quote is relayed after he typed it, so a miss stays a miss)."""
+    k = re.sub(r"\s+", " ", quote).strip().lower()
+    cache = {}
+    if not ENV.get("PLAN_TRANSCRIPTS"):
+        try:
+            cache = json.load(open(TYPED_CACHE))
+        except (OSError, ValueError):
+            cache = {}
+        if k in cache:
+            return cache[k]
+    ts = typed_at(quote)
+    m = ts[0].astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M") if ts else None
+    if not ENV.get("PLAN_TRANSCRIPTS"):
+        cache[k] = m
+        try:
+            _write_atomic(TYPED_CACHE, json.dumps(cache))
+        except OSError:
+            pass
+    return m
+
+
+def quoted(text):
+    """The quoted spans of `text`, double or single quotes (an apostrophe inside a word does not end one)."""
+    return [(a or b).strip() for a, b in QUOTE_RE.findall(text or "")]
+
+
+def his_quotes(text):
+    """[(quote, minute)] of the double-quoted spans of `text` that Joaquin typed."""
+    out, seen = [], set()
+    for q in quoted(text):
+        if q not in seen:
+            seen.add(q)
+            m = said_minute(q)
+            if m:
+                out.append((q, m))
+    return out
+
+
+def _n(s):
+    return re.sub(r"\s+", " ", s or "").strip().lower()
+
+
+def recorded_words(d):
+    """His words already on the plan or the ledger, normalised: entry quotes, intents, brief quotes, decisions."""
+    out = []
+    for e in d.get("entries") or []:
+        for k in ("quotes", "intent", "brief_quotes"):
+            out += [_n(x.get("text")) for x in e.get(k) or [] if x.get("text")]
+    c = db()
+    if c:
+        try:
+            out += [_n(q) for (q,) in c.execute("SELECT quote FROM decisions WHERE project=?", (PROJECT,)) if q]
+        except sqlite3.Error:
+            pass
+    return [x for x in out if len(x) >= 12]
+
+
+def unmapped(msgs, d, st):
+    """[(minute, text)] of Joaquin's messages `msgs` ([(time, text)]) that sit nowhere on the plan: no `plan heard`
+    record for their minute, and none of his words recorded (an entry's quotes or intent, a decision) in them."""
+    heard, words, out = st.get("_heard") or {}, recorded_words(d), []
+    for ts, t in msgs:
+        ts = parse(ts) if isinstance(ts, str) else ts
+        if not ts or len(re.findall(r"\w+", t or "")) < HEARD_MIN_WORDS:
+            continue
+        m = ts.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M")
+        nt = _n(t)
+        if m in heard or any(w in nt or nt in w for w in words):
+            continue
+        if all(x[0] != m for x in out):
+            out.append((m, t))
+    return out
+
+
+HEARD_HOW = ("map it: plan heard --said <minute> --entry <id> (--step N | --done <commit> | --ask | --answer "
+             "<minute of the reply> | --none \"<why it asks for nothing>\")")
+
+
+def owner_heard(agent_id):
+    """[(time, text)] of the brief and messages the owner `agent_id` received, from its transcript."""
+    base = ENV.get("PLAN_AGENTS")
+    pat = os.path.join(base, "agent-%s.jsonl" % agent_id) if base else \
+        os.path.join(S().TRANSCRIPTS, slug() + "*", "*", "subagents", "agent-%s.jsonl" % agent_id)
+    out = []
+    for f in glob.glob(pat) if re.fullmatch(r"[A-Za-z0-9_-]+", agent_id or "") else []:
+        for line in open(f, errors="replace"):
+            if '"type":"user"' not in line.replace(" ", "") or '"tool_use_id"' in line:
+                continue
+            try:
+                m = json.loads(line)
+            except ValueError:
+                continue
+            c = (m.get("message") or {}).get("content")
+            t = c if isinstance(c, str) else " ".join(x.get("text", "") for x in c or [] if isinstance(x, dict))
+            if t.strip():
+                out.append((m.get("timestamp"), t))
+                for b in re.findall(r"(/[^\s`'\"]+\.txt)\b", t):     # a brief passed as its rendered file
+                    try:
+                        out.append((m.get("timestamp"), open(b).read()))
+                    except OSError:
+                        pass
+    return out
+
+
+def owner_unmapped(e, d, st):
+    """His words relayed to the entry's owner (brief quotes, quotes in its brief and messages) not on the plan."""
+    o = owner_of(e) or {}
+    texts = [x["text"] for x in e.get("brief_quotes") or [] if x.get("at", "") >= (o.get("since") or "")]
+    qs = {}
+    for _, t in owner_heard(o.get("agent")):
+        texts += quoted(t)
+    words = recorded_words(d)
+    for q in texts:
+        nq = _n(q)
+        if len(nq) < 20 or any(nq in w or w in nq for w in words) or q in qs:
+            continue
+        m = said_minute(q)
+        if m:
+            qs[q] = m
+    return unmapped([(parse(m + ":00+00:00"), q) for q, m in qs.items()], d, st)
+
+
+def cmd_heard(a):
+    """Map one message of Joaquin's (by its minute) to where it sits: an open step, done work, an ask, a reply."""
+    if not a.said or not all(re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d", x) for x in a.said):
+        sys.exit("plan: --said is the message's minute, YYYY-MM-DDTHH:MM (UTC), once per message")
+    kinds = [k for k in ("step", "done", "ask", "answer", "none") if getattr(a, k) not in (None, False)]
+    if len(kinds) != 1:
+        sys.exit("plan: map it to one of --step N, --done <commit>, --ask, --answer <minute>, --none WHY")
+    k = kinds[0]
+    with transaction() as (d, st):
+        rec = {"how": k, "at": now().isoformat()}
+        if k != "none":
+            e = entry(d, a.entry or "")
+            rec["entry"] = e["id"]
+            if k == "step":
+                if a.step not in dict(nexts(e)):
+                    sys.exit("plan: %s has no open step %s" % (e["id"], a.step))
+                rec["step"] = a.step
+            elif k == "ask" and not open_question(e):
+                sys.exit("plan: %s has no open question (plan ask first)" % e["id"])
+            elif k == "done":
+                ok = subprocess.run(["git", "-C", ROOT, "cat-file", "-e", a.done + "^{commit}"],
+                                    capture_output=True).returncode == 0
+                if not ok and e.get("status") != "done":
+                    sys.exit("plan: --done names a commit of trunk or a done entry")
+                rec["done"] = a.done
+            elif k == "answer":
+                if not (a.answer or "") >= max(a.said):
+                    sys.exit("plan: --answer is the minute of the reply sent after his message")
+                rec["answer"] = a.answer
+        else:
+            if len((a.none or "").strip()) < 8:
+                sys.exit("plan: --none says why the message asks for nothing")
+            rec["why"] = a.none
+        for x in a.said:
+            st.setdefault("_heard", {})[x] = rec
+    print("plan: Joaquin's message(s) of %s mapped (%s)" % (", ".join(a.said), k))
+
+
 _AGENTS = {}
 
 
@@ -1860,6 +2031,11 @@ def cmd_handoff(a):
     """The owner's hand-off: what the next owner needs, written before it closes (near CONTEXT_CLOSE)."""
     if not (a.state or "").strip() or not (a.running or "").strip():
         sys.exit("plan: a hand-off needs --state (where the work stands) and --running (what is in flight, or 'none')")
+    d0, st0 = load()
+    left = owner_unmapped(entry(d0, a.id), d0, st0)
+    if left:
+        sys.exit("plan: Joaquin's words relayed to this owner sit on no step, answer or ask; " + HEARD_HOW + ":\n" +
+                 "\n".join('  %s "%s"' % (m, re.sub(r"\s+", " ", t)[:300]) for m, t in left))
     with transaction() as (d, st):
         e = entry(d, a.id)
         e["handoff"] = {k: v for k, v in (("state", a.state), ("decisions", a.decisions), ("ruled_out", a.ruled_out),
@@ -1944,7 +2120,27 @@ def cmd_brief(a):
         return
     if e.get("status") != "running":
         sys.exit("plan: %s is %s; only a running entry gets an owner" % (a.id, e.get("status")))
-    print(owner_brief(e, a.add))
+    qs = []
+    for q in a.quote or []:
+        m = said_minute(q)
+        if not m:
+            sys.exit("plan: Joaquin never typed %r (searched his messages); quote him exactly" % q[:120])
+        qs.append((q, m))
+    if qs:
+        with transaction() as (d, st):
+            e = entry(d, a.id)
+            have = {x["text"] for x in e.get("brief_quotes") or []}
+            e.setdefault("brief_quotes", []).extend({"text": q, "said_at": m, "at": now().isoformat()}
+                                                    for q, m in qs if q not in have)
+    print(user_words_block(qs) + owner_brief(e, a.add))
+
+
+USER_WORDS = "THE USER'S WORDS ON THIS TASK (verbatim, checked against his messages; the brief below serves them, never replaces them):"
+
+
+def user_words_block(qs):
+    """Joaquin's words the main session relays with the brief, first (brief_guard checks they are his)."""
+    return (USER_WORDS + "\n" + "\n".join('  "%s" (%s)' % (q, m) for q, m in qs) + "\n\n") if qs else ""
 
 
 # ---------------------------------------------------------------- site writes
@@ -3832,6 +4028,13 @@ def main(argv=None):
         A("--state", help="where the work stands (required)"), A("--decisions", help="what was decided, and why"),
         A("--ruled-out", help="what was ruled out"), A("--running", help="what is in flight, or 'none' (required)"),
         A("--files", help="the files that matter"))
+    cmd("heard", cmd_heard, "map a message of Joaquin's to where it sits on the plan (owner close, compaction)",
+        A("--said", required=True, action="append", help="the message's minute, YYYY-MM-DDTHH:MM UTC (repeatable: "
+          "several messages mapped the same way)"), A("--entry"),
+        A("--step", type=int, help="an open step of the entry"), A("--done", help="the commit that did it"),
+        A("--ask", action="store_true", help="the entry's open question to him holds it"),
+        A("--answer", help="the minute of the reply that answered it"),
+        A("--none", metavar="WHY", help="it asks for nothing (why)"))
     cmd("finding", cmd_finding, "a finding about the work itself (a compaction inside an owner's turn)", ID,
         A("--text", required=True, help="the finding"))
     cmd("describe", cmd_describe, "the entry's objective, the mechanism it tests and the expected outcome", ID,
@@ -3842,6 +4045,8 @@ def main(argv=None):
         A("--rejects", help="a script or file his words reject (send_check refuses figures it drew)"))
     cmd("brief", cmd_brief, "the owner's brief of the entry (plan/step_prompt.txt filled)", ID,
         A("--add", help="the main session's narrowing (it never overrides the rules block)"),
+        A("--quote", action="append", help="Joaquin's words the narrowing serves, verbatim (repeatable); checked "
+          "against his messages and placed first"),
         A("--mechanical", metavar="STEP", help="instead: a mechanical-worker's brief for this one step "
           "(plan/mechanical_prompt.txt, D213)"))
     cmd("dead-end", cmd_dead_end, "record something tried that did not work", ID,
