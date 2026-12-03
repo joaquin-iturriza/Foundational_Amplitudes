@@ -60074,6 +60074,8 @@ entries:
     state: working
     since: '2026-12-03T17:09:59+00:00'
     state_at: '2026-12-03T17:09:59+00:00'
+    context: 109448
+    context_at: '2026-12-03T17:13:03+00:00'
   designs:
   - at: '2026-11-28T19:58:30+00:00'
     question: 'Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625):
@@ -68838,6 +68840,12 @@ entries:
       has stored median |ln(pred/true)| 5.03 on these events, against 0.0023 (zg) and 0.0018 (ee_uug): its Maitre curve comes
       from that model; provenance not read. Figures target_{zg,zgg,ee_uug,ee_tt_loop} redrawn with v1''s legends, axis labels
       and headroom (plot code 9a2f163e9); only the Maitre curve differs from v1.'
+  - at: '2026-12-03T17:12:46+00:00'
+    text: '2026-12-03 ~18:20 local. Maitre redraws of zg, zgg, ee_uug, ee_tt_loop handed back (check_caption OK, legends equal
+      to v1''s). Provenance of the zgg Maitre curve read (zng_ft_benchmark_r3.json): run kit_A_ft_uq_zgg_me2_n10000_t489_pre_zngft1_A3_d10000_r2_seed43,
+      a 489-step fine-tune on 1e4 Z+2g events from the Z+g A3 parent; its own prediction is off: median |ln ratio| 5.04, MSE(ln)
+      27.7 (5.04^2 = 25.4, so mostly a common offset), pull std 0.098. A working single-process alternative exists: pre zngscr1_A3_d10000_r2
+      (from scratch, 1e4 Z+2g events, median |ln ratio| 0.090). Step 23 dropped: done at 16:37 (all seven Maitre curves learned).'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
