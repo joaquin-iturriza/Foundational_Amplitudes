@@ -72755,6 +72755,12 @@ entries:
       @e850c9947, sweeps catcase_<cell>_fullT), best trial = seed-42 run; then seeds 43, 44 at that lr (gen_catalog_case.py
       --production); zero-shot reads; ~115 GPU-h this phase, entry ~159 against D724''s ~135. Order: design review, Joaquin''s
       GPU go (plan ask), search, seeds 43/44, reads.'
+    9: 'Make CC room for the catcase memmap caches (Joaquin 2026-12-03: ''Move whatever you need to move from CC to somewhere
+      where the is space, I don''t care''): move 8 finished FA run families (llmcmp_b_width, muon_hp_ft, het_delta, llmcmp_c_level,
+      llmcmp_c_tprop, llmcmp_c_nooffshell, catalog_v4_short, het_delta_mumse; 12776 files, ~55 GB; no fine-tune parent, no
+      live job, untouched 3 days) to lxplus EOS /eos/user/j/joiturri/cc_moved/runs with scripts/job_cc_move.sh (digest both
+      sides, compare, manifest, delete); then build the v4 and Daniel b-free memmap caches on CC (gen_catalog_case.py --prebuild-args)
+      and restart the lr-search driver with ccin2p3 in --sites'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -75476,6 +75482,11 @@ entries:
       if:
       - 'catalog_v4 clearly better (G > bar) on every extrapolation type: YES, switch'
       - 'clearly worse on any type or level on all: NO'
+    9:
+      feeds: where the 13 lr-search trials can run soonest (D629 comparison)
+      if:
+      - 'copy and digests match: delete on CC, build both caches, add CC to the driver'
+      - 'digest mismatch or copy failure: keep CC data, recopy the differing files, report'
   step_waits:
     '8': FA-lxplus-ddc0f64b FA-lxplus-929f8c18 FA-lxplus-13900d56 FA-lxplus-9370ddc1 FA-lxplus-cc63ac32 FA-lxplus-734381a0
   handoff:
