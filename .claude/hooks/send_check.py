@@ -460,6 +460,55 @@ def resend_findings(tool_input, cwd):
     return bad
 
 
+def sent_entries(path):
+    """Legend entries of a figure on disk, None when it has no legend file."""
+    lg = read_legend(path)
+    return None if lg is None else lg[3]
+
+
+def label_findings(tool_input, cwd):
+    """Refusals for a png that redraws an earlier sent figure with other legend entries (2026-12-03, Joaquin: "I didn't
+    ask you to change the labels of the curves"). The ancestor is a sent basename B with new == B, B_v<n>, or B_*; a sent
+    B_v<n> also stands for its stem. Its entries are the ones stored at send, else the legend file of B or of a B_v<n>
+    copy next to the new figure."""
+    if os.environ.get("SEND_LABELS_OK"):
+        return []
+    from urllib.parse import unquote
+    recs = []
+    try:
+        for l in open(SENT_STATE):
+            f = l.split()
+            if len(f) >= 2 and f[1].endswith(".png"):
+                recs.append((f[1][:-4], unquote(f[5]).split("\n") if len(f) > 5 and f[5] != "-" else None))
+    except OSError:
+        return []
+    bad = []
+    for p in sent_files(tool_input, (".png",)):
+        p = p if os.path.isabs(p) else os.path.join(cwd, p)
+        d, n = os.path.split(p)
+        n, new = n[:-4], sent_entries(p)
+        if new is None:
+            continue
+        for b, stored in reversed(recs):
+            stem = re.sub(r"_v\d+$", "", b)
+            if not (n == b or n.startswith(b + "_") or n == stem or n.startswith(stem + "_")):
+                continue
+            old = stored
+            if old is None:
+                cands = [b] + sorted(f[:-11] for f in (os.listdir(d) if os.path.isdir(d) else [])
+                                     if re.fullmatch(re.escape(stem) + r"_v\d+\.legend\.txt", f))
+                old = next((sent_entries(os.path.join(d, c + ".png")) for c in cands
+                            if c != n and sent_entries(os.path.join(d, c + ".png")) is not None), None)
+            if old is None:
+                continue
+            if old != new:
+                bad.append("%s: its legend [%s] differs from the sent %s ([%s]); a redraw keeps the labels he was sent "
+                           "unless he asked for the change. Set SEND_LABELS_OK=\"<his words asking for it>\" to send anyway."
+                           % (n, " | ".join(new), b, " | ".join(old)))
+            break
+    return bad
+
+
 def record_sent(files, cwd):
     """Append '<sha1> <basename> <time>' per sent png: stop_conditions.figures_handed_back compares bytes, not mtimes."""
     import hashlib, time
@@ -468,8 +517,10 @@ def record_sent(files, cwd):
             for p in files:
                 p = p if os.path.isabs(p) else os.path.join(cwd, p)
                 if p.lower().endswith(".png") and os.path.isfile(p):
-                    f.write("%s %s %d %s %s\n" % (hashlib.sha1(open(p, "rb").read()).hexdigest(), os.path.basename(p), time.time(),
-                                             legend_hash(p) or "-", data_line(p) or "-"))
+                    from urllib.parse import quote
+                    ents = sent_entries(p)
+                    f.write("%s %s %d %s %s %s\n" % (hashlib.sha1(open(p, "rb").read()).hexdigest(), os.path.basename(p), time.time(),
+                                             legend_hash(p) or "-", data_line(p) or "-", quote("\n".join(ents)) if ents else "-"))
     except OSError:
         pass
 
@@ -564,6 +615,7 @@ def evaluate(ev, terms, cwd):
     lg, shown = legend_findings(ev.get("tool_input") or {}, cwd)
     lg += objective_findings(ev.get("tool_input") or {}, cwd)
     lg += resend_findings(ev.get("tool_input") or {}, cwd)
+    lg += label_findings(ev.get("tool_input") or {}, cwd)
     if lg:
         sys.stderr.write("send_check: a figure must be one file drawn by a committed tool through ps.save, its legend "
                          "entries in plain words or each defined in the caption:\n  " + "\n  ".join(lg) + "\n")
