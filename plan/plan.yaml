@@ -13134,26 +13134,27 @@ entries:
       Control EE4 re-reads submitted: FA-ccin2p3-c1863adf (REREAD 339ec100), FA-ccin2p3-def11c5c (REREAD 380842ed), 1 h each;
       placed on CC by the design (pick offered lxplus, which holds neither the parents nor the EE4 pools).'
   - at: '2026-10-31T00:41:20+00:00'
-    text: "Regenerating catalog_v4 from nothing (the user, 2026-10-31: no MadGraph files are kept; the data is regenerated\nwhen
-      needed). Kept on CC: the MadGraph install with its compiled standalones ($WORK/mg5amcnlo; every probe read's\nphysics
-      check reads their param cards), the pools, the recipes. Everything is resumable (built pools are cache hits).\n1. MadEvent
-      pools (lhe_pp: pp13v4_, reused pp13_, dsh_, ee4_): per spec (recipes/catalog_v4_pp_parts.yaml,\n   catalog_v4_default_lhe.yaml,
-      catalog_v4_ee_processes.yaml), `site run ... python tools/lhe_parts.py plan <spec>\n   --queue <Q> --grid-cores 8`,
-      then N workers `site submit ccin2p3 FA scripts/job_lhe_parts.sh --env LHE_QUEUE=<Q>`\n   at the width `site pick FA
-      --gpus 0 --cpus 16 --jobs N` offers (2026-10-31: 1188 slots of 16 cores free on htc).\n   Run directories on node-local
-      $TMPDIR; part files in $SCRATCH/lhe_parts are deleted after assembly by hand\n   (`rm -r $SCRATCH/lhe_parts` once every
-      pool is assembled; nothing reads them after).\n2. Tree and one-loop pools (the mixture: 0.35 flat in log|M|^2, 0.15
-      forward, the rest RAMBO): \n   `site submit ccin2p3 FA scripts/job_catalog_v4_regen.sh --env V4REGEN_N=<n> --env V4REGEN_K=<k>`
-      for k < n\n   (stages 1-5, per-event alpha_s written by the job). Default-share mixtures (f_default, catalog_v4_default50/25)\n
-      \  are never stored: the loader composes them (mix_compose.py) from the step-2 pools and the step-1 dsh pools.\n3. Diagram
-      sidecars: `python tools/dump_diagrams.py --all` (CPU).\nTime (2026-10-31 measurements): MadEvent per pool at one run
-      of 14280 events, lhe_rates.json: median 181 core-s,\n90% 947, 99% 1.0e4, largest pp13_dd_ddgg 1.46e5 (16 cores, 2.5
-      h); pp13_ and pp13v4_ together 441 core-h (dsh_ and ee4_\nnot in lhe_rates). Mixture pools, probe FA-ccin2p3-39269ddb
-      (train+val+test, 1.2e5 events each): 26 (bb_bb) to 1399\n(gg_gggg) core-s; the default50 rebuild of 912 classes x 3
-      roles took 325 s on 16 jobs x 16 cores. One-loop pools: not\nmeasured. At full width the mixture pools take minutes;
-      the whole catalog is bounded by the slowest MadEvent\nintegrations of the 2->4 QCD pp processes (hours at one run per
-      pool, the parts and gridpack queue splits only the\nevent generation, not the integration), so a full regeneration is
-      about 1-3 h of wall time (estimate: the integration\nfloor of the gridpack runs was not timed)."
+    text: "Regenerating catalog_v4 from nothing (the user, 2026-10-31: no MadGraph files are kept; the data is regenerated\n\
+      when needed). Kept on CC: the MadGraph install with its compiled standalones ($WORK/mg5amcnlo; every probe read's\n\
+      physics check reads their param cards), the pools, the recipes. Everything is resumable (built pools are cache hits).\n\
+      1. MadEvent pools (lhe_pp: pp13v4_, reused pp13_, dsh_, ee4_): per spec (recipes/catalog_v4_pp_parts.yaml,\n   catalog_v4_default_lhe.yaml,\
+      \ catalog_v4_ee_processes.yaml), `site run ... python tools/lhe_parts.py plan <spec>\n   --queue <Q> --grid-cores 8`,\
+      \ then N workers `site submit ccin2p3 FA scripts/job_lhe_parts.sh --env LHE_QUEUE=<Q>`\n   at the width `site pick FA\
+      \ --gpus 0 --cpus 16 --jobs N` offers (2026-10-31: 1188 slots of 16 cores free on htc).\n   Run directories on node-local\
+      \ $TMPDIR; part files in $SCRATCH/lhe_parts are deleted after assembly by hand\n   (`rm -r $SCRATCH/lhe_parts` once\
+      \ every pool is assembled; nothing reads them after).\n2. Tree and one-loop pools (the mixture: 0.35 flat in log|M|^2,\
+      \ 0.15 forward, the rest RAMBO): \n   `site submit ccin2p3 FA scripts/job_catalog_v4_regen.sh --env V4REGEN_N=<n> --env\
+      \ V4REGEN_K=<k>` for k < n\n   (stages 1-5, per-event alpha_s written by the job). Default-share mixtures (f_default,\
+      \ catalog_v4_default50/25)\n   are never stored: the loader composes them (mix_compose.py) from the step-2 pools and\
+      \ the step-1 dsh pools.\n3. Diagram sidecars: `python tools/dump_diagrams.py --all` (CPU).\nTime (2026-10-31 measurements):\
+      \ MadEvent per pool at one run of 14280 events, lhe_rates.json: median 181 core-s,\n90% 947, 99% 1.0e4, largest pp13_dd_ddgg\
+      \ 1.46e5 (16 cores, 2.5 h); pp13_ and pp13v4_ together 441 core-h (dsh_ and ee4_\nnot in lhe_rates). Mixture pools,\
+      \ probe FA-ccin2p3-39269ddb (train+val+test, 1.2e5 events each): 26 (bb_bb) to 1399\n(gg_gggg) core-s; the default50\
+      \ rebuild of 912 classes x 3 roles took 325 s on 16 jobs x 16 cores. One-loop pools: not\nmeasured. At full width the\
+      \ mixture pools take minutes; the whole catalog is bounded by the slowest MadEvent\nintegrations of the 2->4 QCD pp\
+      \ processes (hours at one run per pool, the parts and gridpack queue splits only the\nevent generation, not the integration),\
+      \ so a full regeneration is about 1-3 h of wall time (estimate: the integration\nfloor of the gridpack runs was not\
+      \ timed)."
   - at: '2026-10-31T01:01:12+00:00'
     text: '2026-10-31: (a) The four mixture arms (6c246603, 1d46b938, 11ad944a, 9c6fc7ab) trained on the stored _smixd50_/_smixd25_
       pools, not on load-time compositions; any later run of the default recipes composes at load and records it in <run_dir>/composed_pools.json
@@ -50955,39 +50956,39 @@ entries:
       network alone (lvl_diag) new-43 median bias^2 0.096. Searched docs/results.tex (level_file, level file, emission-scale:
       no part (c) level entry), plan llm_compare (steps 16, 27, 28, dead ends A-F), site decisions --project FA (level: D564,
       D566).'
-    measure: "Writer (CPU job, CC, scripts/job_perevent_level.sh PEL_WRITE=1 PEL_SEEDS=30 PEL_SPLIT=1 PEL_TAG=_physsplit PEL_MMAP
-      and PEL_FEAT as step 28 (c_latest's caches 99c164da4365de9d7c017b75 / b39fc80c8b10edbe4b07f6a0 train55296_val10000_test10000,
-      feat_0e5f346a99a02389ad85b984 / feat_cc35c42b8d1385655f72ae3d), perevent_level.py @96cd7ed21 --level-split): level_p
-      = (the 2x64 network, seeds 0-29, on the 1352 training pools' 2000-event means of log|M|^2 = log(|M|^2 F) - log F, held
-      out predicted) + mean over the same 2000 events of log F_p; the file records its target (feat key_doc phys, so experiment.py's
-      target check passes) and \"split\": true. Output analysis/catalog_daniel/data/level_file_B_diag_s30_physsplit.json,
-      fetched and committed. GATE: its check new-43 median nat^2 bias (level - pool mean of the target)^2 below c_best's 0.314;
-      else no GPU job. Sent with it (reads nothing of it): c_best's eval-only re-score with tools/llm_score.py @96cd7ed21,
-      whose --events-out now writes log_shat, q under dimensionless_inputs (momenta times sqrt(s_hat) from the last order
-      column, asserted per batch that the loader's momenta are per sqrt(s_hat)): job_llm_score.sh RUN=runs/llmcmp_c_qperp/trial_1860
-      ONLY=heldout EVENTS=1 REREAD=FA-ccin2p3-29ce8950, ~0.5 GPU-h; its pooled RMSE must equal 1.178. On the gate: D395 smoke
-      (scripts/job_config_smoke.sh sweep/sweep_config_llmcmp_c_level.yaml 50, through sigma stage, test, plots; its log 'level_file:
-      per-process means from ...physsplit.json, sigma = 3.786') and its held-out llm_score; on SMOKE_EXIT 0 the two runs at
-      once: ARM sweep/sweep_config_llmcmp_c_level.yaml @1d3cca237 (c_latest + data.level_file=..._physsplit.json + data.level_file_sigma=shared)
-      trial-idx 2860 and its SAME-SEED RETRAIN 2861, both sweep/trial_job.sh --detached --hp-idx 1860 --t-steps 60840 with
-      trial_1860's HPs (lr 1.603605e-3, muon_weight_decay 0.02796892, regularization_lambda 4.685537e-08, warmup 0.1908437,
-      eta_min 4.115949e-09, ema true 0.9831303), --hdr=--mem=20G --hdr=--time=22:00:00 --hdr=--cpus-per-task=4, --disk-gb
-      1.5. Read as step 28's passed design: llm_score (EVENTS=1, seen + held out) on both; level_file_read.py --tags c_best
-      c_level c_level_retrain; rerun_spread.py --a c_level --b c_level_retrain (R_b); level_subsets.py on the three held-out
-      CSVs (c_best's from the re-score); held-out and seen pooled RMSE; heldout_per_process.py (Suprio's layout) with c_best,
-      c_level, c_level_retrain; validation curves. Log|M|^2 space. Wall target 16 h (c_best's V100 0.90 s/step x 60,840 =
-      15.2 h). GPU-h ~36 (2 x 16 + smoke 0.3 + read 0.3 + re-score 0.5 + 2 scores ~3), > 30, < 100, D566 names the work. Disk:
-      2 x 1.3 GB + smoke 0.3 + CSVs 0.1, read at submission; runs where site pick FA --jobs 2 --mem 20G --hours 16 places
-      them.\n SAMPLING READ OF THE SPLIT LEVEL (design-review FIX 1, D566: 'has to perform correctly in individual events
-      regardless of that'): the level's mean log F term is a statistic of the scored pool's events, so it moves with how the
-      pool is sampled; level_subsets.py --relevel @HEAD (CPU, on the arm's and retrain's held-out CSVs, which carry log_factor)
-      scores each re-sampled subset (s_lo, s_hi, q_hard, q_soft) with the level recomputed on that subset, pred' = pred -
-      mean log F(process) + mean log F(subset), and reports per subset the new-43 median |mean log F(subset) - mean log F(process)|
-      and the level error under pred' with its 2 bootstrap sd; tested in tests/test_level_events.py::test_level_subsets_factor_check.
-      DISK read 2026-11-28 ~03:35 (design reviewer): CC /sps/lpnhe 6.1 GB free (99% used, shared), lxplus EOS 2.2 PB free.
-      CC takes the writer (< 1 MB), the smoke (0.3 GB) and c_best's re-score CSV (~0.05 GB): 0.4 GB, 15x margin. The two runs
-      (2 x 1.3 GB) go where site pick places them; on lxplus no disk limit; if pick places them on CC, 2.7 GB of 6.1 (2.3x
-      margin) read again right before submission and refused below 2x (then lxplus)."
+    measure: "Writer (CPU job, CC, scripts/job_perevent_level.sh PEL_WRITE=1 PEL_SEEDS=30 PEL_SPLIT=1 PEL_TAG=_physsplit PEL_MMAP\
+      \ and PEL_FEAT as step 28 (c_latest's caches 99c164da4365de9d7c017b75 / b39fc80c8b10edbe4b07f6a0 train55296_val10000_test10000,\
+      \ feat_0e5f346a99a02389ad85b984 / feat_cc35c42b8d1385655f72ae3d), perevent_level.py @96cd7ed21 --level-split): level_p\
+      \ = (the 2x64 network, seeds 0-29, on the 1352 training pools' 2000-event means of log|M|^2 = log(|M|^2 F) - log F,\
+      \ held out predicted) + mean over the same 2000 events of log F_p; the file records its target (feat key_doc phys, so\
+      \ experiment.py's target check passes) and \"split\": true. Output analysis/catalog_daniel/data/level_file_B_diag_s30_physsplit.json,\
+      \ fetched and committed. GATE: its check new-43 median nat^2 bias (level - pool mean of the target)^2 below c_best's\
+      \ 0.314; else no GPU job. Sent with it (reads nothing of it): c_best's eval-only re-score with tools/llm_score.py @96cd7ed21,\
+      \ whose --events-out now writes log_shat, q under dimensionless_inputs (momenta times sqrt(s_hat) from the last order\
+      \ column, asserted per batch that the loader's momenta are per sqrt(s_hat)): job_llm_score.sh RUN=runs/llmcmp_c_qperp/trial_1860\
+      \ ONLY=heldout EVENTS=1 REREAD=FA-ccin2p3-29ce8950, ~0.5 GPU-h; its pooled RMSE must equal 1.178. On the gate: D395\
+      \ smoke (scripts/job_config_smoke.sh sweep/sweep_config_llmcmp_c_level.yaml 50, through sigma stage, test, plots; its\
+      \ log 'level_file: per-process means from ...physsplit.json, sigma = 3.786') and its held-out llm_score; on SMOKE_EXIT\
+      \ 0 the two runs at once: ARM sweep/sweep_config_llmcmp_c_level.yaml @1d3cca237 (c_latest + data.level_file=..._physsplit.json\
+      \ + data.level_file_sigma=shared) trial-idx 2860 and its SAME-SEED RETRAIN 2861, both sweep/trial_job.sh --detached\
+      \ --hp-idx 1860 --t-steps 60840 with trial_1860's HPs (lr 1.603605e-3, muon_weight_decay 0.02796892, regularization_lambda\
+      \ 4.685537e-08, warmup 0.1908437, eta_min 4.115949e-09, ema true 0.9831303), --hdr=--mem=20G --hdr=--time=22:00:00 --hdr=--cpus-per-task=4,\
+      \ --disk-gb 1.5. Read as step 28's passed design: llm_score (EVENTS=1, seen + held out) on both; level_file_read.py\
+      \ --tags c_best c_level c_level_retrain; rerun_spread.py --a c_level --b c_level_retrain (R_b); level_subsets.py on\
+      \ the three held-out CSVs (c_best's from the re-score); held-out and seen pooled RMSE; heldout_per_process.py (Suprio's\
+      \ layout) with c_best, c_level, c_level_retrain; validation curves. Log|M|^2 space. Wall target 16 h (c_best's V100\
+      \ 0.90 s/step x 60,840 = 15.2 h). GPU-h ~36 (2 x 16 + smoke 0.3 + read 0.3 + re-score 0.5 + 2 scores ~3), > 30, < 100,\
+      \ D566 names the work. Disk: 2 x 1.3 GB + smoke 0.3 + CSVs 0.1, read at submission; runs where site pick FA --jobs 2\
+      \ --mem 20G --hours 16 places them.\n SAMPLING READ OF THE SPLIT LEVEL (design-review FIX 1, D566: 'has to perform correctly\
+      \ in individual events regardless of that'): the level's mean log F term is a statistic of the scored pool's events,\
+      \ so it moves with how the pool is sampled; level_subsets.py --relevel @HEAD (CPU, on the arm's and retrain's held-out\
+      \ CSVs, which carry log_factor) scores each re-sampled subset (s_lo, s_hi, q_hard, q_soft) with the level recomputed\
+      \ on that subset, pred' = pred - mean log F(process) + mean log F(subset), and reports per subset the new-43 median\
+      \ |mean log F(subset) - mean log F(process)| and the level error under pred' with its 2 bootstrap sd; tested in tests/test_level_events.py::test_level_subsets_factor_check.\
+      \ DISK read 2026-11-28 ~03:35 (design reviewer): CC /sps/lpnhe 6.1 GB free (99% used, shared), lxplus EOS 2.2 PB free.\
+      \ CC takes the writer (< 1 MB), the smoke (0.3 GB) and c_best's re-score CSV (~0.05 GB): 0.4 GB, 15x margin. The two\
+      \ runs (2 x 1.3 GB) go where site pick places them; on lxplus no disk limit; if pick places them on CC, 2.7 GB of 6.1\
+      \ (2.3x margin) read again right before submission and refused below 2x (then lxplus)."
     check: 'Existing data: the gate''s quantity under the split is, by construction, the log|M|^2 network''s own bias on the
       same events: target - level = (log|M|^2 + log F) - (net + mean log F), whose per-pool mean is mean log|M|^2 - net; that
       network''s new-43 level error is 0.055 (step 27''s file, log|M|^2, same seeds and events) against 0.608 for the plain
@@ -57866,13 +57867,13 @@ entries:
   status: done
   quotes:
   - said_at: '2026-11-27T12:55:21.528000+00:00'
-    text: "I need you to do a bunch of things. \n\nPlease tell me how what we are doing is different or new for maitre's stuff
-      with the asymptotic factors \n\nPlot hists over amplitude and phase space variables for ee to dd and bb 1 loop datasets
-      from the ladder study. True and predicted\n\nDid we use emission scales for the kit transformer without asymptotic factors?\n\n\nFor
-      the kit comparison can we zoom in the bulk region to the part where the divergence doesn't appear, and see if asymptotic
-      factors wins over emission scales?\n\nCould you hold constant the other divergence parameter instead of taking the mean
-      for the extrapolation plots?\n\n\nCan you use a relative measure for all the relevant plots I just talked about instead
-      of mse log M? To see if we are not dominated by the largest amplitudes"
+    text: "I need you to do a bunch of things. \n\nPlease tell me how what we are doing is different or new for maitre's stuff\
+      \ with the asymptotic factors \n\nPlot hists over amplitude and phase space variables for ee to dd and bb 1 loop datasets\
+      \ from the ladder study. True and predicted\n\nDid we use emission scales for the kit transformer without asymptotic\
+      \ factors?\n\n\nFor the kit comparison can we zoom in the bulk region to the part where the divergence doesn't appear,\
+      \ and see if asymptotic factors wins over emission scales?\n\nCould you hold constant the other divergence parameter\
+      \ instead of taking the mean for the extrapolation plots?\n\n\nCan you use a relative measure for all the relevant plots\
+      \ I just talked about instead of mse log M? To see if we are not dominated by the largest amplitudes"
     decision: D598
     covers:
     - ladder_nlo_hists
@@ -57983,7 +57984,7 @@ entries:
     agent: a1bbc977a9f18f895
     state: stopped
     since: '2026-12-02T00:18:47+00:00'
-    state_at: '2026-12-03T00:29:21.973000+00:00'
+    state_at: '2026-12-03T00:29:45.843000+00:00'
     context: 215753
     context_at: '2026-12-03T00:40:58+00:00'
   findings:
@@ -59563,9 +59564,9 @@ entries:
     covers:
     - preproc_settle
   - said_at: '2026-11-30T23:21:15.313000+00:00'
-    text: "Also, based on this, can you first \n\nMake sure we have the latest lgatr slim implementation, it might be a development
-      branch\n\nRun these comparisons between lloca and lgatr in this setup, but adapted to ours? So muon, run an hpo or use
-      existing if we have close hps to a similar configuration, and so on?"
+    text: "Also, based on this, can you first \n\nMake sure we have the latest lgatr slim implementation, it might be a development\
+      \ branch\n\nRun these comparisons between lloca and lgatr in this setup, but adapted to ours? So muon, run an hpo or\
+      \ use existing if we have close hps to a similar configuration, and so on?"
     decision: D672
     answers_after: '2026-11-30T19:54:08+00:00'
     covers:
@@ -60071,9 +60072,9 @@ entries:
         is adopted for good'
   owner:
     agent: a331421d16aeae130
-    state: working
+    state: stopped
     since: '2026-12-03T00:41:33+00:00'
-    state_at: '2026-12-03T00:41:33+00:00'
+    state_at: '2026-12-03T00:54:40.306000+00:00'
     context: 100136
     context_at: '2026-12-03T00:58:57+00:00'
   designs:
@@ -69185,9 +69186,9 @@ entries:
     withdrawn_why: Joaquin's '1 yes' (2026-12-03T00:10) approves the ~179 GPU-h rerun under D737 and D738 that the ask priced
   owner:
     agent: ad2095010721bc980
-    state: working
+    state: stopped
     since: '2026-12-02T21:14:52.904000+00:00'
-    state_at: '2026-12-03T00:11:57.945000+00:00'
+    state_at: '2026-12-03T00:58:56.451000+00:00'
     context: 291633
     context_at: '2026-12-03T00:59:04+00:00'
   designs:
