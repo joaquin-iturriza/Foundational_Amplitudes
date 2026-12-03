@@ -69455,9 +69455,9 @@ entries:
     - 15
   owner:
     agent: a7ecc4ab4c15e6de0
-    state: working
+    state: closed
     since: '2026-12-03T13:10:24.593000+00:00'
-    state_at: '2026-12-03T13:57:49.661000+00:00'
+    state_at: '2026-12-03T14:02:59+00:00'
     context: 275878
     context_at: '2026-12-03T14:00:09+00:00'
   designs:
