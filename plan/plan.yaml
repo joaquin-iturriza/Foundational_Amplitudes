@@ -68856,6 +68856,16 @@ entries:
       shared standardization; three overstatements (F_eik in sqrt(shat) 0.99 vs 3.61; Maitre overshoot 1.45; caption eq ref).
       Open for Joaquin: the figure''s right axis says ln sqrt(shat) where his text writes log; his preamble line 19 (\widerow)
       has a trailing group that errors at compile.'
+  - at: '2026-12-03T20:32:48+00:00'
+    text: '2026-12-03 ~22:30 local. E14656: driver zng4_lr_defaults_waves23b ended, 8 trials per search, 4 of the last wave
+      (LLoCa FA-ccin2p3-f30999b1 hp1969, -53a0979b hp0078; slim -36e15460 hp0906, -758651b5 hp0394) died at start on CC node
+      ccwgslurm0106 (OSError 28, /dev/shm full; not our disk). Bests unchanged: LLoCa hp0670 val 3.437e-5 (lr 7.15e-3), slim
+      hp1333 4.174e-5 (lr 6.91e-3). Driver restarted at trunk 9bb5d6a56 (node excluded by 3f90f9434) with --retry-failed on
+      those four, --allow-jeanzay (detach zng4_lr_defaults_retry). D749: five runs COMPLETED with RESULT_JSON (val mu-MSE
+      LLoCa n=1 1.75e-5, n=3 8.25e-5; slim n=1 2.0e-7, n=2 1.62e-4, n=3 7.0e-5); LLoCa n=2 FA-ccin2p3-c6f6acfa diverged: 50
+      consecutive non-finite gradients at step 38674 of 2e5 (lr 7.157e-3), listed apart; one identical rerun (same config,
+      seed 42, ~4.7 GPU-h) goes as the repair attempt. Collect and curve test CPU jobs submitted (ccj_ad8956421055 curves),
+      re-read by detach zng_collab_reads.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
