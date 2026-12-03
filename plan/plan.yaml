@@ -68836,6 +68836,14 @@ entries:
       emission scales F=K prod s0/(q_perp^2), q_perp^2 = min s_ak s_bk/s_ab + m_k^2, no IDEN; A7 mass dimension F=K (shat/s0)^(4-N)
       e^(-c_p), no IDEN; A2 antenna F=K/IDEN (shat/s0)^(4-N) N_c^(L+n_g) R, IDEN=864; K=(4pi alpha_s)^n_s (4pi alpha)^n_e,
       alpha=1/132.507, s0=1 GeV^2. A1/A7 have no target_physics_iden key (predate D706''s default true).'
+  - at: '2026-12-03T16:15:36+00:00'
+    text: '2026-12-03 ~19:00 local. Joaquin: ''I didn''t ask you to change the labels of the curves in the preprocessing figures,
+      why would you do that?''. Cause: the split for the draft introduced draft names (DRAFT_NAMES, previous owner) and I
+      then shortened and reordered the legend on a text reviewer''s advice; a figure change he asked for (panels as separate
+      figures) carried label changes he did not ask for. Fixed: target_hists plot-split uses v1''s NAMES, order, colours and
+      axis labels (c9e39836a), DRAFT_NAMES removed (abad4daae); figures redrawn; text and captions use the five v1 names;
+      reviewer PASS. Only changes vs v1: separate figures (each with its own legend and process label) and the Maitre curve
+      from the learned c_t.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
