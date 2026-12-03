@@ -69203,10 +69203,9 @@ entries:
       submits the 4 Maitre pretrainings (T s42, T s43, TL1, TL3) and the 10 scratch searches; then the 20 fine-tune searches
       ltumk_maitre_{ftT,ftTL}_* by drive.py once runs/ltu_pre_maitre_{T,TL1,TL3}/trial_0000/models/model_run0_best.pt exist,
       the T43 control from trial_0001; seed reruns 43/44'
-    15: 'Longer horizons at D_train 10^3.5 and 10^4 (D758): 36 searches ltumk_shstd_<arm>{13k,21k}_<target>_d{7,8} (6 arms
-      x 3 targets; 13000 steps at d7, 21000 at d8: the ladder''s x1.625 per half decade continued from d6''s 8000; lr searched
-      at the new length), configs parked in scratchpad hz/configs until the repo-reviewer backlog lets them be committed;
-      price ~176 GPU-h (~119 without the two V/B fine-tune arms), above 100: Joaquin''s go first'
+    15: 'Longer horizon at D_train 10^3.5 and 10^4 (D760): 30 searches sweep/sweep_config_ltumk_shstd_{scr,scrvb,ftT,ftTL,ftTvb}16k_<target>_d{7,8}.yaml
+      @c28d429b5/7d5ea4985 at 16000 steps, by drive.py (detach ltu_hz16k_drive2, DyHPO states initialising, no trial issued
+      at 15:55 CET); then seed reruns 43/44 of each first-8 best and the T43 parent control'
     16: 'Tree + one-loop V/B fine-tunes at 16000 steps (D760): 6 searches sweep/sweep_config_ltumk_shstd_ftTLvb16k_<target>_d{7,8}.yaml
       @c28d429b5 by drive.py once their V/B parents ltu_pre_vb_TL1 (FA-jeanzay-6031da2a), TL2 (FA-ccin2p3-41300f59), TL3 (FA-ccin2p3-ae5affe1)
       end; then seed reruns 43/44'
@@ -72344,7 +72343,6 @@ entries:
     '10': FA-ccin2p3-b0275100
     '11': mechanical-worker a1748a0c9aeb88e64 (tree-level zero-shot resubmit and the sofar redraw)
     '16': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
-    '15': detach ltu_hz16k_drive2 (drive.py, 30 searches ltumk_shstd_{scr,scrvb,ftT,ftTL,ftTvb}16k_<target>_d{7,8})
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -72918,10 +72916,10 @@ entries:
       - 'parents end clean: launch the 20 fine-tune searches with drive.py on every site'
       - 'a parent fails: fix it from its log and rerun it, then launch'
     15:
-      feeds: 'D758: whether the top two L(D) points of every arm were step-limited'
+      feeds: 'D758/D760: whether the top two L(D) points of every arm were step-limited'
       if:
-      - 'go: commit configs, drive.py on every site, seed reruns, read L(D) at the new length'
-      - 'a smaller set: run what Joaquin names'
+      - 'searches end: seed reruns, then read L(D) at 16000 steps beside the 8000-step points'
+      - 'trials break: read the logs, fix, retry with --retry-failed'
     16:
       feeds: 'D760: the V/B tree + one-loop arm''s L(D) at 10^3.5, 10^4 at 16000 steps'
       if:
