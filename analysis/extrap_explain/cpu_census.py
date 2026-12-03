@@ -75,11 +75,13 @@ def fetch(site, roots=None, name=None):
 
 
 def family(node):
+    if node in ("A", "H100 (CPU unmeasured)"):   # a parent placed by its GPU (classify)
+        return node
     """kernel family of a node (census finding 2026-12-02): A measured (CC V100 4214R, htc 0143 EPYC 9335), B measured
     (htc 0025 EPYC 7302) or inferred (htc 0026-0063), else unmeasured"""
     if not node:
         return "unknown"
-    m = re.match(r"ccwgslurm0(\d+)", node)
+    m = re.match(r"ccwgi?slurm0(\d+)", node)
     if m and 100 <= int(m.group(1)) <= 115:
         return "A"
     m = re.match(r"ccwslurm0*(\d+)", node)
@@ -126,6 +128,15 @@ def classify():
         for d in r.get("run_dir", []):
             if not par:
                 trained.setdefault(rd(d), node(r))
+    # parents with no node in any job log: their own out_N.log name the GPU by its memory (`parents` scan)
+    pp = os.path.join(DATA, "cpu_census_parents_ccin2p3.json.gz")
+    gpu_family = {"34.1 GB": "A", "1e+02 GB": "H100 (CPU unmeasured)"}   # V100 node: 4214R, family A; CC H100 nodes
+    if os.path.exists(pp):
+        for r in json.load(gzip.open(pp, "rt")):
+            d = rd(os.path.dirname(r["path"]).replace("runs/", "/runs/", 1))
+            fam = gpu_family.get((r.get("gpu_total") or [None])[0])
+            if fam and d not in trained:
+                trained[d] = fam
     flagged, unknown, n_diag = [], {}, 0
     for (site, j), r in jobs.items():
         if not r["diag"]:
