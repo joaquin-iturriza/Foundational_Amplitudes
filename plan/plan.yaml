@@ -59628,6 +59628,8 @@ entries:
       zng_collab_metrics.py collect and plot (tools/plot.py), curve test each (tools/kit_curves.py), redraw the three collaborator
       figures with current points at every n beside the _v1 versions listing the changes; again with the Z+4g search''s final
       best when waves 2/3 end'
+    23: 'LLoCa Z+2g D749 rerun FA-ccin2p3-b602571c (identical config to c6f6acfa, which diverged at step 38674): when it ends,
+      collect (zng_collab_metrics.py collect), curve test it and redraw the three collaborator figures with it'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -60069,6 +60071,12 @@ entries:
       if:
       - 'all six finish clean: redraw and hand back'
       - 'a run breaks: read its log, fix, rerun under the same design'
+    23:
+      feeds: D749's LLoCa point at n=2 in the MSE / Delta / median |ln ratio| against n figures
+      if:
+      - 'it completes: its point replaces the earlier-setup n=2 LLoCa point; redraw and hand back'
+      - 'it diverges again: list it apart with where it blew up and ask Joaquin whether LLoCa n=2 gets a lower lr (D749 fixed
+        the n=4 lr)'
   owner:
     agent: a48b57363c0d47697
     state: working
