@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# PreToolUse(Bash|Write) hook — refuse to configure a RUN with plotting disabled.
+# PreToolUse(Bash|Write|Edit|MultiEdit) hook — refuse to configure a RUN with plotting disabled, and (plot_script_guard.py)
+# a new figure script of its own under analysis/ or tools/.
 #
 # Why: CLAUDE.md, Conventions: "Always keep `plot: true` in sweep/experiment configs — I always
 # want plots." The model (me) shipped a plotting-disable flag in SEVEN scripts and both sweep
@@ -60,6 +61,12 @@ emit() {
   } >&2
   exit 2
 }
+
+case "$tool" in Write|Edit|MultiEdit)
+  # a new single-use figure script under analysis/ or tools/ (plot_script_guard.py); its crash (exit 1) never blocks
+  printf '%s' "$input" | python3 "$(dirname "${BASH_SOURCE[0]}")/plot_script_guard.py"
+  [ $? -eq 2 ] && exit 2 ;;
+esac
 
 if [ "$tool" = "Write" ]; then
   fp=$(printf '%s' "$input" | python3 -c 'import sys,json

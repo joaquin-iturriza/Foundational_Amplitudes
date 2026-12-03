@@ -6,7 +6,8 @@ logs) is fixed by a check row: the step 18 slim best (runs/preproc_zngarch_slim_
 kit_predict median (data/zng4_arch_oldbests.json, natural log).
 
     python analysis/preproc_settle/zng4_lr_read.py collect   # LLoCa on Jean Zay (login read), slim on CC (CPU job)
-    python analysis/preproc_settle/zng4_lr_read.py plot      # -> figs/zng4_lr_wave.{png,pdf}"""
+    python analysis/preproc_settle/zng4_lr_read.py plot      # -> data/zng4_lr_wave.plot.json
+    python tools/plot.py analysis/preproc_settle/data/zng4_lr_wave.plot.json   # -> figs/zng4_lr_wave.{png,pdf}"""
 import argparse
 import json
 import os
@@ -20,6 +21,7 @@ sys.path.insert(0, HERE)
 OUT = os.path.join(HERE, "data", "zng4_lr_read.json")
 OLD = os.path.join(HERE, "data", "zng4_arch_oldbests.json")
 FIG = os.path.join(HERE, "figs", "zng4_lr_wave")
+SPEC = os.path.join(HERE, "data", "zng4_lr_wave.plot.json")   # drawn by tools/plot.py
 CHECK = "runs/preproc_zngarch_slim_z4g/trial_0623"
 SITE = r'''
 import glob, json, sys
@@ -64,26 +66,23 @@ def collect():
 
 
 def plot():
-    import numpy as np
-    import plot_style as ps
+    """The spec of the figure (lr against median |ln ratio| per network, its earlier best as an open square), drawn by
+    tools/plot.py."""
     from zngarch_launch import best_trial
-    ps.use()
     d, old = json.load(open(OUT)), json.load(open(OLD))
-    fig, ax = ps.figure()
-    sty = {"lloca": ps.C.vermillion, "slim": ps.C.blue}
-    name = {"lloca": "LLoCa", "slim": "L-GATr slim"}
-    for net in ("lloca", "slim"):
-        t = sorted((v["lr"], v["med_abs_ln"]) for v in d["trials"].values() if v["net"] == net)
-        ax.plot(*np.array(t).T, "o-", color=sty[net], label=name[net])
+    recs, arms = [], {}
+    for net, col, name in (("lloca", "vermillion", "LLoCa"), ("slim", "blue", "L-GATr slim")):
+        arms[net] = {"label": name, "color": col}
+        arms[net + "_old"] = {"label": name + ", earlier best", "color": col, "marker": "s", "line": "", "open": True}
+        recs += [{"arm": net, "x": v["lr"], "y": v["med_abs_ln"]} for v in d["trials"].values() if v["net"] == net]
         ob, _ = best_trial(f"preproc_zngarch_{net}_z4g")
-        ax.plot([ob["hp"]["training.lr"]], [old[net]["med_abs"]], "s", mfc="none", color=sty[net],
-                label=name[net] + ", earlier best")
-    ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlabel(r"learning rate $\eta$")
-    ax.set_ylabel(r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
-    ps.legend(ax, "upper left")
-    ps.process_label(ax, r"$q\bar q\to Z+4g$")
-    ps.save(fig, FIG)
+        recs.append({"arm": net + "_old", "x": ob["hp"]["training.lr"], "y": old[net]["med_abs"]})
+    spec = {"kind": "metric", "out": os.path.relpath(FIG, ROOT), "arms": arms, "records": recs,
+            "xlabel": r"learning rate $\eta$", "xscale": "log", "yscale": "log",
+            "ylabel": r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
+            "legend": "upper left", "process": r"$q\bar q\to Z+4g$"}
+    json.dump(spec, open(SPEC, "w"), indent=1)
+    print(f"python tools/plot.py {os.path.relpath(SPEC, ROOT)}")
 
 
 if __name__ == "__main__":

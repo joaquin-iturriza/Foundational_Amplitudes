@@ -1,0 +1,142 @@
+{
+ "kind": "metric",
+ "out": "analysis/preproc_settle/figs/zng_collab_delta",
+ "arms": {
+  "lloca": {
+   "label": null,
+   "color": "vermillion",
+   "marker": null,
+   "lw": 1
+  },
+  "lloca_earlier": {
+   "label": "LLoCa, earlier",
+   "color": "vermillion",
+   "marker": "o",
+   "line": "",
+   "open": true
+  },
+  "lloca_current": {
+   "label": "LLoCa, current",
+   "color": "vermillion",
+   "marker": "o",
+   "line": ""
+  },
+  "slim": {
+   "label": null,
+   "color": "blue",
+   "marker": null,
+   "lw": 1
+  },
+  "slim_earlier": {
+   "label": "L-GATr slim, earlier",
+   "color": "blue",
+   "marker": "s",
+   "line": "",
+   "open": true
+  },
+  "slim_current": {
+   "label": "L-GATr slim, current",
+   "color": "blue",
+   "marker": "s",
+   "line": ""
+  }
+ },
+ "records": [
+  {
+   "arm": "lloca",
+   "x": 1,
+   "y": 7.0333728175467134e-06
+  },
+  {
+   "arm": "lloca_earlier",
+   "x": 1,
+   "y": 7.0333728175467134e-06
+  },
+  {
+   "arm": "lloca",
+   "x": 2,
+   "y": 0.0002849887942923675
+  },
+  {
+   "arm": "lloca_earlier",
+   "x": 2,
+   "y": 0.0002849887942923675
+  },
+  {
+   "arm": "lloca",
+   "x": 3,
+   "y": 0.0015414980855118475
+  },
+  {
+   "arm": "lloca_earlier",
+   "x": 3,
+   "y": 0.0015414980855118475
+  },
+  {
+   "arm": "lloca",
+   "x": 4,
+   "y": 0.0005157451037253735
+  },
+  {
+   "arm": "lloca_current",
+   "x": 4,
+   "y": 0.0005157451037253735
+  },
+  {
+   "arm": "slim",
+   "x": 1,
+   "y": 0.012046555368161502
+  },
+  {
+   "arm": "slim_earlier",
+   "x": 1,
+   "y": 0.012046555368161502
+  },
+  {
+   "arm": "slim",
+   "x": 2,
+   "y": 0.008817697786952614
+  },
+  {
+   "arm": "slim_earlier",
+   "x": 2,
+   "y": 0.008817697786952614
+  },
+  {
+   "arm": "slim",
+   "x": 3,
+   "y": 0.014999185218889353
+  },
+  {
+   "arm": "slim_earlier",
+   "x": 3,
+   "y": 0.014999185218889353
+  },
+  {
+   "arm": "slim",
+   "x": 4,
+   "y": 0.00045895271113027825
+  },
+  {
+   "arm": "slim_current",
+   "x": 4,
+   "y": 0.00045895271113027825
+  }
+ ],
+ "xlabel": "number of gluons $n$",
+ "ylabel": "$\\mathrm{med}\\,|\\,|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true}-1\\,|$",
+ "yscale": "log",
+ "xticks": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "ylim": [
+  2.3444576058489045e-06,
+  14.999185218889354
+ ],
+ "legend": "upper left",
+ "process": "$q\\bar q\\to Z+ng$",
+ "process_loc": "lower right"
+}
