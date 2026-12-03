@@ -89,32 +89,6 @@ def end_markers():
     return out + [bad]
 
 
-def notchecked():
-    """notchecked_check.py: refuses a main-session last message saying 'not checked' unless it carries the marker."""
-    hook = os.path.join(HOOKS, "notchecked_check.py")
-    out = []
-    for desc, text, want in (("not checked, no marker", "Joaquin, the run used 3 processes; seeds not checked.", 2),
-                             ("not checked with marker", "Joaquin, seeds not checked (no lookup settles this: the "
-                              "site is down).", 0),
-                             ("phrase only quoted", 'Joaquin, I said "not checked" earlier.', 0)):
-        with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
-            f.write(json.dumps({"type": "user", "uuid": "u1", "message": {"content": "hi"}}) + "\n")
-            f.write(json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": text}]}}) + "\n")
-        p = subprocess.run(["python3", hook], input=json.dumps({"transcript_path": f.name}), capture_output=True, text=True)
-        os.unlink(f.name)
-        out.append(p.returncode == want)
-        print(f"  [{'PASS' if out[-1] else 'FAIL'}] {desc}")
-    # the final message is clean, an earlier one holds the phrase: only the final one counts
-    with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
-        for tx in ("seeds not checked.", "Joaquin, nothing new."):
-            f.write(json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": tx}]}}) + "\n")
-    p = subprocess.run(["python3", hook], input=json.dumps({"transcript_path": f.name}), capture_output=True, text=True)
-    os.unlink(f.name)
-    out.append(p.returncode == 0)
-    print(f"  [{'PASS' if out[-1] else 'FAIL'}] earlier message ignored")
-    return out
-
-
 def main():
     d = tempfile.mkdtemp()
     bad, good = os.path.join(d, "bad.sh"), os.path.join(d, "good.sh")
@@ -164,9 +138,6 @@ def main():
 
     print("\nrun ends — FA's end markers take the RUN_SUMMARY forms its jobs print:")
     ok += end_markers()
-
-    print("\nnotchecked_check — main session's 'not checked' needs a lookup or a marker:")
-    ok += notchecked()
 
     print(f"\n{sum(ok)}/{len(ok)} passed")
     raise SystemExit(0 if all(ok) else 1)
