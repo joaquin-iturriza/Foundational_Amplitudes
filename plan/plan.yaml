@@ -76969,8 +76969,6 @@ entries:
     2: 'Storyline 4b: the extrapolations of qn_embedding''s 4a setups (each conditioning) to t t~ H and multi-H, with kinematic
       distributions, zero-shot and fine-tuned; the ''two camps'' read on each: bulk accuracy and data saving (cross-section
       users) and the limits and low-data regime (pheno/KIT).'
-    3: 'CPU-kind census, Jean Zay: read its scan (cpu_census.py fetch jeanzay), reclassify with all three sites, commit data/cpu_census.json,
-      hand the routing (flagged A vs B, unmeasured, unknown parents, by entry) to the main session'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -77067,11 +77065,6 @@ entries:
       if:
       - 'a conditioning fixes the copy-the-neighbour behaviour: it is the argument for it'
       - 'none does: reported with the closest-process analysis as the explanation'
-    3:
-      feeds: every diagram-input result read with the encodings its network trained with
-      if:
-      - 'Jean Zay diagram jobs cross families: their entries join the routing'
-      - 'none on Jean Zay: the census is complete as at 6f0ff7729 (0 flagged, 176 unmeasured)'
   owner:
     agent: a3c3d1c702eaed3f9
     state: working
@@ -78299,7 +78292,6 @@ entries:
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
-    '3': detach cpu_census_jz
   targets:
   - batch: smoke
     wall_h: 1.0
