@@ -81136,9 +81136,9 @@ entries:
   asks: []
   owner:
     agent: a84ce8744e2cd4ff1
-    state: working
+    state: stopped
     since: '2026-12-03T19:02:55.507000+00:00'
-    state_at: '2026-12-03T19:33:39.365000+00:00'
+    state_at: '2026-12-03T19:36:53.014000+00:00'
     context: 294777
     context_at: '2026-12-03T19:36:30+00:00'
   step_waits:
