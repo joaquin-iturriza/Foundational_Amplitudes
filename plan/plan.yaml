@@ -68917,10 +68917,13 @@ entries:
     5: 'Seed reruns of the 5 former-edge fine-tune cells (s43/s44, tree-only T43 control s42-44 at ftT g g -> t t~ d5 and
       ftT Z Z d6) and of the first-8 best of scratch u u~ -> d d~ d6 (trial_0101, s43/s44, + its seed-42 test eval), so every
       cell has 3 seeds read at its first 8 trials (Joaquin 2026-12-02): 18 GPU reruns + 1 CPU eval; then transfer_read collect/read/summarize/plot'
-    6: 'Rerun the study under the shared standardization (D737, default 82fefbc6f) with muon_wd 0.01 and eta_min 1e-8 fixed
-      (D738), searches over lr and batch: design revised from the passed 2026-12-01 21:30 one, design review, CPU launch-path
-      check (D395/D734), then 5 pretrainings + 645 cell runs, ~179 GPU-h; held on Joaquin''s go (GPU budget ask 2026-12-02
-      21:05)'
+    6: 'Rerun under shared standardization (D737), muon_wd 0.01 / eta_min 1e-8 fixed (D738), fine-tunes parent_shared (D746,
+      fixes 0a2e2c96e, 03db05f59), configs @81c7da4b2; design passed 2026-12-03; CPU launch-path checks passed (FA-ccin2p3-201cf224
+      scrvb, cb6e0c9b TL3 pretraining: one pooled mean 0.316, sigma 3.100 over 23 processes; 1df74c79 ftTL g g -> t t~ under
+      parent_shared reads the parent''s 0.316/3.100; 00e74499 scr running). Wave 1 now: 5 pretrainings (ltu_pre_shstd_T seeds
+      42/43, TL1-3) + 30 scratch searches by drive.py (detach ltu_shstd_scratch_drive, CC+lxplus); then their seed reruns;
+      wave 2 (30 fine-tune searches, 60 seed reruns, 45 T-43 controls) on the pretrainings'' checkpoints, placed on the free
+      disk read at its submission'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -71921,10 +71924,10 @@ entries:
       - 'all end clean: collect, redraw, hand back'
       - 'a failure: read its log, fix, rerun that one'
     6:
-      feeds: ltr_answer under the setup Joaquin agreed on
+      feeds: ltu_answer under the setup Joaquin agreed on (D737/D738/D746)
       if:
-      - 'Joaquin says go: design, review, CPU check, submit at site pick''s width'
-      - 'Joaquin declines or narrows: withdraw or redesign to his words'
+      - 'all end clean: seed reruns, wave 2, then transfer_read beside the first run''s result'
+      - 'a failure: read its log, fix, rerun that one'
   ask: 'GPU budget: ~179 GPU-h above 30 with no decision covering it. Joaquin, the one-loop transfer study (u u~ -> d d~,
     u u~ -> Z Z, g g -> t t~) ran with per-process standardization, which you forbade (D737). Redoing it with the shared default
     (82fefbc6f) and your fixed muon weight decay and final lr (D738), otherwise as approved (D702, D703, D706, D633, D736):
