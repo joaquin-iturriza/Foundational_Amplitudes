@@ -79297,3 +79297,8 @@ entries:
     paths: []
   dead_ends: []
   asks: []
+  owner:
+    agent: ab77e50e597b5fdf5
+    state: working
+    since: '2026-12-03T00:07:25+00:00'
+    state_at: '2026-12-03T00:07:25+00:00'
