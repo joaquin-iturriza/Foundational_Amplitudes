@@ -348,11 +348,14 @@ from run_trial import _sweep_dirs
 name = sys.argv[1]
 cfg = siteconf.resolve(yaml.safe_load(open(f"sweep/sweep_config_{name}.yaml")))
 afs, eos = _sweep_dirs(cfg, name)
-idx = json.load(open(os.path.join(afs, "checkpoint_index.json")))
+ci = os.path.join(afs, "checkpoint_index.json")
+idx = json.load(open(ci)) if os.path.exists(ci) else None   # None: detached trials (trial_job.sh --detached), no index
 rows = []
 for f in sorted(glob.glob(os.path.join(eos, "results", "*.json"))):
     h = str(int(os.path.basename(f)[2:6]))
-    if h in idx:   # a result without its index entry is a trial that did not finish its observe
+    if idx is None:
+        rows.append([name, os.path.basename(f), f, os.path.join(os.getcwd(), "runs", name, "trial_%04d" % int(h))])
+    elif h in idx:   # a result without its index entry is a trial that did not finish its observe
         rows.append([name, os.path.basename(f), f, idx[h]["run_dir"]])
 print("SWEEPLIST " + json.dumps(rows))
 '''
