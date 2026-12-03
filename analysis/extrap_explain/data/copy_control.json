@@ -1,0 +1,15 @@
+{
+ "DlessIn": {
+  "best_index": 4,
+  "val_loss_no_reg": -2.995485453344351,
+  "n_processes": 1352,
+  "median_common": -3.0454990661144254
+ },
+ "DlessIn_swaptth": {
+  "best_index": 4,
+  "val_loss_no_reg": -3.0516815269126307,
+  "n_processes": 1348,
+  "median_common": -3.045083556175232
+ },
+ "n_common": 1347
+}
