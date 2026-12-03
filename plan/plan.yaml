@@ -78253,8 +78253,7 @@ entries:
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
-    '8': detached swaptth_copy_cc (site copy of runs/catalog_norm_short/DlessIn_swaptth lxplus -> ccin2p3), then the pairs
-      stage on CC
+    '8': FA-ccin2p3-2c8f9428 (collect, afterok the pairs read FA-ccin2p3-80729ae1); then copy_test.py on its COLLECT
     '9': the next owner of extrap_explain (hand-off 2026-12-02; previous owner closed at the context limit)
   targets:
   - batch: smoke
@@ -79044,7 +79043,7 @@ entries:
       held-out read: same cause, same fix. Next: run dir copied lxplus -> CC (detached swaptth_copy_cc), then the pairs stage
       on CC.'
   step_waits_at:
-    '8': '2026-12-03T06:41:24+00:00'
+    '8': '2026-12-03T06:52:07+00:00'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
