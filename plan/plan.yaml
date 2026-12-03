@@ -81117,8 +81117,9 @@ entries:
     - every default made the actual config default
   decisions:
   - D741
-  next: Commit and push the fine-tune-section fix and the generator list (README.md, config/default.yaml comment) once repo-reviewer
-    aa2f7de38f319a5b0 passes; hand the diff and the audit list to Joaquin (D740)
+  next: 'Hand Joaquin the reply to Suprio''s three questions (backups/suprio_requests/2026-12-03_catalog_v4.txt): scratchpad
+    suprio/reply_draft.txt with the reference configs and diffs, filled with the catalog_v4 sizes read on CC by ccj_b6b82b5134e9
+    (tools/check_site_data.py --paths @75b900e86)'
   done_when: null
   notes_ref: null
   match: zz_setup_guide*
@@ -81136,14 +81137,13 @@ entries:
     state: working
     since: '2026-12-03T19:02:55.507000+00:00'
     state_at: '2026-12-03T19:02:55.507000+00:00'
-  step_waits:
-    '1': repo-reviewer aa2f7de38f319a5b0
+  step_waits: {}
   step_why:
     1:
-      feeds: 'D741, D746: the collaborators'' fine-tune rule'
+      feeds: 'D741: the collaborators run under our conditions; what goes to Suprio is Joaquin''s call'
       if:
-      - 'PASS: commit, push, hand back'
-      - 'BLOCK: fix my items, re-check the same reviewer'
+      - 'sizes read: fill the draft, hand back to the main session for Joaquin'
+      - 'job fails: read its log, fix, resubmit the read'
   handoff:
     state: 'README setup guide pushed (00e884ca0, fix c75e22efd: fine-tune target stats one rule per case, study generators
       listed). D738 defaults and refusals committed and checked by CPU jobs. experiment.py now stores the process list in
