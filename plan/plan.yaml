@@ -68844,6 +68844,13 @@ entries:
       axis labels (c9e39836a), DRAFT_NAMES removed (abad4daae); figures redrawn; text and captions use the five v1 names;
       reviewer PASS. Only changes vs v1: separate figures (each with its own legend and process label) and the Maitre curve
       from the learned c_t.'
+  - at: '2026-12-03T16:37:16+00:00'
+    text: '2026-12-03 ~19:40 local. Step 23 done: learned-coefficient Maitre curves now on all seven datasets. FA-ccin2p3-1205b6e5
+      rebuilt zg, zgg, ee_uug, ee_tt_loop with both Laplacian tables; rebuilt vs stored ln(pred/true) max |diff| 5.6e-16,
+      8.9e-16, 1.0e-15; ee_tt_loop unchecked (its run has no kit_benchmark/predictions.h5). The zgg A3 run (pre zngft1_A3_d10000_r2)
+      has stored median |ln(pred/true)| 5.03 on these events, against 0.0023 (zg) and 0.0018 (ee_uug): its Maitre curve comes
+      from that model; provenance not read. Figures target_{zg,zgg,ee_uug,ee_tt_loop} redrawn with v1''s legends, axis labels
+      and headroom (plot code 9a2f163e9); only the Maitre curve differs from v1.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
