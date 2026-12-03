@@ -78293,6 +78293,7 @@ entries:
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
+    '3': detach cpu_census_jz
   targets:
   - batch: smoke
     wall_h: 1.0
@@ -79131,6 +79132,7 @@ entries:
       the main session. Not measured: how far the Laplacian PEs move between family A and the H100 or lxplus CPUs.'
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
+    '3': '2026-12-03T10:35:04+00:00'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
