@@ -68971,6 +68971,8 @@ entries:
       d205b4c8 2b12770d a3b02016 3524e9ee 21c79064; the 16 lxplus/Jean Zay bests copied to CC), then transfer_read collect/read
       with LTR_FAM=ltumk_shstd_, figure per target of med|ln| against D_train, scratch / tree-only / tree+one-loop fine-tune,
       new filled, old hollow, seed 42'
+    8: 'V/B arm (D748): design 11:43 under review; configs sweep/sweep_config_ltu_pre_vb_TL{1,2,3}.yaml, sweep_config_ltumk_shstd_ftTLvb_*
+      @3e1c59ee9'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -72082,6 +72084,12 @@ entries:
       if:
       - 'arm order as in the first run: the seed reruns and controls go on as designed, read in full'
       - 'order changed: shown to Joaquin as a question with the figure, seed reruns go on as designed'
+    8:
+      feeds: 'D748: does a V/B-trained tree + one-loop pretraining help the V/B fine-tunes on the one-loop targets'
+      if:
+      - 'design PASS: CPU launch-path check of ltu_pre_vb_TL3, then the 3 pretrainings on CC, then 15 ftTLvb searches by drive.py
+        and seed reruns'
+      - 'design FIX: revise once, else dead end'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
