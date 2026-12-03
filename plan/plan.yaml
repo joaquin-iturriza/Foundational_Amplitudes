@@ -69213,6 +69213,8 @@ entries:
       43/44'
     18: 'Maitre tree + one-loop fine-tunes (D761): the 10 ltumk_maitre_ftTL_* searches by drive.py once the Maitre TL1 FA-lxplus-3ea566d9
       (u u~ -> d d~) and TL3 FA-lxplus-d7243048 (g g -> t t~) parents end (copied to every site), then seed reruns 43/44'
+    19: 'Maitre parent-seed control (D761): each ltumk_maitre_ftT cell''s first-8 best rerun from the Maitre T seed-43 parent
+      FA-lxplus-4bf5efe7 (runs/ltu_pre_maitre_T/trial_0001) at seeds 42-44 (scripts/job_rerun_trial.sh)'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -72919,6 +72921,11 @@ entries:
       if:
       - 'parents end clean: copy them to CC/Jean Zay, launch the 10 searches'
       - 'a parent fails: fix it from its log, rerun it, then launch'
+    19:
+      feeds: 'Kraemer''s comparison: the parent-seed term of the ftT band'
+      if:
+      - 'parent ends clean and the ftT searches are done: submit the 30 reruns'
+      - 'parent fails: fix it from its log, rerun it'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
