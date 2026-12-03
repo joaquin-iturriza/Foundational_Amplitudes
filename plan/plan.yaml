@@ -18133,6 +18133,17 @@ entries:
       a direct ssh), naming the hop (the 2FA ssh master) and what brings it back. Events since 2026-11-26 (RUN 2778, HANDBACK
       624, DONE 218, RUN_DONE 115, STALLED 82, OVERRUN 23, MAINTAIN 10, ALERT 3, GUARD 1) hold no site-down event; one later
       mention (2026-11-27T00:34) gave lxplus being down as the reason for a choice, not a second down report.'
+  - at: '2026-12-03T00:16:03+00:00'
+    text: '2026-12-03 step 35 read (D558; tools/token_share.py --refusals @fedde5371, 2026-11-26..12-03, output scratchpad
+      refusal_cost_2026-11-26_2026-12-03.txt, figure analysis/agent_redesign/figs/refusal_cost_2026-11-26_2026-12-03.png):
+      1072 refusals (153/day vs 71/day in 11-09..23), tokens after them 585.7M of 6022.7M = 9.7% upper (83.7M/day vs 48.4M/day;
+      13.7% before), 216.2M = 3.6% lower (5.0%); main session 29.2%/9.0% (32.1/12.0), owners 5.7%/2.5% (6.5/2.3). Fixed checks
+      per day: sleep_guard single sleeps <=5 s 3.6 -> 0, quoted-only 1.1 -> 0.6 (still misfiring, never fixed); commit block
+      naming no pillar file 0.86 -> 0.43; context guard 15 bounces / 17 compactions (was 121/13). New in the top ten: submit_guard
+      placement, 183 refusals, 58.9M (3rd); wrong part: site submit --check counted as a submission (8 refused, 21 passed
+      --check runs each spent a pick unit), and the parallel-refusal leak whose fix (7aff5591c) is not registered in settings.json.
+      Sent to the guardrails owner (D745) to fix; no hook changed here. par:refusal-cost write-up waits until those fixes
+      are re-measured.'
   handoff:
     state: '2026-11-26: D562 audit done (step 36: removed open-ask matcher 8da026b88, reply check at Stop 8e53d6eb0, brief_guard
       cut check 2022ad363; fixed send_check axes a675aee7a; kept the rest, see finding 2026-11-25). Owner misbooking fixed:
