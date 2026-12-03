@@ -59628,8 +59628,6 @@ entries:
       zng_collab_metrics.py collect and plot (tools/plot.py), curve test each (tools/kit_curves.py), redraw the three collaborator
       figures with current points at every n beside the _v1 versions listing the changes; again with the Z+4g search''s final
       best when waves 2/3 end'
-    26: 'target_zgg: Maitre curve from the from-scratch Zgg model (median |ln ratio| 0.090) instead of the failed fine-tune
-      (5.04), v1 labels kept'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -60080,11 +60078,6 @@ entries:
       if:
       - 'all six finish clean: redraw and hand back'
       - 'a run breaks: read its log, fix, rerun under the same design'
-    26:
-      feeds: the Maitre curve source on Zgg
-      if:
-      - 'drawn: send beside its previous version'
-      - 'model missing: rebuild from its run'
   owner:
     agent: a2babc773664f7081
     state: working
