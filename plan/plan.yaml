@@ -71789,6 +71789,54 @@ entries:
       target_over_born, over_born, trained on V/B, parent.*V/B, fair NLO in docs/results.tex, plan.yaml, decisions: no V/B
       pretraining exists; related, not named in prior: sec:datasaving one-loop fine-tunes on V/B from tree parents and sec:kit-fairnlo''s
       V/B baseline (neither pretrains on V/B).'
+  - at: '2026-12-03T13:47:01+00:00'
+    question: 'D748 with Joaquin 2026-12-03 (''the tree level pretrained needs nothing more, just to be finetuned on V/B instead
+      of the R preprocessing. then we need the tree + one loop pretrained with the one loops on V/B and finetuned on that''):
+      the tree-level half of the V/B arm. Does the existing tree-level pretraining (ltu_pre_shstd_T seed 42), fine-tuned on
+      V/B (one-loop virtual over its exact Born, R off, as the scratch V/B arm), beat scratch V/B x exact Born and the same
+      parent fine-tuned on R, on each one-loop target (u u~ -> d d~ main, u u~ -> Z Z, g g -> t t~), read in median |ln(|V|_pred/|V|_true)|
+      on the 5000 test events at D_train = 10^2..10^4, 3 seeds? Beside it the tree + one-loop V/B arm (passed design 11:43,
+      ftTLvb), so the figures carry ''tree-level pretrained, V/B'' and ''tree + one-loop pretrained, V/B''.'
+    prior: 'Searched docs/results.tex (over_born, V/B fine-tune, target_over_born), plan show loop_transfer_uudd, site decisions
+      --project FA (V/B): sec:datasaving fine-tuned one-loop targets on V/B from tree parents (per-process standardization,
+      other processes); in this study none from the T parent on V/B. Related here: first run, u u~ -> Z Z scratch V/B x B
+      over scratch R 1.90, 2.92 beyond bands 1.73, 2.66 at 10^3, 10^3.5; T+L (R) fine-tune over scratch 4.69, 2.64 beyond
+      1.98, 1.40; u u~ -> d d~ T+L over T NO at 0 of 5 D (finding 2026-12-03T01:26). D746 rerun ftT (R) cells: 60 of 60 searches
+      done, seed reruns queued. The V/B T+L arm (D748, design passed 11:47): pretrainings running, 15 ftTLvb searches wait
+      on them.'
+    measure: '15 searches sweep/sweep_config_ltumk_shstd_ftTvb_<target>_d<k>.yaml, k=4..8, @c6fdcda35: each the ftT twin (parent
+      ltu_pre_shstd_T/trial_0000_r1, parent_shared, lr from the fine-tune law, batch searched) plus ftTLvb''s three data keys
+      (target_over_born true, target_over_born_tree_r true, target_over_born_on_r [ee_uu_nlo]); resolve_target_keys takes
+      the T parent''s keys (tree_r false), so the fine-tune pool trains on V/B with every R factor off (checked on CPU: over_born
+      True, tree_r False, target_physics_factor False), the scratch V/B arm''s target. 8 trials (waves 3,3,2) by sweep/drive.py;
+      the first-8 best rerun at seeds 43, 44 (scripts/job_rerun_trial.sh); read by tools/eval_delta.py on test and transfer_read.py
+      with arm ftTvb (raw truth V/B times exact B as for scrvb): median |ln| headline, median |dV|/B beside, delta histograms,
+      sqrt(s) and cos theta with ratio panels, per-region errors, L(D) beside the other arms.'
+    check: 'The measure moves with the target being V/B on these targets: first run u u~ -> Z Z scratch V/B over R 1.90, 2.92
+      beyond bands at 10^3, 10^3.5 (transfer_read.json); and with pretraining: Z Z T+L fine-tune over scratch 4.69, 2.64 beyond
+      bands. Launch path (D395/D734, CPU, no CUDA change): one CPU job on CC, scripts/job_config_smoke_cpu.sh on sweep_config_ltumk_shstd_ftTvb_gg_ttbar_nlo_d4.yaml
+      from the real parent runs/ltu_pre_shstd_T/trial_0000_r1, 20 steps, batch 64, eval_subsample 300, through the sigma stage:
+      pass = exit 0 and the log showing the parent_shared stats read and the V/B target on gg_ttbar_nlo; the searches go out
+      once it passes.'
+    fixed: 'Everything of the D746 rerun design and of the ftTLvb design: muP L-GATr slim 8 blocks, HETEROSC + sign head,
+      MuonAdamW, cosine, warm-up 0.10, L2 1e-8, muon_wd 0.01, eta_min 1e-8, layer decay 0.9, shared standardization (D737),
+      parent_shared (D746), T_CELL 2816/4576/8000/8000/8000, first 8 trials (D736), same D events and test sets, evaluation.train_subsample
+      2000, the same parent checkpoint as the ftT cells. Cost from measured rates of the same setup: 15 cells x 10 runs at
+      the ft median training hours 0.071/0.12/0.207/0.21/0.211 by k (train_cost.json) = 24.6 GPU-h + start-up 2.1 + test reads
+      ~0.5 = ~27 GPU-h; with the ftTLvb half (~41) ~68 GPU-h, inside D748''s ~60-70. Disk 150 x 9 MB = 1.4 GB (CC 8 GB free,
+      Jean Zay 5.3 TB).'
+    control: 'Per target and D: scratch V/B x exact B (ltumk_shstd_scrvb, same target, D and space) for the pretraining''s
+      effect on V/B; the same T parent fine-tuned on R (ltumk_shstd_ftT, identical but the three data keys) for V/B against
+      R at fixed parent; the tree + one-loop V/B fine-tune (ftTLvb) for what the one-loop pools add on V/B.'
+    seeds: '3 per cell: 42 in the search, 43 and 44 at its best HPs; one parent (T seed 42), the T parent-seed factor measured
+      in the D746 rerun standing in for the parent-seed spread.'
+    outcome: 'As the D746 design: per comparison, target and D, beyond spread when the ratio of the two arms'' 3-seed medians
+      of median |ln| exceeds band = max(the larger arm''s 3-seed max/min, relmeasure''s search spread at that D 1.04-2.38),
+      times the measured T parent-seed factor for fine-tune against fine-tune; YES at 2 or more of 5 D in its favour, NO at
+      none, between listed per D. Main: ftTvb against scrvb and against ftT on u u~ -> d d~.'
+    sources: band and 2 of 5 D <- the passed D746 rerun design (relmeasure_cells.json; relmeasure outcome); parent-seed factor
+      <- measured T s42/s43; arm and cost <- D748 (~60-70 GPU-h) and Joaquin 2026-12-03 'the tree level pretrained needs nothing
+      more, just to be finetuned on V/B instead of the R preprocessing'; arms, D, seeds, steps <- D657/D702/D703/D633/D736
   step_waits:
     '8': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
     '9': 'FA-lxplus-6575922b FA-lxplus-c648311b FA-jeanzay-382fe899 FA-jeanzay-f450950e FA-jeanzay-02c1238c FA-jeanzay-ae4163d3
