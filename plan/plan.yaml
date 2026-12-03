@@ -72271,6 +72271,11 @@ entries:
       std. at D <= 10^3 (scr 10^3 1.74e-3 vs 3.28e-4; ftT 10^2.5 6.99e-3 vs 3.92e-4; ftTL 10^3 1.97e-4 vs 1.24e-4), level
       at 10^4; ftTL below scr at 10^2.5, 10^3 in the new run (7.5e-4 vs 3.3e-3; 2.0e-4 vs 1.7e-3). g g -> t t~: mixed, all
       arms within 2x of 1e-4 at D >= 10^3.5. One seed: no verdict.'
+  - at: '2026-12-03T13:19:20+00:00'
+    text: '2026-12-03 ~14:25 (main session): V/B pretrainings TL2 and TL3 moved from Jean Zay (Priority, ~83 h) to CC: FA-ccin2p3-41300f59
+      (TL2), FA-ccin2p3-ae5affe1 (TL3), RUNNING; the Jean Zay twins 48770b04 and 5eefd4d8 are cancelled; TL1 FA-jeanzay-6031da2a
+      is RUNNING on Jean Zay. The V/B fine-tune configs point at runs/ltu_pre_vb_TL<n>/trial_0000 on the site; TL2 and TL3
+      now live on CC.'
   handoff:
     state: '14:20 UTC, owner a0cb154bc67d7530e at 300k. URGENT (Joaquin: best current point + plot now): ltr_sofar figs (transfer_read.py
       sofar, LTR_FAM=ltumk_shstd_) need (a) the u u~ -> d d~ tree+one-loop 10^2.5 point from trial_0129_r1 (val -3.2998, FA-ccin2p3-e36187b0),
