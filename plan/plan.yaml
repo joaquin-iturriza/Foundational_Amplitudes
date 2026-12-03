@@ -59630,6 +59630,9 @@ entries:
       best when waves 2/3 end'
     23: 'LLoCa Z+2g D749 rerun FA-ccin2p3-b602571c (identical config to c6f6acfa, which diverged at step 38674): when it ends,
       collect (zng_collab_metrics.py collect), curve test it and redraw the three collaborator figures with it'
+    24: 'LLoCa Z+2g D749 point, next attempt only after Joaquin answers: (i) same config and lr 7.157e-3 at seed 43, ~4.1
+      h on a CC V100, 4.7 GPU-h; or (ii) a lower lr for LLoCa n=2 only (his call, D749 fixes the lr). Then collect, curve-test,
+      redraw the three collaborator figures'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -60086,6 +60089,12 @@ entries:
       - 'it completes: its point replaces the earlier-setup n=2 LLoCa point; redraw and hand back'
       - 'it diverges again: list it apart with where it blew up and ask Joaquin whether LLoCa n=2 gets a lower lr (D749 fixed
         the n=4 lr)'
+    24:
+      feeds: the Z+ng LLoCa against L-GATr slim curves for Suprio's group (D749)
+      if:
+      - 'finishes without divergence and passes or fails the curve test: its point replaces the earlier-setup LLoCa n=2 point
+        in the three figures, flagged as the others'
+      - 'diverges again: its step and log go to Joaquin with the lower-lr option priced'
   owner:
     agent: a2babc773664f7081
     state: working
