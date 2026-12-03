@@ -59622,11 +59622,12 @@ entries:
       (A0) and R as in eq. 3 (A2) at that trial''s HPs (same HPs both arms, the A2-tuned bias stated), and their n=4 fine-tunes
       D_ft 1e3/1e4 (zngft3 path), read like steps 6/10 (median |ln ratio|, curve test, 1.51 bar); estimate ~25-30 GPU-h, inside
       the entry; above 30 GPU-h goes to Joaquin first'
-    22: 'D749 Z+1g..3g current-setup runs (FA-lxplus-edb3352b FA-lxplus-b6a061dc FA-lxplus-be572eda FA-lxplus-1f2d6fb8 FA-lxplus-4ea97b61
-      FA-lxplus-1f9e3e12; configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_fixed.yaml @8d19f46c0, lr LLoCa 7.157e-3,
-      slim 6.908e-3, design PASS 12:11): when all end, zng_collab_metrics.py collect (lxplus read) and plot, curve test each
-      (tools/kit_curves.py), redraw the three collaborator figures with current points at every n beside the _v1 versions
-      listing the changes; again with the Z+4g search''s final best when waves 2/3 end'
+    22: 'D749 Z+1g..3g current-setup runs on CC (FA-ccin2p3-30b3cf91 -c6f6acfa -b158ca67 LLoCa n=1,2,3; -147ca45a -2e17cb24
+      -c5079450 slim n=1,2,3; Jean Zay twins cancelled, held at Priority; configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_fixed.yaml
+      @8d19f46c0, lr LLoCa 7.157e-3, slim 6.908e-3, design PASS 12:11; zng_collab_runs.json updated 24ff692a4): when all end,
+      zng_collab_metrics.py collect and plot (tools/plot.py), curve test each (tools/kit_curves.py), redraw the three collaborator
+      figures with current points at every n beside the _v1 versions listing the changes; again with the Z+4g search''s final
+      best when waves 2/3 end'
   done_when: null
   notes_ref: null
   match: preproc_*
