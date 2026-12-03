@@ -71525,6 +71525,65 @@ entries:
       ks vs 3.68 h training): ~9.3 GPU-h, total ~136 GPU-h within D746''s ~179. Searched for check 5: parent_shared, shared
       standardi, loop_transfer, ltu_ in results.tex; loop_transfer/shared standard/parent_shared/target_stats in site decisions;
       only the tp3_gstd_r9 zero-shot work (another question).'
+  - at: '2026-12-03T11:43:29+00:00'
+    question: 'D748 (Joaquin 2026-12-03 ''And I understand that you didn''t do the V/b pretraining that I asked for?'', after
+      2026-12-02 ''And there is no V/B pretraining then, because it was never asked for?''): does a tree + one-loop pretraining
+      whose one-loop pools are trained on V/B (the one-loop virtual over its exact Born, as the scratch V/B arm), fine-tuned
+      on V/B, beat the scratch V/B x exact Born arm and the fine-tune on R from the R-trained T+L, on each one-loop target
+      (u u~ -> d d~ main, u u~ -> Z Z, g g -> t t~), read in median |ln(|V|_pred/|V|_true)| on the 5000 test events at D_train
+      = 10^2..10^4, 3 seeds? Arm 5 of MK''s setup (backups/mk_loop_targets/mk_storyline_2026-12-01.txt) beside the four of
+      the D746 rerun, under the current setup (D737, D738, D746).'
+    prior: 'Searched docs/results.tex (over_born_tree, V/B pretrain, target_over_born), plan show loop_transfer_uudd, site
+      decisions --project FA (V/B): no pretraining on V/B exists. Related: first run of this study (per-process standardization)
+      u u~ -> Z Z: scratch V/B x B over scratch on R 1.90, 2.92 beyond band at 10^3, 10^3.5 (V/B helps the scratch arm there);
+      fine-tune from T+L (R) over scratch 4.69, 2.64 beyond band at 10^2.5, 10^3; u u~ -> d d~ T+L over T NO at 0 of 5 D;
+      g g -> t t~ every comparison NO or between (finding 2026-12-03T01:26, transfer_read.py @ef4c0834d). D375 (''The ones
+      that are literally constant then should be trained only on V.''): constant-V/B one-loop pools train on V; D706: R for
+      every run; virtual_over_born (D366): V/B beat V on e+e- -> t t~. The D746 rerun''s four arms (56 of 60 searches done)
+      are being read now on test.'
+    measure: '(A) 3 pretrainings sweep/sweep_config_ltu_pre_vb_TL{1,2,3}.yaml (recipes ltu_mk_TL1/TL2/TL3, identical to ltu_pre_shstd_TL*
+      but data.target_over_born=true, data.target_over_born_tree_r=true, data.target_over_born_on_r=[ee_uu_nlo]): tree pools
+      on R (D706), the one-loop pools uubar_ddbar_qcdborn_nlo / uubar_ZZ_nlo / uubar_ttbar_qcdborn_nlo on V/B, no R factor
+      on them, ee_uu_nlo on R (its V/B is the constant alpha_s C_F (pi^2-8)/(2 pi), D375); each a detached trial: sweep/trial_job.sh
+      --sweep-config <cfg> --trial-idx 0 --detached --hp-idx 0 --t-steps 64000 --hp training.lr=1.33e-3 (as TL1-3), seed 42.
+      Code: experiment.py target_over_born_tree_r / target_over_born_on_r (tests/test_resolve_target_keys.py). (B) 15 searches
+      sweep/sweep_config_ltumk_shstd_ftTLvb_<target>_d<k>.yaml, k=4..8, 8 trials (waves 3,3,2) by sweep/drive.py, identical
+      to ltumk_shstd_ftTL_* but the three data keys and the parent ltu_pre_vb_TL<n>/trial_0000 (TL1 -> u u~ -> d d~, TL2 ->
+      Z Z, TL3 -> t t~): target V/B on the fine-tune pool, parent_shared statistics, lr from the fine-tune law and batch searched
+      as the other fine-tune cells. (C) best of the first 8 rerun at seeds 43, 44 (scripts/job_rerun_trial.sh). (D) read:
+      tools/eval_delta.py on test, transfer_read.py with the arm ftTLvb added (a V/B run''s raw truth is V/B, multiplied by
+      the exact B as for scrvb): median |ln| headline, median |dV|/B beside, delta histograms, sqrt(s) and cos theta with
+      ratio panels, per-region errors, L(D) beside the other four arms.'
+    check: 'The measure moves with the target being V/B on these very targets: first run, u u~ -> Z Z scratch V/B over scratch
+      R 1.90, 2.92 beyond bands 1.73, 2.66 at 10^3, 10^3.5 (transfer_read.json); and with pretraining: Z Z T+L fine-tune over
+      scratch 4.69, 2.64 beyond 1.98, 1.40. Launch path (D395/D734, CPU only: no CUDA, memory or step-time change): one CPU
+      job on CC, scripts/job_config_smoke_cpu.sh on sweep_config_ltu_pre_vb_TL3.yaml, 20 steps, batch 64, 300 train/val events:
+      pass = exit 0, the log line ''target_over_born_tree_r: on V/B [uubar_ddbar_qcdborn_nlo, uubar_ZZ_nlo, uubar_ttbar_qcdborn_nlo]'',
+      every one-loop pool''s Born sidecar found; then the ftTLvb g g -> t t~ d4 config fine-tuned from that smoke checkpoint
+      under parent_shared through the sigma stage, exit 0. The pretrainings go out once the pretraining leg passes.'
+    fixed: 'Everything of the D746 rerun design (passed 2026-12-03 00:34): muP L-GATr slim 8 blocks, inputs as the ladder,
+      HETEROSC + sign head, MuonAdamW, cosine, warm-up 0.10, L2 1e-8, muon_wd 0.01, eta_min 1e-8, layer decay 0.9, shared
+      standardization (D737), parent_shared (D746), 64000 steps at batch 16384, lr 1.33e-3, data.seed 42, T_CELL 2816/4576/8000/8000/8000,
+      first 8 trials (D736), same D events and test sets, evaluation.train_subsample 2000. Cost, from measured rates of the
+      same setup: pretrainings 3 x (64000 x 0.2295 s/step slim TL3 on V100, FA-ccin2p3-1b6c2e84, = 4.08 h + sigma/validation
+      ~0.2 h) = ~12.8 GPU-h (3.68 h each on Jean Zay A100); cells 15 x 10 runs at the ftTL median training hours 0.071/0.12/0.207/0.21/0.211
+      by k (train_cost.json) = 24.6 GPU-h, start-up ~0.85 min a job = 2.1 GPU-h; test reads ~1 GPU-h; total ~41 GPU-h, inside
+      D748''s ~60-70. Disk: 3 x 28 MB + 150 x 9 MB + 15 x 1 MB = 1.45 GB, CC 9 GB free (5 GB margin).'
+    control: 'Per target and D: scratch on V/B x exact B (arm 2, ltumk_shstd_scrvb, same target and space) the matched control
+      for the pretraining''s effect on V/B; the fine-tune on R from the R-trained T+L (arm 4, ltumk_shstd_ftTL, same process
+      set, identical but the one-loop pools'' target) the matched control for training the loops on V/B; scratch on R (arm
+      1) as reference.'
+    seeds: '3 per cell: 42 in the search, 43 and 44 at its best HPs; one pretraining per target at seed 42 (D748 names one);
+      the T parent-seed factor measured in the D746 rerun stands in for the pretraining-seed spread.'
+    outcome: 'As the D746 design: per comparison, target and D, beyond spread when the ratio of the two arms'' 3-seed medians
+      of median |ln| exceeds band = max(the larger arm''s 3-seed max/min, relmeasure''s search spread at that D 1.04-2.38),
+      times the measured parent-seed factor of T for the fine-tune-against-fine-tune comparison; YES at 2 or more of 5 D in
+      its favour, NO at none, between listed per D. Main: V/B T+L fine-tune against scratch V/B x B and against the R T+L
+      fine-tune on u u~ -> d d~. A pretraining whose curve blows up is listed apart with where.'
+    sources: band and 2 of 5 D <- the passed D746 rerun design (relmeasure_cells.json measured spread; relmeasure outcome);
+      parent-seed factor <- measured T s42/s43 of the rerun; one pretraining per target and its cost <- D748 ('And I understand
+      that you didn't do the V/b pretraining that I asked for?', ~60-70 GPU-h); ee_uu_nlo on R <- D375; tree pools on R <-
+      D706; arms, D, seeds, steps <- D657/D702/D703/D633/D736
   step_waits:
     '6': detach ltu_shstd_ft_drive2 (30 fine-tune searches; the 29 Jean Zay quota failures requeued, penalty removed; CC+lxplus
       until Jean Zay is clean, then restarted with --allow-jeanzay) and detach ltu_shstd_scratch_drive3 (30 scratch searches,
