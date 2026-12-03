@@ -60071,9 +60071,9 @@ entries:
       - 'a run breaks: read its log, fix, rerun under the same design'
   owner:
     agent: a48b57363c0d47697
-    state: working
+    state: stopped
     since: '2026-12-03T17:09:59+00:00'
-    state_at: '2026-12-03T18:59:23.766000+00:00'
+    state_at: '2026-12-03T19:00:07.974000+00:00'
     context: 200002
     context_at: '2026-12-03T17:57:58+00:00'
   designs:
@@ -81132,12 +81132,10 @@ entries:
   dead_ends: []
   asks: []
   owner:
-    agent: a2ff4ff485293b97d
-    state: closed
-    since: '2026-12-02T20:53:23+00:00'
-    state_at: '2026-12-03T00:18:15.778000+00:00'
-    context: 241953
-    context_at: '2026-12-02T21:14:46+00:00'
+    agent: a84ce8744e2cd4ff1
+    state: working
+    since: '2026-12-03T19:02:55.507000+00:00'
+    state_at: '2026-12-03T19:02:55.507000+00:00'
   step_waits:
     '1': repo-reviewer aa2f7de38f319a5b0
   step_why:
