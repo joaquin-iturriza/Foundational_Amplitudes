@@ -68918,6 +68918,7 @@ entries:
     '21': FA-jeanzay-d13c341f FA-jeanzay-c9cc7475 FA-jeanzay-9b5c13b6 FA-jeanzay-e4992fc4
     '22': FA-jeanzay-d13c341f FA-jeanzay-c9cc7475 FA-jeanzay-9b5c13b6 FA-jeanzay-e4992fc4 (the four retried Z+4g trials; figures
       at n=1..3 done 2026-12-03, redraw only if a search best changes)
+    '23': FA-ccin2p3-191f0991
   handoff:
     state: '2026-12-03 ~23:00 local. Step 22 ready to draw: D749 runs collected (zng_collab_metrics.json @ab239e37b). Current
       setup, 5e5 uq2 test events, med|ln ratio| / MSE_std: LLoCa n=1 2.43e-4 / 1.47e-6 (earlier setup 7.0e-6; the flagged
@@ -69233,7 +69234,7 @@ entries:
     '20': '2026-12-03T01:53:58+00:00'
     '21': '2026-12-03T21:26:50+00:00'
     '22': '2026-12-03T21:26:48+00:00'
-    '23': '2026-12-03T21:26:52+00:00'
+    '23': '2026-12-03T22:23:02+00:00'
   blocks: the four PENDING Jean Zay trials
   blocks_steps: *id003
 - id: loop_transfer_uudd
