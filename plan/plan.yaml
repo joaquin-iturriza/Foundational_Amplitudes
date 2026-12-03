@@ -69328,6 +69328,12 @@ entries:
       absent on slim; fixed 3f44cc82e; then the whole parent -> gzip -> fine-tune -> eval_delta path passed on CPU on synthetic
       pools with the smoke configs, so no further init failure is left in it'
     at: '2026-12-01T23:50:34+00:00'
+  - tried: 'Step 20 design (why the D746 rerun is worse in 45 of 60 cells), revised once: X1/X2 (16:14 UTC, FIX: X2 not one
+      change, X1 against D737/D746, search remainder not a run, prior ~17836, disk) then A/B (16:52 UTC)'
+    why: 'second FIX 16:57: prior omitted results.tex ~7404-7407 (Muon flat 0.00286-0.00322 over weight decay 1e-3..0.3) and
+      tab:searchspace (eta_min weakest knob, Spearman 0.20), both predicting B ~ A; step text still X1/X2; trial_0128 is scratch
+      on R, not V; scratch B''s drift role (V100 vs A100/H100 tf32) and GPU model per run unstated'
+    at: '2026-12-03T16:58:03+00:00'
   asks:
   - ask: 'GPU budget: 158 GPU-h above 30 with no decision covering it. Joaquin, MK''s loop setup is ready to run. Base, as
       he set it, 84 GPU-h: 3 pretrainings T, T+L1, T+L2 (1 run each, 8.5 GPU-h) and, on the one-loop u u~ -> d d~ and u u~
