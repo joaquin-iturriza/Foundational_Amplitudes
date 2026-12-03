@@ -79035,6 +79035,15 @@ entries:
       to 2 of 2000). The per-event C_med lean (about half of the 40 above 1) is not seen in the distributions. Drawn: the
       two copiers and the two clearest non-copiers with a parent curve of effective count >= 200 (c c~ -> gamma nu_tau nu_tau~
       g, d d~ -> H nu_mu nu_mu~ gamma).'
+  - at: '2026-12-03T06:39:06+00:00'
+    text: '2026-12-03: step 7 read (zs_pair FA-ccin2p3-1e78eb71; reads thr1_0143 FA-ccin2p3-8fb8329a on EPYC 9335 and thr1_0026
+      FA-ccin2p3-11f49c2a, moved by scontrol to ccwslurm0055, log: AMD EPYC 7302, threads 1/1, every Laplacian PE served from
+      the V100 tables, 0 computed). Single-threaded, v4_ug_auvevex still differs across the two CPU kinds on 6 of 2000 events
+      (median |dq| 1.4e-6, max 0.017; events 403 and 1766 again, as with multithreaded reads: 8 of 2000, max 0.023); controls
+      v4_uc_cgghu max 1.4e-5, v4_bbx_ccxg 1.2e-5; truths identical. So neither threading nor the Laplacian PEs cause the residual:
+      another CPU-kind-dependent kernel moves a few events of this probe (the design''s no-branch). Size: 6 events of 2000
+      at <= 0.017 in log|M|^2, below the precision every read of this entry is quoted to (medians of 2000 events to 2-3 digits);
+      no read or figure changes. Not pursued further.'
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
