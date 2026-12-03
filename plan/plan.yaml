@@ -79768,7 +79768,7 @@ entries:
   asks: []
   owner:
     agent: ab77e50e597b5fdf5
-    state: working
+    state: closed
     since: '2026-12-03T00:07:25+00:00'
     state_at: '2026-12-03T00:12:57.933000+00:00'
     context: 127111
@@ -79781,3 +79781,23 @@ entries:
       - 'FIX: fix the findings in the worktree, re-check with the same reviewer'
   step_waits:
     '1': repo-reviewer ae98762b80d644791 re-check of trunk...guardrails at 9ba38f800
+  handoff:
+    state: 'Branch guardrails (worktrees/guardrails, 302b6944a..9ba38f800) holds: R1 plan.py C YAML parser (17-24 s -> 0.5
+      s per plan call); C1/C2 config/decided.yaml + tools/decided.py + tests/test_decided_defaults.py + lr_law.require_audit;
+      C3 submit_guard ''decided'' check; E1 plan wait readable conditions + wait_over (timed waits only); D1 plot_style bookkeeping
+      words; D2 send_check read_gate (unregistered); A1 plan ask refuses settled decided-setting questions; submit_guard --check
+      not a submission. Repo reviewer ae98762b80d644791 gave FIX; all blocking fixed in 9ba38f800, re-check requested (it
+      holds the review lock). Not merged into trunk.'
+    decisions: 'D745 authorises; D746 row target_stats never own; D747 Z+ng reruns under the table; main session: deliverable
+      is code, never rule text; CLAUDE.md and settings.json diffs go to main for Joaquin (sent: mistake-rule diff, read_gate
+      registration block)'
+    ruled_out: B1 (only one intent --ref ever, external); F1 (would refuse valid messages; figures_handed_back covers the
+      figure case); R2 (ask matcher already gone); R3 keep figures_handed_back; R4 reply_check imported by context_guard;
+      ask GPU-go refusal (item estimate is a total, reviewer FIX); legacy waits judged by decisions (D622 false positive)
+    running: repo-reviewer ae98762b80d644791 re-check; tests/test_hooks_real.py replay in background (task b2yykno64, scratchpad
+      hooks_real_wt.txt), unread
+    files: config/decided.yaml tools/decided.py tools/plan.py sweep/lr_law.py sweep/gen_catalog_case.py .claude/hooks/submit_guard.py
+      .claude/hooks/send_check.py plot_style.py tests/test_decided_defaults.py tests/test_submit_decided.py tests/test_submit_check_flag.py
+      tests/test_plan_wait_checkable.py tests/test_plan_ask_settled.py tests/test_plot_style_bookkeeping.py tests/test_send_check_read_gate.py
+      tests/test_submit_data_check.py
+    written: '2026-12-03T00:54:44+00:00'
