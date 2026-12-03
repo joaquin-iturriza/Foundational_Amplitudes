@@ -1,44 +1,44 @@
 {
  "lloca|1": {
-  "site": "jeanzay",
-  "rid": "FA-jeanzay-c2b27744",
+  "site": "ccin2p3",
+  "rid": "FA-ccin2p3-30b3cf91",
   "lr": 0.007157106691185649,
   "run": "runs/zng1_lloca_lr_fixed/trial_0353",
-  "replaced": "lxplus twin cancelled, Jean Zay starts sooner"
+  "replaced": "Jean Zay twin cancelled (held at Priority ~83 h), run on CC"
  },
  "lloca|2": {
-  "site": "jeanzay",
-  "rid": "FA-jeanzay-6c537c3b",
+  "site": "ccin2p3",
+  "rid": "FA-ccin2p3-c6f6acfa",
   "lr": 0.007157106691185649,
   "run": "runs/zng2_lloca_lr_fixed/trial_0353",
-  "replaced": "lxplus twin cancelled, Jean Zay starts sooner"
+  "replaced": "Jean Zay twin cancelled (held at Priority ~83 h), run on CC"
  },
  "lloca|3": {
-  "site": "jeanzay",
-  "rid": "FA-jeanzay-8f9a86d6",
+  "site": "ccin2p3",
+  "rid": "FA-ccin2p3-b158ca67",
   "lr": 0.007157106691185649,
   "run": "runs/zng3_lloca_lr_fixed/trial_0353",
-  "replaced": "lxplus twin cancelled, Jean Zay starts sooner"
+  "replaced": "Jean Zay twin cancelled (held at Priority ~83 h), run on CC"
  },
  "slim|1": {
-  "site": "jeanzay",
-  "rid": "FA-jeanzay-eed9c454",
+  "site": "ccin2p3",
+  "rid": "FA-ccin2p3-147ca45a",
   "lr": 0.006907761182402348,
   "run": "runs/zng1_slim_lr_fixed/trial_1333",
-  "replaced": "lxplus twin cancelled, Jean Zay starts sooner"
+  "replaced": "Jean Zay twin cancelled (held at Priority ~83 h), run on CC"
  },
  "slim|2": {
-  "site": "jeanzay",
-  "rid": "FA-jeanzay-d9ce6e62",
+  "site": "ccin2p3",
+  "rid": "FA-ccin2p3-2e17cb24",
   "lr": 0.006907761182402348,
   "run": "runs/zng2_slim_lr_fixed/trial_1333",
-  "replaced": "lxplus twin cancelled, Jean Zay starts sooner"
+  "replaced": "Jean Zay twin cancelled (held at Priority ~83 h), run on CC"
  },
  "slim|3": {
-  "site": "jeanzay",
-  "rid": "FA-jeanzay-0ca19962",
+  "site": "ccin2p3",
+  "rid": "FA-ccin2p3-c5079450",
   "lr": 0.006907761182402348,
   "run": "runs/zng3_slim_lr_fixed/trial_1333",
-  "replaced": "lxplus twin cancelled, Jean Zay starts sooner"
+  "replaced": "Jean Zay twin cancelled (held at Priority ~83 h), run on CC"
  }
 }
