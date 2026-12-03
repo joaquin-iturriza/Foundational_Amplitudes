@@ -72344,6 +72344,7 @@ entries:
     '11': mechanical-worker a1748a0c9aeb88e64 (tree-level zero-shot resubmit and the sofar redraw)
     '16': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
     '13': detach ltu_fttvb_launch3 (CPU check then drive.py ltu_fttvb_drive)
+    '15': detach ltu_hz16k_drive2 (drive.py, 30 searches)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -72938,7 +72939,7 @@ entries:
     '13': '2026-12-03T14:57:33+00:00'
     '14': '2026-12-03T14:46:05+00:00'
     '16': '2026-12-03T14:37:32+00:00'
-    '15': '2026-12-03T14:44:43+00:00'
+    '15': '2026-12-03T14:57:35+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
