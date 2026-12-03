@@ -99,8 +99,9 @@ def collect():
         try:
             for k, v in site_python(SITE, sorted(args), "ZNGCOLLAB", site=site).items():
                 got[(site, k)] = v
-        except SystemExit as e:   # a run not finished yet (no preds_test.npz) or a CC CPU job pending: keep the rest
-            print(f"{site}: not read ({str(e)[-200:]})")
+        except SystemExit as e:   # a CC CPU job pending: the stored points stay, nothing is written (call again)
+            print(f"{site}: not read ({str(e)[-200:]}); {OUT} left as it was")
+            sys.exit(75)
     for (net, n), (site, run, extra) in cur.items():
         if (site, run) not in got:
             continue
