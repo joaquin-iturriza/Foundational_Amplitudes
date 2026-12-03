@@ -68846,6 +68846,16 @@ entries:
       a 489-step fine-tune on 1e4 Z+2g events from the Z+g A3 parent; its own prediction is off: median |ln ratio| 5.04, MSE(ln)
       27.7 (5.04^2 = 25.4, so mostly a common offset), pull std 0.098. A working single-process alternative exists: pre zngscr1_A3_d10000_r2
       (from scratch, 1e4 Z+2g events, median |ln ratio| 0.090). Step 23 dropped: done at 16:37 (all seven Maitre curves learned).'
+  - at: '2026-12-03T17:46:37+00:00'
+    text: '2026-12-03 ~19:50 local. Target preprocessing subsection (Joaquin 2026-12-03 ''make sure the text ... is correct
+      ... consistent with everything else''; ''fine to rewrite the equations here'') rewritten in his draft''s notation and
+      checked against draft_1203/paper.tex, target_split_zgggg.json and the code; fresh reviewer PASS after two rounds. Text
+      scratchpad target_subsection.txt, change list target_subsection_changes.txt (24 items, each with the draft line), bib
+      catani_bib_snippet.bib, compiled draft_1203/paper_check.pdf pp. 27-29. Fixed: alpha_s for Z+4g is the dataset''s constant
+      0.13 (not per event); Maitre ansatz lacked its level e^{bar ell}; ''drops out of the standardization'' false under the
+      shared standardization; three overstatements (F_eik in sqrt(shat) 0.99 vs 3.61; Maitre overshoot 1.45; caption eq ref).
+      Open for Joaquin: the figure''s right axis says ln sqrt(shat) where his text writes log; his preamble line 19 (\widerow)
+      has a trailing group that errors at compile.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
