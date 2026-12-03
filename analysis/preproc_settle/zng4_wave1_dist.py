@@ -122,7 +122,7 @@ def plot():
               % (net, v["rid"], v["lr"], v["val_loss"], v["mse"], v["median"], v["med_abs"]))
 
 
-R = r"\ln(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})"
+R = r"\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})"
 QTY = {"mse": (r"$\langle[" + R + r"]^2\rangle$", True),
        "median": (r"$\mathrm{med}\," + R + r"$", False),
        "med_abs": (r"$\mathrm{med}\,|" + R + r"|$", True)}
