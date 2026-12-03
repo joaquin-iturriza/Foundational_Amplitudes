@@ -260,15 +260,14 @@ def refuse_per_process_std(data_cfg, n_processes, ft=None, train=True):
     the target standardized with its own statistics (fine_tune.target_stats=own), whatever the process count: a target
     the parent never saw takes the parent's pooled mean and sigma (parent_shared), a seen one the parent's (parent).
     An evaluation-only build (train=false: the data tools reading a pool on its own statistics) is not a run."""
-    if data_cfg.get("allow_per_process_std", False):
-        return
-    if n_processes > 1 and not data_cfg.get("shared_standardization", False):
-        raise ValueError("D737: data.shared_standardization=false standardizes the target per process; "
-                         "refused for a multi-process run (give ++data.allow_per_process_std=true to allow it)")
+    # D746 has no opt-out: allow_per_process_std is D737's, for multi-process runs only
     if train and ft is not None and ft.get("pretrained_path", None) and str(ft.get("target_stats", "parent")) == "own":
         raise ValueError("D746: fine_tune.target_stats=own standardizes the fine-tune's target with its own statistics; "
-                         "use parent_shared (a target the parent never saw) or parent (a seen one) "
-                         "(give ++data.allow_per_process_std=true to allow it)")
+                         "use parent_shared (a target the parent never saw) or parent (a seen one)")
+    if n_processes > 1 and not data_cfg.get("shared_standardization", False) \
+            and not data_cfg.get("allow_per_process_std", False):
+        raise ValueError("D737: data.shared_standardization=false standardizes the target per process; "
+                         "refused for a multi-process run (give ++data.allow_per_process_std=true to allow it)")
 
 class AmplitudeExperiment(BaseExperiment):
     def init_physics(self):
@@ -1865,6 +1864,7 @@ class AmplitudeExperiment(BaseExperiment):
             # a signed one carries `signedlog:<s>` with its own scale, so they must be
             # reloaded with the stats, not re-resolved from whatever data is present.
             amp_trafos_pp = stats.get("amp_trafos_pp")
+            self._frozen_names = stats.get("datasets")   # the processes, in order, the stats were fitted on (None: older)
             # prepd_mean/std stored as a list: length 1 (global) or n_proc
             # (per-dataset, aligned with data.dataset order).
             prepd_means = [float(x) for x in np.atleast_1d(np.asarray(stats["prepd_mean"], dtype=np.float64))]
@@ -2640,6 +2640,13 @@ class AmplitudeExperiment(BaseExperiment):
                                        scale_shift=0.0 if _abslog else shift)
                     for n in names]
         elif per_dataset and amp_trafos_pp:          # frozen stats: reload as stored
+            frozen = getattr(self, "_frozen_names", None)
+            if frozen is not None and list(frozen) != list(names):
+                # the per-process transforms (and per-process means) are stored by position: another process set or
+                # order would take another pool's transform
+                raise ValueError("frozen stats were fitted on another process list or order "
+                                 f"({len(frozen)} processes) than this run's ({len(names)}): fine-tune with "
+                                 "fine_tune.target_stats=parent_shared")
             assert len(amp_trafos_pp) == len(names), (
                 f"frozen amp_trafos_pp has {len(amp_trafos_pp)} entries for {len(names)} datasets")
             self._amp_trafos_pp = [list(t) for t in amp_trafos_pp]
@@ -3362,6 +3369,7 @@ class AmplitudeExperiment(BaseExperiment):
                 "amp_trafos_pp": ([list(t) for t in self._amp_trafos_pp]
                                   if self._amp_trafos_pp else None),
                 "preprocess_per_dataset": per_dataset,
+                "datasets": [str(n) for n in self.cfg.data.dataset],
                 "shared_standardization": bool(self.cfg.data.get("shared_standardization", False)),
                 **({"affine_multiplicity": self._affine_multiplicity}
                    if getattr(self, "_affine_multiplicity", None) else {}),

@@ -20,7 +20,8 @@ def test_finetune_own_stats_refused_D746():
         with pytest.raises(ValueError, match="D746"):
             refuse_per_process_std(data, n, own)
     refuse_per_process_std(data, 1, own, train=False)  # an evaluation-only build reads a pool on its own stats
-    refuse_per_process_std(OmegaConf.create({"shared_standardization": True, "allow_per_process_std": True}), 1, own)
+    with pytest.raises(ValueError, match="D746"):     # D737's opt-out does not lift it
+        refuse_per_process_std(OmegaConf.create({"shared_standardization": True, "allow_per_process_std": True}), 1, own)
     for ts in ("parent", "parent_shared"):
         refuse_per_process_std(data, 1, OmegaConf.create({"pretrained_path": "/p/m.pt", "target_stats": ts}))
     refuse_per_process_std(data, 1, OmegaConf.create({"pretrained_path": None, "target_stats": "own"}))  # scratch
