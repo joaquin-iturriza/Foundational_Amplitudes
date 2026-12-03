@@ -59627,6 +59627,11 @@ entries:
       slim 6.908e-3, design PASS 12:11): when all end, zng_collab_metrics.py collect (lxplus read) and plot, curve test each
       (tools/kit_curves.py), redraw the three collaborator figures with current points at every n beside the _v1 versions
       listing the changes; again with the Z+4g search''s final best when waves 2/3 end'
+    23: 'Move to Jean Zay (Joaquin 2026-12-03 ''Then why would they be sent to lxplus if the queue is so bad?''): when the
+      quota worker reports Jean Zay usable, site pick FA --jobs 6 --mem 32G; each of the six D749 lxplus runs (FA-lxplus-edb3352b,
+      b6a061dc, be572eda, 1f2d6fb8, 4ea97b61, 1f9e3e12) not yet started whose Jean Zay start is sooner is submitted there
+      (scratchpad submit_zng123.sh jeanzay, per run), its lxplus twin cancelled only once the Jean Zay job is queued; zng_collab_runs.json
+      updated; new ids handed back'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -60066,6 +60071,11 @@ entries:
       if:
       - 'all six finish clean: redraw and hand back'
       - 'a run breaks: read its log, fix, rerun under the same design'
+    23:
+      feeds: Joaquin's collaborator figures at n=1..4 under the current setup
+      if:
+      - 'Jean Zay starts sooner: move those runs'
+      - 'lxplus starts sooner or already running: keep them there'
   owner:
     agent: a8630706966144f78
     state: working
