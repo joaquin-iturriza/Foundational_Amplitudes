@@ -69599,6 +69599,10 @@ entries:
       (u u~ -> d d~) and TL3 FA-lxplus-d7243048 (g g -> t t~) parents end (copied to every site), then seed reruns 43/44'
     19: 'Maitre parent-seed control (D761): each ltumk_maitre_ftT cell''s first-8 best rerun from the Maitre T seed-43 parent
       FA-lxplus-4bf5efe7 (runs/ltu_pre_maitre_T/trial_0001) at seeds 42-44 (scripts/job_rerun_trial.sh)'
+    20: 'Step-9 seed reruns at D_train <= 10^3 only: ftTL u u~ -> d d~ d5 trial_0129_r1 s43/s44 (FA-jeanzay-2b4ffdd7, 4ca87892)
+      and scratch V/B u u~ -> d d~ d6 trial_0171 s43/s44 (4dd1b37e, 72f9d6fa) on Jean Zay; the d7/d8 8000-step scratch V/B
+      reruns were cancelled 2026-12-04 (only 16000-step runs count at 10^3.5, 10^4; step 15 replaces them); then LTR_FAM=ltumk_shstd_
+      LTR_SITE=jeanzay transfer_read.py collect and sofar'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -73602,6 +73606,11 @@ entries:
       if:
       - 'parent ends clean and the ftT searches are done: submit the 30 reruns'
       - 'parent fails: fix it from its log, rerun it'
+    20:
+      feeds: 3-seed read of the D746 rerun at D_train <= 10^3 (D746)
+      if:
+      - 'reruns end clean: collect and redraw sofar'
+      - 'a rerun breaks: read its log, fix, resubmit'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
