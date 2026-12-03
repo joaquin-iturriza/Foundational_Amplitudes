@@ -120,3 +120,13 @@ def test_cancel_cmd():
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+def test_stalled_home_moves():
+    # lxplus says ~30 min but the trial has sat 1.2 h with none of mine running: stay >= 1.2 + 0.3 h vs 0.3 h on JZ
+    rows = [row("lxplus", wait_h=0.5, mine_q=67), row("jeanzay", slots=100)]
+    assert drive.repick_dest("lxplus", rows, 0.3) is None
+    assert drive.repick_dest("lxplus", rows, 0.3, queued_h=1.2) == "jeanzay"
+    # with jobs of mine running there the queue is moving: the pick's estimate stands
+    rows[0]["mine_run"] = 3
+    assert drive.repick_dest("lxplus", rows, 0.3, queued_h=1.2) is None

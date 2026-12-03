@@ -545,7 +545,7 @@ def finish_h(r, hours, stays=False):
     return (r.get("wait_now") or 0) / 3600.0 + ahead / float(conc) * run_h + hours
 
 
-def repick_dest(cur, rows, hours):
+def repick_dest(cur, rows, hours, queued_h=0.0):
     """The site a trial queued on `cur` should move to, or None to keep it: the other site of the pick's rows (already
     limited to --sites / --allow-jeanzay) that ends it soonest, when that beats staying by > MOVE_H hours and MOVE_X
     times. A current site that takes no work (cap 0, held, no GPU fits) loses to any that does; one the pick did not
@@ -562,6 +562,10 @@ def repick_dest(cur, rows, hours):
     if home.get("state") != "UP":
         return None                            # down or held for now: its queue is unknown, the trial keeps its place
     stay = finish_h(home, hours, stays=True)
+    if not home.get("mine_run") and queued_h > MOVE_X * (stay - hours):
+        # pick's wait is belied by the trial's own queue age with none of mine running there (lxplus 2026-12-03:
+        # predicted ~30 min, 19 trials idle 1.2 h, no slot matching): assume it waits at least as long again
+        stay = max(stay, queued_h + hours)
     if stay - best[0] > MOVE_H and stay > MOVE_X * best[0]:
         return best[1]
     return None
@@ -602,7 +606,7 @@ def repick(sweeps, a, rows, now=None):
         for t in sw.in_flight():
             if t.get("sched_state") not in QUEUED or now - t.get("moved", 0) < STAY_S:
                 continue
-            dest = repick_dest(t["site"], rows, sw.hours)
+            dest = repick_dest(t["site"], rows, sw.hours, (now - t.get("submitted", now)) / 3600.0)
             if dest and sw.move(t, dest, a):
                 took(rows, dest)
 
