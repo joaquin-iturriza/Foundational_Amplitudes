@@ -72857,6 +72857,15 @@ entries:
       per 60 min (the item estimate), so the driver submits the other 5 as the window rolls (~01:36). Slurm start 2026-12-03
       11:50-12:10; end ~16:00-16:20 at 0.10 s/step, ~23:30-24:00 at the 6-CPU 0.30 s/step. Rate to be read ~30 min after start
       (design: >0.15 s/step -> reprice, ask Joaquin).'
+  - at: '2026-12-03T06:05:26+00:00'
+    text: '2026-12-03 07:20 (owner a1f0b388dac85e927): full-T trials: 11 failed 06:11-06:50 on JZ WORK ''Disk quota exceeded''
+      (inodes 477172/500000, other work; catcase run dirs 147 files). Their logs show the 48G fix did not hold: 1341-step
+      validation intervals took 2.5-48 min, 0.65 s/step overall (FA-jeanzay-69fef920: 14907 steps in 9730 s; 24 h for T);
+      sstat of FA-jeanzay-5569de9d: MaxRSS 45.9 GB of 48 G, MaxDiskRead 70 GB, no progress logged after step 1000 in 5.5 h
+      (cancelled). Guided dan_pid trial FA-jeanzay-fbf74d9e cancelled (built on penalised start-ups). Fix: 90G = 24 CPUs on
+      JZ (@3bf7f869f; A100 nodes 128 CPUs / 8 GPUs / 503 GB). Driver stopped until a mechanical-worker frees WORK; then drive.py
+      --retry-failed ''quota'' --retry-lost --mem 90G --hours 8.7 --yes, rate read from the first jobs (design: >0.15 s/step
+      -> reprice, ask Joaquin).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
