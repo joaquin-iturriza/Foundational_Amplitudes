@@ -76913,14 +76913,6 @@ entries:
     2: 'Storyline 4b: the extrapolations of qn_embedding''s 4a setups (each conditioning) to t t~ H and multi-H, with kinematic
       distributions, zero-shot and fine-tuned; the ''two camps'' read on each: bulk accuracy and data saving (cross-section
       users) and the limits and low-data regime (pheno/KIT).'
-    8: 'Reverse direction of the threshold copy test (u u~ -> t t~ H held out with the four other q q~ -> t t~ H, g g -> t
-      t~ H trained; DlessIn short retrained; design PASSED 2026-12-02, repo review of 453f63d7e passed (watermark c7b749300)).
-      Done: (a) neighbour pool dc_gg_ttxh_at_dc_uux_ttxh built on CC (ccj_89442a995fbb, selfchecks 0.0, 10000 events) and
-      merged into $SCRATCH/zz_extrap_explain/neighbour_pools.json (neighbour_pools.py --merge @a6643d6ad, ccj_d53a9926c80c,
-      8 pairs); 50-step smoke submitted on lxplus FA-lxplus-35155088 (@8af44ecfda, --time 2h, target 1.2 h; site pick said
-      ccin2p3 / lxplus AVOID for missing catalog_v4 pools, but only lxplus holds the Daniel train pools the design trains
-      on). Next: (b) on its end read its log, site copy the smoke''s sigma_stage lxplus -> CC, pairs stage on it (EXTRAP_PARENT);
-      (c) full run on lxplus (target 2.0 h, --time 4h); (d) copy, pairs, collect, copy_test.py.'
     9: Route each diagram-input study trained and read on different CPU kinds (census finding of 2026-12-02) to its owner
       for a re-read with the training-node basis, once the census covers the 3342 CC logs and lxplus
   done_when: null
@@ -77016,11 +77008,6 @@ entries:
       if:
       - 'a conditioning fixes the copy-the-neighbour behaviour: it is the argument for it'
       - 'none does: reported with the closest-process analysis as the explanation'
-    8:
-      feeds: 'D632: whether the copy goes both ways (s-wave vs p-wave-like thresholds)'
-      if:
-      - 'the swapped arm copies: the copy depends on direction, reported with step 1 as a single-seed reading'
-      - 'it does not: no copy either way for t t~ H'
     9:
       feeds: every diagram-input result read with the encodings its network trained with
       if:
