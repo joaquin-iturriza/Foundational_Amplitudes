@@ -72686,8 +72686,12 @@ entries:
     '21': 'FA-ccin2p3-11fe2d8e FA-ccin2p3-14b0bae7 FA-ccin2p3-19f0f13f FA-ccin2p3-1b9c0e83 FA-ccin2p3-22b4027c FA-ccin2p3-31469e64
       FA-ccin2p3-4d3aa8a3 FA-ccin2p3-5ef58b5b FA-ccin2p3-6de886fd FA-ccin2p3-71bc8fcc FA-ccin2p3-74e23bba FA-ccin2p3-84b99435
       FA-ccin2p3-9195b94f FA-ccin2p3-aa044fd3 FA-ccin2p3-b5b31273 FA-ccin2p3-b7cfbddc FA-ccin2p3-bb8dd9b8 FA-ccin2p3-ef0df568 '
-    '8': 'the next owner: submit the 30 seed reruns in analysis/loop_transfer_uudd/data/fttlvb_rerun_args.txt (searches done,
-      E14862)'
+    '8': FA-jeanzay-529af516 FA-jeanzay-6416a274 FA-jeanzay-e23c2058 FA-jeanzay-2b13ac73 FA-jeanzay-af932456 FA-jeanzay-78a474c7
+      FA-jeanzay-87a250fc FA-jeanzay-2a523d45 FA-jeanzay-884352fb FA-jeanzay-0d429cf5 FA-jeanzay-fcec8837 FA-jeanzay-0e0f6e26
+      FA-jeanzay-d61c5865 FA-jeanzay-823f91c9 FA-jeanzay-efd02248 FA-jeanzay-c390351a FA-jeanzay-afa3ca76 FA-jeanzay-3a321dac
+      FA-jeanzay-53e18531 FA-jeanzay-f1c708c8 FA-jeanzay-ca743ec4 FA-jeanzay-bf5e07dd FA-jeanzay-445d67ed FA-jeanzay-4dd07140
+      FA-jeanzay-535ebc9d FA-jeanzay-3f7d4cb9 FA-jeanzay-719b5cbd FA-jeanzay-5b77a56e FA-jeanzay-b12dcc33 FA-jeanzay-e874162b
+      FA-jeanzay-a4793f86
     '16': detach ltu_fttlvb16k_drive2 (6 ftTLvb16k searches; restarted for the node exclude)
     '17': detach ltu_maitre_ftT_drive (10 Maitre ftT searches from ltu_pre_maitre_T/trial_0000)
   targets:
@@ -73338,7 +73342,7 @@ entries:
     '19': '2026-12-03T15:44:16+00:00'
     '20': '2026-12-03T16:14:27+00:00'
     '21': '2026-12-03T20:24:00+00:00'
-    '8': '2026-12-03T22:37:13+00:00'
+    '8': '2026-12-03T23:00:31+00:00'
     '16': '2026-12-03T20:24:02+00:00'
     '17': '2026-12-03T21:08:56+00:00'
 - id: catalog_case
