@@ -8,10 +8,11 @@
  },
  "lloca|2": {
   "site": "ccin2p3",
-  "rid": "FA-ccin2p3-c6f6acfa",
+  "rid": "FA-ccin2p3-b602571c",
   "lr": 0.007157106691185649,
   "run": "runs/zng2_lloca_lr_fixed/trial_0353",
-  "replaced": "Jean Zay twin cancelled (held at Priority ~83 h), run on CC"
+  "replaced": "Jean Zay twin cancelled (held at Priority ~83 h), run on CC",
+  "diverged": "FA-ccin2p3-c6f6acfa: 50 non-finite-gradient steps at step 38674"
  },
  "lloca|3": {
   "site": "ccin2p3",
