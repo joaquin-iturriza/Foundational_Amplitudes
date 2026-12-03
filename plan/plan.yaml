@@ -60078,12 +60078,10 @@ entries:
       - 'it diverges again: list it apart with where it blew up and ask Joaquin whether LLoCa n=2 gets a lower lr (D749 fixed
         the n=4 lr)'
   owner:
-    agent: a48b57363c0d47697
-    state: closed
-    since: '2026-12-03T17:09:59+00:00'
-    state_at: '2026-12-03T21:03:01.234000+00:00'
-    context: 249300
-    context_at: '2026-12-03T20:37:57+00:00'
+    agent: a2babc773664f7081
+    state: working
+    since: '2026-12-03T21:17:08.022000+00:00'
+    state_at: '2026-12-03T21:17:08.022000+00:00'
   designs:
   - at: '2026-11-28T19:58:30+00:00'
     question: 'Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625):
@@ -69613,7 +69611,7 @@ entries:
     agent: a3179cfe61f2eafad
     state: stopped
     since: '2026-12-03T16:41:20+00:00'
-    state_at: '2026-12-03T21:09:18+00:00'
+    state_at: '2026-12-03T21:09:40.442000+00:00'
     context: 257692
     context_at: '2026-12-03T21:17:05+00:00'
   designs:
@@ -73640,7 +73638,7 @@ entries:
     agent: abd91df3a8f768342
     state: working
     since: '2026-12-03T14:11:40+00:00'
-    state_at: '2026-12-03T21:03:04.816000+00:00'
+    state_at: '2026-12-03T21:17:14.888000+00:00'
     context: 295330
     context_at: '2026-12-03T21:17:06+00:00'
   findings:
