@@ -79742,9 +79742,8 @@ entries:
     - unchecked statements
   decisions:
   - D745
-  next: 'Design from the review: one guard per mechanism (A settled questions asked, B output relayed unread, C setup differs
-    from decisions, D figure rules, E free-text waits and stalled requests, F unchecked statements, G rule edits as fixes);
-    each guard named by file with the cases from the review it would have caught, tested on those cases; plus what to remove'
+  next: Merge branch guardrails into trunk after the repo reviewer's verdict on trunk...guardrails (fix and re-check on FIX);
+    then hand Joaquin the settings.json registration of send_check on Read and the CLAUDE.md diff of the mistake rule
   done_when: null
   notes_ref: null
   match: zz_guard_*
@@ -79761,3 +79760,9 @@ entries:
     state_at: '2026-12-03T00:12:57.933000+00:00'
     context: 127111
     context_at: '2026-12-03T00:10:51+00:00'
+  step_why:
+    1:
+      feeds: 'D745: the guards live in trunk'
+      if:
+      - 'PASS: merge with scripts/remove_worktree.sh and report each guard live'
+      - 'FIX: fix the findings in the worktree, re-check with the same reviewer'
