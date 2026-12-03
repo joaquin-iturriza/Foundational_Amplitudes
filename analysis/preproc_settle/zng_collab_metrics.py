@@ -120,10 +120,12 @@ def plot():
                     label=NAME[net] + ", earlier runs")
             ax.plot([4], [d["4"][key]], mk[net], color=col[net], label=NAME[net] + ", current setup")
         ax.set_yscale("log")
+        vals = [res[net][n][key] for net in res for n in res[net]]
+        ax.set_ylim(min(vals) / 3, max(vals) * 1e3)   # the four-entry legend sits above the data
         ax.set_xticks([1, 2, 3, 4])
         ax.set_xlabel(r"number of gluons $n$")
         ax.set_ylabel(ylab)
-        ps.legend(ax, "upper left", ncol=2)
+        ps.legend(ax, "upper left")
         ps.process_label(ax, r"$q\bar q\to Z+ng$", loc="lower right")
         ps.save(fig, os.path.join(HERE, "figs", "zng_collab_" + tag))
 
