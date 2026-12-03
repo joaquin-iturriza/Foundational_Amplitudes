@@ -345,20 +345,24 @@ sys.path.insert(0, os.getcwd()); sys.path.insert(0, os.path.join(os.getcwd(), "s
 import siteconf
 from run_trial import _sweep_dirs
 # a sweep_manager search: results/hp<idx>_t<T>_<ts>.json in its sweep dir, the run dir from checkpoint_index.json
-name = sys.argv[1]
-cfg = siteconf.resolve(yaml.safe_load(open(f"sweep/sweep_config_{name}.yaml")))
-afs, eos = _sweep_dirs(cfg, name)
-ci = os.path.join(afs, "checkpoint_index.json")
-idx = json.load(open(ci)) if os.path.exists(ci) else None   # None: detached trials (trial_job.sh --detached), no index
 rows = []
-for f in sorted(glob.glob(os.path.join(eos, "results", "*.json"))):
-    h = str(int(os.path.basename(f)[2:6]))
-    if idx is None:
-        rows.append([name, os.path.basename(f), f, os.path.join(os.getcwd(), "runs", name, "trial_%04d" % int(h))])
-    elif h in idx:   # a result without its index entry is a trial that did not finish its observe
-        rows.append([name, os.path.basename(f), f, idx[h]["run_dir"]])
+for name in sys.argv[1:]:
+    cfg = siteconf.resolve(yaml.safe_load(open(f"sweep/sweep_config_{name}.yaml")))
+    afs, eos = _sweep_dirs(cfg, name)
+    ci = os.path.join(afs, "checkpoint_index.json")
+    idx = json.load(open(ci)) if os.path.exists(ci) else None   # None: detached trials (trial_job.sh --detached), no index
+    for f in sorted(glob.glob(os.path.join(eos, "results", "*.json"))):
+        h = str(int(os.path.basename(f)[2:6]))
+        if idx is None:
+            rows.append([name, os.path.basename(f), f, os.path.join(os.getcwd(), "runs", name, "trial_%04d" % int(h))])
+        elif h in idx:   # a result without its index entry is a trial that did not finish its observe
+            rows.append([name, os.path.basename(f), f, idx[h]["run_dir"]])
 print("SWEEPLIST " + json.dumps(rows))
 '''
+# one site read lists the named searches (argv[2:]) and reads their trials with the driven rows (argv[1]): a CC read is
+# a CPU job whose output a later call reads once, so two reads per site in one call never both finish
+SWEEP_ALL = (SWEEP_LIST.replace("sys.argv[1:]", "sys.argv[2:]").replace('print("SWEEPLIST " + json.dumps(rows))', "")
+             + SWEEP_SITE.replace("json.loads(base64.b64decode(sys.argv[1]))", "json.loads(base64.b64decode(sys.argv[1])) + rows"))
 
 
 def sweep_read(names, out):
@@ -370,9 +374,9 @@ def sweep_read(names, out):
     # drive.py keeps each observed trial's RESULT_JSON locally; its result_path (the curves) and run_dir are on the
     # site that ran it (driver_state.json's trial "site")
     todo = {}
-    for n in [n for n in names if ":" in n]:   # <site>:<name>, a sweep_manager search: its state and results on that site
-        site, sw = n.split(":", 1)
-        todo.setdefault(site, []).extend(site_python(SWEEP_LIST, [sw], "SWEEPLIST", site=site))
+    by = {}   # <site>:<name>, a sweep_manager search: its state and results on that site, one read per site
+    for n in [n for n in names if ":" in n]:
+        by.setdefault(n.split(":", 1)[0], []).append(n.split(":", 1)[1])
     for n in [n.split(":", 1)[1] if ":" in n else n for n in names]:
         if not os.path.exists(os.path.join(ROOT, "sweeps_local", n, "driver_state.json")):
             continue
@@ -383,9 +387,9 @@ def sweep_read(names, out):
             todo.setdefault(where[(j["hp_idx"], j["t_steps"])], []).append(
                 [n, os.path.basename(f), j["result_path"], j["run_dir"]])
     d = {n.split(":", 1)[-1]: [] for n in names}
-    for site, rows in todo.items():
-        for n, r in site_python(SWEEP_SITE, [base64.b64encode(json.dumps(rows).encode()).decode()], "KITHPO",
-                                site=site).items():
+    for site in set(todo) | set(by):
+        for n, r in site_python(SWEEP_ALL, [base64.b64encode(json.dumps(todo.get(site, [])).encode()).decode()]
+                                + by.get(site, []), "KITHPO", site=site).items():
             d[n] += [dict(x, site=site) for x in r]
     for name, rows in d.items():
         for r in rows:
