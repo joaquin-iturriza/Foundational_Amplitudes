@@ -81063,9 +81063,6 @@ entries:
     2: 'send_check false refusals (Joaquin 16:43 ''I will tell you one last time to fix the hook''): worker aa50f4192ec5b3e58
       fixes non-figure files, pdf twins, batch captions, label guard sha1; replays today''s refusals; then send Joaquin the
       commit'
-    3: 'Draft-figure briefs start from the draft''s own figure block: brief_guard refuses a brief for draft work (mentions
-      the draft or \includegraphics) that carries no verbatim figure block from the draft (Joaquin 2026-12-03 16:53 ''Then
-      why wouldn''t you do what I specifically asked?'')'
   done_when: null
   notes_ref: null
   match: zz_guard_*
@@ -81132,11 +81129,6 @@ entries:
       if:
       - 'all today''s valid refusals pass and the replay is clean: send Joaquin the commit'
       - 'a valid send still refuses: fix it before reporting'
-    3:
-      feeds: which guards stop the failures without false refusals
-      if:
-      - 'built and tested on today''s case: report the commit'
-      - 'the draft copy is stale: ask Joaquin for the current draft'
   step_waits:
     '2': worker aa50f4192ec5b3e58
   handoff:
