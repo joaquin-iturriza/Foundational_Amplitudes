@@ -69179,6 +69179,15 @@ entries:
       on V/B instead of the R preprocessing''): 15 searches sweep_config_ltumk_shstd_ftTvb_<target>_d4..8 @c6fdcda35 from
       ltu_pre_shstd_T/trial_0000_r1; CPU launch-path check ftTvb g g -> t t~ d4 on CC, then drive.py on every site (scratchpad
       fttvb_launch.sh, detach ltu_fttvb_launch), then seed reruns s43/s44 of the first-8 bests'
+    14: 'Maitre arm (Michael Kraemer 2026-12-03 13:50, backups/mk_loop_targets/mk_zulip_2026-12-03_1350.txt: ''Please also
+      run R only and Maitre for comparison''): Maitre = target factor off + model.input_asym_factor (preproc_settle A3), which
+      exists only in the LLoCa wrapper (wrappers.py:510-1361), not in L-GATr slim (wrappers.py:1497) the study runs. Port
+      the asymptotic head to slim (wrappers.py slim forward, models/lgatr_slim_mup.py one more per-particle row, experiment
+      asym_sd wiring) in a worktree with a test, once the repo-reviewer backlog (agent a6b8a5b04bd7bfe79, review since 7cfc947a9)
+      advances and lets wrappers.py be edited; then design: scratch, ftT, ftTL cells on u u~ -> d d~ (no D_t term exists there:
+      Maitre = plain ln|V|) and g g -> t t~ (Coulomb 1/beta + Sudakov log^2(s/m_t^2) on the tops), Maitre-target T and TL1/TL3
+      parents, 5 D, 8 trials, 3 seeds; estimate ~30 searches x 10 runs x ~0.15 h + 3 pretrainings x ~4.3 h = ~57 GPU-h (under
+      D748 + this request''s 100)'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -72457,6 +72466,12 @@ entries:
       if:
       - 'smoke exit 0: the 15 searches run, then seed reruns and the read'
       - 'smoke fails: read its log, fix the fine-tune path, rerun it'
+    14:
+      feeds: 'Kraemer''s comparison: R at tree level / V/B at one loop against R only and Maitre on u u~ -> d d~ and g g ->
+        t t~'
+      if:
+      - 'port tested and CPU smoke passes: design, reviewer, launch'
+      - 'Joaquin prefers LLoCa for the Maitre cells: LLoCa Maitre plus a LLoCa R control instead of the port'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
