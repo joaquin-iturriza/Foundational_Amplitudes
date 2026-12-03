@@ -368,6 +368,8 @@ class Sweep:
             args.append("--hdr=--mem=%s" % self.mem)
         if self.gpu_min_mem:
             args.append("--hdr=--gpu-min-mem=%s" % self.gpu_min_mem)
+        if site_exclude(s):   # nodes that kill every job (sites.yaml cluster.exclude)
+            args.append("--hdr=--exclude=%s" % site_exclude(s))
         # every site's GPU gate counts the declared estimate, else the wall limit (1.5x + 0.1 h over it)
         args += ["--est-gpu-hours", "%.2f" % self.hours]
         if s == "jeanzay":
@@ -585,6 +587,12 @@ def sched_id(rid):
     finally:
         c.close()
     return r[0] if r else None
+
+
+def site_exclude(s):
+    """Site s's broken nodes to keep jobs off (sites/sites.yaml cluster.exclude), or None."""
+    with open(os.path.join(ROOT, "sites", "sites.yaml")) as f:
+        return (yaml.safe_load(f).get(s) or {}).get("cluster", {}).get("exclude")
 
 
 def cancel_cmd(s, job):

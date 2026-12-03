@@ -28,6 +28,7 @@ ccin2p3:
     mem:       32G                 # MANDATORY here; a job without --mem is rejected
     max_cpus_per_gpu: 5            # "Max allowed cpus per gpu (v100): 5"
     partition_gpu_mem: {gpu_v100: 32G, gpu_h100: 94G}   # --hdr=--gpu-min-mem=80G keeps only gpu_h100 (H100 NVL)
+    exclude: ccwgslurm0106         # /dev/shm full: every job dies at DataLoader SemLock in 20 s (2026-12-03 21:04-21:14); sweep/drive.py passes it as --exclude; drop when the node is fixed
   cpu:                             # CPU-only work (dataset prebuild): no GPU hours
     partition: htc
     account:   lpnhe
