@@ -71944,6 +71944,38 @@ entries:
       D758 lifting D383's cap; band, 2 of 5 D <- passed D746 design; 'enough' threshold 0.5 nats / 0.9 <- the d6 cells of
       this read (measured late drops 0-0.6 nats where settled); lr <- HPO rules 2 and 6, D686, D687; cost <- train_cost.json
       measured training hours; arms <- D746, D748, D757
+    fix_at: '2026-12-03T14:02:54+00:00'
+    fix: '(1) Prior incomplete (check 5): the ladder study''s horizon test (results.tex ~15745-15757, analysis/transfer horizon_test.py,
+      Fig. ladder_horizon) re-ran four probes'' 8k bests at 32k steps: at 10^3.5 ud->ud, ee->ttbar, ee->Z gamma dropped 4.3-4.5x,
+      at 10^4 ee->ttbar 4.8x, ee->Z gamma 1.2x, u u~->Zg none; best checkpoints at the last step, nearly all gain in the last
+      fifth of the anneal; two runs diverged at the largest lrs (tuned for 8k). And the het loss trained longer (D61, results.tex
+      ~12032): 8k/16k/32k each best at its last step, median|Delta| 6.2e-5 -> 1.9e-5 -> 1.2e-5. Neither is named; both bear
+      directly on the step choice and on the stopping rule. Name them and justify 13000/21000 against them (the horizon test
+      shows large gains out to 32k, so x1.625 risks a second round; either say why x1.625 is still the choice or pick lengths
+      that evidence supports). (2) The ''enough'' rule fails checks 2 and 4: with the cosine anneal to 1e-8 the validation
+      minimum lands at the end and the last quarter falls by construction (the prior above: gain in the last fifth of the
+      anneal), so ''minimum before 0.9 of the run or < 0.5 nats over the last quarter'' reads the schedule, not convergence.
+      Its source does not hold either: by that rule 7 of the 12 d6 cells in curves_d678_shstd.json fail (u u~->ZZ scrvb 1.34
+      nats, ftT 0.88 at 0.94, ftTL 1.85; g g->ttbar scrvb 1.72, ftT 1.69, ftTL 1.59; u u~->dd~ scrvb 0.55), so ''the d6 cells
+      that settled'' picks its own cases. Replace it with a rule on the measure itself: the length is enough at a D when median|ln|
+      at the new length is within the D746 band of the 8000-step one; if it gains beyond the band, the next x-step attempt
+      is designed. Also put the measured response of median|ln| to steps in the check (the horizon test''s 4.3-4.8x), not
+      only the last-quarter NLL fall, and correct the count: 21 of 24 d7/d8 runs have their minimum at the last validation
+      (u u~->dd~ ftTL d7 0.96, g g->ttbar scr d7 0.96, u u~->ZZ scrvb d8 0.98). (3) lr at the new length (check 17): sweep/lr_law.py
+      measured Muon''s factor over 533-8500 steps (MUON_STEPS) and only warns beyond it, so the [c/3, 3c] window at 13000
+      and 21000 is an extrapolation; the ladder''s long runs diverged at too-high lr. State this and the rule if the best
+      lr lands in the top or bottom 10% of the window (widen and add trials, as the 2026-12-02 edge repair did). (4) Smallest
+      work (check 0): the tree-level and tree + one-loop V/B fine-tune arms have no 8000-step d7/d8 runs yet (their pretrainings
+      are running). State whether their 8000-step d7/d8 searches are launched; if not, cut them and run those 12 cells at
+      the new length only (saves ~6 searches x 10 runs x 0.22 h), or say what the 8000-step control buys for those two arms.
+      (5) Disk (check 14): 3.4 GB is given with no site and no free-disk read; lxplus EOS quota sat at ~10 GB free in an earlier
+      dead end. Name the sites site pick allots and their df now. (6) Wall time: give each job''s --time (0.355 h and 0.565
+      h plus room) and the batch''s wall-time target at site pick''s width. (7) ''For all configurations'' (D758): say that
+      the Maitre and R-only cells Kraemer asked for (step 14) run d7/d8 at the new length when designed; and say that the
+      L(D) figures mix d4-d6 at 8000 or fewer steps with d7/d8 at 13000/21000, labelled on the figure. Checks that hold: one
+      change (steps plus the lr window, as D758 asks), HETEROSC loss, shared standardization, same test sets, 8 trials (3,3,2)
+      as the sibling searches, 3 seeds as the sibling cells, twin configs listing their differences, cost 0.21 h per 8000
+      steps read from train_cost.json d7/d8 medians (0.19-0.25 h).'
   step_waits:
     '8': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
     '9': 'FA-lxplus-6575922b FA-lxplus-c648311b FA-jeanzay-382fe899 FA-jeanzay-f450950e FA-jeanzay-02c1238c FA-jeanzay-ae4163d3
