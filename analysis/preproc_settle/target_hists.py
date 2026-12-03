@@ -409,6 +409,8 @@ def plot(only=(), split=False, row=False):
     standalone figures figs/target_<dataset>_{hist,ymin,shat}, each with its own legend (for the draft)."""
     import matplotlib.pyplot as plt
     import plot_style as ps
+    if row:   # the canvas must fit textwidth/0.85 = 6.9in: shrink the plot box, which ps.save derives the canvas from
+        ps.PLOT_W_IN = 1.62; ps.PLOT_H_IN = ps.PLOT_W_IN / ps.PANEL_ASPECT
     z = np.load(NPZ)
     maitre = set(maitre_spec())
     col = {"plain": ps.C.blue, "emis": ps.C.vermillion, "suprio": ps.C.green, "hybrid": ps.C.orange,
@@ -435,7 +437,7 @@ def plot(only=(), split=False, row=False):
             figs = ps.panels(3, width="half")
             axs = [a for _, a in figs]
         else:
-            fig, axs = ps.figure(3, 1, figsize=(6.9, 2.9)) if row else ps.figure(1, 3)
+            fig, axs = ps.figure(3, 1) if row else ps.figure(1, 3)
             axs = np.ravel(axs)
         lo, hi = min(x.min() for x in v.values()), max(x.max() for x in v.values())
         e = np.linspace(lo, hi, 61)
