@@ -68585,6 +68585,19 @@ entries:
       9/9 pass. Of the curve, trial and validation tests, 21 pass and 2 fail in tests/test_sweep_trial_hps.py; those 2 fail
       because the sweep config they name (ws_grow_k533_zeroshot_hpo8) no longer exists, which is unrelated to this merge.
       tests/test_amp.py does not import in .venv-cpu: the installed lgatr has no gatr_config (unrelated).'
+  - at: '2026-12-03T10:10:20+00:00'
+    text: '2026-12-03 ~11:10 local. D747 wave 1 observed, 6 of 6 clean. Validation mu-MSE in standardised R units, 1e5 val
+      events. LLoCa (Jean Zay A100, float32, 0.050-0.052 s/step, 2.85-2.93 h of training per trial): lr 2.20e-3 gives 4.30e-5,
+      7.16e-3 gives 3.44e-5, 1.43e-2 gives 2.35e-4. Slim (CC V100, 0.132-0.135 s/step, 7.5-7.6 h): lr 1.06e-3 gives 5.99e-5,
+      3.46e-3 gives 4.76e-5, 6.91e-3 gives 4.17e-5. Both are worse than the step-18 bests (LLoCa 8.89e-6, slim 2.38e-5; those
+      searched wd, eta_min, lambda, warm-up and EMA, in float64 under WSD). Slim''s best lr is at the top of its window and
+      still falling. Price of the 10 remaining trials, at about 8.5 h per slim trial on V100 including sigma stage and scoring:
+      slim 5 x 8.5 = 42.5 GPU-h. LLoCa on V100 in float32 is not measured. Estimated at 4.7 h per trial, from slim''s float64-to-float32
+      speedup on V100 (13.3 -> 8.5 h, x0.64) applied to LLoCa''s float64 7.4 h: 5 x 4.7 = 23.5 GPU-h. Wave 1 used about 35
+      GPU-h (LLoCa 3 x 3.0, slim 3 x 8.5, 3 failed starts 0.3). Total about 101 GPU-h at the slowest-GPU estimate, against
+      D747''s 100. At the float64 bound for LLoCa it is about 114; with LLoCa on A100 about 93. The price went to the main
+      session before wave 2. Per-trial test median |ln ratio| waits: the reader analysis/preproc_settle/zng4_lr_read.py is
+      refused by the repo-reviewer backlog (~524 lines past the 520 threshold since fb5189d60).'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
