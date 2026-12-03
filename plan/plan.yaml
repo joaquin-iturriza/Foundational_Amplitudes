@@ -72627,7 +72627,6 @@ entries:
       ccwgslurm0106)
     '14': detach ltu_maitre_scr2 (30 Maitre scratch trials; restarted 22:05 with the node exclude, --retry-failed for the
       ccwgslurm0106 losses); Maitre parents FA-ccin2p3-d0b9df75, FA-lxplus-4bf5efe7, FA-lxplus-3ea566d9, FA-lxplus-d7243048
-    '17': FA-ccin2p3-d0b9df75
     '18': FA-lxplus-3ea566d9 FA-lxplus-d7243048
     '19': FA-lxplus-4bf5efe7
     '9': 'FA-lxplus-cc5e8b25 FA-lxplus-8d1da59d FA-lxplus-06458e9e FA-lxplus-73f947c9 FA-lxplus-c5f477fd FA-lxplus-892ae45f
@@ -73285,7 +73284,6 @@ entries:
     '14': '2026-12-03T21:06:49+00:00'
     '15': '2026-12-03T20:24:53+00:00'
     '9': '2026-12-03T15:55:46+00:00'
-    '17': '2026-12-03T15:44:14+00:00'
     '18': '2026-12-03T15:44:15+00:00'
     '19': '2026-12-03T15:44:16+00:00'
     '20': '2026-12-03T16:14:27+00:00'
