@@ -69935,7 +69935,7 @@ entries:
     agent: acb05fcf8174ecadc
     state: working
     since: '2026-12-03T23:33:18+00:00'
-    state_at: '2026-12-03T23:33:18+00:00'
+    state_at: '2026-12-03T23:37:15.981000+00:00'
     context: 85340
     context_at: '2026-12-03T23:37:19+00:00'
   designs:
@@ -73977,9 +73977,9 @@ entries:
     decision: D768
   owner:
     agent: aa0016f602ceb0f17
-    state: working
+    state: stopped
     since: '2026-12-03T22:04:11.990000+00:00'
-    state_at: '2026-12-03T23:12:04.417000+00:00'
+    state_at: '2026-12-03T23:19:05.344000+00:00'
     context: 182601
     context_at: '2026-12-03T23:19:52+00:00'
   findings:
