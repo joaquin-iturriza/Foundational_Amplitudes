@@ -409,8 +409,6 @@ def plot(only=(), split=False, row=False):
     standalone figures figs/target_<dataset>_{hist,ymin,shat}, each with its own legend (for the draft)."""
     import matplotlib.pyplot as plt
     import plot_style as ps
-    if row:   # the canvas must fit textwidth/0.85 = 6.9in: shrink the plot box, which ps.save derives the canvas from
-        ps.PLOT_W_IN = 1.62; ps.PLOT_H_IN = ps.PLOT_W_IN / ps.PANEL_ASPECT
     z = np.load(NPZ)
     maitre = set(maitre_spec())
     col = {"plain": ps.C.blue, "emis": ps.C.vermillion, "suprio": ps.C.green, "hybrid": ps.C.orange,
@@ -471,7 +469,7 @@ def plot(only=(), split=False, row=False):
             continue   # the summary is the full figure's (written below only without split)
         ps.process_label(axs[1 if row else 0], lab)   # row: the histogram's corner holds the legend
         if row:   # the histogram's empty upper-left area, so no panel's data range changes
-            ps.legend(axs[0], "upper left", handles=axs[2].get_lines(), fontsize=5.5)
+            ps.legend(axs[0], "upper left", handles=axs[2].get_lines(), fontsize=6.5)
         else:
             ps.legend(axs[2], "upper right", fontsize=7.5)   # the process label holds panel 0's corner
         ps.save(fig, os.path.join(HERE, "figs", f"target_{k}" + ("_row" if row else "")))   # row: Joaquin's draft format, one canvas, three panels
