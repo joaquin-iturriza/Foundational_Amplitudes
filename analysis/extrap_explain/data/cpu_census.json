@@ -1,9 +1,10 @@
 {
  "sites_scanned": [
   "ccin2p3",
+  "jeanzay",
   "lxplus"
  ],
- "n_jobs": 9669,
+ "n_jobs": 10313,
  "n_diag": 4585,
  "n_flagged": 0,
  "by_item": {},
