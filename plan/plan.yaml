@@ -69481,8 +69481,26 @@ entries:
     searched: site decisions --project FA (D758 names the work, not a cost; D153/D242/D244/D511/D536 cap at 30, 100 GPU-h);
       the design passed review 2026-12-03 ~15:40
     blocks: step 15 (the longer-horizon searches) only
-    blocks_steps: &id004
+    blocks_steps:
     - 15
+  - ask: 'GPU budget: ~105 GPU-h, above 100 GPU-h with no decision covering it (D702 covered Michael''s 2026-12-01 setup,
+      D748 the V/B arm). Joaquin, Michael asked on 2026-12-03 (''Please also run R only and Maitre for comparison''); ''R
+      only'' is the R runs we already have, so this is Maitre (no physics factor; the network learns coefficients of the known
+      one-loop singular terms: Coulomb 1/beta and Sudakov log^2 on the tops, the beams'' dipoles) on the one-loop u u~ ->
+      d d~ and g g -> t t~, built exactly like the R cells. (1) Scratch: 2 targets x 5 D_train x 10 runs (8 trials + seeds
+      43, 44) at 0.087, 0.134, 0.22, 0.434, 0.434 h for D_train 10^2..10^4 (16000 steps at the top two, as the runs you just
+      approved) = 26.2 GPU-h. (2) Fine-tuned from a Maitre tree-level pretraining: the same 26.2 GPU-h, plus the seed-43 parent
+      control (30 runs, 7.9 GPU-h). (3) Fine-tuned from a Maitre tree + one-loop pretraining: 26.2 GPU-h. (4) The 4 Maitre
+      pretrainings (tree-level at seeds 42 and 43, tree + one-loop for each target), 64000 steps, ~4.3 h each = 17.2 GPU-h.
+      Plus test reads ~1. On u u~ -> d d~ there is no singular term at one loop, so Maitre there is just ln|V| with the factor
+      off. Go at ~105?'
+    at: '2026-12-03T14:46:49+00:00'
+    searched: 'site decisions --project FA (D702 ~122 GPU-h Kraemer''s 2026-12-01 setup, D748 V/B arm, D725 ''r alone for
+      now'', D760 the 16000-step runs; none names Maitre at a cost); CLAUDE.md GPU budget (above 100 GPU-h: confirm); design
+      passed review 2026-12-03'
+    blocks: step 14 (the Maitre runs) only
+    blocks_steps: &id004
+    - 14
   owner:
     agent: a3416c6e3176a2657
     state: working
@@ -72889,20 +72907,21 @@ entries:
     '14': '2026-12-03T14:46:05+00:00'
     '16': '2026-12-03T14:37:32+00:00'
     '15': '2026-12-03T14:44:43+00:00'
-  ask: 'GPU budget: ~166 GPU-h, above 30 GPU-h, and no decision covers it at that cost. D758 names the work but not its cost,
-    and above 100 GPU-h a decision cannot cover it without a price. Joaquin, these are the longer runs you asked for at D_train
-    = 10^3.5 and 10^4 (''Also, the last D=1e3.5 and 1e4 cells seem to be plateauing, probably we need more steps there, and
-    of course an appropriate lr there for all configurations''). They are 36 searches = 6 networks (scratch on V, scratch
-    on V/B x B, tree-level and tree + one-loop fine-tunes on R, the same two on V/B) x 3 targets x the 2 D_train. Each runs
-    16000 steps instead of 8000 at both D_train: our earlier het-loss run at 10^4 gained 3.3x from 8k to 16k and only a further
-    1.6x at 32k. Each search has 8 trials with the lr searched at 16000, plus seeds 43 and 44 at each best and the tree-level
-    parent-seed control: 189 runs per D_train at 0.434 h each. Without the two V/B fine-tune networks it is ~114 GPU-h. With
-    CC''s disk at 7.4 GB free, Jean Zay held for its hours and lxplus starting few jobs, today''s width finishes it in ~79
-    h. Go at ~166?'
-  waiting_since: '2026-12-03T14:22:38+00:00'
-  searched: site decisions --project FA (D758 names the work, not a cost; D153/D242/D244/D511/D536 cap at 30, 100 GPU-h);
-    the design passed review 2026-12-03 ~15:40
-  blocks: step 15 (the longer-horizon searches) only
+  ask: 'GPU budget: ~105 GPU-h, above 100 GPU-h with no decision covering it (D702 covered Michael''s 2026-12-01 setup, D748
+    the V/B arm). Joaquin, Michael asked on 2026-12-03 (''Please also run R only and Maitre for comparison''); ''R only''
+    is the R runs we already have, so this is Maitre (no physics factor; the network learns coefficients of the known one-loop
+    singular terms: Coulomb 1/beta and Sudakov log^2 on the tops, the beams'' dipoles) on the one-loop u u~ -> d d~ and g
+    g -> t t~, built exactly like the R cells. (1) Scratch: 2 targets x 5 D_train x 10 runs (8 trials + seeds 43, 44) at 0.087,
+    0.134, 0.22, 0.434, 0.434 h for D_train 10^2..10^4 (16000 steps at the top two, as the runs you just approved) = 26.2
+    GPU-h. (2) Fine-tuned from a Maitre tree-level pretraining: the same 26.2 GPU-h, plus the seed-43 parent control (30 runs,
+    7.9 GPU-h). (3) Fine-tuned from a Maitre tree + one-loop pretraining: 26.2 GPU-h. (4) The 4 Maitre pretrainings (tree-level
+    at seeds 42 and 43, tree + one-loop for each target), 64000 steps, ~4.3 h each = 17.2 GPU-h. Plus test reads ~1. On u
+    u~ -> d d~ there is no singular term at one loop, so Maitre there is just ln|V| with the factor off. Go at ~105?'
+  waiting_since: '2026-12-03T14:46:49+00:00'
+  searched: 'site decisions --project FA (D702 ~122 GPU-h Kraemer''s 2026-12-01 setup, D748 V/B arm, D725 ''r alone for now'',
+    D760 the 16000-step runs; none names Maitre at a cost); CLAUDE.md GPU budget (above 100 GPU-h: confirm); design passed
+    review 2026-12-03'
+  blocks: step 14 (the Maitre runs) only
   blocks_steps: *id004
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
