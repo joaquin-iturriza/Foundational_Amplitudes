@@ -69137,13 +69137,6 @@ entries:
   - D628
   - D736
   next:
-    6: 'Rerun under shared standardization (D737), muon_wd 0.01 / eta_min 1e-8 fixed (D738), fine-tunes parent_shared (D746,
-      fixes 0a2e2c96e, 03db05f59), configs @81c7da4b2; design passed 2026-12-03; CPU launch-path checks passed (FA-ccin2p3-201cf224
-      scrvb, cb6e0c9b TL3 pretraining: one pooled mean 0.316, sigma 3.100 over 23 processes; 1df74c79 ftTL g g -> t t~ under
-      parent_shared reads the parent''s 0.316/3.100; 00e74499 scr running). Wave 1 now: 5 pretrainings (ltu_pre_shstd_T seeds
-      42/43, TL1-3) + 30 scratch searches by drive.py (detach ltu_shstd_scratch_drive, CC+lxplus); then their seed reruns;
-      wave 2 (30 fine-tune searches, 60 seed reruns, 45 T-43 controls) on the pretrainings'' checkpoints, placed on the free
-      disk read at its submission'
     8: 'V/B arm (D748): design 11:43 under review; configs sweep/sweep_config_ltu_pre_vb_TL{1,2,3}.yaml, sweep_config_ltumk_shstd_ftTLvb_*
       @3e1c59ee9'
     9: Seed reruns s43/s44 of the 56 finished searches' first-8 bests and the 45 ftT controls from T seed 43 (scripts/job_rerun_trial.sh,
@@ -71785,9 +71778,6 @@ entries:
       pretraining exists; related, not named in prior: sec:datasaving one-loop fine-tunes on V/B from tree parents and sec:kit-fairnlo''s
       V/B baseline (neither pretrains on V/B).'
   step_waits:
-    '6': detach ltu_shstd_ft_drive2 (30 fine-tune searches; the 29 Jean Zay quota failures requeued, penalty removed; CC+lxplus
-      until Jean Zay is clean, then restarted with --allow-jeanzay) and detach ltu_shstd_scratch_drive3 (30 scratch searches,
-      CC+lxplus); then the seed reruns and T-seed-43 controls
     '8': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
     '9': detach ltu_rerun_rest
     '10': FA-ccin2p3-9dd4a86b
@@ -72300,11 +72290,6 @@ entries:
     files: analysis/loop_transfer_uudd/transfer_read.py; data/transfer_zeroshot.json; figs_shstd/ltr_sofar_*; experiment.py
     written: '2026-12-03T13:07:52+00:00'
   step_why:
-    6:
-      feeds: ltu_answer under the setup Joaquin agreed on (D737/D738/D746)
-      if:
-      - 'all end clean: seed reruns, wave 2, then transfer_read beside the first run''s result'
-      - 'a failure: read its log, fix, rerun that one'
     8:
       feeds: 'D748: does a V/B-trained tree + one-loop pretraining help the V/B fine-tunes on the one-loop targets'
       if:
