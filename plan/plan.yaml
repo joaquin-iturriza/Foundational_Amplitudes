@@ -80227,7 +80227,7 @@ entries:
   match: zz_guard_*
   evidence:
     runs: []
-    commit: f246f435e
+    commit: 1ae417d2e
     paths:
     - .claude/hooks/plot_script_guard.py
     - tests/test_brief_guard_words.py
@@ -80237,6 +80237,7 @@ entries:
     - tests/test_plan_ask_no_search_refusal.py
     - tests/test_plot_tool.py
     - tests/test_state_claims.py
+    - tests/test_submit_interactive.py
     - tools/plot.py
   dead_ends: []
   asks:
