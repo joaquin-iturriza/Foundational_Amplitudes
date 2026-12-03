@@ -68593,7 +68593,7 @@ entries:
       ~Dec 3 07:00); laststep-val (repo reviewer PASS at 8f28bfc0a, merges cleanly into trunk at 32f6b64ed) is merged then'
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
-    '20': FA-ccin2p3-e7a17471 FA-ccin2p3-565381de
+    '20': FA-ccin2p3-305f599c (LLoCa test-set scoring; slim's FA-ccin2p3-565381de done, E13246)
     '19': FA-ccin2p3-d54374eb FA-ccin2p3-f4f5bc85 FA-ccin2p3-4e4627d2 and the 3 LLoCa trials being re-placed by detach zng4_lr_defaults_wave1f
       (ids in sweeps_local/zng4_lloca_lr_defaults/driver_state.json)
     '21': 'the D747 slim search zng4_slim_lr_defaults best trial (all 8 trials; wave 1 now: FA-ccin2p3-d54374eb FA-ccin2p3-f4f5bc85
@@ -68905,6 +68905,7 @@ entries:
   blocks_steps: *id003
   step_waits_at:
     '19': '2026-12-03T01:18:28+00:00'
+    '20': '2026-12-03T01:53:58+00:00'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
