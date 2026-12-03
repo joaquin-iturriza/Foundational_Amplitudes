@@ -80217,11 +80217,8 @@ entries:
     - unchecked statements
   decisions:
   - D745
-  next:
-    1: After Joaquin applies the settings and CLAUDE.md diffs (read gate on Read; brief_guard on Agent|SendMessage; the budget-range
-      rule with PLAN_BUDGET_RANGE=1; mistake-rule wording), check each guard fires live on its replay and close the entry
-    2: Merge branch plottool (tools/plot.py, plot_script_guard, the four ports; worktrees/wt-plottool) into trunk once repo-reviewer
-      acd93ce511183ee0c and claudemd-keeper a476a9118fd2b8a79 pass, then remove the worktree with scripts/remove_worktree.sh
+  next: After Joaquin applies the settings and CLAUDE.md diffs (read gate on Read; brief_guard on Agent|SendMessage; the budget-range
+    rule with PLAN_BUDGET_RANGE=1; mistake-rule wording), check each guard fires live on its replay and close the entry
   done_when: null
   notes_ref: null
   match: zz_guard_*
@@ -80277,14 +80274,7 @@ entries:
       if:
       - 'applied: replay each guard live, write up, plan done'
       - 'declined: drop that guard''s registration, keep the code'
-    2:
-      feeds: 'D745: the guards live'
-      if:
-      - 'PASS: merge, remove the worktree'
-      - 'FIX: fix, re-check with the same reviewer'
-  step_waits:
-    '2': repo-reviewer acd93ce511183ee0c re-check after the loop_transfer_uudd owner fixes its FIX on 7b29da776 (zero-shot
-      line scored against floor-clipped truth on 5000 other events); plottool is passed by both reviewers otherwise
+  step_waits: {}
   handoff:
     state: 'Branch guardrails (worktrees/guardrails, 302b6944a..9ba38f800) holds: R1 plan.py C YAML parser (17-24 s -> 0.5
       s per plan call); C1/C2 config/decided.yaml + tools/decided.py + tests/test_decided_defaults.py + lr_law.require_audit;
