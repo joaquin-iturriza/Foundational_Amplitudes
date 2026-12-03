@@ -394,6 +394,11 @@ FNAME = {"plain": "$F=1$",
          "vob": r"$F=B$"}
 
 
+# the draft's names (plot-split): each by what F removes, R defined in the draft's own equation
+DRAFT_NAMES = {"plain": "no preprocessing", "emis": "emission scales", "suprio": "antenna", "hybrid": "mass dimension",
+               "bw": "emission scales and $Z$ propagator", "dipole": "dipole sum", "vob": "Born"}
+
+
 LS = {"hybrid": {"linestyle": "--"}}   # dashed: at fixed s_hat (KIT, t tbar) it lies on ln|M|^2
 
 
@@ -446,7 +451,7 @@ def plot(only=(), split=False):
             axs[0].stairs(np.histogram(x, e)[0], e, color=col[n], **LS.get(n, {}))
         axs[0].set_yscale("log"); axs[0].set_xlabel(r"$\ln(|\mathcal{M}|^2/F)-\mathrm{med}$"); axs[0].set_ylabel("events")
         for i, (xv, xl) in enumerate(X, 1):
-            ms = [_band(axs[i], xv, x, 12, color=col[n], **LS.get(n, {}), **({"label": NAMES[n].replace("\n", " ") + ",\n" + FNAME[n]} if i == 2 else {}))
+            ms = [_band(axs[i], xv, x, 12, color=col[n], **LS.get(n, {}), **({"label": (DRAFT_NAMES[n] if split else NAMES[n].replace("\n", " ")) + ",\n" + FNAME[n]} if i == 2 else {}))
                   for n, x in v.items()]
             lo_, hi_ = min(m.min() for m in ms), max(m.max() for m in ms)
             axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + (0.6 * len(v) if i == 2 else 0.05) * (hi_ - lo_ + 1e-9))   # headroom: the legend (two lines per entry) sits clear of the curves
