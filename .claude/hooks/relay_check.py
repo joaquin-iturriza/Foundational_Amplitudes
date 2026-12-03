@@ -51,6 +51,10 @@ KINDS = [(r"launched|submitted|(?:is|are|still|now|been|being)\s+(?:running|queu
          (r"(?:is|are|was|were|been|now|I|we|has|have|'s)\s+fixed", _TEST),
          (r"shows?|showed|(?:is|are|was|were|comes? to|came to)\s+(?:about\s+|~)?\d", r".")]
 OUTCOME = [(re.compile(r"\b(?:%s)\b" % v, re.I), re.compile(k)) for v, k in KINDS]
+# a tokenless sentence about text the turn read: its distinctive words (identifier_with_underscore, file.py, CamelCase,
+# line NNNN, a 3+ digit number) found in the reads back it (a paraphrase of read text passes)
+DISTINCT = re.compile(r"\b\w+_\w+\b|\b\w+\.(?:py|yaml|tex|sh|json)\b|\b[A-Za-z]*[a-z][A-Z]\w*|\bline \d{3,}|\b\d{3,}\b")
+CHECKED = re.compile(r"\bchecked\b[^.]*\bagainst the (?:code|source)\b", re.I)
 HEADER = re.compile(r"^\W*\*\*[^*]{0,60}\*\*\W*$")
 # a promise or a condition claims nothing yet
 NOT_YET = re.compile(r"\b(?:will|would|to be|going to|once|when|if|after|until|as soon as|whether|before)\b"
@@ -225,6 +229,9 @@ def refusals(records, msgs=None):
             for n, (v, kind) in enumerate(OUTCOME):
                 m = v.search(s)
                 if m and not NOT_YET.search(s[:m.start()]) and not kind.search(now if n == 0 else cmds):
+                    if n and (CHECKED.search(s) and reads.strip() or
+                              any(d.group(0) in reads for d in DISTINCT.finditer(s))):
+                        break
                     out.append("the claim '%s'" % s[:160])
                     break
     return list(dict.fromkeys(out))

@@ -205,3 +205,15 @@ def test_sentence_claim_cleared_by_quoting_retraction():
     recs = [user("status?"), say("Joaquin, " + M_REV)]
     assert rc.refusals(recs) != []
     assert rc.refusals(recs + [say(M_REV_RETRACT)]) == []
+
+
+def test_paraphrase_of_read_code_passes_but_launched_still_refused():
+    g = ("5233:def lhe_pp_recipe(\n5235:    events are fixed by the cards, the generate line, iseed, the events asked of "
+         "MadEvent and the")
+    a = say("Joaquin, `mg5_pipeline_final.py` line 5233 (`lhe_pp_recipe`) says the events are fixed by the cards.")
+    b = say("Joaquin, the MadEvent pools are fixed by their cards, generate line and iseed.")
+    base = [user("why?"), call("g1", "Bash", {"command": "grep -n lhe_pp_recipe mg5_pipeline_final.py"}), result("g1", g)]
+    assert rc.refusals(base + [a]) == [] and rc.refusals(base + [b]) == []
+    assert rc.refusals([user("why?"), a])
+    assert rc.refusals(base + [say("Joaquin, the lhe_pp_recipe runs are launched.")])
+    assert rc.refusals(base + [say("Joaquin, I checked the claim against the code and it holds.")]) == []
