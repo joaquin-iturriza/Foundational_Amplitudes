@@ -123,7 +123,7 @@ def plot():
         ax.set_xticks([1, 2, 3, 4])
         ax.set_xlabel(r"number of gluons $n$")
         ax.set_ylabel(ylab)
-        ps.legend(ax, "upper left")
+        ps.legend(ax, "upper left", ncol=2)
         ps.process_label(ax, r"$q\bar q\to Z+ng$", loc="lower right")
         ps.save(fig, os.path.join(HERE, "figs", "zng_collab_" + tag))
 
