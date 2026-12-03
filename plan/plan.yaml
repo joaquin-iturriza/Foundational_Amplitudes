@@ -68588,6 +68588,14 @@ entries:
       in ae815c209: CACHED and MISSING are now matched as whole words. Tested on three outputs: a crash defers, CACHED passes,
       MISSING submits a prebuild. Trials requeued without penalty (--retry-failed); a duplicate driver from the earlier restart
       was found and stopped. One driver now runs: detach zng4_lr_defaults_wave1e. lxplus already holds the uq2 files.'
+  - at: '2026-12-03T02:00:35+00:00'
+    text: '2026-12-03 ~03:00 local. Step 20 done: the old Z+4g bests, scored on Suprio''s 5e5 test events (bulk_test, all
+      finite), are level on median |ln(|M|^2_pred/|M|^2_true)|. LLoCa (diagram encoder on, FA-ccin2p3-a5fd10db, scored by
+      -305f599c): 4.42e-4. L-GATr slim (FA-ccin2p3-f05bc596, scored by -565381de): 4.48e-4. slim/LLoCa = 1.01, inside the
+      1.51 bar. MSE(ln) is 5.1e-6 for LLoCa and 1.17e-5 for slim (slim/LLoCa 2.3), from slim''s heavier tail: P(|Delta|>1e-2)
+      is higher for slim. Figure analysis/preproc_settle/figs/zng4_arch_oldbests.png (tool zng4_arch_fig.py @dc5d2d2c0 region,
+      data data/zng4_arch_oldbests.json). Wave-1 float32 step rates: LLoCa on A100 (Jean Zay) 2.95 h per 2e5-step trial; slim
+      on V100 (CC) 8.2 h. The LLoCa V100 float32 rate is not yet measured.'
   step_waits:
     '5': 'on or after 2026-12-03T09:00: step 18''s slim production runs submitted by detach zngarch_prod6 (slim search ends
       ~Dec 3 07:00); laststep-val (repo reviewer PASS at 8f28bfc0a, merges cleanly into trunk at 32f6b64ed) is merged then'
