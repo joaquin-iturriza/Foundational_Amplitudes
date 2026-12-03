@@ -416,28 +416,37 @@ def sofar():
     os.makedirs(FIG, exist_ok=True)
     for p in PROBES:
         fig, ax = ps.figure(1)
+        any_part = False
         for a in STY:
             for which, (fam, f) in runs.items():
                 z = np.load(os.path.join(HERE, "data", f))
-                m, lo, hi = [], [], []
+                m, lo, hi, n = [], [], [], []
                 for k in KS:
                     b = best(f"{fam}{a}_{p}_d{k}")
-                    # seeds 42-44: the search's first-8 best and its two reruns (whichever have a test read)
-                    ts = [f"{fam}{a}_{p}_d{k}__{b[0]}{x}" for x in SEEDS.values()] if b else []
-                    vs = [measures(z[f"{t}/vt"], z[f"{t}/vp"], z[f"{t}/born"])["med_abs_ln"]
-                          for t in ts if f"{t}/vt" in z.files]
+                    # seeds 42-44: the search's first-8 best and its two reruns; only those with a test read count
+                    ts = [t for t in ([f"{fam}{a}_{p}_d{k}__{b[0]}{x}" for x in SEEDS.values()] if b else [])
+                          if f"{t}/vt" in z.files]
+                    vs = [measures(z[f"{t}/vt"], z[f"{t}/vp"], z[f"{t}/born"])["med_abs_ln"] for t in ts]
                     st = seed_stats(vs) if vs else None
                     m.append(st["median"] if st else np.nan)
                     lo.append(st["min"] if st else np.nan); hi.append(st["max"] if st else np.nan)
+                    n.append(len(vs))
                     out["cells"][f"{p}/{a}/d{k}/{which}"] = {"runs": ts, "med_abs_ln": st}
                 if which == "new":
-                    ax.plot(d, m, ls="-", label=SHORT[a], **STY[a])
+                    full = [i for i, c in enumerate(n) if c >= 3]
+                    part = [i for i, c in enumerate(n) if 0 < c < 3]
+                    ax.plot(d, m, ls="-", label=SHORT[a], markevery=full, **STY[a])
+                    # a cell with fewer than 3 seeds read: open marker (repo-reviewer f407d0b67)
+                    ax.plot(d[part], np.array(m)[part], ls="none", mfc="none", **STY[a])
+                    any_part = any_part or bool(part)
                     ax.fill_between(d, lo, hi, color=STY[a]["color"], alpha=0.2, lw=0)
         zs = json.load(open(ZSJ))["cells"].get(p, {}) if os.path.exists(ZSJ) else {}
         for a in ():   # zero-shot lines removed (Joaquin 2026-12-03 "Remove the zero shot line"); numbers stay in the json: one number per target, drawn across D_train
             if (zs.get(a) or {}).get("med_abs_ln") is not None:
                 # a plotted segment, not axhline, so the y range takes it in
                 ax.plot(d[[0, -1]], [zs[a]["med_abs_ln"]] * 2, color=STY[a]["color"], ls="--", label=ZSHORT[a])
+        if any_part:   # legend key for the open markers
+            ax.plot([], [], ls="none", marker="o", mfc="none", color="grey", label=r"$n_{\rm seed}<3$")
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(YLAB)
         ps.process_label(ax, LAB[p])
