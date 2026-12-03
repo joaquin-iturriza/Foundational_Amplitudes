@@ -69400,7 +69400,7 @@ entries:
     agent: a0cb154bc67d7530e
     state: working
     since: '2026-12-03T12:07:38.491000+00:00'
-    state_at: '2026-12-03T12:10:55.753000+00:00'
+    state_at: '2026-12-03T12:32:46.767000+00:00'
     context: 143526
     context_at: '2026-12-03T12:32:50+00:00'
   designs:
@@ -80237,9 +80237,9 @@ entries:
     - 1
   owner:
     agent: a51d0ced6b69bd990
-    state: working
+    state: stopped
     since: '2026-12-03T11:40:28.653000+00:00'
-    state_at: '2026-12-03T12:03:14.205000+00:00'
+    state_at: '2026-12-03T12:13:49.780000+00:00'
     context: 280772
     context_at: '2026-12-03T12:10:30+00:00'
   step_why:
