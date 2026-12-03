@@ -60048,8 +60048,14 @@ entries:
       (preprocessing), 2026-11-30T09:45 (draft table 3 runs), 2026-11-30T23:21 (latest slim implementation), 2026-12-01T20:20
       (slim default): none names a trial count for this comparison'
     blocks: the LLoCa against slim verdict on Z+ng
-    blocks_steps: &id003
+    blocks_steps:
     - 18
+    - 19
+  - ask: 'Scope: cancel the four Z+4g lr-search trials retried on Jean Zay (lost on the broken CC node), part of D747?'
+    at: '2026-12-03T22:20:48+00:00'
+    searched: D747 approves the search; the 22:18 forbid names the collaborator figures' runs
+    blocks: the four PENDING Jean Zay trials
+    blocks_steps: &id003
     - 19
   step_why:
     18:
@@ -69210,21 +69216,17 @@ entries:
     units: null
     start: '2026-12-03T20:34:16+00:00'
     at: '2026-12-03T20:34:16+00:00'
-  ask: 'Scope: the Z+ng LLoCa search was widened at its window edges and extended from 8 to 16 trials; L-GATr slim had 8.
-    Extend slim to 16 the same way (about 8 x 12.8 = 102 GPU-h), or read LLoCa at its first-8 best against slim at 8?'
-  waiting_since: '2026-12-02T12:07:58+00:00'
-  searched: 'CLAUDE.md D372; site decisions D633 D672 D674; Joaquin''s messages 2026-11-14T04:31 (paper template), 2026-11-13T06:45
-    (resampling cells), 2026-10-21T23:24 (widen one other sweep''s lr window), 2026-11-28T19:09 (meeting notes), 2026-10-05T21:47
-    (preprocessing), 2026-11-30T09:45 (draft table 3 runs), 2026-11-30T23:21 (latest slim implementation), 2026-12-01T20:20
-    (slim default): none names a trial count for this comparison'
-  blocks: the LLoCa against slim verdict on Z+ng
-  blocks_steps: *id003
+  ask: 'Scope: cancel the four Z+4g lr-search trials retried on Jean Zay (lost on the broken CC node), part of D747?'
+  waiting_since: '2026-12-03T22:20:48+00:00'
+  searched: D747 approves the search; the 22:18 forbid names the collaborator figures' runs
   step_waits_at:
     '19': '2026-12-03T21:26:49+00:00'
     '20': '2026-12-03T01:53:58+00:00'
     '21': '2026-12-03T21:26:50+00:00'
     '22': '2026-12-03T21:26:48+00:00'
     '23': '2026-12-03T21:26:52+00:00'
+  blocks: the four PENDING Jean Zay trials
+  blocks_steps: *id003
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
