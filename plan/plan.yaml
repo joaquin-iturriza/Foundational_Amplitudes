@@ -71288,6 +71288,90 @@ entries:
       widenings and n_trials 16 reverted to 8 (D736), and new DyHPO sampler seeds (crc32 of the new names); shared_standardization
       comes from the config/amplitudes.yaml default (82fefbc6f); no fine-tune target is in its parent''s recipe, so parent_shared
       is the right statistic; 0a2e2c96e refuses target_stats=own on a training fine-tune with tests.'
+  - at: '2026-12-03T00:32:19+00:00'
+    question: 'Rerun of the loop-transfer study (MK''s story line, D657/D702/D703/D706/D707/D721) under the setup Joaquin
+      settled: shared standardization of the target, one pooled mean and sigma over all processes after the per-process transform
+      (D737, config default 82fefbc6f); muon_weight_decay 0.01 and cosanneal_eta_min 1e-8 fixed, only lr and batch searched
+      (D738); fine-tunes standardize the target with the parent''s pooled mean and sigma (fine_tune.target_stats=parent_shared,
+      D746, fix 0a2e2c96e), never with their own. Approved by D746 at ~179 GPU-h (''1 yes''). Same question as the passed
+      2026-12-01 21:30 design: for each one-loop QCD target (u u~ -> d d~ pure-QCD born 25-1000 GeV, main; u u~ -> Z Z 192-1000;
+      g g -> t t~ 345-1000), is a fine-tune from T+L (T plus other one loops) better than from T, and do either beat scratch
+      on R and the scratch V/B x exact Born baseline, read in median |ln(|V|_pred/|V|_true)| at D_train = 10^2..10^4, 3 seeds.
+      Same arms, targets, D_train, seeds, steps and search sizes; the only differences from the first run are D737, D738 and
+      D746. MK''s text verbatim: backups/mk_loop_targets/mk_storyline_2026-12-01.txt (carried as in the 21:30 design).'
+    prior: 'The first run of this design (2026-12-01/02; per-process standardization, own fine-tune statistics, muon_wd and
+      eta_min searched): u u~ -> d d~ tree+loop over tree-only fine-tune ratio of 3-seed medians 1.18, 1.17, 0.41, 4.39, 1.10
+      at D 10^2..10^4, inside bands at every D (NO at 0 of 5); u u~ -> Z Z fine-tunes and V/B below scratch at D >= 10^3 (scr
+      3.3e-4..1.9e-4, ftTL 1.2e-4..1.4e-4); g g -> t t~ every arm within ~1.5x at D >= 10^3 (plan finding 2026-12-02T12:23,
+      transfer_read.py @d8ac50e40). Pretraining pooled val mu-MSE minimum at step 27500-35800, ending 1.2-1.9x above it (finding
+      2026-12-02T14:17). Searched docs/results.tex, plan show loop_transfer_uudd, site decisions --project FA (D737, D738,
+      D746 read whole): no run of these targets or pretrainings under shared standardization or parent_shared exists. Prior
+      for the measure moving: relmeasure (one-loop e+e- -> d d~ fine-tune over scratch 2.6, D627), star arms 4.1/2.2/2.5,
+      par:vob_now V/B over V 3.9.'
+    measure: 'Configs at 81c7da4b2 (sweep/gen_transfer_pilot.py --canonical; shared_standardization from config/amplitudes.yaml
+      default true, not overridden). (A) Pretrainings sweep/sweep_config_ltu_pre_shstd_{T,TL1,TL2,TL3}.yaml (recipes ltu_mk_T/TL1/TL2/TL3),
+      each a detached trial: sweep/trial_job.sh --sweep-config <cfg> --trial-idx i --detached --hp-idx i --t-steps 64000 --hp
+      training.lr=1.33e-3 (the pretraining law''s centre, as the first run); T at seed 42 (idx 0) and 43 (idx 1, --hp seed=43),
+      TL1-3 seed 42 (idx 0). (B) 60 searches sweep/sweep_config_ltumk_shstd_{scr,scrvb,ftT,ftTL}_<target>_d<k>.yaml, k=4..8,
+      8 trials each (waves 3,3,2) by sweep/drive.py; searched: training.lr (window from sweep/lr_law.py, scratch by hand from
+      the law at the batch ends, as before) and training.batchsize {B, B/4, B/16, B/64} >= 8, B = min(16384, D/2); ftT from
+      runs/ltu_pre_shstd_T/trial_0000, ftTL from TL1 (d d~), TL2 (Z Z), TL3 (t t~) trial_0000, fine_tune.target_stats parent_shared.
+      (C) Seeds: each search''s best rerun at seeds 43, 44 (scripts/job_rerun_trial.sh), ftT''s best per cell rerun from T
+      seed 43 at seeds 42-44 (45 runs). (D) Read: tools/eval_delta.py at each run''s final model on the 5000 test events,
+      analysis/loop_transfer_uudd/transfer_read.py: median |ln(|V|_pred/|V|_true)| headline, median |delta V/B| beside, delta
+      histograms, sqrt(s) and cos theta distributions with ratio panels, per-region errors, L(D) per arm with the 3-seed median
+      and range; each fine-tune''s step-0 validation loss (the parent''s zero-shot under parent_shared) beside its curve.
+      First 8 trials read, no edge repairs (D736).'
+    check: 'The measure moves with pretraining on these very targets in the first run of this design (analysis/loop_transfer_uudd/data/transfer_read.json:
+      u u~ -> Z Z scratch over fine-tune-from-tree+loop 2.64, 2.22, 1.38 and scratch over fine-tune-from-tree 2.19, 2.34,
+      1.23 at D = 10^3, 10^3.5, 10^4; tree+loop beyond its band at 10^2.5 (4.68 against 1.98) and 10^3 (2.64 against 1.40);
+      u u~ -> d d~ ftTL/ftT 4.39 at 10^3.5), and with pretraining on a one-loop target in relmeasure (2.6, 6 of 7 D beyond
+      bands 1.27-2.38). Launch path: one CPU job per config kind on CC (D395/D734; no CUDA, memory or step-time change, so
+      no GPU smoke): scripts/job_config_smoke_cpu.sh, 20 steps, batch 64, 300 train/val events, on ltumk_shstd_scr and scrvb
+      u u~ -> d d~ d4 and ltu_pre_shstd_TL3, then the ftTL g g -> t t~ d4 config fine-tuned from that TL3 smoke checkpoint
+      under parent_shared, through the sigma stage; pass: every stage exits 0 and the run logs show one pooled standardization.
+      parent_shared at step 0 = the parent''s zero-shot: tests/test_parent_target_stats.py passes at 0a2e2c96e.'
+    fixed: 'Everything of the passed 2026-12-01 21:30 design but D737/D738/D746: muP L-GATr slim 8 blocks (D721), no diagrams,
+      inputs as the ladder (coupling_scalars, internal_mass_scalars, offshell_per_event on, internal_mass_pdgs [23,6,25,24],
+      target_propagators off), target R (D706) except the V/B arm (target_over_born, R keys off), MuonAdamW, cosine, warm-up
+      0.10, L2 1e-8, EMA off, layer decay 0.9 (D685/D687), muon_weight_decay 0.01, eta_min 1e-8 (D738), HETEROSC with sign
+      head, checkpoint at lowest val_loss_no_reg, numbers from the final model after the sigma fit (D276), pretrainings 64000
+      steps at batch 16384, lr 1.33e-3, data.seed 42; T_CELL 2816, 4576, 8000, 8000, 8000 for k=4..8; evaluation.train_subsample
+      2000 and the physics input scalars kept as in the first run (Joaquin changed only the statistics, coordinator 2026-12-03);
+      fixed 5000-event test sets. Cost (D746 approves ~179 GPU-h), every term measured on the first run of this same setup:
+      pretrainings 5 x 3.68 h training = 18.4 GPU-h; cells 645 runs x the per-family median training hours = 106.6 GPU-h (analysis/loop_transfer_uudd/data/train_cost.json,
+      train_curves.py cost @f2a57eaa4); start-up, sigma stage and in-job eval per job = Slurm ElapsedRaw (sacct, 677 completed
+      CC jobs of the first run: 5 pretrainings and the 672 cell trials and seed reruns) minus the family''s median training
+      time: median 0.6-1.0 min per cell job per family, 2.1 min per pretraining, so 645 x ~0.85 min + 5 x 2.1 min = ~9.3 GPU-h;
+      the 60 search-best test reads (job_eval_delta.sh, 0.5 GPU-h a batch in the first run) ~2 GPU-h: total ~136 GPU-h, inside
+      the ~179 approved (the 54 GPU-h overhead in the ask was the 5-min-a-job estimate; it was 4-8x too high). Disk per unit,
+      measured (du of the first run''s dirs on CC, CPU job ccj_49c250677306, 2026-12-03): cell trial dir median 7-8 MB, max
+      9 MB over 677 dirs; pretraining dir 27-28 MB; sweep dir 1 MB. CC /sps/lpnhe free 9.4 GB (df -h, 2026-12-03), usable
+      4.4 GB above the gate''s 5 GB margin; the first run''s outputs stay. Wave 1 (what reads nothing of another run): the
+      5 pretrainings and the 30 scratch searches with their 60 seed reruns: 5 x 28 MB + 330 x 9 MB + 30 x 1 MB = 3.1 GB, fits
+      4.4 GB. Wave 2 (reads the pretrainings'' checkpoints, so it waits on them anyway): the 30 fine-tune searches, their
+      60 seed reruns and the 45 parent-seed controls: 345 x 9 MB + 30 MB = 3.1 GB, laid out at its submission on free disk
+      read then: CC if CC free - 5 GB >= 3.1 GB, otherwise on lxplus (pools prebuilt there; the parents copied by site copy
+      / rebalance.py) with EOS free read first, or CC after deleting our own cheap debris under cc_disk (tools/delete_debris.py
+      with manifest).'
+    control: 'As before: per target, arm 1 (scratch on R) the reference, arm 2 (scratch V/B x exact Born) the baseline to
+      beat, same D events, horizons, space and 8-trial search; arm 3 (fine-tuned from T) the matched control of arm 4 (from
+      the target''s T+L), identical but for the parent; T identical to each T+L but for the added one-loop pools; parent-seed
+      control: arm 3 from T seed 43 at arm 3''s best HPs.'
+    seeds: 'Scratch and fine-tunes: 3 per cell (42 in the search, 43 and 44 at its best HPs), same D events; T at seeds 42
+      and 43 (D707), TL1-3 at 42.'
+    outcome: 'As the passed design: per comparison, target and D, beyond spread when the ratio of the two arms'' 3-seed medians
+      of median |ln| exceeds band = max(the larger arm''s 3-seed max/min, relmeasure''s search spread at that D 1.04-2.38),
+      times the measured parent-seed factor for T+L against T; YES at 2 or more of 5 D in its favour, NO at none, between
+      listed per D. Main: arm 4 beats arm 3 on u u~ -> d d~ (loop information transfers) or not (Born-like structure only).
+      The result is set beside the first run''s (per-process standardized) in the same figures, labelled by standardization.
+      A pretraining whose curve blows up is listed apart with where.'
+    sources: Rerun and its cost <- D746 ('1 yes', ~179 GPU-h); shared standardization <- D737; muon_wd 0.01, eta_min 1e-8
+      <- D738; parent_shared <- D746; first 8 trials, no edge repairs <- D736; physics scalars and train_subsample 2000 kept
+      <- D746's words name only the statistics; arms, targets, D, seeds, steps <- the passed 2026-12-01 21:30 design (D657,
+      D702, D703, D706, D707, D721, D633); batch searched <- D649/D700; lr windows <- sweep/lr_law.py (D686/D687); band 1.04-2.38
+      <- relmeasure_cells.json measured spread; 2 of 5 D <- relmeasure outcome (one D can be an outlier); hours <- train_cost.json
+      measured; CPU check only <- D734.
   step_waits:
     '5': FA-ccin2p3-fe760902 FA-ccin2p3-059a8e08 FA-ccin2p3-cb4b025d FA-ccin2p3-1ca19721 FA-ccin2p3-7511736c FA-ccin2p3-b4177752
       FA-ccin2p3-b8493795 FA-ccin2p3-69462553 FA-ccin2p3-c6b018a7 FA-ccin2p3-cef8c11e FA-ccin2p3-3a7f42a3 FA-ccin2p3-01e6b40c
