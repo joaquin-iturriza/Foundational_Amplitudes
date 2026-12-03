@@ -67880,6 +67880,58 @@ entries:
       measured Z+ng 3-seed spread (d539s.json). Only the network and its lr window differ between arms; defaults match fa-canonical-setup
       and D685, D737, D738, D709. Inherited keys named. Disk 6 x 41 MB vs 9.4 GB free on CC. Searched: zngarch, Z+4g, LLoCa
       against, lr_defaults in docs/results.tex; D672, D674, D747 in site decisions; step 18 in the plan.'
+  - at: '2026-12-03T11:55:28+00:00'
+    question: 'Joaquin 2026-12-03: ''I want MSE, DELTA which is none of those, and what we use now, as a function of z+1g,
+      2g, 3g, 4g'' (figures for Suprio''s group). At n = 1, 2, 3 no run of either network exists under the current setup (D747),
+      so the figures sent compare LLoCa and L-GATr slim like for like only at n = 4. These runs give each network one current-setup
+      run at Z+1g, Z+2g and Z+3g, to redraw the three figures with current points at every n.'
+    prior: 'zng_collab_metrics.py @4b12245be (data/zng_collab_metrics.json, finding 2026-12-03): n=4 D747 wave-1 bests LLoCa
+      FA-jeanzay-4932d374 (lr 7.16e-3) MSE_std 1.79e-6, med|Delta| 5.16e-4; slim FA-ccin2p3-4e4627d2 (lr 6.91e-3) 2.78e-6,
+      4.59e-4. n=1..3 only earlier setups: LLoCa pre_zng1_A2 / pre_zng3_A2 (Adam 1e-3, plateau, early stop, uq 1e6 test) med|ln|
+      7.0e-6, 2.85e-4, 1.54e-3; slim only pre_slim3_A0 (FA-lxplus-e27bd191, plain ln target, fails curve test) 1.2e-2, 8.8e-3,
+      1.5e-2. Step 18 designed per-n LLoCa runs preproc_zngarch_lloca_n1..n3 (HETEROSC and MSE) at the WSD/float64 recipe;
+      all cancelled 12-02 before running (FA-ccin2p3-0eebee62 etc.), superseded by D747. Searched: docs/results.tex (Z+1g,
+      Z+2g, Z+3g, zngarch, LLoCa against), plan show preproc_settle, site decisions (D672, D747, D645, D737, D738, D709):
+      no current-setup run at n<=3.'
+    measure: 'Per run, on the 5e5 test events of Suprio''s uq2 split of its multiplicity (sigma_stage/preds_test.npz, best
+      val checkpoint, HETEROSC mu): MSE of the standardised log amplitude mean((ln pred - ln true)^2)/var_train(ln|M|^2) (arXiv:2505.20280
+      eq. 26), median |Delta| with Delta = |M|^2_pred/|M|^2_true - 1 (Suprio''s metrics.py), median |ln(|M|^2_pred/|M|^2_true)|
+      (D636), read by analysis/preproc_settle/zng_collab_metrics.py extended to n=1..3; curve test (tools/kit_curves.py) on
+      each run; a failing run is flagged in the figure caption.'
+    check: 'The measures move with multiplicity and network on existing runs: LLoCa med|ln ratio| 7.0e-6 (n=1), 2.85e-4 (n=2),
+      1.54e-3 (n=3), 5.2e-4 (n=4 current); MSE_std 4.9e-8 to 5.9e-5 (zng_collab_metrics.json). The n=4 current-setup pair
+      differs by 1.12x (med) and 1.55x (MSE) between networks, so per-n differences of that size are readable against the
+      1.51 seed bar.'
+    fixed: 'Everything of D747''s configs sweep/sweep_config_zng4_{lloca,slim}_lr_defaults.yaml (base configs zng_lloca_base
+      / zng_slim_base, float32, MuonAdamW betas [0.9,0.999], cosine with 10% warm-up, eta_min 1e-8, Muon wd 0.01, L2 1e-8,
+      no EMA, shared standardization D737, diagram encoder off D709, slim layout 2.0, target R as in eq. 3, HETEROSC with
+      mu_mse selection, batch 1024, 2e5 steps, validation every 1000 steps, no early stopping, seed 42, uq2 split 1e6/1e5/5e5
+      data seed 0). Changed only: data.processes_file -> recipes/zngarch_uq2_{zg,zgg,zggg}.yaml (same split rule, kit_uq2_z<g..>__me2),
+      and training.lr fixed (not searched) at each network''s n=4 best so far: LLoCa 7.157e-3, slim 6.908e-3. Configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_fixed.yaml
+      @8d19f46c0, each submitted as one detached trial (sweep/trial_job.sh --detached --hp-idx <the n=4 trial''s> --t-steps
+      200000 --hp training.lr=<lr>): the n=4 trials'' launch path. Inherited settings that differ from config/ defaults: as
+      named in D747''s passed design (coupling/internal-mass scalars, offshell_per_event, dimensionless inputs, target_physics_s0
+      1.0, batch 1024, validate_every 1000, es off, heterosc_select mu_mse, evaluation.train_subsample 2000, validate_frac
+      0, track_train_eval, loss_aggregation mean); amp_orders come from the recipe per process (experiment.py recipe path),
+      as in the earlier pre_zng1/2/3 runs on the same base.'
+    control: 'LLoCa against L-GATr slim at the same n, data, steps, defaults and one run each; the n=4 points of the same
+      setup (D747 search bests) complete each curve. The lr is carried from n=4, not searched per n: an lr-tuning bias at
+      n<=3 is possible for either network and is stated in the caption (slim''s n=4 best sits at its window''s top edge, 6.9e-3
+      of 7.2e-3).'
+    seeds: 'One seed (D645): seed 42, as the n=4 trials.'
+    outcome: 'Descriptive (Joaquin asked for the curves, not a verdict). Per n, LLoCa better if slim/LLoCa median |ln ratio|
+      > 1.51, slim better if LLoCa/slim > 1.51, level otherwise; a run failing the curve test is flagged. COST: 6 runs x 2e5
+      steps. Time per run from the n=4 trials (LLoCa A100 2.9 h training, ~3.0 h with stages; V100 ~4.7 h est.; slim V100
+      8.5 h measured) times the measured n-scaling of LLoCa at batch 1024, 2e5 steps on CC V100 (float64: 3.61 h n=1, 4.08
+      h n<=2, b988a809 / cd7c6513, against 7.4 h at n=4: 0.49, 0.55; n=3 ~0.66 by 4.90 h est.), sum 1.7x one n=4 run: LLoCa
+      1.7 x 3.0-4.7 = 5-8 GPU-h, slim 1.7 x 8.5 = 14.5 GPU-h, total ~20-23 GPU-h (estimate; at the n=4 cost per run, an upper
+      bound, 27-40). Time limits 5 h (LLoCa) and 9 h (slim): the n=3 need (0.66 x 4.7 = 3.1 h, 0.66 x 8.5 = 5.6 h) with room.
+      WALL: one wave of 6 at site pick''s width, ~6 h + queue. DISK: 6 x ~41 MB (a D747 trial''s kept size); uq2 pools already
+      on CC, lxplus and Jean Zay (zg..zgggg copied 12-03). One CPU config check (scripts/job_config_smoke_cpu.sh) per network
+      on zng1 (new recipe, same launch path) goes out with the batch (D395/D734).'
+    sources: 1.51 <- the measured Z+ng three-seed spread (analysis/finetune_mechanism/data/d539s.json), as in D747's passed
+      design; one seed <- D645; lr from n=4 <- the coordinator's brief 2026-12-03 for Joaquin's request (one run per network
+      per n at its n=4 best lr)
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
