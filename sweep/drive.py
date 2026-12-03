@@ -318,10 +318,11 @@ class Sweep:
         chk = ("python -c \"import sys; sys.path.insert(0,'sweep'); from sweep_manager import _spec_fully_cached as c; "
                "print('CACHED' if c(%r, %d) else 'MISSING')\"" % (self.spec, self.seed))
         out = site("run", s, PROJECT, "--", chk, timeout=300, check=False)
-        if "CACHED" in out:
+        lines = set(out.split())                      # `site run` echoes the command, which holds both words
+        if "CACHED" in lines:
             self.st["prebuild"][s] = "ok"; self.save()
             return True
-        if "MISSING" not in out:
+        if "MISSING" not in lines:
             log("%s: could not check pools on %s: %s" % (self.name, s, out.strip()[-160:]))
             return False
         if a.dry_run:
