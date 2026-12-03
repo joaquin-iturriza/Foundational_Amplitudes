@@ -404,7 +404,7 @@ def _lab(n, split):
     return NAMES[n].replace("\n", " ")
 
 
-def plot(only=(), split=False):
+def plot(only=(), split=False, row=False):
     """only: the datasets to draw (default: all); the summary keeps the others' entries. split: the three panels as
     standalone figures figs/target_<dataset>_{hist,ymin,shat}, each with its own legend (for the draft)."""
     import matplotlib.pyplot as plt
@@ -469,8 +469,10 @@ def plot(only=(), split=False):
             continue   # the summary is the full figure's (written below only without split)
         ps.process_label(axs[0], lab)
         ps.legend(axs[2], "upper right", fontsize=7.5)   # the process label holds panel 0's corner
-        ps.save(fig, os.path.join(HERE, "figs", f"target_{k}"))
+        ps.save(fig, os.path.join(HERE, "figs", f"target_{k}" + ("_row" if row else "")))   # row: Joaquin's draft format, one canvas, three panels
         plt.close(fig)
+        if row:
+            continue   # the summary is the plain figure's
         iq = lambda x: float(np.subtract(*np.quantile(x, [0.84, 0.16])) / 2)   # noqa: E731
         summ[k] = {n: {"half_width_16_84": iq(x), "std": float(x.std()),
                        "slope_x1": float(np.polyfit(X[0][0], x, 1)[0])} for n, x in v.items()}
@@ -479,7 +481,7 @@ def plot(only=(), split=False):
         if "dipole" not in v and z[f"{k}/on"].any():   # a process with singular terms but no Maitre curve: say why
             summ[k]["dipole_missing"] = (str(z[f"{k}/A3fail"]) if f"{k}/A3fail" in z.files
                                          else "no trained Maitre model on this process alone")
-    if split:
+    if split or row:
         return   # the summary is the full figures'
     json.dump(summ, open(sf, "w"), indent=1)
     print("TARGETS " + json.dumps(summ))
@@ -636,6 +638,8 @@ if __name__ == "__main__":
     c, only = sys.argv[1], tuple(sys.argv[2:])   # collect|plot [dataset ...]
     if c == "maitre-spec":   # the argument maitre-remote takes
         print(base64.b64encode(json.dumps(maitre_spec()).encode()).decode())
+    elif c == "plot-row":
+        plot(only, row=True)
     elif c == "plot-split":
         plot(only, split=True)
     elif c in ("maitre-remote", "maitre-read"):
