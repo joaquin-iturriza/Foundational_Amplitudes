@@ -630,14 +630,15 @@ repick.last = 0.0
 
 def sync_site(s):
     """`site sync` with three tries 20 s apart: two drivers started together race on the push ("cannot lock ref"),
-    and an ssh hiccup fails a single try (lxplus, 2026-11-24)."""
+    and an ssh hiccup fails a single try (lxplus, 2026-11-24); the race also shows as "incorrect old value" or "a branch
+    named 'trunk' already exists" (four drivers restarted together, 2026-12-04, left lxplus and Jean Zay out)."""
     for k in range(3):
         try:
             return site("sync", s, PROJECT, "--allow-dirty", timeout=600)
         except (RuntimeError, subprocess.TimeoutExpired) as e:
             # only a transient failure is tried again; a refusal (untracked files, a diverged checkout) fails at once
             if k == 2 or not (isinstance(e, subprocess.TimeoutExpired) or re.search(
-                    r"cannot lock ref|ssh|connection|timed out|broken pipe|temporar", str(e), re.I)):
+                    r"cannot lock ref|incorrect old value|already exists|ssh|connection|timed out|broken pipe|temporar", str(e), re.I)):
                 raise
             time.sleep(20)
 
