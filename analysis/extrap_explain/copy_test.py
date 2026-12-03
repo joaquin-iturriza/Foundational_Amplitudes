@@ -275,12 +275,10 @@ def figures(res, g):
                 ps.legend(ax2, "upper right", ncol=1)
             ax2.set_yscale("log"); ax2.set_xlabel(lab)
             ax2.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-            lo_y, hi_y = ax2.get_ylim()   # a range under a decade has no decade label: the densest 1-2-5 set of 2 to 5
-            for mm in ((1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 7), (1, 1.5, 2, 3, 5, 7), (1, 2, 3, 5), (1, 2, 5), (1, 3), (1,)):
-                tk = [c * 10.0 ** k for k in range(-4, 4) for c in mm if lo_y <= c * 10.0 ** k <= hi_y]
-                if 2 <= len(tk) <= 5 or mm == (1,):
-                    break
-            ax2.set_yticks(tk, [f"{v:g}" for v in tk]); ax2.set_ylim(lo_y, hi_y)
+            lo_y, hi_y = ax2.get_ylim()
+            if hi_y / lo_y < 10:   # under a decade the log axis has no label: 2 to 5 plain ones
+                ax2.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(4, steps=[1, 2, 2.5, 5, 10]))
+                ax2.yaxis.set_major_formatter(matplotlib.ticker.StrMethodFormatter("{x:g}")); ax2.set_ylim(lo_y, hi_y)
             if col == 0:
                 ax2.set_xscale("log")
             ax2.set_ylabel(r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
