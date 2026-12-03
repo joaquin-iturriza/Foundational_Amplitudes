@@ -5,12 +5,12 @@ waiter wakes and the entry's owner is resumed.
   tools/detach.py --entry <plan entry> [--name <label>] -- <command...>
   tools/detach.py --entry <plan entry> --name <label> --each "<cmd 1>" --each "<cmd 2>" ...
 
---each: N shell commands started in parallel as one detached job; one DONE event when all have ended, its message
+--each: N shell commands started in parallel as one detached job; one DONE event (FAIL, message starting "FAILED:", when any rc != 0) when all have ended, its message
 and the main log listing each command's rc (rc of the job = the largest); command i's output in <log>.<i>. Parallel
 background batches go through it, so the owner (and the main session) is woken once per batch, not once per part.
 
 Prints the log path and the PID at once. Log: ~/.local/share/ccorch/detached/<timestamp>_<label>.log.
-Event: kind DONE (routing is by --item, any kind is routed), key detach:<label>:<pid>; DETACH_SITE replaces the
+Event: kind DONE, or FAIL with message "FAILED: ..." when rc != 0 (routing is by --item, any kind is routed), key detach:<label>:<pid>; DETACH_SITE replaces the
 `site` command (tests)."""
 import argparse, os, re, subprocess, time
 
@@ -21,8 +21,9 @@ log="$1"; label="$2"; entry="$3"; shift 3
 "$@" </dev/null >>"$log" 2>&1
 rc=$?
 last=$(grep -v '^[[:space:]]*$' "$log" | tail -n 1 | cut -c1-200)
-"${DETACH_SITE:-site}" event --project FA --kind DONE --item "$entry" --key "detach:$label:$$" \
-  --msg "$label exited rc=$rc; log $log; last line: $last" >>"$log" 2>&1
+kind=DONE; pre=""; [ "$rc" -ne 0 ] && { kind=FAIL; pre="FAILED: "; }
+"${DETACH_SITE:-site}" event --project FA --kind "$kind" --item "$entry" --key "detach:$label:$$" \
+  --msg "$pre$label exited rc=$rc; log $log; last line: $last" >>"$log" 2>&1
 '''
 
 WRAP_EACH = r'''
@@ -32,8 +33,9 @@ for c in "$@"; do i=$((i+1)); echo "[$i] $c" >>"$log"; bash -c "$c" </dev/null >
 rcs=(); max=0; i=0
 for p in "${pids[@]}"; do i=$((i+1)); wait "$p"; r=$?; rcs+=("$i:rc=$r"); [ "$r" -gt "$max" ] && max=$r
   echo "[$i] rc=$r; last line: $(grep -v '^[[:space:]]*$' "$log.$i" | tail -n 1 | cut -c1-160)" >>"$log"; done
-"${DETACH_SITE:-site}" event --project FA --kind DONE --item "$entry" --key "detach:$label:$$" \
-  --msg "$label: $i commands ended, rc=$max (${rcs[*]}); log $log (outputs $log.<i>)" >>"$log" 2>&1
+kind=DONE; pre=""; [ "$max" -ne 0 ] && { kind=FAIL; pre="FAILED: "; }
+"${DETACH_SITE:-site}" event --project FA --kind "$kind" --item "$entry" --key "detach:$label:$$" \
+  --msg "$pre$label: $i commands ended, rc=$max (${rcs[*]}); log $log (outputs $log.<i>)" >>"$log" 2>&1
 '''
 
 
