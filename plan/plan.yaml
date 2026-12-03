@@ -69440,6 +69440,19 @@ entries:
     decision: D746
     withdrawn_at: '2026-12-03T00:43:01+00:00'
     withdrawn_why: Joaquin's '1 yes' (2026-12-03T00:10) approves the ~179 GPU-h rerun under D737 and D738 that the ask priced
+  - ask: 'GPU budget: ~176 GPU-h above 30 with no decision covering it at that cost (D758 names the work, not its cost; above
+      100 a decision cannot cover it without a price). Joaquin, the longer runs you asked for at D_train = 10^3.5 and 10^4
+      (''Also, the last D=1e3.5 and 1e4 cells seem to be plateauing, probably we need more steps there, and of course an appropriate
+      lr there for all configurations''): 36 searches = 6 networks (scratch on V, scratch on V/B x B, tree-level and tree
+      + one-loop fine-tunes on R, the same two on V/B) x 3 targets x the 2 D_train, 13000 steps at 10^3.5 and 21000 at 10^4
+      (8000 now), 8 trials each with the lr searched at the new length, plus seeds 43, 44 at each best and the tree-level
+      parent-seed control: 189 runs per D_train at 0.355 h and 0.565 h each. Without the two V/B fine-tune networks ~119 GPU-h.
+      Go at ~176?'
+    at: '2026-12-03T14:02:33+00:00'
+    searched: 'site decisions --project FA: D758 names the work but no cost; D748 (~60-70 GPU-h) covers the V/B arms at 8000
+      steps only; CLAUDE.md GPU budget rule'
+    blocks_steps: &id004
+    - 15
   owner:
     agent: a7ecc4ab4c15e6de0
     state: working
@@ -72542,6 +72555,17 @@ entries:
     '12': '2026-12-03T13:02:17+00:00'
     '13': '2026-12-03T13:51:06+00:00'
     '14': '2026-12-03T13:54:12+00:00'
+  ask: 'GPU budget: ~176 GPU-h above 30 with no decision covering it at that cost (D758 names the work, not its cost; above
+    100 a decision cannot cover it without a price). Joaquin, the longer runs you asked for at D_train = 10^3.5 and 10^4 (''Also,
+    the last D=1e3.5 and 1e4 cells seem to be plateauing, probably we need more steps there, and of course an appropriate
+    lr there for all configurations''): 36 searches = 6 networks (scratch on V, scratch on V/B x B, tree-level and tree +
+    one-loop fine-tunes on R, the same two on V/B) x 3 targets x the 2 D_train, 13000 steps at 10^3.5 and 21000 at 10^4 (8000
+    now), 8 trials each with the lr searched at the new length, plus seeds 43, 44 at each best and the tree-level parent-seed
+    control: 189 runs per D_train at 0.355 h and 0.565 h each. Without the two V/B fine-tune networks ~119 GPU-h. Go at ~176?'
+  waiting_since: '2026-12-03T14:02:33+00:00'
+  searched: 'site decisions --project FA: D758 names the work but no cost; D748 (~60-70 GPU-h) covers the V/B arms at 8000
+    steps only; CLAUDE.md GPU budget rule'
+  blocks_steps: *id004
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
@@ -72868,7 +72892,7 @@ entries:
       issue of then), 2026-10-15T01:13 (TF32 test), 2026-12-01T10:27 and 2026-12-02T23:09 (lr questions), 2026-10-06T00:17
       (transfer study plan), 2026-11-11T02:02 (a session issue)'
     blocks: step 9, the Jean Zay archive
-    blocks_steps: &id004
+    blocks_steps: &id005
     - 9
   owner:
     agent: a1f0b388dac85e927
@@ -75433,7 +75457,7 @@ entries:
     issue of then), 2026-10-15T01:13 (TF32 test), 2026-12-01T10:27 and 2026-12-02T23:09 (lr questions), 2026-10-06T00:17 (transfer
     study plan), 2026-11-11T02:02 (a session issue)'
   blocks: step 9, the Jean Zay archive
-  blocks_steps: *id004
+  blocks_steps: *id005
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
@@ -80463,7 +80487,7 @@ entries:
     searched: 'CLAUDE.md: a change needing a setting I hold goes to me as a concrete diff; the main session tried (2)+(3)
       at 2026-12-03 11:59 and the permission check refused, asking Joaquin to run it; no decision records his answer'
     blocks: guards live on SendMessage, the budget-range rule, the read gate, the mistake-rule wording
-    blocks_steps: &id005
+    blocks_steps: &id006
     - 1
   owner:
     agent: a10c030b13864d8ce
@@ -80513,4 +80537,4 @@ entries:
     '2': '2026-12-03T12:58:36+00:00'
     '3': '2026-12-03T13:20:06+00:00'
   blocks: guards live on SendMessage, the budget-range rule, the read gate, the mistake-rule wording
-  blocks_steps: *id005
+  blocks_steps: *id006
