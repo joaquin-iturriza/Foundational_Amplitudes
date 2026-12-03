@@ -76151,8 +76151,8 @@ entries:
       - 'copy and digests match: delete on CC, build both caches, add CC to the driver'
       - 'digest mismatch or copy failure: keep CC data, recopy the differing files, report'
   step_waits:
-    '8': step 9 (CC room, caches) and the 13 IDLE lxplus trials FA-lxplus-ddc0f64b 929f8c18 13900d56 9370ddc1 cc63ac32 734381a0
-      d6889786 6d12c0fe 2d119740 5e8f0cbf f573ac66 df06469c 0dfad9e0; Joaquin's open question on the Daniel trials
+    '8': driver catcase_lr_fullT_drive10 (pid 2930290, all sites); 13 lxplus trials FA-lxplus-ddc0f64b 929f8c18 13900d56 9370ddc1
+      cc63ac32 734381a0 d6889786 6d12c0fe 2d119740 5e8f0cbf f573ac66 df06469c 0dfad9e0
     '9': CC caches FA-ccin2p3-58c7dc89 FA-ccin2p3-f6294fbd; detach ccmove2_copy_retry (streams 6, 12 remainders, 13-16); pool
       census ccj_7ec3db773f11
   handoff:
@@ -76307,7 +76307,7 @@ entries:
     at: '2026-12-03T23:04:31+00:00'
   step_waits_at:
     '7': '2026-12-03T04:34:34+00:00'
-    '8': '2026-12-03T22:10:22+00:00'
+    '8': '2026-12-03T23:07:26+00:00'
     '9': '2026-12-03T23:07:07+00:00'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
