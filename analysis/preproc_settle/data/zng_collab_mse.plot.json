@@ -21,6 +21,12 @@
    "marker": "o",
    "line": ""
   },
+  "lloca_diverged": {
+   "label": "LLoCa, diverged",
+   "color": "vermillion",
+   "marker": "X",
+   "line": ""
+  },
   "slim": {
    "label": null,
    "color": "blue",
@@ -58,7 +64,7 @@
    "y": 1.3861483370848854e-05
   },
   {
-   "arm": "lloca_current",
+   "arm": "lloca_diverged",
    "x": 2,
    "y": 1.3861483370848854e-05
   },

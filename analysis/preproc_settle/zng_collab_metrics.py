@@ -124,10 +124,21 @@ MEAS = {"mse": ("mse_std", r"$\langle(\ln|\mathcal{M}|^2_{\rm pred}-\ln|\mathcal
         "lnratio": ("median_abs_ln", r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")}
 
 
+def diverged():
+    """{(net, n): step} of the current-setup runs that blew up (zng_collab_runs.json diverged_step): their points are
+    their best checkpoint before the blow-up, drawn apart (CLAUDE.md: a run that blows up is listed apart)."""
+    runs = json.load(open(RUNS)) if os.path.exists(RUNS) else {}
+    return {(k.split("|")[0], int(k.split("|")[1])): r["diverged_step"] for k, r in runs.items() if "diverged_step" in r}
+
+
+def div_label(net, step):
+    return f"{NAME[net]}, diverged"   # the blow-up step goes in the caption (the legend stays inside its box)
+
+
 def plot():
     """One spec per measure, drawn by tools/plot.py: the measure against n per network, a thin line through n = 1..4,
     open markers for the earlier runs, filled for the current setup."""
-    res = json.load(open(OUT))
+    res, div = json.load(open(OUT)), diverged()
     ns = [1, 2, 3, 4]
     for tag, (key, ylab) in MEAS.items():
         recs, arms = [], {}
@@ -138,8 +149,11 @@ def plot():
             arms[net + "_current"] = {"label": NAME[net] + ", current", "color": col, "marker": mk, "line": ""}
             for n in ns:
                 v = d[str(n)][key]
-                recs += [{"arm": net, "x": n, "y": v},
-                         {"arm": net + ("_current" if d[str(n)].get("current") else "_earlier"), "x": n, "y": v}]
+                pt = net + ("_current" if d[str(n)].get("current") else "_earlier")
+                if (net, n) in div:
+                    pt = net + "_diverged"
+                    arms[pt] = {"label": div_label(net, div[(net, n)]), "color": col, "marker": "X", "line": ""}
+                recs += [{"arm": net, "x": n, "y": v}, {"arm": pt, "x": n, "y": v}]
         vals = [res[net][n][key] for net in res for n in res[net]]
         fig = os.path.join(HERE, "figs", "zng_collab_" + tag)
         spec = {"kind": "metric", "out": os.path.relpath(fig, ROOT), "arms": arms, "records": recs,
@@ -170,9 +184,14 @@ def context():
             ("muonD", r"LLoCa, batch $16384$, $\hat s^{4-N}$", "purple", "v", True,
              {n: bench[f"from scratch, searched HPs|{n}"]["median_abs_delta"] for n in (1, 2, 3, 4)}),
             ("lt", "LLoCa-Transformer", "grey", "D", False, {n: bench[f"LLoCa-Transformer|{n}"]["median_abs_delta"] for n in (1, 2, 3, 4)})]
+    div = diverged()
     for k, lab, col, mk, op, pts in sets:
         arms[k] = {"label": lab, "color": col, "marker": mk, "lw": 1, "open": op}
         recs += [{"arm": k, "x": n, "y": y} for n, y in sorted(pts.items())]
+        for (net, n), step in div.items():   # the curve keeps its point; a cross over it marks the blow-up
+            if k == net:
+                arms[k + "_div"] = {"label": div_label(net, step), "color": col, "marker": "X", "line": ""}
+                recs.append({"arm": k + "_div", "x": n, "y": pts[n]})
     ys = [r["y"] for r in recs]
     spec = {"kind": "metric", "out": "analysis/preproc_settle/figs/zng_collab_context", "arms": arms, "records": recs,
             "xlabel": r"number of gluons $n$", "ylabel": MEAS["delta"][1], "yscale": "log", "xticks": [1, 2, 3, 4],

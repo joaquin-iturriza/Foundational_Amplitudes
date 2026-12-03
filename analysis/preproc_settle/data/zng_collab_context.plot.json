@@ -9,6 +9,12 @@
    "lw": 1,
    "open": false
   },
+  "lloca_div": {
+   "label": "LLoCa, diverged",
+   "color": "vermillion",
+   "marker": "X",
+   "line": ""
+  },
   "slim": {
    "label": "L-GATr slim, current",
    "color": "blue",
@@ -65,6 +71,11 @@
    "arm": "lloca",
    "x": 4,
    "y": 0.000493386181403821
+  },
+  {
+   "arm": "lloca_div",
+   "x": 2,
+   "y": 0.002523426417369301
   },
   {
    "arm": "slim",

@@ -15,6 +15,13 @@
    "line": "--",
    "lw": 1
   },
+  "d2": {
+   "label": "$n=2$, diverged",
+   "color": "green",
+   "marker": null,
+   "line": ":",
+   "lw": 1
+  },
   "v3": {
    "label": "$n=3$",
    "color": "orange",
@@ -8224,6 +8231,16 @@
    "arm": "st",
    "x": 1,
    "y": NaN
+  },
+  {
+   "arm": "d2",
+   "x": 38674,
+   "y": 1e-07
+  },
+  {
+   "arm": "d2",
+   "x": 38674,
+   "y": 0.1
   }
  ],
  "xlabel": "training step",
