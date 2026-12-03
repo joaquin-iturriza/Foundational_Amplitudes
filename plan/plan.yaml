@@ -79095,6 +79095,19 @@ entries:
       near threshold (pred/true about 0.6 below 100 GeV, rising to about 2-3 above 1 TeV) rather than on its own: a lean the
       per-event measure does not see (as for t t~ gamma). Not yet quantified by the distribution lean D (mimic_kin), and the
       figure''s lower panels lack y tick labels (lower right has none): not sendable yet.'
+  - at: '2026-12-03T09:36:42+00:00'
+    text: '2026-12-03: step 10 done (reverse t t~ H finished for Joaquin). Distributions (mimic_kin.py @82d243133, pair dc_uux_ttxh
+      on DlessIn_swaptth): lean D [-0.073, 0.004] undecided; per observable m_tt keeps its own shape [-0.150, -0.070], m_ttH
+      leans to g g in the point values (TV 0.079 to g g''s curve vs 0.135 to own truth) but its interval holds 0 [-0.011,
+      0.092] (g g''s weight concentrated in a few high-mass events, ESS 315 of 2000), p_T^H [-0.077, -0.005] own, y_H [-0.056,
+      0.024]. Per event (copy_test) C_med 0.71 [0.65, 0.75] NO (forward 0.83 [0.77, 0.88] NO): no per-event copy either way,
+      design''s No branch; the step''s branch ''D at or below 0'' holds for the mean D (interval touches 0), with the threshold
+      shape in m_ttH / sqrt(s_hat)-sum m_f leaning to g g in the figure. Control (copy_test.py control @d11ed1a03, data/copy_control.json):
+      median best val_loss_no_reg over the 1347 shared processes -3.0451 (swapped) vs -3.0455 (DlessIn); combined -3.052 vs
+      -2.995 over different sets. Figures: copy_kin lower-panel y labels fixed for every pair (6 forward figures + reverse
+      redrawn, db9ebf451..), copy_shape_errors/variance gain the reverse row (blue squares; the arm was unlabelled and coloured
+      as ''without diagrams'' before: fixed db9ebf451). results.tex ''The reverse direction (2026-12-03)'' 9ba41f597, captions
+      c3d2c5120/758c02fe0. Repo review needed for eb3e22cc8..(copy_test.py, mimic_kin.py) and 4e7389de7.'
   step_waits_at: {}
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
