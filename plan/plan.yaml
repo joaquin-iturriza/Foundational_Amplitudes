@@ -69206,7 +69206,7 @@ entries:
     - FA-ccin2p3-cb6e0c9b
     - FA-ccin2p3-e6b1a0f4
     - FA-ccin2p3-ea2da54a
-    commit: cc7acecd2
+    commit: 760d0825d
     paths:
     - analysis/loop_transfer_uudd/data/train_curves.json
     - analysis/loop_transfer_uudd/data/transfer_read.npz
@@ -69230,6 +69230,7 @@ entries:
     - scripts/job_ltu_ew_pools.sh
     - scripts/job_vob_born.sh
     - sweep/gen_transfer_pilot.py
+    - worktrees/slim_asym
   dead_ends:
   - tried: step-1 CPU design (V/B and MadLoop cost on the transfer pools), revised once after a FIX
     why: 'second FIX: electroweak pools have no c0 so the shape rule left them without an outcome; prior missed the EW Sudakov
