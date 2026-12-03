@@ -268,7 +268,7 @@ def read_legend(path):
             script, _, blob = line[len("# producer: "):].rpartition(" ")
         elif line.startswith("# warn: "):
             warns.append(line[len("# warn: "):])
-        elif line.strip() and not line.startswith("ylabel: "):
+        elif line.strip() and not line.startswith(("ylabel: ", "#")):
             labels.append(line)
     return script, blob, warns, labels
 
