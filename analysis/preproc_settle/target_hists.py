@@ -442,13 +442,13 @@ def plot(only=(), split=False, row=False):
         for n, x in v.items():
             axs[0].stairs(np.histogram(x, e)[0], e, color=col[n], **LS.get(n, {}), **({"label": _lab(n, split)} if split else {}))
         axs[0].set_yscale("log"); axs[0].set_ylabel("events")
-        axs[0].set_xlabel(r"$T-\mathrm{med}\,T$, $T=\ln(|\mathcal{M}|^2/F)$")   # v1's labels
+        axs[0].set_xlabel(r"$T-\mathrm{med}\,T$" if row else r"$T-\mathrm{med}\,T$, $T=\ln(|\mathcal{M}|^2/F)$")   # v1's labels
         for i, (xv, xl) in enumerate(X, 1):
             ms = [_band(axs[i], xv, x, 12, color=col[n], **LS.get(n, {}), **({"label": _lab(n, split)} if split or i == 2 else {}))
                   for n, x in v.items()]
             lo_, hi_ = min(m.min() for m in ms), max(m.max() for m in ms)
             axs[i].set_ylim(lo_ - 0.05 * (hi_ - lo_ + 1e-9), hi_ + (2.6 if i == 2 and not split and not row else 0.05) * (hi_ - lo_ + 1e-9))   # headroom: the legend (two lines per entry) sits clear of the curves
-            axs[i].set_xlabel(xl.split("\n")[0].rstrip(",") if split else xl); axs[i].set_ylabel(r"$\mathrm{med}_{\rm bin}(T-\mathrm{med}\,T)$")
+            axs[i].set_xlabel(xl.split("\n")[0].rstrip(",") if split or row else xl); axs[i].set_ylabel(r"$\mathrm{med}_{\rm bin}(T-\mathrm{med}\,T)$")
             axs[i].margins(x=0.06)
             a, b = axs[i].get_xlim()   # ticks off the panel's edges: an edge tick's label would leave the canvas
             axs[i].set_xticks([t for t in axs[i].get_xticks() if a + 0.05 * (b - a) < t < b - 0.05 * (b - a)])
@@ -469,7 +469,7 @@ def plot(only=(), split=False, row=False):
             continue   # the summary is the full figure's (written below only without split)
         ps.process_label(axs[1 if row else 0], lab)   # row: the histogram's corner holds the legend
         if row:   # the histogram's empty upper-left area, so no panel's data range changes
-            ps.legend(axs[0], "upper left", handles=axs[2].get_lines(), fontsize=6.5)
+            ps.legend(axs[0], "upper left", handles=axs[2].get_lines())
         else:
             ps.legend(axs[2], "upper right", fontsize=7.5)   # the process label holds panel 0's corner
         ps.save(fig, os.path.join(HERE, "figs", f"target_{k}" + ("_row" if row else "")))   # row: Joaquin's draft format, one canvas, three panels
