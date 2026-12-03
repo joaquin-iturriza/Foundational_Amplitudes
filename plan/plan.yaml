@@ -69161,6 +69161,10 @@ entries:
     blocks: the rerun under the shared standardization (step 6)
     blocks_steps:
     - 6
+    answered_at: '2026-12-03T00:43:01+00:00'
+    decision: D746
+    withdrawn_at: '2026-12-03T00:43:01+00:00'
+    withdrawn_why: Joaquin's '1 yes' (2026-12-03T00:10) approves the ~179 GPU-h rerun under D737 and D738 that the ask priced
   owner:
     agent: ad2095010721bc980
     state: working
