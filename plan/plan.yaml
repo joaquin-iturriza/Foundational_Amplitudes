@@ -68363,6 +68363,17 @@ entries:
       [c/3, 3c] centred); 1.51x measured val-MSE seed spread (step 6/10 bar in this entry); 0.073-0.141 s/step measured in
       D749 logs (finding 2026-12-03T13:51); disk 56-100 MB per run measured (du on CC, dead end of 2026-11-28).
     cells: 'n: 1,2,3; network: lloca, slim'
+    passed_at: '2026-12-03T23:56:07+00:00'
+    reviewer: 'Z+1g..3g lr-only searches (D771), 6 configs @c1dc42933 diffed against zng4_{lloca,slim}_lr_defaults: only header,
+      sweep_name, recipe (zngarch_uq2_zg/zgg/zggg) and lr window differ; 8 trials, 3 start-up, waves 3,3,2 as the n=4 siblings;
+      HETEROSC mu_mse, R target, shared standardization, D738 defaults, float32, batch 1024, 2e5 steps. Check 2: sweeps_local/zng4_lloca_lr_defaults
+      lr 7.15e-3 -> 3.44e-5 vs 1.43e-2 -> 2.35e-4 (6.8x), zng4_slim 6.91e-3 -> 4.17e-5 vs 1.06e-3 -> 6.0e-5 (1.44x); D749
+      n=1 LLoCa mse_log 8.0e-7 vs slim 1.8e-8 at the carried lr. Check 3: one seed (D645), trials match the n=4 cells; same-setup
+      equal-lr spread in the n=4 searches ~1.3x (LLoCa 3.44-4.62e-5 at 7.15e-3, slim 4.17-5.47e-5 at 6.9-7.15e-3), under the
+      1.51x bar. Disk 0.1 GB x 48 vs CC 90 GB free. Note: the n=4 searches are 6 of 8 observed (2 each pending on Jean Zay),
+      not 8 as the prior says; bests cited are observed. Searched: results.tex (Z+1g/2g/3g, per-n, per multiplicity, b1_search,
+      lr_search, lr_fixed, zng1-3), plan show preproc_settle (dead ends incl. D749 one-run-per-n FIX), site decisions (D686,
+      D687, D747, D749, D767, D769, D771).'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
