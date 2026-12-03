@@ -444,6 +444,8 @@ def plot(only=(), split=False, row=False):
         for n, x in v.items():
             axs[0].stairs(np.histogram(x, e)[0], e, color=col[n], **LS.get(n, {}), **({"label": _lab(n, split)} if split else {}))
         axs[0].set_yscale("log"); axs[0].set_ylabel("events")
+        if row:   # headroom: the legend (upper left) clears the histogram peaks
+            axs[0].set_ylim(axs[0].get_ylim()[0], 1e8)
         if row:   # an off-axes tick label (e.g. 20) widens the panel's right decoration and the gap after it
             a0, b0 = axs[0].get_xlim(); axs[0].set_xticks([t for t in axs[0].get_xticks() if a0 <= t <= b0]); axs[0].set_xlim(a0, b0)
         axs[0].set_xlabel(r"$T-\mathrm{med}\,T$" if row else r"$T-\mathrm{med}\,T$, $T=\ln(|\mathcal{M}|^2/F)$")   # v1's labels
