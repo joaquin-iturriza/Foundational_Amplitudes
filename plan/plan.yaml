@@ -68792,6 +68792,21 @@ entries:
       64 (overrides after STEPS still win); re-check FA-ccin2p3-5e1a712a on zng1_lloca. zng_collab_runs.json now names the
       CC ids (24ff692a4); step 22 waits on the six. Driver zng4_lr_defaults_waves23b alive (pid 625240); it keeps Jean Zay
       out since trunk moved (Jean Zay queue ~91 h now, so no restart).'
+  - at: '2026-12-03T13:51:13+00:00'
+    text: '2026-12-03 ~15:10 local. Why slim is slower on Z+4g than in the loop study (Joaquin 2026-12-03, read-only from
+      logs and configs). The loop study''s 0.55 ratio compared a 38,323-parameter slim (config/model/lgatr_slim.yaml defaults
+      hidden_v 8, hidden_s 16; FA-ccin2p3-4b01cf7a, 8005866e ''Instantiated model MuPLGATrSlim with 38323 learnable parameters'')
+      with a 1,610,582-parameter LLoCa (FA-ccin2p3-1487d4b6, 0.4139 s/iter at batch 16384): slim was 42x smaller. On Z+ng
+      slim is width-matched to LLoCa (hidden_v 52, hidden_s 104 from zng_slim_base: 1,546,714 against LLoCa''s 1,610,453).
+      Same GPU, same data and batch 1024 (CC V100-PCIE, D749 runs, first 1000 steps): LLoCa 0.077/0.073/0.077 s/step at n=1/2/3
+      (30b3cf91, c6f6acfa, b158ca67), slim 0.109/0.117/0.141 (147ca45a, 2e17cb24, c5079450): slim 1.4-1.8x LLoCa, growing
+      with n while LLoCa stays flat; peak VRAM slim 1.8-2.7 GB against LLoCa 0.6-0.9 GB; slim has 64 Muon matrices against
+      32. Slim n=4 averaged 0.1234 s/iter on V100-SXM2 over 2e5 steps (4e4627d2). The 0.13 against 0.05 of the question also
+      compares a V100 with an A100. Settings ruled out: both float32 through the same xformers block-diagonal kernel (wrappers.py
+      _AmplitudeGATrMuPBase.forward builds attn_bias in float32), checkpoint_blocks false, num_workers 2 and the same loader
+      and events for both. No per-step data/compute split exists (LLOCA_PROFILE_STEP unset). No fixable slowdown found: the
+      cost is slim''s width at equal parameters (about 3x the activation memory per token) at a batch where LLoCa is still
+      overhead-bound.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
