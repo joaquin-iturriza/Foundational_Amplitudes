@@ -431,7 +431,8 @@ def sofar():
         zs = json.load(open(ZSJ))["cells"].get(p, {}) if os.path.exists(ZSJ) else {}
         for a in ("ftT", "ftTL"):   # the parent with no fine-tuning: one number per target, drawn across D_train
             if (zs.get(a) or {}).get("med_abs_ln") is not None:
-                ax.axhline(zs[a]["med_abs_ln"], color=STY[a]["color"], ls="--", label=ZSHORT[a])
+                # a plotted segment, not axhline, so the y range takes it in
+                ax.plot(d[[0, -1]], [zs[a]["med_abs_ln"]] * 2, color=STY[a]["color"], ls="--", label=ZSHORT[a])
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(YLAB)
         ps.process_label(ax, LAB[p])
