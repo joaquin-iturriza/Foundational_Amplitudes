@@ -72568,6 +72568,17 @@ entries:
       CC read 2026-12-03); priors <- docs/results.tex ~7404-7407, tab:searchspace ~9111/9135, ~17836-17841; settings <- D737,
       D738, D746; no-op for one process <- experiment.py 2721-2731; band rule <- the passed D746 design; cost <- train_cost.json
       medians; disk <- df on CC 2026-12-03; GPU budget <- CLAUDE.md (under 30 GPU-h: run)'
+    passed_at: '2026-12-03T16:59:00+00:00'
+    reviewer: 'A/B regression design (18 CC reruns, ~4.5 GPU-h): each step moves one named group (new->A search lr/batch,
+      A->B the run''s own muon_wd/eta_min, B->old the parent swap with its standardization, named as not separable); args
+      file step20_args.txt matches A/B overrides per cell and seed. Check 2: transfer_sofar.json @4040115ee confirmed, Z Z
+      scratch 10^3 3.28e-4 vs 2.55e-3 (7.8x), Z Z tree fine-tune 10^3 1.49e-4 vs 3.75e-4 (2.5x), g g -> t t~ tree fine-tune
+      10^4 9.82e-5 vs 1.70e-4 (1.7x); 45/60 worse, median 1.30. Check 3: 3 seeds as siblings, bands 1.40/1.50, 1.07/1.36,
+      1.08/1.43, below every gap. Config diffs (Z Z on scratchpad, g g -> t t~ d8 read on CC) show only the named keys differ;
+      one-process shared std a no-op (experiment.py 2721-2731); HETEROSC; CC 7.3 GB free vs 0.14 GB; eval_delta written by
+      job_rerun_trial.sh. Check 5 searched: muon weight decay, muon_wd, eta_min, cosanneal, final learning rate, weight decay,
+      shared standardization, parent_shared, ltumk_shstd, ltu_pre_shstd, rerun worse; results.tex ~7404-7407, tab:searchspace,
+      ~17836-17841 now named; decisions D685-D687, D697, D737, D738, D746.'
   step_waits:
     '8': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
     '11': mechanical-worker a1748a0c9aeb88e64 (tree-level zero-shot resubmit and the sofar redraw)
