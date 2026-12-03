@@ -79930,12 +79930,10 @@ entries:
     blocks: read gate live; mistake-rule wording
     blocks_steps: &id005 []
   owner:
-    agent: ab77e50e597b5fdf5
-    state: closed
-    since: '2026-12-03T00:07:25+00:00'
-    state_at: '2026-12-03T00:12:57.933000+00:00'
-    context: 127111
-    context_at: '2026-12-03T00:10:51+00:00'
+    agent: a51d0ced6b69bd990
+    state: working
+    since: '2026-12-03T11:40:28.653000+00:00'
+    state_at: '2026-12-03T11:40:28.653000+00:00'
   step_why:
     1:
       feeds: 'D745: the guards live in trunk'
