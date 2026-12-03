@@ -460,6 +460,14 @@ def resend_findings(tool_input, cwd):
     return bad
 
 
+def _sha(path):
+    import hashlib
+    try:
+        return hashlib.sha1(open(path, "rb").read()).hexdigest()
+    except OSError:
+        return ""
+
+
 def sent_entries(path):
     """Legend entries of a figure on disk, None when it has no legend file."""
     lg = read_legend(path)
@@ -479,7 +487,7 @@ def label_findings(tool_input, cwd):
         for l in open(SENT_STATE):
             f = l.split()
             if len(f) >= 2 and f[1].endswith(".png"):
-                recs.append((f[1][:-4], unquote(f[5]).split("\n") if len(f) > 5 and f[5] != "-" else None))
+                recs.append((f[1][:-4], f[0], unquote(f[5]).split("\n") if len(f) > 5 and f[5] != "-" else None))
     except OSError:
         return []
     bad = []
@@ -489,7 +497,7 @@ def label_findings(tool_input, cwd):
         n, new = n[:-4], sent_entries(p)
         if new is None:
             continue
-        for b, stored in reversed(recs):
+        for b, sha, stored in reversed(recs):
             stem = re.sub(r"_v\d+$", "", b)
             if not (n == b or n.startswith(b + "_") or n == stem or n.startswith(stem + "_")):
                 continue
@@ -497,8 +505,9 @@ def label_findings(tool_input, cwd):
             if old is None:
                 cands = [b] + sorted(f[:-11] for f in (os.listdir(d) if os.path.isdir(d) else [])
                                      if re.fullmatch(re.escape(stem) + r"_v\d+\.legend\.txt", f))
-                old = next((sent_entries(os.path.join(d, c + ".png")) for c in cands
-                            if c != n and sent_entries(os.path.join(d, c + ".png")) is not None), None)
+                old = next((sent_entries(os.path.join(d, c + ".png")) for c in cands if c != n
+                            and sent_entries(os.path.join(d, c + ".png")) is not None
+                            and _sha(os.path.join(d, c + ".png")) == sha), None)   # only the copy whose bytes were sent
             if old is None:
                 continue
             if old != new:
