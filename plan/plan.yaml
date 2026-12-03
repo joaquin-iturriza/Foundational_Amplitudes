@@ -68836,7 +68836,7 @@ entries:
       2026-12-03T10:10
     '21': 'the D747 slim search zng4_slim_lr_defaults best trial: waves 2-3 wait on the wave-2 price answer (step 19)'
     '22': FA-ccin2p3-30b3cf91 FA-ccin2p3-c6f6acfa FA-ccin2p3-b158ca67 FA-ccin2p3-147ca45a FA-ccin2p3-2e17cb24 FA-ccin2p3-c5079450
-    '23': detach maitre4_submit
+    '23': FA-ccin2p3-1205b6e5
   handoff:
     state: '2026-12-03 ~14:40 local. Collaborators'' three figures (MSE of standardised ln|M|^2; median |Delta|, Delta=|M|^2_pred/|M|^2_true-1;
       median |ln ratio|; against n) sent as v1 (figs/zng_collab_*_v1.png, data zng_collab_metrics_v1.json): n=4 current setup
@@ -69154,7 +69154,7 @@ entries:
     '20': '2026-12-03T01:53:58+00:00'
     '21': '2026-12-03T10:10:31+00:00'
     '22': '2026-12-03T13:36:51+00:00'
-    '23': '2026-12-03T15:53:53+00:00'
+    '23': '2026-12-03T16:02:40+00:00'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
