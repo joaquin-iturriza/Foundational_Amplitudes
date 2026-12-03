@@ -69402,7 +69402,7 @@ entries:
     withdrawn_why: Joaquin's '1 yes' (2026-12-03T00:10) approves the ~179 GPU-h rerun under D737 and D738 that the ask priced
   owner:
     agent: a0cb154bc67d7530e
-    state: working
+    state: closed
     since: '2026-12-03T12:07:38.491000+00:00'
     state_at: '2026-12-03T13:04:24.447000+00:00'
     context: 287072
@@ -72267,31 +72267,24 @@ entries:
       at 10^4; ftTL below scr at 10^2.5, 10^3 in the new run (7.5e-4 vs 3.3e-3; 2.0e-4 vs 1.7e-3). g g -> t t~: mixed, all
       arms within 2x of 1e-4 at D >= 10^3.5. One seed: no verdict.'
   handoff:
-    state: '2026-12-03 ~13:10 UTC, owner a91b9560c651af9e8 closing at 300k. (1) Results so far handed back and sent to Joaquin:
-      figs_shstd/ltr_sofar (transfer_read.py sofar, data/transfer_sofar.json @9d56aa505; finding 13:15); 56 of 60 search bests
-      read on test (6 eval_delta jobs, all done; 16 lxplus/JZ bests copied to CC). (2) D748 V/B arm: code 3e1c59ee9 (data.target_over_born_tree_r,
-      target_over_born_on_r=[ee_uu_nlo]); configs sweep_config_ltu_pre_vb_TL{1,2,3}, ltumk_shstd_ftTLvb_<target>_d4..8; design
-      PASSED (11:43). CPU launch-path smoke: first two attempts OOM because the eval sets were not capped (ea2da54a 16G, 7a894ede
-      32G); now FA-ccin2p3-5f5b5ec8 (data.eval_subsample=300, 32G) RUNNING but slow (27-35 s/step vs 0.7 s in the shstd smoke
-      cb6e0c9b); control FA-ccin2p3-c213b1cc (shstd TL3 config, same overrides, current code) submitted to tell code drift
-      from V/B; fine-tune smoke FA-ccin2p3-c5971f01 chained afterok on 5f5b5ec8. NEXT: when 5f5b5ec8 exits 0 (log shows ''on
-      V/B [uubar_ddbar_qcdborn_nlo, uubar_ZZ_nlo, uubar_ttbar_qcdborn_nlo], on R the other 20 pools'', seen) submit the 3
-      pretrainings: site submit <site> FA sweep/trial_job.sh --item loop_transfer_uudd --est-gpu-hours 5 --disk-gb 0.05 --hdr=--time=07:00:00
-      -- --sweep-config sweep/sweep_config_ltu_pre_vb_TL<n>.yaml --trial-idx 0 --detached --hp-idx 0 --t-steps 64000 --hp
-      training.lr=1.33e-3; hand back run ids at once (coordinator asks). Placement: site pick 13:00 gave CC ~75 h, lxplus
-      unverified, Jean Zay AVOID (sweeps dir not writable; site env jeanzay fails on github fetch); fine-tune configs point
-      at runs/ltu_pre_vb_TL<n>/trial_0000 (regenerate if the dir differs). Then 15 ftTLvb searches by drive.py and their seed
-      reruns. (3) Step 9: mechanical-worker af39aa54e08f99ad8 submitting 157 seed reruns (rerun_args.txt in the old scratchpad).'
-    decisions: 'Joaquin''s: D746, D737, D738, D736, D748, D375. Mine: tree pools on R and one-loop pools on V/B in the V/B
-      pretraining (D706 for trees; trees have no V/B); ee_uu_nlo kept on R (its V/B is a constant, D375 carried); 16 non-CC
-      bests copied to CC instead of extending collect to other sites (lxplus queue ~5 h, Jean Zay AVOID); sofar figure: three
-      networks (scratch on R, ftT, ftTL), seed 42, new filled / old hollow.'
-    ruled_out: 'the OOM is not the V/B code: it came from uncapped val/test (10000 x 23 pools) in the smoke command'
-    running: FA-ccin2p3-5f5b5ec8, FA-ccin2p3-c213b1cc, FA-ccin2p3-c5971f01 (CPU smokes); drive.py ltu_shstd_scratch_drive3
-      and ltu_shstd_ft_drive2; mechanical-worker af39aa54e08f99ad8 (157 reruns)
-    files: experiment.py (_vb_pool, _tree_on_r); config/amplitudes.yaml; tests/test_resolve_target_keys.py; sweep/sweep_config_ltu_pre_vb_TL*.yaml;
-      sweep/sweep_config_ltumk_shstd_ftTLvb_*.yaml; analysis/loop_transfer_uudd/transfer_read.py (sofar); data/transfer_sofar.json
-    written: '2026-12-03T12:06:15+00:00'
+    state: '14:20 UTC, owner a0cb154bc67d7530e at 300k. URGENT (Joaquin: best current point + plot now): ltr_sofar figs (transfer_read.py
+      sofar, LTR_FAM=ltumk_shstd_) need (a) the u u~ -> d d~ tree+one-loop 10^2.5 point from trial_0129_r1 (val -3.2998, FA-ccin2p3-e36187b0),
+      which has no preds_test.npz: eval_delta on test, then collect ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5__trial_0129_r1@uubar_ddbar_qcdborn_nlo;
+      (b) zero-shot lines: data/transfer_zeroshot.json @f7214af38 holds the T+L parents (med|ln| 1.86 udd TL1, 1.01 ZZ TL2,
+      3.16 gg TL3), but sofar draws them outside the y range: widen the y limits; the tree-only T zero shot FA-jeanzay-e6d68404
+      was refused (physics mismatch loop_sm vs sm): resubmit with ZS_ARGS adding --allow-physics-mismatch, REREAD=FA-jeanzay-d4c0ac40.
+      V/B pretrainings already submitted by me on Jean Zay at af0aff86fa: FA-jeanzay-6031da2a, 48770b04, 5eefd4d8 (cancel
+      duplicates a worker sent). V/B fine-tune smoke fixed 7c68b7d3d, rerun FA-ccin2p3-9dd4a86b. Seed reruns: 83 on lxplus
+      (scratchpad rest_ids.txt, sub_all.out), the other ~56 unsubmitted; coordinator wants them moved to Jean Zay (site copy
+      of the 48 trial dirs, then submit, cancel lxplus twins). d5 search trials 6,7 FA-ccin2p3-57a4b328, 3dccfb7a running.'
+    decisions: 'Joaquin''s: D746, D748, D737, D738, D375, one sofar figure per target with new runs only, zero-shot lines,
+      best-so-far point. Mine: zero-shot median bracketed over the ~1% abslog-floor events (0 and inf), drawn at the upper
+      end; V/B pretrainings on Jean Zay at its deployed commit (site sync''s git fetch there times out)'
+    ruled_out: slow CPU smoke is node load, not V/B code or drift
+    running: FA-jeanzay-6031da2a 48770b04 5eefd4d8; FA-ccin2p3-9dd4a86b; FA-ccin2p3-57a4b328 3dccfb7a; drive ltu_shstd_ft_drive3;
+      lxplus seed reruns
+    files: analysis/loop_transfer_uudd/transfer_read.py; data/transfer_zeroshot.json; figs_shstd/ltr_sofar_*; experiment.py
+    written: '2026-12-03T13:07:52+00:00'
   step_why:
     6:
       feeds: ltu_answer under the setup Joaquin agreed on (D737/D738/D746)
