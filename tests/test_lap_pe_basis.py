@@ -98,6 +98,18 @@ def test_parent_basis_wins_over_an_agreeing_table():
             assert np.array_equal(dge.laplacian_pe(STAR, 8), pe)
 
 
+def test_sigma_stage_read_takes_its_root_runs_basis():
+    # swaptth 2026-12-02: <run>/sigma_stage/models links to <run>/models and records no basis of its own
+    with tempfile.TemporaryDirectory() as d:
+        pe = np.full((6, 8), 0.25, np.float32)
+        _parent_with_basis(d, pe, pe)
+        os.makedirs(os.path.join(d, "parent", "sigma_stage"))
+        os.symlink("../models", os.path.join(d, "parent", "sigma_stage", "models"))
+        ft = os.path.join(d, "parent", "sigma_stage", "models", "model_run0_best.pt")
+        with _stub(os.path.join(d, "run"), False, ft=ft)():
+            assert np.array_equal(dge.laplacian_pe(STAR, 8), pe)
+
+
 def test_table_disagreeing_with_parent_basis_is_refused():
     with tempfile.TemporaryDirectory() as d:
         pe = np.full((6, 8), 0.25, np.float32)

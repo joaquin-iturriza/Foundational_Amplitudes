@@ -1241,9 +1241,11 @@ class AmplitudeExperiment(BaseExperiment):
             return meta
         ft = (self.cfg.get("fine_tune", None) or {}).get("pretrained_path", None)
         if ft:
-            pb = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(os.path.expandvars(str(ft))))),
-                              "lap_pe_basis.npz")
-            if os.path.exists(pb):
+            # a sigma_stage's models/ links to its root run's (the same network), which holds the basis it trained with
+            fp = os.path.expandvars(str(ft))
+            pb = next((p for p in (os.path.join(os.path.dirname(os.path.dirname(f(fp))), "lap_pe_basis.npz")
+                                   for f in (os.path.abspath, os.path.realpath)) if os.path.exists(p)), "")
+            if pb:
                 meta = _basis(pb, "the parent's")
                 tables += [t for t, _ in meta.get("tables", []) if t not in tables]
                 recorded.append((pb, sha(pb)))
