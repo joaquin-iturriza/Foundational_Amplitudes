@@ -72396,6 +72396,34 @@ entries:
     sources: 'cells and values <- transfer_sofar.json @4040115ee; settings <- config diff of 2026-12-03 and D737, D738, D746;
       no-op for one process <- experiment.py 2721-2731; band <- the passed D746 design; cost <- train_cost.json medians; GPU
       budget <- CLAUDE.md (under 30 GPU-h: run)'
+    fix_at: '2026-12-03T16:17:49+00:00'
+    fix: '(1) One change at a time (checks 1, 11): X2 swaps the parent, and the rerun''s tree parent differs from the first
+      one in more than standardization: runs/ltu_pre_shstd_T/trial_0000_r1/config.yaml vs runs/ltu_pre_slim_T/trial_0000/config.yaml
+      also differ in muon_weight_decay 0.01 vs 0.0217 and cosanneal_eta_min 1e-8 vs 3e-9 (the parent''s share of change (a)),
+      and site (Jean Zay A100 vs CC V100). So ''X2 at the new level -> shared standardization carries it'' does not follow;
+      X2 measures ''the rerun''s parent with parent_shared stats'' (standardization + the parent''s D738 values together).
+      Reword X2 and its outcome that way, or separate them (needs another parent, only if worth its ~3.7 GPU-h). (2) Decisions
+      in force (checks 6, 10): X1 on the two fine-tune cells runs fine_tune.target_stats=own and data.shared_standardization=false
+      with the per-process parent, which D746 (''what do you mean the finetune target standardizes with it''s own statistics,
+      are you kidding me again?????'') and D737 forbid in new runs (config/decided.yaml rows ''target_stats not: own'', ''shared_standardization:
+      true''); a passed design cannot lift a forbid. Either ask Joaquin with plan ask (naming D737/D746, the ~2 GPU-h, and
+      that it measures what his decision costs), or restructure compliantly from the rerun''s side: Y0 = rerun setup (rerun
+      parent, shared std, parent_shared, D738 values) at the old trial''s lr and batch; Y1 = Y0 with the old trial''s muon_weight_decay/eta_min
+      (a D738 departure, named in the design as a diagnostic, D738 is a prefer). Then new->Y0 = the search, Y0->Y1 = the fine-tune''s
+      wd/eta, Y1->old = the parent swap. For the scratch cell set shared_standardization=true (the design''s own experiment.py
+      2721-2731 argument makes it identical for one process) so it stays within D737. (3) Outcome (checks 4, 19): ''neither
+      reaches the new level -> the search, checked by reading the rerun''s search trials at the old lr/batch region'' rests
+      on trials that may not exist (scratch u u~ -> Z Z d6: old best lr 2.77e-3 batch 31, new best lr 9.95e-3 batch 125; 8-trial
+      DyHPO) and cannot tell the search from an interaction of (a) and (b). Replace it by a run (Y0 above: the rerun''s full
+      setup at the old trial''s lr/batch, 3 seeds per cell, ~2 GPU-h). Also state the partial case: a variant between the
+      two bands (e.g. the share of ln(new/old) it recovers, with what that means). (4) Prior (check 5): docs/results.tex ~17836-17841
+      is omitted: shared standardization cost in-distribution accuracy on the catalog parent, 12x in MSE (2.3-420x by process),
+      one seed, ''hp73 was tuned for per-process units'' - direct prior on both the parent-standardization and the HPs-tuned-for-other-units
+      explanations; name it with its result. (5) Disk (check 14): state the site and disk: CC /sps/lpnhe has 7.4 GB free now
+      (df 2026-12-03); 15-24 runs at ~8 MB each fit, say so. Verified and fine: the three cells'' 3-seed values in transfer_sofar.json
+      @4040115ee (u u~ -> Z Z 10^3 scr 3.28e-4 [2.65,3.72] vs 2.55e-3 [1.74,2.61]e-3; ftT 1.49e-4 vs 3.75e-4; g g -> t t~
+      10^4 ftT 9.82e-5 [9.57,10.4] vs 1.70e-4 [1.45,2.08]), 45 of 60 cells worse, median ratio 1.29, worst 17.6; seed bands
+      separate these gaps with 3 seeds; HETEROSC; same test events; both parents present on CC.'
   step_waits:
     '8': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
     '11': mechanical-worker a1748a0c9aeb88e64 (tree-level zero-shot resubmit and the sofar redraw)
