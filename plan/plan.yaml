@@ -68893,6 +68893,9 @@ entries:
       ckpt step 98k). In the Z+4g searches 0 of 6 LLoCa and 1 of 6 slim observed trials pass (slim hp0757, val 5.47e-5 vs
       best 4.17e-5). Med|ln ratio| slim/LLoCa: n=1 0.11, n=2 1.66 (vs earlier-setup LLoCa), n=3 1.21, n=4 0.93; MSE_std slim/LLoCa
       0.023, 0.60, 1.21, 1.53.'
+  - at: '2026-12-03T22:20:00+00:00'
+    text: 'Withdrawn questions (settled without Joaquin, 2026-12-03 23:20): target axis keeps ln √ŝ; Zgg Maitre curve from
+      the from-scratch Zgg model; his preamble line 19 is his file, left as is.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
