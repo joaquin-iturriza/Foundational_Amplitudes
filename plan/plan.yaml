@@ -59628,9 +59628,12 @@ entries:
       zng_collab_metrics.py collect and plot (tools/plot.py), curve test each (tools/kit_curves.py), redraw the three collaborator
       figures with current points at every n beside the _v1 versions listing the changes; again with the Z+4g search''s final
       best when waves 2/3 end'
-    23: 'Joaquin 2026-12-03 asked what the Maitre histogram shows in the figure Michael refers to; the main session asked
-      him which figure. If it is target_ee_tt_loop.png: the Maitre curve is ln|V| - ln sum_t D_t (unit coefficients), not
-      a target T = ln(|M|^2/F); relabel that curve and redraw beside the version sent'
+    23: 'Target histograms show what each network learns (Joaquin 2026-12-03): the Maitre curve is the trained A3 model''s
+      remainder ln|M|^2 - ln sum_t e^{c_t} D_t with its own learned c_t (target_hists.py maitre-remote @3208acd40, CPU job
+      FA-ccin2p3-e74506be on the A3 runs of maitre_spec: KIT u u~ g, u u~ g g 1e5 parents, Z+g n<=1 parent, Z+2g..4g D_ft
+      1e4 fine-tunes, t tbar one loop D_ft 1e4 fine-tune); catalog_v4 figures carry no Maitre curve (redrawn). When the job
+      ends: site logs > file, maitre-read, plot ee_uug ee_uugg zg zgg zggg zgggg ee_tt_loop, look, check_caption, hand back
+      beside the _v1 versions with the changes listed'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -60071,10 +60074,10 @@ entries:
       - 'all six finish clean: redraw and hand back'
       - 'a run breaks: read its log, fix, rerun under the same design'
     23:
-      feeds: Joaquin's reply to Michael Kraemer on the target definitions
+      feeds: 'Joaquin''s question on the Maitre histograms: what the networks actually learn'
       if:
-      - 'he names target_ee_tt_loop.png: relabel the Maitre curve as ln(|V|/sum_t D_t) and redraw'
-      - 'he names another figure: read that figure''s producer and answer for it'
+      - 'job ends clean: redraw and hand back'
+      - 'job breaks: read its log, fix, rerun'
   owner:
     agent: ab19cd8231553a2fc
     state: working
