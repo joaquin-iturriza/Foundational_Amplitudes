@@ -72054,6 +72054,20 @@ entries:
       eos quota, idr_quota_user read 2026-12-03; arms <- D746, D748, D757; R-only/Maitre <- Kraemer 2026-12-03 13:50 (backups/mk_loop_targets/mk_zulip_2026-12-03_1350.txt)'
     cells: 'arm: scr, scrvb, ftT, ftTL, ftTvb, ftTLvb; target: uubar_ddbar_qcdborn_nlo, uubar_ZZ_nlo, gg_ttbar_nlo; D_train:
       10^3.5, 10^4; steps: 16000'
+    passed_at: '2026-12-03T14:21:16+00:00'
+    reviewer: '16000-step twins at D_train 10^3.5, 10^4: 36 configs in scratchpad hz/configs16 diffed against their 8000-step
+      twins (t_steps 16000, sweep name, cluster.time 00:27 = drive --hours 0.45 -> --time 00:46:30, scratch lr window from
+      canon_lr; fine-tune window from the lr_law block; also dyhpo.seed, which the generator derives per sweep name, unlisted
+      but no setup change). Check 2: horizon test results.tex ~15745 (8k->32k at 10^3.5/10^4: 4.3-4.8x MSE on 3 of 4 probes)
+      and het-longer ~12032 (median|Delta| 6.2e-5 -> 1.9e-5, 3.3x for 8k->16k at 10^4) confirmed; own curves hz/curves_d678_shstd.json
+      recomputed: 22 of 24 d7/d8 bests at the last validation (0.96 x2, 0.98 x1), mu-MSE running minimum x1.06-2.45 over the
+      last quarter. Check 3: band = max(3-seed max/min, search spread; relmeasure_cells.json search spread d7 2.38, d8 1.04),
+      3 seeds as siblings; expected ~2-3x at 16k against that. Outcome yes/no and the 32000 follow-up are stated with sources;
+      HETEROSC, shared std, MuonAdamW, 8 trials 3,3,2, lr searched at the new length with the entry''s edge rule; disk 8 MB/run,
+      CC <= half, Jean Zay inodes ~150 runs, lxplus 113 GB. Searched: horizon, plateau, step-limited, 16k, 16000 steps, ltumk,
+      het loss trained longer, D383, D758 in results.tex, plan entry and decisions. Condition: ~166 GPU-h is above 100, so
+      Joaquin''s go is needed and the entry''s open ask still quotes 13000/21000 steps and ~176 GPU-h: re-ask with 16000 at
+      both D, ~166 (~114 without the two V/B fine-tune arms) before submitting.'
   step_waits:
     '8': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
     '9': 'FA-lxplus-6575922b FA-lxplus-c648311b FA-jeanzay-382fe899 FA-jeanzay-f450950e FA-jeanzay-02c1238c FA-jeanzay-ae4163d3
