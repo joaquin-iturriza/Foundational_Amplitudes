@@ -76961,8 +76961,6 @@ entries:
     2: 'Storyline 4b: the extrapolations of qn_embedding''s 4a setups (each conditioning) to t t~ H and multi-H, with kinematic
       distributions, zero-shot and fine-tuned; the ''two camps'' read on each: bulk accuracy and data saving (cross-section
       users) and the limits and low-data regime (pheno/KIT).'
-    9: Route each diagram-input study trained and read on different CPU kinds (census finding of 2026-12-02) to its owner
-      for a re-read with the training-node basis, once the census covers the 3342 CC logs and lxplus
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -77059,11 +77057,6 @@ entries:
       if:
       - 'a conditioning fixes the copy-the-neighbour behaviour: it is the argument for it'
       - 'none does: reported with the closest-process analysis as the explanation'
-    9:
-      feeds: every diagram-input result read with the encodings its network trained with
-      if:
-      - 'a study is affected: its owner re-reads it under REREAD'
-      - 'none affected: record the census as complete'
   owner:
     agent: add69ac9ea31d3449
     state: working
@@ -78293,7 +78286,6 @@ entries:
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
-    '9': detach cpu_census_parents (the 14 unknown parents' run dirs), then classify and route
   targets:
   - batch: smoke
     wall_h: 1.0
