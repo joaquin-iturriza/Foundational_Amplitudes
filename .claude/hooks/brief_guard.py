@@ -192,6 +192,25 @@ def words_check(text, brief=False):
     return out
 
 
+# 2026-12-04: two briefs put independent work in sequence ("First: lr searches ... Second: profile read"; "Hand back the
+# list ... before the V/B figures"); Joaquin: "There is no reason why those things couldn't be done in parallel". Only the
+# main session's addition and messages are read (his quotes and the Order: lines of `plan brief --part/--after/--reads`
+# are cut out), never the rendered template.
+SEQ = re.compile(r"\b(?:first|second|third)\s*[,:]|\b(?:then|before|after|afterwards)\b|\bonce\b[^.\n]{0,60}\b(?:done|finished|ready|lands?)\b", re.I)
+ORDER_LINE = re.compile(r"^Order: part \d+ waits on part \d+; reads: \S.*$", re.M)
+
+
+def seq_check(text):
+    """Refusal lines when the main session's text sequences tasks without the --after/--reads form."""
+    t = ORDER_LINE.sub(" ", plan_mod().QUOTE_RE.sub(" ", text))
+    m = SEQ.search(t)
+    if not m:
+        return []
+    return ["tasks put in sequence (%r): independent work goes out in parallel, each as its own `plan brief --part \"<task>\"` "
+            "handed back the moment it is ready; an order only as `--after i:j --reads \"<the output of part j that part i "
+            "reads>\"` (in a message: a line `Order: part i waits on part j; reads: <output>`)" % t[max(0, m.start() - 25):m.end() + 25].strip()]
+
+
 def main():
     try:
         inp = json.loads(sys.stdin.read() or "{}")
@@ -204,7 +223,7 @@ def main():
         # the main session's messages to its agents (an agent's own messages go up, not out to work)
         if inp.get("agent_id") or ti.get("to") == "main":
             return 0
-        bad = words_check(ti.get("message") or "")
+        bad = words_check(ti.get("message") or "") + seq_check(ti.get("message") or "")
         if bad:
             sys.stderr.write("brief_guard: " + "\n  ".join(bad) + "\n")
             return 2
@@ -223,7 +242,8 @@ def main():
     if ti.get("subagent_type") == MECH_TYPE and not block_re(b).search(norm(prompt)):
         return mech_check(prompt)
     if block_re(b).search(norm(prompt)) and not inp.get("agent_id"):
-        bad = words_check(task_text(ti, prompt), brief=True)
+        tt = task_text(ti, prompt)
+        bad = words_check(tt, brief=True) + seq_check(tt)
         if bad:
             sys.stderr.write("brief_guard: " + "\n  ".join(bad) + "\n")
             return 2

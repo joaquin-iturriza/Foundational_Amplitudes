@@ -2167,8 +2167,30 @@ def cmd_intent(a):
 MECH_TEMPLATE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plan", "mechanical_prompt.txt")
 
 
+def render_parts(parts, after, reads):
+    """The main session's addition as separate parts (D771 2026-12-04: independent work is never sequenced): each part
+    is handed back as its own report; an order between two parts only as --after i:j with --reads <j's output i reads>."""
+    if len(after or []) != len(reads or []):
+        sys.exit("plan: every --after i:j needs its own --reads \"<the output of part j that part i reads>\"")
+    out = ["Parts (all parts without an order below run in parallel, from the start; hand each back as its own report "
+           "the moment it is ready):"]
+    out += ["Part %d: %s" % (i, t.strip()) for i, t in enumerate(parts, 1)]
+    for x, r in zip(after or [], reads or []):
+        m = re.fullmatch(r"(\d+):(\d+)", x.strip())
+        if not m or not all(1 <= int(g) <= len(parts) for g in m.groups()) or m.group(1) == m.group(2) or not r.strip():
+            sys.exit("plan: --after %r: want i:j of two different parts 1..%d, with a --reads" % (x, len(parts)))
+        out.append("Order: part %s waits on part %s; reads: %s" % (m.group(1), m.group(2), r.strip()))
+    return "\n".join(out)
+
+
 def cmd_brief(a):
     d, st = load()
+    if getattr(a, "part", None):
+        if a.add:
+            sys.exit("plan: --add is one part; give every part as --part instead")
+        a.add = render_parts(a.part, a.after, a.reads)
+    elif a.after or a.reads:
+        sys.exit("plan: --after/--reads order --part parts; none given")
     e = entry(d, a.id)
     if getattr(a, "mechanical", None):
         # one mechanical step for a mechanical-worker (D213): the short template, its own rules block (brief_guard)
@@ -4241,6 +4263,10 @@ def main(argv=None):
         A("--rejects", help="a script or file his words reject (send_check refuses figures it drew)"))
     cmd("brief", cmd_brief, "the owner's brief of the entry (plan/step_prompt.txt filled)", ID,
         A("--add", help="the main session's narrowing (it never overrides the rules block)"),
+        A("--part", action="append", help="instead of --add: one task of the main session's addition (repeatable); "
+          "parts run in parallel, each handed back as its own report"),
+        A("--after", action="append", metavar="I:J", help="part I waits on part J (needs its --reads)"),
+        A("--reads", action="append", help="the output of part J that part I reads (one per --after)"),
         A("--quote", action="append", help="Joaquin's words the narrowing serves, verbatim (repeatable); checked "
           "against his messages and placed first"),
         A("--mechanical", metavar="STEP", help="instead: a mechanical-worker's brief for this one step "
