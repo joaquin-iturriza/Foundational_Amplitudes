@@ -55,6 +55,42 @@ run() {   # name, config dir, overrides...
 C=runs/dancat_het_pre/trial_0058
 R=runs/tp3_jaff_r9/trial_0073
 SET="${1:-${STEP_PROFILE_SET:-}}"
+if [ "$SET" = zng_slim_speed ]; then
+    # preproc_settle step 24 (Joaquin 2026-12-03 'What you say is not what suprio sees...'): why our L-GATr slim
+    # (layout 2.0, hidden 52/104) runs 1.4-1.8x our LLoCa's step time on Z+ng while Suprio's figure has them equal.
+    # The D747/D749 runs as configured (sweep configs zng{1,4}_{lloca,slim}_*: base run dir + fixed_params), 300 steps
+    # each, then one change each: Adam instead of MuonAdamW (the Newton-Schulz cost), slim at hidden 16/32 and 8/16.
+    #   site submit auto FA scripts/job_step_profile.sh --env STEP_PROFILE_SET=zng_slim_speed --hdr=--mem=32G --hdr=--time=01:30:00
+    zng() {   # sweep config -> its base dir and fixed_params as ++overrides (run_trial.build_command's form)
+        python - "$PROJECT_DIR/sweep/$1" <<'PY'
+import os, sys, yaml
+c = yaml.safe_load(open(sys.argv[1])); P = os.environ["PROJECT_DIR"]
+print(c["base_config"].replace("${PROJECT_DIR}", P))
+for k, v in c["fixed_params"].items():
+    print("++%s=%s" % (k, str(v).replace("${PROJECT_DIR}", P)))
+PY
+    }
+    COMMON=(run_name=null base_dir="$PROJECT_DIR" training.increment_steps=null training.iterations=300 evaluate=false
+            ++training.heterosc_sigma_stage_steps=0 ++training.track_train_eval=false
+            "hydra.output_subdir=null" "hydra.run.dir=." "hydra/job_logging=none" "hydra/hydra_logging=none")
+    for cell in zng1_lloca_lr_fixed:lloca_z1 zng1_slim_lr_fixed:slim_z1 zng4_lloca_lr_defaults:lloca_z4 zng4_slim_lr_defaults:slim_z4; do
+        mapfile -t A < <(zng "sweep_config_${cell%%:*}.yaml"); base="${A[0]}"; A=("${A[@]:1}")
+        name="${cell##*:}"
+        if [[ $name == *_z4 ]]; then
+            LLOCA_TORCH_PROFILE=200,10 run "$name" "$base" "${A[@]}"
+            run "${name}_adam" "$base" "${A[@]}" ++training.optimizer=Adam
+        else
+            run "$name" "$base" "${A[@]}"
+        fi
+        if [ "$name" = slim_z4 ]; then
+            run slim_z4_w16 "$base" "${A[@]}" ++model.net.hidden_v_channels=16 ++model.net.hidden_s_channels=32
+            run slim_z4_w8  "$base" "${A[@]}" ++model.net.hidden_v_channels=8 ++model.net.hidden_s_channels=16
+        fi
+    done
+    for f in "$OUT"/lloca_z4.log "$OUT"/slim_z4.log; do echo "== $f"; sed -n '/TORCH_PROFILE/,+46p' "$f"; done
+    grep -a -h -E "learnable parameters|Peak|peak" "$OUT"/*.log | sort | uniq -c | head -20
+    exit 0
+fi
 if [ "$SET" = catalog_case ] || [[ "$SET" == catalog_case_nodiag_* ]] || [[ "$SET" == catalog_case_slim_* ]]; then
     # catalog_case step 5: where the catalog_v4 step cost that does not shrink with the batch goes (the batch scan's
     # V100 1000-step times with 12 validations: 655/710/1000/1880 s at batch 2048/4096/16384/32768). 300 steps each.
