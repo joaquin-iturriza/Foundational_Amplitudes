@@ -58057,7 +58057,7 @@ entries:
       - 'every point has a plot: deck sent, kept current'
       - 'a point has no plot yet: it goes in Open ends and its slide is added when its result comes'
   step_waits:
-    '2': '2026-12-03 (after the 2026-12-02 meeting: deck kept current until then, then close)'
+    '2': 2026-12-09 (next weekly meeting; deck kept current with new sent figures until then)
   handoff:
     state: 'Deck talks/progress_dec2026/main.tex (last commit 2b39521fd, 34 slides, builds 0 errors/0 Overfull) is the NOTES-figure
       version that Joaquin rejected 2026-11-30 (''I honestly have no idea how you think you can give me something like this'').
