@@ -25,6 +25,7 @@ from copy_collect import ARMS  # noqa: E402
 # catalog_v4: trial 1262 has quantum-number inputs at 68224 steps, the pid/qn pair 4264 steps, use_PIDs the one change
 ARM_NAMES = {"DlessIn": "network, with diagrams", "DlessInNoDiag": "network, without diagrams",
              "DlessInOrd": "network, with diagrams, order target", "DlessInOrd_notop": "network, no top process trained",
+             "DlessIn_swaptth": r"network, with diagrams, $gg\to t\bar tH$ trained",
              "v4_trial1262": "network, quantum numbers, 68224 steps", "v4_pid": "network, particle IDs, 4264 steps",
              "v4_qn": "network, quantum numbers, 4264 steps"}
 # pair labels, one line: the held-out process, then the trained neighbour's initial state
@@ -32,6 +33,7 @@ PAIR_LABEL = {"dc_uux_ttxh_at_dc_gg_ttxh": r"$gg\to t\bar tH$ ($u\bar u$ trained
               "dc_uux_ttxz_at_dc_gg_ttxz": r"$gg\to t\bar tZ$ ($u\bar u$ trained)",
               "dc_uux_ttxa_at_dc_gg_ttxa": r"$gg\to t\bar t\gamma$ ($u\bar u$ trained)",
               "dc_uux_gttx_at_dc_gg_gttx": r"$gg\to t\bar tg$ ($u\bar u$ trained)",
+              "dc_gg_ttxh_at_dc_uux_ttxh": r"$u\bar u\to t\bar tH$ ($gg$ trained)",
               "v4_ddx_wpwm_at_v4_uux_wpwm": r"$u\bar u\to W^+W^-$ ($d\bar d$ trained)",
               "v4_epem_wpwm_at_v4_uux_wpwm": r"$u\bar u\to W^+W^-$ ($e^+e^-$ trained)"}
 TEX = {"dc_gg_ttxh": r"$gg\to t\bar tH$", "dc_gg_ttxz": r"$gg\to t\bar tZ$", "dc_gg_ttxa": r"$gg\to t\bar t\gamma$",
@@ -166,7 +168,7 @@ def main():
     print(json.dumps(res))   # bare last line: tools/verify_claims.py reads it
 
 
-COL = {"DlessIn": "C0", "DlessInNoDiag": "C1", "DlessInOrd": "C2", "DlessInOrd_notop": "C3", "v4_trial1262": "C4", "v4_pid": "C5", "v4_qn": "C7"}   # set to ps.C.yellow below (C0..C6 are taken; black is the truth)
+COL = {"DlessIn": "C0", "DlessInNoDiag": "C1", "DlessInOrd": "C2", "DlessInOrd_notop": "C3", "DlessIn_swaptth": "C8", "v4_trial1262": "C4", "v4_pid": "C5", "v4_qn": "C7"}   # set to ps.C.yellow below (C0..C6 are taken; black is the truth)
 
 
 def figures(res, g):
