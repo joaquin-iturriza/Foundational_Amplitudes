@@ -78,9 +78,11 @@ def hists(mom, pdg, x, w_pred, w_nb):
 
 def boot_lean(mom, pdg, x, w_pred, w_nb, n=200, seed=0):
     """95% interval of D = mean over the observables of TV(pred, own truth) - TV(pred, neighbour's curve), resampling the
-    events (a few heavy neighbour weights make the neighbour's curve noisy: the interval carries it)"""
+    events (a few heavy neighbour weights make the neighbour's curve noisy: the interval carries it); also each
+    observable's own interval of TV(pred, own truth) - TV(pred, neighbour's curve)"""
+    ob = observables(mom, pdg, x)
     obs = [(v, np.geomspace(v.min(), v.max() * 1.0001, 21) if lb else np.linspace(v.min(), v.max() + 1e-9, 21))
-           for v, _, lb in observables(mom, pdg, x).values()]
+           for v, _, lb in ob.values()]
     rng = np.random.default_rng(seed); D = []
     for _ in range(n):
         i = rng.integers(0, len(w_pred), len(w_pred))
@@ -89,8 +91,10 @@ def boot_lean(mom, pdg, x, w_pred, w_nb, n=200, seed=0):
             tc = np.histogram(v[i], e)[0].astype(float)
             hp, hn = np.histogram(v[i], e, weights=w_pred[i])[0], np.histogram(v[i], e, weights=w_nb[i])[0]
             d.append(tv(hp, tc) - tv(hp, hn))
-        D.append(np.mean(d))
-    return [float(np.quantile(D, 0.025)), float(np.quantile(D, 0.975))]
+        D.append(d)
+    D = np.array(D)
+    q = lambda a: [float(np.quantile(a, 0.025)), float(np.quantile(a, 0.975))]
+    return q(D.mean(1)), {k: q(D[:, c]) for c, k in enumerate(ob)}
 
 
 def weights(t, q, tN):
@@ -138,8 +142,9 @@ def summary(H, mom, pdg, x, w_pred, w_nb):
     own = float(np.mean([v["pred_true"] for v in d.values()]))
     nb = float(np.mean([v["pred_neighbour"] for v in d.values()]))
     sep = float(np.mean([v["true_neighbour"] for v in d.values()]))
-    ci = boot_lean(mom, pdg, x, w_pred, w_nb)
+    ci, per = boot_lean(mom, pdg, x, w_pred, w_nb)
     return {"tv": d, "mean_pred_true": own, "mean_pred_neighbour": nb, "mean_true_neighbour": sep, "D_95": ci,
+            "D_95_per_observable": per,
             "ess_neighbour": float(w_nb.sum() ** 2 / (w_nb ** 2).sum()),
             "leans": "copy" if ci[0] > 0 else "own" if ci[1] < 0 else "undecided"}
 
