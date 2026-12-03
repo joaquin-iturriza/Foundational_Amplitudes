@@ -37,13 +37,15 @@ PROBES = ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo")
 LAB = {"uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$, one loop", "uubar_ZZ_nlo": r"$u\bar u\to ZZ$, one loop",
        "gg_ttbar_nlo": r"$gg\to t\bar t$, one loop"}
 KS = (4, 5, 6, 7, 8)
-ARMS = ("scr", "scrvb", "ftT", "ftTL")
+ARMS = ("scr", "scrvb", "ftT", "ftTL", "ftTvb", "ftTLvb")   # V/B fine-tunes: D748
 NAME = {"scr": "from scratch on $V$", "scrvb": "from scratch on $V/B$,\ntimes exact $B$",
-        "ftT": "fine-tuned from\ntree-level pretraining", "ftTL": "fine-tuned from tree-level\n+ one-loop pretraining"}
+        "ftT": "fine-tuned from\ntree-level pretraining", "ftTL": "fine-tuned from tree-level\n+ one-loop pretraining",
+        "ftTvb": "fine-tuned on $V/B$ from\ntree-level pretraining", "ftTLvb": "fine-tuned on $V/B$ from\ntree + one-loop pretraining"}
 SEEDS = {42: "", 43: "_reruns43", 44: "_reruns44"}
 PSEEDS = {s: f"_rerunT43s{s}" for s in (42, 43, 44)}
 SHORT = {"scr": "scratch on $V$", "scrvb": r"scratch on $V/B$, $\times B$", "ftT": "tree-level pretrained",
-         "ftTL": "tree + one-loop pretrained"}   # one line each in the three-panel figure; the caption gives the data
+         "ftTL": "tree + one-loop pretrained",
+         "ftTvb": r"tree-level pretrained, $V/B$", "ftTLvb": r"tree + one-loop pretrained, $V/B$"}   # one line each in the three-panel figure; the caption gives the data
 YLAB = r"$\mathrm{med}\,|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$"
 DVB = r"$\mathrm{med}\,|V_{\rm pred}-V_{\rm true}|/B$"
 
@@ -99,7 +101,10 @@ def best(sweep):
     """(trial dir name, val_loss) of a driven search's lowest-val_loss trial among its first 8 (the 8-trial search;
     Joaquin 2026-12-02: every cell read at its first 8 trials, a widened window's trials 9-16 ignored), None before any
     result."""
-    st = json.load(open(os.path.join(ROOT, "sweeps_local", sweep, "driver_state.json")))["trials"]
+    f = os.path.join(ROOT, "sweeps_local", sweep, "driver_state.json")
+    if not os.path.exists(f):   # an arm this family never ran (the first run has no V/B fine-tunes)
+        return None
+    st = json.load(open(f))["trials"]
     first8 = {int(t["hp_idx"]) for t in st.values() if int(t["idx"]) < 8}
     rs = [json.load(open(f)) for f in glob.glob(os.path.join(ROOT, "sweeps_local", sweep, "results", "*.json"))]
     rs = [r for r in rs if int(r["hp_idx"]) in first8 and r.get("val_loss") is not None and np.isfinite(r["val_loss"])]
@@ -262,7 +267,8 @@ def plot():
     R = json.load(open(OUT))["cells"]
     FD = json.load(open(FIGD))
     STY = {"scr": dict(color=ps.C.blue, marker="o"), "scrvb": dict(color=ps.C.orange, marker="s"),
-           "ftT": dict(color=ps.C.green, marker="^"), "ftTL": dict(color=ps.C.vermillion, marker="D")}
+           "ftT": dict(color=ps.C.green, marker="^"), "ftTL": dict(color=ps.C.vermillion, marker="D"),
+           "ftTvb": dict(color=ps.C.sky, marker="v"), "ftTLvb": dict(color=ps.C.purple, marker="P")}
     os.makedirs(FIG, exist_ok=True)
     answer(R, STY)
     for p in PROBES:
@@ -407,7 +413,8 @@ def sofar():
     import matplotlib.pyplot as plt
     import plot_style as ps
     STY = {"scr": dict(color=ps.C.blue, marker="o"), "scrvb": dict(color=ps.C.orange, marker="s"),
-           "ftT": dict(color=ps.C.green, marker="^"), "ftTL": dict(color=ps.C.vermillion, marker="D")}
+           "ftT": dict(color=ps.C.green, marker="^"), "ftTL": dict(color=ps.C.vermillion, marker="D"),
+           "ftTvb": dict(color=ps.C.sky, marker="v"), "ftTLvb": dict(color=ps.C.purple, marker="P")}
     runs = {"new": ("ltumk_shstd_", "transfer_read_shstd.npz"), "old": ("ltumk_slim_", "transfer_read.npz")}
     out = {"src": "analysis/loop_transfer_uudd/transfer_read.py sofar", "seeds": [42, 43, 44], "cells": {}}
     # one figure per target, shared standardization only (Joaquin 2026-12-03 'can you just send the new runs? those
