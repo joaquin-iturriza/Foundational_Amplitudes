@@ -73495,6 +73495,14 @@ entries:
       (detach catcase_lr_fullT_drive8, --sites jeanzay lxplus --retry-lost). 14:12 pick: JZ 10 slots fit 64G now but Slurm
       estimates 83 h for a new job (priority), lxplus 1 slot; nothing placed yet; lxplus building the v4_pid pools/cache first
       (FA-lxplus-0412378d).'
+  - at: '2026-12-03T14:07:14+00:00'
+    text: '2026-12-03 15:10 (owner a1f0b388dac85e927): E14108: the driver''s lxplus pool check (sweep_manager._spec_fully_cached)
+      called the v4 pools MISSING although the v4 memmap cache there passed require_audit, and its prebuilds started regenerating
+      v4 train pools on lxplus (FA-lxplus-0d05da1c failed, -0412378d failed, -b2129405/-d32fae38 removed by condor_rm before
+      finishing; any changed pool would fail require_audit). Shortcut: driver state marks lxplus data ready for the v4 cells;
+      drive.py''s data_ready to learn the memmap cache (open). Driver restarted (catcase_lr_fullT_drive9, 64G, jeanzay+lxplus):
+      15:06 nothing placed: JZ Slurm estimate 100 h for a new job (mine 44 running + 72 queued of other entries), lxplus fits
+      0 of the trials at 64G. CC: no memmap cache room (9.5 GB free of the lpnhe group''s 512 GB; v4 cache 18.5 GB + Daniel''s).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
