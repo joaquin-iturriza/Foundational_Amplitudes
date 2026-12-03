@@ -85,8 +85,8 @@ def plot():
     a.set_yscale("log")
     a.set_xlabel(r"$\Delta=\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$")
     a.set_ylabel(r"events per bin")
-    b.set_xscale("log"); b.set_yscale("log")
-    b.set_xlim(None, 10 * eps[-1])   # a decade past the largest |Delta|: the legend's room, clear of the last drop
+    # P = 0 past the largest |Delta| has no place on a log axis: masked, not drawn as a drop to the frame under the legend
+    b.set_xscale("log"); b.set_yscale("log", nonpositive="mask")
     b.set_xlabel(r"$\epsilon$")
     b.set_ylabel(r"$P(|\Delta|>\epsilon)$")
     b.plot([], [], "o", color=ps.C.grey, label=r"$\mathrm{med}\,|\Delta|$ at $P=1/2$")
