@@ -80181,8 +80181,8 @@ entries:
     - unchecked statements
   decisions:
   - D745
-  next: 'Merge branch guardrails2 (worktrees/guardrails2: guards i-v of 2026-12-03, a8ea1fa04..70306f3d2) into trunk after
-    the repo reviewer''s verdict on trunk...guardrails2'
+  next: Merge branch guardrails2 (guards i-vii, a8ea1fa04..f28e7c832) into trunk once the repo reviewer passes e64bed6e8..guardrails2
+    and trunk's backlog (FIX on preproc_settle 8d19f46c0's zng{1,2,3} one-trial configs, which preproc_settle's owner fixes)
   done_when: null
   notes_ref: null
   match: zz_guard_*
@@ -80216,13 +80216,11 @@ entries:
     context_at: '2026-12-03T12:10:30+00:00'
   step_why:
     1:
-      feeds: 'D745: the guards live in trunk'
+      feeds: 'D745 and Joaquin 2026-12-03 ''THEN FIX IT'': the guards live in trunk'
       if:
       - 'PASS: merge, remove the worktree with scripts/remove_worktree.sh, report each guard live'
       - 'FIX: fix in the worktree, re-check with the same reviewer'
-  step_waits:
-    '1': 'a reviewer: repo-reviewer ae0542586415f7827 re-check of trunk''s backlog (FIX on preproc_settle sweep_config_zng{1,2,3}_*_lr_fixed.yaml,
-      commit 8d19f46c0; guardrails2 passed at e64bed6e8, merge blocked only by trunk''s backlog)'
+  step_waits: {}
   handoff:
     state: 'Branch guardrails (worktrees/guardrails, 302b6944a..9ba38f800) holds: R1 plan.py C YAML parser (17-24 s -> 0.5
       s per plan call); C1/C2 config/decided.yaml + tools/decided.py + tests/test_decided_defaults.py + lr_law.require_audit;
