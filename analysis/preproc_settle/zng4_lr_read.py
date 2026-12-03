@@ -74,10 +74,10 @@ def plot():
     name = {"lloca": "LLoCa", "slim": "L-GATr slim"}
     for net in ("lloca", "slim"):
         t = sorted((v["lr"], v["med_abs_ln"]) for v in d["trials"].values() if v["net"] == net)
-        ax.plot(*np.array(t).T, "o-", color=sty[net], label=name[net] + ", current defaults")
+        ax.plot(*np.array(t).T, "o-", color=sty[net], label=name[net])
         ob, _ = best_trial(f"preproc_zngarch_{net}_z4g")
         ax.plot([ob["hp"]["training.lr"]], [old[net]["med_abs"]], "s", mfc="none", color=sty[net],
-                label=name[net] + ", earlier search best")
+                label=name[net] + ", earlier best")
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel(r"learning rate $\eta$")
     ax.set_ylabel(r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
