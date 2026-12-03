@@ -72624,7 +72624,7 @@ entries:
       ~17836-17841 now named; decisions D685-D687, D697, D737, D738, D746.'
   step_waits:
     '11': mechanical-worker a1748a0c9aeb88e64 (tree-level zero-shot resubmit and the sofar redraw)
-    '13': detach ltu_fttvb_drive (drive.py, 9 ftTvb d4-d6 searches with target_switch=vb, 830c1788c)
+    '13': detach ltu_fttvb_drive2 (ftTvb d4-d6 searches; restarted 22:05 with the node exclude)
     '15': detach ltu_hz16k_drive4 (30 searches 16000 steps; restarted with --retry-failed '.' after 12 trials were lost on
       ccwgslurm0106)
     '14': detach ltu_maitre_scr2 (30 Maitre scratch trials; restarted 22:05 with the node exclude, --retry-failed for the
@@ -73277,7 +73277,7 @@ entries:
     '10': '2026-12-03T14:57:32+00:00'
     '11': '2026-12-03T14:03:51+00:00'
     '12': '2026-12-03T14:03:52+00:00'
-    '13': '2026-12-03T15:20:12+00:00'
+    '13': '2026-12-03T21:06:51+00:00'
     '14': '2026-12-03T21:06:49+00:00'
     '15': '2026-12-03T20:24:53+00:00'
     '9': '2026-12-03T15:55:46+00:00'
