@@ -2032,10 +2032,36 @@ def cmd_owner(a):
                                           ", context %s" % o["context"] if o.get("context") else ""))
 
 
+# a submission the hand-off says comes next with nothing before it (2026-12-03 23:37: loop_transfer_uudd's owner closed
+# with "NEXT: site pick ..., then submit the 30 seed 43/44 reruns", args committed at cafc4202f, nothing sent; Joaquin:
+# "What do you mean there are 30 jobs you haven't even sent yet?"). A sentence that conditions it (on PASS, once, after,
+# waits, his go, review, design) is no ready submission.
+READY_SUBMIT = re.compile(r"\b(?:submit|send|launch|resubmit)\s+[^.;:()]{0,60}?\b(?:runs?|reruns?|jobs?|searches|trials?|"
+                          r"smokes?|pretrainings?|evals?|batch(?:es)?)\b", re.I)
+READY_COND = re.compile(r"\b(?:on (?:a )?PASS|once|when|after|if|until|unless|waits?|waiting|held|blocked|asked|needs? "
+                        r"(?:Joaquin|his)|his go|go from|approval|review|reviewer|design|submitted|sent|launched|"
+                        r"running|in flight)\b", re.I)
+
+
+def ready_unsent(text):
+    """The sentences of a hand-off's state that name a submission ready to go now (nothing conditions it)."""
+    out = []
+    for sen in re.split(r"(?<=\.)\s+(?=[A-Z(])|\bNEXT:\s*|\n+", text or ""):
+        m = READY_SUBMIT.search(sen)
+        if m and not READY_COND.search(sen[:m.start()]):
+            out.append(sen.strip())
+    return out
+
+
 def cmd_handoff(a):
     """The owner's hand-off: what the next owner needs, written before it closes (near CONTEXT_CLOSE)."""
     if not (a.state or "").strip() or not (a.running or "").strip():
         sys.exit("plan: a hand-off needs --state (where the work stands) and --running (what is in flight, or 'none')")
+    ready = ready_unsent(a.state)
+    if ready and not (a.unsent or "").strip():
+        sys.exit("plan: the hand-off leaves a submission ready and unsent: %s\nSubmit it now and record the runs (plan "
+                 "run), then write the hand-off with them under --running; or, when something outside the turn holds "
+                 "it, say what with --unsent \"<what holds it>\"" % "; ".join(x[:200] for x in ready))
     d0, st0 = load()
     left = owner_unmapped(entry(d0, a.id), d0, st0)
     if left:
@@ -2044,11 +2070,36 @@ def cmd_handoff(a):
     with transaction() as (d, st):
         e = entry(d, a.id)
         e["handoff"] = {k: v for k, v in (("state", a.state), ("decisions", a.decisions), ("ruled_out", a.ruled_out),
-                                          ("running", a.running), ("files", a.files)) if v}
+                                          ("running", a.running), ("files", a.files), ("unsent", a.unsent)) if v}
         e["handoff"]["written"] = now().isoformat()
         if owner_of(e):
             e["owner"]["state"] = "closed"
     print("plan: hand-off of %s written; its owner is closed, the next owner starts from it" % a.id)
+
+
+# a finding that answers a message of Joaquin's: its opening cites him with a date or his quoted words (2026-12-03: why slim is
+# slower, a preproc_settle finding at 13:51 UTC; at 22:58 he asked "did you do that? what is the verdict?" and the
+# main session, with nothing recording what had gone to him, told him wrongly it had never been sent)
+ANSWERS_HIM = re.compile(r"(?<!without )\bJoaquin\b[^.;)]{0,40}?(?:20\d\d-\d\d-\d\d|['\"\u2018\u201c])")
+RELAY_FROM = "2026-12-03"      # findings before the check existed are history, never listed
+
+
+def unsent_findings(d):
+    """[(entry, finding)] of running entries: findings answering Joaquin not yet marked sent (plan sent)."""
+    return [(e, f) for e in d["entries"] if e.get("status") in ("running", "waiting")
+            for f in e.get("findings") or [] if (f.get("at") or "") >= RELAY_FROM and not f.get("sent")
+            and ANSWERS_HIM.search((f.get("text") or "")[:200])]     # its subject, not a passing mention
+
+
+def cmd_sent(a):
+    """The main session sent Joaquin the finding recorded at --at (its minute): plan next stops listing it."""
+    with transaction() as (d, st):
+        fs = [f for f in entry(d, a.id).get("findings") or [] if (f.get("at") or "").startswith(a.at)]
+        if not fs:
+            sys.exit("plan: %s has no finding at %s (plan show %s lists them with their minute)" % (a.id, a.at, a.id))
+        for f in fs:
+            f["sent"] = now().isoformat()
+    print("plan: %d finding(s) of %s marked sent to Joaquin" % (len(fs), a.id))
 
 
 def cmd_finding(a):
@@ -2616,7 +2667,8 @@ def cmd_show(a):
             if e.get("handoff"):
                 print("    hand-off: " + json.dumps(e["handoff"]))
             for x in e.get("findings") or []:
-                print("    finding %s: %s" % ((x.get("at") or "")[:16], x.get("text")))
+                print("    finding %s%s: %s" % ((x.get("at") or "")[:16], " (sent to Joaquin %s)" % x["sent"][:16]
+                                                if x.get("sent") else "", x.get("text")))
 
 
 SEARCHED_MIN = 40             # characters: what was looked for before asking, named, not a token
@@ -3834,6 +3886,9 @@ def cmd_next(a):
         elif open_question(e):                   # D534: an unanswered hold is listed on every wake with its age
             print("OPEN %s: %.0f h unanswered, blocks %s: %s" % (
                 e["id"], ask_age_h(e), e.get("blocks") or "not recorded", e["ask"][:160]))
+    for e, f in unsent_findings(d):              # an answer to him that sits only on the plan
+        print("UNSENT %s finding %s answers Joaquin: send it to him (rewritten, CLAUDE.md), then plan sent %s --at %s: %s"
+              % (e["id"], f["at"][:16], e["id"], f["at"][:16], re.sub(r"\s+", " ", f["text"])[:240]))
     for e, why in done_problems(d, st):
         print("SUGGEST %s: marked done, but %s; plan reopen %s --why ..., or fix it (plan evidence --drop ...)" % (
             e["id"], why, e["id"]))
@@ -4165,7 +4220,10 @@ def main(argv=None):
     cmd("handoff", cmd_handoff, "the owner's hand-off before it closes (the next owner starts from it)", ID,
         A("--state", help="where the work stands (required)"), A("--decisions", help="what was decided, and why"),
         A("--ruled-out", help="what was ruled out"), A("--running", help="what is in flight, or 'none' (required)"),
-        A("--files", help="the files that matter"))
+        A("--files", help="the files that matter"),
+        A("--unsent", help="what outside the turn holds a submission the state names as next (else it is refused)"))
+    cmd("sent", cmd_sent, "mark a finding that answers Joaquin as sent to him (plan next lists it until then)", ID,
+        A("--at", required=True, help="the finding's time as plan show prints it, YYYY-MM-DDTHH:MM"))
     cmd("heard", cmd_heard, "map a message of Joaquin's to where it sits on the plan (owner close, compaction)",
         A("--said", required=True, action="append", help="the message's minute, YYYY-MM-DDTHH:MM UTC (repeatable: "
           "several messages mapped the same way)"), A("--entry"),
