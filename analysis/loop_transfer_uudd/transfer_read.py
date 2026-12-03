@@ -392,7 +392,7 @@ def sofar():
         ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(YLAB)
         ps.process_label(ax, LAB[p])
     ps.layout(fig); ps.apply_headroom(fig)
-    ps.legend(np.ravel(axs)[0], "upper right", ncol=2)
+    ps.legend(np.ravel(axs)[0], "lower left")
     ps.make_room(np.ravel(axs)[0])
     os.makedirs(FIG, exist_ok=True)
     ps.save(fig, os.path.join(FIG, "ltr_sofar")); plt.close(fig)
