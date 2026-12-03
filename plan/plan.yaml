@@ -60054,7 +60054,7 @@ entries:
     agent: a331421d16aeae130
     state: working
     since: '2026-12-03T00:41:33+00:00'
-    state_at: '2026-12-03T09:02:06.688000+00:00'
+    state_at: '2026-12-03T10:04:12.778000+00:00'
     context: 210156
     context_at: '2026-12-03T09:50:11+00:00'
   designs:
@@ -77051,9 +77051,9 @@ entries:
       - 'none affected: record the census as complete'
   owner:
     agent: add69ac9ea31d3449
-    state: stopped
+    state: working
     since: '2026-12-03T09:00:48.255000+00:00'
-    state_at: '2026-12-03T09:39:58.685000+00:00'
+    state_at: '2026-12-03T10:04:14.204000+00:00'
     context: 226977
     context_at: '2026-12-03T09:50:14+00:00'
   designs:
