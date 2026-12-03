@@ -60071,9 +60071,9 @@ entries:
         is adopted for good'
   owner:
     agent: a331421d16aeae130
-    state: stopped
+    state: working
     since: '2026-12-03T00:41:33+00:00'
-    state_at: '2026-12-03T00:54:40.306000+00:00'
+    state_at: '2026-12-03T01:12:43.489000+00:00'
     context: 100136
     context_at: '2026-12-03T00:58:57+00:00'
   designs:
@@ -69185,7 +69185,7 @@ entries:
     withdrawn_why: Joaquin's '1 yes' (2026-12-03T00:10) approves the ~179 GPU-h rerun under D737 and D738 that the ask priced
   owner:
     agent: ad2095010721bc980
-    state: working
+    state: closed
     since: '2026-12-02T21:14:52.904000+00:00'
     state_at: '2026-12-03T01:11:53.390000+00:00'
     context: 291633
@@ -71924,28 +71924,28 @@ entries:
       of Joaquin''s), fine_tune.target_stats own and lr_scale 1 (design; lr law on training.lr, HPO rule 2), evaluation.train_subsample
       2000 (train-subset eval only; canonical default 10000; no decision).'
   handoff:
-    state: '2026-12-02 21:10. Training curves done: collector fixed (d93301e03: single-process runs'' curves from trial result
-      files; pretrainings'' by hp idx), 65/65 collected; figures on val mu-MSE (log): ltr_trainpre (2 panels), ltr_train_<target>
-      (4 panels each, colour bar D_train), train_curves.py @3b394d9fa; captions with definitions in scratchpad cap3_*.txt
-      (check_caption OK), sent to the coordinator. Config differences vs canonical and convergence numbers recorded as a finding
-      (2026-12-02 ~15:30). D737 (no per-process standardization) invalidates the study''s setup: rerun priced at ~179 GPU-h
-      (train_curves.py cost @f2a57eaa4, data/train_cost.json: pretrain 18.4 + cells 106.6 training + ~54 overhead estimate
-      at 5 min/job), asked (GPU budget ask 21:09, holds step 6). Step 5: 18 seed reruns of the old setup on CC (16 pending
-      at 14:30) under plan wait; when they land, transfer_read collect/read/summarize/plot refills ltr_answer, labelled as
-      the per-process-standardized setup.,'
-    decisions: 'Joaquin''s: D702/D703/D706/D707/D721 (study), D736 (first 8 trials), D737 (no per-process standardization),
-      D738 (muon_wd 0.01, eta_min 1e-8 fixed). Mine: y axis val mu-MSE (the median measure is not logged during training;
-      coordinator''s instruction after the NLL version failed a cold read); per-process pretraining curves not available (only
-      NLL per process), so pooled mu-MSE; overhead 5 min/job in the rerun estimate is the generator''s CELL_OVERHEAD_MIN,
-      an estimate (measure it from the first rerun jobs); let the 18 old-setup reruns finish (already queued, ~4 GPU-h) and
-      read them as the old setup''s result.,'
-    ruled_out: NLL / symlog y axes on any figure for Joaquin; legend over data; y range far above the data
-    running: '18 GPU seed reruns of the old setup on CC (step 5 wait): FA-ccin2p3-fe760902 059a8e08 cb4b025d 1ca19721 7511736c
-      b4177752 b8493795 69462553 c6b018a7 cef8c11e 3a7f42a3 01e6b40c 2f53ca76 2f32141c 7f3f31bf b0ec2a9a 7a0ac74e 8b578f68'
-    files: analysis/loop_transfer_uudd/train_curves.py, analysis/loop_transfer_uudd/data/train_curves.json, analysis/loop_transfer_uudd/data/train_cost.json,
-      analysis/loop_transfer_uudd/transfer_read.py, analysis/loop_transfer_uudd/figs/ltr_trainpre.png, ltr_train_*.png, scratchpad
-      cap3_*.txt, handback3.txt
-    written: '2026-12-02T21:11:08+00:00'
+    state: '2026-12-03 ~02:10 UTC. D746 rerun (shared standardization D737, muon_wd 0.01 / eta_min 1e-8 D738, fine-tunes parent_shared
+      D746) in flight. Fixes: 0a2e2c96e + 03db05f59 (refuse_per_process_std refuses training fine-tunes with target_stats=own,
+      no opt-out; generators write parent_shared). Configs 81c7da4b2 (+4aefe3d18 fine-tunes repointed to trial_000*_r1). Design
+      passed 2026-12-03 (disk and overhead measured: cell dir <=9 MB, pretraining 28 MB; overhead 0.6-1.0 min per job; total
+      ~136 GPU-h of the ~179 approved). CPU checks passed (FA-ccin2p3-00e74499, 201cf224, cb6e0c9b, 1df74c79). Wave 1: 5 pretrainings
+      on Jean Zay, started 01:53, 0.13 s/step, end ~04:15-04:20 UTC, run dirs runs/ltu_pre_shstd_{T,TL1,TL2,TL3}/trial_0000_r1
+      and T/trial_0001_r1 (seed 43); scratch driver detach ltu_shstd_scratch_drive (30 searches, CC+lxplus, 8 trials, 3,3,2).
+      Next: scratch seed reruns (s43/s44 at each best, scripts/job_rerun_trial.sh); wave 2 = 30 fine-tune searches by drive.py
+      on sweep_config_ltumk_shstd_ft*.yaml once the parents exist (copy them to the chosen site; place by free disk read then:
+      CC if free-5GB >= 3.1 GB else lxplus), then 60 seed reruns + 45 controls from T seed 43 (trial_0001_r1); then transfer_read
+      beside the first run. Old setup: all 18 step-5 seed reruns ended clean (E13235); transfer_read collect/read/summarize/plot
+      to refill ltr_answer, labelled the per-process-standardized setup, not yet done.'
+    decisions: 'Joaquin: D737, D738, D746 (rerun approved, no own-stat fine-tunes), D736 (first 8 trials, no edge repairs).
+      Mine: no opt-out on the D746 refusal (repo-reviewer; departs from the coordinator''s ''same opt-out''); pretrainings
+      placed on Jean Zay by site pick after copying its pools from CC; Jean Zay excluded from the scratch driver (probe pools
+      not copied there).'
+    ruled_out: target_stats own for any fine-tune; searching muon_wd or eta_min; the 5-min-per-job overhead estimate
+    running: FA-jeanzay-d4c0ac40 63665ca1 5e897ff5 fdacdd3d 6d08b61f (pretrainings); detach ltu_shstd_scratch_drive (pid 3566851)
+    files: experiment.py refuse_per_process_std; tests/test_per_process_std_refusal.py; tests/test_parent_target_stats.py;
+      sweep/gen_transfer_pilot.py; sweep/sweep_config_ltu_pre_shstd_*.yaml; sweep/sweep_config_ltumk_shstd_*.yaml; scratchpad
+      ltu_sacct.txt, ltu_du.txt
+    written: '2026-12-03T01:12:19+00:00'
   step_why:
     5:
       feeds: ltr_answer with all 60 cells at 3 seeds
@@ -72275,9 +72275,9 @@ entries:
     decision: D729
   owner:
     agent: a1f0b388dac85e927
-    state: stopped
+    state: working
     since: '2026-12-02T22:08:11.997000+00:00'
-    state_at: '2026-12-02T23:46:05.555000+00:00'
+    state_at: '2026-12-03T01:12:41.422000+00:00'
     context: 202254
     context_at: '2026-12-03T00:07:05+00:00'
   findings:
