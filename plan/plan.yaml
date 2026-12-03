@@ -80214,7 +80214,19 @@ entries:
       2026-10-29T03:33 (an old tool option), 2026-11-17T01:19 (corrections in general): none names the read gate or this mistake-rule
       wording'
     blocks: read gate live; mistake-rule wording
-    blocks_steps: &id005 []
+    blocks_steps: []
+  - ask: 'Scope: four settings Joaquin holds. (1) .claude/settings.json PreToolUse: register send_check.py on Read (figure
+      read gate). (2) .claude/settings.json: brief_guard matcher ''Agent'' becomes ''Agent|SendMessage'' (his words and his
+      deliverable first, also in messages to running agents). (3) CLAUDE.md line 51: ''or a decision of mine names that work
+      and it stays under 100 GPU-h'' becomes ''or a decision of mine names that work and its estimate''s range reaches below
+      100 GPU-h'', with PLAN_BUDGET_RANGE=1 in settings env. (4) CLAUDE.md mistake rule: only a check, test or tool fix with
+      a replay test counts as the fix, never a rule edit alone. Apply which?'
+    at: '2026-12-03T12:13:21+00:00'
+    searched: 'CLAUDE.md: a change needing a setting I hold goes to me as a concrete diff; the main session tried (2)+(3)
+      at 2026-12-03 11:59 and the permission check refused, asking Joaquin to run it; no decision records his answer'
+    blocks: guards live on SendMessage, the budget-range rule, the read gate, the mistake-rule wording
+    blocks_steps: &id005
+    - 1
   owner:
     agent: a51d0ced6b69bd990
     state: working
@@ -80249,15 +80261,16 @@ entries:
       tests/test_plan_wait_checkable.py tests/test_plan_ask_settled.py tests/test_plot_style_bookkeeping.py tests/test_send_check_read_gate.py
       tests/test_submit_data_check.py
     written: '2026-12-03T00:54:44+00:00'
-  ask: 'Scope: two settings Joaquin holds. (1) Register the figure read gate in .claude/settings.json (PreToolUse Read ->
-    dispatch.py send_check.py). (2) CLAUDE.md mistake rule: only a check, test or tool fix with a replay test counts as the
-    fix, never a rule edit alone. Apply either?'
-  waiting_since: '2026-12-03T06:39:29+00:00'
-  searched: 'CLAUDE.md: a change needing a setting I hold goes to me as a concrete diff. Matched messages read by time: 2026-11-14T04:31
-    (a LaTeX template paste), 2026-10-26T17:18 (old hook warnings), 2026-11-16T20:00 (a writing-style skill), 2026-10-08T03:21
-    (diagram encoder), 2026-10-29T18:53 (rule contradictions in general), 2026-11-24T13:41 (B_simple), 2026-10-29T03:33 (an
-    old tool option), 2026-11-17T01:19 (corrections in general): none names the read gate or this mistake-rule wording'
-  blocks: read gate live; mistake-rule wording
-  blocks_steps: *id005
+  ask: 'Scope: four settings Joaquin holds. (1) .claude/settings.json PreToolUse: register send_check.py on Read (figure read
+    gate). (2) .claude/settings.json: brief_guard matcher ''Agent'' becomes ''Agent|SendMessage'' (his words and his deliverable
+    first, also in messages to running agents). (3) CLAUDE.md line 51: ''or a decision of mine names that work and it stays
+    under 100 GPU-h'' becomes ''or a decision of mine names that work and its estimate''s range reaches below 100 GPU-h'',
+    with PLAN_BUDGET_RANGE=1 in settings env. (4) CLAUDE.md mistake rule: only a check, test or tool fix with a replay test
+    counts as the fix, never a rule edit alone. Apply which?'
+  waiting_since: '2026-12-03T12:13:21+00:00'
+  searched: 'CLAUDE.md: a change needing a setting I hold goes to me as a concrete diff; the main session tried (2)+(3) at
+    2026-12-03 11:59 and the permission check refused, asking Joaquin to run it; no decision records his answer'
   step_waits_at:
     '1': '2026-12-03T12:10:39+00:00'
+  blocks: guards live on SendMessage, the budget-range rule, the read gate, the mistake-rule wording
+  blocks_steps: *id005
