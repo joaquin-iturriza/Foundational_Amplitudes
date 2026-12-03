@@ -276,9 +276,15 @@ def figures(res, g):
             ax2.set_yscale("log"); ax2.set_xlabel(lab)
             ax2.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
             lo_y, hi_y = ax2.get_ylim()
-            if hi_y / lo_y < 10:   # under a decade the log axis has no label: 2 to 5 plain ones
-                ax2.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(4, steps=[1, 2, 2.5, 5, 10]))
-                ax2.yaxis.set_major_formatter(matplotlib.ticker.StrMethodFormatter("{x:g}")); ax2.set_ylim(lo_y, hi_y)
+            tick = lambda mm: [c * 10.0 ** k for k in range(-4, 4) for c in mm if lo_y <= c * 10.0 ** k <= hi_y]
+            if len(tick((1,))) < 2:   # fewer than two decade labels: the sparsest 1-3 / 1-2-5 set with two, else plain
+                tk = next((t for t in map(tick, ((1, 3), (1, 2, 5), (1, 2, 3, 5))) if len(t) >= 2), None)
+                if tk:
+                    ax2.set_yticks(tk, [f"{v:g}" for v in tk])
+                else:
+                    ax2.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(4, steps=[1, 2, 2.5, 5, 10]))
+                    ax2.yaxis.set_major_formatter(matplotlib.ticker.StrMethodFormatter("{x:g}"))
+                ax2.set_ylim(lo_y, hi_y)
             if col == 0:
                 ax2.set_xscale("log")
             ax2.set_ylabel(r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$")
