@@ -3,9 +3,11 @@ paths: analysis/**/*.py, tools/plot_*.py, tools/kit_*.py, tools/*fig*.py, plot_s
 cmds: \bsavefig\b, \bplot\w*\.py\b, \bmake_fig\w*\.py\b
 tools: SendUserFile
 ---
+- A figure is drawn by `tools/plot.py <spec.json>` from a spec its reader writes; a figure type it lacks is added to
+  it, and a separate figure script only carries `# plot.py cannot: <why>`.
 - Save through `ps.save(fig, base)`, one file per figure, its panels and the legend inside one axes
   (`ps.legend`; `ps.legend_cell` and `ps.shared_legend` are refused on save): it writes `.png` and `.pdf` with the same
-  basename and `<base>.legend.txt`; never `fig.savefig`. A figure is drawn by `tools/plot.py <spec.json>` from a spec a reader writes, never by a new script of its own. Figures are gitignored (on disk, not committed). Single-format
+  basename and `<base>.legend.txt`; never `fig.savefig`. Figures are gitignored (on disk, not committed). Single-format
   exceptions go in `.claude/figure_pair_ignore.txt`.
 - Load the figure-style skill before drawing. Binding, whatever a sibling script does:
   - a figure reads without the text: what is compared is named on it by its short arm name (a legend entry, at most

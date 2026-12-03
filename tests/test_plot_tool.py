@@ -39,6 +39,34 @@ def test_guard_replay():
     assert _write(os.path.join(ROOT, "analysis/preproc_settle/zng4_lr_read.py"), old)[0] == 0   # an existing file
     assert _write("models/zz_new.py", old)[0] == 0                                              # not analysis/ or tools/
     assert _write("analysis/preproc_settle/zz_new.py", old + "\n# plot.py cannot: x\n")[0] == 2  # a reason, not a word
+    # the house API's other savers (repo-reviewer FIX 1)
+    assert _write("tools/zz_new.py", "fig, ax = plt.subplots()\nps.save_panels([fig], base)\n")[0] == 2
+
+
+def test_guard_edit(tmp_path):
+    """repo-reviewer FIX 2: a stub filled by Edit, and one more figure function in an existing script."""
+    d = tmp_path / "analysis" / "x"
+    d.mkdir(parents=True)
+    f = d / "reader.py"
+    f.write_text("import json\n\ndef collect():\n    pass\n")
+    env_root = str(tmp_path)
+    run = lambda inp: subprocess.run(["bash", GUARD], input=json.dumps(inp), capture_output=True, text=True,
+                                     env=dict(os.environ, CLAUDE_PROJECT_DIR=env_root)).returncode
+    body = "def plot():\n    fig, ax = ps.figure()\n    ps.save(fig, FIG)\n"
+    assert run({"tool_name": "Edit", "tool_input": {"file_path": str(f), "old_string": "    pass\n",
+                                                   "new_string": "    pass\n\n" + body}}) == 2
+    assert run({"tool_name": "MultiEdit", "tool_input": {"file_path": str(f), "edits": [
+        {"old_string": "    pass\n", "new_string": "    pass\n\n" + body}]}}) == 2
+    f.write_text("import json\n\n" + body)   # an existing figure script: changing its call passes, adding one does not
+    assert run({"tool_name": "Edit", "tool_input": {"file_path": str(f), "old_string": "ps.save(fig, FIG)",
+                                                   "new_string": "ps.save(fig, FIG + '_v2')"}}) == 0
+    assert run({"tool_name": "Edit", "tool_input": {"file_path": str(f), "old_string": "ps.save(fig, FIG)\n",
+                                                   "new_string": "ps.save(fig, FIG)\n\n" + body.replace("plot", "plot2")}}) == 2
+    f.write_text("# plot.py cannot: a 3D surface with a colour bar\n" + f.read_text())
+    assert run({"tool_name": "Edit", "tool_input": {"file_path": str(f), "old_string": "ps.save(fig, FIG)\n",
+                                                   "new_string": "ps.save(fig, FIG)\n\n" + body.replace("plot", "plot2")}}) == 0
+    assert run({"tool_name": "Edit", "tool_input": {"file_path": os.path.join(ROOT, "models/zz.py"),
+                                                   "old_string": "a", "new_string": body}}) == 0
 
 
 def test_kinds(tmp_path):
@@ -72,5 +100,6 @@ if __name__ == "__main__":
     import tempfile
     import pathlib
     test_guard_replay()
+    test_guard_edit(pathlib.Path(tempfile.mkdtemp()))
     test_kinds(pathlib.Path(tempfile.mkdtemp()))
     print("ok")
