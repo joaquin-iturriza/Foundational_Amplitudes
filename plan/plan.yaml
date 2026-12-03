@@ -59628,12 +59628,6 @@ entries:
       zng_collab_metrics.py collect and plot (tools/plot.py), curve test each (tools/kit_curves.py), redraw the three collaborator
       figures with current points at every n beside the _v1 versions listing the changes; again with the Z+4g search''s final
       best when waves 2/3 end'
-    23: 'Target histograms show what each network learns (Joaquin 2026-12-03): the Maitre curve is the trained A3 model''s
-      remainder ln|M|^2 - ln sum_t e^{c_t} D_t with its own learned c_t (target_hists.py maitre-remote @3208acd40, CPU job
-      FA-ccin2p3-e74506be on the A3 runs of maitre_spec: KIT u u~ g, u u~ g g 1e5 parents, Z+g n<=1 parent, Z+2g..4g D_ft
-      1e4 fine-tunes, t tbar one loop D_ft 1e4 fine-tune); catalog_v4 figures carry no Maitre curve (redrawn). When the job
-      ends: site logs > file, maitre-read, plot ee_uug ee_uugg zg zgg zggg zgggg ee_tt_loop, look, check_caption, hand back
-      beside the _v1 versions with the changes listed'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -60075,11 +60069,6 @@ entries:
       if:
       - 'all six finish clean: redraw and hand back'
       - 'a run breaks: read its log, fix, rerun under the same design'
-    23:
-      feeds: 'Joaquin''s question on the Maitre histograms: what the networks actually learn'
-      if:
-      - 'job ends clean: redraw and hand back'
-      - 'job breaks: read its log, fix, rerun'
   owner:
     agent: a9c53267844019ef5
     state: working
@@ -68858,7 +68847,6 @@ entries:
       2026-12-03T10:10
     '21': 'the D747 slim search zng4_slim_lr_defaults best trial: waves 2-3 wait on the wave-2 price answer (step 19)'
     '22': FA-ccin2p3-30b3cf91 FA-ccin2p3-c6f6acfa FA-ccin2p3-b158ca67 FA-ccin2p3-147ca45a FA-ccin2p3-2e17cb24 FA-ccin2p3-c5079450
-    '23': FA-ccin2p3-1205b6e5
   handoff:
     state: '2026-12-03 ~14:40 local. Collaborators'' three figures (MSE of standardised ln|M|^2; median |Delta|, Delta=|M|^2_pred/|M|^2_true-1;
       median |ln ratio|; against n) sent as v1 (figs/zng_collab_*_v1.png, data zng_collab_metrics_v1.json): n=4 current setup
