@@ -221,3 +221,12 @@ def test_paraphrase_of_read_code_passes_but_launched_still_refused():
           say("Joaquin, the context_guard fix is committed and tested.")]
     assert rc.refusals(cg)
     assert rc.refusals(base + [say("Joaquin, I checked the claim against the code and it holds.")]) == []
+
+
+def test_token_in_own_sendmessage_is_own_but_handback_only_refused():
+    msg = "Joaquin, the owner aims for at least 150 GB free on the cluster."
+    sm = {"type": "assistant", "message": {"role": "assistant", "content": [
+        {"type": "tool_use", "id": "s1", "name": "SendMessage", "input": {"message": "aiming for at least 150 GB free"}}]}}
+    assert rc.refusals([user("x"), sm, user("y")], [msg]) == []
+    hb = {"type": "user", "message": {"role": "user", "content": "<task-notification>150 GB free</task-notification>"}}
+    assert rc.refusals([user("x"), hb, user("y")], [msg]) == ["'150 GB'"]

@@ -34,6 +34,11 @@ CLAIM_MSG = ("notchecked_check: your message states run or job state (%r) and th
              "then say what it shows.")
 
 
+# an instruction to an agent ("the owner now lists ... and moves them ...") is future work, not run state
+ASKED = re.compile(r"\b(?:owner|agents?|worker|reviewer)\b[^.]*\b(?:lists?|moves?|will|is asked to|are asked to|"
+                   r"now (?:reads|checks|fixes|writes))\b", re.I)
+
+
 def _text(c):
     return c if isinstance(c, str) else " ".join(x.get("text", "") or json.dumps(x.get("content", "")) if isinstance(
         x, dict) else str(x) for x in c or [])
@@ -82,6 +87,8 @@ def unread_claims(records):
             if not (m and CONTEXT.search(sen)) or COND.search(sen[:m.start()]):
                 continue
             ids = {x for x in IDENT.findall(sen) if not re.fullmatch(r"[0-9]+", x)}
+            if not ids and ASKED.search(sen) and not re.search(r"\b(?:launched|submitted|started)\b", sen, re.I):
+                continue
             if not reads or (ids and not any(x in reads for x in ids)):
                 out.append(sen.strip()[:200])
     return out
@@ -93,7 +100,8 @@ def _claims(texts):
         t = re.sub(r"\"[^\"]*\"|\u201c[^\u201d]*\u201d", "", t)
         for sen in re.split(r"(?<=[.!?:])\s+|\n+", t):
             m = CLAIM.search(sen)
-            if m and CONTEXT.search(sen) and not COND.search(sen[:m.start()]):
+            if m and CONTEXT.search(sen) and not COND.search(sen[:m.start()]) and not (
+                    ASKED.search(sen) and not IDENT.search(sen) and not re.search(r"\b(?:launched|submitted|started)\b", sen, re.I)):
                 yield sen
 
 

@@ -117,6 +117,8 @@ def evidence(records):
             if x.get("type") == "tool_use" and r.get("type") == "assistant":
                 inp = json.dumps(x.get("input") or {})
                 figs += _figures(x)
+                if x.get("name") in ("SendMessage", "Agent", "Task"):    # what the main session itself wrote to an agent is its own
+                    reads.append(json.dumps(x.get("input") or {}, ensure_ascii=False))
                 if x.get("name") in PRIMARY and not REPORT_READ.search(inp):
                     uses[x.get("id")] = x
                     cmds.append(inp)

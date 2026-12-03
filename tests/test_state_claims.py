@@ -109,3 +109,11 @@ def test_other_items_open_run_event_passes():
     recs = [user("status?"), say("Joaquin, the 16k loop searches are launched.")]
     assert nc.open_failures(recs, lambda: OTHER_RUN) == []
     assert len(nc.open_failures(recs, lambda: OTHER_RUN + "\n" + E14396)) == 1
+
+
+def test_instruction_to_agent_is_no_state_claim():
+    s = ("Joaquin, The owner now lists our largest finished runs and caches on CC that nothing running or planned reads, "
+         "and moves them to lxplus EOS or Jean Zay's STORE the same way, aiming for at least 150 GB free.")
+    assert nc.unread_claims([user("x"), say(s)]) == []
+    assert nc.unread_claims([user("x"), say("Joaquin, the 16k searches are running.")])
+    assert nc.unread_claims([user("x"), say("Joaquin, the owner says the 16k searches are launched.")])
