@@ -34,7 +34,8 @@ for B in sys.argv[1:]:
     for f in glob.glob(f"{d}/results/*.json"):
         r = json.load(open(f))
         res[int(re.match(r"hp(\d+)_", os.path.basename(f)).group(1))] = {"val_curve": r["val_curve"],
-                                                                        "validate_every": r["validate_every"]}
+                                                                        "validate_every": r["validate_every"],
+                                                                        "val_steps": r.get("val_steps")}
     trials = []
     rd = lambda p: (gzip.open(p, "rt", errors="replace") if p.endswith(".gz") else open(p, errors="replace")).read()
     for f in sorted(glob.glob(f"{d}/error/*.err*")):   # finished sweeps keep their logs gzipped
@@ -77,6 +78,7 @@ def trials_for_read(d):
             r = v["results"].get(str(t["hp"]))
             ts.append({"hp_idx": t["hp"], "lr": t["lr"], "validate_every": r["validate_every"] if r else EVERY,
                        "val_curve": r["val_curve"] if r else t["log_curve"], "diverged_at": t["diverged"],
+                       "val_steps": r.get("val_steps") if r else None,
                        "timeout": t["timeout"], "from_log": r is None})
         out[b] = ts
     return out
@@ -102,7 +104,7 @@ def draw():
     for b, ts in sorted(tr.items(), key=lambda x: int(x[0])):
         print(f"B {b}: {len(ts)} trials; diverged " + ", ".join(f"hp {t['hp_idx']} at step {t['diverged_at']}"
               for t in ts if t["diverged_at"]) + "; timed out " + ", ".join(
-              f"hp {t['hp_idx']} at step {len(t['val_curve']) * t['validate_every']}" for t in ts if t["timeout"]))
+              f"hp {t['hp_idx']} at step {(t.get('val_steps') or [len(t['val_curve']) * t['validate_every']])[-1]}" for t in ts if t["timeout"]))
     # seconds per step, median per batch and GPU model
     sps = {}
     for b, v in d.items():
@@ -179,7 +181,7 @@ def draw():
             "n_diverged": sum(bool(t["diverged_at"]) for ts in tr.values() for t in ts),
             "n_timeout": sum(t["timeout"] for ts in tr.values() for t in ts),
             "diverged_at": {b: sorted(t["diverged_at"] for t in ts if t["diverged_at"]) for b, ts in tr.items()},
-            "timeout_at": {b: sorted(len(t["val_curve"]) * t["validate_every"] for t in ts if t["timeout"])
+            "timeout_at": {b: sorted((t.get("val_steps") or [len(t["val_curve"]) * t["validate_every"]])[-1] for t in ts if t["timeout"])
                            for b, ts in tr.items()}}
     for L in TARGETS:
         r, k = res[str(L)], "t%d" % round(-100 * L)

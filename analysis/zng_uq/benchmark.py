@@ -480,7 +480,7 @@ for d in sys.argv[1:]:
                      float(np.max(gi[fin])) if fin.any() else None, int((~fin).sum()),
                      float(np.median(ls[m][np.isfinite(ls[m])])) if np.isfinite(ls[m]).any() else None])
     out[d] = {"cfg": cfg, "val_mse": r.get("val_mse_curve"), "train_mse": r.get("train_eval_mse_curve"),
-              "val_nll": r.get("val_curve"), "best_step": r.get("best_step"), "n_steps": int(len(st)),
+              "val_nll": r.get("val_curve"), "best_step": r.get("best_step"), "val_steps": r.get("val_steps"), "n_steps": int(len(st)),
               "traintime_hours": r.get("traintime_hours"),
               "first_step": int(st[0]), "intervals": rows,
               "cols": ["end_step", "lr_end", "grad_norm_median", "grad_norm_max", "n_nonfinite", "train_nll_median"]}
@@ -642,7 +642,7 @@ def selection(steps, out):
             continue    # sweep trials (B1): heterosc_select mu_mse in sweep/sweep_config_tp_zng_hpo_<p>.yaml
         n = next(n for n, p in PROCS.items() if f"_uq_{p}_" in k)
         vm, vn = np.array(v["val_mse"], float) * STD[n] ** 2, np.array(v["val_nll"], float)
-        st = (np.arange(len(vm)) + 1) * v["cfg"]["validate_every"]
+        st = np.array(v.get("val_steps") or (np.arange(len(vm)) + 1) * v["cfg"]["validate_every"])
         i = int(np.where(st == v["best_step"])[0][0])
         im, inl = int(np.nanargmin(vm)), int(np.nanargmin(vn))
         res[k] = dict(n=n, best_step=v["best_step"], step_min_nll=int(st[inl]), step_min_mse=int(st[im]),
@@ -780,7 +780,7 @@ def d507fig(data, search, v2=False):
         t = next(t for t in sr[f"tp_zng_d1e4_{c}_zgggg"]["trials"]
                  if t["run_dir"].endswith("/" + tr) and t.get("site", site[c]) == site[c])
         every = t["best_step"] / (int(np.argmin(t["val"])) + 1)    # validation cadence from the best step's index
-        x = (np.arange(len(t["val"])) + 1) * every * bs
+        x = np.array(t.get("steps") or (np.arange(len(t["val"])) + 1) * every) * bs   # steps: val_steps when kept
         ax.plot(x, np.array(t["val"]) * s42["std"] ** 2, color=col, linestyle=ls, label=lab)
         res[c] = {"seeds": {}, "std": s42["std"]}
         res[c]["seeds"]["42"] = float(min(t["val"]) * s42["std"] ** 2)

@@ -102,7 +102,7 @@ def read(trials):
                 if row["lr_edge"] is False:   # an edge (or unknown) lr: S an upper bound, out of the fit
                     reach.append((int(b), Sb))
             else:
-                row["S_lower_bound"] = max((len(t["val_curve"]) * t["validate_every"] for t in ts
+                row["S_lower_bound"] = max(((t.get("val_steps") or [len(t["val_curve"]) * t["validate_every"]])[-1] for t in ts
                                             if t.get("val_curve")), default=None)
             rows.append(row)
         res = {"batches": rows}

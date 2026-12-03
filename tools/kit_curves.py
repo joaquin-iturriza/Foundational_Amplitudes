@@ -61,6 +61,8 @@ for d in sorted(glob.glob("runs/kit/kit_A*")):
         m = re.search(r"Val loss \(combined\): \S+ \| val_loss_no_reg: (\S+)", l)
         if m:
             vs.append((len(vs) + 1) * every); vv.append(float(m.group(1)))
+    it = (yaml.safe_load(open(d + "/config.yaml")).get("training") or {}).get("iterations")
+    vs = [min(s, it) for s in vs] if it else vs   # the counted multi-dataset steps: the last validation is the last step
     z = np.load(d + "/train_steps.npz")
     st, lo = z["step"], z["loss"]
     tr, prev = [], 0
@@ -332,7 +334,7 @@ for name, fname, f, rd in json.loads(base64.b64decode(sys.argv[1])):
         hp["ema"] = c.get("ema")
     rows.append({"file": fname, "hp": hp,
                  "val_loss": j.get("val_loss"), "best_step": j.get("best_step"), "run_dir": rd,
-                 "val": j.get("val_mse_curve"), "train": j.get("train_eval_mse_curve")})
+                 "val": j.get("val_mse_curve"), "train": j.get("train_eval_mse_curve"), "steps": j.get("val_steps")})
 print("KITHPO " + json.dumps(out))
 '''
 

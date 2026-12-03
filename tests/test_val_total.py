@@ -229,9 +229,24 @@ def test_steps_to_target():
     assert rt.steps_to_target(res, 1.0) == 100.0 and rt.steps_to_target(res, -4.0) is None
     assert rt._objective_value({"objective": "steps_to_target", "objective_target": -2.0}, res) == 250.0
     assert rt.steps_to_target({"val_curve": [0.0, float("nan"), -2.5], "validate_every": 100}, -2.0) == 300.0
+    # a run of 450 steps: its last validation at step 450, off the cadence (val_steps)
+    res2 = {"val_curve": [0.0, -1.0, -1.5, -1.8, -2.4], "validate_every": 100, "val_steps": [100, 200, 300, 400, 450]}
+    assert abs(rt.steps_to_target(res2, -2.0) - (400 + 50 / 3)) < 1e-9   # -1.8 at 400, -2.4 at 450
     try:
         rt._objective_value({"objective": "steps_to_target", "objective_target": -4.0}, res)
     except ValueError:
         pass
     else:
         raise AssertionError("a run that never reaches the target must fail the trial")
+
+
+def test_records_val_last_step():
+    # 2026-11-30: a validation on the last step enters the curves although off the cadence, so the last-step
+    # selection compares it (before: it compared the previous validation's value); step -1 (step 0's read) is on cadence
+    from types import SimpleNamespace
+    from base_experiment import BaseExperiment
+    me = SimpleNamespace(cfg=SimpleNamespace(training=SimpleNamespace(validate_every_n_steps=1000, iterations=489)))
+    rec = lambda step: BaseExperiment._records_val(me, step)   # noqa: E731
+    assert rec(488) and not rec(487) and rec(-1)
+    me.cfg.training.iterations = 2000
+    assert rec(999) and rec(1999) and not rec(488)

@@ -109,7 +109,7 @@ for f in sorted(glob.glob("sweeps/%s/results/*.json")):
         for p in k.split("."):
             x = x.get(p) if isinstance(x, dict) else None
         return x
-    out["trial_" + hp[2:]] = {"val_loss": d["val_loss"], "best_step": d["best_step"], "validate_every": d["validate_every"],
+    out["trial_" + hp[2:]] = {"val_loss": d["val_loss"], "best_step": d["best_step"], "validate_every": d["validate_every"], "val_steps": d.get("val_steps"),
         "val_curve": d["val_curve"], "val_mse_curve": d["val_mse_curve"], "val_loss_step0": d.get("val_loss_step0"),
         "hps": {k: get(k) for k in %r}}
 print("TRIALS " + json.dumps(out))
@@ -180,7 +180,7 @@ def summary(a):
         rows[tag] = {"W": float(W.mean()), "S": float(S.mean()), "NLL": float((W + S).mean()), "MSE": float(M.mean()),
                      "n_proc": int(keep.sum())}
         if tag in tr:
-            t = tr[tag]; i = t["best_step"] // t["validate_every"] - 1
+            t = tr[tag]; i = (t["val_steps"].index(t["best_step"]) if t.get("val_steps") else t["best_step"] // t["validate_every"] - 1)
             rows[tag].update(logged_nll=t["val_loss"], logged_mse_at_best=t["val_mse_curve"][i],
                              min_logged_mse=float(np.min(t["val_mse_curve"])), lr_scale=t["hps"]["fine_tune.lr_scale"])
     T = sorted(k for k in rows if k in tr)

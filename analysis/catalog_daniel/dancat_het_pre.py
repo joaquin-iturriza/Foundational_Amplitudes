@@ -36,7 +36,7 @@ def main():
             a1.plot(s[-1:], nll[-1:], "x", color=cols[k]); a2.plot(s[-1:], mse[-1:], "x", color=cols[k])
         a1.plot(s, nll, color=cols[k], label=lab)
         a2.plot(s, mse, color=cols[k])
-        print(f"{k} best {r['val_loss']:.3f} at step {r['best_step']}, mu-MSE at the best step {r["val_mse_curve"][r["best_step"] // r["validate_every"] - 1]:.3g}, test {r['test_loss']:.3g}, "
+        print(f"{k} best {r['val_loss']:.3f} at step {r['best_step']}, mu-MSE at the best step {r["val_mse_curve"][r["val_steps"].index(r["best_step"]) if r.get("val_steps") else r["best_step"] // r["validate_every"] - 1]:.3g}, test {r['test_loss']:.3g}, "
               f"{r['traintime_hours']:.1f} h")
     a1.set_xlabel("step"); a1.set_ylabel("validation het. loss")
     a2.set_yscale("log"); a2.set_xlabel("step"); a2.set_ylabel(r"validation MSE of $\mu$")
