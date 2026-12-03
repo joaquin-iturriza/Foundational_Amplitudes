@@ -69036,6 +69036,7 @@ entries:
       @3e1c59ee9'
     9: Seed reruns s43/s44 of the 56 finished searches' first-8 bests and the 45 ftT controls from T seed 43 (scripts/job_rerun_trial.sh,
       args in scratchpad rerun_args.txt), submitted by a mechanical-worker at site pick's width
+    10: CPU smoke of the V/B fine-tune (ftTLvb g g -> t t~ d4) from the V/B TL3 smoke parent, FA-ccin2p3-e17d70ff
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -72182,6 +72183,11 @@ entries:
       if:
       - 'all 157 end clean: full read (transfer_read collect/read/summarize/plot with LTR_FAM=ltumk_shstd_)'
       - 'some break: owner reads the logs, fixes, reruns those'
+    10:
+      feeds: 'D748: the V/B fine-tune launch path'
+      if:
+      - 'exit 0 through the sigma stage: the 15 ftTLvb searches go out by drive.py once the pretrainings end'
+      - 'fails: read the log, fix in the fine-tune path, rerun the smoke'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
