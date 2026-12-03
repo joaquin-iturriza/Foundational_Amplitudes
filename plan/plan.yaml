@@ -69156,10 +69156,13 @@ entries:
     - FA-ccin2p3-1df74c79
     - FA-ccin2p3-201cf224
     - FA-ccin2p3-29a954c0
+    - FA-ccin2p3-5f5b5ec8
     - FA-ccin2p3-779ffb09
     - FA-ccin2p3-b3b439d4
+    - FA-ccin2p3-c213b1cc
     - FA-ccin2p3-cb6e0c9b
     - FA-ccin2p3-e6b1a0f4
+    - FA-ccin2p3-ea2da54a
     commit: cc7acecd2
     paths:
     - analysis/loop_transfer_uudd/data/train_curves.json
