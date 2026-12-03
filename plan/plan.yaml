@@ -59628,6 +59628,9 @@ entries:
       zng_collab_metrics.py collect and plot (tools/plot.py), curve test each (tools/kit_curves.py), redraw the three collaborator
       figures with current points at every n beside the _v1 versions listing the changes; again with the Z+4g search''s final
       best when waves 2/3 end'
+    23: 'Joaquin 2026-12-03 asked what the Maitre histogram shows in the figure Michael refers to; the main session asked
+      him which figure. If it is target_ee_tt_loop.png: the Maitre curve is ln|V| - ln sum_t D_t (unit coefficients), not
+      a target T = ln(|M|^2/F); relabel that curve and redraw beside the version sent'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -60067,6 +60070,11 @@ entries:
       if:
       - 'all six finish clean: redraw and hand back'
       - 'a run breaks: read its log, fix, rerun under the same design'
+    23:
+      feeds: Joaquin's reply to Michael Kraemer on the target definitions
+      if:
+      - 'he names target_ee_tt_loop.png: relabel the Maitre curve as ln(|V|/sum_t D_t) and redraw'
+      - 'he names another figure: read that figure''s producer and answer for it'
   owner:
     agent: ab19cd8231553a2fc
     state: stopped
