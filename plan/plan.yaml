@@ -69106,7 +69106,7 @@ entries:
     '19': '2026-12-03T10:10:22+00:00'
     '20': '2026-12-03T01:53:58+00:00'
     '21': '2026-12-03T10:10:31+00:00'
-    '22': '2026-12-03T13:19:45+00:00'
+    '22': '2026-12-03T13:36:51+00:00'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
