@@ -68580,6 +68580,14 @@ entries:
       CC wait 12.7 h, Jean Zay 240 free GPUs, plan all 6 on Jean Zay, ~15 h). CPU config checks FA-ccin2p3-0d48357c (LLoCa)
       and -81afea3d (slim): float32, cosine, no EMA; slim trained 2 steps and scored 2000 train events; LLoCa trained and
       entered its sigma stage; both still running at 01:44 (end not read).'
+  - at: '2026-12-03T01:17:33+00:00'
+    text: '2026-12-03 ~02:20 local. All three LLoCa wave-1 trials, which the driver had placed on Jean Zay (FA-jeanzay-b5f150d1,
+      -461214f7, -c8666261), failed at data load: $DATA_DIR/zng_uq/uq2_zgggg.h5 was absent there (E13233/E13234). Copied uq2_zg/zgg/zggg/zgggg.h5
+      from CC to Jean Zay (site copy; sizes equal CC; zgggg sha256 d891f027... matches). Root cause: drive.py''s pool check
+      matched ''CACHED'' anywhere in site run''s output, and site run echoes the command, so a crashed check passed. Fixed
+      in ae815c209: CACHED and MISSING are now matched as whole words. Tested on three outputs: a crash defers, CACHED passes,
+      MISSING submits a prebuild. Trials requeued without penalty (--retry-failed); a duplicate driver from the earlier restart
+      was found and stopped. One driver now runs: detach zng4_lr_defaults_wave1e. lxplus already holds the uq2 files.'
   step_waits:
     '5': 'on or after 2026-12-03T09:00: step 18''s slim production runs submitted by detach zngarch_prod6 (slim search ends
       ~Dec 3 07:00); laststep-val (repo reviewer PASS at 8f28bfc0a, merges cleanly into trunk at 32f6b64ed) is merged then'
