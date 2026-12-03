@@ -71811,7 +71811,12 @@ entries:
       FA-jeanzay-70d7bf40 FA-jeanzay-e380aeca FA-jeanzay-b01685a8 FA-jeanzay-1f339ead FA-jeanzay-9e2e2921 FA-jeanzay-fc168488
       FA-jeanzay-8619a8b9 FA-jeanzay-b3767297 FA-jeanzay-d49969aa FA-jeanzay-d5ae6465 FA-jeanzay-249cde0f FA-jeanzay-9b70d67c
       FA-jeanzay-da3ecaff FA-jeanzay-9378b3ee FA-jeanzay-f9d5ffb8 FA-jeanzay-1b5afa74 FA-jeanzay-52faa69c FA-jeanzay-7396fcd4
-      FA-jeanzay-02a31acc FA-jeanzay-85602967 FA-jeanzay-610c5932 '
+      FA-jeanzay-02a31acc FA-jeanzay-85602967 FA-jeanzay-610c5932 FA-jeanzay-d6d922bf FA-jeanzay-6981ff60 FA-jeanzay-ea21aaff
+      FA-jeanzay-e67b2a6b FA-jeanzay-9cfb4f08 FA-jeanzay-3858a2ac FA-jeanzay-b2435161 FA-jeanzay-ba50fd22 FA-jeanzay-e8043ff3
+      FA-jeanzay-b9d12d45 FA-jeanzay-b843f7f4 FA-jeanzay-1479be50 FA-jeanzay-3bcac09e FA-jeanzay-f004f8ae FA-jeanzay-b4e78e05
+      FA-jeanzay-0f0ffce8 FA-jeanzay-81afdd3a FA-jeanzay-8561b052 FA-jeanzay-8dcdde7d FA-jeanzay-e772f306 FA-jeanzay-c13547ac
+      FA-jeanzay-c665059e FA-jeanzay-16ed1f26 FA-jeanzay-833d754b FA-jeanzay-8da0d9a5 FA-jeanzay-4e4702a4 FA-jeanzay-8ff5163d
+      FA-jeanzay-008a394a FA-jeanzay-e70569c3 FA-jeanzay-49a47e4b '
     '10': detached job ltu_seedreruns_jz3_smoke (submits the smoke after 15:32 UTC, when the GPU gate's 60-min window clears;
       its end resumes the owner)
     '11': FA-jeanzay-e6d68404 FA-jeanzay-90f51107 FA-jeanzay-8bfc7651 FA-jeanzay-ef11e31a
@@ -72368,7 +72373,7 @@ entries:
     '6': '2026-12-03T06:06:55+00:00'
     '7': '2026-12-03T11:37:28+00:00'
     '8': '2026-12-03T13:26:48+00:00'
-    '9': '2026-12-03T13:39:13+00:00'
+    '9': '2026-12-03T13:40:50+00:00'
     '10': '2026-12-03T13:39:19+00:00'
     '11': '2026-12-03T12:58:04+00:00'
     '12': '2026-12-03T13:02:17+00:00'
