@@ -59597,10 +59597,6 @@ entries:
   - D675
   - D730
   next:
-    5: 'Fix base_experiment.train''s last-step validation (a run whose iterations are not a multiple of validate_every_n_steps
-      selects on the previous validation; _validate appends only on cadence steps): append on the last step with a per-entry
-      step record (run_trial.py val_curve x validate_every and kit_curves read curves by index), test, worktree, repo review;
-      merged only after the test''s last runs'
     18: 'D672 (b) (Joaquin 2026-11-30, Suprio''s text backups/suprio_target/zng_protocol_2026-12-01.txt; part (a) done: L-GATr
       slim at upstream lgatr''s current layout, model.net.layout 2.0, merged f9329fc80): LLoCa against L-GATr slim per n=1..4,
       HETEROSC and MSE separate runs, Suprio''s data/target/batch 1024/2e5 steps, MuonAdamW + WSD, one 8-trial single-fidelity
@@ -60034,11 +60030,6 @@ entries:
     - 18
     - 19
   step_why:
-    5:
-      feeds: correct checkpoint selection of every later run
-      if:
-      - 'the test''s last runs submitted: merge'
-      - 'a reader breaks on the extra point: fix it in the same change'
     18:
       feeds: 'D672: which architecture (LLoCa or L-GATr slim) on Suprio''s Z+ng setup adapted to ours'
       if:
