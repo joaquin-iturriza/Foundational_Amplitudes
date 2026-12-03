@@ -72637,8 +72637,7 @@ entries:
       FA-ccin2p3-9195b94f FA-ccin2p3-aa044fd3 FA-ccin2p3-b5b31273 FA-ccin2p3-b7cfbddc FA-ccin2p3-bb8dd9b8 FA-ccin2p3-ef0df568 '
     '8': detach ltu_fttlvb_drive2 (15 ftTLvb searches, 8000 steps; restarted 21:2x for the node exclude)
     '16': detach ltu_fttlvb16k_drive2 (6 ftTLvb16k searches; restarted for the node exclude)
-    '17': detach ltu_maitre_ftT_drive (10 Maitre ftT searches from ltu_pre_maitre_T/trial_0000, FA-ccin2p3-d0b9df75, copied
-      to lxplus and Jean Zay md5-identical)
+    '17': detach ltu_maitre_ftT_drive (10 Maitre ftT searches, parent FA-ccin2p3-d0b9df75)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -73293,7 +73292,7 @@ entries:
     '21': '2026-12-03T20:24:00+00:00'
     '8': '2026-12-03T20:24:01+00:00'
     '16': '2026-12-03T20:24:02+00:00'
-    '17': '2026-12-03T21:08:17+00:00'
+    '17': '2026-12-03T21:08:48+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
