@@ -356,7 +356,8 @@ def summarize():
 
 
 # zero shot (Joaquin 2026-12-03 'could you plot the zero shoot performance as a horizontal line of each pretrained
-# model?'): tools/zero_shot_parent.py --split test --eval-subsample 5000 --signed-magnitude on Jean Zay, one save dir
+# model?'): tools/zero_shot_parent.py --split test --eval-subsample 5000 (the whole 5000-event test pool of each
+# one-loop target, the events the curves' preds_test.npz hold) --signed-magnitude on Jean Zay, one save dir
 # per parent under $SCRATCH (scripts/job_zero_shot_parent.sh, ZS_SAVE); the parent's prediction under its pooled
 # standardization (parent_shared), no fine-tuning step
 ZS = {"ftT": "ltu_zs_shstd_T", "ftTL": {"uubar_ddbar_qcdborn_nlo": "ltu_zs_shstd_TL1", "uubar_ZZ_nlo": "ltu_zs_shstd_TL2",
@@ -366,10 +367,12 @@ ZSHORT = {"ftT": "tree-level, zero shot", "ftTL": "tree + one-loop, zero shot"}
 
 
 def zeroshot():
-    """data/transfer_zeroshot.json: median |q - t| = med|ln(|V_pred|/|V_true|)| of each parent on each target's test
-    events (t, q: ln of |target| as zero_shot_parent.py saves them; the truth's abslog floor share beside it)."""
+    """data/transfer_zeroshot.json: median |q - t_raw| = med|ln(|V_pred|/|V_true|)| of each parent on each target's
+    5000 test events (the whole test pool, as the curves' preds_test.npz), q the parent's prediction as
+    zero_shot_parent.py saves it, t_raw = ln|V| + ln F from the pool's raw truth (the saved t is clipped at the abslog
+    floor on ~1% of events, the curves' truth is not); the saved t must equal t_raw off the floor, row by row."""
     from common.readers import site_python
-    script = ("import json, os, sys, numpy as np\n"
+    script = ("import glob, json, os, sys, numpy as np\n"
               "out = {}\n"
               "for a in sys.argv[1:]:\n"
               "    d, p = a.split(':')\n"
@@ -377,17 +380,24 @@ def zeroshot():
               "    if not os.path.exists(f):\n"
               "        out[a] = None; continue\n"
               "    z = np.load(f)\n"
-              "    out[a] = {'med_abs_ln': float(np.median(np.abs(z['q'] - z['t']))), 'n': int(len(z['t'])),\n"
-              "              'frac_at_floor': float(np.mean(z['at_floor']))}\n"
+              "    g = sorted(glob.glob(os.path.join(os.environ['DATA_DIR'], p + '_[0-9]*-[0-9]*GeV_test_*amplitudes.npy')))\n"
+              "    v = np.load(g[0], mmap_mode='r')[:len(z['t']), -1]\n"
+              "    lf = z['logF'] if len(z['logF']) == len(v) else np.zeros(len(v))\n"
+              "    tr = np.log(np.abs(v)) + lf\n"
+              "    off = ~z['at_floor'].astype(bool)\n"
+              "    dev = float(np.max(np.abs(tr[off] - z['t'][off])))\n"
+              "    out[a] = {'med_abs_ln': float(np.median(np.abs(z['q'] - tr))), 'n': int(len(v)), 'pool': g[0],\n"
+              "              'frac_at_floor': float(np.mean(~off)), 'max_dev_off_floor': dev}\n"
               "print('LTRZS ' + json.dumps(out))\n")
     args = [f"{ZS['ftT']}:{p}" for p in PROBES] + [f"{ZS['ftTL'][p]}:{p}" for p in PROBES]
     r = site_python(script, args, "LTRZS", site="jeanzay")
+    for k, v in r.items():   # the saved truth and the pool's row by row: same events in the same order
+        assert v is None or v["max_dev_off_floor"] < 1e-3, f"zeroshot: {k} is not the test pool row by row ({v})"
     out = {"src": "analysis/loop_transfer_uudd/transfer_read.py zeroshot", "split": "test", "cells": {}}
     for p in PROBES:
         out["cells"][p] = {"ftT": r[f"{ZS['ftT']}:{p}"], "ftTL": r[f"{ZS['ftTL'][p]}:{p}"]}
     json.dump(out, open(ZSJ, "w"), indent=1)
     print(json.dumps(out["cells"], indent=1))
-
 
 def sofar():
     """The results so far (Joaquin 2026-12-03 'can you show the results we have for now?'), one figure per target
