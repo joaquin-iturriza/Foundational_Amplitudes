@@ -80902,12 +80902,10 @@ entries:
     blocks_steps: &id005
     - 1
   owner:
-    agent: a10c030b13864d8ce
-    state: stopped
-    since: '2026-12-03T12:45:56.325000+00:00'
-    state_at: '2026-12-03T13:23:53.442000+00:00'
-    context: 251545
-    context_at: '2026-12-03T13:30:12+00:00'
+    agent: a712ae2f81c46383e
+    state: working
+    since: '2026-12-03T14:57:48+00:00'
+    state_at: '2026-12-03T14:57:48+00:00'
   step_why:
     1:
       feeds: 'D745: the guards live'
