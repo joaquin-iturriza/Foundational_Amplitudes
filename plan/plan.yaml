@@ -78255,7 +78255,6 @@ entries:
   step_waits:
     '2': qn_embedding's 4a setups (storyline 4a conditioning arms) and D623's finalized critical_batch protocol before any
       GPU job
-    '8': FA-ccin2p3-2c8f9428 (collect, afterok the pairs read FA-ccin2p3-80729ae1); then copy_test.py on its COLLECT
     '9': the next owner of extrap_explain (hand-off 2026-12-02; previous owner closed at the context limit)
   targets:
   - batch: smoke
@@ -79056,8 +79055,7 @@ entries:
       near threshold (pred/true about 0.6 below 100 GeV, rising to about 2-3 above 1 TeV) rather than on its own: a lean the
       per-event measure does not see (as for t t~ gamma). Not yet quantified by the distribution lean D (mimic_kin), and the
       figure''s lower panels lack y tick labels (lower right has none): not sendable yet.'
-  step_waits_at:
-    '8': '2026-12-03T06:52:07+00:00'
+  step_waits_at: {}
 - id: hp_defaults
   title: Settle the default hyperparameters from every run we have
   question: From every run and search we have, how do the optimal HPs (lr, batch, warm-up, regularisation, EMA, ...) depend
