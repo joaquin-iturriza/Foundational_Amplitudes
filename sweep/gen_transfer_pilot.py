@@ -330,7 +330,7 @@ def main():
                     help="the decided setup (CANON: Muon, HETEROSC, R as in eq. 3, the template's space, lr from "
                          "sweep/lr_law.py); cells need --family and --bw-off")
     ap.add_argument("--vob", action="store_true", help="with --canonical: the V/B x exact Born arm (R off)")
-    ap.add_argument("--ltu-pre", action="store_true", help="with --canonical: MK's four pretraining configs (ltu_pre_slim_<X>)")
+    ap.add_argument("--ltu-pre", action="store_true", help="with --canonical: MK's four pretraining configs (<--family or ltu_pre_slim>_<X>)")
     a = ap.parse_args()
     if a.set and not a.family:   # a --set cell must not share the default family's names and overwrite its configs
         ap.error("--set needs --family (a name prefix of its own)")
@@ -350,7 +350,7 @@ def main():
         FIXED["data.target_propagators"] = "false"
         lr, law = canon_lr("pretraining", T_LADDER)
         # n_trials 1: each pretraining runs once as a detached trial at fixed HPs (the design); never a search
-        out = [write(f"ltu_pre_slim_{x}", r, T_LADDER, [lr] + CANON_SPACE, lr_law=law, n_trials=1,
+        out = [write(f"{a.family or 'ltu_pre_slim'}_{x}", r, T_LADDER, [lr] + CANON_SPACE, lr_law=law, n_trials=1,
                      head=f"MK's story line, pretraining {x} ({r}), {T_LADDER} steps, canonical setup, factors off.")
                for x, r in LTU_PRE.items()]
         print("\n".join(os.path.relpath(p, ROOT) for p in out))
