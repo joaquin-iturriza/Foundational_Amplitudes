@@ -69189,9 +69189,9 @@ entries:
     withdrawn_why: Joaquin's '1 yes' (2026-12-03T00:10) approves the ~179 GPU-h rerun under D737 and D738 that the ask priced
   owner:
     agent: a0ec2f7d5f2a0fbfd
-    state: working
+    state: stopped
     since: '2026-12-03T01:14:02+00:00'
-    state_at: '2026-12-03T05:58:50.274000+00:00'
+    state_at: '2026-12-03T06:08:02.101000+00:00'
     context: 231743
     context_at: '2026-12-03T06:14:07+00:00'
   designs:
@@ -72295,9 +72295,9 @@ entries:
     decision: D729
   owner:
     agent: a1f0b388dac85e927
-    state: working
+    state: stopped
     since: '2026-12-02T22:08:11.997000+00:00'
-    state_at: '2026-12-03T05:58:47.714000+00:00'
+    state_at: '2026-12-03T06:10:05.795000+00:00'
     context: 247806
     context_at: '2026-12-03T06:14:08+00:00'
   findings:
