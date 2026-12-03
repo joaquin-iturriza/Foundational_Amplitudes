@@ -80935,8 +80935,7 @@ entries:
       if:
       - 'PASS: commit, merge into trunk, hand the main session the settings.json Stop registration diff'
       - 'FIX: fix, continue the same reviewer'
-  step_waits:
-    '2': repo-reviewer a6b8a5b04bd7bfe79
+  step_waits: {}
   handoff:
     state: 'Branch guardrails (worktrees/guardrails, 302b6944a..9ba38f800) holds: R1 plan.py C YAML parser (17-24 s -> 0.5
       s per plan call); C1/C2 config/decided.yaml + tools/decided.py + tests/test_decided_defaults.py + lr_law.require_audit;
@@ -80968,7 +80967,6 @@ entries:
     2026-12-03 11:59 and the permission check refused, asking Joaquin to run it; no decision records his answer'
   step_waits_at:
     '1': '2026-12-03T12:10:39+00:00'
-    '2': '2026-12-03T15:03:58+00:00'
     '3': '2026-12-03T13:20:06+00:00'
   blocks: guards live on SendMessage, the budget-range rule, the read gate, the mistake-rule wording
   blocks_steps: *id005
