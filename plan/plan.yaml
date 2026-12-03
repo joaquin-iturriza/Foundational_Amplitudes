@@ -72479,6 +72479,25 @@ entries:
       of each trial on CC); settings <- D737, D738, D746; no-op for one process <- experiment.py 2721-2731; band <- the passed
       D746 design; cost <- train_cost.json medians; disk <- df on CC 2026-12-03; GPU budget <- CLAUDE.md (under 30 GPU-h:
       run)'
+    fix_at: '2026-12-03T16:57:17+00:00'
+    fix: 'Check 5 (prior): the prior omits two results on question (b), whether Muon''s weight decay and the cosine''s final
+      learning rate move the result: docs/results.tex ~7404-7407 (Muon vs AdamW search: Muon flat between 0.00286 and 0.00322
+      over weight decay 1e-3..0.3, ''neither second HP, over two decades, moves its optimizer by as much as the gap between
+      them'') and tab:searchspace ~9111/9135 (cosanneal_eta_min the weakest knob, Spearman 0.20, optima span the full range,
+      ''fix ~1e-8''). Both predict B ~ A. Name them in prior with their numbers, and say in the outcome why B is still run
+      (different setting: single-process fine-tunes at D_train 10^3-10^4, 4576-8000 steps, the trials'' wd 1.3e-3..3.3e-2
+      against 0.01), or drop B if that does not hold. Plan text: step 20 (''next 20'') still describes the old X1/X2 design
+      (15 runs, ~4 GPU-h, X1 = wd/eta only, X2 = parent swap); rewrite it to the A/B design (18 runs, ~4.5 GPU-h, the exact
+      overrides per arm) so whoever submits launches what was reviewed. Wording: the u u~ -> Z Z 10^3 scratch cell (ltumk_slim_scr_uubar_ZZ_nlo_d6/trial_0128)
+      is scratch on R (config: target_physics_factor true, target_over_born false), not ''scratch on V''; fix the measure
+      and fixed fields (''target R (V for the scratch-on-V cell)''). Also say what the scratch B reproduction tests (code
+      and GPU drift between the two runs: old on CC V100, new trials partly on Jean Zay A100 / CC H100 with tf32 on), and
+      record the GPU model of every run in the read. Everything else holds: numbers in transfer_sofar.json @4040115ee confirmed
+      (Z Z scr 3.28e-4 [2.65,3.72] vs 2.55e-3 [1.74,2.61]; Z Z ftT 1.49e-4 [1.45,1.55] vs 3.75e-4 [3.21,4.36]; g g -> t t~
+      ftT d8 9.82e-5 [9.57,10.35] vs 1.70e-4 [1.45,2.08]; 45 of 60 cells worse, median ratio 1.30, worst 17.6); the g g ->
+      t t~ d8 config diff on CC shows only the named keys differ (plus the allow_per_process_std guard, no effect for one
+      process); one-process shared standardization is a no-op (experiment.py 2721-2731); CC /sps/lpnhe 7.3 GB free, rerun
+      dirs 7.9 MB; job_rerun_trial.sh writes the eval_delta read.'
   step_waits:
     '8': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
     '11': mechanical-worker a1748a0c9aeb88e64 (tree-level zero-shot resubmit and the sofar redraw)
