@@ -67932,6 +67932,30 @@ entries:
     sources: 1.51 <- the measured Z+ng three-seed spread (analysis/finetune_mechanism/data/d539s.json), as in D747's passed
       design; one seed <- D645; lr from n=4 <- the coordinator's brief 2026-12-03 for Joaquin's request (one run per network
       per n at its n=4 best lr)
+    fix_at: '2026-12-03T11:58:34+00:00'
+    fix: '(1) Not a repeat / prior incomplete: the prior omits zng_uq_benchmark, which already has per-n LLoCa results on
+      Suprio''s Z+1g..4g data: the per-n DyHPO searches tp_zng_hpo_zg/zgg/zggg/zgggg (analysis/zng_uq/data/b1_search.json),
+      the D498 protocol test arm ''ours at batch 1024, 2e5 steps'' per n (protocol_test_{lxplus,cc}.json, protocol_test_delta_*.json:
+      med|Delta| 2.9e-4/1.6e-3/3.9e-3/1.2e-2) and Suprio''s own LLoCa per n (6.9e-6, 2.3e-4, ...), with figures zng_median_delta
+      / zng_protocol_test_delta in docs/results.tex. Those searches bear directly on this design''s one free choice: their
+      best lr moves about 7x with n (best trials 2.16e-3 at n=1, 1.17e-2 at n=2, 1.49e-2 at n=3, 1.48e-2 at n=4, b1_search.json),
+      so carrying n=4''s 7.2e-3/6.9e-3 to n=1 may sit ~3x above n=1''s optimum. Fix: add these to prior with their numbers,
+      and state in control what this evidence implies for carrying the n=4 lr (e.g. keep it and quantify the bias in the caption,
+      or set each n''s lr by the per-n ratio of those searches, with its source). (2) Seeds/trials against sibling cells (Joaquin''s
+      call, FA CLAUDE.md scope rule): the n=4 points are best-of-8 lr searches, the n=1..3 points one run each at a carried
+      lr; no words of Joaquin name this (his 2026-12-03 ''I want MSE, DELTA ... as a function of z+1g, 2g, 3g, 4g'' names
+      no trial count; the coordinator''s brief is not his decision). Put it to him as a question with the cost of each: ''At
+      Z+1g..3g, one run per network at the Z+4g best lr (~20-23 GPU-h, ready in ~9 h; earlier per-n searches put the best
+      lr up to ~7x lower at Z+1g, so those points may understate both networks), or an 8-trial lr search per network per n
+      like Z+4g (~200-230 GPU-h)?'' and record his answer on the entry before the runs go. (3) Disk: the design gives disk
+      per run (6 x ~41 MB) but not the free disk now; CC /sps/lpnhe reads 8.3 G free of 512 G (99%, df 2026-12-03) while the
+      loop seed reruns (157 runs) are going out; state df per site at pick time and that the 6 runs plus the concurrent batches
+      fit. Checks that hold: configs @8d19f46c0 differ from zng4_{lloca,slim}_lr_defaults only in sweep_name, n_trials and
+      data.processes_file (recipes zngarch_uq2_zg/zgg/zggg identical to zgggg''s but the process name), lr passed by --hp;
+      HETEROSC with mu_mse selection and target R (eq. 3) as D747/''r alone for now''; measure reads preds_test.npz the n=4
+      trials of the same launch path wrote (zng4_lr_read.py reproduces 4.4788e-4); measure moves with n (zng_collab_metrics.json
+      LLoCa med|ln| 7.0e-6 / 2.85e-4 / 1.54e-3 / 5.16e-4); 1.51 bar from d539s.json; time limits 5 h / 9 h cover the n=4 measured
+      or float64-bound times; test events are Suprio''s uq2 5e5 test split as the collaborators'' figures need.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
