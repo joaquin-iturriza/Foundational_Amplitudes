@@ -59639,9 +59639,11 @@ entries:
     runs:
     - FA-ccin2p3-02e8437a
     - FA-ccin2p3-1de391e6
+    - FA-ccin2p3-305f599c
     - FA-ccin2p3-436130a6
     - FA-ccin2p3-4934c24c
     - FA-ccin2p3-54dfd5e5
+    - FA-ccin2p3-565381de
     - FA-ccin2p3-5bb27cd6
     - FA-ccin2p3-5ef87403
     - FA-ccin2p3-6bf927ab
@@ -59664,7 +59666,7 @@ entries:
     - FA-ccin2p3-f48e7f41
     - FA-ccin2p3-fc0b09cd
     - FA-lxplus-e27bd191
-    commit: 32f6b64ed
+    commit: 1a8e9960c
     paths:
     - analysis/preproc_settle/colourless_read.py
     - analysis/preproc_settle/compare_fig.py
@@ -59695,6 +59697,7 @@ entries:
     - analysis/preproc_settle/read.py
     - analysis/preproc_settle/score.py
     - analysis/preproc_settle/verdict_figs.py
+    - analysis/preproc_settle/zng4_arch_fig.py
     - analysis/preproc_settle/zng_lloca_base/config.yaml
     - analysis/zng_uq/benchmark.py
     - models/lgatr_slim_mup.py
