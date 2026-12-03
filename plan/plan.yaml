@@ -76949,13 +76949,6 @@ entries:
       users) and the limits and low-data regime (pheno/KIT).'
     9: Route each diagram-input study trained and read on different CPU kinds (census finding of 2026-12-02) to its owner
       for a re-read with the training-node basis, once the census covers the 3342 CC logs and lxplus
-    10: 'Reverse copy test, finish for Joaquin (reads done, finding 2026-12-03): (a) add the reverse pair (dc_uux_ttxh held
-      out, dc_gg_ttxh trained, arm DlessIn_swaptth) to mimic_kin.py CASES, read its distribution lean D with bootstrap interval
-      beside the forward t t~ H; (b) fix copy_kin''s lower panels (y tick labels missing on the med|log| rows), redraw; (c)
-      control: swapped network''s best combined val_loss_no_reg beside DlessIn''s; (d) caption + check_caption, hand the figure
-      back on its own for Joaquin''s ''is it just mimicking a close example?'' (2026-11-28); (e) results.tex sec:extrap-copy:
-      replace ''Open: the reverse direction'' with the result (src copy_test.py, mimic_kin.py); (f) copy_test''s new row enters
-      copy_shapes/copy_var: resend those together if sent.'
   done_when: null
   notes_ref: null
   match: xexpl_*
@@ -77056,13 +77049,6 @@ entries:
       if:
       - 'a study is affected: its owner re-reads it under REREAD'
       - 'none affected: record the census as complete'
-    10:
-      feeds: 'D632: does the network copy a close trained process when extrapolating (here g g -> t t~ H trained, u u~ ->
-        t t~ H predicted)'
-      if:
-      - 'D interval above 0 (distributions lean to g g) while C_med says NO: report the reverse as a distribution-level copy
-        of the threshold shape the per-event index misses, as for t t~ gamma'
-      - 'D interval at or below 0: no copy in either direction for t t~ H, the threshold is not mimicked'
   owner:
     agent: add69ac9ea31d3449
     state: working
