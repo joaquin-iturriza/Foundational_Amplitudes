@@ -72357,9 +72357,6 @@ entries:
       @e850c9947, sweeps catcase_<cell>_fullT), best trial = seed-42 run; then seeds 43, 44 at that lr (gen_catalog_case.py
       --production); zero-shot reads; ~115 GPU-h this phase, entry ~159 against D724''s ~135. Order: design review, Joaquin''s
       GPU go (plan ask), search, seeds 43/44, reads.'
-    9: 'Asked Joaquin 2026-12-03 ~08:00 for a go: archive 401 finished tp3_ run families (about 100k files) from Jean Zay
-      WORK to STORE, removed from WORK after the tar check (lists in the quota worker''s scratchpad grp0-7.txt); the permission
-      classifier refused the launch without his go in session'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -75057,11 +75054,6 @@ entries:
       if:
       - 'catalog_v4 clearly better (G > bar) on every extrapolation type: YES, switch'
       - 'clearly worse on any type or level on all: NO'
-    9:
-      feeds: Jean Zay room for catalog_case, loop_transfer_uudd, preproc_settle
-      if:
-      - 'Joaquin says go: run the 8 CPU archive jobs, then re-place the failed Jean Zay trials'
-      - 'Joaquin says no: keep Jean Zay off every driver and run on CC and lxplus'
   step_waits:
     '8': a466ff9bd1c4b22fe
   handoff:
