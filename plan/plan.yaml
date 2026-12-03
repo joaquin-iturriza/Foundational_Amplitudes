@@ -79511,7 +79511,7 @@ entries:
   asks: []
   owner:
     agent: a2ff4ff485293b97d
-    state: working
+    state: closed
     since: '2026-12-02T20:53:23+00:00'
     state_at: '2026-12-03T00:18:15.778000+00:00'
     context: 241953
@@ -79524,6 +79524,18 @@ entries:
       if:
       - 'PASS: commit, push, hand back'
       - 'BLOCK: fix my items, re-check the same reviewer'
+  handoff:
+    state: 'README setup guide pushed (00e884ca0, fix c75e22efd: fine-tune target stats one rule per case, study generators
+      listed). D738 defaults and refusals committed and checked by CPU jobs. experiment.py now stores the process list in
+      data_stats.json and refuses target_stats=parent on another list or order (landed inside 03db05f59).'
+    decisions: D738, D741, D743, D746, D740 (report pushed changes)
+    ruled_out: editing refuse_per_process_std (the D746 owner's; done in 03db05f59); changing study generators' settings mid-study
+      (reported to Joaquin instead)
+    running: repo-reviewer aa2f7de38f319a5b0 re-check of c75e22efd (it was resumed by the D746 owner); close the entry when
+      that backlog advances
+    files: README.md, config/default.yaml, sweep/lr_law.py, sweep/sweep_config_jeanzay_template.yaml, experiment.py, tests/test_parent_target_stats.py,
+      scratchpad ft_section.diff
+    written: '2026-12-03T00:27:36+00:00'
 - id: guardrails
   title: Mechanical guards against the failures of 2026-11-29..12-03
   question: Which checks in code, hooks and tools make each failure mechanism of the 2026-12-03 review (backups/review_2026-12-03.txt)
