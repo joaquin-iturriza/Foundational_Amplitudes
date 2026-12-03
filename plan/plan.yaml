@@ -79117,6 +79117,18 @@ entries:
       finale_zng_uq_w_noset 112, ...) whose training job left no log naming its node. Next: those parents'' own out_N.log
       (GPU memory names the node type) through ''cpu_census.py parents ccin2p3'' (CC CPU job, read by detach cpu_census_parents).
       Reads by EXTRAP_PARENT (this entry''s) were already re-read with the training basis (12-02).'
+  - at: '2026-12-03T10:22:34+00:00'
+    text: '2026-12-03: step 9 census complete (cpu_census.py @5d57c257e; data/cpu_census.json): 9669 scheduler jobs on CC
+      and lxplus, 4585 with the llm4lhc encoder, every diagram run''s parent placed by its training job''s node or, for 5
+      data_saving parents, by their own out_0.log GPU memory (34.1 GB V100 = family A; ~100 GB = CC H100, CPU unmeasured).
+      176 jobs load a parent trained in another or an unmeasured CPU family and were not read with the training basis: finetune_mechanism
+      98 (62 on V100 from the H100-trained dsave_parent_finale_zng_uq_w_noset_lr1p89e-3; 27 on lxplus/H100 from the V100 zng_uq_w_lr1p89e-3_cc,
+      7 from _snapfp32, 2 from noset_glu), critical_batch 50 (from the H100-trained noset parent, mostly on V100), kit_benchmark
+      28 (lxplus fine-tunes of the V100 kit_heldoutqqg_a2). Still unplaced (no GPU or node line in any log; probably trained
+      on lxplus or JZ): 9 parents behind 1012 jobs: pretrain_data_saving 798 (treesin_r4, heldout_r4, heldoutbbzz, _wsd, heldout_r5,
+      treesin_r5), finetune_mechanism 145 (heldoutbbzz_cosrerun2, _wsdrerun3, _snap), ft_edge 49, kit_benchmark 16. Owners:
+      only pretrain_data_saving has one (a615bb43cac09b049, entry held); the others have no live owner: routing goes through
+      the main session. Not measured: how far the Laplacian PEs move between family A and the H100 or lxplus CPUs.'
   step_waits_at:
     '9': '2026-12-03T10:05:51+00:00'
 - id: hp_defaults
