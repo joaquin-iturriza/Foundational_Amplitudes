@@ -1,0 +1,85 @@
+{
+ "kind": "strip",
+ "out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs/ltr_regress_gg_ttbar_nlo_ftT_d8",
+ "records": [
+  {
+   "arm": "old",
+   "y": 0.00010352705148067702
+  },
+  {
+   "arm": "old",
+   "y": 9.566995308874295e-05
+  },
+  {
+   "arm": "old",
+   "y": 9.816102814329917e-05
+  },
+  {
+   "arm": "new",
+   "y": 0.0001451862381404525
+  },
+  {
+   "arm": "new",
+   "y": 0.0001700333212609511
+  },
+  {
+   "arm": "new",
+   "y": 0.00020824647101981835
+  },
+  {
+   "arm": "A",
+   "y": 0.00014093913211725016
+  },
+  {
+   "arm": "A",
+   "y": 0.00013747803401196427
+  },
+  {
+   "arm": "A",
+   "y": 0.00013528820603058255
+  },
+  {
+   "arm": "B",
+   "y": 0.0001386000976085967
+  },
+  {
+   "arm": "B",
+   "y": 0.00013593623117138436
+  },
+  {
+   "arm": "B",
+   "y": 0.0001346863496790469
+  }
+ ],
+ "arms": {
+  "old": {
+   "label": "per-process std.",
+   "color": "blue",
+   "marker": "o"
+  },
+  "new": {
+   "label": "shared std.",
+   "color": "vermillion",
+   "marker": "o"
+  },
+  "A": {
+   "label": "shared std., lr and\nbatch of per-process",
+   "color": "green",
+   "marker": "o"
+  },
+  "B": {
+   "label": "shared std., lr, batch,\n$\\lambda_{\\rm Muon}$, $\\eta_{\\min}$ of per-process",
+   "color": "orange",
+   "marker": "o"
+  }
+ },
+ "ylabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$",
+ "yscale": "log",
+ "process": "$gg\\to t\\bar t$, one loop",
+ "legend": "upper left",
+ "process_loc": "lower right",
+ "ylim": [
+  1.1958744136092868e-05,
+  null
+ ]
+}

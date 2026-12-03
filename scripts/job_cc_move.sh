@@ -11,6 +11,7 @@
 #   srcsel <days>     the same over the run dirs tools/cc_move_select.py picks (finished: older than <days>)
 #   split <inodes>    on CC: this move in two (tags <tag>s, <tag>e), the first fitting an inode-capped destination
 #   gone              on CC: drop from src.json the files removed at the source since the digest (gone.txt)
+#   pack <n>          on CC: list.txt into n checked tar archives (pack/), for a destination that drops small-file creates
 #   dst <root>        on the destination, after `site copy` put the families under <root> and src.json in $SCRATCH/zz_ccmove/:
 #                     digest the same files there -> $SCRATCH/zz_ccmove/dst.json
 #   delete            on CC, with dst.json copied back to $SCRATCH/zz_ccmove/dst_remote/: compare (every file present and
@@ -73,6 +74,28 @@ json.dump(src, open(o + "/src.json.tmp", "w")); os.replace(o + "/src.json.tmp", 
 print("GONE %d dropped (%s), %d left" % (len(gone), sorted({p.split("/")[0] for p in gone})[:20], len(src)))
 EOF
     ;;
+  pack)     # for many small files a destination filesystem will not take one by one (EOS FUSE drops creates,
+            # 2026-12-04): $O/list.txt into $1 tar archives $O/pack/part_<k>.tar, each member read back from its
+            # archive and its md5 checked against src.json; archive md5s in $O/pack/md5.txt (compared at the
+            # destination after `site copy`); the members' digest is $O/pack/members.json, the dst.json of `delete`
+    mkdir -p "$O/pack"; rm -f "$O"/pack/part_*
+    split -n "l/$1" -d -a 2 "$O/list.txt" "$O/pack/part_"
+    for l in "$O"/pack/part_??; do tar -C runs -cf "$l.tar" -T "$l"; rm "$l"; done
+    python - "$O" <<'EOF'
+import glob, hashlib, json, sys, tarfile
+o = sys.argv[1]
+src, got = json.load(open(o + "/src.json")), {}
+for t in sorted(glob.glob(o + "/pack/part_*.tar")):
+    with tarfile.open(t) as tf:
+        for m in tf:
+            if m.isfile():
+                got[m.name] = [m.size, hashlib.md5(tf.extractfile(m).read()).hexdigest()]
+bad = [p for p, v in src.items() if got.get(p) != v]
+assert not bad, "archive differs from src.json: %d, e.g. %s" % (len(bad), bad[:5])
+json.dump(got, open(o + "/pack/members.json", "w"))
+print("PACK %d members identical to src.json" % len(got))
+EOF
+    (cd "$O/pack" && md5sum part_*.tar > md5.txt && cat md5.txt) ;;
   dst)
     python -c "import json,sys; print('\n'.join(json.load(open(sys.argv[1]))))" "$O/src.json" > "$O/list_dst.txt"
     python tools/copy_digest.py digest "$1" "$O/list_dst.txt" "$O/dst.json" ;;
