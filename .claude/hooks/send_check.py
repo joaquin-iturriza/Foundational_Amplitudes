@@ -420,6 +420,38 @@ REFUSED_TTL = 120   # seconds a refused figure blocks later sends
 SENT_STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".sent_figs")
 
 
+def legend_hash(path):
+    """sha1 of the legend file without its '# producer' line (a redraw changes that line), '' when there is none."""
+    import hashlib
+    p = legend_file(path)
+    if not os.path.exists(p):
+        return ""
+    body = "\n".join(l for l in open(p, encoding="utf-8").read().splitlines() if not l.startswith("# producer"))
+    return hashlib.sha1(body.encode()).hexdigest()
+
+
+def resend_findings(tool_input, cwd):
+    """Refusals for a png whose basename was last sent with the same legend (cosmetic redraw); old records never refuse."""
+    if os.environ.get("SEND_RESEND_OK") == "1":
+        return []
+    last = {}
+    try:
+        for l in open(SENT_STATE):
+            f = l.split()
+            if len(f) >= 2:
+                last[f[1]] = f[3] if len(f) > 3 and f[3] != "-" else ""
+    except OSError:
+        return []
+    bad = []
+    for p in sent_files(tool_input, (".png",)):
+        p = p if os.path.isabs(p) else os.path.join(cwd, p)
+        h, b = legend_hash(p), os.path.basename(p)
+        if h and last.get(b) == h:
+            bad.append("%s was already sent with the same legend; a cosmetic redraw is not resent. Resend only when the "
+                       "plotted data or arms change." % b)
+    return bad
+
+
 def record_sent(files, cwd):
     """Append '<sha1> <basename> <time>' per sent png: stop_conditions.figures_handed_back compares bytes, not mtimes."""
     import hashlib, time
@@ -428,7 +460,8 @@ def record_sent(files, cwd):
             for p in files:
                 p = p if os.path.isabs(p) else os.path.join(cwd, p)
                 if p.lower().endswith(".png") and os.path.isfile(p):
-                    f.write("%s %s %d\n" % (hashlib.sha1(open(p, "rb").read()).hexdigest(), os.path.basename(p), time.time()))
+                    f.write("%s %s %d %s\n" % (hashlib.sha1(open(p, "rb").read()).hexdigest(), os.path.basename(p), time.time(),
+                                             legend_hash(p) or "-"))
     except OSError:
         pass
 
@@ -522,6 +555,7 @@ def evaluate(ev, terms, cwd):
     ax = axes_findings(ev.get("tool_input") or {}, cwd)
     lg, shown = legend_findings(ev.get("tool_input") or {}, cwd)
     lg += objective_findings(ev.get("tool_input") or {}, cwd)
+    lg += resend_findings(ev.get("tool_input") or {}, cwd)
     if lg:
         sys.stderr.write("send_check: a figure must be one file drawn by a committed tool through ps.save, its legend "
                          "entries in plain words or each defined in the caption:\n  " + "\n  ".join(lg) + "\n")

@@ -1,0 +1,32 @@
+import os, sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".claude", "hooks"))
+import send_check  # noqa: E402
+
+
+def fig(d, name, legend, producer="s.py abc"):
+    (d / (name + ".png")).write_text("x")
+    (d / (name + ".legend.txt")).write_text("# producer: %s\n%s\n" % (producer, legend))
+    return str(d / (name + ".png"))
+
+
+def test_cosmetic_redraw_refused_new_legend_passes(tmp_path, monkeypatch):
+    monkeypatch.setattr(send_check, "SENT_STATE", str(tmp_path / "sent"))
+    monkeypatch.delenv("SEND_RESEND_OK", raising=False)
+    kin = fig(tmp_path, "copy_kin_tth", "true\npred")
+    shape = fig(tmp_path, "copy_shape_errors", "a\nb")
+    send_check.record_sent([kin, shape], str(tmp_path))
+    fig(tmp_path, "copy_kin_tth", "true\npred", producer="s.py def")      # only the producer line changed
+    fig(tmp_path, "copy_shape_errors", "a\nb\nc")                          # new legend entry
+    assert send_check.resend_findings({"files": [kin]}, str(tmp_path))
+    assert not send_check.resend_findings({"files": [shape]}, str(tmp_path))
+    monkeypatch.setenv("SEND_RESEND_OK", "1")
+    assert not send_check.resend_findings({"files": [kin]}, str(tmp_path))
+
+
+def test_old_record_never_refuses(tmp_path, monkeypatch):
+    monkeypatch.setattr(send_check, "SENT_STATE", str(tmp_path / "sent"))
+    monkeypatch.delenv("SEND_RESEND_OK", raising=False)
+    kin = fig(tmp_path, "copy_kin_tth", "true")
+    (tmp_path / "sent").write_text("abc copy_kin_tth.png 1\n")
+    assert not send_check.resend_findings({"files": [kin]}, str(tmp_path))
