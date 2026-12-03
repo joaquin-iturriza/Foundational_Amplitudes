@@ -1,4 +1,4 @@
-# Transfer pilot, fine-tune from ltu_pre_shstd_TL1/trial_0000: uubar_ddbar_qcdborn_nlo on D = 10^2 events.
+# Transfer pilot, fine-tune from ltu_pre_shstd_TL1/trial_0000_r1: uubar_ddbar_qcdborn_nlo on D = 10^2 events.
 # Written by sweep/gen_transfer_pilot.py.
 cluster:
   scheduler: slurm
@@ -77,7 +77,7 @@ fixed_params:
   data.processes_file: ${PROJECT_DIR}/recipes/transfer_probe_uubar_ddbar_qcdborn_nlo.yaml
   data.train_subsample: 100
   fine_tune.lr_scale: 1.0
-  fine_tune.pretrained_path: ${PROJECT_DIR}/runs/ltu_pre_shstd_TL1/trial_0000/models/model_run0_best.pt
+  fine_tune.pretrained_path: ${PROJECT_DIR}/runs/ltu_pre_shstd_TL1/trial_0000_r1/models/model_run0_best.pt
   fine_tune.target_stats: parent_shared
   fine_tune.offshell_stats: parent
 range_extension:
