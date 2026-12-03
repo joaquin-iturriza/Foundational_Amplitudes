@@ -68877,7 +68877,8 @@ entries:
       zngarch_prod6'
     '19': detach zng4_lr_defaults_retry (4 retried trials)
     '21': 'the D747 slim search zng4_slim_lr_defaults best trial: waves 2-3 wait on the wave-2 price answer (step 19)'
-    '22': detach zng_collab_reads (collect + curve test of the five finished D749 runs)
+    '22': detach zng_collab_curves (kit_curves sweep read, CC CPU job ccj_8812a2b67d7e); figures redrawn at ebb23263a, captions
+      ready
     '23': FA-ccin2p3-b602571c
   handoff:
     state: '2026-12-03 ~23:00 local. Step 22 ready to draw: D749 runs collected (zng_collab_metrics.json @ab239e37b). Current
@@ -69199,7 +69200,7 @@ entries:
     '19': '2026-12-03T20:32:49+00:00'
     '20': '2026-12-03T01:53:58+00:00'
     '21': '2026-12-03T10:10:31+00:00'
-    '22': '2026-12-03T20:32:50+00:00'
+    '22': '2026-12-03T21:24:30+00:00'
     '23': '2026-12-03T20:34:38+00:00'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
