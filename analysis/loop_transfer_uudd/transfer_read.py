@@ -399,7 +399,8 @@ def zeroshot():
 def sofar():
     """The results so far (Joaquin 2026-12-03 'can you show the results we have for now?'), one figure per target
     (Joaquin 2026-12-03 'can you just send the new runs? those plots you sent are unreadable'): median |ln| on the test
-    events against D_train for scratch on R and the two fine-tunes, seed 42 (each search's first-8 best), the D746
+    events against D_train for scratch on R and the two fine-tunes, the median over seeds 42-44 (each search's
+    first-8 best and its two reruns) with their min-max band, the D746
     rerun only (shared standardization, parent_shared; data/transfer_read_shstd.npz); an unread cell is a gap; each
     parent's zero shot (data/transfer_zeroshot.json, zeroshot()) a dashed horizontal line in its fine-tune's colour. Numbers
     in data/transfer_sofar.json, the first run's (per-process standardization; data/transfer_read.npz) beside them."""
@@ -408,7 +409,7 @@ def sofar():
     STY = {"scr": dict(color=ps.C.blue, marker="o"), "scrvb": dict(color=ps.C.orange, marker="s"),
            "ftT": dict(color=ps.C.green, marker="^"), "ftTL": dict(color=ps.C.vermillion, marker="D")}
     runs = {"new": ("ltumk_shstd_", "transfer_read_shstd.npz"), "old": ("ltumk_slim_", "transfer_read.npz")}
-    out = {"src": "analysis/loop_transfer_uudd/transfer_read.py sofar", "seed": 42, "cells": {}}
+    out = {"src": "analysis/loop_transfer_uudd/transfer_read.py sofar", "seeds": [42, 43, 44], "cells": {}}
     # one figure per target, shared standardization only (Joaquin 2026-12-03 'can you just send the new runs? those
     # plots you sent are unreadable'); the per-process-standardization cells stay in the json only
     d = np.array([10 ** (k / 2) for k in KS])
@@ -418,16 +419,20 @@ def sofar():
         for a in STY:
             for which, (fam, f) in runs.items():
                 z = np.load(os.path.join(HERE, "data", f))
-                m = []
+                m, lo, hi = [], [], []
                 for k in KS:
                     b = best(f"{fam}{a}_{p}_d{k}")
-                    t = f"{fam}{a}_{p}_d{k}__{b[0]}" if b else None
-                    v = (measures(z[f"{t}/vt"], z[f"{t}/vp"], z[f"{t}/born"])["med_abs_ln"]
-                         if t and f"{t}/vt" in z.files else np.nan)
-                    m.append(v)
-                    out["cells"][f"{p}/{a}/d{k}/{which}"] = {"run": t, "med_abs_ln": None if np.isnan(v) else v}
+                    # seeds 42-44: the search's first-8 best and its two reruns (whichever have a test read)
+                    ts = [f"{fam}{a}_{p}_d{k}__{b[0]}{x}" for x in SEEDS.values()] if b else []
+                    vs = [measures(z[f"{t}/vt"], z[f"{t}/vp"], z[f"{t}/born"])["med_abs_ln"]
+                          for t in ts if f"{t}/vt" in z.files]
+                    st = seed_stats(vs) if vs else None
+                    m.append(st["median"] if st else np.nan)
+                    lo.append(st["min"] if st else np.nan); hi.append(st["max"] if st else np.nan)
+                    out["cells"][f"{p}/{a}/d{k}/{which}"] = {"runs": ts, "med_abs_ln": st}
                 if which == "new":
                     ax.plot(d, m, ls="-", label=SHORT[a], **STY[a])
+                    ax.fill_between(d, lo, hi, color=STY[a]["color"], alpha=0.2, lw=0)
         zs = json.load(open(ZSJ))["cells"].get(p, {}) if os.path.exists(ZSJ) else {}
         for a in ():   # zero-shot lines removed (Joaquin 2026-12-03 "Remove the zero shot line"); numbers stay in the json: one number per target, drawn across D_train
             if (zs.get(a) or {}).get("med_abs_ln") is not None:
