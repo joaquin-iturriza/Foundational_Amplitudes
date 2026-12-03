@@ -59668,7 +59668,7 @@ entries:
     - FA-ccin2p3-f48e7f41
     - FA-ccin2p3-fc0b09cd
     - FA-lxplus-e27bd191
-    commit: 1a8e9960c
+    commit: b3b912a92
     paths:
     - analysis/preproc_settle/colourless_read.py
     - analysis/preproc_settle/compare_fig.py
@@ -59698,6 +59698,7 @@ entries:
     - analysis/preproc_settle/narrow_check.py
     - analysis/preproc_settle/read.py
     - analysis/preproc_settle/score.py
+    - analysis/preproc_settle/target_hists.py
     - analysis/preproc_settle/verdict_figs.py
     - analysis/preproc_settle/zng4_arch_fig.py
     - analysis/preproc_settle/zng_lloca_base/config.yaml
@@ -59714,6 +59715,7 @@ entries:
     - tools/kit_curves.py
     - tools/kit_hardps.py
     - tools/kit_zoom.py
+    - tools/rebuild_run.py
     - tools/zng_uq.py
   dead_ends:
   - tried: Working-point design of 2026-11-28T22:57 (819 GPU-h, 584 runs, ~36 h at CC's 37 GPUs, cost_model.py @4818d9c4e),
