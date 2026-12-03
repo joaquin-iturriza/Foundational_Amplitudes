@@ -76913,9 +76913,6 @@ entries:
     2: 'Storyline 4b: the extrapolations of qn_embedding''s 4a setups (each conditioning) to t t~ H and multi-H, with kinematic
       distributions, zero-shot and fine-tuned; the ''two camps'' read on each: bulk accuracy and data saving (cross-section
       users) and the limits and low-data regime (pheno/KIT).'
-    7: 'Node test of v4_ug_auvevex, threads 1: zs_pair of the threads-1 reads thr1_0143 (FA-ccin2p3-8fb8329a, done) and thr1_0025
-      (b37305b1) in FA-ccin2p3-e20f51b6 (log: ZS_PAIR lines). With the V100 table the multi-threaded reads differ on 8 of
-      2000 events, max |dq| 0.023 at events 403 and 1766 (a76b07ea); the other two probes <= 1.4e-5.'
     8: 'Reverse direction of the threshold copy test (u u~ -> t t~ H held out with the four other q q~ -> t t~ H, g g -> t
       t~ H trained; DlessIn short retrained; design PASSED 2026-12-02, repo review of 453f63d7e passed (watermark c7b749300)).
       Done: (a) neighbour pool dc_gg_ttxh_at_dc_uux_ttxh built on CC (ccj_89442a995fbb, selfchecks 0.0, 10000 events) and
@@ -77017,14 +77014,6 @@ entries:
       if:
       - 'a conditioning fixes the copy-the-neighbour behaviour: it is the argument for it'
       - 'none does: reported with the closest-process analysis as the explanation'
-    7:
-      feeds: whether the re-read zero-shot values (D632 'is it mimicking a close example?') depend on the node beyond float
-        noise
-      if:
-      - 'thr1 pair max |dq| <= 5e-5: threads are the cause; the step-6 re-reads (multi-threaded) carry <= 0.023 on <= 0.4%
-        of one probe''s events, stated beside the figures'
-      - 'still > 5e-5: find the other node-dependent call on those 8 events (LLoCa frames, polar decomposition) and re-read
-        with it fixed'
     8:
       feeds: 'D632: whether the copy goes both ways (s-wave vs p-wave-like thresholds)'
       if:
