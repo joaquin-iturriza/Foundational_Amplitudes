@@ -69208,6 +69208,9 @@ entries:
     16: 'Tree + one-loop V/B fine-tunes at 16000 steps (D760): 6 searches sweep/sweep_config_ltumk_shstd_ftTLvb16k_<target>_d{7,8}.yaml
       @c28d429b5 by drive.py once their V/B parents ltu_pre_vb_TL1 (FA-jeanzay-6031da2a), TL2 (FA-ccin2p3-41300f59), TL3 (FA-ccin2p3-ae5affe1)
       end; then seed reruns 43/44'
+    17: 'Maitre tree-level fine-tunes (D761): the 10 ltumk_maitre_ftT_* searches by drive.py on every site once the Maitre
+      T seed-42 parent FA-ccin2p3-d0b9df75 ends (runs/ltu_pre_maitre_T/trial_0000/models/model_run0_best.pt), then seed reruns
+      43/44'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -72904,6 +72907,11 @@ entries:
       if:
       - 'parents end clean: launch the 6 searches with drive.py on every site'
       - 'a parent fails: fix it from its log and rerun it, then launch'
+    17:
+      feeds: 'Kraemer''s comparison: Maitre against R only, tree-level fine-tune cells'
+      if:
+      - 'parent ends clean: launch the 10 searches'
+      - 'parent fails: fix it from its log, rerun it, then launch'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
