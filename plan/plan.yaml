@@ -59732,6 +59732,15 @@ entries:
     why: 'design reviewer FIX twice on check 3: one run per n is fewer trials than the 8-trial Z+4g cells, Joaquin''s call
       (CLAUDE.md scope rule); the coordinator''s brief is not his decision'
     at: '2026-12-03T12:03:42+00:00'
+  - tried: 'Step 23: identical rerun FA-ccin2p3-b602571c (same config and seed 42) of the diverged LLoCa Z+2g D749 run FA-ccin2p3-c6f6acfa;
+      cancelled 2026-12-03 just after it started RUNNING (scancel 65705919)'
+    why: 'Joaquin 2026-12-03: ''But if the run diverged what makes you think it''s going to converge if you just rerun it?''.
+      The same config at the same seed is no repair. c6f6acfa''s log: 50 consecutive skipped updates with gradient norm inf
+      at steps ~38625-38674, lr 6.97e-3 (cosine just past warm-up); the last 1000 recorded steps (37000-38000) were ordinary
+      (grad norm median 192, q99 467, max 3.3e3; clip 5). 9 steps above 10x the median grad norm over the run (max 2.1e8,
+      loss up to 8.5e4); n=1 and n=3 at the same lr had 380 and 10 such steps and finished. Validation NLL jumped at 25k (-3.48
+      to -1.94) and 35k (-3.90 to -2.50).'
+    at: '2026-12-03T22:17:04+00:00'
   asks:
   - ask: 'GPU budget: 1,630 GPU-h (full) or 384-961 GPU-h (smaller) above 30 with no decision covering it. Joaquin, which
       design of the preprocessing test runs once the critical batch protocol is final (D623)? Full: 10 target arms, an 8-trial
