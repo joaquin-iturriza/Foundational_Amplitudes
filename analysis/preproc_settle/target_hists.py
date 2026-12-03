@@ -269,7 +269,7 @@ def maitre_remote(s):
 
     def hook(mu_raw, alpha, ptr, n, logD, on, members, sd, out=None, logF=None):
         assert logF is None, "an emission-target Maitre run: its terms carry F"
-        cap.append(_learned_lnA(alpha, ptr, n, logD, on, members, sd))
+        cap.append(_learned_lnA(alpha, ptr, n, logD, on, members, sd).cpu())   # a GPU node runs the model on cuda
         return orig(mu_raw, alpha, ptr, n, logD, on, members, sd, out, logF)
     wrappers._asym_mu = hook
     res = {}
