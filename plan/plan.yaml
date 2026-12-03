@@ -59622,6 +59622,11 @@ entries:
       (A0) and R as in eq. 3 (A2) at that trial''s HPs (same HPs both arms, the A2-tuned bias stated), and their n=4 fine-tunes
       D_ft 1e3/1e4 (zngft3 path), read like steps 6/10 (median |ln ratio|, curve test, 1.51 bar); estimate ~25-30 GPU-h, inside
       the entry; above 30 GPU-h goes to Joaquin first'
+    22: 'D749 Z+1g..3g current-setup runs (FA-lxplus-edb3352b FA-lxplus-b6a061dc FA-lxplus-be572eda FA-lxplus-1f2d6fb8 FA-lxplus-4ea97b61
+      FA-lxplus-1f9e3e12; configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_fixed.yaml @8d19f46c0, lr LLoCa 7.157e-3,
+      slim 6.908e-3, design PASS 12:11): when all end, zng_collab_metrics.py collect (lxplus read) and plot, curve test each
+      (tools/kit_curves.py), redraw the three collaborator figures with current points at every n beside the _v1 versions
+      listing the changes; again with the Z+4g search''s final best when waves 2/3 end'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -60055,6 +60060,12 @@ entries:
         a second network; R as in eq. 3 stands'
       - 'level or A0 better: the gain is LLoCa-specific; reported to Joaquin with both networks'' numbers before the target
         is adopted for good'
+    22:
+      feeds: 'Joaquin''s collaborator figures: MSE, median |Delta| and median |ln ratio| against n=1..4 for LLoCa and L-GATr
+        slim under the current setup'
+      if:
+      - 'all six finish clean: redraw and hand back'
+      - 'a run breaks: read its log, fix, rerun under the same design'
   owner:
     agent: a8630706966144f78
     state: working
