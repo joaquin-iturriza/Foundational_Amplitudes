@@ -17,7 +17,7 @@ kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, two pan
   P(|Delta| > eps) against eps, each run's median |Delta| marked at P = 1/2. Records {arm, edges, counts, eps, exceed,
   med_abs}; key eps_xlim ([lo, hi]) on the right panel.
 kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
-  median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the x tick labels are the arms' short labels.
+  median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
 kind "truepred": true against predicted histograms with the ratio panel (plot_style.true_pred_hist). Records {arm,
   edges, pred, truth}; keys xlabel, log_ratio."""
 import argparse
@@ -117,12 +117,11 @@ def strip(ps, spec, recs):
         y = np.array([d["y"] for d in recs if d["arm"] == arm], float)
         kw = _style(ps, spec["arms"][arm])
         kw["linestyle"] = "None"
-        ax.plot(np.full(y.size, i), y, **{**kw, "label": None})
+        ax.plot(np.full(y.size, i), y, **kw)   # the arm's name in the legend: long names overrun tick labels
         ax.plot([i - 0.25, i + 0.25], [np.median(y)] * 2, color=kw["color"], lw=2)
-    ax.set_xticks(range(len(arms)), [spec["arms"][a].get("label") or a for a in arms])
+    ax.set_xticks([])
     ax.set_xlim(-0.6, len(arms) - 0.4)
     _axes(ax, spec, "y")
-    ax.plot([], [], "o", color=ps.C.grey, label="one seed")
     ax.plot([], [], "-", lw=2, color=ps.C.grey, label="median over seeds")
     return fig, ax, ax
 
@@ -151,6 +150,8 @@ def draw(spec, out=None):
     ps.legend(leg_ax, spec.get("legend", "upper left"))
     if spec.get("process"):
         ps.process_label(proc_ax, spec["process"], loc=spec.get("process_loc", "upper right"))
+    if spec["kind"] == "strip":   # a strip's legend names every arm: grow the y range until it clears the points
+        ps.make_room(leg_ax)
     return ps.save(fig, _path(out or spec["out"]))
 
 

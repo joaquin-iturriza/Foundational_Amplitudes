@@ -467,14 +467,14 @@ def sofar():
 RG_CELLS = (("uubar_ZZ_nlo", "scr", 6, "trial_0128"), ("uubar_ZZ_nlo", "ftT", 6, "trial_0057"),
             ("gg_ttbar_nlo", "ftT", 8, "trial_0016"))
 RG_RETRY = {("ftT", "uubar_ZZ_nlo", "rgB_s42"): "rgB_s42r", ("ftT", "gg_ttbar_nlo", "rgA_s42"): "rgA_s42r"}   # node losses
-RG_LAB = {"old": "per-process std.", "new": "shared std.,\nits own lr, batch", "A": "shared std.,\nper-process lr, batch",
-          "B": "shared std., per-process\nlr, batch, $\\lambda_{\\rm Muon}$, $\\eta_{\\min}$"}
+RG_LAB = {"old": "per-process std.", "new": "shared std.", "A": "shared std., lr and\nbatch of per-process",
+          "B": "shared std., lr, batch,\n$\\lambda_{\\rm Muon}$, $\\eta_{\\min}$ of per-process"}
 
 
 def _gpu(tag):
     """The GPU model a run trained on: a search trial's from its driver result, a rerun's from its RUN_SUMMARY in the
     run registry."""
-    import re, sqlite3
+    import re, sqlite3, subprocess
     sweep, trial = tag.split("__")
     if "_rerun" not in trial:
         r = [json.load(open(f)) for f in glob.glob(os.path.join(ROOT, "sweeps_local", sweep, "results", "*.json"))]
@@ -485,6 +485,13 @@ def _gpu(tag):
         m = re.search(r'"gpu": "([^"]+)"', sm)
         if m:
             return m.group(1)
+    # a run whose summary the registry never stored: its log, found by the rerun's arguments in its note or launch
+    for (rid,) in db.execute("select id from runs where state='COMPLETED' and summary is null and job like "
+                             "'%rerun_trial%' and item='loop_transfer_uudd'"):
+        log = subprocess.run(["site", "logs", rid, "-n", "100000"], capture_output=True, text=True).stdout
+        if f"{sweep}/{trial}\"" in log:
+            m = re.search(r'"gpu": "([^"]+)"', log)
+            return m.group(1) if m else None
     return None
 
 
@@ -526,7 +533,8 @@ def regress():
         col = {"old": "blue", "new": "vermillion", "A": "green", "B": "orange"}
         spec = {"kind": "strip", "out": os.path.join(FIG, f"ltr_regress_{p}_{a}_d{k}"), "records": recs,
                 "arms": {v: {"label": RG_LAB[v], "color": col[v], "marker": "o"} for v in ("old", "new", "A", "B")},
-                "ylabel": YLAB, "yscale": "log", "process": LAB[p], "legend": "upper left"}
+                "ylabel": YLAB, "yscale": "log", "process": LAB[p], "legend": "upper left",
+                "process_loc": "lower right", "ylim": [min(r["y"] for r in recs) / 2.5, None]}   # room under the points for the label
         sp = os.path.join(HERE, "data", f"step21_{p}_{a}_d{k}.spec.json")
         json.dump(spec, open(sp, "w"), indent=1)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), sp], check=True)
