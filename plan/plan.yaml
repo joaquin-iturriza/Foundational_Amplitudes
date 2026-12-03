@@ -72293,7 +72293,7 @@ entries:
     '11': mechanical-worker a1748a0c9aeb88e64 (tree-level zero-shot resubmit and the sofar redraw)
     '13': 'detached ltu_fttvb_launch: CPU smoke of ftTvb on CC after the GPU gate window clears ~15:34 CET, then drive.py
       over the 15 ftTvb searches (detach ltu_fttvb_drive)'
-    '14': agent aa764a08282dc3b9b (design-reviewer on the Maitre design)
+    '14': agent aa764a08282dc3b9b (design-reviewer re-check of the revised Maitre design)
     '16': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
     '15': detach ltu_hz16k_drive2 (drive.py, 30 searches ltumk_shstd_{scr,scrvb,ftT,ftTL,ftTvb}16k_<target>_d{7,8})
   targets:
@@ -72876,7 +72876,7 @@ entries:
     '11': '2026-12-03T14:03:51+00:00'
     '12': '2026-12-03T14:03:52+00:00'
     '13': '2026-12-03T13:51:06+00:00'
-    '14': '2026-12-03T14:40:22+00:00'
+    '14': '2026-12-03T14:46:05+00:00'
     '16': '2026-12-03T14:37:32+00:00'
     '15': '2026-12-03T14:44:43+00:00'
   ask: 'GPU budget: ~166 GPU-h, above 30 GPU-h, and no decision covers it at that cost. D758 names the work but not its cost,
