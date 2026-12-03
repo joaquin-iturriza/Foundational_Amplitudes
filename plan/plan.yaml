@@ -68886,7 +68886,7 @@ entries:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
     '19': FA-jeanzay-d13c341f FA-jeanzay-c9cc7475 FA-jeanzay-9b5c13b6 FA-jeanzay-e4992fc4
-    '21': 'the D747 slim search zng4_slim_lr_defaults best trial: waves 2-3 wait on the wave-2 price answer (step 19)'
+    '21': FA-jeanzay-d13c341f FA-jeanzay-c9cc7475 FA-jeanzay-9b5c13b6 FA-jeanzay-e4992fc4
     '22': FA-jeanzay-d13c341f FA-jeanzay-c9cc7475 FA-jeanzay-9b5c13b6 FA-jeanzay-e4992fc4 (the four retried Z+4g trials; figures
       at n=1..3 done 2026-12-03, redraw only if a search best changes)
     '23': FA-ccin2p3-b602571c
@@ -69209,7 +69209,7 @@ entries:
   step_waits_at:
     '19': '2026-12-03T21:26:49+00:00'
     '20': '2026-12-03T01:53:58+00:00'
-    '21': '2026-12-03T10:10:31+00:00'
+    '21': '2026-12-03T21:26:50+00:00'
     '22': '2026-12-03T21:26:48+00:00'
     '23': '2026-12-03T20:34:38+00:00'
 - id: loop_transfer_uudd
