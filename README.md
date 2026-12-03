@@ -219,8 +219,9 @@ config without `base_config` must set `training.optimizer` (and, with a parent, 
   - **Target statistics**, one rule per case (D737, D746): the fine-tune never standardizes its target with its own
     statistics.
     - The parent's own process list, in its order: `fine_tune.target_stats: parent` (the default): the parent's
-      frozen transforms and mean and σ, stored by position; any other process set or order is refused (the stats
-      record their process list) and takes `parent_shared`.
+      frozen transforms and mean and σ, stored by position. Any other set or order, a single process included,
+      takes `parent_shared` (refused for a parent trained from 03db05f59 on, whose stats record the process list; an
+      older parent's is checked only by count).
     - Any other target (a new process, a new loop order, a subset of the parent's): `fine_tune.target_stats: parent_shared`: the
       transform (log, or signedlog for a signed pool) resolved on the target's own train split, standardized with the
       parent's pooled mean and σ (its μ_N for a multiplicity-affine parent), so step 0 is the parent's zero-shot.
