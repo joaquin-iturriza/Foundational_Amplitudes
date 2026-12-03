@@ -73227,6 +73227,13 @@ entries:
       JZ (@3bf7f869f; A100 nodes 128 CPUs / 8 GPUs / 503 GB). Driver stopped until a mechanical-worker frees WORK; then drive.py
       --retry-failed ''quota'' --retry-lost --mem 90G --hours 8.7 --yes, rate read from the first jobs (design: >0.15 s/step
       -> reprice, ask Joaquin).'
+  - at: '2026-12-03T13:12:49+00:00'
+    text: '2026-12-03 14:15 (owner a1f0b388dac85e927): re-placement after the WORK archive (D750): 90G (24 CPUs) fit no JZ
+      A100 slot (Slurm 80 h), so trials go at 64G = 17 CPUs (@9ab502503, 18 GB over the 45.9 GB peak). The driver''s JZ start-up
+      sync failed (push hung up; JZ left out); fixed by site sync jeanzay FA --allow-dirty (JZ at 597dab13a4), driver restarted
+      (detach catcase_lr_fullT_drive8, --sites jeanzay lxplus --retry-lost). 14:12 pick: JZ 10 slots fit 64G now but Slurm
+      estimates 83 h for a new job (priority), lxplus 1 slot; nothing placed yet; lxplus building the v4_pid pools/cache first
+      (FA-lxplus-0412378d).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
