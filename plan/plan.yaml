@@ -68777,13 +68777,18 @@ entries:
       / 1.20e-2, 3.62e-4 / 8.82e-3, 1.65e-3 / 1.50e-2. med|Delta| equals med|ln ratio| to 3 digits at every point (errors
       << 1). Price of the missing current-setup runs (estimate, step time assumed proportional to the n+3 particles, not measured):
       one run per network per n=1..3 at the n=4 best lr ~25-35 GPU-h; an 8-trial lr search per network per n ~200-230 GPU-h.'
+  - at: '2026-12-03T13:19:18+00:00'
+    text: '2026-12-03 ~14:20 (main session): Jean Zay held every new job at Priority (~83 h) although site pick planned 3
+      h there. The six D749 runs were cancelled on Jean Zay and run on CC: FA-ccin2p3-30b3cf91, c6f6acfa, b158ca67 (LLoCa
+      n=1,2,3), 147ca45a, 2e17cb24, c5079450 (slim n=1,2,3), all RUNNING. zng_collab_runs.json still names the cancelled Jean
+      Zay ids and must be updated before the redraw.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
     '19': the main session's answer on the wave-2 price (~101 GPU-h total at the slowest-GPU estimate, over D747's 100), asked
       2026-12-03T10:10
     '21': 'the D747 slim search zng4_slim_lr_defaults best trial: waves 2-3 wait on the wave-2 price answer (step 19)'
-    '22': FA-jeanzay-c2b27744 FA-jeanzay-6c537c3b FA-jeanzay-8f9a86d6 FA-jeanzay-eed9c454 FA-jeanzay-d9ce6e62 FA-jeanzay-0ca19962
+    '22': FA-ccin2p3-30b3cf91 FA-ccin2p3-c6f6acfa FA-ccin2p3-b158ca67 FA-ccin2p3-147ca45a FA-ccin2p3-2e17cb24 FA-ccin2p3-c5079450
   handoff:
     state: '2026-12-03 ~14:40 local. Collaborators'' three figures (MSE of standardised ln|M|^2; median |Delta|, Delta=|M|^2_pred/|M|^2_true-1;
       median |ln ratio|; against n) sent as v1 (figs/zng_collab_*_v1.png, data zng_collab_metrics_v1.json): n=4 current setup
@@ -69100,7 +69105,7 @@ entries:
     '19': '2026-12-03T10:10:22+00:00'
     '20': '2026-12-03T01:53:58+00:00'
     '21': '2026-12-03T10:10:31+00:00'
-    '22': '2026-12-03T12:40:08+00:00'
+    '22': '2026-12-03T13:19:45+00:00'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
@@ -69405,8 +69410,8 @@ entries:
     state: working
     since: '2026-12-03T13:10:24.593000+00:00'
     state_at: '2026-12-03T13:10:24.593000+00:00'
-    context: 80577
-    context_at: '2026-12-03T13:11:34+00:00'
+    context: 98230
+    context_at: '2026-12-03T13:20:34+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
@@ -72266,6 +72271,11 @@ entries:
       std. at D <= 10^3 (scr 10^3 1.74e-3 vs 3.28e-4; ftT 10^2.5 6.99e-3 vs 3.92e-4; ftTL 10^3 1.97e-4 vs 1.24e-4), level
       at 10^4; ftTL below scr at 10^2.5, 10^3 in the new run (7.5e-4 vs 3.3e-3; 2.0e-4 vs 1.7e-3). g g -> t t~: mixed, all
       arms within 2x of 1e-4 at D >= 10^3.5. One seed: no verdict.'
+  - at: '2026-12-03T13:19:20+00:00'
+    text: '2026-12-03 ~14:25 (main session): V/B pretrainings TL2 and TL3 moved from Jean Zay (Priority, ~83 h) to CC: FA-ccin2p3-41300f59
+      (TL2), FA-ccin2p3-ae5affe1 (TL3), RUNNING; the Jean Zay twins 48770b04 and 5eefd4d8 are cancelled; TL1 FA-jeanzay-6031da2a
+      is RUNNING on Jean Zay. The V/B fine-tune configs point at runs/ltu_pre_vb_TL<n>/trial_0000 on the site; TL2 and TL3
+      now live on CC.'
   handoff:
     state: '14:20 UTC, owner a0cb154bc67d7530e at 300k. URGENT (Joaquin: best current point + plot now): ltr_sofar figs (transfer_read.py
       sofar, LTR_FAM=ltumk_shstd_) need (a) the u u~ -> d d~ tree+one-loop 10^2.5 point from trial_0129_r1 (val -3.2998, FA-ccin2p3-e36187b0),
@@ -80212,12 +80222,14 @@ entries:
       rule with PLAN_BUDGET_RANGE=1; mistake-rule wording), check each guard fires live on its replay and close the entry
     2: Merge branch plottool (tools/plot.py, plot_script_guard, the four ports; worktrees/wt-plottool) into trunk once repo-reviewer
       acd93ce511183ee0c and claudemd-keeper a476a9118fd2b8a79 pass, then remove the worktree with scripts/remove_worktree.sh
+    3: Merge branch evalguard (submit_guard interactive check, worktrees/wt-evalguard) into trunk once repo-reviewer acd93ce511183ee0c
+      passes it and the loop_transfer_uudd FIX on 7b29da776 is fixed; remove the worktree
   done_when: null
   notes_ref: null
   match: zz_guard_*
   evidence:
     runs: []
-    commit: f246f435e
+    commit: 1ae417d2e
     paths:
     - .claude/hooks/plot_script_guard.py
     - tests/test_brief_guard_words.py
@@ -80227,6 +80239,7 @@ entries:
     - tests/test_plan_ask_no_search_refusal.py
     - tests/test_plot_tool.py
     - tests/test_state_claims.py
+    - tests/test_submit_interactive.py
     - tools/plot.py
   dead_ends: []
   asks:
@@ -80257,9 +80270,9 @@ entries:
     agent: a10c030b13864d8ce
     state: working
     since: '2026-12-03T12:45:56.325000+00:00'
-    state_at: '2026-12-03T13:13:49.205000+00:00'
-    context: 174211
-    context_at: '2026-12-03T13:02:43+00:00'
+    state_at: '2026-12-03T13:20:33.554000+00:00'
+    context: 234599
+    context_at: '2026-12-03T13:20:35+00:00'
   step_why:
     1:
       feeds: 'D745: the guards live'
@@ -80271,9 +80284,15 @@ entries:
       if:
       - 'PASS: merge, remove the worktree'
       - 'FIX: fix, re-check with the same reviewer'
+    3:
+      feeds: 'D745: the guards live'
+      if:
+      - 'PASS: merge, remove the worktree'
+      - 'FIX: fix, re-check with the same reviewer'
   step_waits:
     '2': repo-reviewer acd93ce511183ee0c re-check after the loop_transfer_uudd owner fixes its FIX on 7b29da776 (zero-shot
       line scored against floor-clipped truth on 5000 other events); plottool is passed by both reviewers otherwise
+    '3': repo-reviewer acd93ce511183ee0c on 1ae417d2e; loop_transfer_uudd fix of 7b29da776
   handoff:
     state: 'Branch guardrails (worktrees/guardrails, 302b6944a..9ba38f800) holds: R1 plan.py C YAML parser (17-24 s -> 0.5
       s per plan call); C1/C2 config/decided.yaml + tools/decided.py + tests/test_decided_defaults.py + lr_law.require_audit;
@@ -80306,5 +80325,6 @@ entries:
   step_waits_at:
     '1': '2026-12-03T12:10:39+00:00'
     '2': '2026-12-03T12:58:36+00:00'
+    '3': '2026-12-03T13:20:06+00:00'
   blocks: guards live on SendMessage, the budget-range rule, the read gate, the mistake-rule wording
   blocks_steps: *id005
