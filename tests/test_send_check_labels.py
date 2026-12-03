@@ -54,3 +54,16 @@ def test_overwritten_disk_legend_does_not_refuse(tmp_path, monkeypatch):
     assert not send_check.label_findings({"files": [fig(tmp_path, "target_zgggg_hist", OLD)]}, str(tmp_path))
     (tmp_path / "sent").write_text("deadbeef target_zgggg.png 1\n")   # no copy matches: no reliable ancestor
     assert not send_check.label_findings({"files": [fig(tmp_path, "target_zgggg_hist", "x")]}, str(tmp_path))
+
+
+def test_dropped_arm_passes_rename_and_reorder_refused(tmp_path, monkeypatch):
+    setup(tmp_path, monkeypatch)
+    sent = "LLoCa, earlier\nLLoCa, current\nL-GATr slim, earlier\nL-GATr slim, current"
+    for n in ("zng_collab_lnratio", "zng_collab_delta", "zng_collab_mse"):
+        send_check.record_sent([fig(tmp_path, n + "_v1", sent)], str(tmp_path))
+        ok = fig(tmp_path, n, "LLoCa, earlier\nLLoCa, current\nL-GATr slim, current")
+        assert not send_check.label_findings({"files": [ok]}, str(tmp_path))
+    r = fig(tmp_path, "zng_collab_mse_v2", "LLoCa, earlier\nLLoCa, now\nL-GATr slim, current")
+    assert send_check.label_findings({"files": [r]}, str(tmp_path))
+    o = fig(tmp_path, "zng_collab_mse_v3", "LLoCa, current\nLLoCa, earlier")
+    assert send_check.label_findings({"files": [o]}, str(tmp_path))

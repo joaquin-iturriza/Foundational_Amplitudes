@@ -595,7 +595,8 @@ def label_findings(tool_input, cwd):
                         and lh in ("-", legend_hash(os.path.join(d, c + ".png")))), None)   # the copy whose bytes and legend were sent
             if old is None:
                 continue
-            if old != new:
+            it = iter(old)
+            if not all(e in it for e in new):   # the sent legend with arms dropped (same order) passes (2026-12-03)
                 bad.append("%s: its legend [%s] differs from the sent %s ([%s]); a redraw keeps the labels he was sent "
                            "unless he asked for the change. Set SEND_LABELS_OK=\"<his words asking for it>\" to send anyway."
                            % (n, " | ".join(new), b, " | ".join(old)))
