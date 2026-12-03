@@ -355,11 +355,46 @@ def summarize():
     json.dump(out, open(FIGD, "w"))
 
 
+# zero shot (Joaquin 2026-12-03 'could you plot the zero shoot performance as a horizontal line of each pretrained
+# model?'): tools/zero_shot_parent.py --split test --eval-subsample 5000 --signed-magnitude on Jean Zay, one save dir
+# per parent under $SCRATCH (scripts/job_zero_shot_parent.sh, ZS_SAVE); the parent's prediction under its pooled
+# standardization (parent_shared), no fine-tuning step
+ZS = {"ftT": "ltu_zs_shstd_T", "ftTL": {"uubar_ddbar_qcdborn_nlo": "ltu_zs_shstd_TL1", "uubar_ZZ_nlo": "ltu_zs_shstd_TL2",
+                                        "gg_ttbar_nlo": "ltu_zs_shstd_TL3"}}
+ZSJ = os.path.join(HERE, "data", "transfer_zeroshot.json")
+ZSHORT = {"ftT": "tree-level, zero shot", "ftTL": "tree + one-loop, zero shot"}
+
+
+def zeroshot():
+    """data/transfer_zeroshot.json: median |q - t| = med|ln(|V_pred|/|V_true|)| of each parent on each target's test
+    events (t, q: ln of |target| as zero_shot_parent.py saves them; the truth's abslog floor share beside it)."""
+    from common.readers import site_python
+    script = ("import json, os, sys, numpy as np\n"
+              "out = {}\n"
+              "for a in sys.argv[1:]:\n"
+              "    d, p = a.split(':')\n"
+              "    f = os.path.join(os.environ['SCRATCH'], d, p + '.npz')\n"
+              "    if not os.path.exists(f):\n"
+              "        out[a] = None; continue\n"
+              "    z = np.load(f)\n"
+              "    out[a] = {'med_abs_ln': float(np.median(np.abs(z['q'] - z['t']))), 'n': int(len(z['t'])),\n"
+              "              'frac_at_floor': float(np.mean(z['at_floor']))}\n"
+              "print('LTRZS ' + json.dumps(out))\n")
+    args = [f"{ZS['ftT']}:{p}" for p in PROBES] + [f"{ZS['ftTL'][p]}:{p}" for p in PROBES]
+    r = site_python(script, args, "LTRZS", site="jeanzay")
+    out = {"src": "analysis/loop_transfer_uudd/transfer_read.py zeroshot", "split": "test", "cells": {}}
+    for p in PROBES:
+        out["cells"][p] = {"ftT": r[f"{ZS['ftT']}:{p}"], "ftTL": r[f"{ZS['ftTL'][p]}:{p}"]}
+    json.dump(out, open(ZSJ, "w"), indent=1)
+    print(json.dumps(out["cells"], indent=1))
+
+
 def sofar():
     """The results so far (Joaquin 2026-12-03 'can you show the results we have for now?'), one figure per target
     (Joaquin 2026-12-03 'can you just send the new runs? those plots you sent are unreadable'): median |ln| on the test
     events against D_train for scratch on R and the two fine-tunes, seed 42 (each search's first-8 best), the D746
-    rerun only (shared standardization, parent_shared; data/transfer_read_shstd.npz); an unread cell is a gap. Numbers
+    rerun only (shared standardization, parent_shared; data/transfer_read_shstd.npz); an unread cell is a gap; each
+    parent's zero shot (data/transfer_zeroshot.json, zeroshot()) a dashed horizontal line in its fine-tune's colour. Numbers
     in data/transfer_sofar.json, the first run's (per-process standardization; data/transfer_read.npz) beside them."""
     import matplotlib.pyplot as plt
     import plot_style as ps
@@ -386,6 +421,10 @@ def sofar():
                     out["cells"][f"{p}/{a}/d{k}/{which}"] = {"run": t, "med_abs_ln": None if np.isnan(v) else v}
                 if which == "new":
                     ax.plot(d, m, ls="-", label=SHORT[a], **STY[a])
+        zs = json.load(open(ZSJ))["cells"].get(p, {}) if os.path.exists(ZSJ) else {}
+        for a in ("ftT", "ftTL"):   # the parent with no fine-tuning: one number per target, drawn across D_train
+            if (zs.get(a) or {}).get("med_abs_ln") is not None:
+                ax.axhline(zs[a]["med_abs_ln"], color=STY[a]["color"], ls="--", label=ZSHORT[a])
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(YLAB)
         ps.process_label(ax, LAB[p])
@@ -397,4 +436,4 @@ def sofar():
 
 
 if __name__ == "__main__":
-    {"collect": collect, "read": read, "summarize": summarize, "plot": plot, "sofar": sofar}[sys.argv[1]]()
+    {"collect": collect, "read": read, "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot}[sys.argv[1]]()
