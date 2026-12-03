@@ -69188,6 +69188,10 @@ entries:
       Maitre = plain ln|V|) and g g -> t t~ (Coulomb 1/beta + Sudakov log^2(s/m_t^2) on the tops), Maitre-target T and TL1/TL3
       parents, 5 D, 8 trials, 3 seeds; estimate ~30 searches x 10 runs x ~0.15 h + 3 pretrainings x ~4.3 h = ~57 GPU-h (under
       D748 + this request''s 100)'
+    15: 'Longer horizons at D_train 10^3.5 and 10^4 (D758): 36 searches ltumk_shstd_<arm>{13k,21k}_<target>_d{7,8} (6 arms
+      x 3 targets; 13000 steps at d7, 21000 at d8: the ladder''s x1.625 per half decade continued from d6''s 8000; lr searched
+      at the new length), configs parked in scratchpad hz/configs until the repo-reviewer backlog lets them be committed;
+      price ~176 GPU-h (~119 without the two V/B fine-tune arms), above 100: Joaquin''s go first'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -72522,6 +72526,11 @@ entries:
       if:
       - 'port tested and CPU smoke passes: design, reviewer, launch'
       - 'Joaquin prefers LLoCa for the Maitre cells: LLoCa Maitre plus a LLoCa R control instead of the port'
+    15:
+      feeds: 'D758: whether the top two L(D) points of every arm were step-limited'
+      if:
+      - 'go: commit configs, drive.py on every site, seed reruns, read L(D) at the new length'
+      - 'a smaller set: run what Joaquin names'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
