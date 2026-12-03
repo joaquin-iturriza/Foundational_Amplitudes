@@ -72260,6 +72260,16 @@ entries:
       pretraining hours; GPU budget <- CLAUDE.md (above 100 GPU-h: Joaquin''s go); legend names <- D663'
     cells: 'arm: scr, ftT, ftTL; target: uubar_ddbar_qcdborn_nlo, gg_ttbar_nlo; D_train: 10^2, 10^2.5, 10^3, 10^3.5, 10^4;
       target_form: Maitre'
+    passed_at: '2026-12-03T14:46:18+00:00'
+    reviewer: 'Re-check after the FIX. Maitre configs @7d5ea4985 differ from their R twins (ltumk_shstd_*; d7/d8 from the
+      16000-step R configs) only in factor/orders off, the asymptotic head on, the parent path, the dyhpo seed and decided_exempt.
+      Parents are launched with the R parents'' keys (lr 1.33e-3 pinned, seed 43 by --hp). Check 2: results.tex ~14089, e+e-
+      -> t t~ one loop, fine-tuned on 10^4: median|ln| 3.59e-5 vs 7.9e-5 (2.2x), threshold bin 1.654 vs 7.284 (4.4x). Check
+      3: 3 seeds and 8 trials (3,3,2) as the R siblings; band from the D746 design plus the parent-seed spread for the tree-level
+      fine-tunes. Readout preds_test.npz written by CPU check FA-ccin2p3-37df9021. CC free disk 7.4 GB against ~2.7 GB. Scratch
+      searches and pretrainings go out together; fine-tunes wait on the named parent files. Submission waits for Joaquin''s
+      go at ~105 GPU-h. Searched: Maitre, asymptotic, A3, RK, loop_rk, R only in results.tex; the entry''s evidence and dead
+      ends; site decisions (D677, D725, D663, D667, D702, D748).'
   step_waits:
     '8': FA-jeanzay-6031da2a FA-ccin2p3-41300f59 FA-ccin2p3-ae5affe1
     '9': 'FA-lxplus-6575922b FA-lxplus-c648311b FA-jeanzay-382fe899 FA-jeanzay-f450950e FA-jeanzay-02c1238c FA-jeanzay-ae4163d3
