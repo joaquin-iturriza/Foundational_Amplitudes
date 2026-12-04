@@ -73624,6 +73624,86 @@ entries:
       u u~ -> d d~ d6 ftTLvb 0.0101 vs scrvb 0.00227, beyond both seed ranges; (3) 3 seeds as every sibling cell, band from
       the cells'' own spread; (9) HETEROSC + sign head; (10) shared standardization, parent_shared (D737, D746); (12) 8 trials
       3,3,2.'
+  - at: '2026-12-04T12:11:31+00:00'
+    question: 'Kraemer''s proposal (5) (Zulip 2026-12-04 9:25, backups/mk_loop_targets/mk_zulip_2026-12-04_0925.txt; D782
+      ''First, of course, we should start with what Michael said''): does a network pretrained on one-loop 2 -> 2 (including
+      u u~ -> d d~) and fine-tuned on V/B of one-loop u u~ -> d d~ g reach a lower test error than scratch on V/B of u u~
+      -> d d~ g, at the study''s D_train ladder (10^2..10^4) and seeds? Kraemer''s reason: in the soft/collinear limits K(ddg)
+      -> K(dd) plus a universal splitting term, so the 2 -> 2 loop carries reusable information. Includes generating the target
+      pool (probe, then full pool with Born sidecars) and the parent pretraining.'
+    prior: '(a) 2 -> 2 V/B fine-tunes of this entry (transfer_sofar.json @6a2fa00af, 3-seed median [min-max] of med|ln(|V_pred|/|V_true|)|):
+      u u~ -> d d~, tree+one-loop V/B parent holding the target out (ftTLvb, TL1) vs scratch V/B: 10^2 0.042[0.034-0.056]
+      vs 0.036[0.032-0.079], 10^2.5 0.033[0.032-0.036] vs 0.025[0.014-0.032], 10^3 0.010[0.005-0.010] vs 0.002[0.002-0.002]:
+      no gain 2 -> 2 to 2 -> 2, as Kraemer''s (3)/(4) expect. Here: a 2 -> 3 target that adds a gluon to a pretraining process,
+      parent one-loop 2 -> 2 only with u u~ -> d d~ in it. (b) Tree-level soft-emission arm of the transfer ladder (results.tex
+      ~17540-17590, claims ee_ddbarg_soft_vs_step1.g=2.2, _vs_scratch.g=2.4): adding the soft-emission structure to the pretraining
+      gained 2.2x over ladder step 1 and 2.4x over scratch on tree e+e- -> d d~ g: the tree analogue of Kraemer''s soft/collinear
+      argument; this design tests it at one loop on V/B. (c) sec:kit-fairnlo (results.tex ~14256-14280, D575): one-loop e+e-
+      -> t t~, fine-tune from a pretraining holding the target''s one-loop family out vs V/B x Born from scratch, D 100..1e4,
+      one seed: fine-tune ahead at threshold at every D (median log10 ratio -1.23..-2.11), behind in the Sudakov strata, level
+      in the bulk up to 3162; a 2 -> 2 target with trees in the parent; here a 2 -> 3 target, one-loop-only parent, 3 seeds,
+      med|ln|. (d) u u~ g leave-out divergence study (results.tex ~11580-11660): a foundation model that never saw u u~ g
+      recovers most of the soft/collinear divergence with a small in-region data density (error ~24x lower); tree, not V/B;
+      it is why this design reads soft/collinear per-region errors. (e) results.tex ~14529, ~14783: one-loop 2 -> 3 pools
+      with a gluon were the worst-learned class at 1000 steps (median 0.31 at the 1% quantile vs 0.024 for positive one-loop):
+      scratch at 10^2-10^3 is expected well above the 2 -> 2 errors. (f) V/B vs V from scratch: par:vob_now (D366) V/B 3.9x
+      lower on e+e- -> t t~. Search terms: ddbarg, ''d d~ g'', ''d\bar d g'', ''2 -> 3'', ''2\to 3'', catalog_loop_signed,
+      soft.*collinear, splitting, one-loop.*fine-tun (results.tex), ddbarg_qcdborn (plan.yaml: step 29 hand-off only), site
+      decisions (D782). catalog_loop_signed''s uubar_ddbarg_nlo has the mixed QED<=2 born, not the pure-QCD born of the 2
+      -> 2 target: not used.'
+    measure: 'Per arm and D_train: med|ln(|V_pred|/|V_true|)| on the 5000 test events (tools/eval_delta.py preds_test.npz,
+      V_pred = V/B prediction x exact Born), cell = 3-seed median with min and max; beside it delta plots, true-vs-predicted
+      kinematic distributions with ratio panels (D613), and per-region med|ln| in terciles of the gluon''s E_g/sqrt(s_hat)
+      (soft) and of min Delta R(g, d or d~) (collinear) on the test set (~1667 events per bin by construction; the lowest
+      tercile is nearest the limits the cuts pT_g > 10 GeV, Delta R > 0.4 allow), and the wrong-sign share. Reader: analysis/loop_transfer_uudd/transfer_read.py
+      gets the new probe (PROBES), the ftLvb arm and the two tercile reads in kin() before the read (code step; no job waits
+      on it). Generation probe: MadLoop s/point, pole certification, the LTU_VB lines of scripts/job_ltu_qcd_pools.sh.'
+    check: 'The measure resolves a pretraining effect on V/B targets at these D_train: u u~ -> d d~ ftTLvb vs scratch V/B
+      differ 5x at 10^3 (0.0101 vs 0.00227, outside both seed ranges; transfer_sofar.json @6a2fa00af); the seed spread (max/min
+      up to ~2.5 at 10^2) is the noise to beat. Generation path: the same probe (job_ltu_qcd_pools.sh, LTU_SPEC probe) measured
+      u u~ -> d d~ one loop on CC in FA-ccin2p3-b3b439d4 (LTU_VB finite=1.0000 neg=0.40 std_ln 1.19). Launch path (5-particle
+      one-loop V/B with Born sidecar, fine-tuned from a 2 -> 2 parent''s shared stats) checked before the searches by one
+      CPU job on CC (site run --job, D395/D734): config composition, model build, forward and backward on a few events of
+      the built pool, for scrvb d4 and for ftLvb d4 with the parent path pointed at ltu_pre_vb_TL3/trial_0000 (the existing
+      V/B 2 -> 2 parent).'
+    fixed: 'Target pool uubar_ddbarg_qcdborn_nlo (generate u u~ > d d~ g [virt=QCD], pure-QCD born, mg5_pipeline_final.py
+      @1fcb8b874), 25-1000 GeV uniform sqrt(s_hat), catalog_v3 fiducial cuts, one-loop pools never shaped, 5e4/5e3/5e3 (recipes/ltu_uuddg_pools.yaml),
+      Born sidecar per row (LTU_VOB). Parent ltu_pre_vb_L22 (sweep/sweep_config_ltu_pre_vb_L22.yaml @1686fdd70, gen_transfer_pilot
+      --canonical --ltu-pre --family ltu_pre_vb with the V/B sets; the same call regenerates the committed TL3 config byte
+      for byte): only the recipe differs from TL3 (recipes/ltu_mk_L22.yaml: ee_uu_nlo, uubar_ddbar_qcdborn_nlo, uubar_ZZ_nlo,
+      uubar_ttbar_qcdborn_nlo, gg_ttbar_nlo; one-loop on V/B, ee_uu_nlo on R), 64000 steps, lr 1.33e-3 = lr_law pretraining
+      centre at 64000 (as TL1-3), seed 42, one detached trial. Searches (@1686fdd70, gen_transfer_pilot --canonical --bw-off
+      --batch-search --probes uubar_ddbarg_qcdborn_nlo; scrvb with --vob, ftLvb with --ft L22 --parent-offshell auto and the
+      V/B sets; the same calls reproduce the 2 -> 2 uubar_ddbar_qcdborn_nlo scrvb/ftTLvb d4-d8 configs exactly): lgatr_slim
+      8 blocks, HETEROSC + sign head, MuonAdamW muon_wd 0.01, cosine warm-up 0.1 eta_min 1e-8, L2 1e-8, steps 2816/4576/8000
+      at d4-d6 and 16000 at d7/d8, lr window from the lr law, batch categorical per D, lr_scale 1.0, layer_decay 0.9, target_stats
+      parent_shared, offshell_stats parent; train_subsample 100/316/1000/3162/10000 prefixes, data.seed 42. cluster.time from
+      the generator''s rule (0.13 s/step x 0.76 slim + 5 min; drive.py adds 1.5x); the 5-leg step rate is not measured: the
+      first wave''s trials give it and later waves and the reruns are sized from them. ORDER (nothing waits on what it does
+      not read): the parent (reads existing pools only) and the generation probe go out now; full generation after the probe;
+      CPU launch-path check after the full pool; scratch searches after the check (not after the parent); fine-tune searches
+      after the parent and the check; reruns after each search. WALL TARGETS: probe 1 h (standalone build 10-40 min dominates;
+      300 points at 50-100 events/s/core, results.tex par Generation cost); full pool 1.5 h (6e4 points on 8 cores ~2 min
+      at that rate plus Born re-read and build; resized from the probe''s s/point); parent 4.5 h (ltu_pre_vb_TL3 measured
+      4.16 h); searches from the first wave. DISK (read 2026-12-04 ~13:25 CET): run dirs ~2-3 MB per trial (runs/ltumk_shstd_scrvb16k_uubar_ddbar_qcdborn_nlo_d8:
+      15 MB for 2 entries on CC, 19 MB for 8 on JZ), 101 dirs ~0.3 GB plus parent ~0.1 GB; pool and sidecars ~13 MB per site;
+      CC /sps/lpnhe 98 GB free; JZ WORK 183 GiB of 5 TiB used, inodes 413k/500k (~1k new files); lxplus EOS free not read
+      (eos quota printed only its group row), need there <= 0.5 GB.'
+    control: Scratch on V/B of the same u u~ -> d d~ g pool (ltumk_shstd_scrvb[16k]_uubar_ddbarg_qcdborn_nlo_d4..d8), same
+      steps, search and seeds; only the starting weights (and parent_shared standardization) differ.
+    seeds: 'Each search: 8 DyHPO trials (waves 3,3,2) at seed 42; each cell''s best of the first 8 on val_loss_no_reg rerun
+      at seeds 43, 44 (scripts/job_rerun_trial.sh); one parent at seed 42 (as every parent of the study).'
+    outcome: 'Per D_train: fine-tuned 3-seed median below scratch''s beyond the band (band = larger of the two cells'' 3-seed
+      max/min) -> the one-loop 2 -> 2 pretraining helps u u~ -> d d~ g there; inside -> no gain; above -> hurts. Yes to Kraemer:
+      a gain at 10^2-10^3, also read as the D_train scratch needs to reach the fine-tune''s error (log-log interpolation),
+      with the tercile panels saying whether the gain sits in the softest/most collinear tercile. No: no cell beyond the band,
+      reported with the figures, like (a). Generation probe: certification passes and finite share 1 -> full pool; else the
+      cause is fixed and the probe rerun.'
+    sources: 'Arms, parent composition, target: Kraemer (5), D782; V/B for loop processes: Kraemer (1), D366; ee_uu_nlo on
+      R: D375; pure-QCD born: D702 (mk_storyline_2026-12-01.txt:60 ''pure QCD corrections''); new data generated: D657; ladder,
+      steps, seeds: D633, D760; measure: D613, D636; band: the cells'' own measured seed spread; cost ~35 GPU-h (parent ~4.5,
+      searches ~22, reruns ~5.5, test reads ~3) under D782 (< 100 GPU-h)'
+    cells: 'arm: scrvb, ftLvb; D_train: 10^2, 10^2.5, 10^3, 10^3.5, 10^4; seed: 42, 43, 44'
   step_waits:
     '13': detach ltu_cells9 (cells curves on JZ, lxplus, CC; test reads already collected by ltu_collect8)
     '15': detach ltu_cells9 (cells curves on JZ, lxplus, CC; test reads already collected by ltu_collect8)
