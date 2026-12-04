@@ -86410,10 +86410,11 @@ entries:
         c0, not a Catani-Seymour subtracted value.) '
       at: '2026-12-04T17:50:54+00:00'
       by: a5ca8f3ed766c104f
-    - text: Renormalization (and IR) scale mu^2 = s, the partonic s of the event
+    - text: 'Renormalization scale mu_R^2 = s per event (the IR scale of the finite part is MadLoop''s MU_R2 argument, the
+        same s: GET_ME_FULL(P, ALPHAS, MU_R2, ...))'
       src: tools/nlo_conventions.py:39
       cited: '3. Renormalization scale:   mu_R^2 = s   per event   (muR2 == s in both .dat files).'
-      at: '2026-12-04T17:50:54+00:00'
+      at: '2026-12-04T17:51:49+00:00'
       by: a5ca8f3ed766c104f
     - text: No heavy-quark mass-scheme shift in pools made after D111; pools made before it store c0 + C_F(3 ln(s/m^2)+5)
         for the first massive final (stored_shift_mass)
