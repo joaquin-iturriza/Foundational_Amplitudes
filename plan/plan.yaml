@@ -86538,6 +86538,80 @@ entries:
       (5) Prior: also name kit_benchmark (protocol A at the final setup: the V/B arm on KIT t t~ one-loop, and A_ft fine-tunes
       from parents with the target family held out, the KIT analogue of arm 4''s hold-out) and loop_r (D805, an R-like factor
       for V/B, open). Say why neither changes this design.'
+  - at: '2026-12-04T19:10:30+00:00'
+    question: 'D811/D812 (Joaquin 2026-12-04 18:48, 18:51): for each of KIT''s four two-loop targets, does pretraining lower
+      the error at given two-loop training data, against scratch? Targets (pool target = KIT''s ratio x KIT''s Born, Born
+      sidecar = that Born, trained through data.target_over_born, so the model learns exactly KIT''s ratio; loader tools/kit_hardps.py
+      TWOLOOP @be14bf225 on branch kit2l_transfer): e+e- -> u u~ g g leading-colour H2; g g -> t t~ and q q~ -> t t~ A2/A0
+      (ratio_to_born); g g -> H H Virt_full/Born (ratio_to_born). Four arms per target, as the one-loop study''s V/B arms
+      (loop_transfer_uudd, ltumk_shstd_*vb): (1) scratch on the ratio; (2) fine-tuned from a tree parent T2 (R, fine_tune.target_switch=vb);
+      (3) from a tree + one-loop parent TL2 (trees on R, one-loop pools on V/B, target_over_born_tree_r as ltu_pre_vb_TL*);
+      (4) from a tree + one-loop + other-three-two-loop-sets parent TLL2_<target>, the target held out (D811). Datasets as
+      the one-loop study chose them (D812), each with its reason: trees = recipes/ltu_mk_T.yaml''s 19 (the one-loop study''s
+      tree set, which holds both t t~ Borns) + ee_uug and ee_uugg (the H2 target''s Born and its one-gluon-less neighbour,
+      absent from T) + v3_gg_hh_loop (g g -> H H''s LO, the only H H process with the target''s legs); one-loop = every one-loop
+      pool of the one-loop study''s parents (ee_uu_nlo on R as D375, uubar_ZZ_nlo, uubar_ttbar_qcdborn_nlo, uubar_ddbar_qcdborn_nlo,
+      gg_ttbar_nlo: the last two were targets there, here g g -> t t~ is a t t~ target''s own one-loop process and u u~ ->
+      d d~ the pure-QCD 2->2 neighbour) + ee_uug_nlo (the nearest one-loop e+e- -> partons process to u u~ g g we have) +
+      KIT''s H1 on the u u~ g g bulk_train rows (the target process itself at one loop); g g -> H H has no one-loop correction
+      below two loops. D from KIT''s sizes (bulk_train 2352/2352/5404/100000) on the one-loop half-decade axis: t t~ 100,
+      316, 1000, 2000 (val = last 352 of bulk_train); H H 100, 316, 1000, 3162, 5000 (val last 404); u u~ g g 100, 316, 1000,
+      3162, 10000, 90000 (val last 10000; val sizes from the bulk_test sizes 336/600/20000, rounded to what bulk_train leaves);
+      test = bulk_test whole plus every hard_test stratum carrying the ratio (KIT protocol A). 19 D cells x 4 arms = 76 searches;
+      parents T2, TL2, TLL2 x 4, plus T2 at seed 43 for the parent-seed band. Scratch cells read no parent and go out with
+      the parents.'
+    prior: 'loop_transfer_uudd (one-loop study, same arms minus arm 4; finding 2026-12-02T12:23: u u~ -> d d~ tree+loop over
+      tree-only inside the bands at all 5 D; u u~ -> Z Z fine-tunes 1.2e-4..1.4e-4 vs scratch 3.3e-4..1.9e-4 at D >= 10^3;
+      g g -> t t~ all arms within ~1.5x of 7e-5); kit_benchmark (KIT protocol A at the final setup, its V/B arm on KIT''s
+      e+e- -> t t~ one-loop data, fine-tunes from parents with the target family held out; D796 puts its rerun first); loop_r
+      (an R-like factor for V/B, D805, open: if adopted it changes the V/B target of every arm here; this study runs on plain
+      V/B, the decided target D748, re-based if loop_r lands first); kit_twoloop_data''s own checks (gitignored notes, no
+      training). docs/results.tex: no two-loop result (searched two-loop, 2-loop, twoloop, hhgrid, H2). Differs: two-loop
+      targets, KIT''s D, arm 4 (D811).'
+    measure: 'Per cell: the 8-trial search''s best trial (lowest val_loss_no_reg) rerun at seeds 43, 44; on bulk_test and
+      each hard_test stratum med_i |ln(|pred_i|/|true_i|)| and the wrong-sign share (tools/eval_delta.py as in the one-loop
+      study), HETEROSC model after its sigma fit (D276); delta plots and kinematic distributions true vs predicted (D613)
+      for every arm at each target''s largest D. g g -> H H: KIT''s values carry MC noise (median virt_fin_noas_err/|virt_fin_noas|
+      = 0.0207 on bulk_train, read 2026-12-04), so its med|ln| has a floor of about 0.011 (estimate: median |ln(1 + e_i z_i)|,
+      z normal, e_i the quoted relative errors); read there as the smallest D at which each arm''s seed range reaches that
+      floor, beside the curves.'
+    check: 'One-loop study, same measure and arms (finding 2026-12-02T12:23, transfer_read.py @d8ac50e40): on u u~ -> Z Z
+      it separated fine-tune from scratch at D >= 10^3 (1.2e-4 vs 3.3e-4, outside the bands that include the parent-seed factor);
+      on u u~ -> d d~ it stayed inside the bands at all 5 D: it moves when pretraining matters and stays in the spread when
+      it does not.'
+    fixed: 'Inherited from sweep/sweep_config_ltumk_shstd_ftTLvb_gg_ttbar_nlo_d4..d6.yaml and *16k_d7/d8 @8c3909228 (fine-tunes;
+      scratch from the ltumk_shstd_scrvb siblings) and sweep/sweep_config_ltu_pre_vb_TL1.yaml @28017fa73 (parents): lgatr_slim
+      8 blocks, MuonAdamW, cosine, HETEROSC + sign_head, shared standardization (D737), layer_decay 0.9, lr_scale 1.0, target_stats
+      parent_shared, offshell_stats parent, target_over_born + tree_r with ee_uu_nlo on R, R keys on (trees), parents 64000
+      steps one trial. Keys that differ from those configs: data.processes_file (new recipes kit2l_*), data.train_subsample
+      = the cell''s D, fine_tune.pretrained_path (the new parents), n_val per target (352/404/10000 instead of 5000), test
+      = KIT bulk_test (336/336/600/20000) instead of 5000; n_trials 8 at the lr law''s [c/3, 3c] window (sweep/lr_law.py at
+      the cell''s D and steps; CLAUDE.md HPO rules 2 and 5; kit_benchmark step 32''s KIT searches use 8) instead of the V/B
+      arms'' 16 at [c/10, 10c] (D792 covers only loop_transfer_uudd); steps 2816 at D = 100, 4576 at 316, 8000 at 1000 and
+      2000, 16000 at D >= 3162 (D758, the one-loop 16k configs; 2000 is below 10^3.5, 5000 and 90000 above); batch choices
+      at D = 2000, 5000, 90000 by sweep/gen_transfer_pilot.py batch_space''s rule, as every one-loop cell. Every parent sees
+      only bulk_train rows of any KIT file; no bulk_test or hard_test row of any target is in any training set. Wall time:
+      the u u~ g g (6 legs) step rate is read from its own first jobs; the D395 CPU launch-path check (config composition,
+      model build, forward and backward on KIT two-loop pools, eval_delta per stratum) runs on the site once the files are
+      there, before the batch. Disk: KIT pools under 0.1 GB; ~65 MB per run directory (kit_benchmark''s measure) x ~830 runs
+      = ~54 GB across the sites before sweep/prune.py, checked against each site''s free disk at submission.'
+    control: Scratch at the same target, D, val and test rows, steps and search; arm 3 vs arm 2 for one-loop data; arm 4 vs
+      arm 3 for the other two-loop sets; T2 seed 43 for the parent-seed spread.
+    seeds: 'Search at seed 42, its best rerun at 43 and 44 (D633, the one-loop protocol). Parent seed: T2 also at seed 43,
+      arm 2 rerun from it at each cell''s best HPs at seeds 42-44, as the one-loop study''s tree-parent seed-43 control; the
+      factor between the two parents'' 3-seed medians widens every arm''s band (arms 3 and 4 too, their parents having one
+      seed).'
+    outcome: 'Per target and D: an arm helps if its 3-seed median med|ln| is below the control''s and the [min, max] ranges,
+      widened by the parent-seed factor, do not overlap; no if they overlap at every D. Data saved: the D at which scratch''s
+      curve (log-log interpolation) reaches the arm''s median, over the arm''s D. g g -> H H: the smallest D at which each
+      arm''s seed range reaches the noise floor. What each changes: arm 2 over scratch yes -> the tree foundation model already
+      transfers to two loops; arm 3 over arm 2 yes -> one-loop data is worth adding to the foundation model''s pretraining
+      for higher orders (no -> trees suffice); arm 4 over arm 3 yes -> two-loop data of other processes helps a new two-loop
+      process, the case for a multi-process two-loop pretraining set (no -> one loop is all that transfers). Wrong-sign share
+      beside, never the verdict.'
+    sources: seed-range non-overlap widened by the parent-seed factor <- measured seed spread per cell and the one-loop verdict
+      rule (finding 2026-12-02T12:23); noise floor 0.011 <- measured MC noise of g g -> H H (median relative error 0.0207
+      on bulk_train); 16000 steps at D >= 10^3.5 <- D758; 3 seeds <- D633
 - id: loop_r
   title: An R-like target for one-loop amplitudes
   question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov
