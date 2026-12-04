@@ -637,6 +637,8 @@ def lrsearch():
                         recs += [{"arm": "best", "x": float(t["hp"]["training.lr"]), "y": float(t["val_loss"])} for t in bt]
                 if not recs:
                     continue
+                if any(not k.endswith("_16000") for k in sty):
+                    sty["k8"] = {"label": r"$N_{\rm steps}\leq 8000$", "color": "grey", "marker": "o", "line": "", "key": True}
                 if any(k.endswith("_16000") for k in sty):
                     sty["k16"] = {"label": r"$N_{\rm steps}=16000$", "color": "grey", "marker": "s", "line": "", "key": True}
                 sty["best"] = {"label": "selected", "color": "black", "marker": "*", "line": "", "open": True}
@@ -644,7 +646,7 @@ def lrsearch():
                 xs, ys = [r["x"] for r in recs], [r["y"] for r in recs]
                 ticks = [m * 10.0 ** e for e in range(-5, 0) for m in (1, 3) if min(xs) <= m * 10.0 ** e <= max(xs)]
                 spec = {"kind": "metric", "out": os.path.join(HERE, "figs_" + fn, base),
-                        "records": recs, "arms": sty, "process": LAB[p], "process_loc": "lower right",
+                        "records": recs, "arms": sty, "process": LAB[p], "process_loc": "upper right",
                         "legend": "lower left", "xlabel": r"learning rate $\eta$", "xscale": "log",
                         "ylabel": r"$\langle (y-\mu)^2/2\sigma^2+\ln\sigma\rangle+\mathrm{BCE}_{\rm sign}$", "room": True,
                         "xticks": ticks or None, "cbar": {"label": r"$D_{\rm train}$", "colors": cols,

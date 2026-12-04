@@ -13,7 +13,7 @@ A reader writes the spec (data and labels, no matplotlib); this draws it. Spec k
             an arm with "key": true and no records is a legend key only (its label and line style, no data; kind "metric")
   process, process_loc   the process label and its corner;  legend   the legend's corner (default "upper left")
 kind "metric": records {arm, x, y, yerr? (a value, or [below, above])}; each arm's records sorted by x. Keys xlabel, ylabel, xscale, yscale
-  ("log"|"linear"|"symlog"; symlog for a curve crossing zero, e.g. a signed NLL), cbar {label, colors, ticklabels} (a
+  ("log"|"linear"|"symlog"; symlog for a curve crossing zero, e.g. a signed NLL; ylinthresh its linear band), cbar {label, colors, ticklabels} (a
   scanned parameter, one colour per value, as a colour bar; the arms use those colours), xlim, ylim ([lo, hi], null keeps a side), xticks, sci_y (scientific y ticks), hline {y, label},
   room (true: grow the y range until the legend clears the points, for a long legend), ncol (legend columns).
 kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, two panels: its histogram (log counts) and
@@ -57,7 +57,8 @@ def _axes(ax, spec, x="x"):
     if spec.get(x + "label"):
         getattr(ax, f"set_{x}label")(spec[x + "label"])
     if spec.get(x + "scale"):
-        getattr(ax, f"set_{x}scale")(spec[x + "scale"])
+        lt = spec.get(x + "linthresh")   # symlog: the half-width of its linear band around 0
+        getattr(ax, f"set_{x}scale")(spec[x + "scale"], **({"linthresh": lt} if lt else {}))
     if spec.get(x + "lim"):
         getattr(ax, f"set_{x}lim")(*spec[x + "lim"])
 

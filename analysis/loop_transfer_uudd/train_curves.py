@@ -201,7 +201,7 @@ CELLS = os.path.join(HERE, "data", "train_curves_cells.json")
 # the curves' top: the NLL of an untrained net on a unit-variance standardized target, 0.5 ln(2 pi) + 0.5 = 1.42, plus
 # margin; a validation above it (a fine-tune's first read with the parent's head, a small D_train run overfitting) is
 # drawn at it, the caption says so, the counts are printed
-YTOP = 2.0
+YTOP = 2.0   # report only: curves ending above it rose from their minimum (none is clipped in the figures)
 FAMS = {"ltumk_shstd_": ARMS, "ltumk_maitre_": ("scr", "ftT", "ftTL")}   # Maitre arms: D761
 RES = r'''
 import json, os, sys
@@ -284,11 +284,8 @@ def draw_cells():
                 v = r["val_curve"]
                 st = r.get("val_steps") or [(r["validate_every"] or c["steps"] / len(v)) * (i + 1) for i in range(len(v))]
                 arms[f"D{k}s{sd}"] = {"label": None, "color": col[KS.index(k)], "marker": None, "line": sty[int(sd)]}
-                recs += [{"arm": f"D{k}s{sd}", "x": float(x), "y": min(float(y), YTOP)} for x, y in zip(st, v) if np.isfinite(y)]
-                over = [x for x, y in zip(st, v) if y > YTOP]
-                if over:
-                    print(f"  {p} {arm} d{k} s{sd}: {len(over)} of {len(v)} validations above {YTOP} drawn at it "
-                          f"(steps {int(over[0])}-{int(over[-1])}, max {np.nanmax(v):.3g})")
+                # every validation drawn as it is (no ceiling): the y axis is symlog, linear on |y| < 10
+                recs += [{"arm": f"D{k}s{sd}", "x": float(x), "y": float(y)} for x, y in zip(st, v) if np.isfinite(y)]
         if not shown:
             continue
         for sd, ls in sty.items():
@@ -303,7 +300,7 @@ def draw_cells():
         ks = [k for k, _, _ in shown]
         spec = {"kind": "metric", "out": os.path.join(HERE, "figs_shstd", f"ltr_curve_{p}_{arm}"), "records": recs,
                 "arms": arms, "process": LAB[p], "xlabel": "training step",
-                "ylabel": r"$\langle(\mu-y)^2/2\sigma^2+\ln\sigma\rangle_{\rm val}$", "yscale": "linear",
+                "ylabel": r"$\langle(\mu-y)^2/2\sigma^2+\ln\sigma\rangle_{\rm val}$", "yscale": "symlog", "ylinthresh": 10,
                 "legend": "upper right", "process_loc": "lower left",
                 "cbar": {"label": r"$D_{\rm train}$", "colors": [col[KS.index(k)] for k in ks],
                          "ticklabels": [f"$10^{{{k / 2:g}}}$" for k in ks]}}
