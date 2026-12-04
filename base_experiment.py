@@ -1698,7 +1698,7 @@ class BaseExperiment:
         with open(os.path.join(pdir, "data_stats.json")) as f:
             pst = json.load(f)
         data = self.cfg.get("data") or {}
-        diff = [k for k in ("target_over_born", "target_physics_factor", "target_propagators")
+        diff = [k for k in ("target_over_born", "target_loop_factor", "target_physics_factor", "target_propagators")
                 if bool(pst.get(k, False)) != bool(data.get(k, False))]
         if diff:   # the parent predicts another quantity (e.g. tree ln|M|^2 for a V/B run): no function to preserve
             LOGGER.info(f"Fine-tuning: head NOT mapped (target_stats=own): the parent's target differs in {diff}; "

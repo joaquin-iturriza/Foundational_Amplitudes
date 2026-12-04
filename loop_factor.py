@@ -1,0 +1,86 @@
+"""The R-like one-loop factor K (plan loop_r; Joaquin 2026-12-04, D805: "we want something a la R that handles loops").
+
+data.target_loop_factor trains a one-loop pool on T = (V/B) / K, K = sqrt(1 + U^2) per event, every coefficient closed
+form (nothing learned), mu^2 = s_hat as the pools' one-loop convention (tools/nlo_conventions.py):
+  U_dl = sum over pairs I != J of massless coloured legs of <T_I.T_J>/B * ln^2(s_hat/|s_IJ|) / 2, the double logs of
+         Catani-Seymour's I-operator (its single logs are left out: their scale convention is not fixed by the poles;
+         analysis/loop_r/limits.py u_variants, read in plan loop_r part 1);
+  U_C  = -<T_t.T_tbar> pi^2 / beta for a top pair (threshold colour fractions by the initial state);
+  U_S  = C_F ln^2(s_hat/m_t^2) for a top pair.
+K >= 1 everywhere, K = 1 where U = 0 (two massless coloured legs and no top pair: plain V/B), K -> |U| in every limit.
+K and B are exact per event, so the log-space error of T is that of V.
+"""
+import numpy as np
+
+CF, CA = 4.0 / 3.0, 3.0
+CAS = {"q": CF, "g": CA}
+# -<T_t.T_tbar> of the top pair's colour state at threshold by the initial state: q q~ octet, g g 2/7 singlet + 5/7
+# octet, colourless beams singlet (part 1: beta V/B -> this times pi^2 on our pools, coulomb.png)
+COULOMB = {"qq": -1.0 / 6, "gg": 2.0 / 7 * CF + 5.0 / 7 * (CF - CA / 2), "none": CF}
+# u u~ -> d d~ through one s-channel gluon: <T_I.T_J>/B in the row order (u, u~, d, d~) (analysis/loop_r/limits.py)
+_UUDD = np.array([[CF, 1 / 6, -7 / 6, -1 / 3], [1 / 6, CF, -1 / 3, -7 / 6],
+                  [-7 / 6, -1 / 3, CF, 1 / 6], [-1 / 3, -7 / 6, 1 / 6, CF]])
+
+
+def _dot(a, b):
+    return a[..., 0] * b[..., 0] - (a[..., 1:] * b[..., 1:]).sum(-1)
+
+
+def _massless_type(pdg):
+    a = abs(int(pdg))
+    return "q" if 1 <= a <= 5 else "g" if a == 21 else None
+
+
+def colour_matrix(pdg):
+    """(indices of the massless coloured legs, <T_I.T_J>/B among them); raises when the Born has several colour
+    structures (four or more massless coloured legs other than u u~ -> d d~): those need colour-correlated Borns."""
+    col = [i for i, p in enumerate(pdg) if _massless_type(p)]
+    ty = [_massless_type(pdg[i]) for i in col]
+    if len(col) < 2:
+        return col, np.zeros((len(col), len(col)))
+    if len(col) == 2:
+        assert ty == ["q", "q"], f"two massless coloured legs that are not a quark pair: {list(pdg)}"
+        M = np.array([[CF, -CF], [-CF, CF]])
+    elif len(col) == 3 and sorted(ty) == ["g", "q", "q"]:
+        M = np.array([[CAS[a] if i == j else (CA / 2 - CF if a == b == "q" else -CA / 2)
+                       for j, b in enumerate(ty)] for i, a in enumerate(ty)])
+    elif [int(x) for x in pdg] == [2, -2, 1, -1]:
+        M = _UUDD
+    else:
+        raise ValueError(f"data.target_loop_factor: {list(pdg)} has several colour structures; U_dl needs "
+                         "colour-correlated Borns, which no pool carries")
+    assert np.allclose(M.sum(1), 0), "colour conservation"
+    return col, M
+
+
+def loop_factor(particles, pdg_ids):
+    """K = sqrt(1 + U^2) per event; particles (N, 4n) flat four-momenta, incoming legs first; pdg_ids (N, n), one
+    process per pool (the colour matrix is read from the first row)."""
+    p = np.asarray(particles, np.float64).reshape(len(particles), -1, 4)
+    pdg = np.asarray(pdg_ids)
+    assert (pdg == pdg[0]).all(), "data.target_loop_factor: one process per pool"
+    pdg = pdg[0]
+    s = _dot(p[:, 0] + p[:, 1], p[:, 0] + p[:, 1])
+    U = np.zeros(len(p))
+    top = 6 in pdg and -6 in pdg
+    col, M = ([], None) if top else colour_matrix(pdg)
+    # shortcut: with a top pair only q q~ / g g / colourless beams -> t t~ (+ colourless), whose massless pair log
+    # ln(s_hat/s_12) is 0; a top pair with massless coloured finals needs massive colour correlations, refused
+    assert not top or all(_massless_type(x) is None for x in pdg[2:]), \
+        f"data.target_loop_factor: {list(pdg)} has a top pair and massless coloured finals"
+    for a, I in enumerate(col):
+        for b, J in enumerate(col):
+            if a != b:
+                U += M[a, b] * np.log(s / np.abs(2 * _dot(p[:, I], p[:, J]))) ** 2 / 2
+    if top:
+        t, tb = p[:, list(pdg).index(6)], p[:, list(pdg).index(-6)]
+        m2 = _dot(t, t)
+        shat = _dot(t + tb, t + tb)
+        beta = np.sqrt(np.clip(1 - 4 * m2 / shat, 0, None))
+        assert (beta > 0).all(), "a top pair at threshold (beta = 0): U_C is infinite"
+        beams = [_massless_type(x) for x in pdg[:2]]
+        ini = "gg" if beams == ["g", "g"] else "qq" if beams == ["q", "q"] else "none" if beams == [None, None] else None
+        assert ini is not None, f"data.target_loop_factor: no threshold colour fraction for the beams {list(pdg[:2])}"
+        U += COULOMB[ini] * np.pi ** 2 / beta   # COULOMB holds -<T_t.T_tbar>
+        U += CF * np.log(s / m2) ** 2
+    return np.sqrt(1 + U ** 2)

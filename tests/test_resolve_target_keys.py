@@ -78,3 +78,11 @@ def test_over_born_tree_r_keeps_r_and_splits_pools(tmp_path):
     ft = cfg(vob=True, ft={"pretrained_path": _parent(tmp_path, dict(R, target_over_born=True, target_over_born_tree_r=True))})
     resolve_target_keys(ft)
     assert ft.data.target_over_born_tree_r is True and ft.data.target_physics_factor is True
+
+
+def test_finetune_keeps_its_loop_factor(tmp_path):
+    # data.target_loop_factor belongs to the run's V/B target, never reset from a parent that lacks it (plan loop_r)
+    c = cfg(vob=True, ft={"pretrained_path": _parent(tmp_path, {"target_over_born": True})})
+    c.data.target_loop_factor = True
+    resolve_target_keys(c)
+    assert c.data.target_loop_factor is True
