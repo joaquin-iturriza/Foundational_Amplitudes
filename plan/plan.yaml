@@ -16136,6 +16136,10 @@ entries:
     - 'worktrees/wt-owed (branch owed-gate cfcc7663c 095f16ecb: owed-figure gate, sent record, UNSENT and REPLY settlement;
       repo-reviewer running; site ack unsent_figs reads .skipped_figs, backup ~/.local/bin/site.bak-20261204-owed; .sent_figs
       back-filled with 30 delivered sends 12-03T16:51..12-04, backup scratchpad owed/sent_figs.bak-20261204)'
+    - 'worktrees/wt-owed owed-gate f205617a7 (repo-reviewer a2b4656b''s four FIX points: carried finding a suggestion confirmed
+      by plan sent --in; scratchpad/out/ and reviewer hand-backs owe no figure; full-path match, per-line parse; --owed reads
+      newest main transcript) + trunk merged 9c59de7f2; 33 tests pass; replay 37 owed figures (was 45); re-check sent to the
+      same reviewer'
     - 'worktrees/wt-redesign-ae (branch redesign-ae): D778 a-e built, 2767c212c code+tests, f41a1c86d brief and references;
       in review (repo-reviewer, claudemd-keeper) before merge'
     - 'write-up 2026-11-04 (docs/results.tex sec:agent-redesign, a72fb682; tools d30cb3aa: push_replay --revert/--until, main_turns
