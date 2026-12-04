@@ -74157,6 +74157,11 @@ entries:
       loop study?
     said_at: 2026-12-04T00:43
     at: '2026-12-04T01:31:31+00:00'
+  - text: Okay so for the runs that trained poorly you take wherever they had the min loss + 5% and that's the new number
+      of steps, run at whatever the lr law tells you to put the lr, it's clear from the lr figures that the search barely
+      does anything. Run it, don't ask, I want to wake up and have this done, don't waste my time
+    said_at: 2026-12-04T02:08
+    at: '2026-12-04T02:14:23+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
