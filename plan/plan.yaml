@@ -71509,11 +71509,10 @@ entries:
       1 h) after the second probe FA-ccin2p3-ac264120 failed on the same class of bug (tools/nlo_virtual_pipeline.py main:
       branch-local ''import json''; fixed 1bad12053 with tests/test_no_local_import_shadow.py); then full pool, coverage,
       copies, CPU launch-path check, 30 fixed-lr runs as in the passed design'
-    32: 'Widened V/B lr searches (D791 ''Do b) please'', D792 V/B only, design passed 15:43 UTC): the 45 searches ltumk_shstd_{scrvb,ftTvb,ftTLvb}[16k]_<target>_d4..d8
-      widened to [c/10,10c] by sweep/widen_lr.py (states in sweeps_local done; configs edited, commit waiting on the repo-reviewer
-      backlog pass), then one drive.py over the 45 with --n-trials 16 --wave-sizes 3,3,2,3,3,2 (scratchpad vb_widen_drive.sh
-      via tools/detach.py, name ltu_vb_widen_drive), wall target 3 h, 122 GPU-h; then the read per the design''s outcome (beyond
-      seed spread and outside old window / re-draw / kept)'
+    32: 'Widened V/B lr searches (D791, D792 V/B only; design passed 15:43 UTC): the 45 searches widened to [c/10,10c] (8c3909228,
+      sweep/widen_lr.py), drive.py over the 45 with --n-trials 16 --wave-sizes 3,3,2,3,3,2 (detach ltu_vb_widen_drive, started
+      16:51 CET), target 3 h, 122 GPU-h; then the read per the design''s outcome (beyond the cell''s seed spread and outside
+      the first window / re-draw / kept)'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -75567,7 +75566,6 @@ entries:
     '30': FA-jeanzay-8618318d
     '18': detach ltu_maitre_ftTL_drive (drive.py, 9 of 10 searches at 8 observed; u u~ -> d d~ 10^2 has 3 trials on lxplus
       FA-lxplus-8ee760e4 2abe98fe 3823b53f)
-    '32': agent a9a61a92bc2d562d3 (repo-reviewer pass before the widened configs are committed and the drive launched)
     '31': FA-ccin2p3-acf81200
   targets:
   - batch: ltuudd_vob_born
@@ -76714,9 +76712,10 @@ entries:
         s per kept event'
       - 'probe fails: read its log, fix, rerun the probe'
     32:
-      feeds: 'D791/D792: whether the V/B cells'' lr optima are resolved'
+      feeds: 'D791/D792: whether the V/B cells'' lr optima are resolved; D799: the lr each cell is retrained at on the mixture
+        pool'
       if:
-      - 'drive ends: lr_edge.py + transfer_read on the new bests; count of not-resolved/re-draw/kept over 45'
+      - 'drive ends: edge_trials/lrflat on the 16-trial searches, per-cell outcome counts'
       - 'trials break: read the logs, fix, --retry-failed'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
