@@ -1,0 +1,76 @@
+{
+ "kind": "metric",
+ "out": "analysis/preproc_settle/figs/zng_collab_mse_prelim",
+ "arms": {
+  "lloca": {
+   "label": "LLoCa",
+   "color": "vermillion",
+   "marker": "o",
+   "lw": 1
+  },
+  "slim": {
+   "label": "L-GATr slim",
+   "color": "blue",
+   "marker": "s",
+   "lw": 1
+  }
+ },
+ "records": [
+  {
+   "arm": "lloca",
+   "x": 1,
+   "y": 3.2023281325496253e-10
+  },
+  {
+   "arm": "lloca",
+   "x": 2,
+   "y": 1.7273123585924967e-06
+  },
+  {
+   "arm": "lloca",
+   "x": 3,
+   "y": 4.2549048925331895e-06
+  },
+  {
+   "arm": "lloca",
+   "x": 4,
+   "y": 1.824578448845621e-06
+  },
+  {
+   "arm": "slim",
+   "x": 1,
+   "y": 1.1126650731873701e-08
+  },
+  {
+   "arm": "slim",
+   "x": 2,
+   "y": 8.135624991725173e-06
+  },
+  {
+   "arm": "slim",
+   "x": 3,
+   "y": 4.934272824570184e-06
+  },
+  {
+   "arm": "slim",
+   "x": 4,
+   "y": 2.7798740551581506e-06
+  }
+ ],
+ "xlabel": "number of gluons $n$",
+ "ylabel": "$\\langle(\\ln|\\mathcal{M}|^2_{\\rm pred}-\\ln|\\mathcal{M}|^2_{\\rm true})^2\\rangle/\\sigma^2_{\\ln|\\mathcal{M}|^2}$",
+ "yscale": "log",
+ "xticks": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "ylim": [
+  1.0674427108498751e-10,
+  0.00024406874975175518
+ ],
+ "legend": "upper left",
+ "process": "$q\\bar q\\to Z+ng$",
+ "process_loc": "lower right"
+}

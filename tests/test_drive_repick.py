@@ -162,3 +162,12 @@ def test_recently_moved_moves_only_when_stalled():
     assert drive.repick_dest("lxplus", rows, 0.3, queued_h=1.8, stalled_only=True) == "jeanzay"
     rows = [row("ccin2p3", wait_h=10, mine_q=5), row("lxplus", slots=3)]   # clearly sooner, but not stalled
     assert drive.repick_dest("ccin2p3", rows, 2.0, stalled_only=True) is None
+
+
+def test_unprobed_home_moves_when_its_queue_age_says_stalled():
+    # Jean Zay probe timed out (DOWN) while 13 trials sat 10-12 h on Priority; CC had a 40G GPU free (2026-12-04)
+    rows = [row("jeanzay", state="DOWN"), row("ccin2p3", slots=2)]
+    assert drive.repick_dest("jeanzay", rows, 8.7, queued_h=10.5, stalled_only=True) == "ccin2p3"
+    assert drive.repick_dest("jeanzay", rows, 8.7, queued_h=5.0) is None        # young trial: keeps its place
+    rows = [row("jeanzay", state="DOWN"), row("ccin2p3", wait_h=20)]
+    assert drive.repick_dest("jeanzay", rows, 8.7, queued_h=10.5) is None       # nowhere clearly sooner

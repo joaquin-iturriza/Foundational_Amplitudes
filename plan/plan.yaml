@@ -16136,6 +16136,10 @@ entries:
     - 'worktrees/wt-owed (branch owed-gate cfcc7663c 095f16ecb: owed-figure gate, sent record, UNSENT and REPLY settlement;
       repo-reviewer running; site ack unsent_figs reads .skipped_figs, backup ~/.local/bin/site.bak-20261204-owed; .sent_figs
       back-filled with 30 delivered sends 12-03T16:51..12-04, backup scratchpad owed/sent_figs.bak-20261204)'
+    - 'worktrees/wt-owed owed-gate f205617a7 (repo-reviewer a2b4656b''s four FIX points: carried finding a suggestion confirmed
+      by plan sent --in; scratchpad/out/ and reviewer hand-backs owe no figure; full-path match, per-line parse; --owed reads
+      newest main transcript) + trunk merged 9c59de7f2; 33 tests pass; replay 37 owed figures (was 45); re-check sent to the
+      same reviewer'
     - 'worktrees/wt-redesign-ae (branch redesign-ae): D778 a-e built, 2767c212c code+tests, f41a1c86d brief and references;
       in review (repo-reviewer, claudemd-keeper) before merge'
     - 'write-up 2026-11-04 (docs/results.tex sec:agent-redesign, a72fb682; tools d30cb3aa: push_replay --revert/--until, main_turns
@@ -16586,13 +16590,15 @@ entries:
     '35': the guardrails entry's fixes to submit_guard placement (--check counted as a submission) and the reserve/spend registration,
       then 2026-12-10 re-measure
     '36': four transcript-tracing forks of this owner (ad0abf938c2ae9147, a6257b16cdcb6cfd0, a0c0b8a12c66a99c4, a3eb492b0777ea3b0)
-    '37': 'repo-reviewer a2b4656b7585b4536 FIX on owed-gate (a75764da6..41a600be3): carried_by false settlement, scratchpad
-      pngs owed, basename matching'
+    '37': 'repo-reviewer a2b4656b7585b4536 re-check of trunk backlog: kit_benchmark point fixed in 4225a1b07, three loop_transfer_uudd
+      points with owner a1a49daa4f5823a77'
   owner:
     agent: adb83e7412643ed9d
     state: working
     since: '2026-12-04T13:57:37+00:00'
-    state_at: '2026-12-04T14:05:37+00:00'
+    state_at: '2026-12-04T14:43:19.367000+00:00'
+    context: 209498
+    context_at: '2026-12-04T14:44:04+00:00'
   designs:
   - at: '2026-10-30T19:52:22+00:00'
     question: 'Can lxplus''s HTCondor GPU nodes run FA jobs: does the env activate, the GPU show, the xformers attention kernel
@@ -18270,7 +18276,43 @@ entries:
     at: '2026-12-04T13:57:20+00:00'
   step_waits_at:
     '36': '2026-12-04T10:25:38+00:00'
-    '37': '2026-12-04T13:38:04+00:00'
+    '37': '2026-12-04T14:25:13+00:00'
+  setup:
+    lines:
+    - text: The main session's Stop runs plan_check.py through dispatch.py (settings.json:38, under Stop); figures_handed_back
+        and latex_pdfs_sent run only when the stop is the main session's
+      src: .claude/settings.json:38
+      cited: '"command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" plan_check.py",'
+      at: '2026-12-04T14:09:23+00:00'
+      by: adb83e7412643ed9d
+      checked_at: '2026-12-04T14:11:42+00:00'
+    - text: plan_check runs its figure conditions only for the main session (main_session = no agent_id or agent_type)
+      src: .claude/hooks/plan_check.py:551
+      cited: main_session =not (inp.get("agent_id") or inp.get("agent_type"))
+      at: '2026-12-04T14:11:10+00:00'
+      by: adb83e7412643ed9d
+      checked_at: '2026-12-04T14:11:42+00:00'
+    - text: Every SendUserFile goes through send_check.py (PreToolUse), whose record_sent appends to .claude/.sent_figs
+      src: .claude/settings.json:143
+      cited: '"command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" send_check.py",'
+      at: '2026-12-04T14:07:31+00:00'
+      by: adb83e7412643ed9d
+      checked_at: '2026-12-04T14:11:42+00:00'
+    - text: site ack's owed-figure check counts a figure deferred in .claude/.skipped_figs (first column, its sha1) as handled
+      src: /home/joaquin/.local/bin/site:3355
+      cited: sent |= {l.split()[0] for l in open(os.path.expanduser("~/work/FA/.claude/.skipped_figs")) if l.strip()}
+      at: '2026-12-04T14:07:31+00:00'
+      by: adb83e7412643ed9d
+      checked_at: '2026-12-04T14:11:42+00:00'
+    - text: plan handoff refuses a --state sentence with no evidence (file:line, backticked command, commit, run id, 'not
+        checked')
+      src: tools/plan.py:2085
+      cited: '"run), then write the hand-off with them under --running; or, when something outside the turn holds "'
+      at: '2026-12-04T14:07:31+00:00'
+      by: adb83e7412643ed9d
+      checked_at: '2026-12-04T14:11:42+00:00'
+    checked_by: afc6b5c2f5dd3fb71
+    checked_at: '2026-12-04T14:11:42+00:00'
 - id: error_correlates
   title: What correlates with the error and the predicted uncertainty
   question: Beyond the largest |eta| and the collinearity (smallest pair invariant over s_hat), which event and process quantities
@@ -28559,6 +28601,12 @@ entries:
     answers_after: '2026-11-26T08:33:53+00:00'
     covers:
     - kit_benchmark
+  - said_at: '2026-12-04T14:21:41.051000+00:00'
+    text: No, no one loop fair comparison from kit for now
+    decision: D790
+    answers_after: '2026-12-04T13:49:28+00:00'
+    covers:
+    - kit_benchmark
   decisions:
   - D363
   - D401
@@ -28567,6 +28615,7 @@ entries:
   - D493
   - D572
   - D573
+  - D790
   next:
     25: 'Write up in docs/results.tex the entry''s finished steps not yet there (from the entry''s findings, with % src/%
       claim lines, then the notes-editor review): protocol A from scratch and its input/arm attempts beyond sec:kit-deepest''s
@@ -28580,8 +28629,9 @@ entries:
       beside the earlier numbers'
     27: Investigate Bakar's u u~ g g cross-section bias from overlapping soft/collinear limits (D786 'We can investigate that'),
       after the rerun
-    28: 'Fair one-loop protocol (sec:kit-fairnlo) at the final setup: held-out tree+one-loop pretraining, fine-tunes vs scratch
-      vs V/B at D=100..1e4, only on Joaquin''s yes to the scope question'
+    28: 'Protocol A fine-tuned at the final setup (the A_ft tests: u u~ g and u u~ g g from a pretraining with every q q~
+      g process held out, t t~ Born and virtual from one with the t t~ family held out, as sec:kit-heldout and the r5 fine-tunes):
+      new final-setup held-out parents and their fine-tunes, own design and review'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -28895,15 +28945,17 @@ entries:
       final setup instead of maitre, to make sure we are still doing good there'); earlier result sec:kit-fairnlo (fine-tune
       beats V/B at threshold at every D, loses at high energy)
     blocks: the fair one-loop protocol rerun
-    blocks_steps: &id002
+    blocks_steps:
     - 28
+    answered_at: '2026-12-04T14:21:41.051000+00:00'
+    decision: D790
   owner:
-    agent: ac76f1bf2c08b9b3e
+    agent: a1b87b82d0363a00c
     state: stopped
-    since: '2026-12-04T13:29:21.982000+00:00'
-    state_at: '2026-12-04T13:57:19.650000+00:00'
-    context: 240415
-    context_at: '2026-12-04T13:52:59+00:00'
+    since: '2026-12-04T14:26:07+00:00'
+    state_at: '2026-12-04T14:42:05.207000+00:00'
+    context: 195636
+    context_at: '2026-12-04T14:43:22+00:00'
   findings:
   - at: '2026-11-10T03:33:04+00:00'
     text: 'Data: KIT package (888 MB tar, 2.7 GB with the tar) on CC at $DATA_DIR/kit_hardps/hardps_benchmark (fetched by
@@ -30793,9 +30845,21 @@ entries:
       uugg 50 steps FA-ccin2p3-a1dfba4d (CC interactive) submitted; batch 1 waits on its step rate and memory. Design PASS
       13:58 after one FIX. submit_guard misfire (target_stats=own read from job_kit.sh''s unused A_ft branch) fixed by a mechanical-worker
       @836bb3812 (mode branch read; test_job_kit_mode_branch).'
+  - at: '2026-12-04T14:41:06+00:00'
+    text: '2026-12-04 ~15:45 step 26: design re-recorded (nll selection via KIT_SELECT=config, run-time config/ base KIT_PARENT=defaults,
+      Monte Carlo test kit_mc_test.py and threshold-scan outcomes added) PASS on re-check after one FIX; condition: batch
+      1 only after kit_predict''s predictions.h5 and kit_result.json are listed for a slim run. Run-time-path CPU check ccj_cfd1dd04d812
+      passed (KIT_DONE rc=0, base config/, heterosc_select nll, MuPLGATrSlim). Smoke FA-ccin2p3-a1dfba4d: 0.56 s/step V100
+      float64 batch 16384, peak 8.9 GB, sigma stage 1.0 min; CANCELLED by our account 15:03:06 inside scoring (sacct). CPU
+      scoring ccj_d2a275c46ca2 OUT_OF_MEMORY (2 GB); scoring of cpucheck_final2 and the smoke now in interactive GPU run FA-ccin2p3-f65932e4
+      (job_kit_rescore.sh). Step 28: job_datasaving_parent.sh base=defaults (@e4f0af6ec, data.source=recipes @6456462a9e),
+      job_kit.sh A_ft target_stats parent (D746); first CPU checks failed (data.source missing), reruns ccj_7ce4435370e4 (q
+      q~ g held-out parent -> uug A_ft) and ccj_31c68779ecc1 (t t~ held-out parent -> tt virt A_ft) pending; design draft
+      scratchpad kit3/design28.py, recorded after batch 1 goes (one design slot per entry).'
   step_waits:
-    '26': FA-ccin2p3-a1dfba4d
+    '26': FA-ccin2p3-f65932e4
     '27': step 26's rerun models (kit_final_uugg best trial)
+    '28': FA-ccin2p3-f65932e4
   handoff:
     state: '2026-11-28: CLOSED (plan done @b5652d66b). Step 25 written up: sec:kit-protB, sec:kit-slide10, sec:kit-fairnlo,
       sec:kit-thrscan, sec:kit-package (notes-editor PASS after one BLOCK, watermark b5652d66b; repo-reviewer PASS on the
@@ -36552,6 +36616,219 @@ entries:
       0.0081 vs 7.62 (kit_verdict_A_hpo.json). Check 3: median |ln ratio| seed spread core 1.23, bulk 1.22, per hard bin 1.09-4.24
       (kit_zoom_spread.json). Check 5: searched slim, pre_A2, preproc_settle and final/canonical setup next to kit; no KIT
       run at the final setup. Still to do at submission: pass training.lr=0.0461 explicitly in mode A.'
+  - at: '2026-12-04T14:30:54+00:00'
+    question: 'D786 (Joaquin 2026-12-04: ''rerun the kit tests with our final setup instead of maitre, to make sure we are
+      still doing good there''): on KIT''s benchmark (protocol A from scratch, 1e5 bulk events; e+e- -> u u~ g, u u~ g g,
+      t t~ Born and the finite one-loop t t~ virtual), is the final setup (L-GATr slim, target R as in eq. 3, the config/
+      defaults) as accurate as the Maitre-factor LLoCa models we packaged for KIT, in the bulk and in every hard stratum the
+      benchmark scores?'
+    prior: 'Searched docs/results.tex (sec:kit-deepest .. sec:kit-package), plan entries kit_benchmark and preproc_settle,
+      site decisions (D706, D721, D737, D738, D786). (1) Maitre models = runs/kit/kit_A_ee_{uug_me2,uugg_me2,tt_virt_finite}_n100000_t1831_hpo_asym_cont
+      (package v5/v6, searched 16-trial HPs), per-stratum evaluate.py log-MSE in analysis/kit_benchmark/data/kit_verdict_A_hpo.json:
+      deepest bins uug soft 0.0152, coll 0.00812; uugg qg coll 0.156; tt threshold 0.0230, Sudakov 0.0766 (sec:kit-deepest).
+      No Maitre model for the t t~ Born exists; its earlier protocol-A runs are kit_A_ee_tt_born_n100000_t8000_softpair (LLoCa
+      plain) and preproc_settle''s pre_tt_A2 (seed 43). (2) preproc_settle ran R (arm A2) on KIT uug/uugg 1e5 at 1831 steps
+      and on t t~ tree and one-loop (runs/kit/*pre_A2*, *pre_tt_A2*, *pre_ttloop_scr_A2*) but on LLoCa, before D721 (slim),
+      D737 (shared std) and D738 (fixed muon wd / eta_min); its KIT reads are in its findings, not in results.tex. No KIT
+      run at the final setup exists. Setup differences, every one from the config diff analysis/kit_benchmark/data/rerun_final/maitre_vs_canonical_diff.txt
+      (@645f0f5f3): model LLoCa -> L-GATr slim; output asymptotic factor on -> off; target plain log|M|^2 -> R (factor, orders,
+      antenna, dim_ref shat, dim_only, iden); diagram encoder on -> off; dimensionless inputs on -> off; coupling scalars,
+      internal-mass scalars, off-shellness on -> off (pdgs + W); WSD -> cosine warmup 0.1, eta_min 1e-8; muon wd / reg / warmup
+      / eta_min / EMA searched -> fixed 0.01 / 1e-8 / 0.1 / 1e-8 / off; lr searched in a 7-D space -> lr only in the lr law''s
+      window; HETEROSC selection mu-MSE -> nll; validate_frac 0.02 -> 0.01; kept from the KIT launch path: float64 (config
+      default float32; plan finding 2026-11-09: float32 loses the singular variable, beta 1e-4..1e-3 median 0.10), batch 16384,
+      1831 steps, recipe, seed 42.'
+    measure: 'Decided on median |ln(|M|^2_pred/|M|^2_true)| per bin (tools/kit_zoom.py) on the bulk core, the whole bulk and
+      each family''s bins (D613/D636); beside it, not deciding: the benchmark''s own scorer (tools/kit_predict.py -> evaluate.py
+      log-MSE of log10|M|^2) and Bakar''s slide-10 metrics (tools/kit_readout.py --slide10: bias, 99th percentile, |M|^2-weighted
+      error). R = final / Maitre per region. Protocol B: R_B = with hard points / bulk only, as sec:kit-protB, beside the
+      Maitre models'' R_B. Threshold scan: sigma(sqrt s) new vs exact vs Maitre. Figures: per process, median |ln ratio| against
+      the limit variable for both models (kit_zoom layout), delta plots, kinematic distributions true vs predicted.'
+    check: 'The measures move with a model change on existing data: Maitre vs plain LLoCa deepest-bin log-MSE 0.0152 vs 75.5
+      (uug soft), 0.0230 vs 7.48 (tt threshold) (kit_verdict_A_hpo.json, sec:kit-deepest); factor vs emission scales bulk
+      log-MSE 1/285 (uug) and 1/37 (uugg) at matched HPs (step 38). The inputs survive float64 on every stratum (finding 2026-11-09:
+      float64 <= 2.6e-10).'
+    fixed: 'Data and protocol as the Maitre runs, through the same launch path scripts/job_kit.sh mode A: first 1e5 of bulk_train
+      trains, last 1e5 validates, 2e5 bulk_test, every hard_test stratum scored by tools/kit_predict.py in the job; 1831 steps
+      (300 epochs), batch 16384, seed 42, float64; checkpoint selection the config/ default''s, nll (D62), through job_kit.sh
+      KIT_SELECT=config for A and B (the Maitre control was selected on val mu-MSE: a setup difference listed with the others).
+      Base config = config/ composed at run time by run.py (job_kit.sh KIT_PARENT=defaults, mode A, @717a119a2; the frozen
+      sweep/kit_base/kit_final_base dump is removed so every later default reaches the run): L-GATr slim, target R, MuonAdamW
+      + cosine warmup 0.1 / eta_min 1e-8, muon wd 0.01, reg 1e-8, EMA off, diagrams off. lr: one run per process at the scratch
+      lr law''s centre c = 4.61e-2 (sweep/lr_law.py at 1831 steps, D_train 1e5, one process; drive.py window [0.01538, 0.1384])
+      - baseline HPs first (feature rule). A process that falls short (outcome) gets the 8-trial lr-only DyHPO search sweep/sweep_config_kit_final_<p>.yaml
+      (window [c/3,3c], waves 3/3/2) and is re-read at its best. Batch 1, protocol A: 4 runs (uug, uugg, tt virtual, tt Born).
+      Batch 2, protocol B (sec:kit-protB''s design): each of uug, uugg, tt virtual''s new A model continued 3000 steps with
+      every hard_train stratum added (job_kit.sh mode B, KIT_FROM, KIT_SELECT=config) and its bulk-only control (mode B_bulk):
+      6 runs, submitted when batch 1 ends. Eval only: the t t~ threshold scan sigma(sqrt s) at LO and NLO (tools/kit_threshold_scan.py,
+      sec:kit-thrscan''s procedure) on the new t t~ Born and virtual models. Not included: the fair one-loop protocol (sec:kit-fairnlo),
+      per D790 (Joaquin 2026-12-04: ''No, no one loop fair comparison from kit for now''). The protocol-A fine-tunes from
+      held-out pretrainings (sec:kit-heldout) are step 28, its own design, not gating this batch. Launch-path checks: GPU
+      smoke FA-ccin2p3-a1dfba4d (uugg, mode A, 50 steps, V100 float64 batch 16384; frozen base, same model and compute): 0.56
+      s/step training, peak VRAM 8.9 GB, sigma stage 1.0 min; it was cancelled by our account at 15:03:06 (sacct) after the
+      sigma stage, inside KIT scoring, so its scoring time is not measured: bounded by the slim score-only runs FA-ccin2p3-565381de
+      (500000 predictions in 31 s) against the uugg strata pool (493 MB). CPU checks of the frozen-base path passed for uug,
+      tt virtual, tt Born (ccj_1f6038ba1185, ccj_86ef2657e34d, ccj_be155b03abe4); one CPU check of the run-time path (KIT_PARENT=defaults
+      KIT_SELECT=config, uug, 2 steps) runs on CC before batch 1 goes. Wall-time target per A run: 1831 x 0.56 s = 17 min
+      training + validations (every 18 steps) + sigma 1 min + scoring <= 15 min: ~0.6 h, --time 01:30:00; per B run 3000 x
+      0.56 s = 28 min + scoring: ~0.8 h, --time 02:00:00; recorded with plan target before each batch. Cost ~2.4 GPU-h (A,
+      4 x 0.6 h) + ~5 GPU-h (B, 6 x 0.8 h) + smoke and checks < 1 GPU-h; conditional searches 8 x ~1.2 h per process. Key
+      named for submit_guard: scripts/job_kit.sh holds fine_tune.target_stats=own only in its A_ft branch (job_kit.sh:90),
+      which no run here uses: mode A sets fine_tune.pretrained_path=null (job_kit.sh:84), modes B and B_bulk set fine_tune.target_stats=parent
+      (job_kit.sh:68); no run takes its own target statistics (D746). Sites: CC and lxplus only, where the KIT files already
+      are (KIT data confidential, stays where kept); Jean Zay not used. Disk ~80 MB per run, 10 runs, CC 98 GB free (reviewer
+      df).'
+    control: The three Maitre runs at their own searched HPs (the earlier numbers, from their kit_benchmark/kit_result.json
+      and kit_verdict_A_hpo.json), no retraining; for t t~ Born, which had no Maitre model, preproc_settle's pre_tt_A2 (R
+      on LLoCa, seed 43) and kit_A_ee_tt_born_n100000_t8000_softpair are shown beside as earlier references, labelled as such.
+    seeds: 'One seed (42) per process (D315); spread quoted from existing seeds: KIT uug median |ln ratio| seed spread core
+      1.18/1.23, bulk 1.19/1.22, deepest strata 1.09-4.24 (tools/kit_zoom.py spread, analysis/kit_benchmark/data/kit_zoom_spread.json,
+      preproc_settle finding 2026-11-29T03:12).'
+    outcome: 'Per process and region: R = final / Maitre in median |ln ratio|. Level if R in [1/b, b], final better if R <
+      1/b, worse if R > b, with b the measured seed spread of that region: on u u~ g, per bin from kit_zoom_spread.json (the
+      D539 seeds, read with tools/kit_zoom.py spread: core 1.23, bulk 1.22, per hard bin 1.09-4.24). For u u~ g g and t t~
+      no seed repeats exist; their bands are taken from the u u~ g bin of the same kind (core, bulk, deepest soft / collinear
+      bins), an assumption stated with every number read on them. YES (still doing good): level or better in the bulk and
+      every family of every process. NO: any family or the bulk worse beyond b: reported as falling short, naming the strata;
+      that process gets its 8-trial lr search and is re-read at the best trial; still worse after it: reported with the setup
+      difference it points to (the output factor''s singular terms are the one ingredient the final setup lacks in the limits)
+      and the next attempt designed. Protocol B: the new R_B against the Maitre models'' (sec:kit-protB), same bar. A run
+      with a >5x one-point val jump or failing the curve test (tools/kit_curves.py) is listed apart.'
+    sources: 'b = 1.23 core, 1.22 bulk, 1.09-4.24 per hard bin <- measured seed spread of median |ln ratio| on KIT u u~ g
+      (D539 seeds, kit_zoom_spread.json, preproc_settle finding 2026-11-29T03:12); 5x val jump <- measured noise: sec:ladder
+      seed blow-ups against 1.5x seed noise (step 39''s passed design)'
+    fix_at: '2026-12-04T14:36:15+00:00'
+    fix: '(1) Readout not shown written by this job config (check 15). The deciding measure reads kit_benchmark/predictions.h5
+      and kit_result.json from tools/kit_predict.py, and no L-GATr slim KIT run has ever written them: the GPU smoke FA-ccin2p3-a1dfba4d
+      was cancelled inside scoring (its kit_benchmark/ holds only kit_strata_pool.npy and .alphas.npy, read on CC), the run-time-path
+      CPU check runs/kit/kit_A_ee_uug_me2_n2000_t2_zz_cpucheck_final2 (heterosc_select nll, sigma_stage written) and the frozen-base
+      CPU checks have no kit_benchmark/ dir at all (scoring skipped), and FA-ccin2p3-565381de scored a slim Z+4g run with
+      no KIT evaluate.py (''no benchmark scorer ... predictions only''). Fix: run job_kit.sh with KIT_SCORE_ONLY=1 on cpucheck_final2
+      (the exact run-time config) as a CPU job or in an interactive session, list predictions.h5 and kit_result.json and run
+      tools/kit_zoom.py on them; its time also replaces the bounded scoring time in the wall-time target. (2) The Monte Carlo
+      test is left out without a reason (checks 6 and 7). D786 asks to rerun ''the kit tests'' and step 26 says every test
+      the benchmark scores; the benchmark''s slide-11 test, which we ran under D571 (sec:kit-mc reweighting on the bulk test
+      events, sec:kit-mc-madevent MadEvent cross section and second-stage efficiency on u u~ g and u u~ g g), is the very
+      test behind Bakar''s u u~ g g cross-section bias that D786 defers to after this rerun. Fix: add it on the new u u~ g
+      and u u~ g g models (at least sec:kit-mc''s E_exact[u]-1 and epsilon_2 on the bulk test, eval-only; MadEvent as sec:kit-mc-madevent
+      if cheap), beside the Maitre numbers (-0.0015 +- 0.0014 and -0.0033 +- 0.0016), or say where it is answered. (3) The
+      threshold scan and the added Monte Carlo test have no stated outcome (check 4): say what deviation of sigma(sqrt s)
+      from exact (and of the cross-section bias) counts as level with the Maitre models and what as worse, each bound with
+      its source (the Monte Carlo errors of sec:kit-mc-madevent, or the scan''s own numerical error in sec:kit-thrscan). Everything
+      else holds: the measure moves (kit_zoom.json deepest uug collinear median |ln ratio| factor 0.048 vs scratch 2.96, log-MSE
+      0.0152 vs 75.5 in kit_verdict_A_hpo.json), bands from kit_zoom_spread.json (core 1.23, bulk 1.22) under D315, HETEROSC
+      with nll selection (D62), R target and shared standardization from config/ (D730, D737, D738), lr-only 8-trial search
+      = template rule 3, batch 16384 = config default, CC 98 GB free read now.'
+  - at: '2026-12-04T14:38:46+00:00'
+    question: 'D786 (Joaquin 2026-12-04: ''rerun the kit tests with our final setup instead of maitre, to make sure we are
+      still doing good there''): on KIT''s benchmark (protocol A from scratch, 1e5 bulk events; e+e- -> u u~ g, u u~ g g,
+      t t~ Born and the finite one-loop t t~ virtual), is the final setup (L-GATr slim, target R as in eq. 3, the config/
+      defaults) as accurate as the Maitre-factor LLoCa models we packaged for KIT, in the bulk and in every hard stratum the
+      benchmark scores?'
+    prior: 'Searched docs/results.tex (sec:kit-deepest .. sec:kit-package), plan entries kit_benchmark and preproc_settle,
+      site decisions (D706, D721, D737, D738, D786). (1) Maitre models = runs/kit/kit_A_ee_{uug_me2,uugg_me2,tt_virt_finite}_n100000_t1831_hpo_asym_cont
+      (package v5/v6, searched 16-trial HPs), per-stratum evaluate.py log-MSE in analysis/kit_benchmark/data/kit_verdict_A_hpo.json:
+      deepest bins uug soft 0.0152, coll 0.00812; uugg qg coll 0.156; tt threshold 0.0230, Sudakov 0.0766 (sec:kit-deepest).
+      No Maitre model for the t t~ Born exists; its earlier protocol-A runs are kit_A_ee_tt_born_n100000_t8000_softpair (LLoCa
+      plain) and preproc_settle''s pre_tt_A2 (seed 43). (2) preproc_settle ran R (arm A2) on KIT uug/uugg 1e5 at 1831 steps
+      and on t t~ tree and one-loop (runs/kit/*pre_A2*, *pre_tt_A2*, *pre_ttloop_scr_A2*) but on LLoCa, before D721 (slim),
+      D737 (shared std) and D738 (fixed muon wd / eta_min); its KIT reads are in its findings, not in results.tex. No KIT
+      run at the final setup exists. Setup differences, every one from the config diff analysis/kit_benchmark/data/rerun_final/maitre_vs_canonical_diff.txt
+      (@645f0f5f3): model LLoCa -> L-GATr slim; output asymptotic factor on -> off; target plain log|M|^2 -> R (factor, orders,
+      antenna, dim_ref shat, dim_only, iden); diagram encoder on -> off; dimensionless inputs on -> off; coupling scalars,
+      internal-mass scalars, off-shellness on -> off (pdgs + W); WSD -> cosine warmup 0.1, eta_min 1e-8; muon wd / reg / warmup
+      / eta_min / EMA searched -> fixed 0.01 / 1e-8 / 0.1 / 1e-8 / off; lr searched in a 7-D space -> lr only in the lr law''s
+      window; HETEROSC selection mu-MSE -> nll; validate_frac 0.02 -> 0.01; kept from the KIT launch path: float64 (config
+      default float32; plan finding 2026-11-09: float32 loses the singular variable, beta 1e-4..1e-3 median 0.10), batch 16384,
+      1831 steps, recipe, seed 42.'
+    measure: 'Decided on median |ln(|M|^2_pred/|M|^2_true)| per bin (tools/kit_zoom.py) on the bulk core, the whole bulk and
+      each family''s bins (D613/D636); beside it, not deciding: the benchmark''s own scorer (tools/kit_predict.py -> evaluate.py
+      log-MSE of log10|M|^2) and Bakar''s slide-10 metrics (tools/kit_readout.py --slide10: bias, 99th percentile, |M|^2-weighted
+      error). R = final / Maitre per region. Protocol B: R_B = with hard points / bulk only, as sec:kit-protB, beside the
+      Maitre models'' R_B. Threshold scan: sigma(sqrt s) new vs exact vs Maitre (tools/kit_threshold_scan.py, sec:kit-thrscan:
+      sigma_surr_NLO/sigma_NLO - 1 at beta = 1e-3 and beta_10pct, the smallest beta from which it stays within 10% of the
+      exact NLO). Monte Carlo test (D571, sec:kit-mc, the test behind Bakar''s u u~ g g cross-section bias): tools/kit_mc_test.py
+      on the new u u~ g, u u~ g g and t t~ virtual models'' bulk_test predictions (eval-only, CPU): bias sigma_surr/sigma_exact
+      - 1 with its bootstrap band, the MC error of sigma_exact, n_star, eff_x, beside the Maitre models'' (-1.65e-3, -3.31e-3,
+      5.83e-4; kit_mc_test.json @cbb51408c). Figures: per process, median |ln ratio| against the limit variable for both models
+      (kit_zoom layout), delta plots, kinematic distributions true vs predicted.'
+    check: 'The measures move with a model change on existing data: Maitre vs plain LLoCa deepest-bin log-MSE 0.0152 vs 75.5
+      (uug soft), 0.0230 vs 7.48 (tt threshold) (kit_verdict_A_hpo.json, sec:kit-deepest); factor vs emission scales bulk
+      log-MSE 1/285 (uug) and 1/37 (uugg) at matched HPs (step 38). The inputs survive float64 on every stratum (finding 2026-11-09:
+      float64 <= 2.6e-10).'
+    fixed: 'Data and protocol as the Maitre runs, through the same launch path scripts/job_kit.sh mode A: first 1e5 of bulk_train
+      trains, last 1e5 validates, 2e5 bulk_test, every hard_test stratum scored by tools/kit_predict.py in the job; 1831 steps
+      (300 epochs), batch 16384, seed 42, float64; checkpoint selection the config/ default''s, nll (D62), through job_kit.sh
+      KIT_SELECT=config for A and B (the Maitre control was selected on val mu-MSE: a setup difference listed with the others).
+      Base config = config/ composed at run time by run.py (job_kit.sh KIT_PARENT=defaults, mode A, @717a119a2; the frozen
+      sweep/kit_base/kit_final_base dump is removed so every later default reaches the run): L-GATr slim, target R, MuonAdamW
+      + cosine warmup 0.1 / eta_min 1e-8, muon wd 0.01, reg 1e-8, EMA off, diagrams off. lr: one run per process at the scratch
+      lr law''s centre c = 4.61e-2 (sweep/lr_law.py at 1831 steps, D_train 1e5, one process; drive.py window [0.01538, 0.1384])
+      - baseline HPs first (feature rule). A process that falls short (outcome) gets the 8-trial lr-only DyHPO search sweep/sweep_config_kit_final_<p>.yaml
+      (window [c/3,3c], waves 3/3/2) and is re-read at its best. Batch 1, protocol A: 4 runs (uug, uugg, tt virtual, tt Born).
+      Batch 2, protocol B (sec:kit-protB''s design): each of uug, uugg, tt virtual''s new A model continued 3000 steps with
+      every hard_train stratum added (job_kit.sh mode B, KIT_FROM, KIT_SELECT=config) and its bulk-only control (mode B_bulk):
+      6 runs, submitted when batch 1 ends. Eval only: the t t~ threshold scan sigma(sqrt s) at LO and NLO (tools/kit_threshold_scan.py,
+      sec:kit-thrscan''s procedure) on the new t t~ Born and virtual models; sec:kit-mc''s Monte Carlo test (tools/kit_mc_test.py,
+      CPU) on the new u u~ g, u u~ g g, t t~ virtual models. Not rerun: sec:kit-mc-madevent''s MadEvent cross section (102
+      CPU jobs per pass), which serves step 27 (Bakar''s u u~ g g bias, D786 ''We can investigate that''), designed there
+      on whichever model step 27 studies. Not included: the fair one-loop protocol (sec:kit-fairnlo), per D790 (Joaquin 2026-12-04:
+      ''No, no one loop fair comparison from kit for now''). The protocol-A fine-tunes from held-out pretrainings (sec:kit-heldout)
+      are step 28, its own design, not gating this batch. Launch-path checks: GPU smoke FA-ccin2p3-a1dfba4d (uugg, mode A,
+      50 steps, V100 float64 batch 16384; frozen base, same model and compute): 0.56 s/step training, peak VRAM 8.9 GB, sigma
+      stage 1.0 min; it was cancelled by our account at 15:03:06 (sacct) after the sigma stage, inside KIT scoring, so its
+      scoring time is not measured: bounded by the slim score-only runs FA-ccin2p3-565381de (500000 predictions in 31 s) against
+      the uugg strata pool (493 MB). CPU checks of the frozen-base path passed for uug, tt virtual, tt Born (ccj_1f6038ba1185,
+      ccj_86ef2657e34d, ccj_be155b03abe4); the run-time path (KIT_PARENT=defaults KIT_SELECT=config, uug, 2 steps) passed
+      its CPU check ccj_cfd1dd04d812 (KIT_DONE rc=0, base config/, heterosc_select nll, float64, MuPLGATrSlim built, sigma
+      stage); its KIT scoring (KIT_SCORE_ONLY=1 on that run dir, then ls kit_benchmark/predictions.h5 and kit_result.json
+      and tools/kit_zoom.py on them) runs as CPU job ccj_d2a275c46ca2 and is read before batch 1 goes: no slim model has written
+      the scorer''s files yet. The GPU scoring time is then read from batch 1''s own first job; the --time below keeps >2x
+      room over the bound. Wall-time target per A run: 1831 x 0.56 s = 17 min training + validations (every 18 steps) + sigma
+      1 min + scoring <= 15 min: ~0.6 h, --time 01:30:00; per B run 3000 x 0.56 s = 28 min + scoring: ~0.8 h, --time 02:00:00;
+      recorded with plan target before each batch. Cost ~2.4 GPU-h (A, 4 x 0.6 h) + ~5 GPU-h (B, 6 x 0.8 h) + smoke and checks
+      < 1 GPU-h; conditional searches 8 x ~1.2 h per process. Key named for submit_guard: scripts/job_kit.sh holds fine_tune.target_stats=own
+      only in its A_ft branch (job_kit.sh:90), which no run here uses: mode A sets fine_tune.pretrained_path=null (job_kit.sh:84),
+      modes B and B_bulk set fine_tune.target_stats=parent (job_kit.sh:68); no run takes its own target statistics (D746).
+      Sites: CC and lxplus only, where the KIT files already are (KIT data confidential, stays where kept); Jean Zay not used.
+      Disk ~80 MB per run, 10 runs, CC 98 GB free (reviewer df).'
+    control: The three Maitre runs at their own searched HPs (the earlier numbers, from their kit_benchmark/kit_result.json
+      and kit_verdict_A_hpo.json), no retraining; for t t~ Born, which had no Maitre model, preproc_settle's pre_tt_A2 (R
+      on LLoCa, seed 43) and kit_A_ee_tt_born_n100000_t8000_softpair are shown beside as earlier references, labelled as such.
+    seeds: 'One seed (42) per process (D315); spread quoted from existing seeds: KIT uug median |ln ratio| seed spread core
+      1.18/1.23, bulk 1.19/1.22, deepest strata 1.09-4.24 (tools/kit_zoom.py spread, analysis/kit_benchmark/data/kit_zoom_spread.json,
+      preproc_settle finding 2026-11-29T03:12).'
+    outcome: 'Per process and region: R = final / Maitre in median |ln ratio|. Level if R in [1/b, b], final better if R <
+      1/b, worse if R > b, with b the measured seed spread of that region: on u u~ g, per bin from kit_zoom_spread.json (the
+      D539 seeds, read with tools/kit_zoom.py spread: core 1.23, bulk 1.22, per hard bin 1.09-4.24). For u u~ g g and t t~
+      no seed repeats exist; their bands are taken from the u u~ g bin of the same kind (core, bulk, deepest soft / collinear
+      bins), an assumption stated with every number read on them. YES (still doing good): level or better in the bulk and
+      every family of every process. NO: any family or the bulk worse beyond b: reported as falling short, naming the strata;
+      that process gets its 8-trial lr search and is re-read at the best trial; still worse after it: reported with the setup
+      difference it points to (the output factor''s singular terms are the one ingredient the final setup lacks in the limits)
+      and the next attempt designed. Protocol B: the new R_B against the Maitre models'' (sec:kit-protB), same bar. Threshold
+      scan: level with the Maitre model if the new beta_10pct is within one node of the scan''s beta grid of Maitre''s 0.062
+      (32 log-spaced energies from 1e-3 to 0.6: a factor 1.23 per node), better below, worse above; sigma_surr_NLO/sigma_NLO
+      - 1 at beta=1e-3 reported beside (Maitre -0.29), not deciding. Monte Carlo test: level if the new model passes sec:kit-mc''s
+      rule as the Maitre models did (|bias| and its bootstrap band below the MC error of sigma_exact on the same events: 1.21e-2
+      u u~ g, 1.12e-2 u u~ g g, 1.90e-3 t t~); worse if it fails it; n_star beside, not deciding. A run with a >5x one-point
+      val jump or failing the curve test (tools/kit_curves.py) is listed apart.'
+    sources: 'b = 1.23 core, 1.22 bulk, 1.09-4.24 per hard bin <- measured seed spread of median |ln ratio| on KIT u u~ g
+      (D539 seeds, kit_zoom_spread.json, preproc_settle finding 2026-11-29T03:12); 10% and one beta node <- D353 (the authors''
+      scan, sec:kit-thrscan''s criterion) and the scan''s measured resolution, its 32-node grid; MC bound <- measured MC noise:
+      the MC error of sigma_exact on the same events, D571''s pass rule (kit_mc_test.json @cbb51408c); 5x val jump <- measured
+      noise: sec:ladder seed blow-ups against 1.5x seed noise (step 39''s passed design)'
+    passed_at: '2026-12-04T14:39:28+00:00'
+    reviewer: 'Re-check after FIX. Measure moves: deepest u u~ g collinear median |ln ratio| 0.048 factor vs 2.96 scratch
+      (kit_zoom.json), log-MSE 0.0152 vs 75.5 (kit_verdict_A_hpo.json). Spread: kit_zoom_spread.json core 1.23, bulk 1.22,
+      deep bins 1.09-4.24 under D315. New outcomes verified: MC test rule and Maitre numbers match kit_mc_test.json @cbb51408c
+      and sec:kit-mc (bias -1.65e-3/-3.31e-3/5.83e-4 vs MC err 1.21e-2/1.12e-2/1.90e-3); threshold scan beta_10pct 0.062 and
+      the 32-node log grid 1e-3..0.6 (factor 600^(1/31)=1.23) match kit_threshold_scan_mcmg.json and sec:kit-thrscan. MadEvent
+      deferred to step 27 with reason. Readout: ccj_cfd1dd04d812 read (rc 0, nll, slim); the scoring CPU job ccj_d2a275c46ca2
+      had not written predictions.h5 / kit_result.json at review (cpucheck_final2/kit_benchmark held only the strata pool
+      at 15:38): batch 1 goes only after both files are listed, as the design states. HETEROSC + nll (D62), R + shared std
+      from config/ (D730, D737, D738), lr-only 8-trial search = template rule 3, CC 98G free. Searched: final setup, kit_final,
+      slim+KIT, canonical+KIT, rerun+KIT in results.tex, kit_benchmark and preproc_settle; none found.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
@@ -37099,6 +37376,12 @@ entries:
     units: null
     start: '2026-11-27T20:23:32+00:00'
     at: '2026-11-27T20:23:32+00:00'
+  - batch: step26_protA_final
+    wall_h: 0.6
+    jobs: 4
+    units: null
+    start: '2026-12-04T14:36:00+00:00'
+    at: '2026-12-04T14:36:00+00:00'
   step_why:
     25:
       feeds: the entry's write-up, required before plan done (fa-results-notes)
@@ -37116,10 +37399,10 @@ entries:
       - 'cause found: design a fix'
       - 'not: report what was ruled out'
     28:
-      feeds: 'D786: is the final setup still good on the KIT one-loop data-saving test'
+      feeds: 'D786: is the final setup still good on the benchmark''s fine-tuning tests'
       if:
-      - 'Joaquin yes: design the held-out pretraining and arms, price, review, run'
-      - 'Joaquin no: keep sec:kit-fairnlo as the Maitre-setup result, drop this step'
+      - 'final-setup fine-tunes level or better than the Maitre ones (median |ln ratio|, measured spread): still good there'
+      - 'worse beyond the spread: report falling short with the strata, design the next attempt'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
@@ -37475,24 +37758,9 @@ entries:
     checked_by: a231e1dbc622d6179
     checked_at: '2026-12-04T13:40:31+00:00'
   step_waits_at:
-    '26': '2026-12-04T13:59:41+00:00'
+    '26': '2026-12-04T14:40:53+00:00'
     '27': '2026-12-04T13:45:03+00:00'
-  ask: 'Scope: the fair one-loop protocol left out of the KIT rerun unless you want it. Joaquin, the rerun at the final setup
-    (your words 2026-12-04: ''We can investigate that, but first we need to rerun the kit tests with our final setup instead
-    of maitre, to make sure we are still doing good there'') covers protocol A on all four KIT targets, protocol B and the
-    t t~ threshold scan. The fair one-loop protocol on e+e- -> t t~ (fine-tunes from a pretraining that holds the target''s
-    one-loop family out, against scratch and the V/B baseline, at D = 100 to 1e4) needs a new held-out pretraining at the
-    final setup plus 15 runs. Rerun it too, or keep the earlier Maitre-factor result for it? Leaving it out means the one-loop
-    data-saving answer stays at the old setup.'
-  waiting_since: '2026-12-04T13:49:28+00:00'
-  searched: D786 and D575 (site decisions), sec:kit-fairnlo in docs/results.tex, the entry's steps 24/35
-  ask_prior: D575 ('Yes, of course it should go, all of it should go, what I mean is that we need an answer today, but everything
-    else that they want should run.'), D786 ('We can investigate that, but first we need to rerun the kit tests with our final
-    setup instead of maitre, to make sure we are still doing good there'); earlier result sec:kit-fairnlo (fine-tune beats
-    V/B at threshold at every D, loses at high energy)
-  blocks: the fair one-loop protocol rerun
-  blocks_steps: *id002
-  checked_until: '2026-12-04T13:56:25+00:00'
+    '28': '2026-12-04T14:40:55+00:00'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
@@ -42577,7 +42845,7 @@ entries:
       (a pasted LaTeX template); 2026-11-10T02:08 (draft and slide uploads); 2026-10-26T17:18 (settings warnings relayed from
       another session); 2026-10-15T02:49 and 2026-10-06T00:17 (old transfer-study plan instructions, not this sentence)'
     blocks: nothing
-    blocks_steps: &id003 []
+    blocks_steps: &id002 []
   owner:
     agent: a275e674e217bc7c6
     state: stopped
@@ -44837,7 +45105,7 @@ entries:
     (a pasted LaTeX template); 2026-11-10T02:08 (draft and slide uploads); 2026-10-26T17:18 (settings warnings relayed from
     another session); 2026-10-15T02:49 and 2026-10-06T00:17 (old transfer-study plan instructions, not this sentence)'
   blocks: nothing
-  blocks_steps: *id003
+  blocks_steps: *id002
   writeup: ae083a6ab
   runs_override: the 14 listed sweeps were driven by sweep/drive.py with their state on the local machine (sweeps_local/<name>;
     'local' has no site registry); each summary.txt lists every trial finished, 0 failed, and every result is read in results.tex
@@ -60437,6 +60705,20 @@ entries:
       flag a best in the window''s outer 10% (log lr) and extend that search toward the edge; score each best on the 5e5 uq2
       test events (median |log(|M|^2_pred/|M|^2_true)|, delta plots, MSE_std), curve test (tools/kit_curves.py sweep), redraw
       zng_collab_{lnratio,delta,mse} with the searched points beside the D749 versions, listing changes'
+    27: 'Send Joaquin the Z+ng lr-optimization plots (val mu-MSE vs lr per search, both networks, n=1..4), the training curves
+      of every finished trial and the D749 runs, and a preliminary final zng_collab figure from the best trial so far per
+      n (Joaquin 2026-12-04: ''Can you send me the plots for the lr optimization, training curves and a preliminary version
+      of the final figure for z+ng?'')'
+    28: 'Joaquin 2026-12-04 ~15:20 ''Can you send me the plots for the lr optimization, training curves and a preliminary
+      version of the final figure for z+ng?'': (1) lr figure done (figs/zng_lr_search @4b481143c); (2) training curves of
+      every finished trial of the eight Z+ng searches coloured by lr, one panel per network and n, with the D749 runs (LLoCa
+      Z+2g to its blow-up), from kit_curves_zng123_search.json (CC CPU read ccj_d0b883609db5: call kit_curves.py sweep again)
+      and kit_curves_zng_collab.json; (3) preliminary zng_collab_{lnratio,delta,mse} with each network''s best trial so far
+      per n (test scoring of the n<=3 search bests)'
+    29: 'tools/detach.py: run each detached command in its own systemd user scope with OOMPolicy=continue (systemd-run --user
+      --scope), so a global OOM kill of one process no longer stops the caller''s whole tmux scope (2026-12-03 23:31 a 4.3
+      GB python3 was OOM-killed and systemd stopped the tmux-spawn scope: every detached driver died with no FAIL event);
+      blocked by the repo-reviewer backlog (loop_transfer_uudd owner''s points 2-4)'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -60895,7 +61177,7 @@ entries:
     at: '2026-12-04T01:01:50+00:00'
     searched: backups/collab_zng/their_claude_2026-12-02.txt has none of these
     blocks: closing the slim-speed gap against his figure
-    blocks_steps: &id004
+    blocks_steps: &id003
     - 27
   step_why:
     18:
@@ -60935,13 +61217,28 @@ entries:
       if:
       - 'best beats its D749 run by >1.51x val MSE: the figures take the searched point'
       - 'within 1.51x: the D749 point stands'
+    27:
+      feeds: 'D672/D771: which network and lr on Z+ng, shown to Joaquin'
+      if:
+      - 'figures pass the cold read: sent to Joaquin one by one'
+      - 'a figure fails the cold read: back to the owner for redrawing'
+    28:
+      feeds: 'D771/D747: Joaquin''s Z+ng figures (lr choice, curve quality, LLoCa vs slim per n)'
+      if:
+      - 'read and drawn: hand each figure back with its caption'
+      - 'a site read fails: fix the read and redraw'
+    29:
+      feeds: keeping the entry's search drivers alive
+      if:
+      - 'backlog passes: apply, test with a detached cgroup check, commit'
+      - 'backlog still blocked: wait on it'
   owner:
-    agent: a052f8ccecf951a28
-    state: stopped
-    since: '2026-12-04T01:57:09.639000+00:00'
-    state_at: '2026-12-04T03:51:43.614000+00:00'
-    context: 144967
-    context_at: '2026-12-04T04:02:04+00:00'
+    agent: ac40f147246febf20
+    state: working
+    since: '2026-12-04T14:44:16+00:00'
+    state_at: '2026-12-04T14:44:46+00:00'
+    context: 58076
+    context_at: '2026-12-04T14:44:21+00:00'
   designs:
   - at: '2026-11-28T19:58:30+00:00'
     question: 'Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625):
@@ -70308,6 +70605,16 @@ entries:
       and 9% (Z+4g) below V100; cross-job spread of the anchors against FA-ccin2p3-513453b4 up to 4.7% (lloca_z4 67.5 vs 70.8).
       The gap closes with LLoCa''s diagram encoder on plus his sizes and Adam; slim''s own step stays 1.6-1.8x LLoCa''s at
       our setup.'
+  - at: '2026-12-04T14:32:34+00:00'
+    text: '2026-12-04 15:35. Joaquin''s Z+ng figure request: lr figure figs/zng_lr_search (zng_lr_search_fig.py @bc7db3aae)
+      and curves figs/zng_lr_curves_{lloca,slim} (zng_lr_curves_fig.py @92b55dc7e, curves kit_curves_zng123_search.json) drawn.
+      Reads: Z+1g LLoCa best val mu-MSE 5.7e-10 at the lowest lr 8.9e-4 (window low edge 6.7e-4; its curve falls through the
+      anneal, the other two trials 5e-6-9e-6), the guided wave-2 trials sit at 6.7e-4 (window edge: step 25 extends toward
+      the edge); Z+4g LLoCa search complete (trials 6/7 at 7.5e-3: 4.64e-5, 5.12e-5; best stays trial 3 lr 7.15e-3, 3.44e-5).
+      LLoCa Z+3g trial 2 (lr 1.74e-2) diverged at step 17004 in the warm-up (val NLL 6.6e14 at 17000), penalty kept (a property
+      of the lr). Z+4g driver had died 2026-12-03 23:31 with every detached driver: a global OOM (4.3 GB python3) made systemd
+      stop the caller tmux scope; resumed zng4_lr_defaults_resume; zng123 driver restarted on e97141666 repick (zng123_lr_search4).
+      Preliminary collab scoring zng_collab_prelim.py collect in flight.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
@@ -70318,6 +70625,8 @@ entries:
     '23': 'the main session sending them: figures and captions handed back by the owner 2026-12-04 (806866068)'
     '25': the driver detach zng123_lr_search3 (Jean Zay sync, then drive.py over the six searches; its DONE/FAIL event when
       all 48 trials end)
+    '29': 'repo-reviewer backlog: loop_transfer_uudd owner''s fixes for points 2-4'
+    '28': detach zng_collab_prelim_read
   handoff:
     state: '2026-12-04 ~02:30. D771 Z+1g..3g lr-only searches (configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_search.yaml
       @c1dc42933, design PASS; windows [c/3,3c], c = 2e-3 / 4e-3 / 6e-3 at n=1/2/3, same for both networks, reasons in each
@@ -70669,9 +70978,15 @@ entries:
     '25': '2026-12-04T00:14:00+00:00'
     '26': '2026-12-04T03:11:16+00:00'
     '27': '2026-12-04T03:11:17+00:00'
+    '29': '2026-12-04T14:28:24+00:00'
+    '28': '2026-12-04T14:32:31+00:00'
   blocks: closing the slim-speed gap against his figure
-  blocks_steps: *id004
+  blocks_steps: *id003
   checked_until: '2026-12-04T13:56:26+00:00'
+  brief_quotes:
+  - text: Well, seems like the searches are not wide enough, that might also be why the one loop searches also looked flat
+    said_at: 2026-12-04T14:43
+    at: '2026-12-04T14:43:50+00:00'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
@@ -70745,14 +71060,11 @@ entries:
       run FA-jeanzay-8618318d, 64000 steps, target 4.5 h): when it ends, read its validation curve (falling, no spikes), copy
       runs/ltu_pre_vb_L22/trial_0000 (models, config.yaml, data_stats.json, particle_tokenizer.json) to CC and lxplus by site
       copy, then the 5 ftLvb searches by drive.py once the CPU launch-path check on the built u u~ -> d d~ g pool has passed'
-    32: 'Kraemer (5) on the mixture pool (D782, D785, Joaquin 2026-12-04 ''the data sampling is (or should be) more complicated
-      than that''): CPU generation probe of the u u~ -> d d~ g one-loop pool with the catalog''s mixture (sampling.virt_mixture
-      @5925cf0e8; scripts/job_ltu_qcd_pools.sh LTU_SPEC=recipes/ltu_uuddg_pools_probe.yaml LTU_TAG=_smix), hand the probe
-      numbers back; then the full _smix pool with Born re-read (LTU_VOB uubar_ddbarg_qcdborn_nlo:25-1000:_smix), pool_coverage.py
-      on it against the flat pool, copy pool + sidecars to Jean Zay and lxplus, CPU launch-path check (scrvb d4, ftLvb d4),
-      then the 30 fixed-lr runs (sweep/gen_ltu_uuddg.sh --fixed-lr configs @e649c5c18, sweep/trial_job.sh --detached --hp-idx
-      S --hp seed=S, S = 42, 43, 44; ftLvb after the L22 parent FA-jeanzay-8618318d). The flat pool FA-ccin2p3-e2734eb9 is
-      never trained on.'
+    31: 'Kraemer (5) mixture pool, resumed: probe FA-ccin2p3-ac989bce FAILED on my own bug (datagen.gen_virt_chunk local ''import
+      json'' shadowing the module json: UnboundLocalError), fixed in the commit after 5925cf0e8; before resubmitting the probe,
+      fix repo-reviewer a2b4656b7585b4536''s blocks (Born-steered candidates via the tree standalone v3_uux_ddxg and MadLoop
+      only on kept events; mixture-way redraw of unusable events with a test; pool_coverage.py exact _smix name), then the
+      probe, full pool, coverage, copies, CPU launch-path check, 30 fixed-lr runs as in the passed design'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -71160,12 +71472,12 @@ entries:
     withdrawn_at: '2026-12-04T13:42:18+00:00'
     withdrawn_why: 'Joaquin: there is no question about the sampling; the pool is regenerated with the catalog mixture'
   owner:
-    agent: a31bf907b176f3d9e
+    agent: a1a49daa4f5823a77
     state: working
-    since: '2026-12-04T13:31:08.062000+00:00'
-    state_at: '2026-12-04T13:45:19.779000+00:00'
-    context: 274931
-    context_at: '2026-12-04T13:57:32+00:00'
+    since: '2026-12-04T14:24:13+00:00'
+    state_at: '2026-12-04T14:44:12.852000+00:00'
+    context: 200132
+    context_at: '2026-12-04T14:43:25+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
@@ -74652,7 +74964,7 @@ entries:
     '18': detach ltu_maitre_ftTL_drive (drive.py of the 10 Maitre ftTL searches)
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
     '30': FA-jeanzay-8618318d
-    '32': FA-ccin2p3-ac989bce
+    '31': FA-ccin2p3-ac264120
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -74978,6 +75290,18 @@ entries:
     units: null
     start: '2026-12-04T13:54:28+00:00'
     at: '2026-12-04T13:54:28+00:00'
+  - batch: smix_probe_steered
+    wall_h: 1.0
+    jobs: 1
+    units: null
+    start: '2026-12-04T14:42:57+00:00'
+    at: '2026-12-04T14:42:57+00:00'
+  - batch: maitre_ftTL_reruns_uudd_d78
+    wall_h: 0.5
+    jobs: 4
+    units: null
+    start: '2026-12-04T14:43:55+00:00'
+    at: '2026-12-04T14:43:55+00:00'
   findings:
   - at: '2026-11-28T20:38:20+00:00'
     text: 'Step 1 read (FA-ccin2p3-29a954c0, vb_cost.py/vb_cost_fig.py @c740ecbb9, figs/vb_cost.png). Controls pass: e+e-
@@ -75663,6 +75987,13 @@ entries:
       167 (64 2->2, 103 2->3) + signext 153 (2->3); catalog_v4_loops 159 (60/99) + signext 123 (2->3) + kit 2; 28 hand-registered
       virt entries (the loop transfer study''s pools among them). Fix: sampling.virt_mixture opt-in @5925cf0e8 (mixture shaped
       on MadLoop''s Born; existing pools unchanged; a dropped mixture is now logged).'
+  - at: '2026-12-04T14:21:31+00:00'
+    text: 'Hand-off addendum (owner a31bf907b176f3d9e, 2026-12-04 ~16:35 CET; shell quoting dropped two commands from the
+      hand-off state (D)): to finish step 18 reruns, read the run ids with: site runs --project FA --site jeanzay (notes "Maitre
+      ftTL <sweep> best <trial> seed 43|44"), record each with plan run loop_transfer_uudd <id>, then plan wait loop_transfer_uudd
+      18 --on "<the 10 ids>", then site ack E16276 --note "<ids>: reruns on Jean Zay per site pick (all 10 allotted there
+      at 8G), parents re-pointed to runs/ltu_pre_maitre_TL{3,1}/trial_0000/models/model_run0_best.pt (gz loaded transparently,
+      experiment.py:256), uudd d5 trial_0096 copied CC->JZ". Submitter: scratchpad maitre_reruns.sh (background task bgphrky2f).'
   handoff:
     state: '2026-12-04 ~14:40 CET (owner a1b6af4bfdf30dc59, closing at the context line). (1) D785 (no search for now, lr
       law, seeds 42-44; `site decisions --project FA`, relayed by the coordinator, not checked by me in the ledger): step
@@ -75723,12 +76054,12 @@ entries:
       if:
       - 'curve clean: copy and launch the ftLvb searches'
       - 'curve spiky or still falling steeply at the end: read the log, fix, rerun the parent before any fine-tune'
-    32:
+    31:
       feeds: whether one-loop 2->2 pretraining lowers the error on one-loop u u~ -> d d~ g on V/B against scratch V/B (Kraemer
         (5))
       if:
-      - 'probe passes (certified, unusable <= 2%, calls per kept event ~2.75): full pool sized from its s per kept event'
-      - 'probe fails: fix the cause in the mixture path and rerun the probe'
+      - 'reviewer fixes pass: resubmit the probe'
+      - 'a fix is not feasible: record a dead end with the next attempt'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
@@ -75753,7 +76084,8 @@ entries:
     '28': '2026-12-04T11:30:48+00:00'
     '30': '2026-12-04T12:23:05+00:00'
     '29': '2026-12-04T12:41:05+00:00'
-    '32': '2026-12-04T13:57:07+00:00'
+    '32': '2026-12-04T14:22:07+00:00'
+    '31': '2026-12-04T14:43:09+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
@@ -75773,6 +76105,9 @@ entries:
   - text: Yes, don't search for now. We see what we get and then decide.
     said_at: 2026-12-04T12:54
     at: '2026-12-04T13:30:37+00:00'
+  - text: the data sampling is (or should be) more complicated than that
+    said_at: 2026-12-04T12:54
+    at: '2026-12-04T14:22:52+00:00'
   setup:
     lines:
     - text: 'Pretraining (ltu_pre_shstd_TL1, same shape for _T, _slim_, _maitre_): one trial at fixed HPs, 64000 steps, written
@@ -76428,15 +76763,15 @@ entries:
     searched: D759 covers only our own CC data (its covers); ~/work/CLAUDE.md forbids deleting on a cluster what our work
       did not make; no decision names his non-FA folders
     blocks: the last ~51 GB toward 150 GB free on CC
-    blocks_steps: &id005
+    blocks_steps: &id004
     - 9
   owner:
     agent: aa0016f602ceb0f17
     state: stopped
     since: '2026-12-03T22:04:11.990000+00:00'
-    state_at: '2026-12-04T13:45:05.147000+00:00'
-    context: 248899
-    context_at: '2026-12-04T13:41:38+00:00'
+    state_at: '2026-12-04T14:20:47.585000+00:00'
+    context: 281758
+    context_at: '2026-12-04T14:19:42+00:00'
   findings:
   - at: '2026-11-28T19:48:18+00:00'
     text: 'Step 1 collection (CPU, no new run). What exists on both sides: (a) catalog_v4 trial 1262 (68224 steps, width 8)
@@ -78897,8 +79232,8 @@ entries:
       - 'copy and digests match: delete on CC, build both caches, add CC to the driver'
       - 'digest mismatch or copy failure: keep CC data, recopy the differing files, report'
   step_waits:
-    '8': 'detach drive11_first_pass (~15:15): driver catcase_lr_fullT_drive11 (pid 1722828, --mem 40G, all sites) placed or
-      moved trials, or hung on the Jean Zay sync'
+    '8': 'detach drive12_first_pass (~15:45): driver catcase_lr_fullT_drive12 (pid 1938682, 40G, all sites, drive.py @e97141666)
+      first placement pass'
     '9': detach ccmove3_finish (JZ digest ccj_1a2863dc995b, CC compare-and-delete of r3)
   handoff:
     state: '2026-12-03 22:20 CET (owner abd91df3a8f768342, closed at context limit). Step 8 (lr search at full T, design passed):
@@ -79052,7 +79387,7 @@ entries:
     at: '2026-12-03T23:04:31+00:00'
   step_waits_at:
     '7': '2026-12-03T04:34:34+00:00'
-    '8': '2026-12-04T13:44:32+00:00'
+    '8': '2026-12-04T14:20:13+00:00'
     '9': '2026-12-04T01:34:34+00:00'
   ask: 'Scope: may I move your non-FA folders on CC (likelihoods 28 GB, madgrav 19.5, ext 15.5, jitu 10.4, critical_networks
     8.3, Fin_ML 3.1; about 85 GB) to Jean Zay STORE, checksum-verified before the CC copies are deleted, to reach 150 GB free
@@ -79061,7 +79396,7 @@ entries:
   searched: D759 covers only our own CC data (its covers); ~/work/CLAUDE.md forbids deleting on a cluster what our work did
     not make; no decision names his non-FA folders
   blocks: the last ~51 GB toward 150 GB free on CC
-  blocks_steps: *id005
+  blocks_steps: *id004
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
@@ -84158,7 +84493,7 @@ entries:
     searched: 'site decisions FA; CLAUDE.md: a change needing a setting I hold goes to me as a concrete diff; rule texts change
       only on his word; no decision records either answer'
     blocks: the four settings and guards live (step 1); the fa-sites-and-paths rule text (step 3)
-    blocks_steps: &id006
+    blocks_steps: &id005
     - 1
     - 3
   owner:
@@ -84224,7 +84559,7 @@ entries:
     '3': '2026-12-04T01:05:43+00:00'
     '2': '2026-12-03T16:45:20+00:00'
   blocks: the four settings and guards live (step 1); the fa-sites-and-paths rule text (step 3)
-  blocks_steps: *id006
+  blocks_steps: *id005
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
@@ -84274,7 +84609,7 @@ entries:
     prior: D783 'Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?'; finding 2026-12-04
       on kit_benchmark (Bakar's email recorded)
     blocks: nothing
-    blocks_steps: &id007 []
+    blocks_steps: &id006 []
   brief_quotes:
   - text: Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?
     said_at: 2026-12-04T11:59
@@ -84399,4 +84734,4 @@ entries:
   ask_prior: D783 'Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?'; finding
     2026-12-04 on kit_benchmark (Bakar's email recorded)
   blocks: nothing
-  blocks_steps: *id007
+  blocks_steps: *id006

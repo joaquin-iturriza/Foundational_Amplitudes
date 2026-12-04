@@ -2,7 +2,7 @@
 # one-loop u u~ -> d d~ g target at its pure-QCD born, QCD virtual only, as the 2 -> 2 target uubar_ddbar_qcdborn_nlo
 # (recipes/ltu_mk_qcd_pools.yaml: same window, sizes D102). One-loop pools are shaped only with sampling.virt_mixture, as here.
 # the catalog's mixture applied to this one-loop pool (Joaquin 2026-12-04: "the data sampling is (or should be) more
-# complicated than that"): sampling.virt_mixture, shaped on MadLoop's Born (tools/nlo_virtual_pipeline.py)
+# complicated than that"): sampling.virt_mixture, steered on the C++ tree standalone of its Born (born_tree v3_uux_ddxg, tools/nlo_virtual_pipeline.py), MadLoop on kept events only
 sampling: {mode: mixture, virt_mixture: true}
 processes:
   - {name: uubar_ddbarg_qcdborn_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}

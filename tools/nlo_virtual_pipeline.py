@@ -21,6 +21,7 @@ CPU-only (login-node safe). Build is a one-time cost per process.
 """
 
 import argparse
+import contextlib
 import glob
 import json
 import os
@@ -663,9 +664,26 @@ def virt_evaluator(process, mass_shift=True, alphas_mz=0.118, alphas_prefactor=F
     return evaluate_point, balanced, last, info
 
 
+@contextlib.contextmanager
+def tree_label(tree):
+    """label(events, sqrts) -> |M|^2 of the tree entry `tree` from its compiled C++ standalone (datagen.ensure_backend
+    builds it), alpha_s running at sqrt(s) as the tree catalog labels its pools: what a one-loop mixture is steered on."""
+    if not tree:
+        raise ValueError("a one-loop mixture pool needs steer_tree (its Born's tree entry, born_tree)")
+    tcfg = mg.PROCESSES[tree]
+    sa = f"{mg.WORK_DIR}/{mg.standalone_name(tree)}_standalone"
+    backend, _, driver_bin, _ = mg.detect_compiled_backend(sa)
+    if backend != "cpp" or driver_bin is None:
+        raise RuntimeError(f"{tree}: no compiled C++ standalone in {sa} (datagen.ensure_backend builds it)")
+    perm = mg.row_to_slot_perm(tcfg["pdg_ids"], tcfg["mg5_generate"])
+    amz = float(tcfg.get("alphas_mz", 0.118))
+    with mg.CppDriverPipe(driver_bin, sa) as pipe:
+        yield lambda ev, sq: pipe.compute(ev, perm=perm, alphas=mg.compute_alphas(np.asarray(sq, float), alphas_mz=amz))
+
+
 def generate_virt_dataset(process, sqrts_min, sqrts_max, n_events, out_file,
                           seed=42, mass_shift=True, alphas_mz=0.118,
-                          alphas_prefactor=False, sqrts_measure=None, sampling=None):
+                          alphas_prefactor=False, sqrts_measure=None, sampling=None, steer_tree=None):
     """Sample phase space, evaluate the virtual, apply the heavy-quark mass
     shift, and write a 21-col virt dataset (momenta in [e-,e+,finals] order).
 
@@ -691,25 +709,22 @@ def generate_virt_dataset(process, sqrts_min, sqrts_max, n_events, out_file,
     # a recipe entry's own measure (sqrts_measure: log_beta on a named entry) wins over the one-loop table's
     measure, bm = sqrts_measure or cfg.get("sqrts_measure", "uniform"), beam_masses(cfg)
     evaluate_point, balanced, last, info = virt_evaluator(process, mass_shift, alphas_mz, alphas_prefactor)
-    pre = {}   # mixture: id(momenta) -> (value, born, usable) of every labelled candidate
-    if sampling and sampling.get("mode") == "mixture":
-        # sampling.virt_mixture (plan loop_transfer_uudd step 29): the catalog's mixture (bulk + a share flat in the
-        # shaping label, splitter + adaptive sqrt(s)), shaped on MadLoop's Born |M0|^2 of each candidate: the events
-        # the tree catalog's mixture would draw for this process (a signed V cannot be made flat in log); V is stored
-        def label(evs, sqs):
-            out = np.empty(len(evs))
-            for j, (P, _) in enumerate(evs):
-                v, ok = evaluate_point(balanced(P), float(sqs[j]))
-                pre[id(P)] = (v, last["born"], ok)
-                out[j] = last["born"] if ok else np.nan
-            return out
+    mixture = bool(sampling and sampling.get("mode") == "mixture")
+    if mixture:
+        # sampling.virt_mixture (plan loop_transfer_uudd step 29): the catalog's mixture (bulk + a share flat in log of
+        # the Born, splitter + adaptive sqrt(s)), its candidates labelled by the C++ standalone of the entry's Born tree
+        # (steer_tree: the events the tree catalog's mixture draws for this Born); MadLoop runs only on kept events.
+        # The mixture is drawn with a surplus of floor(0.02 n) + 1 events in random order: an unusable MadLoop point is
+        # replaced by the next mixture event, so a replacement has the mixture's distribution; running out of the
+        # surplus means more than 2% unusable, which the pole guard below refuses anyway.
+        n_draw = n_events + int(0.02 * n_events) + 1
         t_mix = time.perf_counter()
-        events, sqrts, _ = mg.build_mixture_dataset(n_events, sqrts_min, sqrts_max, m_finals, pdg, rng, cuts, sampling,
-                                                    label, measure, cfg.get("beam_masses"))
-        bad_c = sum(1 for v in pre.values() if not v[2])
-        print(f"  [VIRT_MIX] {process}: MadLoop calls per kept event {len(pre) / n_events:.3f} ({len(pre)} for {n_events}), "
-              f"unusable candidates {bad_c}, sampling wall {time.perf_counter() - t_mix:.1f} s "
-              f"({(time.perf_counter() - t_mix) / n_events:.4g} s per kept event)", flush=True)
+        with tree_label(steer_tree) as label:
+            events, sqrts, me_t = mg.build_mixture_dataset(n_draw, sqrts_min, sqrts_max, m_finals, pdg, rng, cuts,
+                                                           sampling, label, measure, cfg.get("beam_masses"))
+        print(f"  [VIRT_MIX] {process}: {n_draw} mixture events steered on {steer_tree} "
+              f"(non-positive tree labels {int(np.sum(~(np.asarray(me_t) > 0)))}), sampling wall "
+              f"{time.perf_counter() - t_mix:.1f} s", flush=True)
     else:
         events, sqrts = mg.sample_nbody_phase_space(
             n_events, sqrts_min, sqrts_max, m_finals, pdg, rng=rng, cuts=cuts, sqrts_measure=measure,
@@ -720,24 +735,27 @@ def generate_virt_dataset(process, sqrts_min, sqrts_max, n_events, out_file,
     born_store = np.empty(n_events)
 
     bad = 0
+    nxt = n_events   # mixture: the next unused surplus event
     t0 = time.perf_counter()
-    for i, (mom, _) in enumerate(events):
-        hit = pre.get(id(mom))
-        mom = balanced(mom)
-        if hit is not None:
-            value, usable = hit[0], hit[2]
-            last["born"] = hit[1]
-        else:
-            value, usable = evaluate_point(mom, sqrts[i])
+    for i in range(n_events):
+        mom, sq = balanced(events[i][0]), float(sqrts[i])
+        value, usable = evaluate_point(mom, sq)
         tries = 0
         while not usable and tries < 20:
-            # redraw the event from the same sampler (same cuts, same rng stream)
             bad += 1; tries += 1
-            ev1, sq1 = mg.sample_nbody_phase_space(1, sqrts_min, sqrts_max, m_finals, pdg,
-                                                   rng=rng, cuts=cuts, sqrts_measure=measure,
-                                                   beam_mass=cfg.get("beam_masses"))
-            mom, sqrts[i] = balanced(ev1[0][0]), sq1[0]
-            value, usable = evaluate_point(mom, sqrts[i])
+            if mixture:
+                # the next event of the same mixture draw (see above)
+                if nxt >= n_draw:
+                    raise PoleGuardError(f"{process}: {bad} unusable MadLoop points exhaust the mixture's surplus "
+                                         f"of {n_draw - n_events} (more than 2% of {n_events})")
+                mom, sq = balanced(events[nxt][0]), float(sqrts[nxt]); nxt += 1
+            else:
+                # redraw the event from the same sampler (same cuts, same rng stream)
+                ev1, sq1 = mg.sample_nbody_phase_space(1, sqrts_min, sqrts_max, m_finals, pdg,
+                                                       rng=rng, cuts=cuts, sqrts_measure=measure,
+                                                       beam_mass=cfg.get("beam_masses"))
+                mom, sq = balanced(ev1[0][0]), float(sq1[0])
+            value, usable = evaluate_point(mom, sq)
         if not usable:
             raise PoleGuardError(f"{process}: 20 consecutive unusable MadLoop points at event {i}")
         if i >= 1000 and bad > 0.02 * (i + 1):
@@ -748,6 +766,9 @@ def generate_virt_dataset(process, sqrts_min, sqrts_max, n_events, out_file,
         mom_store[i] = mom.flatten()            # store [e-,e+,finals] order
         if (i + 1) % 50_000 == 0:
             print(f"  [AMP] {i+1:,}/{n_events:,}", flush=True)
+    if mixture:
+        print(f"  [VIRT_MIX] {process}: MadLoop calls per kept event {(n_events + bad) / n_events:.4f} "
+              f"({n_events + bad} for {n_events}), unusable {bad}", flush=True)
 
     if bad > 0.02 * n_events:
         raise PoleGuardError(f"{process}: {bad} of {n_events} MadLoop points redrawn (exceptional or wrong "
@@ -881,6 +902,8 @@ def main():
                     help="reference α_s(M_Z) for the per-event running (scan knob)")
     ap.add_argument("--sampling-json", default=None,
                     help="the entry's sampling policy (mg.sampling_policy) when it is the mixture (sampling.virt_mixture)")
+    ap.add_argument("--steer-tree", default=None,
+                    help="with --sampling-json: the tree entry (born_tree) whose C++ standalone labels the candidates")
     ap.add_argument("--sqrts-measure", default=None,
                     help="the recipe entry's sqrt(s) measure (default: the one-loop table entry's)")
     ap.add_argument("--alphas-prefactor", action="store_true",
@@ -926,7 +949,8 @@ def main():
                                   alphas_mz=args.alphas_mz,
                                   alphas_prefactor=args.alphas_prefactor,
                                   sqrts_measure=args.sqrts_measure,
-                                  sampling=json.loads(args.sampling_json) if args.sampling_json else None)
+                                  sampling=json.loads(args.sampling_json) if args.sampling_json else None,
+                                  steer_tree=args.steer_tree)
         except PoleGuardError as e:
             print(f"[POLE GUARD] {e}", file=sys.stderr)
             sys.exit(3)                      # deterministic: do not retry

@@ -13,7 +13,6 @@ E_g >= pT_g >= 10 GeV, the Delta R floor 0.4.
 Runs where the pools are (CC; a CPU job: site run --job).
 """
 import argparse
-import glob
 import json
 import os
 import sys
@@ -74,16 +73,18 @@ def summary(m):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="analysis/loop_transfer_uudd/data/pool_coverage.json")
+    ap.add_argument("--spec", default=None,
+                    help="the pool's recipe yaml (its sampling names the file: recipes/ltu_uuddg_pools.yaml for the "
+                         "_smix pool); absent, the flat pool")
     a = ap.parse_args()
     res = {"src": "analysis/loop_transfer_uudd/pool_coverage.py", "cuts": FIDUCIAL_CUTS,
            "log10_y_bins": np.arange(-6, 0.01, 0.25).tolist()}
     for role in ("train", "val", "test"):
-        d = datagen.train_cache_dir() if role == "train" else datagen.frozen_dir()
-        f = sorted(glob.glob(os.path.join(d, f"{NAME}_{WIN}GeV_{role}_*amplitudes.npy")))
-        f = [x for x in f if not x.endswith(".born.npy")]
-        if not f:
-            print(f"POOL_COVERAGE {role} MISSING"); continue
-        res[role] = summary(measures(np.load(f[0], mmap_mode="r"))) | {"file": os.path.basename(f[0])}
+        # the exact file the generator writes (a glob matched the flat and the _smix pool alike)
+        f = datagen.pool_path(NAME, *WIN.split("-"), role, spec=a.spec)
+        if not os.path.exists(f):
+            print(f"POOL_COVERAGE {role} MISSING {f}"); continue
+        res[role] = summary(measures(np.load(f, mmap_mode="r"))) | {"file": os.path.basename(f)}
         print("POOL_COVERAGE", role, json.dumps(res[role]))
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     json.dump(res, open(a.out, "w"), indent=1)

@@ -53,10 +53,18 @@ case "$WHICH" in finale) T=64000; LR=3.78e-3; SUB=null
 PARENT="runs/catalog_v4_long/best_cov_v4_long_hpo8_cc_68224_trial_1262"
 RECIPE="$PROJECT_DIR/recipes/catalog_v4_datasaving_parent_${WHICH}.yaml"
 [ "$WHICH" = finale ] && RECIPE="$PROJECT_DIR/recipes/transfer_finale.yaml"
-TAG=; ARGS=(); for x in "$@"; do case "$x" in tag=*) TAG="_${x#tag=}";; lr=*) LR="${x#lr=}";; flags=off) FIX=("${FIX[@]/#++model.input_soft_eps=*/++model.input_soft_eps=0.0}"); FIX=("${FIX[@]/#++model.input_pair_logs=*/++model.input_pair_logs=0}");; iters=*) T="${x#iters=}";; recipe=*) RECIPE="$PROJECT_DIR/${x#recipe=}";; *) ARGS+=("$x");; esac; done
+TAG=; ARGS=(); for x in "$@"; do case "$x" in tag=*) TAG="_${x#tag=}";; lr=*) LR="${x#lr=}";; flags=off) FIX=("${FIX[@]/#++model.input_soft_eps=*/++model.input_soft_eps=0.0}"); FIX=("${FIX[@]/#++model.input_pair_logs=*/++model.input_pair_logs=0}");; iters=*) T="${x#iters=}";; base=defaults) DEF=1;; recipe=*) RECIPE="$PROJECT_DIR/${x#recipe=}";; *) ARGS+=("$x");; esac; done
 # flags=off and recipe= change the parent: refuse to write them into the default (costly) run dir
 case " $* " in *" flags=off "*|*" recipe="*) [ -n "$TAG" ] || { echo "flags=off and recipe= need tag=<name>"; exit 2; };; esac
-[ -e "$RECIPE" ] && [ -e "$PROJECT_DIR/$PARENT/config.yaml" ] || { echo "no $RECIPE or $PARENT/config.yaml"; exit 2; }
+CFGP="$PROJECT_DIR/$PARENT"; CFGN=config; PDGS=('data.internal_mass_pdgs=[23,6,25,24]')
+if [ -n "$DEF" ]; then
+    # base=defaults (kit_benchmark step 28, D786's final setup): config/ composed at run time instead of trial 1262's
+    # config; only the case's pools, steps, lr and validation size are set, none of its WSD or input flags
+    [ -n "$TAG" ] || { echo "base=defaults needs tag=<name>"; exit 2; }
+    CFGP="$PROJECT_DIR/config"; CFGN=amplitudes; PDGS=(data.source=recipes)   # config/ reads data/ unless told
+    KEEP=(); for x in "${FIX[@]}"; do [[ "$x" == data.eval_subsample=* ]] && KEEP+=("$x"); done; FIX=("${KEEP[@]}")
+fi
+[ -e "$RECIPE" ] && [ -e "$CFGP/$CFGN.yaml" ] || { echo "no $RECIPE or $CFGP/$CFGN.yaml"; exit 2; }
 OUT="$PROJECT_DIR/runs/data_saving/dsave_parent_${WHICH}${TAG}"
 # WSD: also save the pre-cooldown model (with its optimizer state) at T x (1 - wsd_cooldown_frac), for snapshot restarts
 if [[ " ${FIX[*]} ${ARGS[*]} " == *" training.scheduler=WSD "* ]]; then
@@ -64,11 +72,11 @@ if [[ " ${FIX[*]} ${ARGS[*]} " == *" training.scheduler=WSD "* ]]; then
     SNAP=$(python -c "from misc import wsd_cooldown_start as w; print(w($T, $FRAC))") || exit 2
     ARGS+=("++training.save_model_at_steps=[$SNAP]")   # ++: trial 1262's config predates the key
 fi
-echo "DATASAVING_PARENT recipe=$RECIPE base=$PARENT args: ${ARGS[*]}"
-python run.py --config-path "$PROJECT_DIR/$PARENT" --config-name config run_dir="$OUT" run_name=null \
+echo "DATASAVING_PARENT recipe=$RECIPE base=$CFGP args: ${ARGS[*]}"
+python run.py --config-path "$CFGP" --config-name "$CFGN" run_dir="$OUT" run_name=null \
     data.processes_file="$RECIPE" data.train_subsample="$SUB" data.memmap=false fine_tune.pretrained_path=null \
     warm_start_idx=null training.iterations="$T" training.lr="$LR" training.is_dyhpo_run=false \
-    'data.internal_mass_pdgs=[23,6,25,24]' "${FIX[@]}" "${ARGS[@]}"
+    "${PDGS[@]}" "${FIX[@]}" "${ARGS[@]}"
 RC=$?
 echo "DATASAVING_PARENT_DONE rc=$RC $OUT"
 [ "$RC" -eq 0 ] && echo "RUN_DONE $OUT"
