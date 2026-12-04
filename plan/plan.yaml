@@ -74080,31 +74080,27 @@ entries:
       lr_scale x 0.9^depth, fine_tune.py 206-254); target_stats parent_shared, offshell_stats parent; full retrain, nothing
       frozen; lr window from lr_law setting fine-tune, d_train.'
   handoff:
-    state: '2026-12-04 ~03:40 CET (owner aaf60170039170623, closing at the context line). Sent to the main session: (a) 22
-      per-arm lr figures figs_lr/ltr_lr_<fam>_<arm>_<target> (one panel per D_train; captions scratchpad caps_lr_arm.json,
-      check_caption OK) @f5b91b112; (b) 22 curves figs_shstd/ltr_curve_* redrawn (N_steps key out of axes; captions scratchpad
-      caps_curves_v3.json); (c) sign-head answer: val_loss_no_reg is the magnitude NLL only (experiment.py 5296-5299, 5333-5335),
-      BCE only in val_total; all 150 ltumk configs have sign_head true, none sets objective; (d) setup list recorded as a
-      finding; (e) low-data diagnosis from FA-lxplus-6cebce50''s own plots: train mu-MSE 2e-7, val mu-MSE flat 2e-2 from ~3500
-      steps, val NLL to 1e4 (sigma collapse after memorising 1000 events over 4000 epochs). D774 short reruns: short_rerun.py
-      @3e42f758a lists 43 cells / 129 runs (threshold: end above minimum by more than the median validation step; 7 d7/d8
-      8k stand-ins and scrvb uudd d6 left out with reasons); design recorded, design-reviewer a193ab929b8963969 launched (verdict
-      pending at close); NOT submitted. Events E15322/23/25/26/35 acked. Parts 3-5 of the brief not done: JZ Maitre submissions
-      (step 17), the 139 16k collects (scratchpad d78_missing.txt), V/B redraw.'
-    decisions: 'Joaquin''s: D746, D748, D760, D761, D769, D774, 2026-12-04 ''Until we have the 16k results use the 8k ones'',
-      ''A training curve shows the loss'', lr figures one arm and one D_train per panel (''That is completely unreadable'').
-      Mine (re-justify): not-well-trained threshold = end minus minimum above the median |validation-to-validation step| (CLAUDE.md
-      ''validation falling steadily''); D774 step from the selected trial (seed 42); cells left out where that trial''s minimum
-      is its last validation, and 8000-step d7/d8 stand-ins (D760); lr = lr_law centre at N, D_train and the trial''s batch
-      (scratch n_processes 1); plot.py panels marked _ps_scaled (one row wider than the page, as the 2026-11-17 grids).'
-    ruled_out: 'All-arms-per-D_train lr figures (Joaquin: unreadable); a median panel on lr/curve figures (Joaquin: a training
-      curve shows the loss); +BCE_sign in the y label (val_loss_no_reg has no BCE).'
-    running: design-reviewer a193ab929b8963969 on the D774 design; earlier owners' Maitre ftT reruns on JZ (step 17), drivers
-      of steps 13-20.
+    state: '2026-12-04 ~03:55 CET (owner aaf60170039170623, closed at the context line). As the previous hand-off of mine,
+      plus: the D774 design got a FIX (N from seed 42 even where another seed trained poorly, longer than the original in
+      5 cells; check and prior gaps); revised once: short_rerun.py @50b63875a takes N = ceil(1.05 x median of the flagged
+      seeds'' minimum steps), 44 cells / 132 runs, none at or above its own steps; design re-recorded with results.tex ~15728-15745,
+      D356, D391 in the prior; the same design-reviewer a193ab929b8963969 is re-checking it (PASS -> submit; a second FIX
+      -> plan dead-end --next). NOT submitted. Submission: trials on JZ (about half), CC (about half), lxplus (3); site copy
+      config.yaml (+ parent) to the site site pick FA --jobs 132 --allow-jeanzay allots; plan target --batch short_reruns
+      --wall 0.35; scripts/job_rerun_trial.sh with the args lines of data/short_rerun_args.txt; record runs; then collect
+      tag short_s<seed>, sofar and curves redraw. Parts 3-5 of the earlier brief open (JZ Maitre step 17 after site env jeanzay
+      FA; 139 16k collects, scratchpad d78_missing.txt; V/B redraw).'
+    decisions: 'Joaquin''s: D746, D748, D760, D761, D769, D774, ''Until we have the 16k results use the 8k ones'', ''A training
+      curve shows the loss'', lr figures one arm and one D_train per panel. Mine (re-justify): flag = end above minimum by
+      more than the median validation step; N from the flagged seeds'' median minimum; 8k d7/d8 stand-ins not rerun (D760);
+      lr = lr_law centre at N, D_train, trial batch; plot.py panels _ps_scaled.'
+    ruled_out: All-arms-per-D_train lr figures; median panel on lr/curve figures; +BCE_sign label; N from seed 42 when another
+      seed is the poorly trained one (design FIX).
+    running: design-reviewer a193ab929b8963969 re-check; earlier owners' JZ Maitre reruns and drivers of steps 13-20.
     files: analysis/loop_transfer_uudd/short_rerun.py, data/short_rerun_args.txt, data/short_rerun_cells.json, data/not_well_trained.json,
-      train_curves.py (finished(), flag), transfer_read.py (lrsearch, finished), tools/plot.py (panels, ms, height), plot_style.py
-      (_collides, make_room); scratchpad caps_lr_arm.json, caps_curves_v3.json, setup.txt, short_sites.json, d78_missing.txt
-    written: '2026-12-04T02:12:00+00:00'
+      train_curves.py, transfer_read.py, tools/plot.py, plot_style.py; scratchpad caps_lr_arm.json, caps_curves_v3.json, setup.txt,
+      d78_missing.txt
+    written: '2026-12-04T02:14:51+00:00'
   step_why:
     11:
       feeds: 'whether pretraining lowers the data needed on each one-loop target (D628): how much of it the parent gives with
