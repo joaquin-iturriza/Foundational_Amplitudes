@@ -75659,6 +75659,37 @@ entries:
       JZ 4.9T, CC 97G). 16 trials = D792 and the preproc_settle sibling; HETEROSC; wall 3 waves at the searches'' own cluster.time,
       122 GPU-h inside D791. Searched: ''c/10'', ''widen'', ''window edge'', ''seed spread'', ''edge repair'', E12698, folded.json
       in sweeps_local.'
+  - at: '2026-12-04T15:56:23+00:00'
+    question: 'D799 (Joaquin 2026-12-04: ''Regenerated yes, and when we find the optimal learning rate on the flat samples
+      we retrain only once, and that''s it''): regenerate the study''s three 2->2 one-loop target pools (u u~ -> d d~ at its
+      pure-QCD born, u u~ -> Z Z, g g -> t t~) with the catalog''s mixture, so each cell can be retrained once on them. This
+      job set: one CPU probe of the three mixture pools, then the full pools with Born sidecars. No training.'
+    prior: 'One-loop pools were never shaped (results.tex:379, :4280; sampling_policy forced flat since 74bf34c0b) until sampling.virt_mixture
+      (5925cf0e8, steering on the Born''s C++ tree 91c9804ce). Its only use: u u~ -> d d~ g (step 31): probe FA-ccin2p3-3fcab1d1
+      passed (unusable 0, 1.0 MadLoop call per kept event, LTU_VB finite 1, 52/52/205 steered for 50/50/200 kept); full pool
+      FA-ccin2p3-acf81200 running. Flat 2->2 pools: recipes/transfer_probe_<target>.yaml, MadLoop 0.41 ms (u u~ -> d d~) and
+      0.51 ms (u u~ -> Z Z) per point (step 1 finding, vb_cost.json); sizes D102 5e4/5e3/5e3.'
+    measure: 'Generation: per pool and role the [VIRT_MIX] line (steered, MadLoop calls per kept event, unusable), [DATA]
+      (redrawn), LTU_VB (finite share 1, neg share, std ln|V/B|), BORN_OF_POOL n_unusable 0 max_rel 0 on the full pools; then
+      the reach against the flat pool: quantiles of the Born |M0|^2, |cos theta*| and sqrt(s_hat) on _smix vs flat train pools.'
+    check: 'tests/test_virt_mixture.py (fake MadLoop: the mixture moves events toward large Born) and test_virt_mixture_is_opt_in
+      (flat pools unchanged) pass; datagen.pool_path gives _smix names distinct from the flat pools for all three (checked);
+      mg.PROCESSES born_tree set for the three (checked at import); the same path ran clean on u u~ -> d d~ g (probe FA-ccin2p3-3fcab1d1).'
+    fixed: 'Entries uubar_ddbar_qcdborn_nlo, uubar_ZZ_nlo, gg_ttbar_nlo unchanged (MT 172.5, WT 1.4915), windows [25,1000],
+      [192,1000], [345,1000] GeV, catalog_v3 FIDUCIAL_CUTS, sizes 5e4/5e3/5e3, recipes/ltu_22_mix_pools.yaml with sampling
+      {mode: mixture, virt_mixture: true} = DEFAULT_SAMPLING (mg5_pipeline_final.py:3232-3240: f_flat 0.35, oversample 6,
+      adaptive sqrt(s)), steered on the Born trees uubar_ddbar_qcdborn (new: generate u u~ > d d~, minimal QED order = pure
+      QCD as D142), uubar_ZZ, gg_ttbar; probe recipes/ltu_22_mix_pools_probe.yaml 200/50/50 (__probe names). Job: scripts/job_ltu_qcd_pools.sh
+      (LTU_SPEC=<recipe>; full adds LTU_VOB for the three with tag _smix), CPU CC 8 cores. The flat pools stay for the lr
+      searches (D799).'
+    control: 'The flat pools of the same entries (recipes/transfer_probe_<target>.yaml): same windows, sizes, cuts; only the
+      sampling differs.'
+    seeds: Generation seed as the recipe (one pool per target).
+    outcome: 'Probe: [VIRT_MIX] unusable <= 2% (the generator''s refusal), certification passes, LTU_VB finite 1 -> full pools;
+      else read the log, fix, rerun the probe. Full: BORN_OF_POOL n_unusable 0 and max_rel 0, LTU_VB finite 1 -> copies to
+      Jean Zay/lxplus and step 34; else fix. Wall targets: probe 1 h (C++ tree builds + 900 points), full 1 h (1.8e5 rows,
+      <=1 ms per MadLoop point on 8 cores, Born re-read, builds). Cost: CPU only, 0 GPU-h. Disk: ~40 MB on CC (97 GB free).'
+    sources: D799; D102; D142; D145
   step_waits:
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
     '30': FA-jeanzay-8618318d
