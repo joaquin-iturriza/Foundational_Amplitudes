@@ -75567,6 +75567,7 @@ entries:
     '18': detach ltu_maitre_ftTL_drive (drive.py, 9 of 10 searches at 8 observed; u u~ -> d d~ 10^2 has 3 trials on lxplus
       FA-lxplus-8ee760e4 2abe98fe 3823b53f)
     '31': FA-ccin2p3-acf81200
+    '32': detach ltu_vb_widen_drive
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -76740,7 +76741,7 @@ entries:
     '28': '2026-12-04T11:30:48+00:00'
     '30': '2026-12-04T15:34:53+00:00'
     '29': '2026-12-04T12:41:05+00:00'
-    '32': '2026-12-04T15:47:47+00:00'
+    '32': '2026-12-04T15:51:42+00:00'
     '18': '2026-12-04T15:34:51+00:00'
     '31': '2026-12-04T15:50:13+00:00'
   brief_quotes:
