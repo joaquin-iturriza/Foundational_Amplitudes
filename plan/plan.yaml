@@ -73450,8 +73450,11 @@ entries:
     '14': FA-jeanzay-564ba337 FA-jeanzay-e7d48e5b FA-jeanzay-b9c0ed5d (Maitre T s43, TL1, TL3 parents moved from lxplus to
       Jean Zay; the 20 ftT searches are done, the ftTL ones wait on TL1/TL3)
     '18': FA-jeanzay-e7d48e5b FA-jeanzay-b9c0ed5d
-    '19': 'detach ltu_maitre_T43: 30 reruns from the Maitre T seed-43 parent (ended clean 04:09) being submitted on JZ; run
-      ids (scratchpad maitre_T43_ids.txt) replace this on its end'
+    '19': 'FA-jeanzay-cb26bc48 FA-jeanzay-4d115ea2 FA-jeanzay-27876c02 FA-jeanzay-d8fdedab FA-jeanzay-78df6120 FA-jeanzay-42bc9b2f
+      FA-jeanzay-7e211d85 FA-jeanzay-4917d1e8 FA-jeanzay-dab86583 FA-jeanzay-fbc2457e FA-jeanzay-947149b2 FA-jeanzay-66f99183
+      FA-jeanzay-839cd702 FA-jeanzay-cd24553a FA-jeanzay-c3f09f91 FA-jeanzay-6548f960 FA-jeanzay-bee58c4e FA-jeanzay-802e8b99
+      FA-jeanzay-12890785 FA-jeanzay-eadf950e FA-jeanzay-c984d57c FA-jeanzay-16009b0d FA-jeanzay-ce03d430 FA-jeanzay-049d5c70
+      FA-jeanzay-a255a258 FA-jeanzay-a8013df9 FA-jeanzay-0f318fb8 FA-jeanzay-5b08923a FA-jeanzay-882dc106 FA-jeanzay-c9c34cb2 '
     '20': 'the next owner (hand-off 2026-12-04): the 4 reruns COMPLETED, collect LTR_SITE=jeanzay and redraw'
     '25': '2026-12-05: the trial files keep no val_total (finding 04:50); its eval-only design over the 128 best checkpoints
       follows the D774 reads (step 24)'
@@ -74288,7 +74291,7 @@ entries:
     '15': '2026-12-03T20:24:53+00:00'
     '9': '2026-12-03T23:25:56+00:00'
     '18': '2026-12-04T00:05:07+00:00'
-    '19': '2026-12-04T03:41:29+00:00'
+    '19': '2026-12-04T03:50:36+00:00'
     '20': '2026-12-04T00:29:56+00:00'
     '21': '2026-12-03T20:24:00+00:00'
     '8': '2026-12-03T23:00:31+00:00'
