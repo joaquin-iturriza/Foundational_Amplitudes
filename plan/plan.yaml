@@ -61245,12 +61245,10 @@ entries:
       - 'backlog passes: apply, test with a detached cgroup check, commit'
       - 'backlog still blocked: wait on it'
   owner:
-    agent: ac40f147246febf20
-    state: closed
-    since: '2026-12-04T14:44:16+00:00'
-    state_at: '2026-12-04T15:19:06+00:00'
-    context: 278728
-    context_at: '2026-12-04T15:17:10+00:00'
+    agent: aa195854aaf4edf87
+    state: working
+    since: '2026-12-04T15:20:52+00:00'
+    state_at: '2026-12-04T15:20:52+00:00'
   designs:
   - at: '2026-11-28T19:58:30+00:00'
     question: 'Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625):
