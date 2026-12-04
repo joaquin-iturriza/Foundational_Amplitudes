@@ -73417,8 +73417,7 @@ entries:
     '25': '2026-12-05: ready (D774 reads done); no eval-only path computes val_total (tools/eval_delta.py has none; experiment._val_total
       5528 runs inside _validate only), so the design starts with a tool: load each trial''s best checkpoint, run _validate''s
       loop, report val_total and val_loss_no_reg; 128 checkpoints of the 16 u u~ -> d d~ d4/d5 searches'
-    '26': FA-ccin2p3-358e0311 FA-ccin2p3-639a3afa (trials 6/7 moved off lxplus 07:25 by drive.py's stall fix; driver detach
-      ltu_maitre_scr_ggd6_drive5)
+    '26': mechanical-worker ae718cfbc5b9c1101 (seed reruns s43/s44 of trial_0099; it rewaits on their run ids)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -74278,7 +74277,7 @@ entries:
     '25': '2026-12-04T06:47:54+00:00'
     '16': '2026-12-04T03:49:33+00:00'
     '17': '2026-12-04T04:47:24+00:00'
-    '26': '2026-12-04T06:26:05+00:00'
+    '26': '2026-12-04T06:50:56+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
