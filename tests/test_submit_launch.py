@@ -44,3 +44,4 @@ def test_failed_check_or_cpu_script_or_check_flag(tmp_path):
     cpu = CMD.replace("job_step_profile.sh", "job_config_smoke_cpu.sh")              # asks no GPU: not this check
     assert run(tmp_path, [], cpu) == []
     assert run(tmp_path, [], CMD.replace("submit auto", "submit --check auto")) == []
+    assert run(tmp_path, [], CMD.replace("--est-gpu-hours 1.5", "--est-gpu-hours 0")) == []   # the CPU check itself

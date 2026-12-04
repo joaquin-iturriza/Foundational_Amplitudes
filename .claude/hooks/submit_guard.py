@@ -512,7 +512,7 @@ def launch_check(cmd, segs, rev="HEAD"):
     out = []
     for site, project, script, item, est, _ in site_submits(segs):
         p = _path(script)
-        if not os.path.isfile(p) or not asks_gpu(script):
+        if est == 0 or not os.path.isfile(p) or not asks_gpu(script):   # est 0 is the CPU check itself
             continue
         rel = os.path.relpath(os.path.realpath(p), os.path.realpath(REPO))
         if rel.startswith(".."):
