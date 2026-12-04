@@ -69908,6 +69908,13 @@ entries:
       GPU budget (D153, D242): above it the price goes to Joaquin before submission; Z+1g..3g cost <- D773; Z+4g cost cap
       <- CLAUDE.md GPU budget (D153, D242: a decision naming the work, under 100 GPU-h)'
     cells: 'n: 1,2,3,4; network: lloca, slim (each search''s existing trials kept; 8 more trials each)'
+    passed_at: '2026-12-04T15:37:09+00:00'
+    reviewer: 'Re-check after FIX: both gaps closed. Disk: CC 97 GB, JZ 4.9 TB, lxplus 2.2 PB free (df read by me 2026-12-04)
+      against 24 x 0.1 GB at once, no shared cache. Wall per search from remaining waves (n<=3 ~48 h incl. wave 2 in flight,
+      Z+4g ~24 h after his price). Z+2g LLoCa bracketing stated as run under D792. Check 2: Z+1g LLoCa 5.73e-10 vs 5.16e-6/8.92e-6,
+      Z+4g LLoCa 2.35e-4 vs 3.44e-5, Z+2g slim 7.92e-4 vs 1.21e-4 (sweeps_local results). Check 3: one seed per D645; 1.51x
+      = max/min of 3 seeds Z+ng 1e5 (d539s.json 0.00517/0.00522/0.00779); all 8 searches to 16 trials per D792. Searched:
+      widen, c/10, lr window, bracket, zng, 1.51, seed spread in results.tex, plan, decisions.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
