@@ -86035,7 +86035,6 @@ entries:
     - analysis/kit_twoloop/figs.py
     - analysis/kit_twoloop/ours.py
     - backups/kit_2026-12-04/notes_kit_twoloop.txt
-    - docs/results.tex
   dead_ends: []
   asks:
   - ask: 'Scope: whether numbers derived from KIT''s confidential two-loop data may go into docs/results.tex, which is on
