@@ -70398,7 +70398,7 @@ entries:
     decision: D781
   owner:
     agent: a7fc27669aad24925
-    state: working
+    state: closed
     since: '2026-12-04T11:03:25.394000+00:00'
     state_at: '2026-12-04T11:25:30.434000+00:00'
     context: 255794
@@ -74467,31 +74467,38 @@ entries:
       data_stats.json, particle_tokenizer.json to Jean Zay and lxplus (E16114); the 10 Maitre ftTL searches launched by drive.py
       12:14 CET (detach ltu_maitre_ftTL_drive, target 2.5 h for 80 jobs).'
   handoff:
-    state: '2026-12-04 ~12:15 CET (owner a041f49449c8f7cee, closing near the context limit). Checkpoint question dropped and
-      withdrawn (D62); old steps 28-29 dropped; sigcheck prints the possible gain (33b100832: RMS residual kept/final median
-      1.04, kept/curve-min 1.10, against a 3-seed med|ln| spread of median 1.95). Setup account recorded as a finding, with
-      a superseding corrections finding (L2 TL pools, L9 D757, L13 abslog + shared_standardization, L19 source, L29 ftT uudd
-      d5 minimum before the plateau). Step 15/13 runs all COMPLETED, test reads collected (JZ 439 + CC 245 of 537), curves
-      of all 462 result files (ltu_cells9; train_curves JZ width 10 at 290aa1e14); transfer_sofar.json at 6a2fa00af: all 90
-      cells 3 seeds, 17 on D774 reruns, no choice changed. ltr_vb_sofar redrawn and handed back (caption scratchpad cap_vb_sofar10.txt,
-      check_caption OK, 38 changed points vs 44de8999a in scratchpad changed_vs_44de.txt). Step 27 left: the 18 lr figures
-      (figs_lr/ltr_lr_shstd_*, redrawn ~12:10 by transfer_read.py lrsearch, none byte-identical to a sent one) and the 21
-      rerun curve figures (figs_shstd/ltr_short_curve_*, redrawn by train_curves.py short-draw; 7 byte-identical to sent ones)
-      need their low-resolution look, captions (earlier ones: scratchpad caps_lr_arm.json, caps_short_curves.json) and check_caption.
-      Step 28 (sign-head selection, attempt 2): cause found, single-process runs validate through base_experiment._validate
-      (experiment.py:5259-5260; proc_val_loaders only when n_datasets>1, 3695-3698), which never computes val_total; needs
-      an eval-only read of each first-8 trial''s best checkpoint and a fix so later single-process runs record val_total (launch-path
-      change: CPU check job); date wait 2026-12-05.'
-    decisions: 'Joaquin''s: D62 (NLL checkpoint selection), D757 (tree-level V/B fine-tune), D748, D760, D761, D774, D737.
-      Mine (re-justify): dropping the checkpoint question on the RMS-residual estimate (assumes a fixed residual shape and
-      that validation carries to test); step 28 deferred behind step 27''s figures; Jean Zay cells reads 10 paths per call.'
-    ruled_out: val_total from the trials' result files or logs (never written for single-process runs); asking Joaquin to
-      change checkpoint selection (D62 settles it)
-    running: Maitre parents FA-ccin2p3-b34b432f, 40edae93 (step 18); nothing else
-    files: 'analysis/loop_transfer_uudd/train_curves.py, data/transfer_sofar.json @6a2fa00af, data/short_choice.json, data/train_curves_cells.json,
-      figs_shstd/ltr_vb_sofar.*, figs_lr/ltr_lr_shstd_*, figs_shstd/ltr_short_curve_*; scratchpad: cap_vb_sofar10.txt, changed_vs_44de.txt,
-      setup_finding.txt'
-    written: '2026-12-04T10:55:13+00:00'
+    state: '2026-12-04 ~12:45 CET (owner a7fc27669aad24925, closing at the context line). Step 29 (D782, Kraemer (5): one-loop
+      u u~ -> d d~ g, scratch V/B against fine-tuned V/B from a one-loop 2->2 V/B pretraining) comes first. Done for it: commit
+      (see files) adds uubar_ddbarg_qcdborn_nlo (mg5_pipeline_final.py, virt_base uubar_ddbarg_qcdborn in tools/nlo_virtual_pipeline.py:
+      generate u u~ > d d~ g [virt=QCD], pure-QCD born as the 2->2 target) and recipes ltu_uuddg_pools.yaml (25-1000 GeV,
+      5e4/5e3/5e3), ltu_uuddg_pools_probe.yaml, transfer_probe_uubar_ddbarg_qcdborn_nlo.yaml; NOT probed, no test run on them.
+      Pool survey: a mechanical-worker (agent ab1ba7df9fe0f7f82) is listing uubar_ddbarg*/qcdborn pools and Born sidecars
+      per site; CC login ls showed ee_ddbarg* only in the first 20 lines (cut), the only existing u u~ d d~ g one loop is
+      catalog_loop_signed''s uubar_ddbarg_nlo with MIXED born (QED<=2, mg5_pipeline_final PROCESSES). Parent that serves:
+      runs/ltu_pre_vb_TL3/trial_0000 (FA-ccin2p3-ae5affe1, sweep_config_ltu_pre_vb_TL3.yaml: recipes/ltu_mk_TL3.yaml = 19
+      trees on R + one-loop uubar_ddbar_qcdborn_nlo, uubar_ZZ_nlo, uubar_ttbar_qcdborn_nlo on V/B, ee_uu_nlo on R; on CC and
+      Jean Zay, used by the ftTLvb g g -> t t~ searches); TL2 also holds u u~ -> d d~; TL1 does not. Next: generation probe
+      via scripts/job_ltu_qcd_pools.sh with LTU_SPEC=recipes/ltu_uuddg_pools_probe.yaml (CPU, CC), then the full pools with
+      LTU_VOB for Born sidecars, copy to every site, diagram sidecar; configs by copying sweep_config_ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4..6
+      + scrvb16k d7/d8 and ftTLvb_gg_ttbar_nlo_d4..6 + ftTLvb16k d7/d8 (TL3 parent) with processes_file transfer_probe_uubar_ddbarg_qcdborn_nlo.yaml;
+      design + reviewer; 10 searches + s43/s44 reruns ~40 GPU-h under D782 (<100). Step 18: 10 Maitre ftTL searches running
+      by drive.py (detach ltu_maitre_ftTL_drive, from 12:14; first trials went to lxplus, whose pick wait read ~6.4 h); parents
+      TL1 FA-ccin2p3-b34b432f, TL3 FA-ccin2p3-40edae93 clean (finding 12:20). Step 28: val_total fix 130013a48 checked (FA-ccin2p3-90fc39c4,
+      val_total 1.406 in result); eval-only reread left, date wait 2026-12-05. Step-27 figures (22 lr, 21 curve; lr star fix
+      dff06333f) looked at, captions OK in scratchpad caps_lr_v2.json / caps_cv_v2.json (keys = png paths, ''caption'' and
+      ''sentence''); step 27 no longer on the plan (not checked who removed it).'
+    decisions: 'Joaquin''s: D782 (Kraemer (5) first), D761, D774, D775, D757, D748, D760, D62. Mine (re-justify): pure-QCD
+      born for the u u~ -> d d~ g target (matches the 2->2 qcdborn pools and MK''s ''QCD corrections only''); ltu_pre_vb_TL3
+      as the parent (exists, holds u u~ -> d d~ one loop on V/B; it also holds trees on R and ee_uu_nlo on R, a confound against
+      a one-loop-only pretraining); step 28 eval read behind step 29; step 14 dropped into step 18.'
+    ruled_out: 'uubar_ddbarg_nlo (mixed QED<=2 born) as the target: not the QCD-only born of the 2->2 study (not yet confirmed
+      whether its pools even exist on a site)'
+    running: drive ltu_maitre_ftTL_drive (10 Maitre ftTL searches); mechanical-worker ab1ba7df9fe0f7f82 (pool survey, read
+      only)
+    files: mg5_pipeline_final.py, tools/nlo_virtual_pipeline.py, recipes/ltu_uuddg_pools*.yaml, recipes/transfer_probe_uubar_ddbarg_qcdborn_nlo.yaml,
+      scripts/job_ltu_qcd_pools.sh, experiment.py (val_total), tools/eval_delta.py, tests/test_val_total.py, analysis/loop_transfer_uudd/transfer_read.py;
+      scratchpad caps_lr_v2.json, caps_cv_v2.json, mkcap_lr.py, mkcap_cv.py
+    written: '2026-12-04T11:33:29+00:00'
   step_why:
     13:
       feeds: 'D748: does the tree-level parent fine-tuned on V/B beat scratch V/B and the same parent on R; figures gain ''tree-level
