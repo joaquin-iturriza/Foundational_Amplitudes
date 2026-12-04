@@ -76112,6 +76112,10 @@ entries:
       V/B on uu->ddg against scratch V/B on uu->ddg; gg->HH two-loop idea (K_infty x one-loop(m_t) pretraining, gg->Hj) with
       Butter''s objection (LO cancellations, spiky K near triangle interference). Not a decision of Joaquin''s; no work started
       from it.'
+    deferred:
+      why: 'SUPERSEDED: his own pasted text, recorded as he asked; he decided on it at 11:25 (D782 ''First, of course, we
+        should start with what Michael said''); nothing new to send'
+      at: '2026-12-04T15:00:44+00:00'
   - at: '2026-12-04T11:15:40+00:00'
     text: '2026-12-04 ~12:20 CET (owner a7fc27669aad24925): (A) Maitre arm setup, read this turn, adding to the setup finding
       (which had not read it): sweep/sweep_config_ltumk_maitre_ftTL_uubar_ddbar_qcdborn_nlo_d4.yaml differs from the shstd
