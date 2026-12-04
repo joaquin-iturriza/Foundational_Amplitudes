@@ -392,7 +392,7 @@ def draw_short():
         spec = {"kind": "metric", "out": os.path.join(HERE, "figs_shstd", f"ltr_short_curve_{p}_{arm}"), "records": recs,
                 "arms": arms, "process": LAB[p], "xlabel": "training step",
                 "ylabel": r"$\langle(\mu-y)^2/2\sigma^2+\ln\sigma\rangle_{\rm val}$", "yscale": "symlog",
-                "ylinthresh": 10, "legend": "upper right", "process_loc": "lower left",
+                "ylinthresh": 1,   # linear only on |y| < 1: the minima (-1 to -8) on the log part, visible (cold read 2026-12-04) "legend": "upper right", "process_loc": "lower left",
                 "cbar": {"label": r"$D_{\rm train}$", "colors": [col[KS.index(k)] for k in ks],
                          "ticklabels": [f"$10^{{{k / 2:g}}}$" for k in ks]}}
         f = os.path.join(HERE, "data", "curve_specs", f"ltr_short_curve_{p}_{arm}.spec.json")
