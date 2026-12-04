@@ -153,6 +153,8 @@ class World:
         return 0, self.plan_cmd("next")[1]
 
     def plan_cmd(self, *args, env=None):
+        if args[:1] == ("ask",) and "--prior" not in args:   # D778 (d): its own cases in tests/test_redesign_ae.py
+            args += ("--prior", "no decision; no earlier result (scenario world)")
         r = subprocess.run([sys.executable, PLAN] + list(args), env=dict(self.env, **(env or {})), capture_output=True,
                            text=True)
         return r.returncode, r.stdout + r.stderr

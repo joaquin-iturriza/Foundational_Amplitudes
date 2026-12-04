@@ -191,6 +191,7 @@ analysis/agent_redesign/mechanical_watch.json
 .claude/.compact_checked
 .claude/.compact_*
 .claude/.sent_figs
+.claude/.sent_data/
 analysis/kit_benchmark/source/
 analysis/llm_compare/export_for_suprio/
 analysis/llm_compare/export_for_suprio.zip

@@ -1982,10 +1982,16 @@ def owner_brief(e, add=None):
     if open_question(e):
         oq = '  asked %s: "%s"; waits on it: %s' % ((e.get("waiting_since") or "")[:16], e["ask"], e.get("blocks") or
                                                      "only what the question decides")
+        if e.get("ask_prior"):
+            oq += "\n  sent with it (his decisions and earlier results): " + e["ask_prior"]
         oq = ("WAITING ON JOAQUIN, do not do:\n  question: %s\n  blocks: %s\n" % (
             e["ask"], e.get("holds_all") and "the whole entry (%s)" % e["holds_all"] or e.get("blocks") or
             "only what the question decides")) + oq
-    return intent_block(e) + tpl.format(id=e["id"], title=e.get("title"), question=e.get("question"),
+    setup = setup_text(e) or ("SETUP OF THIS ENTRY: none recorded. Before any other work, write it from the launch "
+                              "configs and the code paths they switch on (plan setup %s --line ... --src path:line), "
+                              "then have one fresh agent check it (plan setup %s --checked-by <its id>).\n\n"
+                              % (e["id"], e["id"]))
+    return intent_block(e) + setup + tpl.format(id=e["id"], title=e.get("title"), question=e.get("question"),
                       objective=e.get("objective") or e.get("question"), mechanism=e.get("mechanism") or "not recorded",
                       expected=e.get("expected") or "not recorded",
                       steps="\n".join("  %d: %s" % (k, x) for k, x in nexts(e)) or "  none",
@@ -2053,6 +2059,21 @@ def ready_unsent(text):
     return out
 
 
+# D778 (b), audit 2026-12-04: a hand-off held conclusions with no evidence and each new owner took them as fact ("catalogue
+# held in RAM, 128G" inherited and never read against data.memmap). A claim's evidence: a file:line, a `command`, a
+# commit hash, a run id, or an explicit "not checked".
+EVIDENCE_RE = re.compile(r"[\w./~-]+\.\w+:\d+|`[^`]{3,}`|\bFA-[a-z0-9]+-[0-9a-f]{8}\b|"
+                         r"(?<![\w-])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,40}(?![\w-])|@[0-9a-f]{7,40}\b|\bnot checked\b", re.I)
+
+
+def uncited(text):
+    """The claims (sentences, lines) of a hand-off's state that carry no evidence; fragments under three words are
+    headings, and a sentence opening with NEXT, Then or After is a plan, not a claim."""
+    parts = re.split(r"(?<=[.!?])\s+|\n+", text or "")
+    return [p.strip() for p in parts if len(p.split()) >= 3 and not EVIDENCE_RE.search(p)
+            and not re.match(r"\s*(?:NEXT\b|Next:|Then\b|After\b)", p)]
+
+
 def cmd_handoff(a):
     """The owner's hand-off: what the next owner needs, written before it closes (near CONTEXT_CLOSE)."""
     if not (a.state or "").strip() or not (a.running or "").strip():
@@ -2062,6 +2083,11 @@ def cmd_handoff(a):
         sys.exit("plan: the hand-off leaves a submission ready and unsent: %s\nSubmit it now and record the runs (plan "
                  "run), then write the hand-off with them under --running; or, when something outside the turn holds "
                  "it, say what with --unsent \"<what holds it>\"" % "; ".join(x[:200] for x in ready))
+    bare = uncited(a.state)
+    if bare:
+        sys.exit("plan: each claim of --state carries its evidence (D778 (b): the next owner takes the hand-off as fact): "
+                 "a file:line, a `command` whose output shows it, a commit or a run id, or the words 'not checked'. "
+                 "Without one:\n" + "\n".join("  - " + x[:200] for x in bare))
     d0, st0 = load()
     left = owner_unmapped(entry(d0, a.id), d0, st0)
     if left:
@@ -2162,6 +2188,102 @@ def cmd_intent(a):
             ("text", a.quote), ("said_at", said[-1].isoformat()), ("ref", a.ref), ("rejects", a.rejects),
             ("at", now().isoformat())) if v})
     print("plan: Joaquin's words recorded on %s; every brief of it now starts with them" % a.id)
+
+
+# ---------------------------------------------------------------- the entry's setup record (D778 (a))
+# Audit 2026-12-04: owners started from conclusions, never from how their runs are set up ("no search uses the sign
+# head" while all 150 search configs set training.sign_head; "the checkpoint is wherever sigma collapses" while
+# config/default.yaml keeps only the best and final models). Each line of the record cites the file:line it was read
+# from; a fresh agent checks it once; every brief renders it first, flagging lines whose cited text has changed.
+CITE_RE = re.compile(r"^(?P<path>[^\s:]+):(?P<a>\d+)(?:-(?P<b>\d+))?$")
+
+
+def cited_text(src):
+    """(path, the cited lines stripped) of 'path:line[-line]', or exit naming what is wrong."""
+    m = CITE_RE.match((src or "").strip())
+    if not m:
+        sys.exit("plan: a setup line's --src is path:line or path:first-last, not %r" % src)
+    p = os.path.expanduser(m.group("path"))
+    full = next((x for x in ([p] if os.path.isabs(p) else [os.path.join(HERE, p), os.path.join(ROOT, p)])
+                 if os.path.isfile(x)), None)
+    if not full:
+        sys.exit("plan: no file %s (a path from the repo root, or absolute)" % m.group("path"))
+    a, b = int(m.group("a")), int(m.group("b") or m.group("a"))
+    lines = open(full, errors="replace").read().splitlines()
+    if not 1 <= a <= b <= len(lines):
+        sys.exit("plan: %s has %d lines; %s is outside it" % (m.group("path"), len(lines), src))
+    return p, " ".join(l.strip() for l in lines[a - 1:b])
+
+
+def setup_text(e):
+    """The setup record as rendered first in every brief; '' when the entry has none."""
+    s = e.get("setup") or {}
+    if not s.get("lines"):
+        return ""
+    out = ["SETUP OF THIS ENTRY (how its runs are set up, each line read from the source it cites; start from it, "
+           "amend it only from source with plan setup):"]
+    for i, x in enumerate(s["lines"], 1):
+        flag = []
+        try:
+            now_ = cited_text(x["src"])[1]
+        except SystemExit:
+            now_ = None
+        if now_ != x.get("cited"):
+            flag.append("CITED LINE CHANGED OR GONE since recorded: re-read it and amend this line")
+        if x.get("wrong"):
+            flag.append("WRONG per the checker: %s" % x["wrong"])
+        elif not x.get("checked_at"):
+            flag.append("not yet checked by a fresh agent")
+        out.append("  %d. %s [%s]%s" % (i, x["text"], x["src"], "".join(" <%s>" % f for f in flag)))
+    if s.get("checked_by"):
+        out.append("  (checked by %s at %s)" % (s["checked_by"], s["checked_at"][:16]))
+    return "\n".join(out) + "\n\n"
+
+
+def cmd_setup(a):
+    """Add, replace or drop lines of the entry's setup record, or record its check by a fresh agent; with no option,
+    print it."""
+    if len(a.line or []) != len(a.src or []):
+        sys.exit("plan: every --line needs its own --src path:line (the source it was read from)")
+    news = [(t.strip(), s.strip()) + cited_text(s) for t, s in zip(a.line or [], a.src or [])]
+    if a.replace is not None and len(news) != 1:
+        sys.exit("plan: --replace N takes exactly one --line/--src")
+    if a.wrong and not a.checked_by:
+        sys.exit("plan: --wrong is the checker's verdict; give it with --checked-by <agent id>")
+    with transaction() as (d, st):
+        e = entry(d, a.id)
+        s = e.setdefault("setup", {})
+        L = s.setdefault("lines", [])
+        t = now().isoformat()
+        for k in [int(x) for x in a.drop or []] + ([a.replace] if a.replace is not None else []):
+            if not 1 <= k <= len(L):
+                sys.exit("plan: %s's setup has lines 1..%d, not %d" % (a.id, len(L), k))
+        recs = [{"text": x, "src": y, "cited": c, "at": t} for x, y, _p, c in news]
+        if a.replace is not None:
+            L[a.replace - 1] = recs[0]
+        else:
+            L.extend(recs)
+        for k in sorted({int(x) for x in a.drop or []}, reverse=True):
+            del L[k - 1]
+        if a.checked_by:
+            o = owner_of(e)
+            if o and o.get("agent") == a.checked_by:
+                sys.exit("plan: the check is a fresh agent's, not the owner's that wrote the record")
+            if subagent(a.checked_by) is None:
+                sys.exit("plan: no subagent %s in this project's transcripts" % a.checked_by)
+            wrong = {}
+            for w in a.wrong or []:
+                m = re.fullmatch(r"\s*(\d+)\s*:\s*(\S.*)", w, re.S)
+                if not m or not 1 <= int(m.group(1)) <= len(L):
+                    sys.exit("plan: --wrong is 'N: why' with N a line of the record (1..%d), not %r" % (len(L), w))
+                wrong[int(m.group(1))] = m.group(2).strip()
+            for i, x in enumerate(L, 1):
+                x["checked_at"] = t
+                x.pop("wrong", None)
+                if i in wrong:
+                    x["wrong"] = wrong[i]
+            s.update(checked_by=a.checked_by, checked_at=t)
+    print(setup_text(e) or "plan: %s has no setup record (plan setup %s --line ... --src path:line)" % (a.id, a.id))
 
 
 MECH_TEMPLATE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plan", "mechanical_prompt.txt")
@@ -3274,7 +3396,7 @@ def cmd_answer(a):
                 tgt.setdefault("answered_at", after[0].isoformat())
                 tgt.setdefault("decision", did)
             if a.ask_index is None:
-                for k in ("ask", "waiting_since", "checked_until", "searched", "blocks", "blocks_steps", "holds_all"):
+                for k in ("ask", "waiting_since", "checked_until", "searched", "ask_prior", "blocks", "blocks_steps", "holds_all"):
                     e.pop(k, None)
     print("plan: %s recorded as %s; entry %s now %s" % (a.kind, did, e["id"], e["status"]))
 
@@ -3328,7 +3450,7 @@ def cmd_withdraw(a):
             return print("plan: %s's ask of %s withdrawn, settled by %s" % (a.id, a.at, a.decision))
         if e.get("status") == "waiting_user":
             e["status"] = "running"
-        for k in ("ask", "waiting_since", "checked_until", "searched", "blocks", "blocks_steps", "holds_all"):
+        for k in ("ask", "waiting_since", "checked_until", "searched", "ask_prior", "blocks", "blocks_steps", "holds_all"):
             e.pop(k, None)
         for k, v in sets.items():
             e[k] = v
@@ -3426,6 +3548,35 @@ def budget_go(ask, eid, decisions):
                 named[0], lo, NAMED_CAP, eid))
 
 
+# D778 (d), audit 2026-12-04: questions went to Joaquin with his decisions read from their covers ("D111 settled this for
+# catalog_v3 only", D697, D747 narrowed by the covers) and without the earlier results on them (the n=4 learning-rate
+# choice without the 11-18 per-n searches). An ask carries both, each decision in his own words.
+EARLIER_RESULT = re.compile(r"results\.tex|\b(?:sec|par|fig|tab):[\w.-]+|\bfinding (?:of )?20\d\d-\d\d-\d\d|"
+                            r"\bno earlier result\b", re.I)
+NO_DECISION = re.compile(r"\bno decision\b", re.I)
+
+
+def ask_prior_problem(ask, prior):
+    """Why --prior does not carry the decisions and earlier results on the question ('' when it does)."""
+    prior = prior or ""
+    if not EARLIER_RESULT.search(prior):
+        return ("--prior names no earlier result: a docs/results.tex label (sec:/par:/fig:), 'finding YYYY-MM-DD' of a "
+                "plan finding, or 'no earlier result' with what was searched")
+    named = sorted(set(re.findall(r"\bD\d{1,4}\b", ask + " " + prior)), key=lambda x: int(x[1:]))
+    if not named and not NO_DECISION.search(prior):
+        return "--prior names no decision of his on it: each as D<n> with his words quoted, or 'no decision' with what was searched"
+    quotes = [S()._norm(m.group(1) or m.group(2)) for m in QUOTE_RE.finditer(prior)]
+    for did in named:
+        dd = decision(did)
+        if not dd:
+            return "%s is not in the decisions registry (site decisions --project %s)" % (did, PROJECT)
+        words = S()._norm(dd["quote"])
+        if not any(q and q in words for q in quotes):
+            return ("%s is named without his words: quote them from the decision (\"%s\"), never read its covers in "
+                    "their place" % (did, dd["quote"][:400]))
+    return ""
+
+
 def cmd_ask(a):
     """An open question on the entry. Only what needs the answer waits (CLAUDE.md 0g): the entry stays running, routed
     by plan next, and its step prompt names the question and what it blocks. --holds-all (the whole entry waits)
@@ -3433,6 +3584,9 @@ def cmd_ask(a):
     froze the entry's independent work for 8 h.)"""
     _ask_ok(a.ask)
     _searched_ok(a.searched)
+    why = ask_prior_problem(a.ask, a.prior)
+    if why:
+        sys.exit("plan: not asked: " + why)
     bsteps = None
     if (a.blocks_steps or "").strip().lower() == "none":
         bsteps = []   # explicitly holds no next step (the question blocks only what --blocks names)
@@ -3482,8 +3636,8 @@ def cmd_ask(a):
         if bsteps and set(bsteps) - set(step_keys(e)):
             sys.exit("plan: %s has no next step %s (it has %s)" % (a.id, ", ".join(
                 str(k) for k in sorted(set(bsteps) - set(step_keys(e)))), ", ".join(str(k) for k in step_keys(e))))
-        e.update(ask=a.ask, waiting_since=t, searched=a.searched)
-        rec = {"ask": a.ask, "at": t, "searched": a.searched}
+        e.update(ask=a.ask, waiting_since=t, searched=a.searched, ask_prior=a.prior)
+        rec = {"ask": a.ask, "at": t, "searched": a.searched, "prior": a.prior}
         if a.holds_all is not None:
             e.update(status="waiting_user", holds_all=a.holds_all)
             rec["holds_all"] = a.holds_all
@@ -3906,8 +4060,9 @@ def cmd_next(a):
         if r:
             print("REPLY %s: %s" % (e["id"], r[0]))
         elif open_question(e):                   # D534: an unanswered hold is listed on every wake with its age
-            print("OPEN %s: %.0f h unanswered, blocks %s: %s" % (
-                e["id"], ask_age_h(e), e.get("blocks") or "not recorded", e["ask"][:160]))
+            print("OPEN %s: %.0f h unanswered, blocks %s: %s%s" % (
+                e["id"], ask_age_h(e), e.get("blocks") or "not recorded", e["ask"][:160],
+                " | sent with it (his decisions and earlier results): " + e["ask_prior"] if e.get("ask_prior") else ""))
     for e, f in unsent_findings(d):              # an answer to him that sits only on the plan
         print("UNSENT %s finding %s answers Joaquin: send it to him (rewritten, CLAUDE.md), then plan sent %s --at %s: %s"
               % (e["id"], f["at"][:16], e["id"], f["at"][:16], re.sub(r"\s+", " ", f["text"])[:240]))
@@ -4150,6 +4305,9 @@ def main(argv=None):
         A("--ask", required=True, help="the question, as sent to the user"),
         A("--searched", required=True, help="what was read before asking (CLAUDE.md rules, site decisions) and why "
           "none settles it"),
+        A("--prior", required=True, help="sent with the question: his decisions on it, each D<n> with his words "
+          "quoted from it (never its covers), or 'no decision'; and the earlier results on it (a results.tex label, "
+          "'finding YYYY-MM-DD'), or 'no earlier result'"),
         A("--blocks", help="what in the entry waits on the answer; the rest keeps moving"),
         A("--blocks-steps", metavar="N,N", help="the next steps (numbers) the answer holds, or 'none'; required when "
           "the entry has more than one next step"),
@@ -4261,6 +4419,15 @@ def main(argv=None):
         "every brief of it starts with them", ID, A("--quote", required=True, help="his exact words"),
         A("--ref", help="a file he gave as the model (a figure, a table)"),
         A("--rejects", help="a script or file his words reject (send_check refuses figures it drew)"))
+    cmd("setup", cmd_setup, "the entry's setup record (D778 (a)): how its runs are set up, each line with the "
+        "file:line it was read from, checked once by a fresh agent; every brief starts from it", ID,
+        A("--line", action="append", help="one fact of the setup (arms, loss and heads, schedule, checkpoint rule, "
+          "what is kept, what the test metric reads); repeatable, each with its --src"),
+        A("--src", action="append", help="path:line or path:first-last the line was read from (repo-relative or absolute)"),
+        A("--replace", type=int, metavar="N", help="replace line N with the one --line/--src given"),
+        A("--drop", action="append", metavar="N", help="drop line N (repeatable)"),
+        A("--checked-by", help="the fresh agent that checked every line against its source (not the owner)"),
+        A("--wrong", action="append", metavar="'N: why'", help="with --checked-by: a line the checker found wrong"))
     cmd("brief", cmd_brief, "the owner's brief of the entry (plan/step_prompt.txt filled)", ID,
         A("--add", help="the main session's narrowing (it never overrides the rules block)"),
         A("--part", action="append", help="instead of --add: one task of the main session's addition (repeatable); "
