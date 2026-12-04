@@ -265,3 +265,16 @@ def test_condor_q_in_worker_asks_job_schedd(monkeypatch, tmp_path):
     assert delete_debris.condor_q().stdout.startswith("7 /iwd out.txt")
     ad.write_text('GlobalJobId = "other.cern.ch#1.0#1"\n')
     assert delete_debris.condor_q() is None
+
+
+def test_listed_failed_rerun_dir_without_model_only():
+    with tempfile.TemporaryDirectory() as t:
+        s, p, b = _tree(t)
+        for d in ("bad/trial_1_reruns43/models", "good/trial_1_reruns43/models"):
+            os.makedirs(os.path.join(p, "runs", d))
+        open(os.path.join(p, "runs/good/trial_1_reruns43/models/model_run0_best.pt"), "w").write("w")
+        lst = os.path.join(t, "list.txt")
+        open(lst, "w").write("runs/bad/trial_1_reruns43\nruns/good/trial_1_reruns43\n")
+        out = _run(s, p, b, "--classes", "listed", "--list", lst, "--expect-gib", "listed=1")
+        assert not os.path.exists(os.path.join(p, "runs/bad/trial_1_reruns43"))
+        assert os.path.exists(os.path.join(p, "runs/good/trial_1_reruns43")) and "holds a model" in out

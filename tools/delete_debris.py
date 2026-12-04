@@ -331,8 +331,14 @@ def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None, list
             p = os.path.normpath(os.path.join(scratch if pred else os.environ["PROJECT_DIR"], rel))
             run = rel.split("_", 3)[3] if pred else os.path.relpath(p, kit).split(os.sep)[0]
             src = os.path.join(os.environ["PROJECT_DIR"], "runs", "catalog_v4_" + rel.split("_")[2], run) if pred else None
+            rerun = not pred and os.path.dirname(os.path.dirname(p)) == os.path.join(os.environ["PROJECT_DIR"], "runs") \
+                and "_rerun" in os.path.basename(p)      # a failed rerun dir runs/<sweep>/<trial>_rerun*
+            if rerun:
+                run = os.path.basename(p)
             if not os.path.isdir(p):
                 print("ABSENT listed %s" % rel)
+            elif rerun and any(f.endswith(WEIGHTS) for _, _, fs in os.walk(p) for f in fs):
+                print("KEPT listed %s: holds a model" % rel)
             elif run in live:
                 print("KEPT listed %s: named by a live job" % rel)
             elif pred and not any(f.endswith(WEIGHTS) for _, _, fs in os.walk(src) for f in fs):
@@ -433,7 +439,9 @@ def main():
             assert p.startswith(os.path.join(os.environ["PROJECT_DIR"], "runs", "zz_smoke") + "/") and os.path.isfile(p), p
         elif c == "listed":     # a run dir right under runs/kit, or its preds subdir
             kit = os.path.join(os.environ["PROJECT_DIR"], "runs", "kit")
-            assert os.path.isdir(p) and (os.path.dirname(p) == kit or (os.path.basename(p) == "preds"
+            assert os.path.isdir(p) and (os.path.dirname(p) == kit or (
+                                         os.path.dirname(os.path.dirname(p)) == os.path.dirname(kit)
+                                         and "_rerun" in os.path.basename(p)) or (os.path.basename(p) == "preds"
                                          and os.path.dirname(os.path.dirname(p)) == kit)
                                          or (os.path.dirname(p) == scratch
                                              and os.path.basename(p).startswith(PRED_PREFIXES))), p
