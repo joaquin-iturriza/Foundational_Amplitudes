@@ -28654,11 +28654,6 @@ entries:
     29: 'Read the t t~ virtual 8-trial lr-only search (sweep kit_final_ttvirt, local drive.py state sweeps_local/kit_final_ttvirt):
       best clean trial (kit_curves sweep), KIT-scored (job_kit.sh KIT_SCORE_ONLY with KIT_SCORE_DIR), read with kit_zoom versus
       against the LLoCa asymptotic-factor model'
-    30: 'V/B arm at the final setup on KIT t t~ one-loop virtual, protocol A (Joaquin 2026-12-04 ''can we see what V/B does?'';
-      step-26 design PASS ~18:50): CPU launch check FA-ccin2p3-573248b6, then job_kit.sh kit_ee_tt__virt_finite 100000 1831
-      A training.lr=0.0461 data.target_over_born=true tag=final_slim_vb on CC interactive, collect with kit_zoom (runs json
-      with final, final_vb, pre_A2), read with kit_zoom versus against the asymptotic-factor LLoCa and the R run, figures
-      beside the existing arms'
     31: 'Protocol A comparison figures, three arms (Joaquin 2026-12-04 ''Also, could you do only lloca with maitre, mlp log
       invariants, and lgatr slim + R?''): L-GATr slim target R, LLoCa asymptotic factor, MLP log invariants (+ L-GATr slim
       target V/B on t t~ one-loop), with the training range shaded from the first 1e5 bulk_train events'' quantiles (Joaquin
@@ -31047,7 +31042,6 @@ entries:
       detach kit_refs_copy; step-28 design revision after step 26's batch 2 is out (single design slot)
     '26': FA-ccin2p3-493cb709 FA-ccin2p3-b616464c FA-ccin2p3-a6afa204 FA-ccin2p3-26fa9c23 FA-ccin2p3-0b56298f FA-ccin2p3-c8db722f
     '29': detach kit_final_ttvirt (drive.py of sweep/sweep_config_kit_final_ttvirt.yaml)
-    '30': FA-ccin2p3-18899982
     '31': FA-ccin2p3-18899982
   handoff:
     state: '2026-12-04 ~20:00 CET, owner a955bff37a4d9dd32 closing at 300k context.
@@ -37975,13 +37969,6 @@ entries:
         the new A model (~1.6 GPU-h)'
       - 'still worse at threshold or Sudakov beyond b: report the shortfall with the setup difference it points to (R carries
         no Coulomb 1/beta or high-energy log terms) and design the next attempt'
-    30:
-      feeds: 'D786/D800: whether V/B at the final setup reaches the asymptotic-factor model on t t~ one loop at threshold
-        and high energy'
-      if:
-      - 'level or better in bulk, threshold and high energy: report YES with figures'
-      - 'worse at threshold or high energy beyond b: report falling short with kit_vb_limits'' surviving limits, 8-trial lr-only
-        search for the V/B arm, ask Joaquin about a preprocessing'
     31:
       feeds: how the final setup compares with the earlier models on KIT protocol A, inside and outside the training range
       if:
