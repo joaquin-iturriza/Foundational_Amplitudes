@@ -205,7 +205,7 @@ out = {}
 for f in sys.argv[1:]:
     if os.path.exists(f):
         r = json.load(open(f))
-        out[f] = {k: r.get(k) for k in ("val_curve", "validate_every", "val_steps", "t_steps")}
+        out[f] = {k: r.get(k) for k in ("val_curve", "val_mse_curve", "validate_every", "val_steps", "t_steps")}   # mse: the sigma-collapse check (step 28)
 print("LTCELLS " + json.dumps(out))
 '''
 
