@@ -3387,6 +3387,39 @@ def cmd_ref(a):
         entry(d, a.id)["notes_ref"] = a.label
 
 
+def cmd_redact(a):
+    """Values that must stay out of git (KIT truth, D787) replaced in every string of the plan. The patterns come from a
+    gitignored JSON file of [regex, replacement] pairs, so neither the values nor the regexes reach a commit message; the
+    replaced originals go to a gitignored file beside it, so nothing is lost."""
+    top = os.path.dirname(os.path.dirname(os.path.abspath(PLAN_FILE)))
+    for f in (a.patterns, a.patterns + ".originals.json"):
+        if subprocess.run(["git", "-C", top, "check-ignore", "-q", os.path.abspath(f)]).returncode != 0 and \
+                os.path.isdir(os.path.join(top, ".git")):
+            sys.exit("plan: refused: %s is not gitignored (the values would reach git)" % f)
+    pats = [(re.compile(r), w) for r, w in json.load(open(a.patterns))]
+    hits = []
+
+    def walk(x, path):
+        if isinstance(x, dict):
+            return {k: walk(v, path + [str(k)]) for k, v in x.items()}
+        if isinstance(x, list):
+            return [walk(v, path + [str(i)]) for i, v in enumerate(x)]
+        if isinstance(x, str):
+            y = x
+            for r, w in pats:
+                y = r.sub(lambda m: w, y)
+            if y != x:
+                hits.append({"path": "/".join(path), "old": x, "new": y})
+            return y
+        return x
+    with transaction() as (d, st):
+        d["entries"] = walk(d["entries"], ["entries"])
+        old = json.load(open(a.patterns + ".originals.json")) if os.path.exists(a.patterns + ".originals.json") else []
+        json.dump(old + [{"at": now().isoformat(), "why": a.why, "hits": hits}],
+                  open(a.patterns + ".originals.json", "w"), indent=1)
+    print("plan: redacted %d strings (originals in %s.originals.json)" % (len(hits), a.patterns))
+
+
 def cmd_answer(a):
     """The user's words: checked first (typed, and after what they answer), then `site decide`, then the entry. A
     failure after site decide rolls the decision back, so nothing half-applies."""
@@ -4565,6 +4598,10 @@ def main(argv=None):
         A("--verified", action="store_true", help="print the last verified commit and run nothing"))
     cmd("reopen", cmd_reopen, "a done entry back to running", ID, A("--why", required=True, help="why it reopens"))
     cmd("commit", cmd_commit, "commit plan/plan.yaml when a write left it uncommitted")
+    cmd("redact", cmd_redact, "replace values that must stay out of git (D787) in every string of the plan; the "
+        "patterns and the originals stay in gitignored files",
+        A("--patterns", required=True, help="a gitignored JSON file of [regex, replacement] pairs"),
+        A("--why", required=True, help="why these values leave the plan"))
     a = p.parse_args(argv)
     COMMAND[:] = [a.cmd] + ([a.id] if getattr(a, "id", None) else [])
     return a.f(a) or 0
