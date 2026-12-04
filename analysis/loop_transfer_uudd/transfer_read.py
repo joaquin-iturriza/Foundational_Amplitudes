@@ -638,10 +638,10 @@ def lrsearch():
                     continue
                 sty["best"] = {"label": "selected trial", "color": "black", "marker": "*", "line": "", "open": True}
                 base = f"ltr_lr_{fn}_{a}_{p}"
-                spec = {"kind": "metric", "out": os.path.join(FIG if fn == "shstd" else HERE + "/figs_maitre", base),
-                        "records": recs, "arms": sty, "process": LAB[p], "process_loc": "upper right",
+                spec = {"kind": "metric", "out": os.path.join(HERE, "figs_" + fn, base),
+                        "records": recs, "arms": sty, "process": LAB[p], "process_loc": "lower right",
                         "legend": "lower left", "xlabel": r"learning rate $\eta$", "xscale": "log",
-                        "ylabel": r"$\mathcal{L}_{\rm val}=\langle (y-\mu)^2/2\sigma^2+\ln\sigma\rangle_{\rm val}$"}
+                        "ylabel": r"$\langle (y-\mu)^2/2\sigma^2+\ln\sigma\rangle+\mathrm{BCE}_{\rm sign}$", "room": True}
                 sf = os.path.join(HERE, "data", "lr_specs", base + ".json")
                 json.dump(spec, open(sf, "w"), indent=0)
                 subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), sf], check=True)

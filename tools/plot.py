@@ -9,10 +9,12 @@ A reader writes the spec (data and labels, no matplotlib); this draws it. Spec k
   out       output base, repo-relative or absolute, no extension (--out overrides)
   records   a list of records, or the path of a JSON file holding that list (repo-relative or absolute)
   arms      {arm: {label, color, marker, line, open, lw}} in legend order; color a plot_style.C name or a colour;
-            label null draws without a legend entry; marker null draws the line alone; line "" draws markers alone
+            label null draws without a legend entry; marker null draws the line alone; line "" draws markers alone;
+            an arm with "key": true and no records is a legend key only (its label and line style, no data; kind "metric")
   process, process_loc   the process label and its corner;  legend   the legend's corner (default "upper left")
 kind "metric": records {arm, x, y, yerr? (a value, or [below, above])}; each arm's records sorted by x. Keys xlabel, ylabel, xscale, yscale
-  ("log"|"linear"), xlim, ylim ([lo, hi], null keeps a side), xticks, sci_y (scientific y ticks), hline {y, label}.
+  ("log"|"linear"|"symlog"; symlog for a curve crossing zero, e.g. a signed NLL), xlim, ylim ([lo, hi], null keeps a side), xticks, sci_y (scientific y ticks), hline {y, label},
+  room (true: grow the y range until the legend clears the points, for a long legend), ncol (legend columns).
 kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, two panels: its histogram (log counts) and
   P(|Delta| > eps) against eps, each run's median |Delta| marked at P = 1/2. Records {arm, edges, counts, eps, exceed,
   med_abs}; key eps_xlim ([lo, hi]) on the right panel.
@@ -64,6 +66,8 @@ def metric(ps, spec, recs):
     for arm, a in spec["arms"].items():
         r = sorted((d for d in recs if d["arm"] == arm), key=lambda d: d["x"])
         if not r:
+            if a.get("key"):
+                ax.plot([], [], **_style(ps, a))   # a legend key (a line style or colour that several arms share)
             continue
         x, y = [d["x"] for d in r], [d["y"] for d in r]
         kw = _style(ps, a)
@@ -147,10 +151,11 @@ def draw(spec, out=None):
     missing = {d["arm"] for d in recs} - set(spec["arms"])
     assert not missing, f"records of arms the spec does not style: {sorted(missing)}"   # nothing dropped silently
     fig, leg_ax, proc_ax = KINDS[spec["kind"]](ps, spec, recs)
-    ps.legend(leg_ax, spec.get("legend", "upper left"))
+    ps.legend(leg_ax, spec.get("legend", "upper left"), **({"ncol": spec["ncol"]} if spec.get("ncol") else {}))
     if spec.get("process"):
         ps.process_label(proc_ax, spec["process"], loc=spec.get("process_loc", "upper right"))
-    if spec["kind"] == "strip":   # a strip's legend names every arm: grow the y range until it clears the points
+    # a strip's legend names every arm; any other kind asks with "room": grow the y range until it clears the points
+    if spec["kind"] == "strip" or spec.get("room"):
         ps.make_room(leg_ax)
     return ps.save(fig, _path(out or spec["out"]))
 
