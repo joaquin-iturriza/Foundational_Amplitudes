@@ -75728,6 +75728,18 @@ entries:
       Jean Zay/lxplus and step 34; else fix. Wall targets: probe 1 h (C++ tree builds + 900 points), full 1 h (1.8e5 rows,
       <=1 ms per MadLoop point on 8 cores, Born re-read, builds). Cost: CPU only, 0 GPU-h. Disk: ~40 MB on CC (97 GB free).'
     sources: D799; D102; D142; D145
+    passed_at: '2026-12-04T15:59:10+00:00'
+    reviewer: 'D799 pool regeneration (CPU only, no training): Joaquin''s ''Regenerated yes'' answers the main session''s
+      question whether the three 2->2 one-loop targets get the mixture. Checked: recipes/ltu_22_mix_pools.yaml and _probe.yaml
+      @400791ae3 (committed, not uncommitted as said) have the flat recipes'' windows [25,1000]/[192,1000]/[345,1000] and
+      sizes 5e4/5e3/5e3 (D102); the only change is sampling virt_mixture; new tree uubar_ddbar_qcdborn (generate u u~ > d
+      d~, minimal QED order = pure QCD, D142) and born_tree mapping for the three (mg5_pipeline_final.py:1084, 6517). Check
+      2 for generation: the same path ran on u u~ -> d d~ g (probe FA-ccin2p3-3fcab1d1: unusable 0, 1.0 MadLoop call per kept
+      event), tests test_virt_mixture/opt-in. Check 3: no seeds (one pool per target). Outcome thresholds are the generator''s
+      own guards (unusable <= 2%, certification, BORN_OF_POOL max_rel 0). Test sets drawn from the same mixture as train (fa-data
+      rule), read on _smix test in step 34. Disk ~40 MB vs CC 97 GB free; 1 h targets for ~1.8e5 MadLoop points on 8 cores,
+      0 GPU-h. Probe kept per fa-generation (new tree builds). Prior searched: ''virt_mixture'', ''smix'', one-loop ''never
+      shaped'' (results.tex 379, 4280), plan step 31.'
   step_waits:
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
     '30': FA-jeanzay-8618318d
