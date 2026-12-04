@@ -122,6 +122,21 @@ def steps_of(sweep):
     return int(yaml.safe_load(open(f))["fidelity_schedule"]["t_steps"][0]) if sweep and os.path.exists(f) else None
 
 
+def finished(sweep):
+    """(done, why): done when every trial among the search's first 8 has ended (observed, failed or lost: drive.py
+    writes a result file only for an observed one, so a failed trial must not hide the cell); why names the ones that
+    have not ended or did not return a result."""
+    f = os.path.join(ROOT, "sweeps_local", sweep, "driver_state.json")
+    if not os.path.exists(f):
+        return False, "no search state"
+    f8 = [t for t in json.load(open(f))["trials"].values() if int(t["idx"]) < 8]
+    open_ = [t for t in f8 if t.get("status") not in ("observed", "failed", "lost")]
+    bad = [f"hp {t['hp_idx']} {t['status']}" for t in f8 if t.get("status") in ("failed", "lost")]
+    if len(f8) < 8 or open_:
+        return False, f"{8 - len(f8) + len(open_)} of 8 first trials not ended"
+    return True, ("; ".join(bad) or "")
+
+
 def best(sweep):
     """(trial dir name, val_loss) of a driven search's lowest-val_loss trial among its first 8 (the 8-trial search;
     Joaquin 2026-12-02: every cell read at its first 8 trials, a widened window's trials 9-16 ignored), None before any
@@ -603,58 +618,73 @@ def regress():
 
 def lrsearch():
     """The learning-rate searches (Joaquin 2026-12-04 'Can you also please send me the figured for the lr
-    optimization ...'): per family, target and arm, each of a search's first 8 trials' validation loss (the driver's
-    val_loss, the HPO objective) against its lr, one series per D_train, each search's selected trial (best())
-    starred. At D_train 10^3.5, 10^4 the 8000- and 16000-step searches are separate series named by N_steps. One
-    tools/plot.py spec per figure (data/lr_specs/), figures figs_shstd/ltr_lr_<family>_<arm>_<target>."""
+    optimization ...'; redrawn after 'The lr plots are mot readable with every D in the same plot' and, of one figure per
+    D_train with every arm, 'That is completely unreadable'): one figure per target and arm, one panel per D_train,
+    each panel the search's first 8 trials' validation loss (the driver's val_loss: val_loss_no_reg at the best
+    checkpoint, the HPO objective) against its lr, the selected trial (best()) a star. At D_train 10^3.5, 10^4 the
+    16000-step search once its first 8 trials have ended (finished()), else the 8000-step one, said in the panel
+    (Joaquin 2026-12-04 'Until we have the 16k results use the 8k ones'); a search still running is drawn without a
+    star, with its count of ended trials. One tools/plot.py spec per figure (data/lr_specs/), figures
+    figs_lr/ltr_lr_<family>_<arm>_<target>."""
     import subprocess
-    import matplotlib.colors as mc
-    import plot_style as ps
-    cols = [mc.to_hex(c) for c in ps.sequence(len(KS))]   # D_train as a colour bar, as the training-curve figures
-    fams = {"shstd": ("ltumk_shstd_", ARMS, PROBES), "maitre": ("ltumk_maitre_", ("scr", "ftT", "ftTL"), PROBES)}
+    col = {"scr": "blue", "scrvb": "orange", "ftT": "green", "ftTL": "vermillion", "ftTvb": "sky", "ftTLvb": "purple"}
+    fams = [("shstd", "ltumk_shstd_", a, SHORT[a]) for a in ARMS] + \
+           [("maitre", "ltumk_maitre_", a, "Maitre: " + SHORT[a]) for a in ("scr", "ftT", "ftTL")]   # D761
     os.makedirs(os.path.join(HERE, "data", "lr_specs"), exist_ok=True)
     made = []
-    for fn, (fam, arms, probes) in fams.items():
-        for a in arms:
-            for p in probes:
-                recs, sty = [], {}
-                for i, k in enumerate(KS):
-                    for s in ([f"{fam}{a}_{p}_d{k}"] + ([f"{fam}{a}16k_{p}_d{k}"] if k >= 7 else [])):
-                        f = os.path.join(ROOT, "sweeps_local", s, "driver_state.json")
-                        if not os.path.exists(f):
-                            continue
-                        tr = [t for t in json.load(open(f))["trials"].values()
-                              if int(t["idx"]) < 8 and t.get("val_loss") is not None and np.isfinite(t["val_loss"])]
-                        if not tr:
-                            continue
-                        n = steps_of(s)
-                        arm = f"d{k}_{n}"
-                        # D_train is the colour bar; the 16000-step search a square, named by its key
-                        sty[arm] = {"label": None, "color": cols[i], "line": "", "marker": "s" if n == 16000 else "o"}
-                        recs += [{"arm": arm, "x": float(t["hp"]["training.lr"]), "y": float(t["val_loss"])} for t in tr]
-                        b = best(s)
-                        bt = [t for t in tr if f"trial_{int(t['hp_idx']):04d}" == b[0]] if b else []
-                        recs += [{"arm": "best", "x": float(t["hp"]["training.lr"]), "y": float(t["val_loss"])} for t in bt]
-                if not recs:
+    for fn, fam, a, lab in fams:
+        for p in PROBES:
+            recs, panels, notes = [], [], []
+            for k in KS:
+                st = [(s, *finished(s)) for s in cell_sweeps(fam, a, p, k)]
+                for s, ok, why in st:
+                    if why and why != "no search state":
+                        print(f"{s}: {why}")   # failed or lost trials, and searches still running, listed apart
+                used = next((s for s, ok, _ in st if ok), None)
+                done = used is not None
+                if not done:
+                    used = next((s for s, _, why in st if why != "no search state"), None)
+                f8 = [t for t in json.load(open(os.path.join(ROOT, "sweeps_local", used, "driver_state.json")))["trials"].values()
+                      if int(t["idx"]) < 8] if used else []
+                tr = [t for t in f8 if t.get("val_loss") is not None and np.isfinite(t["val_loss"])]
+                if not tr:
                     continue
-                if any(not k.endswith("_16000") for k in sty):
-                    sty["k8"] = {"label": r"$N_{\rm steps}\leq 8000$", "color": "grey", "marker": "o", "line": "", "key": True}
-                if any(k.endswith("_16000") for k in sty):
-                    sty["k16"] = {"label": r"$N_{\rm steps}=16000$", "color": "grey", "marker": "s", "line": "", "key": True}
-                sty["best"] = {"label": "selected", "color": "black", "marker": "*", "line": "", "open": True}
-                base = f"ltr_lr_{fn}_{a}_{p}"
-                xs, ys = [r["x"] for r in recs], [r["y"] for r in recs]
-                ticks = [m * 10.0 ** e for e in range(-5, 0) for m in (1, 3) if min(xs) <= m * 10.0 ** e <= max(xs)]
-                spec = {"kind": "metric", "out": os.path.join(HERE, "figs_" + fn, base),
-                        "records": recs, "arms": sty, "process": LAB[p], "process_loc": "upper right",
-                        "legend": "lower left", "xlabel": r"learning rate $\eta$", "xscale": "log",
-                        "ylabel": r"$\langle (y-\mu)^2/2\sigma^2+\ln\sigma\rangle+\mathrm{BCE}_{\rm sign}$", "room": True,
-                        "xticks": ticks or None, "cbar": {"label": r"$D_{\rm train}$", "colors": cols,
-                                 "ticklabels": [f"$10^{{{k / 2:g}}}$" for k in KS]}}
-                sf = os.path.join(HERE, "data", "lr_specs", base + ".json")
-                json.dump(spec, open(sf, "w"), indent=0)
-                subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), sf], check=True)
-                made.append(spec["out"])
+                bad = [t for t in f8 if t.get("status") in ("failed", "lost")]
+                if bad:
+                    notes.append(f"D_train 10^{k / 2:g}: " + ", ".join(f"lr {float(t['hp']['training.lr']):.3g} {t['status']}"
+                                                                     for t in bad) + " (no validation loss, not drawn)")
+                i = len(panels)
+                extra = ([r"$N_{\rm steps}=8000$"] if k >= 7 and steps_of(used) == 8000 and fn == "shstd" else []) + \
+                        ([] if done else [f"{sum(t.get('status') in ('observed', 'failed', 'lost') for t in f8)} of 8 trials"])
+                xs = [float(t["hp"]["training.lr"]) for t in tr]
+                # the sparsest 1-2-5 tick set with two ticks in the panel's range (labels must not touch), else one tick
+                sets = [[m * 10.0 ** e for e in range(-5, 0) for m in ms if min(xs) / 1.1 <= m * 10.0 ** e <= max(xs) * 1.1]
+                        for ms in ((1,), (1, 3), (1, 2, 5), (1, 2, 3, 5))]
+                ticks = next((t for t in sets if len(t) >= 2), sets[-1][:1] or [float(f"{np.sqrt(min(xs) * max(xs)):.1g}")])
+                panels.append({"label": f"$D_{{\\rm train}}=10^{{{k / 2:g}}}$" + "".join("\n" + e for e in extra),
+                               "xticks": ticks})
+                recs += [{"panel": i, "arm": "t", "x": float(t["hp"]["training.lr"]), "y": float(t["val_loss"])} for t in tr]
+                b = best(used) if done else None   # a running search has no selected trial yet
+                recs += [{"panel": i, "arm": "sel", "x": float(t["hp"]["training.lr"]), "y": float(t["val_loss"])}
+                         for t in tr if b and f"trial_{int(t['hp_idx']):04d}" == b[0]]
+            if not recs:
+                continue
+            arms = {"t": {"label": lab, "color": col[a], "marker": "o", "line": "", "open": fn == "maitre"},
+                    "sel": {"label": "selected trial", "color": "black", "marker": "*", "line": "", "ms": 13, "key": True}}
+            base = f"ltr_lr_{fn}_{a}_{p}"
+            ys = [r["y"] for r in recs]
+            sp = max(ys) - min(ys) or 1.0
+            spec = {"kind": "panels", "out": os.path.join(HERE, "figs_lr", base), "records": recs, "arms": arms,
+                    "panels": panels, "panel_loc": "lower right", "process": LAB[p], "process_loc": "lower left",
+                    "legend": "upper left", "ylim": [min(ys) - 0.45 * sp, max(ys) + 0.55 * sp], "room": True,
+                    "xlabel": r"learning rate $\eta$", "xscale": "log",
+                    "ylabel": r"$\langle(\mu-y)^2/2\sigma^2+\ln\sigma\rangle_{\rm val}$"}
+            sf = os.path.join(HERE, "data", "lr_specs", base + ".json")
+            json.dump(spec, open(sf, "w"), indent=0)
+            subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), sf], check=True)
+            made.append(spec["out"])
+            if notes:
+                print(base + " NOTE " + "; ".join(notes))
     print("\n".join(made))
 
 

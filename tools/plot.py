@@ -8,19 +8,22 @@ A reader writes the spec (data and labels, no matplotlib); this draws it. Spec k
   kind      "metric" | "delta" | "truepred"
   out       output base, repo-relative or absolute, no extension (--out overrides)
   records   a list of records, or the path of a JSON file holding that list (repo-relative or absolute)
-  arms      {arm: {label, color, marker, line, open, lw}} in legend order; color a plot_style.C name or a colour;
+  arms      {arm: {label, color, marker, line, open, lw, ms}} in legend order; color a plot_style.C name or a colour;
             label null draws without a legend entry; marker null draws the line alone; line "" draws markers alone;
             an arm with "key": true and no records is a legend key only (its label and line style, no data; kind "metric")
   process, process_loc   the process label and its corner;  legend   the legend's corner (default "upper left")
 kind "metric": records {arm, x, y, yerr? (a value, or [below, above])}; each arm's records sorted by x. Keys xlabel, ylabel, xscale, yscale
   ("log"|"linear"|"symlog"; symlog for a curve crossing zero, e.g. a signed NLL; ylinthresh its linear band), cbar {label, colors, ticklabels} (a
   scanned parameter, one colour per value, as a colour bar; the arms use those colours), xlim, ylim ([lo, hi], null keeps a side), xticks, sci_y (scientific y ticks), hline {y, label},
-  room (true: grow the y range until the legend clears the points, for a long legend), ncol (legend columns).
+  room (true: grow the y range until the legend clears the points, for a long legend), ncol (legend columns), height
+  (the figure's height in inches, for a long legend).
 kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, two panels: its histogram (log counts) and
   P(|Delta| > eps) against eps, each run's median |Delta| marked at P = 1/2. Records {arm, edges, counts, eps, exceed,
   med_abs}; key eps_xlim ([lo, hi]) on the right panel.
 kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
   median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
+kind "panels": one row of panels sharing y, records {panel, arm, x, y}; keys panels [{label, xticks}], panel_loc,
+  xlabel, ylabel, xscale, yscale; the legend in the first panel.
 kind "truepred": true against predicted histograms with the ratio panel (plot_style.true_pred_hist). Records {arm,
   edges, pred, truth}; keys xlabel, log_ratio."""
 import argparse
@@ -50,21 +53,28 @@ def _style(ps, a):
         kw["mfc"] = "none"
     if "lw" in a:
         kw["lw"] = a["lw"]
+    if "ms" in a:
+        kw["ms"] = a["ms"]
     return kw
 
 
-def _axes(ax, spec, x="x"):
+def _axes(ax, spec, x="x", recs=()):
     if spec.get(x + "label"):
         getattr(ax, f"set_{x}label")(spec[x + "label"])
     if spec.get(x + "scale"):
         lt = spec.get(x + "linthresh")   # symlog: the half-width of its linear band around 0
-        getattr(ax, f"set_{x}scale")(spec[x + "scale"], **({"linthresh": lt} if lt else {}))
+        sc = spec[x + "scale"]
+        v = [d[x] for d in recs if x in d and np.isfinite(d[x])]
+        if sc == "symlog" and lt and v and max(abs(t) for t in v) < lt:
+            sc = "linear"   # every value inside the linear band: symlog is linear there, with no ticks but 0
+        getattr(ax, f"set_{x}scale")(sc, **({"linthresh": lt} if lt and sc == "symlog" else {}))
     if spec.get(x + "lim"):
         getattr(ax, f"set_{x}lim")(*spec[x + "lim"])
 
 
 def metric(ps, spec, recs):
-    fig, ax = ps.figure()
+    # height (inches): a taller box for a long legend that must sit clear of the points
+    fig, ax = ps.figure(**({"figsize": (ps.figsize(1, 1, "full")[0], spec["height"])} if spec.get("height") else {}))
     for arm, a in spec["arms"].items():
         r = sorted((d for d in recs if d["arm"] == arm), key=lambda d: d["x"])
         if not r:
@@ -91,7 +101,7 @@ def metric(ps, spec, recs):
         h = spec["hline"]
         ax.axhline(h["y"], color=ps.C.grey, ls=":", label=h.get("label"))
     for k in "xy":
-        _axes(ax, spec, k)
+        _axes(ax, spec, k, recs)
     if spec.get("xticks"):
         ax.set_xticks(spec["xticks"])
         ax.xaxis.set_minor_formatter(__import__("matplotlib.ticker").ticker.NullFormatter())   # only the given ticks labelled
@@ -149,7 +159,38 @@ def truepred(ps, spec, recs):
     return fig, ax, ax
 
 
-KINDS = {"metric": metric, "delta": delta, "truepred": truepred, "strip": strip}
+def panels(ps, spec, recs):
+    """One row of panels sharing the y axis (one per value of a scanned setting, e.g. D_train), records {panel, arm,
+    x, y}; spec "panels": [{label, xticks?}] (the label in the panel's corner, spec "panel_loc"); the legend in the
+    first panel. One row, never a grid with holes (Joaquin 2026-12-04: one arm at one D_train per panel)."""
+    P = spec["panels"]
+    fig, axs = ps.figure(ncols=len(P), sharey=True)
+    axs = np.atleast_1d(axs)
+    for i, (ax, pn) in enumerate(zip(axs, P)):
+        for arm, a in spec["arms"].items():
+            r = sorted((d for d in recs if d["arm"] == arm and d["panel"] == i), key=lambda d: d["x"])
+            if r:
+                ax.plot([d["x"] for d in r], [d["y"] for d in r], **dict(_style(ps, a), label=a.get("label") if i == 0 else None))
+            elif i == 0 and a.get("key"):
+                ax.plot([], [], **_style(ps, a))
+        _axes(ax, dict(spec, ylabel=spec.get("ylabel") if i == 0 else None), "x", recs)
+        if pn.get("xticks"):
+            import matplotlib.ticker as mt
+            ax.set_xticks(pn["xticks"])
+            ax.xaxis.set_minor_formatter(mt.NullFormatter())
+
+            def _lab(v, _):   # every given tick labelled (the log formatter leaves 5x10^e out)
+                e = int(np.floor(np.log10(v) + 1e-9)); m = v / 10.0 ** e
+                return f"$10^{{{e}}}$" if abs(m - 1) < 1e-6 else f"${m:.2g}\\times10^{{{e}}}$"
+            ax.xaxis.set_major_formatter(mt.FuncFormatter(_lab))
+        ps.process_label(ax, pn["label"], loc=spec.get("panel_loc", "upper right"))
+    _axes(axs[0], spec, "y", recs)
+    for ax in axs[1:]:
+        ps.make_room(ax)
+    return fig, axs[0], axs[0]   # the process in the first panel, beside its legend
+
+
+KINDS = {"metric": metric, "panels": panels, "delta": delta, "truepred": truepred, "strip": strip}
 
 
 def draw(spec, out=None):
@@ -162,7 +203,7 @@ def draw(spec, out=None):
     assert not missing, f"records of arms the spec does not style: {sorted(missing)}"   # nothing dropped silently
     fig, leg_ax, proc_ax = KINDS[spec["kind"]](ps, spec, recs)
     ps.legend(leg_ax, spec.get("legend", "upper left"), **({"ncol": spec["ncol"]} if spec.get("ncol") else {}))
-    if spec.get("process"):
+    if spec.get("process") and proc_ax is not None:
         ps.process_label(proc_ax, spec["process"], loc=spec.get("process_loc", "upper right"))
     # a strip's legend names every arm; any other kind asks with "room": grow the y range until it clears the points
     if spec["kind"] == "strip" or spec.get("room"):

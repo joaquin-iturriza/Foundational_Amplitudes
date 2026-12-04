@@ -1056,6 +1056,12 @@ def _collides(ax, artist, renderer) -> bool:
         bb = artist.get_window_extent(renderer)
     except Exception:
         return False
+    # a marker is a disc, not its centre: pad the box by the largest marker radius in pixels
+    px = ax.figure.dpi / 72.0
+    r = max([0.5 * ln.get_markersize() * px for ln in ax.get_lines() if ln.get_marker() not in (None, "", "None", " ")]
+            + [0.5 * float(np.sqrt(np.max(c.get_sizes()))) * px for c in ax.collections
+               if hasattr(c, "get_sizes") and len(c.get_sizes())] + [0.0])
+    bb = bb.padded(r)
     P = _data_points(ax)
     if P is not None and len(P):
         hit = ((P[:, 0] >= bb.x0) & (P[:, 0] <= bb.x1) &
@@ -1098,14 +1104,12 @@ def make_room(ax, max_iter: int = 12, step: float = 0.10, max_growth: float = 1.
     # keeps demanding room and ends up squashing the data into a corner, which is worse
     # than a little overlap. Past the cap, leave it: the panel needs a smaller legend
     # (ncol=2) or to be split into two figures.
-    lo0, hi0 = ax.get_ylim()
-    log_y = ax.get_yscale() == "log" and lo0 > 0 and hi0 > 0
-    # Measure the span the same way on both scales: DECADES on a log axis, absolute range
-    # on a linear one. Comparing a raw ratio (e.g. 7 decades = 1e7) against max_growth=1.8
-    # made the cap fire after a single step on any axis wider than ~2.6 decades, so
-    # make_room silently became "one 10% expansion" instead of "grow until clear".
-    import math
-    span0 = math.log10(hi0 / lo0) if log_y else (hi0 - lo0)
+    # Grow and measure in the axis's own scale (decades on log, the linear-then-log map on symlog), so the cap and
+    # the step mean the same on every scale; a raw-data step on symlog barely moved the top (curve figures, 2026-12-04).
+    import numpy as np
+    tr = ax.yaxis.get_transform()
+    lo0, hi0 = tr.transform(np.array(ax.get_ylim()))
+    span0 = hi0 - lo0
     for _ in range(max_iter):
         fig.canvas.draw()
         renderer = fig.canvas.get_renderer()
@@ -1121,25 +1125,17 @@ def make_room(ax, max_iter: int = 12, step: float = 0.10, max_growth: float = 1.
                 grow_top = True
             else:
                 grow_bot = True
-        lo, hi = ax.get_ylim()
-        span = math.log10(hi / lo) if log_y else (hi - lo)
+        lo, hi = tr.transform(np.array(ax.get_ylim()))
+        if not (np.isfinite(lo) and np.isfinite(hi)):
+            return
+        span = hi - lo
         if span0 > 0 and span / span0 >= max_growth:
             return
-        if ax.get_yscale() == "log":
-            if lo <= 0 or hi <= 0:
-                return
-            r = hi / lo
-            if grow_top:
-                hi *= r ** step
-            if grow_bot:
-                lo /= r ** step
-        else:
-            span = hi - lo
-            if grow_top:
-                hi += span * step
-            if grow_bot:
-                lo -= span * step
-        ax.set_ylim(lo, hi)
+        if grow_top:
+            hi += span * step
+        if grow_bot:
+            lo -= span * step
+        ax.set_ylim(*tr.inverted().transform(np.array([lo, hi])))
 
 
 #: Colourbar geometry: VERTICAL, immediately right of its own panel.

@@ -23,7 +23,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT); sys.path.insert(0, HERE)
-from transfer_read import PROBES, LAB, KS, FAM, ARMS, NAME, best, sweep_of, cell_sweeps, steps_of   # noqa: E402
+from transfer_read import PROBES, LAB, KS, FAM, ARMS, NAME, best, sweep_of, cell_sweeps, steps_of, finished   # noqa: E402
 
 OUT = os.path.join(HERE, "data", "train_curves.json")
 PRE = {"T s42": "ltu_pre_slim_T/trial_0000", "T s43": "ltu_pre_slim_T/trial_0001", "TL1": "ltu_pre_slim_TL1/trial_0000",
@@ -198,10 +198,6 @@ def cost():
 
 
 CELLS = os.path.join(HERE, "data", "train_curves_cells.json")
-# the curves' top: the NLL of an untrained net on a unit-variance standardized target, 0.5 ln(2 pi) + 0.5 = 1.42, plus
-# margin; a validation above it (a fine-tune's first read with the parent's head, a small D_train run overfitting) is
-# drawn at it, the caption says so, the counts are printed
-YTOP = 2.0   # report only: curves ending above it rose from their minimum (none is clipped in the figures)
 FAMS = {"ltumk_shstd_": ARMS, "ltumk_maitre_": ("scr", "ftT", "ftTL")}   # Maitre arms: D761
 RES = r'''
 import json, os, sys
@@ -214,17 +210,6 @@ print("LTCELLS " + json.dumps(out))
 '''
 
 
-def finished(sweep):
-    """True when every trial among the search's first 8 has a result (its best is final)."""
-    f = os.path.join(ROOT, "sweeps_local", sweep, "driver_state.json")
-    if not os.path.exists(f):
-        return False
-    f8 = {int(t["hp_idx"]) for t in json.load(open(f))["trials"].values() if int(t["idx"]) < 8}
-    done = {int(json.load(open(r))["hp_idx"]) for r in glob.glob(os.path.join(ROOT, "sweeps_local", sweep, "results", "*.json"))
-            if json.load(open(r)).get("val_loss") is not None}
-    return len(f8) == 8 and f8 <= done
-
-
 def cells():
     """{<fam><arm>/<probe>: {k: {sweep, steps, runs: {seed: result file, checkout-relative}}}} of the finished cells."""
     out = {}
@@ -232,8 +217,12 @@ def cells():
         for p in PROBES:
             for a in arms:
                 for k in KS:
-                    s = next((s for s in cell_sweeps(fam, a, p, k) if finished(s)), None)
-                    if s is None:
+                    st = [(s, *finished(s)) for s in cell_sweeps(fam, a, p, k)]
+                    s = next((s for s, ok, _ in st if ok), None)
+                    for s2, ok, why in st:
+                        if why and (ok or s is None):   # a failed or lost trial is listed apart, never dropped silently
+                            print(f"cell {s2}: {'drawn; ' if ok else 'left out: '}{why}")
+                    if s is None or best(s) is None:
                         continue
                     tr = best(s)[0]
                     res = "sweeps/" + result_path(s, tr).split("/sweeps/")[-1]
@@ -293,10 +282,7 @@ def draw_cells():
                 continue
             arms[f"seed{sd}"] = {"label": f"seed {sd}", "key": True, "color": "grey", "marker": None, "line": ls}
         hi = [c["steps"] for k, c, _ in shown if k >= 7]   # d4-d6 always run 2816/4576/8000 steps; d7/d8 8000 or 16000
-        if hi:
-            arms["nsteps"] = {"label": f"$N_{{\\rm steps}}={hi[0]}$, $D_{{\\rm train}}>10^3$", "key": True,
-                              "marker": None, "line": "", "color": "white"}
-            assert len(set(hi)) == 1, hi
+        assert len(set(hi)) <= 1, hi   # the steps at D_train > 10^3 are named in the caption, not drawn in the axes
         ks = [k for k, _, _ in shown]
         spec = {"kind": "metric", "out": os.path.join(HERE, "figs_shstd", f"ltr_curve_{p}_{arm}"), "records": recs,
                 "arms": arms, "process": LAB[p], "xlabel": "training step",
@@ -308,12 +294,12 @@ def draw_cells():
         json.dump(spec, open(f, "w"), indent=0)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
         print(f"{p} {arm}: " + "; ".join(f"d{k} {c['sweep']} seeds {sds}" for k, c, sds in shown))
-        # per D_train: the median over seeds of each curve's minimum and its last value (the run's end), and how many
-        # curves end above YTOP (risen from their minimum by the end: the best checkpoint is read at the minimum)
+        # per D_train: the median over seeds of each curve's minimum, its last value (the run's end) and their gap (how far
+        # the curve rose after its minimum, where the best checkpoint is read)
         for k, c, sds in shown:
             v = [np.asarray(have[c["runs"][sd]]["val_curve"], float) for sd in sds]
             print(f"    d{k}: min {np.median([np.nanmin(x) for x in v]):.2f} end {np.median([x[-1] for x in v]):.2f} "
-                  f"ended above {YTOP}: {sum(x[-1] > YTOP for x in v)} of {len(v)}")
+                  f"end - min {np.median([x[-1] - np.nanmin(x) for x in v]):.2f}")
 
 
 if __name__ == "__main__":
