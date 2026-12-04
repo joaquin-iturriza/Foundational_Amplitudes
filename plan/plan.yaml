@@ -71202,9 +71202,9 @@ entries:
     withdrawn_why: 'Joaquin: there is no question about the sampling; the pool is regenerated with the catalog mixture'
   owner:
     agent: a31bf907b176f3d9e
-    state: working
+    state: closed
     since: '2026-12-04T13:31:08.062000+00:00'
-    state_at: '2026-12-04T14:20:01.717000+00:00'
+    state_at: '2026-12-04T14:24:11+00:00'
     context: 308523
     context_at: '2026-12-04T14:22:27+00:00'
   designs:
