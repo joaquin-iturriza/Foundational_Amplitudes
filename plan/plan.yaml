@@ -70299,7 +70299,7 @@ entries:
     - 28
   owner:
     agent: aaafda9f362f229fd
-    state: working
+    state: closed
     since: '2026-12-04T07:45:51.435000+00:00'
     state_at: '2026-12-04T09:42:55.333000+00:00'
     context: 288378
@@ -74256,31 +74256,35 @@ entries:
       Run against ab31e0df9: 44 points (scratchpad changed_vs_ab31.txt). Every later V/B redraw caption carries a ''Changed
       points:'' line against the version sent before it.'
   handoff:
-    state: '2026-12-04 ~08:05 CET (owner ab88f0167d0a4fa4c, closing near the context line). Done: lxplus stall fixed (drive.py
-      2b06e24fa) and the drivers restarted; never-queued trials requeued (drive.py, ~/.local/bin/site refuses a run with no
-      job id); steps 11/16/17/20 dropped; Maitre TL1/TL3 parents moved JZ -> CC (FA-ccin2p3-b34b432f, 40edae93; steps 14/18);
-      ftTvb and Maitre scr gg d6 searches done, their s43/s44 seed reruns being submitted by mechanical-worker ae718cfbc5b9c1101
-      (steps 13, 26). D774 reruns now chosen per cell on validation (short_better @058ed478d, data/short_choice.json: 19 of
-      44 take reruns). ltr_vb_sofar redrawn (dash-dot 16k, hollow n_seed<3 with matching key, rings under points ''shorter
-      rerun'') but its y range still runs ~6 decades under the data: the 9-entry legend fits one column in ps''s fixed box;
-      options (a) shorter arm names, (b) one row of 3 panels + legend cell, (c) accept, put to the coordinator (step 27).
-      Step 25: no eval-only val_total path exists (experiment._val_total 5528 inside _validate only); its design starts with
-      that tool. Step 28 (late NLL rise): val_mse_curve now fetched across sites (detach ltu_cells_mse); next: per run, compare
-      val NLL rise from its minimum to the end against the val mu-MSE change over the same span (sigma collapse = MSE flat,
-      NLL up), over all 132 D774 reruns and the searched cells; then a fix design inside Joaquin''s setup (HETEROSC, sign
-      head kept), review, run.'
-    decisions: 'Joaquin''s: D774, D760, D761, D748, D754/D756 (no zero-shot line). Coordinator''s: rerun-vs-searched chosen
-      on validation, never test. Mine (re-justify): drive.py stall = no slot free, none of mine running, queued > 1 h + trial
-      hours; requeue a trial whose sched_id is not a job number; Maitre parents moved to CC (JZ Priority wait ~190 h per Slurm).'
-    ruled_out: short reruns replacing cells on a test-error verdict (biased); restarting a driver to repick moved trials (move
-      time is persisted); wider/taller canvas or wrapped names for the sofar legend (ps.save resets the box; wrapped names
-      stay one column)
-    running: drivers ltu_hz16k_drive8 (step 15), Maitre parents FA-ccin2p3-b34b432f/40edae93, mechanical-worker ae718cfbc5b9c1101
-      (20 seed reruns), detach ltu_cells_mse
-    files: sweep/drive.py, tests/test_drive_repick.py, ~/.local/bin/site (submit job-id guard), analysis/loop_transfer_uudd/transfer_read.py
-      (short_better, sofar), train_curves.py, data/short_choice.json, data/transfer_sofar.json; scratchpad caps_vb_sofar6.json
-      (captions of the previous version)
-    written: '2026-12-04T07:04:40+00:00'
+    state: '2026-12-04 ~11:00 CET (owner aaafda9f362f229fd, closing at the context limit). Final V/B figure: figs_shstd/ltr_vb_sofar
+      (one solid line per arm, training length unmarked per Joaquin; the targets in one column, the legend in the top panel;
+      code 23e70e825, data 44de8999a = collect7; caption scratchpad cap_vb_sofar9.txt). It stands as sent (Joaquin: ''the
+      final figure is whatever it is, I just asked you to explain''). 21 rerun training-curve figures ltr_short_curve_* (train_curves.py
+      short-draw b0ad7b782; captions scratchpad caps_short_curves.json; 18 not looked at at low resolution: scw_*.png). transfer_read.py
+      sofar --against <commit> (a0806d24b) prints changed points with their reason; against ab31e0df9 in scratchpad changed_vs_ab31.txt.
+      Every later V/B caption carries a ''Changed points:'' line against the previous sent json. --from/--as (1e45fafb7) redraws
+      an earlier json unchanged; its declutter use was cancelled and the files removed. Step 15: 78 reruns + parent-seed controls
+      (scratchpad ids_A9.txt + FA-jeanzay-27b81abc) and 6 seed-42 read jobs, waited on in step 15; the 9 tree-level V/B seed-42
+      reads (FA-jeanzay-f376a3bd, FA-ccin2p3-5d6a8efe) and A3 FA-ccin2p3-b54e7082 in step 13. When they end: LTR_FAM=ltumk_shstd_
+      collect on JZ then CC (scratchpad ltu_read3.sh), train_curves cells on all sites, then sofar vb --against 44de8999a
+      with its ''Changed points:'' line in the caption, and the lr and curve figures (step 27). Step 28 is held on Joaquin''s
+      question (checkpoint on validation mu-MSE instead of NLL; sigcheck: the late NLL rise is sigma collapse in 243 of 411
+      runs, the mean''s MSE lower at the end in 195).'
+    decisions: 'Joaquin''s: D748, D760 (16k + seeds + parent-seed control, ~166 GPU-h), D761, D774, D752/D754/D756; 2026-12-04
+      ''don''t clutter the figure'' (one solid line per arm); ''the final figure is whatever it is, I just asked you to explain''
+      (an explanation is no redraw). Coordinator''s: the rerun-or-searched choice made on validation; a ''Changed points:''
+      line in every V/B caption. Mine (re-justify): the targets in one column with the legend in a panel (ps.save refuses
+      a legend cell, Joaquin 2026-11-30; figure-style forbids 3+ across); compact arm names so the legend fits two columns;
+      symlog linear band |y|<1 on the curves so the minima show; a cell takes its 16000-step search once it has any read (cell_sweeps),
+      so 2-seed 16k points replace 3-seed 8k ones.'
+    ruled_out: 'a legend in a spare grid cell (refused by plot_style.layout_record); submitting through a detach script (classifier
+      denied: submit literal commands); redrawing to answer a question (Joaquin: explain, don''t redraw)'
+    running: 'step-15 batch: 78 reruns (17 running, 9 queued at ~10:45) + 6 seed-42 read jobs; step 13: 2 tree-level V/B seed-42
+      read jobs; Maitre parents FA-ccin2p3-b34b432f, 40edae93 (step 18)'
+    files: 'analysis/loop_transfer_uudd/transfer_read.py (sofar, --against, --from), train_curves.py (sigcheck, short-draw),
+      data/transfer_sofar.json, data/sigma_check.json, data/short_choice.json, figs_shstd/ltr_vb_sofar.*, figs_shstd/ltr_short_curve_*;
+      scratchpad: cap_vb_sofar9.txt, caps_short_curves.json, changed_vs_ab31.txt, ids_A9.txt, hz16k_bests.txt, ltu_read3.sh'
+    written: '2026-12-04T09:45:06+00:00'
   step_why:
     13:
       feeds: 'D748: does the tree-level parent fine-tuned on V/B beat scratch V/B and the same parent on R; figures gain ''tree-level
