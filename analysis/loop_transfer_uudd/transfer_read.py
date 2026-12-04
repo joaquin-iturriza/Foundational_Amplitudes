@@ -481,7 +481,7 @@ def sofar():
                         any16 = True
                     # a cell with fewer than 3 seeds read: open marker (repo-reviewer f407d0b67)
                     # white face on top of every line: an open marker stays open where filled ones of other arms overlap it
-                    ax.plot(d[part], np.array(m)[part], ls="none", mfc="white", mew=1.5, zorder=10, **STY[a])
+                    ax.plot(d[part], np.array(m)[part], ls="none", mfc="white", mew=1.0, ms=1.4 * plt.rcParams["lines.markersize"], zorder=10, **STY[a])
                     any_part = any_part or bool(part)
                     ax.fill_between(d, lo, hi, color=STY[a]["color"], alpha=0.2, lw=0)
         zs = json.load(open(ZSJ))["cells"].get(p, {}) if os.path.exists(ZSJ) else {}
