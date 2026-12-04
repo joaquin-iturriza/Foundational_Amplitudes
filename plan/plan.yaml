@@ -76383,6 +76383,16 @@ entries:
       18 --on "<the 10 ids>", then site ack E16276 --note "<ids>: reruns on Jean Zay per site pick (all 10 allotted there
       at 8G), parents re-pointed to runs/ltu_pre_maitre_TL{3,1}/trial_0000/models/model_run0_best.pt (gz loaded transparently,
       experiment.py:256), uudd d5 trial_0096 copied CC->JZ". Submitter: scratchpad maitre_reruns.sh (background task bgphrky2f).'
+  - at: '2026-12-04T15:35:52+00:00'
+    text: '2026-12-04 ~17:30 CET (owner aa35d6673fbea39b6): D795 (''Of course if we are extending the searches, the reruns
+      with other seeds are a bit pointless for now'') applied. (1) Step 18''s Maitre tree + one-loop seed reruns on Jean Zay:
+      9 had ended COMPLETED (361e04a8 53e249b5 729a1a47 19b31126 ad41ce11 e71c36de 3c7c0285 6c3942a0 f0d34a80; the last three
+      ended before the scancel reached them), 9 cancelled (scancel on Jean Zay via site run; site poll: d4161417 29c77a46
+      8635322b 5eb365e6 70303d5d 1952e1d3 1d853b4b 609fa7eb 89ed0047 CANCELLED); the u u~ -> d d~ 10^2 reruns were never submitted.
+      (2) Steps 13 (tree-level V/B 8000-step searches) and 15 (16000-step searches) dropped: every one of their searches has
+      8 observed trials (sweeps_local/<name>/driver_state.json) and all 30 16000-step cells are in transfer_read_shstd.npz
+      (collected 11:26); what was left was their seed reruns, now not run; their V/B cells continue in step 32''s widened
+      searches.'
   handoff:
     state: '2026-12-04 ~14:40 CET (owner a1b6af4bfdf30dc59, closing at the context line). (1) D785 (no search for now, lr
       law, seeds 42-44; `site decisions --project FA`, relayed by the coordinator, not checked by me in the ledger): step
