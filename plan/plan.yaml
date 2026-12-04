@@ -37263,6 +37263,21 @@ entries:
       analysis/data_saving/curve_quality.py:31); validation read with training <- Joaquin 2026-12-04 ''I don''t understand
       why these be flagged without looking at the train loss too''; V/B arm <- Joaquin 2026-12-04 ''can we see what V/B does?'';
       earlier models <- Joaquin 2026-12-04 ''also can you put this comparisons with the other models we were comparing too?'''
+    passed_at: '2026-12-04T17:20:45+00:00'
+    reviewer: 'V/B arm on KIT t t~ virtual, protocol A, final setup: one change (data.target_over_born; resolve_target_keys
+      experiment.py:229-235 turns R off; kit_predict.py writes the exact Born beside the scored pool, residual in ln(V/B)
+      equals ln(V_pred/V_true)) against the matched R run FA-ccin2p3-c8c15607 (its log: V100, float64, batch 16384, HETEROSC,
+      nll select, lr 0.0461, 1831 steps; the rate source matches). Check 2: finalA_vs_maitre.json read: threshold median |ln
+      ratio| 7.31 vs 0.351 (R 20.9), Sudakov 1.56 vs 0.373 (R 4.2-14.4); kit_verdict_A_hpo.json threshold log-MSE 7.48 ->
+      0.0230 for the target change asymptotic factor vs plain. Check 3: kit_zoom_spread.json u u~ g seed max/min of median
+      |ln ratio| core 1.08-1.56, bulk 1.18-1.58 by arm (design''s 1.23), gaps 4-21x stand above; one seed per D315, borrowed
+      spread stated. Blow-up rule = D802''s words, tools/kit_curves.blowup @802646b39, tests/test_kit_blowup.py 4 passed.
+      V/B arm and earlier-model figures = D800; fair protocol left out per D790; lr-only search only on NO, the Muon lr-only
+      setup (D686/D687). ~0.5 GPU-h, 80 MB vs 104 GB free; CPU launch check justified (new combination of KIT_PARENT=defaults
+      with target_over_born). Searched: ''V/B'', ''target_over_born'', ''over born'', ''vob'', KIT V/B in docs/results.tex
+      (par:vob_june/pools/now, sec:kit-fairnlo, fig:datasaving_tops), decisions D375/D706/D725/D748/D757/D786/D790/D792/D800/D802,
+      runs registry and runs_final_A.json: no KIT t t~ V/B at 1e5 or at the final setup exists; the 1e4 LLoCa V/B baseline
+      (threshold exponent 0.01 vs -1.02) is cited in prior.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
