@@ -31034,9 +31034,9 @@ entries:
       4.63e-4 (V/B over factor 0.26); threshold beta 1.3e-4: 7.46 / 7.31 / 0.351 / 2.47 (V/B over factor 21.3; V/B over R
       1.02-1.08 for beta 1.3e-4..3.2e-2); 45 TeV: 1.51 / 1.56 / 0.373 / 0.378 (V/B over factor 4.05; range 4.05-12.1). Verdict
       per the passed design: NO (worse beyond b=4.24 at threshold and high energy; better in the bulk). Read against tools/kit_vb_limits.py:
-      V/B still carries the Coulomb 1/beta (slope -1.012) and the double log (1.32 L^2), the difference the shortfall points
-      to. Next per design: the same 8-trial lr-only search for V/B (sweep/sweep_config_kit_final_ttvirt_vb.yaml @06edec83b),
-      launch path checked by FA-ccin2p3-1e939717 first; the preprocessing question to Joaquin stands (asked 2026-12-04T17:30).'
+      V/B still carries the Coulomb 1/beta (KIT value in backups/kit_2026-12-04/) and the double log (KIT value in backups/kit_2026-12-04/),
+      the difference the shortfall points to. Next per design: the same 8-trial lr-only search for V/B (sweep/sweep_config_kit_final_ttvirt_vb.yaml
+      @06edec83b), launch path checked by FA-ccin2p3-1e939717 first; the preprocessing question to Joaquin stands (asked 2026-12-04T17:30).'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '28': agent a18609cd05e5f5890 (sidecar repair, listing ccj_51cd6463f7e6 slurm 65844693, 7200 s); CPU check ccj_cb6434792d19;
