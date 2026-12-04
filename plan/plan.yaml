@@ -75824,6 +75824,9 @@ entries:
   - text: Yes, don't search for now. We see what we get and then decide.
     said_at: 2026-12-04T12:54
     at: '2026-12-04T13:30:37+00:00'
+  - text: the data sampling is (or should be) more complicated than that
+    said_at: 2026-12-04T12:54
+    at: '2026-12-04T14:22:52+00:00'
   setup:
     lines:
     - text: 'Pretraining (ltu_pre_shstd_TL1, same shape for _T, _slim_, _maitre_): one trial at fixed HPs, 64000 steps, written
