@@ -251,6 +251,7 @@ def collect_cells(site):
 def draw_cells():
     """one figure per target and arm: val_loss_no_reg against step, colour = D_train (its N_steps in the legend), line
     style = seed; the spec goes to data/curve_specs/ and tools/plot.py draws it."""
+    flagged = []   # (target, arm, k, seed, min, end, argmin validation, validations): curves not well trained
     import subprocess
     import matplotlib.colors as mc
     import plot_style as ps
@@ -300,6 +301,18 @@ def draw_cells():
             v = [np.asarray(have[c["runs"][sd]]["val_curve"], float) for sd in sds]
             print(f"    d{k}: min {np.median([np.nanmin(x) for x in v]):.2f} end {np.median([x[-1] for x in v]):.2f} "
                   f"end - min {np.median([x[-1] - np.nanmin(x) for x in v]):.2f}")
+            # a run is well trained only if its validation falls through the run (CLAUDE.md): flag a curve that ends
+            # above its minimum by more than its own validation-to-validation noise (median |step|)
+            for sd, x in zip(sds, v):
+                x = x[np.isfinite(x)]
+                rise, noise = x[-1] - x.min(), float(np.median(np.abs(np.diff(x)))) if len(x) > 2 else 0.0
+                if rise > noise:
+                    flagged.append((p, arm, k, sd, float(x.min()), float(x[-1]), int(np.argmin(x)) + 1, len(x)))
+                    print(f"  !! not well trained: {p} {arm} D_train 10^{k / 2:g} seed {sd}: validation ends at "
+                          f"{x[-1]:.3g}, {rise:.3g} above its minimum {x.min():.3g} (validation {int(np.argmin(x)) + 1} "
+                          f"of {len(x)}; noise {noise:.3g})")
+    json.dump(flagged, open(os.path.join(HERE, "data", "not_well_trained.json"), "w"), indent=0)
+    print(f"{len(flagged)} curves end above their minimum beyond their noise: data/not_well_trained.json")
 
 
 if __name__ == "__main__":
