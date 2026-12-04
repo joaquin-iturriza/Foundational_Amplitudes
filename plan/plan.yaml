@@ -36834,15 +36834,14 @@ entries:
   setup:
     lines:
     - text: Earlier (Maitre) KIT models = the three packaged protocol-A runs runs/kit/kit_A_ee_{uug_me2,uugg_me2,tt_virt_finite}_n100000_t1831_hpo_asym_cont
-        (FA-ccin2p3-8a37b9c4, -6d7e80ac, -16720e29), now on Jean Zay STORE cc_moved/runs/kit (D759 move); configs copied to
-        analysis/kit_benchmark/data/rerun_final/
-      src: plan/plan.yaml:29890-29893
-      cited: '1.06-2.65). Chosen hp1986 (lr_scale 2.49, layer_decay 0.97) val mu-MSE 2.89e-7 vs searched scratch+beta hp0131
-        7.1e-7 and scratch softpair 1.08e-6 (same emission-scale target). Scored by FA-ccin2p3-fcad1510, kit_readout --verdict
-        -> kit_verdict_A_hpo_ftsearch.json: bulk -0.52 decades vs scratch, -0.34 vs scratch+beta (inside the transformer''''s
-        rerun spread 1.1x-30x); Coulomb STAYED (7.7 vs 7.4-7.5, exponent 0.00 vs truth -1.02); Sudakov 2.8 vs 0.74/0.82 (worse,
-        signed -1.62; better than the unsearched'
-      at: '2026-12-04T13:38:24+00:00'
+        (package v5); their dirs now sit on Jean Zay STORE cc_moved/runs/kit after the D759 CC move (read by ls 2026-12-04,
+        not in a file); configs copied to analysis/kit_benchmark/data/rerun_final/
+      src: plan/plan.yaml:29898-29900
+      cited: 'text: ''2026-11-14 ~04:30. Step 5: KIT package v5 = the three asymptotic-factor models at the searched HPs (runs/kit/kit_A_ee_{uug_me2,uugg_me2,tt_virt_finite}_n100000_t1831_hpo_asym_cont,
+        labels uug/uugg/tt_virtual_asymptotic_factor; the best model on every hard family, kit_verdict_A_hpo.json; neither
+        the searched fine-tune nor B beats them), built and checked by scripts/job_kit_package.sh (FA-ccin2p3-4ce445e2, code
+        @c3b1d2a81f)'
+      at: '2026-12-04T13:40:24+00:00'
       by: ac76f1bf2c08b9b3e
     - text: 'Maitre runs: model LLoCa (wrappers.AmplitudeLLoCaWrapper, models.lloca.LLOCAMuPTransformer, frames_gamma_max
         4) with the asymptotic factor in the output (model.input_asym_factor=true), diagram encoder on'
