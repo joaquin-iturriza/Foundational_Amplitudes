@@ -86486,6 +86486,56 @@ entries:
       D values <- KIT's bulk_train sizes (README, h5 shapes 2352/5404/100000) and the one-loop study's half-decade D axis
       (d4..d8); val sizes <- bulk_test sizes 336/600/20000 rounded to what bulk_train leaves; steps <- the one-loop configs
       @8c3909228
+    fix_at: '2026-12-04T19:08:14+00:00'
+    fix: '(0, 12) Search size: 16 trials over [c/10, 10c] per cell is carried from D792, which Joaquin scoped to loop_transfer_uudd''s
+      V/B arms only. The template and fa-sweeps-and-hpo rules 2 and 5 give about 8 trials over [c/3, 3c], and the sibling
+      search on KIT data (kit_benchmark step 32, V/B on KIT t t~) uses 8. Joaquin''s latest words on searches point the same
+      way: D774 ''the search barely does anything'', D785 ''don''t search for now''. Fix: 8 trials at the lr-law window, or
+      put 16 trials to Joaquin with its cost. Either way, the design must state the GPU-h of each setting (76 searches x trials,
+      plus the 2 seed reruns, plus 6 parents of 64000 steps). By my rough estimate 16 trials comes to about 300 GPU-h, against
+      about 115 for P1+P3+P4 as proposed to him. It must also state when the batch finishes.
+
+      (1, 15, 18) Steps: ''steps as the one-loop configs: 8000 at D >= 1000'' ignores D758 (''the last D=1e3.5 and 1e4 cells
+      seem to be plateauing, probably we need more steps''). After D758 the one-loop study runs 16000 steps at 10^3.5 and
+      10^4 (sweep_config_ltumk_shstd_*16k_*_d7/d8.yaml). Fix: 16000 steps at D >= 10^3.5, as those configs do. For D = 2000,
+      5000 and 90000 (no one-loop sibling), give the step count, the batch choices and the lr-law window, each with its source.
+
+      (18) Setup named after runs: the design builds on ltu_pre_vb_TL1 and the ftTLvb/ftTvb/scrvb configs @8c3909228, but
+      it does not list, key by key, what differs from those configs. That includes processes_file and the new KIT recipes,
+      how val and test come from bulk_train and bulk_test instead of recipe n_val and n_test, eval_subsample against test
+      sets of 336 and 600, train_subsample, target_over_born_on_r, steps, batch choices and the lr window. Fix: add that list.
+
+      (15) Readout not shown: the KIT two-loop HDF5 loader does not exist yet. Nothing shows that tools/eval_delta.py (med|ln|
+      and the wrong-sign share per hard_test stratum) is written by the exact job config on these files. Fix: add the D395
+      CPU launch-path check (site run --job: config composition, model build, forward and backward pass, and the eval output
+      files listed) for one scratch cell and one fine-tune cell on KIT data. Take the step rate for the wall-time target from
+      u u~ g g''s own first jobs (6 particles, not the 4-particle one-loop rate). Rule 19: scratch cells read no parent, so
+      say that they go out with the parents rather than after them.
+
+      (3, 4) Verdict rule differs from its source: the one-loop finding of 2026-12-02T12:23 (checked: ZZ scratch 3.3e-4, 2.8e-4,
+      1.9e-4 against ftTL 1.2e-4, 1.3e-4, 1.4e-4) uses bands that ''include the parent-seed factor''. This design uses one
+      parent seed and says the parent-seed spread is not measured, so a fine-tune-seed [min, max] non-overlap is stricter
+      evidence than its source supports for the arm-vs-arm reads (arm 3 vs 2, arm 4 vs 3). Fix: carry the one-loop study''s
+      measured parent-seed factor into the bands, with its source, or add one parent-seed-43 control as the one-loop study
+      did. Also say what a yes or no for arm 2 vs scratch and arm 3 vs arm 2 changes for the entry; the design says this only
+      for arm 4.
+
+      (2) g g -> H H label noise: KIT''s g g -> H H two-loop values carry about 2.1% Monte Carlo noise (P4 as proposed to
+      Joaquin). med|ln| on that target floors near the noise, so at large D every arm can reach the floor and overlap: a ''no''
+      there would be the noise, not the absence of transfer. Fix: state the floor with its source (README), and read g g ->
+      H H as the D at which each arm reaches it, which is P4''s question as shown to him.
+
+      (14) Disk: not stated. Give disk per job (run dir and KIT cache), the number at once, and the free disk of the target
+      sites now.
+
+      (6, 11) One-loop set: the one-loop study''s T+L parents all contain one-loop u u~ -> d d~ (pure-QCD Born; ltu_mk_TL1/TL3).
+      This design drops it and adds ee_uug_nlo, with no reason given. Joaquin asked for datasets ''in a similar well motivated
+      way as for the 1 loop study'' (D812), after doubting single-process pretraining (2026-12-04 18:48). Fix: include it,
+      or give the reason for each pool dropped or added.
+
+      (5) Prior: also name kit_benchmark (protocol A at the final setup: the V/B arm on KIT t t~ one-loop, and A_ft fine-tunes
+      from parents with the target family held out, the KIT analogue of arm 4''s hold-out) and loop_r (D805, an R-like factor
+      for V/B, open). Say why neither changes this design.'
 - id: loop_r
   title: An R-like target for one-loop amplitudes
   question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov
