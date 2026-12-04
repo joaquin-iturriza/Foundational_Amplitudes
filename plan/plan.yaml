@@ -76885,6 +76885,18 @@ entries:
       (both pools reach the floor). D795 applied (step 18 reruns: 9 COMPLETED, 9 cancelled; steps 13/15 dropped). D791/D792:
       45 V/B searches widened to [c/10,10c] (8c3909228), drive ltu_vb_widen_drive running. D799: 2->2 mixture regeneration
       probe FA-ccin2p3-f594f766 (recipes/ltu_22_mix_pools_probe.yaml @400791ae3, design passed).'
+  - at: '2026-12-04T16:32:24+00:00'
+    text: '2026-12-04 ~17:35 CET (owner ac044ec2798a834a9): (1) Coverage figure analysis/loop_transfer_uudd/figs/pool_coverage_ymin.png
+      (spec analysis/loop_transfer_uudd/data/pool_coverage_ymin.spec.json @e8338a82f, data pool_coverage_{flat,smix}.json
+      copied from CC, pool_coverage.py @af2a9eb6cd): u u~ -> d d~ g train pools, events below min s_ij/s_hat 1e-2: 2490 mixture
+      vs 1335 flat. (2) Step 33: probe FA-ccin2p3-f594f766 COMPLETED: [VIRT_MIX] unusable 0, 1.0 MadLoop call per kept event
+      for all three, LTU_VB finite 1 in every role; full pools FA-ccin2p3-358bab02 submitted (LTU_VOB with gg_ttbar 345.00000001725-1000:
+      datagen.pool_path gives gg_ttbar_nlo_345-1000GeV_*_smix, checked locally). (3) Step 30: parent FA-jeanzay-8618318d COMPLETED,
+      val_loss_no_reg 0.22 -> -8.00 over 64000 steps, falling to the end, fluctuations <~0.7 early, none in the anneal (site
+      logs); copied JZ->CC (37 files); JZ->lxplus failed on a JZ ssh timeout, redone CC->lxplus (detach ltu_L22_parent_copy_lx).
+      (4) Step 31 CPU launch-path checks on CC: scrvb d4 FA-ccin2p3-26926d46, ftLvb d4 (real L22 parent) FA-ccin2p3-3f2ccc74,
+      20 steps seed=43; eval_delta on the scrvb check dir follows. site pick hung on lxplus''s probe (twice); picked with
+      --only ccin2p3 jeanzay.'
   handoff:
     state: '2026-12-04 ~18:05 CET (owner aa35d6673fbea39b6, closing at the context line). (1) Step 32 (D791/D792): 45 V/B
       searches widened to [c/10, 10c] by sweep/widen_lr.py @8c3909228 (configs carry ''# widened from <first>'', edge_trials.window
