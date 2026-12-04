@@ -83331,9 +83331,9 @@ entries:
     at: '2026-12-04T12:00:08+00:00'
   owner:
     agent: a3260b62265a2157e
-    state: stopped
+    state: working
     since: '2026-12-04T12:00:23.557000+00:00'
-    state_at: '2026-12-04T12:30:50.973000+00:00'
+    state_at: '2026-12-04T13:04:12.774000+00:00'
     context: 275260
     context_at: '2026-12-04T12:38:59+00:00'
   setup:
