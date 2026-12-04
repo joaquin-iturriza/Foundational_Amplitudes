@@ -76227,9 +76227,8 @@ entries:
     '30': 'FA-jeanzay-949a3f97 FA-jeanzay-ec6659e5 FA-jeanzay-e643abf6 FA-jeanzay-33d4348b FA-jeanzay-9544fef8 FA-jeanzay-86acc3fb
       FA-jeanzay-8759bf26 FA-jeanzay-0b90671a FA-jeanzay-7862d5f1 FA-jeanzay-402ef353 FA-jeanzay-4adc7ea1 FA-jeanzay-bddad967
       FA-jeanzay-74f23360 FA-jeanzay-6d92b7b8 FA-jeanzay-9b0fe6e1 '
-    '31': 'FA-jeanzay-325fd19a FA-jeanzay-2732850a FA-jeanzay-4acd2d53 FA-jeanzay-d23cde9f FA-jeanzay-6cb8e897 FA-jeanzay-32bb5482
-      FA-jeanzay-19a91ccb FA-jeanzay-b13c25ca FA-jeanzay-17e959db FA-jeanzay-8f93369f FA-jeanzay-9e173d38 FA-jeanzay-a3aecbf0
-      FA-jeanzay-1fced238 FA-jeanzay-83c799dc FA-jeanzay-3b94eefd '
+    '31': 'FA-jeanzay-1ad43646 FA-jeanzay-a240ba83 FA-jeanzay-4094bb2e FA-jeanzay-a3560445 FA-jeanzay-2b45e939 FA-jeanzay-c1b05848
+      FA-jeanzay-1534c34c FA-jeanzay-5d69aa8c FA-jeanzay-a62806d1 FA-jeanzay-d9ea1b55 '
     '32': detach ltu_vb_widen_drive
     '34': step 32 and step 33
   targets:
@@ -77483,7 +77482,7 @@ entries:
     '29': '2026-12-04T12:41:05+00:00'
     '32': '2026-12-04T15:51:42+00:00'
     '18': '2026-12-04T15:34:51+00:00'
-    '31': '2026-12-04T18:46:16+00:00'
+    '31': '2026-12-04T20:09:12+00:00'
     '34': '2026-12-04T15:55:59+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
