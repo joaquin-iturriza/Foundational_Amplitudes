@@ -1,0 +1,619 @@
+[
+{
+"sweep": "ltumk_maitre_ftT_gg_ttbar_nlo_d4",
+"trial": "trial_0014",
+"steps": 2816,
+"min_step": 2352,
+"n": 2470,
+"batch": 12,
+"lr_search": 0.0050899924756864735,
+"lr_law": 0.004603571381962659,
+"flagged": [
+42,
+43
+]
+},
+{
+"sweep": "ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d4",
+"trial": "trial_0089",
+"steps": 2816,
+"min_step": 1232,
+"n": 1294,
+"batch": 12,
+"lr_search": 0.006953876804934517,
+"lr_law": 0.0051301688018966,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d5",
+"trial": "trial_0173",
+"steps": 4576,
+"min_step": 3870,
+"n": 4064,
+"batch": 9,
+"lr_search": 0.0073413552944809534,
+"lr_law": 0.004712666335825188,
+"flagged": [
+43,
+44
+]
+},
+{
+"sweep": "ltumk_maitre_scr_gg_ttbar_nlo_d4",
+"trial": "trial_0199",
+"steps": 2816,
+"min_step": 1372,
+"n": 1441,
+"batch": 50,
+"lr_search": 0.0030830925326063544,
+"lr_law": 0.005065171039715273,
+"flagged": [
+42
+]
+},
+{
+"sweep": "ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d4",
+"trial": "trial_0153",
+"steps": 2816,
+"min_step": 1344,
+"n": 1412,
+"batch": 12,
+"lr_search": 0.004756863925679116,
+"lr_law": 0.002915258634056116,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d5",
+"trial": "trial_0132",
+"steps": 4576,
+"min_step": 4140,
+"n": 4347,
+"batch": 9,
+"lr_search": 0.005017267568341291,
+"lr_law": 0.0018992259757371183,
+"flagged": [
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_ftT_gg_ttbar_nlo_d4",
+"trial": "trial_0112",
+"steps": 2816,
+"min_step": 1316,
+"n": 1382,
+"batch": 50,
+"lr_search": 0.004762430395540582,
+"lr_law": 0.005084525425654881,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_ftT_uubar_ZZ_nlo_d4",
+"trial": "trial_0030",
+"steps": 2816,
+"min_step": 2128,
+"n": 2235,
+"batch": 12,
+"lr_search": 0.004720763818068348,
+"lr_law": 0.00469531148369496,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_ftT_uubar_ZZ_nlo_d5",
+"trial": "trial_0167",
+"steps": 4576,
+"min_step": 2925,
+"n": 3072,
+"batch": 39,
+"lr_search": 0.009220626308660534,
+"lr_law": 0.005042746562982242,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_ftT_uubar_ZZ_nlo_d6",
+"trial": "trial_0033",
+"steps": 8000,
+"min_step": 7520,
+"n": 7896,
+"batch": 31,
+"lr_search": 0.0022683539138626516,
+"lr_law": 0.004452538429208536,
+"flagged": [
+44
+]
+},
+{
+"sweep": "ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d4",
+"trial": "trial_0091",
+"steps": 2816,
+"min_step": 1092,
+"n": 1147,
+"batch": 12,
+"lr_search": 0.002301053832188577,
+"lr_law": 0.005208497185939828,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d5",
+"trial": "trial_0111",
+"steps": 4576,
+"min_step": 2835,
+"n": 2977,
+"batch": 39,
+"lr_search": 0.00803654070044952,
+"lr_law": 0.005078501958180548,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d6",
+"trial": "trial_0128",
+"steps": 8000,
+"min_step": 5360,
+"n": 5628,
+"batch": 125,
+"lr_search": 0.0016468480754444896,
+"lr_law": 0.004947366162419286,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_ftTL_gg_ttbar_nlo_d4",
+"trial": "trial_0161",
+"steps": 2816,
+"min_step": 2156,
+"n": 2264,
+"batch": 12,
+"lr_search": 0.0062877762230197564,
+"lr_law": 0.004683666818397593,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_ftTL_uubar_ZZ_nlo_d4",
+"trial": "trial_0199",
+"steps": 2816,
+"min_step": 2156,
+"n": 2264,
+"batch": 12,
+"lr_search": 0.0031909908872846914,
+"lr_law": 0.004683666818397593,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_ftTL_uubar_ZZ_nlo_d5",
+"trial": "trial_0061",
+"steps": 4576,
+"min_step": 4095,
+"n": 4300,
+"batch": 9,
+"lr_search": 0.0036734908804517356,
+"lr_law": 0.0046439354669736985,
+"flagged": [
+44
+]
+},
+{
+"sweep": "ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d4",
+"trial": "trial_0126",
+"steps": 2816,
+"min_step": 980,
+"n": 1029,
+"batch": 12,
+"lr_search": 0.0030652299880435216,
+"lr_law": 0.005272870776587173,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5",
+"trial": "trial_0129_r1",
+"steps": 4576,
+"min_step": 1935,
+"n": 2032,
+"batch": 39,
+"lr_search": 0.0043747234590397225,
+"lr_law": 0.005486533939361758,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d6",
+"trial": "trial_0079",
+"steps": 8000,
+"min_step": 6240,
+"n": 6552,
+"batch": 31,
+"lr_search": 0.0041286949096929195,
+"lr_law": 0.004726064072559589,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_ftTLvb_gg_ttbar_nlo_d4",
+"trial": "trial_0176",
+"steps": 2816,
+"min_step": 2240,
+"n": 2352,
+"batch": 12,
+"lr_search": 0.004182427116166004,
+"lr_law": 0.004648898169460006,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_ftTLvb_gg_ttbar_nlo_d5",
+"trial": "trial_0070",
+"steps": 4576,
+"min_step": 4545,
+"n": 4773,
+"batch": 9,
+"lr_search": 0.0020684568307289407,
+"lr_law": 0.004515355828857566,
+"flagged": [
+44
+]
+},
+{
+"sweep": "ltumk_shstd_ftTLvb_uubar_ZZ_nlo_d4",
+"trial": "trial_0002",
+"steps": 2816,
+"min_step": 2128,
+"n": 2235,
+"batch": 12,
+"lr_search": 0.00999253674064791,
+"lr_law": 0.00469531148369496,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d4",
+"trial": "trial_0007",
+"steps": 2816,
+"min_step": 672,
+"n": 706,
+"batch": 12,
+"lr_search": 0.0016928165109398052,
+"lr_law": 0.005447846603369409,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d5",
+"trial": "trial_0067",
+"steps": 4576,
+"min_step": 1260,
+"n": 1323,
+"batch": 158,
+"lr_search": 0.010764491274867297,
+"lr_law": 0.005871642460763592,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d6",
+"trial": "trial_0160",
+"steps": 8000,
+"min_step": 3920,
+"n": 4116,
+"batch": 125,
+"lr_search": 0.002853059307383621,
+"lr_law": 0.005392997955916534,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_ftTvb_uubar_ZZ_nlo_d5",
+"trial": "trial_0166",
+"steps": 4576,
+"min_step": 3150,
+"n": 3308,
+"batch": 39,
+"lr_search": 0.001913107667958274,
+"lr_law": 0.004957379359873508,
+"flagged": [
+42
+]
+},
+{
+"sweep": "ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4",
+"trial": "trial_0150",
+"steps": 2816,
+"min_step": 1288,
+"n": 1353,
+"batch": 12,
+"lr_search": 0.008499267095865334,
+"lr_law": 0.005099456450935096,
+"flagged": [
+42
+]
+},
+{
+"sweep": "ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d5",
+"trial": "trial_0142",
+"steps": 4576,
+"min_step": 3915,
+"n": 4111,
+"batch": 9,
+"lr_search": 0.010130718347724051,
+"lr_law": 0.004698716073932666,
+"flagged": [
+42
+]
+},
+{
+"sweep": "ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d6",
+"trial": "trial_0157",
+"steps": 8000,
+"min_step": 5280,
+"n": 5544,
+"batch": 125,
+"lr_search": 0.00665775864377486,
+"lr_law": 0.004969131990107552,
+"flagged": [
+42
+]
+},
+{
+"sweep": "ltumk_shstd_scr_gg_ttbar_nlo_d4",
+"trial": "trial_0122",
+"steps": 2816,
+"min_step": 2688,
+"n": 2823,
+"batch": 12,
+"lr_search": 0.005399371302786707,
+"lr_law": 0.0024731283016745068,
+"flagged": [
+44
+]
+},
+{
+"sweep": "ltumk_shstd_scr_gg_ttbar_nlo_d6",
+"trial": "trial_0021",
+"steps": 8000,
+"min_step": 6960,
+"n": 7308,
+"batch": 500,
+"lr_search": 0.020346901034965965,
+"lr_law": 0.007191749124725552,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_scr_uubar_ZZ_nlo_d4",
+"trial": "trial_0018",
+"steps": 2816,
+"min_step": 2184,
+"n": 2294,
+"batch": 12,
+"lr_search": 0.004609514673491425,
+"lr_law": 0.0026248278756567022,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_scr_uubar_ZZ_nlo_d5",
+"trial": "trial_0018",
+"steps": 4576,
+"min_step": 3825,
+"n": 4017,
+"batch": 158,
+"lr_search": 0.0006359365102536927,
+"lr_law": 0.0059783490243841796,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_scr_uubar_ZZ_nlo_d6",
+"trial": "trial_0179",
+"steps": 8000,
+"min_step": 6800,
+"n": 7140,
+"batch": 125,
+"lr_search": 0.009952741337293713,
+"lr_law": 0.004240128077198765,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4",
+"trial": "trial_0064",
+"steps": 2816,
+"min_step": 1204,
+"n": 1265,
+"batch": 12,
+"lr_search": 0.00755818494513429,
+"lr_law": 0.0029655400499057263,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d5",
+"trial": "trial_0170",
+"steps": 4576,
+"min_step": 2655,
+"n": 2788,
+"batch": 39,
+"lr_search": 0.003945217842490913,
+"lr_law": 0.003929048528180699,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d6",
+"trial": "trial_0143",
+"steps": 8000,
+"min_step": 3440,
+"n": 3612,
+"batch": 500,
+"lr_search": 0.010790891641341562,
+"lr_law": 0.009738479970650167,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_scrvb_gg_ttbar_nlo_d4",
+"trial": "trial_0154",
+"steps": 2816,
+"min_step": 2772,
+"n": 2911,
+"batch": 12,
+"lr_search": 0.0030658789274369876,
+"lr_law": 0.002449616797068267,
+"flagged": [
+43
+]
+},
+{
+"sweep": "ltumk_shstd_scrvb_uubar_ZZ_nlo_d4",
+"trial": "trial_0095",
+"steps": 2816,
+"min_step": 2380,
+"n": 2499,
+"batch": 12,
+"lr_search": 0.0014628774484755024,
+"lr_law": 0.0025638833691744123,
+"flagged": [
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_scrvb_uubar_ZZ_nlo_d5",
+"trial": "trial_0063",
+"steps": 4576,
+"min_step": 4410,
+"n": 4631,
+"batch": 39,
+"lr_search": 0.0006440489976784801,
+"lr_law": 0.0032775911438910166,
+"flagged": [
+43
+]
+},
+{
+"sweep": "ltumk_shstd_scrvb_uubar_ZZ_nlo_d6",
+"trial": "trial_0134",
+"steps": 8000,
+"min_step": 7840,
+"n": 8232,
+"batch": 31,
+"lr_search": 0.0021459257345425677,
+"lr_law": 0.0022902582128601556,
+"flagged": [
+43
+]
+},
+{
+"sweep": "ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4",
+"trial": "trial_0139",
+"steps": 2816,
+"min_step": 1484,
+"n": 1559,
+"batch": 12,
+"lr_search": 0.009237346563603296,
+"lr_law": 0.0028646398442523056,
+"flagged": [
+42,
+43,
+44
+]
+},
+{
+"sweep": "ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5",
+"trial": "trial_0093",
+"steps": 4576,
+"min_step": 2610,
+"n": 2741,
+"batch": 39,
+"lr_search": 0.006363649893652266,
+"lr_law": 0.003949393366846026,
+"flagged": [
+42,
+43,
+44
+]
+}
+]
