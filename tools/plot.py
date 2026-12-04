@@ -208,7 +208,7 @@ def panels(ps, spec, recs):
             if a.get("label") and (a.get("key") or any(d["arm"] == arm for d in recs)):
                 spare.plot([], [], **_style(ps, a))
         # its frame, ticks and grid hidden but the axes kept on (save refuses a legend in an axes turned off)
-        spare.tick_params(left=False, labelleft=False, bottom=False, labelbottom=False)
+        spare.tick_params(which="both", left=False, labelleft=False, bottom=False, labelbottom=False)
         for sp in spare.spines.values():
             sp.set_visible(False)
         spare.grid(False)
