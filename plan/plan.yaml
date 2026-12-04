@@ -18260,6 +18260,10 @@ entries:
       behaviour that has been repeating over time?
     said_at: 2026-12-04T13:10
     at: '2026-12-04T13:11:01+00:00'
+  - text: Not only figures, you are already not allowed to leave work undone if I asked for it, forget work that's ongoing,
+      not start work that was asked for.
+    said_at: 2026-12-04T13:19
+    at: '2026-12-04T13:57:20+00:00'
   step_waits_at:
     '36': '2026-12-04T10:25:38+00:00'
     '37': '2026-12-04T13:38:04+00:00'
