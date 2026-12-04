@@ -70022,6 +70022,10 @@ entries:
       one-loop u u~ -> d d~ g as the target; arms scratch on V/B and fine-tuned on V/B from a pretraining on one-loop 2->2
       (including u u~ -> d d~) on V/B; at the study''s D_train ladder and seeds; check what one-loop u u~ -> d d~ g pools
       and Born sidecars exist, generate what is missing; design, review, run'
+    30: 'Kraemer (5) parent: ltu_pre_vb_L22 (one-loop 2->2 only on V/B, sweep/sweep_config_ltu_pre_vb_L22.yaml @1686fdd70,
+      run FA-jeanzay-8618318d, 64000 steps, target 4.5 h): when it ends, read its validation curve (falling, no spikes), copy
+      runs/ltu_pre_vb_L22/trial_0000 (models, config.yaml, data_stats.json, particle_tokenizer.json) to CC and lxplus by site
+      copy, then the 5 ftLvb searches by drive.py once the CPU launch-path check on the built u u~ -> d d~ g pool has passed'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -74742,6 +74746,11 @@ entries:
       if:
       - 'pools exist: design and run'
       - 'pools missing: generation probe and generation first'
+    30:
+      feeds: 'D782: does one-loop 2->2 pretraining help u u~ -> d d~ g on V/B'
+      if:
+      - 'curve clean: copy and launch the ftLvb searches'
+      - 'curve spiky or still falling steeply at the end: read the log, fix, rerun the parent before any fine-tune'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
