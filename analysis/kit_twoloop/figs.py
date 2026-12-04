@@ -42,7 +42,7 @@ def scatter_arms(split_map):
 
 
 def tt_ratio_beta(ch):
-    h = h5py.File(os.path.join(D2L, f"{ch}_tt_2loop.h5"), "r")
+    h = h5py.File(os.path.join(D2L, f"ho_{ch}_tt.h5"), "r")
     recs = [{"arm": SPLIT_TT[k][0], "x": float(b), "y": float(r)} for k, g in groups(h).items()
             for b, r in zip(g["singular_var"][:], g["ratio_to_born"][:])]
     return {"kind": "metric", "records": recs, "arms": scatter_arms(SPLIT_TT), "process": TT[ch],
@@ -58,7 +58,7 @@ SEQ = ["#440154", "#46327e", "#365c8d", "#277f8e", "#1fa187", "#4ac16d", "#a0da3
 
 
 def tt_ratio_cos(ch):
-    h = h5py.File(os.path.join(D2L, f"{ch}_tt_2loop.h5"), "r")
+    h = h5py.File(os.path.join(D2L, f"ho_{ch}_tt.h5"), "r")
     recs, arms = [], {}
     lines = np.unique(np.round(np.concatenate([g["singular_var"][:] for g in groups(h).values()]), 6))
     BETA_LINES = [float(lines[i]) for i in BETA_IDX]
@@ -81,7 +81,7 @@ def tt_A_beta():
             "A2uu": {"label": r"$A^{(2)}$, $q\bar q$", "color": "vermillion", "marker": "s", "line": "", "ms": 2},
             "A0uu": {"label": r"$A^{(0)}$, $q\bar q$", "color": "orange", "marker": "s", "line": "", "ms": 2}}
     for ch in ("gg", "uu"):
-        h = h5py.File(os.path.join(D2L, f"{ch}_tt_2loop.h5"), "r")
+        h = h5py.File(os.path.join(D2L, f"ho_{ch}_tt.h5"), "r")
         for g in groups(h).values():
             for b, a2, a0 in zip(g["singular_var"][:], g["twoloop_A"][:], g["born_A"][:]):
                 recs += [{"arm": "A2" + ch, "x": float(b), "y": float(a2)}, {"arm": "A0" + ch, "x": float(b), "y": float(a0)}]
@@ -118,7 +118,7 @@ def hist_spec(series, xlabel, process, n_bins=60, transform=sgnlog, steps=False)
 def tt_ratio_hist():
     s = []
     for ch, lab, col in (("gg", r"$gg\to t\bar t$", "blue"), ("uu", r"$q\bar q\to t\bar t$", "vermillion")):
-        h = h5py.File(os.path.join(D2L, f"{ch}_tt_2loop.h5"), "r")
+        h = h5py.File(os.path.join(D2L, f"ho_{ch}_tt.h5"), "r")
         s.append((ch, lab, col, np.concatenate([g["ratio_to_born"][:] for g in groups(h).values()])))
     sp = hist_spec(s, r"$\mathrm{sgn}(R)\log_{10}(1+|R|)$, $R=A^{(2)}/A^{(0)}$", None, 40, steps=True)
     sp.pop("process")
@@ -134,7 +134,7 @@ SPLIT_HH = {"bulk_train/bulk": ("train", "blue", "o"), "bulk_test/bulk": ("bulk 
 
 
 def hh_scatter(key, ylabel, yscale="log", splits=None, f=lambda g, k: g[k][:], **kw):
-    h = h5py.File(os.path.join(D2L, "gg_hh_2loop.h5"), "r")
+    h = h5py.File(os.path.join(D2L, "ho_gg_hh.h5"), "r")
     recs = []
     sm = {k: v for k, v in SPLIT_HH.items() if splits is None or k in splits}
     for k, g in groups(h).items():
@@ -151,7 +151,7 @@ def hh_ours():
     (checks.overlap, which gives the binned numbers)."""
     from scipy.interpolate import CloughTocher2DInterpolator
     from checks import alpha_s, OUT
-    h = h5py.File(os.path.join(D2L, "gg_hh_2loop.h5"), "r")
+    h = h5py.File(os.path.join(D2L, "ho_gg_hh.h5"), "r")
     G = [h[k] for k in ("bulk_train/bulk", "bulk_test/bulk", "hard_test/top_threshold_mHH_340_360")]
     pts = np.concatenate([np.c_[g["singular_var"][:], g["cos_theta"][:]] for g in G])
     interp = CloughTocher2DInterpolator(pts, np.log(np.concatenate([g["born"][:] for g in G])))
@@ -174,7 +174,7 @@ SVAR = r"$x=2E_g/\sqrt{s}$, $y=s_{ab}/s$"
 
 
 def uu_file():
-    return h5py.File(os.path.join(D2L, "ee_uugg_lc_2loop.h5"), "r")
+    return h5py.File(os.path.join(D2L, "ho_ee_uugg.h5"), "r")
 
 
 def binned(arm, x, y, edges, t=lambda v: v):

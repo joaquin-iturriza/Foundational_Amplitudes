@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 _common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=HERE,
                          capture_output=True, text=True, check=True).stdout.strip()
 KIT = os.path.join(os.path.dirname(_common), "backups", "kit_2026-12-04")
-D2L = os.path.join(KIT, "data", "foundational", "2-loop")
+D2L = os.path.join(KIT, "ho_amp")   # the files under neutral names (D816): links made locally, gitignored
 BENCH = os.path.join(KIT, "data", "hardps", "hardps_benchmark", "data", "full", "ee_uugg.h5")
 OUT = os.path.join(KIT, "derived")
 
@@ -96,7 +96,7 @@ def threshold_bcf(channel, b, c, R):
 
 
 def tt(channel):
-    h = h5py.File(os.path.join(D2L, f"{channel}_tt_2loop.h5"), "r")
+    h = h5py.File(os.path.join(D2L, f"ho_{channel}_tt.h5"), "r")
     G = groups(h)
     r = {"counts": {k: int(g["twoloop_A"].shape[0]) for k, g in G.items()}}
     cat = {k: np.concatenate([g[k][:] for g in G.values()]) for k in
@@ -139,7 +139,7 @@ def tt(channel):
 
 
 def hh():
-    h = h5py.File(os.path.join(D2L, "gg_hh_2loop.h5"), "r")
+    h = h5py.File(os.path.join(D2L, "ho_gg_hh.h5"), "r")
     G = groups(h)
     r = {"counts": {k: int(g["virt_fin_noas"].shape[0]) for k, g in G.items()}}
     p = np.concatenate([g["momenta"][:] for g in G.values()])
@@ -202,9 +202,9 @@ def pairs_y(p):
 
 
 def uugg():
-    h = h5py.File(os.path.join(D2L, "ee_uugg_lc_2loop.h5"), "r")
+    h = h5py.File(os.path.join(D2L, "ho_ee_uugg.h5"), "r")
     G = groups(h)
-    summ = json.load(open(os.path.join(D2L, "ee_uugg_lc_2loop_summary.json")))["strata"]
+    summ = json.load(open(os.path.join(D2L, "ho_ee_uugg_summary.json")))["strata"]
     r = {"counts": {k: int(g["H2"].shape[0]) for k, g in G.items()}}
     r["n_total"] = sum(r["counts"].values())
     r["counts_vs_summary_mismatch"] = {k: [r["counts"][k], summ[k]["n"]] for k in G if r["counts"][k] != summ[k]["n"]}
@@ -236,7 +236,7 @@ def uugg():
         bm = max(bm, float(np.abs(eb / g["me2_mg_full_colour"][:] - 1).max()))
     r["benchmark_max_abs_momentum_diff_GeV"] = bp
     r["benchmark_max_rel_me2_diff"] = bm
-    crashed = [l.strip().rsplit(":", 1) for l in open(os.path.join(D2L, "ee_uugg_lc_2loop_crashed_points.txt")) if l.strip()]
+    crashed = [l.strip().rsplit(":", 1) for l in open(os.path.join(D2L, "ho_ee_uugg_crashed.txt")) if l.strip()]
     r["crashed_rows_absent"] = all(int(i) not in set(G[k]["benchmark_row"][:].tolist()) for k, i in crashed)
     r["crashed_rows_n"] = len(crashed)
     # leading-colour Born against the MadGraph full-colour tree
@@ -356,7 +356,7 @@ def overlap():
             "one_loop_V_over_B": {"q01": float(np.quantile(vb, .01)), "median": float(np.median(vb)),
                                   "q99": float(np.quantile(vb, .99)), "frac_negative": float((vb < 0).mean())}}
     from scipy.interpolate import CloughTocher2DInterpolator
-    h = h5py.File(os.path.join(D2L, "gg_hh_2loop.h5"), "r")
+    h = h5py.File(os.path.join(D2L, "ho_gg_hh.h5"), "r")
     G = [h[k] for k in ("bulk_train/bulk", "bulk_test/bulk", "hard_test/top_threshold_mHH_340_360")]
     pts = np.concatenate([np.c_[g["singular_var"][:], g["cos_theta"][:]] for g in G])
     born = np.concatenate([g["born"][:] for g in G])
