@@ -70489,6 +70489,8 @@ entries:
       run FA-jeanzay-8618318d, 64000 steps, target 4.5 h): when it ends, read its validation curve (falling, no spikes), copy
       runs/ltu_pre_vb_L22/trial_0000 (models, config.yaml, data_stats.json, particle_tokenizer.json) to CC and lxplus by site
       copy, then the 5 ftLvb searches by drive.py once the CPU launch-path check on the built u u~ -> d d~ g pool has passed'
+    31: 'Trace the one-loop flat sampling (Joaquin 2026-12-04 ''WHAT DO YOU MEAN ONE LOOP POOLS ARE SAMPLED FLATLY''): what
+      it is, when and why it came in, every one-loop pool built under it, which results rest on them'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -75260,6 +75262,11 @@ entries:
       if:
       - 'curve clean: copy and launch the ftLvb searches'
       - 'curve spiky or still falling steeply at the end: read the log, fix, rerun the parent before any fine-tune'
+    31:
+      feeds: how much of our one-loop work used flat sampling and what must be regenerated
+      if:
+      - 'pools affected: list them with the results on them'
+      - 'none beyond the known: say so'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
