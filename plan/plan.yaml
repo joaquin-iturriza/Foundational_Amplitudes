@@ -30780,7 +30780,7 @@ entries:
       (naive MLP -0.1/+0.05/+3%), from overlapping limits (soft+collinear 0.13, double collinear 0.48, triple collinear 0.20
       of true; single limits 0.7-0.85); preliminary, flat sampler. Not a decision of Joaquin''s; no work started.'
   step_waits:
-    '26': agent ac76f1bf2c08b9b3e resumed by the main session after its design hand-back
+    '26': FA-ccin2p3-a1dfba4d
     '27': step 26's rerun models (kit_final_uugg best trial)
   handoff:
     state: '2026-11-28: CLOSED (plan done @b5652d66b). Step 25 written up: sec:kit-protB, sec:kit-slide10, sec:kit-fairnlo,
@@ -37461,7 +37461,7 @@ entries:
     checked_by: a231e1dbc622d6179
     checked_at: '2026-12-04T13:40:31+00:00'
   step_waits_at:
-    '26': '2026-12-04T13:51:11+00:00'
+    '26': '2026-12-04T13:59:41+00:00'
     '27': '2026-12-04T13:45:03+00:00'
   ask: 'Scope: the fair one-loop protocol left out of the KIT rerun unless you want it. Joaquin, the rerun at the final setup
     (your words 2026-12-04: ''We can investigate that, but first we need to rerun the kit tests with our final setup instead
