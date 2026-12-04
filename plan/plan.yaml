@@ -68458,6 +68458,62 @@ entries:
       and LLoCa''s 40.6 of 70.8. Both are partly host-bound (about 5.7k kernel launches per slim step), so the ratio may depend
       on the host and GPU. Running the four anchors on a second GPU type that site pick offers (another site''s GPU) in the
       same batch would test that directly, at about 0.1 GPU-h, instead of leaving it as a question nobody can answer.'
+  - at: '2026-12-04T00:05:59+00:00'
+    question: 'Step 24 follow-up: Joaquin 2026-12-03 23:07 ''What you say is not what suprio sees...'' (his figure: L-GATr
+      slim and LLoCa train in about the same time, Z+1g 3.6 vs 3.8 h, Z+4g 5.05 vs 5.0 h). The first profile (FA-ccin2p3-513453b4)
+      found slim/LLoCa 1.65 (Z+1g) and 1.80 (Z+4g) at our setup and no single change of Suprio''s side reaching his band (best
+      1.53). How much of slim''s excess is its 2-head attention (per-head dim 156 > 128, xformers'' slow k65536 kernel), do
+      his stated settings combined (his sizes + Adam, LLoCa with or without diagrams) add up or interact, and does the ratio
+      depend on the GPU type?'
+    prior: '(1) FA-ccin2p3-513453b4 (finding 2026-12-04 ~01:00, V100-SXM2, 300 steps): Z+1g LLoCa 62.1/62.6 ms, h6 62.2, h7
+      62.8, slim 103.0, slim 40/80 95.9; Z+4g LLoCa 70.8, h6 64.0, h7 66.2, Adam 48.1, float64 93.0, diagrams 83.1; slim 127.2,
+      40/80 107.0, Adam 84.6, float64 220.4. Op tables Z+4g: slim attention backward 11.9 + forward 4.2 ms/step (xformers
+      k65536; LLoCa k32), slim elementwise mul 21 ms/step (LLoCa 1.5), MuonAdamW 17.2 vs 9.1 ms CUDA; GPU busy 87.6 of 127.2
+      ms (slim), 40.6 of 70.8 (LLoCa): partly host-bound. (2) D749 first-1000-step rates 0.073-0.077 LLoCa vs 0.109-0.141
+      slim (finding 2026-12-03T13:51). (3) tab:arch FLOPs 1.52x. (4) Suprio''s side: backups/collab_zng/their_claude_2026-12-02.txt
+      (his 1.07M LLoCa / 0.93M slim, A30s), protocol text (Adam); his slim heads, dtype, timing definition not stated. Searched:
+      plan show preproc_settle, docs/results.tex (num_heads, k65536, slim, s/step, step time), site decisions --project FA
+      (slim, heads, speed, Suprio, timing).'
+    measure: 'Per variant, 300 steps, batch 1024, one GPU: PROFILE summary total ms/step (steps >= 5), SETTINGS line per variant
+      (params, optimizer, diagrams, heads, hidden widths) from its own config; op table of slim_z4_heads4 (steps 200-209).
+      Read: (a) slim Z+4g at 4 and 8 heads against slim at 2 heads (the cost of the large-head-dim kernel) and over LLoCa;
+      (b) slim 40/80 + Adam over LLoCa 7 heads + Adam, and over LLoCa 7 heads + Adam + diagrams, at Z+1g and Z+4g, against
+      the additive prediction from the single changes; (c) the same job on two GPU types (V100 on CC, A100/H100 on Jean Zay),
+      the anchors'' slim/LLoCa per GPU.'
+    check: 'Step time moved with the single changes in the first profile: slim 40/80 -16% at Z+4g, Adam -33% slim / -32% LLoCa,
+      LLoCa diagrams +17%; the in-job repeat of LLoCa Z+1g 62.1 vs 62.6 ms (0.8%). Head count sets the per-head dim and so
+      the xformers kernel (k65536 at dim 156 in the slim op table, k32 for LLoCa).'
+    fixed: 'Everything of sweep/sweep_config_zng1_{lloca,slim}_lr_fixed.yaml and zng4_{lloca,slim}_lr_defaults.yaml (base
+      run dir + fixed_params as run_trial.build_command passes them: uq2 split, target R, float32, MuonAdamW unless Adam is
+      the variant, batch 1024, HETEROSC, slim layout 2.0, diagrams off unless the variant). Changed for every arm alike, timing-only
+      (no model kept, no accuracy read): training.iterations=300, evaluate=false, ++training.heterosc_sigma_stage_steps=0,
+      ++training.track_train_eval=false, training.increment_steps=null, run_name=null, base_dir=PROJECT_DIR, run_dir and result_path
+      into SCRATCH/zz_step_profile_<job>, hydra output/logging off (hydra.output_subdir=null, hydra.run.dir=., hydra/job_logging=none,
+      hydra/hydra_logging=none). Variants: lloca_z{1,4} and slim_z{1,4} anchors; lloca_z{1,4}_h7_adam (num_heads 7, Adam),
+      lloca_z{1,4}_h7_adam_diag (+ use_diagrams true); slim_z{1,4}_w40_adam (hidden 40/80, Adam); slim_z4_heads4, slim_z4_heads8
+      (model.net.num_heads; lgatr splits channels per head by integer division: 8 heads 6 v / 13 s per head, params in SETTINGS).
+      Adam and diagrams are timing ablations against D685 and D709 toward Suprio''s stated Adam and our earlier LLoCa setup.
+      Script scripts/job_step_profile.sh STEP_PROFILE_SET=zng_slim_speed2 @64ff49ed9, submitted twice: CC (V100) and Jean
+      Zay (A100/H100), site pick per site.'
+    control: LLoCa at the same n, data, batch, GPU and job; each slim variant against its LLoCa counterpart in the same job;
+      slim heads 4/8 against slim 2 heads in the same job; anchors repeat the first profile's cells for the cross-job spread.
+    seeds: Seed 42 (timing only, no accuracy read).
+    outcome: 'Predictions from the first profile, written before the run: (a) heads: attention is 16.1 ms of slim''s 127.2
+      ms Z+4g step, so even free attention leaves slim at >= ~111 ms against LLoCa 70.8, ratio >= 1.57: no head count reaches
+      Suprio''s band 0.95-1.01; the arm measures the kernel''s cost (yes = heads 4 or 8 cut slim''s step by more than the
+      0.8% spread, the saving stated; no = within it). (b) combined pair, additive from the single changes: slim ~71 ms over
+      LLoCa ~45 ms = ~1.58 (~1.35 against LLoCa with diagrams); a measured ratio more than the spread off that prediction
+      means the changes interact, stated. Band reached (0.95-1.01, widened by the spread): that combination is the difference,
+      conditional on his settings being those. (c) GPU: slim/LLoCa on the A100/H100 against the V100 anchors; a shift beyond
+      the spread means the ratio depends on the machine (his A30), stated. No band reached anywhere: the gap is slim''s own
+      elementwise layers and Muon (op tables), and Suprio''s unstated heads, GPU, dtype and timing definition stay with Joaquin
+      (asked in parallel now, not waited on). COST: two jobs, 12 runs x ~1-1.5 min each, ~0.3 GPU-h on V100 and ~0.2 on Jean
+      Zay, 1:15 limit. DISK ~15 MB per job under SCRATCH.'
+    sources: Joaquin 2026-12-03 23:07 'What you say is not what suprio sees...' (the question, his band 0.95/1.01 from his
+      figure); Joaquin 2026-12-03 22:58 'I also asked you to explain why slim is slower, did you do that? what is the verdict?';
+      D685 and D709 (the departures are timing ablations); D769 (Jean Zay, no GPU-h confirm); measured spread 0.8% (LLoCa
+      Z+1g repeat in FA-ccin2p3-513453b4); Joaquin 2026-12-02 'I was also sent this, I assume this is what his claude session
+      gathered from going through the repo' (0.93M, 1.07M, A30).
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
