@@ -86940,8 +86940,10 @@ entries:
       - 'not better at the baseline''s HPs: the same sweep for K, best against best'
   step_waits:
     '1': 'a reviewer: the repo-reviewer lock is held by stopped reviewer af6866df8b01322b4 until its 180-min expiry'
+    '2': 'loop_transfer_uudd step 32 (widened V/B lr searches, ltu_vb_widen_drive): the V/B baselines'' best HPs'
   step_waits_at:
     '1': '2026-12-04T20:06:05+00:00'
+    '2': '2026-12-04T20:06:08+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
