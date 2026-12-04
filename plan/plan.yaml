@@ -86938,9 +86938,10 @@ entries:
       if:
       - 'K better beyond the seed spread: report with per-region figures, extend to the three-coloured catalog pools'
       - 'not better at the baseline''s HPs: the same sweep for K, best against best'
-  step_waits: {}
+  step_waits:
+    '1': 'a reviewer: the repo-reviewer lock is held by stopped reviewer af6866df8b01322b4 until its 180-min expiry'
   step_waits_at:
-    '1': '2026-12-04T19:43:58+00:00'
+    '1': '2026-12-04T20:06:05+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
