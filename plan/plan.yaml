@@ -59667,6 +59667,7 @@ entries:
     - FA-ccin2p3-96dd8293
     - FA-ccin2p3-b46a202b
     - FA-ccin2p3-b500bbdc
+    - FA-ccin2p3-b5017ee7
     - FA-ccin2p3-b62539f5
     - FA-ccin2p3-b76ed2a0
     - FA-ccin2p3-bb10d353
@@ -59677,8 +59678,9 @@ entries:
     - FA-ccin2p3-e74b6199
     - FA-ccin2p3-f48e7f41
     - FA-ccin2p3-fc0b09cd
+    - FA-jeanzay-e7b8c843
     - FA-lxplus-e27bd191
-    commit: c1dc42933
+    commit: 19f5daf1e
     paths:
     - analysis/preproc_settle/colourless_read.py
     - analysis/preproc_settle/compare_fig.py
@@ -59708,6 +59710,7 @@ entries:
     - analysis/preproc_settle/narrow_check.py
     - analysis/preproc_settle/read.py
     - analysis/preproc_settle/score.py
+    - analysis/preproc_settle/step_profile_read.py
     - analysis/preproc_settle/target_hists.py
     - analysis/preproc_settle/verdict_figs.py
     - analysis/preproc_settle/zng4_arch_fig.py
