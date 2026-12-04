@@ -31,3 +31,14 @@ def test_real_figures():
         return                                                  # figures are gitignored: only where drawn
     assert not send_check.objective_findings({"file_path": a}, root)    # redrawn 2026-12: its y is now the median measure
     assert not send_check.objective_findings({"file_path": b}, root)
+
+
+def test_loss_against_lr_or_step_allowed_but_against_dtrain_refused(tmp_path):
+    p = _fig(tmp_path, "lr", "val_loss_no_reg")
+    ti = lambda cap: {"file_path": p, "caption": cap}
+    assert send_check.objective_findings(ti("y = val loss, x = $\\eta$, first 8 trials"), str(tmp_path)) == []
+    assert send_check.objective_findings(ti("x axis: training step, y axis: val loss"), str(tmp_path)) == []
+    assert send_check.objective_findings(ti("x axis: $D_{\\rm train}$, y axis: val loss"), str(tmp_path))
+    with open(tmp_path / "lr.legend.txt", "a") as f:
+        f.write("xlabel: $\\eta$\n")
+    assert send_check.objective_findings({"file_path": p}, str(tmp_path)) == []

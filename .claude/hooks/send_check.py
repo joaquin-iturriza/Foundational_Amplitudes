@@ -163,8 +163,8 @@ def check(path, terms):
 
 FIG_EXT = (".png", ".pdf", ".svg")
 # "x is log|M|², y the events" and "log10|M|² (x) ... events (y)" name the axes too (2026-11-15, 11-16 refusals)
-X_AXIS = re.compile(r"\bx[\s-]*ax[ie]s|\bx\s*:|\bx\s+is\b|\(x\)|horizontal|\bx\b.*\bagainst\b", re.I | re.S)
-Y_AXIS = re.compile(r"\by[\s-]*ax[ie]s|\by\s*:|\by\s+(?:is|the)\b|\(y\)|vertical", re.I)
+X_AXIS = re.compile(r"\bx[\s-]*ax[ie]s|\bx\s*[:=]|\bx\s+is\b|\(x\)|horizontal|\bx\b.*\bagainst\b", re.I | re.S)
+Y_AXIS = re.compile(r"\by[\s-]*ax[ie]s|\by\s*[:=]|\by\s+(?:is|the)\b|\(y\)|vertical", re.I)
 AGAINST = re.compile(r"\S.*\bagainst\b\s*\S", re.I | re.S)
 PANEL = re.compile(r"(?:^|(?<=\. ))\(([a-h])\)", re.M)   # only a letter opening a line or sentence
 
@@ -333,11 +333,22 @@ OBJECTIVE = re.compile(r"\\ln\s*\\sigma|\(y\s*-\s*\\mu\)|val[_ ]loss|validation 
 MEDIAN = re.compile(r"med\b.*(?:\\log|\\ln|log|ln)", re.I | re.S)
 
 
-def ylabels(path):
+def ylabels(path, key="ylabel: "):
     p = legend_file(path)
     if not os.path.exists(p):
         return []
-    return [l[len("ylabel: "):] for l in open(p, encoding="utf-8").read().splitlines() if l.startswith("ylabel: ")]
+    return [l[len(key):] for l in open(p, encoding="utf-8").read().splitlines() if l.startswith(key)]
+
+
+# a loss against the learning rate (an HPO search) or the training step (a training curve) is no result axis (Joaquin 2026-12-04)
+LR_STEP_X = re.compile(r"\\eta\b|\u03b7|learning rate|training step|N_\{?\\rm steps|\bsteps?\b", re.I)
+CAPTION_X = re.compile(r"\bx\s*(?:axis|-axis)?\s*[:=]\s*([^,;.]*)", re.I)
+
+
+def lr_or_step_x(p, tool_input):
+    """True when the figure's x axis is the learning rate or the training step: its xlabel line, else the caption's x part."""
+    xs = ylabels(p, "xlabel: ") or [m.group(1) for c in _captions(tool_input) for m in CAPTION_X.finditer(c)]
+    return any(LR_STEP_X.search(x) for x in xs)
 
 
 def objective_findings(tool_input, cwd):
@@ -348,7 +359,7 @@ def objective_findings(tool_input, cwd):
         return []
     return ["%s: y axis is the training objective; CLAUDE.md: every result is shown in "
             "med|log(|M|^2_pred/|M|^2_true)|, the objective only beside it" % p
-            for p, v in ys.items() if any(OBJECTIVE.search(y) for y in v)]
+            for p, v in ys.items() if any(OBJECTIVE.search(y) for y in v) and not lr_or_step_x(p, tool_input)]
 
 
 def committed(script, blob):

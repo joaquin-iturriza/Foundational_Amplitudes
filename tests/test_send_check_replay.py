@@ -55,7 +55,8 @@ def replay():
             finally:
                 sc.SENT_STATE = real
                 os.unlink(tf.name)
-            found = sc.check(p, terms) + lg + sc.objective_findings(ti, sc.ROOT)
+            found = sc.check(p, terms) + lg + (sc.objective_findings(ti, sc.ROOT) if sc.ylabels(p, "xlabel: ") else [])
+            # the objective rule needs the x axis, which only the send's caption (not recorded) or an xlabel line holds
             # label findings are listed, not asserted: .sent_figs does not record a SEND_LABELS_OK send, so a sibling figure
             # with other arms (perevent_anchored_D) cannot be told from the refusal it replays
             NOTES.extend("%s: %s" % (base, x) for x in lab)
