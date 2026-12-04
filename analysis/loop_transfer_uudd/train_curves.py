@@ -297,7 +297,7 @@ def draw_cells():
             arms[f"seed{sd}"] = {"label": f"seed {sd}", "key": True, "color": "grey", "marker": None, "line": ls}
         hi = [c["steps"] for k, c, _ in shown if k >= 7]   # d4-d6 always run 2816/4576/8000 steps; d7/d8 8000 or 16000
         if hi:
-            arms["nsteps"] = {"label": f"$N_{{\\rm steps}}={hi[0]}$\nfor $D_{{\\rm train}}\\geq10^{{3.5}}$", "key": True,
+            arms["nsteps"] = {"label": f"$N_{{\\rm steps}}={hi[0]}$ at $D_{{\\rm train}}\\geq10^{{3.5}}$", "key": True,
                               "marker": None, "line": "", "color": "white"}
             assert len(set(hi)) == 1, hi
         ks = [k for k, _, _ in shown]
