@@ -575,12 +575,24 @@ def sent_entries(path):
     return None if lg is None else lg[3]
 
 
+def _labels_quote_ok(tool_input):
+    """A caption line 'Labels changed: "<his words>"' whose words Joaquin typed (plan.said_minute) overrides the check
+    (a hook cannot see a session's env var, 2026-12-04)."""
+    cap = " ".join(_captions(tool_input)).replace("\\n", "\n")
+    m = re.search(r'(?m)^\s*Labels changed:\s*["\u201c]([^"\u201d\n]{12,})["\u201d]', cap)
+    if not m:
+        return False
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import plan
+    return bool(plan.said_minute(m.group(1)))
+
+
 def label_findings(tool_input, cwd):
     """Refusals for a png that redraws an earlier sent figure with other legend entries (2026-12-03, Joaquin: "I didn't
     ask you to change the labels of the curves"). The ancestor is a sent basename B with new == B, B_v<n>, or B_*; a sent
     B_v<n> also stands for its stem. Its entries are the ones stored at send, else the legend file of B or of a B_v<n>
     copy next to the new figure."""
-    if os.environ.get("SEND_LABELS_OK"):
+    if os.environ.get("SEND_LABELS_OK") or _labels_quote_ok(tool_input):
         return []
     recs = []
     try:
@@ -612,7 +624,7 @@ def label_findings(tool_input, cwd):
             it = iter(old)
             if not all(e in it for e in new):   # the sent legend with arms dropped (same order) passes (2026-12-03)
                 bad.append("%s: its legend [%s] differs from the sent %s ([%s]); a redraw keeps the labels he was sent "
-                           "unless he asked for the change. Set SEND_LABELS_OK=\"<his words asking for it>\" to send anyway."
+                           "unless he asked for the change. Add a caption line Labels changed: \"<his words asking for it>\" (verbatim) to send anyway."
                            % (n, " | ".join(new), b, " | ".join(old)))
             break
     return bad

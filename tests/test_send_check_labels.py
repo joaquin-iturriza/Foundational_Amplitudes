@@ -73,3 +73,17 @@ def test_two_line_legend_entry_defined_in_caption():
     cap = "$\\alpha$ is the coupling of the first arm and $\\beta$ the second."
     assert send_check.defined_in("$\\alpha$ is the\\ncoupling of the first arm", cap)
     assert not send_check.defined_in("$\\gamma$ is the\\nundefined arm", cap)
+
+
+def test_caption_override_needs_his_real_words(tmp_path, monkeypatch):
+    setup(tmp_path, monkeypatch)
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
+    import plan
+    real = "a preliminary version of the final figure for z+ng"
+    monkeypatch.setattr(plan, "said_minute", lambda q: "2026-12-04T10:00" if q == real else None)
+    send_check.record_sent([fig(tmp_path, "zng_collab_lnratio_v1", "a\nb\nc")], str(tmp_path))
+    h = fig(tmp_path, "zng_collab_lnratio_prelim", "x\ny")
+    ti = lambda cap: {"files": [h], "caption": cap}
+    assert not send_check.label_findings(ti('Labels changed: "%s"' % real), str(tmp_path))
+    assert send_check.label_findings(ti('Labels changed: "words he never typed at all"'), str(tmp_path))
+    assert send_check.label_findings(ti("no line"), str(tmp_path))
