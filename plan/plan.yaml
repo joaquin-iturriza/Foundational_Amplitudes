@@ -72585,6 +72585,15 @@ entries:
     - 31
     answered_at: '2026-12-04T23:52:20.169000+00:00'
     decision: D818
+  - ask: 'Scope: after the u u~ -> d d~ g result at the law''s learning rate (no consistent gain), do both arms get a learning-rate
+      search as the 2->2 cells did, or is this the answer?'
+    at: '2026-12-04T23:54:40+00:00'
+    searched: 'D785 read: it holds the search for now pending the result; nothing decides after the result'
+    prior: 'finding 2026-12-05 (uuddg_read.json @756a289e2); D785: "Yes, don''t search for now. We see what we get and then
+      decide."'
+    blocks: a learning-rate search for the d d~ g arms
+    blocks_steps: &id001
+    - 31
   owner:
     agent: a405b7f42d813b1ec
     state: stopped
@@ -77832,6 +77841,14 @@ entries:
       by: a1b6af4bfdf30dc59
     checked_by: a072882ee05cf374e
     checked_at: '2026-12-04T11:59:42+00:00'
+  ask: 'Scope: after the u u~ -> d d~ g result at the law''s learning rate (no consistent gain), do both arms get a learning-rate
+    search as the 2->2 cells did, or is this the answer?'
+  waiting_since: '2026-12-04T23:54:40+00:00'
+  searched: 'D785 read: it holds the search for now pending the result; nothing decides after the result'
+  ask_prior: 'finding 2026-12-05 (uuddg_read.json @756a289e2); D785: "Yes, don''t search for now. We see what we get and then
+    decide."'
+  blocks: a learning-rate search for the d d~ g arms
+  blocks_steps: *id001
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
