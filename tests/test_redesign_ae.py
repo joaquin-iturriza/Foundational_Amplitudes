@@ -206,3 +206,16 @@ def test_a_line_author_cannot_check(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         setup(plan, checked_by="own1")
     assert "checked by chk" in setup(plan, checked_by="chk")
+
+
+def test_spool_path_exempt_and_quotes_verified(tmp_path):
+    sys.path.insert(0, os.path.join(ROOT, ".claude", "hooks"))
+    import stop_conditions as sc
+    (tmp_path / "1796384158_a7fc.txt").write_text(BACK)
+    def run(text, spool):
+        recs = [HIS, {"type": "assistant", "message": {"content": [{"type": "text", "text": text}]}}]
+        return sc.own_words({}, recs, spool=str(spool))[0]
+    frame = "Joaquin, the owner's own sentences (`~/.local/share/ccorch/spool/FA/1796384158_a7fc.txt`):\n\n> "
+    assert run(frame + BACK, tmp_path) == []                        # quoted, found verbatim in the spool file
+    assert run(frame + BACK, tmp_path / "none")                     # same quote, in no hand-back: refused
+    assert run(frame + BACK + " It reran at step 4000.", tmp_path)  # a number of its own still refuses

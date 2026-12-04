@@ -370,6 +370,7 @@ OWN_GRAM, OWN_MAX, SPOOL_H = 5, 120, 72
 _WORD = re.compile(r"\d\d?:\d\d|[A-Za-z0-9](?:[A-Za-z0-9._/+-]*[A-Za-z0-9])?")   # a clock time is one word
 _OWN_FREE = re.compile(r"^(?:20\d\d-\d\d-\d\d\S*|\d\d?:\d\d|[de]\d+)$")
 _OWN_TECH = re.compile(r"\d|_|\w/[\w.-]+/|\.(?:py|ya?ml|json|sh|tex|png|pdf)$")   # a path, not V/B
+_OWN_SRC = re.compile(r"\S*ccorch/spool/FA/\S*")   # the spool source path the relay rule requires; no other path is exempt
 # reads the rules oblige the main session to relay: hand-backs, the plan, and the ledger and run state (~/work/CLAUDE.md:
 # a hold names its items, start from site digest, run state read in that turn)
 _HANDBACK_READ = re.compile(r"ccorch/spool|subagents/agent-|plan\.py\s+(?:show|next|status)|"
@@ -448,6 +449,7 @@ def own_words(inp, records=None, spool=SPOOL, now=None):
     last = turn_of(records)[1] or inp.get("last_assistant_message") or ""
     if not starts_with_opener(last):
         return [], []
+    last = _OWN_SRC.sub(" ", last)
     spans = own_spans(last, relay_sources(records, spool, now))
     spans[0:1] = [spans[0][1:]] if spans and spans[0][:1] == ["joaquin"] else spans[0:1]
     tech = [sp for sp in spans if any(_OWN_TECH.search(x) and not _OWN_FREE.match(x) for x in sp)]
