@@ -28660,6 +28660,12 @@ entries:
       2026-12-04 ''Ideally could you also show the training region clearly marked? not only the extrapolations.''), scratchpad
       kit5/trange.py (ccj_124d62c8e0cf) and tools/plot.py xspan; u u~ g and u u~ g g (7 figures) now, t t~ one-loop (3) when
       FA-ccin2p3-18899982 is scored. t t~ Born dropped (Joaquin 2026-12-04 ''I don''t care about tt born'').'
+    32: 'V/B arm 8-trial lr-only search on KIT t t~ one-loop, protocol A (step-26 design NO branch after step 30''s read):
+      launch-path check FA-ccin2p3-1e939717 (sweep/trial_job.sh with data.target_over_born, 2 steps, CC interactive); on its
+      clean end: tools/detach.py --entry kit_benchmark --name kit_final_ttvirt_vb -- .venv-driver/bin/python sweep/drive.py
+      --config sweep/sweep_config_kit_final_ttvirt_vb.yaml --item kit_benchmark --sites ccin2p3 lxplus --disk-gb 1 --hours
+      1 --yes; plan target --batch kit_final_ttvirt_vb --wall 0.6 --jobs 8; read like step 29 (best clean trial, KIT-scored,
+      kit_zoom versus).'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -37974,6 +37980,11 @@ entries:
       if:
       - 'V/B arm level or better than the asymptotic-factor LLoCa at threshold and high energy: YES per the step-26 design'
       - 'worse beyond b: falling short, then the 8-trial lr-only search for V/B'
+    32:
+      feeds: whether V/B at its own lr reaches the asymptotic-factor LLoCa at threshold and high energy
+      if:
+      - 'level or better beyond b: YES, V/B at searched lr is enough'
+      - 'still worse beyond b: the surviving Coulomb/Sudakov terms decide; Joaquin''s preprocessing question'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
