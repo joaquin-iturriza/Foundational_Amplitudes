@@ -5257,7 +5257,14 @@ class AmplitudeExperiment(BaseExperiment):
         fewer to those that have plateaued.
         """
         if not self.proc_val_loaders:
-            return super()._validate(step)
+            n0 = len(self.val_loss)
+            out = super()._validate(step)
+            if getattr(self, "_sign_head", False) and len(self.val_loss) > n0:
+                # val_total of a single-process run: base _validate's val_loss is the batch mean of the training loss
+                # (magnitude loss + sign_loss_weight x the sign cross-entropy on a signed pool, _aggregate_per_process_loss
+                # in eval mode: no sign_near_weight) plus reg; exact per-event mean when validation is one batch
+                self.val_total = getattr(self, "val_total", []) + [float(self.val_loss[-1]) - float(self._reg_term(self.model))]
+            return out
 
         # Snapshot compute counts at the start of this validation (before any updates)
         if self.train_sampler is not None:
@@ -5550,7 +5557,7 @@ class AmplitudeExperiment(BaseExperiment):
         proc_val_losses_no_reg : {ds_name: val_loss_no_reg} at the same validation
         compute_ds             : {ds_name: n_samples}       total samples seen from each dataset
         """
-        if not self.proc_val_losses or not self.val_loss:
+        if not self.val_loss:   # a single-process run goes on: its val_total, when it has one, is written below
             return {}
         # The validation the checkpoint was selected at (base_experiment.train records it, whatever the selection
         # metric: HETEROSC with heterosc_select=mu_mse selects on val_mse, not val_loss_no_reg); argmin of the no-reg
@@ -5564,11 +5571,13 @@ class AmplitudeExperiment(BaseExperiment):
         for name, losses in self.proc_val_losses.items():
             if best_idx < len(losses):
                 proc[name] = float(losses[best_idx])
+        vt = getattr(self, "val_total", None)
         if not proc:
-            return {}
+            # a single-process run has no per-process curves, but a sign-head one has val_total (_validate)
+            return ({"val_total": float(vt[best_idx]), "val_total_curve": [float(x) for x in vt]}
+                    if vt and best_idx < len(vt) else {})
 
         result = {"proc_val_losses": proc}
-        vt = getattr(self, "val_total", None)
         if vt and best_idx < len(vt):
             # the total validation loss (magnitude MSE + sign cross-entropy) at the selected checkpoint, and its curve
             result["val_total"] = float(vt[best_idx])

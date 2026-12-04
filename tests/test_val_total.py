@@ -250,3 +250,39 @@ def test_records_val_last_step():
     assert rec(488) and not rec(487) and rec(-1)
     me.cfg.training.iterations = 2000
     assert rec(999) and rec(1999) and not rec(488)
+
+
+def test_single_process_val_total():
+    # 2026-12-04 (loop_transfer_uudd step 28): a single-process sign-head run validates through base _validate, whose
+    # val_loss is the training loss (magnitude + sign cross-entropy) plus reg; val_total is that minus reg, one entry per
+    # recorded validation, and _result_extra writes it although the run has no per-process curves
+    from base_experiment import BaseExperiment
+    s = _stub(val_agg="mean")
+    s.cfg.data.dataset = ["p1"]; s.n_datasets = 1; s._proc_signed = np.array([1], dtype=np.float32)
+    y_pred, y, _, logit, target = _batch(3)
+    pids = torch.zeros(len(y), dtype=torch.long)
+    train = float(E._aggregate_per_process_loss(s, y_pred, y, pids, "mean", sign=(logit, target)))
+    me = E.__new__(E)
+    me.proc_val_loaders, me._sign_head, me.val_loss, me.proc_val_losses = {}, True, [], {}
+    me._reg_term = lambda model: torch.tensor(0.25)
+    me.model = None
+    orig = BaseExperiment._validate
+    BaseExperiment._validate = lambda self, step: (self.val_loss.append(train + 0.25), train + 0.25)[1]
+    try:
+        E._validate(me, 0)
+        E._validate(me, 1)
+    finally:
+        BaseExperiment._validate = orig
+    assert np.allclose(me.val_total, [train, train]) and train > 0
+    me.val_loss_no_reg, me._best_val_idx, me.train_sampler = [1.0, 0.5], 1, None
+    me.proc_val_losses_no_reg = {}
+    r = E._result_extra(me)
+    assert abs(r["val_total"] - train) < 1e-12 and len(r["val_total_curve"]) == 2 and "proc_val_losses" not in r
+    me._sign_head, me.val_total = False, None
+    me.val_loss = []
+    BaseExperiment._validate = lambda self, step: (self.val_loss.append(1.0), 1.0)[1]
+    try:
+        E._validate(me, 0)
+    finally:
+        BaseExperiment._validate = orig
+    assert me.val_total is None and E._result_extra(me) == {}

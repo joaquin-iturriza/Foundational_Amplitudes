@@ -128,7 +128,7 @@ def one(run_dir, out_dir, seed=None, tf32=None):
                 np.savez_compressed(os.path.join(out_dir, f"sigma_{role}.npz"), pred=pr, truth=tr, sigma=sg)
     if exp._train_stand_in and os.path.exists(os.path.join(out_dir, "preds_train.npz")):
         os.remove(os.path.join(out_dir, "preds_train.npz"))   # val events under the train name: not a train read
-    rec = {"run_dir": run_dir, "out_dir": out_dir, "train_pool_missing": exp._train_stand_in, "val_loss_rebuilt": exp.val_loss_no_reg[-1], "ema_applied": ema_applied,
+    rec = {"run_dir": run_dir, "out_dir": out_dir, "train_pool_missing": exp._train_stand_in, "val_loss_rebuilt": exp.val_loss_no_reg[-1], "val_total_rebuilt": (exp.val_total[-1] if getattr(exp, "val_total", None) else None), "ema_applied": ema_applied,
            "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
            "tf32": bool(torch.backends.cuda.matmul.allow_tf32),
            "files": sorted(f for f in os.listdir(out_dir) if f.startswith("preds_"))}
