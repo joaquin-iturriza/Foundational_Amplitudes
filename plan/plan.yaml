@@ -70291,7 +70291,7 @@ entries:
       Joaquin''s call; the reselection check is an entry step'
   owner:
     agent: ab88f0167d0a4fa4c
-    state: working
+    state: closed
     since: '2026-12-04T06:09:20.077000+00:00'
     state_at: '2026-12-04T07:03:29.078000+00:00'
     context: 279958
@@ -74209,36 +74209,31 @@ entries:
       in the standard plot box (ncol=2 drops to 1 even at the minimum font; a wider or taller canvas is reset by ps.save''s
       plot-box invariant).'
   handoff:
-    state: '2026-12-04 ~07:00 CET (owner ac02a16a985b5fa39, closing at the context line). D774 short reruns read and judged
-      (step 24 done): shortcmp @aa2f0e67d+, data/short_verdict.json: 40 cells, rerun better 5 / within 30 / worse 5; 105 of
-      132 reruns still end above their validation minimum (data/not_well_trained.json), the minimum moves with the horizon.
-      Verdict figures figs_short/ltr_short_{shstd,maitre}_<target> (shstd ones redrawn in rows of 3 with the legend in the
-      spare box, plot.py panels ncols, at the coordinator''s request after a cold-read fail); captions scratchpad caps_d774.json
-      (check_caption OK). Step 19 done (Maitre parent-seed factors in finding). E15871, E15882 (FA-jeanzay-cd2a8396 clean,
-      already observed by the 16k driver), E15883 acked. lxplus unsticking IN PROGRESS: 18 search trials idle on lxplus since
-      02:05 (16 in the hz16k driver PID 3108977: scr16k gg d8, scrvb16k gg d8 / ZZ d7 / ZZ d8 / uudd d7, ftT16k ZZ d8; 2 in
-      the Maitre scratch gg d6 search). site env jeanzay FA passed 06:52 (env ready); site pick 06:55 puts all 18 on JZ (~0.4
-      h). The hz16k driver re-picks every 10 min (MOVE rule) and should move them to JZ itself: check its log 20261204-002843_ltu_hz16k_drive7.log
-      for ''moved FA-lxplus-...''; if none by ~07:20, restart it with its own command (cmdline of PID 3108977). The Maitre
-      scr gg d6 driver was an old-code driver that kept JZ out (''trunk moved''), killed 06:57 and restarted as detach ltu_maitre_scr_ggd6_drive4
-      (same command without --retry-failed); its kill will raise a FAIL event for detach ltu_maitre_scr_ggd6_retry: ack it
-      as the planned restart. Then step 26 (Maitre scr gg d6 seed reruns once its 8 trials end).'
-    decisions: 'Joaquin''s: D774, D760, D761, D748, D746, ''Until we have the 16k results use the 8k ones'', ''A training
-      curve shows the loss'', one arm and one D_train per panel (lr figures). Mine (re-justify): verdict band = larger 3-seed
-      max/min ratio (the passed design); shstd verdict figures in rows of 3 with the legend in the spare box (coordinator;
-      style check accepts a spare cell holding the legend; Joaquin 2026-12-04 said ''one row, never a grid with holes'' for
-      the lr panels, so this layout should be confirmed by the cold read); the Maitre trial_0099 test read done early on CC
-      (REREAD FA-ccin2p3-15452d08), its seed reruns wait for the search to end.'
-    ruled_out: seed reruns of a search's best before its first 8 trials end (cancelled FA-ccin2p3-eb30d0c5, 09650894); reading
-      curves/flags from figures older than the data (train_curves cells-draw had silently stopped at a mixed-steps assert,
-      fixed).
-    running: 16k searches by drive.py PID 3108977 (18 lxplus trials to be repicked to JZ, 2 of them in the Maitre driver);
-      Maitre scr gg d6 driver detach ltu_maitre_scr_ggd6_drive4; Maitre TL1/TL3 parents FA-jeanzay-e7d48e5b, b9c0ed5d (step
-      14); other drivers of steps 13/15/18 by earlier owners.
-    files: analysis/loop_transfer_uudd/transfer_read.py (shortcmp), train_curves.py, tools/plot.py (panels yerr, ncols, legend
-      spare box), data/short_verdict.json, data/not_well_trained.json, data/transfer_read_maitre.json; scratchpad caps_d774.json,
-      caps_d774.py
-    written: '2026-12-04T05:58:14+00:00'
+    state: '2026-12-04 ~08:05 CET (owner ab88f0167d0a4fa4c, closing near the context line). Done: lxplus stall fixed (drive.py
+      2b06e24fa) and the drivers restarted; never-queued trials requeued (drive.py, ~/.local/bin/site refuses a run with no
+      job id); steps 11/16/17/20 dropped; Maitre TL1/TL3 parents moved JZ -> CC (FA-ccin2p3-b34b432f, 40edae93; steps 14/18);
+      ftTvb and Maitre scr gg d6 searches done, their s43/s44 seed reruns being submitted by mechanical-worker ae718cfbc5b9c1101
+      (steps 13, 26). D774 reruns now chosen per cell on validation (short_better @058ed478d, data/short_choice.json: 19 of
+      44 take reruns). ltr_vb_sofar redrawn (dash-dot 16k, hollow n_seed<3 with matching key, rings under points ''shorter
+      rerun'') but its y range still runs ~6 decades under the data: the 9-entry legend fits one column in ps''s fixed box;
+      options (a) shorter arm names, (b) one row of 3 panels + legend cell, (c) accept, put to the coordinator (step 27).
+      Step 25: no eval-only val_total path exists (experiment._val_total 5528 inside _validate only); its design starts with
+      that tool. Step 28 (late NLL rise): val_mse_curve now fetched across sites (detach ltu_cells_mse); next: per run, compare
+      val NLL rise from its minimum to the end against the val mu-MSE change over the same span (sigma collapse = MSE flat,
+      NLL up), over all 132 D774 reruns and the searched cells; then a fix design inside Joaquin''s setup (HETEROSC, sign
+      head kept), review, run.'
+    decisions: 'Joaquin''s: D774, D760, D761, D748, D754/D756 (no zero-shot line). Coordinator''s: rerun-vs-searched chosen
+      on validation, never test. Mine (re-justify): drive.py stall = no slot free, none of mine running, queued > 1 h + trial
+      hours; requeue a trial whose sched_id is not a job number; Maitre parents moved to CC (JZ Priority wait ~190 h per Slurm).'
+    ruled_out: short reruns replacing cells on a test-error verdict (biased); restarting a driver to repick moved trials (move
+      time is persisted); wider/taller canvas or wrapped names for the sofar legend (ps.save resets the box; wrapped names
+      stay one column)
+    running: drivers ltu_hz16k_drive8 (step 15), Maitre parents FA-ccin2p3-b34b432f/40edae93, mechanical-worker ae718cfbc5b9c1101
+      (20 seed reruns), detach ltu_cells_mse
+    files: sweep/drive.py, tests/test_drive_repick.py, ~/.local/bin/site (submit job-id guard), analysis/loop_transfer_uudd/transfer_read.py
+      (short_better, sofar), train_curves.py, data/short_choice.json, data/transfer_sofar.json; scratchpad caps_vb_sofar6.json
+      (captions of the previous version)
+    written: '2026-12-04T07:04:40+00:00'
   step_why:
     13:
       feeds: 'D748: does the tree-level parent fine-tuned on V/B beat scratch V/B and the same parent on R; figures gain ''tree-level
