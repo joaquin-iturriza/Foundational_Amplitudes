@@ -37194,6 +37194,75 @@ entries:
       decisions. Note for the owner: the re-recorded state omits the t t~ Born read (no Maitre control; finalA_vs_maitre.json
       has ref null) - report it against pre_tt_A2 and the softpair run as the control field says, and say whether the t t~
       virtual B pair is rerun from the search''s best A model.'
+  - at: '2026-12-04T17:17:02+00:00'
+    question: 'D786 (Joaquin 2026-12-04: ''rerun the kit tests with our final setup instead of maitre, to make sure we are
+      still doing good there''), continued after his read of protocol A (2026-12-04: ''Of course for tt one loop it does nothing
+      since R does nothing there, can we see what V/B does? also can you put this comparisons with the other models we were
+      comparing too?''): on KIT protocol A from scratch (1e5 bulk events), does the final setup trained on V/B with the exact
+      Born multiplied back (data.target_over_born) reach the asymptotic-factor LLoCa model on the e+e- -> t t~ one-loop virtual
+      at threshold and at high energy, where the final setup on R falls short (threshold R 20.9, Sudakov 4.2-14.4)? The rest
+      of step 26''s passed design (protocol B batch final_B, the t t~ virtual lr-only search, the t t~ Born controls, threshold
+      scan and MC test) continues unchanged, with the blow-up rule changed as below.'
+    prior: 'Searched docs/results.tex (par:vob_june, par:vob_pools, par:vob_now, sec:kit-deepest, sec:kit-fairnlo), plan kit_benchmark
+      findings, site decisions (D748, D375, D786, D790, D681). (1) par:vob_now: on the catalog pool ee_ttbar_nlo_362-1000GeV,
+      V/B beats V in MSE(log|V|) at all three seeds (1.78e-10, 2.68e-10, 2.27e-10 vs 3.85e-10, 8.80e-10, 2.13e-7); std log|V/B|
+      0.132 vs log|V| 0.624. Bulk only, not the KIT limits. (2) kit_benchmark steps 20/24 (finding 2026-11-27T02:58, sec:kit-fairnlo):
+      V/B from scratch on KIT t t~ virtual at D=100..1e4 (LLoCa, fair protocol, 8500 steps): deepest threshold log-MSE 7.6-8.3,
+      threshold exponent ~0.0 vs truth -1.02, bulk at 1e4 6.0e-7. That was at most 1e4 training events on LLoCa, not the final
+      setup; this arm is at 1e5, L-GATr slim, config/ defaults, read in median |ln ratio|. (3) Step 26 batch final_A (finalA_vs_maitre.json
+      @229937765): final setup on R vs asymptotic-factor LLoCa on t t~ virtual: bulk R 0.49, threshold R 20.9 at beta 1.3e-4
+      (7.31 vs 0.35), Sudakov R 4.2-14.4. No KIT V/B run at 1e5 or at the final setup exists.'
+    measure: 'median |ln(|V|_pred/|V|_true)| per bin (tools/kit_zoom.py collect, then versus; D613/D636), V_pred = (V/B)_pred
+      x B_exact (tools/kit_predict.py multiplies a target_over_born run''s prediction by the file''s exact Born, kit_predict.py:74-80),
+      on the bulk core, the whole bulk, every threshold bin (against beta) and every high-energy bin (against sqrt s). R_VB
+      = V/B arm / asymptotic-factor LLoCa, and V/B arm / final setup on R, per region. Beside, not deciding: the benchmark''s
+      evaluate.py log-MSE. Figures: the protocol A comparison figures with every earlier model of kit_zoom.json (asymptotic-factor
+      LLoCa; eikonal-factor LLoCa on u u~ g and u u~ g g; plain LLoCa; the MLP on log invariants; the MLP on raw invariants)
+      beside the final setup, one arm set in one order, plus the V/B arm on the t t~ virtual figures.'
+    check: 'The measure moves with the target change on existing data: on KIT t t~ virtual the asymptotic factor vs the plain
+      LLoCa target moves the deepest threshold log-MSE from 7.48 to 0.0230 (sec:kit-deepest, kit_verdict_A_hpo.json), and
+      the final setup on R vs the factor model differs at threshold by R 20.9 in median |ln ratio| (finalA_vs_maitre.json
+      @229937765); par:vob_now shows the V vs V/B target moves the bulk MSE by 2.2-940x at fixed data.'
+    fixed: 'Everything as batch final_A''s t t~ virtual run FA-ccin2p3-c8c15607 (the passed step-26 design): scripts/job_kit.sh
+      kit_ee_tt__virt_finite 100000 1831 A, KIT_PARENT=defaults (config/ composed at run time: L-GATr slim, MuonAdamW, cosine
+      warmup 0.1 eta_min 1e-8, muon wd 0.01, reg 1e-8, EMA off, batch 16384), KIT_SELECT=config (nll), float64, seed 42, lr
+      4.61e-2 (the lr law''s centre, the R run''s; baseline HPs first, the feature rule), first 1e5 of bulk_train trains,
+      last 1e5 validates, 2e5 bulk_test, every hard_test stratum scored in the job. One change: data.target_over_born=true,
+      which turns R''s factor off (experiment.resolve_target_keys, experiment.py:229-235; config/decided.yaml D706 unless
+      D748) and divides V by the Born sidecar datagen writes from the KIT file (datagen.py:567, kit_hardps.ensure_born). Tag
+      final_slim_vb. Launch-path check first (a new flag on this path, D395/D734): one registered CPU run on CC htc, job_kit.sh
+      with the same arguments at 2 steps, KIT_NVAL=2000 KIT_NTEST=2000, through config composition, model build, forward and
+      backward, sigma stage and kit_predict scoring (predictions.h5 and kit_result.json listed). Then the GPU run on CC''s
+      interactive partition (site pick 18:10: the batch queue waits ~23 h, interactive has free V100s; 1 job under 1 GPU-h).
+      Wall time: 1831 x 0.45 s/step (final_A''s own rate, same model, batch, float64) = 14 min + sigma 1 min + scoring <=
+      15 min: ~0.5 h, --time 01:00:00. Disk ~80 MB (final_A runs), CC 104 GB free. Cost ~0.5 GPU-h. Eval-only, no new training:
+      the redraw with the earlier models reads kit_zoom.json (collected @c3945d770) and the final-setup collections; the t
+      t~ Born controls pre_tt_A2_seed43 and t8000_softpair rescored score-only (FA-ccin2p3-430829d2, REREAD) and collected;
+      which limits survive in V/B read on the KIT file''s truth (tools/kit_vb_limits.py @388978da8, CPU). Not included: the
+      fair one-loop protocol (D790); an lr search for the V/B arm unless it falls short (then the same 8-trial lr-only search
+      as the R arm''s, sweep_config_kit_final_ttvirt with the flag).'
+    control: 'Two, both existing, never retrained: the packaged asymptotic-factor LLoCa model runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont
+      (kit_zoom.json arm factor) and the final setup on R FA-ccin2p3-c8c15607 (kit_zoom_final_A.json). The matched control
+      for the target change is the R run: same everything but the target.'
+    seeds: 'One seed (42), D315; spread quoted from existing seeds: KIT u u~ g median |ln ratio| seed spread core 1.23, bulk
+      1.22, per hard bin 1.09-4.24 (kit_zoom_spread.json, preproc_settle finding 2026-11-29T03:12); no t t~ seed repeats exist,
+      the u u~ g bin of the same kind is used, an assumption stated beside every t t~ number.'
+    outcome: 'Per region, R_VB = V/B arm / asymptotic-factor model in median |ln ratio|: level if in [1/b, b], better below,
+      worse above, b the seed spread above. YES (V/B is what the one-loop t t~ needs at the final setup): level or better
+      in the bulk, every threshold bin and every high-energy bin. NO: worse beyond b in threshold or high-energy bins: reported
+      as falling short with the strata, read against tools/kit_vb_limits.py''s truth (if V/B still carries 1/beta or ln^2
+      s, that is the difference the shortfall points to), then the 8-trial lr-only search for the V/B arm, and the question
+      to Joaquin whether to build a preprocessing for the surviving limit, nothing designed for it. Beside: R_VB against the
+      R run, the same bar. Blow-up rule, changed (Joaquin 2026-12-04: ''I don''t understand why these be flagged without looking
+      at the train loss too, but to me they look perfectly fine''): a run is listed apart only when its validation and training
+      mu-MSE both sit above 5x their running minimum at the same evaluation and its final validation stays above 2x the minimum
+      before that jump (tools/kit_curves.py blowup @802646b39); a validation-only jump is reported, never flagged. This replaces
+      the earlier ''>5x one-point validation jump'' rule for every run of this design, final_A''s included.'
+    sources: 'b <- measured seed spread (kit_zoom_spread.json, D539 seeds); 5x <- measured noise: sec:ladder blow-ups against
+      1.5x seed noise, now required on both curves; 2x recovery <- D681 (the curve test Joaquin approved, end_up factor 2,
+      analysis/data_saving/curve_quality.py:31); validation read with training <- Joaquin 2026-12-04 ''I don''t understand
+      why these be flagged without looking at the train loss too''; V/B arm <- Joaquin 2026-12-04 ''can we see what V/B does?'';
+      earlier models <- Joaquin 2026-12-04 ''also can you put this comparisons with the other models we were comparing too?'''
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
