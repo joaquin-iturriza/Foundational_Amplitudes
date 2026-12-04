@@ -74567,6 +74567,9 @@ entries:
   - text: Can you send the results that are there already for V/B??
     said_at: 2026-12-03T23:36
     at: '2026-12-04T07:45:28+00:00'
+  - text: First, of course, we should start with what Michael said
+    said_at: 2026-12-04T11:25
+    at: '2026-12-04T11:55:57+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
