@@ -69943,6 +69943,12 @@ entries:
       and scratch V/B u u~ -> d d~ d6 trial_0171 s43/s44 (4dd1b37e, 72f9d6fa) on Jean Zay; the d7/d8 8000-step scratch V/B
       reruns were cancelled 2026-12-04 (only 16000-step runs count at 10^3.5, 10^4; step 15 replaces them); then LTR_FAM=ltumk_shstd_
       LTR_SITE=jeanzay transfer_read.py collect and sofar'
+    21: 'D774 short reruns: 43 cells x seeds 42-44 = 129 runs, args analysis/loop_transfer_uudd/data/short_rerun_args.txt
+      @3e42f758a (each line: <trial dir> - short_s<seed> <overrides> for scripts/job_rerun_trial.sh). Selected trials live:
+      JZ 20 cells, CC 20, lxplus 3 (recompute from sweeps_local results run_dir). Placement: site pick FA --jobs 129 --allow-jeanzay;
+      site copy each trial dir''s config.yaml (and the fine-tune parent if absent) to the picked site first. plan target --batch
+      short_reruns --wall 0.35 per job (8000 steps 0.207 h, FA-lxplus-6cebce50, + sigma stage + eval). Then collect tag short_s<seed>,
+      transfer_read sofar with these runs replacing the flagged cells, train_curves redraw.'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -74077,6 +74083,12 @@ entries:
       if:
       - 'reruns end clean: collect and redraw sofar'
       - 'a rerun breaks: read its log, fix, resubmit'
+    21:
+      feeds: whether pretraining lowers the data needed for one-loop u u~ -> d d~ (the entry's question), read on properly
+        trained cells
+      if:
+      - 'rerun median below the searched beyond the band: the short-horizon runs replace the searched ones in the figures'
+      - 'inside or above the band: the searched early-stopped runs stand; report per cell with the figure'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
