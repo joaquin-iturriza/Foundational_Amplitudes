@@ -259,6 +259,10 @@ def uugg():
             az[k] = {"groups": int(np.unique(grp).size), "per_group": sorted(set(np.bincount(grp)[np.unique(grp)].tolist())),
                      "n_phi_0": int((phi == 0).sum()), "n_phi_pi": int((np.abs(phi - np.pi) < 1e-9).sum()),
                      "n_distinct_phi": int(np.unique(np.round(phi, 9)).size)}
+            planar, m1 = (phi == 0) | (np.abs(phi - np.pi) < 1e-9), g["accuracy_estimate"][:] == -1
+            az[k].update({"n_planar": int(planar.sum()), "n_accuracy_minus1": int(m1.sum()),
+                          "n_planar_and_minus1": int((planar & m1).sum()),
+                          "phi_of_nonplanar_minus1": sorted(set(np.round(phi[m1 & ~planar], 4).tolist()))})
     r["azimuth"] = az
     return r
 
@@ -297,16 +301,29 @@ def overlap():
     e = e[np.isfinite(e)]
     interp_check = {"n": int(e.size), "median_abs": float(np.median(np.abs(e))), "frac_above_0.05": float((np.abs(e) > .05).mean()),
                     "frac_above_0.1": float((np.abs(e) > .1).mean()), "max_abs": float(np.abs(e).max())}
+    from scipy.spatial import cKDTree
+    scale = np.array([100.0, 0.1])   # GeV in m_HH, units of cos theta: one grid spacing scale each
+    dte, _ = cKDTree(np.c_[tr["singular_var"][:], tr["cos_theta"][:]] / scale).query(
+        np.c_[te["singular_var"][:], te["cos_theta"][:]] / scale)
     v = ours["v4_gg_hh_loop_250-6000GeV"]
     mhh, c, a = np.array(v["sqrt_s"]), np.abs(np.array(v["cos"])), np.array(v["alphas"])
     kb = np.exp(interp(mhh, c))
     ok = np.isfinite(kb)
     a_kit = np.array([alpha_s(x / 2) for x in mhh])
     q = np.array(v["target"]) / kb * (a_kit / a) ** 2   # both at alpha_s(m_HH/2): the rest is a convention factor
+    dq, _ = cKDTree(pts / scale).query(np.c_[mhh, c] / scale)
+    e_all = np.exp(it(te["singular_var"][:], te["cos_theta"][:])) / te["born"][:] - 1
+    fin = np.isfinite(e_all)
+    by_dist = {f"nn_below_{cut}": {"ours_n": int((ok & (dq < cut)).sum()),
+                                    "ours_frac_off_by_0.05": float((np.abs(q[ok & (dq < cut)] - 1) > .05).mean()),
+                                    "interp_test_n": int((fin & (dte < cut)).sum()),
+                                    "interp_test_frac_above_0.05": float((np.abs(e_all[fin & (dte < cut)]) > .05).mean())}
+               for cut in (0.02, 0.05, 0.1, 0.2, np.inf)}
     edges = [250, 300, 340, 360, 400, 500, 700, 1000, 1300, 1600]
     r["v4_gg_hh_loop_250-6000GeV"] = {"n": int(mhh.size), "n_in_kit_grid": int(ok.sum()), "interp_check": interp_check,
         "frac_off_by_0.05": float((np.abs(q[ok] - 1) > .05).mean()), "frac_off_by_0.1": float((np.abs(q[ok] - 1) > .1).mean()),
         "median_all": float(np.median(q[ok])),
+        "off_by_distance_to_grid_node": by_dist,
         "alphas_range": [float(a.min()), float(a.max())],
         "ours_over_kit_born_at_alpha_s_mHH_over_2": {f"{lo}-{hi}": {
             "n": int(((mhh >= lo) & (mhh < hi) & ok).sum()),
