@@ -71633,10 +71633,11 @@ entries:
       run FA-jeanzay-8618318d, 64000 steps, target 4.5 h): when it ends, read its validation curve (falling, no spikes), copy
       runs/ltu_pre_vb_L22/trial_0000 (models, config.yaml, data_stats.json, particle_tokenizer.json) to CC and lxplus by site
       copy, then the 5 ftLvb searches by drive.py once the CPU launch-path check on the built u u~ -> d d~ g pool has passed'
-    31: 'Kraemer (5) mixture pool: probe FA-ccin2p3-3fcab1d1 (recipes/ltu_uuddg_pools_probe.yaml @97093e3582, CPU CC, target
-      1 h) after the second probe FA-ccin2p3-ac264120 failed on the same class of bug (tools/nlo_virtual_pipeline.py main:
-      branch-local ''import json''; fixed 1bad12053 with tests/test_no_local_import_shadow.py); then full pool, coverage,
-      copies, CPU launch-path check, 30 fixed-lr runs as in the passed design'
+    31: 'Kraemer (5) mixture pool: probe FA-ccin2p3-3fcab1d1 passed (unusable 0, 1.0 MadLoop call per kept event); full pool
+      FA-ccin2p3-acf81200 COMPLETED (50000/5000/5000 _smix, unusable 0, BORN_OF_POOL n_unusable 0 max_rel 0, LTU_VB finite
+      1, train neg 0.574 std_ln 1.22); coverage flat vs _smix CPU job ccj_05ec458b183e (re-run the same site run --job command
+      to read); copies to Jean Zay and lxplus (detach ltu_uuddg_smix_copy); then the CPU launch-path check of the scrvb/ftLvb
+      d4 configs on the _smix pool and the 30 fixed-lr runs as in the passed design'
     32: 'Widened V/B lr searches (D791, D792 V/B only; design passed 15:43 UTC): the 45 searches widened to [c/10,10c] (8c3909228,
       sweep/widen_lr.py), drive.py over the 45 with --n-trials 16 --wave-sizes 3,3,2,3,3,2 (detach ltu_vb_widen_drive, started
       16:51 CET), target 3 h, 122 GPU-h; then the read per the design''s outcome (beyond the cell''s seed spread and outside
@@ -76896,9 +76897,8 @@ entries:
       feeds: whether one-loop 2->2 pretraining lowers the error on one-loop u u~ -> d d~ g on V/B against scratch V/B (Kraemer
         (5))
       if:
-      - 'probe passes (certification, unusable <= 2%, ~2.75 MadLoop calls per kept event): full pool sized from the probe''s
-        s per kept event'
-      - 'probe fails: read its log, fix, rerun the probe'
+      - 'copies done: CPU launch-path check, then the 15 scratch runs (the fine-tunes after step 30)'
+      - 'a copy fails: read its log, redo it'
     32:
       feeds: 'D791/D792: whether the V/B cells'' lr optima are resolved; D799: the lr each cell is retrained at on the mixture
         pool'
