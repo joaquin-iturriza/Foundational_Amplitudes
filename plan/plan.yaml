@@ -30950,6 +30950,16 @@ entries:
       kit_final_ttvirt -> sweep/drive.py --config sweep/sweep_config_kit_final_ttvirt.yaml --sites ccin2p3 lxplus (state sweeps_local/kit_final_ttvirt),
       read as step 29. Reference copy kit_refs_copy done (E16383): 5 earlier run dirs on CC runs/kit_refs_maitre/ for step
       28''s revision. Sidecar listing rerun as ccj_51cd6463f7e6 (slurm 65844693, 7200 s) by the worker.'
+  - at: '2026-12-04T17:27:16+00:00'
+    text: '2026-12-04 ~19:30 step 26: Joaquin 2026-12-04 on the protocol-A curves: ''I don''t understand why these be flagged
+      without looking at the train loss too, but to me they look perfectly fine''. RETRACTED: the ''listed apart per the design''s
+      5x rule'' of u u~ g, t t~ virtual and t t~ Born in finding 2026-12-04T16:45; no half-lr rerun. The jumps quoted there
+      (8.1x, 3.6x, 31.6x, 30.7x) are validation over its running minimum (tools/kit_zoom.py stability), not one-point jumps.
+      New rule (tools/kit_curves.py blowup @802646b39, used by kit_curves jumps and kit_zoom stability; tests/test_kit_blowup.py
+      4 cases: validation-only 20x jump clean, joint unrecovered jump blew up, joint recovered jump clean, no train curve
+      reported): a run is listed apart only when validation and training mu-MSE both sit above 5x their running minimum at
+      one evaluation and the final validation stays above 2x the minimum before it; recorded in the step-26 design (PASS 2026-12-04
+      ~18:50). final_A''s training curves re-read (kit_curves runs, CPU job ccj_72a9eb4dd695) to apply it.'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '28': agent a18609cd05e5f5890 (sidecar repair, listing ccj_51cd6463f7e6 slurm 65844693, 7200 s); CPU check ccj_cb6434792d19;
