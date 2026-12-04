@@ -68436,6 +68436,28 @@ entries:
       D685 and D709 (the departures are timing ablations); measured spread 0.8% (LLoCa Z+1g repeat in FA-ccin2p3-513453b4);
       Joaquin 2026-12-02 'I was also sent this, I assume this is what his claude session gathered from going through the repo'
       (0.93M, 1.07M, A30).
+    fix_at: '2026-12-04T00:04:47+00:00'
+    fix: 'Timing profile zng_slim_speed2 (step 24 follow-up). The job itself is sound and cheap (12 runs, about 0.3 GPU-h;
+      4 anchors plus 8 variants counted in scripts/job_step_profile.sh at 64ff49ed9; lgatr slim takes num_heads 4 and 8 at
+      52/104 through v//heads, s//heads). The measure moves (prof513.log: slim 40/80 127.2->107.0 ms, Adam 127.2->84.6, LLoCa
+      diagrams 70.8->83.1) and the in-job spread is 0.8% (62.1 vs 62.6 ms). Three things to change before it runs. (1) Nothing
+      waits that does not need what it waits for (check 19, and check 0): the questions on Suprio''s side (his slim head count,
+      his GPU, dtype, and what his hours count: wall time with validation and data loading, or steps) do not read this job''s
+      output, yet the design sends the head count only on a yes and the rest only on a no. Ask them to Joaquin now, in parallel
+      with the job. (2) Write the outcome against what the first profile already predicts (check 4, check 0). The slim Z+4g
+      op table in prof513.log gives attention as xformers backward 11.9 ms/step plus forward 4.2 ms/step, out of a 127.2 ms
+      step. Even with attention free, slim is at least about 111 ms against LLoCa''s 70.8, a ratio of at least about 1.57,
+      so no head count can reach the 0.95 to 1.01 band. Say that the heads arm measures how much the large-head-dim kernel
+      costs (part of ''why is slim slower''), not a route into the band. Give the expected ratio of the combined pair from
+      the single changes (slim Adam 84.6 times the 40/80 factor 0.84 is about 71 ms; LLoCa Adam 48.1 times h7/h8 0.94 is about
+      45 ms, about 1.58; LLoCa with diagrams about 1.35), and read the result against that prediction (interaction or not).
+      (3) Settings that differ from the named sweep configs (check 18): the design names iterations=300 and evaluation/sigma
+      stage off, but not training.increment_steps=null, ++training.track_train_eval=false, run_name/base_dir and the hydra
+      output keys from COMMON. List them with their reason (timing only, same for every arm). Recommended, serving Joaquin''s
+      ''What you say is not what suprio sees'' (his A30): the same op table shows slim''s GPU busy 87.6 ms of a 127.2 ms step
+      and LLoCa''s 40.6 of 70.8. Both are partly host-bound (about 5.7k kernel launches per slim step), so the ratio may depend
+      on the host and GPU. Running the four anchors on a second GPU type that site pick offers (another site''s GPU) in the
+      same batch would test that directly, at about 0.1 GPU-h, instead of leaving it as a question nobody can answer.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
