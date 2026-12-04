@@ -223,14 +223,29 @@ def runs_of(z, p, a, k, sfx_map):
 
 
 def short_better():
-    """The cells whose D774 short reruns beat the searched runs beyond the band (data/short_verdict.json, shortcmp): only
-    those replace the searched runs (the design's outcome, 2026-12-04 02:14); 'within' and 'worse' cells keep them."""
-    f = os.path.join(HERE, "data", "short_verdict.json")
-    out = set()
-    for key, c in (json.load(open(f))["cells"] if os.path.exists(f) else {}).items():
-        if c["verdict"] == "rerun better":
-            arm, p, d = key.split("/")
-            out.add(f"{arm}_{p}_{d}__{c['trial']}")
+    """The cells whose D774 short reruns replace the searched runs: chosen per cell on validation, never on test
+    (coordinator 2026-12-04: choosing on test error biases the number the figure shows): the 3-seed median of each run's
+    best val_loss_no_reg (min of its validation curve, the checkpoint-selection metric) of the reruns below that of the
+    searched runs (first-8 best and its seed reruns). Curves from data/train_curves_cells.json (train_curves.py fetch);
+    a cell missing a curve on either side keeps the searched runs. The choice and both medians in
+    data/short_choice.json."""
+    have = json.load(open(os.path.join(HERE, "data", "train_curves_cells.json")))
+    out, rec = set(), {}
+    for key, c in SHORTS.items():
+        s, tr = c["sweep"], c["trial"]
+        hp = tr.split("_")[1]
+        res42 = [f for f in have if f.startswith(f"sweeps/{s}/results/hp{hp}_t")]
+        searched = res42[:1] + [f"runs/{s}/{tr}{x}/result.json" for x in ("_reruns43", "_reruns44")]
+        rerun = [f"runs/{s}/{tr}{x}/result.json" for x in SSEEDS.values()]
+        v = {n: [min(have[f]["val_curve"]) for f in fs if f in have] for n, fs in (("searched", searched), ("rerun", rerun))}
+        ok = len(v["searched"]) == 3 and len(v["rerun"]) == 3
+        med = {n: float(np.median(x)) if x else None for n, x in v.items()}
+        pick = "rerun" if ok and med["rerun"] < med["searched"] else "searched"
+        rec[key] = {"val_median": med, "n": {n: len(x) for n, x in v.items()}, "chosen": pick}
+        if pick == "rerun":
+            out.add(key)
+    json.dump({"src": "analysis/loop_transfer_uudd/transfer_read.py short_better", "cells": rec},
+              open(os.path.join(HERE, "data", "short_choice.json"), "w"), indent=1)
     return out
 
 
@@ -503,6 +518,7 @@ def sofar():
     for p in PROBES:
         fig, ax = ps.figure(1)
         any_part = any16 = any8 = any_short = False
+        part_marker = "o"
         for a in STY:
             for which, (fam, f) in runs.items():
                 z = np.load(os.path.join(HERE, "data", f))
@@ -540,19 +556,22 @@ def sofar():
                         if KS[i] < 7 or not n[i]:
                             continue
                         prev = [j for j in range(i) if n[j]][-1:]
-                        ax.plot(d[prev + [i]], m[prev + [i]], ls=":" if steps[i] == 16000 else "--", color=STY[a]["color"])
+                        ax.plot(d[prev + [i]], m[prev + [i]], ls="-." if steps[i] == 16000 else "--", color=STY[a]["color"])   # dash-dot vs dashed: a dotted 16000 segment read as the dashed one (cold read 2026-12-04)
                         if i in full:
                             ax.plot(d[[i]], m[[i]], ls="none", **STY[a])
                         any16 = any16 or steps[i] == 16000
                         any8 = any8 or steps[i] != 16000
                     # a cell with fewer than 3 seeds read: open marker (repo-reviewer f407d0b67)
                     # white face on top of every line: an open marker stays open where filled ones of other arms overlap it
-                    ax.plot(d[part], np.array(m)[part], ls="none", mfc="white", mew=1.0, ms=1.4 * plt.rcParams["lines.markersize"], zorder=10, **STY[a])
+                    # hollow (no face): a filled point of another arm under it stays visible (cold read: a diamond hid behind a square)
+                    ax.plot(d[part], np.array(m)[part], ls="none", mfc="none", mew=1.0, ms=1.4 * plt.rcParams["lines.markersize"], zorder=10, **STY[a])
+                    if part and not any_part:
+                        part_marker = STY[a]["marker"]   # the key shows the shape the open markers have
                     any_part = any_part or bool(part)
                     # a D774 short rerun (fewer steps than the design's horizon) carries a black ring and its own key
                     sh = [i for i, x in enumerate(short) if x]
                     ax.plot(d[sh], m[sh], ls="none", marker="o", mfc="none", mec="black", mew=1.0,
-                            ms=2.0 * plt.rcParams["lines.markersize"], zorder=11)
+                            ms=2.0 * plt.rcParams["lines.markersize"], zorder=1)   # under the points: a ring never hides one
                     any_short = any_short or bool(sh)
                     ax.fill_between(d, lo, hi, color=STY[a]["color"], alpha=0.2, lw=0)
         zs = json.load(open(ZSJ))["cells"].get(p, {}) if os.path.exists(ZSJ) else {}
@@ -561,19 +580,22 @@ def sofar():
                 # a plotted segment, not axhline, so the y range takes it in
                 ax.plot(d[[0, -1]], [zs[a]["med_abs_ln"]] * 2, color=STY[a]["color"], ls="--", label=ZSHORT[a])
         if any16:   # legend key for the 16000-step segment
-            ax.plot([], [], ls=":", color="grey", label=r"$N_{\rm steps}=16000$")
+            ax.plot([], [], ls="-.", color="grey", label=r"$N_{\rm steps}=16000$")
         if any8:   # legend key for the 8000-step stand-ins at 10^3.5, 10^4
             ax.plot([], [], ls="--", color="grey", label=r"$N_{\rm steps}=8000$")
         if any_short:   # legend key for the short reruns
             ax.plot([], [], ls="none", marker="o", mfc="none", mec="black", mew=1.0,
-                    ms=2.0 * plt.rcParams["lines.markersize"], label=r"$\eta_{\rm law}$, $N_{\rm steps}=1.05\,N_{\rm min}$")
+                    ms=2.0 * plt.rcParams["lines.markersize"], label="shorter rerun")   # short, so the legend fits two columns (the caption says how it was chosen)
         if any_part:   # legend key for the open markers
-            ax.plot([], [], ls="none", marker="o", mfc="none", color="grey", label=r"$n_{\rm seed}<3$")
+            ax.plot([], [], ls="none", marker=part_marker, mfc="none", color="grey", label=r"$n_{\rm seed}<3$")
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(YLAB)
         ps.process_label(ax, LAB[p])
         ps.layout(fig); ps.apply_headroom(fig)
-        ps.legend(ax, "lower left", ncol=2)   # two columns where they fit the box (ps.legend drops font, then columns)
+        # the corner covering the fewest points (cold read 2026-12-04: lower left stretched the y range 6-7 decades below
+        # the data); make_room then grows the range only as far as that corner needs
+        # two columns (cold read 2026-12-04: one column stretched the range 6-7 decades below the data)
+        ps.legend(ax, "lower left", ncol=2)
         ps.make_room(ax)
         ps.save(fig, os.path.join(FIG, f"{BASE}_{p}")); plt.close(fig)
     json.dump(out, open(os.path.join(HERE, "data", "transfer_sofar.json"), "w"), indent=1)
