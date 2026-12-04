@@ -138,9 +138,11 @@ def figures(z, cells, recs):
         for r, xl in REG.items():
             specs.append({"kind": "metric", "out": os.path.join(FIG, f"uuddg_region_{r}_d{k}"), "arms": arms,
                           "process": LAB, "xlabel": xl, "ylabel": T.YLAB, "yscale": "log",
-                          "xscale": "log" if r == "x_g" else "linear", "legend": "upper left", "room": True,
+                          "xscale": "log" if r == "x_g" else "linear", "legend": "upper left",
                           "records": [{"arm": a, "x": x, "y": y} for a in ARMS if f"{a}/d{k}" in cells
                                       for x, y in zip(*cells[f"{a}/d{k}"]["terciles"][r].values())]})
+            ys = [d["y"] for d in specs[-1]["records"]]   # headroom above the points for the legend and process label
+            specs[-1]["ylim"] = [min(ys) / 1.3, max(ys) * (max(ys) / min(ys)) ** 1.5 * 1.3]
     for s in specs:
         f = os.path.join(SPECS, os.path.basename(s["out"]) + ".json")
         json.dump(s, open(f, "w"), indent=0)
