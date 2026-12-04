@@ -70896,6 +70896,15 @@ entries:
       why: 'ALREADY-SENT: numbers carried by the 12-04 14:35Z message; the three figures were sent back for 2x2 redraw (skip
         records 14:36Z), not owed until redrawn'
       at: '2026-12-04T15:00:33+00:00'
+  - at: '2026-12-04T15:41:00+00:00'
+    text: '2026-12-04 ~16:50. D792 Z+ng widening: design PASS (design reviewer, after one FIX for disk and wall). Z+1g..3g:
+      the six local states widened by sweep/extend_sweep.py (--n-new 500 per added zone, observations kept): Z+1g [2e-4,2e-2],
+      Z+2g [4e-4,4e-2], Z+3g [6e-4,6e-2]; configs @18d2acf14 (search_space, n_trials 16); driver restarted as detach zng123_lr_widen
+      (--n-trials 16 --wave-sizes 3,3,2,3,3,2), wall target 48 h (zng123_lr_widen). Z+4g half (~104 GPU-h V100) held on Joaquin''s
+      price (plan ask, step 30). Slim Z+4g trials 6/7 (FA-jeanzay-d13c341f, -c9cc7475) sat 19 h PENDING (Priority) on Jean
+      Zay: the Z+4g driver had started 15:19, before drive.py''s held-home move rule (9ab01fe5b 15:46); restarted as zng4_lr_defaults_resume2
+      on current code; its rule on the 16:25 pick rows (CC 11 GPUs fitting, Jean Zay Slurm wait 182.8 h) returns ccin2p3 (evaluated
+      offline with sweep.drive.repick_dest). Both drivers were slowed by Jean Zay sync retries at start.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
