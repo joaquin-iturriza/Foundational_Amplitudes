@@ -70990,14 +70990,28 @@ entries:
   setup:
     lines:
     - text: 'Arms: 8 single-fidelity DyHPO lr-only searches, zng{1,2,3}_{lloca,slim}_lr_search (D771) and zng4_{lloca,slim}_lr_defaults
-        (D747); 8 trials each in waves [3,3,2], t_steps 200000; only training.lr searched (float_log)'
-      src: sweep/sweep_config_zng1_lloca_lr_search.yaml:13-25
+        (D747); 8 trials each in waves [3,3,2], t_steps 200000; only training.lr searched'
+      src: sweep/sweep_config_zng1_lloca_lr_search.yaml:13-63
       cited: 'sweep_name: zng1_lloca_lr_search base_config: ${PROJECT_DIR}/analysis/preproc_settle/zng_lloca_base n_trials:
         8 dyhpo: surrogate: gp n_candidates: 2000 objective_scale: auto seed: 42 n_startup: 3 total_budget: 10000 waves: [3,
-        3, 2] fidelity_schedule: t_steps: [200000]'
-      at: '2026-12-04T14:45:21+00:00'
+        3, 2] fidelity_schedule: t_steps: [200000] fixed_params: data.source: recipes data.processes_file: ${PROJECT_DIR}/recipes/zngarch_uq2_zg.yaml
+        data.train_subsample: ''null'' data.eval_subsample: ''null'' data.memmap: ''false'' data.target_physics_antenna: ''true''      #
+        arm A2 (launch.py ARM[''A2'']): Suprio''s T'' = log|M|^2 + (N-4) log s_hat - log K - log R data.target_physics_dim_ref:
+        shat data.target_physics_dim_only: ''true'' data.target_physics_orders: ''true'' data.target_physics_iden: ''true''
+        training.dtype: float32                  # default (was float64, Suprio''s) training.loss: HETEROSC training.heterosc_select:
+        mu_mse evaluation.train_subsample: 2000 seed: 42 plot: ''true'' warm_start_idx: ''null'' fine_tune.pretrained_path:
+        ''null'' training.optimizer: MuonAdamW training.betas: ''[0.9,0.999]''            # ours (config/default.yaml), Suprio''s
+        0.99 was his Adam''s training.scheduler: CosineAnnealingLR   # D685 (was WSD) training.cosanneal_warmup_frac: 0.1      #
+        D685 (was searched) training.cosanneal_eta_min: 1.0e-8       # D738 (was searched) training.muon_weight_decay: 0.01         #
+        D738 (was searched) training.regularization_lambda: 1.0e-8   # D685 (was searched) ema: ''false''                             #
+        D685 (was searched) data.shared_standardization: ''true''      # D737 (the base already pools) data.internal_mass_pdgs:
+        ''[23,6,25,24]''  # the config/ default (the base had [23,6,25]; no W in Z+ng, same inputs) model.use_diagrams: ''false''              #
+        D709 (the LLoCa base had it on) training.validate_frac: 0 training.validate_every_n_steps: 1000 training.es_patience:
+        100000000000000    # Suprio: no early stopping training.batchsize: 1024 range_extension: enabled: false search_space:
+        - {name: training.lr, type: float_log, low: 6.667e-04, high: 6.000e-03}   # [c/3, 3c] (HPO rule 2''s window shape),
+        c = 2.0e-03, set by hand (lr_law refuses 2e5 steps), reason in the header'
+      at: '2026-12-04T14:47:28+00:00'
       by: ac40f147246febf20
-      checked_at: '2026-12-04T14:47:24+00:00'
     - text: 'Windows [c/3,3c], lr float_log: Z+1g [6.667e-4,6.0e-3], Z+2g [1.333e-3,1.2e-2], Z+3g [2e-3,1.8e-2] (n=1..3 by
         hand, lr_law refuses 2e5 steps); Z+4g slim [7.95e-4,7.155e-3], Z+4g LLoCa [1.646e-3,1.481e-2] (centres the earlier
         searches'' bests, D747)'
