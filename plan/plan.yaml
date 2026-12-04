@@ -86258,9 +86258,10 @@ entries:
       if:
       - 'reviewer passes: merge, remove worktree, plan done'
       - 'reviewer asks for changes: fix on kit2l_checks, continue that reviewer'
-  step_waits: {}
+  step_waits:
+    '1': agent af6866df8b01322b4
   step_waits_at:
-    '1': '2026-12-04T17:16:57+00:00'
+    '1': '2026-12-04T17:27:28+00:00'
   ask: 'Scope: which of the four two-loop proposals (ladder tree->1L->2L on u u~ g g ~80 GPU-h; H2 targets for limit extrapolation
     ~27; t t~ 2-loop transfer from one loop ~15; g g -> H H two-loop ~10-20), and may the KIT two-loop files go to CC, Jean
     Zay and lxplus (our clusters only) to run it?'
