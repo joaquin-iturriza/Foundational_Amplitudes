@@ -86324,7 +86324,8 @@ entries:
     logs), and does dividing it out of V/B, a la R, beat plain V/B on the bulk and in the limits?
   status: running
   quotes: []
-  decisions: []
+  decisions:
+  - D805
   next: Read V/B against each limit variable (s_ij/s_hat, beta, sqrt s) on our one-loop pools (u u~ -> d d~ g mixture pool,
     the 2->2 targets) and the KIT t t~ file, against the universal terms from the literature (Catani I-operator, Catani-Dittmaier-Trocsanyi
     massive terms); report which survive with figures, then propose the R-like loop factor's definition
