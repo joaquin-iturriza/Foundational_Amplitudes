@@ -69520,9 +69520,10 @@ entries:
     '23': 'the main session sending them: figures and captions handed back by the owner 2026-12-04 (806866068)'
     '25': the driver detach zng123_lr_search3 (Jean Zay sync, then drive.py over the six searches; its DONE/FAIL event when
       all 48 trials end)
-    '26': FA-ccin2p3-baa372e1 (CPU launch check of job_step_profile.sh zng_slim_speed2 @3690ca557; earlier checks -75bdfe68
-      OOM on CPU at batch 1024, -74118623 showed slim 8 heads does not build under muP, variant dropped); on its clean end
-      submit the profile on CC interactive V100 and on Jean Zay (design PASS)
+    '26': FA-ccin2p3-e0b611fe (CPU launch check of job_step_profile.sh zng_slim_speed2, 3 h limit; FA-ccin2p3-baa372e1 hit
+      its 1 h limit on a slow htc node, 50-140 s per CPU step, every variant it reached built and stepped); on its clean end
+      submit the profile (STEP_PROFILE_SET=zng_slim_speed2, --hdr=--mem=32G --hdr=--time=01:15:00) on CC interactive V100
+      and on Jean Zay (design PASS), read slim/LLoCa per variant against the predictions in the design
   handoff:
     state: '2026-12-04 ~00:45 local. Step 24 (slim 1.4-1.8x LLoCa per step vs Suprio''s equal times): profile FA-ccin2p3-513453b4
       RUNNING on CC V100-SXM2 interactive (scripts/job_step_profile.sh STEP_PROFILE_SET=zng_slim_speed @145b73dd3; design
@@ -69867,7 +69868,7 @@ entries:
     '23': '2026-12-03T22:42:14+00:00'
     '24': '2026-12-03T23:38:57+00:00'
     '25': '2026-12-04T00:14:00+00:00'
-    '26': '2026-12-04T00:28:43+00:00'
+    '26': '2026-12-04T01:54:16+00:00'
   blocks: closing the slim-speed gap against his figure
   blocks_steps: *id003
 - id: loop_transfer_uudd
