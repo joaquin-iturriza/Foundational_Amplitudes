@@ -678,6 +678,12 @@ def versus(arms, ref, out_dir, tag):
                     continue
                 F = blk["fams"][f]["all"]; x = np.asarray(F["x"], float); y = np.asarray(_seedmed(F["arms"][k], "lnmed"), float)
                 recs += [{"arm": a[0], "x": float(u * sx), "y": float(v)} for u, v in zip(x, y)]
+                # the same arm over bulk_test binned in the family's variable (same 5-a-decade grid): the curve runs
+                # from inside the training range into the limit (Joaquin 2026-12-04, "show the training region clearly")
+                fv = FAMS[p[:-4] if p.endswith("_me2") else "ee_tt"][f][0]
+                B = blk.get("bulk_bins", {}).get(fv)
+                if B and k in B["arms"]:
+                    recs += [{"arm": a[0], "x": float(u * sx), "y": float(w)} for u, w in zip(B["x"], _seedmed(B["arms"][k], "lnmed"))]
                 i = -1 if sud else 0
                 rr = None
                 if ref_xy:
@@ -710,7 +716,7 @@ def spec(specs, out_dir, tag, name, p, recs, A, xlab, ylab, proc):
     specs.append({"kind": "metric", "out": os.path.join(out_dir, f"{tag}_{p}_{name}"), "records": recs,
                   "arms": {a[0]: a[3] for a in A if any(q["arm"] == a[0] for q in recs)}, "xscale": "log",
                   "yscale": "log", "xlabel": xlab, "ylabel": ylab, "process": proc, "process_loc": "lower left",
-                  "legend": "upper left", "room": True, "ylim": [min(ys) / 30, max(ys) * 30],
+                  "legend": "upper left", "room": True, "ylim": [min(ys) / 2, max(ys) * 2],   # room grows it for the legend
                   "xlim": [min(xs) / 2, max(xs) * 2]})
 
 
