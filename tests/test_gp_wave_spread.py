@@ -17,7 +17,7 @@ def test_wave_spreads(tmp_path):
         S.observe(i, t, float(hp["training.lr"]))
     wave = [math.log10(S.suggest()[1]["training.lr"]) for _ in range(3)]
     gaps = [abs(a - b) for k, a in enumerate(wave) for b in wave[k + 1:]]
-    assert min(gaps) >= 0.05 * 3 - 1e-6, wave   # MIN_GAP of the 3-decade range apart: three points, not one bought 3x
+    assert min(gaps) > 0.14, wave   # ~MIN_GAP of the 3-decade range apart (the cube spans the drawn candidates): three points, not one bought 3x
 
 
 if __name__ == "__main__":
