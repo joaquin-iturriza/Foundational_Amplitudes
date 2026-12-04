@@ -69847,6 +69847,67 @@ entries:
       (1.30e-5 at 5.8e-3) are 8.9e-5 at 1.8e-3 (6.9x) and 1.32e-4 at 1.2e-2 (10x). Its 8 more trials (about 36 GPU-h) are
       kept only because the decision ''Both z+ng and one loop get extended'' (D792) covers all of Z+ng. Say so in the design
       rather than leave it implicit.'
+  - at: '2026-12-04T15:36:49+00:00'
+    question: 'Joaquin 2026-12-04 ''Well, seems like the searches are not wide enough, that might also be why the one loop
+      searches also looked flat'' (D792: ''Both z+ng and one loop get extended''): with each of the 8 Z+ng lr-only searches
+      (zng{1,2,3}_{lloca,slim}_lr_search, zng4_{lloca,slim}_lr_defaults) widened from [c/3,3c] to [c/10,10c] (D792''s option
+      b for the loop searches, the same shape here) and 8 more guided trials each, is each search''s best lr bracketed by
+      worse trials on both sides, and where does the best move?'
+    prior: 'Searched docs/results.tex, plan, site decisions (widen, c/10, lr window, bracket, zng). State of the 8 searches
+      (sweeps_local/*/driver_state.json, 2026-12-04 16:30): Z+1g LLoCa 6/8 observed (re-read 16:35): 5.73e-10 (8.9e-4), 5.82e-10
+      / 3.2e-9 / 8.5e-9 (three wave-2 trials at the low edge 6.7e-4), 8.9e-6 (2.9e-3), 5.2e-6 (5.8e-3); its wave 3 (2 trials
+      at 9.67e-4, FA-jeanzay-a11088ec, -199dc864) went out at 16:30 in the old window and stays (inside the new one); Z+1g
+      slim 4 obs 1.4e-6/6.3e-7/1.3e-7/1.5e-7 at 8.9e-4/2.9e-3/5.8e-3/5.9e-3; Z+2g LLoCa 8.9e-5/1.3e-5/1.3e-4 at 1.8e-3/5.8e-3/1.2e-2;
+      Z+2g slim 7.9e-4/1.5e-4/1.2e-4 at 1.8e-3/5.8e-3/1.2e-2 (best at the upper edge); Z+3g LLoCa 5.7e-5 (2.7e-3), 7.8e-5
+      (8.7e-3), 1.74e-2 diverged at step 17004; Z+3g slim 6.9e-5/7.9e-5/6.8e-5 at 2.7e-3/8.7e-3/1.7e-2 (flat, best at upper
+      edge); Z+4g LLoCa 8/8: 4.3e-5 (2.2e-3), 3.4e-5 (7.2e-3 x2), 2.3e-4 (1.4e-2), 3.6e-5..5.1e-5 (7.1e-3..7.5e-3): 5 of 8
+      trials within 5% of one lr; Z+4g slim 6/8: 6.0e-5 (1.1e-3) 4.8e-5 (3.5e-3) 4.2e-5 (6.9e-3, 7.1e-3 x2) 5.5e-5 (7.2e-3),
+      2 queued at 7.0e-3. Finding 2026-12-04T14:32 (lr figures). Guided waves pile on one EI peak: fixed in sweep/dyhpo_sampler.py
+      d37180ccd (candidates within MIN_GAP = 1/20 of the cube of an in-flight trial are not offered; tests/test_gp_wave_spread.py:
+      old code put a wave at log lr -3.999/-3.997/-3.996, new -3.999/-3.849/-3.699). Old per-n search at batch 16384 (b1_search.json):
+      n=1 optimum 2.16e-3. loop_transfer_uudd''s D792 widening not yet launched.'
+    measure: 'Per search: the DyHPO objective, validation mu-MSE at the best checkpoint (heterosc_select mu_mse, base_experiment.py:1376-1384),
+      against peak lr, over all its trials (old and new). Bracketed: the best trial has a finished trial at lower lr and one
+      at higher lr, each with val mu-MSE > 1.51 x the best''s. Then each best scored on the 5e5 uq2 test events (median |log(|M|^2_pred/|M|^2_true)|,
+      delta plots, MSE_std; zng_collab_prelim.py) as step 25.'
+    check: 'The measure moves with lr on existing trials: Z+1g LLoCa 5.7e-10 at 8.9e-4 against 5.2e-6..8.9e-6 at 2.9e-3..5.8e-3
+      (x1e4); Z+2g slim 7.9e-4 at 1.8e-3 against 1.2e-4 at 1.2e-2 (x6.6); Z+4g LLoCa 2.3e-4 at 1.4e-2 against 3.4e-5 at 7.2e-3
+      (x6.8); LLoCa Z+3g at 1.74e-2 diverged. Flat where it is flat: Z+3g slim 6.8e-5..7.9e-5 over 2.7e-3..1.7e-2.'
+    fixed: 'Every key of the 8 configs (setup record lines 1-9: data uq2, target R, HETEROSC mu_mse selection, MuonAdamW,
+      cosine 10% warm-up to 1e-8, batch 1024, 2e5 steps single fidelity, float32, seed 42, validation every 1000 steps, base
+      configs zng_lloca_base / zng_slim_base with slim layout 2.0); only the training.lr range changes, [c/3,3c] -> [c/10,10c]
+      with each search''s own c (Z+1g 2e-3, Z+2g 4e-3, Z+3g 6e-3, Z+4g LLoCa 4.937e-3, Z+4g slim 2.385e-3), by sweep/extend_sweep.py
+      on sweeps_local/<name> (observations kept, 1000 new candidates in the added zones), the sweep configs'' search_space
+      edited to match; n_trials 8 -> 16, waves 3,3,2,3,3,2 (drive.py --n-trials 16 --wave-sizes 3,3,2,3,3,2); the 6 n<=3 searches''
+      still-unissued wave-3 trials (2 each) also draw from the widened window; the GP suggestion now keeps MIN_GAP from trials
+      in flight (d37180ccd). Same drivers'' arguments otherwise (--allow-jeanzay, --disk-gb 0.1, --poll 300), restarted after
+      the extension.'
+    control: 'Each search''s own finished trials at [c/3,3c], kept in the same surrogate state: the new trials are judged
+      against them, same data, steps, seed and network.'
+    seeds: Seed 42 per trial, one seed (D645), as the 8 searches.
+    outcome: 'Yes (bracketed, both neighbours > 1.51 x best): that search''s best is final; score it (step 25) and redraw
+      zng_lr_search, the curves and zng_collab with it. No, best on a new edge (c/10 or 10c): the search is extended again
+      by one decade on that side (designed then). Flat (all within 1.51x over two decades): the lr does not matter there at
+      this precision, stated with the figure. COST: per trial V100 GPU-h (D749 first-1000-step rates x 2e5 + ~0.3-0.4 h stages):
+      LLoCa n=1..3 4.5, n=4 5.0; slim n=1 6.5, n=2 6.9, n=3 8.2, n=4 8.0; 48.1 GPU-h per trial across the 8 searches, x 8
+      = ~385 GPU-h V100 (A100/H100 ~0.7x), of which Z+1g..3g (6 searches, 35.1 GPU-h per trial-set) ~281 GPU-h go out under
+      D773 (''don''t ask me about the cost of the Z+1-3g, just send it'') and Z+4g (2 searches, 13.0 GPU-h per trial-set)
+      ~104 GPU-h is above the 100 GPU-h cap a decision naming the work allows (D792 names it, no cost waiver for Z+4g: D747):
+      its price goes to Joaquin first and the Z+4g extension waits on his answer; its state is extended only then; WALL per
+      search from its own remaining waves (re-read 2026-12-04 16:40, driver_state.json): Z+1g LLoCa wave 3 issued (2 at 9.67e-4),
+      then 3 new waves (3,3,2); the other five n<=3 searches have wave 2 in flight (queued on lxplus, its wait ~6.6 h), then
+      wave 3 (2) and 3 new waves: 5 waves left x up to 8.2 h (slim Z+3g, the slowest) + ~6.6 h queue on the first = ~48 h
+      for the n<=3 batch at site pick''s width (target recorded with plan target zng123_lr_widen --wall 48), LLoCa n<=3 (4.5
+      h/trial) ~30 h. Z+4g (after Joaquin''s answer): 3 waves x 8.0 h = ~24 h. DISK 0.1 GB per trial alive, at most 8 searches
+      x 3 = 24 trials at once = 2.4 GB, against free disk read 2026-12-04: CC /sps/lpnhe 97 GB (df), Jean Zay fswork 4.9 TB,
+      lxplus EOS 2.2 PB; no shared cache (trials read the uq2 h5 pools directly, in memory). Z+2g LLoCa is already bracketed
+      by this rule (best 1.30e-5 at 5.8e-3; 8.9e-5 at 1.8e-3 is 6.9x, 1.32e-4 at 1.2e-2 is 10x): its 8 more trials (~36 GPU-h)
+      run because D792 names every Z+ng search (''Both z+ng and one loop get extended''), not because the rule needs them.'
+    sources: '1.51x <- the val-MSE seed spread of step 18''s bar (measured, conservative for the median); [c/10,10c] and 8
+      more trials <- D792 ''Both z+ng and one loop get extended'', option b as named for the loop searches; 100 GPU-h <- CLAUDE.md
+      GPU budget (D153, D242): above it the price goes to Joaquin before submission; Z+1g..3g cost <- D773; Z+4g cost cap
+      <- CLAUDE.md GPU budget (D153, D242: a decision naming the work, under 100 GPU-h)'
+    cells: 'n: 1,2,3,4; network: lloca, slim (each search''s existing trials kept; 8 more trials each)'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
