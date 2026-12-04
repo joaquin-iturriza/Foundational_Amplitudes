@@ -70572,6 +70572,7 @@ entries:
     '27': '2026-12-04T03:11:17+00:00'
   blocks: closing the slim-speed gap against his figure
   blocks_steps: *id004
+  checked_until: '2026-12-04T13:56:26+00:00'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
