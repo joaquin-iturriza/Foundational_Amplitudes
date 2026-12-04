@@ -74386,6 +74386,14 @@ entries:
       validations 50, 60 and 53 of 103 (data/not_well_trained.json), i.e. steps ~2200-2700 of 4576, before that run's plateau
       from ~3000 (mu-MSE there ~5e-3 against the 4e-3 plateau, read from the plot; the seed-42 run in not_well_trained.json
       may not be the plotted trial_0019: not checked)."
+  - at: '2026-12-04T10:40:34+00:00'
+    text: 'Kraemer and Butter, Zulip 2026-12-04 9:25 (pasted by Joaquin, ''this should be recorded''), text whole in backups/mk_loop_targets/mk_zulip_2026-12-04_0925.txt
+      (gitignored): (1) V/B from scratch is the baseline every pretraining must beat; (2) tree-level pretraining cannot beat
+      it; (3) one-loop ee->qq cannot help (constant K); transfer from uu->ZZ, qq->tt to uu->dd open, checked by the V/B pretraining
+      runs; (4) value of 2->2 to 2->2 transfer unclear; (5) proposal: pretrain on one-loop 2->2 (incl. uu->dd), fine-tune
+      V/B on uu->ddg against scratch V/B on uu->ddg; gg->HH two-loop idea (K_infty x one-loop(m_t) pretraining, gg->Hj) with
+      Butter''s objection (LO cancellations, spiky K near triangle interference). Not a decision of Joaquin''s; no work started
+      from it.'
   handoff:
     state: '2026-12-04 ~11:00 CET (owner aaafda9f362f229fd, closing at the context limit). Final V/B figure: figs_shstd/ltr_vb_sofar
       (one solid line per arm, training length unmarked per Joaquin; the targets in one column, the legend in the top panel;
