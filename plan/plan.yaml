@@ -86416,8 +86416,8 @@ entries:
       cited: '3. Renormalization scale:   mu_R^2 = s   per event   (muR2 == s in both .dat files).'
       at: '2026-12-04T17:51:49+00:00'
       by: a5ca8f3ed766c104f
-    - text: No heavy-quark mass-scheme shift in pools made after D111; pools made before it store c0 + C_F(3 ln(s/m^2)+5)
-        for the first massive final (stored_shift_mass)
+    - text: No heavy-quark mass-scheme shift in pools made after D111; older pools store c0 + C_F(3 ln(s/m^2)+5) for their
+        first massive final of any kind, except catalog_v3, loop-induced, electroweak and no_shift entries (m=0)
       src: tools/nlo_virtual_pipeline.py:548-562
       cited: 'def scheme_shift_mass(cfg): """The mass m of the mass-scheme shift C_F(3 ln(s/m^2) + 5) that virt_evaluator
         adds to c0: 0 for every entry. Every one-loop pool stores MadLoop''s own finite part, no shift on any leg (D111, extended
@@ -86428,7 +86428,7 @@ entries:
         Read only to correct those pools.""" # no_shift: MadLoop''s own finite part (D111), kit_benchmark''s one-loop top
         pairs, in the KIT target''s convention if cfg.get("_v3") or cfg.get("loopind") or cfg.get("ew") or cfg.get("no_shift"):
         return 0.0 return next((m for m in cfg["m_finals"] if m and m > 0), 0.0)'
-      at: '2026-12-04T17:50:54+00:00'
+      at: '2026-12-04T17:51:51+00:00'
       by: a5ca8f3ed766c104f
     - text: Colour constants C_F=4/3, C_A=3, T_F=1/2, gamma_q=3/2 C_F, gamma_g=(11 C_A - 4 T_F n_f)/6 with n_f=5
       src: tools/nlo_conventions.py:110-118
