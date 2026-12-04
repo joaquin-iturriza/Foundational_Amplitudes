@@ -30879,6 +30879,22 @@ entries:
       its end: job_kit.sh <ds> 100000 1831 A training.lr=0.0461 tag=final_slim, KIT_PARENT=defaults KIT_SELECT=config, --time
       01:30:00, target final_A 0.6 h x 4 recorded. Step 28 CPU checks ccj_7ce4435370e4 (resubmitted as slurm 65809279 by the
       read call) and ccj_31c68779ecc1 (RUNNING 46 min) not finished.'
+  - at: '2026-12-04T15:54:54+00:00'
+    text: '2026-12-04 ~17:00 step 26 batch final_A submitted to CC (site pick: ccin2p3 4 jobs, ~1.5 h): u u~ g FA-ccin2p3-2e3e48ef,
+      u u~ g g FA-ccin2p3-f6408cdc, t t~ virtual finite FA-ccin2p3-c8c15607, t t~ Born FA-ccin2p3-dab6bfde; scripts/job_kit.sh
+      <ds> 100000 1831 A training.lr=0.0461 tag=final_slim, env KIT_PARENT=defaults KIT_SELECT=config, --time 01:30:00 (code
+      @a162e457f9; u u~ g @900cb532b7: its first submission died in the GitHub push, ''remote unpack failed'', and spent a
+      pick unit; repicked). Launch path check FA-ccin2p3-3ca7bdcd COMPLETED (htc CPU, 2 steps, 2000 events): KIT_DONE rc=0,
+      kit_benchmark/{predictions.h5,kit_result.json} written; CPU scoring of 1.2e6 strata predictions 640 s. submit_guard
+      gap: its launch check reads only runs.db, so a site run --job check never counts, though its refusal text offers it;
+      the route that counts is a registered CPU run, site submit <site> FA <script> --est-gpu-hours 0 --hdr=--gres= --hdr=--mem=16G
+      (CC: --gres= on the command line overrides the script''s GPU header, partition htc). A text fix to the refusal (scratchpad
+      kit3/submit_guard_text.diff) was refused at commit by review-backlog (repo-reviewer pillar overdue with 4 uncommitted
+      files of other agents) and reverted. Step 28: CPU check ccj_7ce4435370e4 (q q~ g parent) failed on a stale alpha_s sidecar
+      ee_uu_25-1000GeV_train_amplitudes.alphas.npy (1000 rows, 2026-10-23) for a pool of 100000 (rebuilt 2026-11-27): repair
+      by a mechanical-worker (scan, delete_debris --manifest, write_own_alphas). ccj_31c68779ecc1 (t t~ parent) hit its 3600
+      s CPU limit in training (1411 pools; iteration 1 at 753 s), rerun as ccj_cb6434792d19 with --timeout 14400. Step-28
+      design recorded, under review.'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '28': FA-ccin2p3-3ca7bdcd (then step 26's batch 1 goes, which frees the design slot); CPU checks ccj_7ce4435370e4, ccj_31c68779ecc1
