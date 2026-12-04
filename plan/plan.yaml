@@ -28993,7 +28993,16 @@ entries:
       some merit to having a particular preprocessing that handles the limits for one loop processes that survive after V/B,
       if there are any, I'm not sure.'; finding 2026-12-04 on kit_benchmark (V/B limits)
     blocks: nothing
-    blocks_steps: &id002 []
+    blocks_steps: []
+  - ask: 'Scope: e+e- -> t t~ Born has neither the Maitre LLoCa nor the log-invariant MLP; show the Born figures with L-GATr
+      slim + R alone, or add the earlier LLoCa run on target R as its comparison?'
+    at: '2026-12-04T17:45:03+00:00'
+    searched: 'site decisions: D803 names the three arms; none on the Born, where two of them do not exist'
+    prior: D803 'Also, could you do only lloca with maitre, mlp log invariants, and lgatr slim + R?'; finding 2026-12-04 on
+      kit_benchmark (protocol A at the final setup)
+    blocks: the t t~ Born figures (step 31)
+    blocks_steps: &id002
+    - 31
   owner:
     agent: a2ddfb56a28fda6da
     state: working
@@ -38297,14 +38306,13 @@ entries:
     '29': '2026-12-04T16:52:38+00:00'
     '30': '2026-12-04T17:41:28+00:00'
     '31': '2026-12-04T17:41:29+00:00'
-  ask: 'Scope: build a one-loop preprocessing that divides V/B by its surviving Coulomb (C_F pi^2/beta) and Sudakov (C_F ln^2(s/m_t^2))
-    terms?'
-  waiting_since: '2026-12-04T17:30:21+00:00'
-  searched: 'site decisions: none on a post-V/B preprocessing; CLAUDE.md: nothing'
-  ask_prior: no decision (searched site decisions for preprocessing after V/B); his 2026-12-04 words 'Perhaps there is still
-    some merit to having a particular preprocessing that handles the limits for one loop processes that survive after V/B,
-    if there are any, I'm not sure.'; finding 2026-12-04 on kit_benchmark (V/B limits)
-  blocks: nothing
+  ask: 'Scope: e+e- -> t t~ Born has neither the Maitre LLoCa nor the log-invariant MLP; show the Born figures with L-GATr
+    slim + R alone, or add the earlier LLoCa run on target R as its comparison?'
+  waiting_since: '2026-12-04T17:45:03+00:00'
+  searched: 'site decisions: D803 names the three arms; none on the Born, where two of them do not exist'
+  ask_prior: D803 'Also, could you do only lloca with maitre, mlp log invariants, and lgatr slim + R?'; finding 2026-12-04
+    on kit_benchmark (protocol A at the final setup)
+  blocks: the t t~ Born figures (step 31)
   blocks_steps: *id002
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
