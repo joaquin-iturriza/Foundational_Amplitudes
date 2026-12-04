@@ -44,7 +44,7 @@ run() {   # name, config dir, overrides...
     # result_path into the profile's own dir: the source trial's config names its sweep's result file, and this
     # job writing there on 2026-10-22 replaced hp58's recorded val_loss (sweep/prune.py then deleted its model)
     python run.py --config-path "$PROJECT_DIR/$dir" --config-name "${CFG_NAME:-config}" run_dir="$OUT/$name" "${COMMON[@]}" "$@" \
-        training.result_path="$OUT/$name/result.json" training.is_dyhpo_run=false \
+        training.result_path="$OUT/$name/result.json" training.is_dyhpo_run=false $STEP_PROFILE_TAIL \
         > "$OUT/$name.log" 2>&1
     local fin prof
     fin=$(grep -a -m1 "Finished training" "$OUT/$name.log" | sed 's/.*Finished training: //')
@@ -73,7 +73,9 @@ for k, v in c["fixed_params"].items():
     print("++%s=%s" % (k, str(v).replace("${PROJECT_DIR}", P)))
 PY
     }
-    # STEP_PROFILE_ITERS: a short CPU launch check of the same script (submit_guard launch check), e.g. 2
+    # STEP_PROFILE_ITERS + STEP_PROFILE_TAIL: a short CPU launch check of the same script (submit_guard launch check):
+    # ITERS=2, TAIL="++training.batchsize=64 ++evaluation.batchsize=64 ++data.train_subsample=2000 ++data.eval_subsample=2000"
+    # (TAIL goes last, after the variant's own overrides; the CPU dense attention mask at batch 1024 was OOM-killed at 32G)
     COMMON=(run_name=null base_dir="$PROJECT_DIR" training.increment_steps=null training.iterations="${STEP_PROFILE_ITERS:-300}" evaluate=false
             ++training.heterosc_sigma_stage_steps=0 ++training.track_train_eval=false
             "hydra.output_subdir=null" "hydra.run.dir=." "hydra/job_logging=none" "hydra/hydra_logging=none")
