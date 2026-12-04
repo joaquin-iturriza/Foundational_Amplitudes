@@ -10,7 +10,7 @@ cluster:
   time: 00:15:00
 paths: null
 sweep_name: ltumk_shstd_ftLvb_uubar_ddbarg_qcdborn_nlo_d5
-n_trials: 8
+n_trials: 1
 dyhpo:
   n_candidates: 200
   seed: 1674942272
@@ -80,20 +80,10 @@ fixed_params:
   data.processes_file: ${PROJECT_DIR}/recipes/transfer_probe_uubar_ddbarg_qcdborn_nlo.yaml
   data.train_subsample: 316
   fine_tune.lr_scale: 1.0
+  training.lr: 0.00457
   fine_tune.pretrained_path: ${PROJECT_DIR}/runs/ltu_pre_vb_L22/trial_0000/models/model_run0_best.pt
   fine_tune.target_stats: parent_shared
   fine_tune.offshell_stats: parent
 range_extension:
   enabled: false
-search_space:
-- name: training.lr
-  type: float_log
-- name: training.batchsize
-  type: categorical
-  choices:
-  - '9'
-  - '39'
-  - '158'
-lr_law:
-  setting: fine-tune
-  d_train: 316
+search_space: []
