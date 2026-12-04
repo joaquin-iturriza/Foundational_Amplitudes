@@ -69909,9 +69909,6 @@ entries:
   - D736
   - D761
   next:
-    11: 'Zero-shot lines (Joaquin 2026-12-03 ''could you plot the zero shoot performance as a horizontal line of each pretrained
-      model?''): 4 eval-only Jean Zay jobs (zero_shot_parent.py --split test --eval-subsample 5000; T on the 3 targets, TL1/2/3
-      on theirs), then transfer_read.py zeroshot + sofar (7b29da776); hand back the 3 figures'
     13: 'Tree-level V/B arm (D748; Joaquin 2026-12-03 ''the tree level pretrained needs nothing more, just to be finetuned
       on V/B instead of the R preprocessing''): 9 searches sweep_config_ltumk_shstd_ftTvb_<target>_d4..6 from ltu_pre_shstd_T/trial_0000_r1
       (d7/d8 only at 16000 steps, step 15); CPU launch-path check ftTvb g g -> t t~ d4 on CC, then drive.py on every site
@@ -73406,7 +73403,6 @@ entries:
       shortened, early stop, trained past, overtrain, not well trained, horizon, validation minimum, 1.1 times (results.tex);
       horizon/shorter/min loss (site decisions).'
   step_waits:
-    '11': mechanical-worker a1748a0c9aeb88e64 (tree-level zero-shot resubmit and the sofar redraw)
     '13': 'detach ltu_fttvb_drive4 (restarted 07:20: u u~ -> Z Z d4 trial 5 requeued, then its last wave of 2; the other 8
       searches have 8 trials each)'
     '15': detach ltu_hz16k_drive8 (30 searches at 16000 steps; restarted 07:13 on drive.py's stall fix so the 13 trials idle
@@ -74199,13 +74195,6 @@ entries:
       caps_d774.py
     written: '2026-12-04T05:58:14+00:00'
   step_why:
-    11:
-      feeds: 'whether pretraining lowers the data needed on each one-loop target (D628): how much of it the parent gives with
-        no fine-tuning'
-      if:
-      - 'a zero-shot line at or below the fine-tunes at small D_train: the pretraining alone carries the gain, say so with
-        the figure'
-      - 'zero-shot lines far above every fine-tune: the gain comes from fine-tuning on the target, say so with the figure'
     13:
       feeds: 'D748: does the tree-level parent fine-tuned on V/B beat scratch V/B and the same parent on R; figures gain ''tree-level
         pretrained, V/B'''
