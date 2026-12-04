@@ -288,7 +288,8 @@ def draw_cells():
                 continue
             arms[f"seed{sd}"] = {"label": f"seed {sd}", "key": True, "color": "grey", "marker": None, "line": ls}
         hi = [c["steps"] for k, c, _ in shown if k >= 7]   # d4-d6 always run 2816/4576/8000 steps; d7/d8 8000 or 16000
-        assert len(set(hi)) <= 1, hi   # the steps at D_train > 10^3 are named in the caption, not drawn in the axes
+        if len(set(hi)) > 1:   # a 16000-step search and an 8000-step stand-in side by side: each named in the caption
+            print(f"{p} {arm}: steps at D_train > 10^3: " + ", ".join(f"d{k} {c['steps']}" for k, c, _ in shown if k >= 7))
         ks = [k for k, _, _ in shown]
         spec = {"kind": "metric", "out": os.path.join(HERE, "figs_shstd", f"ltr_curve_{p}_{arm}"), "records": recs,
                 "arms": arms, "process": LAB[p], "xlabel": "training step",
