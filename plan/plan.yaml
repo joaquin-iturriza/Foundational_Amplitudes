@@ -69945,10 +69945,6 @@ entries:
       and scratch V/B u u~ -> d d~ d6 trial_0171 s43/s44 (4dd1b37e, 72f9d6fa) on Jean Zay; the d7/d8 8000-step scratch V/B
       reruns were cancelled 2026-12-04 (only 16000-step runs count at 10^3.5, 10^4; step 15 replaces them); then LTR_FAM=ltumk_shstd_
       LTR_SITE=jeanzay transfer_read.py collect and sofar'
-    21: 'Joaquin 2026-12-04 00:43 ''Can you also please send me the figured for the lr optimization and the training curves
-      for the runs of the one loop study?'': per target and arm, every trial''s val_loss_no_reg against lr (series per D_train,
-      best marked, 8k/16k marked); and validation loss against step for each cell''s best run (seeds 42-44), one figure per
-      target and arm; sent as soon as drawn.'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -74005,11 +74001,6 @@ entries:
       if:
       - 'reruns end clean: collect and redraw sofar'
       - 'a rerun breaks: read its log, fix, resubmit'
-    21:
-      feeds: how the one-loop transfer arms compare
-      if:
-      - 'figures drawn: sent to Joaquin after cold read'
-      - 'a search has too few finished trials: drawn with what exists, marked'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
