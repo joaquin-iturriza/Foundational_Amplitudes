@@ -60478,6 +60478,10 @@ entries:
       flag a best in the window''s outer 10% (log lr) and extend that search toward the edge; score each best on the 5e5 uq2
       test events (median |log(|M|^2_pred/|M|^2_true)|, delta plots, MSE_std), curve test (tools/kit_curves.py sweep), redraw
       zng_collab_{lnratio,delta,mse} with the searched points beside the D749 versions, listing changes'
+    27: 'Send Joaquin the Z+ng lr-optimization plots (val mu-MSE vs lr per search, both networks, n=1..4), the training curves
+      of every finished trial and the D749 runs, and a preliminary final zng_collab figure from the best trial so far per
+      n (Joaquin 2026-12-04: ''Can you send me the plots for the lr optimization, training curves and a preliminary version
+      of the final figure for z+ng?'')'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -60976,6 +60980,11 @@ entries:
       if:
       - 'best beats its D749 run by >1.51x val MSE: the figures take the searched point'
       - 'within 1.51x: the D749 point stands'
+    27:
+      feeds: 'D672/D771: which network and lr on Z+ng, shown to Joaquin'
+      if:
+      - 'figures pass the cold read: sent to Joaquin one by one'
+      - 'a figure fails the cold read: back to the owner for redrawing'
   owner:
     agent: a052f8ccecf951a28
     state: working
