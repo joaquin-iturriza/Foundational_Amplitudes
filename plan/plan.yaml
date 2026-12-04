@@ -79999,17 +79999,18 @@ entries:
         8'
       at: '2026-12-04T15:38:40+00:00'
       by: a53d2453a0238b306
-    - text: 'Training: batch 8192, 134156 steps, MuonAdamW, muon_weight_decay 0.01, CosineAnnealingLR warmup 0.1, eta_min
-        1e-8, L2 reg 1e-8, EMA off, seed 42, validate_frac 0.01 (validation every 1341 steps)'
-      src: sweep/sweep_config_catcase_v4_qn.yaml:24-51
-      cited: 'model: lgatr_slim plot: ''true'' training.batchsize: 8192 evaluation.batchsize: 16384 training.validate_frac:
-        ''0.01'' training.get_ID: ''false'' training.regularization: L2 training.save_intermediate: ''false'' training.scheduler:
-        CosineAnnealingLR training.cosanneal_warmup_frac: 0.1 training.regularization_lambda: 1.0e-08 ema: ''false'' fine_tune.layer_decay:
-        0.9 training.muon_weight_decay: 0.01 training.cosanneal_eta_min: 1.0e-08 training.optimizer: MuonAdamW data.source:
-        recipes data.coupling_scalars: ''true'' data.internal_mass_scalars: ''true'' data.offshell_per_event: ''true'' data.shared_standardization:
-        ''true'' ++data.dimensionless_inputs: ''true'' ++data.target_physics_s0: 1.0 data.eval_subsample: 200 evaluation.train_subsample:
-        2000 training.loss: HETEROSC training.loss_aggregation: mean seed: 42'
-      at: '2026-12-04T15:38:40+00:00'
+    - text: 'Training: batch 8192 for t_steps 134156, MuonAdamW, muon_weight_decay 0.01, CosineAnnealingLR warmup 0.1, eta_min
+        1e-8, L2 reg 1e-8, EMA off, seed 42, validate_frac 0.01'
+      src: sweep/sweep_config_catcase_v4_qn.yaml:21-51
+      cited: '- 134156 fixed_params: data.data_path: ${PROJECT_DIR}/data/ model: lgatr_slim plot: ''true'' training.batchsize:
+        8192 evaluation.batchsize: 16384 training.validate_frac: ''0.01'' training.get_ID: ''false'' training.regularization:
+        L2 training.save_intermediate: ''false'' training.scheduler: CosineAnnealingLR training.cosanneal_warmup_frac: 0.1
+        training.regularization_lambda: 1.0e-08 ema: ''false'' fine_tune.layer_decay: 0.9 training.muon_weight_decay: 0.01
+        training.cosanneal_eta_min: 1.0e-08 training.optimizer: MuonAdamW data.source: recipes data.coupling_scalars: ''true''
+        data.internal_mass_scalars: ''true'' data.offshell_per_event: ''true'' data.shared_standardization: ''true'' ++data.dimensionless_inputs:
+        ''true'' ++data.target_physics_s0: 1.0 data.eval_subsample: 200 evaluation.train_subsample: 2000 training.loss: HETEROSC
+        training.loss_aggregation: mean seed: 42'
+      at: '2026-12-04T15:40:42+00:00'
       by: a53d2453a0238b306
     - text: 'Inputs: coupling_scalars, internal_mass_scalars, offshell_per_event, dimensionless_inputs on; internal_mass_pdgs
         [23,6,25,24]; shared_standardization on (one pooled mean and sigma); pools read through the memmap cache (data.memmap),
