@@ -75515,6 +75515,17 @@ entries:
     sources: D791, D792 (V/B only, 8 more trials), D795 (no reruns), D636, D613, D760, HPO rule 2 (lr_law), the 2026-12-02
       slim widening (E12698, folded.json of the two scrvb searches), seed spread from the seed 43/44 reruns (data/train_curves_cells.json,
       transfer_read_shstd.json), sibling preproc_settle (D792).
+    passed_at: '2026-12-04T15:43:27+00:00'
+    reviewer: 'Re-check after FIX: widen 45 V/B lr searches to [c/10,10c], +8 trials (D791/D792, no reruns D795). One change
+      (lr window; same search, seed 42, data, surrogate). Check 2: median-minus-best trial val_loss_no_reg 0.10..1.22 (median
+      0.35) in lr_edge_45b.txt. Check 3: seed spread of each cell''s first-8 best over seeds 42-44, 0.008..1.97 (median 0.35;
+      lr_edge.py @8ce0d255e from train_curves_cells.json), used per cell in the outcome bands (beyond the spread and outside
+      the old window = unresolved; within = re-draw; kept = resolved), no single-cell claim inside the band, count over 45
+      reported. Prior now cites the 2026-12-02 slim widening (E12698: both scrvb searches kept their first-8 best). Disk:
+      8 MB/27 files per trial, 360 trials 2.9 GB/<=9.7k files vs JZ 4.9 TB and ~86.8k free inodes, CC 97 GB (df read by me:
+      JZ 4.9T, CC 97G). 16 trials = D792 and the preproc_settle sibling; HETEROSC; wall 3 waves at the searches'' own cluster.time,
+      122 GPU-h inside D791. Searched: ''c/10'', ''widen'', ''window edge'', ''seed spread'', ''edge repair'', E12698, folded.json
+      in sweeps_local.'
   step_waits:
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
     '30': FA-jeanzay-8618318d
