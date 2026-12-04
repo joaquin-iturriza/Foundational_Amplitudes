@@ -178,3 +178,23 @@ def test_priority_held_home_moves():
     rows = [row("jeanzay", wait_h=20.7, slots=51, mine_run=4, mine_q=12), row("ccin2p3", wait_h=10.9, slots=2)]
     assert drive.repick_dest("jeanzay", rows, 8.7, queued_h=12.0, stalled_only=True) == "ccin2p3"
     assert drive.repick_dest("jeanzay", rows, 8.7, queued_h=2.0) is None          # young: the free slot stands
+
+
+def _submit_ok(monkeypatch, t, t0):
+    smp = types.SimpleNamespace(_in_flight=set(), algorithm=types.SimpleNamespace(diverged_configs=set()))
+    st = {"trials": {"3": t}}
+    sw = types.SimpleNamespace(sampler=smp, st=st, name="t", mem="8G", time="01:00:00", cpus=4,
+                               gpu_min_mem=None, hours=1.0, config_rel="c.yaml", issued=lambda: 4,
+                               trials=lambda *s: [x for x in st["trials"].values() if x["status"] in s],
+                               cpus_on=lambda s: 4, save=lambda: None)
+    monkeypatch.setattr(drive, "site", lambda *a, **k: "submitted run FA-ccin2p3-new0001")
+    drive.Sweep.submit(sw, "ccin2p3", types.SimpleNamespace(item="x", dry_run=False, disk_gb=0.1, yes=False), t0)
+    return st["trials"]["3"]
+
+
+def test_plain_retry_drops_an_old_move_hold(monkeypatch):
+    # catcase 2026-12-04: retried trials kept an earlier move's stamp and STAY_S held them queued on Jean Zay
+    t = dict(idx=3, hp_idx=7, hp={}, t_steps=10, status="retry", rid="FA-jeanzay-x", moved=123)
+    assert "moved" not in _submit_ok(monkeypatch, t, None)
+    t = dict(idx=3, hp_idx=7, hp={}, t_steps=10, status="retry", rid="FA-jeanzay-x", moved=123)
+    assert _submit_ok(monkeypatch, t, t)["moved"] == 123      # a move keeps its own stamp

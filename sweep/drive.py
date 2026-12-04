@@ -365,6 +365,7 @@ class Sweep:
         return max(self.cpus, math.ceil(gb / 3.75))   # measured: scontrol MinMemoryCPU=3750M on gpu_p5 (2026-12-02, catcase trials)
 
     def submit(self, s, a, t0=None):
+        moving = t0 is not None                    # only a move (re)starts the STAY_S hold; a plain retry starts none
         retry = [t0] if t0 else self.trials("retry")
         if retry:
             t0 = retry[0]
@@ -412,7 +413,7 @@ class Sweep:
         self.st["trials"][str(idx)] = {"idx": idx, "rid": m.group(1), "site": s, "hp_idx": hp_idx,
                                        "hp": hp, "t_steps": t_steps, "status": "submitted",
                                        "submitted": int(time.time()), **({"lost_runs": prev} if prev else {}),
-                                       **({"moved": t0["moved"]} if t0 and t0.get("moved") else {})}
+                                       **({"moved": t0["moved"]} if moving and t0.get("moved") else {})}
         self.save()
         log("%s: trial %d -> %s  (hp%04d t%d, run %s)" % (self.name, idx, s, hp_idx, t_steps, m.group(1)))
 
