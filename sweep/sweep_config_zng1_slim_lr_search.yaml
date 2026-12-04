@@ -12,7 +12,7 @@ cluster:
 paths: null
 sweep_name: zng1_slim_lr_search
 base_config: ${PROJECT_DIR}/analysis/preproc_settle/zng_slim_base
-n_trials: 8
+n_trials: 16
 dyhpo:
   surrogate: gp
   n_candidates: 2000
@@ -60,4 +60,4 @@ fixed_params:
 range_extension:
   enabled: false
 search_space:
-- {name: training.lr, type: float_log, low: 6.667e-04, high: 6.000e-03}   # [c/3, 3c] (HPO rule 2's window shape), c = 2.0e-03, set by hand (lr_law refuses 2e5 steps), reason in the header
+- {name: training.lr, type: float_log, low: 2.000e-04, high: 2.000e-02}   # [c/10, 10c] (D792: widened from [c/3, 3c] by sweep/extend_sweep.py, trials kept), c = 2.0e-03, set by hand (lr_law refuses 2e5 steps), reason in the header
