@@ -69943,9 +69943,6 @@ entries:
       and scratch V/B u u~ -> d d~ d6 trial_0171 s43/s44 (4dd1b37e, 72f9d6fa) on Jean Zay; the d7/d8 8000-step scratch V/B
       reruns were cancelled 2026-12-04 (only 16000-step runs count at 10^3.5, 10^4; step 15 replaces them); then LTR_FAM=ltumk_shstd_
       LTR_SITE=jeanzay transfer_read.py collect and sofar'
-    23: 'Code fix: save train_loss_no_reg, train_mse and val_mse per validation in result.json and per_process_metrics.json
-      (base_experiment.py 1380-1384, experiment.py 4258-4300), so train_curves draws training beside validation and mu-MSE
-      beside the NLL.'
     24: 'D774 short reruns (design passed 02:14, short_rerun.py @50b63875a): 44 cells x seeds 42-44 = 132 runs (scripts/job_rerun_trial.sh;
       args scratchpad short_submit_args.txt = data/short_rerun_args.txt with each fine-tune''s parent named), all on CC as
       site pick FA --jobs 132 --allow-jeanzay allotted at 03:15 (JZ AVOID, lxplus ~5.9 h wait); 15 JZ trial configs copied
@@ -74205,12 +74202,6 @@ entries:
       if:
       - 'reruns end clean: collect and redraw sofar'
       - 'a rerun breaks: read its log, fix, resubmit'
-    23:
-      feeds: whether pretraining lowers the data needed for one-loop u u~ -> d d~ (the entry's question), read on properly
-        trained cells
-      if:
-      - 'fixed: the short reruns'' curves show train and validation mu-MSE in the figures'
-      - 'not possible before submission: diagnose from the runs'' own mse.png'
     24:
       feeds: 'D774: does a horizon at 1.05 x the minimum''s step and the lr law''s lr fix the poorly trained cells, and with
         them the arm comparison of the entry''s question'
