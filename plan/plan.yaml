@@ -69949,6 +69949,13 @@ entries:
     23: 'Code fix: save train_loss_no_reg, train_mse and val_mse per validation in result.json and per_process_metrics.json
       (base_experiment.py 1380-1384, experiment.py 4258-4300), so train_curves draws training beside validation and mu-MSE
       beside the NLL.'
+    24: 'D774 short reruns (design passed 02:14, short_rerun.py @50b63875a): 44 cells x seeds 42-44 = 132 runs (scripts/job_rerun_trial.sh;
+      args scratchpad short_submit_args.txt = data/short_rerun_args.txt with each fine-tune''s parent named), all on CC as
+      site pick FA --jobs 132 --allow-jeanzay allotted at 03:15 (JZ AVOID, lxplus ~5.9 h wait); 15 JZ trial configs copied
+      to CC by site copy; 99 queued, the last 33 submitted by detach ltu_short_submit as CC''s 100-job cap frees (ids scratchpad
+      short_ids.txt), target 0.35 h a job. On their end: LTR_FAM=ltumk_shstd_ and ltumk_maitre_ transfer_read.py collect (tags
+      _rerunshort_s<seed>, a2180e021), train_curves.py cells ccin2p3 + cells-draw, transfer_read.py sofar vb and lrsearch;
+      per cell rerun vs searched median against the larger 3-seed band; hand back the figures'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -74177,6 +74184,14 @@ entries:
       if:
       - 'fixed: the short reruns'' curves show train and validation mu-MSE in the figures'
       - 'not possible before submission: diagnose from the runs'' own mse.png'
+    24:
+      feeds: 'D774: does a horizon at 1.05 x the minimum''s step and the lr law''s lr fix the poorly trained cells, and with
+        them the arm comparison of the entry''s question'
+      if:
+      - 'rerun below the searched median beyond the band: the cell''s result is the rerun''s, the arm comparison redrawn on
+        it'
+      - 'inside the band or above: the searched result stands, the cell listed with its figure; a rerun still flagged by train_curves
+        is listed'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
