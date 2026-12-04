@@ -71607,6 +71607,10 @@ entries:
       with the mixture (recipes/ltu_22_mix_pools.yaml, _smix, born_tree steering), probe recipes/ltu_22_mix_pools_probe.yaml
       first (CPU CC, target 1 h), then the full pools with Born sidecars (LTU_VOB, target 1 h), copies to Jean Zay and lxplus,
       pool_coverage-style reach against the flat pools'
+    34: 'D799 single retrain: once a cell''s lr is final on the flat searches (V/B cells after step 32''s widened searches,
+      R cells at their 8-trial bests), retrain that cell once on its _smix pool at that lr and batch, no new search; read
+      on the _smix test set; design and its review before any run (seeds per cell: Joaquin''s ''retrain only once'' read as
+      one run per cell unless he says otherwise)'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -76817,6 +76821,11 @@ entries:
       if:
       - 'probe passes (unusable <= 2%, certification): full pools'
       - 'probe fails: read the log, fix, rerun the probe'
+    34:
+      feeds: 'D799: the study''s cells on mixture-sampled data'
+      if:
+      - 'step 32 and step 33 done: record the design, review, submit'
+      - 'Joaquin asks for seeds: three seeds per cell'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
