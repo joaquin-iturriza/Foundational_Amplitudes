@@ -36823,6 +36823,8 @@ entries:
       sure we are still doing good there
     said_at: 2026-12-04T13:27
     at: '2026-12-04T13:28:48+00:00'
+  setup:
+    lines: []
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
