@@ -86847,8 +86847,6 @@ entries:
   decisions:
   - D805
   next:
-    1: 'Merge data.target_loop_factor (worktrees/loop_r_factor, commit 75760080d: loop_factor.py K = sqrt(1+U^2), U = I-operator
-      double logs + top-pair Coulomb + Sudakov; tests/test_loop_factor.py 7 passed) once the repo-reviewer passes'
     2: 'Matched test of T = (V/B)/K against plain V/B: K at each V/B scratch baseline''s best HPs (u u~ -> d d~ QCD Born:
       U_dl exact; g g -> t t~: Coulomb + Sudakov; u u~ -> Z Z as a K = 1 null), same D, steps and seeds, read on med|ln(V_pred/V_true)|
       in the bulk and in part 1''s limit bins; design, review, CPU launch-path check, submit. The baseline bests come from
@@ -87103,18 +87101,12 @@ entries:
       vob_now, kit_vb_limits, Coulomb, Sudakov, I-operator, Catani, soft current, smix, mixture pool (results.tex, the plan,
       site decisions); results.tex l.8099''s Catani-style level comparison is now in prior.'
   step_why:
-    1:
-      feeds: the K target existing in trunk for the matched test
-      if:
-      - 'reviewer PASS: merge with scripts/remove_worktree.sh, push'
-      - 'reviewer FIX: fix in the worktree, continue the same reviewer'
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
       if:
       - 'K better beyond the seed spread: report with per-region figures, extend to the three-coloured catalog pools'
       - 'not better at the baseline''s HPs: the same sweep for K, best against best'
   step_waits:
-    '1': 'a reviewer: re-check of 7114ee984 by repo-reviewer a3bd1940823455648'
     '2': 'loop_transfer_uudd step 32 (widened V/B lr searches, ltu_vb_widen_drive): the V/B baselines'' best HPs'
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
