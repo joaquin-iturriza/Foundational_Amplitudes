@@ -71069,6 +71069,14 @@ entries:
       detach zng4_lr_widen (--n-trials 16 --wave-sizes 3,3,2,3,3,2 --poll 300 --allow-jeanzay --disk-gb 0.1), target 24 h
       for 6 jobs. Slim trials 6/7 still PENDING on Jean Zay: the restarted driver''s re-pick (drive.py 9ab01fe5b held-home
       rule) is what moves them, after its start-up syncs.'
+  - at: '2026-12-04T16:38:09+00:00'
+    text: '2026-12-04 17:05. Slim Z+4g trials 6/7 moved by the zng4_lr_widen driver at 17:04 (drive.py held-home rule): FA-jeanzay-d13c341f
+      -> FA-ccin2p3-b7eb2a80 (lr 7.01e-3), FA-jeanzay-c9cc7475 -> FA-ccin2p3-fec0923a (lr 7.00e-3). LLoCa Z+4g trials 6/7
+      (FA-jeanzay-9b5c13b6, -e4992fc4) COMPLETED clean (sigma stage finished, site logs), val mu-MSE 4.64e-5 / 5.12e-5 at
+      lr 7.49e-3, already observed. The widened LLoCa search''s first new wave (trials 8-10: FA-jeanzay-7010ff7c, -d5298436,
+      -4da44ff9) went to Jean Zay, whose Slurm start estimate for our long jobs is 187 h (pick row 17:03) while CC had 11
+      GPUs fitting: site pick counts Jean Zay''s free GPUs, and drive.py moves a young trial only after MOVE_H + hours (~13.75
+      h) queued.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
