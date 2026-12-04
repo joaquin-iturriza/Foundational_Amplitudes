@@ -86352,3 +86352,77 @@ entries:
     state_at: '2026-12-04T17:43:02+00:00'
     context: 79118
     context_at: '2026-12-04T17:48:01+00:00'
+  setup:
+    lines:
+    - text: 'Truth only, no model: the quantity read is V/B per event, the pool''s stored one-loop target (last column) over
+        its Born sidecar <pool>.born.npy (one float per row, identity record <pool>.born.npy.json), the same pairing data.target_over_born
+        trains on'
+      src: experiment.py:3375-3400
+      cited: 'def _born_of_pool(pool, n, loop_induced_ok=False): """The first n rows of a one-loop pool''s Born sidecar, (n,
+        1), checked positive and computed on this pool (data.target_over_born). The sidecar''s name is tools/nlo_virtual_pipeline.born_path''s,
+        not imported: that module loads the MadGraph pipeline. loop_induced_ok: a loop-induced pool (catalog_v4 names it <entry>_loop_<window>,
+        its one-loop entries <entry>_nlo_; recipes/catalog_v4_loops.yaml loopind) has no Born (born_path: its sidecar, when
+        there is one, is 0) and gets ones, so its target stays |M_1|^2 itself.""" bp = pool[:-len(".npy")] + ".born.npy" if
+        pool.endswith(".npy") else pool + ".born.npy" if loop_induced_ok and "_loop_" in os.path.basename(pool): assert not
+        os.path.exists(bp) or not np.any(np.load(bp, mmap_mode="r")[:n]), \ f"data.target_over_born: loop-induced {pool} has
+        a nonzero Born sidecar {bp}" LOGGER.info(f"data.target_over_born: {pool} is loop-induced (no Born): its target stays
+        |M|^2") return np.ones((n, 1)) assert os.path.exists(bp), (f"data.target_over_born: no Born sidecar {bp} " f"(tools/nlo_virtual_pipeline.py
+        <process> --born-of <pool> writes it)") # the sidecar''s record of the pool it was computed on (tools/nlo_virtual_pipeline.born_of_pool),
+        so a pool # regenerated under a surviving sidecar is refused instead of pairing one event''s V with another''s Born
+        assert os.path.exists(bp + ".json"), f"data.target_over_born: {bp} has no identity record {bp}.json" rec = json.load(open(bp
+        + ".json")) assert list(rec["pool_identity"]) == list(pool_identity(pool)), \ f"data.target_over_born: {bp} was computed
+        on another pool than {pool}" b = np.asarray(np.load(bp, mmap_mode="r")[:n], dtype=np.float64).reshape(-1, 1) assert
+        b.shape[0] == n, f"data.target_over_born: {bp} has {b.shape[0]} rows, the pool {n}" assert np.all(np.isfinite(b))
+        and np.all(b > 0), f"data.target_over_born: non-positive Born in {bp}" return b  def _save_data_stats(self, stats_path,
+        mom_div, amp_trafos, per_dataset):'
+      at: '2026-12-04T17:50:54+00:00'
+      by: a5ca8f3ed766c104f
+    - text: The stored target is (c0 + shift) x Born, times alpha_s(sqrt s)/2pi only for pools generated with alphas_prefactor
+        (recipe per_event_alphas)
+      src: tools/nlo_virtual_pipeline.py:637-648
+      cited: '# coloured legs), so a point whose 1/eps^2 coefficient is off is a MadLoop failure # whatever the return code
+        says (u s > u s returned wrong poles on ~30% of the # points flagged stable). Costs nothing: the coefficient comes
+        with every call. if abs(r["c2"] - c2_pred) > c2_tol * max(abs(c2_pred), 1.0): return 0.0, False shift = C.heavy_quark_scheme_shift(s,
+        m_shift) if mass_shift else 0.0 last["shift"] = shift virt_e4 = (c0 + shift) * born           # α_s-stripped finite
+        coefficient if alphas_prefactor: # restore the loop''s physical α_s weighting (born already ran above) return virt_e4
+        * (asrun / (2.0 * np.pi)), True return virt_e4, True                    # absolute, no α_s (legacy default)'
+      at: '2026-12-04T17:50:54+00:00'
+      by: a5ca8f3ed766c104f
+    - text: c0 is MadLoop's bare UV-renormalized finite part with the IR poles still present (not I-operator subtracted),
+        CDR 't Hooft-Veltman, the (4 pi)^eps/Gamma(1-eps) factor pulled out
+      src: tools/nlo_conventions.py:24-38
+      cited: '1. Finite-part normalization  (BLHA / CDR, ''t Hooft-Veltman): The virtual is returned as the Laurent expansion
+        of  2 Re(M0* M1): V = (alpha_s / 2pi) * (born) * [ c2/eps^2 + c1/eps + c0 ] with the standard (4pi)^eps / Gamma(1-eps)
+        factor pulled out. This is a TOOL property shared by MadLoop and GoSam (both BLHA providers) — it is why eeuu matches
+        to machine precision and it does NOT depend on the process. MadLoop''s f2py `get_me_full` returns MATELEM(0:3,0) =
+        (born, c0, c1, c2)*… already carrying the alpha_s/2pi; divide by born and by (alpha_s/2pi)=AO2PI to recover the pure
+        coefficients c0,c1,c2.  2. What `virt_fin` means: the BARE UV-renormalized one-loop finite part c0 (IR poles still
+        present), NOT an I-operator-subtracted finite remainder. (Confirmed: eeuu''s .dat virt_fin equals MadLoop''s bare
+        c0, not a Catani-Seymour subtracted value.) '
+      at: '2026-12-04T17:50:54+00:00'
+      by: a5ca8f3ed766c104f
+    - text: Renormalization (and IR) scale mu^2 = s, the partonic s of the event
+      src: tools/nlo_conventions.py:39
+      cited: '3. Renormalization scale:   mu_R^2 = s   per event   (muR2 == s in both .dat files).'
+      at: '2026-12-04T17:50:54+00:00'
+      by: a5ca8f3ed766c104f
+    - text: No heavy-quark mass-scheme shift in pools made after D111; pools made before it store c0 + C_F(3 ln(s/m^2)+5)
+        for the first massive final (stored_shift_mass)
+      src: tools/nlo_virtual_pipeline.py:548-562
+      cited: 'def scheme_shift_mass(cfg): """The mass m of the mass-scheme shift C_F(3 ln(s/m^2) + 5) that virt_evaluator
+        adds to c0: 0 for every entry. Every one-loop pool stores MadLoop''s own finite part, no shift on any leg (D111, extended
+        to every pool); pools generated before this stored the shift by stored_shift_mass''s rule and are corrected from their
+        Born sidecars.""" return 0.0   def stored_shift_mass(cfg): """The m of the shift C_F(3 ln(s/m^2) + 5) that pools of
+        this entry generated before the D111 fix carry (their stored target is (c0 + shift) * Born): 0 for catalog_v3 (_v3),
+        loop-induced, electroweak and no_shift entries, otherwise the first massive final of any kind (a W, Z, H or tau too).
+        Read only to correct those pools.""" # no_shift: MadLoop''s own finite part (D111), kit_benchmark''s one-loop top
+        pairs, in the KIT target''s convention if cfg.get("_v3") or cfg.get("loopind") or cfg.get("ew") or cfg.get("no_shift"):
+        return 0.0 return next((m for m in cfg["m_finals"] if m and m > 0), 0.0)'
+      at: '2026-12-04T17:50:54+00:00'
+      by: a5ca8f3ed766c104f
+    - text: Colour constants C_F=4/3, C_A=3, T_F=1/2, gamma_q=3/2 C_F, gamma_g=(11 C_A - 4 T_F n_f)/6 with n_f=5
+      src: tools/nlo_conventions.py:110-118
+      cited: 'CF = 4.0 / 3.0 CA = 3.0 TF = 0.5  def gamma_quark(): return 1.5 * CF                     # gamma_q = 3/2 C_F  def
+        gamma_gluon(nf=5): return (11.0 * CA - 4.0 * TF * nf) / 6.0   # gamma_g = (11 C_A - 4 T_F n_f)/6'
+      at: '2026-12-04T17:50:54+00:00'
+      by: a5ca8f3ed766c104f
