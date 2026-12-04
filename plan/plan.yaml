@@ -75765,7 +75765,7 @@ entries:
       shaped'' (results.tex 379, 4280), plan step 31.'
   step_waits:
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
-    '30': FA-jeanzay-8618318d
+    '30': FA-ccin2p3-3f2ccc74
     '18': detach ltu_maitre_ftTL_drive (drive.py, 9 of 10 searches at 8 observed; u u~ -> d d~ 10^2 has 3 trials on lxplus
       FA-lxplus-8ee760e4 2abe98fe 3823b53f)
     '31': FA-ccin2p3-26926d46
@@ -76968,7 +76968,7 @@ entries:
     '26': '2026-12-04T07:55:49+00:00'
     '27': '2026-12-04T10:34:15+00:00'
     '28': '2026-12-04T11:30:48+00:00'
-    '30': '2026-12-04T15:34:53+00:00'
+    '30': '2026-12-04T16:32:12+00:00'
     '29': '2026-12-04T12:41:05+00:00'
     '32': '2026-12-04T15:51:42+00:00'
     '18': '2026-12-04T15:34:51+00:00'
