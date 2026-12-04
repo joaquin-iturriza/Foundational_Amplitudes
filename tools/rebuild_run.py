@@ -284,6 +284,17 @@ def deterministic_frame_noise():
     o4.regularize_coplanar, o3.regularize_collinear = coplanar, collinear
 
 
+def legacy_lap_pe(cfg, run_dir):
+    """A diagram network trained before lap_pe_basis.npz (no basis in the run, no tables in its config) is read in the
+    basis of CC's V100 table, its training node kind (model.lap_pe_legacy_parent; experiment._lap_pe_basis)."""
+    if cfg.model.get("lap_pe_tables") or os.path.exists(os.path.join(run_dir, "lap_pe_basis.npz")) \
+            or not cfg.data.get("use_diagrams", False):
+        return
+    with open_dict(cfg):
+        cfg.model.lap_pe_tables = [os.path.join(os.environ["DATA_DIR"], "lap_pe", "catalog_v4_v100.npz")]
+        cfg.model.lap_pe_legacy_parent = True
+
+
 def rebuild(run_dir, role, path, n_events, event_frame=False):
     """(exp, loader): the run rebuilt with `role` ('val' or 'test') read from `path` (n_events rows),
     in eval mode with its best weights; loader iterates that role in the order of exp._role_perm[role].
@@ -295,6 +306,7 @@ def rebuild(run_dir, role, path, n_events, event_frame=False):
     cfg = load_cfg(run_dir)
     if os.environ.get("REBUILD_SET"):
         cfg = OmegaConf.merge(cfg, OmegaConf.from_dotlist(re.split(r",(?![^\[]*\])", os.environ["REBUILD_SET"])))   # commas inside [..] stay: a list value
+    legacy_lap_pe(cfg, run_dir)
     own_recipe = os.path.expandvars(str(cfg.data.processes_file))
     rec = yaml.safe_load(open(own_recipe))
     (spec,) = rec["processes"]

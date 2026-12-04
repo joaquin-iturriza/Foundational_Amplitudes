@@ -173,3 +173,15 @@ def test_lloca_wrapper_accepts_every_model_key():
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+def test_rebuild_reads_a_legacy_diagram_run_in_the_v100_table(monkeypatch, tmp_path):
+    from tools.rebuild_run import legacy_lap_pe
+    monkeypatch.setenv("DATA_DIR", "/d")
+    cfg = OmegaConf.create({"data": {"use_diagrams": True}, "model": {}})
+    legacy_lap_pe(cfg, str(tmp_path))
+    assert cfg.model.lap_pe_tables == ["/d/lap_pe/catalog_v4_v100.npz"] and cfg.model.lap_pe_legacy_parent
+    (tmp_path / "lap_pe_basis.npz").touch()       # a run that records its basis is left alone
+    cfg = OmegaConf.create({"data": {"use_diagrams": True}, "model": {}})
+    legacy_lap_pe(cfg, str(tmp_path))
+    assert "lap_pe_tables" not in cfg.model
