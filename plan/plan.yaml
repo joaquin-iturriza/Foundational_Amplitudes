@@ -76513,6 +76513,17 @@ entries:
       digest, $SCRATCH/zz_ccmove_r2) and ccj_7ec3db773f11 (cache census vs open-entry recipes, --days 0.25, $SCRATCH/zz_ccmove_cache).
       Estimates: ~70 GB of run dirs, the rest from amp_data_cache pools no open recipe reads. Destinations: EOS up to ~45
       GB (EOS ~72 GB free), the rest Jean Zay STORE (100k inodes, 50 TB). Then caches, then driver at current trunk with ccin2p3.'
+  - at: '2026-12-04T13:41:11+00:00'
+    text: '2026-12-04 14:40 (owner aa0016f602ceb0f17): trial host memory measured. Configs (FA-jeanzay-69fef920 trial_0353/config.yaml
+      l.1180/5900, FA-jeanzay-168b5026 trial_1860/config.yaml l.1017/5085): data.memmap true, num_workers 2. Memmap caches
+      (run logs): v4 18.47 GB on disk, Daniel b-free 15.15 GB. sacct on JZ: T/4 trials FA-jeanzay-c31fcd57 / 62f36a02 ran
+      3h24m at an 18750M limit (6 CPUs) to TIMEOUT with no OOM, MaxRSS 45.8 / 44.8 GB; full-T trials at 48750M (14 CPUs) MaxRSS
+      32.6-46.1 GB, all ended on the WORK quota, none OOM. MaxRSS sums the shared memmap file pages over the 3 processes (main
+      + 2 workers), so it overstates use; the cgroup bound shows anonymous memory under 18.75 GB. Need = anon (<18.75) + the
+      cache held in page cache (18.47 v4) = 37.2 GB -> --mem 40G. The 128G/48G/64G settings had no such measurement. Driver
+      restarted at 40G on ccin2p3 jeanzay lxplus (catcase_lr_fullT_drive11, pid 1722828); site pick 14:3x at 40G/4cpu: CC
+      2 fit now (9 free GPUs), lxplus 0 of 272, JZ unreachable. The 13 trials queued on JZ at 64G move when the driver finds
+      an earlier site.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
