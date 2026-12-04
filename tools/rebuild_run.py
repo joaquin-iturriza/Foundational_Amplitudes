@@ -291,7 +291,9 @@ def legacy_lap_pe(cfg, run_dir):
             or not cfg.model.get("use_diagrams", False):
         return
     with open_dict(cfg):
-        cfg.model.lap_pe_tables = [os.path.join(os.environ["DATA_DIR"], "lap_pe", "catalog_v4_v100.npz")]
+        d = os.path.join(os.environ["DATA_DIR"], "lap_pe")   # kit_hardps_v100.npz: the KIT u u~ g graphs (job_lap_pe_kit.sh)
+        cfg.model.lap_pe_tables = [os.path.join(d, f) for f in ("catalog_v4_v100.npz", "kit_hardps_v100.npz")
+                                   if f == "catalog_v4_v100.npz" or os.path.exists(os.path.join(d, f))]
         cfg.model.lap_pe_legacy_parent = True
 
 

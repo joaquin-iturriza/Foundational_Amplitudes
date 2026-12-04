@@ -188,3 +188,13 @@ def test_rebuild_reads_a_legacy_diagram_run_in_the_v100_table(monkeypatch, tmp_p
     cfg = OmegaConf.create({"data": {"use_diagrams": True}, "model": {}})   # the flag lives in model., as experiment reads it
     legacy_lap_pe(cfg, str(tmp_path / "x"))
     assert "lap_pe_tables" not in cfg.model
+
+
+def test_legacy_read_adds_the_kit_table_when_present(monkeypatch, tmp_path):
+    from tools.rebuild_run import legacy_lap_pe
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "d"))
+    (tmp_path / "d" / "lap_pe").mkdir(parents=True)
+    (tmp_path / "d" / "lap_pe" / "kit_hardps_v100.npz").touch()
+    cfg = OmegaConf.create({"data": {}, "model": {"use_diagrams": True}})
+    legacy_lap_pe(cfg, str(tmp_path))
+    assert [os.path.basename(t) for t in cfg.model.lap_pe_tables] == ["catalog_v4_v100.npz", "kit_hardps_v100.npz"]
