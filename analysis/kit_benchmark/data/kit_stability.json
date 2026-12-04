@@ -71,6 +71,22 @@
 1.2440235325137353e-07,
 1.0
 ],
+"kit_A_ee_uug_me2_n100000_t1831_hpo_emis_matched": [
+"kit_curves_emis_matched.json",
+50,
+3.1625001080061415,
+20,
+0.001569983459539686,
+1.1890168425987404
+],
+"kit_A_ee_uugg_me2_n100000_t1831_hpo_emis_matched": [
+"kit_curves_emis_matched.json",
+50,
+1.7680505659750145,
+29,
+0.004428751179785746,
+1.0
+],
 "kit_A_ft_ee_tt_virt_finite_n100_t5950_fairnlo_ft_d100": [
 "kit_curves_fairnlo.json",
 50,
@@ -247,6 +263,38 @@
 1.717239489326671e-05,
 1.0018069450782783
 ],
+"kit_A_ee_uug_me2_n100000_t1831_final_slim": [
+"kit_curves_final_A.json",
+102,
+8.097670318631152,
+42,
+2.1102669394828896e-06,
+1.0
+],
+"kit_A_ee_uugg_me2_n100000_t1831_final_slim": [
+"kit_curves_final_A.json",
+102,
+3.640517784068383,
+61,
+3.4999656648032886e-05,
+1.0
+],
+"kit_A_ee_tt_virt_finite_n100000_t1831_final_slim": [
+"kit_curves_final_A.json",
+102,
+31.57819534622655,
+32,
+4.296012797703988e-07,
+1.0
+],
+"kit_A_ee_tt_born_n100000_t1831_final_slim": [
+"kit_curves_final_A.json",
+102,
+30.652682762225922,
+32,
+6.356386657474282e-07,
+1.0
+],
 "kit_A_ee_uug_me2_n100000_t1831_hpo_softpair_plain_divform": [
 "kit_curves_hpo_arms.json",
 50,
@@ -382,5 +430,21 @@
 22,
 0.00025796406935060876,
 1.0
+],
+"kit_A_fa_ee_ttg_me2_n100000_t1831_hpo_asym_hp1668": [
+"kit_curves_ttg.json",
+50,
+3.184293940315874,
+12,
+5.251907295278404e-06,
+1.0
+],
+"kit_A_fa_ee_ttg_me2_n100000_t1831_hpo_emis_hp1668": [
+"kit_curves_ttg.json",
+50,
+1.2055349052625215,
+30,
+0.0016463347475428357,
+1.051918161999588
 ]
 }
