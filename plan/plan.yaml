@@ -16586,6 +16586,8 @@ entries:
     '35': the guardrails entry's fixes to submit_guard placement (--check counted as a submission) and the reserve/spend registration,
       then 2026-12-10 re-measure
     '36': four transcript-tracing forks of this owner (ad0abf938c2ae9147, a6257b16cdcb6cfd0, a0c0b8a12c66a99c4, a3eb492b0777ea3b0)
+    '37': 'repo-reviewer a2b4656b7585b4536 FIX on owed-gate (a75764da6..41a600be3): carried_by false settlement, scratchpad
+      pngs owed, basename matching'
   owner:
     agent: a5c1ba0a95639d61f
     state: working
@@ -18260,6 +18262,7 @@ entries:
     at: '2026-12-04T13:11:01+00:00'
   step_waits_at:
     '36': '2026-12-04T10:25:38+00:00'
+    '37': '2026-12-04T13:38:04+00:00'
 - id: error_correlates
   title: What correlates with the error and the predicted uncertainty
   question: Beyond the largest |eta| and the collinearity (smallest pair invariant over s_hat), which event and process quantities
