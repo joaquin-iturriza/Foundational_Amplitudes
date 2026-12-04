@@ -556,9 +556,9 @@ def unsent_findings(inp):
     us = plan.unsent_findings(d, msgs)
     if not us:
         return []
-    return ["findings answering Joaquin neither sent nor deferred (%d): %s; send each to him (rewritten, CLAUDE.md), then "
-            "plan sent <entry> --at <its minute> --in <minute of that message>, or --deferred \"<why it does not go to "
-            "him>\"" % (len(us), "; ".join("%s %s %s" % (e["id"], f["at"][:16], re.sub(r"\s+", " ", f["text"])[:90])
+    return ["findings answering Joaquin neither sent nor deferred (%d; plan next lists each as UNSENT): send each to him "
+            "(rewritten, CLAUDE.md), then plan sent <entry> --at <its minute> --in <minute of that message>, or "
+            "--deferred \"<why it does not go to him>\": %s" % (len(us), "; ".join("%s %s %s" % (e["id"], f["at"][:16], re.sub(r"\s+", " ", f["text"])[:90])
                                          for e, f in us))]
 
 

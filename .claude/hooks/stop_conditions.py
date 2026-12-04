@@ -221,8 +221,9 @@ def figures_handed_back(inp, records=None, spool=SPOOL):
     if not missing:
         return [], []
     unc = [f for f, _ in missing if _uncommitted(f)]
-    return ["figures handed back for Joaquin neither sent nor deferred (%d): %s%s; send each (SendUserFile), or defer "
-            "one with its reason: python3 .claude/hooks/stop_conditions.py --skip-figure <path> --why \"<reason>\""
+    return ["figures handed back for Joaquin neither sent nor deferred (%d; all listed by python3 "
+            ".claude/hooks/stop_conditions.py --owed): send each (SendUserFile), or defer one with its reason: python3 "
+            ".claude/hooks/stop_conditions.py --skip-figure <path> --why \"<reason>\": %s%s"
             % (len(missing), ", ".join(f for f, _ in missing),
                "; producer not committed (its owner commits it before the send): " + ", ".join(unc) if unc else "")], []
 
@@ -287,6 +288,10 @@ def skip_figure(path, why):
         f.write("%s %s %d %s\n" % (hashlib.sha1(open(path, "rb").read()).hexdigest(), os.path.basename(path), time.time(),
                                     quote(why)))
 
+
+if __name__ == "__main__" and sys.argv[1:2] == ["--owed"]:
+    for _f, _h in owed_figures(_tail_records(sys.argv[2]) if sys.argv[2:] else None):
+        print("%s  (hand-back %s)" % (_f, _h))
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--skip-figure"]:
     _a = sys.argv[2:]
