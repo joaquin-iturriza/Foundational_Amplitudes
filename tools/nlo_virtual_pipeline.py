@@ -65,6 +65,8 @@ VIRT_PROCESSES = {
     "uubar_ttbar": {"mg5": "generate u u~ > t t~ QED<=2 [virt=QCD]",     "pdg_ids": [2, -2, 6, -6],   "m_finals": [172.5, 172.5]},   # same mixed born as the tree entry
     # QCD only at the pure-QCD born (no QED bound: MadGraph's minimal QED order), MT 172.5, the card's WT 1.4915: plan loop_transfer_uudd
     "uubar_ddbar_qcdborn": {"mg5": "generate u u~ > d d~ [virt=QCD]", "qcd_born": True, "pdg_ids": [2, -2, 1, -1], "m_finals": [0.0, 0.0]},
+    "uubar_ddbarg_qcdborn": {"mg5": "generate u u~ > d d~ g [virt=QCD]", "qcd_born": True, "pdg_ids": [2, -2, 1, -1, 21],
+                             "m_finals": [0.0, 0.0, 0.0]},   # Kraemer 2026-12-04 (5), D782: the 2 -> 3 target
     "uubar_ttbar_qcdborn": {"mg5": "generate u u~ > t t~ [virt=QCD]", "qcd_born": True, "no_shift": True,
                             "pdg_ids": [2, -2, 6, -6], "m_finals": [172.5, 172.5]},
     "gg_ttbar":    {"mg5": "generate g g > t t~ [virt=QCD]", "no_shift": True,

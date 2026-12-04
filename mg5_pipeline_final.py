@@ -1693,6 +1693,13 @@ PROCESSES = {
         "n_loops": 1, "alphas_power": 3,
         "pdg_ids": [2, -2, 1, -1], "m_finals": [0, 0], "param_card_patches": {},
     },
+    # Kraemer 2026-12-04 (5) (D782): the 2 -> 3 one-loop target u u~ > d d~ g, QCD virtual at its pure-QCD born (alpha_s^3,
+    # V alpha_s^4), as uubar_ddbar_qcdborn_nlo is for the 2 -> 2 pretraining pool
+    "uubar_ddbarg_qcdborn_nlo": {
+        "kind": "virt", "virt": True, "virt_base": "uubar_ddbarg_qcdborn", "nfinal": 3,
+        "n_loops": 1, "alphas_power": 4,
+        "pdg_ids": [2, -2, 1, -1, 21], "m_finals": [0.0, 0.0, 0.0], "param_card_patches": {},
+    },
     "uubar_ttbar_qcdborn_nlo": {
         "kind": "virt", "virt": True, "virt_base": "uubar_ttbar_qcdborn", "nfinal": 2,
         "n_loops": 1, "alphas_power": 3,
