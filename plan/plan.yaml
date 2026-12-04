@@ -70430,7 +70430,7 @@ entries:
     - 29
   owner:
     agent: a1b6af4bfdf30dc59
-    state: working
+    state: closed
     since: '2026-12-04T11:56:12.628000+00:00'
     state_at: '2026-12-04T13:05:46.200000+00:00'
     context: 307655
@@ -74728,38 +74728,38 @@ entries:
       toward the cut edges; recipe id changes (sampling key enters for mode != flat, :5050-5052). D785 (no search): not yet
       applied (configs, design, re-review are the next owner''s).'
   handoff:
-    state: '2026-12-04 ~12:45 CET (owner a7fc27669aad24925, closing at the context line). Step 29 (D782, Kraemer (5): one-loop
-      u u~ -> d d~ g, scratch V/B against fine-tuned V/B from a one-loop 2->2 V/B pretraining) comes first. Done for it: commit
-      (see files) adds uubar_ddbarg_qcdborn_nlo (mg5_pipeline_final.py, virt_base uubar_ddbarg_qcdborn in tools/nlo_virtual_pipeline.py:
-      generate u u~ > d d~ g [virt=QCD], pure-QCD born as the 2->2 target) and recipes ltu_uuddg_pools.yaml (25-1000 GeV,
-      5e4/5e3/5e3), ltu_uuddg_pools_probe.yaml, transfer_probe_uubar_ddbarg_qcdborn_nlo.yaml; NOT probed, no test run on them.
-      Pool survey: a mechanical-worker (agent ab1ba7df9fe0f7f82) is listing uubar_ddbarg*/qcdborn pools and Born sidecars
-      per site; CC login ls showed ee_ddbarg* only in the first 20 lines (cut), the only existing u u~ d d~ g one loop is
-      catalog_loop_signed''s uubar_ddbarg_nlo with MIXED born (QED<=2, mg5_pipeline_final PROCESSES). Parent that serves:
-      runs/ltu_pre_vb_TL3/trial_0000 (FA-ccin2p3-ae5affe1, sweep_config_ltu_pre_vb_TL3.yaml: recipes/ltu_mk_TL3.yaml = 19
-      trees on R + one-loop uubar_ddbar_qcdborn_nlo, uubar_ZZ_nlo, uubar_ttbar_qcdborn_nlo on V/B, ee_uu_nlo on R; on CC and
-      Jean Zay, used by the ftTLvb g g -> t t~ searches); TL2 also holds u u~ -> d d~; TL1 does not. Next: generation probe
-      via scripts/job_ltu_qcd_pools.sh with LTU_SPEC=recipes/ltu_uuddg_pools_probe.yaml (CPU, CC), then the full pools with
-      LTU_VOB for Born sidecars, copy to every site, diagram sidecar; configs by copying sweep_config_ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4..6
-      + scrvb16k d7/d8 and ftTLvb_gg_ttbar_nlo_d4..6 + ftTLvb16k d7/d8 (TL3 parent) with processes_file transfer_probe_uubar_ddbarg_qcdborn_nlo.yaml;
-      design + reviewer; 10 searches + s43/s44 reruns ~40 GPU-h under D782 (<100). Step 18: 10 Maitre ftTL searches running
-      by drive.py (detach ltu_maitre_ftTL_drive, from 12:14; first trials went to lxplus, whose pick wait read ~6.4 h); parents
-      TL1 FA-ccin2p3-b34b432f, TL3 FA-ccin2p3-40edae93 clean (finding 12:20). Step 28: val_total fix 130013a48 checked (FA-ccin2p3-90fc39c4,
-      val_total 1.406 in result); eval-only reread left, date wait 2026-12-05. Step-27 figures (22 lr, 21 curve; lr star fix
-      dff06333f) looked at, captions OK in scratchpad caps_lr_v2.json / caps_cv_v2.json (keys = png paths, ''caption'' and
-      ''sentence''); step 27 no longer on the plan (not checked who removed it).'
-    decisions: 'Joaquin''s: D782 (Kraemer (5) first), D761, D774, D775, D757, D748, D760, D62. Mine (re-justify): pure-QCD
-      born for the u u~ -> d d~ g target (matches the 2->2 qcdborn pools and MK''s ''QCD corrections only''); ltu_pre_vb_TL3
-      as the parent (exists, holds u u~ -> d d~ one loop on V/B; it also holds trees on R and ee_uu_nlo on R, a confound against
-      a one-loop-only pretraining); step 28 eval read behind step 29; step 14 dropped into step 18.'
-    ruled_out: 'uubar_ddbarg_nlo (mixed QED<=2 born) as the target: not the QCD-only born of the 2->2 study (not yet confirmed
-      whether its pools even exist on a site)'
-    running: drive ltu_maitre_ftTL_drive (10 Maitre ftTL searches); mechanical-worker ab1ba7df9fe0f7f82 (pool survey, read
-      only)
-    files: mg5_pipeline_final.py, tools/nlo_virtual_pipeline.py, recipes/ltu_uuddg_pools*.yaml, recipes/transfer_probe_uubar_ddbarg_qcdborn_nlo.yaml,
-      scripts/job_ltu_qcd_pools.sh, experiment.py (val_total), tools/eval_delta.py, tests/test_val_total.py, analysis/loop_transfer_uudd/transfer_read.py;
-      scratchpad caps_lr_v2.json, caps_cv_v2.json, mkcap_lr.py, mkcap_cv.py
-    written: '2026-12-04T11:33:29+00:00'
+    state: '2026-12-04 ~14:40 CET (owner a1b6af4bfdf30dc59, closing at the context line). (1) D785 (no search for now, lr
+      law, seeds 42-44; `site decisions --project FA`, relayed by the coordinator, not checked by me in the ledger): step
+      29 runs no DyHPO search, every cell of scratch-V/B and fine-tuned-V/B at the lr law''s lr, seeds 42-44, study steps.
+      (1a) Not done: no fixed-HP flag in sweep/gen_transfer_pilot.py (last change 1686fdd70), design not re-recorded, no re-review
+      (`plan show loop_transfer_uudd`: latest design is the searched one). (1b) Proposed lrs at batch min(16384, D/2), in
+      no design: scratch d4..d8 4.32e-3/5.68e-3/6.87e-3/7.14e-3/1.12e-2, fine-tune 4.48e-3/4.57e-3/4.43e-3/3.94e-3/4.52e-3
+      (lr_law.lr_centre, sweep/lr_law.py:29). (1c) Duplicate-seed risk: run_trial appends --hp after fixed_params (sweep/run_trial.py:347-359)
+      and fixed_params carries seed 42; whether Hydra refuses it is not checked. (2) HOLD: no training on the u u~ -> d d~
+      g pool until Joaquin answers his sampling question (heard 2026-12-04T12:54, mapped as ask); the pool is uniform sqrt(s_hat)
+      x RAMBO under catalog_v3 cuts (mg5_pipeline_final.py:3250 forces mode flat for kind virt; tools/nlo_virtual_pipeline.py:692
+      samples with sample_nbody_phase_space). (3) Full pool FA-ccin2p3-e2734eb9 COMPLETED on CC (`site logs FA-ccin2p3-e2734eb9`:
+      Built 3 datasets in 212.5 s; BORN_OF_POOL n_unusable 0, max_rel 0, 4.1 ms/event; LTU_VB train finite 1.0000 neg 0.545
+      std_ln 1.18); copies to Jean Zay/lxplus and diagram sidecar not done (not checked on the sites). (4) Parent FA-jeanzay-8618318d
+      (sweep/sweep_config_ltu_pre_vb_L22.yaml @1686fdd70, lr 1.33e-3, 64000 steps) submitted, step 30 waits on it; its state
+      not checked since submission. (5) Coverage read done: analysis/loop_transfer_uudd/pool_coverage.py @752083107, numbers
+      in the finding of 2026-12-04 ~14:20 (min final-pair s_ij/s_hat q0.01 6.7e-3, min 1.06e-3 vs floor 100/s_hat; E_g/sqrt(s_hat)
+      q0.01 0.058; min Delta R(g,q) q0.01 0.48 vs cut 0.4); share_within_2x_of_edge and a figure: not checked, rerun the tool.
+      (6) Mixture-cost read done (same finding): mg5_pipeline_final.py:3250, tools/nlo_virtual_pipeline.py:665-735, build_mixture_dataset
+      at mg5_pipeline_final.py:4629; MadLoop calls per kept event 0.65 + 6 x 0.35 = 2.75 (DEFAULT_SAMPLING mg5_pipeline_final.py:3232-3240);
+      candidates keep the fiducial cuts, so the splitter cannot go below them (mg5_pipeline_final.py:4703). (7) Step 18 Maitre
+      ftTL searches under drive ltu_maitre_ftTL_drive: progress not checked since ~13:05 (sweeps_local/ltumk_maitre_ftTL_*/driver_state.json).
+      (8) transfer_read.py not extended, setup lines 28-30 not fresh-checked, lxplus EOS free disk: all not checked.'
+    decisions: 'Joaquin''s: D782 (Kraemer (5)), D785 (no search, lr law, seeds 42-44), D757, D748, D760, D774, D375, D657,
+      D702. Mine (re-justify against D782/D785): parent = one-loop-2->2-only L22 (Kraemer: pretrain on one-loop 2 -> 2), not
+      TL3 which holds trees; gg_ttbar_nlo in L22 (one-loop 2->2); fixed batch = generator grid batch(k) (proposal only); configs
+      written by gen_transfer_pilot.py (repo-reviewer finding 1, 1686fdd70).'
+    ruled_out: uubar_ddbarg_nlo (mixed QED<=2 born) as target; hand-copied configs (repo-reviewer finding 1)
+    running: FA-jeanzay-8618318d (L22 parent, step 30); drive ltu_maitre_ftTL_drive (step 18)
+    files: sweep/gen_transfer_pilot.py, sweep/sweep_config_ltu_pre_vb_L22.yaml, sweep/sweep_config_ltumk_shstd_{scrvb,scrvb16k,ftLvb,ftLvb16k}_uubar_ddbarg_qcdborn_nlo_d*.yaml
+      (searched, superseded by D785), recipes/ltu_mk_L22.yaml, recipes/ltu_uuddg_pools.yaml, analysis/loop_transfer_uudd/pool_coverage.py,
+      sweep/drive.py (662c83fc8)
+    written: '2026-12-04T13:08:11+00:00'
   step_why:
     13:
       feeds: 'D748: does the tree-level parent fine-tuned on V/B beat scratch V/B and the same parent on R; figures gain ''tree-level
