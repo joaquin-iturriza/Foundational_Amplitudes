@@ -72408,9 +72408,9 @@ entries:
     - 34
   owner:
     agent: ac044ec2798a834a9
-    state: working
+    state: stopped
     since: '2026-12-04T16:13:38+00:00'
-    state_at: '2026-12-04T17:07:47.501000+00:00'
+    state_at: '2026-12-04T17:17:12.363000+00:00'
     context: 213445
     context_at: '2026-12-04T17:17:52+00:00'
   designs:
@@ -78008,7 +78008,7 @@ entries:
     agent: a53d2453a0238b306
     state: working
     since: '2026-12-04T15:27:28+00:00'
-    state_at: '2026-12-04T17:08:42.295000+00:00'
+    state_at: '2026-12-04T17:17:47.805000+00:00'
     context: 208052
     context_at: '2026-12-04T17:13:55+00:00'
   findings:
