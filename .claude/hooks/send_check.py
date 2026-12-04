@@ -4,8 +4,9 @@
 too. So it's a general problem"; CLAUDE.md 0e).
 
 For each file the tool call names: a .png is read through its sibling .pdf (every figure ships as both; a .png
-without one is refused), a .pdf (figure or deck) through pdftotext, page by page. The send is refused (exit 2) when
-the text holds, on any page:
+without one is refused), a .pdf (figure or deck) through pdftotext, page by page. Since 2026-12-04 only a missing
+png or a missing .pdf twin refuses (exit 2); everything below is a NOTE in additionalContext, never a refusal. A note
+is given when the text holds, on any page:
   - an identifier with an underscore (snake_case, a config key, a file stem); a math subscript (one letter, then up
     to three characters: s_0, m_k, c_v) is not one, so formulas keep their symbols;
   - a code-like token that lost its underscore in the PDF (TeX draws \\_ as a rule, so "catalog\\_v3" extracts as
@@ -25,7 +26,7 @@ there is enough).
 
 Legend rule (2026-11-16, Joaquin: "why do you not do something about it instead of fixing each individual occurrence
 of the mistake?"): every figure (.png, .pdf) other than a deck, a draft or a run's own plot is read through
-<base>.legend.txt, which plot_style.save and legend_strip write beside it. The send is refused when that file is
+<base>.legend.txt, which plot_style.save and legend_strip write beside it. A note is given when that file is
 missing (the figure was not drawn through ps.save: an ad hoc montage or a hand-saved image), when the script it names
 is not committed at the content that drew it (git blob), when the save recorded a style warning (a legend entry over
 two lines of 40 characters, a figure-level legend, a panel file or a legend strip of its own: Joaquin 2026-11-17, one
@@ -36,8 +37,9 @@ in the caption (undefined_symbols). The legend entries are shown at every send. 
 legend strip the paper draft includes (an includegraphics stem ending in _a.._j or _legend, of a .tex under ~/drafts)
 is never sent loose: it goes as made by tools/draft_figure.py <label>; a one-file draft figure goes as itself.
 
-Certainty (2026-12-04, Joaquin: "FIX THE HOOK ... I don't want to see the hook misfire again, for any reason"): a
-check refuses only on a fact it reads for certain from the figure's own files (<base>.legend.txt, .layout.json,
+Certainty (2026-12-04, Joaquin: "FIX THE HOOK ... I don't want to see the hook misfire again, for any reason"; then
+CLAUDE.md: a hook blocks only on a fact it reads for certain, every judgment about content is a note): every finding
+below is a note; the only refusals are a missing png or pdf twin. Earlier text: a check refuses only on a fact it reads for certain from the figure's own files (<base>.legend.txt, .layout.json,
 .data.json, the plot spec, the PDF's literal text) and the send record; when the fact is missing or ambiguous it
 passes with a note. Caption wording is never parsed to guess a fact about the figure. Non-blocking (notes only): the
 axes rule, the resend rule, the in-order rule, a missing .layout.json or legend file on a figure older than the

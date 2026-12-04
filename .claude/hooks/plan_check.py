@@ -24,7 +24,7 @@ ledger_guard, plan_guard, continuous_guard and slurm_waiter_guard. The turn cann
   - numbers committed to docs/results.tex on trunk since the last verified commit fail tools/verify_claims.py (the
     gate on the numbers, a check of state; the git hooks only catch a problem earlier);
   - a site event is open;
-  - never blocking, a note (2026-12-04): a table of measured results in a message, a question answered and asked again;
+  - never blocking, a note (2026-12-04): a table of measured results in a message, a question answered and asked again, a log event acked without an agent;
   - never blocking, a note: every live entry waits on the user (waiting_user with holds_all, or running with an open question whose `blocks`
     names every next step) while no `site supervise` process for FA runs (/proc, as the turn ends): nothing would
     move until the user came back (2026-10-29, 7 hours idle after the supervisor was stopped);
@@ -641,7 +641,7 @@ def main():
                             ("latex_pdfs_sent", lambda i: sc_f.latex_pdfs_sent(i)[0]),
                             ("unsent_findings", unsent_findings)):
                 b = [] if sc_f.disabled("plan_check.py:" + cond, hooks) else f(inp)
-                if cond == "result_table":     # a judgment about content: a note, never a refusal (2026-12-04)
+                if cond in ("result_table", "bare_acks"):     # a judgment (content, workflow): a note, never a refusal (2026-12-04)
                     plan.NOTES.extend(b)
                     b = []
                 if b:

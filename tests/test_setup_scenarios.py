@@ -504,7 +504,8 @@ def questions():
               transcript=[(ago(10), "assistant", "Joaquin, should the small study also run the frozen lower blocks "
                                                  "at every rung?")])
     rc, err = w.check()
-    scenario("a message asking an answered question again is a note, never a block", rc == 0, err)
+    scenario("a message asking an answered question again is a note, never a block",
+             "asked again" in err and "asked again" not in err.split("DISPATCH-CONDITIONS")[0], err)
 
 
 def holds():
@@ -1069,7 +1070,8 @@ def reask_once():
                                                  "at every rung?")])
     rc1, err1 = w.check()
     rc2, err2 = w.check()
-    scenario("2: a re-ask is a note, never a block", rc1 == 0 and rc2 == 0,
+    scenario("2: a re-ask is a note, never a block",
+             "asked again" in err1 and "asked again" not in err1.split("DISPATCH-CONDITIONS")[0],
              err1 + err2)
     w = World([E("lowd", asks=done_ask)], state={"lowd": step(1)},
               transcript=[(ago(10), "assistant", 'Joaquin, you asked me before: "Should the small study also run the '
