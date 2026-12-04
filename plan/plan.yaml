@@ -73421,7 +73421,7 @@ entries:
     '25': '2026-12-05: ready (D774 reads done); no eval-only path computes val_total (tools/eval_delta.py has none; experiment._val_total
       5528 runs inside _validate only), so the design starts with a tool: load each trial''s best checkpoint, run _validate''s
       loop, report val_total and val_loss_no_reg; 128 checkpoints of the 16 u u~ -> d d~ d4/d5 searches'
-    '26': 'the next owner (hand-off 2026-12-04): trial_0099 s43/s44 reruns FA-jeanzay-771f3f00, 918d945d; collect LTR_FAM=ltumk_maitre_
+    '26': 'the next owner (hand-off 2026-12-04): trial_0099''s s43/s44 reruns ended (E15971); collect LTR_FAM=ltumk_maitre_
       LTR_SITE=jeanzay, train_curves cells, redraw'
     '27': the coordinator's call on the ltr_vb_sofar legend layout (the 9-entry legend fits one column only in ps's fixed
       plot box, so the y range runs ~6 decades below the data; options in the owner's hand-back 2026-12-04 ~08:05)
@@ -74299,7 +74299,7 @@ entries:
     '25': '2026-12-04T06:47:54+00:00'
     '16': '2026-12-04T03:49:33+00:00'
     '17': '2026-12-04T04:47:24+00:00'
-    '26': '2026-12-04T07:44:00+00:00'
+    '26': '2026-12-04T07:44:14+00:00'
     '27': '2026-12-04T06:50:57+00:00'
     '28': '2026-12-04T07:04:31+00:00'
   brief_quotes:
