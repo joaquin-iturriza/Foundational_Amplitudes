@@ -15842,6 +15842,10 @@ entries:
       traj x2 + arms, dan_on_v4 delta/dist PP4, hp_defaults lr_sens_batch/scale_wd_steps, zng_collab curves/context/nll_lloca_n2
       with the 177x finding 2026-12-03T22:41, target_v4 x6 after v1-legend redraw, tt_ratio_hist after its caption fix, the
       curve-label cause finding 2026-12-03T16:15), each cold-read, one per message
+    38: Send Joaquin the held figures and findings, each cold-read, one per message (ft_edge traj x2 + arms, dan_on_v4 delta/dist
+      PP4, hp_defaults lr_sens_batch/scale_wd_steps, zng_collab context/nll_lloca_n2/curves_slim with the 177x finding 2026-12-03T22:41,
+      target_v4 x6 after v1-legend redraw, tt_ratio_hist after its caption fix, the curve-label cause finding 2026-12-03T16:15);
+      send_check fix 9b6c0d6ba is in
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16574,6 +16578,11 @@ entries:
       if:
       - 'fix committed and tested: send the held items'
       - 'fix refused or fails: report to Joaquin and hold'
+    38:
+      feeds: Joaquin 2026-12-04 'don't send me anything until the hook is fixed'
+      if:
+      - 'Joaquin lets sending resume: send the held items'
+      - 'he holds them: keep them held'
   step_waits:
     '11': step 14, the deck cold-read agent, held under D261/D268
     '12': the next session's first mechanical-worker (agent definitions load at session start)
