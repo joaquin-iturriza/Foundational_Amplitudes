@@ -15842,6 +15842,8 @@ entries:
       PP4, hp_defaults lr_sens_batch/scale_wd_steps, zng_collab context/nll_lloca_n2/curves_slim with the 177x finding 2026-12-03T22:41,
       target_v4 x6 after v1-legend redraw, tt_ratio_hist after its caption fix, the curve-label cause finding 2026-12-03T16:15);
       send_check fix 9b6c0d6ba is in
+    39: Send Joaquin the list of the 25 owed items set aside on 2026-12-04 (superseded, already sent, D788), each with its
+      reason (scratchpad owed_triage.tsv), so he can pull any back
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16574,6 +16576,11 @@ entries:
       if:
       - 'Joaquin lets sending resume: send the held items'
       - 'he holds them: keep them held'
+    39:
+      feeds: promise of 2026-12-04 to list what was set aside
+      if:
+      - 'list sent: he pulls back what he wants'
+      - 'he wants none: done'
   step_waits:
     '11': step 14, the deck cold-read agent, held under D261/D268
     '12': the next session's first mechanical-worker (agent definitions load at session start)
