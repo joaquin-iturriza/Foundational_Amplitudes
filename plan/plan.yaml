@@ -30912,8 +30912,8 @@ entries:
       a18609cd05e5f5890, dry-run listing ccj_51cd6463f7e6).'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
-    '28': agents aa79c3f98526099d6 (design reviewer) and a18609cd05e5f5890 (alpha_s sidecar repair, resumed when its dry-run
-      listing ccj_51cd6463f7e6 ends); CPU check ccj_cb6434792d19
+    '28': detach kit_refs_copy; agent a18609cd05e5f5890 (sidecar repair, ccj_51cd6463f7e6); CPU check ccj_cb6434792d19; then
+      design revision after reviewer aa79c3f98526099d6's FIX
     '26': FA-ccin2p3-2e3e48ef FA-ccin2p3-f6408cdc FA-ccin2p3-c8c15607 FA-ccin2p3-dab6bfde
   handoff:
     state: '2026-11-28: CLOSED (plan done @b5652d66b). Step 25 written up: sec:kit-protB, sec:kit-slide10, sec:kit-fairnlo,
@@ -37929,7 +37929,7 @@ entries:
     checked_at: '2026-12-04T13:40:31+00:00'
   step_waits_at:
     '27': '2026-12-04T13:45:03+00:00'
-    '28': '2026-12-04T15:58:16+00:00'
+    '28': '2026-12-04T16:01:37+00:00'
     '26': '2026-12-04T15:51:54+00:00'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
