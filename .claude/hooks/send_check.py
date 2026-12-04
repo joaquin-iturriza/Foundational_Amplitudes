@@ -717,6 +717,9 @@ def read_gate(ev, terms):
 
 def evaluate(ev, terms, cwd):
     ev = dict(ev, tool_input=scoped(ev.get("tool_input") or {}, cwd))
+    if len({f for f in sent_files(ev["tool_input"]) if f.lower().endswith(".png")}) > 1:
+        sys.stderr.write("send_check: one figure per SendUserFile call, each with its own caption (CLAUDE.md: a caption that stands alone)\n")
+        return 2
     bad = []
     for p in sent_files(ev.get("tool_input") or {}):
         bad += check(p if os.path.isabs(p) else os.path.join(cwd, p), terms)
