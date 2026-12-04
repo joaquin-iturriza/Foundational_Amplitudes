@@ -28996,7 +28996,7 @@ entries:
     blocks_steps: &id002 []
   owner:
     agent: a955bff37a4d9dd32
-    state: working
+    state: closed
     since: '2026-12-04T17:01:33+00:00'
     state_at: '2026-12-04T17:29:33.478000+00:00'
     context: 301492
@@ -30997,64 +30997,58 @@ entries:
     '30': FA-ccin2p3-573248b6
     '31': FA-ccin2p3-f2f3a956
   handoff:
-    state: '2026-12-04 ~18:15 CET, owner a955bff37a4d9dd32 (took over from a7046dc694d7a47d4, stopped at 300k tokens).
+    state: '2026-12-04 ~20:00 CET, owner a955bff37a4d9dd32 closing at 300k context.
 
-      Step 26 (D786) protocol A batch final_A is read: runs FA-ccin2p3-2e3e48ef (u u~ g), FA-ccin2p3-f6408cdc (u u~ g g),
-      FA-ccin2p3-c8c15607 (t t~ virtual), FA-ccin2p3-dab6bfde (t t~ Born), dirs in analysis/kit_benchmark/data/rerun_final/runs_final_A.json
-      @229937765.
+      Protocol B batch final_B, 6 runs, was PENDING at 18:02 (`site poll`); the CC batch queue waited ~23 h (`site pick FA
+      --jobs 1` at 18:10).
 
-      R = final / LLoCa asymptotic-factor model in median |ln ratio| (analysis/kit_benchmark/data/rerun_final/finalA_vs_maitre.json
-      @229937765): u u~ g core 0.39, bulk 0.39, deepest coll 0.026, deepest soft 0.095; u u~ g g core 0.22, bulk 0.28, coll_gg
-      0.14, coll_qg 0.046, soft 0.14; t t~ virtual core 0.48, bulk 0.49, threshold beta 1.3e-4 R 20.9 (7.31 vs 0.35; range
-      1.38-20.9), Sudakov R 4.2-14.4; t t~ Born ref null.
+      The t t~ virtual lr search kit_final_ttvirt (step 29) runs as drive.py pid 3017469, wave 1 FA-ccin2p3-4f8d4f51, FA-ccin2p3-a34084cd,
+      FA-ccin2p3-46c92e5f (sweeps_local/kit_final_ttvirt/driver_state.json).
 
-      Verdict per the passed design (bands b 1.22 bulk to 4.24 deep, kit_zoom_spread.json) applied to finalA_vs_maitre.json
-      @229937765: YES on u u~ g and u u~ g g, NO on t t~ virtual.
+      The step-26 design with the V/B arm and the new blow-up rule PASSED ~18:50 (`python3 tools/plan.py show kit_benchmark`).
 
-      All four validation curves end at their lowest value (analysis/kit_benchmark/figs/rerun_final/finalA_val_curves.spec.json
-      @a66964c91).
+      V/B arm (step 30): CPU launch check FA-ccin2p3-573248b6 (htc, job_kit.sh kit_ee_tt__virt_finite 2000 2 A data.target_over_born=true
+      tag=zz_cpucheck_vb); on its clean end the GPU run goes: job_kit.sh kit_ee_tt__virt_finite 100000 1831 A training.lr=0.0461
+      data.target_over_born=true tag=final_slim_vb, env KIT_PARENT=defaults KIT_SELECT=config, CC interactive, --time 01:00:00
+      (design fixed field, `python3 tools/plan.py show kit_benchmark`); then kit_zoom collect and redraw the t t~ one-loop
+      figures.
 
-      Largest one-point jumps of the plotted MSE(mu) are 8.1x u u~ g, 3.3x u u~ g g, 17x t t~ virtual, 22x Born (finalA_val_curves.spec.json
-      @a66964c91); the earlier owner''s 31.6x/30.7x came from kit_curves, quantity not checked.
+      t t~ Born controls rescore FA-ccin2p3-f2f3a956 after the worker''s legacy Laplacian fix @600eedb3f; the first, FA-ccin2p3-430829d2,
+      FAILED on lap_pe_basis (`site logs FA-ccin2p3-430829d2`).
 
-      Figures analysis/kit_benchmark/figs/rerun_final/finalA_*.png (specs @a66964c91); captions in scratchpad kit3/captions_finalA.txt
-      and kit3/caption_val_curves.txt (`python3 tools/check_caption.py` OK; the val-curves caption sent to the main session
-      ~18:05, not checked whether forwarded).
+      Step 31 redraw: tools/kit_zoom.py versus @8116b2727, command in scratchpad kit4/allarms.sh, data analysis/kit_benchmark/data/rerun_final/finalA_all_arms.json
+      @4b9f35b4e; 7 u u~ g / u u~ g g figures sent to the main session; the t t~ one-loop (3) and Born (3) figures are HELD
+      until the V/B arm and the Born controls are in (`python3 tools/plan.py show kit_benchmark`, steps 30, 31).
 
-      Protocol B batch final_B, 6 runs, was PENDING at 18:02 (`site poll`).
+      Blow-up rule: tools/kit_curves.py blowup @802646b39, recovered redefined @4d91d7db4 (ends below its pre-jump minimum);
+      tests/test_kit_blowup.py passes (`.venv-cpu/bin/python tests/test_kit_blowup.py`); final_A''s flag retracted (`python3
+      tools/plan.py show kit_benchmark`, finding 2026-12-04 ~19:30).
 
-      The t t~ virtual lr-only search kit_final_ttvirt (step 29) runs as drive.py pid 3017469 (`ps aux | grep kit_final_ttvirt`),
-      wave 1 FA-ccin2p3-4f8d4f51 (lr 0.0206), FA-ccin2p3-a34084cd (0.0669), FA-ccin2p3-46c92e5f (0.134) PENDING (sweeps_local/kit_final_ttvirt/driver_state.json).
+      The final_A curve re-read with training curves, ccj_72a9eb4dd695, is not read yet: rerun `kit_curves.py runs <the 4
+      final_slim dirs> --out analysis/kit_benchmark/data/kit_curves_final_A.json`, then `kit_curves.py jumps`.
 
-      Step 28''s design got FIX (`python3 tools/plan.py show kit_benchmark`, finding 2026-12-04T16:01, 6 points) and is not
-      re-recorded: the one design slot holds step 26''s passed design (same command, recorded 2026-12-04T16:47), needed while
-      final_B and the search''s later waves submit.
+      V/B limits: Coulomb 1/beta and the high-energy double log both survive (`python3 tools/plan.py show kit_benchmark`,
+      finding ~19:20; `.venv-cpu/bin/python tools/kit_vb_limits.py summary`).
 
-      Step 28 CPU check ccj_cb6434792d19 (t t~ held-out parent) was RUNNING 1:09 of 4:05 at 18:01, past training at 1.07 s/iter
-      and evaluating (`site run ccin2p3 FA -- ''tail ~/.ccorch/jobs/cb6434792d19.out.tmp''`); ccj_51cd6463f7e6 (alpha_s sidecar
-      listing, worker a18609cd05e5f5890) RUNNING 14:47 of 2:05 (`squeue`); the q q~ g parent check waits on the sidecar repair
-      (plan finding 2026-12-04T16:01).
+      Repo-reviewer af6866df8b01322b4 blocker 1 DONE @4d91d7db4: KIT truth now only in gitignored backups/kit_2026-12-04/
+      (`git ls-files backups/` empty); truth values stay in history in 2286667ea and 4b9f35b4e (vb_limits specs), the history
+      is Joaquin''s call; other files of mine today hold model errors (not checked file by file).
 
-      The reviewer''s t t~ Born controls pre_tt_A2_seed43 and t8000_softpair were copied from Jean Zay cc_moved to CC runs/kit_refs_maitre/
-      (`tail ~/.local/share/ccorch/detached/20261204-180459_kit_born_refs_copy.log`: E16479, rc 0).
+      Blockers 2 (fit ranges, now the KIT bulk edges 353-1739 GeV @4d91d7db4) and 3 (BACK removed @4d91d7db4) are OPEN until
+      the reviewer re-checks them (not checked against results.tex''s ''recovered'').
 
-      On CC, softpair''s copy has a kit_benchmark/ dir and pre_tt_A2_seed43''s kit_benchmark/ holds only kit_result.{json,txt},
-      no predictions.h5 (`site run ccin2p3 FA -- ls runs/kit_refs_maitre/...` at 18:12), so kit_zoom needs a score-only rescore
-      of it first.'
-    decisions: 'Joaquin''s: D786 (rerun KIT at the final setup), D790 (no fair one-loop from KIT for now), D315 (one seed),
-      D738 (lr-only search space), D746 (fine-tune target_stats parent). Mine: (1) step 28''s revised design waits until step
-      26''s work no longer needs the single design slot (recording it replaces step 26''s passed design and submit_guard then
-      refuses step 26''s submissions); (2) the val-curve caption quotes jumps from the plotted MSE(mu); (3) the t t~ Born
-      is compared against pre_tt_A2 and softpair, copied back to CC, per the reviewer''s note (no Maitre Born model exists).'
-    ruled_out: none new
-    running: 'final_B on CC: FA-ccin2p3-493cb709/b616464c (u u~ g B/B_bulk), a6afa204/26fa9c23 (u u~ g g), 0b56298f/c8db722f
-      (t t~ virtual); sweep kit_final_ttvirt (drive.py pid 3017469; wave 1 FA-ccin2p3-4f8d4f51, a34084cd, 46c92e5f); CC CPU
-      jobs ccj_cb6434792d19 (step-28 t t~ parent check) and ccj_51cd6463f7e6 (alpha_s listing, worker a18609cd05e5f5890, resume
-      it on its end: no event fires)'
-    files: analysis/kit_benchmark/data/rerun_final/{finalA_vs_maitre.json,kit_zoom_final_A.json,runs_final_A.json,maitre_vs_canonical_diff.txt};
-      analysis/kit_benchmark/data/kit_curves_final_A.json; analysis/kit_benchmark/figs/rerun_final/finalA_*; tools/kit_zoom.py;
-      sweep/sweep_config_kit_final_ttvirt.yaml; scripts/job_kit.sh; scratchpad kit3/design28.py (step-28 draft)
-    written: '2026-12-04T17:06:55+00:00'
+      Step 28''s FIX revision is not done (`python3 tools/plan.py show kit_benchmark`, finding 2026-12-04T16:01).'
+    decisions: 'Joaquin''s: D786, D790, D315, D738, D746, D787, his 2026-12-04 words on V/B, the other models and the blow-up
+      flag. Mine: V/B arm at the R run''s lr (baseline HPs first); fixed arm slots in kit_zoom versus so colours stay put;
+      emis_m and sec:kit-deepest''s attempts left out of the redraw (not in the median collection); recovered = ends below
+      its pre-jump minimum.'
+    ruled_out: none
+    running: final_B (FA-ccin2p3-493cb709, b616464c, a6afa204, 26fa9c23, 0b56298f, c8db722f); kit_final_ttvirt (drive.py pid
+      3017469); FA-ccin2p3-573248b6; FA-ccin2p3-f2f3a956; ccj_72a9eb4dd695; ccj_cb6434792d19 (step-28 t t~ parent check);
+      ccj_51cd6463f7e6 (worker a18609cd05e5f5890)
+    files: tools/kit_zoom.py, tools/kit_curves.py, tools/kit_vb_limits.py, tests/test_kit_blowup.py, analysis/kit_benchmark/data/rerun_final/finalA_all_arms.json,
+      analysis/kit_benchmark/figs/rerun_final/all/, backups/kit_2026-12-04/, scratchpad kit4/
+    written: '2026-12-04T17:31:36+00:00'
   designs:
   - at: '2026-11-10T03:47:41+00:00'
     question: 'Protocol A from scratch and protocol B on the KIT hard phase-space benchmark (Bakar''s slides): how does the
