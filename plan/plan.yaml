@@ -74179,6 +74179,18 @@ entries:
     text: '2026-12-04 07:25: step 11 (zero-shot horizontal lines) dropped: Joaquin 2026-12-03 13:11 ''Remove the zero shot
       line'' (D754, D756); transfer_read.py sofar draws none (its loop over zero-shot arms is empty), the numbers stay in
       data/transfer_zeroshot.json (12-03 14:05).'
+  - at: '2026-12-04T06:47:55+00:00'
+    text: '2026-12-04 ~08:00 CET (owner ab88f0167d0a4fa4c): (1) step 13: u u~ -> Z Z d4 trial 5 (FA-ccin2p3-11031c1a, the
+      requeued one) ended clean at val_loss_no_reg -6.037; the driver sent the last wave (FA-ccin2p3-55b7034d, FA-jeanzay-3824a6af).
+      (2) The coordinator''s correction: choosing the D774 short reruns over the searched runs on test error biased the plotted
+      number; now chosen per cell on validation: the 3-seed median of each run''s best val_loss_no_reg (min of its validation
+      curve; checked equal to the driver''s val_loss on scr u u~ -> d d~ d6 hp0143: -2.8721), reruns replace the cell when
+      lower (transfer_read.short_better @058ed478d, data/short_choice.json @f2e417216): 19 of 44 cells take the reruns, 25
+      keep the searched runs (4 tree-level V/B cells keep them for lack of searched seed reruns). (3) ltr_vb_sofar: dash-dot
+      16000-step segments, hollow open markers whose key has their shape, rings drawn under the points with the key ''shorter
+      rerun''. Not fixed: the y range still runs ~6 decades below the data because the 9-entry legend fits only one column
+      in the standard plot box (ncol=2 drops to 1 even at the minimum font; a wider or taller canvas is reset by ps.save''s
+      plot-box invariant).'
   handoff:
     state: '2026-12-04 ~07:00 CET (owner ac02a16a985b5fa39, closing at the context line). D774 short reruns read and judged
       (step 24 done): shortcmp @aa2f0e67d+, data/short_verdict.json: 40 cells, rerun better 5 / within 30 / worse 5; 105 of
