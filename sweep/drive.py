@@ -585,6 +585,12 @@ def repick_dest(cur, rows, hours, queued_h=0.0, stalled_only=False):
     # fitting, pick said 5.9 h, so 2x that held them 12 h): no slot free and none of mine running for > MOVE_H is stalled
     stalled = not home.get("mine_run") and (queued_h > MOVE_X * (stay - hours)
                                             or (not home.get("slots_now") and queued_h > MOVE_H + hours))
+    # free GPUs at home yet the trial sat longer than MOVE_H + its run: the scheduler holds it (Jean Zay Priority,
+    # 2026-12-04: 13 trials 10-13 h with 51 GPUs fitting, Slurm's wait 20.7 h), so pick's "starts now" is not its case
+    held = bool(home.get("slots_now")) and queued_h > MOVE_H + hours
+    if held:
+        stalled = True
+        stay = max(stay, queued_h + hours, (home.get("wait_now") or 0) / 3600.0 + hours)
     if stalled_only and not stalled:
         return None
     if stalled:
