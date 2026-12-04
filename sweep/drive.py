@@ -573,7 +573,13 @@ def repick_dest(cur, rows, hours, queued_h=0.0, stalled_only=False):
     if home.get("cap") == 0 or home.get("fit_ever") == 0:
         return best[1]                         # never starts there (submit cap 0, no node holds the request)
     if home.get("state") != "UP":
-        return None                            # down or held for now: its queue is unknown, the trial keeps its place
+        # down or held for now: its queue is unknown and the trial keeps its place, unless its own queue age already
+        # says it is stalled (2026-12-04: Jean Zay's probe timing out kept 13 trials 10-12 h on Priority while CC had
+        # GPUs free); move() still cancels through the site, so an unreachable home keeps the trial
+        if queued_h <= MOVE_H + hours:
+            return None
+        stay = queued_h + hours
+        return best[1] if stay - best[0] > MOVE_H and stay > MOVE_X * best[0] else None
     stay = finish_h(home, hours, stays=True)
     # pick's lxplus wait is my own last jobs' waits, so a stall inflates it (2026-12-04: 18 trials idle 5 h, 0 slots
     # fitting, pick said 5.9 h, so 2x that held them 12 h): no slot free and none of mine running for > MOVE_H is stalled
