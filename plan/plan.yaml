@@ -73407,8 +73407,7 @@ entries:
       shortened, early stop, trained past, overtrain, not well trained, horizon, validation minimum, 1.1 times (results.tex);
       horizon/shorter/min loss (site decisions).'
   step_waits:
-    '13': FA-ccin2p3-55b7034d FA-jeanzay-3824a6af (u u~ -> Z Z d4 trials 6/7, the search's last wave; trial 5 FA-ccin2p3-11031c1a
-      ended clean at val_loss_no_reg -6.037); then seed reruns s43/s44 of the 9 first-8 bests
+    '13': mechanical-worker ae718cfbc5b9c1101 (seed reruns s43/s44 of the 9 ftTvb first-8 bests; it rewaits on their run ids)
     '15': detach ltu_hz16k_drive8 (30 searches at 16000 steps; restarted 07:13 on drive.py's stall fix so the 13 trials idle
       on lxplus since 02:05 move to Jean Zay/CC)
     '14': FA-ccin2p3-b34b432f FA-ccin2p3-40edae93 (the Maitre TL1/TL3 parents; T s42/s43 done, the 20 ftT searches done; step
@@ -74267,7 +74266,7 @@ entries:
     '10': '2026-12-03T14:57:32+00:00'
     '11': '2026-12-03T14:03:51+00:00'
     '12': '2026-12-03T14:03:52+00:00'
-    '13': '2026-12-04T06:41:09+00:00'
+    '13': '2026-12-04T06:50:56+00:00'
     '14': '2026-12-04T06:28:49+00:00'
     '15': '2026-12-04T06:21:08+00:00'
     '9': '2026-12-03T23:25:56+00:00'
