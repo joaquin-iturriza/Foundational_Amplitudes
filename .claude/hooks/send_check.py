@@ -263,6 +263,8 @@ def norm(text):
 def defined_in(entry, caption):
     """True when the caption holds the legend entry's skeleton (see norm). A process entry (with an arrow) must also not
     run on into more letters of the caption: 'q qbar -> Z g' is not defined by 'q qbar -> Z g g'."""
+    entry = " ".join(entry.replace("\\n", " ").split())   # a two-line entry is written with a literal backslash-n
+    caption = caption.replace("\\n", " ")
     ne = norm(entry)
     if ne not in norm(caption):
         return False

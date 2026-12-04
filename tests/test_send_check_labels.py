@@ -67,3 +67,9 @@ def test_dropped_arm_passes_rename_and_reorder_refused(tmp_path, monkeypatch):
     assert send_check.label_findings({"files": [r]}, str(tmp_path))
     o = fig(tmp_path, "zng_collab_mse_v3", "LLoCa, current\nLLoCa, earlier")
     assert send_check.label_findings({"files": [o]}, str(tmp_path))
+
+
+def test_two_line_legend_entry_defined_in_caption():
+    cap = "$\\alpha$ is the coupling of the first arm and $\\beta$ the second."
+    assert send_check.defined_in("$\\alpha$ is the\\ncoupling of the first arm", cap)
+    assert not send_check.defined_in("$\\gamma$ is the\\nundefined arm", cap)
