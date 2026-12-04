@@ -15774,6 +15774,12 @@ entries:
     answers_after: '2026-11-24T13:48:50+00:00'
     covers:
     - agent_redesign
+  - said_at: '2026-12-04T11:07:46.381000+00:00'
+    text: Yes, build a to e
+    decision: D779
+    answers_after: '2026-12-04T10:49:11+00:00'
+    covers:
+    - agent_redesign
   decisions:
   - D186
   - D203
@@ -15795,6 +15801,7 @@ entries:
   - D504
   - D536
   - D543
+  - D779
   next:
     11: 'Close: write up in docs/results.tex what the redesign changed and measured (cut 1 replay and check, the main-session
       wake re-measure, the compaction leak fix, the model trial), with % src lines from push_replay.py, main_turns.py --split
@@ -16502,8 +16509,10 @@ entries:
     searched: 'site decisions (D121, D124, D186, D202, D217, D277, D534, D745), CLAUDE.md: none settles how owners hold the
       setup or how long they live'
     blocks: building any of (a)-(e)
-    blocks_steps: &id001
+    blocks_steps:
     - 36
+    answered_at: '2026-12-04T11:07:46.381000+00:00'
+    decision: D779
   step_why:
     11:
       feeds: whether the redesign is finished
@@ -18204,15 +18213,6 @@ entries:
     at: '2026-12-04T10:16:23+00:00'
   step_waits_at:
     '36': '2026-12-04T10:25:38+00:00'
-  ask: 'Scope: which of the audit''s setup changes to build: (a) a checked setup record per entry that every owner starts
-    from, (b) long-lived owners that hand mechanical work to workers, (c) the main session writes no technical sentence of
-    its own, (d) questions carry the decisions and earlier results, read from Joaquin''s words, (e) a redraw changes only
-    what was asked'
-  waiting_since: '2026-12-04T10:49:11+00:00'
-  searched: 'site decisions (D121, D124, D186, D202, D217, D277, D534, D745), CLAUDE.md: none settles how owners hold the
-    setup or how long they live'
-  blocks: building any of (a)-(e)
-  blocks_steps: *id001
 - id: error_correlates
   title: What correlates with the error and the predicted uncertainty
   question: Beyond the largest |eta| and the collinearity (smallest pair invariant over s_hat), which event and process quantities
@@ -21821,7 +21821,7 @@ entries:
       sampling; shapes a comparison, not whether one is wanted now), 2026-11-16T22:57 (asks the draft to show the existing
       sigma-driven results beyond uugg; existing results, no new study), 2026-11-16T20:00 (writing-style skill), 2026-11-17T03:17
       (draft figure comments), 2026-11-14T04:31 (a SciPost LaTeX template): none says what form the generation itself takes'
-    blocks_steps: &id002
+    blocks_steps: &id001
     - 3
   owner:
     agent: a237615c421bbf029
@@ -22180,7 +22180,7 @@ entries:
     shapes a comparison, not whether one is wanted now), 2026-11-16T22:57 (asks the draft to show the existing sigma-driven
     results beyond uugg; existing results, no new study), 2026-11-16T20:00 (writing-style skill), 2026-11-17T03:17 (draft
     figure comments), 2026-11-14T04:31 (a SciPost LaTeX template): none says what form the generation itself takes'
-  blocks_steps: *id002
+  blocks_steps: *id001
   checked_until: '2026-12-02T04:01:32+00:00'
 - id: pretrain_data_saving
   title: 'pretraining saves target data: dataset-size scaling, fine-tuned against scratch, on the current catalog setup'
@@ -41838,7 +41838,7 @@ entries:
       (a pasted LaTeX template); 2026-11-10T02:08 (draft and slide uploads); 2026-10-26T17:18 (settings warnings relayed from
       another session); 2026-10-15T02:49 and 2026-10-06T00:17 (old transfer-study plan instructions, not this sentence)'
     blocks: nothing
-    blocks_steps: &id003 []
+    blocks_steps: &id002 []
   owner:
     agent: a275e674e217bc7c6
     state: stopped
@@ -44098,7 +44098,7 @@ entries:
     (a pasted LaTeX template); 2026-11-10T02:08 (draft and slide uploads); 2026-10-26T17:18 (settings warnings relayed from
     another session); 2026-10-15T02:49 and 2026-10-06T00:17 (old transfer-study plan instructions, not this sentence)'
   blocks: nothing
-  blocks_steps: *id003
+  blocks_steps: *id002
   writeup: ae083a6ab
   runs_override: the 14 listed sweeps were driven by sweep/drive.py with their state on the local machine (sweeps_local/<name>;
     'local' has no site registry); each summary.txt lists every trial finished, 0 failed, and every result is read in results.tex
@@ -60153,7 +60153,7 @@ entries:
     at: '2026-12-04T01:01:50+00:00'
     searched: backups/collab_zng/their_claude_2026-12-02.txt has none of these
     blocks: closing the slim-speed gap against his figure
-    blocks_steps: &id004
+    blocks_steps: &id003
     - 27
   step_why:
     18:
@@ -69928,7 +69928,7 @@ entries:
     '26': '2026-12-04T03:11:16+00:00'
     '27': '2026-12-04T03:11:17+00:00'
   blocks: closing the slim-speed gap against his figure
-  blocks_steps: *id004
+  blocks_steps: *id003
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
@@ -74879,7 +74879,7 @@ entries:
     searched: D759 covers only our own CC data (its covers); ~/work/CLAUDE.md forbids deleting on a cluster what our work
       did not make; no decision names his non-FA folders
     blocks: the last ~51 GB toward 150 GB free on CC
-    blocks_steps: &id005
+    blocks_steps: &id004
     - 9
   owner:
     agent: aa0016f602ceb0f17
@@ -77501,7 +77501,7 @@ entries:
   searched: D759 covers only our own CC data (its covers); ~/work/CLAUDE.md forbids deleting on a cluster what our work did
     not make; no decision names his non-FA folders
   blocks: the last ~51 GB toward 150 GB free on CC
-  blocks_steps: *id005
+  blocks_steps: *id004
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
@@ -82597,7 +82597,7 @@ entries:
     searched: 'site decisions FA; CLAUDE.md: a change needing a setting I hold goes to me as a concrete diff; rule texts change
       only on his word; no decision records either answer'
     blocks: the four settings and guards live (step 1); the fa-sites-and-paths rule text (step 3)
-    blocks_steps: &id006
+    blocks_steps: &id005
     - 1
     - 3
   owner:
@@ -82663,4 +82663,4 @@ entries:
     '3': '2026-12-04T01:05:43+00:00'
     '2': '2026-12-03T16:45:20+00:00'
   blocks: the four settings and guards live (step 1); the fa-sites-and-paths rule text (step 3)
-  blocks_steps: *id006
+  blocks_steps: *id005
