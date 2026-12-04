@@ -721,5 +721,31 @@ def lrsearch():
     print("\n".join(made))
 
 
+def signs():
+    """Step 22: the sign head's errors on the test events of every read run (searched best and reruns, R and V/B arms):
+    per target and D_train the median and max over runs of the share of events whose predicted sign of V is wrong, and
+    the median share of those events with |V_true| below its 10% quantile (near the zero crossing). Into
+    data/sign_read<SFX>.json."""
+    import re
+    z = np.load(NPZ)
+    tags = sorted({f.rsplit("/", 1)[0] for f in z.files if f.endswith("/vt")})
+    by = {}
+    for t in tags:
+        vt, vp = z[f"{t}/vt"], z[f"{t}/vp"]
+        w = np.sign(vp) != np.sign(vt)
+        near = float(np.mean(np.abs(vt[w]) < np.quantile(np.abs(vt), 0.1))) if w.any() else np.nan
+        p = next(p for p in PROBES if p in t)
+        by.setdefault(p, {}).setdefault(int(re.search(r"_d(\d)__", t).group(1)), []).append((float(w.mean()), near, float(np.mean(vt < 0))))
+    out = {"src": "analysis/loop_transfer_uudd/transfer_read.py signs", "fam": FAM, "cells": {}}
+    for p, ds in by.items():
+        for k, v in sorted(ds.items()):
+            a = np.array(v)
+            out["cells"][f"{p}/d{k}"] = {"runs": len(a), "wrong_sign_median": float(np.median(a[:, 0])),
+                                         "wrong_sign_max": float(a[:, 0].max()), "near_zero_share": float(np.nanmedian(a[:, 1])),
+                                         "negative_truth_share": float(np.median(a[:, 2]))}
+            print(p, k, out["cells"][f"{p}/d{k}"])
+    json.dump(out, open(os.path.join(HERE, "data", f"sign_read{SFX}.json"), "w"), indent=1)
+
+
 if __name__ == "__main__":
-    {"collect": collect, "read": read, "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot, "regress": regress, "lrsearch": lrsearch}[sys.argv[1]]()
+    {"signs": signs, "collect": collect, "read": read, "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot, "regress": regress, "lrsearch": lrsearch}[sys.argv[1]]()
