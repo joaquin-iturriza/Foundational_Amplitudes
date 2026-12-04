@@ -86227,13 +86227,15 @@ entries:
       then remove the worktree with scripts/remove_worktree.sh and close with plan done --writeup <merge commit>'
     2: 'Main session: cold-read and send Joaquin the two redrawn u u~ g g histograms (backups/kit_2026-12-04/figs/uugg_H2_hist.png,
       uugg_born_ratio_hist.png) beside the versions they replace (scratchpad oldfigs/), with their captions and Changed points'
-    3: 'The approved two-loop transfer study (D811, D812): for each of KIT''s four two-loop targets (u u~ g g H2; g g -> t
-      t~ and q q~ -> t t~ A2/A0; g g -> H H virtual over Born) four arms mirroring the one-loop study (from scratch; fine-tuned
-      from the tree foundation model; from the tree + one-loop model; from tree + one loop + the other three two-loop sets
-      with the target held out), each at a few D_train, scored per KIT protocol A in median |log| with the wrong-sign share;
-      datasets chosen as in the one-loop study (D812). First the data to the clusters under D809 (route in the hand-off) and
-      a loader for the two-loop HDF5 layout, then the design, its review and the GPU-h confirm if over 30. P2 (H2 alone /
-      with H1 input / H2 - H1^2/2 on u u~ g g) is a separate design.'
+    3: 'Two-loop transfer study (D811, D812): design passed (design-reviewer abed32a49dd9b77b6, 2026-12-04); loader tools/kit_hardps.py
+      TWOLOOP @be14bf225 (test section 5 of tests/test_kit_hardps.py passes; sections 1-3 fail on trunk too, deep_test.npy
+      alpha_s, not this change) and 102 configs + 10 recipes by sweep/gen_kit2l.py @a2fac2c4c on local branch kit2l_transfer
+      (worktrees/wt-kit2l-transfer, not merged, not pushed). Cost upper bound ~340 GPU-h (template time limits). Left, in
+      order once Joaquin answers the GPU go, the data route and the public-code question, and after D788''s storyline and
+      D796''s KIT rerun: repo-reviewer, merge, push; KIT files to DATA_DIR/kit_twoloop on CC then site copy to Jean Zay and
+      lxplus; tools/audit_pools.py on the parent recipes; D395 CPU launch-path check on a fine-tune and a TLL parent config;
+      site pick; parents (7) and scratch searches (19) out together, the fine-tune searches when their parent''s curve is
+      read; u u~ g g wall time from its first jobs'
   done_when: null
   notes_ref: null
   match: kit_twoloop_*
@@ -86416,10 +86418,10 @@ entries:
       - 'cold read READABLE: send both beside the old versions'
       - 'cold read fails: back to the owner for a redraw'
     3:
-      feeds: 'D811/D812: whether tree, one-loop and other two-loop pretraining lower the data needed at two loops'
+      feeds: whether tree, one-loop and other two-loop pretraining lower the two-loop data needed (D811, D812)
       if:
-      - 'design passes and cost under the line or confirmed: submit'
-      - 'cost over 30 GPU-h with no decision covering it: confirm with Joaquin, the GPU-h list per setting'
+      - 'Joaquin gives the go: run the left steps in order'
+      - 'Joaquin narrows or widens (8 vs 16 trials, cells): regenerate with sweep/gen_kit2l.py, re-review the design'
   step_waits:
     '1': agent af6866df8b01322b4
     '2': the main session's cold read of the redrawn histograms (backups/kit_2026-12-04/figs/uugg_H2_hist.png, uugg_born_ratio_hist.png),
