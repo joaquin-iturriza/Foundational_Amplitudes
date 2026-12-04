@@ -74153,6 +74153,20 @@ entries:
       at D_train 10^2..10^4: u u~ -> d d~ 1.11, 1.06, 1.55, 1.11, 1.16; g g -> t t~ 2.08, 1.30, 1.27, 1.23, 1.70. It widens
       the tree + one-loop over tree-level band of the Maitre arm (read()); the Maitre tree + one-loop fine-tunes (step 18)
       are not run yet.'
+  - at: '2026-12-04T06:21:46+00:00'
+    text: '2026-12-04 ~07:25 CET (owner ab88f0167d0a4fa4c): steps 16, 17, 20 done. Step 16: the six tree + one-loop V/B cells
+      at 16000 steps (D_train 10^3.5, 10^4) have 3 seeds read (transfer_read_shstd.npz, collected 06:16): med|ln(|V_pred|/|V_true|)|
+      3-seed median u u~ -> d d~ 7.49e-4 / 3.23e-4, u u~ -> Z Z 7.01e-5 / 5.35e-5, g g -> t t~ 1.72e-4 / 1.81e-4. Step 20:
+      ftTL u u~ -> d d~ 10^2.5 and scratch V/B u u~ -> d d~ 10^3 now 3 seeds. Step 17: every Maitre tree-level fine-tune cell
+      has its 3 seeds and the T43 parent control (transfer_read_maitre.npz, read 06:38). Fixed: transfer_read.py sofar had
+      let every read D774 short rerun replace its cell; now only the 5 ''rerun better'' cells of short_verdict.json do (41b22e5b2,
+      the passed design''s outcome); ltr_vb_sofar_<target> redrawn at 41b22e5b2 (captions scratchpad caps_vb_sofar5.json,
+      check_caption OK). Driver fixes: drive.py re-pick counted lxplus as not stalled because pick''s 5.9 h wait was learned
+      from the stuck trials themselves (13 trials idle 5 h, 0 slots fitting): stalled now also = no slot free, none of mine
+      running, queued > 1 h + the trial''s hours (2b06e24fa, test); a trial whose site submit returned no job id (FA-jeanzay-a9bc353c,
+      ''gzip: stdin: not in gzip format'', UNKNOWN 6.5 h, holding the ftTvb u u~ -> Z Z d4 search''s last wave) is requeued
+      without penalty (drive.py, committed after the repo-reviewer pass), and site submit now refuses to register a run without
+      a job id (~/.local/bin/site).'
   handoff:
     state: '2026-12-04 ~07:00 CET (owner ac02a16a985b5fa39, closing at the context line). D774 short reruns read and judged
       (step 24 done): shortcmp @aa2f0e67d+, data/short_verdict.json: 40 cells, rerun better 5 / within 30 / worse 5; 105 of
