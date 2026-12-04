@@ -74164,6 +74164,20 @@ entries:
       9 (E15792-E15802), 1 failed the same way, 1 pending cancelled, 1 never queued: nothing overwritten, ~0 GPU-h. Check
       that stops it recurring: before any rerun I list the run dirs on the site (as done for the Maitre ftT reruns at 04:40),
       never the registry notes.'
+  - at: '2026-12-04T05:37:58+00:00'
+    text: '2026-12-04 ~06:45 CET (owner ac02a16a985b5fa39): D774 short reruns read (step 24). All 132 runs ended COMPLETED
+      (site poll 06:14); 132 test reads collected (114 shared-std, 18 Maitre). transfer_read.py shortcmp @aa2f0e67d (data/short_verdict.json):
+      per cell med|ln(|V_pred|/|V_true|)| 3-seed median, rerun (lr_law, N=1.05 N_min) vs searched; band = larger 3-seed max/min
+      ratio. 40 cells with both: rerun better 5 (shstd ftT ZZ 10^3 3.75e-4 -> 2.18e-4; ftTL gg 10^2 5.13e-3 -> 1.05e-3; ftTL
+      uudd 10^3 5.54e-3 -> 2.44e-3; ftTLvb uudd 10^2 7.74e-2 -> 4.16e-2; scrvb uudd 10^2 1.38e-1 -> 3.65e-2), within 30, rerun
+      worse 5 (shstd ftT ZZ 10^2.5 8.8e-3 -> 1.58e-2; ftTL uudd 10^2 7.45e-2 -> 1.01e-1; scr gg 10^2 1.68e-3 -> 3.54e-2; scr
+      ZZ 10^2.5 5.99e-3 -> 1.89e-2; Maitre ftT uudd 10^2 8.02e-2 -> 0.115); 4 tree-level V/B cells have no searched seed reads
+      yet (step 13). Curves (train_curves.py cells-draw, data/not_well_trained.json): 105 of the 132 reruns still end above
+      their validation minimum (39 of 44 cells); on u u~ -> d d~ the minimum sits at validation 21-90 of ~100 of the shorter
+      run (e.g. scratch on V 10^3: N 3528, minimum at validation 49-57, end 441-1100), so the rise moves with the horizon:
+      shortening the run to 1.05 N_min does not remove it. Also fixed: train_curves cells-draw stopped on a cell mixing 16000/8000-step
+      d7/d8 (assert -> listed, 5f...); it had left the curve figures and not_well_trained.json at 03:07 (searched runs) until
+      this redraw.'
   handoff:
     state: '2026-12-04 ~05:50 CET (owner a04d049c6e97e043b, closing near the context line). D774 short reruns (step 24): 132
       runs, 44 cells x seeds 42-44, design passed 02:14 (short_rerun.py @50b63875a). 2 ran on CC (FA-ccin2p3-aa8f85de, 6c438b51,
