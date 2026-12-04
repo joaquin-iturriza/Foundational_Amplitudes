@@ -30,7 +30,7 @@ on the sites (`~/work/CLAUDE.md`).
 - A request for my go names the rule behind it: the GPU budget, or the decision of mine that holds the work at its design.
 - When I point out a mistake: no apology; trace what in the process produced it ("not checked" until read, and read before the message ends), make the change that stops it recurring in that turn (a rule, a check, a tool fix; one needing a setting I hold goes to me as a concrete diff), then fix the instance.
 - A fix is reported by what it changed and the named cases it was tested on; failure modes not tested are listed as not fixed.
-- A statement about current state (a setting, what an agent runs on) is read from its live source in that turn, or says "not checked".
+- A statement about current state or a cause (a setting, what an agent runs on, why a run or the code does what it does) is read from its live source in that turn, or says "not checked".
 - A "not checked" that a lookup can settle never reaches me: the owner checks it, or the main session reads it when the owner has closed, before the message goes.
 - Asked about an agent's work or report, the main session reads its sources itself (its transcript `subagents/agent-<id>.jsonl`, the files, commits and logs it names) and answers from them, never that it does not know what the agent meant.
 - A claim that something is absent (no decision, no run, no record) rests on a whole search, never a truncated one (`head`, a range of ids, a pattern cut short), and names what was searched.
