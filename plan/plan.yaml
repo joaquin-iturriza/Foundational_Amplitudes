@@ -74960,7 +74960,7 @@ entries:
     '18': detach ltu_maitre_ftTL_drive (drive.py of the 10 Maitre ftTL searches)
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
     '30': FA-jeanzay-8618318d
-    '31': repo-reviewers a2b4656b7585b4536 and ac76b3fc2e1b8e1c7 on 91c9804ce
+    '31': FA-ccin2p3-ac264120
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -76075,7 +76075,7 @@ entries:
     '30': '2026-12-04T12:23:05+00:00'
     '29': '2026-12-04T12:41:05+00:00'
     '32': '2026-12-04T14:22:07+00:00'
-    '31': '2026-12-04T14:42:03+00:00'
+    '31': '2026-12-04T14:43:09+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
