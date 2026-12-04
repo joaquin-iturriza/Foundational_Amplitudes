@@ -608,7 +608,9 @@ def lrsearch():
     starred. At D_train 10^3.5, 10^4 the 8000- and 16000-step searches are separate series named by N_steps. One
     tools/plot.py spec per figure (data/lr_specs/), figures figs_shstd/ltr_lr_<family>_<arm>_<target>."""
     import subprocess
-    cols = ("blue", "orange", "green", "vermillion", "purple")
+    import matplotlib.colors as mc
+    import plot_style as ps
+    cols = [mc.to_hex(c) for c in ps.sequence(len(KS))]   # D_train as a colour bar, as the training-curve figures
     fams = {"shstd": ("ltumk_shstd_", ARMS, PROBES), "maitre": ("ltumk_maitre_", ("scr", "ftT", "ftTL"), PROBES)}
     os.makedirs(os.path.join(HERE, "data", "lr_specs"), exist_ok=True)
     made = []
@@ -626,11 +628,9 @@ def lrsearch():
                         if not tr:
                             continue
                         n = steps_of(s)
-                        lab = rf"$D_{{\rm train}}=10^{{{k / 2:g}}}$"
                         arm = f"d{k}_{n}"
-                        # one legend entry per D_train (colour); the 16000-step search a square, named by its key
-                        sty[arm] = {"label": None if any(v.get("label") == lab for v in sty.values()) else lab,
-                                    "color": cols[i], "line": "", "marker": "s" if n == 16000 else "o"}
+                        # D_train is the colour bar; the 16000-step search a square, named by its key
+                        sty[arm] = {"label": None, "color": cols[i], "line": "", "marker": "s" if n == 16000 else "o"}
                         recs += [{"arm": arm, "x": float(t["hp"]["training.lr"]), "y": float(t["val_loss"])} for t in tr]
                         b = best(s)
                         bt = [t for t in tr if f"trial_{int(t['hp_idx']):04d}" == b[0]] if b else []
@@ -643,12 +643,12 @@ def lrsearch():
                 base = f"ltr_lr_{fn}_{a}_{p}"
                 xs, ys = [r["x"] for r in recs], [r["y"] for r in recs]
                 ticks = [m * 10.0 ** e for e in range(-5, 0) for m in (1, 3) if min(xs) <= m * 10.0 ** e <= max(xs)]
-                span = max(ys) - min(ys)   # the lower part of the panel left to the legend
                 spec = {"kind": "metric", "out": os.path.join(HERE, "figs_" + fn, base),
                         "records": recs, "arms": sty, "process": LAB[p], "process_loc": "lower right",
                         "legend": "lower left", "xlabel": r"learning rate $\eta$", "xscale": "log",
                         "ylabel": r"$\langle (y-\mu)^2/2\sigma^2+\ln\sigma\rangle+\mathrm{BCE}_{\rm sign}$", "room": True,
-                        "xticks": ticks or None, "ylim": [min(ys) - 2.6 * span, max(ys) + 0.15 * span]}
+                        "xticks": ticks or None, "cbar": {"label": r"$D_{\rm train}$", "colors": cols,
+                                 "ticklabels": [f"$10^{{{k / 2:g}}}$" for k in KS]}}
                 sf = os.path.join(HERE, "data", "lr_specs", base + ".json")
                 json.dump(spec, open(sf, "w"), indent=0)
                 subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), sf], check=True)
