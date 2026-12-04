@@ -73445,9 +73445,7 @@ entries:
       18 launches the ftTL searches)
     '18': FA-ccin2p3-b34b432f FA-ccin2p3-40edae93 (Maitre TL1, TL3 parents moved to CC 07:35 after 6.5 h pending on Jean Zay,
       cancelled there; ~3.6 h)
-    '25': '2026-12-05: ready (D774 reads done); no eval-only path computes val_total (tools/eval_delta.py has none; experiment._val_total
-      5528 runs inside _validate only), so the design starts with a tool: load each trial''s best checkpoint, run _validate''s
-      loop, report val_total and val_loss_no_reg; 128 checkpoints of the 16 u u~ -> d d~ d4/d5 searches'
+    '25': detach ltu_totsel (val_total reads on JZ, lxplus, CC, then totsel report)
     '27': 'detach ltu_collect8 (pid 789690: test reads JZ+CC, cells curves all sites)'
   targets:
   - batch: ltuudd_vob_born
@@ -74418,7 +74416,7 @@ entries:
     '20': '2026-12-04T00:29:56+00:00'
     '21': '2026-12-03T20:24:00+00:00'
     '8': '2026-12-03T23:00:31+00:00'
-    '25': '2026-12-04T06:47:54+00:00'
+    '25': '2026-12-04T10:19:23+00:00'
     '16': '2026-12-04T03:49:33+00:00'
     '17': '2026-12-04T04:47:24+00:00'
     '26': '2026-12-04T07:55:49+00:00'
