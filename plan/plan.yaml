@@ -80024,11 +80024,13 @@ entries:
         data.require_audit: ''true'' data.memmap: ''true'' data.processes_file: ${PROJECT_DIR}/recipes/catalog_v4_train.yaml'
       at: '2026-12-04T15:38:40+00:00'
       by: a53d2453a0238b306
-    - text: 'Target R: target_physics_factor true (config default) with antenna, dim_ref shat, dim_only, orders, iden on,
-        target_physics_s0 1.0'
-      src: config/amplitudes.yaml:67
-      cited: 'target_physics_factor: true'
-      at: '2026-12-04T15:38:40+00:00'
+    - text: 'Target R: target_physics_factor true by config default; the configs add antenna, dim_ref shat, dim_only, orders,
+        iden on and target_physics_s0 1.0'
+      src: sweep/sweep_config_catcase_v4_qn.yaml:46-56
+      cited: '++data.target_physics_s0: 1.0 data.eval_subsample: 200 evaluation.train_subsample: 2000 training.loss: HETEROSC
+        training.loss_aggregation: mean seed: 42 ++data.target_physics_antenna: ''true'' ++data.target_physics_dim_ref: shat
+        ++data.target_physics_dim_only: ''true'' ++data.target_physics_orders: ''true'' ++data.target_physics_iden: ''true'''
+      at: '2026-12-04T15:40:43+00:00'
       by: a53d2453a0238b306
     - text: 'Loss HETEROSC with mean aggregation; heterosc_select nll: checkpoint selection and DyHPO objective on the Gaussian
         NLL val_loss_no_reg'
