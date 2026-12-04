@@ -139,7 +139,8 @@ def _load(name, win, tag):
         r = json.load(open(rec)) if os.path.exists(rec) else {}
         rows.append(a); born.append(b); used.append({"file": os.path.basename(f), "n": len(a),
                                                        "per_event_alphas": bool(r.get("per_event_alphas")),
-                                                       "created": r.get("created"), "m_finals": r.get("m_finals")})
+                                                       "created": r.get("created"), "m_finals": r.get("m_finals"),
+                                                       "mass_shift": r.get("mass_shift")})
     assert rows, f"no pool with a Born sidecar for {name}_{win}{tag}"
     a, b = np.concatenate(rows), np.concatenate(born)
     n = (a.shape[1] - 1) // 5
@@ -156,7 +157,9 @@ def _load(name, win, tag):
         # no alpha_s division: per_event_alphas pools carry alpha_s/2pi in V and in their Born sidecar alike, so V/B is
         # c0 itself (e+e- -> u u~: V/B = C_F(pi^2-8) = 2.49 on every row, par:vob_pools; dividing gave 166 here)
         m = next((m for m in (u["m_finals"] or []) if m and m > 0), 0.0)
-        u["shift"] = bool(m and u["created"] and u["created"][:16] < D111 and not name.startswith("v3_"))
+        # a pool tools/unshift_pools.py corrected records mass_shift "none" (experiment._reshift_mass_scheme)
+        u["shift"] = bool(m and u["created"] and u["created"][:16] < D111 and not name.startswith("v3_")
+                          and u["mass_shift"] != "none")
         if u["shift"]:
             c0[sl] -= C.heavy_quark_scheme_shift(s[sl], m)
     return p, pdg, s, c0, used
@@ -214,14 +217,21 @@ def collect_one(name, win, tag, kind):
                 if "r" in ys:
                     out["soft_fit"]["coef_r"], out["soft_fit"]["err_r"] = _fit(np.log(1 / xg[m]), ys["r"][m])
             # quark-gluon collinear: the smallest pair is (quark, gluon), the gluon hard
-            qg = np.array([g in pr and ctype(pdg[pr[0] if pr[1] == g else pr[1]]) == "q" for pr in pairs])
-            m = qg[which] & (xg > 0.2) & (ymin < 1e-2)
-            out["coll_fit"] = {"n": int(m.sum()), "ymin_min": float(ymin[m].min()) if m.any() else None,
-                               "expect_a": -CA / 2, "what": "c0 = a l^2 + b l + c, l = ln(s/s_qg); min pair (q,g), x_g > 0.2, y < 1e-2"}
+            # quark-gluon collinear: a small angle factor a_qg = s s_qg / ((2p_q.P)(2p_g.P)) = (1-cos theta_qg)/2 at
+            # hard energies; a small s_qg alone is mostly a soft parton (the fiducial cuts bound the angle)
+            qs = [k for k in col if k != g]
+            aq = np.stack([s * np.abs(2 * _dot(p[:, g], p[:, k])) / (4 * _dot(p[:, g], P) * _dot(p[:, k], P)) for k in qs], 1)
+            xq = np.stack([2 * _dot(p[:, k], P) / s for k in qs], 1)
+            amin, xqm = aq.min(1), xq[np.arange(len(s)), aq.argmin(1)]
+            out["angle_qg_min"] = float(amin.min())
+            out["angle_qg"] = _binned(amin, ys)
+            m = (xg > 0.2) & (xqm > 0.2) & (amin < 0.05)
+            out["coll_fit"] = {"n": int(m.sum()), "expect_a": -CA / 2,
+                               "what": "c0 = a l^2 + b l + c, l = ln(1/a_qg); a_qg < 0.05, x_g, x_q > 0.2"}
             if m.sum() > 50:
-                out["coll_fit"]["coef"], out["coll_fit"]["err"] = _fit(np.log(1 / ymin[m]), c0[m])
+                out["coll_fit"]["coef"], out["coll_fit"]["err"] = _fit(np.log(1 / amin[m]), c0[m])
                 if "r" in ys:
-                    out["coll_fit"]["coef_r"], out["coll_fit"]["err_r"] = _fit(np.log(1 / ymin[m]), ys["r"][m])
+                    out["coll_fit"]["coef_r"], out["coll_fit"]["err_r"] = _fit(np.log(1 / amin[m]), ys["r"][m])
     if kind == "heavy":
         t = [i for i, q in enumerate(pdg) if abs(q) == 6]
         m2 = _dot(p[:, t[0]], p[:, t[0]])
