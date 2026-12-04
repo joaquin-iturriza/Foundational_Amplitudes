@@ -82062,8 +82062,15 @@ entries:
     at: '2026-12-04T01:03:45+00:00'
     searched: site decisions FA; rule texts change only on his word
     blocks: the rule text
-    blocks_steps: &id004
+    blocks_steps:
     - 1
+  - ask: 'Your hold: apply the rule change in .claude/context/fa-sites-and-paths.txt line 38 (use site sync --allow-dirty,
+      never stash other agents'' files)?'
+    at: '2026-12-04T01:04:23+00:00'
+    searched: site decisions FA; rule texts change only on his word
+    blocks: the rule text
+    blocks_steps: &id004
+    - 3
   owner:
     agent: a712ae2f81c46383e
     state: working
@@ -82111,7 +82118,7 @@ entries:
     written: '2026-12-03T00:54:44+00:00'
   ask: 'Your hold: apply the rule change in .claude/context/fa-sites-and-paths.txt line 38 (use site sync --allow-dirty, never
     stash other agents'' files)?'
-  waiting_since: '2026-12-04T01:03:45+00:00'
+  waiting_since: '2026-12-04T01:04:23+00:00'
   searched: site decisions FA; rule texts change only on his word
   step_waits_at:
     '1': '2026-12-03T12:10:39+00:00'
