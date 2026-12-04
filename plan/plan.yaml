@@ -16590,9 +16590,9 @@ entries:
       pngs owed, basename matching'
   owner:
     agent: adb83e7412643ed9d
-    state: closed
+    state: working
     since: '2026-12-04T13:57:37+00:00'
-    state_at: '2026-12-04T13:57:37+00:00'
+    state_at: '2026-12-04T14:05:37+00:00'
   designs:
   - at: '2026-10-30T19:52:22+00:00'
     question: 'Can lxplus''s HTCondor GPU nodes run FA jobs: does the env activate, the GPU show, the xformers attention kernel
