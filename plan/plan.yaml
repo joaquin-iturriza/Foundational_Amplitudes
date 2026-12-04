@@ -74139,6 +74139,13 @@ entries:
       (near the zero crossing); at 10^2 about half. g g -> t t~: at most 0.88% (its 0.9% negative rows are the abslog floor);
       u u~ -> Z Z: 0 (no negative V). Selection (lr and checkpoint) is on val_loss_no_reg, the magnitude NLL only (experiment.py
       5296-5299, 5333-5335).'
+  - at: '2026-12-04T02:44:04+00:00'
+    text: '2026-12-04 ~04:50 CET (owner a04d049c6e97e043b): sign-head selection check: the trials'' result files keep no val_total
+      (keys read on JZ for ltumk_maitre_ftT u u~ -> d d~ d4 hp0023: best_step, test_loss, traintime_hours, val_curve, val_loss,
+      val_loss_step0, val_mse_curve, val_steps, validate_every; transfer_read.py totsel @d9e96f37a read 128 of 128 first-8
+      trial files of the 16 u u~ -> d d~ d4/d5 searches on CC/JZ/lxplus: val_total None in all), although experiment.py 5571-5575
+      puts it in the run''s result dict; only each trial''s best checkpoint is kept, so val_total per trial needs an eval-only
+      pass of the 128 best checkpoints (eval-only re-read under a design).'
   handoff:
     state: '2026-12-04 ~03:55 CET (owner aaf60170039170623, closed at the context line). As the previous hand-off of mine,
       plus: the D774 design got a FIX (N from seed 42 even where another seed trained poorly, longer than the original in
