@@ -329,6 +329,11 @@ PROC = {"ee_uu_nlo": r"$e^+e^-\to u\bar u$", "v4_epem_ccxg_nlo": r"$e^+e^-\to c\
         "uubar_ddbarg_qcdborn_nlo_smix": r"$u\bar u\to d\bar dg$"}
 
 
+TICKS = {"ymin": {"*": [0.1, 0.2, 0.4], "v4_epem_ccxg_nlo": [0.02, 0.05, 0.1, 0.2],
+                  "uubar_ddbarg_qcdborn_nlo_smix": [0.01, 0.03, 0.1]},
+         "xg": {"*": [0.2, 0.5, 1.0], "v4_epem_ccxg_nlo": [0.3, 0.5, 1.0]}}
+
+
 def _recs(b, key, arm, panel=None, sx=1.0):
     """binned medians with their 16-84% band as records of tools/plot.py"""
     out = []
@@ -355,17 +360,21 @@ def plot():
     beta c0 against beta, the high-energy c0 against L = ln(s/m_t^2)"""
     d = json.load(open(OUT))
     arms = {"c0": {"label": r"$V/B$", "color": "blue", "marker": "o"},
-            "r": {"label": r"$V/B-U_I$", "color": "vermillion", "marker": "s"}}
+            "r": {"label": r"$V/B-U_I$", "color": "vermillion", "marker": "s"},
+            "r_dl": {"label": r"$V/B-U_{\rm dl}$", "color": "green", "marker": "^"}}
     for key, xl, name in (("ymin", r"$y_{\min}=\min_{ij}s_{ij}/\hat s$", "resid_ymin"),
                           ("xg", r"$x_g=2p_g\cdot P/\hat s$", "resid_xg")):
-        names = [k for k in PROC if k in d and key in d[k] and "error" not in d[k]]
+        # e+e- -> u u~ has y_min = 1 (one constant, read as a number) and u u~ -> Z g's x_g = 1 - m_Z^2/s is no limit
+        skip = {"ymin": {"ee_uu_nlo"}, "xg": {"uubar_Zg_nlo"}}[key]
+        names = [k for k in PROC if k in d and key in d[k] and "error" not in d[k] and k not in skip]
         recs = []
         for i, k in enumerate(names):
             recs += _recs(d[k][key], "c0", "c0", i)
-            if "r_q50" in d[k][key]:
-                recs += _recs(d[k][key], "r", "r", i)
-        _draw({"kind": "panels", "records": recs, "arms": arms, "panels": [{"label": PROC[k]} for k in names],
-               "xscale": "log", "xlabel": xl, "ylabel": r"$V/B,\ V/B-U_I$", "ncols": min(3, len(names)),
+            for r in ("r", "r_dl"):
+                if r + "_q50" in d[k][key]:
+                    recs += _recs(d[k][key], r, r, i)
+        _draw({"kind": "panels", "records": recs, "arms": arms, "panels": [{"label": PROC[k], "xticks": TICKS[key].get(k, TICKS[key]["*"])} for k in names],
+               "xscale": "log", "xlabel": xl, "ylabel": r"$V/B-U$", "ncols": 2 if len(names) == 4 else min(3, len(names)),
                "panel_loc": "lower right", "legend": "upper left"}, name)
     heavy = {"v4_ddx_ttx_nlo__thr": (r"$q\bar q\to t\bar t$", "blue", "o", "qq"),
              "v4_gg_ttx_nlo__thr": (r"$gg\to t\bar t$", "vermillion", "s", "gg")}
