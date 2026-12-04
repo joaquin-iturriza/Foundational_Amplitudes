@@ -23,7 +23,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT); sys.path.insert(0, HERE)
-from transfer_read import PROBES, LAB, KS, FAM, ARMS, NAME, best, sweep_of, cell_sweeps, steps_of   # noqa: E402
+from transfer_read import PROBES, LAB, KS, FAM, ARMS, NAME, SHORT, best, sweep_of, cell_sweeps, steps_of   # noqa: E402
 
 OUT = os.path.join(HERE, "data", "train_curves.json")
 PRE = {"T s42": "ltu_pre_slim_T/trial_0000", "T s43": "ltu_pre_slim_T/trial_0001", "TL1": "ltu_pre_slim_TL1/trial_0000",
@@ -201,6 +201,9 @@ CELLS = os.path.join(HERE, "data", "train_curves_cells.json")
 FAMS = {"ltumk_shstd_": ARMS, "ltumk_maitre_": ("scr", "ftT", "ftTL")}   # Maitre arms: D761
 MNAME = {"scr": "Maitre target,\nfrom scratch", "ftT": "Maitre target,\ntree-level pretrained",
          "ftTL": "Maitre target,\ntree + one-loop pretrained"}
+# transfer_read.SHORT, the V/B arms broken over two lines (one line overruns the legend's plot box)
+CNAME = {"scrvb": "scratch on $V/B$,\n$\\times B$", "ftTvb": "tree-level\npretrained, $V/B$",
+         "ftTLvb": "tree + one-loop\npretrained, $V/B$"}
 RES = r'''
 import json, os, sys
 out = {}
@@ -271,7 +274,7 @@ def draw_cells():
         fam, rest = key.split("/")[0], key.split("/")[1]
         arm = fam[len("ltumk_"):].replace("shstd_", "")   # scr, ftT, ..., maitre_scr
         a = arm.split("_")[-1]
-        recs, arms = [], {"name": {"label": (MNAME if arm.startswith("maitre") else NAME)[a], "key": True,
+        recs, arms = [], {"name": {"label": MNAME[a] if arm.startswith("maitre") else CNAME.get(a, SHORT[a]), "key": True,
                                    "marker": None, "line": "", "color": "white"}}
         shown = []
         for k, c in sorted(cell.items()):
