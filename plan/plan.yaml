@@ -73330,6 +73330,32 @@ entries:
       1 at the trial''s batch; fine-tune effective lr / lr_scale 1.0); steps rule <- D774; d7/d8 16k <- D760; GPU cost ~424k
       steps x 2.6e-5 h/step (FA-lxplus-6cebce50: 8000 steps 0.207 h) ~ 11 GPU-h + 129 x ~5 min start-up ~ 22 GPU-h, approved
       by D774 (''Run it, don''t ask'').'
+    fix_at: '2026-12-04T02:13:16+00:00'
+    fix: '(1) Scope against D774 (''for the runs that trained poorly you take wherever they had the min loss + 5%''): short_rerun.py
+      @3e42f758a takes N from seed 42''s minimum in every cell, also where seed 42 is not a poorly trained run. Read from
+      train_curves_cells.json: scrvb u u~ -> Z Z d6 is flagged on seed 43 (minimum at 6400, ends 5.5 nats above) but N = 1.05
+      x seed 42''s 7840 = 8232 > the original 8000; likewise scrvb Z Z d5 (seed 43 min 3465, N 4631 > 4576), scrvb g g ->
+      t t~ d4 (seed 43 min 2324, N 2911 > 2816), scr g g -> t t~ d4 (seed 44 min 1400, N 2823 > 2816), ftTLvb g g -> t t~
+      d5 (seed 44 min 3825, N 4773 > 4576); ftT Z Z d6 (seed 44 7120, N 7896) and ftTL Z Z d5 are near the same. These are
+      longer runs at a new lr, not the shortened horizon he asked for; and scrvb u u~ -> d d~ d6 is left out although other
+      seeds of it trained poorly. Fix: take N from the poorly trained (flagged) runs'' own minima (state the per-cell rule,
+      e.g. the median of the flagged seeds'' minimum steps, or each flagged run at its own), include every cell with a flagged
+      run, and never set N at or above the cell''s original steps (such a cell is listed, not rerun). (2) Measure responds,
+      shown: the check field only says the measure exists. The searched runs already load their lowest-val_loss_no_reg checkpoint
+      (es_load_best_model), so a run stopped near that minimum with the anneal moved there may land on the same test error;
+      point to existing data where a horizon change moved (or did not move) med|ln(|V_pred|/|V_true|)| at the best checkpoint,
+      with numbers against the 3-seed band, e.g. results.tex ~15728-15745 (ladder horizons: u u~ -> g g at 16k and 32k steps
+      land where 8k did) or a within-search comparison from this entry''s own reads. (3) Prior incomplete: ''No earlier shortened-horizon
+      rerun in results.tex'' omits the ladder horizon calibration (results.tex ~15728-15745: best step x 1.1 so the anneal
+      lands where the run converged, which set these cells'' 2816/4576 steps) and D391/D356 (pretrain_data_saving: ''find
+      when it gets to a minimum, then 10% more than that''); name them and say what is different here (per-cell minima on
+      these targets after the search, lr re-set by the law). Searched: ''shorter horizon'', ''shortened'', ''early stop'',
+      ''trained past'', ''overtrain'', ''not well trained'', ''horizon'', ''validation minimum'', ''1.1 times'' in results.tex;
+      site decisions for horizon/shorter/min loss. Checks that hold: control (same cell''s searched seeds 42-44; steps and
+      lr both change, both named by D774), HETEROSC loss, preprocessing and test events as the control''s (rerun from the
+      trial''s own config.yaml with only iterations, increment_steps, lr, seed overridden), seeds 3 as siblings, band = larger
+      3-seed max/min ratio (own runs), cost ~22 GPU-h under D774, readout eval_delta written by job_rerun_trial.sh as in the
+      earlier seed reruns.'
   step_waits:
     '11': mechanical-worker a1748a0c9aeb88e64 (tree-level zero-shot resubmit and the sofar redraw)
     '13': detach ltu_fttvb_drive2 (ftTvb d4-d6 searches; restarted 22:05 with the node exclude)
