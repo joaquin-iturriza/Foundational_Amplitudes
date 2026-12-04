@@ -75799,6 +75799,10 @@ entries:
       seed reruns of step 8 had all COMPLETED before the cancel (poll 00:48), so none of them was cancelled. Every Maitre
       d7/d8 config and the tree-level V/B d7/d8 (step 13) are at 16000 steps already; the 16k cells of steps 15/16 replace
       the 8k d7/d8 cells, which are dropped from any figure where the 16k cell exists.'
+    deferred:
+      why: 'SUPERSEDED: action report on his instruction; replaced by D772 (''Until we have the 16k results use the 8k ones'')
+        and by the 16k cells now all read (ltr_vb_sofar.png sent 12-04 11:15Z, 90 cells, 3 seeds)'
+      at: '2026-12-04T15:00:35+00:00'
   - at: '2026-12-03T23:44:12+00:00'
     text: '2026-12-04 ~01:05 CET (owner acb05fcf8174ecadc): whole-entry inventory of D_train 10^3.5/10^4 (d7/d8) below 16000
       steps (Joaquin 2026-12-04; D760). Cancelled: 4 scratch-V/B u u~ -> d d~ seed reruns at 8000 steps (FA-jeanzay-50fccb62,
