@@ -86429,6 +86429,63 @@ entries:
     state: x
     running: none
     written: '2026-12-04T18:53:07+00:00'
+  designs:
+  - at: '2026-12-04T19:04:02+00:00'
+    question: 'D811/D812 (Joaquin 2026-12-04 18:48, 18:51): for each of KIT''s four two-loop targets, does pretraining lower
+      the error at given two-loop training data, against scratch? Targets (stored target = KIT''s ratio x KIT''s Born, Born
+      sidecar = KIT''s Born, trained on the ratio through data.target_over_born, so the model learns exactly KIT''s ratio):
+      e+e- -> u u~ g g leading-colour H2 (two-loop hard function over Born, kit_ee_uugg_lc_2loop__H2); g g -> t t~ and q q~
+      -> t t~ A2/A0 (twoloop_A/born_A = ratio_to_born); g g -> H H Virt_full/Born (ratio_to_born). Four arms per target, mirroring
+      the one-loop study''s V/B arms (loop_transfer_uudd, ltumk_shstd_*vb family): (1) scratch on the ratio; (2) fine-tuned
+      from a tree parent (R target, fine_tune.target_switch=vb); (3) fine-tuned from a tree + one-loop parent (trees on R,
+      one-loop pools on V/B, data.target_over_born_tree_r as ltu_pre_vb_TL*); (4) fine-tuned from a tree + one-loop + the
+      other three two-loop sets parent, the target held out (D811), one parent per target. Datasets chosen as the one-loop
+      study chose them (D812): the one-loop study''s tree set (recipes/ltu_mk_T.yaml, 19 trees) plus the trees of the targets''
+      own legs it lacks (ee_uug, ee_uugg, v3_gg_hh_loop = LO g g -> H H); one-loop: each target''s own process at one loop
+      where it exists (gg_ttbar_nlo, uubar_ttbar_qcdborn_nlo, KIT''s H1 on the u u~ g g bulk_train rows only) plus the one-loop
+      study''s neighbours (ee_uu_nlo kept on R as D375, uubar_ZZ_nlo, ee_uug_nlo); g g -> H H has no one-loop correction below
+      two loops (its LO is one loop). D_train per target from what KIT gives (bulk_train 2352 / 2352 / 5404 / 100000): t t~
+      100, 316, 1000, 2000 (val = last 352 of bulk_train); H H 100, 316, 1000, 3162, 5000 (val last 404); u u~ g g 100, 316,
+      1000, 3162, 10000, 90000 (val last 10000); test = bulk_test whole plus every hard_test stratum that carries the ratio
+      (KIT protocol A: bulk-only training). 19 D cells x 4 arms = 76 searches, 6 parents (T2, TL2, TLL2 x 4).'
+    prior: 'plan show loop_transfer_uudd: the one-loop study, same four-arm layout minus arm 4''s two-loop sets; finding 2026-12-02T12:23:
+      u u~ -> d d~ tree+loop over tree-only 1.18, 1.17, 0.41, 4.39, 1.10 at D 10^2..10^4, all inside the seed bands (NO at
+      0 of 5 D); u u~ -> Z Z fine-tunes and V/B below scratch at D >= 10^3 (scratch 3.3e-4, 2.8e-4, 1.9e-4; ftTL 1.2e-4, 1.3e-4,
+      1.4e-4); g g -> t t~ all arms within ~1.5x of 7e-5. kit_twoloop_data''s own checks (backups/kit_2026-12-04/notes_kit_twoloop.txt,
+      gitignored): data sanity, no training. docs/results.tex: no two-loop result (grep two-loop|2-loop|twoloop: none). site
+      decisions: D265 (our own two-loop generation, not started), D783/D796/D797/D808-D812. Differs from the one-loop study:
+      two-loop targets from KIT files, D set by KIT''s sizes, the fourth arm (D811).'
+    measure: 'Per cell: the 16-trial search''s best trial (lowest val_loss_no_reg) retrained at seeds 43, 44; on bulk_test
+      and on each hard_test stratum, med_i |ln(|pred_i| / |true_i|)| and the wrong-sign share (pred_i true_i < 0), tools/eval_delta.py
+      as in the one-loop study, the HETEROSC model after its sigma fit (D276); delta plots and the kinematic distributions
+      true vs predicted (D613) for every arm at each target''s largest D. Read: 3-seed median and [min, max] per cell; curves
+      of med|ln| against D, four arms side by side, one figure per target.'
+    check: 'One-loop study, same measure and arm layout (finding 2026-12-02T12:23, transfer_read.py @d8ac50e40): on u u~ ->
+      Z Z the measure separated fine-tune from scratch at D >= 10^3 (1.2e-4 vs 3.3e-4, ratio 2.75, outside the 3-seed bands),
+      and on u u~ -> d d~ it showed no separation (all 5 D inside the bands): it moves with the pretraining when pretraining
+      matters and stays inside the seed spread when it does not.'
+    fixed: 'Canonical setup (fa-canonical-setup) as the one-loop V/B configs sweep/sweep_config_ltumk_shstd_ftTLvb_gg_ttbar_nlo_d4..d8.yaml
+      @8c3909228: lgatr_slim, 8 blocks, MuonAdamW, cosine, HETEROSC + sign_head, shared standardization (D737), batch 16384
+      capped at D/2 with the configs'' batch choices, layer_decay 0.9, lr_scale 1.0, target_stats parent_shared, R off on
+      the target (V/B ratio, D748); steps per cell as the one-loop configs: 2816 at D <= 100, 4576 at 316, 8000 at D >= 1000;
+      lr searched, window [c/10, 10c] of sweep/lr_law.py (D792''s widened V/B window), 16 trials single-fidelity DyHPO, batch
+      categorical as there. Parents: 64000 steps as ltu_pre_vb_TL1 (sweep/sweep_config_ltu_pre_vb_TL1.yaml @28017fa73), one
+      trial each, seed 42. Every parent sees only bulk_train rows of any KIT two-loop or H1 file; no bulk_test or hard_test
+      row of any target is in any parent or fine-tune training set.'
+    control: Scratch (arm 1) at the same target, D, val and test rows, steps and search; arm 4 against arm 3 for the value
+      of the other two-loop sets; arm 3 against arm 2 for the value of one-loop data.
+    seeds: Search at seed 42; its best trial rerun at seeds 43 and 44 (3 seeds per cell), as the one-loop study (D633). Parents
+      one seed (42); the parent-seed spread is not measured (the one-loop study measured it with a tree-parent seed-43 control).
+    outcome: 'Per target and D: an arm helps if its 3-seed median med|ln| is below the control''s and the two cells'' [min,
+      max] seed ranges do not overlap; it does not if they overlap at every D. Data saved: the D at which scratch''s curve
+      (log-log interpolation) reaches the arm''s median, over the arm''s D. Wrong-sign share read beside, never as the verdict.
+      Yes for arm 4 over arm 3 at a target: the other two-loop sets help it; no at every D: one-loop pretraining is all that
+      transfers.'
+    sources: seed-range non-overlap <- the one-loop study's verdict rule (finding 2026-12-02T12:23, transfer_read.py bands);
+      3 seeds <- D633 and the one-loop protocol; 16 trials and [c/10, 10c] <- D792 (the one-loop V/B arms' searches as extended);
+      D values <- KIT's bulk_train sizes (README, h5 shapes 2352/5404/100000) and the one-loop study's half-decade D axis
+      (d4..d8); val sizes <- bulk_test sizes 336/600/20000 rounded to what bulk_train leaves; steps <- the one-loop configs
+      @8c3909228
 - id: loop_r
   title: An R-like target for one-loop amplitudes
   question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov
