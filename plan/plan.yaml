@@ -31041,6 +31041,17 @@ entries:
       V/B still carries the Coulomb 1/beta (KIT value in backups/kit_2026-12-04/) and the double log (KIT value in backups/kit_2026-12-04/),
       the difference the shortfall points to. Next per design: the same 8-trial lr-only search for V/B (sweep/sweep_config_kit_final_ttvirt_vb.yaml
       @06edec83b), launch path checked by FA-ccin2p3-1e939717 first; the preprocessing question to Joaquin stands (asked 2026-12-04T17:30).'
+  - at: '2026-12-04T18:37:07+00:00'
+    text: '2026-12-04 ~19:40 repo review of the KIT tools re-checked by repo-reviewer ab64d571ad5376930: PASS on both open
+      blockers. (1) blow-up ''recovered'' now = best validation after the joint jump at or below the pre-jump minimum, the
+      results.tex meaning (tools/kit_curves.py:609 @e6db56791; tests/test_kit_blowup.py 5 passed, new case [1,.5,.2,.1,2.0,.05,.12]
+      clean). final_A''s verdicts unchanged (no evaluation had a joint jump, finding 2026-12-04T17:51). (2) V/B limit fit
+      ranges from the KIT bulk edges (beta < sqrt(1-4m_t^2/353^2) ~0.21, sqrt s > 1739 GeV; tools/kit_vb_limits.py:72-74 @b84b14638).
+      Exponents re-read at the new ranges (kit_vb_limits.py summary @e6db56791, truth only): threshold slope of V/B in beta
+      -1.012 (V -1.012, B -0.001): the Coulomb 1/beta survives whole; high energy V/B = a L^2 + b L + c with a = 1.32 (C_F
+      = 4/3), slope in sqrt s +1.63 (B -0.02): the double log survives; no negative V/B. Conclusion of finding 2026-12-04T17:27
+      unchanged. Watermark not advanced: review_guard refuses the advance while the stopped reviewer af6866df8b01322b4 holds
+      the lock (expires 180 min after its begin).'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '28': agent a18609cd05e5f5890 (sidecar repair, listing ccj_51cd6463f7e6 slurm 65844693, 7200 s); CPU check ccj_cb6434792d19;
