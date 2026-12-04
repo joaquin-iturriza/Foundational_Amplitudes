@@ -18173,6 +18173,13 @@ entries:
       .claude/hooks/send_check.py tests/test_redesign_d.py tests/test_setup_scenarios.py tests/test_send_check_axes.py tests/test_mechanical_brief.py
       tests/test_hooks_real.py; scratchpad audit/ (hand-read cases)
     written: '2026-11-26T00:06:45+00:00'
+  brief_quotes:
+  - text: You clearly don't understand, I don't care about the loop owner in particular, this is a problem with everything
+      you are doing. And if the owners "turn over constantly" and are unable to properly resume work, that is your fault,
+      not an inevitability. You were asked many times to set up things in a way to make the setup work, but you just keep
+      ignoring what I ask from you
+    said_at: 2026-12-04T10:15
+    at: '2026-12-04T10:16:23+00:00'
 - id: error_correlates
   title: What correlates with the error and the predicted uncertainty
   question: Beyond the largest |eta| and the collinearity (smallest pair invariant over s_hat), which event and process quantities
