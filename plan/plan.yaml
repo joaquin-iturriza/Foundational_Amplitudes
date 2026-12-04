@@ -73704,6 +73704,19 @@ entries:
       steps, seeds: D633, D760; measure: D613, D636; band: the cells'' own measured seed spread; cost ~35 GPU-h (parent ~4.5,
       searches ~22, reruns ~5.5, test reads ~3) under D782 (< 100 GPU-h)'
     cells: 'arm: scrvb, ftLvb; D_train: 10^2, 10^2.5, 10^3, 10^3.5, 10^4; seed: 42, 43, 44'
+    passed_at: '2026-12-04T12:12:15+00:00'
+    reviewer: 'Revision of 12:11 checked against the FIX of 12:05 and Kraemer''s (5) text. Arms are only his: fine-tuned on
+      V/B from a one-loop 2->2 parent (L22: ee_uu_nlo on R, uubar_ddbar_qcdborn_nlo, uubar_ZZ_nlo, uubar_ttbar_qcdborn_nlo,
+      gg_ttbar_nlo) against scratch on V/B of u u~ -> d d~ g. Configs committed at 1686fdd70. Each diffs from its 2->2 sibling
+      only in header, sweep_name, DyHPO seed, processes_file, pretrained_path and generator-rule cluster.time. The parent
+      differs from TL3 only in its recipe. Check 2: transfer_sofar.json @6a2fa00af, u u~ -> d d~ d6 fine-tune 0.0101 against
+      scratch 0.00227, outside both seed ranges. Check 3: 3 seeds as every sibling; band = the cells'' own 3-seed max/min,
+      up to ~2.5 at 10^2. Check 5: prior now names the tree soft-emission ladder arm (2.2/2.4), sec:kit-fairnlo, the u u~
+      g leave-out and the one-loop 2->3 class notes. Terms searched: ddbarg, ''d d~ g'', ''d\bar d g'', ''2 -> 3'', ''2\to
+      3'', catalog_loop_signed, soft.*collinear, splitting, one-loop.*fine-tun. Check 15: the 5-leg step rate comes from the
+      first wave; reader extension and tercile bins named; CPU launch-path check on the built pool comes before the searches.
+      Check 19: parent and probe now; scratch searches do not wait on the parent. Disk ~0.4 GB against CC 98 GB and JZ 183
+      GiB of 5 TiB used. Note: lxplus EOS free disk not read this time (last read ~10 GB free); read it before trials go there.'
   step_waits:
     '13': detach ltu_cells9 (cells curves on JZ, lxplus, CC; test reads already collected by ltu_collect8)
     '15': detach ltu_cells9 (cells curves on JZ, lxplus, CC; test reads already collected by ltu_collect8)
