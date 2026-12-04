@@ -196,7 +196,8 @@ def words_check(text, brief=False):
 # list ... before the V/B figures"); Joaquin: "There is no reason why those things couldn't be done in parallel". Only the
 # main session's addition and messages are read (his quotes and the Order: lines of `plan brief --part/--after/--reads`
 # are cut out), never the rendered template.
-SEQ = re.compile(r"\b(?:first|second|third)\s*[,:]|\b(?:then|before|after|afterwards)\b|\bonce\b[^.\n]{0,60}\b(?:done|finished|ready|lands?)\b", re.I)
+# "first" before "beside"/"next to"/"left|right panel"/"panel" within a few words is figure layout, not task order.
+SEQ = re.compile(r"\b(?:first|second|third)\s*[,:](?!\s*(?:\w+\W+){0,4}?(?:beside|next to|left|right|panel)\b)|\b(?:then|before|after|afterwards)\b|\bonce\b[^.\n]{0,60}\b(?:done|finished|ready|lands?)\b", re.I)
 ORDER_LINE = re.compile(r"^Order: part \d+ waits on part \d+; reads: \S.*$", re.M)
 
 

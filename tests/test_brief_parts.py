@@ -59,3 +59,8 @@ def test_add_still_single_part():
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+def test_panel_layout_first_is_not_task_order():
+    assert bg.seq_check("Plot that median against eta first, and the objective beside it.") == []
+    assert bg.seq_check("First collect the runs, then draw the figure.")
