@@ -1,0 +1,106 @@
+{
+"kind": "panels",
+"out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_lr/ltr_lr_maitre_scr_gg_ttbar_nlo_e",
+"records": [
+{
+"panel": 0,
+"arm": "t",
+"x": 0.001585174131209868,
+"y": -6.698670148849487
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.01418667315639917,
+"y": -7.5544798374176025
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.0026102248980624564,
+"y": -7.189392805099487
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.013375992878006301,
+"y": -7.207395076751709
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.016107690050799515,
+"y": -7.49303126335144
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.01532527577416715,
+"y": -7.60237979888916
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.01621991849408418,
+"y": -7.747738599777222
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.021199023080796065,
+"y": -7.47100830078125
+},
+{
+"panel": 0,
+"arm": "sel",
+"x": 0.01621991849408418,
+"y": -7.747738599777222
+}
+],
+"arms": {
+"t": {
+"label": "Maitre: scratch on $V$",
+"color": "blue",
+"marker": "o",
+"line": "",
+"open": true
+},
+"sel": {
+"label": "selected trial",
+"color": "black",
+"marker": "*",
+"line": "",
+"ms": 13,
+"key": true
+},
+"short": {
+"label": "$\\eta_{\\rm law}$, $N_{\\rm steps}=1.05\\,N_{\\rm min}$",
+"color": "black",
+"marker": "x",
+"line": "",
+"key": true
+}
+},
+"panels": [
+{
+"label": "$D_{\\rm train}=10^{4}$",
+"xticks": [
+0.003,
+0.01
+]
+}
+],
+"ncols": 2,
+"panel_loc": "lower right",
+"process": "$gg\\to t\\bar t$, one loop",
+"process_loc": "lower left",
+"legend": "upper left",
+"ylim": [
+-11.046414035558701,
+3.61436567902565
+],
+"room": true,
+"xlabel": "learning rate $\\eta$",
+"xscale": "log",
+"ylabel": "$\\langle(\\mu-y)^2/2\\sigma^2+\\ln\\sigma\\rangle_{\\rm val}$"
+}

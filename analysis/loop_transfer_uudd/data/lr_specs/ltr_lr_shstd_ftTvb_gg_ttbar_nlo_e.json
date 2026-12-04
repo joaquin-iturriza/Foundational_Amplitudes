@@ -1,0 +1,98 @@
+{
+"kind": "panels",
+"out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_lr/ltr_lr_shstd_ftTvb_gg_ttbar_nlo_e",
+"records": [
+{
+"panel": 0,
+"arm": "t",
+"x": 0.004399111464077004,
+"y": -9.178112030029297
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.005014729072781754,
+"y": -8.401509284973145
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.004797710709573865,
+"y": -8.779120922088623
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.004534316375018329,
+"y": -8.569513320922852
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.0047453389208160866,
+"y": -8.782635688781738
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.004122518923663572,
+"y": -8.739085674285889
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.004712412384148277,
+"y": -8.161954402923584
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.0038796641558507916,
+"y": -8.7723069190979
+},
+{
+"panel": 0,
+"arm": "sel",
+"x": 0.004399111464077004,
+"y": -9.178112030029297
+}
+],
+"arms": {
+"t": {
+"label": "tree-level pretrained, $V/B$",
+"color": "sky",
+"marker": "o",
+"line": "",
+"open": false
+},
+"sel": {
+"label": "selected trial",
+"color": "black",
+"marker": "*",
+"line": "",
+"ms": 13,
+"key": true
+}
+},
+"panels": [
+{
+"label": "$D_{\\rm train}=10^{4}$",
+"xticks": [
+0.005
+]
+}
+],
+"ncols": 2,
+"panel_loc": "lower right",
+"process": "$gg\\to t\\bar t$, one loop",
+"process_loc": "lower left",
+"legend": "upper left",
+"ylim": [
+-11.565414202213287,
+-0.9551823258399961
+],
+"room": true,
+"xlabel": "learning rate $\\eta$",
+"xscale": "log",
+"ylabel": "$\\langle(\\mu-y)^2/2\\sigma^2+\\ln\\sigma\\rangle_{\\rm val}$"
+}

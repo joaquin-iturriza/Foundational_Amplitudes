@@ -1,0 +1,106 @@
+{
+"kind": "panels",
+"out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_lr/ltr_lr_shstd_ftTL_uubar_ddbar_qcdborn_nlo_e",
+"records": [
+{
+"panel": 0,
+"arm": "t",
+"x": 0.0032402190564642264,
+"y": -7.529715061187744
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.013309481312726435,
+"y": -6.795454740524292
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.006466660058894561,
+"y": -7.691518545150757
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.005652972491558745,
+"y": -7.704367637634277
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.005448572992098239,
+"y": -7.669435262680054
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.005666754507571876,
+"y": -7.5312864780426025
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.0038253805438602166,
+"y": -7.179152250289917
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.007609364913194001,
+"y": -7.7635064125061035
+},
+{
+"panel": 0,
+"arm": "sel",
+"x": 0.007609364913194001,
+"y": -7.7635064125061035
+}
+],
+"arms": {
+"t": {
+"label": "tree + one-loop pretrained",
+"color": "vermillion",
+"marker": "o",
+"line": "",
+"open": false
+},
+"sel": {
+"label": "selected trial",
+"color": "black",
+"marker": "*",
+"line": "",
+"ms": 13,
+"key": true
+},
+"short": {
+"label": "$\\eta_{\\rm law}$, $N_{\\rm steps}=1.05\\,N_{\\rm min}$",
+"color": "black",
+"marker": "x",
+"line": "",
+"key": true
+}
+},
+"panels": [
+{
+"label": "$D_{\\rm train}=10^{4}$",
+"xticks": [
+0.003,
+0.01
+]
+}
+],
+"ncols": 2,
+"panel_loc": "lower right",
+"process": "$u\\bar u\\to d\\bar d$, one loop",
+"process_loc": "lower left",
+"legend": "upper left",
+"ylim": [
+-10.6053517639637,
+2.0250720202922823
+],
+"room": true,
+"xlabel": "learning rate $\\eta$",
+"xscale": "log",
+"ylabel": "$\\langle(\\mu-y)^2/2\\sigma^2+\\ln\\sigma\\rangle_{\\rm val}$"
+}

@@ -784,15 +784,23 @@ def lrsearch():
             base = f"ltr_lr_{fn}_{a}_{p}"
             ys = [r["y"] for r in recs]
             sp = max(ys) - min(ys) or 1.0
-            spec = {"kind": "panels", "out": os.path.join(HERE, "figs_lr", base), "records": recs, "arms": arms,
-                    "panels": panels, "panel_loc": "lower right", "process": LAB[p], "process_loc": "lower left",
-                    "legend": "upper left", "ylim": [min(ys) - 0.45 * sp, max(ys) + 0.55 * sp], "room": True,
-                    "xlabel": r"learning rate $\eta$", "xscale": "log",
-                    "ylabel": r"$\langle(\mu-y)^2/2\sigma^2+\ln\sigma\rangle_{\rm val}$"}
-            sf = os.path.join(HERE, "data", "lr_specs", base + ".json")
-            json.dump(spec, open(sf, "w"), indent=0)
-            subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), sf], check=True)
-            made.append(spec["out"])
+            # figure-style grid rule (a canvas is 1x1, 1x2 or 2x2): the first four D_train in a 2x2 (<base>), a fifth
+            # in its own 1x1 (<base>_e), each with its legend; one y range for both so they read together
+            for sfx, idx in (("", range(min(4, len(panels)))), ("_e", range(4, len(panels)))):
+                if not idx:
+                    continue
+                ren = {o: n for n, o in enumerate(idx)}
+                spec = {"kind": "panels", "out": os.path.join(HERE, "figs_lr", base + sfx),
+                        "records": [dict(r, panel=ren[r["panel"]]) for r in recs if r["panel"] in ren], "arms": arms,
+                        "panels": [panels[o] for o in idx], "ncols": 2, "panel_loc": "lower right",
+                        "process": LAB[p], "process_loc": "lower left",
+                        "legend": "upper left", "ylim": [min(ys) - 0.45 * sp, max(ys) + 0.55 * sp], "room": True,
+                        "xlabel": r"learning rate $\eta$", "xscale": "log",
+                        "ylabel": r"$\langle(\mu-y)^2/2\sigma^2+\ln\sigma\rangle_{\rm val}$"}
+                sf = os.path.join(HERE, "data", "lr_specs", base + sfx + ".json")
+                json.dump(spec, open(sf, "w"), indent=0)
+                subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), sf], check=True)
+                made.append(spec["out"])
             if notes:
                 print(base + " NOTE " + "; ".join(notes))
     print("\n".join(made))

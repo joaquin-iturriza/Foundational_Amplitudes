@@ -1,0 +1,107 @@
+{
+"kind": "panels",
+"out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_lr/ltr_lr_shstd_scr_uubar_ddbar_qcdborn_nlo_e",
+"records": [
+{
+"panel": 0,
+"arm": "t",
+"x": 0.011681690638727694,
+"y": -6.56634783744812
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.028690485935815867,
+"y": -6.555424690246582
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.002143177527552008,
+"y": -4.8008763790130615
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.015005747000846848,
+"y": -6.808432579040527
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.009697325387175151,
+"y": -6.846269607543945
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.008549306127314547,
+"y": -6.919301748275757
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.025856878448503744,
+"y": -6.646636009216309
+},
+{
+"panel": 0,
+"arm": "t",
+"x": 0.03201293098189148,
+"y": -6.692927360534668
+},
+{
+"panel": 0,
+"arm": "sel",
+"x": 0.008549306127314547,
+"y": -6.919301748275757
+}
+],
+"arms": {
+"t": {
+"label": "scratch on $V$",
+"color": "blue",
+"marker": "o",
+"line": "",
+"open": false
+},
+"sel": {
+"label": "selected trial",
+"color": "black",
+"marker": "*",
+"line": "",
+"ms": 13,
+"key": true
+},
+"short": {
+"label": "$\\eta_{\\rm law}$, $N_{\\rm steps}=1.05\\,N_{\\rm min}$",
+"color": "black",
+"marker": "x",
+"line": "",
+"key": true
+}
+},
+"panels": [
+{
+"label": "$D_{\\rm train}=10^{4}$",
+"xticks": [
+0.003,
+0.01,
+0.03
+]
+}
+],
+"ncols": 2,
+"panel_loc": "lower right",
+"process": "$u\\bar u\\to d\\bar d$, one loop",
+"process_loc": "lower left",
+"legend": "upper left",
+"ylim": [
+-9.721841110289096,
+2.73388938754797
+],
+"room": true,
+"xlabel": "learning rate $\\eta$",
+"xscale": "log",
+"ylabel": "$\\langle(\\mu-y)^2/2\\sigma^2+\\ln\\sigma\\rangle_{\\rm val}$"
+}
