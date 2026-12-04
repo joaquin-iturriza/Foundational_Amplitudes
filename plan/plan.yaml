@@ -86691,12 +86691,10 @@ entries:
     withdrawn_at: '2026-12-04T17:42:38+00:00'
     withdrawn_why: D805 (his 2026-12-04 message) authorises the entry; the ask was only a vehicle for creating it
   owner:
-    agent: a5ca8f3ed766c104f
+    agent: a087b39706d9b704f
     state: working
-    since: '2026-12-04T17:43:02+00:00'
-    state_at: '2026-12-04T19:41:18.884000+00:00'
-    context: 285231
-    context_at: '2026-12-04T19:42:37+00:00'
+    since: '2026-12-04T19:57:23+00:00'
+    state_at: '2026-12-04T19:57:23+00:00'
   setup:
     lines:
     - text: 'Truth only, no model: the quantity read is V/B per event, the pool''s stored one-loop target (last column) over
