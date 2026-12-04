@@ -79778,8 +79778,9 @@ entries:
       - 'catalog_v4 clearly better (G > bar) on every extrapolation type: YES, switch'
       - 'clearly worse on any type or level on all: NO'
   step_waits:
-    '8': 'detach drive13_moves (~16:26): driver catcase_lr_fullT_drive13 (pid 2126987, 40G, drive.py @9ab01fe5b) moves Jean
-      Zay trials held by Priority'
+    '8': 'the 12 start-up trials of catcase_{v4,dan}_{qn,pid}_fullT driven by detach catcase_lr_fullT_drive16: FA-ccin2p3-a066b4ff
+      FA-ccin2p3-9eeba12c FA-ccin2p3-4d935e31 FA-ccin2p3-3888da0f FA-ccin2p3-0599b6ff FA-jeanzay-d961a4b6 FA-jeanzay-142e2c95
+      and the 5 retried at hp0353/hp1333 (ids in drive16''s log)'
   handoff:
     state: '2026-12-03 22:20 CET (owner abd91df3a8f768342, closed at context limit). Step 8 (lr search at full T, design passed):
       all 13 trials IDLE on lxplus, none started (v4: FA-lxplus-ddc0f64b 929f8c18 13900d56 9370ddc1 cc63ac32 734381a0; Daniel:
@@ -79938,7 +79939,7 @@ entries:
     at: '2026-12-04T15:41:32+00:00'
   step_waits_at:
     '7': '2026-12-03T04:34:34+00:00'
-    '8': '2026-12-04T14:46:44+00:00'
+    '8': '2026-12-04T15:41:33+00:00'
     '9': '2026-12-04T01:34:34+00:00'
   brief_quotes:
   - text: The full priority is the storyline in the draft
