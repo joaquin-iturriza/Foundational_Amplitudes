@@ -69910,8 +69910,6 @@ entries:
   - D736
   - D761
   next:
-    8: 'V/B arm (D748): design 11:43 under review; configs sweep/sweep_config_ltu_pre_vb_TL{1,2,3}.yaml, sweep_config_ltumk_shstd_ftTLvb_*
-      @3e1c59ee9'
     11: 'Zero-shot lines (Joaquin 2026-12-03 ''could you plot the zero shoot performance as a horizontal line of each pretrained
       model?''): 4 eval-only Jean Zay jobs (zero_shot_parent.py --split test --eval-subsample 5000; T on the 3 targets, TL1/2/3
       on theirs), then transfer_read.py zeroshot + sofar (7b29da776); hand back the 3 figures'
@@ -73299,12 +73297,6 @@ entries:
       FA-ccin2p3-18c4975f
     '18': FA-jeanzay-e7d48e5b FA-jeanzay-b9c0ed5d
     '19': FA-jeanzay-564ba337
-    '8': FA-jeanzay-529af516 FA-jeanzay-6416a274 FA-jeanzay-e23c2058 FA-jeanzay-2b13ac73 FA-jeanzay-af932456 FA-jeanzay-78a474c7
-      FA-jeanzay-87a250fc FA-jeanzay-2a523d45 FA-jeanzay-884352fb FA-jeanzay-0d429cf5 FA-jeanzay-fcec8837 FA-jeanzay-0e0f6e26
-      FA-jeanzay-d61c5865 FA-jeanzay-823f91c9 FA-jeanzay-efd02248 FA-jeanzay-c390351a FA-jeanzay-afa3ca76 FA-jeanzay-3a321dac
-      FA-jeanzay-53e18531 FA-jeanzay-f1c708c8 FA-jeanzay-ca743ec4 FA-jeanzay-bf5e07dd FA-jeanzay-445d67ed FA-jeanzay-4dd07140
-      FA-jeanzay-535ebc9d FA-jeanzay-3f7d4cb9 FA-jeanzay-719b5cbd FA-jeanzay-5b77a56e FA-jeanzay-b12dcc33 FA-jeanzay-e874162b
-      FA-jeanzay-a4793f86
     '16': 'FA-jeanzay-7692c35f FA-jeanzay-5329aaac FA-jeanzay-bc90fe0d FA-jeanzay-4a56b93c FA-jeanzay-ecb9b2cf FA-jeanzay-913d4290
       FA-jeanzay-1efcccfc FA-jeanzay-b4f6d952 FA-jeanzay-e9f0ee3d FA-jeanzay-eface7aa FA-jeanzay-df6ffdcc FA-jeanzay-c54080cf '
     '20': 'the next owner (hand-off 2026-12-04): the 4 reruns COMPLETED, collect LTR_SITE=jeanzay and redraw'
@@ -73946,12 +73938,6 @@ entries:
       figs_shstd/ltr_vb_sofar_*, scratchpad batch_ids.txt, maitre_scr_bests.txt, cap_vb_sofar3.txt
     written: '2026-12-04T00:26:12+00:00'
   step_why:
-    8:
-      feeds: 'D748: does a V/B-trained tree + one-loop pretraining help the V/B fine-tunes on the one-loop targets'
-      if:
-      - 'design PASS: CPU launch-path check of ltu_pre_vb_TL3, then the 3 pretrainings on CC, then 15 ftTLvb searches by drive.py
-        and seed reruns'
-      - 'design FIX: revise once, else dead end'
     11:
       feeds: 'whether pretraining lowers the data needed on each one-loop target (D628): how much of it the parent gives with
         no fine-tuning'
