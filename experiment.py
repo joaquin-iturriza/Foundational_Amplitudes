@@ -285,6 +285,13 @@ def refuse_per_process_std(data_cfg, n_processes, ft=None, train=True):
         raise ValueError("D737: data.shared_standardization=false standardizes the target per process; "
                          "refused for a multi-process run (give ++data.allow_per_process_std=true to allow it)")
 
+
+def _is_loop_pool(name):
+    """A loop pool by name: catalog <entry>_nlo / loop-induced <entry>_loop, or a two-loop-file loop target
+    (tools/kit_hardps.TWOLOOP: kit_ho_gg_tt__vb2, ...)."""
+    from tools import kit_hardps
+    return re.search(r"_(nlo|loop)(_|$)", name) is not None or kit_hardps.is_loop_target(name)
+
 class AmplitudeExperiment(BaseExperiment):
     def init_physics(self):
         assert not self.cfg.training.force_xformers
@@ -2111,7 +2118,10 @@ class AmplitudeExperiment(BaseExperiment):
                     # pool as <pool>.alphas.npy (mg5_pipeline_final.build_lhe_pp; tools/recover_alphas.py for older pools)
                     ap = paths[role][name][:-len(".npy")] + ".alphas.npy"
                     # (data.alphas_input feeds alpha_s itself: no stand-in, the file is required, as on the memmap path)
-                    if not os.path.exists(ap) and int(self._orders_of(name)[2]) == 0 and not _alp_in:
+                    # a V/B pool (data.target_over_born_tree_r) gets no target factor, so no alpha_s either (the
+                    # two-loop t t~ and H H files state none)
+                    if not os.path.exists(ap) and (int(self._orders_of(name)[2]) == 0 or self._vb_pool(name)) \
+                            and not _alp_in:
                         # alpha_s power 0 (purely electroweak): the factor does not depend on alpha_s, so none is needed
                         # (ten W+W-H-like catalog pools whose MadEvent rerun did not reproduce, 2026-10-23)
                         a_s = np.ones(amplitudes.shape[0])
@@ -3362,14 +3372,14 @@ class AmplitudeExperiment(BaseExperiment):
         on R. Without tree_r every pool is V/B and resolve_target_keys turns R off, as before."""
         d = self.cfg.data
         return (bool(d.get("target_over_born", False)) and bool(d.get("target_over_born_tree_r", False))
-                and re.search(r"_(nlo|loop)(_|$)", name) is not None and not self._tree_on_r(name))
+                and _is_loop_pool(name) and not self._tree_on_r(name))
 
     def _tree_on_r(self, name):
         d = self.cfg.data
         # a one-loop pool whose V/B is a constant (massless e+e- -> q q~) stays on R as well (D375: "The ones that are
         # literally constant then should be trained only on V."): data.target_over_born_on_r names them
         return bool(d.get("target_over_born_tree_r", False)) and (
-            re.search(r"_(nlo|loop)(_|$)", name) is None or name in list(d.get("target_over_born_on_r", None) or []))
+            not _is_loop_pool(name) or name in list(d.get("target_over_born_on_r", None) or []))
 
     @staticmethod
     def _born_of_pool(pool, n, loop_induced_ok=False):

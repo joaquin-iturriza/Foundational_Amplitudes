@@ -220,6 +220,10 @@ def _audit(process, role, path, rec, n_expected, head, virt_head):
     virt = cfg.get("kind") == "virt" or datagen.is_virt(process)
     lhe_virt = bool((cfg.get("lhe") or {}).get("label_virt"))
     lhe = mg.is_lhe_pp(process)
+    kit = cfg.get("kind") == "kit"   # read from an HDF5 file in KIT's layout (tools/kit_hardps.py): no generator, no card
+    if kit:
+        from tools import kit_hardps as kh
+        kstem, ktarget, _ = kh.parse(process)
     rows = np.load(path, mmap_mode="r")
     N = len(rows)
     r["rows"] = int(N)
@@ -233,7 +237,7 @@ def _audit(process, role, path, rec, n_expected, head, virt_head):
     r["negative"] = int((lab < 0).sum())
     if r["nonfinite"]:
         F.append(f"{r['nonfinite']} rows non-finite")
-    if r["zero"] and not (virt or lhe_virt):
+    if r["zero"] and not (virt or lhe_virt or (kit and kh.is_loop_target(process))):
         F.append(f"{r['zero']} labels exactly 0")
     mom = a[:, :4 * nf].reshape(N, nf, 4)
     q = mom[:, 0] + mom[:, 1]
@@ -245,6 +249,9 @@ def _audit(process, role, path, rec, n_expected, head, virt_head):
         al = np.load(alp)
         if len(al) != N:
             F.append(f"alphas rows {len(al)} != pool {N}")
+        elif kit:   # kit_hardps.ensure_alphas: the file's stated alpha_s on every row
+            if not np.all(al == float(kh.metadata(kstem)["alpha_s"])):
+                F.append("alphas differ from the file's alpha_s")
         elif lhe:
             # the lhe label rule's alpha_s (mg5_pipeline_final lhe.label_alphas): running alpha_s(sqrt(s_hat);
             # label_alphas_mz), MadLoop's (checked against lhe_label_virt's at the relabel below), else MadEvent's AQCDUP
@@ -270,10 +277,12 @@ def _audit(process, role, path, rec, n_expected, head, virt_head):
                     F.append(f"alphas differ from the rule on {int((~np.isclose(al, ref, rtol=1e-10, atol=0)).sum())} rows")
             except (ValueError, AssertionError, KeyError) as e:
                 F.append(f"alphas rule: {e!r:.150}")
-    elif needs_alphas(process, side):
+    elif needs_alphas(process, side) and not (kit and kh.twoloop(kstem, ktarget)):   # a two-loop file states none
         F.append("no alphas sidecar")
-    # card
+    # card (a KIT-layout pool has none: its file, whose sha256 the recipe id holds, is the source)
     try:
+        if kit:
+            raise LookupError("no card")
         blk = safe_block(process, recipe=side)
         have = side.get("physics") or {}
         if lhe_virt and have and not have.get("labels_from"):
@@ -294,6 +303,8 @@ def _audit(process, role, path, rec, n_expected, head, virt_head):
             fill = blk
         elif diff:
             F.append(f"card differs: {json.dumps(diff, default=str):.300}")
+    except LookupError:
+        pass
     except Exception as e:   # noqa: BLE001 - an unreadable card is a failure, never a pass
         F.append(f"card unreadable: {e!r:.150}")
     # sidecars
@@ -315,10 +326,18 @@ def _audit(process, role, path, rec, n_expected, head, virt_head):
                 F.append("Born sidecar of another pool")
             if len(np.load(bp, mmap_mode="r")) < N:
                 F.append("Born sidecar shorter than the pool")
+            elif kit and kh.twoloop(kstem, ktarget):   # V/B = label / this Born: its values re-read from the file too
+                bkey = kh.twoloop(kstem, ktarget)[2]
+                if not np.array_equal(np.load(bp)[:N].reshape(-1), kh.role_rows(f"{kh.PREFIX}{kstem}__{bkey}", role, N)[:, -1]):
+                    F.append("Born sidecar values differ from the file's Born")
     # labels
     try:
         nlo = process if virt else (cfg.get("lhe") or {}).get("label_virt")
-        if nlo:   # one-loop labels, catalog pool or MadEvent pool with lhe label rule virt: the MadLoop rule that wrote them
+        if kit:   # every row re-read from the file as the pool was built (kit_hardps.role_rows), compared exactly
+            new = kh.role_rows(process, role, N)
+            k = N
+            d = np.array([0.0 if np.array_equal(new, a) else np.inf])
+        elif nlo:   # one-loop labels, catalog pool or MadEvent pool with lhe label rule virt: the MadLoop rule that wrote them
             _built_virt(nlo)
             idx = _spread(N, virt_head); k = len(idx)
             amz = float((cfg.get("lhe") or {}).get("label_alphas_mz", 0.118)) if not virt else 0.118

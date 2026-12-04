@@ -1,0 +1,162 @@
+"""kit_twoloop_data's two-loop transfer study (D811, D812, D814; neutral names D816): recipes and sweep configs.
+
+Four two-loop targets (tools/kit_hardps.py TWOLOOP: the pool holds ratio x Born with a Born sidecar, so
+data.target_over_born trains on the file's ratio), four arms each, as loop_transfer_uudd's V/B arms:
+  ho2_scr_<t>_n<D>    scratch on the ratio                  (template ltumk_shstd_scrvb_*)
+  ho2_ftT_<t>_n<D>    from the tree parent ho2_pre_T      (template ltumk_shstd_ftTvb_*, target_switch vb)
+  (the parent-seed band: ho2_ftT's best HPs rerun from ho2_pre_T_s43 at seeds 42-44; no search, so no config is
+   written here: its runs are built once the ho2_ftT searches end)
+  ho2_ftTL_<t>_n<D>   from ho2_pre_TL (trees on R, loops on V/B)          (template ltumk_shstd_ftTLvb_*)
+  ho2_ftTLL_<t>_n<D>  from ho2_pre_TLL_<t>: TL + the other three two-loop sets, <t> held out (D811)
+Parents (64000 steps, one trial): ho2_pre_T (+ _s43) from ltu_pre_shstd_T, ho2_pre_TL and ho2_pre_TLL_<t> from
+ltu_pre_vb_TL1, no search (D814): training.lr fixed at the pretraining lr law's centre, n_trials 1. Every template is
+read from sweep/ and only the keys the design lists change: processes_file, train_subsample, pretrained_path,
+sweep_name, n_trials 8 over the lr law's [c/10, 10c] with training.batchsize searched over every choice of
+gen_transfer_pilot.batch_space at the cell's D (D814), steps (2816 / 4576 / 8000 / 16000 at D = 100 / 316 / <= 2000 /
+>= 3162, D758), time (x1.5 for the 6-leg u u~ g g until its first jobs give its rate).
+Parents and fine-tunes see only bulk_train rows of any two-loop file.
+
+    python sweep/gen_ho2.py            # writes recipes/ho2_*.yaml and sweep/sweep_config_ho2_*.yaml
+"""
+import os
+import zlib
+
+import yaml
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+TPL = "ltumk_shstd_{arm}vb{k16}_gg_ttbar_nlo_d{k}"
+PRE = "${PROJECT_DIR}/runs/%s/trial_0000/models/model_run0_best.pt"
+
+# tag: (dataset, a nominal sqrts window (its catalog Born's: names the pool only, the loader reads rows by index;
+# the file's own range stays out of git, D809), bulk_train, val = its last n, bulk_test, D grid)
+TARGETS = {
+    "uugg": ("kit_ho_ee_uugg__vb2", [1000, 1000], 100000, 10000, 20000, [100, 316, 1000, 3162, 10000, 90000]),
+    "ggtt": ("kit_ho_gg_tt__vb2", [345.00000001725, 1000], 2352, 352, 336, [100, 316, 1000, 2000]),
+    "qqtt": ("kit_ho_uu_tt__vb2", [345.00000001725, 1000], 2352, 352, 336, [100, 316, 1000, 2000]),
+    "gghh": ("kit_ho_gg_hh__vb2", [262, 1000], 5404, 404, 600, [100, 316, 1000, 3162, 5000]),
+}
+TREES_ADD = ["  - {name: ee_uug, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}",
+             "  - {name: ee_uugg, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}",
+             "  - {name: v3_gg_hh_loop, sqrts: [262, 1000], n_train: 50000, n_val: 5000, n_test: 5000}"]
+LOOPS = ["  - {name: ee_uu_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}",
+         "  - {name: uubar_ZZ_nlo, sqrts: [192, 1000], n_train: 50000, n_val: 5000, n_test: 5000}",
+         "  - {name: uubar_ttbar_qcdborn_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}",
+         "  - {name: uubar_ddbar_qcdborn_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}",
+         "  - {name: gg_ttbar_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}",
+         "  - {name: ee_uug_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}",
+         "  - {name: kit_ho_ee_uugg__vb1, sqrts: [1000, 1000], n_train: 90000, n_val: 10000, n_test: 1000}"]
+
+
+def kit_line(tag, n_train=None, n_test=None):
+    ds, w, N, nv, nt, _ = TARGETS[tag]
+    return (f"  - {{name: {ds}, sqrts: [{w[0]}, {w[1]}], n_train: {n_train or N - nv}, n_val: {nv}, "
+            f"n_test: {n_test or min(nt, 1000)}}}")
+
+
+def recipes():
+    tree = open(os.path.join(ROOT, "recipes/ltu_mk_T.yaml")).read().rstrip("\n").split("\n")
+    head = [l for l in tree if not l.startswith("  - ")]
+    T = [l for l in tree if l.startswith("  - ")] + TREES_ADD
+    out = {"ho2_T": T, "ho2_TL": T + LOOPS}
+    for t in TARGETS:
+        out[f"ho2_TLL_{t}"] = T + LOOPS + [kit_line(o) for o in TARGETS if o != t]
+    for name, lines in out.items():
+        why = f"# kit_twoloop_data (D811, D812): parent {name}; written by sweep/gen_ho2.py, do not edit\n"
+        open(os.path.join(ROOT, f"recipes/{name}.yaml"), "w").write(why + "\n".join(head + lines) + "\n")
+    for t, (ds, w, N, nv, nt, Ds) in TARGETS.items():
+        open(os.path.join(ROOT, f"recipes/ho2_probe_{t}.yaml"), "w").write(
+            f"# kit_twoloop_data: two-loop target {t}; the D grid trains on prefixes of bulk_train (data.train_subsample),"
+            f" val its last {nv}, test bulk_test; written by sweep/gen_ho2.py\nsampling: {{mode: mixture}}\nprocesses:\n"
+            + kit_line(t, n_train=max(Ds), n_test=nt) + "\n")
+
+
+def load(name):
+    return yaml.safe_load(open(os.path.join(HERE, f"sweep_config_{name}.yaml")))
+
+
+def write(name, c, head):
+    c["sweep_name"] = name
+    p = os.path.join(HERE, f"sweep_config_{name}.yaml")
+    open(p, "w").write(f"# {head}\n# Written by sweep/gen_ho2.py.\n" + yaml.safe_dump(c, sort_keys=False))
+
+
+def parents():
+    import sys
+    sys.path.insert(0, HERE)
+    from lr_law import lr_centre
+    for name, tpl, rec, seed in [("ho2_pre_T", "ltu_pre_shstd_T", "ho2_T", 42),
+                                 ("ho2_pre_T_s43", "ltu_pre_shstd_T", "ho2_T", 43),
+                                 ("ho2_pre_TL", "ltu_pre_vb_TL1", "ho2_TL", 42)] + \
+                                [(f"ho2_pre_TLL_{t}", "ltu_pre_vb_TL1", f"ho2_TLL_{t}", 42) for t in TARGETS]:
+        c = load(tpl)
+        c["fixed_params"]["data.processes_file"] = f"${{PROJECT_DIR}}/recipes/{rec}.yaml"
+        c["fixed_params"]["seed"] = seed
+        c["fixed_params"]["data.require_audit"] = "true"   # lr_law.require_audit: tools/audit_pools.py on the recipe first
+        (T,) = c["fidelity_schedule"]["t_steps"]
+        c["fixed_params"]["training.lr"] = float(f"{lr_centre('pretraining', T):.3g}")   # D814: parents not searched
+        c["search_space"], c["n_trials"] = [], 1
+        c.pop("lr_law", None)
+        write(name, c, f"kit_twoloop_data parent {name}: {rec}.yaml, 64000 steps, seed {seed}, as {tpl}")
+
+
+def template(arm, D):
+    if D >= 3162:
+        return TPL.format(arm=arm, k16="16k", k=7)
+    return TPL.format(arm=arm, k16="", k={100: 4, 316: 5}.get(D, 6))
+
+
+def batches(D):
+    import sys
+    sys.path.insert(0, HERE)
+    from gen_transfer_pilot import batch_space  # noqa: E402  (its rule, at this D: k = 2 log10 D)
+    import math
+    return sorted(batch_space(2 * math.log10(D))["choices"], key=int)   # every choice (D814)
+
+
+def cells():
+    import sys
+    sys.path.insert(0, HERE)
+    from lr_law import lr_centre
+    for t, (ds, w, N, nv, nt, Ds) in TARGETS.items():
+        for D in Ds:
+            for arm, tarm, parent in [("scr", "scr", None), ("ftT", "ftT", "ho2_pre_T"),
+                                      ("ftTL", "ftTL", "ho2_pre_TL"),
+                                      ("ftTLL", "ftTL", f"ho2_pre_TLL_{t}")]:
+                c = load(template(tarm, D))
+                T = c["fidelity_schedule"]["t_steps"][0]
+                fp = c["fixed_params"]
+                fp["data.processes_file"] = f"${{PROJECT_DIR}}/recipes/ho2_probe_{t}.yaml"
+                fp["data.train_subsample"] = D
+                if parent:
+                    fp["fine_tune.pretrained_path"] = PRE % parent
+                bs = batches(D)
+                c["n_trials"] = 8
+                c["dyhpo"]["seed"] = zlib.crc32(f"ho2_{arm}_{t}_n{D}".encode()) & 0x7fffffff
+                c["search_space"] = [{"name": "training.lr", "type": "float_log"},
+                                     {"name": "training.batchsize", "type": "categorical", "choices": bs}]
+                # D814: [c/10, 10c]; the scratch law has a B term, so c/10 at the smallest batch to 10c at the largest
+                if arm == "scr":
+                    lo, hi = (lr_centre("scratch", T, D, batchsize=int(b), n_processes=1) for b in (bs[0], bs[-1]))
+                    c.pop("lr_law", None)
+                else:   # the fine-tune law is for training.lr x fine_tune.lr_scale (lr_law.apply_lr_law)
+                    lo = hi = lr_centre("fine-tune", T, D) / float(fp["fine_tune.lr_scale"])
+                low, high = float(f"{lo / 10:.4g}"), float(f"{10 * hi:.4g}")
+                c["search_space"][0].update(low=low, high=high)
+                if arm != "scr":   # applied: apply_lr_law keeps this window
+                    c["lr_law"] = {"setting": "fine-tune", "d_train": D, "applied": [low, high]}
+                if t == "uugg":    # 6 legs against the templates' 4: until its first jobs give the rate
+                    h, m, s = map(int, c["cluster"]["time"].split(":"))
+                    mins = int((h * 60 + m) * 1.5)
+                    if int(bs[-1]) >= 16384:   # estimate: the one-loop parents' 0.23 s/step at B = 16384 (V100), x1.8
+                        mins = 150             # for 6 legs (attention ~ n^2): 16000 steps ~1.8 h, with room
+                    c["cluster"]["time"] = "%02d:%02d:00" % divmod(mins, 60)
+                note = ""
+                write(f"ho2_{arm}_{t}_n{D}", c, f"kit_twoloop_data {arm} on {ds}, D = {D}, {T} steps, "
+                      f"from {parent or 'scratch'}, as {template(tarm, D)}{note}")
+
+
+if __name__ == "__main__":
+    recipes()
+    parents()
+    cells()

@@ -48,6 +48,36 @@ DIAGRAMS_OF = {("ee_tt", "born"): "ee_ttbar", ("ee_tt", "virt_finite"): "ee_ttba
 DIAGRAMS_OF.update({("uq2" + k[2:], t): v for (k, t), v in DIAGRAMS_OF.items() if k.startswith("uq_")})  # --split uq2
 
 
+# External two-loop files (confidential: D808/D809, never in git), copied to $DATA_DIR/ho_amp/<stem>.h5 under neutral
+# names (D816). Their metadata carries no coupling powers, and each loop target is already a ratio to a Born the file
+# holds: the pool stores ratio x Born, its Born sidecar is that Born, so data.target_over_born trains on exactly the
+# file's ratio. Targets: vb2 = the two-loop term over the Born, vb1 = the one-loop term over the Born.
+# (stem, target): (order vector [loops, 0, alpha_s power of the Born, alpha power], the file's target key, its Born key)
+TWOLOOP = {("ho_gg_tt", "vb2"): ([2, 0, 2, 0], "ratio_to_born", "born_A"),
+           ("ho_uu_tt", "vb2"): ([2, 0, 2, 0], "ratio_to_born", "born_A"),
+           ("ho_gg_hh", "vb2"): ([2, 0, 2, 2], "ratio_to_born", "born"),       # LO is loop-induced: [1, 0, 2, 2]
+           ("ho_ee_uugg", "vb2"): ([2, 0, 2, 2], "H2", "born_lc"),
+           ("ho_ee_uugg", "vb1"): ([1, 0, 2, 2], "H1", "born_lc")}
+DIAGRAMS_OF.update({("ho_gg_tt", "vb2"): "gg_ttbar", ("ho_uu_tt", "vb2"): "uubar_ttbar_qcdborn",
+                    ("ho_gg_hh", "vb2"): "v3_gg_hh_loop", ("ho_ee_uugg", "vb2"): "ee_uugg", ("ho_ee_uugg", "vb1"): "ee_uugg"})
+
+
+def twoloop(stem, target):
+    """(order, file target key, Born key) of a two-loop-file target, None for any other dataset."""
+    return TWOLOOP.get((stem, target))
+
+
+def file_keys(stem, target):
+    """(the file's key of `target`, the Born key it is multiplied by or None): a two-loop target's from TWOLOOP."""
+    tl = twoloop(stem, target)
+    return (tl[1], tl[2]) if tl else (target, None)
+
+
+def is_loop_target(name):
+    """A two-loop-file dataset whose target is a loop correction over its Born (trained on V/B, never on R)."""
+    return is_kit(name) and twoloop(*parse(name)[:2]) is not None
+
+
 def kit_dir():
     d = os.environ.get("KIT_HARDPS_DIR")
     if d:
@@ -72,6 +102,8 @@ def parse(name):
 def h5_path(stem):
     if stem.startswith(("uq_", "uq2_")):   # zng_uq_benchmark's converted Zenodo 16793011 files (tools/zng_uq.py)
         return os.path.join(os.environ["DATA_DIR"], "zng_uq", f"{stem}.h5")
+    if stem.startswith("ho_"):       # the external two-loop files (TWOLOOP)
+        return os.path.join(os.environ["DATA_DIR"], "ho_amp", f"{stem}.h5")
     if stem.startswith("fa_"):       # our own files in KIT's layout (tools/kit_ttg.py: fa_ee_ttg, kit_benchmark step 39)
         return os.path.join(os.environ["DATA_DIR"], "kit_like", f"{stem}.h5")
     return os.path.join(kit_dir(), f"{stem}.h5")
@@ -99,6 +131,8 @@ def target_info(meta, target):
 
 def strip_factor(meta, target):
     """What the stored target is divided by: (alpha_s / 2 pi)^n_loops (1 at tree level)."""
+    if "alpha_s_power" not in meta["targets"][target]:   # the two-loop files' targets: stored unstripped (TWOLOOP)
+        return 1.0
     n, _, _, a_s = target_info(meta, target)
     return (a_s / (2 * np.pi)) ** n
 
@@ -110,7 +144,8 @@ def catalog_entry(name):
     parts = meta["particles"]
     perm = beam_perm([p["pdg"] for p in parts])
     pdgs = [int(parts[i]["pdg"]) for i in perm]
-    n_loops, k, b, _ = target_info(meta, target)
+    tl = twoloop(stem, target)
+    n_loops, k, b = (tl[0][0], tl[0][2] + tl[0][0], tl[0][3]) if tl else target_info(meta, target)[:3]
     entry = {
         "kind": "kit",
         "kit": {"file": stem, "target": target, "variant": variant},
@@ -179,38 +214,44 @@ def recipe(name, sqrts_min, sqrts_max, n_events, role, seed):
         "kit_file_sha256": file_sha256(h5_path(stem)),
         "kit_target": target,
         "kit_variant": variant,
-        "kit_strip": "alpha_s/2pi per loop",
+        "kit_strip": "ratio x Born, Born sidecar" if twoloop(stem, target) else "alpha_s/2pi per loop",
         "kit_layout": 1,
     } | ({"kit_hard_val_frac": HARD_VAL_FRAC} if variant == HARD else {}) \
       | ({"kit_val_split": "bulk_test"} if variant == VALTEST else {})
 
 
-def group_rows(g, target, meta):
-    """FA pool rows (N, 5n+1) float64 of one HDF5 group: momenta reordered (beam_perm), PDG ids, stripped target."""
+def group_rows(g, target, meta, born=None):
+    """FA pool rows (N, 5n+1) float64 of one HDF5 group: momenta reordered (beam_perm), PDG ids, stripped target;
+    with `born` (a two-loop file's Born key, TWOLOOP) the ratio target times that Born, unstripped."""
     parts = meta["particles"]
     perm = beam_perm([p["pdg"] for p in parts])
     mom = np.asarray(g["momenta"][:], dtype=np.float64)[:, perm]
     # a group without the target (new events to predict): 1, whose prediction residual is then the prediction itself
-    y = (np.asarray(g[target][:], dtype=np.float64) if target in g else np.ones(len(g["momenta"]))) \
-        / strip_factor(meta, target)
+    y = np.asarray(g[target][:], dtype=np.float64) if target in g else np.ones(len(g["momenta"]))
+    if born:
+        y = y * np.asarray(g[born][:], dtype=np.float64) if target in g else y
+    else:
+        y = y / strip_factor(meta, target)
     n, P = mom.shape[0], mom.shape[1]
     pdg = np.broadcast_to(np.asarray([parts[i]["pdg"] for i in perm], dtype=np.float64), (n, P))
     return np.concatenate([mom.reshape(n, 4 * P), pdg, y[:, None]], axis=1)
 
 
-def _hard_part(g, target, role):
+def _hard_part(g, target, role, keys=None):
     """A hard_train stratum's train part (its first 1 - HARD_VAL_FRAC) or val part (the rest): with `__hard`, the
     checkpoint is chosen on bulk val plus these held-out hard points, so the selection sees the fit protocol B tests"""
     m = g["momenta"].shape[0]
     cut = m - int(round(HARD_VAL_FRAC * m))
     sl = slice(0, cut) if role == "train" else slice(cut, m)
-    return {k: g[k][sl] for k in ("momenta", target)}
+    return {k: g[k][sl] for k in (keys or ("momenta", target))}
 
 
 def role_rows(name, role, n_events):
     """The rows of one role of a KIT dataset (module docstring)."""
     import h5py
     stem, target, variant = parse(name)
+    target, born = file_keys(stem, target)
+    keys = ("momenta", target) + ((born,) if born else ())
     n = int(n_events)
     with h5py.File(h5_path(stem), "r") as f:
         meta = json.loads(f.attrs["metadata"])
@@ -218,27 +259,27 @@ def role_rows(name, role, n_events):
         N = bulk["momenta"].shape[0]
         if role == "train":
             assert n <= N, f"{name}: {n} train events asked, bulk_train holds {N}"
-            rows = group_rows({k: bulk[k][:n] for k in ("momenta", target)}, target, meta)
+            rows = group_rows({k: bulk[k][:n] for k in keys}, target, meta, born)
             if variant == HARD:
-                rows = np.concatenate([rows] + [group_rows(_hard_part(f[f"hard_train/{st}"], target, "train"),
-                                                           target, meta) for st in sorted(f["hard_train"])], axis=0)
+                rows = np.concatenate([rows] + [group_rows(_hard_part(f[f"hard_train/{st}"], target, "train", keys),
+                                                           target, meta, born) for st in sorted(f["hard_train"])], axis=0)
             return rows
         if role == "val" and variant == VALTEST:
             g = f["bulk_test/bulk"]
             M = g["momenta"].shape[0]
             assert n <= M, f"{name}: {n} val events asked, bulk_test holds {M}"
-            return group_rows({k: g[k][M - n:] for k in ("momenta", target)}, target, meta)
+            return group_rows({k: g[k][M - n:] for k in keys}, target, meta, born)
         if role == "val":
             assert n <= N, f"{name}: {n} val events asked, bulk_train holds {N}"
-            rows = group_rows({k: bulk[k][N - n:] for k in ("momenta", target)}, target, meta)
+            rows = group_rows({k: bulk[k][N - n:] for k in keys}, target, meta, born)
             if variant == HARD:
-                rows = np.concatenate([rows] + [group_rows(_hard_part(f[f"hard_train/{st}"], target, "val"),
-                                                           target, meta) for st in sorted(f["hard_train"])], axis=0)
+                rows = np.concatenate([rows] + [group_rows(_hard_part(f[f"hard_train/{st}"], target, "val", keys),
+                                                           target, meta, born) for st in sorted(f["hard_train"])], axis=0)
             return rows
         assert role == "test", role
         g = f["bulk_test/bulk"]
         assert n <= g["momenta"].shape[0], f"{name}: {n} test events asked, bulk_test holds {g['momenta'].shape[0]}"
-        return group_rows({k: g[k][:n] for k in ("momenta", target)}, target, meta)
+        return group_rows({k: g[k][:n] for k in keys}, target, meta, born)
 
 
 def check_disjoint(name, n_train, n_val, n_test=None):
@@ -282,6 +323,8 @@ def ensure_alphas(rec, out):
     if os.path.exists(ap):
         return ap
     stem, _, _ = parse(rec["process"])
+    if "alpha_s" not in metadata(stem):   # the two-loop t t~ and H H files (TWOLOOP): none stated; their V/B pools need none
+        return None
     n = np.load(out, mmap_mode="r").shape[0]
     tmp = f"{ap[:-len('.npy')]}.tmp{os.getpid()}_{uuid.uuid4().hex[:8]}.npy"   # pids collide across nodes
     np.save(tmp, np.full(n, float(metadata(stem)["alpha_s"]), dtype=np.float64))
@@ -311,15 +354,17 @@ def ensure_born(rec, out):
     its identity record names another pool; None for a file or target without one."""
     stem, target, variant = parse(rec["process"])
     meta = metadata(stem)
-    if target == "born" or "born" not in meta["targets"] or target_info(meta, target)[0] == 0:
+    tl = twoloop(stem, target)       # a two-loop file's target: its own Born (TWOLOOP), the same rows, unstripped
+    if not tl and (target == "born" or "born" not in meta["targets"] or target_info(meta, target)[0] == 0):
         return None
     bp = out[:-len(".npy")] + ".born.npy"
     if os.path.exists(bp + ".json"):
         from keyed_aug import pool_identity
         if list(json.load(open(bp + ".json"))["pool_identity"]) == list(pool_identity(out)):
             return bp
-    name = f"{PREFIX}{stem}__born" + (f"__{variant}" if variant else "")
-    return write_born(role_rows(name, rec["role"], rec["n_events"])[:, -1] * strip_factor(meta, "born"), out)
+    b = tl[2] if tl else "born"
+    name = f"{PREFIX}{stem}__{b}" + (f"__{variant}" if variant else "")
+    return write_born(role_rows(name, rec["role"], rec["n_events"])[:, -1] * strip_factor(meta, b), out)
 
 
 def stratum_rows(stem, target, split, stratum, path=None):
@@ -327,7 +372,8 @@ def stratum_rows(stem, target, split, stratum, path=None):
     import h5py
     with h5py.File(path or h5_path(stem), "r") as f:
         meta = json.loads(f.attrs["metadata"])
-        return group_rows(f[f"{split}/{stratum}"], target, meta)
+        key, born = file_keys(stem, target)
+        return group_rows(f[f"{split}/{stratum}"], key, meta, born)
 
 
 def strata(stem, split, path=None):

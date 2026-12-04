@@ -379,6 +379,52 @@ def section4_prebuild(tmp):
     print("section 4: prebuild_recipes.py builds KIT pools from the file (no backend, no chunks) OK")
 
 
+def section5_twoloop(rng):
+    """A two-loop-file target (tools/kit_hardps.TWOLOOP): stored as ratio x Born, its Born sidecar that Born, so
+    V/B is exactly the file's ratio; no alpha_s stated, no sidecar of it; recognised as a loop pool."""
+    import h5py
+    import datagen
+    import mg5_pipeline_final as mg
+    from tools import kit_hardps as kh
+    from experiment import _is_loop_pool
+    d = os.path.join(os.environ["DATA_DIR"], "ho_amp")
+    os.makedirs(d, exist_ok=True)
+    g_ = dict(_q(21, 0.0)); g_["pdg"] = 21
+    meta = {"process": "g g -> t t~", "particles": [g_, dict(g_), _q(6, 173.0), _q(-6, 173.0)],
+            "targets": {"born_A": {"n_loops": 0},
+                        "ratio_to_born": {"signed": True}}}
+    with h5py.File(os.path.join(d, "ho_gg_tt.h5"), "w") as f:
+        f.attrs["metadata"] = json.dumps(meta)
+        for split, n in [("bulk_train", 120), ("bulk_test", 40)]:
+            g = f.create_group(f"{split}/bulk")
+            g["momenta"] = rng.normal(size=(n, 4, 4))
+            g["born_A"] = rng.uniform(0.5, 2.0, n)
+            g["ratio_to_born"] = rng.normal(size=n)          # signed
+    name = "kit_ho_gg_tt__vb2"
+    assert mg.order_vector(mg.register_kit(name)) == [2, 0, 2, 0]
+    p = datagen.ensure_dataset(name, 345, 1000, 100, role="train", seed=42)
+    rows, born = np.load(p), np.load(p[:-len(".npy")] + ".born.npy").reshape(-1)
+    with h5py.File(os.path.join(d, "ho_gg_tt.h5")) as f:
+        r, b = f["bulk_train/bulk/ratio_to_born"][:100], f["bulk_train/bulk/born_A"][:100]
+    assert np.allclose(born, b, rtol=1e-14) and np.allclose(rows[:, -1] / born, r, rtol=1e-14), "V/B is not the ratio"
+    assert not os.path.exists(p[:-len(".npy")] + ".alphas.npy"), "an alpha_s the file does not state"
+    va = np.load(datagen.ensure_dataset(name, 345, 1000, 20, role="val", seed=42))
+    assert np.allclose(va[:, -1] / np.load(datagen.ensure_dataset(name, 345, 1000, 20, role="val", seed=42)
+                                           [:-len(".npy")] + ".born.npy").reshape(-1),
+                       h5py.File(os.path.join(d, "ho_gg_tt.h5"))["bulk_train/bulk/ratio_to_born"][100:])
+    assert _is_loop_pool(name) and _is_loop_pool("ee_uu_nlo") and not _is_loop_pool("kit_ho_gg_tt__born_A")
+    assert not _is_loop_pool("ee_uu") and not _is_loop_pool("kit_ee_uug__me2")
+    # tools/audit_pools.py stamps the pool (re-read from the file, no card, no alpha_s), and fails a tampered one
+    from tools import audit_pools as ap
+    rec = mg.variable_energy_recipe(name, 345, 1000, 100, role="train", seed=42)
+    res = ap._audit(name, "train", p, rec, 100, 10, 10)
+    assert not res["fail"] and os.path.exists(p + ".audit.json"), res
+    rows[3, -1] *= 1.0 + 1e-9
+    np.save(p, rows)
+    assert any(f.startswith("labels not reproduced") for f in ap._audit(name, "train", p, rec, 100, 10, 10)["fail"])
+    print("section 5: two-loop file (ratio x Born, Born sidecar, val rows, no alpha_s, loop pool) OK")
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="kit_test_")
     d = os.path.join(tmp, "kit")
@@ -396,6 +442,7 @@ def main():
     section2_float64(d, tmp)
     section3_predict(d, tmp)
     section4_prebuild(tmp)
+    section5_twoloop(rng)
 
 
 if __name__ == "__main__":
