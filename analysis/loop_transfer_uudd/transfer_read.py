@@ -648,7 +648,7 @@ def lrsearch():
                         "records": recs, "arms": sty, "process": LAB[p], "process_loc": "lower right",
                         "legend": "lower left", "xlabel": r"learning rate $\eta$", "xscale": "log",
                         "ylabel": r"$\langle (y-\mu)^2/2\sigma^2+\ln\sigma\rangle+\mathrm{BCE}_{\rm sign}$", "room": True,
-                        "xticks": ticks or None, "ylim": [min(ys) - 1.3 * span, max(ys) + 0.15 * span]}
+                        "xticks": ticks or None, "ylim": [min(ys) - 2.6 * span, max(ys) + 0.15 * span]}
                 sf = os.path.join(HERE, "data", "lr_specs", base + ".json")
                 json.dump(spec, open(sf, "w"), indent=0)
                 subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), sf], check=True)
