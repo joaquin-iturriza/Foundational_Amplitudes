@@ -76079,6 +76079,10 @@ entries:
       6.5%/1.8% wrong-sign shares (step 25);\n - whether all 299 seed reruns still hold model_run0.pt on every site (one checked);\n
       - the resolved widths of the actual runs (only the code defaults read);\n - which of the five plotted trials are in
       not_well_trained.json;\n - the states of the step-15/13 runs (poll in progress)."
+    deferred:
+      why: 'SUPERSEDED: an internal setup record (D778 (a)) written for a fresh checker, not a result he asked for; lines
+        L2/L9/L13/L19/L29 corrected by the owner''s later record (1796380590)'
+      at: '2026-12-04T15:00:42+00:00'
   - at: '2026-12-04T10:35:00+00:00'
     text: "2026-12-04 ~11:40 (owner a041f49449c8f7cee): CORRECTIONS to the study-setup finding of this morning; they supersede
       its lines L2, L9, L13, L19 and L29, and every other line stands as checked.\n(L2, corrected) The one-loop pools of each
