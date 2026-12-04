@@ -798,6 +798,65 @@ def lrsearch():
     print("\n".join(made))
 
 
+def lrflat():
+    """Joaquin 2026-12-04 'seems like the searches are not wide enough, that might also be why the one loop searches
+    also looked flat': per finished search (every cell lrsearch draws: shstd arms and Maitre, its first 8 trials), the
+    landscape in val_loss_no_reg at the best checkpoint against lr. flat: worst - best <= the cell's seed spread
+    (max - min of the selected trial's val_loss at seeds 42, 43, 44: the search's own run and its _reruns43/_reruns44
+    minima of val_curve, train_curves_cells.json); None when the reruns are not collected. bracketed: a worse trial at a
+    lower and at a higher lr than the best (a first-8 trial without a finite validation loss, failed, lost or diverged,
+    counts as worse on its side and is listed in `unfinished`); bracketed_beyond_spread: on each side a trial worse by
+    more than the spread. pos: the best lr's place in the first 8 trials' window in ln lr (0 low edge, 1 high edge;
+    edge_trials.window, pos). Writes data/lr_flatness.json; prints the counts."""
+    from edge_trials import window, pos
+    cur = json.load(open(os.path.join(HERE, "data", "train_curves_cells.json")))
+    fams = [("shstd", "ltumk_shstd_", a) for a in ARMS] + [("maitre", "ltumk_maitre_", a) for a in ("scr", "ftT", "ftTL")]
+    out = []
+    for fn, fam, a in fams:
+        for p in PROBES:
+            for k in KS:
+                s = next((s for s in cell_sweeps(fam, a, p, k) if finished(s)[0]), None)
+                if s is None:
+                    continue
+                f8 = [t for t in json.load(open(os.path.join(ROOT, "sweeps_local", s, "driver_state.json")))["trials"].values()
+                      if int(t["idx"]) < 8]
+                tr = [t for t in f8 if t.get("val_loss") is not None and np.isfinite(t["val_loss"])]
+                nf = [t for t in f8 if t not in tr]
+                b = best(s)
+                if len(tr) < 2 or not b:
+                    continue
+                lr = np.array([float(t["hp"]["training.lr"]) for t in tr]); v = np.array([float(t["val_loss"]) for t in tr])
+                i = int(np.argmin(v)); vb = v[i]
+                seeds = [float(b[1])]
+                for x in ("_reruns43", "_reruns44"):
+                    c = cur.get(f"runs/{s}/{b[0]}{x}/result.json", {}).get("val_curve")
+                    if c is not None and np.isfinite(np.asarray(c, float)).any():
+                        seeds.append(float(np.nanmin(np.asarray(c, float))))
+                spread = max(seeds) - min(seeds) if len(seeds) == 3 else None
+                lo_, hi_ = lr < lr[i], lr > lr[i]
+                lr_nf = np.array([float(t["hp"]["training.lr"]) for t in nf])   # no finite loss: worse on its side
+                gap = spread if spread is not None else 0.0
+                w = window(s)
+                out.append({"family": fn, "arm": a, "target": p, "k": k, "sweep": s, "n": len(tr), "lr_best": lr[i],
+                            "range": float(v.max() - vb), "spread": spread,
+                            "flat": None if spread is None else bool(v.max() - vb <= spread),
+                            "bracketed": bool((lo_.any() or (lr_nf < lr[i]).any()) and (hi_.any() or (lr_nf > lr[i]).any())),
+                            "bracketed_beyond_spread": None if spread is None else
+                            bool(((v[lo_] > vb + gap).any() or (lr_nf < lr[i]).any()) and
+                                 ((v[hi_] > vb + gap).any() or (lr_nf > lr[i]).any())),
+                            "unfinished": [[float(t["hp"]["training.lr"]), t.get("status")] for t in nf],
+                            "pos": float(pos(lr[i], w[0], w[1])), "lr_window": [w[0], w[1]]})
+    json.dump(out, open(os.path.join(HERE, "data", "lr_flatness.json"), "w"), indent=0)
+    for r in out:
+        print(f"{r['sweep']:52s} n={r['n']} range={r['range']:.3f} spread={'-' if r['spread'] is None else round(r['spread'], 3)} "
+              f"flat={r['flat']} bracketed={r['bracketed']} beyond={r['bracketed_beyond_spread']} pos={r['pos']:.2f}")
+    sp = [r for r in out if r["spread"] is not None]
+    print(f"LRFLAT cells {len(out)}, with seed spread {len(sp)}: flat {sum(r['flat'] for r in sp)}, "
+          f"bracketed {sum(r['bracketed'] for r in out)} of {len(out)}, bracketed beyond spread "
+          f"{sum(r['bracketed_beyond_spread'] for r in sp)} of {len(sp)}, cells with an unfinished first-8 trial "
+          f"{sum(bool(r['unfinished']) for r in out)}")
+
+
 def signs():
     """Step 22: the sign head's errors on the test events of every read run (searched best and reruns, R and V/B arms):
     per target and D_train the median and max over runs of the share of events whose predicted sign of V is wrong, and
@@ -941,4 +1000,4 @@ def shortcmp():
 
 
 if __name__ == "__main__":
-    {"shortcmp": shortcmp, "totsel": totsel, "signs": signs, "collect": collect, "read": read, "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot, "regress": regress, "lrsearch": lrsearch}[sys.argv[1]]()
+    {"shortcmp": shortcmp, "totsel": totsel, "signs": signs, "collect": collect, "read": read, "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot, "regress": regress, "lrsearch": lrsearch, "lrflat": lrflat}[sys.argv[1]]()
