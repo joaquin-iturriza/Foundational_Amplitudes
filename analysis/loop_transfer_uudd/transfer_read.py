@@ -512,6 +512,15 @@ def sofar():
     # `sofar vb`: the V/B arms beside the R arms (Joaquin 2026-12-04 'Can you send the results that are there already
     # for V/B??'), its own figure: ltr_sofar_<target> stays the standardization comparison already sent
     BASE = "ltr_vb_sofar" if sys.argv[2:3] == ["vb"] else "ltr_sofar"
+    # --from <commit>: redraw the points of transfer_sofar.json at <commit> (a style change that must not move a point,
+    # Joaquin 2026-12-04 'why would that make the points change???'), into <BASE>_<--as name>; the json is not rewritten
+    FROM = None
+    if "--from" in sys.argv:
+        import subprocess
+        FROM = json.loads(subprocess.run(["git", "show", sys.argv[sys.argv.index("--from") + 1]
+                                          + ":analysis/loop_transfer_uudd/data/transfer_sofar.json"], cwd=ROOT,
+                                         capture_output=True, text=True, check=True).stdout)["cells"]
+        BASE += "_" + sys.argv[sys.argv.index("--as") + 1]
     out = {"src": "analysis/loop_transfer_uudd/transfer_read.py sofar", "seeds": [42, 43, 44], "cells": {}}
     # shared standardization only (Joaquin 2026-12-03 'can you just send the new runs? those
     # plots you sent are unreadable'); the per-process-standardization cells stay in the json only
@@ -538,9 +547,11 @@ def sofar():
                     steps.append(steps_of(s))
                     vs = [measures(z[f"{t}/vt"], z[f"{t}/vp"], z[f"{t}/born"])["med_abs_ln"] for t in ts]
                     st = seed_stats(vs) if vs else None
+                    if FROM is not None:   # --from <commit>: the points exactly as that commit's json has them
+                        st = (FROM.get(f"{p}/{a}/d{k}/{which}") or {}).get("med_abs_ln")
                     m.append(st["median"] if st else np.nan)
                     lo.append(st["min"] if st else np.nan); hi.append(st["max"] if st else np.nan)
-                    n.append(len(vs))
+                    n.append(st["n"] if st else 0)
                     short.append(bool(ts) and "_rerunshort_" in ts[0])
                     out["cells"][f"{p}/{a}/d{k}/{which}"] = {"runs": ts, "med_abs_ln": st, "steps": steps[-1]}
                     if ts and "_rerunshort_" in ts[0]:   # the searched runs it replaces, beside it (D774's comparison)
@@ -580,7 +591,8 @@ def sofar():
     ps.layout(fig); ps.apply_headroom(fig)   # legend_free needs the final plot box
     ps.legend_free(panels[0], handles=list(hl.values()), labels=list(hl), ncol=2)
     ps.save(fig, os.path.join(FIG, BASE)); plt.close(fig)
-    json.dump(out, open(os.path.join(HERE, "data", "transfer_sofar.json"), "w"), indent=1)
+    if FROM is None:
+        json.dump(out, open(os.path.join(HERE, "data", "transfer_sofar.json"), "w"), indent=1)
     if "--against" in sys.argv:
         print("\n".join(sofar_changes(sys.argv[sys.argv.index("--against") + 1], out["cells"])))
 
