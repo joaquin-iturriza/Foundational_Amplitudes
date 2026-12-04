@@ -73451,7 +73451,7 @@ entries:
     '18': FA-ccin2p3-b34b432f FA-ccin2p3-40edae93 (Maitre TL1, TL3 parents moved to CC 07:35 after 6.5 h pending on Jean Zay,
       cancelled there; ~3.6 h)
     '25': detach ltu_totsel (val_total reads on JZ, lxplus, CC, then totsel report)
-    '27': 'detach ltu_collect8 (pid 789690: test reads JZ+CC, cells curves all sites)'
+    '27': detach ltu_cells9 (cells curves on JZ, lxplus, CC; test reads already collected by ltu_collect8)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -74425,7 +74425,7 @@ entries:
     '16': '2026-12-04T03:49:33+00:00'
     '17': '2026-12-04T04:47:24+00:00'
     '26': '2026-12-04T07:55:49+00:00'
-    '27': '2026-12-04T10:18:35+00:00'
+    '27': '2026-12-04T10:34:15+00:00'
     '28': '2026-12-04T07:55:48+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
