@@ -36317,6 +36317,37 @@ entries:
     sources: 'b = 1.23 core, 1.22 bulk, 4.24 hard strata <- measured seed spread of median |ln ratio| on KIT uug, kit_zoom_spread.json
       (preproc_settle finding 2026-11-29T03:12); 5x val jump <- measured noise: sec:ladder seed blow-ups against 1.5x seed
       noise (step 39''s passed design)'
+    fix_at: '2026-12-04T13:47:04+00:00'
+    fix: '(0, common sense) Joaquin asked to make sure the final setup is still doing good on KIT. The fastest answer is one
+      run per process at the lr law''s learning rate (c = 4.61e-2, the centre of the window drive.py printed), one wave of
+      4 runs, about 5 GPU-h and one wave of wall time; the 8-trial search (32 trials, about 38 GPU-h, three waves) runs only
+      for a process that falls short there, as the feature rule orders (first at the baseline''s HPs, then the same sweep).
+      His own words on the lr law (D774, 2026-12-04: ''it''s clear from the lr figures that the search barely does anything'';
+      D785: ''don''t search for now. We see what we get and then decide'') point the same way. Cut the up-front searches;
+      keep them as the NO branch. (6, scope) The Maitre setup was behind more KIT tests than protocol A from scratch: protocol
+      B on the A2 (Maitre-factor) models (sec:kit-protB), the threshold scan sigma(sqrt s) at LO and NLO on the packaged A2
+      model (sec:kit-thrscan), and the fair one-loop protocol with SCR-A2 (sec:kit-fairnlo). D786 covers ''every process and
+      stratum the benchmark scores''. The design must list each of these tests and either include it (the threshold scan is
+      eval-only on the new tt models; protocol B is a 3000-step continuation of the new protocol-A models) or put the cut
+      to Joaquin with plan ask and its cost (for example the fair one-loop protocol, which needs a new held-out parent at
+      the final setup). Dropping them silently narrows his scope. (3/4, bands) b is the seed spread of median |ln ratio| on
+      KIT u u~ g (core 1.23, bulk 1.22, deepest strata 1.09-4.24 in kit_zoom_spread.json). The outcome applies it to log-MSE
+      as well, which has no measured spread there (a squared error spreads roughly as the square of the median ratio), and
+      to u u~ g g, t t~ virtual and t t~ Born, where no spread is cited. The rule in force judges on median |log(|M|^2_pred/|M|^2_true)|,
+      with MSE only beside it (D613/D636). Fix: decide YES or NO on median |ln ratio| only and show log-MSE beside it. For
+      t t~, cite a measured spread (for example the earlier ladder''s 3-seed per-stratum spread on t t~ virtual, or the transformer
+      rerun spread in results.tex near lines 13232-13245), or state that the u u~ g band is carried over to it and why. Use
+      the per-stratum band where kit_zoom_spread.json has one, not 4.24 for every hard stratum. (15, rate) The 1.2 h per trial
+      is LLoCa''s float64 time times a slim/LLoCa ratio from another setup''s profile (FA-ccin2p3-513453b4). The design already
+      runs a GPU smoke at the exact config. State that the wall-time target and the job --time are set from that smoke''s
+      measured step rate (1831 steps x s/step plus validations and the sigma stage) before the batch goes out, and record
+      it on the entry. Checks that hold: (1) the control is the Maitre runs, and the setup difference is the question itself,
+      listed in full in maitre_vs_canonical_diff.txt; data, the 1831-step horizon, batch 16384, float64 and seed are matched.
+      (2) The measure moves: kit_verdict_A_hpo.json has uug soft deepest 0.0152 against 75.5 for plain LLoCa, and coll 0.0081
+      against 7.62. (5) I searched results.tex for slim, pre_A2, preproc_settle and final/canonical setup next to kit: no
+      KIT run at the final setup; prior names preproc_settle''s LLoCa runs with R. (9/10) HETEROSC and R are the config defaults
+      (D706, D737, D738). (12) An lr-only 8-trial 3/3/2 sweep matches the HPO rules for the narrowed space. (14) CC has 98
+      GB free against about 2.6 GB. (16) The test events are KIT''s own strata.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
