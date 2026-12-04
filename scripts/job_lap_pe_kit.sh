@@ -13,11 +13,13 @@ _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_
 source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
 set -o pipefail
+# LAP_PE_KIT_CPUCHECK=1: a CPU dry run of this script (writes to $SCRATCH, skips the V100 --check which a CPU node cannot pass)
 OUT="$DATA_DIR/lap_pe/kit_hardps_v100.npz"
+[ -z "$LAP_PE_KIT_CPUCHECK" ] || OUT="$SCRATCH/zz_lap_pe_cpucheck_${SLURM_JOB_ID:-$$}.npz"
 [ ! -e "$OUT" ] || { echo "REFUSED: $OUT exists"; exit 1; }
 T="$SCRATCH/zz_lap_pe_kit_${SLURM_JOB_ID:-$$}.npz"
 python evaluate_daniels_catalog/lap_pe_table.py --sidecars data/diagrams --only ee_uug --all --report ee_uug \
     --check evaluate_daniels_catalog/model/lap_pe.json --out "$T" | tee "$T.log" || exit 1
-grep -q "LAP_PE_CHECK .* 0 not reproduced" "$T.log" || { echo "CHECK_FAILED: this node does not reproduce the stored V100 table"; exit 1; }
+[ -n "$LAP_PE_KIT_CPUCHECK" ] || grep -q "LAP_PE_CHECK .* 0 not reproduced" "$T.log" || { echo "CHECK_FAILED: this node does not reproduce the stored V100 table"; exit 1; }
 python evaluate_daniels_catalog/lap_pe_table.py --sidecars data/diagrams --report ee_uug --compare "$DATA_DIR/lap_pe/catalog_v4_v100.npz" "$T" | tee -a "$T.log"
 mv "$T" "$OUT" && echo "LAP_PE_KIT_DONE $OUT"
