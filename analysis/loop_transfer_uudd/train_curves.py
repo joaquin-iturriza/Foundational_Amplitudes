@@ -322,7 +322,40 @@ def draw_cells():
     print(f"{len(flagged)} curves end above their minimum beyond their noise: data/not_well_trained.json")
 
 
+def sigcheck():
+    """Step 28: does the late validation-NLL rise come from sigma collapsing while the mean's error stays flat? Per
+    run of data/train_curves_cells.json: from the step of its minimum validation NLL (val_loss_no_reg, the HETEROSC
+    Gaussian NLL mean of (r^2/(2 sigma^2) + ln sigma), losses.py) to the end, the NLL rise dNLL and the part a mean-error
+    change explains with sigma calibrated, dMU = 0.5 ln(MSE_end / MSE_at_min) (at sigma^2 = MSE the NLL is
+    0.5 + 0.5 ln MSE); the rest, dNLL - dMU, is sigma's miscalibration. Also MSE_end / min MSE (does the mean still
+    improve?). Prints the shares and writes data/sigma_check.json."""
+    have = json.load(open(os.path.join(HERE, "data", "train_curves_cells.json")))
+    rec = {}
+    for f, r in have.items():
+        v, m = np.asarray(r.get("val_curve") or [], float), np.asarray(r.get("val_mse_curve") or [], float)
+        if len(v) < 5 or len(m) != len(v) or not (np.all(np.isfinite(v)) and np.all(m > 0)):
+            continue
+        i = int(np.argmin(v))
+        rec[f] = {"i_min": i, "n": len(v), "dNLL": float(v[-1] - v[i]), "dMU": float(0.5 * np.log(m[-1] / m[i])),
+                  "mse_end_over_min": float(m[-1] / m.min()), "mse_end_over_at_nll_min": float(m[-1] / m[i]),
+                  "i_mse_min": int(np.argmin(m))}
+    rise = {f: x for f, x in rec.items() if x["dNLL"] > 0.1}   # 0.1 nats: above validation noise (shortcut: one bar)
+    sig = [f for f, x in rise.items() if x["dNLL"] - x["dMU"] > 0.5 * x["dNLL"]]
+    mu_better = [f for f, x in rise.items() if x["mse_end_over_at_nll_min"] < 1]
+    print(f"{len(rec)} runs read; {len(rise)} end > 0.1 nats above their NLL minimum")
+    print(f"  of those, sigma miscalibration (dNLL - dMU) is over half the rise in {len(sig)}; the mean's validation MSE "
+          f"is lower at the end than at the NLL minimum in {len(mu_better)}")
+    for q in (10, 50, 90):
+        print(f"  q{q}: dNLL {np.percentile([x['dNLL'] for x in rise.values()], q):.3g}, dMU "
+              f"{np.percentile([x['dMU'] for x in rise.values()], q):.3g}, MSE_end/MSE_at_min "
+              f"{np.percentile([x['mse_end_over_at_nll_min'] for x in rise.values()], q):.3g}")
+    json.dump({"src": "analysis/loop_transfer_uudd/train_curves.py sigcheck", "runs": rec},
+              open(os.path.join(HERE, "data", "sigma_check.json"), "w"), indent=0)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["sigcheck"]:
+        sigcheck(); sys.exit()
     if sys.argv[1:2] == ["cells"]:
         collect_cells(sys.argv[2]); sys.exit()
     if sys.argv[1:] == ["cells-draw"]:
