@@ -50,6 +50,7 @@ Limits: detached trials always cold-start (no cross-fidelity warm start), which 
 nearly every sweep runs anyway (single fidelity).
 """
 import argparse
+import fcntl
 import json
 import math
 import os
@@ -141,6 +142,18 @@ def condor_floor(req):
     return "24G" if m and "T4" not in m.group(1).split("|") else None
 
 
+def lock_dir(d, name):
+    """One driver per sweep dir (an exclusive lock held for the process's life): restarts that left the old driver
+    running raced on driver_state.json and dyhpo_state.pkl (catcase, 2026-12-04: four drivers, duplicate trials)."""
+    f = open(os.path.join(d, "driver.lock"), "w")
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        f.close()
+        raise SystemExit("%s: another drive.py holds %s; stop it first" % (name, os.path.join(d, "driver.lock")))
+    return f
+
+
 class Sweep:
     def __init__(self, config_path, a):
         self.config_rel = os.path.relpath(os.path.abspath(config_path), ROOT)
@@ -152,6 +165,7 @@ class Sweep:
                     else os.path.join(ROOT, "sweeps_local", self.name))
         os.makedirs(os.path.join(self.dir, "results"), exist_ok=True)
         os.makedirs(os.path.join(self.dir, "dyhpo_surrogate"), exist_ok=True)
+        self._lock = lock_dir(self.dir, self.name)
         self.state_path = os.path.join(self.dir, "dyhpo_state.pkl")
         self.out_path = os.path.join(self.dir, "dyhpo_surrogate")
         if not os.path.exists(self.state_path):
