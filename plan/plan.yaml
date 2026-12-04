@@ -83386,3 +83386,7 @@ entries:
       if:
       - 'both pillars pass: merge, remove the worktree, plan done'
       - 'a pillar asks for changes: fix them on kit2l, continue that same reviewer, then merge'
+  step_waits:
+    '1': .claude/.review_state/notes-editor and .claude/.review_state/repo-reviewer (pillar review of trunk..kit2l)
+  step_waits_at:
+    '1': '2026-12-04T12:30:06+00:00'
