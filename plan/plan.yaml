@@ -75817,6 +75817,9 @@ entries:
       the first run, with none, shows no d7/d8); figures to redraw without 8k d7/d8: figs_shstd/ltr_sofar_<target> (being
       redrawn), figs_shstd/ltr_curve_*, figs/ltr_regress_gg_ttbar_nlo_ftT_d8 (step 21, an 8k d8 cell: not for Joaquin), first-run
       figs/ltr_* and ltr_train_*. Zero-shot lines have no D axis (and were removed from the figures).'
+    deferred:
+      why: 'SUPERSEDED: same as above: bookkeeping inventory, overtaken by every 16k cell being read and shown at 11:15Z'
+      at: '2026-12-04T15:00:36+00:00'
   - at: '2026-12-04T00:20:28+00:00'
     text: '2026-12-04 ~01:20 CET (owner acb05fcf8174ecadc): preliminary V/B read (Joaquin 2026-12-04 ''Can you send the results
       that are there already for V/B??''): tree + one-loop V/B fine-tunes at 8000 steps, D_train 10^2..10^3, 3 seeds each
