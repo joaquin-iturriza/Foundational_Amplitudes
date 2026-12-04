@@ -629,18 +629,20 @@ repick.last = 0.0
 
 
 def sync_site(s):
-    """`site sync` with three tries 20 s apart: two drivers started together race on the push ("cannot lock ref"),
+    """`site sync`, retried 3 times after 30, 60 and 120 s (the Jean Zay push "the remote end hung up unexpectedly",
+    2026-12-04, left the site out for the whole search): two drivers started together race on the push ("cannot lock ref"),
     and an ssh hiccup fails a single try (lxplus, 2026-11-24); the race also shows as "incorrect old value" or "a branch
     named 'trunk' already exists" (four drivers restarted together, 2026-12-04, left lxplus and Jean Zay out)."""
-    for k in range(3):
+    for k, wait in enumerate((30, 60, 120, 0)):
         try:
             return site("sync", s, PROJECT, "--allow-dirty", timeout=600)
         except (RuntimeError, subprocess.TimeoutExpired) as e:
             # only a transient failure is tried again; a refusal (untracked files, a diverged checkout) fails at once
-            if k == 2 or not (isinstance(e, subprocess.TimeoutExpired) or re.search(
-                    r"cannot lock ref|incorrect old value|already exists|ssh|connection|timed out|broken pipe|temporar", str(e), re.I)):
+            if k == 3 or not (isinstance(e, subprocess.TimeoutExpired) or re.search(
+                    r"cannot lock ref|incorrect old value|already exists|ssh|connection|timed out|broken pipe|temporar|hung up|remote end", str(e), re.I)):
                 raise
-            time.sleep(20)
+            log("sync %s failed (%s), retry in %d s" % (s, str(e)[-120:], wait))
+            time.sleep(wait)
 
 
 def lxplus_mem_ok(mem, cpus):
@@ -768,18 +770,12 @@ def main():
         if left and time.time() > retry_at:
             # a site left out at start-up by a transient failure (lxplus 2026-11-24) is synced again every 30 min
             retry_at = time.time() + 1800
-            now_head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, stdout=subprocess.PIPE).stdout.strip()
-            if now_head != head:
-                # one search runs on one code version: a site rejoining at a later trunk commit would mix versions
-                log("sites %s stay out: trunk moved %s -> %s since start-up; restart the driver to include them"
-                    % (",".join(left), head[:9], now_head[:9]))
-                left = []
             for s in list(left):
                 try:
                     sync_site(s)
                     left.remove(s)
                     a.sites.append(s)
-                    log("sync %s: back in this driver's sites" % s)
+                    log("site %s rejoins this driver's sites (re-sync at trunk head; the driver started at %s)" % (s, head[:9]))
                 except (RuntimeError, subprocess.TimeoutExpired) as e:
                     log("sync %s still failing: %s" % (s, str(e)[-200:]))
         for sw in sweeps:

@@ -74,5 +74,65 @@ def test_site_down_at_sync_is_left_out(monkeypatch):
     with pytest.raises(SystemExit) as e:
         drive.main()
     assert str(e.value) == "past sync"
-    # a timeout is transient: tried three times, then the site is left out
-    assert [c[1] for c in calls if c[0] == "sync"] == ["ccin2p3", "jeanzay", "jeanzay", "jeanzay", "lxplus"]
+    # a timeout is transient: tried four times (3 retries), then the site is left out
+    assert [c[1] for c in calls if c[0] == "sync"] == ["ccin2p3"] + ["jeanzay"] * 4 + ["lxplus"]
+
+
+class _NS(types.SimpleNamespace):
+    __hash__ = object.__hash__
+
+
+def _sw(collect):
+    return _NS(name="t", n_trials=1, n_startup=1, sampler=types.SimpleNamespace(surrogate="s", objective_scale=1),
+                                 waves=None, collect=collect, trials=lambda *a: [], done=lambda: False, may_issue=lambda p: 0,
+               in_flight=lambda: [])
+
+
+def test_hung_up_then_success_rejoins_at_startup(monkeypatch):
+    tries, waits = [], []
+
+    def fake_site(*a, **k):
+        if a[0] == "sync":
+            tries.append(a[1])
+            if len(tries) == 1:
+                raise RuntimeError("fatal: the remote end hung up unexpectedly")
+            return ""
+        raise RuntimeError("stop")
+    seen = {}
+    monkeypatch.setattr(drive, "site", fake_site)
+    monkeypatch.setattr(drive, "Sweep", lambda c, a: _sw(lambda a_: (seen.update(sites=list(a_.sites)), (_ for _ in ()).throw(SystemExit("past sync")))))
+    monkeypatch.setattr(drive.subprocess, "run", lambda *a, **k: types.SimpleNamespace(stdout=""))
+    monkeypatch.setattr(drive.time, "sleep", waits.append)
+    monkeypatch.setattr(sys, "argv", ["drive.py", "--config", "x.yaml", "--item", "i", "--sites", "jeanzay", "--allow-jeanzay", "--disk-gb", "0.1"])
+    with pytest.raises(SystemExit) as e:
+        drive.main()
+    assert str(e.value) == "past sync" and seen["sites"] == ["jeanzay"] and waits == [30] and tries == ["jeanzay"] * 2
+
+
+def test_left_out_site_rejoins_after_trunk_moves(monkeypatch):
+    state = {"lx_ok": False, "now": 0.0, "heads": iter(["a" * 40] + ["b" * 40] * 10)}
+    synced = []
+
+    def fake_site(*a, **k):
+        if a[0] == "sync":
+            if a[1] == "lxplus" and not state["lx_ok"]:
+                raise RuntimeError("refused: diverged")       # not transient: left out at once
+            synced.append(a[1])
+            return ""
+        raise RuntimeError("stop")
+    seen = []
+
+    def collect(a_):
+        seen.append(list(a_.sites))
+        if len(seen) == 2:
+            raise SystemExit("done")
+        state["lx_ok"], state["now"] = True, 2000.0            # lxplus is back, trunk moved, 30 min passed
+    monkeypatch.setattr(drive, "site", fake_site)
+    monkeypatch.setattr(drive, "Sweep", lambda c, a: _sw(collect))
+    monkeypatch.setattr(drive.subprocess, "run", lambda *a, **k: types.SimpleNamespace(stdout=next(state["heads"]) if "rev-parse" in a[0] else ""))
+    monkeypatch.setattr(drive.time, "time", lambda: state["now"])
+    monkeypatch.setattr(drive.time, "sleep", lambda s: None)
+    monkeypatch.setattr(sys, "argv", ["drive.py", "--config", "x.yaml", "--item", "i", "--sites", "ccin2p3", "lxplus", "--disk-gb", "0.1"])
+    with pytest.raises(SystemExit):
+        drive.main()
+    assert seen[0] == ["ccin2p3"] and seen[1] == ["ccin2p3", "lxplus"]
