@@ -67,3 +67,14 @@ def test_shared_and_cell_legends_refused():
     ps.legend_cell(cell, ax)
     with pytest.raises(ps.FigureLayoutError, match="legend"):
         _save(fig)
+
+
+def test_band_counts_as_data():
+    """A fill_between band's edges are y data: headroom must not cut a seed band (ltr_vb_sofar, 2026-12-04)."""
+    import matplotlib.pyplot as plt
+    import plot_style as ps
+    fig, ax = plt.subplots()
+    ax.plot([1, 2], [1.0, 1.0])
+    ax.fill_between([1, 2], [0.5, 0.5], [3.0, 3.0])
+    assert ps._y_data_extent(ax) == (0.5, 3.0)
+    plt.close(fig)

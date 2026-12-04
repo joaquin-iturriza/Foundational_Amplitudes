@@ -932,7 +932,16 @@ def _y_data_extent(ax):
         y = y[np.isfinite(y)]
         if y.size:
             ys.append(y)
+    from matplotlib.collections import PolyCollection
     for coll in ax.collections:
+        # a fill_between band: its edges are data too (2026-12-04: seed bands cut by the frame, ltr_vb_sofar)
+        if isinstance(coll, PolyCollection) and coll.get_transform() is ax.transData:
+            for p in coll.get_paths():
+                y = np.asarray(p.vertices[:, 1], dtype=float)
+                y = y[np.isfinite(y)]
+                if y.size:
+                    ys.append(y)
+            continue
         get_off = getattr(coll, "get_offsets", None)
         if get_off is None:
             continue

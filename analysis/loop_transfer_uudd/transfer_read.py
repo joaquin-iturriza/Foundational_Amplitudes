@@ -514,7 +514,7 @@ def sofar():
         ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(YLAB)
         ps.process_label(ax, LAB[p])
         ps.layout(fig); ps.apply_headroom(fig)
-        ps.legend(ax, "lower left")
+        ps.legend(ax, "lower left", ncol=2)   # two columns where they fit the box (ps.legend drops font, then columns)
         ps.make_room(ax)
         ps.save(fig, os.path.join(FIG, f"{BASE}_{p}")); plt.close(fig)
     json.dump(out, open(os.path.join(HERE, "data", "transfer_sofar.json"), "w"), indent=1)
