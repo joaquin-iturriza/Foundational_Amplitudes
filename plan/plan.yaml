@@ -79965,6 +79965,8 @@ entries:
         data.use_PIDs: ''false'''
       at: '2026-12-04T15:40:36+00:00'
       by: a53d2453a0238b306
+      checked_at: '2026-12-04T15:40:52+00:00'
+      wrong: range and wording, fixed
     - text: 'Search: 4 trials per cell, n_startup 3 (dyhpo seed 42, 2000 candidates), single fidelity t_steps [134156], only
         training.lr searched, float_log in [0.000964, 0.00868]; waves from drive.py''s ordering.wave_sizes (no waves key in
         the config)'
@@ -79984,6 +79986,8 @@ entries:
         low: 0.0009643632461444009 high: 0.008679269215299608'
       at: '2026-12-04T15:40:39+00:00'
       by: a53d2453a0238b306
+      checked_at: '2026-12-04T15:40:52+00:00'
+      wrong: waves and lr window outside range, fixed
     - text: 'Model: lgatr_slim (wrappers.AmplitudeLGATrSlimMuPWrapper -> models.lgatr_slim_mup.MuPLGATrSlim), 8 blocks, hidden_v
         8 / hidden_s 16 (default widths)'
       src: config/model/lgatr_slim.yaml:1-23
@@ -79999,6 +80003,7 @@ entries:
         8'
       at: '2026-12-04T15:38:40+00:00'
       by: a53d2453a0238b306
+      checked_at: '2026-12-04T15:40:52+00:00'
     - text: 'Training: batch 8192 for t_steps 134156, MuonAdamW, muon_weight_decay 0.01, CosineAnnealingLR warmup 0.1, eta_min
         1e-8, L2 reg 1e-8, EMA off, seed 42, validate_frac 0.01'
       src: sweep/sweep_config_catcase_v4_qn.yaml:21-51
@@ -80012,6 +80017,8 @@ entries:
         training.loss_aggregation: mean seed: 42'
       at: '2026-12-04T15:40:42+00:00'
       by: a53d2453a0238b306
+      checked_at: '2026-12-04T15:40:52+00:00'
+      wrong: steps outside range, fixed
     - text: 'Inputs: coupling_scalars, internal_mass_scalars, offshell_per_event, dimensionless_inputs on; internal_mass_pdgs
         [23,6,25,24]; shared_standardization on (one pooled mean and sigma); pools read through the memmap cache (data.memmap),
         require_audit on'
@@ -80024,6 +80031,7 @@ entries:
         data.require_audit: ''true'' data.memmap: ''true'' data.processes_file: ${PROJECT_DIR}/recipes/catalog_v4_train.yaml'
       at: '2026-12-04T15:38:40+00:00'
       by: a53d2453a0238b306
+      checked_at: '2026-12-04T15:40:52+00:00'
     - text: 'Target R: target_physics_factor true by config default; the configs add antenna, dim_ref shat, dim_only, orders,
         iden on and target_physics_s0 1.0'
       src: sweep/sweep_config_catcase_v4_qn.yaml:46-56
@@ -80032,12 +80040,16 @@ entries:
         ++data.target_physics_dim_only: ''true'' ++data.target_physics_orders: ''true'' ++data.target_physics_iden: ''true'''
       at: '2026-12-04T15:40:43+00:00'
       by: a53d2453a0238b306
+      checked_at: '2026-12-04T15:40:52+00:00'
+      wrong: source fixed
     - text: 'Loss HETEROSC with mean aggregation (config); heterosc_select nll (default): the selection loss for checkpoint
         and DyHPO objective is the Gaussian NLL'
       src: sweep/sweep_config_catcase_v4_qn.yaml:49-50
       cited: 'training.loss: HETEROSC training.loss_aggregation: mean'
       at: '2026-12-04T15:40:46+00:00'
       by: a53d2453a0238b306
+      checked_at: '2026-12-04T15:40:52+00:00'
+      wrong: source fixed
     - text: Validation aggregate val_loss / val_loss_no_reg = geometric mean over processes (val_aggregation default), decoupled
         from the training aggregation
       src: config/default.yaml:217-219
@@ -80045,6 +80057,8 @@ entries:
         / val_loss_no_reg (checkpoint selection, HPO # objective). A fixed METRIC, deliberately decoupled from'
       at: '2026-12-04T15:40:47+00:00'
       by: a53d2453a0238b306
+      checked_at: '2026-12-04T15:40:52+00:00'
+      wrong: range fixed
     - text: Best checkpoint = the validation where the selection loss last improved (_best_val_idx, set in train); argmin
         of val_loss_no_reg only as fall-back; per-process val losses read at that index
       src: base_experiment.py:1268-1274
@@ -80053,6 +80067,8 @@ entries:
         = len(self.val_loss) - 1 if self.val_loss else None smallest_val_loss_no_reg = selection_loss'
       at: '2026-12-04T15:40:49+00:00'
       by: a53d2453a0238b306
+      checked_at: '2026-12-04T15:40:52+00:00'
+      wrong: selection via _best_val_idx, fixed
     - text: 'Trial objective DyHPO observes: result[''val_loss''] (the best checkpoint''s val_loss_no_reg) unless the config
         names another key; these configs name none and carry no scaling_law block'
       src: sweep/run_trial.py:171-176
@@ -80062,6 +80078,8 @@ entries:
         the trial: a silent fall-back would mix two objectives in one surrogate.""" key = cfg.get("objective", "val_loss")'
       at: '2026-12-04T15:40:50+00:00'
       by: a53d2453a0238b306
+      checked_at: '2026-12-04T15:40:52+00:00'
+      wrong: RESULT_JSON claim dropped
     - text: 'Evaluation inside the run: eval_subsample 200, evaluation.train_subsample 2000, evaluation.batchsize 16384, plots
         on'
       src: sweep/sweep_config_catcase_v4_qn.yaml:25-48
@@ -80074,6 +80092,9 @@ entries:
         2000'
       at: '2026-12-04T15:38:40+00:00'
       by: a53d2453a0238b306
+      checked_at: '2026-12-04T15:40:52+00:00'
+    checked_by: a32c657b92ea01030
+    checked_at: '2026-12-04T15:40:52+00:00'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
