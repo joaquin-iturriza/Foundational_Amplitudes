@@ -85960,11 +85960,12 @@ entries:
   match: kit_twoloop_*
   evidence:
     runs: []
-    commit: 363cb3e9f
+    commit: 95f1892ad
     paths:
     - analysis/kit_twoloop/checks.py
     - analysis/kit_twoloop/figs.py
     - analysis/kit_twoloop/ours.py
+    - backups/kit_2026-12-04/notes_kit_twoloop.txt
     - docs/results.tex
   dead_ends: []
   asks:
