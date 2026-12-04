@@ -69933,6 +69933,10 @@ entries:
     28: 'Design the next attempt at the late validation-NLL rise of the low-data runs (D774 rule fell short: 30 of 40 cells
       unchanged, 105 of 132 reruns still end above their minimum); first check across runs whether sigma collapses while the
       mean''s validation error stays flat'
+    29: 'Before the checkpoint-selection question goes back to Joaquin: read train_curves.py sigcheck to state what each sigma_check.json
+      field measures; read which model a HETEROSC run reports on test (D276, es_load_best_model, the sigma fit) and which
+      models the one-loop trials kept on disk (save_last as run_trial sets it); then rewrite the question from those reads
+      with the figure of validation mu-MSE and NLL against step for a few flagged runs'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -74324,6 +74328,11 @@ entries:
       if:
       - 'sigma collapse confirmed: design a fix that keeps Joaquin''s setup (a repair inside D774''s approval), review, run'
       - 'not sigma: record the cause found and design against it'
+    29:
+      feeds: whether Joaquin is asked to change checkpoint selection for the one-loop transfer runs
+      if:
+      - 'the reads support a real gain at the reported metric: ask with the figure'
+      - 'they do not: drop the question and say so'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
