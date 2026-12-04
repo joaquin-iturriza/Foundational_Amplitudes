@@ -69931,9 +69931,12 @@ entries:
     16: 'Tree + one-loop V/B fine-tunes at 16000 steps (D760): 6 searches sweep/sweep_config_ltumk_shstd_ftTLvb16k_<target>_d{7,8}.yaml
       @c28d429b5 by drive.py once their V/B parents ltu_pre_vb_TL1 (FA-jeanzay-6031da2a), TL2 (FA-ccin2p3-41300f59), TL3 (FA-ccin2p3-ae5affe1)
       end; then seed reruns 43/44'
-    17: 'Maitre tree-level fine-tunes (D761): the 10 ltumk_maitre_ftT_* searches by drive.py on every site once the Maitre
-      T seed-42 parent FA-ccin2p3-d0b9df75 ends (runs/ltu_pre_maitre_T/trial_0000/models/model_run0_best.pt), then seed reruns
-      43/44'
+    17: 'Maitre tree-level fine-tunes (D761): 13 of 16 seed reruns out on Jean Zay (FA-jeanzay-93254741 f0fe4684 138c7c8c
+      da7e00e5 cbf8434e 599748a3 a2cc4112 64d57d87 6cefbf9e 85852488 463e7141 2e93045d c4ef9dbd; batch maitre_ftT_reruns,
+      target 0.6 h); left: g g -> t t~ d7 trial_0122 s44, d8 trial_0194 s43/s44 and the seed-42 test read of the 8 bests (REREAD=FA-jeanzay-ef9f3f28,
+      job_eval_delta.sh), not placed: Jean Zay''s link broke mid-batch and site pick now marks it AVOID (setup verify timed
+      out); site env jeanzay running (detach ltu_jz_env), then pick and submit them (trials and parent live on Jean Zay only);
+      then LTR_FAM=ltumk_maitre_ LTR_SITE=jeanzay transfer_read.py collect and sofar'
     18: 'Maitre tree + one-loop fine-tunes (D761): the 10 ltumk_maitre_ftTL_* searches by drive.py once the Maitre TL1 FA-lxplus-3ea566d9
       (u u~ -> d d~) and TL3 FA-lxplus-d7243048 (g g -> t t~) parents end (copied to every site), then seed reruns 43/44'
     19: 'Maitre parent-seed control (D761): each ltumk_maitre_ftT cell''s first-8 best rerun from the Maitre T seed-43 parent
@@ -73308,7 +73311,6 @@ entries:
       FA-jeanzay-a4793f86
     '16': 'FA-jeanzay-7692c35f FA-jeanzay-5329aaac FA-jeanzay-bc90fe0d FA-jeanzay-4a56b93c FA-jeanzay-ecb9b2cf FA-jeanzay-913d4290
       FA-jeanzay-1efcccfc FA-jeanzay-b4f6d952 FA-jeanzay-e9f0ee3d FA-jeanzay-eface7aa FA-jeanzay-df6ffdcc FA-jeanzay-c54080cf '
-    '17': detach ltu_maitre_ftT_drive (10 Maitre ftT searches from ltu_pre_maitre_T/trial_0000)
     '20': 'the next owner (hand-off 2026-12-04): the 4 reruns COMPLETED, collect LTR_SITE=jeanzay and redraw'
   targets:
   - batch: ltuudd_vob_born
@@ -73981,10 +73983,10 @@ entries:
       - 'parents end clean: launch the 6 searches with drive.py on every site'
       - 'a parent fails: fix it from its log and rerun it, then launch'
     17:
-      feeds: 'Kraemer''s comparison: Maitre against R only, tree-level fine-tune cells'
+      feeds: whether the Maitre setup's tree-level pretraining lowers the data needed against Maitre scratch
       if:
-      - 'parent ends clean: launch the 10 searches'
-      - 'parent fails: fix it from its log, rerun it, then launch'
+      - '3 seeds read per cell: draw beside the scratch Maitre arm'
+      - 'a rerun fails: read its log, fix, resubmit'
     18:
       feeds: 'Kraemer''s comparison: Maitre against R only, tree + one-loop fine-tune cells'
       if:
