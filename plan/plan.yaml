@@ -73274,6 +73274,7 @@ entries:
     '16': 'FA-jeanzay-7692c35f FA-jeanzay-5329aaac FA-jeanzay-bc90fe0d FA-jeanzay-4a56b93c FA-jeanzay-ecb9b2cf FA-jeanzay-913d4290
       FA-jeanzay-1efcccfc FA-jeanzay-b4f6d952 FA-jeanzay-e9f0ee3d FA-jeanzay-eface7aa FA-jeanzay-df6ffdcc FA-jeanzay-c54080cf '
     '17': detach ltu_maitre_ftT_drive (10 Maitre ftT searches from ltu_pre_maitre_T/trial_0000)
+    '20': FA-jeanzay-2b4ffdd7 FA-jeanzay-4ca87892 FA-jeanzay-4dd1b37e FA-jeanzay-72f9d6fa
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -73971,7 +73972,7 @@ entries:
     '9': '2026-12-03T23:25:56+00:00'
     '18': '2026-12-04T00:05:07+00:00'
     '19': '2026-12-04T00:05:07+00:00'
-    '20': '2026-12-03T16:14:27+00:00'
+    '20': '2026-12-04T00:28:56+00:00'
     '21': '2026-12-03T20:24:00+00:00'
     '8': '2026-12-03T23:00:31+00:00'
     '16': '2026-12-04T00:25:50+00:00'
