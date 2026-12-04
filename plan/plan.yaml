@@ -59635,11 +59635,6 @@ entries:
       flag a best in the window''s outer 10% (log lr) and extend that search toward the edge; score each best on the 5e5 uq2
       test events (median |log(|M|^2_pred/|M|^2_true)|, delta plots, MSE_std), curve test (tools/kit_curves.py sweep), redraw
       zng_collab_{lnratio,delta,mse} with the searched points beside the D749 versions, listing changes'
-    26: 'Step 24 follow-up (profile FA-ccin2p3-513453b4 read: no single setting of Suprio''s stated side brings slim/LLoCa
-      from 1.65-1.80 into his 0.95-1.01; best 1.53; finding 2026-12-04 ~01:00): one more 300-step timing job (job_step_profile.sh,
-      new set zng_slim_speed2, design + design review first, ~0.3 GPU-h): slim Z+4g at num_heads 4 and 8 (our 2 heads give
-      a per-head dim 4*26+52=156 > 128, xformers'' slow k65536 backward kernel; 4 heads 78), and the combined Suprio-side
-      pair (slim 40/80 + Adam against LLoCa 7 heads + Adam, with and without LLoCa''s diagram encoder) at Z+1g and Z+4g'
     27: 'Follow-up profile zng_slim_speed2 (~0.3 GPU-h): slim at 4 heads (fast attention kernel) and Suprio''s settings combined,
       on a V100 and an A100; answer Joaquin with the numbers. Also relay Suprio''s questions: his slim heads, GPU, float32/64,
       whole-run time.'
@@ -60141,12 +60136,6 @@ entries:
       if:
       - 'best beats its D749 run by >1.51x val MSE: the figures take the searched point'
       - 'within 1.51x: the D749 point stands'
-    26:
-      feeds: 'step 24: why our slim is 1.65-1.8x LLoCa per step while Suprio''s figure has them equal'
-      if:
-      - 'a combination reaches 0.95-1.01: that setting is the difference, reported'
-      - 'none does: the gap sits in slim''s own elementwise ops and Muon (op tables), and his unstated GPU, dtype and timing
-        definition go to Joaquin'
     27:
       feeds: why slim is slower than LLoCa against Suprio's figure
       if:
@@ -69535,7 +69524,6 @@ entries:
     '23': 'the main session sending them: figures and captions handed back by the owner 2026-12-04 (806866068)'
     '25': the driver detach zng123_lr_search3 (Jean Zay sync, then drive.py over the six searches; its DONE/FAIL event when
       all 48 trials end)
-    '26': FA-ccin2p3-b5017ee7 FA-jeanzay-e7b8c843
     '27': FA-ccin2p3-b5017ee7 FA-jeanzay-e7b8c843
   handoff:
     state: '2026-12-04 ~02:30. D771 Z+1g..3g lr-only searches (configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_search.yaml
