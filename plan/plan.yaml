@@ -83257,11 +83257,9 @@ entries:
     - data kept confidential
   decisions:
   - D783
-  next: 'Extract foundational.zip (2-loop folder; benchmark tarball only if a file names it) into a new gitignored directory,
-    read the README whole, and for each dataset: contents and shapes, the checks the README and email name (Born normalisation,
-    ratio to Born, sign of H2 in about 80% of the bulk, soft-limit growth of H2/Born, held-out regions, crashed points), comparisons
-    with our own one-loop pools where the same process exists, and figures of each target and its ratio to the Born against
-    the kinematic variables'
+  next: 'Merge branch kit2l (worktrees/wt-kit2l: analysis/kit_twoloop/{checks,figs,ours}.py and docs/results.tex sec:kit-twoloop,
+    commit 363cb3e9f) into trunk once the notes-editor and repo-reviewer pillars pass it (tools/review_state.py unreviewed
+    trunk..kit2l lists both), remove the worktree with scripts/remove_worktree.sh, close with plan done --writeup <merge commit>'
   done_when: null
   notes_ref: null
   match: kit_twoloop_*
@@ -83382,3 +83380,9 @@ entries:
       by: a3260b62265a2157e
     checked_by: a9b197700c2af48cb
     checked_at: '2026-12-04T12:03:27+00:00'
+  step_why:
+    1:
+      feeds: whether KIT's two-loop data are fit to train and score on (checks and figures handed back 2026-12-04)
+      if:
+      - 'both pillars pass: merge, remove the worktree, plan done'
+      - 'a pillar asks for changes: fix them on kit2l, continue that same reviewer, then merge'
