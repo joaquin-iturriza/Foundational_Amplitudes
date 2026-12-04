@@ -71084,6 +71084,8 @@ entries:
       zng_collab_*)'
     '30': detach zng4_lr_widen (the two Z+4g searches reaching 16 trials; configs @64c318d88)
     '29': the repo-reviewer pass of the code backlog holding the tools/detach.py systemd-scope change
+    '19': 'detach zng4_lr_widen: its scoring of each network''s Z+4g best (5e5 test events, beside the old bests) waits on
+      the widened searches (step 30, D798); slim trials 6/7 now FA-ccin2p3-b7eb2a80, -fec0923a'
   handoff:
     state: '2026-12-04 ~02:30. D771 Z+1g..3g lr-only searches (configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_search.yaml
       @c1dc42933, design PASS; windows [c/3,3c], c = 2e-3 / 4e-3 / 6e-3 at n=1/2/3, same for both networks, reasons in each
@@ -71446,6 +71448,7 @@ entries:
     '31': '2026-12-04T15:39:24+00:00'
     '30': '2026-12-04T15:45:29+00:00'
     '29': '2026-12-04T15:50:03+00:00'
+    '19': '2026-12-04T16:38:08+00:00'
   brief_quotes:
   - text: Well, seems like the searches are not wide enough, that might also be why the one loop searches also looked flat
     said_at: 2026-12-04T14:43
