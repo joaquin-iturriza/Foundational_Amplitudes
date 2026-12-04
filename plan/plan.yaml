@@ -70789,14 +70789,6 @@ entries:
       run FA-jeanzay-8618318d, 64000 steps, target 4.5 h): when it ends, read its validation curve (falling, no spikes), copy
       runs/ltu_pre_vb_L22/trial_0000 (models, config.yaml, data_stats.json, particle_tokenizer.json) to CC and lxplus by site
       copy, then the 5 ftLvb searches by drive.py once the CPU launch-path check on the built u u~ -> d d~ g pool has passed'
-    32: 'Kraemer (5) on the mixture pool (D782, D785, Joaquin 2026-12-04 ''the data sampling is (or should be) more complicated
-      than that''): CPU generation probe of the u u~ -> d d~ g one-loop pool with the catalog''s mixture (sampling.virt_mixture
-      @5925cf0e8; scripts/job_ltu_qcd_pools.sh LTU_SPEC=recipes/ltu_uuddg_pools_probe.yaml LTU_TAG=_smix), hand the probe
-      numbers back; then the full _smix pool with Born re-read (LTU_VOB uubar_ddbarg_qcdborn_nlo:25-1000:_smix), pool_coverage.py
-      on it against the flat pool, copy pool + sidecars to Jean Zay and lxplus, CPU launch-path check (scrvb d4, ftLvb d4),
-      then the 30 fixed-lr runs (sweep/gen_ltu_uuddg.sh --fixed-lr configs @e649c5c18, sweep/trial_job.sh --detached --hp-idx
-      S --hp seed=S, S = 42, 43, 44; ftLvb after the L22 parent FA-jeanzay-8618318d). The flat pool FA-ccin2p3-e2734eb9 is
-      never trained on.'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -74696,7 +74688,6 @@ entries:
     '18': detach ltu_maitre_ftTL_drive (drive.py of the 10 Maitre ftTL searches)
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
     '30': FA-jeanzay-8618318d
-    '32': FA-ccin2p3-ac989bce
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -75774,12 +75765,6 @@ entries:
       if:
       - 'curve clean: copy and launch the ftLvb searches'
       - 'curve spiky or still falling steeply at the end: read the log, fix, rerun the parent before any fine-tune'
-    32:
-      feeds: whether one-loop 2->2 pretraining lowers the error on one-loop u u~ -> d d~ g on V/B against scratch V/B (Kraemer
-        (5))
-      if:
-      - 'probe passes (certified, unusable <= 2%, calls per kept event ~2.75): full pool sized from its s per kept event'
-      - 'probe fails: fix the cause in the mixture path and rerun the probe'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
