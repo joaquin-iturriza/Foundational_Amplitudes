@@ -75314,7 +75314,7 @@ entries:
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
     '30': FA-jeanzay-8618318d
     '31': FA-ccin2p3-3fcab1d1
-    '32': 'the next owner: D791/D792 released it; configs, design and review not started (hand-off step 4)'
+    '32': agent a7d1abbb6082f3d74 (design-reviewer on the 15:34 design)
     '18': detach ltu_maitre_ftTL_drive (drive.py, 9 of 10 searches at 8 observed; u u~ -> d d~ 10^2 has 3 trials on lxplus
       FA-lxplus-8ee760e4 2abe98fe 3823b53f)
   targets:
@@ -76477,7 +76477,7 @@ entries:
     '28': '2026-12-04T11:30:48+00:00'
     '30': '2026-12-04T15:34:53+00:00'
     '29': '2026-12-04T12:41:05+00:00'
-    '32': '2026-12-04T15:03:55+00:00'
+    '32': '2026-12-04T15:36:29+00:00'
     '31': '2026-12-04T15:31:38+00:00'
     '18': '2026-12-04T15:34:51+00:00'
   brief_quotes:
