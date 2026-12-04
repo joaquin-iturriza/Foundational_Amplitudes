@@ -65,6 +65,36 @@ def sig_digits(x):
     return out
 
 
+def threshold_bcf(channel, b, c, R):
+    """A2/A0 below beta = 0.1 against the threshold expansion of arXiv:1312.6279: Eq. (27) for q q~ (its 1/beta^2,
+    ln(beta)/beta and 1/beta terms, octet only, n_l = 5, n_h = 1), Eq. (24) and (25)'s 1/beta^2 terms for g g (singlet and
+    symmetric octet weighted by their Born at threshold, Eq. (28): 2/7 and 5/7). Their amplitudes are in alpha_s/(2 pi),
+    so R = (2 pi)^-2 x their braces x pi^2 C. What is left, minus a fit of the beta^0 logs (ln^2, ln, const, with
+    cos theta), is read as its rms: at the data's 5 digits for an exact match."""
+    CF, CA, nl, nh, l2, pi = 4 / 3, 3.0, 5, 1, np.log(2), np.pi
+    m = b <= 0.1
+    b, c, R = b[m], c[m], R[m]
+    L = np.log(b)
+    lead = (L ** 2 + 2 * l2 * L + l2 ** 2 - pi ** 2 / 12) / b ** 2
+    if channel == "uu":
+        C = CF - CA / 2
+        one = ((CA * (-31 / 6 + 2 * l2) + CF * (3 - 4 * l2) + 4 / 3 * nl) * L + CA * (131 / 18 - 43 / 6 * l2 + 2 * l2 ** 2 - pi ** 2 / 4)
+               + CF * (-8 + 6 * l2 - 6 * l2 ** 2 + 7 * pi ** 2 / 12) - 8 / 9 * nh + nl * (-10 / 9 + 2 * l2)) / b
+        sing = C * pi ** 2 * (-C * lead + one) / (2 * pi) ** 2
+        smooth = [L ** 2, L, np.ones_like(L), c ** 2 * L ** 2, c * L, c, c ** 2]
+    else:   # only the 1/beta^2 term is printed in a form read here; the 1/beta terms are fitted
+        sing = -pi ** 2 * (2 / 7 * CF ** 2 + 5 / 7 * (CF - CA / 2) ** 2) * lead / (2 * pi) ** 2
+        smooth = [L / b, 1 / b, L ** 2, L, np.ones_like(L), c ** 2 * L ** 2, c ** 2 * L, c ** 2]
+    out = {}
+    for name, S in (("with_expansion", sing), ("without", 0 * sing)):
+        X = np.c_[tuple(smooth)]
+        res = R - S
+        co = np.linalg.lstsq(X, res, rcond=None)[0]
+        out[name] = {"rms_after_smooth_fit": float(np.sqrt(np.mean((res - X @ co) ** 2)))}
+    out["n"], out["max_abs_R"] = int(b.size), float(np.abs(R).max())
+    return out
+
+
 def tt(channel):
     h = h5py.File(os.path.join(D2L, f"{channel}_tt_2loop.h5"), "r")
     G = groups(h)
@@ -89,6 +119,7 @@ def tt(channel):
     ba = born_tt(channel, cat["singular_var"], cat["cos_theta"])
     rel = cat["born_A"] / ba - 1
     r["born_vs_textbook"] = {"max_abs_rel": float(np.abs(rel).max()), "median_rel": float(np.median(rel))}
+    r["threshold_vs_bcf"] = threshold_bcf(channel, cat["singular_var"], cat["cos_theta"], cat["ratio_to_born"])
     r["ratio_vs_A_over_born"] = float(np.abs(cat["ratio_to_born"] / (cat["twoloop_A"] / cat["born_A"]) - 1).max())
     nl = cat["A_nl0"] + 5 * cat["A_nl1"] + 25 * cat["A_nl2"]
     r["nl_sum_median_rel"] = float(np.median(np.abs(nl / cat["twoloop_A"] - 1)))
