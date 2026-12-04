@@ -511,7 +511,11 @@ def runs_read(dirs, controls, out, site="ccin2p3"):
         name, _, src = c.partition("=")
         f, search, trial = src.split("#")
         d[name] = next(t for t in json.load(open(f))[search]["trials"] if t["file"] == trial)
+    json.dump(d, open(out, "w"), indent=1)   # the curves as read, before the curve test
     for name, r in d.items():
+        if not isinstance(r.get("train"), list) or not isinstance(r.get("val"), list):
+            print(f"{name:66s} no val/train mu-MSE curves in result.json (train: {type(r.get('train')).__name__})")
+            continue
         r.update(q_mse(r["val"], r["train"]))
         print(f"{name:66s} best val {r['val_loss']:.3g}  sep {r['separation']:.3g}  end_up {r['end_up']:.3g}  "
               + ("good" if r["well"] else "BAD"))
