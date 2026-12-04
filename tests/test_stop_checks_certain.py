@@ -57,3 +57,28 @@ def test_context_guard_refusal_not_cut():
     """12-03/12-04: the 18 CONTEXT GUARD refusals were cut at 400 characters, before their items"""
     src = open(os.path.join(ROOT, ".claude", "hooks", "plan_check.py")).read()
     assert 'if b.startswith("CONTEXT GUARD"):\n                return b' in src
+
+
+def test_closing_owner_writing_handoff_is_a_note():
+    """12-04 kit_benchmark: owner marked closed while still writing its hand-off; fresh transcript is a note, stale refuses"""
+    import json, datetime as dt, plan
+    t = plan.now()
+
+    def run(idle_min):
+        with tempfile.TemporaryDirectory() as tmp:
+            ts = (t - dt.timedelta(minutes=idle_min)).isoformat()
+            open(os.path.join(tmp, "agent-abc.jsonl"), "w").write(json.dumps({"timestamp": ts, "type": "user"}) + "\n")
+            old = plan.ENV.get("PLAN_AGENTS"); plan.ENV["PLAN_AGENTS"] = tmp
+            n0 = len(plan.NOTES)
+            try:
+                e = {"id": "x", "status": "running", "owner": {"agent": "abc", "state": "closed",
+                     "state_at": (t - dt.timedelta(minutes=idle_min + 1)).isoformat()},
+                     "handoff": {"written": "2026-11-28T06:04"}, "next": ["do it"]}
+                got = plan.owner_actions({"entries": [e]}, {}, t=t, msgs=[], events={})
+                return got, plan.NOTES[n0:]
+            finally:
+                plan.ENV.pop("PLAN_AGENTS") if old is None else plan.ENV.__setitem__("PLAN_AGENTS", old)
+    got, notes = run(2)
+    assert not got and any("is closing" in n for n in notes)
+    got, _ = run(30)
+    assert [g[1] for g in got] == ["launch"]

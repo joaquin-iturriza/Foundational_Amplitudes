@@ -1978,6 +1978,13 @@ def owner_actions(d, st, t=None, msgs=None, events=None):
             elif r and (r[0].startswith("ready step") or not (last and r[1] and r[1] <= last)):
                 out.append((e, "resume", o["agent"], r[0]))
             continue
+        if os_ == "closed":
+            # 2026-12-04: kit_benchmark's owner was marked closed while still writing its hand-off; a fresh owner from
+            # the stale hand-off would be a second owner
+            a, hw, ca = subagent_activity(o["agent"]), parse((e.get("handoff") or {}).get("written")), parse(o.get("state_at"))
+            if a and not a[1] and (t - a[0]).total_seconds() / 60 <= 15 and ca and (not hw or hw < ca):
+                note("%s: owner %s is closing: hand-off not yet written" % (e["id"], o["agent"]))
+                continue
         if evs or r:
             src = "the hand-off of %s" % (e.get("handoff") or {}).get("written", "")[:16] if e.get("handoff") else \
                 "the entry (no hand-off yet)"
