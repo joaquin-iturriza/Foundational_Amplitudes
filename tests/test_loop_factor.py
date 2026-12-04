@@ -1,0 +1,67 @@
+"""loop_factor.loop_factor (data.target_loop_factor, plan loop_r): K = 1 with two coloured legs, U_dl equal to part 1's
+analysis code, the Coulomb term at its colour factor, and a refusal where colour-correlated Borns are needed."""
+import os
+import sys
+
+import numpy as np
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from loop_factor import loop_factor  # noqa: E402
+
+
+def _massless(rng, n, k):
+    """n events of k random massless final momenta plus two back-to-back beams of energy 50"""
+    d = rng.normal(size=(n, k, 3))
+    e = rng.uniform(5, 40, size=(n, k, 1))
+    fin = np.concatenate([e, e * d / np.linalg.norm(d, axis=-1, keepdims=True)], -1)
+    beams = np.tile(np.array([[50, 0, 0, 50], [50, 0, 0, -50]], float), (n, 1, 1))
+    return np.concatenate([beams, fin], 1)
+
+
+def test_two_coloured_legs_is_plain_vb():
+    p = _massless(np.random.default_rng(0), 50, 2)
+    p[:, 3] = p[:, 2] * [1, -1, -1, -1]   # back to back at sqrt(s_hat) = 100: s_uu = s_hat
+    p[:, 2:, 0] = 50
+    p[:, 2, 1:] *= 50 / np.linalg.norm(p[:, 2, 1:], axis=-1, keepdims=True)
+    p[:, 3, 1:] = -p[:, 2, 1:]
+    k = loop_factor(p.reshape(50, -1), np.tile([11, -11, 2, -2], (50, 1)))
+    np.testing.assert_allclose(k, 1.0)
+
+
+@pytest.mark.parametrize("pdg", [[11, -11, 4, -4, 21], [2, -2, 23, 21], [2, -2, 1, -1]])
+def test_double_logs_match_part1(pdg):
+    sys.path.insert(0, os.path.join(ROOT, "analysis", "loop_r"))
+    import limits
+    n = 40
+    p = _massless(np.random.default_rng(1), n, len(pdg) - 2)
+    if 23 in pdg:   # the Z's mass does not enter U_dl
+        p[:, pdg.index(23), 0] += 91.0
+    s = np.full(n, 100.0 ** 2)
+    U = limits.u_variants(p, pdg, s)["dl"]
+    np.testing.assert_allclose(loop_factor(p.reshape(n, -1), np.tile(pdg, (n, 1))), np.sqrt(1 + U ** 2), rtol=1e-12)
+
+
+@pytest.mark.parametrize("beams,coef", [([2, -2], -1.0 / 6), ([21, 21], 2 / 7 * 4 / 3 + 5 / 7 * (4 / 3 - 1.5))])
+def test_coulomb_at_threshold(beams, coef):
+    m, beta = 172.5, np.array([1e-4, 1e-3])
+    e = m / np.sqrt(1 - beta ** 2)
+    p = np.zeros((2, 4, 4))
+    p[:, 0] = np.stack([e, 0 * e, 0 * e, e], 1)
+    p[:, 1] = np.stack([e, 0 * e, 0 * e, -e], 1)
+    p[:, 2] = np.stack([e, e * beta, 0 * e, 0 * e], 1)
+    p[:, 3] = np.stack([e, -e * beta, 0 * e, 0 * e], 1)
+    k = loop_factor(p.reshape(2, -1), np.tile(beams + [6, -6], (2, 1)))
+    sud = 4 / 3 * np.log(4 * e ** 2 / m ** 2) ** 2
+    np.testing.assert_allclose(k, np.abs(coef * np.pi ** 2 / beta + sud), rtol=1e-6)
+
+
+def test_several_colour_structures_refused():
+    p = _massless(np.random.default_rng(2), 5, 3)
+    with pytest.raises(ValueError, match="colour-correlated"):
+        loop_factor(p.reshape(5, -1), np.tile([2, -2, 1, -1, 21], (5, 1)))
+
+
+if __name__ == "__main__":
+    sys.exit(pytest.main([__file__, "-q"]))

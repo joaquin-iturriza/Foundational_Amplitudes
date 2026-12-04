@@ -29,6 +29,7 @@ from multiplicity_extrap import order_identical_particles, fit_affine_multiplici
 from lloca.utils.rand_transforms import rand_lorentz
 from lloca.utils.polar_decomposition import restframe_boost
 import keyed_aug
+from loop_factor import loop_factor
 from keyed_aug import pool_identity
 
 import psutil, os
@@ -207,7 +208,7 @@ _R_KEYS = (("target_physics_factor", False), ("target_physics_orders", False), (
            ("target_physics_dim_ref", "shat"), ("target_physics_dim_only", False), ("target_physics_iden", False),
            ("target_physics_eikonal", False), ("target_physics_hybrid", False), ("target_physics_hybrid_blend", 0.0),
            ("target_physics_s0", 289.0), ("target_physics_couplings", None), ("target_physics_alpha_inv", 132.507),
-           ("target_over_born_tree_r", False), ("target_over_born_on_r", None))
+           ("target_over_born_tree_r", False), ("target_over_born_on_r", None), ("target_loop_factor", False))
 
 
 def resolve_target_keys(cfg):
@@ -265,6 +266,9 @@ def check_frozen_target_over_born(stats, data_cfg, ft, own):
     _vb_stats = bool(stats.get("target_over_born", False))
     _vb_cfg = bool(data_cfg.get("target_over_born", False))
     switch = str(ft.get("target_switch", None)) if ft is not None else "None"
+    _k_stats, _k_cfg = bool(stats.get("target_loop_factor", False)), bool(data_cfg.get("target_loop_factor", False))
+    assert own or _k_stats == _k_cfg, (f"frozen data stats were fitted with target_loop_factor={_k_stats}, "
+                                       f"this run sets {_k_cfg}")
     if own or _vb_stats == _vb_cfg or (switch == "vb" and _vb_cfg and not _vb_stats):
         return
     raise AssertionError(f"frozen data stats were fitted with target_over_born={_vb_stats}, this run sets {_vb_cfg}"
@@ -2011,6 +2015,8 @@ class AmplitudeExperiment(BaseExperiment):
                 "data.target_over_born is built on the in-memory path (data.memmap=false)"
             assert not bool(self.cfg.data.get("target_times_beta", False)), \
                 "data.target_times_beta is built on the in-memory path (data.memmap=false)"
+            assert not bool(self.cfg.data.get("target_loop_factor", False)), \
+                "data.target_loop_factor is built on the in-memory path (data.memmap=false)"
             # host memory that scales with the batch: the same arrays, built once per input set into
             # memory-mapped files and gathered by index (data_mmap.py)
             assert self._mom_np_dtype() == np.float32, ("data.memmap gathers float32 momenta (data_mmap.py); a "
@@ -2071,6 +2077,10 @@ class AmplitudeExperiment(BaseExperiment):
                     # |pred/true - 1|) of V/B is that of the recombined V = (V/B) B, B being exact.
                     amplitudes = amplitudes / self._born_of_pool(paths[role][name], amplitudes.shape[0],
                                                                  loop_induced_ok=True)
+                    if (bool(self.cfg.data.get("target_loop_factor", False))
+                            and "_loop_" not in os.path.basename(paths[role][name])):   # loop-induced: no Born, no K
+                        # plan loop_r (D805): V/B over K = sqrt(1 + U^2), U the closed-form one-loop logs (loop_factor.py)
+                        amplitudes = amplitudes / loop_factor(particles, pdg_ids)[:, None]
                 if bool(self.cfg.data.get("target_times_beta", False)):
                     # kit_benchmark step 6 (Coulomb rise, target side): the one-loop virtual times the top pair's beta,
                     # which removes its exact O(alpha_s) Coulomb term's 1/beta (V/B -> C_F alpha_s pi / (2 beta) at
@@ -3416,6 +3426,7 @@ class AmplitudeExperiment(BaseExperiment):
                 "target_propagators": bool(self.cfg.data.get("target_propagators", False)),
                 **({"level_events": str(self.cfg.data.level_events)} if self.cfg.data.get("level_events") else {}),
                 "target_over_born": bool(self.cfg.data.get("target_over_born", False)),
+                "target_loop_factor": bool(self.cfg.data.get("target_loop_factor", False)),
                 "signedlog_scale_shift": self._signedlog_scale_shift(),
                 "target_physics_factor": bool(self.cfg.data.get("target_physics_factor", False)),
                 "target_physics_dim_only": bool(self.cfg.data.get("target_physics_dim_only", False)),
