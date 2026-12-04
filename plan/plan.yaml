@@ -71038,15 +71038,21 @@ entries:
       by: ac40f147246febf20
       checked_at: '2026-12-04T14:47:24+00:00'
     - text: 'Data: recipes/zngarch_uq2_zg{,g,gg,ggg}.yaml (uq2 split), no subsampling, in-memory; target R: target_physics_antenna/dim_only/orders/iden
-        true, dim_ref shat (Suprio''s T'' = log|M|^2 + (N-4) log s_hat - log K - log R); shared standardization (D737)'
-      src: sweep/sweep_config_zng1_lloca_lr_search.yaml:27-36
+        true, dim_ref shat; shared standardization true (D737)'
+      src: sweep/sweep_config_zng1_lloca_lr_search.yaml:27-53
       cited: 'data.source: recipes data.processes_file: ${PROJECT_DIR}/recipes/zngarch_uq2_zg.yaml data.train_subsample: ''null''
         data.eval_subsample: ''null'' data.memmap: ''false'' data.target_physics_antenna: ''true''      # arm A2 (launch.py
         ARM[''A2'']): Suprio''s T'' = log|M|^2 + (N-4) log s_hat - log K - log R data.target_physics_dim_ref: shat data.target_physics_dim_only:
-        ''true'' data.target_physics_orders: ''true'' data.target_physics_iden: ''true'''
-      at: '2026-12-04T14:45:21+00:00'
+        ''true'' data.target_physics_orders: ''true'' data.target_physics_iden: ''true'' training.dtype: float32                  #
+        default (was float64, Suprio''s) training.loss: HETEROSC training.heterosc_select: mu_mse evaluation.train_subsample:
+        2000 seed: 42 plot: ''true'' warm_start_idx: ''null'' fine_tune.pretrained_path: ''null'' training.optimizer: MuonAdamW
+        training.betas: ''[0.9,0.999]''            # ours (config/default.yaml), Suprio''s 0.99 was his Adam''s training.scheduler:
+        CosineAnnealingLR   # D685 (was WSD) training.cosanneal_warmup_frac: 0.1      # D685 (was searched) training.cosanneal_eta_min:
+        1.0e-8       # D738 (was searched) training.muon_weight_decay: 0.01         # D738 (was searched) training.regularization_lambda:
+        1.0e-8   # D685 (was searched) ema: ''false''                             # D685 (was searched) data.shared_standardization:
+        ''true''      # D737 (the base already pools)'
+      at: '2026-12-04T14:47:30+00:00'
       by: ac40f147246febf20
-      checked_at: '2026-12-04T14:47:24+00:00'
     - text: 'Loss and selection: HETEROSC, heterosc_select mu_mse: checkpoint and DyHPO objective are the validation mu-MSE
         (val_loss in result json = smallest_val_loss_no_reg under mu_mse)'
       src: sweep/sweep_config_zng1_lloca_lr_search.yaml:38-39
