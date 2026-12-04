@@ -18282,28 +18282,39 @@ entries:
       cited: '"command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" plan_check.py",'
       at: '2026-12-04T14:07:31+00:00'
       by: adb83e7412643ed9d
+      checked_at: '2026-12-04T14:09:02+00:00'
+      wrong: settings.json:38 is under Stop only, not SubagentStop; figures_handed_back and latex_pdfs_sent run only in the
+        main session (plan_check.py:572-576)
     - text: On trunk, figures_handed_back is called with a once-per-version seen file (.figure_refused.json); branch owed-gate
         removes it
       src: .claude/hooks/plan_check.py:575
       cited: '("figures_handed_back", lambda i: sc_f.figures_handed_back(i, seen=os.path.join(hooks, ".figure_refused.json"))[0]),'
       at: '2026-12-04T14:07:31+00:00'
       by: adb83e7412643ed9d
+      checked_at: '2026-12-04T14:09:02+00:00'
+      wrong: the cited line shows only the call with seen=.figure_refused.json; 'on trunk', once-per-version and the owed-gate
+        removal are not in it
     - text: Every SendUserFile goes through send_check.py (PreToolUse), whose record_sent appends to .claude/.sent_figs
       src: .claude/settings.json:143
       cited: '"command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" send_check.py",'
       at: '2026-12-04T14:07:31+00:00'
       by: adb83e7412643ed9d
+      checked_at: '2026-12-04T14:09:02+00:00'
     - text: site ack's owed-figure check counts a figure deferred in .claude/.skipped_figs (first column, its sha1) as handled
       src: /home/joaquin/.local/bin/site:3355
       cited: sent |= {l.split()[0] for l in open(os.path.expanduser("~/work/FA/.claude/.skipped_figs")) if l.strip()}
       at: '2026-12-04T14:07:31+00:00'
       by: adb83e7412643ed9d
+      checked_at: '2026-12-04T14:09:02+00:00'
     - text: plan handoff refuses a --state sentence with no evidence (file:line, backticked command, commit, run id, 'not
         checked')
       src: tools/plan.py:2085
       cited: '"run), then write the hand-off with them under --running; or, when something outside the turn holds "'
       at: '2026-12-04T14:07:31+00:00'
       by: adb83e7412643ed9d
+      checked_at: '2026-12-04T14:09:02+00:00'
+    checked_by: a9c5230eacef7dfd8
+    checked_at: '2026-12-04T14:09:02+00:00'
 - id: error_correlates
   title: What correlates with the error and the predicted uncertainty
   question: Beyond the largest |eta| and the collinearity (smallest pair invariant over s_hat), which event and process quantities
