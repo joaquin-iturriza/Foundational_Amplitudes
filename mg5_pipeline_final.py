@@ -1081,6 +1081,15 @@ PROCESSES = {
         "pdg_ids": [2, -2, 6, -6],
         "m_final": LOCKED_MT,
     },
+    "uubar_ddbar_qcdborn": {   # the pure-QCD born of uubar_ddbar (minimal QED order); steers the one-loop mixture (D799)
+        "mg5_generate": ["generate u u~ > d d~"],
+        "nfinal": 2,
+        "alphas_power": 2,
+        "param_card_patches": {},
+        "run_card_patches": {"lpp1": "0", "lpp2": "0"},
+        "pdg_ids": [2, -2, 1, -1],
+        "m_final": 0.0,
+    },
     "uubar_bbbar": {   # mixed
         "mg5_generate": ["generate u u~ > b b~ QED<=2"],
         "nfinal": 2,
@@ -6501,6 +6510,12 @@ def main():
                       driver_bin, config, output_file)
 
     print(f"\nDone! Dataset saved to {output_file}")
+
+
+# D799 (Joaquin 2026-12-04, "Regenerated yes"): the loop-transfer study's 2 -> 2 one-loop targets regenerated with the
+# mixture; each is steered on the C++ standalone of its Born's tree entry (datagen.virt_steer_tree)
+for _p, _t in {"uubar_ddbar_qcdborn_nlo": "uubar_ddbar_qcdborn", "uubar_ZZ_nlo": "uubar_ZZ", "gg_ttbar_nlo": "gg_ttbar"}.items():
+    PROCESSES[_p]["born_tree"] = _t
 
 if __name__ == "__main__":
     main()

@@ -1,0 +1,9 @@
+# plan loop_transfer_uudd, D799 (Joaquin 2026-12-04: "Regenerated yes, and when we find the optimal learning rate on the
+# flat samples we retrain only once, and that's it"): the study's three 2 -> 2 one-loop targets regenerated with the
+# catalog's mixture (sampling.virt_mixture, steered on each Born's C++ tree standalone: born_tree in mg5_pipeline_final),
+# same windows and sizes as their flat pools (recipes/transfer_probe_<target>.yaml); file tag _smix.
+sampling: {mode: mixture, virt_mixture: true}
+processes:
+  - {name: uubar_ddbar_qcdborn_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ZZ_nlo, sqrts: [192, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: gg_ttbar_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
