@@ -747,5 +747,63 @@ def signs():
     json.dump(out, open(os.path.join(HERE, "data", f"sign_read{SFX}.json"), "w"), indent=1)
 
 
+TOT = r'''
+import json, sys
+out = {}
+for f in sys.argv[1:]:
+    try:
+        r = json.load(open(f))
+        out[f] = {k: r.get(k) for k in ("val_loss", "val_total")}
+    except Exception as e:
+        out[f] = {"err": repr(e)}
+print("LTTOT " + json.dumps(out))
+'''
+TOTJ = os.path.join(HERE, "data", "totsel.json")
+
+
+def totsel():
+    """Sign-head selection check (D296, D298): on u u~ -> d d~ at D_train 10^2, 10^2.5, each search's first 8 trials'
+    val_total (magnitude NLL + sign BCE at the best checkpoint, experiment.py 5571-5575) beside val_loss (the
+    magnitude NLL the search selected on), read from their result files on `site` (argv[2]; CC as a CPU job: call
+    again once it ended); `totsel report` says per search whether val_total selects another trial."""
+    from common.readers import site_python
+    have = json.load(open(TOTJ)) if os.path.exists(TOTJ) else {}
+    files = {}
+    for fam, arms in (("ltumk_shstd_", ARMS), ("ltumk_maitre_", ("scr", "ftT", "ftTL"))):
+        for a in arms:
+            for k in (4, 5):
+                sw = f"{fam}{a}_uubar_ddbar_qcdborn_nlo_d{k}"
+                f = os.path.join(ROOT, "sweeps_local", sw, "driver_state.json")
+                if not os.path.exists(f):
+                    continue
+                first8 = {int(t["hp_idx"]) for t in json.load(open(f))["trials"].values() if int(t["idx"]) < 8}
+                for g in glob.glob(os.path.join(ROOT, "sweeps_local", sw, "results", "*.json")):
+                    r = json.load(open(g))
+                    if int(r["hp_idx"]) in first8:
+                        files[r["result_path"]] = {"sweep": sw, "trial": os.path.basename(r["run_dir"].rstrip("/")),
+                                                   "val_loss_driver": r.get("val_loss")}
+    if sys.argv[2] == "report":
+        by = {}
+        for f, m in files.items():
+            by.setdefault(m["sweep"], []).append(dict(m, **have.get(f, {})))
+        out = {"src": "analysis/loop_transfer_uudd/transfer_read.py totsel report", "searches": {}}
+        for sw, ts in sorted(by.items()):
+            ok = [t for t in ts if t.get("val_total") is not None and t.get("val_loss") is not None]
+            sel = min(ok, key=lambda t: t["val_loss"])["trial"] if ok else None
+            tot = min(ok, key=lambda t: t["val_total"])["trial"] if ok else None
+            out["searches"][sw] = {"read": len(ok), "of": len(ts), "selected": sel, "val_total_selects": tot,
+                                   "same": sel == tot if ok else None}
+            print(sw, out["searches"][sw])
+        json.dump(out, open(os.path.join(HERE, "data", "totsel_report.json"), "w"), indent=1)
+        return
+    site_of = lambda f: "jeanzay" if f.startswith("/lustre/") else "ccin2p3" if f.startswith("/sps/") else "lxplus"
+    fs = sorted(f for f in files if site_of(f) == sys.argv[2])
+    w = 20 if sys.argv[2] == "jeanzay" else max(len(fs), 1)   # Jean Zay's ssh path corrupts long commands
+    for i in range(0, len(fs), w):
+        have.update(site_python(TOT, fs[i:i + w], "LTTOT", site=sys.argv[2]))
+    json.dump(have, open(TOTJ, "w"), indent=0)
+    print(f"{sys.argv[2]}: {len(fs)} result files read")
+
+
 if __name__ == "__main__":
-    {"signs": signs, "collect": collect, "read": read, "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot, "regress": regress, "lrsearch": lrsearch}[sys.argv[1]]()
+    {"totsel": totsel, "signs": signs, "collect": collect, "read": read, "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot, "regress": regress, "lrsearch": lrsearch}[sys.argv[1]]()
