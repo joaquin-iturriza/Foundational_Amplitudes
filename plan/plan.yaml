@@ -86460,9 +86460,11 @@ entries:
     '1': agent af6866df8b01322b4
     '2': the main session's cold read of the redrawn histograms (backups/kit_2026-12-04/figs/uugg_H2_hist.png, uugg_born_ratio_hist.png),
       handed back at 35aaff1ec
+    '3': a fresh owner (a4b610be991e15632 closed at ~260k context, hand-off 2026-12-04)
   step_waits_at:
     '1': '2026-12-04T17:27:28+00:00'
     '2': '2026-12-04T18:12:00+00:00'
+    '3': '2026-12-04T19:43:34+00:00'
   handoff:
     state: x
     running: none
