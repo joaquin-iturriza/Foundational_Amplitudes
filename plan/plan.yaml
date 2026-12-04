@@ -31030,6 +31030,17 @@ entries:
       u u~ g, u u~ g g, t t~ virtual, t t~ Born: no evaluation where validation and training both sit above 5x their running
       minimum; all four CLEAN, each best at eval 101/102. The validation-only NLL jumps (2083x, 10.5x, 44747x, 4525x as exp(2
       NLL)) are far larger than the mu-MSE ones (8.1x, 3.6x, 31.6x, 30.7x): the sigma head moves the NLL; reported, not flagged.'
+  - at: '2026-12-04T18:03:48+00:00'
+    text: '2026-12-04 ~19:00 step 30 read: V/B arm at the final setup on KIT t t~ one-loop, protocol A (FA-ccin2p3-18899982,
+      KIT_DONE rc=0; kit_zoom collect -> analysis/kit_benchmark/data/rerun_final/kit_zoom_final_A_ttvb.json merged into kit_zoom_final_A.json;
+      R arm re-collected identically, bulk lnmed 2.7011e-4 both times; versus via scratchpad kit5/allarms_tt.sh). Median |ln(V_pred/V_true)|,
+      V/B arm / R arm / asymptotic-factor LLoCa / MLP log invariants (+log(s-4m_t^2)): bulk 1.46e-4 / 2.70e-4 / 5.56e-4 /
+      4.63e-4 (V/B over factor 0.26); threshold beta 1.3e-4: 7.46 / 7.31 / 0.351 / 2.47 (V/B over factor 21.3; V/B over R
+      1.02-1.08 for beta 1.3e-4..3.2e-2); 45 TeV: 1.51 / 1.56 / 0.373 / 0.378 (V/B over factor 4.05; range 4.05-12.1). Verdict
+      per the passed design: NO (worse beyond b=4.24 at threshold and high energy; better in the bulk). Read against tools/kit_vb_limits.py:
+      V/B still carries the Coulomb 1/beta (slope -1.012) and the double log (1.32 L^2), the difference the shortfall points
+      to. Next per design: the same 8-trial lr-only search for V/B (sweep/sweep_config_kit_final_ttvirt_vb.yaml @06edec83b),
+      launch path checked by FA-ccin2p3-1e939717 first; the preprocessing question to Joaquin stands (asked 2026-12-04T17:30).'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '28': agent a18609cd05e5f5890 (sidecar repair, listing ccj_51cd6463f7e6 slurm 65844693, 7200 s); CPU check ccj_cb6434792d19;
