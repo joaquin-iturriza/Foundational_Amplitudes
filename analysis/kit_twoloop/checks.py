@@ -243,6 +243,11 @@ def uugg():
     q = np.concatenate([g["born_lc"][:] / g["me2_mg_full_colour"][:] for g in G.values()])
     r["born_lc_over_mg"] = {"min": float(q.min()), "q01": float(np.quantile(q, .01)), "median": float(np.median(q)),
                             "q99": float(np.quantile(q, .99)), "max": float(q.max())}
+    # the colour envelope: |M|^2_FC ~ N_c(|A12|^2+|A21|^2) - |A12+A21|^2/N_c, LC keeps the first term, so
+    # LC/FC lies in [1, N_c^2/(N_c^2-2)] = [1, 9/7] and B_LC/|M|^2_FC = c x LC/FC with c the libraries' normalisation
+    r["born_lc_over_mg"].update({"max_over_min": float(q.max() / q.min()), "colour_envelope": 9 / 7,
+                                 # an estimate of c: a Born with no couplings, photon exchange only, at MadGraph's alpha and alpha_s
+                                 "c_if_no_couplings_photon_only": float(1 / ((4 * np.pi / 132.507) ** 2 * (4 * np.pi * 0.118) ** 2 * (2 / 3) ** 2))})
     # singular_var against the momenta; bulk cut
     sv = {}
     for k, g in G.items():
@@ -281,7 +286,19 @@ def uugg():
                 "H2": float(H2[i]), "H2_nf": [float(g[f"H2_nf{j}"][i]) for j in range(3)], "H1": float(g["H1"][i]),
                 "singular_var": float(g["singular_var"][i]), "accuracy_estimate": float(g["accuracy_estimate"][i]),
                 "next_largest_abs_H2": float(np.sort(np.abs(H2))[-2]), "median_abs_H2": float(np.median(np.abs(H2)))}
+    for key, o in odd.items():
+        g = G[key.rsplit(":", 1)[0]]
+        o["H2_over_half_H1sq"] = o["H2"] / (o["H1"] ** 2 / 2)
+        o["stratum_median_H2_over_half_H1sq"] = float(np.median(g["H2"][:] / (g["H1"][:] ** 2 / 2)))
+        o["stratum_median_H2_nf"] = [float(np.median(g[f"H2_nf{j}"][:])) for j in range(3)]
     r["H2_isolated_values"] = odd
+    # the bulk's sign of H2: by the event's smallest s_ij/s and by the sign of H1
+    g = G["bulk_train/bulk"]
+    H1, H2, y = g["H1"][:], g["H2"][:], g["singular_var"][:]
+    r["bulk_H2_sign"] = {"frac_pos_by_ymin": {f"{lo}-{hi}": float((H2[(y >= lo) & (y < hi)] > 0).mean())
+                                              for lo, hi in ((0.01, 0.02), (0.02, 0.04), (0.04, 0.08), (0.08, 1))},
+                         "frac_pos_H1_pos": float((H2[H1 > 0] > 0).mean()), "frac_pos_H1_neg": float((H2[H1 < 0] > 0).mean()),
+                         "H2_q10_q50_q90": np.quantile(H2, [.1, .5, .9]).tolist()}
     # azimuthal scans: phi values per group, and how many sit at phi = 0, pi
     az = {}
     for k, g in G.items():
