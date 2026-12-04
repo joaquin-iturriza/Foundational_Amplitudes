@@ -69474,6 +69474,12 @@ entries:
       and 74 vs 38 ms CPU (64 vs 32 Muon matrices). Muon is 33% of slim''s step and 32% of LLoCa''s. LLoCa''s step hardly
       moves with size (0.92M->1.61M +11% at Z+4g); slim''s does (+19%). Not tested: his slim heads/attention config, his GPU
       (A30), dtype and timing definition (all unstated in his text).'
+  - at: '2026-12-04T00:28:45+00:00'
+    text: '2026-12-04 ~01:30. Step-26 profile: CPU launch check FA-ccin2p3-74118623 (2 iterations per variant, batch 64) built
+      every variant but slim with 8 heads: MuPLGATrSlim at num_heads 8 fails muP base shapes (blocks.0.attention.linear_in.linear_s
+      infinite fan-in, finite fan-out: at the base width the per-head channels floor). Variant dropped (3690ca557); slim 4
+      heads (per-head dim 78 < 128) stays and answers the kernel question. submit_guard launch_check fixed to let the CPU
+      check itself through (c38aee106, mechanical worker).'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
