@@ -16594,6 +16594,7 @@ entries:
     '35': the guardrails entry's fixes to submit_guard placement (--check counted as a submission) and the reserve/spend registration,
       then 2026-12-10 re-measure
     '36': four transcript-tracing forks of this owner (ad0abf938c2ae9147, a6257b16cdcb6cfd0, a0c0b8a12c66a99c4, a3eb492b0777ea3b0)
+    '38': a1515552db10fd724
   owner:
     agent: adb83e7412643ed9d
     state: stopped
@@ -18285,6 +18286,7 @@ entries:
   step_waits_at:
     '36': '2026-12-04T10:25:38+00:00'
     '37': '2026-12-04T14:25:13+00:00'
+    '38': '2026-12-04T15:15:27+00:00'
   setup:
     lines:
     - text: The main session's Stop runs plan_check.py through dispatch.py (settings.json:38, under Stop); figures_handed_back
