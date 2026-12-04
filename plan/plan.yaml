@@ -80032,12 +80032,11 @@ entries:
         ++data.target_physics_dim_only: ''true'' ++data.target_physics_orders: ''true'' ++data.target_physics_iden: ''true'''
       at: '2026-12-04T15:40:43+00:00'
       by: a53d2453a0238b306
-    - text: 'Loss HETEROSC with mean aggregation; heterosc_select nll: checkpoint selection and DyHPO objective on the Gaussian
-        NLL val_loss_no_reg'
-      src: config/default.yaml:151-152
-      cited: 'heterosc_select: nll      # checkpoint selection and DyHPO objective for HETEROSC: nll (the user''s loss: the
-        plain # Gaussian NLL, proper at heterosc_beta=0; D62), or mu_mse'
-      at: '2026-12-04T15:38:40+00:00'
+    - text: 'Loss HETEROSC with mean aggregation (config); heterosc_select nll (default): the selection loss for checkpoint
+        and DyHPO objective is the Gaussian NLL'
+      src: sweep/sweep_config_catcase_v4_qn.yaml:49-50
+      cited: 'training.loss: HETEROSC training.loss_aggregation: mean'
+      at: '2026-12-04T15:40:46+00:00'
       by: a53d2453a0238b306
     - text: Validation aggregate val_loss_no_reg = geometric mean over processes (val_aggregation), never following the training-side
         aggregation
