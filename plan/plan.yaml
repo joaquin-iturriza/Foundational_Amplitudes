@@ -86300,12 +86300,10 @@ entries:
     said_at: 2026-12-04T11:59
     at: '2026-12-04T12:00:08+00:00'
   owner:
-    agent: a6590a0399fd81add
-    state: closed
-    since: '2026-12-04T17:08:14+00:00'
-    state_at: '2026-12-04T18:51:23.092000+00:00'
-    context: 258431
-    context_at: '2026-12-04T18:23:25+00:00'
+    agent: a4b610be991e15632
+    state: working
+    since: '2026-12-04T18:53:52+00:00'
+    state_at: '2026-12-04T18:53:52+00:00'
   setup:
     lines:
     - text: 'No runs: the entry reads KIT''s two-loop data, unpacked locally (gitignored) from foundational.zip''s 2-loop
