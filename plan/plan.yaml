@@ -74163,6 +74163,10 @@ entries:
       ''gzip: stdin: not in gzip format'', UNKNOWN 6.5 h, holding the ftTvb u u~ -> Z Z d4 search''s last wave) is requeued
       without penalty (drive.py, committed after the repo-reviewer pass), and site submit now refuses to register a run without
       a job id (~/.local/bin/site).'
+  - at: '2026-12-04T06:22:13+00:00'
+    text: '2026-12-04 07:25: step 11 (zero-shot horizontal lines) dropped: Joaquin 2026-12-03 13:11 ''Remove the zero shot
+      line'' (D754, D756); transfer_read.py sofar draws none (its loop over zero-shot arms is empty), the numbers stay in
+      data/transfer_zeroshot.json (12-03 14:05).'
   handoff:
     state: '2026-12-04 ~07:00 CET (owner ac02a16a985b5fa39, closing at the context line). D774 short reruns read and judged
       (step 24 done): shortcmp @aa2f0e67d+, data/short_verdict.json: 40 cells, rerun better 5 / within 30 / worse 5; 105 of
