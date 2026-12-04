@@ -73415,8 +73415,9 @@ entries:
       18 launches the ftTL searches)
     '18': FA-ccin2p3-b34b432f FA-ccin2p3-40edae93 (Maitre TL1, TL3 parents moved to CC 07:35 after 6.5 h pending on Jean Zay,
       cancelled there; ~3.6 h)
-    '25': '2026-12-05: the trial files keep no val_total (finding 04:50); its eval-only design over the 128 best checkpoints
-      follows the D774 reads (step 24)'
+    '25': '2026-12-05: ready (D774 reads done); no eval-only path computes val_total (tools/eval_delta.py has none; experiment._val_total
+      5528 runs inside _validate only), so the design starts with a tool: load each trial''s best checkpoint, run _validate''s
+      loop, report val_total and val_loss_no_reg; 128 checkpoints of the 16 u u~ -> d d~ d4/d5 searches'
     '26': FA-ccin2p3-358e0311 FA-ccin2p3-639a3afa (trials 6/7 moved off lxplus 07:25 by drive.py's stall fix; driver detach
       ltu_maitre_scr_ggd6_drive5)
   targets:
@@ -74263,7 +74264,7 @@ entries:
     '20': '2026-12-04T00:29:56+00:00'
     '21': '2026-12-03T20:24:00+00:00'
     '8': '2026-12-03T23:00:31+00:00'
-    '25': '2026-12-04T02:44:16+00:00'
+    '25': '2026-12-04T06:47:54+00:00'
     '16': '2026-12-04T03:49:33+00:00'
     '17': '2026-12-04T04:47:24+00:00'
     '26': '2026-12-04T06:26:05+00:00'
