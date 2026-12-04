@@ -1,0 +1,26 @@
+# kit_twoloop_data (D811, D812): parent ho2_T; written by sweep/gen_ho2.py, do not edit
+# plan loop_transfer_uudd, MK's story-line text 2026-12-01 (backups/mk_loop_targets/mk_storyline_2026-12-01.txt): pretraining (T): ladder steps 1-8 (transfer_ladder_r8) plus tree-level u u~ -> Z Z, q q~ -> t t~ (u u~ -> t t~ at its pure-QCD born from threshold; QCD is flavour-blind, so d d~ -> t t~ is the same amplitude) and g g -> t t~. The base every T+L shares.
+sampling: {mode: mixture}
+processes:
+  - {name: ee_uu, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: ee_mumu, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: ee_numu, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: ee_bhabha, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: ee_aa, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: uubar_ddbar, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: uu_uu, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: uubar_uubar, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: dd_dd, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: ee_bbbar, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: uubar_ttbar, sqrts: [363, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: ee_ZZ, sqrts: [192, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: ee_ZH, sqrts: [227, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: udbar_Wg, sqrts: [85, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: udbar_Wgg, sqrts: [85, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: udbar_Wggg, sqrts: [85, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: uubar_ZZ, sqrts: [191, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: gg_ttbar, sqrts: [345.00000001725, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: uubar_ttbar_qcdborn, sqrts: [345.00000001725, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: ee_uug, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: ee_uugg, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}
+  - {name: v3_gg_hh_loop, sqrts: [262, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
