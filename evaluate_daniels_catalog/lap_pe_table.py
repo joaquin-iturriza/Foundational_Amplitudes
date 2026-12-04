@@ -101,7 +101,7 @@ if a.sidecars:
                 continue
             n_d += 1
             key = lap_pe_key(A)
-            if key not in table:
+            if a.all or key not in table:   # --all: every graph, whatever --check's reference holds
                 n_x += 1
                 if key not in new:
                     new[key] = laplacian_pe(A, a.k)
