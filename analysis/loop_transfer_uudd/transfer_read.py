@@ -855,7 +855,7 @@ def shortcmp():
                                    "marker": "s", "line": ""}},
                 "panels": [{"label": SHORT[a],   # the Maitre target is named in the caption: every panel of the figure has it
                             "xticks": [10 ** (k / 2) for k in (4, 5, 6)]} for a in arms],
-                "panel_loc": "lower right", "process": LAB[p], "process_loc": "lower left", "legend": "upper left",
+                "panel_loc": "upper right" if len(arms) > 3 else "lower right", "process": LAB[p], "process_loc": "lower left", "legend": "upper left",
                 "room": True, "ncols": 3 if len(arms) > 3 else len(arms), "xlabel": r"$D_{\rm train}$", "xscale": "log", "xlim": [70, 1450], "yscale": "log", "ylabel": YLAB}
         sf = os.path.join(HERE, "data", "short_specs", base + ".json")
         json.dump(spec, open(sf, "w"), indent=0)
