@@ -73434,8 +73434,8 @@ entries:
       Jean Zay; the 20 ftT searches are done, the ftTL ones wait on TL1/TL3)
     '18': FA-jeanzay-e7d48e5b FA-jeanzay-b9c0ed5d
     '19': FA-jeanzay-564ba337
-    '16': 'FA-jeanzay-7692c35f FA-jeanzay-5329aaac FA-jeanzay-bc90fe0d FA-jeanzay-4a56b93c FA-jeanzay-ecb9b2cf FA-jeanzay-913d4290
-      FA-jeanzay-1efcccfc FA-jeanzay-b4f6d952 FA-jeanzay-e9f0ee3d FA-jeanzay-eface7aa FA-jeanzay-df6ffdcc FA-jeanzay-c54080cf '
+    '16': 'detach ltu_tlvb16k_reruns: the 12 seed reruns s43/s44 of the 6 finished ftTLvb16k searches'' first-8 bests (prepared
+      01:05, never sent: JZ link broke), on Jean Zay; run ids replace this on its end'
     '20': 'the next owner (hand-off 2026-12-04): the 4 reruns COMPLETED, collect LTR_SITE=jeanzay and redraw'
     '17': 'detach ltu_jz_env2 (site env jeanzay FA retry; site pick marks JZ AVOID: setup verify import timed out)'
     '25': '2026-12-05: the trial files keep no val_total (finding 04:50); its eval-only design over the 128 best checkpoints
@@ -74238,7 +74238,7 @@ entries:
     '20': '2026-12-04T00:29:56+00:00'
     '21': '2026-12-03T20:24:00+00:00'
     '8': '2026-12-03T23:00:31+00:00'
-    '16': '2026-12-04T00:25:50+00:00'
+    '16': '2026-12-04T02:51:15+00:00'
     '17': '2026-12-04T02:32:12+00:00'
     '25': '2026-12-04T02:44:16+00:00'
     '24': '2026-12-04T02:45:22+00:00'
