@@ -374,7 +374,7 @@ def plot():
                 if r + "_q50" in d[k][key]:
                     recs += _recs(d[k][key], r, r, i)
         _draw({"kind": "panels", "records": recs, "arms": arms, "panels": [{"label": PROC[k], "xticks": TICKS[key].get(k, TICKS[key]["*"])} for k in names],
-               "xscale": "log", "xlabel": xl, "ylabel": r"$V/B-U$", "ncols": 2 if len(names) == 4 else min(3, len(names)),
+               "xscale": "log", "xlabel": xl, "ylabel": r"$V/B-U$", "ncols": 3,   # 3 columns: a spare box holds the legend
                "panel_loc": "lower right", "legend": "upper left"}, name)
     heavy = {"v4_ddx_ttx_nlo__thr": (r"$q\bar q\to t\bar t$", "blue", "o", "qq"),
              "v4_gg_ttx_nlo__thr": (r"$gg\to t\bar t$", "vermillion", "s", "gg")}
@@ -402,6 +402,10 @@ def plot():
             arms[k + "_fit"] = {"label": lab.replace("$", "").join(["$", r"\,:\ aL^2+bL+c$"]), "color": c, "marker": None, "line": "--"}
             L0 = np.log(2000.0 ** 2 / d[k]["m_t"] ** 2)
             recs += [{"arm": k + "_fit", "x": float(x), "y": float(np.polyval(f["coef"], x))}
+                     for x in np.linspace(L0, max(d[k]["L"]["x"]), 20)]
+            # the closed-form reference: a = C_F with the fit's own b and c
+            arms[k + "_cf"] = {"label": lab.replace("$", "").join(["$", r"\,:\ C_FL^2+bL+c$"]), "color": c, "marker": None, "line": ":"}
+            recs += [{"arm": k + "_cf", "x": float(x), "y": float(np.polyval([CF] + f["coef"][1:], x))}
                      for x in np.linspace(L0, max(d[k]["L"]["x"]), 20)]
     _draw({"kind": "metric", "records": recs, "arms": arms, "xlabel": r"$L=\ln(\hat s/m_t^2)$", "ylabel": r"$V/B$",
            "legend": "upper left", "room": True}, "sudakov")
