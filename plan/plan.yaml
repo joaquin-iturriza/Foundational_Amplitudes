@@ -73286,6 +73286,38 @@ entries:
       job_rerun_trial.sh. Check 5 searched: muon weight decay, muon_wd, eta_min, cosanneal, final learning rate, weight decay,
       shared standardization, parent_shared, ltumk_shstd, ltu_pre_shstd, rerun worse; results.tex ~7404-7407, tab:searchspace,
       ~17836-17841 now named; decisions D685-D687, D697, D737, D738, D746.'
+  - at: '2026-12-04T02:11:02+00:00'
+    question: 'D774: the cells whose validation loss rises above its minimum (trained past it: at D_train 10^2-10^3, train
+      mu-MSE falls to 2e-7 while validation mu-MSE flattens at 2e-2 and the NLL explodes as sigma collapses, FA-lxplus-6cebce50
+      plots) rerun at N_steps = ceil(1.05 x the step of the selected trial''s minimum validation loss), lr from sweep/lr_law.py,
+      no search: what do they give in med|ln(|V_pred|/|V_true|)| on test against the searched runs?'
+    prior: 'Searched docs/results.tex, the plan and site decisions: D774 (this work); D760 (d7/d8 only at 16000 steps); D686/D687
+      lr law (HPO rule 2); the entry''s lr-search figures (figs_lr, 2026-12-04): the selected trial at the lowest or highest
+      of its 8 lr in 30 of 140 searches, losses flat over the window (Joaquin: ''the search barely does anything''); entry
+      finding 2026-12-04 setup list; train_curves check: 113 curves end above their minimum beyond their noise (data/not_well_trained.json
+      @e405ebcce). No earlier shortened-horizon rerun in results.tex.'
+    measure: med|ln(|V_pred|/|V_true|)| on the 5000 test events (tools/eval_delta.py, written by scripts/job_rerun_trial.sh),
+      per cell the median and min/max over seeds 42-44; beside it the validation curve (val_loss_no_reg) of each rerun, read
+      by train_curves for the not-well-trained flag.
+    check: The measure exists for every searched cell (transfer_sofar.json @ca6a3ef21, 3 seeds); the selected trials' curves
+      show the minimum at 672-7840 steps of 2816-8000 (short_rerun_cells.json @3e42f758a); job_rerun_trial.sh takes trailing
+      Hydra overrides (seed=, training.iterations=) as in steps 9 and 20.
+    fixed: 'Everything of each cell''s selected trial config.yaml (model, target R or V/B, Maitre head, HETEROSC + sign head,
+      MuonAdamW muon_wd 0.01, cosine warm-up 0.1 eta_min 1e-8, L2 1e-8, the trial''s batch, pools, data.seed 42, the fine-tune
+      parent, lr_scale 1.0, layer decay 0.9, sigma stage) except: training.iterations and training.increment_steps = N, training.lr
+      = the law''s value, seed = 42/43/44.'
+    control: The same cell's searched runs at seeds 42-44 (already read on test).
+    seeds: 42, 43, 44 per cell (one run per seed, D774 'no search'), 129 runs over 43 cells.
+    outcome: 'Per cell: rerun median below the searched median beyond the larger of the two 3-seed max/min ratios -> shorter
+      horizon at the law''s lr improves it; inside -> no change, the early-stopped checkpoint already held the minimum; above
+      -> worse (lr law off for these settings), reported per cell with the figure. The rerun''s curve must fall to its end
+      (flag off); a rerun still flagged is listed. Cells left out, with reasons: 8000-step stand-ins at d7/d8 (7, replaced
+      by the 16000-step searches, D760) and scrvb uudd d6 whose selected trial''s minimum is its last validation.'
+    sources: 'cells and N <- short_rerun.py @3e42f758a (threshold: end above minimum by more than the median validation-to-validation
+      step, train_curves e405ebcce, CLAUDE.md ''validation falling steadily''); lr <- sweep/lr_law.py lr_centre (scratch n_processes
+      1 at the trial''s batch; fine-tune effective lr / lr_scale 1.0); steps rule <- D774; d7/d8 16k <- D760; GPU cost ~424k
+      steps x 2.6e-5 h/step (FA-lxplus-6cebce50: 8000 steps 0.207 h) ~ 11 GPU-h + 129 x ~5 min start-up ~ 22 GPU-h, approved
+      by D774 (''Run it, don''t ask'').'
   step_waits:
     '11': mechanical-worker a1748a0c9aeb88e64 (tree-level zero-shot resubmit and the sofar redraw)
     '13': detach ltu_fttvb_drive2 (ftTvb d4-d6 searches; restarted 22:05 with the node exclude)
