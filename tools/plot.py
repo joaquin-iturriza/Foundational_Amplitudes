@@ -173,7 +173,12 @@ def panels(ps, spec, recs):
         for arm, a in spec["arms"].items():
             r = sorted((d for d in recs if d["arm"] == arm and d["panel"] == i), key=lambda d: d["x"])
             if r:
-                ax.plot([d["x"] for d in r], [d["y"] for d in r], **dict(_style(ps, a), label=a.get("label") if i == 0 else None))
+                kw = dict(_style(ps, a), label=a.get("label") if i == 0 else None)
+                if any("yerr" in d for d in r):   # as in metric: [below, above] per point, or one symmetric value
+                    e = np.array([v if isinstance(v, (list, tuple)) else [v, v] for v in (d.get("yerr", 0) for d in r)], float).T
+                    ax.errorbar([d["x"] for d in r], [d["y"] for d in r], yerr=e, capsize=2, **kw)
+                else:
+                    ax.plot([d["x"] for d in r], [d["y"] for d in r], **kw)
             elif i == 0 and a.get("key"):
                 ax.plot([], [], **_style(ps, a))
         _axes(ax, dict(spec, ylabel=spec.get("ylabel") if i == 0 else None), "x", recs)

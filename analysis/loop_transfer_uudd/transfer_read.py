@@ -805,5 +805,63 @@ def totsel():
     print(f"{sys.argv[2]}: {len(fs)} result files read")
 
 
+def shortcmp():
+    """D774's verdict per cell (design 2026-12-04 02:14): the short reruns (seeds 42-44, lr from the law, N_steps =
+    1.05 x the flagged seeds' minimum step) against the searched runs of the same cell (first-8 best and its seed reruns),
+    med|ln(|V_pred|/|V_true|)| on test, 3-seed median; band = the larger of the two 3-seed max/min ratios; rerun better
+    beyond it, worse beyond it, or within. Both families. Into data/short_verdict.json; one figure per family and target,
+    one panel per arm, figs_short/ltr_short_<family>_<target>."""
+    import subprocess
+    col = {"scr": "blue", "scrvb": "orange", "ftT": "green", "ftTL": "vermillion", "ftTvb": "sky", "ftTLvb": "purple"}
+    out = {"src": "analysis/loop_transfer_uudd/transfer_read.py shortcmp", "cells": {}}
+    recs = {}
+    for fam in ("ltumk_shstd_", "ltumk_maitre_"):
+        z = np.load(os.path.join(HERE, "data", f"transfer_read_{fam[6:].strip('_')}.npz"))
+        for key, c in SHORTS.items():
+            if not c["sweep"].startswith(fam):
+                continue
+            rest = c["sweep"][len(fam):]
+            a, p, k = rest.split("_")[0], rest[len(rest.split("_")[0]) + 1:-3], int(rest[-1])
+            med = lambda sfx: [measures(z[f"{key}{x}/vt"], z[f"{key}{x}/vp"], z[f"{key}{x}/born"])["med_abs_ln"]
+                               for x in sfx.values() if f"{key}{x}/vt" in z.files]
+            r, s = med(SSEEDS), med(SEEDS)
+            if not (r and s):
+                print(f"{key}: reruns read {len(r)}, searched read {len(s)}: no verdict")
+                continue
+            R, S = seed_stats(r), seed_stats(s)
+            ratio, band = S["median"] / R["median"], max(R["max"] / R["min"], S["max"] / S["min"])
+            v = "rerun better" if ratio > band else "rerun worse" if 1 / ratio > band else "within"
+            out["cells"][f"{fam}{a}/{p}/d{k}"] = {"trial": c["trial"], "steps": c["steps"], "n": c["n"],
+                                                  "lr_search": c["lr_search"], "lr_law": c["lr_law"], "rerun": R,
+                                                  "searched": S, "searched_over_rerun": ratio, "band": band, "verdict": v}
+            print(f"{fam}{a:7s} {p:24s} d{k}: searched {S['median']:.3g} [{S['min']:.3g}, {S['max']:.3g}] "
+                  f"rerun {R['median']:.3g} [{R['min']:.3g}, {R['max']:.3g}] ratio {ratio:.2f} band {band:.2f} -> {v}")
+            for arm, st in (("searched", S), ("rerun", R)):
+                recs.setdefault((fam, p), {}).setdefault(a, []).append(
+                    {"arm": arm, "x": 10 ** (k / 2), "y": st["median"], "yerr": [st["median"] - st["min"], st["max"] - st["median"]]})
+    json.dump(out, open(os.path.join(HERE, "data", "short_verdict.json"), "w"), indent=1)
+    vs = [c["verdict"] for c in out["cells"].values()]
+    print(f"{len(vs)} cells: " + ", ".join(f"{v} {vs.count(v)}" for v in ("rerun better", "within", "rerun worse")))
+    os.makedirs(os.path.join(HERE, "data", "short_specs"), exist_ok=True)
+    for (fam, p), by in recs.items():
+        arms = [a for a in ARMS if a in by]
+        fn = fam[6:].strip("_")
+        rr = [dict(d, panel=i) for i, a in enumerate(arms) for d in by[a]]
+        base = f"ltr_short_{fn}_{p}"
+        spec = {"kind": "panels", "out": os.path.join(HERE, "figs_short", base), "records": rr,
+                "arms": {"searched": {"label": r"$\eta_{\rm search}$, $N_{\rm steps}$", "color": "grey", "marker": "o",
+                                      "line": "", "open": True},
+                         "rerun": {"label": r"$\eta_{\rm law}$, $N_{\rm steps}=1.05\,N_{\rm min}$", "color": "black",
+                                   "marker": "s", "line": ""}},
+                "panels": [{"label": ("Maitre: " if fn == "maitre" else "") + SHORT[a],
+                            "xticks": [10 ** (k / 2) for k in (4, 5, 6)]} for a in arms],
+                "panel_loc": "upper right", "process": LAB[p], "process_loc": "lower left", "legend": "lower left",
+                "room": True, "xlabel": r"$D_{\rm train}$", "xscale": "log", "yscale": "log", "ylabel": YLAB}
+        sf = os.path.join(HERE, "data", "short_specs", base + ".json")
+        json.dump(spec, open(sf, "w"), indent=0)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), sf], check=True)
+        print(spec["out"])
+
+
 if __name__ == "__main__":
-    {"totsel": totsel, "signs": signs, "collect": collect, "read": read, "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot, "regress": regress, "lrsearch": lrsearch}[sys.argv[1]]()
+    {"shortcmp": shortcmp, "totsel": totsel, "signs": signs, "collect": collect, "read": read, "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot, "regress": regress, "lrsearch": lrsearch}[sys.argv[1]]()
