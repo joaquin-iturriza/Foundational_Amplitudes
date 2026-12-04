@@ -31052,6 +31052,19 @@ entries:
       = 4/3), slope in sqrt s +1.63 (B -0.02): the double log survives; no negative V/B. Conclusion of finding 2026-12-04T17:27
       unchanged. Watermark not advanced: review_guard refuses the advance while the stopped reviewer af6866df8b01322b4 holds
       the lock (expires 180 min after its begin).'
+  - at: '2026-12-04T18:38:02+00:00'
+    text: '2026-12-04 ~19:45 step 28 revision inputs. (a) Maitre-setup references on CC runs/kit_refs_maitre/: u u~ g FT trial_1790,
+      u u~ g g FT trial_1289, their scratch controls *_heldoutqqg_scra2, t t~ virtual scratch hpo_softpair (has predictions.h5);
+      the four without predictions rescored by FA-ccin2p3-4024b031 (job_kit_rescore.sh, CC interactive, 20 min). (b) step
+      21''s t t~ virtual FT hp1986 (FA-ccin2p3-e953ad7e, runs/kit_hpo_tt_ft_r5/trial_1986): model lost (tier-0 mirror holds
+      out_0.log, config.yaml, plots only; CC dir empty; lxplus runs/ has none); its parent runs/data_saving/dsave_parent_heldout_r5/models/model_run0_best.pt.gz
+      is on CC (181 MB) and its config.yaml is in the tier-0 mirror, so the revision regenerates it at its own config (1831
+      steps) as the t t~ Maitre-FT reference, horizon matched. (c) t t~ Born dropped from step 28 per D806 (''I don''t care
+      about tt born''). (d) CPU check ccj_cb6434792d19 (t t~ held-out parent, 1411 pools, 2 iters): composition, MuPLGATrSlim
+      build (38210 params at the check''s width), HETEROSC, 2 training iterations (1.07 s/iter CPU), evaluation and per_process_metrics.json
+      passed, then OOM-killed at plotting (slurm 65814785, rc 137, 2 GB CPU job); rerun at 16 GB by the worker (scripts/job_kit_cpucheck.sh).
+      (e) q q~ g check blocked by the stale sidecar: worker''s first repair job ccj_f9de0b3063ba deleted nothing (no DEBRIS_DONE);
+      delete resubmitted alone ccj_a11a3d3f58b5.'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '28': FA-ccin2p3-4024b031 (rescore of the Maitre held-out fine-tunes trial_1790/trial_1289 and their scra2 scratch controls,
