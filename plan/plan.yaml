@@ -75964,6 +75964,10 @@ entries:
     text: '2026-12-04 07:25: step 11 (zero-shot horizontal lines) dropped: Joaquin 2026-12-03 13:11 ''Remove the zero shot
       line'' (D754, D756); transfer_read.py sofar draws none (its loop over zero-shot arms is empty), the numbers stay in
       data/transfer_zeroshot.json (12-03 14:05).'
+    deferred:
+      why: 'SUPERSEDED: restates his own D754/D756 ''Remove the zero shot line'' (2026-12-03 13:11); every loop figure since
+        carries none; nothing new for him'
+      at: '2026-12-04T15:00:40+00:00'
   - at: '2026-12-04T06:47:55+00:00'
     text: '2026-12-04 ~08:00 CET (owner ab88f0167d0a4fa4c): (1) step 13: u u~ -> Z Z d4 trial 5 (FA-ccin2p3-11031c1a, the
       requeued one) ended clean at val_loss_no_reg -6.037; the driver sent the last wave (FA-ccin2p3-55b7034d, FA-jeanzay-3824a6af).
