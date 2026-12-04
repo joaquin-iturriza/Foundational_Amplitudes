@@ -69322,6 +69322,7 @@ entries:
     '22': FA-jeanzay-d13c341f FA-jeanzay-c9cc7475 FA-jeanzay-9b5c13b6 FA-jeanzay-e4992fc4 (the four retried Z+4g trials; figures
       at n=1..3 done 2026-12-03, redraw only if a search best changes)
     '23': 'the main session sending them: figures and captions handed back by the owner 2026-12-04 (806866068)'
+    '25': the driver detach zng123_lr_search2 (pid 3295567; its DONE/FAIL event when all 48 trials end)
   handoff:
     state: '2026-12-04 ~00:45 local. Step 24 (slim 1.4-1.8x LLoCa per step vs Suprio''s equal times): profile FA-ccin2p3-513453b4
       RUNNING on CC V100-SXM2 interactive (scripts/job_step_profile.sh STEP_PROFILE_SET=zng_slim_speed @145b73dd3; design
@@ -69664,6 +69665,7 @@ entries:
     '22': '2026-12-03T21:26:48+00:00'
     '23': '2026-12-03T22:42:14+00:00'
     '24': '2026-12-03T23:38:57+00:00'
+    '25': '2026-12-04T00:03:14+00:00'
   blocks: the four PENDING Jean Zay trials
   blocks_steps: *id003
 - id: loop_transfer_uudd
