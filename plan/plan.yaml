@@ -76873,38 +76873,29 @@ entries:
       45 V/B searches widened to [c/10,10c] (8c3909228), drive ltu_vb_widen_drive running. D799: 2->2 mixture regeneration
       probe FA-ccin2p3-f594f766 (recipes/ltu_22_mix_pools_probe.yaml @400791ae3, design passed).'
   handoff:
-    state: '2026-12-04 ~14:40 CET (owner a1b6af4bfdf30dc59, closing at the context line). (1) D785 (no search for now, lr
-      law, seeds 42-44; `site decisions --project FA`, relayed by the coordinator, not checked by me in the ledger): step
-      29 runs no DyHPO search, every cell of scratch-V/B and fine-tuned-V/B at the lr law''s lr, seeds 42-44, study steps.
-      (1a) Not done: no fixed-HP flag in sweep/gen_transfer_pilot.py (last change 1686fdd70), design not re-recorded, no re-review
-      (`plan show loop_transfer_uudd`: latest design is the searched one). (1b) Proposed lrs at batch min(16384, D/2), in
-      no design: scratch d4..d8 4.32e-3/5.68e-3/6.87e-3/7.14e-3/1.12e-2, fine-tune 4.48e-3/4.57e-3/4.43e-3/3.94e-3/4.52e-3
-      (lr_law.lr_centre, sweep/lr_law.py:29). (1c) Duplicate-seed risk: run_trial appends --hp after fixed_params (sweep/run_trial.py:347-359)
-      and fixed_params carries seed 42; whether Hydra refuses it is not checked. (2) HOLD: no training on the u u~ -> d d~
-      g pool until Joaquin answers his sampling question (heard 2026-12-04T12:54, mapped as ask); the pool is uniform sqrt(s_hat)
-      x RAMBO under catalog_v3 cuts (mg5_pipeline_final.py:3250 forces mode flat for kind virt; tools/nlo_virtual_pipeline.py:692
-      samples with sample_nbody_phase_space). (3) Full pool FA-ccin2p3-e2734eb9 COMPLETED on CC (`site logs FA-ccin2p3-e2734eb9`:
-      Built 3 datasets in 212.5 s; BORN_OF_POOL n_unusable 0, max_rel 0, 4.1 ms/event; LTU_VB train finite 1.0000 neg 0.545
-      std_ln 1.18); copies to Jean Zay/lxplus and diagram sidecar not done (not checked on the sites). (4) Parent FA-jeanzay-8618318d
-      (sweep/sweep_config_ltu_pre_vb_L22.yaml @1686fdd70, lr 1.33e-3, 64000 steps) submitted, step 30 waits on it; its state
-      not checked since submission. (5) Coverage read done: analysis/loop_transfer_uudd/pool_coverage.py @752083107, numbers
-      in the finding of 2026-12-04 ~14:20 (min final-pair s_ij/s_hat q0.01 6.7e-3, min 1.06e-3 vs floor 100/s_hat; E_g/sqrt(s_hat)
-      q0.01 0.058; min Delta R(g,q) q0.01 0.48 vs cut 0.4); share_within_2x_of_edge and a figure: not checked, rerun the tool.
-      (6) Mixture-cost read done (same finding): mg5_pipeline_final.py:3250, tools/nlo_virtual_pipeline.py:665-735, build_mixture_dataset
-      at mg5_pipeline_final.py:4629; MadLoop calls per kept event 0.65 + 6 x 0.35 = 2.75 (DEFAULT_SAMPLING mg5_pipeline_final.py:3232-3240);
-      candidates keep the fiducial cuts, so the splitter cannot go below them (mg5_pipeline_final.py:4703). (7) Step 18 Maitre
-      ftTL searches under drive ltu_maitre_ftTL_drive: progress not checked since ~13:05 (sweeps_local/ltumk_maitre_ftTL_*/driver_state.json).
-      (8) transfer_read.py not extended, setup lines 28-30 not fresh-checked, lxplus EOS free disk: all not checked.'
-    decisions: 'Joaquin''s: D782 (Kraemer (5)), D785 (no search, lr law, seeds 42-44), D757, D748, D760, D774, D375, D657,
-      D702. Mine (re-justify against D782/D785): parent = one-loop-2->2-only L22 (Kraemer: pretrain on one-loop 2 -> 2), not
-      TL3 which holds trees; gg_ttbar_nlo in L22 (one-loop 2->2); fixed batch = generator grid batch(k) (proposal only); configs
-      written by gen_transfer_pilot.py (repo-reviewer finding 1, 1686fdd70).'
-    ruled_out: uubar_ddbarg_nlo (mixed QED<=2 born) as target; hand-copied configs (repo-reviewer finding 1)
-    running: FA-jeanzay-8618318d (L22 parent, step 30); drive ltu_maitre_ftTL_drive (step 18)
-    files: sweep/gen_transfer_pilot.py, sweep/sweep_config_ltu_pre_vb_L22.yaml, sweep/sweep_config_ltumk_shstd_{scrvb,scrvb16k,ftLvb,ftLvb16k}_uubar_ddbarg_qcdborn_nlo_d*.yaml
-      (searched, superseded by D785), recipes/ltu_mk_L22.yaml, recipes/ltu_uuddg_pools.yaml, analysis/loop_transfer_uudd/pool_coverage.py,
-      sweep/drive.py (662c83fc8)
-    written: '2026-12-04T13:08:11+00:00'
+    state: '2026-12-04 ~18:05 CET (owner aa35d6673fbea39b6, closing at the context line). (1) Step 32 (D791/D792): 45 V/B
+      searches widened to [c/10, 10c] by sweep/widen_lr.py @8c3909228 (configs carry ''# widened from <first>'', edge_trials.window
+      reads it); drive.py over the 45, --n-trials 16 --wave-sizes 3,3,2,3,3,2 (detach ltu_vb_widen_drive, log ~/.local/share/ccorch/detached/20261204-165123_ltu_vb_widen_drive.log,
+      started 16:51 CET, target 3 h, 122 GPU-h under D791). Design passed 15:43 UTC (`python3 tools/plan.py show loop_transfer_uudd`):
+      per cell against its own seed spread (0.008..1.97, median 0.35, from data/train_curves_cells.json); read with edge_trials.py
+      / transfer_read.py lrflat. (2) Step 33 (D799): probe FA-ccin2p3-f594f766 (recipes/ltu_22_mix_pools_probe.yaml @400791ae3,
+      design passed ~16:00 UTC); next the full pools with scripts/job_ltu_qcd_pools.sh LTU_SPEC=recipes/ltu_22_mix_pools.yaml
+      and LTU_VOB for the three with tag _smix (gg_ttbar window string vs datagen.pool_path: not checked), then copies. (3)
+      Step 34 (D799 single retrain): waits on 32 and 33 (`python3 tools/plan.py show loop_transfer_uudd`), needs its own design;
+      seeds per cell asked of Joaquin (not checked whether he answered). (4) Step 31: full _smix u u~ -> d d~ g pool FA-ccin2p3-acf81200
+      COMPLETED (`site logs FA-ccin2p3-acf81200`); copies running (detach ltu_uuddg_smix_copy); next: the CPU launch-path
+      check of the scrvb/ftLvb d4 configs on the _smix pool (not started). (5) Step 30: FA-jeanzay-8618318d RUNNING at 16:00
+      CET (`site poll FA-jeanzay-8618318d`). (6) Step 18: ltu_maitre_ftTL_drive, 9 of 10 searches at 8 observed (sweeps_local/ltumk_maitre_ftTL_*/driver_state.json);
+      u u~ -> d d~ 10^2 has 3 trials idle on lxplus (FA-lxplus-8ee760e4, FA-lxplus-2abe98fe, FA-lxplus-3823b53f). (7) tests/test_beam_order.py::test_masses_match_card
+      fails on v4_bb_aabb (repo-reviewer report; not checked).'
+    decisions: 'Joaquin''s: D795, D791, D792, D799, D782, D785. Mine: c = geometric centre of each search''s own window (scratch
+      windows were hand-set); seed band = max-min of the 3 seeds'' lowest val loss; Born steering trees uubar_ddbar_qcdborn
+      (new, pure QCD), uubar_ZZ, gg_ttbar'
+    ruled_out: lr_edge.py (duplicate, removed 8c3909228); searches on the mixture pools (D799)
+    running: detach ltu_vb_widen_drive; FA-ccin2p3-f594f766; detach ltu_uuddg_smix_copy; FA-jeanzay-8618318d; detach ltu_maitre_ftTL_drive
+    files: sweep/widen_lr.py, analysis/loop_transfer_uudd/edge_trials.py, recipes/ltu_22_mix_pools.yaml, recipes/ltu_22_mix_pools_probe.yaml,
+      mg5_pipeline_final.py, tests/test_no_local_import_shadow.py, tests/test_widen_lr.py
+    written: '2026-12-04T16:06:16+00:00'
   step_why:
     18:
       feeds: 'Kraemer''s comparison (D761): Maitre against R only, tree + one-loop fine-tune cells'
