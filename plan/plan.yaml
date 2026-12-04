@@ -73852,6 +73852,16 @@ entries:
       the first run, with none, shows no d7/d8); figures to redraw without 8k d7/d8: figs_shstd/ltr_sofar_<target> (being
       redrawn), figs_shstd/ltr_curve_*, figs/ltr_regress_gg_ttbar_nlo_ftT_d8 (step 21, an 8k d8 cell: not for Joaquin), first-run
       figs/ltr_* and ltr_train_*. Zero-shot lines have no D axis (and were removed from the figures).'
+  - at: '2026-12-04T00:20:28+00:00'
+    text: '2026-12-04 ~01:20 CET (owner acb05fcf8174ecadc): preliminary V/B read (Joaquin 2026-12-04 ''Can you send the results
+      that are there already for V/B??''): tree + one-loop V/B fine-tunes at 8000 steps, D_train 10^2..10^3, 3 seeds each
+      (27 test reads collected in place on Jean Zay, transfer_read.py @3e7d0e8b6, numbers transfer_sofar.json @ca6a3ef21,
+      figures figs_shstd/ltr_vb_sofar_<target> @8af47a35f). med|ln(|V_pred|/|V_true|)| 3-seed medians at 10^2/10^2.5/10^3:
+      u u~ -> d d~ ftTLvb 7.74e-2/3.28e-2/1.08e-2 vs ftTL (R) 7.45e-2/1.85e-2 (1 seed)/5.54e-3, scrvb 1.38e-1/1.87e-2/1.60e-3
+      (1 seed), scr 9.77e-2/4.72e-2/2.01e-2; u u~ -> Z Z ftTLvb 3.08e-3/4.29e-4/1.13e-4 vs ftTL 7.81e-3/8.50e-4/2.64e-4, scrvb
+      2.25e-3/1.01e-3/1.81e-4, scr 7.11e-3/5.99e-3/2.55e-3; g g -> t t~ ftTLvb 3.21e-3/4.15e-4/1.60e-4 vs ftTL 5.13e-3/4.10e-4/1.59e-4,
+      scrvb 2.25e-3/3.41e-4/9.72e-5, scr 1.68e-3/3.53e-4/7.27e-4. No verdict (band read not done); 16k cells and tree-level
+      V/B not read yet.'
   handoff:
     state: '2026-12-04 ~00:35 CET (owner a65c5073d915c081b, closed near the context limit). Step 8: 30 seed 43/44 reruns of
       the 15 ftTLvb first-8 bests + one seed-42 test-read job (FA-jeanzay-a4793f86, eval_delta on the 15 bests) on Jean Zay,
