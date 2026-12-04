@@ -75061,6 +75061,29 @@ entries:
       at: '2026-12-04T11:57:59+00:00'
       by: a1b6af4bfdf30dc59
       checked_at: '2026-12-04T11:59:42+00:00'
+    - text: 'Kraemer (5) parent ltu_pre_vb_L22: one-loop 2->2 pools only (ee_uu_nlo, uubar_ddbar_qcdborn_nlo, uubar_ZZ_nlo,
+        uubar_ttbar_qcdborn_nlo, gg_ttbar_nlo, 50000 train each)'
+      src: recipes/ltu_mk_L22.yaml:5-11
+      cited: 'sampling: {mode: mixture} processes: - {name: ee_uu_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test:
+        5000} - {name: uubar_ddbar_qcdborn_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000} - {name: uubar_ZZ_nlo,
+        sqrts: [192, 1000], n_train: 50000, n_val: 5000, n_test: 5000} - {name: uubar_ttbar_qcdborn_nlo, sqrts: [345.00000001725,
+        1000], n_train: 50000, n_val: 5000, n_test: 5000} - {name: gg_ttbar_nlo, sqrts: [345.00000001725, 1000], n_train:
+        50000, n_val: 5000, n_test: 5000}'
+      at: '2026-12-04T12:23:13+00:00'
+      by: a1b6af4bfdf30dc59
+    - text: ltu_pre_vb_L22 trains one-loop pools on V/B with ee_uu_nlo kept on R, recipe ltu_mk_L22
+      src: sweep/sweep_config_ltu_pre_vb_L22.yaml:77-80
+      cited: 'data.target_over_born: ''true'' data.target_over_born_tree_r: ''true'' data.target_over_born_on_r: ''[ee_uu_nlo]''
+        data.processes_file: ${PROJECT_DIR}/recipes/ltu_mk_L22.yaml'
+      at: '2026-12-04T12:23:13+00:00'
+      by: a1b6af4bfdf30dc59
+    - text: ftLvb u u~ -> d d~ g searches fine-tune from ltu_pre_vb_L22/trial_0000's best checkpoint on the transfer_probe_uubar_ddbarg_qcdborn_nlo
+        recipe
+      src: sweep/sweep_config_ltumk_shstd_ftLvb_uubar_ddbarg_qcdborn_nlo_d4.yaml:80-83
+      cited: 'data.processes_file: ${PROJECT_DIR}/recipes/transfer_probe_uubar_ddbarg_qcdborn_nlo.yaml data.train_subsample:
+        100 fine_tune.lr_scale: 1.0 fine_tune.pretrained_path: ${PROJECT_DIR}/runs/ltu_pre_vb_L22/trial_0000/models/model_run0_best.pt'
+      at: '2026-12-04T12:23:13+00:00'
+      by: a1b6af4bfdf30dc59
     checked_by: a072882ee05cf374e
     checked_at: '2026-12-04T11:59:42+00:00'
 - id: catalog_case
