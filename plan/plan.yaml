@@ -15825,6 +15825,12 @@ entries:
     35: 'Refusal cost after the D558 fixes (133a1b102, 2026-11-25): python3 tools/token_share.py --refusals --since 2026-11-26T00:00
       --until 2026-12-03T00:00, per role and check against the 2026-11-09..23 window (13.7% of all tokens upper, 5.0% lower;
       main session 32.1%, owners 6.5%); per day, since the windows differ in length; add the after-window to par:refusal-cost'
+    36: 'Audit of wrong statements (Joaquin 2026-12-04: ''this is a problem with everything you are doing ... You were asked
+      many times to set up things in a way to make the setup work''): from the transcripts of the last 7 days, every statement
+      Joaquin called wrong or a lie, each traced to the agent that first wrote it, what it had read and not read, what brief
+      and hand-off it started from, its context size; the pattern across them; the setup changes (brief template, hand-off
+      form, owner lifetime and context use, main-session relay) that the traced causes call for, each tied to the cases it
+      would have stopped'
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16526,6 +16532,11 @@ entries:
         step'
       - 'a fixed check still misfires or a new misfire enters the top ten: fix it through a mechanical-worker and measure
         again'
+    36:
+      feeds: what to change in how every agent is set up so statements reaching Joaquin are right
+      if:
+      - 'a pattern found: the changes go to Joaquin with the traced cases'
+      - 'no common cause: each case''s cause and fix listed'
   step_waits:
     '11': step 14, the deck cold-read agent, held under D261/D268
     '12': the next session's first mechanical-worker (agent definitions load at session start)
