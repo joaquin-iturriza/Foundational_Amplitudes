@@ -61,7 +61,7 @@ if [ -n "$DEF" ]; then
     # base=defaults (kit_benchmark step 28, D786's final setup): config/ composed at run time instead of trial 1262's
     # config; only the case's pools, steps, lr and validation size are set, none of its WSD or input flags
     [ -n "$TAG" ] || { echo "base=defaults needs tag=<name>"; exit 2; }
-    CFGP="$PROJECT_DIR/config"; CFGN=amplitudes; PDGS=()
+    CFGP="$PROJECT_DIR/config"; CFGN=amplitudes; PDGS=(data.source=recipes)   # config/ reads data/ unless told
     KEEP=(); for x in "${FIX[@]}"; do [[ "$x" == data.eval_subsample=* ]] && KEEP+=("$x"); done; FIX=("${KEEP[@]}")
 fi
 [ -e "$RECIPE" ] && [ -e "$CFGP/$CFGN.yaml" ] || { echo "no $RECIPE or $CFGP/$CFGN.yaml"; exit 2; }
