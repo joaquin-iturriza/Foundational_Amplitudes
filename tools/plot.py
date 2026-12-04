@@ -199,7 +199,10 @@ def panels(ps, spec, recs):
                 ax.plot([], [], **_style(ps, a))
         _axes(ax, dict(spec, ylabel=spec.get("ylabel") if i == 0 else None), "x", recs)
         if not share:
-            _axes(ax, dict(spec, ylabel=pn.get("ylabel", spec.get("ylabel") if i % nc == 0 else None)), "y", recs)
+            # a panel may set its own yscale, ylinthresh and ylim (e.g. a loss on symlog beside a MSE on log)
+            _axes(ax, dict(spec, ylabel=pn.get("ylabel", spec.get("ylabel") if i % nc == 0 else None),
+                           **{k: pn[k] for k in ("yscale", "ylinthresh", "ylim") if k in pn}), "y",
+                  [d for d in recs if d.get("panel") == i])
             if each and i > 0:
                 ps.legend(ax, spec.get("legend", "upper left"))
         if pn.get("xticks"):

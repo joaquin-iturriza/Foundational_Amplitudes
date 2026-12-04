@@ -421,7 +421,8 @@ for a in sys.argv[1:]:
         continue
     r = json.load(open(f))
     z = np.load(f"runs/{sw}/{tr}/train_steps.npz")
-    out[a] = {"val": r["val_curve"], "steps": r["val_steps"], "tstep": z["step"].tolist(), "tloss": z["loss"].tolist()}
+    out[a] = {"val": r["val_curve"], "mse": r.get("val_mse_curve"), "steps": r["val_steps"], "tstep": z["step"].tolist(), "tloss": z["loss"].tolist(),
+              "mse": r.get("val_mse_curve"), "best_step": r.get("best_step")}   # mu-MSE on validation beside the NLL
 print("UGCURVES " + json.dumps(out))
 """
 
@@ -442,12 +443,14 @@ def collect_uuddg():
 
 
 def draw_uuddg():
-    """Joaquin 2026-12-05 'show me the training curves for ddg 1 loop': one figure per D_train, val_loss_no_reg (solid)
-    and the training loss (dashed, mean over each validation interval) against step; arm = colour, seed = line."""
+    """Joaquin 2026-12-05 'show me the training curves for ddg 1 loop': one figure per D_train, two panels against step:
+    left val_loss_no_reg (solid) and the training loss (dashed scratch, dotted pretrained; mean over each validation
+    interval), symlog; right the validation mu-MSE, log. Arm = colour, seed = line."""
     import subprocess
     have = json.load(open(UG))
     nm = {"scrvb": r"scratch, $V/B$", "ftLvb": "one-loop $2\\to2$\npretrained, $V/B$"}
     col = {"scrvb": "orange", "ftLvb": "purple"}
+    tls = {"scrvb": "--", "ftLvb": ":"}
     for k in range(4, 9):
         recs, arms = [], {}
         for a in nm:
@@ -459,25 +462,28 @@ def draw_uuddg():
                 ts, tl = np.array(r["tstep"], float), np.array(r["tloss"], float)
                 edges = np.concatenate([[0], st])
                 tb = [np.nanmean(tl[(ts > lo) & (ts <= hi)]) for lo, hi in zip(edges[:-1], edges[1:])]
-                for kind, y, ls in (("v", v, "-"), ("t", tb, "--")):
-                    arms[f"{a}{kind}{s}"] = {"label": nm[a] if kind == "v" and s == 42 else None, "color": col[a],
-                                             "marker": None, "line": ls, "lw": 1.2}
-                    recs += [{"arm": f"{a}{kind}{s}", "x": float(x), "y": float(t)} for x, t in zip(st, y) if np.isfinite(t)]
-        arms["key_t"] = {"label": "training loss", "key": True, "color": "grey", "marker": None, "line": "--"}
-        arms["key_v"] = {"label": "validation loss", "key": True, "color": "grey", "marker": None, "line": "-"}
-        spec = {"kind": "metric", "out": os.path.join(HERE, "figs_uuddg", f"uuddg_train_curves_d{k}"), "records": recs,
-                "arms": arms, "process": r"$u\bar u\to d\bar d g$, one loop", "xlabel": "training step",
-                "ylabel": r"$\langle(\mu-y)^2/2\sigma^2+\ln\sigma\rangle$", "yscale": "symlog", "ylinthresh": 1,
-                "legend": "upper right", "process_loc": "lower left", "room": True}
+                for kind, y, ls, pn in (("v", v, "-", 0), ("t", tb, tls[a], 0), ("m", r["mse"], "-", 1)):
+                    n = f"{a}{kind}{s}"
+                    arms[n] = {"label": nm[a] if kind == "v" and s == 42 else None, "color": col[a], "marker": None,
+                               "line": ls, "lw": 1.2}
+                    recs += [{"arm": n, "panel": pn, "x": float(x), "y": float(t)} for x, t in zip(st, y) if np.isfinite(t)]
+        arms["key_sc"] = {"label": "training, scratch", "key": True, "color": "orange", "marker": None, "line": "--"}
+        arms["key_ft"] = {"label": "training, pretrained", "key": True, "color": "purple", "marker": None, "line": ":"}
+        spec = {"kind": "panels", "out": os.path.join(HERE, "figs_uuddg", f"uuddg_train_curves_d{k}"), "records": recs,
+                "arms": arms, "xlabel": "training step", "sharey": False, "panel_loc": "lower left",
+                "panels": [{"label": r"$u\bar u\to d\bar d g$, one loop", "ylabel": r"$\langle(\mu-y)^2/2\sigma^2+\ln\sigma\rangle$",
+                            "yscale": "symlog", "ylinthresh": 20, "ylim": [-10, 3e6]},
+                           {"label": r"$u\bar u\to d\bar d g$, one loop", "ylabel": r"$\langle(\mu-y)^2\rangle_{\rm val}$",
+                            "yscale": "log"}]}
         f = os.path.join(HERE, "data", "uuddg_specs", f"uuddg_train_curves_d{k}.json")
         json.dump(spec, open(f, "w"), indent=0)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
-        for a in nm:   # numbers read from the plotted validation curves
+        for a in nm:   # numbers read from the plotted curves
             v = [np.array(have[ug_tag(a, k, s)]["val"], float) for s in (42, 43, 44)]
-            n = len(v[0])
-            print(f"d{k} {a}: min {[round(float(x.min()), 2) for x in v]} end {[round(float(x[-1]), 2) for x in v]} "
-                  f"at step {have[ug_tag(a, k, 42)]['steps'][-1]}; val at 10%/50%/90% of run (seed 42) "
-                  f"{[round(float(v[0][int(f * (n - 1))]), 2) for f in (0.1, 0.5, 0.9)]}")
+            m = [np.array(have[ug_tag(a, k, s)]["mse"], float) for s in (42, 43, 44)]
+            print(f"d{k} {a}: val min {[round(float(x.min()), 2) for x in v]} end {[round(float(x[-1])) for x in v]}; "
+                  f"mu-MSE min {[float('%.3g' % x.min()) for x in m]} end/min {[round(float(x[-1] / x.min()), 2) for x in m]} "
+                  f"argmin step {[int(have[ug_tag(a, k, s)]['steps'][int(x.argmin())]) for s, x in zip((42, 43, 44), m)]}")
 
 
 if __name__ == "__main__":
