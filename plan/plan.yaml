@@ -18210,6 +18210,14 @@ entries:
       by hand reading (figure counts, D_train token, a file path, an email point number, long apologies). (d) plan ask --prior:
       D111 ''catalog_v3 only'' read from covers refused. (e) changed points computed from stored sent data: the 2026-12-04
       scratch V/B move 0.00225 -> 0.000879 at x=4 is listed and must be named.'
+  - at: '2026-12-04T13:17:52+00:00'
+    text: '2026-12-04 delivery-record causes (owner a5c1ba0a95639d61f, read only): figures_handed_back gate (stop_conditions.py:157,
+      since 462fecff9) holes: _FIG analysis-only (:125), _uncommitted skip (:133, 65acb0543), hand-backs older than his last
+      message dropped (t <= since, since 462fecff9), refuse-once-per-version (67ed88dcb 12-04 05:04). .sent_figs: send_check
+      evaluate() records only scoped() input (449f8457c 12-03 17:51) so sends outside analysis/talks/docs are never recorded
+      (12-04 12:16 and 13:04 UTC KIT sends, 14 files). UNSENT: new in 85ee1b18e (12-04 00:13), regex on finding text, cleared
+      only by manual plan sent. REPLY: replied() unchanged since 4fe75ce59 (10-26), lists every user message after each open
+      ask; 5 of 6 open asks opened 12-04. Waiter auto-ack of HANDBACK (site _deliver_handbacks) unchanged since before 11-12.'
   handoff:
     state: 'D778 a-e merged into trunk at 821770997 and pushed; repo-reviewer and claudemd-keeper both passed at 92e6e77e7
       (their watermarks in .claude/.review_state/). In force: (a) plan setup, (b) hand-off evidence per claim, (c) own_words
