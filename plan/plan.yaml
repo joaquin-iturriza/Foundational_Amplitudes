@@ -74259,6 +74259,17 @@ entries:
       with the reason (D774 rerun chosen on validation loss, a 16000-step run replacing an 8000-step one, new seeds read).
       Run against ab31e0df9: 44 points (scratchpad changed_vs_ab31.txt). Every later V/B redraw caption carries a ''Changed
       points:'' line against the version sent before it.'
+  - at: '2026-12-04T10:08:44+00:00'
+    text: '2026-12-04 (owner a041f49449c8f7cee): checkpoint-selection reads (step 29). Selection: launch configs set no heterosc_select,
+      so config/default.yaml:151 nll (D62) applies: base_experiment.py:1233-1256 selects on val_loss_no_reg = validation Gaussian
+      NLL (experiment.py:5298,5408); mu_mse only under heterosc_select=mu_mse. Test model: eval_delta.py:109 loads models/model_run0_best.pt
+      (rebuild_run.py:34); the sigma stage starts from that file (run.py:38) with trunk, mu and sign rows frozen (experiment.py:1662-1700),
+      so the final model''s mu = the best checkpoint''s and med|ln| on test is that mu. Disk: searched trials keep only model_run0_best
+      (run_trial.py:414-431 _drop_last_model, single fidelity); seed reruns via job_rerun_trial.sh keep model_run0.pt too
+      (save_last default true, config/default.yaml:33; seen on lxplus for scr uudd d4 trial_0064 and _reruns43). sigcheck
+      @33b100832: of the 243 rising runs, RMS residual kept/final q10/50/90 0.968/1.04/1.30, kept/curve-min 1.01/1.10/1.36,
+      against the searched cells'' 3-seed med|ln| max/min median 1.95 (q10 1.33): the reachable gain sits inside the seed
+      spread; question withdrawn (D62), steps 28-29 dropped.'
   handoff:
     state: '2026-12-04 ~11:00 CET (owner aaafda9f362f229fd, closing at the context limit). Final V/B figure: figs_shstd/ltr_vb_sofar
       (one solid line per arm, training length unmarked per Joaquin; the targets in one column, the legend in the top panel;
