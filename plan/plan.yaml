@@ -82041,8 +82041,15 @@ entries:
     searched: 'CLAUDE.md: a change needing a setting I hold goes to me as a concrete diff; the main session tried (2)+(3)
       at 2026-12-03 11:59 and the permission check refused, asking Joaquin to run it; no decision records his answer'
     blocks: guards live on SendMessage, the budget-range rule, the read gate, the mistake-rule wording
-    blocks_steps: &id004
+    blocks_steps:
     - 1
+  - ask: 'Your hold: apply the rule change in .claude/context/fa-sites-and-paths.txt line 38 (use site sync --allow-dirty,
+      never stash other agents'' files)?'
+    at: '2026-12-04T01:01:49+00:00'
+    searched: site decisions FA; rule texts change only on his word
+    blocks: the rule text
+    blocks_steps: &id004
+    - 4
   owner:
     agent: a712ae2f81c46383e
     state: stopped
@@ -82089,19 +82096,14 @@ entries:
       tests/test_plan_wait_checkable.py tests/test_plan_ask_settled.py tests/test_plot_style_bookkeeping.py tests/test_send_check_read_gate.py
       tests/test_submit_data_check.py
     written: '2026-12-03T00:54:44+00:00'
-  ask: 'Scope: four settings Joaquin holds. (1) .claude/settings.json PreToolUse: register send_check.py on Read (figure read
-    gate). (2) .claude/settings.json: brief_guard matcher ''Agent'' becomes ''Agent|SendMessage'' (his words and his deliverable
-    first, also in messages to running agents). (3) CLAUDE.md line 51: ''or a decision of mine names that work and it stays
-    under 100 GPU-h'' becomes ''or a decision of mine names that work and its estimate''s range reaches below 100 GPU-h'',
-    with PLAN_BUDGET_RANGE=1 in settings env. (4) CLAUDE.md mistake rule: only a check, test or tool fix with a replay test
-    counts as the fix, never a rule edit alone. Apply which?'
-  waiting_since: '2026-12-03T12:13:21+00:00'
-  searched: 'CLAUDE.md: a change needing a setting I hold goes to me as a concrete diff; the main session tried (2)+(3) at
-    2026-12-03 11:59 and the permission check refused, asking Joaquin to run it; no decision records his answer'
+  ask: 'Your hold: apply the rule change in .claude/context/fa-sites-and-paths.txt line 38 (use site sync --allow-dirty, never
+    stash other agents'' files)?'
+  waiting_since: '2026-12-04T01:01:49+00:00'
+  searched: site decisions FA; rule texts change only on his word
   step_waits_at:
     '1': '2026-12-03T12:10:39+00:00'
     '3': '2026-12-03T13:20:06+00:00'
     '2': '2026-12-03T16:45:20+00:00'
     '4': '2026-12-03T23:17:00+00:00'
-  blocks: guards live on SendMessage, the budget-range rule, the read gate, the mistake-rule wording
+  blocks: the rule text
   blocks_steps: *id004
