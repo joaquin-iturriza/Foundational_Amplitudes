@@ -70563,6 +70563,10 @@ entries:
       mu_mse; lowest NLL was -4.1097 at 32000). 5e5 test events: med|ln ratio| 2.53e-3, med|Delta| 2.52e-3, MSE_std 1.39e-5
       (slim n=2 4.72e-4 / 7.61e-6). Figures redrawn (806866068); collect no longer overwrites stored points when a site read
       is pending (fixed in this turn).'
+    deferred:
+      why: 'ALREADY-SENT: number 2.53e-3 (best checkpoint before divergence) carried by the 12-03 22:28Z message; its redrawn
+        figures are the zng_collab SEND rows'
+      at: '2026-12-04T15:00:32+00:00'
   - at: '2026-12-03T22:41:42+00:00'
     text: '2026-12-04. Why current-setup Z+ng LLoCa is worse than the earlier setup (Joaquin ''orders of magnitude worse...'').
       Figures zng_collab_curves_{lloca,slim}, zng_collab_context (21808d403). n=1: earlier Adam 1e-3 run val mu-MSE 9.9e-8
