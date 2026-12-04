@@ -67,13 +67,13 @@ def main():
                          "line": "--", "lw": 1}
         if div:
             arms["div"] = {"label": None, "color": "black", "marker": None, "line": ":", "lw": 1}
-            arms["keydiv"] = {"label": "single run, diverged", "color": "black", "marker": None, "line": ":", "lw": 1, "key": True}
+            arms["xdiv"] = {"label": "single run, diverged", "color": "black", "marker": None, "line": ":", "lw": 1, "key": True}
         spec = {"out": f"analysis/preproc_settle/figs/zng_lr_curves_{net}", "div": div, "records": recs, "arms": arms}
         json.dump(spec, open(os.path.join(D, f"zng_lr_curves_{net}.plot.json"), "w"), indent=1)
         draw(spec)
 
 
-def draw(spec, legend_panel=2):
+def draw(spec):
     sys.path.insert(0, ROOT)
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import plot_style as ps
@@ -91,11 +91,14 @@ def draw(spec, legend_panel=2):
         ax.set_xlabel("training step")
         ax.set_ylabel(YLAB)
         ps.process_label(ax, rf"$q\bar q\to Z+{i + 1}g$", loc="upper right")
-        if i == legend_panel:   # every bin and line style of the four panels, keyed here
-            for arm, a in spec["arms"].items():
-                if a.get("label"):
-                    ax.plot([], [], **_style(ps, a))
+        # the keys of all four panels, split so each legend fits its panel: the lr bins in Z+3g, the single runs in
+        # Z+1g (one 7-entry legend squashed the Z+3g curves into a corner, 2026-12-04)
+        keys = [a for arm, a in spec["arms"].items() if a.get("label") and arm.startswith("key") == (i == 2)]
+        if i in (0, 2) and keys:
+            for a in keys:
+                ax.plot([], [], **_style(ps, a))
             ps.legend(ax, "lower left")
+            ps.make_room(ax, max_growth=3.0)
     ps.save_panels(figs, os.path.join(ROOT, spec["out"]))
 
 

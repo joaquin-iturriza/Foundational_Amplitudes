@@ -21752,7 +21752,7 @@
    "line": ":",
    "lw": 1
   },
-  "keydiv": {
+  "xdiv": {
    "label": "single run, diverged",
    "color": "black",
    "marker": null,
