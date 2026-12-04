@@ -25,7 +25,8 @@ kind "strip": one value per run of each arm (its seeds), the arms side by side a
 kind "panels": one row of panels sharing y, records {panel, arm, x, y}; keys panels [{label, xticks}], panel_loc,
   xlabel, ylabel, xscale, yscale; the legend in the first panel.
 kind "truepred": true against predicted histograms with the ratio panel (plot_style.true_pred_hist). Records {arm,
-  edges, pred, truth}; keys xlabel, log_ratio."""
+  edges, pred, truth}; keys xlabel, log_ratio, ylabel and ratio_label (for weighted histograms).
+kind "delta" takes "delta", the LaTeX of Delta for another target than |M|^2."""
 import argparse
 import json
 import os
@@ -125,7 +126,7 @@ def delta(ps, spec, recs):
         b.plot(e[p > 0], p[p > 0], color=c, label=s.get("label"))   # P = 0 has no place on a log axis
         b.plot([d["med_abs"]], [0.5], "o", color=c)
     a.set_yscale("log")
-    a.set_xlabel("$" + DELTA + "$")
+    a.set_xlabel("$" + spec.get("delta", DELTA) + "$")   # "delta": the symbol of another target (e.g. V)
     a.set_ylabel("events per bin")
     b.set_xscale("log"); b.set_yscale("log")
     if spec.get("eps_xlim"):
@@ -158,7 +159,10 @@ def truepred(ps, spec, recs):
     by = {d["arm"]: d for d in recs}
     models = [{"label": s.get("label"), "edges": by[k]["edges"], "pred": by[k]["pred"], "truth": by[k]["truth"],
                "style": {"color": _style(ps, s)["color"]}} for k, s in spec["arms"].items() if k in by]
-    ps.true_pred_hist(ax, models, log_ratio=bool(spec.get("log_ratio")), xlabel=spec.get("xlabel"))
+    ps.true_pred_hist(ax, models, log_ratio=bool(spec.get("log_ratio")), xlabel=spec.get("xlabel"),
+                      **({"ratio_label": spec["ratio_label"]} if spec.get("ratio_label") else {}))
+    if spec.get("ylabel"):   # weighted histograms (e.g. sum |V| per bin) are not event counts
+        ax.set_ylabel(spec["ylabel"])
     return fig, ax, ax
 
 

@@ -96,7 +96,7 @@ for arg in sys.argv[1:]:
         mom = np.asarray(a[row, :4 * n], np.float64).reshape(-1, n, 4)
         rec = {"pool": p, "raw": raw}
         bio = io.BytesIO()
-        np.savez_compressed(bio, vt=v, vp=pr * b if raw == "V/B" else pr, born=b, mom=mom[:, :3])
+        np.savez_compressed(bio, vt=v, vp=pr * b if raw == "V/B" else pr, born=b, mom=mom)   # every leg: the 2 -> 3 read needs the gluon (uuddg_read.py)
         rec["arrays"] = base64.b64encode(bio.getvalue()).decode()
         break
     out[t] = rec
