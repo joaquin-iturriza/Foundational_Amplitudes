@@ -74352,6 +74352,27 @@ entries:
       6.5%/1.8% wrong-sign shares (step 25);\n - whether all 299 seed reruns still hold model_run0.pt on every site (one checked);\n
       - the resolved widths of the actual runs (only the code defaults read);\n - which of the five plotted trials are in
       not_well_trained.json;\n - the states of the step-15/13 runs (poll in progress)."
+  - at: '2026-12-04T10:35:00+00:00'
+    text: "2026-12-04 ~11:40 (owner a041f49449c8f7cee): CORRECTIONS to the study-setup finding of this morning; they supersede
+      its lines L2, L9, L13, L19 and L29, and every other line stands as checked.\n(L2, corrected) The one-loop pools of each
+      tree+loop pretraining (recipes/ltu_mk_TL1.yaml, TL2, TL3, read this turn) are listed below. Each recipe holds out its
+      own target. g g -> t t~ (gg_ttbar_nlo) is never a pretraining pool. uubar_ttbar_qcdborn_nlo is one-loop u u~ -> t t~,
+      not the t t~ target.\n - TL1 (for u u~ -> d d~): ee_uu_nlo, uubar_ZZ_nlo, uubar_ttbar_qcdborn_nlo.\n - TL2 (for u u~
+      -> Z Z): ee_uu_nlo, uubar_ddbar_qcdborn_nlo, uubar_ttbar_qcdborn_nlo.\n - TL3 (for g g -> t t~): ee_uu_nlo, uubar_ddbar_qcdborn_nlo,
+      uubar_ZZ_nlo, uubar_ttbar_qcdborn_nlo (four pools).\n(L9, corrected citation) The V/B fine-tune from the R-trained tree
+      parent (ftTvb) is D757: 'the tree level pretrained needs nothing more, just to be finetuned on V/B instead of the R
+      preprocessing'. D748 covers the tree+loop V/B pretraining (ftTLvb). ftTvb has 8000-step configs only at d4-d6; d7/d8
+      exist only as 16k.\n(L13, corrected) With training.sign_head true, a signed pool's target is abslog, log max(|x|, s),
+      with the sign on the sign head; it is not signedlog (experiment.py:2633-2640, _abslog). Positive pools take log. The
+      one pooled mean and sigma come from data.shared_standardization true (config/amplitudes.yaml:26, D737). data.preprocess_per_dataset
+      only gives each process its own transform.\n(L19, source) The lxplus clause comes from 'site run lxplus FA -- ls -la
+      runs/ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4/trial_0064{,_reruns43}/models' this morning: trial_0064 holds model_run0_best.pt.gz
+      only; _reruns43 holds model_run0_best.pt.gz and model_run0.pt.gz. That output is in my transcript, not in a mirror.\n(L29,
+      corrected) 'the mu kept at the NLL minimum is within the validation mu-MSE plateau' holds for scr u u~ -> d d~ d6, scr
+      u u~ -> Z Z d5 and scr g g -> t t~ d6. It does not hold for ftT u u~ -> d d~ d5: the flagged seeds' NLL minima are at
+      validations 50, 60 and 53 of 103 (data/not_well_trained.json), i.e. steps ~2200-2700 of 4576, before that run's plateau
+      from ~3000 (mu-MSE there ~5e-3 against the 4e-3 plateau, read from the plot; the seed-42 run in not_well_trained.json
+      may not be the plotted trial_0019: not checked)."
   handoff:
     state: '2026-12-04 ~11:00 CET (owner aaafda9f362f229fd, closing at the context limit). Final V/B figure: figs_shstd/ltr_vb_sofar
       (one solid line per arm, training length unmarked per Joaquin; the targets in one column, the legend in the top panel;
