@@ -4067,7 +4067,7 @@ def cmd_next(a):
                 e["id"], ask_age_h(e), e.get("blocks") or "not recorded", e["ask"][:160],
                 " | sent with it (his decisions and earlier results): " + e["ask_prior"] if e.get("ask_prior") else ""))
     for e, f in unsent_findings(d):              # an answer to him that sits only on the plan
-        print("UNSENT %s finding %s answers Joaquin: send it to him (in the owner's sentences, CLAUDE.md), then plan sent %s --at %s: %s"
+        print("UNSENT %s finding %s answers Joaquin: send it to him (rewritten, CLAUDE.md), then plan sent %s --at %s: %s"
               % (e["id"], f["at"][:16], e["id"], f["at"][:16], re.sub(r"\s+", " ", f["text"])[:240]))
     for e, why in done_problems(d, st):
         print("SUGGEST %s: marked done, but %s; plan reopen %s --why ..., or fix it (plan evidence --drop ...)" % (
