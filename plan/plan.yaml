@@ -70364,12 +70364,10 @@ entries:
       at median 1.04x (final model) / 1.10x (curve minimum, not saved), inside the searched cells'' 3-seed med|ln| spread
       (median max/min 1.95, short_verdict.json); the main session withdrew the question 2026-12-04 10:03'
   owner:
-    agent: a041f49449c8f7cee
-    state: closed
-    since: '2026-12-04T10:04:05.191000+00:00'
-    state_at: '2026-12-04T10:54:38+00:00'
-    context: 248613
-    context_at: '2026-12-04T10:48:55+00:00'
+    agent: a7fc27669aad24925
+    state: working
+    since: '2026-12-04T11:03:25.394000+00:00'
+    state_at: '2026-12-04T11:03:25.394000+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
