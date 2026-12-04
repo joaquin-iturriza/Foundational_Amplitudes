@@ -76007,7 +76007,7 @@ entries:
       FA-jeanzay-4eae15fa FA-jeanzay-b45c73ac FA-jeanzay-caf9c5a0 '
     '32': detach ltu_vb_widen_drive
     '34': step 32 and step 33
-    '33': FA-ccin2p3-358bab02
+    '33': detach ltu_22_smix_copy
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -77237,7 +77237,7 @@ entries:
     '18': '2026-12-04T15:34:51+00:00'
     '31': '2026-12-04T17:14:58+00:00'
     '34': '2026-12-04T15:55:59+00:00'
-    '33': '2026-12-04T16:22:12+00:00'
+    '33': '2026-12-04T17:16:35+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
