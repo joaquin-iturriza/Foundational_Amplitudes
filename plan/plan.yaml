@@ -82000,6 +82000,8 @@ entries:
     2: 'send_check false refusals (Joaquin 16:43 ''I will tell you one last time to fix the hook''): worker aa50f4192ec5b3e58
       fixes non-figure files, pdf twins, batch captions, label guard sha1; replays today''s refusals; then send Joaquin the
       commit'
+    3: On Joaquin's yes, apply the rule change in .claude/context/fa-sites-and-paths.txt line 38 (use site sync --allow-dirty,
+      never stash other agents' files)
   done_when: null
   notes_ref: null
   match: zz_guard_*
@@ -82080,6 +82082,11 @@ entries:
       if:
       - 'all today''s valid refusals pass and the replay is clean: send Joaquin the commit'
       - 'a valid send still refuses: fix it before reporting'
+    3:
+      feeds: which rules stop each failure mechanism
+      if:
+      - 'yes: apply it, show him the diff'
+      - 'no: leave the rule as is'
   step_waits:
     '2': worker aa50f4192ec5b3e58
   handoff:
