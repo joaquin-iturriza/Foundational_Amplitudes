@@ -13,7 +13,6 @@ of min Delta R(g, d or d~) (collinear) on the test events (pool_coverage.measure
 import json
 import os
 import subprocess
-import time
 import sys
 
 import numpy as np
@@ -44,18 +43,9 @@ def tag(a, k, s):
 
 def collect():
     args = [f"{tag(a, k, s)}@{P}" for a in ARMS for k in KS for s in SEEDS]
-    # off CC's login nodes the read is a CPU job: the first call submits it and exits non-zero (CCJ_NO_RESULT), a later
-    # call reads it; run detached (tools/detach.py), so re-ask every 2 min for up to an hour
-    for _ in range(30):
-        r = subprocess.run([sys.executable, os.path.join(HERE, "transfer_read.py"), "collect", *args],
-                           capture_output=True, text=True)
-        print(r.stdout[-2000:] + r.stderr[-2000:], flush=True)
-        if r.returncode == 0:
-            return
-        if "CCJ_NO_RESULT" not in r.stdout + r.stderr and "CCJ_BUSY" not in r.stdout + r.stderr:
-            sys.exit("collect failed")
-        time.sleep(120)
-    sys.exit("collect: no result after an hour")
+    # off CC's login nodes the read is a CPU job: the first call submits it and exits non-zero (CCJ_NO_RESULT); the
+    # owner runs the same command again once the job has ended (no waiting here)
+    subprocess.run([sys.executable, os.path.join(HERE, "transfer_read.py"), "collect", *args], check=True)
 
 
 def terciles(x, ad):
@@ -66,13 +56,14 @@ def terciles(x, ad):
 
 def read():
     z = np.load(T.NPZ)
-    cells, recs = {}, {"metric": [], "region": {r: [] for r in REG}}
+    cells, recs, missing = {}, {"metric": [], "region": {r: [] for r in REG}}, []
     for a in ARMS:
         for k in KS:
             m, reg = {}, {r: [] for r in REG}
             for s in SEEDS:
                 t = tag(a, k, s)
                 if f"{t}/vt" not in z.files:
+                    missing.append(t)
                     continue
                 vt, vp, b = z[f"{t}/vt"], z[f"{t}/vp"], z[f"{t}/born"]
                 m[s] = T.measures(vt, vp, b)
@@ -84,13 +75,15 @@ def read():
                 continue
             c = {key: T.seed_stats([v[key] for v in m.values()]) for key in next(iter(m.values()))}
             c["seeds"] = sorted(m)
+            c["incomplete"] = len(m) < len(SEEDS)   # fewer seeds than the design's three
             c["raw"] = {s: str(z[f"{tag(a, k, s)}/raw"]) for s in m}
             c["terciles"] = {r: {"x": np.median([v[0] for v in reg[r]], 0).tolist(),
                                  "med_abs_ln": np.median([v[1] for v in reg[r]], 0).tolist()} for r in REG}
             cells[f"{a}/d{k}"] = c
             med = c["med_abs_ln"]
             recs["metric"].append({"arm": a, "x": 10 ** (k / 2), "y": med["median"],
-                                   "yerr": [med["median"] - med["min"], med["max"] - med["median"]]})
+                                   "yerr": [med["median"] - med["min"], med["max"] - med["median"]],
+                                   "n_seeds": len(m)})
     comp = {}
     for k in KS:   # ratio > 1: the fine-tune is better; band: the larger of the two cells' seed max/min
         s, f = cells.get(f"scrvb/d{k}"), cells.get(f"ftLvb/d{k}")
@@ -98,8 +91,12 @@ def read():
             r = s["med_abs_ln"]["median"] / f["med_abs_ln"]["median"]
             band = max(c["med_abs_ln"]["max"] / c["med_abs_ln"]["min"] for c in (s, f))
             comp[f"d{k}"] = {"scrvb_over_ftLvb": r, "band": band,
-                             "verdict": "beyond, for" if r > band else "beyond, against" if 1 / r > band else "within"}
-    json.dump({"src": "analysis/loop_transfer_uudd/uuddg_read.py read", "cells": cells, "comparison": comp},
+                             "verdict": ("beyond, for" if r > band else "beyond, against" if 1 / r > band else "within")
+                             + (" (fewer than 3 seeds)" if s["incomplete"] or f["incomplete"] else "")}
+    for t in missing:
+        print(f"MISSING from {T.NPZ}: {t}")
+    json.dump({"src": "analysis/loop_transfer_uudd/uuddg_read.py read", "cells": cells, "comparison": comp,
+               "missing": missing},
               open(OUT, "w"), indent=1)
     for k, v in comp.items():
         print(f"{k}: med|ln| scrvb/ftLvb = {v['scrvb_over_ftLvb']:.3g}, band {v['band']:.3g}: {v['verdict']}")
