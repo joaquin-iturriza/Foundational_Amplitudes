@@ -73423,6 +73423,8 @@ entries:
     '26': mechanical-worker ae718cfbc5b9c1101 (seed reruns s43/s44 of trial_0099; it rewaits on their run ids)
     '27': the coordinator's call on the ltr_vb_sofar legend layout (the 9-entry legend fits one column only in ps's fixed
       plot box, so the y range runs ~6 decades below the data; options in the owner's hand-back 2026-12-04 ~08:05)
+    '28': 'detach ltu_cells_mse (train_curves.py cells lxplus, jeanzay, ccin2p3 with val_mse_curve, 7f4bc92c0; CC submits
+      a CPU job on the first call: run ''train_curves.py cells ccin2p3'' once more to read it)'
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -74302,6 +74304,7 @@ entries:
     '17': '2026-12-04T04:47:24+00:00'
     '26': '2026-12-04T06:50:56+00:00'
     '27': '2026-12-04T06:50:57+00:00'
+    '28': '2026-12-04T07:04:31+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
