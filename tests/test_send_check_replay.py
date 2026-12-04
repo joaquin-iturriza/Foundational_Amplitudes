@@ -184,7 +184,7 @@ def test_wrong_refusals_of_1203_1204_pass(monkeypatch):
                 bad += ["%d: %s" % (r["n"], x) for x in sc.label_findings(ci, ROOT) + sc.changed_points_findings(ci, ROOT)
                         + sc.objective_findings(ci, ROOT)]
     print("wrong refusals: %d, replayed whole %d, by their reason %d" % (len(rows), whole, by_reason))
-    assert len(rows) == 34 and not bad, "\n".join(bad)
+    assert len(rows) >= 34 and not bad, "\n".join(bad)
 
 
 # ---- real violations stay refused ------------------------------------------------------------------------------
@@ -216,8 +216,8 @@ def test_real_violations_refused(tmp_path, monkeypatch):
     assert any("legend outside" in x for x in _refused(p, "x: D, y: error", monkeypatch, tmp_path))
     # an undefined legend symbol
     p = _figure(d, "sym", "$\\kappa_5$ fit")
-    assert any("never writes" in x and "κ" in x for x in _refused(p, "a fit of the data", monkeypatch, tmp_path))
-    assert not _refused(p, "$\\kappa_5$ fit: the fifth coupling", monkeypatch, tmp_path)
+    assert not _refused(p, "a fit of the data", monkeypatch, tmp_path)      # caption wording: a note (2026-12-04)
+    assert any("never writes" in n and "κ" in n for n in sc.NOTES)
     # a loss against D_train whose recorded xlabel says so; the same loss against the learning rate passes
     p = _figure(d, "loss", "scratch\nylabel: validation loss\nxlabel: $D_{\\rm train}$")
     assert any("training objective" in x for x in _refused(p, "anything", monkeypatch, tmp_path))
@@ -235,6 +235,49 @@ def test_real_violations_refused(tmp_path, monkeypatch):
     # a figure made after ps.save wrote legend files, without one
     (d / "adhoc.png").write_bytes(b"x")
     assert any("not drawn through ps.save" in x for x in _refused(str(d / "adhoc.png"), "x", monkeypatch, tmp_path))
+
+
+REASONS = re.compile(r"caption never writes|Changed points|legend \[|differs from the sent|in order")
+
+
+def test_no_caption_label_or_comparison_refusal_ever(monkeypatch):
+    """2026-12-04 (Joaquin: "I asked countless times for you to fix that hook"): every send ever refused for caption
+    wording, labels, Changed points or order (today's training-band redraws with an added legend entry, and the
+    Changed-points refusals of finalA_all_ee_uug_me2_coll_y, soft_x, uugg coll_gg_y included) passes now."""
+    rows = [r for r in fixture()["refused_1203_1204"] if REASONS.search(r["reason"])]
+    assert rows
+    bad = []
+    for r in rows:
+        if replayable(r["input"], r["t"]):
+            bad += ["%d: %s" % (r["n"], x) for x in replay(r["input"], r["t"], monkeypatch)]
+    print("refused sends replayed: %d" % len(rows))
+    assert not bad, "\n".join(bad)
+
+
+def test_resend_with_new_entry_other_labels_no_changed_points_passes_with_notes(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(sc, "SENT_STATE", str(tmp_path / "sent"))
+    monkeypatch.setattr(sc, "SENT_DATA", str(tmp_path / "sent_data"))
+    monkeypatch.delenv("SEND_LABELS_OK", raising=False)
+    (tmp_path / "analysis").mkdir()
+    p = _figure(tmp_path / "analysis", "curve", "scratch\nfit")
+    (tmp_path / "analysis" / "curve.pdf").write_bytes(b"%PDF")
+    sc.record_sent([p], str(tmp_path))
+    _figure(tmp_path / "analysis", "curve", "training range\nscratch, renamed\n$\\kappa_5$ fit")   # redrawn in place
+    sc.NOTES.clear()
+    monkeypatch.setattr(sc, "check", lambda *a: [])
+    ev = {"tool_name": "SendUserFile", "tool_input": {"files": [p], "caption": "redrawn"}, "cwd": ROOT}
+    monkeypatch.setattr(sc, "scoped", lambda ti, cwd: ti)
+    assert sc.evaluate(ev, {}, ROOT) == 0
+    assert any("differs from the sent" in n for n in sc.NOTES)
+    assert "send_check notes" in capsys.readouterr().out
+
+
+def test_missing_png_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(sc, "SENT_STATE", str(tmp_path / "sent"))
+    monkeypatch.setattr(sc, "scoped", lambda ti, cwd: ti)
+    monkeypatch.setattr(sc, "check", lambda *a: [])
+    ev = {"tool_name": "SendUserFile", "tool_input": {"files": [str(tmp_path / "nope.png")]}, "cwd": ROOT}
+    assert sc.evaluate(ev, {}, ROOT) == 2
 
 
 def test_unknowns_pass_with_a_note(tmp_path, monkeypatch):

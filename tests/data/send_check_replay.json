@@ -12877,6 +12877,512 @@
 "display": "render",
 "caption": "Validation error <(ln|M|^2_pred - ln|M|^2_true)^2>/sigma^2_lnR against training step for muP L-GATr slim, one curve per finished trial of the lr-only search at each n (one panel per process q qbar -> Z+1g, Z+2g, Z+3g, Z+4g), read every 1000 steps. The y quantity is the validation mean squared error of the network's log amplitude divided by sigma^2_lnR, the variance of the standardised training target ln R (R = |M|^2 over its physics factor; the factor cancels in the difference). Setting: Suprio's split (1e6 training, 1e5 validation events), batch 1024, 2e5 steps, MuonAdamW with cosine schedule and 10% warm-up (the lr falls to 1e-8 at the end), float32, seed 42, one GPU per run. Each panel has its own y range. Legend, split over two panels so each fits: in the Z+3g panel, \"$10^3\\eta_{\\max}\\in[0.5,\\,1.5)$\", \"$10^3\\eta_{\\max}\\in[1.5,\\,3)$\", \"$10^3\\eta_{\\max}\\in[3,\\,6)$\", \"$10^3\\eta_{\\max}\\in[6,\\,12)$\" and \"$10^3\\eta_{\\max}\\in[12,\\,20)$\" = the trials whose peak learning rate eta_max, in units of 1e-3, lies in that interval, one colour per interval, the same colours in all four panels; in the Z+1g panel, \"single run, $10^3\\eta_{\\max}=6.9$\" (dashed) = the one-run config at n = 1..3 trained before the searches at the Z+4g search's best peak lr 6.9e-3. Lower is better. Preliminary: the n <= 3 searches are still running; curves drawn per search: Z+1g 3 of 8 trials, Z+2g 3 of 8, Z+3g 3 of 8, Z+4g 6 of 8 (its last two trials queued). What it shows: the curves of each n end within about a factor 3 of each other, except at Z+2g, where the trial at eta_max 1.8e-3 bottoms at 7.9e-4 near step 50k and climbs to 1.9e-3 while the other two end at 2.9e-4 and 1.9e-4. At Z+1g the lowest lr ends highest, 1.4e-6 against 1.3e-7 at 5.8e-3, turning up after step 150k.\nChanged points: none; same curves, layout now 2x2."
 }
+},
+{
+"t": 1796402151.166,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs/pool_coverage_ymin.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your question (2026-12-04): \"Is the sampling for the loop data fixed?\" Number of events per bin against min_{i<j} s_ij/\u015d, the smallest invariant mass squared of a pair of final-state partons (d, d\u0304, g) divided by the partonic \u015d. Two training pools of the one-loop process u \u016b \u2192 d d\u0304 g, 50,000 events each, \u221a\u015d in [25, 1000] GeV, catalog_v3 fiducial cuts (pT > 10 GeV, |cos \u03b8| < 0.9, \u0394R > 0.4, pair mass m_ij > 10 GeV), bins of 0.25 in log10, empty bins not drawn.\nLegend: \"flat phase space\" = the pool as every one-loop pool was made until now (\u221a\u015d uniform \u00d7 RAMBO); \"mixture\" = same process, window, cuts and size drawn with the catalog mixture (65% as the flat pool; 35% kept flat in log of the Born |M_0|\u00b2, chosen out of 6\u00d7 as many candidates, half from a soft/collinear splitter and half RAMBO, with an adaptive \u221a\u015d pass); \"$m_{\\min}^2/\\hat s_{\\max}$\" = the lowest value the pair-mass cut allows anywhere, (10 GeV)\u00b2/(1000 GeV)\u00b2 = 10\u207b\u2074. Each event's own floor, (10 GeV)\u00b2/\u015d, is higher at lower \u221a\u015d.\nWhat to look at: the left tail, orange (mixture) against blue (flat). The mixture has 1.9 times as many events below 10\u207b\u00b2 (2490 against 1335). Its 0.1% quantile is 1.6\u00d710\u207b\u00b3 against 3.0\u00d710\u207b\u00b3, and its smallest value is 6.7\u00d710\u207b\u2074 against 1.1\u00d710\u207b\u00b3. Both pools already reach each event's own cut floor (the 0.1% quantile of min s_ij over that floor is 1.08 for the mixture, 1.27 for flat). So the mixture fills the soft and collinear cut edges about twice as densely, but the cuts stop both pools."
+}
+},
+{
+"t": 1796403497.145,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/finalA_ee_uug_me2_bulk_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"rerun the kit tests with our final setup instead of maitre\". Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against x = 2E_g/\u221as, over the whole bulk_test (2\u00d710\u2075 events). e+e- \u2192 u \u016b g, KIT protocol A from scratch on 10\u2075 bulk events, 1831 steps, batch 16384, float64, seed 42, one run per arm, 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults: L-GATr slim, target R of eq. 3, lr 4.61e-2 from the lr law, not searched). \"LLoCa, asymptotic factor\" = the packaged LLoCa model with the asymptotic (Maitre) factor in its output, at its 16-trial searched hyperparameters. Lower is better. Orange against blue: the final setup is about 2\u00d7 better over almost the whole range (\u22487e-4 to 1e-3 against LLoCa's flat \u22482e-3), except the softest bin (3.5e-3)."
+}
+},
+{
+"t": 1796403500.646,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/finalA_ee_uug_me2_coll_y.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"rerun the kit tests with our final setup instead of maitre\". Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against the collinear variable y = s_qg/s, over every event of the collinear hard_test strata. e+e- \u2192 u \u016b g, KIT protocol A from scratch on 10\u2075 bulk events, 1831 steps, batch 16384, float64, seed 42, one run per arm, 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults: L-GATr slim, target R of eq. 3, lr 4.61e-2 from the lr law, not searched). \"LLoCa, asymptotic factor\" = the packaged LLoCa model with the asymptotic (Maitre) factor in its output, at its 16-trial searched hyperparameters. Lower is better. Orange against blue: the final setup is flat near 1e-3 down to y = 1e-7, while LLoCa rises from 4e-3 to 5e-2; 10 to 40\u00d7 better (deepest bins 0.026 of LLoCa)."
+}
+},
+{
+"t": 1796403504.046,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/finalA_ee_uug_me2_soft_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"rerun the kit tests with our final setup instead of maitre\". Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against the soft-gluon energy fraction x = 2E_g/\u221as, over every event of the soft hard_test strata. e+e- \u2192 u \u016b g, KIT protocol A from scratch on 10\u2075 bulk events, 1831 steps, batch 16384, float64, seed 42, one run per arm, 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults: L-GATr slim, target R of eq. 3, lr 4.61e-2 from the lr law, not searched). \"LLoCa, asymptotic factor\" = the packaged LLoCa model with the asymptotic (Maitre) factor in its output, at its 16-trial searched hyperparameters. Lower is better. Orange against blue: the final setup is flat near 0.012 down to x = 1e-7, about 10\u00d7 better than LLoCa's 0.12 in the softest bins (0.095 of it), and equal near x = 1e-2."
+}
+},
+{
+"t": 1796403507.198,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/finalA_ee_uugg_me2_bulk_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"rerun the kit tests with our final setup instead of maitre\". Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against x = 2E_g/\u221as of the softer gluon, over the whole bulk_test (2\u00d710\u2075 events). e+e- \u2192 u \u016b g g, KIT protocol A from scratch on 10\u2075 bulk events, 1831 steps, batch 16384, float64, seed 42, one run per arm, 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults: L-GATr slim, target R of eq. 3, lr 4.61e-2 from the lr law, not searched). \"LLoCa, asymptotic factor\" = the packaged LLoCa model with the asymptotic (Maitre) factor in its output, at its 16-trial searched hyperparameters. Lower is better. Orange against blue: the final setup is below LLoCa in every bin, by 3 to 4\u00d7 (bulk 0.28 of LLoCa)."
+}
+},
+{
+"t": 1796403510.348,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/finalA_ee_uugg_me2_coll_gg_y.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"rerun the kit tests with our final setup instead of maitre\". Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against y = s_gg/s, over every event of the g \u2192 g g collinear hard_test strata. e+e- \u2192 u \u016b g g, KIT protocol A from scratch on 10\u2075 bulk events, 1831 steps, batch 16384, float64, seed 42, one run per arm, 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults: L-GATr slim, target R of eq. 3, lr 4.61e-2 from the lr law, not searched). \"LLoCa, asymptotic factor\" = the packaged LLoCa model with the asymptotic (Maitre) factor in its output, at its 16-trial searched hyperparameters. Lower is better. Orange against blue: the final setup is flat near 0.035 while LLoCa rises to 0.25 at small y; better below y \u2248 1e-4, about equal above."
+}
+},
+{
+"t": 1796403513.649,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/finalA_ee_uugg_me2_coll_qg_y.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"rerun the kit tests with our final setup instead of maitre\". Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against y = s_qg/s, over every event of the q \u2192 q g collinear hard_test strata. e+e- \u2192 u \u016b g g, KIT protocol A from scratch on 10\u2075 bulk events, 1831 steps, batch 16384, float64, seed 42, one run per arm, 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults: L-GATr slim, target R of eq. 3, lr 4.61e-2 from the lr law, not searched). \"LLoCa, asymptotic factor\" = the packaged LLoCa model with the asymptotic (Maitre) factor in its output, at its 16-trial searched hyperparameters. Lower is better. Orange against blue: the final setup is flat near 0.02 while LLoCa rises to 0.5 at small y, 10 to 25\u00d7 better in the deepest bins."
+}
+},
+{
+"t": 1796403517.099,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/finalA_ee_uugg_me2_soft_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"rerun the kit tests with our final setup instead of maitre\". Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against the soft-gluon energy fraction x = 2E_g/\u221as, over every event of the soft hard_test strata. e+e- \u2192 u \u016b g g, KIT protocol A from scratch on 10\u2075 bulk events, 1831 steps, batch 16384, float64, seed 42, one run per arm, 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults: L-GATr slim, target R of eq. 3, lr 4.61e-2 from the lr law, not searched). \"LLoCa, asymptotic factor\" = the packaged LLoCa model with the asymptotic (Maitre) factor in its output, at its 16-trial searched hyperparameters. Lower is better. Orange against blue: the final setup is flat near 0.07; LLoCa goes from 0.5 at the softest x to 0.13 \u2014 the final setup is 2\u00d7 better at hard x and 7\u00d7 at the softest."
+}
+},
+{
+"t": 1796403520.347,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/finalA_ee_tt_virt_finite_bulk_beta.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"rerun the kit tests with our final setup instead of maitre\". Median |ln(|V|_pred/|V|_true)| against \u03b2 = \u221a(1 \u2212 4m_t\u00b2/s), over the whole bulk_test (2\u00d710\u2075 events). e+e- \u2192 t t\u0304, finite one-loop virtual V, KIT protocol A from scratch on 10\u2075 bulk events, 1831 steps, batch 16384, float64, seed 42, one run per arm, 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults: L-GATr slim, target R of eq. 3, lr 4.61e-2 from the lr law, not searched). \"LLoCa, asymptotic factor\" = the packaged LLoCa model with the asymptotic (Maitre) factor in its output, at its 16-trial searched hyperparameters. Lower is better. Orange against blue: on the bulk the final setup is better at every \u03b2, up to 3\u00d7 (overall 0.49 of LLoCa)."
+}
+},
+{
+"t": 1796403523.803,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/finalA_ee_tt_virt_finite_threshold_beta.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"rerun the kit tests with our final setup instead of maitre\". Median |ln(|V|_pred/|V|_true)| against the top velocity \u03b2 = \u221a(1 \u2212 4m_t\u00b2/s), over every event of the threshold hard_test strata. e+e- \u2192 t t\u0304, finite one-loop virtual V, KIT protocol A from scratch on 10\u2075 bulk events, 1831 steps, batch 16384, float64, seed 42, one run per arm, 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults: L-GATr slim, target R of eq. 3, lr 4.61e-2 from the lr law, not searched). \"LLoCa, asymptotic factor\" = the packaged LLoCa model with the asymptotic (Maitre) factor in its output, at its 16-trial searched hyperparameters. Lower is better. Orange against blue: falls short \u2014 the final setup's error rises toward threshold to 7.3 at \u03b2 = 1.3e-4 against LLoCa's flat 0.35 (20.9\u00d7); the two meet only at the highest \u03b2."
+}
+},
+{
+"t": 1796403527.198,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/finalA_ee_tt_virt_finite_sudakov_sqrts.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"rerun the kit tests with our final setup instead of maitre\". Median |ln(|V|_pred/|V|_true)| against \u221as in TeV, over every event of the high-energy (Sudakov) hard_test strata. e+e- \u2192 t t\u0304, finite one-loop virtual V, KIT protocol A from scratch on 10\u2075 bulk events, 1831 steps, batch 16384, float64, seed 42, one run per arm, 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults: L-GATr slim, target R of eq. 3, lr 4.61e-2 from the lr law, not searched). \"LLoCa, asymptotic factor\" = the packaged LLoCa model with the asymptotic (Maitre) factor in its output, at its 16-trial searched hyperparameters. Lower is better. Orange against blue: falls short \u2014 both grow with energy, but the final setup (0.03 \u2192 1.5) is above LLoCa (0.002 \u2192 0.35) at every \u221as, by 4 to 14\u00d7."
+}
+},
+{
+"t": 1796403530.099,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/finalA_ee_tt_born_bulk_beta.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"rerun the kit tests with our final setup instead of maitre\". Median |ln(|B|_pred/|B|_true)| against \u03b2 = \u221a(1 \u2212 4m_t\u00b2/s), over the whole bulk_test (2\u00d710\u2075 events). e+e- \u2192 t t\u0304, Born B, KIT protocol A from scratch on 10\u2075 bulk events, 1831 steps, batch 16384, float64, seed 42, one run, 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults: L-GATr slim, target R of eq. 3, lr 4.61e-2 from the lr law, not searched). No LLoCa asymptotic-factor (Maitre) model exists for the t t\u0304 Born, so there is no reference curve. Lower is better. The error is 3e-4 to 7e-4 across the bulk."
+}
+},
+{
+"t": 1796403532.998,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/finalA_ee_tt_born_threshold_beta.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"rerun the kit tests with our final setup instead of maitre\". Median |ln(|B|_pred/|B|_true)| against the top velocity \u03b2 = \u221a(1 \u2212 4m_t\u00b2/s), over every event of the threshold hard_test strata. e+e- \u2192 t t\u0304, Born B, KIT protocol A from scratch on 10\u2075 bulk events, 1831 steps, batch 16384, float64, seed 42, one run, 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults: L-GATr slim, target R of eq. 3, lr 4.61e-2 from the lr law, not searched). No Maitre model exists for the t t\u0304 Born. Lower is better. The error stays flat at \u22483.7e-3 down to \u03b2 = 1e-4: no blow-up at threshold on the Born, unlike the virtual."
+}
+},
+{
+"t": 1796403535.903,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/finalA_ee_tt_born_sudakov_sqrts.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"rerun the kit tests with our final setup instead of maitre\". Median |ln(|B|_pred/|B|_true)| against \u221as in TeV, over every event of the high-energy (Sudakov) hard_test strata. e+e- \u2192 t t\u0304, Born B, KIT protocol A from scratch on 10\u2075 bulk events, 1831 steps, batch 16384, float64, seed 42, one run, 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults: L-GATr slim, target R of eq. 3, lr 4.61e-2 from the lr law, not searched). No Maitre model exists for the t t\u0304 Born. Lower is better. The error rises from 0.01 at 2 TeV to 0.5\u20130.85 above 5 TeV: the Born extrapolates badly above the training energies, as the virtual does."
+}
+},
+{
+"t": 1796404154.181,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/finalA_val_curves.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"rerun the kit tests with our final setup instead of maitre\". This is the training behind the 13 protocol A figures. MSE(\u03bc) on validation against training step t: the mean squared error of the heteroscedastic mean head \u03bc on the standardized target R, over the validation set (the last 10\u2075 bulk_train events), read every 18 steps. Four KIT protocol A runs from scratch at the final setup (L-GATr slim, target R, lr 4.61e-2 from the lr law, cosine schedule with warm-up 0.1, 1831 steps, batch 16384, float64, seed 42, one run per process, trained on the first 10\u2075 bulk_train events). Legend: $u\\bar ug$ = e+e- \u2192 u \u016b g; $u\\bar ugg$ = e+e- \u2192 u \u016b g g; \"$t\\bar t$, one loop\" = e+e- \u2192 t t\u0304 finite one-loop virtual V; \"$t\\bar t$, Born\" = e+e- \u2192 t t\u0304 Born B. Lower is better; log scale. Each curve falls from about 1 to its lowest value at the last validation (u \u016b g 2.1e-6, u \u016b g g 3.5e-5, t t\u0304 one loop 4.3e-7, t t\u0304 Born 6.4e-7). Most of the late gain comes in the anneal: from step 1404 to the end the error drops 8.4\u00d7, 2.0\u00d7, 395\u00d7 and 13.9\u00d7 respectively. Before the anneal the curves are spiky. The largest single jumps are 8.1\u00d7 for u \u016b g, 17\u00d7 for the t t\u0304 one loop and 22\u00d7 for the t t\u0304 Born, so under the design's 5\u00d7 rule these three runs are listed apart. Every run is read at its best checkpoint, which is its last."
+}
+},
+{
+"t": 1796405400.192,
+"input": {
+"files": [
+"/home/joaquin/work/FA/backups/kit_2026-12-04/vb_limits/vb_threshold.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Perhaps there is still some merit to having a particular preprocessing that handles the limits for one loop processes that survive after V/B, if there are any, I'm not sure.\" med|X| against \u03b2 = \u221a(1 \u2212 4m_t\u00b2/s): the median over the events of each bin (5 bins a decade) of |X|, error bars the 16% and 84% quantiles, from the KIT e+e- \u2192 t t\u0304 file itself (truth only, no model): every hard_test stratum and the 2\u00d710\u2075 bulk_test events, 9\u00d710\u2075 events, \u221as from 346 GeV to 45 TeV, m_t = 173 GeV. $X=V/B$ = the finite one-loop virtual over the Born of the same event; $X=V$ = the finite one-loop virtual as stored (divided by \u03b1_s/2\u03c0); $X=B$ = the Born |M|\u00b2. The last bin at \u03b2 near 1 holds the high-energy strata. Look at the V/B line against the flat B: V/B rises as 1/\u03b2 (fitted slope \u22121.001 below \u03b2 = 10\u207b\u00b2, the same as V's), with \u03b2\u00b7V/B = 13.16 = C_F \u03c0\u00b2 (the Coulomb term) from \u03b2 = 1.3\u00d710\u207b\u2074 to 8\u00d710\u207b\u00b3, up to 1.0\u00d710\u2075 at the lowest \u03b2. Dividing by B removes nothing of the threshold singularity."
+}
+},
+{
+"t": 1796405403.896,
+"input": {
+"files": [
+"/home/joaquin/work/FA/backups/kit_2026-12-04/vb_limits/vb_sudakov.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Perhaps there is still some merit to having a particular preprocessing that handles the limits for one loop processes that survive after V/B, if there are any, I'm not sure.\" med|X| against \u221as in TeV: the median over the events of each bin (5 bins a decade) of |X|, error bars the 16% and 84% quantiles, from the KIT e+e- \u2192 t t\u0304 file itself (truth only, no model): every hard_test stratum and the 2\u00d710\u2075 bulk_test events, 9\u00d710\u2075 events, m_t = 173 GeV. $X=V/B$ = the finite one-loop virtual over the Born of the same event; $X=V$ = the finite one-loop virtual as stored (divided by \u03b1_s/2\u03c0); $X=B$ = the Born |M|\u00b2. The first bin at 346 GeV holds the threshold strata. Look at V/B above 1 TeV against the flat B: V/B keeps rising, from 22 at 515 GeV to 191 at 45 TeV. A fit over \u221as > 2 TeV gives V/B = 1.33 L\u00b2 + 1.47 L + 11.5 with L = ln(s/m_t\u00b2); the leading coefficient matches C_F = 4/3, so the Sudakov double logarithm survives V/B (fit over 7 bins; the log axes show the rise, the fit carries the L\u00b2 shape)."
+}
+},
+{
+"t": 1796405516.199,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uug_me2_coll_y.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"also can you put this comparisons with the other models we were comparing too?\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against the collinear variable y = s_qg/s, over every event of the collinear hard_test strata; e+e- \u2192 u \u016b g. KIT protocol A from scratch on the first 10\u2075 bulk_train events, validation on the last 10\u2075, one seed (42) per transformer run; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the asymptotic (Maitre) factor in its output, the model packaged for KIT. \"LLoCa, eikonal factor\" = \u03bcP LLoCa trained on |M|\u00b2 divided by the emission-scale eikonal factor. \"LLoCa, plain target\" = \u03bcP LLoCa on plain log|M|\u00b2. The three LLoCa arms each at their own 16-trial DyHPO-searched hyperparameters, 1831 steps, batch 16384, float64. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps; \"MLP, raw invariants\" = the same MLP on raw invariants. Cells not at matched compute. Lower is better. The final setup's line (orange) lies below every other arm, at 0.0013 in the deepest bin: 37\u00d7 below the asymptotic factor (0.048) and 385\u00d7 below the MLP on log invariants (0.50)."
+}
+},
+{
+"t": 1796405520.949,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uug_me2_soft_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"also can you put this comparisons with the other models we were comparing too?\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against the soft-gluon energy fraction x = 2E_g/\u221as, over every event of the soft hard_test strata; e+e- \u2192 u \u016b g. KIT protocol A from scratch on the first 10\u2075 bulk_train events, validation on the last 10\u2075, one seed (42) per transformer run; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the asymptotic (Maitre) factor in its output, the model packaged for KIT. \"LLoCa, eikonal factor\" = \u03bcP LLoCa trained on |M|\u00b2 divided by the emission-scale eikonal factor. \"LLoCa, plain target\" = \u03bcP LLoCa on plain log|M|\u00b2. The three LLoCa arms each at their own 16-trial DyHPO-searched hyperparameters, 1831 steps, batch 16384, float64. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps; \"MLP, raw invariants\" = the same MLP on raw invariants. Cells not at matched compute. Lower is better. The final setup is lowest, 0.012 in the deepest bin, against 0.13 for the asymptotic factor and 0.26 for the MLP on log invariants; the plain LLoCa and the raw-invariant MLP sit near 22\u201324."
+}
+},
+{
+"t": 1796405525.449,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uug_me2_bulk_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"also can you put this comparisons with the other models we were comparing too?\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against x = 2E_g/\u221as, over the whole bulk_test (2\u00d710\u2075 events); e+e- \u2192 u \u016b g. KIT protocol A from scratch on the first 10\u2075 bulk_train events, validation on the last 10\u2075, one seed (42) per transformer run; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the asymptotic (Maitre) factor in its output, the model packaged for KIT. \"LLoCa, eikonal factor\" = \u03bcP LLoCa trained on |M|\u00b2 divided by the emission-scale eikonal factor. \"LLoCa, plain target\" = \u03bcP LLoCa on plain log|M|\u00b2. The three LLoCa arms each at their own 16-trial DyHPO-searched hyperparameters, 1831 steps, batch 16384, float64. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps; \"MLP, raw invariants\" = the same MLP on raw invariants. Cells not at matched compute. Lower is better. On the bulk the final setup is lowest at every x: 6.8e-4 overall against 1.8e-3 to 9.0e-3 for the others."
+}
+},
+{
+"t": 1796405529.998,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_coll_gg_y.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"also can you put this comparisons with the other models we were comparing too?\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against y = s_gg/s, over every event of the g \u2192 g g collinear hard_test strata; e+e- \u2192 u \u016b g g. KIT protocol A from scratch on the first 10\u2075 bulk_train events, validation on the last 10\u2075, one seed (42) per transformer run; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the asymptotic (Maitre) factor in its output, the model packaged for KIT. \"LLoCa, eikonal factor\" = \u03bcP LLoCa trained on |M|\u00b2 divided by the emission-scale eikonal factor. \"LLoCa, plain target\" = \u03bcP LLoCa on plain log|M|\u00b2. The three LLoCa arms each at their own 16-trial DyHPO-searched hyperparameters, 1831 steps, batch 16384, float64. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps; \"MLP, raw invariants\" = the same MLP on raw invariants. Cells not at matched compute. Lower is better. The final setup is lowest, 0.035 in the deepest bin, against 0.25 for the asymptotic factor and 0.28 for the MLP on log invariants."
+}
+},
+{
+"t": 1796405534.651,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_coll_qg_y.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"also can you put this comparisons with the other models we were comparing too?\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against y = s_qg/s, over every event of the q \u2192 q g collinear hard_test strata; e+e- \u2192 u \u016b g g. KIT protocol A from scratch on the first 10\u2075 bulk_train events, validation on the last 10\u2075, one seed (42) per transformer run; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the asymptotic (Maitre) factor in its output, the model packaged for KIT. \"LLoCa, eikonal factor\" = \u03bcP LLoCa trained on |M|\u00b2 divided by the emission-scale eikonal factor. \"LLoCa, plain target\" = \u03bcP LLoCa on plain log|M|\u00b2. The three LLoCa arms each at their own 16-trial DyHPO-searched hyperparameters, 1831 steps, batch 16384, float64. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps; \"MLP, raw invariants\" = the same MLP on raw invariants. Cells not at matched compute. Lower is better. In the one limit where the asymptotic factor had lost to the MLP, the final setup is lowest: 0.023 in the deepest bin, against 0.50 (asymptotic factor) and 0.68 (MLP on log invariants)."
+}
+},
+{
+"t": 1796405539.149,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_soft_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"also can you put this comparisons with the other models we were comparing too?\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against the soft-gluon energy fraction x = 2E_g/\u221as, over every event of the soft hard_test strata; e+e- \u2192 u \u016b g g. KIT protocol A from scratch on the first 10\u2075 bulk_train events, validation on the last 10\u2075, one seed (42) per transformer run; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the asymptotic (Maitre) factor in its output, the model packaged for KIT. \"LLoCa, eikonal factor\" = \u03bcP LLoCa trained on |M|\u00b2 divided by the emission-scale eikonal factor. \"LLoCa, plain target\" = \u03bcP LLoCa on plain log|M|\u00b2. The three LLoCa arms each at their own 16-trial DyHPO-searched hyperparameters, 1831 steps, batch 16384, float64. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps; \"MLP, raw invariants\" = the same MLP on raw invariants. Cells not at matched compute. Lower is better. The final setup is lowest, 0.075 in the deepest bin, against 0.54 for the asymptotic factor and 1.7 for the MLP on log invariants."
+}
+},
+{
+"t": 1796405543.65,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_bulk_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"also can you put this comparisons with the other models we were comparing too?\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against x = 2E_g/\u221as of the softer gluon, over the whole bulk_test (2\u00d710\u2075 events); e+e- \u2192 u \u016b g g. KIT protocol A from scratch on the first 10\u2075 bulk_train events, validation on the last 10\u2075, one seed (42) per transformer run; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the asymptotic (Maitre) factor in its output, the model packaged for KIT. \"LLoCa, eikonal factor\" = \u03bcP LLoCa trained on |M|\u00b2 divided by the emission-scale eikonal factor. \"LLoCa, plain target\" = \u03bcP LLoCa on plain log|M|\u00b2. The three LLoCa arms each at their own 16-trial DyHPO-searched hyperparameters, 1831 steps, batch 16384, float64. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps; \"MLP, raw invariants\" = the same MLP on raw invariants. Cells not at matched compute. Lower is better. On the bulk the final setup is lowest: 2.0e-3 against 7.2e-3 for the asymptotic factor and up to 4.9e-2 for the eikonal factor."
+}
+},
+{
+"t": 1796406270.645,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uug_me2_coll_y.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"could you do only lloca with maitre, mlp log invariants, and lgatr slim + R?\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against the collinear variable y = s_qg/s, over every event of the collinear hard_test strata; e+e- \u2192 u \u016b g. KIT protocol A from scratch on the first 10\u2075 bulk_train events, validation on the last 10\u2075; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64, seed 42). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the asymptotic (Maitre) factor in its output, the model packaged for KIT, at its own 16-trial searched hyperparameters, 1831 steps, seed 42. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps. Not at matched compute. Lower is better. L-GATr slim on R stays flat at 1.0e-3 to 1.3e-3 down to y = 1.3e-7, where the LLoCa rises to 4.8e-2 (38\u00d7) and the MLP to 0.50.\nChanged points: the arms \"LLoCa, eikonal factor\", \"LLoCa, plain target\" and \"MLP, raw invariants\" were removed and the y range refit to the three remaining arms; the kept arms' points, names, colours, markers and order are unchanged."
+}
+},
+{
+"t": 1796406275.247,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uug_me2_soft_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"could you do only lloca with maitre, mlp log invariants, and lgatr slim + R?\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against the soft-gluon energy fraction x = 2E_g/\u221as, over every event of the soft hard_test strata; e+e- \u2192 u \u016b g. KIT protocol A from scratch on the first 10\u2075 bulk_train events, validation on the last 10\u2075; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64, seed 42). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the asymptotic (Maitre) factor in its output, the model packaged for KIT, at its own 16-trial searched hyperparameters, 1831 steps, seed 42. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps. Not at matched compute. Lower is better. L-GATr slim on R stays flat at 1.0e-2 to 1.2e-2, while the LLoCa rises from 7.4e-3 at x = 8e-3 to 0.13 at x = 1.3e-7 (10\u00d7) and the MLP to 0.26.\nChanged points: the arms \"LLoCa, eikonal factor\", \"LLoCa, plain target\" and \"MLP, raw invariants\" were removed and the y range refit to the three remaining arms; the kept arms' points, names, colours, markers and order are unchanged."
+}
+},
+{
+"t": 1796406279.747,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uug_me2_bulk_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"could you do only lloca with maitre, mlp log invariants, and lgatr slim + R?\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against x = 2E_g/\u221as, over the whole bulk_test (2\u00d710\u2075 events); e+e- \u2192 u \u016b g. KIT protocol A from scratch on the first 10\u2075 bulk_train events, validation on the last 10\u2075; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64, seed 42). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the asymptotic (Maitre) factor in its output, the model packaged for KIT, at its own 16-trial searched hyperparameters, 1831 steps, seed 42. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps. Not at matched compute. Lower is better. L-GATr slim on R sits at 5.8e-4 to 3.5e-3, below the LLoCa (1.6e-3 to 2.2e-3) except in the lowest-x bin; the MLP is highest (7.9e-3 to 1.6e-2).\nChanged points: the arms \"LLoCa, eikonal factor\", \"LLoCa, plain target\" and \"MLP, raw invariants\" were removed and the y range refit to the three remaining arms; the kept arms' points, names, colours, markers and order are unchanged."
+}
+},
+{
+"t": 1796406284.197,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_coll_gg_y.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"could you do only lloca with maitre, mlp log invariants, and lgatr slim + R?\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against y = s_gg/s, over every event of the g \u2192 g g collinear hard_test strata; e+e- \u2192 u \u016b g g. KIT protocol A from scratch on the first 10\u2075 bulk_train events, validation on the last 10\u2075; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64, seed 42). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the asymptotic (Maitre) factor in its output, the model packaged for KIT, at its own 16-trial searched hyperparameters, 1831 steps, seed 42. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps. Not at matched compute. Lower is better. L-GATr slim on R stays at 1.2e-2 to 3.6e-2, while the LLoCa rises to 0.25 and the MLP to 0.28 at y = 1.3e-7 (7\u00d7 and 8\u00d7).\nChanged points: the arms \"LLoCa, eikonal factor\", \"LLoCa, plain target\" and \"MLP, raw invariants\" were removed and the y range refit to the three remaining arms; the kept arms' points, names, colours, markers and order are unchanged."
+}
+},
+{
+"t": 1796406288.597,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_coll_qg_y.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"could you do only lloca with maitre, mlp log invariants, and lgatr slim + R?\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against y = s_qg/s, over every event of the q \u2192 q g collinear hard_test strata; e+e- \u2192 u \u016b g g. KIT protocol A from scratch on the first 10\u2075 bulk_train events, validation on the last 10\u2075; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64, seed 42). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the asymptotic (Maitre) factor in its output, the model packaged for KIT, at its own 16-trial searched hyperparameters, 1831 steps, seed 42. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps. Not at matched compute. Lower is better. L-GATr slim on R stays at 5.1e-3 to 2.3e-2, while the LLoCa rises to 0.50 and the MLP to 0.68 at y = 1.3e-7 (22\u00d7 and 29\u00d7).\nChanged points: the arms \"LLoCa, eikonal factor\", \"LLoCa, plain target\" and \"MLP, raw invariants\" were removed and the y range refit to the three remaining arms; the kept arms' points, names, colours, markers and order are unchanged."
+}
+},
+{
+"t": 1796406293.099,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_soft_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"could you do only lloca with maitre, mlp log invariants, and lgatr slim + R?\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against the soft-gluon energy fraction x = 2E_g/\u221as, over every event of the soft hard_test strata; e+e- \u2192 u \u016b g g. KIT protocol A from scratch on the first 10\u2075 bulk_train events, validation on the last 10\u2075; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64, seed 42). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the asymptotic (Maitre) factor in its output, the model packaged for KIT, at its own 16-trial searched hyperparameters, 1831 steps, seed 42. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps. Not at matched compute. Lower is better. L-GATr slim on R stays flat at 6.0e-2 to 7.6e-2, while the LLoCa rises to 0.54 and the MLP to 1.7 at x = 1.3e-7 (7\u00d7 and 22\u00d7).\nChanged points: the arms \"LLoCa, eikonal factor\", \"LLoCa, plain target\" and \"MLP, raw invariants\" were removed and the y range refit to the three remaining arms; the kept arms' points, names, colours, markers and order are unchanged."
+}
+},
+{
+"t": 1796406297.5,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_bulk_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"could you do only lloca with maitre, mlp log invariants, and lgatr slim + R?\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against x = 2E_g/\u221as of the softer gluon, over the whole bulk_test (2\u00d710\u2075 events); e+e- \u2192 u \u016b g g. KIT protocol A from scratch on the first 10\u2075 bulk_train events, validation on the last 10\u2075; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64, seed 42). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the asymptotic (Maitre) factor in its output, the model packaged for KIT, at its own 16-trial searched hyperparameters, 1831 steps, seed 42. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps. Not at matched compute. Lower is better. L-GATr slim on R (1.8e-3 to 1.1e-2) is below the LLoCa (6.5e-3 to 3.2e-2) and the MLP (1.8e-2 to 4.4e-2) in every bin.\nChanged points: the arms \"LLoCa, eikonal factor\", \"LLoCa, plain target\" and \"MLP, raw invariants\" were removed and the y range refit to the three remaining arms; the kept arms' points, names, colours, markers and order are unchanged."
+}
+},
+{
+"t": 1796407411.829,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uug_me2_bulk_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" Shown beside the three-arm version sent earlier today. Median |ln(|M|^2_pred/|M|^2_true)| against x = 2E_g/sqrt(s), over the whole bulk_test (2e5 events); e+e- -> u u~ g. KIT protocol A from scratch on the first 1e5 bulk_train events, validation on the last 1e5, one seed (42) per transformer run; 5 bins a decade. L-GATr slim, target R: the final setup (config/ defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64). LLoCa, asymptotic factor: muP LLoCa with the asymptotic (Maitre) factor in its output, the model packaged for KIT. It runs at its own 16-trial DyHPO-searched hyperparameters, 1831 steps, batch 16384, float64. MLP, log invariants: the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0-2, 14400 steps. Training range (grey band): the range of x covered by the training events, from the 0.5% to the 99.5% quantile of the first 1e5 bulk_train events (0.0874 to 0.998; their minimum 0.0226, maximum 1). Lower is better. A curve ends where its arm has no events left in range. Over the bulk, L-GATr slim on R sits at 5.8e-4 to 3.5e-3. That is below the asymptotic-factor LLoCa (1.6e-3 to 2.2e-3) except in the lowest-x bin. The MLP on log invariants is highest (7.9e-3 to 1.6e-2). The three lowest-x bulk bins lie below the band. Changed points: added the training range (grey band, in the legend) and widened the x axis to show it. Labels changed: \"training range\" added; the arms and their points are unchanged."
+}
+},
+{
+"t": 1796407416.124,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uug_me2_coll_y.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" Shown beside the three-arm version sent earlier today. Median |ln(|M|^2_pred/|M|^2_true)| against the collinear variable y = s_qg/s, over every event of the collinear hard_test strata; e+e- -> u u~ g. The arms, setup and seeds are as in the bulk figure: L-GATr slim with target R at the final setup; LLoCa with the asymptotic (Maitre) factor at its own 16-trial DyHPO hyperparameters; MLP on log invariants as the benchmark's reference, median over seeds 0-2. Training range (grey band): from the 0.5% to the 99.5% quantile of y over the first 1e5 bulk_train events (0.0112 to 0.465; minimum 0.01, maximum 0.498). Lower is better. Into the collinear limit, L-GATr slim on R stays flat at 1.0e-3 to 1.3e-3 down to y = 1.3e-7. There the asymptotic-factor LLoCa rises to 4.8e-2 (38x higher) and the MLP on log invariants to 0.50. Every point lies left of the band, so the whole curve is extrapolation. Changed points: added the training range (grey band, in the legend) and widened the x axis. Labels changed: \"training range\" added."
+}
+},
+{
+"t": 1796407419.63,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uug_me2_soft_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" Shown beside the three-arm version sent earlier today. Median |ln(|M|^2_pred/|M|^2_true)| against the soft-gluon energy fraction x = 2E_g/sqrt(s), over every event of the soft hard_test strata; e+e- -> u u~ g. The arms, setup and seeds are as in the bulk figure. Training range (grey band): from the 0.5% to the 99.5% quantile of x over the first 1e5 bulk_train events (0.0874 to 0.998). Lower is better. Into the soft limit, L-GATr slim on R stays flat at 1.0e-2 to 1.2e-2. Over the same range the asymptotic-factor LLoCa rises from 7.4e-3 at x = 8e-3 to 0.13 at x = 1.3e-7 (10x the slim's). The MLP on log invariants rises to 0.26. Every point lies left of the band. Changed points: added the training range (grey band, in the legend) and widened the x axis. Labels changed: \"training range\" added."
+}
+},
+{
+"t": 1796407423.229,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_bulk_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" Shown beside the three-arm version sent earlier today. Median |ln(|M|^2_pred/|M|^2_true)| against x = 2E_g/sqrt(s) of the softer gluon, over the whole bulk_test (2e5 events); e+e- -> u u~ g g. The arms, setup and seeds are as in the u u~ g figures. Training range (grey band): from the 0.5% to the 99.5% quantile over the first 1e5 bulk_train events (0.0691 to 0.792; minimum 0.0334, maximum 0.935). Lower is better. Over the bulk, L-GATr slim on R (1.8e-3 to 1.1e-2) is below the asymptotic-factor LLoCa (6.5e-3 to 3.2e-2) in every bin. It is also below the MLP on log invariants (1.8e-2 to 4.4e-2) in every bin. The two lowest-x bins lie below the band. Changed points: added the training range (grey band, in the legend) and widened the x axis. Labels changed: \"training range\" added."
+}
+},
+{
+"t": 1796407426.532,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_coll_gg_y.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" Shown beside the three-arm version sent earlier today. Median |ln(|M|^2_pred/|M|^2_true)| against y = s_gg/s, over every event of the g -> g g collinear hard_test strata; e+e- -> u u~ g g. The arms, setup and seeds are as in the u u~ g figures. Training range (grey band): from the 0.5% to the 99.5% quantile of y over the first 1e5 bulk_train events (0.0109 to 0.679). Lower is better. L-GATr slim on R stays at 1.2e-2 to 3.6e-2. At y = 1.3e-7 the asymptotic-factor LLoCa rises to 0.25 (7x the slim's) and the MLP on log invariants to 0.28 (8x). Every point lies left of the band. Changed points: added the training range (grey band, in the legend) and widened the x axis. Labels changed: \"training range\" added."
+}
+},
+{
+"t": 1796407429.833,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_coll_qg_y.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" Shown beside the three-arm version sent earlier today. Median |ln(|M|^2_pred/|M|^2_true)| against y = s_qg/s (the smallest quark-gluon pair), over every event of the q -> q g collinear hard_test strata; e+e- -> u u~ g g. The arms, setup and seeds are as in the u u~ g figures. Training range (grey band): from the 0.5% to the 99.5% quantile of y over the first 1e5 bulk_train events (0.0102 to 0.171). Lower is better. L-GATr slim on R stays at 5.1e-3 to 2.3e-2. At y = 1.3e-7 the asymptotic-factor LLoCa rises to 0.50 (22x the slim's) and the MLP on log invariants to 0.68 (29x). Every point lies left of the band. Changed points: added the training range (grey band, in the legend) and widened the x axis. Labels changed: \"training range\" added."
+}
+},
+{
+"t": 1796407433.183,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_soft_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" Shown beside the three-arm version sent earlier today. Median |ln(|M|^2_pred/|M|^2_true)| against the soft-gluon energy fraction x = 2E_g/sqrt(s), over every event of the soft hard_test strata; e+e- -> u u~ g g. The arms, setup and seeds are as in the u u~ g figures. Training range (grey band): from the 0.5% to the 99.5% quantile of the softer gluon's x over the first 1e5 bulk_train events (0.0691 to 0.792). Lower is better. Into the soft limit, L-GATr slim on R stays flat at 6.0e-2 to 7.6e-2. At x = 1.3e-7 the asymptotic-factor LLoCa rises to 0.54 (7x the slim's) and the MLP on log invariants to 1.7 (22x). Every point lies left of the band. Changed points: added the training range (grey band, in the legend) and widened the x axis. Labels changed: \"training range\" added."
+}
+},
+{
+"t": 1796408317.399,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uug_me2_coll_y.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" Median |ln(|M|^2_pred/|M|^2_true)| against y = s_qg/s, for e+e- -> u u~ g. Inside the band the points come from the bulk test events; beyond it, from the collinear test strata. All arms were trained from scratch on the same 1e5 bulk events. L-GATr slim, target R: our final setup, with R = |M|^2 over its soft/collinear antenna factor. LLoCa, asymptotic factor: the Maitre model packaged for KIT. MLP, log invariants: the benchmark's reference MLP. Training range (grey band): from the 0.5% to the 99.5% quantile of the training events. L-GATr slim on R stays flat at about 1e-3 from inside the band down to y = 1e-7. LLoCa rises to 5e-2 and the MLP to 0.5. Changed points: L-GATr slim, target R; LLoCa, asymptotic factor; MLP, log invariants: each gained its bulk points inside the training range, as you asked."
+}
+},
+{
+"t": 1796408320.596,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uug_me2_soft_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" Median |ln(|M|^2_pred/|M|^2_true)| against x = 2E_g/sqrt(s), for e+e- -> u u~ g. Inside the band the points come from the bulk test events; beyond it, from the soft test strata. The arms are as in the collinear figure: L-GATr slim with target R (our final setup); LLoCa with the asymptotic factor (the Maitre model for KIT); the MLP on log invariants (the benchmark's reference). Training range (grey band): from the 0.5% to the 99.5% quantile of the training events. In the soft limit L-GATr slim on R levels off at about 1e-2. LLoCa reaches 0.13 and the MLP 0.26. Changed points: L-GATr slim, target R; LLoCa, asymptotic factor; MLP, log invariants: each gained its bulk points inside the training range, as you asked."
+}
+},
+{
+"t": 1796408323.896,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_coll_gg_y.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" Median |ln(|M|^2_pred/|M|^2_true)| against y = s_gg/s, for e+e- -> u u~ g g. Inside the band the points come from the bulk test events; beyond it, from the g -> g g collinear test strata. The arms are as in the u u~ g figures: L-GATr slim with target R (our final setup); LLoCa with the asymptotic factor (the Maitre model for KIT); the MLP on log invariants (the benchmark's reference). Training range (grey band): from the 0.5% to the 99.5% quantile of the training events. At y = 1e-7, L-GATr slim on R is at 3.6e-2, LLoCa at 0.25 and the MLP at 0.28. Changed points: L-GATr slim, target R; LLoCa, asymptotic factor; MLP, log invariants: each gained its bulk points inside the training range, as you asked."
+}
+},
+{
+"t": 1796408327.14,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_coll_qg_y.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" Median |ln(|M|^2_pred/|M|^2_true)| against y = s_qg/s (the smallest quark-gluon pair), for e+e- -> u u~ g g. Inside the band the points come from the bulk test events; beyond it, from the q -> q g collinear test strata. The arms are as in the u u~ g figures: L-GATr slim with target R (our final setup); LLoCa with the asymptotic factor (the Maitre model for KIT); the MLP on log invariants (the benchmark's reference). Training range (grey band): from the 0.5% to the 99.5% quantile of the training events. At y = 1e-7, L-GATr slim on R is at 2.3e-2, LLoCa at 0.50 and the MLP at 0.68. Changed points: L-GATr slim, target R; LLoCa, asymptotic factor; MLP, log invariants: each gained its bulk points inside the training range, as you asked."
+}
+},
+{
+"t": 1796408330.39,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_soft_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" Median |ln(|M|^2_pred/|M|^2_true)| against x = 2E_g/sqrt(s) of the softer gluon, for e+e- -> u u~ g g. Inside the band the points come from the bulk test events; beyond it, from the soft test strata. The arms are as in the u u~ g figures: L-GATr slim with target R (our final setup); LLoCa with the asymptotic factor (the Maitre model for KIT); the MLP on log invariants (the benchmark's reference). Training range (grey band): from the 0.5% to the 99.5% quantile of the training events. At x = 1e-7, L-GATr slim on R is at 7e-2, LLoCa at 0.54 and the MLP at 1.7. Changed points: L-GATr slim, target R; LLoCa, asymptotic factor; MLP, log invariants: each gained its bulk points inside the training range, as you asked."
+}
+},
+{
+"t": 1796408334.073,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_tt_virt_finite_threshold_beta.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"can we see what V/B does? also can you put this comparisons with the other models we were comparing too?\" and \"Ideally could you also show the training region clearly marked?\" Median |ln(|V|_pred/|V|_true)| against beta = sqrt(1-4m_t^2/s), for e+e- -> t t~ at one loop (V is the finite virtual). Inside the band the points come from the bulk test events; beyond it, from the threshold test strata. All arms were trained from scratch on the same 1e5 bulk events. L-GATr slim, target R: our final setup. L-GATr slim, target V/B: the same run trained on V over the exact Born, with the Born multiplied back. LLoCa, asymptotic factor: the Maitre model packaged for KIT. MLP, log invariants: the benchmark's reference MLP (with log(s-4m_t^2) added on t t~). Training range (grey band): from the 0.5% to the 99.5% quantile of the training events. V/B does not fix the threshold: at beta = 1e-4 it sits at 7.5, level with R (7.3) and 21x LLoCa (0.35). Inside the band V/B is the best arm."
+}
+},
+{
+"t": 1796408337.23,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_tt_virt_finite_sudakov_sqrts.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"can we see what V/B does? also can you put this comparisons with the other models we were comparing too?\" and \"Ideally could you also show the training region clearly marked?\" Median |ln(|V|_pred/|V|_true)| against sqrt(s) in TeV, for e+e- -> t t~ at one loop. Inside the band the points come from the bulk test events; beyond it, from the high-energy test strata. The arms are as in the threshold figure: L-GATr slim with target R; L-GATr slim with target V/B; LLoCa with the asymptotic factor; the MLP on log invariants. Training range (grey band): from the 0.5% to the 99.5% quantile of the training events (0.36 to 1.73 TeV). V/B does not fix high energy either: at 45 TeV it sits at 1.5, level with R (1.6) and 4x LLoCa and the MLP (both 0.37)."
+}
+},
+{
+"t": 1796408339.758,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_tt_virt_finite_bulk_beta.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"can we see what V/B does?\" Median |ln(|V|_pred/|V|_true)| against beta, over the bulk test events only, for e+e- -> t t~ at one loop. The arms are as in the threshold figure: L-GATr slim with target R; L-GATr slim with target V/B; LLoCa with the asymptotic factor; the MLP on log invariants. Training range (grey band): from the 0.5% to the 99.5% quantile of the training events. In the bulk V/B is the best arm. Its median error is 1.5e-4, against 2.7e-4 for R, 5.6e-4 for LLoCa and 4.6e-4 for the MLP."
+}
 }
 ],
 "refused_1203_1204": [
@@ -13679,6 +14185,156 @@
 },
 "n": 51,
 "reason": "PreToolUse:SendUserFile hook error: [command hook 13]: send_check: an earlier figure was refused and must go first, in order (/home/joaquin/work/FA/analysis/preproc_settle/figs/zng_collab_nll_lloca_n2.png): fix it and send it before this one\n",
+"verdict": "wrong",
+"why": ""
+},
+{
+"t": 1796406997.752,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uug_me2_coll_y.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against the collinear variable y = s_qg/s, over every event of the collinear hard_test strata; e+e- \u2192 u \u016b g. KIT protocol A from scratch on the first 10\u2075 bulk_train events; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64, seed 42). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the Maitre asymptotic factor, the model packaged for KIT, at its own 16-trial searched hyperparameters. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps. Not at matched compute. \"training range\" (grey band) = the 0.5% to 99.5% quantiles of y over the training events (0.0112 to 0.465; their minimum is 0.01). Lower is better. Every point lies left of the band, so the whole curve is extrapolation: L-GATr slim on R stays flat at 1.0e-3 to 1.3e-3 down to y = 1.3e-7, where the LLoCa reaches 4.8e-2 (38\u00d7) and the MLP 0.50.\nChanged points: added the training range (grey band, in the legend) and widened the x axis to show it; the arms, their points and the y range rule are unchanged."
+},
+"n": 52,
+"reason": "PreToolUse:SendUserFile hook error: [command hook 13]: send_check: a figure must be one file drawn by a committed tool through ps.save, its legend symbols written in the caption:\n  finalA_all_ee_uug_me2_coll_y.png: its legend [training range | L-GATr slim, target $R$ | LLoCa, asymptotic factor | MLP, log invariants] differs from the sent finalA_all_ee_uug_me2_coll_y.png ([L-GATr slim, target $R$ | LLoCa, asymptotic factor | MLP, log invariants]); a redraw keeps the labels he was sent unless he asked for the change. Add to the caption Labels changed: \"<his words asking for it>\" (verbatim) to send anyway.\n",
+"verdict": "wrong",
+"why": ""
+},
+{
+"t": 1796407002.204,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uug_me2_soft_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against the soft-gluon energy fraction x = 2E_g/\u221as, over every event of the soft hard_test strata; e+e- \u2192 u \u016b g. KIT protocol A from scratch on the first 10\u2075 bulk_train events; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64, seed 42). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the Maitre asymptotic factor, the model packaged for KIT, at its own 16-trial searched hyperparameters. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps. Not at matched compute. \"training range\" (grey band) = the 0.5% to 99.5% quantiles of x over the training events (0.0874 to 0.998; their minimum is 0.0226). Lower is better. Every point lies left of the band: L-GATr slim on R stays flat at 1.0e-2 to 1.2e-2, while the LLoCa rises to 0.13 at x = 1.3e-7 (10\u00d7) and the MLP to 0.26.\nChanged points: added the training range (grey band, in the legend) and widened the x axis to show it; the arms, their points and the y range rule are unchanged."
+},
+"n": 53,
+"reason": "PreToolUse:SendUserFile hook error: [command hook 13]: send_check: a figure must be one file drawn by a committed tool through ps.save, its legend symbols written in the caption:\n  finalA_all_ee_uug_me2_soft_x.png: its legend [training range | L-GATr slim, target $R$ | LLoCa, asymptotic factor | MLP, log invariants] differs from the sent finalA_all_ee_uug_me2_soft_x.png ([L-GATr slim, target $R$ | LLoCa, asymptotic factor | MLP, log invariants]); a redraw keeps the labels he was sent unless he asked for the change. Add to the caption Labels changed: \"<his words asking for it>\" (verbatim) to send anyway.\n",
+"verdict": "wrong",
+"why": ""
+},
+{
+"t": 1796407006.96,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uug_me2_bulk_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against x = 2E_g/\u221as, over the whole bulk_test (2\u00d710\u2075 events); e+e- \u2192 u \u016b g. KIT protocol A from scratch on the first 10\u2075 bulk_train events; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64, seed 42). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the Maitre asymptotic factor, the model packaged for KIT, at its own 16-trial searched hyperparameters. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps. Not at matched compute. \"training range\" (grey band) = the 0.5% to 99.5% quantiles of x over the training events (0.0874 to 0.998; their minimum is 0.0226). Lower is better. Inside the band L-GATr slim on R is lowest; the three lowest-x bins (x = 0.035, 0.052, 0.084) lie below the band, in the training events' 0.5% tail, and every arm is worst there (L-GATr slim 3.5e-3 at x = 0.035, the one bin where the LLoCa, 2.2e-3, is lower).\nChanged points: added the training range (grey band, in the legend) and widened the x axis to show it; the arms, their points and the y range rule are unchanged."
+},
+"n": 54,
+"reason": "PreToolUse:SendUserFile hook error: [command hook 13]: send_check: a figure must be one file drawn by a committed tool through ps.save, its legend symbols written in the caption:\n  finalA_all_ee_uug_me2_bulk_x.png: its legend [training range | L-GATr slim, target $R$ | LLoCa, asymptotic factor | MLP, log invariants] differs from the sent finalA_all_ee_uug_me2_bulk_x.png ([L-GATr slim, target $R$ | LLoCa, asymptotic factor | MLP, log invariants]); a redraw keeps the labels he was sent unless he asked for the change. Add to the caption Labels changed: \"<his words asking for it>\" (verbatim) to send anyway.\n",
+"verdict": "wrong",
+"why": ""
+},
+{
+"t": 1796407011.304,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_coll_gg_y.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against y = s_gg/s, over every event of the g \u2192 g g collinear hard_test strata; e+e- \u2192 u \u016b g g. KIT protocol A from scratch on the first 10\u2075 bulk_train events; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64, seed 42). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the Maitre asymptotic factor, the model packaged for KIT, at its own 16-trial searched hyperparameters. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps. Not at matched compute. \"training range\" (grey band) = the 0.5% to 99.5% quantiles of y over the training events (0.0109 to 0.679; their minimum is 0.01). Lower is better. Every point lies left of the band: L-GATr slim on R stays at 1.2e-2 to 3.6e-2, while the LLoCa rises to 0.25 and the MLP to 0.28 at y = 1.3e-7 (7\u00d7 and 8\u00d7).\nChanged points: added the training range (grey band, in the legend) and widened the x axis to show it; the arms, their points and the y range rule are unchanged."
+},
+"n": 55,
+"reason": "PreToolUse:SendUserFile hook error: [command hook 13]: send_check: a figure must be one file drawn by a committed tool through ps.save, its legend symbols written in the caption:\n  finalA_all_ee_uugg_me2_coll_gg_y.png: its legend [training range | L-GATr slim, target $R$ | LLoCa, asymptotic factor | MLP, log invariants] differs from the sent finalA_all_ee_uugg_me2_coll_gg_y.png ([L-GATr slim, target $R$ | LLoCa, asymptotic factor | MLP, log invariants]); a redraw keeps the labels he was sent unless he asked for the change. Add to the caption Labels changed: \"<his words asking for it>\" (verbatim) to send anyway.\n",
+"verdict": "wrong",
+"why": ""
+},
+{
+"t": 1796407015.854,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_coll_qg_y.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against y = s_qg/s (the smallest quark\u2013gluon pair), over every event of the q \u2192 q g collinear hard_test strata; e+e- \u2192 u \u016b g g. KIT protocol A from scratch on the first 10\u2075 bulk_train events; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64, seed 42). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the Maitre asymptotic factor, the model packaged for KIT, at its own 16-trial searched hyperparameters. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps. Not at matched compute. \"training range\" (grey band) = the 0.5% to 99.5% quantiles of y over the training events (0.0102 to 0.171; their minimum is 0.01). Lower is better. Every point lies left of the band: L-GATr slim on R stays at 5.1e-3 to 2.3e-2, while the LLoCa rises to 0.50 and the MLP to 0.68 at y = 1.3e-7 (22\u00d7 and 29\u00d7).\nChanged points: added the training range (grey band, in the legend) and widened the x axis to show it; the arms, their points and the y range rule are unchanged."
+},
+"n": 56,
+"reason": "PreToolUse:SendUserFile hook error: [command hook 13]: send_check: a figure must be one file drawn by a committed tool through ps.save, its legend symbols written in the caption:\n  finalA_all_ee_uugg_me2_coll_qg_y.png: its legend [training range | L-GATr slim, target $R$ | LLoCa, asymptotic factor | MLP, log invariants] differs from the sent finalA_all_ee_uugg_me2_coll_qg_y.png ([L-GATr slim, target $R$ | LLoCa, asymptotic factor | MLP, log invariants]); a redraw keeps the labels he was sent unless he asked for the change. Add to the caption Labels changed: \"<his words asking for it>\" (verbatim) to send anyway.\n",
+"verdict": "wrong",
+"why": ""
+},
+{
+"t": 1796407020.304,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_soft_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against the soft-gluon energy fraction x = 2E_g/\u221as, over every event of the soft hard_test strata; e+e- \u2192 u \u016b g g. KIT protocol A from scratch on the first 10\u2075 bulk_train events; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64, seed 42). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the Maitre asymptotic factor, the model packaged for KIT, at its own 16-trial searched hyperparameters. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps. Not at matched compute. \"training range\" (grey band) = the 0.5% to 99.5% quantiles of the softer gluon's x over the training events (0.0691 to 0.792; their minimum is 0.0334). Lower is better. Every point lies left of the band: L-GATr slim on R stays flat at 6.0e-2 to 7.6e-2, while the LLoCa rises to 0.54 and the MLP to 1.7 at x = 1.3e-7 (7\u00d7 and 22\u00d7).\nChanged points: added the training range (grey band, in the legend) and widened the x axis to show it; the arms, their points and the y range rule are unchanged."
+},
+"n": 57,
+"reason": "PreToolUse:SendUserFile hook error: [command hook 13]: send_check: a figure must be one file drawn by a committed tool through ps.save, its legend symbols written in the caption:\n  finalA_all_ee_uugg_me2_soft_x.png: its legend [training range | L-GATr slim, target $R$ | LLoCa, asymptotic factor | MLP, log invariants] differs from the sent finalA_all_ee_uugg_me2_soft_x.png ([L-GATr slim, target $R$ | LLoCa, asymptotic factor | MLP, log invariants]); a redraw keeps the labels he was sent unless he asked for the change. Add to the caption Labels changed: \"<his words asking for it>\" (verbatim) to send anyway.\n",
+"verdict": "wrong",
+"why": ""
+},
+{
+"t": 1796407024.765,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_bulk_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" Median |ln(|M|\u00b2_pred/|M|\u00b2_true)| against x = 2E_g/\u221as of the softer gluon, over the whole bulk_test (2\u00d710\u2075 events); e+e- \u2192 u \u016b g g. KIT protocol A from scratch on the first 10\u2075 bulk_train events; 5 bins a decade. \"L-GATr slim, target R\" = the final setup (config defaults, target R of eq. 3, lr 4.61e-2 from the lr law, not searched, 1831 steps, batch 16384, float64, seed 42). \"LLoCa, asymptotic factor\" = \u03bcP LLoCa with the Maitre asymptotic factor, the model packaged for KIT, at its own 16-trial searched hyperparameters. \"MLP, log invariants\" = the benchmark authors' reference MLP on log invariants, our rerun, median over seeds 0\u20132, 14400 steps. Not at matched compute. \"training range\" (grey band) = the 0.5% to 99.5% quantiles of the softer gluon's x over the training events (0.0691 to 0.792; their minimum is 0.0334). Lower is better. L-GATr slim on R is lowest in every bin; the two lowest-x bins (x = 0.038, 0.055) lie below the band, in the training events' 0.5% tail, and every arm is worst there (1.1e-2 for L-GATr slim).\nChanged points: added the training range (grey band, in the legend) and widened the x axis to show it; the arms, their points and the y range rule are unchanged."
+},
+"n": 58,
+"reason": "PreToolUse:SendUserFile hook error: [command hook 13]: send_check: a figure must be one file drawn by a committed tool through ps.save, its legend symbols written in the caption:\n  finalA_all_ee_uugg_me2_bulk_x.png: its legend [training range | L-GATr slim, target $R$ | LLoCa, asymptotic factor | MLP, log invariants] differs from the sent finalA_all_ee_uugg_me2_bulk_x.png ([L-GATr slim, target $R$ | LLoCa, asymptotic factor | MLP, log invariants]); a redraw keeps the labels he was sent unless he asked for the change. Add to the caption Labels changed: \"<his words asking for it>\" (verbatim) to send anyway.\n",
+"verdict": "wrong",
+"why": ""
+},
+{
+"t": 1796408292.621,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uug_me2_coll_y.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" This replaces the empty-band version sent at ~19:20. Median |ln(|M|^2_pred/|M|^2_true)| against y = s_qg/s, for e+e- -> u u~ g. Inside and near the band the points come from the bulk_test events (2e5) binned in y; beyond the band they come from every collinear hard_test event. KIT protocol A: trained from scratch on the first 1e5 bulk_train events, validated on the last 1e5, one seed (42) per transformer run, 5 bins a decade. L-GATr slim, target R: our final setup (config/ defaults; R is |M|^2 divided by its soft/collinear antenna factor and made dimensionless with s; lr 4.61e-2 from the lr law, 1831 steps, batch 16384, float64). LLoCa, asymptotic factor: muP LLoCa with the Maitre asymptotic factor in its output, the model packaged for KIT, at its own 16-trial searched hyperparameters, 1831 steps. MLP, log invariants: the benchmark authors' reference MLP, our rerun, median over seeds 0-2, 14400 steps. Training range (grey band): from the 0.5% to the 99.5% quantile of y over the training events (0.0112 to 0.465). Lower is better. Inside the band L-GATr slim on R is at about 7e-4, LLoCa at about 2e-3 and the MLP at about 8e-3. Into the collinear limit L-GATr slim on R stays flat at 1.0e-3 to 1.3e-3 down to y = 1.3e-7. There LLoCa rises to 4.8e-2 (38x higher) and the MLP to 0.50. Changed points: every arm now also has its bulk_test points inside and around the training range, joined to its hard-strata points; the y range is fitted to the data."
+},
+"n": 59,
+"reason": "PreToolUse:SendUserFile hook error: [command hook 14]: send_check: a figure must be one file drawn by a committed tool through ps.save, its legend symbols written in the caption:\n  finalA_all_ee_uug_me2_coll_y.png: against the sent finalA_all_ee_uug_me2_coll_y.png these points moved; the caption's \"Changed points:\" names each moved series by its legend label, with why (a redraw changes only what Joaquin asked):\n    LLoCa, asymptotic factor (panel 1): x=0.01291 added (0.002527); x=0.02048 added (0.001535); x=0.03245 added (0.0015); x=0.05117 added (0.001796); x=0.08134 added (0.001853); x=0.1282 added (0.001694); x=0.2016 added (0.001754); x=0.3095 added (0.001752); x=0.4281 added (0.002109)\n    MLP, log invariants (panel 1): x=0.01291 added (0.01062); x=0.02048 added (0.009151); x=0.03245 added (0.008369); x=0.05117 added (0.008407); x=0.08134 added (0.008454); x=0.1282 added (0.008287); x=0.2016 added (0.007967); x=0.3095 added (0.007807); x=0.4281 added (0.00789)\n",
+"verdict": "wrong",
+"why": ""
+},
+{
+"t": 1796408297.056,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uug_me2_soft_x.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" This replaces the empty-band version sent at ~19:20. Median |ln(|M|^2_pred/|M|^2_true)| against the gluon energy fraction x = 2E_g/sqrt(s), for e+e- -> u u~ g. Inside and near the band the points come from the bulk_test events (2e5) binned in x; beyond the band they come from every soft hard_test event. The arms and setup are as in the collinear figure: L-GATr slim with target R (|M|^2 over its soft/collinear antenna factor, dimensionless), our final setup; LLoCa with the Maitre asymptotic factor, the model packaged for KIT; the MLP on log invariants, the benchmark's reference, median over seeds 0-2. One seed (42) per transformer run, trained from scratch on 1e5 bulk events. Training range (grey band): from the 0.5% to the 99.5% quantile of x over the training events (0.0874 to 0.998). Lower is better. Inside the band all three arms are at 1e-3 to 1e-2. Into the soft limit L-GATr slim on R levels off at 1.0e-2 to 1.2e-2. LLoCa rises to 0.13 at x = 1.3e-7, 10x the slim's, and the MLP to 0.26. Changed points: every arm now also has its bulk_test points inside and around the training range, joined to its hard-strata points; the y range is fitted to the data."
+},
+"n": 60,
+"reason": "PreToolUse:SendUserFile hook error: [command hook 14]: send_check: a figure must be one file drawn by a committed tool through ps.save, its legend symbols written in the caption:\n  finalA_all_ee_uug_me2_soft_x.png: against the sent finalA_all_ee_uug_me2_soft_x.png these points moved; the caption's \"Changed points:\" names each moved series by its legend label, with why (a redraw changes only what Joaquin asked):\n    LLoCa, asymptotic factor (panel 1): x=0.03485 added (0.002165); x=0.05247 added (0.001902); x=0.08383 added (0.001763); x=0.1332 added (0.001644); x=0.211 added (0.00166); x=0.3333 added (0.001694); x=0.5287 added (0.00169); x=0.8369 added (0.001818)\n    MLP, log invariants (panel 1): x=0.03485 added (0.0163); x=0.05247 added (0.01208); x=0.08383 added (0.01122); x=0.1332 added (0.01023); x=0.211 added (0.008784); x=0.3333 added (0.008167); x=0.5287 added (0.00786); x=0.8369 added (0.00824)\n",
+"verdict": "wrong",
+"why": ""
+},
+{
+"t": 1796408301.214,
+"input": {
+"files": [
+"/home/joaquin/work/FA/analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_coll_gg_y.png"
+],
+"status": "normal",
+"display": "render",
+"caption": "Your words (2026-12-04): \"Ideally could you also show the training region clearly marked? not only the extrapolations.\" This replaces the empty-band version sent at ~19:20. Median |ln(|M|^2_pred/|M|^2_true)| against y = s_gg/s, for e+e- -> u u~ g g. Inside and near the band the points come from the bulk_test events binned in y; beyond the band they come from every g -> g g collinear hard_test event. The arms and setup are as in the u u~ g figures: L-GATr slim with target R (|M|^2 over its soft/collinear antenna factor, dimensionless), our final setup; LLoCa with the Maitre asymptotic factor, the KIT package; the MLP on log invariants, median over seeds 0-2. Training range (grey band): from the 0.5% to the 99.5% quantile of y over the training events (0.0109 to 0.679). Lower is better. Inside the band L-GATr slim on R is at about 2e-3. In the limit it stays at 1.2e-2 to 3.6e-2. At y = 1.3e-7 LLoCa rises to 0.25 (7x the slim's) and the MLP to 0.28 (8x). Changed points: every arm now also has its bulk_test points inside and around the training range, joined to its hard-strata points; the y range is fitted to the data."
+},
+"n": 61,
+"reason": "PreToolUse:SendUserFile hook error: [command hook 14]: send_check: a figure must be one file drawn by a committed tool through ps.save, its legend symbols written in the caption:\n  finalA_all_ee_uugg_me2_coll_gg_y.png: against the sent finalA_all_ee_uugg_me2_coll_gg_y.png these points moved; the caption's \"Changed points:\" names each moved series by its legend label, with why (a redraw changes only what Joaquin asked):\n    LLoCa, asymptotic factor (panel 1): x=0.01289 added (0.01048); x=0.02045 added (0.008192); x=0.03231 added (0.007134); x=0.05119 added (0.006553); x=0.08082 added (0.006259); x=0.1269 added (0.006418); x=0.1995 added (0.006741); x=0.3097 added (0.00777); x=0.4707 added (0.01099); x=0.6803 added (0.02184)\n    MLP, log invariants (panel 1): x=0.01289 added (0.02478); x=0.02045 added (0.02185); x=0.03231 added (0.01999); x=0.05119 added (0.01886); x=0.08082 added (0.0186); x=0.1269 added (0.0182); x=0.1995 added (0.01819); x=0.3097 added (0.01855); x=0.4707 added (0.02019); x=0.6803 added (0.02805)\n",
 "verdict": "wrong",
 "why": ""
 }

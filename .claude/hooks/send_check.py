@@ -627,9 +627,9 @@ def legend_findings(tool_input, cwd, drafts=None):
         old = stem_sent(p) or []
         miss = ["%s (%s)" % (l, ", ".join(undefined_symbols(l, cap_text))) for l in labels
                 if norm(l) and not plain_words(l) and l not in old and not defined_in(l, cap_text)]
-        if miss:
-            bad.append("%s: the caption never writes these symbols of its legend entries: %s (the legend holds: %s)"
-                       % (p, " | ".join(miss), " | ".join(labels)))
+        if miss:    # caption wording: a note, never a refusal (Joaquin 2026-12-04)
+            NOTES.append("%s: the caption never writes these symbols of its legend entries: %s (the legend holds: %s)"
+                         % (os.path.basename(p), " | ".join(miss), " | ".join(labels)))
     return bad, shown
 
 
@@ -985,8 +985,9 @@ def evaluate(ev, terms, cwd):
     NOTES.extend(axes_findings(ti, cwd) + resend_findings(ti, cwd))
     lg, shown = legend_findings(ti, cwd)
     lg += objective_findings(ti, cwd, NOTES)
-    lg += label_findings(ti, cwd)
-    lg += changed_points_findings(ti, cwd)
+    NOTES.extend(label_findings(ti, cwd) + changed_points_findings(ti, cwd))   # notes, never refusals (2026-12-04)
+    lg += [os.path.join(cwd, p) + ": file does not exist" for p in sent_files(ti, (".png",))
+           if not os.path.exists(p if os.path.isabs(p) else os.path.join(cwd, p))]
     if lg:
         sys.stderr.write("send_check: a figure must be one file drawn by a committed tool through ps.save, its legend "
                          "symbols written in the caption:\n  " + "\n  ".join(lg) + "\n")
