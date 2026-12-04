@@ -36907,23 +36907,29 @@ entries:
         save: true use_mlflow: false save_source: true ema: false'
       at: '2026-12-04T13:40:25+00:00'
       by: ac76f1bf2c08b9b3e
-    - text: 'Maitre runs'' data: KIT file via job_kit.sh recipe: first 1e5 of bulk_train for training, last 1e5 of bulk_train
-        validation, 2e5 bulk_test; scored by tools/kit_predict.py (every hard_test stratum + bulk_test, the benchmark''s evaluate.py)'
-      src: scripts/job_kit.sh:15-27
-      cited: '# <n_train>  the first n_train events of bulk_train; validation is the last 1e5 of bulk_train (bulk-only early
-        #            stopping), test the 2e5 of bulk_test # <mode>     A        protocol A from scratch, on the model and
-        inputs of the catalog pretraining (its saved #                     config.yaml is the base config, so every setting
-        not overridden here is the parent''s); #                     training.lr is the parent''s lr law at <steps>, 7.82114e-3
-        (steps/17056)^-0.55, times the #                     transfer study''s D factor (as scripts/job_data_saving.sh); a
-        training.lr=... argument wins #            A_ft     protocol A fine-tuned from KIT_PARENT (a pretraining with the
-        target''s family held out), at the A #                     runs'' lr (fine_tune.lr_scale=1.0; the parent config''s
-        0.1 would change the lr with the start) #            B        protocol B: continued from the protocol A run KIT_FROM
-        (its config is the base, its best #                     weights the start, its target and off-shellness stats kept)
-        with every hard_train stratum #                     added to the train split (dataset kit_<file>__<target>__hard:
+    - text: 'Maitre runs'' data and scoring: job_kit.sh recipe trains on the first 1e5 of bulk_train, validates on the last
+        1e5, tests on 2e5 bulk_test; then tools/kit_predict.py predicts every hard_test stratum and bulk_test and runs the
+        benchmark''s evaluate.py'
+      src: scripts/job_kit.sh:9-27
+      cited: '# benchmark scores (tools/kit_predict.py: predictions on every hard_test stratum and bulk_test, the benchmark''s
+        own # evaluate.py). #     site submit <site|auto> FA scripts/job_kit.sh -- <dataset> <n_train> <steps> <mode> [key=value
+        ...] # KIT_EXTRA_DS (below), KIT_LR_SCALE (A_ft, default 1.0; the lr-axis check of the A_ft design runs 0.1) and KIT_FROM
+        (B, B_bulk) and KIT_PARENT (A_ft) reach the job only through `site submit --env KIT_FROM=<run dir>`: a # shell variable
+        set before `site submit` is not exported to the job (12 B jobs failed so, 2026-11-10). # <dataset>  kit_<file>__<target>,
+        e.g. kit_ee_uug__me2, kit_ee_tt__virt_finite # <n_train>  the first n_train events of bulk_train; validation is the
+        last 1e5 of bulk_train (bulk-only early #            stopping), test the 2e5 of bulk_test # <mode>     A        protocol
+        A from scratch, on the model and inputs of the catalog pretraining (its saved #                     config.yaml is
+        the base config, so every setting not overridden here is the parent''s); #                     training.lr is the
+        parent''s lr law at <steps>, 7.82114e-3 (steps/17056)^-0.55, times the #                     transfer study''s D factor
+        (as scripts/job_data_saving.sh); a training.lr=... argument wins #            A_ft     protocol A fine-tuned from
+        KIT_PARENT (a pretraining with the target''s family held out), at the A #                     runs'' lr (fine_tune.lr_scale=1.0;
+        the parent config''s 0.1 would change the lr with the start) #            B        protocol B: continued from the
+        protocol A run KIT_FROM (its config is the base, its best #                     weights the start, its target and
+        off-shellness stats kept) with every hard_train stratum #                     added to the train split (dataset kit_<file>__<target>__hard:
         the first 90% of each stratum; #                     validation is bulk plus the last 10%, so the checkpoint sees
         the hard fit) #            B_bulk   B''s matched control: the same continuation from KIT_FROM (same steps, lr and
         restart) on the'
-      at: '2026-12-04T13:38:24+00:00'
+      at: '2026-12-04T13:40:26+00:00'
       by: ac76f1bf2c08b9b3e
     - text: 'Final setup (config/ defaults, D706/D721/D737/D738): model lgatr_slim (MuPLGATrSlim, layout 2.0, input_asym_factor
         false)'
