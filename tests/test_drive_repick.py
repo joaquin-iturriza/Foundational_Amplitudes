@@ -171,3 +171,10 @@ def test_unprobed_home_moves_when_its_queue_age_says_stalled():
     assert drive.repick_dest("jeanzay", rows, 8.7, queued_h=5.0) is None        # young trial: keeps its place
     rows = [row("jeanzay", state="DOWN"), row("ccin2p3", wait_h=20)]
     assert drive.repick_dest("jeanzay", rows, 8.7, queued_h=10.5) is None       # nowhere clearly sooner
+
+
+def test_priority_held_home_moves():
+    # Jean Zay 2026-12-04: 51 GPUs fit 40G, Slurm's wait 20.7 h, 4 of mine running, the trial queued 12 h; CC 2 fit now
+    rows = [row("jeanzay", wait_h=20.7, slots=51, mine_run=4, mine_q=12), row("ccin2p3", wait_h=10.9, slots=2)]
+    assert drive.repick_dest("jeanzay", rows, 8.7, queued_h=12.0, stalled_only=True) == "ccin2p3"
+    assert drive.repick_dest("jeanzay", rows, 8.7, queued_h=2.0) is None          # young: the free slot stands
