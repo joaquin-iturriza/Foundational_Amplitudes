@@ -1,0 +1,26 @@
+#!/bin/bash
+#SBATCH --job-name=kit_cpucheck
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=16G
+#SBATCH --time=04:00:00
+#SBATCH --output=kit_cpucheck_%j.out
+#SBATCH --error=kit_cpucheck_%j.out
+# kit_benchmark's held-out-parent CPU check as a registered CPU job with host memory (the same two commands as the
+# `site run --job` checks ccj_7ce4435370e4 / ccj_cb6434792d19, the latter OOM-killed at 2 GB in its plotting stage):
+# 2 iterations of the parent on a few events, then the A_ft fine-tune on it.
+#   site submit ccin2p3 FA scripts/job_kit_cpucheck.sh --item kit_benchmark --est-gpu-hours 0 --hdr=--gres= --hdr=--partition=htc --env CHECK=tt|qqg
+set -e
+_CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
+source "$_CCORCH_ROOT/sites/activate.sh"
+cd "$PROJECT_DIR"
+Q="data.train_subsample=200 data.eval_subsample=200 training.batchsize=64 evaluation.batchsize=256 evaluation.train_subsample=200"
+case "$CHECK" in
+  tt)  P="heldout base=defaults tag=kittt_final_zz_cpucheck3 iters=2 lr=0.0043"; K=dsave_parent_heldout_kittt_final_zz_cpucheck3
+       F="kit_ee_tt__virt_finite 2000 2 A_ft"; T=zz_cpucheck_ftfinal3 ;;
+  qqg) P="finale base=defaults recipe=recipes/transfer_finale_kit_heldout_qqg.yaml tag=kitqqg_final_zz_cpucheck2 iters=2 lr=0.00133"
+       K=dsave_parent_finale_kitqqg_final_zz_cpucheck2; F="kit_ee_uug__me2 2000 2 A_ft"; T=zz_cpucheck_ftfinal2 ;;
+  *) echo "CHECK=tt|qqg"; exit 2 ;;
+esac
+bash scripts/job_datasaving_parent.sh $P $Q
+env KIT_PARENT=runs/data_saving/$K KIT_SELECT=config KIT_NVAL=2000 KIT_NTEST=2000 KIT_NO_SCORE=1 \
+  bash scripts/job_kit.sh $F training.lr=0.01114 training.batchsize=64 evaluation.batchsize=256 evaluation.train_subsample=500 tag=$T
