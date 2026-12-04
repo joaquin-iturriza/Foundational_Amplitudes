@@ -171,9 +171,42 @@ def _read():
     d = (yaml.load(open(PLAN_FILE), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
          if os.path.exists(PLAN_FILE) else None) or {}
     d.setdefault("entries", [])
+    _kit_merge(d)
     st = json.load(open(STATE_FILE)) if os.path.exists(STATE_FILE) else {}
     ledger_sync(d)
     return d, st
+
+
+KIT_ID = "kit_twoloop_data"
+KIT_FILE = "backups/kit_2026-12-04/plan_kit_twoloop_data.yaml"     # gitignored (/backups/); KIT text never enters plan.yaml
+KIT_PUBLIC = ("id", "title", "question", "status", "quotes", "decisions", "match", "owner", "done_when", "notes_ref",
+              "blocks", "blocks_steps", "waiting_since", "private")
+
+
+def _kit_path():
+    return os.path.join(os.path.dirname(os.path.dirname(PLAN_FILE)), KIT_FILE)
+
+
+def _kit_merge(d):
+    """Merge kit_twoloop_data's private free-text fields back in for reading."""
+    for e in d["entries"]:
+        if e.get("id") == KIT_ID and os.path.exists(_kit_path()):
+            e.update(yaml.safe_load(open(_kit_path())) or {})
+
+
+def _kit_split(d):
+    """The plan to write: kit_twoloop_data keeps only structural fields plus a pointer; the rest goes to KIT_FILE."""
+    out = dict(d, entries=[])
+    for e in d["entries"]:
+        if e.get("id") == KIT_ID:
+            priv = {k: v for k, v in e.items() if k not in KIT_PUBLIC}
+            e = {k: v for k, v in e.items() if k in KIT_PUBLIC}
+            e["private"] = KIT_FILE
+            os.makedirs(os.path.dirname(_kit_path()), exist_ok=True)
+            _write_atomic(_kit_path(), yaml.dump(priv, Dumper=getattr(yaml, "CSafeDumper", yaml.SafeDumper),
+                                                 sort_keys=False, allow_unicode=True, width=120))
+        out["entries"].append(e)
+    return out
 
 
 def ledger_sync(d):
@@ -236,8 +269,8 @@ def transaction(write=True):
         yield d, st
         if write:
             text = ("# The plan: the only source of truth for open work. Edit through tools/plan.py.\n"
-                    + yaml.dump(d, Dumper=getattr(yaml, "CSafeDumper", yaml.SafeDumper), sort_keys=False,
-                                allow_unicode=True, width=120))
+                    + yaml.dump(_kit_split(d), Dumper=getattr(yaml, "CSafeDumper", yaml.SafeDumper),
+                                sort_keys=False, allow_unicode=True, width=120))
             _kit_guard(text)
             _write_atomic(PLAN_FILE, text)
             _write_atomic(STATE_FILE, json.dumps(st, indent=1, sort_keys=True))
