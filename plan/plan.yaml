@@ -86747,6 +86747,18 @@ entries:
       rule (finding 2026-12-02T12:23); noise floor 0.011 <- measured MC noise of g g -> H H (median relative error 0.0207
       on bulk_train); 16000 steps at D >= 10^3.5 <- D758; 3 seeds <- D633; 8 trials over [c/10, 10c], batch searched, parents
       unsearched <- D814
+    passed_at: '2026-12-04T20:08:22+00:00'
+    reviewer: 'Re-check of the 20:07 version against D814 (''8 but over the larger window ... pretrainings don''t need searching
+      ... BS should be searched too'') and D816 (neutral names). Read in worktrees/wt-kit2l-transfer @845f8e21a. 102 configs
+      = 76 searches + 19 arm-2 cells from the seed-43 tree parent + 7 parents. sweep_config_ho2_ftTL_ggtt_n1000: lr [4.433e-4,
+      4.433e-2], batch 31/125/500, the same as the one-loop sibling ltumk_shstd_ftTLvb_gg_ttbar_nlo_d6. Scratch u u~ g g at
+      D = 90000: lr [3.5e-4, 0.177], batch 256..16384, 16000 steps, 2:30 limit. Parent ho2_pre_TLL_uugg: n_trials 1, training.lr
+      0.00133, search_space [], 64000 steps. Loader kit_hardps.py: train is the first n of bulk_train, val is the last n of
+      bulk_train, test is bulk_test, with disjointness asserts. A parent''s 1000 bulk_test rows are used for evaluation only.
+      Checks 2 and 3 and the outcome are unchanged from the version passed earlier: ZZ 1.2e-4 vs 3.3e-4 outside the parent-seed-widened
+      bands, uudd inside them at all 5 D; 3 seeds plus the seed-43 tree parent; g g -> H H noise floor ~0.011 from a median
+      relative error of 0.0207. Cost ~281 GPU-h (431 at the time-limit bound) goes to Joaquin before submission. Check 5 terms
+      as before: two-loop, 2-loop, twoloop, ''two loop'', hhgrid, H2, kit.'
 - id: loop_r
   title: An R-like target for one-loop amplitudes
   question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov
