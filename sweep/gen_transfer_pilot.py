@@ -259,6 +259,14 @@ def canon_lr(setting, T, k=None, bsp=()):
     return {"name": "training.lr", "type": "float_log"}, {k_: v for k_, v in law.items() if v is not None}
 
 
+def fixed_lr(setting, T, k):
+    """--fixed-lr (D785, Joaquin 2026-12-04 "Yes, don't search for now"): training.lr at the lr law's centre for the
+    cell's steps and D, at the batch the loader runs (B_eff = min(training.batchsize, D/2), experiment.py's cap);
+    a fine-tune's law is for training.lr x lr_scale, and lr_scale is 1.0 here."""
+    D = round(10 ** (k / 2))
+    return float(f"{lr_centre(setting, T, D, batchsize=int(FIXED['training.batchsize']), n_processes=1 if setting == 'scratch' else None):.3g}")
+
+
 def write(name, recipe, T, space, extra=None, head="", n_trials=None, seed=42, lr_law=None):
     fixed = dict(FIXED, **{"data.processes_file": f"${{PROJECT_DIR}}/recipes/{recipe}"}, **(extra or {}))
     m_ = str(fixed.get("model", "lloca"))   # a network with no known rate is refused (KeyError)
@@ -331,12 +339,17 @@ def main():
     ap.add_argument("--canonical", action="store_true",
                     help="the decided setup (CANON: Muon, HETEROSC, R as in eq. 3, the template's space, lr from "
                          "sweep/lr_law.py); cells need --family and --bw-off")
+    ap.add_argument("--fixed-lr", action="store_true",
+                    help="with --canonical cells: no search (D785): training.lr fixed at the lr law's centre, n_trials 1; "
+                         "each seed is one detached trial (run_trial --detached --hp seed=S)")
     ap.add_argument("--vob", action="store_true", help="with --canonical: the V/B x exact Born arm (R off)")
     ap.add_argument("--ltu-pre", action="store_true", help="with --canonical: MK's four pretraining configs (<--family or ltu_pre_slim>_<X>)")
     a = ap.parse_args()
     if a.set and not a.family:   # a --set cell must not share the default family's names and overwrite its configs
         ap.error("--set needs --family (a name prefix of its own)")
     if a.canonical:
+        if a.fixed_lr and a.batch_search:
+            ap.error("--fixed-lr runs no search (D785): drop --batch-search")
         if not a.ltu_pre and not (a.family and a.bw_off):
             ap.error("--canonical cells need --family (a name prefix of their own) and --bw-off (R never stacks on the "
                      "propagator factors: no decision covers it)")
@@ -440,10 +453,13 @@ def main():
                 tag = "" if not a.lr_shift else "h" if a.lr_shift == 0.5 else f"h{round(a.lr_shift * 10)}"   # scrh: +0.5, scrh10: +1
                 name = f"{a.family or pfx + '_scr' + tag}{hz}_{p}_d{k}"
                 lr, law = canon_lr("scratch", T_CELL[k], k, bsp(k)) if a.canonical else (lr_space(T_CELL[k], k), None)
+                fx = {"training.lr": fixed_lr("scratch", T_CELL[k], k)} if a.fixed_lr else {}
                 out.append(write(name, f"transfer_probe_{p}.yaml", T_CELL[k],
-                                 [lr] + bsp(k) + (CANON_SPACE if a.canonical else COMMON_SPACE),
-                                 {"data.train_subsample": int(round(10 ** (k / 2)))}, n_trials=a.n_trials,
-                                 seed=zlib.crc32(name.encode()) % 2 ** 31 if a.canonical else 42, lr_law=law,
+                                 ([] if a.fixed_lr else [lr]) + bsp(k) + (CANON_SPACE if a.canonical else COMMON_SPACE),
+                                 {"data.train_subsample": int(round(10 ** (k / 2))), **fx},
+                                 n_trials=1 if a.fixed_lr else a.n_trials,
+                                 seed=zlib.crc32(name.encode()) % 2 ** 31 if a.canonical else 42,
+                                 lr_law=None if a.fixed_lr else law,
                                  head=f"Transfer pilot, scratch: {p} on D = 10^{k / 2:g} events."))
     else:
         assert a.lr or a.eff_lr or a.canonical, "--lr (the pretrain's best lr) is needed with --ft"
@@ -480,11 +496,14 @@ def main():
                       {"training.lr": float(f"{a.lr:.3g}")})
                 # --canonical: the fine-tune law's window on training.lr (lr_scale 1), applied by drive.py
                 lr_e, law = canon_lr("fine-tune", T_CELL[k], k) if a.canonical else (None, None)
+                if a.fixed_lr:
+                    lr, lr_e, law = dict(lr, **{"training.lr": fixed_lr("fine-tune", T_CELL[k], k)}), None, None
                 out.append(write(name, recipe, T_CELL[k],
-                                 ([lr_e] if a.canonical else ft_space) + bsp(k) + (CANON_SPACE if a.canonical else COMMON_SPACE),
+                                 ([lr_e] if a.canonical and lr_e else [] if a.canonical else ft_space) + bsp(k) +
+                                 (CANON_SPACE if a.canonical else COMMON_SPACE),
                                  {"data.train_subsample": int(round(10 ** (k / 2))), **lr,
                                   "fine_tune.pretrained_path": a.ft, "fine_tune.target_stats": "parent_shared", **osh},
-                                 n_trials=a.n_trials, lr_law=law,
+                                 n_trials=1 if a.fixed_lr else a.n_trials, lr_law=law,
                                  seed=zlib.crc32(name.encode()) % 2 ** 31 if a.eff_lr or a.canonical else 42,
                                  head=f"Transfer pilot, fine-tune from {os.path.relpath(os.path.dirname(os.path.dirname(a.ft)), os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(a.ft)))))}: {p} on D = 10^{k / 2:g} events."))
     print("\n".join(os.path.relpath(p, ROOT) for p in out))

@@ -10,7 +10,7 @@ cluster:
   time: 00:15:00
 paths: null
 sweep_name: ltumk_shstd_scrvb_uubar_ddbarg_qcdborn_nlo_d4
-n_trials: 8
+n_trials: 1
 dyhpo:
   n_candidates: 200
   seed: 1030794808
@@ -77,15 +77,7 @@ fixed_params:
   data.target_over_born: 'true'
   data.processes_file: ${PROJECT_DIR}/recipes/transfer_probe_uubar_ddbarg_qcdborn_nlo.yaml
   data.train_subsample: 100
+  training.lr: 0.00432
 range_extension:
   enabled: false
-search_space:
-- name: training.lr
-  type: float_log
-  low: 0.000825
-  high: 0.01295
-- name: training.batchsize
-  type: categorical
-  choices:
-  - '12'
-  - '50'
+search_space: []

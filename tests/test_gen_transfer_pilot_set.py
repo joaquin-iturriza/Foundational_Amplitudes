@@ -22,7 +22,17 @@ def test_canonical_scratch_window_spans_the_batch_choices():
     assert g.canon_lr("fine-tune", 2816, 4)[1] == {"setting": "fine-tune", "d_train": 100}
 
 
+def test_fixed_lr_is_the_law_centre_at_the_loader_batch():
+    sys.path.insert(0, "sweep"); sys.path.insert(0, ".")
+    import gen_transfer_pilot as g
+    from sweep.lr_law import lr_centre
+    g.FIXED.setdefault("training.batchsize", 16384)
+    assert g.fixed_lr("scratch", 2816, 4) == float(f"{lr_centre('scratch', 2816, 100, batchsize=50, n_processes=1):.3g}")
+    assert g.fixed_lr("fine-tune", 16000, 8) == float(f"{lr_centre('fine-tune', 16000, 10000):.3g}")
+
+
 if __name__ == "__main__":
     test_set_without_family_refused()
     test_canonical_cells_refuse_propagator_stack()
     test_canonical_scratch_window_spans_the_batch_choices()
+    test_fixed_lr_is_the_law_centre_at_the_loader_batch()

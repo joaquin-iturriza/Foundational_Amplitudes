@@ -383,6 +383,10 @@ def _run_text(text, args):
     """What one run of a job script passes to run.py: a launcher with a `case "$ARM" in` dispatch gives its arm's branch
     (the first job argument), the arrays it names ("${NAME[@]}", two levels) and the lines outside the case that call
     run.py; an arm not found gives '' (never refused on a guess); any other script, all of it."""
+    pos = [a for a in args if not a.startswith("-")]
+    if 'MODE="$4"' in text and len(pos) > 3:   # mode branches (`if [ "$MODE" = X ]; then` .. same-indent `fi`) of other modes
+        text = re.sub(r'^( *)if \[ "\$MODE" = (\w+) \]; then\n.*?^\1fi\n',
+                      lambda m: m.group(0) if m.group(2) == pos[3] else "", text, flags=re.M | re.S)
     if not re.search(r'^case "\$ARM" in\s*$', text, re.M):
         return text
     arm = next((a for a in args if not a.startswith("-")), None)

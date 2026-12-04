@@ -97,6 +97,9 @@ def test_uncited_claims_listed(tmp_path):
     assert plan.uncited("figures drawn") == []                                          # a heading, no claim
     assert plan.uncited("The 16 reruns are on JZ (`site runs --item loop_transfer_uudd`). "
                         "The cache rule is at config/amplitudes.yaml:61. Second seed: not checked.") == []
+    # an extensionless script cited by its path (2026-12-04 hand-off of a5c1ba0a: ~/.local/bin/site:3355 was refused)
+    assert plan.uncited("The ack check reads the record (~/.local/bin/site:3355).") == []
+    assert plan.uncited("The split was 3:1 in the end.") == ["The split was 3:1 in the end."]
 
 
 def test_handoff_refused_until_each_claim_cited(tmp_path):

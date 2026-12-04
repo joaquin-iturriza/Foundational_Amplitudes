@@ -2089,9 +2089,10 @@ def ready_unsent(text):
 
 
 # D778 (b), audit 2026-12-04: a hand-off held conclusions with no evidence and each new owner took them as fact ("catalogue
-# held in RAM, 128G" inherited and never read against data.memmap). A claim's evidence: a file:line, a `command`, a
+# held in RAM, 128G" inherited and never read against data.memmap). A claim's evidence: a file:line (an extensionless
+# script by its path, ~/.local/bin/site:3355), a `command`, a
 # commit hash, a run id, or an explicit "not checked".
-EVIDENCE_RE = re.compile(r"[\w./~-]+\.\w+:\d+|`[^`]{3,}`|\bFA-[a-z0-9]+-[0-9a-f]{8}\b|"
+EVIDENCE_RE = re.compile(r"[\w./~-]+\.\w+:\d+|[\w.~-]*/[\w./~-]+:\d+|`[^`]{3,}`|\bFA-[a-z0-9]+-[0-9a-f]{8}\b|"
                          r"(?<![\w-])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,40}(?![\w-])|@[0-9a-f]{7,40}\b|\bnot checked\b", re.I)
 
 

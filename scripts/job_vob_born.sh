@@ -27,7 +27,7 @@ OUT="$SCRATCH/zz_vob_born_${SLURM_JOB_ID:-local}"
 mkdir -p "$OUT"
 SPECS=("$@"); [ ${#SPECS[@]} -gt 0 ] || read -ra SPECS <<< "${VOB_SPECS:-}"   # site submit passes no arguments: --env VOB_SPECS="p:lo-hi ..."
 [ ${#SPECS[@]} -gt 0 ] || SPECS=(ee_uu_nlo:25-1000 ee_ttbar_nlo:362-1000)
-PROCS=(); for s in "${SPECS[@]}"; do PROCS+=("${s%%:*}"); done
+PROCS=(); for s in "${SPECS[@]}"; do PROCS+=("${s%%:*}"); done   # each spec <p>:<lo>-<hi>[:<sampling tag>]
 [ "$(printf '%s\n' "${PROCS[@]}" | sort | uniq -d)" = "" ] || { echo "a process is named twice: ${PROCS[*]}"; exit 2; }
 # the MadLoop standalones are not kept between generations (D208): build and pole-certify each once; distinct
 # standalones share no state (datagen.ensure_backends), so they build in parallel
@@ -52,11 +52,11 @@ if [ -n "${VOB_PROBE:-}" ]; then
   pids+=($!)
 fi
 for s in "${SPECS[@]}"; do
-  p="${s%%:*}"; w="${s#*:}"
+  IFS=: read -r p w tag <<< "$s"   # an optional third field: the pool's sampling tag (_smix for a mixture pool)
   base=$(python -c "import mg5_pipeline_final as mg; print(mg.PROCESSES['$p']['virt_base'])") || exit 1
   for role in train val test; do
     d=$FROZEN; [ "$role" = train ] && d=$CACHE
-    pool="$d/${p}_${w}GeV_${role}_amplitudes.npy"
+    pool="$d/${p}_${w}GeV_${role}${tag}_amplitudes.npy"
     [ -e "$pool" ] || { echo "no pool $pool"; exit 1; }
     python tools/nlo_virtual_pipeline.py "$base" --born-of "$pool" --n 100000000 --out "$OUT/${p}_${w}GeV_${role}.npz" \
       > "$OUT/${p}_${role}.log" 2>&1 &

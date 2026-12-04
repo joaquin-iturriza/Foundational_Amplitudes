@@ -299,6 +299,10 @@ def gen_virt_chunk(task):
            "--out", out_path]
     if cfg.get("sqrts_measure"):   # the recipe entry's measure (log_beta), not only the one-loop table entry's
         cmd += ["--sqrts-measure", str(cfg["sqrts_measure"])]
+    pol = mg.sampling_policy(cfg, task.get("role"))
+    if pol["mode"] == "mixture":   # sampling.virt_mixture (one-loop opt-in): the catalog's mixture, shaped on the Born
+        import json
+        cmd += ["--sampling-json", json.dumps(pol, sort_keys=True)]
     # Per-dataset α_s scan (register_scan_process sets alphas_mz/alphas_prefactor on
     # a virt scan): restore the physical α_s weighting at the scanned reference so
     # the NLO target depends on the coupling. The α_s scan shares the base virt
@@ -315,6 +319,9 @@ def gen_virt_chunk(task):
         r = subprocess.run(cmd, env=env, capture_output=True, text=True)
         if r.returncode == 0 and _chunk_done(out_path, task["count"]):
             _report_chunk_time(task, time.perf_counter() - t0)
+            for ln in (r.stdout or "").splitlines():   # the chunk's own cost lines reach the job log
+                if "[VIRT_MIX]" in ln or ln.startswith("[DATA]"):
+                    print(ln.strip(), flush=True)
             return task["idx"], out_path
         if r.returncode == 0:
             # a Fortran STOP inside MadLoop ends the interpreter with exit 0 and no chunk: a failure, not a success

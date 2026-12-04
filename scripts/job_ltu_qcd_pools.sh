@@ -35,7 +35,8 @@ for p in spec["processes"]:
     lo, hi = p["sqrts"]
     for role in ("train", "val", "test"):
         d = datagen.train_cache_dir() if role == "train" else datagen.frozen_dir()
-        f = sorted(glob.glob(os.path.join(d, f"{p['name']}_{lo:.0f}-{hi:.0f}GeV_{role}_*amplitudes.npy")))
+        # LTU_TAG: the pools' sampling tag (_smix for a one-loop mixture pool, sampling.virt_mixture); exact name
+        f = sorted(glob.glob(os.path.join(d, f"{p['name']}_{lo:.0f}-{hi:.0f}GeV_{role}{os.environ.get('LTU_TAG', '')}_amplitudes.npy")))
         if not f:
             print(f"LTU_VB {p['name']} {role} MISSING"); continue
         a = np.load(f[0], mmap_mode="r"); b = f[0][:-4] + ".born.npy"
