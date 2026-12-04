@@ -29023,9 +29023,9 @@ entries:
     decision: D806
   owner:
     agent: a2acacfc5960e1649
-    state: working
+    state: stopped
     since: '2026-12-04T18:21:30+00:00'
-    state_at: '2026-12-04T18:43:48.081000+00:00'
+    state_at: '2026-12-04T18:45:14.271000+00:00'
     context: 174073
     context_at: '2026-12-04T18:43:49+00:00'
   findings:
@@ -86423,9 +86423,9 @@ entries:
     withdrawn_why: D805 (his 2026-12-04 message) authorises the entry; the ask was only a vehicle for creating it
   owner:
     agent: a5ca8f3ed766c104f
-    state: stopped
+    state: working
     since: '2026-12-04T17:43:02+00:00'
-    state_at: '2026-12-04T18:27:02.459000+00:00'
+    state_at: '2026-12-04T18:45:20.841000+00:00'
     context: 228329
     context_at: '2026-12-04T18:23:27+00:00'
   setup:
