@@ -86612,6 +86612,19 @@ entries:
     sources: seed-range non-overlap widened by the parent-seed factor <- measured seed spread per cell and the one-loop verdict
       rule (finding 2026-12-02T12:23); noise floor 0.011 <- measured MC noise of g g -> H H (median relative error 0.0207
       on bulk_train); 16000 steps at D >= 10^3.5 <- D758; 3 seeds <- D633
+    passed_at: '2026-12-04T19:11:03+00:00'
+    reviewer: 'Re-check after FIX. Four arms per target (scratch; tree T2; tree + one loop TL2; TL2 + other two-loop sets
+      with the target held out, D811) on nested parents. One-loop set keeps every one-loop-study pool (adds uubar_ddbar and
+      gg_ttbar) and gives a reason for each addition (D812). Check 2: one-loop finding 2026-12-02T12:23 read; u u~ -> Z Z
+      scratch 3.3e-4/2.8e-4/1.9e-4 against tree + one-loop fine-tunes 1.2e-4/1.3e-4/1.4e-4, outside bands that include the
+      parent-seed factor; u u~ -> d d~ inside the bands at all 5 D. g g -> H H read against its measured MC-noise floor (relative
+      error 0.0207, floor ~0.011, marked as an estimate). Check 3: 3 seeds (D633), bands widened by a measured parent-seed
+      factor (T2 at seed 43 with arm-2 reruns, as the one-loop control). Searches: 8 trials at lr_law [c/3, 3c] (rules 2 and
+      5; kit_benchmark step 32 uses 8); 16000 steps at D >= 10^3.5 (D758); key-by-key diff from the TL1 and ftTLvb/16k configs;
+      D395 CPU check and the u u~ g g step rate from its first jobs before the batch; disk ~54 GB checked at submission; scratch
+      goes out with the parents; HETEROSC; plain V/B target (D748). Loader be14bf225 exists, with tests. GPU-h goes to Joaquin
+      before submission. Check 5 terms: two-loop, 2-loop, twoloop, ''two loop'', hhgrid, H2, held-out loop, kit in results.tex
+      and decisions; prior names loop_transfer_uudd, kit_benchmark, loop_r.'
 - id: loop_r
   title: An R-like target for one-loop amplitudes
   question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov
