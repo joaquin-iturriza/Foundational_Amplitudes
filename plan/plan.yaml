@@ -69930,6 +69930,9 @@ entries:
       an eval-only comparison of the two selections on test (med|ln|, wrong-sign share)'
     27: Send Joaquin the V/B, learning-rate and training-curve figures redrawn with the D774 reruns (rerun chosen per cell
       on validation loss), each after its fresh-reader check
+    28: 'Setup account from sources (Joaquin 2026-12-04 ''somehow you manage to set up the owners in a way that they have
+      no clue what they are doing''): owner writes the study''s setup line by line with file:line, a fresh agent checks every
+      line; the checked account is what later owners start from'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -74333,6 +74336,11 @@ entries:
       if:
       - 'cold read passes: send each figure alone with its own caption'
       - 'cold read fails: back to the owner for redraw, then re-read'
+    28:
+      feeds: whether this entry's owners understand the setup they act on
+      if:
+      - 'every line confirmed: it is the entry''s base'
+      - 'a line fails: owner corrects it from source and it is checked again'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
