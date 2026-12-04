@@ -37233,6 +37233,12 @@ entries:
     units: null
     start: '2026-11-27T20:23:32+00:00'
     at: '2026-11-27T20:23:32+00:00'
+  - batch: step26_protA_final
+    wall_h: 0.6
+    jobs: 4
+    units: null
+    start: '2026-12-04T14:36:00+00:00'
+    at: '2026-12-04T14:36:00+00:00'
   step_why:
     25:
       feeds: the entry's write-up, required before plan done (fa-results-notes)
