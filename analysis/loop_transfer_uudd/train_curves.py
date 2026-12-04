@@ -349,6 +349,13 @@ def sigcheck():
         print(f"  q{q}: dNLL {np.percentile([x['dNLL'] for x in rise.values()], q):.3g}, dMU "
               f"{np.percentile([x['dMU'] for x in rise.values()], q):.3g}, MSE_end/MSE_at_min "
               f"{np.percentile([x['mse_end_over_at_nll_min'] for x in rise.values()], q):.3g}")
+    # the largest gain mu-MSE selection could give, as an RMS residual ratio (med|ln| scales with it at a fixed residual
+    # shape): kept checkpoint over the final model (both on disk in a seed rerun) and over the curve's mu-MSE minimum
+    # (not saved: retraining); to set beside the searched cells' 3-seed max/min of med|ln| (short_verdict.json)
+    for nm, g in (("kept/final", [x["mse_end_over_at_nll_min"] ** -0.5 for x in rise.values()]),
+                  ("kept/min", [(x["mse_end_over_min"] / x["mse_end_over_at_nll_min"]) ** 0.5 for x in rise.values()])):
+        print(f"  RMS residual {nm}: q10/q50/q90 {np.percentile(g, 10):.3g}/{np.percentile(g, 50):.3g}/"
+              f"{np.percentile(g, 90):.3g}; > 1.1 in {sum(x > 1.1 for x in g)}, > 1.3 in {sum(x > 1.3 for x in g)} of {len(g)}")
     json.dump({"src": "analysis/loop_transfer_uudd/train_curves.py sigcheck", "runs": rec},
               open(os.path.join(HERE, "data", "sigma_check.json"), "w"), indent=0)
 
