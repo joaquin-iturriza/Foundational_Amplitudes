@@ -16590,7 +16590,7 @@ entries:
       pngs owed, basename matching'
   owner:
     agent: adb83e7412643ed9d
-    state: working
+    state: closed
     since: '2026-12-04T13:57:37+00:00'
     state_at: '2026-12-04T13:57:37+00:00'
   designs:
@@ -18222,28 +18222,34 @@ entries:
       only by manual plan sent. REPLY: replied() unchanged since 4fe75ce59 (10-26), lists every user message after each open
       ask; 5 of 6 open asks opened 12-04. Waiter auto-ack of HANDBACK (site _deliver_handbacks) unchanged since before 11-12.'
   handoff:
-    state: 'D778 a-e merged into trunk at 821770997 and pushed; repo-reviewer and claudemd-keeper both passed at 92e6e77e7
-      (their watermarks in .claude/.review_state/). In force: (a) plan setup, (b) hand-off evidence per claim, (c) own_words
-      Stop check, (d) plan ask --prior, (e) changed points from stored sent data; tests in tests/test_redesign_ae.py and tests/test_send_check_changed_points.py
-      replay the audit cases (commit 6a3ccbfd2). loop_transfer_uudd''s setup record: 27 lines, 11 flagged WRONG by fresh checker
-      a072882ee05cf374e (`python3 tools/plan.py setup loop_transfer_uudd`); its owner amends them from source. own_words false
-      refusals, about 13 of 63 on the last 120 main-session messages, not fixed (`python3 scratchpad/ae/classify.py <main
-      transcript>`, output ae/cls.txt). An uncommitted edit to .claude/hooks/stop_conditions.py:373,452 that is not mine (it
-      drops every line starting with > and hand-back paths before the check, an unverified bypass) blocks this entry''s leave-check
-      (`plan leave-check agent_redesign`); its author must commit or restore it. Steps 11, 12, 14, 17, 28, 30, 35 and 36 are
-      as before, not checked this turn.'
-    decisions: 'Joaquin''s: D778 (build a to e). Mine: (1) CLAUDE.md :27/:28/:35/:36 consolidated to D778 (c) at 92e6e77e7,
-      shown to Joaquin as a diff in my hand-back (reason: keeper found :27 ''rewritten once'' conflicted with (c)); (2) own_words
-      is mechanical (verbatim 5-word runs from hand-backs, ledger and run-state reads, his messages; own number or code token,
-      or more than 120 own words, refused) so as not to repeat D770''s prose-matching checks; (3) hand-off evidence accepts
-      file:line, a backticked command, a commit, a run id or ''not checked''.'
-    ruled_out: A sentence-level evidence rule cannot catch an inference beside a cited fact (the cc10 hand-off's '128G needed'
-      sits next to a run id); the setup record covers that case.
+    state: 'Rebuilt 2026-12-04 by the next owner adb83e7412643ed9d from the last two messages of owner a5c1ba0a95639d61f (its
+      own plan handoff did not record), each claim re-read. Step 37 code is on branch owed-gate in worktrees/wt-owed at cfcc7663c,
+      095f16ecb, 41a600be3 and 3193abf24, not merged into trunk (`git branch --contains cfcc7663c` lists only owed-gate).
+      Repo-reviewer a2b4656b7585b4536 returned FIX with four points (subagents/agent-a2b4656b7585b4536.jsonl): carried_by
+      can mark a finding sent from shared numbers and plan next persists it; scratchpad and out/ images count as owed; figures
+      matched by file name only and one bad record line drops the rest; --owed without a transcript lists more than the gate.
+      The reviewer''s replay counted 45 owed figures on the real spool (`grep -c ''45 owed figures'' ~/.claude/projects/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/subagents/agent-a2b4656b7585b4536.jsonl`).
+      Live outside git: .claude/.sent_figs back-filled with 30 sends (`wc -l .claude/.sent_figs` 606 against 576 in /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/owed/sent_figs.bak-20261204).
+      The site tool''s ack check reads .claude/.skipped_figs (~/.local/bin/site:3355; backup ~/.local/bin/site.bak-20261204-owed,
+      which lacks that line). Scenario suite: trunk passes 415 of 476 (`tail -1 /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/owed/scen_trunk.log`);
+      the branch-only failure ''plan next lists the reply until it is answered'' is in /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/owed/scen.log
+      and was not rerun after 3193abf24 (not checked). The audit of asks (about 296 over 7 days, 251 done, 27 ongoing, 6 forgotten,
+      about 12 not started) is in /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/owed/asks_a/timeline.txt
+      and /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/owed/asks_b (not checked
+      line by line). The uncommitted edit to .claude/hooks/stop_conditions.py named in the 12:05 hand-off is gone (`git diff
+      --stat HEAD -- .claude/hooks/stop_conditions.py` empty).'
+    decisions: 'Joaquin''s: D778 (build a to e), and his 2026-12-04 words this step serves (''Not only figures, you are already
+      not allowed to leave work undone...''). The previous owner''s (reasons from its messages): a figure stays owed after
+      a later message of his and when its producer is uncommitted (the 7-day audit found both dropped owed figures); a finding
+      is settled only by a message carrying its numbers or plan sent --in/--deferred; REPLY lists one line per message of
+      his, not per open question (his 13:10 message showed as a reply to six).'
+    ruled_out: Counting a hand-back's figures only until Joaquin's next message (one word of his dropped them); skipping figures
+      whose producer is uncommitted.
     running: none
-    files: tools/plan.py (cmd_setup, uncited, ask_prior_problem), .claude/hooks/stop_conditions.py (own_words), .claude/hooks/send_check.py
-      (point_changes, --changes), plot_style.py (data.json labels), plan/step_prompt.txt, CLAUDE.md, tests/test_redesign_ae.py,
-      tests/test_send_check_changed_points.py; scratchpad ae/
-    written: '2026-12-04T12:05:01+00:00'
+    files: 'worktrees/wt-owed: tools/plan.py (carried_by, unsent_findings, cmd_sent, cmd_next), .claude/hooks/stop_conditions.py
+      (owed_figures, _handled, skip_figure, --owed), .claude/hooks/plan_check.py (unsent_findings), .claude/hooks/send_check.py
+      (record_sent), tests/test_dispatch_conditions.py, tests/test_plan_relay_misses.py, tests/test_setup_scenarios.py; /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/owed'
+    written: '2026-12-04T14:05:22+00:00'
   brief_quotes:
   - text: You clearly don't understand, I don't care about the loop owner in particular, this is a problem with everything
       you are doing. And if the owners "turn over constantly" and are unable to properly resume work, that is your fault,
