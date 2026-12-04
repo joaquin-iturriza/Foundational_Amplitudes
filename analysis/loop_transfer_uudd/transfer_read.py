@@ -626,22 +626,25 @@ def lrsearch():
                         if not tr:
                             continue
                         n = steps_of(s)
-                        lab = rf"$D_{{\rm train}}=10^{{{k / 2:g}}}$" + (rf", $N_{{\rm steps}}={n}$" if k >= 7 else "")
+                        lab = rf"$D_{{\rm train}}=10^{{{k / 2:g}}}$"
                         arm = f"d{k}_{n}"
-                        sty[arm] = {"label": lab, "color": cols[i], "line": "",
-                                    "marker": "s" if n == 16000 else "o", "open": k >= 7 and n != 16000}
+                        # one legend entry per D_train (colour); the 16000-step search a square, named by its key
+                        sty[arm] = {"label": None if any(v.get("label") == lab for v in sty.values()) else lab,
+                                    "color": cols[i], "line": "", "marker": "s" if n == 16000 else "o"}
                         recs += [{"arm": arm, "x": float(t["hp"]["training.lr"]), "y": float(t["val_loss"])} for t in tr]
                         b = best(s)
                         bt = [t for t in tr if f"trial_{int(t['hp_idx']):04d}" == b[0]] if b else []
                         recs += [{"arm": "best", "x": float(t["hp"]["training.lr"]), "y": float(t["val_loss"])} for t in bt]
                 if not recs:
                     continue
+                if any(k.endswith("_16000") for k in sty):
+                    sty["k16"] = {"label": r"$N_{\rm steps}=16000$", "color": "grey", "marker": "s", "line": "", "key": True}
                 sty["best"] = {"label": "selected trial", "color": "black", "marker": "*", "line": "", "open": True}
                 base = f"ltr_lr_{fn}_{a}_{p}"
                 spec = {"kind": "metric", "out": os.path.join(HERE, "figs_" + fn, base),
                         "records": recs, "arms": sty, "process": LAB[p], "process_loc": "lower right",
                         "legend": "lower left", "xlabel": r"learning rate $\eta$", "xscale": "log",
-                        "ylabel": r"$\langle (y-\mu)^2/2\sigma^2+\ln\sigma\rangle+\mathrm{BCE}_{\rm sign}$", "room": True}
+                        "ylabel": r"$\langle (y-\mu)^2/2\sigma^2+\ln\sigma\rangle+\mathrm{BCE}_{\rm sign}$", "room": True, "ncol": 2}
                 sf = os.path.join(HERE, "data", "lr_specs", base + ".json")
                 json.dump(spec, open(sf, "w"), indent=0)
                 subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), sf], check=True)
