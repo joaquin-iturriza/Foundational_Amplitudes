@@ -77217,6 +77217,7 @@ entries:
       seeds 42-44) submitted to Jean Zay per site pick (sweep/trial_job.sh --detached --hp-idx <seed> --hp seed=<seed>, configs
       @e136408e5, code @43e605b429, time 2 x need: 25/34/52/93/93 min), target 0.77 h; the 15 fine-tunes go when 9d2c3816
       passes.'
+    sent: 2026-12-04T17:18
   handoff:
     state: '2026-12-04 ~18:05 CET (owner aa35d6673fbea39b6, closing at the context line). (1) Step 32 (D791/D792): 45 V/B
       searches widened to [c/10, 10c] by sweep/widen_lr.py @8c3909228 (configs carry ''# widened from <first>'', edge_trials.window
