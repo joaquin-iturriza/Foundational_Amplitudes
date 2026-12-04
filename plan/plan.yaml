@@ -86324,3 +86324,8 @@ entries:
     decision: D805
     withdrawn_at: '2026-12-04T17:42:38+00:00'
     withdrawn_why: D805 (his 2026-12-04 message) authorises the entry; the ask was only a vehicle for creating it
+  owner:
+    agent: a5ca8f3ed766c104f
+    state: working
+    since: '2026-12-04T17:43:02+00:00'
+    state_at: '2026-12-04T17:43:02+00:00'
