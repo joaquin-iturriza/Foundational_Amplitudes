@@ -171,7 +171,6 @@ def ensure_backends(processes, workers=8, failed=None):
     `failed` (a dict) makes a one-loop backend whose build or pole certification fails a recorded failure instead of
     an abort: failed[backend_key] = reason, and no process of that backend is in the result. LO backends still raise."""
     from concurrent.futures import ProcessPoolExecutor, as_completed
-    import time
     reps = {}
     for p in processes:
         reps.setdefault(_backend_key(p), p)
@@ -336,7 +335,6 @@ def gen_virt_chunk(task):
     if cfg.get("alphas_prefactor"):
         cmd += ["--alphas-mz", repr(float(cfg.get("alphas_mz", 0.118))),
                 "--alphas-prefactor"]
-    import time
     if _chunk_done(out_path, task["count"]):
         return task["idx"], out_path
     last = None
@@ -393,7 +391,6 @@ def gen_chunk(task):
     if _chunk_done(out_path, task["count"]):
         return task["idx"], out_path
     rng = np.random.default_rng(task["seed"])
-    import time
     t0 = time.perf_counter()
     mg.FLAT_LAST.clear()
     mg.build_dataset_variable_energy(
@@ -685,7 +682,7 @@ def build_lhe_pp_job(job):
     """Pool worker of prebuild_recipes: one lhe_pp process, sidecars left to the parent (the
     manifest upsert is not safe across processes). Never raises: returns
     (process, [(out, full_recipe)], error or None, seconds)."""
-    import time, traceback
+    import traceback
     process, todo, mg_cores = job["process"], job["items"], job.get("mg_cores", 1)
     t0 = time.time()
     try:

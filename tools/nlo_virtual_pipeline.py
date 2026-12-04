@@ -470,7 +470,7 @@ def _zero_top_width(param_card):
     The original is written to <card>.width_backup first and restored from it in
     `finally`, on SIGTERM (the build job's `timeout` sends one) and, by
     restore_stale_card, at the next entry of any reader after a hard kill."""
-    import contextlib, signal
+    import signal
 
     @contextlib.contextmanager
     def ctx():
@@ -840,7 +840,6 @@ def born_of_pool(process, pool_file, n_events=None, seed=0, out=None, alphas_mz=
         summary["sidecar"] = born_path(pool_file)
         # the pool the sidecar belongs to (data.target_over_born asserts it): a train pool in the purgeable cache can be
         # regenerated while its sidecar survives, and V of one event would then be divided by the Born of another
-        import json
         sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         from keyed_aug import pool_identity
         with open(born_path(pool_file) + ".json", "w") as fh:
@@ -922,7 +921,6 @@ def main():
                      alphas_mz=args.alphas_mz, alphas_prefactor=args.alphas_prefactor)
         return
     if args.born_of:
-        import json
         s = born_of_pool(args.process, args.born_of, n_events=args.n, seed=args.seed, out=args.out,
                          alphas_mz=args.alphas_mz, alphas_prefactor=args.alphas_prefactor,
                          mass_shift=not args.no_mass_shift, stored_shift=args.stored_shift)

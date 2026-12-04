@@ -5896,7 +5896,7 @@ def lhe_label_virt(nlo, m, alphas_mz=0.118, workers=None):
     datagen.gen_virt_chunk runs the catalog's one-loop generation (MadLoop chdir's and is a process singleton),
     `workers` at once (default: the job's CPUs). The flags are gen_virt_chunk's: --alphas-mz and --alphas-prefactor
     only for an entry with alphas_prefactor; the reference alpha_s(M_Z) of a stripped virtual is the catalog's 0.118."""
-    import subprocess, tempfile
+    import tempfile
     from concurrent.futures import ThreadPoolExecutor
     import datagen
     cfg = PROCESSES[nlo]
