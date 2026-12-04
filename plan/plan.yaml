@@ -69925,9 +69925,6 @@ entries:
     15: 'Longer horizon at D_train 10^3.5 and 10^4 (D760): 30 searches sweep/sweep_config_ltumk_shstd_{scr,scrvb,ftT,ftTL,ftTvb}16k_<target>_d{7,8}.yaml
       @c28d429b5/7d5ea4985 at 16000 steps, by drive.py (detach ltu_hz16k_drive2, DyHPO states initialising, no trial issued
       at 15:55 CET); then seed reruns 43/44 of each first-8 best and the T43 parent control'
-    16: 'Tree + one-loop V/B fine-tunes at 16000 steps (D760): 6 searches sweep/sweep_config_ltumk_shstd_ftTLvb16k_<target>_d{7,8}.yaml
-      @c28d429b5 by drive.py once their V/B parents ltu_pre_vb_TL1 (FA-jeanzay-6031da2a), TL2 (FA-ccin2p3-41300f59), TL3 (FA-ccin2p3-ae5affe1)
-      end; then seed reruns 43/44'
     17: 'Maitre tree-level fine-tunes (D761): 13 of 16 seed reruns out on Jean Zay (FA-jeanzay-93254741 f0fe4684 138c7c8c
       da7e00e5 cbf8434e 599748a3 a2cc4112 64d57d87 6cefbf9e 85852488 463e7141 2e93045d c4ef9dbd; batch maitre_ftT_reruns,
       target 0.6 h); left: g g -> t t~ d7 trial_0122 s44, d8 trial_0194 s43/s44 and the seed-42 test read of the 8 bests (REREAD=FA-jeanzay-ef9f3f28,
@@ -73430,8 +73427,6 @@ entries:
     '20': 'the next owner (hand-off 2026-12-04): the 4 reruns COMPLETED, collect LTR_SITE=jeanzay and redraw'
     '25': '2026-12-05: the trial files keep no val_total (finding 04:50); its eval-only design over the 128 best checkpoints
       follows the D774 reads (step 24)'
-    '16': its 12 seed reruns already ran (result.json 02:22, test reads in JZ zz_delta); they are collected in the same LTR_SITE=jeanzay
-      collect as step 24's D774 reruns, which wait on their runs
     '17': detach ltu_maitre_collect (reads the JZ collect job ccj_b9b0356aff2c of the Maitre test reads; its 8 runs ended
       clean 05:40); then sofar
     '26': detach ltu_maitre_scr_ggd6_drive5 (restarted 07:13 on the stall fix; trials 6/7 FA-lxplus-7f4da51d, 189bab7e to
@@ -74227,11 +74222,6 @@ entries:
       if:
       - 'searches end: seed reruns, then read L(D) at 16000 steps beside the 8000-step points'
       - 'trials break: read the logs, fix, retry with --retry-failed'
-    16:
-      feeds: 'D760: the V/B tree + one-loop arm''s L(D) at 10^3.5, 10^4 at 16000 steps'
-      if:
-      - 'parents end clean: launch the 6 searches with drive.py on every site'
-      - 'a parent fails: fix it from its log and rerun it, then launch'
     17:
       feeds: whether the Maitre setup's tree-level pretraining lowers the data needed against Maitre scratch
       if:
