@@ -83267,8 +83267,12 @@ entries:
   match: kit_twoloop_*
   evidence:
     runs: []
-    commit: null
-    paths: []
+    commit: 363cb3e9f
+    paths:
+    - analysis/kit_twoloop/checks.py
+    - analysis/kit_twoloop/figs.py
+    - analysis/kit_twoloop/ours.py
+    - docs/results.tex
   dead_ends: []
   asks: []
   brief_quotes:
