@@ -86928,9 +86928,10 @@ entries:
       if:
       - 'Joaquin approves a form: design its matched test against plain V/B'
       - 'he rejects or asks for changes: revise the proposal'
-  step_waits: {}
+  step_waits:
+    '1': 'the next owner: this owner closed at its context limit (hand-off written 2026-12-04)'
   step_waits_at:
-    '1': '2026-12-04T19:10:59+00:00'
+    '1': '2026-12-04T19:43:58+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
