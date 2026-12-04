@@ -68,7 +68,14 @@ if [ "$MODE" = B ] || [ "$MODE" = B_bulk ]; then
     FT=(fine_tune.pretrained_path="$PT" fine_tune.target_stats=parent fine_tune.offshell_stats=parent)
 else
     BASE="$PROJECT_DIR/$PARENT"
-    [ -e "$BASE/config.yaml" ] || { echo "no parent config $PARENT/config.yaml"; exit 2; }
+    if [ "$PARENT" = defaults ]; then
+        # KIT_PARENT=defaults (mode A, D786's final setup): config/ composed at run time, so every later default
+        # reaches the run; its lr is the caller's (the parent lr law below is trial_1262's)
+        [ "$MODE" = A ] || { echo "KIT_PARENT=defaults is mode A only"; exit 2; }
+        case " ${ARGS[*]} " in *" training.lr="*) ;; *) echo "KIT_PARENT=defaults needs training.lr=..."; exit 2 ;; esac
+        BASE="$PROJECT_DIR/config"; CFGNAME=amplitudes
+    fi
+    [ -e "$BASE/${CFGNAME:-config}.yaml" ] || { echo "no parent config $PARENT/config.yaml"; exit 2; }
     case " ${ARGS[*]} " in
         *" training.lr="*) ;;
         *) LR=$(PYTHONPATH=. python -c "
@@ -103,9 +110,12 @@ fi
 # only the NLL (kit_benchmark step 15, tools/kit_curves.py)
 # hydra.run.dir=.: a run dir's config.yaml does not carry config/hydra.yaml, so Hydra would mkdir outputs/<date>/<time>,
 # which two jobs starting in the same second collide on (lxplus, EOS: FileExistsError)
-python run.py --config-path "$BASE" --config-name config run_dir="$OUT" run_name=null hydra.run.dir=. hydra.output_subdir=null hydra/job_logging=none hydra/hydra_logging=none \
+# KIT_SELECT: the checkpoint selection, mu_mse for the KIT runs up to 2026-12-04; KIT_SELECT=config keeps the base
+# config's own (config/ default nll, D62: the final-setup reruns of D786 and their protocol-B continuations)
+SEL=(training.heterosc_select=${KIT_SELECT:-mu_mse}); [ "${KIT_SELECT:-}" = config ] && SEL=()
+python run.py --config-path "$BASE" --config-name "${CFGNAME:-config}" run_dir="$OUT" run_name=null hydra.run.dir=. hydra.output_subdir=null hydra/job_logging=none hydra/hydra_logging=none \
     data.source=recipes data.processes_file="$RECIPE" data.train_subsample=null data.eval_subsample=null \
-    data.memmap=false training.dtype=float64 training.iterations="$T" training.heterosc_select=mu_mse \
+    data.memmap=false training.dtype=float64 training.iterations="$T" "${SEL[@]}" \
     evaluation.train_subsample=2000 training.result_path="$OUT/result.json" seed=42 warm_start_idx=null training.increment_steps=null "${FT[@]}" "${ARGS[@]}"
 RC=$?
 # a joint run (KIT_EXTRA_DS) is not scored here: tools/kit_predict.py rebuilds one process's run, and a joint run's
