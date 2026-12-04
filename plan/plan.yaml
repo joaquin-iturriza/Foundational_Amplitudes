@@ -71170,6 +71170,9 @@ entries:
       fix repo-reviewer a2b4656b7585b4536''s blocks (Born-steered candidates via the tree standalone v3_uux_ddxg and MadLoop
       only on kept events; mixture-way redraw of unusable events with a test; pool_coverage.py exact _smix name), then the
       probe, full pool, coverage, copies, CPU launch-path check, 30 fixed-lr runs as in the passed design'
+    32: 'Widen the lr searches if Joaquin says so (his 2026-12-04 ''Well, seems like the searches are not wide enough, that
+      might also be why the one loop searches also looked flat''): (a) 15 edge cells x 8 trials ~80 GPU-h or (b) all 118 to
+      [c/10,10c] ~570 GPU-h'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -76165,6 +76168,11 @@ entries:
       if:
       - 'reviewer fixes pass: resubmit the probe'
       - 'a fix is not feasible: record a dead end with the next attempt'
+    32:
+      feeds: 'D785: whether the loop cells'' lr is resolved'
+      if:
+      - 'Joaquin picks (a) or (b): extend_sweep.py the chosen searches and re-read the cells'
+      - 'Joaquin says neither: the cells stand at the current windows'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
