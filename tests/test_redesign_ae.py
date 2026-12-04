@@ -100,6 +100,8 @@ def test_uncited_claims_listed(tmp_path):
     # an extensionless script cited by its path (2026-12-04 hand-off of a5c1ba0a: ~/.local/bin/site:3355 was refused)
     assert plan.uncited("The ack check reads the record (~/.local/bin/site:3355).") == []
     assert plan.uncited("The split was 3:1 in the end.") == ["The split was 3:1 in the end."]
+    url = "The lab LLM answers at https://lpnkarim.in2p3.fr:443/openai."    # a URL's port is no file:line
+    assert plan.uncited(url) == [url]
 
 
 def test_handoff_refused_until_each_claim_cited(tmp_path):
