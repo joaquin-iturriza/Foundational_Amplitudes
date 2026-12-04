@@ -169,8 +169,25 @@ def collect_one(name, win, tag, kind):
     out["sqrts"] = {"lo": float(rs.min()), "hi": float(rs.max())}
     P = p[:, 0] + p[:, 1]
     col = [i for i, q in enumerate(pdg) if ctype(q)]
+    pairs = [(i, j) for k, i in enumerate(col) for j in col[k + 1:] if not (i < 2 and j < 2)]
+    if kind in ("I", "soft") and not pairs:
+        # every coloured parton incoming (u u~ -> Z Z): U is one constant (s_12 = s), no soft or collinear limit;
+        # read against sqrt s and cos theta* of the first final particle
+        ys = {"c0": c0}
+        if _cmatrix(pdg)[2] is not None:
+            U = u_ioperator(p, pdg, s)
+            ys["r"] = c0 - U
+            out["U_median"] = float(np.median(U))
+        k3 = p[:, 2, 1:]   # three-momentum of the first final (events in the partonic CM up to a z boost)
+        bz = P[:, 3] / P[:, 0]
+        g = 1 / np.sqrt(1 - bz ** 2)
+        pz = g * (p[:, 2, 3] - bz * p[:, 2, 0])          # boosted to the CM along z
+        cos = pz / np.sqrt(k3[:, 0] ** 2 + k3[:, 1] ** 2 + pz ** 2)
+        out["sqrts_bins"] = _binned(rs, ys)
+        out["cos_bins"] = _binned(cos, ys)
+        out["has_U"] = "r" in ys
+        return out
     if kind in ("I", "soft"):
-        pairs = [(i, j) for k, i in enumerate(col) for j in col[k + 1:] if not (i < 2 and j < 2)]
         y = np.stack([np.abs(2 * _dot(p[:, i], p[:, j])) / s for i, j in pairs], 1)
         ymin, which = y.min(1), y.argmin(1)
         ys = {"c0": c0}
@@ -227,12 +244,13 @@ def collect_one(name, win, tag, kind):
 
 
 def site_collect():
+    import traceback
     out = {}
     for name, win, tag, kind in POOLS:
         try:
             out[name + tag] = dict(collect_one(name, win, tag, kind), kind=kind)
-        except (AssertionError, FileNotFoundError) as e:
-            out[name + tag] = {"error": str(e)}
+        except Exception:   # one pool's failure never ends the read of the others; its traceback is the record
+            out[name + tag] = {"error": traceback.format_exc()[-1500:]}
     return out
 
 
