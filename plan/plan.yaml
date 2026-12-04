@@ -70421,7 +70421,7 @@ entries:
     agent: a1b6af4bfdf30dc59
     state: stopped
     since: '2026-12-04T11:56:12.628000+00:00'
-    state_at: '2026-12-04T12:16:40.647000+00:00'
+    state_at: '2026-12-04T12:24:14.452000+00:00'
     context: 252341
     context_at: '2026-12-04T12:28:12+00:00'
   designs:
