@@ -74013,6 +74013,11 @@ entries:
     '8': '2026-12-03T23:00:31+00:00'
     '16': '2026-12-04T00:25:50+00:00'
     '17': '2026-12-04T01:14:29+00:00'
+  brief_quotes:
+  - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
+      loop study?
+    said_at: 2026-12-04T00:43
+    at: '2026-12-04T01:31:31+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
