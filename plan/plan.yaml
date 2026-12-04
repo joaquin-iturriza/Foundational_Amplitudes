@@ -71259,12 +71259,12 @@ entries:
     15: 'Longer horizon at D_train 10^3.5 and 10^4 (D760): 30 searches sweep/sweep_config_ltumk_shstd_{scr,scrvb,ftT,ftTL,ftTvb}16k_<target>_d{7,8}.yaml
       @c28d429b5/7d5ea4985 at 16000 steps, by drive.py (detach ltu_hz16k_drive2, DyHPO states initialising, no trial issued
       at 15:55 CET); then seed reruns 43/44 of each first-8 best and the T43 parent control'
-    18: 'Maitre tree + one-loop fine-tunes (D761): parents ended clean on CC (TL1 FA-ccin2p3-b34b432f for u u~ -> d d~, val_loss_no_reg
-      -7.952 at step 64000; TL3 FA-ccin2p3-40edae93 for g g -> t t~, -7.715; both curves falling to the end), copied to Jean
-      Zay and lxplus (E16114); the 10 searches ltumk_maitre_ftTL_{uubar_ddbar_qcdborn_nlo,gg_ttbar_nlo}_d4..d8 by drive.py
-      (detach ltu_maitre_ftTL_drive, 12:14 CET); then seed reruns s43/s44 of each first-8 best (job_rerun_trial.sh) and transfer_read.py
-      read with the Maitre family (also brings in the scratch g g -> t t~ 10^3 cell missing from transfer_read_maitre.json
-      @f24d9928f)'
+    18: 'Maitre tree + one-loop fine-tunes (D761): the 10 searches ltumk_maitre_ftTL_{uubar_ddbar_qcdborn_nlo,gg_ttbar_nlo}_d4..d8
+      (drive ltu_maitre_ftTL_drive); seed reruns stopped by D795 (''Of course if we are extending the searches, the reruns
+      with other seeds are a bit pointless for now''): 9 of 18 on Jean Zay had ended COMPLETED (361e04a8 53e249b5 729a1a47
+      19b31126 ad41ce11 e71c36de 3c7c0285 6c3942a0 f0d34a80), 9 cancelled 2026-12-04 by scancel (d4161417 29c77a46 8635322b
+      5eb365e6 70303d5d 1952e1d3 1d853b4b 609fa7eb 89ed0047), u u~ -> d d~ 10^2 reruns never submitted; left: transfer_read.py
+      read of the Maitre family on the seed-42 first-8 bests'
     28: 'Sign-head selection, attempt 2: cause found and fixed for later runs (130013a48: a single-process run validates through
       base _validate, whose val_loss is the training loss, magnitude NLL + sign_loss_weight x sign BCE, plus reg; experiment._validate
       now appends val_total = val_loss - reg and _result_extra writes it; tests/test_val_total.py test_single_process_val_total;
@@ -76313,8 +76313,8 @@ entries:
     18:
       feeds: 'Kraemer''s comparison (D761): Maitre against R only, tree + one-loop fine-tune cells'
       if:
-      - 'searches end: seed reruns s43/s44 of each best, then the Maitre read and figures'
-      - 'trials break: read the logs, fix, retry with --retry-failed'
+      - 'searches ended: read the seed-42 bests with transfer_read.py (Maitre family)'
+      - 'trials broke: read the logs, fix, retry with --retry-failed'
     28:
       feeds: whether pretraining lowers the data needed for one-loop u u~ -> d d~, read on properly selected cells
       if:
