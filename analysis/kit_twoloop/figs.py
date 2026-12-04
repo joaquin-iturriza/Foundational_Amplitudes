@@ -221,7 +221,9 @@ def uu_H2_hist():
     for fam, k in (("soft", "soft_x_1e-07_1e-06"), ("coll_qg", "coll_qg_y_1e-07_1e-06"), ("coll_gg", "coll_gg_y_1e-07_1e-06")):
         lab = {"soft": r"soft, $x<10^{-6}$", "coll_qg": r"$q\to qg$, $y<10^{-6}$", "coll_gg": r"$g\to gg$, $y<10^{-6}$"}[fam]
         s.append((fam, lab, FAM[fam][1], h["hard_test/" + k]["H2"][:]))
-    return hist_spec(s, r"$\mathrm{sgn}(H^{(2)})\log_{10}(1+|H^{(2)}|)$", UU, steps=True)
+    sp = hist_spec(s, r"$\mathrm{sgn}(H^{(2)})\log_{10}(1+|H^{(2)}|)$", UU, steps=True)
+    sp.update({"room": False, "ylim": [0.5, 1e7], "legend": "upper right", "process": None})
+    return sp
 
 
 def uu_born_hist():
@@ -232,7 +234,9 @@ def uu_born_hist():
         ks = [k for k in G if k.startswith("hard_test/" + fam)]
         s.append((fam, FAM[fam][0].split(",")[0], FAM[fam][1],
                   np.concatenate([G[k]["born_lc"][:] / G[k]["me2_mg_full_colour"][:] for k in ks])))
-    return hist_spec(s, r"$B_{\rm LC}/|\mathcal{M}|^2_{\rm MG,\,full\,colour}$", UU, transform=lambda v: v, steps=True)
+    sp = hist_spec(s, r"$B_{\rm LC}/|\mathcal{M}|^2_{\rm MG,\,full\,colour}$", UU, transform=lambda v: v, steps=True)
+    sp.update({"room": False, "ylim": [0.5, 1e7], "legend": "upper right", "process": None})
+    return sp
 
 
 def uu_azimuth():
