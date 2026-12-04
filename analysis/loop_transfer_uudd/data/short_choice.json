@@ -278,36 +278,36 @@
   },
   "ltumk_shstd_ftTvb_uubar_ZZ_nlo_d5__trial_0166": {
    "val_median": {
-    "searched": -6.176371097564697,
+    "searched": -5.897576332092285,
     "rerun": -5.449183464050293
    },
    "n": {
-    "searched": 1,
+    "searched": 3,
     "rerun": 3
    },
    "chosen": "searched"
   },
   "ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4__trial_0150": {
    "val_median": {
-    "searched": -2.5178263187408447,
+    "searched": -2.517907679080963,
     "rerun": -2.250636339187622
    },
    "n": {
-    "searched": 1,
+    "searched": 2,
     "rerun": 3
    },
    "chosen": "searched"
   },
   "ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d5__trial_0142": {
    "val_median": {
-    "searched": -3.967685580253601,
+    "searched": -3.6354249715805054,
     "rerun": -3.9557377099990845
    },
    "n": {
-    "searched": 1,
+    "searched": 3,
     "rerun": 3
    },
-   "chosen": "searched"
+   "chosen": "rerun"
   },
   "ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d6__trial_0157": {
    "val_median": {
@@ -315,7 +315,7 @@
     "rerun": -4.187056303024292
    },
    "n": {
-    "searched": 1,
+    "searched": 3,
     "rerun": 3
    },
    "chosen": "searched"
