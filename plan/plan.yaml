@@ -15855,7 +15855,7 @@ entries:
     - FA-ccin2p3-6d9a278c
     - FA-ccin2p3-979df241
     - FA-ccin2p3-b0d50405
-    commit: 2767c212c
+    commit: cfcc7663c
     paths:
     - .claude/hooks/context_guard.py
     - .claude/hooks/notification_absorb.py
@@ -16133,6 +16133,9 @@ entries:
     - 'worktrees/wt-intent tools/plan.py + .claude/hooks/send_check.py (6c00befdd, 35d1f7206: plan intent, intent first in
       briefs, send_check refuses a rejected producer; replay: control_score.py figure refused, heldout_per_process.py passes,
       fabricated quote refused)'
+    - 'worktrees/wt-owed (branch owed-gate cfcc7663c 095f16ecb: owed-figure gate, sent record, UNSENT and REPLY settlement;
+      repo-reviewer running; site ack unsent_figs reads .skipped_figs, backup ~/.local/bin/site.bak-20261204-owed; .sent_figs
+      back-filled with 30 delivered sends 12-03T16:51..12-04, backup scratchpad owed/sent_figs.bak-20261204)'
     - 'worktrees/wt-redesign-ae (branch redesign-ae): D778 a-e built, 2767c212c code+tests, f41a1c86d brief and references;
       in review (repo-reviewer, claudemd-keeper) before merge'
     - 'write-up 2026-11-04 (docs/results.tex sec:agent-redesign, a72fb682; tools d30cb3aa: push_replay --revert/--until, main_turns
