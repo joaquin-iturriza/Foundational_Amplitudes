@@ -77877,6 +77877,11 @@ entries:
       validation interval (0.41 s/step, sstat MaxRSS 40.05 of 41.25 GB, 94.9 GB read/h); find the cause (page-cache eviction
       of the 15 GB cache vs the memory request) with one CPU-side read of a Jean Zay job''s memory and reads, fix it in drive.py
       or sites, then put jeanzay back in the driver''s --sites'
+    10: 'Re-bracket the lr search of step 8: catalog_v4 quantum numbers is best at lr 0.00838 next to the window''s top 0.00868
+      (= 9c, D696), loss monotone in lr (-2.233, -2.388, -2.438 at 0.00129, 0.00419, 0.00838). Read the three runs'' validation
+      curves for spikes at high lr; when the other cells also sit at the top edge, design an extension of the same searches
+      upward (e.g. 2-3 guided trials in [9c, 27c] per cell, same T and seed, the same extension for all four cells), design
+      review, then run; the comparison uses each cell''s best at an interior optimum'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -80711,6 +80716,13 @@ entries:
       - 'a larger memory request or node-local cache brings JZ to <0.15 s/step: jeanzay back in --sites for the guided trials
         and seeds 43/44'
       - 'no fix holds: the step-6 runs stay on CC and lxplus, with the wall time recomputed from CC''s 0.138 s/step'
+    10:
+      feeds: each pretraining's lr at its own optimum (the 'own searched HPs' of the entry question), so the catalogue gap
+        is not set by an lr edge
+      if:
+      - 'the optimum is at the top edge in the cells: extend all four searches upward under a reviewed design'
+      - 'the other cells peak inside the window and the v4_qn curves at 0.00838 spike: keep the window, the edge best is the
+        seed-42 run'
   step_waits:
     '9': FA-jeanzay-486e9c43 FA-jeanzay-48e21b08 FA-jeanzay-571cc679 FA-jeanzay-9eda7926 FA-jeanzay-77a457a0 (60G Jean Zay
       start-ups, PENDING Priority since 18:25; their logs give the s/step and any stall)
