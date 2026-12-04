@@ -16550,12 +16550,10 @@ entries:
     '35': the guardrails entry's fixes to submit_guard placement (--check counted as a submission) and the reserve/spend registration,
       then 2026-12-10 re-measure
   owner:
-    agent: aa1b0df8208df7e6a
-    state: stopped
-    since: '2026-11-26T23:55:24+00:00'
-    state_at: '2026-12-03T00:20:08.627000+00:00'
-    context: 265195
-    context_at: '2026-12-03T00:18:49+00:00'
+    agent: a90695a1f82c77825
+    state: working
+    since: '2026-12-04T10:16:40.228000+00:00'
+    state_at: '2026-12-04T10:16:40.228000+00:00'
   designs:
   - at: '2026-10-30T19:52:22+00:00'
     question: 'Can lxplus''s HTCondor GPU nodes run FA jobs: does the env activate, the GPU show, the xformers attention kernel
