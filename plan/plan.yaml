@@ -70640,10 +70640,6 @@ entries:
       with tools/eval_delta.py, which now prints val_total_rebuilt, under a reviewed design; then whether val_total picks
       another trial, and if so both on test (med|ln|, wrong-sign share). Behind step 29 (Joaquin 2026-12-04: Kraemer''s proposal
       first)'
-    29: 'Kraemer''s proposal (5) (Joaquin 2026-12-04 ''First, of course, we should start with what Michael said''; text backups/mk_loop_targets/mk_zulip_2026-12-04_0925.txt):
-      one-loop u u~ -> d d~ g as the target; arms scratch on V/B and fine-tuned on V/B from a pretraining on one-loop 2->2
-      (including u u~ -> d d~) on V/B; at the study''s D_train ladder and seeds; check what one-loop u u~ -> d d~ g pools
-      and Born sidecars exist, generate what is missing; design, review, run'
     30: 'Kraemer (5) parent: ltu_pre_vb_L22 (one-loop 2->2 only on V/B, sweep/sweep_config_ltu_pre_vb_L22.yaml @1686fdd70,
       run FA-jeanzay-8618318d, 64000 steps, target 4.5 h): when it ends, read its validation curve (falling, no spikes), copy
       runs/ltu_pre_vb_L22/trial_0000 (models, config.yaml, data_stats.json, particle_tokenizer.json) to CC and lxplus by site
@@ -74555,7 +74551,6 @@ entries:
     '18': detach ltu_maitre_ftTL_drive (drive.py of the 10 Maitre ftTL searches)
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
     '30': FA-jeanzay-8618318d
-    '29': FA-ccin2p3-e2734eb9
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -75611,12 +75606,6 @@ entries:
       if:
       - 'val_total picks the same trial in every search: magnitude-only selection loses nothing, noted'
       - 'it picks another trial: compare both on test, report with the figure'
-    29:
-      feeds: does one-loop 2->2 pretraining on V/B lower the data needed for one-loop 2->3 u u~ -> d d~ g against scratch
-        on V/B
-      if:
-      - 'pools exist: design and run'
-      - 'pools missing: generation probe and generation first'
     30:
       feeds: 'D782: does one-loop 2->2 pretraining help u u~ -> d d~ g on V/B'
       if:
