@@ -73525,6 +73525,7 @@ entries:
     '15': detach ltu_cells9 (cells curves on JZ, lxplus, CC; test reads already collected by ltu_collect8)
     '18': detach ltu_maitre_ftTL_drive (drive.py of the 10 Maitre ftTL searches)
     '25': detach ltu_totsel (val_total reads on JZ, lxplus, CC, then totsel report)
+    '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -74550,7 +74551,7 @@ entries:
     '17': '2026-12-04T04:47:24+00:00'
     '26': '2026-12-04T07:55:49+00:00'
     '27': '2026-12-04T10:34:15+00:00'
-    '28': '2026-12-04T10:42:55+00:00'
+    '28': '2026-12-04T11:30:48+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
