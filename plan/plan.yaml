@@ -28984,6 +28984,15 @@ entries:
       them publically, cite the original calculations:'; D797 'Keep them separated.'; finding 2026-12-04 on kit_benchmark
       (Bakar's email recorded)
     blocks: nothing
+    blocks_steps: []
+  - ask: 'Scope: build a one-loop preprocessing that divides V/B by its surviving Coulomb (C_F pi^2/beta) and Sudakov (C_F
+      ln^2(s/m_t^2)) terms?'
+    at: '2026-12-04T17:30:21+00:00'
+    searched: 'site decisions: none on a post-V/B preprocessing; CLAUDE.md: nothing'
+    prior: no decision (searched site decisions for preprocessing after V/B); his 2026-12-04 words 'Perhaps there is still
+      some merit to having a particular preprocessing that handles the limits for one loop processes that survive after V/B,
+      if there are any, I'm not sure.'; finding 2026-12-04 on kit_benchmark (V/B limits)
+    blocks: nothing
     blocks_steps: &id002 []
   owner:
     agent: a955bff37a4d9dd32
@@ -38292,15 +38301,13 @@ entries:
     '29': '2026-12-04T16:52:38+00:00'
     '30': '2026-12-04T17:27:25+00:00'
     '31': '2026-12-04T17:27:27+00:00'
-  ask: 'Scope: a file of KIT t t~ truth quantiles (kit_vb_limits.json, commit 2286667ea) was pushed to the public repo today;
-    it is now being removed from trunk. Rewrite trunk''s history to remove it too, and do the KIT benchmark data files committed
-    since November (97 files, mostly our model errors on KIT''s test sets) fall under the confidentiality you asked for?'
-  waiting_since: '2026-12-04T17:30:13+00:00'
-  searched: 'site decisions: D787 covers the KIT datasets of the 12-04 email; D797 keeps KIT results out of results.tex; none
-    on history or the November benchmark files'
-  ask_prior: D787 'Please, treat these datasets confidentially and if you end up using them or discuss the findings based
-    on them publically, cite the original calculations:'; D797 'Keep them separated.'; finding 2026-12-04 on kit_benchmark
-    (Bakar's email recorded)
+  ask: 'Scope: build a one-loop preprocessing that divides V/B by its surviving Coulomb (C_F pi^2/beta) and Sudakov (C_F ln^2(s/m_t^2))
+    terms?'
+  waiting_since: '2026-12-04T17:30:21+00:00'
+  searched: 'site decisions: none on a post-V/B preprocessing; CLAUDE.md: nothing'
+  ask_prior: no decision (searched site decisions for preprocessing after V/B); his 2026-12-04 words 'Perhaps there is still
+    some merit to having a particular preprocessing that handles the limits for one loop processes that survive after V/B,
+    if there are any, I'm not sure.'; finding 2026-12-04 on kit_benchmark (V/B limits)
   blocks: nothing
   blocks_steps: *id002
 - id: ladder_figs
