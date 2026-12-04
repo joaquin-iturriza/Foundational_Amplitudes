@@ -28963,9 +28963,9 @@ entries:
     decision: D790
   owner:
     agent: a7046dc694d7a47d4
-    state: stopped
+    state: working
     since: '2026-12-04T15:22:37+00:00'
-    state_at: '2026-12-04T15:33:08.162000+00:00'
+    state_at: '2026-12-04T15:49:27.660000+00:00'
     context: 120098
     context_at: '2026-12-04T15:42:22+00:00'
   findings:
@@ -61307,9 +61307,9 @@ entries:
       - 'flat within 1.51x over two decades: stated with the figure, lr does not matter there'
   owner:
     agent: aa195854aaf4edf87
-    state: working
+    state: stopped
     since: '2026-12-04T15:20:52+00:00'
-    state_at: '2026-12-04T15:48:14.451000+00:00'
+    state_at: '2026-12-04T15:48:58.282000+00:00'
     context: 177241
     context_at: '2026-12-04T15:48:18+00:00'
   designs:
@@ -71952,7 +71952,7 @@ entries:
     agent: aa35d6673fbea39b6
     state: working
     since: '2026-12-04T15:21:08+00:00'
-    state_at: '2026-12-04T15:48:12.298000+00:00'
+    state_at: '2026-12-04T15:49:25.197000+00:00'
     context: 234890
     context_at: '2026-12-04T15:48:19+00:00'
   designs:
