@@ -28629,6 +28629,9 @@ entries:
       beside the earlier numbers'
     27: Investigate Bakar's u u~ g g cross-section bias from overlapping soft/collinear limits (D786 'We can investigate that'),
       after the rerun
+    28: 'Protocol A fine-tuned at the final setup (the A_ft tests: u u~ g and u u~ g g from a pretraining with every q q~
+      g process held out, t t~ Born and virtual from one with the t t~ family held out, as sec:kit-heldout and the r5 fine-tunes):
+      new final-setup held-out parents and their fine-tunes, own design and review'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -37164,6 +37167,11 @@ entries:
       if:
       - 'cause found: design a fix'
       - 'not: report what was ruled out'
+    28:
+      feeds: 'D786: is the final setup still good on the benchmark''s fine-tuning tests'
+      if:
+      - 'final-setup fine-tunes level or better than the Maitre ones (median |ln ratio|, measured spread): still good there'
+      - 'worse beyond the spread: report falling short with the strata, design the next attempt'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
