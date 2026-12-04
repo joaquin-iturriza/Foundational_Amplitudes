@@ -86333,8 +86333,11 @@ entries:
       - 'cold read fails: back to the owner for a redraw'
   step_waits:
     '1': agent af6866df8b01322b4
+    '2': the main session's cold read of the redrawn histograms (backups/kit_2026-12-04/figs/uugg_H2_hist.png, uugg_born_ratio_hist.png),
+      handed back at 35aaff1ec
   step_waits_at:
     '1': '2026-12-04T17:27:28+00:00'
+    '2': '2026-12-04T18:12:00+00:00'
   ask: 'Scope: which of the four two-loop proposals (ladder tree->1L->2L on u u~ g g ~80 GPU-h; H2 targets for limit extrapolation
     ~27; t t~ 2-loop transfer from one loop ~15; g g -> H H two-loop ~10-20), and may the KIT two-loop files go to CC, Jean
     Zay and lxplus (our clusters only) to run it?'
