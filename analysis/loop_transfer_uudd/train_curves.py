@@ -353,7 +353,57 @@ def sigcheck():
               open(os.path.join(HERE, "data", "sigma_check.json"), "w"), indent=0)
 
 
+def draw_short():
+    """D774's reruns beside the searched runs (Joaquin 2026-12-04 'it would be nice to see the training curves
+    again'): one figure per target and arm holding a rerun cell, val_loss_no_reg against step, colour = D_train, solid =
+    the searched run (first-8 best and its seed reruns 43/44), dashed = the rerun at the lr law's lr for 1.05 N_min
+    steps, seeds 42-44 each; figs_shstd/ltr_short_curve_<target>_<arm>."""
+    import subprocess
+    import matplotlib.colors as mc
+    import plot_style as ps
+    have = json.load(open(CELLS))
+    col = [mc.to_hex(c) for c in ps.sequence(len(KS))]
+    for key, cell in sorted(cells().items()):
+        fam, p = key.split("/")
+        arm = fam[len("ltumk_"):].replace("shstd_", "")
+        recs, arms, ks = [], {}, []
+        for k, c in sorted(cell.items()):
+            if not c.get("short"):
+                continue
+            n = 0
+            for what, runs in (("searched", c["runs"]), ("short", c["short"])):
+                for sd, f in sorted(runs.items(), key=lambda x: int(x[0])):
+                    if f not in have:
+                        continue
+                    r, n = have[f], n + 1
+                    v = r["val_curve"]
+                    st = r.get("val_steps") or [(r["validate_every"] or 1) * (i + 1) for i in range(len(v))]
+                    a = f"D{k}{what}{sd}"
+                    arms[a] = {"label": None, "color": col[KS.index(k)], "marker": None,
+                               "line": "-" if what == "searched" else "--"}
+                    recs += [{"arm": a, "x": float(x), "y": float(y)} for x, y in zip(st, v) if np.isfinite(y)]
+            if n:
+                ks.append(k)
+        if not ks:
+            continue
+        arms["key_s"] = {"label": "searched lr,\ndesign's steps", "key": True, "color": "grey", "marker": None, "line": "-"}
+        arms["key_r"] = {"label": "lr law,\n$1.05\\,N_{\\min}$ steps", "key": True, "color": "grey", "marker": None,
+                         "line": "--"}
+        spec = {"kind": "metric", "out": os.path.join(HERE, "figs_shstd", f"ltr_short_curve_{p}_{arm}"), "records": recs,
+                "arms": arms, "process": LAB[p], "xlabel": "training step",
+                "ylabel": r"$\langle(\mu-y)^2/2\sigma^2+\ln\sigma\rangle_{\rm val}$", "yscale": "symlog",
+                "ylinthresh": 10, "legend": "upper right", "process_loc": "lower left",
+                "cbar": {"label": r"$D_{\rm train}$", "colors": [col[KS.index(k)] for k in ks],
+                         "ticklabels": [f"$10^{{{k / 2:g}}}$" for k in ks]}}
+        f = os.path.join(HERE, "data", "curve_specs", f"ltr_short_curve_{p}_{arm}.spec.json")
+        json.dump(spec, open(f, "w"), indent=0)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+        print(f"{p} {arm}: D_train 10^" + ", 10^".join(f"{k / 2:g}" for k in ks))
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["short-draw"]:
+        draw_short(); sys.exit()
     if sys.argv[1:] == ["sigcheck"]:
         sigcheck(); sys.exit()
     if sys.argv[1:2] == ["cells"]:
