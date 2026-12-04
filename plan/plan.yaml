@@ -70983,6 +70983,10 @@ entries:
   blocks: closing the slim-speed gap against his figure
   blocks_steps: *id003
   checked_until: '2026-12-04T13:56:26+00:00'
+  brief_quotes:
+  - text: Well, seems like the searches are not wide enough, that might also be why the one loop searches also looked flat
+    said_at: 2026-12-04T14:43
+    at: '2026-12-04T14:43:50+00:00'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
