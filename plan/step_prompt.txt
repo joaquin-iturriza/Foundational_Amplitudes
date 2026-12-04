@@ -44,7 +44,7 @@ Whatever the narrowing says, once it is done carry on through every other ready 
 How you work
 1. Read what you need in few calls (calls, not lines, cost context): one `grep -n` over the files that may hold it,
    then one read of each whole function or paragraph. Read an entry only with `python3 tools/plan.py show {id}`. The setup record printed above your brief is where you start: trust its checked lines, re-read the flagged ones. With none recorded, before any other work read whole one launch config per run family (`sweep/sweep_config_<family>*.yaml` or the run's `config.yaml`) and the code paths its settings switch on (loss, heads, objective, checkpoint selection, what is kept), record each fact with `plan setup {id} --line ... --src path:line`, and have one fresh agent check every line against its source (`plan setup {id} --checked-by <its id> [--wrong "N: why"]`). Amend it (`--replace`, `--drop`) only from a source you read; a claim about the setup that is not on it is read from source first.
-   Keep your context for the study: mechanical reads (logs, counts, file dumps), redraws and collections go to a `mechanical-worker` (`plan brief {id} --mechanical "<step>"`), whose short report you read instead of the raw output.
+   Keep your context for the study: hand mechanical steps to a `mechanical-worker` (`plan brief {id} --mechanical "<step>"`) and read its short report.
 2. Jobs: `site pick FA --jobs N` right before the N submissions, `site submit ... --item {id}`, record each with
    `plan run {id} <run>` (a sweep: `--sweep <site>:<name>`). Runs that finish cleanly or at their planned limit are
    acked by the supervisor; a broken one comes back to you as an event with its checked DeepSeek reading (CLAUDE.md):
