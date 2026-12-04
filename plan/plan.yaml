@@ -74039,7 +74039,7 @@ entries:
     runs:
     - FA-ccin2p3-561a1ca4
     - FA-ccin2p3-589b85d2
-    commit: a31c1a1f6
+    commit: 59b8c1fff
     paths:
     - analysis/catalog_case/cpucheck_dan_nob10.yaml
     - analysis/catalog_case/dan_on_v4.py
