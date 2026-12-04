@@ -74541,6 +74541,16 @@ entries:
       siblings'' rates (~10 GPU-h) + parent 4.5 under D782 (< 100 GPU-h)'
     cells: 'arm: scrvb, ftLvb; D_train: 10^2, 10^2.5, 10^3, 10^3.5, 10^4; seed: 42, 43, 44; pool: u u~ -> d d~ g mixture (replaces
       the flat pool FA-ccin2p3-e2734eb9, never trained on)'
+    passed_at: '2026-12-04T13:56:13+00:00'
+    reviewer: 'Re-check after the 14:05 FIX: (1) CPU launch-path check on CC of the scratch-V/B and fine-tuned-V/B d4 configs
+      on the built mixture pool with Born sidecar, plus eval_delta writing preds_test.npz, now before any training run; (2)
+      step rate from the 2->2 rule x (5/4)^2 x 2 as a stated estimate, then read from the first wave''s logs (no slim 5-particle
+      run exists; tree e+e- -> d d~ g runs are LLoCa), 30 job_eval_delta.sh jobs listed; (3) only the 15 fine-tunes wait on
+      the parent; (4) CC 98 GB free (df read by me), JZ 183 GiB/5 TiB, pool ~15 MB, runs ~0.1-1 GB. Check 2: transfer_sofar.json
+      @6a2fa00af u u~ -> d d~ 10^3 fine-tuned (tree + one-loop parent) V/B 0.0101 [0.0052-0.0103] vs scratch V/B 0.00227 [0.00176-0.00240];
+      check 3: seeds 42-44 by D785, sibling seed spread ~+-15%. Check 5 terms: ddbarg, d d~ g, virt_mixture, one-loop mixture/shaped/flat,
+      2->3 in results.tex (only tree e+e- -> d d~ g arm and the never-shaped notes at 379/4280, both cited), entry dead ends,
+      decisions D782/D785.'
   step_waits:
     '13': detach ltu_cells9 (cells curves on JZ, lxplus, CC; test reads already collected by ltu_collect8)
     '15': detach ltu_cells9 (cells curves on JZ, lxplus, CC; test reads already collected by ltu_collect8)
