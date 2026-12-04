@@ -73906,6 +73906,20 @@ entries:
       2.25e-3/1.01e-3/1.81e-4, scr 7.11e-3/5.99e-3/2.55e-3; g g -> t t~ ftTLvb 3.21e-3/4.15e-4/1.60e-4 vs ftTL 5.13e-3/4.10e-4/1.59e-4,
       scrvb 2.25e-3/3.41e-4/9.72e-5, scr 1.68e-3/3.53e-4/7.27e-4. No verdict (band read not done); 16k cells and tree-level
       V/B not read yet.'
+  - at: '2026-12-04T01:16:57+00:00'
+    text: '2026-12-04 ~03:15 CET (owner a1e694dfc6b8df9c3): (1) Joaquin 2026-12-04 ''Until we have the 16k results use the
+      8k ones'': transfer_read.cell_sweeps (a5e5ecdd5) reads a D_train 10^3.5/10^4 cell from its 8000-step search until the
+      16000-step search has a test read, dashed with an N_steps=8000 key; ltr_vb_sofar_<target> redrawn (2361e4cf1, plot_style
+      band extent fix + test), handed back with captions cap_vb_sofar4.txt. (2) lr/curve request done: 22 lr-search figures
+      (transfer_read.py lrsearch, figs_shstd/ltr_lr_shstd_*, figs_maitre/ltr_lr_maitre_*, captions scratchpad cap_lr.txt):
+      the selected trial is at the lowest or highest of its 8 sampled lr in 30 of 140 searches (21%, chance 25%); 22 training-curve
+      figures by helper adb911831016f7528 (train_curves.py cells/cells-draw, figs_shstd/ltr_curve_<target>_<arm>, captions
+      caps_curves.json): u u~ -> d d~ at D_train <= 10^3 the validation loss rises well past its minimum in every arm (scratch
+      on V 10^3: min -2.46, end 1.7e4); at 10^3.5, 10^4 curves fall to the end. (3) Jean Zay sync: the fetch from origin stalls
+      at times (>120 s, then 20 s); ~/.local/bin/site cmd_sync now cuts each fetch at 100 s on the site, retries 3 times and
+      falls back to the bundle instead of crashing; JZ synced to 28cbd2b01. The JZ link then broke mid-batch (broken pipes,
+      truncated long commands); site pick marks JZ AVOID (setup verify timed out), site env running (ltu_jz_env). (4) Repo-reviewer
+      a1013b3eda5591e99 PASS on 2a72fa8a3/c5214725d, lock released.'
   handoff:
     state: '2026-12-04 ~01:45 CET (owner acb05fcf8174ecadc, closed at the context line). D7/d8 below 16000 steps: inventory
       and cancels in findings 00:50/01:05 (4 scrvb 8k reruns cancelled; 6 never-run ftTvb 8k d7/d8 configs removed aad7528e6).
