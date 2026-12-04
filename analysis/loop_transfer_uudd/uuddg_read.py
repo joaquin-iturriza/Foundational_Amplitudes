@@ -13,6 +13,7 @@ of min Delta R(g, d or d~) (collinear) on the test events (pool_coverage.measure
 import json
 import os
 import subprocess
+import time
 import sys
 
 import numpy as np
@@ -43,7 +44,18 @@ def tag(a, k, s):
 
 def collect():
     args = [f"{tag(a, k, s)}@{P}" for a in ARMS for k in KS for s in SEEDS]
-    subprocess.run([sys.executable, os.path.join(HERE, "transfer_read.py"), "collect", *args], check=True)
+    # off CC's login nodes the read is a CPU job: the first call submits it and exits non-zero (CCJ_NO_RESULT), a later
+    # call reads it; run detached (tools/detach.py), so re-ask every 2 min for up to an hour
+    for _ in range(30):
+        r = subprocess.run([sys.executable, os.path.join(HERE, "transfer_read.py"), "collect", *args],
+                           capture_output=True, text=True)
+        print(r.stdout[-2000:] + r.stderr[-2000:], flush=True)
+        if r.returncode == 0:
+            return
+        if "CCJ_NO_RESULT" not in r.stdout + r.stderr and "CCJ_BUSY" not in r.stdout + r.stderr:
+            sys.exit("collect failed")
+        time.sleep(120)
+    sys.exit("collect: no result after an hour")
 
 
 def terciles(x, ad):
