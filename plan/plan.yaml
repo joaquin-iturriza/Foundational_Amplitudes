@@ -60748,6 +60748,10 @@ entries:
       --scope), so a global OOM kill of one process no longer stops the caller''s whole tmux scope (2026-12-03 23:31 a 4.3
       GB python3 was OOM-killed and systemd stopped the tmux-spawn scope: every detached driver died with no FAIL event);
       blocked by the repo-reviewer backlog (loop_transfer_uudd owner''s points 2-4)'
+    30: 'D792 Z+4g widening (design PASS 2026-12-04 ~16:50): on Joaquin''s go for ~104 GPU-h, once trials 6/7 of zng4_slim_lr_defaults
+      are observed stop the Z+4g driver, extend sweeps_local/zng4_lloca_lr_defaults to [4.937e-4, 4.937e-2] and zng4_slim_lr_defaults
+      to [2.385e-4, 2.385e-2] (sweep/extend_sweep.py --n-new 500), edit both configs'' search_space and n_trials 16, commit,
+      plan target zng4_lr_widen --wall 24 --jobs 6, restart drive.py with --n-trials 16 --wave-sizes 3,3,2,3,3,2'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -61261,6 +61265,12 @@ entries:
       if:
       - 'backlog passes: apply, test with a detached cgroup check, commit'
       - 'backlog still blocked: wait on it'
+    30:
+      feeds: which network and lr each Z+ng n carries into the LLoCa-vs-slim comparison and the n<=3 -> 4 extrapolation figure
+        (D771, D792)
+      if:
+      - 'bracketed: the Z+4g best is final, scored and redrawn'
+      - 'best on a new edge: extend one more decade there (designed then)'
   owner:
     agent: aa195854aaf4edf87
     state: working
