@@ -86245,13 +86245,13 @@ entries:
   match: kit_twoloop_*
   evidence:
     runs: []
-    commit: a2fac2c4c
+    commit: 845f8e21a
     paths:
     - analysis/kit_twoloop/checks.py
     - analysis/kit_twoloop/figs.py
     - analysis/kit_twoloop/ours.py
     - backups/kit_2026-12-04/notes_kit_twoloop.txt
-    - sweep/gen_kit2l.py
+    - sweep/gen_ho2.py
     - tests/test_kit_hardps.py
     - tools/kit_hardps.py
   dead_ends: []
