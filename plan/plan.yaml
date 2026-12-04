@@ -69957,8 +69957,9 @@ entries:
     - FA-jeanzay-6031da2a
     - FA-jeanzay-8a005184
     - FA-jeanzay-a4793f86
-    commit: ca6a3ef21
+    commit: 33b100832
     paths:
+    - analysis/loop_transfer_uudd/data/sigma_check.json
     - analysis/loop_transfer_uudd/data/train_curves.json
     - analysis/loop_transfer_uudd/data/transfer_read.npz
     - analysis/loop_transfer_uudd/data/transfer_sofar.json
