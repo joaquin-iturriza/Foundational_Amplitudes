@@ -57,6 +57,19 @@ def test_coulomb_at_threshold(beams, coef):
     np.testing.assert_allclose(k, np.abs(coef * np.pi ** 2 / beta + sud), rtol=1e-6)
 
 
+def test_soft_current_switch():
+    # the switched soft-current term: weight 1 where x_g << x0 (part 1's dls), 0 where x_g >> x0 (dl alone)
+    sys.path.insert(0, os.path.join(ROOT, "analysis", "loop_r"))
+    import limits
+    n, pdg = 40, [11, -11, 4, -4, 21]
+    p = _massless(np.random.default_rng(3), n, 3)
+    s = np.full(n, 100.0 ** 2)
+    u = limits.u_variants(p, pdg, s)
+    for x0, key in ((1e9, "dls"), (1e-9, "dl")):
+        np.testing.assert_allclose(loop_factor(p.reshape(n, -1), np.tile(pdg, (n, 1)), soft_x0=x0),
+                                   np.sqrt(1 + u[key] ** 2), rtol=1e-9)
+
+
 def test_several_colour_structures_refused():
     p = _massless(np.random.default_rng(2), 5, 3)
     with pytest.raises(ValueError, match="colour-correlated"):

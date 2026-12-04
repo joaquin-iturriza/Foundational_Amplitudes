@@ -270,6 +270,9 @@ def check_frozen_target_over_born(stats, data_cfg, ft, own):
     # fine_tune.target_switch=vbk (from a V/B parent, or from an R parent: then V/B is switched on too)
     _k_stats, _k_cfg = bool(stats.get("target_loop_factor", False)), bool(data_cfg.get("target_loop_factor", False))
     _vbk = switch == "vbk" and _k_cfg and not _k_stats
+    _x0s, _x0c = stats.get("target_loop_factor_soft_x0", None), data_cfg.get("target_loop_factor_soft_x0", None)
+    assert own or _x0s == _x0c or (_vbk and _x0s is None), (
+        f"frozen data stats were fitted with target_loop_factor_soft_x0={_x0s}, this run sets {_x0c}")
     assert own or _k_stats == _k_cfg or _vbk, (f"frozen data stats were fitted with target_loop_factor={_k_stats}, "
                                                f"this run sets {_k_cfg} (a fine-tune onto V/B/K declares "
                                                f"fine_tune.target_switch=vbk)")
@@ -2094,7 +2097,8 @@ class AmplitudeExperiment(BaseExperiment):
                     if (bool(self.cfg.data.get("target_loop_factor", False))
                             and "_loop_" not in os.path.basename(paths[role][name])):   # loop-induced: no Born, no K
                         # plan loop_r (D805): V/B over K = sqrt(1 + U^2), U the closed-form one-loop logs (loop_factor.py)
-                        _loopK = loop_factor(particles, pdg_ids)[:, None]
+                        _loopK = loop_factor(particles, pdg_ids,
+                                             soft_x0=self.cfg.data.get("target_loop_factor_soft_x0", None))[:, None]
                         amplitudes = amplitudes / _loopK
                 if bool(self.cfg.data.get("target_times_beta", False)):
                     # kit_benchmark step 6 (Coulomb rise, target side): the one-loop virtual times the top pair's beta,
@@ -3447,6 +3451,7 @@ class AmplitudeExperiment(BaseExperiment):
                 **({"level_events": str(self.cfg.data.level_events)} if self.cfg.data.get("level_events") else {}),
                 "target_over_born": bool(self.cfg.data.get("target_over_born", False)),
                 "target_loop_factor": bool(self.cfg.data.get("target_loop_factor", False)),
+                "target_loop_factor_soft_x0": self.cfg.data.get("target_loop_factor_soft_x0", None),
                 "signedlog_scale_shift": self._signedlog_scale_shift(),
                 "target_physics_factor": bool(self.cfg.data.get("target_physics_factor", False)),
                 "target_physics_dim_only": bool(self.cfg.data.get("target_physics_dim_only", False)),

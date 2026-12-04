@@ -63,6 +63,7 @@ data:
  target_over_born_tree_r: false  # with target_over_born: the tree pools stay on R, only the one-loop pools (<entry>_nlo, _loop) on V/B (D748)
  target_over_born_on_r: []        # with tree_r: one-loop pools kept on R too (constant V/B, D375)
  target_loop_factor: false    # with target_over_born: V/B over K = sqrt(1+U^2), U the closed-form one-loop logs (loop_factor.py, plan loop_r, D805)
+ target_loop_factor_soft_x0: null  # with target_loop_factor: the one-loop soft current's cross term (q q~ g Borns), weight 1/(1+(x_g/x0)^4)
  # the target is R of eq. 3 (antenna-factor, coupling-order and identical-particle division, s_hat-referenced, dimension only):
  # preproc_settle arm A2's keys. Joaquin 2026-12-01: "R is decided to be the thing that we use, there is no question about it."
  target_physics_factor: true

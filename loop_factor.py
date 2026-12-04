@@ -53,15 +53,21 @@ def colour_matrix(pdg):
     return col, M
 
 
-def loop_factor(particles, pdg_ids):
+def loop_factor(particles, pdg_ids, soft_x0=None):
     """K = sqrt(1 + U^2) per event; particles (N, 4n) flat four-momenta, incoming legs first; pdg_ids (N, n), one
-    process per pool (the colour matrix is read from the first row)."""
+    process per pool (the colour matrix is read from the first row). soft_x0 (data.target_loop_factor_soft_x0): for a
+    q q~ g Born, add the one-loop soft current's cross term (Catani-Grazzini, hep-ph/0007142), the part of the soft
+    double log the I-operator lacks, -C_A (l_ig l_jg - l_ig l_ij - l_jg l_ij + l_ij^2), switched on only where the
+    gluon is soft: weight w = 1 / (1 + (x_g/soft_x0)^4), x_g = 2 p_g.P/s_hat (Joaquin 2026-12-05: "Why wouldn't be
+    able to add the factor when it matters and not when it doesn't?"). Away from the soft limit the term is invalid
+    (part 1: it widens V/B - U against x_g and y_min), so w -> 0 there."""
     p = np.asarray(particles, np.float64).reshape(len(particles), -1, 4)
     pdg = np.asarray(pdg_ids)
     assert (pdg == pdg[0]).all(), "data.target_loop_factor: one process per pool"
     pdg = pdg[0]
     s = _dot(p[:, 0] + p[:, 1], p[:, 0] + p[:, 1])
     U = np.zeros(len(p))
+    L = lambda I, J: np.log(s / np.abs(2 * _dot(p[:, I], p[:, J])))
     top = 6 in pdg and -6 in pdg
     col, M = ([], None) if top else colour_matrix(pdg)
     # shortcut: with a top pair only q q~ / g g / colourless beams -> t t~ (+ colourless), whose massless pair log
@@ -71,7 +77,14 @@ def loop_factor(particles, pdg_ids):
     for a, I in enumerate(col):
         for b, J in enumerate(col):
             if a != b:
-                U += M[a, b] * np.log(s / np.abs(2 * _dot(p[:, I], p[:, J]))) ** 2 / 2
+                U += M[a, b] * L(I, J) ** 2 / 2
+    ty = [_massless_type(pdg[i]) for i in col]
+    if soft_x0 is not None and sorted(ty) == ["g", "q", "q"]:
+        g = col[ty.index("g")]
+        i, j = [k for k in col if k != g]
+        li, lj, lij = L(i, g), L(j, g), L(i, j)
+        xg = 2 * _dot(p[:, g], p[:, 0] + p[:, 1]) / s
+        U += -CA * (li * lj - li * lij - lj * lij + lij ** 2) / (1 + (xg / soft_x0) ** 4)
     if top:
         t, tb = p[:, list(pdg).index(6)], p[:, list(pdg).index(-6)]
         m2 = _dot(t, t)
