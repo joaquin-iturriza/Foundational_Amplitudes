@@ -73438,8 +73438,8 @@ entries:
     '14': FA-jeanzay-564ba337 FA-jeanzay-e7d48e5b FA-jeanzay-b9c0ed5d (Maitre T s43, TL1, TL3 parents moved from lxplus to
       Jean Zay; the 20 ftT searches are done, the ftTL ones wait on TL1/TL3)
     '18': FA-jeanzay-e7d48e5b FA-jeanzay-b9c0ed5d
-    '19': 'detach ltu_maitre_T43: 30 reruns from the Maitre T seed-43 parent (FA-jeanzay-564ba337 ended clean 04:09) being
-      submitted on JZ; run ids (scratchpad maitre_T43_ids.txt) replace this on its end'
+    '19': 'detach ltu_maitre_T43: 30 reruns from the Maitre T seed-43 parent (ended clean 04:09) being submitted on JZ; run
+      ids (scratchpad maitre_T43_ids.txt) replace this on its end'
     '16': 'FA-jeanzay-6fc1fabe FA-jeanzay-b823ad05 FA-jeanzay-086c5880 FA-jeanzay-daf77ac3 FA-jeanzay-653a0046 FA-jeanzay-4e96220a
       FA-jeanzay-721bb574 FA-jeanzay-a368b779 FA-jeanzay-a12580ea FA-jeanzay-8341cc35 FA-jeanzay-97aa8ae7 FA-jeanzay-c5b81923 '
     '20': 'the next owner (hand-off 2026-12-04): the 4 reruns COMPLETED, collect LTR_SITE=jeanzay and redraw'
@@ -74269,7 +74269,7 @@ entries:
     '15': '2026-12-03T20:24:53+00:00'
     '9': '2026-12-03T23:25:56+00:00'
     '18': '2026-12-04T00:05:07+00:00'
-    '19': '2026-12-04T03:41:16+00:00'
+    '19': '2026-12-04T03:41:29+00:00'
     '20': '2026-12-04T00:29:56+00:00'
     '21': '2026-12-03T20:24:00+00:00'
     '8': '2026-12-03T23:00:31+00:00'
