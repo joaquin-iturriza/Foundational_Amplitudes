@@ -362,14 +362,18 @@ def opener(inp, state, records=None):
 # ---- D778 (c), audit 2026-12-04: about 17 wrong statements were the main session's own sentences, read from nothing
 # that turn, and 6 more were owners' correct reports whose qualifier it lost when rewording them. Its message to Joaquin
 # relays owners' sentences verbatim: a word is the main session's own unless it sits in a run of OWN_GRAM words found
-# in a hand-back (Agent or SendMessage result, task notification, spool file of the last SPOOL_H hours, a Bash read of
-# the spool, a subagent transcript or plan show/next) or in Joaquin's messages. Own words may frame (at most OWN_MAX)
+# in a hand-back (Agent or SendMessage result, task notification, spool file of the last SPOOL_H hours, a Bash or Read of
+# the spool or a subagent transcript), plan show/next/status, the ledger and run-state reads (site decide, items, digest,
+# decisions, runs, logs, status, list, events, poll) or Joaquin's messages. Own words may frame (at most OWN_MAX)
 # but hold no number or code token (dates, times and decision or event ids aside). Mechanical: no wording is judged.
-OWN_GRAM, OWN_MAX, SPOOL_H = 5, 60, 72
-_WORD = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9._/+-]*[A-Za-z0-9])?")
+OWN_GRAM, OWN_MAX, SPOOL_H = 5, 120, 72
+_WORD = re.compile(r"\d\d?:\d\d|[A-Za-z0-9](?:[A-Za-z0-9._/+-]*[A-Za-z0-9])?")   # a clock time is one word
 _OWN_FREE = re.compile(r"^(?:20\d\d-\d\d-\d\d\S*|\d\d?:\d\d|[de]\d+)$")
 _OWN_TECH = re.compile(r"\d|_|\w/[\w.-]+/|\.(?:py|ya?ml|json|sh|tex|png|pdf)$")   # a path, not V/B
-_HANDBACK_READ = re.compile(r"ccorch/spool|subagents/agent-|plan\.py\s+(?:show|next)")
+# reads the rules oblige the main session to relay: hand-backs, the plan, and the ledger and run state (~/work/CLAUDE.md:
+# a hold names its items, start from site digest, run state read in that turn)
+_HANDBACK_READ = re.compile(r"ccorch/spool|subagents/agent-|plan\.py\s+(?:show|next|status)|"
+                            r"\bsite\s+(?:decide|undecide|decisions|items?|digest|runs|logs|status|list|events|poll)\b")
 
 
 def _words(text):
@@ -411,7 +415,7 @@ def relay_sources(records, spool=SPOOL, now=None):
                 if isinstance(b, dict) and b.get("type") == "tool_use":
                     inp = json.dumps(b.get("input") or {})
                     names[b.get("id")] = b.get("name") in ("Agent", "SendMessage", "Task") or (
-                        b.get("name") == "Bash" and bool(_HANDBACK_READ.search(inp)))
+                        b.get("name") in ("Bash", "Read") and bool(_HANDBACK_READ.search(inp)))
             continue
         if r.get("type") != "user" or r.get("isCompactSummary") or r.get("isMeta"):
             continue                               # a compaction summary is the main session's own words

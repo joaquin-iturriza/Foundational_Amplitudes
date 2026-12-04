@@ -2199,7 +2199,9 @@ CITE_RE = re.compile(r"^(?P<path>[^\s:]+):(?P<a>\d+)(?:-(?P<b>\d+))?$")
 
 
 def cited_text(src):
-    """(path, the cited lines stripped) of 'path:line[-line]', or exit naming what is wrong."""
+    """(path, the cited lines stripped) of 'path:line[-line]', or exit naming what is wrong. A repo-relative path is read
+    in the checkout running plan.py first (a worktree's own copy), then in the main checkout: a record written from a
+    worktree whose cited file differs from trunk's is flagged changed when rendered from trunk."""
     m = CITE_RE.match((src or "").strip())
     if not m:
         sys.exit("plan: a setup line's --src is path:line or path:first-last, not %r" % src)
@@ -2258,7 +2260,8 @@ def cmd_setup(a):
         for k in [int(x) for x in a.drop or []] + ([a.replace] if a.replace is not None else []):
             if not 1 <= k <= len(L):
                 sys.exit("plan: %s's setup has lines 1..%d, not %d" % (a.id, len(L), k))
-        recs = [{"text": x, "src": y, "cited": c, "at": t} for x, y, _p, c in news]
+        by = (owner_of(e) or {}).get("agent")
+        recs = [dict({"text": x, "src": y, "cited": c, "at": t}, **({"by": by} if by else {})) for x, y, _p, c in news]
         if a.replace is not None:
             L[a.replace - 1] = recs[0]
         else:
@@ -2267,8 +2270,8 @@ def cmd_setup(a):
             del L[k - 1]
         if a.checked_by:
             o = owner_of(e)
-            if o and o.get("agent") == a.checked_by:
-                sys.exit("plan: the check is a fresh agent's, not the owner's that wrote the record")
+            if (o and o.get("agent") == a.checked_by) or any(x.get("by") == a.checked_by for x in L):
+                sys.exit("plan: the check is a fresh agent's, not the owner's or an agent that wrote lines of the record")
             if subagent(a.checked_by) is None:
                 sys.exit("plan: no subagent %s in this project's transcripts" % a.checked_by)
             wrong = {}
@@ -3472,7 +3475,7 @@ def cmd_unwithdraw(a):
         rec.setdefault("unwithdrawn", []).append({"at": now().isoformat(), "why": a.why, "was": rec["decision"]})
         for k in ("answered_at", "decision", "withdrawn_at", "withdrawn_why"):
             rec.pop(k, None)
-        e.update(ask=rec["ask"], waiting_since=rec["at"], searched=rec.get("searched"))
+        e.update(ask=rec["ask"], waiting_since=rec["at"], searched=rec.get("searched"), ask_prior=rec.get("prior"))
         for k in ("blocks", "blocks_steps"):
             if k in rec:
                 e[k] = rec[k]
@@ -4064,7 +4067,7 @@ def cmd_next(a):
                 e["id"], ask_age_h(e), e.get("blocks") or "not recorded", e["ask"][:160],
                 " | sent with it (his decisions and earlier results): " + e["ask_prior"] if e.get("ask_prior") else ""))
     for e, f in unsent_findings(d):              # an answer to him that sits only on the plan
-        print("UNSENT %s finding %s answers Joaquin: send it to him (rewritten, CLAUDE.md), then plan sent %s --at %s: %s"
+        print("UNSENT %s finding %s answers Joaquin: send it to him (in the owner's sentences, CLAUDE.md), then plan sent %s --at %s: %s"
               % (e["id"], f["at"][:16], e["id"], f["at"][:16], re.sub(r"\s+", " ", f["text"])[:240]))
     for e, why in done_problems(d, st):
         print("SUGGEST %s: marked done, but %s; plan reopen %s --why ..., or fix it (plan evidence --drop ...)" % (

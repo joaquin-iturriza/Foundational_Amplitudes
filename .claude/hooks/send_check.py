@@ -669,7 +669,7 @@ def sent_data(path):
     """The data.json content stored when the latest figure of `path`'s family was sent, and that figure's basename;
     (None, name) when it was sent before data was stored, (None, None) when no figure of the family was sent."""
     n = sent_stem(path)
-    last = None
+    last, same = None, None
     try:
         for l in open(SENT_STATE):
             f = l.split()
@@ -677,14 +677,20 @@ def sent_data(path):
                 o = sent_stem(f[1])
                 if n == o or n.startswith(o + "_") or o.startswith(n + "_"):
                     last = f
+                    if n == o:
+                        same = f
     except OSError:
         return None, None
     if not last:
         return None, None
+    if not same:            # only a parent or sibling of the family was sent: no version of this figure to diff against
+        return None, last[1]
+    last = same
     try:
         return json.load(open(os.path.join(SENT_DATA, last[0] + ".json"))), last[1]
     except (OSError, ValueError):
         return None, last[1]
+
 
 
 def changed_points_findings(tool_input, cwd):

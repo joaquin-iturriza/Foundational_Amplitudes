@@ -173,10 +173,36 @@ def test_own_technical_sentence_refused_relay_passes():
     assert own("Joaquin, the owner's answer: " + BACK, [HIS] + HANDBACK) == []          # verbatim, with its source
     assert own("Joaquin, nothing new.", [HIS]) == []
     assert own("Joaquin, the V/B figures go to the owner for its caption first.", [HIS]) == []   # framing, no number
-    long = "Joaquin, " + " ".join(["the owner thinks this matters a lot"] * 10)
-    assert own(long, [HIS]) and "above 60" in own(long, [HIS])[0]
-    # Bash output of anything but a hand-back is no relay source: the main session reading a log itself
+    long = "Joaquin, " + " ".join(["the owner thinks this matters a lot"] * 20)
+    assert own(long, [HIS]) and "above 120" in own(long, [HIS])[0]
+    # a file the main session reads itself is no relay source (its own reading of code or data)
     log = [{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "b1", "name": "Bash",
-                                                          "input": {"command": "site logs FA-ccin2p3-12345678"}}]}},
+                                                          "input": {"command": "sed -n 20,40p config/default.yaml"}}]}},
            {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "b1", "content": BACK}]}}]
     assert own("Joaquin, " + BACK, [HIS] + log)
+
+    # the reads the rules oblige it to relay pass verbatim (reviewer's replay: a hold naming its items)
+    dec = [{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "s1", "name": "Bash",
+            "input": {"command": "site decide FA --kind hold --quote x --covers loop_transfer_uudd,preproc_settle"}}]}},
+           {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "s1",
+            "content": "D790 recorded: hold covers items loop_transfer_uudd, preproc_settle"}]}}]
+    assert own("Joaquin, recorded: hold covers items loop_transfer_uudd, preproc_settle", [HIS] + dec) == []
+
+
+def test_unwithdraw_keeps_the_prior(tmp_path, monkeypatch):
+    plan = load(tmp_path)
+    put(tmp_path, asks=[{"ask": ASK, "at": "2026-12-04T10:00:00", "prior": "no decision; no earlier result",
+                         "answered_at": "2026-12-04T11:00:00", "decision": "D1", "withdrawn_at": "2026-12-04T11:00:00"}])
+    plan.cmd_unwithdraw(argparse.Namespace(id="ent", at="2026-12-04T10:00:00", why="wrongly withdrawn"))
+    assert plan.entry(plan.load()[0], "ent")["ask_prior"] == "no decision; no earlier result"
+
+
+def test_a_line_author_cannot_check(tmp_path, monkeypatch):
+    plan = load(tmp_path); put(tmp_path, owner={"agent": "own1", "state": "working"})
+    setup(plan, line=[SIGN[0]], src=[SIGN[1]])
+    d, _ = plan.load(); plan.entry(d, "ent")["owner"]["agent"] = "own2"   # a later owner: own1 wrote the line
+    put(tmp_path, owner={"agent": "own2", "state": "working"}, setup=plan.entry(d, "ent")["setup"])
+    monkeypatch.setattr(plan, "subagent", lambda a: ("t", "p"))
+    with pytest.raises(SystemExit):
+        setup(plan, checked_by="own1")
+    assert "checked by chk" in setup(plan, checked_by="chk")

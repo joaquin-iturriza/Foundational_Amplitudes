@@ -56,3 +56,16 @@ def test_moved_points_named_by_label(tmp_path, monkeypatch):
                                                    "and scratch, V/B (10^4): D774 reruns chosen on validation"}, str(tmp_path))
     unchanged = str(d1 / "ltr_vb_sofar_uubar_ZZ_nlo.png")                     # the sent data itself: nothing moved
     assert not send_check.changed_points_findings({"files": [unchanged], "caption": "x"}, str(tmp_path))
+
+
+def test_first_send_of_a_process_variant_is_not_diffed_against_its_parent(tmp_path, monkeypatch):
+    monkeypatch.setattr(send_check, "SENT_STATE", str(tmp_path / "sent"))
+    monkeypatch.setattr(send_check, "SENT_DATA", str(tmp_path / "sent_data"))
+    (tmp_path / "v1").mkdir()
+    draw(str(tmp_path / "v1" / "ltr_vb_sofar"), SENT)
+    send_check.record_sent([str(tmp_path / "v1" / "ltr_vb_sofar.png")], str(tmp_path))
+    draw(str(tmp_path / "ltr_vb_sofar_uubar_ZZ_nlo"), REDRAW)
+    new = str(tmp_path / "ltr_vb_sofar_uubar_ZZ_nlo.png")
+    bad = send_check.changed_points_findings({"files": [new], "caption": "x"}, str(tmp_path))
+    assert bad and "panel" not in bad[0]                       # the family rule: a Changed points line, no diff
+    assert not send_check.changed_points_findings({"files": [new], "caption": "a\nChanged points: none, first per-process figure"}, str(tmp_path))
