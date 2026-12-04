@@ -28559,6 +28559,10 @@ entries:
       -> t t~ virtual with FT vs SCR-A2 vs V/B per D after the asym_sd fix (steps 24/35), the threshold scan sigma(sqrt s)
       at LO and NLO (step 4, slide 11 one-loop part), the KIT package (D573/D574) and the serve cost (step 33); then set done_when
       and notes_ref and close the entry.'
+    26: 'Rerun the KIT benchmark tests with our final setup (D786: ''rerun the kit tests with our final setup instead of maitre''):
+      read which setup the KIT runs used and the canonical setup now (fa-canonical-setup, config/), list every difference,
+      rerun every process and stratum the benchmark scores at the canonical setup, read it with the benchmark''s own scorer
+      beside the earlier numbers'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -36793,6 +36797,11 @@ entries:
       if:
       - 'every finished step written up and verify_claims passes: plan check + plan ref + plan done'
       - 'a step''s numbers do not reproduce from a committed tool: fix the tool or re-read under REREAD, then write'
+    26:
+      feeds: whether our final setup still does well on the KIT benchmark
+      if:
+      - 'as good or better: report, then the overlapping-limit investigation'
+      - 'worse: report where, with figures'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
