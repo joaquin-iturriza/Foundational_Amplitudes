@@ -71210,6 +71210,12 @@ entries:
     units: null
     start: '2026-12-04T02:59:14+00:00'
     at: '2026-12-04T02:59:14+00:00'
+  - batch: zng123_lr_widen
+    wall_h: 48.0
+    jobs: 18
+    units: null
+    start: '2026-12-04T15:38:04+00:00'
+    at: '2026-12-04T15:38:04+00:00'
   ask: 'Scope: Suprio''s timing figure setup: the heads of his slim, his GPU, float32 or float64, and whether his hours are
     whole-run wall time?'
   waiting_since: '2026-12-04T01:01:50+00:00'
