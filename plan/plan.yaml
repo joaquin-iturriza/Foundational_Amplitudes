@@ -73442,7 +73442,6 @@ entries:
     '16': 'FA-jeanzay-6fc1fabe FA-jeanzay-b823ad05 FA-jeanzay-086c5880 FA-jeanzay-daf77ac3 FA-jeanzay-653a0046 FA-jeanzay-4e96220a
       FA-jeanzay-721bb574 FA-jeanzay-a368b779 FA-jeanzay-a12580ea FA-jeanzay-8341cc35 FA-jeanzay-97aa8ae7 FA-jeanzay-c5b81923 '
     '20': 'the next owner (hand-off 2026-12-04): the 4 reruns COMPLETED, collect LTR_SITE=jeanzay and redraw'
-    '17': 'detach ltu_jz_env2 (site env jeanzay FA retry; site pick marks JZ AVOID: setup verify import timed out)'
     '25': '2026-12-05: the trial files keep no val_total (finding 04:50); its eval-only design over the 128 best checkpoints
       follows the D774 reads (step 24)'
     '24': FA-jeanzay-90f3e804 FA-jeanzay-87a39494 FA-jeanzay-51ce3b9d FA-jeanzay-454213b6 FA-jeanzay-7b4da8d2 FA-jeanzay-60a2d0cb
@@ -74264,7 +74263,6 @@ entries:
     '21': '2026-12-03T20:24:00+00:00'
     '8': '2026-12-03T23:00:31+00:00'
     '16': '2026-12-04T02:57:53+00:00'
-    '17': '2026-12-04T02:32:12+00:00'
     '25': '2026-12-04T02:44:16+00:00'
     '24': '2026-12-04T02:57:54+00:00'
   brief_quotes:
