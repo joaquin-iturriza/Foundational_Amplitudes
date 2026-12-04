@@ -75461,6 +75461,60 @@ entries:
       vb45.txt); measure moves (lr_edge_45.txt: best vs median trial val_loss gap 0.10..1.22, e.g. scrvb Z Z d4 -4.489 vs
       -3.717); trial count 16 = D792''s ''8 more trials'' and the preproc_settle sibling; HETEROSC; no batch/step change;
       wall target 3 waves at cluster.time from the searches'' own trials; D795 no reruns respected.'
+  - at: '2026-12-04T15:43:00+00:00'
+    question: 'D791 (''Do b) please'', 2026-12-04T14:58) narrowed by D792 (''Both z+ng and one loop get extended, but for
+      one loop please only extend the V/B ones'', 15:01): are the V/B arms'' lr optima resolved, i.e. does a search widened
+      from its 8-trial window to [c/10, 10c] with 8 more trials find a lower validation loss than its first 8 trials beyond
+      the seed spread, in each of the 45 V/B searches: scratch V/B (scrvb), tree-pretrained V/B (ftTvb), tree+one-loop-pretrained
+      V/B (ftTLvb) x one-loop targets u u~ -> d d~, u u~ -> Z Z, g g -> t t~ x D_train 10^2, 10^2.5, 10^3 (2816/4576/8000
+      steps) and 10^3.5, 10^4 (the 16000-step *16k searches, D760)? Joaquin 2026-12-04: ''seems like the searches are not
+      wide enough, that might also be why the one loop searches also looked flat''. No seed reruns (D795). REVISION after
+      the FIX of ~15:40 UTC: prior adds the 2026-12-02 slim widening; seed spread and outcome bands stated; disk and inodes
+      read.'
+    prior: '(a) Step 32 (option b, all 118 searches to [c/10,10c] ~570 GPU-h) = D791, narrowed by D792. (b) This entry''s
+      own widening of 2026-12-02 (edge repair, E12698): 4 slim searches extended to 16 trials, two V/B (sweeps_local/ltumk_slim_scrvb_gg_ttbar_nlo_d4
+      and ltumk_slim_scrvb_uubar_ZZ_nlo_d6, folded.json): both kept their first-8 best; the only best that moved was scratch
+      u u~ -> d d~ on R at 10^3 (val -3.748 vs -3.618). Prediction here: most widened searches keep their first-8 best; a
+      moved best is expected mainly in the edge cells. (c) The 45 shstd V/B searches: 8 observed trials each, none extended
+      (no folded.json). lr_edge.py @8ce0d255e: 6 of 45 bests in the outer 10% of the log window (scrvb ZZ d5 0.01, scrvb gg
+      d5 0.95, ftTvb16k uudd d7 0.08, ftTvb16k ZZ d7 0.02, ftTLvb uudd d4 0.06, ftTLvb ZZ d6 0.07), 5 more at 0.10-0.11/0.88-0.89.
+      Windows now: scratch hand windows ~[c/4,4c], fine-tunes [c/3,3c] (sweep/lr_law.py). (d) Sibling preproc_settle widened
+      its Z+ng lr searches the same way under D792. (e) docs/results.tex: no widening of these searches (searched ''c/10'',
+      ''widen'', ''window edge'', ''seed spread'').'
+    measure: 'Per search: best val_loss_no_reg (DyHPO objective, D636) over 16 trials against the first-8 best, the new best''s
+      lr against the old window; per cell, test med|ln(|V_pred|/|V_true|)| of the cell''s selected trial (transfer_read.py
+      on eval_delta preds_test.npz, V_pred = V/B prediction x exact Born) beside the old one; delta plots and kinematic distributions
+      as D613 once read.'
+    check: 'lr moves the objective on existing data: median-trial minus best-trial val_loss 0.10..1.22 (median 0.35) within
+      the 45 searches. Seed spread measured on the same cells: max-min over seeds 42-44 of the first-8 best''s lowest validation
+      loss (search result + _reruns43/_reruns44, data/train_curves_cells.json; lr_edge.py @8ce0d255e, all 45 with 3 seeds):
+      0.008..1.97, median 0.35 (e.g. scrvb u u~ -> d d~ 10^2 0.447, scrvb Z Z 10^2 1.967, ftTLvb u u~ -> d d~ 10^2 0.082).
+      So a gain is resolvable only where it exceeds the cell''s own seed spread. tests/test_widen_lr.py: the widened window
+      survives apply_lr_law (lr_law.applied); config edit exact.'
+    fixed: 'Everything of each search as launched (sweep/sweep_config_<name>.yaml of the 45, gen_transfer_pilot.py): data,
+      D_train, steps, batch choices, lgatr_slim 8 blocks, HETEROSC + sign head, MuonAdamW muon_wd 0.01, cosine warm-up 0.1
+      eta_min 1e-8, L2 1e-8, fine-tune lr_scale 1.0, layer_decay 0.9, parent_shared, parents (ltu_pre_shstd_T/trial_0000_r1,
+      ltu_pre_vb_TL1/2/3), seed 42, the 8 observed trials kept in the surrogate. Only change: training.lr window [c/10, 10c],
+      c = geometric centre of each search''s own window (sweep/widen_lr.py @e812a447c: extend_sweep.py --n-new 1000 per added
+      zone; config keys changed: search_space training.lr low/high, lr_law.applied, n_trials 16), 8 more trials in waves 3,3,2
+      (drive.py --n-trials 16 --wave-sizes 3,3,2,3,3,2), one drive over the 45 (--item loop_transfer_uudd --allow-jeanzay
+      --retry-lost --mem 8G --cpus 4 --disk-gb 0.1), per-trial time each config''s cluster.time (15/15/18/27 min at 2816/4576/8000/16000
+      steps; these searches'' trials ended inside them). Disk: a searched trial dir is 8 MB, 27 files (du/find on CC runs/ltumk_shstd_scrvb16k_gg_ttbar_nlo_d8/trial_0056;
+      searched trials drop model_run0.pt): 360 trials = 2.9 GB, <= 9.7k files; Jean Zay WORK 4.9 TB free, inodes 413215/500000
+      (idr_quota_project, ~86.8k free, batch <= 11% of it); CC /sps/lpnhe 97 GB free.'
+    control: Each search's own first 8 trials (same search, seed, data); the widened trials join the same surrogate.
+    seeds: Seed 42 as the first 8 trials; no seed reruns (D795 'Of course if we are extending the searches, the reruns with
+      other seeds are a bit pointless for now'). The seed band is the existing 3-seed spread of each cell's first-8 best (check).
+    outcome: 'Per search: (i) new best lower than the first-8 best by more than that cell''s seed spread AND at an lr outside
+      the old window -> the lr was not resolved there; the cell takes the new trial. (ii) new best lower but within the seed
+      spread (or inside the old window) -> a re-draw: the cell takes the lower trial, nothing is claimed about the lr. (iii)
+      first-8 best kept -> resolved inside the old window. No single cell''s effect is claimed inside the band, since D795
+      rules out reruns; the count over the 45 of (i)/(ii)/(iii) and whether the 6 edge cells moved is what is reported. Wall
+      target: 3 waves x ~0.9 h (site pick FA --jobs 135 --hours 0.45 --allow-jeanzay: jeanzay 115, ccin2p3 20, done in ~0.9
+      h) = 3 h for 360 trials; cost 8 x 45 trials at cluster.time = 122 GPU-h, inside D791''s option (b) ~570 GPU-h.'
+    sources: D791, D792 (V/B only, 8 more trials), D795 (no reruns), D636, D613, D760, HPO rule 2 (lr_law), the 2026-12-02
+      slim widening (E12698, folded.json of the two scrvb searches), seed spread from the seed 43/44 reruns (data/train_curves_cells.json,
+      transfer_read_shstd.json), sibling preproc_settle (D792).
   step_waits:
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
     '30': FA-jeanzay-8618318d
