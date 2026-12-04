@@ -86386,6 +86386,14 @@ entries:
     withdrawn_at: '2026-12-04T19:43:14+00:00'
     withdrawn_why: 'Joaquin answered the GPU-budget ask: 8 trials over the 10x wider window, batch searched, parents not searched;
       the cost is re-estimated by the next owner under it'
+  - ask: 'Scope: rewrite trunk''s history (force-push) to scrub the g g -> H H noise number derived from KIT''s two-loop data
+      from GitHub, or only remove it going forward?'
+    at: '2026-12-04T23:54:53+00:00'
+    searched: site decisions D808 and D809 read; neither says how a leak is repaired or allows a force-push
+    prior: 'no earlier result (searched site decisions and plan findings for scrub and history); D809: "Yes, as long as they
+      are not in any way made public, they can go to the clusters."'
+    blocks: nothing
+    blocks_steps: &id002 []
   brief_quotes:
   - text: Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?
     said_at: 2026-12-04T11:59
@@ -86903,6 +86911,14 @@ entries:
       |ln(1+e_i z_i)| from the quoted errors) and its source stay named. Pool names carry the catalog Born''s nominal sqrt(s)
       window, and rows are read by index, so the data are unchanged. Check 2 (ZZ 1.2e-4 vs 3.3e-4 outside the parent-seed-widened
       bands, uudd inside at all 5 D) and check 3 (3 seeds plus the seed-43 tree parent) as before; check 5 terms as before.'
+  ask: 'Scope: rewrite trunk''s history (force-push) to scrub the g g -> H H noise number derived from KIT''s two-loop data
+    from GitHub, or only remove it going forward?'
+  waiting_since: '2026-12-04T23:54:53+00:00'
+  searched: site decisions D808 and D809 read; neither says how a leak is repaired or allows a force-push
+  ask_prior: 'no earlier result (searched site decisions and plan findings for scrub and history); D809: "Yes, as long as
+    they are not in any way made public, they can go to the clusters."'
+  blocks: nothing
+  blocks_steps: *id002
 - id: loop_r
   title: An R-like target for one-loop amplitudes
   question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov
