@@ -86345,9 +86345,8 @@ entries:
   quotes: []
   decisions:
   - D805
-  next: Read V/B against each limit variable (s_ij/s_hat, beta, sqrt s) on our one-loop pools (u u~ -> d d~ g mixture pool,
-    the 2->2 targets) and the KIT t t~ file, against the universal terms from the literature (Catani I-operator, Catani-Dittmaier-Trocsanyi
-    massive terms); report which survive with figures, then propose the R-like loop factor's definition
+  next: 'Part 1: one CPU job on CC (analysis/loop_r/limits.py collect) reads V/B on our one-loop pools against the closed-form
+    universal terms (I-operator logs, Coulomb, Sudakov); draw the four figures and hand them back to Joaquin'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -86522,3 +86521,10 @@ entries:
     sources: 3 bootstrap std <- the measured statistical spread of each fit (200 resamples); closed forms <- Catani-Seymour
       I-operator, colour conservation, threshold colour fractions 2/7 singlet 5/7 octet for g g; Sudakov C_F <- expectation
       (one C_F/2 per heavy leg, colour conservation)
+  step_why:
+    1:
+      feeds: which universal one-loop terms survive in V/B and whether their coefficients are universal (what the R-like loop
+        factor must divide out)
+      if:
+      - 'terms survive at their closed-form coefficients: part 2 builds the factor from them'
+      - 'a term is absent or off its closed form: part 2 leaves it out or names it process-specific'
