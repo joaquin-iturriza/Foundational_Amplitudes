@@ -30868,6 +30868,17 @@ entries:
       job_kit.sh A_ft target_stats parent (D746); first CPU checks failed (data.source missing), reruns ccj_7ce4435370e4 (q
       q~ g held-out parent -> uug A_ft) and ccj_31c68779ecc1 (t t~ held-out parent -> tt virt A_ft) pending; design draft
       scratchpad kit3/design28.py, recorded after batch 1 goes (one design slot per entry).'
+  - at: '2026-12-04T15:32:04+00:00'
+    text: '2026-12-04 step 26 part 1: scoring check FA-ccin2p3-f65932e4 COMPLETED (job_kit_rescore.sh): RESCORED cpucheck_final2
+      and smoke_final_slim; both kit_benchmark/ dirs hold predictions.h5 and kit_result.json (ls on CC 16:2x); the 50-step
+      uugg smoke scored bulk log-MSE 1.71e-2, hard strata 1.9e-2..2.7e-2; 1988000 predictions collected in 14.3 s on GPU.
+      The design''s condition for batch 1 is met. Batch 1 (4 runs, CC per site pick: 4 jobs done in ~1.5 h) refused by submit_guard:
+      job_kit.sh changed in e4f0af6ec (A_ft target_stats line) with no registered COMPLETED run since (site run --job checks
+      are not in the registry). Registered CPU check of mode A at HEAD submitted: FA-ccin2p3-3ca7bdcd (htc, --hdr=--gres=
+      , 2 steps, 2000 events, scoring included); training and sigma stage done, scoring running at 16:35. Batch 1 goes on
+      its end: job_kit.sh <ds> 100000 1831 A training.lr=0.0461 tag=final_slim, KIT_PARENT=defaults KIT_SELECT=config, --time
+      01:30:00, target final_A 0.6 h x 4 recorded. Step 28 CPU checks ccj_7ce4435370e4 (resubmitted as slurm 65809279 by the
+      read call) and ccj_31c68779ecc1 (RUNNING 46 min) not finished.'
   step_waits:
     '26': FA-ccin2p3-3ca7bdcd
     '27': step 26's rerun models (kit_final_uugg best trial)
