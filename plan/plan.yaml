@@ -86297,6 +86297,24 @@ entries:
     blocks_steps: []
     answered_at: '2026-12-04T18:44:10.217000+00:00'
     decision: D810
+  - ask: 'GPU budget: about 340 GPU-h above 30 with no decision covering it. The two-loop transfer study (design reviewed
+      and passed, configs written, nothing run; it runs after the draft''s storyline and the KIT rerun) costs at most: 7 parents
+      x 4.5 h = 32 GPU-h (tree; tree at a second seed for the parent-seed spread; tree + one loop; tree + one loop + the other
+      three two-loop sets, one per held-out target); 76 learning-rate searches of 8 trials plus 2 seed reruns of each best
+      = 285 GPU-h (4 targets x 4 arms over the training sizes KIT''s data allow: t t~ 100, 316, 1000, 2000; H H 100 to 5000;
+      u u~ g g 100 to 90000; 0.25-0.45 h per run, x1.5 for u u~ g g); the tree-parent seed control 21 GPU-h. Go at that cost?
+      With 16 trials per search over the 10x wider window the one-loop V/B arms ended with (D792), about 570 GPU-h.'
+    at: '2026-12-04T19:13:49+00:00'
+    searched: 'site decisions --project FA: D811 and D812 approve the study but name no cost; no decision approves this work
+      at this cost; CLAUDE.md GPU budget: confirm above 30 GPU-h'
+    prior: 'D811 ''Okay, those proposals look mostly good, I''d add also a case where we pretrain on the other 2 loop data
+      too, and hold out one. Like we did for 1 loop.''; D812 ''Yes, that does make sense, chose the datasets in a similar
+      well motivated way as for the 1 loop study, that makes sense for the data that we have at 2 loops''; D792 ''Both z+ng
+      and one loop get extended, but for one loop please only extend the V/B ones''; earlier result: loop_transfer_uudd finding
+      2026-12-02 (one-loop transfer)'
+    blocks: every job of the study
+    blocks_steps: &id001
+    - 3
   brief_quotes:
   - text: Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?
     said_at: 2026-12-04T11:59
@@ -86627,6 +86645,23 @@ entries:
       goes out with the parents; HETEROSC; plain V/B target (D748). Loader be14bf225 exists, with tests. GPU-h goes to Joaquin
       before submission. Check 5 terms: two-loop, 2-loop, twoloop, ''two loop'', hhgrid, H2, held-out loop, kit in results.tex
       and decisions; prior names loop_transfer_uudd, kit_benchmark, loop_r.'
+  ask: 'GPU budget: about 340 GPU-h above 30 with no decision covering it. The two-loop transfer study (design reviewed and
+    passed, configs written, nothing run; it runs after the draft''s storyline and the KIT rerun) costs at most: 7 parents
+    x 4.5 h = 32 GPU-h (tree; tree at a second seed for the parent-seed spread; tree + one loop; tree + one loop + the other
+    three two-loop sets, one per held-out target); 76 learning-rate searches of 8 trials plus 2 seed reruns of each best =
+    285 GPU-h (4 targets x 4 arms over the training sizes KIT''s data allow: t t~ 100, 316, 1000, 2000; H H 100 to 5000; u
+    u~ g g 100 to 90000; 0.25-0.45 h per run, x1.5 for u u~ g g); the tree-parent seed control 21 GPU-h. Go at that cost?
+    With 16 trials per search over the 10x wider window the one-loop V/B arms ended with (D792), about 570 GPU-h.'
+  waiting_since: '2026-12-04T19:13:49+00:00'
+  searched: 'site decisions --project FA: D811 and D812 approve the study but name no cost; no decision approves this work
+    at this cost; CLAUDE.md GPU budget: confirm above 30 GPU-h'
+  ask_prior: 'D811 ''Okay, those proposals look mostly good, I''d add also a case where we pretrain on the other 2 loop data
+    too, and hold out one. Like we did for 1 loop.''; D812 ''Yes, that does make sense, chose the datasets in a similar well
+    motivated way as for the 1 loop study, that makes sense for the data that we have at 2 loops''; D792 ''Both z+ng and one
+    loop get extended, but for one loop please only extend the V/B ones''; earlier result: loop_transfer_uudd finding 2026-12-02
+    (one-loop transfer)'
+  blocks: every job of the study
+  blocks_steps: *id001
 - id: loop_r
   title: An R-like target for one-loop amplitudes
   question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov
