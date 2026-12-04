@@ -70246,7 +70246,7 @@ entries:
     agent: a1e694dfc6b8df9c3
     state: working
     since: '2026-12-04T00:29:24+00:00'
-    state_at: '2026-12-04T00:29:24+00:00'
+    state_at: '2026-12-04T00:40:15.874000+00:00'
     context: 127158
     context_at: '2026-12-04T00:40:19+00:00'
   designs:
@@ -74338,9 +74338,9 @@ entries:
     decision: D768
   owner:
     agent: aa0016f602ceb0f17
-    state: working
+    state: stopped
     since: '2026-12-03T22:04:11.990000+00:00'
-    state_at: '2026-12-04T00:28:03.912000+00:00'
+    state_at: '2026-12-04T00:29:57.002000+00:00'
     context: 195122
     context_at: '2026-12-04T00:29:16+00:00'
   findings:
