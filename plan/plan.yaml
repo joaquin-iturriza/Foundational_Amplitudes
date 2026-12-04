@@ -80703,9 +80703,6 @@ entries:
         and seeds 43/44'
       - 'no fix holds: the step-6 runs stay on CC and lxplus, with the wall time recomputed from CC''s 0.138 s/step'
   step_waits:
-    '8': 'the 12 start-up trials of catcase_{v4,dan}_{qn,pid}_fullT driven by detach catcase_lr_fullT_drive16: FA-ccin2p3-a066b4ff
-      FA-ccin2p3-9eeba12c FA-ccin2p3-4d935e31 FA-ccin2p3-3888da0f FA-ccin2p3-0599b6ff FA-jeanzay-d961a4b6 FA-jeanzay-142e2c95
-      and the 5 retried at hp0353/hp1333 (ids in drive16''s log)'
     '9': FA-jeanzay-486e9c43 FA-jeanzay-48e21b08 FA-jeanzay-571cc679 FA-jeanzay-9eda7926 FA-jeanzay-77a457a0 (60G Jean Zay
       start-ups, PENDING Priority since 18:25; their logs give the s/step and any stall)
   handoff:
@@ -80866,7 +80863,6 @@ entries:
     at: '2026-12-04T15:41:32+00:00'
   step_waits_at:
     '7': '2026-12-03T04:34:34+00:00'
-    '8': '2026-12-04T15:41:33+00:00'
     '9': '2026-12-04T19:42:30+00:00'
   brief_quotes:
   - text: The full priority is the storyline in the draft
