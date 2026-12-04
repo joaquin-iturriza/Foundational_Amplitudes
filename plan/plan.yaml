@@ -60483,6 +60483,10 @@ entries:
       Z+2g to its blow-up), from kit_curves_zng123_search.json (CC CPU read ccj_d0b883609db5: call kit_curves.py sweep again)
       and kit_curves_zng_collab.json; (3) preliminary zng_collab_{lnratio,delta,mse} with each network''s best trial so far
       per n (test scoring of the n<=3 search bests)'
+    29: 'tools/detach.py: run each detached command in its own systemd user scope with OOMPolicy=continue (systemd-run --user
+      --scope), so a global OOM kill of one process no longer stops the caller''s whole tmux scope (2026-12-03 23:31 a 4.3
+      GB python3 was OOM-killed and systemd stopped the tmux-spawn scope: every detached driver died with no FAIL event);
+      blocked by the repo-reviewer backlog (loop_transfer_uudd owner''s points 2-4)'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -60991,6 +60995,11 @@ entries:
       if:
       - 'read and drawn: hand each figure back with its caption'
       - 'a site read fails: fix the read and redraw'
+    29:
+      feeds: keeping the entry's search drivers alive
+      if:
+      - 'backlog passes: apply, test with a detached cgroup check, commit'
+      - 'backlog still blocked: wait on it'
   owner:
     agent: a052f8ccecf951a28
     state: working
