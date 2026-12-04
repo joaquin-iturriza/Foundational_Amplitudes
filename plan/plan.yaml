@@ -85948,8 +85948,8 @@ entries:
   - D797
   next:
     1: 'Merge the code of branch kit2l (worktrees/wt-kit2l: analysis/kit_twoloop/{checks,figs,ours}.py only; the write-up
-      left docs/results.tex at 8e0-kit2l HEAD for the gitignored backups/kit_2026-12-04/notes_kit_twoloop.txt under D797)
-      into trunk once the repo-reviewer pillar passes it (tools/review_state.py unreviewed trunk..kit2l lists only repo-reviewer),
+      left docs/results.tex at 95f1892ad for the gitignored backups/kit_2026-12-04/notes_kit_twoloop.txt under D797) into
+      trunk once the repo-reviewer pillar passes it (tools/review_state.py unreviewed trunk..kit2l lists only repo-reviewer),
       remove the worktree with scripts/remove_worktree.sh, close with plan done --writeup <merge commit>'
     2: 'The checks the first owner left open, added to analysis/kit_twoloop/checks.py with numbers in the gitignored notes:
       the t t~ two-loop threshold behaviour of A2/A0 against arXiv:1312.6279''s threshold expansion; why 8.7% of our g g ->
