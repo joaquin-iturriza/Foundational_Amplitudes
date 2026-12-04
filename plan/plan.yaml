@@ -69933,6 +69933,8 @@ entries:
       its seed-42 test read done on CC (REREAD FA-ccin2p3-15452d08, trial copied JZ -> CC); 2 seed reruns sent 06:20 too early,
       cancelled. When the 2 trials end: first-8 best''s test read (if not trial_0099) and seed reruns s43/s44 (job_rerun_trial.sh
       <trial> - s43 seed=43), then LTR_FAM=ltumk_maitre_ transfer_read.py collect at the site, train_curves.py cells, redraw'
+    27: Send Joaquin the V/B, learning-rate and training-curve figures redrawn with the D774 reruns (rerun chosen per cell
+      on validation loss), each after its fresh-reader check
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -74240,6 +74242,11 @@ entries:
       if:
       - 'search ends: reruns of its first-8 best, then the read'
       - 'a trial fails: read its log, fix, drive.py --retry-failed'
+    27:
+      feeds: which pretraining arms the one-loop result rests on, read on figures with the D774 reruns in place
+      if:
+      - 'cold read passes: send each figure alone with its own caption'
+      - 'cold read fails: back to the owner for redraw, then re-read'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
