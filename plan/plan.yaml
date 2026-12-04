@@ -75587,9 +75587,6 @@ entries:
       live job, untouched 3 days) to lxplus EOS /eos/user/j/joiturri/cc_moved/runs with scripts/job_cc_move.sh (digest both
       sides, compare, manifest, delete); then build the v4 and Daniel b-free memmap caches on CC (gen_catalog_case.py --prebuild-args)
       and restart the lr-search driver with ccin2p3 in --sites'
-    10: 'Measure the catalog trials'' real host memory (Joaquin 2026-12-04 ''why would the catalog runs need 64 GB?''): peak
-      MaxRSS of finished trials of the same setup, data.memmap and num_workers from their configs; restart the 13 queued trials
-      at that need on every site it fits'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -78363,11 +78360,6 @@ entries:
       if:
       - 'copy and digests match: delete on CC, build both caches, add CC to the driver'
       - 'digest mismatch or copy failure: keep CC data, recopy the differing files, report'
-    10:
-      feeds: whether the 13 full-length lr trials can run now instead of waiting ~15 h for 64 GB slots
-      if:
-      - 'need well under 64G: resubmit wide'
-      - 'need is 64G: report why, from the measurement'
   step_waits:
     '8': driver catcase_lr_fullT_drive10 (pid 2930290, all sites); 13 lxplus trials FA-lxplus-ddc0f64b 929f8c18 13900d56 9370ddc1
       cc63ac32 734381a0 d6889786 6d12c0fe 2d119740 5e8f0cbf f573ac66 df06469c 0dfad9e0
