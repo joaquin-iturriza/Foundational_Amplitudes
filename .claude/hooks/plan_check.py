@@ -24,6 +24,7 @@ ledger_guard, plan_guard, continuous_guard and slurm_waiter_guard. The turn cann
   - numbers committed to docs/results.tex on trunk since the last verified commit fail tools/verify_claims.py (the
     gate on the numbers, a check of state; the git hooks only catch a problem earlier);
   - a site event is open;
+  - never blocking, a note (2026-12-04): a table of measured results in a message, a question answered and asked again;
   - never blocking, a note: every live entry waits on the user (waiting_user with holds_all, or running with an open question whose `blocks`
     names every next step) while no `site supervise` process for FA runs (/proc, as the turn ends): nothing would
     move until the user came back (2026-10-29, 7 hours idle after the supervisor was stopped);
@@ -154,7 +155,7 @@ def problems():
         t1 = max(plan.parse(x["answered_at"]), mark)
         again = [ts for ts, text in sent if ts > t1 and any(plan.overlap(x["ask"], q) for q in own_questions(text))]
         if again:
-            once.append("a question answered on %s (%s, %s) was asked again at %s" % (
+            plan.NOTES.append("a question answered on %s (%s, %s) was asked again at %s" % (
                 x["answered_at"][:16], e["id"], x.get("decision"), again[-1].isoformat()[:16]))
     once += ["a step recorded on %s is not valid (%s); it does not count, record steps only through plan step" % (
         eid, why) for eid, stp, why in plan.bad_steps(st)]
@@ -640,6 +641,9 @@ def main():
                             ("latex_pdfs_sent", lambda i: sc_f.latex_pdfs_sent(i)[0]),
                             ("unsent_findings", unsent_findings)):
                 b = [] if sc_f.disabled("plan_check.py:" + cond, hooks) else f(inp)
+                if cond == "result_table":     # a judgment about content: a note, never a refusal (2026-12-04)
+                    plan.NOTES.extend(b)
+                    b = []
                 if b:
                     REFUSED[cond] = False
                 bad += b

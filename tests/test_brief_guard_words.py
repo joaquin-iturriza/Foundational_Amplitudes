@@ -103,7 +103,7 @@ def test_sendmessage_hook_wiring():
     run = lambda inp: subprocess.run([sys.executable, HOOK], input=json.dumps(inp), capture_output=True, text=True,
                                      env=dict(os.environ, PLAN_TRANSCRIPTS=WORLD))
     r = run({"tool_name": "SendMessage", "tool_input": {"to": "a331421d16aeae130", "message": MSG_1121}})
-    assert r.returncode == 2 and "can finish first" in r.stderr, r.stderr
+    assert r.returncode == 0 and "can finish first" in r.stdout and "not refusals" in r.stdout, r.stdout   # a note (2026-12-04)
     r = run({"tool_name": "SendMessage", "tool_input": {"to": "main", "message": MSG_1121}})
     assert r.returncode == 0
     r = run({"tool_name": "SendMessage", "agent_id": "x", "tool_input": {"to": "y", "message": MSG_1121}})
