@@ -74685,6 +74685,15 @@ entries:
       (site logs), one training-loss spike to ~120 at step ~18500 in TL1 with no mark on validation; copied with config.yaml,
       data_stats.json, particle_tokenizer.json to Jean Zay and lxplus (E16114); the 10 Maitre ftTL searches launched by drive.py
       12:14 CET (detach ltu_maitre_ftTL_drive, target 2.5 h for 80 jobs).'
+  - at: '2026-12-04T12:23:45+00:00'
+    text: '2026-12-04 ~14:30 CET (owner a1b6af4bfdf30dc59), step 29 Kraemer (5): design passed review on its second version
+      (12:11 UTC; first FIX: prior, disk, 5-leg rate, reader, generation wall, order). Configs written by sweep/gen_transfer_pilot.py
+      (u u~ -> d d~ g in LTU_PROBES, L22 in LTU_PRE, 1686fdd70); the same calls regenerate the 2->2 scrvb/ftTLvb d4-d8 and
+      TL3 configs byte for byte. Submitted: generation probe FA-ccin2p3-48b60c03 (CPU, CC, target 1 h), parent ltu_pre_vb_L22
+      FA-jeanzay-8618318d (64000 steps, lr 1.33e-3, target 4.5 h). Repo-reviewer passed the backlog (drive.py gzip-only requeue
+      662c83fc8). L22 pools and Born sidecars present on CC and JZ; lxplus lacks the ee_uu_nlo sidecars (that pool trains
+      on R). Left: full pool, copy to sites, CPU launch-path check, transfer_read.py extension (probe, ftLvb arm, soft/collinear
+      terciles), 10 searches, s43/s44 reruns.'
   handoff:
     state: '2026-12-04 ~12:45 CET (owner a7fc27669aad24925, closing at the context line). Step 29 (D782, Kraemer (5): one-loop
       u u~ -> d d~ g, scratch V/B against fine-tuned V/B from a one-loop 2->2 V/B pretraining) comes first. Done for it: commit
