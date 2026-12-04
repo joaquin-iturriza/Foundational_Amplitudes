@@ -65,7 +65,7 @@
 {
 "arm": "D4s42",
 "x": 364.0,
-"y": 2.0
+"y": 2.074682593345642
 },
 {
 "arm": "D4s42",
@@ -80,7 +80,7 @@
 {
 "arm": "D4s42",
 "x": 448.0,
-"y": 2.0
+"y": 14.183374404907227
 },
 {
 "arm": "D4s42",
@@ -1145,7 +1145,7 @@
 {
 "arm": "D5s42",
 "x": 1215.0,
-"y": 2.0
+"y": 2.4259530305862427
 },
 {
 "arm": "D5s42",
@@ -1270,7 +1270,7 @@
 {
 "arm": "D5s42",
 "x": 2340.0,
-"y": 2.0
+"y": 5.188336133956909
 },
 {
 "arm": "D5s42",
@@ -2567,19 +2567,13 @@
 "color": "grey",
 "marker": null,
 "line": "--"
-},
-"nsteps": {
-"label": "$N_{\\rm steps}=16000$, $D_{\\rm train}>10^3$",
-"key": true,
-"marker": null,
-"line": "",
-"color": "white"
 }
 },
 "process": "$gg\\to t\\bar t$, one loop",
 "xlabel": "training step",
 "ylabel": "$\\langle(\\mu-y)^2/2\\sigma^2+\\ln\\sigma\\rangle_{\\rm val}$",
-"yscale": "linear",
+"yscale": "symlog",
+"ylinthresh": 10,
 "legend": "upper right",
 "process_loc": "lower left",
 "cbar": {
