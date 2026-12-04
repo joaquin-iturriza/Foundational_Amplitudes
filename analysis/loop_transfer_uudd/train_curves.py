@@ -23,7 +23,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT); sys.path.insert(0, HERE)
-from transfer_read import PROBES, LAB, KS, FAM, ARMS, NAME, best, sweep_of, cell_sweeps, steps_of, finished, SHORTS, SSEEDS   # noqa: E402
+from transfer_read import PROBES, LAB, KS, FAM, ARMS, NAME, best, sweep_of, cell_sweeps, steps_of, finished, SHORTS, SSEEDS, short_better   # noqa: E402
 
 OUT = os.path.join(HERE, "data", "train_curves.json")
 PRE = {"T s42": "ltu_pre_slim_T/trial_0000", "T s43": "ltu_pre_slim_T/trial_0001", "TL1": "ltu_pre_slim_TL1/trial_0000",
@@ -228,7 +228,7 @@ def cells():
                     res = "sweeps/" + result_path(s, tr).split("/sweeps/")[-1]
                     runs = {42: res, 43: f"runs/{s}/{tr}_reruns43/result.json", 44: f"runs/{s}/{tr}_reruns44/result.json"}
                     out.setdefault(f"{fam}{a}/{p}", {})[k] = {"sweep": s, "steps": steps_of(s), "runs": runs}
-                    if f"{s}__{tr}" in SHORTS:   # D774's short reruns, drawn in place of the searched runs once read
+                    if f"{s}__{tr}" in short_better():   # D774's short reruns replace the searched runs only where shortcmp judged them better
                         out[f"{fam}{a}/{p}"][k].update(short={sd: f"runs/{s}/{tr}{x}/result.json" for sd, x in SSEEDS.items()},
                                                        short_steps=SHORTS[f"{s}__{tr}"]["n"])
     return out
@@ -269,7 +269,7 @@ def draw_cells():
         recs, arms = [], {}   # the arm is named in the caption and the file: a 7-row legend covered the curves
         shown = []
         for k, c in sorted(cell.items()):
-            if any(f in have for f in c.get("short", {}).values()):   # D774: the short reruns replace the searched runs
+            if any(f in have for f in c.get("short", {}).values()):   # D774: only in the 'rerun better' cells (cells())
                 c.update(runs=c["short"], steps=c["short_steps"])
             got = [(sd, have[f]) for sd, f in sorted(c["runs"].items(), key=lambda x: int(x[0])) if f in have]
             if not got:

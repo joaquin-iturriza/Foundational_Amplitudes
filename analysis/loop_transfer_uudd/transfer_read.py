@@ -502,11 +502,11 @@ def sofar():
     os.makedirs(FIG, exist_ok=True)
     for p in PROBES:
         fig, ax = ps.figure(1)
-        any_part = any16 = any8 = False
+        any_part = any16 = any8 = any_short = False
         for a in STY:
             for which, (fam, f) in runs.items():
                 z = np.load(os.path.join(HERE, "data", f))
-                m, lo, hi, n, steps = [], [], [], [], []
+                m, lo, hi, n, steps, short = [], [], [], [], [], []
                 for k in KS:
                     for s in cell_sweeps(fam, a, p, k):   # the 16000-step search once it has a read, else the 8000-step one
                         b = best(s)
@@ -520,6 +520,7 @@ def sofar():
                     m.append(st["median"] if st else np.nan)
                     lo.append(st["min"] if st else np.nan); hi.append(st["max"] if st else np.nan)
                     n.append(len(vs))
+                    short.append(bool(ts) and "_rerunshort_" in ts[0])
                     out["cells"][f"{p}/{a}/d{k}/{which}"] = {"runs": ts, "med_abs_ln": st, "steps": steps[-1]}
                     if ts and "_rerunshort_" in ts[0]:   # the searched runs it replaces, beside it (D774's comparison)
                         sr = seed_tags(s, b, {f for f in z.files if "_rerunshort_" not in f})
@@ -548,6 +549,11 @@ def sofar():
                     # white face on top of every line: an open marker stays open where filled ones of other arms overlap it
                     ax.plot(d[part], np.array(m)[part], ls="none", mfc="white", mew=1.0, ms=1.4 * plt.rcParams["lines.markersize"], zorder=10, **STY[a])
                     any_part = any_part or bool(part)
+                    # a D774 short rerun (fewer steps than the design's horizon) carries a black ring and its own key
+                    sh = [i for i, x in enumerate(short) if x]
+                    ax.plot(d[sh], m[sh], ls="none", marker="o", mfc="none", mec="black", mew=1.0,
+                            ms=2.0 * plt.rcParams["lines.markersize"], zorder=11)
+                    any_short = any_short or bool(sh)
                     ax.fill_between(d, lo, hi, color=STY[a]["color"], alpha=0.2, lw=0)
         zs = json.load(open(ZSJ))["cells"].get(p, {}) if os.path.exists(ZSJ) else {}
         for a in ():   # zero-shot lines removed (Joaquin 2026-12-03 "Remove the zero shot line"); numbers stay in the json: one number per target, drawn across D_train
@@ -558,6 +564,9 @@ def sofar():
             ax.plot([], [], ls=":", color="grey", label=r"$N_{\rm steps}=16000$")
         if any8:   # legend key for the 8000-step stand-ins at 10^3.5, 10^4
             ax.plot([], [], ls="--", color="grey", label=r"$N_{\rm steps}=8000$")
+        if any_short:   # legend key for the short reruns
+            ax.plot([], [], ls="none", marker="o", mfc="none", mec="black", mew=1.0,
+                    ms=2.0 * plt.rcParams["lines.markersize"], label=r"$\eta_{\rm law}$, $N_{\rm steps}=1.05\,N_{\rm min}$")
         if any_part:   # legend key for the open markers
             ax.plot([], [], ls="none", marker="o", mfc="none", color="grey", label=r"$n_{\rm seed}<3$")
         ax.set_xscale("log"); ax.set_yscale("log")

@@ -126,6 +126,18 @@ def test_stall_inflated_wait_moves():
     assert drive.repick_dest("lxplus", rows, 0.33, queued_h=5.1, stalled_only=True) is None
 
 
+def test_never_queued_unknown_requeued(monkeypatch):
+    # FA-jeanzay-a9bc353c: registered with sched_id 'gzip: ...' and UNKNOWN forever; a real job id stays in flight
+    ts = [dict(idx=5, rid="FA-jeanzay-a", status="submitted"), dict(idx=6, rid="FA-lxplus-b", status="submitted")]
+    ids = {"FA-jeanzay-a": "gzip: stdin: not in gzip format", "FA-lxplus-b": "13284574.0"}
+    monkeypatch.setattr(drive, "site", lambda *a, **k: "  FA-jeanzay-a  UNKNOWN -> UNKNOWN\n  FA-lxplus-b  UNKNOWN -> UNKNOWN\n")
+    monkeypatch.setattr(drive, "sched_id", ids.get)
+    sw = types.SimpleNamespace(in_flight=lambda: ts, name="t")
+    drive.Sweep.collect(sw, types.SimpleNamespace(fetch=False))
+    assert ts[0]["status"] == "retry" and ts[0]["lost_runs"] == ["FA-jeanzay-a"]
+    assert ts[1]["status"] == "submitted" and ts[1]["sched_state"] == "UNKNOWN"
+
+
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))

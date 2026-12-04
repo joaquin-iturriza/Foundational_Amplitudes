@@ -436,6 +436,15 @@ class Sweep:
         states = dict(re.findall(r"^\s*(\S+)\s+\S+\s+->\s+(\S+)", out, re.M))
         for t in fl:
             stt = states.get(t["rid"], "")
+            if stt == "UNKNOWN" and not re.fullmatch(r"\d+(\.\d+)?", str(sched_id(t["rid"]) or "")):
+                # the submit never reached the scheduler (FA-jeanzay-a9bc353c, 2026-12-04: sched_id 'gzip: stdin: not
+                # in gzip format' over a broken link, UNKNOWN for 6 h, holding its wave): it never ran, so it goes back
+                # out at the same hp with no penalty, as a move does
+                t.setdefault("lost_runs", []).append(t["rid"])
+                t["status"] = "retry"
+                log("%s: trial %d: %s never reached the scheduler (job id %r), requeued" % (
+                    self.name, t["idx"], t["rid"], sched_id(t["rid"])))
+                continue
             if stt not in FINAL:
                 t["sched_state"] = stt
                 continue
