@@ -42,6 +42,7 @@
   1e-12,
   0.1
  ],
+ "ncols": 2,
  "xlabel": "$\\eta_{\\max}$",
  "ylabel": "$\\langle(\\ln|\\mathcal{M}|^2_{\\rm pred}-\\ln|\\mathcal{M}|^2_{\\rm true})^2\\rangle/\\sigma^2_{\\ln R}$",
  "xscale": "log",

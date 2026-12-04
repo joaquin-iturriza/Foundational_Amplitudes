@@ -51,7 +51,7 @@ def main():
                  for net, (lab, c, m) in NET.items()})
     spec = {"kind": "panels", "out": "analysis/preproc_settle/figs/zng_lr_search",
             "panels": [{"label": rf"$q\bar q\to Z+{n}g$", "xticks": [1e-3, 3e-3, 1e-2]} for n in (1, 2, 3, 4)], "panel_loc": "upper right",
-            "legend": "lower right", "ncol": 2, "ylim": [1e-12, 1e-1],
+            "legend": "lower right", "ncol": 2, "ylim": [1e-12, 1e-1], "ncols": 2,
             "xlabel": r"$\eta_{\max}$", "ylabel": r"$\langle(\ln|\mathcal{M}|^2_{\rm pred}-\ln|\mathcal{M}|^2_{\rm true})^2\rangle/\sigma^2_{\ln R}$",
             "xscale": "log", "yscale": "log", "records": recs, "arms": arms}
     json.dump(spec, open(os.path.join(HERE, "data", "zng_lr_search.plot.json"), "w"), indent=1)

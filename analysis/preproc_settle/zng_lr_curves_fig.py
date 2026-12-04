@@ -59,18 +59,19 @@ def main():
         if div:   # the blow-up step over the plotted range, whole decades (a stray tick at the data's edge fails layout)
             recs += [{"panel": div[0] - 1, "arm": "div", "x": div[1], "y": y} for y in (lo, hi)]
         lr_fixed = RUNS[f"{net}|1"]["lr"]
-        arms, named = {}, set()
-        for arm, b in sorted(trials, key=lambda x: x[1]):   # the bin's label on its first trial only
-            arms[arm] = {"label": None if b in named else rf"$\eta_{{\max}}\in[{fmt(EDGES[b])},\,{fmt(EDGES[b + 1])})$",
-                         "color": COLS[b], "marker": None, "lw": 1}
-            named.add(b)
+        # each bin's legend entry is a key arm with no records: the legend sits in the first panel, and a bin or line
+        # style used only in a later panel must still be named there
+        arms = {f"key{b}": {"label": rf"$\eta_{{\max}}\in[{fmt(EDGES[b])},\,{fmt(EDGES[b + 1])})$", "color": COLS[b],
+                            "marker": None, "lw": 1, "key": True} for b in sorted(used)}
+        arms.update({arm: {"label": None, "color": COLS[b], "marker": None, "lw": 1} for arm, b in trials})
         arms["fixed"] = {"label": rf"single run, $\eta_{{\max}}={fmt(lr_fixed)}$", "color": "black", "marker": None,
                          "line": "--", "lw": 1}
         if div:
-            arms["div"] = {"label": "single run, diverged", "color": "black", "marker": None, "line": ":", "lw": 1}
-        spec = {"kind": "panels", "out": f"analysis/preproc_settle/figs/zng_lr_curves_{net}", "ncols": 3,
-                "panels": [{"label": rf"$q\bar q\to Z+{n}g$"} for n in (1, 2, 3, 4)], "panel_loc": "upper right",
-                "xlabel": "training step", "ylabel": YLAB, "yscale": "log", "ylim": [lo, hi],
+            arms["div"] = {"label": None, "color": "black", "marker": None, "line": ":", "lw": 1}
+            arms["keydiv"] = {"label": "single run, diverged", "color": "black", "marker": None, "line": ":", "lw": 1, "key": True}
+        spec = {"kind": "panels", "out": f"analysis/preproc_settle/figs/zng_lr_curves_{net}", "ncols": 2, "legend": "upper left",
+                "panels": [{"label": rf"$q\bar q\to Z+{n}g$"} for n in (1, 2, 3, 4)], "panel_loc": "lower left",
+                "xlabel": "training step", "ylabel": YLAB, "yscale": "log", "ylim": [lo, hi * 1e4],   # four decades of headroom: the legend sits above the curves
                 "records": recs, "arms": arms}
         p = os.path.join(D, f"zng_lr_curves_{net}.plot.json")
         json.dump(spec, open(p, "w"), indent=1)
