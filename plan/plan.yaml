@@ -28951,9 +28951,9 @@ entries:
     decision: D790
   owner:
     agent: ac76f1bf2c08b9b3e
-    state: working
+    state: closed
     since: '2026-12-04T13:29:21.982000+00:00'
-    state_at: '2026-12-04T14:22:09.545000+00:00'
+    state_at: '2026-12-04T14:25:11+00:00'
     context: 301253
     context_at: '2026-12-04T14:24:55+00:00'
   findings:
