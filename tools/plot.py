@@ -22,8 +22,9 @@ kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, two pan
   med_abs}; key eps_xlim ([lo, hi]) on the right panel.
 kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
   median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
-kind "panels": one row of panels sharing y, records {panel, arm, x, y}; keys panels [{label, xticks}], panel_loc,
-  xlabel, ylabel, xscale, yscale; the legend in the first panel.
+kind "panels": one row of panels sharing y, records {panel, arm, x, y}; keys panels [{label, xticks, ylabel}], panel_loc,
+  xlabel, ylabel, xscale, yscale; the legend in the first panel; sharey false gives each panel its own y range (and
+  y label), legend_each true a legend in every panel naming its own arms.
 kind "truepred": true against predicted histograms with the ratio panel (plot_style.true_pred_hist). Records {arm,
   edges, pred, truth}; keys xlabel, log_ratio, ylabel and ratio_label (for weighted histograms).
 kind "delta" takes "delta", the LaTeX of Delta for another target than |M|^2."""
@@ -173,9 +174,11 @@ def panels(ps, spec, recs):
     P = spec["panels"]
     nc = spec.get("ncols") or len(P)   # "ncols": wrap into rows of nc panels (a long row reads too small); the
     nr = -(-len(P) // nc)              # last row's unused boxes are removed
-    fig, axs = ps.figure(ncols=nc, nrows=nr, sharey=True)
+    share = spec.get("sharey", True)   # false: each panel's y range fits its own data, its y label from its panel entry
+    each = bool(spec.get("legend_each"))   # true: every panel's legend names its own arms (panels of different arms)
+    fig, axs = ps.figure(ncols=nc, nrows=nr, sharey=share)
     axs = np.atleast_1d(axs).ravel()
-    spare = axs[len(P)] if len(axs) > len(P) else None   # the grid's spare box holds the legend alone
+    spare = axs[len(P)] if len(axs) > len(P) and share and not each else None   # the spare box holds the legend alone
     for ax in axs[len(P) + 1:]:
         fig.delaxes(ax)
     axs = axs[:len(P)]
@@ -186,7 +189,7 @@ def panels(ps, spec, recs):
         for arm, a in spec["arms"].items():
             r = sorted((d for d in recs if d["arm"] == arm and d["panel"] == i), key=lambda d: d["x"])
             if r:
-                kw = dict(_style(ps, a), label=a.get("label") if i == 0 and spare is None else None)
+                kw = dict(_style(ps, a), label=a.get("label") if (i == 0 or each) and spare is None else None)
                 if any("yerr" in d for d in r):   # as in metric: [below, above] per point, or one symmetric value
                     e = np.array([v if isinstance(v, (list, tuple)) else [v, v] for v in (d.get("yerr", 0) for d in r)], float).T
                     ax.errorbar([d["x"] for d in r], [d["y"] for d in r], yerr=e, capsize=2, **kw)
@@ -195,6 +198,10 @@ def panels(ps, spec, recs):
             elif i == 0 and a.get("key") and spare is None:
                 ax.plot([], [], **_style(ps, a))
         _axes(ax, dict(spec, ylabel=spec.get("ylabel") if i == 0 else None), "x", recs)
+        if not share:
+            _axes(ax, dict(spec, ylabel=pn.get("ylabel", spec.get("ylabel") if i % nc == 0 else None)), "y", recs)
+            if each and i > 0:
+                ps.legend(ax, spec.get("legend", "upper left"))
         if pn.get("xticks"):
             import matplotlib.ticker as mt
             ax.set_xticks(pn["xticks"])
@@ -205,9 +212,10 @@ def panels(ps, spec, recs):
                 return f"$10^{{{e}}}$" if abs(m - 1) < 1e-6 else f"${m:.2g}\\times10^{{{e}}}$"
             ax.xaxis.set_major_formatter(mt.FuncFormatter(_lab))
         ps.process_label(ax, pn["label"], loc=spec.get("panel_loc", "upper right"))
-    _axes(axs[0], spec, "y", recs)
+    if share:
+        _axes(axs[0], spec, "y", recs)
     for i, ax in enumerate(axs[1:], 1):
-        if i % nc == 0:
+        if i % nc == 0 and share:
             ax.set_ylabel(spec.get("ylabel"))   # the first panel of each row carries the y axis's label
         ps.make_room(ax)
     if spare is not None:
