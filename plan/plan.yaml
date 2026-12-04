@@ -86892,6 +86892,9 @@ entries:
       U_dl exact; g g -> t t~: Coulomb + Sudakov; u u~ -> Z Z as a K = 1 null), same D, steps and seeds, read on med|ln(V_pred/V_true)|
       in the bulk and in part 1''s limit bins; design, review, CPU launch-path check, submit. The baseline bests come from
       loop_transfer_uudd''s widened V/B lr searches (its step 32)'
+    3: 'Add an arm to the matched test: the soft-current term switched on only where the gluon is soft (smooth switch in x_g),
+      on top of the double-log factor (Joaquin 2026-12-05: ''Why wouldn''t be able to add the factor when it matters and not
+      when it doesn''t?''); attach literature references for every universal term, arXiv ids verified'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -87147,6 +87150,11 @@ entries:
       if:
       - 'K better beyond the seed spread: report with per-region figures, extend to the three-coloured catalog pools'
       - 'not better at the baseline''s HPs: the same sweep for K, best against best'
+    3:
+      feeds: which loop factor form to adopt
+      if:
+      - 'the switched arm beats the double-log factor in the soft bins without losing elsewhere: adopt it'
+      - 'no gain: keep the double-log factor'
   step_waits:
     '2': 'loop_transfer_uudd step 32 (widened V/B lr searches, ltu_vb_widen_drive): the V/B baselines'' best HPs'
   step_waits_at:
