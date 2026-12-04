@@ -1,0 +1,11 @@
+# plan loop_transfer_uudd step 29 (Kraemer 2026-12-04 (5), D782; backups/mk_loop_targets/mk_zulip_2026-12-04_0925.txt):
+# "pretrain on one-loop 2 -> 2 (including uu -> dd)": the study's one-loop QCD 2 -> 2 pools only, no trees, each pool and
+# window as in recipes/ltu_mk_TL3.yaml and recipes/transfer_probe_gg_ttbar_nlo.yaml (sizes D102). Parent of the
+# fine-tunes to one-loop u u~ -> d d~ g (recipes/transfer_probe_uubar_ddbarg_qcdborn_nlo.yaml).
+sampling: {mode: mixture}
+processes:
+  - {name: ee_uu_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ddbar_qcdborn_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ZZ_nlo, sqrts: [192, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ttbar_qcdborn_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: gg_ttbar_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}

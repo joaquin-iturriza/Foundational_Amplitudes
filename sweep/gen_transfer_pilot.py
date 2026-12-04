@@ -91,7 +91,8 @@ STARS = ["soft", "isr", "deadcone", "resonance", "threshold", "sudakov", "wpole"
 # MK's setup (D657): u u~ -> Z Z one loop the cross-check target; u u~ -> t t~ one loop (362-1000) and the electroweak
 # e+e- -> d d~ one loop over 25-1000 GeV (ee_dd_ew_nlo_full) the extensions he names
 # MK's update (Zulip 2026-12-01, QCD corrections only): u u~ -> d d~ at its pure-QCD born, and g g -> t t~ one loop
-LTU_PROBES = ["uubar_ddbar_nlo", "uubar_ZZ_nlo", "uubar_ttbar_nlo", "ee_dd_ew_nlo_full", "uubar_ddbar_qcdborn_nlo", "gg_ttbar_nlo"]
+LTU_PROBES = ["uubar_ddbar_nlo", "uubar_ZZ_nlo", "uubar_ttbar_nlo", "ee_dd_ew_nlo_full", "uubar_ddbar_qcdborn_nlo", "gg_ttbar_nlo",
+              "uubar_ddbarg_qcdborn_nlo"]   # Kraemer 2026-12-04 (5), D782: the one-loop 2 -> 3 target
 STAR_PROBES = ["ee_ddbarg", "ee_ttbarg", "ee_ttbar_nlo_thr", "ee_dd_nlo_hi", "udbar_enu", "ee_dd_ew_nlo"]
 # sigma-steered pools (tools/steer_pool.py; the user's call, 2026-09-30, after the ee->WW forward corner):
 # the same probe on a pool built once from a reference model's sigma, scratch only, D <= 1e4, on the
@@ -198,7 +199,8 @@ CANON_SPACE = []   # D738
 R_OFF = ["data.target_physics_factor=false", "data.target_physics_orders=false", "data.target_physics_antenna=false",
          "data.target_physics_iden=false", "data.target_physics_dim_only=false"]
 # MK's four pretrainings (recipes/ltu_mk_*.yaml)
-LTU_PRE = {"T": "ltu_mk_T.yaml", "TL1": "ltu_mk_TL1.yaml", "TL2": "ltu_mk_TL2.yaml", "TL3": "ltu_mk_TL3.yaml"}
+LTU_PRE = {"T": "ltu_mk_T.yaml", "TL1": "ltu_mk_TL1.yaml", "TL2": "ltu_mk_TL2.yaml", "TL3": "ltu_mk_TL3.yaml",
+           "L22": "ltu_mk_L22.yaml"}   # Kraemer 2026-12-04 (5), D782: one-loop 2 -> 2 only, parent of u u~ -> d d~ g
 
 
 def batch(k):
