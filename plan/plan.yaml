@@ -69992,8 +69992,12 @@ entries:
     15: 'Longer horizon at D_train 10^3.5 and 10^4 (D760): 30 searches sweep/sweep_config_ltumk_shstd_{scr,scrvb,ftT,ftTL,ftTvb}16k_<target>_d{7,8}.yaml
       @c28d429b5/7d5ea4985 at 16000 steps, by drive.py (detach ltu_hz16k_drive2, DyHPO states initialising, no trial issued
       at 15:55 CET); then seed reruns 43/44 of each first-8 best and the T43 parent control'
-    18: 'Maitre tree + one-loop fine-tunes (D761): the 10 ltumk_maitre_ftTL_* searches by drive.py once the Maitre TL1 FA-lxplus-3ea566d9
-      (u u~ -> d d~) and TL3 FA-lxplus-d7243048 (g g -> t t~) parents end (copied to every site), then seed reruns 43/44'
+    18: 'Maitre tree + one-loop fine-tunes (D761): parents ended clean on CC (TL1 FA-ccin2p3-b34b432f for u u~ -> d d~, val_loss_no_reg
+      -7.952 at step 64000; TL3 FA-ccin2p3-40edae93 for g g -> t t~, -7.715; both curves falling to the end), copied to Jean
+      Zay and lxplus (E16114); the 10 searches ltumk_maitre_ftTL_{uubar_ddbar_qcdborn_nlo,gg_ttbar_nlo}_d4..d8 by drive.py
+      (detach ltu_maitre_ftTL_drive, 12:14 CET); then seed reruns s43/s44 of each first-8 best (job_rerun_trial.sh) and transfer_read.py
+      read with the Maitre family (also brings in the scratch g g -> t t~ 10^3 cell missing from transfer_read_maitre.json
+      @f24d9928f)'
     25: 'Sign-head selection check (D296, D298: ours to explore): on u u~ -> d d~ at D_train 10^2, 10^2.5 (wrong sign on 6.5%
       / 1.8% of test events, finding 2026-12-04 ~04:30), re-read each search''s 8 trials'' val_total (magnitude NLL + sign
       BCE, experiment.py 5514-5527) from their logs and see whether selecting on it picks another trial; if it does, design
@@ -74493,10 +74497,10 @@ entries:
       - 'searches end: seed reruns, then read L(D) at 16000 steps beside the 8000-step points'
       - 'trials break: read the logs, fix, retry with --retry-failed'
     18:
-      feeds: 'Kraemer''s comparison: Maitre against R only, tree + one-loop fine-tune cells'
+      feeds: 'Kraemer''s comparison (D761): Maitre against R only, tree + one-loop fine-tune cells'
       if:
-      - 'parents end clean: copy them to CC/Jean Zay, launch the 10 searches'
-      - 'a parent fails: fix it from its log, rerun it, then launch'
+      - 'searches end: seed reruns s43/s44 of each best, then the Maitre read and figures'
+      - 'trials break: read the logs, fix, retry with --retry-failed'
     25:
       feeds: whether pretraining lowers the data needed for one-loop u u~ -> d d~, read on properly trained cells
       if:
