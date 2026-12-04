@@ -68582,6 +68582,13 @@ entries:
       D685 and D709 (the departures are timing ablations); D769 (Jean Zay, no GPU-h confirm); measured spread 0.8% (LLoCa
       Z+1g repeat in FA-ccin2p3-513453b4); Joaquin 2026-12-02 'I was also sent this, I assume this is what his claude session
       gathered from going through the repo' (0.93M, 1.07M, A30).
+    passed_at: '2026-12-04T00:09:35+00:00'
+    reviewer: 'Re-recorded 00:09 design is the 00:05 design I passed plus one sentence in fixed (diffed): it names the keys
+      that depart from decided defaults, training.optimizer=Adam against D685 and model.use_diagrams=true against D709, both
+      timing ablations. Confirmed in scripts/job_step_profile.sh at 64ff49ed9 that the zng_slim_speed2 branch ends in exit
+      0, so the catalog_case AdamW runs and the default cells do not run. Everything else as in the earlier pass. Check 2:
+      slim 40/80 127.2->107.0 ms, Adam 127.2->84.6, LLoCa diagrams 70.8->83.1. Check 3: spread 0.8% (62.1 vs 62.6 ms). Check
+      5 searched: num_heads, k65536, slim heads, ms/step, step time; decisions heads/suprio/speed/slower/timing.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
