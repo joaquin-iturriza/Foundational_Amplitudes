@@ -36807,6 +36807,17 @@ entries:
       scan, sec:kit-thrscan''s criterion) and the scan''s measured resolution, its 32-node grid; MC bound <- measured MC noise:
       the MC error of sigma_exact on the same events, D571''s pass rule (kit_mc_test.json @cbb51408c); 5x val jump <- measured
       noise: sec:ladder seed blow-ups against 1.5x seed noise (step 39''s passed design)'
+    passed_at: '2026-12-04T14:39:28+00:00'
+    reviewer: 'Re-check after FIX. Measure moves: deepest u u~ g collinear median |ln ratio| 0.048 factor vs 2.96 scratch
+      (kit_zoom.json), log-MSE 0.0152 vs 75.5 (kit_verdict_A_hpo.json). Spread: kit_zoom_spread.json core 1.23, bulk 1.22,
+      deep bins 1.09-4.24 under D315. New outcomes verified: MC test rule and Maitre numbers match kit_mc_test.json @cbb51408c
+      and sec:kit-mc (bias -1.65e-3/-3.31e-3/5.83e-4 vs MC err 1.21e-2/1.12e-2/1.90e-3); threshold scan beta_10pct 0.062 and
+      the 32-node log grid 1e-3..0.6 (factor 600^(1/31)=1.23) match kit_threshold_scan_mcmg.json and sec:kit-thrscan. MadEvent
+      deferred to step 27 with reason. Readout: ccj_cfd1dd04d812 read (rc 0, nll, slim); the scoring CPU job ccj_d2a275c46ca2
+      had not written predictions.h5 / kit_result.json at review (cpucheck_final2/kit_benchmark held only the strata pool
+      at 15:38): batch 1 goes only after both files are listed, as the design states. HETEROSC + nll (D62), R + shared std
+      from config/ (D730, D737, D738), lr-only 8-trial search = template rule 3, CC 98G free. Searched: final setup, kit_final,
+      slim+KIT, canonical+KIT, rerun+KIT in results.tex, kit_benchmark and preproc_settle; none found.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
