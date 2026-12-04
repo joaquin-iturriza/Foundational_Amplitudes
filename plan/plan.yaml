@@ -70594,8 +70594,8 @@ entries:
       mu_mse selection, clip 5.'
     deferred:
       why: held by Joaquin 2026-12-04 'Please stop, don't send me anything until the hook is fixed'; send after the send_check
-        label fix lands (agent_redesign step)
-      at: '2026-12-04T15:06:35+00:00'
+        label fix lands
+      at: '2026-12-04T15:08:12+00:00'
   - at: '2026-12-03T23:35:52+00:00'
     text: '2026-12-04 ~00:45 local. Step 24: timing profile FA-ccin2p3-fb3d734e running (CC V100 interactive, job_step_profile.sh
       zng_slim_speed @c90b4c05e, design PASS after two FIX rounds): 17 runs x 300 steps, slim vs LLoCa at our sizes and at
