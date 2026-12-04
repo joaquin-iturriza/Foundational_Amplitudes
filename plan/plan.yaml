@@ -69386,6 +69386,7 @@ entries:
       and events for both. No per-step data/compute split exists (LLOCA_PROFILE_STEP unset). No fixable slowdown found: the
       cost is slim''s width at equal parameters (about 3x the activation memory per token) at a batch where LLoCa is still
       overhead-bound.'
+    sent: '2026-12-04T01:08:32+00:00'
   - at: '2026-12-03T15:52:46+00:00'
     text: '2026-12-03 ~18:00 local. Z+4g target figures for the draft (Joaquin 2026-12-03 ''put the panels as different figures
       and explain all this as it would go in the draft''): three standalone figures figs/target_zgggg_{hist,ymin,shat} (target_hists.py
