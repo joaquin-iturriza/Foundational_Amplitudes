@@ -18284,8 +18284,8 @@ entries:
       by: adb83e7412643ed9d
     - text: plan_check runs its figure conditions only for the main session (main_session = no agent_id or agent_type)
       src: .claude/hooks/plan_check.py:551
-      cited: return []
-      at: '2026-12-04T14:09:39+00:00'
+      cited: main_session =not (inp.get("agent_id") or inp.get("agent_type"))
+      at: '2026-12-04T14:11:10+00:00'
       by: adb83e7412643ed9d
     - text: Every SendUserFile goes through send_check.py (PreToolUse), whose record_sent appends to .claude/.sent_figs
       src: .claude/settings.json:143
