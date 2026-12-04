@@ -16573,7 +16573,7 @@ entries:
     '36': four transcript-tracing forks of this owner (ad0abf938c2ae9147, a6257b16cdcb6cfd0, a0c0b8a12c66a99c4, a3eb492b0777ea3b0)
   owner:
     agent: a25c3cafc45b05054
-    state: working
+    state: closed
     since: '2026-12-04T11:11:19.626000+00:00'
     state_at: '2026-12-04T12:00:26.094000+00:00'
     context: 301933
@@ -18199,23 +18199,28 @@ entries:
       D111 ''catalog_v3 only'' read from covers refused. (e) changed points computed from stored sent data: the 2026-12-04
       scratch V/B move 0.00225 -> 0.000879 at x=4 is listed and must be named.'
   handoff:
-    state: '2026-11-26: D562 audit done (step 36: removed open-ask matcher 8da026b88, reply check at Stop 8e53d6eb0, brief_guard
-      cut check 2022ad363; fixed send_check axes a675aee7a; kept the rest, see finding 2026-11-25). Owner misbooking fixed:
-      plan owner refuses an agent launched for another entry (caba98687). Step 34 done (lxplus gate charges own --time, 10
-      real submits). Step 31: part (a) fold routing confirmed live; part (b) lxplus ssh-master drop probe has no real case
-      yet, date wait 2026-12-03. Step 35 date wait 2026-12-03. Other steps (11, 12, 14, 17, 28, 30) waited or held as before.'
-    decisions: 'Joaquin''s: D562 (audit wording-judging hooks), D558. Mine: (1) a check is removed when its hand-read misfires
-      exceed its catches, or a tool already enforces its rule at source (reason: D562''s own criterion); (2) ask_matches functions
-      kept for token_share.py''s replay of par:refusal-cost; (3) legend-definition misfires (collective definitions) left
-      unfixed because a looser match passes real catches; (4) the axes check still refuses ''Top panel: sigma in pb'' and
-      ''along the run'' (no axis named).'
-    ruled_out: Exempting a PDF without a sibling png (an existing test refuses a lone figure PDF); loosening legend matching
-      to token presence.
+    state: 'D778 a-e merged into trunk at 821770997 and pushed; repo-reviewer and claudemd-keeper both passed at 92e6e77e7
+      (their watermarks in .claude/.review_state/). In force: (a) plan setup, (b) hand-off evidence per claim, (c) own_words
+      Stop check, (d) plan ask --prior, (e) changed points from stored sent data; tests in tests/test_redesign_ae.py and tests/test_send_check_changed_points.py
+      replay the audit cases (commit 6a3ccbfd2). loop_transfer_uudd''s setup record: 27 lines, 11 flagged WRONG by fresh checker
+      a072882ee05cf374e (`python3 tools/plan.py setup loop_transfer_uudd`); its owner amends them from source. own_words false
+      refusals, about 13 of 63 on the last 120 main-session messages, not fixed (`python3 scratchpad/ae/classify.py <main
+      transcript>`, output ae/cls.txt). An uncommitted edit to .claude/hooks/stop_conditions.py:373,452 that is not mine (it
+      drops every line starting with > and hand-back paths before the check, an unverified bypass) blocks this entry''s leave-check
+      (`plan leave-check agent_redesign`); its author must commit or restore it. Steps 11, 12, 14, 17, 28, 30, 35 and 36 are
+      as before, not checked this turn.'
+    decisions: 'Joaquin''s: D778 (build a to e). Mine: (1) CLAUDE.md :27/:28/:35/:36 consolidated to D778 (c) at 92e6e77e7,
+      shown to Joaquin as a diff in my hand-back (reason: keeper found :27 ''rewritten once'' conflicted with (c)); (2) own_words
+      is mechanical (verbatim 5-word runs from hand-backs, ledger and run-state reads, his messages; own number or code token,
+      or more than 120 own words, refused) so as not to repeat D770''s prose-matching checks; (3) hand-off evidence accepts
+      file:line, a backticked command, a commit, a run id or ''not checked''.'
+    ruled_out: A sentence-level evidence rule cannot catch an inference beside a cited fact (the cc10 hand-off's '128G needed'
+      sits next to a run id); the setup record covers that case.
     running: none
-    files: tools/plan.py (cmd_owner) .claude/hooks/plan_check.py .claude/hooks/stop_conditions.py .claude/hooks/brief_guard.py
-      .claude/hooks/send_check.py tests/test_redesign_d.py tests/test_setup_scenarios.py tests/test_send_check_axes.py tests/test_mechanical_brief.py
-      tests/test_hooks_real.py; scratchpad audit/ (hand-read cases)
-    written: '2026-11-26T00:06:45+00:00'
+    files: tools/plan.py (cmd_setup, uncited, ask_prior_problem), .claude/hooks/stop_conditions.py (own_words), .claude/hooks/send_check.py
+      (point_changes, --changes), plot_style.py (data.json labels), plan/step_prompt.txt, CLAUDE.md, tests/test_redesign_ae.py,
+      tests/test_send_check_changed_points.py; scratchpad ae/
+    written: '2026-12-04T12:05:01+00:00'
   brief_quotes:
   - text: You clearly don't understand, I don't care about the loop owner in particular, this is a problem with everything
       you are doing. And if the owners "turn over constantly" and are unable to properly resume work, that is your fault,
