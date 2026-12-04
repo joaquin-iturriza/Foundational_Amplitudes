@@ -1,0 +1,182 @@
+{
+ "FA-ccin2p3-b5017ee7": {
+  "gpu": "Tesla V100-SXM2-32GB",
+  "variants": {
+   "lloca_z1": {
+    "ms": 62.1,
+    "params": 1610453,
+    "optimizer": "MuonAdamW",
+    "diagrams": false,
+    "heads": 8
+   },
+   "lloca_z1_h7_adam": {
+    "ms": 42.9,
+    "params": 1240133,
+    "optimizer": "Adam",
+    "diagrams": false,
+    "heads": 7
+   },
+   "lloca_z1_h7_adam_diag": {
+    "ms": 56.8,
+    "params": 1404837,
+    "optimizer": "Adam",
+    "diagrams": true,
+    "heads": 7
+   },
+   "slim_z1": {
+    "ms": 102.1,
+    "params": 1546714,
+    "optimizer": "MuonAdamW",
+    "diagrams": false,
+    "heads": 2
+   },
+   "slim_z1_w40_adam": {
+    "ms": 58.2,
+    "params": 917218,
+    "optimizer": "Adam",
+    "diagrams": false,
+    "heads": 2
+   },
+   "lloca_z4": {
+    "ms": 67.5,
+    "params": 1610453,
+    "optimizer": "MuonAdamW",
+    "diagrams": false,
+    "heads": 8
+   },
+   "lloca_z4_h7_adam": {
+    "ms": 46.5,
+    "params": 1240133,
+    "optimizer": "Adam",
+    "diagrams": false,
+    "heads": 7
+   },
+   "lloca_z4_h7_adam_diag": {
+    "ms": 62.1,
+    "params": 1404837,
+    "optimizer": "Adam",
+    "diagrams": true,
+    "heads": 7
+   },
+   "slim_z4": {
+    "ms": 122.5,
+    "params": 1546714,
+    "optimizer": "MuonAdamW",
+    "diagrams": false,
+    "heads": 2
+   },
+   "slim_z4_w40_adam": {
+    "ms": 69.4,
+    "params": 917218,
+    "optimizer": "Adam",
+    "diagrams": false,
+    "heads": 2
+   },
+   "slim_z4_heads4": {
+    "ms": 136.3,
+    "params": 1546714,
+    "optimizer": "MuonAdamW",
+    "diagrams": false,
+    "heads": 4
+   }
+  },
+  "ratios": {
+   "Z+1g: ours": 1.644122383252818,
+   "Z+1g: Suprio's sizes + Adam": 1.3566433566433567,
+   "Z+1g: Suprio's sizes + Adam, LLoCa diagrams": 1.0246478873239437,
+   "Z+4g: ours": 1.8148148148148149,
+   "Z+4g: Suprio's sizes + Adam": 1.49247311827957,
+   "Z+4g: Suprio's sizes + Adam, LLoCa diagrams": 1.1175523349436394
+  }
+ },
+ "FA-jeanzay-e7b8c843": {
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "variants": {
+   "lloca_z1": {
+    "ms": 50.7,
+    "params": 1610453,
+    "optimizer": "MuonAdamW",
+    "diagrams": false,
+    "heads": 8
+   },
+   "lloca_z1_h7_adam": {
+    "ms": 34.5,
+    "params": 1240133,
+    "optimizer": "Adam",
+    "diagrams": false,
+    "heads": 7
+   },
+   "lloca_z1_h7_adam_diag": {
+    "ms": 44.9,
+    "params": 1404837,
+    "optimizer": "Adam",
+    "diagrams": true,
+    "heads": 7
+   },
+   "slim_z1": {
+    "ms": 80.5,
+    "params": 1546714,
+    "optimizer": "MuonAdamW",
+    "diagrams": false,
+    "heads": 2
+   },
+   "slim_z1_w40_adam": {
+    "ms": 45.6,
+    "params": 917218,
+    "optimizer": "Adam",
+    "diagrams": false,
+    "heads": 2
+   },
+   "lloca_z4": {
+    "ms": 51.9,
+    "params": 1610453,
+    "optimizer": "MuonAdamW",
+    "diagrams": false,
+    "heads": 8
+   },
+   "lloca_z4_h7_adam": {
+    "ms": 37.4,
+    "params": 1240133,
+    "optimizer": "Adam",
+    "diagrams": false,
+    "heads": 7
+   },
+   "lloca_z4_h7_adam_diag": {
+    "ms": 48.5,
+    "params": 1404837,
+    "optimizer": "Adam",
+    "diagrams": true,
+    "heads": 7
+   },
+   "slim_z4": {
+    "ms": 85.5,
+    "params": 1546714,
+    "optimizer": "MuonAdamW",
+    "diagrams": false,
+    "heads": 2
+   },
+   "slim_z4_w40_adam": {
+    "ms": 50.6,
+    "params": 917218,
+    "optimizer": "Adam",
+    "diagrams": false,
+    "heads": 2
+   },
+   "slim_z4_heads4": {
+    "ms": 97.1,
+    "params": 1546714,
+    "optimizer": "MuonAdamW",
+    "diagrams": false,
+    "heads": 4
+   }
+  },
+  "ratios": {
+   "Z+1g: ours": 1.5877712031558184,
+   "Z+1g: Suprio's sizes + Adam": 1.3217391304347827,
+   "Z+1g: Suprio's sizes + Adam, LLoCa diagrams": 1.0155902004454345,
+   "Z+4g: ours": 1.647398843930636,
+   "Z+4g: Suprio's sizes + Adam": 1.3529411764705883,
+   "Z+4g: Suprio's sizes + Adam, LLoCa diagrams": 1.043298969072165
+  }
+ }
+}

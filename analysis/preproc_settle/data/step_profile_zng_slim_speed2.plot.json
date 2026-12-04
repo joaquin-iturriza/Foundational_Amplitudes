@@ -1,0 +1,208 @@
+{
+ "kind": "panels",
+ "out": "analysis/preproc_settle/figs/step_profile_zng_slim_speed2",
+ "panels": [
+  {
+   "label": "$q\\bar q\\to Z+1g$, V100"
+  },
+  {
+   "label": "$q\\bar q\\to Z+4g$, V100"
+  },
+  {
+   "label": "$q\\bar q\\to Z+1g$, A100"
+  },
+  {
+   "label": "$q\\bar q\\to Z+4g$, A100"
+  }
+ ],
+ "panel_loc": "upper right",
+ "legend": "upper left",
+ "room": true,
+ "xlabel": "$N_{\\rm params}\\ [10^6]$",
+ "ylabel": "$t_{\\rm step}$ [ms]",
+ "yscale": "log",
+ "records": [
+  {
+   "panel": 0,
+   "arm": "lloca_z{n}",
+   "x": 1.610453,
+   "y": 62.1
+  },
+  {
+   "panel": 0,
+   "arm": "lloca_z{n}_h7_adam",
+   "x": 1.240133,
+   "y": 42.9
+  },
+  {
+   "panel": 0,
+   "arm": "lloca_z{n}_h7_adam_diag",
+   "x": 1.404837,
+   "y": 56.8
+  },
+  {
+   "panel": 0,
+   "arm": "slim_z{n}",
+   "x": 1.546714,
+   "y": 102.1
+  },
+  {
+   "panel": 0,
+   "arm": "slim_z{n}_w40_adam",
+   "x": 0.917218,
+   "y": 58.2
+  },
+  {
+   "panel": 1,
+   "arm": "lloca_z{n}",
+   "x": 1.610453,
+   "y": 67.5
+  },
+  {
+   "panel": 1,
+   "arm": "lloca_z{n}_h7_adam",
+   "x": 1.240133,
+   "y": 46.5
+  },
+  {
+   "panel": 1,
+   "arm": "lloca_z{n}_h7_adam_diag",
+   "x": 1.404837,
+   "y": 62.1
+  },
+  {
+   "panel": 1,
+   "arm": "slim_z{n}",
+   "x": 1.546714,
+   "y": 122.5
+  },
+  {
+   "panel": 1,
+   "arm": "slim_z{n}_w40_adam",
+   "x": 0.917218,
+   "y": 69.4
+  },
+  {
+   "panel": 1,
+   "arm": "slim_z{n}_heads4",
+   "x": 1.546714,
+   "y": 136.3
+  },
+  {
+   "panel": 2,
+   "arm": "lloca_z{n}",
+   "x": 1.610453,
+   "y": 50.7
+  },
+  {
+   "panel": 2,
+   "arm": "lloca_z{n}_h7_adam",
+   "x": 1.240133,
+   "y": 34.5
+  },
+  {
+   "panel": 2,
+   "arm": "lloca_z{n}_h7_adam_diag",
+   "x": 1.404837,
+   "y": 44.9
+  },
+  {
+   "panel": 2,
+   "arm": "slim_z{n}",
+   "x": 1.546714,
+   "y": 80.5
+  },
+  {
+   "panel": 2,
+   "arm": "slim_z{n}_w40_adam",
+   "x": 0.917218,
+   "y": 45.6
+  },
+  {
+   "panel": 3,
+   "arm": "lloca_z{n}",
+   "x": 1.610453,
+   "y": 51.9
+  },
+  {
+   "panel": 3,
+   "arm": "lloca_z{n}_h7_adam",
+   "x": 1.240133,
+   "y": 37.4
+  },
+  {
+   "panel": 3,
+   "arm": "lloca_z{n}_h7_adam_diag",
+   "x": 1.404837,
+   "y": 48.5
+  },
+  {
+   "panel": 3,
+   "arm": "slim_z{n}",
+   "x": 1.546714,
+   "y": 85.5
+  },
+  {
+   "panel": 3,
+   "arm": "slim_z{n}_w40_adam",
+   "x": 0.917218,
+   "y": 50.6
+  },
+  {
+   "panel": 3,
+   "arm": "slim_z{n}_heads4",
+   "x": 1.546714,
+   "y": 97.1
+  }
+ ],
+ "arms": {
+  "lloca_z{n}": {
+   "label": "LLoCa, Muon",
+   "color": "blue",
+   "marker": "o",
+   "open": false,
+   "line": "",
+   "key": false
+  },
+  "lloca_z{n}_h7_adam": {
+   "label": "LLoCa, Adam",
+   "color": "blue",
+   "marker": "s",
+   "open": true,
+   "line": "",
+   "key": false
+  },
+  "lloca_z{n}_h7_adam_diag": {
+   "label": "LLoCa, Adam, diagrams",
+   "color": "blue",
+   "marker": "D",
+   "open": true,
+   "line": "",
+   "key": false
+  },
+  "slim_z{n}": {
+   "label": "slim, Muon",
+   "color": "orange",
+   "marker": "^",
+   "open": false,
+   "line": "",
+   "key": false
+  },
+  "slim_z{n}_w40_adam": {
+   "label": "slim, Adam",
+   "color": "orange",
+   "marker": "v",
+   "open": true,
+   "line": "",
+   "key": false
+  },
+  "slim_z{n}_heads4": {
+   "label": "slim, Muon, 4 heads",
+   "color": "orange",
+   "marker": "P",
+   "open": false,
+   "line": "",
+   "key": true
+  }
+ }
+}
