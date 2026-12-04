@@ -79965,12 +79965,24 @@ entries:
         data.use_PIDs: ''false'''
       at: '2026-12-04T15:40:36+00:00'
       by: a53d2453a0238b306
-    - text: 'Search: 4 trials per cell, n_startup 3 (random, dyhpo seed 42, n_candidates 2000), waves [3,1] (drive.py), single
-        fidelity t_steps [134156]; only training.lr searched, float_log in [0.000964, 0.00868]'
-      src: sweep/sweep_config_catcase_v4_qn.yaml:11-21
+    - text: 'Search: 4 trials per cell, n_startup 3 (dyhpo seed 42, 2000 candidates), single fidelity t_steps [134156], only
+        training.lr searched, float_log in [0.000964, 0.00868]; waves from drive.py''s ordering.wave_sizes (no waves key in
+        the config)'
+      src: sweep/sweep_config_catcase_v4_qn.yaml:11-66
       cited: 'n_trials: 4 dyhpo: surrogate: gp n_candidates: 2000 objective_scale: auto seed: 42 n_startup: 3 total_budget:
-        10000 fidelity_schedule: t_steps: - 134156'
-      at: '2026-12-04T15:38:40+00:00'
+        10000 fidelity_schedule: t_steps: - 134156 fixed_params: data.data_path: ${PROJECT_DIR}/data/ model: lgatr_slim plot:
+        ''true'' training.batchsize: 8192 evaluation.batchsize: 16384 training.validate_frac: ''0.01'' training.get_ID: ''false''
+        training.regularization: L2 training.save_intermediate: ''false'' training.scheduler: CosineAnnealingLR training.cosanneal_warmup_frac:
+        0.1 training.regularization_lambda: 1.0e-08 ema: ''false'' fine_tune.layer_decay: 0.9 training.muon_weight_decay:
+        0.01 training.cosanneal_eta_min: 1.0e-08 training.optimizer: MuonAdamW data.source: recipes data.coupling_scalars:
+        ''true'' data.internal_mass_scalars: ''true'' data.offshell_per_event: ''true'' data.shared_standardization: ''true''
+        ++data.dimensionless_inputs: ''true'' ++data.target_physics_s0: 1.0 data.eval_subsample: 200 evaluation.train_subsample:
+        2000 training.loss: HETEROSC training.loss_aggregation: mean seed: 42 ++data.target_physics_antenna: ''true'' ++data.target_physics_dim_ref:
+        shat ++data.target_physics_dim_only: ''true'' ++data.target_physics_orders: ''true'' ++data.target_physics_iden: ''true''
+        data.internal_mass_pdgs: ''[23,6,25,24]'' data.require_audit: ''true'' data.memmap: ''true'' data.processes_file:
+        ${PROJECT_DIR}/recipes/catalog_v4_train.yaml data.use_PIDs: ''false'' search_space: - name: training.lr type: float_log
+        low: 0.0009643632461444009 high: 0.008679269215299608'
+      at: '2026-12-04T15:40:39+00:00'
       by: a53d2453a0238b306
     - text: 'Model: lgatr_slim (wrappers.AmplitudeLGATrSlimMuPWrapper -> models.lgatr_slim_mup.MuPLGATrSlim), 8 blocks, hidden_v
         8 / hidden_s 16 (default widths)'
