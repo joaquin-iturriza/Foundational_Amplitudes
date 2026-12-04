@@ -71503,9 +71503,11 @@ entries:
       1 h) after the second probe FA-ccin2p3-ac264120 failed on the same class of bug (tools/nlo_virtual_pipeline.py main:
       branch-local ''import json''; fixed 1bad12053 with tests/test_no_local_import_shadow.py); then full pool, coverage,
       copies, CPU launch-path check, 30 fixed-lr runs as in the passed design'
-    32: 'Widen the lr searches if Joaquin says so (his 2026-12-04 ''Well, seems like the searches are not wide enough, that
-      might also be why the one loop searches also looked flat''): (a) 15 edge cells x 8 trials ~80 GPU-h or (b) all 118 to
-      [c/10,10c] ~570 GPU-h'
+    32: 'Widened V/B lr searches (D791 ''Do b) please'', D792 V/B only, design passed 15:43 UTC): the 45 searches ltumk_shstd_{scrvb,ftTvb,ftTLvb}[16k]_<target>_d4..d8
+      widened to [c/10,10c] by sweep/widen_lr.py (states in sweeps_local done; configs edited, commit waiting on the repo-reviewer
+      backlog pass), then one drive.py over the 45 with --n-trials 16 --wave-sizes 3,3,2,3,3,2 (scratchpad vb_widen_drive.sh
+      via tools/detach.py, name ltu_vb_widen_drive), wall target 3 h, 122 GPU-h; then the read per the design''s outcome (beyond
+      seed spread and outside old window / re-draw / kept)'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -75547,7 +75549,6 @@ entries:
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
     '30': FA-jeanzay-8618318d
     '31': FA-ccin2p3-3fcab1d1
-    '32': agent a7d1abbb6082f3d74 (design-reviewer on the 15:34 design)
     '18': detach ltu_maitre_ftTL_drive (drive.py, 9 of 10 searches at 8 observed; u u~ -> d d~ 10^2 has 3 trials on lxplus
       FA-lxplus-8ee760e4 2abe98fe 3823b53f)
   targets:
@@ -76683,10 +76684,10 @@ entries:
         s per kept event'
       - 'probe fails: read its log, fix, rerun the probe'
     32:
-      feeds: 'D785: whether the loop cells'' lr is resolved'
+      feeds: 'D791/D792: whether the V/B cells'' lr optima are resolved'
       if:
-      - 'Joaquin picks (a) or (b): extend_sweep.py the chosen searches and re-read the cells'
-      - 'Joaquin says neither: the cells stand at the current windows'
+      - 'drive ends: lr_edge.py + transfer_read on the new bests; count of not-resolved/re-draw/kept over 45'
+      - 'trials break: read the logs, fix, --retry-failed'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
