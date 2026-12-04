@@ -30931,6 +30931,15 @@ entries:
       best: uug, t t~ virt and Born listed apart per the design''s 5x rule. Next per design: t t~ virtual 8-trial lr-only
       search (sweep/sweep_config_kit_final_ttvirt.yaml), re-read at best; batch 2 protocol B. Figures analysis/kit_benchmark/figs/rerun_final/finalA_*.png
       (captions scratchpad kit3/captions_finalA.txt).'
+  - at: '2026-12-04T16:52:41+00:00'
+    text: '2026-12-04 ~18:50: step 26''s design re-recorded (the step-28 FIX had taken the single slot) and PASSED again (reviewer
+      acbab1096a993cebd; notes: report t t~ Born against pre_tt_A2 and the softpair Born run; decide on rerunning the t t~
+      virtual B pair if the search gives a better A model, ~1.6 GPU-h). Batch final_B submitted to CC: B / B_bulk from each
+      final A model, 3000 steps, KIT_SELECT=config, tag final_slimB, --time 02:00:00, code @4d01ecd608: u u~ g FA-ccin2p3-493cb709
+      / b616464c, u u~ g g a6afa204 / 26fa9c23, t t~ virt 0b56298f / c8db722f. t t~ virtual lr-only search launched: tools/detach.py
+      kit_final_ttvirt -> sweep/drive.py --config sweep/sweep_config_kit_final_ttvirt.yaml --sites ccin2p3 lxplus (state sweeps_local/kit_final_ttvirt),
+      read as step 29. Reference copy kit_refs_copy done (E16383): 5 earlier run dirs on CC runs/kit_refs_maitre/ for step
+      28''s revision. Sidecar listing rerun as ccj_51cd6463f7e6 (slurm 65844693, 7200 s) by the worker.'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '28': agent a18609cd05e5f5890 (sidecar repair, listing ccj_51cd6463f7e6 slurm 65844693, 7200 s); CPU check ccj_cb6434792d19;
