@@ -76233,6 +76233,7 @@ entries:
     '34': step 32 and step 33
     '18': 'FA-jeanzay-9e77ab7c FA-jeanzay-d5ddeec9 FA-jeanzay-bba83036 FA-jeanzay-14d730d5 FA-jeanzay-bd9fffa8 FA-jeanzay-9112c8f2
       FA-jeanzay-5aa22b2d FA-jeanzay-03e46a93 FA-jeanzay-d22f7d51 FA-jeanzay-7eccffec '
+    '31': 'Joaquin''s answer: lr search for the u u~ -> d d~ g arms or take it'
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -77489,7 +77490,7 @@ entries:
     '29': '2026-12-04T12:41:05+00:00'
     '32': '2026-12-04T15:51:42+00:00'
     '18': '2026-12-04T20:09:16+00:00'
-    '31': '2026-12-04T20:24:36+00:00'
+    '31': '2026-12-04T20:44:47+00:00'
     '34': '2026-12-04T15:55:59+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
