@@ -74249,6 +74249,12 @@ entries:
       than at the NLL minimum in 195 of 243 (MSE_end/MSE_at_min q10/q50/q90 0.59/0.92/1.07). So selection on the joint NLL
       keeps an earlier mean, and the sigma stage warm-starts from that checkpoint (run.py:15-20). (4) The 9 tree-level V/B
       8000-step bests have no seed-42 test read: they are sent with the step-15 batch.'
+  - at: '2026-12-04T09:40:25+00:00'
+    text: '2026-12-04 (owner aaafda9f362f229fd): after Joaquin''s ''the scratch V/B is lower in the new one with no explanation'':
+      transfer_read.py sofar --against <commit> @a0806d24b lists every plotted point that changed against an earlier transfer_sofar.json,
+      with the reason (D774 rerun chosen on validation loss, a 16000-step run replacing an 8000-step one, new seeds read).
+      Run against ab31e0df9: 44 points (scratchpad changed_vs_ab31.txt). Every later V/B redraw caption carries a ''Changed
+      points:'' line against the version sent before it.'
   handoff:
     state: '2026-12-04 ~08:05 CET (owner ab88f0167d0a4fa4c, closing near the context line). Done: lxplus stall fixed (drive.py
       2b06e24fa) and the drivers restarted; never-queued trials requeued (drive.py, ~/.local/bin/site refuses a run with no
