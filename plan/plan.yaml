@@ -75558,7 +75558,6 @@ entries:
   step_waits:
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
     '30': FA-jeanzay-8618318d
-    '31': FA-ccin2p3-3fcab1d1
     '18': detach ltu_maitre_ftTL_drive (drive.py, 9 of 10 searches at 8 observed; u u~ -> d d~ 10^2 has 3 trials on lxplus
       FA-lxplus-8ee760e4 2abe98fe 3823b53f)
     '32': agent a9a61a92bc2d562d3 (repo-reviewer pass before the widened configs are committed and the drive launched)
@@ -76723,7 +76722,6 @@ entries:
     '30': '2026-12-04T15:34:53+00:00'
     '29': '2026-12-04T12:41:05+00:00'
     '32': '2026-12-04T15:47:47+00:00'
-    '31': '2026-12-04T15:48:04+00:00'
     '18': '2026-12-04T15:34:51+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
