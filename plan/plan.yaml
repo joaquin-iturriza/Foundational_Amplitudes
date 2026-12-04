@@ -69933,8 +69933,6 @@ entries:
     28: 'Design the next attempt at the late validation-NLL rise of the low-data runs (D774 rule fell short: 30 of 40 cells
       unchanged, 105 of 132 reruns still end above their minimum); first check across runs whether sigma collapses while the
       mean''s validation error stays flat'
-    29: Training curves of the D774 reruns beside their searched runs, per process and arm (Joaquin 2026-12-04 08:31 'it would
-      be nice to see the training curves again')
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -74305,11 +74303,6 @@ entries:
       if:
       - 'sigma collapse confirmed: design a fix that keeps Joaquin''s setup (a repair inside D774''s approval), review, run'
       - 'not sigma: record the cause found and design against it'
-    29:
-      feeds: whether the D774 reruns train better than the searched runs
-      if:
-      - 'drawn and cold-read: send each alone with its caption'
-      - 'cold read fails: redraw'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
