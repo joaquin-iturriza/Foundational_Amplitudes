@@ -60122,9 +60122,9 @@ entries:
         definition go to Joaquin'
   owner:
     agent: a679d5411a07d06ae
-    state: working
+    state: stopped
     since: '2026-12-03T23:47:03+00:00'
-    state_at: '2026-12-04T00:14:02.131000+00:00'
+    state_at: '2026-12-04T00:31:46.590000+00:00'
     context: 291777
     context_at: '2026-12-04T00:40:18+00:00'
   designs:
@@ -70246,7 +70246,7 @@ entries:
     agent: a1e694dfc6b8df9c3
     state: working
     since: '2026-12-04T00:29:24+00:00'
-    state_at: '2026-12-04T00:40:15.874000+00:00'
+    state_at: '2026-12-04T00:44:03.746000+00:00'
     context: 171211
     context_at: '2026-12-04T00:44:04+00:00'
   designs:
