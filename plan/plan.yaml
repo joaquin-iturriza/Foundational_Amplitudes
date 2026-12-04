@@ -86830,6 +86830,14 @@ entries:
       rule (finding 2026-12-02T12:23); noise floor <- the quoted MC errors of g g -> H H on bulk_train (value in the gitignored
       notes); 16000 steps at D >= 10^3.5 <- D758; 3 seeds <- D633; 8 trials over [c/10, 10c], batch searched, parents unsearched
       <- D814
+    passed_at: '2026-12-04T20:29:07+00:00'
+    reviewer: 'Re-check of the 20:28 version, after the repo review; cells, arms, seeds and searches unchanged from the version
+      passed at 20:07. Commit 6adcfdbab: 83 configs = 76 searches + 7 parents (T, T_s43, TL, TLL x 4). The 19 seed-43 search
+      configs are gone; arm 2''s reruns from the seed-43 tree parent run at each ftT cell''s best HPs, seeds 42-44, with no
+      search, as the design asks. The g g -> H H noise-floor values move to the gitignored notes under D809; the method (median
+      |ln(1+e_i z_i)| from the quoted errors) and its source stay named. Pool names carry the catalog Born''s nominal sqrt(s)
+      window, and rows are read by index, so the data are unchanged. Check 2 (ZZ 1.2e-4 vs 3.3e-4 outside the parent-seed-widened
+      bands, uudd inside at all 5 D) and check 3 (3 seeds plus the seed-43 tree parent) as before; check 5 terms as before.'
 - id: loop_r
   title: An R-like target for one-loop amplitudes
   question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov
