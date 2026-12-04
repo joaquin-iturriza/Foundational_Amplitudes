@@ -74711,6 +74711,22 @@ entries:
       662c83fc8). L22 pools and Born sidecars present on CC and JZ; lxplus lacks the ee_uu_nlo sidecars (that pool trains
       on R). Left: full pool, copy to sites, CPU launch-path check, transfer_read.py extension (probe, ftLvb arm, soft/collinear
       terciles), 10 searches, s43/s44 reruns.'
+  - at: '2026-12-04T13:00:06+00:00'
+    text: '2026-12-04 ~14:20 CET (owner a1b6af4bfdf30dc59): u u~ -> d d~ g one-loop pool built on CC (FA-ccin2p3-e2734eb9,
+      8 min wall: build 212.5 s, MadLoop 4.1 ms/event in the Born re-read, BORN_OF_POOL n_unusable 0 max_rel 0 on all 60000
+      rows; LTU_VB train finite 1.0000 V<0 0.545 std ln|V/B| 1.18). It is uniform in sqrt(s_hat) x RAMBO under the catalog_v3
+      cuts: mg5_pipeline_final.py:3250 forces mode flat for kind virt and tools/nlo_virtual_pipeline.py:692 samples with sample_nbody_phase_space
+      only. Coverage (analysis/loop_transfer_uudd/pool_coverage.py @752083107, CC CPU job, train 50000): min final-pair y=s_ij/s_hat
+      q0.001/q0.01/q0.1/q0.5 = 2.9e-3/6.7e-3/2.2e-2/0.10, min 1.06e-3 (the cut floor is 100/s_hat >= 1e-4); initial-gluon
+      y q0.01 1.8e-2, min 3.4e-3; E_g/sqrt(s_hat) q0.001/0.01/0.1 = 0.026/0.058/0.16, min 0.013; pT_g q0.001 10.4 GeV, q0.01
+      13.3; min Delta R(g,q) q0.001 0.408, q0.01 0.480, q0.1 0.92 (cut 0.4). val/test agree. Mixture for a one-loop pool:
+      lift the virt override (mg5_pipeline_final.py:3250) and route generate_virt_dataset (nlo_virtual_pipeline.py:665-735)
+      through build_mixture_dataset (mg5_pipeline_final.py:4629) with a label wrapping evaluate_point (keeping its redraw/pole
+      guard and per-event Born); MadLoop calls per kept event = (1 - f_flat) + oversample x f_flat = 0.65 + 6 x 0.35 = 2.75
+      (DEFAULT_SAMPLING :3232-3240), ~11 min serial for 60000 rows at 4.1 ms; the candidates still pass the fiducial cuts
+      (_candidates gets cuts), so the splitter''s y_lo 1e-6 cannot go below the cut floor: the mixture only moves density
+      toward the cut edges; recipe id changes (sampling key enters for mode != flat, :5050-5052). D785 (no search): not yet
+      applied (configs, design, re-review are the next owner''s).'
   handoff:
     state: '2026-12-04 ~12:45 CET (owner a7fc27669aad24925, closing at the context line). Step 29 (D782, Kraemer (5): one-loop
       u u~ -> d d~ g, scratch V/B against fine-tuned V/B from a one-loop 2->2 V/B pretraining) comes first. Done for it: commit
