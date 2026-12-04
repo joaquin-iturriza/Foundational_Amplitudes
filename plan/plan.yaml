@@ -85239,8 +85239,16 @@ entries:
     - 'ee->uugg leading colour tree/1L/2L): sanity checks against their README and known limits'
     - figures of the targets and kinematics; local CPU only
     - data kept confidential
+  - said_at: '2026-12-04T13:27:36.926000+00:00'
+    text: We can investigate that, but first we need to rerun the kit tests with our final setup instead of maitre, to make
+      sure we are still doing good there
+    decision: D796
+    answers_after: '2026-12-04T13:22:16+00:00'
+    covers:
+    - kit_twoloop_data
   decisions:
   - D783
+  - D796
   next: 'Merge branch kit2l (worktrees/wt-kit2l: analysis/kit_twoloop/{checks,figs,ours}.py and docs/results.tex sec:kit-twoloop,
     commit 363cb3e9f) into trunk once the notes-editor and repo-reviewer pillars pass it (tools/review_state.py unreviewed
     trunk..kit2l lists both), remove the worktree with scripts/remove_worktree.sh, close with plan done --writeup <merge commit>'
@@ -85273,7 +85281,9 @@ entries:
     prior: D783 'Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?'; finding 2026-12-04
       on kit_benchmark (Bakar's email recorded)
     blocks: nothing
-    blocks_steps: &id006 []
+    blocks_steps: []
+    answered_at: '2026-12-04T13:27:36.926000+00:00'
+    decision: D796
   brief_quotes:
   - text: Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?
     said_at: 2026-12-04T11:59
@@ -85391,11 +85401,3 @@ entries:
     '1': .claude/.review_state/notes-editor and .claude/.review_state/repo-reviewer (pillar review of trunk..kit2l)
   step_waits_at:
     '1': '2026-12-04T12:30:06+00:00'
-  ask: 'Scope: what to do about Bakar''s finding that our u u~ g g surrogate underestimates the cross section by -26% at y_cut
-    1e-3 and -60% at 1e-4, from overlapping soft and collinear limits the benchmark''s strata never probed'
-  waiting_since: '2026-12-04T13:22:16+00:00'
-  searched: 'site decisions (D783 covers only inspecting the two-loop data), CLAUDE.md: nothing on this finding'
-  ask_prior: D783 'Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?'; finding
-    2026-12-04 on kit_benchmark (Bakar's email recorded)
-  blocks: nothing
-  blocks_steps: *id006
