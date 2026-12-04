@@ -27,6 +27,7 @@ ap.add_argument("--check", default=None, help="a stored table: refuse unless thi
 ap.add_argument("--compare", nargs=2, default=None, help="two .npz node tables: graphs whose PE differs (per --report process with --sidecars)")
 ap.add_argument("--report", nargs="*", default=[], help="processes whose degenerate graph counts are printed")
 ap.add_argument("--only", nargs="*", default=None, help="with --sidecars: read only these processes' sidecars")
+ap.add_argument("--all", action="store_true", help="with --sidecars: every graph, not only the machine-dependent ones (a strict eval read refuses any graph outside its tables)")
 a = ap.parse_args()
 
 
@@ -96,7 +97,7 @@ if a.sidecars:
             continue
         for A in As:
             n_g += 1
-            if not degenerate(A, a.k):
+            if not a.all and not degenerate(A, a.k):
                 continue
             n_d += 1
             key = lap_pe_key(A)

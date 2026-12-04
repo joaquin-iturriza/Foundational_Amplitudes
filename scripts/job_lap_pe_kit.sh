@@ -1,0 +1,23 @@
+#!/bin/bash
+#SBATCH --job-name=lap_pe_kit
+#SBATCH --cpus-per-task=2
+#SBATCH --time=00:20:00
+#SBATCH --gres=gpu:1
+#SBATCH --output=%x_%j.out
+#SBATCH --error=%x_%j.out
+# kit_benchmark: every graph of the ee_uug sidecar (the one kit_ee_uug__me2 reads, tools/kit_hardps.DIAGRAMS_OF) on a CC V100
+# node, to $DATA_DIR/lap_pe/kit_hardps_v100.npz (rebuild_run.legacy_lap_pe loads it beside catalog_v4_v100.npz). First the
+# node is checked against the stored V100 table (--check) and against catalog_v4_v100.npz on the graphs both hold (--compare).
+#     site submit ccin2p3 FA scripts/job_lap_pe_kit.sh --interactive --item kit_benchmark
+_CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
+source "$_CCORCH_ROOT/sites/activate.sh"
+cd "$PROJECT_DIR"
+set -o pipefail
+OUT="$DATA_DIR/lap_pe/kit_hardps_v100.npz"
+[ ! -e "$OUT" ] || { echo "REFUSED: $OUT exists"; exit 1; }
+T="$SCRATCH/zz_lap_pe_kit_${SLURM_JOB_ID:-$$}.npz"
+python evaluate_daniels_catalog/lap_pe_table.py --sidecars data/diagrams --only ee_uug --all --report ee_uug \
+    --check evaluate_daniels_catalog/model/lap_pe.json --out "$T" | tee "$T.log" || exit 1
+grep -q "LAP_PE_CHECK .* 0 not reproduced" "$T.log" || { echo "CHECK_FAILED: this node does not reproduce the stored V100 table"; exit 1; }
+python evaluate_daniels_catalog/lap_pe_table.py --sidecars data/diagrams --report ee_uug --compare "$DATA_DIR/lap_pe/catalog_v4_v100.npz" "$T" | tee -a "$T.log"
+mv "$T" "$OUT" && echo "LAP_PE_KIT_DONE $OUT"
