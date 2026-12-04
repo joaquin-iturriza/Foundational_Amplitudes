@@ -70627,6 +70627,10 @@ entries:
       of the lr). Z+4g driver had died 2026-12-03 23:31 with every detached driver: a global OOM (4.3 GB python3) made systemd
       stop the caller tmux scope; resumed zng4_lr_defaults_resume; zng123 driver restarted on e97141666 repick (zng123_lr_search4).
       Preliminary collab scoring zng_collab_prelim.py collect in flight.'
+    deferred:
+      why: 'ALREADY-SENT: numbers carried by the 12-04 14:35Z message; the three figures were sent back for 2x2 redraw (skip
+        records 14:36Z), not owed until redrawn'
+      at: '2026-12-04T15:00:33+00:00'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
