@@ -71317,11 +71317,6 @@ entries:
   - D781
   - D791
   next:
-    13: 'Tree-level V/B arm (D748; Joaquin 2026-12-03 ''the tree level pretrained needs nothing more, just to be finetuned
-      on V/B instead of the R preprocessing''): 9 searches sweep_config_ltumk_shstd_ftTvb_<target>_d4..6 from ltu_pre_shstd_T/trial_0000_r1
-      (d7/d8 only at 16000 steps, step 15); CPU launch-path check ftTvb g g -> t t~ d4 on CC, then drive.py on every site
-      (scratchpad fttvb_launch2.sh, detach ltu_fttvb_launch3 after E14405''s stale-checkout refusal), then seed reruns s43/s44
-      of the first-8 bests'
     18: 'Maitre tree + one-loop fine-tunes (D761): the 10 searches ltumk_maitre_ftTL_{uubar_ddbar_qcdborn_nlo,gg_ttbar_nlo}_d4..d8
       (drive ltu_maitre_ftTL_drive); seed reruns stopped by D795 (''Of course if we are extending the searches, the reruns
       with other seeds are a bit pointless for now''): 9 of 18 on Jean Zay had ended COMPLETED (361e04a8 53e249b5 729a1a47
@@ -75298,7 +75293,6 @@ entries:
     sources: 'D791, D792 (scope: V/B only), D795 (no seed reruns), D636 (objective val_loss_no_reg), D613 (measure), D760
       (16k at d7/d8), HPO rule 2 (lr_law) and the sibling''s method (preproc_settle, D792).'
   step_waits:
-    '13': detach ltu_cells9 (cells curves on JZ, lxplus, CC; test reads already collected by ltu_collect8)
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
     '30': FA-jeanzay-8618318d
     '31': FA-ccin2p3-3fcab1d1
@@ -76405,12 +76399,6 @@ entries:
       sweep/drive.py (662c83fc8)
     written: '2026-12-04T13:08:11+00:00'
   step_why:
-    13:
-      feeds: 'D748: does the tree-level parent fine-tuned on V/B beat scratch V/B and the same parent on R; figures gain ''tree-level
-        pretrained, V/B'''
-      if:
-      - 'smoke exit 0: the 9 searches run, then seed reruns and the read'
-      - 'smoke fails: read its log, fix the fine-tune path, rerun it'
     18:
       feeds: 'Kraemer''s comparison (D761): Maitre against R only, tree + one-loop fine-tune cells'
       if:
