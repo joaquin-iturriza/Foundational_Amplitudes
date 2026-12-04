@@ -30910,6 +30910,24 @@ entries:
       the parents'' own first lines with a resume plan, fine-tune rate from step 26''s running runs (FA-ccin2p3-f6408cdc log:
       ~0.45 s/step slim float64 batch 16384). (e) CPU checks: ccj_cb6434792d19 running; q q~ g after the sidecar repair (worker
       a18609cd05e5f5890, dry-run listing ccj_51cd6463f7e6).'
+  - at: '2026-12-04T16:45:32+00:00'
+    text: '2026-12-04 step 26 batch final_A read (E16399). Runs: u u~ g FA-ccin2p3-2e3e48ef, u u~ g g f6408cdc, t t~ virt
+      c8c15607, t t~ Born dab6bfde; all KIT_DONE rc=0, train 0.19 h each. Decided measure median |ln ratio| (tools/kit_zoom.py
+      collect -> analysis/kit_benchmark/data/rerun_final/kit_zoom_final_A.json; versus -> finalA_vs_maitre.json @229937765),
+      R = final / LLoCa asymptotic-factor model: u u~ g core 0.39, bulk 0.39, collinear deepest 0.0013 vs 0.048 (R 0.026;
+      range 0.026-0.23 over bins), soft deepest 0.012 vs 0.126 (R 0.095; range 0.087-1.38, level only in the shallowest bins);
+      u u~ g g core 0.22, bulk 0.28, g->gg coll 0.035 vs 0.25 (R 0.14..0.80), q->qg coll 0.023 vs 0.50 (R 0.044..0.26), soft
+      0.075 vs 0.54 (R 0.14..0.56); t t~ virtual core 0.48, bulk 0.49, threshold beta 1.3e-4: 7.31 vs 0.35 (R 20.9; 1.38 at
+      beta 0.18), Sudakov sqrt s 45 TeV 1.56 vs 0.37 (R 4.2; 14.4 at 2.1 TeV); t t~ Born (no LLoCa factor model) core 3.3e-4,
+      threshold 3.7e-3 flat, Sudakov 0.51-0.84 above 5 TeV. Verdict per the passed design (b 1.22 bulk, up to 4.24 deep):
+      YES for u u~ g and u u~ g g (better beyond b in bulk and every family); NO for t t~ virtual (threshold and Sudakov worse
+      beyond b), bulk better. Benchmark scorer log-MSE beside (kit_result.txt vs kit_fig_A_hpo.json): uug bulk -0.94 decades,
+      deepest coll -4.00, soft -2.57; uugg bulk -1.30, deepest -1.66..-1.95; t t~ virt bulk -0.49, threshold beta 1e-4 +2.53
+      (7.80 vs 0.023), Sudakov 15-50 TeV +0.70. Curves (val_mse_curve, kit_curves_final_A.json, kit_zoom stability): largest
+      one-point jump 8.1x uug (eval 42/102), 3.6x uugg, 31.6x t t~ virt and 30.7x Born (eval 32/102), all ending at their
+      best: uug, t t~ virt and Born listed apart per the design''s 5x rule. Next per design: t t~ virtual 8-trial lr-only
+      search (sweep/sweep_config_kit_final_ttvirt.yaml), re-read at best; batch 2 protocol B. Figures analysis/kit_benchmark/figs/rerun_final/finalA_*.png
+      (captions scratchpad kit3/captions_finalA.txt).'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '28': detach kit_refs_copy; agent a18609cd05e5f5890 (sidecar repair, ccj_51cd6463f7e6); CPU check ccj_cb6434792d19; then
