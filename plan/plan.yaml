@@ -86352,8 +86352,9 @@ entries:
   match: lr_*,loopr_*
   evidence:
     runs: []
-    commit: null
-    paths: []
+    commit: 6c877ef1d
+    paths:
+    - analysis/loop_r/limits.py
   dead_ends: []
   asks:
   - ask: 'Scope: start an R-like loop target entry?'
