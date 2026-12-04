@@ -28659,11 +28659,6 @@ entries:
       A training.lr=0.0461 data.target_over_born=true tag=final_slim_vb on CC interactive, collect with kit_zoom (runs json
       with final, final_vb, pre_A2), read with kit_zoom versus against the asymptotic-factor LLoCa and the R run, figures
       beside the existing arms'
-    31: 'Redraw the protocol A comparisons with every earlier model (Joaquin 2026-12-04 ''also can you put this comparisons
-      with the other models we were comparing too?''): tools/kit_zoom.py versus @8116b2727, arm set and order: L-GATr slim
-      target R, L-GATr slim target V/B, LLoCa asymptotic factor, LLoCa target R (Born: pre_tt_A2), LLoCa eikonal factor, LLoCa
-      plain target, MLP log invariants, MLP raw invariants (scratchpad kit4/allarms.sh); u u~ g, u u~ g g, t t~ virtual drawn
-      (figs/rerun_final/all), t t~ Born after the rescore FA-ccin2p3-f2f3a956, t t~ virtual redrawn with the V/B arm'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -37960,11 +37955,6 @@ entries:
       - 'level or better in bulk, threshold and high energy: report YES with figures'
       - 'worse at threshold or high energy beyond b: report falling short with kit_vb_limits'' surviving limits, 8-trial lr-only
         search for the V/B arm, ask Joaquin about a preprocessing'
-    31:
-      feeds: 'D786/D800: the final setup against every earlier model on KIT'
-      if:
-      - 'drawn: hand back with captions'
-      - 'a control missing: say so and draw without it'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
