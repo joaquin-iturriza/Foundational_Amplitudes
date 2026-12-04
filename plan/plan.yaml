@@ -70302,7 +70302,7 @@ entries:
       Joaquin''s call; the reselection check is an entry step'
   owner:
     agent: ac02a16a985b5fa39
-    state: working
+    state: closed
     since: '2026-12-04T05:12:40.880000+00:00'
     state_at: '2026-12-04T05:52:14.508000+00:00'
     context: 270339
@@ -74172,36 +74172,36 @@ entries:
       the tree + one-loop over tree-level band of the Maitre arm (read()); the Maitre tree + one-loop fine-tunes (step 18)
       are not run yet.'
   handoff:
-    state: '2026-12-04 ~05:50 CET (owner a04d049c6e97e043b, closing near the context line). D774 short reruns (step 24): 132
-      runs, 44 cells x seeds 42-44, design passed 02:14 (short_rerun.py @50b63875a). 2 ran on CC (FA-ccin2p3-aa8f85de, 6c438b51,
-      both clean); 130 on Jean Zay (ids scratchpad short_ids_jz.txt, all recorded; step 24 waits on the 132). Moved from CC
-      at 03:45 after JZ''s setup check passed (CC 4 at once ~22 h vs JZ 111 at once ~0.7 h); the 98 CC pending cancelled.
-      Several already ended clean (e.g. 1aa69772, d2ab40c5, 220708f3); 5 held by a JZ node env failure were released at 05:45
-      (E15868). NEXT on step 24''s RUN_DONE: (1) LTR_FAM=ltumk_shstd_ LTR_SITE=jeanzay transfer_read.py collect, and LTR_FAM=ltumk_maitre_
-      the same (each: first call submits a JZ CPU job, the same call again reads it; the 2 CC runs with LTR_SITE=ccin2p3);
-      (2) train_curves.py cells jeanzay and cells ccin2p3, then cells-draw (the short reruns replace the searched runs of
-      the 44 cells, a2180e021; still-flagged reruns go to data/not_well_trained.json); (3) transfer_read.py sofar vb (transfer_sofar.json
-      keeps each replaced cell''s searched median under ''searched'') and lrsearch (reruns at the law''s lr, marker x); (4)
-      per cell rerun vs searched 3-seed median against the larger 3-seed max/min band (design outcome); hand back the figures
-      with captions (check_caption), keeping Joaquin''s figure words of 01:35 and 01:45 (a training curve shows the loss;
-      one arm and one D_train per panel). Other steps: 16 (12 ftTLvb16k seed reruns already ran 02:22, only to be collected
-      with the same JZ collect); 17 (8 runs clean 05:40, collect job read by detach ltu_maitre_collect); 19 (30 Maitre T43
-      parent-control reruns, ids scratchpad maitre_T43_reg.txt, 3 already clean); 14 waits on Maitre TL1/TL3 parents FA-jeanzay-e7d48e5b,
-      b9c0ed5d; 25 sign-head selection check (eval-only design over 128 best checkpoints; trial files keep no val_total).'
-    decisions: 'Joaquin''s: D774 (short reruns, run without asking), D760 (d7/d8 at 16000 steps), D761 (Maitre), D748, D746,
-      ''Until we have the 16k results use the 8k ones'', ''A training curve shows the loss'', lr figures one arm and one D_train
-      per panel. Mine (re-justify): placement on Jean Zay per site pick 03:50 (CC queue ~22 h); fine-tune lines name their
-      parent explicitly (copied configs carry another site''s path); in figures a cell''s short reruns replace its searched
-      runs once any is read (seed_tags), the searched kept beside it in the json; sign question withdrawn as ours to explore
-      (D296/D298) and made step 25.'
-    ruled_out: 'N from seed 42 where another seed is the poorly trained one (design FIX); asking Joaquin about sign-head reselection
-      (D296/D298); judging a rerun unsent from registry notes (slip of 03:51: list the run dirs on the site instead).'
-    running: 132 D774 reruns on JZ/CC (step 24); 30 Maitre T43 control reruns on JZ (step 19); Maitre TL1/TL3 pretrainings
-      FA-jeanzay-e7d48e5b, b9c0ed5d (step 14); detach ltu_maitre_collect; drivers of steps 15/18 by earlier owners.
-    files: analysis/loop_transfer_uudd/transfer_read.py (SHORTS, SSEEDS, seed_tags, signs, totsel), train_curves.py (short
-      runs), data/short_rerun_cells.json, data/short_rerun_args.txt, data/sign_read_{shstd,maitre}.json; scratchpad short_ids_jz.txt,
-      short_submit_args.txt, maitre_T43_reg.txt, tlvb16k_ids.txt
-    written: '2026-12-04T04:49:08+00:00'
+    state: '2026-12-04 ~07:00 CET (owner ac02a16a985b5fa39, closing at the context line). D774 short reruns read and judged
+      (step 24 done): shortcmp @aa2f0e67d+, data/short_verdict.json: 40 cells, rerun better 5 / within 30 / worse 5; 105 of
+      132 reruns still end above their validation minimum (data/not_well_trained.json), the minimum moves with the horizon.
+      Verdict figures figs_short/ltr_short_{shstd,maitre}_<target> (shstd ones redrawn in rows of 3 with the legend in the
+      spare box, plot.py panels ncols, at the coordinator''s request after a cold-read fail); captions scratchpad caps_d774.json
+      (check_caption OK). Step 19 done (Maitre parent-seed factors in finding). E15871, E15882 (FA-jeanzay-cd2a8396 clean,
+      already observed by the 16k driver), E15883 acked. lxplus unsticking IN PROGRESS: 18 search trials idle on lxplus since
+      02:05 (16 in the hz16k driver PID 3108977: scr16k gg d8, scrvb16k gg d8 / ZZ d7 / ZZ d8 / uudd d7, ftT16k ZZ d8; 2 in
+      the Maitre scratch gg d6 search). site env jeanzay FA passed 06:52 (env ready); site pick 06:55 puts all 18 on JZ (~0.4
+      h). The hz16k driver re-picks every 10 min (MOVE rule) and should move them to JZ itself: check its log 20261204-002843_ltu_hz16k_drive7.log
+      for ''moved FA-lxplus-...''; if none by ~07:20, restart it with its own command (cmdline of PID 3108977). The Maitre
+      scr gg d6 driver was an old-code driver that kept JZ out (''trunk moved''), killed 06:57 and restarted as detach ltu_maitre_scr_ggd6_drive4
+      (same command without --retry-failed); its kill will raise a FAIL event for detach ltu_maitre_scr_ggd6_retry: ack it
+      as the planned restart. Then step 26 (Maitre scr gg d6 seed reruns once its 8 trials end).'
+    decisions: 'Joaquin''s: D774, D760, D761, D748, D746, ''Until we have the 16k results use the 8k ones'', ''A training
+      curve shows the loss'', one arm and one D_train per panel (lr figures). Mine (re-justify): verdict band = larger 3-seed
+      max/min ratio (the passed design); shstd verdict figures in rows of 3 with the legend in the spare box (coordinator;
+      style check accepts a spare cell holding the legend; Joaquin 2026-12-04 said ''one row, never a grid with holes'' for
+      the lr panels, so this layout should be confirmed by the cold read); the Maitre trial_0099 test read done early on CC
+      (REREAD FA-ccin2p3-15452d08), its seed reruns wait for the search to end.'
+    ruled_out: seed reruns of a search's best before its first 8 trials end (cancelled FA-ccin2p3-eb30d0c5, 09650894); reading
+      curves/flags from figures older than the data (train_curves cells-draw had silently stopped at a mixed-steps assert,
+      fixed).
+    running: 16k searches by drive.py PID 3108977 (18 lxplus trials to be repicked to JZ, 2 of them in the Maitre driver);
+      Maitre scr gg d6 driver detach ltu_maitre_scr_ggd6_drive4; Maitre TL1/TL3 parents FA-jeanzay-e7d48e5b, b9c0ed5d (step
+      14); other drivers of steps 13/15/18 by earlier owners.
+    files: analysis/loop_transfer_uudd/transfer_read.py (shortcmp), train_curves.py, tools/plot.py (panels yerr, ncols, legend
+      spare box), data/short_verdict.json, data/not_well_trained.json, data/transfer_read_maitre.json; scratchpad caps_d774.json,
+      caps_d774.py
+    written: '2026-12-04T05:58:14+00:00'
   step_why:
     11:
       feeds: 'whether pretraining lowers the data needed on each one-loop target (D628): how much of it the parent gives with
