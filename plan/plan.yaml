@@ -36941,6 +36941,43 @@ entries:
       test is listed apart.'
     sources: b <- measured seed spread of median |ln ratio| on KIT u u~ g (D539 seeds, kit_zoom_spread.json, preproc_settle
       finding 2026-11-29T03:12); 5x val jump <- sec:ladder seed blow-ups against 1.5x seed noise (step 39's passed design).
+    fix_at: '2026-12-04T15:58:44+00:00'
+    fix: '(1) Answers the question / Joaquin''s words (checks 0, 6, 7): D786 asks whether the final setup is ''still doing
+      good there'' instead of Maitre, and step 28''s own outcome line reads ''final-setup fine-tunes level or better than
+      the Maitre ones (median |ln ratio|, measured spread)''. The design decides only on fine-tuned vs from-scratch at the
+      final setup and puts the Maitre fine-tunes ''beside, labelled'', with no yes/no on them. Make the deciding read the
+      final-setup fine-tune against the Maitre-setup fine-tune of the same process, region by region, in median |ln(|M|^2_pred/|M|^2_true)|
+      (kit_zoom on both). Keep fine-tuned vs final from-scratch beside it. Name the exact Maitre fine-tune used as reference
+      for each process: u u~ g and u u~ g g from sec:kit-heldout (searched or parent-lr, and why that one); t t~ virtual from
+      the 1831-step searched r5 fine-tune of step 21 (hp1986), not D405''s 8000-step one, so the horizon matches; and say
+      whether a t t~ Born Maitre fine-tune exists. Say that the Maitre references were searched while the final-setup fine-tunes
+      run at the lr law, as step 26 does. Their per-event predictions were deleted under D678, so name the score-only jobs
+      (about 1 min each) that regenerate them. (2) Measure shown to move (check 2): the check cites log-MSE shifts (-1.72
+      to +3.37 decades, sec:kit-heldout; -0.45 Sudakov, D405), but the deciding measure is median |ln ratio|, and no existing
+      file shows it moving with pretraining: kit_zoom.json has no fine-tune arm, and kit_zoom_spread.json holds the D539 from-scratch
+      input arms. Read median |ln ratio| on the existing sec:kit-heldout fine-tunes vs scra2 and on step 21''s t t~ fine-tune
+      vs its scratch (the same regenerated predictions as in (1)), and quote the move per region. (3) Prior incomplete (check
+      5): searched for held-out, heldout, A_ft, r5, ftsearch, tt_ft_r5, searched fine-tune, final setup, slim in docs/results.tex,
+      the plan and the decisions. The prior omits step 21 (finding 2026-11-14T02:45, kit_verdict_A_hpo_ftsearch.json, sec:kit-deepest
+      around line 13776): searched t t~ virtual fine-tune from r5 at 1831 steps, bulk -0.52 decades vs scratch, Coulomb unchanged
+      (7.7 vs 7.4-7.5), Sudakov worse (2.8 vs 0.74). Add it with its numbers. (4) Spread mapping (check 3): b for t t~ is
+      ''carried from the u u~ g bin of the same kind'', but t t~ Coulomb and Sudakov strata have no same-kind u u~ g bin.
+      State which number of kit_zoom_spread.json applies to each t t~ region (e.g. the deepest-bin max 4.24 for the deep strata,
+      bulk 1.22). (5) Disk (check 14): no disk statement. CC /sps/lpnhe shows 97 GB free now (df 2026-12-04). State the disk
+      per parent and fine-tune run dir and the memmap caches the two parent recipes need: the 2026-11-10 finding measured
+      about 20 GB for a held-out catalog cache. Say whether the r5 recipe''s cache already exists and is reused (its key),
+      and show it fits. (6) Time and readout from the same setup (check 15): the parents'' 0.204 s/step comes from ltu_pre_slim,
+      a different recipe and pool count. The LLoCa held-out parent over about 1100 pools was data-bound at 0.944 s/step against
+      a 0.474 estimate, and at that rate the Q parent''s 64000 steps need about 17 h against --time 10:00. Read the rate from
+      a slim run on these recipes, or from the parents'' own first log lines with a resume plan (job_kit_pretrain.sh KIT_RESUME-style)
+      stated. The fine-tune rate source FA-ccin2p3-a1dfba4d is not in the run registry: name the run whose log gives 0.56
+      s/step at slim, float64, batch 16384 (step 26''s running runs). The A_ft readout (kit_result, and predictions for kit_zoom)
+      is not yet shown written by this config: both CPU checks (ccj_7ce4435370e4 after the alpha_s sidecar repair, ccj_cb6434792d19)
+      must have passed, with the output files listed, when the design is re-recorded. Checks that hold: one change against
+      step 26''s matched scratch apart from fine-tune-inherent settings (target_stats parent D746, layer decay 0.9 D687, fine-tune
+      lr law); HETEROSC with nll selection is the config default; target R at config defaults as step 26; KIT bulk_test and
+      hard_test strata are the benchmark''s own; no label in the inputs; the NO-branch lr-only 8-trial search matches the
+      template (rule 3, 5); the fine-tunes wait only on their parents'' checkpoints; ~7.4 GPU-h is under budget.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
