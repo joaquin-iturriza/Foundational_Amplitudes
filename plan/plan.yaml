@@ -73419,8 +73419,7 @@ entries:
     '25': '2026-12-05: ready (D774 reads done); no eval-only path computes val_total (tools/eval_delta.py has none; experiment._val_total
       5528 runs inside _validate only), so the design starts with a tool: load each trial''s best checkpoint, run _validate''s
       loop, report val_total and val_loss_no_reg; 128 checkpoints of the 16 u u~ -> d d~ d4/d5 searches'
-    '26': 'the next owner (hand-off 2026-12-04): trial_0099''s s43/s44 reruns ended (E15971); collect LTR_FAM=ltumk_maitre_
-      LTR_SITE=jeanzay, train_curves cells, redraw'
+    '26': detach ltu_collect6 (Maitre collect on CC)
     '27': detach ltu_collect6 (shstd/Maitre test-read collect on JZ+CC, curves on JZ/CC/lxplus)
     '28': detach ltu_collect6 (train_curves cells ccin2p3, lxplus)
   targets:
@@ -74307,7 +74306,7 @@ entries:
     '25': '2026-12-04T06:47:54+00:00'
     '16': '2026-12-04T03:49:33+00:00'
     '17': '2026-12-04T04:47:24+00:00'
-    '26': '2026-12-04T07:44:14+00:00'
+    '26': '2026-12-04T07:55:49+00:00'
     '27': '2026-12-04T07:55:46+00:00'
     '28': '2026-12-04T07:55:48+00:00'
   brief_quotes:
