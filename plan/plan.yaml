@@ -82997,3 +82997,34 @@ entries:
     '2': '2026-12-03T16:45:20+00:00'
   blocks: the four settings and guards live (step 1); the fa-sites-and-paths rule text (step 3)
   blocks_steps: *id005
+- id: kit_twoloop_data
+  title: 'KIT two-loop datasets: sanity checks and how they look'
+  question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
+    their README, known limits and our own pools where they overlap, and what do their targets and kinematics look like?'
+  status: running
+  quotes:
+  - said_at: '2026-12-04T11:59:28.753000+00:00'
+    text: Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?
+    decision: D783
+    covers:
+    - 'kit_twoloop_data: inspect the KIT two-loop datasets (foundational.zip: gg/qq->tt BCF grid'
+    - gg->HH hhgrid
+    - 'ee->uugg leading colour tree/1L/2L): sanity checks against their README and known limits'
+    - figures of the targets and kinematics; local CPU only
+    - data kept confidential
+  decisions:
+  - D783
+  next: 'Extract foundational.zip (2-loop folder; benchmark tarball only if a file names it) into a new gitignored directory,
+    read the README whole, and for each dataset: contents and shapes, the checks the README and email name (Born normalisation,
+    ratio to Born, sign of H2 in about 80% of the bulk, soft-limit growth of H2/Born, held-out regions, crashed points), comparisons
+    with our own one-loop pools where the same process exists, and figures of each target and its ratio to the Born against
+    the kinematic variables'
+  done_when: null
+  notes_ref: null
+  match: kit_twoloop_*
+  evidence:
+    runs: []
+    commit: null
+    paths: []
+  dead_ends: []
+  asks: []
