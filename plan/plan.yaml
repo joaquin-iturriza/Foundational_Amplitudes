@@ -79897,6 +79897,126 @@ entries:
   - text: The full priority is the storyline in the draft
     said_at: 2026-12-04T13:40
     at: '2026-12-04T15:19:24+00:00'
+  setup:
+    lines:
+    - text: 'Arms: 4 lr searches (catcase_{v4,dan}_{qn,pid}_fullT), configs written by sweep/gen_catalog_case.py; the cells
+        differ only in data.processes_file (recipes/catalog_v4_train.yaml | recipes/catalog_daniel_train_nob.yaml) and data.use_PIDs
+        (false = quantum-number embedding | true = one-hot pIDs)'
+      src: sweep/sweep_config_catcase_v4_qn.yaml:10-61
+      cited: 'sweep_name: catcase_v4_qn_fullT n_trials: 4 dyhpo: surrogate: gp n_candidates: 2000 objective_scale: auto seed:
+        42 n_startup: 3 total_budget: 10000 fidelity_schedule: t_steps: - 134156 fixed_params: data.data_path: ${PROJECT_DIR}/data/
+        model: lgatr_slim plot: ''true'' training.batchsize: 8192 evaluation.batchsize: 16384 training.validate_frac: ''0.01''
+        training.get_ID: ''false'' training.regularization: L2 training.save_intermediate: ''false'' training.scheduler: CosineAnnealingLR
+        training.cosanneal_warmup_frac: 0.1 training.regularization_lambda: 1.0e-08 ema: ''false'' fine_tune.layer_decay:
+        0.9 training.muon_weight_decay: 0.01 training.cosanneal_eta_min: 1.0e-08 training.optimizer: MuonAdamW data.source:
+        recipes data.coupling_scalars: ''true'' data.internal_mass_scalars: ''true'' data.offshell_per_event: ''true'' data.shared_standardization:
+        ''true'' ++data.dimensionless_inputs: ''true'' ++data.target_physics_s0: 1.0 data.eval_subsample: 200 evaluation.train_subsample:
+        2000 training.loss: HETEROSC training.loss_aggregation: mean seed: 42 ++data.target_physics_antenna: ''true'' ++data.target_physics_dim_ref:
+        shat ++data.target_physics_dim_only: ''true'' ++data.target_physics_orders: ''true'' ++data.target_physics_iden: ''true''
+        data.internal_mass_pdgs: ''[23,6,25,24]'' data.require_audit: ''true'' data.memmap: ''true'' data.processes_file:
+        ${PROJECT_DIR}/recipes/catalog_v4_train.yaml data.use_PIDs: ''false'''
+      at: '2026-12-04T15:38:40+00:00'
+      by: a53d2453a0238b306
+    - text: 'Search: 4 trials per cell, n_startup 3 (random, dyhpo seed 42, n_candidates 2000), waves [3,1] (drive.py), single
+        fidelity t_steps [134156]; only training.lr searched, float_log in [0.000964, 0.00868]'
+      src: sweep/sweep_config_catcase_v4_qn.yaml:11-21
+      cited: 'n_trials: 4 dyhpo: surrogate: gp n_candidates: 2000 objective_scale: auto seed: 42 n_startup: 3 total_budget:
+        10000 fidelity_schedule: t_steps: - 134156'
+      at: '2026-12-04T15:38:40+00:00'
+      by: a53d2453a0238b306
+    - text: 'Model: lgatr_slim (wrappers.AmplitudeLGATrSlimMuPWrapper -> models.lgatr_slim_mup.MuPLGATrSlim), 8 blocks, hidden_v
+        8 / hidden_s 16 (default widths)'
+      src: config/model/lgatr_slim.yaml:1-23
+      cited: '_target_: wrappers.AmplitudeLGATrSlimMuPWrapper  token_size: 0 d_particle_hidden: 16   # fixed projection dim
+        (n_features -> d_particle_hidden), as for lloca # input_asym_factor: log|M|^2 = log A + g (wrappers._asym_mu, as config/model/lloca.yaml);
+        _initial adds the # initial-state dipoles of coloured beams, _sudakov_single the learned single log; the net''s extra
+        row is set by experiment input_asym_factor: false input_asym_sudakov_single: false input_asym_initial: false  net:
+        _target_: models.lgatr_slim_mup.MuPLGATrSlim  in_v_channels: 1        # the 4-momentum is a single Lorentz vector
+        out_v_channels: 0 hidden_v_channels: 8    # μP width axis (vector) in_s_channels: null     # set by experiment.init_data
+        = n_scalars (particle encoding + order) out_s_channels: 1       # scalar amplitude out_channels: 1         # the target
+        dimension (experiment''s sigma split and sigma stage); = out_s_channels loss: MSE               # set to training.loss
+        by base_experiment.init_model (HETEROSC: [mu, sigma] readout) hidden_s_channels: 16   # μP width axis (scalar)  num_blocks:
+        8'
+      at: '2026-12-04T15:38:40+00:00'
+      by: a53d2453a0238b306
+    - text: 'Training: batch 8192, 134156 steps, MuonAdamW, muon_weight_decay 0.01, CosineAnnealingLR warmup 0.1, eta_min
+        1e-8, L2 reg 1e-8, EMA off, seed 42, validate_frac 0.01 (validation every 1341 steps)'
+      src: sweep/sweep_config_catcase_v4_qn.yaml:24-51
+      cited: 'model: lgatr_slim plot: ''true'' training.batchsize: 8192 evaluation.batchsize: 16384 training.validate_frac:
+        ''0.01'' training.get_ID: ''false'' training.regularization: L2 training.save_intermediate: ''false'' training.scheduler:
+        CosineAnnealingLR training.cosanneal_warmup_frac: 0.1 training.regularization_lambda: 1.0e-08 ema: ''false'' fine_tune.layer_decay:
+        0.9 training.muon_weight_decay: 0.01 training.cosanneal_eta_min: 1.0e-08 training.optimizer: MuonAdamW data.source:
+        recipes data.coupling_scalars: ''true'' data.internal_mass_scalars: ''true'' data.offshell_per_event: ''true'' data.shared_standardization:
+        ''true'' ++data.dimensionless_inputs: ''true'' ++data.target_physics_s0: 1.0 data.eval_subsample: 200 evaluation.train_subsample:
+        2000 training.loss: HETEROSC training.loss_aggregation: mean seed: 42'
+      at: '2026-12-04T15:38:40+00:00'
+      by: a53d2453a0238b306
+    - text: 'Inputs: coupling_scalars, internal_mass_scalars, offshell_per_event, dimensionless_inputs on; internal_mass_pdgs
+        [23,6,25,24]; shared_standardization on (one pooled mean and sigma); pools read through the memmap cache (data.memmap),
+        require_audit on'
+      src: sweep/sweep_config_catcase_v4_qn.yaml:40-60
+      cited: 'data.source: recipes data.coupling_scalars: ''true'' data.internal_mass_scalars: ''true'' data.offshell_per_event:
+        ''true'' data.shared_standardization: ''true'' ++data.dimensionless_inputs: ''true'' ++data.target_physics_s0: 1.0
+        data.eval_subsample: 200 evaluation.train_subsample: 2000 training.loss: HETEROSC training.loss_aggregation: mean
+        seed: 42 ++data.target_physics_antenna: ''true'' ++data.target_physics_dim_ref: shat ++data.target_physics_dim_only:
+        ''true'' ++data.target_physics_orders: ''true'' ++data.target_physics_iden: ''true'' data.internal_mass_pdgs: ''[23,6,25,24]''
+        data.require_audit: ''true'' data.memmap: ''true'' data.processes_file: ${PROJECT_DIR}/recipes/catalog_v4_train.yaml'
+      at: '2026-12-04T15:38:40+00:00'
+      by: a53d2453a0238b306
+    - text: 'Target R: target_physics_factor true (config default) with antenna, dim_ref shat, dim_only, orders, iden on,
+        target_physics_s0 1.0'
+      src: config/amplitudes.yaml:67
+      cited: 'target_physics_factor: true'
+      at: '2026-12-04T15:38:40+00:00'
+      by: a53d2453a0238b306
+    - text: 'Loss HETEROSC with mean aggregation; heterosc_select nll: checkpoint selection and DyHPO objective on the Gaussian
+        NLL val_loss_no_reg'
+      src: config/default.yaml:151-152
+      cited: 'heterosc_select: nll      # checkpoint selection and DyHPO objective for HETEROSC: nll (the user''s loss: the
+        plain # Gaussian NLL, proper at heterosc_beta=0; D62), or mu_mse'
+      at: '2026-12-04T15:38:40+00:00'
+      by: a53d2453a0238b306
+    - text: Validation aggregate val_loss_no_reg = geometric mean over processes (val_aggregation), never following the training-side
+        aggregation
+      src: config/default.yaml:217-218
+      cited: 'val_aggregation: geometric_mean   # mean | geometric_mean. How per-process validation MSEs # combine into val_loss
+        / val_loss_no_reg (checkpoint selection, HPO'
+      at: '2026-12-04T15:38:40+00:00'
+      by: a53d2453a0238b306
+    - text: Best checkpoint = argmin of val_loss_no_reg (experiment._result_extra); per-process val losses read at that index
+      src: experiment.py:5554-5573
+      cited: '"""Return per-dataset val_losses and compute counts at the best checkpoint.  proc_val_losses        : {ds_name:
+        val_loss}        at the selected checkpoint''s validation proc_val_losses_no_reg : {ds_name: val_loss_no_reg} at the
+        same validation compute_ds             : {ds_name: n_samples}       total samples seen from each dataset """ if not
+        self.val_loss:   # a single-process run goes on: its val_total, when it has one, is written below return {} # The
+        validation the checkpoint was selected at (base_experiment.train records it, whatever the selection # metric: HETEROSC
+        with heterosc_select=mu_mse selects on val_mse, not val_loss_no_reg); argmin of the no-reg # loss only when it was
+        not recorded. best_idx = getattr(self, "_best_val_idx", None) if best_idx is None: ref_series = self.val_loss_no_reg
+        if self.val_loss_no_reg else self.val_loss best_idx = int(np.argmin(ref_series))  proc = {} for name, losses in self.proc_val_losses.items():
+        if best_idx < len(losses): proc[name] = float(losses[best_idx])'
+      at: '2026-12-04T15:38:40+00:00'
+      by: a53d2453a0238b306
+    - text: 'Trial objective DyHPO observes: result[''val_loss''] (the best checkpoint''s val_loss_no_reg) unless the config
+        names another key (these configs name none, no scaling_law block); reported as RESULT_JSON to drive.py'
+      src: sweep/run_trial.py:171-176
+      cited: 'def _objective_value(cfg, result): """What DyHPO observes from a run''s result json: result[cfg["objective"]],
+        default "val_loss" (the best checkpoint''s val_loss_no_reg). A sign-head search sets `objective: val_total` (the magnitude
+        loss plus the sign head''s cross-entropy at that checkpoint, experiment._val_total). A result without the key fails
+        the trial: a silent fall-back would mix two objectives in one surrogate.""" key = cfg.get("objective", "val_loss")'
+      at: '2026-12-04T15:38:40+00:00'
+      by: a53d2453a0238b306
+    - text: 'Evaluation inside the run: eval_subsample 200, evaluation.train_subsample 2000, evaluation.batchsize 16384, plots
+        on'
+      src: sweep/sweep_config_catcase_v4_qn.yaml:25-48
+      cited: 'plot: ''true'' training.batchsize: 8192 evaluation.batchsize: 16384 training.validate_frac: ''0.01'' training.get_ID:
+        ''false'' training.regularization: L2 training.save_intermediate: ''false'' training.scheduler: CosineAnnealingLR
+        training.cosanneal_warmup_frac: 0.1 training.regularization_lambda: 1.0e-08 ema: ''false'' fine_tune.layer_decay:
+        0.9 training.muon_weight_decay: 0.01 training.cosanneal_eta_min: 1.0e-08 training.optimizer: MuonAdamW data.source:
+        recipes data.coupling_scalars: ''true'' data.internal_mass_scalars: ''true'' data.offshell_per_event: ''true'' data.shared_standardization:
+        ''true'' ++data.dimensionless_inputs: ''true'' ++data.target_physics_s0: 1.0 data.eval_subsample: 200 evaluation.train_subsample:
+        2000'
+      at: '2026-12-04T15:38:40+00:00'
+      by: a53d2453a0238b306
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
