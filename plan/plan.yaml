@@ -71007,21 +71007,11 @@ entries:
       by: ac40f147246febf20
       checked_at: '2026-12-04T14:47:24+00:00'
     - text: 'Networks: LLoCa = analysis/preproc_settle/zng_lloca_base (models.lloca.LLOCAMuPTransformer, 8 blocks, 8 heads;
-        use_diagrams false); slim = zng_slim_base (MuPLGATrSlim hidden 52/104, 2 heads, 8 blocks) with model.net.layout 2.0
-        set by the sweep'
-      src: analysis/preproc_settle/zng_lloca_base/config.yaml:182-227
-      cited: 'model: _target_: wrappers.AmplitudeLLoCaWrapper token_size: 0 d_particle_hidden: 16 particle_encoder_hidden:
-        0 use_diagrams: true use_pair_bias: false pair_bias_hidden: 16 pair_bias_clamp: 4.0 pair_bias_max_props: 48 pair_bias_logit_cap:
-        8.0 diagram_scanned_mass: false use_diagram_virtuality: false virt_standardize: true virt_clamp: 4.0 virt_log_scale:
-        0.1 virt_mode: edge d_diag: 32 diagrams_dir: data/diagrams diagram_encoder: d_model: 64 n_heads: 4 n_layers: 3 k_pe:
-        8 max_diagrams: 512 diagram_encoder_impl: llm4lhc diagram_encoder_llm4lhc: mode: pooled hidden_size: 64 num_layers:
-        3 num_heads: 4 laplacian_pe_dim: 8 dropout: 0.0 edge_feature_mode: bias_kv max_diagrams: null bsm_labels: true net:
-        _target_: models.lloca.LLOCAMuPTransformer num_scalars: null hidden_channels_mlp: 128 num_layers_mlp: 2 in_channels:
-        null attn_reps: 8x0n+2x1n out_channels: 1 num_blocks: 8 num_heads: 8'
-      at: '2026-12-04T14:45:21+00:00'
+        base has use_diagrams true, every LLoCa search sets model.use_diagrams false, D709)'
+      src: sweep/sweep_config_zng1_lloca_lr_search.yaml:55
+      cited: 'model.use_diagrams: ''false''              # D709 (the LLoCa base had it on)'
+      at: '2026-12-04T14:47:25+00:00'
       by: ac40f147246febf20
-      checked_at: '2026-12-04T14:47:24+00:00'
-      wrong: zng_lloca_base has use_diagrams true (config.yaml:187); false comes from the sweep config :55
     - text: 'Slim block: hidden_v 52, hidden_s 104, num_heads 2, 8 blocks, base layout 1.4.4 overridden to 2.0 by every slim
         search config'
       src: analysis/preproc_settle/zng_slim_base/config.yaml:185-204
