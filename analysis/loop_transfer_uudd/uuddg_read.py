@@ -142,7 +142,8 @@ def figures(z, cells, recs):
                           "records": [{"arm": a, "x": x, "y": y} for a in ARMS if f"{a}/d{k}" in cells
                                       for x, y in zip(*cells[f"{a}/d{k}"]["terciles"][r].values())]})
             ys = [d["y"] for d in specs[-1]["records"]]   # headroom above the points for the legend and process label
-            specs[-1]["ylim"] = [min(ys) / 1.3, max(ys) * (max(ys) / min(ys)) ** 1.5 * 1.3]
+            sp = max(max(ys) / min(ys), 1.5)   # room below the points for the process label, above for the legend
+            specs[-1].update(ylim=[min(ys) / sp ** 0.6, max(ys) * sp ** 1.3], process_loc="lower right")
     for s in specs:
         f = os.path.join(SPECS, os.path.basename(s["out"]) + ".json")
         json.dump(s, open(f, "w"), indent=0)
