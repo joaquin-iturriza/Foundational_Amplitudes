@@ -30845,6 +30845,17 @@ entries:
       uugg 50 steps FA-ccin2p3-a1dfba4d (CC interactive) submitted; batch 1 waits on its step rate and memory. Design PASS
       13:58 after one FIX. submit_guard misfire (target_stats=own read from job_kit.sh''s unused A_ft branch) fixed by a mechanical-worker
       @836bb3812 (mode branch read; test_job_kit_mode_branch).'
+  - at: '2026-12-04T14:41:06+00:00'
+    text: '2026-12-04 ~15:45 step 26: design re-recorded (nll selection via KIT_SELECT=config, run-time config/ base KIT_PARENT=defaults,
+      Monte Carlo test kit_mc_test.py and threshold-scan outcomes added) PASS on re-check after one FIX; condition: batch
+      1 only after kit_predict''s predictions.h5 and kit_result.json are listed for a slim run. Run-time-path CPU check ccj_cfd1dd04d812
+      passed (KIT_DONE rc=0, base config/, heterosc_select nll, MuPLGATrSlim). Smoke FA-ccin2p3-a1dfba4d: 0.56 s/step V100
+      float64 batch 16384, peak 8.9 GB, sigma stage 1.0 min; CANCELLED by our account 15:03:06 inside scoring (sacct). CPU
+      scoring ccj_d2a275c46ca2 OUT_OF_MEMORY (2 GB); scoring of cpucheck_final2 and the smoke now in interactive GPU run FA-ccin2p3-f65932e4
+      (job_kit_rescore.sh). Step 28: job_datasaving_parent.sh base=defaults (@e4f0af6ec, data.source=recipes @6456462a9e),
+      job_kit.sh A_ft target_stats parent (D746); first CPU checks failed (data.source missing), reruns ccj_7ce4435370e4 (q
+      q~ g held-out parent -> uug A_ft) and ccj_31c68779ecc1 (t t~ held-out parent -> tt virt A_ft) pending; design draft
+      scratchpad kit3/design28.py, recorded after batch 1 goes (one design slot per entry).'
   step_waits:
     '26': FA-ccin2p3-f65932e4
     '27': step 26's rerun models (kit_final_uugg best trial)
