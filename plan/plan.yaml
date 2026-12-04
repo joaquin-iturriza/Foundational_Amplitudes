@@ -29023,9 +29023,9 @@ entries:
     decision: D806
   owner:
     agent: a2ddfb56a28fda6da
-    state: stopped
+    state: working
     since: '2026-12-04T17:32:53+00:00'
-    state_at: '2026-12-04T18:04:59+00:00'
+    state_at: '2026-12-04T18:06:14.115000+00:00'
     context: 295690
     context_at: '2026-12-04T18:07:00+00:00'
   findings:
@@ -86217,9 +86217,9 @@ entries:
     at: '2026-12-04T12:00:08+00:00'
   owner:
     agent: a6590a0399fd81add
-    state: stopped
+    state: working
     since: '2026-12-04T17:08:14+00:00'
-    state_at: '2026-12-04T17:28:29.024000+00:00'
+    state_at: '2026-12-04T18:06:58.629000+00:00'
     context: 203018
     context_at: '2026-12-04T17:29:21+00:00'
   setup:
