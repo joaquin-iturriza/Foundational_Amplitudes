@@ -73407,8 +73407,8 @@ entries:
       search's last 2 trials
     '15': detach ltu_hz16k_drive8 (30 searches at 16000 steps; restarted 07:13 on drive.py's stall fix so the 13 trials idle
       on lxplus since 02:05 move to Jean Zay/CC)
-    '14': FA-jeanzay-564ba337 FA-jeanzay-e7d48e5b FA-jeanzay-b9c0ed5d (Maitre T s43, TL1, TL3 parents moved from lxplus to
-      Jean Zay; the 20 ftT searches are done, the ftTL ones wait on TL1/TL3)
+    '14': FA-ccin2p3-b34b432f FA-ccin2p3-40edae93 (the Maitre TL1/TL3 parents; T s42/s43 done, the 20 ftT searches done; step
+      18 launches the ftTL searches)
     '18': FA-ccin2p3-b34b432f FA-ccin2p3-40edae93 (Maitre TL1, TL3 parents moved to CC 07:35 after 6.5 h pending on Jean Zay,
       cancelled there; ~3.6 h)
     '25': '2026-12-05: the trial files keep no val_total (finding 04:50); its eval-only design over the 128 best checkpoints
@@ -74246,7 +74246,7 @@ entries:
     '11': '2026-12-03T14:03:51+00:00'
     '12': '2026-12-03T14:03:52+00:00'
     '13': '2026-12-04T06:26:06+00:00'
-    '14': '2026-12-04T02:46:46+00:00'
+    '14': '2026-12-04T06:28:49+00:00'
     '15': '2026-12-04T06:21:08+00:00'
     '9': '2026-12-03T23:25:56+00:00'
     '18': '2026-12-04T06:28:48+00:00'
