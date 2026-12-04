@@ -36843,6 +36843,8 @@ entries:
         @c3b1d2a81f)'
       at: '2026-12-04T13:40:24+00:00'
       by: ac76f1bf2c08b9b3e
+      checked_at: '2026-12-04T13:40:31+00:00'
+      wrong: cited plan lines were the tt fine-tune search, re-sourced to 29898
     - text: 'Maitre runs: model LLoCa (wrappers.AmplitudeLLoCaWrapper, models.lloca.LLOCAMuPTransformer, frames_gamma_max
         4) with the asymptotic factor in the output (model.input_asym_factor=true), diagram encoder on'
       src: analysis/kit_benchmark/data/rerun_final/maitre_config_uug_me2.yaml:182-239
@@ -36859,6 +36861,7 @@ entries:
         true'
       at: '2026-12-04T13:38:24+00:00'
       by: ac76f1bf2c08b9b3e
+      checked_at: '2026-12-04T13:40:31+00:00'
     - text: 'Maitre runs: target plain log|M|^2 (data.target_physics_factor=false, target_physics_orders=false, dim_ref qperp
         unused), dimensionless inputs on, coupling_scalars/internal_mass_scalars/offshell_per_event on'
       src: analysis/kit_benchmark/data/rerun_final/maitre_config_uug_me2.yaml:44-78
@@ -36870,6 +36873,7 @@ entries:
         target_physics_dim_ref: qperp'
       at: '2026-12-04T13:38:24+00:00'
       by: ac76f1bf2c08b9b3e
+      checked_at: '2026-12-04T13:40:31+00:00'
     - text: 'Maitre runs: MuonAdamW, WSD (cooldown 0.125), batch 16384, 1831 steps, validate_frac 0.02, HETEROSC selected
         on val mu-MSE, float64; searched lr/muon wd/reg/warmup/eta_min/EMA per process (uug lr 1.251e-2; uugg 1.152e-2 and
         tt 1.784e-3 in their own config copies; EMA on for tt only, line 250 of each copy)'
@@ -36907,6 +36911,7 @@ entries:
         save: true use_mlflow: false save_source: true ema: false'
       at: '2026-12-04T13:40:25+00:00'
       by: ac76f1bf2c08b9b3e
+      checked_at: '2026-12-04T13:40:31+00:00'
     - text: 'Maitre runs'' data and scoring: job_kit.sh recipe trains on the first 1e5 of bulk_train, validates on the last
         1e5, tests on 2e5 bulk_test; then tools/kit_predict.py predicts every hard_test stratum and bulk_test and runs the
         benchmark''s evaluate.py'
@@ -36931,6 +36936,7 @@ entries:
         restart) on the'
       at: '2026-12-04T13:40:26+00:00'
       by: ac76f1bf2c08b9b3e
+      checked_at: '2026-12-04T13:40:31+00:00'
     - text: 'Final setup (config/ defaults, D706/D721/D737/D738): model lgatr_slim = wrappers.AmplitudeLGATrSlimMuPWrapper
         / models.lgatr_slim_mup.MuPLGATrSlim, layout 2.0, input_asym_factor false'
       src: config/model/lgatr_slim.yaml:1-33
@@ -36950,6 +36956,8 @@ entries:
         slim net (2.0.0 = main 86d3fb8; D672); "1.4.4": the net of tab:arch,'
       at: '2026-12-04T13:40:28+00:00'
       by: ac76f1bf2c08b9b3e
+      checked_at: '2026-12-04T13:40:31+00:00'
+      wrong: model classes are in config/model/lgatr_slim.yaml, re-sourced
     - text: 'Final setup target R: target_physics_factor, orders, antenna, dim_ref shat, dim_only, iden all on; preprocess_per_dataset
         with shared_standardization'
       src: config/amplitudes.yaml:25-72
@@ -36990,6 +36998,7 @@ entries:
         true target_physics_iden: true'
       at: '2026-12-04T13:38:24+00:00'
       by: ac76f1bf2c08b9b3e
+      checked_at: '2026-12-04T13:40:31+00:00'
     - text: 'Final setup physics levers off by default: coupling_scalars false, internal_mass_scalars false (pdgs [23,6,25,24]),
         offshell_per_event false; dimensionless_inputs absent from config/, read with default False at experiment.py:622'
       src: config/amplitudes.yaml:122-148
@@ -37013,6 +37022,7 @@ entries:
         sidecars. offshell_per_event: false'
       at: '2026-12-04T13:40:29+00:00'
       by: ac76f1bf2c08b9b3e
+      checked_at: '2026-12-04T13:40:31+00:00'
     - text: 'Final setup training: MuonAdamW, CosineAnnealingLR warmup 0.10 eta_min 1e-8, muon_weight_decay 0.01, regularization_lambda
         1e-8, EMA off, batch 16384, validate_frac 0.01, HETEROSC selected on nll, float32'
       src: config/default.yaml:15-226
@@ -37137,12 +37147,14 @@ entries:
         / # checkpoint selection / HPO objective; lambda is a swept HP. regularization_lambda: 1e-8   # D685, fixed, not searched'
       at: '2026-12-04T13:38:24+00:00'
       by: ac76f1bf2c08b9b3e
+      checked_at: '2026-12-04T13:40:31+00:00'
     - text: 'Earlier numbers to compare against: per-stratum evaluate.py log-MSE, bias, exponents of the Maitre runs in analysis/kit_benchmark/data/kit_verdict_A_hpo.json
         (keys ''<run> vs <plain control>'')'
       src: analysis/kit_benchmark/data/kit_verdict_A_hpo.json:1
       cited: '{'
       at: '2026-12-04T13:38:24+00:00'
       by: ac76f1bf2c08b9b3e
+      checked_at: '2026-12-04T13:40:31+00:00'
     - text: 'Float32 loses the singular variable on the deepest KIT strata (CC CPU check, 2000 events/stratum): beta 1e-4..1e-3
         median rel. error 0.10 (max 2.9), uug coll y 1e-7 1.5e-2, uugg azimuth y 1e-7 1.8e-2; float64 <= 2.6e-10'
       src: plan/plan.yaml:28887-28894
@@ -37156,6 +37168,9 @@ entries:
         1.1e-3 for 1e-3..1e-2, 1.5e-2 for uug coll y 1e-7, 1.8e-2 for uugg'
       at: '2026-12-04T13:38:24+00:00'
       by: ac76f1bf2c08b9b3e
+      checked_at: '2026-12-04T13:40:31+00:00'
+    checked_by: a231e1dbc622d6179
+    checked_at: '2026-12-04T13:40:31+00:00'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
