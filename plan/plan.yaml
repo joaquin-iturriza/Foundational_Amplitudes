@@ -86583,6 +86583,16 @@ entries:
     sources: 3 bootstrap std <- the measured statistical spread of each fit (200 resamples); closed forms <- Catani-Seymour
       I-operator, colour conservation, threshold colour fractions 2/7 singlet 5/7 octet for g g; Sudakov C_F and Coulomb C_F
       pi^2 <- the external benchmark's measured read (tools/kit_vb_limits.py summary; values out of git, D787)
+    passed_at: '2026-12-04T18:01:23+00:00'
+    reviewer: 'Re-check @6c877ef1d: the u u~ -> Z Z case is read against sqrt s and cos theta*, and a pool that fails records
+      its traceback (both reproduced locally on fake rows; Z Z gives cos_bins, sqrts_bins and r). The read is one CPU job
+      with no separate smoke: a failed pool costs a free rerun of the same job. Outcome now covers failed controls (c c~ g,
+      u u~ -> Z g). Check 2, heavy pair: the KIT e+e- -> t t~ read (tools/kit_vb_limits.py summary) gives beta V/B 13.158
+      against C_F pi^2 = 13.16 and an L^2 coefficient of 1.32 against C_F; those values are kept out of git (D787) and cited
+      by path. Check 2, massless logs: validated by the controls in the same job. Check 3: deterministic truth; the noise
+      is the 200-resample bootstrap spread of each fit. Searched: vob_pools, vob_now, kit_vb_limits, Coulomb, Sudakov, I-operator,
+      Catani, soft current, smix, mixture pool (results.tex, the plan, site decisions); results.tex l.8099''s Catani-style
+      level comparison is now in prior.'
   step_why:
     1:
       feeds: which universal one-loop terms survive in V/B and whether their coefficients are universal (what the R-like loop
