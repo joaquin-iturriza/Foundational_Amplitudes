@@ -60978,9 +60978,9 @@ entries:
       - 'within 1.51x: the D749 point stands'
   owner:
     agent: a052f8ccecf951a28
-    state: stopped
+    state: working
     since: '2026-12-04T01:57:09.639000+00:00'
-    state_at: '2026-12-04T03:51:43.614000+00:00'
+    state_at: '2026-12-04T14:11:48.241000+00:00'
     context: 157718
     context_at: '2026-12-04T14:11:53+00:00'
   designs:
@@ -71204,7 +71204,7 @@ entries:
     agent: a31bf907b176f3d9e
     state: working
     since: '2026-12-04T13:31:08.062000+00:00'
-    state_at: '2026-12-04T13:45:19.779000+00:00'
+    state_at: '2026-12-04T14:12:39.577000+00:00'
     context: 291822
     context_at: '2026-12-04T14:11:54+00:00'
   designs:
