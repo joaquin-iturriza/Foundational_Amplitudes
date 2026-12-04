@@ -21933,7 +21933,7 @@ entries:
       sampling; shapes a comparison, not whether one is wanted now), 2026-11-16T22:57 (asks the draft to show the existing
       sigma-driven results beyond uugg; existing results, no new study), 2026-11-16T20:00 (writing-style skill), 2026-11-17T03:17
       (draft figure comments), 2026-11-14T04:31 (a SciPost LaTeX template): none says what form the generation itself takes'
-    blocks_steps: &id001
+    blocks_steps:
     - 3
   owner:
     agent: a237615c421bbf029
@@ -22292,7 +22292,8 @@ entries:
     shapes a comparison, not whether one is wanted now), 2026-11-16T22:57 (asks the draft to show the existing sigma-driven
     results beyond uugg; existing results, no new study), 2026-11-16T20:00 (writing-style skill), 2026-11-17T03:17 (draft
     figure comments), 2026-11-14T04:31 (a SciPost LaTeX template): none says what form the generation itself takes'
-  blocks_steps: *id001
+  blocks_steps:
+  - 3
   checked_until: '2026-12-04T13:56:23+00:00'
 - id: pretrain_data_saving
   title: 'pretraining saves target data: dataset-size scaling, fine-tuned against scratch, on the current catalog setup'
@@ -31010,10 +31011,10 @@ entries:
   - at: '2026-12-04T17:27:17+00:00'
     text: '2026-12-04 ~19:20 which t t~ one-loop limits survive in V/B (Joaquin 2026-12-04 ''if there are any, I''m not sure''),
       truth only, KIT file (9e5 events, every hard_test stratum + bulk_test; tools/kit_vb_limits.py @388978da8, data kit_vb_limits.json
-      @2286667ea): threshold V/B slope d ln/d ln beta = -1.001 below beta 1e-2 (V -1.001, B -5e-6), beta x V/B = 13.16 = C_F
-      pi^2 constant from beta 1.3e-4 to 8e-3, V/B 1.0e5 at beta 1.3e-4: the Coulomb 1/beta survives whole. High energy: V/B
-      22 at 515 GeV to 191 at 45 TeV, B flat; fit over sqrt s > 2 TeV V/B = 1.33 L^2 + 1.47 L + 11.5, L = ln(s/m_t^2): the
-      double log survives (coefficient near C_F = 4/3, not checked to be exact). No negative V/B. Figures analysis/kit_benchmark/figs/vb_limits/vb_{threshold,sudakov}.png,
+      @2286667ea): threshold V/B goes as 1/beta below beta 1e-2 with beta x V/B constant at the C_F pi^2 value (KIT values
+      in backups/kit_2026-12-04/): the Coulomb 1/beta survives whole. High energy: V/B rising with sqrt s, B flat; fit over
+      sqrt s > 2 TeV V/B = a L^2 + b L + c (KIT values in backups/kit_2026-12-04/), L = ln(s/m_t^2): the double log survives
+      (coefficient near C_F = 4/3, not checked to be exact). No negative V/B. Figures analysis/kit_benchmark/figs/vb_limits/vb_{threshold,sudakov}.png,
       sent to the main session with the question whether to build a preprocessing for them (nothing designed).'
     sent: 2026-12-04T17:33
   - at: '2026-12-04T17:51:00+00:00'
@@ -43418,7 +43419,7 @@ entries:
       (a pasted LaTeX template); 2026-11-10T02:08 (draft and slide uploads); 2026-10-26T17:18 (settings warnings relayed from
       another session); 2026-10-15T02:49 and 2026-10-06T00:17 (old transfer-study plan instructions, not this sentence)'
     blocks: nothing
-    blocks_steps: &id002 []
+    blocks_steps: []
   owner:
     agent: a275e674e217bc7c6
     state: stopped
@@ -45678,7 +45679,7 @@ entries:
     (a pasted LaTeX template); 2026-11-10T02:08 (draft and slide uploads); 2026-10-26T17:18 (settings warnings relayed from
     another session); 2026-10-15T02:49 and 2026-10-06T00:17 (old transfer-study plan instructions, not this sentence)'
   blocks: nothing
-  blocks_steps: *id002
+  blocks_steps: []
   writeup: ae083a6ab
   runs_override: the 14 listed sweeps were driven by sweep/drive.py with their state on the local machine (sweeps_local/<name>;
     'local' has no site registry); each summary.txt lists every trial finished, 0 failed, and every result is read in results.tex
@@ -72514,7 +72515,7 @@ entries:
     prior: D799 'Regenerated yes, and when we find the optimal learning rate on the flat samples we retrain only once, and
       that's it'; finding 2026-12-04 (seed spread per cell 0.008 to 1.97, median 0.35, in the V/B widening design)
     blocks: step 34's design (the single retrain)
-    blocks_steps: &id003
+    blocks_steps:
     - 34
   owner:
     agent: ac044ec2798a834a9
@@ -77747,7 +77748,8 @@ entries:
   ask_prior: D799 'Regenerated yes, and when we find the optimal learning rate on the flat samples we retrain only once, and
     that's it'; finding 2026-12-04 (seed spread per cell 0.008 to 1.97, median 0.35, in the V/B widening design)
   blocks: step 34's design (the single retrain)
-  blocks_steps: *id003
+  blocks_steps:
+  - 34
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
@@ -86038,7 +86040,7 @@ entries:
     searched: 'site decisions FA; CLAUDE.md: a change needing a setting I hold goes to me as a concrete diff; rule texts change
       only on his word; no decision records either answer'
     blocks: the four settings and guards live (step 1); the fa-sites-and-paths rule text (step 3)
-    blocks_steps: &id004
+    blocks_steps:
     - 1
     - 3
   owner:
@@ -86104,7 +86106,9 @@ entries:
     '3': '2026-12-04T01:05:43+00:00'
     '2': '2026-12-03T16:45:20+00:00'
   blocks: the four settings and guards live (step 1); the fa-sites-and-paths rule text (step 3)
-  blocks_steps: *id004
+  blocks_steps:
+  - 1
+  - 3
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
@@ -86200,7 +86204,7 @@ entries:
       them publically, cite the original calculations:'; D783 'Can you look into the 2 loop data? Make sure it makes sense,
       show me how it looks like, etc?'; D797 'Keep them separated.'; finding 2026-12-04 on kit_benchmark (Bakar's email recorded)
     blocks: nothing
-    blocks_steps: &id005 []
+    blocks_steps: []
   brief_quotes:
   - text: Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?
     said_at: 2026-12-04T11:59
@@ -86246,8 +86250,8 @@ entries:
       checked_at: '2026-12-04T12:03:27+00:00'
     - text: 'tt: twoloop_A = beta(1-beta^2)/(4096 pi)*2Re<M0|M2fin> (gg; 576 pi for qq), mu=m_t, n_l=5, no one-loop squared;
         born_A analytic LO in the same normalisation; ratio_to_born = A/born_A; grid beta=i/80 (i=1..79) and 0.999 x 42 cos
-        theta nodes, 5 significant digits; negative fraction 39% gg, 15% qq; split bulk_train beta in [0.2125,0.9875] minus
-        the 0.2..0.9 lines (bulk_test), hard_test threshold bins and beta=0.999'
+        theta nodes, 5 significant digits; negative fraction (KIT values in backups/kit_2026-12-04/); split bulk_train beta
+        in [0.2125,0.9875] minus the 0.2..0.9 lines (bulk_test), hard_test threshold bins and beta=0.999'
       src: backups/kit_2026-12-04/data/foundational/2-loop/README.md:22-32
       cited: '## t t̄ (Bärnreuther, Czakon, Fiedler)  - Finite remainder of the renormalised two-loop amplitude, μ = m_t,
         n_l = 5 light flavours, top decoupled. The one-loop-squared term is not included. - `twoloop_A` = β(1−β²)/(4096π)
@@ -86256,8 +86260,9 @@ entries:
         total LO cross sections to 10⁻¹⁵. `ratio_to_born` = A/born_A, so dσ⁽²⁾/dσ⁽⁰⁾ = α\_s² · ratio_to_born. - Grid: β =
         i/80, i = 1…79, plus β = 0.999. There are 42 cos θ nodes per β. The values have five significant digits. m_t = 173
         GeV is used only to build momenta, because the grid is dimensionless. The azimuth is random. - Negative fraction:
-        39% (gg), 15% (qq̄). - Split: - `bulk_train`: β ∈ [0.2125, 0.9875], except the β = 0.2, 0.3, …, 0.9 lines. - `bulk_test`:
-        those β lines. - `hard_test`: the threshold in three bins (β < 0.05, 0.05 to 0.1, 0.1 to 0.2), and β = 0.999.'
+        (KIT values in backups/kit_2026-12-04/). - Split: - `bulk_train`: β ∈ [0.2125, 0.9875], except the β = 0.2, 0.3, …,
+        0.9 lines. - `bulk_test`: those β lines. - `hard_test`: the threshold in three bins (β < 0.05, 0.05 to 0.1, 0.1 to
+        0.2), and β = 0.999.'
       at: '2026-12-04T12:02:09+00:00'
       by: a3260b62265a2157e
       checked_at: '2026-12-04T12:03:27+00:00'
@@ -86297,13 +86302,14 @@ entries:
       at: '2026-12-04T12:02:09+00:00'
       by: a3260b62265a2157e
       checked_at: '2026-12-04T12:03:27+00:00'
-    - text: 'README states (not yet checked on the data): soft H1 median -592 at x~10^-6.5, H2 ~ 0.75 H1^2/2 (median +1.3e5);
-        collinear mild log growth; H2 negative at 79% of bulk, positive in soft bins below x=1e-3, negative throughout g->gg
-        collinear'
+    - text: 'README states (not yet checked on the data): soft H1 grows like log^2 x and H2 like a fraction of H1^2/2 (KIT
+        values in backups/kit_2026-12-04/); collinear mild log growth; H2 negative at most bulk points (KIT value in backups/kit_2026-12-04/),
+        positive in soft bins below x=1e-3, negative throughout g->gg collinear'
       src: backups/kit_2026-12-04/data/foundational/2-loop/README.md:69-72
-      cited: '- Behaviour in the limits: - Soft: H1 grows like log²x (median −592 at x ~ 10⁻⁶·⁵), and H2 ≈ 0.75·H1²/2 (median
-        +1.3×10⁵), roughly Sudakov exponentiation. - Collinear: only mild log growth. - Sign of H2: negative at 79% of bulk
-        points, positive in the soft bins below x = 10⁻³, negative throughout g→gg collinear.'
+      cited: '- Behaviour in the limits: - Soft: H1 grows like log²x (KIT value in backups/kit_2026-12-04/), and H2 ≈ c·H1²/2
+        (KIT values in backups/kit_2026-12-04/), roughly Sudakov exponentiation. - Collinear: only mild log growth. - Sign
+        of H2: negative at most bulk points (KIT value in backups/kit_2026-12-04/), positive in the soft bins below x = 10⁻³,
+        negative throughout g→gg collinear.'
       at: '2026-12-04T12:04:17+00:00'
       by: a3260b62265a2157e
     checked_by: a9b197700c2af48cb
@@ -86333,7 +86339,7 @@ entries:
     on them publically, cite the original calculations:'; D783 'Can you look into the 2 loop data? Make sure it makes sense,
     show me how it looks like, etc?'; D797 'Keep them separated.'; finding 2026-12-04 on kit_benchmark (Bakar's email recorded)
   blocks: nothing
-  blocks_steps: *id005
+  blocks_steps: []
 - id: loop_r
   title: An R-like target for one-loop amplitudes
   question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov
@@ -86461,8 +86467,8 @@ entries:
       adopted: R times the learned one-loop terms'' (2026-12-02): Maitre-style K = e^c/beta Coulomb and e^c ln^2(s/m^2) Sudakov
       on top of R, better at threshold (1.654 vs 7.284) and high energy (0.979 vs 2.63), Joaquin kept R alone; sec:kit-deepest/kit-emis:
       tree asymptotic factor vs eikonal factor; KIT e+e- -> t t~ V/B (analysis via tools/kit_vb_limits.py @4d91d7db4, confidential
-      D787): Coulomb slope -1.012, high-energy fit 1.32 L^2 + 1.55 L + 11.2. None of these read massless I-operator logs or
-      colour-factor universality across processes on our own pools; this does.'
+      D787): Coulomb slope and high-energy L^2 fit (KIT values in backups/kit_2026-12-04/). None of these read massless I-operator
+      logs or colour-factor universality across processes on our own pools; this does.'
     measure: 'Per pool, per event c0 = V/B (stored V over Born sidecar; /alpha_s/2pi for per_event_alphas pools; minus the
       pre-D111 mass shift): binned medians and 16-84% bands against min s_ij/s, x_g = 2p_g.P/s, beta, L = ln(s/m_t^2); where
       colour correlations are known (<=3 coloured partons, u u~ -> d d~) the residual r = c0 - U with U = -<I>_0/B (Catani-Seymour,
@@ -86470,8 +86476,8 @@ entries:
       q-g collinear (l = ln s/s_qg, y<1e-2, x_g>0.2), Coulomb beta c0 = A+B beta+C beta^2 (beta<0.15), Sudakov c0 = aL^2+bL+c
       (sqrt s>2 TeV). Code analysis/loop_r/limits.py collect, one CPU job on CC (site_python job=True).'
     check: U on e+e- -> u u~ gives C_F(pi^2-10) (local self-check, residual 2 C_F constant against the pool's C_F(pi^2-8),
-      par:vob_pools); the KIT e+e- -> t t~ V/B moves as 1/beta (slope -1.012) and L^2 (1.32), so the fits detect both terms
-      when present; colour matrices checked by colour conservation (rows sum to 0, asserted).
+      par:vob_pools); the KIT e+e- -> t t~ V/B moves as 1/beta and L^2 (KIT values in backups/kit_2026-12-04/), so the fits
+      detect both terms when present; colour matrices checked by colour conservation (rows sum to 0, asserted).
     fixed: Pools as stored on CC (names and windows in limits.py POOLS), all roles with a Born sidecar; mu^2 = s; C_F=4/3,
       C_A=3, n_f=5; fit ranges as in measure.
     control: 'e+e- -> u u~ (ee_uu_nlo): c0 = C_F(pi^2-8) constant and r = 2C_F constant; for the fits, the colour-diagonal
@@ -86484,7 +86490,7 @@ entries:
       3 std of 0. No: a coefficient outside both, reported with its value, as process-specific structure.'
     sources: 3 bootstrap std <- the measured statistical spread of each fit (200 resamples); closed forms <- Catani-Seymour
       I-operator, colour conservation, threshold colour fractions 2/7 singlet 5/7 octet for g g; Sudakov C_F <- expectation
-      (one C_F/2 per heavy leg), KIT fit 1.32 (tools/kit_vb_limits.py @4d91d7db4)
+      (one C_F/2 per heavy leg), KIT fit (KIT value in backups/kit_2026-12-04/) (tools/kit_vb_limits.py @4d91d7db4)
   - at: '2026-12-04T17:55:34+00:00'
     question: 'Which universal one-loop terms survive in V/B on our own one-loop pools: the soft/collinear double and single
       logs of Catani''s I-operator (massless legs), the Coulomb pi^2/beta of a heavy pair at threshold, the heavy-pair Sudakov
@@ -86532,12 +86538,13 @@ entries:
       (the I-operator''s eps^0 part does not carry V''s finite logs in MadLoop''s convention, so the u u~ -> d d~ g closed
       forms are not read as ''universal or not'' and the soft fit is reported as measured only). 3) Sudakov closed form C_F
       is sourced as ''expectation''; the source exists and should be cited: the KIT e+e- -> t t~ read (tools/kit_vb_limits.py
-      summary, backups/kit_2026-12-04/kit_vb_limits.json) gives the high-energy L^2 coefficient 1.32 against C_F = 1.333 and
-      beta V/B -> 13.158 at beta = 1.3e-4 against C_F pi^2 = 13.16. Put both numbers in sources and in prior (prior now says
-      only that 1/beta and L^2 ''survive''). 4) Prior omits results.tex around line 8099 (the catalog maps'' one-loop paragraph):
-      a Catani-style factor was compared with the tree-to-one-loop level shift (+0.04 to +4.3 against about -2.9) and called
-      ''not captured, not yet a clean test'' because pools were flat and ''what they store was not checked''. Name it and
-      say how this read differs (per-event V/B with checked Born sidecars and conventions, limit fits rather than a level).'
+      summary, backups/kit_2026-12-04/kit_vb_limits.json) gives the high-energy L^2 coefficient against C_F = 1.333 and beta
+      V/B near threshold against C_F pi^2 = 13.16 (KIT values in backups/kit_2026-12-04/). Put both numbers in sources and
+      in prior (prior now says only that 1/beta and L^2 ''survive''). 4) Prior omits results.tex around line 8099 (the catalog
+      maps'' one-loop paragraph): a Catani-style factor was compared with the tree-to-one-loop level shift (+0.04 to +4.3
+      against about -2.9) and called ''not captured, not yet a clean test'' because pools were flat and ''what they store
+      was not checked''. Name it and say how this read differs (per-event V/B with checked Born sidecars and conventions,
+      limit fits rather than a level).'
   - at: '2026-12-04T18:00:48+00:00'
     question: 'Which universal one-loop terms survive in V/B on our own one-loop pools: the soft/collinear double and single
       logs of Catani''s I-operator (massless legs), the Coulomb pi^2/beta of a heavy pair at threshold, the heavy-pair Sudakov
@@ -86585,12 +86592,12 @@ entries:
     reviewer: 'Re-check @6c877ef1d: the u u~ -> Z Z case is read against sqrt s and cos theta*, and a pool that fails records
       its traceback (both reproduced locally on fake rows; Z Z gives cos_bins, sqrts_bins and r). The read is one CPU job
       with no separate smoke: a failed pool costs a free rerun of the same job. Outcome now covers failed controls (c c~ g,
-      u u~ -> Z g). Check 2, heavy pair: the KIT e+e- -> t t~ read (tools/kit_vb_limits.py summary) gives beta V/B 13.158
-      against C_F pi^2 = 13.16 and an L^2 coefficient of 1.32 against C_F; those values are kept out of git (D787) and cited
-      by path. Check 2, massless logs: validated by the controls in the same job. Check 3: deterministic truth; the noise
-      is the 200-resample bootstrap spread of each fit. Searched: vob_pools, vob_now, kit_vb_limits, Coulomb, Sudakov, I-operator,
-      Catani, soft current, smix, mixture pool (results.tex, the plan, site decisions); results.tex l.8099''s Catani-style
-      level comparison is now in prior.'
+      u u~ -> Z g). Check 2, heavy pair: the KIT e+e- -> t t~ read (tools/kit_vb_limits.py summary) gives beta V/B (KIT value
+      in backups/kit_2026-12-04/) against C_F pi^2 = 13.16 and an L^2 coefficient (KIT value in backups/kit_2026-12-04/) against
+      C_F; those values are kept out of git (D787) and cited by path. Check 2, massless logs: validated by the controls in
+      the same job. Check 3: deterministic truth; the noise is the 200-resample bootstrap spread of each fit. Searched: vob_pools,
+      vob_now, kit_vb_limits, Coulomb, Sudakov, I-operator, Catani, soft current, smix, mixture pool (results.tex, the plan,
+      site decisions); results.tex l.8099''s Catani-style level comparison is now in prior.'
   step_why:
     1:
       feeds: which universal one-loop terms survive in V/B and whether their coefficients are universal (what the R-like loop
