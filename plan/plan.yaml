@@ -60477,6 +60477,12 @@ entries:
       of every finished trial and the D749 runs, and a preliminary final zng_collab figure from the best trial so far per
       n (Joaquin 2026-12-04: ''Can you send me the plots for the lr optimization, training curves and a preliminary version
       of the final figure for z+ng?'')'
+    28: 'Joaquin 2026-12-04 ~15:20 ''Can you send me the plots for the lr optimization, training curves and a preliminary
+      version of the final figure for z+ng?'': (1) lr figure done (figs/zng_lr_search @4b481143c); (2) training curves of
+      every finished trial of the eight Z+ng searches coloured by lr, one panel per network and n, with the D749 runs (LLoCa
+      Z+2g to its blow-up), from kit_curves_zng123_search.json (CC CPU read ccj_d0b883609db5: call kit_curves.py sweep again)
+      and kit_curves_zng_collab.json; (3) preliminary zng_collab_{lnratio,delta,mse} with each network''s best trial so far
+      per n (test scoring of the n<=3 search bests)'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -60980,6 +60986,11 @@ entries:
       if:
       - 'figures pass the cold read: sent to Joaquin one by one'
       - 'a figure fails the cold read: back to the owner for redrawing'
+    28:
+      feeds: 'D771/D747: Joaquin''s Z+ng figures (lr choice, curve quality, LLoCa vs slim per n)'
+      if:
+      - 'read and drawn: hand each figure back with its caption'
+      - 'a site read fails: fix the read and redraw'
   owner:
     agent: a052f8ccecf951a28
     state: working
