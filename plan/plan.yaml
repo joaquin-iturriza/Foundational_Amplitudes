@@ -70997,6 +70997,7 @@ entries:
         3, 2] fidelity_schedule: t_steps: [200000]'
       at: '2026-12-04T14:45:21+00:00'
       by: ac40f147246febf20
+      checked_at: '2026-12-04T14:47:24+00:00'
     - text: 'Windows [c/3,3c]: Z+1g [6.667e-4,6.0e-3] (c=2e-3), Z+3g [2e-3,1.8e-2] (c=6e-3), Z+4g slim [7.95e-4,7.155e-3]
         (c=2.385e-3); set by hand, sweep/lr_law.py refuses 2e5 steps'
       src: sweep/sweep_config_zng1_lloca_lr_search.yaml:63
@@ -71004,6 +71005,7 @@ entries:
         shape), c = 2.0e-03, set by hand (lr_law refuses 2e5 steps), reason in the header'
       at: '2026-12-04T14:45:21+00:00'
       by: ac40f147246febf20
+      checked_at: '2026-12-04T14:47:24+00:00'
     - text: 'Networks: LLoCa = analysis/preproc_settle/zng_lloca_base (models.lloca.LLOCAMuPTransformer, 8 blocks, 8 heads;
         use_diagrams false); slim = zng_slim_base (MuPLGATrSlim hidden 52/104, 2 heads, 8 blocks) with model.net.layout 2.0
         set by the sweep'
@@ -71018,6 +71020,8 @@ entries:
         null attn_reps: 8x0n+2x1n out_channels: 1 num_blocks: 8 num_heads: 8'
       at: '2026-12-04T14:45:21+00:00'
       by: ac40f147246febf20
+      checked_at: '2026-12-04T14:47:24+00:00'
+      wrong: zng_lloca_base has use_diagrams true (config.yaml:187); false comes from the sweep config :55
     - text: 'Slim block: hidden_v 52, hidden_s 104, num_heads 2, 8 blocks, base layout 1.4.4 overridden to 2.0 by every slim
         search config'
       src: analysis/preproc_settle/zng_slim_base/config.yaml:185-204
@@ -71028,6 +71032,7 @@ entries:
         2.0'
       at: '2026-12-04T14:45:21+00:00'
       by: ac40f147246febf20
+      checked_at: '2026-12-04T14:47:24+00:00'
     - text: 'Data: recipes/zngarch_uq2_zg{,g,gg,ggg}.yaml (uq2 split), no subsampling, in-memory; target R: target_physics_antenna/dim_only/orders/iden
         true, dim_ref shat (Suprio''s T'' = log|M|^2 + (N-4) log s_hat - log K - log R); shared standardization (D737)'
       src: sweep/sweep_config_zng1_lloca_lr_search.yaml:27-36
@@ -71037,12 +71042,14 @@ entries:
         ''true'' data.target_physics_orders: ''true'' data.target_physics_iden: ''true'''
       at: '2026-12-04T14:45:21+00:00'
       by: ac40f147246febf20
+      checked_at: '2026-12-04T14:47:24+00:00'
     - text: 'Loss and selection: HETEROSC, heterosc_select mu_mse: checkpoint and DyHPO objective are the validation mu-MSE
         (val_loss in result json = smallest_val_loss_no_reg under mu_mse)'
       src: sweep/sweep_config_zng1_lloca_lr_search.yaml:38-39
       cited: 'training.loss: HETEROSC training.heterosc_select: mu_mse'
       at: '2026-12-04T14:45:21+00:00'
       by: ac40f147246febf20
+      checked_at: '2026-12-04T14:47:24+00:00'
     - text: 'mu_mse selection code path: best-so-far compares the mu MSE under HETEROSC+mu_mse; result.json val_loss is that
         quantity, observed by DyHPO'
       src: base_experiment.py:1371-1385
@@ -71056,6 +71063,7 @@ entries:
         "val_steps": [int(x) for x in self.val_steps]}'
       at: '2026-12-04T14:45:21+00:00'
       by: ac40f147246febf20
+      checked_at: '2026-12-04T14:47:24+00:00'
     - text: 'Schedule: MuonAdamW betas 0.9/0.999, CosineAnnealingLR 10% warm-up to eta_min 1e-8, muon wd 0.01, L2 1e-8, no
         EMA, batch 1024, float32, validation every 1000 steps on the val split (validate_frac 0), no early stopping, seed
         42'
@@ -71072,12 +71080,16 @@ entries:
         100000000000000    # Suprio: no early stopping training.batchsize: 1024'
       at: '2026-12-04T14:45:21+00:00'
       by: ac40f147246febf20
+      checked_at: '2026-12-04T14:47:24+00:00'
     - text: 'Kept: plot true, evaluation.train_subsample 2000; no warm start, no fine-tune parent'
       src: sweep/sweep_config_zng1_lloca_lr_search.yaml:40-44
       cited: 'evaluation.train_subsample: 2000 seed: 42 plot: ''true'' warm_start_idx: ''null'' fine_tune.pretrained_path:
         ''null'''
       at: '2026-12-04T14:45:21+00:00'
       by: ac40f147246febf20
+      checked_at: '2026-12-04T14:47:24+00:00'
+    checked_by: ae1cae061b4cd4a51
+    checked_at: '2026-12-04T14:47:24+00:00'
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
     corrected tree -> one-loop figure
