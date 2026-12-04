@@ -74172,6 +74172,13 @@ entries:
       trial files of the 16 u u~ -> d d~ d4/d5 searches on CC/JZ/lxplus: val_total None in all), although experiment.py 5571-5575
       puts it in the run''s result dict; only each trial''s best checkpoint is kept, so val_total per trial needs an eval-only
       pass of the 128 best checkpoints (eval-only re-read under a design).'
+  - at: '2026-12-04T03:49:34+00:00'
+    text: '2026-12-04 ~05:00 CET (owner a04d049c6e97e043b): slip of mine: at 03:51 I resubmitted the 12 seed reruns of the
+      six tree + one-loop V/B 16000-step cells from a batch prepared at 01:05, judging them unsent from registry notes; they
+      had run (result.json 02:22-02:23, test reads present on JZ). job_rerun_trial.sh''s ''run dir exists'' guard stopped
+      9 (E15792-E15802), 1 failed the same way, 1 pending cancelled, 1 never queued: nothing overwritten, ~0 GPU-h. Check
+      that stops it recurring: before any rerun I list the run dirs on the site (as done for the Maitre ftT reruns at 04:40),
+      never the registry notes.'
   handoff:
     state: '2026-12-04 ~03:55 CET (owner aaf60170039170623, closed at the context line). As the previous hand-off of mine,
       plus: the D774 design got a FIX (N from seed 42 even where another seed trained poorly, longer than the original in
