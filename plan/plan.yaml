@@ -30846,7 +30846,7 @@ entries:
       13:58 after one FIX. submit_guard misfire (target_stats=own read from job_kit.sh''s unused A_ft branch) fixed by a mechanical-worker
       @836bb3812 (mode branch read; test_job_kit_mode_branch).'
   step_waits:
-    '26': FA-ccin2p3-a1dfba4d
+    '26': FA-ccin2p3-f65932e4
     '27': step 26's rerun models (kit_final_uugg best trial)
     '28': step 26 (batch 1 protocol-A runs; its design is designed after them by the next owner)
   handoff:
@@ -37747,7 +37747,7 @@ entries:
     checked_by: a231e1dbc622d6179
     checked_at: '2026-12-04T13:40:31+00:00'
   step_waits_at:
-    '26': '2026-12-04T13:59:41+00:00'
+    '26': '2026-12-04T14:40:53+00:00'
     '27': '2026-12-04T13:45:03+00:00'
     '28': '2026-12-04T14:26:02+00:00'
 - id: ladder_figs
