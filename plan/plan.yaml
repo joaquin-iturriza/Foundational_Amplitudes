@@ -78856,6 +78856,15 @@ entries:
       hp1333, 48e21b08 dan_pid hp0353, 9eda7926 dan_pid hp1333); all five PENDING (Priority, not Resources: squeue 20:42)
       with 49 of my jobs queued there; CC showed 0 GPUs free, 80 queued, ~14 h wait at 18:24. The 60G rate is read from these
       trials'' logs once they start; the driver may still re-pick them to CC if it ends them sooner.'
+  - at: '2026-12-04T20:48:44+00:00'
+    text: '2026-12-04 21:50 (owner a53d2453a0238b306): first start-ups read (drive19 log; sweeps_local/catcase_*_fullT/driver_state.json;
+      best-checkpoint val_loss_no_reg, CC V100, T=134156). catalog_v4 quantum numbers: lr 0.00129 -> -2.233, 0.00419 -> -2.388,
+      0.00838 -> -2.438 (FA-ccin2p3-a066b4ff, 9eeba12c, 4d935e31). catalog_v4 pIDs: 0.00129 -> -2.227, 0.00419 -> -2.358 (3888da0f,
+      0599b6ff); 0.00838 still running (FA-ccin2p3-35c23a84). The loss falls monotonically with lr and the best is the top
+      start-up, 0.00838, beside the window''s upper edge 0.00868 (= 9c, D696); the guided trial the surrogate chose is 0.00868
+      itself (hp0757, FA-jeanzay-e35e2f94, 60G, queued). So the search window does not bracket the optimum for catalog_v4
+      with quantum numbers: the 4-trial search can only return the edge. Not yet read: the curves of the lr 0.00838 runs (no
+      spike check done), the Daniel cells (5 start-ups PENDING Priority on Jean Zay, dan_pid lr 0.00129 running on CC).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
