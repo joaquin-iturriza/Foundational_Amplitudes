@@ -77389,6 +77389,15 @@ entries:
       max_rel 0 on all 9 pools, LTU_VB finite 1.0000, train neg 0.460/0.000/0.026, std ln|V/B| 1.18/0.727/0.81 (site logs).
       Copied with born/alphas/recipe sidecars to Jean Zay and lxplus (detach ltu_22_smix_copy, E16485, 4 x rc=0; files read
       on Jean Zay). They feed step 34 (single retrain at the flat searches'' lr).'
+  - at: '2026-12-04T18:46:20+00:00'
+    text: '2026-12-04 ~19:50 CET (owner ac044ec2798a834a9): the first 15 scratch V/B submissions all broke at argument parsing
+      (run_trial.py:480 requires --trial-idx; my submitter passed only --hp-idx; drive.py:401 passes both): 11 FAILED, 3 cancelled
+      pending, E16629-35 acked with the log line. Fine-tune launch-path check with the real parent FA-ccin2p3-9d2c3816 passed
+      (SMOKE_EXIT 0; parent ltu_pre_vb_L22 loaded with parent_shared mu 1.895 sigma 1.203; val NLL 4.7e6 at step 0 (zero-shot,
+      parent sigma head on a new process), 1.52 at step 20, 0.68 after the sigma stage). All 30 runs (scrvb/ftLvb x d4..d8
+      x seeds 42-44) resubmitted to Jean Zay per site pick with --trial-idx <seed> --hp-idx <seed> --hp seed=<seed>, configs
+      @e136408e5, Jean Zay checkout @43e605b429 (site sync to Jean Zay hung, --no-sync); ids in step 30 (fine-tunes) and 31
+      (scratch) waits. Target 0.77 h, ~15 GPU-h under D782.'
   handoff:
     state: '2026-12-04 ~18:05 CET (owner aa35d6673fbea39b6, closing at the context line). (1) Step 32 (D791/D792): 45 V/B
       searches widened to [c/10, 10c] by sweep/widen_lr.py @8c3909228 (configs carry ''# widened from <first>'', edge_trials.window
