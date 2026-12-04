@@ -3,13 +3,13 @@
  "out": "analysis/preproc_settle/figs/zng_collab_lnratio_prelim",
  "arms": {
   "lloca": {
-   "label": "LLoCa",
+   "label": "LLoCa, current",
    "color": "vermillion",
    "marker": "o",
    "lw": 1
   },
   "slim": {
-   "label": "L-GATr slim",
+   "label": "L-GATr slim, current",
    "color": "blue",
    "marker": "s",
    "lw": 1
