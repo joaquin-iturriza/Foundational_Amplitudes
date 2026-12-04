@@ -77937,6 +77937,23 @@ entries:
       restarted at 40G on ccin2p3 jeanzay lxplus (catcase_lr_fullT_drive11, pid 1722828); site pick 14:3x at 40G/4cpu: CC
       2 fit now (9 free GPUs), lxplus 0 of 272, JZ unreachable. The 13 trials queued on JZ at 64G move when the driver finds
       an earlier site.'
+  - at: '2026-12-04T15:42:03+00:00'
+    text: '2026-12-04 16:45 (owner a53d2453a0238b306): (1) Four lr-search drivers ran at once (drive10 from 2026-12-03 at
+      64G, drive11, drive12, drive13; each restart left the old one alive) and raced on sweeps_local/catcase_*_fullT state:
+      duplicate trials (dan_qn hp1860 lxplus f74361cf + JZ d961a4b6; dan_qn hp0214 lxplus 0c0fc419 + JZ 3d23ce7a; dan_pid
+      hp1860 lxplus 1d0c6a08 + JZ 142e2c95) and the running CC v4 trials marked lost with penalties. All stopped, 3 lxplus
+      duplicates condor_rm''d. Fix @67a422942: drive.py lock_dir, one driver per sweep dir (tests/test_drive_lock.py). (2)
+      Start-up lrs had drifted apart through retries: only v4_qn ran the designed seed-42 start-ups hp1860/0353/1333 (lr 0.00129/0.00419/0.00838);
+      v4_pid had hp0196 (0.00130, twin of hp1860), the Daniel cells hp0214/0215 (0.00297/0.00190), dan_pid a guided hp1851
+      from penalised start-ups. Repair to the design (same 3 random start-ups per cell): cancelled FA-ccin2p3-05bf0e18 -5e4e305e
+      -35b68f35 -9e32b3b7 (~40 min in) and FA-jeanzay-3d23ce7a -41efffad (pending); trials set to retry at hp0353/hp1333,
+      dan_pid trial 3 dropped (re-suggested after the start-ups), penalties cleared, backups scratchpad ds14_*/pkl14_*. One
+      driver: detach catcase_lr_fullT_drive16 (40G, ccin2p3 jeanzay lxplus). (3) Rates: CC V100 0.138 s/step incl. validation
+      (FA-ccin2p3-a066b4ff, 1341 steps per 185 s), 5.2 h for T, under the design''s 0.15. JZ A100 FA-jeanzay-d961a4b6 0.092
+      s/step between two ~18 min stalls, 0.257 overall (9.6 h, inside its 13:09 limit); sstat MaxRSS 40.05 GB at the 41.25
+      GB request, MaxDiskRead 94.9 GB in 63 min: the 15 GB memmap cache is evicted and re-read, so 40G is short on JZ (JZ
+      GPU-h need no confirm, D769). (4) CC: both memmap caches built, /sps/lpnhe 97 GB free; the ask on Joaquin''s non-FA
+      folders withdrawn as moot; step 9 dropped as done.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
