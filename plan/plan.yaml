@@ -71279,11 +71279,10 @@ entries:
       run FA-jeanzay-8618318d, 64000 steps, target 4.5 h): when it ends, read its validation curve (falling, no spikes), copy
       runs/ltu_pre_vb_L22/trial_0000 (models, config.yaml, data_stats.json, particle_tokenizer.json) to CC and lxplus by site
       copy, then the 5 ftLvb searches by drive.py once the CPU launch-path check on the built u u~ -> d d~ g pool has passed'
-    31: 'Kraemer (5) mixture pool, resumed: probe FA-ccin2p3-ac989bce FAILED on my own bug (datagen.gen_virt_chunk local ''import
-      json'' shadowing the module json: UnboundLocalError), fixed in the commit after 5925cf0e8; before resubmitting the probe,
-      fix repo-reviewer a2b4656b7585b4536''s blocks (Born-steered candidates via the tree standalone v3_uux_ddxg and MadLoop
-      only on kept events; mixture-way redraw of unusable events with a test; pool_coverage.py exact _smix name), then the
-      probe, full pool, coverage, copies, CPU launch-path check, 30 fixed-lr runs as in the passed design'
+    31: 'Kraemer (5) mixture pool: probe FA-ccin2p3-3fcab1d1 (recipes/ltu_uuddg_pools_probe.yaml @97093e3582, CPU CC, target
+      1 h) after the second probe FA-ccin2p3-ac264120 failed on the same class of bug (tools/nlo_virtual_pipeline.py main:
+      branch-local ''import json''; fixed 1bad12053 with tests/test_no_local_import_shadow.py); then full pool, coverage,
+      copies, CPU launch-path check, 30 fixed-lr runs as in the passed design'
     32: 'Widen the lr searches if Joaquin says so (his 2026-12-04 ''Well, seems like the searches are not wide enough, that
       might also be why the one loop searches also looked flat''): (a) 15 edge cells x 8 trials ~80 GPU-h or (b) all 118 to
       [c/10,10c] ~570 GPU-h'
@@ -76331,8 +76330,9 @@ entries:
       feeds: whether one-loop 2->2 pretraining lowers the error on one-loop u u~ -> d d~ g on V/B against scratch V/B (Kraemer
         (5))
       if:
-      - 'reviewer fixes pass: resubmit the probe'
-      - 'a fix is not feasible: record a dead end with the next attempt'
+      - 'probe passes (certification, unusable <= 2%, ~2.75 MadLoop calls per kept event): full pool sized from the probe''s
+        s per kept event'
+      - 'probe fails: read its log, fix, rerun the probe'
     32:
       feeds: 'D785: whether the loop cells'' lr is resolved'
       if:
