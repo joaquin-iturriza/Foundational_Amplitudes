@@ -29023,9 +29023,9 @@ entries:
     decision: D806
   owner:
     agent: a2acacfc5960e1649
-    state: stopped
+    state: working
     since: '2026-12-04T18:21:30+00:00'
-    state_at: '2026-12-04T18:45:14.271000+00:00'
+    state_at: '2026-12-04T19:25:15.451000+00:00'
     context: 174073
     context_at: '2026-12-04T18:43:49+00:00'
   findings:
@@ -72566,9 +72566,9 @@ entries:
     - 34
   owner:
     agent: ac044ec2798a834a9
-    state: stopped
+    state: working
     since: '2026-12-04T16:13:38+00:00'
-    state_at: '2026-12-04T18:46:55.130000+00:00'
+    state_at: '2026-12-04T19:25:17.386000+00:00'
     context: 239821
     context_at: '2026-12-04T18:43:50+00:00'
   designs:
