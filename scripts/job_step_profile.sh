@@ -55,7 +55,7 @@ run() {   # name, config dir, overrides...
 C=runs/dancat_het_pre/trial_0058
 R=runs/tp3_jaff_r9/trial_0073
 SET="${1:-${STEP_PROFILE_SET:-}}"
-if [ "$SET" = zng_slim_speed ]; then
+if [ "$SET" = zng_slim_speed ] || [ "$SET" = zng_slim_speed2 ]; then
     # preproc_settle step 24 (Joaquin 2026-12-03 'What you say is not what suprio sees...'): why our L-GATr slim
     # (layout 2.0, hidden 52/104, 1.55M params) runs 1.4-1.8x our LLoCa's step time on Z+ng while Suprio's figure has
     # them equal. The D747/D749 runs as configured (sweep configs zng{1,4}_{lloca,slim}_*: base run dir + fixed_params),
@@ -76,7 +76,27 @@ PY
     COMMON=(run_name=null base_dir="$PROJECT_DIR" training.increment_steps=null training.iterations=300 evaluate=false
             ++training.heterosc_sigma_stage_steps=0 ++training.track_train_eval=false
             "hydra.output_subdir=null" "hydra.run.dir=." "hydra/job_logging=none" "hydra/hydra_logging=none")
-    for cell in zng1_lloca_lr_fixed:lloca_z1 zng1_slim_lr_fixed:slim_z1 zng4_lloca_lr_defaults:lloca_z4 zng4_slim_lr_defaults:slim_z4; do
+    # zng_slim_speed2 (step 24 follow-up, after FA-ccin2p3-513453b4: no single change reached Suprio's band): slim with
+    # 4 and 8 heads (2 heads at 52/104 give a per-head dim 4*26+52=156 > 128, xformers' slow backward kernel), and the
+    # combined Suprio-side pair: slim 40/80 + Adam against LLoCa 7 heads + Adam, with and without the diagram encoder.
+    #   site submit auto FA scripts/job_step_profile.sh --env STEP_PROFILE_SET=zng_slim_speed2 --hdr=--mem=32G --hdr=--time=01:15:00
+    W40=(++model.net.hidden_v_channels=40 ++model.net.hidden_s_channels=80)
+    [ "$SET" = zng_slim_speed2 ] && for cell in zng1_lloca_lr_fixed:lloca_z1 zng1_slim_lr_fixed:slim_z1 zng4_lloca_lr_defaults:lloca_z4 zng4_slim_lr_defaults:slim_z4; do
+        mapfile -t A < <(zng "sweep_config_${cell%%:*}.yaml"); base="${A[0]}"; A=("${A[@]:1}")
+        name="${cell##*:}"
+        case "$name" in
+            lloca_*) run "$name" "$base" "${A[@]}"
+                     run "${name}_h7_adam" "$base" "${A[@]}" ++model.net.num_heads=7 ++training.optimizer=Adam
+                     run "${name}_h7_adam_diag" "$base" "${A[@]}" ++model.net.num_heads=7 ++training.optimizer=Adam ++model.use_diagrams=true ;;
+            slim_*)  run "$name" "$base" "${A[@]}"
+                     run "${name}_w40_adam" "$base" "${A[@]}" "${W40[@]}" ++training.optimizer=Adam ;;
+        esac
+        if [ "$name" = slim_z4 ]; then
+            LLOCA_TORCH_PROFILE=200,10 run slim_z4_heads4 "$base" "${A[@]}" ++model.net.num_heads=4
+            run slim_z4_heads8 "$base" "${A[@]}" ++model.net.num_heads=8
+        fi
+    done
+    [ "$SET" = zng_slim_speed ] && for cell in zng1_lloca_lr_fixed:lloca_z1 zng1_slim_lr_fixed:slim_z1 zng4_lloca_lr_defaults:lloca_z4 zng4_slim_lr_defaults:slim_z4; do
         mapfile -t A < <(zng "sweep_config_${cell%%:*}.yaml"); base="${A[0]}"; A=("${A[@]:1}")
         name="${cell##*:}"
         case "$name" in
@@ -96,7 +116,7 @@ PY
         fi
         [ "$name" = slim_z4 ] && run slim_z4_w40 "$base" "${A[@]}" ++model.net.hidden_v_channels=40 ++model.net.hidden_s_channels=80
     done
-    for f in "$OUT"/lloca_z4.log "$OUT"/slim_z4.log; do echo "== $f"; sed -n '/TORCH_PROFILE/,+46p' "$f"; done
+    for f in "$OUT"/lloca_z4.log "$OUT"/slim_z4.log "$OUT"/slim_z4_heads4.log; do [ -f "$f" ] || continue; echo "== $f"; sed -n '/TORCH_PROFILE/,+46p' "$f"; done
     for f in "$OUT"/*.log; do   # what each variant ran with, from its own saved config (a later ++ override wins)
         n=$(basename "$f" .log)
         python - "$OUT/$n/config.yaml" "$n" "$(grep -a -m1 -o '[0-9]* learnable parameters' "$f")" <<'PY'
