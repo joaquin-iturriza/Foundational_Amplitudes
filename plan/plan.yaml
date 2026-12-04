@@ -72557,6 +72557,16 @@ entries:
     blocks: step 34's design (the single retrain)
     blocks_steps:
     - 34
+  - ask: 'Your hold: D785 holds the u u~ -> d d~ g runs at the law''s learning rate, no search (item loop_transfer_uudd).
+      What we got: the fine-tune from the one-loop 2->2 pretraining is level with scratch at 10^2, worse at 10^2.5 (med|ln|
+      0.63 against 0.37, beyond the seed spread), level within the spread at 10^3 and 10^3.5, and better only at 10^4 (0.031
+      against 0.049). Do both arms now get a learning-rate search, as the 2->2 cells did, or is this the answer?'
+    at: '2026-12-04T20:44:46+00:00'
+    searched: site decisions --project FA, plan show loop_transfer_uudd, docs/results.tex (ddbarg, Kraemer)
+    prior: D785 "Yes, don't search for now. We see what we get and then decide."; finding 2026-12-04 (u u~ -> d d~ g read,
+      21:50); finding 2026-12-04 (2->2 V/B fine-tunes no gain over scratch, transfer_sofar.json @6a2fa00af)
+    blocks_steps: &id001
+    - 31
   owner:
     agent: a405b7f42d813b1ec
     state: working
@@ -77804,15 +77814,15 @@ entries:
       by: a1b6af4bfdf30dc59
     checked_by: a072882ee05cf374e
     checked_at: '2026-12-04T11:59:42+00:00'
-  ask: 'Scope: ''we retrain only once'': one run per cell (seed 42), or the study''s usual seeds 42-44 per cell? One run leaves
-    no seed band, so no cell''s mixture-vs-flat difference could be called beyond noise.'
-  waiting_since: '2026-12-04T16:13:39+00:00'
-  searched: 'site decisions: D799 says retrain only once, seeds not named; CLAUDE.md: nothing'
-  ask_prior: D799 'Regenerated yes, and when we find the optimal learning rate on the flat samples we retrain only once, and
-    that's it'; finding 2026-12-04 (seed spread per cell 0.008 to 1.97, median 0.35, in the V/B widening design)
-  blocks: step 34's design (the single retrain)
-  blocks_steps:
-  - 34
+  ask: 'Your hold: D785 holds the u u~ -> d d~ g runs at the law''s learning rate, no search (item loop_transfer_uudd). What
+    we got: the fine-tune from the one-loop 2->2 pretraining is level with scratch at 10^2, worse at 10^2.5 (med|ln| 0.63
+    against 0.37, beyond the seed spread), level within the spread at 10^3 and 10^3.5, and better only at 10^4 (0.031 against
+    0.049). Do both arms now get a learning-rate search, as the 2->2 cells did, or is this the answer?'
+  waiting_since: '2026-12-04T20:44:46+00:00'
+  searched: site decisions --project FA, plan show loop_transfer_uudd, docs/results.tex (ddbarg, Kraemer)
+  ask_prior: D785 "Yes, don't search for now. We see what we get and then decide."; finding 2026-12-04 (u u~ -> d d~ g read,
+    21:50); finding 2026-12-04 (2->2 V/B fine-tunes no gain over scratch, transfer_sofar.json @6a2fa00af)
+  blocks_steps: *id001
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
