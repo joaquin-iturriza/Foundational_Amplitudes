@@ -168,7 +168,8 @@ def panels(ps, spec, recs):
     nr = -(-len(P) // nc)              # last row's unused boxes are removed
     fig, axs = ps.figure(ncols=nc, nrows=nr, sharey=True)
     axs = np.atleast_1d(axs).ravel()
-    for ax in axs[len(P):]:
+    spare = axs[len(P)] if len(axs) > len(P) else None   # the grid's spare box holds the legend alone
+    for ax in axs[len(P) + 1:]:
         fig.delaxes(ax)
     axs = axs[:len(P)]
     # one row of standard boxes is wider than the page: shown scaled down, as the 3x4 grids (Joaquin 2026-11-17);
@@ -178,13 +179,13 @@ def panels(ps, spec, recs):
         for arm, a in spec["arms"].items():
             r = sorted((d for d in recs if d["arm"] == arm and d["panel"] == i), key=lambda d: d["x"])
             if r:
-                kw = dict(_style(ps, a), label=a.get("label") if i == 0 else None)
+                kw = dict(_style(ps, a), label=a.get("label") if i == 0 and spare is None else None)
                 if any("yerr" in d for d in r):   # as in metric: [below, above] per point, or one symmetric value
                     e = np.array([v if isinstance(v, (list, tuple)) else [v, v] for v in (d.get("yerr", 0) for d in r)], float).T
                     ax.errorbar([d["x"] for d in r], [d["y"] for d in r], yerr=e, capsize=2, **kw)
                 else:
                     ax.plot([d["x"] for d in r], [d["y"] for d in r], **kw)
-            elif i == 0 and a.get("key"):
+            elif i == 0 and a.get("key") and spare is None:
                 ax.plot([], [], **_style(ps, a))
         _axes(ax, dict(spec, ylabel=spec.get("ylabel") if i == 0 else None), "x", recs)
         if pn.get("xticks"):
@@ -202,6 +203,12 @@ def panels(ps, spec, recs):
         if i % nc == 0:
             ax.set_ylabel(spec.get("ylabel"))   # the first panel of each row carries the y axis's label
         ps.make_room(ax)
+    if spare is not None:
+        for arm, a in spec["arms"].items():
+            if a.get("label") and (a.get("key") or any(d["arm"] == arm for d in recs)):
+                spare.plot([], [], **_style(ps, a))
+        spare.axis("off")
+        return fig, spare, axs[0]
     return fig, axs[0], axs[0]   # the process in the first panel, beside its legend
 
 
