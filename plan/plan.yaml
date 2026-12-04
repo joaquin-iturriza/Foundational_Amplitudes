@@ -83133,6 +83133,8 @@ entries:
     state: working
     since: '2026-12-04T12:00:23.557000+00:00'
     state_at: '2026-12-04T12:00:23.557000+00:00'
+    context: 92601
+    context_at: '2026-12-04T12:08:10+00:00'
   setup:
     lines:
     - text: 'No runs: the entry reads KIT''s two-loop data, unpacked locally (gitignored) from foundational.zip''s 2-loop
