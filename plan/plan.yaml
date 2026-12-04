@@ -86600,8 +86600,11 @@ entries:
       if:
       - 'terms survive at their closed-form coefficients: part 2 builds the factor from them'
       - 'a term is absent or off its closed form: part 2 leaves it out or names it process-specific'
-  step_waits: {}
-  step_waits_at: {}
+  step_waits:
+    '1': CC CPU job 65852093 (site_python LOOPR, analysis/loop_r/limits.py collect @1c6de9f4d), read by the detached loopr_read
+      (pid 3499771, about 20 min)
+  step_waits_at:
+    '1': '2026-12-04T18:02:45+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
