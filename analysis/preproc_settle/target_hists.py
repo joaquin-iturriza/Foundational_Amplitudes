@@ -401,7 +401,7 @@ def _band(ax, x, v, nb, **st):
 def _lab(n, split):
     """Legend entry: exactly the names of the versions Joaquin was sent (target_<dataset>_v1: NAMES; he asked for no
     label change, 2026-12-03)."""
-    return NAMES[n].replace("\n", " ")
+    return NAMES[n].replace("\n", " ") if split else NAMES[n]   # the full figure keeps v1's line breaks
 
 
 def plot(only=(), split=False, row=False):
