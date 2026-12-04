@@ -85284,6 +85284,18 @@ entries:
     blocks_steps: []
     answered_at: '2026-12-04T13:27:36.926000+00:00'
     decision: D796
+  - ask: 'Scope: the GitHub repo is public and trunk, with docs/results.tex, is pushed there. Your D787 asks to treat the
+      KIT data confidentially. May results from it (two-loop checks, KIT benchmark rerun) go into docs/results.tex with the
+      citations, or stay in a gitignored notes file next to the data?'
+    at: '2026-12-04T15:39:46+00:00'
+    searched: 'site decisions (D783 covers inspection, D786 the rerun, D787 confidentiality but not where results are written);
+      CLAUDE.md: results go in docs/results.tex'
+    prior: D787 'Please, treat these datasets confidentially and if you end up using them or discuss the findings based on
+      them publically, cite the original calculations:'; D783 'Can you look into the 2 loop data? Make sure it makes sense,
+      show me how it looks like, etc?'; finding 2026-12-04 on kit_benchmark (Bakar's email recorded); asked only inside status
+      lists on 2026-12-04 13:33 and 13:43
+    blocks: writing the two-loop and KIT-rerun results into docs/results.tex
+    blocks_steps: &id006 []
   brief_quotes:
   - text: Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?
     said_at: 2026-12-04T11:59
@@ -85401,3 +85413,15 @@ entries:
     '1': .claude/.review_state/notes-editor and .claude/.review_state/repo-reviewer (pillar review of trunk..kit2l)
   step_waits_at:
     '1': '2026-12-04T12:30:06+00:00'
+  ask: 'Scope: the GitHub repo is public and trunk, with docs/results.tex, is pushed there. Your D787 asks to treat the KIT
+    data confidentially. May results from it (two-loop checks, KIT benchmark rerun) go into docs/results.tex with the citations,
+    or stay in a gitignored notes file next to the data?'
+  waiting_since: '2026-12-04T15:39:46+00:00'
+  searched: 'site decisions (D783 covers inspection, D786 the rerun, D787 confidentiality but not where results are written);
+    CLAUDE.md: results go in docs/results.tex'
+  ask_prior: D787 'Please, treat these datasets confidentially and if you end up using them or discuss the findings based
+    on them publically, cite the original calculations:'; D783 'Can you look into the 2 loop data? Make sure it makes sense,
+    show me how it looks like, etc?'; finding 2026-12-04 on kit_benchmark (Bakar's email recorded); asked only inside status
+    lists on 2026-12-04 13:33 and 13:43
+  blocks: writing the two-loop and KIT-rerun results into docs/results.tex
+  blocks_steps: *id006
