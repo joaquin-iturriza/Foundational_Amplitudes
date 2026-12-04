@@ -77139,6 +77139,15 @@ entries:
       (4) Step 31 CPU launch-path checks on CC: scrvb d4 FA-ccin2p3-26926d46, ftLvb d4 (real L22 parent) FA-ccin2p3-3f2ccc74,
       20 steps seed=43; eval_delta on the scrvb check dir follows. site pick hung on lxplus''s probe (twice); picked with
       --only ccin2p3 jeanzay.'
+  - at: '2026-12-04T17:15:28+00:00'
+    text: '2026-12-04 ~18:15 CET (owner ac044ec2798a834a9): Joaquin''s go (''then the ddg one loop can start if hasn''t already'').
+      Scratch V/B CPU check FA-ccin2p3-26926d46 SMOKE_EXIT 0 on the _smix pool (train/val/test _smix files in its log). The
+      fine-tune check FA-ccin2p3-3f2ccc74 ran with exit 0 but never loaded the L22 parent: scripts/job_config_smoke.sh dropped
+      fine_tune.pretrained_path for a config without base_config, so it smoked the fine-tune config from scratch (no ltu_pre_vb_L22
+      in its log). Fixed 62de64010 (the parent is always kept); recheck FA-ccin2p3-9d2c3816. 15 scratch V/B runs (d4..d8 x
+      seeds 42-44) submitted to Jean Zay per site pick (sweep/trial_job.sh --detached --hp-idx <seed> --hp seed=<seed>, configs
+      @e136408e5, code @43e605b429, time 2 x need: 25/34/52/93/93 min), target 0.77 h; the 15 fine-tunes go when 9d2c3816
+      passes.'
   handoff:
     state: '2026-12-04 ~18:05 CET (owner aa35d6673fbea39b6, closing at the context line). (1) Step 32 (D791/D792): 45 V/B
       searches widened to [c/10, 10c] by sweep/widen_lr.py @8c3909228 (configs carry ''# widened from <first>'', edge_trials.window
