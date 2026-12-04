@@ -82096,6 +82096,7 @@ entries:
       - 'no: leave the rule as is'
   step_waits:
     '2': worker aa50f4192ec5b3e58
+    '3': Joaquin's answer B (fa-sites-and-paths line 38 rule)
   handoff:
     state: 'Branch guardrails (worktrees/guardrails, 302b6944a..9ba38f800) holds: R1 plan.py C YAML parser (17-24 s -> 0.5
       s per plan call); C1/C2 config/decided.yaml + tools/decided.py + tests/test_decided_defaults.py + lr_law.require_audit;
@@ -82122,7 +82123,7 @@ entries:
   searched: site decisions FA; rule texts change only on his word
   step_waits_at:
     '1': '2026-12-03T12:10:39+00:00'
-    '3': '2026-12-03T13:20:06+00:00'
+    '3': '2026-12-04T01:05:23+00:00'
     '2': '2026-12-03T16:45:20+00:00'
   blocks: the rule text
   blocks_steps: *id004
