@@ -86227,6 +86227,13 @@ entries:
       then remove the worktree with scripts/remove_worktree.sh and close with plan done --writeup <merge commit>'
     2: 'Main session: cold-read and send Joaquin the two redrawn u u~ g g histograms (backups/kit_2026-12-04/figs/uugg_H2_hist.png,
       uugg_born_ratio_hist.png) beside the versions they replace (scratchpad oldfigs/), with their captions and Changed points'
+    3: 'The approved two-loop transfer study (D811, D812): for each of KIT''s four two-loop targets (u u~ g g H2; g g -> t
+      t~ and q q~ -> t t~ A2/A0; g g -> H H virtual over Born) four arms mirroring the one-loop study (from scratch; fine-tuned
+      from the tree foundation model; from the tree + one-loop model; from tree + one loop + the other three two-loop sets
+      with the target held out), each at a few D_train, scored per KIT protocol A in median |log| with the wrong-sign share;
+      datasets chosen as in the one-loop study (D812). First the data to the clusters under D809 (route in the hand-off) and
+      a loader for the two-loop HDF5 layout, then the design, its review and the GPU-h confirm if over 30. P2 (H2 alone /
+      with H1 input / H2 - H1^2/2 on u u~ g g) is a separate design.'
   done_when: null
   notes_ref: null
   match: kit_twoloop_*
@@ -86408,6 +86415,11 @@ entries:
       if:
       - 'cold read READABLE: send both beside the old versions'
       - 'cold read fails: back to the owner for a redraw'
+    3:
+      feeds: 'D811/D812: whether tree, one-loop and other two-loop pretraining lower the data needed at two loops'
+      if:
+      - 'design passes and cost under the line or confirmed: submit'
+      - 'cost over 30 GPU-h with no decision covering it: confirm with Joaquin, the GPU-h list per setting'
   step_waits:
     '1': agent af6866df8b01322b4
     '2': the main session's cold read of the redrawn histograms (backups/kit_2026-12-04/figs/uugg_H2_hist.png, uugg_born_ratio_hist.png),
