@@ -676,13 +676,14 @@
   },
   "uubar_ddbar_qcdborn_nlo/ftTvb/d4/new": {
    "runs": [
+    "ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4__trial_0150_reruns43",
     "ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4__trial_0150_reruns44"
    ],
    "med_abs_ln": {
-    "median": 0.08429812938240394,
-    "min": 0.08429812938240394,
+    "median": 0.06280572407149446,
+    "min": 0.04131331876058496,
     "max": 0.08429812938240394,
-    "n": 1
+    "n": 2
    },
    "steps": 2816
   },
