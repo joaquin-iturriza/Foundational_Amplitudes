@@ -17,8 +17,9 @@ import sys
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "analysis/kit_benchmark/data/kit_vb_limits.json")
-FIGS = os.path.join(ROOT, "analysis/kit_benchmark/figs/vb_limits")
+# KIT truth is confidential (D787): its quantiles and their plot specs stay in the gitignored backups/ dir, never tracked
+OUT = os.path.join(ROOT, "backups/kit_2026-12-04/kit_vb_limits.json")
+FIGS = os.path.join(ROOT, "backups/kit_2026-12-04/vb_limits")
 
 SITE = r'''
 import json, sys
@@ -62,13 +63,15 @@ def collect():
 
 
 def summary(d):
-    """the exponents: threshold d ln|X|/d ln beta fitted over the bins below beta = 1e-2; high energy
-    d ln|X|/d ln L with L = ln(s/m_t^2) over sqrt s > 2 TeV (2 for a double log, 1 for a single one), and V/B's
+    """the exponents: threshold d ln|X|/d ln beta over the bins below the bulk's lowest beta; high energy
+    d ln|X|/d ln L with L = ln(s/m_t^2) over sqrt s above the bulk's 1739 GeV (2 for a double log, 1 for a single one), and V/B's
     quadratic c2 L^2 + c1 L + c0 there"""
     b, s, mt = d["beta"], d["sqrts"], d["m_t"]
     out = {}
-    lo = [i for i, x in enumerate(b["x"]) if x < 1e-2]
-    hi = [i for i, x in enumerate(s["x"]) if x > 2000]
+    # the fit ranges are the hard strata beyond the KIT bulk, flat in sqrt s over 353 to 1739 GeV (sec:kit-mc): beta
+    # below the bulk's lowest beta (sqrt s = 353 GeV), sqrt s above its highest
+    lo = [i for i, x in enumerate(b["x"]) if x < np.sqrt(1 - 4 * mt ** 2 / 353.0 ** 2)]
+    hi = [i for i, x in enumerate(s["x"]) if x > 1739.0]
     L = np.log(np.asarray([s["x"][i] for i in hi]) ** 2 / mt ** 2)
     for k in ("vb", "v", "b"):
         yb = np.abs([b[f"{k}_q50"][i] for i in lo])
