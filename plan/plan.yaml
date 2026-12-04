@@ -73421,8 +73421,8 @@ entries:
   step_waits:
     '11': mechanical-worker a1748a0c9aeb88e64 (tree-level zero-shot resubmit and the sofar redraw)
     '13': detach ltu_fttvb_drive2 (ftTvb d4-d6 searches; restarted 22:05 with the node exclude)
-    '15': detach ltu_hz16k_drive4 (30 searches 16000 steps; restarted with --retry-failed '.' after 12 trials were lost on
-      ccwgslurm0106)
+    '15': detach ltu_hz16k_drive8 (30 searches at 16000 steps; restarted 07:13 on drive.py's stall fix so the 13 trials idle
+      on lxplus since 02:05 move to Jean Zay/CC)
     '14': FA-jeanzay-564ba337 FA-jeanzay-e7d48e5b FA-jeanzay-b9c0ed5d (Maitre T s43, TL1, TL3 parents moved from lxplus to
       Jean Zay; the 20 ftT searches are done, the ftTL ones wait on TL1/TL3)
     '18': FA-jeanzay-e7d48e5b FA-jeanzay-b9c0ed5d
@@ -74264,7 +74264,7 @@ entries:
     '12': '2026-12-03T14:03:52+00:00'
     '13': '2026-12-03T21:06:51+00:00'
     '14': '2026-12-04T02:46:46+00:00'
-    '15': '2026-12-03T20:24:53+00:00'
+    '15': '2026-12-04T06:21:08+00:00'
     '9': '2026-12-03T23:25:56+00:00'
     '18': '2026-12-04T00:05:07+00:00'
     '19': '2026-12-04T03:50:36+00:00'
