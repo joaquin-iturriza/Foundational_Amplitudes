@@ -75310,6 +75310,28 @@ entries:
       approved option (b) ~570 GPU-h.'
     sources: 'D791, D792 (scope: V/B only), D795 (no seed reruns), D636 (objective val_loss_no_reg), D613 (measure), D760
       (16k at d7/d8), HPO rule 2 (lr_law) and the sibling''s method (preproc_settle, D792).'
+    fix_at: '2026-12-04T15:36:34+00:00'
+    fix: '(1) Not a repeat / prior (check 5): the prior says no search of these was widened before and results.tex has no
+      widening (searched ''c/10'', ''widen'', ''window edge''), but this entry''s own finding of 2026-12-02 ~09:00 (edge repair,
+      event E12698) widened 4 slim searches to 16 trials, two of them V/B (sweeps_local/ltumk_slim_scrvb_gg_ttbar_nlo_d4 and
+      ltumk_slim_scrvb_uubar_ZZ_nlo_d6, folded.json present): both kept their first-8 best, and only scratch R u u~ -> d d~
+      d6 moved (val -3.748 vs -3.618). Add it to prior with its result and say what it predicts here (most widened searches
+      keep their first-8 best). (2) Seeds against spread (check 3) and outcome (check 4): the check asserts that lr moves
+      the objective ''by more than the seed spread'' but quotes no seed spread. One is measured on these very cells: the s43/s44
+      reruns of the first-8 bests (analysis/loop_transfer_uudd/data/transfer_read_shstd.json; e.g. scrvb u u~ -> d d~ d4 test
+      med|ln| 0.074..0.150, scrvb Z Z d4 0.0016..0.0101 across seeds 42-44), and their val_loss_no_reg can be read from the
+      rerun result files. State the seed-to-seed spread of val_loss_no_reg on the V/B cells and use it in the outcome: a new
+      best lower than the first-8 best by more than that spread, at an lr outside the old window, means the old window did
+      not resolve the lr; a new best within the spread is a re-draw (the cell takes the lower one under the selection rule,
+      but it is not read as ''lr unresolved''); since D795 forbids reruns, say that no single cell''s yes is claimed inside
+      the band, cite the spread''s runs in sources. (3) Disk (check 14): the design states no disk per trial nor free disk.
+      Read now: Jean Zay /lustre/fswork 4.9 TB free, CC /sps/lpnhe 97 GB free; the slim run dir was ~35 MB (this entry''s
+      dead end of the D657 design), so 360 trials ~13 GB fits, but write that line in the design (disk per trial from an existing
+      trial dir of these searches, x trials per site, against these free numbers, and Jean Zay''s inode headroom). Passed:
+      one change (lr window only, same search, seed, data, surrogate; D792 scope V/B only, 45 searches confirmed in scratchpad
+      vb45.txt); measure moves (lr_edge_45.txt: best vs median trial val_loss gap 0.10..1.22, e.g. scrvb Z Z d4 -4.489 vs
+      -3.717); trial count 16 = D792''s ''8 more trials'' and the preproc_settle sibling; HETEROSC; no batch/step change;
+      wall target 3 waves at cluster.time from the searches'' own trials; D795 no reruns respected.'
   step_waits:
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
     '30': FA-jeanzay-8618318d
