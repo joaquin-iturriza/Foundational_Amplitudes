@@ -72092,11 +72092,9 @@ entries:
   - D799
   next:
     18: 'Maitre tree + one-loop fine-tunes (D761): the 10 searches ltumk_maitre_ftTL_{uubar_ddbar_qcdborn_nlo,gg_ttbar_nlo}_d4..d8
-      (drive ltu_maitre_ftTL_drive); seed reruns stopped by D795 (''Of course if we are extending the searches, the reruns
-      with other seeds are a bit pointless for now''): 9 of 18 on Jean Zay had ended COMPLETED (361e04a8 53e249b5 729a1a47
-      19b31126 ad41ce11 e71c36de 3c7c0285 6c3942a0 f0d34a80), 9 cancelled 2026-12-04 by scancel (d4161417 29c77a46 8635322b
-      5eb365e6 70303d5d 1952e1d3 1d853b4b 609fa7eb 89ed0047), u u~ -> d d~ 10^2 reruns never submitted; left: transfer_read.py
-      read of the Maitre family on the seed-42 first-8 bests'
+      all done with 8 trials, 0 failed (ltu_maitre_ftTL_drive rc=0 2026-12-04 20:24, E16703 acked); seed reruns stopped by
+      D795. Left: eval_delta of each search''s seed-42 first-8 best (as for the other Maitre arms, read in transfer_read_maitre.json
+      @f24d9928f), then transfer_read.py collect/read with LTR_FAM=ltumk_maitre_ to add the tree + one-loop fine-tune cells'
     28: 'Sign-head selection, attempt 2: cause found and fixed for later runs (130013a48: a single-process run validates through
       base _validate, whose val_loss is the training loss, magnitude NLL + sign_loss_weight x sign BCE, plus reg; experiment._validate
       now appends val_total = val_loss - reg and _result_extra writes it; tests/test_val_total.py test_single_process_val_total;
@@ -76229,8 +76227,6 @@ entries:
     '30': 'FA-jeanzay-949a3f97 FA-jeanzay-ec6659e5 FA-jeanzay-e643abf6 FA-jeanzay-33d4348b FA-jeanzay-9544fef8 FA-jeanzay-86acc3fb
       FA-jeanzay-8759bf26 FA-jeanzay-0b90671a FA-jeanzay-7862d5f1 FA-jeanzay-402ef353 FA-jeanzay-4adc7ea1 FA-jeanzay-bddad967
       FA-jeanzay-74f23360 FA-jeanzay-6d92b7b8 FA-jeanzay-9b0fe6e1 '
-    '18': detach ltu_maitre_ftTL_drive (drive.py, 9 of 10 searches at 8 observed; u u~ -> d d~ 10^2 has 3 trials on lxplus
-      FA-lxplus-8ee760e4 2abe98fe 3823b53f)
     '31': 'FA-jeanzay-325fd19a FA-jeanzay-2732850a FA-jeanzay-4acd2d53 FA-jeanzay-d23cde9f FA-jeanzay-6cb8e897 FA-jeanzay-32bb5482
       FA-jeanzay-19a91ccb FA-jeanzay-b13c25ca FA-jeanzay-17e959db FA-jeanzay-8f93369f FA-jeanzay-9e173d38 FA-jeanzay-a3aecbf0
       FA-jeanzay-1fced238 FA-jeanzay-83c799dc FA-jeanzay-3b94eefd '
@@ -77426,8 +77422,8 @@ entries:
     18:
       feeds: 'Kraemer''s comparison (D761): Maitre against R only, tree + one-loop fine-tune cells'
       if:
-      - 'searches ended: read the seed-42 bests with transfer_read.py (Maitre family)'
-      - 'trials broke: read the logs, fix, retry with --retry-failed'
+      - 'eval_delta jobs end clean: collect/read and add the cells to the Maitre read and figure'
+      - 'an eval_delta job breaks: read its log, fix, rerun it'
     28:
       feeds: whether pretraining lowers the data needed for one-loop u u~ -> d d~, read on properly selected cells
       if:
