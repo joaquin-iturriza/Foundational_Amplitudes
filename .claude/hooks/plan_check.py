@@ -595,7 +595,9 @@ def main():
             hooks = os.path.join(plan.ENV.get("PLAN_ROOT") if plan.ENV.get("PLAN_TEST") == "1" else sc_f.REPO,
                                  ".claude", "hooks")
             for cond, f in (("result_table", result_table), ("bare_acks", bare_acks),
-                            ("figures_handed_back", lambda i: sc_f.figures_handed_back(i)[0]),
+                            ("figures_handed_back", lambda i: sc_f.figures_handed_back(  # a test world has its own spool
+                                i, spool=os.path.join(plan.ENV["PLAN_ROOT"], "spool") if plan.ENV.get("PLAN_TEST") == "1"
+                                else sc_f.SPOOL)[0]),
                             ("latex_pdfs_sent", lambda i: sc_f.latex_pdfs_sent(i)[0]),
                             ("unsent_findings", unsent_findings)):
                 b = [] if sc_f.disabled("plan_check.py:" + cond, hooks) else f(inp)
