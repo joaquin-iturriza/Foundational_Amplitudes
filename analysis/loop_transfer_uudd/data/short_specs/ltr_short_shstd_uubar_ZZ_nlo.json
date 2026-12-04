@@ -300,11 +300,12 @@
 ]
 }
 ],
-"panel_loc": "lower right",
+"panel_loc": "upper right",
 "process": "$u\\bar u\\to ZZ$, one loop",
 "process_loc": "lower left",
 "legend": "upper left",
 "room": true,
+"ncols": 3,
 "xlabel": "$D_{\\rm train}$",
 "xscale": "log",
 "xlim": [

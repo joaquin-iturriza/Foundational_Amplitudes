@@ -81,6 +81,7 @@
 "process_loc": "lower left",
 "legend": "upper left",
 "room": true,
+"ncols": 2,
 "xlabel": "$D_{\\rm train}$",
 "xscale": "log",
 "xlim": [
