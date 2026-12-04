@@ -457,7 +457,8 @@ def sofar():
                     part = [i for i, c in enumerate(n) if 0 < c < 3]
                     ax.plot(d, m, ls="-", label=SHORT[a], markevery=full, **STY[a])
                     # a cell with fewer than 3 seeds read: open marker (repo-reviewer f407d0b67)
-                    ax.plot(d[part], np.array(m)[part], ls="none", mfc="none", **STY[a])
+                    # white face on top of every line: an open marker stays open where filled ones of other arms overlap it
+                    ax.plot(d[part], np.array(m)[part], ls="none", mfc="white", mew=1.5, zorder=10, **STY[a])
                     any_part = any_part or bool(part)
                     ax.fill_between(d, lo, hi, color=STY[a]["color"], alpha=0.2, lw=0)
         zs = json.load(open(ZSJ))["cells"].get(p, {}) if os.path.exists(ZSJ) else {}
