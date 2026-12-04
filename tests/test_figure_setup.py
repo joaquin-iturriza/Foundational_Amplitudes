@@ -100,9 +100,9 @@ VBETA_CAPTION = ("e⁺e⁻→tt̄ threshold scan from 11 November. KIT data, m_t
 def test_vbeta_caption_refused(tmp_path):
     """since 2026-11-17 an entry in plain words names itself; a symbol entry still needs the caption"""
     base = str(tmp_path / "kit_threshold_scan_d405")
-    _sidecar(base, VBETA_LEGEND + [r"FT+$V\beta$"])
+    _sidecar(base, VBETA_LEGEND + [r"FT+$V\kappa$"])     # the caption writes V and beta, never kappa
     bad, shown = sc.legend_findings({"files": [base + ".png"], "caption": VBETA_CAPTION}, "/", drafts=str(tmp_path))
-    assert any("does not define" in b and "FT+" in b for b in bad)
+    assert any("never writes" in b and "FT+" in b for b in bad)
     assert not any("parent r5" in b.split("the legend holds")[0] for b in bad)   # plain words: no caption needed
     assert shown and "NLO scale band" in shown[0]          # the legend is shown at the send
 
@@ -148,8 +148,12 @@ def test_montage_and_uncommitted_and_warned_refused(tmp_path):
     bad, _ = sc.legend_findings({"files": [str(tmp_path / "a.png")], "caption": ""}, "/", drafts=str(tmp_path))
     assert any("not committed" in b for b in bad)
     _sidecar(str(tmp_path / "w"), [], warns=["axes 'pred / truth' is a ratio panel of its own"])
+    sc.NOTES.clear()     # a ratio-panel warning is read from the y label's wording: a note, never a refusal
     bad, _ = sc.legend_findings({"files": [str(tmp_path / "w.png")], "caption": ""}, "/", drafts=str(tmp_path))
-    assert any("ratio panel" in b for b in bad)
+    assert not any("ratio panel" in b for b in bad) and any("ratio panel" in n for n in sc.NOTES)
+    _sidecar(str(tmp_path / "l"), [], warns=["legend entry 'x' is too long (at most 2 lines of 40 characters)"])
+    bad, _ = sc.legend_findings({"files": [str(tmp_path / "l.png")], "caption": ""}, "/", drafts=str(tmp_path))
+    assert any("too long" in b for b in bad)          # measured: still refused
 
 
 def test_draft_figure_goes_as_pages(tmp_path):
@@ -211,12 +215,15 @@ def test_documents_outside_project_pass_but_fa_figure_without_legend_refused(tmp
 
 
 def test_legend_match_on_plain_skeleton():
-    """a LaTeX legend entry is defined by the same process written in Unicode; one more gluon is not"""
+    """a LaTeX legend entry's symbols are found in the caption written in Unicode or by name; a symbol the caption
+    never writes is undefined for certain (2026-12-04: one more gluon, Zg against Zgg, is wording, no longer read)"""
     assert sc.defined_in(r"$e^+e^-\to u\bar ug$", "e⁺e⁻ → uūg, at 1 TeV")
     assert sc.defined_in(r"$q\bar q\to Zgg$", "qq̄ → Zgg.")
-    assert not sc.defined_in(r"$q\bar q\to Zg$", "qq̄ → Zgg")
-    assert sc.defined_in(r"$q\bar q\to Zg$", "qq̄ → Zg and qq̄ → Zgg")
-    assert sc.defined_in(r"$\sigma$", "σ is the width")
+    assert sc.defined_in(r"$\sigma$", "σ is the width") and sc.defined_in(r"$\sigma$", "sigma is the width")
+    assert sc.defined_in(r"$\mathrm{med}\,|\Delta|$ at $P=1/2$", "the dot = where P = 1/2, the median |Δ|")
+    assert sc.defined_in(r"$u\bar d\to e^+\nu_e g$", r"$u\bar d\to e^+\nu_e g$: W production")   # \nu is no line break
+    assert not sc.defined_in(r"$q\bar q\to Z\gamma$", "qq̄ → Zg")
+    assert sc.undefined_symbols(r"$\kappa_5$ fit", "a fit") == ["κ"]
 
 
 def test_producer_by_blob_and_uncommitted_flag(tmp_path, capsys):

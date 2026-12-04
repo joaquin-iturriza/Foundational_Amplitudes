@@ -10,8 +10,10 @@ def refusals(path, caption):
     path = os.path.abspath(path)
     ti = {"file_path": path, "caption": caption}
     bad = [l for p in sc.sent_files(ti) for l in sc.check(p, sc.glossary())]
-    bad += sc.axes_findings(ti, os.getcwd())
+    sc.NOTES.clear()
+    sc.NOTES.extend(sc.axes_findings(ti, os.getcwd()))       # notes, never refusals (send_check 2026-12-04)
     bad += sc.legend_findings(ti, os.getcwd())[0]
+    bad += sc.objective_findings(ti, os.getcwd(), sc.NOTES)
     return bad
 
 
@@ -20,4 +22,6 @@ if __name__ == "__main__":
         sys.exit('usage: check_caption.py <png> "<caption>"')
     bad = refusals(*sys.argv[1:])
     print("\n".join(bad) if bad else "OK")
+    if sc.NOTES:
+        print("notes (not refusals):\n" + "\n".join(sc.NOTES))
     sys.exit(1 if bad else 0)

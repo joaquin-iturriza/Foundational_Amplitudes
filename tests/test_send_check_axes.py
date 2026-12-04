@@ -36,14 +36,15 @@ def test_against_passes(tmp_path):
     assert run(str(tmp_path / "analysis" / "f.svg"), "kept/quota against log10|M|^2").returncode == 0
 
 
-def test_neither_refused(tmp_path):
+def test_neither_is_a_note_never_a_refusal(tmp_path):
+    """2026-12-04: whether a caption names the axes is read from its wording, a guess: a note, never a refusal"""
     r = run(str(tmp_path / "analysis" / "f.svg"), "loss curves of the arms")
-    assert r.returncode == 2 and "x and y axes" in r.stderr and "f.svg" in r.stderr
+    assert r.returncode == 0 and "may not name the axes" in r.stdout and "f.svg" in r.stdout
 
 
-def test_panels_each_checked(tmp_path):
-    assert run(str(tmp_path / "analysis" / "f.svg"), "(a) loss against step. (b) the arms").returncode == 2
-    assert run(str(tmp_path / "analysis" / "f.svg"), "(a) loss against step (b) error against energy").returncode == 0
+def test_panels_each_checked():
+    assert send_check.axes_missing("(a) loss against step. (b) the arms")
+    assert not send_check.axes_missing("(a) loss against step (b) error against energy")
 
 
 def test_non_figure_not_checked(tmp_path):
@@ -74,7 +75,7 @@ def test_x_is_and_parenthesised_axes_pass(tmp_path):
     assert run(str(tmp_path / "analysis" / "f.svg"), "Four panels: x is log|M|^2, y the number of validation events").returncode == 0
     assert run(str(tmp_path / "analysis" / "f.svg"), "top, histograms of log10|M|^2 (x) for truth, events on a log scale (y)"
                ).returncode == 0
-    assert run(str(tmp_path / "analysis" / "f.svg"), "x axis: beta. Top panel: sigma in pb").returncode == 2
+    assert send_check.axes_missing("x axis: beta. Top panel: sigma in pb")
 
 
 def test_multipage_pdf_is_a_document(tmp_path):

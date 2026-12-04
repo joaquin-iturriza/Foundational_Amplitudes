@@ -48,20 +48,14 @@ def _send(path, caption, state, sid="s1"):
                                "CLAUDE_PROJECT_DIR": str(state / ".local/share/ccorch/artifacts")})
 
 
-def test_refusal_blocks_next_figure_until_resent(tmp_path):
-    a = _in_repo(tmp_path); b = a.replace("loss.png", "fresh_loss_curve.png")
-    assert _send(a, "no axes here", tmp_path).returncode == 2           # refused: marker written
+def test_in_order_rule_is_a_note(tmp_path):
+    """2026-12-04: a fix may go under another name or the refused figure be dropped, which the files cannot tell: the
+    send after a refusal passes with a note (it was a refusal, 12-03/12-04: 26 of 51 refusals, all cascades)."""
+    d = tmp_path / ".local/share/ccorch/artifacts/analysis"
+    d.mkdir(parents=True)
+    a = d / "adhoc.png"
+    a.write_bytes(b"x"); (d / "adhoc.pdf").write_bytes(b"x")       # no legend file, drawn now: refused for certain
+    b = _in_repo(tmp_path)                                         # a run plot: passes
+    assert _send(str(a), "x", tmp_path).returncode == 2
     r = _send(b, "loss against step", tmp_path)
-    assert r.returncode == 2 and "must go first" in r.stderr             # later figure held back
-    assert _send(b, "loss against step", tmp_path, sid="s2").returncode == 0   # other session unaffected
-    assert _send(a, "loss against step", tmp_path).returncode == 0       # fixed one goes, clears marker
-    assert _send(b, "loss against step", tmp_path).returncode == 0
-
-
-def test_marker_expires(tmp_path):
-    import json, time
-    a = _in_repo(tmp_path); b = a.replace("loss.png", "fresh_loss_curve.png")
-    assert _send(a, "no axes here", tmp_path).returncode == 2
-    m = tmp_path / "send_check_refused_s1.json"
-    d = json.loads(m.read_text()); d["time"] = time.time() - sc.REFUSED_TTL - 1; m.write_text(json.dumps(d))
-    assert _send(b, "loss against step", tmp_path).returncode == 0
+    assert r.returncode == 0 and "refused" in r.stdout and "in order" in r.stdout

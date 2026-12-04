@@ -54,7 +54,7 @@ def test_clipped_label_refused():
 def test_clean_figure_passes():
     fig, ax = _fig()
     ax.legend(loc="upper left")
-    assert _save(fig) == {"outside_text": [], "rotated_ticks": 0, "legend_inside": True}
+    assert _save(fig) == {"outside_text": [], "rotated_ticks": 0, "legend_inside": True, "number_cells": 0}
 
 
 def test_shared_and_cell_legends_refused():

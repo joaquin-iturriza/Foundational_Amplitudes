@@ -16,8 +16,8 @@ the text holds, on any page:
   - a label with "ratio" or "gain" that is not written as a formula a/b, or a "/" with one side empty (a quantity is math, never spelled out in words)
     on one side.
 
-Axes rule (2026-11-07, the user: "what is the x axis in the top plots?"): a figure (.png, .pdf, .svg) sent with a
-`caption` is also refused unless the caption names both axes: an x description ("x axis/axes", "x-axis", "x:",
+Axes rule (2026-11-07, the user: "what is the x axis in the top plots?"), a NOTE since 2026-12-04: a figure sent
+with a `caption` gets a note showing its recorded axis labels unless the caption names both axes: an x description ("x axis/axes", "x-axis", "x:",
 "horizontal", or an x followed later by "against") and a y description ("y axis/axes", "y-axis", "y:", "vertical"); the
 pattern "<y quantity> against <x quantity>" gives both. When the caption names panels "(a)", "(b)", ..., each
 panel's text must do so (a text before the first letter counts for all panels, so a shared "x axis ..." sentence
@@ -28,13 +28,22 @@ of the mistake?"): every figure (.png, .pdf) other than a deck, a draft or a run
 <base>.legend.txt, which plot_style.save and legend_strip write beside it. The send is refused when that file is
 missing (the figure was not drawn through ps.save: an ad hoc montage or a hand-saved image), when the script it names
 is not committed at the content that drew it (git blob), when the save recorded a style warning (a legend entry over
-two lines of 40 characters, a ratio panel that is not a hist_ratio inset, a panel file or a legend strip of its own:
-Joaquin 2026-11-17, one file per figure with its legend inside), or when the caption leaves a symbol entry undefined:
-an entry in plain words (two words of three letters or more outside math) names its curve itself (Joaquin 2026-11-17,
-figures read without the text); any other entry, reduced to its letters and digits, TeX symbols as their Unicode
-letters, must appear in the caption reduced the same way. The legend entries are shown at every send. A panel file or
+two lines of 40 characters, a figure-level legend, a panel file or a legend strip of its own: Joaquin 2026-11-17, one
+file per figure with its legend inside), or when the caption never writes a symbol of a legend entry: an entry in
+plain words (two words of three letters or more outside math) names its curve itself (Joaquin 2026-11-17, figures read
+without the text); of any other entry each letter symbol of its math (TeX greek as its letter) must appear somewhere
+in the caption (undefined_symbols). The legend entries are shown at every send. A panel file or
 legend strip the paper draft includes (an includegraphics stem ending in _a.._j or _legend, of a .tex under ~/drafts)
 is never sent loose: it goes as made by tools/draft_figure.py <label>; a one-file draft figure goes as itself.
+
+Certainty (2026-12-04, Joaquin: "FIX THE HOOK ... I don't want to see the hook misfire again, for any reason"): a
+check refuses only on a fact it reads for certain from the figure's own files (<base>.legend.txt, .layout.json,
+.data.json, the plot spec, the PDF's literal text) and the send record; when the fact is missing or ambiguous it
+passes with a note. Caption wording is never parsed to guess a fact about the figure. Non-blocking (notes only): the
+axes rule, the resend rule, the in-order rule, a missing .layout.json or legend file on a figure older than the
+ps.save that writes it, an uncommitted producer that cannot be located, and the wording-based style warnings (ratio
+panel, bookkeeping word, phrase label). tests/test_send_check_replay.py replays every accepted send and the 12-03/12-04
+refusals.
 
 A term listed in docs/glossary.txt (term<TAB>plain definition) is allowed, in its underscore or its spaced form.
 
@@ -43,7 +52,7 @@ page, for tests) and exits 1 when there are any; --changes FIG.png prints the po
 figure of its family (the "Changed points:" line a resend needs).
 """
 import time
-import json, os, re, subprocess, sys
+import functools, json, os, re, subprocess, sys
 
 ROOT = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
@@ -57,6 +66,9 @@ RULES = [  # (what it is, pattern); order = priority when several match the same
     ("identifier with an underscore", re.compile(r"\b(?![A-Za-z]_[A-Za-z0-9]{1,3}\b)\w*[A-Za-z0-9]_\w*|\b_\w+")),
     ("code-like token (a lost underscore?)", re.compile(r"(?<![\w.])(?!(?:log|ln|min|max|exp|sin|cos|tan)\d)(?:[a-z]{2,4}\d+[a-z0-9]*|v\d+)\b")),
 ]
+# certain on a PDF's literal text (mathtext and TeX math never draw an underscore or a run id); the others (codes,
+# hashes, lost underscores, ratio words) are read only from the legend file's labels as written, outside $...$ math
+PDF_RULES = [r for r in RULES if r[0] in ("run id", "recipe or arm prefix", "identifier with an underscore")]
 RATIO = re.compile(r"\b(ratios?|gains?)\b", re.I)
 BOTH_SIDES = re.compile(r"(?:[A-Za-z]|\$)\S*\s*/\s*\S*[A-Za-z0-9]")   # a $...$ left side is named
 
@@ -99,13 +111,13 @@ def pages(path):
     return [(i + 1, t) for i, t in enumerate(r.stdout.split("\f")) if t.strip()]
 
 
-def findings(text, terms, slash=True):
+def findings(text, terms, slash=True, rules=RULES, ratio=True):
     """[(what, string)] in the order found, each string once."""
     out, seen = [], set()
     clean = mask(text, terms)
     for line, raw in zip(clean.splitlines(), text.splitlines()):   # masking keeps lengths and newlines
         taken = []                         # spans already reported by a higher-priority rule
-        for what, rx in RULES:
+        for what, rx in rules:
             for m in rx.finditer(line):
                 if any(a < m.end() and m.start() < b for a, b in taken):
                     continue
@@ -114,7 +126,7 @@ def findings(text, terms, slash=True):
                     seen.add(m.group(0))
                     out.append((what, m.group(0)))
         s = raw.strip()                  # unmasked: a glossary term names a side of a ratio
-        if RATIO.search(s) and not BOTH_SIDES.search(s):
+        if ratio and RATIO.search(s) and not BOTH_SIDES.search(s):
             key = ("ratio or gain not written as a formula a/b", s)
         elif slash and "/" in s and re.search(r"(^|\s)/|/(\s|$)", s) and not BOTH_SIDES.search(s):
             key = ("'/' with a side unnamed", s)
@@ -152,11 +164,16 @@ def check(path, terms):
     except (OSError, ValueError) as e:
         return ["%s: cannot be read: %s" % (path, e)]
     lines = []
-    lg = read_legend(path)    # PDF text garbles mathtext and wraps: the '/' rule reads the legend entries, as written
-    for n, t in pp:
-        for what, s in findings(t, terms, slash=lg is None):
+    for n, t in pp:     # PDF text garbles math ($E_1$ extracts as E1): only the rules certain on it
+        for what, s in findings(t, terms, slash=False, rules=PDF_RULES, ratio=False):
             lines.append("%s, page %d: %s: %r" % (path, n, what, s))
-    for e in (lg[3] if lg else []):
+    lg = read_legend(path)    # the labels as written: every rule, on the text outside $...$ math
+    for e in (lg[3] + ylabels(path) + ylabels(path, "xlabel: ") if lg else []):
+        plain = re.sub(r"\$[^$]*\$", " ", e.replace("\\n", " "))
+        for what, s in findings(plain, terms, slash=False, ratio=False):
+            lines.append("%s, label %r: %s: %r" % (path, e, what, s))
+        if RATIO.search(plain) and not BOTH_SIDES.search(e):
+            lines.append("%s, label: ratio or gain not written as a formula a/b: %r" % (path, e))
         if re.search(r"(^|\s)/|/(\s|$)", e) and not BOTH_SIDES.search(e):
             lines.append("%s, legend: '/' with a side unnamed: %r" % (path, e))
     return lines
@@ -228,14 +245,17 @@ def scoped(tool_input, cwd):
 
 
 def axes_findings(tool_input, cwd):
+    """NOTES, never refusals: whether a caption names the axes is a guess from its wording (12-03 refusals of captions
+    that did, in other words). The note shows the figure's own axis labels (axis_pairs)."""
     cap = " ".join(_captions(tool_input))
     out = []
     for p in sent_files(tool_input, FIG_EXT):
         if is_deck(p) or is_draft(p) or is_document(p) or (panel_strip(p) and p[:-4].endswith("_legend")) or twin_sent(p if os.path.isabs(p) else os.path.join(cwd, p)) or stem_sent(p) is not None:
             continue
         if axes_missing(cap):
-            out.append("%s: its caption must say what the x and y axes are (e.g. \"x axis: ..., y axis: ...\" or "
-                       "\"<y quantity> against <x quantity>\", for each panel)" % p)
+            pairs = axis_pairs(p if os.path.isabs(p) else os.path.join(cwd, p))
+            out.append("%s: the caption may not name the axes; the figure's own: %s" % (os.path.basename(p), "; ".join(
+                "x %s, y %s" % xy for xy in pairs) if pairs else "not recorded"))
     return out
 
 
@@ -261,24 +281,40 @@ def norm(text):
     return "".join(c for c in _skeleton(text) if c.isalnum())
 
 
+GREEK_NAME = {v: k for k, v in GREEK.items() if not k.startswith("var") and k != "ell"}
+
+
+def _unwrap(text):
+    """text with a literal backslash-n (a two-line entry, a caption's line break) turned into a space outside $...$
+    math only: inside math it is a macro (\\nu, \\nabla)."""
+    return "$".join(x if i % 2 else x.replace("\\n", " ") for i, x in enumerate(text.split("$")))
+
+
+def symbols(entry):
+    """The letter symbols of a legend entry: of its $...$ math when it has any, else of all of it; a symbol is a run of
+    letters of the skeleton (TeX macros dropped, \\mathrm{med} kept as med), a Greek letter on its own."""
+    entry = _unwrap(entry)
+    math = re.findall(r"\$([^$]*)\$", entry)   # words beside math name the curve themselves ("scratch on $V$")
+    sk = _skeleton(" ".join(math) if math else entry)
+    return [t for run in re.findall(r"[^\W\d_]+", sk) for t in re.findall(r"[α-ω]|[^\W\d_α-ω]+", run)]
+
+
+def undefined_symbols(entry, caption):
+    """The symbols of a legend entry the caption never writes, anywhere (certain: absent from all of it). Presence is
+    a substring of the caption's skeleton (med in median; t in "t tbar" or "ttH", which TeX and plain text write
+    differently); a Greek letter counts as its name too (σ as sigma). What is written somewhere passes: whether it is
+    defined there is wording, never read."""
+    sk = _skeleton(_unwrap(caption))
+    out = []
+    for t in symbols(entry):
+        if not (t in sk or (t in GREEK_NAME and GREEK_NAME[t] in sk)) and t not in out:
+            out.append(t)
+    return out
+
+
 def defined_in(entry, caption):
-    """True when the caption holds the legend entry's skeleton (see norm). A process entry (with an arrow) must also not
-    run on into more letters of the caption: 'q qbar -> Z g' is not defined by 'q qbar -> Z g g'."""
-    entry = " ".join(entry.replace("\\n", " ").split())   # a two-line entry is written with a literal backslash-n
-    caption = caption.replace("\\n", " ")
-    ne = norm(entry)
-    if ne not in norm(caption):
-        return False
-    if not re.search(r"\\to\b|→|\\rightarrow", entry):
-        return True
-    sk = _skeleton(caption)
-    idx = [i for i, c in enumerate(sk) if c.isalnum()]
-    nc = "".join(sk[i] for i in idx)
-    for m in re.finditer(re.escape(ne), nc):
-        end = idx[m.end() - 1] + 1
-        if end >= len(sk) or not sk[end].isalpha():
-            return True
-    return False
+    """True unless the caption leaves out a symbol of the entry for certain (undefined_symbols)."""
+    return not undefined_symbols(entry, caption)
 
 
 def plain_words(entry):
@@ -325,7 +361,7 @@ def read_legend(path):
             script, _, blob = line[len("# producer: "):].rpartition(" ")
         elif line.startswith("# warn: "):
             warns.append(line[len("# warn: "):])
-        elif line.strip() and not line.startswith(("ylabel: ", "xlabel: ", "#")):
+        elif line.strip() and not line.startswith(("ylabel: ", "xlabel: ", "axes: ", "#")):
             labels.append(line)
     return script, blob, warns, labels
 
@@ -341,43 +377,92 @@ def ylabels(path, key="ylabel: "):
     return [l[len(key):] for l in open(p, encoding="utf-8").read().splitlines() if l.startswith(key)]
 
 
-# a loss against the learning rate (an HPO search) or the training step (a training curve) is no result axis (Joaquin 2026-12-04)
-LR_STEP_X = re.compile(r"\\eta\b|\u03b7|learning rate|training step|N_\{?\\rm steps|\bsteps?\b", re.I)
-CAPTION_X = re.compile(r"\bx\s*(?:axis|-axis)?\s*[:=]\s*([^,;.]*)|\bagainst\s+(?:the\s+)?([^,;.]*)", re.I)
+# a result axis: the objective against it is a result shown in the objective. Against the learning rate, the training
+# step or any other search axis it is no result (Joaquin 2026-12-04) and passes.
+RESULT_X = re.compile(r"D_\{?\s*\\(?:rm|mathrm)\s*\{?\s*train|\bD_?train\b|training events|training[- ]set size", re.I)
 
 
-def lr_or_step_x(p, tool_input):
-    """True when the figure's x axis is the learning rate or the training step: its xlabel line, else the caption's x part."""
-    xs = ylabels(p, "xlabel: ") or [m.group(1) or m.group(2) for c in _captions(tool_input) for m in CAPTION_X.finditer(c)]
-    return any(LR_STEP_X.search(x) for x in xs)
+@functools.lru_cache(maxsize=None)   # one hook process reads it once; a replay many times
+def _plot_specs(root=None):
+    """{figure base (absolute, no extension): [(xlabel, ylabel)]} of every tools/plot.py spec (*.plot.json) in the
+    figure directories: the backfill for figures drawn before ps.save recorded 'axes:' lines."""
+    import glob
+    root, out = root or ROOT, {}
+    for d in ("analysis", "talks", "docs"):
+        for f in glob.glob(os.path.join(root, d, "**", "*.plot.json"), recursive=True):
+            try:
+                sp = json.load(open(f))
+                base = sp["out"] if os.path.isabs(sp["out"]) else os.path.join(root, sp["out"])
+                out[re.sub(r"\.(png|pdf|svg)$", "", os.path.normpath(base))] = [(sp.get("xlabel") or "", sp.get("ylabel") or "")]
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                continue
+    return out
 
 
-def objective_findings(tool_input, cwd):
-    """Refusals for sent figures whose y axis is the training objective, unless the send holds a median-measure figure."""
-    figs = [p if os.path.isabs(p) else os.path.join(cwd, p) for p in sent_files(tool_input, (".png", ".pdf"))]
-    ys = {p: ylabels(p) for p in figs}
-    if any(MEDIAN.search(y) for v in ys.values() for y in v):
-        return []
-    return ["%s: y axis is the training objective; CLAUDE.md: every result is shown in "
-            "med|log(|M|^2_pred/|M|^2_true)|, the objective only beside it" % p
-            for p, v in ys.items() if any(OBJECTIVE.search(y) for y in v) and not lr_or_step_x(p, tool_input)]
+def axis_pairs(p):
+    """[(xlabel, ylabel)] per axes of a figure, read for certain: the legend file's 'axes:' lines (ps.save since
+    2026-12-04), else its tools/plot.py spec, else one xlabel and one ylabel line; None when not recorded or ambiguous."""
+    lf = legend_file(p)
+    if os.path.exists(lf):
+        ax = [json.loads(l[6:]) for l in open(lf, encoding="utf-8") if l.startswith("axes: ")]
+        if ax:
+            return [(a.get("x") or "", a.get("y") or "") for a in ax]
+    sp = _plot_specs().get(re.sub(r"\.(png|pdf|svg)$", "", os.path.normpath(p), flags=re.I))
+    if sp:
+        return sp
+    xs, ys = ylabels(p, "xlabel: "), ylabels(p)
+    return [(xs[0], ys[0])] if len(xs) == 1 and len(ys) == 1 else None
+
+
+def objective_findings(tool_input, cwd, notes=None):
+    """Refusals for a sent figure with an axes whose y is the training objective and whose recorded x is a result axis
+    ($D_{\\rm train}$), unless the figure also shows the median measure. x not recorded: a note, never a refusal."""
+    bad = []
+    for p in sent_files(tool_input, (".png", ".pdf")):
+        p = p if os.path.isabs(p) else os.path.join(cwd, p)
+        ys = ylabels(p)
+        if not any(OBJECTIVE.search(y) for y in ys) or any(MEDIAN.search(y) for y in ys):
+            continue
+        pairs = axis_pairs(p)
+        hit = [x for x, y in pairs or [] if OBJECTIVE.search(y) and RESULT_X.search(x)]
+        if hit:
+            bad.append("%s: y axis is the training objective against %s; CLAUDE.md: every result is shown in "
+                       "med|log(|M|^2_pred/|M|^2_true)|, the objective only beside it" % (p, hit[0]))
+        elif pairs is None and notes is not None:
+            notes.append("%s: y is the training objective, x axis not recorded: not checked" % os.path.basename(p))
+    return bad
+
+
+@functools.lru_cache(maxsize=None)   # one hook process reads it once; a replay many times
+def producer_state(script, blob):
+    """'committed' when some commit holds `script` at exactly `blob` (the content that drew the figure), 'uncommitted'
+    when git says none does or no script drew it ('<interactive>', no blob), 'unknown' when the script is not found
+    here or git cannot answer (then the check passes with a note).
+    shortcut: only the top-level script is checked, not the repo modules it imports (plot_style, helpers); hash
+    those too if an uncommitted helper ever draws a sent figure."""
+    if not script or not blob or script == "<interactive>":
+        return "uncommitted"
+    if not os.path.isfile(script) and "/Foundational_Amplitudes/" in script:
+        # drawn on a site (the checkouts of sites/sites.yaml all end in Foundational_Amplitudes): the same file here
+        script = os.path.join(ROOT, script.split("/Foundational_Amplitudes/", 1)[1])
+    if not os.path.isfile(script):
+        return "unknown"
+    try:
+        r = subprocess.run(["git", "-C", os.path.dirname(script), "log", "-m", "--all", "-1", "--format=%h",
+                            "--find-object=" + blob, "--", os.path.basename(script)], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+    if r.returncode:     # outside every repository no commit holds it; any other git failure cannot tell
+        return "uncommitted" if "not a git repository" in r.stderr else "unknown"
+    return "committed" if r.stdout.strip() else "uncommitted"
 
 
 def committed(script, blob):
-    """True when `script` is in git and some commit holds it at exactly `blob` (the content that drew the figure).
-    shortcut: only the top-level script is checked, not the repo modules it imports (plot_style, helpers); hash
-    those too if an uncommitted helper ever draws a sent figure."""
-    if script and not os.path.isfile(script) and "/Foundational_Amplitudes/" in script:
-        # drawn on a site (the checkouts of sites/sites.yaml all end in Foundational_Amplitudes): the same file here
-        script = os.path.join(ROOT, script.split("/Foundational_Amplitudes/", 1)[1])
-    if not blob or not os.path.isfile(script):
-        return False
-    d = os.path.dirname(script)
-    r = subprocess.run(["git", "-C", d, "log", "-m", "--all", "-1", "--format=%h", "--find-object=" + blob, "--",
-                        os.path.basename(script)], capture_output=True, text=True, timeout=30)
-    return r.returncode == 0 and bool(r.stdout.strip())
+    """False only when the producer is certainly not committed at the content that drew the figure."""
+    return producer_state(script, blob) != "uncommitted"
 
 
+@functools.lru_cache(maxsize=None)   # one hook process reads it once; a replay many times
 def draft_stems(drafts=None):
     """Stems of every figure an \\includegraphics of a .tex under ~/drafts names."""
     import glob
@@ -405,6 +490,7 @@ def repo_rel(path):
     return p
 
 
+@functools.lru_cache(maxsize=None)   # one hook process reads it once; a replay many times
 def rejected_producers(root=ROOT):
     """{repo-relative path: (entry, Joaquin's words)} of every file an entry's intent record says he rejected
     (`plan intent --rejects`, D534): a figure drawn by one, from any checkout, never reaches him again."""
@@ -452,6 +538,22 @@ def _captions(x):
     return [c for v in x for c in _captions(v)] if isinstance(x, list) else []
 
 
+# when ps.save began writing each record (git log -S on plot_style.py): a figure older than that cannot have one
+LEGEND_SINCE = 1794861266    # cfe97bf57, 2026-11-16 21:34:26 +0100: <base>.legend.txt
+LAYOUT_SINCE = 1796001962    # 0970189d2, 2026-11-30 02:26:02 +0100: <base>.layout.json
+NOTES = []                   # non-blocking lines of the current send, shown with the legend entries
+# a recorded style warning refuses only when it is measured (length, a figure-level legend, a panel file of
+# save_panels); the wording-based ones (ratio panel, bookkeeping word, phrase label) are notes
+CERTAIN_WARN = ("legend entry", "outside legend", "a panel file or a legend strip")
+
+
+def _mtime(p):
+    try:
+        return os.path.getmtime(p)
+    except OSError:
+        return float("inf")     # a missing file is no old figure
+
+
 def legend_findings(tool_input, cwd, drafts=None):
     """([refusal lines], [legend lines shown]) for the figures of a SendUserFile call (see the legend rule)."""
     cap_text = " ".join(_captions(tool_input) + recent_entries())   # a caption of any file of the call counts for all
@@ -459,8 +561,8 @@ def legend_findings(tool_input, cwd, drafts=None):
     rejects = None
     for p in sent_files(tool_input, (".png", ".pdf")):
         p = p if os.path.isabs(p) else os.path.join(cwd, p)
-        if twin_sent(p) or is_deck(p) or is_draft(p) or is_run_plot(p) or "run_plots" in os.path.normpath(p).split(os.sep):
-            continue
+        if twin_sent(p) or already_sent(p) or is_deck(p) or is_draft(p) or is_run_plot(p) or "run_plots" in os.path.normpath(p).split(os.sep):
+            continue                              # (already_sent: these exact bytes reached him before, e.g. a v1 beside its redraw)
         if p.lower().endswith(".pdf") and (is_document(p) or not os.path.abspath(p).startswith(os.path.abspath(ROOT) + os.sep)):
             continue                              # a PDF outside the checkout, or of several pages, is a document
         pset = panel_strip(p)      # a ps.save_panels file or its ps.shared_legend strip: the draft's own format
@@ -474,6 +576,9 @@ def legend_findings(tool_input, cwd, drafts=None):
             continue
         lg = read_legend(p)
         if lg is None:
+            if _mtime(p) <= LEGEND_SINCE:
+                NOTES.append("%s: drawn before ps.save wrote legend files: legend not checked" % os.path.basename(p))
+                continue
             bad.append("%s: no %s: not drawn through ps.save by a committed tool (an ad hoc montage or a hand-saved "
                        "image); draw it with a committed script. If this is compiled pages of the paper draft (a document, "
                        "not a figure), name it draft_<something>.pdf and send it again; draft_*.pdf is never linted "
@@ -486,6 +591,8 @@ def legend_findings(tool_input, cwd, drafts=None):
             lay = None
         if lay is None and pset and stem.endswith("_legend"):
             pass                                   # the strip is a legend alone: no axes to lay out
+        elif lay is None and _mtime(p) <= LAYOUT_SINCE:
+            NOTES.append("%s: drawn before ps.save wrote layout records: layout not checked" % os.path.basename(p))
         elif lay is None:
             bad.append("%s: no .layout.json: not saved by the current ps.save; redraw it" % p)
         elif lay.get("outside_text") or lay.get("rotated_ticks") or not lay.get("legend_inside"):
@@ -502,17 +609,24 @@ def legend_findings(tool_input, cwd, drafts=None):
             bad.append('%s: drawn by %s, which Joaquin rejected on %s ("%s"): draw it with the tool his reference '
                        'calls for (plan brief %s, first lines)' % (p, script, rej[0], rej[1], rej[0]))
             continue
-        if not committed(script, blob):
+        st = producer_state(script, blob)
+        if st == "uncommitted":
             bad.append("%s: drawn by %s, not committed at the content that drew it: commit the script and redraw"
                        % (p, script or "no script"))
-        bad += ["%s: %s" % (p, w) for w in warns if not (pset and w.startswith("a panel file or a legend strip"))]
+        elif st == "unknown":
+            NOTES.append("%s: producer %s not found here: commit not checked" % (os.path.basename(p), script))
+        for w in warns:
+            if pset and w.startswith("a panel file or a legend strip"):
+                continue
+            (bad if w.startswith(CERTAIN_WARN) else NOTES).append("%s: %s" % (p if w.startswith(CERTAIN_WARN) else os.path.basename(p), w))
         if pset and not stem.endswith("_legend"):
             labels = labels + (read_legend(pset) or (0, 0, 0, []))[3]     # the strip's entries stand for all panels
         shown.append("%s: %s" % (os.path.basename(p), " | ".join(labels) if labels else "(no legend)"))
         old = stem_sent(p) or []
-        miss = [l for l in labels if norm(l) and not plain_words(l) and l not in old and not defined_in(l, cap_text)]
-        if miss and not twin_sent(p):
-            bad.append("%s: the caption does not define these legend entries: %s (the legend holds: %s)"
+        miss = ["%s (%s)" % (l, ", ".join(undefined_symbols(l, cap_text))) for l in labels
+                if norm(l) and not plain_words(l) and l not in old and not defined_in(l, cap_text)]
+        if miss:
+            bad.append("%s: the caption never writes these symbols of its legend entries: %s (the legend holds: %s)"
                        % (p, " | ".join(miss), " | ".join(labels)))
     return bad, shown
 
@@ -540,9 +654,8 @@ def data_line(path):
 
 
 def resend_findings(tool_input, cwd):
-    """Refusals for a png whose basename was last sent with the same legend (cosmetic redraw); old records never refuse."""
-    if os.environ.get("SEND_RESEND_OK") == "1":
-        return []
+    """NOTES, never refusals: a png last sent with the same legend and data hash may be a cosmetic redraw, or one he
+    asked for (font, colour, marker): which, the files cannot tell (12-03 refusal of a redraw that added points)."""
     last = {}
     try:
         for l in open(SENT_STATE):
@@ -551,14 +664,13 @@ def resend_findings(tool_input, cwd):
                 last[f[1]] = (f[3] if len(f) > 3 and f[3] != "-" else "", f[4] if len(f) > 4 and f[4] != "-" else "")
     except OSError:
         return []
-    bad = []
+    out = []
     for p in sent_files(tool_input, (".png",)):
         p = p if os.path.isabs(p) else os.path.join(cwd, p)
-        h, b = legend_hash(p), os.path.basename(p)
-        if h and last.get(b) == (h, data_line(p)):
-            bad.append("%s was already sent with the same legend and plotted data; a cosmetic redraw is not resent. Resend only "
-                       "when the plotted data or arms change." % b)
-    return bad
+        h, d, b = legend_hash(p), data_line(p), os.path.basename(p)
+        if h and d and last.get(b) == (h, d):
+            out.append("%s was sent before with the same legend and plotted data: resend only what he asked for." % b)
+    return out
 
 
 def _sha(path):
@@ -569,64 +681,80 @@ def _sha(path):
         return ""
 
 
+def already_sent(path):
+    """True when these exact png bytes were sent before (the send record's sha1): the version he already has."""
+    if not path.lower().endswith(".png"):
+        return False
+    sha = _sha(path)
+    try:
+        return bool(sha) and any(l.split()[:1] == [sha] for l in open(SENT_STATE))
+    except OSError:
+        return False
+
+
 def sent_entries(path):
     """Legend entries of a figure on disk, None when it has no legend file."""
     lg = read_legend(path)
     return None if lg is None else lg[3]
 
 
-def _labels_quote_ok(tool_input):
-    """A caption line 'Labels changed: "<his words>"' whose words Joaquin typed (plan.said_minute) overrides the check
-    (a hook cannot see a session's env var, 2026-12-04)."""
-    cap = " ".join(_captions(tool_input)).replace("\\n", "\n")
-    m = re.search(r'(?m)^\s*Labels changed:\s*["\u201c]([^"\u201d\n]{12,})["\u201d]', cap)
-    if not m:
-        return False
-    sys.path.insert(0, os.path.join(ROOT, "tools"))
-    import plan
-    return bool(plan.said_minute(m.group(1)))
-
-
-def label_findings(tool_input, cwd):
-    """Refusals for a png that redraws an earlier sent figure with other legend entries (2026-12-03, Joaquin: "I didn't
-    ask you to change the labels of the curves"). The ancestor is a sent basename B with new == B, B_v<n>, or B_*; a sent
-    B_v<n> also stands for its stem. Its entries are the ones stored at send, else the legend file of B or of a B_v<n>
-    copy next to the new figure."""
-    if os.environ.get("SEND_LABELS_OK") or _labels_quote_ok(tool_input):
-        return []
-    recs = []
+def same_figure_record(path):
+    """The fields of the latest send record of this same figure, None when there is none: the record's full path (7th
+    column, written since 2026-12-04) is this path, or this path with a _v<n> suffix added or dropped in the same
+    directory. A name shared only by prefix, or an old record without its path, is no certain match."""
+    from urllib.parse import unquote
+    p = os.path.realpath(path)
+    d, n = os.path.split(re.sub(r"\.png$", "", p, flags=re.I))
+    key = re.sub(r"_v\d+$", "", n)
+    last = None
     try:
         for l in open(SENT_STATE):
             f = l.split()
-            if len(f) >= 2 and f[1].endswith(".png"):
-                recs.append((f[1][:-4], f[0], f[3] if len(f) > 3 else "-"))
+            if len(f) < 7 or not f[1].endswith(".png"):
+                continue
+            rd, rn = os.path.split(re.sub(r"\.png$", "", unquote(f[6]), flags=re.I))
+            if rd == d and re.sub(r"_v\d+$", "", rn) == key:
+                last = f
     except OSError:
+        return None
+    return last
+
+
+def _labels_quote_ok(tool_input):
+    """A caption holding 'Labels changed: "<his words>"' (anywhere) whose words Joaquin typed (plan.said_minute)
+    overrides the check (a hook cannot see a session's env var, 2026-12-04)."""
+    cap = " ".join(_captions(tool_input)).replace("\\n", "\n")
+    for m in re.finditer(r'Labels changed:\s*["\u201c]([^"\u201d]{12,})["\u201d]', cap, re.I):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import plan
+        if plan.said_minute(m.group(1)):
+            return True
+    return False
+
+
+def label_findings(tool_input, cwd):
+    """Refusals for a png that redraws the same figure (same_figure_record) with legend entries that are not the sent
+    ones or a subset of them in the same order (2026-12-03, Joaquin: "I didn't ask you to change the labels of the
+    curves"); the sent entries are the ones the record stored. Overridden by his words quoted after 'Labels changed:'."""
+    from urllib.parse import unquote
+    if os.environ.get("SEND_LABELS_OK"):
         return []
     bad = []
     for p in sent_files(tool_input, (".png",)):
         p = p if os.path.isabs(p) else os.path.join(cwd, p)
-        d, n = os.path.split(p)
-        n, new = n[:-4], sent_entries(p)
-        if new is None or panel_strip(p):
+        new = sent_entries(p)
+        if new is None or panel_strip(p) or already_sent(p):
             continue            # a panel file or strip is not a redraw of the whole figure
-        for b, sha, lh in reversed(recs):
-            stem = re.sub(r"_v\d+$", "", b)
-            if not (n == b or n.startswith(b + "_") or n == stem or n.startswith(stem + "_")):
-                continue
-            cands = [b] + sorted(f[:-11] for f in (os.listdir(d) if os.path.isdir(d) else [])
-                                 if re.fullmatch(re.escape(stem) + r"_v\d+\.legend\.txt", f))
-            old = next((sent_entries(os.path.join(d, c + ".png")) for c in cands if c != n
-                        and sent_entries(os.path.join(d, c + ".png")) is not None
-                        and _sha(os.path.join(d, c + ".png")) == sha
-                        and lh in ("-", legend_hash(os.path.join(d, c + ".png")))), None)   # the copy whose bytes and legend were sent
-            if old is None:
-                continue
-            it = iter(old)
-            if not all(e in it for e in new):   # the sent legend with arms dropped (same order) passes (2026-12-03)
-                bad.append("%s: its legend [%s] differs from the sent %s ([%s]); a redraw keeps the labels he was sent "
-                           "unless he asked for the change. Add a caption line Labels changed: \"<his words asking for it>\" (verbatim) to send anyway."
-                           % (n, " | ".join(new), b, " | ".join(old)))
-            break
+        f = same_figure_record(p)
+        if not f or f[5] == "-":
+            continue            # no certain earlier version, or it had no legend entries recorded
+        old = unquote(f[5]).split("\n")
+        it = iter(old)
+        if all(e in it for e in new) or _labels_quote_ok(tool_input):   # arms dropped (same order) pass (2026-12-03)
+            continue
+        bad.append("%s: its legend [%s] differs from the sent %s ([%s]); a redraw keeps the labels he was sent "
+                   "unless he asked for the change. Add to the caption Labels changed: \"<his words asking for it>\" "
+                   "(verbatim) to send anyway." % (os.path.basename(p), " | ".join(new), f[1], " | ".join(old)))
     return bad
 
 
@@ -678,43 +806,29 @@ def point_changes(old, new):
 
 
 def sent_data(path):
-    """The data.json content stored when the latest figure of `path`'s family was sent, and that figure's basename;
-    (None, name) when it was sent before data was stored, (None, None) when no figure of the family was sent."""
-    n = sent_stem(path)
-    last, same = None, None
-    try:
-        for l in open(SENT_STATE):
-            f = l.split()
-            if len(f) > 1 and f[1].endswith(".png"):
-                o = sent_stem(f[1])
-                if n == o or n.startswith(o + "_") or o.startswith(n + "_"):
-                    last = f
-                    if n == o:
-                        same = f
-    except OSError:
+    """The data.json content stored when this same figure (same_figure_record) was last sent, and that figure's
+    basename; (None, name) when it was sent before data was stored, (None, None) when it was never sent."""
+    f = same_figure_record(path)
+    if not f:
         return None, None
-    if not last:
-        return None, None
-    if not same:            # only a parent or sibling of the family was sent: no version of this figure to diff against
-        return None, last[1]
-    last = same
     try:
-        return json.load(open(os.path.join(SENT_DATA, last[0] + ".json"))), last[1]
+        return json.load(open(os.path.join(SENT_DATA, f[0] + ".json"))), f[1]
     except (OSError, ValueError):
-        return None, last[1]
-
+        return None, f[1]
 
 
 def changed_points_findings(tool_input, cwd):
-    """A png whose stem family was sent before needs a caption line 'Changed points: ...' (2026-12-04, Joaquin:
-    "the scratch V/B is lower in the new one with no explanation"). Family: stems equal or one is the other plus
-    '_<process...>' (ltr_vb_sofar_uubar_ZZ_nlo ~ ltr_vb_sofar). When the sent version's plotted data was stored, the
-    points that moved are computed (point_changes) and that line must name the legend label of each moved series."""
+    """A redraw of a sent figure whose plotted points moved names each moved series after 'Changed points:' in its
+    caption (2026-12-04, Joaquin: "the scratch V/B is lower in the new one with no explanation"; D778 (e)). Certain
+    only when this same figure's sent data was stored and its data.json is on disk: the moved series are computed
+    (point_changes); otherwise a note."""
     cap = " ".join(_captions(tool_input)).replace("\\n", "\n")
-    m = re.search(r"(?m)^\s*Changed points:\s*(\S.*)$", cap)
+    m = re.search(r"changed points:(.*)", cap, re.I | re.S)
     bad = []
     for p in sent_files(tool_input, (".png",)):
         p = p if os.path.isabs(p) else os.path.join(cwd, p)
+        if already_sent(p):
+            continue
         old, name = sent_data(p)
         if name is None:
             continue
@@ -724,15 +838,15 @@ def changed_points_findings(tool_input, cwd):
             ch = None
         if ch is None:
             if not m:
-                bad.append("%s: a figure of this family was sent before (%s); its caption needs a line starting \"Changed "
-                           "points:\" naming each arm and D whose points moved against the sent one (and by how much)."
-                           % (os.path.basename(p), name))
+                NOTES.append("%s: %s was sent before; no stored data to diff, so the moved points are not checked"
+                             % (os.path.basename(p), name))
             continue
-        miss = [t for lab, t in ch if not lab.startswith("_") and not (m and defined_in(lab, m.group(1)))]
-        if ch and (not m or miss):
-            bad.append("%s: against the sent %s these points moved; the caption's \"Changed points:\" line names each "
+        ch = [(lab, t) for lab, t in ch if isinstance(lab, str) and not lab.startswith("_") and lab != "None"]
+        miss = [t for lab, t in ch if not (m and defined_in(lab, m.group(1)))]
+        if miss:
+            bad.append("%s: against the sent %s these points moved; the caption's \"Changed points:\" names each "
                        "moved series by its legend label, with why (a redraw changes only what Joaquin asked):\n    %s"
-                       % (os.path.basename(p), name, "\n    ".join(miss or [t for _, t in ch])))
+                       % (os.path.basename(p), name, "\n    ".join(miss)))
     return bad
 
 
@@ -798,7 +912,7 @@ def main(argv):
         return read_gate(ev, terms)
     if ev.get("tool_name") != "SendUserFile":
         return 0
-    # figures arrive in order (2026-11-30): after a refusal, a send within REFUSED_TTL that lacks the refused file is refused
+    # figures arrive in order (2026-11-30): after a refusal, a send within REFUSED_TTL that lacks the refused file gets a note
     import time
     cwd = ev.get("cwd") or ROOT
     mp = os.path.join(os.environ.get("SEND_CHECK_STATE") or os.path.expanduser("~/.cache"),
@@ -811,10 +925,9 @@ def main(argv):
             mk = None
     except (OSError, ValueError, KeyError):
         mk = None
-    if mk and not files & set(mk["files"]):
-        sys.stderr.write("send_check: an earlier figure was refused and must go first, in order (%s): fix it and send "
-                         "it before this one\n" % ", ".join(mk["files"]))
-        return 2
+    if mk and not files & set(mk["files"]):   # a note: a fix may go under another name, or the figure be dropped
+        NOTES.append("an earlier figure was refused %d s ago (%s): figures reach him in order"
+                     % (time.time() - mk["time"], ", ".join(os.path.basename(f) for f in mk["files"])))
     rc = evaluate(ev, terms, cwd)
     if not ev.get("session_id"):
         return rc                      # no session to key the marker by
@@ -841,7 +954,7 @@ def read_gate(ev, terms):
     if not p.startswith(os.path.abspath(ROOT) + os.sep):
         return 0
     lg, _shown = legend_findings({"files": [p]}, ROOT)
-    bad = check(p, terms) + [x for x in lg if "the caption does not define" not in x]
+    bad = check(p, terms) + [x for x in lg if "the caption never writes" not in x]
     if not bad:
         return 0
     sys.stderr.write("send_check: opening a figure in the main session shows it to Joaquin, and this one would be "
@@ -850,38 +963,37 @@ def read_gate(ev, terms):
 
 
 def evaluate(ev, terms, cwd):
+    """2 and the refusals on stderr when a check read a violation for certain; else 0, the figure recorded, and the
+    legend entries and notes (never blocking) given back as context."""
     raw = ev.get("tool_input") or {}     # every file sent is recorded, linted or not (12-04: backups/ sends went unrecorded)
-    ev = dict(ev, tool_input=scoped(raw, cwd))
-    if len({f for f in sent_files(ev["tool_input"]) if f.lower().endswith(".png")}) > 1:
+    ti = scoped(raw, cwd)
+    if len({f for f in sent_files(ti) if f.lower().endswith(".png")}) > 1:
         sys.stderr.write("send_check: one figure per SendUserFile call, each with its own caption (CLAUDE.md: a caption that stands alone)\n")
         return 2
     bad = []
-    for p in sent_files(ev.get("tool_input") or {}):
-        bad += check(p if os.path.isabs(p) else os.path.join(cwd, p), terms)
-    ax = axes_findings(ev.get("tool_input") or {}, cwd)
-    lg, shown = legend_findings(ev.get("tool_input") or {}, cwd)
-    lg += objective_findings(ev.get("tool_input") or {}, cwd)
-    lg += resend_findings(ev.get("tool_input") or {}, cwd)
-    lg += label_findings(ev.get("tool_input") or {}, cwd)
-    lg += changed_points_findings(ev.get("tool_input") or {}, cwd)
+    for p in sent_files(ti):
+        p = p if os.path.isabs(p) else os.path.join(cwd, p)
+        bad += [] if already_sent(p) else check(p, terms)
+    NOTES.extend(axes_findings(ti, cwd) + resend_findings(ti, cwd))
+    lg, shown = legend_findings(ti, cwd)
+    lg += objective_findings(ti, cwd, NOTES)
+    lg += label_findings(ti, cwd)
+    lg += changed_points_findings(ti, cwd)
     if lg:
         sys.stderr.write("send_check: a figure must be one file drawn by a committed tool through ps.save, its legend "
-                         "entries in plain words or each defined in the caption:\n  " + "\n  ".join(lg) + "\n")
+                         "symbols written in the caption:\n  " + "\n  ".join(lg) + "\n")
         return 2
-    if ax:
-        sys.stderr.write("send_check: a figure needs its axes named in the caption:\n  " + "\n  ".join(ax) + "\n")
-    if not bad:
-        if not ax:
-            record_sent(sent_files(raw), cwd)
-        if not ax and shown:
-            print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext":
-                                                     "send_check: legend entries sent:\n" + "\n".join(shown)}}))
-        return 2 if ax else 0
-    sys.stderr.write(
-        "send_check: this file does not read on its own (CLAUDE.md, Talking to me: name a thing by what it is, no code alone). Redraw it with "
-        "plain words for each of these, or, for a term the user has accepted, add it with its plain definition to "
-        "docs/glossary.txt:\n  " + "\n  ".join(bad) + "\n")
-    return 2
+    if bad:
+        sys.stderr.write(
+            "send_check: this file does not read on its own (CLAUDE.md, Talking to me: name a thing by what it is, no code alone). Redraw it with "
+            "plain words for each of these, or, for a term the user has accepted, add it with its plain definition to "
+            "docs/glossary.txt:\n  " + "\n  ".join(bad) + "\n")
+        return 2
+    record_sent(sent_files(raw), cwd)
+    ctx = (["send_check: legend entries sent:"] + shown if shown else []) + (["send_check notes (not refusals):"] + NOTES if NOTES else [])
+    if ctx:
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": "\n".join(ctx)}}))
+    return 0
 
 
 if __name__ == "__main__":

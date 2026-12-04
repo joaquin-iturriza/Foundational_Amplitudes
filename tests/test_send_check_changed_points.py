@@ -4,18 +4,19 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".claude", "hoo
 import send_check  # noqa: E402
 
 
-def test_family_resend_needs_changed_points(tmp_path, monkeypatch):
+def test_no_stored_data_or_other_figure_is_a_note(tmp_path, monkeypatch):
+    """2026-12-04 15:56 and 15:59: a figure sharing only a name prefix (zng_collab_lnratio_prelim against
+    zng_collab_lnratio), or a resend whose sent data was never stored, cannot say which points moved: a note."""
     monkeypatch.setattr(send_check, "SENT_STATE", str(tmp_path / "sent"))
+    monkeypatch.setattr(send_check, "SENT_DATA", str(tmp_path / "sent_data"))
     old = tmp_path / "ltr_vb_sofar.png"
     old.write_text("x")
     send_check.record_sent([str(old)], str(tmp_path))
-    new = str(tmp_path / "ltr_vb_sofar_uubar_ZZ_nlo.png")
-    other = str(tmp_path / "scaling_fit.png")
-    cwd = str(tmp_path)
-    assert send_check.changed_points_findings({"files": [new], "caption": "x axis: D"}, cwd)
-    assert send_check.changed_points_findings({"files": [new], "caption": "Changed points:"}, cwd)
-    assert not send_check.changed_points_findings({"files": [new], "caption": "a\nChanged points: scratch D=4 V/B 0.3 to 0.2"}, cwd)
-    assert not send_check.changed_points_findings({"files": [other], "caption": "x"}, cwd)
+    new = tmp_path / "ltr_vb_sofar_uubar_ZZ_nlo.png"
+    new.write_text("y")
+    assert not send_check.changed_points_findings({"files": [str(new)], "caption": "x axis: D"}, str(tmp_path))
+    old.write_text("z")                                         # the same figure redrawn, no data stored at its send
+    assert not send_check.changed_points_findings({"files": [str(old)], "caption": "x"}, str(tmp_path))
 
 
 # D778 (e): the points a redraw moved are computed against the sent version's stored data, by legend label. Replay:
@@ -41,12 +42,11 @@ def draw(base, cells):
 def test_moved_points_named_by_label(tmp_path, monkeypatch):
     monkeypatch.setattr(send_check, "SENT_STATE", str(tmp_path / "sent"))
     monkeypatch.setattr(send_check, "SENT_DATA", str(tmp_path / "sent_data"))
-    d1, d2 = tmp_path / "v1", tmp_path / "v2"
-    d1.mkdir(); d2.mkdir()
-    draw(str(d1 / "ltr_vb_sofar_uubar_ZZ_nlo"), SENT)
-    send_check.record_sent([str(d1 / "ltr_vb_sofar_uubar_ZZ_nlo.png")], str(tmp_path))
-    draw(str(d2 / "ltr_vb_sofar_uubar_ZZ_nlo"), REDRAW)
-    new = str(d2 / "ltr_vb_sofar_uubar_ZZ_nlo.png")
+    base = str(tmp_path / "ltr_vb_sofar_uubar_ZZ_nlo")
+    draw(base, SENT)
+    send_check.record_sent([base + ".png"], str(tmp_path))
+    draw(base, REDRAW)                                         # redrawn in place
+    new = base + ".png"
     bad = send_check.changed_points_findings({"files": [new], "caption": "x axis: D"}, str(tmp_path))
     assert bad and "scratch, V/B (panel 1): x=4: 0.002253 -> 0.000879" in bad[0] and "scratch (panel 1): x=4" in bad[0]
     bad = send_check.changed_points_findings({"files": [new], "caption": "a\nChanged points: scratch at D 10^4 and 10^6 "
@@ -54,18 +54,8 @@ def test_moved_points_named_by_label(tmp_path, monkeypatch):
     assert bad and "scratch, V/B" in bad[0]                                  # the V/B arm moved and is not named
     assert not send_check.changed_points_findings({"files": [new], "caption": "a\nChanged points: scratch (10^4, 10^6) "
                                                    "and scratch, V/B (10^4): D774 reruns chosen on validation"}, str(tmp_path))
-    unchanged = str(d1 / "ltr_vb_sofar_uubar_ZZ_nlo.png")                     # the sent data itself: nothing moved
-    assert not send_check.changed_points_findings({"files": [unchanged], "caption": "x"}, str(tmp_path))
-
-
-def test_first_send_of_a_process_variant_is_not_diffed_against_its_parent(tmp_path, monkeypatch):
-    monkeypatch.setattr(send_check, "SENT_STATE", str(tmp_path / "sent"))
-    monkeypatch.setattr(send_check, "SENT_DATA", str(tmp_path / "sent_data"))
-    (tmp_path / "v1").mkdir()
-    draw(str(tmp_path / "v1" / "ltr_vb_sofar"), SENT)
-    send_check.record_sent([str(tmp_path / "v1" / "ltr_vb_sofar.png")], str(tmp_path))
-    draw(str(tmp_path / "ltr_vb_sofar_uubar_ZZ_nlo"), REDRAW)
-    new = str(tmp_path / "ltr_vb_sofar_uubar_ZZ_nlo.png")
-    bad = send_check.changed_points_findings({"files": [new], "caption": "x"}, str(tmp_path))
-    assert bad and "panel" not in bad[0]                       # the family rule: a Changed points line, no diff
-    assert not send_check.changed_points_findings({"files": [new], "caption": "a\nChanged points: none, first per-process figure"}, str(tmp_path))
+    # 12-04 16:02: the marker mid-paragraph counts
+    assert not send_check.changed_points_findings({"files": [new], "caption": "Redrawn. Changed points: scratch (10^4, "
+                                                   "10^6) and scratch, V/B (10^4)."}, str(tmp_path))
+    draw(base, SENT)                                           # the sent data itself: nothing moved
+    assert not send_check.changed_points_findings({"files": [new], "caption": "x"}, str(tmp_path))

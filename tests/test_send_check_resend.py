@@ -10,7 +10,7 @@ def fig(d, name, legend, producer="s.py abc"):
     return str(d / (name + ".png"))
 
 
-def test_cosmetic_redraw_refused_new_legend_passes(tmp_path, monkeypatch):
+def test_resend_note_needs_both_hashes(tmp_path, monkeypatch):
     monkeypatch.setattr(send_check, "SENT_STATE", str(tmp_path / "sent"))
     monkeypatch.delenv("SEND_RESEND_OK", raising=False)
     kin = fig(tmp_path, "copy_kin_tth", "true\npred")
@@ -18,10 +18,8 @@ def test_cosmetic_redraw_refused_new_legend_passes(tmp_path, monkeypatch):
     send_check.record_sent([kin, shape], str(tmp_path))
     fig(tmp_path, "copy_kin_tth", "true\npred", producer="s.py def")      # only the producer line changed
     fig(tmp_path, "copy_shape_errors", "a\nb\nc")                          # new legend entry
-    assert send_check.resend_findings({"files": [kin]}, str(tmp_path))
+    assert not send_check.resend_findings({"files": [kin]}, str(tmp_path))   # no data hash: cannot tell
     assert not send_check.resend_findings({"files": [shape]}, str(tmp_path))
-    monkeypatch.setenv("SEND_RESEND_OK", "1")
-    assert not send_check.resend_findings({"files": [kin]}, str(tmp_path))
 
 
 def test_old_record_never_refuses(tmp_path, monkeypatch):
@@ -40,6 +38,6 @@ def test_changed_data_same_legend_passes(tmp_path, monkeypatch):
     body = lg.read_text()
     lg.write_text(body + "# data: h1\n")
     send_check.record_sent([f], str(tmp_path))
-    assert send_check.resend_findings({"files": [f]}, str(tmp_path))      # same legend, same data
+    assert send_check.resend_findings({"files": [f]}, str(tmp_path))      # same legend, same data: a note
     lg.write_text(body + "# data: h2\n")
     assert not send_check.resend_findings({"files": [f]}, str(tmp_path))  # 4 points added

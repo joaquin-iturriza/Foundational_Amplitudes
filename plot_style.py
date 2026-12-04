@@ -1298,8 +1298,14 @@ def layout_record(fig, name: str = "figure") -> dict:
     if fig.legends:   # CLAUDE.md: legend inside the axes; a figure-level legend (ps.shared_legend) is outside
         legend_inside = False
     # a table or a grid of numbers drawn as an image (CLAUDE.md 55b466b98): text annotations on a heatmap, or ax.table
-    cells = sum(len(ax.tables) + (len(ax.texts) if (ax.images or any(type(c).__name__ == "QuadMesh" for c in ax.collections))
-                                  and len(ax.texts) >= 4 else 0) for ax in fig.axes)
+    def _num(t):   # a cell value, not a region name: send_check refuses on this count, so it holds numbers only
+        try:
+            float(t.get_text().replace("$", "").replace("\u2212", "-").strip().rstrip("%"))
+            return True
+        except ValueError:
+            return False
+    cells = sum(len(ax.tables) + (sum(map(_num, ax.texts)) if (ax.images or any(type(c).__name__ == "QuadMesh" for c in ax.collections))
+                                  and sum(map(_num, ax.texts)) >= 4 else 0) for ax in fig.axes)
     rec = {"outside_text": outside, "rotated_ticks": rotated, "legend_inside": legend_inside, "number_cells": cells}
     if outside or rotated or not legend_inside:
         raise FigureLayoutError(f"{name}: " + "; ".join(
@@ -1494,6 +1500,9 @@ def write_legend_txt(base: str, labels: list, warns=(), ylabels=(), fig=None) ->
         for a in (fig.axes if fig is not None else []):   # send_check exempts a loss against the training step or lr
             if a.get_xlabel():
                 f.write("xlabel: " + a.get_xlabel().replace("\n", "\\n") + "\n")
+        for a in (fig.axes if fig is not None else []):   # each axes' x and y as a pair: send_check reads facts, not captions
+            if a.get_xlabel() or a.get_ylabel():
+                f.write("axes: " + json.dumps({"x": a.get_xlabel(), "y": a.get_ylabel()}) + "\n")
         for lab in labels:
             f.write(lab.replace("\n", "\\n") + "\n")
     if fig is not None:     # the plotted values by artist label: a number quoted from the figure traces to it, and

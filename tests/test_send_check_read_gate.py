@@ -29,9 +29,11 @@ def fig(base, label):
 
 def test_main_session_open_of_failing_figure_refused(tmp_path, monkeypatch):
     monkeypatch.setattr(sc, "ROOT", str(tmp_path))
-    monkeypatch.setattr(sc, "committed", lambda script, blob: True)
-    p = fig(tmp_path / "curves", "best catalog model")     # a 12-01 08:15 legend name
+    monkeypatch.setattr(sc, "producer_state", lambda script, blob: "committed")
+    p = fig(tmp_path / "curves", "one\ntwo\nthree")       # a measured breach: a legend entry over two lines
     assert read(p) == 2
+    q = fig(tmp_path / "named", "best catalog model")      # a 12-01 08:15 legend name: the bookkeeping warning reads
+    assert read(q) == 0                                    # wording, a note since 2026-12-04, never a refusal
     assert read(p, agent="a0123456789abcdef") == 0       # the owner looks at its own figure freely
 
 
@@ -45,7 +47,7 @@ def test_hand_saved_image_refused(tmp_path, monkeypatch):
 def test_clean_figure_and_outside_files_pass(tmp_path, monkeypatch):
     monkeypatch.setattr(sc, "ROOT", str(tmp_path / "repo"))
     os.makedirs(tmp_path / "repo")
-    monkeypatch.setattr(sc, "committed", lambda script, blob: True)
+    monkeypatch.setattr(sc, "producer_state", lambda script, blob: "committed")
     assert read(fig(tmp_path / "repo" / "curves", "fine-tuned")) == 0
     assert read(tmp_path / "joaquins_screenshot.png") == 0
     assert read(tmp_path / "repo" / "notes.txt") == 0
