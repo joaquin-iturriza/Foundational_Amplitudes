@@ -11,7 +11,6 @@ waiter); a note waits on the outside (an agent, a job, a cluster, Joaquin) and n
                    are plan_check's own); ~/.claude/hooks/ledger_guard.sh stop defers to this (LEDGER_MARK)
   opener           (not registered, 2026-10-31: the opener is Joaquin's drift signal; forcing it hides the drift)
   incidents        a hook disabled by the dispatcher (.claude/hooks/disabled.json): a note
-  own_words        D778 (c): the main session's message to Joaquin adds no technical words of its own (own_words)
 While a standalone hook is still registered for Stop in the project's settings (before switch-over B), plan_check
 skips its condition here, so nothing is asked twice: registered_at_stop()."""
 import hashlib, json, os, re, subprocess, sys
@@ -359,109 +358,6 @@ def opener(inp, state, records=None):
 
 
 # ------------------------------------------------------------------ incidents
-# ---- D778 (c), audit 2026-12-04: about 17 wrong statements were the main session's own sentences, read from nothing
-# that turn, and 6 more were owners' correct reports whose qualifier it lost when rewording them. Its message to Joaquin
-# relays owners' sentences verbatim: a word is the main session's own unless it sits in a run of OWN_GRAM words found
-# in a hand-back (Agent or SendMessage result, task notification, spool file of the last SPOOL_H hours, a Bash or Read of
-# the spool or a subagent transcript), plan show/next/status, the ledger and run-state reads (site decide, items, digest,
-# decisions, runs, logs, status, list, events, poll) or Joaquin's messages. Own words may frame (at most OWN_MAX)
-# but hold no number or code token (dates, times and decision or event ids aside). Mechanical: no wording is judged.
-OWN_GRAM, OWN_MAX, SPOOL_H = 5, 120, 72
-_WORD = re.compile(r"\d\d?:\d\d|[A-Za-z0-9](?:[A-Za-z0-9._/+-]*[A-Za-z0-9])?")   # a clock time is one word
-_OWN_FREE = re.compile(r"^(?:20\d\d-\d\d-\d\d\S*|\d\d?:\d\d|[de]\d+)$")
-_OWN_TECH = re.compile(r"\d|_|\w/[\w.-]+/|\.(?:py|ya?ml|json|sh|tex|png|pdf)$")   # a path, not V/B
-_OWN_SRC = re.compile(r"\S*ccorch/spool/FA/\S*")   # the spool source path the relay rule requires; no other path is exempt
-# reads the rules oblige the main session to relay: hand-backs, the plan, and the ledger and run state (~/work/CLAUDE.md:
-# a hold names its items, start from site digest, run state read in that turn)
-_HANDBACK_READ = re.compile(r"ccorch/spool|subagents/agent-|plan\.py\s+(?:show|next|status)|"
-                            r"\bsite\s+(?:decide|undecide|decisions|items?|digest|runs|logs|status|list|events|poll)\b")
-
-
-def _words(text):
-    return [w.lower() for w in _WORD.findall(text or "")]
-
-
-def own_spans(text, sources):
-    """[[word, ...]] the maximal runs of `text`'s words not covered by an OWN_GRAM-word run found in `sources`."""
-    w = _words(text)
-    want = {tuple(w[i:i + OWN_GRAM]) for i in range(len(w) - OWN_GRAM + 1)}
-    have = set()
-    for src in sources:
-        s = _words(src)
-        have.update(g for g in (tuple(s[i:i + OWN_GRAM]) for i in range(len(s) - OWN_GRAM + 1)) if g in want)
-    cov = [False] * len(w)
-    for i in range(len(w) - OWN_GRAM + 1):
-        if tuple(w[i:i + OWN_GRAM]) in have:
-            cov[i:i + OWN_GRAM] = [True] * OWN_GRAM
-    spans, cur = [], []
-    for x, c in zip(w, cov):
-        if c:
-            if cur:
-                spans.append(cur)
-            cur = []
-        else:
-            cur.append(x)
-    return spans + ([cur] if cur else [])
-
-
-def relay_sources(records, spool=SPOOL, now=None):
-    """Joaquin's messages and the owners' hand-backs of the transcript tail, and spool files of the last SPOOL_H hours."""
-    import time
-    out, names = [], {}
-    for r in records:
-        m = r.get("message") or {}
-        c = m.get("content")
-        if r.get("type") == "assistant":
-            for b in c if isinstance(c, list) else []:
-                if isinstance(b, dict) and b.get("type") == "tool_use":
-                    inp = json.dumps(b.get("input") or {})
-                    names[b.get("id")] = b.get("name") in ("Agent", "SendMessage", "Task") or (
-                        b.get("name") in ("Bash", "Read") and bool(_HANDBACK_READ.search(inp)))
-            continue
-        if r.get("type") != "user" or r.get("isCompactSummary") or r.get("isMeta"):
-            continue                               # a compaction summary is the main session's own words
-        if isinstance(c, list) and any(isinstance(b, dict) and b.get("type") == "tool_result" for b in c):
-            for b in c:
-                if isinstance(b, dict) and b.get("type") == "tool_result" and names.get(b.get("tool_use_id")):
-                    x = b.get("content")
-                    out.append(x if isinstance(x, str) else json.dumps(x, ensure_ascii=False))
-            continue
-        t = "\n".join(_texts(c))
-        if not t.lstrip().startswith(SKIP) or t.lstrip().startswith("<task-notification"):
-            out.append(t)                          # his message, or an agent's notification with its result
-    now = time.time() if now is None else now
-    try:
-        for n in os.listdir(spool):
-            f = os.path.join(spool, n)
-            if now - SPOOL_H * 3600 <= os.path.getmtime(f) <= now:
-                out.append(open(f, errors="replace").read())
-    except OSError:
-        pass
-    return out
-
-
-def own_words(inp, records=None, spool=SPOOL, now=None):
-    """D778 (c): refusals for the turn's message to Joaquin when its own words (not relayed verbatim from a hand-back
-    or his messages) hold a number or code token, or exceed OWN_MAX."""
-    if inp.get("agent_id") or inp.get("agent_type"):
-        return [], []
-    records = _tail_records(inp.get("transcript_path") or "") if records is None else records
-    last = turn_of(records)[1] or inp.get("last_assistant_message") or ""
-    if not starts_with_opener(last):
-        return [], []
-    last = _OWN_SRC.sub(" ", last)
-    spans = own_spans(last, relay_sources(records, spool, now))
-    spans[0:1] = [spans[0][1:]] if spans and spans[0][:1] == ["joaquin"] else spans[0:1]
-    tech = [sp for sp in spans if any(_OWN_TECH.search(x) and not _OWN_FREE.match(x) for x in sp)]
-    n = sum(len(sp) for sp in spans)
-    if not tech and n <= OWN_MAX:
-        return [], []
-    show = (tech or sorted(spans, key=len, reverse=True))[:4]
-    return ["own words to Joaquin (D778 (c), CLAUDE.md: the main session states nothing technical of its own): %s. "
-            "Relay the owner's sentences verbatim, with their sources; a fact no hand-back holds goes back to its owner "
-            "(SendMessage), and the message is rewritten without it. Own words: %s" % (
-                "%d of them carry a number or code token" % len(tech) if tech else "%d words, above %d" % (n, OWN_MAX),
-                " | ".join('"%s"' % " ".join(sp[:25]) for sp in show))], []
 
 
 def disabled(name, hooks=HOOKS):

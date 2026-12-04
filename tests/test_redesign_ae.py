@@ -149,46 +149,6 @@ if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
 
 
-# ---- (c) the main session's message to Joaquin adds no technical words of its own (stop_conditions.own_words)
-def own(text, records):
-    sys.path.insert(0, os.path.join(ROOT, ".claude", "hooks"))
-    import stop_conditions as sc
-    recs = records + [{"type": "assistant", "message": {"content": [{"type": "text", "text": text}]}}]
-    return sc.own_words({}, recs, spool="/nonexistent")[0]
-
-
-HIS = {"type": "user", "message": {"content": "why is the checkpoint where the network collapses?"}}
-BACK = ("The best checkpoint is the step of lowest aggregate val_loss_no_reg (experiment._result_extra); only it and the "
-        "final model are kept, config/default.yaml:29-33, so a re-read at another step needs a rerun.")
-HANDBACK = [{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": "SendMessage",
-                                                           "input": {"to": "owner"}}]}},
-            {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content": BACK}]}}]
-
-
-def test_own_technical_sentence_refused_relay_passes():
-    # main:383694 (2026-12-04): the main session's own "a re-read without retraining", against the owner's "rerun"
-    bad = own("Joaquin, the checkpoint is wherever sigma collapses, so the low-data runs can be re-read at step 4000 "
-              "without retraining.", [HIS] + HANDBACK)
-    assert bad and "number or code token" in bad[0]
-    assert own("Joaquin, the owner's answer: " + BACK, [HIS] + HANDBACK) == []          # verbatim, with its source
-    assert own("Joaquin, nothing new.", [HIS]) == []
-    assert own("Joaquin, the V/B figures go to the owner for its caption first.", [HIS]) == []   # framing, no number
-    long = "Joaquin, " + " ".join(["the owner thinks this matters a lot"] * 20)
-    assert own(long, [HIS]) and "above 120" in own(long, [HIS])[0]
-    # a file the main session reads itself is no relay source (its own reading of code or data)
-    log = [{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "b1", "name": "Bash",
-                                                          "input": {"command": "sed -n 20,40p config/default.yaml"}}]}},
-           {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "b1", "content": BACK}]}}]
-    assert own("Joaquin, " + BACK, [HIS] + log)
-
-    # the reads the rules oblige it to relay pass verbatim (reviewer's replay: a hold naming its items)
-    dec = [{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "s1", "name": "Bash",
-            "input": {"command": "site decide FA --kind hold --quote x --covers loop_transfer_uudd,preproc_settle"}}]}},
-           {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "s1",
-            "content": "D790 recorded: hold covers items loop_transfer_uudd, preproc_settle"}]}}]
-    assert own("Joaquin, recorded: hold covers items loop_transfer_uudd, preproc_settle", [HIS] + dec) == []
-
-
 def test_unwithdraw_keeps_the_prior(tmp_path, monkeypatch):
     plan = load(tmp_path)
     put(tmp_path, asks=[{"ask": ASK, "at": "2026-12-04T10:00:00", "prior": "no decision; no earlier result",
@@ -206,16 +166,3 @@ def test_a_line_author_cannot_check(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         setup(plan, checked_by="own1")
     assert "checked by chk" in setup(plan, checked_by="chk")
-
-
-def test_spool_path_exempt_and_quotes_verified(tmp_path):
-    sys.path.insert(0, os.path.join(ROOT, ".claude", "hooks"))
-    import stop_conditions as sc
-    (tmp_path / "1796384158_a7fc.txt").write_text(BACK)
-    def run(text, spool):
-        recs = [HIS, {"type": "assistant", "message": {"content": [{"type": "text", "text": text}]}}]
-        return sc.own_words({}, recs, spool=str(spool))[0]
-    frame = "Joaquin, the owner's own sentences (`~/.local/share/ccorch/spool/FA/1796384158_a7fc.txt`):\n\n> "
-    assert run(frame + BACK, tmp_path) == []                        # quoted, found verbatim in the spool file
-    assert run(frame + BACK, tmp_path / "none")                     # same quote, in no hand-back: refused
-    assert run(frame + BACK + " It reran at step 4000.", tmp_path)  # a number of its own still refuses

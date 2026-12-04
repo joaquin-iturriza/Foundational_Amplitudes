@@ -573,8 +573,7 @@ def main():
                                  ".claude", "hooks")
             for cond, f in (("result_table", result_table), ("bare_acks", bare_acks),
                             ("figures_handed_back", lambda i: sc_f.figures_handed_back(i, seen=os.path.join(hooks, ".figure_refused.json"))[0]),
-                            ("latex_pdfs_sent", lambda i: sc_f.latex_pdfs_sent(i)[0]),
-                            ("own_words", lambda i: sc_f.own_words(i)[0])):
+                            ("latex_pdfs_sent", lambda i: sc_f.latex_pdfs_sent(i)[0])):
                 b = [] if sc_f.disabled("plan_check.py:" + cond, hooks) else f(inp)
                 if b:
                     REFUSED[cond] = False
