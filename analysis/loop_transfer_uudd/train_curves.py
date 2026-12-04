@@ -241,7 +241,7 @@ def collect_cells(site):
     want = sorted({f for c in cells().values() for v in c.values() for f in [*v["runs"].values(), *v.get("short", {}).values()]})
     have = json.load(open(CELLS)) if os.path.exists(CELLS) else {}
     n = 0
-    w = 20 if site == "jeanzay" else len(want)   # CC: one CPU job (its login nodes take no scripts, D544), read on a 2nd call
+    w = 10 if site == "jeanzay" else len(want)   # Jean Zay 10: 20 paths cut the command (E16099); CC: one CPU job (its login nodes take no scripts, D544), read on a 2nd call
     for i in range(0, len(want), w):
         got = site_python(RES, want[i:i + w], "LTCELLS", site=site, job=site == "ccin2p3")
         for f, r in got.items():
