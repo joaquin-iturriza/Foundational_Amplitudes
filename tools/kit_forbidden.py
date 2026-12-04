@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-"""Git guard for confidential KIT values (D787; this repo is public). The values are never printed, only file and line.
+"""Git guard for confidential KIT values (D808; this repo is public). The values are never printed, only file and line.
 
     python3 tools/kit_forbidden.py build           write the gitignored list backups/kit_2026-12-04/forbidden_values.txt
     python3 tools/kit_forbidden.py staged|push     check the staged diff / the commits a push would send (exit 2 = refused)
 
-Sources: every float in the json files under backups/kit_2026-12-04/ (our own ours_site.json and the redaction
-files excluded) and in `tools/kit_vb_limits.py summary`. Only strings with at least 5 significant digits are listed
-(repr, %.6g, %.5g), so short common numbers never match. Used by .claude/hooks/kit_value_guard.py and tools/plan.py.
+Scope (D808): only the two-loop datasets KIT sent on 2026-12-04 (foundational.zip) and results derived from them.
+Sources: floats of the json under backups/kit_2026-12-04/ derived/, data/ and figs/*.data.json, and the decimals of
+notes_kit_twoloop.txt. The earlier benchmark sets (kit_vb_limits.json, vb_limits/, V/B fits) are not confidential and
+not listed. Only strings with at least 5 significant digits are listed (repr, %.6g, %.5g), so short common numbers
+never match. Used by .claude/hooks/kit_value_guard.py and tools/plan.py.
 shortcut: a value rounded to fewer than 5 digits is not caught; extend build() if KIT values are ever quoted so."""
 import glob, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ROOT, "backups", "kit_2026-12-04")
 LIST = os.path.join(DIR, "forbidden_values.txt")
-SKIP = ("ours_site.json", "redact_patterns", "forbidden_values")
 
 
 def _floats(o):
@@ -34,18 +35,17 @@ def _sig(s):
 def build():
     vals = set()
     objs = []
-    for p in glob.glob(os.path.join(DIR, "**", "*.json"), recursive=True):
-        if not any(k in p for k in SKIP):
+    for pat in ("derived/*.json", "data/**/*.json", "figs/*.data.json"):
+        for p in glob.glob(os.path.join(DIR, pat), recursive=True):
             with open(p) as f:
                 objs.append(json.load(f))
-    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "kit_vb_limits.py"), "summary"],
-                       capture_output=True, text=True, cwd=ROOT)
-    objs.append(json.loads(r.stdout.strip().splitlines()[-1]))
-    for o in objs:
-        for x in _floats(o):
-            for s in (repr(x), "%.6g" % x, "%.5g" % x):
-                if _sig(s) >= 5:
-                    vals.add(s.lstrip("-"))
+    cand = [x for o in objs for x in _floats(o)]
+    with open(os.path.join(DIR, "notes_kit_twoloop.txt")) as f:
+        cand += [float(t) for t in re.findall(r"(?<![\w.])\d+\.\d+(?:[eE][-+]?\d+)?", f.read())]
+    for x in cand:
+        for s in (repr(x), "%.6g" % x, "%.5g" % x):
+            if _sig(s) >= 5:
+                vals.add(s.lstrip("-"))
     with open(LIST, "w") as f:
         f.write("\n".join(sorted(vals)) + "\n")
     return len(vals)

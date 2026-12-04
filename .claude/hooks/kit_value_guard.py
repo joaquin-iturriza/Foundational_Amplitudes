@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """PreToolUse (Bash): refuses `git commit` and `git push` when the staged diff (commit) or the commits being pushed
-add a line holding a confidential KIT value (D787, public repo). The list is tools/kit_forbidden.py's; a refusal names
+add a line holding a confidential KIT value (D808, public repo). The list is tools/kit_forbidden.py's; a refusal names
 file and line, never the value. A commit with -a or paths is checked against HEAD. List file absent: pass, warning."""
 import json, os, re, sys
 
@@ -25,7 +25,7 @@ def main():
     if re.search(r"\bgit\b[^;&|\n]*\bpush\b", code):
         hits += kit_forbidden.check_push()
     if hits:
-        sys.stderr.write("kit value guard: refused, a KIT value (D787) is added at %s.\n" % ", ".join(sorted(set(hits))))
+        sys.stderr.write("kit value guard: refused, a KIT value (D808) is added at %s.\n" % ", ".join(sorted(set(hits))))
         return 2
     return 0
 

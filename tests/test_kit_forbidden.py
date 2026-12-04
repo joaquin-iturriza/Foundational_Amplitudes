@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/kit_forbidden.py and .claude/hooks/kit_value_guard.py (D787): a diff or plan write adding a listed value is
+"""tools/kit_forbidden.py and .claude/hooks/kit_value_guard.py (D808): a diff or plan write adding a listed value is
 refused without printing it, ordinary text passes, an absent list passes with a warning.
 Run: python3 tests/test_kit_forbidden.py"""
 import _tmpdir  # noqa: F401

@@ -245,7 +245,7 @@ def transaction(write=True):
 
 
 def _kit_guard(text):
-    """Refuse a plan write that adds a line holding a confidential KIT value (D787); names the line, never the value."""
+    """Refuse a plan write that adds a line holding a confidential KIT value (D808); names the line, never the value."""
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
     import kit_forbidden
     try:
@@ -255,7 +255,7 @@ def _kit_guard(text):
     rx = kit_forbidden.load()
     hits = [i for i, l in enumerate(text.splitlines(), 1) if l not in old and kit_forbidden._has(rx, l)]
     if hits:
-        sys.exit("plan: refused: a KIT value (D787) would be written to %s at line(s) %s" % (
+        sys.exit("plan: refused: a KIT value (D808) would be written to %s at line(s) %s" % (
             PLAN_FILE, ", ".join(map(str, hits[:10]))))
 
 
@@ -3405,7 +3405,7 @@ def cmd_ref(a):
 
 
 def cmd_redact(a):
-    """Values that must stay out of git (KIT truth, D787) replaced in every string of the plan. The patterns come from a
+    """Values that must stay out of git (KIT truth, D808) replaced in every string of the plan. The patterns come from a
     gitignored JSON file of [regex, replacement] pairs, so neither the values nor the regexes reach a commit message; the
     replaced originals go to a gitignored file beside it, so nothing is lost."""
     top = os.path.dirname(os.path.dirname(os.path.abspath(PLAN_FILE)))
@@ -4615,7 +4615,7 @@ def main(argv=None):
         A("--verified", action="store_true", help="print the last verified commit and run nothing"))
     cmd("reopen", cmd_reopen, "a done entry back to running", ID, A("--why", required=True, help="why it reopens"))
     cmd("commit", cmd_commit, "commit plan/plan.yaml when a write left it uncommitted")
-    cmd("redact", cmd_redact, "replace values that must stay out of git (D787) in every string of the plan; the "
+    cmd("redact", cmd_redact, "replace values that must stay out of git (D808) in every string of the plan; the "
         "patterns and the originals stay in gitignored files",
         A("--patterns", required=True, help="a gitignored JSON file of [regex, replacement] pairs"),
         A("--why", required=True, help="why these values leave the plan"))
