@@ -49,3 +49,12 @@ def test_sync_site_retries_a_transient_failure(monkeypatch):
 if __name__ == "__main__":
     test_lxplus_mem_ok()
     print("ok")
+
+
+def test_site_mem_overrides_on_its_site_only():
+    import types
+    from sweep.drive import Sweep
+    s = types.SimpleNamespace(mem="40G", cpus=5, site_mem={"jeanzay": "64G"})
+    s.mem_on = lambda site: Sweep.mem_on(s, site)
+    assert Sweep.cpus_on(s, "jeanzay") == 18       # 64 / 3.75 GB per CPU
+    assert Sweep.mem_on(s, "ccin2p3") == "40G" and Sweep.cpus_on(s, "ccin2p3") == 5

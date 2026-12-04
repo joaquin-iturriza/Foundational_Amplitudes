@@ -193,6 +193,8 @@ class Sweep:
                     % (self.name, self.waves[0], self.n_startup))
         cl = self.cfg.get("cluster", {}) or {}
         self.mem = a.mem or cl.get("mem") or cl.get("request_memory") or "8G"
+        # --site-mem jeanzay=64G: a site whose page cache must hold the memmap cache (JZ at 40G re-read it, 0.41 s/step)
+        self.site_mem = dict(x.split("=", 1) for x in (getattr(a, "site_mem", None) or []))
         self.cpus = int(a.cpus or cl.get("cpus_per_task") or 4)
         self.gpu_min_mem = cl.get("gpu_min_mem")          # e.g. 24G: HTCondor keeps the trial off smaller GPUs
         if not self.gpu_min_mem and condor_floor(cl.get("requirements")):
@@ -353,12 +355,16 @@ class Sweep:
         return False
 
     # ---- one trial out
+    def mem_on(self, s):
+        return self.site_mem.get(s, self.mem)
+
     def cpus_on(self, s):
         """Jean Zay takes no --mem: host RAM comes with the CPUs (gpu_p5 gives 3750 MB per CPU (scontrol MinMemoryCPU)),
         so a trial there asks the CPUs that hold its --mem"""
-        if s not in ("jeanzay", "lxplus") or not self.mem:
+        mem = self.mem_on(s)
+        if s not in ("jeanzay", "lxplus") or not mem:
             return self.cpus
-        m = re.match(r"(\d+(?:\.\d+)?)([GM])", str(self.mem), re.I)
+        m = re.match(r"(\d+(?:\.\d+)?)([GM])", str(mem), re.I)
         gb = float(m.group(1)) / (1024 if m.group(2).upper() == "M" else 1) if m else 0
         if s == "lxplus":   # HTCondor gives 3000 MB per CPU; site submit refuses a --mem the CPUs do not hold
             return max(self.cpus, math.ceil(gb * 1024 / 3000))
@@ -380,7 +386,7 @@ class Sweep:
                 "--hdr=--cpus-per-task=%d" % self.cpus_on(s),
                 "--hdr=--job-name=%s_%04d" % (self.name[:20], idx)]
         if s != "jeanzay":   # Jean Zay's sbatch refuses any --mem (2026-12-02, catcase trials); cpus_on asks its RAM
-            args.append("--hdr=--mem=%s" % self.mem)
+            args.append("--hdr=--mem=%s" % self.mem_on(s))
         if self.gpu_min_mem:
             args.append("--hdr=--gpu-min-mem=%s" % self.gpu_min_mem)
         if site_exclude(s):   # nodes that kill every job (sites.yaml cluster.exclude)
@@ -743,6 +749,7 @@ def main():
     ap.add_argument("--wave-sizes", type=lambda v: [int(x) for x in v.split(",")],
                     help="whole waves, e.g. 3,3,2 (sum = n_trials): wave k+1 starts when waves 1..k are all observed; "
                          "overrides the config's dyhpo.waves")
+    ap.add_argument("--site-mem", nargs="+", metavar="SITE=MEM", help="host memory per site over --mem, e.g. jeanzay=64G")
     ap.add_argument("--mem"); ap.add_argument("--cpus", type=int); ap.add_argument("--hours", type=float)
     ap.add_argument("--sites", nargs="*")
     ap.add_argument("--item", required=True, help="the work item these trials belong to (`site items FA`)")
