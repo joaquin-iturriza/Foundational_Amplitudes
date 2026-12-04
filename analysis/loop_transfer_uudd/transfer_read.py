@@ -107,6 +107,13 @@ def sweep_of(fam, a, p, k):
     return f"{fam}{a}_{p}_d{k}"
 
 
+def steps_of(sweep):
+    """The training steps of a search (its config's single-fidelity t_steps), None when it has no config."""
+    import yaml
+    f = os.path.join(ROOT, "sweep", f"sweep_config_{sweep}.yaml")
+    return int(yaml.safe_load(open(f))["fidelity_schedule"]["t_steps"][0]) if sweep and os.path.exists(f) else None
+
+
 def best(sweep):
     """(trial dir name, val_loss) of a driven search's lowest-val_loss trial among its first 8 (the 8-trial search;
     Joaquin 2026-12-02: every cell read at its first 8 trials, a widened window's trials 9-16 ignored), None before any
@@ -421,7 +428,9 @@ def sofar():
     first-8 best and its two reruns) with their min-max band, the D746
     rerun only (shared standardization, parent_shared; data/transfer_read_shstd.npz); an unread cell is a gap; each
     parent's zero shot (data/transfer_zeroshot.json, zeroshot()) a dashed horizontal line in its fine-tune's colour. Numbers
-    in data/transfer_sofar.json, the first run's (per-process standardization; data/transfer_read.npz) beside them."""
+    in data/transfer_sofar.json, the first run's (per-process standardization; data/transfer_read.npz) beside them.
+    Training steps differ by cell (each cell's own, recorded as "steps"): the rerun's D_train 10^3.5 and 10^4 cells are
+    the 16000-step searches (sweep_of), drawn on a dotted segment with their own legend key."""
     import matplotlib.pyplot as plt
     import plot_style as ps
     STY = {"scr": dict(color=ps.C.blue, marker="o"), "scrvb": dict(color=ps.C.orange, marker="s"),
@@ -438,13 +447,14 @@ def sofar():
     os.makedirs(FIG, exist_ok=True)
     for p in PROBES:
         fig, ax = ps.figure(1)
-        any_part = False
+        any_part = any16 = False
         for a in STY:
             for which, (fam, f) in runs.items():
                 z = np.load(os.path.join(HERE, "data", f))
-                m, lo, hi, n = [], [], [], []
+                m, lo, hi, n, steps = [], [], [], [], []
                 for k in KS:
                     s = sweep_of(fam, a, p, k)
+                    steps.append(steps_of(s))
                     b = best(s)
                     # seeds 42-44: the search's first-8 best and its two reruns; only those with a test read count
                     ts = [t for t in ([f"{s}__{b[0]}{x}" for x in SEEDS.values()] if b else [])
@@ -454,11 +464,21 @@ def sofar():
                     m.append(st["median"] if st else np.nan)
                     lo.append(st["min"] if st else np.nan); hi.append(st["max"] if st else np.nan)
                     n.append(len(vs))
-                    out["cells"][f"{p}/{a}/d{k}/{which}"] = {"runs": ts, "med_abs_ln": st}
+                    out["cells"][f"{p}/{a}/d{k}/{which}"] = {"runs": ts, "med_abs_ln": st, "steps": steps[-1]}
                 if which == "new" and any(n):   # an arm with no cell read yet stays out of the legend
                     full = [i for i, c in enumerate(n) if c >= 3]
                     part = [i for i, c in enumerate(n) if 0 < c < 3]
-                    ax.plot(d, m, ls="-", label=SHORT[a], markevery=full, **STY[a])
+                    m = np.array(m)
+                    i8 = [i for i, t in enumerate(steps) if t != 16000]
+                    i16 = [i for i, t in enumerate(steps) if t == 16000 and n[i]]
+                    ax.plot(d[i8], m[i8], ls="-", label=SHORT[a], markevery=[j for j, i in enumerate(i8) if i in full],
+                            **STY[a])
+                    if i16:   # 16000-step cells: a dotted segment from the last 8000-step point, so the compute change shows
+                        seg = i8[-1:] + i16
+                        ax.plot(d[seg], m[seg], ls=":", color=STY[a]["color"])
+                        f16 = [i for i in i16 if i in full]
+                        ax.plot(d[f16], m[f16], ls="none", **STY[a])
+                        any16 = True
                     # a cell with fewer than 3 seeds read: open marker (repo-reviewer f407d0b67)
                     # white face on top of every line: an open marker stays open where filled ones of other arms overlap it
                     ax.plot(d[part], np.array(m)[part], ls="none", mfc="white", mew=1.5, zorder=10, **STY[a])
@@ -469,6 +489,8 @@ def sofar():
             if (zs.get(a) or {}).get("med_abs_ln") is not None:
                 # a plotted segment, not axhline, so the y range takes it in
                 ax.plot(d[[0, -1]], [zs[a]["med_abs_ln"]] * 2, color=STY[a]["color"], ls="--", label=ZSHORT[a])
+        if any16:   # legend key for the 16000-step segment
+            ax.plot([], [], ls=":", color="grey", label=r"$N_{\rm steps}=16000$")
         if any_part:   # legend key for the open markers
             ax.plot([], [], ls="none", marker="o", mfc="none", color="grey", label=r"$n_{\rm seed}<3$")
         ax.set_xscale("log"); ax.set_yscale("log")
