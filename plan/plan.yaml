@@ -36931,11 +36931,24 @@ entries:
         restart) on the'
       at: '2026-12-04T13:40:26+00:00'
       by: ac76f1bf2c08b9b3e
-    - text: 'Final setup (config/ defaults, D706/D721/D737/D738): model lgatr_slim (MuPLGATrSlim, layout 2.0, input_asym_factor
-        false)'
-      src: config/amplitudes.yaml:186
-      cited: '- model: lgatr_slim'
-      at: '2026-12-04T13:38:24+00:00'
+    - text: 'Final setup (config/ defaults, D706/D721/D737/D738): model lgatr_slim = wrappers.AmplitudeLGATrSlimMuPWrapper
+        / models.lgatr_slim_mup.MuPLGATrSlim, layout 2.0, input_asym_factor false'
+      src: config/model/lgatr_slim.yaml:1-33
+      cited: '_target_: wrappers.AmplitudeLGATrSlimMuPWrapper  token_size: 0 d_particle_hidden: 16   # fixed projection dim
+        (n_features -> d_particle_hidden), as for lloca # input_asym_factor: log|M|^2 = log A + g (wrappers._asym_mu, as config/model/lloca.yaml);
+        _initial adds the # initial-state dipoles of coloured beams, _sudakov_single the learned single log; the net''s extra
+        row is set by experiment input_asym_factor: false input_asym_sudakov_single: false input_asym_initial: false  net:
+        _target_: models.lgatr_slim_mup.MuPLGATrSlim  in_v_channels: 1        # the 4-momentum is a single Lorentz vector
+        out_v_channels: 0 hidden_v_channels: 8    # μP width axis (vector) in_s_channels: null     # set by experiment.init_data
+        = n_scalars (particle encoding + order) out_s_channels: 1       # scalar amplitude out_channels: 1         # the target
+        dimension (experiment''s sigma split and sigma stage); = out_s_channels loss: MSE               # set to training.loss
+        by base_experiment.init_model (HETEROSC: [mu, sigma] readout) hidden_s_channels: 16   # μP width axis (scalar)  num_blocks:
+        8 num_heads: 2       # L-GATr-slim: num_heads is fixed structure, NOT the μP width axis # (that''s hidden_v/s_channels).
+        With attn_ratio=2 and the (8/16) # base/delta widths, nh>2 collapses the per-head scalar dim to the # RMSNorm floor
+        (4) at both reference widths → μP base-shape assert. # nh=2 matches the validated lloca-experiments amp_slim_mup config.
+        mlp_ratio: 2 attn_ratio: 2 num_layers_mlp: 2 checkpoint_blocks: false layout: "2.0"       # upstream lgatr''s current
+        slim net (2.0.0 = main 86d3fb8; D672); "1.4.4": the net of tab:arch,'
+      at: '2026-12-04T13:40:28+00:00'
       by: ac76f1bf2c08b9b3e
     - text: 'Final setup target R: target_physics_factor, orders, antenna, dim_ref shat, dim_only, iden all on; preprocess_per_dataset
         with shared_standardization'
