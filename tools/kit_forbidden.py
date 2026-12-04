@@ -14,7 +14,14 @@ import glob, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ROOT, "backups", "kit_2026-12-04")
-LIST = os.path.join(DIR, "forbidden_values.txt")
+LIST = os.environ.get("KIT_FORBIDDEN_LIST") or os.path.join(DIR, "forbidden_values.txt")   # env: tests
+try:    # the list is gitignored: in a worktree it lives in the main checkout (the parent of the common git dir)
+    _c = subprocess.run(["git", "-C", ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                        capture_output=True, text=True).stdout.strip()
+    if _c and not os.path.exists(LIST):
+        LIST = os.path.join(os.path.dirname(_c), "backups", "kit_2026-12-04", "forbidden_values.txt")
+except OSError:
+    pass
 
 
 def _floats(o):
@@ -93,18 +100,20 @@ def hits_in_diff(diff, rx=None):
     return out
 
 
-def _git(*a):
-    return subprocess.run(["git", "-C", ROOT] + list(a), capture_output=True, text=True).stdout
+def _git(repo, *a):
+    return subprocess.run(["git", "-C", repo or ROOT] + list(a), capture_output=True, text=True).stdout
 
 
-def check_staged(extra_head=False, paths=()):
-    """extra_head: a commit with -a or paths (checked against HEAD, limited to the paths when given)."""
-    return hits_in_diff(_git("diff", "HEAD" if extra_head else "--cached", "-U0", *(["--"] + list(paths) if paths else [])))
+def check_staged(extra_head=False, paths=(), repo=None):
+    """extra_head: a commit with -a or paths (against HEAD, limited to the paths when given). repo: the repository
+    (or worktree) the git command acts on."""
+    return hits_in_diff(_git(repo, "diff", "HEAD" if extra_head else "--cached", "-U0",
+                             *(["--"] + list(paths) if paths else [])))
 
 
-def check_push():
-    up = _git("rev-parse", "--abbrev-ref", "@{u}").strip() or "origin/" + _git("branch", "--show-current").strip()
-    return hits_in_diff(_git("log", "-p", "-U0", "--format=", "%s..HEAD" % up))
+def check_push(repo=None):
+    up = _git(repo, "rev-parse", "--abbrev-ref", "@{u}").strip() or "origin/" + _git(repo, "branch", "--show-current").strip()
+    return hits_in_diff(_git(repo, "log", "-p", "-U0", "--format=", "%s..HEAD" % up))
 
 
 if __name__ == "__main__":

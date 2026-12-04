@@ -60,6 +60,39 @@ def test_plan_write_guard():
         raise AssertionError("not refused")
 
 
+def _hook(cmd, cwd):
+    env = dict(os.environ, KIT_FORBIDDEN_LIST=kf.LIST)
+    r = subprocess.run([sys.executable, os.path.join(ROOT, ".claude", "hooks", "kit_value_guard.py")], env=env,
+                       input=json.dumps({"tool_name": "Bash", "tool_input": {"command": cmd}, "cwd": cwd}),
+                       capture_output=True, text=True)
+    assert SECRET not in r.stderr
+    return r.returncode
+
+
+def test_worktree_and_main_isolation():
+    g = lambda *a, cwd: subprocess.run(["git", "-C", cwd] + list(a), check=True, capture_output=True)
+    main, wt = os.path.join(D, "main"), os.path.join(D, "wt")
+    os.makedirs(main)
+    g("init", "-q", cwd=main)
+    g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "i", cwd=main)
+    g("worktree", "add", "-q", wt, "-b", "wtb", cwd=main)
+    open(os.path.join(main, "dirty"), "w").write("x = %s\n" % SECRET)       # another agent's untracked/dirty work
+    g("add", "dirty", cwd=main)
+    open(os.path.join(wt, "ok"), "w").write("fine 1\n")
+    g("add", "ok", cwd=wt)
+    # (b) a clean worktree commit is not refused for the main checkout's staged file, from either cwd
+    assert _hook("git -C %s commit -m x" % wt, main) == 0
+    assert _hook("git commit -m x", wt) == 0
+    # (a) a worktree commit that adds a listed value is refused, by -C and by cwd
+    open(os.path.join(wt, "bad"), "w").write("y = %s\n" % SECRET)
+    g("add", "bad", cwd=wt)
+    assert _hook("git -C %s commit -m x" % wt, main) == 2
+    assert _hook("git commit -m x", wt) == 2
+    assert _hook("cd %s && git commit -m x" % wt, main) == 2
+    # and the main checkout's own staged value is refused there
+    assert _hook("git commit -m x", main) == 2
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):
