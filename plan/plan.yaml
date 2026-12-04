@@ -77044,9 +77044,9 @@ entries:
     - 9
   owner:
     agent: aa0016f602ceb0f17
-    state: stopped
+    state: closed
     since: '2026-12-03T22:04:11.990000+00:00'
-    state_at: '2026-12-04T14:47:28.191000+00:00'
+    state_at: '2026-12-04T15:19:10+00:00'
     context: 293654
     context_at: '2026-12-04T14:53:07+00:00'
   findings:
