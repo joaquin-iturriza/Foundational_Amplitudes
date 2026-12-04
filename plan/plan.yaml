@@ -30932,6 +30932,8 @@ entries:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '28': detach kit_refs_copy; agent a18609cd05e5f5890 (sidecar repair, ccj_51cd6463f7e6); CPU check ccj_cb6434792d19; then
       design revision after reviewer aa79c3f98526099d6's FIX
+    '26': agent acbab1096a993cebd (design re-check of step 26's re-recorded design); then batch final_B (6 runs, CC per site
+      pick) and the t t~ virtual lr search (sweep/drive.py sweep/sweep_config_kit_final_ttvirt.yaml)
   handoff:
     state: '2026-11-28: CLOSED (plan done @b5652d66b). Step 25 written up: sec:kit-protB, sec:kit-slide10, sec:kit-fairnlo,
       sec:kit-thrscan, sec:kit-package (notes-editor PASS after one BLOCK, watermark b5652d66b; repo-reviewer PASS on the
@@ -38061,6 +38063,7 @@ entries:
   step_waits_at:
     '27': '2026-12-04T13:45:03+00:00'
     '28': '2026-12-04T16:01:37+00:00'
+    '26': '2026-12-04T16:49:42+00:00'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
