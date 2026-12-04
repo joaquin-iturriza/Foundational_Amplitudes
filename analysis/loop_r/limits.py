@@ -101,6 +101,23 @@ def u_ioperator(p, pdg, s):
     return U
 
 
+def u_variants(p, pdg, s):
+    """the I-operator's double logs alone, U_dl = sum_{I != J} <T_I.T_J>/B l_IJ^2 / 2 (no gamma l single logs: those
+    come from expanding gamma_I/eps with (mu^2/s_IJ)^eps, a convention the poles do not fix), and U_dls = U_dl plus the
+    one-loop soft current's cross term for one gluon g between two quarks i, j (Catani-Grazzini: the double log is
+    -(C_A/2)(l_ig + l_jg - l_ij)^2, the pair sum keeps only -(C_A/2)(l_ig^2 + l_jg^2 - l_ij^2))"""
+    col, ty, M = _cmatrix(pdg)
+    L = {(I, J): np.log(s / np.abs(2 * _dot(p[:, I], p[:, J]))) for I in col for J in col if I != J}
+    dl = sum(M[a, b] * L[I, J] ** 2 / 2 for a, I in enumerate(col) for b, J in enumerate(col) if a != b)
+    out = {"dl": dl}
+    if sorted(ty) == ["g", "q", "q"]:
+        g = col[ty.index("g")]
+        i, j = [k for k in col if k != g]
+        li, lj, lij = L[i, g], L[j, g], L[i, j]
+        out["dls"] = dl - CA * (li * lj - li * lij - lj * lij + lij ** 2)
+    return out
+
+
 def _fit(x, y, deg=2, nboot=200, seed=0):
     """least-squares polynomial coefficients (highest first) and their bootstrap std over events"""
     c = np.polyfit(x, y, deg)
@@ -180,6 +197,8 @@ def collect_one(name, win, tag, kind):
         if _cmatrix(pdg)[2] is not None:
             U = u_ioperator(p, pdg, s)
             ys["r"] = c0 - U
+            for k, v in u_variants(p, pdg, s).items():
+                ys["r_" + k] = c0 - v
             out["U_median"] = float(np.median(U))
         k3 = p[:, 2, 1:]   # three-momentum of the first final (events in the partonic CM up to a z boost)
         bz = P[:, 3] / P[:, 0]
@@ -198,6 +217,8 @@ def collect_one(name, win, tag, kind):
             out["has_U"] = _cmatrix(pdg)[2] is not None
             U = u_ioperator(p, pdg, s)
             ys["r"] = c0 - U
+            for k, v in u_variants(p, pdg, s).items():
+                ys["r_" + k] = c0 - v
             out["U_median"] = float(np.median(U))
         out["ymin"] = _binned(ymin, ys)
         out["sqrts_bins"] = _binned(rs, ys)
@@ -214,8 +235,8 @@ def collect_one(name, win, tag, kind):
                                "expect_a": -CA, "what": "c0 = a L^2 + b L + c, L = ln(1/x_g); x_g < 0.1, min angle factor > 0.1"}
             if m.sum() > 50:
                 out["soft_fit"]["coef"], out["soft_fit"]["err"] = _fit(np.log(1 / xg[m]), c0[m])
-                if "r" in ys:
-                    out["soft_fit"]["coef_r"], out["soft_fit"]["err_r"] = _fit(np.log(1 / xg[m]), ys["r"][m])
+                for k in [k for k in ys if k.startswith("r")]:
+                    out["soft_fit"]["coef_" + k], out["soft_fit"]["err_" + k] = _fit(np.log(1 / xg[m]), ys[k][m])
             # quark-gluon collinear: the smallest pair is (quark, gluon), the gluon hard
             # quark-gluon collinear: a small angle factor a_qg = s s_qg / ((2p_q.P)(2p_g.P)) = (1-cos theta_qg)/2 at
             # hard energies; a small s_qg alone is mostly a soft parton (the fiducial cuts bound the angle)
@@ -230,8 +251,8 @@ def collect_one(name, win, tag, kind):
                                "what": "c0 = a l^2 + b l + c, l = ln(1/a_qg); a_qg < 0.05, x_g, x_q > 0.2"}
             if m.sum() > 50:
                 out["coll_fit"]["coef"], out["coll_fit"]["err"] = _fit(np.log(1 / amin[m]), c0[m])
-                if "r" in ys:
-                    out["coll_fit"]["coef_r"], out["coll_fit"]["err_r"] = _fit(np.log(1 / amin[m]), ys["r"][m])
+                for k in [k for k in ys if k.startswith("r")]:
+                    out["coll_fit"]["coef_" + k], out["coll_fit"]["err_" + k] = _fit(np.log(1 / amin[m]), ys[k][m])
     if kind == "heavy":
         t = [i for i, q in enumerate(pdg) if abs(q) == 6]
         m2 = _dot(p[:, t[0]], p[:, t[0]])
