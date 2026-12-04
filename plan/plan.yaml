@@ -70650,6 +70650,14 @@ entries:
       copy, then the 5 ftLvb searches by drive.py once the CPU launch-path check on the built u u~ -> d d~ g pool has passed'
     31: 'Trace the one-loop flat sampling (Joaquin 2026-12-04 ''WHAT DO YOU MEAN ONE LOOP POOLS ARE SAMPLED FLATLY''): what
       it is, when and why it came in, every one-loop pool built under it, which results rest on them'
+    32: 'Kraemer (5) on the mixture pool (D782, D785, Joaquin 2026-12-04 ''the data sampling is (or should be) more complicated
+      than that''): CPU generation probe of the u u~ -> d d~ g one-loop pool with the catalog''s mixture (sampling.virt_mixture
+      @5925cf0e8; scripts/job_ltu_qcd_pools.sh LTU_SPEC=recipes/ltu_uuddg_pools_probe.yaml LTU_TAG=_smix), hand the probe
+      numbers back; then the full _smix pool with Born re-read (LTU_VOB uubar_ddbarg_qcdborn_nlo:25-1000:_smix), pool_coverage.py
+      on it against the flat pool, copy pool + sidecars to Jean Zay and lxplus, CPU launch-path check (scrvb d4, ftLvb d4),
+      then the 30 fixed-lr runs (sweep/gen_ltu_uuddg.sh --fixed-lr configs @e649c5c18, sweep/trial_job.sh --detached --hp-idx
+      S --hp seed=S, S = 42, 43, 44; ftLvb after the L22 parent FA-jeanzay-8618318d). The flat pool FA-ccin2p3-e2734eb9 is
+      never trained on.'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -75499,6 +75507,12 @@ entries:
       if:
       - 'pools affected: list them with the results on them'
       - 'none beyond the known: say so'
+    32:
+      feeds: whether one-loop 2->2 pretraining lowers the error on one-loop u u~ -> d d~ g on V/B against scratch V/B (Kraemer
+        (5))
+      if:
+      - 'probe passes (certified, unusable <= 2%, calls per kept event ~2.75): full pool sized from its s per kept event'
+      - 'probe fails: fix the cause in the mixture path and rerun the probe'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
