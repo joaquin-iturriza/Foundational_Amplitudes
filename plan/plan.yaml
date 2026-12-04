@@ -74378,9 +74378,9 @@ entries:
     decision: D768
   owner:
     agent: aa0016f602ceb0f17
-    state: working
+    state: stopped
     since: '2026-12-03T22:04:11.990000+00:00'
-    state_at: '2026-12-04T01:02:59.689000+00:00'
+    state_at: '2026-12-04T01:04:11.430000+00:00'
     context: 195122
     context_at: '2026-12-04T00:29:16+00:00'
   findings:
