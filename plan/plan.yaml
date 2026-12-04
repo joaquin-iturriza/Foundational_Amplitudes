@@ -73253,8 +73253,10 @@ entries:
     '13': detach ltu_fttvb_drive2 (ftTvb d4-d6 searches; restarted 22:05 with the node exclude)
     '15': detach ltu_hz16k_drive4 (30 searches 16000 steps; restarted with --retry-failed '.' after 12 trials were lost on
       ccwgslurm0106)
-    '14': detach ltu_maitre_scr2 (30 Maitre scratch trials; restarted 22:05 with the node exclude, --retry-failed for the
-      ccwgslurm0106 losses); Maitre parents FA-ccin2p3-d0b9df75, FA-lxplus-4bf5efe7, FA-lxplus-3ea566d9, FA-lxplus-d7243048
+    '14': FA-jeanzay-b81893d0 FA-jeanzay-018bbeda FA-jeanzay-a5c0f8a4 FA-jeanzay-d23c5c8a FA-jeanzay-9d2f6823 FA-jeanzay-482251c4
+      FA-jeanzay-dfdba515 FA-jeanzay-6a28f125 FA-jeanzay-128db2b0 FA-jeanzay-28699cfc FA-jeanzay-56d694f2 FA-jeanzay-7773d196
+      FA-jeanzay-76087428 FA-jeanzay-8a005184 FA-jeanzay-22708507 FA-jeanzay-458b0c3f FA-jeanzay-0b8dbd02 FA-jeanzay-ea67c339  FA-ccin2p3-9f3a8fb4
+      FA-ccin2p3-18c4975f
     '18': FA-jeanzay-e7d48e5b FA-jeanzay-b9c0ed5d
     '19': FA-jeanzay-564ba337
     '8': FA-jeanzay-529af516 FA-jeanzay-6416a274 FA-jeanzay-e23c2058 FA-jeanzay-2b13ac73 FA-jeanzay-af932456 FA-jeanzay-78a474c7
@@ -73953,7 +73955,7 @@ entries:
     '11': '2026-12-03T14:03:51+00:00'
     '12': '2026-12-03T14:03:52+00:00'
     '13': '2026-12-03T21:06:51+00:00'
-    '14': '2026-12-03T21:06:49+00:00'
+    '14': '2026-12-04T00:25:48+00:00'
     '15': '2026-12-03T20:24:53+00:00'
     '9': '2026-12-03T23:25:56+00:00'
     '18': '2026-12-04T00:05:07+00:00'
