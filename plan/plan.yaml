@@ -70290,7 +70290,7 @@ entries:
     agent: a04d049c6e97e043b
     state: working
     since: '2026-12-04T02:15:20+00:00'
-    state_at: '2026-12-04T02:15:20+00:00'
+    state_at: '2026-12-04T02:15:23.066000+00:00'
     context: 73310
     context_at: '2026-12-04T02:15:24+00:00'
   designs:
@@ -74574,7 +74574,7 @@ entries:
     agent: aa0016f602ceb0f17
     state: stopped
     since: '2026-12-03T22:04:11.990000+00:00'
-    state_at: '2026-12-04T01:34:49.379000+00:00'
+    state_at: '2026-12-04T02:14:35.271000+00:00'
     context: 218828
     context_at: '2026-12-04T02:14:49+00:00'
   findings:
