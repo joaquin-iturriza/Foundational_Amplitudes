@@ -18188,6 +18188,16 @@ entries:
       (state, decisions, ruled_out, running, files), with no setup or evidence. The main session compacted 21 times in 7.4
       days. 21 promises of the form ''from now on'' or ''to stop it recurring'' were made in the same period. Scratchpad audit2/
       holds the scripts.'
+  - at: '2026-12-04T11:59:54+00:00'
+    text: '2026-12-04 D778 a-e built and in force (merge 821770997; review PASS: repo-reviewer at 92e6e77e7, claudemd-keeper
+      at 92e6e77e7). (a) plan setup: loop_transfer_uudd''s record written by a mechanical-worker (27 lines) and checked once
+      by a fresh agent: 16 OK, 11 WRONG (claims beyond the cited lines, e.g. line 22 ''the last model is also written'' while
+      config/default.yaml:32-33 says run_trial deletes it), now flagged in every brief of the entry. (b) plan handoff refuses
+      uncited --state claims (replay: briefs cc10 7 of 17, loop2 3 of 6, loop4 2 of 8 sentences uncited). (c) own_words Stop
+      check: 15 of 15 audit main-session lines refused; last 120 main-session messages 63 refused, of which about 13 false
+      by hand reading (figure counts, D_train token, a file path, an email point number, long apologies). (d) plan ask --prior:
+      D111 ''catalog_v3 only'' read from covers refused. (e) changed points computed from stored sent data: the 2026-12-04
+      scratch V/B move 0.00225 -> 0.000879 at x=4 is listed and must be named.'
   handoff:
     state: '2026-11-26: D562 audit done (step 36: removed open-ask matcher 8da026b88, reply check at Stop 8e53d6eb0, brief_guard
       cut check 2022ad363; fixed send_check axes a675aee7a; kept the rest, see finding 2026-11-25). Owner misbooking fixed:
