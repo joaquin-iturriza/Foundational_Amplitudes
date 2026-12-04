@@ -74219,6 +74219,18 @@ entries:
       rerun''. Not fixed: the y range still runs ~6 decades below the data because the 9-entry legend fits only one column
       in the standard plot box (ncol=2 drops to 1 even at the minimum font; a wider or taller canvas is reset by ps.save''s
       plot-box invariant).'
+  - at: '2026-12-04T08:09:38+00:00'
+    text: '2026-12-04 ~10:00 CET (owner aaafda9f362f229fd): (1) ltr_vb_sofar redrawn as one figure: the targets in one column,
+      the legend in the u u~ -> d d~ panel in two columns of compact arm names (68ddd6ed9; a legend cell is refused by plot_style.layout_record,
+      Joaquin 2026-11-30); drawn on the collect of 09:30; the shorter reruns are chosen on validation in 20 of 44 cells; caption
+      in scratchpad cap_vb_sofar7.txt, check_caption OK. (2) Step 26: the Maitre scratch g g -> t t~ D_train 10^3 search is
+      finished (all of its first 8 trials ended); its best is trial_0099, read on test at seeds 42-44. (3) Step 28 check (train_curves.py
+      sigcheck @c0597089c, data/sigma_check.json @ae180d929): of 411 runs with both curves, 243 end > 0.1 nats above their
+      validation-NLL minimum. In all 243, sigma''s miscalibration (dNLL - 0.5 ln(MSE_end/MSE_at_min)) is over half the rise
+      (median rise 9.1 nats, q90 266; the median mean-error part is -0.04). The mean''s validation MSE is lower at the end
+      than at the NLL minimum in 195 of 243 (MSE_end/MSE_at_min q10/q50/q90 0.59/0.92/1.07). So selection on the joint NLL
+      keeps an earlier mean, and the sigma stage warm-starts from that checkpoint (run.py:15-20). (4) The 9 tree-level V/B
+      8000-step bests have no seed-42 test read: they are sent with the step-15 batch.'
   handoff:
     state: '2026-12-04 ~08:05 CET (owner ab88f0167d0a4fa4c, closing near the context line). Done: lxplus stall fixed (drive.py
       2b06e24fa) and the drivers restarted; never-queued trials requeued (drive.py, ~/.local/bin/site refuses a run with no
