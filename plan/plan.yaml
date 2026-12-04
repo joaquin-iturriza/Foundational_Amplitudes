@@ -73422,8 +73422,7 @@ entries:
     '26': 'the next owner (hand-off 2026-12-04): trial_0099''s s43/s44 reruns ended (E15971); collect LTR_FAM=ltumk_maitre_
       LTR_SITE=jeanzay, train_curves cells, redraw'
     '27': detach ltu_collect6 (shstd/Maitre test-read collect on JZ+CC, curves on JZ/CC/lxplus)
-    '28': 'detach ltu_cells_mse (train_curves.py cells lxplus, jeanzay, ccin2p3 with val_mse_curve, 7f4bc92c0; CC submits
-      a CPU job on the first call: run ''train_curves.py cells ccin2p3'' once more to read it)'
+    '28': detach ltu_collect6 (train_curves cells ccin2p3, lxplus)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -74310,7 +74309,7 @@ entries:
     '17': '2026-12-04T04:47:24+00:00'
     '26': '2026-12-04T07:44:14+00:00'
     '27': '2026-12-04T07:55:46+00:00'
-    '28': '2026-12-04T07:04:31+00:00'
+    '28': '2026-12-04T07:55:48+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
