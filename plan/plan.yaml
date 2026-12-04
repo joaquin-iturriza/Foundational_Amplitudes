@@ -86190,10 +86190,17 @@ entries:
     answers_after: '2026-12-04T15:39:46+00:00'
     covers:
     - kit_twoloop_data
+  - said_at: '2026-12-04T18:44:10.217000+00:00'
+    text: Yes, as long as they are not in any way made public, they can go to the clusters.
+    decision: D810
+    answers_after: '2026-12-04T17:19:07+00:00'
+    covers:
+    - kit_twoloop_data
   decisions:
   - D783
   - D796
   - D797
+  - D810
   next:
     1: 'Merge branch kit2l_checks (worktrees/wt-kit2l-checks, 1ea1b73c0: three checks added to analysis/kit_twoloop/checks.py;
       numbers in the gitignored notes) once the repo-reviewer pillar passes it; the reviewer af6866df8b01322b4 holds the trunk
@@ -86258,6 +86265,8 @@ entries:
       show me how it looks like, etc?'; D797 'Keep them separated.'; finding 2026-12-04 on kit_benchmark (Bakar's email recorded)
     blocks: nothing
     blocks_steps: []
+    answered_at: '2026-12-04T18:44:10.217000+00:00'
+    decision: D810
   brief_quotes:
   - text: Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?
     said_at: 2026-12-04T11:59
@@ -86385,17 +86394,6 @@ entries:
   step_waits_at:
     '1': '2026-12-04T17:27:28+00:00'
     '2': '2026-12-04T18:12:00+00:00'
-  ask: 'Scope: which of the four two-loop proposals (ladder tree->1L->2L on u u~ g g ~80 GPU-h; H2 targets for limit extrapolation
-    ~27; t t~ 2-loop transfer from one loop ~15; g g -> H H two-loop ~10-20), and may the KIT two-loop files go to CC, Jean
-    Zay and lxplus (our clusters only) to run it?'
-  waiting_since: '2026-12-04T17:19:07+00:00'
-  searched: 'site decisions: D783 inspection local only, D787 confidential, D797 keep separated; none names training on two-loop
-    data; CLAUDE.md GPU budget'
-  ask_prior: D787 'Please, treat these datasets confidentially and if you end up using them or discuss the findings based
-    on them publically, cite the original calculations:'; D783 'Can you look into the 2 loop data? Make sure it makes sense,
-    show me how it looks like, etc?'; D797 'Keep them separated.'; finding 2026-12-04 on kit_benchmark (Bakar's email recorded)
-  blocks: nothing
-  blocks_steps: []
 - id: loop_r
   title: An R-like target for one-loop amplitudes
   question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov
