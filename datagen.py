@@ -98,6 +98,30 @@ def dest_for_role(role):
     return frozen_dir() if role in ("val", "test") else train_cache_dir()
 
 
+def pool_path(name, sqrts_min, sqrts_max, role, spec=None, seed=42):
+    """The exact file of one role's pool, as the generator names it (mg.recipe_output_path), the recipe spec's sampling
+    applied when `spec` (a recipe yaml) is given; readers take this instead of a glob that can match a flat and a
+    shaped pool of the same window."""
+    if spec:
+        import yaml
+        doc = yaml.safe_load(open(spec))
+        procs = doc["processes"] if isinstance(doc, dict) else doc
+        mg.register_recipe_processes(procs, default_sampling=doc.get("sampling") if isinstance(doc, dict) else None)
+    rec = mg.variable_energy_recipe(name, float(sqrts_min), float(sqrts_max), 1, role=role, seed=seed)
+    return mg.recipe_output_path(rec, dest_for_role(role))
+
+
+def virt_steer_tree(process):
+    """The tree entry whose C++ standalone steers a one-loop mixture pool's candidates (the entry's born_tree, the
+    same Born), None when the pool is not a mixture."""
+    cfg = mg.PROCESSES[process]
+    if mg.sampling_policy(cfg)["mode"] != "mixture":
+        return None
+    if not cfg.get("born_tree"):
+        raise ValueError(f"{process}: a one-loop mixture pool needs born_tree (the tree entry of its Born) to steer on")
+    return cfg["born_tree"]
+
+
 def _virt_standalone_dir(process):
     base = mg.PROCESSES[process]["virt_base"]
     return f"{mg.WORK_DIR}/{base}_virt_standalone"
@@ -114,6 +138,9 @@ def ensure_virt_backend(process):
     # rerun after the failure must certify it again, not generate from it (catalog_v4's first regeneration). Required
     # for catalog_v4 (v4_*) only; older standalones predate the marker.
     certified = os.path.exists(f"{sa}/.certified") or not base.startswith("v4_")
+    tree = virt_steer_tree(process)
+    if tree:   # a mixture pool's candidates are labelled by its Born's C++ tree standalone, MadLoop only on kept events
+        ensure_backend(tree)
     if glob.glob(f"{sa}/SubProcesses/P0_*/matrix2py*.so") and certified:
         return sa
     env = dict(os.environ, SETUPTOOLS_USE_DISTUTILS="stdlib")
@@ -301,7 +328,7 @@ def gen_virt_chunk(task):
         cmd += ["--sqrts-measure", str(cfg["sqrts_measure"])]
     pol = mg.sampling_policy(cfg, task.get("role"))
     if pol["mode"] == "mixture":   # sampling.virt_mixture (one-loop opt-in): the catalog's mixture, shaped on the Born
-        cmd += ["--sampling-json", json.dumps(pol, sort_keys=True)]
+        cmd += ["--sampling-json", json.dumps(pol, sort_keys=True), "--steer-tree", virt_steer_tree(process)]
     # Per-dataset α_s scan (register_scan_process sets alphas_mz/alphas_prefactor on
     # a virt scan): restore the physical α_s weighting at the scanned reference so
     # the NLO target depends on the coupling. The α_s scan shares the base virt

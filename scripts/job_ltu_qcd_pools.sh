@@ -24,22 +24,21 @@ python prebuild_recipes.py "$SPEC" --workers "${SLURM_CPUS_PER_TASK:-8}" \
 # the full run: MadLoop's Born re-read on every one-loop row (born_of_pool; must reproduce the stored target), written
 # as the row-aligned .born.npy sidecar; LTU_VOB="<entry>:<lo>-<hi> ..." (empty for the probe)
 if [ -n "${LTU_VOB:-}" ]; then
-  bash scripts/job_vob_born.sh $LTU_VOB || exit 1
+  VOB_RECIPE="$SPEC" bash scripts/job_vob_born.sh $LTU_VOB || exit 1
 fi
 python - "$SPEC" <<'PY' || exit 1
-import glob, os, sys, yaml
+import os, sys, yaml
 import numpy as np
 import datagen
 spec = yaml.safe_load(open(sys.argv[1]))
 for p in spec["processes"]:
     lo, hi = p["sqrts"]
     for role in ("train", "val", "test"):
-        d = datagen.train_cache_dir() if role == "train" else datagen.frozen_dir()
-        # LTU_TAG: the pools' sampling tag (_smix for a one-loop mixture pool, sampling.virt_mixture); exact name
-        f = sorted(glob.glob(os.path.join(d, f"{p['name']}_{lo:.0f}-{hi:.0f}GeV_{role}{os.environ.get('LTU_TAG', '')}_amplitudes.npy")))
-        if not f:
+        # the exact file the generator wrote for this spec (its sampling: _smix for a one-loop mixture pool)
+        f = datagen.pool_path(p["name"], lo, hi, role, spec=sys.argv[1])
+        if not os.path.exists(f):
             print(f"LTU_VB {p['name']} {role} MISSING"); continue
-        a = np.load(f[0], mmap_mode="r"); b = f[0][:-4] + ".born.npy"
+        a = np.load(f, mmap_mode="r"); b = f[:-4] + ".born.npy"
         if not os.path.exists(b):
             print(f"LTU_VB {p['name']} {role} n={len(a)} no_born"); continue
         vb = np.asarray(a[:, -1]) / np.load(b)

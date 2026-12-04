@@ -21,8 +21,6 @@ _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_
 source "$_CCORCH_ROOT/sites/activate.sh"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 SETUPTOOLS_USE_DISTUTILS=stdlib
 cd "$PROJECT_DIR"
-CACHE=$(python -c "import datagen; print(datagen.train_cache_dir())")
-FROZEN=$(python -c "import datagen; print(datagen.frozen_dir())")
 OUT="$SCRATCH/zz_vob_born_${SLURM_JOB_ID:-local}"
 mkdir -p "$OUT"
 SPECS=("$@"); [ ${#SPECS[@]} -gt 0 ] || read -ra SPECS <<< "${VOB_SPECS:-}"   # site submit passes no arguments: --env VOB_SPECS="p:lo-hi ..."
@@ -52,11 +50,12 @@ if [ -n "${VOB_PROBE:-}" ]; then
   pids+=($!)
 fi
 for s in "${SPECS[@]}"; do
-  IFS=: read -r p w tag <<< "$s"   # an optional third field: the pool's sampling tag (_smix for a mixture pool)
+  IFS=: read -r p w _ <<< "$s"
   base=$(python -c "import mg5_pipeline_final as mg; print(mg.PROCESSES['$p']['virt_base'])") || exit 1
   for role in train val test; do
-    d=$FROZEN; [ "$role" = train ] && d=$CACHE
-    pool="$d/${p}_${w}GeV_${role}${tag}_amplitudes.npy"
+    # the exact file the generator wrote (datagen.pool_path; VOB_RECIPE: the recipe whose sampling built it, e.g. a
+    # one-loop mixture's _smix pool; unset: the flat pool)
+    pool=$(python -c "import datagen; print(datagen.pool_path('$p', ${w%-*}, ${w#*-}, '$role', spec='${VOB_RECIPE:-}' or None))") || exit 1
     [ -e "$pool" ] || { echo "no pool $pool"; exit 1; }
     python tools/nlo_virtual_pipeline.py "$base" --born-of "$pool" --n 100000000 --out "$OUT/${p}_${w}GeV_${role}.npz" \
       > "$OUT/${p}_${role}.log" 2>&1 &
