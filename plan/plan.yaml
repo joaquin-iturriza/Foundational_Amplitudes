@@ -59635,9 +59635,6 @@ entries:
       flag a best in the window''s outer 10% (log lr) and extend that search toward the edge; score each best on the 5e5 uq2
       test events (median |log(|M|^2_pred/|M|^2_true)|, delta plots, MSE_std), curve test (tools/kit_curves.py sweep), redraw
       zng_collab_{lnratio,delta,mse} with the searched points beside the D749 versions, listing changes'
-    27: 'Follow-up profile zng_slim_speed2 (~0.3 GPU-h): slim at 4 heads (fast attention kernel) and Suprio''s settings combined,
-      on a V100 and an A100; answer Joaquin with the numbers. Also relay Suprio''s questions: his slim heads, GPU, float32/64,
-      whole-run time.'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -60136,11 +60133,6 @@ entries:
       if:
       - 'best beats its D749 run by >1.51x val MSE: the figures take the searched point'
       - 'within 1.51x: the D749 point stands'
-    27:
-      feeds: why slim is slower than LLoCa against Suprio's figure
-      if:
-      - 'slim at 4 heads or his settings reach 0.95-1.01: report the cause'
-      - 'still >=1.5: report and ask Suprio''s GPU, heads, dtype, timing'
   owner:
     agent: a052f8ccecf951a28
     state: working
@@ -69524,7 +69516,6 @@ entries:
     '23': 'the main session sending them: figures and captions handed back by the owner 2026-12-04 (806866068)'
     '25': the driver detach zng123_lr_search3 (Jean Zay sync, then drive.py over the six searches; its DONE/FAIL event when
       all 48 trials end)
-    '27': FA-ccin2p3-b5017ee7 FA-jeanzay-e7b8c843
   handoff:
     state: '2026-12-04 ~02:30. D771 Z+1g..3g lr-only searches (configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_search.yaml
       @c1dc42933, design PASS; windows [c/3,3c], c = 2e-3 / 4e-3 / 6e-3 at n=1/2/3, same for both networks, reasons in each
