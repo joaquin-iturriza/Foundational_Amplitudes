@@ -16549,6 +16549,7 @@ entries:
       probe_site tries ssh before DOWN), 2026-11-24
     '35': the guardrails entry's fixes to submit_guard placement (--check counted as a submission) and the reserve/spend registration,
       then 2026-12-10 re-measure
+    '36': four transcript-tracing forks of this owner (ad0abf938c2ae9147, a6257b16cdcb6cfd0, a0c0b8a12c66a99c4, a3eb492b0777ea3b0)
   owner:
     agent: a90695a1f82c77825
     state: working
@@ -18178,6 +18179,8 @@ entries:
       ignoring what I ask from you
     said_at: 2026-12-04T10:15
     at: '2026-12-04T10:16:23+00:00'
+  step_waits_at:
+    '36': '2026-12-04T10:25:38+00:00'
 - id: error_correlates
   title: What correlates with the error and the predicted uncertainty
   question: Beyond the largest |eta| and the collinearity (smallest pair invariant over s_hat), which event and process quantities
