@@ -1491,6 +1491,9 @@ def write_legend_txt(base: str, labels: list, warns=(), ylabels=(), fig=None) ->
         for y in ylabels:   # send_check reads these: a figure whose y axis is the training objective is refused
             if y:
                 f.write("ylabel: " + y.replace("\n", "\\n") + "\n")
+        for a in (fig.axes if fig is not None else []):   # send_check exempts a loss against the training step or lr
+            if a.get_xlabel():
+                f.write("xlabel: " + a.get_xlabel().replace("\n", "\\n") + "\n")
         for lab in labels:
             f.write(lab.replace("\n", "\\n") + "\n")
     if fig is not None:     # the plotted values by artist label: a number quoted from the figure traces to it, and

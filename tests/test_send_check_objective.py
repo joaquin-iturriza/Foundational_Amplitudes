@@ -42,3 +42,25 @@ def test_loss_against_lr_or_step_allowed_but_against_dtrain_refused(tmp_path):
     with open(tmp_path / "lr.legend.txt", "a") as f:
         f.write("xlabel: $\\eta$\n")
     assert send_check.objective_findings({"file_path": p}, str(tmp_path)) == []
+
+
+def test_training_curve_exempt_by_caption_against_or_xlabel_line(tmp_path):
+    p = _fig(tmp_path, "curve", "$\\langle(y_{\\rm pred}-y_{\\rm true})^2/2\\sigma^2+\\ln\\sigma\\rangle$")
+    ti = lambda cap: {"file_path": p, "caption": cap}
+    cap = "<(y_pred - y_true)^2 / 2 sigma^2 + ln sigma> against training step, validation, 2 seeds"
+    assert send_check.objective_findings(ti(cap), str(tmp_path)) == []
+    assert send_check.objective_findings(ti("val loss against the training step; lowest marked"), str(tmp_path)) == []
+    assert send_check.objective_findings(ti("val loss against $D_{\\rm train}$, 3 seeds"), str(tmp_path))
+    with open(tmp_path / "curve.legend.txt", "a") as f:
+        f.write("xlabel: training step\n")
+    assert send_check.objective_findings({"file_path": p}, str(tmp_path)) == []
+    assert send_check.read_legend(p)[3] == ["entry"]
+
+
+def test_real_zng_collab_curve():
+    root = os.path.join(os.path.dirname(__file__), "..")
+    p = "analysis/preproc_settle/figs/zng_collab_nll_lloca_n2.png"
+    if not send_check.ylabels(os.path.join(root, p)):
+        return
+    cap = "<(y_pred - y_true)^2 / 2 sigma^2 + ln sigma> against training step, validation, lowest checkpoint"
+    assert send_check.objective_findings({"file_path": p, "caption": cap}, root) == []

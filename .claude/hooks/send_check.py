@@ -325,7 +325,7 @@ def read_legend(path):
             script, _, blob = line[len("# producer: "):].rpartition(" ")
         elif line.startswith("# warn: "):
             warns.append(line[len("# warn: "):])
-        elif line.strip() and not line.startswith(("ylabel: ", "#")):
+        elif line.strip() and not line.startswith(("ylabel: ", "xlabel: ", "#")):
             labels.append(line)
     return script, blob, warns, labels
 
@@ -343,12 +343,12 @@ def ylabels(path, key="ylabel: "):
 
 # a loss against the learning rate (an HPO search) or the training step (a training curve) is no result axis (Joaquin 2026-12-04)
 LR_STEP_X = re.compile(r"\\eta\b|\u03b7|learning rate|training step|N_\{?\\rm steps|\bsteps?\b", re.I)
-CAPTION_X = re.compile(r"\bx\s*(?:axis|-axis)?\s*[:=]\s*([^,;.]*)", re.I)
+CAPTION_X = re.compile(r"\bx\s*(?:axis|-axis)?\s*[:=]\s*([^,;.]*)|\bagainst\s+(?:the\s+)?([^,;.]*)", re.I)
 
 
 def lr_or_step_x(p, tool_input):
     """True when the figure's x axis is the learning rate or the training step: its xlabel line, else the caption's x part."""
-    xs = ylabels(p, "xlabel: ") or [m.group(1) for c in _captions(tool_input) for m in CAPTION_X.finditer(c)]
+    xs = ylabels(p, "xlabel: ") or [m.group(1) or m.group(2) for c in _captions(tool_input) for m in CAPTION_X.finditer(c)]
     return any(LR_STEP_X.search(x) for x in xs)
 
 
