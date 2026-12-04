@@ -75830,6 +75830,10 @@ entries:
       2.25e-3/1.01e-3/1.81e-4, scr 7.11e-3/5.99e-3/2.55e-3; g g -> t t~ ftTLvb 3.21e-3/4.15e-4/1.60e-4 vs ftTL 5.13e-3/4.10e-4/1.59e-4,
       scrvb 2.25e-3/3.41e-4/9.72e-5, scr 1.68e-3/3.53e-4/7.27e-4. No verdict (band read not done); 16k cells and tree-level
       V/B not read yet.'
+    deferred:
+      why: 'SUPERSEDED: per-target figures went 00:28-01:20Z; numbers replaced by ltr_vb_sofar.png (12-04 11:15Z, all 90 cells
+        at 3 seeds)'
+      at: '2026-12-04T15:00:37+00:00'
   - at: '2026-12-04T01:16:57+00:00'
     text: '2026-12-04 ~03:15 CET (owner a1e694dfc6b8df9c3): (1) Joaquin 2026-12-04 ''Until we have the 16k results use the
       8k ones'': transfer_read.cell_sweeps (a5e5ecdd5) reads a D_train 10^3.5/10^4 cell from its 8000-step search until the
