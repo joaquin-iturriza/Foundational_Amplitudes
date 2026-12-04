@@ -86221,9 +86221,6 @@ entries:
   - D812
   - D814
   next:
-    1: 'Merge branch kit2l_checks (worktrees/wt-kit2l-checks, aea13768a: analysis/kit_twoloop checks; numbers in the gitignored
-      notes) once the repo-reviewer passes it (reviewer a3bd1940823455648, launched 2026-12-04 21:15 for kit2l_checks and
-      kit2l_transfer; the earlier af6866df8b01322b4 is stopped); then remove the worktree with scripts/remove_worktree.sh'
     2: 'Main session: cold-read and send Joaquin the two redrawn u u~ g g histograms (backups/kit_2026-12-04/figs/uugg_H2_hist.png,
       uugg_born_ratio_hist.png) beside the versions they replace (scratchpad oldfigs/), with their captions and Changed points'
     3: 'Two-loop transfer study (D811, D812, D814, D816): branch kit2l_transfer @6adcfdbab (worktrees/wt-kit2l-transfer, not
@@ -86431,11 +86428,6 @@ entries:
     checked_by: a9b197700c2af48cb
     checked_at: '2026-12-04T12:03:27+00:00'
   step_why:
-    1:
-      feeds: whether KIT's two-loop data make sense (D783), results kept out of the pushed repo (D787, D797)
-      if:
-      - 'reviewer passes: merge, remove worktree'
-      - 'reviewer asks for changes: fix on kit2l_checks, continue that reviewer'
     2:
       feeds: D783 'Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?'
       if:
@@ -86449,7 +86441,6 @@ entries:
   step_waits:
     '2': the main session's cold read of the redrawn histograms (backups/kit_2026-12-04/figs/uugg_H2_hist.png, uugg_born_ratio_hist.png),
       handed back at 35aaff1ec
-    '1': agent a3bd1940823455648
     '3': agent a3bd1940823455648
   step_waits_at:
     '1': '2026-12-04T20:14:53+00:00'
