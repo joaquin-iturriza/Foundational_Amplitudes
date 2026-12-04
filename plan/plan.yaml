@@ -86298,3 +86298,28 @@ entries:
     show me how it looks like, etc?'; D797 'Keep them separated.'; finding 2026-12-04 on kit_benchmark (Bakar's email recorded)
   blocks: nothing
   blocks_steps: *id006
+- id: loop_r
+  title: An R-like target for one-loop amplitudes
+  question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov
+    logs), and does dividing it out of V/B, a la R, beat plain V/B on the bulk and in the limits?
+  status: waiting_user
+  quotes: []
+  decisions: []
+  next: Read V/B against each limit variable (s_ij/s_hat, beta, sqrt s) on our one-loop pools (u u~ -> d d~ g mixture pool,
+    the 2->2 targets) and the KIT t t~ file, against the universal terms from the literature (Catani I-operator, Catani-Dittmaier-Trocsanyi
+    massive terms); report which survive with figures, then propose the R-like loop factor's definition
+  done_when: null
+  notes_ref: null
+  match: lr_*,loopr_*
+  evidence:
+    runs: []
+    commit: null
+    paths: []
+  dead_ends: []
+  asks:
+  - ask: 'Scope: start an R-like loop target entry?'
+    at: '2026-12-04T17:42:14+00:00'
+    searched: his 2026-12-04 message on dividing out a la R
+  ask: 'Scope: start an R-like loop target entry?'
+  waiting_since: '2026-12-04T17:42:14+00:00'
+  searched: his 2026-12-04 message on dividing out a la R
