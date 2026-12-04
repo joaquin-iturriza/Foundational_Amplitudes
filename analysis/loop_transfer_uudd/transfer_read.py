@@ -428,6 +428,9 @@ def sofar():
            "ftT": dict(color=ps.C.green, marker="^"), "ftTL": dict(color=ps.C.vermillion, marker="D"),
            "ftTvb": dict(color=ps.C.sky, marker="v"), "ftTLvb": dict(color=ps.C.purple, marker="P")}
     runs = {"new": ("ltumk_shstd_", "transfer_read_shstd.npz"), "old": ("ltumk_slim_", "transfer_read.npz")}
+    # `sofar vb`: the V/B arms beside the R arms (Joaquin 2026-12-04 'Can you send the results that are there already
+    # for V/B??'), its own figure: ltr_sofar_<target> stays the standardization comparison already sent
+    BASE = "ltr_vb_sofar" if sys.argv[2:3] == ["vb"] else "ltr_sofar"
     out = {"src": "analysis/loop_transfer_uudd/transfer_read.py sofar", "seeds": [42, 43, 44], "cells": {}}
     # one figure per target, shared standardization only (Joaquin 2026-12-03 'can you just send the new runs? those
     # plots you sent are unreadable'); the per-process-standardization cells stay in the json only
@@ -474,7 +477,7 @@ def sofar():
         ps.layout(fig); ps.apply_headroom(fig)
         ps.legend(ax, "lower left")
         ps.make_room(ax)
-        ps.save(fig, os.path.join(FIG, f"ltr_sofar_{p}")); plt.close(fig)
+        ps.save(fig, os.path.join(FIG, f"{BASE}_{p}")); plt.close(fig)
     json.dump(out, open(os.path.join(HERE, "data", "transfer_sofar.json"), "w"), indent=1)
 
 # step 21 (design passed 2026-12-03 16:59): why the D746 rerun is worse; per cell the first run's best trial
