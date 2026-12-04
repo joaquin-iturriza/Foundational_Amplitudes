@@ -30978,6 +30978,7 @@ entries:
       reported): a run is listed apart only when validation and training mu-MSE both sit above 5x their running minimum at
       one evaluation and the final validation stays above 2x the minimum before it; recorded in the step-26 design (PASS 2026-12-04
       ~18:50). final_A''s training curves re-read (kit_curves runs, CPU job ccj_72a9eb4dd695) to apply it.'
+    sent: 2026-12-04T17:30
   - at: '2026-12-04T17:27:17+00:00'
     text: '2026-12-04 ~19:20 which t t~ one-loop limits survive in V/B (Joaquin 2026-12-04 ''if there are any, I''m not sure''),
       truth only, KIT file (9e5 events, every hard_test stratum + bulk_test; tools/kit_vb_limits.py @388978da8, data kit_vb_limits.json
@@ -30986,6 +30987,7 @@ entries:
       22 at 515 GeV to 191 at 45 TeV, B flat; fit over sqrt s > 2 TeV V/B = 1.33 L^2 + 1.47 L + 11.5, L = ln(s/m_t^2): the
       double log survives (coefficient near C_F = 4/3, not checked to be exact). No negative V/B. Figures analysis/kit_benchmark/figs/vb_limits/vb_{threshold,sudakov}.png,
       sent to the main session with the question whether to build a preprocessing for them (nothing designed).'
+    sent: 2026-12-04T17:30
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '28': agent a18609cd05e5f5890 (sidecar repair, listing ccj_51cd6463f7e6 slurm 65844693, 7200 s); CPU check ccj_cb6434792d19;
