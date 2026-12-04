@@ -15848,7 +15848,7 @@ entries:
     - FA-ccin2p3-6d9a278c
     - FA-ccin2p3-979df241
     - FA-ccin2p3-b0d50405
-    commit: d2bdd1a8d
+    commit: 2767c212c
     paths:
     - .claude/hooks/context_guard.py
     - .claude/hooks/notification_absorb.py
@@ -16126,6 +16126,8 @@ entries:
     - 'worktrees/wt-intent tools/plan.py + .claude/hooks/send_check.py (6c00befdd, 35d1f7206: plan intent, intent first in
       briefs, send_check refuses a rejected producer; replay: control_score.py figure refused, heldout_per_process.py passes,
       fabricated quote refused)'
+    - 'worktrees/wt-redesign-ae (branch redesign-ae): D778 a-e built, 2767c212c code+tests, f41a1c86d brief and references;
+      in review (repo-reviewer, claudemd-keeper) before merge'
     - 'write-up 2026-11-04 (docs/results.tex sec:agent-redesign, a72fb682; tools d30cb3aa: push_replay --revert/--until, main_turns
       --until, compaction_replay --until + JSON line, model_trial report JSON line): cut 1 over the 40 agents 2026-11-02T05:14Z..2026-11-04T19:00Z:
       replay/recorded 0.999, 0 off by 5%; per call 10802 -> 8111 tokens, median agent 6024 -> 4372, 17.13M -> 12.85M token-calls.
