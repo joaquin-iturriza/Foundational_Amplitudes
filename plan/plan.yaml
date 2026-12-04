@@ -73449,6 +73449,7 @@ entries:
       clean 05:40); then sofar
     '24': detach ltu_short_reads (JZ/CC test-read collects of both families and curve reads; all 132 reruns COMPLETED, polled
       06:14)
+    '26': FA-lxplus-7f4da51d FA-lxplus-189bab7e
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -74282,6 +74283,7 @@ entries:
     '16': '2026-12-04T03:49:33+00:00'
     '17': '2026-12-04T04:47:24+00:00'
     '24': '2026-12-04T05:20:32+00:00'
+    '26': '2026-12-04T05:22:24+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
