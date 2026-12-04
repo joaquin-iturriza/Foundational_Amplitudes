@@ -16594,9 +16594,9 @@ entries:
       points
   owner:
     agent: adb83e7412643ed9d
-    state: working
+    state: stopped
     since: '2026-12-04T13:57:37+00:00'
-    state_at: '2026-12-04T14:05:37+00:00'
+    state_at: '2026-12-04T14:15:20.293000+00:00'
     context: 199121
     context_at: '2026-12-04T14:11:49+00:00'
   designs:
@@ -28941,9 +28941,9 @@ entries:
     - 28
   owner:
     agent: ac76f1bf2c08b9b3e
-    state: stopped
+    state: working
     since: '2026-12-04T13:29:21.982000+00:00'
-    state_at: '2026-12-04T13:57:19.650000+00:00'
+    state_at: '2026-12-04T14:20:04+00:00'
     context: 278497
     context_at: '2026-12-04T14:11:51+00:00'
   findings:
@@ -60990,7 +60990,7 @@ entries:
     agent: a052f8ccecf951a28
     state: working
     since: '2026-12-04T01:57:09.639000+00:00'
-    state_at: '2026-12-04T14:14:07.934000+00:00'
+    state_at: '2026-12-04T14:19:29.633000+00:00'
     context: 187022
     context_at: '2026-12-04T14:19:40+00:00'
   designs:
@@ -71214,7 +71214,7 @@ entries:
     agent: a31bf907b176f3d9e
     state: working
     since: '2026-12-04T13:31:08.062000+00:00'
-    state_at: '2026-12-04T14:12:39.577000+00:00'
+    state_at: '2026-12-04T14:20:01.717000+00:00'
     context: 296529
     context_at: '2026-12-04T14:20:05+00:00'
   designs:
@@ -76485,7 +76485,7 @@ entries:
     agent: aa0016f602ceb0f17
     state: working
     since: '2026-12-03T22:04:11.990000+00:00'
-    state_at: '2026-12-04T14:13:27.986000+00:00'
+    state_at: '2026-12-04T14:19:30.961000+00:00'
     context: 281758
     context_at: '2026-12-04T14:19:42+00:00'
   findings:
