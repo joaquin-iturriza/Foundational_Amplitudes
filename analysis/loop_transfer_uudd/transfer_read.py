@@ -51,6 +51,8 @@ SSEEDS = {s: f"_rerunshort_s{s}" for s in (42, 43, 44)}
 SHORT = {"scr": "scratch on $V$", "scrvb": r"scratch on $V/B$, $\times B$", "ftT": "tree-level pretrained",
          "ftTL": "tree + one-loop pretrained",
          "ftTvb": r"tree-level pretrained, $V/B$", "ftTLvb": r"tree + one-loop pretrained, $V/B$"}   # one line each in the three-panel figure; the caption gives the data
+TINY = {"scr": "scratch, $V$", "scrvb": "scratch, $V/B$", "ftT": "tree, $V$", "ftTL": "tree+loop, $V$",
+        "ftTvb": "tree, $V/B$", "ftTLvb": "tree+loop, $V/B$"}   # sofar: two legend columns fit one plot box; the caption defines them
 YLAB = r"$\mathrm{med}\,|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$"
 DVB = r"$\mathrm{med}\,|V_{\rm pred}-V_{\rm true}|/B$"
 
@@ -511,14 +513,17 @@ def sofar():
     # for V/B??'), its own figure: ltr_sofar_<target> stays the standardization comparison already sent
     BASE = "ltr_vb_sofar" if sys.argv[2:3] == ["vb"] else "ltr_sofar"
     out = {"src": "analysis/loop_transfer_uudd/transfer_read.py sofar", "seeds": [42, 43, 44], "cells": {}}
-    # one figure per target, shared standardization only (Joaquin 2026-12-03 'can you just send the new runs? those
+    # shared standardization only (Joaquin 2026-12-03 'can you just send the new runs? those
     # plots you sent are unreadable'); the per-process-standardization cells stay in the json only
     d = np.array([10 ** (k / 2) for k in KS])
     os.makedirs(FIG, exist_ok=True)
-    for p in PROBES:
-        fig, ax = ps.figure(1)
-        any_part = any16 = any8 = any_short = False
-        part_marker = "o"
+    # one figure, one panel per target in one column (figure-style: three panels never 3 or 4 across, and a legend in
+    # a spare cell is refused, Joaquin 2026-11-30, plot_style.layout_record); the legend in one panel in two columns of
+    # the compact names, so the y range stays near the data
+    fig, panels = ps.figure(1, 3)
+    any_part = any16 = any8 = any_short = False
+    part_marker = "o"
+    for p, ax in zip(PROBES, panels):
         for a in STY:
             for which, (fam, f) in runs.items():
                 z = np.load(os.path.join(HERE, "data", f))
@@ -550,7 +555,7 @@ def sofar():
                     # the design's horizon (2816, 4576, 8000 steps at 10^2..10^3) solid; at 10^3.5 and 10^4 each cell
                     # joins the previous point dotted when it ran 16000 steps, dashed when it is the 8000-step stand-in
                     i8 = [i for i in range(len(KS)) if KS[i] < 7]
-                    ax.plot(d[i8], m[i8], ls="-", label=SHORT[a], markevery=[j for j, i in enumerate(i8) if i in full],
+                    ax.plot(d[i8], m[i8], ls="-", label=TINY[a], markevery=[j for j, i in enumerate(i8) if i in full],
                             **STY[a])
                     for i in range(len(KS)):
                         if KS[i] < 7 or not n[i]:
@@ -579,25 +584,26 @@ def sofar():
             if (zs.get(a) or {}).get("med_abs_ln") is not None:
                 # a plotted segment, not axhline, so the y range takes it in
                 ax.plot(d[[0, -1]], [zs[a]["med_abs_ln"]] * 2, color=STY[a]["color"], ls="--", label=ZSHORT[a])
-        if any16:   # legend key for the 16000-step segment
-            ax.plot([], [], ls="-.", color="grey", label=r"$N_{\rm steps}=16000$")
-        if any8:   # legend key for the 8000-step stand-ins at 10^3.5, 10^4
-            ax.plot([], [], ls="--", color="grey", label=r"$N_{\rm steps}=8000$")
-        if any_short:   # legend key for the short reruns
-            ax.plot([], [], ls="none", marker="o", mfc="none", mec="black", mew=1.0,
-                    ms=2.0 * plt.rcParams["lines.markersize"], label="shorter rerun")   # short, so the legend fits two columns (the caption says how it was chosen)
-        if any_part:   # legend key for the open markers
-            ax.plot([], [], ls="none", marker=part_marker, mfc="none", color="grey", label=r"$n_{\rm seed}<3$")
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(YLAB)
         ps.process_label(ax, LAB[p])
-        ps.layout(fig); ps.apply_headroom(fig)
-        # the corner covering the fewest points (cold read 2026-12-04: lower left stretched the y range 6-7 decades below
-        # the data); make_room then grows the range only as far as that corner needs
-        # two columns (cold read 2026-12-04: one column stretched the range 6-7 decades below the data)
-        ps.legend(ax, "lower left", ncol=2)
-        ps.make_room(ax)
-        ps.save(fig, os.path.join(FIG, f"{BASE}_{p}")); plt.close(fig)
+    ax = panels[0]   # the style keys, once, on one panel's handles (empty lines: no effect on its limits)
+    if any16:   # legend key for the 16000-step segment
+        ax.plot([], [], ls="-.", color="grey", label=r"$N_{\rm steps}=16000$")
+    if any8:   # legend key for the 8000-step stand-ins at 10^3.5, 10^4
+        ax.plot([], [], ls="--", color="grey", label=r"$N_{\rm steps}=8000$")
+    if any_short:   # legend key for the short reruns
+        ax.plot([], [], ls="none", marker="o", mfc="none", mec="black", mew=1.0,
+                ms=2.0 * plt.rcParams["lines.markersize"], label="shorter rerun")
+    if any_part:   # legend key for the open markers
+        ax.plot([], [], ls="none", marker=part_marker, mfc="none", color="grey", label=r"$n_{\rm seed}<3$")
+    hl = {}
+    for a_ in panels:
+        for h, l in zip(*a_.get_legend_handles_labels()):
+            hl.setdefault(l, h)
+    ps.layout(fig); ps.apply_headroom(fig)   # legend_free needs the final plot box
+    ps.legend_free(panels[0], handles=list(hl.values()), labels=list(hl), ncol=2)
+    ps.save(fig, os.path.join(FIG, BASE)); plt.close(fig)
     json.dump(out, open(os.path.join(HERE, "data", "transfer_sofar.json"), "w"), indent=1)
 
 # step 21 (design passed 2026-12-03 16:59): why the D746 rerun is worse; per cell the first run's best trial
