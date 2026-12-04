@@ -1,8 +1,8 @@
 """Which universal one-loop terms survive in V/B on our own one-loop pools (plan loop_r; Joaquin 2026-12-04, D805:
 "we want something a la R that handles loops"). Truth only, no model.
 
-Per pool, per event: c0 = V/B (the stored target over its Born sidecar; divided by alpha_s(sqrt s)/2pi for pools made
-with per_event_alphas; minus C_F(3 ln(s/m^2)+5) for pools made before D111 that stored it), mu^2 = s
+Per pool, per event: c0 = V/B (the stored target over its Born sidecar, which carry the same alpha_s/2pi; minus
+C_F(3 ln(s/m^2)+5) for pools made before D111 that stored it), mu^2 = s
 (tools/nlo_conventions.py). Against it, the closed-form universal terms:
   * massless legs, colour correlations known (<= 3 coloured partons, or u u~ -> d d~ through one s-channel gluon):
     U = -<I>_0/B, the eps^0 part of Catani-Seymour's I-operator at mu^2 = s,
@@ -153,8 +153,8 @@ def _load(name, win, tag):
     i0 = 0
     for u in used:
         sl = slice(i0, i0 + u["n"]); i0 += u["n"]
-        if u["per_event_alphas"]:
-            c0[sl] /= C.alphas_1loop(np.sqrt(s[sl])) / (2 * np.pi)
+        # no alpha_s division: per_event_alphas pools carry alpha_s/2pi in V and in their Born sidecar alike, so V/B is
+        # c0 itself (e+e- -> u u~: V/B = C_F(pi^2-8) = 2.49 on every row, par:vob_pools; dividing gave 166 here)
         m = next((m for m in (u["m_finals"] or []) if m and m > 0), 0.0)
         u["shift"] = bool(m and u["created"] and u["created"][:16] < D111 and not name.startswith("v3_"))
         if u["shift"]:
