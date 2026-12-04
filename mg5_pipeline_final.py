@@ -3240,6 +3240,9 @@ DEFAULT_SAMPLING = {
 }
 
 
+_VIRT_UNSHAPED_SAID = set()
+
+
 def sampling_policy(cfg, role=None):
     """The effective sampling dict of a catalog entry (defaults filled in). Every role
     samples the same distribution: a shaped (mixture) entry shapes its val/test pools
@@ -3247,7 +3250,15 @@ def sampling_policy(cfg, role=None):
     trained (until this change val/test were forced flat, and the model was scored on
     a measure it never trained on). One-loop (MadLoop) entries are never shaped."""
     pol = dict(DEFAULT_SAMPLING); pol.update(cfg.get("sampling") or {})
-    if cfg.get("kind") == "virt" or float(pol.get("f_flat", 0)) <= 0:
+    virt_mix = cfg.get("kind") == "virt" and pol["mode"] == "mixture" and bool(pol.get("virt_mixture"))
+    if cfg.get("kind") == "virt" and pol["mode"] == "mixture" and not virt_mix and \
+            cfg.get("virt_base") not in _VIRT_UNSHAPED_SAID:
+        # a recipe asking the mixture for a one-loop pool without the opt-in gets uniform sqrt(s) x RAMBO under the cuts
+        _VIRT_UNSHAPED_SAID.add(cfg.get("virt_base"))
+        print(f"[SAMPLING] {cfg.get('virt_base')} one loop: the recipe's mixture is NOT applied (one-loop pools are shaped "
+              "only with sampling.virt_mixture: true): sqrt(s) uniform, RAMBO flat phase space, fiducial cuts by "
+              "rejection", flush=True)
+    if (cfg.get("kind") == "virt" and not virt_mix) or float(pol.get("f_flat", 0)) <= 0:
         pol["mode"] = "flat"
     if pol.get("flat_range"):
         # the quota-filled flat part's constants enter the policy, hence the recipe id (absent without flat_range)

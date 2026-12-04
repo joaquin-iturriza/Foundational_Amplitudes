@@ -55,3 +55,12 @@ if __name__ == "__main__":
     del mg.PROCESSES["ee_uu"]["sampling"]
     assert "sampling" in rv and "sampling" in rt and "_smix" in mg.recipe_output_path(rt, ".") and "_smix" in mg.recipe_output_path(rv, ".")
     print("[sampling] ok")
+
+
+def test_virt_mixture_is_opt_in():
+    """A one-loop entry stays flat under a recipe's mixture unless sampling.virt_mixture is set (plan
+    loop_transfer_uudd step 29): existing one-loop pools keep their policy and recipe id."""
+    import mg5_pipeline_final as mg
+    v = {"kind": "virt", "virt_base": "t_virt_opt_in"}
+    assert mg.sampling_policy(dict(v, sampling={"mode": "mixture"}))["mode"] == "flat"
+    assert mg.sampling_policy(dict(v, sampling={"mode": "mixture", "virt_mixture": True}))["mode"] == "mixture"

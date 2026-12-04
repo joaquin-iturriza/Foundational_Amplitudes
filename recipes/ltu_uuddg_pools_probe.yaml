@@ -1,5 +1,7 @@
 # plan loop_transfer_uudd step 29: the generation probe of recipes/ltu_uuddg_pools.yaml (standalone build the full run
 # reuses, pole certification, time per point), under its own name (<entry>__probe), so no target pool is written from it.
-sampling: {mode: mixture}
+# the catalog's mixture applied to this one-loop pool (Joaquin 2026-12-04: "the data sampling is (or should be) more
+# complicated than that"): sampling.virt_mixture, shaped on MadLoop's Born (tools/nlo_virtual_pipeline.py)
+sampling: {mode: mixture, virt_mixture: true}
 processes:
   - {name: uubar_ddbarg_qcdborn_nlo__probe, base: uubar_ddbarg_qcdborn_nlo, sqrts: [25, 1000], n_train: 200, n_val: 50, n_test: 50}
