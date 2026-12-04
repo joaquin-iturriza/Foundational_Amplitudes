@@ -36530,6 +36530,14 @@ entries:
     sources: 'b = 1.23 core, 1.22 bulk, 1.09-4.24 per hard bin <- measured seed spread of median |ln ratio| on KIT u u~ g
       (D539 seeds, kit_zoom_spread.json, preproc_settle finding 2026-11-29T03:12); 5x val jump <- measured noise: sec:ladder
       seed blow-ups against 1.5x seed noise (step 39''s passed design)'
+    passed_at: '2026-12-04T13:58:50+00:00'
+    reviewer: 'Re-check of the 13:58 design: the only change from the 13:48 design I passed is one sentence in fixed. I read
+      it against scripts/job_kit.sh: fine_tune.target_stats=own sits only in the A_ft branch (line 90). Mode A sets fine_tune.pretrained_path=null
+      (line 84), and modes B and B_bulk set target_stats=parent and offshell_stats=parent (line 68), so no run in this design
+      takes its own target statistics (D746). Everything else is as passed. Check 2: uug deepest soft 0.0152 vs 75.5 and coll
+      0.0081 vs 7.62 (kit_verdict_A_hpo.json). Check 3: median |ln ratio| seed spread core 1.23, bulk 1.22, per hard bin 1.09-4.24
+      (kit_zoom_spread.json). Check 5: searched slim, pre_A2, preproc_settle and final/canonical setup next to kit; no KIT
+      run at the final setup. Still to do at submission: pass training.lr=0.0461 explicitly in mode A.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
