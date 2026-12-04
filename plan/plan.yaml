@@ -69829,6 +69829,24 @@ entries:
       GPU budget (D153, D242): above it the price goes to Joaquin before submission; Z+1g..3g cost <- D773; Z+4g cost cap
       <- CLAUDE.md GPU budget (D153, D242: a decision naming the work, under 100 GPU-h)'
     cells: 'n: 1,2,3,4; network: lloca, slim (each search''s existing trials kept; 8 more trials each)'
+    fix_at: '2026-12-04T15:35:50+00:00'
+    fix: 'Two gaps in the plan, both cheap to fix. Everything else holds.
+
+      (1) Disk check: the design gives 0.1 GB per trial but no site''s free disk. I read it now: CC /sps/lpnhe 97 GB free,
+      Jean Zay fswork 4.9 TB, lxplus EOS 2.2 PB. At most about 24 trials run at once (8 searches x 3), about 2.4 GB, so it
+      fits. Put these numbers in the design and say whether the trials share a cache (the uq2 h5 pools are read directly,
+      so there is none) and the check passes.
+
+      (2) Finish time: the design says about 26 h (3 waves x 8.5 h), but the Z+1g..3g searches are not at their wave 3 yet.
+      driver_state.json shows 6 trials issued for zng1_slim, zng2_lloca/slim and zng3_lloca/slim, with 3 or fewer observed.
+      So wave 2 is still running and each search has wave 3 (2 trials) plus 3 new waves (3,3,2) left: 4 waves after wave 2
+      ends. At slim Z+3g''s 8.2 h per trial that is about 34-40 h. Restate the wall-time target per search from its own remaining
+      waves and its per-trial rate, and record it on the entry.
+
+      Note, not blocking: by the design''s own rule, Z+2g LLoCa is already bracketed. The trials below and above the best
+      (1.30e-5 at 5.8e-3) are 8.9e-5 at 1.8e-3 (6.9x) and 1.32e-4 at 1.2e-2 (10x). Its 8 more trials (about 36 GPU-h) are
+      kept only because the decision ''Both z+ng and one loop get extended'' (D792) covers all of Z+ng. Say so in the design
+      rather than leave it implicit.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
