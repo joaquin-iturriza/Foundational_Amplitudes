@@ -128,14 +128,17 @@ def test_stall_inflated_wait_moves():
 
 def test_never_queued_unknown_requeued(monkeypatch):
     # FA-jeanzay-a9bc353c: registered with sched_id 'gzip: ...' and UNKNOWN forever; a real job id stays in flight
-    ts = [dict(idx=5, rid="FA-jeanzay-a", status="submitted"), dict(idx=6, rid="FA-lxplus-b", status="submitted")]
-    ids = {"FA-jeanzay-a": "gzip: stdin: not in gzip format", "FA-lxplus-b": "13284574.0"}
-    monkeypatch.setattr(drive, "site", lambda *a, **k: "  FA-jeanzay-a  UNKNOWN -> UNKNOWN\n  FA-lxplus-b  UNKNOWN -> UNKNOWN\n")
+    ts = [dict(idx=5, rid="FA-jeanzay-a", status="submitted"), dict(idx=6, rid="FA-lxplus-b", status="submitted"),
+          dict(idx=7, rid="FA-cc-c", status="submitted")]
+    ids = {"FA-jeanzay-a": "gzip: stdin: not in gzip format", "FA-lxplus-b": "13284574.0",
+           "FA-cc-c": "sbatch: WARNING: due to an incident affecting SPS storage, jobs may remain pending..."}
+    monkeypatch.setattr(drive, "site", lambda *a, **k: "  FA-jeanzay-a  UNKNOWN -> UNKNOWN\n  FA-lxplus-b  UNKNOWN -> UNKNOWN\n  FA-cc-c  UNKNOWN -> UNKNOWN\n")
     monkeypatch.setattr(drive, "sched_id", ids.get)
     sw = types.SimpleNamespace(in_flight=lambda: ts, name="t")
     drive.Sweep.collect(sw, types.SimpleNamespace(fetch=False))
     assert ts[0]["status"] == "retry" and ts[0]["lost_runs"] == ["FA-jeanzay-a"]
     assert ts[1]["status"] == "submitted" and ts[1]["sched_state"] == "UNKNOWN"
+    assert ts[2]["status"] == "submitted" and ts[2]["sched_state"] == "UNKNOWN"  # warning text: queued, not requeued
 
 
 if __name__ == "__main__":
