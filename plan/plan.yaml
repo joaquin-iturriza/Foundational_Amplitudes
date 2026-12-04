@@ -15844,6 +15844,9 @@ entries:
       send_check fix 9b6c0d6ba is in
     39: Send Joaquin the list of the 25 owed items set aside on 2026-12-04 (superseded, already sent, D788), each with its
       reason (scratchpad owed_triage.tsv), so he can pull any back
+    40: 'Release request: the hold recorded from Joaquin''s 15:05 ''don''t send me anything until the hook is fixed'' wrongly
+      covers agent_redesign; his words named sending only; undo needs his words (''release agent_redesign''), asked 2026-12-04
+      ~16:15'
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16581,6 +16584,11 @@ entries:
       if:
       - 'list sent: he pulls back what he wants'
       - 'he wants none: done'
+    40:
+      feeds: the ledger records only what his words name
+      if:
+      - 'he writes the release: record it with site decide --kind release'
+      - 'he does not: the entry stays held'
   step_waits:
     '11': step 14, the deck cold-read agent, held under D261/D268
     '12': the next session's first mechanical-worker (agent definitions load at session start)
