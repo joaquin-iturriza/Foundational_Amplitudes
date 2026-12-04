@@ -37010,6 +37010,114 @@ entries:
       lr law); HETEROSC with nll selection is the config default; target R at config defaults as step 26; KIT bulk_test and
       hard_test strata are the benchmark''s own; no label in the inputs; the NO-branch lr-only 8-trial search matches the
       template (rule 3, 5); the fine-tunes wait only on their parents'' checkpoints; ~7.4 GPU-h is under budget.'
+  - at: '2026-12-04T16:47:56+00:00'
+    question: 'D786 (Joaquin 2026-12-04: ''rerun the kit tests with our final setup instead of maitre, to make sure we are
+      still doing good there''): on KIT''s benchmark (protocol A from scratch, 1e5 bulk events; e+e- -> u u~ g, u u~ g g,
+      t t~ Born and the finite one-loop t t~ virtual), is the final setup (L-GATr slim, target R as in eq. 3, the config/
+      defaults) as accurate as the Maitre-factor LLoCa models we packaged for KIT, in the bulk and in every hard stratum the
+      benchmark scores?'
+    prior: 'Searched docs/results.tex (sec:kit-deepest .. sec:kit-package), plan entries kit_benchmark and preproc_settle,
+      site decisions (D706, D721, D737, D738, D786). (1) Maitre models = runs/kit/kit_A_ee_{uug_me2,uugg_me2,tt_virt_finite}_n100000_t1831_hpo_asym_cont
+      (package v5/v6, searched 16-trial HPs), per-stratum evaluate.py log-MSE in analysis/kit_benchmark/data/kit_verdict_A_hpo.json:
+      deepest bins uug soft 0.0152, coll 0.00812; uugg qg coll 0.156; tt threshold 0.0230, Sudakov 0.0766 (sec:kit-deepest).
+      No Maitre model for the t t~ Born exists; its earlier protocol-A runs are kit_A_ee_tt_born_n100000_t8000_softpair (LLoCa
+      plain) and preproc_settle''s pre_tt_A2 (seed 43). (2) preproc_settle ran R (arm A2) on KIT uug/uugg 1e5 at 1831 steps
+      and on t t~ tree and one-loop (runs/kit/*pre_A2*, *pre_tt_A2*, *pre_ttloop_scr_A2*) but on LLoCa, before D721 (slim),
+      D737 (shared std) and D738 (fixed muon wd / eta_min); its KIT reads are in its findings, not in results.tex. No KIT
+      run at the final setup exists. Setup differences, every one from the config diff analysis/kit_benchmark/data/rerun_final/maitre_vs_canonical_diff.txt
+      (@645f0f5f3): model LLoCa -> L-GATr slim; output asymptotic factor on -> off; target plain log|M|^2 -> R (factor, orders,
+      antenna, dim_ref shat, dim_only, iden); diagram encoder on -> off; dimensionless inputs on -> off; coupling scalars,
+      internal-mass scalars, off-shellness on -> off (pdgs + W); WSD -> cosine warmup 0.1, eta_min 1e-8; muon wd / reg / warmup
+      / eta_min / EMA searched -> fixed 0.01 / 1e-8 / 0.1 / 1e-8 / off; lr searched in a 7-D space -> lr only in the lr law''s
+      window; HETEROSC selection mu-MSE -> nll; validate_frac 0.02 -> 0.01; kept from the KIT launch path: float64 (config
+      default float32; plan finding 2026-11-09: float32 loses the singular variable, beta 1e-4..1e-3 median 0.10), batch 16384,
+      1831 steps, recipe, seed 42.'
+    measure: 'Decided on median |ln(|M|^2_pred/|M|^2_true)| per bin (tools/kit_zoom.py) on the bulk core, the whole bulk and
+      each family''s bins (D613/D636); beside it, not deciding: the benchmark''s own scorer (tools/kit_predict.py -> evaluate.py
+      log-MSE of log10|M|^2) and Bakar''s slide-10 metrics (tools/kit_readout.py --slide10: bias, 99th percentile, |M|^2-weighted
+      error). R = final / Maitre per region. Protocol B: R_B = with hard points / bulk only, as sec:kit-protB, beside the
+      Maitre models'' R_B. Threshold scan: sigma(sqrt s) new vs exact vs Maitre (tools/kit_threshold_scan.py, sec:kit-thrscan:
+      sigma_surr_NLO/sigma_NLO - 1 at beta = 1e-3 and beta_10pct, the smallest beta from which it stays within 10% of the
+      exact NLO). Monte Carlo test (D571, sec:kit-mc, the test behind Bakar''s u u~ g g cross-section bias): tools/kit_mc_test.py
+      on the new u u~ g, u u~ g g and t t~ virtual models'' bulk_test predictions (eval-only, CPU): bias sigma_surr/sigma_exact
+      - 1 with its bootstrap band, the MC error of sigma_exact, n_star, eff_x, beside the Maitre models'' (-1.65e-3, -3.31e-3,
+      5.83e-4; kit_mc_test.json @cbb51408c). Figures: per process, median |ln ratio| against the limit variable for both models
+      (kit_zoom layout), delta plots, kinematic distributions true vs predicted.'
+    check: 'The measures move with a model change on existing data: Maitre vs plain LLoCa deepest-bin log-MSE 0.0152 vs 75.5
+      (uug soft), 0.0230 vs 7.48 (tt threshold) (kit_verdict_A_hpo.json, sec:kit-deepest); factor vs emission scales bulk
+      log-MSE 1/285 (uug) and 1/37 (uugg) at matched HPs (step 38). The inputs survive float64 on every stratum (finding 2026-11-09:
+      float64 <= 2.6e-10).'
+    fixed: 'Data and protocol as the Maitre runs, through the same launch path scripts/job_kit.sh mode A: first 1e5 of bulk_train
+      trains, last 1e5 validates, 2e5 bulk_test, every hard_test stratum scored by tools/kit_predict.py in the job; 1831 steps
+      (300 epochs), batch 16384, seed 42, float64; checkpoint selection the config/ default''s, nll (D62), through job_kit.sh
+      KIT_SELECT=config for A and B (the Maitre control was selected on val mu-MSE: a setup difference listed with the others).
+      Base config = config/ composed at run time by run.py (job_kit.sh KIT_PARENT=defaults, mode A, @717a119a2; the frozen
+      sweep/kit_base/kit_final_base dump is removed so every later default reaches the run): L-GATr slim, target R, MuonAdamW
+      + cosine warmup 0.1 / eta_min 1e-8, muon wd 0.01, reg 1e-8, EMA off, diagrams off. lr: one run per process at the scratch
+      lr law''s centre c = 4.61e-2 (sweep/lr_law.py at 1831 steps, D_train 1e5, one process; drive.py window [0.01538, 0.1384])
+      - baseline HPs first (feature rule). A process that falls short (outcome) gets the 8-trial lr-only DyHPO search sweep/sweep_config_kit_final_<p>.yaml
+      (window [c/3,3c], waves 3/3/2) and is re-read at its best. Batch 1, protocol A: 4 runs (uug, uugg, tt virtual, tt Born).
+      Batch 2, protocol B (sec:kit-protB''s design): each of uug, uugg, tt virtual''s new A model continued 3000 steps with
+      every hard_train stratum added (job_kit.sh mode B, KIT_FROM, KIT_SELECT=config) and its bulk-only control (mode B_bulk):
+      6 runs, submitted when batch 1 ends. Eval only: the t t~ threshold scan sigma(sqrt s) at LO and NLO (tools/kit_threshold_scan.py,
+      sec:kit-thrscan''s procedure) on the new t t~ Born and virtual models; sec:kit-mc''s Monte Carlo test (tools/kit_mc_test.py,
+      CPU) on the new u u~ g, u u~ g g, t t~ virtual models. Not rerun: sec:kit-mc-madevent''s MadEvent cross section (102
+      CPU jobs per pass), which serves step 27 (Bakar''s u u~ g g bias, D786 ''We can investigate that''), designed there
+      on whichever model step 27 studies. Not included: the fair one-loop protocol (sec:kit-fairnlo), per D790 (Joaquin 2026-12-04:
+      ''No, no one loop fair comparison from kit for now''). The protocol-A fine-tunes from held-out pretrainings (sec:kit-heldout)
+      are step 28, its own design, not gating this batch. Launch-path checks: GPU smoke FA-ccin2p3-a1dfba4d (uugg, mode A,
+      50 steps, V100 float64 batch 16384; frozen base, same model and compute): 0.56 s/step training, peak VRAM 8.9 GB, sigma
+      stage 1.0 min; it was cancelled by our account at 15:03:06 (sacct) after the sigma stage, inside KIT scoring, so its
+      scoring time is not measured: bounded by the slim score-only runs FA-ccin2p3-565381de (500000 predictions in 31 s) against
+      the uugg strata pool (493 MB). CPU checks of the frozen-base path passed for uug, tt virtual, tt Born (ccj_1f6038ba1185,
+      ccj_86ef2657e34d, ccj_be155b03abe4); the run-time path (KIT_PARENT=defaults KIT_SELECT=config, uug, 2 steps) passed
+      its CPU check ccj_cfd1dd04d812 (KIT_DONE rc=0, base config/, heterosc_select nll, float64, MuPLGATrSlim built, sigma
+      stage); its KIT scoring (KIT_SCORE_ONLY=1 on that run dir, then ls kit_benchmark/predictions.h5 and kit_result.json
+      and tools/kit_zoom.py on them) runs as CPU job ccj_d2a275c46ca2 and is read before batch 1 goes: no slim model has written
+      the scorer''s files yet. The GPU scoring time is then read from batch 1''s own first job; the --time below keeps >2x
+      room over the bound. Wall-time target per A run: 1831 x 0.56 s = 17 min training + validations (every 18 steps) + sigma
+      1 min + scoring <= 15 min: ~0.6 h, --time 01:30:00; per B run 3000 x 0.56 s = 28 min + scoring: ~0.8 h, --time 02:00:00;
+      recorded with plan target before each batch. Cost ~2.4 GPU-h (A, 4 x 0.6 h) + ~5 GPU-h (B, 6 x 0.8 h) + smoke and checks
+      < 1 GPU-h; conditional searches 8 x ~1.2 h per process. Key named for submit_guard: scripts/job_kit.sh holds fine_tune.target_stats=own
+      only in its A_ft branch (job_kit.sh:90), which no run here uses: mode A sets fine_tune.pretrained_path=null (job_kit.sh:84),
+      modes B and B_bulk set fine_tune.target_stats=parent (job_kit.sh:68); no run takes its own target statistics (D746).
+      Sites: CC and lxplus only, where the KIT files already are (KIT data confidential, stays where kept); Jean Zay not used.
+      Disk ~80 MB per run, 10 runs, CC 98 GB free (reviewer df). RE-RECORDED 2026-12-04 ~18:30 unchanged in substance (the
+      step-28 design took the entry''s single slot and was sent back; this restores step 26''s passed design for its remaining
+      work). State since the pass: launch-path CPU check FA-ccin2p3-3ca7bdcd (registered, htc, job_kit.sh mode A at HEAD)
+      COMPLETED with KIT_DONE rc=0 and kit_benchmark/{predictions.h5,kit_result.json}; batch 1 (FA-ccin2p3-2e3e48ef, -f6408cdc,
+      -c8c15607, -dab6bfde) ended clean, 0.19 h training each (~0.45 s/step), read with kit_zoom (finalA_vs_maitre.json @229937765):
+      YES on u u~ g and u u~ g g, NO on t t~ virtual (threshold R to 20.9, Sudakov R 4.2-14.4), so per the outcome its 8-trial
+      lr-only search sweep/sweep_config_kit_final_ttvirt.yaml now runs (drive.py, ~8 x 0.3 h). Batch 2 (protocol B, 6 runs,
+      job_kit.sh B and B_bulk from each new A run, KIT_SELECT=config, 3000 steps, tag final_slimB, lr inherited from the A
+      run''s config as sec:kit-protB''s a2B runs) goes now, site pick: CC 6 jobs. The t t~ virtual B pair is read against
+      its A model as designed; its A model''s shortfall is stated beside.'
+    control: The three Maitre runs at their own searched HPs (the earlier numbers, from their kit_benchmark/kit_result.json
+      and kit_verdict_A_hpo.json), no retraining; for t t~ Born, which had no Maitre model, preproc_settle's pre_tt_A2 (R
+      on LLoCa, seed 43) and kit_A_ee_tt_born_n100000_t8000_softpair are shown beside as earlier references, labelled as such.
+    seeds: 'One seed (42) per process (D315); spread quoted from existing seeds: KIT uug median |ln ratio| seed spread core
+      1.18/1.23, bulk 1.19/1.22, deepest strata 1.09-4.24 (tools/kit_zoom.py spread, analysis/kit_benchmark/data/kit_zoom_spread.json,
+      preproc_settle finding 2026-11-29T03:12).'
+    outcome: 'Per process and region: R = final / Maitre in median |ln ratio|. Level if R in [1/b, b], final better if R <
+      1/b, worse if R > b, with b the measured seed spread of that region: on u u~ g, per bin from kit_zoom_spread.json (the
+      D539 seeds, read with tools/kit_zoom.py spread: core 1.23, bulk 1.22, per hard bin 1.09-4.24). For u u~ g g and t t~
+      no seed repeats exist; their bands are taken from the u u~ g bin of the same kind (core, bulk, deepest soft / collinear
+      bins), an assumption stated with every number read on them. YES (still doing good): level or better in the bulk and
+      every family of every process. NO: any family or the bulk worse beyond b: reported as falling short, naming the strata;
+      that process gets its 8-trial lr search and is re-read at the best trial; still worse after it: reported with the setup
+      difference it points to (the output factor''s singular terms are the one ingredient the final setup lacks in the limits)
+      and the next attempt designed. Protocol B: the new R_B against the Maitre models'' (sec:kit-protB), same bar. Threshold
+      scan: level with the Maitre model if the new beta_10pct is within one node of the scan''s beta grid of Maitre''s 0.062
+      (32 log-spaced energies from 1e-3 to 0.6: a factor 1.23 per node), better below, worse above; sigma_surr_NLO/sigma_NLO
+      - 1 at beta=1e-3 reported beside (Maitre -0.29), not deciding. Monte Carlo test: level if the new model passes sec:kit-mc''s
+      rule as the Maitre models did (|bias| and its bootstrap band below the MC error of sigma_exact on the same events: 1.21e-2
+      u u~ g, 1.12e-2 u u~ g g, 1.90e-3 t t~); worse if it fails it; n_star beside, not deciding. A run with a >5x one-point
+      val jump or failing the curve test (tools/kit_curves.py) is listed apart.'
+    sources: 'b = 1.23 core, 1.22 bulk, 1.09-4.24 per hard bin <- measured seed spread of median |ln ratio| on KIT u u~ g
+      (D539 seeds, kit_zoom_spread.json, preproc_settle finding 2026-11-29T03:12); 10% and one beta node <- D353 (the authors''
+      scan, sec:kit-thrscan''s criterion) and the scan''s measured resolution, its 32-node grid; MC bound <- measured MC noise:
+      the MC error of sigma_exact on the same events, D571''s pass rule (kit_mc_test.json @cbb51408c); 5x val jump <- measured
+      noise: sec:ladder seed blow-ups against 1.5x seed noise (step 39''s passed design)'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
