@@ -30895,6 +30895,21 @@ entries:
       by a mechanical-worker (scan, delete_debris --manifest, write_own_alphas). ccj_31c68779ecc1 (t t~ parent) hit its 3600
       s CPU limit in training (1411 pools; iteration 1 at 753 s), rerun as ccj_cb6434792d19 with --timeout 14400. Step-28
       design recorded, under review.'
+  - at: '2026-12-04T16:01:36+00:00'
+    text: '2026-12-04 ~18:00 step 28 design FIX (reviewer, recorded 15:58 UTC; six points: decide final FT vs the Maitre-setup
+      FT of the same process in median |ln ratio|, final scratch beside; show that measure moves with pretraining; add step
+      21''s searched t t~ FT to the prior; per-region b for t t~; disk; rates and readout from the same setup with both CPU
+      checks passed). Revision under way, inputs: (a) reference models are not on CC (dirs there are stubs after D759''s move);
+      on Jean Zay STORE cc_moved: uug searched held-out FT trial_1790 (kit_hpo_uug_ft_heldoutqqg, 15M), uugg trial_1289 (14M),
+      both scra2 scratch controls (28M, 27M), t t~ scratch hpo_softpair (43M): copy to CC runs/kit_refs_maitre/ running (detach
+      kit_refs_copy); then one interactive score-only job (job_kit_rescore.sh, REREAD) and kit_zoom on them. (b) step 21''s
+      chosen t t~ FT hp1986 (runs/kit_hpo_tt_ft_r5/trial_1986): PRUNED.json lists it as best_hp kept, but the CC dir is empty
+      and it is not in JZ cc_moved (lxplus not searched): its model may be lost; fallback reference to be named in the revision
+      (the 8000-step ftr5own on JZ, horizon mismatch stated), or the t t~ Maitre-FT comparison asked of Joaquin if none matches.
+      (c) no Maitre t t~ Born FT exists (kit_fig_A_hpo_ftsearch.json lists only virt). (d) parent step rates to be read from
+      the parents'' own first lines with a resume plan, fine-tune rate from step 26''s running runs (FA-ccin2p3-f6408cdc log:
+      ~0.45 s/step slim float64 batch 16384). (e) CPU checks: ccj_cb6434792d19 running; q q~ g after the sidecar repair (worker
+      a18609cd05e5f5890, dry-run listing ccj_51cd6463f7e6).'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '28': agents aa79c3f98526099d6 (design reviewer) and a18609cd05e5f5890 (alpha_s sidecar repair, resumed when its dry-run
