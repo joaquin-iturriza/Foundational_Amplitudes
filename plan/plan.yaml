@@ -28619,6 +28619,12 @@ entries:
     answers_after: '2026-12-04T13:49:28+00:00'
     covers:
     - kit_benchmark
+  - said_at: '2026-12-04T17:47:25.640000+00:00'
+    text: I don't care about tt born
+    decision: D806
+    answers_after: '2026-12-04T17:47:16+00:00'
+    covers:
+    - kit_benchmark
   decisions:
   - D363
   - D401
@@ -28628,6 +28634,7 @@ entries:
   - D572
   - D573
   - D790
+  - D806
   next:
     25: 'Write up in docs/results.tex the entry''s finished steps not yet there (from the entry''s findings, with % src/%
       claim lines, then the notes-editor review): protocol A from scratch and its input/arm attempts beyond sec:kit-deepest''s
@@ -29014,7 +29021,9 @@ entries:
       them publically, cite the original calculations:'; D797 'Keep them separated.'; finding 2026-12-04 on kit_benchmark
       (Bakar's email recorded)
     blocks: nothing
-    blocks_steps: &id002 []
+    blocks_steps: []
+    answered_at: '2026-12-04T17:47:25.640000+00:00'
+    decision: D806
   owner:
     agent: a2ddfb56a28fda6da
     state: working
@@ -38316,18 +38325,6 @@ entries:
     '26': '2026-12-04T16:52:21+00:00'
     '29': '2026-12-04T16:52:38+00:00'
     '30': '2026-12-04T17:41:28+00:00'
-  ask: 'Scope: KIT t t~ truth quantiles were pushed to the public repo today (commits 2286667ea, 4b9f35b4e, b84b14638), now
-    removed from trunk (4d91d7db4) but still in history. Rewrite trunk''s public history to drop them, and do the ~97 KIT
-    benchmark files committed since November (mostly our model errors on KIT''s test sets) fall under your confidentiality
-    ask?'
-  waiting_since: '2026-12-04T17:47:16+00:00'
-  searched: 'site decisions: D787 covers the 12-04 datasets, D797 keeps KIT results out of results.tex; none on history or
-    the November benchmark files'
-  ask_prior: D787 'Please, treat these datasets confidentially and if you end up using them or discuss the findings based
-    on them publically, cite the original calculations:'; D797 'Keep them separated.'; finding 2026-12-04 on kit_benchmark
-    (Bakar's email recorded)
-  blocks: nothing
-  blocks_steps: *id002
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
@@ -43412,7 +43409,7 @@ entries:
       (a pasted LaTeX template); 2026-11-10T02:08 (draft and slide uploads); 2026-10-26T17:18 (settings warnings relayed from
       another session); 2026-10-15T02:49 and 2026-10-06T00:17 (old transfer-study plan instructions, not this sentence)'
     blocks: nothing
-    blocks_steps: &id003 []
+    blocks_steps: &id002 []
   owner:
     agent: a275e674e217bc7c6
     state: stopped
@@ -45672,7 +45669,7 @@ entries:
     (a pasted LaTeX template); 2026-11-10T02:08 (draft and slide uploads); 2026-10-26T17:18 (settings warnings relayed from
     another session); 2026-10-15T02:49 and 2026-10-06T00:17 (old transfer-study plan instructions, not this sentence)'
   blocks: nothing
-  blocks_steps: *id003
+  blocks_steps: *id002
   writeup: ae083a6ab
   runs_override: the 14 listed sweeps were driven by sweep/drive.py with their state on the local machine (sweeps_local/<name>;
     'local' has no site registry); each summary.txt lists every trial finished, 0 failed, and every result is read in results.tex
@@ -72508,7 +72505,7 @@ entries:
     prior: D799 'Regenerated yes, and when we find the optimal learning rate on the flat samples we retrain only once, and
       that's it'; finding 2026-12-04 (seed spread per cell 0.008 to 1.97, median 0.35, in the V/B widening design)
     blocks: step 34's design (the single retrain)
-    blocks_steps: &id004
+    blocks_steps: &id003
     - 34
   owner:
     agent: ac044ec2798a834a9
@@ -77741,7 +77738,7 @@ entries:
   ask_prior: D799 'Regenerated yes, and when we find the optimal learning rate on the flat samples we retrain only once, and
     that's it'; finding 2026-12-04 (seed spread per cell 0.008 to 1.97, median 0.35, in the V/B widening design)
   blocks: step 34's design (the single retrain)
-  blocks_steps: *id004
+  blocks_steps: *id003
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
@@ -86032,7 +86029,7 @@ entries:
     searched: 'site decisions FA; CLAUDE.md: a change needing a setting I hold goes to me as a concrete diff; rule texts change
       only on his word; no decision records either answer'
     blocks: the four settings and guards live (step 1); the fa-sites-and-paths rule text (step 3)
-    blocks_steps: &id005
+    blocks_steps: &id004
     - 1
     - 3
   owner:
@@ -86098,7 +86095,7 @@ entries:
     '3': '2026-12-04T01:05:43+00:00'
     '2': '2026-12-03T16:45:20+00:00'
   blocks: the four settings and guards live (step 1); the fa-sites-and-paths rule text (step 3)
-  blocks_steps: *id005
+  blocks_steps: *id004
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
@@ -86191,7 +86188,7 @@ entries:
       them publically, cite the original calculations:'; D783 'Can you look into the 2 loop data? Make sure it makes sense,
       show me how it looks like, etc?'; D797 'Keep them separated.'; finding 2026-12-04 on kit_benchmark (Bakar's email recorded)
     blocks: nothing
-    blocks_steps: &id006 []
+    blocks_steps: &id005 []
   brief_quotes:
   - text: Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?
     said_at: 2026-12-04T11:59
@@ -86319,7 +86316,7 @@ entries:
     on them publically, cite the original calculations:'; D783 'Can you look into the 2 loop data? Make sure it makes sense,
     show me how it looks like, etc?'; D797 'Keep them separated.'; finding 2026-12-04 on kit_benchmark (Bakar's email recorded)
   blocks: nothing
-  blocks_steps: *id006
+  blocks_steps: *id005
 - id: loop_r
   title: An R-like target for one-loop amplitudes
   question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov
