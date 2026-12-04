@@ -75553,6 +75553,16 @@ entries:
       (_candidates gets cuts), so the splitter''s y_lo 1e-6 cannot go below the cut floor: the mixture only moves density
       toward the cut edges; recipe id changes (sampling key enters for mode != flat, :5050-5052). D785 (no search): not yet
       applied (configs, design, re-review are the next owner''s).'
+  - at: '2026-12-04T13:56:37+00:00'
+    text: '2026-12-04 ~15:15 CET (owner a31bf907b176f3d9e), step 31 answered (handed to the main session): one-loop pools
+      have been flat since the generator was written (fa207c0f8, 2026-06-27: generate_virt_dataset samples only with sample_nbody_phase_space,
+      RAMBO at every multiplicity, sqrt(s) uniform (v3, hand-registered) or log-uniform (catalog_v4 entries'' sqrts_measure
+      log), fiducial cuts by rejection); sampling_policy forces mode flat for kind virt since 74bf34c0b (2026-09-13, ''the
+      MadLoop path is not shaped''); results.tex:379, :4280. No decision of Joaquin''s (site decisions --all, 774; his messages
+      in the 6 project transcripts): it reached him only in agent prose 2026-10-29 ~16:10. Pools under it: catalog_v3_loops
+      167 (64 2->2, 103 2->3) + signext 153 (2->3); catalog_v4_loops 159 (60/99) + signext 123 (2->3) + kit 2; 28 hand-registered
+      virt entries (the loop transfer study''s pools among them). Fix: sampling.virt_mixture opt-in @5925cf0e8 (mixture shaped
+      on MadLoop''s Born; existing pools unchanged; a dropped mixture is now logged).'
   handoff:
     state: '2026-12-04 ~14:40 CET (owner a1b6af4bfdf30dc59, closing at the context line). (1) D785 (no search for now, lr
       law, seeds 42-44; `site decisions --project FA`, relayed by the coordinator, not checked by me in the ledger): step
