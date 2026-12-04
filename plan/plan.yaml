@@ -37120,6 +37120,23 @@ entries:
       scan, sec:kit-thrscan''s criterion) and the scan''s measured resolution, its 32-node grid; MC bound <- measured MC noise:
       the MC error of sigma_exact on the same events, D571''s pass rule (kit_mc_test.json @cbb51408c); 5x val jump <- measured
       noise: sec:ladder seed blow-ups against 1.5x seed noise (step 39''s passed design)'
+    passed_at: '2026-12-04T16:50:15+00:00'
+    reviewer: 'Re-recorded step-26 design (final setup vs packaged Maitre-factor LLoCa on KIT protocol A/B) checked against
+      its earlier pass and the state since. Batch-1 read confirmed in analysis/kit_benchmark/data/rerun_final/finalA_vs_maitre.json
+      @229937765: u u~ g R core 0.39, bulk 0.39, deepest coll 0.026, soft 0.095; u u~ g g R 0.22/0.28/0.05-0.14 (all below
+      1/b, YES); t t~ virtual bulk R 0.49 but threshold R 20.9 (range 1.38-20.9), Sudakov 4.2-14.4, beyond the per-bin band
+      b<=4.24 from kit_zoom_spread.json (NO -> lr search, as the outcome states). Check 2: Maitre vs plain LLoCa deepest-bin
+      log-MSE 0.0152 vs 75.5 (sec:kit-deepest) and batch 1 itself moves R by 20x; check 3: seed spread b 1.22-1.23 bulk/core,
+      1.09-4.24 per hard bin (D539 seeds, D315 one seed). The t t~ virtual lr-only search is the template''s space under the
+      canonical setup (fa-sweeps-and-hpo rule 3, D738; 8 trials waves 3/3/2, sweep_config_kit_final_ttvirt.yaml). Batch 2:
+      6 B/B_bulk runs, 3000 steps at ~0.45 s/step read from batch 1''s own jobs (same batch 16384, float64) ~0.4 h each under
+      --time 2 h; disk ~80 MB x 6 vs CC 97 GB free now; waits only on batch-1 A models it continues. Each B pair shares its
+      A model and lr, so R_B is matched; the t t~ virtual pair reads protocol B on the present A model with its shortfall
+      stated. Fair one-loop out per D790; step 28 apart. Searched: ''final setup'', ''final_slim'', ''maitre'', ''kit_final'',
+      ''protB'', ''R_B'', ''threshold scan'', ''kit_mc'', ''lr-only'', D241/D738/D786/D790 in results.tex, the entry and site
+      decisions. Note for the owner: the re-recorded state omits the t t~ Born read (no Maitre control; finalA_vs_maitre.json
+      has ref null) - report it against pre_tt_A2 and the softpair run as the control field says, and say whether the t t~
+      virtual B pair is rerun from the search''s best A model.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
