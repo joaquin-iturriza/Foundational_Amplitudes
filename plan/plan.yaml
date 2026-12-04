@@ -28998,7 +28998,7 @@ entries:
     agent: a2ddfb56a28fda6da
     state: working
     since: '2026-12-04T17:32:53+00:00'
-    state_at: '2026-12-04T17:32:53+00:00'
+    state_at: '2026-12-04T17:39:06.146000+00:00'
     context: 101334
     context_at: '2026-12-04T17:39:15+00:00'
   findings:
