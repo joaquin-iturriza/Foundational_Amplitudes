@@ -28659,6 +28659,12 @@ entries:
       A training.lr=0.0461 data.target_over_born=true tag=final_slim_vb on CC interactive, collect with kit_zoom (runs json
       with final, final_vb, pre_A2), read with kit_zoom versus against the asymptotic-factor LLoCa and the R run, figures
       beside the existing arms'
+    31: 'Protocol A comparison figures, three arms (Joaquin 2026-12-04 ''Also, could you do only lloca with maitre, mlp log
+      invariants, and lgatr slim + R?''): L-GATr slim target R, LLoCa asymptotic factor, MLP log invariants (+ L-GATr slim
+      target V/B on t t~ one-loop), with the training range shaded from the first 1e5 bulk_train events'' quantiles (Joaquin
+      2026-12-04 ''Ideally could you also show the training region clearly marked? not only the extrapolations.''), scratchpad
+      kit5/trange.py (ccj_124d62c8e0cf) and tools/plot.py xspan; u u~ g and u u~ g g (7 figures) now, t t~ one-loop (3) when
+      FA-ccin2p3-18899982 is scored. t t~ Born dropped (Joaquin 2026-12-04 ''I don''t care about tt born'').'
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -37955,6 +37961,11 @@ entries:
       - 'level or better in bulk, threshold and high energy: report YES with figures'
       - 'worse at threshold or high energy beyond b: report falling short with kit_vb_limits'' surviving limits, 8-trial lr-only
         search for the V/B arm, ask Joaquin about a preprocessing'
+    31:
+      feeds: how the final setup compares with the earlier models on KIT protocol A, inside and outside the training range
+      if:
+      - 'V/B arm level or better than the asymptotic-factor LLoCa at threshold and high energy: YES per the step-26 design'
+      - 'worse beyond b: falling short, then the 8-trial lr-only search for V/B'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
