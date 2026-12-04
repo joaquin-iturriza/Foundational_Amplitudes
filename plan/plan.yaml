@@ -31021,6 +31021,15 @@ entries:
       double log survives (coefficient near C_F = 4/3, not checked to be exact). No negative V/B. Figures analysis/kit_benchmark/figs/vb_limits/vb_{threshold,sudakov}.png,
       sent to the main session with the question whether to build a preprocessing for them (nothing designed).'
     sent: 2026-12-04T17:33
+  - at: '2026-12-04T17:51:00+00:00'
+    text: '2026-12-04 ~19:10 step 26: final_A training curves re-read under the new blow-up rule (Joaquin 2026-12-04 ''I don''t
+      understand why these be flagged without looking at the train loss too''). result.json of the final_slim runs keeps val_mse_curve
+      but no training mu-MSE curve (kit_curves runs: ''train: NoneType''), so the rule was applied to the curves the runs
+      keep: validation NLL (val_curve) and per-batch training NLL median per validation interval, both as MSE-equivalents
+      exp(2 NLL) (tools/kit_curves.py rawjumps @3da43cc40, data analysis/kit_benchmark/data/kit_curves_raw_final_A.json).
+      u u~ g, u u~ g g, t t~ virtual, t t~ Born: no evaluation where validation and training both sit above 5x their running
+      minimum; all four CLEAN, each best at eval 101/102. The validation-only NLL jumps (2083x, 10.5x, 44747x, 4525x as exp(2
+      NLL)) are far larger than the mu-MSE ones (8.1x, 3.6x, 31.6x, 30.7x): the sigma head moves the NLL; reported, not flagged.'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '28': agent a18609cd05e5f5890 (sidecar repair, listing ccj_51cd6463f7e6 slurm 65844693, 7200 s); CPU check ccj_cb6434792d19;
