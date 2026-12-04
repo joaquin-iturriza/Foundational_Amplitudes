@@ -86671,8 +86671,9 @@ entries:
   quotes: []
   decisions:
   - D805
-  next: 'Part 1: one CPU job on CC (analysis/loop_r/limits.py collect) reads V/B on our one-loop pools against the closed-form
-    universal terms (I-operator logs, Coulomb, Sudakov); draw the four figures and hand them back to Joaquin'
+  next: 'Part 2: finish the R-like loop factor proposal for Joaquin from part 1''s figures (draft path in the hand-off): massless
+    term U_dl (I-operator double logs), heavy Coulomb -<T.T> pi^2/beta and Sudakov C_F L^2, subtract or divide by K = sqrt(1+U^2);
+    which processes; code touched; difference from the Maitre extension'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -86923,13 +86924,11 @@ entries:
       site decisions); results.tex l.8099''s Catani-style level comparison is now in prior.'
   step_why:
     1:
-      feeds: which universal one-loop terms survive in V/B and whether their coefficients are universal (what the R-like loop
-        factor must divide out)
+      feeds: the R-like loop factor's definition, for Joaquin's go before any GPU design
       if:
-      - 'terms survive at their closed-form coefficients: part 2 builds the factor from them'
-      - 'a term is absent or off its closed form: part 2 leaves it out or names it process-specific'
-  step_waits:
-    '1': CC CPU job 65855666 (limits.py collect @93cbbf412, U variants), read by detached loopr_read4 (pid 3813663)
+      - 'Joaquin approves a form: design its matched test against plain V/B'
+      - 'he rejects or asks for changes: revise the proposal'
+  step_waits: {}
   step_waits_at:
     '1': '2026-12-04T19:10:59+00:00'
   targets:
