@@ -73395,6 +73395,17 @@ entries:
       lr_centre (scratch n_processes 1 at the trial''s batch; fine-tune effective lr / lr_scale 1.0); steps rule <- D774;
       16k <- D760; prior <- results.tex ~15728-15745, D356, D391; cost ~406k steps x 2.6e-5 h/step (FA-lxplus-6cebce50, batch
       500) ~ 11 GPU-h + 132 x ~5 min ~ 22 GPU-h, approved by D774.'
+    passed_at: '2026-12-04T02:14:57+00:00'
+    reviewer: 'Re-check after FIX: short_rerun.py @50b63875a takes N = ceil(1.05 x median of the flagged seeds'' minimum steps),
+      44 cells / 132 runs, max N/steps 0.94 (none at or above the original), scrvb u u~ -> d d~ 10^3 now in (N 6552 of 8000),
+      scr g g -> t t~ 10^2 now 1470 from seed 44''s 1400; args file 132 lines, ~406k steps ~22 GPU-h under D774. Check 2:
+      the measure is each model''s own test median; the design now states horizon alone may not move it (results.tex ~15742-15745,
+      u u~ -> g g 16k/32k = 8k) and that the lr moves 0.4-3x (e.g. 6.36e-4 -> 5.98e-3), with ''no change'' a stated, informative
+      outcome for D774''s question. Check 3: 3 seeds as siblings, band = larger 3-seed max/min ratio of these cells. Control,
+      loss (HETEROSC), preprocessing and test events = the trial''s own config.yaml with only iterations/increment_steps/lr/seed
+      overridden. Prior now names results.tex 15728-15745 ladder 1.1x calibration, D356, D391. Searched: shorter horizon,
+      shortened, early stop, trained past, overtrain, not well trained, horizon, validation minimum, 1.1 times (results.tex);
+      horizon/shorter/min loss (site decisions).'
   step_waits:
     '11': mechanical-worker a1748a0c9aeb88e64 (tree-level zero-shot resubmit and the sofar redraw)
     '13': detach ltu_fttvb_drive2 (ftTvb d4-d6 searches; restarted 22:05 with the node exclude)
