@@ -69928,7 +69928,8 @@ entries:
     - FA-ccin2p3-e6b1a0f4
     - FA-ccin2p3-ea2da54a
     - FA-jeanzay-6031da2a
-    commit: 5dbbd33f9
+    - FA-jeanzay-a4793f86
+    commit: ca6a3ef21
     paths:
     - analysis/loop_transfer_uudd/data/train_curves.json
     - analysis/loop_transfer_uudd/data/transfer_read.npz
@@ -69938,6 +69939,7 @@ entries:
     - analysis/loop_transfer_uudd/data/vb_threshold.json
     - analysis/loop_transfer_uudd/data/vb_threshold_width.json
     - analysis/loop_transfer_uudd/figs/vb_cost.png
+    - analysis/loop_transfer_uudd/figs_shstd/ltr_vb_sofar_uubar_ddbar_qcdborn_nlo.png
     - analysis/loop_transfer_uudd/train_curves.py
     - analysis/loop_transfer_uudd/transfer_read.py
     - analysis/loop_transfer_uudd/vb_cost.py
