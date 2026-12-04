@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 _common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=HERE,
                          capture_output=True, text=True, check=True).stdout.strip()
 KIT = os.path.join(os.path.dirname(_common), "backups", "kit_2026-12-04")
-D2L = os.path.join(KIT, "data", "foundational", "2-loop")
+D2L = os.path.join(KIT, "ho_amp")   # the files under neutral names (D816): links made locally, gitignored
 BENCH = os.path.join(KIT, "data", "hardps", "hardps_benchmark", "data", "full", "ee_uugg.h5")
 OUT = os.path.join(KIT, "derived")
 
@@ -65,8 +65,38 @@ def sig_digits(x):
     return out
 
 
+def threshold_bcf(channel, b, c, R):
+    """A2/A0 below beta = 0.1 against the threshold expansion of arXiv:1312.6279: Eq. (27) for q q~ (its 1/beta^2,
+    ln(beta)/beta and 1/beta terms, octet only, n_l = 5, n_h = 1), Eq. (24) and (25)'s 1/beta^2 terms for g g (singlet and
+    symmetric octet weighted by their Born at threshold, Eq. (28): 2/7 and 5/7). Their amplitudes are in alpha_s/(2 pi),
+    so R = (2 pi)^-2 x their braces x pi^2 C. What is left, minus a fit of the beta^0 logs (ln^2, ln, const, with
+    cos theta), is read as its rms: at the data's 5 digits for an exact match."""
+    CF, CA, nl, nh, l2, pi = 4 / 3, 3.0, 5, 1, np.log(2), np.pi
+    m = b <= 0.1
+    b, c, R = b[m], c[m], R[m]
+    L = np.log(b)
+    lead = (L ** 2 + 2 * l2 * L + l2 ** 2 - pi ** 2 / 12) / b ** 2
+    if channel == "uu":
+        C = CF - CA / 2
+        one = ((CA * (-31 / 6 + 2 * l2) + CF * (3 - 4 * l2) + 4 / 3 * nl) * L + CA * (131 / 18 - 43 / 6 * l2 + 2 * l2 ** 2 - pi ** 2 / 4)
+               + CF * (-8 + 6 * l2 - 6 * l2 ** 2 + 7 * pi ** 2 / 12) - 8 / 9 * nh + nl * (-10 / 9 + 2 * l2)) / b
+        sing = C * pi ** 2 * (-C * lead + one) / (2 * pi) ** 2
+        smooth = [L ** 2, L, np.ones_like(L), c ** 2 * L ** 2, c * L, c, c ** 2]
+    else:   # only the 1/beta^2 term is printed in a form read here; the 1/beta terms are fitted
+        sing = -pi ** 2 * (2 / 7 * CF ** 2 + 5 / 7 * (CF - CA / 2) ** 2) * lead / (2 * pi) ** 2
+        smooth = [L / b, 1 / b, L ** 2, L, np.ones_like(L), c ** 2 * L ** 2, c ** 2 * L, c ** 2]
+    out = {}
+    for name, S in (("with_expansion", sing), ("without", 0 * sing)):
+        X = np.c_[tuple(smooth)]
+        res = R - S
+        co = np.linalg.lstsq(X, res, rcond=None)[0]
+        out[name] = {"rms_after_smooth_fit": float(np.sqrt(np.mean((res - X @ co) ** 2)))}
+    out["n"], out["max_abs_R"] = int(b.size), float(np.abs(R).max())
+    return out
+
+
 def tt(channel):
-    h = h5py.File(os.path.join(D2L, f"{channel}_tt_2loop.h5"), "r")
+    h = h5py.File(os.path.join(D2L, f"ho_{channel}_tt.h5"), "r")
     G = groups(h)
     r = {"counts": {k: int(g["twoloop_A"].shape[0]) for k, g in G.items()}}
     cat = {k: np.concatenate([g[k][:] for g in G.values()]) for k in
@@ -89,6 +119,7 @@ def tt(channel):
     ba = born_tt(channel, cat["singular_var"], cat["cos_theta"])
     rel = cat["born_A"] / ba - 1
     r["born_vs_textbook"] = {"max_abs_rel": float(np.abs(rel).max()), "median_rel": float(np.median(rel))}
+    r["threshold_vs_bcf"] = threshold_bcf(channel, cat["singular_var"], cat["cos_theta"], cat["ratio_to_born"])
     r["ratio_vs_A_over_born"] = float(np.abs(cat["ratio_to_born"] / (cat["twoloop_A"] / cat["born_A"]) - 1).max())
     nl = cat["A_nl0"] + 5 * cat["A_nl1"] + 25 * cat["A_nl2"]
     r["nl_sum_median_rel"] = float(np.median(np.abs(nl / cat["twoloop_A"] - 1)))
@@ -108,7 +139,7 @@ def tt(channel):
 
 
 def hh():
-    h = h5py.File(os.path.join(D2L, "gg_hh_2loop.h5"), "r")
+    h = h5py.File(os.path.join(D2L, "ho_gg_hh.h5"), "r")
     G = groups(h)
     r = {"counts": {k: int(g["virt_fin_noas"].shape[0]) for k, g in G.items()}}
     p = np.concatenate([g["momenta"][:] for g in G.values()])
@@ -171,9 +202,9 @@ def pairs_y(p):
 
 
 def uugg():
-    h = h5py.File(os.path.join(D2L, "ee_uugg_lc_2loop.h5"), "r")
+    h = h5py.File(os.path.join(D2L, "ho_ee_uugg.h5"), "r")
     G = groups(h)
-    summ = json.load(open(os.path.join(D2L, "ee_uugg_lc_2loop_summary.json")))["strata"]
+    summ = json.load(open(os.path.join(D2L, "ho_ee_uugg_summary.json")))["strata"]
     r = {"counts": {k: int(g["H2"].shape[0]) for k, g in G.items()}}
     r["n_total"] = sum(r["counts"].values())
     r["counts_vs_summary_mismatch"] = {k: [r["counts"][k], summ[k]["n"]] for k in G if r["counts"][k] != summ[k]["n"]}
@@ -205,13 +236,18 @@ def uugg():
         bm = max(bm, float(np.abs(eb / g["me2_mg_full_colour"][:] - 1).max()))
     r["benchmark_max_abs_momentum_diff_GeV"] = bp
     r["benchmark_max_rel_me2_diff"] = bm
-    crashed = [l.strip().rsplit(":", 1) for l in open(os.path.join(D2L, "ee_uugg_lc_2loop_crashed_points.txt")) if l.strip()]
+    crashed = [l.strip().rsplit(":", 1) for l in open(os.path.join(D2L, "ho_ee_uugg_crashed.txt")) if l.strip()]
     r["crashed_rows_absent"] = all(int(i) not in set(G[k]["benchmark_row"][:].tolist()) for k, i in crashed)
     r["crashed_rows_n"] = len(crashed)
     # leading-colour Born against the MadGraph full-colour tree
     q = np.concatenate([g["born_lc"][:] / g["me2_mg_full_colour"][:] for g in G.values()])
     r["born_lc_over_mg"] = {"min": float(q.min()), "q01": float(np.quantile(q, .01)), "median": float(np.median(q)),
                             "q99": float(np.quantile(q, .99)), "max": float(q.max())}
+    # the colour envelope: |M|^2_FC ~ N_c(|A12|^2+|A21|^2) - |A12+A21|^2/N_c, LC keeps the first term, so
+    # LC/FC lies in [1, N_c^2/(N_c^2-2)] = [1, 9/7] and B_LC/|M|^2_FC = c x LC/FC with c the libraries' normalisation
+    r["born_lc_over_mg"].update({"max_over_min": float(q.max() / q.min()), "colour_envelope": 9 / 7,
+                                 # an estimate of c: a Born with no couplings, photon exchange only, at MadGraph's alpha and alpha_s
+                                 "c_if_no_couplings_photon_only": float(1 / ((4 * np.pi / 132.507) ** 2 * (4 * np.pi * 0.118) ** 2 * (2 / 3) ** 2))})
     # singular_var against the momenta; bulk cut
     sv = {}
     for k, g in G.items():
@@ -250,7 +286,38 @@ def uugg():
                 "H2": float(H2[i]), "H2_nf": [float(g[f"H2_nf{j}"][i]) for j in range(3)], "H1": float(g["H1"][i]),
                 "singular_var": float(g["singular_var"][i]), "accuracy_estimate": float(g["accuracy_estimate"][i]),
                 "next_largest_abs_H2": float(np.sort(np.abs(H2))[-2]), "median_abs_H2": float(np.median(np.abs(H2)))}
+    for key, o in odd.items():
+        g = G[key.rsplit(":", 1)[0]]
+        o["H2_over_half_H1sq"] = o["H2"] / (o["H1"] ** 2 / 2)
+        o["stratum_median_H2_over_half_H1sq"] = float(np.median(g["H2"][:] / (g["H1"][:] ** 2 / 2)))
+        o["stratum_median_H2_nf"] = [float(np.median(g[f"H2_nf{j}"][:])) for j in range(3)]
     r["H2_isolated_values"] = odd
+    # the bulk's sign of H2: by the event's smallest s_ij/s and by the sign of H1
+    g = G["bulk_train/bulk"]
+    H1, H2, y = g["H1"][:], g["H2"][:], g["singular_var"][:]
+    # the collinear strata: H1, H2 and their ratio per decade; q->qg sign of H2 by the splitting fraction z;
+    # B_LC/|M|^2_FC in the deepest strata (q->qg: one colour ordering singular, LC/FC -> N_c^2/(N_c^2-1) = 9/8;
+    # g->gg: A12+A21 not singular, LC/FC -> 1)
+    coll = {}
+    for k, g in G.items():
+        if k.startswith("hard_test/coll_"):
+            h1, h2 = g["H1"][:], g["H2"][:]
+            coll[k] = {"H1_q10_q50_q90": np.quantile(h1, [.1, .5, .9]).tolist(),
+                       "H2_q10_q50_q90": np.quantile(h2, [.1, .5, .9]).tolist(), "frac_H2_pos": float((h2 > 0).mean()),
+                       "frac_H1_pos": float((h1 > 0).mean()), "med_H2_over_half_H1sq": float(np.median(h2 / (h1 ** 2 / 2))),
+                       "med_born_lc_over_mg": float(np.median(g["born_lc"][:] / g["me2_mg_full_colour"][:]))}
+            if "coll_qg" in k:
+                z = g["z"][:]
+                coll[k]["frac_H2_pos_by_z"] = {f"{lo}-{hi}": float((h2[(z >= lo) & (z < hi)] > 0).mean())
+                                               for lo, hi in ((0.2, 0.4), (0.4, 0.6), (0.6, 0.8)) if ((z >= lo) & (z < hi)).any()}
+    deep = "1e-07_1e-06"
+    coll["qg_over_gg_med_born_ratio_deepest"] = (coll[f"hard_test/coll_qg_y_{deep}"]["med_born_lc_over_mg"]
+                                                 / coll[f"hard_test/coll_gg_y_{deep}"]["med_born_lc_over_mg"])
+    r["collinear"] = coll
+    r["bulk_H2_sign"] = {"frac_pos_by_ymin": {f"{lo}-{hi}": float((H2[(y >= lo) & (y < hi)] > 0).mean())
+                                              for lo, hi in ((0.01, 0.02), (0.02, 0.04), (0.04, 0.08), (0.08, 1))},
+                         "frac_pos_H1_pos": float((H2[H1 > 0] > 0).mean()), "frac_pos_H1_neg": float((H2[H1 < 0] > 0).mean()),
+                         "H2_q10_q50_q90": np.quantile(H2, [.1, .5, .9]).tolist()}
     # azimuthal scans: phi values per group, and how many sit at phi = 0, pi
     az = {}
     for k, g in G.items():
@@ -259,6 +326,10 @@ def uugg():
             az[k] = {"groups": int(np.unique(grp).size), "per_group": sorted(set(np.bincount(grp)[np.unique(grp)].tolist())),
                      "n_phi_0": int((phi == 0).sum()), "n_phi_pi": int((np.abs(phi - np.pi) < 1e-9).sum()),
                      "n_distinct_phi": int(np.unique(np.round(phi, 9)).size)}
+            planar, m1 = (phi == 0) | (np.abs(phi - np.pi) < 1e-9), g["accuracy_estimate"][:] == -1
+            az[k].update({"n_planar": int(planar.sum()), "n_accuracy_minus1": int(m1.sum()),
+                          "n_planar_and_minus1": int((planar & m1).sum()),
+                          "phi_of_nonplanar_minus1": sorted(set(np.round(phi[m1 & ~planar], 4).tolist()))})
     r["azimuth"] = az
     return r
 
@@ -285,7 +356,7 @@ def overlap():
             "one_loop_V_over_B": {"q01": float(np.quantile(vb, .01)), "median": float(np.median(vb)),
                                   "q99": float(np.quantile(vb, .99)), "frac_negative": float((vb < 0).mean())}}
     from scipy.interpolate import CloughTocher2DInterpolator
-    h = h5py.File(os.path.join(D2L, "gg_hh_2loop.h5"), "r")
+    h = h5py.File(os.path.join(D2L, "ho_gg_hh.h5"), "r")
     G = [h[k] for k in ("bulk_train/bulk", "bulk_test/bulk", "hard_test/top_threshold_mHH_340_360")]
     pts = np.concatenate([np.c_[g["singular_var"][:], g["cos_theta"][:]] for g in G])
     born = np.concatenate([g["born"][:] for g in G])
@@ -297,16 +368,29 @@ def overlap():
     e = e[np.isfinite(e)]
     interp_check = {"n": int(e.size), "median_abs": float(np.median(np.abs(e))), "frac_above_0.05": float((np.abs(e) > .05).mean()),
                     "frac_above_0.1": float((np.abs(e) > .1).mean()), "max_abs": float(np.abs(e).max())}
+    from scipy.spatial import cKDTree
+    scale = np.array([100.0, 0.1])   # GeV in m_HH, units of cos theta: one grid spacing scale each
+    dte, _ = cKDTree(np.c_[tr["singular_var"][:], tr["cos_theta"][:]] / scale).query(
+        np.c_[te["singular_var"][:], te["cos_theta"][:]] / scale)
     v = ours["v4_gg_hh_loop_250-6000GeV"]
     mhh, c, a = np.array(v["sqrt_s"]), np.abs(np.array(v["cos"])), np.array(v["alphas"])
     kb = np.exp(interp(mhh, c))
     ok = np.isfinite(kb)
     a_kit = np.array([alpha_s(x / 2) for x in mhh])
     q = np.array(v["target"]) / kb * (a_kit / a) ** 2   # both at alpha_s(m_HH/2): the rest is a convention factor
+    dq, _ = cKDTree(pts / scale).query(np.c_[mhh, c] / scale)
+    e_all = np.exp(it(te["singular_var"][:], te["cos_theta"][:])) / te["born"][:] - 1
+    fin = np.isfinite(e_all)
+    by_dist = {f"nn_below_{cut}": {"ours_n": int((ok & (dq < cut)).sum()),
+                                    "ours_frac_off_by_0.05": float((np.abs(q[ok & (dq < cut)] - 1) > .05).mean()),
+                                    "interp_test_n": int((fin & (dte < cut)).sum()),
+                                    "interp_test_frac_above_0.05": float((np.abs(e_all[fin & (dte < cut)]) > .05).mean())}
+               for cut in (0.02, 0.05, 0.1, 0.2, np.inf)}
     edges = [250, 300, 340, 360, 400, 500, 700, 1000, 1300, 1600]
     r["v4_gg_hh_loop_250-6000GeV"] = {"n": int(mhh.size), "n_in_kit_grid": int(ok.sum()), "interp_check": interp_check,
         "frac_off_by_0.05": float((np.abs(q[ok] - 1) > .05).mean()), "frac_off_by_0.1": float((np.abs(q[ok] - 1) > .1).mean()),
         "median_all": float(np.median(q[ok])),
+        "off_by_distance_to_grid_node": by_dist,
         "alphas_range": [float(a.min()), float(a.max())],
         "ours_over_kit_born_at_alpha_s_mHH_over_2": {f"{lo}-{hi}": {
             "n": int(((mhh >= lo) & (mhh < hi) & ok).sum()),
