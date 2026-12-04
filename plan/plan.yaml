@@ -36870,10 +36870,10 @@ entries:
         target_physics_dim_ref: qperp'
       at: '2026-12-04T13:38:24+00:00'
       by: ac76f1bf2c08b9b3e
-    - text: 'Maitre runs: MuonAdamW, WSD (cooldown 0.125), searched lr/muon wd/reg/warmup/eta_min/EMA per process (uug lr
-        1.251e-2, uugg 1.152e-2, tt 1.784e-3; EMA on for tt only), batch 16384, 1831 steps, validate_frac 0.02, HETEROSC selected
-        on val mu-MSE, float64'
-      src: analysis/kit_benchmark/data/rerun_final/maitre_config_uug_me2.yaml:81-170
+    - text: 'Maitre runs: MuonAdamW, WSD (cooldown 0.125), batch 16384, 1831 steps, validate_frac 0.02, HETEROSC selected
+        on val mu-MSE, float64; searched lr/muon wd/reg/warmup/eta_min/EMA per process (uug lr 1.251e-2; uugg 1.152e-2 and
+        tt 1.784e-3 in their own config copies; EMA on for tt only, line 250 of each copy)'
+      src: analysis/kit_benchmark/data/rerun_final/maitre_config_uug_me2.yaml:81-250
       cited: 'iterations: 1831 optimizer: MuonAdamW lr: 0.01251006 batchsize: 16384 validate_every_n_steps: 100 validate_frac:
         0.02 clip_grad_norm: 5 scheduler: WSD train_test_val: - 0.4 - 0.5 - 0.1 subsample: null es_patience: 100000000000000
         es_load_best_model: true save_intermediate: false load_best_previous: true save_gradients: false save_weights: false
@@ -36891,8 +36891,21 @@ entries:
         0.0 sign_head: false sign_loss_weight: 1.0 loss_aggregation_tau: 0.0 val_aggregation: geometric_mean dtype: float64
         regularization: L2 regularization_lambda: 4.881444e-07 result_path: /sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/kit/kit_A_ee_uug_me2_n100000_t1831_hpo_asym_cont/result.json
         is_dyhpo_run: false increment_steps: null muon_weight_decay: 0.05224253 heterosc_sigma_stage_steps: 250 wsd_cooldown_frac:
-        0.125'
-      at: '2026-12-04T13:38:24+00:00'
+        0.125 plot: true plotting: histograms: true delta: true delta_prepd: true loss: true loss_log_scale: true plot_without_regularization:
+        true plot_mse_het: true per_process_pages: null model: _target_: wrappers.AmplitudeLLoCaWrapper token_size: 0 d_particle_hidden:
+        16 particle_encoder_hidden: 0 use_diagrams: true use_pair_bias: false pair_bias_hidden: 16 pair_bias_clamp: 4.0 pair_bias_max_props:
+        48 pair_bias_logit_cap: 8.0 diagram_scanned_mass: false use_diagram_virtuality: false virt_standardize: true virt_clamp:
+        4.0 virt_log_scale: 0.1 virt_mode: edge d_diag: 32 diagrams_dir: data/diagrams diagram_encoder: d_model: 64 n_heads:
+        4 n_layers: 3 k_pe: 8 max_diagrams: 512 diagram_encoder_impl: llm4lhc diagram_encoder_llm4lhc: mode: pooled hidden_size:
+        64 num_layers: 3 num_heads: 4 laplacian_pe_dim: 8 dropout: 0.0 edge_feature_mode: bias_kv max_diagrams: null bsm_labels:
+        true net: _target_: models.lloca.LLOCAMuPTransformer num_scalars: null hidden_channels_mlp: 128 num_layers_mlp: 2
+        in_channels: null attn_reps: 8x0n+2x1n out_channels: 1 num_blocks: 8 num_heads: 8 freeze_framesnet: false causal_mask:
+        false causal_frames: prefix causal_frames_min: 4 bayesian_last_layer: false bnn_prior_prec: 1.0 bnn_logsig2_init:
+        -9.0 checkpoint_blocks: false loss: ${training.loss} sigma_after_pool: true detach_sigma_backbone: false frames_gamma_max:
+        4 input_asym_factor: true run_name: kit_A_ee_uug_me2_n100000_t1831_hpo_asym_cont base_dir: /sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes
+        jobid: null seed: 42 debug: false warm_start_idx: 0 run_dir: /sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/kit/kit_A_ee_uug_me2_n100000_t1831_hpo_asym_cont
+        save: true use_mlflow: false save_source: true ema: false'
+      at: '2026-12-04T13:40:25+00:00'
       by: ac76f1bf2c08b9b3e
     - text: 'Maitre runs'' data: KIT file via job_kit.sh recipe: first 1e5 of bulk_train for training, last 1e5 of bulk_train
         validation, 2e5 bulk_test; scored by tools/kit_predict.py (every hard_test stratum + bulk_test, the benchmark''s evaluate.py)'
