@@ -376,6 +376,17 @@ def candidates(scratch, scratch_days, classes=(), pred_days=7.0, plan=None, list
                 print("KEPT mmap key %s: a live job names it" % k)
             else:
                 yield "mmap_listed", p
+    if "stale_alphas" in classes:      # a sidecar whose length differs from its pool's rows (load_alphas asserts on it); rewritten by tools/write_own_alphas.py
+        import numpy as np
+        from data_mmap import pool_rows
+        for r in (os.environ["DATA_DIR"], os.path.join(scratch, "amp_data_cache")):
+            for ap in sorted(glob.glob(os.path.join(r, "*.alphas.npy"))):
+                pool = ap[:-len(".alphas.npy")] + ".npy"
+                try:
+                    if len(np.load(ap, mmap_mode="r")) != pool_rows(pool):
+                        yield "stale_alphas", ap
+                except (OSError, ValueError, KeyError) as e:      # no pool (orphan) or unreadable: left alone
+                    print("SKIPPED stale_alphas %s: %s" % (ap, e))
     if "mg_listed" in classes and listed:
         import mg5_pipeline_final as mg
         for k in (ln.strip() for ln in open(listed)):
@@ -414,7 +425,7 @@ def main():
     ap.add_argument("--pred-days", type=float, default=7.0, help="preds: kept while any file is newer")
     ap.add_argument("--plan", default=os.path.join(ROOT, "plan", "plan.yaml"))
     ap.add_argument("--list", default=None, help="listed: a committed file of run dirs / run preds dirs, one per line")
-    ap.add_argument("--expect-gib", default="smoke=1.4,mmap=4.8,catft=17.0,lxplus_copy=27.0,scratch=2.2,smoke_models=7.0,preds=27.6,mmap_shifted=16.8,run_preds=30.0,mg_listed=0.1",
+    ap.add_argument("--expect-gib", default="smoke=1.4,mmap=4.8,catft=17.0,lxplus_copy=27.0,scratch=2.2,smoke_models=7.0,preds=27.6,mmap_shifted=16.8,run_preds=30.0,mg_listed=0.1,stale_alphas=1.0",
                     help="the inventory's apparent GiB per class (FA-ccin2p3-b949c4ee); a class listing over 2x is skipped")
     ap.add_argument("--run-roots", default=None, help="run_preds: comma-separated roots (default $PROJECT_DIR/runs, "
                     "$PROJECT_DIR/runs_from_lxplus, $RESULTS_DIR, $SWEEP_DIR)")
@@ -450,6 +461,8 @@ def main():
                 p.startswith(os.path.join(r, "")) for r in roots), p
         elif c == "lxplus_copy":
             assert p == os.path.join(os.environ["PROJECT_DIR"], "runs_from_lxplus"), p
+        elif c == "stale_alphas":
+            assert p.endswith(".alphas.npy") and os.path.isfile(p), p
         elif c == "mg_listed":   # a process output right under the MadGraph work dir, never the install
             import mg5_pipeline_final as mg
             assert os.path.dirname(p) == mg.WORK_DIR.rstrip("/") and p.endswith(("_standalone", "_events")), p

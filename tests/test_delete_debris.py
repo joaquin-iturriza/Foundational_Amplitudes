@@ -278,3 +278,18 @@ def test_listed_failed_rerun_dir_without_model_only():
         out = _run(s, p, b, "--classes", "listed", "--list", lst, "--expect-gib", "listed=1")
         assert not os.path.exists(os.path.join(p, "runs/bad/trial_1_reruns43"))
         assert os.path.exists(os.path.join(p, "runs/good/trial_1_reruns43")) and "holds a model" in out
+
+
+def test_stale_alphas_only_wrong_length():
+    import numpy as np
+    with tempfile.TemporaryDirectory() as t:
+        s, p, b = _tree(t)
+        d = os.path.join(s, "amp_data_cache"); os.makedirs(d)
+        for n, rows in (("a", 5), ("b", 5)):
+            np.save(os.path.join(d, n + ".npy"), np.zeros((5, 2)))
+            np.save(os.path.join(d, n + ".alphas.npy"), np.zeros(rows if n == "b" else 3))
+        os.environ["DATA_DIR"] = os.path.join(t, "data"); os.makedirs(os.environ["DATA_DIR"])
+        out = _run(s, p, b, "--classes", "stale_alphas")
+        assert "deleted stale_alphas: 1 entries" in out
+        assert not os.path.exists(os.path.join(d, "a.alphas.npy")) and os.path.exists(os.path.join(d, "b.alphas.npy"))
+        assert os.path.exists(os.path.join(d, "a.npy"))
