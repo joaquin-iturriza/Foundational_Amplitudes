@@ -853,10 +853,10 @@ def shortcmp():
                                       "line": "", "open": True},
                          "rerun": {"label": r"$\eta_{\rm law}$, $N_{\rm steps}=1.05\,N_{\rm min}$", "color": "black",
                                    "marker": "s", "line": ""}},
-                "panels": [{"label": ("Maitre: " if fn == "maitre" else "") + SHORT[a],
+                "panels": [{"label": SHORT[a],   # the Maitre target is named in the caption: every panel of the figure has it
                             "xticks": [10 ** (k / 2) for k in (4, 5, 6)]} for a in arms],
                 "panel_loc": "lower right", "process": LAB[p], "process_loc": "lower left", "legend": "upper left",
-                "room": True, "xlabel": r"$D_{\rm train}$", "xscale": "log", "yscale": "log", "ylabel": YLAB}
+                "room": True, "xlabel": r"$D_{\rm train}$", "xscale": "log", "xlim": [70, 1450], "yscale": "log", "ylabel": YLAB}
         sf = os.path.join(HERE, "data", "short_specs", base + ".json")
         json.dump(spec, open(sf, "w"), indent=0)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), sf], check=True)
