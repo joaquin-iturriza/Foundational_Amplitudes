@@ -72103,11 +72103,12 @@ entries:
       with tools/eval_delta.py, which now prints val_total_rebuilt, under a reviewed design; then whether val_total picks
       another trial, and if so both on test (med|ln|, wrong-sign share). Behind step 29 (Joaquin 2026-12-04: Kraemer''s proposal
       first)'
-    31: 'Kraemer (5) mixture pool: probe FA-ccin2p3-3fcab1d1 passed (unusable 0, 1.0 MadLoop call per kept event); full pool
-      FA-ccin2p3-acf81200 COMPLETED (50000/5000/5000 _smix, unusable 0, BORN_OF_POOL n_unusable 0 max_rel 0, LTU_VB finite
-      1, train neg 0.574 std_ln 1.22); coverage flat vs _smix CPU job ccj_05ec458b183e (re-run the same site run --job command
-      to read); copies to Jean Zay and lxplus (detach ltu_uuddg_smix_copy); then the CPU launch-path check of the scrvb/ftLvb
-      d4 configs on the _smix pool and the 30 fixed-lr runs as in the passed design'
+    31: 'Kraemer (5) u u~ -> d d~ g read: the 30 runs (scrvb/ftLvb x d4..d8 x seeds 42-44, mixture pool, lr law, configs @e136408e5)
+      all COMPLETED (site poll 2026-12-04 ~21:10); eval_delta jobs on Jean Zay (10, one per arm and D_train, REREAD under
+      the 13:56 UTC design; scratchpad sub_eval20.sh). Then: LTR_SITE=jeanzay python analysis/loop_transfer_uudd/uuddg_read.py
+      collect, then uuddg_read.py read (e330af732: per-cell 3-seed median med|ln(|V_pred|/|V_true|)|, scrvb/ftLvb ratio against
+      the larger seed max/min, soft/collinear terciles, delta and |V|-weighted kinematic figures), figures checked and handed
+      back'
     32: 'Widened V/B lr searches (D791, D792 V/B only; design passed 15:43 UTC): the 45 searches widened to [c/10,10c] (8c3909228,
       sweep/widen_lr.py), drive.py over the 45 with --n-trials 16 --wave-sizes 3,3,2,3,3,2 (detach ltu_vb_widen_drive, started
       16:51 CET), target 3 h, 122 GPU-h; then the read per the design''s outcome (beyond the cell''s seed spread and outside
@@ -76221,8 +76222,6 @@ entries:
       shaped'' (results.tex 379, 4280), plan step 31.'
   step_waits:
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
-    '31': 'FA-jeanzay-1ad43646 FA-jeanzay-a240ba83 FA-jeanzay-4094bb2e FA-jeanzay-a3560445 FA-jeanzay-2b45e939 FA-jeanzay-c1b05848
-      FA-jeanzay-1534c34c FA-jeanzay-5d69aa8c FA-jeanzay-a62806d1 FA-jeanzay-d9ea1b55 '
     '32': detach ltu_vb_widen_drive
     '34': step 32 and step 33
     '18': 'FA-jeanzay-9e77ab7c FA-jeanzay-d5ddeec9 FA-jeanzay-bba83036 FA-jeanzay-14d730d5 FA-jeanzay-bd9fffa8 FA-jeanzay-9112c8f2
@@ -77433,10 +77432,10 @@ entries:
       - 'it picks another trial: compare both on test, report with the figure'
     31:
       feeds: whether one-loop 2->2 pretraining lowers the error on one-loop u u~ -> d d~ g on V/B against scratch V/B (Kraemer
-        (5))
+        (5), D782)
       if:
-      - 'copies done: CPU launch-path check, then the 15 scratch runs (the fine-tunes after step 30)'
-      - 'a copy fails: read its log, redo it'
+      - 'eval jobs end clean: collect, read, figures, hand back'
+      - 'an eval job breaks: read its log, fix, rerun it'
     32:
       feeds: 'D791/D792: whether the V/B cells'' lr optima are resolved; D799: the lr each cell is retrained at on the mixture
         pool'
