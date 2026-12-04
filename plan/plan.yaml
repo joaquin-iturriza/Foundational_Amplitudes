@@ -83048,6 +83048,7 @@ entries:
         gg_hh_2loop.h5, gg_tt_2loop.h5, uu_tt_2loop.h5}, foundational/hardps_benchmark.tar.gz'
       at: '2026-12-04T12:02:09+00:00'
       by: a3260b62265a2157e
+      checked_at: '2026-12-04T12:03:27+00:00'
     - text: 'Files: gg_tt_2loop.h5 and uu_tt_2loop.h5 (3360 points each, twoloop_A, ratio_to_born), gg_hh_2loop.h5 (6320 +
         5157, virt_fin_noas, ratio_to_born), ee_uugg_lc_2loop.h5 (174,600 requested, H2 with H1 and born_lc); groups <split>/<stratum>
         with momenta (N,n,4) GeV CM frame, singular_var and targets'
@@ -83067,6 +83068,7 @@ entries:
         `H2` (and `H1`, `born_lc`)       | FivePointAmplitudes++ |'
       at: '2026-12-04T12:02:09+00:00'
       by: a3260b62265a2157e
+      checked_at: '2026-12-04T12:03:27+00:00'
     - text: 'tt: twoloop_A = beta(1-beta^2)/(4096 pi)*2Re<M0|M2fin> (gg; 576 pi for qq), mu=m_t, n_l=5, no one-loop squared;
         born_A analytic LO in the same normalisation; ratio_to_born = A/born_A; grid beta=i/80 (i=1..79) and 0.999 x 42 cos
         theta nodes, 5 significant digits; negative fraction 39% gg, 15% qq; split bulk_train beta in [0.2125,0.9875] minus
@@ -83083,6 +83085,7 @@ entries:
         those β lines. - `hard_test`: the threshold in three bins (β < 0.05, 0.05 to 0.1, 0.1 to 0.2), and β = 0.999.'
       at: '2026-12-04T12:02:09+00:00'
       by: a3260b62265a2157e
+      checked_at: '2026-12-04T12:03:27+00:00'
     - text: 'gg->HH: virt_fin_noas full-m_t two-loop virtual finite part with MC error virt_fin_noas_err; born from Born.grid;
         ratio_to_born = Virt_full/Born; m_H=125, m_t=173; cos theta folded to [0,1]; hard_test top threshold m_HH 340-360
         (316 points) and high energy 1600-5600 (718, no Born); aux not for scoring; bulk noise-limited'
@@ -83097,6 +83100,7 @@ entries:
         for interpolation. Quote errors relative to `virt_fin_noas_err`.'
       at: '2026-12-04T12:02:09+00:00'
       by: a3260b62265a2157e
+      checked_at: '2026-12-04T12:03:27+00:00'
     - text: 'ee->uugg LC: momenta are benchmark ee_uugg.h5 points (benchmark_row), me2_mg_full_colour MadGraph tree; born_lc
         library LC Born; H1, H2 hard functions over the Born at n_f=5 with n_f decomposition; mu_R=sqrt(s)=1 TeV, Catani scheme,
         N_c=3; strata soft x, q->qg and g->gg collinear y, decades 1e-2..1e-7; 264 azimuth points at phi=0,pi and 5 deep-soft
@@ -83117,6 +83121,7 @@ entries:
         points crash the library. They are listed in `ee_uugg_lc_2loop_crashed_points.txt`.'
       at: '2026-12-04T12:02:09+00:00'
       by: a3260b62265a2157e
+      checked_at: '2026-12-04T12:03:27+00:00'
     - text: 'README claims checked here: soft H1 median -592 at x~10^-6.5, H2 ~ 0.75 H1^2/2 (median +1.3e5); collinear mild
         log growth; H2 negative at 79% of bulk, positive in soft bins below x=1e-3, negative throughout g->gg collinear'
       src: backups/kit_2026-12-04/data/foundational/2-loop/README.md:69-72
@@ -83125,3 +83130,8 @@ entries:
         points, positive in the soft bins below x = 10⁻³, negative throughout g→gg collinear.'
       at: '2026-12-04T12:02:09+00:00'
       by: a3260b62265a2157e
+      checked_at: '2026-12-04T12:03:27+00:00'
+      wrong: numbers match README lines 69-72, but the line says 'checked here' while the source only states them as README
+        claims; reword to 'README states' until checked on the data
+    checked_by: a9b197700c2af48cb
+    checked_at: '2026-12-04T12:03:27+00:00'
