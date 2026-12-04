@@ -581,6 +581,44 @@ def sofar():
     ps.legend_free(panels[0], handles=list(hl.values()), labels=list(hl), ncol=2)
     ps.save(fig, os.path.join(FIG, BASE)); plt.close(fig)
     json.dump(out, open(os.path.join(HERE, "data", "transfer_sofar.json"), "w"), indent=1)
+    if "--against" in sys.argv:
+        print("\n".join(sofar_changes(sys.argv[sys.argv.index("--against") + 1], out["cells"])))
+
+
+def sofar_changes(commit, new):
+    """Changed points (Joaquin 2026-12-04: 'the scratch V/B is lower in the new one with no explanation'): every
+    plotted cell (shared standardization) whose 3-seed median or seed count differs from transfer_sofar.json at
+    `commit`, its old and new values and why: a D774 rerun chosen (or dropped) on validation loss, a 16000-step run
+    replacing an 8000-step one, new seeds read, or the same runs re-read."""
+    import subprocess
+    old = json.loads(subprocess.run(["git", "show", f"{commit}:analysis/loop_transfer_uudd/data/transfer_sofar.json"],
+                                    cwd=ROOT, capture_output=True, text=True, check=True).stdout)["cells"]
+    rows = []
+    for key in sorted(new):
+        if not key.endswith("/new"):
+            continue
+        a, b = (old.get(key) or {}), new[key]
+        qa, qb = a.get("med_abs_ln"), b.get("med_abs_ln")
+        if qb is None or (qa and qa["n"] == qb["n"] and abs(qa["median"] - qb["median"]) <= 1e-12 * qb["median"]):
+            continue
+        ra, rb = a.get("runs") or [], b.get("runs") or []
+        sa, sb = any("_rerunshort_" in r for r in ra), any("_rerunshort_" in r for r in rb)
+        why = []
+        if sb and not sa:
+            why.append("D774 rerun chosen on validation loss")
+        if sa and not sb:
+            why.append("searched run chosen back on validation loss")
+        if b.get("steps") == 16000 and a.get("steps") not in (None, 16000) and not sb:
+            why.append("16000-step run replaces the 8000-step one")
+        if not why and qa and qb["n"] != qa["n"]:
+            why.append(f"new seeds read ({qa['n']} -> {qb['n']})")
+        if not why:
+            why.append("not plotted before" if not qa else "same runs re-read" if set(ra) == set(rb) else "other runs")
+        p, arm, d, _ = key.split("/")
+        olds = f"{qa['median']:.3g} ({qa['n']} seeds, {a.get('steps')} steps)" if qa else "none"
+        rows.append(f"{p} {arm} D_train 10^{int(d[1:]) / 2:g}: {olds} -> {qb['median']:.3g} ({qb['n']} seeds, "
+                    f"{b.get('steps')} steps): {'; '.join(why)}")
+    return rows or [f"no plotted point differs from {commit}"]
 
 # step 21 (design passed 2026-12-03 16:59): why the D746 rerun is worse; per cell the first run's best trial
 RG_CELLS = (("uubar_ZZ_nlo", "scr", 6, "trial_0128"), ("uubar_ZZ_nlo", "ftT", 6, "trial_0057"),
