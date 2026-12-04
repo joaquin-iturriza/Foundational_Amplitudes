@@ -69943,9 +69943,6 @@ entries:
       and scratch V/B u u~ -> d d~ d6 trial_0171 s43/s44 (4dd1b37e, 72f9d6fa) on Jean Zay; the d7/d8 8000-step scratch V/B
       reruns were cancelled 2026-12-04 (only 16000-step runs count at 10^3.5, 10^4; step 15 replaces them); then LTR_FAM=ltumk_shstd_
       LTR_SITE=jeanzay transfer_read.py collect and sofar'
-    22: 'Sign-head selection: every ltumk search trains magnitude + sign (sign_head true, 150 configs) but selects lr and
-      checkpoint on val_loss_no_reg (magnitude NLL only); experiment.py 5532-5535 names objective val_total for a sign-head
-      search. Read the selected runs'' sign accuracy (log ''sign_head: sign accuracy'') and report to Joaquin before any change.'
     23: 'Code fix: save train_loss_no_reg, train_mse and val_mse per validation in result.json and per_process_metrics.json
       (base_experiment.py 1380-1384, experiment.py 4258-4300), so train_curves draws training beside validation and mu-MSE
       beside the NLL.'
@@ -74208,12 +74205,6 @@ entries:
       if:
       - 'reruns end clean: collect and redraw sofar'
       - 'a rerun breaks: read its log, fix, resubmit'
-    22:
-      feeds: whether pretraining lowers the data needed for one-loop u u~ -> d d~ (the entry's question), read on properly
-        trained cells
-      if:
-      - 'sign accuracy near 1 on every selected run: the magnitude-only selection loses nothing, note it'
-      - 'sign accuracy low on some cells: ask Joaquin whether those cells reselect on val_total'
     23:
       feeds: whether pretraining lowers the data needed for one-loop u u~ -> d d~ (the entry's question), read on properly
         trained cells
