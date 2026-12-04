@@ -69525,36 +69525,35 @@ entries:
       submit the profile (STEP_PROFILE_SET=zng_slim_speed2, --hdr=--mem=32G --hdr=--time=01:15:00) on CC interactive V100
       and on Jean Zay (design PASS), read slim/LLoCa per variant against the predictions in the design
   handoff:
-    state: '2026-12-04 ~00:45 local. Step 24 (slim 1.4-1.8x LLoCa per step vs Suprio''s equal times): profile FA-ccin2p3-513453b4
-      RUNNING on CC V100-SXM2 interactive (scripts/job_step_profile.sh STEP_PROFILE_SET=zng_slim_speed @145b73dd3; design
-      PASS 23:33 after two FIX rounds; first attempt fb3d734e failed all 16 runs on a doubled config path, fixed 145b73dd3).
-      16 runs x 300 steps: lloca_z1 (+_repeat for spread, _h6, _h7), slim_z1 (+_w40), lloca_z4 (+_adam, _f64, _diag, _h6,
-      _h7), slim_z4 (+_adam, _f64, _w40). READ: site logs FA-ccin2p3-513453b4 -n 100000: PROFILE lines (Finished training
-      avg s/iter + data/step split), SETTINGS lines (a variant counts only if its SETTINGS show its change), TORCH_PROFILE
-      op tables for lloca_z4/slim_z4. Answer: slim/LLoCa s/step at our sizes (1.55M/1.61M) and at Suprio''s (slim 40/80 =
-      930,842 params over LLoCa at 6/7 heads = 0.91M/1.24M, interpolate to his 1.07M), Muon-Adam and f64/f32 per network,
-      diag cost; against his band 0.95 (Z+1g) / 1.01 (Z+4g) widened by lloca_z1 vs repeat and D749 rates (0.077 LLoCa, 0.109
-      slim, V100-PCIE). Yes via size or Adam explains his figure; via float64/diagrams only if his runs had them (asked to
-      Joaquin by the main session). First cell already seen: lloca_z1 61.0 ms/step, data 1.4 ms (2%). Hand the answer back
-      first, with numbers. Figures v3 (repo-reviewer block fixed 168a2731b, item passed by aac33ec1c39e8c4bf): figs/zng_collab_{lnratio,delta,mse,context,curves_lloca}.png
-      and new zng_collab_nll_lloca_n2.png, captions scratchpad cap_{lnratio,delta,mse,context,curves_lloca}_v3.txt and cap_nll_lloca_n2.txt
-      (check_caption OK), with the main session for cold read. NEW: D771 (Joaquin) ''Can you please then run the lr search
-      for the z+1,2,3g centered at a reasonable lr given the batch and the steps?'' supersedes D766: per-n lr searches at
-      Z+1/2/3g are now asked; step 21''s hold by ''no more runs'' is lifted by it only as far as its words name (lr searches),
-      check.'
-    decisions: 'Joaquin''s: D771 (lr search Z+1,2,3g, centred at a reasonable lr for batch and steps; supersedes D766), D749,
-      D747, D645 one seed, D737/D738/D709, D526 (Suprio''s batching need not be replicated). Mine: profile variants toward
-      Suprio''s side read from their_claude_2026-12-02.txt (his slim 0.93M, LLoCa 1.07M, A30) - re-justify; diverged LLoCa
-      n=2 drawn apart with its log NLL because its log has no mu-MSE; checkpoint 34000 per heterosc_select mu_mse (lowest
-      NLL 32000 had no checkpoint).'
-    ruled_out: Identical rerun of a diverged run (Joaquin); narrow slim widths 16/32, 8/16 as Suprio comparison (not his setting,
-      design review); torch.compile on CC (torch 2.1.2, lgatr 2.0 compiled attention needs torch>=2.4).
-    running: FA-ccin2p3-513453b4 (step 24 profile, ~40 min); FA-jeanzay-9b5c13b6, c9cc7475, d13c341f, e4992fc4 (Z+4g lr-search
-      retries, keep/cancel was Joaquin's open question)
-    files: scripts/job_step_profile.sh (zng_slim_speed set); analysis/preproc_settle/zng_collab_metrics.py (diverged(), div
-      arms), zng_collab_curves.py (blow-up line, nll()), data/zng_collab_runs.json (diverged_step, checkpoint_step), data/zng_collab_nll_lloca_n2.json;
-      scratchpad cap_*_v3.txt, cap_nll_lloca_n2.txt, suprio_timing_0.png (Suprio's figure), c6f6acfa.log
-    written: '2026-12-03T23:46:15+00:00'
+    state: '2026-12-04 ~02:30. D771 Z+1g..3g lr-only searches (configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_search.yaml
+      @c1dc42933, design PASS; windows [c/3,3c], c = 2e-3 / 4e-3 / 6e-3 at n=1/2/3, same for both networks, reasons in each
+      config header) running under driver detach zng123_lr_search3 (log ~/.local/share/ccorch/detached/20261204-011353_zng123_lr_search3.log),
+      all 18 wave-1 trials on Jean Zay (FA-jeanzay-b1347d99 -34056bee -37d8aace LLoCa n=1; -0240e70c -bec70180 -938f236b slim
+      n=1; -3b086971 -98b002ec -cebf3f27 LLoCa n=2; -b608c86d -27170472 -9ee38019 slim n=2; -fd651488 -f84358d3 -0f7423f8
+      LLoCa n=3; -80ef55e1 -ed304ece -40c39a91 slim n=3); step 25 reads them when the driver ends. Step 24 answered (finding
+      2026-12-04 ~01:00, profile FA-ccin2p3-513453b4): slim/LLoCa 1.65 (Z+1g), 1.80 (Z+4g); no single setting of Suprio''s
+      side reaches his 0.95-1.01 (best 1.53); excess in slim''s elementwise ops, 2-head attention on xformers'' k65536 kernel,
+      Muon. Step 26 follow-up (zng_slim_speed2: slim 4 heads; slim 40/80+Adam vs LLoCa 7 heads+Adam +/- diagrams; CC V100
+      and Jean Zay) design PASS @64ff49ed9, script now @3690ca557 (8-head arm dropped: does not build under muP; CPU-check
+      knobs STEP_PROFILE_ITERS/TAIL); waits on CPU launch check FA-ccin2p3-e0b611fe (earlier: 75bdfe68 OOM at batch 1024,
+      74118623 found the 8-head failure, baa372e1 hit 1 h on a slow htc node, every variant it reached passed), then: site
+      pick; site submit ccin2p3 FA scripts/job_step_profile.sh --interactive --item preproc_settle --env STEP_PROFILE_SET=zng_slim_speed2
+      --hdr=--mem=32G --hdr=--time=01:15:00 --est-gpu-hours 0.3, and the same on jeanzay with --allow-jeanzay; read against
+      the design''s predictions (heads: ratio >= 1.57; combined additive ~1.58 / ~1.35); a CC vs Jean Zay shift is a machine
+      effect (GPU + software stack).'
+    decisions: 'Joaquin''s: D771 (these searches; via coordinator ''please, don''t ask me about the cost of the Z+1-3g, just
+      send it''), D769 (any site), D747/D749 (setup, control), D645 (one seed). Mine: window centres = old per-n optima x0.48
+      (n=4 current/old ratio), one window for both networks (n=4 optima within 4%) - re-justify against D771''s ''reasonable
+      lr given the batch and the steps''; FA_NEW_SWEEP_REASON=D771 past cell_guard (zng*_lr_fixed are single fixed-lr trials);
+      slim 8-head arm dropped (unbuildable under muP), 4 heads kept.'
+    ruled_out: slim num_heads=8 under muP (base-shape assertion); CPU launch check at batch 1024 (dense CPU attention mask
+      OOM at 32G).
+    running: driver zng123_lr_search3 (local) with 18 Jean Zay wave-1 trials; CPU launch check FA-ccin2p3-e0b611fe; Z+4g retry
+      trials of zng4_lr_defaults_retry on Jean Zay (keep/cancel is Joaquin's open question)
+    files: sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_search.yaml; sweeps_local/zng{1,2,3}_{lloca,slim}_lr_search/; scripts/job_step_profile.sh
+      (zng_slim_speed2); scratchpad prof513.log (first profile log); analysis/preproc_settle/zng_collab_metrics.py for the
+      step-25 redraw
+    written: '2026-12-04T01:55:25+00:00'
   targets:
   - batch: smokes
     wall_h: 1.0
