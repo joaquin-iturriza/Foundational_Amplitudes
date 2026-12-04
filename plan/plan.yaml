@@ -37393,6 +37393,7 @@ entries:
     V/B at threshold at every D, loses at high energy)
   blocks: the fair one-loop protocol rerun
   blocks_steps: *id002
+  checked_until: '2026-12-04T13:56:25+00:00'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
