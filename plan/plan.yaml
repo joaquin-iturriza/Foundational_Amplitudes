@@ -28961,9 +28961,9 @@ entries:
     decision: D790
   owner:
     agent: a1b87b82d0363a00c
-    state: working
+    state: stopped
     since: '2026-12-04T14:26:07+00:00'
-    state_at: '2026-12-04T15:12:55.556000+00:00'
+    state_at: '2026-12-04T15:16:05.687000+00:00'
     context: 206942
     context_at: '2026-12-04T15:14:43+00:00'
   findings:
@@ -84893,7 +84893,7 @@ entries:
     agent: a3260b62265a2157e
     state: stopped
     since: '2026-12-04T12:00:23.557000+00:00'
-    state_at: '2026-12-04T13:06:19.449000+00:00'
+    state_at: '2026-12-04T15:16:05.681000+00:00'
     context: 286231
     context_at: '2026-12-04T13:05:48+00:00'
   setup:
