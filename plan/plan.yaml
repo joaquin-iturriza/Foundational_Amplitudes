@@ -83028,3 +83028,7 @@ entries:
     paths: []
   dead_ends: []
   asks: []
+  brief_quotes:
+  - text: Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?
+    said_at: 2026-12-04T11:59
+    at: '2026-12-04T12:00:08+00:00'
