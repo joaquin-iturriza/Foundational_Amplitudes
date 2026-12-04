@@ -601,5 +601,53 @@ def regress():
         print("  gpus", {a: sorted({r["gpu"] for r in x["runs"].values()}, key=str) for a, x in v["arms"].items()})
 
 
+def lrsearch():
+    """The learning-rate searches (Joaquin 2026-12-04 'Can you also please send me the figured for the lr
+    optimization ...'): per family, target and arm, each of a search's first 8 trials' validation loss (the driver's
+    val_loss, the HPO objective) against its lr, one series per D_train, each search's selected trial (best())
+    starred. At D_train 10^3.5, 10^4 the 8000- and 16000-step searches are separate series named by N_steps. One
+    tools/plot.py spec per figure (data/lr_specs/), figures figs_shstd/ltr_lr_<family>_<arm>_<target>."""
+    import subprocess
+    cols = ("blue", "orange", "green", "vermillion", "purple")
+    fams = {"shstd": ("ltumk_shstd_", ARMS, PROBES), "maitre": ("ltumk_maitre_", ("scr", "ftT", "ftTL"), PROBES)}
+    os.makedirs(os.path.join(HERE, "data", "lr_specs"), exist_ok=True)
+    made = []
+    for fn, (fam, arms, probes) in fams.items():
+        for a in arms:
+            for p in probes:
+                recs, sty = [], {}
+                for i, k in enumerate(KS):
+                    for s in ([f"{fam}{a}_{p}_d{k}"] + ([f"{fam}{a}16k_{p}_d{k}"] if k >= 7 else [])):
+                        f = os.path.join(ROOT, "sweeps_local", s, "driver_state.json")
+                        if not os.path.exists(f):
+                            continue
+                        tr = [t for t in json.load(open(f))["trials"].values()
+                              if int(t["idx"]) < 8 and t.get("val_loss") is not None and np.isfinite(t["val_loss"])]
+                        if not tr:
+                            continue
+                        n = steps_of(s)
+                        lab = rf"$D_{{\rm train}}=10^{{{k / 2:g}}}$" + (rf", $N_{{\rm steps}}={n}$" if k >= 7 else "")
+                        arm = f"d{k}_{n}"
+                        sty[arm] = {"label": lab, "color": cols[i], "line": "",
+                                    "marker": "s" if n == 16000 else "o", "open": k >= 7 and n != 16000}
+                        recs += [{"arm": arm, "x": float(t["hp"]["training.lr"]), "y": float(t["val_loss"])} for t in tr]
+                        b = best(s)
+                        bt = [t for t in tr if f"trial_{int(t['hp_idx']):04d}" == b[0]] if b else []
+                        recs += [{"arm": "best", "x": float(t["hp"]["training.lr"]), "y": float(t["val_loss"])} for t in bt]
+                if not recs:
+                    continue
+                sty["best"] = {"label": "selected trial", "color": "black", "marker": "*", "line": "", "open": True}
+                base = f"ltr_lr_{fn}_{a}_{p}"
+                spec = {"kind": "metric", "out": os.path.join(FIG if fn == "shstd" else HERE + "/figs_maitre", base),
+                        "records": recs, "arms": sty, "process": LAB[p], "process_loc": "upper right",
+                        "legend": "lower left", "xlabel": r"learning rate $\eta$", "xscale": "log",
+                        "ylabel": r"$\mathcal{L}_{\rm val}=\langle (y-\mu)^2/2\sigma^2+\ln\sigma\rangle_{\rm val}$"}
+                sf = os.path.join(HERE, "data", "lr_specs", base + ".json")
+                json.dump(spec, open(sf, "w"), indent=0)
+                subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), sf], check=True)
+                made.append(spec["out"])
+    print("\n".join(made))
+
+
 if __name__ == "__main__":
-    {"collect": collect, "read": read, "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot, "regress": regress}[sys.argv[1]]()
+    {"collect": collect, "read": read, "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot, "regress": regress, "lrsearch": lrsearch}[sys.argv[1]]()
