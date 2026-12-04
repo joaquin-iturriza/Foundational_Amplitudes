@@ -69510,6 +69510,18 @@ entries:
       infinite fan-in, finite fan-out: at the base width the per-head channels floor). Variant dropped (3690ca557); slim 4
       heads (per-head dim 78 < 128) stays and answers the kernel question. submit_guard launch_check fixed to let the CPU
       check itself through (c38aee106, mechanical worker).'
+  - at: '2026-12-04T03:50:35+00:00'
+    text: '2026-12-04 ~05:30. Step 26 read (zng_slim_speed2, FA-ccin2p3-b5017ee7 V100-SXM2 and FA-jeanzay-e7b8c843 A100-SXM4,
+      300 steps, batch 1024, float32; analysis/preproc_settle/step_profile_read.py @19f5daf1e, figure figs/step_profile_zng_slim_speed2).
+      ms/step V100 | A100: Z+1g LLoCa 62.1|50.7, LLoCa h7 Adam 42.9|34.5, +diagrams 56.8|44.9, slim 102.1|80.5, slim 40/80
+      Adam 58.2|45.6; Z+4g LLoCa 67.5|51.9, h7 Adam 46.5|37.4, +diagrams 62.1|48.5, slim 122.5|85.5, 40/80 Adam 69.4|50.6,
+      slim 4 heads 136.3|97.1. slim/LLoCa: ours 1.64/1.82 (V100 Z+1g/Z+4g), 1.59/1.65 (A100); Suprio''s sizes + Adam 1.36/1.49,
+      1.32/1.35; LLoCa also with diagrams 1.03/1.12, 1.02/1.04 against his 0.95-1.01. Against the predictions: (a) 4 heads
+      is slower (+11% V100, +14% A100), not faster: the xformers kernel is not slim''s excess; (b) combined pair below the
+      additive prediction (1.49 vs 1.58, 1.12 vs 1.35 at V100 Z+4g): the changes interact; (c) GPU: A100 ratios 3% (Z+1g)
+      and 9% (Z+4g) below V100; cross-job spread of the anchors against FA-ccin2p3-513453b4 up to 4.7% (lloca_z4 67.5 vs 70.8).
+      The gap closes with LLoCa''s diagram encoder on plus his sizes and Adam; slim''s own step stays 1.6-1.8x LLoCa''s at
+      our setup.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
