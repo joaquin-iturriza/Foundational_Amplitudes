@@ -73424,9 +73424,7 @@ entries:
     '16': 'FA-jeanzay-7692c35f FA-jeanzay-5329aaac FA-jeanzay-bc90fe0d FA-jeanzay-4a56b93c FA-jeanzay-ecb9b2cf FA-jeanzay-913d4290
       FA-jeanzay-1efcccfc FA-jeanzay-b4f6d952 FA-jeanzay-e9f0ee3d FA-jeanzay-eface7aa FA-jeanzay-df6ffdcc FA-jeanzay-c54080cf '
     '20': 'the next owner (hand-off 2026-12-04): the 4 reruns COMPLETED, collect LTR_SITE=jeanzay and redraw'
-    '17': FA-jeanzay-93254741 FA-jeanzay-f0fe4684 FA-jeanzay-138c7c8c FA-jeanzay-da7e00e5 FA-jeanzay-cbf8434e FA-jeanzay-599748a3
-      FA-jeanzay-a2cc4112 FA-jeanzay-64d57d87 FA-jeanzay-6cefbf9e FA-jeanzay-85852488 FA-jeanzay-463e7141 FA-jeanzay-2e93045d
-      FA-jeanzay-c4ef9dbd
+    '17': 'detach ltu_jz_env2 (site env jeanzay FA retry; site pick marks JZ AVOID: setup verify import timed out)'
     '24': FA-ccin2p3-aa8f85de FA-ccin2p3-6c438b51 FA-ccin2p3-975a62a9 FA-ccin2p3-089875f7 FA-ccin2p3-669daeac FA-ccin2p3-8c3a2dc7
       FA-ccin2p3-e81fd597 FA-ccin2p3-94b1161a FA-ccin2p3-9a7635ae FA-ccin2p3-a18807ca FA-ccin2p3-07b0831b FA-ccin2p3-77ad95e6
       FA-ccin2p3-d29822ff FA-ccin2p3-2733b1d4 FA-ccin2p3-6feb5392 FA-ccin2p3-5c5b25f9 FA-ccin2p3-ac36e153 FA-ccin2p3-d6e4886c
@@ -74226,7 +74224,7 @@ entries:
     '21': '2026-12-03T20:24:00+00:00'
     '8': '2026-12-03T23:00:31+00:00'
     '16': '2026-12-04T00:25:50+00:00'
-    '17': '2026-12-04T01:14:29+00:00'
+    '17': '2026-12-04T02:32:12+00:00'
     '24': '2026-12-04T02:31:46+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
