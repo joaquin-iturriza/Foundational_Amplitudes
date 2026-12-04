@@ -36686,6 +36686,28 @@ entries:
     sources: 'b = 1.23 core, 1.22 bulk, 1.09-4.24 per hard bin <- measured seed spread of median |ln ratio| on KIT u u~ g
       (D539 seeds, kit_zoom_spread.json, preproc_settle finding 2026-11-29T03:12); 5x val jump <- measured noise: sec:ladder
       seed blow-ups against 1.5x seed noise (step 39''s passed design)'
+    fix_at: '2026-12-04T14:36:15+00:00'
+    fix: '(1) Readout not shown written by this job config (check 15). The deciding measure reads kit_benchmark/predictions.h5
+      and kit_result.json from tools/kit_predict.py, and no L-GATr slim KIT run has ever written them: the GPU smoke FA-ccin2p3-a1dfba4d
+      was cancelled inside scoring (its kit_benchmark/ holds only kit_strata_pool.npy and .alphas.npy, read on CC), the run-time-path
+      CPU check runs/kit/kit_A_ee_uug_me2_n2000_t2_zz_cpucheck_final2 (heterosc_select nll, sigma_stage written) and the frozen-base
+      CPU checks have no kit_benchmark/ dir at all (scoring skipped), and FA-ccin2p3-565381de scored a slim Z+4g run with
+      no KIT evaluate.py (''no benchmark scorer ... predictions only''). Fix: run job_kit.sh with KIT_SCORE_ONLY=1 on cpucheck_final2
+      (the exact run-time config) as a CPU job or in an interactive session, list predictions.h5 and kit_result.json and run
+      tools/kit_zoom.py on them; its time also replaces the bounded scoring time in the wall-time target. (2) The Monte Carlo
+      test is left out without a reason (checks 6 and 7). D786 asks to rerun ''the kit tests'' and step 26 says every test
+      the benchmark scores; the benchmark''s slide-11 test, which we ran under D571 (sec:kit-mc reweighting on the bulk test
+      events, sec:kit-mc-madevent MadEvent cross section and second-stage efficiency on u u~ g and u u~ g g), is the very
+      test behind Bakar''s u u~ g g cross-section bias that D786 defers to after this rerun. Fix: add it on the new u u~ g
+      and u u~ g g models (at least sec:kit-mc''s E_exact[u]-1 and epsilon_2 on the bulk test, eval-only; MadEvent as sec:kit-mc-madevent
+      if cheap), beside the Maitre numbers (-0.0015 +- 0.0014 and -0.0033 +- 0.0016), or say where it is answered. (3) The
+      threshold scan and the added Monte Carlo test have no stated outcome (check 4): say what deviation of sigma(sqrt s)
+      from exact (and of the cross-section bias) counts as level with the Maitre models and what as worse, each bound with
+      its source (the Monte Carlo errors of sec:kit-mc-madevent, or the scan''s own numerical error in sec:kit-thrscan). Everything
+      else holds: the measure moves (kit_zoom.json deepest uug collinear median |ln ratio| factor 0.048 vs scratch 2.96, log-MSE
+      0.0152 vs 75.5 in kit_verdict_A_hpo.json), bands from kit_zoom_spread.json (core 1.23, bulk 1.22) under D315, HETEROSC
+      with nll selection (D62), R target and shared standardization from config/ (D730, D737, D738), lr-only 8-trial search
+      = template rule 3, batch 16384 = config default, CC 98 GB free read now.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
