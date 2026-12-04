@@ -207,7 +207,11 @@ def panels(ps, spec, recs):
         for arm, a in spec["arms"].items():
             if a.get("label") and (a.get("key") or any(d["arm"] == arm for d in recs)):
                 spare.plot([], [], **_style(ps, a))
-        spare.axis("off")
+        # its frame, ticks and grid hidden but the axes kept on (save refuses a legend in an axes turned off)
+        spare.tick_params(left=False, labelleft=False, bottom=False, labelbottom=False)
+        for sp in spare.spines.values():
+            sp.set_visible(False)
+        spare.grid(False)
         return fig, spare, axs[0]
     return fig, axs[0], axs[0]   # the process in the first panel, beside its legend
 
