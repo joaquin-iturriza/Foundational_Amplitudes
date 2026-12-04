@@ -61865,7 +61865,7 @@ entries:
     agent: aa195854aaf4edf87
     state: stopped
     since: '2026-12-04T15:20:52+00:00'
-    state_at: '2026-12-04T16:39:02.082000+00:00'
+    state_at: '2026-12-04T17:55:33.220000+00:00'
     context: 188102
     context_at: '2026-12-04T17:56:01+00:00'
   designs:
@@ -86375,9 +86375,9 @@ entries:
     withdrawn_why: D805 (his 2026-12-04 message) authorises the entry; the ask was only a vehicle for creating it
   owner:
     agent: a5ca8f3ed766c104f
-    state: working
+    state: stopped
     since: '2026-12-04T17:43:02+00:00'
-    state_at: '2026-12-04T17:43:02+00:00'
+    state_at: '2026-12-04T18:03:26.057000+00:00'
     context: 217402
     context_at: '2026-12-04T18:03:15+00:00'
   setup:
