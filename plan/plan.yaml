@@ -71072,7 +71072,6 @@ entries:
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
-    '19': FA-jeanzay-d13c341f FA-jeanzay-c9cc7475 FA-jeanzay-9b5c13b6 FA-jeanzay-e4992fc4
     '21': FA-jeanzay-d13c341f FA-jeanzay-c9cc7475 FA-jeanzay-9b5c13b6 FA-jeanzay-e4992fc4
     '22': FA-jeanzay-d13c341f FA-jeanzay-c9cc7475 FA-jeanzay-9b5c13b6 FA-jeanzay-e4992fc4 (the four retried Z+4g trials; figures
       at n=1..3 done 2026-12-03, redraw only if a search best changes)
@@ -71435,7 +71434,6 @@ entries:
     start: '2026-12-04T15:45:07+00:00'
     at: '2026-12-04T15:45:07+00:00'
   step_waits_at:
-    '19': '2026-12-03T21:26:49+00:00'
     '20': '2026-12-03T01:53:58+00:00'
     '21': '2026-12-03T21:26:50+00:00'
     '22': '2026-12-03T21:26:48+00:00'
