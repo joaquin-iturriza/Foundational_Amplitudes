@@ -78654,6 +78654,17 @@ entries:
       queue at the same hp with no penalty: cancelled, status retry, in_flight cleared; driver restarted as detach catcase_lr_fullT_drive18
       with --sites ccin2p3 lxplus (Jean Zay left out of this search until its memmap reads are fixed: at 40G it cannot run
       T inside its limit; CC V100 runs this config at 0.138 s/step).'
+  - at: '2026-12-04T17:19:24+00:00'
+    text: '2026-12-04 18:25 (owner a53d2453a0238b306): step 9, Jean Zay stall fix, made at once on the coordinator''s ask.
+      drive.py --site-mem SITE=MEM @1cfc7dcf9 (mem_on(s); Jean Zay asks the CPUs that hold it at 3.75 GB per CPU, other sites
+      get --mem; tests/test_drive_lxplus_mem.py, 39 driver tests pass). Jean Zay trials now ask 60G = 16 CPUs (the A100 node''s
+      fair share, 128 CPUs / 8 GPUs) against 40G = 11 CPUs before: at 41.25 GB FA-jeanzay-d961a4b6 hit MaxRSS 40.05 GB and
+      read 94.9 GB in 63 min, the 15.15 GB Daniel cache (18.47 GB v4) evicted and re-read; 60G leaves ~35 GB for the cache
+      over the ~25 GB the processes held (AveRSS 24.2 GB): an estimate, the check is the first Jean Zay trial''s own rate
+      (target <0.15 s/step with no multi-minute stall between validations; A100 between stalls 0.092). Driver restarted with
+      Jean Zay back: detach catcase_lr_fullT_drive19 (--mem 40G --site-mem jeanzay=60G, --sites ccin2p3 jeanzay lxplus --allow-jeanzay).
+      The node-local cache route was not taken: Jean Zay''s job-local scratch is on Lustre and /tmp is RAM counted in the
+      job''s memory, so it would cost the same memory as the request.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
