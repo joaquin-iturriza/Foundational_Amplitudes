@@ -552,33 +552,16 @@ def sofar():
                     full = [i for i, c in enumerate(n) if c >= 3]
                     part = [i for i, c in enumerate(n) if 0 < c < 3]
                     m = np.array(m)
-                    # the design's horizon (2816, 4576, 8000 steps at 10^2..10^3) solid; at 10^3.5 and 10^4 each cell
-                    # joins the previous point dotted when it ran 16000 steps, dashed when it is the 8000-step stand-in
-                    i8 = [i for i in range(len(KS)) if KS[i] < 7]
-                    ax.plot(d[i8], m[i8], ls="-", label=TINY[a], markevery=[j for j, i in enumerate(i8) if i in full],
-                            **STY[a])
-                    for i in range(len(KS)):
-                        if KS[i] < 7 or not n[i]:
-                            continue
-                        prev = [j for j in range(i) if n[j]][-1:]
-                        ax.plot(d[prev + [i]], m[prev + [i]], ls="-." if steps[i] == 16000 else "--", color=STY[a]["color"])   # dash-dot vs dashed: a dotted 16000 segment read as the dashed one (cold read 2026-12-04)
-                        if i in full:
-                            ax.plot(d[[i]], m[[i]], ls="none", **STY[a])
-                        any16 = any16 or steps[i] == 16000
-                        any8 = any8 or steps[i] != 16000
-                    # a cell with fewer than 3 seeds read: open marker (repo-reviewer f407d0b67)
-                    # white face on top of every line: an open marker stays open where filled ones of other arms overlap it
-                    # hollow (no face): a filled point of another arm under it stays visible (cold read: a diamond hid behind a square)
-                    ax.plot(d[part], np.array(m)[part], ls="none", mfc="none", mew=1.0, ms=1.4 * plt.rcParams["lines.markersize"], zorder=10, **STY[a])
+                    # one solid line per arm, training length not marked (Joaquin 2026-12-04 "I dont care about the different
+                    # lenghts, don't clutter the figure"); a small x offset per arm keeps the points apart (cold read: crowded at 10^2)
+                    dx = d * 10 ** (0.025 * (list(STY).index(a) - 2.5))
+                    ax.plot(dx, m, ls="-", label=TINY[a], markevery=full, **STY[a])
+                    # a cell with fewer than 3 seeds read: hollow marker (no face: a filled point of another arm under it stays visible)
+                    ax.plot(dx[part], m[part], ls="none", mfc="none", mew=1.0, ms=1.4 * plt.rcParams["lines.markersize"], zorder=10, **STY[a])
                     if part and not any_part:
                         part_marker = STY[a]["marker"]   # the key shows the shape the open markers have
                     any_part = any_part or bool(part)
-                    # a D774 short rerun (fewer steps than the design's horizon) carries a black ring and its own key
-                    sh = [i for i, x in enumerate(short) if x]
-                    ax.plot(d[sh], m[sh], ls="none", marker="o", mfc="none", mec="black", mew=1.0,
-                            ms=2.0 * plt.rcParams["lines.markersize"], zorder=1)   # under the points: a ring never hides one
-                    any_short = any_short or bool(sh)
-                    ax.fill_between(d, lo, hi, color=STY[a]["color"], alpha=0.2, lw=0)
+                    ax.fill_between(dx, lo, hi, color=STY[a]["color"], alpha=0.1, lw=0)
         zs = json.load(open(ZSJ))["cells"].get(p, {}) if os.path.exists(ZSJ) else {}
         for a in ():   # zero-shot lines removed (Joaquin 2026-12-03 "Remove the zero shot line"); numbers stay in the json: one number per target, drawn across D_train
             if (zs.get(a) or {}).get("med_abs_ln") is not None:
@@ -587,14 +570,7 @@ def sofar():
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlabel(r"training events $D_{\rm train}$"); ax.set_ylabel(YLAB)
         ps.process_label(ax, LAB[p])
-    ax = panels[0]   # the style keys, once, on one panel's handles (empty lines: no effect on its limits)
-    if any16:   # legend key for the 16000-step segment
-        ax.plot([], [], ls="-.", color="grey", label=r"$N_{\rm steps}=16000$")
-    if any8:   # legend key for the 8000-step stand-ins at 10^3.5, 10^4
-        ax.plot([], [], ls="--", color="grey", label=r"$N_{\rm steps}=8000$")
-    if any_short:   # legend key for the short reruns
-        ax.plot([], [], ls="none", marker="o", mfc="none", mec="black", mew=1.0,
-                ms=2.0 * plt.rcParams["lines.markersize"], label="shorter rerun")
+    ax = panels[0]   # the open-marker key, once (an empty line: no effect on the limits)
     if any_part:   # legend key for the open markers
         ax.plot([], [], ls="none", marker=part_marker, mfc="none", color="grey", label=r"$n_{\rm seed}<3$")
     hl = {}
