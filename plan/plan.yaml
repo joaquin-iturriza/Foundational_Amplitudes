@@ -30996,7 +30996,7 @@ entries:
       detach kit_refs_copy; step-28 design revision after step 26's batch 2 is out (single design slot)
     '26': FA-ccin2p3-493cb709 FA-ccin2p3-b616464c FA-ccin2p3-a6afa204 FA-ccin2p3-26fa9c23 FA-ccin2p3-0b56298f FA-ccin2p3-c8db722f
     '29': detach kit_final_ttvirt (drive.py of sweep/sweep_config_kit_final_ttvirt.yaml)
-    '30': FA-ccin2p3-573248b6
+    '30': FA-ccin2p3-18899982
     '31': FA-ccin2p3-f2f3a956
   handoff:
     state: '2026-12-04 ~20:00 CET, owner a955bff37a4d9dd32 closing at 300k context.
@@ -38295,7 +38295,7 @@ entries:
     '28': '2026-12-04T16:49:44+00:00'
     '26': '2026-12-04T16:52:21+00:00'
     '29': '2026-12-04T16:52:38+00:00'
-    '30': '2026-12-04T17:27:25+00:00'
+    '30': '2026-12-04T17:41:28+00:00'
     '31': '2026-12-04T17:27:27+00:00'
   ask: 'Scope: build a one-loop preprocessing that divides V/B by its surviving Coulomb (C_F pi^2/beta) and Sudakov (C_F ln^2(s/m_t^2))
     terms?'
