@@ -36440,6 +36440,19 @@ entries:
     sources: 'b = 1.23 core, 1.22 bulk, 1.09-4.24 per hard bin <- measured seed spread of median |ln ratio| on KIT u u~ g
       (D539 seeds, kit_zoom_spread.json, preproc_settle finding 2026-11-29T03:12); 5x val jump <- measured noise: sec:ladder
       seed blow-ups against 1.5x seed noise (step 39''s passed design)'
+    passed_at: '2026-12-04T13:50:29+00:00'
+    reviewer: 'Re-check after FIX: one run per process at the lr law''s centre c=4.61e-2 first, 8-trial lr-only search only
+      on a NO (feature rule, D774/D785); protocol B (6 runs) and the t t~ threshold scan added, fair one-loop protocol put
+      to Joaquin (plan ask, step 28 held); decided on median |ln ratio| only, with log-MSE and slide-10 beside it (D613/D636);
+      --time from the smoke''s step rate. Check 2: kit_verdict_A_hpo.json uug deepest soft 0.0152 vs 75.5 and coll 0.0081
+      vs 7.62 (Maitre vs plain LLoCa), so the measure moves by >2 decades. Check 3: u u~ g seed spread of median |ln ratio|
+      core 1.23, bulk 1.22, per bin 1.09-4.24 (kit_zoom_spread.json, D539 seeds), carried to u u~ g g and t t~ as a stated
+      assumption (D315: no new seeds). Base sweep/kit_base/kit_final_base/config.yaml @7de612f76 = config/ defaults (slim,
+      R, shared standardization D737, muon wd 0.01, eta_min 1e-8 D738, HETEROSC); job_kit.sh adds float64, batch 16384 (base),
+      1831 steps, mu-MSE selection as the control. Note for submission: job_kit.sh mode A computes its own lr law unless training.lr=
+      is passed, so pass training.lr=0.0461 explicitly and confirm it in the smoke''s config.yaml. CC 98 GB free against ~1
+      GB. Searched results.tex, kit_benchmark, preproc_settle and site decisions for slim, pre_A2, preproc_settle and final/canonical
+      setup next to kit: no KIT run at the final setup.'
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
