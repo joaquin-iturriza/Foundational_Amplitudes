@@ -12,7 +12,7 @@ only when a line of it writes and names a plan file (itself, or a variable set t
 as a command; any other body (a commit message, cat's text) is data.
 plan/step_prompt.txt is code (the step agent's template), edited like any file. A write the command text cannot show
 (a script that opens the file) is not caught here: plan_check re-validates every recorded step and quote on read."""
-import json, os, re, sys
+import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cmdparse import SHELLS, all_segments, code_text, feeder, heredocs, prog as prog_of, segments, words as cmd_words  # noqa: E402
@@ -135,7 +135,43 @@ def mentions(seg):
     return False
 
 
+PLAN_FILE = os.environ.get("PLAN_GUARD_FILE") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
+                                                             "plan", "plan.yaml")
+
+
+def plan_broken():
+    """plan/plan.yaml does not parse (conflict markers): only then may it be restored from HEAD."""
+    try:
+        import yaml
+        with open(PLAN_FILE) as f:
+            yaml.safe_load(f)
+        return False
+    except Exception:
+        return True
+
+
+def plan_dirty():
+    r = subprocess.run(["git", "status", "--porcelain", "--", "plan/plan.yaml", "plan/plan_state.json"],
+                       capture_output=True, text=True, cwd=os.path.dirname(os.path.abspath(PLAN_FILE)))
+    return bool(r.stdout.strip())
+
+
+def stash_refusal(cmd):
+    """git stash (any subcommand but list and show) can leave conflict markers in the plan (2026-12-04)."""
+    for seg in segments(cmd) or []:
+        ws = cmd_words(seg)
+        if len(ws) > 1 and os.path.basename(ws[0]) == "git":
+            rest = [w for w in ws[1:] if not w.startswith("-")]
+            if rest and rest[0] == "stash":
+                sub = rest[1] if len(rest) > 1 else ""
+                if sub not in ("list", "show") and (sub in ("pop", "apply", "push", "save") or plan_dirty()):
+                    return "git stash"
+    return None
+
+
 def bash_refusal(cmd):
+    if stash_refusal(cmd):
+        return "git stash"
     if plan_var_set(cmd):
         return "a PLAN_* variable (they point tools/plan.py at a test world, honoured only with PLAN_TEST=1 in tests)"
     cmd, bodies = heredocs(cmd)
@@ -182,6 +218,9 @@ def bash_refusal(cmd):
             sub = next((w for w in words[1:] if not w.startswith("-")), "")
             if sub in GIT_READ:
                 continue
+            if sub in ("checkout", "restore") and words[words.index(sub) + 1:] in (["--", "plan/plan.yaml"],
+                                                                                    ["plan/plan.yaml"]) and plan_broken():
+                continue                           # restore HEAD's copy (tools/plan.py wrote it) of an unparseable plan
         return "%s on a plan file" % prog
     return None
 
@@ -199,6 +238,10 @@ def main():
             why = "%s of %s" % (tool, path)
     elif tool == "Bash":
         why = bash_refusal(ti.get("command") or "")
+    if why == "git stash":
+        sys.stderr.write("plan files guard: refused (git stash can leave conflict markers in the plan; commit your own "
+                         "files by name instead)\n")
+        return 2
     if why:
         sys.stderr.write("plan files guard: refused (%s). The plan changes only through tools/plan.py (plan add, "
                          "answer, ask, step, check, evidence, set-next, done ...), which checks what it records.\n" % why)

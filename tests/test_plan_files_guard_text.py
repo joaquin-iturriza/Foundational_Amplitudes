@@ -41,10 +41,11 @@ CASES = [
 ]
 
 
-def refused(cmd):
+def refused(cmd, plan_file=None):
+    env = dict(os.environ, **({"PLAN_GUARD_FILE": plan_file} if plan_file else {}))
     r = subprocess.run([sys.executable, GUARD], input=json.dumps({"tool_name": "Bash", "tool_input": {"command": cmd},
                                                                    "hook_event_name": "PreToolUse"}),
-                       capture_output=True, text=True, cwd=ROOT)
+                       capture_output=True, text=True, cwd=ROOT, env=env)
     return r.returncode == 2 or '"deny"' in r.stdout
 
 
@@ -53,6 +54,21 @@ def test_cases():
     assert not bad, bad
 
 
+def test_restore_and_stash():
+    import tempfile
+    d = tempfile.mkdtemp()
+    bad, ok = os.path.join(d, "bad.yaml"), os.path.join(d, "ok.yaml")
+    open(bad, "w").write("a: 1\n<<<<<<< Updated upstream\nb: 2\n=======\nb: 3\n>>>>>>> Stashed\n")
+    open(ok, "w").write("a: 1\n")
+    for c in ("git checkout -- " + P, "git restore " + P):
+        assert not refused(c, bad), "restore refused while broken: " + c
+        assert refused(c, ok), "restore allowed while parsing: " + c
+    assert refused("sed -i 's/a/b/' " + P, bad)
+    assert refused("git stash pop")
+    assert not refused("git stash list")
+
+
 if __name__ == "__main__":
     test_cases()
+    test_restore_and_stash()
     print("ok test_cases (%d cases)" % len(CASES))
