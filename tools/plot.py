@@ -77,7 +77,7 @@ def metric(ps, spec, recs):
     fig, ax = ps.figure(**({"figsize": (ps.figsize(1, 1, "full")[0], spec["height"])} if spec.get("height") else {}))
     if spec.get("xspan"):   # a shaded x range named in the legend (e.g. the range the training events cover)
         s = spec["xspan"]
-        ax.axvspan(s["lo"], s["hi"], color=ps.C.grey, alpha=0.2, lw=0, zorder=0, label=s.get("label"))
+        ax.axvspan(s["lo"], s["hi"], color=ps.C.grey, alpha=0.2, lw=0, zorder=0, label=s.get("label"))._ps_background = True
     for arm, a in spec["arms"].items():
         r = sorted((d for d in recs if d["arm"] == arm), key=lambda d: d["x"])
         if not r:

@@ -1069,6 +1069,8 @@ def _collides(ax, artist, renderer) -> bool:
         if bool(np.any(hit)):
             return True
     for p in ax.patches:                      # bars, spans
+        if getattr(p, "_ps_background", False):   # a full-height shaded range: no y growth clears it, the legend sits on it
+            continue
         try:
             if p.get_window_extent(renderer).overlaps(bb):
                 return True
