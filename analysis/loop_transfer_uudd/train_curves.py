@@ -467,12 +467,12 @@ def draw_uuddg():
                     arms[n] = {"label": nm[a] if kind == "v" and s == 42 else None, "color": col[a], "marker": None,
                                "line": ls, "lw": 1.2}
                     recs += [{"arm": n, "panel": pn, "x": float(x), "y": float(t)} for x, t in zip(st, y) if np.isfinite(t)]
-        arms["key_sc"] = {"label": "training, scratch", "key": True, "color": "orange", "marker": None, "line": "--"}
-        arms["key_ft"] = {"label": "training, pretrained", "key": True, "color": "purple", "marker": None, "line": ":"}
+        arms["key_sc"] = {"label": "train, scratch", "key": True, "color": "orange", "marker": None, "line": "--"}
+        arms["key_ft"] = {"label": "train, pretrained", "key": True, "color": "purple", "marker": None, "line": ":"}
         spec = {"kind": "panels", "out": os.path.join(HERE, "figs_uuddg", f"uuddg_train_curves_d{k}"), "records": recs,
-                "arms": arms, "xlabel": "training step", "sharey": False, "panel_loc": "lower left",
+                "arms": arms, "xlabel": "training step", "sharey": False, "panel_loc": "lower left", "ncol": 2,
                 "panels": [{"label": r"$u\bar u\to d\bar d g$, one loop", "ylabel": r"$\langle(\mu-y)^2/2\sigma^2+\ln\sigma\rangle$",
-                            "yscale": "symlog", "ylinthresh": 20, "ylim": [-10, 3e6]},
+                            "yscale": "symlog", "ylinthresh": 8, "ylim": [-9, 1e6]},
                            {"label": r"$u\bar u\to d\bar d g$, one loop", "ylabel": r"$\langle(\mu-y)^2\rangle_{\rm val}$",
                             "yscale": "log"}]}
         f = os.path.join(HERE, "data", "uuddg_specs", f"uuddg_train_curves_d{k}.json")
