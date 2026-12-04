@@ -208,7 +208,7 @@ _R_KEYS = (("target_physics_factor", False), ("target_physics_orders", False), (
            ("target_physics_dim_ref", "shat"), ("target_physics_dim_only", False), ("target_physics_iden", False),
            ("target_physics_eikonal", False), ("target_physics_hybrid", False), ("target_physics_hybrid_blend", 0.0),
            ("target_physics_s0", 289.0), ("target_physics_couplings", None), ("target_physics_alpha_inv", 132.507),
-           ("target_over_born_tree_r", False), ("target_over_born_on_r", None), ("target_loop_factor", False))
+           ("target_over_born_tree_r", False), ("target_over_born_on_r", None))
 
 
 def resolve_target_keys(cfg):
@@ -266,10 +266,14 @@ def check_frozen_target_over_born(stats, data_cfg, ft, own):
     _vb_stats = bool(stats.get("target_over_born", False))
     _vb_cfg = bool(data_cfg.get("target_over_born", False))
     switch = str(ft.get("target_switch", None)) if ft is not None else "None"
+    # data.target_loop_factor (V/B/K, plan loop_r): a fine-tune from a parent without K onto V/B/K declares
+    # fine_tune.target_switch=vbk (from a V/B parent, or from an R parent: then V/B is switched on too)
     _k_stats, _k_cfg = bool(stats.get("target_loop_factor", False)), bool(data_cfg.get("target_loop_factor", False))
-    assert own or _k_stats == _k_cfg, (f"frozen data stats were fitted with target_loop_factor={_k_stats}, "
-                                       f"this run sets {_k_cfg}")
-    if own or _vb_stats == _vb_cfg or (switch == "vb" and _vb_cfg and not _vb_stats):
+    _vbk = switch == "vbk" and _k_cfg and not _k_stats
+    assert own or _k_stats == _k_cfg or _vbk, (f"frozen data stats were fitted with target_loop_factor={_k_stats}, "
+                                               f"this run sets {_k_cfg} (a fine-tune onto V/B/K declares "
+                                               f"fine_tune.target_switch=vbk)")
+    if own or _vb_stats == _vb_cfg or (switch in ("vb", "vbk") and _vb_cfg and not _vb_stats):
         return
     raise AssertionError(f"frozen data stats were fitted with target_over_born={_vb_stats}, this run sets {_vb_cfg}"
                          + " (a fine-tune from an R parent onto V/B declares fine_tune.target_switch=vb)")
@@ -1507,6 +1511,8 @@ class AmplitudeExperiment(BaseExperiment):
                 ok = lambda t: t[0] == "log" or (getattr(self, "_sign_head", False) and str(t[0]).startswith("abslog:"))
                 # model.input_asym_regular_target=emission keeps the data factor in the target (wrappers._asym_mu)
                 emis = str(self.cfg.model.get("input_asym_regular_target", "none")) == "emission"
+                assert not bool(self.cfg.data.get("target_loop_factor", False)), \
+                    "model.input_asym_factor reads the data factor as R's; data.target_loop_factor's K is not one"
                 assert emis == (getattr(self, "all_amp_factor", None) is not None), \
                     "model.input_asym_regular_target=emission needs a data factor (data.target_physics_factor), and only it"
                 assert all(ok(t) for t in trafos) and (emis or not self.cfg.data.get("target_physics_factor", False)), \
@@ -2070,6 +2076,7 @@ class AmplitudeExperiment(BaseExperiment):
                 amplitudes = data_raw[:, [-1]]
                 if _reshift is not None:
                     amplitudes = self._reshift_mass_scheme(paths[role][name], data_raw, amplitudes, *_reshift)
+                _loopK = None
                 if bool(self.cfg.data.get("target_over_born", False)) and not self._tree_on_r(name):
                     # the one-loop virtual over its exact Born, event by event (plan virtual_over_born, D366; the KIT NLO
                     # protocol's V/B baseline): the Born is MadLoop's |M0|^2 on the same row, kept as the row-aligned
@@ -2080,7 +2087,8 @@ class AmplitudeExperiment(BaseExperiment):
                     if (bool(self.cfg.data.get("target_loop_factor", False))
                             and "_loop_" not in os.path.basename(paths[role][name])):   # loop-induced: no Born, no K
                         # plan loop_r (D805): V/B over K = sqrt(1 + U^2), U the closed-form one-loop logs (loop_factor.py)
-                        amplitudes = amplitudes / loop_factor(particles, pdg_ids)[:, None]
+                        _loopK = loop_factor(particles, pdg_ids)[:, None]
+                        amplitudes = amplitudes / _loopK
                 if bool(self.cfg.data.get("target_times_beta", False)):
                     # kit_benchmark step 6 (Coulomb rise, target side): the one-loop virtual times the top pair's beta,
                     # which removes its exact O(alpha_s) Coulomb term's 1/beta (V/B -> C_F alpha_s pi / (2 beta) at
@@ -2113,6 +2121,8 @@ class AmplitudeExperiment(BaseExperiment):
                     "tokens":  toks,
                     "raw_amp": amplitudes,
                 }
+                if _loopK is not None:   # kept like R's factor (raw_amp x F, F = 1/K) so evaluation gives back V/B
+                    store[(role, name)]["amp_factor"] = 1.0 / _loopK
                 _alp_in = bool(self.cfg.data.get("alphas_input", False))
                 if bool(self.cfg.data.get("target_physics_orders", False)) or _alp_in:
                     assert _alp_in or bool(self.cfg.data.get("target_physics_factor", False)), \
@@ -2210,7 +2220,7 @@ class AmplitudeExperiment(BaseExperiment):
         # data.level_events (llm_compare D566): the per-event part of the level rides the same per-event factor
         _tp_on = bool(self.cfg.data.get("target_propagators", False)) or bool(self.cfg.data.get("level_events"))
         _phys_on = bool(self.cfg.data.get("target_physics_factor", False))
-        self._target_factor_on = _tp_on or _phys_on
+        self._target_factor_on = _tp_on or _phys_on or bool(self.cfg.data.get("target_loop_factor", False))
         if _tp_on:
             tp = self._tp_settings()
             tp_masks = (self._setup_offshell_masks(names, pdgs=tp["pdgs"] + tp["massless"])
@@ -2235,7 +2245,7 @@ class AmplitudeExperiment(BaseExperiment):
                             la = np.log(rec["raw_amp"][pos])
                             red_before.append(float(np.ptp(la)))
                             red_after.append(float(np.ptp(la + logF.reshape(rec["raw_amp"].shape)[pos])))
-                    rec["amp_factor"] = F
+                    rec["amp_factor"] = rec.get("amp_factor", np.ones_like(rec["raw_amp"])) * F   # times any K
                     rec["raw_amp"] = rec["raw_amp"] * F
                 if props:
                     n_ok += 1; n_props += len(props)

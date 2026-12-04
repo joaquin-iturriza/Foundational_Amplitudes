@@ -179,6 +179,29 @@ def test_target_switch_vb_declared_only():
             pass
 
 
+def test_target_switch_vbk_declared_only():
+    """A parent without data.target_loop_factor under a V/B/K fine-tune is accepted only with
+    fine_tune.target_switch=vbk (from a V/B parent, or an R parent); undeclared, or K -> no K, refused (plan loop_r)"""
+    src = open(os.path.join(ROOT, "experiment.py")).read()
+    fn = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "check_frozen_target_over_born")
+    g = {}
+    exec(compile(ast.Module([fn], []), "experiment.py", "exec"), g)
+    chk = g["check_frozen_target_over_born"]
+    vb_stats, r_stats, k_stats = {"target_over_born": True}, {"target_over_born": False}, \
+        {"target_over_born": True, "target_loop_factor": True}
+    vbk = {"target_over_born": True, "target_loop_factor": True}
+    chk(vb_stats, vbk, {"target_switch": "vbk"}, False)
+    chk(r_stats, vbk, {"target_switch": "vbk"}, False)
+    chk(k_stats, vbk, {"target_switch": None}, False)
+    for stats, cfg, ft in ((vb_stats, vbk, {"target_switch": None}), (vb_stats, vbk, {"target_switch": "vb"}),
+                           (k_stats, {"target_over_born": True}, {"target_switch": "vbk"})):
+        try:
+            chk(stats, cfg, ft, False)
+            raise RuntimeError(f"accepted {stats} -> {cfg} with {ft}")
+        except AssertionError:
+            pass
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_"):
