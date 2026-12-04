@@ -73589,6 +73589,41 @@ entries:
       spread; cost ~35 GPU-h under D782 (< 100 GPU-h): parent ~4.5 (ltu_pre_vb_TL3 4.16 h measured), searches ~22, reruns
       ~5.5, test reads ~3.'
     cells: 'arm: scrvb, ftLvb; D_train: 10^2, 10^2.5, 10^3, 10^3.5, 10^4; seed: 42, 43, 44'
+    fix_at: '2026-12-04T12:07:53+00:00'
+    fix: '(5) prior incomplete: it says no one-loop 2->3 or soft-emission transfer work exists, but docs/results.tex holds
+      (i) the transfer ladder''s soft-emission arm on e+e- -> d d~ g (tree, ~17550-17584: gain 2.2 over ladder step 1, 2.4
+      over scratch, claims ee_ddbarg_soft_vs_step1/vs_scratch), the nearest test of Kraemer''s soft/collinear argument; (ii)
+      sec:kit-fairnlo (~14256: fine-tune from a one-loop-held-out pretraining against the V/B-from-scratch baseline on one-loop
+      e+e- -> t t~, D=100..1e4), the same comparison on a 2->2 target; (iii) the u u~ g leave-out divergence study (~11586,
+      pretrain22_heldout_uug) and the one-loop 2->3 class learning notes (~14529, ~14783). Name each with its result and say
+      what this design adds. Terms searched: ddbarg, ''d d~ g'', ''d\bar d g'', ''2 -> 3'', ''2\to 3'', catalog_loop_signed,
+      soft.*collinear, splitting, ''one-loop.*fine-tun''. (14) disk: the design says nothing about disk, and the last GPU
+      design of this entry failed on exactly this (lxplus EOS ~10 GB free, CC ~13 GB). State disk per run dir (35 MB from
+      the study''s runs, or the slim value measured since), times the ~101 run dirs (10 searches x 8 + 20 reruns + parent)
+      plus the new pools and Born sidecars per site, against each target site''s free disk read now (site run <site> FA --
+      df -h / the EOS quota). (15) time per unit and readout from the same setup: the search wall limits were raised 15->20
+      min and 27->40 min (d7/d8) with no measured rate for a 5-particle (2->3) event at these batch sizes; every rate cited
+      (parent 4.16 h, searches ~22 GPU-h) is from 2->2 runs. Either cite a 2->3 V/B run at the same batch and precision, or
+      say the first DyHPO wave (3 trials per search) is the first jobs and the later waves and reruns are sized from it. The
+      readout is not shown written: analysis/loop_transfer_uudd/transfer_read.py has PROBES = (uubar_ddbar_qcdborn_nlo, uubar_ZZ_nlo,
+      gg_ttbar_nlo), no ftLvb arm, kin() reads only sqrt(s_hat) and cos(theta*) of the first outgoing, and its per-region
+      read is sqrt(s_hat) quartiles; the soft (E_g/sqrt(s_hat)) and collinear (min Delta R(g,q)) bins the measure and the
+      yes-outcome rely on exist in no tool. Add the reader extension as a step with its bins defined, and give the test-set
+      counts per bin under the catalog_v3 cuts (pT_g > 10 GeV, Delta R > 0.4, RAMBO flat: the near-limit share is small) so
+      the per-region read is known to have events. Also the new data path (a 5-particle one-loop pool on V/B with a Born sidecar
+      through target_over_born, parent_shared stats from a 2->2 parent) is a launch-path change: name the CPU launch-path
+      check (config composition, model build, forward and backward on a few events of the built pool) before the searches
+      go out. (13) generation: no wall-time target or layout is stated for the full pool; give it from results.tex par. Generation
+      cost (gluonic one-loop 2->3 at 50-100 events/s per core: 6e4 points on 8 cores ~2 min plus standalone build and Born
+      re-read), then the probe''s measured s/point. (19) ordering: the parent ltu_pre_vb_L22 reads only pools that exist (ltu_mk_L22.yaml:
+      ee_uu_nlo, uubar_ddbar_qcdborn_nlo, uubar_ZZ_nlo, uubar_ttbar_qcdborn_nlo, gg_ttbar_nlo) and needs nothing from the
+      generation; say it is submitted now, together with the generation probe, and that the scratch searches go out once the
+      pool and the CPU check are done, without waiting on the parent. Checks that hold: (0) arms are Kraemer''s (5) and D782''s,
+      nothing extra; (1)(11)(18) config diffs against the 2->2 siblings change only header, sweep_name, DyHPO seed, cluster.time,
+      processes_file and pretrained_path, parent differs from TL3 only in the recipe; (2) transfer_sofar.json @6a2fa00af:
+      u u~ -> d d~ d6 ftTLvb 0.0101 vs scrvb 0.00227, beyond both seed ranges; (3) 3 seeds as every sibling cell, band from
+      the cells'' own spread; (9) HETEROSC + sign head; (10) shared standardization, parent_shared (D737, D746); (12) 8 trials
+      3,3,2.'
   step_waits:
     '13': detach ltu_cells9 (cells curves on JZ, lxplus, CC; test reads already collected by ltu_collect8)
     '15': detach ltu_cells9 (cells curves on JZ, lxplus, CC; test reads already collected by ltu_collect8)
