@@ -22,7 +22,9 @@ fp = c.get("fixed_params") or {}
 base = os.path.expandvars(str(c["base_config"])) if c.get("base_config") else None
 # with a base_config (a fine-tune search: the parent run's config.yaml), as run_trial.py builds a trial: that config,
 # its other-site paths re-rooted, every override ++, the parent checkpoint kept
-skip = ("run_name", "exp_name", "run_dir") + (() if base else ("fine_tune.pretrained_path",))
+# the parent checkpoint is always kept: dropping it smoked a fine-tune config from scratch, so its fine-tune path went
+# unchecked (FA-ccin2p3-3f2ccc74, 2026-12-04)
+skip = ("run_name", "exp_name", "run_dir")
 out = []
 if base:
     from run_trial import _rerooted_base_paths
