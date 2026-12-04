@@ -86230,15 +86230,20 @@ entries:
       then remove the worktree with scripts/remove_worktree.sh and close with plan done --writeup <merge commit>'
     2: 'Main session: cold-read and send Joaquin the two redrawn u u~ g g histograms (backups/kit_2026-12-04/figs/uugg_H2_hist.png,
       uugg_born_ratio_hist.png) beside the versions they replace (scratchpad oldfigs/), with their captions and Changed points'
-    3: 'Two-loop transfer study (D811, D812): design passed (design-reviewer abed32a49dd9b77b6, 2026-12-04); loader tools/kit_hardps.py
-      TWOLOOP @be14bf225 (test section 5 of tests/test_kit_hardps.py passes; sections 1-3 fail on trunk too, deep_test.npy
-      alpha_s, not this change) and 102 configs + 10 recipes by sweep/gen_kit2l.py @a2fac2c4c on local branch kit2l_transfer
-      (worktrees/wt-kit2l-transfer, not merged, not pushed). Cost upper bound ~340 GPU-h (template time limits). Left, in
-      order once Joaquin answers the GPU go, the data route and the public-code question, and after D788''s storyline and
-      D796''s KIT rerun: repo-reviewer, merge, push; KIT files to DATA_DIR/kit_twoloop on CC then site copy to Jean Zay and
-      lxplus; tools/audit_pools.py on the parent recipes; D395 CPU launch-path check on a fine-tune and a TLL parent config;
-      site pick; parents (7) and scratch searches (19) out together, the fine-tune searches when their parent''s curve is
-      read; u u~ g g wall time from its first jobs'
+    3: 'Two-loop transfer study (D811, D812), Joaquin''s answers 2026-12-04 19:41: D814 8 trials over the 10x wider lr window
+      [c/10, 10c] with batch size searched for fine-tunes and scratch, parents not searched (one run at the lr law''s centre,
+      no search); D815 extend site copy to take the local machine as source (one upload to CC, then site to site); D816 rename
+      KIT two-loop file and target names to neutral ones in loader, recipes and configs, then merge and push. Work: (a) regenerate
+      configs with sweep/gen_kit2l.py on branch kit2l_transfer (@a2fac2c4c): window [c/10,10c] (the generator now writes [c/3,3c]
+      via lr_law for fine-tunes and by hand for scratch), batch search widened (now the two smallest of batch_space; use batch_space''s
+      full choices), parents fixed lr at the pretraining law''s centre with search_space empty or lr fixed; record the revised
+      design (searches changed) and continue the same design-reviewer abed32a49dd9b77b6; re-estimate cost (was ~340 GPU-h
+      at 8 trials; the window does not change it, a wider batch range may change per-run time) and say it to Joaquin as the
+      cost of what he chose; (b) rename per D816 (stems gg_tt_2loop, uu_tt_2loop, gg_hh_2loop, ee_uugg_lc_2loop and dataset
+      names kit_*_2loop__*; files on the clusters under the neutral names, the local originals untouched); (c) site copy local-source
+      extension (D815) in ~/.local/bin/site cmd_copy, to a mechanical-worker or self; (d) repo-reviewer, merge, push; copy
+      files to CC DATA_DIR/<neutral dir>, then Jean Zay and lxplus; audit_pools; D395 CPU check; submit after D788 storyline
+      and D796 KIT rerun'
   done_when: null
   notes_ref: null
   match: kit_twoloop_*
@@ -86449,8 +86454,8 @@ entries:
     3:
       feeds: whether tree, one-loop and other two-loop pretraining lower the two-loop data needed (D811, D812)
       if:
-      - 'Joaquin gives the go: run the left steps in order'
-      - 'Joaquin narrows or widens (8 vs 16 trials, cells): regenerate with sweep/gen_kit2l.py, re-review the design'
+      - 'configs regenerated and design passed: rename, copy, check, submit in order'
+      - 'design FIX: revise once'
   step_waits:
     '1': agent af6866df8b01322b4
     '2': the main session's cold read of the redrawn histograms (backups/kit_2026-12-04/figs/uugg_H2_hist.png, uugg_born_ratio_hist.png),
