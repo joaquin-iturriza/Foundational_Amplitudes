@@ -83037,3 +83037,91 @@ entries:
     state: working
     since: '2026-12-04T12:00:23.557000+00:00'
     state_at: '2026-12-04T12:00:23.557000+00:00'
+  setup:
+    lines:
+    - text: 'No runs: the entry reads KIT''s two-loop data, unpacked locally (gitignored) from foundational.zip''s 2-loop
+        folder; confidential, nothing leaves this machine'
+      src: backups/kit_2026-12-04/kit_email_2026-12-04.txt:1-2
+      cited: 'KIT (Bakar), email forwarded by Joaquin 2026-12-04. CONFIDENTIAL: treat the datasets confidentially; cite the
+        original calculations if used or discussed publicly. Data: C:\Users\Joaquin\Downloads\foundational.zip (/mnt/c/Users/Joaquin/Downloads/foundational.zip,
+        944 MB): foundational/2-loop/{README.md, ee_uugg_lc_2loop.h5, ee_uugg_lc_2loop_crashed_points.txt, ee_uugg_lc_2loop_summary.json,
+        gg_hh_2loop.h5, gg_tt_2loop.h5, uu_tt_2loop.h5}, foundational/hardps_benchmark.tar.gz'
+      at: '2026-12-04T12:02:09+00:00'
+      by: a3260b62265a2157e
+    - text: 'Files: gg_tt_2loop.h5 and uu_tt_2loop.h5 (3360 points each, twoloop_A, ratio_to_born), gg_hh_2loop.h5 (6320 +
+        5157, virt_fin_noas, ratio_to_born), ee_uugg_lc_2loop.h5 (174,600 requested, H2 with H1 and born_lc); groups <split>/<stratum>
+        with momenta (N,n,4) GeV CM frame, singular_var and targets'
+      src: backups/kit_2026-12-04/data/foundational/2-loop/README.md:1-20
+      cited: '# Two-loop datasets  Public two-loop results converted to the layout of the hard phase-space benchmark (`hardps_benchmark/README.md`):
+        groups `<split>/<stratum>`, each with `momenta` (N, n, 4) in GeV, CM frame, incoming first, float64, `singular_var`,
+        and the targets. The root attribute `metadata` (JSON) holds the particles, target definitions, conventions, source
+        and split.  All two-loop targets are **signed**: they change sign inside the bulk, so `log|·|` has dips to −∞. Fit
+        a signed quantity, for example the ratio to the Born.  The rule for a fair test is the same as for the benchmark:
+        train on `bulk_train` only, and do standardisation, early stopping and feature choices on bulk information only. Score
+        each `hard_test` stratum separately. All lower-order information (Born, one-loop) may be used everywhere.  | File                  |
+        Process                        | Points      | Two-loop target                  | Source                | |-----------------------|--------------------------------|-------------|----------------------------------|-----------------------|
+        | `gg_tt_2loop.h5`      | g g → t t̄                     | 3360        | `twoloop_A`, `ratio_to_born`     | arXiv:1312.6279
+        grid  | | `uu_tt_2loop.h5`      | q q̄ → t t̄                    | 3360        | `twoloop_A`, `ratio_to_born`     |
+        arXiv:1312.6279 grid  | | `gg_hh_2loop.h5`      | g g → H H                      | 6320 + 5157 | `virt_fin_noas`,
+        `ratio_to_born` | hhgrid                | | `ee_uugg_lc_2loop.h5` | e⁺e⁻ → u ū g g, leading colour | 174,600     |
+        `H2` (and `H1`, `born_lc`)       | FivePointAmplitudes++ |'
+      at: '2026-12-04T12:02:09+00:00'
+      by: a3260b62265a2157e
+    - text: 'tt: twoloop_A = beta(1-beta^2)/(4096 pi)*2Re<M0|M2fin> (gg; 576 pi for qq), mu=m_t, n_l=5, no one-loop squared;
+        born_A analytic LO in the same normalisation; ratio_to_born = A/born_A; grid beta=i/80 (i=1..79) and 0.999 x 42 cos
+        theta nodes, 5 significant digits; negative fraction 39% gg, 15% qq; split bulk_train beta in [0.2125,0.9875] minus
+        the 0.2..0.9 lines (bulk_test), hard_test threshold bins and beta=0.999'
+      src: backups/kit_2026-12-04/data/foundational/2-loop/README.md:22-32
+      cited: '## t t̄ (Bärnreuther, Czakon, Fiedler)  - Finite remainder of the renormalised two-loop amplitude, μ = m_t,
+        n_l = 5 light flavours, top decoupled. The one-loop-squared term is not included. - `twoloop_A` = β(1−β²)/(4096π)
+        · 2Re⟨M⁰|M²,fin⟩ (gg), with 576π for qq̄. Then dσ⁽²⁾/dcos θ = α\_s⁴/m² · A/2. `A_nl0/1/2` give the n_l decomposition.
+        - `born_A` is the analytic LO in the same normalisation, dσ⁽⁰⁾/dcos θ = α\_s²/m² · born_A/2. It agrees with the textbook
+        total LO cross sections to 10⁻¹⁵. `ratio_to_born` = A/born_A, so dσ⁽²⁾/dσ⁽⁰⁾ = α\_s² · ratio_to_born. - Grid: β =
+        i/80, i = 1…79, plus β = 0.999. There are 42 cos θ nodes per β. The values have five significant digits. m_t = 173
+        GeV is used only to build momenta, because the grid is dimensionless. The azimuth is random. - Negative fraction:
+        39% (gg), 15% (qq̄). - Split: - `bulk_train`: β ∈ [0.2125, 0.9875], except the β = 0.2, 0.3, …, 0.9 lines. - `bulk_test`:
+        those β lines. - `hard_test`: the threshold in three bins (β < 0.05, 0.05 to 0.1, 0.1 to 0.2), and β = 0.999.'
+      at: '2026-12-04T12:02:09+00:00'
+      by: a3260b62265a2157e
+    - text: 'gg->HH: virt_fin_noas full-m_t two-loop virtual finite part with MC error virt_fin_noas_err; born from Born.grid;
+        ratio_to_born = Virt_full/Born; m_H=125, m_t=173; cos theta folded to [0,1]; hard_test top threshold m_HH 340-360
+        (316 points) and high energy 1600-5600 (718, no Born); aux not for scoring; bulk noise-limited'
+      src: backups/kit_2026-12-04/data/foundational/2-loop/README.md:34-44
+      cited: '## g g → H H (hhgrid, commit ba62b9d)  - `virt_fin_noas` is the full-m_t two-loop virtual finite part (`Virt_full_noas.grid`),
+        with its MC error in `virt_fin_noas_err`. `born` is from `Born.grid`. `ratio_to_born` is `Virt_full.grid`/`Born.grid`,
+        where both carry the same α\_s²(m_HH/2). - m_H = 125, m_t = 173. The grids already include the symmetry factor 1/2
+        and the 1/256 averaging. cos θ is folded to [0, 1]. - Split: - `hard_test/top_threshold_mHH_340_360`: 316 points around
+        2m_t, held out entirely. - `bulk_test`: a random 10% of the rest of the 6320-point grid. - `bulk_train`: the remaining
+        points. - `hard_test/high_energy_mHH_1600_5600`: 718 points of the high-energy-extended grid. There is no Born there,
+        so score `virt_fin_noas`. - `aux/`: other extended-grid points, not for scoring. - The bulk is already noise-limited
+        for interpolation. Quote errors relative to `virt_fin_noas_err`.'
+      at: '2026-12-04T12:02:09+00:00'
+      by: a3260b62265a2157e
+    - text: 'ee->uugg LC: momenta are benchmark ee_uugg.h5 points (benchmark_row), me2_mg_full_colour MadGraph tree; born_lc
+        library LC Born; H1, H2 hard functions over the Born at n_f=5 with n_f decomposition; mu_R=sqrt(s)=1 TeV, Catani scheme,
+        N_c=3; strata soft x, q->qg and g->gg collinear y, decades 1e-2..1e-7; 264 azimuth points at phi=0,pi and 5 deep-soft
+        points missing'
+      src: backups/kit_2026-12-04/data/foundational/2-loop/README.md:46-68
+      cited: '## e⁺e⁻ → u ū g g, leading colour (FivePointAmplitudes++)  - The momenta are subsets of the benchmark `ee_uugg.h5`,
+        at the same points; `benchmark_row` points back to them. So `me2_mg_full_colour` (MadGraph tree) is available at every
+        point. - Contents: - `born_lc`: the library''s leading-colour Born. - `H1`, `H2`: one- and two-loop hard functions
+        divided by the Born, at n_f = 5. - `H*_nf*`: the n_f decomposition. - `accuracy_estimate`, `went_high_precision`:
+        from the library''s precision rescue. - μ\_R = √s = 1 TeV, Catani scheme, N_c = 3 substituted. For the coupling expansion
+        parameter, see arXiv:2602.18185. - Sizes:  | Split           | Points                             | |-----------------|------------------------------------|
+        | `bulk_train`    | 10⁵                                | | `bulk_test`     | 2×10⁴                              |
+        | `hard_train`    | 1000 per stratum (protocol B only) | | `hard_test`     | 2000 per stratum                   |
+        | azimuthal scans | 100 configurations × 32 φ per y    | - The strata are the benchmark ones: soft x and q→qg, g→gg
+        collinear y, one decade each, from 10⁻² down to 10⁻⁷. - Point accounting: 174,600 requested and 174,331 delivered.
+        - 264 azimuthal-scan points at exactly φ = 0 or π are missing. They are planar, and the library rejects them as outside
+        the physical region (Gram determinant about +10⁻³⁵). Fit the cos 2φ harmonic on the remaining φ values. - 5 deep-soft
+        points crash the library. They are listed in `ee_uugg_lc_2loop_crashed_points.txt`.'
+      at: '2026-12-04T12:02:09+00:00'
+      by: a3260b62265a2157e
+    - text: 'README claims checked here: soft H1 median -592 at x~10^-6.5, H2 ~ 0.75 H1^2/2 (median +1.3e5); collinear mild
+        log growth; H2 negative at 79% of bulk, positive in soft bins below x=1e-3, negative throughout g->gg collinear'
+      src: backups/kit_2026-12-04/data/foundational/2-loop/README.md:69-72
+      cited: '- Behaviour in the limits: - Soft: H1 grows like log²x (median −592 at x ~ 10⁻⁶·⁵), and H2 ≈ 0.75·H1²/2 (median
+        +1.3×10⁵), roughly Sudakov exponentiation. - Collinear: only mild log growth. - Sign of H2: negative at 79% of bulk
+        points, positive in the soft bins below x = 10⁻³, negative throughout g→gg collinear.'
+      at: '2026-12-04T12:02:09+00:00'
+      by: a3260b62265a2157e
