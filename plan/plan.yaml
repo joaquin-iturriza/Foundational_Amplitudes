@@ -29023,9 +29023,9 @@ entries:
     decision: D806
   owner:
     agent: a2acacfc5960e1649
-    state: stopped
+    state: working
     since: '2026-12-04T18:21:30+00:00'
-    state_at: '2026-12-04T19:36:29.245000+00:00'
+    state_at: '2026-12-04T19:41:22.768000+00:00'
     context: 205484
     context_at: '2026-12-04T19:41:23+00:00'
   findings:
@@ -72566,9 +72566,9 @@ entries:
     - 34
   owner:
     agent: ac044ec2798a834a9
-    state: stopped
+    state: working
     since: '2026-12-04T16:13:38+00:00'
-    state_at: '2026-12-04T19:27:53.256000+00:00'
+    state_at: '2026-12-04T19:41:20.722000+00:00'
     context: 251665
     context_at: '2026-12-04T19:41:25+00:00'
   designs:
@@ -78182,9 +78182,9 @@ entries:
       2026-12-04 16:40). Joaquin''s non-FA folders stay where they are.'
   owner:
     agent: a53d2453a0238b306
-    state: stopped
+    state: working
     since: '2026-12-04T15:27:28+00:00'
-    state_at: '2026-12-04T17:20:28.148000+00:00'
+    state_at: '2026-12-04T19:41:21.769000+00:00'
     context: 219946
     context_at: '2026-12-04T17:19:57+00:00'
   findings:
@@ -86694,9 +86694,9 @@ entries:
     withdrawn_why: D805 (his 2026-12-04 message) authorises the entry; the ask was only a vehicle for creating it
   owner:
     agent: a5ca8f3ed766c104f
-    state: stopped
+    state: working
     since: '2026-12-04T17:43:02+00:00'
-    state_at: '2026-12-04T19:12:08.987000+00:00'
+    state_at: '2026-12-04T19:41:18.884000+00:00'
     context: 273819
     context_at: '2026-12-04T19:25:20+00:00'
   setup:
