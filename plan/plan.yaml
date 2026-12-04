@@ -76231,8 +76231,7 @@ entries:
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
     '32': detach ltu_vb_widen_drive
     '34': step 32 and step 33
-    '18': 'FA-jeanzay-9e77ab7c FA-jeanzay-d5ddeec9 FA-jeanzay-bba83036 FA-jeanzay-14d730d5 FA-jeanzay-bd9fffa8 FA-jeanzay-9112c8f2
-      FA-jeanzay-5aa22b2d FA-jeanzay-03e46a93 FA-jeanzay-d22f7d51 FA-jeanzay-7eccffec '
+    '18': detach ltu_maitre_ftTL_collect
     '31': 'Joaquin''s answer: lr search for the u u~ -> d d~ g arms or take it'
   targets:
   - batch: ltuudd_vob_born
@@ -77489,7 +77488,7 @@ entries:
     '30': '2026-12-04T18:46:18+00:00'
     '29': '2026-12-04T12:41:05+00:00'
     '32': '2026-12-04T15:51:42+00:00'
-    '18': '2026-12-04T20:09:16+00:00'
+    '18': '2026-12-04T20:50:43+00:00'
     '31': '2026-12-04T20:44:47+00:00'
     '34': '2026-12-04T15:55:59+00:00'
   brief_quotes:
