@@ -49,7 +49,7 @@ def _send(path, caption, state, sid="s1"):
 
 
 def test_refusal_blocks_next_figure_until_resent(tmp_path):
-    a = _in_repo(tmp_path); b = a.replace("loss.png", "other.png")
+    a = _in_repo(tmp_path); b = a.replace("loss.png", "fresh_loss_curve.png")
     assert _send(a, "no axes here", tmp_path).returncode == 2           # refused: marker written
     r = _send(b, "loss against step", tmp_path)
     assert r.returncode == 2 and "must go first" in r.stderr             # later figure held back
@@ -60,7 +60,7 @@ def test_refusal_blocks_next_figure_until_resent(tmp_path):
 
 def test_marker_expires(tmp_path):
     import json, time
-    a = _in_repo(tmp_path); b = a.replace("loss.png", "other.png")
+    a = _in_repo(tmp_path); b = a.replace("loss.png", "fresh_loss_curve.png")
     assert _send(a, "no axes here", tmp_path).returncode == 2
     m = tmp_path / "send_check_refused_s1.json"
     d = json.loads(m.read_text()); d["time"] = time.time() - sc.REFUSED_TTL - 1; m.write_text(json.dumps(d))

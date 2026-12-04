@@ -617,6 +617,26 @@ def label_findings(tool_input, cwd):
     return bad
 
 
+def changed_points_findings(tool_input, cwd):
+    """A png whose stem family was sent before needs a caption line 'Changed points: <arm, D, ...>' (2026-12-04, Joaquin:
+    "the scratch V/B is lower in the new one with no explanation"). Family: stems equal or one is the other plus
+    '_<process...>' (ltr_vb_sofar_uubar_ZZ_nlo ~ ltr_vb_sofar)."""
+    cap = " ".join(_captions(tool_input))
+    if re.search(r"(?m)^\s*Changed points:\s*\S", cap.replace("\\n", "\n")):
+        return []
+    try:
+        old = {sent_stem(l.split()[1]) for l in open(SENT_STATE) if len(l.split()) > 1 and l.split()[1].endswith(".png")}
+    except OSError:
+        return []
+    bad = []
+    for p in sent_files(tool_input, (".png",)):
+        n = sent_stem(p)
+        if any(n == o or n.startswith(o + "_") or o.startswith(n + "_") for o in old):
+            bad.append("%s: a figure of this family was sent before; its caption needs a line starting \"Changed points:\" "
+                       "naming each arm and D whose points moved against the sent one (and by how much)." % os.path.basename(p))
+    return bad
+
+
 def record_sent(files, cwd):
     """Append '<sha1> <basename> <time>' per sent png: stop_conditions.figures_handed_back compares bytes, not mtimes."""
     import hashlib, time
@@ -728,6 +748,7 @@ def evaluate(ev, terms, cwd):
     lg += objective_findings(ev.get("tool_input") or {}, cwd)
     lg += resend_findings(ev.get("tool_input") or {}, cwd)
     lg += label_findings(ev.get("tool_input") or {}, cwd)
+    lg += changed_points_findings(ev.get("tool_input") or {}, cwd)
     if lg:
         sys.stderr.write("send_check: a figure must be one file drawn by a committed tool through ps.save, its legend "
                          "entries in plain words or each defined in the caption:\n  " + "\n  ".join(lg) + "\n")
