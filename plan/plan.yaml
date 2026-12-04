@@ -28563,6 +28563,8 @@ entries:
       read which setup the KIT runs used and the canonical setup now (fa-canonical-setup, config/), list every difference,
       rerun every process and stratum the benchmark scores at the canonical setup, read it with the benchmark''s own scorer
       beside the earlier numbers'
+    27: Investigate Bakar's u u~ g g cross-section bias from overlapping soft/collinear limits (D786 'We can investigate that'),
+      after the rerun
   done_when: for l in kit-protB kit-slide10 kit-fairnlo kit-thrscan kit-package kit-emis kit-ttg kit-heldout kit-mc-madevent;
     do grep -q "label{sec:$l}" docs/results.tex || exit 1; done && python3 tools/verify_claims.py --rev 23cde1700..b5652d66b
   notes_ref: sec:kit-protB
@@ -36802,6 +36804,11 @@ entries:
       if:
       - 'as good or better: report, then the overlapping-limit investigation'
       - 'worse: report where, with figures'
+    27:
+      feeds: why the surrogate misses overlapping limits and how to fix it
+      if:
+      - 'cause found: design a fix'
+      - 'not: report what was ruled out'
   checked_before: ff7ca4962
   runs_override: 'the three ''local'' sweeps are sweep/drive.py searches whose trials ran on CC/lxplus; all were read and
     their chosen trials used: kit_hpo_tt_ft_r5 (step 9 fine-tune search), kit_hpo_uugg_ft_heldoutqqg (step 36, finding 2026-11-27T15:42),
