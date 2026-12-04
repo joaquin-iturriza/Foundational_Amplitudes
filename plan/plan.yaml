@@ -75118,6 +75118,7 @@ entries:
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
     '30': FA-jeanzay-8618318d
     '31': FA-ccin2p3-ac264120
+    '32': 'the next owner: D791/D792 released it; configs, design and review not started (hand-off step 4)'
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -76279,7 +76280,7 @@ entries:
     '28': '2026-12-04T11:30:48+00:00'
     '30': '2026-12-04T12:23:05+00:00'
     '29': '2026-12-04T12:41:05+00:00'
-    '32': '2026-12-04T14:22:07+00:00'
+    '32': '2026-12-04T15:03:55+00:00'
     '31': '2026-12-04T14:43:09+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
