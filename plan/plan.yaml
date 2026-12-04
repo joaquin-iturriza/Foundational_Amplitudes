@@ -16552,9 +16552,9 @@ entries:
     '36': four transcript-tracing forks of this owner (ad0abf938c2ae9147, a6257b16cdcb6cfd0, a0c0b8a12c66a99c4, a3eb492b0777ea3b0)
   owner:
     agent: a90695a1f82c77825
-    state: working
+    state: stopped
     since: '2026-12-04T10:16:40.228000+00:00'
-    state_at: '2026-12-04T10:16:40.228000+00:00'
+    state_at: '2026-12-04T10:39:32.708000+00:00'
     context: 173972
     context_at: '2026-12-04T10:32:29+00:00'
   designs:
