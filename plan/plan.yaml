@@ -71201,12 +71201,10 @@ entries:
     withdrawn_at: '2026-12-04T13:42:18+00:00'
     withdrawn_why: 'Joaquin: there is no question about the sampling; the pool is regenerated with the catalog mixture'
   owner:
-    agent: a31bf907b176f3d9e
-    state: closed
-    since: '2026-12-04T13:31:08.062000+00:00'
-    state_at: '2026-12-04T14:24:11+00:00'
-    context: 308523
-    context_at: '2026-12-04T14:22:27+00:00'
+    agent: a1a49daa4f5823a77
+    state: working
+    since: '2026-12-04T14:24:13+00:00'
+    state_at: '2026-12-04T14:24:13+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
