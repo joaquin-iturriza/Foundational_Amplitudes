@@ -486,7 +486,37 @@ def draw_uuddg():
                   f"argmin step {[int(have[ug_tag(a, k, s)]['steps'][int(x.argmin())]) for s, x in zip((42, 43, 44), m)]}")
 
 
+def draw_uuddg_mse():
+    """Validation mu-MSE of the 30 u u~ -> d d~ g runs against step, one panel per D_train, with the checkpoint the
+    selection kept (lowest validation NLL, best_step) marked: whether the NLL's rise is sigma or mu."""
+    import subprocess
+    have = json.load(open(UG))
+    nm = {"scrvb": r"scratch, $V/B$", "ftLvb": "one-loop $2\\to2$\npretrained, $V/B$"}
+    col = {"scrvb": "orange", "ftLvb": "purple"}
+    recs, arms = [], {}
+    for i, k in enumerate(range(4, 9)):
+        for a in nm:
+            for s in (42, 43, 44):
+                r = have[ug_tag(a, k, s)]
+                st, m = np.array(r["steps"], float), np.array(r["mse"], float)
+                arms[f"{a}{s}"] = {"label": nm[a] if s == 42 else None, "color": col[a], "marker": None, "line": "-", "lw": 1}
+                recs += [{"panel": i, "arm": f"{a}{s}", "x": float(x), "y": float(y)} for x, y in zip(st, m) if np.isfinite(y)]
+                j = int(np.flatnonzero(st == r["best_step"])[0])
+                arms[f"sel_{a}"] = {"label": None, "color": col[a], "marker": "o", "line": ""}
+                recs.append({"panel": i, "arm": f"sel_{a}", "x": float(st[j]), "y": float(m[j])})
+    arms["key_sel"] = {"label": "kept checkpoint", "key": True, "color": "grey", "marker": "o", "line": ""}
+    spec = {"kind": "panels", "out": os.path.join(HERE, "figs_uuddg", "uuddg_val_mse"), "records": recs, "arms": arms,
+            "panels": [{"label": f"$D_{{\\rm train}}=10^{{{k / 2:g}}}$"} for k in range(4, 9)], "ncols": 3,
+            "xlabel": "training step", "ylabel": r"$\langle(\mu-y)^2\rangle_{\rm val}$", "yscale": "log",
+            "legend": "upper right", "panel_loc": "upper right"}
+    f = os.path.join(HERE, "data", "uuddg_specs", "uuddg_val_mse.json")
+    json.dump(spec, open(f, "w"), indent=0)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["uuddg-mse"]:
+        draw_uuddg_mse(); sys.exit()
     if sys.argv[1:] == ["uuddg-collect"]:
         collect_uuddg(); sys.exit()
     if sys.argv[1:] == ["uuddg-draw"]:
