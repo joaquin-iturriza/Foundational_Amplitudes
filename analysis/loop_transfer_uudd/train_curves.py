@@ -4,6 +4,14 @@ send me the training curves of the loop results? And tell me if they were traine
     python analysis/loop_transfer_uudd/train_curves.py collect   # CC CPU job (call again to read): data/train_curves.json
     python analysis/loop_transfer_uudd/train_curves.py           # figs/ltr_trainpre, figs/ltr_train_<target>; prints
                                                                  # per-run curve checks and the config differences
+    python analysis/loop_transfer_uudd/train_curves.py cells <site>   # data/train_curves_cells.json, read on <site>
+    python analysis/loop_transfer_uudd/train_curves.py cells-draw     # figs_shstd/ltr_curve_<target>_<arm>
+
+cells / cells-draw (Joaquin 2026-12-04 'the training curves for the runs of the one loop study'): val_loss_no_reg
+against step of each cell's best run, the shared-standardization rerun (ltumk_shstd_, every arm) and the Maitre
+target (ltumk_maitre_, scr/ftT/ftTL): the search's first-8 best (seed 42) and its reruns s43/s44, a cell shown once
+every first-8 trial of its search has a result; at D_train 10^3.5, 10^4 the 16000-step search, else the 8000-step one
+(transfer_read.cell_sweeps). Runs live on CC, lxplus or Jean Zay: every site is read and the files found are merged.
 
 Runs: the 5 pretrainings and, per target, arm and D_train, the search's best trial among its first 8 (seed 42,
 transfer_read.best). Each run's validation curve from runs/<run>/plots_0/per_process_metrics.json (per-process
@@ -15,7 +23,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT); sys.path.insert(0, HERE)
-from transfer_read import PROBES, LAB, KS, FAM, ARMS, NAME, best, sweep_of   # noqa: E402
+from transfer_read import PROBES, LAB, KS, FAM, ARMS, NAME, best, sweep_of, cell_sweeps, steps_of   # noqa: E402
 
 OUT = os.path.join(HERE, "data", "train_curves.json")
 PRE = {"T s42": "ltu_pre_slim_T/trial_0000", "T s43": "ltu_pre_slim_T/trial_0001", "TL1": "ltu_pre_slim_TL1/trial_0000",
@@ -189,7 +197,115 @@ def cost():
           f"+ overhead {over:.1f} (5 min x {jobs} jobs, estimate) = {pre + cell + over:.1f} GPU-h")
 
 
+CELLS = os.path.join(HERE, "data", "train_curves_cells.json")
+FAMS = {"ltumk_shstd_": ARMS, "ltumk_maitre_": ("scr", "ftT", "ftTL")}   # Maitre arms: D761
+MNAME = {"scr": "from scratch on $V$,\nMaitre target", "ftT": "fine-tuned from tree level,\nMaitre target",
+         "ftTL": "fine-tuned from tree + 1-loop,\nMaitre target"}
+RES = r'''
+import json, os, sys
+out = {}
+for f in sys.argv[1:]:
+    if os.path.exists(f):
+        r = json.load(open(f))
+        out[f] = {k: r.get(k) for k in ("val_curve", "validate_every", "val_steps", "t_steps")}
+print("LTCELLS " + json.dumps(out))
+'''
+
+
+def finished(sweep):
+    """True when every trial among the search's first 8 has a result (its best is final)."""
+    f = os.path.join(ROOT, "sweeps_local", sweep, "driver_state.json")
+    if not os.path.exists(f):
+        return False
+    f8 = {int(t["hp_idx"]) for t in json.load(open(f))["trials"].values() if int(t["idx"]) < 8}
+    done = {int(json.load(open(r))["hp_idx"]) for r in glob.glob(os.path.join(ROOT, "sweeps_local", sweep, "results", "*.json"))
+            if json.load(open(r)).get("val_loss") is not None}
+    return len(f8) == 8 and f8 <= done
+
+
+def cells():
+    """{<fam><arm>/<probe>: {k: {sweep, steps, runs: {seed: result file, checkout-relative}}}} of the finished cells."""
+    out = {}
+    for fam, arms in FAMS.items():
+        for p in PROBES:
+            for a in arms:
+                for k in KS:
+                    s = next((s for s in cell_sweeps(fam, a, p, k) if finished(s)), None)
+                    if s is None:
+                        continue
+                    tr = best(s)[0]
+                    res = "sweeps/" + result_path(s, tr).split("/sweeps/")[-1]
+                    runs = {42: res, 43: f"runs/{s}/{tr}_reruns43/result.json", 44: f"runs/{s}/{tr}_reruns44/result.json"}
+                    out.setdefault(f"{fam}{a}/{p}", {})[k] = {"sweep": s, "steps": steps_of(s), "runs": runs}
+    return out
+
+
+def collect_cells(site):
+    """read every cell run's result file on `site` (Jean Zay 20 per call: its ssh path corrupts long commands) and merge
+    the ones found into CELLS (a later site's copy of the same file overwrites: identical)."""
+    from analysis.common.readers import site_python
+    want = sorted({f for c in cells().values() for v in c.values() for f in v["runs"].values()})
+    have = json.load(open(CELLS)) if os.path.exists(CELLS) else {}
+    n = 0
+    w = 20 if site == "jeanzay" else len(want)   # CC: one CPU job (its login nodes take no scripts, D544), read on a 2nd call
+    for i in range(0, len(want), w):
+        got = site_python(RES, want[i:i + w], "LTCELLS", site=site, job=site == "ccin2p3")
+        for f, r in got.items():
+            if r.get("val_curve"):
+                have[f] = dict(r, site=site); n += 1
+    json.dump(have, open(CELLS, "w"))
+    print(f"{site}: {n} of {len(want)} result files with a curve; {sum(f in have for f in want)} found on any site")
+
+
+def draw_cells():
+    """one figure per target and arm: val_loss_no_reg against step, colour = D_train (its N_steps in the legend), line
+    style = seed; the spec goes to data/curve_specs/ and tools/plot.py draws it."""
+    import subprocess
+    import matplotlib.colors as mc
+    import plot_style as ps
+    have = json.load(open(CELLS))
+    col = [mc.to_hex(c) for c in ps.sequence(len(KS))]
+    sty = {42: "-", 43: "--", 44: ":"}
+    os.makedirs(os.path.join(HERE, "data", "curve_specs"), exist_ok=True)
+    for key, cell in sorted(cells().items()):
+        fam, rest = key.split("/")[0], key.split("/")[1]
+        arm = fam[len("ltumk_"):].replace("shstd_", "")   # scr, ftT, ..., maitre_scr
+        a = arm.split("_")[-1]
+        recs, arms = [], {"name": {"label": (MNAME if arm.startswith("maitre") else NAME)[a], "key": True,
+                                   "marker": None, "line": "", "color": "white"}}
+        shown = []
+        for k, c in sorted(cell.items()):
+            got = [(sd, have[f]) for sd, f in sorted(c["runs"].items(), key=lambda x: int(x[0])) if f in have]
+            if not got:
+                continue
+            shown.append((k, c, [sd for sd, _ in got]))
+            arms[f"D{k}"] = {"label": f"$D_{{\\rm train}}=10^{{{k / 2:g}}}$, $N_{{\\rm steps}}={c['steps']}$", "key": True,
+                             "color": col[KS.index(k)], "marker": None}
+            for sd, r in got:
+                v = r["val_curve"]
+                st = r.get("val_steps") or [(r["validate_every"] or c["steps"] / len(v)) * (i + 1) for i in range(len(v))]
+                arms[f"D{k}s{sd}"] = {"label": None, "color": col[KS.index(k)], "marker": None, "line": sty[int(sd)]}
+                recs += [{"arm": f"D{k}s{sd}", "x": float(x), "y": float(y)} for x, y in zip(st, v) if np.isfinite(y)]
+        if not shown:
+            continue
+        for sd, ls in sty.items():
+            arms[f"seed{sd}"] = {"label": f"seed {sd}", "key": True, "color": "grey", "marker": None, "line": ls}
+        p = rest
+        spec = {"kind": "metric", "out": os.path.join(HERE, "figs_shstd", f"ltr_curve_{p}_{arm}"), "records": recs,
+                "arms": arms, "process": LAB[p], "xlabel": "training step",
+                "ylabel": r"$\langle(\mu-y)^2/2\sigma^2+\ln\sigma\rangle_{\rm val}$", "yscale": "symlog",
+                "legend": "upper right", "process_loc": "lower left"}
+        f = os.path.join(HERE, "data", "curve_specs", f"ltr_curve_{p}_{arm}.spec.json")
+        json.dump(spec, open(f, "w"), indent=0)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+        print(f"{p} {arm}: " + "; ".join(f"d{k} {c['sweep']} seeds {sds}" for k, c, sds in shown))
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["cells"]:
+        collect_cells(sys.argv[2]); sys.exit()
+    if sys.argv[1:] == ["cells-draw"]:
+        draw_cells(); sys.exit()
     if sys.argv[1:] == ["collect"]:
         collect(); sys.exit()
     if sys.argv[1:] == ["cost"]:
