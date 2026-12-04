@@ -8,10 +8,10 @@ Reads data/kit_curves_zng123_search.json (the n <= 3 searches) and data/kit_curv
 and the D749 runs), both written by tools/kit_curves.py sweep (val_mse_curve per trial, every 1000 steps), and
 data/zng_collab_runs.json for the D749 run that blew up (its blow-up step, drawn as a vertical line: its result.json
 was never written, so no mu-MSE curve exists). Writes data/zng_lr_curves_{lloca,slim}.plot.json (the records and arm
-styles) and draws figs/zng_lr_curves_{lloca,slim}_{a,b,c,d}.png/.pdf, one file per n.
+styles) and draws figs/zng_lr_curves_{lloca,slim}.png/.pdf, a 2x2 of n = 1..4.
     python analysis/preproc_settle/zng_lr_curves_fig.py
-# plot.py cannot: one file per panel (ps.panels + ps.save_panels), each with its own y range and the legend in the
-# Z+3g panel with the keys of every panel (a 2x2 legend covered the Z+1g curves; a canvas holds 1x1, 1x2 or 2x2)."""
+# plot.py cannot: a 2x2 with its own y range per panel and the legend split over two panels (one 7-entry legend
+# in a shared-y panel covered the Z+1g curves and grew the range to 1e25; panel files are refused by send_check)."""
 import json
 import math
 import os
@@ -79,8 +79,8 @@ def draw(spec):
     import plot_style as ps
     from plot import _style
     ps.use()
-    figs = ps.panels(4)
-    for i, (fig, ax) in enumerate(figs):
+    fig, axs = ps.figure(ncols=2, nrows=2)   # own y range per panel (no sharey): a shared range grew to 1e25
+    for i, ax in enumerate(axs.ravel()):
         for arm, a in spec["arms"].items():
             r = sorted((d for d in spec["records"] if d["arm"] == arm and d["panel"] == i), key=lambda d: d["x"])
             if r:
@@ -99,7 +99,7 @@ def draw(spec):
                 ax.plot([], [], **_style(ps, a))
             ps.legend(ax, "lower left")
             ps.make_room(ax, max_growth=3.0)
-    ps.save_panels(figs, os.path.join(ROOT, spec["out"]))
+    ps.save(fig, os.path.join(ROOT, spec["out"]))
 
 
 if __name__ == "__main__":
