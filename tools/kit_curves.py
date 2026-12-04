@@ -581,17 +581,41 @@ def fairnlo_fig(data, base):
     print(ps.save(fig, base))
 
 
+JUMP, BACK = 5.0, 2.0   # a jump: a curve above 5x its running minimum; recovered: the run ends within 2x of it
+
+
+def blowup(val, train):
+    """The KIT designs' blow-up rule (Joaquin 2026-12-04, on the final-setup protocol-A curves flagged on validation
+    jumps alone: "I don't understand why these be flagged without looking at the train loss too, but to me they look
+    perfectly fine"). A run blew up only when, at one evaluation, the validation AND the training mu-MSE both sit above
+    JUMP x their running minimum (the optimisation broke, not the validation noise), and the run did not come back: its
+    final validation above BACK x the minimum before that jump. A validation-only jump is reported, never flagged.
+    Returns {verdict: 'blew up' | 'clean' | 'no train curve', val_jump, joint (evaluations), recovered}."""
+    v = np.asarray(val, float)
+    qv = v / np.fmin.accumulate(v)
+    out = {"val_jump": float(np.nanmax(qv)), "val_jump_at": int(np.nanargmax(qv)), "joint": [], "recovered": True}
+    if train is None or len(train) != len(v):
+        out["verdict"] = "no train curve"
+        return out
+    t = np.asarray(train, float)
+    qt = t / np.fmin.accumulate(t)
+    joint = np.flatnonzero((qv > JUMP) & (qt > JUMP))
+    out["joint"] = [int(i) for i in joint]
+    out["recovered"] = bool(not joint.size or v[-1] <= BACK * np.nanmin(v[:joint[0]]))
+    out["verdict"] = "blew up" if joint.size and not out["recovered"] else "clean"
+    return out
+
+
 def jumps(data, runs):
-    """Per run: the largest one-point validation jump v[i]/v[i-1] and where, the best evaluation, every jump above 5x
-    (the blow-up rule of the KIT designs) and the first and last value (the stability of the asymptotic-factor runs, draft Sec. 7)."""
+    """Per run: the largest validation jump over its running minimum and where, the best evaluation, the first and
+    last value, and the blow-up verdict of `blowup` (validation read with the training curve)."""
     d = json.load(open(data))
     for run in runs:
         v = np.asarray(d[run]["val"], float)
-        r = v[1:] / v[:-1]
-        i = int(np.nanargmax(r))
-        print(f"{run}: largest val jump {r[i]:.2f}x at eval {i + 1}/{len(v)}, best {np.nanmin(v):.3g} at eval "
-              f"{int(np.nanargmin(v))}/{len(v)}, jumps > 5x at evals {[int(k) + 1 for k in np.flatnonzero(r > 5)]}, "
-              f"first and last val {v[0]:.3g} {v[-1]:.3g}")
+        b = blowup(v, d[run].get("train"))
+        print(f"{run}: largest val jump {b['val_jump']:.2f}x over its running min at eval {b['val_jump_at']}/{len(v)}, "
+              f"best {np.nanmin(v):.3g} at eval {int(np.nanargmin(v))}/{len(v)}, val and train both > {JUMP:g}x at "
+              f"evals {b['joint']}, recovered {b['recovered']}: {b['verdict'].upper()}; first and last val {v[0]:.3g} {v[-1]:.3g}")
 
 
 def main():  # dup-ok: argparse boilerplate (collect/read), no shared logic

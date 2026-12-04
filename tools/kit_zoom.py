@@ -537,9 +537,11 @@ def summary():
 
 def stability():
     """the largest validation jump of every KIT run with a mu-MSE curve (kit_curves*.json, 50 evaluations): J =
-    max_t val_t / min_{s<=t} val_s, where it sits, and the final over the best value. NLL curves (negative values)
-    are skipped: their ratios mean nothing."""
+    max_t val_t / min_{s<=t} val_s, where it sits, the final over the best value, and the blow-up verdict
+    (tools/kit_curves.py blowup: validation and training together; 'no train curve' where the collection kept none).
+    NLL curves (negative values) are skipped: their ratios mean nothing."""
     import glob
+    from tools.kit_curves import blowup
     rows = {}
     for f in sorted(glob.glob(os.path.join(DATA, "kit_curves*.json"))):
         d = json.load(open(f))
@@ -550,9 +552,12 @@ def stability():
             if len(v) < 10 or (v <= 0).any():
                 continue
             q = v / np.minimum.accumulate(v)
-            rows[k] = (os.path.basename(f), len(v), float(q.max()), int(q.argmax()), float(v.min()), float(v[-1] / v.min()))
-    for k, (f, n, j, at, best, last) in sorted(rows.items()):
-        print(f"JUMP {k:75s} {j:8.2f}x at eval {at:2d}/{n}  best {best:.2e}  last/best {last:.2f}  ({f})")
+            t = r.get("train")
+            verdict = blowup(v, None if t is None or None in t else t)["verdict"]   # validation read with training
+            rows[k] = (os.path.basename(f), len(v), float(q.max()), int(q.argmax()), float(v.min()), float(v[-1] / v.min()),
+                       verdict)
+    for k, (f, n, j, at, best, last, verdict) in sorted(rows.items()):
+        print(f"JUMP {k:75s} {j:8.2f}x at eval {at:2d}/{n}  best {best:.2e}  last/best {last:.2f}  {verdict}  ({f})")
     json.dump(rows, open(os.path.join(DATA, "kit_stability.json"), "w"), indent=0)
 
 
