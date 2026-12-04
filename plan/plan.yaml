@@ -18227,6 +18227,12 @@ entries:
       (12-04 12:16 and 13:04 UTC KIT sends, 14 files). UNSENT: new in 85ee1b18e (12-04 00:13), regex on finding text, cleared
       only by manual plan sent. REPLY: replied() unchanged since 4fe75ce59 (10-26), lists every user message after each open
       ask; 5 of 6 open asks opened 12-04. Waiter auto-ack of HANDBACK (site _deliver_handbacks) unchanged since before 11-12.'
+  - at: '2026-12-04T14:49:30+00:00'
+    text: '2026-12-04 step 37 live: owed-gate merged into trunk at a2097c65f (repo-reviewer a2b4656b PASS at 9c59de7f2 on
+      the branch; ac76b3fc PASS of trunk''s backlog at 0b20fa64b and of the merge tip 5c6efc7ce), pushed. The main session''s
+      Stop now refuses until each owed figure is sent or deferred with a reason: 37 owed at merge (python3 .claude/hooks/stop_conditions.py
+      --owed). Findings answering Joaquin stay listed until plan sent --in/--deferred; a message carrying a finding''s new
+      numbers is only a suggestion. Evidence nit fixed at 476fc06cd (a URL''s port is no file:line).'
   handoff:
     state: 'Rebuilt 2026-12-04 by the next owner adb83e7412643ed9d from the last two messages of owner a5c1ba0a95639d61f (its
       own plan handoff did not record), each claim re-read. Step 37 code is on branch owed-gate in worktrees/wt-owed at cfcc7663c,
