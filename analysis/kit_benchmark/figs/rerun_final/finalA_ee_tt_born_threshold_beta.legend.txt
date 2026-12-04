@@ -1,0 +1,6 @@
+# producer: /home/joaquin/work/FA/tools/plot.py cfe1a8054e2e370a8b37b0b8cc262a622e95d7fe
+# data: 2bc35619731670925be0cb5be6a1b380bcc44e4b
+ylabel: $\mathrm{med}\,|\log(|B|_{\rm pred}/|B|_{\rm true})|$
+xlabel: $\beta=\sqrt{1-4m_t^2/s}$
+axes: {"x": "$\\beta=\\sqrt{1-4m_t^2/s}$", "y": "$\\mathrm{med}\\,|\\log(|B|_{\\rm pred}/|B|_{\\rm true})|$"}
+L-GATr slim, target $R$

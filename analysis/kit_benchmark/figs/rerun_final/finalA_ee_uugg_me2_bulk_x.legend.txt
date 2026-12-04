@@ -1,0 +1,7 @@
+# producer: /home/joaquin/work/FA/tools/plot.py cfe1a8054e2e370a8b37b0b8cc262a622e95d7fe
+# data: 2f732b6f3d7f6af0962348bd32f9bb8fb9a2faf0
+ylabel: $\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$
+xlabel: $x=2E_g/\sqrt{s}$
+axes: {"x": "$x=2E_g/\\sqrt{s}$", "y": "$\\mathrm{med}\\,|\\log(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})|$"}
+LLoCa, asymptotic factor
+L-GATr slim, target $R$

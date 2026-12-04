@@ -1,0 +1,7 @@
+# producer: /home/joaquin/work/FA/tools/plot.py cfe1a8054e2e370a8b37b0b8cc262a622e95d7fe
+# data: 60fb9a19d8e8afcfbe972956d28c90cf7b79d1b9
+ylabel: $\mathrm{med}\,|\log(|V|_{\rm pred}/|V|_{\rm true})|$
+xlabel: $\sqrt{s}$ [TeV]
+axes: {"x": "$\\sqrt{s}$ [TeV]", "y": "$\\mathrm{med}\\,|\\log(|V|_{\\rm pred}/|V|_{\\rm true})|$"}
+LLoCa, asymptotic factor
+L-GATr slim, target $R$

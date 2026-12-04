@@ -1,0 +1,69 @@
+{
+ "kind": "metric",
+ "out": "analysis/kit_benchmark/figs/rerun_final/finalA_ee_tt_born_sudakov_sqrts",
+ "records": [
+  {
+   "arm": "final",
+   "x": 2.090795451254434,
+   "y": 0.009514668578574541
+  },
+  {
+   "arm": "final",
+   "x": 3.163096307686616,
+   "y": 0.14591942033266178
+  },
+  {
+   "arm": "final",
+   "x": 4.991055257222993,
+   "y": 0.5862584857340067
+  },
+  {
+   "arm": "final",
+   "x": 7.941883227112149,
+   "y": 0.8448393243587731
+  },
+  {
+   "arm": "final",
+   "x": 12.55346650528927,
+   "y": 0.7224348705136638
+  },
+  {
+   "arm": "final",
+   "x": 19.938624133140372,
+   "y": 0.6263668506456956
+  },
+  {
+   "arm": "final",
+   "x": 31.629655445938393,
+   "y": 0.5587759823580412
+  },
+  {
+   "arm": "final",
+   "x": 44.65172311303205,
+   "y": 0.5074458892097854
+  }
+ ],
+ "arms": {
+  "final": {
+   "label": "L-GATr slim, target $R$",
+   "color": "vermillion",
+   "marker": "s"
+  }
+ },
+ "xscale": "log",
+ "yscale": "log",
+ "xlabel": "$\\sqrt{s}$ [TeV]",
+ "ylabel": "$\\mathrm{med}\\,|\\log(|B|_{\\rm pred}/|B|_{\\rm true})|$",
+ "process": "$e^+e^-\\to t\\bar t$, Born",
+ "process_loc": "lower left",
+ "legend": "upper left",
+ "room": true,
+ "ylim": [
+  0.00031715561928581806,
+  25.345179730763192
+ ],
+ "xlim": [
+  1.045397725627217,
+  89.3034462260641
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "kind": "metric",
+ "out": "analysis/kit_benchmark/figs/rerun_final/finalA_ee_tt_born_bulk_beta",
+ "records": [
+  {
+   "arm": "final",
+   "x": 0.2281802177079407,
+   "y": 0.000651918691608961
+  },
+  {
+   "arm": "final",
+   "x": 0.33564688537057524,
+   "y": 0.00044040982233108745
+  },
+  {
+   "arm": "final",
+   "x": 0.5409807353858658,
+   "y": 0.00026624009085483196
+  },
+  {
+   "arm": "final",
+   "x": 0.9483720487949823,
+   "y": 0.00033020577747361216
+  }
+ ],
+ "arms": {
+  "final": {
+   "label": "L-GATr slim, target $R$",
+   "color": "vermillion",
+   "marker": "s"
+  }
+ },
+ "xscale": "log",
+ "yscale": "log",
+ "xlabel": "$\\beta=\\sqrt{1-4m_t^2/s}$",
+ "ylabel": "$\\mathrm{med}\\,|\\log(|B|_{\\rm pred}/|B|_{\\rm true})|$",
+ "process": "$e^+e^-\\to t\\bar t$, Born",
+ "process_loc": "lower left",
+ "legend": "upper left",
+ "room": true,
+ "ylim": [
+  8.874669695161065e-06,
+  0.01955756074826883
+ ],
+ "xlim": [
+  0.11409010885397035,
+  1.8967440975899645
+ ]
+}

@@ -1,0 +1,9 @@
+# producer: /home/joaquin/work/FA/tools/plot.py cfe1a8054e2e370a8b37b0b8cc262a622e95d7fe
+# data: fdb87f7fa5f3d447a8cf3bdf9b25da24b801a684
+ylabel: MSE$(\mu)$ on validation
+xlabel: training step $t$
+axes: {"x": "training step $t$", "y": "MSE$(\\mu)$ on validation"}
+$u\bar ug$
+$u\bar ugg$
+$t\bar t$, one loop
+$t\bar t$, Born

@@ -1,0 +1,74 @@
+{
+ "kind": "metric",
+ "out": "analysis/kit_benchmark/figs/rerun_final/finalA_ee_tt_virt_finite_bulk_beta",
+ "records": [
+  {
+   "arm": "final",
+   "x": 0.2281802177079407,
+   "y": 0.0010966856204383776
+  },
+  {
+   "arm": "final",
+   "x": 0.33564688537057524,
+   "y": 0.0007352307687545907
+  },
+  {
+   "arm": "final",
+   "x": 0.5409807353858658,
+   "y": 0.000524559386788876
+  },
+  {
+   "arm": "final",
+   "x": 0.9483720487949823,
+   "y": 0.0002590526157916412
+  },
+  {
+   "arm": "factor",
+   "x": 0.2281802177079407,
+   "y": 0.003022655872198226
+  },
+  {
+   "arm": "factor",
+   "x": 0.33564688537057524,
+   "y": 0.0016108231356424
+  },
+  {
+   "arm": "factor",
+   "x": 0.5409807353858658,
+   "y": 0.0006274393479597519
+  },
+  {
+   "arm": "factor",
+   "x": 0.9483720487949823,
+   "y": 0.0005503269347448133
+  }
+ ],
+ "arms": {
+  "factor": {
+   "label": "LLoCa, asymptotic factor",
+   "color": "blue",
+   "marker": "o"
+  },
+  "final": {
+   "label": "L-GATr slim, target $R$",
+   "color": "vermillion",
+   "marker": "s"
+  }
+ },
+ "xscale": "log",
+ "yscale": "log",
+ "xlabel": "$\\beta=\\sqrt{1-4m_t^2/s}$",
+ "ylabel": "$\\mathrm{med}\\,|\\log(|V|_{\\rm pred}/|V|_{\\rm true})|$",
+ "process": "$e^+e^-\\to t\\bar t$, one loop",
+ "process_loc": "lower left",
+ "legend": "upper left",
+ "room": true,
+ "ylim": [
+  8.635087193054707e-06,
+  0.09067967616594677
+ ],
+ "xlim": [
+  0.11409010885397035,
+  1.8967440975899645
+ ]
+}
