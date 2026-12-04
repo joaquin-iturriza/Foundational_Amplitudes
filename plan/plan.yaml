@@ -77217,6 +77217,12 @@ entries:
       @e136408e5, code @43e605b429, time 2 x need: 25/34/52/93/93 min), target 0.77 h; the 15 fine-tunes go when 9d2c3816
       passes.'
     sent: 2026-12-04T17:18
+  - at: '2026-12-04T17:20:35+00:00'
+    text: '2026-12-04 ~18:25 CET (owner ac044ec2798a834a9): step 33 finished. D799 2->2 mixture pools FA-ccin2p3-358bab02
+      COMPLETED: uubar_ddbar_qcdborn_nlo, uubar_ZZ_nlo, gg_ttbar_nlo 50000/5000/5000 _smix each, BORN_OF_POOL n_unusable 0
+      max_rel 0 on all 9 pools, LTU_VB finite 1.0000, train neg 0.460/0.000/0.026, std ln|V/B| 1.18/0.727/0.81 (site logs).
+      Copied with born/alphas/recipe sidecars to Jean Zay and lxplus (detach ltu_22_smix_copy, E16485, 4 x rc=0; files read
+      on Jean Zay). They feed step 34 (single retrain at the flat searches'' lr).'
   handoff:
     state: '2026-12-04 ~18:05 CET (owner aa35d6673fbea39b6, closing at the context line). (1) Step 32 (D791/D792): 45 V/B
       searches widened to [c/10, 10c] by sweep/widen_lr.py @8c3909228 (configs carry ''# widened from <first>'', edge_trials.window
