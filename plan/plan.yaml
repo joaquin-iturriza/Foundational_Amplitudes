@@ -72103,12 +72103,9 @@ entries:
       with tools/eval_delta.py, which now prints val_total_rebuilt, under a reviewed design; then whether val_total picks
       another trial, and if so both on test (med|ln|, wrong-sign share). Behind step 29 (Joaquin 2026-12-04: Kraemer''s proposal
       first)'
-    31: 'Kraemer (5) u u~ -> d d~ g read: the 30 runs (scrvb/ftLvb x d4..d8 x seeds 42-44, mixture pool, lr law, configs @e136408e5)
-      all COMPLETED (site poll 2026-12-04 ~21:10); eval_delta jobs on Jean Zay (10, one per arm and D_train, REREAD under
-      the 13:56 UTC design; scratchpad sub_eval20.sh). Then: LTR_SITE=jeanzay python analysis/loop_transfer_uudd/uuddg_read.py
-      collect, then uuddg_read.py read (e330af732: per-cell 3-seed median med|ln(|V_pred|/|V_true|)|, scrvb/ftLvb ratio against
-      the larger seed max/min, soft/collinear terciles, delta and |V|-weighted kinematic figures), figures checked and handed
-      back'
+    31: 'Kraemer (5) u u~ -> d d~ g: read done (finding 21:50, uuddg_read.json); figures handed to the main session for Joaquin.
+      Left: his reading of it (with D785 ''We see what we get and then decide'': whether to search lr for the fine-tune at
+      10^2.5-10^3, where it is worse)'
     32: 'Widened V/B lr searches (D791, D792 V/B only; design passed 15:43 UTC): the 45 searches widened to [c/10,10c] (8c3909228,
       sweep/widen_lr.py), drive.py over the 45 with --n-trials 16 --wave-sizes 3,3,2,3,3,2 (detach ltu_vb_widen_drive, started
       16:51 CET), target 3 h, 122 GPU-h; then the read per the design''s outcome (beyond the cell''s seed spread and outside
@@ -76226,7 +76223,6 @@ entries:
     '34': step 32 and step 33
     '18': 'FA-jeanzay-9e77ab7c FA-jeanzay-d5ddeec9 FA-jeanzay-bba83036 FA-jeanzay-14d730d5 FA-jeanzay-bd9fffa8 FA-jeanzay-9112c8f2
       FA-jeanzay-5aa22b2d FA-jeanzay-03e46a93 FA-jeanzay-d22f7d51 FA-jeanzay-7eccffec '
-    '31': detach ltu_uuddg_collect2
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -77435,8 +77431,8 @@ entries:
       feeds: whether one-loop 2->2 pretraining lowers the error on one-loop u u~ -> d d~ g on V/B against scratch V/B (Kraemer
         (5), D782)
       if:
-      - 'eval jobs end clean: collect, read, figures, hand back'
-      - 'an eval job breaks: read its log, fix, rerun it'
+      - 'Joaquin asks for a search or more: design it'
+      - 'Joaquin takes the result: write it up in docs/results.tex'
     32:
       feeds: 'D791/D792: whether the V/B cells'' lr optima are resolved; D799: the lr each cell is retrained at on the mixture
         pool'
