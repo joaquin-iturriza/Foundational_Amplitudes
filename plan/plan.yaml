@@ -16573,9 +16573,9 @@ entries:
     '36': four transcript-tracing forks of this owner (ad0abf938c2ae9147, a6257b16cdcb6cfd0, a0c0b8a12c66a99c4, a3eb492b0777ea3b0)
   owner:
     agent: a25c3cafc45b05054
-    state: working
+    state: stopped
     since: '2026-12-04T11:11:19.626000+00:00'
-    state_at: '2026-12-04T11:11:19.626000+00:00'
+    state_at: '2026-12-04T11:54:15.117000+00:00'
     context: 291137
     context_at: '2026-12-04T11:56:09+00:00'
   designs:
@@ -70399,12 +70399,10 @@ entries:
     answered_at: '2026-12-04T11:13:28.339000+00:00'
     decision: D781
   owner:
-    agent: a7fc27669aad24925
-    state: closed
-    since: '2026-12-04T11:03:25.394000+00:00'
-    state_at: '2026-12-04T11:25:30.434000+00:00'
-    context: 255794
-    context_at: '2026-12-04T11:25:33+00:00'
+    agent: a1b6af4bfdf30dc59
+    state: working
+    since: '2026-12-04T11:56:12.628000+00:00'
+    state_at: '2026-12-04T11:56:12.628000+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
