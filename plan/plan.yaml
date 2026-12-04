@@ -78558,6 +78558,17 @@ entries:
       GB request, MaxDiskRead 94.9 GB in 63 min: the 15 GB memmap cache is evicted and re-read, so 40G is short on JZ (JZ
       GPU-h need no confirm, D769). (4) CC: both memmap caches built, /sps/lpnhe 97 GB free; the ask on Joaquin''s non-FA
       folders withdrawn as moot; step 9 dropped as done.'
+  - at: '2026-12-04T17:13:18+00:00'
+    text: '2026-12-04 18:15 (owner a53d2453a0238b306): E16480 (4 retried start-ups PENDING Priority on Jean Zay up to 1.4
+      h: FA-jeanzay-035587ca 3e7c8d53 554d64c3 d2d79f29). drive16 would not re-pick them: drive.py submit() copied an earlier
+      move''s ''moved'' stamp onto a plain retry, so repick held them under STAY_S (12 h) unless Jean Zay was stalled. Fixed
+      @dd850102e (only a move carries the stamp; test in tests/test_drive_repick.py). Also the running Jean Zay trial FA-jeanzay-d961a4b6
+      (dan_qn hp1860) could not finish: 16 validations in 2 h 28 min = 21456 steps at 0.41 s/step, an 18-41 min stall every
+      3rd interval (15:47-16:05, 16:09-16:26, 16:50-17:08, 17:29-18:10), so T needs ~15 h against its 13:09 limit; sstat earlier:
+      MaxRSS 40.05 GB at the 41.25 GB request, 94.9 GB read in 63 min (the memmap cache re-read). Moved all five to the CC
+      queue at the same hp with no penalty: cancelled, status retry, in_flight cleared; driver restarted as detach catcase_lr_fullT_drive18
+      with --sites ccin2p3 lxplus (Jean Zay left out of this search until its memmap reads are fixed: at 40G it cannot run
+      T inside its limit; CC V100 runs this config at 0.138 s/step).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
