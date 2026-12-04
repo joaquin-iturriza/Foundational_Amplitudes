@@ -639,12 +639,12 @@ def lrsearch():
                     continue
                 if any(k.endswith("_16000") for k in sty):
                     sty["k16"] = {"label": r"$N_{\rm steps}=16000$", "color": "grey", "marker": "s", "line": "", "key": True}
-                sty["best"] = {"label": "selected trial", "color": "black", "marker": "*", "line": "", "open": True}
+                sty["best"] = {"label": "selected", "color": "black", "marker": "*", "line": "", "open": True}
                 base = f"ltr_lr_{fn}_{a}_{p}"
                 spec = {"kind": "metric", "out": os.path.join(HERE, "figs_" + fn, base),
                         "records": recs, "arms": sty, "process": LAB[p], "process_loc": "lower right",
                         "legend": "lower left", "xlabel": r"learning rate $\eta$", "xscale": "log",
-                        "ylabel": r"$\langle (y-\mu)^2/2\sigma^2+\ln\sigma\rangle+\mathrm{BCE}_{\rm sign}$", "room": True, "ncol": 2}
+                        "ylabel": r"$\langle (y-\mu)^2/2\sigma^2+\ln\sigma\rangle+\mathrm{BCE}_{\rm sign}$", "room": True}
                 sf = os.path.join(HERE, "data", "lr_specs", base + ".json")
                 json.dump(spec, open(sf, "w"), indent=0)
                 subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), sf], check=True)
