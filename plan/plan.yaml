@@ -72103,10 +72103,6 @@ entries:
       with tools/eval_delta.py, which now prints val_total_rebuilt, under a reviewed design; then whether val_total picks
       another trial, and if so both on test (med|ln|, wrong-sign share). Behind step 29 (Joaquin 2026-12-04: Kraemer''s proposal
       first)'
-    30: 'Kraemer (5) parent: ltu_pre_vb_L22 (one-loop 2->2 only on V/B, sweep/sweep_config_ltu_pre_vb_L22.yaml @1686fdd70,
-      run FA-jeanzay-8618318d, 64000 steps, target 4.5 h): when it ends, read its validation curve (falling, no spikes), copy
-      runs/ltu_pre_vb_L22/trial_0000 (models, config.yaml, data_stats.json, particle_tokenizer.json) to CC and lxplus by site
-      copy, then the 5 ftLvb searches by drive.py once the CPU launch-path check on the built u u~ -> d d~ g pool has passed'
     31: 'Kraemer (5) mixture pool: probe FA-ccin2p3-3fcab1d1 passed (unusable 0, 1.0 MadLoop call per kept event); full pool
       FA-ccin2p3-acf81200 COMPLETED (50000/5000/5000 _smix, unusable 0, BORN_OF_POOL n_unusable 0 max_rel 0, LTU_VB finite
       1, train neg 0.574 std_ln 1.22); coverage flat vs _smix CPU job ccj_05ec458b183e (re-run the same site run --job command
@@ -76224,9 +76220,6 @@ entries:
       shaped'' (results.tex 379, 4280), plan step 31.'
   step_waits:
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
-    '30': 'FA-jeanzay-949a3f97 FA-jeanzay-ec6659e5 FA-jeanzay-e643abf6 FA-jeanzay-33d4348b FA-jeanzay-9544fef8 FA-jeanzay-86acc3fb
-      FA-jeanzay-8759bf26 FA-jeanzay-0b90671a FA-jeanzay-7862d5f1 FA-jeanzay-402ef353 FA-jeanzay-4adc7ea1 FA-jeanzay-bddad967
-      FA-jeanzay-74f23360 FA-jeanzay-6d92b7b8 FA-jeanzay-9b0fe6e1 '
     '31': 'FA-jeanzay-1ad43646 FA-jeanzay-a240ba83 FA-jeanzay-4094bb2e FA-jeanzay-a3560445 FA-jeanzay-2b45e939 FA-jeanzay-c1b05848
       FA-jeanzay-1534c34c FA-jeanzay-5d69aa8c FA-jeanzay-a62806d1 FA-jeanzay-d9ea1b55 '
     '32': detach ltu_vb_widen_drive
@@ -77437,11 +77430,6 @@ entries:
       if:
       - 'val_total picks the same trial in every search: magnitude-only selection loses nothing, noted'
       - 'it picks another trial: compare both on test, report with the figure'
-    30:
-      feeds: 'D782: does one-loop 2->2 pretraining help u u~ -> d d~ g on V/B'
-      if:
-      - 'curve clean: copy and launch the ftLvb searches'
-      - 'curve spiky or still falling steeply at the end: read the log, fix, rerun the parent before any fine-tune'
     31:
       feeds: whether one-loop 2->2 pretraining lowers the error on one-loop u u~ -> d d~ g on V/B against scratch V/B (Kraemer
         (5))
