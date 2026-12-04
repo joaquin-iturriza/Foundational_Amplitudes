@@ -30760,6 +30760,7 @@ entries:
       of true; single limits 0.7-0.85); preliminary, flat sampler. Not a decision of Joaquin''s; no work started.'
   step_waits:
     '26': the design reviewer a2e763127de9aa13b
+    '27': step 26's rerun models (kit_final_uugg best trial)
   handoff:
     state: '2026-11-28: CLOSED (plan done @b5652d66b). Step 25 written up: sec:kit-protB, sec:kit-slide10, sec:kit-fairnlo,
       sec:kit-thrscan, sec:kit-package (notes-editor PASS after one BLOCK, watermark b5652d66b; repo-reviewer PASS on the
@@ -37235,6 +37236,7 @@ entries:
     checked_at: '2026-12-04T13:40:31+00:00'
   step_waits_at:
     '26': '2026-12-04T13:45:01+00:00'
+    '27': '2026-12-04T13:45:03+00:00'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
