@@ -70053,6 +70053,12 @@ entries:
       tab:searchspace (eta_min weakest knob, Spearman 0.20), both predicting B ~ A; step text still X1/X2; trial_0128 is scratch
       on R, not V; scratch B''s drift role (V100 vs A100/H100 tf32) and GPU model per run unstated'
     at: '2026-12-03T16:58:03+00:00'
+  - tried: 'step 25: read val_total (magnitude NLL + sign BCE at the best checkpoint) of the first 8 trials of each u u~ ->
+      d d~ d4/d5 search from their result files (transfer_read.py totsel, detach ltu_totsel, 128 files on JZ/lxplus/CC)'
+    why: 'none of the 128 result files carries val_total (they hold val_loss, val_curve, val_mse_curve; experiment.py:5571-5575
+      writes it only through _result_extra, which wrote nothing here: not checked why); the run log records only the sign
+      accuracy (experiment.py:5320)'
+    at: '2026-12-04T10:34:43+00:00'
   asks:
   - ask: 'GPU budget: 158 GPU-h above 30 with no decision covering it. Joaquin, MK''s loop setup is ready to run. Base, as
       he set it, 84 GPU-h: 3 pretrainings T, T+L1, T+L2 (1 run each, 8.5 GPU-h) and, on the one-loop u u~ -> d d~ and u u~
