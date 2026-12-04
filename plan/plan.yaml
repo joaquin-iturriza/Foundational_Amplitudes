@@ -78836,6 +78836,12 @@ entries:
       Jean Zay back: detach catcase_lr_fullT_drive19 (--mem 40G --site-mem jeanzay=60G, --sites ccin2p3 jeanzay lxplus --allow-jeanzay).
       The node-local cache route was not taken: Jean Zay''s job-local scratch is on Lustre and /tmp is RAM counted in the
       job''s memory, so it would cost the same memory as the request.'
+  - at: '2026-12-04T19:42:32+00:00'
+    text: '2026-12-04 20:45 (owner a53d2453a0238b306): step 9 check not yet possible: drive19 placed the five retried Daniel
+      start-ups on Jean Zay at 60G/16 CPUs at 18:25 (FA-jeanzay-486e9c43 dan_qn hp1860, 571cc679 dan_qn hp0353, 77a457a0 dan_qn
+      hp1333, 48e21b08 dan_pid hp0353, 9eda7926 dan_pid hp1333); all five PENDING (Priority, not Resources: squeue 20:42)
+      with 49 of my jobs queued there; CC showed 0 GPUs free, 80 queued, ~14 h wait at 18:24. The 60G rate is read from these
+      trials'' logs once they start; the driver may still re-pick them to CC if it ends them sooner.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
