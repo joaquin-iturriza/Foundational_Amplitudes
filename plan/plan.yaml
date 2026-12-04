@@ -37569,6 +37569,12 @@ entries:
     units: null
     start: '2026-12-04T15:22:49+00:00'
     at: '2026-12-04T15:22:49+00:00'
+  - batch: final_B
+    wall_h: 0.8
+    jobs: 6
+    units: null
+    start: '2026-12-04T16:47:05+00:00'
+    at: '2026-12-04T16:47:05+00:00'
   step_why:
     25:
       feeds: the entry's write-up, required before plan done (fa-results-notes)
