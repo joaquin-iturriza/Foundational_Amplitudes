@@ -87106,10 +87106,10 @@ entries:
       - 'K better beyond the seed spread: report with per-region figures, extend to the three-coloured catalog pools'
       - 'not better at the baseline''s HPs: the same sweep for K, best against best'
   step_waits:
-    '1': 'a reviewer: repo-reviewer a3bd1940823455648 (holds the lock) asked to review 75760080d'
+    '1': 'a reviewer: re-check of 7114ee984 by repo-reviewer a3bd1940823455648'
     '2': 'loop_transfer_uudd step 32 (widened V/B lr searches, ltu_vb_widen_drive): the V/B baselines'' best HPs'
   step_waits_at:
-    '1': '2026-12-04T20:24:08+00:00'
+    '1': '2026-12-04T20:29:05+00:00'
     '2': '2026-12-04T20:06:08+00:00'
   targets:
   - batch: part1_read
