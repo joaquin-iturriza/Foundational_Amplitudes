@@ -74458,6 +74458,89 @@ entries:
       on V/B 0.0101 [0.0052-0.0103] against scratch on V/B 0.00227 [0.00176-0.00240]. Seeds 42-44 and no search are D785.
       The 2% unusable-candidate bar is the generator''s own (nlo_virtual_pipeline.py:743,752). Calls per kept event 2.75 comes
       from DEFAULT_SAMPLING. HETEROSC + sign head. No prior one-loop mixture pool and no prior 2->3 one-loop target in results.tex.'
+  - at: '2026-12-04T13:55:49+00:00'
+    question: 'Kraemer''s proposal (5) (D782; backups/mk_loop_targets/mk_zulip_2026-12-04_0925.txt), revised for D785 and
+      for the target pool''s sampling: does a network pretrained on one-loop 2->2 (ltu_pre_vb_L22, includes u u~ -> d d~)
+      and fine-tuned on V/B of one-loop u u~ -> d d~ g reach a lower test error than scratch on V/B of u u~ -> d d~ g, at
+      D_train 10^2..10^4, seeds 42-44? Changes against the design passed 12:12 UTC: (a) D785 ''Yes, don''t search for now.
+      We see what we get and then decide.'': no lr/batch search; every cell at the lr law''s lr, seeds 42, 43, 44, both arms.
+      (b) Joaquin 2026-12-04 ''the data sampling is (or should be) more complicated than that'' (relayed: no question about
+      it): the target pool is regenerated with the catalog''s mixture instead of the flat pool FA-ccin2p3-e2734eb9 (uniform
+      sqrt(s) x RAMBO, never trained on). This job set: generation probe of the mixture pool, then the full mixture pool with
+      Born sidecars, then the 30 training runs.'
+    prior: 'Searched docs/results.tex (one-loop mixture, never shaped, virt_mixture, ddbarg, soft.*collinear), plan show loop_transfer_uudd,
+      site decisions --all (774; none on one-loop sampling). (a) results.tex:379 and :4280: one-loop pools never shaped; no
+      one-loop pool was ever built with the mixture (generate_virt_dataset had no mixture path since fa207c0f8, sampling_policy
+      forces flat since 74bf34c0b): no prior measurement of a shaped one-loop pool. (b) Flat pool coverage (pool_coverage.py
+      @752083107 on FA-ccin2p3-e2734eb9): min final-pair s_ij/s_hat q0.01 6.7e-3, E_g/sqrt(s_hat) q0.01 0.058, min DeltaR(g,q)
+      q0.01 0.48 against cut 0.4. (c) 2->2 V/B fine-tunes of this entry (transfer_sofar.json @6a2fa00af): ftTLvb vs scratch
+      V/B on u u~ -> d d~: 10^3 0.010 vs 0.002, no gain 2->2 to 2->2. (d) Tree soft-emission ladder arm (results.tex ~17540-17590):
+      2.2x over step 1, 2.4x over scratch on tree e+e- -> d d~ g. (e) D774 reruns (short_rerun.py): lr from the lr law, no
+      search, seeds 42-44: the precedent for D785''s runs. (f) catalog mixture: DEFAULT_SAMPLING mg5_pipeline_final.py:3232-3240
+      (f_flat 0.35, oversample 6, democratic 0.5, y_lo 1e-6, adaptive sqrt(s) 200 bins), measured interior optimum f 0.25-0.5
+      (comment :3229).'
+    measure: 'Generation: [VIRT_MIX] line of tools/nlo_virtual_pipeline.py per role (MadLoop calls per kept event, unusable
+      candidates, s per kept event), [DATA] line (redrawn count), BORN_OF_POOL (n_unusable 0, max_rel 0 on every row), LTU_VB
+      (finite share 1, neg share, std ln|V/B|) with LTU_TAG=_smix; pool_coverage.py rerun on the _smix pool for the soft/collinear
+      quantiles against the flat pool''s. Training: per arm and D_train, med|ln(|V_pred|/|V_true|)| on the 5000 test events
+      (eval_delta preds_test.npz, V_pred = V/B prediction x exact Born), cell = 3-seed median with min and max; beside it
+      delta plots, true-vs-predicted kinematic distributions with ratio panels (D613), per-tercile med|ln| in E_g/sqrt(s_hat)
+      and min DeltaR(g,q), wrong-sign share.'
+    check: 'CPU check of the new path (tests/test_virt_mixture.py @5925cf0e8, fake MadLoop V=-B/2, B=1/min s_ij): 400 events,
+      calls per kept event 2.750 (= 0.65 + 6 x 0.35), every stored V row-aligned with its Born; the mixture raised the Born''s
+      q90 log10 from -3.32 (flat) to -2.98 and the median from -4.37 to -4.20: the shaping moves events toward large Born,
+      i.e. toward soft/collinear. Opt-in leaves existing one-loop pools flat (tests/test_sampling.py test_virt_mixture_is_opt_in).
+      The training measure resolves a pretraining effect on V/B targets: u u~ -> d d~ ftTLvb vs scratch V/B 0.0101 vs 0.00227
+      at 10^3, outside both seed ranges (transfer_sofar.json @6a2fa00af).'
+    fixed: 'Pool: uubar_ddbarg_qcdborn_nlo (generate u u~ > d d~ g [virt=QCD], pure-QCD born), sqrt(s) window [25, 1000] GeV,
+      catalog_v3 FIDUCIAL_CUTS, sizes 5e4/5e3/5e3 (recipes/ltu_uuddg_pools.yaml @5925cf0e8), sampling {mode: mixture, virt_mixture:
+      true} = DEFAULT_SAMPLING (f_flat 0.35, oversample 6, democratic 0.5, y_lo 1e-6, adaptive sqrt(s)), flat share and adaptive
+      pass on MadLoop''s Born |M0|^2 (a signed V has no log; the Born is what the tree catalog''s mixture would shape this
+      process on), same distribution in every role; file tag _smix; Born sidecar re-read by job_vob_born.sh (LTU_VOB uubar_ddbarg_qcdborn_nlo:25-1000:_smix).
+      Probe: recipes/ltu_uuddg_pools_probe.yaml (200/50/50, own name __probe). Training configs: sweep/sweep_config_ltumk_shstd_{scrvb,ftLvb}_uubar_ddbarg_qcdborn_nlo_d{4,5,6}.yaml
+      and {scrvb,ftLvb}16k_..._d{7,8}.yaml @e649c5c18, written by sweep/gen_ltu_uuddg.sh --fixed-lr (the same script with
+      --batch-search reproduces the superseded searched configs byte for byte): n_trials 1, no search space; training.lr fixed
+      at sweep/lr_law.py lr_centre (scratch: 4.32e-3/5.68e-3/6.87e-3/7.14e-3/1.12e-2; fine-tune: 4.48e-3/4.57e-3/4.43e-3/3.94e-3/4.52e-3
+      at d4..d8) at batch 16384 capped by the loader to D/2 (experiment.py; B_eff the law uses); steps 2816/4576/8000 at d4-d6,
+      16000 at d7/d8 (D760); data.seed 42 (same train prefixes); lgatr_slim 8 blocks, HETEROSC + sign head, MuonAdamW muon_wd
+      0.01, cosine warm-up 0.1 eta_min 1e-8, L2 1e-8; fine-tune lr_scale 1.0, layer_decay 0.9, target_stats parent_shared,
+      offshell_stats parent, parent ltu_pre_vb_L22/trial_0000 best (FA-jeanzay-8618318d). Each run: site submit sweep/trial_job.sh
+      -- --sweep-config <cfg> --detached --hp-idx <seed> --t-steps <T> --hp seed=<seed> (Hydra takes the last value of a repeated
+      key: run.py seed=42 seed=43 --cfg job gives seed 43, checked locally). REVISION after the FIX of ~14:05 UTC. (1) Launch-path
+      check (D395/D734): after the full _smix pool and before any training run, one CPU job on CC (site run --job, 4 CPUs)
+      runs run.py with sweep_config_ltumk_shstd_scrvb_uubar_ddbarg_qcdborn_nlo_d4.yaml and with ..._ftLvb_..._d4.yaml (parent
+      pointed at the existing V/B 2->2 parent runs/ltu_pre_vb_TL3/trial_0000 until L22 ends), each through config composition,
+      model build and forward/backward on the built _smix pool with its Born sidecar (training.iterations=20, evaluation.train_subsample
+      small, --hp seed=43 override as the runs pass it), then tools/eval_delta.py on the scratch check''s run dir, showing
+      preds_test.npz written for a 2->3 V/B sign-head run. (2) Step rate and readout: no 5-particle run at these batches with
+      slim exists in this entry (the tree e+e- -> d d~ g transfer runs tp3_* are LLoCa); time limits are the generator''s
+      rule scaled by (5/4)^2 = 1.56 for attention over 5 particles and then x2 margin; the first wave''s TRIAL logs (s/step)
+      set the rest; each training run is followed by scripts/job_eval_delta.sh on its run dir (30 eval_delta jobs, GPU, ~5
+      min each as the siblings), which writes /zz_delta/<sweep>__<trial>/preds_test.npz read by transfer_read.py. (3) Ordering:
+      the 15 scratch runs (scrvb x 5 D x 3 seeds) wait only on the full pool and the CPU check; only the 15 fine-tunes wait
+      on the parent FA-jeanzay-8618318d ending, its validation-curve check and its copy (models, config.yaml, data_stats.json,
+      particle_tokenizer.json) to the training sites. (4) Disk: CC /sps/lpnhe 98 GB free (df, 2026-12-04 ~15:10 CET); pool
+      + sidecars ~15 MB per site (flat pool''s size), 30 run dirs x ~3 MB (siblings: 15 MB for 2 entries on CC) ~0.1 GB, 30
+      preds_test.npz ~0.5 MB each; training sites CC and Jean Zay (JZ WORK 183 GiB of 5 TiB, inodes 413k/500k, ~1k new files),
+      lxplus only after its EOS free disk is read.'
+    control: Scratch on V/B of the same u u~ -> d d~ g mixture pool (scrvb), same steps, lr from the same law (scratch setting),
+      same seeds; only starting weights and parent_shared standardization differ.
+    seeds: 'Pool: generation seed as the recipe (one pool). Training: seeds 42, 43, 44 per cell (D785), 2 arms x 5 D_train
+      x 3 seeds = 30 runs; parent one run at seed 42.'
+    outcome: 'Probe: certification passes, unusable candidates <= 2% (the generator''s own refusal), [VIRT_MIX] calls per
+      kept event ~2.75 -> full pool sized from the probe''s s per kept event; else the cause is fixed and the probe rerun.
+      Full pool: BORN_OF_POOL n_unusable 0 and max_rel 0, LTU_VB finite 1 -> training. Training: per D_train, fine-tuned 3-seed
+      median below scratch''s beyond the band (larger of the two cells'' 3-seed max/min) -> the one-loop 2->2 pretraining
+      helps; inside -> no gain; above -> hurts. Wall targets: probe 1 h (standalone build dominates; 300 events x 2.75 x 4.1
+      ms ~ 3.4 s), full pool 1 h (6e4 x 2.75 x 4.1 ms = 11.3 min serial per pool set plus Born re-read ~4 min and build),
+      training runs from the 2->2 siblings'' cluster.time rule.'
+    sources: 'Arms, parent, target: Kraemer (5), D782; no search, lr law, seeds 42-44: D785; mixture for this pool: Joaquin
+      2026-12-04 ''the data sampling is (or should be) more complicated than that'' (relayed by the main session as an instruction,
+      no question); V/B: D366; ee_uu_nlo on R: D375; pure-QCD born: D702; steps/horizon: D633, D760; measure: D613, D636;
+      band: the cells'' own seed spread; cost under D782 (< 100 GPU-h): CPU generation ~1 h CC each, GPU the 30 runs at the
+      siblings'' rates (~10 GPU-h) + parent 4.5 under D782 (< 100 GPU-h)'
+    cells: 'arm: scrvb, ftLvb; D_train: 10^2, 10^2.5, 10^3, 10^3.5, 10^4; seed: 42, 43, 44; pool: u u~ -> d d~ g mixture (replaces
+      the flat pool FA-ccin2p3-e2734eb9, never trained on)'
   step_waits:
     '13': detach ltu_cells9 (cells curves on JZ, lxplus, CC; test reads already collected by ltu_collect8)
     '15': detach ltu_cells9 (cells curves on JZ, lxplus, CC; test reads already collected by ltu_collect8)
