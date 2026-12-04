@@ -15838,10 +15838,6 @@ entries:
       and hand-off it started from, its context size; the pattern across them; the setup changes (brief template, hand-off
       form, owner lifetime and context use, main-session relay) that the traced causes call for, each tied to the cases it
       would have stopped'
-    37: Once the send_check label-override fix is committed and tested, send Joaquin the held figures and findings (ft_edge
-      traj x2 + arms, dan_on_v4 delta/dist PP4, hp_defaults lr_sens_batch/scale_wd_steps, zng_collab curves/context/nll_lloca_n2
-      with the 177x finding 2026-12-03T22:41, target_v4 x6 after v1-legend redraw, tt_ratio_hist after its caption fix, the
-      curve-label cause finding 2026-12-03T16:15), each cold-read, one per message
     38: Send Joaquin the held figures and findings, each cold-read, one per message (ft_edge traj x2 + arms, dan_on_v4 delta/dist
       PP4, hp_defaults lr_sens_batch/scale_wd_steps, zng_collab context/nll_lloca_n2/curves_slim with the 177x finding 2026-12-03T22:41,
       target_v4 x6 after v1-legend redraw, tt_ratio_hist after its caption fix, the curve-label cause finding 2026-12-03T16:15);
@@ -16573,11 +16569,6 @@ entries:
       if:
       - 'a pattern found: the changes go to Joaquin with the traced cases'
       - 'no common cause: each case''s cause and fix listed'
-    37:
-      feeds: Joaquin 2026-12-04 'don't send me anything until the hook is fixed'
-      if:
-      - 'fix committed and tested: send the held items'
-      - 'fix refused or fails: report to Joaquin and hold'
     38:
       feeds: Joaquin 2026-12-04 'don't send me anything until the hook is fixed'
       if:
