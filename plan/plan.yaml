@@ -74559,8 +74559,8 @@ entries:
     state: stopped
     since: '2026-12-03T22:04:11.990000+00:00'
     state_at: '2026-12-04T01:34:49.379000+00:00'
-    context: 207770
-    context_at: '2026-12-04T01:25:49+00:00'
+    context: 218828
+    context_at: '2026-12-04T02:14:49+00:00'
   findings:
   - at: '2026-11-28T19:48:18+00:00'
     text: 'Step 1 collection (CPU, no new run). What exists on both sides: (a) catalog_v4 trial 1262 (68224 steps, width 8)
