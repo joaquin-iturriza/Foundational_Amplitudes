@@ -94,7 +94,7 @@ def test_retry_submit_without_run_id_keeps_hp_healthy(monkeypatch):
                                gpu_min_mem=None, hours=1.0, config_rel="c.yaml", issued=lambda: 4,
                                trials=lambda *st: [t], cpus_on=lambda s: 4)
     monkeypatch.setattr(drive, "site", lambda *a, **k: "submitted nothing")
-    a = types.SimpleNamespace(item="x", dry_run=False, disk_gb=0.1)
+    a = types.SimpleNamespace(item="x", dry_run=False, disk_gb=0.1, yes=False)
     try:
         drive.Sweep.submit(sw, "lxplus", a, t)
         raise AssertionError("no error")
@@ -115,6 +115,15 @@ def test_took_counts_new_submissions():
 def test_cancel_cmd():
     assert drive.cancel_cmd("ccin2p3", "123") == "scancel 123"
     assert drive.cancel_cmd("lxplus", "456") == "condor_rm 456"
+
+
+def test_stall_inflated_wait_moves():
+    # lxplus 2026-12-04: pick's wait (5.9 h) learned from the stuck trials themselves; idle 5.1 h, no slot, none running
+    rows = [row("lxplus", wait_h=5.9, mine_q=18), row("jeanzay", slots=78)]
+    assert drive.repick_dest("lxplus", rows, 0.33, queued_h=5.1, stalled_only=True) == "jeanzay"
+    assert drive.repick_dest("lxplus", rows, 0.33, queued_h=1.0, stalled_only=True) is None
+    rows[0]["mine_run"] = 1                        # one of mine runs there: the queue moves, the pick stands
+    assert drive.repick_dest("lxplus", rows, 0.33, queued_h=5.1, stalled_only=True) is None
 
 
 if __name__ == "__main__":

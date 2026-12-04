@@ -565,7 +565,10 @@ def repick_dest(cur, rows, hours, queued_h=0.0, stalled_only=False):
     if home.get("state") != "UP":
         return None                            # down or held for now: its queue is unknown, the trial keeps its place
     stay = finish_h(home, hours, stays=True)
-    stalled = not home.get("mine_run") and queued_h > MOVE_X * (stay - hours)
+    # pick's lxplus wait is my own last jobs' waits, so a stall inflates it (2026-12-04: 18 trials idle 5 h, 0 slots
+    # fitting, pick said 5.9 h, so 2x that held them 12 h): no slot free and none of mine running for > MOVE_H is stalled
+    stalled = not home.get("mine_run") and (queued_h > MOVE_X * (stay - hours)
+                                            or (not home.get("slots_now") and queued_h > MOVE_H + hours))
     if stalled_only and not stalled:
         return None
     if stalled:
