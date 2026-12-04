@@ -18276,24 +18276,17 @@ entries:
     '37': '2026-12-04T14:07:43+00:00'
   setup:
     lines:
-    - text: The main session's Stop (and SubagentStop) runs plan_check.py through dispatch.py; its conditions include figures_handed_back
-        and latex_pdfs_sent
+    - text: The main session's Stop runs plan_check.py through dispatch.py (settings.json:38, under Stop); figures_handed_back
+        and latex_pdfs_sent run only when the stop is the main session's
       src: .claude/settings.json:38
       cited: '"command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" plan_check.py",'
-      at: '2026-12-04T14:07:31+00:00'
+      at: '2026-12-04T14:09:23+00:00'
       by: adb83e7412643ed9d
-      checked_at: '2026-12-04T14:09:02+00:00'
-      wrong: settings.json:38 is under Stop only, not SubagentStop; figures_handed_back and latex_pdfs_sent run only in the
-        main session (plan_check.py:572-576)
-    - text: On trunk, figures_handed_back is called with a once-per-version seen file (.figure_refused.json); branch owed-gate
-        removes it
-      src: .claude/hooks/plan_check.py:575
-      cited: '("figures_handed_back", lambda i: sc_f.figures_handed_back(i, seen=os.path.join(hooks, ".figure_refused.json"))[0]),'
-      at: '2026-12-04T14:07:31+00:00'
+    - text: plan_check runs its figure conditions only for the main session (main_session = no agent_id or agent_type)
+      src: .claude/hooks/plan_check.py:551
+      cited: return []
+      at: '2026-12-04T14:09:39+00:00'
       by: adb83e7412643ed9d
-      checked_at: '2026-12-04T14:09:02+00:00'
-      wrong: the cited line shows only the call with seen=.figure_refused.json; 'on trunk', once-per-version and the owed-gate
-        removal are not in it
     - text: Every SendUserFile goes through send_check.py (PreToolUse), whose record_sent appends to .claude/.sent_figs
       src: .claude/settings.json:143
       cited: '"command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" send_check.py",'
