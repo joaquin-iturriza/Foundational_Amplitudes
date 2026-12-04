@@ -51,7 +51,7 @@ SSEEDS = {s: f"_rerunshort_s{s}" for s in (42, 43, 44)}
 SHORT = {"scr": "scratch on $V$", "scrvb": r"scratch on $V/B$, $\times B$", "ftT": "tree-level pretrained",
          "ftTL": "tree + one-loop pretrained",
          "ftTvb": r"tree-level pretrained, $V/B$", "ftTLvb": r"tree + one-loop pretrained, $V/B$"}   # one line each in the three-panel figure; the caption gives the data
-TINY = {"scr": "scratch, $V$", "scrvb": "scratch, $V/B$", "ftT": "tree, $V$", "ftTL": "tree+loop, $V$",
+TINY = {"scr": "scratch, $R$", "scrvb": "scratch, $V/B$", "ftT": "tree, $R$", "ftTL": "tree+loop, $R$",
         "ftTvb": "tree, $V/B$", "ftTLvb": "tree+loop, $V/B$"}   # sofar: two legend columns fit one plot box; the caption defines them
 YLAB = r"$\mathrm{med}\,|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$"
 DVB = r"$\mathrm{med}\,|V_{\rm pred}-V_{\rm true}|/B$"
