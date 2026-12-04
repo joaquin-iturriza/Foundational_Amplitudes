@@ -1,0 +1,92 @@
+{
+"kind": "panels",
+"out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_short/ltr_short_maitre_gg_ttbar_nlo",
+"records": [
+{
+"arm": "searched",
+"x": 100.0,
+"y": 0.015442753124044948,
+"yerr": [
+0.003694209097337843,
+0.002234156853544507
+],
+"panel": 0
+},
+{
+"arm": "rerun",
+"x": 100.0,
+"y": 0.022771557726604885,
+"yerr": [
+0.010288418021870756,
+0.00875726772125953
+],
+"panel": 0
+},
+{
+"arm": "searched",
+"x": 100.0,
+"y": 0.007157897338489137,
+"yerr": [
+0.004239710312542328,
+0.003659375000703741
+],
+"panel": 1
+},
+{
+"arm": "rerun",
+"x": 100.0,
+"y": 0.0028409956300045986,
+"yerr": [
+0.0012804735719794617,
+0.0006185063580631794
+],
+"panel": 1
+}
+],
+"arms": {
+"searched": {
+"label": "$\\eta_{\\rm search}$, $N_{\\rm steps}$",
+"color": "grey",
+"marker": "o",
+"line": "",
+"open": true
+},
+"rerun": {
+"label": "$\\eta_{\\rm law}$, $N_{\\rm steps}=1.05\\,N_{\\rm min}$",
+"color": "black",
+"marker": "s",
+"line": ""
+}
+},
+"panels": [
+{
+"label": "scratch on $V$",
+"xticks": [
+100.0,
+316.22776601683796,
+1000.0
+]
+},
+{
+"label": "tree-level pretrained",
+"xticks": [
+100.0,
+316.22776601683796,
+1000.0
+]
+}
+],
+"panel_loc": "lower right",
+"process": "$gg\\to t\\bar t$, one loop",
+"process_loc": "lower left",
+"legend": "upper left",
+"room": true,
+"xlabel": "$D_{\\rm train}$",
+"xscale": "log",
+"xlim": [
+70,
+1450
+],
+"yscale": "log",
+"ylabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$"
+}

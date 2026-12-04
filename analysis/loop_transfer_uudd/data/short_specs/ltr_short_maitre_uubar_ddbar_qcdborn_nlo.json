@@ -1,0 +1,132 @@
+{
+"kind": "panels",
+"out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_short/ltr_short_maitre_uubar_ddbar_qcdborn_nlo",
+"records": [
+{
+"arm": "searched",
+"x": 100.0,
+"y": 0.08113532100735735,
+"yerr": [
+0.012366674095042218,
+0.021768980076511166
+],
+"panel": 0
+},
+{
+"arm": "rerun",
+"x": 100.0,
+"y": 0.06615779121891946,
+"yerr": [
+0.008162942260353176,
+0.027246181070879366
+],
+"panel": 0
+},
+{
+"arm": "searched",
+"x": 316.22776601683796,
+"y": 0.011042488154000328,
+"yerr": [
+0.002673296052825144,
+0.02075902271246495
+],
+"panel": 0
+},
+{
+"arm": "rerun",
+"x": 316.22776601683796,
+"y": 0.016301118019178874,
+"yerr": [
+0.005116277855476439,
+0.0024848928156298265
+],
+"panel": 0
+},
+{
+"arm": "searched",
+"x": 100.0,
+"y": 0.08020517792055379,
+"yerr": [
+0.00685555561802198,
+0.020797749069145804
+],
+"panel": 1
+},
+{
+"arm": "rerun",
+"x": 100.0,
+"y": 0.11496197326109377,
+"yerr": [
+0.0152324604474849,
+0.0008365426652137964
+],
+"panel": 1
+},
+{
+"arm": "searched",
+"x": 316.22776601683796,
+"y": 0.016937834749171876,
+"yerr": [
+0.005309499312847642,
+0.0018569007348194985
+],
+"panel": 1
+},
+{
+"arm": "rerun",
+"x": 316.22776601683796,
+"y": 0.019354870381639605,
+"yerr": [
+0.011450546028959382,
+0.008436707250308664
+],
+"panel": 1
+}
+],
+"arms": {
+"searched": {
+"label": "$\\eta_{\\rm search}$, $N_{\\rm steps}$",
+"color": "grey",
+"marker": "o",
+"line": "",
+"open": true
+},
+"rerun": {
+"label": "$\\eta_{\\rm law}$, $N_{\\rm steps}=1.05\\,N_{\\rm min}$",
+"color": "black",
+"marker": "s",
+"line": ""
+}
+},
+"panels": [
+{
+"label": "scratch on $V$",
+"xticks": [
+100.0,
+316.22776601683796,
+1000.0
+]
+},
+{
+"label": "tree-level pretrained",
+"xticks": [
+100.0,
+316.22776601683796,
+1000.0
+]
+}
+],
+"panel_loc": "lower right",
+"process": "$u\\bar u\\to d\\bar d$, one loop",
+"process_loc": "lower left",
+"legend": "upper left",
+"room": true,
+"xlabel": "$D_{\\rm train}$",
+"xscale": "log",
+"xlim": [
+70,
+1450
+],
+"yscale": "log",
+"ylabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$"
+}
