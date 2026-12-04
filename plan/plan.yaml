@@ -73427,6 +73427,23 @@ entries:
     '17': FA-jeanzay-93254741 FA-jeanzay-f0fe4684 FA-jeanzay-138c7c8c FA-jeanzay-da7e00e5 FA-jeanzay-cbf8434e FA-jeanzay-599748a3
       FA-jeanzay-a2cc4112 FA-jeanzay-64d57d87 FA-jeanzay-6cefbf9e FA-jeanzay-85852488 FA-jeanzay-463e7141 FA-jeanzay-2e93045d
       FA-jeanzay-c4ef9dbd
+    '24': FA-ccin2p3-aa8f85de FA-ccin2p3-6c438b51 FA-ccin2p3-975a62a9 FA-ccin2p3-089875f7 FA-ccin2p3-669daeac FA-ccin2p3-8c3a2dc7
+      FA-ccin2p3-e81fd597 FA-ccin2p3-94b1161a FA-ccin2p3-9a7635ae FA-ccin2p3-a18807ca FA-ccin2p3-07b0831b FA-ccin2p3-77ad95e6
+      FA-ccin2p3-d29822ff FA-ccin2p3-2733b1d4 FA-ccin2p3-6feb5392 FA-ccin2p3-5c5b25f9 FA-ccin2p3-ac36e153 FA-ccin2p3-d6e4886c
+      FA-ccin2p3-408642c3 FA-ccin2p3-61968868 FA-ccin2p3-49f0f5be FA-ccin2p3-3ef6f599 FA-ccin2p3-30e717a0 FA-ccin2p3-449e929b
+      FA-ccin2p3-7978a663 FA-ccin2p3-69309474 FA-ccin2p3-ff94d1b3 FA-ccin2p3-2a3e6718 FA-ccin2p3-43793e55 FA-ccin2p3-6d586f04
+      FA-ccin2p3-e7e45e8d FA-ccin2p3-5836a567 FA-ccin2p3-ed78bba3 FA-ccin2p3-29d56508 FA-ccin2p3-8354d5df FA-ccin2p3-2637c1c8
+      FA-ccin2p3-6e88a3b1 FA-ccin2p3-b77476a5 FA-ccin2p3-99e07e25 FA-ccin2p3-db47a118 FA-ccin2p3-6f229567 FA-ccin2p3-74ca3ac9
+      FA-ccin2p3-ca7f9d8c FA-ccin2p3-fa304782 FA-ccin2p3-5a3cb9b0 FA-ccin2p3-ba72d4d0 FA-ccin2p3-0d12b86f FA-ccin2p3-50729a99
+      FA-ccin2p3-be2e481b FA-ccin2p3-46064652 FA-ccin2p3-247faac0 FA-ccin2p3-43d39f68 FA-ccin2p3-165c3d4d FA-ccin2p3-4979d3eb
+      FA-ccin2p3-b4bb5448 FA-ccin2p3-77004df5 FA-ccin2p3-93bfd85d FA-ccin2p3-5852545d FA-ccin2p3-c3137cb4 FA-ccin2p3-496526fa
+      FA-ccin2p3-cbc8dbb7 FA-ccin2p3-c6decd24 FA-ccin2p3-079ad88a FA-ccin2p3-b355526e FA-ccin2p3-671f624b FA-ccin2p3-4f5cf420
+      FA-ccin2p3-40c4122e FA-ccin2p3-7ad713c5 FA-ccin2p3-dea618fa FA-ccin2p3-28b71b0c FA-ccin2p3-ba6dcc23 FA-ccin2p3-269a78b9
+      FA-ccin2p3-0aae775e FA-ccin2p3-278a1084 FA-ccin2p3-b38188f3 FA-ccin2p3-9730be33 FA-ccin2p3-a9b65000 FA-ccin2p3-1a19ffd7
+      FA-ccin2p3-b53fd741 FA-ccin2p3-d1577de5 FA-ccin2p3-c0faf7b9 FA-ccin2p3-ae46fff7 FA-ccin2p3-7dee933d FA-ccin2p3-0417b7f1
+      FA-ccin2p3-03803793 FA-ccin2p3-666abceb FA-ccin2p3-e9d89b3a FA-ccin2p3-0c058209 FA-ccin2p3-2a33518d FA-ccin2p3-1262faae
+      FA-ccin2p3-0f0eb28f FA-ccin2p3-e875256b FA-ccin2p3-af650d7c FA-ccin2p3-b216cd8f FA-ccin2p3-3a954d34 FA-ccin2p3-f0945607
+      FA-ccin2p3-986fa505 FA-ccin2p3-4a1874c7 FA-ccin2p3-a6baf2ee  and the last 33 from detach ltu_short_submit
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -74210,6 +74227,7 @@ entries:
     '8': '2026-12-03T23:00:31+00:00'
     '16': '2026-12-04T00:25:50+00:00'
     '17': '2026-12-04T01:14:29+00:00'
+    '24': '2026-12-04T02:31:46+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
