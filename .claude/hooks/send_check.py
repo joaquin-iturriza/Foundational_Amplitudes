@@ -752,7 +752,8 @@ def label_findings(tool_input, cwd):
             continue            # no certain earlier version, or it had no legend entries recorded
         old = unquote(f[5]).split("\n")
         it = iter(old)
-        if all(e in it for e in new) or _labels_quote_ok(tool_input):   # arms dropped (same order) pass (2026-12-03)
+        nit = iter(new)
+        if all(e in it for e in new) or all(e in nit for e in old) or _labels_quote_ok(tool_input):   # arms dropped or entries added (sent ones kept, same order) pass (2026-12-03, 2026-12-04)
             continue
         bad.append("%s: its legend [%s] differs from the sent %s ([%s]); a redraw keeps the labels he was sent "
                    "unless he asked for the change. Add to the caption Labels changed: \"<his words asking for it>\" "

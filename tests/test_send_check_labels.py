@@ -85,3 +85,14 @@ def test_caption_override_needs_his_real_words(tmp_path, monkeypatch):
     assert not send_check.label_findings(ti('Redrawn. Labels changed: "%s".' % real), str(tmp_path))   # mid-sentence
     assert send_check.label_findings(ti('Labels changed: "words he never typed at all"'), str(tmp_path))
     assert send_check.label_findings(ti("no line"), str(tmp_path))
+
+
+def test_added_entry_passes_rename_refused(tmp_path, monkeypatch):
+    """2026-12-04: the KIT redraws added "training range" and kept every sent entry"""
+    setup(tmp_path, monkeypatch)
+    sent = "L-GATr slim, target $R$\nLLoCa, asymptotic factor\nMLP, log invariants"
+    send_check.record_sent([fig(tmp_path, "kit_zoom", sent)], str(tmp_path))
+    ok = fig(tmp_path, "kit_zoom", "training range\n" + sent)
+    assert not send_check.label_findings({"files": [ok]}, str(tmp_path))
+    r = fig(tmp_path, "kit_zoom", "training range\nL-GATr slim, target $R$\nLLoCa, factor\nMLP, log invariants")
+    assert send_check.label_findings({"files": [r]}, str(tmp_path))
