@@ -71077,6 +71077,9 @@ entries:
   - text: Well, seems like the searches are not wide enough, that might also be why the one loop searches also looked flat
     said_at: 2026-12-04T14:43
     at: '2026-12-04T14:43:50+00:00'
+  - text: Both z+ng and one loop get extended, but for one loop please only extend the V/B ones
+    said_at: 2026-12-04T15:01
+    at: '2026-12-04T15:19:16+00:00'
   setup:
     lines:
     - text: 'Arms: 8 single-fidelity DyHPO lr-only searches, zng{1,2,3}_{lloca,slim}_lr_search (D771) and zng4_{lloca,slim}_lr_defaults
