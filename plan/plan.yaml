@@ -86093,7 +86093,7 @@ entries:
   match: kit_twoloop_*
   evidence:
     runs: []
-    commit: 95f1892ad
+    commit: 1ea1b73c0
     paths:
     - analysis/kit_twoloop/checks.py
     - analysis/kit_twoloop/figs.py
