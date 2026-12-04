@@ -1257,7 +1257,7 @@
  "xscale": "log",
  "xlabel": "$y_{\\min}=\\min_{ij}s_{ij}/\\hat s$",
  "ylabel": "$V/B-U$",
- "ncols": 2,
+ "ncols": 3,
  "panel_loc": "lower right",
  "legend": "upper left",
  "out": "/home/joaquin/work/FA/analysis/loop_r/figs/resid_ymin"
