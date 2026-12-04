@@ -222,11 +222,25 @@ def runs_of(z, p, a, k, sfx_map):
     return {sd: f"{s}__{b[0]}{x}" for sd, x in sfx_map.items() if f"{s}__{b[0]}{x}/vt" in z.files}
 
 
+def short_better():
+    """The cells whose D774 short reruns beat the searched runs beyond the band (data/short_verdict.json, shortcmp): only
+    those replace the searched runs (the design's outcome, 2026-12-04 02:14); 'within' and 'worse' cells keep them."""
+    f = os.path.join(HERE, "data", "short_verdict.json")
+    out = set()
+    for key, c in (json.load(open(f))["cells"] if os.path.exists(f) else {}).items():
+        if c["verdict"] == "rerun better":
+            arm, p, d = key.split("/")
+            out.add(f"{arm}_{p}_{d}__{c['trial']}")
+    return out
+
+
 def seed_tags(s, b, files):
-    """The test-read tags of a cell's seeds 42-44: its D774 short reruns once any of them is read, else the search's
-    first-8 best and its two reruns."""
+    """The test-read tags of a cell's seeds 42-44: its D774 short reruns when they beat the searched runs
+    (short_better), else the search's first-8 best and its two reruns."""
     base = f"{s}__{b[0]}"
-    for m in ((SSEEDS,) if base in SHORTS else ()) + (SEEDS,):
+    if not hasattr(seed_tags, "better"):
+        seed_tags.better = short_better()
+    for m in ((SSEEDS,) if base in seed_tags.better else ()) + (SEEDS,):
         ts = [base + x for x in m.values() if f"{base}{x}/vt" in files]
         if ts:
             return ts
