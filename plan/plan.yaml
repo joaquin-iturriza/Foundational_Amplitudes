@@ -15838,13 +15838,6 @@ entries:
       and hand-off it started from, its context size; the pattern across them; the setup changes (brief template, hand-off
       form, owner lifetime and context use, main-session relay) that the traced causes call for, each tied to the cases it
       would have stopped'
-    37: 'Everything owed to Joaquin reaches him (Joaquin 2026-12-04 ''why do you keep narrowing the problem when I tell you
-      to fix a behaviour that has been repeating over time?''): one accurate list of what is owed to him (figures and findings
-      an owner handed back for him, questions to ask, answers to his questions), built from the hand-backs and the plan, replacing
-      UNSENT/REPLY/.sent_figs whose records are wrong today (REPLY ties his 13:10 message to 6 questions; UNSENT lists 15
-      findings, some sent; .sent_figs misses the 13 figures sent at ~14:05); a turn of the main session cannot end while the
-      list holds an item neither sent nor deferred with a reason; audited against what he actually received over the last
-      7 days'
   done_when: null
   notes_ref: null
   match: zz_redesign_*
@@ -16572,11 +16565,6 @@ entries:
       if:
       - 'a pattern found: the changes go to Joaquin with the traced cases'
       - 'no common cause: each case''s cause and fix listed'
-    37:
-      feeds: whether work done for Joaquin reaches him without his reminders
-      if:
-      - 'built and audited: in force, reported with the cases it catches'
-      - 'a record cannot be made accurate: say which and why'
   step_waits:
     '11': step 14, the deck cold-read agent, held under D261/D268
     '12': the next session's first mechanical-worker (agent definitions load at session start)
@@ -16590,8 +16578,6 @@ entries:
     '35': the guardrails entry's fixes to submit_guard placement (--check counted as a submission) and the reserve/spend registration,
       then 2026-12-10 re-measure
     '36': four transcript-tracing forks of this owner (ad0abf938c2ae9147, a6257b16cdcb6cfd0, a0c0b8a12c66a99c4, a3eb492b0777ea3b0)
-    '37': 'repo-reviewer a2b4656b7585b4536 re-check of trunk backlog: kit_benchmark point fixed in 4225a1b07, three loop_transfer_uudd
-      points with owner a1a49daa4f5823a77'
   owner:
     agent: adb83e7412643ed9d
     state: working
