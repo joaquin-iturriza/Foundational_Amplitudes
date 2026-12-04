@@ -31089,8 +31089,9 @@ entries:
     '32': detach kit_final_ttvirt_vb (drive.py of sweep/sweep_config_kit_final_ttvirt_vb.yaml, pid 3569278); its CPU-free
       launch check ended clean
     '28': FA-ccin2p3-060801d8 (t t~ held-out parent + A_ft CPU check, 2-step sigma stage) and worker a081b057f1d0c58d8 (fix
-      the empty u u~ g Laplacian table, CPU dry run, V100 table job, rescore of trial_1790 and uug scra2) and worker a18609cd05e5f5890
-      (stale alpha_s delete ccj_a11a3d3f58b5, rewrite, then CHECK=qqg)
+      the empty u u~ g Laplacian table, CPU dry run, V100 table job, rescore of trial_1790 and uug scra2) and worker a18609cd05e5f5890,
+      to be resumed when CPU jobs ccj_c4a4c50f47d9 and ccj_06e0fef35bb0 (slurm 65911934/65911935, write_own_alphas on the
+      two held-out recipes; no event fires) end, then load_alphas check and CHECK=qqg
   handoff:
     state: '2026-12-04 ~20:00 CET, owner a955bff37a4d9dd32 closing at 300k context.
 
@@ -38389,7 +38390,7 @@ entries:
     '30': '2026-12-04T17:41:28+00:00'
     '31': '2026-12-04T17:55:25+00:00'
     '32': '2026-12-04T18:17:45+00:00'
-    '28': '2026-12-04T23:48:38+00:00'
+    '28': '2026-12-04T23:49:36+00:00'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
