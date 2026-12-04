@@ -75998,6 +75998,10 @@ entries:
       with the reason (D774 rerun chosen on validation loss, a 16000-step run replacing an 8000-step one, new seeds read).
       Run against ab31e0df9: 44 points (scratchpad changed_vs_ab31.txt). Every later V/B redraw caption carries a ''Changed
       points:'' line against the version sent before it.'
+    deferred:
+      why: 'SUPERSEDED: delivered in use: ltr_vb_sofar.png sent 11:15Z with caption cap_vb_sofar10 listing the 38 moved points
+        and reasons (1796381725)'
+      at: '2026-12-04T15:00:41+00:00'
   - at: '2026-12-04T10:08:44+00:00'
     text: '2026-12-04 (owner a041f49449c8f7cee): checkpoint-selection reads (step 29). Selection: launch configs set no heterosc_select,
       so config/default.yaml:151 nll (D62) applies: base_experiment.py:1233-1256 selects on val_loss_no_reg = validation Gaussian
