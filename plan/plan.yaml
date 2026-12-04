@@ -70905,6 +70905,13 @@ entries:
       Zay: the Z+4g driver had started 15:19, before drive.py''s held-home move rule (9ab01fe5b 15:46); restarted as zng4_lr_defaults_resume2
       on current code; its rule on the 16:25 pick rows (CC 11 GPUs fitting, Jean Zay Slurm wait 182.8 h) returns ccin2p3 (evaluated
       offline with sweep.drive.repick_dest). Both drivers were slowed by Jean Zay sync retries at start.'
+  - at: '2026-12-04T15:43:28+00:00'
+    text: '2026-12-04 16:45. Step 29 stays waiting: D795 (''Of course if we are extending the searches, the reruns with other
+      seeds are a bit pointless for now'', covers loop_transfer_uudd) is about the loop seed reruns, not the repo-reviewer
+      backlog (loop_transfer_uudd owner''s points 2-4) that holds the detach.py change. Slim Z+4g trials 6/7 move not yet
+      done: driver zng4_lr_defaults_resume2''s start-up sync to Jean Zay timed out at 16:42:53 (660 s) and retries (sweep/drive.py
+      sync_site, 3 retries); the re-pick that moves them runs only after the syncs. The zng123_lr_widen driver passed its
+      Jean Zay sync on retry and is on lxplus sync.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
