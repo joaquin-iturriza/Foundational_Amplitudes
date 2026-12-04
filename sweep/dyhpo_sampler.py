@@ -131,6 +131,9 @@ def _encode_candidates(hp_space: List[dict], candidates_raw: List[dict]):
 # DyHPOSampler
 # ---------------------------------------------------------------------------
 
+MIN_GAP = 0.05   # a twentieth of each searched range: a wave's guided trials at least this far apart (_suggest_gp)
+
+
 class DyHPOSampler:
     """
     Manages a pool of pre-sampled HP candidates and drives DyHPOAlgorithmND.
@@ -319,6 +322,13 @@ class DyHPOSampler:
         for h in sorted(alg.diverged_configs):         # a diverged trial counts as the worst result
             if h not in self._val_loss_history:
                 Xs.append(X[h]); ys.append(min(ys[:len(hs)]))
+        # a wave's guided trials are suggested blind of each other and all landed on the same EI peak
+        # (zng1_lloca_lr_search wave 2, 2026-12-04: three trials at lr 6.67e-4, one point bought for three runs): a
+        # candidate closer than MIN_GAP (unit-cube distance) to a trial in flight is not offered
+        busy = [X[h] for h in self._in_flight if h not in self._val_loss_history]
+        if busy:
+            far = [i for i in cand if min(np.linalg.norm(X[i] - b) for b in busy) >= MIN_GAP]
+            cand = far or cand
         gp = GaussianProcessRegressor(
             ConstantKernel(1.0) * Matern(length_scale=np.ones(X.shape[1]), nu=2.5, length_scale_bounds=(1e-2, 1e2))
             + WhiteKernel(0.1, (1e-4, 1)), n_restarts_optimizer=5, random_state=0).fit(np.array(Xs), np.array(ys))
