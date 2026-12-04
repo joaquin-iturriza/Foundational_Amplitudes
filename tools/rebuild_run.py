@@ -288,7 +288,7 @@ def legacy_lap_pe(cfg, run_dir):
     """A diagram network trained before lap_pe_basis.npz (no basis in the run, no tables in its config) is read in the
     basis of CC's V100 table, its training node kind (model.lap_pe_legacy_parent; experiment._lap_pe_basis)."""
     if cfg.model.get("lap_pe_tables") or os.path.exists(os.path.join(run_dir, "lap_pe_basis.npz")) \
-            or not cfg.data.get("use_diagrams", False):
+            or not cfg.model.get("use_diagrams", False):
         return
     with open_dict(cfg):
         cfg.model.lap_pe_tables = [os.path.join(os.environ["DATA_DIR"], "lap_pe", "catalog_v4_v100.npz")]

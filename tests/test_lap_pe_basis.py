@@ -178,10 +178,13 @@ if __name__ == "__main__":
 def test_rebuild_reads_a_legacy_diagram_run_in_the_v100_table(monkeypatch, tmp_path):
     from tools.rebuild_run import legacy_lap_pe
     monkeypatch.setenv("DATA_DIR", "/d")
-    cfg = OmegaConf.create({"data": {"use_diagrams": True}, "model": {}})
+    cfg = OmegaConf.create({"data": {}, "model": {"use_diagrams": True}})
     legacy_lap_pe(cfg, str(tmp_path))
     assert cfg.model.lap_pe_tables == ["/d/lap_pe/catalog_v4_v100.npz"] and cfg.model.lap_pe_legacy_parent
     (tmp_path / "lap_pe_basis.npz").touch()       # a run that records its basis is left alone
-    cfg = OmegaConf.create({"data": {"use_diagrams": True}, "model": {}})
+    cfg = OmegaConf.create({"data": {}, "model": {"use_diagrams": True}})
     legacy_lap_pe(cfg, str(tmp_path))
+    assert "lap_pe_tables" not in cfg.model
+    cfg = OmegaConf.create({"data": {"use_diagrams": True}, "model": {}})   # the flag lives in model., as experiment reads it
+    legacy_lap_pe(cfg, str(tmp_path / "x"))
     assert "lap_pe_tables" not in cfg.model
