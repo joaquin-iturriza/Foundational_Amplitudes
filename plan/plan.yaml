@@ -70288,7 +70288,7 @@ entries:
     decision: D761
   owner:
     agent: aaf60170039170623
-    state: working
+    state: closed
     since: '2026-12-04T01:33:38.788000+00:00'
     state_at: '2026-12-04T02:08:52.312000+00:00'
     context: 269048
@@ -74015,30 +74015,31 @@ entries:
       lr_scale x 0.9^depth, fine_tune.py 206-254); target_stats parent_shared, offshell_stats parent; full retrain, nothing
       frozen; lr window from lr_law setting fine-tune, d_train.'
   handoff:
-    state: '2026-12-04 ~02:45 CET (owner a1e694dfc6b8df9c3, closed at the context line). Done: events E15076-77/86-87/91-92/95
-      acked; repo-reviewer PASS (lock released); Jean Zay sync fixed in ~/.local/bin/site cmd_sync (fetch retried 3x at 100
-      s, bundle fallback; tested on 2 syncs), JZ at 28cbd2b01; 8k stand-ins at D_train 10^3.5/10^4 (transfer_read.cell_sweeps,
-      Joaquin 2026-12-04 ''Until we have the 16k results use the 8k ones''); ltr_vb_sofar_<target> sent to Joaquin. lr-search
-      figures (transfer_read.py lrsearch, 22) and training curves (train_curves.py cells-draw, 22, symlog, nothing clipped)
-      redrawn at 366864573 and handed to the main session with captions (scratchpad cap_lr.txt, caps_curves_symlog.json);
-      in its cold read now; their PNGs not yet looked at by me. Maitre ftT seed reruns: 13 of 16 out on JZ (step 17 waits);
-      NOT out: gg d7 trial_0122 s44, d8 trial_0194 s43/s44 and the seed-42 test read of the 8 bests (REREAD=FA-jeanzay-ef9f3f28,
-      scripts/job_eval_delta.sh on the 8 trial dirs listed in step 17): site pick marked JZ AVOID (setup verify timed out
-      after the JZ link broke); site env jeanzay running (detach ltu_jz_env); trials and parent only on JZ, so pick with --allow-jeanzay
-      and submit there. JZ collect of 139 missing d7/d8 shstd tags (16k reads, ftTLvb16k reruns) not done: the link truncated
-      the long command; args in scratchpad d78_missing.txt, split into ~20 per call (LTR_FAM=ltumk_shstd_ LTR_SITE=jeanzay
-      transfer_read.py collect <tags>), then redraw sofar vb. Maitre scratch: 36 of 90 Maitre tags collected.'
-    decisions: 'Joaquin''s: D746, D748, D760, D761, D769, and 2026-12-04 ''Until we have the 16k results use the 8k ones''.
-      Mine (re-justify): lr figures show each search''s first 8 trials with D_train as a colour bar (as the curves) and 16k
-      searches as squares; curves on symlog (linthresh 10) instead of log(loss - min) since values cross zero; plot_style
-      counts fill_between bands as y data (2361e4cf1); sofar legend asks ncol=2 (ps.legend falls back to one column).'
-    ruled_out: Copying JZ zz_delta to CC for collect (read in place); clipping curves at 2 nats (no-clip rule).
-    running: Maitre ftT reruns FA-jeanzay-93254741 f0fe4684 138c7c8c da7e00e5 cbf8434e 599748a3 a2cc4112 64d57d87 6cefbf9e
-      85852488 463e7141 2e93045d c4ef9dbd; detach ltu_jz_env; earlier owners' drivers and reruns of steps 13-20.
-    files: analysis/loop_transfer_uudd/transfer_read.py (cell_sweeps, lrsearch), train_curves.py (cells, cells-draw), data/lr_specs,
-      data/curve_specs, data/transfer_sofar.json, tools/plot.py (room, ncol, ylinthresh, given xticks), plot_style.py; scratchpad
-      lrcap.py, cap_lr.txt, caps_curves_symlog.json, cap_vb_sofar4.txt, cap_vb_sofar5_uudd.txt, d78_missing.txt
-    written: '2026-12-04T01:26:47+00:00'
+    state: '2026-12-04 ~03:40 CET (owner aaf60170039170623, closing at the context line). Sent to the main session: (a) 22
+      per-arm lr figures figs_lr/ltr_lr_<fam>_<arm>_<target> (one panel per D_train; captions scratchpad caps_lr_arm.json,
+      check_caption OK) @f5b91b112; (b) 22 curves figs_shstd/ltr_curve_* redrawn (N_steps key out of axes; captions scratchpad
+      caps_curves_v3.json); (c) sign-head answer: val_loss_no_reg is the magnitude NLL only (experiment.py 5296-5299, 5333-5335),
+      BCE only in val_total; all 150 ltumk configs have sign_head true, none sets objective; (d) setup list recorded as a
+      finding; (e) low-data diagnosis from FA-lxplus-6cebce50''s own plots: train mu-MSE 2e-7, val mu-MSE flat 2e-2 from ~3500
+      steps, val NLL to 1e4 (sigma collapse after memorising 1000 events over 4000 epochs). D774 short reruns: short_rerun.py
+      @3e42f758a lists 43 cells / 129 runs (threshold: end above minimum by more than the median validation step; 7 d7/d8
+      8k stand-ins and scrvb uudd d6 left out with reasons); design recorded, design-reviewer a193ab929b8963969 launched (verdict
+      pending at close); NOT submitted. Events E15322/23/25/26/35 acked. Parts 3-5 of the brief not done: JZ Maitre submissions
+      (step 17), the 139 16k collects (scratchpad d78_missing.txt), V/B redraw.'
+    decisions: 'Joaquin''s: D746, D748, D760, D761, D769, D774, 2026-12-04 ''Until we have the 16k results use the 8k ones'',
+      ''A training curve shows the loss'', lr figures one arm and one D_train per panel (''That is completely unreadable'').
+      Mine (re-justify): not-well-trained threshold = end minus minimum above the median |validation-to-validation step| (CLAUDE.md
+      ''validation falling steadily''); D774 step from the selected trial (seed 42); cells left out where that trial''s minimum
+      is its last validation, and 8000-step d7/d8 stand-ins (D760); lr = lr_law centre at N, D_train and the trial''s batch
+      (scratch n_processes 1); plot.py panels marked _ps_scaled (one row wider than the page, as the 2026-11-17 grids).'
+    ruled_out: 'All-arms-per-D_train lr figures (Joaquin: unreadable); a median panel on lr/curve figures (Joaquin: a training
+      curve shows the loss); +BCE_sign in the y label (val_loss_no_reg has no BCE).'
+    running: design-reviewer a193ab929b8963969 on the D774 design; earlier owners' Maitre ftT reruns on JZ (step 17), drivers
+      of steps 13-20.
+    files: analysis/loop_transfer_uudd/short_rerun.py, data/short_rerun_args.txt, data/short_rerun_cells.json, data/not_well_trained.json,
+      train_curves.py (finished(), flag), transfer_read.py (lrsearch, finished), tools/plot.py (panels, ms, height), plot_style.py
+      (_collides, make_room); scratchpad caps_lr_arm.json, caps_curves_v3.json, setup.txt, short_sites.json, d78_missing.txt
+    written: '2026-12-04T02:12:00+00:00'
   step_why:
     11:
       feeds: 'whether pretraining lowers the data needed on each one-loop target (D628): how much of it the parent gives with
