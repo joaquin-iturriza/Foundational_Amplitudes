@@ -59,8 +59,8 @@ def main():
         if div:   # the blow-up step over the plotted range, whole decades (a stray tick at the data's edge fails layout)
             recs += [{"panel": div[0] - 1, "arm": "div", "x": div[1], "y": y} for y in (lo, hi)]
         lr_fixed = RUNS[f"{net}|1"]["lr"]
-        # each bin's legend entry is a key arm with no records: the legend sits in the first panel, and a bin or line
-        # style used only in a later panel must still be named there
+        # each bin's legend entry is a key arm with no records (the legend box names every bin and line
+        # style, also those drawn only in a later panel)
         arms = {f"key{b}": {"label": rf"$\eta_{{\max}}\in[{fmt(EDGES[b])},\,{fmt(EDGES[b + 1])})$", "color": COLS[b],
                             "marker": None, "lw": 1, "key": True} for b in sorted(used)}
         arms.update({arm: {"label": None, "color": COLS[b], "marker": None, "lw": 1} for arm, b in trials})
@@ -69,9 +69,9 @@ def main():
         if div:
             arms["div"] = {"label": None, "color": "black", "marker": None, "line": ":", "lw": 1}
             arms["keydiv"] = {"label": "single run, diverged", "color": "black", "marker": None, "line": ":", "lw": 1, "key": True}
-        spec = {"kind": "panels", "out": f"analysis/preproc_settle/figs/zng_lr_curves_{net}", "ncols": 2, "legend": "upper left",
-                "panels": [{"label": rf"$q\bar q\to Z+{n}g$"} for n in (1, 2, 3, 4)], "panel_loc": "lower left",
-                "xlabel": "training step", "ylabel": YLAB, "yscale": "log", "ylim": [lo, hi * 1e4],   # four decades of headroom: the legend sits above the curves
+        spec = {"kind": "panels", "out": f"analysis/preproc_settle/figs/zng_lr_curves_{net}", "ncols": 5, "legend": "upper left",
+                "panels": [{"label": rf"$q\bar q\to Z+{n}g$"} for n in (1, 2, 3, 4)], "panel_loc": "upper right",
+                "xlabel": "training step", "ylabel": YLAB, "yscale": "log", "ylim": [lo, hi * 10],   # the legend in the grid's spare box, one row (ncols 5): in a panel it covered the curves, a 2x3 grid leaves a hole (2026-12-04)
                 "records": recs, "arms": arms}
         p = os.path.join(D, f"zng_lr_curves_{net}.plot.json")
         json.dump(spec, open(p, "w"), indent=1)
