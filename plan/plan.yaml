@@ -86521,6 +86521,25 @@ entries:
     sources: 3 bootstrap std <- the measured statistical spread of each fit (200 resamples); closed forms <- Catani-Seymour
       I-operator, colour conservation, threshold colour fractions 2/7 singlet 5/7 octet for g g; Sudakov C_F <- expectation
       (one C_F/2 per heavy leg, colour conservation)
+    fix_at: '2026-12-04T17:59:35+00:00'
+    fix: '1) The job as committed cannot answer for u u~ -> Z Z and kills the whole read (checks 2, 15, 6). collect_one builds
+      the pair list without the initial-initial pair; with only the two incoming quarks coloured (u u~ -> Z Z, pdg [2,-2,23,23])
+      the list is empty and np.stack raises ValueError, which site_collect does not catch (it catches only AssertionError
+      and FileNotFoundError), so no pool gets read. Reproduced locally on a fake Z Z row (ValueError: need at least one array
+      to stack). For Z Z, U is a constant (the only invariant is s_12 = s), so ''r against min s_ij/s'' has no limit to read.
+      Fix: read colour-singlet-final processes against sqrt s and cos theta* (or skip ymin there), catch the failure per pool,
+      and run limits.py collect_one on a few rows of every listed pool in one CPU job (site run --job) before the full read,
+      listing the JSON keys each pool writes. 2) Outcome when a control fails is missing (check 4). The controls (e+e- ->
+      c c~ g, u u~ -> Z g) must recover -C_A (soft) and -C_A/2 (collinear) with r flat; say what is concluded if they do not
+      (the I-operator''s eps^0 part does not carry V''s finite logs in MadLoop''s convention, so the u u~ -> d d~ g closed
+      forms are not read as ''universal or not'' and the soft fit is reported as measured only). 3) Sudakov closed form C_F
+      is sourced as ''expectation''; the source exists and should be cited: the KIT e+e- -> t t~ read (tools/kit_vb_limits.py
+      summary, backups/kit_2026-12-04/kit_vb_limits.json) gives the high-energy L^2 coefficient 1.32 against C_F = 1.333 and
+      beta V/B -> 13.158 at beta = 1.3e-4 against C_F pi^2 = 13.16. Put both numbers in sources and in prior (prior now says
+      only that 1/beta and L^2 ''survive''). 4) Prior omits results.tex around line 8099 (the catalog maps'' one-loop paragraph):
+      a Catani-style factor was compared with the tree-to-one-loop level shift (+0.04 to +4.3 against about -2.9) and called
+      ''not captured, not yet a clean test'' because pools were flat and ''what they store was not checked''. Name it and
+      say how this read differs (per-event V/B with checked Born sidecars and conventions, limit fits rather than a level).'
   step_why:
     1:
       feeds: which universal one-loop terms survive in V/B and whether their coefficients are universal (what the R-like loop
