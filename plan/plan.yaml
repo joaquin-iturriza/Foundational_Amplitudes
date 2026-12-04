@@ -70365,9 +70365,9 @@ entries:
       (median max/min 1.95, short_verdict.json); the main session withdrew the question 2026-12-04 10:03'
   owner:
     agent: a041f49449c8f7cee
-    state: working
+    state: closed
     since: '2026-12-04T10:04:05.191000+00:00'
-    state_at: '2026-12-04T10:48:50.706000+00:00'
+    state_at: '2026-12-04T10:54:38+00:00'
     context: 248613
     context_at: '2026-12-04T10:48:55+00:00'
   designs:
