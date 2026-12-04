@@ -74435,6 +74435,29 @@ entries:
       siblings'' rates (~10 GPU-h) + parent 4.5 under D782 (< 100 GPU-h)'
     cells: 'arm: scrvb, ftLvb; D_train: 10^2, 10^2.5, 10^3, 10^3.5, 10^4; seed: 42, 43, 44; pool: u u~ -> d d~ g mixture (replaces
       the flat pool FA-ccin2p3-e2734eb9, never trained on)'
+    fix_at: '2026-12-04T13:54:57+00:00'
+    fix: '(1) Launch-path check missing (CLAUDE.md D395, and the entry''s own step 30): the job set goes probe -> full pool
+      -> 30 training runs, with no CPU job on the site that runs a scratch-V/B and a fine-tuned-V/B config (sweep_config_ltumk_shstd_{scrvb,ftLvb}_uubar_ddbarg_qcdborn_nlo_d4.yaml
+      @e136408e5/e649c5c18) through config composition, model build and a forward and backward pass on the built _smix pool
+      with its Born sidecar. The data (a 5-particle one-loop V/B pool, new file tag) and the configs (fixed lr, n_trials 1,
+      --hp seed override) are a changed launch path. Fix: add that CPU job after the full pool and before any training run.
+      (2) Time per unit and readout (check 15): the training wall targets and job limits (15/18/31 min) come from the 2->2
+      siblings'' cluster.time rule. Those siblings have 4 particles; this target has 5, at batches min(16384, D/2). Fix: read
+      the step rate from a run with 5 particles at the same batch and precision (the tree e+e- -> d d~ g transfer runs, if
+      they are slim at this batch), or from this batch''s first jobs, and size the limits from that rate. Also, the measure
+      reads eval_delta''s preds_test.npz (V/B prediction x exact Born), but the job set lists no eval_delta jobs, and nothing
+      shows that file written for a 2->3 V/B sign-head config. Fix: list the 30 eval_delta jobs (script, ordering after each
+      run), and show preds_test.npz written for one config of this setup, e.g. by adding eval_delta on the CPU check''s model.
+      (3) Ordering (check 19): ''30 training runs'' after the pool is one block. The 15 scratch runs read only the pool (and
+      the launch check), not the parent ltu_pre_vb_L22 (FA-jeanzay-8618318d, still running). Fix: state that the scratch runs
+      go out once the pool and the CPU check pass, and that only the 15 fine-tunes wait on the parent''s end, its curve check
+      and its copy. (4) Disk (check 14): not stated. CC has 98 GB free now (df, /sps/lpnhe), and the pool (~6e4 rows) plus
+      30 run dirs (~35 MB each, about 1 GB) fit easily. State these numbers, and the site of the training runs if it is not
+      CC. Checks that hold: the arms differ only in starting weights, parent_shared stats and the law''s per-arm lr (D785).
+      The measure responds: transfer_sofar.json @6a2fa00af gives u u~ -> d d~ at 10^3, fine-tuned (tree + one-loop parent)
+      on V/B 0.0101 [0.0052-0.0103] against scratch on V/B 0.00227 [0.00176-0.00240]. Seeds 42-44 and no search are D785.
+      The 2% unusable-candidate bar is the generator''s own (nlo_virtual_pipeline.py:743,752). Calls per kept event 2.75 comes
+      from DEFAULT_SAMPLING. HETEROSC + sign head. No prior one-loop mixture pool and no prior 2->3 one-loop target in results.tex.'
   step_waits:
     '13': detach ltu_cells9 (cells curves on JZ, lxplus, CC; test reads already collected by ltu_collect8)
     '15': detach ltu_cells9 (cells curves on JZ, lxplus, CC; test reads already collected by ltu_collect8)
