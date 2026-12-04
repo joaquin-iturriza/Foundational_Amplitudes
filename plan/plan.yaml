@@ -74115,6 +74115,15 @@ entries:
       ltu_pre_maitre_T (Maitre); fine_tune.lr_scale 1.0 (config default 0.1, overridden), layer_decay 0.9 (lr = base_lr x
       lr_scale x 0.9^depth, fine_tune.py 206-254); target_stats parent_shared, offshell_stats parent; full retrain, nothing
       frozen; lr window from lr_law setting fine-tune, d_train.'
+  - at: '2026-12-04T02:33:44+00:00'
+    text: '2026-12-04 ~04:30 CET (owner a04d049c6e97e043b): step 22, sign head on test (transfer_read.py signs @f088dee74,
+      data/sign_read_{shstd,maitre}.json @03f7c9a31; every read run, searched bests and seed reruns): share of test events
+      whose predicted sign of V is wrong, median [max] over runs. u u~ -> d d~ (38% of its test events have V<0): shared std.
+      D_train 10^2 6.45% [10.2%], 10^2.5 1.75% [6.4%], 10^3 0.74% [2.5%], 10^3.5 0.21% [0.38%], 10^4 0.06% [0.12%]; Maitre
+      7.9%, 1.5%, 0.68%, 0.32%, 0.02%. From 10^2.5 up 97-100% of the wrong-sign events have |V_true| below its 10% quantile
+      (near the zero crossing); at 10^2 about half. g g -> t t~: at most 0.88% (its 0.9% negative rows are the abslog floor);
+      u u~ -> Z Z: 0 (no negative V). Selection (lr and checkpoint) is on val_loss_no_reg, the magnitude NLL only (experiment.py
+      5296-5299, 5333-5335).'
   handoff:
     state: '2026-12-04 ~03:55 CET (owner aaf60170039170623, closed at the context line). As the previous hand-off of mine,
       plus: the D774 design got a FIX (N from seed 42 even where another seed trained poorly, longer than the original in
