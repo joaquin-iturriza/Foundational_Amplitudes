@@ -60151,9 +60151,9 @@ entries:
       - 'still >=1.5: report and ask Suprio''s GPU, heads, dtype, timing'
   owner:
     agent: a052f8ccecf951a28
-    state: working
+    state: stopped
     since: '2026-12-04T01:57:09.639000+00:00'
-    state_at: '2026-12-04T01:57:09.639000+00:00'
+    state_at: '2026-12-04T01:59:11.219000+00:00'
   designs:
   - at: '2026-11-28T19:58:30+00:00'
     question: 'Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625):
