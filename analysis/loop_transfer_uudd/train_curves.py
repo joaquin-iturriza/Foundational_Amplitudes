@@ -199,8 +199,8 @@ def cost():
 
 CELLS = os.path.join(HERE, "data", "train_curves_cells.json")
 FAMS = {"ltumk_shstd_": ARMS, "ltumk_maitre_": ("scr", "ftT", "ftTL")}   # Maitre arms: D761
-MNAME = {"scr": "from scratch on $V$,\nMaitre target", "ftT": "fine-tuned from tree level,\nMaitre target",
-         "ftTL": "fine-tuned from tree + 1-loop,\nMaitre target"}
+MNAME = {"scr": "Maitre target,\nfrom scratch", "ftT": "Maitre target,\ntree-level pretrained",
+         "ftTL": "Maitre target,\ntree + one-loop pretrained"}
 RES = r'''
 import json, os, sys
 out = {}
@@ -279,8 +279,6 @@ def draw_cells():
             if not got:
                 continue
             shown.append((k, c, [sd for sd, _ in got]))
-            arms[f"D{k}"] = {"label": f"$D_{{\\rm train}}=10^{{{k / 2:g}}}$, $N_{{\\rm steps}}={c['steps']}$", "key": True,
-                             "color": col[KS.index(k)], "marker": None}
             for sd, r in got:
                 v = r["val_curve"]
                 st = r.get("val_steps") or [(r["validate_every"] or c["steps"] / len(v)) * (i + 1) for i in range(len(v))]
@@ -290,11 +288,19 @@ def draw_cells():
             continue
         for sd, ls in sty.items():
             arms[f"seed{sd}"] = {"label": f"seed {sd}", "key": True, "color": "grey", "marker": None, "line": ls}
+        hi = [c["steps"] for k, c, _ in shown if k >= 7]   # d4-d6 always run 2816/4576/8000 steps; d7/d8 8000 or 16000
+        if hi:
+            arms["nsteps"] = {"label": f"$N_{{\\rm steps}}={hi[0]}$\nfor $D_{{\\rm train}}\\geq10^{{3.5}}$", "key": True,
+                              "marker": None, "line": "", "color": "white"}
+            assert len(set(hi)) == 1, hi
+        ks = [k for k, _, _ in shown]
         p = rest
         spec = {"kind": "metric", "out": os.path.join(HERE, "figs_shstd", f"ltr_curve_{p}_{arm}"), "records": recs,
                 "arms": arms, "process": LAB[p], "xlabel": "training step",
                 "ylabel": r"$\langle(\mu-y)^2/2\sigma^2+\ln\sigma\rangle_{\rm val}$", "yscale": "symlog",
-                "legend": "upper right", "process_loc": "lower left"}
+                "legend": "upper right", "process_loc": "lower left",
+                "cbar": {"label": r"$D_{\rm train}$", "colors": [col[KS.index(k)] for k in ks],
+                         "ticklabels": [f"$10^{{{k / 2:g}}}$" for k in ks]}}
         f = os.path.join(HERE, "data", "curve_specs", f"ltr_curve_{p}_{arm}.spec.json")
         json.dump(spec, open(f, "w"), indent=0)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)

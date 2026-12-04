@@ -13,7 +13,8 @@ A reader writes the spec (data and labels, no matplotlib); this draws it. Spec k
             an arm with "key": true and no records is a legend key only (its label and line style, no data; kind "metric")
   process, process_loc   the process label and its corner;  legend   the legend's corner (default "upper left")
 kind "metric": records {arm, x, y, yerr? (a value, or [below, above])}; each arm's records sorted by x. Keys xlabel, ylabel, xscale, yscale
-  ("log"|"linear"|"symlog"; symlog for a curve crossing zero, e.g. a signed NLL), xlim, ylim ([lo, hi], null keeps a side), xticks, sci_y (scientific y ticks), hline {y, label},
+  ("log"|"linear"|"symlog"; symlog for a curve crossing zero, e.g. a signed NLL), cbar {label, colors, ticklabels} (a
+  scanned parameter, one colour per value, as a colour bar; the arms use those colours), xlim, ylim ([lo, hi], null keeps a side), xticks, sci_y (scientific y ticks), hline {y, label},
   room (true: grow the y range until the legend clears the points, for a long legend), ncol (legend columns).
 kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, two panels: its histogram (log counts) and
   P(|Delta| > eps) against eps, each run's median |Delta| marked at P = 1/2. Records {arm, edges, counts, eps, exceed,
@@ -78,6 +79,13 @@ def metric(ps, spec, recs):
             ax.errorbar(x, y, yerr=e, capsize=2, **kw)
         else:
             ax.plot(x, y, **kw)
+    if spec.get("cbar"):
+        import matplotlib as mpl
+        cb = spec["cbar"]
+        n = len(cb["colors"])
+        sm = mpl.cm.ScalarMappable(norm=mpl.colors.BoundaryNorm(np.arange(n + 1) - 0.5, n),
+                                   cmap=mpl.colors.ListedColormap(cb["colors"]))
+        ps.colorbar(ax, sm, cb["label"], ticks=list(range(n))).set_ticklabels(cb["ticklabels"])
     if spec.get("hline"):
         h = spec["hline"]
         ax.axhline(h["y"], color=ps.C.grey, ls=":", label=h.get("label"))
