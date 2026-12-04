@@ -86452,3 +86452,37 @@ entries:
       checked_at: '2026-12-04T17:51:52+00:00'
     checked_by: a3cd92b7d31a0193d
     checked_at: '2026-12-04T17:51:52+00:00'
+  designs:
+  - at: '2026-12-04T17:55:02+00:00'
+    question: 'Which universal one-loop terms survive in V/B on our own one-loop pools: the soft/collinear double and single
+      logs of Catani''s I-operator (massless legs), the Coulomb pi^2/beta of a heavy pair at threshold, the heavy-pair Sudakov
+      L^2 at high energy; and are their coefficients the closed-form, colour-factor-predicted ones across processes (universal)?'
+    prior: 'results.tex par:vob_pools: e+e- -> u u~ V/B = C_F(pi^2-8) at every event (rel std 1.9e-12), the only one-loop
+      pool read against a closed form so far; par:vob_now: V/B beats V as target (e+e- -> t t~, u u~); par ''Tried and not
+      adopted: R times the learned one-loop terms'' (2026-12-02): Maitre-style K = e^c/beta Coulomb and e^c ln^2(s/m^2) Sudakov
+      on top of R, better at threshold (1.654 vs 7.284) and high energy (0.979 vs 2.63), Joaquin kept R alone; sec:kit-deepest/kit-emis:
+      tree asymptotic factor vs eikonal factor; KIT e+e- -> t t~ V/B (analysis via tools/kit_vb_limits.py @4d91d7db4, confidential
+      D787): Coulomb slope -1.012, high-energy fit 1.32 L^2 + 1.55 L + 11.2. None of these read massless I-operator logs or
+      colour-factor universality across processes on our own pools; this does.'
+    measure: 'Per pool, per event c0 = V/B (stored V over Born sidecar; /alpha_s/2pi for per_event_alphas pools; minus the
+      pre-D111 mass shift): binned medians and 16-84% bands against min s_ij/s, x_g = 2p_g.P/s, beta, L = ln(s/m_t^2); where
+      colour correlations are known (<=3 coloured partons, u u~ -> d d~) the residual r = c0 - U with U = -<I>_0/B (Catani-Seymour,
+      mu^2=s); least-squares fits with 200-event-bootstrap errors: soft c0 = aL^2+bL+c (L=ln 1/x_g, x_g<0.1, gluon apart),
+      q-g collinear (l = ln s/s_qg, y<1e-2, x_g>0.2), Coulomb beta c0 = A+B beta+C beta^2 (beta<0.15), Sudakov c0 = aL^2+bL+c
+      (sqrt s>2 TeV). Code analysis/loop_r/limits.py collect, one CPU job on CC (site_python job=True).'
+    check: U on e+e- -> u u~ gives C_F(pi^2-10) (local self-check, residual 2 C_F constant against the pool's C_F(pi^2-8),
+      par:vob_pools); the KIT e+e- -> t t~ V/B moves as 1/beta (slope -1.012) and L^2 (1.32), so the fits detect both terms
+      when present; colour matrices checked by colour conservation (rows sum to 0, asserted).
+    fixed: Pools as stored on CC (names and windows in limits.py POOLS), all roles with a Born sidecar; mu^2 = s; C_F=4/3,
+      C_A=3, n_f=5; fit ranges as in measure.
+    control: 'e+e- -> u u~ (ee_uu_nlo): c0 = C_F(pi^2-8) constant and r = 2C_F constant; for the fits, the colour-diagonal
+      processes (e+e- -> c c~ g, u u~ -> Z g) where U is exact: the fit on c0 must recover -C_A (soft) and -C_A/2 (collinear)
+      and the fit on r must give 0, validating the fit before it is read on u u~ -> d d~ g.'
+    seeds: none (truth only, deterministic)
+    outcome: 'A term survives in V/B when its fitted coefficient is beyond 3 bootstrap std from 0; it is the universal one
+      when within 3 bootstrap std of its closed form (soft -C_A, collinear -C_A/2, Coulomb -<T.T> pi^2: 13.16 singlet, -1.645
+      octet, 2.585 g g, Sudakov C_F); the I-operator captures all growing logs when r''s fitted L^2 coefficient is within
+      3 std of 0. No: a coefficient outside both, reported with its value, as process-specific structure.'
+    sources: 3 bootstrap std <- the measured statistical spread of each fit (200 resamples); closed forms <- Catani-Seymour
+      I-operator, colour conservation, threshold colour fractions 2/7 singlet 5/7 octet for g g; Sudakov C_F <- expectation
+      (one C_F/2 per heavy leg), KIT fit 1.32 (tools/kit_vb_limits.py @4d91d7db4)
