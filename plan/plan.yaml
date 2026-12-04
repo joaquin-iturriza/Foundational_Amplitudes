@@ -68514,6 +68514,16 @@ entries:
       D685 and D709 (the departures are timing ablations); D769 (Jean Zay, no GPU-h confirm); measured spread 0.8% (LLoCa
       Z+1g repeat in FA-ccin2p3-513453b4); Joaquin 2026-12-02 'I was also sent this, I assume this is what his claude session
       gathered from going through the repo' (0.93M, 1.07M, A30).
+    passed_at: '2026-12-04T00:06:27+00:00'
+    reviewer: 'Timing profile zng_slim_speed2 at 64ff49ed9 (12 runs per job, CC V100 and Jean Zay), re-checked after the FIX.
+      All three fixes are in. Suprio''s heads, GPU, dtype and timing definition go to Joaquin now. The outcome carries predictions
+      from prof513.log: attention 11.9+4.2 of 127.2 ms gives a ratio >= 1.57; the combined pair is ~1.58 (~1.35 against LLoCa
+      with diagrams). Every COMMON key is listed. Check 2: prof513.log measured slim 40/80 127.2->107.0 ms, Adam 127.2->84.6
+      (LLoCa 70.8->48.1), LLoCa diagrams 70.8->83.1. Check 3: in-job repeat 62.1 vs 62.6 ms (0.8%), far below the 1.65-1.80
+      -> 1.0 gap. Caveat for the read: a CC-to-Jean-Zay shift mixes the GPU with each site''s torch/xformers stack, so report
+      it as ''machine'' (GPU plus software), not GPU alone. Check 5 searched docs/results.tex (num_heads, k65536, slim heads,
+      ms/step, step time) and site decisions (heads, suprio, speed, slower, timing); none on slim head count or the combined
+      pair.'
   findings:
   - at: '2026-11-28T20:10:20+00:00'
     text: '2026-11-28 step 1 factor_variance (analysis/preproc_settle/factor_variance.py read @5954476ab; CC CPU job ccj_06f1d6ca9106,
