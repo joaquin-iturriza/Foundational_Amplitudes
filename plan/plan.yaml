@@ -73440,20 +73440,7 @@ entries:
       horizon/shorter/min loss (site decisions).'
   step_waits:
     '13': 'detach ltu_collect8 (pid 789690: test reads JZ+CC, cells curves all sites)'
-    '15': FA-ccin2p3-164bbe7e FA-ccin2p3-3173640d FA-ccin2p3-372bbdd9 FA-ccin2p3-9ddf86a3 FA-ccin2p3-a0232387 FA-ccin2p3-f39b0e0d
-      FA-jeanzay-019a26c1 FA-jeanzay-0597dad1 FA-jeanzay-087b8172 FA-jeanzay-0ac90bfe FA-jeanzay-0ce581bf FA-jeanzay-0ea569d6
-      FA-jeanzay-0fe92925 FA-jeanzay-12798968 FA-jeanzay-14ada23a FA-jeanzay-1763d800 FA-jeanzay-1ae71211 FA-jeanzay-228b5907
-      FA-jeanzay-2291d466 FA-jeanzay-2facfffa FA-jeanzay-3452080a FA-jeanzay-35334723 FA-jeanzay-35c973b2 FA-jeanzay-38808ce0
-      FA-jeanzay-3b14f987 FA-jeanzay-3e91432d FA-jeanzay-43606cd6 FA-jeanzay-49c7b871 FA-jeanzay-4c661f37 FA-jeanzay-4c97d1e3
-      FA-jeanzay-518955b4 FA-jeanzay-57a71656 FA-jeanzay-586ca06d FA-jeanzay-58e6cc1d FA-jeanzay-6213f538 FA-jeanzay-63c735ca
-      FA-jeanzay-655733df FA-jeanzay-67880dfc FA-jeanzay-6f68796c FA-jeanzay-70bc73f8 FA-jeanzay-736e7a78 FA-jeanzay-75e1eb51
-      FA-jeanzay-7acdd5be FA-jeanzay-7ca73069 FA-jeanzay-7ff9a5ad FA-jeanzay-8067bcbc FA-jeanzay-8970d91d FA-jeanzay-8a84fee7
-      FA-jeanzay-8e5cb2cd FA-jeanzay-8f0b1dfd FA-jeanzay-8f6a81f0 FA-jeanzay-9651f8b0 FA-jeanzay-96dab94d FA-jeanzay-a052c137
-      FA-jeanzay-a2aaff4e FA-jeanzay-a654a353 FA-jeanzay-a6771b99 FA-jeanzay-ae5d035c FA-jeanzay-aebb5c11 FA-jeanzay-b0378484
-      FA-jeanzay-beaaf4bb FA-jeanzay-c0193389 FA-jeanzay-c8228470 FA-jeanzay-cc13bed9 FA-jeanzay-cd606d85 FA-jeanzay-cf90c6f5
-      FA-jeanzay-d0c67c84 FA-jeanzay-d1e5eba1 FA-jeanzay-d391425d FA-jeanzay-d8ca655d FA-jeanzay-e45dee4e FA-jeanzay-e60ddd70
-      FA-jeanzay-f1a6eb34 FA-jeanzay-f611f16d FA-jeanzay-f674b9b4 FA-jeanzay-f867d460 FA-jeanzay-f879e1d0  FA-jeanzay-27b81abc
-      FA-jeanzay-49fb6ccb FA-jeanzay-e8db1480 FA-jeanzay-e6f1dda9 FA-ccin2p3-15c5a35a FA-ccin2p3-301ba047 FA-ccin2p3-ed261b3c
+    '15': 'detach ltu_collect8 (pid 789690: test reads JZ+CC, cells curves all sites)'
     '14': FA-ccin2p3-b34b432f FA-ccin2p3-40edae93 (the Maitre TL1/TL3 parents; T s42/s43 done, the 20 ftT searches done; step
       18 launches the ftTL searches)
     '18': FA-ccin2p3-b34b432f FA-ccin2p3-40edae93 (Maitre TL1, TL3 parents moved to CC 07:35 after 6.5 h pending on Jean Zay,
@@ -74424,7 +74411,7 @@ entries:
     '12': '2026-12-03T14:03:52+00:00'
     '13': '2026-12-04T10:18:31+00:00'
     '14': '2026-12-04T06:28:49+00:00'
-    '15': '2026-12-04T09:34:40+00:00'
+    '15': '2026-12-04T10:18:33+00:00'
     '9': '2026-12-03T23:25:56+00:00'
     '18': '2026-12-04T06:28:48+00:00'
     '19': '2026-12-04T03:50:36+00:00'
