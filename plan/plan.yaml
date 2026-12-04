@@ -73442,6 +73442,8 @@ entries:
     '17': 'detach ltu_jz_env2 (site env jeanzay FA retry; site pick marks JZ AVOID: setup verify import timed out)'
     '25': '2026-12-05: the trial files keep no val_total (finding 04:50); its eval-only design over the 128 best checkpoints
       follows the D774 reads (step 24)'
+    '24': 'detach ltu_short_submit_jz6 (130 reruns moved to Jean Zay at 03:45: CC''s 98 pending cancelled, CC queue ~22.7
+      h vs JZ ~0.7 h by site pick; 2 done on CC: FA-ccin2p3-aa8f85de, 6c438b51); the run ids replace this on its end'
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -74235,6 +74237,7 @@ entries:
     '16': '2026-12-04T00:25:50+00:00'
     '17': '2026-12-04T02:32:12+00:00'
     '25': '2026-12-04T02:44:16+00:00'
+    '24': '2026-12-04T02:45:22+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
