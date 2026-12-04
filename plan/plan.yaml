@@ -30779,6 +30779,14 @@ entries:
       to few per mille, unweighting eff ~0.96 to y_cut 1e-4; uugg cross-section bias -0.2% / -26% / -60% at y_cut 1e-2/1e-3/1e-4
       (naive MLP -0.1/+0.05/+3%), from overlapping limits (soft+collinear 0.13, double collinear 0.48, triple collinear 0.20
       of true; single limits 0.7-0.85); preliminary, flat sampler. Not a decision of Joaquin''s; no work started.'
+  - at: '2026-12-04T14:00:50+00:00'
+    text: '2026-12-04 step 26: launch-path CPU checks of the final setup on CC passed for uug, t t~ virtual, t t~ Born (job_kit.sh
+      mode A with KIT_PARENT=sweep/kit_base/kit_final_base, 2 steps, 2000 events; CC CPU jobs ccj_1f6038ba1185, ccj_86ef2657e34d,
+      ccj_be155b03abe4; KIT_DONE rc=0 with sigma stage); composed config read (runs/kit/kit_A_ee_tt_virt_finite_n2000_t2_zz_cpucheck_final/config.yaml):
+      L-GATr slim, target_physics_factor and antenna true, lr 0.0461, float64, mu_mse, input_asym_factor false. GPU smoke
+      uugg 50 steps FA-ccin2p3-a1dfba4d (CC interactive) submitted; batch 1 waits on its step rate and memory. Design PASS
+      13:58 after one FIX. submit_guard misfire (target_stats=own read from job_kit.sh''s unused A_ft branch) fixed by a mechanical-worker
+      @836bb3812 (mode branch read; test_job_kit_mode_branch).'
   step_waits:
     '26': FA-ccin2p3-a1dfba4d
     '27': step 26's rerun models (kit_final_uugg best trial)
