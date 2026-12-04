@@ -28962,12 +28962,10 @@ entries:
     answered_at: '2026-12-04T14:21:41.051000+00:00'
     decision: D790
   owner:
-    agent: a1b87b82d0363a00c
-    state: closed
-    since: '2026-12-04T14:26:07+00:00'
-    state_at: '2026-12-04T15:19:08+00:00'
-    context: 206942
-    context_at: '2026-12-04T15:14:43+00:00'
+    agent: a7046dc694d7a47d4
+    state: working
+    since: '2026-12-04T15:22:37+00:00'
+    state_at: '2026-12-04T15:22:37+00:00'
   findings:
   - at: '2026-11-10T03:33:04+00:00'
     text: 'Data: KIT package (888 MB tar, 2.7 GB with the tar) on CC at $DATA_DIR/kit_hardps/hardps_benchmark (fetched by
