@@ -70276,7 +70276,7 @@ entries:
     decision: D761
   owner:
     agent: a1e694dfc6b8df9c3
-    state: working
+    state: closed
     since: '2026-12-04T00:29:24+00:00'
     state_at: '2026-12-04T01:20:53.353000+00:00'
     context: 301799
@@ -73921,36 +73921,30 @@ entries:
       truncated long commands); site pick marks JZ AVOID (setup verify timed out), site env running (ltu_jz_env). (4) Repo-reviewer
       a1013b3eda5591e99 PASS on 2a72fa8a3/c5214725d, lock released.'
   handoff:
-    state: '2026-12-04 ~01:45 CET (owner acb05fcf8174ecadc, closed at the context line). D7/d8 below 16000 steps: inventory
-      and cancels in findings 00:50/01:05 (4 scrvb 8k reruns cancelled; 6 never-run ftTvb 8k d7/d8 configs removed aad7528e6).
-      V/B figures handed back: figs_shstd/ltr_vb_sofar_<target> (transfer_read.py sofar vb @c5214725d, numbers transfer_sofar.json
-      @d3d027e45, captions scratchpad cap_vb_sofar3.txt, check_caption OK): R arms + scrvb + ftTLvb at 8k (D<=10^3, 3 seeds)
-      and ftTLvb16k seed-42 at 10^3.5/10^4 on a dotted N_steps=16000 segment. Earlier figs_shstd/ltr_sofar_<target> were overwritten
-      00:45-00:49 (gitignored); scratchpad copies from 12-03 16:49. Repo-reviewer (agent a1013b3eda5591e99) holds its lock:
-      BLOCK on 8af47a35f for mixed compute unflagged, fixed in 2a72fa8a3 + c5214725d, re-check NOT yet requested: SendMessage
-      it with those commits. Maitre parents moved lxplus -> Jean Zay (FA-jeanzay-564ba337 T s43, e7d48e5b TL1, b9c0ed5d TL3;
-      lxplus twins condor_rm''d). Maitre scratch: 9 seed-42 test reads done (FA-jeanzay-ef9f3f28, not collected yet), 18 seed
-      reruns out; gg d6 had 2 trials fail on CC disk full: retried (driver ltu_maitre_scr_ggd6_retry, FA-ccin2p3-9f3a8fb4,
-      18c4975f), its best/reruns/test read after. ftTLvb16k: 6 searches done, seed-42 test reads FA-jeanzay-cc3685f7 collected,
-      12 seed reruns out. Maitre ftT: 8 of 10 searches done; their 16 seed reruns (args data/maitre_ftT_rerun_args.txt) +
-      seed-42 test read NOT submitted yet. Jean Zay checkout at acfe9658c: its git fetch from origin times out, submits go
-      with --no-sync --allow-stale (enough for these jobs); site pick''s placement file is overwritten by the drivers'' picks,
-      so pick and submit back to back, 30 explicit submit lines (loops refused by submit_guard). submit_guard launch_check
-      fixed c065ee847 (completed GPU runs count).'
-    decisions: 'Joaquin''s: D746, D748, D760 (16k at 10^3.5/10^4; his 2026-12-03 23:36 UTC words: no point on 8k there for
-      the new cases), D761, D769 (no JZ GPU-h confirm). Mine: first-run (ltumk_slim_) 8k d7/d8 kept in reads (repo-reviewer;
-      whether to drop them is Joaquin''s call, asked through the main session); 16k cells drawn dotted with an N_steps key
-      (repo review: mixed compute flagged); collect reads Jean Zay scratch in place (LTR_SITE) instead of copying to CC; Maitre
-      parents to JZ per site pick; open markers white-faced, larger, thinner edge.'
-    ruled_out: Copying JZ zz_delta to CC for collect (read in place instead).
-    running: 'Maitre parents FA-jeanzay-564ba337 e7d48e5b b9c0ed5d (steps 18,19); step 14: 18 Maitre scratch reruns + gg d6
-      retry (FA-ccin2p3-9f3a8fb4 18c4975f); step 16: 12 ftTLvb16k reruns; drivers ltu_hz16k_drive7 (step 15), ltu_fttvb_drive3b
-      (step 13), ltu_maitre_ftT_drive3 (step 17), ltu_maitre_scr_ggd6_retry; step 9: 4 JZ reruns (2b4ffdd7 4ca87892 4dd1b37e
-      72f9d6fa).'
-    files: analysis/loop_transfer_uudd/transfer_read.py (sweep_of, steps_of, sofar vb), analysis/common/readers.py (site_python
-      job=), data/transfer_sofar.json, data/maitre_scr_rerun_args.txt, data/fttlvb16k_rerun_args.txt, data/maitre_ftT_rerun_args.txt,
-      figs_shstd/ltr_vb_sofar_*, scratchpad batch_ids.txt, maitre_scr_bests.txt, cap_vb_sofar3.txt
-    written: '2026-12-04T00:26:12+00:00'
+    state: '2026-12-04 ~02:45 CET (owner a1e694dfc6b8df9c3, closed at the context line). Done: events E15076-77/86-87/91-92/95
+      acked; repo-reviewer PASS (lock released); Jean Zay sync fixed in ~/.local/bin/site cmd_sync (fetch retried 3x at 100
+      s, bundle fallback; tested on 2 syncs), JZ at 28cbd2b01; 8k stand-ins at D_train 10^3.5/10^4 (transfer_read.cell_sweeps,
+      Joaquin 2026-12-04 ''Until we have the 16k results use the 8k ones''); ltr_vb_sofar_<target> sent to Joaquin. lr-search
+      figures (transfer_read.py lrsearch, 22) and training curves (train_curves.py cells-draw, 22, symlog, nothing clipped)
+      redrawn at 366864573 and handed to the main session with captions (scratchpad cap_lr.txt, caps_curves_symlog.json);
+      in its cold read now; their PNGs not yet looked at by me. Maitre ftT seed reruns: 13 of 16 out on JZ (step 17 waits);
+      NOT out: gg d7 trial_0122 s44, d8 trial_0194 s43/s44 and the seed-42 test read of the 8 bests (REREAD=FA-jeanzay-ef9f3f28,
+      scripts/job_eval_delta.sh on the 8 trial dirs listed in step 17): site pick marked JZ AVOID (setup verify timed out
+      after the JZ link broke); site env jeanzay running (detach ltu_jz_env); trials and parent only on JZ, so pick with --allow-jeanzay
+      and submit there. JZ collect of 139 missing d7/d8 shstd tags (16k reads, ftTLvb16k reruns) not done: the link truncated
+      the long command; args in scratchpad d78_missing.txt, split into ~20 per call (LTR_FAM=ltumk_shstd_ LTR_SITE=jeanzay
+      transfer_read.py collect <tags>), then redraw sofar vb. Maitre scratch: 36 of 90 Maitre tags collected.'
+    decisions: 'Joaquin''s: D746, D748, D760, D761, D769, and 2026-12-04 ''Until we have the 16k results use the 8k ones''.
+      Mine (re-justify): lr figures show each search''s first 8 trials with D_train as a colour bar (as the curves) and 16k
+      searches as squares; curves on symlog (linthresh 10) instead of log(loss - min) since values cross zero; plot_style
+      counts fill_between bands as y data (2361e4cf1); sofar legend asks ncol=2 (ps.legend falls back to one column).'
+    ruled_out: Copying JZ zz_delta to CC for collect (read in place); clipping curves at 2 nats (no-clip rule).
+    running: Maitre ftT reruns FA-jeanzay-93254741 f0fe4684 138c7c8c da7e00e5 cbf8434e 599748a3 a2cc4112 64d57d87 6cefbf9e
+      85852488 463e7141 2e93045d c4ef9dbd; detach ltu_jz_env; earlier owners' drivers and reruns of steps 13-20.
+    files: analysis/loop_transfer_uudd/transfer_read.py (cell_sweeps, lrsearch), train_curves.py (cells, cells-draw), data/lr_specs,
+      data/curve_specs, data/transfer_sofar.json, tools/plot.py (room, ncol, ylinthresh, given xticks), plot_style.py; scratchpad
+      lrcap.py, cap_lr.txt, caps_curves_symlog.json, cap_vb_sofar4.txt, cap_vb_sofar5_uudd.txt, d78_missing.txt
+    written: '2026-12-04T01:26:47+00:00'
   step_why:
     11:
       feeds: 'whether pretraining lowers the data needed on each one-loop target (D628): how much of it the parent gives with
