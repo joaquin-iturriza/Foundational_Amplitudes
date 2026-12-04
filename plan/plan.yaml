@@ -59650,6 +59650,7 @@ entries:
     - FA-ccin2p3-305f599c
     - FA-ccin2p3-436130a6
     - FA-ccin2p3-4934c24c
+    - FA-ccin2p3-513453b4
     - FA-ccin2p3-54dfd5e5
     - FA-ccin2p3-565381de
     - FA-ccin2p3-5bb27cd6
@@ -59674,7 +59675,7 @@ entries:
     - FA-ccin2p3-f48e7f41
     - FA-ccin2p3-fc0b09cd
     - FA-lxplus-e27bd191
-    commit: b3b912a92
+    commit: c1dc42933
     paths:
     - analysis/preproc_settle/colourless_read.py
     - analysis/preproc_settle/compare_fig.py
@@ -59714,6 +59715,12 @@ entries:
     - scripts/job_kit.sh
     - scripts/job_pre_h5.sh
     - scripts/job_zng_zeroshot.sh
+    - sweep/sweep_config_zng1_lloca_lr_search.yaml
+    - sweep/sweep_config_zng1_slim_lr_search.yaml
+    - sweep/sweep_config_zng2_lloca_lr_search.yaml
+    - sweep/sweep_config_zng2_slim_lr_search.yaml
+    - sweep/sweep_config_zng3_lloca_lr_search.yaml
+    - sweep/sweep_config_zng3_slim_lr_search.yaml
     - sweep/sweep_config_zngarch_lloca_z4g.yaml
     - sweep/sweep_config_zngarch_slim_z4g.yaml
     - tests/test_antenna_target.py
