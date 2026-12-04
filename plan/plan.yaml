@@ -31065,6 +31065,11 @@ entries:
       passed, then OOM-killed at plotting (slurm 65814785, rc 137, 2 GB CPU job); rerun at 16 GB by the worker (scripts/job_kit_cpucheck.sh).
       (e) q q~ g check blocked by the stale sidecar: worker''s first repair job ccj_f9de0b3063ba deleted nothing (no DEBRIS_DONE);
       delete resubmitted alone ccj_a11a3d3f58b5.'
+  - at: '2026-12-04T18:40:08+00:00'
+    text: '2026-12-04 ~20:00 step 28: t t~ held-out parent + A_ft CPU check rerun at 16 GB as FA-ccin2p3-588c6ac7 (scripts/job_kit_cpucheck.sh
+      CHECK=tt @670f2a2379, htc 4 h). Placement route for CPU checks: site pick FA --jobs N --gpus 0 --mem 16G --cpus 4 --hours
+      4 --only ccin2p3 (htc slots; the default pick sends them to lxplus, which lacks the pools). The q q~ g check (CHECK=qqg)
+      follows the sidecar repair by worker a18609cd05e5f5890.'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '28': 'FA-ccin2p3-4024b031 (rescore of Maitre held-out FT refs and scra2 controls) and FA-ccin2p3-588c6ac7 (t t~ held-out
