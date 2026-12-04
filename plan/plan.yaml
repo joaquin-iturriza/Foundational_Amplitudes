@@ -69925,12 +69925,6 @@ entries:
     15: 'Longer horizon at D_train 10^3.5 and 10^4 (D760): 30 searches sweep/sweep_config_ltumk_shstd_{scr,scrvb,ftT,ftTL,ftTvb}16k_<target>_d{7,8}.yaml
       @c28d429b5/7d5ea4985 at 16000 steps, by drive.py (detach ltu_hz16k_drive2, DyHPO states initialising, no trial issued
       at 15:55 CET); then seed reruns 43/44 of each first-8 best and the T43 parent control'
-    17: 'Maitre tree-level fine-tunes (D761): 13 of 16 seed reruns out on Jean Zay (FA-jeanzay-93254741 f0fe4684 138c7c8c
-      da7e00e5 cbf8434e 599748a3 a2cc4112 64d57d87 6cefbf9e 85852488 463e7141 2e93045d c4ef9dbd; batch maitre_ftT_reruns,
-      target 0.6 h); left: g g -> t t~ d7 trial_0122 s44, d8 trial_0194 s43/s44 and the seed-42 test read of the 8 bests (REREAD=FA-jeanzay-ef9f3f28,
-      job_eval_delta.sh), not placed: Jean Zay''s link broke mid-batch and site pick now marks it AVOID (setup verify timed
-      out); site env jeanzay running (detach ltu_jz_env), then pick and submit them (trials and parent live on Jean Zay only);
-      then LTR_FAM=ltumk_maitre_ LTR_SITE=jeanzay transfer_read.py collect and sofar'
     18: 'Maitre tree + one-loop fine-tunes (D761): the 10 ltumk_maitre_ftTL_* searches by drive.py once the Maitre TL1 FA-lxplus-3ea566d9
       (u u~ -> d d~) and TL3 FA-lxplus-d7243048 (g g -> t t~) parents end (copied to every site), then seed reruns 43/44'
     20: 'Step-9 seed reruns at D_train <= 10^3 only: ftTL u u~ -> d d~ d5 trial_0129_r1 s43/s44 (FA-jeanzay-2b4ffdd7, 4ca87892)
@@ -73427,8 +73421,6 @@ entries:
     '20': 'the next owner (hand-off 2026-12-04): the 4 reruns COMPLETED, collect LTR_SITE=jeanzay and redraw'
     '25': '2026-12-05: the trial files keep no val_total (finding 04:50); its eval-only design over the 128 best checkpoints
       follows the D774 reads (step 24)'
-    '17': detach ltu_maitre_collect (reads the JZ collect job ccj_b9b0356aff2c of the Maitre test reads; its 8 runs ended
-      clean 05:40); then sofar
     '26': detach ltu_maitre_scr_ggd6_drive5 (restarted 07:13 on the stall fix; trials 6/7 FA-lxplus-7f4da51d, 189bab7e to
       move off lxplus)
   targets:
@@ -74222,11 +74214,6 @@ entries:
       if:
       - 'searches end: seed reruns, then read L(D) at 16000 steps beside the 8000-step points'
       - 'trials break: read the logs, fix, retry with --retry-failed'
-    17:
-      feeds: whether the Maitre setup's tree-level pretraining lowers the data needed against Maitre scratch
-      if:
-      - '3 seeds read per cell: draw beside the scratch Maitre arm'
-      - 'a rerun fails: read its log, fix, resubmit'
     18:
       feeds: 'Kraemer''s comparison: Maitre against R only, tree + one-loop fine-tune cells'
       if:
