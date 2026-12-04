@@ -27,11 +27,12 @@ def fig(base, label):
     return str(base) + ".png"
 
 
-def test_main_session_open_of_failing_figure_refused(tmp_path, monkeypatch):
+def test_main_session_open_of_failing_figure_noted(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(sc, "ROOT", str(tmp_path))
     monkeypatch.setattr(sc, "producer_state", lambda script, blob: "committed")
     p = fig(tmp_path / "curves", "one\ntwo\nthree")       # a measured breach: a legend entry over two lines
-    assert read(p) == 2
+    assert read(p) == 0                                  # findings are a note (additionalContext), never a block
+    assert "legend" in capsys.readouterr().out
     q = fig(tmp_path / "named", "best catalog model")      # a 12-01 08:15 legend name: the bookkeeping warning reads
     assert read(q) == 0                                    # wording, a note since 2026-12-04, never a refusal
     assert read(p, agent="a0123456789abcdef") == 0       # the owner looks at its own figure freely
@@ -41,7 +42,7 @@ def test_hand_saved_image_refused(tmp_path, monkeypatch):
     monkeypatch.setattr(sc, "ROOT", str(tmp_path))
     p = tmp_path / "montage.png"
     p.write_bytes(b"\\x89PNG")
-    assert read(p) == 2
+    assert read(p) == 0
 
 
 def test_clean_figure_and_outside_files_pass(tmp_path, monkeypatch):

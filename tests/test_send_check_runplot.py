@@ -21,10 +21,10 @@ def test_run_plot_passes():
 
 def test_adhoc_png_refused(tmp_path):
     (tmp_path / "analysis").mkdir()
-    (tmp_path / "analysis" / "a.png").write_bytes(b"x")
+    (tmp_path / "analysis" / "a.png").write_bytes(os.urandom(8))
     (tmp_path / "analysis" / "a.pdf").write_bytes(b"x")
     r = run(str(tmp_path / "analysis" / "a.png"), "loss against step")
-    assert r.returncode == 2 and "legend.txt" in r.stderr
+    assert r.returncode == 0 and "legend.txt" in r.stdout      # a note, never a refusal
     assert not sc.is_run_plot(str(tmp_path / "plots_0" / "a.png"))
 
 
@@ -54,9 +54,9 @@ def test_in_order_rule_is_a_note(tmp_path):
     d = tmp_path / ".local/share/ccorch/artifacts/analysis"
     d.mkdir(parents=True)
     a = d / "adhoc.png"
-    a.write_bytes(b"x"); (d / "adhoc.pdf").write_bytes(b"x")       # no legend file, drawn now: refused for certain
+    a.write_bytes(os.urandom(8))                                            # no .pdf twin: refused for certain
     b = _in_repo(tmp_path)                                         # a run plot: passes
-    open(b, "wb").write(b"x")
+    open(b, "wb").write(os.urandom(8))
     assert _send(str(a), "x", tmp_path).returncode == 2
     r = _send(b, "loss against step", tmp_path)
     assert r.returncode == 0 and "refused" in r.stdout and "in order" in r.stdout

@@ -9,12 +9,14 @@ def run(files, capsys):
     return send_check.evaluate(ev, [], "/nonexistent"), capsys.readouterr().err
 
 
-def test_three_pngs_one_caption_refused(capsys):
-    rc, err = run(["a.png", "b.png", "c.png"], capsys)
-    assert rc == 2 and "one figure per SendUserFile call" in err
+def test_three_pngs_one_caption_is_a_note(capsys):
+    send_check.NOTES.clear()
+    run(["a.png", "b.png", "c.png"], capsys)
+    assert any("one figure per SendUserFile call" in n for n in send_check.NOTES)
 
 
 def test_one_png_not_refused_for_count(capsys):
+    send_check.NOTES.clear()
     assert "one figure per SendUserFile call" not in run(["a.png"], capsys)[1]
 
 

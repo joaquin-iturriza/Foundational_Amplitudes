@@ -965,9 +965,10 @@ def read_gate(ev, terms):
     bad = check(p, terms) + [x for x in lg if "the caption never writes" not in x]
     if not bad:
         return 0
-    sys.stderr.write("send_check: opening a figure in the main session shows it to Joaquin, and this one would be "
-                     "refused at send; its owner redraws it first:\n  " + "\n  ".join(bad) + "\n")
-    return 2
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext":
+          "send_check note (not a refusal): opening a figure in the main session shows it to Joaquin, and this one has "
+          "findings; its owner redraws it first:\n  " + "\n  ".join(bad)}}))
+    return 0
 
 
 def evaluate(ev, terms, cwd):
@@ -976,8 +977,7 @@ def evaluate(ev, terms, cwd):
     raw = ev.get("tool_input") or {}     # every file sent is recorded, linted or not (12-04: backups/ sends went unrecorded)
     ti = scoped(raw, cwd)
     if len({f for f in sent_files(ti) if f.lower().endswith(".png")}) > 1:
-        sys.stderr.write("send_check: one figure per SendUserFile call, each with its own caption (CLAUDE.md: a caption that stands alone)\n")
-        return 2
+        NOTES.append("one figure per SendUserFile call, each with its own caption (CLAUDE.md: a caption that stands alone)")
     bad = []
     for p in sent_files(ti):
         p = p if os.path.isabs(p) else os.path.join(cwd, p)
@@ -986,17 +986,13 @@ def evaluate(ev, terms, cwd):
     lg, shown = legend_findings(ti, cwd)
     lg += objective_findings(ti, cwd, NOTES)
     NOTES.extend(label_findings(ti, cwd) + changed_points_findings(ti, cwd))   # notes, never refusals (2026-12-04)
-    lg += [os.path.join(cwd, p) + ": file does not exist" for p in sent_files(ti, (".png",))
-           if not os.path.exists(p if os.path.isabs(p) else os.path.join(cwd, p))]
-    if lg:
-        sys.stderr.write("send_check: a figure must be one file drawn by a committed tool through ps.save, its legend "
-                         "symbols written in the caption:\n  " + "\n  ".join(lg) + "\n")
-        return 2
-    if bad:
-        sys.stderr.write(
-            "send_check: this file does not read on its own (CLAUDE.md, Talking to me: name a thing by what it is, no code alone). Redraw it with "
-            "plain words for each of these, or, for a term the user has accepted, add it with its plain definition to "
-            "docs/glossary.txt:\n  " + "\n  ".join(bad) + "\n")
+    # a hook blocks only on a certain fact (CLAUDE.md, 2026-12-04): a missing png or its missing .pdf twin; the rest is notes
+    fatal = [os.path.join(cwd, p) + ": file does not exist" for p in sent_files(ti, (".png",))
+             if not os.path.exists(p if os.path.isabs(p) else os.path.join(cwd, p))]
+    fatal += [l for l in bad if "no sibling .pdf" in l]
+    NOTES.extend(l for l in lg + bad if l not in fatal)
+    if fatal:
+        sys.stderr.write("send_check: " + "\n  ".join(fatal) + "\n")
         return 2
     record_sent(sent_files(raw), cwd)
     ctx = (["send_check: legend entries sent:"] + shown if shown else []) + (["send_check notes (not refusals):"] + NOTES if NOTES else [])

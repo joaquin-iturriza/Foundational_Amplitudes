@@ -62,7 +62,8 @@ def test_figure_pdf_still_needs_axes(tmp_path):
     d = tmp_path / "analysis" / "x" / "figs"
     d.mkdir(parents=True)
     small_pdf(d / "f.pdf")
-    assert run(str(d / "f.pdf"), "loss curves of the arms").returncode == 2
+    r = run(str(d / "f.pdf"), "loss curves of the arms")
+    assert r.returncode == 0 and "axes" in r.stdout      # a note, never a refusal
 
 
 def test_draft_pages_are_documents(tmp_path):
