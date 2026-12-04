@@ -69930,9 +69930,6 @@ entries:
       an eval-only comparison of the two selections on test (med|ln|, wrong-sign share)'
     27: Send Joaquin the V/B, learning-rate and training-curve figures redrawn with the D774 reruns (rerun chosen per cell
       on validation loss), each after its fresh-reader check
-    28: 'Design the next attempt at the late validation-NLL rise of the low-data runs (D774 rule fell short: 30 of 40 cells
-      unchanged, 105 of 132 reruns still end above their minimum); first check across runs whether sigma collapses while the
-      mean''s validation error stays flat'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -73441,7 +73438,6 @@ entries:
       5528 runs inside _validate only), so the design starts with a tool: load each trial''s best checkpoint, run _validate''s
       loop, report val_total and val_loss_no_reg; 128 checkpoints of the 16 u u~ -> d d~ d4/d5 searches'
     '27': detach ltu_collect7 (16000-step seed reruns finished since 09:30)
-    '28': detach ltu_collect6 (train_curves cells ccin2p3, lxplus)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -74318,12 +74314,6 @@ entries:
       if:
       - 'cold read passes: send each figure alone with its own caption'
       - 'cold read fails: back to the owner for redraw, then re-read'
-    28:
-      feeds: whether the low-data cells of the transfer comparison can be trained well, and so which arms the one-loop result
-        rests on
-      if:
-      - 'sigma collapse confirmed: design a fix that keeps Joaquin''s setup (a repair inside D774''s approval), review, run'
-      - 'not sigma: record the cause found and design against it'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
