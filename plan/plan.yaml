@@ -73356,6 +73356,45 @@ entries:
       trial''s own config.yaml with only iterations, increment_steps, lr, seed overridden), seeds 3 as siblings, band = larger
       3-seed max/min ratio (own runs), cost ~22 GPU-h under D774, readout eval_delta written by job_rerun_trial.sh as in the
       earlier seed reruns.'
+  - at: '2026-12-04T02:14:28+00:00'
+    question: 'D774: the cells with a run whose validation loss rises above its minimum (at D_train 10^2-10^3 train mu-MSE
+      falls to 2e-7 while validation mu-MSE flattens at 2e-2 and the NLL explodes as sigma collapses, FA-lxplus-6cebce50 plots)
+      rerun at N_steps = ceil(1.05 x the median, over the cell''s poorly trained seeds, of the step of their minimum validation
+      loss), lr from sweep/lr_law.py, no search: what do they give in med|ln(|V_pred|/|V_true|)| on test against the searched
+      runs?'
+    prior: 'docs/results.tex ~15728-15745 (ladder horizon calibration): on e+e- -> d d~ one fixed-HP run per D at 8000 steps
+      had its best checkpoint at 160/640/2560/4160 steps up to D=316, and those cells got 1.1x their best step (176, 704,
+      2816, 4576 for k=2-5) so the anneal lands where they converged; these cells'' 2816/4576 steps come from it, set on e+e-
+      -> d d~ and applied unverified to every probe (''the user''s call, unverified per probe''). On u u~ -> g g, 16k and
+      32k steps at the best HPs landed where 8k did (0.8-2.3e-5 at 10^3.5, 10^4). D356/D391 (pretrain_data_saving: ''find
+      when it gets to a minimum, then 10% more''). What differs here: the rule is applied per cell from each target''s own
+      curves (not calibrated on e+e- -> d d~), with 5% (D774), at the lr law''s lr for the new N instead of the searched lr,
+      on one-loop targets with HETEROSC + sign head. Also D760 (d7/d8 at 16000 steps only), D686/D687 (lr law), the lr figures
+      (figs_lr: losses flat over the window), train_curves flag (data/not_well_trained.json @e405ebcce: 113 curves).'
+    measure: med|ln(|V_pred|/|V_true|)| on the 5000 test events (tools/eval_delta.py via scripts/job_rerun_trial.sh), per
+      cell median and min/max over seeds 42-44; beside it each rerun's validation curve and the not-well-trained flag.
+    check: 'Whether the horizon moves the test median at the best checkpoint is open in existing data: on u u~ -> g g a longer
+      horizon did not move it (results.tex ~15742-15745), and the searched runs already load their minimum checkpoint, so
+      ''no change'' is a live outcome; what does move with the change is the lr, which the law sets 0.4x-3x away from the
+      searched value in these cells (short_rerun_cells.json @50b63875a: e.g. scratch u u~ -> Z Z 10^2.5 6.36e-4 -> 5.98e-3,
+      scratch g g -> t t~ 10^3 2.03e-2 -> 7.2e-3), and the anneal, which now ends near the minimum instead of 1.1-4x past
+      it. The measure exists for every searched cell (transfer_sofar.json @ca6a3ef21, 3 seeds).'
+    fixed: Everything of each cell's selected trial config.yaml (model, target R or V/B, Maitre head, HETEROSC + sign head,
+      MuonAdamW muon_wd 0.01, cosine warm-up 0.1 eta_min 1e-8, L2 1e-8, the trial's batch, pools, data.seed 42, the fine-tune
+      parent, lr_scale 1.0, layer decay 0.9, sigma stage) except training.iterations = training.increment_steps = N, training.lr
+      = the law's value, seed = 42/43/44.
+    control: The same cell's searched runs at seeds 42-44 (already read on test).
+    seeds: '42, 43, 44 per cell, one run per seed (D774 no search): 132 runs over 44 cells.'
+    outcome: 'Per cell: rerun median below the searched median beyond the larger of the two 3-seed max/min ratios -> the short
+      horizon at the law''s lr helps, the reruns replace the searched runs in the figures; inside -> no change (the early-stopped
+      checkpoint held it), reported; above -> worse, reported per cell with the figure. Each rerun''s curve should end at
+      its minimum; a still-flagged rerun is listed. Not rerun, listed by the tool: the 7 8000-step stand-ins at d7/d8 (D760);
+      any cell whose N would reach its own steps (none at @50b63875a).'
+    sources: 'cells and N <- short_rerun.py @50b63875a (flag: end above minimum by more than the median validation step, train_curves
+      e405ebcce, CLAUDE.md ''validation falling steadily''; N from the flagged seeds'' minima, median); lr <- sweep/lr_law.py
+      lr_centre (scratch n_processes 1 at the trial''s batch; fine-tune effective lr / lr_scale 1.0); steps rule <- D774;
+      16k <- D760; prior <- results.tex ~15728-15745, D356, D391; cost ~406k steps x 2.6e-5 h/step (FA-lxplus-6cebce50, batch
+      500) ~ 11 GPU-h + 132 x ~5 min ~ 22 GPU-h, approved by D774.'
   step_waits:
     '11': mechanical-worker a1748a0c9aeb88e64 (tree-level zero-shot resubmit and the sofar redraw)
     '13': detach ltu_fttvb_drive2 (ftTvb d4-d6 searches; restarted 22:05 with the node exclude)
