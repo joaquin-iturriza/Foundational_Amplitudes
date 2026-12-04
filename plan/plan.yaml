@@ -73464,6 +73464,8 @@ entries:
       FA-jeanzay-87a764d9 FA-jeanzay-98fd722a FA-jeanzay-c242aa79 FA-jeanzay-6a9a6231  FA-ccin2p3-aa8f85de FA-ccin2p3-6c438b51
     '16': its 12 seed reruns already ran (result.json 02:22, test reads in JZ zz_delta); they are collected in the same LTR_SITE=jeanzay
       collect as step 24's D774 reruns, which wait on their runs
+    '17': detach ltu_maitre_collect (reads the JZ collect job ccj_b9b0356aff2c of the Maitre test reads; its 8 runs ended
+      clean 05:40); then sofar
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -74276,6 +74278,7 @@ entries:
     '25': '2026-12-04T02:44:16+00:00'
     '24': '2026-12-04T02:57:54+00:00'
     '16': '2026-12-04T03:49:33+00:00'
+    '17': '2026-12-04T04:47:24+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
