@@ -3,8 +3,8 @@ is still some merit to having a particular preprocessing that handles the limits
 after V/B, if there are any"). Truth only, the KIT file's own events: every hard_test stratum and bulk_test, V the
 finite virtual and B the Born of the same event (the file stores both per event).
 
-    python tools/kit_vb_limits.py collect    # CPU job on CC (the KIT data stays there) -> analysis/kit_benchmark/data/kit_vb_limits.json
-    python tools/kit_vb_limits.py plot       # tools/plot.py specs -> analysis/kit_benchmark/figs/vb_limits/vb_{threshold,sudakov}
+    python tools/kit_vb_limits.py collect    # CPU job on CC (the KIT data stays there) -> backups/kit_2026-12-04/kit_vb_limits.json (gitignored)
+    python tools/kit_vb_limits.py plot       # tools/plot.py specs -> backups/kit_2026-12-04/vb_limits/vb_{threshold,sudakov}
     python tools/kit_vb_limits.py summary    # the exponents (last line JSON)
 
 Per bin of log10 beta and of sqrt s (5 bins a decade): median and 16/84% quantiles of V/B, V and B and the fraction
@@ -58,6 +58,7 @@ def collect():
     sys.path.insert(0, ROOT)
     from analysis.common.readers import site_python
     d = site_python(SITE, [], "VBLIM", job=True, timeout=1800)
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(d, open(OUT, "w"))
     print(json.dumps(summary(d)))
 

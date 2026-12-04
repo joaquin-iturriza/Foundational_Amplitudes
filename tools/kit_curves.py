@@ -593,8 +593,8 @@ def blowup(val, train):
     jumps alone: "I don't understand why these be flagged without looking at the train loss too, but to me they look
     perfectly fine"). A run blew up only when, at one evaluation, the validation AND the training mu-MSE both sit above
     JUMP x their running minimum (the optimisation broke, not the validation noise), and the run did not come back: its
-    final validation above the minimum before that jump (no free factor: a run that ends below where it was before the
-    jump is the case Joaquin read as fine). A validation-only jump is reported, never flagged.
+    best validation after the jump stays above the minimum before it ("recovered" as in docs/results.tex, the best
+    checkpoint after the spike). A validation-only jump is reported, never flagged.
     Returns {verdict: 'blew up' | 'clean' | 'no train curve', val_jump, joint (evaluations), recovered}."""
     v = np.asarray(val, float)
     qv = v / np.fmin.accumulate(v)
@@ -606,7 +606,7 @@ def blowup(val, train):
     qt = t / np.fmin.accumulate(t)
     joint = np.flatnonzero((qv > JUMP) & (qt > JUMP))
     out["joint"] = [int(i) for i in joint]
-    out["recovered"] = bool(not joint.size or v[-1] <= np.nanmin(v[:joint[0]]))
+    out["recovered"] = bool(not joint.size or np.nanmin(v[joint[0]:]) <= np.nanmin(v[:joint[0]]))
     out["verdict"] = "blew up" if joint.size and not out["recovered"] else "clean"
     return out
 

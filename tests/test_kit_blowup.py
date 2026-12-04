@@ -25,6 +25,11 @@ def test_joint_jump_recovered_is_clean():
     assert blowup(v, list(v))["verdict"] == "clean"
 
 
+def test_best_after_jump_recovered_even_if_last_is_higher():
+    v = [1, .5, .2, .1, 2.0, .05, .12]       # best .05 after the jump, last .12 above the pre-jump .1
+    assert blowup(v, list(v))["verdict"] == "clean"
+
+
 def test_no_train_curve():
     assert blowup(FALL, None)["verdict"] == "no train curve"
 
