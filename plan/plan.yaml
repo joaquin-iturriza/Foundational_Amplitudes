@@ -86325,9 +86325,9 @@ entries:
     at: '2026-12-04T12:00:08+00:00'
   owner:
     agent: a88c2697ad5fd6d8d
-    state: working
+    state: closed
     since: '2026-12-04T19:57:26+00:00'
-    state_at: '2026-12-04T19:57:26+00:00'
+    state_at: '2026-12-04T20:34:45+00:00'
     context: 306638
     context_at: '2026-12-04T20:34:37+00:00'
   setup:
