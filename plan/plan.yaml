@@ -79680,6 +79680,10 @@ entries:
     not make; no decision names his non-FA folders
   blocks: the last ~51 GB toward 150 GB free on CC
   blocks_steps: *id004
+  brief_quotes:
+  - text: The full priority is the storyline in the draft
+    said_at: 2026-12-04T13:40
+    at: '2026-12-04T15:19:24+00:00'
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
