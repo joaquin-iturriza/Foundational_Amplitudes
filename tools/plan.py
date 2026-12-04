@@ -253,10 +253,11 @@ def _kit_guard(text):
     except OSError:
         old = set()
     rx = kit_forbidden.load()
-    hits = [i for i, l in enumerate(text.splitlines(), 1) if l not in old and kit_forbidden._has(rx, l)]
+    hits = ["%d (listed from %s)" % (i, kit_forbidden._has(rx, l)) for i, l in enumerate(text.splitlines(), 1)
+            if l not in old and kit_forbidden._has(rx, l)]
     if hits:
         sys.exit("plan: refused: a KIT value (D808) would be written to %s at line(s) %s" % (
-            PLAN_FILE, ", ".join(map(str, hits[:10]))))
+            PLAN_FILE, ", ".join(hits[:10])))
 
 
 def commit_plan():
