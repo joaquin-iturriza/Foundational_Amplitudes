@@ -14,7 +14,7 @@ cluster:
 paths: null
 sweep_name: zng4_lloca_lr_defaults
 base_config: ${PROJECT_DIR}/analysis/preproc_settle/zng_lloca_base
-n_trials: 8
+n_trials: 16
 dyhpo:
   surrogate: gp
   n_candidates: 2000
@@ -62,4 +62,4 @@ fixed_params:
 range_extension:
   enabled: false
 search_space:
-- {name: training.lr, type: float_log, low: 1.646e-03, high: 1.481e-02}   # [c/3, 3c] (HPO rule 2's window shape), c = 4.937e-03: preproc_zngarch_lloca_z4g's best (D747); no lr_law block: Joaquin's words set the centre
+- {name: training.lr, type: float_log, low: 4.937e-04, high: 4.937e-02}   # [c/10, 10c] (D792, D798: widened from [c/3, 3c] by sweep/extend_sweep.py, trials kept), c = 4.937e-03: preproc_zngarch_lloca_z4g's best (D747); no lr_law block: Joaquin's words set the centre
