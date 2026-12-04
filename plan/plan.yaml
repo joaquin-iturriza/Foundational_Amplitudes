@@ -80038,12 +80038,12 @@ entries:
       cited: 'training.loss: HETEROSC training.loss_aggregation: mean'
       at: '2026-12-04T15:40:46+00:00'
       by: a53d2453a0238b306
-    - text: Validation aggregate val_loss_no_reg = geometric mean over processes (val_aggregation), never following the training-side
-        aggregation
-      src: config/default.yaml:217-218
+    - text: Validation aggregate val_loss / val_loss_no_reg = geometric mean over processes (val_aggregation default), decoupled
+        from the training aggregation
+      src: config/default.yaml:217-219
       cited: 'val_aggregation: geometric_mean   # mean | geometric_mean. How per-process validation MSEs # combine into val_loss
-        / val_loss_no_reg (checkpoint selection, HPO'
-      at: '2026-12-04T15:38:40+00:00'
+        / val_loss_no_reg (checkpoint selection, HPO # objective). A fixed METRIC, deliberately decoupled from'
+      at: '2026-12-04T15:40:47+00:00'
       by: a53d2453a0238b306
     - text: Best checkpoint = argmin of val_loss_no_reg (experiment._result_extra); per-process val losses read at that index
       src: experiment.py:5554-5573
