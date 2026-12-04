@@ -7,12 +7,15 @@ for z+ng?"). One figure per network, one panel per n.
 Reads data/kit_curves_zng123_search.json (the n <= 3 searches) and data/kit_curves_zng_collab.json (the n = 4 searches
 and the D749 runs), both written by tools/kit_curves.py sweep (val_mse_curve per trial, every 1000 steps), and
 data/zng_collab_runs.json for the D749 run that blew up (its blow-up step, drawn as a vertical line: its result.json
-was never written, so no mu-MSE curve exists). Writes data/zng_lr_curves_{lloca,slim}.plot.json for tools/plot.py.
+was never written, so no mu-MSE curve exists). Writes data/zng_lr_curves_{lloca,slim}.plot.json (the records and arm
+styles) and draws figs/zng_lr_curves_{lloca,slim}_{a,b,c,d}.png/.pdf, one file per n.
     python analysis/preproc_settle/zng_lr_curves_fig.py
-    for m in lloca slim; do python tools/plot.py analysis/preproc_settle/data/zng_lr_curves_$m.plot.json; done"""
+# plot.py cannot: one file per panel (ps.panels + ps.save_panels), each with its own y range and the legend in the
+# Z+3g panel with the keys of every panel (a 2x2 legend covered the Z+1g curves; a canvas holds 1x1, 1x2 or 2x2)."""
 import json
 import math
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -54,28 +57,46 @@ def main():
                 r = RUNS.get(f"{net}|{n}", {})
                 if not rows and r.get("diverged_step"):
                     div = (n, r["diverged_step"])
-        ys = [d["y"] for d in recs if d["y"] == d["y"]]
-        lo, hi = 10 ** math.floor(math.log10(min(ys))), 10 ** math.ceil(math.log10(max(ys)))
-        if div:   # the blow-up step over the plotted range, whole decades (a stray tick at the data's edge fails layout)
-            recs += [{"panel": div[0] - 1, "arm": "div", "x": div[1], "y": y} for y in (lo, hi)]
         lr_fixed = RUNS[f"{net}|1"]["lr"]
         # each bin's legend entry is a key arm with no records (the legend box names every bin and line
         # style, also those drawn only in a later panel)
-        arms = {f"key{b}": {"label": rf"$\eta_{{\max}}\in[{fmt(EDGES[b])},\,{fmt(EDGES[b + 1])})$", "color": COLS[b],
+        arms = {f"key{b}": {"label": rf"$10^3\eta_{{\max}}\in[{EDGES[b] * 1e3:g},\,{EDGES[b + 1] * 1e3:g})$", "color": COLS[b],
                             "marker": None, "lw": 1, "key": True} for b in sorted(used)}
         arms.update({arm: {"label": None, "color": COLS[b], "marker": None, "lw": 1} for arm, b in trials})
-        arms["fixed"] = {"label": rf"single run, $\eta_{{\max}}={fmt(lr_fixed)}$", "color": "black", "marker": None,
+        arms["fixed"] = {"label": rf"single run, $10^3\eta_{{\max}}={lr_fixed * 1e3:.2g}$", "color": "black", "marker": None,
                          "line": "--", "lw": 1}
         if div:
             arms["div"] = {"label": None, "color": "black", "marker": None, "line": ":", "lw": 1}
             arms["keydiv"] = {"label": "single run, diverged", "color": "black", "marker": None, "line": ":", "lw": 1, "key": True}
-        spec = {"kind": "panels", "out": f"analysis/preproc_settle/figs/zng_lr_curves_{net}", "ncols": 5, "legend": "upper left",
-                "panels": [{"label": rf"$q\bar q\to Z+{n}g$"} for n in (1, 2, 3, 4)], "panel_loc": "upper right",
-                "xlabel": "training step", "ylabel": YLAB, "yscale": "log", "ylim": [lo, hi * 10],   # the legend in the grid's spare box, one row (ncols 5): in a panel it covered the curves, a 2x3 grid leaves a hole (2026-12-04)
-                "records": recs, "arms": arms}
-        p = os.path.join(D, f"zng_lr_curves_{net}.plot.json")
-        json.dump(spec, open(p, "w"), indent=1)
-        print(f"python tools/plot.py {os.path.relpath(p, ROOT)}")
+        spec = {"out": f"analysis/preproc_settle/figs/zng_lr_curves_{net}", "div": div, "records": recs, "arms": arms}
+        json.dump(spec, open(os.path.join(D, f"zng_lr_curves_{net}.plot.json"), "w"), indent=1)
+        draw(spec)
+
+
+def draw(spec, legend_panel=2):
+    sys.path.insert(0, ROOT)
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import plot_style as ps
+    from plot import _style
+    ps.use()
+    figs = ps.panels(4)
+    for i, (fig, ax) in enumerate(figs):
+        for arm, a in spec["arms"].items():
+            r = sorted((d for d in spec["records"] if d["arm"] == arm and d["panel"] == i), key=lambda d: d["x"])
+            if r:
+                ax.plot([d["x"] for d in r], [d["y"] for d in r], **dict(_style(ps, a), label=None))
+        if spec["div"] and spec["div"][0] - 1 == i:   # the diverged single run's blow-up step
+            ax.axvline(spec["div"][1], **dict(_style(ps, spec["arms"]["div"]), label=None, marker=None))
+        ax.set_yscale("log")
+        ax.set_xlabel("training step")
+        ax.set_ylabel(YLAB)
+        ps.process_label(ax, rf"$q\bar q\to Z+{i + 1}g$", loc="upper right")
+        if i == legend_panel:   # every bin and line style of the four panels, keyed here
+            for arm, a in spec["arms"].items():
+                if a.get("label"):
+                    ax.plot([], [], **_style(ps, a))
+            ps.legend(ax, "lower left")
+    ps.save_panels(figs, os.path.join(ROOT, spec["out"]))
 
 
 if __name__ == "__main__":

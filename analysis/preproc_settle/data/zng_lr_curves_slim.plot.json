@@ -1,30 +1,6 @@
 {
- "kind": "panels",
  "out": "analysis/preproc_settle/figs/zng_lr_curves_slim",
- "ncols": 5,
- "legend": "upper left",
- "panels": [
-  {
-   "label": "$q\\bar q\\to Z+1g$"
-  },
-  {
-   "label": "$q\\bar q\\to Z+2g$"
-  },
-  {
-   "label": "$q\\bar q\\to Z+3g$"
-  },
-  {
-   "label": "$q\\bar q\\to Z+4g$"
-  }
- ],
- "panel_loc": "upper right",
- "xlabel": "training step",
- "ylabel": "$\\langle(\\ln|\\mathcal{M}|^2_{\\rm pred}-\\ln|\\mathcal{M}|^2_{\\rm true})^2\\rangle/\\sigma^2_{\\ln R}$",
- "yscale": "log",
- "ylim": [
-  1e-07,
-  100
- ],
+ "div": null,
  "records": [
   {
    "panel": 0,
@@ -21629,35 +21605,35 @@
  ],
  "arms": {
   "key0": {
-   "label": "$\\eta_{\\max}\\in[5\\times10^{-4},\\,1.5\\times10^{-3})$",
+   "label": "$10^3\\eta_{\\max}\\in[0.5,\\,1.5)$",
    "color": "#0d0887",
    "marker": null,
    "lw": 1,
    "key": true
   },
   "key1": {
-   "label": "$\\eta_{\\max}\\in[1.5\\times10^{-3},\\,3\\times10^{-3})$",
+   "label": "$10^3\\eta_{\\max}\\in[1.5,\\,3)$",
    "color": "#7e03a8",
    "marker": null,
    "lw": 1,
    "key": true
   },
   "key2": {
-   "label": "$\\eta_{\\max}\\in[3\\times10^{-3},\\,6\\times10^{-3})$",
+   "label": "$10^3\\eta_{\\max}\\in[3,\\,6)$",
    "color": "#cc4778",
    "marker": null,
    "lw": 1,
    "key": true
   },
   "key3": {
-   "label": "$\\eta_{\\max}\\in[6\\times10^{-3},\\,1.2\\times10^{-2})$",
+   "label": "$10^3\\eta_{\\max}\\in[6,\\,12)$",
    "color": "#f89540",
    "marker": null,
    "lw": 1,
    "key": true
   },
   "key4": {
-   "label": "$\\eta_{\\max}\\in[1.2\\times10^{-2},\\,2\\times10^{-2})$",
+   "label": "$10^3\\eta_{\\max}\\in[12,\\,20)$",
    "color": "#c8a000",
    "marker": null,
    "lw": 1,
@@ -21754,7 +21730,7 @@
    "lw": 1
   },
   "fixed": {
-   "label": "single run, $\\eta_{\\max}=6.9\\times10^{-3}$",
+   "label": "single run, $10^3\\eta_{\\max}=6.9$",
    "color": "black",
    "marker": null,
    "line": "--",
