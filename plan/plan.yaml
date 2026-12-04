@@ -31026,6 +31026,10 @@ entries:
       u u~ g, u u~ g g, t t~ virtual, t t~ Born: no evaluation where validation and training both sit above 5x their running
       minimum; all four CLEAN, each best at eval 101/102. The validation-only NLL jumps (2083x, 10.5x, 44747x, 4525x as exp(2
       NLL)) are far larger than the mu-MSE ones (8.1x, 3.6x, 31.6x, 30.7x): the sigma head moves the NLL; reported, not flagged.'
+    deferred:
+      why: its content (no final-setup run blown up once train and val are read together) reached him with the retraction
+        of the 5x flag earlier today; nothing new to send
+      at: '2026-12-04T18:05:02+00:00'
   - at: '2026-12-04T18:03:48+00:00'
     text: '2026-12-04 ~19:00 step 30 read: V/B arm at the final setup on KIT t t~ one-loop, protocol A (FA-ccin2p3-18899982,
       KIT_DONE rc=0; kit_zoom collect -> analysis/kit_benchmark/data/rerun_final/kit_zoom_final_A_ttvb.json merged into kit_zoom_final_A.json;
