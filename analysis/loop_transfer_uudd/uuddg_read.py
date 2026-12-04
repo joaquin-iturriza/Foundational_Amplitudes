@@ -33,7 +33,7 @@ OUT = os.path.join(HERE, "data", "uuddg_read.json")
 SPECS = os.path.join(HERE, "data", "uuddg_specs")
 FIG = os.path.join(HERE, "figs_uuddg")
 LAB = r"$u\bar u\to d\bar d g$, one loop"
-NAME = {"scrvb": r"from scratch on $V/B$", "ftLvb": "fine-tuned on $V/B$ from\none-loop $2\\to2$ pretraining"}
+NAME = {"scrvb": r"scratch, $V/B$", "ftLvb": r"one-loop $2\to2$ pretrained, $V/B$"}
 STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple", "marker": "P"}}
 REG = {"x_g": r"$E_g/\sqrt{\hat s}$", "dR_g": r"$\min\Delta R(g,q)$"}
 
