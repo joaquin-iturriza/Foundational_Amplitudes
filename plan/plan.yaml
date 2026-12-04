@@ -70509,8 +70509,8 @@ entries:
       from the learned c_t.'
     deferred:
       why: held by Joaquin 2026-12-04 'Please stop, don't send me anything until the hook is fixed'; send after the send_check
-        label fix lands (agent_redesign step)
-      at: '2026-12-04T15:06:19+00:00'
+        label fix lands
+      at: '2026-12-04T15:08:10+00:00'
   - at: '2026-12-03T16:37:16+00:00'
     text: '2026-12-03 ~19:40 local. Step 23 done: learned-coefficient Maitre curves now on all seven datasets. FA-ccin2p3-1205b6e5
       rebuilt zg, zgg, ee_uug, ee_tt_loop with both Laplacian tables; rebuilt vs stored ln(pred/true) max |diff| 5.6e-16,
