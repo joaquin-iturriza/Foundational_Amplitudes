@@ -60151,9 +60151,9 @@ entries:
       - 'still >=1.5: report and ask Suprio''s GPU, heads, dtype, timing'
   owner:
     agent: a052f8ccecf951a28
-    state: working
+    state: stopped
     since: '2026-12-04T01:57:09.639000+00:00'
-    state_at: '2026-12-04T02:57:43.678000+00:00'
+    state_at: '2026-12-04T03:11:42+00:00'
     context: 110362
     context_at: '2026-12-04T03:29:39+00:00'
   designs:
@@ -70314,7 +70314,7 @@ entries:
     agent: a04d049c6e97e043b
     state: working
     since: '2026-12-04T02:15:20+00:00'
-    state_at: '2026-12-04T02:56:57.833000+00:00'
+    state_at: '2026-12-04T03:29:36.500000+00:00'
     context: 237069
     context_at: '2026-12-04T02:57:00+00:00'
   designs:
