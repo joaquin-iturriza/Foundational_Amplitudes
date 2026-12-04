@@ -69951,6 +69951,10 @@ entries:
       an eval-only comparison of the two selections on test (med|ln|, wrong-sign share)'
     27: Send Joaquin the V/B, learning-rate and training-curve figures redrawn with the D774 reruns (rerun chosen per cell
       on validation loss), each after its fresh-reader check
+    28: 'Sign-head selection, attempt 2: an eval-only read of each first-8 trial''s model_run0_best.pt (kept by run_trial)
+      on its validation split giving magnitude NLL and sign BCE (val_total), under a reviewed design (REREAD); then whether
+      val_total picks another trial, and if so both on test (med|ln|, wrong-sign share). First find why _result_extra wrote
+      no val_total (a fix where later runs pick it up)'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -74411,6 +74415,11 @@ entries:
       if:
       - 'cold read passes: send each figure alone with its own caption'
       - 'cold read fails: back to the owner for redraw, then re-read'
+    28:
+      feeds: whether pretraining lowers the data needed for one-loop u u~ -> d d~, read on properly selected cells
+      if:
+      - 'val_total picks the same trial in every search: magnitude-only selection loses nothing, noted'
+      - 'it picks another trial: compare both on test, report with the figure'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
