@@ -73265,7 +73265,8 @@ entries:
       FA-jeanzay-53e18531 FA-jeanzay-f1c708c8 FA-jeanzay-ca743ec4 FA-jeanzay-bf5e07dd FA-jeanzay-445d67ed FA-jeanzay-4dd07140
       FA-jeanzay-535ebc9d FA-jeanzay-3f7d4cb9 FA-jeanzay-719b5cbd FA-jeanzay-5b77a56e FA-jeanzay-b12dcc33 FA-jeanzay-e874162b
       FA-jeanzay-a4793f86
-    '16': detach ltu_fttlvb16k_drive2 (6 ftTLvb16k searches; restarted for the node exclude)
+    '16': 'FA-jeanzay-7692c35f FA-jeanzay-5329aaac FA-jeanzay-bc90fe0d FA-jeanzay-4a56b93c FA-jeanzay-ecb9b2cf FA-jeanzay-913d4290
+      FA-jeanzay-1efcccfc FA-jeanzay-b4f6d952 FA-jeanzay-e9f0ee3d FA-jeanzay-eface7aa FA-jeanzay-df6ffdcc FA-jeanzay-c54080cf '
     '17': detach ltu_maitre_ftT_drive (10 Maitre ftT searches from ltu_pre_maitre_T/trial_0000)
   targets:
   - batch: ltuudd_vob_born
@@ -73963,7 +73964,7 @@ entries:
     '20': '2026-12-03T16:14:27+00:00'
     '21': '2026-12-03T20:24:00+00:00'
     '8': '2026-12-03T23:00:31+00:00'
-    '16': '2026-12-03T20:24:02+00:00'
+    '16': '2026-12-04T00:25:50+00:00'
     '17': '2026-12-03T21:08:56+00:00'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
