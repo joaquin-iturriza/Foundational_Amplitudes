@@ -60091,8 +60091,15 @@ entries:
     at: '2026-12-04T01:01:48+00:00'
     searched: site decisions FA (D747, D749, D771); none settles it
     blocks: the four pending JZ trials
-    blocks_steps: &id003
+    blocks_steps:
     - 25
+  - ask: 'Scope: Suprio''s timing figure setup: the heads of his slim, his GPU, float32 or float64, and whether his hours
+      are whole-run wall time?'
+    at: '2026-12-04T01:01:50+00:00'
+    searched: backups/collab_zng/their_claude_2026-12-02.txt has none of these
+    blocks: closing the slim-speed gap against his figure
+    blocks_steps: &id003
+    - 27
   step_why:
     18:
       feeds: 'D672: which architecture (LLoCa or L-GATr slim) on Suprio''s Z+ng setup adapted to ours'
@@ -69847,10 +69854,10 @@ entries:
     units: null
     start: '2026-12-03T23:57:06+00:00'
     at: '2026-12-03T23:57:06+00:00'
-  ask: 'Scope: keep or cancel the four Z+4g lr-search trials retried on Jean Zay (lost on the broken CC node)? The Z+4g points
-    already use the best finished trial.'
-  waiting_since: '2026-12-04T01:01:48+00:00'
-  searched: site decisions FA (D747, D749, D771); none settles it
+  ask: 'Scope: Suprio''s timing figure setup: the heads of his slim, his GPU, float32 or float64, and whether his hours are
+    whole-run wall time?'
+  waiting_since: '2026-12-04T01:01:50+00:00'
+  searched: backups/collab_zng/their_claude_2026-12-02.txt has none of these
   step_waits_at:
     '19': '2026-12-03T21:26:49+00:00'
     '20': '2026-12-03T01:53:58+00:00'
@@ -69860,7 +69867,7 @@ entries:
     '24': '2026-12-03T23:38:57+00:00'
     '25': '2026-12-04T00:14:00+00:00'
     '26': '2026-12-04T00:28:43+00:00'
-  blocks: the four pending JZ trials
+  blocks: closing the slim-speed gap against his figure
   blocks_steps: *id003
 - id: loop_transfer_uudd
   title: one-loop u u~ -> d d~ (box) as the target, pretrained on cheaper one-loop e+e- -> d d~ and e+e- -> Z Z; also the
