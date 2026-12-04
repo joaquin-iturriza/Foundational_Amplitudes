@@ -24,14 +24,19 @@ def run(tmp_path, rows, cmd=CMD):
 
 
 def test_replay_refused(tmp_path):
-    out = run(tmp_path, [("a", SCRIPT, "COMPLETED", "2d09d8e8b7", 1.5),      # the GPU run itself is no CPU check
+    out = run(tmp_path, [("a", SCRIPT, "FAILED", "2d09d8e8b7", 1.5),         # the GPU run itself failed
                          ("b", SCRIPT, "COMPLETED", "2b483631b", 0.0)])      # a CPU check before the last change
-    assert len(out) == 1 and "c90b4c05e"[:9] in out[0] and "CPU check" in out[0], out
+    assert len(out) == 1 and "c90b4c05e"[:9] in out[0] and "completed" in out[0], out
 
 
 def test_cpu_check_after_last_change_allowed(tmp_path):
     assert run(tmp_path, [("c", SCRIPT, "COMPLETED", "c90b4c05e", 0.0)]) == []
     assert run(tmp_path, [("d", SCRIPT, "COMPLETED", "145b73dd3", None)]) == []     # a later commit contains the change
+
+
+def test_completed_gpu_run_on_descendant_allowed(tmp_path):
+    assert run(tmp_path, [("g", SCRIPT, "COMPLETED", "c90b4c05e", 1.5)]) == []
+    assert len(run(tmp_path, [("h", SCRIPT, "COMPLETED", "2b483631b", 1.5)])) == 1   # GPU run before the last change
 
 
 def test_failed_check_or_cpu_script_or_check_flag(tmp_path):
