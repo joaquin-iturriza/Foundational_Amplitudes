@@ -73444,7 +73444,7 @@ entries:
       shortened, early stop, trained past, overtrain, not well trained, horizon, validation minimum, 1.1 times (results.tex);
       horizon/shorter/min loss (site decisions).'
   step_waits:
-    '13': 'detach ltu_collect8 (pid 789690: test reads JZ+CC, cells curves all sites)'
+    '13': detach ltu_cells9 (cells curves on JZ, lxplus, CC; test reads already collected by ltu_collect8)
     '15': 'detach ltu_collect8 (pid 789690: test reads JZ+CC, cells curves all sites)'
     '14': FA-ccin2p3-b34b432f FA-ccin2p3-40edae93 (the Maitre TL1/TL3 parents; T s42/s43 done, the 20 ftT searches done; step
       18 launches the ftTL searches)
@@ -74412,7 +74412,7 @@ entries:
     '10': '2026-12-03T14:57:32+00:00'
     '11': '2026-12-03T14:03:51+00:00'
     '12': '2026-12-03T14:03:52+00:00'
-    '13': '2026-12-04T10:18:31+00:00'
+    '13': '2026-12-04T10:34:12+00:00'
     '14': '2026-12-04T06:28:49+00:00'
     '15': '2026-12-04T10:18:33+00:00'
     '9': '2026-12-03T23:25:56+00:00'
