@@ -35,6 +35,7 @@ fixed_params:
   data.eval_subsample: 'null'
   data.memmap: 'false'
   training.dtype: float64
+  training.heterosc_select: mu_mse   # the KIT launch path's selection (scripts/job_kit.sh), as the Maitre control
   training.batchsize: 16384
   evaluation.batchsize: 16384
   training.optimizer: MuonAdamW
