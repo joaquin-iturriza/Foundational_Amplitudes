@@ -56,6 +56,7 @@ def test_in_order_rule_is_a_note(tmp_path):
     a = d / "adhoc.png"
     a.write_bytes(b"x"); (d / "adhoc.pdf").write_bytes(b"x")       # no legend file, drawn now: refused for certain
     b = _in_repo(tmp_path)                                         # a run plot: passes
+    open(b, "wb").write(b"x")
     assert _send(str(a), "x", tmp_path).returncode == 2
     r = _send(b, "loss against step", tmp_path)
     assert r.returncode == 0 and "refused" in r.stdout and "in order" in r.stdout
