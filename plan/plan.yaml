@@ -71133,11 +71133,18 @@ entries:
     answers_after: '2026-12-04T11:12:42+00:00'
     covers:
     - loop_transfer_uudd
+  - said_at: '2026-12-04T14:58:14.085000+00:00'
+    text: Do b) please
+    decision: D791
+    answers_after: '2026-12-04T14:54:35+00:00'
+    covers:
+    - loop_transfer_uudd
   decisions:
   - D628
   - D736
   - D761
   - D781
+  - D791
   next:
     13: 'Tree-level V/B arm (D748; Joaquin 2026-12-03 ''the tree level pretrained needs nothing more, just to be finetuned
       on V/B instead of the R preprocessing''): 9 searches sweep_config_ltumk_shstd_ftTvb_<target>_d4..6 from ltu_pre_shstd_T/trial_0000_r1
@@ -71589,8 +71596,10 @@ entries:
       searches widened x3, best moved in 1 of 4); lr_flatness.json @f6e818b42: 5 of 110 cells flat, best bracketed in 103
       of 118, beyond seed spread on both sides in 44 of 110, 15 at an edge'
     blocks: the widening (step 32)
-    blocks_steps: &id004
+    blocks_steps:
     - 32
+    answered_at: '2026-12-04T14:58:14.085000+00:00'
+    decision: D791
   owner:
     agent: a1a49daa4f5823a77
     state: working
@@ -76528,17 +76537,6 @@ entries:
       by: a1b6af4bfdf30dc59
     checked_by: a072882ee05cf374e
     checked_at: '2026-12-04T11:59:42+00:00'
-  ask: 'Your hold: your words ''Yes, don''t search for now. We see what we get and then decide.'' (D785) hold lr searches
-    in the loop study. Widen them? (a) only the 15 cells whose best trial sits at the window edge, 8 more trials each in a
-    window three times wider on the open side (~80 GPU-h, estimate from wall limits); (b) every search to [c/10, 10c], 8 more
-    trials each, 118 searches (~570 GPU-h); or neither for now.'
-  waiting_since: '2026-12-04T14:54:35+00:00'
-  searched: 'CLAUDE.md GPU budget; site decisions: D785 holds searches; no decision names a widening'
-  ask_prior: 'D785 "Yes, don''t search for now. We see what we get and then decide."; finding 2026-12-02 (edge repair: 4 scratch
-    searches widened x3, best moved in 1 of 4); lr_flatness.json @f6e818b42: 5 of 110 cells flat, best bracketed in 103 of
-    118, beyond seed spread on both sides in 44 of 110, 15 at an edge'
-  blocks: the widening (step 32)
-  blocks_steps: *id004
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
@@ -76899,7 +76897,7 @@ entries:
     searched: D759 covers only our own CC data (its covers); ~/work/CLAUDE.md forbids deleting on a cluster what our work
       did not make; no decision names his non-FA folders
     blocks: the last ~51 GB toward 150 GB free on CC
-    blocks_steps: &id005
+    blocks_steps: &id004
     - 9
   owner:
     agent: aa0016f602ceb0f17
@@ -79532,7 +79530,7 @@ entries:
   searched: D759 covers only our own CC data (its covers); ~/work/CLAUDE.md forbids deleting on a cluster what our work did
     not make; no decision names his non-FA folders
   blocks: the last ~51 GB toward 150 GB free on CC
-  blocks_steps: *id005
+  blocks_steps: *id004
 - id: qn_embedding
   title: 'the quantum-number embedding: every number justified or removed, and shown worth it inside the SM against pIDs'
   question: For each entry of the particle encoding [Q, s, log10(m/sqrt(s-hat)), T3, B, L, colour rep., C2(R), generation]
@@ -84629,7 +84627,7 @@ entries:
     searched: 'site decisions FA; CLAUDE.md: a change needing a setting I hold goes to me as a concrete diff; rule texts change
       only on his word; no decision records either answer'
     blocks: the four settings and guards live (step 1); the fa-sites-and-paths rule text (step 3)
-    blocks_steps: &id006
+    blocks_steps: &id005
     - 1
     - 3
   owner:
@@ -84695,7 +84693,7 @@ entries:
     '3': '2026-12-04T01:05:43+00:00'
     '2': '2026-12-03T16:45:20+00:00'
   blocks: the four settings and guards live (step 1); the fa-sites-and-paths rule text (step 3)
-  blocks_steps: *id006
+  blocks_steps: *id005
 - id: kit_twoloop_data
   title: 'KIT two-loop datasets: sanity checks and how they look'
   question: 'Do the KIT two-loop datasets (gg/qq->tt, gg->HH, ee->uugg leading colour tree/1L/2L) make sense: consistent with
@@ -84745,7 +84743,7 @@ entries:
     prior: D783 'Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?'; finding 2026-12-04
       on kit_benchmark (Bakar's email recorded)
     blocks: nothing
-    blocks_steps: &id007 []
+    blocks_steps: &id006 []
   brief_quotes:
   - text: Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?
     said_at: 2026-12-04T11:59
@@ -84870,4 +84868,4 @@ entries:
   ask_prior: D783 'Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?'; finding
     2026-12-04 on kit_benchmark (Bakar's email recorded)
   blocks: nothing
-  blocks_steps: *id007
+  blocks_steps: *id006
