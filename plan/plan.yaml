@@ -73466,6 +73466,10 @@ entries:
       FA-jeanzay-dde20024 FA-jeanzay-9683b0f9 FA-jeanzay-3a7f7dca FA-jeanzay-970e3991 FA-jeanzay-7cbb4606 FA-jeanzay-8cde0ca6
       FA-jeanzay-f9ce6d67 FA-jeanzay-be365825 FA-jeanzay-3c8c6dea FA-jeanzay-5fa5613f FA-jeanzay-f101b41e FA-jeanzay-7e292b3c
       FA-jeanzay-87a764d9 FA-jeanzay-98fd722a FA-jeanzay-c242aa79 FA-jeanzay-6a9a6231  FA-ccin2p3-aa8f85de FA-ccin2p3-6c438b51
+    '17': 'FA-jeanzay-99ece7a4 FA-jeanzay-72d9a112 FA-jeanzay-8d511b63 FA-jeanzay-1883e6b7 FA-jeanzay-03ce5176 FA-jeanzay-14228f39
+      FA-jeanzay-4bd28db8 FA-jeanzay-09ec0f52 (7 remaining Maitre ftT seed reruns: g g -> t t~ d6 trial_0168 s43/s44, d7 trial_0122
+      s44, d8 trial_0194 s43/s44, u u~ -> d d~ d6 trial_0085 s43/s44; and the seed-42 test read of the 10 bests); then LTR_FAM=ltumk_maitre_
+      LTR_SITE=jeanzay transfer_read.py collect and sofar'
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -74265,6 +74269,7 @@ entries:
     '16': '2026-12-04T02:57:53+00:00'
     '25': '2026-12-04T02:44:16+00:00'
     '24': '2026-12-04T02:57:54+00:00'
+    '17': '2026-12-04T03:35:39+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
