@@ -28965,7 +28965,7 @@ entries:
     agent: a7046dc694d7a47d4
     state: stopped
     since: '2026-12-04T15:22:37+00:00'
-    state_at: '2026-12-04T15:32:37+00:00'
+    state_at: '2026-12-04T15:33:08.162000+00:00'
     context: 108728
     context_at: '2026-12-04T15:28:19+00:00'
   findings:
