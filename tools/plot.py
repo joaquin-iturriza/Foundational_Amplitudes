@@ -166,6 +166,9 @@ def panels(ps, spec, recs):
     P = spec["panels"]
     fig, axs = ps.figure(ncols=len(P), sharey=True)
     axs = np.atleast_1d(axs)
+    # one row of standard boxes is wider than the page: shown scaled down, as the 3x4 grids (Joaquin 2026-11-17);
+    # one row because a grid leaves holes and his panels are read side by side along D_train (2026-12-04)
+    fig._ps_scaled = True
     for i, (ax, pn) in enumerate(zip(axs, P)):
         for arm, a in spec["arms"].items():
             r = sorted((d for d in recs if d["arm"] == arm and d["panel"] == i), key=lambda d: d["x"])
