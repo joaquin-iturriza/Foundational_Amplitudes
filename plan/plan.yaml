@@ -30691,6 +30691,15 @@ entries:
       (steps 24/35), slide-10 metrics (29), threshold scan (4), package (D573/D574) and serve cost (33) are not in results.tex:
       added as next step. kit_readout --vs reproduces protocol-B and fair-NLO medians (checked). Draft protocol-B subsection
       (claims verified only by eye, not inserted): scratchpad kit_protB_draft.tex.'
+  - at: '2026-12-04T11:08:36+00:00'
+    text: 'KIT (Bakar) email 2026-12-04, forwarded by Joaquin; whole text in backups/kit_2026-12-04/kit_email_2026-12-04.txt
+      (gitignored, CONFIDENTIAL data, cite arXiv:1312.6279; 1907.06408, 1703.09252, 1608.04798, 1604.06447; 2602.18185, 2503.10595,
+      2110.10111). New two-loop data in /mnt/c/Users/Joaquin/Downloads/foundational.zip (not extracted, not copied anywhere):
+      gg/qq->tt (BCF grid, 3360 pts/channel, Born included), gg->HH (hhgrid, 2m_t held out, >1.6 TeV test), ee->uugg leading
+      colour tree/1L/2L (~1.7e5 pts, benchmark momenta). Their MC test of our checkpoints: scores reproduce; uug unbiased
+      to few per mille, unweighting eff ~0.96 to y_cut 1e-4; uugg cross-section bias -0.2% / -26% / -60% at y_cut 1e-2/1e-3/1e-4
+      (naive MLP -0.1/+0.05/+3%), from overlapping limits (soft+collinear 0.13, double collinear 0.48, triple collinear 0.20
+      of true; single limits 0.7-0.85); preliminary, flat sampler. Not a decision of Joaquin''s; no work started.'
   step_waits: {}
   handoff:
     state: '2026-11-28: CLOSED (plan done @b5652d66b). Step 25 written up: sec:kit-protB, sec:kit-slide10, sec:kit-fairnlo,
