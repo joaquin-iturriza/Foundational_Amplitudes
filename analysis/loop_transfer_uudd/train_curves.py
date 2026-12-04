@@ -311,6 +311,12 @@ def draw_cells():
         json.dump(spec, open(f, "w"), indent=0)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
         print(f"{p} {arm}: " + "; ".join(f"d{k} {c['sweep']} seeds {sds}" for k, c, sds in shown))
+        # per D_train: the median over seeds of each curve's minimum and its last value (the run's end), and how many
+        # curves end above YTOP (risen from their minimum by the end: the best checkpoint is read at the minimum)
+        for k, c, sds in shown:
+            v = [np.asarray(have[c["runs"][sd]]["val_curve"], float) for sd in sds]
+            print(f"    d{k}: min {np.median([np.nanmin(x) for x in v]):.2f} end {np.median([x[-1] for x in v]):.2f} "
+                  f"ended above {YTOP}: {sum(x[-1] > YTOP for x in v)} of {len(v)}")
 
 
 if __name__ == "__main__":
