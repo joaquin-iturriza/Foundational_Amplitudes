@@ -295,6 +295,25 @@ def uugg():
     # the bulk's sign of H2: by the event's smallest s_ij/s and by the sign of H1
     g = G["bulk_train/bulk"]
     H1, H2, y = g["H1"][:], g["H2"][:], g["singular_var"][:]
+    # the collinear strata: H1, H2 and their ratio per decade; q->qg sign of H2 by the splitting fraction z;
+    # B_LC/|M|^2_FC in the deepest strata (q->qg: one colour ordering singular, LC/FC -> N_c^2/(N_c^2-1) = 9/8;
+    # g->gg: A12+A21 not singular, LC/FC -> 1)
+    coll = {}
+    for k, g in G.items():
+        if k.startswith("hard_test/coll_"):
+            h1, h2 = g["H1"][:], g["H2"][:]
+            coll[k] = {"H1_q10_q50_q90": np.quantile(h1, [.1, .5, .9]).tolist(),
+                       "H2_q10_q50_q90": np.quantile(h2, [.1, .5, .9]).tolist(), "frac_H2_pos": float((h2 > 0).mean()),
+                       "frac_H1_pos": float((h1 > 0).mean()), "med_H2_over_half_H1sq": float(np.median(h2 / (h1 ** 2 / 2))),
+                       "med_born_lc_over_mg": float(np.median(g["born_lc"][:] / g["me2_mg_full_colour"][:]))}
+            if "coll_qg" in k:
+                z = g["z"][:]
+                coll[k]["frac_H2_pos_by_z"] = {f"{lo}-{hi}": float((h2[(z >= lo) & (z < hi)] > 0).mean())
+                                               for lo, hi in ((0.2, 0.4), (0.4, 0.6), (0.6, 0.8)) if ((z >= lo) & (z < hi)).any()}
+    deep = "1e-07_1e-06"
+    coll["qg_over_gg_med_born_ratio_deepest"] = (coll[f"hard_test/coll_qg_y_{deep}"]["med_born_lc_over_mg"]
+                                                 / coll[f"hard_test/coll_gg_y_{deep}"]["med_born_lc_over_mg"])
+    r["collinear"] = coll
     r["bulk_H2_sign"] = {"frac_pos_by_ymin": {f"{lo}-{hi}": float((H2[(y >= lo) & (y < hi)] > 0).mean())
                                               for lo, hi in ((0.01, 0.02), (0.02, 0.04), (0.04, 0.08), (0.08, 1))},
                          "frac_pos_H1_pos": float((H2[H1 > 0] > 0).mean()), "frac_pos_H1_neg": float((H2[H1 < 0] > 0).mean()),
