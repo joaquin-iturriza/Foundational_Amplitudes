@@ -73439,7 +73439,7 @@ entries:
       shortened, early stop, trained past, overtrain, not well trained, horizon, validation minimum, 1.1 times (results.tex);
       horizon/shorter/min loss (site decisions).'
   step_waits:
-    '13': FA-ccin2p3-b54e7082 FA-jeanzay-f376a3bd FA-ccin2p3-5d6a8efe
+    '13': 'detach ltu_collect8 (pid 789690: test reads JZ+CC, cells curves all sites)'
     '15': FA-ccin2p3-164bbe7e FA-ccin2p3-3173640d FA-ccin2p3-372bbdd9 FA-ccin2p3-9ddf86a3 FA-ccin2p3-a0232387 FA-ccin2p3-f39b0e0d
       FA-jeanzay-019a26c1 FA-jeanzay-0597dad1 FA-jeanzay-087b8172 FA-jeanzay-0ac90bfe FA-jeanzay-0ce581bf FA-jeanzay-0ea569d6
       FA-jeanzay-0fe92925 FA-jeanzay-12798968 FA-jeanzay-14ada23a FA-jeanzay-1763d800 FA-jeanzay-1ae71211 FA-jeanzay-228b5907
@@ -74422,7 +74422,7 @@ entries:
     '10': '2026-12-03T14:57:32+00:00'
     '11': '2026-12-03T14:03:51+00:00'
     '12': '2026-12-03T14:03:52+00:00'
-    '13': '2026-12-04T09:34:42+00:00'
+    '13': '2026-12-04T10:18:31+00:00'
     '14': '2026-12-04T06:28:49+00:00'
     '15': '2026-12-04T09:34:40+00:00'
     '9': '2026-12-03T23:25:56+00:00'
