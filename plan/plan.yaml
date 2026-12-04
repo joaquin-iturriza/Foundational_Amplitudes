@@ -36818,6 +36818,11 @@ entries:
     was: done
     writeup: b5652d66b
     why: 'D786: rerun the KIT tests with our final setup instead of Maitre, then Bakar''s overlapping-limit bias'
+  brief_quotes:
+  - text: We can investigate that, but first we need to rerun the kit tests with our final setup instead of maitre, to make
+      sure we are still doing good there
+    said_at: 2026-12-04T13:27
+    at: '2026-12-04T13:28:48+00:00'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
