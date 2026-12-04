@@ -1,0 +1,4 @@
+{"ee_uug_me2": {"final": ["runs/kit/kit_A_ee_uug_me2_n100000_t1831_final_slim"]},
+ "ee_uugg_me2": {"final": ["runs/kit/kit_A_ee_uugg_me2_n100000_t1831_final_slim"]},
+ "ee_tt_virt_finite": {"final": ["runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim"]},
+ "ee_tt_born": {"final": ["runs/kit/kit_A_ee_tt_born_n100000_t1831_final_slim"]}}

@@ -611,6 +611,65 @@ def paper_med(figs):
         print("FIGURE", w)
 
 
+def versus(new, arm_new, ref, arm_ref, labels, out_dir, tag):
+    """median |ln ratio| of two arms from two collections (kit_benchmark step 26: the final-setup rerun against the
+    packaged models of kit_zoom.json). One tools/plot.py "metric" spec per process and family (every event of its
+    strata, against the family's singular variable) and per process over the whole bulk binned in its first bulk
+    variable; a JSON summary (last line) with R = new / ref on the bulk core, the whole bulk and each family's deepest
+    bin (Sudakov: its highest sqrt s bin), and R's range over the family's bins. A process without the ref arm is drawn
+    with the new arm alone. labels: [new legend name, ref legend name]."""
+    from tools.kit_vs_mlp import PROCESS
+    # each axis its formula (CLAUDE.md figure rules)
+    XF = {"coll_y": r"$y=s_{qg}/s$", "coll_qg_y": r"$y=s_{qg}/s$", "coll_gg_y": r"$y=s_{gg}/s$",
+          "soft_x": r"$x=2E_g/\sqrt{s}$", "threshold_beta": r"$\beta=\sqrt{1-4m_t^2/s}$", "x": r"$x=2E_g/\sqrt{s}$",
+          "beta": r"$\beta=\sqrt{1-4m_t^2/s}$"}
+    N, O = json.load(open(new)), json.load(open(ref))
+    arms = {arm_ref: {"label": labels[1], "color": "blue", "marker": "o"},
+            arm_new: {"label": labels[0], "color": "vermillion", "marker": "s"}}
+    proc = dict(PROCESS, ee_tt_born=r"$e^+e^-\to t\bar t$, Born")
+    ylab = lambda p: (LNMED["virt"] if p == "ee_tt_virt_finite" else
+                      r"$\mathrm{med}\,|\log(|B|_{\rm pred}/|B|_{\rm true})|$" if p == "ee_tt_born" else LNMED["me2"])
+    summ, specs = {}, []
+
+    def spec(name, p, x, yn, yo, xlab, sx=1.0):
+        recs = [{"arm": arm_new, "x": float(a * sx), "y": float(b)} for a, b in zip(x, yn)]
+        if yo is not None:
+            recs += [{"arm": arm_ref, "x": float(a * sx), "y": float(b)} for a, b in zip(x, yo)]
+        specs.append({"kind": "metric", "out": os.path.join(out_dir, f"{tag}_{p}_{name}"), "records": recs,
+                      "arms": {a: v for a, v in arms.items() if any(q["arm"] == a for q in recs)}, "xscale": "log",
+                      "yscale": "log", "xlabel": xlab, "ylabel": ylab(p), "process": proc[p], "process_loc": "lower left",
+                      "legend": "upper left", "room": True,
+                      "ylim": [float(min(q["y"] for q in recs)) / 30, float(max(q["y"] for q in recs)) * 30],
+                      "xlim": [float(np.min(x)) * sx / 2, float(np.max(x)) * sx * 2]})
+
+    for p, n in N.items():
+        o = O.get(p) if arm_ref in O.get(p, {}).get("bulk", {}) else None
+        r = summ.setdefault(p, {})
+        for reg in ("core", "bulk"):
+            rows = (lambda d: d["core"]["arms"] if reg == "core" else d["bulk"])
+            v = float(_seedmed(rows(n)[arm_new], "lnmed")); w = float(_seedmed(rows(o)[arm_ref], "lnmed")) if o else None
+            r[reg] = {"new": v, "ref": w, "R": v / w if w else None}
+        for f, F in n["fams"].items():
+            x = np.asarray(F["all"]["x"], float); i = -1 if f.startswith("sudakov") else 0
+            yn = _seedmed(F["all"]["arms"][arm_new], "lnmed")
+            yo = _seedmed(o["fams"][f]["all"]["arms"][arm_ref], "lnmed") if o else None
+            r[f] = {"x": float(x[i]), "new": float(yn[i]), "ref": None if yo is None else float(yo[i]),
+                    "R": None if yo is None else float(yn[i] / yo[i]),
+                    "R_range": None if yo is None else [float(np.min(yn / yo)), float(np.max(yn / yo))]}
+            sud = f == "sudakov_sqrts"
+            spec(f, p, x, yn, yo, r"$\sqrt{s}$ [TeV]" if sud else XF[f], 1e-3 if sud else 1.0)
+        v = next(iter(n["bulk_bins"]))
+        B = n["bulk_bins"][v]; x = np.asarray(B["x"], float)
+        yo = _seedmed(o["bulk_bins"][v]["arms"][arm_ref], "lnmed") if o and v in o["bulk_bins"] else None
+        sq = v == "sqrts"
+        spec("bulk_" + v, p, x, _seedmed(B["arms"][arm_new], "lnmed"), yo,
+             r"$\sqrt{s}$ [TeV]" if sq else XF[v], 1e-3 if sq else 1.0)
+    os.makedirs(out_dir, exist_ok=True)
+    for sp in specs:
+        json.dump(sp, open(sp["out"] + ".spec.json", "w"), indent=1)
+        print("SPEC", sp["out"] + ".spec.json")
+    print(json.dumps(summ, default=float))
+
 def main():   # dup-ok: argparse collect/plot boilerplate, every kit tool has it
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -624,11 +683,18 @@ def main():   # dup-ok: argparse collect/plot boilerplate, every kit tool has it
     sub.add_parser("summary")
     sub.add_parser("spread")
     pm = sub.add_parser("paper-med"); pm.add_argument("--figs", default=os.path.join(ROOT, "analysis/kit_benchmark/figs/deck"))
+    v = sub.add_parser("versus", help="two arms of two collections side by side in median |ln ratio| (plot.py specs)")
+    v.add_argument("--new", required=True); v.add_argument("--arm-new", required=True)
+    v.add_argument("--ref", default=OUT); v.add_argument("--arm-ref", default="factor")
+    v.add_argument("--labels", nargs=2, required=True, help="legend names: new, ref")
+    v.add_argument("--figs", default=os.path.join(ROOT, "analysis/kit_benchmark/figs/zoom")); v.add_argument("--tag", required=True)
     p = sub.add_parser("plot"); p.add_argument("--figs", default=os.path.join(ROOT, "analysis/kit_benchmark/figs/zoom"))
     a = ap.parse_args()
     if a.cmd == "collect":
         assert not a.runs or a.out != OUT, "collect --runs needs its own --out (kit_zoom.json is RUNS' read)"
         return collect(json.load(open(a.runs)) if a.runs else None, a.out, site=a.site, bulk_first=a.bulk_first)
+    if a.cmd == "versus":
+        return versus(a.new, a.arm_new, a.ref, a.arm_ref, a.labels, a.figs, a.tag)
     if a.cmd == "paper-med":
         return paper_med(a.figs)
     {"stability": stability, "summary": summary, "spread": spread}.get(a.cmd, lambda: plot(a.figs))()
