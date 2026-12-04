@@ -766,7 +766,7 @@ def lrsearch():
                 recs += [{"panel": i, "arm": "t", "x": float(t["hp"]["training.lr"]), "y": float(t["val_loss"])} for t in tr]
                 b = best(used) if done else None   # a running search has no selected trial yet
                 recs += [{"panel": i, "arm": "sel", "x": float(t["hp"]["training.lr"]), "y": float(t["val_loss"])}
-                         for t in tr if b and f"trial_{int(t['hp_idx']):04d}" == b[0]]
+                         for t in tr if b and b[0].split("_r")[0] == f"trial_{int(t['hp_idx']):04d}"]   # a retried best is trial_N_r1
                 # D774: the cell's short reruns (seeds 42-44 at the law's lr), each at its lowest validation loss, from
                 # train_curves.py's collected result files
                 c = SHORTS.get(f"{used}__{b[0]}") if b else None
