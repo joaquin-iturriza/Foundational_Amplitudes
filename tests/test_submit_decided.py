@@ -45,6 +45,16 @@ def test_site_run_override_refused():
     assert out and "fine_tune.target_stats=own" in out[0], out
 
 
+KIT = 'DS="$1"; N="$2"; T="$3"; MODE="$4"; shift 4\nFT=()\nif [ "$MODE" = A_ft ]; then\n    FT=(fine_tune.target_stats=own)\nfi\npython run.py "${FT[@]}" x=1\n'
+
+
+def test_job_kit_mode_branch():
+    p = script(KIT)
+    assert run("site submit ccin2p3 FA %s --item x -- kit_ds 100000 50 A" % p) == []
+    out = run("site submit ccin2p3 FA %s --item x -- kit_ds 100000 50 A_ft" % p)
+    assert out and "fine_tune.target_stats=own" in out[0], out
+
+
 def test_decided_values_and_check_pass():
     p = script("python run.py training.optimizer=MuonAdamW data.shared_standardization=true\n")
     assert run("site submit ccin2p3 FA %s --item x" % p) == []
