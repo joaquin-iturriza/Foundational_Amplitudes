@@ -80054,13 +80054,13 @@ entries:
       at: '2026-12-04T15:40:49+00:00'
       by: a53d2453a0238b306
     - text: 'Trial objective DyHPO observes: result[''val_loss''] (the best checkpoint''s val_loss_no_reg) unless the config
-        names another key (these configs name none, no scaling_law block); reported as RESULT_JSON to drive.py'
+        names another key; these configs name none and carry no scaling_law block'
       src: sweep/run_trial.py:171-176
       cited: 'def _objective_value(cfg, result): """What DyHPO observes from a run''s result json: result[cfg["objective"]],
         default "val_loss" (the best checkpoint''s val_loss_no_reg). A sign-head search sets `objective: val_total` (the magnitude
         loss plus the sign head''s cross-entropy at that checkpoint, experiment._val_total). A result without the key fails
         the trial: a silent fall-back would mix two objectives in one surrogate.""" key = cfg.get("objective", "val_loss")'
-      at: '2026-12-04T15:38:40+00:00'
+      at: '2026-12-04T15:40:50+00:00'
       by: a53d2453a0238b306
     - text: 'Evaluation inside the run: eval_subsample 200, evaluation.train_subsample 2000, evaluation.batchsize 16384, plots
         on'
