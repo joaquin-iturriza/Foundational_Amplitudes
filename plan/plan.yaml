@@ -31070,6 +31070,10 @@ entries:
       CHECK=tt @670f2a2379, htc 4 h). Placement route for CPU checks: site pick FA --jobs N --gpus 0 --mem 16G --cpus 4 --hours
       4 --only ccin2p3 (htc slots; the default pick sends them to lxplus, which lacks the pools). The q q~ g check (CHECK=qqg)
       follows the sidecar repair by worker a18609cd05e5f5890.'
+  - at: '2026-12-04T18:40:17+00:00'
+    text: 2026-12-04 ~20:05 the main session or the next owner resumes worker a18609cd05e5f5890 once CPU job ccj_a11a3d3f58b5
+      (slurm 65853558, stale alpha_s delete, still running) ends, because no event fires for it. The worker then rewrites
+      the sidecars (write_own_alphas on the two held-out recipes) and submits the q q~ g check CHECK=qqg.
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '28': 'FA-ccin2p3-4024b031 (rescore of Maitre held-out FT refs and scra2 controls) and FA-ccin2p3-588c6ac7 (t t~ held-out
