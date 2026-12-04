@@ -10,7 +10,7 @@ cluster:
   time: 00:27:00
 paths: null
 sweep_name: ltumk_shstd_ftTvb16k_gg_ttbar_nlo_d7
-n_trials: 8
+n_trials: 16
 dyhpo:
   n_candidates: 200
   seed: 759985510
@@ -89,6 +89,8 @@ range_extension:
 search_space:
 - name: training.lr
   type: float_log
+  low: 0.0003941  # widened from 0.001314
+  high: 0.03941  # widened from 0.01182
 - name: training.batchsize
   type: categorical
   choices:
@@ -99,3 +101,4 @@ search_space:
 lr_law:
   setting: fine-tune
   d_train: 3162
+  applied: [0.0003941, 0.03941]

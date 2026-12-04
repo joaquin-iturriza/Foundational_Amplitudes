@@ -80,13 +80,17 @@ def collect():
 
 
 def window(name):
-    """(low, first high, widened high or None) of the sweep's training.lr."""
+    """(first low, first high, widened high or None, widened low or None) of the sweep's training.lr; a widened bound
+    carries its first value as '# widened ... from <x>' (sweep/widen_lr.py, the x3 edge repair)."""
     import yaml
     from sweep.lr_law import apply_lr_law     # a fine-tune config's window comes from its lr_law block, as drive.py sets it
     path = os.path.join(ROOT, "sweep", f"sweep_config_{name}.yaml")
     lr = next(s for s in apply_lr_law(yaml.safe_load(open(path)))["search_space"] if s["name"] == "training.lr")
-    w = re.search(r"high: [0-9.e-]+\s+# widened x3 from ([0-9.e-]+)", open(path).read())
-    return (lr["low"], float(w.group(1)), lr["high"]) if w else (lr["low"], lr["high"], None)
+    text = open(path).read()
+    wl = re.search(r"low: [0-9.e-]+\s+# widened (?:x\d+ )?from ([0-9.e-]+)", text)
+    wh = re.search(r"high: [0-9.e-]+\s+# widened (?:x\d+ )?from ([0-9.e-]+)", text)
+    return (float(wl.group(1)) if wl else lr["low"], float(wh.group(1)) if wh else lr["high"],
+            lr["high"] if wh else None, lr["low"] if wl else None)
 
 
 def trials(name, med):
@@ -119,10 +123,10 @@ def cells():
                 if not os.path.exists(os.path.join(ROOT, "sweeps_local", n, "driver_state.json")):
                     continue
                 tr = trials(n, med)
-                lo, hi, hi2 = window(n)
+                lo, hi, hi2, lo2 = window(n)
                 first = [t for t in tr if t[0] < 8]
-                top = hi2 or hi
-                assert all(lo * 0.999 <= t[1] <= (hi if t[0] < 8 else top) * 1.001 for t in tr), n   # window as searched
+                top, bot = hi2 or hi, lo2 or lo
+                assert all((lo if t[0] < 8 else bot) * 0.999 <= t[1] <= (hi if t[0] < 8 else top) * 1.001 for t in tr), n
                 b8 = min(first, key=lambda t: t[2])
                 ball = min(tr, key=lambda t: t[2])
                 u8 = pos(b8[1], lo, hi)

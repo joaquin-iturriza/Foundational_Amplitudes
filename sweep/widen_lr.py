@@ -12,10 +12,15 @@ sys.path.insert(0, ROOT)
 from sweep.dyhpo_sampler import DyHPOSampler  # noqa: E402
 
 
-def widen_config(text, low, high, n_trials):
-    """The config text with training.lr's window set to [low, high], lr_law marked applied and n_trials set."""
+def widen_config(text, low, high, n_trials, first=None):
+    """The config text with training.lr's window set to [low, high], each bound noting the first window it widened
+    (`# widened from <x>`, read by edge_trials.window), lr_law marked applied and n_trials set."""
+    old = re.search(r"- name: training\.lr\n  type: float_log\n  low: ([0-9.e-]+)(?:\s+# widened from ([0-9.e-]+))?\n"
+                    r"  high: ([0-9.e-]+)(?:\s+# widened from ([0-9.e-]+))?\n", text)
+    f_lo, f_hi = (float(old.group(2) or old.group(1)), float(old.group(4) or old.group(3))) if old else first
     text, n = re.subn(r"(- name: training\.lr\n  type: float_log\n)(  low: .*\n  high: .*\n)?",
-                      lambda m: f"{m.group(1)}  low: {low:.4g}\n  high: {high:.4g}\n", text)
+                      lambda m: f"{m.group(1)}  low: {low:.4g}  # widened from {f_lo:.4g}\n"
+                                f"  high: {high:.4g}  # widened from {f_hi:.4g}\n", text)
     assert n == 1, "no training.lr float_log entry"
     text = re.sub(r"(?m)^  applied: .*\n", "", text)
     text = re.sub(r"(?m)^(lr_law:\n(?:  .*\n)*)", lambda m: m.group(1) + f"  applied: [{low:.4g}, {high:.4g}]\n", text)
@@ -42,10 +47,14 @@ def main():
         if a.dry_run:
             continue
         if (lr["low"], lr["high"]) != (low, high):
+            from sweep.drive import lock_dir
+            lock = lock_dir(d, name)   # no live driver may save over the widened state
             subprocess.run([sys.executable, os.path.join(ROOT, "sweep", "extend_sweep.py"), d, "--param", "training.lr",
                             "--low", repr(low), "--high", repr(high), "--n-new", str(a.n_new)], check=True)
+            lock.close()
         cfg = os.path.join(ROOT, "sweep", f"sweep_config_{name}.yaml")
-        open(cfg, "w").write(widen_config(open(cfg).read(), low, high, a.n_trials))
+        text = widen_config(open(cfg).read(), low, high, a.n_trials, first=(lr["low"], lr["high"]))   # read before open(w) truncates it
+        open(cfg, "w").write(text)
 
 
 if __name__ == "__main__":
