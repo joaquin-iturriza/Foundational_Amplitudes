@@ -75848,6 +75848,10 @@ entries:
       falls back to the bundle instead of crashing; JZ synced to 28cbd2b01. The JZ link then broke mid-batch (broken pipes,
       truncated long commands); site pick marks JZ AVOID (setup verify timed out), site env running (ltu_jz_env). (4) Repo-reviewer
       a1013b3eda5591e99 PASS on 2a72fa8a3/c5214725d, lock released.'
+    deferred:
+      why: 'ALREADY-SENT: carried by the 12-04 01:19Z message (8k stand-ins, 21% edge share, curves rising past minimum);
+        lr-search figures then rejected by D777'
+      at: '2026-12-04T15:00:38+00:00'
   - at: '2026-12-04T02:06:15+00:00'
     text: 'SETUP of the one-loop transfer runs (ltumk_shstd_ and ltumk_maitre_; read 2026-12-04 from sweep/sweep_config_ltumk_{shstd_scr,shstd_ftT,shstd_scrvb,shstd_ftTLvb,maitre_scr,maitre_ftT}_uubar_ddbar_qcdborn_nlo_d4.yaml
       and _scr_..._d6, and the code they switch on):
