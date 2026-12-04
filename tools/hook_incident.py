@@ -19,7 +19,7 @@ fix is obvious and tests the fix with --replay (exit 0: the recorded call passes
 or acks saying the guard was right. Only a call that is the user's, or a fix that is not obvious, reaches the user,
 through `site ack E<n> --needs-user "<what>"`. --user acts on the user-level hooks (~/.claude/hooks). The logic is
 the dispatcher's own (dispatch.py), so its loop detection and this command write the same record."""
-import argparse, importlib.util, json, os, subprocess, sys
+import argparse, importlib.util, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -108,7 +108,9 @@ def main(argv=None):
         return 1
     if not a.hook or not a.why:
         ap.error("<hook> --why WHY, --show ID, --replay ID, --resolve HOOK or --list")
-    if not os.path.isfile(os.path.join(d, a.hook.split()[0])):
+    if re.fullmatch(r"\w+", a.hook) and not os.path.isfile(os.path.join(d, a.hook)):   # a Stop-gate condition: disabled.json "plan_check.py:<condition>"
+        a.hook = "plan_check.py:" + a.hook
+    if not os.path.isfile(os.path.join(d, a.hook.split()[0].split(":")[0])):
         ap.error("no hook %s in %s" % (a.hook.split()[0], d))
     last = m.last_refusal(a.hook, hooks_dir=d) or {}
     rec = m.disable(a.hook, a.why, d, session=a.session or last.get("session"), last_refusal=last.get("msg"),

@@ -154,7 +154,7 @@ def _sent_same_bytes(f):
         return False
 
 
-def figures_handed_back(inp, records=None, spool=SPOOL):
+def figures_handed_back(inp, records=None, spool=SPOOL, seen=None):
     """a hand-back in the spool newer than Joaquin's last message names a figure (analysis/**/figs/*.png) for him
     and the main session has not SendUserFile'd it (at any time in the session); "ROUTINE:" reports are exempt. Passes when the turn's
     user message lies beyond the tail read."""
@@ -204,6 +204,19 @@ def figures_handed_back(inp, records=None, spool=SPOOL):
                 missing.append(f)
     if not missing:
         return [], []
+    if seen:    # refuse once per figure version: a cold-read agent may still be running, which the turn cannot clear
+        try:
+            done = set(json.load(open(seen)))
+        except (OSError, ValueError, TypeError):
+            done = set()
+        keys = ["%s@%s" % (f, os.path.getmtime(f)) for f in missing]
+        if all(k in done for k in keys):
+            return [], ["figures handed back for Joaquin still not sent (refused once already; a cold read may be pending): "
+                        + ", ".join(missing)]
+        try:
+            json.dump(sorted(done | set(keys)), open(seen, "w"))
+        except OSError:
+            pass
     return ["figures handed back for Joaquin not sent: %s; send them (SendUserFile), or clear one that must not go with: python3 .claude/hooks/stop_conditions.py --skip-figure <path> (no text to the user)"
             % ", ".join(missing)], []
 

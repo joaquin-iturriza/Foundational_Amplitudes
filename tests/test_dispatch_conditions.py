@@ -173,6 +173,34 @@ def test_latex_pdfs_must_be_sent():
     assert not sc.latex_pdfs_sent({}, [send([txt]), user], d)[0]          # sent in an earlier turn
 
 
+def test_figure_refused_once_then_note():
+    sys.path.insert(0, HOOKS)
+    import stop_conditions as sc
+    d = tempfile.mkdtemp(prefix="figonce_")
+    fig = os.path.join(d, "analysis", "e", "figs", "a.png")
+    os.makedirs(os.path.dirname(fig))
+    open(fig, "w").write("v1")
+    open(os.path.join(d, "9999999999_x"), "w").write("Joaquin, see " + fig)
+    user = {"type": "user", "timestamp": "2026-11-12T10:00:00Z", "uuid": "u", "message": {"content": "hi"}}
+    seen = os.path.join(d, "seen.json")
+    assert sc.figures_handed_back({}, [user], d, seen)[0] != []          # first refusal
+    b, n = sc.figures_handed_back({}, [user], d, seen)
+    assert b == [] and n                                                 # repeat: a note
+    assert sc.figures_handed_back({}, [user], d)[0] != []                # no cap without a seen file
+
+
+def test_hook_incident_accepts_condition():
+    t = tempfile.mkdtemp(prefix="incond_")
+    shutil.copy(os.path.join(HOOKS, "dispatch.py"), t)
+    open(os.path.join(t, "plan_check.py"), "w").close()
+    env = dict(os.environ, DISPATCH_STATE=os.path.join(t, "st.json"), DISPATCH_PROJECTS=os.path.join(t, "none.toml"),
+               PLAN_TEST="1", PLAN_SITE="true")
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "hook_incident.py"), "figures_handed_back", "--why", "t",
+                        "--hooks-dir", t], capture_output=True, text=True, env=env, cwd=t)
+    assert "no hook" not in r.stderr, r.stderr
+    assert "plan_check.py:figures_handed_back" in json.load(open(os.path.join(t, "disabled.json"))), (r.stdout, r.stderr)
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):
