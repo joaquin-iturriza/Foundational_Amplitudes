@@ -86386,6 +86386,7 @@ entries:
         mom_div, amp_trafos, per_dataset):'
       at: '2026-12-04T17:50:54+00:00'
       by: a5ca8f3ed766c104f
+      checked_at: '2026-12-04T17:51:52+00:00'
     - text: The stored target is (c0 + shift) x Born, times alpha_s(sqrt s)/2pi only for pools generated with alphas_prefactor
         (recipe per_event_alphas)
       src: tools/nlo_virtual_pipeline.py:637-648
@@ -86397,6 +86398,7 @@ entries:
         * (asrun / (2.0 * np.pi)), True return virt_e4, True                    # absolute, no α_s (legacy default)'
       at: '2026-12-04T17:50:54+00:00'
       by: a5ca8f3ed766c104f
+      checked_at: '2026-12-04T17:51:52+00:00'
     - text: c0 is MadLoop's bare UV-renormalized finite part with the IR poles still present (not I-operator subtracted),
         CDR 't Hooft-Veltman, the (4 pi)^eps/Gamma(1-eps) factor pulled out
       src: tools/nlo_conventions.py:24-38
@@ -86410,12 +86412,14 @@ entries:
         c0, not a Catani-Seymour subtracted value.) '
       at: '2026-12-04T17:50:54+00:00'
       by: a5ca8f3ed766c104f
+      checked_at: '2026-12-04T17:51:52+00:00'
     - text: 'Renormalization scale mu_R^2 = s per event (the IR scale of the finite part is MadLoop''s MU_R2 argument, the
         same s: GET_ME_FULL(P, ALPHAS, MU_R2, ...))'
       src: tools/nlo_conventions.py:39
       cited: '3. Renormalization scale:   mu_R^2 = s   per event   (muR2 == s in both .dat files).'
       at: '2026-12-04T17:51:49+00:00'
       by: a5ca8f3ed766c104f
+      checked_at: '2026-12-04T17:51:52+00:00'
     - text: No heavy-quark mass-scheme shift in pools made after D111; older pools store c0 + C_F(3 ln(s/m^2)+5) for their
         first massive final of any kind, except catalog_v3, loop-induced, electroweak and no_shift entries (m=0)
       src: tools/nlo_virtual_pipeline.py:548-562
@@ -86430,9 +86434,13 @@ entries:
         return 0.0 return next((m for m in cfg["m_finals"] if m and m > 0), 0.0)'
       at: '2026-12-04T17:51:51+00:00'
       by: a5ca8f3ed766c104f
+      checked_at: '2026-12-04T17:51:52+00:00'
     - text: Colour constants C_F=4/3, C_A=3, T_F=1/2, gamma_q=3/2 C_F, gamma_g=(11 C_A - 4 T_F n_f)/6 with n_f=5
       src: tools/nlo_conventions.py:110-118
       cited: 'CF = 4.0 / 3.0 CA = 3.0 TF = 0.5  def gamma_quark(): return 1.5 * CF                     # gamma_q = 3/2 C_F  def
         gamma_gluon(nf=5): return (11.0 * CA - 4.0 * TF * nf) / 6.0   # gamma_g = (11 C_A - 4 T_F n_f)/6'
       at: '2026-12-04T17:50:54+00:00'
       by: a5ca8f3ed766c104f
+      checked_at: '2026-12-04T17:51:52+00:00'
+    checked_by: a3cd92b7d31a0193d
+    checked_at: '2026-12-04T17:51:52+00:00'
