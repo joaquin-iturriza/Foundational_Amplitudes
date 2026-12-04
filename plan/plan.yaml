@@ -31074,6 +31074,14 @@ entries:
     text: 2026-12-04 ~20:05 the main session or the next owner resumes worker a18609cd05e5f5890 once CPU job ccj_a11a3d3f58b5
       (slurm 65853558, stale alpha_s delete, still running) ends, because no event fires for it. The worker then rewrites
       the sidecars (write_own_alphas on the two held-out recipes) and submits the q q~ g check CHECK=qqg.
+  - at: '2026-12-04T23:48:36+00:00'
+    text: '2026-12-05 step 28 checks. t t~ held-out parent CPU check FA-ccin2p3-0de765f0 (htc 16G) passed the parent stage:
+      composition, MuPLGATrSlim build, 2 iterations, evaluation, per_process_metrics.json, then entered the sigma stage (loads
+      the parent''s best, 250 steps, validation every 10 over 1411 pools at about 2.5 min each on CPU) and hit its 4 h limit
+      at sigma iteration 112. The A_ft stage was not reached. Fix: the CPU check runs a 2-step sigma stage (scripts/job_kit_cpucheck.sh
+      @29280c450); rerun as FA-ccin2p3-060801d8. Laplacian dry run FA-ccin2p3-643adc6c COMPLETED, but its table came out empty:
+      the 4 ee_uug graphs are in lap_pe.json, the --check reference, and --sidecars writes only graphs outside it. Sent back
+      to worker a081b057f1d0c58d8.'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '26': FA-ccin2p3-493cb709 FA-ccin2p3-b616464c FA-ccin2p3-a6afa204 FA-ccin2p3-26fa9c23 FA-ccin2p3-0b56298f FA-ccin2p3-c8db722f
