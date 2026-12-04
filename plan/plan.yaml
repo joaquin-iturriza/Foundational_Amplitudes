@@ -60135,9 +60135,9 @@ entries:
       - 'within 1.51x: the D749 point stands'
   owner:
     agent: a052f8ccecf951a28
-    state: working
+    state: stopped
     since: '2026-12-04T01:57:09.639000+00:00'
-    state_at: '2026-12-04T03:46:53.045000+00:00'
+    state_at: '2026-12-04T03:51:43.614000+00:00'
     context: 144967
     context_at: '2026-12-04T04:02:04+00:00'
   designs:
@@ -70306,9 +70306,9 @@ entries:
       Joaquin''s call; the reselection check is an entry step'
   owner:
     agent: a04d049c6e97e043b
-    state: working
+    state: stopped
     since: '2026-12-04T02:15:20+00:00'
-    state_at: '2026-12-04T03:47:24.767000+00:00'
+    state_at: '2026-12-04T03:51:09.526000+00:00'
     context: 278006
     context_at: '2026-12-04T04:02:06+00:00'
   designs:
