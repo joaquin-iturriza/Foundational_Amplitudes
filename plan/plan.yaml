@@ -73440,8 +73440,26 @@ entries:
     '17': 'detach ltu_jz_env2 (site env jeanzay FA retry; site pick marks JZ AVOID: setup verify import timed out)'
     '25': '2026-12-05: the trial files keep no val_total (finding 04:50); its eval-only design over the 128 best checkpoints
       follows the D774 reads (step 24)'
-    '24': 'detach ltu_short_submit_jz6 (130 reruns moved to Jean Zay at 03:45: CC''s 98 pending cancelled, CC queue ~22.7
-      h vs JZ ~0.7 h by site pick; 2 done on CC: FA-ccin2p3-aa8f85de, 6c438b51); the run ids replace this on its end'
+    '24': FA-jeanzay-90f3e804 FA-jeanzay-87a39494 FA-jeanzay-51ce3b9d FA-jeanzay-454213b6 FA-jeanzay-7b4da8d2 FA-jeanzay-60a2d0cb
+      FA-jeanzay-001d6d8c FA-jeanzay-169290a6 FA-jeanzay-f6233668 FA-jeanzay-465c47a9 FA-jeanzay-345ba1a1 FA-jeanzay-e54fd88e
+      FA-jeanzay-8581633e FA-jeanzay-77d15fd4 FA-jeanzay-d325a0a0 FA-jeanzay-855932e6 FA-jeanzay-d8ee8e31 FA-jeanzay-812e533c
+      FA-jeanzay-f0a0dd47 FA-jeanzay-ab6a971b FA-jeanzay-9998291d FA-jeanzay-a580fc0b FA-jeanzay-72af4b5d FA-jeanzay-f33451ed
+      FA-jeanzay-99356b8f FA-jeanzay-48555d21 FA-jeanzay-05bb1c6f FA-jeanzay-b8c97c9a FA-jeanzay-2057a6ac FA-jeanzay-f3d6dcf4
+      FA-jeanzay-b77e71d0 FA-jeanzay-4fcebd4a FA-jeanzay-edb81b61 FA-jeanzay-0fded1ec FA-jeanzay-db390f72 FA-jeanzay-96f5c9a4
+      FA-jeanzay-39a26ca0 FA-jeanzay-ee3925b4 FA-jeanzay-74287988 FA-jeanzay-7ab596af FA-jeanzay-a6b3733b FA-jeanzay-582e8e0a
+      FA-jeanzay-4d96696e FA-jeanzay-4d43ea3f FA-jeanzay-6f76df50 FA-jeanzay-8929951d FA-jeanzay-7d43fbc2 FA-jeanzay-48d0ffa5
+      FA-jeanzay-fba45bd3 FA-jeanzay-b0c28bef FA-jeanzay-bfcc8166 FA-jeanzay-90d149ac FA-jeanzay-98e634d9 FA-jeanzay-3086f08e
+      FA-jeanzay-7e24b471 FA-jeanzay-9d12f8e3 FA-jeanzay-596e79d6 FA-jeanzay-624b872e FA-jeanzay-ec51a4e0 FA-jeanzay-b4a757be
+      FA-jeanzay-27aa2acd FA-jeanzay-5345ec91 FA-jeanzay-8c890a09 FA-jeanzay-26655743 FA-jeanzay-5a7a4a70 FA-jeanzay-27ced363
+      FA-jeanzay-78b5c26b FA-jeanzay-18621506 FA-jeanzay-ed5d81df FA-jeanzay-b06e456c FA-jeanzay-f5ef894b FA-jeanzay-abe6f54e
+      FA-jeanzay-66038c7f FA-jeanzay-a4b12866 FA-jeanzay-cc4b8a29 FA-jeanzay-a0ad10f6 FA-jeanzay-98771712 FA-jeanzay-5aa3e556
+      FA-jeanzay-e09784c7 FA-jeanzay-08d58b65 FA-jeanzay-82fb6e98 FA-jeanzay-31c9e5c5 FA-jeanzay-f741c963 FA-jeanzay-23d0137d
+      FA-jeanzay-4b489940 FA-jeanzay-7b11e0f4 FA-jeanzay-a746dbef FA-jeanzay-72c3000f FA-jeanzay-ae05651d FA-jeanzay-ceb5cdd9
+      FA-jeanzay-62fd78ba FA-jeanzay-3775b854 FA-jeanzay-e85377d2 FA-jeanzay-ec6ca6c1 FA-jeanzay-fb356ff3 FA-jeanzay-1aa69772
+      FA-jeanzay-14fde815 FA-jeanzay-220708f3 FA-jeanzay-dad6e1ce FA-jeanzay-d2ab40c5 FA-jeanzay-9526e806 FA-jeanzay-c6e1b143
+      FA-jeanzay-89195262 FA-jeanzay-4ee58eef FA-jeanzay-03c43044 FA-jeanzay-149ff3bf FA-jeanzay-5160ab17 FA-jeanzay-b365fd9f
+      FA-jeanzay-c58a7dc0 FA-jeanzay-4174406a FA-jeanzay-71c408b5 FA-jeanzay-88f871d3 FA-jeanzay-0c540861 FA-jeanzay-d351120b
+      FA-jeanzay-dde20024 FA-jeanzay-9683b0f9  FA-ccin2p3-aa8f85de FA-ccin2p3-6c438b51; the last ones from detach ltu_short_submit_jz6
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -74241,7 +74259,7 @@ entries:
     '16': '2026-12-04T02:51:15+00:00'
     '17': '2026-12-04T02:32:12+00:00'
     '25': '2026-12-04T02:44:16+00:00'
-    '24': '2026-12-04T02:45:22+00:00'
+    '24': '2026-12-04T02:53:29+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
