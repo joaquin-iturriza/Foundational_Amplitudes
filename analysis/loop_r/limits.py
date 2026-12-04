@@ -264,7 +264,7 @@ def collect_one(name, win, tag, kind):
         ini = "gg" if pdg[0] == 21 else "qq"
         m = beta < 0.15
         out["coulomb_fit"] = {"n": int(m.sum()), "expect_A": float(COULOMB[ini] * np.pi ** 2),
-                              "what": "beta c0 = A + B beta + C beta^2, beta < 0.15"}
+                              "what": "beta c0 = A + B beta + C beta^2, beta < 0.15; coef and err in the order C, B, A (np.polyfit, highest power first)"}
         if m.sum() > 50:
             out["coulomb_fit"]["coef"], out["coulomb_fit"]["err"] = _fit(beta[m], beta[m] * c0[m])
         m = rs > 2000
