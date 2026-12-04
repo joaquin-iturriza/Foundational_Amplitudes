@@ -76002,7 +76002,9 @@ entries:
     '30': FA-ccin2p3-3f2ccc74
     '18': detach ltu_maitre_ftTL_drive (drive.py, 9 of 10 searches at 8 observed; u u~ -> d d~ 10^2 has 3 trials on lxplus
       FA-lxplus-8ee760e4 2abe98fe 3823b53f)
-    '31': FA-ccin2p3-26926d46
+    '31': 'FA-jeanzay-93815016 FA-jeanzay-b0afc204 FA-jeanzay-5d772aa8 FA-jeanzay-22934c79 FA-jeanzay-51f4e89e FA-jeanzay-ef99d414
+      FA-jeanzay-3b3b73a6 FA-jeanzay-2a753caa FA-jeanzay-6dfd765a FA-jeanzay-1ee16490 FA-jeanzay-d9f0643f FA-jeanzay-f6537596
+      FA-jeanzay-4eae15fa FA-jeanzay-b45c73ac FA-jeanzay-caf9c5a0 '
     '32': detach ltu_vb_widen_drive
     '34': step 32 and step 33
     '33': FA-ccin2p3-358bab02
@@ -77224,7 +77226,7 @@ entries:
     '29': '2026-12-04T12:41:05+00:00'
     '32': '2026-12-04T15:51:42+00:00'
     '18': '2026-12-04T15:34:51+00:00'
-    '31': '2026-12-04T16:32:10+00:00'
+    '31': '2026-12-04T17:14:58+00:00'
     '34': '2026-12-04T15:55:59+00:00'
     '33': '2026-12-04T16:22:12+00:00'
   brief_quotes:
