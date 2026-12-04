@@ -75307,6 +75307,8 @@ entries:
     '30': FA-jeanzay-8618318d
     '31': FA-ccin2p3-3fcab1d1
     '32': 'the next owner: D791/D792 released it; configs, design and review not started (hand-off step 4)'
+    '18': detach ltu_maitre_ftTL_drive (drive.py, 9 of 10 searches at 8 observed; u u~ -> d d~ 10^2 has 3 trials on lxplus
+      FA-lxplus-8ee760e4 2abe98fe 3823b53f)
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -76470,6 +76472,7 @@ entries:
     '29': '2026-12-04T12:41:05+00:00'
     '32': '2026-12-04T15:03:55+00:00'
     '31': '2026-12-04T15:31:38+00:00'
+    '18': '2026-12-04T15:34:51+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
