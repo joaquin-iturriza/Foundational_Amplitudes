@@ -86280,6 +86280,8 @@ entries:
       on recipes ho2_T, ho2_TL, ho2_TLL_* and ho2_probe_* as a CPU job on each site; D395 CPU launch-path check (scripts/job_config_smoke_cpu.sh)
       on sweep_config_ho2_pre_TLL_uugg and sweep_config_ho2_scr_uugg_n1000; submit after Joaquin''s GPU go (~281 GPU-h, bound
       431), D788''s storyline and D796''s KIT rerun'
+    4: 'No number derived from KIT''s two-loop files enters a tracked file: plan.py keeps kit_twoloop_data''s free-text fields
+      in a gitignored file under backups/ with a pointer in plan.yaml; scrub the g g -> H H noise numbers from plan.yaml now'
   done_when: null
   notes_ref: null
   match: kit_twoloop_*
@@ -86487,6 +86489,11 @@ entries:
       if:
       - 'checks pass: wait for the go, then site pick and submit parents + scratch together'
       - 'a check fails: fix in trunk, rerun the check'
+    4:
+      feeds: keeping D809's 'not in any way made public'
+      if:
+      - 'a test write of a KIT-derived number lands only in backups/: done'
+      - 'it reaches plan.yaml: fix again'
   step_waits:
     '2': the main session's cold read of the redrawn histograms (backups/kit_2026-12-04/figs/uugg_H2_hist.png, uugg_born_ratio_hist.png),
       handed back at 35aaff1ec
