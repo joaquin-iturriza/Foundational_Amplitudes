@@ -1,0 +1,287 @@
+"""Which universal one-loop terms survive in V/B on our own one-loop pools (plan loop_r; Joaquin 2026-12-04, D805:
+"we want something a la R that handles loops"). Truth only, no model.
+
+Per pool, per event: c0 = V/B (the stored target over its Born sidecar; divided by alpha_s(sqrt s)/2pi for pools made
+with per_event_alphas; minus C_F(3 ln(s/m^2)+5) for pools made before D111 that stored it), mu^2 = s
+(tools/nlo_conventions.py). Against it, the closed-form universal terms:
+  * massless legs, colour correlations known (<= 3 coloured partons, or u u~ -> d d~ through one s-channel gluon):
+    U = -<I>_0/B, the eps^0 part of Catani-Seymour's I-operator at mu^2 = s,
+        U = sum_{I != J} (T_I.T_J / T_I^2) [T_I^2 (l_IJ^2/2 - pi^2/3) + gamma_I l_IJ + gamma_I + K_I],  l_IJ = ln(s/s_IJ),
+    and the residual r = c0 - U (flat in every limit when I's logs are all that grows);
+  * five coloured partons (u u~ -> d d~ g): the limit coefficients, colour-diagonal there: soft gluon,
+    c0 ~ -C_A ln^2(1/x_g); quark-gluon collinear, c0 ~ T_q.T_g ln^2(s/s_qg) = -C_A/2 ln^2(s/s_qg);
+  * a heavy pair at threshold (Coulomb): beta c0 -> -<T_Q.T_Qbar> pi^2 (colour singlet C_F, octet -1/6, g g -> t t~ at
+    threshold 2/7 singlet + 5/7 octet);
+  * a heavy pair at high energy (Sudakov): c0 ~ a L^2 + b L + c, L = ln(s/m_t^2), expected a = C_F (one C_F/2 per heavy
+    leg; an expectation from colour conservation).
+
+    python3 analysis/loop_r/limits.py collect   # a CPU job on CC (site_python) -> data/limits.json
+    python3 analysis/loop_r/limits.py summary   # the fitted coefficients against their closed forms (last line JSON)
+    python3 analysis/loop_r/limits.py plot      # tools/plot.py specs -> figs/
+"""
+import glob
+import json
+import os
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+OUT = os.path.join(HERE, "data", "limits.json")
+FIGS = os.path.join(HERE, "figs")
+
+CF, CA, TR, NF = 4.0 / 3.0, 3.0, 0.5, 5
+GAM = {"q": 1.5 * CF, "g": (11 * CA - 4 * TR * NF) / 6.0}
+KAP = {"q": (3.5 - np.pi ** 2 / 6) * CF, "g": (67.0 / 18 - np.pi ** 2 / 6) * CA - 10.0 / 9 * TR * NF}
+CAS = {"q": CF, "g": CA}
+D111 = "2026-10-24T15:22"   # pools made before it stored the mass-scheme shift (tools/nlo_virtual_pipeline.stored_shift_mass)
+
+# name, window, file tag, kind: "I" exact I-operator, "soft" limit coefficients, "heavy" Coulomb + Sudakov
+POOLS = [
+    ("ee_uu_nlo", "25-1000", "", "I"),                      # control: c0 = C_F(pi^2-8) at every event
+    ("v4_epem_ccxg_nlo", "30-6000", "", "I"),
+    ("uubar_Zg_nlo", "96-1000", "", "I"),
+    ("uubar_ddbar_qcdborn_nlo", "25-1000", "", "I"),
+    ("uubar_ZZ_nlo", "192-1000", "", "I"),
+    ("uubar_ddbarg_qcdborn_nlo", "25-1000", "_smix", "soft"),
+    ("v4_ddx_ttx_nlo__thr", "345-431", "", "heavy"),
+    ("v4_ddx_ttx_nlo__hi", "431-50000", "", "heavy"),
+    ("uubar_ttbar_qcdborn_nlo", "345-1000", "", "heavy"),
+    ("v4_gg_ttx_nlo__thr", "345-431", "", "heavy"),
+    ("v4_gg_ttx_nlo__hi", "431-50000", "", "heavy"),
+    ("gg_ttbar_nlo", "345-1000", "", "heavy"),
+]
+# -<T_Q.T_Qbar> of the heavy pair's colour state at threshold, by the initial state
+COULOMB = {"qq": -1.0 / 6, "gg": 2.0 / 7 * CF + 5.0 / 7 * (CF - CA / 2), "ee": CF}
+# u u~ -> d d~ through one s-channel gluon: <T_I.T_J>/B in the row order (u, u~, d, d~), from explicit SU(3) generators
+# (colour conservation: every row sums to 0); self-checked in _cmatrix
+_UUDD = np.array([[CF, 1 / 6, -7 / 6, -1 / 3], [1 / 6, CF, -1 / 3, -7 / 6],
+                  [-7 / 6, -1 / 3, CF, 1 / 6], [-1 / 3, -7 / 6, 1 / 6, CF]])
+
+
+def _dot(a, b):
+    return a[..., 0] * b[..., 0] - (a[..., 1:] * b[..., 1:]).sum(-1)
+
+
+def ctype(pdg):
+    a = abs(int(pdg))
+    return "q" if 1 <= a <= 6 else "g" if a == 21 else None
+
+
+def _cmatrix(pdg):
+    """<T_I.T_J>/B over the coloured legs (indices into the row), None when the Born's colour is not one structure."""
+    col = [i for i, p in enumerate(pdg) if ctype(p)]
+    ty = [ctype(pdg[i]) for i in col]
+    if len(col) == 2:
+        M = np.array([[CF, -CF], [-CF, CF]]) if ty == ["q", "q"] else None
+    elif len(col) == 3 and sorted(ty) == ["g", "q", "q"]:
+        M = np.array([[CAS[a] if i == j else (CA / 2 - CF if a == b == "q" else -CA / 2)
+                       for j, b in enumerate(ty)] for i, a in enumerate(ty)])
+    elif list(pdg) == [2, -2, 1, -1]:
+        M = _UUDD
+    else:
+        M = None
+    if M is not None:
+        assert np.allclose(M.sum(1), 0), "colour conservation"
+    return col, ty, M
+
+
+def u_ioperator(p, pdg, s):
+    """U = -<I>_0/B per event (massless coloured legs, mu^2 = s)."""
+    col, ty, M = _cmatrix(pdg)
+    U = np.zeros(len(s))
+    for a, I in enumerate(col):
+        for b, J in enumerate(col):
+            if a == b:
+                continue
+            l = np.log(s / np.abs(2 * _dot(p[:, I], p[:, J])))
+            t = ty[a]
+            U += M[a, b] / CAS[t] * (CAS[t] * (l ** 2 / 2 - np.pi ** 2 / 3) + GAM[t] * l + GAM[t] + KAP[t])
+    return U
+
+
+def _fit(x, y, deg=2, nboot=200, seed=0):
+    """least-squares polynomial coefficients (highest first) and their bootstrap std over events"""
+    c = np.polyfit(x, y, deg)
+    rng = np.random.default_rng(seed)
+    bs = [np.polyfit(x[i], y[i], deg) for i in (rng.integers(0, len(x), len(x)) for _ in range(nboot))]
+    return [float(v) for v in c], [float(v) for v in np.std(bs, 0)]
+
+
+def _binned(x, ys, nb=12, logx=True):
+    """equal-count bins of x: median x, n and the 16/50/84% quantiles of each y"""
+    o = np.argsort(x)
+    out = {"x": [], "n": []}
+    for idx in np.array_split(o, nb):
+        out["x"].append(float(np.median(x[idx])))
+        out["n"].append(int(idx.size))
+        for k, y in ys.items():
+            for q in (16, 50, 84):
+                out.setdefault(f"{k}_q{q}", []).append(float(np.percentile(y[idx], q)))
+    return out
+
+
+def _load(name, win, tag):
+    import datagen
+    sys.path.insert(0, os.path.join(os.getcwd(), "tools"))
+    import nlo_conventions as C
+    rows, born, used = [], [], []
+    for role, d in (("train", datagen.train_cache_dir()), ("val", datagen.frozen_dir()), ("test", datagen.frozen_dir())):
+        f = os.path.join(d, f"{name}_{win}GeV_{role}{tag}_amplitudes.npy")
+        bp = f[:-4] + ".born.npy"
+        if not (os.path.exists(f) and os.path.exists(bp)):
+            continue
+        a = np.asarray(np.load(f, mmap_mode="r"), dtype=np.float64)
+        b = np.asarray(np.load(bp, mmap_mode="r"), dtype=np.float64).reshape(-1)
+        assert b.size == len(a), f"{bp}: {b.size} rows, pool {len(a)}"
+        rec = f + ".recipe.json"
+        r = json.load(open(rec)) if os.path.exists(rec) else {}
+        rows.append(a); born.append(b); used.append({"file": os.path.basename(f), "n": len(a),
+                                                       "per_event_alphas": bool(r.get("per_event_alphas")),
+                                                       "created": r.get("created"), "m_finals": r.get("m_finals")})
+    assert rows, f"no pool with a Born sidecar for {name}_{win}{tag}"
+    a, b = np.concatenate(rows), np.concatenate(born)
+    n = (a.shape[1] - 1) // 5
+    p = a[:, :4 * n].reshape(-1, n, 4)
+    pdg = [int(v) for v in a[0, 4 * n:5 * n]]
+    assert np.all(a[:, 4 * n:5 * n] == a[0, 4 * n:5 * n]), "one PDG row per pool"
+    P = p[:, 0] + p[:, 1]
+    s = _dot(P, P)
+    c0 = a[:, -1] / b
+    # per-role conventions, applied row by row
+    i0 = 0
+    for u in used:
+        sl = slice(i0, i0 + u["n"]); i0 += u["n"]
+        if u["per_event_alphas"]:
+            c0[sl] /= C.alphas_1loop(np.sqrt(s[sl])) / (2 * np.pi)
+        m = next((m for m in (u["m_finals"] or []) if m and m > 0), 0.0)
+        u["shift"] = bool(m and u["created"] and u["created"][:16] < D111 and not name.startswith("v3_"))
+        if u["shift"]:
+            c0[sl] -= C.heavy_quark_scheme_shift(s[sl], m)
+    return p, pdg, s, c0, used
+
+
+def collect_one(name, win, tag, kind):
+    p, pdg, s, c0, used = _load(name, win, tag)
+    out = {"pdg": pdg, "files": used, "n": int(len(s)), "c0_median": float(np.median(c0))}
+    rs = np.sqrt(s)
+    out["sqrts"] = {"lo": float(rs.min()), "hi": float(rs.max())}
+    P = p[:, 0] + p[:, 1]
+    col = [i for i, q in enumerate(pdg) if ctype(q)]
+    if kind in ("I", "soft"):
+        pairs = [(i, j) for k, i in enumerate(col) for j in col[k + 1:] if not (i < 2 and j < 2)]
+        y = np.stack([np.abs(2 * _dot(p[:, i], p[:, j])) / s for i, j in pairs], 1)
+        ymin, which = y.min(1), y.argmin(1)
+        ys = {"c0": c0}
+        if kind == "I":
+            out["has_U"] = _cmatrix(pdg)[2] is not None
+            U = u_ioperator(p, pdg, s)
+            ys["r"] = c0 - U
+            out["U_median"] = float(np.median(U))
+        out["ymin"] = _binned(ymin, ys)
+        out["sqrts_bins"] = _binned(rs, ys)
+        g = [i for i in col if i >= 2 and ctype(pdg[i]) == "g"]
+        if len(g) == 1:
+            g = g[0]
+            xg = 2 * _dot(p[:, g], P) / s
+            out["xg"] = _binned(xg, ys)
+            # soft: a gluon well apart from every coloured leg, c0 against L = ln(1/x_g)
+            ang = np.stack([s * np.abs(2 * _dot(p[:, g], p[:, k])) / (4 * _dot(p[:, g], P) * _dot(p[:, k], P))
+                            for k in col if k != g], 1).min(1)
+            m = (xg < 0.1) & (ang > 0.1)
+            out["soft_fit"] = {"n": int(m.sum()), "xg_min": float(xg[m].min()) if m.any() else None,
+                               "expect_a": -CA, "what": "c0 = a L^2 + b L + c, L = ln(1/x_g); x_g < 0.1, min angle factor > 0.1"}
+            if m.sum() > 50:
+                out["soft_fit"]["coef"], out["soft_fit"]["err"] = _fit(np.log(1 / xg[m]), c0[m])
+                if "r" in ys:
+                    out["soft_fit"]["coef_r"], out["soft_fit"]["err_r"] = _fit(np.log(1 / xg[m]), ys["r"][m])
+            # quark-gluon collinear: the smallest pair is (quark, gluon), the gluon hard
+            qg = np.array([g in pr and ctype(pdg[pr[0] if pr[1] == g else pr[1]]) == "q" for pr in pairs])
+            m = qg[which] & (xg > 0.2) & (ymin < 1e-2)
+            out["coll_fit"] = {"n": int(m.sum()), "ymin_min": float(ymin[m].min()) if m.any() else None,
+                               "expect_a": -CA / 2, "what": "c0 = a l^2 + b l + c, l = ln(s/s_qg); min pair (q,g), x_g > 0.2, y < 1e-2"}
+            if m.sum() > 50:
+                out["coll_fit"]["coef"], out["coll_fit"]["err"] = _fit(np.log(1 / ymin[m]), c0[m])
+                if "r" in ys:
+                    out["coll_fit"]["coef_r"], out["coll_fit"]["err_r"] = _fit(np.log(1 / ymin[m]), ys["r"][m])
+    if kind == "heavy":
+        t = [i for i, q in enumerate(pdg) if abs(q) == 6]
+        m2 = _dot(p[:, t[0]], p[:, t[0]])
+        beta = np.sqrt(np.clip(1 - 4 * m2 / s, 0, None))
+        L = np.log(s / m2)
+        out["m_t"] = float(np.sqrt(np.median(m2)))
+        out["beta"] = _binned(beta, {"c0": c0, "bc0": beta * c0})
+        out["L"] = _binned(L, {"c0": c0})
+        ini = "gg" if pdg[0] == 21 else "qq"
+        m = beta < 0.15
+        out["coulomb_fit"] = {"n": int(m.sum()), "expect_A": float(COULOMB[ini] * np.pi ** 2),
+                              "what": "beta c0 = A + B beta + C beta^2, beta < 0.15"}
+        if m.sum() > 50:
+            out["coulomb_fit"]["coef"], out["coulomb_fit"]["err"] = _fit(beta[m], beta[m] * c0[m])
+        m = rs > 2000
+        out["sudakov_fit"] = {"n": int(m.sum()), "expect_a": CF, "what": "c0 = a L^2 + b L + c, L = ln(s/m_t^2), sqrt s > 2 TeV"}
+        if m.sum() > 50:
+            out["sudakov_fit"]["coef"], out["sudakov_fit"]["err"] = _fit(L[m], c0[m])
+    return out
+
+
+def site_collect():
+    out = {}
+    for name, win, tag, kind in POOLS:
+        try:
+            out[name + tag] = dict(collect_one(name, win, tag, kind), kind=kind)
+        except (AssertionError, FileNotFoundError) as e:
+            out[name + tag] = {"error": str(e)}
+    return out
+
+
+SITE = r'''
+import json, sys
+from analysis.loop_r.limits import site_collect
+print("LOOPR " + json.dumps(site_collect()))
+'''
+
+
+def collect():
+    sys.path.insert(0, ROOT)
+    from analysis.common.readers import site_python
+    d = site_python(SITE, [], "LOOPR", job=True, timeout=3000)
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    json.dump(d, open(OUT, "w"), indent=1)
+    print(json.dumps(summary(d)))
+
+
+def summary(d):
+    out = {}
+    for k, v in d.items():
+        if "error" in v:
+            out[k] = v["error"]
+            continue
+        e = {"n": v["n"], "c0_median": v["c0_median"]}
+        for f in ("soft_fit", "coll_fit", "coulomb_fit", "sudakov_fit"):
+            if f in v and "coef" in v[f]:
+                i = 2 if f == "coulomb_fit" else 0   # the constant A of beta c0, else the L^2 coefficient
+                e[f] = {"a": v[f]["coef"][i], "a_err": v[f]["err"][i], "n": v[f]["n"],
+                        "expect": v[f].get("expect_a", v[f].get("expect_A"))}
+                if "coef_r" in v[f]:
+                    e[f]["a_resid"], e[f]["a_resid_err"] = v[f]["coef_r"][0], v[f]["err_r"][0]
+        if "ymin" in v and "r_q50" in v["ymin"]:
+            for key in ("ymin", "xg"):
+                if key in v:
+                    e[f"{key}_range_c0"] = float(np.ptp(v[key]["c0_q50"]))
+                    e[f"{key}_range_r"] = float(np.ptp(v[key]["r_q50"]))
+        out[k] = e
+    return out
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "collect":
+        collect()
+    elif cmd == "summary":
+        print(json.dumps(summary(json.load(open(OUT)))))
+    elif cmd == "plot":
+        plot()
+    else:
+        sys.exit(__doc__)
