@@ -69521,6 +69521,7 @@ entries:
     '25': the driver detach zng123_lr_search3 (Jean Zay sync, then drive.py over the six searches; its DONE/FAIL event when
       all 48 trials end)
     '26': FA-ccin2p3-b5017ee7 FA-jeanzay-e7b8c843
+    '27': FA-ccin2p3-b5017ee7 FA-jeanzay-e7b8c843
   handoff:
     state: '2026-12-04 ~02:30. D771 Z+1g..3g lr-only searches (configs sweep/sweep_config_zng{1,2,3}_{lloca,slim}_lr_search.yaml
       @c1dc42933, design PASS; windows [c/3,3c], c = 2e-3 / 4e-3 / 6e-3 at n=1/2/3, same for both networks, reasons in each
@@ -69871,6 +69872,7 @@ entries:
     '24': '2026-12-03T23:38:57+00:00'
     '25': '2026-12-04T00:14:00+00:00'
     '26': '2026-12-04T03:11:16+00:00'
+    '27': '2026-12-04T03:11:17+00:00'
   blocks: closing the slim-speed gap against his figure
   blocks_steps: *id003
 - id: loop_transfer_uudd
