@@ -107,6 +107,14 @@ def sweep_of(fam, a, p, k):
     return f"{fam}{a}_{p}_d{k}"
 
 
+def cell_sweeps(fam, a, p, k):
+    """The searches a cell may be read from, in order: its sweep_of, then, at the rerun's D_train 10^3.5 and 10^4, the
+    8000-step search, read until the 16000-step one has a test read (Joaquin 2026-12-04 'Until we have the 16k results
+    use the 8k ones'); a figure marks the 8000-step cells there."""
+    s = sweep_of(fam, a, p, k)
+    return [s, f"{fam}{a}_{p}_d{k}"] if s.endswith(f"16k_{p}_d{k}") else [s]
+
+
 def steps_of(sweep):
     """The training steps of a search (its config's single-fidelity t_steps), None when it has no config."""
     import yaml
@@ -137,12 +145,12 @@ def tags():
     for p in PROBES:
         for a in ARMS:
             for k in KS:
-                s = sweep_of(FAM, a, p, k)
-                b = best(s)
-                if b is None:
-                    continue
-                for sfx in list(SEEDS.values()) + (list(PSEEDS.values()) if a == "ftT" else []):
-                    want[f"{s}__{b[0]}{sfx}"] = p
+                for s in cell_sweeps(FAM, a, p, k):
+                    b = best(s)
+                    if b is None:
+                        continue
+                    for sfx in list(SEEDS.values()) + (list(PSEEDS.values()) if a == "ftT" else []):
+                        want[f"{s}__{b[0]}{sfx}"] = p
     return want
 
 
@@ -430,7 +438,8 @@ def sofar():
     parent's zero shot (data/transfer_zeroshot.json, zeroshot()) a dashed horizontal line in its fine-tune's colour. Numbers
     in data/transfer_sofar.json, the first run's (per-process standardization; data/transfer_read.npz) beside them.
     Training steps differ by cell (each cell's own, recorded as "steps"): the rerun's D_train 10^3.5 and 10^4 cells are
-    the 16000-step searches (sweep_of), drawn on a dotted segment with their own legend key."""
+    the 16000-step searches (sweep_of), drawn on a dotted segment with their own legend key; a cell whose 16000-step
+    search has no test read yet shows its 8000-step search instead, on a dashed segment with its own key (cell_sweeps)."""
     import matplotlib.pyplot as plt
     import plot_style as ps
     STY = {"scr": dict(color=ps.C.blue, marker="o"), "scrvb": dict(color=ps.C.orange, marker="s"),
@@ -447,18 +456,20 @@ def sofar():
     os.makedirs(FIG, exist_ok=True)
     for p in PROBES:
         fig, ax = ps.figure(1)
-        any_part = any16 = False
+        any_part = any16 = any8 = False
         for a in STY:
             for which, (fam, f) in runs.items():
                 z = np.load(os.path.join(HERE, "data", f))
                 m, lo, hi, n, steps = [], [], [], [], []
                 for k in KS:
-                    s = sweep_of(fam, a, p, k)
+                    for s in cell_sweeps(fam, a, p, k):   # the 16000-step search once it has a read, else the 8000-step one
+                        b = best(s)
+                        # seeds 42-44: the search's first-8 best and its two reruns; only those with a test read count
+                        ts = [t for t in ([f"{s}__{b[0]}{x}" for x in SEEDS.values()] if b else [])
+                              if f"{t}/vt" in z.files]
+                        if ts:
+                            break
                     steps.append(steps_of(s))
-                    b = best(s)
-                    # seeds 42-44: the search's first-8 best and its two reruns; only those with a test read count
-                    ts = [t for t in ([f"{s}__{b[0]}{x}" for x in SEEDS.values()] if b else [])
-                          if f"{t}/vt" in z.files]
                     vs = [measures(z[f"{t}/vt"], z[f"{t}/vp"], z[f"{t}/born"])["med_abs_ln"] for t in ts]
                     st = seed_stats(vs) if vs else None
                     m.append(st["median"] if st else np.nan)
@@ -469,16 +480,20 @@ def sofar():
                     full = [i for i, c in enumerate(n) if c >= 3]
                     part = [i for i, c in enumerate(n) if 0 < c < 3]
                     m = np.array(m)
-                    i8 = [i for i, t in enumerate(steps) if t != 16000]
-                    i16 = [i for i, t in enumerate(steps) if t == 16000 and n[i]]
+                    # the design's horizon (2816, 4576, 8000 steps at 10^2..10^3) solid; at 10^3.5 and 10^4 each cell
+                    # joins the previous point dotted when it ran 16000 steps, dashed when it is the 8000-step stand-in
+                    i8 = [i for i in range(len(KS)) if KS[i] < 7]
                     ax.plot(d[i8], m[i8], ls="-", label=SHORT[a], markevery=[j for j, i in enumerate(i8) if i in full],
                             **STY[a])
-                    if i16:   # 16000-step cells: a dotted segment from the last 8000-step point, so the compute change shows
-                        seg = i8[-1:] + i16
-                        ax.plot(d[seg], m[seg], ls=":", color=STY[a]["color"])
-                        f16 = [i for i in i16 if i in full]
-                        ax.plot(d[f16], m[f16], ls="none", **STY[a])
-                        any16 = True
+                    for i in range(len(KS)):
+                        if KS[i] < 7 or not n[i]:
+                            continue
+                        prev = [j for j in range(i) if n[j]][-1:]
+                        ax.plot(d[prev + [i]], m[prev + [i]], ls=":" if steps[i] == 16000 else "--", color=STY[a]["color"])
+                        if i in full:
+                            ax.plot(d[[i]], m[[i]], ls="none", **STY[a])
+                        any16 = any16 or steps[i] == 16000
+                        any8 = any8 or steps[i] != 16000
                     # a cell with fewer than 3 seeds read: open marker (repo-reviewer f407d0b67)
                     # white face on top of every line: an open marker stays open where filled ones of other arms overlap it
                     ax.plot(d[part], np.array(m)[part], ls="none", mfc="white", mew=1.0, ms=1.4 * plt.rcParams["lines.markersize"], zorder=10, **STY[a])
@@ -491,6 +506,8 @@ def sofar():
                 ax.plot(d[[0, -1]], [zs[a]["med_abs_ln"]] * 2, color=STY[a]["color"], ls="--", label=ZSHORT[a])
         if any16:   # legend key for the 16000-step segment
             ax.plot([], [], ls=":", color="grey", label=r"$N_{\rm steps}=16000$")
+        if any8:   # legend key for the 8000-step stand-ins at 10^3.5, 10^4
+            ax.plot([], [], ls="--", color="grey", label=r"$N_{\rm steps}=8000$")
         if any_part:   # legend key for the open markers
             ax.plot([], [], ls="none", marker="o", mfc="none", color="grey", label=r"$n_{\rm seed}<3$")
         ax.set_xscale("log"); ax.set_yscale("log")
