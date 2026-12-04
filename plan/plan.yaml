@@ -70301,12 +70301,10 @@ entries:
     withdrawn_why: 'D296/D298: making the sign head work and checking another selection objective is ours to explore, not
       Joaquin''s call; the reselection check is an entry step'
   owner:
-    agent: ac02a16a985b5fa39
-    state: closed
-    since: '2026-12-04T05:12:40.880000+00:00'
-    state_at: '2026-12-04T05:52:14.508000+00:00'
-    context: 270339
-    context_at: '2026-12-04T05:52:16+00:00'
+    agent: ab88f0167d0a4fa4c
+    state: working
+    since: '2026-12-04T06:09:20.077000+00:00'
+    state_at: '2026-12-04T06:09:20.077000+00:00'
   designs:
   - at: '2026-11-28T19:44:10+00:00'
     question: 'Step 1 (CPU, no training): on the one-loop pools this transfer study would use (u u~ -> d d~ QCD virtual 25-1000
