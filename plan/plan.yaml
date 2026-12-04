@@ -86953,6 +86953,14 @@ entries:
     decision: D805
     withdrawn_at: '2026-12-04T17:42:38+00:00'
     withdrawn_why: D805 (his 2026-12-04 message) authorises the entry; the ask was only a vehicle for creating it
+  - ask: 'Scope: cover the 35 one-loop processes with four or more coloured legs now (colour-correlated Borns), or start with
+      the 57 the factor handles?'
+    at: '2026-12-04T23:54:55+00:00'
+    searched: D805 read; it approves the entry but names no coverage of multi-colour-structure processes
+    prior: 'no earlier result (searched results.tex for colour-correlated, plan loop_r); D805: "we want something a la R that
+      handles loops"'
+    blocks: nothing
+    blocks_steps: &id003 []
   owner:
     agent: a087b39706d9b704f
     state: stopped
@@ -87207,3 +87215,11 @@ entries:
     units: null
     start: '2026-12-04T18:01:40+00:00'
     at: '2026-12-04T18:01:40+00:00'
+  ask: 'Scope: cover the 35 one-loop processes with four or more coloured legs now (colour-correlated Borns), or start with
+    the 57 the factor handles?'
+  waiting_since: '2026-12-04T23:54:55+00:00'
+  searched: D805 read; it approves the entry but names no coverage of multi-colour-structure processes
+  ask_prior: 'no earlier result (searched results.tex for colour-correlated, plan loop_r); D805: "we want something a la R
+    that handles loops"'
+  blocks: nothing
+  blocks_steps: *id003
