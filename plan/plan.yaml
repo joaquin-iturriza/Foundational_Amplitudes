@@ -86223,14 +86223,15 @@ entries:
   next:
     2: 'Main session: cold-read and send Joaquin the two redrawn u u~ g g histograms (backups/kit_2026-12-04/figs/uugg_H2_hist.png,
       uugg_born_ratio_hist.png) beside the versions they replace (scratchpad oldfigs/), with their captions and Changed points'
-    3: 'Two-loop transfer study (D811, D812, D814, D816): branch kit2l_transfer @6adcfdbab (worktrees/wt-kit2l-transfer, not
-      merged): sweep/gen_ho2.py writes 83 configs + 10 recipes (8 trials over [c/10,10c], batch over every batch_space choice;
-      parents one run at lr 0.00133; seed-43 parent reruns built after the ho2_ftT searches, at their best HPs, seeds 42-44);
-      neutral names; tools/audit_pools.py audits KIT-layout pools. Files on CC, Jean Zay, lxplus at DATA_DIR/ho_amp (sha256
-      = local, 600/700). Cost ~281 GPU-h (bound 431) with the main session for Joaquin''s go. Waiting: repo-reviewer a3bd1940823455648
-      re-check and design-reviewer abed32a49dd9b77b6 re-check (wording: data-derived noise figures removed). Then merge, push,
-      remove worktree, site sync, audit_pools on ho2_* recipes (CPU job), D395 CPU check on a TLL parent and a scratch config;
-      submit after Joaquin''s GPU go, D788''s storyline and D796''s KIT rerun'
+    3: 'Two-loop transfer study (D811, D812, D814, D816): merged into trunk 7cfe1bbc8 (configs sweep/sweep_config_ho2_*.yaml
+      by sweep/gen_ho2.py, 83 = 76 searches + 7 parents; seed-43 parent reruns built after the ho2_ftT searches at their best
+      HPs, seeds 42-44), kit2l_checks merged 334dfefc8, worktrees removed; design passed 2026-12-04 20:28 (abed32a49dd9b77b6);
+      repo-reviewer a3bd1940823455648 passed 6adcfdbab, 1d591eafc. Files on CC, Jean Zay, lxplus at DATA_DIR/ho_amp (sha256
+      = local). Trunk not yet on origin: the KIT value guard misfires on an arXiv id cited at analysis/kit_twoloop/checks.py:69,
+      being fixed by mechanical-worker a9c557529037f448b, which then publishes trunk. Then: site sync; tools/audit_pools.py
+      on recipes ho2_T, ho2_TL, ho2_TLL_* and ho2_probe_* as a CPU job on each site; D395 CPU launch-path check (scripts/job_config_smoke_cpu.sh)
+      on sweep_config_ho2_pre_TLL_uugg and sweep_config_ho2_scr_uugg_n1000; submit after Joaquin''s GPU go (~281 GPU-h, bound
+      431), D788''s storyline and D796''s KIT rerun'
   done_when: null
   notes_ref: null
   match: kit_twoloop_*
@@ -86436,12 +86437,11 @@ entries:
     3:
       feeds: whether tree, one-loop and other two-loop pretraining lower the two-loop data needed (D811, D812)
       if:
-      - 'reviewers pass: merge, push, sync, audit, D395 check'
-      - 'reviewer blocks: fix on kit2l_transfer, continue that reviewer'
+      - 'checks pass: wait for the go, then site pick and submit parents + scratch together'
+      - 'a check fails: fix in trunk, rerun the check'
   step_waits:
     '2': the main session's cold read of the redrawn histograms (backups/kit_2026-12-04/figs/uugg_H2_hist.png, uugg_born_ratio_hist.png),
       handed back at 35aaff1ec
-    '3': agent a9c557529037f448b
   step_waits_at:
     '1': '2026-12-04T20:14:53+00:00'
     '2': '2026-12-04T18:12:00+00:00'
