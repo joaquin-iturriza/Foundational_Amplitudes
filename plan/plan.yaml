@@ -70486,6 +70486,10 @@ entries:
       emission scales F=K prod s0/(q_perp^2), q_perp^2 = min s_ak s_bk/s_ab + m_k^2, no IDEN; A7 mass dimension F=K (shat/s0)^(4-N)
       e^(-c_p), no IDEN; A2 antenna F=K/IDEN (shat/s0)^(4-N) N_c^(L+n_g) R, IDEN=864; K=(4pi alpha_s)^n_s (4pi alpha)^n_e,
       alpha=1/132.507, s0=1 GeV^2. A1/A7 have no target_physics_iden key (predate D706''s default true).'
+    deferred:
+      why: 'SUPERSEDED: formulas went into the subsection rewritten at 17:46 and sent 12-03 19:03Z (D763 ''fine to rewrite
+        the equations here'')'
+      at: '2026-12-04T15:00:30+00:00'
   - at: '2026-12-03T16:15:36+00:00'
     text: '2026-12-03 ~19:00 local. Joaquin: ''I didn''t ask you to change the labels of the curves in the preprocessing figures,
       why would you do that?''. Cause: the split for the draft introduced draft names (DRAFT_NAMES, previous owner) and I
