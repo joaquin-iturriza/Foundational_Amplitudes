@@ -73430,10 +73430,8 @@ entries:
     '13': detach ltu_fttvb_drive2 (ftTvb d4-d6 searches; restarted 22:05 with the node exclude)
     '15': detach ltu_hz16k_drive4 (30 searches 16000 steps; restarted with --retry-failed '.' after 12 trials were lost on
       ccwgslurm0106)
-    '14': FA-jeanzay-b81893d0 FA-jeanzay-018bbeda FA-jeanzay-a5c0f8a4 FA-jeanzay-d23c5c8a FA-jeanzay-9d2f6823 FA-jeanzay-482251c4
-      FA-jeanzay-dfdba515 FA-jeanzay-6a28f125 FA-jeanzay-128db2b0 FA-jeanzay-28699cfc FA-jeanzay-56d694f2 FA-jeanzay-7773d196
-      FA-jeanzay-76087428 FA-jeanzay-8a005184 FA-jeanzay-22708507 FA-jeanzay-458b0c3f FA-jeanzay-0b8dbd02 FA-jeanzay-ea67c339  FA-ccin2p3-9f3a8fb4
-      FA-ccin2p3-18c4975f
+    '14': FA-jeanzay-564ba337 FA-jeanzay-e7d48e5b FA-jeanzay-b9c0ed5d (Maitre T s43, TL1, TL3 parents moved from lxplus to
+      Jean Zay; the 20 ftT searches are done, the ftTL ones wait on TL1/TL3)
     '18': FA-jeanzay-e7d48e5b FA-jeanzay-b9c0ed5d
     '19': FA-jeanzay-564ba337
     '16': 'FA-jeanzay-7692c35f FA-jeanzay-5329aaac FA-jeanzay-bc90fe0d FA-jeanzay-4a56b93c FA-jeanzay-ecb9b2cf FA-jeanzay-913d4290
@@ -74226,7 +74224,7 @@ entries:
     '11': '2026-12-03T14:03:51+00:00'
     '12': '2026-12-03T14:03:52+00:00'
     '13': '2026-12-03T21:06:51+00:00'
-    '14': '2026-12-04T00:25:48+00:00'
+    '14': '2026-12-04T02:46:46+00:00'
     '15': '2026-12-03T20:24:53+00:00'
     '9': '2026-12-03T23:25:56+00:00'
     '18': '2026-12-04T00:05:07+00:00'
