@@ -43,6 +43,11 @@ NAME = {"scr": "from scratch on $V$", "scrvb": "from scratch on $V/B$,\ntimes ex
         "ftTvb": "fine-tuned on $V/B$ from\ntree-level pretraining", "ftTLvb": "fine-tuned on $V/B$ from\ntree + one-loop pretraining"}
 SEEDS = {42: "", 43: "_reruns43", 44: "_reruns44"}
 PSEEDS = {s: f"_rerunT43s{s}" for s in (42, 43, 44)}
+# D774: the poorly trained cells rerun at N = ceil(1.05 x their flagged seeds' median minimum step), lr from the law,
+# seeds 42-44, into <trial>_rerunshort_s<seed> (short_rerun.py); once read they replace the cell's searched runs
+SHORTS = {f"{c['sweep']}__{c['trial']}": c
+          for c in json.load(open(os.path.join(HERE, "data", "short_rerun_cells.json")))}
+SSEEDS = {s: f"_rerunshort_s{s}" for s in (42, 43, 44)}
 SHORT = {"scr": "scratch on $V$", "scrvb": r"scratch on $V/B$, $\times B$", "ftT": "tree-level pretrained",
          "ftTL": "tree + one-loop pretrained",
          "ftTvb": r"tree-level pretrained, $V/B$", "ftTLvb": r"tree + one-loop pretrained, $V/B$"}   # one line each in the three-panel figure; the caption gives the data
@@ -164,7 +169,8 @@ def tags():
                     b = best(s)
                     if b is None:
                         continue
-                    for sfx in list(SEEDS.values()) + (list(PSEEDS.values()) if a == "ftT" else []):
+                    for sfx in list(SEEDS.values()) + (list(PSEEDS.values()) if a == "ftT" else []) + \
+                            (list(SSEEDS.values()) if f"{s}__{b[0]}" in SHORTS else []):
                         want[f"{s}__{b[0]}{sfx}"] = p
     return want
 
@@ -214,6 +220,17 @@ def runs_of(z, p, a, k, sfx_map):
     if b is None:
         return {}
     return {sd: f"{s}__{b[0]}{x}" for sd, x in sfx_map.items() if f"{s}__{b[0]}{x}/vt" in z.files}
+
+
+def seed_tags(s, b, files):
+    """The test-read tags of a cell's seeds 42-44: its D774 short reruns once any of them is read, else the search's
+    first-8 best and its two reruns."""
+    base = f"{s}__{b[0]}"
+    for m in ((SSEEDS,) if base in SHORTS else ()) + (SEEDS,):
+        ts = [base + x for x in m.values() if f"{base}{x}/vt" in files]
+        if ts:
+            return ts
+    return []
 
 
 def seed_stats(vals):
@@ -480,8 +497,7 @@ def sofar():
                     for s in cell_sweeps(fam, a, p, k):   # the 16000-step search once it has a read, else the 8000-step one
                         b = best(s)
                         # seeds 42-44: the search's first-8 best and its two reruns; only those with a test read count
-                        ts = [t for t in ([f"{s}__{b[0]}{x}" for x in SEEDS.values()] if b else [])
-                              if f"{t}/vt" in z.files]
+                        ts = seed_tags(s, b, set(z.files)) if b else []   # D774 short reruns replace a poorly trained cell
                         if ts:
                             break
                     steps.append(steps_of(s))
@@ -491,6 +507,11 @@ def sofar():
                     lo.append(st["min"] if st else np.nan); hi.append(st["max"] if st else np.nan)
                     n.append(len(vs))
                     out["cells"][f"{p}/{a}/d{k}/{which}"] = {"runs": ts, "med_abs_ln": st, "steps": steps[-1]}
+                    if ts and "_rerunshort_" in ts[0]:   # the searched runs it replaces, beside it (D774's comparison)
+                        sr = seed_tags(s, b, {f for f in z.files if "_rerunshort_" not in f})
+                        out["cells"][f"{p}/{a}/d{k}/{which}"].update(steps=SHORTS[f"{s}__{b[0]}"]["n"], searched={
+                            "runs": sr, "steps": steps[-1], "med_abs_ln": seed_stats(
+                                [measures(z[f"{t}/vt"], z[f"{t}/vp"], z[f"{t}/born"])["med_abs_ln"] for t in sr]) if sr else None})
                 if which == "new" and any(n):   # an arm with no cell read yet stays out of the legend
                     full = [i for i, c in enumerate(n) if c >= 3]
                     part = [i for i, c in enumerate(n) if 0 < c < 3]
@@ -632,6 +653,8 @@ def lrsearch():
            [("maitre", "ltumk_maitre_", a, "Maitre: " + SHORT[a]) for a in ("scr", "ftT", "ftTL")]   # D761
     os.makedirs(os.path.join(HERE, "data", "lr_specs"), exist_ok=True)
     made = []
+    cf = os.path.join(HERE, "data", "train_curves_cells.json")
+    cur = json.load(open(cf)) if os.path.exists(cf) else {}
     for fn, fam, a, lab in fams:
         for p in PROBES:
             recs, panels, notes = [], [], []
@@ -667,10 +690,20 @@ def lrsearch():
                 b = best(used) if done else None   # a running search has no selected trial yet
                 recs += [{"panel": i, "arm": "sel", "x": float(t["hp"]["training.lr"]), "y": float(t["val_loss"])}
                          for t in tr if b and f"trial_{int(t['hp_idx']):04d}" == b[0]]
+                # D774: the cell's short reruns (seeds 42-44 at the law's lr), each at its lowest validation loss, from
+                # train_curves.py's collected result files
+                c = SHORTS.get(f"{used}__{b[0]}") if b else None
+                for sd, x in (SSEEDS.items() if c else ()):
+                    v = cur.get(f"runs/{used}/{b[0]}{x}/result.json", {}).get("val_curve")
+                    if v and np.isfinite(np.asarray(v, float)).any():
+                        recs.append({"panel": i, "arm": "short", "x": float(c["lr_law"]), "y": float(np.nanmin(np.asarray(v, float)))})
             if not recs:
                 continue
             arms = {"t": {"label": lab, "color": col[a], "marker": "o", "line": "", "open": fn == "maitre"},
                     "sel": {"label": "selected trial", "color": "black", "marker": "*", "line": "", "ms": 13, "key": True}}
+            if any(r["arm"] == "short" for r in recs):
+                arms["short"] = {"label": r"$\eta_{\rm law}$, $N_{\rm steps}=1.05\,N_{\rm min}$", "color": "black",
+                                 "marker": "x", "line": "", "key": True}
             base = f"ltr_lr_{fn}_{a}_{p}"
             ys = [r["y"] for r in recs]
             sp = max(ys) - min(ys) or 1.0
