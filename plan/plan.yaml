@@ -16580,9 +16580,9 @@ entries:
     '36': four transcript-tracing forks of this owner (ad0abf938c2ae9147, a6257b16cdcb6cfd0, a0c0b8a12c66a99c4, a3eb492b0777ea3b0)
   owner:
     agent: adb83e7412643ed9d
-    state: working
+    state: stopped
     since: '2026-12-04T13:57:37+00:00'
-    state_at: '2026-12-04T14:43:19.367000+00:00'
+    state_at: '2026-12-04T14:50:24.550000+00:00'
     context: 224321
     context_at: '2026-12-04T14:53:01+00:00'
   designs:
@@ -71595,7 +71595,7 @@ entries:
     agent: a1a49daa4f5823a77
     state: working
     since: '2026-12-04T14:24:13+00:00'
-    state_at: '2026-12-04T14:44:12.852000+00:00'
+    state_at: '2026-12-04T14:53:58.809000+00:00'
     context: 261102
     context_at: '2026-12-04T14:53:06+00:00'
   designs:
@@ -76903,9 +76903,9 @@ entries:
     - 9
   owner:
     agent: aa0016f602ceb0f17
-    state: working
+    state: stopped
     since: '2026-12-03T22:04:11.990000+00:00'
-    state_at: '2026-12-04T14:45:22.419000+00:00'
+    state_at: '2026-12-04T14:47:28.191000+00:00'
     context: 293654
     context_at: '2026-12-04T14:53:07+00:00'
   findings:
