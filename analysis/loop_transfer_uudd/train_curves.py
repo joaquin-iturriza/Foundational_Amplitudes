@@ -292,6 +292,8 @@ def draw_cells():
         if not shown:
             continue
         for sd, ls in sty.items():
+            if not any(sd in sds for _, _, sds in shown):
+                continue
             arms[f"seed{sd}"] = {"label": f"seed {sd}", "key": True, "color": "grey", "marker": None, "line": ls}
         hi = [c["steps"] for k, c, _ in shown if k >= 7]   # d4-d6 always run 2816/4576/8000 steps; d7/d8 8000 or 16000
         if hi:
