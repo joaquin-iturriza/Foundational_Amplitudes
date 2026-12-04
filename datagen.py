@@ -301,7 +301,6 @@ def gen_virt_chunk(task):
         cmd += ["--sqrts-measure", str(cfg["sqrts_measure"])]
     pol = mg.sampling_policy(cfg, task.get("role"))
     if pol["mode"] == "mixture":   # sampling.virt_mixture (one-loop opt-in): the catalog's mixture, shaped on the Born
-        import json
         cmd += ["--sampling-json", json.dumps(pol, sort_keys=True)]
     # Per-dataset α_s scan (register_scan_process sets alphas_mz/alphas_prefactor on
     # a virt scan): restore the physical α_s weighting at the scanned reference so
