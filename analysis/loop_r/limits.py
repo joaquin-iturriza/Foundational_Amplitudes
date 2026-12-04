@@ -275,6 +275,80 @@ def summary(d):
     return out
 
 
+PROC = {"ee_uu_nlo": r"$e^+e^-\to u\bar u$", "v4_epem_ccxg_nlo": r"$e^+e^-\to c\bar cg$", "uubar_Zg_nlo": r"$u\bar u\to Zg$",
+        "uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$", "uubar_ZZ_nlo": r"$u\bar u\to ZZ$",
+        "uubar_ddbarg_qcdborn_nlo_smix": r"$u\bar u\to d\bar dg$"}
+
+
+def _recs(b, key, arm, panel=None, sx=1.0):
+    """binned medians with their 16-84% band as records of tools/plot.py"""
+    out = []
+    for i, x in enumerate(b["x"]):
+        y = b[f"{key}_q50"][i]
+        r = {"arm": arm, "x": x * sx, "y": y, "yerr": [y - b[f"{key}_q16"][i], b[f"{key}_q84"][i] - y]}
+        if panel is not None:
+            r["panel"] = panel
+        out.append(r)
+    return out
+
+
+def _draw(spec, name):
+    import subprocess
+    os.makedirs(FIGS, exist_ok=True)
+    spec["out"] = os.path.join(FIGS, name)
+    f = os.path.join(FIGS, name + ".spec.json")
+    json.dump(spec, open(f, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), f], check=True)
+
+
+def plot():
+    """four figures: the I-operator residual against min s_ij/s and against x_g (one panel per process), the Coulomb
+    beta c0 against beta, the high-energy c0 against L = ln(s/m_t^2)"""
+    d = json.load(open(OUT))
+    arms = {"c0": {"label": r"$V/B$", "color": "blue", "marker": "o"},
+            "r": {"label": r"$V/B-U_I$", "color": "vermillion", "marker": "s"}}
+    for key, xl, name in (("ymin", r"$y_{\min}=\min_{ij}s_{ij}/\hat s$", "resid_ymin"),
+                          ("xg", r"$x_g=2p_g\cdot P/\hat s$", "resid_xg")):
+        names = [k for k in PROC if k in d and key in d[k] and "error" not in d[k]]
+        recs = []
+        for i, k in enumerate(names):
+            recs += _recs(d[k][key], "c0", "c0", i)
+            if "r_q50" in d[k][key]:
+                recs += _recs(d[k][key], "r", "r", i)
+        _draw({"kind": "panels", "records": recs, "arms": arms, "panels": [{"label": PROC[k]} for k in names],
+               "xscale": "log", "xlabel": xl, "ylabel": r"$V/B,\ V/B-U_I$", "ncols": min(3, len(names)),
+               "panel_loc": "lower right", "legend": "upper left"}, name)
+    heavy = {"v4_ddx_ttx_nlo__thr": (r"$q\bar q\to t\bar t$", "blue", "o", "qq"),
+             "v4_gg_ttx_nlo__thr": (r"$gg\to t\bar t$", "vermillion", "s", "gg")}
+    recs, arms = [], {}
+    for k, (lab, c, m, ini) in heavy.items():
+        if k not in d or "error" in d[k]:
+            continue
+        arms[k] = {"label": lab, "color": c, "marker": m, "line": None}
+        recs += _recs(d[k]["beta"], "bc0", k)
+        arms[k + "_th"] = {"label": lab.replace("$", "").join(["$", r"\,:\ -\langle T_t\cdot T_{\bar t}\rangle\pi^2$"]),
+                           "color": c, "marker": None, "line": "--"}
+        A = COULOMB[ini] * np.pi ** 2
+        recs += [{"arm": k + "_th", "x": x, "y": A} for x in (min(d[k]["beta"]["x"]), max(d[k]["beta"]["x"]))]
+    _draw({"kind": "metric", "records": recs, "arms": arms, "xscale": "log", "xlabel": r"$\beta=\sqrt{1-4m_t^2/\hat s}$",
+           "ylabel": r"$\beta\,V/B$", "legend": "upper left", "room": True}, "coulomb")
+    heavy = {"v4_ddx_ttx_nlo__hi": (r"$q\bar q\to t\bar t$", "blue", "o"), "v4_gg_ttx_nlo__hi": (r"$gg\to t\bar t$", "vermillion", "s")}
+    recs, arms = [], {}
+    for k, (lab, c, m) in heavy.items():
+        if k not in d or "error" in d[k]:
+            continue
+        arms[k] = {"label": lab, "color": c, "marker": m, "line": None}
+        recs += _recs(d[k]["L"], "c0", k)
+        f = d[k]["sudakov_fit"]
+        if "coef" in f:
+            arms[k + "_fit"] = {"label": lab.replace("$", "").join(["$", r"\,:\ aL^2+bL+c$"]), "color": c, "marker": None, "line": "--"}
+            L0 = np.log(2000.0 ** 2 / d[k]["m_t"] ** 2)
+            recs += [{"arm": k + "_fit", "x": float(x), "y": float(np.polyval(f["coef"], x))}
+                     for x in np.linspace(L0, max(d[k]["L"]["x"]), 20)]
+    _draw({"kind": "metric", "records": recs, "arms": arms, "xlabel": r"$L=\ln(\hat s/m_t^2)$", "ylabel": r"$V/B$",
+           "legend": "upper left", "room": True}, "sudakov")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "collect":
