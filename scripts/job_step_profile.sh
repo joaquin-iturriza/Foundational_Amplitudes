@@ -80,7 +80,7 @@ PY
             ++training.heterosc_sigma_stage_steps=0 ++training.track_train_eval=false
             "hydra.output_subdir=null" "hydra.run.dir=." "hydra/job_logging=none" "hydra/hydra_logging=none")
     # zng_slim_speed2 (step 24 follow-up, after FA-ccin2p3-513453b4: no single change reached Suprio's band): slim with
-    # 4 and 8 heads (2 heads at 52/104 give a per-head dim 4*26+52=156 > 128, xformers' slow backward kernel), and the
+    # 4 heads (2 heads at 52/104 give a per-head dim 4*26+52=156 > 128, xformers' slow backward kernel), and the
     # combined Suprio-side pair: slim 40/80 + Adam against LLoCa 7 heads + Adam, with and without the diagram encoder.
     #   site submit auto FA scripts/job_step_profile.sh --env STEP_PROFILE_SET=zng_slim_speed2 --hdr=--mem=32G --hdr=--time=01:15:00
     W40=(++model.net.hidden_v_channels=40 ++model.net.hidden_s_channels=80)
@@ -96,7 +96,7 @@ PY
         esac
         if [ "$name" = slim_z4 ]; then
             LLOCA_TORCH_PROFILE=200,10 run slim_z4_heads4 "$base" "${A[@]}" ++model.net.num_heads=4
-            run slim_z4_heads8 "$base" "${A[@]}" ++model.net.num_heads=8
+            # 8 heads does not build under muP: at the base width 52//8 floors the per-head s channels (FA-ccin2p3-74118623)
         fi
     done
     [ "$SET" = zng_slim_speed ] && for cell in zng1_lloca_lr_fixed:lloca_z1 zng1_slim_lr_fixed:slim_z1 zng4_lloca_lr_defaults:lloca_z4 zng4_slim_lr_defaults:slim_z4; do
