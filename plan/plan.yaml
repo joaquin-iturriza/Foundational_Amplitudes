@@ -83347,8 +83347,16 @@ entries:
     prior: D783 'Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?'; no earlier
       result on KIT confidential data in the repo (no plan finding found)
     blocks: the merge and push of the kit2l write-up
-    blocks_steps: &id007
+    blocks_steps:
     - 1
+  - ask: 'Scope: what to do about Bakar''s finding that our u u~ g g surrogate underestimates the cross section by -26% at
+      y_cut 1e-3 and -60% at 1e-4, from overlapping soft and collinear limits the benchmark''s strata never probed'
+    at: '2026-12-04T13:22:16+00:00'
+    searched: 'site decisions (D783 covers only inspecting the two-loop data), CLAUDE.md: nothing on this finding'
+    prior: D783 'Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?'; finding 2026-12-04
+      on kit_benchmark (Bakar's email recorded)
+    blocks: nothing
+    blocks_steps: &id007 []
   brief_quotes:
   - text: Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?
     said_at: 2026-12-04T11:59
@@ -83466,11 +83474,11 @@ entries:
     '1': .claude/.review_state/notes-editor and .claude/.review_state/repo-reviewer (pillar review of trunk..kit2l)
   step_waits_at:
     '1': '2026-12-04T12:30:06+00:00'
-  ask: 'Scope: whether numbers derived from KIT''s confidential two-loop data may go into docs/results.tex, which is on trunk
-    and pushed to GitHub, or the write-up stays without KIT values'
-  waiting_since: '2026-12-04T13:02:36+00:00'
-  searched: 'site decisions (D783), KIT email (confidential, cite if used publicly): none settles what goes into the repo'
-  ask_prior: D783 'Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?'; no earlier
-    result on KIT confidential data in the repo (no plan finding found)
-  blocks: the merge and push of the kit2l write-up
+  ask: 'Scope: what to do about Bakar''s finding that our u u~ g g surrogate underestimates the cross section by -26% at y_cut
+    1e-3 and -60% at 1e-4, from overlapping soft and collinear limits the benchmark''s strata never probed'
+  waiting_since: '2026-12-04T13:22:16+00:00'
+  searched: 'site decisions (D783 covers only inspecting the two-loop data), CLAUDE.md: nothing on this finding'
+  ask_prior: D783 'Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?'; finding
+    2026-12-04 on kit_benchmark (Bakar's email recorded)
+  blocks: nothing
   blocks_steps: *id007
