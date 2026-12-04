@@ -72569,9 +72569,9 @@ entries:
     - 31
   owner:
     agent: a405b7f42d813b1ec
-    state: working
+    state: stopped
     since: '2026-12-04T19:57:18+00:00'
-    state_at: '2026-12-04T20:47:29.887000+00:00'
+    state_at: '2026-12-04T20:52:25.408000+00:00'
     context: 235250
     context_at: '2026-12-04T20:47:35+00:00'
   designs:
