@@ -725,7 +725,8 @@ def changed_points_findings(tool_input, cwd):
 
 
 def record_sent(files, cwd):
-    """Append '<sha1> <basename> <time>' per sent png: stop_conditions.figures_handed_back compares bytes, not mtimes."""
+    """Append '<sha1> <basename> <time> <legend> <data> <entries> <path>' per sent png: stop_conditions.figures_handed_back
+    compares bytes, not mtimes."""
     import hashlib, time
     try:
         with open(SENT_STATE, "a") as f:
@@ -735,8 +736,9 @@ def record_sent(files, cwd):
                     from urllib.parse import quote
                     ents = sent_entries(p)
                     sha = hashlib.sha1(open(p, "rb").read()).hexdigest()
-                    f.write("%s %s %d %s %s %s\n" % (sha, os.path.basename(p), time.time(),
-                                             legend_hash(p) or "-", data_line(p) or "-", quote("\n".join(ents)) if ents else "-"))
+                    f.write("%s %s %d %s %s %s %s\n" % (sha, os.path.basename(p), time.time(), legend_hash(p) or "-",
+                                                data_line(p) or "-", quote("\n".join(ents)) if ents else "-",
+                                                quote(os.path.realpath(p))))   # the full path: two figs may share a name
                     if os.path.exists(data_file(p)):     # the plotted points as sent: the next redraw is diffed against them
                         import shutil
                         os.makedirs(SENT_DATA, exist_ok=True)

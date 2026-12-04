@@ -2149,27 +2149,32 @@ def _num_tokens(t):
 
 
 def carried_by(f, msgs):
-    """The minute of the first message to Joaquin after finding f that carries it: at least 3 of its distinctive numbers,
-    and half of them up to 5 (2026-12-04 replay: preproc_settle 11:44, 16 of 22, sent 11:53; 22:41, 5 of 27, 22:43;
-    loop_transfer_uudd 10:16, 6 of 51, 12:51), else None."""
+    """The minute of the first message to Joaquin after finding f that may carry it, else None: it shares at least 3 of
+    the finding's new numbers (distinctive numbers not already in a message to him before the finding), and half of them
+    up to 5 (2026-12-04 replay: preproc_settle 11:44, 16 of 22, sent 11:53; 22:41, 5 of 27, 22:43; loop_transfer_uudd
+    10:16, 6 of 51, 12:51). A suggestion only, never a settlement: plan sent --in confirms it (repo-reviewer 2026-12-04:
+    a status message restating an earlier result's numbers settled a later finding that repeated them)."""
     at, tk = parse(f.get("at")), _num_tokens(f.get("text"))
-    if len(tk) < 3 or not at:
+    if not at:
         return None
-    for ts, role, t in msgs:
-        if role == "assistant" and ts > at and t.lstrip().startswith("Joaquin"):
-            n = len(tk & _num_tokens(t))
-            if n >= max(3, min(5, (len(tk) + 1) // 2)):
-                return ts.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M")
+    to_him = [(ts, t) for ts, role, t in msgs if role == "assistant" and t.lstrip().startswith("Joaquin")]
+    for ts, t in to_him:
+        if ts <= at:
+            tk -= _num_tokens(t)
+    if len(tk) < 3:
+        return None
+    for ts, t in to_him:
+        if ts > at and len(tk & _num_tokens(t)) >= max(3, min(5, (len(tk) + 1) // 2)):
+            return ts.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M")
     return None
 
 
-def unsent_findings(d, msgs=None):
-    """[(entry, finding)] of running entries: findings answering Joaquin neither sent (a message to him carrying its
-    numbers, or plan sent --in <the message's minute>) nor deferred with a reason (plan sent --deferred)."""
+def unsent_findings(d):
+    """[(entry, finding)] of running entries: findings answering Joaquin neither sent (plan sent --in <the minute of the
+    message to him that carried it>) nor deferred with a reason (plan sent --deferred)."""
     return [(e, f) for e in d["entries"] if e.get("status") in ("running", "waiting")
             for f in e.get("findings") or [] if (f.get("at") or "") >= RELAY_FROM and not f.get("sent")
-            and not f.get("deferred") and ANSWERS_HIM.search((f.get("text") or "")[:200])   # its subject, not a passing mention
-            and not (msgs is not None and carried_by(f, msgs))]
+            and not f.get("deferred") and ANSWERS_HIM.search((f.get("text") or "")[:200])]   # its subject, not a passing mention
 
 
 def cmd_sent(a):
@@ -4106,15 +4111,8 @@ def cmd_next(a):
     probs = reconcile_sweeps()
     d, st = load()
     unsent = unsent_findings(d)
-    msgs = messages(min([oldest_open(d, st)] + [parse(f["at"]) for _, f in unsent]))
-    carried = [(e["id"], f["at"], m) for e, f in unsent for m in [carried_by(f, msgs)] if m]
-    if carried:                                  # a message to him carried the finding: settled once, kept
-        with transaction() as (d2, _):
-            for eid, at, m in carried:
-                for f in entry(d2, eid).get("findings") or []:
-                    if f.get("at") == at:
-                        f["sent"], f["sent_how"] = m, "carried: a message to Joaquin with its numbers"
-        d, st = load()
+    # two days before the oldest finding: carried_by reads what he was told before it
+    msgs = messages(min([oldest_open(d, st)] + [parse(f["at"]) - dt.timedelta(days=2) for _, f in unsent]))
     for p in probs:
         print("UNRECORDED " + p)
     if owner_mode():
@@ -4145,10 +4143,13 @@ def cmd_next(a):
             print("OPEN %s: %.0f h unanswered, blocks %s: %s%s" % (
                 e["id"], ask_age_h(e), e.get("blocks") or "not recorded", e["ask"][:160],
                 " | sent with it (his decisions and earlier results): " + e["ask_prior"] if e.get("ask_prior") else ""))
-    for e, f in unsent_findings(d):              # an answer to him that sits only on the plan
+    for e, f in unsent:                          # an answer to him that sits only on the plan
+        c = carried_by(f, msgs)
         print("UNSENT %s finding %s answers Joaquin: send it to him (rewritten, CLAUDE.md), then plan sent %s --at %s "
-              "--in <minute of that message>, or --deferred \"<why>\": %s"
-              % (e["id"], f["at"][:16], e["id"], f["at"][:16], re.sub(r"\s+", " ", f["text"])[:240]))
+              "--in %s, or --deferred \"<why>\": %s"
+              % (e["id"], f["at"][:16], e["id"], f["at"][:16],
+                 c + " (carried by that message? its new numbers are there: confirm after reading it)" if c
+                 else "<minute of that message>", re.sub(r"\s+", " ", f["text"])[:240]))
     for e, why in done_problems(d, st):
         print("SUGGEST %s: marked done, but %s; plan reopen %s --why ..., or fix it (plan evidence --drop ...)" % (
             e["id"], why, e["id"]))

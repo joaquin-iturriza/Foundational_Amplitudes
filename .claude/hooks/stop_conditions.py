@@ -142,48 +142,72 @@ def _uncommitted(fig):
 
 
 SENT_STATE = os.path.join(HOOKS, "..", ".sent_figs")
-SKIP_STATE = os.path.join(HOOKS, "..", ".skipped_figs")     # '<sha1> <basename> <time> <quoted why>' per deferred figure
+SKIP_STATE = os.path.join(HOOKS, "..", ".skipped_figs")     # '<sha1> <basename> <time> <quoted why> <path>' per deferred figure
 # hand-backs from here on are owed until sent or deferred with a reason (the 7-day audit of 2026-12-04 starts here);
 # before 2026-12-04 the gate looked only at hand-backs newer than Joaquin's last message, so one word of his dropped them
 OWED_FROM = 1795784400       # 2026-11-27T13:00Z
 _PNG = re.compile(r"(?<![\w/.~-])((?:~|/)[^\s\"'`()\[\],;:]*\.png)\b")
+# working images, never figures for him: scratchpad renders and montages, analysis/**/out/ (repo-reviewer 2026-12-04)
+_NOT_OWED = re.compile(r"/scratchpad/|/out/")
+REVIEWERS = {"repo-reviewer", "claudemd-keeper", "notes-editor", "design-reviewer", "Explore", "claude-code-guide"}
+
+
+def _agent_type(agent):
+    """The agentType of subagent `agent` (its meta.json in any FA session), '' when not found."""
+    import glob
+    for m in glob.glob(os.path.expanduser("~/.claude/projects/*-FA/*/subagents/agent-%s.meta.json" % agent)):
+        try:
+            return json.load(open(m)).get("agentType") or ""
+        except (OSError, ValueError):
+            pass
+    return ""
+
+
+def _full(p):
+    return os.path.realpath(os.path.join(REPO, os.path.expanduser(p)))
 
 
 def _handled(f, sent, t):
     """The figure a hand-back of time t named went out: its current bytes were sent or deferred with a reason (send_check's
     record, the --skip-figure record); or, redrawn since the hand-back (the version it named is gone), some version of
-    it was sent or deferred after t. `sent`: (time, basename) of the SendUserFile calls in the transcript tail."""
-    import hashlib
+    it, at the same full path, was sent or deferred after t. `sent`: (time, full path) of the SendUserFile calls in the
+    transcript tail. A record from before the path column (2026-12-04) matches by file name."""
+    from urllib.parse import unquote
     try:
         h = hashlib.sha1(open(f, "rb").read()).hexdigest()
         mt = os.path.getmtime(f)
     except OSError:
         return True
-    b, recs = os.path.basename(f), list(sent)
-    for state in (SENT_STATE, SKIP_STATE):
+    f, recs = _full(f), list(sent)
+    for state, at in ((SENT_STATE, 6), (SKIP_STATE, 4)):      # the column of the full path in each record
         try:
-            for l in open(state):
-                x = l.split()
-                if len(x) > 2 and x[1] == b:
-                    if x[0] == h:
-                        return True
-                    recs.append((float(x[2]), b))
-        except (OSError, ValueError):
-            pass
-    return any(n == b and st >= (t - 60 if mt > t else mt) for st, n in recs)
+            lines = open(state).readlines()
+        except OSError:
+            continue
+        for l in lines:
+            x = l.split()
+            if len(x) < 3:
+                continue
+            if x[0] == h:
+                return True
+            try:        # a record from before the path column names the file only: its name is all it can match
+                recs.append((float(x[2]), unquote(x[at]) if len(x) > at else "*/" + x[1]))
+            except ValueError:
+                pass
+    return any((p == f or p == "*/" + os.path.basename(f)) and st >= (t - 60 if mt > t else mt) for st, p in recs)
 
 
 def owed_figures(records=None, spool=SPOOL, since=OWED_FROM):
     """[(path, hand-back file)] of every .png a non-ROUTINE hand-back for Joaquin names since `since`, existing on
     disk, whose current bytes were neither sent nor deferred with a reason (python3 .claude/hooks/stop_conditions.py
     --skip-figure <path> --why "<reason>")."""
-    sent = []                       # (time, basename) of each SendUserFile'd file in the transcript tail
+    sent = []                       # (time, full path) of each SendUserFile'd file in the transcript tail
     for r in records or []:
         c = (r.get("message") or {}).get("content")
         for b in c if isinstance(c, list) else []:
             if isinstance(b, dict) and b.get("type") == "tool_use" and "SendUserFile" in (b.get("name") or ""):
                 try:
-                    sent += [(_epoch(r.get("timestamp")), os.path.basename(f)) for f in b["input"].get("files") or []]
+                    sent += [(_epoch(r.get("timestamp")), _full(f)) for f in b["input"].get("files") or []]
                 except (ValueError, TypeError, AttributeError):
                     pass
     try:
@@ -203,10 +227,10 @@ def owed_figures(records=None, spool=SPOOL, since=OWED_FROM):
         except OSError:
             continue
         body = re.sub(r"\s*<agent-message[^>]*>.*?follows:\s*", "", text, count=1, flags=re.S).lstrip()
-        if body.startswith("ROUTINE:") or "Joaquin" not in body:
+        if body.startswith("ROUTINE:") or "Joaquin" not in body or _agent_type((n.split("_") + [""])[1]) in REVIEWERS:
             continue
         for f in _FIG.findall(body) + [os.path.expanduser(x) for x in _PNG.findall(body)]:
-            if f not in owed and os.path.isfile(f) and not _handled(f, sent, t):
+            if f not in owed and not _NOT_OWED.search(f) and os.path.isfile(f) and not _handled(f, sent, t):
                 owed[f] = n
     return sorted(owed.items(), key=lambda x: x[1])
 
@@ -281,25 +305,13 @@ def latex_pdfs_sent(inp, records=None, repo=REPO):
 
 
 def skip_figure(path, why):
-    """Record '<sha1> <basename> <time> <quoted why>' in SKIP_STATE: the figure, as it is now, is deferred with a reason."""
+    """Record '<sha1> <basename> <time> <quoted why> <path>' in SKIP_STATE: the figure, as it is now, is deferred with a
+    reason."""
     import hashlib, time
     from urllib.parse import quote
     with open(SKIP_STATE, "a") as f:
-        f.write("%s %s %d %s\n" % (hashlib.sha1(open(path, "rb").read()).hexdigest(), os.path.basename(path), time.time(),
-                                    quote(why)))
-
-
-if __name__ == "__main__" and sys.argv[1:2] == ["--owed"]:
-    for _f, _h in owed_figures(_tail_records(sys.argv[2]) if sys.argv[2:] else None):
-        print("%s  (hand-back %s)" % (_f, _h))
-
-if __name__ == "__main__" and sys.argv[1:2] == ["--skip-figure"]:
-    _a = sys.argv[2:]
-    if "--why" not in _a or _a.index("--why") + 1 >= len(_a) or len(_a[_a.index("--why") + 1].strip()) < 8:
-        sys.exit("--skip-figure <path>... --why \"<why it does not go to Joaquin>\" (a reason is required)")
-    _w = _a.index("--why")
-    for _p in _a[:_w] + _a[_w + 2:]:
-        skip_figure(_p, _a[_w + 1])
+        f.write("%s %s %d %s %s\n" % (hashlib.sha1(open(path, "rb").read()).hexdigest(), os.path.basename(path), time.time(),
+                                       quote(why), quote(_full(path))))
 
 
 # ------------------------------------------------------------------ opener
@@ -397,3 +409,20 @@ def incidents(hooks=HOOKS):
                 "--resolve once fixed): " +
                 "; ".join("%s since %s: %s" % (h, (v.get("time") or "")[:16], (v.get("why") or "")[:160])
                           for h, v in sorted(off.items()))]
+
+
+if __name__ == "__main__" and sys.argv[1:2] == ["--owed"]:
+    # the main session's newest transcript by default: without its sends the list is longer than the gate's
+    import glob as _g
+    _t = sys.argv[2] if sys.argv[2:] else max(_g.glob(os.path.expanduser("~/.claude/projects/*-FA/*.jsonl")) or [""],
+                                              key=lambda x: os.path.getmtime(x) if x else 0)
+    for _f, _h in owed_figures(_tail_records(_t) if _t else None):
+        print("%s  (hand-back %s)" % (_f, _h))
+
+if __name__ == "__main__" and sys.argv[1:2] == ["--skip-figure"]:
+    _a = sys.argv[2:]
+    if "--why" not in _a or _a.index("--why") + 1 >= len(_a) or len(_a[_a.index("--why") + 1].strip()) < 8:
+        sys.exit("--skip-figure <path>... --why \"<why it does not go to Joaquin>\" (a reason is required)")
+    _w = _a.index("--why")
+    for _p in _a[:_w] + _a[_w + 2:]:
+        skip_figure(_p, _a[_w + 1])

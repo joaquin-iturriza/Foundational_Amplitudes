@@ -541,10 +541,14 @@ def mark_repeats(shown, prev):
 
 def unsent_findings(inp):
     """Findings answering Joaquin (plan next's UNSENT lines) neither sent nor deferred with a reason: the turn cannot end
-    (step 37 of agent_redesign, 2026-12-04). A message to him in the transcript tail carrying a finding's numbers
-    settles it here; plan next settles and keeps it over the whole transcript."""
+    (step 37 of agent_redesign, 2026-12-04). A message to him in the transcript tail that carries a finding's new
+    numbers is named as the likely carrier, never taken as the settlement: plan sent --in confirms it."""
     import plan
     import stop_conditions as sc_f
+    d, _ = plan.load()
+    us = plan.unsent_findings(d)
+    if not us:
+        return []
     msgs = []
     for r in sc_f._tail_records(inp.get("transcript_path") or ""):
         m = r.get("message") or {}
@@ -552,14 +556,13 @@ def unsent_findings(inp):
             t = " ".join(sc_f._texts(m.get("content"))).strip()
             if t:
                 msgs.append((plan.parse(r["timestamp"]), "assistant", t))
-    d, _ = plan.load()
-    us = plan.unsent_findings(d, msgs)
-    if not us:
-        return []
+    def one(e, f):
+        c = plan.carried_by(f, msgs)
+        return "%s %s%s %s" % (e["id"], f["at"][:16], " (carried by %s? confirm with --in %s)" % (c, c) if c else "",
+                               re.sub(r"\s+", " ", f["text"])[:90])
     return ["findings answering Joaquin neither sent nor deferred (%d; plan next lists each as UNSENT): send each to him "
             "(rewritten, CLAUDE.md), then plan sent <entry> --at <its minute> --in <minute of that message>, or "
-            "--deferred \"<why it does not go to him>\": %s" % (len(us), "; ".join("%s %s %s" % (e["id"], f["at"][:16], re.sub(r"\s+", " ", f["text"])[:90])
-                                         for e, f in us))]
+            "--deferred \"<why it does not go to him>\": %s" % (len(us), "; ".join(one(e, f) for e, f in us))]
 
 
 def main():

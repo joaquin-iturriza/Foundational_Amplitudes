@@ -46,9 +46,15 @@ def test_slim_answer_listed_until_sent(tmp_path):
     sent_msg = (plan.parse("2026-12-03T13:58:00+00:00"), "assistant",
                 "Joaquin, why slim is slower: it is 42x smaller in the loop study (38,323 against 1,610,582 parameters); "
                 "on Z+ng 0.109/0.117/0.141 s/step against LLoCa 0.077/0.073/0.077.")
-    assert plan.unsent_findings(d, [sent_msg]) == []                    # carried: a message to him with its numbers
+    f = plan.unsent_findings(d)[0][1]
+    assert plan.carried_by(f, [sent_msg]) == "2026-12-03T13:58"          # its new numbers went to him: suggested
+    assert len(plan.unsent_findings(d)) == 1                              # ... but listed until plan sent --in confirms
     other = (sent_msg[0], "assistant", "Joaquin, nothing new.")
-    assert len(plan.unsent_findings(d, [other])) == 1
+    assert plan.carried_by(f, [other]) is None
+    # numbers he was told before the finding are not its own: a later status restating them carries nothing
+    before = (plan.parse("2026-12-03T12:00:00+00:00"), "assistant",
+              "Joaquin, loop study: 38,323 against 1,610,582 parameters; LLoCa 0.077/0.073/0.077, slim 0.109/0.117/0.141.")
+    assert plan.carried_by(f, [before, sent_msg]) is None
     with pytest.raises(SystemExit):                                       # neither --in nor --deferred
         plan.cmd_sent(argparse.Namespace(id="ent", at="2026-12-03T13:51", into=None, deferred=None))
     with pytest.raises(SystemExit):                                       # --in names no message to him

@@ -179,6 +179,35 @@ def test_owed_figures_kit_case():
     assert "zz.png" not in str(sc.owed_figures([], spool))
 
 
+def test_owed_figures_path_scratch_and_bad_line():
+    # repo-reviewer 2026-12-04 on owed-gate: a same-named figure in another folder settled the owed one; scratchpad
+    # renders and analysis/**/out/ images counted as owed; one malformed record line dropped the rest of the file
+    sys.path.insert(0, HOOKS)
+    import stop_conditions as sc, send_check
+    d = tempfile.mkdtemp(prefix="figpath_")
+    sc.SENT_STATE = send_check.SENT_STATE = os.path.join(d, "sent")
+    sc.SKIP_STATE = os.path.join(d, "skipped")
+    a, b = (os.path.join(d, x, "figs", "tt_ratio_hist.png") for x in ("backups", os.path.join("analysis", "k")))
+    scratch, out = os.path.join(d, "scratchpad", "montage.png"), os.path.join(d, "analysis", "q", "out", "audit.png")
+    for f in (a, b, scratch, out):
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        open(f, "w").write(f)
+    spool = os.path.join(d, "spool")
+    os.makedirs(spool)
+    open(os.path.join(spool, "1900000000_a_b.txt"), "w").write("Joaquin, see %s %s %s %s" % (a, b, scratch, out))
+    os.utime(a, (2e9, 2e9))                                              # redrawn after the hand-back
+    os.utime(b, (2e9, 2e9))
+    assert sorted(f for f, _ in sc.owed_figures([], spool)) == sorted([a, b])
+    open(sc.SENT_STATE, "w").write("garbage line\nx y notatime\n")
+    open(b, "w").write("b2")                                             # its sent bytes differ from what is on disk now
+    send_check.record_sent([b], d)
+    open(b, "w").write("b3")
+    os.utime(b, (2e9, 2e9))
+    assert sorted(f for f, _ in sc.owed_figures([], spool)) == sorted([a, b])   # b's new bytes are not a's
+    sc.skip_figure(a, "superseded by the analysis copy")
+    assert [f for f, _ in sc.owed_figures([], spool)] == [b]             # deferring a leaves b owed
+
+
 def test_plan_check_skips_disabled_condition_but_not_core():
     off = {"plan_check.py:figures_handed_back": {}, "plan_check.py:ledger": {}, "plan_check.py:context": {}}
     pc = base.world(off)
