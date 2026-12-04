@@ -36852,6 +36852,78 @@ entries:
       at 15:38): batch 1 goes only after both files are listed, as the design states. HETEROSC + nll (D62), R + shared std
       from config/ (D730, D737, D738), lr-only 8-trial search = template rule 3, CC 98G free. Searched: final setup, kit_final,
       slim+KIT, canonical+KIT, rerun+KIT in results.tex, kit_benchmark and preproc_settle; none found.'
+  - at: '2026-12-04T15:54:35+00:00'
+    question: 'Step 28 of D786 (Joaquin 2026-12-04: ''rerun the kit tests with our final setup instead of maitre, to make
+      sure we are still doing good there''): the KIT protocol-A fine-tune tests at the final setup. Does a final-setup network
+      (L-GATr slim, target R, config/ defaults) pretrained with the target''s family held out, then fine-tuned on the 1e5
+      KIT bulk events, reach the bulk and every hard stratum the benchmark scores better than the same final-setup network
+      trained from scratch (step 26''s runs)? Processes: e+e- -> u u~ g and u u~ g g from a pretraining with every q q~ g
+      process held out (as sec:kit-heldout), t t~ Born and the finite one-loop t t~ virtual from one with the t t~ family
+      held out (as the D405 r5 fine-tunes).'
+    prior: 'Searched docs/results.tex (sec:kit-heldout, sec:kit-deepest), plan show kit_benchmark and preproc_settle (held-out,
+      heldoutqqg, r5, A_ft), site decisions (D405, D575, D746, D786, D790). (1) sec:kit-heldout (LLoCa, asymptotic factor,
+      parent dsave_parent_finale_kit_heldoutqqg_a2 on trial 1262''s config, 64000 steps over recipes/transfer_finale_kit_heldout_qqg.yaml):
+      no fine-tune with a clean curve beat from scratch on any family; the searched fine-tune is worse on u u~ g collinear
+      by 2.30 and soft by 3.37 decades of log-MSE, level in its bulk (0.48), level everywhere on u u~ g g (0.12..0.65). (2)
+      D405 (plan finding 2026-11-12T13:00): t t~ virtual fine-tuned 8000 steps from the r5 held-out parent (runs/data_saving/dsave_parent_heldout_r5,
+      recipes/catalog_v4_datasaving_parent_heldout.yaml, 4307 steps) vs scratch: Coulomb +0.05, Sudakov -0.45 (3/3 better),
+      bulk -0.10 decades. Both were LLoCa on trial 1262''s base with target_stats own and mu-MSE selection. (3) preproc_settle
+      designed an R-target LLoCa catalog cell with q q~ g held out and its KIT fine-tunes; no result with numbers on it in
+      its findings (searched ''held-out''/''heldout'' with fine-tune). No final-setup held-out parent or fine-tune exists.
+      This design differs from (1),(2) in the setup only (step 26''s difference list, analysis/kit_benchmark/data/rerun_final/maitre_vs_canonical_diff.txt)
+      plus: fine-tunes take the parent''s target standardization (D746, config/default.yaml fine_tune.target_stats=parent;
+      own is refused), layer decay 0.9 (D687), lr from the fine-tune lr law, 1831 steps for t t~ (as step 26''s control) instead
+      of 8000.'
+    measure: 'As step 26: median |ln(|M|^2_pred/|M|^2_true)| per bin (tools/kit_zoom.py) on the bulk core, the whole bulk
+      and each family''s bins (D613/D636), deciding; beside it, not deciding: the benchmark''s scorer (tools/kit_predict.py
+      -> evaluate.py log-MSE of log10|M|^2) and Bakar''s slide-10 metrics (tools/kit_readout.py --slide10). R_ft = fine-tuned
+      / from scratch (step 26''s run of the same process) per region. Figures per process: median |ln ratio| against the limit
+      variable, fine-tuned beside from scratch (kit_zoom layout), delta plots, kinematic distributions true vs predicted.'
+    check: 'The measure moves with pretraining on existing data: sec:kit-heldout fine-tunes vs scratch per family -1.72 (u
+      u~ g collinear, parent''s lr) to +3.37 decades (soft, searched) of log-MSE; D405 r5 t t~ Sudakov -0.45 decades (3/3
+      strata). The launch path (job_datasaving_parent.sh base=defaults @e4f0af6ec, then job_kit.sh A_ft from that parent)
+      is checked by two CPU jobs on CC, 2 steps each through composition, build, forward/backward, sigma stage, read before
+      submission: q q~ g held-out recipe -> u u~ g fine-tune: ccj_7ce4435370e4 failed in init_data on a stale alpha_s sidecar
+      of the shared pool cache (ee_uu_25-1000GeV_train_amplitudes.alphas.npy: 1000 rows for a pool of 100000, written 2026-10-23
+      before the pool''s 2026-11-27 rebuild; data_mmap.load_alphas refuses it), being repaired by a mechanical-worker (every
+      mismatched sidecar moved away with a manifest and rewritten by tools/write_own_alphas.py), then rerun; t t~ held-out
+      recipe -> t t~ virtual fine-tune: ccj_31c68779ecc1 hit its 1 h CPU limit inside the parent (1411 pools; iteration 1
+      ended at 753 s, no error), rerun as ccj_cb6434792d19 with a 4 h limit. The step-26 job_kit.sh launch path (mode A, HEAD)
+      passed the registered CPU check FA-ccin2p3-3ca7bdcd (KIT_DONE rc=0 with scoring). No GPU smoke: nothing here is checkable
+      only on a GPU (D734); step time from the slim catalog pretrainings below.'
+    fixed: 'Parents (scripts/job_datasaving_parent.sh base=defaults, config/ composed at run time: L-GATr slim, target R,
+      MuonAdamW, cosine warmup 0.1 / eta_min 1e-8, muon wd 0.01, reg 1e-8, EMA off, float32, batch 16384, nll selection, physics
+      levers at their config/ defaults (off) as step 26''s control): Q = finale case, recipe=recipes/transfer_finale_kit_heldout_qqg.yaml
+      (the sec:kit-heldout parent''s 25 pools, every train event, data.eval_subsample=10000), 64000 steps (as that parent),
+      lr 1.330e-3 = sweep/lr_law.py pretraining law at 64000 steps; run dir runs/data_saving/dsave_parent_finale_kitqqg_final.
+      T = heldout case, recipes/catalog_v4_datasaving_parent_heldout.yaml (the r5 parents'' 1411 pools, first 1e4 train events
+      each), 4307 steps (as r5), lr 4.298e-3 = pretraining law at 4307, data.eval_subsample=200 (as r5''s inherited validation
+      size); run dir runs/data_saving/dsave_parent_heldout_kittt_final. Fine-tunes (scripts/job_kit.sh A_ft, KIT_PARENT =
+      the parent, KIT_SELECT=config): u u~ g and u u~ g g from Q; t t~ Born and t t~ virtual finite from T; 1e5 bulk_train
+      events, last 1e5 validates, 2e5 bulk_test, every hard_test stratum scored by tools/kit_predict.py; 1831 steps, batch
+      16384, float64, seed 42, nll selection, target_stats parent (D746), offshell_stats parent, layer decay 0.9, training.lr
+      = 1.114e-2 = fine-tune lr law at 1831 steps and D 1e5 with fine_tune.lr_scale 1. Wall time: slim catalog pretrainings
+      ran 0.204 s/step at batch 16384 on V100 (preproc_settle finding 2026-12-02T04:28, ltu_pre_slim T/TL1-3, 64000 steps
+      in 3.67 h): Q ~3.7-4.5 h (--time 10:00:00), T 4307 x 0.204 s = 15 min + loading 1411 pools (--time 03:00:00); fine-tunes
+      as step 26''s runs, 0.56 s/step float64 (smoke FA-ccin2p3-a1dfba4d) x 1831 = 17 min + scoring, ~0.6 h (--time 01:30:00).
+      Batch 1 = the two parents; batch 2 = the four fine-tunes, each pair submitted on its parent''s end. Cost ~5 GPU-h parents
+      + ~2.4 GPU-h fine-tunes. Sites: CC (KIT data and pools there; the T recipe''s pools checked by the CPU job).'
+    control: 'Step 26''s from-scratch final-setup run of the same process (runs/kit/kit_A_ee_<proc>_n100000_t1831_final_slim:
+      same data, steps, batch, float64, seed, nll selection, base config/), no extra training. Beside it, labelled as earlier
+      references at the older setup: sec:kit-heldout''s LLoCa fine-tunes and from-scratch runs (u u~ g, u u~ g g) and D405''s
+      r5 fine-tune of t t~ virtual.'
+    seeds: 'One seed (42) per run (D315); seed spread quoted from existing seeds as step 26: KIT u u~ g median |ln ratio|
+      core 1.23, bulk 1.22, deepest strata 1.09-4.24 (analysis/kit_benchmark/data/kit_zoom_spread.json).'
+    outcome: 'Per process and region R_ft = fine-tuned / from scratch in median |ln ratio|. Transfer helps if R_ft < 1/b,
+      level in [1/b, b], hurts if R_ft > b, b the region''s seed spread (u u~ g bins; carried to u u~ g g and t t~ from the
+      u u~ g bin of the same kind, stated with every number). YES (pretraining with the family held out helps at the final
+      setup): R_ft < 1/b in at least one family and no family or bulk above b. NO: level everywhere (pretraining neither helps
+      nor hurts) or above b somewhere (names the strata), the same reading as sec:kit-heldout at the older setup; reported
+      against the earlier reading, and the next attempt designed (the fine-tune lr''s 8-trial lr-only DyHPO search per process,
+      as sec:kit-heldout''s searched fine-tune). A run with a >5x one-point val jump or failing tools/kit_curves.py''s curve
+      test is listed apart.'
+    sources: b <- measured seed spread of median |ln ratio| on KIT u u~ g (D539 seeds, kit_zoom_spread.json, preproc_settle
+      finding 2026-11-29T03:12); 5x val jump <- sec:ladder seed blow-ups against 1.5x seed noise (step 39's passed design).
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
