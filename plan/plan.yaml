@@ -77391,6 +77391,16 @@ entries:
       x seeds 42-44) resubmitted to Jean Zay per site pick with --trial-idx <seed> --hp-idx <seed> --hp seed=<seed>, configs
       @e136408e5, Jean Zay checkout @43e605b429 (site sync to Jean Zay hung, --no-sync); ids in step 30 (fine-tunes) and 31
       (scratch) waits. Target 0.77 h, ~15 GPU-h under D782.'
+  - at: '2026-12-04T20:43:35+00:00'
+    text: '2026-12-04 ~21:50 CET (owner a405b7f42d813b1ec): Kraemer (5) read, u u~ -> d d~ g one loop on V/B, mixture pool,
+      lr law (D785), seeds 42-44 (analysis/loop_transfer_uudd/uuddg_read.py, data/uuddg_read.json @756a289e2; preds from eval_delta
+      on Jean Zay, collect 30/30). Test med|ln(|V_pred|/|V_true|)|, 3-seed median [min-max], scratch V/B vs fine-tune from
+      one-loop 2->2 (ltu_pre_vb_L22): 10^2 0.623[0.527-0.635] vs 0.631[0.627-0.643]; 10^2.5 0.373[0.334-0.490] vs 0.631[0.622-0.640];
+      10^3 0.243[0.236-0.268] vs 0.347[0.234-0.350]; 10^3.5 0.127[0.113-0.140] vs 0.106[0.085-0.113]; 10^4 0.049[0.048-0.053]
+      vs 0.031[0.030-0.034]. Ratio scratch/fine-tune against the larger seed max/min: 0.99 (band 1.20, within), 0.59 (1.47,
+      beyond against), 0.70 (1.49, within), 1.20 (1.34, within), 1.61 (1.15, beyond for). Softest E_g/sqrt(s_hat) tercile:
+      fine-tune 1.09/1.16/0.44 vs scratch 0.58/0.39/0.26 at 10^2/10^2.5/10^3; most collinear min DeltaR tercile 1.03/1.16/0.55
+      vs 0.74/0.44/0.26. Wrong-sign share 10^2: 0.21 scratch, 0.31 fine-tune; 10^4: 0.015 vs 0.010. Figures analysis/loop_transfer_uudd/figs_uuddg/.'
   handoff:
     state: '2026-12-04 ~20:35 CET (owner ac044ec2798a834a9, closing at ~252k context). (1) u u~ -> d d~ g on the mixture pool
       (D782, D785, Joaquin''s go 2026-12-04 ''then the ddg one loop can start if hasn''t already''): 30 runs (scrvb/ftLvb
