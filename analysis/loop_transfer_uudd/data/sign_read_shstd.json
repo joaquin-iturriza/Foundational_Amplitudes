@@ -1,0 +1,111 @@
+{
+ "src": "analysis/loop_transfer_uudd/transfer_read.py signs",
+ "fam": "ltumk_shstd_",
+ "cells": {
+  "gg_ttbar_nlo/d4": {
+   "runs": 18,
+   "wrong_sign_median": 0.0031000000000000003,
+   "wrong_sign_max": 0.0088,
+   "near_zero_share": 1.0,
+   "negative_truth_share": 0.0088
+  },
+  "gg_ttbar_nlo/d5": {
+   "runs": 18,
+   "wrong_sign_median": 0.0028,
+   "wrong_sign_max": 0.0088,
+   "near_zero_share": 1.0,
+   "negative_truth_share": 0.0088
+  },
+  "gg_ttbar_nlo/d6": {
+   "runs": 18,
+   "wrong_sign_median": 0.0013,
+   "wrong_sign_max": 0.0028,
+   "near_zero_share": 1.0,
+   "negative_truth_share": 0.0088
+  },
+  "gg_ttbar_nlo/d7": {
+   "runs": 16,
+   "wrong_sign_median": 0.001,
+   "wrong_sign_max": 0.0018,
+   "near_zero_share": 1.0,
+   "negative_truth_share": 0.0088
+  },
+  "gg_ttbar_nlo/d8": {
+   "runs": 16,
+   "wrong_sign_median": 0.001,
+   "wrong_sign_max": 0.0012,
+   "near_zero_share": 1.0,
+   "negative_truth_share": 0.0088
+  },
+  "uubar_ZZ_nlo/d4": {
+   "runs": 18,
+   "wrong_sign_median": 0.0,
+   "wrong_sign_max": 0.0,
+   "near_zero_share": NaN,
+   "negative_truth_share": 0.0
+  },
+  "uubar_ZZ_nlo/d5": {
+   "runs": 18,
+   "wrong_sign_median": 0.0,
+   "wrong_sign_max": 0.0,
+   "near_zero_share": NaN,
+   "negative_truth_share": 0.0
+  },
+  "uubar_ZZ_nlo/d6": {
+   "runs": 18,
+   "wrong_sign_median": 0.0,
+   "wrong_sign_max": 0.0,
+   "near_zero_share": NaN,
+   "negative_truth_share": 0.0
+  },
+  "uubar_ZZ_nlo/d7": {
+   "runs": 16,
+   "wrong_sign_median": 0.0,
+   "wrong_sign_max": 0.0,
+   "near_zero_share": NaN,
+   "negative_truth_share": 0.0
+  },
+  "uubar_ZZ_nlo/d8": {
+   "runs": 16,
+   "wrong_sign_median": 0.0,
+   "wrong_sign_max": 0.0,
+   "near_zero_share": NaN,
+   "negative_truth_share": 0.0
+  },
+  "uubar_ddbar_qcdborn_nlo/d4": {
+   "runs": 18,
+   "wrong_sign_median": 0.0645,
+   "wrong_sign_max": 0.1016,
+   "near_zero_share": 0.53291796170523,
+   "negative_truth_share": 0.3814
+  },
+  "uubar_ddbar_qcdborn_nlo/d5": {
+   "runs": 16,
+   "wrong_sign_median": 0.0175,
+   "wrong_sign_max": 0.0644,
+   "near_zero_share": 0.9728490185287103,
+   "negative_truth_share": 0.3814
+  },
+  "uubar_ddbar_qcdborn_nlo/d6": {
+   "runs": 16,
+   "wrong_sign_median": 0.0074,
+   "wrong_sign_max": 0.0254,
+   "near_zero_share": 0.9833856619570905,
+   "negative_truth_share": 0.3814
+  },
+  "uubar_ddbar_qcdborn_nlo/d7": {
+   "runs": 14,
+   "wrong_sign_median": 0.0021000000000000003,
+   "wrong_sign_max": 0.0038,
+   "near_zero_share": 1.0,
+   "negative_truth_share": 0.3814
+  },
+  "uubar_ddbar_qcdborn_nlo/d8": {
+   "runs": 14,
+   "wrong_sign_median": 0.0006,
+   "wrong_sign_max": 0.0012,
+   "near_zero_share": 1.0,
+   "negative_truth_share": 0.3814
+  }
+ }
+}
