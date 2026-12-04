@@ -26,3 +26,7 @@ tools: SendUserFile
 - `ps.save` prints `!!` for each breach it sees; `send_check` refuses a figure with one, one without its legend file
   or drawn by uncommitted code, a panel file or legend strip, and a caption that leaves a symbol entry undefined; a figure of the paper draft goes as made by `tools/draft_figure.py <label>`.
 - The send record is `.claude/.sent_figs` (sha1 plus basename, written by `record_sent` in `.claude/hooks/send_check.py`); an entry is matched by sha1.
+  Each send also stores a copy of the figure's `<base>.data.json` (plotted points by legend label) as
+  `.claude/.sent_data/<png sha1>.json`. A resend of a figure of a sent family needs a caption line `Changed points:`;
+  when that figure's own sent version has stored data, the line names every series whose points moved
+  (`python3 .claude/hooks/send_check.py --changes <png>` lists them) [D778].

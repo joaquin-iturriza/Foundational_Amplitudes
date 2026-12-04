@@ -39,7 +39,8 @@ is never sent loose: it goes as made by tools/draft_figure.py <label>; a one-fil
 A term listed in docs/glossary.txt (term<TAB>plain definition) is allowed, in its underscore or its spaced form.
 
 Read-only use: python3 .claude/hooks/send_check.py --scan FILE... prints the findings (a .txt file is read as one
-page, for tests) and exits 1 when there are any.
+page, for tests) and exits 1 when there are any; --changes FIG.png prints the points it moved against the last sent
+figure of its family (the "Changed points:" line a resend needs).
 """
 import time
 import json, os, re, subprocess, sys
@@ -617,23 +618,109 @@ def label_findings(tool_input, cwd):
     return bad
 
 
-def changed_points_findings(tool_input, cwd):
-    """A png whose stem family was sent before needs a caption line 'Changed points: <arm, D, ...>' (2026-12-04, Joaquin:
-    "the scratch V/B is lower in the new one with no explanation"). Family: stems equal or one is the other plus
-    '_<process...>' (ltr_vb_sofar_uubar_ZZ_nlo ~ ltr_vb_sofar)."""
-    cap = " ".join(_captions(tool_input))
-    if re.search(r"(?m)^\s*Changed points:\s*\S", cap.replace("\\n", "\n")):
-        return []
+SENT_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".sent_data")   # <png sha1>.json: data.json at send
+
+
+def data_file(path):
+    return re.sub(r"\.(png|pdf|svg)$", "", path, flags=re.I) + ".data.json"
+
+
+def _series(data):
+    """{(axes, label, k): [[x, y], ...]} of a data.json (k: the label's occurrence on that axes); an old file without
+    labels names its artists 'artist <j>'."""
+    out = {}
+    for i, ax in enumerate(data or []):
+        seen = {}
+        for j, a in enumerate(ax):
+            lab, xy = (a.get("label"), a.get("xy")) if isinstance(a, dict) else ("artist %d" % j, a)
+            k = seen[lab] = seen.get(lab, -1) + 1
+            out[(i, lab, k)] = xy or []
+    return out
+
+
+def _same(u, v):
+    f = lambda x: x != x or abs(x) == float("inf")      # nan, inf
+    return all((f(a) and f(b) and str(a) == str(b)) or (not f(a) and not f(b) and abs(a - b) <= 1e-9 * max(abs(a), abs(b), 1e-300))
+               for a, b in zip(u, v)) and len(u) == len(v)
+
+
+def point_changes(old, new):
+    """[(label, text)] for each series whose plotted points differ between two data.json contents: the points moved
+    (x: old y -> new y), added or removed, by artist label (D778 (e): a redraw changes only what Joaquin asked)."""
+    g = lambda v: "%.4g" % v
+    A, B = _series(old), _series(new)
+    out = []
+    for key in list(A) + [k for k in B if k not in A]:
+        a, b = A.get(key), B.get(key)
+        if a is not None and b is not None and len(a) == len(b) and all(_same(p, q) for p, q in zip(a, b)):
+            continue
+        if a is None or b is None:
+            out.append((key[1], "%s (panel %d): series %s" % (key[1], key[0] + 1, "added" if a is None else "removed")))
+            continue
+        bx = {g(p[0]): p for p in b}
+        ax_ = {g(p[0]): p for p in a}
+        pts = ["x=%s: %s -> %s" % (x, g(ax_[x][1]), g(bx[x][1])) for x in ax_ if x in bx and not _same(ax_[x], bx[x])]
+        pts += ["x=%s removed" % x for x in ax_ if x not in bx] + ["x=%s added (%s)" % (x, g(bx[x][1])) for x in bx if x not in ax_]
+        out.append((key[1], "%s (panel %d): %s" % (key[1], key[0] + 1, "; ".join(pts) or "points reordered")))
+    return out
+
+
+def sent_data(path):
+    """The data.json content stored when the latest figure of `path`'s family was sent, and that figure's basename;
+    (None, name) when it was sent before data was stored, (None, None) when no figure of the family was sent."""
+    n = sent_stem(path)
+    last, same = None, None
     try:
-        old = {sent_stem(l.split()[1]) for l in open(SENT_STATE) if len(l.split()) > 1 and l.split()[1].endswith(".png")}
+        for l in open(SENT_STATE):
+            f = l.split()
+            if len(f) > 1 and f[1].endswith(".png"):
+                o = sent_stem(f[1])
+                if n == o or n.startswith(o + "_") or o.startswith(n + "_"):
+                    last = f
+                    if n == o:
+                        same = f
     except OSError:
-        return []
+        return None, None
+    if not last:
+        return None, None
+    if not same:            # only a parent or sibling of the family was sent: no version of this figure to diff against
+        return None, last[1]
+    last = same
+    try:
+        return json.load(open(os.path.join(SENT_DATA, last[0] + ".json"))), last[1]
+    except (OSError, ValueError):
+        return None, last[1]
+
+
+
+def changed_points_findings(tool_input, cwd):
+    """A png whose stem family was sent before needs a caption line 'Changed points: ...' (2026-12-04, Joaquin:
+    "the scratch V/B is lower in the new one with no explanation"). Family: stems equal or one is the other plus
+    '_<process...>' (ltr_vb_sofar_uubar_ZZ_nlo ~ ltr_vb_sofar). When the sent version's plotted data was stored, the
+    points that moved are computed (point_changes) and that line must name the legend label of each moved series."""
+    cap = " ".join(_captions(tool_input)).replace("\\n", "\n")
+    m = re.search(r"(?m)^\s*Changed points:\s*(\S.*)$", cap)
     bad = []
     for p in sent_files(tool_input, (".png",)):
-        n = sent_stem(p)
-        if any(n == o or n.startswith(o + "_") or o.startswith(n + "_") for o in old):
-            bad.append("%s: a figure of this family was sent before; its caption needs a line starting \"Changed points:\" "
-                       "naming each arm and D whose points moved against the sent one (and by how much)." % os.path.basename(p))
+        p = p if os.path.isabs(p) else os.path.join(cwd, p)
+        old, name = sent_data(p)
+        if name is None:
+            continue
+        try:
+            ch = point_changes(old, json.load(open(data_file(p)))) if old is not None else None
+        except (OSError, ValueError):
+            ch = None
+        if ch is None:
+            if not m:
+                bad.append("%s: a figure of this family was sent before (%s); its caption needs a line starting \"Changed "
+                           "points:\" naming each arm and D whose points moved against the sent one (and by how much)."
+                           % (os.path.basename(p), name))
+            continue
+        miss = [t for lab, t in ch if not lab.startswith("_") and not (m and defined_in(lab, m.group(1)))]
+        if ch and (not m or miss):
+            bad.append("%s: against the sent %s these points moved; the caption's \"Changed points:\" line names each "
+                       "moved series by its legend label, with why (a redraw changes only what Joaquin asked):\n    %s"
+                       % (os.path.basename(p), name, "\n    ".join(miss or [t for _, t in ch])))
     return bad
 
 
@@ -647,8 +734,13 @@ def record_sent(files, cwd):
                 if p.lower().endswith(".png") and os.path.isfile(p):
                     from urllib.parse import quote
                     ents = sent_entries(p)
-                    f.write("%s %s %d %s %s %s\n" % (hashlib.sha1(open(p, "rb").read()).hexdigest(), os.path.basename(p), time.time(),
+                    sha = hashlib.sha1(open(p, "rb").read()).hexdigest()
+                    f.write("%s %s %d %s %s %s\n" % (sha, os.path.basename(p), time.time(),
                                              legend_hash(p) or "-", data_line(p) or "-", quote("\n".join(ents)) if ents else "-"))
+                    if os.path.exists(data_file(p)):     # the plotted points as sent: the next redraw is diffed against them
+                        import shutil
+                        os.makedirs(SENT_DATA, exist_ok=True)
+                        shutil.copyfile(data_file(p), os.path.join(SENT_DATA, sha + ".json"))
     except OSError:
         pass
 
@@ -672,6 +764,14 @@ def sent_files(tool_input, exts=(".png", ".pdf")):
 
 def main(argv):
     terms = glossary()
+    if argv[1:2] == ["--changes"]:      # the points a figure moved against its family's last sent version
+        old, name = sent_data(argv[2])
+        if old is None:
+            print("no stored data of a sent version" + (" (%s was sent before data was stored)" % name if name else ""))
+            return 1
+        ch = point_changes(old, json.load(open(data_file(argv[2]))))
+        print("against the sent %s:\n" % name + ("\n".join(t for _, t in ch) or "no plotted point moved"))
+        return 0
     if argv[1:2] == ["--scan"]:
         bad = [l for p in argv[2:] for l in check(p, terms)]
         print("\n".join(bad) if bad else "clean")

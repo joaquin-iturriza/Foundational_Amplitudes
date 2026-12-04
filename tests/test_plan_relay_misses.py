@@ -72,8 +72,9 @@ def test_sent_names_a_finding(tmp_path):
         plan.cmd_sent(argparse.Namespace(id="ent", at="2026-12-03T13:52"))
 
 
-def test_handoff_with_30_unsent_reruns_refused(tmp_path):
+def test_handoff_with_30_unsent_reruns_refused(tmp_path, monkeypatch):
     plan = load(tmp_path); put(tmp_path)
+    monkeypatch.setattr(plan, "uncited", lambda t: [])     # evidence per claim: tests/test_redesign_ae.py
     with pytest.raises(SystemExit) as x:
         handoff(plan, STATE_B6F9)
     assert "ready and unsent" in str(x.value) and "submit the 30 seed 43/44 reruns" in str(x.value)
@@ -82,8 +83,9 @@ def test_handoff_with_30_unsent_reruns_refused(tmp_path):
     assert d["entries"][0]["handoff"]["unsent"].startswith("Jean Zay down")
 
 
-def test_handoff_waiting_on_review_passes(tmp_path):
+def test_handoff_waiting_on_review_passes(tmp_path, monkeypatch):
     plan = load(tmp_path); put(tmp_path)
+    monkeypatch.setattr(plan, "uncited", lambda t: [])
     handoff(plan, STATE_07E1)             # "on PASS submit the 15 reruns": the design reviewer holds it
     assert plan.ready_unsent("Step 3 smoke submitted; then submit the batch once the smoke is read.") == []
 

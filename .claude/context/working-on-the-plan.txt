@@ -26,12 +26,12 @@ Roles
 - After each hand-back the main session reads the owner's context from its transcript (`tools/agent_context.py
   <agent>`). Near the threshold it asks the owner to close: the owner writes its hand-off on the entry (`plan handoff
   <entry> --state --decisions "<what and why>" --ruled-out --running --files`) and ends; a fresh owner starts from
-  that hand-off.
+  that hand-off and the entry's setup record (`plan setup <entry>`).
 - A compaction inside an owner's turn is a finding (its brief or scope was too large): `plan finding <entry>`, and the
   next brief is narrowed.
 - Delegated work goes to a fresh agent with a written brief, never a fork.
-- Mechanical steps (requeue or resubmit a job, check a count, collect, sync and submit an
-  already-designed job, small tool fixes) go to a `mechanical-worker` agent (Sonnet) [D213]; anything needing judgment
+- Mechanical steps (requeue or resubmit a job, read a log or a file dump, check a count, collect, redraw, sync and
+  submit an already-designed job, small tool fixes) go to a `mechanical-worker` agent (Sonnet) [D213]; anything needing judgment
   stays on the default model.
 
 Briefs
@@ -41,7 +41,8 @@ Briefs
 Questions
 - Before a question reaches the user, CLAUDE.md and `site decisions --project FA` are searched; only a call none of
   them settles is asked, in the main session's message, and recorded with `plan ask <entry> --ask "<question>"
-  --searched "<what was read, why none settles it>" --blocks "<what waits>"`; only what it blocks waits. The answer:
+  --searched "<what was read, why none settles it>" --prior "<his decisions on it, each D<n> with his words quoted,
+  and the earlier results>" --blocks "<what waits>"`; only what it blocks waits; the prior goes to him with it [D778]. The answer:
   `plan answer <entry> --kind K --quote "<the user's words>"` records the decision and changes the entry in one step.
 - Work held at its design: the "stop at the design" hold [D66]; the larger catalogs' "consult with me on the design"
   [D10].
