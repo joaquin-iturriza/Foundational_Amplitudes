@@ -86622,10 +86622,10 @@ entries:
       - 'terms survive at their closed-form coefficients: part 2 builds the factor from them'
       - 'a term is absent or off its closed form: part 2 leaves it out or names it process-specific'
   step_waits:
-    '1': CC CPU job 65852093 (site_python LOOPR, analysis/loop_r/limits.py collect @1c6de9f4d), read by the detached loopr_read
-      (pid 3499771, about 20 min)
+    '1': CC CPU job 65852795 (analysis/loop_r/limits.py collect @e3371f9c1, rerun after removing the alpha_s division), read
+      by detached loopr_read2 (pid 3607075)
   step_waits_at:
-    '1': '2026-12-04T18:02:45+00:00'
+    '1': '2026-12-04T18:25:29+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
