@@ -70001,6 +70001,10 @@ entries:
       on its validation split giving magnitude NLL and sign BCE (val_total), under a reviewed design (REREAD); then whether
       val_total picks another trial, and if so both on test (med|ln|, wrong-sign share). First find why _result_extra wrote
       no val_total (a fix where later runs pick it up)'
+    29: 'Kraemer''s proposal (5) (Joaquin 2026-12-04 ''First, of course, we should start with what Michael said''; text backups/mk_loop_targets/mk_zulip_2026-12-04_0925.txt):
+      one-loop u u~ -> d d~ g as the target; arms scratch on V/B and fine-tuned on V/B from a pretraining on one-loop 2->2
+      (including u u~ -> d d~) on V/B; at the study''s D_train ladder and seeds; check what one-loop u u~ -> d d~ g pools
+      and Born sidecars exist, generate what is missing; design, review, run'
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -74517,6 +74521,12 @@ entries:
       if:
       - 'val_total picks the same trial in every search: magnitude-only selection loses nothing, noted'
       - 'it picks another trial: compare both on test, report with the figure'
+    29:
+      feeds: does one-loop 2->2 pretraining on V/B lower the data needed for one-loop 2->3 u u~ -> d d~ g against scratch
+        on V/B
+      if:
+      - 'pools exist: design and run'
+      - 'pools missing: generation probe and generation first'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
