@@ -86597,9 +86597,11 @@ entries:
       - 'no gain: keep the double-log factor'
   step_waits:
     '2': 'loop_transfer_uudd step 32 (widened V/B lr searches, ltu_vb_widen_drive): the V/B baselines'' best HPs'
+    '3': loop_transfer_uudd step 32 (the V/B lr law's widened searches) for the lr window of the Z g V/B baseline sweep
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '2': '2026-12-04T20:06:08+00:00'
+    '3': '2026-12-04T23:59:31+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
