@@ -86207,11 +86207,19 @@ entries:
     answers_after: '2026-12-04T17:19:07+00:00'
     covers:
     - kit_twoloop_data
+  - said_at: '2026-12-04T18:51:03.885000+00:00'
+    text: Yes, that does make sense, chose the datasets in a similar well motivated way as for the 1 loop study, that makes
+      sense for the data that we have at 2 loops
+    decision: D812
+    answers_after: '2026-12-04T17:19:07+00:00'
+    covers:
+    - kit_twoloop_data
   decisions:
   - D783
   - D796
   - D797
   - D810
+  - D812
   next:
     1: 'Merge branch kit2l_checks (worktrees/wt-kit2l-checks, 1ea1b73c0: three checks added to analysis/kit_twoloop/checks.py;
       numbers in the gitignored notes) once the repo-reviewer pillar passes it; the reviewer af6866df8b01322b4 holds the trunk
@@ -86241,6 +86249,8 @@ entries:
     blocks: the merge and push of the kit2l write-up
     blocks_steps:
     - 1
+    answered_at: '2026-12-04T18:51:03.885000+00:00'
+    decision: D812
   - ask: 'Scope: what to do about Bakar''s finding that our u u~ g g surrogate underestimates the cross section by -26% at
       y_cut 1e-3 and -60% at 1e-4, from overlapping soft and collinear limits the benchmark''s strata never probed'
     at: '2026-12-04T13:22:16+00:00'
