@@ -70521,6 +70521,10 @@ entries:
       shared standardization; three overstatements (F_eik in sqrt(shat) 0.99 vs 3.61; Maitre overshoot 1.45; caption eq ref).
       Open for Joaquin: the figure''s right axis says ln sqrt(shat) where his text writes log; his preamble line 19 (\widerow)
       has a trailing group that errors at compile.'
+    deferred:
+      why: 'ALREADY-SENT: carried by the 12-03 18:59Z message (line-by-line check against his draft) and sent at 19:02-19:03Z
+        (text, pages 27-29, bib snippet); only ''plan sent --in'' is missing'
+      at: '2026-12-04T15:00:31+00:00'
   - at: '2026-12-03T20:32:48+00:00'
     text: '2026-12-03 ~22:30 local. E14656: driver zng4_lr_defaults_waves23b ended, 8 trials per search, 4 of the last wave
       (LLoCa FA-ccin2p3-f30999b1 hp1969, -53a0979b hp0078; slim -36e15460 hp0906, -758651b5 hp0394) died at start on CC node
