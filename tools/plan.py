@@ -970,7 +970,7 @@ def typed_at(quote, since=None):
 # A quote the main session relays is checked as typed by him; each of his requests must sit on the plan (an open step,
 # done, his question, a reply) before an owner closes or the main session compacts (2026-12-02 13:25: "And there is no
 # V/B pretraining then, because it was never asked for?" was lost in a compaction and never started).
-QUOTE_RE = re.compile(r'["\u201c]([^"\u201c\u201d\n]{20,}?)["\u201d]|(?<!\w)[\'\u2018]([^\n]{20,}?)[\'\u2019](?!\w)')
+QUOTE_RE = re.compile(r'["\u201c]([^"\u201c\u201d\n]{12,}?)["\u201d]|(?<!\w)[\'\u2018]([^\n]{20,}?)[\'\u2019](?!\w)')
 TYPED_CACHE = os.path.join(ROOT, ".claude", ".typed_quotes.json")
 HEARD_MIN_WORDS = 4          # "ok", "go", "yes do it": no request to map
 
