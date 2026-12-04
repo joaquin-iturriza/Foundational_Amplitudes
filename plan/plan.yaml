@@ -80728,6 +80728,8 @@ entries:
       start-ups, PENDING Priority since 18:25; their logs give the s/step and any stall)
     '8': FA-ccin2p3-35c23a84 FA-ccin2p3-82ad7785 FA-jeanzay-486e9c43 FA-jeanzay-571cc679 FA-jeanzay-77a457a0 FA-jeanzay-48e21b08
       FA-jeanzay-9eda7926 FA-jeanzay-e35e2f94 (remaining start-ups and the v4_qn guided trial at lr 0.00868)
+    '10': 'FA-ccin2p3-35c23a84 FA-jeanzay-e35e2f94 FA-jeanzay-77a457a0 FA-jeanzay-9eda7926 (the other cells'' lr 0.00838 start-ups
+      and the 0.00868 guided trial: whether they also peak at the top edge)'
   handoff:
     state: '2026-12-03 22:20 CET (owner abd91df3a8f768342, closed at context limit). Step 8 (lr search at full T, design passed):
       all 13 trials IDLE on lxplus, none started (v4: FA-lxplus-ddc0f64b 929f8c18 13900d56 9370ddc1 cc63ac32 734381a0; Daniel:
@@ -80888,6 +80890,7 @@ entries:
     '7': '2026-12-03T04:34:34+00:00'
     '9': '2026-12-04T19:42:30+00:00'
     '8': '2026-12-04T20:49:01+00:00'
+    '10': '2026-12-04T20:49:16+00:00'
   brief_quotes:
   - text: The full priority is the storyline in the draft
     said_at: 2026-12-04T13:40
