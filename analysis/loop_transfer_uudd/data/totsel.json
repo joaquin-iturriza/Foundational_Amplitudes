@@ -1,0 +1,514 @@
+{
+"/eos/user/j/joiturri/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5/results/hp0107_t4576_1796300519.json": {
+"val_loss": -3.1063629388809204,
+"val_total": null
+},
+"/eos/user/j/joiturri/Foundational_Amplitudes/sweeps/ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0003_t2816_1796294007.json": {
+"val_loss": -1.1241524815559387,
+"val_total": null
+},
+"/eos/user/j/joiturri/Foundational_Amplitudes/sweeps/ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0139_t2816_1796293587.json": {
+"val_loss": -1.2347331643104553,
+"val_total": null
+},
+"/eos/user/j/joiturri/Foundational_Amplitudes/sweeps/ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0093_t4576_1796294430.json": {
+"val_loss": -2.6183438301086426,
+"val_total": null
+},
+"/eos/user/j/joiturri/Foundational_Amplitudes/sweeps/ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0114_t4576_1796294050.json": {
+"val_loss": -2.442482829093933,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d4/results/hp0023_t2816_1796334284.json": {
+"val_loss": -0.7909427881240845,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d4/results/hp0086_t2816_1796333924.json": {
+"val_loss": -1.9650861620903015,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d4/results/hp0089_t2816_1796335622.json": {
+"val_loss": -2.4942022562026978,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d4/results/hp0105_t2816_1796335498.json": {
+"val_loss": -2.2809369564056396,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d4/results/hp0137_t2816_1796335501.json": {
+"val_loss": -2.219126582145691,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d4/results/hp0199_t2816_1796333441.json": {
+"val_loss": -0.9738375544548035,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d5/results/hp0010_t4576_1796337048.json": {
+"val_loss": -3.8750120401382446,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d5/results/hp0013_t4576_1796335501.json": {
+"val_loss": -4.168671607971191,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d5/results/hp0026_t4576_1796333811.json": {
+"val_loss": -3.341375231742859,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d5/results/hp0066_t4576_1796337072.json": {
+"val_loss": -3.6428498029708862,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d5/results/hp0089_t4576_1796334051.json": {
+"val_loss": -2.963931918144226,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d5/results/hp0114_t4576_1796334284.json": {
+"val_loss": -3.848415732383728,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d5/results/hp0141_t4576_1796335499.json": {
+"val_loss": -4.13580584526062,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d5/results/hp0173_t4576_1796335744.json": {
+"val_loss": -4.262534141540527,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d4/results/hp0018_t2816_1796339812.json": {
+"val_loss": -1.1784281730651855,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d4/results/hp0054_t2816_1796331320.json": {
+"val_loss": -1.1288434267044067,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d4/results/hp0082_t2816_1796331320.json": {
+"val_loss": -1.2198715209960938,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d4/results/hp0137_t2816_1796324465.json": {
+"val_loss": -0.7247310280799866,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d4/results/hp0139_t2816_1796331320.json": {
+"val_loss": -1.0295209884643555,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d4/results/hp0140_t2816_1796324116.json": {
+"val_loss": -1.078072428703308,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d4/results/hp0146_t2816_1796339817.json": {
+"val_loss": -1.217820405960083,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d4/results/hp0153_t2816_1796324702.json": {
+"val_loss": -1.2488307356834412,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d5/results/hp0046_t4576_1796339812.json": {
+"val_loss": -2.733937382698059,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d5/results/hp0052_t4576_1796324345.json": {
+"val_loss": -1.4782650470733643,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d5/results/hp0058_t4576_1796324708.json": {
+"val_loss": -2.3590015172958374,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d5/results/hp0061_t4576_1796328303.json": {
+"val_loss": -2.309715449810028,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d5/results/hp0077_t4576_1796331320.json": {
+"val_loss": -2.4783695936203003,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d5/results/hp0110_t4576_1796339817.json": {
+"val_loss": -2.526703953742981,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d5/results/hp0132_t4576_1796331320.json": {
+"val_loss": -2.7449368238449097,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d5/results/hp0176_t4576_1796324468.json": {
+"val_loss": -2.3190582990646362,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d4/results/hp0035_t2816_1796272431.json": {
+"val_loss": -1.5680339336395264,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5/results/hp0181_t4576_1796272431.json": {
+"val_loss": -3.141207695007324,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0007_t2816_1796331425.json": {
+"val_loss": -2.189233660697937,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0032_t2816_1796325791.json": {
+"val_loss": -2.0783270597457886,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0050_t2816_1796325791.json": {
+"val_loss": -1.93611079454422,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0053_t2816_1796333089.json": {
+"val_loss": -2.0451244711875916,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0071_t2816_1796331780.json": {
+"val_loss": -2.1004966497421265,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0074_t2816_1796333091.json": {
+"val_loss": -2.180379867553711,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0117_t2816_1796331425.json": {
+"val_loss": -2.166392683982849,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0168_t2816_1796327230.json": {
+"val_loss": -1.5635890364646912,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0044_t4576_1796335015.json": {
+"val_loss": -2.7071692943573,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0067_t4576_1796331425.json": {
+"val_loss": -3.015715003013611,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0075_t4576_1796331787.json": {
+"val_loss": -2.6578333377838135,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0083_t4576_1796334653.json": {
+"val_loss": -2.90789532661438,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0084_t4576_1796327230.json": {
+"val_loss": -2.7788883447647095,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0149_t4576_1796325791.json": {
+"val_loss": -2.1831564903259277,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0169_t4576_1796325791.json": {
+"val_loss": -2.4502487182617188,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0188_t4576_1796331425.json": {
+"val_loss": -2.662256956100464,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d4/results/hp0027_t2816_1796273391.json": {
+"val_loss": -1.9910101890563965,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d5/results/hp0192_t4576_1796273393.json": {
+"val_loss": -3.2157849073410034,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0017_t4576_1796342338.json": {
+"val_loss": -3.8025470972061157,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0036_t4576_1796340768.json": {
+"val_loss": -3.0318593978881836,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0038_t4576_1796342338.json": {
+"val_loss": -3.8047983646392822,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0081_t4576_1796343885.json": {
+"val_loss": -3.7041218280792236,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0142_t4576_1796340768.json": {
+"val_loss": -3.967685580253601,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0153_t4576_1796342454.json": {
+"val_loss": -3.531142473220825,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0158_t4576_1796340647.json": {
+"val_loss": -2.7569764852523804,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0177_t4576_1796343770.json": {
+"val_loss": -3.8479684591293335,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4/results/hp0024_t2816_1796266547.json": {
+"val_loss": -1.2065725922584534,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4/results/hp0039_t2816_1796269917.json": {
+"val_loss": -1.1459267139434814,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4/results/hp0048_t2816_1796266427.json": {
+"val_loss": -0.912024974822998,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d5/results/hp0021_t4576_1796266548.json": {
+"val_loss": -1.9532602429389954,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d5/results/hp0038_t4576_1796266546.json": {
+"val_loss": -1.5469767451286316,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d5/results/hp0106_t4576_1796270037.json": {
+"val_loss": -1.79538494348526,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0028_t2816_1796271238.json": {
+"val_loss": -1.1065367460250854,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0173_t2816_1796267387.json": {
+"val_loss": -0.6238043904304504,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0197_t2816_1796267387.json": {
+"val_loss": -0.7378019392490387,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0058_t4576_1796267507.json": {
+"val_loss": -2.017702043056488,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0144_t4576_1796267507.json": {
+"val_loss": -1.9715892672538757,
+"val_total": null
+},
+"/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/sweeps/ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0199_t4576_1796271238.json": {
+"val_loss": -2.091859459877014,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d4/results/hp0085_t2816_1796336426.json": {
+"val_loss": -2.393373966217041,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d4/results/hp0145_t2816_1796336426.json": {
+"val_loss": -2.2059367895126343,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d4/results/hp0001_t2816_1796280264.json": {
+"val_loss": -2.025116443634033,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d4/results/hp0010_t2816_1796280478.json": {
+"val_loss": -2.026818871498108,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d4/results/hp0097_t2816_1796278195.json": {
+"val_loss": -2.0233596563339233,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d4/results/hp0126_t2816_1796273478.json": {
+"val_loss": -2.3086453676223755,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d4/results/hp0134_t2816_1796273446.json": {
+"val_loss": -1.4482945203781128,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d4/results/hp0142_t2816_1796278756.json": {
+"val_loss": -2.1974247694015503,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d4/results/hp0158_t2816_1796278662.json": {
+"val_loss": -2.034711480140686,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5/results/hp0001_t4576_1796302859.json": {
+"val_loss": -3.1669753789901733,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5/results/hp0097_t4576_1796302829.json": {
+"val_loss": -3.0367358922958374,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5/results/hp0129_t4576_1796302230.json": {
+"val_loss": -3.2997987270355225,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5/results/hp0148_t4576_1796273539.json": {
+"val_loss": -2.4842641353607178,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5/results/hp0155_t4576_1796301504.json": {
+"val_loss": -3.0353240966796875,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5/results/hp0196_t4576_1796301518.json": {
+"val_loss": -2.9393681287765503,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d4/results/hp0018_t2816_1796278456.json": {
+"val_loss": -1.6380376815795898,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d4/results/hp0059_t2816_1796279874.json": {
+"val_loss": -2.2155094146728516,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d4/results/hp0068_t2816_1796279672.json": {
+"val_loss": -2.072628617286682,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d4/results/hp0091_t2816_1796279991.json": {
+"val_loss": -2.2827521562576294,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d4/results/hp0148_t2816_1796280628.json": {
+"val_loss": -2.1112124919891357,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d4/results/hp0172_t2816_1796280658.json": {
+"val_loss": -2.1438355445861816,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d4/results/hp0185_t2816_1796274115.json": {
+"val_loss": -1.7913463711738586,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d5/results/hp0016_t4576_1796279739.json": {
+"val_loss": -3.1878801584243774,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d5/results/hp0019_t4576_1796280793.json": {
+"val_loss": -2.9334652423858643,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d5/results/hp0047_t4576_1796280008.json": {
+"val_loss": -3.230942964553833,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d5/results/hp0069_t4576_1796278471.json": {
+"val_loss": -3.189225912094116,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d5/results/hp0083_t4576_1796280799.json": {
+"val_loss": -3.1104400157928467,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d5/results/hp0111_t4576_1796279966.json": {
+"val_loss": -3.3996604681015015,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d5/results/hp0124_t4576_1796274119.json": {
+"val_loss": -2.0520774126052856,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0026_t2816_1796336997.json": {
+"val_loss": -2.2143975496292114,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0062_t2816_1796336986.json": {
+"val_loss": -2.2786355018615723,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0080_t2816_1796336085.json": {
+"val_loss": -0.3259599208831787,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0146_t2816_1796339925.json": {
+"val_loss": -2.294795274734497,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0147_t2816_1796339909.json": {
+"val_loss": -2.2351025342941284,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0150_t2816_1796335404.json": {
+"val_loss": -2.5178263187408447,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0165_t2816_1796337027.json": {
+"val_loss": -2.153020977973938,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0170_t2816_1796336085.json": {
+"val_loss": -2.169970154762268,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4/results/hp0007_t2816_1796271026.json": {
+"val_loss": -1.28473699092865,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4/results/hp0035_t2816_1796264053.json": {
+"val_loss": -0.6914364993572235,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4/results/hp0064_t2816_1796272672.json": {
+"val_loss": -1.2937049269676208,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4/results/hp0167_t2816_1796271036.json": {
+"val_loss": -1.182651937007904,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4/results/hp0176_t2816_1796272605.json": {
+"val_loss": -1.2410519123077393,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d5/results/hp0026_t4576_1796272610.json": {
+"val_loss": -1.8241241574287415,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d5/results/hp0117_t4576_1796271049.json": {
+"val_loss": -1.8445461988449097,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d5/results/hp0127_t4576_1796272683.json": {
+"val_loss": -1.8318602442741394,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d5/results/hp0130_t4576_1796264372.json": {
+"val_loss": -1.6562633514404297,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d5/results/hp0170_t4576_1796271053.json": {
+"val_loss": -1.9589300155639648,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0015_t2816_1796294487.json": {
+"val_loss": -1.001684159040451,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0123_t2816_1796294481.json": {
+"val_loss": -1.1544134020805359,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4/results/hp0163_t2816_1796266785.json": {
+"val_loss": -1.1900343298912048,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0059_t4576_1796266841.json": {
+"val_loss": -1.7142876982688904,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0174_t4576_1796295450.json": {
+"val_loss": -2.1913516521453857,
+"val_total": null
+},
+"/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5/results/hp0177_t4576_1796295442.json": {
+"val_loss": -2.4731730222702026,
+"val_total": null
+}
+}

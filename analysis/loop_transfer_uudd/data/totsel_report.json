@@ -1,0 +1,117 @@
+{
+ "src": "analysis/loop_transfer_uudd/transfer_read.py totsel report",
+ "searches": {
+  "ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d4": {
+   "read": 0,
+   "of": 8,
+   "selected": null,
+   "val_total_selects": null,
+   "same": null
+  },
+  "ltumk_maitre_ftT_uubar_ddbar_qcdborn_nlo_d5": {
+   "read": 0,
+   "of": 8,
+   "selected": null,
+   "val_total_selects": null,
+   "same": null
+  },
+  "ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d4": {
+   "read": 0,
+   "of": 8,
+   "selected": null,
+   "val_total_selects": null,
+   "same": null
+  },
+  "ltumk_maitre_scr_uubar_ddbar_qcdborn_nlo_d5": {
+   "read": 0,
+   "of": 8,
+   "selected": null,
+   "val_total_selects": null,
+   "same": null
+  },
+  "ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d4": {
+   "read": 0,
+   "of": 8,
+   "selected": null,
+   "val_total_selects": null,
+   "same": null
+  },
+  "ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5": {
+   "read": 0,
+   "of": 8,
+   "selected": null,
+   "val_total_selects": null,
+   "same": null
+  },
+  "ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d4": {
+   "read": 0,
+   "of": 8,
+   "selected": null,
+   "val_total_selects": null,
+   "same": null
+  },
+  "ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d5": {
+   "read": 0,
+   "of": 8,
+   "selected": null,
+   "val_total_selects": null,
+   "same": null
+  },
+  "ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d4": {
+   "read": 0,
+   "of": 8,
+   "selected": null,
+   "val_total_selects": null,
+   "same": null
+  },
+  "ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d5": {
+   "read": 0,
+   "of": 8,
+   "selected": null,
+   "val_total_selects": null,
+   "same": null
+  },
+  "ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4": {
+   "read": 0,
+   "of": 8,
+   "selected": null,
+   "val_total_selects": null,
+   "same": null
+  },
+  "ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d5": {
+   "read": 0,
+   "of": 8,
+   "selected": null,
+   "val_total_selects": null,
+   "same": null
+  },
+  "ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4": {
+   "read": 0,
+   "of": 8,
+   "selected": null,
+   "val_total_selects": null,
+   "same": null
+  },
+  "ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d5": {
+   "read": 0,
+   "of": 8,
+   "selected": null,
+   "val_total_selects": null,
+   "same": null
+  },
+  "ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4": {
+   "read": 0,
+   "of": 8,
+   "selected": null,
+   "val_total_selects": null,
+   "same": null
+  },
+  "ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5": {
+   "read": 0,
+   "of": 8,
+   "selected": null,
+   "val_total_selects": null,
+   "same": null
+  }
+ }
+}
