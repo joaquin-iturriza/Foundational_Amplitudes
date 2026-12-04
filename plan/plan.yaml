@@ -86528,3 +86528,8 @@ entries:
       if:
       - 'terms survive at their closed-form coefficients: part 2 builds the factor from them'
       - 'a term is absent or off its closed form: part 2 leaves it out or names it process-specific'
+  step_waits:
+    '1': the design reviewer's verdict on the part-1 design, and the main session's redaction and history rewrite of the unpushed
+      commit fec8470e3 (confidential values, D787), before site sync can push
+  step_waits_at:
+    '1': '2026-12-04T17:59:28+00:00'
