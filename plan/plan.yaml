@@ -70454,6 +70454,16 @@ entries:
       and 9% (Z+4g) below V100; cross-job spread of the anchors against FA-ccin2p3-513453b4 up to 4.7% (lloca_z4 67.5 vs 70.8).
       The gap closes with LLoCa''s diagram encoder on plus his sizes and Adam; slim''s own step stays 1.6-1.8x LLoCa''s at
       our setup.'
+  - at: '2026-12-04T14:32:34+00:00'
+    text: '2026-12-04 15:35. Joaquin''s Z+ng figure request: lr figure figs/zng_lr_search (zng_lr_search_fig.py @bc7db3aae)
+      and curves figs/zng_lr_curves_{lloca,slim} (zng_lr_curves_fig.py @92b55dc7e, curves kit_curves_zng123_search.json) drawn.
+      Reads: Z+1g LLoCa best val mu-MSE 5.7e-10 at the lowest lr 8.9e-4 (window low edge 6.7e-4; its curve falls through the
+      anneal, the other two trials 5e-6-9e-6), the guided wave-2 trials sit at 6.7e-4 (window edge: step 25 extends toward
+      the edge); Z+4g LLoCa search complete (trials 6/7 at 7.5e-3: 4.64e-5, 5.12e-5; best stays trial 3 lr 7.15e-3, 3.44e-5).
+      LLoCa Z+3g trial 2 (lr 1.74e-2) diverged at step 17004 in the warm-up (val NLL 6.6e14 at 17000), penalty kept (a property
+      of the lr). Z+4g driver had died 2026-12-03 23:31 with every detached driver: a global OOM (4.3 GB python3) made systemd
+      stop the caller tmux scope; resumed zng4_lr_defaults_resume; zng123 driver restarted on e97141666 repick (zng123_lr_search4).
+      Preliminary collab scoring zng_collab_prelim.py collect in flight.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
