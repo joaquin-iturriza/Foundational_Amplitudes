@@ -74273,6 +74273,72 @@ entries:
       @33b100832: of the 243 rising runs, RMS residual kept/final q10/50/90 0.968/1.04/1.30, kept/curve-min 1.01/1.10/1.36,
       against the searched cells'' 3-seed med|ln| max/min median 1.95 (q10 1.33): the reachable gain sits inside the seed
       spread; question withdrawn (D62), steps 28-29 dropped.'
+  - at: '2026-12-04T10:16:06+00:00'
+    text: "2026-12-04 study setup as read this turn by owner a041f49449c8f7cee (each line from the source named; nothing copied
+      from the hand-off).\nQUESTION: Joaquin (D628, 2026-11-28) asks whether pretraining on cheaper one-loop processes with
+      a vertex correction on each side helps the one-loop u u~ -> d d~ target, which has a box. D657 (2026-11-30) replaced
+      that electroweak design with Michael Kraemer's setup, and D702 approved it. In the configs read, the one-loop pretraining
+      processes are e+e- -> u u~ (ee_uu_nlo) plus the two other targets' one-loop pools (recipes/ltu_mk_TL1.yaml, TL2, TL3).
+      There is no one-loop e+e- -> d d~ or e+e- -> Z Z.\nTARGETS: three one-loop QCD targets, each a fine-tune and scratch
+      target: u u~ -> d d~ (uubar_ddbar_qcdborn_nlo), u u~ -> Z Z (uubar_ZZ_nlo) and g g -> t t~ (gg_ttbar_nlo) (sweep/sweep_config_ltumk_shstd_*_<target>_d*.yaml,
+      40 configs per target). Each target pool has 50000 train, 5000 val and 5000 test events (recipes/transfer_probe_uubar_ddbar_qcdborn_nlo.yaml).
+      D_train = 10^2, 10^2.5, 10^3, 10^3.5, 10^4 events: data.train_subsample 100, 316, 1000, 3162, 10000 in d4..d8 (the first
+      train events of the pool).\nARMS (diffs of each d4 config against sweep_config_ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4.yaml):\n
+      - scr: scratch on R.\n - scrvb: scratch on V/B (target_physics_* false, data.target_over_born true).\n - ftT: fine-tune
+      on R from the tree-only pretraining runs/ltu_pre_shstd_T/trial_0000_r1, 19 tree 2->2/2->3/2->4 processes (recipes/ltu_mk_T.yaml).\n
+      - ftTL: fine-tune on R from a tree + one-loop pretraining that holds out the target: TL1 for u u~ -> d d~, TL2 for Z
+      Z, TL3 for t t~ (pretrained_path keys; recipes/ltu_mk_TL1.yaml = T + ee_uu_nlo + uubar_ZZ_nlo + uubar_ttbar_qcdborn_nlo).\n
+      - ftTvb: fine-tune on V/B from the R tree parent T (fine_tune.target_switch: vb; D748).\n - ftTLvb: fine-tune on V/B
+      from a tree + one-loop parent trained with tree pools on R and one-loop pools on V/B (ltu_pre_vb_TL1/2/3; data.target_over_born_tree_r
+      true, ee_uu_nlo kept on R through target_over_born_on_r).\n - Each arm has a *16k variant at d7/d8 (D760). The Maitre
+      arms (ltumk_maitre_*) were not read this turn.\n - All fine-tunes: lr_scale 1.0, layer_decay 0.9, target_stats parent_shared.\nV,
+      B, R: V is the one-loop virtual stored in the pool's last column, signed; B is MadLoop's Born |M0|^2 on the same row
+      (<pool>.born.npy) (experiment.py:2067-2073). V/B divides V by B event by event (experiment.py:2072). R is |M|^2 times
+      the physics factor (s0/s_hat)^(4-N)/C_p and the antenna/order/identical-particle divisions (config/amplitudes.yaml:65-72,
+      experiment.py:2238-2279). That factor is kept in amp_factor and divided out at evaluation. The target is then log or
+      signedlog, standardized with one pooled mean and sigma (data.preprocess_per_dataset; shared standardization, fine-tunes
+      on the parent's: parent_shared).\nPREDICTION TO V: tools/eval_delta.py writes raw_pred and raw_truth (the physics factor
+      removed) to $SCRATCH/zz_delta/<sweep>__<trial>/preds_test.npz. transfer_read.py:84-99 matches raw_truth to the pool's
+      V or V/B. A V/B prediction becomes V_pred = raw_pred x B; an R or V prediction is used as it is.\nMODEL: L-GATr slim
+      with muP (model: lgatr_slim). From the code defaults (not read from a run's resolved config): 8 blocks, hidden_v 8,
+      hidden_s 16, num_heads 2, mlp_ratio 2, d_particle_hidden 16, out_channels 1 (config/model/lgatr_slim.yaml). The rows
+      are mu, sign and sigma, because sign_head is true.\nLOSS: HETEROSC Gaussian NLL, (mu-y)^2/(2 sigma^2) + ln sigma, with
+      heterosc_beta 0 (config/default.yaml:154, not overridden) and loss_aggregation mean. Sign head on (training.sign_head
+      'true'): BCE on the sign-changing pools with sign_loss_weight 1.0 (config/default.yaml:198-201). L2 1e-8.\nOPTIMIZER:
+      MuonAdamW with muon_weight_decay 0.01, CosineAnnealingLR with warmup_frac 0.1 and eta_min 1e-8. Validation every 1%
+      of the steps (validate_frac 0.01). Steps per D_train (fidelity_schedule.t_steps): d4 2816, d5 4576, d6, d7, d8 8000;
+      the 16k configs use 16000 at d7/d8.\nSEARCH: DyHPO with 8 trials searches training.lr and training.batchsize (categorical:
+      d4 {12, 50}, d6 {31, 125, 500}, d8 {78, 312, 1250, 5000}). The scratch lr window is fixed in the config (d4 8.25e-4..1.295e-2).
+      The fine-tune lr window comes from the lr_law block (setting fine-tune, d_train) when drive.py generates the search.\nCHECKPOINT:
+      selection is on the validation Gaussian NLL val_loss_no_reg. The config sets no heterosc_select, so the default nll
+      applies (config/default.yaml:151, D62; base_experiment.py:1233-1256). Models are saved at each improvement (model_run0_best.pt)
+      and at the end (model_run0.pt, save_last true, config/default.yaml:33). Searched trials then delete model_run0.pt (sweep/run_trial.py:414-431).
+      Seed reruns made by scripts/job_rerun_trial.sh keep both. Checked on lxplus for scr u u~ -> d d~ d4 trial_0064 and trial_0064_reruns43.\nSIGMA
+      STAGE: run.py:15-60. Every HETEROSC run ends with 250 steps (heterosc_sigma_stage_steps), warm-started from model_run0_best.pt.
+      Trunk, mu row and sign row are frozen (experiment.py:1662-1700); only the sigma row trains. The stage uses lr heterosc_sigma_stage_lr
+      0.01 (config/default.yaml:168), no warmup and NLL selection. It writes to <run>/sigma_stage.\nTEST METRIC: med|ln(|V_pred|/|V_true|)|
+      over the 5000 test events (transfer_read.py measures(), :213-216), read from preds_test.npz. eval_delta loads <run>/models/model_run0_best.pt
+      (rebuild_run.py:34), the main training's best checkpoint and not the sigma-stage model. Its mu and sign are the same
+      as the final model's, so the metric is the final model's. Beside it: med|V_pred-V_true|/B, the wrong-sign share and
+      mean ln^2.\nD774 RERUNS: cells flagged as not well trained were rerun at N = ceil(1.05 x the median step of the flagged
+      seeds' validation-NLL minimum), with the lr from the lr law and no search, at seeds 42-44. N/original steps ranges 0.25..0.94
+      (median 0.65) and lr_law/lr_search ranges 0.32..9.99 (median 1.03) (data/short_verdict.json, 40 cells). On test med|ln|,
+      with band = the larger 3-seed max/min: rerun better in 5 cells, within the band in 30, worse in 5. Chosen per cell on
+      validation NLL (data/short_choice.json): the rerun in 20 of 44 cells, the searched run in 24.\nLOW-D_TRAIN CURVES, read
+      from the plots_0/mse.png and loss.png of 5 searched trials (tier-0 fetch):\n - scr u u~ -> d d~ d6 trial_0143 (8000
+      steps, D_train 10^3): train mu-MSE falls to ~2e-7; val mu-MSE is flat at ~2e-2 from ~step 3500. Train NLL falls to ~-7;
+      val NLL rises to ~1e4 after ~step 4500.\n - ftT u u~ -> d d~ d5 trial_0019 (4576 steps): train mu-MSE 1e-6; val mu-MSE
+      flat at ~4e-3 from ~step 3000. Val NLL rises after ~3000.\n - scr u u~ -> Z Z d5 trial_0194: train 1e-5; val flat at
+      ~9e-3 from ~step 1500. Val NLL minimum ~-3.5 near step 3000, ending ~+2.\n - scr g g -> t t~ d6 trial_0142: train 1e-7;
+      val flat at ~3e-4 from ~step 4500. Val NLL rises after ~6000.\n - ftTL g g -> t t~ d5 trial_0178: train 4e-9; val flat
+      at ~6e-5 from ~step 3000.\n In all five, validation mu-MSE does not rise: it plateaus while training mu-MSE falls 2-5
+      more decades. The validation NLL rise therefore comes from sigma following the training residuals, far below the validation
+      residuals. The mu kept at the NLL minimum is within the plateau. sigcheck @33b100832 over 243 runs: RMS residual kept/final
+      median 1.04.\nNOT CONFIRMED this turn:\n - 105 of 132 reruns still end above their minimum (39 of 44 cells);\n - the
+      parent-seed factors (step 19);\n - every 3-seed median quoted in earlier findings;\n - the Maitre arm setup;\n - the
+      6.5%/1.8% wrong-sign shares (step 25);\n - whether all 299 seed reruns still hold model_run0.pt on every site (one checked);\n
+      - the resolved widths of the actual runs (only the code defaults read);\n - which of the five plotted trials are in
+      not_well_trained.json;\n - the states of the step-15/13 runs (poll in progress)."
   handoff:
     state: '2026-12-04 ~11:00 CET (owner aaafda9f362f229fd, closing at the context limit). Final V/B figure: figs_shstd/ltr_vb_sofar
       (one solid line per arm, training length unmarked per Joaquin; the targets in one column, the legend in the top panel;
