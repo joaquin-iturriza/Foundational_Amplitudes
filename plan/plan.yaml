@@ -30869,7 +30869,7 @@ entries:
       q~ g held-out parent -> uug A_ft) and ccj_31c68779ecc1 (t t~ held-out parent -> tt virt A_ft) pending; design draft
       scratchpad kit3/design28.py, recorded after batch 1 goes (one design slot per entry).'
   step_waits:
-    '26': FA-ccin2p3-f65932e4
+    '26': FA-ccin2p3-3ca7bdcd
     '27': step 26's rerun models (kit_final_uugg best trial)
     '28': FA-ccin2p3-f65932e4
   handoff:
@@ -37776,7 +37776,7 @@ entries:
     checked_by: a231e1dbc622d6179
     checked_at: '2026-12-04T13:40:31+00:00'
   step_waits_at:
-    '26': '2026-12-04T14:40:53+00:00'
+    '26': '2026-12-04T15:30:25+00:00'
     '27': '2026-12-04T13:45:03+00:00'
     '28': '2026-12-04T14:40:55+00:00'
 - id: ladder_figs
