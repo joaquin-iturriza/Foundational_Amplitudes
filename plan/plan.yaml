@@ -15648,7 +15648,7 @@ entries:
   title: the redesign of how agents work on this project
   question: Does the implemented redesign (hooks, review, supervisor, owners and hand-offs, rules-only CLAUDE.md with pushed
     sections) hold on tonight's real states and in live use?
-  status: running
+  status: held
   quotes:
   - said_at: '2026-10-30T04:46:16.657000+00:00'
     text: everything else I believe looks good I believe, you can start
@@ -18321,6 +18321,7 @@ entries:
       checked_at: '2026-12-04T14:11:42+00:00'
     checked_by: afc6b5c2f5dd3fb71
     checked_at: '2026-12-04T14:11:42+00:00'
+  hold_decision: D793
 - id: error_correlates
   title: What correlates with the error and the predicted uncertainty
   question: Beyond the largest |eta| and the collinearity (smallest pair invariant over s_hat), which event and process quantities
