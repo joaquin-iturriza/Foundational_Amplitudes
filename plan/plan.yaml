@@ -73409,7 +73409,8 @@ entries:
       on lxplus since 02:05 move to Jean Zay/CC)
     '14': FA-jeanzay-564ba337 FA-jeanzay-e7d48e5b FA-jeanzay-b9c0ed5d (Maitre T s43, TL1, TL3 parents moved from lxplus to
       Jean Zay; the 20 ftT searches are done, the ftTL ones wait on TL1/TL3)
-    '18': FA-jeanzay-e7d48e5b FA-jeanzay-b9c0ed5d
+    '18': FA-ccin2p3-b34b432f FA-ccin2p3-40edae93 (Maitre TL1, TL3 parents moved to CC 07:35 after 6.5 h pending on Jean Zay,
+      cancelled there; ~3.6 h)
     '25': '2026-12-05: the trial files keep no val_total (finding 04:50); its eval-only design over the 128 best checkpoints
       follows the D774 reads (step 24)'
     '26': FA-ccin2p3-358e0311 FA-ccin2p3-639a3afa (trials 6/7 moved off lxplus 07:25 by drive.py's stall fix; driver detach
@@ -74248,7 +74249,7 @@ entries:
     '14': '2026-12-04T02:46:46+00:00'
     '15': '2026-12-04T06:21:08+00:00'
     '9': '2026-12-03T23:25:56+00:00'
-    '18': '2026-12-04T00:05:07+00:00'
+    '18': '2026-12-04T06:28:48+00:00'
     '19': '2026-12-04T03:50:36+00:00'
     '20': '2026-12-04T00:29:56+00:00'
     '21': '2026-12-03T20:24:00+00:00'
