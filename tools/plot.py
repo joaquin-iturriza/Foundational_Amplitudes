@@ -85,6 +85,7 @@ def metric(ps, spec, recs):
         _axes(ax, spec, k)
     if spec.get("xticks"):
         ax.set_xticks(spec["xticks"])
+        ax.xaxis.set_minor_formatter(__import__("matplotlib.ticker").ticker.NullFormatter())   # only the given ticks labelled
     if spec.get("sci_y"):
         ax.ticklabel_format(axis="y", style="sci", scilimits=(0, 0), useMathText=True)
     return fig, ax, ax

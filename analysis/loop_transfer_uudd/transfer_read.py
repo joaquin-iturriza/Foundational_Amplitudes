@@ -641,10 +641,14 @@ def lrsearch():
                     sty["k16"] = {"label": r"$N_{\rm steps}=16000$", "color": "grey", "marker": "s", "line": "", "key": True}
                 sty["best"] = {"label": "selected", "color": "black", "marker": "*", "line": "", "open": True}
                 base = f"ltr_lr_{fn}_{a}_{p}"
+                xs, ys = [r["x"] for r in recs], [r["y"] for r in recs]
+                ticks = [m * 10.0 ** e for e in range(-5, 0) for m in (1, 3) if min(xs) <= m * 10.0 ** e <= max(xs)]
+                span = max(ys) - min(ys)   # the lower part of the panel left to the legend
                 spec = {"kind": "metric", "out": os.path.join(HERE, "figs_" + fn, base),
                         "records": recs, "arms": sty, "process": LAB[p], "process_loc": "lower right",
                         "legend": "lower left", "xlabel": r"learning rate $\eta$", "xscale": "log",
-                        "ylabel": r"$\langle (y-\mu)^2/2\sigma^2+\ln\sigma\rangle+\mathrm{BCE}_{\rm sign}$", "room": True}
+                        "ylabel": r"$\langle (y-\mu)^2/2\sigma^2+\ln\sigma\rangle+\mathrm{BCE}_{\rm sign}$", "room": True,
+                        "xticks": ticks or None, "ylim": [min(ys) - 1.3 * span, max(ys) + 0.15 * span]}
                 sf = os.path.join(HERE, "data", "lr_specs", base + ".json")
                 json.dump(spec, open(sf, "w"), indent=0)
                 subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), sf], check=True)
