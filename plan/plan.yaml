@@ -60084,6 +60084,13 @@ entries:
     at: '2026-12-04T01:01:30+00:00'
     searched: site decisions FA (D747, D749, D771); none settles it
     blocks: the four pending JZ trials
+    blocks_steps:
+    - 25
+  - ask: 'Scope: keep or cancel the four Z+4g lr-search trials retried on Jean Zay (lost on the broken CC node)? The Z+4g
+      points already use the best finished trial.'
+    at: '2026-12-04T01:01:48+00:00'
+    searched: site decisions FA (D747, D749, D771); none settles it
+    blocks: the four pending JZ trials
     blocks_steps: &id003
     - 25
   step_why:
@@ -69842,7 +69849,7 @@ entries:
     at: '2026-12-03T23:57:06+00:00'
   ask: 'Scope: keep or cancel the four Z+4g lr-search trials retried on Jean Zay (lost on the broken CC node)? The Z+4g points
     already use the best finished trial.'
-  waiting_since: '2026-12-04T01:01:30+00:00'
+  waiting_since: '2026-12-04T01:01:48+00:00'
   searched: site decisions FA (D747, D749, D771); none settles it
   step_waits_at:
     '19': '2026-12-03T21:26:49+00:00'
