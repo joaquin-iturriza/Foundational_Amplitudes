@@ -74451,6 +74451,26 @@ entries:
       V/B on uu->ddg against scratch V/B on uu->ddg; gg->HH two-loop idea (K_infty x one-loop(m_t) pretraining, gg->Hj) with
       Butter''s objection (LO cancellations, spiky K near triangle interference). Not a decision of Joaquin''s; no work started
       from it.'
+  - at: '2026-12-04T11:15:40+00:00'
+    text: '2026-12-04 ~12:20 CET (owner a7fc27669aad24925): (A) Maitre arm setup, read this turn, adding to the setup finding
+      (which had not read it): sweep/sweep_config_ltumk_maitre_ftTL_uubar_ddbar_qcdborn_nlo_d4.yaml differs from the shstd
+      configs by data.target_physics_factor false, target_physics_orders false (decided_exempt: Kraemer 2026-12-03) and model.input_asym_factor/input_asym_initial
+      true; everything else (HETEROSC, sign head, MuonAdamW, lr_law fine-tune, layer_decay 0.9, parent_shared, batch {12,50}
+      at d4) as the shstd configs. With the factor off the antenna, iden and dim_only keys do nothing: _physics_logF (experiment.py:2949)
+      is called only under _phys_on = data.target_physics_factor (experiment.py:2202, 2245, 2276), so the Maitre target is
+      log|V| (abslog with the sign head on signed pools) with the shared standardization. The asym head (wrappers.py:185-215
+      _asym_terms) has final-final dipoles only with a final gluon, Coulomb and Sudakov terms only for heavy coloured legs
+      of a loop target, initial dipoles only with a final gluon: on u u~ -> d d~ none applies (no term, not checked by a run),
+      on g g -> t t~ the Coulomb 1/beta and Sudakov log^2(s/m_t^2) terms. A fine-tune takes the parent''s target keys from
+      <parent>/config.yaml (resolve_target_keys, experiment.py:216-235), so the parent''s config.yaml must sit beside its
+      models/ on every site. (B) Steps 14/18: Maitre scratch and ftT searches all 8 trials observed (sweeps_local/ltumk_maitre_{scr,ftT}_*/driver_state.json);
+      their s43/s44 reruns and the tree-parent seed-43 control are in the registry (job_rerun_trial.sh, COMPLETED) and read
+      in transfer_read_maitre.json @f24d9928f, except the scratch g g -> t t~ 10^3 cell (absent there; its s43/s44 reruns
+      FA-ccin2p3-eb30d0c5/09650894 CANCELLED ''never sent''). TL1 parent FA-ccin2p3-b34b432f and TL3 FA-ccin2p3-40edae93 COMPLETED:
+      64000 steps, validation loss falling to the end (plots_0/loss.png), last val_loss_no_reg -7.952 (TL1) and -7.715 (TL3)
+      (site logs), one training-loss spike to ~120 at step ~18500 in TL1 with no mark on validation; copied with config.yaml,
+      data_stats.json, particle_tokenizer.json to Jean Zay and lxplus (E16114); the 10 Maitre ftTL searches launched by drive.py
+      12:14 CET (detach ltu_maitre_ftTL_drive, target 2.5 h for 80 jobs).'
   handoff:
     state: '2026-12-04 ~12:15 CET (owner a041f49449c8f7cee, closing near the context limit). Checkpoint question dropped and
       withdrawn (D62); old steps 28-29 dropped; sigcheck prints the possible gain (33b100832: RMS residual kept/final median
