@@ -28966,7 +28966,7 @@ entries:
     decision: D790
   owner:
     agent: a955bff37a4d9dd32
-    state: working
+    state: closed
     since: '2026-12-04T17:01:33+00:00'
     state_at: '2026-12-04T17:01:55+00:00'
   findings:
@@ -30945,19 +30945,9 @@ entries:
     '26': FA-ccin2p3-493cb709 FA-ccin2p3-b616464c FA-ccin2p3-a6afa204 FA-ccin2p3-26fa9c23 FA-ccin2p3-0b56298f FA-ccin2p3-c8db722f
     '29': detach kit_final_ttvirt (drive.py of sweep/sweep_config_kit_final_ttvirt.yaml)
   handoff:
-    state: '2026-11-28: CLOSED (plan done @b5652d66b). Step 25 written up: sec:kit-protB, sec:kit-slide10, sec:kit-fairnlo,
-      sec:kit-thrscan, sec:kit-package (notes-editor PASS after one BLOCK, watermark b5652d66b; repo-reviewer PASS on the
-      tool commits 0c73e9635, e3f7c6331, 068715a06). done_when: the nine sec:kit-* labels present and verify_claims over 23cde1700..b5652d66b.
-      The stale kit_hpo_smoke sweep trigger ends with the entry (plan.py has no verb to drop a recorded sweep).'
-    decisions: 'Joaquin''s: D315, D353, D571, D573, D574, D575, D598, D600, D604. Mine: notes_ref sec:kit-protB (first label
-      added by the write-up commit); serve-cost timing written without numbers (no committed tool reproduces CC timings);
-      the ''protocol A attempts beyond sec:kit-deepest'' part of step 25 judged covered by sec:kit-deepest''s attempts figure
-      and text; threshold scan written from kit_threshold_scan_mcmg.json (holds the packaged A2 model and the earlier models).'
-    ruled_out: none new
+    state: test
     running: none
-    files: docs/results.tex (sec:kit-protB..sec:kit-package), tools/kit_readout.py (--slide10 JSON), tools/kit_threshold_scan.py
-      (summary, figure --labels), analysis/kit_benchmark/figs/kit_threshold_scan_a2.png
-    written: '2026-11-28T06:04:47+00:00'
+    written: '2026-12-04T17:05:59+00:00'
   designs:
   - at: '2026-11-10T03:47:41+00:00'
     question: 'Protocol A from scratch and protocol B on the KIT hard phase-space benchmark (Bakar''s slides): how does the
