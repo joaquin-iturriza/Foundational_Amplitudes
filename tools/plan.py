@@ -1783,8 +1783,9 @@ def wait_checkable(text, d=None):
 
 def wait_over(text, e=None, d=None):
     """Why a wait no longer holds, or '': its runs have ended; or, for a wait recorded with its time (from guardrails on),
-    every plan entry it names (not its own) is done, or a decision recorded after it covers an entry it names
-    (qn_embedding waited on "preproc_settle's adopted target (D624)" for two days after D706 adopted R)."""
+    every plan entry it names (not its own) is done. A decision recorded after it that covers an entry it names
+    (qn_embedding waited on "preproc_settle's adopted target (D624)" for two days after D706 adopted R) is only a note:
+    whether the wait was on that decision is the wait's wording, never read (2026-12-04)."""
     if waited_runs_ended(text):
         return "its runs have ended"
     text = str(text or "")
@@ -1795,9 +1796,17 @@ def wait_over(text, e=None, d=None):
     if at and named and all(x.get("status") == "done" for x in named):
         return "%s done" % ", ".join(x["id"] for x in named)
     try:
-        return _decided_after(text, named, at)
+        why = _decided_after(text, named, at)
     except sqlite3.Error:
-        return ""
+        why = ""
+    # a later decision on an entry the wait mentions is no certain end of the wait: the text may wait on something else
+    # about it (preproc_settle step 29 waited on a reviewer for loop_transfer_uudd's fixes; each new decision on
+    # loop_transfer_uudd demanded a resume, 2026-12-04 16:42 and 16:55). A note for plan next, never a resume demand.
+    if why:
+        n = "%s: a wait may be over (%s): %r; plan unwait it if so" % (e["id"] if e else "?", why, text[:120])
+        if n not in NOTES:
+            NOTES.append(n)
+    return ""
 
 
 def _decided_after(text, named, at):

@@ -65,9 +65,34 @@ def test_stale_decision_wait_over(tmp_path, monkeypatch):
     e["step_waits"] = {"1": w}
     assert plan.wait_over(w, e, d) == ""                          # recorded before its time was kept: never judged
     e["step_waits_at"] = {"1": "2026-11-30T00:00:00+00:00"}
-    assert "D706" in plan.wait_over(w, e, d)
-    e["step_waits_at"] = {"1": "2026-12-02T00:00:00+00:00"}       # no decision after the wait: still waiting
-    assert plan.wait_over(w, e, d) == ""
+    plan.NOTES.clear()
+    assert plan.wait_over(w, e, d) == ""                          # a note since 2026-12-04, never a resume demand
+    assert any("D706" in n for n in plan.NOTES)
+    e["step_waits_at"] = {"1": "2026-12-02T00:00:00+00:00"}       # no decision after the wait: no note
+    plan.NOTES.clear()
+    assert plan.wait_over(w, e, d) == "" and not plan.NOTES
+
+
+def test_decision_on_a_mentioned_entry_never_ends_another_entrys_wait(tmp_path, monkeypatch):
+    """2026-12-04 16:42 and 16:55: preproc_settle step 29 waited on "repo-reviewer backlog: loop_transfer_uudd owner's
+    fixes for points 2-4"; D795, then D799, recorded on loop_transfer_uudd, each demanded that preproc_settle's owner be
+    resumed ("D795, recorded after it, decides on loop_transfer_uudd (plan unwait it once read)")."""
+    plan = load(tmp_path)
+    put(tmp_path, {"id": "loop_transfer_uudd", "status": "running"})
+    d = plan.load()[0]
+    e = d["entries"][0]
+    w = "repo-reviewer backlog: loop_transfer_uudd owner's fixes for points 2-4"
+    e["step_waits"] = {"29": w}
+    e["step_waits_at"] = {"29": "2026-12-04T14:00:00+00:00"}
+    for did, at in (("D795", "2026-12-04T15:30:00+00:00"), ("D799", "2026-12-04T15:50:00+00:00")):
+        class C:
+            def execute(self, *a, did=did, at=at):
+                class R:
+                    def fetchall(_):
+                        return [(did, "loop_transfer_uudd", at)]
+                return R()
+        monkeypatch.setattr(plan, "db", lambda C=C: C())
+        assert plan.wait_over(w, e, d) == ""
 
 
 def test_unrelated_older_decision_leaves_legacy_wait(tmp_path, monkeypatch):

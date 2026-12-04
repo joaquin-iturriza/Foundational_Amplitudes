@@ -78,3 +78,19 @@ def test_band_counts_as_data():
     ax.fill_between([1, 2], [0.5, 0.5], [3.0, 3.0])
     assert ps._y_data_extent(ax) == (0.5, 3.0)
     plt.close(fig)
+
+
+def test_tex_number_heatmap_counts_cells():
+    """repo-reviewer 2026-12-04: cells written in mathtext ($1.2\\times10^{-3}$) are numbers; region names are not"""
+    import numpy as np
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots()
+    ax.imshow(np.arange(4).reshape(2, 2))
+    for i, t in enumerate([r"$1.2\times10^{-3}$", r"$10^{-2}$", r"$3.4\pm0.1$", "0.25"]):
+        ax.text(i % 2, i // 2, t)
+    assert ps.layout_record(fig, "h")["number_cells"] == 4
+    fig2, ax2 = plt.subplots()
+    ax2.imshow(np.arange(4).reshape(2, 2))
+    for i, t in enumerate(["soft", "collinear", "2 jets", "bulk"]):
+        ax2.text(i % 2, i // 2, t)
+    assert ps.layout_record(fig2, "h2")["number_cells"] == 0

@@ -1298,12 +1298,10 @@ def layout_record(fig, name: str = "figure") -> dict:
     if fig.legends:   # CLAUDE.md: legend inside the axes; a figure-level legend (ps.shared_legend) is outside
         legend_inside = False
     # a table or a grid of numbers drawn as an image (CLAUDE.md 55b466b98): text annotations on a heatmap, or ax.table
-    def _num(t):   # a cell value, not a region name: send_check refuses on this count, so it holds numbers only
-        try:
-            float(t.get_text().replace("$", "").replace("\u2212", "-").strip().rstrip("%"))
-            return True
-        except ValueError:
-            return False
+    def _num(t):   # a cell value ($1.2\times10^{-3}$ too), not a region name: send_check refuses on this count
+        s = re.sub(r"[$\s]|\\[,;!]", "", t.get_text()).replace("\u2212", "-")
+        return bool(re.fullmatch(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:(?:\\times|[x\u00d7])10\^\{?[-+]?\d+\}?|[eE][-+]?\d+)?"
+                                 r"(?:\\pm(?:\d+\.?\d*|\.\d+))?%?|10\^\{?[-+]?\d+\}?", s))
     cells = sum(len(ax.tables) + (sum(map(_num, ax.texts)) if (ax.images or any(type(c).__name__ == "QuadMesh" for c in ax.collections))
                                   and sum(map(_num, ax.texts)) >= 4 else 0) for ax in fig.axes)
     rec = {"outside_text": outside, "rotated_ticks": rotated, "legend_inside": legend_inside, "number_cells": cells}

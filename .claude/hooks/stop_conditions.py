@@ -197,10 +197,13 @@ def _handled(f, sent, t):
     return any((p == f or p == "*/" + os.path.basename(f)) and st >= (t - 60 if mt > t else mt) for st, p in recs)
 
 
-def owed_figures(records=None, spool=SPOOL, since=OWED_FROM):
+def owed_figures(records=None, spool=SPOOL, since=OWED_FROM, notes=None, caps=None):
     """[(path, hand-back file)] of every .png a non-ROUTINE hand-back for Joaquin names since `since`, existing on
-    disk, whose current bytes were neither sent nor deferred with a reason (python3 .claude/hooks/stop_conditions.py
-    --skip-figure <path> --why "<reason>")."""
+    disk, whose caption its owner checked for him (tools/check_caption.py OK, .captioned_figs: the brief's rule for a
+    figure handed back), and whose current bytes were neither sent nor deferred with a reason (python3
+    .claude/hooks/stop_conditions.py --skip-figure <path> --why "<reason>"). A path named without that record may be a
+    mention (an old figure cited, a file of another name): it goes to `notes`, never owed (2026-12-04)."""
+    caps = captioned() if caps is None else caps
     sent = []                       # (time, full path) of each SendUserFile'd file in the transcript tail
     for r in records or []:
         c = (r.get("message") or {}).get("content")
@@ -230,9 +233,25 @@ def owed_figures(records=None, spool=SPOOL, since=OWED_FROM):
         if body.startswith("ROUTINE:") or "Joaquin" not in body or _agent_type((n.split("_") + [""])[1]) in REVIEWERS:
             continue
         for f in _FIG.findall(body) + [os.path.expanduser(x) for x in _PNG.findall(body)]:
-            if f not in owed and not _NOT_OWED.search(f) and os.path.isfile(f) and not _handled(f, sent, t):
+            if f in owed or _NOT_OWED.search(f) or not os.path.isfile(f) or _handled(f, sent, t):
+                continue
+            if _full(f) in caps:
                 owed[f] = n
+            elif notes is not None and f not in notes:
+                notes.append(f)          # named, never caption-checked for him: maybe a mention, not owed for certain
     return sorted(owed.items(), key=lambda x: x[1])
+
+
+CAPTIONED = os.path.join(HOOKS, "..", ".captioned_figs")   # '<sha1> <time> <quoted path>' per tools/check_caption.py OK
+
+
+def captioned():
+    """Full paths of every figure whose caption its owner checked for Joaquin (tools/check_caption.py printed OK)."""
+    from urllib.parse import unquote
+    try:
+        return {unquote(l.split()[2]) for l in open(CAPTIONED) if len(l.split()) > 2}
+    except OSError:
+        return set()
 
 
 def figures_handed_back(inp, records=None, spool=SPOOL):
@@ -241,15 +260,18 @@ def figures_handed_back(inp, records=None, spool=SPOOL):
     if inp.get("agent_id") or inp.get("agent_type"):
         return [], []
     records = _tail_records(inp.get("transcript_path") or "") if records is None else records
-    missing = owed_figures(records, spool)
+    named = []
+    missing = owed_figures(records, spool, notes=named)
+    notes = ["figures a hand-back named, never caption-checked for Joaquin (not owed for certain): " + ", ".join(named)] \
+        if named else []
     if not missing:
-        return [], []
+        return [], notes
     unc = [f for f, _ in missing if _uncommitted(f)]
     return ["figures handed back for Joaquin neither sent nor deferred (%d; all listed by python3 "
             ".claude/hooks/stop_conditions.py --owed): send each (SendUserFile), or defer one with its reason: python3 "
             ".claude/hooks/stop_conditions.py --skip-figure <path> --why \"<reason>\": %s%s"
             % (len(missing), ", ".join(f for f, _ in missing),
-               "; producer not committed (its owner commits it before the send): " + ", ".join(unc) if unc else "")], []
+               "; producer not committed (its owner commits it before the send): " + ", ".join(unc) if unc else "")], notes
 
 
 _INC = re.compile(r"\\includegraphics(?:\[[^\]]*\])?\{((?:[^{}]|\{[^{}]*\})*)\}")
@@ -297,7 +319,12 @@ def latex_pdfs_sent(inp, records=None, repo=REPO):
         for f in fs:
             if f in names:
                 found.setdefault(f, os.path.join(d, f))
-    missing = sorted(p for n, p in found.items() if n not in sent)
+    try:                            # these exact bytes sent in an earlier turn (send_check records pdfs since 2026-12-04)
+        ever = {l.split()[0] for l in open(SENT_STATE) if l.split()}
+    except OSError:
+        ever = set()
+    sha = lambda p: hashlib.sha1(open(p, "rb").read()).hexdigest()
+    missing = sorted(p for n, p in found.items() if n not in sent and sha(p) not in ever)
     if not missing:
         return [], []
     return ["LaTeX of this turn includes pdfs that were not sent: %s; send them (SendUserFile) before ending the turn"

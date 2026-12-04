@@ -136,9 +136,12 @@ def test_precompact_refuses_once_then_carries():
         m = cg()
         main_t = world(tmp, main_age=0.4, agent_age=5000)
         ev = dict(trigger="auto")
-        assert _main(m, tmp, "PreCompact", ["omission ONE"], **ev)[0] == 2
+        # 2026-12-04: the model's items are a reading, never a hold: carried at once
         assert _main(m, tmp, "PreCompact", ["omission ONE"], **ev)[0] == 0
         assert "omission ONE" in open(m.CARRY).read()
+        m.unmapped_lines = lambda *a, **k: ["a message of Joaquin's on no plan step: \"x\""]   # a fact: it holds
+        assert _main(m, tmp, "PreCompact", [], **ev)[0] == 2
+        del m.unmapped_lines
         out = _main(m, tmp, "SessionStart", [], source="compact", session_id="sess1", transcript_path=main_t)[1]
         ctx = json.loads(out)["hookSpecificOutput"]["additionalContext"]
         assert ctx.startswith("CONTEXT GUARD: omissions still unrecorded") and "omission ONE" in ctx, ctx
@@ -166,12 +169,14 @@ def test_startup_clears_stale_refused():
     with tempfile.TemporaryDirectory() as tmp:
         m = cg()
         world(tmp, main_age=5000)
-        _main(m, tmp, "PreCompact", ["omission ONE"], trigger="auto")      # refuses: REFUSED written
+        m.unmapped_lines = lambda *a, **k: ["a message of Joaquin's on no plan step: \"x\""]
+        _main(m, tmp, "PreCompact", [], trigger="auto")                    # refuses: REFUSED written
         assert os.path.exists(m.REFUSED)
         _main(m, tmp, "SessionStart", [], source="resume")
         assert os.path.exists(m.REFUSED)                                   # resume keeps it
         _main(m, tmp, "SessionStart", [], source="clear")
         assert not os.path.exists(m.REFUSED)
+        cg()                                                               # the stubs leave with a fresh module
 
 
 if __name__ == "__main__":

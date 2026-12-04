@@ -83,6 +83,14 @@ def test_loop_on_core_condition_is_not_disabled():
     assert dis() == {}
 
 
+def captioned(sc, d, *figs):
+    """Each figure's caption checked for Joaquin (tools/check_caption.py OK): only such a figure is owed (2026-12-04)."""
+    from urllib.parse import quote
+    sc.CAPTIONED = os.path.join(d, "captioned")
+    with open(sc.CAPTIONED, "a") as f:
+        f.writelines("x 1 %s\n" % quote(os.path.realpath(x)) for x in figs)
+
+
 def test_figure_sent_earlier_in_session_counts():
     sys.path.insert(0, HOOKS)
     import stop_conditions as sc
@@ -97,6 +105,9 @@ def test_figure_sent_earlier_in_session_counts():
     os.makedirs(os.path.dirname(fig))
     open(fig, "w").write("v2")
     open(os.path.join(d, "9999999999_x"), "w").write("Joaquin, see " + fig)
+    sc.CAPTIONED = os.path.join(d, "captioned")
+    assert sc.figures_handed_back({}, [user], d) == ([], [sc.figures_handed_back({}, [user], d)[1][0]])  # named only: a note
+    captioned(sc, d, fig)
     assert sc.figures_handed_back({}, [user], d)[0] != []                # existing, never sent: still refused
     send["message"]["content"][0]["input"]["files"] = [fig]
     assert sc.figures_handed_back({}, [send, user], d)[0] != []          # file newer than the send: refused
@@ -113,6 +124,7 @@ def test_figure_resent_only_when_bytes_changed():
     os.makedirs(os.path.dirname(fig))
     open(fig, "w").write("v1")
     open(os.path.join(d, "9999999999_x"), "w").write("Joaquin, see " + fig)
+    captioned(sc, d, fig)
     user = {"type": "user", "timestamp": "2026-11-12T10:00:00Z", "uuid": "u", "message": {"content": "hi"}}
     send_check.record_sent([fig], d)
     os.utime(fig, (4e9, 4e9))
@@ -132,6 +144,7 @@ def test_figure_newer_than_handback_or_skipped():
     user = {"type": "user", "timestamp": "2026-11-12T10:00:00Z", "uuid": "u", "message": {"content": "hi"}}
     hb = os.path.join(d, "9999999999_x")
     open(hb, "w").write("Joaquin, see " + fig)
+    captioned(sc, d, fig)
     os.utime(fig, (2e10, 2e10))
     r = sc.figures_handed_back({}, [user], d)[0]
     assert r and "--skip-figure" in r[0] and "--why" in r[0]            # (a) redrawn after its hand-back: still owed
@@ -163,6 +176,7 @@ def test_owed_figures_kit_case():
     names = ["fig%02d" % i for i in range(17)]
     for n in names:
         open(os.path.join(figdir, n + ".png"), "w").write(n)
+    captioned(sc, d, *[os.path.join(figdir, n + ".png") for n in names] + [os.path.join(figdir, "zz.png")])
     spool = os.path.join(d, "spool")
     os.makedirs(spool)
     open(os.path.join(spool, "9999999999_a_b.txt"), "w").write(
@@ -192,6 +206,7 @@ def test_owed_figures_path_scratch_and_bad_line():
     for f in (a, b, scratch, out):
         os.makedirs(os.path.dirname(f), exist_ok=True)
         open(f, "w").write(f)
+    captioned(sc, d, a, b, scratch, out)
     spool = os.path.join(d, "spool")
     os.makedirs(spool)
     open(os.path.join(spool, "1900000000_a_b.txt"), "w").write("Joaquin, see %s %s %s %s" % (a, b, scratch, out))
@@ -225,6 +240,7 @@ def test_latex_pdfs_must_be_sent():
     sys.path.insert(0, HOOKS)
     import stop_conditions as sc
     d = tempfile.mkdtemp(prefix="latexpdf_")
+    sc.SENT_STATE = os.path.join(d, "sent")
     for n in ("hist", "ymin", "shat"):
         os.makedirs(os.path.join(d, "analysis", "x", "figs"), exist_ok=True)
         open(os.path.join(d, "analysis", "x", "figs", "target_zgggg_%s.pdf" % n), "w").write("p")
@@ -238,6 +254,12 @@ def test_latex_pdfs_must_be_sent():
     assert sc.latex_pdfs_sent({}, [user, send([txt]), send(pdfs[:2])], d)[0]
     assert not sc.latex_pdfs_sent({}, [user, send([txt] + pdfs)], d)[0]
     assert not sc.latex_pdfs_sent({}, [send([txt]), user], d)[0]          # sent in an earlier turn
+    import send_check
+    send_check.SENT_STATE = sc.SENT_STATE
+    send_check.record_sent(pdfs, d)                                      # sent in a turn the tail no longer holds
+    assert not sc.latex_pdfs_sent({}, [user, send([txt])], d)[0]
+    open(pdfs[0], "w").write("redrawn")                                  # new bytes: he has only the old version
+    assert sc.latex_pdfs_sent({}, [user, send([txt])], d)[0]
 
 
 def test_figure_refused_on_every_stop():
@@ -250,6 +272,7 @@ def test_figure_refused_on_every_stop():
     os.makedirs(os.path.dirname(fig))
     open(fig, "w").write("v1")
     open(os.path.join(d, "9999999999_x"), "w").write("Joaquin, see " + fig)
+    captioned(sc, d, fig)
     later = {"type": "user", "timestamp": "2100-01-01T00:00:00Z", "uuid": "u2", "message": {"content": "hi"}}
     for _ in range(3):
         assert sc.figures_handed_back({}, [later], d)[0] != []           # also after a later message of his

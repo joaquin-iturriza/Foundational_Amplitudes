@@ -191,6 +191,7 @@ analysis/agent_redesign/mechanical_watch.json
 .claude/.compact_checked
 .claude/.compact_*
 .claude/.sent_figs
+.claude/.captioned_figs
 .claude/.skipped_figs
 .claude/.sent_data/
 analysis/kit_benchmark/source/

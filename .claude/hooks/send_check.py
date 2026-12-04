@@ -377,9 +377,11 @@ def ylabels(path, key="ylabel: "):
     return [l[len(key):] for l in open(p, encoding="utf-8").read().splitlines() if l.startswith(key)]
 
 
-# a result axis: the objective against it is a result shown in the objective. Against the learning rate, the training
-# step or any other search axis it is no result (Joaquin 2026-12-04) and passes.
-RESULT_X = re.compile(r"D_\{?\s*\\(?:rm|mathrm)\s*\{?\s*train|\bD_?train\b|training events|training[- ]set size", re.I)
+# a search axis: the objective against the learning rate, the training step or another searched hyperparameter is no
+# result (Joaquin 2026-12-04) and passes; against any other recorded x (D_train, compute, multiplicity, a process) it is
+# a result shown in the objective and refused (repo-reviewer 2026-12-04: a val loss against C passed).
+SEARCH_X = re.compile(r"\\eta(?![A-Za-z])|\u03b7|learning[- ]rate|\blr\b|\bsteps?\b|N_\{?\\rm\s*steps|\bepochs?\b|batch[- ]size|"
+                      r"warm-?up|weight[- ]decay|\btrials?\b|\biterations?\b", re.I)
 
 
 @functools.lru_cache(maxsize=None)   # one hook process reads it once; a replay many times
@@ -415,8 +417,8 @@ def axis_pairs(p):
 
 
 def objective_findings(tool_input, cwd, notes=None):
-    """Refusals for a sent figure with an axes whose y is the training objective and whose recorded x is a result axis
-    ($D_{\\rm train}$), unless the figure also shows the median measure. x not recorded: a note, never a refusal."""
+    """Refusals for a sent figure with an axes whose y is the training objective and whose recorded x is no search axis
+    (SEARCH_X), unless the figure also shows the median measure. x not recorded: a note, never a refusal."""
     bad = []
     for p in sent_files(tool_input, (".png", ".pdf")):
         p = p if os.path.isabs(p) else os.path.join(cwd, p)
@@ -424,7 +426,7 @@ def objective_findings(tool_input, cwd, notes=None):
         if not any(OBJECTIVE.search(y) for y in ys) or any(MEDIAN.search(y) for y in ys):
             continue
         pairs = axis_pairs(p)
-        hit = [x for x, y in pairs or [] if OBJECTIVE.search(y) and RESULT_X.search(x)]
+        hit = [x or "(an empty x label)" for x, y in pairs or [] if OBJECTIVE.search(y) and x.strip() and not SEARCH_X.search(x)]
         if hit:
             bad.append("%s: y axis is the training objective against %s; CLAUDE.md: every result is shown in "
                        "med|log(|M|^2_pred/|M|^2_true)|, the objective only beside it" % (p, hit[0]))
@@ -854,10 +856,15 @@ def record_sent(files, cwd):
     """Append '<sha1> <basename> <time> <legend> <data> <entries> <path>' per sent png: stop_conditions.figures_handed_back
     compares bytes, not mtimes."""
     import hashlib, time
+    from urllib.parse import quote
     try:
         with open(SENT_STATE, "a") as f:
             for p in files:
                 p = p if os.path.isabs(p) else os.path.join(cwd, p)
+                if p.lower().endswith(".pdf") and os.path.isfile(p):   # stop_conditions.latex_pdfs_sent reads it
+                    sha = hashlib.sha1(open(p, "rb").read()).hexdigest()
+                    f.write("%s %s %d - - - %s\n" % (sha, os.path.basename(p), time.time(), quote(os.path.realpath(p))))
+                    continue
                 if p.lower().endswith(".png") and os.path.isfile(p):
                     from urllib.parse import quote
                     ents = sent_entries(p)

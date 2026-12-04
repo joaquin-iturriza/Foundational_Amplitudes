@@ -11,7 +11,9 @@ while
     and was not done later in the window.
 A model (reply_check's sonnet call) reads the user's messages, the main session's text and the recording commands,
 and lists each omission with a quote; an item stands only when its quote is in the window. Any failure of the model
-passes: the check never stalls the compaction or the turn.
+passes: the check never stalls the compaction or the turn. At Stop (2026-12-04, certain facts only) the model's items
+are notes; the refusal is only for a message of Joaquin's no plan record maps (unmapped_lines: no `plan heard` for its
+minute, none of his recorded words in it).
 
   PreCompact    (trigger "auto") omissions found: refuse (exit 2) with the list, record WANTED, at most once per cycle
                 (REFUSED); a second time, or above 1.3 x the window, compaction goes through and the still-pending
@@ -308,16 +310,16 @@ def stop_items(inp, ask=None, repo=REPO, steps=None, notes=None):
         last = {}
     if last.get("size") == size:
         return []                       # this state was checked: never block twice on it
-    got = pending(path, ask, steps)
-    um = unmapped_lines(path)
+    got = pending(path, ask, steps)     # the model's reading of the window: a guess, a note, never a refusal
+    um = unmapped_lines(path)           # his messages with no plan record: a fact, each blocks until mapped
     refused = list(last.get("refused") or [])
-    new = [] if refused else got        # one refusal per wanted period: the model rewords its quotes, so keys never match
-    new += [x for x in um if x not in (last.get("um") or [])]   # his messages are exact: each one blocks until mapped
-    got += um
-    json.dump({"size": size, "items": got, "um": um, "refused": refused + ["refused"] * bool(new)}, open(checked, "w"))
-    if got and not new and notes is not None:
-        notes.append("context guard: refused once already this period, still open: " + "; ".join(got))
-    return [INSTR + "\n" + "\n".join("  - " + g for g in got)] if new else []
+    new = [x for x in um if x not in (last.get("um") or [])]
+    json.dump({"size": size, "items": got + um, "um": um, "refused": refused + ["refused"] * bool(new)}, open(checked, "w"))
+    if notes is not None and got:
+        notes.append("context guard (a model's reading, not a refusal): " + "; ".join(got))
+    if notes is not None and um and not new:
+        notes.append("context guard: refused already, still unmapped: " + "; ".join(um))
+    return [INSTR + "\n" + "\n".join("  - " + g for g in um)] if new else []
 
 
 def window_tokens():
@@ -393,8 +395,9 @@ def main():
         except OSError:
             pass
         # the 1.3x bound: a stuck refusal can never let the context pass ~650k at a 500k window
-        # an unmapped message of his holds every auto-compaction up to the bound; the model's items hold one
-        if (os.path.exists(REFUSED) and not um) or context_tokens(inp.get("transcript_path")) > 1.3 * window_tokens():
+        # an unmapped message of his (a fact) holds every auto-compaction up to the bound; the model's items (a reading,
+        # 2026-12-04) never hold it: they are carried into the new context
+        if not um or context_tokens(inp.get("transcript_path")) > 1.3 * window_tokens():
             open(CARRY, "w").write("\n".join("  - " + g for g in got) + "\n")   # let it through; nothing is lost
             return 0
         open(REFUSED, "w").close()

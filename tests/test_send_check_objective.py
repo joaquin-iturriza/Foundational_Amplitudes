@@ -1,5 +1,5 @@
-"""A loss figure is refused only on its recorded axes (2026-12-04): y the training objective against a result axis
-($D_{\rm train}$) read from the legend file's 'axes:'/'xlabel:' lines or the plot spec, never from the caption."""
+"""A loss figure is refused only on its recorded axes (2026-12-04): y the training objective against any x but a search
+axis (learning rate, step, batch size: SEARCH_X), read from the legend file's 'axes:'/'xlabel:' lines or the plot spec, never from the caption."""
 import json, os, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".claude", "hooks"))
@@ -20,6 +20,8 @@ def test_objective_against_dtrain_refused_against_search_axes_passes(tmp_path):
     val = _fig(tmp_path, "val", "val_loss_no_reg", "training events")
     for p in (obj, val):
         assert "training objective" in send_check.objective_findings({"file_path": p}, str(tmp_path))[0]
+    c = _fig(tmp_path, "c", "val_loss_no_reg", "$C$ [FLOP]")                   # a scaling figure: a result axis
+    assert "training objective" in send_check.objective_findings({"file_path": c}, str(tmp_path))[0]
     for x in (r"learning rate $\eta$", "training step", "batch size", r"$\eta_{\max}$"):
         assert not send_check.objective_findings({"file_path": _fig(tmp_path, "s", "val_loss", x)}, str(tmp_path))
     med = _fig(tmp_path, "med", MED, r"$D_{\rm train}$")

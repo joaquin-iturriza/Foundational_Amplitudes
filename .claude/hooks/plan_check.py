@@ -475,6 +475,42 @@ def event_kinds():
     return out
 
 
+ASK_CMD = re.compile(r"plan\.py\s+(?:ask|answer|withdraw|unanswered)\b")
+
+
+def recorded_ask_texts(d):
+    """Every question text the plan records: each entry's open ask and its asked history."""
+    return [str(x) for e in d["entries"] for x in [e.get("ask")] + [a.get("ask") for a in e.get("asks") or []] if x]
+
+
+def unrecorded_questions(inp, d=None, turn=None):
+    """2026-12-04: a question to Joaquin put inside a status list was never recorded, and nothing caught it. A sentence
+    of this turn's message to him ending in '?' (quoted text left out: own_questions), with no
+    `plan.py ask|answer|withdraw|unanswered` in the turn and no recorded question sharing its words (plan.overlap), is
+    listed. A NOTE for plan next, never a refusal: whether a recorded ask is the same question is wording (replay of
+    12-03/12-04: 17 such turns, among them asks recorded in other words, "Go?" for a recorded GPU-budget ask)."""
+    import plan
+    if turn is None:
+        turn, last = _turn(inp)
+    texts = [b.get("text") or "" for r in turn if r.get("type") == "assistant"
+             for b in ((r.get("message") or {}).get("content") or []) if isinstance(b, dict) and b.get("type") == "text"]
+    qs = [q for t in texts if t.lstrip().startswith("Joaquin") for q in own_questions(t)]
+    if not qs or any(ASK_CMD.search((b.get("input") or {}).get("command") or "") for b in _tool_uses(turn, "Bash")):
+        return []
+    d = plan.load()[0] if d is None else d
+    asks = recorded_ask_texts(d)
+    left = [q for q in dict.fromkeys(qs) if not any(plan.overlap(a, q) or plan.overlap(q, a) for a in asks)]
+    return ["a question to Joaquin that may have no plan record (record it: python3 tools/plan.py ask <entry> ...): %s"
+            % " | ".join(q[:200] for q in left)] if left else []
+
+
+def _with_notes(res):
+    """The refusals of a (refusals, notes) check; its notes go to plan next."""
+    import plan
+    plan.NOTES.extend(res[1])
+    return res[0]
+
+
 OPENER_STATE = {}
 TURN_INP = {}
 
@@ -598,15 +634,16 @@ def main():
             hooks = os.path.join(plan.ENV.get("PLAN_ROOT") if plan.ENV.get("PLAN_TEST") == "1" else sc_f.REPO,
                                  ".claude", "hooks")
             for cond, f in (("result_table", result_table), ("bare_acks", bare_acks),
-                            ("figures_handed_back", lambda i: sc_f.figures_handed_back(  # a test world has its own spool
+                            ("figures_handed_back", lambda i: _with_notes(sc_f.figures_handed_back(  # a test world has its own spool
                                 i, spool=os.path.join(plan.ENV["PLAN_ROOT"], "spool") if plan.ENV.get("PLAN_TEST") == "1"
-                                else sc_f.SPOOL)[0]),
+                                else sc_f.SPOOL))),
                             ("latex_pdfs_sent", lambda i: sc_f.latex_pdfs_sent(i)[0]),
                             ("unsent_findings", unsent_findings)):
                 b = [] if sc_f.disabled("plan_check.py:" + cond, hooks) else f(inp)
                 if b:
                     REFUSED[cond] = False
                 bad += b
+            plan.NOTES.extend(unrecorded_questions(inp))      # a note, never a refusal (its docstring)
         plan.NOTES.extend(notes)
         if OPENER_STATE:
             plan._set_state("_opener", dict(OPENER_STATE))
@@ -622,6 +659,8 @@ def main():
             if m and m.group(1).count(",") >= 3:
                 runs = m.group(1).split(", ")
                 b = b.replace(m.group(1), ", ".join(runs[:3]) + ", and %d more" % (len(runs) - 3))
+            if b.startswith("CONTEXT GUARD"):
+                return b                      # its items are the refusal: cut at 400 they never showed (12-03/12-04)
             return b if len(b) <= 400 else b[:400] + "..."
         ev = [b for b in bad if b.startswith("open event:")]
         shown = [short(b) for b in bad if not b.startswith("open event:")] + ev[:5]
