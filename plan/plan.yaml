@@ -16594,9 +16594,9 @@ entries:
       points with owner a1a49daa4f5823a77'
   owner:
     agent: adb83e7412643ed9d
-    state: working
+    state: stopped
     since: '2026-12-04T13:57:37+00:00'
-    state_at: '2026-12-04T14:25:07.213000+00:00'
+    state_at: '2026-12-04T14:25:49.208000+00:00'
     context: 199121
     context_at: '2026-12-04T14:11:49+00:00'
   designs:
