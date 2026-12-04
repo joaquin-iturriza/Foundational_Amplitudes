@@ -3546,6 +3546,8 @@ def cmd_withdraw(a):
             return print("plan: %s's ask of %s withdrawn, settled by %s" % (a.id, a.at, a.decision))
         if e.get("status") == "waiting_user":
             e["status"] = "running"
+        if e.get("status") == "running" and a.decision not in e.setdefault("decisions", []):
+            e["decisions"].append(a.decision)     # approval_problem reads the entry's decisions
         for k in ("ask", "waiting_since", "checked_until", "searched", "ask_prior", "blocks", "blocks_steps", "holds_all"):
             e.pop(k, None)
         for k, v in sets.items():

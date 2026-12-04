@@ -110,3 +110,14 @@ def test_withdraw_at_names_one_ask():
     plan.cmd_withdraw(A(at=None, **kw))               # one open now: no --at needed
     plan.cmd_unwithdraw(A(id="e1", at="2026-11-03T00:00:00+00:00", why="mistake"))
     assert entry(plan)["ask"] == "new q" and not entry(plan)["asks"][1].get("withdrawn_at")
+
+
+def test_withdraw_running_adds_decision():
+    d, plan = world()
+    e = entry(plan)
+    e.update(status="waiting_user", ask="why?", waiting_since="2026-11-01T00:00:00+00:00")
+    with plan.transaction() as (dd, st):
+        x = plan.entry(dd, "e1"); x.update(status="waiting_user", ask="why?", waiting_since="2026-11-01T00:00:00+00:00")
+    plan.cmd_withdraw(A(id="e1", decision="D7", why="D7 settles it, said so " * 3, set=None))
+    e = entry(plan)
+    assert e["status"] == "running" and e["decisions"] == ["D7"]
