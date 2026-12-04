@@ -75195,11 +75195,6 @@ entries:
   step_waits:
     '13': detach ltu_cells9 (cells curves on JZ, lxplus, CC; test reads already collected by ltu_collect8)
     '15': detach ltu_cells9 (cells curves on JZ, lxplus, CC; test reads already collected by ltu_collect8)
-    '18': 'FA-jeanzay-53e249b5 FA-jeanzay-361e04a8 FA-jeanzay-729a1a47 FA-jeanzay-19b31126 FA-jeanzay-6c3942a0 FA-jeanzay-f0d34a80
-      FA-jeanzay-5eb365e6 FA-jeanzay-8635322b FA-jeanzay-29c77a46 FA-jeanzay-d4161417 FA-jeanzay-e71c36de FA-jeanzay-ad41ce11
-      FA-jeanzay-3c7c0285 FA-jeanzay-1952e1d3 FA-jeanzay-89ed0047 FA-jeanzay-70303d5d FA-jeanzay-609fa7eb FA-jeanzay-1d853b4b
-      (s43/s44 reruns of 9 Maitre ftTL search bests); and detach ltu_maitre_ftTL_drive: the u u~ -> d d~ 10^2 search (trials
-      3-5 idle on lxplus since 12:13 UTC), whose best''s 2 reruns follow'
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
     '30': FA-jeanzay-8618318d
     '31': FA-ccin2p3-ac264120
@@ -76352,7 +76347,6 @@ entries:
     '14': '2026-12-04T06:28:49+00:00'
     '15': '2026-12-04T10:34:13+00:00'
     '9': '2026-12-03T23:25:56+00:00'
-    '18': '2026-12-04T15:14:08+00:00'
     '19': '2026-12-04T03:50:36+00:00'
     '20': '2026-12-04T00:29:56+00:00'
     '21': '2026-12-03T20:24:00+00:00'
