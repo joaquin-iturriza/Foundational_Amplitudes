@@ -70430,9 +70430,9 @@ entries:
     - 29
   owner:
     agent: a1b6af4bfdf30dc59
-    state: working
+    state: stopped
     since: '2026-12-04T11:56:12.628000+00:00'
-    state_at: '2026-12-04T12:54:45.468000+00:00'
+    state_at: '2026-12-04T13:00:52.813000+00:00'
     context: 307655
     context_at: '2026-12-04T13:02:32+00:00'
   designs:
