@@ -1385,7 +1385,7 @@ def why_moves(e, st, msgs, t, d=None, checks=None, sweeps=None, key=None):
 
 def replied(e, msgs):
     """(reason, when) if the user wrote after the entry's open question (and after the last plan unanswered), else
-    None. Never blocks the stop; plan next lists it until plan answer or plan unanswered."""
+    None. Used where one entry is judged alone (plan show); plan next lists replies by message (reply_lines)."""
     if not open_question(e):
         return None
     since = max([x for x in (parse(e.get("waiting_since")), parse(e.get("checked_until"))) if x]
@@ -1396,6 +1396,35 @@ def replied(e, msgs):
                 "if it does not answer it (never blocks the stop; listed here until one of them)" % (
                     said[-1].isoformat()[:16], e.get("ask"))), said[-1]
     return None
+
+
+def reply_lines(d, st, msgs):
+    """One line per message of his that may answer an open question, never one per question (2026-12-04: his 13:10
+    complaint was listed as a reply to 6 open questions). A message mapped to an entry's question (plan heard --ask)
+    is listed on that entry until plan answer or plan unanswered; a message still on no record is listed once with
+    the questions open before it; a message mapped anywhere else answers none of them."""
+    heard, out, loose = st.get("_heard") or {}, [], {}
+    asks = [e for e in d["entries"] if e.get("status") == "running" and open_question(e)]
+    since = {e["id"]: max([x for x in (parse(e.get("waiting_since")), parse(e.get("checked_until"))) if x]) for e in asks}
+    users = [(ts, t) for ts, role, t in msgs if role == "user"]
+    free = {m for m, _ in unmapped(users, d, st)}
+    for ts, t in users:
+        m = ts.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M")
+        before = [e["id"] for e in asks if ts > since[e["id"]]]
+        rec = heard.get(m) or {}
+        if rec.get("how") == "ask" and rec.get("entry") in before:
+            out.append("REPLY %s: his message of %s answers its open question: plan answer %s --quote \"<his words>\", "
+                       "or plan unanswered %s" % (rec["entry"], m, rec["entry"], rec["entry"]))
+        elif m in free and before and m not in loose:
+            loose[m] = before
+    if len(loose) > 3:          # one line, not one per message (12-04: 41 unmapped messages since 12-02)
+        out.append("REPLY: %d messages of his after open questions sit on no record (%s); map each: plan heard --said "
+                   "<minute> --entry <id> --ask if it answers that entry's question, else %s"
+                   % (len(loose), ", ".join(loose), HEARD_HOW))
+    else:
+        out += ["REPLY %s: his message came after the open questions of %s; if it answers one: plan heard --said %s "
+                "--entry <id> --ask, else map it elsewhere (%s)" % (m, ", ".join(b), m, HEARD_HOW) for m, b in loose.items()]
+    return out
 
 
 ASKS_FIRST_MIN = 60          # with no scan recorded yet, re-asks are looked for in the last hour
@@ -2110,22 +2139,64 @@ ANSWERS_HIM = re.compile(r"(?<!without )\bJoaquin\b[^.;)]{0,40}?(?:20\d\d-\d\d-\
 RELAY_FROM = "2026-12-03"      # findings before the check existed are history, never listed
 
 
-def unsent_findings(d):
-    """[(entry, finding)] of running entries: findings answering Joaquin not yet marked sent (plan sent)."""
+_NUM = re.compile(r"(?<![\w.:-])\d+(?:\.\d+)?(?:e-?\d+)?(?![\w:-])")
+
+
+def _num_tokens(t):
+    """The distinctive numbers of a text (a decimal or 3+ digits), dates and clock times left out."""
+    t = re.sub(r"20\d\d-\d\d-\d\d(?:T[\d:]+)?|~?\b\d\d?:\d\d\b", " ", t or "")
+    return {x for x in _NUM.findall(t) if "." in x or len(x) >= 3}
+
+
+def carried_by(f, msgs):
+    """The minute of the first message to Joaquin after finding f that carries it: at least 3 of its distinctive numbers,
+    and half of them up to 5 (2026-12-04 replay: preproc_settle 11:44, 16 of 22, sent 11:53; 22:41, 5 of 27, 22:43;
+    loop_transfer_uudd 10:16, 6 of 51, 12:51), else None."""
+    at, tk = parse(f.get("at")), _num_tokens(f.get("text"))
+    if len(tk) < 3 or not at:
+        return None
+    for ts, role, t in msgs:
+        if role == "assistant" and ts > at and t.lstrip().startswith("Joaquin"):
+            n = len(tk & _num_tokens(t))
+            if n >= max(3, min(5, (len(tk) + 1) // 2)):
+                return ts.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M")
+    return None
+
+
+def unsent_findings(d, msgs=None):
+    """[(entry, finding)] of running entries: findings answering Joaquin neither sent (a message to him carrying its
+    numbers, or plan sent --in <the message's minute>) nor deferred with a reason (plan sent --deferred)."""
     return [(e, f) for e in d["entries"] if e.get("status") in ("running", "waiting")
             for f in e.get("findings") or [] if (f.get("at") or "") >= RELAY_FROM and not f.get("sent")
-            and ANSWERS_HIM.search((f.get("text") or "")[:200])]     # its subject, not a passing mention
+            and not f.get("deferred") and ANSWERS_HIM.search((f.get("text") or "")[:200])   # its subject, not a passing mention
+            and not (msgs is not None and carried_by(f, msgs))]
 
 
 def cmd_sent(a):
-    """The main session sent Joaquin the finding recorded at --at (its minute): plan next stops listing it."""
+    """The finding recorded at --at went to Joaquin in the main session's message of --in (its minute, checked to be
+    a message to him after the finding), or is deferred with a reason (--deferred): plan next and the Stop gate stop
+    listing it."""
+    if bool(a.into) == bool(a.deferred):
+        sys.exit("plan: give --in <minute of the message to Joaquin that carried it> or --deferred \"<why it does not go "
+                 "to him>\"")
+    if a.deferred and len(a.deferred.strip()) < 8:
+        sys.exit("plan: --deferred says why it does not go to Joaquin")
     with transaction() as (d, st):
         fs = [f for f in entry(d, a.id).get("findings") or [] if (f.get("at") or "").startswith(a.at)]
         if not fs:
             sys.exit("plan: %s has no finding at %s (plan show %s lists them with their minute)" % (a.id, a.at, a.id))
+        if a.into:
+            ok = [ts for ts, role, t in messages(parse(fs[0]["at"])) if role == "assistant"
+                  and ts.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M") == a.into and t.lstrip().startswith("Joaquin")]
+            if not ok:
+                sys.exit("plan: no message to Joaquin at %s after the finding of %s (UTC minute, as the transcript has it)"
+                         % (a.into, a.at))
         for f in fs:
-            f["sent"] = now().isoformat()
-    print("plan: %d finding(s) of %s marked sent to Joaquin" % (len(fs), a.id))
+            if a.into:
+                f["sent"] = a.into
+            else:
+                f["deferred"] = {"why": a.deferred, "at": now().isoformat()}
+    print("plan: %d finding(s) of %s marked %s" % (len(fs), a.id, "sent to Joaquin at " + a.into if a.into else "deferred"))
 
 
 def cmd_finding(a):
@@ -4034,7 +4105,16 @@ def cmd_next(a):
     """What can move now, and the exact prompt of each step agent to launch (exit 1 while anything is unlaunched)."""
     probs = reconcile_sweeps()
     d, st = load()
-    msgs = messages(oldest_open(d, st))
+    unsent = unsent_findings(d)
+    msgs = messages(min([oldest_open(d, st)] + [parse(f["at"]) for _, f in unsent]))
+    carried = [(e["id"], f["at"], m) for e, f in unsent for m in [carried_by(f, msgs)] if m]
+    if carried:                                  # a message to him carried the finding: settled once, kept
+        with transaction() as (d2, _):
+            for eid, at, m in carried:
+                for f in entry(d2, eid).get("findings") or []:
+                    if f.get("at") == at:
+                        f["sent"], f["sent_how"] = m, "carried: a message to Joaquin with its numbers"
+        d, st = load()
     for p in probs:
         print("UNRECORDED " + p)
     if owner_mode():
@@ -4058,16 +4138,16 @@ def cmd_next(a):
         if a.prompts and e.get("status") == "running":
             print(review_prompt(e) if why.startswith("design to review") else step_prompt(e, why, k))
             print("-" * 60)
-    for e in d["entries"]:                        # a running entry's open question: a reply is listed, never a step
-        r = replied(e, msgs) if e.get("status") == "running" else None
-        if r:
-            print("REPLY %s: %s" % (e["id"], r[0]))
-        elif open_question(e):                   # D534: an unanswered hold is listed on every wake with its age
+    for x in reply_lines(d, st, msgs):           # a reply is listed per message, never a step
+        print(x)
+    for e in d["entries"]:
+        if open_question(e):                     # D534: an unanswered hold is listed on every wake with its age
             print("OPEN %s: %.0f h unanswered, blocks %s: %s%s" % (
                 e["id"], ask_age_h(e), e.get("blocks") or "not recorded", e["ask"][:160],
                 " | sent with it (his decisions and earlier results): " + e["ask_prior"] if e.get("ask_prior") else ""))
     for e, f in unsent_findings(d):              # an answer to him that sits only on the plan
-        print("UNSENT %s finding %s answers Joaquin: send it to him (rewritten, CLAUDE.md), then plan sent %s --at %s: %s"
+        print("UNSENT %s finding %s answers Joaquin: send it to him (rewritten, CLAUDE.md), then plan sent %s --at %s "
+              "--in <minute of that message>, or --deferred \"<why>\": %s"
               % (e["id"], f["at"][:16], e["id"], f["at"][:16], re.sub(r"\s+", " ", f["text"])[:240]))
     for e, why in done_problems(d, st):
         print("SUGGEST %s: marked done, but %s; plan reopen %s --why ..., or fix it (plan evidence --drop ...)" % (
@@ -4405,8 +4485,11 @@ def main(argv=None):
         A("--ruled-out", help="what was ruled out"), A("--running", help="what is in flight, or 'none' (required)"),
         A("--files", help="the files that matter"),
         A("--unsent", help="what outside the turn holds a submission the state names as next (else it is refused)"))
-    cmd("sent", cmd_sent, "mark a finding that answers Joaquin as sent to him (plan next lists it until then)", ID,
-        A("--at", required=True, help="the finding's time as plan show prints it, YYYY-MM-DDTHH:MM"))
+    cmd("sent", cmd_sent, "mark a finding that answers Joaquin as sent to him, or deferred with a reason (plan next "
+        "and the Stop gate list it until then)", ID,
+        A("--at", required=True, help="the finding's time as plan show prints it, YYYY-MM-DDTHH:MM"),
+        A("--in", dest="into", help="the UTC minute of the main session's message to Joaquin that carried it"),
+        A("--deferred", help="why it does not go to Joaquin"))
     cmd("heard", cmd_heard, "map a message of Joaquin's to where it sits on the plan (owner close, compaction)",
         A("--said", required=True, action="append", help="the message's minute, YYYY-MM-DDTHH:MM UTC (repeatable: "
           "several messages mapped the same way)"), A("--entry"),

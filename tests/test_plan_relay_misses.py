@@ -43,13 +43,19 @@ def test_slim_answer_listed_until_sent(tmp_path):
     put(tmp_path, findings=[{"at": "2026-12-03T13:51:13+00:00", "text": SLIM_1351}])
     d, _ = plan.load()
     assert [f["at"][:16] for _, f in plan.unsent_findings(d)] == ["2026-12-03T13:51"]
-    plan.cmd_sent(argparse.Namespace(id="ent", at="2026-12-03T13:51"))
+    sent_msg = (plan.parse("2026-12-03T13:58:00+00:00"), "assistant",
+                "Joaquin, why slim is slower: it is 42x smaller in the loop study (38,323 against 1,610,582 parameters); "
+                "on Z+ng 0.109/0.117/0.141 s/step against LLoCa 0.077/0.073/0.077.")
+    assert plan.unsent_findings(d, [sent_msg]) == []                    # carried: a message to him with its numbers
+    other = (sent_msg[0], "assistant", "Joaquin, nothing new.")
+    assert len(plan.unsent_findings(d, [other])) == 1
+    with pytest.raises(SystemExit):                                       # neither --in nor --deferred
+        plan.cmd_sent(argparse.Namespace(id="ent", at="2026-12-03T13:51", into=None, deferred=None))
+    with pytest.raises(SystemExit):                                       # --in names no message to him
+        plan.cmd_sent(argparse.Namespace(id="ent", at="2026-12-03T13:51", into="2026-12-03T13:58", deferred=None))
+    plan.cmd_sent(argparse.Namespace(id="ent", at="2026-12-03T13:51", into=None, deferred="superseded by the 22:58 answer"))
     d, _ = plan.load()
     assert plan.unsent_findings(d) == []
-    out = io.StringIO()
-    with contextlib.redirect_stdout(out):
-        plan.cmd_show(argparse.Namespace(id="ent", compact=False))
-    assert "(sent to Joaquin 20" in out.getvalue()
 
 
 def test_findings_not_answering_him_not_listed(tmp_path):
@@ -69,7 +75,7 @@ def test_sent_names_a_finding(tmp_path):
     plan = load(tmp_path)
     put(tmp_path, findings=[{"at": "2026-12-03T13:51:13+00:00", "text": SLIM_1351}])
     with pytest.raises(SystemExit):
-        plan.cmd_sent(argparse.Namespace(id="ent", at="2026-12-03T13:52"))
+        plan.cmd_sent(argparse.Namespace(id="ent", at="2026-12-03T13:52", into=None, deferred="a reason long enough"))
 
 
 def test_handoff_with_30_unsent_reruns_refused(tmp_path, monkeypatch):

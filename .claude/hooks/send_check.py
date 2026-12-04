@@ -836,7 +836,8 @@ def read_gate(ev, terms):
 
 
 def evaluate(ev, terms, cwd):
-    ev = dict(ev, tool_input=scoped(ev.get("tool_input") or {}, cwd))
+    raw = ev.get("tool_input") or {}     # every file sent is recorded, linted or not (12-04: backups/ sends went unrecorded)
+    ev = dict(ev, tool_input=scoped(raw, cwd))
     if len({f for f in sent_files(ev["tool_input"]) if f.lower().endswith(".png")}) > 1:
         sys.stderr.write("send_check: one figure per SendUserFile call, each with its own caption (CLAUDE.md: a caption that stands alone)\n")
         return 2
@@ -857,7 +858,7 @@ def evaluate(ev, terms, cwd):
         sys.stderr.write("send_check: a figure needs its axes named in the caption:\n  " + "\n  ".join(ax) + "\n")
     if not bad:
         if not ax:
-            record_sent(sent_files(ev.get("tool_input") or {}), cwd)
+            record_sent(sent_files(raw), cwd)
         if not ax and shown:
             print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext":
                                                      "send_check: legend entries sent:\n" + "\n".join(shown)}}))

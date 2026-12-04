@@ -1765,7 +1765,26 @@ def open_questions():
     rc0, err0 = w.check()
     nxt0 = w.plan_cmd("next")[1]
     scenario("open question: a user reply after a running entry's question is listed by plan next (REPLY) and never "
-             "blocks the stop", rc0 == 0 and "REPLY cov: the user wrote at" in nxt0, err0 + nxt0)
+             "blocks the stop", rc0 == 0 and "his message came after the open questions of cov" in nxt0, err0 + nxt0)
+    # 2026-12-04: his 13:10 complaint was listed as a reply to 6 open questions; one message is one REPLY line, and a
+    # message mapped elsewhere (plan heard) answers none of them
+    q2 = "Should the light-quark pools keep their current cuts?"
+    two = World([E("cov", ask=q, blocks=blocks, waiting_since=ago(20), asks=[{"ask": q, "at": ago(20)}]),
+                 E("cov2", ask=q2, blocks=blocks, waiting_since=ago(15), asks=[{"ask": q2, "at": ago(15)}])],
+                state={"cov": step(5), "cov2": step(5)},
+                transcript=[(ago(10), "user", "why do you keep narrowing the problem I asked you to fix")])
+    n2 = two.plan_cmd("next")[1]
+    reps = [l for l in n2.splitlines() if l.startswith("REPLY")]
+    scenario("open question: one message after two open questions is one REPLY line naming both",
+             len(reps) == 1 and "cov, cov2" in reps[0], n2)
+    m = [l for l in reps[0].split() if l.endswith(":")][0][:-1] if reps else "x"
+    two.plan_cmd("heard", "--said", m, "--none", "a complaint about process, answers no question")
+    n3 = two.plan_cmd("next")[1]
+    scenario("open question: a message mapped elsewhere is no REPLY", "REPLY" not in n3, n3)
+    two.plan_cmd("heard", "--said", m, "--entry", "cov2", "--ask")
+    n4 = two.plan_cmd("next")[1]
+    scenario("open question: a message mapped to one question's entry is listed on that entry only",
+             "REPLY cov2: his message of" in n4 and "REPLY cov:" not in n4, n4)
     rc, out = w.plan_cmd("answer", "cov", "--kind", "scope", "--quote", "Yes, take the leading-order width at each mass")
     e = w.entries()["cov"]
     nxt1 = w.plan_cmd("next")[1]

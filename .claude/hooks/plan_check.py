@@ -539,6 +539,29 @@ def mark_repeats(shown, prev):
     return [REPEAT + b if b in prev else b for b in shown]
 
 
+def unsent_findings(inp):
+    """Findings answering Joaquin (plan next's UNSENT lines) neither sent nor deferred with a reason: the turn cannot end
+    (step 37 of agent_redesign, 2026-12-04). A message to him in the transcript tail carrying a finding's numbers
+    settles it here; plan next settles and keeps it over the whole transcript."""
+    import plan
+    import stop_conditions as sc_f
+    msgs = []
+    for r in sc_f._tail_records(inp.get("transcript_path") or ""):
+        m = r.get("message") or {}
+        if r.get("type") == "assistant" and r.get("timestamp"):
+            t = " ".join(sc_f._texts(m.get("content"))).strip()
+            if t:
+                msgs.append((plan.parse(r["timestamp"]), "assistant", t))
+    d, _ = plan.load()
+    us = plan.unsent_findings(d, msgs)
+    if not us:
+        return []
+    return ["findings answering Joaquin neither sent nor deferred (%d): %s; send each to him (rewritten, CLAUDE.md), then "
+            "plan sent <entry> --at <its minute> --in <minute of that message>, or --deferred \"<why it does not go to "
+            "him>\"" % (len(us), "; ".join("%s %s %s" % (e["id"], f["at"][:16], re.sub(r"\s+", " ", f["text"])[:90])
+                                         for e, f in us))]
+
+
 def main():
     try:
         try:
@@ -572,8 +595,9 @@ def main():
             hooks = os.path.join(plan.ENV.get("PLAN_ROOT") if plan.ENV.get("PLAN_TEST") == "1" else sc_f.REPO,
                                  ".claude", "hooks")
             for cond, f in (("result_table", result_table), ("bare_acks", bare_acks),
-                            ("figures_handed_back", lambda i: sc_f.figures_handed_back(i, seen=os.path.join(hooks, ".figure_refused.json"))[0]),
-                            ("latex_pdfs_sent", lambda i: sc_f.latex_pdfs_sent(i)[0])):
+                            ("figures_handed_back", lambda i: sc_f.figures_handed_back(i)[0]),
+                            ("latex_pdfs_sent", lambda i: sc_f.latex_pdfs_sent(i)[0]),
+                            ("unsent_findings", unsent_findings)):
                 b = [] if sc_f.disabled("plan_check.py:" + cond, hooks) else f(inp)
                 if b:
                     REFUSED[cond] = False

@@ -142,36 +142,43 @@ def _uncommitted(fig):
 
 
 SENT_STATE = os.path.join(HOOKS, "..", ".sent_figs")
+SKIP_STATE = os.path.join(HOOKS, "..", ".skipped_figs")     # '<sha1> <basename> <time> <quoted why>' per deferred figure
+# hand-backs from here on are owed until sent or deferred with a reason (the 7-day audit of 2026-12-04 starts here);
+# before 2026-12-04 the gate looked only at hand-backs newer than Joaquin's last message, so one word of his dropped them
+OWED_FROM = 1795784400       # 2026-11-27T13:00Z
+_PNG = re.compile(r"(?<![\w/.~-])((?:~|/)[^\s\"'`()\[\],;:]*\.png)\b")
 
 
-def _sent_same_bytes(f):
-    """True when f's current sha1 was recorded by send_check at a SendUserFile of that basename."""
+def _handled(f, sent, t):
+    """The figure a hand-back of time t named went out: its current bytes were sent or deferred with a reason (send_check's
+    record, the --skip-figure record); or, redrawn since the hand-back (the version it named is gone), some version of
+    it was sent or deferred after t. `sent`: (time, basename) of the SendUserFile calls in the transcript tail."""
     import hashlib
     try:
         h = hashlib.sha1(open(f, "rb").read()).hexdigest()
-        return any(l.split()[:2] == [h, os.path.basename(f)] for l in open(SENT_STATE))
+        mt = os.path.getmtime(f)
     except OSError:
-        return False
+        return True
+    b, recs = os.path.basename(f), list(sent)
+    for state in (SENT_STATE, SKIP_STATE):
+        try:
+            for l in open(state):
+                x = l.split()
+                if len(x) > 2 and x[1] == b:
+                    if x[0] == h:
+                        return True
+                    recs.append((float(x[2]), b))
+        except (OSError, ValueError):
+            pass
+    return any(n == b and st >= (t - 60 if mt > t else mt) for st, n in recs)
 
 
-def figures_handed_back(inp, records=None, spool=SPOOL, seen=None):
-    """a hand-back in the spool newer than Joaquin's last message names a figure (analysis/**/figs/*.png) for him
-    and the main session has not SendUserFile'd it (at any time in the session); "ROUTINE:" reports are exempt. Passes when the turn's
-    user message lies beyond the tail read."""
-    if inp.get("agent_id") or inp.get("agent_type"):
-        return [], []
-    records = _tail_records(inp.get("transcript_path") or "") if records is None else records
-    since = None
-    for r in records:
-        if turn_of([r])[0]:
-            since = r.get("timestamp")
-    try:
-        since = _epoch(since)
-        names = sorted(os.listdir(spool))
-    except (TypeError, ValueError, OSError):
-        return [], []
-    sent = []                       # (time, basename) of each SendUserFile'd file
-    for r in records:
+def owed_figures(records=None, spool=SPOOL, since=OWED_FROM):
+    """[(path, hand-back file)] of every .png a non-ROUTINE hand-back for Joaquin names since `since`, existing on
+    disk, whose current bytes were neither sent nor deferred with a reason (python3 .claude/hooks/stop_conditions.py
+    --skip-figure <path> --why "<reason>")."""
+    sent = []                       # (time, basename) of each SendUserFile'd file in the transcript tail
+    for r in records or []:
         c = (r.get("message") or {}).get("content")
         for b in c if isinstance(c, list) else []:
             if isinstance(b, dict) and b.get("type") == "tool_use" and "SendUserFile" in (b.get("name") or ""):
@@ -179,46 +186,45 @@ def figures_handed_back(inp, records=None, spool=SPOOL, seen=None):
                     sent += [(_epoch(r.get("timestamp")), os.path.basename(f)) for f in b["input"].get("files") or []]
                 except (ValueError, TypeError, AttributeError):
                     pass
-    missing = []
+    try:
+        names = sorted(os.listdir(spool))
+    except OSError:
+        return []
+    owed = {}
     for n in names:
         try:
             t = int(n.split("_")[0])
-            text = open(os.path.join(spool, n)).read()
-        except (ValueError, OSError):
+        except ValueError:
             continue
-        if t <= since:
+        if t < since:
+            continue
+        try:
+            text = open(os.path.join(spool, n), errors="replace").read()
+        except OSError:
             continue
         body = re.sub(r"\s*<agent-message[^>]*>.*?follows:\s*", "", text, count=1, flags=re.S).lstrip()
         if body.startswith("ROUTINE:") or "Joaquin" not in body:
             continue
-        for f in _FIG.findall(body):
-            if _uncommitted(f):
-                continue                    # send_check would refuse it anyway: nothing the turn can clear
-            try:
-                mt = os.path.getmtime(f)    # a send older than the file is of an earlier version
-            except OSError:
-                continue                    # file not here (a figure the owner will draw): nothing to send yet
-            if mt > t:
-                continue                    # redrawn after the hand-back: the owner's next hand-back carries it
-            if f not in missing and not _sent_same_bytes(f) and not any(b == os.path.basename(f) and st >= mt for st, b in sent):
-                missing.append(f)
+        for f in _FIG.findall(body) + [os.path.expanduser(x) for x in _PNG.findall(body)]:
+            if f not in owed and os.path.isfile(f) and not _handled(f, sent, t):
+                owed[f] = n
+    return sorted(owed.items(), key=lambda x: x[1])
+
+
+def figures_handed_back(inp, records=None, spool=SPOOL):
+    """Every figure a hand-back for Joaquin named since OWED_FROM is sent (SendUserFile) or deferred with a reason;
+    refused on every stop until then. "ROUTINE:" reports are exempt."""
+    if inp.get("agent_id") or inp.get("agent_type"):
+        return [], []
+    records = _tail_records(inp.get("transcript_path") or "") if records is None else records
+    missing = owed_figures(records, spool)
     if not missing:
         return [], []
-    if seen:    # refuse once per figure version: a cold-read agent may still be running, which the turn cannot clear
-        try:
-            done = set(json.load(open(seen)))
-        except (OSError, ValueError, TypeError):
-            done = set()
-        keys = ["%s@%s" % (f, os.path.getmtime(f)) for f in missing]
-        if all(k in done for k in keys):
-            return [], ["figures handed back for Joaquin still not sent (refused once already; a cold read may be pending): "
-                        + ", ".join(missing)]
-        try:
-            json.dump(sorted(done | set(keys)), open(seen, "w"))
-        except OSError:
-            pass
-    return ["figures handed back for Joaquin not sent: %s; send them (SendUserFile), or clear one that must not go with: python3 .claude/hooks/stop_conditions.py --skip-figure <path> (no text to the user)"
-            % ", ".join(missing)], []
+    unc = [f for f, _ in missing if _uncommitted(f)]
+    return ["figures handed back for Joaquin neither sent nor deferred (%d): %s%s; send each (SendUserFile), or defer "
+            "one with its reason: python3 .claude/hooks/stop_conditions.py --skip-figure <path> --why \"<reason>\""
+            % (len(missing), ", ".join(f for f, _ in missing),
+               "; producer not committed (its owner commits it before the send): " + ", ".join(unc) if unc else "")], []
 
 
 _INC = re.compile(r"\\includegraphics(?:\[[^\]]*\])?\{((?:[^{}]|\{[^{}]*\})*)\}")
@@ -273,16 +279,22 @@ def latex_pdfs_sent(inp, records=None, repo=REPO):
             % ", ".join(missing)], []
 
 
-def skip_figure(path):
-    """Record '<sha1> <basename> <time> skip' so figures_handed_back treats these bytes as handled."""
+def skip_figure(path, why):
+    """Record '<sha1> <basename> <time> <quoted why>' in SKIP_STATE: the figure, as it is now, is deferred with a reason."""
     import hashlib, time
-    with open(SENT_STATE, "a") as f:
-        f.write("%s %s %d skip\n" % (hashlib.sha1(open(path, "rb").read()).hexdigest(), os.path.basename(path), time.time()))
+    from urllib.parse import quote
+    with open(SKIP_STATE, "a") as f:
+        f.write("%s %s %d %s\n" % (hashlib.sha1(open(path, "rb").read()).hexdigest(), os.path.basename(path), time.time(),
+                                    quote(why)))
 
 
 if __name__ == "__main__" and sys.argv[1:2] == ["--skip-figure"]:
-    for _p in sys.argv[2:]:
-        skip_figure(_p)
+    _a = sys.argv[2:]
+    if "--why" not in _a or _a.index("--why") + 1 >= len(_a) or len(_a[_a.index("--why") + 1].strip()) < 8:
+        sys.exit("--skip-figure <path>... --why \"<why it does not go to Joaquin>\" (a reason is required)")
+    _w = _a.index("--why")
+    for _p in _a[:_w] + _a[_w + 2:]:
+        skip_figure(_p, _a[_w + 1])
 
 
 # ------------------------------------------------------------------ opener

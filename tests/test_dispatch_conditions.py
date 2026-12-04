@@ -125,7 +125,7 @@ def test_figure_newer_than_handback_or_skipped():
     sys.path.insert(0, HOOKS)
     import stop_conditions as sc
     d = tempfile.mkdtemp(prefix="figskip_")
-    sc.SENT_STATE = os.path.join(d, "sent")
+    sc.SENT_STATE, sc.SKIP_STATE = os.path.join(d, "sent"), os.path.join(d, "skipped")
     fig = os.path.join(d, "analysis", "e", "figs", "a.png")
     os.makedirs(os.path.dirname(fig))
     open(fig, "w").write("v1")
@@ -133,12 +133,50 @@ def test_figure_newer_than_handback_or_skipped():
     hb = os.path.join(d, "9999999999_x")
     open(hb, "w").write("Joaquin, see " + fig)
     os.utime(fig, (2e10, 2e10))
-    assert sc.figures_handed_back({}, [user], d)[0] == []                # (a) file newer than its hand-back: passes
-    os.utime(fig, (1, 1))
     r = sc.figures_handed_back({}, [user], d)[0]
-    assert r and "--skip-figure" in r[0]                                 # (c) unsent, older, no record: refuses, CLI named
-    sc.skip_figure(fig)
-    assert sc.figures_handed_back({}, [user], d)[0] == []                # (b) skip record: passes
+    assert r and "--skip-figure" in r[0] and "--why" in r[0]            # (a) redrawn after its hand-back: still owed
+    sc.skip_figure(fig, "superseded by the v2 figure")
+    assert sc.figures_handed_back({}, [user], d)[0] == []                # (b) deferred with a reason: passes
+    open(fig, "w").write("v2")
+    assert sc.figures_handed_back({}, [user], d)[0] != []                # (c) new bytes: owed again
+
+
+def test_skip_figure_needs_a_reason():
+    d = tempfile.mkdtemp(prefix="figwhy_")
+    fig = os.path.join(d, "a.png")
+    open(fig, "w").write("v1")
+    r = subprocess.run([sys.executable, os.path.join(HOOKS, "stop_conditions.py"), "--skip-figure", fig],
+                       capture_output=True, text=True)
+    assert r.returncode != 0 and "--why" in r.stderr, (r.returncode, r.stderr)
+
+
+def test_owed_figures_kit_case():
+    # 2026-12-04: a hand-back named 17 KIT figures under backups/kit_2026-12-04/figs/ (outside analysis/), 14 were sent
+    # (12:16 and 13:04 UTC), 3 never; the gate saw none of them and send_check recorded none of the 14 sends
+    sys.path.insert(0, HOOKS)
+    import stop_conditions as sc, send_check
+    d = tempfile.mkdtemp(prefix="figkit_")
+    sc.SENT_STATE = send_check.SENT_STATE = os.path.join(d, "sent")
+    sc.SKIP_STATE = os.path.join(d, "skipped")
+    figdir = os.path.join(d, "backups", "kit_2026-12-04", "figs")
+    os.makedirs(figdir)
+    names = ["fig%02d" % i for i in range(17)]
+    for n in names:
+        open(os.path.join(figdir, n + ".png"), "w").write(n)
+    spool = os.path.join(d, "spool")
+    os.makedirs(spool)
+    open(os.path.join(spool, "9999999999_a_b.txt"), "w").write(
+        "Joaquin, the KIT figures:\n" + "\n".join(os.path.join(figdir, n + ".png") for n in names))
+    assert len(sc.owed_figures([], spool)) == 17
+    for n in names[:14]:                                                 # each send goes through send_check's hook path
+        assert send_check.evaluate({"tool_input": {"files": [os.path.join(figdir, n + ".png")], "caption": "x"}},
+                                   [], d) == 0
+    left = [os.path.basename(f) for f, _ in sc.owed_figures([], spool)]
+    assert left == [n + ".png" for n in names[14:]], left
+    old = os.path.join(spool, "0000000100_a_b.txt")                     # a hand-back before OWED_FROM is history
+    open(old, "w").write("Joaquin, " + os.path.join(figdir, "zz.png"))
+    open(os.path.join(figdir, "zz.png"), "w").write("zz")
+    assert "zz.png" not in str(sc.owed_figures([], spool))
 
 
 def test_plan_check_skips_disabled_condition_but_not_core():
@@ -173,20 +211,19 @@ def test_latex_pdfs_must_be_sent():
     assert not sc.latex_pdfs_sent({}, [send([txt]), user], d)[0]          # sent in an earlier turn
 
 
-def test_figure_refused_once_then_note():
+def test_figure_refused_on_every_stop():
+    # 67ed88dcb (2026-12-04 05:04) turned the second refusal into a note; an owed figure now refuses every stop
     sys.path.insert(0, HOOKS)
     import stop_conditions as sc
-    d = tempfile.mkdtemp(prefix="figonce_")
+    d = tempfile.mkdtemp(prefix="figevery_")
+    sc.SENT_STATE, sc.SKIP_STATE = os.path.join(d, "sent"), os.path.join(d, "skipped")
     fig = os.path.join(d, "analysis", "e", "figs", "a.png")
     os.makedirs(os.path.dirname(fig))
     open(fig, "w").write("v1")
     open(os.path.join(d, "9999999999_x"), "w").write("Joaquin, see " + fig)
-    user = {"type": "user", "timestamp": "2026-11-12T10:00:00Z", "uuid": "u", "message": {"content": "hi"}}
-    seen = os.path.join(d, "seen.json")
-    assert sc.figures_handed_back({}, [user], d, seen)[0] != []          # first refusal
-    b, n = sc.figures_handed_back({}, [user], d, seen)
-    assert b == [] and n                                                 # repeat: a note
-    assert sc.figures_handed_back({}, [user], d)[0] != []                # no cap without a seen file
+    later = {"type": "user", "timestamp": "2100-01-01T00:00:00Z", "uuid": "u2", "message": {"content": "hi"}}
+    for _ in range(3):
+        assert sc.figures_handed_back({}, [later], d)[0] != []           # also after a later message of his
 
 
 def test_hook_incident_accepts_condition():
