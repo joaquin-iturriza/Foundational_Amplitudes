@@ -71958,10 +71958,6 @@ entries:
       sweep/widen_lr.py), drive.py over the 45 with --n-trials 16 --wave-sizes 3,3,2,3,3,2 (detach ltu_vb_widen_drive, started
       16:51 CET), target 3 h, 122 GPU-h; then the read per the design''s outcome (beyond the cell''s seed spread and outside
       the first window / re-draw / kept)'
-    33: 'D799 pool regeneration: the three 2->2 one-loop targets (uubar_ddbar_qcdborn_nlo, uubar_ZZ_nlo, gg_ttbar_nlo) rebuilt
-      with the mixture (recipes/ltu_22_mix_pools.yaml, _smix, born_tree steering), probe recipes/ltu_22_mix_pools_probe.yaml
-      first (CPU CC, target 1 h), then the full pools with Born sidecars (LTU_VOB, target 1 h), copies to Jean Zay and lxplus,
-      pool_coverage-style reach against the flat pools'
     34: 'D799 single retrain: once a cell''s lr is final on the flat searches (V/B cells after step 32''s widened searches,
       R cells at their 8-trial bests), retrain that cell once on its _smix pool at that lr and batch, no new search; read
       on the _smix test set; design and its review before any run (seeds per cell: Joaquin''s ''retrain only once'' read as
@@ -77275,11 +77271,6 @@ entries:
       if:
       - 'drive ends: edge_trials/lrflat on the 16-trial searches, per-cell outcome counts'
       - 'trials break: read the logs, fix, --retry-failed'
-    33:
-      feeds: 'D799: the regenerated pools each cell is retrained on once'
-      if:
-      - 'probe passes (unusable <= 2%, certification): full pools'
-      - 'probe fails: read the log, fix, rerun the probe'
     34:
       feeds: 'D799: the study''s cells on mixture-sampled data'
       if:
