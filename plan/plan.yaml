@@ -77438,6 +77438,18 @@ entries:
       beyond against), 0.70 (1.49, within), 1.20 (1.34, within), 1.61 (1.15, beyond for). Softest E_g/sqrt(s_hat) tercile:
       fine-tune 1.09/1.16/0.44 vs scratch 0.58/0.39/0.26 at 10^2/10^2.5/10^3; most collinear min DeltaR tercile 1.03/1.16/0.55
       vs 0.74/0.44/0.26. Wrong-sign share 10^2: 0.21 scratch, 0.31 fine-tune; 10^4: 0.015 vs 0.010. Figures analysis/loop_transfer_uudd/figs_uuddg/.'
+  - at: '2026-12-04T23:59:45+00:00'
+    text: '2026-12-05 (owner a405b7f42d813b1ec): why val_loss_no_reg of the 30 u u~ -> d d~ g runs rises to ~1e5 (data/uuddg_curves.json
+      @40a0d66dc, train_curves.py uuddg-collect, figure figs_uuddg/uuddg_val_mse.png). It is the sigma head, not mu: validation
+      mu-MSE at the end of every run is within 1.0-1.3x of its own minimum while the NLL ends at 3e2-4e5. Checkpoint selection
+      (lowest validation NLL; best_step equals the NLL-minimum step in 30 of 30) keeps a checkpoint at 3-17% of the run, often
+      inside the 10% warm-up (16000-step runs: steps 800-4320). There mu-MSE is above its own run minimum by kept/min 1.02-1.46
+      for scratch and 1.08-1.91 for the pretrained runs; worst: pretrained 10^2.5 1.73-1.84 (kept 0.84-0.88, minimum 0.46-0.50)
+      and 10^3 1.11-1.91. So the med|ln| numbers sent 2026-12-04 (eval_delta of model_run0_best.pt) come from those early
+      checkpoints, and the ''pretrained worse at 10^2.5'' verdict rests mostly on them: at the mu-MSE minima the gap is ~1.2x,
+      not ~1.7x (MSE levels across arms not strictly comparable: different standardization). The final model of the main runs
+      is not kept (models/ holds model_run0_best.pt.gz only, checked for ftLvb d4 trial_0042), so another checkpoint can only
+      come from a rerun. Selection on val_loss_no_reg is Joaquin''s rule (CLAUDE.md, D613/D614/D636).'
   handoff:
     state: '2026-12-04 ~20:35 CET (owner ac044ec2798a834a9, closing at ~252k context). (1) u u~ -> d d~ g on the mixture pool
       (D782, D785, Joaquin''s go 2026-12-04 ''then the ddg one loop can start if hasn''t already''): 30 runs (scrvb/ftLvb
