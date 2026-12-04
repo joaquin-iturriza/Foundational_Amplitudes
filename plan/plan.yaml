@@ -30848,6 +30848,7 @@ entries:
   step_waits:
     '26': FA-ccin2p3-a1dfba4d
     '27': step 26's rerun models (kit_final_uugg best trial)
+    '28': step 26 (batch 1 protocol-A runs; its design is designed after them by the next owner)
   handoff:
     state: '2026-11-28: CLOSED (plan done @b5652d66b). Step 25 written up: sec:kit-protB, sec:kit-slide10, sec:kit-fairnlo,
       sec:kit-thrscan, sec:kit-package (notes-editor PASS after one BLOCK, watermark b5652d66b; repo-reviewer PASS on the
@@ -37529,6 +37530,7 @@ entries:
   step_waits_at:
     '26': '2026-12-04T13:59:41+00:00'
     '27': '2026-12-04T13:45:03+00:00'
+    '28': '2026-12-04T14:26:02+00:00'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
