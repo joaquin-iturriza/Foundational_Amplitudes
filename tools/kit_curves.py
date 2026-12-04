@@ -623,6 +623,24 @@ def jumps(data, runs):
               f"evals {b['joint']}, recovered {b['recovered']}: {b['verdict'].upper()}; first and last val {v[0]:.3g} {v[-1]:.3g}")
 
 
+def raw_jumps(data, runs):
+    """`blowup` on the curves a run without mu-MSE training curves keeps (the final-setup KIT runs: result.json has
+    val_mse_curve but no train curve): validation NLL (val_curve) and the per-batch training NLL's median over each
+    validation interval, both turned into MSE-equivalents exp(2 NLL) (NLL = 1/2 + 1/2 ln MSE with sigma tracking the
+    residuals, the module's estimate). The per-batch loss carries the L2 term (regularization_lambda 1e-8 here), which
+    train_pair refuses for the curve test; for a 5x jump it is kept and stated."""
+    d = json.load(open(data))
+    for run in runs:
+        e = dict(d[run]); e["reg"] = 0   # shortcut: the L2 term (lambda 1e-8) is kept in the training NLL, see docstring
+        t, src = train_pair(e)
+        v = np.exp(2 * np.asarray(e["val_curve"], float))
+        tt = None if t is None else np.exp(2 * np.asarray([np.nan if x is None else x for x in t], float))
+        b = blowup(v, tt)
+        print(f"{run}: ({src}) largest val jump {b['val_jump']:.2f}x over its running min at eval {b['val_jump_at']}/"
+              f"{len(v)}, val and train both > {JUMP:g}x at evals {b['joint']}, recovered {b['recovered']}: "
+              f"{b['verdict'].upper()}; best val at eval {int(np.nanargmin(v))}/{len(v)}")
+
+
 def main():  # dup-ok: argparse boilerplate (collect/read), no shared logic
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -642,6 +660,7 @@ def main():  # dup-ok: argparse boilerplate (collect/read), no shared logic
     z = sub.add_parser("rawfig"); z.add_argument("data"); z.add_argument("runs", nargs="+")
     z.add_argument("--out", required=True)
     j = sub.add_parser("jumps"); j.add_argument("data"); j.add_argument("runs", nargs="+")
+    k = sub.add_parser("rawjumps"); k.add_argument("data"); k.add_argument("runs", nargs="+")
     a = ap.parse_args()
     if a.cmd == "raw":
         raw_collect(a.pattern, a.out, a.site)
@@ -651,6 +670,8 @@ def main():  # dup-ok: argparse boilerplate (collect/read), no shared logic
         raw_fig(a.data, a.runs, a.out)
     elif a.cmd == "jumps":
         jumps(a.data, a.runs)
+    elif a.cmd == "rawjumps":
+        raw_jumps(a.data, a.runs)
     elif a.cmd == "fairnlofig":
         fairnlo_fig(a.data, a.out)
     elif a.cmd == "ftfig":

@@ -16,7 +16,7 @@ kind "metric": records {arm, x, y, yerr? (a value, or [below, above])}; each arm
   ("log"|"linear"|"symlog"; symlog for a curve crossing zero, e.g. a signed NLL; ylinthresh its linear band), cbar {label, colors, ticklabels} (a
   scanned parameter, one colour per value, as a colour bar; the arms use those colours), xlim, ylim ([lo, hi], null keeps a side), xticks, sci_y (scientific y ticks), hline {y, label},
   room (true: grow the y range until the legend clears the points, for a long legend), ncol (legend columns), height
-  (the figure's height in inches, for a long legend).
+  (the figure's height in inches, for a long legend), xspan {lo, hi, label} (a shaded x range in the legend).
 kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, two panels: its histogram (log counts) and
   P(|Delta| > eps) against eps, each run's median |Delta| marked at P = 1/2. Records {arm, edges, counts, eps, exceed,
   med_abs}; key eps_xlim ([lo, hi]) on the right panel.
@@ -75,6 +75,9 @@ def _axes(ax, spec, x="x", recs=()):
 def metric(ps, spec, recs):
     # height (inches): a taller box for a long legend that must sit clear of the points
     fig, ax = ps.figure(**({"figsize": (ps.figsize(1, 1, "full")[0], spec["height"])} if spec.get("height") else {}))
+    if spec.get("xspan"):   # a shaded x range named in the legend (e.g. the range the training events cover)
+        s = spec["xspan"]
+        ax.axvspan(s["lo"], s["hi"], color=ps.C.grey, alpha=0.2, lw=0, zorder=0, label=s.get("label"))
     for arm, a in spec["arms"].items():
         r = sorted((d for d in recs if d["arm"] == arm), key=lambda d: d["x"])
         if not r:
