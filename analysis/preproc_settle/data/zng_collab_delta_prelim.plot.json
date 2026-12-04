@@ -1,0 +1,76 @@
+{
+ "kind": "metric",
+ "out": "analysis/preproc_settle/figs/zng_collab_delta_prelim",
+ "arms": {
+  "lloca": {
+   "label": "LLoCa",
+   "color": "vermillion",
+   "marker": "o",
+   "lw": 1
+  },
+  "slim": {
+   "label": "L-GATr slim",
+   "color": "blue",
+   "marker": "s",
+   "lw": 1
+  }
+ },
+ "records": [
+  {
+   "arm": "lloca",
+   "x": 1,
+   "y": 8.118217541541739e-07
+  },
+  {
+   "arm": "lloca",
+   "x": 2,
+   "y": 0.0001109723206205726
+  },
+  {
+   "arm": "lloca",
+   "x": 3,
+   "y": 0.0002330417864105372
+  },
+  {
+   "arm": "lloca",
+   "x": 4,
+   "y": 0.000493386181403821
+  },
+  {
+   "arm": "slim",
+   "x": 1,
+   "y": 2.1802089085865006e-05
+  },
+  {
+   "arm": "slim",
+   "x": 2,
+   "y": 0.0005714264796523594
+  },
+  {
+   "arm": "slim",
+   "x": 3,
+   "y": 0.00037356251287035125
+  },
+  {
+   "arm": "slim",
+   "x": 4,
+   "y": 0.00045895271113027825
+  }
+ ],
+ "xlabel": "number of gluons $n$",
+ "ylabel": "$\\mathrm{med}\\,|\\,|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true}-1\\,|$",
+ "yscale": "log",
+ "xticks": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "ylim": [
+  2.7060725138472463e-07,
+  0.01714279438957078
+ ],
+ "legend": "upper left",
+ "process": "$q\\bar q\\to Z+ng$",
+ "process_loc": "lower right"
+}
