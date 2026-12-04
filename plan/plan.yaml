@@ -86674,9 +86674,13 @@ entries:
   quotes: []
   decisions:
   - D805
-  next: 'Part 2: finish the R-like loop factor proposal for Joaquin from part 1''s figures (draft path in the hand-off): massless
-    term U_dl (I-operator double logs), heavy Coulomb -<T.T> pi^2/beta and Sudakov C_F L^2, subtract or divide by K = sqrt(1+U^2);
-    which processes; code touched; difference from the Maitre extension'
+  next:
+    1: 'Merge data.target_loop_factor (worktrees/loop_r_factor, commit 75760080d: loop_factor.py K = sqrt(1+U^2), U = I-operator
+      double logs + top-pair Coulomb + Sudakov; tests/test_loop_factor.py 7 passed) once the repo-reviewer passes'
+    2: 'Matched test of T = (V/B)/K against plain V/B: K at each V/B scratch baseline''s best HPs (u u~ -> d d~ QCD Born:
+      U_dl exact; g g -> t t~: Coulomb + Sudakov; u u~ -> Z Z as a K = 1 null), same D, steps and seeds, read on med|ln(V_pred/V_true)|
+      in the bulk and in part 1''s limit bins; design, review, CPU launch-path check, submit. The baseline bests come from
+      loop_transfer_uudd''s widened V/B lr searches (its step 32)'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -86925,12 +86929,16 @@ entries:
       site decisions); results.tex l.8099''s Catani-style level comparison is now in prior.'
   step_why:
     1:
-      feeds: the R-like loop factor's definition, for Joaquin's go before any GPU design
+      feeds: the K target existing in trunk for the matched test
       if:
-      - 'Joaquin approves a form: design its matched test against plain V/B'
-      - 'he rejects or asks for changes: revise the proposal'
-  step_waits:
-    '1': 'the next owner: this owner closed at its context limit (hand-off written 2026-12-04)'
+      - 'reviewer PASS: merge with scripts/remove_worktree.sh, push'
+      - 'reviewer FIX: fix in the worktree, continue the same reviewer'
+    2:
+      feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
+      if:
+      - 'K better beyond the seed spread: report with per-region figures, extend to the three-coloured catalog pools'
+      - 'not better at the baseline''s HPs: the same sweep for K, best against best'
+  step_waits: {}
   step_waits_at:
     '1': '2026-12-04T19:43:58+00:00'
   targets:
