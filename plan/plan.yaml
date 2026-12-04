@@ -59640,6 +59640,9 @@ entries:
       new set zng_slim_speed2, design + design review first, ~0.3 GPU-h): slim Z+4g at num_heads 4 and 8 (our 2 heads give
       a per-head dim 4*26+52=156 > 128, xformers'' slow k65536 backward kernel; 4 heads 78), and the combined Suprio-side
       pair (slim 40/80 + Adam against LLoCa 7 heads + Adam, with and without LLoCa''s diagram encoder) at Z+1g and Z+4g'
+    27: 'Follow-up profile zng_slim_speed2 (~0.3 GPU-h): slim at 4 heads (fast attention kernel) and Suprio''s settings combined,
+      on a V100 and an A100; answer Joaquin with the numbers. Also relay Suprio''s questions: his slim heads, GPU, float32/64,
+      whole-run time.'
   done_when: null
   notes_ref: null
   match: preproc_*
@@ -60120,6 +60123,11 @@ entries:
       - 'a combination reaches 0.95-1.01: that setting is the difference, reported'
       - 'none does: the gap sits in slim''s own elementwise ops and Muon (op tables), and his unstated GPU, dtype and timing
         definition go to Joaquin'
+    27:
+      feeds: why slim is slower than LLoCa against Suprio's figure
+      if:
+      - 'slim at 4 heads or his settings reach 0.95-1.01: report the cause'
+      - 'still >=1.5: report and ask Suprio''s GPU, heads, dtype, timing'
   owner:
     agent: a679d5411a07d06ae
     state: stopped
