@@ -73522,8 +73522,7 @@ entries:
     '15': detach ltu_cells9 (cells curves on JZ, lxplus, CC; test reads already collected by ltu_collect8)
     '14': FA-ccin2p3-b34b432f FA-ccin2p3-40edae93 (the Maitre TL1/TL3 parents; T s42/s43 done, the 20 ftT searches done; step
       18 launches the ftTL searches)
-    '18': FA-ccin2p3-b34b432f FA-ccin2p3-40edae93 (Maitre TL1, TL3 parents moved to CC 07:35 after 6.5 h pending on Jean Zay,
-      cancelled there; ~3.6 h)
+    '18': detach ltu_maitre_ftTL_drive (drive.py of the 10 Maitre ftTL searches)
     '25': detach ltu_totsel (val_total reads on JZ, lxplus, CC, then totsel report)
     '28': '2026-12-05 (cause found 2026-12-04: single-process runs validate through base_experiment._validate, which never
       computes val_total; deferred behind step 27''s figures)'
@@ -74522,7 +74521,7 @@ entries:
     '14': '2026-12-04T06:28:49+00:00'
     '15': '2026-12-04T10:34:13+00:00'
     '9': '2026-12-03T23:25:56+00:00'
-    '18': '2026-12-04T06:28:48+00:00'
+    '18': '2026-12-04T11:14:58+00:00'
     '19': '2026-12-04T03:50:36+00:00'
     '20': '2026-12-04T00:29:56+00:00'
     '21': '2026-12-03T20:24:00+00:00'
