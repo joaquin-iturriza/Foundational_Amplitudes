@@ -70921,6 +70921,13 @@ entries:
       done: driver zng4_lr_defaults_resume2''s start-up sync to Jean Zay timed out at 16:42:53 (660 s) and retries (sweep/drive.py
       sync_site, 3 retries); the re-pick that moves them runs only after the syncs. The zng123_lr_widen driver passed its
       Jean Zay sync on retry and is on lxplus sync.'
+  - at: '2026-12-04T15:45:32+00:00'
+    text: '2026-12-04 16:45. Step 30 launched on D798 (''Yes''): Z+4g states widened by sweep/extend_sweep.py (--n-new 500
+      per added zone, all 14 observations and the 2 in-flight slim trials kept): LLoCa [4.937e-4, 4.937e-2], slim [2.385e-4,
+      2.385e-2]; configs sweep/sweep_config_zng4_{lloca,slim}_lr_defaults.yaml @64c318d88 (search_space, n_trials 16); driver
+      detach zng4_lr_widen (--n-trials 16 --wave-sizes 3,3,2,3,3,2 --poll 300 --allow-jeanzay --disk-gb 0.1), target 24 h
+      for 6 jobs. Slim trials 6/7 still PENDING on Jean Zay: the restarted driver''s re-pick (drive.py 9ab01fe5b held-home
+      rule) is what moves them, after its start-up syncs.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
