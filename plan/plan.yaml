@@ -73410,9 +73410,8 @@ entries:
       shortened, early stop, trained past, overtrain, not well trained, horizon, validation minimum, 1.1 times (results.tex);
       horizon/shorter/min loss (site decisions).'
   step_waits:
-    '13': FA-jeanzay-e690eb5a FA-jeanzay-bfe8298c FA-jeanzay-53776c23 FA-jeanzay-e0844f89 FA-jeanzay-c560dba1 FA-jeanzay-db48f711
-      FA-jeanzay-7dece5a2 FA-jeanzay-d4e9676d FA-jeanzay-c17077a0 FA-jeanzay-f687dba3 FA-jeanzay-b7130d91 FA-jeanzay-8174568d
-      FA-jeanzay-bc4fffbe FA-jeanzay-f43e8066 FA-ccin2p3-a87ffc9d FA-ccin2p3-171e9245 FA-ccin2p3-74b20161 FA-ccin2p3-53f5b4b4
+    '13': 'the next owner (hand-off 2026-12-04): 18 ftTvb seed reruns ended (E15971; check the 20th of steps 13/26 in site
+      runs); collect LTR_FAM=ltumk_shstd_ at jeanzay and ccin2p3, then sofar'
     '15': 'the next owner (hand-off 2026-12-04): all 30 searches at 16000 steps done (drive8 rc 0, 0 failed); send seed reruns
       s43/s44 of each first-8 best + the T43 parent control, then test reads and collect'
     '14': FA-ccin2p3-b34b432f FA-ccin2p3-40edae93 (the Maitre TL1/TL3 parents; T s42/s43 done, the 20 ftT searches done; step
@@ -74287,7 +74286,7 @@ entries:
     '10': '2026-12-03T14:57:32+00:00'
     '11': '2026-12-03T14:03:51+00:00'
     '12': '2026-12-03T14:03:52+00:00'
-    '13': '2026-12-04T07:13:42+00:00'
+    '13': '2026-12-04T07:44:00+00:00'
     '14': '2026-12-04T06:28:49+00:00'
     '15': '2026-12-04T07:43:58+00:00'
     '9': '2026-12-03T23:25:56+00:00'
