@@ -17,10 +17,23 @@ open(STUB, "w").write('#!/bin/sh\necho "$@" >> %s\npython3 - "$@" <<\'EOF\'\nimp
                       '    c = sqlite3.connect(%r); c.execute("UPDATE items SET status=\'done\' WHERE project=? AND id=?",'
                       ' (a[2], a[3])); c.commit()\nEOF\n' % (LOG, DB))
 os.chmod(STUB, 0o755)
-os.environ.update(PLAN_TEST="1", PLAN_ROOT=TMP, PLAN_RUNS_DB=DB, PLAN_SITE=STUB, PLAN_FILE=os.path.join(TMP, "plan.yaml"),
-                  PLAN_STATE=os.path.join(TMP, "state.json"))
+ENV = dict(PLAN_TEST="1", PLAN_ROOT=TMP, PLAN_RUNS_DB=DB, PLAN_SITE=STUB, PLAN_FILE=os.path.join(TMP, "plan.yaml"),
+           PLAN_STATE=os.path.join(TMP, "state.json"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-import plan  # noqa: E402
+import importlib  # noqa: E402
+import plan  # noqa: E402  (imported before ENV is set so collection leaks nothing; the fixture sets it per test)
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _env(monkeypatch):
+    # a module-level os.environ.update leaked PLAN_* into every later test_plan_* file (36 failures when run together)
+    for k, v in ENV.items():
+        monkeypatch.setenv(k, v)
+    importlib.reload(plan)
+    yield
+    monkeypatch.undo()
+    importlib.reload(plan)
 
 
 def ledger(items, holds):
@@ -103,6 +116,7 @@ def test_covers_name_leading_id_token():
 
 
 if __name__ == "__main__":
+    os.environ.update(ENV); importlib.reload(plan)
     n = 0
     for k, f in list(globals().items()):
         if k.startswith("test_"):
