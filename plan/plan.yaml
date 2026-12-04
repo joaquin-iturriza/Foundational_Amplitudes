@@ -29001,8 +29001,20 @@ entries:
     prior: D803 'Also, could you do only lloca with maitre, mlp log invariants, and lgatr slim + R?'; finding 2026-12-04 on
       kit_benchmark (protocol A at the final setup)
     blocks: the t t~ Born figures (step 31)
-    blocks_steps: &id002
+    blocks_steps:
     - 31
+  - ask: 'Scope: KIT t t~ truth quantiles were pushed to the public repo today (commits 2286667ea, 4b9f35b4e, b84b14638),
+      now removed from trunk (4d91d7db4) but still in history. Rewrite trunk''s public history to drop them, and do the ~97
+      KIT benchmark files committed since November (mostly our model errors on KIT''s test sets) fall under your confidentiality
+      ask?'
+    at: '2026-12-04T17:47:16+00:00'
+    searched: 'site decisions: D787 covers the 12-04 datasets, D797 keeps KIT results out of results.tex; none on history
+      or the November benchmark files'
+    prior: D787 'Please, treat these datasets confidentially and if you end up using them or discuss the findings based on
+      them publically, cite the original calculations:'; D797 'Keep them separated.'; finding 2026-12-04 on kit_benchmark
+      (Bakar's email recorded)
+    blocks: nothing
+    blocks_steps: &id002 []
   owner:
     agent: a2ddfb56a28fda6da
     state: working
@@ -38306,13 +38318,17 @@ entries:
     '29': '2026-12-04T16:52:38+00:00'
     '30': '2026-12-04T17:41:28+00:00'
     '31': '2026-12-04T17:41:29+00:00'
-  ask: 'Scope: e+e- -> t t~ Born has neither the Maitre LLoCa nor the log-invariant MLP; show the Born figures with L-GATr
-    slim + R alone, or add the earlier LLoCa run on target R as its comparison?'
-  waiting_since: '2026-12-04T17:45:03+00:00'
-  searched: 'site decisions: D803 names the three arms; none on the Born, where two of them do not exist'
-  ask_prior: D803 'Also, could you do only lloca with maitre, mlp log invariants, and lgatr slim + R?'; finding 2026-12-04
-    on kit_benchmark (protocol A at the final setup)
-  blocks: the t t~ Born figures (step 31)
+  ask: 'Scope: KIT t t~ truth quantiles were pushed to the public repo today (commits 2286667ea, 4b9f35b4e, b84b14638), now
+    removed from trunk (4d91d7db4) but still in history. Rewrite trunk''s public history to drop them, and do the ~97 KIT
+    benchmark files committed since November (mostly our model errors on KIT''s test sets) fall under your confidentiality
+    ask?'
+  waiting_since: '2026-12-04T17:47:16+00:00'
+  searched: 'site decisions: D787 covers the 12-04 datasets, D797 keeps KIT results out of results.tex; none on history or
+    the November benchmark files'
+  ask_prior: D787 'Please, treat these datasets confidentially and if you end up using them or discuss the findings based
+    on them publically, cite the original calculations:'; D797 'Keep them separated.'; finding 2026-12-04 on kit_benchmark
+    (Bakar's email recorded)
+  blocks: nothing
   blocks_steps: *id002
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
