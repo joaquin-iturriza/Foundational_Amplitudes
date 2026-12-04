@@ -18271,6 +18271,36 @@ entries:
   step_waits_at:
     '36': '2026-12-04T10:25:38+00:00'
     '37': '2026-12-04T13:38:04+00:00'
+  setup:
+    lines:
+    - text: The main session's Stop (and SubagentStop) runs plan_check.py through dispatch.py; its conditions include figures_handed_back
+        and latex_pdfs_sent
+      src: .claude/settings.json:38
+      cited: '"command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" plan_check.py",'
+      at: '2026-12-04T14:07:31+00:00'
+      by: adb83e7412643ed9d
+    - text: On trunk, figures_handed_back is called with a once-per-version seen file (.figure_refused.json); branch owed-gate
+        removes it
+      src: .claude/hooks/plan_check.py:575
+      cited: '("figures_handed_back", lambda i: sc_f.figures_handed_back(i, seen=os.path.join(hooks, ".figure_refused.json"))[0]),'
+      at: '2026-12-04T14:07:31+00:00'
+      by: adb83e7412643ed9d
+    - text: Every SendUserFile goes through send_check.py (PreToolUse), whose record_sent appends to .claude/.sent_figs
+      src: .claude/settings.json:143
+      cited: '"command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" send_check.py",'
+      at: '2026-12-04T14:07:31+00:00'
+      by: adb83e7412643ed9d
+    - text: site ack's owed-figure check counts a figure deferred in .claude/.skipped_figs (first column, its sha1) as handled
+      src: /home/joaquin/.local/bin/site:3355
+      cited: sent |= {l.split()[0] for l in open(os.path.expanduser("~/work/FA/.claude/.skipped_figs")) if l.strip()}
+      at: '2026-12-04T14:07:31+00:00'
+      by: adb83e7412643ed9d
+    - text: plan handoff refuses a --state sentence with no evidence (file:line, backticked command, commit, run id, 'not
+        checked')
+      src: tools/plan.py:2085
+      cited: '"run), then write the hand-off with them under --running; or, when something outside the turn holds "'
+      at: '2026-12-04T14:07:31+00:00'
+      by: adb83e7412643ed9d
 - id: error_correlates
   title: What correlates with the error and the predicted uncertainty
   question: Beyond the largest |eta| and the collinearity (smallest pair invariant over s_hat), which event and process quantities
