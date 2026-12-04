@@ -1,7 +1,7 @@
 # kit_benchmark step 26 (D786, Joaquin 2026-12-04: "rerun the kit tests with our final setup instead of maitre"):
 # protocol A from scratch on KIT's e+e- -> t t~ Born (born) at the final setup, i.e. config/ defaults with no base_config
 # (L-GATr slim, target R as in eq. 3, MuonAdamW + cosine, the D685/D738 fixed values, EMA off, diagrams off, HETEROSC
-# selected on nll), against the Maitre-factor LLoCa runs kit_A_*_n100000_t1831_hpo_asym_cont.
+# selected on validation mu-MSE as scripts/job_kit.sh and the Maitre runs), against the Maitre-factor LLoCa runs kit_A_*_n100000_t1831_hpo_asym_cont.
 # KIT protocol kept from scripts/job_kit.sh: the recipe (first 1e5 of bulk_train trains, last 1e5 validates, 2e5
 # bulk_test), 1831 steps (300 epochs of 1e5 at batch 16384, the earlier runs' horizon), seed 42, float64 (the
 # measured float32 loss of the singular variable on the deepest strata: plan kit_benchmark finding 2026-11-09, beta
