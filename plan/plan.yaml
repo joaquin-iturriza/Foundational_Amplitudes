@@ -75714,6 +75714,13 @@ entries:
       167 (64 2->2, 103 2->3) + signext 153 (2->3); catalog_v4_loops 159 (60/99) + signext 123 (2->3) + kit 2; 28 hand-registered
       virt entries (the loop transfer study''s pools among them). Fix: sampling.virt_mixture opt-in @5925cf0e8 (mixture shaped
       on MadLoop''s Born; existing pools unchanged; a dropped mixture is now logged).'
+  - at: '2026-12-04T14:21:31+00:00'
+    text: 'Hand-off addendum (owner a31bf907b176f3d9e, 2026-12-04 ~16:35 CET; shell quoting dropped two commands from the
+      hand-off state (D)): to finish step 18 reruns, read the run ids with: site runs --project FA --site jeanzay (notes "Maitre
+      ftTL <sweep> best <trial> seed 43|44"), record each with plan run loop_transfer_uudd <id>, then plan wait loop_transfer_uudd
+      18 --on "<the 10 ids>", then site ack E16276 --note "<ids>: reruns on Jean Zay per site pick (all 10 allotted there
+      at 8G), parents re-pointed to runs/ltu_pre_maitre_TL{3,1}/trial_0000/models/model_run0_best.pt (gz loaded transparently,
+      experiment.py:256), uudd d5 trial_0096 copied CC->JZ". Submitter: scratchpad maitre_reruns.sh (background task bgphrky2f).'
   handoff:
     state: '2026-12-04 ~14:40 CET (owner a1b6af4bfdf30dc59, closing at the context line). (1) D785 (no search for now, lr
       law, seeds 42-44; `site decisions --project FA`, relayed by the coordinator, not checked by me in the ledger): step
