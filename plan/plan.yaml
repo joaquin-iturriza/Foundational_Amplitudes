@@ -77607,6 +77607,10 @@ entries:
       @e850c9947, sweeps catcase_<cell>_fullT), best trial = seed-42 run; then seeds 43, 44 at that lr (gen_catalog_case.py
       --production); zero-shot reads; ~115 GPU-h this phase, entry ~159 against D724''s ~135. Order: design review, Joaquin''s
       GPU go (plan ask), search, seeds 43/44, reads.'
+    9: 'Jean Zay memmap throughput for the catcase trials: at 40G (11 CPUs) FA-jeanzay-d961a4b6 stalled 18-41 min every 3rd
+      validation interval (0.41 s/step, sstat MaxRSS 40.05 of 41.25 GB, 94.9 GB read/h); find the cause (page-cache eviction
+      of the 15 GB cache vs the memory request) with one CPU-side read of a Jean Zay job''s memory and reads, fix it in drive.py
+      or sites, then put jeanzay back in the driver''s --sites'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -80409,6 +80413,12 @@ entries:
       if:
       - 'catalog_v4 clearly better (G > bar) on every extrapolation type: YES, switch'
       - 'clearly worse on any type or level on all: NO'
+    9:
+      feeds: where the step-6 pretrainings (lr search, seeds 43/44) can run within their wall limits
+      if:
+      - 'a larger memory request or node-local cache brings JZ to <0.15 s/step: jeanzay back in --sites for the guided trials
+        and seeds 43/44'
+      - 'no fix holds: the step-6 runs stay on CC and lxplus, with the wall time recomputed from CC''s 0.138 s/step'
   step_waits:
     '8': 'the 12 start-up trials of catcase_{v4,dan}_{qn,pid}_fullT driven by detach catcase_lr_fullT_drive16: FA-ccin2p3-a066b4ff
       FA-ccin2p3-9eeba12c FA-ccin2p3-4d935e31 FA-ccin2p3-3888da0f FA-ccin2p3-0599b6ff FA-jeanzay-d961a4b6 FA-jeanzay-142e2c95
