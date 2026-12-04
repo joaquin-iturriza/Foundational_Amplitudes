@@ -164,8 +164,13 @@ def panels(ps, spec, recs):
     x, y}; spec "panels": [{label, xticks?}] (the label in the panel's corner, spec "panel_loc"); the legend in the
     first panel. One row, never a grid with holes (Joaquin 2026-12-04: one arm at one D_train per panel)."""
     P = spec["panels"]
-    fig, axs = ps.figure(ncols=len(P), sharey=True)
-    axs = np.atleast_1d(axs)
+    nc = spec.get("ncols") or len(P)   # "ncols": wrap into rows of nc panels (a long row reads too small); the
+    nr = -(-len(P) // nc)              # last row's unused boxes are removed
+    fig, axs = ps.figure(ncols=nc, nrows=nr, sharey=True)
+    axs = np.atleast_1d(axs).ravel()
+    for ax in axs[len(P):]:
+        fig.delaxes(ax)
+    axs = axs[:len(P)]
     # one row of standard boxes is wider than the page: shown scaled down, as the 3x4 grids (Joaquin 2026-11-17);
     # one row because a grid leaves holes and his panels are read side by side along D_train (2026-12-04)
     fig._ps_scaled = True
@@ -193,7 +198,9 @@ def panels(ps, spec, recs):
             ax.xaxis.set_major_formatter(mt.FuncFormatter(_lab))
         ps.process_label(ax, pn["label"], loc=spec.get("panel_loc", "upper right"))
     _axes(axs[0], spec, "y", recs)
-    for ax in axs[1:]:
+    for i, ax in enumerate(axs[1:], 1):
+        if i % nc == 0:
+            ax.set_ylabel(spec.get("ylabel"))   # the first panel of each row carries the y axis's label
         ps.make_room(ax)
     return fig, axs[0], axs[0]   # the process in the first panel, beside its legend
 
