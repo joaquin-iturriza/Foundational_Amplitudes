@@ -36991,7 +36991,7 @@ entries:
       at: '2026-12-04T13:38:24+00:00'
       by: ac76f1bf2c08b9b3e
     - text: 'Final setup physics levers off by default: coupling_scalars false, internal_mass_scalars false (pdgs [23,6,25,24]),
-        offshell_per_event false; dimensionless_inputs not set (experiment.py reads default false)'
+        offshell_per_event false; dimensionless_inputs absent from config/, read with default False at experiment.py:622'
       src: config/amplitudes.yaml:122-148
       cited: 'coupling_scalars: false # Feed a per-dataset INTERNAL-mass scalar log(mass) for each PDG in internal_mass_pdgs
         # (broadcast like amp_orders). For a propagator/resonance that is NOT an external leg, # so its mass is absent from
@@ -37011,7 +37011,7 @@ entries:
         Z→ττ swamps the τ-Yukawa). Production setting for the big-run pretrain: # internal_mass_scalars=true, offshell_per_event=true,
         internal_mass_pdgs=[23,6,25,24] (W added, D506). # Off by default (opt-in) since it needs the recipe path + diagram
         sidecars. offshell_per_event: false'
-      at: '2026-12-04T13:38:24+00:00'
+      at: '2026-12-04T13:40:29+00:00'
       by: ac76f1bf2c08b9b3e
     - text: 'Final setup training: MuonAdamW, CosineAnnealingLR warmup 0.10 eta_min 1e-8, muon_weight_decay 0.01, regularization_lambda
         1e-8, EMA off, batch 16384, validate_frac 0.01, HETEROSC selected on nll, float32'
