@@ -73,7 +73,8 @@ for k, v in c["fixed_params"].items():
     print("++%s=%s" % (k, str(v).replace("${PROJECT_DIR}", P)))
 PY
     }
-    COMMON=(run_name=null base_dir="$PROJECT_DIR" training.increment_steps=null training.iterations=300 evaluate=false
+    # STEP_PROFILE_ITERS: a short CPU launch check of the same script (submit_guard launch check), e.g. 2
+    COMMON=(run_name=null base_dir="$PROJECT_DIR" training.increment_steps=null training.iterations="${STEP_PROFILE_ITERS:-300}" evaluate=false
             ++training.heterosc_sigma_stage_steps=0 ++training.track_train_eval=false
             "hydra.output_subdir=null" "hydra.run.dir=." "hydra/job_logging=none" "hydra/hydra_logging=none")
     # zng_slim_speed2 (step 24 follow-up, after FA-ccin2p3-513453b4: no single change reached Suprio's band): slim with
