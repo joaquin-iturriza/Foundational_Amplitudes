@@ -85946,9 +85946,15 @@ entries:
   - D783
   - D796
   - D797
-  next: 'Merge branch kit2l (worktrees/wt-kit2l: analysis/kit_twoloop/{checks,figs,ours}.py and docs/results.tex sec:kit-twoloop,
-    commit 363cb3e9f) into trunk once the notes-editor and repo-reviewer pillars pass it (tools/review_state.py unreviewed
-    trunk..kit2l lists both), remove the worktree with scripts/remove_worktree.sh, close with plan done --writeup <merge commit>'
+  next:
+    1: 'Merge the code of branch kit2l (worktrees/wt-kit2l: analysis/kit_twoloop/{checks,figs,ours}.py only; the write-up
+      left docs/results.tex at 8e0-kit2l HEAD for the gitignored backups/kit_2026-12-04/notes_kit_twoloop.txt under D797)
+      into trunk once the repo-reviewer pillar passes it (tools/review_state.py unreviewed trunk..kit2l lists only repo-reviewer),
+      remove the worktree with scripts/remove_worktree.sh, close with plan done --writeup <merge commit>'
+    2: 'The checks the first owner left open, added to analysis/kit_twoloop/checks.py with numbers in the gitignored notes:
+      the t t~ two-loop threshold behaviour of A2/A0 against arXiv:1312.6279''s threshold expansion; why 8.7% of our g g ->
+      H H loop-induced points sit more than 5% from hhgrid''s Born when the interpolation accounts for 2.2%; whether the u
+      u~ g g planar azimuth points are the ones with accuracy_estimate -1, and what accuracy_estimate means'
   done_when: null
   notes_ref: null
   match: kit_twoloop_*
@@ -86104,11 +86110,16 @@ entries:
     checked_at: '2026-12-04T12:03:27+00:00'
   step_why:
     1:
-      feeds: whether KIT's two-loop data are fit to train and score on (checks and figures handed back 2026-12-04)
+      feeds: whether KIT's two-loop data are fit to train and score on (D783), with KIT-derived results kept out of the pushed
+        repo (D787, D797)
       if:
-      - 'both pillars pass: merge, remove the worktree, plan done'
-      - 'a pillar asks for changes: fix them on kit2l, continue that same reviewer, then merge'
-  step_waits:
-    '1': .claude/.review_state/notes-editor and .claude/.review_state/repo-reviewer (pillar review of trunk..kit2l)
+      - 'repo-reviewer passes: merge, remove the worktree, plan done'
+      - 'repo-reviewer asks for changes: fix on kit2l, continue that same reviewer, then merge'
+    2:
+      feeds: whether KIT's two-loop data make sense (D783 'Make sure it makes sense')
+      if:
+      - 'all agree: noted in the notes file, nothing changes'
+      - 'a disagreement: a figure of it to Joaquin with the check'
+  step_waits: {}
   step_waits_at:
     '1': '2026-12-04T12:30:06+00:00'
