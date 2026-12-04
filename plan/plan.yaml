@@ -86289,12 +86289,10 @@ entries:
   notes_ref: null
   match: kit_twoloop_*
   owner:
-    agent: a88c2697ad5fd6d8d
-    state: closed
-    since: '2026-12-04T19:57:26+00:00'
-    state_at: '2026-12-04T20:34:45+00:00'
-    context: 306638
-    context_at: '2026-12-04T20:34:37+00:00'
+    agent: a38bbb23aeebc3455
+    state: working
+    since: '2026-12-04T23:59:09+00:00'
+    state_at: '2026-12-04T23:59:09+00:00'
   waiting_since: '2026-12-04T23:58:05+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
   blocks: nothing
@@ -86312,9 +86310,15 @@ entries:
       U_dl exact; g g -> t t~: Coulomb + Sudakov; u u~ -> Z Z as a K = 1 null), same D, steps and seeds, read on med|ln(V_pred/V_true)|
       in the bulk and in part 1''s limit bins; design, review, CPU launch-path check, submit. The baseline bests come from
       loop_transfer_uudd''s widened V/B lr searches (its step 32)'
-    3: 'Add an arm to the matched test: the soft-current term switched on only where the gluon is soft (smooth switch in x_g),
-      on top of the double-log factor (Joaquin 2026-12-05: ''Why wouldn''t be able to add the factor when it matters and not
-      when it doesn''t?''); attach literature references for every universal term, arXiv ids verified'
+    3: 'Soft-current arm (Joaquin 2026-12-05: ''Why wouldn''t be able to add the factor when it matters and not when it doesn''t?''):
+      code done at the commit after 8968ef814 (data.target_loop_factor_soft_x0: -C_A cross term of Catani-Grazzini on q q~
+      g Borns, weight 1/(1+(x_g/x0)^4), x0 = 0.1 = part 1''s soft window; tests/test_loop_factor.py::test_soft_current_switch).
+      It acts only on q q~ g Borns, which step 2''s pools lack: the matched test adds u u~ -> Z g (exact colour, no V/B baseline
+      yet: a short V/B lr sweep there first) with three arms, V/B, V/B/K, V/B/K_soft; before that, a truth read on the Z g
+      and c c~ g pools that the switched term flattens V/B - U against x_g (the design''s measure on existing data). References
+      for every term (arXiv ids verified on export.arxiv.org): Catani hep-ph/9802439; Catani-Seymour hep-ph/9605323; Catani-Grazzini
+      hep-ph/0007142; Kosower hep-ph/9901201; Bern-Del Duca-Kilgore-Schmidt hep-ph/9903516; Catani-Dittmaier-Trocsanyi hep-ph/0011222
+      (massive I-operator, Coulomb); Mitov-Moch hep-ph/0612149'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
