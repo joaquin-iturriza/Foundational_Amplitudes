@@ -6170,7 +6170,7 @@
 "xlabel": "training step",
 "ylabel": "$\\langle(\\mu-y)^2/2\\sigma^2+\\ln\\sigma\\rangle_{\\rm val}$",
 "yscale": "symlog",
-"ylinthresh": 10,
+"ylinthresh": 1,
 "legend": "upper right",
 "process_loc": "lower left",
 "cbar": {
