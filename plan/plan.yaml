@@ -73920,6 +73920,56 @@ entries:
       falls back to the bundle instead of crashing; JZ synced to 28cbd2b01. The JZ link then broke mid-batch (broken pipes,
       truncated long commands); site pick marks JZ AVOID (setup verify timed out), site env running (ltu_jz_env). (4) Repo-reviewer
       a1013b3eda5591e99 PASS on 2a72fa8a3/c5214725d, lock released.'
+  - at: '2026-12-04T02:06:15+00:00'
+    text: 'SETUP of the one-loop transfer runs (ltumk_shstd_ and ltumk_maitre_; read 2026-12-04 from sweep/sweep_config_ltumk_{shstd_scr,shstd_ftT,shstd_scrvb,shstd_ftTLvb,maitre_scr,maitre_ftT}_uubar_ddbar_qcdborn_nlo_d4.yaml
+      and _scr_..._d6, and the code they switch on):
+
+      1 Model: lgatr_slim, num_blocks 8 (fixed_params model, model.net.num_blocks); 38323 parameters (run log FA-lxplus-6cebce50).
+      Maitre: + model.input_asym_factor/input_asym_initial true, target_physics_factor/orders false (decided_exempt, Kraemer
+      2026-12-03).
+
+      2 Data: one process per run, recipes/transfer_probe_<target>.yaml (data.processes_file); D_train = data.train_subsample
+      100/316/1000/3162/10000 (d4..d8); val 5000, test 5000 events (log ''Constructed dataloaders''); data.seed 42.
+
+      3 Target: R (target_physics_factor, antenna, dim_only, orders, iden true; dim_ref shat) on V arms; V/B arms: data.target_over_born
+      true, physics factors false (scrvb), ftTLvb also target_over_born_tree_r and target_over_born_on_r [ee_uu_nlo]; signedlog
+      transform (data.signedlog_quantile 0.01, preprocess_per_dataset) then one shared mean/sigma (D737; log ''shared_standardization'').
+
+      4 Loss: training.loss HETEROSC, Gaussian NLL (mu-y)^2/2sigma^2 + ln sigma per event (experiment.py 4733 _per_event_loss,
+      ~4786; heterosc_dist gaussian, heterosc_beta 0: config/default.yaml 153-154); loss_aggregation mean.
+
+      5 Sign head: training.sign_head true in all 150 configs; training adds sign_loss_weight(1.0) x BCE on the sign-changing
+      pools to the per-event loss (experiment.py 4906-4930); the uudd pool is sign-changing (log ''sign_head ON: 1/1 sign-changing
+      pools'').
+
+      6 Validation metric: val_loss_no_reg = per-process mean of _per_event_loss, magnitude NLL only, no BCE (experiment.py
+      5296-5299, 5333-5335); BCE only in val_total (5514-5527); every 1% of steps (training.validate_frac 0.01; base_experiment.py
+      1066-1069: every 28/46/80/160 steps).
+
+      7 Checkpoint selection and HPO objective: heterosc_select nll (config/default.yaml 151) = lowest val_loss_no_reg; es_load_best_model
+      true (base_experiment.py 1128, 1265-1276) loads it; no ''objective:'' key in any ltumk config, so DyHPO observes val_loss
+      = that best val_loss_no_reg (base_experiment.py 1380-1384, sweep/run_trial.py 171-176). The sign head plays no part
+      in selection.
+
+      8 Sigma stage: every HETEROSC run ends with heterosc_sigma_stage_steps 250 of sigma-only training at lr 0.01 from its
+      best checkpoint, mu and trunk frozen (config/default.yaml 163-168, run.py 15-56); its model is the run''s final model
+      (D276).
+
+      9 Schedule: CosineAnnealingLR, warmup 0.1, eta_min 1e-8 (base_experiment.py 879-902); steps t_steps 2816/4576/8000 at
+      d4/d5/d6, 16000 at d7/d8 (D760; 8000-step stand-ins until those finish); clip_grad_norm 5.
+
+      10 Optimizer and regularisation: MuonAdamW, muon_weight_decay 0.01 (D738), L2 regularization_lambda 1e-8, ema false.
+
+      11 Searched: training.lr (window from lr_law; scratch d4 0.000825-0.01295, d6 0.000775-0.0206) and training.batchsize
+      (d4: 12 or 50; d6: 31, 125, 500); 8 trials, 3 random start-up then DyHPO (dyhpo n_startup 3).
+
+      12 Epochs: D_train/batch = 2 batches per epoch at d6 batch 500, so 8000 steps = 4000 epochs over 1000 events (log ''batches=2/2/2'');
+      d4 at batch 12-50 over 100 events: 2816 steps = 340-1400 epochs.
+
+      13 Fine-tunes: fine_tune.pretrained_path runs/ltu_pre_shstd_T/trial_0000_r1 (tree), ltu_pre_vb_TL1 (V/B tree + one-loop),
+      ltu_pre_maitre_T (Maitre); fine_tune.lr_scale 1.0 (config default 0.1, overridden), layer_decay 0.9 (lr = base_lr x
+      lr_scale x 0.9^depth, fine_tune.py 206-254); target_stats parent_shared, offshell_stats parent; full retrain, nothing
+      frozen; lr window from lr_law setting fine-tune, d_train.'
   handoff:
     state: '2026-12-04 ~02:45 CET (owner a1e694dfc6b8df9c3, closed at the context line). Done: events E15076-77/86-87/91-92/95
       acked; repo-reviewer PASS (lock released); Jean Zay sync fixed in ~/.local/bin/site cmd_sync (fetch retried 3x at 100
