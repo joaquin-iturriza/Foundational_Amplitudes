@@ -86302,7 +86302,7 @@ entries:
   title: An R-like target for one-loop amplitudes
   question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov
     logs), and does dividing it out of V/B, a la R, beat plain V/B on the bulk and in the limits?
-  status: waiting_user
+  status: running
   quotes: []
   decisions: []
   next: Read V/B against each limit variable (s_ij/s_hat, beta, sqrt s) on our one-loop pools (u u~ -> d d~ g mixture pool,
@@ -86320,6 +86320,7 @@ entries:
   - ask: 'Scope: start an R-like loop target entry?'
     at: '2026-12-04T17:42:14+00:00'
     searched: his 2026-12-04 message on dividing out a la R
-  ask: 'Scope: start an R-like loop target entry?'
-  waiting_since: '2026-12-04T17:42:14+00:00'
-  searched: his 2026-12-04 message on dividing out a la R
+    answered_at: '2026-12-04T17:42:38+00:00'
+    decision: D805
+    withdrawn_at: '2026-12-04T17:42:38+00:00'
+    withdrawn_why: D805 (his 2026-12-04 message) authorises the entry; the ask was only a vehicle for creating it
