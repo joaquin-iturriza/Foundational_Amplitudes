@@ -1,8 +1,8 @@
 """D774 (Joaquin 2026-12-04: "for the runs that trained poorly you take wherever they had the min loss + 5% and that's
 the new number of steps, run at whatever the lr law tells you to put the lr"): the cells whose validation ends above its
 minimum beyond its own noise (train_curves.py's not-well-trained check), each rerun from its selected trial's config at
-N = ceil(1.05 x the step of the selected trial's minimum validation loss) (not rerun: a cell whose selected trial
-ends at its minimum, and the 8000-step stand-ins at D_train 10^3.5, 10^4, which their 16000-step searches replace), lr from sweep/lr_law.py at N, D_train and the
+N = ceil(1.05 x the median over its flagged seeds of the step of their minimum validation loss) (not rerun: a cell
+whose N reaches its own steps, and the 8000-step stand-ins at D_train 10^3.5, 10^4, which their 16000-step searches replace), lr from sweep/lr_law.py at N, D_train and the
 trial's batch (scratch: n_processes 1; fine-tune: the law's effective lr over the cell's fine_tune.lr_scale), seeds
 42, 43, 44, no search.
 
@@ -42,18 +42,21 @@ def main():
             curves = {sd: have[f] for sd, f in c["runs"].items() if f in have}
             if 42 not in curves or not any(flagged(np.asarray(r["val_curve"], float)) for r in curves.values()):
                 continue
-            r = curves[42]   # the selected trial's step (seeds may disagree: D774 brief)
-            v = np.asarray(r["val_curve"], float)
-            st = r.get("val_steps") or [int(r["validate_every"]) * (i + 1) for i in range(len(v))]
-            i = int(np.nanargmin(v))
-            n = math.ceil(1.05 * st[i])
+            # N from the poorly trained runs themselves: the median over the flagged seeds of the step of their
+            # minimum validation loss, + 5% (D774); never at or above the cell's own steps (that is no shortening)
+            mins = []
+            for sd, rr in curves.items():
+                v = np.asarray(rr["val_curve"], float)
+                if flagged(v):
+                    st = rr.get("val_steps") or [int(rr["validate_every"]) * (i + 1) for i in range(len(v))]
+                    mins.append(st[int(np.nanargmin(v))])
+            n = math.ceil(1.05 * float(np.median(mins)))
             s = c["sweep"]
             if k >= 7 and c["steps"] == 8000:
                 skipped.append(f"{s}: 8000-step stand-in at D_train 10^{k / 2:g}, replaced by its 16000-step search (D760)")
                 continue
-            if i == len(v) - 1:
-                skipped.append(f"{s}: the selected trial's minimum is its last validation (still falling), flagged "
-                               f"seeds {[sd for sd, rr in curves.items() if flagged(np.asarray(rr['val_curve'], float))]}")
+            if n >= c["steps"]:
+                skipped.append(f"{s}: N {n} >= its {c['steps']} steps (flagged seeds' minima {mins}): no shortening")
                 continue
             cfg = yaml.safe_load(open(os.path.join(ROOT, "sweep", f"sweep_config_{s}.yaml")))
             fx = cfg["fixed_params"]
@@ -68,7 +71,7 @@ def main():
             else:
                 lr = lr_law.lr_centre("scratch", n, d, "MuonAdamW", b, n_processes=1)
             flg = [sd for sd, rr in curves.items() if flagged(np.asarray(rr["val_curve"], float))]
-            rows.append((s, trial, c["steps"], st[i], n, b, float(hp["training.lr"]), lr, flg))
+            rows.append((s, trial, c["steps"], int(np.median(mins)), n, b, float(hp["training.lr"]), lr, flg))
             for sd in SEEDS:
                 out.append(f"runs/{s}/{trial} - short_s{sd} seed={sd} training.iterations={n} "
                            f"training.increment_steps={n} training.lr={lr:.4g}")
