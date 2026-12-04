@@ -235,11 +235,28 @@ def transaction(write=True):
         d, st = _read()
         yield d, st
         if write:
-            _write_atomic(PLAN_FILE, "# The plan: the only source of truth for open work. Edit through tools/plan.py.\n"
-                          + yaml.dump(d, Dumper=getattr(yaml, "CSafeDumper", yaml.SafeDumper), sort_keys=False,
-                                    allow_unicode=True, width=120))
+            text = ("# The plan: the only source of truth for open work. Edit through tools/plan.py.\n"
+                    + yaml.dump(d, Dumper=getattr(yaml, "CSafeDumper", yaml.SafeDumper), sort_keys=False,
+                                allow_unicode=True, width=120))
+            _kit_guard(text)
+            _write_atomic(PLAN_FILE, text)
             _write_atomic(STATE_FILE, json.dumps(st, indent=1, sort_keys=True))
             commit_plan()
+
+
+def _kit_guard(text):
+    """Refuse a plan write that adds a line holding a confidential KIT value (D787); names the line, never the value."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
+    import kit_forbidden
+    try:
+        old = set(open(PLAN_FILE).read().splitlines())
+    except OSError:
+        old = set()
+    rx = kit_forbidden.load()
+    hits = [i for i, l in enumerate(text.splitlines(), 1) if l not in old and kit_forbidden._has(rx, l)]
+    if hits:
+        sys.exit("plan: refused: a KIT value (D787) would be written to %s at line(s) %s" % (
+            PLAN_FILE, ", ".join(map(str, hits[:10]))))
 
 
 def commit_plan():

@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""tools/kit_forbidden.py and .claude/hooks/kit_value_guard.py (D787): a diff or plan write adding a listed value is
+refused without printing it, ordinary text passes, an absent list passes with a warning.
+Run: python3 tests/test_kit_forbidden.py"""
+import _tmpdir  # noqa: F401
+import json, os, subprocess, sys, tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import kit_forbidden as kf  # noqa: E402
+
+SECRET = "3.14159265"
+D = tempfile.mkdtemp()
+kf.LIST = os.path.join(D, "forbidden_values.txt")
+open(kf.LIST, "w").write(SECRET + "\n")
+DIFF = "+++ b/plan/x.yaml\n@@ -1,0 +1,2 @@\n+ordinary 12.5 and 7\n+slope = -%s here\n" % SECRET
+
+
+def test_diff_refused_without_value():
+    assert kf.hits_in_diff(DIFF) == ["plan/x.yaml:2"]
+    assert SECRET not in "".join(kf.hits_in_diff(DIFF))
+
+
+def test_ordinary_passes():
+    assert kf.hits_in_diff("+++ b/a\n@@ -0,0 +1 @@\n+loss 0.123 at step 4000, 3.1415926 and 13.14159265\n") == []
+
+
+def test_absent_list_passes_with_warning():
+    old, kf.LIST = kf.LIST, os.path.join(D, "none.txt")
+    try:
+        assert kf.hits_in_diff(DIFF) == []
+    finally:
+        kf.LIST = old
+
+
+def test_hook_refuses_commit():
+    r = subprocess.run(["git", "-C", D, "init", "-q"], capture_output=True)
+    open(os.path.join(D, "f"), "w").write("x = %s\n" % SECRET)
+    subprocess.run(["git", "-C", D, "add", "f"], check=True)
+    kf.ROOT = D
+    assert kf.check_staged() == ["f:1"]
+    open(os.path.join(D, "f"), "w").write("x = 2\n")
+    subprocess.run(["git", "-C", D, "add", "f"], check=True)
+    assert kf.check_staged() == []
+
+
+def test_plan_write_guard():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("plan_t", os.path.join(ROOT, "tools", "plan.py"))
+    pl = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pl)
+    pl.PLAN_FILE = os.path.join(D, "plan.yaml")
+    open(pl.PLAN_FILE, "w").write("a: 1\n")
+    pl._kit_guard("a: 1\nb: ordinary 12.5\n")
+    try:
+        pl._kit_guard("a: 1\nb: %s\n" % SECRET)
+    except SystemExit as e:
+        assert "line(s) 2" in str(e) and SECRET not in str(e)
+    else:
+        raise AssertionError("not refused")
+
+
+if __name__ == "__main__":
+    for k, v in list(globals().items()):
+        if k.startswith("test_"):
+            v()
+    print("ok")
