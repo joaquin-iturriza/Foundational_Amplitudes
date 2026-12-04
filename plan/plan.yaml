@@ -70012,7 +70012,7 @@ entries:
     - FA-jeanzay-6031da2a
     - FA-jeanzay-8a005184
     - FA-jeanzay-a4793f86
-    commit: 33b100832
+    commit: 6a2fa00af
     paths:
     - analysis/loop_transfer_uudd/data/sigma_check.json
     - analysis/loop_transfer_uudd/data/train_curves.json
