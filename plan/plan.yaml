@@ -86340,6 +86340,14 @@ entries:
     prior: 'no earlier result (searched results.tex for colour-correlated, plan loop_r); D805: "we want something a la R that
       handles loops"'
     blocks: nothing
+    blocks_steps: []
+  - ask: 'Scope: cover the 35 one-loop processes with four or more coloured legs now (colour-correlated Borns), or start with
+      the 57 the factor handles?'
+    at: '2026-12-04T23:58:08+00:00'
+    searched: D805 read; it approves the entry but names no coverage of multi-colour-structure processes
+    prior: 'no earlier result (searched results.tex for colour-correlated, plan loop_r); D805: "we want something a la R that
+      handles loops"'
+    blocks: nothing
     blocks_steps: &id002 []
   owner:
     agent: a087b39706d9b704f
@@ -86597,7 +86605,7 @@ entries:
     at: '2026-12-04T18:01:40+00:00'
   ask: 'Scope: cover the 35 one-loop processes with four or more coloured legs now (colour-correlated Borns), or start with
     the 57 the factor handles?'
-  waiting_since: '2026-12-04T23:54:55+00:00'
+  waiting_since: '2026-12-04T23:58:08+00:00'
   searched: D805 read; it approves the entry but names no coverage of multi-colour-structure processes
   ask_prior: 'no earlier result (searched results.tex for colour-correlated, plan loop_r); D805: "we want something a la R
     that handles loops"'
