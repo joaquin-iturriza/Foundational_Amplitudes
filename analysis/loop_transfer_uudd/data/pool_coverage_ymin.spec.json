@@ -1,0 +1,165 @@
+{
+ "kind": "metric",
+ "out": "analysis/loop_transfer_uudd/figs/pool_coverage_ymin",
+ "_src": "records from analysis/loop_transfer_uudd/data/pool_coverage_{flat,smix}.json (pool_coverage.py @af2a9eb6cd, CC CPU job ccj_05ec458b183e), train log10_y_min_hist at bin centres",
+ "records": [
+  {
+   "arm": "flat",
+   "x": 0.001333521432163324,
+   "y": 7
+  },
+  {
+   "arm": "flat",
+   "x": 0.0023713737056616554,
+   "y": 59
+  },
+  {
+   "arm": "flat",
+   "x": 0.004216965034285823,
+   "y": 246
+  },
+  {
+   "arm": "flat",
+   "x": 0.007498942093324558,
+   "y": 1023
+  },
+  {
+   "arm": "flat",
+   "x": 0.01333521432163324,
+   "y": 2342
+  },
+  {
+   "arm": "flat",
+   "x": 0.023713737056616554,
+   "y": 4048
+  },
+  {
+   "arm": "flat",
+   "x": 0.042169650342858224,
+   "y": 6936
+  },
+  {
+   "arm": "flat",
+   "x": 0.07498942093324558,
+   "y": 10431
+  },
+  {
+   "arm": "flat",
+   "x": 0.1333521432163324,
+   "y": 13924
+  },
+  {
+   "arm": "flat",
+   "x": 0.23713737056616552,
+   "y": 10858
+  },
+  {
+   "arm": "flat",
+   "x": 0.4216965034285822,
+   "y": 126
+  },
+  {
+   "arm": "smix",
+   "x": 0.0007498942093324559,
+   "y": 12
+  },
+  {
+   "arm": "smix",
+   "x": 0.001333521432163324,
+   "y": 59
+  },
+  {
+   "arm": "smix",
+   "x": 0.0023713737056616554,
+   "y": 235
+  },
+  {
+   "arm": "smix",
+   "x": 0.004216965034285823,
+   "y": 553
+  },
+  {
+   "arm": "smix",
+   "x": 0.007498942093324558,
+   "y": 1631
+  },
+  {
+   "arm": "smix",
+   "x": 0.01333521432163324,
+   "y": 2889
+  },
+  {
+   "arm": "smix",
+   "x": 0.023713737056616554,
+   "y": 4308
+  },
+  {
+   "arm": "smix",
+   "x": 0.042169650342858224,
+   "y": 6888
+  },
+  {
+   "arm": "smix",
+   "x": 0.07498942093324558,
+   "y": 9878
+  },
+  {
+   "arm": "smix",
+   "x": 0.1333521432163324,
+   "y": 13201
+  },
+  {
+   "arm": "smix",
+   "x": 0.23713737056616552,
+   "y": 10188
+  },
+  {
+   "arm": "smix",
+   "x": 0.4216965034285822,
+   "y": 158
+  },
+  {
+   "arm": "floor",
+   "x": 0.0001,
+   "y": 0.01
+  },
+  {
+   "arm": "floor",
+   "x": 0.0001,
+   "y": 30000.0
+  }
+ ],
+ "arms": {
+  "flat": {
+   "label": "flat phase space",
+   "color": "blue",
+   "marker": "o"
+  },
+  "smix": {
+   "label": "mixture",
+   "color": "orange",
+   "marker": "s"
+  },
+  "floor": {
+   "label": "$m_{\\min}^2/\\hat s_{\\max}$",
+   "color": "grey",
+   "marker": null,
+   "line": ":"
+  }
+ },
+ "xlabel": "$\\min_{i<j}\\,s_{ij}/\\hat s$",
+ "ylabel": "events per bin",
+ "xscale": "log",
+ "yscale": "log",
+ "xlim": [
+  1e-06,
+  0.5
+ ],
+ "ylim": [
+  0.01,
+  30000.0
+ ],
+ "process": "$u\\bar u\\to d\\bar d g$",
+ "process_loc": "upper left",
+ "legend": "lower right"
+}
