@@ -16570,12 +16570,10 @@ entries:
       then 2026-12-10 re-measure
     '36': four transcript-tracing forks of this owner (ad0abf938c2ae9147, a6257b16cdcb6cfd0, a0c0b8a12c66a99c4, a3eb492b0777ea3b0)
   owner:
-    agent: a90695a1f82c77825
-    state: stopped
-    since: '2026-12-04T10:16:40.228000+00:00'
-    state_at: '2026-12-04T10:39:32.708000+00:00'
-    context: 173972
-    context_at: '2026-12-04T10:32:29+00:00'
+    agent: a25c3cafc45b05054
+    state: working
+    since: '2026-12-04T11:11:19.626000+00:00'
+    state_at: '2026-12-04T11:11:19.626000+00:00'
   designs:
   - at: '2026-10-30T19:52:22+00:00'
     question: 'Can lxplus''s HTCondor GPU nodes run FA jobs: does the env activate, the GPU show, the xformers attention kernel
