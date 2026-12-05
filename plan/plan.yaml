@@ -88373,9 +88373,9 @@ entries:
     decision: D838
   owner:
     agent: ad630e5f37ceaccc5
-    state: working
+    state: stopped
     since: '2026-12-05T18:27:14+00:00'
-    state_at: '2026-12-05T19:53:12+00:00'
+    state_at: '2026-12-05T20:03:33+00:00'
     context: 186477
     context_at: '2026-12-05T19:40:41+00:00'
   setup:
