@@ -89613,6 +89613,21 @@ entries:
       layout: drop --parallel. Each K search runs in waves as its V/B sibling did (3,3,2 for 8 trials; name the 16-trial waves),
       with an end time stated. Both points wait, with the D830 question to Joaquin, before steps 2 and 5 are submitted. matched.py
       has no read for the 2t/2k arms yet.'
+  - at: '2026-12-05T12:18:43+00:00'
+    text: '2026-12-05 ~15:00 CET (owner a689af653255aacbe). Joaquin''s question (is step 2''s level result the u u~ -> d d~
+      g effect?): NO. analysis/loop_r/curves.py @89cae96d6 read all 90 step-2 runs on Jean Zay (data/curves_step2.json, curves_read_step2.json):
+      the HETEROSC selection kept a late checkpoint, t_kept/T 0.89-1.00 in every run at D_train 10^3.5 and 10^4 and 0.60-1.00
+      at 10^3, both arms; the collapse signature of uuddg-collapse (t_kept/T < 0.43 and kept mu-MSE > 1.77x the run''s minimum)
+      holds in 1 of 90 (u u~ -> Z Z V/(BK) d4 s44). Train-set error (2000 train events, eval_delta preds_train.npz) equals
+      test error in both arms; V/(BK) over V/B on train med|ln| (3-seed medians) d4..d8: d d~ 0.85 0.59 1.47 1.01 1.02; Z
+      Z 13.6 2.61 1.02 1.30 1.56; t t~ 0.12 0.90 0.88 0.96 1.14. Why KIT differs (curves.py spread @89cae96d6, data/spread_step2.json):
+      K shrinks the spread of the standardized log target the network fits from 0.249 to 0.100 on KIT e+e- -> t t~ (ratio
+      0.40, K 24-68 on train rows) but not on our pools: d d~ 1.108 -> 1.063 (0.96), Z Z 0.573 -> 0.637 (1.11), g g -> t t~
+      0.541 -> 0.547 (1.01). Config differences KIT vs step 2 (config.yaml diff, gg_ttbar d8 s42 against kit_A_..._final_slim_vbk):
+      float64 vs float32, 1e5 vs <= 1e4 train events, batch 16384 vs 78 (lr search), 1831 vs 16000 steps, sign_head off vs
+      on (abslog), inputs (coupling_scalars, internal_mass_scalars, offshell_per_event false on KIT), forward term off on
+      KIT; same loss (HETEROSC) and selection; neither K arm had its own lr search (both at their V/B arm''s HPs). Figures
+      figs/m2_curves_d8, m2_beststep, m2_trainerr (captions check_caption OK).'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
