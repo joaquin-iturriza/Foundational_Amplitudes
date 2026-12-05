@@ -90361,12 +90361,49 @@ entries:
     start: '2026-12-05T15:58:31+00:00'
     at: '2026-12-05T15:58:31+00:00'
   handoff:
-    state: x
-    decisions: x
-    ruled_out: x
-    running: x
-    files: x
-    written: '2026-12-05T16:29:44+00:00'
+    state: 'Owner aecba207ada508666 closing near 280k, 2026-12-05 ~18:30 CET. (1) Figures handed back with captions (check_caption
+      OK), drawn at dfe614822: figs/kcorr_lnvb_lnksw_tt.png and _qq.png (ln|V/B| against ln K left and ln K_sw right per process
+      row, same events, events as a log-count 2D histogram with a colour bar per panel, tools/plot.py _density; y range on
+      the events; legend ''slope 1''), redrawn after the coordinator''s density note and the _tt cold-read points (a)-(d);
+      the cold-read verdict on this redraw: not checked. figs/kcorr_spread_mix.png passed its cold read and was sent (coordinator,
+      not checked by me). Captions are in my last hand-back (not checked against a file). (2) Per-term mix read done: data/kcorr_read.json
+      @2be028d64 keys *_mix; sigma(ln|T|) V/B -> V/(BK_mix): ee tt 0.249->0.100, gg tt 0.620->0.631, dd 1.140->1.103, ZZ 0.585->0.452
+      (finding ~17:30, @2be028d64). loop_factor switched takes a term set (5a8cb1791); data.target_loop_factor_switch takes
+      a list (04e16e029, experiment.py loop_switch). (3) Step 12 moved CC -> Jean Zay: 46 runs recorded (`python3 tools/plan.py
+      show loop_r`), submitted by analysis/loop_r/chunks_check/m12_submit.sh jeanzay jeanzay with EXTRA=''--no-sync --allow-stale''
+      (detach log 20261205-165904_m12_move_jz.log); the 46 CC copies cancelled PENDING (`site poll`: CANCELLED); 28 ended
+      clean by E18728 (acked), the rest running (`site runs --id`); steps 12 and 2 wait on the 46 ids; read per the 12:40
+      design (matched.py --step 2d, kit_zoom.py, curves.py kittrain). (4) Step 5: design revision 3 passed ~17:55 (`python3
+      tools/plan.py show loop_r`; reviewer note: in the NO branch all five searches are 16 trials, waves 3,7,6, the 8-trial
+      clause is void); CPU check FA-jeanzay-6da1c9f8 PASS (SMOKE_EXIT 0, threshold column built, eval_delta lists preds_test.npz).
+      The 30-run batch is NOT submitted (`site runs --project FA` shows no lr_m5 run). Next: site pick FA --jobs 30 --hours
+      0.45 --allow-jeanzay, then bash analysis/loop_r/chunks_check/m5_submit.sh jeanzay (it has no EXTRA hook: add --no-sync
+      --allow-stale to its site submit line while the JZ sync is blocked, analysis/loop_r/chunks_check/m5_submit.sh:10), then
+      one scripts/job_eval_delta.sh job per run with --hdr=--dependency=afterok:<slurm id> (whether site submit passes it:
+      not checked; fallback one eval job after the wave). Targets m5_threshold_runs 0.45 h x30 and m5_eval 0.05 h x30 are
+      recorded (`python3 tools/plan.py show loop_r`). (5) Step 13 dropped, its read done (`python3 tools/plan.py show loop_r`).
+      Step 2''s K-arm search waits on step 12''s read under D838 (`python3 tools/plan.py show loop_r`). (6) The Jean Zay checkout
+      has a dirty tracked file of catalog_case, analysis/catalog_case/data/interp_read.json, which blocks site sync for every
+      entry (`site run jeanzay FA -- git status --short -uno`); reported to the main session, not fixed by me. (7) Process
+      slip: my first handoff command carried commands in backticks inside a shell double-quoted string, so the shell ran a
+      site pick; it was stopped before the m5_submit.sh part, and no step-5 run exists (`site runs --project FA` shows no
+      lr_m5 run); this hand-off was written through Python argv, replacing a placeholder hand-off of ''x'' from a test call
+      (`python3 tools/plan.py show loop_r`).'
+    decisions: 'Joaquin''s: D805, D821, D824/D825, D828, D829, D830, D838 (K-arm search held while K changes), D839 (searches
+      at short lengths first). Mine: K_mix computed from stored K and K_sw on the four kcorr pools (exact there because each
+      pool carries one term family; test_switched_terms_follow_their_limits); step 2''s search waits on step 12''s ladder
+      because its outcome (b) sets the search''s precision, batch and events; step 12 moved to Jean Zay because site pick
+      gave JZ ~0.7 h against CC ~30 h; Jean Zay submissions at the site''s 93ea650d5 with --no-sync --allow-stale (that commit
+      holds all code these runs use).'
+    ruled_out: full I-operator single logs; soft cross term everywhere; subtract form; x0 = 0.1 switch; HETEROSC collapse
+      as the cause of step 2; all-terms-switched K on top pairs (KIT 0.100 -> 0.428)
+    running: 'step 12: 18 of 46 Jean Zay runs RUNNING or SUBMITTED at ~18:25 (ids in plan show loop_r)'
+    files: analysis/loop_r/kcorr.py, tools/plot.py (_density), loop_factor.py, experiment.py (loop_switch), tests/test_loop_factor.py,
+      tests/test_plot_tool.py, analysis/loop_r/data/kcorr_read.json, analysis/loop_r/chunks_check/m5_submit.sh, analysis/loop_r/chunks_check/m12_submit.sh,
+      analysis/loop_r/matched.py
+    unsent: 'the coordinator''s instruction at ~278k context (do only the record, ack and hand-off, then end; a fresh owner
+      continues): step 5''s 30-run batch is for the next owner to submit first'
+    written: '2026-12-05T16:30:55+00:00'
   findings:
   - at: '2026-12-05T01:49:20+00:00'
     text: 'Step 8 done, design''s YES on every pool: colour-correlated Born sidecars <pool>.cc_born.npy written on CC for
