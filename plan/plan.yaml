@@ -90384,6 +90384,12 @@ entries:
     units: null
     start: '2026-12-05T18:31:07+00:00'
     at: '2026-12-05T18:31:07+00:00'
+  - batch: ltumk_shstd_scrvbthr_uubar_ddbar_qcdborn_nlo_d6
+    wall_h: 0.75
+    jobs: 16
+    units: null
+    start: '2026-12-05T18:31:09+00:00'
+    at: '2026-12-05T18:31:09+00:00'
   handoff:
     state: 'Owner ae82e6b56c7921f7b closing at ~225k, 2026-12-05 ~20:45 CET. (1) Step 12 KIT ladder read: K helps at every
       setting, outcome (a) (analysis/loop_r/data/kit_ladder_step12.json @a77fabaea; `python3 analysis/loop_r/curves.py kitladder`);
