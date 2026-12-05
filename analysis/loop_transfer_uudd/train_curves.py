@@ -442,6 +442,9 @@ def collect_uuddg():
     print(f"{len(got)} of {len(want)} runs with curves")
 
 
+SH = 9   # loss shift: every plotted loss (min -7.6) stays above 1 on the log axis
+
+
 def draw_uuddg():
     """Joaquin 2026-12-05 'show me the training curves for ddg 1 loop': one figure per D_train, two panels against step:
     left val_loss_no_reg (solid) and the training loss (dashed scratch, dotted pretrained; mean over each validation
@@ -462,7 +465,7 @@ def draw_uuddg():
                 ts, tl = np.array(r["tstep"], float), np.array(r["tloss"], float)
                 edges = np.concatenate([[0], st])
                 tb = [np.nanmean(tl[(ts > lo) & (ts <= hi)]) for lo, hi in zip(edges[:-1], edges[1:])]
-                for kind, y, ls, pn in (("v", v, "-", 0), ("t", tb, tls[a], 0), ("m", r["mse"], "-", 1)):
+                for kind, y, ls, pn in (("v", v + SH, "-", 0), ("t", np.array(tb) + SH, tls[a], 0), ("m", r["mse"], "-", 1)):
                     n = f"{a}{kind}{s}"
                     arms[n] = {"label": nm[a] if kind == "v" and s == 42 else None, "color": col[a], "marker": None,
                                "line": ls, "lw": 1.2}
@@ -470,9 +473,9 @@ def draw_uuddg():
         arms["key_sc"] = {"label": "train, scratch", "key": True, "color": "orange", "marker": None, "line": "--"}
         arms["key_ft"] = {"label": "train, pretrained", "key": True, "color": "purple", "marker": None, "line": ":"}
         spec = {"kind": "panels", "out": os.path.join(HERE, "figs_uuddg", f"uuddg_train_curves_d{k}"), "records": recs,
-                "arms": arms, "xlabel": "training step", "sharey": False, "panel_loc": "lower left", "ncol": 2,
-                "panels": [{"label": r"$u\bar u\to d\bar d g$, one loop", "ylabel": r"$\langle(\mu-y)^2/2\sigma^2+\ln\sigma\rangle$",
-                            "yscale": "symlog", "ylinthresh": 8, "ylim": [-9, 1e6]},
+                "arms": arms, "xlabel": "training step", "sharey": False, "panel_loc": "lower left", "legend_panel": 1, "legend": "upper right",
+                "panels": [{"label": r"$u\bar u\to d\bar d g$, one loop", "ylabel": r"$\langle(\mu-y)^2/2\sigma^2+\ln\sigma\rangle+9$",
+                            "yscale": "log", "ylim": [1, 2e6]},
                            {"label": r"$u\bar u\to d\bar d g$, one loop", "ylabel": r"$\langle(\mu-y)^2\rangle_{\rm val}$",
                             "yscale": "log"}]}
         f = os.path.join(HERE, "data", "uuddg_specs", f"uuddg_train_curves_d{k}.json")

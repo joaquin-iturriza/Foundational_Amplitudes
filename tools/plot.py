@@ -175,6 +175,7 @@ def panels(ps, spec, recs):
     nc = spec.get("ncols") or len(P)   # "ncols": wrap into rows of nc panels (a long row reads too small); the
     nr = -(-len(P) // nc)              # last row's unused boxes are removed
     share = spec.get("sharey", True)   # false: each panel's y range fits its own data, its y label from its panel entry
+    lp = spec.get("legend_panel", 0)   # the panel holding the legend (default the first)
     each = bool(spec.get("legend_each"))   # true: every panel's legend names its own arms (panels of different arms)
     fig, axs = ps.figure(ncols=nc, nrows=nr, sharey=share)
     axs = np.atleast_1d(axs).ravel()
@@ -189,13 +190,13 @@ def panels(ps, spec, recs):
         for arm, a in spec["arms"].items():
             r = sorted((d for d in recs if d["arm"] == arm and d["panel"] == i), key=lambda d: d["x"])
             if r:
-                kw = dict(_style(ps, a), label=a.get("label") if (i == 0 or each) and spare is None else None)
+                kw = dict(_style(ps, a), label=a.get("label") if (i == lp or each) and spare is None else None)
                 if any("yerr" in d for d in r):   # as in metric: [below, above] per point, or one symmetric value
                     e = np.array([v if isinstance(v, (list, tuple)) else [v, v] for v in (d.get("yerr", 0) for d in r)], float).T
                     ax.errorbar([d["x"] for d in r], [d["y"] for d in r], yerr=e, capsize=2, **kw)
                 else:
                     ax.plot([d["x"] for d in r], [d["y"] for d in r], **kw)
-            elif i == 0 and a.get("key") and spare is None:
+            elif i == lp and a.get("key") and spare is None:
                 ax.plot([], [], **_style(ps, a))
         _axes(ax, dict(spec, ylabel=spec.get("ylabel") if i == 0 else None), "x", recs)
         if not share:
@@ -231,7 +232,7 @@ def panels(ps, spec, recs):
             sp.set_visible(False)
         spare.grid(False)
         return fig, spare, axs[0]
-    return fig, axs[0], axs[0]   # the process in the first panel, beside its legend
+    return fig, axs[lp], axs[0]   # the process in the first panel; the legend in panel lp
 
 
 KINDS = {"metric": metric, "panels": panels, "delta": delta, "truepred": truepred, "strip": strip}
