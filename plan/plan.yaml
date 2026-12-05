@@ -72633,7 +72633,7 @@ entries:
     agent: a7eb450886abead8a
     state: working
     since: '2026-12-05T05:21:54+00:00'
-    state_at: '2026-12-05T07:33:37.139000+00:00'
+    state_at: '2026-12-05T07:59:30.383000+00:00'
     context: 183173
     context_at: '2026-12-05T06:32:32+00:00'
   designs:
@@ -86966,9 +86966,9 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: a12a50407544c62eb
-    state: working
+    state: stopped
     since: '2026-12-05T05:05:24+00:00'
-    state_at: '2026-12-05T07:33:34.317000+00:00'
+    state_at: '2026-12-05T07:44:16.952000+00:00'
     context: 138209
     context_at: '2026-12-05T07:59:03+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
