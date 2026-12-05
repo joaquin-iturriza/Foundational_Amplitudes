@@ -76601,6 +76601,19 @@ entries:
       or free GPUs <- D824, D825; 16000 steps at 10^3.5-10^4 <- D760
     cells: 'arm: scr, scrvb, ftT, ftTL, ftTvb, ftTLvb, ftT_T43; target: uubar_ddbar_qcdborn_nlo, uubar_ZZ_nlo, gg_ttbar_nlo;
       D_train: 1e2, 1e2.5, 1e3, 1e3.5, 1e4; seed: 42, 43, 44'
+    passed_at: '2026-12-05T04:54:36+00:00'
+    reviewer: 'Revision 1 checked against the 04:42 FIX: 30 scratch configs pin diagram_skip_loop_lines false (grep 15 scr
+      + 15 scrvb, 8ee92a84b), so every arm keeps pre-79c1f0257 masks; 15 tree-seed-43 controls differ from their ftT twins
+      only in pretrained_path (trial_0000_r1 -> trial_0001_r1, the same parent the flat rerunT43 runs used, 45 lines in rerun_args.txt)
+      and sweep_name, with identical HPs and steps (diffed all 15); all 90 other configs differ from their flat source only
+      in processes_file, lr, batchsize, n_trials, search_space, sweep_name, lr_law. Band rule now that of transfer_read.py:19/289-305
+      (seed max/min, flat search spread reused with reason, x _smix parent-seed factor, YES at >=2 of 5 D); confounded pool-effect
+      read dropped. Check 2: measure separates arms on flat (u u~ -> Z Z tree+loop over scratch 4.69 vs band 1.98). Check
+      3: 3 seeds per D818 against each cell''s own measured max/min. Cost 83-103 GPU-h from the cells'' own flat traintime_hours
+      (A100) and the V100 0.1049 s/step bound, ~91 GPU-h on free Jean Zay A100s, named by D799/D818; wall limits >= 2x the
+      V100 need; disk 315 x ~8 MB = 2.5 GB. Searched: results.tex smix, virt_mixture, mixture pool, mixture-sampled, retrain;
+      transfer_read.py parent seed, T43; decisions D746, D760, D799, D818, D824, D825. Note: a share placed on V100 moves
+      the total toward the 103+8 bound, above 100 GPU-h.'
   step_waits:
     '28': step 31
     '34': step 32
