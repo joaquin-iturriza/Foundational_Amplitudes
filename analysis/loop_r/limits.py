@@ -36,6 +36,7 @@ GAM = {"q": 1.5 * CF, "g": (11 * CA - 4 * TR * NF) / 6.0}
 KAP = {"q": (3.5 - np.pi ** 2 / 6) * CF, "g": (67.0 / 18 - np.pi ** 2 / 6) * CA - 10.0 / 9 * TR * NF}
 CAS = {"q": CF, "g": CA}
 SOFT_X0 = 0.1   # data.target_loop_factor_soft_x0 as proposed: part 1's soft-fit window x_g < 0.1
+MT = 172.5      # the pools' top mass (tools/nlo_conventions.py MT)
 FWD_Y = 0.2     # forward window min(|t|,|u|)/s < 0.2 (L > 1.6): the lowest two of part 1's y_min bins on u u~ -> d d~ and up
 D111 = "2026-10-24T15:22"   # pools made before it stored the mass-scheme shift (tools/nlo_virtual_pipeline.stored_shift_mass)
 
@@ -147,6 +148,53 @@ def _forward(p, s, ys, rs):
     return out
 
 
+def _threshold(x, ys, nboot=200, seed=0):
+    """the internal top-pair threshold (D821) in an invariant x = sqrt(s_prop): equal-width bins over 2m_t +- 100 GeV, and
+    y = c + b d + a d^2 + B beta_- + A beta_+ fitted there, d = x - 2m_t, beta_-+ = sqrt(max(0, +-(4m_t^2/x^2 - 1))): a
+    top loop in a gluon propagator gives Re Pi a square-root branch below threshold (B) and, to leading order in beta,
+    only an imaginary part above it (A ~ 0)"""
+    lo, hi = 2 * MT - 100, 2 * MT + 100
+    m = (x > lo) & (x < hi)
+    out = {"n": int(m.sum()), "edges": [float(e) for e in np.linspace(lo, hi, 21)]}
+    if m.sum() < 400:
+        return out
+    xm = x[m]
+    idx = np.digitize(xm, out["edges"]) - 1
+    out["x"] = [float(np.median(xm[idx == k])) if (idx == k).any() else None for k in range(20)]
+    out["nb"] = [int((idx == k).sum()) for k in range(20)]
+    for k, y in ys.items():
+        out[k + "_q50"] = [float(np.median(y[m][idx == j])) if (idx == j).any() else None for j in range(20)]
+    r = 4 * MT ** 2 / xm ** 2 - 1
+    X = np.stack([np.ones_like(xm), xm - 2 * MT, (xm - 2 * MT) ** 2, np.sqrt(np.clip(r, 0, None)),
+                  np.sqrt(np.clip(-r, 0, None))], 1)
+    rng = np.random.default_rng(seed)
+    for k, y in ys.items():
+        yy = y[m]
+        c = np.linalg.lstsq(X, yy, rcond=None)[0]
+        e = np.std([np.linalg.lstsq(X[j], yy[j], rcond=None)[0]
+                    for j in (rng.integers(0, len(yy), len(yy)) for _ in range(nboot))], 0)
+        out["fit_" + k] = {"B": float(c[3]), "B_err": float(e[3]), "A": float(c[4]), "A_err": float(e[4])}
+    return out
+
+
+def _thresholds(p, pdg, s, ys, rs):
+    """the internal top-pair threshold reads (D821) of the pools with a gluon propagator in the Born or a loop-only
+    s-channel: u u~ -> d d~ (s_hat, |cos theta*| < 0.5 to keep the forward logs out), u u~ -> d d~ g (s_hat and s_dd~),
+    u u~ -> Z g (s_hat, the quark triangle g* -> Z g); none for the others"""
+    out = {}
+    pdg = [int(x) for x in pdg]
+    if pdg == [2, -2, 1, -1]:
+        cos = np.abs(1 - 2 * np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2])) / s)   # massless 2->2: |t| = s(1-cos)/2
+        m = cos < 0.5
+        out["shat_central"] = _threshold(rs[m], {k: y[m] for k, y in ys.items()})
+    elif pdg == [2, -2, 1, -1, 21]:
+        out["shat"] = _threshold(rs, ys)
+        out["s_ddbar"] = _threshold(np.sqrt(np.abs(_dot(p[:, 2] + p[:, 3], p[:, 2] + p[:, 3]))), ys)
+    elif pdg == [2, -2, 23, 21]:
+        out["shat"] = _threshold(rs, ys)
+    return out
+
+
 def _fit(x, y, deg=2, nboot=200, seed=0):
     """least-squares polynomial coefficients (highest first) and their bootstrap std over events"""
     c = np.polyfit(x, y, deg)
@@ -255,6 +303,7 @@ def collect_one(name, win, tag, kind):
         out["sqrts_bins"] = _binned(rs, ys)
         if len(pdg) == 4:
             out["forward"] = _forward(p, s, ys, rs)
+        out["threshold"] = _thresholds(p, pdg, s, ys, rs)
         g = [i for i in col if i >= 2 and ctype(pdg[i]) == "g"]
         if len(g) == 1:
             g = g[0]
