@@ -72614,9 +72614,9 @@ entries:
     decision: D820
   owner:
     agent: a2c75cb206b4fb98f
-    state: working
+    state: stopped
     since: '2026-12-05T00:16:31+00:00'
-    state_at: '2026-12-05T01:24:46.334000+00:00'
+    state_at: '2026-12-05T01:27:27.306000+00:00'
     context: 210843
     context_at: '2026-12-05T01:26:41+00:00'
   designs:
@@ -86642,7 +86642,7 @@ entries:
     agent: a83c66806451f75de
     state: working
     since: '2026-12-05T01:26:52+00:00'
-    state_at: '2026-12-05T01:26:52+00:00'
+    state_at: '2026-12-05T01:47:23.323000+00:00'
     context: 189668
     context_at: '2026-12-05T01:47:26+00:00'
   setup:
