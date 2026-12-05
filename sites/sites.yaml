@@ -51,8 +51,7 @@ jeanzay:
     scheduler: slurm
     # the A100 allocation (itg@a100, gpu_p5: 52 nodes x 8 A100-80GB), the user's call 2026-10-02: itg@v100 is in
     # over-consumption (fair share 0.08) and its jobs waited ~6.5 h with GPUs free; itg@a100 is barely used.
-    # TF32 stays on (training.allow_tf32): A/B on two fixed-HP cells, TF32 on and off agree to 1-10% while
-    # V100 vs A100 differ by more (docs/results.tex, sec:ladder hand-off). Every FA job fits easily.
+    # TF32 is off (training.allow_tf32=false, D829; docs/results.tex sec:tf32-eval). Every FA job fits easily.
     partition: gpu_p5
     account:   itg@a100
     constraint: a100

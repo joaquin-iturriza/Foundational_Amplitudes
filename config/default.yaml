@@ -142,8 +142,7 @@ training:
  force_xformers: false
 
  # --- compute knobs (see CLAUDE.md "Compute knobs") ---
- allow_tf32: true        # TF32 matmul/cudnn. No-op on V100; ~2x matmul on A100 at ~1e-3
-                         # precision -> A/B the loss on A100 before trusting it.
+ allow_tf32: false       # TF32 off everywhere (D829; docs/results.tex sec:tf32-eval: TF32 changes the models, up to 133x error)
  fused_optimizer: true   # fused=True for Adam/AdamW (CUDA only); flows through MuAdam/MuAdamW.
 
  loss: HETEROSC   # decided default: het loss beat MSE and the main results were rerun with it (D52, D71, 2026-10-16); MSE only with a stated reason

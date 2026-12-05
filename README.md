@@ -181,7 +181,7 @@ Fixed for every run, the actual defaults of `config/` (`config/default.yaml`, `c
 | `ema` | `false` | D685 |
 | `training.loss` | `HETEROSC` (Gaussian NLL, μ and σ heads; aggregation `mean`), then a 250-step σ-only stage (`heterosc_sigma_stage_steps`) | D52, D71, D69 |
 | `training.batchsize` / `evaluation.batchsize` | 16384 / 16384 (see [batch by case](#batch-size-by-case)) | D649 |
-| `training.dtype` / `allow_tf32` | `float32` / `true` | config default |
+| `training.dtype` / `allow_tf32` | `float32` / `false` (D829) | config default |
 | `training.validate_frac` | 0.01: 100 validations per run; the best checkpoint is the lowest `val_loss_no_reg` | config default |
 | `fine_tune.layer_decay` | 0.9 | D687 |
 | `fine_tune.lr_scale` | 0.1 | config default |

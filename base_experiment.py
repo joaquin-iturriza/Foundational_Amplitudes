@@ -696,9 +696,11 @@ class BaseExperiment:
         # V100 (Volta has no TF32). Only the bulk fp32 matmuls are affected; the
         # frame math stays fp32 (pinned by minimum_autocast_precision). A/B the loss
         # on A100 before trusting it for precision-sensitive amplitude fits.
-        if self.cfg.training.get("allow_tf32", True):
-            torch.backends.cuda.matmul.allow_tf32 = True
-            torch.backends.cudnn.allow_tf32 = True
+        # TF32 is off by default (D829, docs/results.tex sec:tf32-eval); set it explicitly either way.
+        _tf32 = bool(self.cfg.training.get("allow_tf32", False))
+        torch.backends.cuda.matmul.allow_tf32 = _tf32
+        torch.backends.cudnn.allow_tf32 = _tf32
+        LOGGER.info(f"TF32 matmul={torch.backends.cuda.matmul.allow_tf32} cudnn={torch.backends.cudnn.allow_tf32}")
 
         torch.backends.cuda.enable_flash_sdp(self.cfg.training.enable_flash_sdp)
         torch.backends.cuda.enable_math_sdp(self.cfg.training.enable_math_sdp)

@@ -112,3 +112,8 @@ def test_vb_target_passes_and_r_factor_off_refused():
     assert any("target_physics_factor=false, but D706" in x for x in decided.sweep_departures(r))
     vb["fixed_params"]["data.target_over_born"] = "false"
     assert any("D706" in x for x in decided.sweep_departures(vb))
+
+
+def test_tf32_off_by_default():
+    # D829: TF32 off in every run; docs/results.tex sec:tf32-eval
+    assert composed()["training.allow_tf32"] is False
