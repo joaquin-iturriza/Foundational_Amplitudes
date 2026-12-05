@@ -78,3 +78,31 @@ def test_several_colour_structures_refused():
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+
+def test_forward_terms():
+    """forward=True adds C_F ln^2(s/min(|t|,|u|)) on q q~ -> Z Z (K = 1 without it) and (7/6) ln^2(s/|t|) to U on
+    u u~ -> d d~; U is recovered with its sign from loop_factor's own pieces"""
+    import loop_factor as lf
+    E, c = 250.0, np.array([0.95, -0.3])
+    sn = np.sqrt(1 - c ** 2)
+
+    def rows(k):
+        return np.array([[E, 0, 0, E, E, 0, 0, -E, E, k * a, 0, k * b, E, -k * a, 0, -k * b] for a, b in zip(sn, c)])
+    s = (2 * E) ** 2
+    P = rows(np.sqrt(E ** 2 - 91.19 ** 2))
+    p = P.reshape(2, 4, 4)
+    t, u = np.abs(lf._dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2])), np.abs(lf._dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
+    zz = np.tile([2, -2, 23, 23], (2, 1))
+    assert np.allclose(loop_factor(P, zz), 1.0)
+    assert np.allclose(loop_factor(P, zz, forward=True), np.sqrt(1 + (4 / 3 * np.log(s / np.minimum(t, u)) ** 2) ** 2))
+    Q = rows(E)
+    q = Q.reshape(2, 4, 4)
+    tq = np.abs(lf._dot(q[:, 0] - q[:, 2], q[:, 0] - q[:, 2]))
+    col, M = lf.colour_matrix([2, -2, 1, -1])
+    L = lambda I, J: np.log(s / np.abs(2 * lf._dot(q[:, I], q[:, J])))
+    Udl = sum(M[a, b] * L(I, J) ** 2 / 2 for a, I in enumerate(col) for b, J in enumerate(col) if a != b)
+    dd = np.tile([2, -2, 1, -1], (2, 1))
+    assert np.allclose(loop_factor(Q, dd), np.sqrt(1 + Udl ** 2))
+    assert np.allclose(loop_factor(Q, dd, forward=True), np.sqrt(1 + (Udl + 7 / 6 * np.log(s / tq) ** 2) ** 2))

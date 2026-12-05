@@ -53,14 +53,23 @@ def colour_matrix(pdg):
     return col, M
 
 
-def loop_factor(particles, pdg_ids, soft_x0=None):
+# colourless vector bosons: a q q~ Born into two of them exchanges a quark in the t and u channels
+_VECTORS = {22, 23, 24}
+
+
+def loop_factor(particles, pdg_ids, soft_x0=None, forward=False):
     """K = sqrt(1 + U^2) per event; particles (N, 4n) flat four-momenta, incoming legs first; pdg_ids (N, n), one
     process per pool (the colour matrix is read from the first row). soft_x0 (data.target_loop_factor_soft_x0): for a
     q q~ g Born, add the one-loop soft current's cross term (Catani-Grazzini, hep-ph/0007142), the part of the soft
     double log the I-operator lacks, -C_A (l_ig l_jg - l_ig l_ij - l_jg l_ij + l_ij^2), switched on only where the
     gluon is soft: weight w = 1 / (1 + (x_g/soft_x0)^4), x_g = 2 p_g.P/s_hat (Joaquin 2026-12-05: "Why wouldn't be
     able to add the factor when it matters and not when it doesn't?"). Away from the soft limit the term is invalid
-    (part 1: it widens V/B - U against x_g and y_min), so w -> 0 there."""
+    (part 1: it widens V/B - U against x_g and y_min), so w -> 0 there.
+    forward (data.target_loop_factor_forward, plan loop_r step 4): the high-energy forward limit's double logs, read on
+    our pools against their published one-loop limits (analysis/loop_r/data/limits.json @7429a9f1e): q q~ -> two
+    colourless vector bosons (quark exchange), U += C_F ln^2(s_hat/min(|t|,|u|)) (fitted 1.27-1.40 against C_F;
+    hep-ph/0201274, hep-ph/0201240); u u~ -> d d~, U += (7/6) ln^2(s_hat/|t|), the excess of V/B - U_dl over the
+    t-side limit (fitted 1.12-1.25; hep-ph/0010212)."""
     p = np.asarray(particles, np.float64).reshape(len(particles), -1, 4)
     pdg = np.asarray(pdg_ids)
     assert (pdg == pdg[0]).all(), "data.target_loop_factor: one process per pool"
@@ -85,6 +94,14 @@ def loop_factor(particles, pdg_ids, soft_x0=None):
         li, lj, lij = L(i, g), L(j, g), L(i, j)
         xg = 2 * _dot(p[:, g], p[:, 0] + p[:, 1]) / s
         U += -CA * (li * lj - li * lij - lj * lij + lij ** 2) / (1 + (xg / soft_x0) ** 4)
+    if forward and len(pdg) == 4 and not top:
+        t_ = np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2]))
+        u_ = np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
+        if [_massless_type(x) for x in pdg[:2]] == ["q", "q"] and {abs(int(x)) for x in pdg[2:]} <= _VECTORS:
+            U += CF * np.log(s / np.minimum(t_, u_)) ** 2
+        elif [int(x) for x in pdg] == [2, -2, 1, -1]:
+            # shortcut: the t side only (the u side's limit was measured, 0.32-0.51, not read from a paper)
+            U += 7.0 / 6.0 * np.log(s / t_) ** 2
     if top:
         t, tb = p[:, list(pdg).index(6)], p[:, list(pdg).index(-6)]
         m2 = _dot(t, t)
