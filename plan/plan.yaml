@@ -76616,8 +76616,8 @@ entries:
     '28': step 31
     '34': detach ltu_smix_submit (315 _smix retrain runs on Jean Zay, ids in ~/.local/share/ccorch/detached/20261205-060838_ltu_smix_submit.log);
       then their run ids
-    '35': FA-jeanzay-d3da579e FA-jeanzay-2f4680db FA-jeanzay-d431447e FA-jeanzay-8cd1107d (the 10^4 cells of step 36; the
-      10^2..10^3.5 cells are read, figures go with 10^4)
+    '35': 'FA-ccin2p3-4729d41a FA-ccin2p3-cfc5ed38 FA-ccin2p3-0fecd543 (10^4 fine-tune best trial_1844_r1: seed 43/44 reruns
+      and eval on CC; scratch 10^4 done on Jean Zay); then collect, read, redraw'
     '36': FA-jeanzay-d3da579e FA-jeanzay-2f4680db FA-jeanzay-d431447e (scratch 10^4 reruns s43/s44 + eval of best trial_0565)
       and FA-jeanzay-8cd1107d (fine-tune 10^4 trial 10 requeued, detach ltu_uuddg_d8_retry10)
   targets:
@@ -77955,7 +77955,7 @@ entries:
     '18': '2026-12-04T20:51:59+00:00'
     '31': '2026-12-04T20:44:47+00:00'
     '34': '2026-12-05T05:09:08+00:00'
-    '35': '2026-12-05T05:10:32+00:00'
+    '35': '2026-12-05T05:30:43+00:00'
     '36': '2026-12-05T05:05:59+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
