@@ -72461,14 +72461,6 @@ entries:
   - D840
   - D841
   next:
-    28: 'Sign-head selection, attempt 2: cause found and fixed for later runs (130013a48: a single-process run validates through
-      base _validate, whose val_loss is the training loss, magnitude NLL + sign_loss_weight x sign BCE, plus reg; experiment._validate
-      now appends val_total = val_loss - reg and _result_extra writes it; tests/test_val_total.py test_single_process_val_total;
-      CPU launch-path check FA-ccin2p3-90fc39c4 SMOKE_EXIT 0, result val_total 1.406 = NLL 0.713 + BCE ~ln 2 at 20 steps).
-      Left: an eval-only read (REREAD) of each first-8 trial''s model_run0_best.pt of the u u~ -> d d~ 10^2 and 10^2.5 searches
-      with tools/eval_delta.py, which now prints val_total_rebuilt, under a reviewed design; then whether val_total picks
-      another trial, and if so both on test (med|ln|, wrong-sign share). Behind step 29 (Joaquin 2026-12-04: Kraemer''s proposal
-      first)'
     37: 'D831 (Joaquin 2026-12-05: ''Looking at all the ddg runs, it really seems like something is off, could you then try
       once training on mse fully, then doing the sigma refit at the end?''): u u~ -> d d~ g, both arms (scratch V/B ltumk_shstd_scrvbsrch[16k],
       one-loop 2->2 pretrained V/B ltumk_shstd_ftLvbsrch[16k]) at D_train 10^2..10^4, one run per cell (10 runs) at each search''s
@@ -77483,7 +77475,6 @@ entries:
       sign head selection, sign_loss_weight, objective: val_total, totsel, BCE in results.tex, the plan entry and site decisions;
       results.tex ~15250 (6939d77) and ~6729 are now named.'
   step_waits:
-    '28': FA-ccin2p3-837af248 FA-ccin2p3-6eadc466 FA-ccin2p3-a4abea8d FA-ccin2p3-3e9cd4df FA-ccin2p3-736cf5ad
     '37': FA-ccin2p3-921c44f2
   targets:
   - batch: ltuudd_vob_born
@@ -78901,11 +78892,6 @@ entries:
       analysis/loop_transfer_uudd/data/totsel_evals.json
     written: '2026-12-05T15:24:37+00:00'
   step_why:
-    28:
-      feeds: whether pretraining lowers the data needed for one-loop u u~ -> d d~, read on properly selected cells
-      if:
-      - 'val_total picks the same trial in every search: magnitude-only selection loses nothing, noted'
-      - 'it picks another trial: compare both on test, report with the figure'
     37:
       feeds: whether the u u~ -> d d~ g training is off because of the heteroscedastic loss (D831), against the searched HETEROSC
         cells
