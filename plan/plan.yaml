@@ -87704,7 +87704,7 @@ entries:
       - 'not better: report per-process figures, keep V/B'
   step_waits:
     '2': loop_transfer_uudd step 32 (ltu_vb_widen_drive)
-    '5': FA-ccin2p3-4e47f21d
+    '5': FA-ccin2p3-4c4d0a55
     '8': FA-ccin2p3-f6369183 FA-ccin2p3-7d3b65d2 FA-ccin2p3-ab0a0f65 FA-ccin2p3-0c70f240 FA-ccin2p3-ecf05e86 FA-ccin2p3-7939e0f3
       FA-ccin2p3-01586f5f FA-ccin2p3-84ce4910
     '9': entry loop_transfer_uudd (D820 optimisation)
@@ -87715,7 +87715,7 @@ entries:
     '2': '2026-12-05T00:34:51+00:00'
     '3': '2026-12-05T01:40:10+00:00'
     '4': '2026-12-05T00:35:05+00:00'
-    '5': '2026-12-05T01:07:23+00:00'
+    '5': '2026-12-05T01:44:19+00:00'
     '6': '2026-12-05T00:35:16+00:00'
     '7': '2026-12-05T00:42:28+00:00'
     '8': '2026-12-05T01:23:33+00:00'
