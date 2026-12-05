@@ -177,3 +177,30 @@ def test_forward_terms():
     dd = np.tile([2, -2, 1, -1], (2, 1))
     assert np.allclose(loop_factor(Q, dd), np.sqrt(1 + Udl ** 2))
     assert np.allclose(loop_factor(Q, dd, forward=True), np.sqrt(1 + (Udl + 7 / 6 * np.log(s / tq) ** 2) ** 2))
+
+
+def test_switched_terms_follow_their_limits():
+    """data.target_loop_factor_switch (D838): each term weighted 1/(1+(v/v0)^4) by its own limit variable, so a top
+    pair keeps its Coulomb term near threshold and loses it in the bulk; u u~ -> d d~ keeps its logs only forward"""
+    import loop_factor as lf
+    mt = 173.0
+
+    def tt(beta, n=1):
+        E = mt / np.sqrt(1 - beta ** 2)
+        k = E * beta
+        p = np.array([[E, 0, 0, E], [E, 0, 0, -E], [E, k, 0, 0], [E, -k, 0, 0]], float)
+        return np.tile(p.reshape(1, -1), (n, 1))
+    pdg = np.array([[11, -11, 6, -6]])
+    for beta in (0.01, 0.5, 0.9):
+        U = np.sqrt(loop_factor(tt(beta), pdg) ** 2 - 1)
+        Us = np.sqrt(loop_factor(tt(beta), pdg, switched=True) ** 2 - 1)
+        s = 4 * mt ** 2 / (1 - beta ** 2)
+        uc, us = lf.CF * np.pi ** 2 / beta, lf.CF * np.log(s / mt ** 2) ** 2
+        np.testing.assert_allclose(U, uc + us, rtol=1e-9)
+        np.testing.assert_allclose(Us, uc * lf._w(beta, lf.SW_BETA) + us * lf._w(4 * mt ** 2 / s, lf.SW_SUD), rtol=1e-9)
+    assert lf._w(0.01, lf.SW_BETA) > 0.99 and lf._w(0.9, lf.SW_BETA) < 1e-3
+    # u u~ -> d d~ at 90 degrees (|t|/s = 1/2): every term switched off, K -> 1
+    E = 50.0
+    p = np.array([[E, 0, 0, E], [E, 0, 0, -E], [E, E, 0, 0], [E, -E, 0, 0]], float).reshape(1, -1)
+    k = loop_factor(p, np.array([[2, -2, 1, -1]]), forward=True, switched=True)
+    assert abs(k[0] - 1) < 0.05 and loop_factor(p, np.array([[2, -2, 1, -1]]), forward=True)[0] > 1.3

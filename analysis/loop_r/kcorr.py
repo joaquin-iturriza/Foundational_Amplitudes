@@ -48,6 +48,8 @@ for d in sys.argv[2:]:
     p4, pdg = a[:, :4 * n], a[:, 4 * n:5 * n].astype(int)
     K = loop_factor(p4, pdg, soft_x0=cfg.data.get("target_loop_factor_soft_x0", None),
                     forward=bool(cfg.data.get("target_loop_factor_forward", False)))
+    Ksw = loop_factor(p4, pdg, soft_x0=cfg.data.get("target_loop_factor_soft_x0", None),
+                      forward=bool(cfg.data.get("target_loop_factor_forward", False)), switched=True)
     p = p4.reshape(len(a), n, 4)
     s = dot(p[:, 0] + p[:, 1], p[:, 0] + p[:, 1])
     rec = {"files": {k: list(v) for k, v in seen.items()}, "n_total": int(len(a)), "pdg": pdg[0].tolist(),
@@ -55,6 +57,7 @@ for d in sys.argv[2:]:
            "soft_x0": cfg.data.get("target_loop_factor_soft_x0", None)}
     idx = np.random.default_rng(0).permutation(len(a))[:NMAX] if len(a) > NMAX else np.arange(len(a))
     rec["vb"], rec["K"], rec["sqrt_shat"] = vb[idx].tolist(), K[idx].tolist(), np.sqrt(s[idx]).tolist()
+    rec["K_sw"] = Ksw[idx].tolist()
     rec["role"] = [roles[i] for i in idx]
     if n == 4:
         t = np.abs(dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2])); u = np.abs(dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
@@ -68,13 +71,21 @@ print("KCORR " + json.dumps(out))
 '''
 
 
+def _remote():
+    """REMOTE with this checkout's loop_factor.py sent along (the site checkout may lag the K being read)"""
+    import base64
+    src = base64.b64encode(open(os.path.join(ROOT, "loop_factor.py"), "rb").read()).decode()
+    return ("import base64, sys, types\nlf = types.ModuleType('loop_factor')\n"
+            f"exec(base64.b64decode('{src}').decode(), lf.__dict__)\nsys.modules['loop_factor'] = lf\n" + REMOTE)
+
+
 def collect():
     from analysis.common.readers import site_python
     res = {}
     for site in ("jeanzay", "ccin2p3"):
         ds = [d for s, d in RUNS.values() if s == site]
         try:   # a CPU job per site: the first call submits both, a later one reads both
-            res.update(site_python(REMOTE, [str(NMAX), *ds], "KCORR", site=site, job=True, timeout=1800))
+            res.update(site_python(_remote(), [str(NMAX), *ds], "KCORR", site=site, job=True, timeout=1800))
         except SystemExit as e:
             print(e)
     if len(res) < len(RUNS):
@@ -95,8 +106,9 @@ def _stats(y, x):
             "sd_lnK": float(np.std(x))}
 
 
-def _arrays(r):
-    vb, K = np.asarray(r["vb"]), np.asarray(r["K"])
+def _arrays(r, key="K"):
+    """region variables, y = ln|V/B|, x = ln K (key "K", the step-2 factor, or "K_sw", every term switched, D838)"""
+    vb, K = np.asarray(r["vb"]), np.asarray(r[key])
     ok = vb != 0
     return {k: np.asarray(r[k])[ok] for k in ("sqrt_shat", "L_fwd", "beta") if k in r}, np.log(np.abs(vb[ok])), np.log(K[ok]), float(np.mean(vb < 0))
 
@@ -105,8 +117,8 @@ def read():
     D = json.load(open(OUT))["runs"]
     res = {"src": "analysis/loop_r/kcorr.py read", "what": "y = ln|V/B|, x = ln K per event; slope of y on x (1 if K "
            "carries V/B's variation), sigma and (q84-q16)/2 of y and of y - x, unstandardised; regions: 8 equal-count bins"}
-    for k, r in D.items():
-        reg, y, x, neg = _arrays(r)
+    for k, r in [(k + sfx, r) for k, r in D.items() for key, sfx in (("K", ""), ("K_sw", "_sw")) if key in r]:
+        reg, y, x, neg = _arrays(r, "K_sw" if k.endswith("_sw") else "K")
         o = {"all": _stats(y, x), "frac_negative_vb": neg, "n_total": r["n_total"], "K_q": np.percentile(np.exp(x), [0, 16, 50, 84, 100]).tolist()}
         for v, a in reg.items():
             e = np.unique(np.percentile(a, np.linspace(0, 100, 9)))
@@ -124,16 +136,50 @@ def read():
 
 
 def plot():
+    _scatter("K", "kcorr_lnvb_lnk", r"$\ln K$")
+    if all("K_sw" in r for r in json.load(open(OUT))["runs"].values()):
+        _scatter("K_sw", "kcorr_lnvb_lnksw", r"$\ln K_{\rm sw}$")
+        _spread()
+
+
+def _spread():
+    """figs/kcorr_spread: per process the spread sigma of ln|T| for T = V/B, V/(BK), V/(BK_sw), the same events"""
+    D = json.load(open(OUT))["runs"]
+    arms = {"vb": {"label": "$V/B$", "color": "blue", "marker": "o", "line": ""},
+            "vbk": {"label": "$V/(BK)$", "color": "red", "marker": "s", "line": ""},
+            "vbksw": {"label": r"$V/(BK_{\rm sw})$", "color": "green", "marker": "D", "line": ""}}
+    recs = []
+    for i, k in enumerate(ORDER):
+        _, y, x, _ = _arrays(D[k], "K")
+        _, _, xs, _ = _arrays(D[k], "K_sw")
+        for j, (a, v) in enumerate((("vb", y), ("vbk", y - x), ("vbksw", y - xs))):
+            recs.append({"panel": i, "arm": a, "x": float(j), "y": float(np.std(v))})
+    spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "kcorr_spread"), "records": recs, "arms": arms,
+            "panels": [{"label": PNAME[k], "xticks": []} for k in ORDER], "ncols": 4, "yscale": "log",
+            "ylabel": r"$\sigma(\ln|T|)$", "legend": "lower left", "legend_panel": 0, "panel_loc": "upper right"}
+    _draw(spec, "kcorr_spread")
+
+
+def _draw(spec, tag):
     import subprocess
+    d = os.path.join(HERE, "data", "curve_specs")
+    os.makedirs(d, exist_ok=True)
+    json.dump(spec, open(os.path.join(d, tag + ".json"), "w"))
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), os.path.join(d, tag + ".json")], check=True)
+
+
+ORDER = ["kit_ee_tt", "gg_ttbar_nlo", "uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo"]
+
+
+def _scatter(key, tag, xlabel):
     D = json.load(open(OUT))["runs"]
     recs, panels = [], []
     # the lines first and thin, the events drawn over them: on KIT most events lie on the slope-1 line and were hidden
-    arms = {"one": {"label": r"$\ln|V/B|=\ln K+c$", "color": "red", "marker": None, "line": "--", "lw": 1.0},
+    arms = {"one": {"label": r"$\ln|V/B|=%s+c$" % xlabel.strip("$"), "color": "red", "marker": None, "line": "--", "lw": 1.0},
             "fit": {"label": "least-squares line", "color": "blue", "marker": None, "line": "-", "lw": 1.0},
             "ev": {"label": "events", "color": "grey", "marker": ".", "line": "", "ms": 1.0}}
-    order = ["kit_ee_tt", "gg_ttbar_nlo", "uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo"]
-    for i, k in enumerate(order):
-        _, y, x, _ = _arrays(D[k])
+    for i, k in enumerate(ORDER):
+        _, y, x, _ = _arrays(D[k], key)
         recs += [{"panel": i, "arm": "ev", "x": float(a), "y": float(b)} for a, b in zip(x, y)]
         g = np.linspace(x.min(), x.max(), 2)
         c = float(np.median(y - x))
@@ -142,13 +188,10 @@ def plot():
             sl, ic = np.polyfit(x, y, 1)
             recs += [{"panel": i, "arm": "fit", "x": float(t), "y": float(sl * t + ic)} for t in g]
         panels.append({"label": PNAME[k], "ylabel": r"$\ln|V/B|$"})
-    spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "kcorr_lnvb_lnk"), "records": recs, "arms": arms,
-            "panels": panels, "ncols": 2, "sharey": False, "xlabel": r"$\ln K$", "legend": "lower right",
+    spec = {"kind": "panels", "out": os.path.join(HERE, "figs", tag), "records": recs, "arms": arms,
+            "panels": panels, "ncols": 2, "sharey": False, "xlabel": xlabel, "legend": "lower right",
             "legend_panel": 0, "panel_loc": "upper left"}
-    d = os.path.join(HERE, "data", "curve_specs")
-    os.makedirs(d, exist_ok=True)
-    json.dump(spec, open(os.path.join(d, "kcorr_lnvb_lnk.json"), "w"))
-    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), os.path.join(d, "kcorr_lnvb_lnk.json")], check=True)
+    _draw(spec, tag)
 
 
 if __name__ == "__main__":
