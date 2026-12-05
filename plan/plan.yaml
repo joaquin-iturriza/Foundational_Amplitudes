@@ -80388,6 +80388,17 @@ entries:
       EVAL_SMOKE @2124274df), V3_AXES ''H1 H2 H2p5 H5 HD5 H7E H7c DAN'', ZS_TEST=1 ZS_EVN=10000; interp_read.py takes partial
       reads (@d83c6d351). The submit guard asks a CPU check of the changed script first: site run --job jeanzay ccj_7f2db5d9d87e
       (EVAL_SMOKE, H1 HD5 DAN, 200 events) submitted 15:08.'
+  - at: '2026-12-05T15:10:24+00:00'
+    text: '2026-12-05 16:30 (owner afedac6cf12512c3f): step 11 first read, catalog_v4 seed 42 only (FA-jeanzay-99dbad58 QN,
+      FA-jeanzay-8bfd7298 pID; interp_read.py @7aae1e13b, data/interp_read.json, figs/interp_groups_{daniel,ours}, interp_delta_<group>).
+      Per-group median over probes of med|log(|M|^2_pred/|M|^2_true)| QN / pID: Daniel''s relabels (49) 0.83 / 0.93, his new
+      (25) 0.64 / 0.60, more legs (168) 0.69 / 0.66, one loop (21 of 22) 3.2 / 4.8, hard regions (18) 0.82 / 0.92, new combinations
+      (44) 0.48 / 0.58. D = median over probes of log10(m_pID/m_QN): relabels +0.17 [0.10, 0.24] (interval excludes 0; seed
+      spread not measured at one seed), every other group''s interval holds 0 (new +0.13 [-0.32, 0.22], legs +0.015 [-0.015,
+      0.048], loop +0.077 [-0.11, 0.11], hard -0.023 [-0.13, 0.15], newcomb +0.051 [-0.015, 0.11]). One-loop probe hd_uux_wpwm_nlo
+      unread (JZ test pool unaudited), re-read FA-jeanzay-ec2fb3fb / bda17659. Note: by the design''s seen-apart rule the
+      hard-regions group keeps 18 of 60 probes (42 are of processes our training holds, though that axis extrapolates in phase
+      space).'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
