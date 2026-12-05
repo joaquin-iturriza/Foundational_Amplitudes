@@ -87914,6 +87914,32 @@ entries:
       100 GPU-h a task.'
     sources: 'bar mean_D s_D <- a measured spread: the 3 seeds per arm and cell measured in this batch; 100 GPU-h <- D824,
       D825; 0.102 and 0.074 s/step <- measured on FA-ccin2p3-6cc73834 and FA-jeanzay-62f169e1 (tools/job_wall_split.py)'
+    fix_at: '2026-12-05T04:32:47+00:00'
+    fix: '(1) Check 2, step 5 only: the check field shows no data where med|ln(V_pred/V_true)| moved with an added input of
+      this kind, nor that the V/B baseline''s error is raised near sqrt(s_hat) = 2 m_t at all. The truth cusp is real (limits.json
+      threshold.shat_central: c0_mean dips to -0.64 at 345-355 GeV against ~+0.1 to +0.2 at 250-300 GeV, sem 0.07), but it
+      is ~0.7 against an in-bin r spread of ~8-17 (sqrts_bins r_q16..r_q84), and the 12 equal-count sqrt(s_hat) bins of the
+      read are ~80 GeV wide against a cusp ~30 GeV wide, so the effect may be diluted below the seed spread. Fix: read the
+      existing scratch V/B best trials'' test predictions on u u~ -> d d~ (vb_widened_bests.json run_dirs, eval_delta) per
+      sqrt(s_hat) bin, in the same bins the read will use, and show the error near 345 GeV against its neighbours; also cite
+      the off-shellness-input result D821 refers to (results.tex ~l.14864, tree 2->2 3.6 -> 3.0e-3 with the input) or say
+      it does not apply. If the baseline shows no raised error at 2 m_t, use narrower bins around 345 GeV (as limits.py''s
+      10 GeV shat_central) or state why the step-5 arm can still read YES. (2) Check 15: the readout is not shown written
+      for the K arm. eval_delta''s raw_pred/raw_truth for a target_loop_factor run (experiment.py:2261 stores amp_factor =
+      1/K ''so evaluation gives back V/B'') has never been produced; no K model exists. Fix: in the planned CPU launch-path
+      job, run tools/eval_delta.py (it runs on CPU) on the K arm''s smoke run dir and show preds_test.npz whose raw_truth
+      equals the V/B arm''s raw_truth on the same pool_row (V/B, not V/B/K). (3) Check 0/15: the 105 eval_delta GPU jobs (job_eval_delta.sh,
+      1 GPU each, or batched over run dirs) are missing from the layout, wall time and GPU-h total; state them (one job over
+      many run dirs is enough). (4) Check 7: D805''s covers name ''checked on our one-loop pools and the KIT t t~ data first'';
+      the design does not include the KIT e+e- -> t t~ one-loop data (kit_benchmark has a scratch V/B arm, D800) nor say where
+      it is answered. Add a K arm there against that existing V/B arm at its HPs, or state which step covers it and why it
+      is not in this batch. (5) Check 19: the V/B arm (45 runs) and the threshold arm (15, launch path passed FA-ccin2p3-4c4d0a55)
+      read nothing from the K arm''s CPU check; the design should let them go without waiting on it (or say what output of
+      that check they read). Checks that hold: 1 (arms differ only in target_loop_factor(+_forward) / loop_threshold_inputs,
+      chunks @0e94b03a6), 2 for step 2 (par:vob_now: V over V/B medians 3.9x with seeds 3.85-8.80e-10 against 1.78-2.68e-10;
+      limits.json ZZ forward fit L^2 coefficient 1.287 +- 0.028), 3 (3 seeds as D818, spread measured in batch), 4, 5 (searched
+      loop factor, threshold input, U_dl, I-operator, Coulomb, Sudakov, offshellness, loop_r in results.tex, plan and decisions:
+      no trained K or threshold-input run found), 8-12, 14, 16-18.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
