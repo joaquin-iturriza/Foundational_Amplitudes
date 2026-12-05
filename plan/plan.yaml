@@ -87546,6 +87546,15 @@ entries:
     sources: '1e-10 (Born) <- measured on CC: |m2/B - 1| at most 8.1e-15 over 9 entries x 200 rows (ccj_824330f36873), four
       orders of room; 1e-10 (conservation, Casimir), 1e-12, 1e-9 <- measured noise: the same quantities are 1e-16 to 5.2e-14
       locally and on CC (same job), two to four orders of room'
+    passed_at: '2026-12-05T01:21:48+00:00'
+    reviewer: 'Re-pass of the step-8 colour-correlated Born design re-recorded 01:20. The text is identical to the one passed
+      earlier except the tool commit, db9ca22ea (merged at 572295f7f). I read the diff from c63237d6f: smatrix is now called
+      once per point, taking m2 and jamp from the Matrix class directly, and the job_cc_born.sh header now gives 120k rows,
+      0.53 h, target 0.6 h, matching the design. tests/test_colour_born.py re-run on trunk, whose copy of the tool equals
+      db9ca22ea: 4 pass, so the closed forms (to 1e-12), conservation and Casimirs hold with the new call path, and every
+      pool''s Born-sidecar check (1e-10) still runs in the batch. Checks 2 and 3 as in my earlier pass: CC |m2/B - 1| at most
+      8.1e-15 over 8 entries (ccj_824330f36873); deterministic. Check 5 searched colour-correlated, color-correlated, colour-linked,
+      sborn_sf, cc_born, JAMP, remainder label, I-operator.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
