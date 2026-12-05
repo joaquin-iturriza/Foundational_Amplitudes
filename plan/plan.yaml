@@ -89641,6 +89641,7 @@ entries:
       on (abslog), inputs (coupling_scalars, internal_mass_scalars, offshell_per_event false on KIT), forward term off on
       KIT; same loss (HETEROSC) and selection; neither K arm had its own lr search (both at their V/B arm''s HPs). Figures
       figs/m2_curves_d8, m2_beststep, m2_trainerr (captions check_caption OK).'
+    sent: 2026-12-05T12:24
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
