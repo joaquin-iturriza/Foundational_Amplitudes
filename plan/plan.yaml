@@ -62194,9 +62194,9 @@ entries:
       - 'flat within 1.51x over two decades: stated with the figure, lr does not matter there'
   owner:
     agent: aa195854aaf4edf87
-    state: stopped
+    state: working
     since: '2026-12-04T15:20:52+00:00'
-    state_at: '2026-12-04T23:47:01.753000+00:00'
+    state_at: '2026-12-05T11:36:12.144000+00:00'
     context: 200933
     context_at: '2026-12-04T23:55:20+00:00'
   designs:
@@ -87434,7 +87434,7 @@ entries:
     agent: a12a50407544c62eb
     state: working
     since: '2026-12-05T05:05:24+00:00'
-    state_at: '2026-12-05T11:34:38.487000+00:00'
+    state_at: '2026-12-05T11:36:13.518000+00:00'
     context: 222687
     context_at: '2026-12-05T11:20:03+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
@@ -87560,7 +87560,7 @@ entries:
     agent: a03d9f3eeb81f50c0
     state: working
     since: '2026-12-05T10:56:57+00:00'
-    state_at: '2026-12-05T11:16:24.171000+00:00'
+    state_at: '2026-12-05T11:36:16.048000+00:00'
     context: 143626
     context_at: '2026-12-05T11:17:25+00:00'
   setup:
