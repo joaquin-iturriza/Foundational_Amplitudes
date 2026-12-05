@@ -580,6 +580,11 @@ case "$ARM" in
     dan_c_best)             CAT=v4; CROSS=(PP4 EE4 HD4 HD5); HET=1; XDAN=1
                             OUT_FIXED=runs/llmcmp_c_qperp/trial_1860
                             TRAIN="$PROJECT_DIR/recipes/catalog_daniel_train.yaml" ;;
+    # catalog_case step 11 (D834): one step-6 pretraining (a sweep trial's run dir, CATCASE_RUN, its own sigma stage) read
+    # zero-shot, mode eval only, on the b-free probes (D646) of catalog_v4's axes and Daniel's held-out split (V3_AXES)
+    catcase_read)           CAT=v4; CROSS=(HD5 DAN); HET=1; NOB=1
+                            OUT_FIXED="${CATCASE_RUN:?CATCASE_RUN=runs/catcase_<cell>_fullT/trial_<hp>}"
+                            TRAIN="$PROJECT_DIR/$(python -c "import sys, yaml; print(yaml.safe_load(open(sys.argv[1]))['data']['processes_file'])" "$OUT_FIXED/config.yaml")" ;;
     *) echo "unknown arm $ARM"; exit 1 ;;
 esac
 if [ -n "$WS_PARENT" ]; then
@@ -605,6 +610,7 @@ if [ -n "$WS_PARENT" ]; then
 fi
 OUT="$PROJECT_DIR/${OUT_FIXED:-runs/catalog_${CAT}_short/$ARM}"; PRED="$SCRATCH/zz_${CAT}_short_$ARM"
 [ -n "$SIGMA_FROM" ] && PRED="$SCRATCH/zz_v4_long_best_${LONG_BEST//\//_}"
+[ "$ARM" = catcase_read ] && PRED="$SCRATCH/zz_catcase_read_${CATCASE_RUN//\//_}"   # one folder per read run
 if [ -n "$EVAL_SMOKE" ]; then
     [ -n "$XDAN" ] && [ "$MODE" = eval ] || { echo "EVAL_SMOKE only on dan_c_best, mode eval"; exit 1; }
     PRED="${PRED}_smoke"
@@ -990,7 +996,7 @@ PY
         AR="$R/EE4_present.yaml"
     fi
     # dan_c_best (D646): the probes with an external b are out of the comparison (Daniel's b is massive, ours massless)
-    if [ -n "$XDAN" ]; then
+    if [ -n "$XDAN$NOB" ]; then
         python - "$AR" "$R/${A}_nob.yaml" "$A" <<'PY' || exit 1
 import sys, yaml
 import mg5_pipeline_final as mg
@@ -1021,7 +1027,8 @@ PY
     # the role scored: the test pool on PP4 (the pp-trained arm's training classes selected their checkpoint on
     # their pp13v4 val pools; catalog_coverage's design reads test) and on TR (the arm's own training pools, whose val
     # split selected its checkpoint), val on every other axis (every read so far); tools/collect_run.py AXIS_SPLIT
-    SPLIT=val; { [ "$A" = PP4 ] || [ "$A" = TR ] || [ "$A" = EE4 ] || [ "$A" = HD4 ] || [ "$A" = HD5 ] || [ "$A" = DANID ]; } && SPLIT=test
+    # ZS_TEST=1: every axis on its test split (catalog_case step 11's design: 1e4 test events per probe, ZS_EVN)
+    SPLIT=val; [ -n "$ZS_TEST" ] && SPLIT=test; { [ "$A" = PP4 ] || [ "$A" = TR ] || [ "$A" = EE4 ] || [ "$A" = HD4 ] || [ "$A" = HD5 ] || [ "$A" = DANID ]; } && SPLIT=test
     miss=$(python -c "
 import glob, os, sys, yaml
 print(sum(not glob.glob(os.path.join(os.environ['DATA_DIR'], f\"{p['name']}_*_{sys.argv[2]}_*amplitudes.npy\"))
@@ -1059,7 +1066,7 @@ PY
     # that cross-catalog difference is what the read measures, with DANID as its calibration
     [ "$A" = DAN ] && SM+=(--allow-physics-mismatch "DAN: cross-catalog read of arXiv:2606.23791's held-out pools (plan dan_zeroshot_v4)")
     [ -n "$XDAN" ] && SM+=(--allow-physics-mismatch "$A: a parent pretrained on arXiv:2606.23791's catalogue read on catalog_v4's b-free probes (plan catalog_case step 3, D646)")
-    python tools/zero_shot_parent.py --parent "$READ_PARENT" --save-dir "$PRED/$A" --split "$SPLIT" "${SM[@]}" "${P[@]}" | sed -u "s/^/$A /"
+    python tools/zero_shot_parent.py --parent "$READ_PARENT" --save-dir "$PRED/$A" --split "$SPLIT" ${ZS_EVN:+--eval-subsample "$ZS_EVN"} "${SM[@]}" "${P[@]}" | sed -u "s/^/$A /"
     [ "${PIPESTATUS[0]}" = 0 ] || exit 1
     # H5's sign-changing pools: the sign head's own scoring too (magnitude and wrong-sign share, the signed A/B's metrics)
     # (not on TR: signed_ab_score reads the val split, the checkpoint-selection pool of a training process)
