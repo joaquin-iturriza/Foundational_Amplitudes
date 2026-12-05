@@ -87367,12 +87367,10 @@ entries:
     withdrawn_why: colour-correlated Borns for the 35 multi-colour processes are part of making the approved loop preprocessing
       work; made, not asked
   owner:
-    agent: abfdceb8e7201e594
-    state: closed
-    since: '2026-12-05T07:34:16+00:00'
-    state_at: '2026-12-05T10:56:32+00:00'
-    context: 222310
-    context_at: '2026-12-05T10:00:03+00:00'
+    agent: a03d9f3eeb81f50c0
+    state: working
+    since: '2026-12-05T10:56:57+00:00'
+    state_at: '2026-12-05T10:56:57+00:00'
   setup:
     lines:
     - text: 'Truth only, no model: the quantity read is V/B per event, the pool''s stored one-loop target (last column) over
