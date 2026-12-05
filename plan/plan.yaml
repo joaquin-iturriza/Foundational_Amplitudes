@@ -88326,6 +88326,12 @@ entries:
     units: null
     start: '2026-12-05T05:15:19+00:00'
     at: '2026-12-05T05:15:19+00:00'
+  - batch: lr_kfac_zg_d5_widen
+    wall_h: 0.7
+    jobs: 8
+    units: null
+    start: '2026-12-05T05:23:15+00:00'
+    at: '2026-12-05T05:23:15+00:00'
   handoff:
     state: 'Part 1 done: truth read analysis/loop_r/data/limits.json @7f4821105; figures analysis/loop_r/figs/{resid_ymin,resid_xg,coulomb,sudakov}.png
       drawn by limits.py plot @bfb29f13e (second cold read''s fixes made; captions with the main session). Part 2 proposal
