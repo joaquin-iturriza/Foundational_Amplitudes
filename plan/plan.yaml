@@ -82035,8 +82035,8 @@ entries:
       - 'not allowed: the figure carries interpolation (both) and extrapolation per arm only'
   step_waits:
     '9': detach catcase_lr_fullT_drive20 placing a trial on Jean Zay (log ~/.local/share/ccorch/detached/20261205-031443_catcase_lr_fullT_drive20.log)
-    '8': FA-lxplus-1259288c FA-lxplus-3825eb3c FA-lxplus-821973a3 FA-lxplus-16f907b4 FA-lxplus-94871563 FA-lxplus-9f970192
-      FA-lxplus-33edd8bd
+    '8': FA-jeanzay-5c226baa FA-jeanzay-42d7e3d6 FA-jeanzay-d76b0556 FA-jeanzay-1e5d732f FA-jeanzay-70bd643c (Daniel's start-ups,
+      driver catcase_lr_fullT_drive21, queued at nice 100000 by D833)
     '10': detach catcase_lr_fullT_drive20 (the v4 cells' extension trials, run ids in sweeps_local/catcase_v4_*_fullT/driver_state.json)
       and FA-lxplus-1259288c FA-lxplus-3825eb3c
     '11': agent a813940af90996b77 and step 8's runs FA-lxplus-16f907b4 FA-lxplus-94871563 FA-lxplus-9f970192 FA-lxplus-33edd8bd
@@ -82201,7 +82201,7 @@ entries:
   step_waits_at:
     '7': '2026-12-03T04:34:34+00:00'
     '9': '2026-12-05T02:15:01+00:00'
-    '8': '2026-12-05T02:12:05+00:00'
+    '8': '2026-12-05T12:35:55+00:00'
     '10': '2026-12-05T02:14:59+00:00'
     '11': '2026-12-05T11:58:50+00:00'
   brief_quotes:
