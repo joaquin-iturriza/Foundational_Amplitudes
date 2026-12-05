@@ -31082,6 +31082,19 @@ entries:
       @29280c450); rerun as FA-ccin2p3-060801d8. Laplacian dry run FA-ccin2p3-643adc6c COMPLETED, but its table came out empty:
       the 4 ee_uug graphs are in lap_pe.json, the --check reference, and --sidecars writes only graphs outside it. Sent back
       to worker a081b057f1d0c58d8.'
+  - at: '2026-12-05T04:28:44+00:00'
+    text: '2026-12-05 step 28 FIX point 2 (the measure moves with pretraining), read on existing runs. The Maitre-setup held-out
+      fine-tunes (u u~ g trial_1790, u u~ g g trial_1289; q q~ g held out) against their from-scratch controls (*_heldoutqqg_scra2),
+      all rescored (FA-ccin2p3-4024b031, 609fc277). Measure: median |ln(|M|^2_pred/|M|^2_true)| from tools/kit_zoom.py collect
+      (analysis/kit_benchmark/data/rerun_final/kit_zoom_refs_maitre.json, runs listed in refs_maitre_runs.json @ff5588ea3)
+      and kit_zoom versus. R = fine-tune / scratch. u u~ g: core 0.00325 vs 0.00274 (R 1.19), bulk R 1.21, deepest collinear
+      1.77 vs 0.0295 (R 60, range 10-117 over the bins), deepest soft 0.460 vs 0.0127 (R 36, range 6.9-72). u u~ g g: core
+      R 1.23, bulk R 1.16, g->gg collinear R 0.78 (range 0.78-1.55), q->qg collinear R 0.53 (0.53-1.51), soft R 1.72 (1.33-2.99).
+      So pretraining moves the deciding measure far beyond the seed spread b (1.09-4.24) on u u~ g, and inside to just beyond
+      it on u u~ g g. This matches the earlier log-MSE reading of sec:kit-heldout (worse on u u~ g limits, level on u u~ g
+      g). t t~ virtual: step 21''s searched fine-tune hp1986 needs regenerating (finding 2026-12-04 ~19:45). The t t~ held-out
+      CPU check was rerun at 8 h as FA-ccin2p3-7cabc2c6: FA-ccin2p3-060801d8 timed out because the parent''s 2 iterations
+      with per-step validation over 1411 pools took 209.5 min on its htc node.'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '26': FA-ccin2p3-493cb709 FA-ccin2p3-b616464c FA-ccin2p3-a6afa204 FA-ccin2p3-26fa9c23 FA-ccin2p3-0b56298f FA-ccin2p3-c8db722f
