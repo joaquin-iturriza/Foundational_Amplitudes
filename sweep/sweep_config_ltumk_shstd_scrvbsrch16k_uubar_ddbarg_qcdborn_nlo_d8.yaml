@@ -12,7 +12,7 @@ paths: null
 sweep_name: ltumk_shstd_scrvbsrch16k_uubar_ddbarg_qcdborn_nlo_d8
 n_trials: 8
 dyhpo:
-  n_candidates: 200
+  n_candidates: 2000
   seed: 2058100394
   n_startup: 3
   total_budget: 10000

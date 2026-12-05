@@ -277,7 +277,7 @@ def write(name, recipe, T, space, extra=None, head="", n_trials=None, seed=42, l
                          max(15, int(T * CELL_SEC_PER_STEP * fc / 60 + CELL_OVERHEAD_MIN)) if recipe.startswith("transfer_probe_")
                          else max(30, int(T * SEC_PER_STEP * f / 60 * 1.5 + OVERHEAD_MIN)), 60)},
          "paths": None, "sweep_name": name, "n_trials": n_trials or N_TRIALS,
-         "dyhpo": {"n_candidates": 200, "seed": seed, "n_startup": N_STARTUP, "total_budget": 10000},
+         "dyhpo": {"n_candidates": 2000, "seed": seed, "n_startup": N_STARTUP, "total_budget": 10000},
          "fidelity_schedule": {"t_steps": [T]}, "fixed_params": fixed,
          "range_extension": {"enabled": False}, "search_space": space}
     if lr_law:
