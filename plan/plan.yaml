@@ -87095,7 +87095,7 @@ entries:
     agent: aec417cc8e6676927
     state: closed
     since: '2026-12-05T05:05:21+00:00'
-    state_at: '2026-12-05T07:06:48.127000+00:00'
+    state_at: '2026-12-05T07:33:49+00:00'
     context: 265145
     context_at: '2026-12-05T06:32:35+00:00'
   setup:
