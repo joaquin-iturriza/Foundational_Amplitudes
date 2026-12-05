@@ -589,8 +589,8 @@ def plot_forward():
     arms = {"c0": {"label": r"$V/B$", "color": "blue", "marker": "o"},
             "c0_R": {"label": r"$V/B-C_F(L^2-3L)$", "color": "vermillion", "marker": "s"},
             "r_dl": {"label": r"$V/B-U_{\rm dl}$", "color": "green", "marker": "^"},
-            "c0_mCF": {"label": r"$V/B-C_FL^2$", "color": "purple", "marker": "D"},
-            "r_dl_m76": {"label": r"$V/B-U_{\rm dl}-\frac{7}{6}L^2$", "color": "purple", "marker": "D"},
+            "c0_mCF": {"label": r"$V/B-C_FL^2$", "color": "purple", "marker": "D", "line": None},
+            "r_dl_m76": {"label": r"$V/B-U_{\rm dl}-\frac{7}{6}L^2$", "color": "purple", "marker": "D", "line": None},
             "lin": {"label": r"$bL+c$", "color": "grey", "marker": None, "line": "--"}}
     panels, recs = [], []
     for k, side, keys, lin, xl in (("uubar_ZZ_nlo", "t", ("c0", "c0_R", "c0_mCF"), "c0_mCF", r"$L=\ln(\hat s/|t|)$"),
@@ -640,7 +640,8 @@ def plot_threshold():
             recs.append({"arm": "fit", "panel": i, "x": float(x), "y": float(y)})
         panels.append({"label": PROC[k], "xlabel": xl, "ylabel": r"$V/B-f(\ell_t,\ell_u)$" if adj else r"$V/B$"})
     _draw({"kind": "panels", "records": recs, "arms": arms, "panels": panels, "xlabel": r"$\sqrt{s}$", "ylabel": r"$V/B$",
-           "ncols": 2, "sharey": False, "room": True, "legend_each": True, "legend": "upper left"}, "threshold")
+           "ncols": 2, "sharey": False, "room": True, "legend_each": True, "legend": "upper left",
+           "panel_loc": "lower right"}, "threshold")
 
 
 if __name__ == "__main__":
