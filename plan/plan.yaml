@@ -89470,6 +89470,17 @@ entries:
       2''s passed design); feature rule (same sweep, best against best): CLAUDE.md; KIT time: FA-ccin2p3-c44be0d9 log; float32
       rate: FA-jeanzay-aca955b8 log, curves_step2.json; placement: site pick FA --jobs 18 --hours 0.7 at 16:2x; reviewer FIX
       ~14:00 (per-D time limits from logs) and FIX ~16:00 (prior, S1b, train read, outcome branches); question: Joaquin 2026-12-05.'
+    passed_at: '2026-12-05T12:40:58+00:00'
+    reviewer: 'Revision 1 of step 12 re-checked against the four FIX points. Prior now cites results.tex 2026-12-02 (RK on
+      KIT t t~: scratch at 1e4 level, 1.7e-4 vs 1.44e-4; fine-tuned gained) and what differs. New setting S1b (float32, batch
+      1638, 1e5 events) isolates the batch change, so S2 moves only the event count, and a NO at either goes to the same lr
+      search for both arms. The train read is sigma_stage/preds_train.npz, shown on the step-11 pair in data/kit_step12_train.json:
+      1.49e-4 vs 3.13e-5. Outcome branches added for S0 not reproducing and for a non-monotone ladder. Check 2: r = ln 0.23
+      = -1.47 bulk (train -1.56) on KIT against r ~ 0 on ours (matched_step2.json). Check 3: KIT bulk seed spread ln 0.20
+      (kit_zoom_spread.json, u u~ g), ours 0.8-1.7 at d8; 3 seeds as in step 2. The lr_m2d chunks differ from lr_m2 only in
+      dtype/tf32. Disk ~1.2 GB. Searched results.tex for float64, float32, dtype, precision, tf32, V/(BK), loop factor, target_loop_factor,
+      sign head, abslog; plan show loop_r; site decisions D828-D833, D829/D830, D101/D132. Note: KIT seeds may split across
+      CC (S0 seed 42) and Jean Zay; collect each read on the site holding the run (kit_zoom.py --site).'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
