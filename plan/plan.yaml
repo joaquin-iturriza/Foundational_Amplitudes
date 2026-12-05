@@ -72107,10 +72107,6 @@ entries:
   - D799
   - D818
   next:
-    18: 'Maitre tree + one-loop fine-tunes (D761): the 10 searches ltumk_maitre_ftTL_{uubar_ddbar_qcdborn_nlo,gg_ttbar_nlo}_d4..d8
-      all done with 8 trials, 0 failed (ltu_maitre_ftTL_drive rc=0 2026-12-04 20:24, E16703 acked); seed reruns stopped by
-      D795. Left: eval_delta of each search''s seed-42 first-8 best (as for the other Maitre arms, read in transfer_read_maitre.json
-      @f24d9928f), then transfer_read.py collect/read with LTR_FAM=ltumk_maitre_ to add the tree + one-loop fine-tune cells'
     28: 'Sign-head selection, attempt 2: cause found and fixed for later runs (130013a48: a single-process run validates through
       base _validate, whose val_loss is the training loss, magnitude NLL + sign_loss_weight x sign BCE, plus reg; experiment._validate
       now appends val_total = val_loss - reg and _result_extra writes it; tests/test_val_total.py test_single_process_val_total;
@@ -76256,7 +76252,6 @@ entries:
   step_waits:
     '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
     '32': detach ltu_vb_widen_drive
-    '18': 2026-12-05 (Jean Zay CPU job ccj_d613bdda653a ends; rerun the collect in the hand-off)
     '31': 'Joaquin''s answer: lr search for the u u~ -> d d~ g arms or take it'
     '34': step 32
   targets:
@@ -77482,11 +77477,6 @@ entries:
       sweep/gen_ltu_uuddg.sh, /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/sub_uuddg30.sh
     written: '2026-12-04T19:45:53+00:00'
   step_why:
-    18:
-      feeds: 'Kraemer''s comparison (D761): Maitre against R only, tree + one-loop fine-tune cells'
-      if:
-      - 'eval_delta jobs end clean: collect/read and add the cells to the Maitre read and figure'
-      - 'an eval_delta job breaks: read its log, fix, rerun it'
     28:
       feeds: whether pretraining lowers the data needed for one-loop u u~ -> d d~, read on properly selected cells
       if:
