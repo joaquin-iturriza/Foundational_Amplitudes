@@ -87093,7 +87093,7 @@ entries:
       work; made, not asked
   owner:
     agent: aec417cc8e6676927
-    state: working
+    state: closed
     since: '2026-12-05T05:05:21+00:00'
     state_at: '2026-12-05T07:06:48.127000+00:00'
     context: 265145
@@ -88639,34 +88639,42 @@ entries:
     start: '2026-12-05T07:21:06+00:00'
     at: '2026-12-05T07:21:06+00:00'
   handoff:
-    state: 'Part 1 done: truth read analysis/loop_r/data/limits.json @7f4821105; figures analysis/loop_r/figs/{resid_ymin,resid_xg,coulomb,sudakov}.png
-      drawn by limits.py plot @bfb29f13e (second cold read''s fixes made; captions with the main session). Part 2 proposal
-      T = (V/B)/K, K = sqrt(1+U^2), U = U_dl + U_C + U_S: loop_factor.py:1-15 docstring (full text handed to the main session).
-      Code in trunk: loop_factor.py + data.target_loop_factor (merge 0fab8a13a, repo-reviewer a3bd1940823455648 PASS at 7114ee984;
-      K stored as amp_factor = 1/K; fine_tune.target_switch=vbk); data.target_loop_factor_soft_x0 (commit d7733f4b1) and tools/plot.py
-      panels sharey/legend_each (commit bfb29f13e) are not yet reviewed. A data load with K on: not checked; the CPU launch-path
-      check (site run --job) comes before any run. Step 2 waits on loop_transfer_uudd step 32 (`python3 tools/plan.py show
-      loop_transfer_uudd`). Step 3 (Joaquin 2026-12-05, soft arm): the truth read of the switched soft term on u u~ -> Z g
-      and e+e- -> c c~ g (V/B - U against x_g; limits.py collect on CC as a CPU job, extended with the switched variant) is
-      ready now under a new design and its review; the soft arm acts only on q q~ g Borns (loop_factor.py, the soft_x0 branch),
-      so the matched test needs u u~ -> Z g with a V/B baseline sweep; none exists (`ls sweep | grep scrvb`). References verified
-      on the arXiv API (`curl -s ''https://export.arxiv.org/api/query?id_list=hep-ph/9802439''` and likewise): Catani hep-ph/9802439;
-      Catani-Seymour hep-ph/9605323; Catani-Grazzini hep-ph/0007142; Kosower hep-ph/9901201; Bern-Del Duca-Kilgore-Schmidt
-      hep-ph/9903516; Catani-Dittmaier-Trocsanyi hep-ph/0011222; Mitov-Moch hep-ph/0612149. Open question to Joaquin recorded
-      on the entry (`python3 tools/plan.py show loop_r`): whether the 35 pools with four or more coloured legs are covered
-      now.'
-    decisions: 'Joaquin''s: D805 an R-like factor that divides; 2026-12-05 the soft term switched on only where it matters
-      (step 3). Mine, each to be re-justified: U_dl, not the full I-operator (part 1: full I is worse than V/B on Z g and
-      d d~ against y_min; the single-log convention is not fixed by the poles); K = sqrt(1+U^2) with unit scale (U changes
-      sign; K = 1 nests V/B); switch 1/(1+(x_g/0.1)^4), x0 = 0.1 from part 1''s soft-fit window; top pools only 2->2 (massive
-      colour correlations refused); baselines = the ltumk V/B scratch searches'' bests'
-    ruled_out: full I-operator single logs (part 1 figures); soft-current cross term everywhere (spread 27 against x_g); subtract
-      form (the log error of F is not V's)
-    running: none
-    files: loop_factor.py, tests/test_loop_factor.py, experiment.py (V/B branch, check_frozen_target_over_born), analysis/loop_r/limits.py,
-      analysis/loop_r/data/limits.json, config/amplitudes.yaml, tools/plot.py
-    unsent: the loop_transfer_uudd runs quoted by the check belong to that entry's owner, not to loop_r
-    written: '2026-12-05T00:02:37+00:00'
+    state: '2026-12-05 ~08:40 CET, owner aec417cc8e6676927 closing near 270k context. Design of 05:41 PASSED (design-reviewer
+      aab25b1607200cacb, one FIX): step 2''s K arm with the amended readout check, step 3 Part B, step 12, step 11 (`python3
+      tools/plan.py show loop_r`). K readout: check_k_readout.py @2957290b0 leaves out the sign head''s abslog-floored events;
+      ccj_2e4809ab6c5b KREAD_OK max |ln| 4.2e-7 (findings 2026-12-05 ~07:30, ~08:20). Step 2: V/B arm 45 runs COMPLETED on
+      Jean Zay (A100; ids in the step-2 wait); V/B/K arm 15 jobs x 3 seeds on Jean Zay (A100), analysis/loop_r/chunks_cc/lr_m2_vbk_*
+      @96e5684cd via scripts/job_seed_batch.sh, moved from CC after OVERRUN E17893 (the 42 CC jobs FA-ccin2p3-c5019d09 etc.
+      were scancelled while PENDING; they may still show as live runs on the entry: not checked whether the supervisor raises
+      events for them). Step 2 waits on the 60 run ids (`python3 tools/plan.py show loop_r`). When they end: scripts/job_eval_delta.sh,
+      one GPU job per process over its 30 run dirs (runs/lr_m2_*), then `LTR_SITE=jeanzay python analysis/loop_r/matched.py
+      collect --step 2` (CPU job, call again to read) and `matched.py read --step 2`: data/matched_step2.json, step 12''s
+      contrast inside it (u u~ -> d d~ V/B arm; YES only if raised with and without floored events). Figures not yet written:
+      matched.py @49122fd62 has no plot step. Step 3: Part A done (E17614); u u~ -> Z g d5 widened x10, 16 trials (18752040f),
+      drive detach lr_kfac_zg_d5_widen running; Part B 27 jobs x 3 seeds on Jean Zay (chunks_cc/lr_m3_*, run lines matched_runs.py
+      --step 3 @2957290b0); when the d5 search ends: `python3 analysis/loop_r/matched_runs.py --step 3 --out analysis/loop_r/chunks
+      --only lr_kfac_scrvb_uubar_Zg_nlo_d5`, pack and submit its 9 runs at site pick''s site; then eval_delta and matched.py
+      --step 3. Step 11: first CPU check FA-ccin2p3-e3c649c7 passed (K train 24-64, scored strata up to 1.3e5; config diff
+      vs FA-ccin2p3-18899982 clean: only K, names, sizes and keys added since at their old behaviour); the GPU run was refused
+      by submit_guard because job_kit.sh changed at c1c3b4a3b (another entry''s A_ft edit); recheck FA-ccin2p3-6c8417e2 (@b5aa7f2c98)
+      submitted, step 11 waits on it; then `site pick FA --jobs 1 --hours 0.5` (08:30 offered CC interactive, V100 like 18899982)
+      and `site submit ccin2p3 FA scripts/job_kit.sh --interactive --item loop_r --est-gpu-hours 1 --disk-gb 1 --hdr=--time=01:00:00
+      --env KIT_PARENT=defaults --env KIT_SELECT=config -- kit_ee_tt__virt_finite 100000 1831 A training.lr=0.0461 data.target_over_born=true
+      data.target_loop_factor=true data.diagram_skip_loop_lines=false tag=final_slim_vbk`, then kit_zoom collect/versus as
+      kit_benchmark step 30, bar b = 4.24. Step 5 waits on step 12; steps 9, 10 wait on loop_transfer_uudd (D820) and step
+      2''s read (`python3 tools/plan.py show loop_r`).'
+    decisions: 'Joaquin''s: D805, D821, D824/D825 (100 GPU-h per task, Jean Zay included), D828, 2026-12-05 soft term switched
+      where it matters. Mine: abslog-floored events left out of the K readout check and V_true always from the pool row (the
+      floor is not V/B); step 12 read on step 2''s V/B runs (3 seeds, no lxplus queue) instead of the 5 lxplus trials; three
+      seeds packed per job (CC submit cap), kept on Jean Zay after the move; step-2 arms both on A100 after the move; x0 =
+      0.7; data.diagram_skip_loop_lines=false on step 2 and the KIT arm (the baselines'' masks).'
+    ruled_out: full I-operator single logs; soft cross term everywhere; subtract form; x0 = 0.1 switch
+    running: step 2 V/B/K 15 Jean Zay jobs; step 3 Part B 27 Jean Zay jobs; drive lr_kfac_zg_d5_widen; FA-ccin2p3-6c8417e2
+      (KIT CPU recheck)
+    files: analysis/loop_r/matched.py, analysis/loop_r/matched_runs.py, analysis/loop_r/check_k_readout.py, analysis/loop_r/chunks_cc/,
+      analysis/loop_transfer_uudd/transfer_read.py (pdg, floored), experiment.py (K log line), loop_factor.py, scripts/job_seed_batch.sh,
+      scripts/job_kit.sh
+    written: '2026-12-05T07:22:54+00:00'
   findings:
   - at: '2026-12-05T01:49:20+00:00'
     text: 'Step 8 done, design''s YES on every pool: colour-correlated Born sidecars <pool>.cc_born.npy written on CC for
