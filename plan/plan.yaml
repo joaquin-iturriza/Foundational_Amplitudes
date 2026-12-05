@@ -31134,9 +31134,10 @@ entries:
     '29': detach kit_final_ttvirt (drive.py of sweep/sweep_config_kit_final_ttvirt.yaml)
     '32': detach kit_final_ttvirt_vb (drive.py of sweep/sweep_config_kit_final_ttvirt_vb.yaml, pid 3569278); its CPU-free
       launch check ended clean
-    '28': 'design PASS 2026-12-05; submit blocked: mechanical-worker fixing submit_guard''s WSD misfire on job_datasaving_parent.sh
-      base=defaults, then one direct CPU run of job_datasaving_parent.sh (launch guard: script changed 6456462a9 after its
-      last own run), then the two parents'
+    '28': 'FA-ccin2p3-c700a9c2 (direct CPU launch check of job_datasaving_parent.sh at HEAD ddfc91650, which the submit guard
+      needs); on its clean end site pick FA --jobs 2 --hours 20 --mem 32G and submit the two parents (Q: finale base=defaults
+      recipe=recipes/transfer_finale_kit_heldout_qqg.yaml tag=kitqqg_final lr=0.00133, --time 20:00:00; T: heldout base=defaults
+      tag=kittt_final lr=0.004298 data.eval_subsample=200, --time 04:00:00)'
   handoff:
     state: '2026-12-05 ~08:40 CET, owner a2acacfc5960e1649 closing near 260k context.
 
@@ -38677,7 +38678,7 @@ entries:
     '30': '2026-12-04T17:41:28+00:00'
     '31': '2026-12-04T17:55:25+00:00'
     '32': '2026-12-04T18:17:45+00:00'
-    '28': '2026-12-05T10:03:18+00:00'
+    '28': '2026-12-05T10:04:35+00:00'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
