@@ -77987,6 +77987,10 @@ entries:
   - text: Of course if we are extending the searches, the reruns with other seeds are a bit pointless for now
     said_at: 2026-12-04T15:16
     at: '2026-12-04T15:19:14+00:00'
+  - text: Then it's obvious they are very poorly trained, with very bad HPs, I don't think there is a question, they meed
+      optimizing
+    said_at: 2026-12-05T00:14
+    at: '2026-12-05T05:21:33+00:00'
   setup:
     lines:
     - text: 'Pretraining (ltu_pre_shstd_TL1, same shape for _T, _slim_, _maitre_): one trial at fixed HPs, 64000 steps, written
