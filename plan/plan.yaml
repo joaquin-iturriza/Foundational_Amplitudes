@@ -72460,11 +72460,7 @@ entries:
   - D837
   - D840
   - D841
-  next:
-    29: 'D837/D840 seeds: reruns at seeds 43, 44 of the six MSE-search bests (scrvbmsesrch d4 trial_0468, d5 trial_0529, d6
-      trial_1013; ftLvbmsesrch d4 trial_0956, d5 trial_0789, d6 trial_0932), same HPs, TF32 off (scripts/job_rerun_trial.sh
-      -- runs/<sweep>/<trial> - s43 seed=43), 12 runs; then uuddg_read.py collect/read with 3 seeds on the MSE arms (seeds()
-      in uuddg_read.py) and redraw uuddg_msesrch_curve with 3-seed medians and min-max bars'
+  next: null
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -77467,9 +77463,7 @@ entries:
       per eval (FA-jeanzay-3262f0a6); ~1 GB disk against 400 TB free on Jean Zay and 95 GB on CC. Searched: val_total, val_total_rebuilt,
       sign head selection, sign_loss_weight, objective: val_total, totsel, BCE in results.tex, the plan entry and site decisions;
       results.tex ~15250 (6939d77) and ~6729 are now named.'
-  step_waits:
-    '29': FA-jeanzay-88788c86 FA-jeanzay-847c2b0a FA-jeanzay-0ed57bb5 FA-jeanzay-a2c09429 FA-jeanzay-816c4feb FA-jeanzay-96960bdc
-      FA-jeanzay-bdc08f34 FA-jeanzay-12691770 FA-jeanzay-5cd217d9 FA-jeanzay-593d5943 FA-jeanzay-f7cc8fce FA-jeanzay-112d3889
+  step_waits: {}
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -79282,13 +79276,6 @@ entries:
       by: a2c75cb206b4fb98f
     checked_by: a072882ee05cf374e
     checked_at: '2026-12-04T11:59:42+00:00'
-  step_why:
-    29:
-      feeds: whether MSE training with its own search beats the searched NLL training at D_train 10^2..10^3, with matched
-        seeds (D837, D840)
-      if:
-      - 'MSE 3-seed median better beyond the larger seed band: report to Joaquin with the redrawn figure'
-      - 'within or worse: report to Joaquin with the redrawn figure; the 1-seed reading is withdrawn'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
