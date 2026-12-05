@@ -86634,9 +86634,9 @@ entries:
       work; made, not asked
   owner:
     agent: a83c66806451f75de
-    state: working
+    state: stopped
     since: '2026-12-05T01:26:52+00:00'
-    state_at: '2026-12-05T01:47:23.323000+00:00'
+    state_at: '2026-12-05T01:50:02.745000+00:00'
     context: 189668
     context_at: '2026-12-05T01:47:26+00:00'
   setup:
