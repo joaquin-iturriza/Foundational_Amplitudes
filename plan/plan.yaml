@@ -77294,6 +77294,52 @@ entries:
       name, DyHPO seed; 8 trials 3 start-up, waves 3,3,2; scope = D837''s ask (d4-d6, both arms, ~9 GPU-h); JZ 4.8 TB free.
       Check 5 terms: heterosc_mu_only, mu-only, muonlymse, msesrch, MSE arm, uubar_ddbarg in results.tex, plan.yaml, sweeps_local,
       site decisions.'
+  - at: '2026-12-05T14:48:55+00:00'
+    question: 'Step 28, sign-head selection attempt 2: in the u u~ -> d d~ one-loop searches at D_train 10^2 and 10^2.5 (18
+      searches: shared-standardization arms scr, scrvb, ftT, ftTL, ftTvb, ftTLvb and Maitre-target arms scr, ftT, ftTL, x
+      d4, d5; first 8 trials each, 144 trials), does selecting the trial on val_total (validation magnitude NLL + sign-head
+      BCE at the trial''s kept checkpoint, the loss the model trains on) pick another trial than the searches'' selection
+      on val_loss_no_reg (NLL only), and where it does, which pick is better on test? Eval-only re-read (REREAD) of each trial''s
+      kept model_run0_best.pt; no training.'
+    prior: 'Finding 2026-12-04T02:44 and dead end step 25: result files keep no val_total (128 of 128 read by transfer_read.py
+      totsel @d9e96f37a; cause fixed 130013a48: single-process runs now append val_total = val_loss - reg, tests/test_val_total.py;
+      CPU check FA-ccin2p3-90fc39c4 val_total 1.406 = NLL 0.713 + BCE ~ln 2). Sign read (finding 2026-12-04T02:33, transfer_read.py
+      signs @f088dee74, data/sign_read_{shstd,maitre}.json): wrong-sign share on test at 10^2 median 6.45% [max 10.2%], 10^2.5
+      1.75% [6.4%] (Maitre 7.9%, 1.5%): the sign head''s error varies between runs at these D, so its BCE can reorder trials.
+      Search objective val_total exists (sweep/run_trial.py _objective_value, ''A sign-head search sets objective: val_total'')
+      but no ltumk search used it (grep ''objective:'' sweep/sweep_config_ltumk_*: none). No earlier val_total selection read
+      on this process (results.tex, plan grep val_total, totsel).'
+    measure: 'Per trial: val_total_rebuilt and val_loss_rebuilt from tools/eval_delta.py (eval_delta.json) on the trial''s
+      kept checkpoint, validation pool as in training (data.eval_subsample 10000), same seed and frames. Per search: argmin
+      val_loss_rebuilt (must equal the driver''s pick from sweeps_local results val_loss: the rebuild check) and argmin val_total_rebuilt;
+      same or other. Where other: test med|ln(|V_pred|/|V_true|)| and wrong-sign share of both picks on the 5000 test events
+      (preds_test.npz from the same eval, transfer_read collect + measures), ratio NLL-pick / total-pick.'
+    check: 'val_total moves with the selection change only if the BCE term differs between trials: the wrong-sign share spreads
+      6.45%-10.2% across runs at 10^2 (sign_read_shstd.json), and the CPU check showed BCE ~0.69 (ln 2) against NLL 0.71 at
+      20 steps, the same order, so the BCE can reorder. Rebuild check: val_loss_rebuilt against each trial''s driver val_loss
+      (eval_delta''s equality was checked before: finding 2026-12-04T06:47, -2.8721 on scr d6 hp0143). Launch path: tools/eval_delta.py
+      through scripts/job_eval_delta.sh, the same path as every test read of this entry (e.g. FA-jeanzay-3262f0a6 EVAL_DELTA_DONE
+      2/2 today); val_total_rebuilt comes from the 130013a48 path that the CPU check FA-ccin2p3-90fc39c4 ran. All 144 kept
+      checkpoints present (ls on the three sites today: 83 JZ, 56 CC, 5 lxplus, 2 of them also on CC).'
+    fixed: 'Each trial''s own config.yaml and kept checkpoint (eval_delta rebuilds the run), its seed, the validation and
+      test pools of uubar_ddbar_qcdborn_nlo, GPU eval with the trial''s own TF32 setting (eval_delta''s default: the run''s
+      config). Only the selection rule differs.'
+    control: The searches' own selection (lowest val_loss_no_reg among the first 8, as transfer_read.best / the driver), read
+      from the same rebuilt eval, so both rules see the same numbers.
+    seeds: Seed 42 trials only (the searches); seed reruns of a different val_total pick are not part of this read (asked
+      if a pick changes and the test gap is within one band).
+    outcome: 'Per search: SAME (no change) or OTHER. For OTHER: r = test med|ln| of the NLL pick / of the val_total pick;
+      band = the cell''s 3-seed max/min (data/transfer_read_shstd.json, transfer_read_maitre.json). val_total better if r
+      > band, worse if 1/r > band, else within; wrong-sign share beside. YES (switch sign-head searches to objective val_total)
+      if OTHER in >= 2 of the 18 searches with val_total better beyond the band and worse beyond it in none; NO if every search
+      SAME or every OTHER within/worse; mixed reported as such. Rebuild check fails (rebuilt NLL pick differs from the driver''s)
+      in a search: that search is reported apart. Cost: 144 evals, ~1 min each on one GPU (D_train 10^2/10^2.5 runs, 10000
+      val + 5000 test + 2000 train events), 18 jobs of 8 (one per search, on the trial''s site; 3 lxplus-only trials copied
+      to CC by site copy, lxplus unverified), ~2.5 GPU-h, wall limit 1 h, target 0.5 h; disk ~3 MB of preds per trial, 0.4
+      GB in $SCRATCH/zz_totsel.'
+    sources: band <- each cell's measured 3-seed max/min (transfer_read_shstd.json, transfer_read_maitre.json); >= 2 of 18
+      and none worse <- D746's >= 2 rule (transfer_read.py:19) applied per search; seed-42 only <- D795 (reruns only after
+      a final search); cost <- under D824/D825 bar; D298 (checking a different selection is ours to do)
   step_waits:
     '28': step 31
   targets:
