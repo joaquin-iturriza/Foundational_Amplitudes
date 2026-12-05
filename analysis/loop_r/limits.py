@@ -35,6 +35,8 @@ CF, CA, TR, NF = 4.0 / 3.0, 3.0, 0.5, 5
 GAM = {"q": 1.5 * CF, "g": (11 * CA - 4 * TR * NF) / 6.0}
 KAP = {"q": (3.5 - np.pi ** 2 / 6) * CF, "g": (67.0 / 18 - np.pi ** 2 / 6) * CA - 10.0 / 9 * TR * NF}
 CAS = {"q": CF, "g": CA}
+SOFT_X0 = 0.1   # data.target_loop_factor_soft_x0 as proposed: part 1's soft-fit window x_g < 0.1
+FWD_Y = 0.2     # forward window min(|t|,|u|)/s < 0.2 (L > 1.6): the lowest two of part 1's y_min bins on u u~ -> d d~ and up
 D111 = "2026-10-24T15:22"   # pools made before it stored the mass-scheme shift (tools/nlo_virtual_pipeline.stored_shift_mass)
 
 # name, window, file tag, kind: "I" exact I-operator, "soft" limit coefficients, "heavy" Coulomb + Sudakov
@@ -114,7 +116,28 @@ def u_variants(p, pdg, s):
         g = col[ty.index("g")]
         i, j = [k for k in col if k != g]
         li, lj, lij = L[i, g], L[j, g], L[i, j]
-        out["dls"] = dl - CA * (li * lj - li * lij - lj * lij + lij ** 2)
+        cross = -CA * (li * lj - li * lij - lj * lij + lij ** 2)
+        out["dls"] = dl + cross
+        # the cross term switched on only where the gluon is soft, as loop_factor.py's soft_x0 branch (Joaquin
+        # 2026-12-05: "Why wouldn't be able to add the factor when it matters and not when it doesn't?")
+        xg = 2 * _dot(p[:, g], p[:, 0] + p[:, 1]) / s
+        out["dlsw"] = dl + cross / (1 + (xg / SOFT_X0) ** 4)
+    return out
+
+
+def _forward(p, s, ys, rs):
+    """the high-energy forward (Regge) read of a 2 -> 2 pool: each y against L = ln(s/min(|t|,|u|)), t = (p_1 - p_3)^2,
+    u = (p_1 - p_4)^2, and y = a L^2 + b L + c fitted where min(|t|,|u|)/s < FWD_Y (all sqrt s, and sqrt s > 500 GeV)"""
+    t = np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2]))
+    u = np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
+    L = np.log(s / np.minimum(t, u))
+    out = {"L_bins": _binned(L, ys), "L_max": float(L.max())}
+    for tag, m in (("fwd_fit", L > np.log(1 / FWD_Y)), ("fwd_fit_hi", (L > np.log(1 / FWD_Y)) & (rs > 500))):
+        out[tag] = {"n": int(m.sum()), "what": f"y = a L^2 + b L + c, L = ln(s/min(|t|,|u|)), min(|t|,|u|)/s < {FWD_Y}"
+                    + (", sqrt s > 500 GeV" if tag.endswith("hi") else "")}
+        if m.sum() > 50:
+            for k, y in ys.items():
+                out[tag]["coef_" + k], out[tag]["err_" + k] = _fit(L[m], y[m])
     return out
 
 
@@ -208,6 +231,8 @@ def collect_one(name, win, tag, kind):
         out["sqrts_bins"] = _binned(rs, ys)
         out["cos_bins"] = _binned(cos, ys)
         out["has_U"] = "r" in ys
+        if len(pdg) == 4:
+            out["forward"] = _forward(p, s, ys, rs)
         return out
     if kind in ("I", "soft"):
         y = np.stack([np.abs(2 * _dot(p[:, i], p[:, j])) / s for i, j in pairs], 1)
@@ -222,11 +247,15 @@ def collect_one(name, win, tag, kind):
             out["U_median"] = float(np.median(U))
         out["ymin"] = _binned(ymin, ys)
         out["sqrts_bins"] = _binned(rs, ys)
+        if len(pdg) == 4:
+            out["forward"] = _forward(p, s, ys, rs)
         g = [i for i in col if i >= 2 and ctype(pdg[i]) == "g"]
         if len(g) == 1:
             g = g[0]
             xg = 2 * _dot(p[:, g], P) / s
             out["xg"] = _binned(xg, ys)
+            if (xg < 0.3).sum() > 600:   # the soft end resolved: equal-count bins over x_g < 0.3 alone
+                out["xg_low"] = _binned(xg[xg < 0.3], {k: v[xg < 0.3] for k, v in ys.items()})
             # soft: a gluon well apart from every coloured leg, c0 against L = ln(1/x_g)
             ang = np.stack([s * np.abs(2 * _dot(p[:, g], p[:, k])) / (4 * _dot(p[:, g], P) * _dot(p[:, k], P))
                             for k in col if k != g], 1).min(1)
