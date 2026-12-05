@@ -88010,6 +88010,18 @@ entries:
       <- measured noise: float64 raw_truth of the same pool rows is bitwise equal when K is multiplied back, the float32 K
       product leaves ~1e-7 relative; 100 GPU-h <- D824, D825; 0.102 and 0.074 s/step <- measured on FA-ccin2p3-6cc73834 and
       FA-jeanzay-62f169e1 (tools/job_wall_split.py)'
+    passed_at: '2026-12-05T04:36:08+00:00'
+    reviewer: 'Re-check of the 04:35 step-2 design after the 04:3x FIX: all five points answered. Step 5 moved to its own
+      step 12 (baseline per-bin error near 2 m_t first) and the KIT e+e- -> t t~ check to step 11, both on the entry. The
+      K readout check (scripts/job_k_readout_cpu.sh @12c8e80b2, analysis/loop_r/check_k_readout.py) runs on completed smoke
+      run dirs FA-ccin2p3-09083d57 / -935ec530; experiment.py _raw divides the same factor out of pred and truth, on the single-process
+      path too (l.4095-4104), so a raw_truth match covers the prediction. Eval jobs are in the layout (3 x 0.5 GPU-h). The
+      V/B runs go without waiting. Arms differ only in target_loop_factor(+_forward) (chunks @0e94b03a6). Check 2: par:vob_now
+      3.9x (V seeds 3.85-8.80e-10 against V/B 1.78-2.68e-10); ZZ forward L^2 coefficient 1.287 +- 0.028 against 4/3. Check
+      3: 3 seeds as D818, the bar is the spread measured in the batch. Cost at most 96 GPU-h, under D824/D825. Searched: loop
+      factor, loop_factor, (V/B)/K, threshold input, U_dl, I-operator, Coulomb, Sudakov, offshellness, loop_r (results.tex,
+      plan, decisions): no trained K run. Note: check_k_readout.py exits 0 whatever the ratio; the 1e-6 bar is read from its
+      KREAD line.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
