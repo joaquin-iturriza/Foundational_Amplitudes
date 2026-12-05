@@ -87559,6 +87559,27 @@ entries:
     withdrawn_at: '2026-12-05T00:35:33+00:00'
     withdrawn_why: colour-correlated Borns for the 35 multi-colour processes are part of making the approved loop preprocessing
       work; made, not asked
+  - ask: 'Scope: redoing the 15 V/B lr searches of step 2''s baseline with TF32 off, which D830 (''I don''t believe we need
+      to redo all that, we have no time for that. Just don''t use it from now on'') argues against. Joaquin, step 2 (''does
+      dividing K out of V/B beat plain V/B'', D828 ''Yes, that''s perfect, move on with that then'') reads level on all three
+      processes at the V/B baselines'' HPs. The passed design''s next move is an lr search for the K arm, compared best against
+      best with the V/B searches. Those V/B searches (loop_transfer_uudd, 15 cells, 8 trials each) ran with TF32 on, while
+      a new K search runs with TF32 off (D829 ''We had already said that tf32 should not be used...''), so the comparison
+      would mix K''s effect with the precision''s (docs/results.tex sec:tf32-eval). Which do you want? (a) The K search alone,
+      TF32 off, against the TF32 V/B searches: ~35 GPU-h, confounded by precision. (b) Both searches again with TF32 off,
+      best against best at matched precision: ~70 GPU-h, which redoes the V/B searches. (c) Stop step 2 at ''level'' and carry
+      V/(BK) forward only where it clearly won (KIT t t~, step 11).'
+    at: '2026-12-05T11:54:12+00:00'
+    searched: 'CLAUDE.md (a feature against the baseline: the same sweep for the feature, best against best); D829, D830 (TF32
+      off; no redo of TF32 work); D824 (''If they are for each task less than 100 hours, or if there are free gpus, they just
+      go''). None settles whether a matched baseline may be redone at the new precision against D830.'
+    prior: finding 2026-12-05 (step 2 level on all three processes; step 11 KIT V/(BK) better in all regions); sec:tf32-eval;
+      D828 'Yes, that's perfect, move on with that then'; D829 'We had already said that tf32 should not be used...'; D830
+      'I don't believe we need to redo all that, we have no time for that. Just don't use it from now on'; D824 'Okay, please
+      after that, design the runs that would logically go after these studies. If they are for each task less than 100 hours,
+      or if there are free gpus, they just go, otherwise I'll look at them and give my go after I wake up.'
+    blocks_steps: &id001
+    - 2
   owner:
     agent: a03d9f3eeb81f50c0
     state: working
@@ -89286,3 +89307,23 @@ entries:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
     at: '2026-12-05T10:56:38+00:00'
+  ask: 'Scope: redoing the 15 V/B lr searches of step 2''s baseline with TF32 off, which D830 (''I don''t believe we need
+    to redo all that, we have no time for that. Just don''t use it from now on'') argues against. Joaquin, step 2 (''does
+    dividing K out of V/B beat plain V/B'', D828 ''Yes, that''s perfect, move on with that then'') reads level on all three
+    processes at the V/B baselines'' HPs. The passed design''s next move is an lr search for the K arm, compared best against
+    best with the V/B searches. Those V/B searches (loop_transfer_uudd, 15 cells, 8 trials each) ran with TF32 on, while a
+    new K search runs with TF32 off (D829 ''We had already said that tf32 should not be used...''), so the comparison would
+    mix K''s effect with the precision''s (docs/results.tex sec:tf32-eval). Which do you want? (a) The K search alone, TF32
+    off, against the TF32 V/B searches: ~35 GPU-h, confounded by precision. (b) Both searches again with TF32 off, best against
+    best at matched precision: ~70 GPU-h, which redoes the V/B searches. (c) Stop step 2 at ''level'' and carry V/(BK) forward
+    only where it clearly won (KIT t t~, step 11).'
+  waiting_since: '2026-12-05T11:54:12+00:00'
+  searched: 'CLAUDE.md (a feature against the baseline: the same sweep for the feature, best against best); D829, D830 (TF32
+    off; no redo of TF32 work); D824 (''If they are for each task less than 100 hours, or if there are free gpus, they just
+    go''). None settles whether a matched baseline may be redone at the new precision against D830.'
+  ask_prior: finding 2026-12-05 (step 2 level on all three processes; step 11 KIT V/(BK) better in all regions); sec:tf32-eval;
+    D828 'Yes, that's perfect, move on with that then'; D829 'We had already said that tf32 should not be used...'; D830 'I
+    don't believe we need to redo all that, we have no time for that. Just don't use it from now on'; D824 'Okay, please after
+    that, design the runs that would logically go after these studies. If they are for each task less than 100 hours, or if
+    there are free gpus, they just go, otherwise I'll look at them and give my go after I wake up.'
+  blocks_steps: *id001
