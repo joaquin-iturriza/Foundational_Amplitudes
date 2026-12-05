@@ -76618,8 +76618,7 @@ entries:
       then their run ids
     '35': 'FA-ccin2p3-4729d41a FA-ccin2p3-cfc5ed38 FA-ccin2p3-0fecd543 (10^4 fine-tune best trial_1844_r1: seed 43/44 reruns
       and eval on CC; scratch 10^4 done on Jean Zay); then collect, read, redraw'
-    '36': FA-jeanzay-d3da579e FA-jeanzay-2f4680db FA-jeanzay-d431447e (scratch 10^4 reruns s43/s44 + eval of best trial_0565)
-      and FA-jeanzay-8cd1107d (fine-tune 10^4 trial 10 requeued, detach ltu_uuddg_d8_retry10)
+    '36': FA-ccin2p3-4729d41a FA-ccin2p3-cfc5ed38 FA-ccin2p3-0fecd543
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -77956,7 +77955,7 @@ entries:
     '31': '2026-12-04T20:44:47+00:00'
     '34': '2026-12-05T05:09:08+00:00'
     '35': '2026-12-05T05:30:43+00:00'
-    '36': '2026-12-05T05:05:59+00:00'
+    '36': '2026-12-05T05:30:45+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
       loop study?
