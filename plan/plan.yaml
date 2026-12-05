@@ -81936,6 +81936,36 @@ entries:
       with the pID cells unable to read them.'
     sources: Joaquin's words 2026-12-05 (the ask), D364, D488, D646, D695, D744; spread threshold from the measured seed spreads
       (step 6's design)
+    fix_at: '2026-12-05T12:01:13+00:00'
+    fix: '(1) Prior omits the matched pID-vs-quantum-number test that D364 asked for: docs/results.tex par. ''Particle encoding''
+      (~l.20077-20140; analysis/catalog_v4/mixture_ab.py pidqn @51088d70 and analysis/qn_embedding/pidqn_lnmed.py @ae43b365a):
+      catalog_v4 width-8 cell, only data.use_PIDs differing, median |ln(pred/true)| ratio token/QN R = 0.90 [0.88,0.92] pp,
+      0.83 ee, 0.94 [0.92,0.98] held-out without H3, 0.79 [0.71,0.86] HD4+HD5, 1.16 [1.09,1.22] H3; it already states that
+      no held-out probe carries a particle the training lacks. Cite it in prior and say what this step adds (Daniel''s catalogue,
+      the slim full-T cells, Daniel''s relabels as interpolation, the qn_only b probes). (2) Check: the tested change is the
+      embedding, and the check field calls the QN-vs-pID gap ''open''. Existing data shows it moves: the pidqn result above,
+      R 0.79-1.16, i.e. |log10 R| about 0.03-0.10. Use it as the check. (3)+(4) The outcome bar is on the wrong scale. The
+      compared quantity is a difference of group medians of 3-seed-mean log10 m, but the bar s_QN + s_pID is a per-probe seed
+      spread (dan_on_v4_seed_spread.json: median per-probe |log10 m42/m43|, 0.034-0.096 per axis, 0.053 overall), so the bar
+      comes to about 0.07-0.2 log10. The known gaps (0.027 log10 on held-out, 0.064 on H3) would read ''behave the same''
+      whatever happens. Fix: per group, take the noise of the quantity compared, i.e. the seed-to-seed spread of each arm''s
+      group median (one median per seed, 3 seeds) combined with a paired bootstrap over probes of the per-probe QN-minus-pID
+      difference. Call ''differ'' when the paired difference''s 95% interval excludes 0 and exceeds the seed spread of the
+      group median, and cite the source of each number. The qn_only part has no yes/no: state it before the run, e.g. against
+      a matched control (the same b processes'' d/s relabels or the Daniel-held-out ''both'' probes of the same multiplicity):
+      yes if the QN cells'' m on the b probes is within the seed and bootstrap band of that control, no if it sits at or above
+      the extrapolation groups'' level, and what each changes for D364. (5) Groups: I2 is defined as ''new combinations of
+      seen particles'', but every H2/H2p5/H7 probe is also ''both'' (embed_reach.json: all classes are seen/both in b-free
+      sets), so the rule that puts a probe in I2 rather than E is not stated. Daniel''s 43 ''new'' processes (his extrapolation
+      split) are merged into interpolation I2, which contradicts step 11''s own text (''his new processes apart'') and his
+      labelling. State the assignment rule (e.g. multiplicity and loop order inside the training = interpolation) and keep
+      Daniel''s new processes as their own group under his name. (6) Entry question and the results rule (D613): the read
+      is the median of |log(pred/true)| with delta plots and kinematic distributions. The design has only the per-group medians
+      figure. Add the delta plots per group and arm, from the step-6 read .npz. (7) State how each read''s test events are
+      sampled (step 6 test split: our probe pools as sampled per axis; Daniel''s held-out as he generated them, 1e4 test events),
+      and for the b probes the same. Everything else holds: analysis-only on step 6''s reads (smallest form); the controls
+      are the D695 cells; the qn_only reads go to Joaquin under D646 as asked; no training, so the loss, preprocessing, HPO,
+      disk and lr checks do not apply.'
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
