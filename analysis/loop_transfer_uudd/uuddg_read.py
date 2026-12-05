@@ -16,6 +16,10 @@ D820 (design passed 2026-12-05 00:32 UTC): the same two arms with training.lr an
 
 D831 (step 37): each searched cell's best trial rerun once (seed 42) trained on MSE for the whole run (heterosc_mu_only,
 checkpoint on validation mu-MSE), then the sigma fit (trial_<hp>_rerunmse): arms scrvbmse, ftLvbmse.
+
+D837 (step 37, small D_train per D840): the same lr+batch search with mu trained on MSE (objective and checkpoint on
+validation mu-MSE, then the sigma stage), d4-d6, seed 42 only: arms scrvbmsesrch, ftLvbmsesrch (the search's first-8
+best), read like for like against the NLL search's seed-42 best (comparison key *_s42), the 3-seed median beside it.
 """
 import json
 import os
@@ -33,7 +37,7 @@ import pool_coverage as PC  # noqa: E402
 
 P = "uubar_ddbarg_qcdborn_nlo"
 KS = (4, 5, 6, 7, 8)
-ARMS = ("scrvb", "ftLvb", "scrvbsrch", "ftLvbsrch", "scrvbmse", "ftLvbmse")
+ARMS = ("scrvb", "ftLvb", "scrvbsrch", "ftLvbsrch", "scrvbmse", "ftLvbmse", "scrvbmsesrch", "ftLvbmsesrch")
 SEEDS = (42, 43, 44)
 OUT = os.path.join(HERE, "data", "uuddg_read.json")
 SPECS = os.path.join(HERE, "data", "uuddg_specs")
@@ -41,18 +45,21 @@ FIG = os.path.join(HERE, "figs_uuddg")
 LAB = r"$u\bar u\to d\bar d g$, one loop"
 NAME = {"scrvb": r"scratch, $V/B$", "ftLvb": "one-loop $2\\to2$\npretrained, $V/B$",
         "scrvbsrch": r"scratch, $\eta$, $B$ searched", "ftLvbsrch": r"pretrained, $\eta$, $B$ searched",
-        "scrvbmse": r"scratch, MSE, then $\sigma$", "ftLvbmse": r"pretrained, MSE, then $\sigma$"}
+        "scrvbmse": r"scratch, MSE, then $\sigma$", "ftLvbmse": r"pretrained, MSE, then $\sigma$",
+        "scrvbmsesrch": r"scratch, MSE, searched", "ftLvbmsesrch": r"pretrained, MSE, searched"}
 NLL = {"scrvbsrch": r"scratch, NLL$(\mu,\sigma)$", "ftLvbsrch": r"pretrained, NLL$(\mu,\sigma)$"}   # the D831 figures
 STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple", "marker": "P"},
        "scrvbsrch": {"color": "orange", "marker": "s"}, "ftLvbsrch": {"color": "purple", "marker": "P"},
        "scrvbmse": {"color": "orange", "marker": "s", "open": True, "line": "--"},
-       "ftLvbmse": {"color": "purple", "marker": "P", "open": True, "line": "--"}}
+       "ftLvbmse": {"color": "purple", "marker": "P", "open": True, "line": "--"},
+       "scrvbmsesrch": {"color": "blue", "marker": "o", "line": "--"},
+       "ftLvbmsesrch": {"color": "green", "marker": "D", "line": "--"}}
 FIXED = {"scrvb": r"scratch, $\eta$ from law", "ftLvb": r"pretrained, $\eta$ from law"}
 REG = {"x_g": r"$E_g/\sqrt{\hat s}$", "dR_g": r"$\min\Delta R(g,q)$"}
 
 
 def seeds(a):
-    return (42,) if a.endswith("mse") else SEEDS   # D831: one run per cell
+    return (42,) if a.endswith(("mse", "msesrch")) else SEEDS   # D831: one run per cell; D837: the search's seed 42
 
 
 def tag(a, k, s):
@@ -112,6 +119,7 @@ def read():
                 continue
             c = {key: T.seed_stats([v[key] for v in m.values()]) for key in next(iter(m.values()))}
             c["seeds"] = sorted(m)
+            c["seed42_med_abs_ln"] = m[42]["med_abs_ln"] if 42 in m else None
             c["incomplete"] = len(m) < len(seeds(a))   # fewer seeds than the design's three
             c["raw"] = {s: str(z[f"{tag(a, k, s)}/raw"]) for s in m}
             c["terciles"] = {r: {"x": np.median([v[0] for v in reg[r]], 0).tolist(),
@@ -137,6 +145,19 @@ def read():
                                             "verdict": (f"beyond, {da} better" if r > band else
                                                         f"beyond, {na} better" if 1 / r > band else "within")
                                             + (" (fewer than 3 seeds)" if s["incomplete"] or f["incomplete"] else "")}
+    # D837, like for like: the MSE search's seed-42 best against the NLL search's seed-42 best; band = the NLL cell's
+    # 3-seed max/min; the 3-seed median ratio beside it under the same rule
+    for k in KS:
+        for na, da in (("scrvbsrch", "scrvbmsesrch"), ("ftLvbsrch", "ftLvbmsesrch")):
+            s, f = cells.get(f"{na}/d{k}"), cells.get(f"{da}/d{k}")
+            if not (s and f and s["seed42_med_abs_ln"]):
+                continue
+            band = s["med_abs_ln"]["max"] / s["med_abs_ln"]["min"]
+            for key, r in (("s42", s["seed42_med_abs_ln"] / f["seed42_med_abs_ln"]),
+                           ("median", s["med_abs_ln"]["median"] / f["seed42_med_abs_ln"])):
+                comp[f"{na}_over_{da}_{key}/d{k}"] = {"ratio": r, "band": band,
+                                                      "verdict": f"beyond, {da} better" if r > band else
+                                                      f"beyond, {na} better" if 1 / r > band else "within"}
     for t in missing:
         print(f"MISSING from {T.NPZ}: {t}")
     json.dump({"src": "analysis/loop_transfer_uudd/uuddg_read.py read", "cells": cells, "comparison": comp,
@@ -147,20 +168,23 @@ def read():
     figures(z, cells, recs)
     figures(z, cells, recs, ("scrvbsrch", "ftLvbsrch"), "_srch")
     figures(z, cells, recs, ("scrvbsrch", "scrvbmse", "ftLvbsrch", "ftLvbmse"), "_mse")
+    msesrch = ("scrvbsrch", "scrvbmsesrch", "ftLvbsrch", "ftLvbmsesrch")
+    if any(f"{a}/d4" in cells for a in msesrch[1::2]):
+        figures(z, cells, {"metric": [r for r in recs["metric"] if r["x"] <= 10 ** 3.01]}, msesrch, "_msesrch")
 
 
 def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
     """The fixed-lr figures (as sent 2026-12-04), or with SET = the searched arms and sfx "_srch" the D820 ones; the
     D820 test-error curve uuddg_srch_curve puts the searched cells (filled) beside the fixed-lr ones (open)."""
     os.makedirs(SPECS, exist_ok=True)
-    arms = {a: dict(STY[a], label=(NLL.get(a) if sfx == "_mse" else None) or NAME[a]) for a in SET}
+    arms = {a: dict(STY[a], label=(NLL.get(a) if sfx in ("_mse", "_msesrch") else None) or NAME[a]) for a in SET}
     if sfx == "_srch":
         arms.update({a: dict(STY[a], label=FIXED[a], open=True, line="--") for a in ("scrvb", "ftLvb")})
     specs = [{"kind": "metric", "out": os.path.join(FIG, f"uuddg{sfx}_curve"),
               "records": [r for r in recs["metric"] if r["arm"] in arms], "arms": arms,
               "process": LAB, "legend": "lower left", "xlabel": r"$D_{\rm train}$", "xscale": "log", "yscale": "log",
               "ylabel": T.YLAB}]
-    for k in (4, 8):
+    for k in ((4, 6) if sfx == "_msesrch" else (4, 8)):
         runs = {a: tag(a, k, 42) for a in SET if tag(a, k, 42) and f"{tag(a, k, 42)}/vt" in z.files}
         if not runs:
             continue
