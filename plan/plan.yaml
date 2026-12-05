@@ -87866,11 +87866,9 @@ entries:
       baseline''s best HPs, as step 2'
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
-    '3': FA-ccin2p3-09083d57 FA-ccin2p3-935ec530 FA-ccin2p3-0ab357fc FA-ccin2p3-9be552f3 FA-ccin2p3-d8d28ed0 FA-ccin2p3-b1281bac
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '2': '2026-12-05T00:34:51+00:00'
-    '3': '2026-12-05T01:44:20+00:00'
     '4': '2026-12-05T00:35:05+00:00'
     '5': '2026-12-05T02:23:14+00:00'
     '6': '2026-12-05T00:35:16+00:00'
