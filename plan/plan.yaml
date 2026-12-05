@@ -79944,6 +79944,10 @@ entries:
       the same words as D835 (a duplicate of D834). interp_read.py @2d2d53535: each group keeps only embed_reach class ''both''
       probes (seen ones listed apart); no reach grouping in it; group sizes unchanged (in the b-free sets every unseen probe
       is ''both''). Its input, step 6''s zero-shot reads, does not exist yet; the step waits on them.'
+    deferred:
+      why: its content reached Joaquin in the main session's message right after the 2m_t figure (D834 rescope; Daniel's start-ups
+        back at normal priority); the tool did not find that message's minute
+      at: '2026-12-05T13:48:25+00:00'
   - at: '2026-12-05T13:44:46+00:00'
     text: '2026-12-05 14:45 (owner abbbbe8b1223ea337): D833 narrowed on the coordinator''s reading of Joaquin''s words (''the
       catalogs need more lr optimization ... deprioritize those runs''): only the catalog_v4 extension trials are more lr
