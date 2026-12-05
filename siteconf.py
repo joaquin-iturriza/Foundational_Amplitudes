@@ -55,7 +55,7 @@ CPU = dict(_S.get("cpu") or {})
 RESULTS_DIR = _S.get("results_dir", SWEEP_DIR)
 
 # job-owned cluster keys: these may legitimately appear in a sweep config
-JOB_KEYS = ("time", "cpus_per_task", "request_gpus", "auto_submit", "mem", "gpu_min_mem", "variant")
+JOB_KEYS = ("time", "cpus_per_task", "request_gpus", "auto_submit", "mem", "gpu_min_mem")
 # site-owned: never in a sweep config; always from here
 SITE_KEYS = ("scheduler", "partition", "account", "qos", "gres", "gpu_flag", "constraint",
              "max_cpus_per_gpu", "python_bin")
@@ -183,11 +183,9 @@ def slurm_header(cluster, job_name, out, err, extra=()):
     if CLUSTER.get("mem") is not None:          # site accepts/needs --mem
         lines.append("#SBATCH --mem=%s" % (cl.get("mem") or CLUSTER["mem"]))
     lines += ["#SBATCH --output=%s" % out, "#SBATCH --error=%s" % err]
-    # a job's own demands on the GPU model, read by variant_flags at submission (comments: sbatch ignores them)
+    # a job's own GPU-memory need, read by variant_flags at submission (comments: sbatch ignores them)
     if cl.get("gpu_min_mem"):
         lines.append("# gpu-min-mem: %s" % cl["gpu_min_mem"])
-    if cl.get("variant"):
-        lines.append("# variant: %s" % cl["variant"])
     lines += list(extra)
     return "\n".join(lines) + "\n"
 
@@ -208,8 +206,7 @@ _VARIANT_CHOICE = {}
 
 def variant_flags(script_text, estimate=None):
     """sbatch flags (partition, account, constraint, exclude) of the GPU-model variant (sites.yaml cluster.variants)
-    a job script should go to; [] when the site has none. Same rule as `site submit`: the variant the script pins
-    (`# variant: a100`), else those holding its `# gpu-min-mem:`, else the one `sbatch --test-only` says starts sooner
+    a job script should go to; [] when the site has none. Same rule as `site submit`: those holding its `# gpu-min-mem:`, else the one `sbatch --test-only` says starts sooner
     (none answering: the first listed). Command-line flags beat the script's in-header ones. `estimate(flags)` returns a
     start time or None (default: sbatch --test-only); the choice is kept 5 min per request shape."""
     vs = CLUSTER.get("variants") or {}
@@ -223,8 +220,6 @@ def variant_flags(script_text, estimate=None):
         return m.group(1) if m else None
     gmin = _gb(tag("gpu-min-mem"), 0)
     ok = [k for k, v in vs.items() if _gb(v.get("gpu_mem"), 1e9) >= gmin]
-    if tag("variant") in vs:
-        ok = [tag("variant")]
     if not ok:
         raise ValueError("no GPU variant holds gpu-min-mem %s" % tag("gpu-min-mem"))
     def flags(k):
