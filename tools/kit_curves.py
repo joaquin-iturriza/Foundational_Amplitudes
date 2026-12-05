@@ -201,9 +201,12 @@ import glob, json, os, re, sys
 import numpy as np, yaml
 out = {}
 for d in sorted(glob.glob(sys.argv[1])):
-    if not os.path.exists(d + "/result.json"):
+    # a drive.py trial (runs/<sweep>/trial_<hp>) keeps its result json in sweeps/<sweep>/results/hp<hp>_t<T>_<ts>.json
+    rj = [d + "/result.json"] if os.path.exists(d + "/result.json") else sorted(glob.glob(
+        "sweeps/%s/results/hp%s_t*.json" % (os.path.basename(os.path.dirname(d)), os.path.basename(d)[6:])))
+    if not rj:
         continue
-    j = json.load(open(d + "/result.json"))
+    j = json.load(open(rj[-1]))
     z = np.load(d + "/train_steps.npz")
     vs, vv = [], []
     for l in open(d + "/out_0.log", errors="replace"):
