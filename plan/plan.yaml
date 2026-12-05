@@ -78663,6 +78663,22 @@ entries:
       (RMS-normalized) a uniform gradient scale does not change the step, so the NLL''s 1/sigma^2 acts as per-event reweighting
       and as a larger mu-gradient against the sign BCE, not as a different lr; which of the two costs the MSE runs at 10^4
       is not tested.'
+  - at: '2026-12-05T14:52:47+00:00'
+    text: '2026-12-05 ~16:55 CET (owner aabfa5359368f2a84): (1) D837 (''1. Yes'', with D836): MSE lr+batch search for u u~
+      -> d d~ g V/B, scratch and pretrained (ltu_pre_vb_L22), D_train 10^2, 10^2.5, 10^3, 8 trials each, waves 3,3,2, TF32
+      off. Configs sweep/sweep_config_ltumk_shstd_{scrvb,ftLvb}msesrch_uubar_ddbarg_qcdborn_nlo_d{4,5,6}.yaml @6d6c11b5c (sweep/gen_ltu_uuddg.sh
+      --mse-search); they differ from the *srch twins only by training.heterosc_mu_only true, heterosc_select mu_mse, allow_tf32
+      false, the name and the DyHPO seed. DyHPO objective = best validation mu-MSE (base_experiment.py:1381-1383). Design
+      passed after one FIX (data_saving muonlymse prior; like-for-like seed-42 best against seed-42 best). Drive ltu_uuddg_msesrch_drive
+      (log ~/.local/share/ccorch/detached/20261205-154651_ltu_uuddg_msesrch_drive.log), target 1 h for 48 trials, ~7.5 GPU-h.
+      (2) Repo-reviewer block on train_curves.py (msefit cut to 10^3.5/10^4) fixed 8d3a46ffd: figs_uuddg/uuddg_msefit_curves_{scrvb,ftLvb}_d{4..8},
+      reviewer PASS; captions scratchpad caps_msefit3.json (check_caption OK). Kept validation mu-MSE, NLL 3 seeds vs MSE:
+      scratch 0.61-0.741 vs 0.505 (10^2), 0.39-0.492 vs 0.423, 0.0877-0.101 vs 0.112, 0.025-0.027 vs 0.0458, 0.00588-0.0117
+      vs 0.0187; pretrained 0.729-0.892 vs 0.603, 0.257-0.271 vs 0.24, 0.0824-0.0853 vs 0.0869, 0.0179-0.0236 vs 0.0356, 0.00508-0.00593
+      vs 0.0197 (data/uuddg_specs/uuddg_msefit_curves_*_d*.json). (3) Step 28: all 144 first-8 kept checkpoints of the 18
+      u u~ -> d d~ d4/d5 searches present (83 JZ, 56 CC, 5 lxplus; ls today); eval lists per search and site analysis/loop_transfer_uudd/data/totsel_lists
+      @b6e60f0e2 (transfer_read.py totsel lists/evals); the 3 lxplus-only trials copied to CC (detach ltu_totsel_lxcopy);
+      design under review.'
   handoff:
     state: '2026-12-05 evening (owner a99f9f34f7cd84c98, closing near 280k context). (1) Step 37 (D831, MSE fully then sigma
       refit) read and figured: 10 runs FA-jeanzay-c764e179 -53344391 -ca1841dd -b1bba22c -897ed29b (scratch d4..d8), -3ea9bd3e
