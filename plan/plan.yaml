@@ -87183,6 +87183,17 @@ entries:
     sources: D821 and D828 (Joaquin's words, site decisions); the truth read limits.json @7429a9f1e for which pairs matter
       ([[6,6]]); CLAUDE.md Clusters and jobs (a launch-path change is checked by one CPU job through config composition, model
       build and a forward and backward pass); the pool windows from analysis/loop_r/limits.py POOLS.
+    passed_at: '2026-12-05T00:57:03+00:00'
+    reviewer: 'CPU launch-path check of data.loop_threshold_inputs: one CPU job, required by the launch-path rule (D395/D734),
+      no comparison so no control or seed spread needed; read recipes/loop_r_threshold_check.yaml (four 2->2 one-loop pools
+      at limits.py windows), config/amplitudes.yaml loop_threshold_inputs/pairs [[6,6]], scripts/job_config_smoke*.sh (fixed_params
+      of the ltumk V/B scratch config, HETEROSC, CLI overrides win, 2000 events, sigma stage and plots), the experiment.py
+      log lines the outcome reads (''loop_threshold_inputs: <pool>: ...'', ''loop_threshold_inputs ON: N order column(s)'')
+      exist at 532080938; expected cuts checked by hand: d d~ and Z g keep the s-channel top-pair cut (2 m_t inside 25-1000,
+      96-1000), Z g''s Z-leg cut is constant and its gluon cut not a 6-6 pair, Z Z has no top line, t t~ window starts above
+      2 m_t (345.00000001725 > 344.99992); YES and NO both stated, thresholds none beyond the window arithmetic. Searched
+      results.tex/plan/decisions for ''internal threshold'', ''threshold input'', ''loop_threshold'' (design''s search, D821,
+      D828): no earlier input.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
