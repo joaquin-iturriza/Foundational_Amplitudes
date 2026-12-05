@@ -86561,6 +86561,12 @@ entries:
       d d~ lacked NO branches, and the threshold read did not show it can resolve |B| = pi on the real per-event spread (d
       d~ g spread 13)'
     at: '2026-12-05T00:32:13+00:00'
+  - tried: switched soft cross term w = 1/(1+(x_g/0.1)^4) on e+e- -> c c~ g (truth read 7429a9f1e)
+    why: 'soft-window L^2 coefficient of V/B - U_dl - w cross is -6.16 +- 0.72, worse than V/B - U_dl''s -2.71 +- 0.64 and
+      far from the unswitched term''s -0.058 +- 0.012 (bar: <= 0.058 + 3 x 0.73); the switch at x0 = 0.1 cuts the term off
+      inside the soft window itself (w = 0.5 at x_g = 0.1). The unswitched term''s V/B - U is flat (11.3-11.9) for x_g in
+      0.07-0.6 and only rises above x_g 0.7 (to 38 at 0.97)'
+    at: '2026-12-05T00:37:41+00:00'
   asks:
   - ask: 'Scope: start an R-like loop target entry?'
     at: '2026-12-04T17:42:14+00:00'
