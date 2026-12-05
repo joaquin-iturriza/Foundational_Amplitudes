@@ -258,6 +258,15 @@ def submit_prebuilds(sweep_dirs, dry_run=False):
     return sweep_dep
 
 
+def _variant_flags(script):
+    """The site's GPU-model placement of a trial script (siteconf.variant_flags), as sbatch flags beating its header."""
+    try:
+        with open(script) as f:
+            return siteconf.variant_flags(f.read())
+    except OSError:
+        return []
+
+
 def squeue_states():
     """Return {job_id(str): state(str)} for the current user's jobs.
 
@@ -468,6 +477,7 @@ def submit_sweeps(sweep_dirs, weight=None, registry=DEFAULT_REGISTRY, dry_run=Fa
             deps.append("afterany:" + ":".join(prev))
         if deps:
             cmd.append("--dependency=" + ",".join(deps))
+        cmd += _variant_flags(script)
         cmd.append(script)
         try:
             out = _run(cmd, dry_run=dry_run)
@@ -635,6 +645,7 @@ def _submit_chained(new_items, reg, registry, sweep_dep, capacity, dry_run):
             cmd = ["sbatch", "--parsable", f"--nice={nice}"]
             if deps:
                 cmd.append("--dependency=" + ",".join(deps))
+            cmd += _variant_flags(script)
             cmd.append(script)
             try:
                 out = _run(cmd, dry_run=dry_run)

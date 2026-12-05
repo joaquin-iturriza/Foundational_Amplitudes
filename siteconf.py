@@ -13,6 +13,8 @@ names a cluster. The site is CCORCH_SITE when `site submit` exported it, else
 sniffed from this file's own location. Nothing here hardcodes a path.
 """
 import os
+import re
+import time
 
 import yaml
 
@@ -53,7 +55,7 @@ CPU = dict(_S.get("cpu") or {})
 RESULTS_DIR = _S.get("results_dir", SWEEP_DIR)
 
 # job-owned cluster keys: these may legitimately appear in a sweep config
-JOB_KEYS = ("time", "cpus_per_task", "request_gpus", "auto_submit", "mem")
+JOB_KEYS = ("time", "cpus_per_task", "request_gpus", "auto_submit", "mem", "gpu_min_mem", "variant")
 # site-owned: never in a sweep config; always from here
 SITE_KEYS = ("scheduler", "partition", "account", "qos", "gres", "gpu_flag", "constraint",
              "max_cpus_per_gpu", "python_bin")
@@ -181,8 +183,82 @@ def slurm_header(cluster, job_name, out, err, extra=()):
     if CLUSTER.get("mem") is not None:          # site accepts/needs --mem
         lines.append("#SBATCH --mem=%s" % (cl.get("mem") or CLUSTER["mem"]))
     lines += ["#SBATCH --output=%s" % out, "#SBATCH --error=%s" % err]
+    # a job's own demands on the GPU model, read by variant_flags at submission (comments: sbatch ignores them)
+    if cl.get("gpu_min_mem"):
+        lines.append("# gpu-min-mem: %s" % cl["gpu_min_mem"])
+    if cl.get("variant"):
+        lines.append("# variant: %s" % cl["variant"])
     lines += list(extra)
     return "\n".join(lines) + "\n"
+
+
+def _gb(v, default):
+    m = re.match(r"\s*([\d.]+)\s*([GM]?)", str(v or ""))
+    return default if not m else float(m.group(1)) * (1 if m.group(2) != "M" else 1 / 1024.0)
+
+
+def _secs(t):
+    d, _, t = str(t).rpartition("-")
+    p = [int(x) for x in t.split(":")] + [0, 0]
+    return int(d or 0) * 86400 + p[0] * 3600 + p[1] * 60 + p[2]
+
+
+_VARIANT_CHOICE = {}
+
+
+def variant_flags(script_text, estimate=None):
+    """sbatch flags (partition, account, constraint, exclude) of the GPU-model variant (sites.yaml cluster.variants)
+    a job script should go to; [] when the site has none. Same rule as `site submit`: the variant the script pins
+    (`# variant: a100`), else those holding its `# gpu-min-mem:`, else the one `sbatch --test-only` says starts sooner
+    (none answering: the first listed). Command-line flags beat the script's in-header ones. `estimate(flags)` returns a
+    start time or None (default: sbatch --test-only); the choice is kept 5 min per request shape."""
+    vs = CLUSTER.get("variants") or {}
+    if not vs or "--gres" not in script_text and "--gpus" not in script_text:
+        return []
+    def tag(k):
+        m = re.search(r"^#\s*%s:\s*(\S+)" % k, script_text, re.M)
+        return m.group(1) if m else None
+    def sb(k):
+        m = re.search(r"^#SBATCH\s+--%s[= ]+(\S+)" % k, script_text, re.M)
+        return m.group(1) if m else None
+    gmin = _gb(tag("gpu-min-mem"), 0)
+    ok = [k for k, v in vs.items() if _gb(v.get("gpu_mem"), 1e9) >= gmin]
+    if tag("variant") in vs:
+        ok = [tag("variant")]
+    if not ok:
+        raise ValueError("no GPU variant holds gpu-min-mem %s" % tag("gpu-min-mem"))
+    def flags(k):
+        v = vs[k]
+        return (["--partition=" + v["partition"], "--account=" + v["account"]] + (["-C", v["constraint"]] if v.get("constraint") else [])
+                + (["--exclude=" + v["exclude"]] if v.get("exclude") else []))
+    if len(ok) > 1:
+        shape = (sb("gres") or sb("gpus"), sb("time"), sb("cpus-per-task"), tuple(ok))
+        hit = _VARIANT_CHOICE.get(shape)
+        if hit and time.time() - hit[0] < 300:
+            ok = [hit[1]]
+        else:
+            est = {}
+            for k in ok:
+                t = (estimate or _test_only)(flags(k) + ["--gres=gpu:%s" % (sb("gres") or "gpu:1").split(":")[-1],
+                                                           "--cpus-per-task=%s" % (sb("cpus-per-task") or 8),
+                                                           "--time=%s" % (sb("time") or "01:00:00")])
+                if t is not None:
+                    est[k] = t
+            ok = [min(est, key=est.get)] if est else ok[:1]
+            _VARIANT_CHOICE[shape] = (time.time(), ok[0])
+    return flags(ok[0])
+
+
+def _test_only(flags):
+    """Start time (epoch s) SLURM estimates for one job with these flags, or None."""
+    import subprocess
+    try:
+        out = subprocess.run(["sbatch", "--test-only", *flags, "--wrap", "true"], capture_output=True, text=True,
+                             timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    m = re.search(r"to start at (\d{4}-\d\d-\d\dT[\d:]+)", out.stdout + out.stderr)
+    return time.mktime(time.strptime(m.group(1), "%Y-%m-%dT%H:%M:%S")) if m else None
 
 
 def cpu_header(job_name, out, err, cpus=32, time="04:00:00", extra=()):
