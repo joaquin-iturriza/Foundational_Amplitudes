@@ -72442,6 +72442,12 @@ entries:
     answers_after: '2026-12-05T15:02:11+00:00'
     covers:
     - loop_transfer_uudd
+  - said_at: '2026-12-05T15:03:54.981000+00:00'
+    text: The small training sets.
+    decision: D841
+    answers_after: '2026-12-05T15:02:11+00:00'
+    covers:
+    - loop_transfer_uudd
   decisions:
   - D628
   - D736
@@ -72453,6 +72459,7 @@ entries:
   - D820
   - D837
   - D840
+  - D841
   next:
     28: 'Sign-head selection, attempt 2: cause found and fixed for later runs (130013a48: a single-process run validates through
       base _validate, whose val_loss is the training loss, magnitude NLL + sign_loss_weight x sign BCE, plus reg; experiment._validate
@@ -73006,6 +73013,8 @@ entries:
     blocks: the MSE search (step 37)
     blocks_steps:
     - 37
+    answered_at: '2026-12-05T15:03:54.981000+00:00'
+    decision: D841
   - ask: 'Scope: your words of 2026-12-05 ''The searches should be in the shorter runs'' (D836): does ''shorter runs'' mean
       fewer training steps per run, or only the small D_train (10^2, 10^2.5, 10^3) at their usual steps (2816/4576/8000)?
       The MSE lr+batch search you approved at 14:34 waits on it.'
