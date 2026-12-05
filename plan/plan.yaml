@@ -77474,7 +77474,7 @@ entries:
       sign head selection, sign_loss_weight, objective: val_total, totsel, BCE in results.tex, the plan entry and site decisions;
       results.tex ~15250 (6939d77) and ~6729 are now named.'
   step_waits:
-    '28': agent af6409046515a8459 (design-reviewer); detach ltu_totsel_lxcopy
+    '28': FA-ccin2p3-837af248 FA-ccin2p3-6eadc466 FA-ccin2p3-a4abea8d FA-ccin2p3-3e9cd4df
     '37': detach ltu_uuddg_msesrch_drive3
   targets:
   - batch: ltuudd_vob_born
@@ -78892,7 +78892,7 @@ entries:
     '17': '2026-12-04T04:47:24+00:00'
     '26': '2026-12-04T07:55:49+00:00'
     '27': '2026-12-04T10:34:15+00:00'
-    '28': '2026-12-05T14:52:12+00:00'
+    '28': '2026-12-05T15:16:28+00:00'
     '30': '2026-12-04T18:46:18+00:00'
     '29': '2026-12-04T12:41:05+00:00'
     '32': '2026-12-04T15:51:42+00:00'
