@@ -82152,9 +82152,13 @@ entries:
       driver catcase_lr_fullT_drive21, queued at nice 100000 by D833)
     '10': FA-jeanzay-4dd2f23b FA-jeanzay-c590a334 FA-jeanzay-d594fc59 FA-jeanzay-683a7b39 (catalog_v4 extension trials, driver
       catcase_lr_fullT_drive21, nice 100000 by D833)
-    '11': FA-jeanzay-99dbad58 FA-jeanzay-8bfd7298 (catalog_v4 QN and pID seed-42 zero-shot reads; then interp_read.py --reads
-      v4_qn:42=$SCRATCH/zz_catcase_read_runs_catcase_s42_from_cc_v4_qn_trial_1333 --reads v4_pid:42=..._v4_pid_trial_1333
-      on Jean Zay as a CPU job or after fetching the npz)
+    '11': 'E18564 (FA-jeanzay-99dbad58 and FA-jeanzay-8bfd7298 finished: 385 ZERO_SHOT records each = every b-free probe,
+      2 lines with "error" each, not yet read); next: read those 2 errors (site logs <run> -n 100000 | grep error), then on
+      Jean Zay: site run --job --timeout 1800 jeanzay FA -- "python analysis/catalog_case/interp_read.py --reads v4_qn:42=$SCRATCH/zz_catcase_read_runs_catcase_s42_from_cc_v4_qn_trial_1333
+      --reads v4_pid:42=$SCRATCH/zz_catcase_read_runs_catcase_s42_from_cc_v4_pid_trial_1333" (figures land in the JZ checkout''s
+      analysis/catalog_case/figs: bring them home or draw locally from data/interp_read.json), then hand back figs/interp_groups
+      and figs/interp_delta_<group> with captions opening with D834''s words, seed 42 only, catalog_v4 only, Daniel''s side
+      to follow; ack E18564'
   handoff:
     state: '2026-12-05 12:30 (owner a556dda892228b4fb, closed at context limit). Steps 8/10: lr searches extended to [c, 27c],
       6 trials, waves [3,2,1] (@0ac86b7a8; design passed 2026-12-05 after one FIX, `python3 tools/plan.py show catalog_case`).
@@ -82323,7 +82327,7 @@ entries:
     '9': '2026-12-05T12:35:58+00:00'
     '8': '2026-12-05T12:35:55+00:00'
     '10': '2026-12-05T12:35:56+00:00'
-    '11': '2026-12-05T14:20:46+00:00'
+    '11': '2026-12-05T14:39:25+00:00'
   brief_quotes:
   - text: The full priority is the storyline in the draft
     said_at: 2026-12-04T13:40
