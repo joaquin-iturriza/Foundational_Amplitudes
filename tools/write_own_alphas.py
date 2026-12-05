@@ -69,6 +69,8 @@ def main():
     # the pool's path (E5849: the store_tag 1e4 train pools were missed, the catalog's 1e5 pool got the sidecar check)
     mg.register_recipe_processes(spec["processes"], default_sampling=spec.get("sampling"))
     for p in spec["processes"]:
+        if mg.is_kit(p["name"]):
+            continue   # a KIT pool's sidecar is kit_hardps.ensure_alphas's, written when datagen builds it
         lo, hi = p["sqrts"]
         for role in a.roles:
             # the pool this recipe entry trains on, by its exact path (a shaped pool carries its sampling tag in its
