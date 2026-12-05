@@ -72970,7 +72970,7 @@ entries:
     - 37
   owner:
     agent: a99f9f34f7cd84c98
-    state: working
+    state: closed
     since: '2026-12-05T13:23:32.674000+00:00'
     state_at: '2026-12-05T14:28:09.747000+00:00'
     context: 276603
@@ -78443,30 +78443,35 @@ entries:
       and as a larger mu-gradient against the sign BCE, not as a different lr; which of the two costs the MSE runs at 10^4
       is not tested.'
   handoff:
-    state: '2026-12-05 (written by a99f9f34f7cd84c98 from owner ad68eeafc6d32a159''s last two reports, spool 1796472145/1796473613_ad68eeafc6d32a159).
-      (1) Step 37 (D831, MSE fully then sigma refit): 10 runs on Jean Zay via scripts/job_rerun_trial.sh, run dirs <best trial>_rerunmse,
-      overrides training.heterosc_mu_only=true training.heterosc_select=mu_mse, allow_tf32 false; scratch d4..d8 FA-jeanzay-c764e179
-      -53344391 -ca1841dd -b1bba22c -897ed29b, fine-tune d4..d8 FA-jeanzay-3ea9bd3e -0288c0b1 -ba9f5101 -a5166eeb -91f9f48a.
-      run.py sigma_stage_cfg after mu_only: f41a2be5e (tests/test_start_only_keys.py::test_sigma_stage_after_mu_only_run);
-      read/curve arms scrvbmse/ftLvbmse and train_curves.py uuddg-msefit at 4617c9645. CPU checks FA-ccin2p3-249f7972, -19493011,
-      -d89172bc passed. Next: LTR_SITE=jeanzay uuddg_read.py collect, train_curves.py uuddg-collect, uuddg_read.py read, train_curves.py
-      uuddg-msefit; figures with captions opening with D831''s words and the TF32 difference (controls allow_tf32 true, MSE
-      runs false). (2) 10^4 fine-tune seeds 43/44 moved from CC (jobs 65939371/2 cancelled) to Jean Zay: FA-jeanzay-053e7900,
-      -66efd56e; steps 35, 36 and the 10^4 fine-tune verdict of step 37 wait on them. (3) Step 34: 314 of 315 _smix retrains
-      done, the last moved CC FA-ccin2p3-190e52ab -> FA-jeanzay-50b7407f; 18 eval_delta jobs over the 314 (chunk lists scratchpad
-      smixev_*) plus FA-jeanzay-858ca6fa for the last; next LTR_FAM=ltumk_smix_ LTR_SITE=jeanzay transfer_read.py collect,
-      then the read. (4) Hook incident I-2b02a95f opened for submit_guard launch_check (fixed ac3cd4f8f per coordinator);
-      E18454 not acked. Jean Zay free disk at submission: not checked.'
-    decisions: 'Joaquin''s: D831, D829/D830, D824/D825, D820, D799/D818. Mine (ad68eeafc6d32a159): MSE run as heterosc_mu_only
-      with mu_mse selection, not loss=MSE (loss=MSE child cannot load the HETEROSC parent readout, base_experiment.py:1634;
-      MSE val_loss includes sign BCE, 130013a48); three long-pending CC runs moved to Jean Zay; 314 evals laid out as 18 jobs
-      to finish in one wave'
-    ruled_out: searches on the mixture pools (D799); loss=MSE for step 37 (parent readout)
-    running: step 37 10 runs, FA-jeanzay-053e7900, -66efd56e, FA-jeanzay-50b7407f, 18 smix eval_delta jobs + FA-jeanzay-858ca6fa
-      (all Jean Zay)
+    state: '2026-12-05 evening (owner a99f9f34f7cd84c98, closing near 280k context). (1) Step 37 (D831, MSE fully then sigma
+      refit) read and figured: 10 runs FA-jeanzay-c764e179 -53344391 -ca1841dd -b1bba22c -897ed29b (scratch d4..d8), -3ea9bd3e
+      -0288c0b1 -ba9f5101 -a5166eeb -91f9f48a (pretrained), all COMPLETED with RUN_DONE and EVAL_DELTA_DONE (site logs). uuddg_read.py
+      read @2e70b2e67 (data/uuddg_read.json): test med|ln(|V_pred|/|V_true|)| NLL 3-seed median vs MSE seed 42, scratch 0.556/0.383/0.0898/0.0277/0.0095
+      vs 0.342/0.281/0.0806/0.0484/0.0299, pretrained 0.657/0.288/0.0834/0.0248/0.0074 vs 0.516/0.216/0.0716/0.0436/0.0315
+      at 10^2..10^4: MSE better beyond the band at 10^2, 10^2.5 (both) and 10^3 (scratch), 1.7-4.2x worse at 10^3.5, 10^4,
+      where its minimum validation (mu-y)^2 is also higher (data/uuddg_curves.json). TF32: all NLL runs on except ftLvbsrch16k
+      d8 trial_1844_r1_reruns43/44, all MSE runs off (`site run jeanzay FA -- grep -H allow_tf32 runs/ltumk_shstd_*srch*_uubar_ddbarg_qcdborn_nlo_d*/trial_*/config.yaml`).
+      heterosc_mu_only path checked (experiment.py:4978-4981; configs heterosc_mu_only true, sigma_only false, freeze_blocks
+      []; log FA-jeanzay-897ed29b lr 0.01152835, warmup 1600, 16000 iterations). Figures figs_uuddg/uuddg_mse_curve.png (sent
+      to Joaquin), uuddg_msefit_curves_{scrvb,ftLvb}.png redrawn 1x2 at 10^3.5/10^4 (train_curves.py uuddg-msefit, 4d5f9b4a3;
+      captions scratchpad caps_msefit2.json), uuddg_mse_{delta,region,kin}_* held until Joaquin asks. Step 37 is held by the
+      open ask on an MSE-arm lr+batch search, ~19 GPU-h (`python3 tools/plan.py show loop_transfer_uudd`). (2) Step 34 done:
+      315/315 _smix retrains read (LTR_FAM=ltumk_smix_ transfer_read.py read @eac7bdd0c, data/transfer_read_smix.json), figures
+      figs_smix/ltr_smix_<target>.png (transfer_read.py smixfig c77edf427, captions scratchpad caps_smix.json); verdicts in
+      the finding of 2026-12-05. (3) Steps 35, 36 dropped as done: D820 10^4 pretrained cell now 3 seeds, 0.0074 [0.0068-0.0081]
+      (data/uuddg_read.json @2e70b2e67, reruns FA-jeanzay-053e7900, -66efd56e); redraws uuddg_srch_curve.png and uuddg_srch_train_curves_d8.png
+      handed back to the main session (whether sent: not checked). Step 28 waits behind step 29 per its own text (`python3
+      tools/plan.py show loop_transfer_uudd`).'
+    decisions: 'Joaquin''s: D831 (''try once''), D829/D830, D824/D825, D820, D799/D818. Mine: the MSE-arm search asked, not
+      run, because D831 says try once (the passed design routes it to Joaquin); delta/truepred plots draw each arm''s line
+      style (fd1fa7cec); collect reads trial_N_r1 when trial_N has no preds (653a10ef5); smix read drops _T43 copies of arms
+      without a parent control (e758bc5c6)'
+    ruled_out: 'an effective-lr reading of the NLL/MSE gap: MuonAdamW makes a uniform gradient scale irrelevant; the NLL acts
+      as per-event 1/sigma^2 reweighting and changes the mu vs sign-BCE balance (not tested which matters)'
+    running: none
     files: analysis/loop_transfer_uudd/uuddg_read.py, analysis/loop_transfer_uudd/train_curves.py, analysis/loop_transfer_uudd/transfer_read.py,
-      scripts/job_rerun_trial.sh, run.py
-    written: '2026-12-05T13:24:42+00:00'
+      analysis/loop_transfer_uudd/data/uuddg_read.json, analysis/loop_transfer_uudd/data/transfer_read_smix.json, tools/plot.py
+    written: '2026-12-05T14:29:48+00:00'
   step_why:
     28:
       feeds: whether pretraining lowers the data needed for one-loop u u~ -> d d~, read on properly selected cells
