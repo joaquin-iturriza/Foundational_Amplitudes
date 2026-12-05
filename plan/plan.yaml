@@ -88432,7 +88432,7 @@ entries:
     - 3
   owner:
     agent: ad630e5f37ceaccc5
-    state: working
+    state: closed
     since: '2026-12-05T18:27:14+00:00'
     state_at: '2026-12-05T21:58:17+00:00'
     context: 268218
@@ -90483,14 +90483,19 @@ entries:
     start: '2026-12-05T21:04:10+00:00'
     at: '2026-12-05T21:04:10+00:00'
   handoff:
-    state: 'Owner ad630e5f37ceaccc5 closing at ~265k, 2026-12-05 ~23:35 CET. (1) Step 13 (threshold-input arm, step 5''s NO
+    state: 'Owner ad630e5f37ceaccc5 closing at ~285k, 2026-12-06 ~00:10 CET. (1) Step 13 (threshold-input arm, step 5''s NO
       branch): 5 DyHPO searches done, 16/16 trials each, 0 failed (`grep '': done'' ~/.local/share/ccorch/detached/20261205-193425_m13_thr_search_drive.log`).
-      The 15 best reruns lr_m13_vbthr_* (analysis/loop_r/chunks, @51ee2b0e1) are out on Jean Zay (detach logs ~/.local/share/ccorch/detached/20261205-222148_m13_reruns_submit2.log
-      and 20261205-222421_m13_reruns_submit3.log, M5RUN/M5EVAL lines; the first attempt m13_reruns_submit failed at site sync''s
-      push timeout, E19028; the second stopped after 7 runs on a stale-checkout refusal, E19029, the rest went with --allow-stale):
-      runs FA-jeanzay-1dfba3ca 4a9e2c34 6c25e1e9 799f2db8 7c6114e3 97c3baff 9999751e 9b4550f3 a7e7efa9 bc48c9c0 c9660006 cec7f0c2
-      edc28d75 f70dff26 fa615404 (recorded --intermediate), each with an eval_delta job afterok; step 13 waits on the 15 evals
-      (`python3 tools/plan.py show loop_r`). When they end: `.venv-cpu/bin/python analysis/loop_r/matched.py collect --step
+      The 15 best reruns lr_m13_vbthr_* (analysis/loop_r/chunks, @51ee2b0e1) went out on Jean Zay (detach logs ~/.local/share/ccorch/detached/20261205-222148_m13_reruns_submit2.log,
+      20261205-222421_m13_reruns_submit3.log). 7 COMPLETED (FA-jeanzay-1dfba3ca 4a9e2c34 799f2db8 9999751e 9b4550f3 a7e7efa9
+      bc48c9c0) with evals ed317cd8 1c5cda13 277420a8 d0b09735 ee1f95a0 84163e7b fae62c8c; 8 FAILED with OSError Errno 122
+      Disk quota exceeded writing train_steps.tmp.npz (`site logs FA-jeanzay-97c3baff -n 100000`; also 6c25e1e9 7c6114e3 c9660006
+      cec7f0c2 edc28d75 f70dff26 fa615404 = d6_s42 d6_s44 d7_s42/43/44 d8_s42/43/44): Jean Zay /lustre/fswork inodes 500000/500000
+      (`site run jeanzay FA -- bash -c ''df -i $WORK''`), not stale code; their 8 evals cancelled (E19097). `site pick FA
+      --jobs 8 --hours 0.45 --mem 16G` (no Jean Zay) gives CC done in ~65.9 h, so the 8 wait for fswork inodes on Jean Zay
+      (a site incident reported to the main session). Next: when inodes are free, `site pick FA --jobs 8 --allow-jeanzay`,
+      then `GLOBS=''analysis/loop_r/chunks/lr_m13_vbthr_*.txt'' STEP=13 SKIP=''_d4_|_d5_|_d6_s43'' EXTRA=''--no-sync --allow-stale''
+      bash analysis/loop_r/chunks_check/m5_submit.sh jeanzay` (drop --allow-stale after a sync), record the runs --intermediate
+      and their evals, and wait on the evals. When they end: `.venv-cpu/bin/python analysis/loop_r/matched.py collect --step
       13` (a Jean Zay CPU job: call again until it prints collected 30 of 30; a premature call at ~23:12 submitted job ccj_74c4a05efe68
       before the reruns existed: if the first call after the evals reads that stale result with 15 of 30, call again), then
       `read --step 13` and `plot --step 13` (@e4ec06cf5; figs m13_W2mt_vs_D_*, m13_shat10_*_d4/_d8, m13_med_vs_D_*, m13_region_*,
@@ -90508,11 +90513,11 @@ entries:
       10% of an edge); step 3 Part C read as held by D838 and asked, not run; c c~ g K_soft d8 seed 42 (FA-jeanzay-2c30d354,
       val loss -3.07 vs -5.0) kept in the read and listed apart, not rerun.'
     ruled_out: float64 as the reason K helps on KIT and not on our pools (step 12 branch d, pairs_step2d.json)
-    running: 15 lr_m13_vbthr reruns and their 15 eval_delta jobs on Jean Zay (run ids in --state)
+    running: 7 eval_delta jobs of the completed step-13 reruns on Jean Zay (ids in --state); the 8 failed reruns not resubmitted
     files: analysis/loop_r/matched.py, analysis/loop_r/matched_runs.py, analysis/loop_r/curves.py, analysis/loop_r/chunks_check/m5_submit.sh,
       analysis/loop_r/chunks_check/m3_eval.sh, analysis/loop_r/data/matched_step3.json, analysis/loop_r/data/pairs_step2d.json,
       sweep/sweep_config_ltumk_shstd_scrvbthr_uubar_ddbar_qcdborn_nlo_d*.yaml
-    written: '2026-12-05T21:28:34+00:00'
+    written: '2026-12-05T22:06:31+00:00'
   findings:
   - at: '2026-12-05T01:49:20+00:00'
     text: 'Step 8 done, design''s YES on every pool: colour-correlated Born sidecars <pool>.cc_born.npy written on CC for
