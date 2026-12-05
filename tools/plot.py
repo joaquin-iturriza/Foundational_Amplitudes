@@ -21,7 +21,7 @@ kind "metric": records {arm, x, y, yerr? (a value, or [below, above])}; each arm
   (the figure's height in inches, for a long legend), xspan {lo, hi, label} (a shaded x range in the legend).
 kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, two panels: its histogram (log counts) and
   P(|Delta| > eps) against eps, each run's median |Delta| marked at P = 1/2. Records {arm, edges, counts, eps, exceed,
-  med_abs}; key eps_xlim ([lo, hi]) on the right panel.
+  med_abs}; key eps_xlim ([lo, hi]) on the right panel; eps_linear: P on a linear axis (0..1).
 kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
   median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
 kind "panels": one row of panels sharing y, records {panel, arm, x, y}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel}], panel_loc,
@@ -138,10 +138,14 @@ def delta(ps, spec, recs):
     a.set_yscale("log")
     a.set_xlabel("$" + spec.get("delta", DELTA) + "$")   # "delta": the symbol of another target (e.g. V)
     a.set_ylabel("events per bin")
-    b.set_xscale("log"); b.set_yscale("log")
+    b.set_xscale("log")
     if spec.get("eps_xlim"):
         b.set_xlim(*spec["eps_xlim"])
-    b.set_ylim(pmin / 3, 2.0)   # the y range ends at the smallest drawn P, not at autoscale's empty decades
+    if spec.get("eps_linear"):   # linear P around the median: arms whose medians differ by < 2x separate there
+        b.set_ylim(0, 1.02)
+    else:
+        b.set_yscale("log")
+        b.set_ylim(pmin / 3, 2.0)   # the y range ends at the smallest drawn P, not at autoscale's empty decades
     b.set_xlabel(r"$\epsilon$")
     b.set_ylabel(r"$P(|\Delta|>\epsilon)$")
     b.plot([], [], "o", color=ps.C.grey, label=r"$\mathrm{med}\,|\Delta|$ at $P=1/2$")
