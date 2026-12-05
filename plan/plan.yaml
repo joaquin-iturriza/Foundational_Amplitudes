@@ -87866,6 +87866,8 @@ entries:
       baseline''s best HPs, as step 2'
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
+    '3': 'detach lr_kfac_partA_drive (pid 1135599, log ~/.local/share/ccorch/detached/20261205-041714_lr_kfac_partA_drive.log):
+      Part A''s 10 V/B searches; then the widen check and Part B'
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '2': '2026-12-05T00:34:51+00:00'
@@ -87877,6 +87879,7 @@ entries:
     '9': '2026-12-05T00:44:14+00:00'
     '10': '2026-12-05T00:44:17+00:00'
     '11': '2026-12-05T01:14:51+00:00'
+    '3': '2026-12-05T03:17:54+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
