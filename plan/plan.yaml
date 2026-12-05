@@ -77200,6 +77200,27 @@ entries:
     sources: band <- each NLL cell's measured 3-seed max/min (uuddg_read.json); >= 2 of 3 D <- D746's rule (transfer_read.py:19)
       at the three D of D836; 8 trials, waves 3,3,2, both arms, d4-d6 <- D837 with D836; TF32 off <- D829, D830; best against
       best on med|ln| <- CLAUDE.md feature rule and D613; cost <- D837 (~9 GPU-h asked), D824/D825
+    fix_at: '2026-12-05T14:44:03+00:00'
+    fix: '(check 5, prior) The prior says no earlier MSE search and cites only fig:het23/fig:het_mumse, but the data-saving
+      entry already ran this exact comparison on other processes: the one-change mu-only MSE test (training.heterosc_mu_only=true,
+      heterosc_select mu_mse, 8-trial DyHPO searches dsave_muonlymse_{scr,ft}_epem_ttx_d7_t8500 and _ee_uu_nlo_d{7,8}_t8500
+      against the searched HETEROSC controls dsave_s2_scr/dsave_s4_ft; finding 2026-11-12 16:45 CET, lr_centre_readout.py
+      --test muonly, data @0608a929, analysis/data_saving/data/lr_centre_readout_muonly.json): t t~ LO D=3162 best val mu-MSE
+      4.1e-8 mu-only vs 8.5e-9 HETEROSC (scratch), 4.9e-8 vs 8.2e-9 (fine-tune), u u~ V D=1e4 fine-tune 2.1e-6 vs 3.5e-7,
+      i.e. searched mu-only ~5x worse at the minimum at D >= 10^3.5, plus the same entry''s fixed-HP read (mu-only 50x/37x
+      worse on scratch). Add it to prior with its numbers and say what this design adds (u u~ -> d d~ g, test med|ln|, short
+      D where the NLL keeps early checkpoints) and how it bears on the expected outcome. Terms searched: heterosc_mu_only,
+      mu-only, muonlymse, MSE arm, msesrch, uubar_ddbarg in docs/results.tex, plan/plan.yaml, sweeps_local, site decisions.
+      (check 1, matched selection) The MSE arm is read at its seed-42 best of 8 (selected on that seed''s validation, so carrying
+      the winner''s bias) against the NLL cell''s 3-seed median, two of whose seeds are unselected reruns. Put the like-for-like
+      read first: MSE seed-42 search best against the NLL seed-42 search best (both best-of-8 at seed 42, in uuddg_read.json),
+      with the NLL 3-seed median [min,max] beside it and the same band rule; no new runs. Everything else checked holds: configs
+      @6d6c11b5c differ from their *srch twins only in heterosc_mu_only, heterosc_select mu_mse, allow_tf32 false, name and
+      DyHPO seed (diffed all 6); 8 trials, 3 start-up, lr+batch space identical to the twins; D831 ratios 1.63/1.36/1.11 and
+      1.27/1.33/1.16 and bands 1.355/1.191/1.025, 1.158/1.263/1.168 confirmed in uuddg_read.json @2e70b2e67; DyHPO objective
+      = best mu-MSE under heterosc_select mu_mse (base_experiment.py:1369-1383, run_trial._objective_value); scope matches
+      the ask D837 answered (plan ask 14:32: d4-d6, both arms, 8 trials, ~9 GPU-h); Jean Zay free disk 4.8 TB read now against
+      ~0.4 GB (state it in the design).'
   step_waits:
     '28': step 31
   targets:
