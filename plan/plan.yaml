@@ -88630,3 +88630,14 @@ entries:
       x10 to [3.25e-4, 3.25e-2] with 16 trials (18752040f), drive detach lr_kfac_zg_d5_widen. Step 2''s 45 V/B runs submitted
       on Jean Zay (site pick: 45 on jeanzay), the K-forward CPU smoke on u u~ -> d d~ passed (FA-ccin2p3-8de9bdb3 SMOKE_EXIT
       0).'
+  - at: '2026-12-05T05:52:26+00:00'
+    text: '2026-12-05 ~08:20 CET. Design of 05:41 PASSED (design-reviewer aab25b1607200cacb, after one FIX: KIT arm pins data.diagram_skip_loop_lines=false
+      and diffs its config against FA-ccin2p3-18899982; K''s range logged per pool, experiment.py @49122fd62; step 12 read
+      with and without the abslog-floored events). Submitted: step 2 V/B 45 runs on Jean Zay (site pick 06:1x), step 2 V/B/K
+      45 runs and step 3 Part B 81 runs on CC packed 3 seeds a job (42 jobs, analysis/loop_r/chunks_cc @96e5684cd; site pick
+      at ~08:00 allotted all 126 to CC, est. done ~161 h, Jean Zay ''slurm says 170 h'' behind ~197 of our queued jobs; packing
+      keeps the batch under CC''s submit cap of 100). The step-2 arms therefore run on different GPUs (V/B on A100, V/B/K
+      on V100/H100): tf32 is on for A100/H100, a no-op on V100 (fa-performance: on/off within run-to-run spread). Step 11
+      CPU check FA-ccin2p3-e3c649c7 (KIT t t~ V/B/K, 2 steps). Z g d5 widened search driving (detach lr_kfac_zg_d5_widen);
+      its 9 Part B runs go when it ends (matched_runs.py --step 3 --only lr_kfac_scrvb_uubar_Zg_nlo_d5). All three K-forward
+      CPU smokes passed (FA-ccin2p3-8de9bdb3, -b32d59dd, -9fab845f SMOKE_EXIT 0).'
