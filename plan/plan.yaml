@@ -88259,6 +88259,10 @@ entries:
       inside the soft window itself (w = 0.5 at x_g = 0.1). The unswitched term''s V/B - U is flat (11.3-11.9) for x_g in
       0.07-0.6 and only rises above x_g 0.7 (to 38 at 0.97)'
     at: '2026-12-05T00:37:41+00:00'
+  - tried: 'Step 5 at the V/B baseline HPs: threshold input s_tt - 4 m_t^2 on u u~ -> d d~, 30 runs (matched_step5.json @66f7dfc75)'
+    why: 'W_2mt pooled mean r -0.62 against seed spread 0.68: level by the passed bar, although the input lowers the window
+      error at every D (3.3x at 10^4); bulk level'
+    at: '2026-12-05T18:12:28+00:00'
   asks:
   - ask: 'Scope: start an R-like loop target entry?'
     at: '2026-12-04T17:42:14+00:00'
