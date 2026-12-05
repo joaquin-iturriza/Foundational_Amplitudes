@@ -634,6 +634,11 @@ class AmplitudeExperiment(BaseExperiment):
         self._internal_mass_pdgs = [int(p) for p in (self.cfg.data.get("internal_mass_pdgs", []) or [])]
         self._resonance_per_event = bool(self.cfg.data.get("resonance_per_event", False))
         self._offshell_per_event = bool(self.cfg.data.get("offshell_per_event", False))
+        # data.loop_threshold_inputs (plan loop_r, D821/D828): s_cut - (m_a+m_b)^2 of the loop's massive two-line cuts
+        self._loop_thr = bool(self.cfg.data.get("loop_threshold_inputs", False))
+        self._loop_thr_pairs = [list(p) for p in (self.cfg.data.get("loop_threshold_pairs", []) or [])]
+        assert not self._loop_thr or (self.cfg.data.get("source", "files") == "recipes" and self._loop_thr_pairs), \
+            "data.loop_threshold_inputs: the recipe path only, with data.loop_threshold_pairs set"
         # D506: a new training run with off-shellness carries the W; a fine-tune or warm start keeps its parent's columns
         ft = self.cfg.get("fine_tune", None) or {}
         assert not (self._offshell_per_event and self._use_internal_mass_scalars and self.cfg.get("train", True)
@@ -1113,6 +1118,103 @@ class AmplitudeExperiment(BaseExperiment):
         LOGGER.info(f"offshell_per_event: built propagator masks for {n_ok}/{len(names)} "
                     f"processes, pdgs {pdgs}")
         return by_proc
+
+    def _setup_loop_threshold_masks(self, names):
+        """Per-process internal-threshold cuts for data.loop_threshold_inputs (plan loop_r, D821, D828).
+
+        From each one-loop process's loop-diagram sidecar (tools/dump_diagrams.py, ``in_loop`` edges): every cut
+        through two loop lines of masses m_a + m_b > 0 whose |pdg| pair is listed in data.loop_threshold_pairs, as a
+        signed slot mask (s_cut = (Σ sign·p)²) and its threshold (m_a + m_b)², deduplicated over diagrams and the two
+        sides of the cut. Returns a list aligned with ``names`` of {column: [(mask, thr2)]}, None where the process
+        has no loop sidecar or unmappable legs."""
+        import json
+        from diagram_graphs import loop_threshold_cuts, leg_to_slot
+        import mg5_pipeline_final as _mg
+        pairs = [tuple(sorted(abs(int(x)) for x in p)) for p in self._loop_thr_pairs]
+        diagrams_dir = self.cfg.model.get("diagrams_dir", "data/diagrams")
+        if not os.path.isabs(diagrams_dir):
+            diagrams_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), diagrams_dir)
+        slot_map = getattr(self, "_slot_pdgs_by_name", {})
+        by_proc = []
+        for name in names:
+            path, slot_pdgs = self._resolve_diagram_path(diagrams_dir, name), slot_map.get(name)
+            # the internal b of a catalog_v4 one-loop pool is massless (MadLoop's loop_sm-no_b_mass, marked on the entry by
+            # beam_masses {}, the same set of virt entries); the table's b is 4.7
+            ent = _mg.PROCESSES.get(getattr(self, "_recipe_base_by_name", {}).get(name, name)) or {}
+            assert path is not None or ent.get("kind") != "virt", \
+                f"data.loop_threshold_inputs: one-loop {name} has no diagram sidecar (python tools/dump_diagrams.py --process ...)"
+            if path is None:
+                by_proc.append(None); continue
+            payload = json.load(open(path))
+            sub = payload["subprocesses"][0]
+            n_initial = sum(1 for leg in sub["external"] if leg["state"] == "in")
+            legmap = leg_to_slot(sub["external"], [int(x) for x in slot_pdgs or []], n_initial)
+            # a one-loop pool whose cuts cannot be placed on its slots would feed zeros without a trace
+            ok = len(payload["subprocesses"]) == 1 and len(legmap) == len(sub["external"])
+            assert ok or ent.get("kind") != "virt", \
+                f"data.loop_threshold_inputs: {name}'s sidecar {path} does not map onto its particle slots {slot_pdgs}"
+            if not ok:      # a tree process has no loop to cut
+                by_proc.append(None); continue
+            mo = {5: 0.0} if ent.get("beam_masses") == {} else None
+            n_part = len(slot_pdgs)
+            sel, seen = {}, set()
+            for g in sub["diagrams"]:
+                for legs, pair, thr2 in loop_threshold_cuts(g, mass_override=mo):
+                    if pair not in pairs:
+                        continue
+                    slots = frozenset(legmap[L] for L in legs)
+                    if 0 in slots:      # either side gives the same s_cut: keep the one without slot 0
+                        slots = frozenset(range(n_part)) - slots
+                    key = (slots, pair)
+                    if not slots or key in seen:
+                        continue
+                    seen.add(key)
+                    row = np.zeros(n_part)
+                    for s in slots:
+                        row[s] = -1.0 if s < n_initial else 1.0
+                    sel.setdefault(pairs.index(pair), []).append((row, float(thr2)))
+            by_proc.append(sel)
+        return by_proc
+
+    def _loop_threshold_columns(self, names, roles, store, phys, dimless):
+        """{(role, name): (N, n_pairs) s_cut - (m_a+m_b)^2} (divided by s_hat under dimensionless_inputs) for
+        data.loop_threshold_inputs. A cut is kept only where its threshold lies strictly inside the process's s_cut
+        range over every role (a cut fixed at an external mass never crosses it); of several kept cuts of one pair the
+        nearest to its threshold fills the column, as the off-shellness slot takes the nearest pole; 0 where none."""
+        masks = self._setup_loop_threshold_masks(names)
+        n_col = len(self._loop_thr_pairs)
+        out = {}
+        for i, name in enumerate(names):
+            sel = masks[i] or {}
+            pp = {r: phys(store[(r, name)]) for r in roles}
+            n_of = {r: pp[r].shape[0] for r in roles}
+            cols = {r: np.zeros((n_of[r], n_col)) for r in roles}
+            kept = []
+            for c, cuts in sel.items():
+                offs = {r: [] for r in roles}
+                for mrow, thr2 in cuts:
+                    sc = {}
+                    for r in roles:
+                        q = np.einsum("s,nsc->nc", mrow, pp[r])
+                        sc[r] = q[:, 0] ** 2 - (q[:, 1:] ** 2).sum(axis=1)
+                    lo = min(float(v.min()) for v in sc.values() if v.size)
+                    hi = max(float(v.max()) for v in sc.values() if v.size)
+                    if not lo < thr2 < hi:
+                        continue
+                    kept.append((self._loop_thr_pairs[c], np.flatnonzero(mrow).tolist(), round(thr2 ** 0.5, 3)))
+                    for r in roles:
+                        s_ev = store[(r, name)]["rs"] ** 2 if dimless else 1.0
+                        offs[r].append((sc[r] - thr2) / s_ev)
+                for r in roles:
+                    if offs[r]:
+                        o = np.stack(offs[r], axis=1)
+                        cols[r][:, c] = o[np.arange(n_of[r]), np.argmin(np.abs(o), axis=1)]
+            LOGGER.info(f"loop_threshold_inputs: {name}: "
+                        + (f"cuts (pair, slots, sqrt threshold GeV) {kept}" if kept else
+                           "no threshold inside the pool's range" if masks[i] is not None else "no loop sidecar"))
+            for r in roles:
+                out[(r, name)] = cols[r].astype(np.float64)
+        return out
 
     def _setup_pair_bias_specs(self, names):
         """Per-process propagator specs for the PAIRWISE attention bias
@@ -1960,6 +2062,7 @@ class AmplitudeExperiment(BaseExperiment):
                 f"frozen data stats were fitted with signedlog_scale_shift={_ss_stats}, "
                 f"this run sets {self._signedlog_scale_shift()}")
             LOGGER.info(f"Loaded frozen data stats from {stats_src}")
+            self._frozen_loop_thr_stats = stats.get("loop_threshold_stats")
             if ft_path is not None and not self.warm_start:
                 # the off-shellness input's column stats, kept so the backbone reads a propagator's
                 # off-shellness on the scale it was pretrained on (fine_tune.offshell_stats)
@@ -2041,6 +2144,8 @@ class AmplitudeExperiment(BaseExperiment):
             assert self._mom_np_dtype() == np.float32, ("data.memmap gathers float32 momenta (data_mmap.py); a "
                                                         "training.dtype=float64 run uses the in-memory path")
             from data_mmap import init_data_recipes_mmap
+            # shortcut: the threshold columns are built on the in-memory path only; extend data_mmap when a memmap run needs them
+            assert not self._loop_thr, "data.loop_threshold_inputs is built on the in-memory path only (data.memmap=false)"
             assert float(self.cfg.training.get("sign_near_weight", 1.0) or 1.0) <= 1, \
                 "training.sign_near_weight is built on the in-memory path only (data.memmap=false)"
             init_data_recipes_mmap(self, dict(
@@ -2369,6 +2474,8 @@ class AmplitudeExperiment(BaseExperiment):
                         and bool(self._internal_mass_pdgs) and not _want_offshell)
         offshell_masks = self._setup_offshell_masks(names) if _want_offshell else None
         role_offshell = []   # per-event propagator off-shellness (s_prop − M²)
+        role_thr = []        # data.loop_threshold_inputs: per-event s_cut - (m_a+m_b)^2, one column per pair
+        thr_cols = self._loop_threshold_columns(names, roles, store, _phys, _dimless) if self._loop_thr else None
         role_lrs = []        # per-event log10 sqrt(s_hat) (dimensionless_inputs)
         _alp_in = bool(self.cfg.data.get("alphas_input", False))
         role_alp = []        # per-event alpha_s (data.alphas_input)
@@ -2388,6 +2495,7 @@ class AmplitudeExperiment(BaseExperiment):
             ev_lrs = []          # dimensionless_inputs: log10 sqrt(s_hat) per event (GeV), for the mass feature
             ev_alp = []
             ev_offshell = []
+            ev_thr = []
             ev_factor = []
             ev_sign = []
             P_of = []
@@ -2475,6 +2583,8 @@ class AmplitudeExperiment(BaseExperiment):
                             idx  = np.argmin(np.abs(offs), axis=1)
                             cols[:, c] = offs[np.arange(N), idx]
                     ev_offshell.append(cols.astype(np.float32))
+                if thr_cols is not None:
+                    ev_thr.append(thr_cols[(role, name)])
                 rec.pop("com", None)            # its network momenta are in ds_parts; nothing reads it further
                 part_base += N * P
 
@@ -2498,6 +2608,8 @@ class AmplitudeExperiment(BaseExperiment):
                 role_resarg.append(np.concatenate(ev_resarg, axis=0)[perm])
             if _want_offshell:
                 role_offshell.append(np.concatenate(ev_offshell, axis=0)[perm])
+            if thr_cols is not None:
+                role_thr.append(np.concatenate(ev_thr, axis=0)[perm])
             if _dimless:
                 role_lrs.append(np.concatenate(ev_lrs, axis=0)[perm])
             if _alp_in:
@@ -2586,6 +2698,27 @@ class AmplitudeExperiment(BaseExperiment):
             LOGGER.info(f"offshell_per_event ON: internal-mass slot ({n_pdg} col) filled "
                         f"per-event with signed-log-standardized (s−M²) for pdgs "
                         f"{self._internal_mass_pdgs}")
+        if thr_cols is not None:
+            # the offshellness slot's convention: signed-log (in units of dimless_offshell_eps x s_hat under
+            # dimensionless_inputs), unit-std per column; one more order column per threshold pair, after the
+            # off-shellness slot and before alphas_input's and dimensionless_inputs' columns
+            th = np.concatenate(role_thr, axis=0)
+            if _dimless:
+                th = th / float(self.cfg.data.get("dimless_offshell_eps", 1e-6))
+            th = np.sign(th) * np.log1p(np.abs(th))
+            pinned = self.cfg.data.get("loop_threshold_stats", None) or getattr(self, "_frozen_loop_thr_stats", None)
+            if pinned is not None:   # a rebuild or a fine-tune reads its run's (its parent's) scale
+                mu, sd = np.asarray(pinned[0], np.float64), np.asarray(pinned[1], np.float64)
+                assert mu.shape == (th.shape[1],) == sd.shape, f"loop_threshold_stats {pinned} for {th.shape[1]} columns"
+            else:
+                mu, sd = th.mean(0), th.std(0)
+                sd[sd < 1e-8] = 1.0
+            self._loop_thr_stats = [mu.tolist(), sd.tolist()]
+            self.all_order_labels = np.concatenate(
+                [self.all_order_labels, ((th - mu) / sd).astype(np.float32)], axis=1)
+            n_order_features += th.shape[1]
+            LOGGER.info(f"loop_threshold_inputs ON: {th.shape[1]} order column(s) s_cut - (m_a+m_b)^2 for loop-line "
+                        f"pairs {self._loop_thr_pairs}, signed-log, unit-std")
         if _alp_in:
             # data.alphas_input as on the memmap path (data_mmap.MmapSource.gather): (ln alpha_s + shift) / scale, one
             # more order column after the off-shellness slot and before dimensionless_inputs' column
@@ -3476,6 +3609,7 @@ class AmplitudeExperiment(BaseExperiment):
                 "target_physics_couplings": self.cfg.data.get("target_physics_couplings", None),
                 "tchannel_norm": getattr(self, "_tch_norm", None),
                 "offshell_stats": getattr(self, "_offshell_stats", None),
+                "loop_threshold_stats": getattr(self, "_loop_thr_stats", None),
                 "prepd_mean": [float(x) for x in self.prepd_mean],
                 "prepd_std":  [float(x) for x in self.prepd_std],
             }, f, indent=2)

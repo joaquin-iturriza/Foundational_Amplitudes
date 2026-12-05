@@ -346,6 +346,9 @@ def rebuild(run_dir, role, path, n_events, event_frame=False):
             own = own_offshell_stats(run_dir)
         with open_dict(cfg):
             cfg.data.offshell_stats = own
+    if cfg.data.get("loop_threshold_inputs", False) and cfg.data.get("loop_threshold_stats", None) is None:
+        with open_dict(cfg):   # fitted on every role together, like the off-shellness columns
+            cfg.data.loop_threshold_stats = saved.get("loop_threshold_stats")
     exp = _build(cfg, role, path, name)
     got = dict(mom_div=float(exp.mom_div), prepd_mean=[float(x) for x in exp.prepd_mean],
                prepd_std=[float(x) for x in exp.prepd_std])

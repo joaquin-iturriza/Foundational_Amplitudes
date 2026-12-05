@@ -125,6 +125,37 @@ def propagator_leg_sets(graph):
     return out
 
 
+def loop_threshold_cuts(graph, mass_override=None):
+    """Two-particle cuts of a one-loop diagram (``in_loop`` edges, tools/dump_diagrams.py) with a massive pair.
+
+    Cutting two loop edges a, b splits the diagram in two; the external legs on one side fix the cut momentum, and
+    s_cut = (Σ p_leg)² has a normal threshold at (m_a + m_b)². Returns
+    ``[(frozenset(leg_numbers), (|pdg_a|, |pdg_b|) sorted, (m_a + m_b)²)]`` for every pair with m_a + m_b > 0, either
+    side of the cut (the caller canonicalises); [] for a tree diagram."""
+    nodes, edges = graph["nodes"], graph["edges"]
+    loop = [k for k, e in enumerate(edges) if e.get("in_loop")]
+    leg_of = {i: n.get("leg_number") for i, n in enumerate(nodes) if n["kind"] == "external"}
+    out = []
+    for i, a in enumerate(loop):
+        for b in loop[i + 1:]:
+            pa, pb = abs(int(edges[a]["pdg"])), abs(int(edges[b]["pdg"]))
+            msum = _phys_mass(pa, mass_override) + _phys_mass(pb, mass_override)
+            if msum <= 0:
+                continue
+            seen, stack = {edges[a]["u"]}, [edges[a]["u"]]
+            while stack:
+                x = stack.pop()
+                for k, e in enumerate(edges):
+                    if k in (a, b) or x not in (e["u"], e["v"]):
+                        continue
+                    y = e["v"] if e["u"] == x else e["u"]
+                    if y not in seen:
+                        seen.add(y); stack.append(y)
+            legs = frozenset(leg_of[x] for x in seen if x in leg_of)
+            out.append((legs, tuple(sorted((pa, pb))), msum ** 2))
+    return out
+
+
 def leg_to_slot(external, slot_pdgs, n_initial):
     """Map MadGraph leg number → event particle-slot index by (pdg, state).
 

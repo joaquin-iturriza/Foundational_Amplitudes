@@ -149,6 +149,15 @@ data:
  # internal_mass_scalars=true, offshell_per_event=true, internal_mass_pdgs=[23,6,25,24] (W added, D506).
  # Off by default (opt-in) since it needs the recipe path + diagram sidecars.
  offshell_per_event: false
+ # Internal-threshold inputs (plan loop_r, D821, D828): per one-loop process, from its loop-diagram sidecar, every cut
+ # through two loop lines whose |pdg| pair is listed (threshold (m_a+m_b)^2 inside the pool's s_cut range) feeds
+ # s_cut - (m_a+m_b)^2 per event, signed-log + unit-std like the off-shellness slot, one order column per pair (the
+ # nearest cut of that pair). [[6, 6]]: the top pair, the only internal threshold the V/B truth read shows
+ # (analysis/loop_r/data/limits.json @7429a9f1e: a cusp at sqrt(s_hat) = 2 m_t on u u~ -> d d~ and u u~ -> Z g).
+ # In-memory recipe path only.
+ loop_threshold_inputs: false
+ loop_threshold_pairs: [[6, 6]]
+ loop_threshold_stats: null   # [mean, std] of the columns, pinned by a rebuild; a warm start or fine-tune reads its parent's
  # Target-side propagator subtraction: every event's |M|² is multiplied by
  # Π_k ((s_k − M²)² + M²Γ²)/M⁴ over the process's propagators carrying target_propagator_pdgs
  # (Breit–Wigner denominators; the scanned mass where a scan sets it), so the log target is the
