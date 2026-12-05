@@ -90369,6 +90369,18 @@ entries:
       K helps only u u~ -> Z Z. Figures figs/kcorr_lnvb_lnksw.png, figs/kcorr_spread.png. kswitch branch content cherry-picked
       (merge refused by the reviewer-watermark guard; branch kswitch kept, unmerged by hash). kcorr.json untracked (kit_value_guard
       flags it; D808 excludes the ee->tt one-loop set: a misfire, not fixed here).'
+  - at: '2026-12-05T15:37:45+00:00'
+    text: '2026-12-05 ~17:30 CET (owner aecba207ada508666). (1) figs/kcorr_lnvb_lnksw redrawn after its cold read failed:
+      now kcorr_lnvb_lnksw_tt.png (e+e- -> t t~, g g -> t t~) and kcorr_lnvb_lnksw_qq.png (u u~ -> d d~, u u~ -> Z Z), ln
+      K left and ln K_sw right on the same events, the events as a shaded 2D histogram (tools/plot.py panels density arm,
+      e89519249). The Z Z block that ends at ln K 1.15 / ln K_sw 0.89 is a fold: 90% of events have L = ln(s_hat/min|t|,|u|)
+      < 3, where C_F(L^2-3L) < 0; |U| peaks at L 1.5 (ln K 1.15), switched at L 2.06 (ln K_sw 0.89; max over the data 0.8885).
+      (2) Per-term mix (Coulomb, Sudakov unswitched; double log, forward switched): loop_factor switched takes a set of terms
+      (5a8cb1791, tests/test_loop_factor.py). On these four pools K_mix = K on the top pairs and K_sw on the others, exactly.
+      sigma(ln|T|) V/B -> V/(BK_mix) (kcorr.py read, data/kcorr_read.json @2be028d64, keys *_mix): e+e- -> t t~ 0.249 -> 0.100;
+      g g -> t t~ 0.620 -> 0.631; u u~ -> d d~ 1.140 -> 1.103 (unswitched K 1.090); u u~ -> Z Z 0.585 -> 0.452. The mix keeps
+      both gains (KIT''s and Z Z''s); neither g g -> t t~ nor u u~ -> d d~ narrows under any K. Figure figs/kcorr_spread_mix.png
+      (kcorr_spread as sent kept byte-identical). Step 13''s reviewer wait cleared (the reviewer passed, 3c357dd23 on trunk).'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
