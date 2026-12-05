@@ -1,0 +1,1262 @@
+[
+ {
+  "arm": "ftT",
+  "target": "gg_ttbar_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_ftT_gg_ttbar_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_ftT_gg_ttbar_nlo_d4",
+  "source_trial": "trial_0112",
+  "hp": {
+   "training.lr": 0.004762430395540582,
+   "training.batchsize": 50
+  },
+  "source_val_loss": -4.765549898147583,
+  "t_steps": 2816
+ },
+ {
+  "arm": "ftT",
+  "target": "gg_ttbar_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_ftT_gg_ttbar_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_ftT_gg_ttbar_nlo_d5",
+  "source_trial": "trial_0156",
+  "hp": {
+   "training.lr": 0.003262058840786723,
+   "training.batchsize": 9
+  },
+  "source_val_loss": -7.247888088226318,
+  "t_steps": 4576
+ },
+ {
+  "arm": "ftT",
+  "target": "gg_ttbar_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_ftT_gg_ttbar_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_ftT_gg_ttbar_nlo_d6",
+  "source_trial": "trial_0189",
+  "hp": {
+   "training.lr": 0.007055017179786878,
+   "training.batchsize": 31
+  },
+  "source_val_loss": -7.980201721191406,
+  "t_steps": 8000
+ },
+ {
+  "arm": "ftT",
+  "target": "gg_ttbar_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_ftT_gg_ttbar_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_ftT16k_gg_ttbar_nlo_d7",
+  "source_trial": "trial_0130",
+  "hp": {
+   "training.lr": 0.006453425396853739,
+   "training.batchsize": 395
+  },
+  "source_val_loss": -8.788527011871338,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftT",
+  "target": "gg_ttbar_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_ftT_gg_ttbar_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_ftT16k_gg_ttbar_nlo_d8",
+  "source_trial": "trial_0025",
+  "hp": {
+   "training.lr": 0.004885663319731468,
+   "training.batchsize": 5000
+  },
+  "source_val_loss": -9.116394519805908,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftT",
+  "target": "uubar_ZZ_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_ftT_uubar_ZZ_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_ftT_uubar_ZZ_nlo_d4",
+  "source_trial": "trial_0030",
+  "hp": {
+   "training.lr": 0.004720763818068348,
+   "training.batchsize": 12
+  },
+  "source_val_loss": -5.279379367828369,
+  "t_steps": 2816
+ },
+ {
+  "arm": "ftT",
+  "target": "uubar_ZZ_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_ftT_uubar_ZZ_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_ftT_uubar_ZZ_nlo_d5",
+  "source_trial": "trial_0167",
+  "hp": {
+   "training.lr": 0.009220626308660534,
+   "training.batchsize": 39
+  },
+  "source_val_loss": -4.612124443054199,
+  "t_steps": 4576
+ },
+ {
+  "arm": "ftT",
+  "target": "uubar_ZZ_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_ftT_uubar_ZZ_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_ftT_uubar_ZZ_nlo_d6",
+  "source_trial": "trial_0033",
+  "hp": {
+   "training.lr": 0.0022683539138626516,
+   "training.batchsize": 31
+  },
+  "source_val_loss": -6.708447694778442,
+  "t_steps": 8000
+ },
+ {
+  "arm": "ftT",
+  "target": "uubar_ZZ_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_ftT_uubar_ZZ_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_ftT16k_uubar_ZZ_nlo_d7",
+  "source_trial": "trial_0138",
+  "hp": {
+   "training.lr": 0.0039582628200133035,
+   "training.batchsize": 24
+  },
+  "source_val_loss": -8.114557266235352,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftT",
+  "target": "uubar_ZZ_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_ftT_uubar_ZZ_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_ftT16k_uubar_ZZ_nlo_d8",
+  "source_trial": "trial_0032",
+  "hp": {
+   "training.lr": 0.010951124157849537,
+   "training.batchsize": 78
+  },
+  "source_val_loss": -8.748343467712402,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftT",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_ftT_uubar_ddbar_qcdborn_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d4",
+  "source_trial": "trial_0091",
+  "hp": {
+   "training.lr": 0.002301053832188577,
+   "training.batchsize": 12
+  },
+  "source_val_loss": -2.2827521562576294,
+  "t_steps": 2816
+ },
+ {
+  "arm": "ftT",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_ftT_uubar_ddbar_qcdborn_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d5",
+  "source_trial": "trial_0111",
+  "hp": {
+   "training.lr": 0.00803654070044952,
+   "training.batchsize": 39
+  },
+  "source_val_loss": -3.3996604681015015,
+  "t_steps": 4576
+ },
+ {
+  "arm": "ftT",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_ftT_uubar_ddbar_qcdborn_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_ftT_uubar_ddbar_qcdborn_nlo_d6",
+  "source_trial": "trial_0128",
+  "hp": {
+   "training.lr": 0.0016468480754444896,
+   "training.batchsize": 125
+  },
+  "source_val_loss": -4.44897985458374,
+  "t_steps": 8000
+ },
+ {
+  "arm": "ftT",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_ftT_uubar_ddbar_qcdborn_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_ftT16k_uubar_ddbar_qcdborn_nlo_d7",
+  "source_trial": "trial_0042",
+  "hp": {
+   "training.lr": 0.00395066147880065,
+   "training.batchsize": 98
+  },
+  "source_val_loss": -6.640839099884033,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftT",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_ftT_uubar_ddbar_qcdborn_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_ftT16k_uubar_ddbar_qcdborn_nlo_d8",
+  "source_trial": "trial_0036",
+  "hp": {
+   "training.lr": 0.009870972198605624,
+   "training.batchsize": 78
+  },
+  "source_val_loss": -7.7569966316223145,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftTL",
+  "target": "gg_ttbar_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_ftTL_gg_ttbar_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_ftTL_gg_ttbar_nlo_d4",
+  "source_trial": "trial_0161",
+  "hp": {
+   "training.lr": 0.0062877762230197564,
+   "training.batchsize": 12
+  },
+  "source_val_loss": -5.460967063903809,
+  "t_steps": 2816
+ },
+ {
+  "arm": "ftTL",
+  "target": "gg_ttbar_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_ftTL_gg_ttbar_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_ftTL_gg_ttbar_nlo_d5",
+  "source_trial": "trial_0087",
+  "hp": {
+   "training.lr": 0.00259055683193164,
+   "training.batchsize": 9
+  },
+  "source_val_loss": -7.103515863418579,
+  "t_steps": 4576
+ },
+ {
+  "arm": "ftTL",
+  "target": "gg_ttbar_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_ftTL_gg_ttbar_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_ftTL_gg_ttbar_nlo_d6",
+  "source_trial": "trial_0123",
+  "hp": {
+   "training.lr": 0.0016857529643049918,
+   "training.batchsize": 31
+  },
+  "source_val_loss": -8.326481819152832,
+  "t_steps": 8000
+ },
+ {
+  "arm": "ftTL",
+  "target": "gg_ttbar_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_ftTL_gg_ttbar_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_ftTL16k_gg_ttbar_nlo_d7",
+  "source_trial": "trial_0063",
+  "hp": {
+   "training.lr": 0.007191268522944031,
+   "training.batchsize": 24
+  },
+  "source_val_loss": -8.742273807525635,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftTL",
+  "target": "gg_ttbar_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_ftTL_gg_ttbar_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_ftTL16k_gg_ttbar_nlo_d8",
+  "source_trial": "trial_0027",
+  "hp": {
+   "training.lr": 0.0016157458540171068,
+   "training.batchsize": 78
+  },
+  "source_val_loss": -9.186746597290039,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftTL",
+  "target": "uubar_ZZ_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_ftTL_uubar_ZZ_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_ftTL_uubar_ZZ_nlo_d4",
+  "source_trial": "trial_0199",
+  "hp": {
+   "training.lr": 0.0031909908872846914,
+   "training.batchsize": 12
+  },
+  "source_val_loss": -5.303048610687256,
+  "t_steps": 2816
+ },
+ {
+  "arm": "ftTL",
+  "target": "uubar_ZZ_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_ftTL_uubar_ZZ_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_ftTL_uubar_ZZ_nlo_d5",
+  "source_trial": "trial_0061",
+  "hp": {
+   "training.lr": 0.0036734908804517356,
+   "training.batchsize": 9
+  },
+  "source_val_loss": -5.903174638748169,
+  "t_steps": 4576
+ },
+ {
+  "arm": "ftTL",
+  "target": "uubar_ZZ_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_ftTL_uubar_ZZ_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_ftTL_uubar_ZZ_nlo_d6",
+  "source_trial": "trial_0031",
+  "hp": {
+   "training.lr": 0.003495400288401159,
+   "training.batchsize": 31
+  },
+  "source_val_loss": -7.735797882080078,
+  "t_steps": 8000
+ },
+ {
+  "arm": "ftTL",
+  "target": "uubar_ZZ_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_ftTL_uubar_ZZ_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_ftTL16k_uubar_ZZ_nlo_d7",
+  "source_trial": "trial_0146",
+  "hp": {
+   "training.lr": 0.002088049012845356,
+   "training.batchsize": 24
+  },
+  "source_val_loss": -7.716214656829834,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftTL",
+  "target": "uubar_ZZ_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_ftTL_uubar_ZZ_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_ftTL16k_uubar_ZZ_nlo_d8",
+  "source_trial": "trial_0143",
+  "hp": {
+   "training.lr": 0.001642364978688884,
+   "training.batchsize": 5000
+  },
+  "source_val_loss": -8.414076805114746,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftTL",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_ftTL_uubar_ddbar_qcdborn_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d4",
+  "source_trial": "trial_0126",
+  "hp": {
+   "training.lr": 0.0030652299880435216,
+   "training.batchsize": 12
+  },
+  "source_val_loss": -2.3086453676223755,
+  "t_steps": 2816
+ },
+ {
+  "arm": "ftTL",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_ftTL_uubar_ddbar_qcdborn_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d5",
+  "source_trial": "trial_0129_r1",
+  "hp": {
+   "training.lr": 0.0043747234590397225,
+   "training.batchsize": 39
+  },
+  "source_val_loss": -3.2997987270355225,
+  "t_steps": 4576
+ },
+ {
+  "arm": "ftTL",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_ftTL_uubar_ddbar_qcdborn_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_ftTL_uubar_ddbar_qcdborn_nlo_d6",
+  "source_trial": "trial_0079",
+  "hp": {
+   "training.lr": 0.0041286949096929195,
+   "training.batchsize": 31
+  },
+  "source_val_loss": -4.715307950973511,
+  "t_steps": 8000
+ },
+ {
+  "arm": "ftTL",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_ftTL_uubar_ddbar_qcdborn_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_ftTL16k_uubar_ddbar_qcdborn_nlo_d7",
+  "source_trial": "trial_0139",
+  "hp": {
+   "training.lr": 0.001588948571264862,
+   "training.batchsize": 98
+  },
+  "source_val_loss": -6.506157875061035,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftTL",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_ftTL_uubar_ddbar_qcdborn_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_ftTL16k_uubar_ddbar_qcdborn_nlo_d8",
+  "source_trial": "trial_0178",
+  "hp": {
+   "training.lr": 0.007609364913194001,
+   "training.batchsize": 312
+  },
+  "source_val_loss": -7.7635064125061035,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftTLvb",
+  "target": "gg_ttbar_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_ftTLvb_gg_ttbar_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_ftTLvb_gg_ttbar_nlo_d4",
+  "source_trial": "trial_0176",
+  "hp": {
+   "training.lr": 0.004182427116166004,
+   "training.batchsize": 12
+  },
+  "source_val_loss": -5.541700839996338,
+  "t_steps": 2816
+ },
+ {
+  "arm": "ftTLvb",
+  "target": "gg_ttbar_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_ftTLvb_gg_ttbar_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_ftTLvb_gg_ttbar_nlo_d5",
+  "source_trial": "trial_0089",
+  "hp": {
+   "training.lr": 0.0021569188262714686,
+   "training.batchsize": 9
+  },
+  "source_val_loss": -7.197813987731934,
+  "t_steps": 4576
+ },
+ {
+  "arm": "ftTLvb",
+  "target": "gg_ttbar_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_ftTLvb_gg_ttbar_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_ftTLvb_gg_ttbar_nlo_d6",
+  "source_trial": "trial_0032",
+  "hp": {
+   "training.lr": 0.0015985898113468253,
+   "training.batchsize": 31
+  },
+  "source_val_loss": -8.178865432739258,
+  "t_steps": 8000
+ },
+ {
+  "arm": "ftTLvb",
+  "target": "gg_ttbar_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_ftTLvb_gg_ttbar_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_ftTLvb16k_gg_ttbar_nlo_d7",
+  "source_trial": "trial_0099",
+  "hp": {
+   "training.lr": 0.00423012967616163,
+   "training.batchsize": 98
+  },
+  "source_val_loss": -8.356866836547852,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftTLvb",
+  "target": "gg_ttbar_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_ftTLvb_gg_ttbar_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_ftTLvb16k_gg_ttbar_nlo_d8",
+  "source_trial": "trial_0194",
+  "hp": {
+   "training.lr": 0.006900183281617001,
+   "training.batchsize": 1250
+  },
+  "source_val_loss": -8.856751918792725,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftTLvb",
+  "target": "uubar_ZZ_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_ftTLvb_uubar_ZZ_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_ftTLvb_uubar_ZZ_nlo_d4",
+  "source_trial": "trial_0214",
+  "hp": {
+   "training.lr": 0.015447439519348486,
+   "training.batchsize": 12
+  },
+  "source_val_loss": -5.843154191970825,
+  "t_steps": 2816
+ },
+ {
+  "arm": "ftTLvb",
+  "target": "uubar_ZZ_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_ftTLvb_uubar_ZZ_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_ftTLvb_uubar_ZZ_nlo_d5",
+  "source_trial": "trial_2091",
+  "hp": {
+   "training.lr": 0.0012275238376497138,
+   "training.batchsize": 9
+  },
+  "source_val_loss": -7.269784212112427,
+  "t_steps": 4576
+ },
+ {
+  "arm": "ftTLvb",
+  "target": "uubar_ZZ_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_ftTLvb_uubar_ZZ_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_ftTLvb_uubar_ZZ_nlo_d6",
+  "source_trial": "trial_0068",
+  "hp": {
+   "training.lr": 0.0017118045382389893,
+   "training.batchsize": 31
+  },
+  "source_val_loss": -8.479594707489014,
+  "t_steps": 8000
+ },
+ {
+  "arm": "ftTLvb",
+  "target": "uubar_ZZ_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_ftTLvb_uubar_ZZ_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_ftTLvb16k_uubar_ZZ_nlo_d7",
+  "source_trial": "trial_0172",
+  "hp": {
+   "training.lr": 0.0035015995460995807,
+   "training.batchsize": 395
+  },
+  "source_val_loss": -9.085909843444824,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftTLvb",
+  "target": "uubar_ZZ_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_ftTLvb_uubar_ZZ_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_ftTLvb16k_uubar_ZZ_nlo_d8",
+  "source_trial": "trial_0170",
+  "hp": {
+   "training.lr": 0.0054010563416017855,
+   "training.batchsize": 5000
+  },
+  "source_val_loss": -9.687910079956055,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftTLvb",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_ftTLvb_uubar_ddbar_qcdborn_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d4",
+  "source_trial": "trial_1133",
+  "hp": {
+   "training.lr": 0.029477654812847948,
+   "training.batchsize": 12
+  },
+  "source_val_loss": -2.5484806299209595,
+  "t_steps": 2816
+ },
+ {
+  "arm": "ftTLvb",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_ftTLvb_uubar_ddbar_qcdborn_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d5",
+  "source_trial": "trial_0000",
+  "hp": {
+   "training.lr": 0.007095738813500576,
+   "training.batchsize": 9
+  },
+  "source_val_loss": -4.237468242645264,
+  "t_steps": 4576
+ },
+ {
+  "arm": "ftTLvb",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_ftTLvb_uubar_ddbar_qcdborn_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d6",
+  "source_trial": "trial_1146",
+  "hp": {
+   "training.lr": 0.019467711926451105,
+   "training.batchsize": 125
+  },
+  "source_val_loss": -4.901188135147095,
+  "t_steps": 8000
+ },
+ {
+  "arm": "ftTLvb",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_ftTLvb_uubar_ddbar_qcdborn_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_ftTLvb16k_uubar_ddbar_qcdborn_nlo_d7",
+  "source_trial": "trial_0181",
+  "hp": {
+   "training.lr": 0.005488669633440942,
+   "training.batchsize": 24
+  },
+  "source_val_loss": -6.753387689590454,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftTLvb",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_ftTLvb_uubar_ddbar_qcdborn_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_ftTLvb16k_uubar_ddbar_qcdborn_nlo_d8",
+  "source_trial": "trial_0030",
+  "hp": {
+   "training.lr": 0.0029616641674418995,
+   "training.batchsize": 312
+  },
+  "source_val_loss": -7.573899507522583,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftTvb",
+  "target": "gg_ttbar_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_ftTvb_gg_ttbar_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_ftTvb_gg_ttbar_nlo_d4",
+  "source_trial": "trial_0114",
+  "hp": {
+   "training.lr": 0.002551798484144243,
+   "training.batchsize": 12
+  },
+  "source_val_loss": -6.168993711471558,
+  "t_steps": 2816
+ },
+ {
+  "arm": "ftTvb",
+  "target": "gg_ttbar_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_ftTvb_gg_ttbar_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_ftTvb_gg_ttbar_nlo_d5",
+  "source_trial": "trial_0158",
+  "hp": {
+   "training.lr": 0.002699802441740902,
+   "training.batchsize": 9
+  },
+  "source_val_loss": -7.297624111175537,
+  "t_steps": 4576
+ },
+ {
+  "arm": "ftTvb",
+  "target": "gg_ttbar_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_ftTvb_gg_ttbar_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_ftTvb_gg_ttbar_nlo_d6",
+  "source_trial": "trial_0015",
+  "hp": {
+   "training.lr": 0.0030339620293371086,
+   "training.batchsize": 31
+  },
+  "source_val_loss": -8.14693021774292,
+  "t_steps": 8000
+ },
+ {
+  "arm": "ftTvb",
+  "target": "gg_ttbar_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_ftTvb_gg_ttbar_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_ftTvb16k_gg_ttbar_nlo_d7",
+  "source_trial": "trial_0156",
+  "hp": {
+   "training.lr": 0.0028009962387798384,
+   "training.batchsize": 98
+  },
+  "source_val_loss": -8.908536911010742,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftTvb",
+  "target": "gg_ttbar_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_ftTvb_gg_ttbar_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_ftTvb16k_gg_ttbar_nlo_d8",
+  "source_trial": "trial_0150",
+  "hp": {
+   "training.lr": 0.004399111464077004,
+   "training.batchsize": 78
+  },
+  "source_val_loss": -9.178112030029297,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftTvb",
+  "target": "uubar_ZZ_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_ftTvb_uubar_ZZ_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_ftTvb_uubar_ZZ_nlo_d4",
+  "source_trial": "trial_1656",
+  "hp": {
+   "training.lr": 0.0010639216564791284,
+   "training.batchsize": 12
+  },
+  "source_val_loss": -6.191661596298218,
+  "t_steps": 2816
+ },
+ {
+  "arm": "ftTvb",
+  "target": "uubar_ZZ_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_ftTvb_uubar_ZZ_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_ftTvb_uubar_ZZ_nlo_d5",
+  "source_trial": "trial_0159",
+  "hp": {
+   "training.lr": 0.012430719193294368,
+   "training.batchsize": 39
+  },
+  "source_val_loss": -6.684646368026733,
+  "t_steps": 4576
+ },
+ {
+  "arm": "ftTvb",
+  "target": "uubar_ZZ_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_ftTvb_uubar_ZZ_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_ftTvb_uubar_ZZ_nlo_d6",
+  "source_trial": "trial_1736",
+  "hp": {
+   "training.lr": 0.0004506077402881852,
+   "training.batchsize": 125
+  },
+  "source_val_loss": -8.004085540771484,
+  "t_steps": 8000
+ },
+ {
+  "arm": "ftTvb",
+  "target": "uubar_ZZ_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_ftTvb_uubar_ZZ_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_ftTvb16k_uubar_ZZ_nlo_d7",
+  "source_trial": "trial_0046",
+  "hp": {
+   "training.lr": 0.0033421283856220085,
+   "training.batchsize": 395
+  },
+  "source_val_loss": -8.721567630767822,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftTvb",
+  "target": "uubar_ZZ_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_ftTvb_uubar_ZZ_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_ftTvb16k_uubar_ZZ_nlo_d8",
+  "source_trial": "trial_0034",
+  "hp": {
+   "training.lr": 0.0019138162644114067,
+   "training.batchsize": 1250
+  },
+  "source_val_loss": -9.339444637298584,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftTvb",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_ftTvb_uubar_ddbar_qcdborn_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4",
+  "source_trial": "trial_0150",
+  "hp": {
+   "training.lr": 0.008499267095865334,
+   "training.batchsize": 12
+  },
+  "source_val_loss": -2.5178263187408447,
+  "t_steps": 2816
+ },
+ {
+  "arm": "ftTvb",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_ftTvb_uubar_ddbar_qcdborn_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d5",
+  "source_trial": "trial_0126",
+  "hp": {
+   "training.lr": 0.008505626634908866,
+   "training.batchsize": 9
+  },
+  "source_val_loss": -4.10690712928772,
+  "t_steps": 4576
+ },
+ {
+  "arm": "ftTvb",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_ftTvb_uubar_ddbar_qcdborn_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d6",
+  "source_trial": "trial_0581",
+  "hp": {
+   "training.lr": 0.013988809858149166,
+   "training.batchsize": 125
+  },
+  "source_val_loss": -4.69183349609375,
+  "t_steps": 8000
+ },
+ {
+  "arm": "ftTvb",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_ftTvb_uubar_ddbar_qcdborn_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_ftTvb16k_uubar_ddbar_qcdborn_nlo_d7",
+  "source_trial": "trial_0098",
+  "hp": {
+   "training.lr": 0.002623236619243999,
+   "training.batchsize": 98
+  },
+  "source_val_loss": -6.350584983825684,
+  "t_steps": 16000
+ },
+ {
+  "arm": "ftTvb",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_ftTvb_uubar_ddbar_qcdborn_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_ftTvb16k_uubar_ddbar_qcdborn_nlo_d8",
+  "source_trial": "trial_0034",
+  "hp": {
+   "training.lr": 0.01259603998497239,
+   "training.batchsize": 78
+  },
+  "source_val_loss": -7.746540069580078,
+  "t_steps": 16000
+ },
+ {
+  "arm": "scr",
+  "target": "gg_ttbar_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_scr_gg_ttbar_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_scr_gg_ttbar_nlo_d4",
+  "source_trial": "trial_0122",
+  "hp": {
+   "training.lr": 0.005399371302786707,
+   "training.batchsize": 12
+  },
+  "source_val_loss": -5.140255928039551,
+  "t_steps": 2816
+ },
+ {
+  "arm": "scr",
+  "target": "gg_ttbar_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_scr_gg_ttbar_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_scr_gg_ttbar_nlo_d5",
+  "source_trial": "trial_0141",
+  "hp": {
+   "training.lr": 0.0031774919156008054,
+   "training.batchsize": 9
+  },
+  "source_val_loss": -5.73464035987854,
+  "t_steps": 4576
+ },
+ {
+  "arm": "scr",
+  "target": "gg_ttbar_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_scr_gg_ttbar_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_scr_gg_ttbar_nlo_d6",
+  "source_trial": "trial_0021",
+  "hp": {
+   "training.lr": 0.020346901034965965,
+   "training.batchsize": 500
+  },
+  "source_val_loss": -5.452895879745483,
+  "t_steps": 8000
+ },
+ {
+  "arm": "scr",
+  "target": "gg_ttbar_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_scr_gg_ttbar_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_scr16k_gg_ttbar_nlo_d7",
+  "source_trial": "trial_0002",
+  "hp": {
+   "training.lr": 0.0015831915508764203,
+   "training.batchsize": 98
+  },
+  "source_val_loss": -7.292368650436401,
+  "t_steps": 16000
+ },
+ {
+  "arm": "scr",
+  "target": "gg_ttbar_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_scr_gg_ttbar_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_scr16k_gg_ttbar_nlo_d8",
+  "source_trial": "trial_0115",
+  "hp": {
+   "training.lr": 0.002867775384725114,
+   "training.batchsize": 78
+  },
+  "source_val_loss": -7.5807883739471436,
+  "t_steps": 16000
+ },
+ {
+  "arm": "scr",
+  "target": "uubar_ZZ_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_scr_uubar_ZZ_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_scr_uubar_ZZ_nlo_d4",
+  "source_trial": "trial_0018",
+  "hp": {
+   "training.lr": 0.004609514673491425,
+   "training.batchsize": 12
+  },
+  "source_val_loss": -4.151270866394043,
+  "t_steps": 2816
+ },
+ {
+  "arm": "scr",
+  "target": "uubar_ZZ_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_scr_uubar_ZZ_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_scr_uubar_ZZ_nlo_d5",
+  "source_trial": "trial_0018",
+  "hp": {
+   "training.lr": 0.0006359365102536927,
+   "training.batchsize": 158
+  },
+  "source_val_loss": -4.296833515167236,
+  "t_steps": 4576
+ },
+ {
+  "arm": "scr",
+  "target": "uubar_ZZ_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_scr_uubar_ZZ_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_scr_uubar_ZZ_nlo_d6",
+  "source_trial": "trial_0179",
+  "hp": {
+   "training.lr": 0.009952741337293713,
+   "training.batchsize": 125
+  },
+  "source_val_loss": -5.703282117843628,
+  "t_steps": 8000
+ },
+ {
+  "arm": "scr",
+  "target": "uubar_ZZ_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_scr_uubar_ZZ_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_scr16k_uubar_ZZ_nlo_d7",
+  "source_trial": "trial_0079",
+  "hp": {
+   "training.lr": 0.019562841703553314,
+   "training.batchsize": 24
+  },
+  "source_val_loss": -7.425782203674316,
+  "t_steps": 16000
+ },
+ {
+  "arm": "scr",
+  "target": "uubar_ZZ_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_scr_uubar_ZZ_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_scr16k_uubar_ZZ_nlo_d8",
+  "source_trial": "trial_0065",
+  "hp": {
+   "training.lr": 0.008917910091799779,
+   "training.batchsize": 5000
+  },
+  "source_val_loss": -7.933960437774658,
+  "t_steps": 16000
+ },
+ {
+  "arm": "scr",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_scr_uubar_ddbar_qcdborn_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d4",
+  "source_trial": "trial_0064",
+  "hp": {
+   "training.lr": 0.00755818494513429,
+   "training.batchsize": 12
+  },
+  "source_val_loss": -1.2937049269676208,
+  "t_steps": 2816
+ },
+ {
+  "arm": "scr",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_scr_uubar_ddbar_qcdborn_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d5",
+  "source_trial": "trial_0170",
+  "hp": {
+   "training.lr": 0.003945217842490913,
+   "training.batchsize": 39
+  },
+  "source_val_loss": -1.9589300155639648,
+  "t_steps": 4576
+ },
+ {
+  "arm": "scr",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_scr_uubar_ddbar_qcdborn_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_scr_uubar_ddbar_qcdborn_nlo_d6",
+  "source_trial": "trial_0143",
+  "hp": {
+   "training.lr": 0.010790891641341562,
+   "training.batchsize": 500
+  },
+  "source_val_loss": -2.872087597846985,
+  "t_steps": 8000
+ },
+ {
+  "arm": "scr",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_scr_uubar_ddbar_qcdborn_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_scr16k_uubar_ddbar_qcdborn_nlo_d7",
+  "source_trial": "trial_0149",
+  "hp": {
+   "training.lr": 0.004811989296853504,
+   "training.batchsize": 24
+  },
+  "source_val_loss": -5.567766189575195,
+  "t_steps": 16000
+ },
+ {
+  "arm": "scr",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_scr_uubar_ddbar_qcdborn_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_scr16k_uubar_ddbar_qcdborn_nlo_d8",
+  "source_trial": "trial_0107",
+  "hp": {
+   "training.lr": 0.008549306127314547,
+   "training.batchsize": 312
+  },
+  "source_val_loss": -6.919301748275757,
+  "t_steps": 16000
+ },
+ {
+  "arm": "scrvb",
+  "target": "gg_ttbar_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_scrvb_gg_ttbar_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_scrvb_gg_ttbar_nlo_d4",
+  "source_trial": "trial_0007",
+  "hp": {
+   "training.lr": 0.0039019080554651914,
+   "training.batchsize": 12
+  },
+  "source_val_loss": -5.055931329727173,
+  "t_steps": 2816
+ },
+ {
+  "arm": "scrvb",
+  "target": "gg_ttbar_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_scrvb_gg_ttbar_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_scrvb_gg_ttbar_nlo_d5",
+  "source_trial": "trial_0122",
+  "hp": {
+   "training.lr": 0.01424790098674043,
+   "training.batchsize": 9
+  },
+  "source_val_loss": -5.535580158233643,
+  "t_steps": 4576
+ },
+ {
+  "arm": "scrvb",
+  "target": "gg_ttbar_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_scrvb_gg_ttbar_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_scrvb_gg_ttbar_nlo_d6",
+  "source_trial": "trial_0270",
+  "hp": {
+   "training.lr": 0.03561109175728483,
+   "training.batchsize": 31
+  },
+  "source_val_loss": -6.971355676651001,
+  "t_steps": 8000
+ },
+ {
+  "arm": "scrvb",
+  "target": "gg_ttbar_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_scrvb_gg_ttbar_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_scrvb16k_gg_ttbar_nlo_d7",
+  "source_trial": "trial_0171",
+  "hp": {
+   "training.lr": 0.004381689733059794,
+   "training.batchsize": 98
+  },
+  "source_val_loss": -7.488420486450195,
+  "t_steps": 16000
+ },
+ {
+  "arm": "scrvb",
+  "target": "gg_ttbar_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_scrvb_gg_ttbar_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_scrvb16k_gg_ttbar_nlo_d8",
+  "source_trial": "trial_0056",
+  "hp": {
+   "training.lr": 0.009219732702637713,
+   "training.batchsize": 78
+  },
+  "source_val_loss": -7.928117036819458,
+  "t_steps": 16000
+ },
+ {
+  "arm": "scrvb",
+  "target": "uubar_ZZ_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_scrvb_uubar_ZZ_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_scrvb_uubar_ZZ_nlo_d4",
+  "source_trial": "trial_0095",
+  "hp": {
+   "training.lr": 0.0014628774484755024,
+   "training.batchsize": 12
+  },
+  "source_val_loss": -4.489192962646484,
+  "t_steps": 2816
+ },
+ {
+  "arm": "scrvb",
+  "target": "uubar_ZZ_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_scrvb_uubar_ZZ_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_scrvb_uubar_ZZ_nlo_d5",
+  "source_trial": "trial_1364",
+  "hp": {
+   "training.lr": 0.0006121994146478357,
+   "training.batchsize": 39
+  },
+  "source_val_loss": -5.176342248916626,
+  "t_steps": 4576
+ },
+ {
+  "arm": "scrvb",
+  "target": "uubar_ZZ_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_scrvb_uubar_ZZ_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_scrvb_uubar_ZZ_nlo_d6",
+  "source_trial": "trial_0134",
+  "hp": {
+   "training.lr": 0.0021459257345425677,
+   "training.batchsize": 31
+  },
+  "source_val_loss": -6.6139912605285645,
+  "t_steps": 8000
+ },
+ {
+  "arm": "scrvb",
+  "target": "uubar_ZZ_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_scrvb_uubar_ZZ_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_scrvb16k_uubar_ZZ_nlo_d7",
+  "source_trial": "trial_0070",
+  "hp": {
+   "training.lr": 0.00712219110677488,
+   "training.batchsize": 24
+  },
+  "source_val_loss": -7.3016932010650635,
+  "t_steps": 16000
+ },
+ {
+  "arm": "scrvb",
+  "target": "uubar_ZZ_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_scrvb_uubar_ZZ_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_scrvb16k_uubar_ZZ_nlo_d8",
+  "source_trial": "trial_0130",
+  "hp": {
+   "training.lr": 0.0037659357992273343,
+   "training.batchsize": 78
+  },
+  "source_val_loss": -7.731968641281128,
+  "t_steps": 16000
+ },
+ {
+  "arm": "scrvb",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 4,
+  "config": "sweep/sweep_config_ltumk_smix_scrvb_uubar_ddbar_qcdborn_nlo_d4.yaml",
+  "source_sweep": "ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4",
+  "source_trial": "trial_0139",
+  "hp": {
+   "training.lr": 0.009237346563603296,
+   "training.batchsize": 12
+  },
+  "source_val_loss": -1.2347331643104553,
+  "t_steps": 2816
+ },
+ {
+  "arm": "scrvb",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 5,
+  "config": "sweep/sweep_config_ltumk_smix_scrvb_uubar_ddbar_qcdborn_nlo_d5.yaml",
+  "source_sweep": "ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5",
+  "source_trial": "trial_0093",
+  "hp": {
+   "training.lr": 0.006363649893652266,
+   "training.batchsize": 39
+  },
+  "source_val_loss": -2.6183438301086426,
+  "t_steps": 4576
+ },
+ {
+  "arm": "scrvb",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 6,
+  "config": "sweep/sweep_config_ltumk_smix_scrvb_uubar_ddbar_qcdborn_nlo_d6.yaml",
+  "source_sweep": "ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d6",
+  "source_trial": "trial_0135",
+  "hp": {
+   "training.lr": 0.0029541309811389064,
+   "training.batchsize": 31
+  },
+  "source_val_loss": -4.4588682651519775,
+  "t_steps": 8000
+ },
+ {
+  "arm": "scrvb",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 7,
+  "config": "sweep/sweep_config_ltumk_smix_scrvb_uubar_ddbar_qcdborn_nlo_d7.yaml",
+  "source_sweep": "ltumk_shstd_scrvb16k_uubar_ddbar_qcdborn_nlo_d7",
+  "source_trial": "trial_0106",
+  "hp": {
+   "training.lr": 0.004252501002030673,
+   "training.batchsize": 24
+  },
+  "source_val_loss": -5.974848985671997,
+  "t_steps": 16000
+ },
+ {
+  "arm": "scrvb",
+  "target": "uubar_ddbar_qcdborn_nlo",
+  "k": 8,
+  "config": "sweep/sweep_config_ltumk_smix_scrvb_uubar_ddbar_qcdborn_nlo_d8.yaml",
+  "source_sweep": "ltumk_shstd_scrvb16k_uubar_ddbar_qcdborn_nlo_d8",
+  "source_trial": "trial_0077",
+  "hp": {
+   "training.lr": 0.005875321807220338,
+   "training.batchsize": 78
+  },
+  "source_val_loss": -6.7026283740997314,
+  "t_steps": 16000
+ }
+]

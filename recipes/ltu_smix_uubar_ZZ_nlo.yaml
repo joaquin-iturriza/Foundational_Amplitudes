@@ -1,0 +1,5 @@
+# plan loop_transfer_uudd step 34 (D799, D818): the one-loop target uubar_ZZ_nlo on its mixture-sampled pool (the _smix pool of
+# recipes/ltu_22_mix_pools.yaml, step 33), alone, for the single retrain at the flat search's HPs; same window and sizes.
+sampling: {mode: mixture, virt_mixture: true}
+processes:
+  - {name: uubar_ZZ_nlo, sqrts: [192, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
