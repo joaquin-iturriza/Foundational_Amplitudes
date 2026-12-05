@@ -72608,6 +72608,15 @@ entries:
       on validation loss), each after its fresh-reader check
     why: 'step 27 dropped by D781: the user answered no to the question that blocked it'
     at: '2026-12-04T11:13:55+00:00'
+  - tried: 'Step 28 attempt 2: eval-only re-read of all 192 first-8/16 trials of the 18 u u~ -> d d~ d4/d5 searches (tools/eval_delta.py
+      val_loss_rebuilt, val_total_rebuilt; data/totsel_evals.json, totsel report @a7e9c429f)'
+    why: 'The design''s rebuild check fails for 185 of 192 trials: val_loss_rebuilt - driver val_loss median +0.127, |diff|<0.01
+      in 7, >0.1 in 121, range -0.36..+0.94 (both V100 types). Cause read in code: run.py:107-123 puts the model after the
+      sigma fit in models/, so model_run0_best.pt is post-sigma-stage while the driver''s val_loss is the pre-sigma best checkpoint;
+      the check compared two different models. Within the rebuilt (post-sigma) numbers, val_total picks another trial than
+      val_loss in 3 of 24 search rows (maitre scr d5 0132->0176, shstd ftT d4 0027->0172, shstd scr d5 0117->0026), but that
+      is a selection on the post-sigma model, not the searches'' rule.'
+    at: '2026-12-05T16:26:51+00:00'
   asks:
   - ask: 'GPU budget: 158 GPU-h above 30 with no decision covering it. Joaquin, MK''s loop setup is ready to run. Base, as
       he set it, 84 GPU-h: 3 pretrainings T, T+L1, T+L2 (1 run each, 8.5 GPU-h) and, on the one-loop u u~ -> d d~ and u u~
