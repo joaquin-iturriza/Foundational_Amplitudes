@@ -86551,6 +86551,8 @@ entries:
       amplitudes JAMP and the colour algebra), checked by colour conservation sum_J T_I.T_J = -C_I per event and against the
       closed-form matrices loop_factor.py has (u u~ -> d d~, q q~ g); then loop_factor.colour_matrix reads the sidecar instead
       of refusing'
+    9: 'Transfer study on the new target (D828): one-loop 2->2 pretraining then u u~ -> d d~ g fine-tune against scratch at
+      each D_train, target (V/B)/K, after loop_transfer_uudd''s optimisation (D820) gives the HPs'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -87172,6 +87174,11 @@ entries:
       if:
       - 'sidecars built and checked: K on all 92 one-loop pools'
       - 'a process MadGraph cannot give colour links for: listed, with why'
+    9:
+      feeds: 'D828: does the factor help one-loop transfer'
+      if:
+      - 'K arms beat V/B arms beyond seed spread: adopt K for loop transfer'
+      - 'no gain: report per-region figures, keep V/B'
   step_waits:
     '2': loop_transfer_uudd step 32 (ltu_vb_widen_drive)
     '3': detach loopr_collect
