@@ -30,14 +30,18 @@ STEPS = {"2": {"procs": ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nl
                "pairs": (("vbk", "vb"), ("vbks", "vb"), ("vbks", "vbk"))},
          "2d": {"procs": ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo"), "arms": ("vb", "vbk"),
                 "pairs": (("vbk", "vb"),)},   # step 12: D_train 10^4 only, float64
-         "5": {"procs": ("uubar_ddbar_qcdborn_nlo",), "arms": ("vb", "vbthr"), "pairs": (("vbthr", "vb"),)}}
+         "5": {"procs": ("uubar_ddbar_qcdborn_nlo",), "arms": ("vb", "vbthr"), "pairs": (("vbthr", "vb"),)},
+         # step 13, step 5's NO branch: the threshold arm at its own lr-search bests against the V/B arm at the V/B
+         # search's bests (step 5's TF32-off lr_m5_vb runs): best against best
+         "13": {"procs": ("uubar_ddbar_qcdborn_nlo",), "arms": ("vb", "vbthr"), "pairs": (("vbthr", "vb"),),
+                "arm_step": {"vb": "5"}}}
 OUT = os.path.join(HERE, "data", "matched_step%s.json")
 W, N = (335.0, 355.0), ((295.0, 335.0), (355.0, 395.0))          # step 12: 2 m_t window and its neighbours (GeV)
 WC, NC = (585.0, 605.0), ((545.0, 585.0), (605.0, 645.0))        # its control, no internal threshold
 
 
 def tag(step, arm, proc, k, s):
-    return f"runs__lr_m{step}_{arm}_{proc}_d{k}_s{s}"
+    return f"runs__lr_m{STEPS[step].get('arm_step', {}).get(arm, step)}_{arm}_{proc}_d{k}_s{s}"
 
 
 def dot(a, b):
@@ -290,7 +294,7 @@ def plot(step):
                 if yl:
                     spec.update(ylabel=yl, ratio_label=rl)
                 _draw(spec, f"m{step}_truepred_{proc}_{vn}_d{k}")
-        if step == "5":   # the threshold input against V/B: in the 2 m_t window against D_train, and 10-GeV bins around it
+        if step in ("5", "13"):   # the threshold input against V/B: in the 2 m_t window against D_train, and 10-GeV bins around it
             recs = []
             for a in st["arms"]:
                 for k in KS:
@@ -298,7 +302,7 @@ def plot(step):
                     if v:
                         recs.append({"arm": a, "x": 10 ** (k / 2), "y": v[0], "yerr": v[1]})
             _draw({"kind": "metric", "records": recs, "process": LAB[proc], "arms": arms,
-                   "xlabel": DLAB, "ylabel": YLAB, "xscale": "log", "yscale": "log"}, f"m5_W2mt_vs_D_{proc}")
+                   "xlabel": DLAB, "ylabel": YLAB, "xscale": "log", "yscale": "log"}, f"m{step}_W2mt_vs_D_{proc}")
             cen = np.arange(250.0, 441.0, 10.0)
             for k in (4, 8):
                 recs = []
@@ -312,7 +316,7 @@ def plot(step):
                        "arms": arms,
                        "xspan": {"lo": W[0], "hi": W[1], "label": r"$|\sqrt{\hat s}-2m_t|<10$ GeV"},
                        "xlabel": r"$\sqrt{\hat s}$ [GeV]", "ylabel": YLAB, "yscale": "log", "room": True},
-                      f"m5_shat10_{proc}_d{k}")
+                      f"m{step}_shat10_{proc}_d{k}")
         if step == "2" and proc == "uubar_ddbar_qcdborn_nlo":   # step 12: the V/B arm's error around 2 m_t
             cen = np.arange(250.0, 441.0, 10.0)
             recs = []
