@@ -123,30 +123,44 @@ def read(step):
                         for i, v in enumerate(meds):
                             c.setdefault(f"{rn}/{i}", {})[s] = v
                     if step == "2" and proc == "uubar_ddbar_qcdborn_nlo" and a == "vb":   # step 12's contrast
+                        # read with and without the events whose truth was the sign head's abslog floor (|V/B| below
+                        # the train pool's 1% quantile), which pile up where V/B crosses zero, near 2 m_t
+                        fl = np.asarray(z[f"{t}/floored"], bool)
+                        for sfx, keep in (("", np.ones(len(ad), bool)), ("_nofloor", ~fl)):
+                            x, a_ = reg["sqrt_shat"][keep], ad[keep]
+                            (mw, nw), (mn, nn) = window_med(x, a_, W), window_med(x, a_, N)
+                            (mwc, _), (mnc, _) = window_med(x, a_, WC), window_med(x, a_, NC)
+                            c.setdefault("ln_rho" + sfx, {})[s] = float(np.log(mw / mn))
+                            c.setdefault("ln_rho_C" + sfx, {})[s] = float(np.log(mwc / mnc))
+                            c.setdefault("n_W_N" + sfx, {})[s] = [nw, nn]
                         x = reg["sqrt_shat"]
-                        (mw, nw), (mn, nn) = window_med(x, ad, W), window_med(x, ad, N)
-                        (mwc, _), (mnc, _) = window_med(x, ad, WC), window_med(x, ad, NC)
-                        c.setdefault("ln_rho", {})[s] = float(np.log(mw / mn))
-                        c.setdefault("ln_rho_C", {})[s] = float(np.log(mwc / mnc))
-                        c.setdefault("n_W_N", {})[s] = [nw, nn]
+                        c.setdefault("n_floored_W_N_C", {})[s] = [int((fl & m).sum()) for m in (
+                            (x >= W[0]) & (x < W[1]), ((x >= N[0][0]) & (x < N[0][1])) | ((x >= N[1][0]) & (x < N[1][1])),
+                            (x >= WC[0]) & (x < WC[1]))]
                         e = np.arange(245.0, 446.0, 10.0)
                         i = np.digitize(x, e) - 1
                         for j in range(len(e) - 1):
                             c.setdefault(f"shat10/{j}", {})[s] = float(np.median(ad[i == j])) if (i == j).any() else None
         keys = sorted({key for a in cells for k in cells[a] for key in cells[a][k]
-                       if key not in ("ln_rho", "ln_rho_C", "n_W_N") and not key.startswith("shat10/")})
+                       if not key.startswith(("ln_rho", "n_W_N", "n_floored", "shat10/"))})
         comp = {f"{a}_vs_{b}": {key: compare(cells, a, b, key) for key in keys} for a, b in st["pairs"]}
         out = {"bins_x": bins, "comparison": comp,
                "cells": {a: {str(k): v for k, v in d.items()} for a, d in cells.items()}}
         if step == "2" and proc == "uubar_ddbar_qcdborn_nlo" and "vb" in cells:
-            lr = [v for k in KS for v in cells["vb"].get(k, {}).get("ln_rho", {}).values()]
-            lc = [v for k in KS for v in cells["vb"].get(k, {}).get("ln_rho_C", {}).values()]
-            if lr and lc:
-                half = float((np.quantile(lc, 0.84) - np.quantile(lc, 0.16)) / 2)
-                d = float(np.median(lr) - np.median(lc))
-                out["step12"] = {"n_runs": len(lr), "median_ln_rho": float(np.median(lr)),
-                                 "median_ln_rho_C": float(np.median(lc)), "noise_half_width": half,
-                                 "verdict": "raised at 2 m_t" if d > half else "not raised"}
+            out["step12"] = {"n_floored_W_N_C": {f"d{k}/s{s}": v for k in KS
+                                                 for s, v in cells["vb"].get(k, {}).get("n_floored_W_N_C", {}).items()}}
+            for sfx in ("", "_nofloor"):
+                lr = [v for k in KS for v in cells["vb"].get(k, {}).get("ln_rho" + sfx, {}).values()]
+                lc = [v for k in KS for v in cells["vb"].get(k, {}).get("ln_rho_C" + sfx, {}).values()]
+                if lr and lc:
+                    half = float((np.quantile(lc, 0.84) - np.quantile(lc, 0.16)) / 2)
+                    d = float(np.median(lr) - np.median(lc))
+                    out["step12"]["all" if not sfx else "floor_left_out"] = {
+                        "n_runs": len(lr), "median_ln_rho": float(np.median(lr)), "median_ln_rho_C": float(np.median(lc)),
+                        "noise_half_width": half, "raised": d > half}
+            # YES (step 5 goes) only when raised with the floored events left out too (design reviewer's FIX, 2026-12-05)
+            out["step12"]["verdict"] = ("raised at 2 m_t" if all(out["step12"].get(k, {}).get("raised")
+                                                                 for k in ("all", "floor_left_out")) else "not raised")
         res["procs"][proc] = out
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(res, open(OUT % step, "w"), indent=1)

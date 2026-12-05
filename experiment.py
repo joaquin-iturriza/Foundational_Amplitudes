@@ -2225,6 +2225,8 @@ class AmplitudeExperiment(BaseExperiment):
                                              forward=bool(self.cfg.data.get("target_loop_factor_forward", False)),
                                              cc=_cc, cc_legs=_cc_legs)[:, None]
                         amplitudes = amplitudes / _loopK
+                        LOGGER.info(f"target_loop_factor: {role} {name}: K min {_loopK.min():.4g} median "
+                                    f"{np.median(_loopK):.4g} max {_loopK.max():.4g} over {len(_loopK)} rows")
                 if bool(self.cfg.data.get("target_times_beta", False)):
                     # kit_benchmark step 6 (Coulomb rise, target side): the one-loop virtual times the top pair's beta,
                     # which removes its exact O(alpha_s) Coulomb term's 1/beta (V/B -> C_F alpha_s pi / (2 beta) at

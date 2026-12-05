@@ -97,6 +97,7 @@ for arg in sys.argv[1:]:
         rec = {"pool": p, "raw": raw}
         bio = io.BytesIO()
         np.savez_compressed(bio, vt=v, vp=pr * b if raw == "V/B" else pr, born=b, mom=mom,
+                            floored=~np.isclose(tr, v / b if raw == "V/B" else v, rtol=1e-5, atol=0),   # the abslog floor's rows
                             pdg=np.asarray(a[row[0], 4 * n:5 * n]).astype(int))   # legs and their order (loop_r matched.py finds the gluon)
         rec["arrays"] = base64.b64encode(bio.getvalue()).decode()
         break
