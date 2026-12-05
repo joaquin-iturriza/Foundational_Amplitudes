@@ -86574,10 +86574,11 @@ entries:
   match: lr_*,loopr_*
   evidence:
     runs:
+    - FA-ccin2p3-d15be633
     - ccj_17f1ee9dfc09
     - ccj_451d9f893edb
     - ccj_85dd72949ed7
-    commit: 9bd9b36a9
+    commit: 85ec19819
     paths:
     - analysis/loop_r/data/limits.json
     - analysis/loop_r/data/limits_soft.json
@@ -86587,6 +86588,7 @@ entries:
     - analysis/loop_r/limits.py
     - diagram_graphs.py
     - loop_factor.py
+    - tools/colour_born.py
   dead_ends:
   - tried: design of 00:28 for the three-part truth read (forward, switched soft, internal threshold), revised once after
       the 00:10 FIX
