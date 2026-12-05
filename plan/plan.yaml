@@ -82034,9 +82034,41 @@ entries:
     '11': agent a813940af90996b77 and step 8's runs FA-lxplus-16f907b4 FA-lxplus-94871563 FA-lxplus-9f970192 FA-lxplus-33edd8bd
       FA-jeanzay-5c226baa
   handoff:
-    state: x
-    running: none
-    written: '2026-12-05T12:09:07+00:00'
+    state: '2026-12-05 12:30 (owner a556dda892228b4fb, closed at context limit). Steps 8/10: lr searches extended to [c, 27c],
+      6 trials, waves [3,2,1] (@0ac86b7a8; design passed 2026-12-05 after one FIX, `python3 tools/plan.py show catalog_case`).
+      Driver: detach catcase_lr_fullT_drive20 (`tail ~/.local/share/ccorch/detached/20261205-031443_catcase_lr_fullT_drive20.log`).
+      Observed best val_loss_no_reg (`python3 analysis/catalog_case/lr_search_read.py` @146f409c9): v4 QN -2.233/-2.388/-2.438
+      (FA-ccin2p3-a066b4ff, 9eeba12c, 4d935e31), v4 pID -2.227/-2.358/-2.403 (FA-ccin2p3-3888da0f, 0599b6ff, 35c23a84) at
+      lr 0.00129/0.00419/0.00838, Daniel''s pID -3.941 at 0.00129 (FA-ccin2p3-82ad7785); all 7 on CC V100 (`site logs <run>
+      -n 100000 | grep gpu`). Queued at 12:11 (`site runs --id <run>`): FA-jeanzay-4dd2f23b, FA-jeanzay-c590a334, FA-jeanzay-d594fc59,
+      FA-jeanzay-683a7b39 (v4 trials 3 = hp757 noise replicate d, 4 = hp2025 lr 0.0257), FA-jeanzay-5c226baa, FA-lxplus-16f907b4,
+      FA-lxplus-94871563, FA-lxplus-9f970192, FA-lxplus-33edd8bd (Daniel''s start-ups). D833 (`site decisions --project FA`):
+      put the lr-search trials behind every other entry''s jobs; not done yet, the next owner does it. TF32 D829/D830: no
+      reruns; queued trials run the site checkout''s default at start; CC at 5465c2b5f (allow_tf32 false), JZ ecc216f1c and
+      lxplus 72c017590 lacked it at 12:11 (`site run <site> FA -- git log -1`); worker aefe520c0e0fbd3b0 is syncing them (not
+      checked since): check both include 5465c2b5f before any queued trial starts. Speed check: on the first JZ or lxplus
+      trial start read s/step ~30 min in (`site logs <run>`); above 0.15 s/step drop that site from drive20''s --sites (0.22
+      s/step = the 8.7 h limit, sweep/gen_catalog_case.py design); step 9 (JZ at 60G) is this check. Outcome rules (`python3
+      tools/plan.py show catalog_case`, passed design): interior / flat top / best at 27c against d; no automatic second extension
+      (ask Joaquin, +46 GPU-h). Entry ~205 GPU-h vs D724 ~135 (an estimate from the step 8 and 10 designs, `python3 tools/plan.py
+      show catalog_case`). Step 11 (Joaquin 2026-12-05 ''comparison for interpolation and the possible interpolations with
+      pids and QN''): design passed on re-check (`python3 tools/plan.py show catalog_case`): reads step 6''s zero-shot reads
+      (seeds 42-44); groups Daniel''s relabels (interpolation, D488), his new processes, our axes each an extrapolation group,
+      seen probes apart; D = median over probes of log10(m_pID/m_QN), differ when the paired bootstrap 95% excludes 0 and
+      |D| > seed spread of D, same when it contains 0, else not resolved; figure per arm, log scale, plus delta plots; reader
+      analysis/catalog_case/interp_read.py not written yet (qn_only vs control: unpaired bootstrap). embed_reach.py @0cc76d77a:
+      the only qn_only probes are Daniel''s 58 b held-out; asked of Joaquin (plan ask on step 11, D646), that part held. Figures:
+      lr_search_curves and dan_on_v4_axes sent (coordinator); lr_search_best redrawn @146f409c9 and handed back; dan_on_v4_dist_*
+      clip the ratio at 2 (analysis/catalog_case/figs/dan_on_v4_dist_H2.png): redraw before any send.'
+    decisions: 'Joaquin''s: D629, D646, D696, D724, D769, D829, D830, D833. Mine (re-justify): factor-3 extension to 27c with
+      2 more trials per cell and waves [3,2,1]; hp757 as noise replicate; step 11 groups and thresholds; embed_reach class
+      rules (one-hot spin/colour/generation exact, others inside the trained range).'
+    ruled_out: a blind guided pair after the extension (both went to the new top in a dry run); TF32 reruns (D830); a second
+      extension without Joaquin.
+    running: detach catcase_lr_fullT_drive20 (pid 1038983) and the 9 queued trials in state
+    files: analysis/catalog_case/lr_search_read.py, analysis/catalog_case/embed_reach.py, analysis/catalog_case/data/lr_search_read.json,
+      analysis/catalog_case/data/embed_reach.json, sweep/gen_catalog_case.py, sweep/sweep_config_catcase_*.yaml, sweeps_local/catcase_*_fullT/
+    written: '2026-12-05T12:09:58+00:00'
   targets:
   - batch: catcase_dan_on_v4_smoke
     wall_h: 0.25
