@@ -86956,17 +86956,21 @@ entries:
     - FA-ccin2p3-0c70f240
     - FA-ccin2p3-4c4d0a55
     - FA-ccin2p3-d15be633
+    - FA-ccin2p3-e3c649c7
     - ccj_17f1ee9dfc09
     - ccj_451d9f893edb
     - ccj_85dd72949ed7
-    commit: 85ec19819
+    commit: 96e5684cd
     paths:
+    - analysis/loop_r/check_k_readout.py
+    - analysis/loop_r/chunks_cc
     - analysis/loop_r/data/limits.json
     - analysis/loop_r/data/limits_soft.json
     - analysis/loop_r/figs/forward.png
     - analysis/loop_r/figs/soft_switch.png
     - analysis/loop_r/figs/threshold.png
     - analysis/loop_r/limits.py
+    - analysis/loop_r/matched.py
     - diagram_graphs.py
     - loop_factor.py
     - scripts/job_config_smoke.sh
