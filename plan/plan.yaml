@@ -73029,9 +73029,9 @@ entries:
     decision: D840
   owner:
     agent: a54366d6adec147ec
-    state: stopped
+    state: working
     since: '2026-12-05T15:25:43.023000+00:00'
-    state_at: '2026-12-05T15:30:47.146000+00:00'
+    state_at: '2026-12-05T16:09:23.558000+00:00'
     context: 89715
     context_at: '2026-12-05T15:39:57+00:00'
   designs:
@@ -79655,7 +79655,7 @@ entries:
     agent: afedac6cf12512c3f
     state: working
     since: '2026-12-05T14:46:21+00:00'
-    state_at: '2026-12-05T15:24:55.473000+00:00'
+    state_at: '2026-12-05T16:09:26.336000+00:00'
     context: 225222
     context_at: '2026-12-05T16:10:12+00:00'
   findings:
@@ -88303,9 +88303,9 @@ entries:
     decision: D838
   owner:
     agent: aecba207ada508666
-    state: stopped
+    state: working
     since: '2026-12-05T15:25:48+00:00'
-    state_at: '2026-12-05T15:59:54+00:00'
+    state_at: '2026-12-05T16:10:17.582000+00:00'
     context: 256572
     context_at: '2026-12-05T16:09:41+00:00'
   setup:
