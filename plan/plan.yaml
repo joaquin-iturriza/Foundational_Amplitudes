@@ -89992,6 +89992,57 @@ entries:
       dtype/tf32. Disk ~1.2 GB. Searched results.tex for float64, float32, dtype, precision, tf32, V/(BK), loop factor, target_loop_factor,
       sign head, abslog; plan show loop_r; site decisions D828-D833, D829/D830, D101/D132. Note: KIT seeds may split across
       CC (S0 seed 42) and Jean Zay; collect each read on the site holding the run (kit_zoom.py --site).'
+  - at: '2026-12-05T15:45:34+00:00'
+    question: 'Step 5 alone, revision 2 after the design reviewer''s FIX of ~14:00 on design 20 (Joaquin D821: ''The internal
+      thresholds may not be easily divided out, but they could be passed as inputs where they matter? Like we do the offshellness?'';
+      D828 approves internal-threshold inputs). Part (B) of design 20, the K-arm lr search, is not in this design: D838 (''You
+      just said you were actively changing K, so what sense does it make to decide now to drop it or search.'') holds it,
+      and step 12''s ladder decides its setup. Question: on u u~ -> d d~ one-loop, does the input s - 4 m_t^2 (data.loop_threshold_inputs=true)
+      lower the trained V/B error in the 2 m_t window without raising it in the bulk, at the V/B baseline''s best HPs, at
+      TF32 off (D829)?'
+    prior: 'Threshold truth read (finding 2026-12-05 ~13:30, then numbered step 12): on the trained u u~ -> d d~ V/B models
+      the median over 15 runs of ln(med_W/med_N) is 1.45 against the control window''s 0.04 (half-width 0.17), 1.48 with floored
+      events out; it grows with D_train from 0.06-0.53 at 10^2 to 1.8-2.4 at 10^4. Step 2 (matched_step2.json @32ec393b7)
+      gives the W_2mt seed spread, mean s 0.64. Searched docs/results.tex for loop_threshold and ''threshold input'': no hit;
+      plan show loop_r and site decisions (D821, D824/D825, D828, D829, D830): no trained threshold-input run exists. Design
+      20''s part (A) is this design with the FIX applied.'
+    measure: 'Per run, med|ln(V_pred/V_true)| on the 5000 test events, V_true the pool row''s stored V (matched.py collect/read
+      --step 5, which already defines arms vb, vbthr and the window W_2mt = [335,355) GeV, matched.py:33, :129). Per D: r_D
+      = ln of the threshold arm''s 3-seed median over the control''s; s_D the larger arm''s seed spread ln(max/min); pooled
+      mean r against mean s (matched.py compare, step 2''s bar), in W_2mt and in the bulk; val_loss_no_reg beside it. Figures:
+      med|ln| against D_train per arm (bulk and W_2mt), per-region errors at d4 and d8, the 10-GeV bins around 345 GeV for
+      both arms, true-against-predicted sqrt(s_hat) distributions.'
+    check: 'The measure moves at the window: W error is 4.3x its neighbours at 10^4 (8.5 noise half-widths); removing the
+      cusp would move r by up to -1.45 against s 0.64. Launch path: the threshold line changes the data path (an extra per-event
+      input, experiment.py _setup_offshell_masks with data.loop_threshold_inputs), so one CPU job checks composition, model
+      build and a forward and backward pass: scripts/job_config_smoke_cpu.sh (16 GB host memory, 2 steps, 2000 events) on
+      sweep/sweep_config_ltumk_shstd_scrvb16k_uubar_ddbar_qcdborn_nlo_d8.yaml with data.diagram_skip_loop_lines=false data.loop_threshold_inputs=true.
+      The earlier 1-CPU site run --job check (m5_cpucheck2, ccj_ebb6e140cd7c) was killed at its 2 GB (rc 137, E18469), the
+      same kill job_config_smoke_cpu.sh''s header records for another config; no GPU smoke (no CUDA code, D395/D734).'
+    fixed: 'Everything of the lr_m5_vb chunks (analysis/loop_r/chunks/lr_m5_vb_uubar_ddbar_qcdborn_nlo_d{4..8}_s{42,43,44}.txt
+      @3adaaf205): the scrvb16k d d~ config of each D, the V/B baseline''s best lr and batch per D, steps 2816/4576/8000/16000/16000,
+      data.diagram_skip_loop_lines=false, seeds; the arm lr_m5_vbthr differs only in data.loop_threshold_inputs=true (diffed
+      chunk by chunk). training.allow_tf32=false (the config default since D829). Wall per D from logs: FA-jeanzay-aca955b8
+      (d d~ d8 s42) trained 16000 steps in 20.99 min at 0.0772 s/iter, plus the sigma stage; FA-jeanzay-a7148f76 2816 steps
+      in 3.98 min. Training need per D = steps x 0.0772 s: d4 0.06 h, d5 0.10 h, d6 0.17 h, d7 and d8 0.34 h. Targets with
+      the sigma stage and room: d4 0.1 h, d5 0.15 h, d6 0.25 h, d7 and d8 0.45 h; --hdr=--time= 00:20:00, 00:25:00, 00:35:00,
+      00:50:00, 00:50:00. TF32 off on A100 should cost little (data-bound, results.tex sec:tf32-a100); the first jobs'' logs
+      are checked against the targets. One run per job (scripts/job_seed_batch.sh <chunk>), 30 jobs, laid out by site pick
+      FA --jobs 30 in one wave. Disk ~4 MB a run, ~0.12 GB, against the site''s free disk at submission. No new memmap cache
+      (pools in memory).'
+    control: 'lr_m5_vb: the V/B baseline''s best HPs at TF32 off, same D, steps and seeds, run beside the arm. Step 2''s TF32-on
+      lr_m2_vb d d~ runs are drawn beside, not compared against.'
+    seeds: 42, 43, 44 at every D for both arms (step 2's cells).
+    outcome: 'YES: in W_2mt mean r < -s and in the bulk mean r <= s; the threshold input goes into step 10 where a pool''s
+      truth read shows a threshold. NO at the baseline HPs (W level or worse, or bulk worse beyond s): the feature rule''s
+      next attempt, the same single-fidelity DyHPO lr search for the threshold arm at each D (the scrvb d d~ configs plus
+      data.loop_threshold_inputs=true, TF32 off, 16 or 8 trials as each V/B sibling, 3,3,2 waves for 8 trials as the sibling
+      ran), its best rerun at 3 seeds, best against best; only a NO there drops the input. Bulk better beyond s with W level:
+      reported as such, the input kept for step 10''s bulk only after the same search. Cost: 6 runs per D x (0.1 + 0.15 +
+      0.25 + 0.45 + 0.45) h = 8.4 GPU-h, plus the CPU check; under D824/D825''s 100 per task.'
+    sources: 'Bar s: matched.py compare (step 2''s passed design). Feature rule: CLAUDE.md. TF32 off: D829. Wall per D: the
+      reviewer''s FIX of ~14:00 and the logs of FA-jeanzay-aca955b8, FA-jeanzay-a7148f76. W and N windows: the threshold truth
+      read''s passed design. 100 GPU-h: D824, D825. Held part (B): D838.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
