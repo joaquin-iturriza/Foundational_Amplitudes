@@ -79194,7 +79194,7 @@ entries:
     - 11
   owner:
     agent: a556dda892228b4fb
-    state: working
+    state: closed
     since: '2026-12-05T02:01:13+00:00'
     state_at: '2026-12-05T12:08:04.237000+00:00'
     context: 308200
@@ -82019,46 +82019,9 @@ entries:
     '11': agent a813940af90996b77 and step 8's runs FA-lxplus-16f907b4 FA-lxplus-94871563 FA-lxplus-9f970192 FA-lxplus-33edd8bd
       FA-jeanzay-5c226baa
   handoff:
-    state: '2026-12-03 22:20 CET (owner abd91df3a8f768342, closed at context limit). Step 8 (lr search at full T, design passed):
-      all 13 trials IDLE on lxplus, none started (v4: FA-lxplus-ddc0f64b 929f8c18 13900d56 9370ddc1 cc63ac32 734381a0; Daniel:
-      d6889786 6d12c0fe 2d119740 5e8f0cbf f573ac66 df06469c 0dfad9e0; JZ copies cancelled by the driver; orphan FA-jeanzay-6c545820
-      cancelled). lxplus fits 0 trials at 64G now (driver log), site pick ~31 h. FIRST on a trial start: read its step rate
-      ~30 min in (design: >0.15 s/step -> reprice, ask Joaquin). Step 9 (CC room, D759 ''Move whatever you need to move from
-      CC to somewhere where the is space, I don''t care''): move 1 DONE (12776 files 40.83 GiB to EOS /eos/user/j/joiturri/cc_moved/runs,
-      md5-identical, deleted on CC, manifest SCRATCH/zz_ccmove/deleted.tsv; CC 48 GB free of 512). Coordinator target: >=150
-      GB free on /sps/lpnhe BEFORE the caches. Move 2 running: CC CPU jobs ccj_43f58b10a3db (CCMOVE_TAG=r2 bash scripts/job_cc_move.sh
-      srcsel 7: tools/cc_move_select.py picks run dirs older than 7 d, no prune.parents(), no live job; list+md5 in SCRATCH/zz_ccmove_r2;
-      estimate ~70 GB apparent) and ccj_7ec3db773f11 (cache_readers --plan + cache_census --days 0.25 into SCRATCH/zz_ccmove_cache:
-      amp_data_cache pools no open recipe or 14-day config reads). Detach ccmove2_reads (fires ~22:55) reads both without
-      consuming (~/.ccorch/jobs/<key>.rc/.out) into scratchpad ccmove2_reads.txt; its event wakes the next owner. Then: destinations
-      EOS up to ~45 GB (EOS ~72 GB free of 1 TB; keep room for lxplus) and the rest Jean Zay STORE (50 TB, 100k inodes: tar
-      small files or check the file count first); each with site copy --from-file (chunks; use global ''site --timeout 43200'',
-      parallel streams, ~1 MB/s per stream), then CCMOVE_TAG=r2 job_cc_move.sh dst <root> on the destination (src.json copied
-      there first), dst.json back to SCRATCH/zz_ccmove_r2/dst_remote/, then delete (compares first). Pools moved need their
-      own src/dst roots (job_cc_move.sh is runs/-rooted: extend it). Then build the caches on CC: site submit ccin2p3 FA scripts/job_mmap_prebuild.sh
-      -- $(python sweep/gen_catalog_case.py --prebuild-args v4_qn) and dan_pid, --hdr=--mem=16G, ~1 h each, 18 + 15 GB (if
-      submit_guard refuses for no pick slot: the diff for Joaquin is to append scripts/job_mmap_prebuild.sh to .claude/site_bound_allowlist.txt;
-      the classifier refused my own edit of that file, do not route around). Then restart the driver at current trunk (pid
-      1178795 predates 3f90f9434, the CC node exclusion): stop it, rerun the same drive.py command with --sites ccin2p3 jeanzay
-      lxplus (log ~/.local/share/ccorch/detached/20261203-150148_catcase_lr_fullT_drive9.log has it); the driver moves unstarted
-      trials. Joaquin''s non-FA dirs on CC (likelihoods 28, madgrav 19.5, ext 15.5, jitu 10.4, critical_networks 8.3, Fin_ML
-      3.1 GB) left alone (~/work/CLAUDE.md: never delete what our work did not make); if 150 GB is out of reach without them
-      it is his call.'
-    decisions: 'Joaquin''s: D629, D646, D694-D697, D706, D708, D710, D721, D724, D734/D735, D737, D738, D750, D759 (CC move).
-      Mine (re-justify): E14206 fix @9f0d251f1 (sweep_manager._pool_present: stored, stubbed, or composed-at-load mixture
-      with built sources counts present; shortcut: default_seed chunks not checked); move-1 families (no parent, no live job,
-      untouched 3 d); EOS as move-1 destination; md5 digest both sides before delete (job_cc_move.sh, tools/copy_digest.py);
-      move-2 rule: run dirs older than 7 d, no parent, no live job (tools/cc_move_select.py @1035155af); census --days 0.25
-      because the 15:17 census touched every dir''s atime; inv_runs.py skips absent roots @3083e44ef (E14451).'
-    ruled_out: background poll loops (wait_guard refuses; use one delayed detach read); editing .claude/site_bound_allowlist.txt
-      (classifier refused); copying 17 GB blocks with the default 7200 s timeout (1 MB/s per stream); llmcmp_c_qperp/catalog_v3_short
-      whole (they hold parents); non-FA dirs (not ours).
-    running: detach ccmove2_reads; CC CPU jobs ccj_43f58b10a3db, ccj_7ec3db773f11; driver catcase_lr_fullT_drive9 (pid 1178795,
-      jeanzay+lxplus); 13 lr trials IDLE on lxplus (listed in state).
-    files: scripts/job_cc_move.sh, tools/cc_move_select.py, tools/copy_digest.py, sweep/sweep_manager.py (_pool_present),
-      tests/test_spec_cached_composed.py, analysis/storage/inv_runs.py, sweep/gen_catalog_case.py (--prebuild-args), scripts/job_mmap_prebuild.sh,
-      sweeps_local/catcase_*_fullT/driver_state.json, scratchpad ccmove_list.txt / ccmove_part*.txt / ccmove2_reads.txt
-    written: '2026-12-03T21:17:56+00:00'
+    state: x
+    running: none
+    written: '2026-12-05T12:09:07+00:00'
   targets:
   - batch: catcase_dan_on_v4_smoke
     wall_h: 0.25
