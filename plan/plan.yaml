@@ -88395,9 +88395,9 @@ entries:
     - 3
   owner:
     agent: ad630e5f37ceaccc5
-    state: closed
+    state: working
     since: '2026-12-05T18:27:14+00:00'
-    state_at: '2026-12-05T21:02:15+00:00'
+    state_at: '2026-12-05T21:21:39+00:00'
     context: 237766
     context_at: '2026-12-05T21:05:29+00:00'
   setup:
