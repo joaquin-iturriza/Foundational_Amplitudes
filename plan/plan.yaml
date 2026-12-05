@@ -72460,8 +72460,7 @@ entries:
   - D837
   - D840
   - D841
-  next: 'Write-up: the D837/D840 MSE search result for u u~ -> d d~ g (3-seed numbers at 10^2..10^3, uuddg_msesrch figures,
-    % src/% claim via uuddg_read.py claims) into docs/results.tex as a finished finding, committed'
+  next: null
   done_when: null
   notes_ref: null
   match: ltuudd_*
@@ -77473,8 +77472,7 @@ entries:
       per eval (FA-jeanzay-3262f0a6); ~1 GB disk against 400 TB free on Jean Zay and 95 GB on CC. Searched: val_total, val_total_rebuilt,
       sign head selection, sign_loss_weight, objective: val_total, totsel, BCE in results.tex, the plan entry and site decisions;
       results.tex ~15250 (6939d77) and ~6729 are now named.'
-  step_waits:
-    '1': 'a reviewer: notes-editor on the sec:uuddg-mse write-up (uncommitted docs/results.tex)'
+  step_waits: {}
   targets:
   - batch: ltuudd_vob_born
     wall_h: 1.0
@@ -79303,14 +79301,6 @@ entries:
   ask_prior: D840 "The small training sets."; finding 2026-12-05 of loop_transfer_uudd
   blocks: an MSE search at D_train 10^3.5 and 10^4
   blocks_steps: *id001
-  step_why:
-    1:
-      feeds: whether MSE training replaces the heteroscedastic NLL for u u~ -> d d~ g at small D_train, and whether the search
-        is extended to 10^3.5 and 10^4
-      if:
-      - 'Joaquin says yes to the large-set search: design the MSE search at 10^3.5 and 10^4 (16000 steps), run it, add it
-        to the same write-up'
-      - 'Joaquin says no: the write-up stands as the finding for 10^2..10^3, nothing further on MSE'
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
