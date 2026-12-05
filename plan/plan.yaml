@@ -80417,6 +80417,11 @@ entries:
       0.548 / pID 0.533, D = -0.009 [-0.028, 0.017], interval holds 0. Figures redrawn @4f2c4fc6e after cold reads (two palette
       colours per catalogue, per-arm med|Delta| dots, P axis cut to the data, groups y range just past the data). HD5 restamp
       ccj_76103a4eb730 done (2 stamps carried, gate ok); re-reads FA-jeanzay-ec2fb3fb / bda17659 queued.'
+  - at: '2026-12-05T16:26:36+00:00'
+    text: '2026-12-05 ~17:10 (owner afedac6cf12512c3f): one-loop group complete after the HD5 re-reads (FA-jeanzay-ec2fb3fb,
+      -bda17659; data/interp_read.json @eb8e550e8): 22 probes, QN 3.18 / pID 4.62, D = +0.084 [-0.10, 0.20], interval holds
+      0; pooled med|Delta| 3.09 / 3.36. interp_groups_ours and interp_delta_loop redrawn and handed back. Step 11''s catalog_v4
+      seed-42 part is complete; Daniel''s cells and seeds 43/44 wait on steps 8/10.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
