@@ -31128,6 +31128,15 @@ entries:
       per-stratum evaluate.py scores survive (kit_fig_A_hpo_ftsearch.json), so the revised design reads t t~ against it in
       log-MSE (bar b^2) and in median |ln ratio| against the Maitre scratch softpair. Revision drafted (scratchpad d28_rev.sh),
       to record once the score checks pass.'
+  - at: '2026-12-05T11:50:53+00:00'
+    text: '2026-12-05 ~13:00 step 28 parents placement. site pick FA --jobs 2 --hours 20 --mem 32G --allow-jeanzay: Jean Zay
+      gpu_p5 88 free GPUs, done in ~20 h; CC done in ~130 h (first start ~91 h); lxplus 0 free slots. Pools for the two parent
+      recipes (one listdir each of DATA_DIR and SCRATCH/amp_data_cache on JZ): T recipe (catalog_v4 held-out, 1411) misses
+      278 train and 184 val pools on JZ; Q recipe (q q~ g held-out, 25) misses 6 train and 3 val pools (and needs plain, non-smix
+      train pools: JZ holds 2 plain of 25), and JZ has no kit_hardps KIT files (only kit_ho_*). lxplus could not be read from
+      its login node (two 1500 s timeouts listing the 74k-file EOS dir, E18426/E18452). So the data sit complete only on CC:
+      a setup gap, fixed by site copy CC -> JZ of the recipes'' pool files (train in SCRATCH/amp_data_cache, val/test in DATA_DIR,
+      mixture default sources included) and the KIT files; listing on CC by CPU job ccj_f3fc80a47e6b (writes SCRATCH/zz_probe_ccpools.json).'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '26': FA-ccin2p3-493cb709 FA-ccin2p3-b616464c FA-ccin2p3-a6afa204 FA-ccin2p3-26fa9c23 FA-ccin2p3-0b56298f FA-ccin2p3-c8db722f
