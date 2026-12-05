@@ -71923,6 +71923,15 @@ entries:
       -4da44ff9) went to Jean Zay, whose Slurm start estimate for our long jobs is 187 h (pick row 17:03) while CC had 11
       GPUs fitting: site pick counts Jean Zay''s free GPUs, and drive.py moves a young trial only after MOVE_H + hours (~13.75
       h) queued.'
+  - at: '2026-12-05T22:28:18+00:00'
+    text: '2026-12-05 23:30. Jean Zay WORK file quota full (497,952/500,000, project 20305284): 12 Z+ng search trials ended
+      OSError [Errno 122] Disk quota exceeded writing train_steps.tmp.npz (site logs, FA-jeanzay-a3a9378c 86668ab3 4c1d84f0
+      a5b21125 50837252 d85a9b1a 0a3eed25 9393b172 a3a1f051 63d0abde 03cb8e1f 074b7d94), and the drivers'' next wave (8 trials,
+      e.g. FA-jeanzay-1a6f1eed) died within ~5 min with no log written (site logs: ''the job never wrote a log''). The drivers
+      had observed all of them as failure penalties, so the guided suggestions of that wave came from a polluted surrogate;
+      the lost trials are requeued at those same hps (drive.py requeue_lost keeps hp_idx). Drivers zng123_lr_widen2/zng4_lr_widen2
+      (PIDs 54550/54553) stopped; restarted as zng123_lr_widen3 / zng4_lr_widen3 without --allow-jeanzay, --retry-lost --retry-failed
+      on the 18 quota-killed ids: requeue logged 23:27:31, penalties removed. Events acked.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
