@@ -197,7 +197,7 @@ def _med(vals):
     """(3-seed median, [median - min, max - median]) of {seed: value}; None for a cell no seed reached (an arm or D the
     step does not have). A cell with some but not all of SEEDS finite is refused, never drawn as a 3-seed point."""
     v = np.asarray([np.nan if x is None else x for x in vals.values()], float)
-    if not len(v):
+    if not len(v) or all(x is None for x in vals.values()):   # no seed reached it, or a bin empty in every seed
         return None
     if len(v) < len(SEEDS) or not np.isfinite(v).all():
         raise ValueError(f"cell with {int(np.isfinite(v).sum())} of {len(SEEDS)} seeds finite: {vals}")
