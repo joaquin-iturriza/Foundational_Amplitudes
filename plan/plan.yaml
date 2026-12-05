@@ -31088,10 +31088,8 @@ entries:
     '29': detach kit_final_ttvirt (drive.py of sweep/sweep_config_kit_final_ttvirt.yaml)
     '32': detach kit_final_ttvirt_vb (drive.py of sweep/sweep_config_kit_final_ttvirt_vb.yaml, pid 3569278); its CPU-free
       launch check ended clean
-    '28': FA-ccin2p3-060801d8 (t t~ held-out parent + A_ft CPU check) and FA-ccin2p3-c096c904 (q q~ g held-out parent + A_ft
-      CPU check); on resume also re-call .venv-cpu/bin/python tools/kit_zoom.py collect --runs analysis/kit_benchmark/data/rerun_final/refs_maitre_runs.json
-      --out analysis/kit_benchmark/data/rerun_final/kit_zoom_refs_maitre.json (CPU job ccj_7a7abd71e767, slurm 65920077, ends
-      before the checks)
+    '28': FA-ccin2p3-7cabc2c6 (t t~ held-out parent + A_ft CPU check, 8 h) and FA-ccin2p3-c096c904 (q q~ g held-out parent
+      + A_ft CPU check)
   handoff:
     state: '2026-12-04 ~20:00 CET, owner a955bff37a4d9dd32 closing at 300k context.
 
@@ -38390,7 +38388,7 @@ entries:
     '30': '2026-12-04T17:41:28+00:00'
     '31': '2026-12-04T17:55:25+00:00'
     '32': '2026-12-04T18:17:45+00:00'
-    '28': '2026-12-05T00:30:47+00:00'
+    '28': '2026-12-05T04:28:20+00:00'
 - id: ladder_figs
   title: 'draft figs 10 and 11: from-scratch line on top'
   question: Redraw rung_grid (the draft's figs 10 and 11) with the black from-scratch line on top and clearly visible (D362).
