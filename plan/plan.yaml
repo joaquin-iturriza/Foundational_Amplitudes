@@ -89403,6 +89403,73 @@ entries:
       There is also no branch for a non-monotone ladder (gain lost at S_i and back at S_j). Add both. Minor, not blocking:
       the KIT ladder runs float32 with TF32 off (D829), while step 2 ran with TF32 on; say that the float64 pairs are what
       cover TF32 on our side. CC disk is fine (43 MB per KIT run dir, x22 ~1 GB).'
+  - at: '2026-12-05T12:40:31+00:00'
+    question: 'Step 12, revision 1 after the FIX of ~16:00 (Joaquin 2026-12-05: ''I find the 1 loop results you show strange
+      given that for kit we saw a very noticeable improvement not only at extrapolation but also in the training set, so something
+      doesn''t seem right''): which difference between the KIT e+e- -> t t~ setup, where target V/(BK) beat V/B (bulk 0.23x,
+      train 0.21x), and step 2''s setup, where it was level, removes K''s gain? One change at a time from the KIT pair: (S0)
+      KIT as run: float64, 1e5 events, batch 16384, seeds 43, 44 added to step 11''s seed 42; (S1) float32; (S1b) float32
+      and batch 1638 at the same lr; (S2) S1b with 1e4 train events (1e4/1638 = 6.1 batches an epoch as 1e5/16384); (S3) S2
+      plus step 2''s sign head and inputs (training.sign_head, data.coupling_scalars, data.internal_mass_scalars, data.offshell_per_event).
+      From our side: step 2''s D_train 10^4 pairs (d d~, Z Z, t t~) at float64, which also stand for TF32 off against step
+      2''s TF32-on runs.'
+    prior: '(1) results.tex ''Tried and not adopted: R times the learned one-loop terms on e+e- -> t t~ (2026-12-02)'', analysis/preproc_settle/loop_rk_fig.py
+      read @404f120e5: K there = Coulomb e^c/beta and Sudakov e^c ln^2(s/m^2) with c read out by the network (not loop_factor.py''s
+      fixed sqrt(1+U^2)), 8500 steps, one seed: from scratch at 1e4 events the bulk was level (1.7e-4 with K against 1.44e-4),
+      fine-tuned at 1e4 it gained (3.59e-5 against 7.9e-5). It predicts that S2 (scratch, 1e4 events) may lose the gain, i.e.
+      that K''s gain from scratch needs 1e5 events. (2) ddg-effect read (finding ~15:00, curves.py @89cae96d6): step 2 is
+      not the collapse (kept step 0.89-1.00 of T at 10^3.5-10^4; 1 of 90 collapsed); train = test error; V/(BK)/V/B train
+      med|ln| at 10^4: 1.02, 1.56, 1.14. K shrinks the fitted target''s log spread to 0.40x on KIT, 0.96/1.11/1.01x on our
+      pools (spread_step2.json). (3) Step 11 (seed 42): bulk 3.35e-5 vs 1.46e-4; train (curves.py kittrain, data/kit_step12_train.json)
+      3.13e-5 vs 1.49e-4. Config diff KIT vs step 2: dtype, train events, batch/steps/lr, sign_head, the three inputs, forward
+      term (off on KIT; not applied to top pairs, loop_factor.py:133); same HETEROSC loss and nll selection. Searched results.tex
+      (float64, float32, dtype, precision, tf32, V/(BK), loop factor, target_loop_factor, sign head, abslog), plan show loop_r,
+      site decisions.'
+    measure: 'KIT, per run: bulk median |ln(|V_pred|/|V_true|)| (tools/kit_zoom.py collect --runs analysis/loop_r/data/kit_step12_runs.json,
+      step 11''s read) and the training-set median |ln(V_pred/V_true)| on the 2000 train events from <run>/sigma_stage/preds_train.npz
+      keys raw_pred, raw_truth (curves.py kittrain @72b505a88; written by every HETEROSC run''s sigma stage: shown on the
+      step-11 pair, train 1.49e-4 V/B and 3.13e-5 V/(BK), data/kit_step12_train.json). Ours: matched.py collect/read --step
+      2d (test med|ln| bulk and regions) and curves.py collect/read for train med|ln| and curves. Per setting r = ln(3-seed
+      median V/(BK) / 3-seed median V/B), s = the larger arm''s seed spread ln(max/min) (matched.compare''s rule at one D),
+      on bulk and on train. val_loss_no_reg and the curves beside it.'
+    check: 'The measure moves with the target change in this setup: step 11 r = ln 0.23 = -1.47 (train ln 0.21 = -1.56) on
+      KIT at S0, against r ~ 0 on our pools at 10^4 (matched_step2.json); KIT bulk seed spread ln 0.20 (kit_zoom_spread.json,
+      u u~ g). Launch path: S1-S3 are Hydra overrides of scripts/job_kit.sh (later override wins, checked in .venv-cpu: seed=42
+      seed=43 -> 43, training.dtype float64 then float32 -> float32); S3''s sign head and inputs on a KIT pool are new: one
+      CPU job of job_kit.sh (KIT_NVAL/KIT_NTEST 2000, KIT_NO_SCORE, 2 steps, batch 64) before the batch, on Jean Zay where
+      site pick places it (ee_tt.h5 sha256 19c35eee... identical on JZ and CC); the float64 line: one CPU job of job_config_smoke.sh
+      on sweep_config_ltumk_shstd_scrvb16k_gg_ttbar_nlo_d8.yaml with the lr_m2d_vbk overrides (20 steps). S2 at 1e4 needs
+      batch < 1e4 (train loader drop_last=True, base_experiment.py:2080, experiment.py:3746): S1b isolates the batch change
+      at 1e5 so S2 moves only the event count.'
+    fixed: 'KIT: scripts/job_kit.sh mode A, KIT_PARENT=defaults, KIT_SELECT=config (nll selection, as step 11), lr 0.0461
+      in every setting (no lr scaling: S1b moves batch alone at fixed lr; a loss of the gain there goes to the lr search below),
+      1831 steps, batch 16384 (S1b-S3 1638), data.target_over_born=true, data.diagram_skip_loop_lines=false, V/(BK) adds data.target_loop_factor=true
+      only; training.allow_tf32=false (D829; float64 is unaffected by TF32). Ours: the lr_m2_* d8 lines plus training.dtype=float64
+      training.allow_tf32=false only (chunks analysis/loop_r/chunks/lr_m2d_* @c05180cf3, diffed). Wall targets from logs:
+      KIT job 0.20 h (FA-ccin2p3-c44be0d9 08:42:41-08:54:47 with scoring, float64 V100, 0.28 s/iter), target 0.25 h, --hdr=--time=01:00:00;
+      our float64: float32 0.0772 s/iter x 16000 = 0.34 h (FA-jeanzay-aca955b8; step-2 d8 traintime 0.33 h median, curves_step2.json),
+      float64 assumed <= 2x: target 0.7 h, --hdr=--time=02:00:00, checked on the first jobs'' logs. Disk: KIT run dir 43 MB
+      x 28 ~1.2 GB; ours ~4 MB a run. One run per job; site pick at 16:2x: Jean Zay 18 jobs of 0.7 h done in ~2.1 h (7 at
+      once), CC 0 free GPUs, wait ~45 h: both batches go where site pick allots them at submission, each in one wave.'
+    control: Each setting's V/B arm at the same setting and seeds is its control (6 runs per setting); S0 is the reference.
+      Our float64 pairs are read against each other, step 2's float32 TF32-on pairs shown beside.
+    seeds: 42, 43, 44 for every arm of every setting (S0's seed 42 = the step-11 runs FA-ccin2p3-18899982 and -c44be0d9).
+    outcome: 'Per setting K helps if r < -s, level if |r| <= s, hurts if r > s (bulk; train beside). (0) S0 at 3 seeds does
+      not give r < -s: step 11''s 0.23 was a seed outcome; the ladder is not read and that goes to Joaquin with the figures.
+      (a) K helps at every setting S0-S3: no setup difference removes the gain; the cause is the pools'' K content (spread
+      ratio 0.40 against ~1.0); step 10 keeps K only on pools whose standardized target spread falls under K beyond the seed
+      band; step 2''s level stands. (b) The gain is lost first at S_i and stays lost after: that change is the cause. Float32
+      -> carried to our pools (the float64 pairs here, then step 2 at float64 at every D if they gain). Batch (S1b) or event
+      count (S2) at fixed lr -> before concluding, the same lr search for both arms at that setting (the feature rule, best
+      against best; 8 trials each). Sign head/inputs (S3) -> step 2 rerun with them off. (c) Non-monotone (lost at S_i, back
+      at a later S_j): reported as such; the interaction is tested by the same lr search for both arms at S_i. (d) Our float64
+      pairs: K helps beyond s in a process -> step 2 rerun at float64 at every D (90 runs); level -> precision is not what
+      hides K on our pools. Cost: 28 KIT jobs x 0.25 h = 7 GPU-h; 18 float64 runs x 0.7 h = 12.6 GPU-h; 3 eval_delta jobs
+      ~1 GPU-h; ~21 GPU-h, under D824/D825''s 100.'
+    sources: 'D824/D825 (100 GPU-h per task); D829 (TF32 off); D828 (the K target); seed-spread rule: matched.py compare (step
+      2''s passed design); feature rule (same sweep, best against best): CLAUDE.md; KIT time: FA-ccin2p3-c44be0d9 log; float32
+      rate: FA-jeanzay-aca955b8 log, curves_step2.json; placement: site pick FA --jobs 18 --hours 0.7 at 16:2x; reviewer FIX
+      ~14:00 (per-D time limits from logs) and FIX ~16:00 (prior, S1b, train read, outcome branches); question: Joaquin 2026-12-05.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
