@@ -11,7 +11,8 @@ his 96 'interpolation' processes, D488); Daniel's new processes without b; our a
 (H2, H2p5), one loop (H5, HD5), hard regions (H7E, H7c), new combinations of seen particles (H1). Probe sets and
 the b-free cut from data/embed_reach.json (embed_reach.py @0cc76d77a). D834 (Joaquin 2026-12-05: "I meant
 interpolations and extrapolations that both can read"): a group holds only probes of class 'both' (every external id in
-the training, so pIDs and quantum numbers can read it); a probe 'seen' by a cell's training is listed apart.
+the training, so pIDs and quantum numbers can read it); a probe 'seen' by a cell's training is listed apart, except in
+the hard regions, which extrapolate in phase space (seen processes are what they test).
 Per arm and group: median over probes of the 3-seed mean of log10 m (figure, with the probe-bootstrap 95% interval).
 Per catalogue and group: D = median over probes of (log10 m_pID - log10 m_QN), its paired bootstrap 95% over probes
 (10000 resamples) and the seed spread of D (std over the three seed-matched D); verdict 'differ' when the interval
@@ -60,8 +61,11 @@ def group_probes(reach, twins):
                 names = {n: v for n, v in pool.items() if keep(n)}
             else:
                 names = {n: v for a in axes for n, v in sets[a].items()}
-            g[k] = sorted(n for n, v in names.items() if v == "both")   # D834: only probes both embeddings read
-            g[k + "_seen"] = sorted(n for n, v in names.items() if v == "seen")
+            # D834: only probes both embeddings read; a seen process is apart only where the group extrapolates in
+            # process: the hard regions extrapolate in phase space, so a trained process is what they test
+            keep = ("both", "seen") if k == "hard" else ("both",)
+            g[k] = sorted(n for n, v in names.items() if v in keep)
+            g[k + "_seen"] = sorted(n for n, v in names.items() if v == "seen" and v not in keep)
         out[c] = g
     return out
 
