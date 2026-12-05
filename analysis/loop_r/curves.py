@@ -7,6 +7,7 @@ loop_transfer_uudd train_curves.py uuddg-collapse).
     python analysis/loop_r/curves.py collect [--step 2]   # Jean Zay login read: data/curves_step2.json
     python analysis/loop_r/curves.py read [--step 2]      # per run best_step/T, kept/min mu-MSE, train/test med|ln|
     python analysis/loop_r/curves.py plot [--step 2] [--k 8]   # figs/m2_curves_d<k>, figs/m2_beststep
+    python analysis/loop_r/curves.py kittrain             # KIT step-12 runs' train-set error (CC job: call again)
     python analysis/loop_r/curves.py spread [--step 2]    # the target's log spread with and without K (CC job: call again)
 
 Per run: the result file's val_loss_no_reg (val_curve) and validation mu-MSE (val_mse_curve, the arm's own
@@ -88,6 +89,39 @@ for d in sys.argv[1:]:
 print("M2SPREAD " + json.dumps(out))
 '''
 KIT = "kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_"   # step 11's pair (data/kit_vbk_runs.json)
+
+
+KITTRAIN = r'''
+import json, os, sys
+import numpy as np
+out = {}
+for d in sys.argv[1:]:
+    rec = {}
+    for sp in ("train", "test"):
+        f = os.path.join(d, f"preds_{sp}.npz")
+        if os.path.exists(f):
+            q = np.load(f)
+            tr, pr = q["raw_truth"].ravel().astype(float), q["raw_pred"].ravel().astype(float)
+            ok = (tr != 0) & (pr != 0)
+            rec[f"{sp}_med_abs_ln"], rec[f"{sp}_n"] = float(np.median(np.abs(np.log(np.abs(pr[ok]) / np.abs(tr[ok]))))), int(tr.size)
+    out[d] = rec or None
+print("KITTRAIN " + json.dumps(out))
+'''
+
+
+def kit_train(runs_json=os.path.join(HERE, "data", "kit_step12_runs.json")):
+    """median |ln(V_pred/V_true)| on the 2000 train events (evaluation.save_predictions' preds_train.npz, raw_pred and
+    raw_truth) and on the run's own test split, of every KIT run in `runs_json` (CC CPU job: call again to read).
+    Writes data/kit_step12_train.json, prints per setting the 3-seed medians and V/(BK) over V/B."""
+    from analysis.common.readers import site_python
+    R = json.load(open(runs_json))["ee_tt_virt_finite"]
+    got = site_python(KITTRAIN, sorted({d for v in R.values() for d in v}), "KITTRAIN", site="ccin2p3", job=True)
+    json.dump({"src": "analysis/loop_r/curves.py kittrain", "runs": got}, open(os.path.join(HERE, "data", "kit_step12_train.json"), "w"), indent=0)
+    for key in sorted({k.rsplit("_", 1)[0] for k in R}):
+        m = {a: [got[d]["train_med_abs_ln"] for d in R[f"{key}_{a}"] if got.get(d)] for a in ARMS}
+        if all(len(m[a]) == len(SEEDS) for a in ARMS):
+            print(f"{key}: train med|ln| V/B {np.median(m['vb']):.3g} V/(BK) {np.median(m['vbk']):.3g} "
+                  f"ratio {np.median(m['vbk']) / np.median(m['vb']):.3f}")
 
 
 def spread(step):
@@ -245,8 +279,8 @@ def _draw(spec, tag):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=("collect", "read", "plot", "spread"))
+    ap.add_argument("what", choices=("collect", "read", "plot", "spread", "kittrain"))
     ap.add_argument("--step", default="2")
     ap.add_argument("--k", type=int, default=8)
     a = ap.parse_args()
-    {"collect": lambda: collect(a.step), "read": lambda: read(a.step), "plot": lambda: plot(a.step, a.k), "spread": lambda: spread(a.step)}[a.what]()
+    {"collect": lambda: collect(a.step), "read": lambda: read(a.step), "plot": lambda: plot(a.step, a.k), "spread": lambda: spread(a.step), "kittrain": kit_train}[a.what]()
