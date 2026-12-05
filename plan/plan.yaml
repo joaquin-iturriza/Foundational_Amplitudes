@@ -77424,6 +77424,17 @@ entries:
       Joaquin 2026-12-02 (transfer_read.best docstring); all 16 for the widened V/B searches <- D791/D792; selection stays
       on val_loss_no_reg until Joaquin answers <- D613/D614/D636; seed-42 only <- D795; checking another selection rule is
       ours <- D298; cost under D824/D825
+    passed_at: '2026-12-05T14:56:13+00:00'
+    reviewer: 'Revision 1 of step 28 checked against the six earlier FIX points, all addressed. Control: each search''s own
+      pick, among the first 8 (transfer_read.best docstring, Joaquin 2026-12-02) and among all 16 for the six widened V/B
+      searches (D791/D792); 192 evals (totsel_lists @3b8db4422, 192 lines). Check 2: on a trained u u~ -> d d~ 10^2.5 model
+      the BCE term is 0.065 (val_total -2.6064 against NLL -2.6711, FA-jeanzay-3262f0a6), and the best-to-second-best val_loss
+      gap is 0.0057-0.029 in 5 of the 18 searches, so a pick can change. Check 3: seed 42 only (D795); 3-seed max/min bands
+      where they exist, and the 7 cells without one are reported apart with no verdict. Outcome: per search, no count threshold;
+      yes goes to Joaquin as a question, and selection stays on val_loss_no_reg (D613/D614/D636). Cost ~2.2 GPU-h at ~40 s
+      per eval (FA-jeanzay-3262f0a6); ~1 GB disk against 400 TB free on Jean Zay and 95 GB on CC. Searched: val_total, val_total_rebuilt,
+      sign head selection, sign_loss_weight, objective: val_total, totsel, BCE in results.tex, the plan entry and site decisions;
+      results.tex ~15250 (6939d77) and ~6729 are now named.'
   step_waits:
     '28': agent af6409046515a8459 (design-reviewer); detach ltu_totsel_lxcopy
     '37': detach ltu_uuddg_msesrch_drive
