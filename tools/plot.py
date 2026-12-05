@@ -121,10 +121,10 @@ def delta(ps, spec, recs):
     for arm, s in spec["arms"].items():
         if arm not in by:
             continue
-        d, c = by[arm], _style(ps, s)["color"]
-        a.stairs(d["counts"], d["edges"], color=c)
+        d, c, ls = by[arm], _style(ps, s)["color"], s.get("line", "-") or "-"   # arms sharing a colour differ by line
+        a.stairs(d["counts"], d["edges"], color=c, linestyle=ls)
         e, p = np.asarray(d["eps"], float), np.asarray(d["exceed"], float)
-        b.plot(e[p > 0], p[p > 0], color=c, label=s.get("label"))   # P = 0 has no place on a log axis
+        b.plot(e[p > 0], p[p > 0], color=c, linestyle=ls, label=s.get("label"))   # P = 0 has no place on a log axis
         b.plot([d["med_abs"]], [0.5], "o", color=c)
     a.set_yscale("log")
     a.set_xlabel("$" + spec.get("delta", DELTA) + "$")   # "delta": the symbol of another target (e.g. V)
@@ -159,7 +159,7 @@ def truepred(ps, spec, recs):
     fig, ax = ps.figure()
     by = {d["arm"]: d for d in recs}
     models = [{"label": s.get("label"), "edges": by[k]["edges"], "pred": by[k]["pred"], "truth": by[k]["truth"],
-               "style": {"color": _style(ps, s)["color"]}} for k, s in spec["arms"].items() if k in by]
+               "style": {"color": _style(ps, s)["color"], "linestyle": s.get("line", "-") or "-"}} for k, s in spec["arms"].items() if k in by]
     ps.true_pred_hist(ax, models, log_ratio=bool(spec.get("log_ratio")), xlabel=spec.get("xlabel"),
                       **({"ratio_label": spec["ratio_label"]} if spec.get("ratio_label") else {}))
     if spec.get("ylabel"):   # weighted histograms (e.g. sum |V| per bin) are not event counts
