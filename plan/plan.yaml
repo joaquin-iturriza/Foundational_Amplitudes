@@ -77121,10 +77121,9 @@ entries:
       FA-jeanzay-22e2b7d3 FA-jeanzay-66324055 FA-jeanzay-112aabd9 FA-jeanzay-b8d30095 FA-jeanzay-44742f50 FA-jeanzay-126db0c1
       FA-jeanzay-f40e5c33 FA-jeanzay-8bed4454 FA-jeanzay-90758ed9 FA-jeanzay-ce86bd2a FA-jeanzay-4662ee89 FA-jeanzay-3c6d058f
       FA-jeanzay-48af3aae FA-jeanzay-63725d7b FA-jeanzay-06a55a87
-    '35': 'FA-ccin2p3-4729d41a FA-ccin2p3-cfc5ed38 (10^4 fine-tune seed 43/44 reruns on CC, each runs its own eval_delta;
-      seed-42 eval FA-ccin2p3-0fecd543 done). Then: LTR_SITE=jeanzay uuddg_read.py collect (CPU job submitted, re-call reads),
-      LTR_SITE=ccin2p3 uuddg_read.py collect, LTR_SITE=ccin2p3 train_curves.py uuddg-collect, uuddg-collapse, uuddg_read.py
-      read, uuddg-srch-draw, hand back figures'
+    '35': FA-jeanzay-053e7900 FA-jeanzay-66efd56e (10^4 fine-tune seed 43/44 reruns, moved from CC, each runs its own eval_delta).
+      Then LTR_SITE=jeanzay uuddg_read.py collect, train_curves.py uuddg-collect, uuddg-collapse, uuddg_read.py read, uuddg-srch-draw,
+      hand back figures
     '36': FA-jeanzay-053e7900 FA-jeanzay-66efd56e
     '37': 'FA-jeanzay-0288c0b1 FA-jeanzay-3ea9bd3e FA-jeanzay-53344391 FA-jeanzay-897ed29b FA-jeanzay-91f9f48a FA-jeanzay-a5166eeb
       FA-jeanzay-b1bba22c FA-jeanzay-ba9f5101 FA-jeanzay-c764e179 FA-jeanzay-ca1841dd '
@@ -78486,7 +78485,7 @@ entries:
     '18': '2026-12-04T20:51:59+00:00'
     '31': '2026-12-04T20:44:47+00:00'
     '34': '2026-12-05T11:44:25+00:00'
-    '35': '2026-12-05T07:08:16+00:00'
+    '35': '2026-12-05T11:50:28+00:00'
     '36': '2026-12-05T11:50:26+00:00'
     '37': '2026-12-05T11:50:24+00:00'
   brief_quotes:
