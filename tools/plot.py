@@ -16,7 +16,7 @@ A reader writes the spec (data and labels, no matplotlib); this draws it. Spec k
   process, process_loc   the process label and its corner;  legend   the legend's corner (default "upper left")
 kind "metric": records {arm, x, y, yerr? (a value, or [below, above])}; each arm's records sorted by x. Keys xlabel, ylabel, xscale, yscale
   ("log"|"linear"|"symlog"; symlog for a curve crossing zero, e.g. a signed NLL; ylinthresh its linear band), cbar {label, colors, ticklabels} (a
-  scanned parameter, one colour per value, as a colour bar; the arms use those colours), xlim, ylim ([lo, hi], null keeps a side), xticks, sci_y (scientific y ticks), hline {y, label},
+  scanned parameter, one colour per value, as a colour bar; the arms use those colours), xlim, ylim ([lo, hi], null keeps a side), xticks (+ xticklabels), yticks (+ yticklabels), sci_y (scientific y ticks), hline {y, label},
   room (true: grow the y range until the legend clears the points, for a long legend), ncol (legend columns), height
   (the figure's height in inches, for a long legend), xspan {lo, hi, label} (a shaded x range in the legend).
 kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, two panels: its histogram (log counts) and
@@ -88,7 +88,7 @@ def metric(ps, spec, recs):
             if a.get("key"):
                 ax.plot([], [], **_style(ps, a))   # a legend key (a line style or colour that several arms share)
             continue
-        x, y = [d["x"] for d in r], [d["y"] for d in r]
+        x, y = [d["x"] * a.get("dx", 1) for d in r], [d["y"] for d in r]   # dx: a small x dodge (factor) of overlapping arms
         kw = _style(ps, a)
         if any("yerr" in d for d in r):
             e = [d.get("yerr", 0) for d in r]
@@ -112,6 +112,12 @@ def metric(ps, spec, recs):
     if spec.get("xticks"):
         ax.set_xticks(spec["xticks"])
         ax.xaxis.set_minor_formatter(__import__("matplotlib.ticker").ticker.NullFormatter())   # only the given ticks labelled
+        if spec.get("xticklabels"):
+            ax.set_xticklabels(spec["xticklabels"])
+    if spec.get("yticks"):   # labelled y ticks (a log axis spanning under a decade shows one label otherwise)
+        ax.set_yticks(spec["yticks"])
+        ax.yaxis.set_minor_formatter(__import__("matplotlib.ticker").ticker.NullFormatter())
+        ax.set_yticklabels(spec.get("yticklabels") or [f"{t:g}" for t in spec["yticks"]])
     if spec.get("sci_y"):
         ax.ticklabel_format(axis="y", style="sci", scilimits=(0, 0), useMathText=True)
     return fig, ax, ax

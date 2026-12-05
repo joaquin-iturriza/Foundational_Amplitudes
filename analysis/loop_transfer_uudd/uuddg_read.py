@@ -102,7 +102,7 @@ def read():
     z = np.load(T.NPZ)
     cells, recs, missing = {}, {"metric": [], "region": {r: [] for r in REG}}, []
     for a in ARMS:
-        for k in KS:
+        for k in (KS[:3] if a.endswith("msesrch") else KS):   # D840: the MSE search covers 10^2..10^3 only
             m, reg = {}, {r: [] for r in REG}
             for s in seeds(a):
                 t = tag(a, k, s)
@@ -178,12 +178,19 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
     D820 test-error curve uuddg_srch_curve puts the searched cells (filled) beside the fixed-lr ones (open)."""
     os.makedirs(SPECS, exist_ok=True)
     arms = {a: dict(STY[a], label=(NLL.get(a) if sfx in ("_mse", "_msesrch") else None) or NAME[a]) for a in SET}
+    if sfx == "_msesrch":   # one colour per arm (scratch, pretrained), NLL solid filled, MSE dashed open and dodged in x
+        for a in arms:
+            arms[a].update(color="blue" if a.startswith("scr") else "vermillion",
+                           **({"open": True, "line": "--", "dx": 1.04} if "mse" in a else {"line": "-"}))
     if sfx == "_srch":
         arms.update({a: dict(STY[a], label=FIXED[a], open=True, line="--") for a in ("scrvb", "ftLvb")})
     specs = [{"kind": "metric", "out": os.path.join(FIG, f"uuddg{sfx}_curve"),
               "records": [r for r in recs["metric"] if r["arm"] in arms], "arms": arms,
               "process": LAB, "legend": "lower left", "xlabel": r"$D_{\rm train}$", "xscale": "log", "yscale": "log",
               "ylabel": T.YLAB}]
+    if sfx == "_msesrch":   # every D_train labelled, enough y ticks to read the values
+        specs[0].update(xticks=[100, 10 ** 2.5, 1000], xticklabels=["$10^2$", "$10^{2.5}$", "$10^3$"],
+                        yticks=[0.07, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0])
     for k in ((4, 6) if sfx == "_msesrch" else (4, 8)):
         runs = {a: tag(a, k, 42) for a in SET if tag(a, k, 42) and f"{tag(a, k, 42)}/vt" in z.files}
         if not runs:
@@ -216,6 +223,10 @@ def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
             ys = [d["y"] for d in specs[-1]["records"]]   # headroom above the points for the legend and process label
             sp = max(max(ys) / min(ys), 1.5)   # room below the points for the process label, above for the legend
             specs[-1].update(ylim=[min(ys) / sp ** 0.6, max(ys) * sp ** 1.3], process_loc="lower right")
+            if sfx == "_msesrch":   # labelled y ticks inside the range (a log axis under a decade labels one otherwise)
+                lo, hi = specs[-1]["ylim"]
+                specs[-1]["yticks"] = [t for t in (0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.2, 0.3, 0.5, 0.7, 1, 2, 3, 5)
+                                       if lo <= t <= hi]
     for s in specs:
         f = os.path.join(SPECS, os.path.basename(s["out"]) + ".json")
         json.dump(s, open(f, "w"), indent=0)
