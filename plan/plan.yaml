@@ -80403,6 +80403,12 @@ entries:
       unread (JZ test pool unaudited), re-read FA-jeanzay-ec2fb3fb / bda17659. Note: by the design''s seen-apart rule the
       hard-regions group keeps 18 of 60 probes (42 are of processes our training holds, though that axis extrapolates in phase
       space).'
+  - at: '2026-12-05T15:28:12+00:00'
+    text: '2026-12-05 16:35 (owner afedac6cf12512c3f): step 11 hard-regions group rule changed on the coordinator''s call:
+      H7E/H7c extrapolate in phase space, so probes of trained processes stay in (interp_read.py @93ea650d5): 60 probes, QN
+      0.548 / pID 0.533, D = -0.009 [-0.028, 0.017], interval holds 0. Figures redrawn @4f2c4fc6e after cold reads (two palette
+      colours per catalogue, per-arm med|Delta| dots, P axis cut to the data, groups y range just past the data). HD5 restamp
+      ccj_76103a4eb730 done (2 stamps carried, gate ok); re-reads FA-jeanzay-ec2fb3fb / bda17659 queued.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
