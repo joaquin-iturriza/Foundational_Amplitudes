@@ -88452,7 +88452,16 @@ entries:
     '10': step 2
     '3': 'detach lr_kfac_partA_drive (pid 1135599, log ~/.local/share/ccorch/detached/20261205-041714_lr_kfac_partA_drive.log):
       Part A''s 10 V/B searches; then the widen check and Part B'
-    '2': FA-jeanzay-b169b50a
+    '2': 'FA-jeanzay-0bdd0bfc FA-jeanzay-0f24c3a9 FA-jeanzay-1b239e84 FA-jeanzay-24f58de2 FA-jeanzay-26c4328f FA-jeanzay-27bc6b2d
+      FA-jeanzay-2cb26fdd FA-jeanzay-3a03ea45 FA-jeanzay-3ddf5a70 FA-jeanzay-4179d243 FA-jeanzay-486acadb FA-jeanzay-4dc85a23
+      FA-jeanzay-5d153184 FA-jeanzay-5dce6a08 FA-jeanzay-64455abe FA-jeanzay-68e1ce19 FA-jeanzay-7265e556 FA-jeanzay-74cbcb55
+      FA-jeanzay-7c105729 FA-jeanzay-7f4e3b6d FA-jeanzay-82ac0485 FA-jeanzay-855304ef FA-jeanzay-8a290fb2 FA-jeanzay-907b4872
+      FA-jeanzay-a1e4132d FA-jeanzay-a260633a FA-jeanzay-a428cb1e FA-jeanzay-a7148f76 FA-jeanzay-ac70897c FA-jeanzay-aca955b8
+      FA-jeanzay-b2474a3a FA-jeanzay-b6870022 FA-jeanzay-b974c180 FA-jeanzay-c95e864b FA-jeanzay-ca5c3fa4 FA-jeanzay-cda82aee
+      FA-jeanzay-ce486246 FA-jeanzay-d0c2d3e5 FA-jeanzay-d9f53792 FA-jeanzay-e0060843 FA-jeanzay-e09e0557 FA-jeanzay-e4c86549
+      FA-jeanzay-efecd550 FA-jeanzay-f03c9f70 FA-jeanzay-f1f74366  FA-ccin2p3-c5019d09 FA-ccin2p3-f85c9e2f FA-ccin2p3-db39a052
+      FA-ccin2p3-44c14dbc FA-ccin2p3-36457c52 FA-ccin2p3-81801e2c FA-ccin2p3-8e4acc4e FA-ccin2p3-3bde1874 FA-ccin2p3-55b7d84d
+      FA-ccin2p3-d4220e81 FA-ccin2p3-4cdb9edf FA-ccin2p3-5ae08af2 FA-ccin2p3-f883730a FA-ccin2p3-f58ae3a9 FA-ccin2p3-6e74cf19 '
     '5': step 12
     '11': FA-ccin2p3-e3c649c7
   step_waits_at:
@@ -88465,7 +88474,7 @@ entries:
     '10': '2026-12-05T00:44:17+00:00'
     '11': '2026-12-05T05:45:22+00:00'
     '3': '2026-12-05T03:17:54+00:00'
-    '2': '2026-12-05T04:53:07+00:00'
+    '2': '2026-12-05T05:51:46+00:00'
     '5': '2026-12-05T04:53:40+00:00'
   targets:
   - batch: part1_read
