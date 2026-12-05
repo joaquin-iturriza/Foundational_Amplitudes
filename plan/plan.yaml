@@ -88371,6 +88371,22 @@ entries:
     - 2
     answered_at: '2026-12-05T14:34:21.588000+00:00'
     decision: D838
+  - ask: 'Your hold: your words of 2026-12-05 14:34, ''You just said you were actively changing K, so what sense does it make
+      to decide now to drop it or search.'', have held the K-arm learning-rate search of step 2. Step 3 (u u~ -> Z g and e+e-
+      -> c c~ g) now reads the K arms level with V/B in the bulk at the V/B learning rates; both K arms are better than V/B
+      only in the softest gluon bin of c c~ g, and the switched soft term ties the unswitched one there. Its passed design''s
+      next attempt is each K arm''s own learning-rate search, best against best (8 trials x 5 D_train, about 56 GPU-h for
+      both arms on both processes; your ''If they are for each task less than 100 hours, or if there are free gpus, they just
+      go'' covers the cost). Does your hold cover these searches too, or should they go now?'
+    at: '2026-12-05T20:04:40+00:00'
+    searched: site decisions --project FA; step 3's passed design (rev 01:39, Part C order and cost); no decision names step
+      3's Part C
+    prior: finding 2026-12-05 (step 3 Part B read @0d58ffb9f, matched_step3.json); D838 'You just said you were actively changing
+      K, so what sense does it make to decide now to drop it or search.'; D824 'Okay, please after that, design the runs that
+      would logically go after these studies. If they are for each task less than 100 hours, or if there are free gpus, they
+      just go, otherwise I'll look at them and give my go after I wake up.'
+    blocks_steps: &id002
+    - 3
   owner:
     agent: ad630e5f37ceaccc5
     state: stopped
@@ -90676,3 +90692,18 @@ entries:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
     at: '2026-12-05T10:56:38+00:00'
+  ask: 'Your hold: your words of 2026-12-05 14:34, ''You just said you were actively changing K, so what sense does it make
+    to decide now to drop it or search.'', have held the K-arm learning-rate search of step 2. Step 3 (u u~ -> Z g and e+e-
+    -> c c~ g) now reads the K arms level with V/B in the bulk at the V/B learning rates; both K arms are better than V/B
+    only in the softest gluon bin of c c~ g, and the switched soft term ties the unswitched one there. Its passed design''s
+    next attempt is each K arm''s own learning-rate search, best against best (8 trials x 5 D_train, about 56 GPU-h for both
+    arms on both processes; your ''If they are for each task less than 100 hours, or if there are free gpus, they just go''
+    covers the cost). Does your hold cover these searches too, or should they go now?'
+  waiting_since: '2026-12-05T20:04:40+00:00'
+  searched: site decisions --project FA; step 3's passed design (rev 01:39, Part C order and cost); no decision names step
+    3's Part C
+  ask_prior: finding 2026-12-05 (step 3 Part B read @0d58ffb9f, matched_step3.json); D838 'You just said you were actively
+    changing K, so what sense does it make to decide now to drop it or search.'; D824 'Okay, please after that, design the
+    runs that would logically go after these studies. If they are for each task less than 100 hours, or if there are free
+    gpus, they just go, otherwise I'll look at them and give my go after I wake up.'
+  blocks_steps: *id002
