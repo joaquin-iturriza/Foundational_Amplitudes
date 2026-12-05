@@ -81919,6 +81919,52 @@ entries:
       and for the b probes the same. Everything else holds: analysis-only on step 6''s reads (smallest form); the controls
       are the D695 cells; the qn_only reads go to Joaquin under D646 as asked; no training, so the loss, preprocessing, HPO,
       disk and lr checks do not apply.'
+  - at: '2026-12-05T12:02:06+00:00'
+    question: 'Step 11 (Joaquin 2026-12-05: ''It would be nice to have a comparison for interpolation and the possible interpolations
+      with pids and QN''): on each catalogue, do quantum numbers and pIDs differ on interpolation (Daniel''s relabels, his
+      ''interpolation'', D488) against his new processes and our extrapolation axes, and which held-out processes can each
+      embedding read at all? D364: the claim that pIDs and quantum numbers behave the same, while quantum numbers in principle
+      allow arbitrary extrapolation. Revised after the reviewer''s FIX.'
+    prior: 'results.tex paragraph ''Particle encoding.'' (~l.20077-20140, pidqn_lnmed.py @ae43b365a; the D364 re-test, 2026-11-12,
+      re-read 2026-11-30): ratio token over quantum numbers of median |ln(pred/true)| on catalog_v4, R = 0.90 [0.88, 0.92]
+      on pp, 0.83 on e+e-, 0.94 [0.92, 0.98] on held-out classes without H3, 0.79 [0.71, 0.86] on HD4+HD5, 1.16 [1.09, 1.22]
+      on H3; it notes that no held-out probe carries a particle the training lacks. dan_zeroshot_v4 (plan ~l.43024, D488):
+      Daniel''s 96 relabels, MSE(log|M|^2) Suprio''s pIDs 0.079, B 0.067, DlessInOrd 0.051; his 43 extrapolations 0.649, 0.604,
+      0.478. llmcmp: LLoCa RMSE 0.068 on his relabels vs 2.116 on his new. embed_reach.py @0cc76d77a: every b-free step-6
+      probe is ''seen'' or ''both'' for both trainings; the only qn_only probes are the 58 b processes of Daniel''s held-out
+      split for his b-free training (D646). What this step adds: Daniel''s catalogue as a second training, the slim full-length
+      cells at their searched lr with 3 seeds, his relabel / new split, and (on Joaquin''s yes) the b probes. Searched: results.tex
+      (pid, quantum, interpolat, relabel), plan, decisions D364 D488 D646 D695 D744.'
+    measure: 'No new training; b-free part: no new reads. Step 6''s zero-shot reads of the four cells (seeds 42-44; tools/zero_shot_parent.py,
+      test split: our probe pools as sampled per axis (catalog_v4 conventions), Daniel''s held-out pools as generated, 1e4
+      test events each) give per probe m = median |log(|M|^2_pred/|M|^2_true)|. Groups, fixed by rule: (I) interpolation =
+      Daniel''s relabels without b (his own interpolation label, the dan_per_process.py / v4_heldout_overlap list, D488);
+      (N) Daniel''s new processes without b, their own group; (E) our extrapolation axes, each its own group, by what the
+      axis extrapolates: more legs H2, H2p5; one loop H5, HD5; hard regions H7E, H7c; new combinations of seen particles H1
+      (embed_reach ''both'' does not separate these: an axis''s extrapolation is in legs, loop order or phase space, not particle
+      content). Probes ''seen'' by a training listed apart. Per arm and group: median over probes of the 3-seed mean of log10
+      m. Figure (interp_read.py, to write; tools/plot.py): per-arm group medians on a log scale, interpolation and extrapolation
+      side by side, the four arms in one order; delta plots per group and arm (pooled Delta histograms and P(|Delta|>eps),
+      plot.py kind delta). qn_only (on Joaquin''s yes only): the 58 b held-out pools read by both QN cells x 3 seeds (~6 GPU-h
+      eval), pID cells unable (ParticleTokenizer.encode raises).'
+    check: 'results.tex ''Particle encoding.'': the pID-over-QN ratio moved 0.79-1.16 across probe groups on catalog_v4 (|log10
+      R| 0.03-0.10), with bootstrap intervals of +-0.02-0.08 in R: the measure moves with the embedding by more than its noise
+      on several groups.'
+    fixed: 'Everything of step 6: the four cells at their searched lr, seeds 42-44, same probe pools, test split, evaluation;
+      only the grouping and the figure are new.'
+    control: 'Within a catalogue the pID cell is the QN cell''s control (same data, lr search, seeds; D695); within an embedding
+      the other catalogue. qn_only control: the same QN cell on Daniel''s relabels at the same multiplicity (2->2, 2->3 ''both''
+      probes of his split).'
+    seeds: 42, 43, 44 per cell (step 6's)
+    outcome: 'Per catalogue and group, D = median over probes of (log10 m_pID - log10 m_QN), each per-probe value the 3-seed
+      mean; QN and pIDs differ on the group when the paired bootstrap 95% interval of D over probes (10000 resamples) excludes
+      0 and |D| exceeds the seed spread of D (std over the 3 seed-matched replicas of D); ''behave the same'' (D364) when
+      the interval contains 0. Both numbers reported per group, with the earlier catalog_v4 R beside them. qn_only (if allowed):
+      YES (QN interpolates to an unseen particle) when the QN cells'' median m on the b probes lies within the paired-bootstrap
+      95% interval of their m on the matched ''both'' control; NO when it is above it by more than that interval and the seed
+      spread.'
+    sources: 'Joaquin''s words 2026-12-05, D364, D488, D613 (delta plots), D646, D695, D744; thresholds: paired bootstrap
+      95% and the measured seed spread of the compared quantity (this design)'
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
