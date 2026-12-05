@@ -31186,7 +31186,7 @@ entries:
       with step 29''s R-target search read beside it.'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
-    '26': FA-ccin2p3-493cb709 FA-ccin2p3-b616464c FA-ccin2p3-a6afa204 FA-ccin2p3-26fa9c23 FA-ccin2p3-0b56298f FA-ccin2p3-c8db722f
+    '26': detach kit_finalA_to_jz
     '29': detach kit_final_ttvirt (drive.py of sweep/sweep_config_kit_final_ttvirt.yaml)
     '28': FA-jeanzay-1f7396ff FA-jeanzay-5239f946
   handoff:
@@ -38734,7 +38734,7 @@ entries:
     checked_at: '2026-12-04T13:40:31+00:00'
   step_waits_at:
     '27': '2026-12-04T13:45:03+00:00'
-    '26': '2026-12-04T16:52:21+00:00'
+    '26': '2026-12-05T20:13:38+00:00'
     '29': '2026-12-04T16:52:38+00:00'
     '30': '2026-12-04T17:41:28+00:00'
     '31': '2026-12-04T17:55:25+00:00'
