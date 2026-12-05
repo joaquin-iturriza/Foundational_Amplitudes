@@ -90325,6 +90325,12 @@ entries:
     units: null
     start: '2026-12-05T15:58:29+00:00'
     at: '2026-12-05T15:58:29+00:00'
+  - batch: m5_eval
+    wall_h: 0.05
+    jobs: 30
+    units: null
+    start: '2026-12-05T15:58:31+00:00'
+    at: '2026-12-05T15:58:31+00:00'
   handoff:
     state: 'Owner aa41887df4ba633e9 closing near 245k, 2026-12-05 ~16:40 CET. Step 12: 46 jobs on CC (FA-ccin2p3-a3d0f1b2
       ... -756cd804, `python3 tools/plan.py show loop_r`), allotted by site pick to CC only (~127 h); step 12 waits on them;
