@@ -88818,7 +88818,7 @@ entries:
     '10': step 2
     '3': FA-jeanzay-9001554c FA-jeanzay-1e26017a FA-jeanzay-029f8503 FA-jeanzay-853c2632 FA-jeanzay-9c90636d FA-jeanzay-d4f5a6a2
       FA-jeanzay-5e4aad8a FA-jeanzay-2c30d354 FA-jeanzay-8d73ea1c FA-jeanzay-4ac09190 FA-jeanzay-554dd21d
-    '2': FA-jeanzay-50d02ecc FA-jeanzay-b73d2776
+    '2': FA-jeanzay-50d02ecc FA-jeanzay-b73d2776 FA-jeanzay-91ecc067
     '5': step 12
     '12': step 2's runs (V/B arm, u u~ -> d d~) and their eval_delta job
   step_waits_at:
@@ -88831,7 +88831,7 @@ entries:
     '10': '2026-12-05T00:44:17+00:00'
     '11': '2026-12-05T09:45:59+00:00'
     '3': '2026-12-05T11:02:23+00:00'
-    '2': '2026-12-05T11:02:37+00:00'
+    '2': '2026-12-05T11:16:07+00:00'
     '5': '2026-12-05T04:53:40+00:00'
     '12': '2026-12-05T05:51:55+00:00'
   targets:
