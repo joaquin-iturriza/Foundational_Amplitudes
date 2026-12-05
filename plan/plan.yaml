@@ -87124,6 +87124,18 @@ entries:
     sources: 3 std <- the bootstrap spread of each fit (200 resamples). Bars 0.058 and 20.13 <- the measured read 7429a9f1e.
       Scan values 0.3-0.7 <- the measured flat range of the unswitched term (medians 11.4-12.9 to x_g 0.67). Largest passing
       x0 <- Joaquin's words 'add the factor when it matters and not when it doesn't'.
+    passed_at: '2026-12-05T00:41:28+00:00'
+    reviewer: 'Soft-switch scan at 03dea466e (working tree same). Scope: one CPU job, collect_soft on e+e- -> c c~ g only,
+      x0 in {0.3, 0.5, 0.7} at power 4. The scan range is sourced to the unswitched term''s measured flat range (medians 11.4-12.9
+      up to x_g 0.67). The controls (U_dl, the unswitched term, x0 = 0.1) are re-read in the same job. Check 2: on these events
+      the x0 = 0.1 switch moved the soft-window L^2 coefficient from -2.71 to -6.16 and the x_g spread from 20.13 to 18.76
+      (read 7429a9f1e, recorded dead end). The synthetic run here at 03dea466e writes r_dlsw3, r_dlsw5 and r_dlsw7 in the
+      xg bins and the soft fit (collect_one fits every r_* key), and dlsw equals loop_factor(soft_x0=0.1). Check 3: deterministic,
+      with the 200-resample bootstrap. The bars are the passed design''s, |a| <= 0.058 + 3 combined std and spread <= 20.13,
+      both from the measured read. NO branch: drop the switched term and report with the figure. Note: for x0 >= 0.3 the weight
+      is >= 0.988 inside x_g < 0.1, so the soft bar is close to automatic and the x_g spread bar decides. ''Largest passing
+      x0'' is a reading of Joaquin''s words; the step-3 matched test is where it gets tested. Check 5: searched the plan''s
+      dead ends (x0 = 0.1, 7429a9f1e) and results.tex and the decisions for soft_x0 and switched: no earlier scan.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
