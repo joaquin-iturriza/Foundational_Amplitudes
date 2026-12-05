@@ -1,0 +1,69 @@
+{
+ "kind": "metric",
+ "out": "analysis/catalog_case/figs/lr_search_best",
+ "records": [
+  {
+   "arm": "v4_qn",
+   "x": 0.0012907320278939865,
+   "y": -2.2333754616169084
+  },
+  {
+   "arm": "v4_qn",
+   "x": 0.004193984024641972,
+   "y": -2.3875834697912026
+  },
+  {
+   "arm": "v4_qn",
+   "x": 0.008379359745222408,
+   "y": -2.438167522759171
+  },
+  {
+   "arm": "v4_pid",
+   "x": 0.0012907320278939865,
+   "y": -2.2265939831575143
+  },
+  {
+   "arm": "v4_pid",
+   "x": 0.004193984024641972,
+   "y": -2.3575702062051174
+  },
+  {
+   "arm": "v4_pid",
+   "x": 0.008379359745222408,
+   "y": -2.4031499009634953
+  },
+  {
+   "arm": "dan_pid",
+   "x": 0.0012907320278939865,
+   "y": -3.9406576476059287
+  }
+ ],
+ "arms": {
+  "v4_qn": {
+   "label": "catalog v4, QN",
+   "color": "blue"
+  },
+  "v4_pid": {
+   "label": "catalog v4, pID",
+   "color": "lightblue"
+  },
+  "dan_pid": {
+   "label": "Daniel's, pID",
+   "color": "orange"
+  }
+ },
+ "xlabel": "$\\eta$",
+ "ylabel": "$\\min_t L_{\\rm val}(t)$",
+ "xscale": "log",
+ "xspan": {
+  "lo": 0.000964,
+  "hi": 0.00868,
+  "label": "searched window"
+ },
+ "legend": "upper right",
+ "xticks": [
+  0.001,
+  0.003,
+  0.01
+ ]
+}
