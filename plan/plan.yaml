@@ -71940,6 +71940,14 @@ entries:
       FA-jeanzay-f86fb944, b11b779f, 5925b607, f384be84, 8dea0eac, e97b28e6) and 17 ''lost'' with no log (Z+1g LLoCa 3, Z+1g
       slim 2, Z+2g LLoCa 2, Z+2g slim 2, Z+3g LLoCa 2, Z+3g slim 3, Z+4g slim 3), not 8; all 35 requeued by the 23:27 restarts.
       Z+3g LLoCa trial 2 (FA-ccin2p3-37b5d088, diverged) keeps its penalty.'
+  - at: '2026-12-05T22:57:05+00:00'
+    text: '2026-12-06 ~00:05. E19147-E19150 (FA-jeanzay-e7f38859, 9140e9bf, c27af3a1, 71af8bdc, ''SyntaxError'') were the
+      22:50 quota-killed jobs (no log written), not new Jean Zay placements: no Z+ng trial went to Jean Zay after the 23:27
+      restarts (site runs). The supervisor''s log finder (site_runends.read_log) ran ''ls -t $(find -name *<jobid>*)'', which
+      with no match lists the checkout and read the stray old amp_test_68354.err (a ''match'' statement under an old Python).
+      Fixed with find -print0 | xargs -0r ls -t (backup site_runends.py.bak-20261205-emptyfind), tested on a no-match and
+      a match directory. The four trials run as FA-ccin2p3-cd2341e9, 869096e5, e9184b7f, 9725cd1a. CC submissions are being
+      spread by the GPU-budget gate''s 60-min window (16 refusals retried by drive.py; item est 325 GPU-h).'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
