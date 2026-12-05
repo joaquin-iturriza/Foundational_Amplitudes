@@ -9,6 +9,7 @@ loop_transfer_uudd train_curves.py uuddg-collapse).
     python analysis/loop_r/curves.py plot [--step 2] [--k 8]   # figs/m2_curves_d<k>, figs/m2_beststep
     python analysis/loop_r/curves.py kittrain             # KIT step-12 runs' train-set error (Jean Zay job: call again)
     python analysis/loop_r/curves.py kitladder            # step 12's KIT ladder: r, s per setting, figs/m12_kitladder
+    python analysis/loop_r/curves.py pairs --step 2d --k 8  # step 12's float64 pairs, KIT ladder layout: figs/m2d_pairs_d8
     python analysis/loop_r/curves.py spread [--step 2]    # the target's log spread with and without K (CC job: call again)
 
 Per run: the result file's val_loss_no_reg (val_curve) and validation mu-MSE (val_mse_curve, the arm's own
@@ -287,27 +288,45 @@ def kit_ladder():
     assert not Z["missing"], Z["missing"]
     val = {"bulk": lambda key, a: [m["lnmed"] for m in Z["bulk"][f"{key}_{a}"]],
            "train": lambda key, a: [Tr[d]["train_med_abs_ln"] for d in R[f"{key}_{a}"]]}
-    res, recs = {"src": "analysis/loop_r/curves.py kitladder", "settings": {}}, []
-    for i, (key, lab) in enumerate(LADDER):
+    _arm_pairs(LADDER, val, ("test", "train"), "kitladder", "kit_ladder_step12", "m12_kitladder")
+
+
+def pairs(step, k):
+    """Step 12's float64 pairs on our pools (branch d): per process, the 3-seed median of med|ln(V_pred/V_true)| on the
+    5000 test and 2000 train events at D_train 10^(k/2), V/B against V/(BK), in the KIT ladder's layout, r, s and
+    verdict. Reads data/curves_step<step>.json; writes data/pairs_step<step>.json and figs/m<step>_pairs_d<k>."""
+    D = json.load(open(OUT % step))["runs"]
+    val = {sp: (lambda sp: lambda p, a: [D[name(step, a, p, k, s)][f"{sp}_med_abs_ln"] for s in SEEDS])(sp)
+           for sp in ("test", "train")}
+    _arm_pairs([(p, PNAME[p]) for p in PROCS], val, ("test", "train"), f"pairs --step {step} --k {k}",
+               f"pairs_step{step}", f"m{step}_pairs_d{k}")
+
+
+def _arm_pairs(cols, val, panel_labels, cmd, out_json, tag):
+    """Per column (key, tick label) and split of `val` ({split: f(key, arm) -> seed values}): the arms' 3-seed
+    medians, r = ln(median V/(BK) / median V/B), s = the larger arm's seed spread ln(max/min), the verdict (K helps if
+    r < -s, hurts if r > s, else level); data/<out_json>.json and figs/<tag>, one panel per split."""
+    res, recs = {"src": f"analysis/loop_r/curves.py {cmd}", "settings": {}}, []
+    for i, (key, lab) in enumerate(cols):
         res["settings"][key] = o = {"label": lab}
-        for j, sp in enumerate(("bulk", "train")):
+        for j, sp in enumerate(val):
             v = {a: val[sp](key, a) for a in ARMS}
             assert all(len(x) == len(SEEDS) for x in v.values()), (key, sp)
             r = float(np.log(np.median(v["vbk"]) / np.median(v["vb"])))
             sd = float(max(np.log(max(x) / min(x)) for x in v.values()))
             o[sp] = {"values": v, "r": r, "s": sd, "verdict": "K helps" if r < -sd else "K hurts" if r > sd else "level"}
-            print(f"{key:14s} {sp:5s} V/B {np.median(v['vb']):.3g} V/(BK) {np.median(v['vbk']):.3g} r {r:+.2f} s {sd:.2f} {o[sp]['verdict']}")
+            print(f"{key:24s} {sp:5s} V/B {np.median(v['vb']):.3g} V/(BK) {np.median(v['vbk']):.3g} r {r:+.2f} s {sd:.2f} {o[sp]['verdict']}")
             for a, dx in (("vb", -0.08), ("vbk", 0.08)):
                 m = float(np.median(v[a]))
                 recs.append({"panel": j, "arm": a, "x": i + dx, "y": m, "yerr": [m - min(v[a]), max(v[a]) - m]})
-    json.dump(res, open(os.path.join(HERE, "data", "kit_ladder_step12.json"), "w"), indent=0)
+    json.dump(res, open(os.path.join(HERE, "data", out_json + ".json"), "w"), indent=0)
     arms = {a: {"label": f"target {ANAME[a]}", "color": ACOL[a], "marker": "o", "line": ""} for a in ARMS}
-    ticks = {"xticks": list(range(len(LADDER))), "xticklabels": [lab for _, lab in LADDER]}
-    spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "m12_kitladder"), "records": recs, "arms": arms,
-            "panels": [{"label": "test", **ticks}, {"label": "train", **ticks}], "ncols": 1, "yscale": "log",
+    ticks = {"xticks": list(range(len(cols))), "xticklabels": [lab for _, lab in cols]}
+    spec = {"kind": "panels", "out": os.path.join(HERE, "figs", tag), "records": recs, "arms": arms,
+            "panels": [{"label": l, **ticks} for l in panel_labels], "ncols": 1, "yscale": "log",
             "ylabel": r"${\rm med}\,|\ln(V_{\rm pred}/V_{\rm true})|$", "legend": "upper left", "legend_panel": 0,
             "panel_loc": "lower right"}
-    _draw(spec, "m12_kitladder")
+    _draw(spec, tag)
 
 
 def _draw(spec, tag):
@@ -320,8 +339,8 @@ def _draw(spec, tag):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=("collect", "read", "plot", "spread", "kittrain", "kitladder"))
+    ap.add_argument("what", choices=("collect", "read", "plot", "spread", "kittrain", "kitladder", "pairs"))
     ap.add_argument("--step", default="2")
     ap.add_argument("--k", type=int, default=8)
     a = ap.parse_args()
-    {"collect": lambda: collect(a.step), "read": lambda: read(a.step), "plot": lambda: plot(a.step, a.k), "spread": lambda: spread(a.step), "kittrain": kit_train, "kitladder": kit_ladder}[a.what]()
+    {"collect": lambda: collect(a.step), "read": lambda: read(a.step), "plot": lambda: plot(a.step, a.k), "spread": lambda: spread(a.step), "kittrain": kit_train, "kitladder": kit_ladder, "pairs": lambda: pairs(a.step, a.k)}[a.what]()
