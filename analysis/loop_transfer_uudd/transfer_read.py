@@ -865,6 +865,40 @@ def lrflat():
           f"{sum(bool(r['unfinished']) for r in out)}")
 
 
+def vbbests():
+    """Step 32 (D791, D792): each V/B scratch and fine-tune search after its widening to [c/10, 10c] and 16 trials,
+    its best observed trial over all 16 (lowest val_loss_no_reg, the search's objective): lr, batch, hp index, run
+    directory, ln-lr position in the widened window (0 low, 1 high) and whether it came from trials 9-16 (the
+    extension). The hyperparameters loop_r's matched tests (its steps 2, 5) start from. Writes data/vb_widened_bests.json."""
+    from edge_trials import window, pos
+    out = []
+    for a in ("scrvb", "ftTvb", "ftTLvb"):
+        for p in PROBES:
+            for k in KS:
+                s = sweep_of("ltumk_shstd_", a, p, k)
+                d = os.path.join(ROOT, "sweeps_local", s or "", "driver_state.json")
+                if not s or not os.path.exists(d):
+                    continue
+                st = [t for t in json.load(open(d))["trials"].values()
+                      if t.get("status") == "observed" and t.get("val_loss") is not None and np.isfinite(t["val_loss"])]
+                if not st:
+                    continue
+                b = min(st, key=lambda t: t["val_loss"])
+                rd = {int(json.load(open(f))["hp_idx"]): json.load(open(f))["run_dir"]
+                      for f in glob.glob(os.path.join(ROOT, "sweeps_local", s, "results", "*.json"))}
+                w = window(s)
+                lo, hi = (w[3] or w[0]), (w[2] or w[1])
+                out.append({"arm": a, "target": p, "k": k, "sweep": s, "n_observed": len(st), "idx": int(b["idx"]),
+                            "hp_idx": int(b["hp_idx"]), "val_loss": float(b["val_loss"]),
+                            "lr": float(b["hp"]["training.lr"]), "batchsize": b["hp"].get("training.batchsize"),
+                            "run_dir": rd.get(int(b["hp_idx"])), "lr_window": [lo, hi],
+                            "pos": float(pos(float(b["hp"]["training.lr"]), lo, hi)), "from_extension": int(b["idx"]) >= 8})
+    json.dump(out, open(os.path.join(HERE, "data", "vb_widened_bests.json"), "w"), indent=0)
+    for r in out:
+        print(f"{r['sweep']:52s} n={r['n_observed']} best idx {r['idx']} lr {r['lr']:.4g} bs {r['batchsize']} "
+              f"val {r['val_loss']:.3f} pos {r['pos']:.2f} ext {r['from_extension']}")
+
+
 def signs():
     """Step 22: the sign head's errors on the test events of every read run (searched best and reruns, R and V/B arms):
     per target and D_train the median and max over runs of the share of events whose predicted sign of V is wrong, and
@@ -1008,4 +1042,4 @@ def shortcmp():
 
 
 if __name__ == "__main__":
-    {"shortcmp": shortcmp, "totsel": totsel, "signs": signs, "collect": collect, "read": read, "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot, "regress": regress, "lrsearch": lrsearch, "lrflat": lrflat}[sys.argv[1]]()
+    {"shortcmp": shortcmp, "totsel": totsel, "signs": signs, "collect": collect, "read": read, "summarize": summarize, "plot": plot, "sofar": sofar, "zeroshot": zeroshot, "regress": regress, "lrsearch": lrsearch, "lrflat": lrflat, "vbbests": vbbests}[sys.argv[1]]()

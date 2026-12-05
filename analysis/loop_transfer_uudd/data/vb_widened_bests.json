@@ -1,0 +1,857 @@
+[
+{
+"arm": "scrvb",
+"target": "uubar_ddbar_qcdborn_nlo",
+"k": 4,
+"sweep": "ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4",
+"n_observed": 16,
+"idx": 4,
+"hp_idx": 139,
+"val_loss": -1.2347331643104553,
+"lr": 0.009237346563603296,
+"batchsize": "12",
+"run_dir": "/eos/user/j/joiturri/Foundational_Amplitudes/runs/ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d4/trial_0139",
+"lr_window": [
+0.0003269,
+0.03269
+],
+"pos": 0.725566158529858,
+"from_extension": false
+},
+{
+"arm": "scrvb",
+"target": "uubar_ddbar_qcdborn_nlo",
+"k": 5,
+"sweep": "ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5",
+"n_observed": 16,
+"idx": 5,
+"hp_idx": 93,
+"val_loss": -2.6183438301086426,
+"lr": 0.006363649893652266,
+"batchsize": "39",
+"run_dir": "/eos/user/j/joiturri/Foundational_Amplitudes/runs/ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5/trial_0093",
+"lr_window": [
+0.0003251,
+0.03251
+],
+"pos": 0.6458446543660596,
+"from_extension": false
+},
+{
+"arm": "scrvb",
+"target": "uubar_ddbar_qcdborn_nlo",
+"k": 6,
+"sweep": "ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d6",
+"n_observed": 16,
+"idx": 14,
+"hp_idx": 135,
+"val_loss": -4.4588682651519775,
+"lr": 0.0029541309811389064,
+"batchsize": "31",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d6/trial_0135",
+"lr_window": [
+0.0003995,
+0.03995
+],
+"pos": 0.4344564818154253,
+"from_extension": true
+},
+{
+"arm": "scrvb",
+"target": "uubar_ddbar_qcdborn_nlo",
+"k": 7,
+"sweep": "ltumk_shstd_scrvb16k_uubar_ddbar_qcdborn_nlo_d7",
+"n_observed": 16,
+"idx": 8,
+"hp_idx": 106,
+"val_loss": -5.974848985671997,
+"lr": 0.004252501002030673,
+"batchsize": "24",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_scrvb16k_uubar_ddbar_qcdborn_nlo_d7/trial_0106",
+"lr_window": [
+0.0003157,
+0.03157
+],
+"pos": 0.5646849213633129,
+"from_extension": true
+},
+{
+"arm": "scrvb",
+"target": "uubar_ddbar_qcdborn_nlo",
+"k": 8,
+"sweep": "ltumk_shstd_scrvb16k_uubar_ddbar_qcdborn_nlo_d8",
+"n_observed": 16,
+"idx": 11,
+"hp_idx": 77,
+"val_loss": -6.7026283740997314,
+"lr": 0.005875321807220338,
+"batchsize": "78",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_scrvb16k_uubar_ddbar_qcdborn_nlo_d8/trial_0077",
+"lr_window": [
+0.0004971,
+0.04971
+],
+"pos": 0.5362939479681292,
+"from_extension": true
+},
+{
+"arm": "scrvb",
+"target": "uubar_ZZ_nlo",
+"k": 4,
+"sweep": "ltumk_shstd_scrvb_uubar_ZZ_nlo_d4",
+"n_observed": 16,
+"idx": 3,
+"hp_idx": 95,
+"val_loss": -4.489192962646484,
+"lr": 0.0014628774484755024,
+"batchsize": "12",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_scrvb_uubar_ZZ_nlo_d4/trial_0095",
+"lr_window": [
+0.0003269,
+0.03269
+],
+"pos": 0.3253965121777496,
+"from_extension": false
+},
+{
+"arm": "scrvb",
+"target": "uubar_ZZ_nlo",
+"k": 5,
+"sweep": "ltumk_shstd_scrvb_uubar_ZZ_nlo_d5",
+"n_observed": 16,
+"idx": 13,
+"hp_idx": 1364,
+"val_loss": -5.176342248916626,
+"lr": 0.0006121994146478357,
+"batchsize": "39",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_scrvb_uubar_ZZ_nlo_d5/trial_1364",
+"lr_window": [
+0.0003251,
+0.03251
+],
+"pos": 0.13743797025817733,
+"from_extension": true
+},
+{
+"arm": "scrvb",
+"target": "uubar_ZZ_nlo",
+"k": 6,
+"sweep": "ltumk_shstd_scrvb_uubar_ZZ_nlo_d6",
+"n_observed": 16,
+"idx": 1,
+"hp_idx": 134,
+"val_loss": -6.6139912605285645,
+"lr": 0.0021459257345425677,
+"batchsize": "31",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_scrvb_uubar_ZZ_nlo_d6/trial_0134",
+"lr_window": [
+0.0003995,
+0.03995
+],
+"pos": 0.36504895216320093,
+"from_extension": false
+},
+{
+"arm": "scrvb",
+"target": "uubar_ZZ_nlo",
+"k": 7,
+"sweep": "ltumk_shstd_scrvb16k_uubar_ZZ_nlo_d7",
+"n_observed": 16,
+"idx": 6,
+"hp_idx": 70,
+"val_loss": -7.3016932010650635,
+"lr": 0.00712219110677488,
+"batchsize": "24",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_scrvb16k_uubar_ZZ_nlo_d7/trial_0070",
+"lr_window": [
+0.0003157,
+0.03157
+],
+"pos": 0.6766695204222694,
+"from_extension": false
+},
+{
+"arm": "scrvb",
+"target": "uubar_ZZ_nlo",
+"k": 8,
+"sweep": "ltumk_shstd_scrvb16k_uubar_ZZ_nlo_d8",
+"n_observed": 16,
+"idx": 1,
+"hp_idx": 130,
+"val_loss": -7.731968641281128,
+"lr": 0.0037659357992273343,
+"batchsize": "78",
+"run_dir": "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ltumk_shstd_scrvb16k_uubar_ZZ_nlo_d8/trial_0130",
+"lr_window": [
+0.0004971,
+0.04971
+],
+"pos": 0.43971457442815676,
+"from_extension": false
+},
+{
+"arm": "scrvb",
+"target": "gg_ttbar_nlo",
+"k": 4,
+"sweep": "ltumk_shstd_scrvb_gg_ttbar_nlo_d4",
+"n_observed": 16,
+"idx": 8,
+"hp_idx": 7,
+"val_loss": -5.055931329727173,
+"lr": 0.0039019080554651914,
+"batchsize": "12",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_scrvb_gg_ttbar_nlo_d4/trial_0007",
+"lr_window": [
+0.0003269,
+0.03269
+],
+"pos": 0.5384310554432461,
+"from_extension": true
+},
+{
+"arm": "scrvb",
+"target": "gg_ttbar_nlo",
+"k": 5,
+"sweep": "ltumk_shstd_scrvb_gg_ttbar_nlo_d5",
+"n_observed": 16,
+"idx": 6,
+"hp_idx": 122,
+"val_loss": -5.535580158233643,
+"lr": 0.01424790098674043,
+"batchsize": "9",
+"run_dir": "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ltumk_shstd_scrvb_gg_ttbar_nlo_d5/trial_0122",
+"lr_window": [
+0.0003251,
+0.03251
+],
+"pos": 0.8208669594585559,
+"from_extension": false
+},
+{
+"arm": "scrvb",
+"target": "gg_ttbar_nlo",
+"k": 6,
+"sweep": "ltumk_shstd_scrvb_gg_ttbar_nlo_d6",
+"n_observed": 16,
+"idx": 10,
+"hp_idx": 270,
+"val_loss": -6.971355676651001,
+"lr": 0.03561109175728483,
+"batchsize": "31",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_scrvb_gg_ttbar_nlo_d6/trial_0270",
+"lr_window": [
+0.0003995,
+0.03995
+],
+"pos": 0.975034252368148,
+"from_extension": true
+},
+{
+"arm": "scrvb",
+"target": "gg_ttbar_nlo",
+"k": 7,
+"sweep": "ltumk_shstd_scrvb16k_gg_ttbar_nlo_d7",
+"n_observed": 16,
+"idx": 15,
+"hp_idx": 171,
+"val_loss": -7.488420486450195,
+"lr": 0.004381689733059794,
+"batchsize": "98",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_scrvb16k_gg_ttbar_nlo_d7/trial_0171",
+"lr_window": [
+0.0003157,
+0.03157
+],
+"pos": 0.5711835200397337,
+"from_extension": true
+},
+{
+"arm": "scrvb",
+"target": "gg_ttbar_nlo",
+"k": 8,
+"sweep": "ltumk_shstd_scrvb16k_gg_ttbar_nlo_d8",
+"n_observed": 16,
+"idx": 0,
+"hp_idx": 56,
+"val_loss": -7.928117036819458,
+"lr": 0.009219732702637713,
+"batchsize": "78",
+"run_dir": "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ltumk_shstd_scrvb16k_gg_ttbar_nlo_d8/trial_0056",
+"lr_window": [
+0.0004971,
+0.04971
+],
+"pos": 0.6341372835423353,
+"from_extension": false
+},
+{
+"arm": "ftTvb",
+"target": "uubar_ddbar_qcdborn_nlo",
+"k": 4,
+"sweep": "ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4",
+"n_observed": 16,
+"idx": 0,
+"hp_idx": 150,
+"val_loss": -2.5178263187408447,
+"lr": 0.008499267095865334,
+"batchsize": "12",
+"run_dir": "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d4/trial_0150",
+"lr_window": [
+0.0004479,
+0.04479
+],
+"pos": 0.6391002075204125,
+"from_extension": false
+},
+{
+"arm": "ftTvb",
+"target": "uubar_ddbar_qcdborn_nlo",
+"k": 5,
+"sweep": "ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d5",
+"n_observed": 16,
+"idx": 11,
+"hp_idx": 126,
+"val_loss": -4.10690712928772,
+"lr": 0.008505626634908866,
+"batchsize": "9",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d5/trial_0126",
+"lr_window": [
+0.0004568,
+0.04568
+],
+"pos": 0.6349901098302957,
+"from_extension": true
+},
+{
+"arm": "ftTvb",
+"target": "uubar_ddbar_qcdborn_nlo",
+"k": 6,
+"sweep": "ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d6",
+"n_observed": 16,
+"idx": 15,
+"hp_idx": 581,
+"val_loss": -4.69183349609375,
+"lr": 0.013988809858149166,
+"batchsize": "125",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTvb_uubar_ddbar_qcdborn_nlo_d6/trial_0581",
+"lr_window": [
+0.0004434,
+0.04434
+],
+"pos": 0.7494925391602841,
+"from_extension": true
+},
+{
+"arm": "ftTvb",
+"target": "uubar_ddbar_qcdborn_nlo",
+"k": 7,
+"sweep": "ltumk_shstd_ftTvb16k_uubar_ddbar_qcdborn_nlo_d7",
+"n_observed": 15,
+"idx": 12,
+"hp_idx": 98,
+"val_loss": -6.350584983825684,
+"lr": 0.002623236619243999,
+"batchsize": "98",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTvb16k_uubar_ddbar_qcdborn_nlo_d7/trial_0098",
+"lr_window": [
+0.0003941,
+0.03941
+],
+"pos": 0.41161551570019284,
+"from_extension": true
+},
+{
+"arm": "ftTvb",
+"target": "uubar_ddbar_qcdborn_nlo",
+"k": 8,
+"sweep": "ltumk_shstd_ftTvb16k_uubar_ddbar_qcdborn_nlo_d8",
+"n_observed": 16,
+"idx": 11,
+"hp_idx": 34,
+"val_loss": -7.746540069580078,
+"lr": 0.01259603998497239,
+"batchsize": "78",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTvb16k_uubar_ddbar_qcdborn_nlo_d8/trial_0034",
+"lr_window": [
+0.0004524,
+0.04524
+],
+"pos": 0.7223557171706168,
+"from_extension": true
+},
+{
+"arm": "ftTvb",
+"target": "uubar_ZZ_nlo",
+"k": 4,
+"sweep": "ltumk_shstd_ftTvb_uubar_ZZ_nlo_d4",
+"n_observed": 16,
+"idx": 13,
+"hp_idx": 1656,
+"val_loss": -6.191661596298218,
+"lr": 0.0010639216564791284,
+"batchsize": "12",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTvb_uubar_ZZ_nlo_d4/trial_1656",
+"lr_window": [
+0.0004479,
+0.04479
+],
+"pos": 0.18786429337207325,
+"from_extension": true
+},
+{
+"arm": "ftTvb",
+"target": "uubar_ZZ_nlo",
+"k": 5,
+"sweep": "ltumk_shstd_ftTvb_uubar_ZZ_nlo_d5",
+"n_observed": 16,
+"idx": 11,
+"hp_idx": 159,
+"val_loss": -6.684646368026733,
+"lr": 0.012430719193294368,
+"batchsize": "39",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTvb_uubar_ZZ_nlo_d5/trial_0159",
+"lr_window": [
+0.0004568,
+0.04568
+],
+"pos": 0.7173850803641771,
+"from_extension": true
+},
+{
+"arm": "ftTvb",
+"target": "uubar_ZZ_nlo",
+"k": 6,
+"sweep": "ltumk_shstd_ftTvb_uubar_ZZ_nlo_d6",
+"n_observed": 16,
+"idx": 13,
+"hp_idx": 1736,
+"val_loss": -8.004085540771484,
+"lr": 0.0004506077402881852,
+"batchsize": "125",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTvb_uubar_ZZ_nlo_d6/trial_1736",
+"lr_window": [
+0.0004434,
+0.04434
+],
+"pos": 0.0035014793707781383,
+"from_extension": true
+},
+{
+"arm": "ftTvb",
+"target": "uubar_ZZ_nlo",
+"k": 7,
+"sweep": "ltumk_shstd_ftTvb16k_uubar_ZZ_nlo_d7",
+"n_observed": 16,
+"idx": 15,
+"hp_idx": 46,
+"val_loss": -8.721567630767822,
+"lr": 0.0033421283856220085,
+"batchsize": "395",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTvb16k_uubar_ZZ_nlo_d7/trial_0046",
+"lr_window": [
+0.0003941,
+0.03941
+],
+"pos": 0.46420834707183367,
+"from_extension": true
+},
+{
+"arm": "ftTvb",
+"target": "uubar_ZZ_nlo",
+"k": 8,
+"sweep": "ltumk_shstd_ftTvb16k_uubar_ZZ_nlo_d8",
+"n_observed": 16,
+"idx": 0,
+"hp_idx": 34,
+"val_loss": -9.339444637298584,
+"lr": 0.0019138162644114067,
+"batchsize": "1250",
+"run_dir": "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ltumk_shstd_ftTvb16k_uubar_ZZ_nlo_d8/trial_0034",
+"lr_window": [
+0.0004524,
+0.04524
+],
+"pos": 0.31318882241227664,
+"from_extension": false
+},
+{
+"arm": "ftTvb",
+"target": "gg_ttbar_nlo",
+"k": 4,
+"sweep": "ltumk_shstd_ftTvb_gg_ttbar_nlo_d4",
+"n_observed": 16,
+"idx": 13,
+"hp_idx": 114,
+"val_loss": -6.168993711471558,
+"lr": 0.002551798484144243,
+"batchsize": "12",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTvb_gg_ttbar_nlo_d4/trial_0114",
+"lr_window": [
+0.0004479,
+0.04479
+],
+"pos": 0.37783265633362445,
+"from_extension": true
+},
+{
+"arm": "ftTvb",
+"target": "gg_ttbar_nlo",
+"k": 5,
+"sweep": "ltumk_shstd_ftTvb_gg_ttbar_nlo_d5",
+"n_observed": 16,
+"idx": 5,
+"hp_idx": 158,
+"val_loss": -7.297624111175537,
+"lr": 0.002699802441740902,
+"batchsize": "9",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTvb_gg_ttbar_nlo_d5/trial_0158",
+"lr_window": [
+0.0004568,
+0.04568
+],
+"pos": 0.3858029452752536,
+"from_extension": false
+},
+{
+"arm": "ftTvb",
+"target": "gg_ttbar_nlo",
+"k": 6,
+"sweep": "ltumk_shstd_ftTvb_gg_ttbar_nlo_d6",
+"n_observed": 16,
+"idx": 4,
+"hp_idx": 15,
+"val_loss": -8.14693021774292,
+"lr": 0.0030339620293371086,
+"batchsize": "31",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTvb_gg_ttbar_nlo_d6/trial_0015",
+"lr_window": [
+0.0004434,
+0.04434
+],
+"pos": 0.4176072262104524,
+"from_extension": false
+},
+{
+"arm": "ftTvb",
+"target": "gg_ttbar_nlo",
+"k": 7,
+"sweep": "ltumk_shstd_ftTvb16k_gg_ttbar_nlo_d7",
+"n_observed": 16,
+"idx": 0,
+"hp_idx": 156,
+"val_loss": -8.908536911010742,
+"lr": 0.0028009962387798384,
+"batchsize": "98",
+"run_dir": "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ltumk_shstd_ftTvb16k_gg_ttbar_nlo_d7/trial_0156",
+"lr_window": [
+0.0003941,
+0.03941
+],
+"pos": 0.42585304539057517,
+"from_extension": false
+},
+{
+"arm": "ftTvb",
+"target": "gg_ttbar_nlo",
+"k": 8,
+"sweep": "ltumk_shstd_ftTvb16k_gg_ttbar_nlo_d8",
+"n_observed": 16,
+"idx": 0,
+"hp_idx": 150,
+"val_loss": -9.178112030029297,
+"lr": 0.004399111464077004,
+"batchsize": "78",
+"run_dir": "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ltumk_shstd_ftTvb16k_gg_ttbar_nlo_d8/trial_0150",
+"lr_window": [
+0.0004524,
+0.04524
+],
+"pos": 0.49392118497814536,
+"from_extension": false
+},
+{
+"arm": "ftTLvb",
+"target": "uubar_ddbar_qcdborn_nlo",
+"k": 4,
+"sweep": "ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d4",
+"n_observed": 16,
+"idx": 15,
+"hp_idx": 1133,
+"val_loss": -2.5484806299209595,
+"lr": 0.029477654812847948,
+"batchsize": "12",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d4/trial_1133",
+"lr_window": [
+0.0004479,
+0.04479
+],
+"pos": 0.9091559332294882,
+"from_extension": true
+},
+{
+"arm": "ftTLvb",
+"target": "uubar_ddbar_qcdborn_nlo",
+"k": 5,
+"sweep": "ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d5",
+"n_observed": 16,
+"idx": 11,
+"hp_idx": 0,
+"val_loss": -4.237468242645264,
+"lr": 0.007095738813500576,
+"batchsize": "9",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d5/trial_0000",
+"lr_window": [
+0.0004568,
+0.04568
+],
+"pos": 0.5956357629840979,
+"from_extension": true
+},
+{
+"arm": "ftTLvb",
+"target": "uubar_ddbar_qcdborn_nlo",
+"k": 6,
+"sweep": "ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d6",
+"n_observed": 16,
+"idx": 11,
+"hp_idx": 1146,
+"val_loss": -4.901188135147095,
+"lr": 0.019467711926451105,
+"batchsize": "125",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTLvb_uubar_ddbar_qcdborn_nlo_d6/trial_1146",
+"lr_window": [
+0.0004434,
+0.04434
+],
+"pos": 0.8212596111830646,
+"from_extension": true
+},
+{
+"arm": "ftTLvb",
+"target": "uubar_ddbar_qcdborn_nlo",
+"k": 7,
+"sweep": "ltumk_shstd_ftTLvb16k_uubar_ddbar_qcdborn_nlo_d7",
+"n_observed": 16,
+"idx": 15,
+"hp_idx": 181,
+"val_loss": -6.753387689590454,
+"lr": 0.005488669633440942,
+"batchsize": "24",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTLvb16k_uubar_ddbar_qcdborn_nlo_d7/trial_0181",
+"lr_window": [
+0.0003941,
+0.03941
+],
+"pos": 0.5719303281191022,
+"from_extension": true
+},
+{
+"arm": "ftTLvb",
+"target": "uubar_ddbar_qcdborn_nlo",
+"k": 8,
+"sweep": "ltumk_shstd_ftTLvb16k_uubar_ddbar_qcdborn_nlo_d8",
+"n_observed": 16,
+"idx": 13,
+"hp_idx": 30,
+"val_loss": -7.573899507522583,
+"lr": 0.0029616641674418995,
+"batchsize": "312",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTLvb16k_uubar_ddbar_qcdborn_nlo_d8/trial_0030",
+"lr_window": [
+0.0004524,
+0.04524
+],
+"pos": 0.4080066073427047,
+"from_extension": true
+},
+{
+"arm": "ftTLvb",
+"target": "uubar_ZZ_nlo",
+"k": 4,
+"sweep": "ltumk_shstd_ftTLvb_uubar_ZZ_nlo_d4",
+"n_observed": 16,
+"idx": 15,
+"hp_idx": 214,
+"val_loss": -5.843154191970825,
+"lr": 0.015447439519348486,
+"batchsize": "12",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTLvb_uubar_ZZ_nlo_d4/trial_0214",
+"lr_window": [
+0.0004479,
+0.04479
+],
+"pos": 0.7688377205359944,
+"from_extension": true
+},
+{
+"arm": "ftTLvb",
+"target": "uubar_ZZ_nlo",
+"k": 5,
+"sweep": "ltumk_shstd_ftTLvb_uubar_ZZ_nlo_d5",
+"n_observed": 16,
+"idx": 13,
+"hp_idx": 2091,
+"val_loss": -7.269784212112427,
+"lr": 0.0012275238376497138,
+"batchsize": "9",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTLvb_uubar_ZZ_nlo_d5/trial_2091",
+"lr_window": [
+0.0004568,
+0.04568
+],
+"pos": 0.2146519196662699,
+"from_extension": true
+},
+{
+"arm": "ftTLvb",
+"target": "uubar_ZZ_nlo",
+"k": 6,
+"sweep": "ltumk_shstd_ftTLvb_uubar_ZZ_nlo_d6",
+"n_observed": 16,
+"idx": 6,
+"hp_idx": 68,
+"val_loss": -8.479594707489014,
+"lr": 0.0017118045382389893,
+"batchsize": "31",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTLvb_uubar_ZZ_nlo_d6/trial_0068",
+"lr_window": [
+0.0004434,
+0.04434
+],
+"pos": 0.2933292423203232,
+"from_extension": false
+},
+{
+"arm": "ftTLvb",
+"target": "uubar_ZZ_nlo",
+"k": 7,
+"sweep": "ltumk_shstd_ftTLvb16k_uubar_ZZ_nlo_d7",
+"n_observed": 16,
+"idx": 0,
+"hp_idx": 172,
+"val_loss": -9.085909843444824,
+"lr": 0.0035015995460995807,
+"batchsize": "395",
+"run_dir": "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ltumk_shstd_ftTLvb16k_uubar_ZZ_nlo_d7/trial_0172",
+"lr_window": [
+0.0003941,
+0.03941
+],
+"pos": 0.4743300212216721,
+"from_extension": false
+},
+{
+"arm": "ftTLvb",
+"target": "uubar_ZZ_nlo",
+"k": 8,
+"sweep": "ltumk_shstd_ftTLvb16k_uubar_ZZ_nlo_d8",
+"n_observed": 16,
+"idx": 11,
+"hp_idx": 170,
+"val_loss": -9.687910079956055,
+"lr": 0.0054010563416017855,
+"batchsize": "5000",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTLvb16k_uubar_ZZ_nlo_d8/trial_0170",
+"lr_window": [
+0.0004524,
+0.04524
+],
+"pos": 0.5384780557165477,
+"from_extension": true
+},
+{
+"arm": "ftTLvb",
+"target": "gg_ttbar_nlo",
+"k": 4,
+"sweep": "ltumk_shstd_ftTLvb_gg_ttbar_nlo_d4",
+"n_observed": 16,
+"idx": 1,
+"hp_idx": 176,
+"val_loss": -5.541700839996338,
+"lr": 0.004182427116166004,
+"batchsize": "12",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTLvb_gg_ttbar_nlo_d4/trial_0176",
+"lr_window": [
+0.0004479,
+0.04479
+],
+"pos": 0.4851236595754197,
+"from_extension": false
+},
+{
+"arm": "ftTLvb",
+"target": "gg_ttbar_nlo",
+"k": 5,
+"sweep": "ltumk_shstd_ftTLvb_gg_ttbar_nlo_d5",
+"n_observed": 16,
+"idx": 8,
+"hp_idx": 89,
+"val_loss": -7.197813987731934,
+"lr": 0.0021569188262714686,
+"batchsize": "9",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTLvb_gg_ttbar_nlo_d5/trial_0089",
+"lr_window": [
+0.0004568,
+0.04568
+],
+"pos": 0.3370538529421746,
+"from_extension": true
+},
+{
+"arm": "ftTLvb",
+"target": "gg_ttbar_nlo",
+"k": 6,
+"sweep": "ltumk_shstd_ftTLvb_gg_ttbar_nlo_d6",
+"n_observed": 16,
+"idx": 11,
+"hp_idx": 32,
+"val_loss": -8.178865432739258,
+"lr": 0.0015985898113468253,
+"batchsize": "31",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTLvb_gg_ttbar_nlo_d6/trial_0032",
+"lr_window": [
+0.0004434,
+0.04434
+],
+"pos": 0.27847067593859376,
+"from_extension": true
+},
+{
+"arm": "ftTLvb",
+"target": "gg_ttbar_nlo",
+"k": 7,
+"sweep": "ltumk_shstd_ftTLvb16k_gg_ttbar_nlo_d7",
+"n_observed": 16,
+"idx": 3,
+"hp_idx": 99,
+"val_loss": -8.356866836547852,
+"lr": 0.00423012967616163,
+"batchsize": "98",
+"run_dir": "/lustre/fswork/projects/rech/itg/ulm49ia/Foundational_Amplitudes/runs/ltumk_shstd_ftTLvb16k_gg_ttbar_nlo_d7/trial_0099",
+"lr_window": [
+0.0003941,
+0.03941
+],
+"pos": 0.5153736230842945,
+"from_extension": false
+},
+{
+"arm": "ftTLvb",
+"target": "gg_ttbar_nlo",
+"k": 8,
+"sweep": "ltumk_shstd_ftTLvb16k_gg_ttbar_nlo_d8",
+"n_observed": 16,
+"idx": 0,
+"hp_idx": 194,
+"val_loss": -8.856751918792725,
+"lr": 0.006900183281617001,
+"batchsize": "1250",
+"run_dir": "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ltumk_shstd_ftTLvb16k_gg_ttbar_nlo_d8/trial_0194",
+"lr_window": [
+0.0004524,
+0.04524
+],
+"pos": 0.5916690151504514,
+"from_extension": false
+}
+]
