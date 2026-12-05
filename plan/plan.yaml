@@ -37447,6 +37447,108 @@ entries:
       (par:vob_june/pools/now, sec:kit-fairnlo, fig:datasaving_tops), decisions D375/D706/D725/D748/D757/D786/D790/D792/D800/D802,
       runs registry and runs_final_A.json: no KIT t t~ V/B at 1e5 or at the final setup exists; the 1e4 LLoCa V/B baseline
       (threshold exponent 0.01 vs -1.02) is cited in prior.'
+  - at: '2026-12-05T09:44:59+00:00'
+    question: 'Step 28 of D786 (Joaquin 2026-12-04: ''rerun the kit tests with our final setup instead of maitre, to make
+      sure we are still doing good there''): the KIT protocol-A fine-tune tests at the final setup. Is a final-setup network
+      (L-GATr slim, target R, config/ defaults) pretrained with the target''s family held out, then fine-tuned on the 1e5
+      KIT bulk events, level with or better than the Maitre-setup held-out fine-tune of the same process, on the bulk and
+      every hard stratum the benchmark scores? Processes: e+e- -> u u~ g and u u~ g g from a pretraining with every q q~ g
+      process held out (as sec:kit-heldout), the finite one-loop e+e- -> t t~ virtual from one with the t t~ family held out
+      (as the r5 fine-tunes). t t~ Born dropped (D806: ''I don''t care about tt born''). Beside, not deciding: final fine-tune
+      against step 26''s final-setup from-scratch run (does pretraining help at the final setup).'
+    prior: 'Searched docs/results.tex (sec:kit-heldout, sec:kit-deepest), plan show kit_benchmark and preproc_settle (held-out,
+      heldout, heldoutqqg, A_ft, r5, ftr5own, tt_ft_r5, searched fine-tune, final setup, slim), site decisions (D405, D575,
+      D746, D786, D790, D806). (1) sec:kit-heldout (LLoCa, asymptotic factor, parent dsave_parent_finale_kit_heldoutqqg_a2
+      on trial 1262''s config, 64000 steps over recipes/transfer_finale_kit_heldout_qqg.yaml): no fine-tune with a clean curve
+      beat from scratch on any family; the searched fine-tunes (u u~ g trial_1790, u u~ g g trial_1289, each the chosen trial
+      of a 16-trial search) are worse on u u~ g collinear by 2.30 and soft by 3.37 decades of log-MSE, level in the bulk (0.48),
+      level everywhere on u u~ g g (0.12..0.65). (2) D405 (finding 2026-11-12T13:00): t t~ virtual fine-tuned 8000 steps from
+      the r5 held-out parent vs scratch: Coulomb +0.05, Sudakov -0.45, bulk -0.10 decades. (3) Step 21 (finding 2026-11-14T02:45,
+      kit_verdict_A_hpo_ftsearch.json, sec:kit-deepest): searched t t~ virtual fine-tune from r5 at 1831 steps (hp1986, lr_scale
+      2.49, layer_decay 0.97, target_stats own): bulk -0.52 decades vs scratch, Coulomb unchanged (log-MSE 7.7 vs 7.4-7.5,
+      exponent 0.00 vs truth -1.02), Sudakov worse (2.8 vs 0.74). (4) Median |ln ratio| of the Maitre held-out fine-tunes
+      against their from-scratch controls (finding 2026-12-05T04:28, kit_zoom_refs_maitre.json): u u~ g R 60 deepest collinear,
+      36 deepest soft, core 1.19, bulk 1.21; u u~ g g 0.53-2.99. All of these are LLoCa on trial 1262''s base with target_stats
+      own. No final-setup held-out parent or fine-tune exists. This design differs from them in the setup (step 26''s difference
+      list analysis/kit_benchmark/data/rerun_final/maitre_vs_canonical_diff.txt) plus the fine-tune settings D746 (fine_tune.target_stats=parent_shared:
+      the KIT target is held out of the parent, which keeps D737''s shared standardization, config/default.yaml:275), D687
+      (layer decay 0.9) and the fine-tune lr law.'
+    measure: 'Deciding: median |ln(|M|^2_pred/|M|^2_true)| per bin (tools/kit_zoom.py collect then versus; D613/D636) on the
+      bulk core, the whole bulk and each family''s bins. R_M = final-setup fine-tune / Maitre-setup fine-tune of the same
+      process, per region: u u~ g against trial_1790, u u~ g g against trial_1289 (runs/kit_refs_maitre/, rescored by FA-ccin2p3-4024b031
+      and 609fc277, collected in kit_zoom_refs_maitre.json @ff5588ea3; the chosen trials of sec:kit-heldout''s searches, the
+      best the Maitre setup reached). t t~ virtual: the Maitre fine-tune hp1986''s model is lost (CC trial dir empty, not
+      in lxplus cc_moved or runs/) and regenerating it means training a fine-tune with target_stats=own, which D746 forbids
+      (''fine-tunes never standardize the target with its own statistics''); its per-stratum scores survive in kit_fig_A_hpo_ftsearch.json
+      (evaluate.py log-MSE, bias, p99, |M|^2-weighted error, signed median, every bulk and hard stratum), so for t t~ R_M
+      is read in the benchmark''s own log-MSE per stratum against it, and median |ln ratio| against the Maitre from-scratch
+      softpair run (kit_zoom_refs_maitre.json) and the asymptotic-factor model beside. The Maitre fine-tunes were searched;
+      the final-setup fine-tunes run at the fine-tune lr law, as step 26 does for scratch. Beside, not deciding: R_ft = final
+      fine-tune / step 26''s final from-scratch run; the benchmark''s scorer (tools/kit_predict.py -> evaluate.py) for every
+      arm; Bakar''s slide-10 metrics (tools/kit_readout.py --slide10). Figures per process: median |ln ratio| against the
+      limit variable, final fine-tune beside the Maitre fine-tune and the final from-scratch run (kit_zoom layout), delta
+      plots, kinematic distributions true vs predicted.'
+    check: 'Measure moves with the change on existing data: Maitre held-out fine-tune vs its scratch moves median |ln ratio|
+      by R 60 (u u~ g deepest collinear), 36 (soft), 0.53-2.99 on u u~ g g (finding 2026-12-05T04:28, kit_zoom_refs_maitre.json);
+      step 26''s final-setup vs Maitre scratch moves it by R 20.9 at the t t~ threshold (finalA_vs_maitre.json); step 21''s
+      t t~ fine-tune vs scratch moved log-MSE by -0.52 decades bulk and +0.57 decades Sudakov. Launch path checked on CC (registered
+      CPU jobs, scripts/job_kit_cpucheck.sh): parents (job_datasaving_parent.sh base=defaults, 2 iterations, sigma stage,
+      evaluation, per_process_metrics.json): t t~ held-out cpucheck6 rc=0 (FA-ccin2p3-7cabc2c6), q q~ g held-out cpucheck3
+      rc=0 (FA-ccin2p3-c096c904). Fine-tunes (job_kit.sh A_ft, fine_tune.target_stats=parent_shared @c1c3b4a3b): t t~ FA-ccin2p3-88297869
+      and u u~ g FA-ccin2p3-9d27d150, both KIT_DONE rc=0: log ''parent_shared: the parent''s shared standardization, means
+      [-3.303], sigma 5.473'' (t t~), training, sigma stage, preds_val/test/train.npz, plots_0, final model. Readout: tools/kit_predict.py
+      score-only on both check run dirs (job_kit.sh KIT_SCORE_ONLY, KIT_PARENT set): FA-ccin2p3-794c06a8 (t t~, 900000 predictions)
+      and FA-ccin2p3-513716a7 (u u~ g, 1200000), KIT_DONE rc=0, each writing kit_benchmark/predictions.h5 and the kit_result
+      json with the evaluate.py table per stratum (log-MSE, bias, p99, weighted error). No GPU smoke: nothing here is checkable
+      only on a GPU (D734).'
+    fixed: 'Parents (scripts/job_datasaving_parent.sh base=defaults, config/ composed at run time: L-GATr slim (8,16) x 8
+      blocks, target R, MuonAdamW, cosine warmup 0.1 / eta_min 1e-8, muon wd 0.01, reg 1e-8, EMA off, float32, batch 16384,
+      nll selection, shared standardization D737, physics levers at their config/ defaults (off) as step 26''s control): Q
+      = finale case, recipe=recipes/transfer_finale_kit_heldout_qqg.yaml (sec:kit-heldout''s 25 pools, every train event,
+      data.eval_subsample=10000), 64000 steps (as that parent), lr 1.330e-3 (sweep/lr_law.py pretraining law at 64000); run
+      dir runs/data_saving/dsave_parent_finale_kitqqg_final. T = heldout case, recipes/catalog_v4_datasaving_parent_heldout.yaml
+      (r5''s 1411 pools, first 1e4 train events each), 4307 steps (as r5), lr 4.298e-3 (law at 4307), data.eval_subsample=200
+      (r5''s); run dir runs/data_saving/dsave_parent_heldout_kittt_final. Fine-tunes (scripts/job_kit.sh A_ft, KIT_PARENT
+      = the parent, KIT_SELECT=config): u u~ g and u u~ g g from Q, t t~ virtual finite from T; first 1e5 bulk_train events
+      train, last 1e5 validate, 2e5 bulk_test, every hard_test stratum scored by tools/kit_predict.py; 1831 steps, batch 16384,
+      float64, seed 42, nll selection, fine_tune.target_stats=parent_shared (D746), layer decay 0.9 (D687), training.lr 1.114e-2
+      (fine-tune lr law at 1831 steps, D 1e5, lr_scale 1). Wall time: fine-tunes from step 26''s final_A runs FA-ccin2p3-f6408cdc,
+      c8c15607, dab6bfde, 2e3e48ef (same model, batch, float64, 1831 steps): 0.50-0.51 h each incl. scoring (registry), 0.45
+      s/step in c8c15607''s log; --time 01:30:00. Parents: no slim run on these recipes exists (every job_datasaving_parent.sh
+      run in the registry is LLoCa; the LLoCa Q parent FA-ccin2p3-69541363 took 8.03 h); nearest slim runs: ltu pretrainings
+      (22-23 pools, 64000 steps, 3.67-4.35 h on CC) and catcase_v4 fullT (1153 pools, 134156 steps, 5.41-5.88 h, memmap on).
+      Targets Q 4.3 h, T 0.5 h; --time covers the data-bound worst case the review named (0.944 s/step): Q 64000 x 0.944 s
+      = 16.8 h -> --time 20:00:00, T 4307 x 0.944 s = 1.1 h + loading -> --time 04:00:00; each parent''s rate is read from
+      its own first log lines, and one past 2x its target is fixed before the fine-tunes. Disk: CC /sps/lpnhe 95 GB free (df
+      2026-12-05); parent dirs 9.6-181 MB by du (CPU-check parents 69 MB and 9.6 MB, LLoCa r5 181 MB), fine-tunes ~80 MB;
+      no memmap cache (config/amplitudes.yaml:61 memmap false, pools already on CC load into host memory, T ~12.5 GB host
+      under the 32G template): < 1 GB. Batch 1 = the two parents; batch 2 = the three fine-tunes, each submitted on its parent''s
+      end. Cost: targets ~6.3 GPU-h, at the time limits 20 + 4 + 3 x 1.5 = 28.5 GPU-h, under 30. Sites: CC (KIT data and pools
+      there).'
+    control: 'Deciding reference (Joaquin''s ''instead of maitre''): the Maitre-setup held-out fine-tune of the same process,
+      existing, never retrained: u u~ g trial_1790, u u~ g g trial_1289 (median |ln ratio|); t t~ virtual hp1986 by its kept
+      per-stratum scores (log-MSE; model lost, regeneration forbidden by D746). Matched control for pretraining at the final
+      setup: step 26''s final-setup from-scratch run of the same process (runs/kit/kit_A_ee_<proc>_n100000_t1831_final_slim:
+      same data, steps, batch, float64, seed, nll selection, base config/), no extra training.'
+    seeds: 'One seed (42) per run (D315); b from existing seeds, tools/kit_zoom.py spread on kit_zoom_spread.json (KIT u u~
+      g, D539 seeds): core 1.23, bulk 1.22, hard bins 4.24 (step 26/30''s bar; the tool at HEAD prints deepest-bin max/min
+      up to 3.35, so 4.24 is the looser). Per region: u u~ g and u u~ g g bins take 4.24, core 1.23, bulk 1.22; t t~ has no
+      seed repeats and no same-kind u u~ g bin: its threshold and high-energy bins take 4.24, bulk 1.22, core 1.23, stated
+      beside every t t~ number; in log-MSE (t t~ against hp1986) the bar is b^2 (log-MSE scales as the square of the error:
+      18 hard, 1.49 bulk), an assumption stated with it.'
+    outcome: 'Per process and region R_M = final fine-tune / Maitre fine-tune: level in [1/b, b], better below, worse above.
+      YES (the final setup still does well on the fine-tuning tests): level or better in the bulk and every region of every
+      process. NO: worse beyond b in some region: reported as falling short with the strata and figures, and the next attempt
+      designed: the fine-tune lr''s 8-trial lr-only DyHPO search per falling-short process (the Maitre references were searched),
+      then read again against the same reference. Beside: R_ft = final fine-tune / final scratch, the same bar (does pretraining
+      help at the final setup, against sec:kit-heldout''s reading at the older setup). Blow-up rule as the passed 2026-12-04T17:17
+      design (tools/kit_curves.py blowup: validation and training both above 5x their running minimum at one evaluation and
+      the final validation above 2x the pre-jump minimum); a validation-only jump is reported, never flagged.'
+    sources: Reference <- Joaquin 2026-12-04 'rerun the kit tests with our final setup instead of maitre, to make sure we
+      are still doing good there' (D786); t t~ Born dropped <- D806; no target_stats own <- D746; b <- measured seed spread
+      (kit_zoom_spread.json, D539 seeds); b^2 for log-MSE <- the same measured seed spread b (kit_zoom_spread.json) squared,
+      log-MSE being a mean square of the error; 5x/2x blow-up rule <- Joaquin 2026-12-04 'I don't understand why these be
+      flagged without looking at the train loss too' and D681's end_up 2; 30 GPU-h <- CLAUDE.md GPU budget.
   targets:
   - batch: kit_protoA_scratch
     wall_h: 1.8
