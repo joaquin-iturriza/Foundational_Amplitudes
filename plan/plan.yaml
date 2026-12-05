@@ -90248,8 +90248,8 @@ entries:
       ~56 GPU-h)
     '2': 'step 12''s float64 pairs (branch d: a K gain at float64 reruns step 2 at float64); the K-arm lr search itself held
       by D838 (''You just said you were actively changing K, so what sense does it make to decide now to drop it or search.'')'
-    '13': 'the detached submission m13_reruns_submit (log ~/.local/share/ccorch/detached/20261205-220752_m13_reruns_submit.log):
-      15 reruns lr_m13_vbthr_* at the threshold arm''s search bests + one eval_delta each (afterok); then their eval run ids'
+    '13': 'the detached submission m13_reruns_submit2 (log ~/.local/share/ccorch/detached/20261205-222148_m13_reruns_submit2.log):
+      15 lr_m13_vbthr reruns + 15 eval_delta'
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -90263,7 +90263,7 @@ entries:
     '12': '2026-12-05T18:13:19+00:00'
     '2': '2026-12-05T17:01:37+00:00'
     '5': '2026-12-05T17:13:50+00:00'
-    '13': '2026-12-05T21:08:02+00:00'
+    '13': '2026-12-05T21:22:02+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
