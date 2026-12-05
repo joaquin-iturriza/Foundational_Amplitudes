@@ -59,7 +59,7 @@ REG = {"x_g": r"$E_g/\sqrt{\hat s}$", "dR_g": r"$\min\Delta R(g,q)$"}
 
 
 def seeds(a):
-    return (42,) if a.endswith(("mse", "msesrch")) else SEEDS   # D831: one run per cell; D837: the search's seed 42
+    return (42,) if a.endswith("mse") else SEEDS   # D831: one run per cell; D837 search bests: seeds 42-44 (step 29)
 
 
 def tag(a, k, s):
@@ -152,9 +152,9 @@ def read():
             s, f = cells.get(f"{na}/d{k}"), cells.get(f"{da}/d{k}")
             if not (s and f and s["seed42_med_abs_ln"]):
                 continue
-            band = s["med_abs_ln"]["max"] / s["med_abs_ln"]["min"]
+            band = max(c["med_abs_ln"]["max"] / c["med_abs_ln"]["min"] for c in (s, f))   # the larger seed band
             for key, r in (("s42", s["seed42_med_abs_ln"] / f["seed42_med_abs_ln"]),
-                           ("median", s["med_abs_ln"]["median"] / f["seed42_med_abs_ln"])):
+                           ("median", s["med_abs_ln"]["median"] / f["med_abs_ln"]["median"])):   # 3-seed medians (step 29)
                 comp[f"{na}_over_{da}_{key}/d{k}"] = {"ratio": r, "band": band,
                                                       "verdict": f"beyond, {da} better" if r > band else
                                                       f"beyond, {na} better" if 1 / r > band else "within"}
