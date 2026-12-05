@@ -76505,6 +76505,38 @@ entries:
       <- D824, D825; 16000 steps at 10^3.5-10^4 <- D760; V/B HPs from the widened search <- D791, D792
     cells: 'arm: scr, scrvb, ftT, ftTL, ftTvb, ftTLvb; target: uubar_ddbar_qcdborn_nlo, uubar_ZZ_nlo, gg_ttbar_nlo; D_train:
       1e2, 1e2.5, 1e3, 1e3.5, 1e4; seed: 42, 43, 44'
+    fix_at: '2026-12-05T04:46:09+00:00'
+    fix: '(1) One change at a time / only the asked axis moves: the 30 scratch configs (scr, scrvb x 3 targets x d4-d8) carry
+      data.offshell_per_event and data.internal_mass_scalars true and do not set data.diagram_skip_loop_lines (grep: 0 of
+      90 smix configs), so under 79c1f0257 (config/amplitudes.yaml:162 null = on for new runs, the parent''s for fine-tunes)
+      the scratch retrains get the corrected loop-line masks while their flat controls ran on the old masks and every fine-tune
+      arm keeps its parent''s old masks: scratch differs from its flat control in pool AND masks, and within _smix scratch-vs-fine-tune
+      differs in masks. Fix: pin data.diagram_skip_loop_lines: false in the scratch configs (as d90c0b4d3 did for the D820
+      u u~ -> d d~ g scratch configs) and list it in the diff. (2) Scope and outcome rule: the flat study''s comparisons (transfer_read.py:19,
+      289-305) use band = max(larger arm''s 3-seed max/min, search-to-search spread at that D), times the parent-seed factor
+      from the ftT tree-seed-43 control for tree+loop over tree, and YES at >= 2 of 5 D. The design says ''as the flat read''
+      but its band is only the seed max/min, and the cell list (smix_retrain_cells.json, 90 cells) has no tree-seed-43 parent
+      control, which D760 names as part of the study (''plus seeds 43/44 and the parent-seed control''). Fix: include the
+      ftT T43-parent control on _smix (15 cells x 3 seeds, ~12 GPU-h at your own rate) or state that the flat parent-seed
+      factor and search spread are reused and why; write the per-comparison YES/NO rule. Leaving the control out is Joaquin''s
+      call (scope rule), asked with what it costs the tree+loop-over-tree verdict. (3) Matched control for the pool effect
+      (outcome b): _smix-trained on the _smix test against flat-trained on the flat test changes the train pool and the test
+      events together; your own check says the _smix test weights forward and low-s_hat events ~2x, so the ratio moves with
+      identical models. Fix: drop (b), or read both on the same test set (the flat cells'' kept best checkpoints scored on
+      the _smix test, eval-only, as the ee -> W+W- steered-vs-mixture comparison did, results.tex ~15956 ''both scored on
+      the mixture test split''). (4) Time per unit: 0.083 s/step is FA-jeanzay-1fced238, a 5-particle u u~ -> d d~ g run at
+      batch 5000 on A100, not this setup; it is not an upper bound on a V100 (slim 2->2 cell at batch 5000 0.1049 s/step on
+      V100-PCIE, finding 2026-12-01 22:35), and the flat source trials ran on V100-PCIE (gpu field of sweeps_local results).
+      Fix: take need and limits from the 90 flat source trials'' own traintime_hours (same config, batch, steps, pool size)
+      and re-sum the GPU-h, which with item (2) must still stay under the 100 GPU-h of D824/D825 or go to Joaquin. (5) Disk:
+      0.1 GB x 270 is stated only for Jean Zay; the batch is placed by site pick, so state the per-run size read from flat
+      run dirs (~8 MB per trial dir in the 2026-12-02 finding) and the free disk of every site pick allots (CC had 11-16 GB).
+      Passed: HETEROSC, shared standardization, model and every other key identical to the flat cells (diffed all 90: only
+      processes_file, lr, batchsize, n_trials, search_space, sweep_name, lr_law block), seeds 42-44 per D818, no search per
+      D799, _smix test per D799 and the every-role-same-distribution rule, measure resolves the study''s arm differences on
+      flat (u u~ -> Z Z tree+loop over scratch 4.69 beyond band 1.98, finding 2026-12-03 01:26). Searched: results.tex ''smix'',
+      ''virt_mixture'', ''mixture pool'', ''mixture-sampled'', ''retrain''; transfer_read.py ''parent seed'', ''T43''; decisions
+      D760, D799, D818, D824, D825; prior is complete for the retrain itself.'
   step_waits:
     '28': step 31
     '34': step 32
