@@ -88212,6 +88212,10 @@ entries:
       read calls for it. Fold the reviewer''s FIX of ~14:00 (per-D_train time limits from logs: ~0.07 h d4, ~0.35 h d7/d8;
       search waves 3,3,2 without --parallel) into the K-arm search / step-5 design that follows. Design, review, submit within
       D824/D825.'
+    13: 'Step 5 NO branch (design rev 3, passed 15:52): single-fidelity DyHPO lr search for the threshold arm at each D, sweep_config_ltumk_shstd_scrvb[16k]_uubar_ddbar_qcdborn_nlo_d<k>
+      plus data.loop_threshold_inputs=true, TF32 off; d4, d5, d6, d7 (16k), d8 (16k) at 16 trials in waves 3, 7, 6 (sweep/ordering.py
+      wave_sizes), no --parallel, through drive.py; its best rerun at 3 seeds, best against best on W_2mt and bulk (matched.py
+      compare). Needs its sweep configs, the wall targets per D and site pick, within D824/D825'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -90217,6 +90221,12 @@ entries:
         is kept only for pools where it shrinks the target''s spread; step 10 gates on that ratio'
       - 'the gain vanishes under one setting: that setting is the cause; it is carried to our pools (e.g. float64) and step
         2 rerun under it'
+    13:
+      feeds: 'D821: do internal thresholds passed as inputs lower the error where they matter'
+      if:
+      - 'best against best W_2mt mean r < -s, bulk r <= s: the threshold input goes into step 10 where a pool''s truth read
+        shows a threshold'
+      - 'W level or worse at the searched bests: the input is dropped and that goes to Joaquin with the figures'
   step_waits:
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
