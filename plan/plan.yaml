@@ -86883,6 +86883,87 @@ entries:
       decisions; D821 is quoted for (c)), 6, 7, 8, 9-14 and 17-19 not applicable, 15 (the synthetic run writes the forward,
       xg_low and threshold keys at the reviewed code). Not independently checked: the expansions of hep-ph/0201274 and hep-ph/0010212
       at t -> 0 (the lookup agent''s sympy), and whether the d d~ pools'' MadLoop virtuals carry the top loop.'
+  - at: '2026-12-05T00:32:48+00:00'
+    question: Three truth reads in one CPU job (analysis/loop_r/limits.py collect at a1f432980). (a, step 4, promised to Joaquin
+      2026-12-05; his 'Why exactly wouldn't there be another one?') Does V/B grow in the high-energy forward limit as ln^2(s/|t|)
+      beyond what K = sqrt(1+U^2) divides out, on u u~ -> Z Z (t-channel quark exchange; U constant, K = 1) and u u~ -> d
+      d~ (s-channel gluon Born; U_dl holds colour-correlated ln^2(s/|t|)), and with the published coefficient? (b, step 3,
+      Joaquin 2026-12-05 'Why wouldn't be able to add the factor when it matters and not when it doesn't?') Does the soft
+      current's cross term switched on by 1/(1+(x_g/0.1)^4) (loop_factor.py soft_x0 = 0.1) remove the soft double log on e+e-
+      -> c c~ g as the unswitched term does, without the unswitched term's spread at large x_g? (c, D821 'The internal thresholds
+      may not be easily divided out, but they could be passed as inputs where they matter? Like we do the offshellness?')
+      Does V/B show the internal top-pair threshold (a top loop in a Born gluon propagator) at sqrt(s_prop) = 2 m_t on u u~
+      -> d d~, u u~ -> d d~ g and u u~ -> Z g?
+    prior: 'Part 1 of this entry (design passed 2026-12-04T18:01, analysis/loop_r/data/limits.json @7f4821105): u u~ -> Z
+      Z c0 median 8.5 at |cos theta*| = 0.92 against 2.2 at |cos theta*| < 0.6 (read against cos theta* only, never against
+      ln(s/|t|) nor fitted); u u~ -> d d~ r_dl median 5.5 at min(|t|,|u|)/s = 0.07 against 3.4 at 0.2-0.5 (t and u sides mixed,
+      no fit). Soft on c c~ g: soft-window L^2 coefficient of c0 - U_dl -2.71 +- 0.64, of c0 - U_dl - cross (unswitched) -0.058
+      +- 0.012; r_dl''s binned medians against x_g run from -1.33 to 18.80 (spread 20.1), the unswitched term''s from 11.4
+      to 38.4 (spread 27, ruled out in the hand-off). u u~ -> Z g has no soft events (x_g >= 0.59). No sqrt s read at 2 m_t
+      exists: part 1''s sqrt s bins are 80 GeV wide. Searched results.tex, plan.yaml, site decisions for Regge, reggei, forward
+      limit, s/|t|, internal threshold, top loop, vacuum polarization: none found.'
+    measure: '(a) per 2->2 pool, t side (|t| < |u|) and u side apart, t = (p1-p3)^2, u = (p1-p4)^2: bin means (the fits are
+      least squares), medians and 16-84% bands of c0, r_dl = c0 - U_dl, c0_R = c0 - C_F(L^2 - 3L) against L = ln(s/|t|) (resp.
+      |u|); y = aL^2 + bL + c least-squares with 200-resample bootstrap std where |t|/s < 0.2 (L > 1.6), over all sqrt s and
+      over sqrt s > 500 GeV; n of each window. (b) on q q~ g Borns r_dlsw = c0 - U_dl - w cross, w = 1/(1+(x_g/0.1)^4): binned
+      against x_g (all, and x_g < 0.3 equal-count), soft-window (x_g < 0.1) fit beside r_dl and r_dls, and the spread (max
+      - min) of its binned medians against x_g. (c) c0 (and r, r_dl) against x = sqrt(s_prop) in 20 equal-width bins over
+      2m_t +- 100 GeV (m_t = 172.5, the pools'' MT), and y = c + b d + a d^2 + B beta_- + A beta_+ fitted there with bootstrap
+      std, d = x - 2m_t, beta_-+ = sqrt(max(0, +-(4m_t^2/x^2 - 1))): u u~ -> d d~ s_hat at |cos theta*| < 0.5; u u~ -> d d~
+      g s_hat and s_dd~; u u~ -> Z g s_hat.'
+    check: 'Synthetic rows locally (scratchpad t_limits.py, t_thr.py, t_plot.py at a1f432980): an injected C_F ln^2(s/min(|t|,|u|))
+      on Z Z kinematics comes back as a = 1.333 on both sides and windows; a constant c0 gives a = 0; r_dl on d d~ gives a
+      = 2.34 (t) and 0.69 (u), U_dl''s -7/3 and -2/3 sign-flipped; r_dlsw equals loop_factor.loop_factor(soft_x0=0.1) per
+      event (allclose); an injected pi beta_- on d d~ (central), d d~ g s_hat and Z g comes back as B = 3.00 +- 0.30, 3.23
+      +- 0.19, 2.86 +- 0.23 with A within 1.5 std of 0, and B = -0.32 +- 0.32 on d d~ g''s s_dd~ where nothing was injected
+      (with unit Gaussian noise per event). On existing data the Z Z forward rise (8.5 against 2.2) and the switched term''s
+      size (2.65 in the soft L^2 coefficient) are far above the bootstrap spreads (0.64 and below).'
+    fixed: 'Pools, roles and conventions of part 1 (setup record lines 1-6: c0 = stored V over the Born sidecar, mu^2 = s,
+      MadLoop finite part with poles in); C_F = 4/3, C_A = 3, T_F = 1/2; forward window |t|/s < 0.2; switch x0 = 0.1; threshold
+      window 2 m_t +- 100 GeV.'
+    control: 'e+e- -> u u~ (ee_uu_nlo, read by the same forward code): c0 = C_F(pi^2-8) at every event (16-84% equal to 1e-13),
+      so |a| < 1e-6 absolute on both sides (the bootstrap std is ~1e-14, so the control is judged absolutely). (b): r_dl and
+      r_dls from the same job must reproduce part 1''s -2.71 and -0.058 within their std. (c): the d d~ g s_dd~ read and Z
+      g, where the top loop enters only through a loop-only triangle or a non-s-channel invariant, are read beside d d~ (no
+      closed form there: reported as measured).'
+    seeds: none (truth only, deterministic)
+    outcome: '(a) Z Z: closed form a = +C_F = 1.333, b = -3 C_F = -4 (massless q q~ -> gamma gamma). The noise of a is sigma
+      = sqrt(boot std^2 + (a_all - a_hi)^2), the bootstrap spread plus the window systematic (Z-mass power corrections move
+      a between the all-sqrt s and sqrt s > 500 GeV windows). INCONCLUSIVE first: when 3 sigma >= C_F/2 = 0.67 (0 and C_F
+      not separated) there is no verdict; the massive Z hides the massless limit, and the check needs a massless q q~ -> gamma
+      gamma one-loop pool (a generation step proposed, nothing added to K meanwhile). Otherwise YES, a fourth universal term:
+      a within 3 sigma of C_F on both sides; then U_R = C_F(L^2 - 3L) for t-channel quark exchange with colourless partners
+      joins K (the follow-up matched test). NO: a within 3 sigma of 0, no forward term, K unchanged. Off both: reported with
+      its value as process-specific (massive Z), K unchanged. d d~: closed form t side c0 - U_dl -> +(7/6) L^2 - (7/3) L (U_dl
+      -> -(7/3) L^2, c0 -> -(7/6) L^2); same inconclusive rule (3 sigma >= 7/12: no verdict). YES when r_dl''s t-side a is
+      within 3 sigma of +7/6: U_dl over-counts the forward double log by (7/6) L^2, and the follow-up test''s K for d d~ uses
+      the published limit (U_dl + (7/6) L_t^2 in the forward window). NO, a within 3 sigma of 0: U_dl already holds the forward
+      log, K unchanged, and the published expansion is re-checked (sign or colour convention) before it is cited. Off both:
+      reported as measured, K unchanged, the gap traced (convention of t, colour matrix) before any K change. u side measured
+      only (no closed form read). (b) KEEP the switched term for step 3''s matched test when |a(r_dlsw)| <= |a(r_dls)| + 3
+      sqrt(std_dlsw^2 + std_dls^2) in the soft window AND the spread of r_dlsw''s binned medians against x_g is <= r_dl''s
+      20.1; otherwise the switch (x0, power) is redesigned before any GPU run. (c) per pool and invariant the job writes resolvable
+      = 3 std(B) < pi (pi is the closed-form size on d d~; an injected pi beta_- moves B by exactly pi since the fit is linear);
+      on u u~ -> d d~ the fit also takes the angular logs ln(|t|/s), ln(|u|/s), their squares and product as regressors (the
+      one-loop 2 -> 2 structure, hep-ph/0010212) to shrink std(B) below the per-event spread (about 2.9 there, part 1 sqrts_bins).
+      A read with resolvable false reports ''not resolvable at this pool size'', never ''absent''. A top-pair threshold is
+      present where B is beyond 3 std from 0 at 2 m_t +- 100 GeV and agrees within 3 combined std at +-60 and +-150 GeV (window
+      stability, repo-reviewer 2026-12-05); on d d~ its closed-form size is |B| = 2 pi T_F = pi at leading order in beta (Re
+      of the heavy-quark vacuum polarization, Im Pi = alpha_s T_F beta(3 - beta^2)/6 per the R ratio R^(0) = beta(3-beta^2)/2);
+      present: the threshold input (sqrt(s_prop) - 2 m_t per Born gluon propagator, the offshellness slot) is proposed to
+      Joaquin with the figure; absent only where resolvable and B within 3 std of 0: no threshold input for that pool. On
+      Z g and d d~ g''s s_dd~ (no closed form) present means B beyond 3 std of 0 and window-stable, the size set by the bootstrap
+      spread alone.'
+    sources: '3 std <- the bootstrap spread of each fit (200 resamples), as in part 1, plus for (a) the window spread measured
+      in the same job. Z Z: q q~ -> gamma gamma one-loop, Anastasiou-Glover-Tejeda-Yeomans hep-ph/0201274 eqs. (3.8), (3.10),
+      (C.2), (C.3), (2.37), expanded at t -> 0 by a lookup agent (sympy, its sign fixed by the paper''s own Catani poles,
+      eqs. 3.3, 3.5): c0/C_F = L^2 - 3L + const; the L^2 term cross-checked with the one-loop quark Regge trajectory, Bogdan-Del
+      Duca-Fadin-Glover hep-ph/0201240 eqs. (1.5)-(1.6), and Bogdan-Fadin hep-ph/0601117 (quark reggeization). d d~: Anastasiou-Glover-Oleari-Tejeda-Yeomans
+      hep-ph/0010212 eqs. (4.17), (4.19), (4.20), (4.24), (2.14), expanded the same way at N = 3, n_f = 5. Threshold: Chetyrkin-Kuehn-Steinhauser
+      hep-ph/9606230 (R^(0) = beta(3-beta^2)/2), the top in closed quark loops of the loop_sm model the pools were generated
+      with (tools/nlo_virtual_pipeline.py: MT 172.5, [virt=QCD]), resolvable 3 std(B) < pi <- that closed form and the bootstrap
+      spread. Spread bar 20.1 <- part 1''s r_dl, and Joaquin''s words ''add the factor when it matters and not when it doesn''t''.
+      All arXiv ids verified on export.arxiv.org.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
