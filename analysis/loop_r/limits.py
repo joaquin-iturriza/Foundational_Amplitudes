@@ -130,13 +130,16 @@ def _forward(p, s, ys, rs):
     """the high-energy forward (Regge) read of a 2 -> 2 pool, each side apart (their colour flows differ on u u~ -> d d~):
     each y against L = ln(s/|t|) where |t| < |u| and against L = ln(s/|u|) where |u| < |t|, t = (p_1 - p_3)^2,
     u = (p_1 - p_4)^2, and y = a L^2 + b L + c fitted where that invariant over s is below FWD_Y (all sqrt s, and
-    sqrt s > 500 GeV)"""
+    sqrt s > 500 GeV, the upper half of the pools' 1 TeV range: the change of a between the two windows is the
+    design's measured systematic for the mass power corrections)"""
     t = np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2]))
     u = np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
     out = {}
     for side, v, m0 in (("t", t, t < u), ("u", u, u <= t)):
         L = np.log(s / v)
-        ys = dict(ys, c0_R=ys["c0"] - CF * L ** 2)   # V/B less the quark-Regge candidate C_F L^2 (a flat c0_R: it holds)
+        # V/B less the quark-exchange forward limit of massless q q~ -> gamma gamma, C_F (L^2 - 3L) (hep-ph/0201274
+        # eqs. 3.8, 3.10 expanded at t -> 0, mu^2 = s; the L^2 term also from quark reggeization, hep-ph/0201240)
+        ys = dict(ys, c0_R=ys["c0"] - CF * (L ** 2 - 3 * L))
         out["L_bins_" + side] = _binned(L[m0], {k: y[m0] for k, y in ys.items()})
         out["L_max_" + side] = float(L[m0].max())
         for tag, m in (("fit_", m0 & (L > np.log(1 / FWD_Y))), ("fit_hi_", m0 & (L > np.log(1 / FWD_Y)) & (rs > 500))):
@@ -148,22 +151,25 @@ def _forward(p, s, ys, rs):
     return out
 
 
-def _threshold(x, ys, nboot=200, seed=0):
+def _threshold(x, ys, half=100.0, nboot=200, seed=0):
     """the internal top-pair threshold (D821) in an invariant x = sqrt(s_prop): equal-width bins over 2m_t +- 100 GeV, and
     y = c + b d + a d^2 + B beta_- + A beta_+ fitted there, d = x - 2m_t, beta_-+ = sqrt(max(0, +-(4m_t^2/x^2 - 1))): a
     top loop in a gluon propagator gives Re Pi a square-root branch below threshold (B) and, to leading order in beta,
     only an imaginary part above it (A ~ 0)"""
-    lo, hi = 2 * MT - 100, 2 * MT + 100
+    lo, hi = 2 * MT - half, 2 * MT + half
+    nb = int(round(2 * half / 10))   # 10 GeV bins
     m = (x > lo) & (x < hi)
-    out = {"n": int(m.sum()), "edges": [float(e) for e in np.linspace(lo, hi, 21)]}
-    if m.sum() < 400:
+    out = {"n": int(m.sum()), "half": half, "edges": [float(e) for e in np.linspace(lo, hi, nb + 1)]}
+    if m.sum() < 50 * nb:   # at least 50 events a bin on average (the fits' minimum elsewhere in this file)
         return out
     xm = x[m]
     idx = np.digitize(xm, out["edges"]) - 1
-    out["x"] = [float(np.median(xm[idx == k])) if (idx == k).any() else None for k in range(20)]
-    out["nb"] = [int((idx == k).sum()) for k in range(20)]
+    out["x"] = [float(np.median(xm[idx == k])) if (idx == k).any() else None for k in range(nb)]
+    out["nb"] = [int((idx == k).sum()) for k in range(nb)]
     for k, y in ys.items():
-        out[k + "_q50"] = [float(np.median(y[m][idx == j])) if (idx == j).any() else None for j in range(20)]
+        out[k + "_q50"] = [float(np.median(y[m][idx == j])) if (idx == j).any() else None for j in range(nb)]
+        # the fit is least squares, so it is drawn over bin means (repo-reviewer 2026-12-05)
+        out[k + "_mean"] = [float(np.mean(y[m][idx == j])) if (idx == j).any() else None for j in range(nb)]
     r = 4 * MT ** 2 / xm ** 2 - 1
     X = np.stack([np.ones_like(xm), xm - 2 * MT, (xm - 2 * MT) ** 2, np.sqrt(np.clip(r, 0, None)),
                   np.sqrt(np.clip(-r, 0, None))], 1)
@@ -173,25 +179,34 @@ def _threshold(x, ys, nboot=200, seed=0):
         c = np.linalg.lstsq(X, yy, rcond=None)[0]
         e = np.std([np.linalg.lstsq(X[j], yy[j], rcond=None)[0]
                     for j in (rng.integers(0, len(yy), len(yy)) for _ in range(nboot))], 0)
-        out["fit_" + k] = {"B": float(c[3]), "B_err": float(e[3]), "A": float(c[4]), "A_err": float(e[4])}
+        out["fit_" + k] = {"B": float(c[3]), "B_err": float(e[3]), "A": float(c[4]), "A_err": float(e[4]),
+                           "coef": [float(v) for v in c], "what": "c, b, a, B, A"}
+    return out
+
+
+def _thr3(x, ys):
+    """the threshold read at 2m_t +- 100 GeV, and at +-60 and +-150 GeV as its window-stability check"""
+    out = _threshold(x, ys)
+    out["windows"] = {str(h): {k: v for k, v in _threshold(x, ys, half=h).items() if k.startswith("fit_") or k == "n"}
+                      for h in (60.0, 150.0)}
     return out
 
 
 def _thresholds(p, pdg, s, ys, rs):
     """the internal top-pair threshold reads (D821) of the pools with a gluon propagator in the Born or a loop-only
-    s-channel: u u~ -> d d~ (s_hat, |cos theta*| < 0.5 to keep the forward logs out), u u~ -> d d~ g (s_hat and s_dd~),
+    s-channel: u u~ -> d d~ (s_hat, |cos theta*| < 1 - 2 FWD_Y: the forward windows left out), u u~ -> d d~ g (s_hat and s_dd~),
     u u~ -> Z g (s_hat, the quark triangle g* -> Z g); none for the others"""
     out = {}
     pdg = [int(x) for x in pdg]
     if pdg == [2, -2, 1, -1]:
         cos = np.abs(1 - 2 * np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2])) / s)   # massless 2->2: |t| = s(1-cos)/2
-        m = cos < 0.5
-        out["shat_central"] = _threshold(rs[m], {k: y[m] for k, y in ys.items()})
+        m = cos < 1 - 2 * FWD_Y   # outside the forward windows (|t|, |u| > FWD_Y s)
+        out["shat_central"] = _thr3(rs[m], {k: y[m] for k, y in ys.items()})
     elif pdg == [2, -2, 1, -1, 21]:
-        out["shat"] = _threshold(rs, ys)
-        out["s_ddbar"] = _threshold(np.sqrt(np.abs(_dot(p[:, 2] + p[:, 3], p[:, 2] + p[:, 3]))), ys)
+        out["shat"] = _thr3(rs, ys)
+        out["s_ddbar"] = _thr3(np.sqrt(np.abs(_dot(p[:, 2] + p[:, 3], p[:, 2] + p[:, 3]))), ys)
     elif pdg == [2, -2, 23, 21]:
-        out["shat"] = _threshold(rs, ys)
+        out["shat"] = _thr3(rs, ys)
     return out
 
 
@@ -213,6 +228,7 @@ def _binned(x, ys, nb=12, logx=True):
         for k, y in ys.items():
             for q in (16, 50, 84):
                 out.setdefault(f"{k}_q{q}", []).append(float(np.percentile(y[idx], q)))
+            out.setdefault(f"{k}_mean", []).append(float(np.mean(y[idx])))
     return out
 
 
@@ -309,8 +325,10 @@ def collect_one(name, win, tag, kind):
             g = g[0]
             xg = 2 * _dot(p[:, g], P) / s
             out["xg"] = _binned(xg, ys)
-            if (xg < 0.3).sum() > 600:   # the soft end resolved: equal-count bins over x_g < 0.3 alone
-                out["xg_low"] = _binned(xg[xg < 0.3], {k: v[xg < 0.3] for k, v in ys.items()})
+            # the soft end resolved: equal-count bins over x_g < 3 x0 (the switch's weight there 1/82) alone, 50 a bin
+            if (xg < 3 * SOFT_X0).sum() > 12 * 50:
+                lo = xg < 3 * SOFT_X0
+                out["xg_low"] = _binned(xg[lo], {k: v[lo] for k, v in ys.items()})
             # soft: a gluon well apart from every coloured leg, c0 against L = ln(1/x_g)
             ang = np.stack([s * np.abs(2 * _dot(p[:, g], p[:, k])) / (4 * _dot(p[:, g], P) * _dot(p[:, k], P))
                             for k in col if k != g], 1).min(1)
@@ -418,12 +436,12 @@ TICKS = {"ymin": {"*": [0.1, 0.2, 0.4], "v4_epem_ccxg_nlo": [0.02, 0.05, 0.1, 0.
          "xg": {"*": [0.2, 0.5, 1.0], "v4_epem_ccxg_nlo": [0.3, 0.5, 1.0]}}
 
 
-def _recs(b, key, arm, panel=None, sx=1.0):
-    """binned medians with their 16-84% band as records of tools/plot.py"""
+def _recs(b, key, arm, panel=None, sx=1.0, stat="q50"):
+    """binned medians (stat "q50") or means ("mean") with the 16-84% band as records of tools/plot.py"""
     out = []
     for i, x in enumerate(b["x"]):
-        y = b[f"{key}_q50"][i]
-        r = {"arm": arm, "x": x * sx, "y": y, "yerr": [y - b[f"{key}_q16"][i], b[f"{key}_q84"][i] - y]}
+        y = b[f"{key}_{stat}"][i]
+        r = {"arm": arm, "x": x * sx, "y": y, "yerr": [max(y - b[f"{key}_q16"][i], 0), max(b[f"{key}_q84"][i] - y, 0)]}
         if panel is not None:
             r["panel"] = panel
         out.append(r)
@@ -496,6 +514,54 @@ def plot():
            "legend_each": True, "room": True, "legend": "upper left"}, "sudakov")
 
 
+def plot_forward():
+    """the forward (Regge) read: V/B and V/B less its candidate universal term against L = ln(s_hat/|t|) (resp. |u|),
+    one panel per process and side; the bin means (the fits are least squares) with the 16-84% band"""
+    d = json.load(open(OUT))
+    arms = {"c0": {"label": r"$V/B$", "color": "blue", "marker": "o"},
+            "c0_R": {"label": r"$V/B-C_F(L^2-3L)$", "color": "vermillion", "marker": "s"},
+            "r_dl": {"label": r"$V/B-U_{\rm dl}$", "color": "green", "marker": "^"}}
+    panels, recs = [], []
+    for k, side, keys, xl in (("uubar_ZZ_nlo", "t", ("c0", "c0_R"), r"$L=\ln(\hat s/|t|)$"),
+                              ("uubar_ddbar_qcdborn_nlo", "t", ("c0", "r_dl"), r"$L=\ln(\hat s/|t|)$"),
+                              ("uubar_ddbar_qcdborn_nlo", "u", ("c0", "r_dl"), r"$L=\ln(\hat s/|u|)$")):
+        b = d.get(k, {}).get("forward", {}).get("L_bins_" + side)
+        if not b:
+            continue
+        for key in keys:
+            recs += _recs(b, key, key, len(panels), stat="mean")   # the fits are least squares: means
+        panels.append({"label": PROC[k], "xlabel": xl})
+    _draw({"kind": "panels", "records": recs, "arms": arms, "panels": panels, "xlabel": r"$L$", "ylabel": r"$V/B$",
+           "ncols": len(panels), "sharey": False, "room": True, "legend_each": True, "legend": "upper left"}, "forward")
+
+
+def plot_threshold():
+    """the internal top-pair threshold read: bin-mean V/B against the square root of a Born gluon propagator's
+    invariant over 2m_t +- 100 GeV, with the fit c + b d + a d^2 + B beta_- + A beta_+"""
+    d = json.load(open(OUT))
+    cases = (("uubar_ddbar_qcdborn_nlo", "shat_central", r"$\sqrt{\hat s}$ [GeV]"),
+             ("uubar_ddbarg_qcdborn_nlo_smix", "shat", r"$\sqrt{\hat s}$ [GeV]"),
+             ("uubar_ddbarg_qcdborn_nlo_smix", "s_ddbar", r"$\sqrt{s_{d\bar d}}$ [GeV]"),
+             ("uubar_Zg_nlo", "shat", r"$\sqrt{\hat s}$ [GeV]"))
+    arms = {"c0": {"label": r"$V/B$", "color": "blue", "marker": "o", "line": None},
+            "fit": {"label": r"$c+b\delta+a\delta^2+B\beta_-+A\beta_+$", "color": "vermillion", "marker": None, "line": "-"}}
+    panels, recs = [], []
+    for k, key, xl in cases:
+        b = d.get(k, {}).get("threshold", {}).get(key, {})
+        if "c0_mean" not in b:
+            continue
+        i = len(panels)
+        recs += [{"arm": "c0", "panel": i, "x": x, "y": y} for x, y in zip(b["x"], b["c0_mean"]) if x is not None]
+        c = b["fit_c0"]["coef"]
+        for x in np.linspace(2 * MT - 99, 2 * MT + 99, 80):
+            r = 4 * MT ** 2 / x ** 2 - 1
+            y = c[0] + c[1] * (x - 2 * MT) + c[2] * (x - 2 * MT) ** 2 + c[3] * np.sqrt(max(r, 0)) + c[4] * np.sqrt(max(-r, 0))
+            recs.append({"arm": "fit", "panel": i, "x": float(x), "y": float(y)})
+        panels.append({"label": PROC[k], "xlabel": xl})
+    _draw({"kind": "panels", "records": recs, "arms": arms, "panels": panels, "xlabel": r"$\sqrt{s}$", "ylabel": r"$V/B$",
+           "ncols": 2, "sharey": False, "room": True, "legend_each": True, "legend": "upper left"}, "threshold")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "collect":
@@ -504,5 +570,9 @@ if __name__ == "__main__":
         print(json.dumps(summary(json.load(open(OUT)))))
     elif cmd == "plot":
         plot()
+    elif cmd == "plot_forward":
+        plot_forward()
+    elif cmd == "plot_threshold":
+        plot_threshold()
     else:
         sys.exit(__doc__)

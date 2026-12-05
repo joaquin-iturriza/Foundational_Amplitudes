@@ -22,7 +22,7 @@ kind "delta": the error Delta = ln(|M|^2_pred/|M|^2_true) of named runs, two pan
   med_abs}; key eps_xlim ([lo, hi]) on the right panel.
 kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
   median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
-kind "panels": one row of panels sharing y, records {panel, arm, x, y}; keys panels [{label, xticks, ylabel}], panel_loc,
+kind "panels": one row of panels sharing y, records {panel, arm, x, y}; keys panels [{label, xticks, ylabel, xlabel}], panel_loc,
   xlabel, ylabel, xscale, yscale; the legend in the first panel; sharey false gives each panel its own y range (and
   y label), legend_each true a legend in every panel naming its own arms.
 kind "truepred": true against predicted histograms with the ratio panel (plot_style.true_pred_hist). Records {arm,
@@ -198,7 +198,8 @@ def panels(ps, spec, recs):
                     ax.plot([d["x"] for d in r], [d["y"] for d in r], **kw)
             elif i == lp and a.get("key") and spare is None:
                 ax.plot([], [], **_style(ps, a))
-        _axes(ax, dict(spec, ylabel=spec.get("ylabel") if i == 0 else None), "x", recs)
+        _axes(ax, dict(spec, ylabel=spec.get("ylabel") if i == 0 else None, **{k: pn[k] for k in ("xlabel",) if k in pn}),
+              "x", recs)
         if not share:
             # a panel may set its own yscale, ylinthresh and ylim (e.g. a loss on symlog beside a MSE on log)
             _axes(ax, dict(spec, ylabel=pn.get("ylabel", spec.get("ylabel") if i % nc == 0 else None),
