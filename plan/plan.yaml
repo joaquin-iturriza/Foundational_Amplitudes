@@ -78877,6 +78877,15 @@ entries:
       plot.py 238f667a0) with peaks ~1e3: end it just above the data (e.g. legend in two columns over the histogram, or a
       ylim on the counts axis with the legend placed where the histogram is low); delta_d4 already sent, delta_d6 goes with
       the 3-seed set; (3) then hand-off (context ~250k).'
+  - at: '2026-12-05T17:57:30+00:00'
+    text: '2026-12-05 ~19:00 CET (owner a54366d6adec147ec): step 29 read (uuddg_read.py read @fbb6d8b91, data/uuddg_read.json):
+      12 seed reruns COMPLETED (FA-jeanzay-88788c86 ... -112d3889), all 3 seeds collected. u u~ -> d d~ g V/B, test med|ln(|V_pred|/|V_true|)|
+      3-seed median [min-max], NLL search -> MSE search: scratch 10^2 0.556 [0.433-0.586] -> 0.364 [0.347-0.395], 10^2.5 0.383
+      [0.330-0.393] -> 0.159 [0.154-0.221], 10^3 0.0898 [0.0884-0.0906] -> 0.0794 [0.0647-0.0859]; pretrained 0.657 [0.611-0.707]
+      -> 0.582 [0.559-0.722], 0.288 [0.249-0.315] -> 0.235 [0.218-0.257], 0.0834 [0.0788-0.0920] -> 0.0913 [0.0860-0.0929].
+      NLL/MSE median ratio against the larger seed band: scratch 1.53 (1.35) and 2.41 (1.43) MSE better beyond; 1.13 (1.33)
+      within at 10^3; pretrained 1.13 (1.29), 1.22 (1.26), 0.91 (1.17) within. Figure figs_uuddg/uuddg_msesrch_curve (3 seeds
+      on all arms) + delta/kin/region d4, d6.'
   handoff:
     state: '2026-12-05 ~17:30 CET (owner aabfa5359368f2a84, closing at ~300k). (1) Step 37 RELEASED by D840 (Joaquin ''The
       small training sets.''; my plan answer also wrote a duplicate D841, only Joaquin''s words can undecide it): D837 MSE
