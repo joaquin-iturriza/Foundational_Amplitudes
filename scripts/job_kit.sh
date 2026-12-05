@@ -61,6 +61,15 @@ for X in ${KIT_EXTRA_DS:-}; do
     [[ "$X" =~ ^kit_[A-Za-z0-9_]+__[A-Za-z0-9_]+$ ]] || { echo "KIT_EXTRA_DS: $X is not kit_<file>__<target>"; exit 2; }
     printf -- '- name: %s\n  sqrts: %s\n  n_train: %s\n  n_val: %s\n  n_test: %s\n' "$X" "$SQ" "$N" "$NVAL" "$NTEST" >> "$RECIPE"
 done
+# score-only needs neither the parent config nor training.lr: it runs before the parent checks
+if [ -n "$KIT_SCORE_ONLY" ]; then
+    # re-score a run that trained but whose scoring failed (same arguments name the same run dir); no training.
+    # KIT_SCORE_DIR=<run dir> scores a run trained elsewhere (a sweep trial, runs/<sweep>/trial_<k>) instead
+    OUT="${KIT_SCORE_DIR:+$PROJECT_DIR/$KIT_SCORE_DIR}"; OUT="${OUT:-$PROJECT_DIR/runs/kit/kit_${MODE}_${FILE}_${TGT}_n${N}_t${T}${TAG}}"
+    [ -e "$OUT/config.yaml" ] || { echo "KIT_SCORE_ONLY: no trained run at $OUT"; exit 2; }
+    python tools/kit_predict.py "$OUT"; RC=$?
+    echo "KIT_DONE rc=$RC $OUT"; [ "$RC" -eq 0 ] && echo "RUN_DONE $OUT"; exit $RC
+fi
 if [ "$MODE" = B ] || [ "$MODE" = B_bulk ]; then
     [ -n "$KIT_FROM" ] && [ -e "$PROJECT_DIR/$KIT_FROM/config.yaml" ] || { echo "B needs KIT_FROM=<protocol A run dir>"; exit 2; }
     BASE="$PROJECT_DIR/$KIT_FROM"
@@ -100,14 +109,6 @@ print(f'{7.82114e-3 * (t / 17056) ** -0.55 * f:.6g}')") || exit 2
     fi
 fi
 echo "KIT dataset=$NAME n_train=$N steps=$T mode=$MODE base=$BASE args: ${ARGS[*]}"
-if [ -n "$KIT_SCORE_ONLY" ]; then
-    # re-score a run that trained but whose scoring failed (same arguments name the same run dir); no training.
-    # KIT_SCORE_DIR=<run dir> scores a run trained elsewhere (a sweep trial, runs/<sweep>/trial_<k>) instead
-    OUT="${KIT_SCORE_DIR:+$PROJECT_DIR/$KIT_SCORE_DIR}"; OUT="${OUT:-$PROJECT_DIR/runs/kit/kit_${MODE}_${FILE}_${TGT}_n${N}_t${T}${TAG}}"
-    [ -e "$OUT/config.yaml" ] || { echo "KIT_SCORE_ONLY: no trained run at $OUT"; exit 2; }
-    python tools/kit_predict.py "$OUT"; RC=$?
-    echo "KIT_DONE rc=$RC $OUT"; [ "$RC" -eq 0 ] && echo "RUN_DONE $OUT"; exit $RC
-fi
 # result.json keeps the val mu-MSE and train mu-MSE curves (val_mse_curve, train_eval_mse_curve): the HETEROSC log has
 # only the NLL (kit_benchmark step 15, tools/kit_curves.py)
 # hydra.run.dir=.: a run dir's config.yaml does not carry config/hydra.yaml, so Hydra would mkdir outputs/<date>/<time>,
