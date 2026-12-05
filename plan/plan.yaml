@@ -88146,6 +88146,7 @@ entries:
     '10': step 2
     '3': 'detach lr_kfac_partA_drive (pid 1135599, log ~/.local/share/ccorch/detached/20261205-041714_lr_kfac_partA_drive.log):
       Part A''s 10 V/B searches; then the widen check and Part B'
+    '2': FA-jeanzay-b169b50a
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -88156,6 +88157,7 @@ entries:
     '10': '2026-12-05T00:44:17+00:00'
     '11': '2026-12-05T01:14:51+00:00'
     '3': '2026-12-05T03:17:54+00:00'
+    '2': '2026-12-05T04:53:07+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
