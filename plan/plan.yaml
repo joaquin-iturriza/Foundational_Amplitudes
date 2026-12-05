@@ -79997,6 +79997,17 @@ entries:
       why: its content reached Joaquin in the main session's message right after the 2m_t figure (D834 rescope; Daniel's start-ups
         back at normal priority); the tool did not find that message's minute
       at: '2026-12-05T13:48:28+00:00'
+  - at: '2026-12-05T13:58:31+00:00'
+    text: '2026-12-05 15:10 (owner abbbbe8b1223ea337): step 11 catalog_v4 part started (coordinator, under D833/D834: the
+      lr 0.00838 seed-42 runs are catalog_v4''s comparison runs unless an extension trial beats them). Eval-only REREAD of
+      FA-ccin2p3-4d935e31 (v4 QN) and FA-ccin2p3-35c23a84 (v4 pID), runs/catcase_v4_{qn,pid}_fullT/trial_1333 on CC, each
+      with models/ and sigma_stage/models/model_run0_best.pt.gz. site pick (2 jobs, 8G, 1 h): CC done in ~273 h (61 of mine
+      queued ahead), lxplus not verified, Jean Zay V100 done in ~1 h; so Jean Zay. Run dirs copied CC -> JZ runs/catcase_s42_from_cc/{v4_qn,v4_pid}/trial_1333
+      (site copy, 38 files each, E18549); JZ holds every b-free probe pool in val and test (H1 44, H2 143, H2p5 25, H5 16,
+      HD5 16 test, H7E 30, H7c 30, Daniel''s held-out 81). Read path: scripts/job_catalog_v3_short.sh arm catcase_read (@50b7f81a4,
+      EVAL_SMOKE @2124274df), V3_AXES ''H1 H2 H2p5 H5 HD5 H7E H7c DAN'', ZS_TEST=1 ZS_EVN=10000; interp_read.py takes partial
+      reads (@d83c6d351). The submit guard asks a CPU check of the changed script first: site run --job jeanzay ccj_7f2db5d9d87e
+      (EVAL_SMOKE, H1 HD5 DAN, 200 events) submitted 15:08.'
   designs:
   - at: '2026-11-28T19:51:40+00:00'
     question: 'Does pretraining on catalog_v4 give a clear improvement over pretraining on Daniel''s catalogue (arXiv:2606.23791,
