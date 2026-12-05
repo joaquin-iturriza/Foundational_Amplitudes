@@ -72949,7 +72949,7 @@ entries:
     decision: D820
   owner:
     agent: a99f9f34f7cd84c98
-    state: working
+    state: closed
     since: '2026-12-05T13:23:32.674000+00:00'
     state_at: '2026-12-05T13:23:32.674000+00:00'
   designs:
@@ -78399,30 +78399,30 @@ entries:
       mu-MSE 1.01-1.09, NLL ends within 0.1 of its minimum. Figures figs_uuddg/uuddg_srch_curve.png, uuddg_srch_train_curves_d{4..8}.png
       handed back; redraw with 3 seeds when the CC pair ends.'
   handoff:
-    state: '2026-12-04 ~20:35 CET (owner ac044ec2798a834a9, closing at ~252k context). (1) u u~ -> d d~ g on the mixture pool
-      (D782, D785, Joaquin''s go 2026-12-04 ''then the ddg one loop can start if hasn''t already''): 30 runs (scrvb/ftLvb
-      x d4..d8 x seeds 42-44) on Jean Zay, configs sweep/sweep_config_ltumk_shstd_{scrvb,scrvb16k,ftLvb,ftLvb16k}_uubar_ddbarg_qcdborn_nlo_d{4..8}.yaml
-      @e136408e5 (trial_job.sh --detached --trial-idx S --hp-idx S --t-steps T --hp seed=S); run ids in step 31 (scratch)
-      and step 30 (fine-tune) waits (`python3 tools/plan.py show loop_transfer_uudd`); at 20:15 22 COMPLETED, 4 RUNNING, 4
-      PENDING (`site poll`); FA-jeanzay-325fd19a and FA-jeanzay-1fced238 trained to T_max (`site logs`). Next: scripts/job_eval_delta.sh
-      on each run dir (30 GPU jobs), then a transfer_read.py read of the u u~ -> d d~ g cells (whether transfer_read.py already
-      covers ddbarg cells: not checked). First 15 scratch submissions broke on missing --trial-idx (run_trial.py:480), all
-      acked. (2) scripts/job_config_smoke.sh dropped the fine-tune parent without base_config; fixed 62de64010; fine-tune
-      check FA-ccin2p3-9d2c3816 passed with the L22 parent. (3) Step 33 done: 2->2 _smix pools FA-ccin2p3-358bab02 on CC,
-      Jean Zay, lxplus. (4) Coverage figure analysis/loop_transfer_uudd/figs/pool_coverage_ymin.png (spec @e8338a82f). (5)
-      Step 32: drive ltu_vb_widen_drive running (`pgrep -af drive.py`, log ~/.local/share/ccorch/detached/20261204-165123_ltu_vb_widen_drive.log).
-      (6) Step 18: Maitre ftTL drive done, 10 searches x 8 trials (`cat sweeps_local/ltumk_maitre_ftTL_*/summary.txt`); eval_delta
-      + read left. (7) site pick hung when probing lxplus for CPU jobs (not checked why; worked with `site pick FA --gpus
-      0 --only ccin2p3 jeanzay`).'
-    decisions: 'Joaquin''s: D782, D785, D791, D792, D795, D799, his go for the ddg runs 2026-12-04. Mine: wall limits twice
-      the generator''s per-step need scaled for 5 particles, as the passed design (13:56 UTC) states; trial-idx = hp-idx =
-      seed (run dirs trial_0042..0044); step 34 one run per cell unless Joaquin answers the open seed question'
-    ruled_out: searches on the mixture pools (D799); check FA-ccin2p3-3f2ccc74 as evidence for the fine-tune path (smoked
-      without parent)
-    running: 30 u u~ -> d d~ g runs on Jean Zay; detach ltu_vb_widen_drive
-    files: analysis/loop_transfer_uudd/data/pool_coverage_ymin.spec.json, scripts/job_config_smoke.sh, recipes/ltu_22_mix_pools.yaml,
-      sweep/gen_ltu_uuddg.sh, /tmp/claude-1000/-home-joaquin-work-FA/71602535-0955-42ad-a58f-23dc320798dc/scratchpad/sub_uuddg30.sh
-    written: '2026-12-04T19:45:53+00:00'
+    state: '2026-12-05 (written by a99f9f34f7cd84c98 from owner ad68eeafc6d32a159''s last two reports, spool 1796472145/1796473613_ad68eeafc6d32a159).
+      (1) Step 37 (D831, MSE fully then sigma refit): 10 runs on Jean Zay via scripts/job_rerun_trial.sh, run dirs <best trial>_rerunmse,
+      overrides training.heterosc_mu_only=true training.heterosc_select=mu_mse, allow_tf32 false; scratch d4..d8 FA-jeanzay-c764e179
+      -53344391 -ca1841dd -b1bba22c -897ed29b, fine-tune d4..d8 FA-jeanzay-3ea9bd3e -0288c0b1 -ba9f5101 -a5166eeb -91f9f48a.
+      run.py sigma_stage_cfg after mu_only: f41a2be5e (tests/test_start_only_keys.py::test_sigma_stage_after_mu_only_run);
+      read/curve arms scrvbmse/ftLvbmse and train_curves.py uuddg-msefit at 4617c9645. CPU checks FA-ccin2p3-249f7972, -19493011,
+      -d89172bc passed. Next: LTR_SITE=jeanzay uuddg_read.py collect, train_curves.py uuddg-collect, uuddg_read.py read, train_curves.py
+      uuddg-msefit; figures with captions opening with D831''s words and the TF32 difference (controls allow_tf32 true, MSE
+      runs false). (2) 10^4 fine-tune seeds 43/44 moved from CC (jobs 65939371/2 cancelled) to Jean Zay: FA-jeanzay-053e7900,
+      -66efd56e; steps 35, 36 and the 10^4 fine-tune verdict of step 37 wait on them. (3) Step 34: 314 of 315 _smix retrains
+      done, the last moved CC FA-ccin2p3-190e52ab -> FA-jeanzay-50b7407f; 18 eval_delta jobs over the 314 (chunk lists scratchpad
+      smixev_*) plus FA-jeanzay-858ca6fa for the last; next LTR_FAM=ltumk_smix_ LTR_SITE=jeanzay transfer_read.py collect,
+      then the read. (4) Hook incident I-2b02a95f opened for submit_guard launch_check (fixed ac3cd4f8f per coordinator);
+      E18454 not acked. Jean Zay free disk at submission: not checked.'
+    decisions: 'Joaquin''s: D831, D829/D830, D824/D825, D820, D799/D818. Mine (ad68eeafc6d32a159): MSE run as heterosc_mu_only
+      with mu_mse selection, not loss=MSE (loss=MSE child cannot load the HETEROSC parent readout, base_experiment.py:1634;
+      MSE val_loss includes sign BCE, 130013a48); three long-pending CC runs moved to Jean Zay; 314 evals laid out as 18 jobs
+      to finish in one wave'
+    ruled_out: searches on the mixture pools (D799); loss=MSE for step 37 (parent readout)
+    running: step 37 10 runs, FA-jeanzay-053e7900, -66efd56e, FA-jeanzay-50b7407f, 18 smix eval_delta jobs + FA-jeanzay-858ca6fa
+      (all Jean Zay)
+    files: analysis/loop_transfer_uudd/uuddg_read.py, analysis/loop_transfer_uudd/train_curves.py, analysis/loop_transfer_uudd/transfer_read.py,
+      scripts/job_rerun_trial.sh, run.py
+    written: '2026-12-05T13:24:42+00:00'
   step_why:
     28:
       feeds: whether pretraining lowers the data needed for one-loop u u~ -> d d~, read on properly selected cells
