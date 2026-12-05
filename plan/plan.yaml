@@ -88301,12 +88301,10 @@ entries:
     answered_at: '2026-12-05T14:34:21.588000+00:00'
     decision: D838
   owner:
-    agent: aa41887df4ba633e9
-    state: closed
-    since: '2026-12-05T13:21:27.736000+00:00'
-    state_at: '2026-12-05T14:58:08.061000+00:00'
-    context: 229490
-    context_at: '2026-12-05T15:00:05+00:00'
+    agent: aecba207ada508666
+    state: working
+    since: '2026-12-05T15:25:48+00:00'
+    state_at: '2026-12-05T15:25:48+00:00'
   setup:
     lines:
     - text: 'Truth only, no model: the quantity read is V/B per event, the pool''s stored one-loop target (last column) over
