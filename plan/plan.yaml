@@ -86578,7 +86578,7 @@ entries:
     - ccj_17f1ee9dfc09
     - ccj_451d9f893edb
     - ccj_85dd72949ed7
-    commit: 85ec19819
+    commit: 012a7ffec
     paths:
     - analysis/loop_r/data/limits.json
     - analysis/loop_r/data/limits_soft.json
@@ -86588,6 +86588,8 @@ entries:
     - analysis/loop_r/limits.py
     - diagram_graphs.py
     - loop_factor.py
+    - scripts/job_config_smoke.sh
+    - sweep/sweep_config_lr_kfac_scrvb_v4_epem_ccxg_nlo_d6.yaml
     - tools/colour_born.py
   dead_ends:
   - tried: design of 00:28 for the three-part truth read (forward, switched soft, internal threshold), revised once after
