@@ -72970,9 +72970,9 @@ entries:
     - 37
   owner:
     agent: a99f9f34f7cd84c98
-    state: working
+    state: stopped
     since: '2026-12-05T13:23:32.674000+00:00'
-    state_at: '2026-12-05T14:06:49.953000+00:00'
+    state_at: '2026-12-05T14:15:10+00:00'
     context: 210857
     context_at: '2026-12-05T14:08:02+00:00'
   designs:
