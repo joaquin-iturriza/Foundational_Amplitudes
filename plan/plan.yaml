@@ -90223,8 +90223,9 @@ entries:
     '10': step 2
     '3': FA-jeanzay-9001554c FA-jeanzay-1e26017a FA-jeanzay-029f8503 FA-jeanzay-853c2632 FA-jeanzay-9c90636d FA-jeanzay-d4f5a6a2
       FA-jeanzay-5e4aad8a FA-jeanzay-2c30d354 FA-jeanzay-8d73ea1c FA-jeanzay-4ac09190 FA-jeanzay-554dd21d
-    '12': 'float64 pairs: after detach m5_submit_rest ends, site pick FA --jobs 3 --hours 0.1 and analysis/loop_r/chunks_check/m12_eval.sh
-      (copy the 18 lr_m2d runs where the pick puts the evals, 3 eval_delta jobs); the KIT ladder is read (finding ~19:20)'
+    '12': FA-ccin2p3-9a0ffb0c FA-ccin2p3-741a32bb FA-ccin2p3-e6d251de (eval_delta of the 18 float64 lr_m2d runs, copied to
+      CC; then copy their zz_delta outputs back to Jean Zay for curves.py, and read matched.py collect/read --step 2d with
+      LTR_SITE=ccin2p3)
     '2': 'step 12''s float64 pairs (branch d: a K gain at float64 reruns step 2 at float64); the K-arm lr search itself held
       by D838 (''You just said you were actively changing K, so what sense does it make to decide now to drop it or search.'')'
   step_waits_at:
@@ -90237,7 +90238,7 @@ entries:
     '10': '2026-12-05T00:44:17+00:00'
     '11': '2026-12-05T09:45:59+00:00'
     '3': '2026-12-05T11:02:23+00:00'
-    '12': '2026-12-05T17:01:01+00:00'
+    '12': '2026-12-05T18:13:19+00:00'
     '2': '2026-12-05T17:01:37+00:00'
     '5': '2026-12-05T17:13:50+00:00'
   targets:
