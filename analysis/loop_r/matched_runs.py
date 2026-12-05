@@ -15,6 +15,9 @@ SEEDS = (42, 43, 44)
 STEPS = {   # step: (processes, {arm: overrides}); the V/B arm of step 2 is step 5's control too
     "2": (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo"),
           {"vb": [], "vbk": ["data.target_loop_factor=true", "data.target_loop_factor_forward=true"]}),
+    # step 2's V/B baseline rerun with TF32 off (D829/D830): the precision-matched control of the K-arm lr search
+    # (u u~ -> d d~'s control is step 5's lr_m5_vb_*, the same lines: not trained twice, repo-reviewer 2026-12-05)
+    "2t": (("uubar_ZZ_nlo", "gg_ttbar_nlo"), {"vb": []}),
     # step 5's V/B control is rerun beside its arm: step 2's V/B runs trained with TF32 on, new runs go without (D829, D830)
     "5": (("uubar_ddbar_qcdborn_nlo",), {"vb": [], "vbthr": ["data.loop_threshold_inputs=true"]}),
     "3": (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"),

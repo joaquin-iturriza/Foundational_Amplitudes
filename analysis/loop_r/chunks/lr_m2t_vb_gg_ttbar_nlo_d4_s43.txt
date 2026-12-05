@@ -1,0 +1,1 @@
+sweep/sweep_config_ltumk_shstd_scrvb_gg_ttbar_nlo_d4.yaml lr_m2t_vb_gg_ttbar_nlo_d4_s43 2816 training.lr=0.0039019080554651914 training.batchsize=12 seed=43 data.diagram_skip_loop_lines=false
