@@ -86528,14 +86528,14 @@ entries:
       in the bulk and in part 1''s limit bins; design, review, CPU launch-path check, submit. The baseline bests come from
       loop_transfer_uudd''s widened V/B lr searches (its step 32)'
     3: 'Soft-current arm (Joaquin 2026-12-05: ''Why wouldn''t be able to add the factor when it matters and not when it doesn''t?''):
-      code done at the commit after 8968ef814 (data.target_loop_factor_soft_x0: -C_A cross term of Catani-Grazzini on q q~
-      g Borns, weight 1/(1+(x_g/x0)^4), x0 = 0.1 = part 1''s soft window; tests/test_loop_factor.py::test_soft_current_switch).
-      It acts only on q q~ g Borns, which step 2''s pools lack: the matched test adds u u~ -> Z g (exact colour, no V/B baseline
-      yet: a short V/B lr sweep there first) with three arms, V/B, V/B/K, V/B/K_soft; before that, a truth read on the Z g
-      and c c~ g pools that the switched term flattens V/B - U against x_g (the design''s measure on existing data). References
-      for every term (arXiv ids verified on export.arxiv.org): Catani hep-ph/9802439; Catani-Seymour hep-ph/9605323; Catani-Grazzini
-      hep-ph/0007142; Kosower hep-ph/9901201; Bern-Del Duca-Kilgore-Schmidt hep-ph/9903516; Catani-Dittmaier-Trocsanyi hep-ph/0011222
-      (massive I-operator, Coulomb); Mitov-Moch hep-ph/0612149'
+      switch x0 = 0.7 from step 7''s scan (largest x0 passing both passed bars on e+e- -> c c~ g, limits_soft.json @7b1841882:
+      soft-window L^2 coefficient -0.064 +- 0.012 against the bar 0.109, x_g spread 12.01 against 20.13; x0 = 0.5 also passes,
+      spread 9.97; x0 = 0.3 fails the soft bar, -0.219 +- 0.033 against 0.163). Set data.target_loop_factor_soft_x0 = 0.7.
+      Matched test on u u~ -> Z g (the q q~ g Born of step 2''s family): a short V/B DyHPO lr sweep there first (no V/B baseline
+      exists), then three arms at its best HPs, V/B, V/B/K, V/B/K_soft, same D, steps and seeds, read on med|ln(V_pred/V_true)|
+      in the bulk and per sqrt(s_hat) region (x_g = 1 - m_Z^2/s_hat on Z g). Design, review, CPU launch-path check, submit.
+      References: Catani hep-ph/9802439; Catani-Seymour hep-ph/9605323; Catani-Grazzini hep-ph/0007142; Kosower hep-ph/9901201;
+      Bern-Del Duca-Kilgore-Schmidt hep-ph/9903516; Catani-Dittmaier-Trocsanyi hep-ph/0011222; Mitov-Moch hep-ph/0612149'
     5: 'Internal thresholds as inputs (D821: ''The internal thresholds may not be easily divided out, but they could be passed
       as inputs where they matter? Like we do the offshellness?''): truth read of V/B at sqrt(s_prop) = 2 m_t (top loop in
       a Born gluon propagator) on u u~ -> d d~, d d~ g, Z g in the same CPU job as steps 3-4 (limits.py _thresholds); if present,
@@ -87276,7 +87276,6 @@ entries:
       - 'not better: report per-process figures, keep V/B'
   step_waits:
     '2': loop_transfer_uudd step 32 (ltu_vb_widen_drive)
-    '3': step 7 (detach loopr_soft)
     '5': agent a0e749b7fd9108efa
     '7': detach loopr_soft
     '8': agent ab3cb1e84b3d2db0f
