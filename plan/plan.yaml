@@ -62296,9 +62296,9 @@ entries:
       - 'still near 500k: keep Jean Zay out; searches go on at CC and lxplus'
   owner:
     agent: a5ddbcd8fbe2a7ba4
-    state: working
+    state: stopped
     since: '2026-12-05T22:22:32.542000+00:00'
-    state_at: '2026-12-05T22:22:32.542000+00:00'
+    state_at: '2026-12-05T22:29:10.245000+00:00'
   designs:
   - at: '2026-11-28T19:58:30+00:00'
     question: 'Which target preprocessing do we adopt for good (D624), judged by one test of everything we care about (D625):
@@ -88221,9 +88221,9 @@ entries:
   match: kit_twoloop_*
   owner:
     agent: aa665dfa5e721ce98
-    state: working
+    state: stopped
     since: '2026-12-05T21:05:30.675000+00:00'
-    state_at: '2026-12-05T21:58:09.942000+00:00'
+    state_at: '2026-12-05T22:31:49.202000+00:00'
     context: 181895
     context_at: '2026-12-05T22:22:25+00:00'
   private: backups/kit_2026-12-04/plan_kit_twoloop_data.yaml
@@ -88452,9 +88452,9 @@ entries:
     - 3
   owner:
     agent: a38f60b86d8aa91c6
-    state: working
+    state: stopped
     since: '2026-12-05T22:22:32.493000+00:00'
-    state_at: '2026-12-05T22:22:32.493000+00:00'
+    state_at: '2026-12-05T22:27:21.452000+00:00'
   setup:
     lines:
     - text: 'Truth only, no model: the quantity read is V/B per event, the pool''s stored one-loop target (last column) over
