@@ -7,7 +7,7 @@ Each cell is the sweep template (sweep/sweep_config_jeanzay_template.yaml) plus 
 cell (runs/catalog_v4_short/v4_het_default25 with the design's changed keys) differs from the config/ defaults, the key
 list of scripts/job_step_profile.sh catalog_case_slim_* (the step-2 dead end: no inherited input key may be lost).
 Muon weight decay 0.01 and eta_min 1e-8 fixed (D697); only the lr is searched (D696: centred at 3x the AdamW
-pretraining law, window [c, 9c] at T), 4 trials per cell at the production horizon T itself (Joaquin 2026-12-03:
+pretraining law, window [c, 9c] at T, extended to [c, 27c] when the catalog_v4 cells' best sat at its top), 6 trials per cell at the production horizon T itself (Joaquin 2026-12-03:
 "how would you search the learning rate at a quarter of the length??"); the best trial is the cell's seed-42 run, only
 seeds 43 and 44 are added.
 
@@ -62,11 +62,15 @@ def cell_config(name):
     fp["data.processes_file"] = "${PROJECT_DIR}/recipes/" + RECIPE[cat]
     fp["data.use_PIDs"] = "true" if emb == "pid" else "false"
     c = law_c()
-    cfg.update(sweep_name=f"catcase_{name}_fullT", n_trials=4, fixed_params=fp,
+    # 4 trials in [c, 9c] first; both catalog_v4 cells' best sat at the top start-up (lr 0.00838, loss monotone in lr,
+    # analysis/catalog_case/lr_search_read.py), so every cell's search is extended to [c, 27c] (sampler factor 3,
+    # sweep/extend_sweep.py --high) with 2 more guided trials, the same for all four cells (plan step 10)
+    cfg.update(sweep_name=f"catcase_{name}_fullT", n_trials=6, fixed_params=fp,
                fidelity_schedule={"t_steps": [T]}, production_steps=T,
-               search_space=[{"name": "training.lr", "type": "float_log", "low": c, "high": 9 * c}])
+               search_space=[{"name": "training.lr", "type": "float_log", "low": c, "high": 27 * c}])
     cfg.pop("lr_law")   # the window is set by hand: D696 centres it at 3x the law (lr_law's own window is [c/3, 3c])
     cfg["dyhpo"]["n_startup"] = 3
+    cfg["dyhpo"]["waves"] = [3, 2, 1]   # start-ups; 2 guided (in the v4 cells the 4th, out since before the extension, and one); 1 guided seeing all 5 (a blind pair both went to the new top in a dry run)
     cfg["cluster"].update(mem=MEM, time="13:00:00", cpus_per_task=5)   # 5 CPUs: the most a CC V100 takes
     return cfg
 
@@ -107,7 +111,7 @@ def main():
                 f.write("# Written by sweep/gen_catalog_case.py; do not edit by hand.\n")
                 yaml.safe_dump(cell_config(name), f, sort_keys=False, width=200)
             print(path)
-        print(f"T={T} steps (search and production); lr window [{c:.4g}, {9 * c:.4g}]; epochs: " +
+        print(f"T={T} steps (search and production); lr window [{c:.4g}, {27 * c:.4g}]; epochs: " +
               ", ".join(f"{k} {T * B / n:.2f}" for k, n in EVENTS.items()))
         return
     for item in a.production:

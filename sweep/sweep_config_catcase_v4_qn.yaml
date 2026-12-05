@@ -8,7 +8,7 @@ cluster:
   mem: 64G
 paths: null
 sweep_name: catcase_v4_qn_fullT
-n_trials: 4
+n_trials: 6
 dyhpo:
   surrogate: gp
   n_candidates: 2000
@@ -16,6 +16,10 @@ dyhpo:
   seed: 42
   n_startup: 3
   total_budget: 10000
+  waves:
+  - 3
+  - 2
+  - 1
 fidelity_schedule:
   t_steps:
   - 134156
@@ -63,5 +67,5 @@ search_space:
 - name: training.lr
   type: float_log
   low: 0.0009643632461444009
-  high: 0.008679269215299608
+  high: 0.026037807645898824
 production_steps: 134156
