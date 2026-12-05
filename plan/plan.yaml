@@ -87873,7 +87873,6 @@ entries:
       - 'K better on the catalog: adopt it as the one-loop target'
       - 'not better: report per-process figures, keep V/B'
   step_waits:
-    '2': loop_transfer_uudd step 32 (ltu_vb_widen_drive)
     '5': 'loop_transfer_uudd step 32 (ltu_vb_widen_drive): the threshold-input matched test on u u~ -> d d~ runs at its V/B
       baseline''s best HPs, as step 2'
     '9': entry loop_transfer_uudd (D820 optimisation)
@@ -87882,7 +87881,6 @@ entries:
       Part A''s 10 V/B searches; then the widen check and Part B'
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
-    '2': '2026-12-05T00:34:51+00:00'
     '4': '2026-12-05T00:35:05+00:00'
     '5': '2026-12-05T02:23:14+00:00'
     '6': '2026-12-05T00:35:16+00:00'
