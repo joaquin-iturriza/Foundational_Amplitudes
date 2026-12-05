@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""Interpolation against extrapolation, pIDs against quantum numbers, on each catalogue (catalog_case step 11; Joaquin
+2026-12-05: "It would be nice to have a comparison for interpolation and the possible interpolations with pids and QN";
+design passed 2026-12-05, `python3 tools/plan.py show catalog_case`).
+
+Input: step 6's zero-shot reads of the four cells (catalog_v4 | Daniel's b-free catalogue) x (quantum numbers | pIDs),
+seeds 42-44, each a tools/zero_shot_parent.py --save-dir folder of <probe>.npz (t, q: log|M|^2 truth and prediction).
+Per probe m = median |q - t| = median |log(|M|^2_pred/|M|^2_true)|.
+Groups, fixed by rule (design): interpolation = Daniel's relabels without b (analysis/catalog_daniel/heldout_twins.json,
+his 96 'interpolation' processes, D488); Daniel's new processes without b; our axes by what they extrapolate: more legs
+(H2, H2p5), one loop (H5, HD5), hard regions (H7E, H7c), new combinations of seen particles (H1). Probe sets and
+the b-free cut from data/embed_reach.json (embed_reach.py @0cc76d77a); a probe 'seen' by a cell's training is listed
+apart, out of its groups.
+Per arm and group: median over probes of the 3-seed mean of log10 m (figure, with the probe-bootstrap 95% interval).
+Per catalogue and group: D = median over probes of (log10 m_pID - log10 m_QN), its paired bootstrap 95% over probes
+(10000 resamples) and the seed spread of D (std over the three seed-matched D); verdict 'differ' when the interval
+excludes 0 and |D| exceeds the seed spread, 'same' when it contains 0, else 'not resolved at 3 seeds'.
+The b processes of Daniel's held-out split (quantum-numbers-only) wait on Joaquin's answer (D646 question).
+
+    python analysis/catalog_case/interp_read.py --reads v4_qn:42=DIR --reads v4_qn:43=DIR ... (12 folders)
+    python analysis/catalog_case/interp_read.py --selftest
+Output: data/interp_read.json, figs/interp_groups.{png,pdf}, figs/interp_delta_<group>.{png,pdf}.
+"""
+import argparse, glob, json, os, sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, ROOT)
+
+CELLS = ["v4_qn", "v4_pid", "dan_qn", "dan_pid"]            # one arm order in every figure
+SEEDS = [42, 43, 44]
+TRAIN = {"v4": "ours", "dan": "Daniel's"}                  # embed_reach.json's training keys
+ARMS = {"v4_qn": {"label": "our catalogue, quantum numbers", "color": "blue", "marker": "o"},
+        "v4_pid": {"label": "our catalogue, PDG ids", "color": "blue", "marker": "s", "open": True},
+        "dan_qn": {"label": "Daniel's catalogue, quantum numbers", "color": "vermillion", "marker": "o"},
+        "dan_pid": {"label": "Daniel's catalogue, PDG ids", "color": "vermillion", "marker": "s", "open": True}}
+# (key, panel label, probe sets); the first is the interpolation, the rest extrapolations
+GROUPS = [("interp", "Daniel's relabels", None), ("dan_new", "Daniel's new processes", None),
+          ("legs", "more legs", ["H2", "H2p5"]), ("loop", "one loop", ["H5", "HD5"]),
+          ("hard", "hard regions", ["H7E", "H7c"]), ("newcomb", "new combinations", ["H1"])]
+DAN_SET = "Daniel's held-out"
+NBOOT = 10000
+
+
+def group_probes(reach, twins):
+    """{training: {group: [probes]}, training+'_seen': [probes]} from embed_reach (b-free sets) and the relabel list."""
+    out = {}
+    for c, key in TRAIN.items():
+        sets = reach[key]["sets"]
+        g = {}
+        for k, _, axes in GROUPS:
+            if axes is None:
+                pool = sets[DAN_SET]
+                keep = (lambda n: n in twins) if k == "interp" else (lambda n: n not in twins)
+                names = {n: v for n, v in pool.items() if keep(n)}
+            else:
+                names = {n: v for a in axes for n, v in sets[a].items()}
+            g[k] = sorted(n for n, v in names.items() if v != "seen")
+            g[k + "_seen"] = sorted(n for n, v in names.items() if v == "seen")
+        out[c] = g
+    return out
+
+
+def read_dir(d):
+    """{probe: (t, q)} of one zero_shot_parent.py --save-dir folder."""
+    r = {}
+    for f in sorted(glob.glob(os.path.join(d, "*.npz"))):
+        with np.load(f) as z:
+            r[os.path.basename(f)[:-4]] = (z["t"].astype(float), z["q"].astype(float))
+    return r
+
+
+def boot_median(x, rng, n=NBOOT):
+    i = rng.integers(0, len(x), (n, len(x)))
+    return np.percentile(np.median(x[i], axis=1), [2.5, 97.5])
+
+
+def analyse(reads, groups, rng):
+    """reads {cell: {seed: {probe: (t, q)}}} -> (result dict, metric records, delta records per group)."""
+    m = {c: {s: {p: float(np.median(np.abs(q - t))) for p, (t, q) in r.items()} for s, r in reads[c].items()}
+         for c in reads}
+    res, recs, deltas = {"groups": {}}, [], {}
+    for gi, (k, lab, _) in enumerate(GROUPS):
+        res["groups"][k] = {"label": lab}
+        for c in CELLS:
+            probes = [p for p in groups[c.split("_")[0]][k] if all(p in m[c][s] for s in SEEDS)]
+            missing = [p for p in groups[c.split("_")[0]][k] if p not in probes]
+            lm = np.array([np.mean([np.log10(m[c][s][p]) for s in SEEDS]) for p in probes])
+            if not len(lm):
+                res["groups"][k][c] = {"n": 0, "missing": missing}
+                continue
+            lo, hi = boot_median(lm, rng)
+            med = float(np.median(lm))
+            res["groups"][k][c] = {"n": len(lm), "missing": missing, "median_m": 10 ** med,
+                                   "ci95": [10 ** lo, 10 ** hi]}
+            recs.append({"panel": gi, "arm": c, "x": CELLS.index(c), "y": 10 ** med,
+                         "yerr": [10 ** med - 10 ** lo, 10 ** hi - 10 ** med]})
+            d = np.concatenate([reads[c][s][p][1] - reads[c][s][p][0] for s in SEEDS for p in probes])
+            deltas.setdefault(k, []).append(delta_record(c, d))
+        for cat in TRAIN:
+            qn, pid = cat + "_qn", cat + "_pid"
+            pr = [p for p in groups[cat][k] if all(p in m[a][s] for a in (qn, pid) for s in SEEDS)]
+            if not pr:
+                res["groups"][k][cat + "_D"] = {"n": 0}
+                continue
+            per = np.array([np.mean([np.log10(m[pid][s][p]) - np.log10(m[qn][s][p]) for s in SEEDS]) for p in pr])
+            D = float(np.median(per))
+            lo, hi = boot_median(per, rng)
+            Ds = [float(np.median([np.log10(m[pid][s][p]) - np.log10(m[qn][s][p]) for p in pr])) for s in SEEDS]
+            spread = float(np.std(Ds, ddof=1))
+            v = "same" if lo <= 0 <= hi else ("differ" if abs(D) > spread else "not resolved at 3 seeds")
+            res["groups"][k][cat + "_D"] = {"n": len(pr), "D": D, "ci95": [float(lo), float(hi)],
+                                           "D_per_seed": Ds, "seed_spread": spread, "verdict": v}
+    return res, recs, deltas
+
+
+def delta_record(arm, d):
+    edges = np.linspace(-np.max(np.abs(d)), np.max(np.abs(d)), 81)   # every event on the frame
+    eps = np.logspace(-3, np.log10(max(np.max(np.abs(d)), 1e-2)), 60)
+    return {"arm": arm, "edges": edges.tolist(), "counts": np.histogram(d, edges)[0].tolist(), "eps": eps.tolist(),
+            "exceed": [float(np.mean(np.abs(d) > e)) for e in eps], "med_abs": float(np.median(np.abs(d)))}
+
+
+YL = r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
+
+
+def draw(recs, deltas, figs):   # ncols 4: the 7th box holds the legend alone
+    from tools.plot import draw as pdraw
+    pdraw({"kind": "panels", "out": f"{figs}/interp_groups", "records": recs, "arms": ARMS, "ylabel": YL,
+           "yscale": "log", "ncols": 4, "panels": [{"label": lab, "xticks": []} for _, lab, _ in GROUPS],
+           "xlim": [-0.6, len(CELLS) - 0.4]})
+    for k, lab, _ in GROUPS:
+        if deltas.get(k):
+            pdraw({"kind": "delta", "out": f"{figs}/interp_delta_{k}", "records": deltas[k], "arms": ARMS,
+                   "process": lab})
+
+
+def selftest():
+    """Synthetic reads: pIDs 2x worse than quantum numbers on the interpolation, equal elsewhere."""
+    rng = np.random.default_rng(0)
+    groups = {c: {k: [f"{k}_{i}" for i in range(20)] for k, _, _ in GROUPS} for c in TRAIN}
+    reads = {}
+    for c in CELLS:
+        reads[c] = {}
+        for s in SEEDS:
+            r = {}
+            for k, _, _ in GROUPS:
+                for i in range(20):
+                    t = rng.normal(0, 1, 500)
+                    sc = 0.1 * (1 + i / 20) * (2.0 if (k == "interp" and c.endswith("pid")) else 1.0)
+                    r[f"{k}_{i}"] = (t, t + rng.normal(0, sc * (1 + 0.02 * (s - 43)), 500))
+            reads[c][s] = r
+    res, recs, deltas = analyse(reads, groups, rng)
+    g = res["groups"]
+    for cat in TRAIN:
+        assert g["interp"][cat + "_D"]["verdict"] == "differ", g["interp"][cat + "_D"]
+        assert abs(g["interp"][cat + "_D"]["D"] - np.log10(2)) < 0.05
+        assert g["legs"][cat + "_D"]["verdict"] in ("same", "not resolved at 3 seeds"), g["legs"][cat + "_D"]
+    assert len(recs) == len(GROUPS) * len(CELLS)
+    print("selftest ok")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--reads", action="append", default=[], metavar="CELL:SEED=DIR")
+    ap.add_argument("--selftest", action="store_true")
+    a = ap.parse_args()
+    if a.selftest:
+        return selftest()
+    reads = {c: {} for c in CELLS}
+    for kv in a.reads:
+        cs, d = kv.split("=", 1)
+        c, s = cs.split(":")
+        reads[c][int(s)] = read_dir(d)
+    gone = [f"{c}:{s}" for c in CELLS for s in SEEDS if s not in reads[c]]
+    if gone:
+        sys.exit("missing reads: " + " ".join(gone) + " (the design reads all four cells at seeds 42-44)")
+    reach = json.load(open(f"{HERE}/data/embed_reach.json"))
+    twins = json.load(open(f"{ROOT}/analysis/catalog_daniel/heldout_twins.json"))
+    groups = group_probes(reach, twins)
+    res, recs, deltas = analyse(reads, groups, np.random.default_rng(42))
+    res["seen_apart"] = {c: {k: groups[c][k + "_seen"] for k, _, _ in GROUPS} for c in TRAIN}
+    res["reads"] = a.reads
+    json.dump(res, open(f"{HERE}/data/interp_read.json", "w"), indent=1)
+    draw(recs, deltas, f"{HERE}/figs")
+    for k, lab, _ in GROUPS:
+        for cat in TRAIN:
+            r = res["groups"][k][cat + "_D"]
+            if r.get("n"):
+                print(f"{lab:24s} {cat:4s} n={r['n']:3d} D={r['D']:+.3f} [{r['ci95'][0]:+.3f},{r['ci95'][1]:+.3f}]"
+                      f" seed spread {r['seed_spread']:.3f}: {r['verdict']}")
+
+
+if __name__ == "__main__":
+    main()

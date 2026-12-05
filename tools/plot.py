@@ -207,7 +207,10 @@ def panels(ps, spec, recs):
                   [d for d in recs if d.get("panel") == i])
             if each and i > 0:
                 ps.legend(ax, spec.get("legend", "upper left"))
-        if pn.get("xticks"):
+        if pn.get("xticks") == []:   # arms side by side along x, named in the legend (as kind strip)
+            ax.set_xticks([])
+            ax.xaxis.set_minor_locator(__import__("matplotlib.ticker").ticker.NullLocator())
+        elif pn.get("xticks"):
             import matplotlib.ticker as mt
             ax.set_xticks(pn["xticks"])
             ax.xaxis.set_minor_formatter(mt.NullFormatter())
