@@ -24,7 +24,7 @@ verify() {
   # what a catalog run needs beyond the tools: the env's packages, every pool prebuilt
   # (require_cache), every diagram sidecar (off-shellness, target propagators)
   local data rc
-  data=$(python "$PROJECT_DIR/tools/check_site_data.py" 2>&1); rc=$?
+  data=$(OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python "$PROJECT_DIR/tools/check_site_data.py" 2>&1); rc=$?
   # library warnings on stderr (torch's TypedStorage) would push the real finding out of the status line
   data=$(echo "$data" | grep -vE 'SAMPLING|Warning|warnings\.warn|^ +return ')
   # on failure keep the failing lines (not the passing recipes' lines), else the last 3
@@ -72,5 +72,5 @@ fi
 # catalog run. The train/val/test pools are NOT generated here: MG5 differs per site
 # (3.7.0 at CC-IN2P3, 3.6.7 elsewhere) and a pool's recipe id does not record the version,
 # so every site gets a copy of CC-IN2P3's pools instead ($SCRATCH/amp_data_cache, $WORK/datasets).
-python "$PROJECT_DIR/tools/dump_diagrams.py" --all --skip-existing >/dev/null 2>&1   || echo "warning: some diagram sidecars could not be generated (tools/dump_diagrams.py --all)"
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python "$PROJECT_DIR/tools/dump_diagrams.py" --all --skip-existing >/dev/null 2>&1   || echo "warning: some diagram sidecars could not be generated (tools/dump_diagrams.py --all)"
 verify
