@@ -87023,12 +87023,14 @@ entries:
     runs:
     - FA-ccin2p3-0c70f240
     - FA-ccin2p3-4c4d0a55
+    - FA-ccin2p3-6c8417e2
+    - FA-ccin2p3-c44be0d9
     - FA-ccin2p3-d15be633
     - FA-ccin2p3-e3c649c7
     - ccj_17f1ee9dfc09
     - ccj_451d9f893edb
     - ccj_85dd72949ed7
-    commit: 96e5684cd
+    commit: ef02a1a52
     paths:
     - analysis/loop_r/check_k_readout.py
     - analysis/loop_r/chunks_cc
