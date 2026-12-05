@@ -126,18 +126,23 @@ def u_variants(p, pdg, s):
 
 
 def _forward(p, s, ys, rs):
-    """the high-energy forward (Regge) read of a 2 -> 2 pool: each y against L = ln(s/min(|t|,|u|)), t = (p_1 - p_3)^2,
-    u = (p_1 - p_4)^2, and y = a L^2 + b L + c fitted where min(|t|,|u|)/s < FWD_Y (all sqrt s, and sqrt s > 500 GeV)"""
+    """the high-energy forward (Regge) read of a 2 -> 2 pool, each side apart (their colour flows differ on u u~ -> d d~):
+    each y against L = ln(s/|t|) where |t| < |u| and against L = ln(s/|u|) where |u| < |t|, t = (p_1 - p_3)^2,
+    u = (p_1 - p_4)^2, and y = a L^2 + b L + c fitted where that invariant over s is below FWD_Y (all sqrt s, and
+    sqrt s > 500 GeV)"""
     t = np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2]))
     u = np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
-    L = np.log(s / np.minimum(t, u))
-    out = {"L_bins": _binned(L, ys), "L_max": float(L.max())}
-    for tag, m in (("fwd_fit", L > np.log(1 / FWD_Y)), ("fwd_fit_hi", (L > np.log(1 / FWD_Y)) & (rs > 500))):
-        out[tag] = {"n": int(m.sum()), "what": f"y = a L^2 + b L + c, L = ln(s/min(|t|,|u|)), min(|t|,|u|)/s < {FWD_Y}"
-                    + (", sqrt s > 500 GeV" if tag.endswith("hi") else "")}
-        if m.sum() > 50:
-            for k, y in ys.items():
-                out[tag]["coef_" + k], out[tag]["err_" + k] = _fit(L[m], y[m])
+    out = {}
+    for side, v, m0 in (("t", t, t < u), ("u", u, u <= t)):
+        L = np.log(s / v)
+        out["L_bins_" + side] = _binned(L[m0], {k: y[m0] for k, y in ys.items()})
+        out["L_max_" + side] = float(L[m0].max())
+        for tag, m in (("fit_", m0 & (L > np.log(1 / FWD_Y))), ("fit_hi_", m0 & (L > np.log(1 / FWD_Y)) & (rs > 500))):
+            o = out[tag + side] = {"n": int(m.sum()), "what": f"y = a L^2 + b L + c, L = ln(s/|{side}|), |{side}|/s < {FWD_Y}"
+                                   + (", sqrt s > 500 GeV" if "hi" in tag else "")}
+            if m.sum() > 50:
+                for k, y in ys.items():
+                    o["coef_" + k], o["err_" + k] = _fit(L[m], y[m])
     return out
 
 
