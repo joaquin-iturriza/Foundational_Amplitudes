@@ -98,7 +98,7 @@ out = {}
 for d in sys.argv[1:]:
     rec = {}
     for sp in ("train", "test"):
-        f = os.path.join(d, f"preds_{sp}.npz")
+        f = os.path.join(d, "sigma_stage", f"preds_{sp}.npz")   # the final model's (after the sigma stage, mu of the kept checkpoint)
         if os.path.exists(f):
             q = np.load(f)
             tr, pr = q["raw_truth"].ravel().astype(float), q["raw_pred"].ravel().astype(float)
@@ -110,7 +110,7 @@ print("KITTRAIN " + json.dumps(out))
 
 
 def kit_train(runs_json=os.path.join(HERE, "data", "kit_step12_runs.json")):
-    """median |ln(V_pred/V_true)| on the 2000 train events (evaluation.save_predictions' preds_train.npz, raw_pred and
+    """median |ln(V_pred/V_true)| on the 2000 train events (the sigma stage's sigma_stage/preds_train.npz, raw_pred and
     raw_truth) and on the run's own test split, of every KIT run in `runs_json` (CC CPU job: call again to read).
     Writes data/kit_step12_train.json, prints per setting the 3-seed medians and V/(BK) over V/B."""
     from analysis.common.readers import site_python
