@@ -1,0 +1,14 @@
+#!/bin/bash
+# loop_r step 5 batch (design revision 3, passed 2026-12-05 ~17:55): 30 runs, one per job, --time per D;
+# then one eval_delta job per run, afterok on that run's SLURM id. usage: m5_submit.sh <site>
+S=$1; cd /home/joaquin/work/FA
+declare -A T=([d4]=00:20:00 [d5]=00:25:00 [d6]=00:35:00 [d7]=00:50:00 [d8]=00:50:00)
+declare -A H=([d4]=0.1 [d5]=0.15 [d6]=0.25 [d7]=0.45 [d8]=0.45)
+for f in analysis/loop_r/chunks/lr_m5_vb_*.txt analysis/loop_r/chunks/lr_m5_vbthr_*.txt; do
+  n=$(basename $f .txt); d=$(echo $n | grep -o '_d[4-8]_' | tr -d _)
+  out=$(site submit $S FA scripts/job_seed_batch.sh --item loop_r --est-gpu-hours ${H[$d]} --disk-gb 0.01 \
+        --hdr=--time=${T[$d]} --note "loop_r step 5 $n" -- $f 2>&1)
+  echo "$out" | tail -3
+  jid=$(echo "$out" | grep -oiE 'job(id)?[ =:]*[0-9]{5,}|Submitted batch job [0-9]+' | grep -oE '[0-9]{5,}' | tail -1)
+  echo "M5RUN $n $(echo "$out" | grep -oE 'FA-[a-z0-9]+-[0-9a-f]{8}' | head -1) slurm=$jid"
+done
