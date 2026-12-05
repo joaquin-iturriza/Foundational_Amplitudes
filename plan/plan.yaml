@@ -78880,6 +78880,12 @@ entries:
       NLL/MSE median ratio against the larger seed band: scratch 1.53 (1.35) and 2.41 (1.43) MSE better beyond; 1.13 (1.33)
       within at 10^3; pretrained 1.13 (1.29), 1.22 (1.26), 0.91 (1.17) within. Figure figs_uuddg/uuddg_msesrch_curve (3 seeds
       on all arms) + delta/kin/region d4, d6.'
+  - at: '2026-12-05T18:00:03+00:00'
+    text: '2026-12-05 ~19:10 CET (owner a54366d6adec147ec): correction to the 19:00 step-29 finding: the band is the NLL cell''s
+      3-seed max/min as the D837 design set it (uuddg_read.py @5a5a71154; I had used the larger of the two cells'' bands).
+      Verdicts: scratch MSE better beyond the band at 10^2 (1.53 vs 1.35), 10^2.5 (2.41 vs 1.19) and 10^3 (1.13 vs 1.02; the
+      MSE arm''s own spread there is 1.33, 0.0647-0.0859, so the 10^3 margin is within the MSE seeds'' scatter); pretrained
+      within at all three (1.13 vs 1.16, 1.22 vs 1.26, 0.91 vs 1.17).'
   handoff:
     state: '2026-12-05 ~17:30 CET (owner aabfa5359368f2a84, closing at ~300k). (1) Step 37 RELEASED by D840 (Joaquin ''The
       small training sets.''; my plan answer also wrote a duplicate D841, only Joaquin''s words can undecide it): D837 MSE
