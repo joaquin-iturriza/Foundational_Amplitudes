@@ -37,6 +37,9 @@ print(" ".join(out))
 EOF
 )
 # unique per submission: on HTCondor there is no SLURM_JOB_ID and the PID repeats (2026-10-08: two runs both "85")
+# extra overrides get the same expansion: a quoted 'data.processes_file=${PROJECT_DIR}/...' reached Hydra unexpanded
+# and failed as an interpolation (FA-ccin2p3-4e47f21d, 2026-12-05)
+mapfile -t EXTRA < <(python -c 'import os, sys; [print(os.path.expandvars(a)) for a in sys.argv[1:]]' "$@")
 RUN=zz_smoke_$(basename "$CFG" .yaml)_${SLURM_JOB_ID:-$(date +%s)_$RANDOM}
 echo "SMOKE $CFG steps=$STEPS run=$RUN"
 # validate_frac=0: a config's validate_frac (a fraction of the run) would override validate_every_n_steps.
@@ -44,7 +47,7 @@ echo "SMOKE $CFG steps=$STEPS run=$RUN"
 # and 20 steps, not 250 (the stage's 250 steps on CPU ran the slim Z+4g check past its 1 h, FA-ccin2p3-81afea3d)
 python run.py $OVR training.iterations=$STEPS training.validate_frac=0 training.validate_every_n_steps=100 \
   ++training.heterosc_sigma_stage_validations=2 ++training.heterosc_sigma_stage_steps=20 evaluation.train_subsample=2000 use_mlflow=false run_name=$RUN exp_name=zz_smoke $SMOKE_PRE \
-  run_dir="$PROJECT_DIR/runs/zz_smoke/$RUN" "$@"   # explicit: a base_config's run_dir is the parent run's own
+  run_dir="$PROJECT_DIR/runs/zz_smoke/$RUN" "${EXTRA[@]}"   # explicit: a base_config's run_dir is the parent run's own
 RC=$?
 echo "SMOKE_EXIT $RC"
 [ "$RC" = 0 ] && echo "RUN_DONE $PROJECT_DIR/runs/zz_smoke/$RUN"   # the supervisor's end marker
