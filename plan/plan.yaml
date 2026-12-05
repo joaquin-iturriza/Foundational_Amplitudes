@@ -76250,7 +76250,7 @@ entries:
       0 GPU-h. Probe kept per fa-generation (new tree builds). Prior searched: ''virt_mixture'', ''smix'', one-loop ''never
       shaped'' (results.tex 379, 4280), plan step 31.'
   step_waits:
-    '28': 2026-12-05 (behind step 29, Kraemer's proposal (5), put first on 2026-12-04)
+    '28': step 31
     '32': detach ltu_vb_widen_drive
     '31': 'Joaquin''s answer: lr search for the u u~ -> d d~ g arms or take it'
     '34': step 32
@@ -77519,7 +77519,7 @@ entries:
     '17': '2026-12-04T04:47:24+00:00'
     '26': '2026-12-04T07:55:49+00:00'
     '27': '2026-12-04T10:34:15+00:00'
-    '28': '2026-12-04T11:30:48+00:00'
+    '28': '2026-12-05T00:04:39+00:00'
     '30': '2026-12-04T18:46:18+00:00'
     '29': '2026-12-04T12:41:05+00:00'
     '32': '2026-12-04T15:51:42+00:00'
