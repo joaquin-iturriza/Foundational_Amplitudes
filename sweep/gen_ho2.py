@@ -38,7 +38,7 @@ TARGETS = {
 }
 TREES_ADD = ["  - {name: ee_uug, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}",
              "  - {name: ee_uugg, sqrts: [25, 1000], n_train: 100000, n_val: 10000, n_test: 10000}",
-             "  - {name: v3_gg_hh_loop, sqrts: [262, 1000], n_train: 50000, n_val: 5000, n_test: 5000}"]
+             "  - {name: v4_gg_hh_loop, sqrts: [250, 6000], n_train: 50000, n_val: 5000, n_test: 5000}"]   # g g -> H H LO (catalog_v4; no v3 pool exists on any site)
 LOOPS = ["  - {name: ee_uu_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}",
          "  - {name: uubar_ZZ_nlo, sqrts: [192, 1000], n_train: 50000, n_val: 5000, n_test: 5000}",
          "  - {name: uubar_ttbar_qcdborn_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}",
