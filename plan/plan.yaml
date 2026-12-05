@@ -76618,10 +76618,8 @@ entries:
     '28': step 31
     '34': detach ltu_smix_submit (315 _smix retrain runs on Jean Zay, ids in ~/.local/share/ccorch/detached/20261205-060838_ltu_smix_submit.log);
       then their run ids
-    '35': seed reruns FA-jeanzay-deecd8f7 FA-jeanzay-841ef081 FA-jeanzay-88284b4a FA-jeanzay-955625b1 FA-jeanzay-b193651d
-      FA-jeanzay-0da9c33b FA-jeanzay-2f97344b FA-jeanzay-dbecec86 FA-jeanzay-f5061fcd FA-jeanzay-f874fefb FA-jeanzay-0cb103cc
-      FA-jeanzay-f83561c7 FA-jeanzay-741ca595 FA-jeanzay-4d8bd8b0 FA-jeanzay-b9fe2c21 FA-jeanzay-69b63b55 and eval_delta FA-jeanzay-b22fcaec
-      (the 8 final cells, 10^2-10^3.5)
+    '35': FA-jeanzay-d3da579e FA-jeanzay-2f4680db FA-jeanzay-d431447e FA-jeanzay-8cd1107d (the 10^4 cells of step 36; the
+      10^2..10^3.5 cells are read, figures go with 10^4)
     '36': FA-jeanzay-d3da579e FA-jeanzay-2f4680db FA-jeanzay-d431447e (scratch 10^4 reruns s43/s44 + eval of best trial_0565)
       and FA-jeanzay-8cd1107d (fine-tune 10^4 trial 10 requeued, detach ltu_uuddg_d8_retry10)
   targets:
@@ -77959,7 +77957,7 @@ entries:
     '18': '2026-12-04T20:51:59+00:00'
     '31': '2026-12-04T20:44:47+00:00'
     '34': '2026-12-05T05:09:08+00:00'
-    '35': '2026-12-05T03:22:24+00:00'
+    '35': '2026-12-05T05:10:32+00:00'
     '36': '2026-12-05T05:05:59+00:00'
   brief_quotes:
   - text: Can you also please send me the figured for the lr optimization and the training curves for the runs of the one
