@@ -239,6 +239,8 @@ def measures(vt, vp, b):
 
 def runs_of(z, p, a, k, sfx_map):
     if SMIX:
+        if not sfx_map:   # no control of this arm: read() asks with {} (only ftT has the T43 parent control)
+            return {}
         return {sd: t for sd, t in smix_runs(a, p, k, sfx_map is PSEEDS).items() if f"{t}/vt" in z.files}
     s = sweep_of(FAM, a, p, k)
     b = best(s)
