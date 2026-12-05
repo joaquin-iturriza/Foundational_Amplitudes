@@ -76432,6 +76432,16 @@ entries:
       q10 43% of the run, kept mu-MSE over the run''s mu-MSE minimum q90 1.77 (median 1.11); 8 trials with 3 start-up <- D686,
       D687 (the template''s search, as the 2->2 cells); batch searched <- D649, D700; 3 seeds <- D818; <100 GPU-h <- D820,
       D824; 16000 steps at 10^3.5-10^4 <- D760'
+    passed_at: '2026-12-05T00:33:38+00:00'
+    reviewer: 'Re-check of the 00:32 design after the FIX. The three fixes hold: (1) collapse bars 43% of T and 1.77x recomputed
+      from sigma_check.json (411 2->2 runs: NLL-minimum position q10 0.43, kept/min mu-MSE q90 1.77, median 1.11); (2) a cell''s
+      seed reruns wait for its final search (D795), worst-case extension +19 GPU-h, ~43 GPU-h total under D824; (3) n_candidates
+      2000 (D246) in all 10 configs at 2188ef0a7, generator fixed. Check 2: the 2->2 V/B first-8 val_loss_no_reg span ~0.4-2.9
+      nats per cell (scrvb d8 -6.23..-3.35, ftTvb d4 -2.52..-0.33) against the u u~ -> d d~ g seed spread 0.03-0.53 nats (uuddg_curves.json).
+      Check 3: 3-seed bands 1.15-1.49 (uuddg_read.json). Control: diff against the fixed-lr configs = n_trials, DyHPO seed,
+      lr removed, lr+batch search space only. Step rate from FA-jeanzay-1fced238 (same pool, batch 5000, float32); Jean Zay
+      4.9 TB free. Check 5 terms: results.tex ''ddbarg'', ''uuddg'', ''d~ g'', ''collapse'', ''NLL rises'', ''sigma head'';
+      entry evidence and dead ends; decisions D785, D795, D799, D801, D818, D820, D824: no earlier search of these cells.'
   step_waits:
     '28': step 31
     '32': detach ltu_vb_widen_drive
