@@ -77340,6 +77340,35 @@ entries:
     sources: band <- each cell's measured 3-seed max/min (transfer_read_shstd.json, transfer_read_maitre.json); >= 2 of 18
       and none worse <- D746's >= 2 rule (transfer_read.py:19) applied per search; seed-42 only <- D795 (reruns only after
       a final search); cost <- under D824/D825 bar; D298 (checking a different selection is ours to do)
+    fix_at: '2026-12-05T14:53:06+00:00'
+    fix: '(1) Control and scope (checks 1, 6): the six V/B searches at 10^2 and 10^2.5 (ltumk_shstd_scrvb, ftTvb, ftTLvb,
+      d4 and d5) have 16 trials each since the widening Joaquin asked for (D791/D792; sweeps_local/<search>/results: 16 files
+      each), and the cells he is shown use the best of 16. Reading and selecting only among their first 8 tests a selection
+      no figure uses. Fix: read all 16 trials of those six searches (240 evals, not 144), with the control = the search''s
+      actual pick over all its trials, or say why first 8 answers the question. (2) Outcome thresholds (check 4): the band
+      source does not hold a band for 7 of the 18 searches. data/transfer_read_shstd.json has no ftTvb or ftTLvb cells at
+      all, and its ftTL d5 has n=1; transfer_read_maitre.json has ftTL d4 and d5 at n=1. Fix: give those searches a measured
+      band (for example relmeasure''s search-to-search spread at that D, or a seed spread of a sibling arm at the same D,
+      named), or report them apart. The ''>= 2 of 18'' count cites transfer_read.py:19, but that rule is ''2 or more of the
+      5 D'' for an arm-against-arm comparison, our own design rule, not a count for selection changes across 18 searches.
+      Fix: give this count a source that sets it, or drop the count and report per search. (3) What YES changes (checks 0,
+      4): ''switch sign-head searches to objective val_total'' goes against the rule in force that checkpoint selection and
+      the HPO objective stay on val_loss_no_reg (FA CLAUDE.md, D613/D614/D636). D298 lets us check another selection, but
+      it does not let us switch. Fix: YES = report to Joaquin with the figure and ask whether to switch. (4) Prior (check
+      5): the prior says no earlier val_total selection read. docs/results.tex ~15250-15253 records the reverse change: until
+      6939d77, single-process validation of signed pools included the sign head''s cross-entropy, and its checkpoint and HPO
+      objective came out 6-10x the MSE, which is why it was removed. results.tex ~6731-6733 (catalog_v3 sign-head search)
+      used magnitude + sign cross-entropy as its objective. Name both, and say why the selection question is still open given
+      them. (5) Measure response (check 2), strengthen with data that exist: the cited BCE of ~ln 2 is from an untrained model
+      at 20 steps. Use a trained one instead: log FA-jeanzay-3262f0a6 (eval_delta on the u u~ -> d d~ d5 _smix trial_0043_r1)
+      shows val_total_rebuilt -2.6064 against val_loss_rebuilt -2.6711, so the BCE term is 0.065. The best-to-second-best
+      val_loss gaps among the first 8 trials are 0.006-0.03 in 5 of the 18 searches (shstd scr d4 0.009, d5 0.0057; ftTLvb
+      d4 0.0089; maitre scr d4 0.029, d5 0.011), so a reordering is possible there. Put these numbers in the check. (6) Disk
+      and time (checks 13, 14, 15): the per-eval ~1 min and the 0.4 GB have no named source. Cite an existing eval_delta log
+      at d4/d5 for the time per eval, and read the free disk on each site that takes jobs (site run <site> FA -- df -h on
+      its scratch). The 18 x 8 layout must be redone for the 16-trial searches. Terms searched: val_total, val_total_rebuilt,
+      sign head selection, sign_loss_weight, objective: val_total, totsel, BCE in docs/results.tex, in plan show loop_transfer_uudd
+      (dead ends step 25 and others) and in site decisions --project FA.'
   step_waits:
     '28': agent af6409046515a8459 (design-reviewer); detach ltu_totsel_lxcopy
     '37': detach ltu_uuddg_msesrch_drive
