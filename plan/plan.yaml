@@ -62296,9 +62296,9 @@ entries:
       - 'still near 500k: keep Jean Zay out; searches go on at CC and lxplus'
   owner:
     agent: a5ddbcd8fbe2a7ba4
-    state: stopped
+    state: working
     since: '2026-12-05T22:22:32.542000+00:00'
-    state_at: '2026-12-05T22:29:10.245000+00:00'
+    state_at: '2026-12-05T22:51:24.495000+00:00'
     context: 109042
     context_at: '2026-12-05T22:51:32+00:00'
   designs:
