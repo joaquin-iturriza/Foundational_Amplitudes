@@ -81032,6 +81032,57 @@ entries:
       14 and 16-19 hold: one change (lr high bound and trial count, identical across the four cells, git diff @0ac86b7a8);
       D696 names the one-lr search; HETEROSC and the step-8 setup are kept; the extension precedents are in results.tex (fine-tune
       batch 128, top raised 3x, old best kept; 31 scratch cells re-searched higher).'
+  - at: '2026-12-05T02:13:34+00:00'
+    question: 'Step 10 (re-bracket the lr search of step 8, D696 ''let''s also search a little bit the lr''): where is each
+      cell''s lr optimum at T = 134156 when [c, 9c] does not bracket it? Both catalog_v4 cells'' best is the top start-up
+      (lr 0.00838 next to 9c = 0.00868), loss monotone in lr. Change: the same four searches (same sweeps catcase_<cell>_fullT,
+      same DyHPO state, observations kept) extended upward to [c, 27c] and from 4 to 6 trials per cell, identically in all
+      four cells. Revised after the reviewer''s FIX (noise spread, threshold source, hp757''s role, site rates, finish time).'
+    prior: 'Step 8''s start-ups (analysis/catalog_case/lr_search_read.py @d69b959b9, data/lr_search_read.json; best-checkpoint
+      val_loss_no_reg, CC V100, T=134156): catalog_v4 QN lr 0.00129/0.00419/0.00838 -> -2.233/-2.388/-2.438 (FA-ccin2p3-a066b4ff,
+      9eeba12c, 4d935e31); catalog_v4 pID -> -2.227/-2.358/-2.403 (3888da0f, 0599b6ff, 35c23a84); Daniel''s pID lr 0.00129
+      -> -3.941 (82ad7785); Daniel''s other 5 start-ups not started (lxplus IDLE). Every best at the last validation; transient
+      upward jumps 0.05-0.11 in v4 QN at 0.00838 (steps 20k-67k) and in Daniel''s pID at 0.00129, all recovered. results.tex
+      precedents: the batch-128 fine-tune whose top was raised 3x, the old best kept and every trial above the old top worse
+      (~l.10392); 31 scratch cells re-searched higher (~l.15699); fig:ladder_transfer_all (searches extended at the window''s
+      top, sweep/extend_sweep.py). Searched: results.tex (extend_sweep, window''s top, top/upper edge, 27c, 9c, seed spread),
+      plan show catalog_case, decisions D696 D724 D769.'
+    measure: 'Per cell, best-checkpoint val_loss_no_reg of each trial (the DyHPO objective) against lr, with each curve (lr_search_read.py:
+      best step, last minus best, upward jumps > 0.05 listed descriptively; no call rides on the jump list). Noise: the already-queued
+      guided trial hp757 at lr 0.00868 (3.5% above hp1333''s 0.00838, same seed 42) in both catalog_v4 cells is kept as a
+      near-replicate: d = |L(0.00868) - L(0.00838)| per cell is the spread the calls are read against (both cells, the larger
+      d used). Mechanics @0ac86b7a8: n_trials 6, lr [c, 27c] = [0.000964, 0.0260], waves [3, 2, 1] (v4 cells: wave 2 = hp757
+      + 1 guided in the new range, wave 3 = 1 guided seeing all 5; Daniel''s: 3 start-ups, 2 guided, 1 guided); sweep/extend_sweep.py
+      --param training.lr --high 0.026037807645898824 on each sweeps_local/catcase_<cell>_fullT (dry run on a copy: 50 candidates
+      in [0.00876, 0.0257], observations kept), driver drive19 stopped for the edit and restarted with the same command (--sites
+      ccin2p3 jeanzay lxplus, --hours 8.7). Site rates: CC V100 0.138 s/step measured (a066b4ff) -> 5.1 h + ~0.6 h = 5.7 h
+      per trial; a trial fits the 8.7 h limit at <= 0.22 s/step. lxplus and Jean Zay at 60G are unmeasured: the first trial
+      that starts on each is read ~30 min in (s/step over validation intervals, site logs); above 0.15 s/step that site leaves
+      the driver''s --sites (restart, the trial moved to CC), as step 8''s reprice rule. Cost: 8 added trials x 5.7 h = ~46
+      GPU-h (under 100, the lr search D696 names; JZ hours free D769); the entry then reaches ~205 GPU-h against D724''s ~135,
+      stated to Joaquin in the report. Finish: v4 cells wave 2 queue (CC ~10 h, lxplus ~7 h now) + 5.7 h -> ~2026-12-05 evening,
+      wave 3 +~13-16 h -> ~2026-12-06 midday; Daniel''s cells start-ups ~12 h, then two more waves -> ~2026-12-07 morning.'
+    check: The start-ups move the objective with lr by 0.205 (v4 QN) and 0.177 (v4 pID) across [c, 9c], 0.050 and 0.046 between
+      the top two; whether those last steps exceed noise is read from hp757's near-replicate d before any call (no prior val_loss_no_reg
+      seed spread of this setup exists).
+    fixed: 'Everything of step 8''s passed design: L-GATr slim default widths (D721), encoder off (D709), batch 8192, T =
+      134156 (D710), seed 42, target R (D706), HETEROSC mean, MuonAdamW wd 0.01, eta_min 1e-8 (D697/D738), warmup 0.10, reg
+      1e-8, EMA off, inputs and memmap path as in the configs (only n_trials, dyhpo.waves and the lr high bound change, git
+      show 0ac86b7a8); memory --mem 40G --site-mem jeanzay=60G.'
+    control: Each cell's own trials in [c, 9c]; across cells the extension is identical, so catalogue and embedding comparisons
+      stay each at its own searched lr.
+    seeds: 42 (the search; hp757 is the same seed at a 3.5% higher lr, the noise replicate); seeds 43, 44 at each cell's chosen
+      lr afterwards as in step 8's design
+    outcome: 'Interior optimum: a trial above the best lr is worse than the best by more than d: the best trial is the cell''s
+      seed-42 run. Flat top: the trials above 0.00838 within d of the best: the optimum is a plateau, the lowest trial is
+      taken and the plateau reported. Best again at the top of [c, 27c] and better than the next trial by more than d: no
+      automatic second extension; the question goes to Joaquin with its cost (another ~46 GPU-h, entry ~250 against D724''s
+      ~135). A diverged trial is a penalised observation listed apart with where it blew up. Daniel''s cells read the same
+      way, their extra trials still run (same extension for all four).'
+    sources: 'D696 (small lr search around 3x the law), D724 (step 6 ~135 GPU-h), D769 (JZ GPU-h), CLAUDE.md budget rule (decision
+      naming the work, under 100 GPU-h); noise d: hp757 near-replicate (this design); 0.15 s/step reprice: step 8''s passed
+      design; 0.22 s/step = (8.7 h - 0.6 h)/134156 steps; extension factor 3: dyhpo_sampler.check_and_extend_ranges and the
+      results.tex precedents'
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
