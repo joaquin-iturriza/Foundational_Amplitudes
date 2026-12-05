@@ -72973,9 +72973,9 @@ entries:
     - 37
   owner:
     agent: a99f9f34f7cd84c98
-    state: working
+    state: stopped
     since: '2026-12-05T13:23:32.674000+00:00'
-    state_at: '2026-12-05T13:25:18+00:00'
+    state_at: '2026-12-05T13:55:31+00:00'
     context: 128865
     context_at: '2026-12-05T13:42:03+00:00'
   designs:
