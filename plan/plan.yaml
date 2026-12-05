@@ -89662,18 +89662,18 @@ entries:
     units: null
     start: '2026-12-05T12:00:31+00:00'
     at: '2026-12-05T12:00:31+00:00'
-  - batch: m12_f64
-    wall_h: 0.7
-    jobs: 18
-    units: null
-    start: '2026-12-05T12:41:07+00:00'
-    at: '2026-12-05T12:41:07+00:00'
   - batch: m12_kit
     wall_h: 0.25
     jobs: 28
     units: null
     start: '2026-12-05T13:30:47+00:00'
     at: '2026-12-05T13:30:47+00:00'
+  - batch: m12_f64
+    wall_h: 0.7
+    jobs: 18
+    units: null
+    start: '2026-12-05T13:30:49+00:00'
+    at: '2026-12-05T13:30:49+00:00'
   handoff:
     state: '2026-12-05 ~11:50 CET, owner abfdceb8e7201e594 closing near 230k context. Step 11 DONE (finding ~11:00): KIT t
       t~ V/(BK) FA-ccin2p3-c44be0d9 against V/B FA-ccin2p3-18899982, median |ln(V_pred/V_true)| bulk 3.35e-5 vs 1.46e-4 (R
