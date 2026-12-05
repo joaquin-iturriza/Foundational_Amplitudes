@@ -75,6 +75,8 @@ assert same(_t, _x) and not same(_t * 1.25, _x) and not same(-_t, _x)
 for arg in sys.argv[1:]:
     t, probe = arg.split("@")
     f = os.path.join(os.environ["SCRATCH"], "zz_delta", t, "preds_test.npz")
+    if not os.path.exists(f):   # a run retried after a node fault lives in trial_N_r1 (job_rerun_trial.sh)
+        f = os.path.join(os.environ["SCRATCH"], "zz_delta", t + "_r1", "preds_test.npz")
     if not os.path.exists(f):
         continue
     z = np.load(f)
