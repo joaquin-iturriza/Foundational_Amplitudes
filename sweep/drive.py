@@ -89,6 +89,7 @@ SITE = os.path.expanduser("~/.local/bin/site")
 PROJECT = "FA"
 JOB = "sweep/trial_job.sh"
 PREBUILD = "scripts/prebuild_recipes.sh"
+PREBUILD_MAX_TRIES = 3                           # submissions per recipe and site
 FINAL = ("COMPLETED", "FAILED", "CANCELLED", "TIMEOUT", "REMOVED")
 QUEUED = ("PENDING", "IDLE")      # not started (SLURM, HTCondor): a trial in one may be re-picked
 MOVE_H, MOVE_X = 1.0, 2.0         # a queued trial moves when another site ends it > 1 h sooner and in < half the time
@@ -352,6 +353,11 @@ class Sweep:
             return False
         if a.dry_run:
             log("[dry-run] would submit prebuild of %s on %s" % (self.spec, s)); return False
+        tk = ("tries",) + key                          # shared by the sweeps of one recipe, kept in the sweep's state across restarts
+        n = max(Sweep.PREBUILD.get(tk, 0), self.st.setdefault("prebuild_tries", {}).get(s, 0))
+        if n >= PREBUILD_MAX_TRIES:                    # a build that fails every time is no transient: left for the owner
+            log("%s: prebuild on %s submitted %d times; not resubmitted (owner to read its logs)" % (self.name, s, n)); return False
+        Sweep.PREBUILD[tk] = self.st["prebuild_tries"][s] = n + 1
         cpus = 8 if s in ("lxplus", "jeanzay") else 32   # JZ prepost: 32 CPUs claim ~half a node and queue behind it (2026-12-05)
         out = site("submit", s, PROJECT, PREBUILD, "--no-sync", "--allow-stale", "--item", a.item, "--note", "prebuild %s" % self.name,
                    "--hdr=--cpus-per-task=%d" % cpus, "--hdr=--time=04:00:00", "--disk-gb", str(a.prebuild_disk_gb),
