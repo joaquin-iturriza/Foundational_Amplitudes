@@ -86545,9 +86545,13 @@ entries:
   notes_ref: null
   match: lr_*,loopr_*
   evidence:
-    runs: []
-    commit: d7733f4b1
+    runs:
+    - ccj_17f1ee9dfc09
+    commit: 7429a9f1e
     paths:
+    - analysis/loop_r/data/limits.json
+    - analysis/loop_r/figs/forward.png
+    - analysis/loop_r/figs/threshold.png
     - analysis/loop_r/limits.py
     - loop_factor.py
   dead_ends:
