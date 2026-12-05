@@ -1,8 +1,10 @@
-"""Run lines of loop_r's matched tests (plan loop_r steps 2 and 5) for scripts/job_seed_batch.sh: each scratch V/B
+"""Run lines of loop_r's matched tests (plan loop_r steps 2, 3 and 5) for scripts/job_seed_batch.sh: each scratch V/B
 cell's best HPs (analysis/loop_transfer_uudd/data/vb_widened_bests.json, arm scrvb) rerun per arm and seed, one run
 per chunk file (one job per run, so a batch finishes in one wave). The arm's overrides are the only difference;
 data.diagram_skip_loop_lines=false keeps the masks the baselines' searches ran with (step 11's switch).
-    python3 analysis/loop_r/matched_runs.py --step 2|5 --out analysis/loop_r/chunks
+Step 3 (soft-current arm) reads each lr_kfac search's best trial by val_loss_no_reg from its local drive state
+(sweeps_local/<sweep>/driver_state.json) and keeps the config's own loop-line masks; a search still running is skipped.
+    python3 analysis/loop_r/matched_runs.py --step 2|3|5 --out analysis/loop_r/chunks [--only <sweep> ...]
 """
 import argparse, json, os
 import yaml
@@ -14,16 +16,40 @@ STEPS = {   # step: (processes, {arm: overrides}); the V/B arm of step 2 is step
     "2": (("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo"),
           {"vb": [], "vbk": ["data.target_loop_factor=true", "data.target_loop_factor_forward=true"]}),
     "5": (("uubar_ddbar_qcdborn_nlo",), {"vbthr": ["data.loop_threshold_inputs=true"]}),
+    "3": (("uubar_Zg_nlo", "v4_epem_ccxg_nlo"),
+          {"vb": [], "vbk": ["data.target_loop_factor=true"],
+           "vbks": ["data.target_loop_factor=true", "data.target_loop_factor_soft_x0=0.7"]}),
 }
+
+
+def kfac_bests(only):
+    """The lr_kfac V/B searches' bests in vb_widened_bests.json's shape; a search not yet at its n_trials is skipped."""
+    import glob
+    out = []
+    for cfg in sorted(glob.glob(os.path.join(ROOT, "sweep", "sweep_config_lr_kfac_scrvb*.yaml"))):
+        sweep = os.path.basename(cfg)[len("sweep_config_"):-len(".yaml")]
+        if only and sweep not in only:
+            continue
+        st = json.load(open(os.path.join(ROOT, "sweeps_local", sweep, "driver_state.json")))["trials"].values()
+        obs = [t for t in st if t.get("status") == "observed" and t.get("val_loss") is not None]
+        if len(obs) < yaml.safe_load(open(cfg))["n_trials"]:
+            print("skip", sweep, len(obs), "observed")
+            continue
+        b = min(obs, key=lambda t: t["val_loss"])
+        out.append({"arm": "scrvb", "target": sweep.split("scrvb16k_" if "scrvb16k_" in sweep else "scrvb_")[1].rsplit("_d", 1)[0],
+                    "k": int(sweep.rsplit("_d", 1)[1]), "sweep": sweep,
+                    "lr": b["hp"]["training.lr"], "batchsize": b["hp"]["training.batchsize"]})
+    return out
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--step", choices=STEPS, required=True)
 ap.add_argument("--out", required=True)
+ap.add_argument("--only", nargs="*")
 a = ap.parse_args()
 procs, arms = STEPS[a.step]
 os.makedirs(a.out, exist_ok=True)
 n = 0
-for b in json.load(open(BESTS)):
+for b in (kfac_bests(a.only) if a.step == "3" else json.load(open(BESTS))):
     if b["arm"] != "scrvb" or b["target"] not in procs:
         continue
     cfg = "sweep/sweep_config_%s.yaml" % b["sweep"]
@@ -31,8 +57,8 @@ for b in json.load(open(BESTS)):
     for arm, ovr in arms.items():
         for s in SEEDS:
             name = "lr_m%s_%s_%s_d%d_s%d" % (a.step, arm, b["target"], b["k"], s)
-            hp = ["training.lr=%r" % b["lr"], "training.batchsize=%s" % b["batchsize"], "seed=%d" % s,
-                  "data.diagram_skip_loop_lines=false"] + ovr
+            hp = ["training.lr=%r" % b["lr"], "training.batchsize=%s" % b["batchsize"], "seed=%d" % s] \
+                + ([] if a.step == "3" else ["data.diagram_skip_loop_lines=false"]) + ovr
             with open(os.path.join(a.out, name + ".txt"), "w") as f:
                 f.write(" ".join([cfg, name, str(steps)] + hp) + "\n")
             n += 1
