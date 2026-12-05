@@ -78807,6 +78807,10 @@ entries:
       FA-jeanzay-a30f948b (ftLvbmsesrch d6 hp0195, 8000 steps) and FA-jeanzay-84327868 (scrvbmsesrch d6 hp0136); their results
       are not yet observed by the driver (drive.py --recollect on resume, if the layout stands). The first drive (ltu_uuddg_msesrch_drive)
       sent nothing (stuck on an lxplus sync, E18572).'
+    deferred:
+      why: the hold it records was told to Joaquin in the main session's message of ~15:02 UTC (MSE search on hold until he
+        defines 'shorter runs')
+      at: '2026-12-05T15:02:51+00:00'
   handoff:
     state: '2026-12-05 evening (owner a99f9f34f7cd84c98, closing near 280k context). (1) Step 37 (D831, MSE fully then sigma
       refit) read and figured: 10 runs FA-jeanzay-c764e179 -53344391 -ca1841dd -b1bba22c -897ed29b (scratch d4..d8), -3ea9bd3e
