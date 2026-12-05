@@ -3,26 +3,32 @@
 "out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/uuddg_msesrch_kin_dR_g_d4",
 "arms": {
 "scrvbsrch": {
-"color": "orange",
+"color": "blue",
 "marker": "s",
-"label": "scratch, NLL$(\\mu,\\sigma)$"
+"label": "scratch, NLL$(\\mu,\\sigma)$",
+"line": "-"
 },
 "scrvbmsesrch": {
 "color": "blue",
 "marker": "o",
 "line": "--",
-"label": "scratch, MSE, searched"
+"label": "scratch, MSE, searched",
+"open": true,
+"dx": 1.04
 },
 "ftLvbsrch": {
-"color": "purple",
+"color": "vermillion",
 "marker": "P",
-"label": "pretrained, NLL$(\\mu,\\sigma)$"
+"label": "pretrained, NLL$(\\mu,\\sigma)$",
+"line": "-"
 },
 "ftLvbmsesrch": {
-"color": "green",
+"color": "vermillion",
 "marker": "D",
 "line": "--",
-"label": "pretrained, MSE, searched"
+"label": "pretrained, MSE, searched",
+"open": true,
+"dx": 1.04
 }
 },
 "process": "$u\\bar u\\to d\\bar d g$, one loop",

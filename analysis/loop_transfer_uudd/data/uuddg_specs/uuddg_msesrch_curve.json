@@ -125,26 +125,32 @@
 ],
 "arms": {
 "scrvbsrch": {
-"color": "orange",
+"color": "blue",
 "marker": "s",
-"label": "scratch, NLL$(\\mu,\\sigma)$"
+"label": "scratch, NLL$(\\mu,\\sigma)$",
+"line": "-"
 },
 "scrvbmsesrch": {
 "color": "blue",
 "marker": "o",
 "line": "--",
-"label": "scratch, MSE, searched"
+"label": "scratch, MSE, searched",
+"open": true,
+"dx": 1.04
 },
 "ftLvbsrch": {
-"color": "purple",
+"color": "vermillion",
 "marker": "P",
-"label": "pretrained, NLL$(\\mu,\\sigma)$"
+"label": "pretrained, NLL$(\\mu,\\sigma)$",
+"line": "-"
 },
 "ftLvbmsesrch": {
-"color": "green",
+"color": "vermillion",
 "marker": "D",
 "line": "--",
-"label": "pretrained, MSE, searched"
+"label": "pretrained, MSE, searched",
+"open": true,
+"dx": 1.04
 }
 },
 "process": "$u\\bar u\\to d\\bar d g$, one loop",
@@ -152,5 +158,24 @@
 "xlabel": "$D_{\\rm train}$",
 "xscale": "log",
 "yscale": "log",
-"ylabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$"
+"ylabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$",
+"xticks": [
+100,
+316.22776601683796,
+1000
+],
+"xticklabels": [
+"$10^2$",
+"$10^{2.5}$",
+"$10^3$"
+],
+"yticks": [
+0.07,
+0.1,
+0.2,
+0.3,
+0.5,
+0.7,
+1.0
+]
 }
