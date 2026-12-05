@@ -90085,6 +90085,9 @@ entries:
       FA-ccin2p3-c06364a9 FA-ccin2p3-ec64f5b8 FA-ccin2p3-13f1e365 FA-ccin2p3-c256c031 FA-ccin2p3-9465bf3b FA-ccin2p3-d9ed17e9
       FA-ccin2p3-11e978dc FA-ccin2p3-8c8ef534 FA-ccin2p3-9ff76373 FA-ccin2p3-14274952 FA-ccin2p3-4ea9d862 FA-ccin2p3-640fed94
       FA-ccin2p3-38a02ee1 FA-ccin2p3-390601f9 FA-ccin2p3-a5c3ed81 FA-ccin2p3-756cd804 '
+    '2': 'step 12''s read of FA-ccin2p3-a3d0f1b2 ... -756cd804 (its ladder sets the K-arm search''s precision, batch and event
+      count, step 12 outcome (b)); D838 holds the search while K changes: on these pools K is now K_mix (Coulomb, Sudakov
+      unswitched; double log, forward switched; data.target_loop_factor_switch=[dl, fwd], 04e16e029), finding ~17:30'
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -90097,6 +90100,7 @@ entries:
     '3': '2026-12-05T11:02:23+00:00'
     '5': '2026-12-05T11:55:26+00:00'
     '12': '2026-12-05T13:40:49+00:00'
+    '2': '2026-12-05T15:46:03+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
