@@ -88957,6 +88957,49 @@ entries:
       D315, b = 4.24 from kit_zoom_spread.json. Check 5 terms: target_loop_factor, (V/B)/K, V/B/K, loop factor, 2 m_t, 345
       GeV, internal threshold, threshold input (results.tex, the loop_r and kit_benchmark entries, site decisions): no prior
       trained per-bin error at 2 m_t and no KIT K run.'
+  - at: '2026-12-05T11:53:15+00:00'
+    question: 'Step 5 (D821: ''The internal thresholds may not be easily divided out, but they could be passed as inputs where
+      they matter? Like we do the offshellness?''). On u u~ -> d d~ one-loop (QCD Born), does giving the network the top-pair
+      threshold variable s_cut - (2 m_t)^2 as an input (data.loop_threshold_inputs=true, the offshellness slot) lower the
+      trained V/B error in the 2 m_t window, without raising it in the bulk? This is asked only because step 12 read YES.'
+    prior: 'Step 12 (finding 2026-12-05 ~13:30, analysis/loop_r/data/matched_step2.json @3adaaf205): on step 2''s 15 V/B runs,
+      the error in W = [335,355) GeV over its neighbours N has median ln(med_W/med_N) 1.45, against the control window''s
+      0.04 (16-84% half-width 0.17); with the floor left out 1.48 against 0.02. It grows with D_train, from 0.06-0.53 at 10^2
+      to 1.8-2.4 at 10^4 (figure analysis/loop_r/figs/m2_step12_shat10_vb.png). The truth''s V/B median drops from 0.84-0.99
+      to 0.094 at 345-355 GeV (limits.json shat_central). Launch check FA-ccin2p3-4c4d0a55 (dd80856e2): one top-pair cut is
+      placed on u u~ -> d d~, slots 2,3, 345 GeV. The offshellness input result D821 points to is results.tex sec. ''Resonance
+      vs. off-shellness'' (l.9769-9822: adopted as the flagship lever). Searched results.tex, plan show loop_r and site decisions
+      (threshold input, loop_threshold, 2 m_t, 345 GeV): no trained threshold-input run exists.'
+    measure: 'Per run, med|ln(V_pred/V_true)| over the test events in W (key W_2mt, matched.py read --step 5 @3adaaf205) and
+      in the bulk (all test events), with V_true/B from the pool row. Per D: ln of the 3-seed median of the arm over that
+      of the control. Pooled over the 5 D: mean r against the mean seed spread s (max over the two arms of ln(max/min) over
+      seeds), as compare() in matched.py, the same bar as step 2. Figures: m5_med_vs_D, m5 region sqrt_shat d4/d8, and the
+      10-GeV bins around 345 GeV per arm.'
+    check: 'The measure moves with the target structure at 2 m_t: on step 2''s V/B arm the window error is 4.3x its neighbours
+      (ln 1.45) and the effect is 1.45/0.17 = 8.5 noise half-widths. A threshold input able to remove it would move ln(W arm/W
+      control) by up to -1.45, well beyond step 2''s pooled seed spread of W_2mt (mean_s 0.64, matched_step2.json comparison
+      vbk_vs_vb W_2mt). CPU launch-path check (D734), since the launch path changed after 4c4d0a55 (5465c2b5f TF32 default
+      off, f41a2be5e sigma stage for heterosc_mu_only): scripts/job_config_smoke.sh on the d6 config with the threshold arm''s
+      line, 20 steps, as a CC CPU job (detach m5_cpucheck). It passes on SMOKE_EXIT 0, with the log line placing the top-pair
+      cut on uubar_ddbar and the offshell masks built.'
+    fixed: 'Everything of the lr_m2_vb_uubar_ddbar runs: the sweep config sweep/sweep_config_ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d<k>.yaml,
+      its best lr and batch (vb_widened_bests.json), its steps, data.diagram_skip_loop_lines=false, seeds 42-44, L-GATr slim,
+      float32. TF32 is off in both arms (config default since 5465c2b5f, D829/D830); checked in the first job logs (''TF32
+      matmul=False''). The only difference between the arms is data.loop_threshold_inputs=true. Chunks: analysis/loop_r/chunks/lr_m5_{vb,vbthr}_uubar_ddbar_qcdborn_nlo_d<k>_s<s>.txt
+      @3adaaf205, one run per job through scripts/job_seed_batch.sh.'
+    control: 'A V/B arm rerun beside it (lr_m5_vb_*, identical lines without the input), not step 2''s V/B runs. Those trained
+      with TF32 on, and new runs go with TF32 off (D829, D830; docs/results.tex sec:tf32-eval: TF32 changes the models), so
+      an arm against them would mix the input''s effect with the precision''s. Rerunning the control is not a redo of step
+      2: its result stands as read.'
+    seeds: '42, 43, 44 per arm and D, as step 2''s sibling cells: 30 runs.'
+    outcome: 'YES (the threshold input helps where it matters): in W, mean r < -s (the arm is better beyond the seed spread),
+      and in the bulk mean r <= s (not worse). Then the input goes into step 10''s catalog extension, where a pool shows a
+      threshold. NO (W level or worse, or bulk worse beyond s): reported with the per-bin figure, and no threshold input on
+      these pools. Either result is reported with the 10-GeV-bin figure of both arms. Cost: 30 runs at step 2''s measured
+      rate (25.8 GPU-h for 90 runs, i.e. ~0.29 h a run), ~8.6 GPU-h, at most ~17 GPU-h if TF32 off doubles step time; under
+      D824/D825''s 100 GPU-h per task.'
+    sources: 'Bar s: the measured seed spread, as step 2''s passed design and matched.py compare(). Window W and N: step 12''s
+      passed design. 100 GPU-h: D824, D825. TF32 off: D829, D830. Threshold-input mechanism: D821, D828.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
