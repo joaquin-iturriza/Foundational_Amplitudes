@@ -107,3 +107,14 @@ def test_columns_feed_s_minus_4mt2_and_drop_out_of_range(tmp_path):
     store = {("train", name): _event(500.0, 3, rng), ("val", name): _event(600.0, 2, rng)}
     cols = exp._loop_threshold_columns([name], ["train", "val"], store, phys, False)
     assert not cols[("train", name)].any() and not cols[("val", name)].any()
+
+
+
+def test_propagator_leg_sets_skip_loop_lines():
+    # only the tree propagators keep a leg set: the two s-channel gluons of the bubble, the one of the triangle; a loop
+    # line used to come back with every leg (s = 0, off-shellness -M^2 in offshell_per_event)
+    from diagram_graphs import propagator_leg_sets
+    for g, n_tree in ((_bubble(), 2), (_triangle(), 1), (_massless_box(), 0)):
+        sets = propagator_leg_sets(g)
+        assert len(sets) == n_tree and all(min(len(s), 4 - len(s)) == 2 for _, _, s, _ in sets)
+        assert all(abs(p) == 21 for *_, p in sets)

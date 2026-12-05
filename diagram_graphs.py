@@ -116,9 +116,26 @@ def propagator_leg_sets(graph):
                 seen.add(y); stack.append(y)
         return legs
 
+    def on_loop(k):
+        # a loop line (one-loop sidecars, tools/dump_diagrams.py in_loop): its endpoints stay connected without it, so
+        # no leg partition fixes its momentum; without this skip its "leg set" was every leg, s = 0, off-shellness -M^2
+        a, b = edges[k]["u"], edges[k]["v"]
+        seen, stack = {a}, [a]
+        while stack:
+            x = stack.pop()
+            for j, f in enumerate(edges):
+                if j == k or x not in (f["u"], f["v"]):
+                    continue
+                y = f["v"] if f["u"] == x else f["u"]
+                if y == b:
+                    return True
+                if y not in seen:
+                    seen.add(y); stack.append(y)
+        return False
+
     out = []
-    for e in edges:
-        if e["external"]:
+    for k, e in enumerate(edges):
+        if e["external"] or on_loop(k):
             continue
         legs = component_legs(e["u"], {e["u"], e["v"]})
         out.append((e["u"], e["v"], frozenset(legs), int(e.get("pdg", 0))))
