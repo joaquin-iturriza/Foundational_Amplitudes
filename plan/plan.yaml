@@ -87153,10 +87153,11 @@ entries:
     - ccj_17f1ee9dfc09
     - ccj_451d9f893edb
     - ccj_85dd72949ed7
-    commit: ef02a1a52
+    commit: 5ddd5aea8
     paths:
     - analysis/loop_r/check_k_readout.py
     - analysis/loop_r/chunks_cc
+    - analysis/loop_r/data/kit_zoom_vbk.json
     - analysis/loop_r/data/limits.json
     - analysis/loop_r/data/limits_soft.json
     - analysis/loop_r/figs/forward.png
