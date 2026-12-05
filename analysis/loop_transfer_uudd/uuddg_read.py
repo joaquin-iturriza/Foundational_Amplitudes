@@ -13,6 +13,9 @@ of min Delta R(g, d or d~) (collinear) on the test events (pool_coverage.measure
 D820 (design passed 2026-12-05 00:32 UTC): the same two arms with training.lr and training.batchsize searched
 (scrvbsrch, ftLvbsrch: 8 trials; at 10^4 widened to [c/10, 10c], 16 trials, step 36), each cell the search's best trial
 (seed 42) and its reruns at seeds 43, 44 (trial_<hp>_reruns43/44), read beside the fixed-lr cells above.
+
+D831 (step 37): each searched cell's best trial rerun once (seed 42) trained on MSE for the whole run (heterosc_mu_only,
+checkpoint on validation mu-MSE), then the sigma fit (trial_<hp>_rerunmse): arms scrvbmse, ftLvbmse.
 """
 import json
 import os
@@ -30,21 +33,32 @@ import pool_coverage as PC  # noqa: E402
 
 P = "uubar_ddbarg_qcdborn_nlo"
 KS = (4, 5, 6, 7, 8)
-ARMS = ("scrvb", "ftLvb", "scrvbsrch", "ftLvbsrch")
+ARMS = ("scrvb", "ftLvb", "scrvbsrch", "ftLvbsrch", "scrvbmse", "ftLvbmse")
 SEEDS = (42, 43, 44)
 OUT = os.path.join(HERE, "data", "uuddg_read.json")
 SPECS = os.path.join(HERE, "data", "uuddg_specs")
 FIG = os.path.join(HERE, "figs_uuddg")
 LAB = r"$u\bar u\to d\bar d g$, one loop"
 NAME = {"scrvb": r"scratch, $V/B$", "ftLvb": "one-loop $2\\to2$\npretrained, $V/B$",
-        "scrvbsrch": r"scratch, $\eta$, $B$ searched", "ftLvbsrch": r"pretrained, $\eta$, $B$ searched"}
+        "scrvbsrch": r"scratch, $\eta$, $B$ searched", "ftLvbsrch": r"pretrained, $\eta$, $B$ searched",
+        "scrvbmse": r"scratch, MSE, then $\sigma$", "ftLvbmse": r"pretrained, MSE, then $\sigma$"}
+NLL = {"scrvbsrch": r"scratch, NLL$(\mu,\sigma)$", "ftLvbsrch": r"pretrained, NLL$(\mu,\sigma)$"}   # the D831 figures
 STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple", "marker": "P"},
-       "scrvbsrch": {"color": "orange", "marker": "s"}, "ftLvbsrch": {"color": "purple", "marker": "P"}}
+       "scrvbsrch": {"color": "orange", "marker": "s"}, "ftLvbsrch": {"color": "purple", "marker": "P"},
+       "scrvbmse": {"color": "orange", "marker": "s", "open": True, "line": "--"},
+       "ftLvbmse": {"color": "purple", "marker": "P", "open": True, "line": "--"}}
 FIXED = {"scrvb": r"scratch, $\eta$ from law", "ftLvb": r"pretrained, $\eta$ from law"}
 REG = {"x_g": r"$E_g/\sqrt{\hat s}$", "dR_g": r"$\min\Delta R(g,q)$"}
 
 
+def seeds(a):
+    return (42,) if a.endswith("mse") else SEEDS   # D831: one run per cell
+
+
 def tag(a, k, s):
+    if a.endswith("mse"):   # the searched cell's best trial, rerun on MSE (D831)
+        t = s == 42 and tag(a[:-3] + "srch", k, 42)
+        return t and t + "_rerunmse"
     sw = f"ltumk_shstd_{a}{'16k' if k >= 7 else ''}_{P}_d{k}"
     if not a.endswith("srch"):
         return f"{sw}__trial_{s:04d}"
@@ -83,7 +97,7 @@ def read():
     for a in ARMS:
         for k in KS:
             m, reg = {}, {r: [] for r in REG}
-            for s in SEEDS:
+            for s in seeds(a):
                 t = tag(a, k, s)
                 if not t or f"{t}/vt" not in z.files:
                     missing.append(t)
@@ -98,7 +112,7 @@ def read():
                 continue
             c = {key: T.seed_stats([v[key] for v in m.values()]) for key in next(iter(m.values()))}
             c["seeds"] = sorted(m)
-            c["incomplete"] = len(m) < len(SEEDS)   # fewer seeds than the design's three
+            c["incomplete"] = len(m) < len(seeds(a))   # fewer seeds than the design's three
             c["raw"] = {s: str(z[f"{tag(a, k, s)}/raw"]) for s in m}
             c["terciles"] = {r: {"x": np.median([v[0] for v in reg[r]], 0).tolist(),
                                  "med_abs_ln": np.median([v[1] for v in reg[r]], 0).tolist()} for r in REG}
@@ -110,7 +124,8 @@ def read():
     comp = {}
     # ratio num/den of 3-seed medians > 1: den is better; band: the larger of the two cells' seed max/min (design 00:32
     # outcomes (a) searched against fixed lr, (b) scratch against fine-tune)
-    pairs = (("scrvb", "ftLvb"), ("scrvbsrch", "ftLvbsrch"), ("scrvb", "scrvbsrch"), ("ftLvb", "ftLvbsrch"))
+    pairs = (("scrvb", "ftLvb"), ("scrvbsrch", "ftLvbsrch"), ("scrvb", "scrvbsrch"), ("ftLvb", "ftLvbsrch"),
+             ("scrvbsrch", "scrvbmse"), ("ftLvbsrch", "ftLvbmse"))   # D831: band = the NLL cell's 3-seed max/min
     for k in KS:
         for na, da in pairs:
             s, f = cells.get(f"{na}/d{k}"), cells.get(f"{da}/d{k}")
@@ -131,14 +146,15 @@ def read():
         print(f"{k}: med|ln| ratio {v['ratio']:.3g}, band {v['band']:.3g}: {v['verdict']}")
     figures(z, cells, recs)
     figures(z, cells, recs, ("scrvbsrch", "ftLvbsrch"), "_srch")
+    figures(z, cells, recs, ("scrvbsrch", "scrvbmse", "ftLvbsrch", "ftLvbmse"), "_mse")
 
 
 def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
     """The fixed-lr figures (as sent 2026-12-04), or with SET = the searched arms and sfx "_srch" the D820 ones; the
     D820 test-error curve uuddg_srch_curve puts the searched cells (filled) beside the fixed-lr ones (open)."""
     os.makedirs(SPECS, exist_ok=True)
-    arms = {a: dict(STY[a], label=NAME[a]) for a in SET}
-    if sfx:
+    arms = {a: dict(STY[a], label=(NLL.get(a) if sfx == "_mse" else None) or NAME[a]) for a in SET}
+    if sfx == "_srch":
         arms.update({a: dict(STY[a], label=FIXED[a], open=True, line="--") for a in ("scrvb", "ftLvb")})
     specs = [{"kind": "metric", "out": os.path.join(FIG, f"uuddg{sfx}_curve"),
               "records": [r for r in recs["metric"] if r["arm"] in arms], "arms": arms,

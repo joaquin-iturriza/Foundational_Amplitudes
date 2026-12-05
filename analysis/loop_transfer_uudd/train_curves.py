@@ -436,7 +436,7 @@ def ug_tag(a, k, s):
     return t and t.replace("__", "/")
 
 
-UG_ARMS = ("scrvb", "ftLvb", "scrvbsrch", "ftLvbsrch")
+UG_ARMS = ("scrvb", "ftLvb", "scrvbsrch", "ftLvbsrch", "scrvbmse", "ftLvbmse")
 
 
 def collect_uuddg():
@@ -526,6 +526,40 @@ def draw_uuddg_mse():
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
 
 
+def draw_uuddg_msefit():   # dup-ok: per-arm figures of two trainings (NLL against MSE), not the 30-run D_train panels
+    """D831 (Joaquin 2026-12-05 'could you then try once training on mse fully, then doing the sigma refit at the
+    end?'): per arm one figure, one panel per D_train, validation mu-MSE against step of the searched NLL cell (best
+    trial and its seed reruns, solid) and of its MSE rerun (seed 42, dashed), each run's kept checkpoint marked."""
+    import subprocess
+    have = json.load(open(UG))
+    for a, lab, col in (("scrvb", "scratch", "orange"), ("ftLvb", "pretrained", "purple")):
+        recs, arms = [], {}
+        for i, k in enumerate(range(4, 9)):
+            for b, ls, sds in ((a + "srch", "-", (42, 43, 44)), (a + "mse", "--", (42,))):
+                for s in sds:
+                    t = ug_tag(b, k, s)
+                    r = have.get(t) if t else None
+                    if not r:
+                        continue
+                    st, m = np.array(r["steps"], float), np.array(r["mse"], float)
+                    arms[f"{b}{s}"] = {"label": None, "color": col, "marker": None, "line": ls, "lw": 1}
+                    recs += [{"panel": i, "arm": f"{b}{s}", "x": float(x), "y": float(y)} for x, y in zip(st, m) if np.isfinite(y)]
+                    j = int(np.flatnonzero(st == r["best_step"])[0])
+                    arms[f"sel_{b}"] = {"label": None, "color": col, "marker": "o" if ls == "-" else "s", "line": ""}
+                    recs.append({"panel": i, "arm": f"sel_{b}", "x": float(st[j]), "y": float(m[j])})
+        arms["key_nll"] = {"label": f"{lab}, NLL$(\\mu,\\sigma)$", "key": True, "color": col, "marker": None, "line": "-"}
+        arms["key_mse"] = {"label": f"{lab}, MSE, then $\\sigma$", "key": True, "color": col, "marker": None, "line": "--"}
+        arms["key_seln"] = {"label": "kept, NLL", "key": True, "color": col, "marker": "o", "line": ""}
+        arms["key_selm"] = {"label": "kept, MSE", "key": True, "color": col, "marker": "s", "line": ""}
+        spec = {"kind": "panels", "out": os.path.join(HERE, "figs_uuddg", f"uuddg_msefit_curves_{a}"), "records": recs,
+                "arms": arms, "panels": [{"label": f"$D_{{\\rm train}}=10^{{{k / 2:g}}}$"} for k in range(4, 9)],
+                "ncols": 3, "xlabel": "training step", "ylabel": r"$\langle(\mu-y)^2\rangle_{\rm val}$",
+                "yscale": "log", "legend": "upper right", "panel_loc": "upper right"}
+        f = os.path.join(HERE, "data", "uuddg_specs", f"uuddg_msefit_curves_{a}.json")
+        json.dump(spec, open(f, "w"), indent=0)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
+
 def uuddg_collapse():
     """D820 outcome (d): per u u~ -> d d~ g run, where the NLL selection kept its checkpoint (best_step/T), the
     validation mu-MSE there over the run's own mu-MSE minimum (kept/min) and the NLL rise after its minimum
@@ -605,6 +639,8 @@ if __name__ == "__main__":
         uuddg_collapse(); sys.exit()
     if sys.argv[1:] == ["uuddg-srch-draw"]:
         draw_uuddg_srch(); sys.exit()
+    if sys.argv[1:] == ["uuddg-msefit"]:
+        draw_uuddg_msefit(); sys.exit()
     if sys.argv[1:] == ["uuddg-mse"]:
         draw_uuddg_mse(); sys.exit()
     if sys.argv[1:] == ["uuddg-collect"]:
