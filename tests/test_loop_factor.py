@@ -82,7 +82,7 @@ if __name__ == "__main__":
 
 
 def test_forward_terms():
-    """forward=True adds C_F ln^2(s/min(|t|,|u|)) on q q~ -> Z Z (K = 1 without it) and (7/6) ln^2(s/|t|) to U on
+    """forward=True adds C_F (L^2 - 3L), L = ln(s/min(|t|,|u|)), on q q~ -> Z Z (K = 1 without it) and (7/6) ln^2(s/|t|) to U on
     u u~ -> d d~; U is recovered with its sign from loop_factor's own pieces"""
     import loop_factor as lf
     E, c = 250.0, np.array([0.95, -0.3])
@@ -96,7 +96,8 @@ def test_forward_terms():
     t, u = np.abs(lf._dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2])), np.abs(lf._dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
     zz = np.tile([2, -2, 23, 23], (2, 1))
     assert np.allclose(loop_factor(P, zz), 1.0)
-    assert np.allclose(loop_factor(P, zz, forward=True), np.sqrt(1 + (4 / 3 * np.log(s / np.minimum(t, u)) ** 2) ** 2))
+    assert np.allclose(loop_factor(P, zz, forward=True), np.sqrt(1 + (4 / 3 * (np.log(s / np.minimum(t, u)) ** 2
+                                                                         - 3 * np.log(s / np.minimum(t, u)))) ** 2))
     Q = rows(E)
     q = Q.reshape(2, 4, 4)
     tq = np.abs(lf._dot(q[:, 0] - q[:, 2], q[:, 0] - q[:, 2]))

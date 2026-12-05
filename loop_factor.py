@@ -67,7 +67,8 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False):
     (part 1: it widens V/B - U against x_g and y_min), so w -> 0 there.
     forward (data.target_loop_factor_forward, plan loop_r step 4): the high-energy forward limit's double logs, read on
     our pools against their published one-loop limits (analysis/loop_r/data/limits.json @7429a9f1e): q q~ -> two
-    colourless vector bosons (quark exchange), U += C_F ln^2(s_hat/min(|t|,|u|)) (fitted 1.27-1.40 against C_F;
+    colourless vector bosons (quark exchange), U += C_F (L^2 - 3L), L = ln(s_hat/min(|t|,|u|)) (L^2: fitted 1.27-1.40
+    against C_F; L: fitted -2.7 to -3.4 against -4, the Z mass;
     hep-ph/0201274, hep-ph/0201240); u u~ -> d d~, U += (7/6) ln^2(s_hat/|t|), the excess of V/B - U_dl over the
     t-side limit (fitted 1.12-1.25; hep-ph/0010212)."""
     p = np.asarray(particles, np.float64).reshape(len(particles), -1, 4)
@@ -98,7 +99,8 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False):
         t_ = np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2]))
         u_ = np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
         if [_massless_type(x) for x in pdg[:2]] == ["q", "q"] and {abs(int(x)) for x in pdg[2:]} <= _VECTORS:
-            U += CF * np.log(s / np.minimum(t_, u_)) ** 2
+            Lf = np.log(s / np.minimum(t_, u_))
+            U += CF * (Lf ** 2 - 3 * Lf)   # the massless limit; on u u~ -> Z Z the fitted single log is -2.7 to -3.4 against -4
         elif [int(x) for x in pdg] == [2, -2, 1, -1]:
             # shortcut: the t side only (the u side's limit was measured, 0.32-0.51, not read from a paper)
             U += 7.0 / 6.0 * np.log(s / t_) ** 2
