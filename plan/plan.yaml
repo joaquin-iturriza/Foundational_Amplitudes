@@ -88790,12 +88790,8 @@ entries:
   step_waits:
     '9': entry loop_transfer_uudd (D820 optimisation)
     '10': step 2
-    '3': FA-jeanzay-224cea03 FA-jeanzay-ee32382b FA-jeanzay-5e2a7778 FA-jeanzay-9001554c FA-jeanzay-ac3ddf73 FA-jeanzay-613237c5
-      FA-jeanzay-0435846c FA-jeanzay-1e26017a FA-jeanzay-029f8503 FA-jeanzay-d735e1e2 FA-jeanzay-e04dc988 FA-jeanzay-853c2632
-      FA-jeanzay-39c4d883 FA-jeanzay-9c90636d FA-jeanzay-78bc361b FA-jeanzay-5f33baa0 FA-jeanzay-d4f5a6a2 FA-jeanzay-5e4aad8a
-      FA-jeanzay-087d1869 FA-jeanzay-f49c4426 FA-jeanzay-2c30d354 FA-jeanzay-8d73ea1c FA-jeanzay-b5582b4c FA-jeanzay-43ccb72a
-      FA-jeanzay-ff1c9663 FA-jeanzay-4ac09190 FA-jeanzay-554dd21d FA-jeanzay-cd6069e2 FA-jeanzay-08f86ffd FA-jeanzay-568af92c
-      FA-jeanzay-fe72dc13 FA-jeanzay-3bfe1e38 FA-jeanzay-90abcbab FA-jeanzay-18d1beff FA-jeanzay-9c284685 FA-jeanzay-01ca7016
+    '3': FA-jeanzay-9001554c FA-jeanzay-1e26017a FA-jeanzay-029f8503 FA-jeanzay-853c2632 FA-jeanzay-9c90636d FA-jeanzay-d4f5a6a2
+      FA-jeanzay-5e4aad8a FA-jeanzay-2c30d354 FA-jeanzay-8d73ea1c FA-jeanzay-4ac09190 FA-jeanzay-554dd21d
     '2': detach m2_eval_submit (3 eval_delta jobs over runs/lr_m2_*; their run ids added when it ends), then matched.py collect/read/plot
       --step 2
     '5': step 12
@@ -88809,7 +88805,7 @@ entries:
     '9': '2026-12-05T00:44:14+00:00'
     '10': '2026-12-05T00:44:17+00:00'
     '11': '2026-12-05T09:45:59+00:00'
-    '3': '2026-12-05T08:44:25+00:00'
+    '3': '2026-12-05T11:02:23+00:00'
     '2': '2026-12-05T10:44:52+00:00'
     '5': '2026-12-05T04:53:40+00:00'
     '12': '2026-12-05T05:51:55+00:00'
