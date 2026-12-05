@@ -76963,6 +76963,28 @@ entries:
       rerun's outcome rule, transfer_read.py:19), as plan step 37; one run per cell <- D831 'try once'; TF32 off <- D829,
       D830; cost bar <- D824, D825; expected size of the move <- measured spread of kept/min mu-MSE over the 30 searched runs
       (uuddg_collapse.json)
+    fix_at: '2026-12-05T11:30:40+00:00'
+    fix: '(1) Not a repeat / prior incomplete: docs/results.tex already compares MSE with the het loss on mu at 2->3, and
+      the prior field leaves it out: fig:het_delta_summary (~12175-12210: on 19 2->3 cells the het mu is 1.55x the MSE median
+      |Delta| at the MSE HPs), fig:het23 (~12274-12300: het with its own DyHPO sweep, 0.99-1.59x MSE; het and MSE HPs differ),
+      fig:het_shared (~12328-12340: 1.39x at 2->3 at shared het HPs) and fig:het_mumse (~12360-12380: the same 24 cells with
+      heterosc_select=mu_mse, 1.11x at 2->3; checkpoint choice is 0.71 of the gap, the loss itself 11-16%). Cite these in
+      prior, and use them in check as the data where med|Delta| moved with MSE against het at 2->3 (1.39-1.55x), instead of
+      the HP-search spread. They also set what to expect: most of a YES will come from mu-MSE selection and only about 1.1x
+      from the loss itself, which is under most of this entry''s seed bands. Say so in the outcome, so that a YES is not read
+      as ''the HETEROSC loss itself is what is off''. (2) The NO outcome claims too much: it runs at the HETEROSC cells''
+      best HPs, and het23 shows the two losses pick different HPs. A NO at these HPs reads ''MSE at the HETEROSC HPs does
+      not beat them'', not ''the loss is not what is off''. The feature rule''s next step after a NO (the same search for
+      the MSE arm, best against best) goes to Joaquin as a question, because D831 says ''try once''. Reword the NO outcome
+      that way. (3) Band numbers: uuddg_read.json gives searched-cell max/min of 1.02 to 1.75 (scratch 10^3 1.02, scratch
+      10^4 1.75), not 1.13 to 1.75, and fine-tune 10^4 has n=1 (no band yet: seeds 43/44 pending). Correct the range, and
+      state that the fine-tune 10^4 verdict waits on those two reruns (name them as the output it reads), or how it is read
+      if they do not land. (4) The readout must be shown written by the exact config: the planned CPU launch checks must list
+      the file the measure reads (sigma_stage/preds_test.npz, or eval_delta.py''s output on the smoke run dir) for the heterosc_mu_only
+      + mu_mse + sigma-stage path. Add that to the check. Unchanged and fine: one change against the same seed-42 config,
+      with TF32 off forced by D829/D830 and stated; one run per cell per D831; >=2 of 5 D from D746; f41a2be5e''s sigma_stage_cfg
+      change and its test read and correct; selection under mu_mse read at base_experiment.py:1254-1258; heterosc_mu_only
+      loss read at experiment.py:4978-4981; cost about 6 GPU-h under D824/D825.'
   step_waits:
     '28': step 31
     '34': FA-jeanzay-059a3035 FA-jeanzay-fb127e6a FA-jeanzay-160766f8 FA-jeanzay-08fa52ea FA-jeanzay-7bc83bb6 FA-jeanzay-33838d7a
