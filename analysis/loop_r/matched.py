@@ -6,6 +6,7 @@ transfer_read.py collect), never eval_delta's raw_truth, which is the sign head'
 
     python analysis/loop_r/matched.py collect --step 2|3   # Jean Zay CPU job (call again to read): data/matched.npz
     python analysis/loop_r/matched.py read --step 2|3      # data/matched_step<N>.json (and step 12's contrast)
+    python analysis/loop_r/matched.py plot --step 2|3      # figs/m<N>_*.png/.pdf through tools/plot.py specs
 
 Comparison of arm A against arm B in one region (designs of 2026-12-05 04:35 and 01:39): r_D = ln(m_A,D / m_B,D), m =
 the 3-seed median; s_D = the larger of the two arms' seed spreads ln(max/min); A better when mean_D r_D < -mean_D s_D,
@@ -175,9 +176,131 @@ def read(step):
     print(f"missing {len(res['missing'])}: {res['missing'][:6]}")
 
 
+FIG = os.path.join(HERE, "figs")
+LAB = {"uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$", "uubar_ZZ_nlo": r"$u\bar u\to ZZ$",
+       "gg_ttbar_nlo": r"$gg\to t\bar t$", "uubar_Zg_nlo": r"$u\bar u\to Zg$", "v4_epem_ccxg_nlo": r"$e^+e^-\to c\bar c g$"}
+ARM = {"vb": {"label": r"target $V/B$", "color": "blue", "marker": "o"},
+       "vbk": {"label": r"target $V/(BK)$", "color": "vermillion", "marker": "s"},
+       "vbks": {"label": r"target $V/(BK_{\rm soft})$", "color": "green", "marker": "^"}}
+# region variable -> (axis label, drawn as log10 of it)
+RVAR = {"sqrt_shat": (r"$\sqrt{\hat s}$ [GeV]", False),
+        "min_sij_over_s": (r"$\log_{10}(\min(|t|,|u|)/\hat s)$", True),
+        "ln_s_over_t": (r"$\ln(\hat s/|t|)$", False),
+        "beta": (r"$\log_{10}\beta$, $\beta=\sqrt{1-4m_t^2/\hat s}$", True),
+        "x_g": (r"$x_g=2p_g\cdot(p_1+p_2)/\hat s$", False)}
+YLAB = r"$\mathrm{med}\,|\ln(|V|_{\rm pred}/|V|_{\rm true})|$"
+MSE = r"MSE$(\ln|V|)$"
+DLAB = r"training events $D_{\rm train}$"
+
+
+def _med(vals):
+    """(3-seed median, [median - min, max - median]) of {seed: value}; None when a seed has no value."""
+    v = [x for x in vals.values() if x is not None]
+    if not v:
+        return None
+    v = np.asarray(v, float)
+    m = float(np.median(v))
+    return m, [m - float(v.min()), float(v.max()) - m]
+
+
+def _draw(spec, base):
+    os.makedirs(FIG, exist_ok=True)
+    spec["out"] = os.path.join(FIG, base)
+    path = spec["out"] + ".spec.json"
+    json.dump(spec, open(path, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), path], check=True)
+
+
+def plot(step):
+    """The step's figures (tools/plot.py specs, figs/m<step>_*): per process, med|ln| and MSE(ln|V|) against D_train
+    (3-seed median, bars min to max over seeds); per region variable at D_train = 10^2 and 10^4, med|ln| in the 12
+    equal-count bins; true against predicted ln|V/B| and |V|-weighted region-variable histograms at the same two D_train
+    (the 3 seeds' test events pooled); step 2: step 12's med|ln| in 10-GeV sqrt(s_hat) bins of the V/B arm per D_train."""
+    R = json.load(open(OUT % step))
+    st = STEPS[step]
+    z = np.load(T.NPZ)
+    arms = {a: ARM[a] for a in st["arms"]}
+    for proc, o in R["procs"].items():
+        C = o["cells"]
+        for key, yl, nm in (("bulk", YLAB, "med"), ("mse_ln", MSE, "mse")):
+            recs = []
+            for a in st["arms"]:
+                for k in KS:
+                    v = _med(C.get(a, {}).get(str(k), {}).get(key, {}))
+                    if v:
+                        recs.append({"arm": a, "x": 10 ** (k / 2), "y": v[0], "yerr": v[1]})
+            _draw({"kind": "metric", "records": recs, "arms": arms, "process": LAB[proc], "xlabel": DLAB,
+                   "ylabel": yl, "xscale": "log", "yscale": "log", "legend": "lower left", "room": True},
+                  f"m{step}_{nm}_vs_D_{proc}")
+        for rn, xs in o["bins_x"].items():
+            lab, lg = RVAR[rn]
+            for k in (4, 8):
+                recs = []
+                for a in st["arms"]:
+                    c = C.get(a, {}).get(str(k), {})
+                    for i, x in enumerate(xs):
+                        v = _med(c.get(f"{rn}/{i}", {}))
+                        if v:
+                            recs.append({"arm": a, "x": float(np.log10(x)) if lg else x, "y": v[0], "yerr": v[1]})
+                if recs:
+                    _draw({"kind": "metric", "records": recs, "arms": arms, "process": LAB[proc], "xlabel": lab,
+                           "ylabel": YLAB, "yscale": "log", "room": True}, f"m{step}_region_{proc}_{rn}_d{k}")
+        for k in (4, 8):
+            ev = {}   # arm -> (V_true, V_pred, B, mom, pdg) pooled over seeds
+            for a in st["arms"]:
+                ts = [tag(step, a, proc, k, s) for s in SEEDS if f"{tag(step, a, proc, k, s)}/vt" in z.files]
+                if ts:
+                    ev[a] = [np.concatenate([z[f"{t}/{f}"] for t in ts]) for f in ("vt", "vp", "born", "mom")] + \
+                            [z[f"{ts[0]}/pdg"]]
+            if not ev:
+                continue
+            reg = {a: regions(proc, e[3], e[4]) for a, e in ev.items()}
+            vars_ = {"lnvb": ({a: (np.log(np.abs(e[0] / e[2])), np.log(np.abs(e[1] / e[2])), None) for a, e in ev.items()},
+                              r"$\ln|V/B|$", None, None)}
+            vbar = float(np.mean(np.abs(next(iter(ev.values()))[0])))   # weights in events of mean |V_true|
+            for rn in reg[next(iter(reg))]:
+                lab, lg = RVAR[rn]
+                vars_[rn] = ({a: ((np.log10(reg[a][rn]) if lg else reg[a][rn]),) * 2 + ((np.abs(e[0]) / vbar, np.abs(e[1]) / vbar),)
+                              for a, e in ev.items()}, lab, r"$\Sigma=\sum|V|/\langle|V_{\rm true}|\rangle$",
+                             r"$\Sigma_{\rm pred}/\Sigma_{\rm true}$")
+            for vn, (d, xl, yl, rl) in vars_.items():
+                # edges on the union of the truth's and every prediction's range (figure rules), 40 bins
+                allx = np.concatenate([np.concatenate(v[:2]) for v in d.values()])
+                allx = allx[np.isfinite(allx)]
+                edges = np.linspace(allx.min(), allx.max(), 41)
+                recs = []
+                for a, (xt, xp, w) in d.items():
+                    wt, wp = (None, None) if w is None else w
+                    recs.append({"arm": a, "edges": edges.tolist(),
+                                 "truth": np.histogram(xt, edges, weights=wt)[0].tolist(),
+                                 "pred": np.histogram(xp, edges, weights=wp)[0].tolist()})
+                spec = {"kind": "truepred", "records": recs, "arms": arms, "process": LAB[proc], "xlabel": xl,
+                        "log_ratio": True}
+                if yl:
+                    spec.update(ylabel=yl, ratio_label=rl)
+                _draw(spec, f"m{step}_truepred_{proc}_{vn}_d{k}")
+        if step == "2" and proc == "uubar_ddbar_qcdborn_nlo":   # step 12: the V/B arm's error around 2 m_t
+            cen = np.arange(250.0, 441.0, 10.0)
+            recs = []
+            for k in KS:
+                c = C.get("vb", {}).get(str(k), {})
+                for j, x in enumerate(cen):
+                    v = _med(c.get(f"shat10/{j}", {}))
+                    if v:
+                        recs.append({"arm": f"d{k}", "x": x, "y": v[0], "yerr": v[1]})
+            cols = ["#%02x%02x%02x" % tuple(int(255 * t) for t in __import__("matplotlib").cm.viridis(f)[:3])
+                    for f in np.linspace(0.1, 0.88, len(KS))]
+            _draw({"kind": "metric", "records": recs, "process": LAB[proc],
+                   "arms": {f"d{k}": {"label": None, "color": cols[i], "marker": "o"} for i, k in enumerate(KS)},
+                   "cbar": {"label": DLAB, "colors": cols, "ticklabels": [f"$10^{{{k / 2:g}}}$" for k in KS]},
+                   "xspan": {"lo": W[0], "hi": W[1], "label": r"$|\sqrt{\hat s}-2m_t|<10$ GeV"},
+                   "xlabel": r"$\sqrt{\hat s}$ [GeV]", "ylabel": YLAB, "yscale": "log", "room": True},
+                  "m2_step12_shat10_vb")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=("collect", "read"))
+    ap.add_argument("what", choices=("collect", "read", "plot"))
     ap.add_argument("--step", choices=STEPS, required=True)
     a = ap.parse_args()
-    collect(a.step) if a.what == "collect" else read(a.step)
+    {"collect": collect, "read": read, "plot": plot}[a.what](a.step)
