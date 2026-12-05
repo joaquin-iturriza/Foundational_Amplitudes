@@ -87266,6 +87266,39 @@ entries:
       top pairs with massless coloured finals are out because no such pool exists on CC (checked now: the only top one-loop
       pools there are 2->2, gg/uubar/ddx -> t t~, which the factor handles without a colour matrix), so the exclusion cuts
       nothing.'
+  - at: '2026-12-05T01:06:11+00:00'
+    question: 'Step 5 launch-path check of data.loop_threshold_inputs (D821 ''they could be passed as inputs where they matter?
+      Like we do the offshellness?''; D828 approves internal-threshold inputs where V/B shows structure at 2m), re-recorded
+      unchanged from the design passed 2026-12-05 (design-reviewer PASS) because a later step-8 design replaced it as the
+      entry''s latest: does a run with the switch on compose its config, load the four 2->2 one-loop pools (u u~ -> d d~,
+      Z g, Z Z, t t~), place the top-pair loop cuts from their loop sidecars on CC, build the model with the extra order column
+      and take a forward and backward pass? Code: trunk 07e832860 (merge of loopthr 532080938, 01c8f4605, 06e4b0e8c; repo-reviewer
+      pass at 06e4b0e8c), synced to CC.'
+    prior: 'Truth read analysis/loop_r/data/limits.json @7429a9f1e (figure analysis/loop_r/figs/threshold.png): square-root
+      cusp at sqrt(s_hat) = 2 m_t on u u~ -> d d~ (B = 3.17) and u u~ -> Z g (B = -1.69 +- 0.33), d d~ g unresolved. Searched
+      docs/results.tex (''internal threshold'', ''threshold input'', ''loop_threshold''), plan show loop_r, site decisions
+      (D821, D828), grep in_loop / loop_threshold in the code: no earlier threshold input. The off-shellness slot (experiment.py
+      _setup_offshell_masks) is the convention reused.'
+    measure: 'Exit code 0 of scripts/job_config_smoke_cpu.sh (2 steps, validation, sigma stage, plots, 2000 events per pool);
+      the log lines ''loop_threshold_inputs: <pool>: cuts (pair, slots, sqrt threshold GeV) ...'' per pool and ''loop_threshold_inputs
+      ON: 1 order column(s)''.'
+    check: 'tests/test_loop_threshold.py (5 pass at 06e4b0e8c): hand-built loop graphs give the s-channel top-pair cut of
+      a top bubble at 2 m_t, the three cuts of a top triangle, none for a massless box, none for a b pair under the massless-b
+      override; synthetic events give s - 4 m_t^2 (1 - 4 m_t^2/s dimensionless) when the pool''s range straddles 2 m_t and
+      0 when not. CC site read: the four sidecars carry loop diagrams (d d~ 11 with top lines, Z g 19 with top lines, Z Z
+      8 with only u and g lines, t t~ 11 with top lines).'
+    fixed: fixed_params of sweep/sweep_config_ltumk_shstd_scrvbsrch_uubar_ddbarg_qcdborn_nlo_d4.yaml (lgatr_slim 8 blocks,
+      HETEROSC, sign head, offshell_per_event, target_over_born), data.processes_file=recipes/loop_r_threshold_check.yaml
+      (the four pools at their stored windows), data.loop_threshold_inputs=true, loop_threshold_pairs=[[6,6]] (default); smoke
+      sizes of the script (2000 events per pool, batch 64, 2 steps).
+    control: 'None read (launch-path check); the expected cut lists are the control: d d~ and Z g keep one s-channel top-pair
+      cut on the final pair (2 m_t inside 25-1000 and 96-1000 GeV), Z Z none (no massive loop line), t t~ none (its window
+      starts at 345.00000001725 > 2 x 172.49996; its t-g cuts sit at fixed m_t^2).'
+    seeds: seed 42, one job
+    outcome: 'YES: exit 0, the per-pool lines match the expected cuts, one extra order column; the switch goes to the matched-test
+      design. NO: a crash or a different cut list; the log is read, the code fixed (inside D828) and the check rerun.'
+    sources: D821, D828; limits.json @7429a9f1e for the pair [[6,6]]; CLAUDE.md Clusters and jobs (launch-path CPU check);
+      analysis/loop_r/limits.py POOLS for the windows.
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
