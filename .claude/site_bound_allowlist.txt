@@ -2,3 +2,6 @@
 scripts/job_delete_debris.sh
 scripts/job_prune_dryrun.sh
 scripts/job_disk_inventory.sh
+scripts/job_audit_pools.sh
+scripts/job_pool_audit.sh
+scripts/job_config_smoke_cpu.sh
