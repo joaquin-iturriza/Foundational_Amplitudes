@@ -31,6 +31,13 @@ def test_step_rate_formula_passes():
     assert kf.hits_in_lines([f]) == []
 
 
+def test_build_skips_one_loop_benchmark():
+    import inspect
+    src = inspect.getsource(kf.build)
+    assert "ours_site.json" in src and "data/foundational/2-loop" in src and '"data/**/*.json"' not in src
+    assert kf.hits_in_diff("+++ b/a\n@@ -0,0 +1 @@\n+x = 1.2345678901\n") == []   # a one-loop value, unlisted: passes
+
+
 def test_absent_list_passes_with_warning():
     old, kf.LIST = kf.LIST, os.path.join(D, "none.txt")
     try:

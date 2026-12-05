@@ -5,7 +5,7 @@
     python3 tools/kit_forbidden.py staged|push     check the staged diff / the commits a push would send (exit 2 = refused)
 
 Scope (D808): only the two-loop datasets KIT sent on 2026-12-04 (foundational.zip) and results derived from them.
-Sources: floats of the json under backups/kit_2026-12-04/ derived/, data/ and figs/*.data.json, and the decimals of
+Sources: floats of the json under backups/kit_2026-12-04/ derived/ (not ours_site.json: one-loop benchmark), data/foundational/2-loop/ and figs/*.data.json, and the decimals of
 notes_kit_twoloop.txt. The earlier benchmark sets (kit_vb_limits.json, vb_limits/, V/B fits) are not confidential and
 not listed. Only strings with at least 8 significant digits are listed (repr, %.10g, %.8g), minus every token also written in our tracked files at HEAD or in runs/, so short common numbers
 never match. Used by .claude/hooks/kit_value_guard.py and tools/plan.py.
@@ -61,8 +61,10 @@ def _ours():
 def build():
     vals = {}     # string -> the backups/ file it came from
     cand = []
-    for pat in ("derived/*.json", "data/**/*.json", "figs/*.data.json"):
+    for pat in ("derived/*.json", "data/foundational/2-loop/*.json", "figs/*.data.json"):
         for p in glob.glob(os.path.join(DIR, pat), recursive=True):
+            if os.path.basename(p) == "ours_site.json":     # D808: KIT one-loop benchmark values, not confidential
+                continue
             with open(p) as f:
                 cand += [(x, os.path.relpath(p, DIR)) for x in _floats(json.load(f))]
     with open(os.path.join(DIR, "notes_kit_twoloop.txt")) as f:
