@@ -661,6 +661,8 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
             rats.append(np.where(t > 0, q / t, np.nan))   # every bin with true events
     if ratio == "auto":
         ratio = ratio_range(rats)
+        if log_ratio and ratio[0] <= 0:   # 1 - w <= 0 has no log axis: the multiplicative range 1/(1+w) to 1+w
+            ratio = (1 / ratio[1], ratio[1])
     for m, rat in zip(models, rats):
         st = m.get("style", {})
         ax.stairs(np.asarray(m["pred"], float), np.asarray(m["edges"], float), label=m["label"], **st)

@@ -33,5 +33,15 @@ def test_ratio_range():
     assert ps.ratio_range([np.full(10, 3.0)]) == (0.0, 3.0)
 
 
+def test_log_ratio_wide():
+    """a log ratio axis whose auto range reaches 1 - w <= 0 (an empty predicted bin) takes 1/(1+w) to 1+w"""
+    e = np.arange(4.0)
+    m = dict(label="m", edges=e, truth=np.array([5, 5, 5]), pred=np.array([0, 15, 15]))
+    fig, ax = ps.figure()
+    r = ps.true_pred_hist(ax, [m], log_ratio=True)
+    lo, hi = r.get_ylim()
+    assert 0 < lo < 1 / 3 and hi > 3
+
+
 if __name__ == "__main__":
-    test_true_pred_hist(); test_ratio_range(); print("ok")
+    test_true_pred_hist(); test_ratio_range(); test_log_ratio_wide(); print("ok")
