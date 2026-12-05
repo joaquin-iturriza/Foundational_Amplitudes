@@ -152,7 +152,7 @@ def read():
             s, f = cells.get(f"{na}/d{k}"), cells.get(f"{da}/d{k}")
             if not (s and f and s["seed42_med_abs_ln"]):
                 continue
-            band = max(c["med_abs_ln"]["max"] / c["med_abs_ln"]["min"] for c in (s, f))   # the larger seed band
+            band = s["med_abs_ln"]["max"] / s["med_abs_ln"]["min"]   # the NLL cell's 3-seed max/min (D837 design)
             for key, r in (("s42", s["seed42_med_abs_ln"] / f["seed42_med_abs_ln"]),
                            ("median", s["med_abs_ln"]["median"] / f["med_abs_ln"]["median"])):   # 3-seed medians (step 29)
                 comp[f"{na}_over_{da}_{key}/d{k}"] = {"ratio": r, "band": band,
