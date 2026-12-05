@@ -86582,6 +86582,11 @@ entries:
       handles loops"'
     blocks: nothing
     blocks_steps: []
+    answered_at: '2026-12-05T00:35:33+00:00'
+    decision: D824
+    withdrawn_at: '2026-12-05T00:35:33+00:00'
+    withdrawn_why: colour-correlated Borns for the 35 multi-colour processes are part of making the approved loop preprocessing
+      work; made, not asked
   owner:
     agent: af7b2292c131df24a
     state: working
