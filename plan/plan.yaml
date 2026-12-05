@@ -31116,6 +31116,18 @@ entries:
       h). Queues 2026-12-05 ~09:20 (site pick FA --jobs 6 --hours 1): CC 0 free GPUs, ~9.3 h wait, 20 of mine queued; lxplus
       ~27.9 h; Jean Zay unreachable. Step 26''s final_B six runs are pending 14 h on Resources (they appear in loop_r''s OVERRUN
       E17893).'
+  - at: '2026-12-05T08:20:40+00:00'
+    text: '2026-12-05 ~09:40 step 28: fine-tune-only CPU checks passed: t t~ FA-ccin2p3-88297869 and u u~ g FA-ccin2p3-9d27d150,
+      KIT_DONE rc=0 with target_stats=parent_shared (log: ''parent_shared: the parent''s shared standardization, means [-3.303],
+      sigma 5.473''), sigma stage, preds_val/test/train.npz, plots_0, final model; their events E18080/E18087 were acked by
+      the supervisor. They ran KIT_NO_SCORE=1, so the kit_predict readout is checked on the same two run dirs by score-only
+      CPU jobs FA-ccin2p3-794c06a8 (t t~) and FA-ccin2p3-513716a7 (u u~ g); the first pair FA-ccin2p3-6ed7b1ce/39c49339 failed
+      at once (''no parent config runs/catalog_v4_long/...trial_1262'': A_ft score-only needs KIT_PARENT; resubmitted with
+      it). The t t~ Maitre fine-tune reference hp1986 cannot be regenerated: its config has fine_tune.target_stats=own, refused
+      by experiment.refuse_per_process_std (D746, experiment.py:294); the model is not on CC, nor lxplus cc_moved/runs. Its
+      per-stratum evaluate.py scores survive (kit_fig_A_hpo_ftsearch.json), so the revised design reads t t~ against it in
+      log-MSE (bar b^2) and in median |ln ratio| against the Maitre scratch softpair. Revision drafted (scratchpad d28_rev.sh),
+      to record once the score checks pass.'
   step_waits:
     '27': step 26's rerun models (kit_final_uugg best trial)
     '26': FA-ccin2p3-493cb709 FA-ccin2p3-b616464c FA-ccin2p3-a6afa204 FA-ccin2p3-26fa9c23 FA-ccin2p3-0b56298f FA-ccin2p3-c8db722f
