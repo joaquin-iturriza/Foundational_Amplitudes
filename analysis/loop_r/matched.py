@@ -128,6 +128,11 @@ def read(step):
                             c.setdefault(f"{rn}/{i}", {})[s] = v
                     if proc == "uubar_ddbar_qcdborn_nlo":   # the 2 m_t window itself (step 5's read)
                         c.setdefault("W_2mt", {})[s] = window_med(reg["sqrt_shat"], ad, W)[0]
+                        x = reg["sqrt_shat"]   # 10-GeV bins around 2 m_t (step 12's contrast, step 5's arms)
+                        e = np.arange(245.0, 446.0, 10.0)
+                        i = np.digitize(x, e) - 1
+                        for j in range(len(e) - 1):
+                            c.setdefault(f"shat10/{j}", {})[s] = float(np.median(ad[i == j])) if (i == j).any() else None
                     if step == "2" and proc == "uubar_ddbar_qcdborn_nlo" and a == "vb":   # step 12's contrast
                         # read with and without the events whose truth was the sign head's abslog floor (|V/B| below
                         # the train pool's 1% quantile), which pile up where V/B crosses zero, near 2 m_t
@@ -143,10 +148,6 @@ def read(step):
                         c.setdefault("n_floored_W_N_C", {})[s] = [int((fl & m).sum()) for m in (
                             (x >= W[0]) & (x < W[1]), ((x >= N[0][0]) & (x < N[0][1])) | ((x >= N[1][0]) & (x < N[1][1])),
                             (x >= WC[0]) & (x < WC[1]))]
-                        e = np.arange(245.0, 446.0, 10.0)
-                        i = np.digitize(x, e) - 1
-                        for j in range(len(e) - 1):
-                            c.setdefault(f"shat10/{j}", {})[s] = float(np.median(ad[i == j])) if (i == j).any() else None
         keys = sorted({key for a in cells for k in cells[a] for key in cells[a][k]
                        if not key.startswith(("ln_rho", "n_W_N", "n_floored", "shat10/"))})
         comp = {f"{a}_vs_{b}": {key: compare(cells, a, b, key) for key in keys} for a, b in st["pairs"]}
@@ -287,6 +288,29 @@ def plot(step):
                 if yl:
                     spec.update(ylabel=yl, ratio_label=rl)
                 _draw(spec, f"m{step}_truepred_{proc}_{vn}_d{k}")
+        if step == "5":   # the threshold input against V/B: in the 2 m_t window against D_train, and 10-GeV bins around it
+            recs = []
+            for a in st["arms"]:
+                for k in KS:
+                    v = _med(C.get(a, {}).get(str(k), {}).get("W_2mt", {}))
+                    if v:
+                        recs.append({"arm": a, "x": 10 ** (k / 2), "y": v[0], "yerr": v[1]})
+            _draw({"kind": "metric", "records": recs, "process": LAB[proc], "arms": arms,
+                   "xlabel": DLAB, "ylabel": YLAB, "xscale": "log", "yscale": "log"}, f"m5_W2mt_vs_D_{proc}")
+            cen = np.arange(250.0, 441.0, 10.0)
+            for k in (4, 8):
+                recs = []
+                for a in st["arms"]:
+                    c = C.get(a, {}).get(str(k), {})
+                    for j, x in enumerate(cen):
+                        v = _med(c.get(f"shat10/{j}", {}))
+                        if v:
+                            recs.append({"arm": a, "x": x, "y": v[0], "yerr": v[1]})
+                _draw({"kind": "metric", "records": recs, "process": LAB[proc], "process_loc": "lower right",
+                       "arms": arms,
+                       "xspan": {"lo": W[0], "hi": W[1], "label": r"$|\sqrt{\hat s}-2m_t|<10$ GeV"},
+                       "xlabel": r"$\sqrt{\hat s}$ [GeV]", "ylabel": YLAB, "yscale": "log", "room": True},
+                      f"m5_shat10_{proc}_d{k}")
         if step == "2" and proc == "uubar_ddbar_qcdborn_nlo":   # step 12: the V/B arm's error around 2 m_t
             cen = np.arange(250.0, 441.0, 10.0)
             recs = []
