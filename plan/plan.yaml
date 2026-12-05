@@ -88283,6 +88283,28 @@ entries:
       half-width of ln rho_C over the 15 runs; control window <- chosen with no internal threshold (only 2 m_t = 345 GeV below
       1 TeV in the u u~ -> d d~ loops: step 5''s launch check FA-ccin2p3-4c4d0a55 found one top-pair cut); b = 4.24 <- kit_benchmark''s
       measured seed spread (kit_zoom_spread.json, its step-30 verdict); 100 GPU-h <- D824, D825'
+    fix_at: '2026-12-05T05:38:48+00:00'
+    fix: 'Parts (a) and (b) pass: the amended K-readout check (check_k_readout.py @2957290b0) leaves out only events at either
+      arm''s abslog floor and requires the rest to agree to 1e-6 (re-read ccj_2e4809ab6c5b: 4.2e-7); the step-3 run lines
+      match each lr_kfac search''s best in sweeps_local driver_state (e.g. c c~ g d8 lr 0.00905, batch 78, 16000 steps); job_seed_batch.sh
+      / run_fixed_hp.py already ran step 2''s V/B runs cleanly (FA-jeanzay-efecd550 SEED_DONE); step 3''s six CPU launch checks
+      passed (09083d57, 935ec530, 0ab357fc, 9be552f3, d8d28ed0, b1281bac); measured c c~ g d7/d8 time 20 min on A100 (FA-jeanzay-0bedc4d2)
+      is well under the 00:55 limit. Three fixes before the batch goes out. (1) Part (d), only the asked axis moves / inherited
+      settings: KIT_PARENT=defaults builds the config from today''s config/, and since 18899982 ran, commit 79c1f0257 (2026-12-05
+      02:19) added data.diagram_skip_loop_lines=null, which is on for new runs. KIT t t~ runs use offshell_per_event=true
+      and use_diagrams=true (e.g. kit_A_ee_tt_virt_finite_n3162_t8500_fairnlo_vb_d3162/config.yaml). So the K arm can get
+      different off-shellness masks from 18899982 as well as K. Fix: pass data.diagram_skip_loop_lines=false, as matched_runs.py
+      does for step 2, and have the CPU check dump the config (Hydra --cfg job) and list every key that differs from 18899982''s
+      config.yaml, which should be only target_loop_factor and the tag. (2) Part (d), the readout comes from the job config:
+      the CPU check must show that K is not 1 on the KIT rows. Log K''s range on the train rows and on the deepest threshold
+      stratum scored by kit_predict, expecting K close to C_F pi^2/beta there. If the top pair is not recognised, K is silently
+      1 and the arm equals V/B, which would read as level and send the run into the K search for nothing. (3) Part (c), the
+      measure must respond to what it tests: the step-2 V/B runs train with the sign head, so events with |V/B| below the
+      arm''s 1% floor have the floor as their target (this entry''s 07:30 finding). The truth median of V/B falls to 0.094
+      in 345-355 GeV, so the window W is where floored events pile up. A raised med|ln(V_pred/V_true)| there can come from
+      the floor, which a threshold input cannot fix. Fix: per run, count events below the arm''s floor in W, N and the control
+      window C, and read rho both with and without them; the YES that sends work to step 5 must hold with them left out, and
+      the counts go in the report. No change to seeds, bars or cost.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
