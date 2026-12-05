@@ -503,11 +503,11 @@ TICKS = {"ymin": {"*": [0.1, 0.2, 0.4], "v4_epem_ccxg_nlo": [0.02, 0.05, 0.1, 0.
          "xg": {"*": [0.2, 0.5, 1.0], "v4_epem_ccxg_nlo": [0.3, 0.5, 1.0]}}
 
 
-def _recs(b, key, arm, panel=None, sx=1.0, stat="q50"):
-    """binned medians (stat "q50") or means ("mean") with the 16-84% band as records of tools/plot.py"""
+def _recs(b, key, arm, panel=None, sx=1.0):
+    """binned medians with the 16-84% band as records of tools/plot.py"""
     out = []
     for i, x in enumerate(b["x"]):
-        y = b[f"{key}_{stat}"][i]
+        y = b[f"{key}_q50"][i]
         r = {"arm": arm, "x": x * sx, "y": y, "yerr": [max(y - b[f"{key}_q16"][i], 0), max(b[f"{key}_q84"][i] - y, 0)]}
         if panel is not None:
             r["panel"] = panel
@@ -583,7 +583,7 @@ def plot():
 
 def plot_forward():
     """the forward (Regge) read: V/B and V/B less its candidate universal term against L = ln(s_hat/|t|) (resp. |u|),
-    one panel per process and side; the bin means (the fits are least squares) with the 16-84% band; on Z Z and the
+    one panel per process and side; the bin means (the fits are least squares) with their standard errors; on Z Z and the
     d d~ t side also V/B less the double log alone, with its least-squares line b L + c over the fit window"""
     d = json.load(open(OUT))
     arms = {"c0": {"label": r"$V/B$", "color": "blue", "marker": "o"},
@@ -600,8 +600,9 @@ def plot_forward():
         b = f.get("L_bins_" + side)
         if not b:
             continue
-        for key in keys:
-            recs += _recs(b, key, key, len(panels), stat="mean")   # the fits are least squares: means
+        for key in keys:   # the fits are least squares: bin means with their standard errors (a mean may sit outside [q16, q84])
+            recs += [{"arm": key, "panel": len(panels), "x": x, "y": y, "yerr": e}
+                     for x, y, e in zip(b["x"], b[key + "_mean"], b[key + "_sem"])]
         if lin:   # the straight line over the fit window L > ln(1/FWD_Y)
             c = f["fit_" + side]["lin_" + lin]
             recs += [{"arm": "lin", "panel": len(panels), "x": float(x), "y": float(np.polyval(c, x))}

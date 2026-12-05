@@ -1,0 +1,3 @@
+# plan loop_r step 3: the soft-arm matched test's target, u u~ -> Z g one loop (a q q~ g Born, exact colour); the D grid trains on prefixes of this train split (data.train_subsample), val and test fixed. The existing uniform pools (Born sidecars on CC, read by analysis/loop_r/limits.py).
+processes:
+  - {name: uubar_Zg_nlo, sqrts: [96, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
