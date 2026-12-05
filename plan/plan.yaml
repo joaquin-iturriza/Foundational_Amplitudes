@@ -87804,3 +87804,14 @@ entries:
       analysis/loop_r/data/limits.json, config/amplitudes.yaml, tools/plot.py
     unsent: the loop_transfer_uudd runs quoted by the check belong to that entry's owner, not to loop_r
     written: '2026-12-05T00:02:37+00:00'
+  findings:
+  - at: '2026-12-05T01:49:20+00:00'
+    text: 'Step 8 done, design''s YES on every pool: colour-correlated Born sidecars <pool>.cc_born.npy written on CC for
+      355 pools of 144 entries (142 refused by the closed form + the 2 controls), 4.042M rows, all evaluated, every pool ok
+      (CC_BORN lines of FA-ccin2p3-f6369183, -7d3b65d2, -ab0a0f65, -0c70f240, -ecf05e86, -7939e0f3, -01586f5f, -84ce4910,
+      each CC_BORN_DONE all ok; tools/colour_born.py @db9ca22ea). Maxima over all pools: colour conservation |sum_J T_I.T_J|
+      4.4e-14, Casimir 5.2e-14, <M0|M0>/m2 spread 2.0e-14, C0 vs MadGraph 1.1e-15 (bars 1e-10, 1e-10, 1e-9, 1e-12); |m2/Born
+      sidecar - 1| at most 3.1e-13 on the 195 pools with a Born sidecar (bar 1e-10); controls u u~ -> d d~ and u u~ -> Z g
+      closed form at most 2.2e-15 on 9 pools (bar 1e-12). Jobs 0.08-0.41 h submit to end against the 0.6 h target. Read by
+      loop_factor(cc=) through experiment._cc_born_of_pool (85ec19819); independent re-read from the arrays, tools/colour_born.py
+      --report, submitted as CC CPU job ccj_dbab941a39dc, not read yet.'
