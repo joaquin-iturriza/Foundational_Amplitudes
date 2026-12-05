@@ -67,7 +67,9 @@ def group_probes(reach, twins):
 def read_dir(d):
     """{probe: (t, q)} of one zero_shot_parent.py --save-dir folder."""
     r = {}
-    for f in sorted(glob.glob(os.path.join(d, "*.npz"))):
+    for f in sorted(glob.glob(os.path.join(d, "**", "*.npz"), recursive=True)):   # job_catalog_v3_short.sh: <dir>/<axis>/<probe>.npz
+        if ".prev_" in f:   # an earlier job's reads, moved aside by the job
+            continue
         with np.load(f) as z:
             r[os.path.basename(f)[:-4]] = (z["t"].astype(float), z["q"].astype(float))
     return r
@@ -85,7 +87,8 @@ def analyse(reads, groups, rng):
     res, recs, deltas = {"groups": {}}, [], {}
     for gi, (k, lab, _) in enumerate(GROUPS):
         res["groups"][k] = {"label": lab}
-        for c in CELLS:
+        for c in [c for c in CELLS if reads.get(c)]:   # a cell not read yet is left out (Daniel's follow)
+            SEEDS = sorted(reads[c])
             probes = [p for p in groups[c.split("_")[0]][k] if all(p in m[c][s] for s in SEEDS)]
             missing = [p for p in groups[c.split("_")[0]][k] if p not in probes]
             lm = np.array([np.mean([np.log10(m[c][s][p]) for s in SEEDS]) for p in probes])
@@ -102,16 +105,18 @@ def analyse(reads, groups, rng):
             deltas.setdefault(k, []).append(delta_record(c, d))
         for cat in TRAIN:
             qn, pid = cat + "_qn", cat + "_pid"
+            SEEDS = sorted(set(reads.get(qn, {})) & set(reads.get(pid, {})))   # seed-matched replicas
             pr = [p for p in groups[cat][k] if all(p in m[a][s] for a in (qn, pid) for s in SEEDS)]
-            if not pr:
+            if not pr or not SEEDS:
                 res["groups"][k][cat + "_D"] = {"n": 0}
                 continue
             per = np.array([np.mean([np.log10(m[pid][s][p]) - np.log10(m[qn][s][p]) for s in SEEDS]) for p in pr])
             D = float(np.median(per))
             lo, hi = boot_median(per, rng)
             Ds = [float(np.median([np.log10(m[pid][s][p]) - np.log10(m[qn][s][p]) for p in pr])) for s in SEEDS]
-            spread = float(np.std(Ds, ddof=1))
-            v = "same" if lo <= 0 <= hi else ("differ" if abs(D) > spread else "not resolved at 3 seeds")
+            spread = float(np.std(Ds, ddof=1)) if len(Ds) > 1 else None   # one seed: no spread yet
+            v = ("same" if lo <= 0 <= hi else "interval excludes 0; seed spread not yet measured" if spread is None
+                 else "differ" if abs(D) > spread else f"not resolved at {len(Ds)} seeds")
             res["groups"][k][cat + "_D"] = {"n": len(pr), "D": D, "ci95": [float(lo), float(hi)],
                                            "D_per_seed": Ds, "seed_spread": spread, "verdict": v}
     return res, recs, deltas
@@ -176,8 +181,8 @@ def main():
         c, s = cs.split(":")
         reads[c][int(s)] = read_dir(d)
     gone = [f"{c}:{s}" for c in CELLS for s in SEEDS if s not in reads[c]]
-    if gone:
-        sys.exit("missing reads: " + " ".join(gone) + " (the design reads all four cells at seeds 42-44)")
+    if gone:   # D834's first read: catalog_v4 at seed 42 alone; the rest follows as its runs finish
+        print("PARTIAL read, not yet read: " + " ".join(gone))
     reach = json.load(open(f"{HERE}/data/embed_reach.json"))
     twins = json.load(open(f"{ROOT}/analysis/catalog_daniel/heldout_twins.json"))
     groups = group_probes(reach, twins)
@@ -191,7 +196,7 @@ def main():
             r = res["groups"][k][cat + "_D"]
             if r.get("n"):
                 print(f"{lab:24s} {cat:4s} n={r['n']:3d} D={r['D']:+.3f} [{r['ci95'][0]:+.3f},{r['ci95'][1]:+.3f}]"
-                      f" seed spread {r['seed_spread']:.3f}: {r['verdict']}")
+                      f" seed spread {r['seed_spread']}: {r['verdict']}")
 
 
 if __name__ == "__main__":
