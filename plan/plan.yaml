@@ -81965,6 +81965,17 @@ entries:
       spread.'
     sources: 'Joaquin''s words 2026-12-05, D364, D488, D613 (delta plots), D646, D695, D744; thresholds: paired bootstrap
       95% and the measured seed spread of the compared quantity (this design)'
+    passed_at: '2026-12-05T12:02:34+00:00'
+    reviewer: 'Re-check of step 11 after FIX. Analysis only on step 6''s reads (qn_only ~6 GPU-h eval on Joaquin''s yes, D646).
+      Control: pID cell against QN cell per catalogue (D695). Check 2: results.tex ''Particle encoding.'' pidqn_lnmed @ae43b365a,
+      R 0.94 [0.92,0.98] held-out, 0.79 [0.71,0.86] HD, 1.16 [1.09,1.22] H3, i.e. |log10 R| 0.03-0.10 above its bootstrap.
+      Check 3: the bar is now on the compared quantity D (paired bootstrap 95% over probes plus the seed spread of D over
+      3 seed-matched replicas), not the per-probe spread 0.034-0.096 (dan_on_v4_seed_spread.json). Groups fixed by rule; Daniel''s
+      new processes apart; delta plots and sampling stated. Searched: results.tex pid/quantum/interpolat/relabel, the entry,
+      decisions D364 D488 D646 D695 D744. Notes for the tool: (a) report the case where the interval excludes 0 but |D| is
+      within the seed spread as ''not resolved at 3 seeds'', not as either verdict; (b) the qn_only b probes against the relabel
+      control are different processes, so use an unpaired bootstrap of the two medians there, and report the region between
+      YES and NO as unresolved.'
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
