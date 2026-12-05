@@ -194,11 +194,13 @@ DLAB = r"training events $D_{\rm train}$"
 
 
 def _med(vals):
-    """(3-seed median, [median - min, max - median]) of {seed: value}; None when a seed has no value."""
-    v = [x for x in vals.values() if x is not None]
-    if not v:
+    """(3-seed median, [median - min, max - median]) of {seed: value}; None for a cell no seed reached (an arm or D the
+    step does not have). A cell with some but not all of SEEDS finite is refused, never drawn as a 3-seed point."""
+    v = np.asarray([np.nan if x is None else x for x in vals.values()], float)
+    if not len(v):
         return None
-    v = np.asarray(v, float)
+    if len(v) < len(SEEDS) or not np.isfinite(v).all():
+        raise ValueError(f"cell with {int(np.isfinite(v).sum())} of {len(SEEDS)} seeds finite: {vals}")
     m = float(np.median(v))
     return m, [m - float(v.min()), float(v.max()) - m]
 
