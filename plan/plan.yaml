@@ -81083,6 +81083,16 @@ entries:
       naming the work, under 100 GPU-h); noise d: hp757 near-replicate (this design); 0.15 s/step reprice: step 8''s passed
       design; 0.22 s/step = (8.7 h - 0.6 h)/134156 steps; extension factor 3: dyhpo_sampler.check_and_extend_ranges and the
       results.tex precedents'
+    passed_at: '2026-12-05T02:13:54+00:00'
+    reviewer: 'Re-check of step 10 (lr searches extended to [c,27c], 6 trials, waves 3,2,1, identical in four cells, git show
+      0ac86b7a8). Check 2: start-ups move best val_loss_no_reg by 0.205 (v4 QN) / 0.177 (v4 pID) across [c,9c], 0.050/0.046
+      between the top two (lr_search_read.json confirmed). Check 3: noise d = |L(0.00868)-L(0.00838)| from the queued same-seed
+      near-replicate hp757 in both v4 cells, larger d used, every call (interior, plateau, best at 27c) read against it. Check
+      4: jump list descriptive only; 0.22 s/step = (8.7-0.6) h / 134156 steps; no automatic second extension, goes to Joaquin
+      with cost, entry ~205 vs D724 ~135 stated. Check 15: CC rate 0.138 measured; first lxplus and JZ-60G trial read ~30
+      min in, site dropped above 0.15. Check 12: finish ~12-06 midday (v4), ~12-07 morning (Daniel). Searched for check 5:
+      extend_sweep, window''s top, top/upper edge, 27c, 9c, seed spread, seed-to-seed in results.tex; plan show catalog_case;
+      decisions D696 D724 D769 (precedents l.10392, l.15699, fig:ladder_transfer_all cited).'
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
