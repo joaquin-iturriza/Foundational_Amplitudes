@@ -28,7 +28,7 @@ ccin2p3:
     mem:       32G                 # MANDATORY here; a job without --mem is rejected
     max_cpus_per_gpu: 5            # "Max allowed cpus per gpu (v100): 5"
     partition_gpu_mem: {gpu_v100: 32G, gpu_h100: 94G}   # --hdr=--gpu-min-mem=80G keeps only gpu_h100 (H100 NVL)
-    exclude: ccwgslurm0106         # /dev/shm full: every job dies at DataLoader SemLock in 20 s (2026-12-03 21:04-21:14); sweep/drive.py passes it as --exclude; drop when the node is fixed
+    exclude: ccwgslurm0106         # /dev/shm full: every job dies at DataLoader SemLock in 20 s (2026-12-03 21:04-21:14); site submit and sweep/drive.py pass it as --exclude; drop when the node is fixed
   cpu:                             # CPU-only work (dataset prebuild): no GPU hours
     partition: htc
     account:   lpnhe
@@ -57,6 +57,7 @@ jeanzay:
     account:   itg@a100
     constraint: a100
     gpu_flag:  "--gres=gpu:{n}"
+    exclude: jean-zay-iam46        # CUDA illegal memory access in 3 unrelated jobs on its A100s (FA-jeanzay-531e84a0, -466c9bd6, -6a5a8fef, 2026-12-05) while their twins ran clean elsewhere; site submit and drive.py pass it as --exclude; drop when the node is fixed
     # no qos, no mem: Jean Zay rejects both. Host RAM scales with --cpus-per-task.
   cpu:
     partition: prepost               # weight 0: does not touch the GPU allocation
