@@ -903,6 +903,7 @@
   }
  ],
  "process": "$u\\bar u\\to d\\bar d$",
+ "process_loc": "lower right",
  "arms": {
   "d4": {
    "label": null,
@@ -956,6 +957,5 @@
  "ylabel": "$\\mathrm{med}\\,|\\ln(|V|_{\\rm pred}/|V|_{\\rm true})|$",
  "yscale": "log",
  "room": true,
- "out": "/home/joaquin/work/FA/analysis/loop_r/figs/m2_step12_shat10_vb",
- "process_loc": "lower right"
+ "out": "/home/joaquin/work/FA/analysis/loop_r/figs/m2_step12_shat10_vb"
 }
