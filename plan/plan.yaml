@@ -89315,6 +89315,12 @@ entries:
     units: null
     start: '2026-12-05T10:44:40+00:00'
     at: '2026-12-05T10:44:40+00:00'
+  - batch: m5_threshold_runs
+    wall_h: 0.1
+    jobs: 30
+    units: null
+    start: '2026-12-05T12:00:14+00:00'
+    at: '2026-12-05T12:00:14+00:00'
   handoff:
     state: '2026-12-05 ~11:50 CET, owner abfdceb8e7201e594 closing near 230k context. Step 11 DONE (finding ~11:00): KIT t
       t~ V/(BK) FA-ccin2p3-c44be0d9 against V/B FA-ccin2p3-18899982, median |ln(V_pred/V_true)| bulk 3.35e-5 vs 1.46e-4 (R
