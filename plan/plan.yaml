@@ -71948,6 +71948,12 @@ entries:
       Fixed with find -print0 | xargs -0r ls -t (backup site_runends.py.bak-20261205-emptyfind), tested on a no-match and
       a match directory. The four trials run as FA-ccin2p3-cd2341e9, 869096e5, e9184b7f, 9725cd1a. CC submissions are being
       spread by the GPU-budget gate''s 60-min window (16 refusals retried by drive.py; item est 325 GPU-h).'
+  - at: '2026-12-05T23:00:55+00:00'
+    text: '2026-12-06. E19135-E19146: 12 more of the 22:50 quota-killed Jean Zay jobs (54e28e55 2dd86ff5 d41f8e36 65eaf56e
+      f2448de4 f9f0cd17 704961e8 55757648 c92987d2 1a6f1eed cdf1c564 2a159ebd), each ''never wrote a log'' (site logs), same
+      misread SyntaxError as E19147-E19150 (supervisor find bug, fixed). All already requeued at 23:27 to CC (driver_state.json):
+      0f75a9d4 2cecd905 fa9ffb10 1d9090fc 5117e291 818a088d 9997ea09 3921a3dd 65fea72a d0fb33df bb6d16a1 38bf9c6e. The 17th
+      lost job, FA-jeanzay-4ce69a0b, is requeued as FA-ccin2p3-81efde21; its event had not come at 00:10.'
   step_waits:
     '18': 'detach zngarch_lloca_ext: the extended LLoCa search (16 trials) then zngarch_launch.py lloca; and the slim chain
       zngarch_prod6'
