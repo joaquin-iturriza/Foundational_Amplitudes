@@ -86563,11 +86563,14 @@ entries:
   evidence:
     runs:
     - ccj_17f1ee9dfc09
+    - ccj_451d9f893edb
     - ccj_85dd72949ed7
-    commit: 9cb2ad1a3
+    commit: 7b1841882
     paths:
     - analysis/loop_r/data/limits.json
+    - analysis/loop_r/data/limits_soft.json
     - analysis/loop_r/figs/forward.png
+    - analysis/loop_r/figs/soft_switch.png
     - analysis/loop_r/figs/threshold.png
     - analysis/loop_r/limits.py
     - loop_factor.py
