@@ -90647,6 +90647,16 @@ entries:
       at the baseline HPs (W level), so the design''s next attempt runs: the same single-fidelity DyHPO lr search for the
       threshold arm per D as its V/B sibling, best against best. Figures figs/m5_W2mt_vs_D, m5_shat10_d8 (and _d4), m5_med_vs_D,
       m5_region_*, m5_truepred_* (_uubar_ddbar_qcdborn_nlo).'
+  - at: '2026-12-05T18:39:05+00:00'
+    text: '2026-12-05 ~20:50 CET (owner ad630e5f37ceaccc5). Step 12 branch (d), float64 pairs on our pools read (curves.py
+      collect/read/pairs --step 2d @128e4f4d7 -> analysis/loop_r/data/pairs_step2d.json; eval_delta FA-ccin2p3-9a0ffb0c/-741a32bb/-e6d251de
+      COMPLETED, outputs copied CC -> Jean Zay, E18877). D_train 10^4, float64, TF32 off, 3 seeds, 3-seed medians of med|ln(V_pred/V_true)|
+      on the 5000 test events, V/B -> V/(BK), r = ln ratio, s = larger seed spread: u u~ -> d d~ 3.27e-4 -> 3.37e-4 r +0.03
+      s 0.30 level; u u~ -> Z Z 6.0e-5 -> 1.05e-4 r +0.56 s 0.18 K hurts; g g -> t t~ 3.13e-5 -> 4.79e-5 r +0.42 s 0.73 level;
+      train (2000 events) the same within 0.02 in r. No collapse (0 of 18; t_kept/T = 1.0 in all). float64 does not give K
+      the KIT gain on our pools: with the KIT ladder (K helps at every setting) step 12''s outcome stands at (a), the pools''
+      K content. Figure figs/m2d_pairs_d8 (KIT ladder layout). Step 13 driver launched (detach m13_thr_search_drive, configs
+      @ae00826cf).'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
