@@ -1,0 +1,103 @@
+{
+"kind": "metric",
+"out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/uuddg_mse_region_x_g_d4",
+"arms": {
+"scrvbsrch": {
+"color": "orange",
+"marker": "s",
+"label": "scratch, NLL$(\\mu,\\sigma)$"
+},
+"scrvbmse": {
+"color": "orange",
+"marker": "s",
+"open": true,
+"line": "--",
+"label": "scratch, MSE, then $\\sigma$"
+},
+"ftLvbsrch": {
+"color": "purple",
+"marker": "P",
+"label": "pretrained, NLL$(\\mu,\\sigma)$"
+},
+"ftLvbmse": {
+"color": "purple",
+"marker": "P",
+"open": true,
+"line": "--",
+"label": "pretrained, MSE, then $\\sigma$"
+}
+},
+"process": "$u\\bar u\\to d\\bar d g$, one loop",
+"xlabel": "$E_g/\\sqrt{\\hat s}$",
+"ylabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$",
+"yscale": "log",
+"xscale": "log",
+"legend": "upper left",
+"records": [
+{
+"arm": "scrvbsrch",
+"x": 0.18737420547599912,
+"y": 0.4737420057286225
+},
+{
+"arm": "scrvbsrch",
+"x": 0.34534288391032303,
+"y": 0.5647200605435236
+},
+{
+"arm": "scrvbsrch",
+"x": 0.4493109843514169,
+"y": 0.5726587259605506
+},
+{
+"arm": "scrvbmse",
+"x": 0.18737420547599912,
+"y": 0.3278748547298168
+},
+{
+"arm": "scrvbmse",
+"x": 0.34534288391032303,
+"y": 0.3943080519057058
+},
+{
+"arm": "scrvbmse",
+"x": 0.4493109843514169,
+"y": 0.3088593257307206
+},
+{
+"arm": "ftLvbsrch",
+"x": 0.18737420547599912,
+"y": 1.1000035241614308
+},
+{
+"arm": "ftLvbsrch",
+"x": 0.34534288391032303,
+"y": 0.5322755451538534
+},
+{
+"arm": "ftLvbsrch",
+"x": 0.4493109843514169,
+"y": 0.5181617939894764
+},
+{
+"arm": "ftLvbmse",
+"x": 0.18737420547599912,
+"y": 0.5580905897546109
+},
+{
+"arm": "ftLvbmse",
+"x": 0.34534288391032303,
+"y": 0.5657156534047646
+},
+{
+"arm": "ftLvbmse",
+"x": 0.4493109843514169,
+"y": 0.44237779509882524
+}
+],
+"ylim": [
+0.14413873441145114,
+5.734788970919719
+],
+"process_loc": "lower right"
+}
