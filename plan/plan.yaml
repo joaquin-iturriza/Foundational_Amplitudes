@@ -86554,6 +86554,16 @@ entries:
     10: 'Catalog extension (D828): once step 2''s matched test reads K better, train V/B/K (terms per process, switched soft,
       forward, colour-correlated Borns from step 8, threshold inputs where step 5''s read shows structure) on the catalog''s
       one-loop pools against plain V/B at the catalog''s HPs; designed after step 2''s read'
+    11: 'Loop-line defect in the diagram masks (found in step 5''s review, blocks any run of this entry on a one-loop pool
+      with offshell_per_event, target_propagators, use_pair_bias or use_diagram_virtuality): diagram_graphs.propagator_leg_sets
+      (diagram_graphs.py:87-125) does not skip the loop lines of one-loop sidecars, so a loop line''s leg set is every leg,
+      s_prop = 0 and its off-shellness is -M^2 (gg_ttbar_nlo''s top column takes it over the real t-channel top for most events,
+      since t - m_t^2 = -2 p_g.p_t); a top bubble''s two parallel edges give a fake top propagator at s. Fix written and tested
+      on branch loopline (a588b26a9, tests/test_loop_threshold.py::test_propagator_leg_sets_skip_loop_lines) but not mergeable
+      as is: it changes the inputs of the finished runs of 320 sweep configs on one-loop pools (tp3 pretraining incl. tp3_finale*,
+      every ltu/ltumk sweep) under rebuild_run and for fine-tunes from those parents. Land it behind a config key defaulting
+      to the corrected behaviour, with rebuild_run and fine-tunes from parents whose config lacks the key keeping the old
+      one (repo-reviewer''s suggestion); the owners of tp3 and loop_transfer_uudd told'
   done_when: null
   notes_ref: null
   match: lr_*,loopr_*
@@ -87266,6 +87276,12 @@ entries:
       if:
       - 'K better on the catalog: adopt it as the one-loop target'
       - 'not better: report per-process figures, keep V/B'
+    11:
+      feeds: whether the off-shellness and diagram inputs of one-loop runs are what they claim to be
+      if:
+      - 'fix lands behind the key: later one-loop runs of this entry use the corrected masks'
+      - 'the key cannot keep old runs reproducible: the choice between reproducing old runs and correcting new ones goes to
+        Joaquin with the affected run families'
   step_waits:
     '2': loop_transfer_uudd step 32 (ltu_vb_widen_drive)
     '5': agent a0e749b7fd9108efa
