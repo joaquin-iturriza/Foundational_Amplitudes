@@ -1,0 +1,156 @@
+{
+"kind": "metric",
+"out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/uuddg_msesrch_curve",
+"records": [
+{
+"arm": "scrvbsrch",
+"x": 100.0,
+"y": 0.5556363127393996,
+"yerr": [
+0.12313608387109898,
+0.030190938466755912
+],
+"n_seeds": 3
+},
+{
+"arm": "scrvbsrch",
+"x": 316.22776601683796,
+"y": 0.38325412116755553,
+"yerr": [
+0.0530358665033801,
+0.009984659270481866
+],
+"n_seeds": 3
+},
+{
+"arm": "scrvbsrch",
+"x": 1000.0,
+"y": 0.08981211808468738,
+"yerr": [
+0.0014625315062129635,
+0.0007434760277980207
+],
+"n_seeds": 3
+},
+{
+"arm": "ftLvbsrch",
+"x": 100.0,
+"y": 0.6569092350416792,
+"yerr": [
+0.046145874464787906,
+0.05036915646806084
+],
+"n_seeds": 3
+},
+{
+"arm": "ftLvbsrch",
+"x": 316.22776601683796,
+"y": 0.2875177688904418,
+"yerr": [
+0.038072112186200546,
+0.02759585233777273
+],
+"n_seeds": 3
+},
+{
+"arm": "ftLvbsrch",
+"x": 1000.0,
+"y": 0.08338960352965208,
+"yerr": [
+0.004595334797813128,
+0.008649360893413421
+],
+"n_seeds": 3
+},
+{
+"arm": "scrvbmsesrch",
+"x": 100.0,
+"y": 0.3470570011361709,
+"yerr": [
+0.0,
+0.0
+],
+"n_seeds": 1
+},
+{
+"arm": "scrvbmsesrch",
+"x": 316.22776601683796,
+"y": 0.15443446296190896,
+"yerr": [
+0.0,
+0.0
+],
+"n_seeds": 1
+},
+{
+"arm": "scrvbmsesrch",
+"x": 1000.0,
+"y": 0.08594001631336567,
+"yerr": [
+0.0,
+0.0
+],
+"n_seeds": 1
+},
+{
+"arm": "ftLvbmsesrch",
+"x": 100.0,
+"y": 0.7217459671100706,
+"yerr": [
+0.0,
+0.0
+],
+"n_seeds": 1
+},
+{
+"arm": "ftLvbmsesrch",
+"x": 316.22776601683796,
+"y": 0.2569839057166895,
+"yerr": [
+0.0,
+0.0
+],
+"n_seeds": 1
+},
+{
+"arm": "ftLvbmsesrch",
+"x": 1000.0,
+"y": 0.0929362084586294,
+"yerr": [
+0.0,
+0.0
+],
+"n_seeds": 1
+}
+],
+"arms": {
+"scrvbsrch": {
+"color": "orange",
+"marker": "s",
+"label": "scratch, NLL$(\\mu,\\sigma)$"
+},
+"scrvbmsesrch": {
+"color": "blue",
+"marker": "o",
+"line": "--",
+"label": "scratch, MSE, searched"
+},
+"ftLvbsrch": {
+"color": "purple",
+"marker": "P",
+"label": "pretrained, NLL$(\\mu,\\sigma)$"
+},
+"ftLvbmsesrch": {
+"color": "green",
+"marker": "D",
+"line": "--",
+"label": "pretrained, MSE, searched"
+}
+},
+"process": "$u\\bar u\\to d\\bar d g$, one loop",
+"legend": "lower left",
+"xlabel": "$D_{\\rm train}$",
+"xscale": "log",
+"yscale": "log",
+"ylabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$"
+}
