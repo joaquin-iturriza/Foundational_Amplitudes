@@ -11053,6 +11053,81 @@ Finale parents trained before this change carry the full rescale, so a compariso
   \label{fig:selres_support}
 % allow: 10^4 10^5 2 0.009 because they are the training sizes, the square of |M| and the threshold
 \end{figure}
+\subsection{One-loop $u\bar u\to d\bar dg$ at small $D$: the mean trained on MSE against the Gaussian NLL (2026-12-05)}\label{sec:uuddg-mse}
+
+The question (D831, D837, D840): at the small training sets, does the heteroscedastic loss cost the one-loop
+$u\bar u\to d\bar dg$ fit? Design: on $V/B$, from scratch and fine-tuned from the one-loop $2\to2$ pretraining
+(\code{ltu\_pre\_vb\_L22}), at $D=10^2$, $10^{2.5}$, $10^3$ (2816, 4576, 8000 steps), one 8-trial learning-rate and
+batch-size search per arm and loss, best against best: the Gaussian NLL in $(\mu,\sigma)$ selected on validation NLL,
+against $\mu$ trained on MSE for the whole run, selected on validation $\mu$-MSE, then the $\sigma$ fit. Each search's best
+trial (seed 42) is rerun at seeds 43 and 44; the read is the median of $|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$ on the 5000 test
+events, $V/B$ times the exact Born, seed median with min and max, against the NLL cell's seed max/min.
+From scratch, MSE lowers it from $0.556$ $[0.433, 0.586]$ to $0.364$ $[0.347, 0.395]$ at $10^2$ and from $0.383$
+$[0.330, 0.393]$ to $0.159$ $[0.154, 0.221]$ at $10^{2.5}$: NLL over MSE $1.53$ and $2.41$ (seed 42 alone: $1.60$, $2.55$)
+against bands $1.35$ and $1.19$. At $10^3$ ($0.0898$ to $0.0794$) the design's rule also reads MSE better, $1.13$
+against the band $1.025$ (seed 42 alone $1.03$), but the MSE seeds alone span $[0.0647, 0.0859]$, wider than the gain,
+so that margin is not resolved. Fine-tuned, the two losses agree within the band at all three sizes: $1.13$, $1.22$,
+$0.913$ (seed 42 alone $0.910$, $1.12$, $0.897$) against $1.16$, $1.26$, $1.17$ (fig.~\ref{fig:uuddg_mse}). The outcome
+is the design's ``MSE better'' branch for scratch at all three sizes, unresolved at $10^3$, and ``within'' for the
+fine-tune; with MSE, scratch falls below the fine-tune at $10^2$ ($0.364$ against $0.582$) and $10^{2.5}$ ($0.159$
+against $0.235$). Not run: the MSE search at $10^{3.5}$ and $10^4$. There the D831 reruns (each NLL search's best
+settings trained on MSE without a search, seed 42) were worse than the NLL cells' seed median: NLL over MSE $0.573$
+and $0.317$ from scratch, $0.569$ and $0.236$ fine-tuned.
+% src: python3 analysis/loop_transfer_uudd/uuddg_read.py claims @db03176e3
+% claim: scr_d4.ratio_s42=1.60
+% claim: scr_d5.ratio_s42=2.55
+% claim: scr_d6.ratio_s42=1.03
+% claim: ft_d4.ratio_s42=0.910
+% claim: ft_d5.ratio_s42=1.12
+% claim: ft_d6.ratio_s42=0.897
+% claim: ft_d4.mse_median=0.582
+% claim: ft_d5.mse_median=0.235
+% claim: scr_d831_d7=0.573
+% claim: scr_d831_d8=0.317
+% claim: ft_d831_d7=0.569
+% claim: ft_d831_d8=0.236
+% src: python3 analysis/loop_transfer_uudd/uuddg_read.py claims @30d1c5bfa
+% claim: scr_d4.nll_median=0.556
+% claim: scr_d4.nll_min=0.433
+% claim: scr_d4.nll_max=0.586
+% claim: scr_d4.mse_median=0.364
+% claim: scr_d4.mse_min=0.347
+% claim: scr_d4.mse_max=0.395
+% claim: scr_d5.nll_median=0.383
+% claim: scr_d5.nll_min=0.330
+% claim: scr_d5.nll_max=0.393
+% claim: scr_d5.mse_median=0.159
+% claim: scr_d5.mse_min=0.154
+% claim: scr_d5.mse_max=0.221
+% claim: scr_d4.ratio=1.53
+% claim: scr_d5.ratio=2.41
+% claim: scr_d4.band=1.35
+% claim: scr_d5.band=1.19
+% claim: scr_d6.nll_median=0.0898
+% claim: scr_d6.mse_median=0.0794
+% claim: scr_d6.ratio=1.13
+% claim: scr_d6.band=1.025
+% claim: scr_d6.mse_min=0.0647
+% claim: scr_d6.mse_max=0.0859
+% claim: ft_d4.ratio=1.13
+% claim: ft_d5.ratio=1.22
+% claim: ft_d6.ratio=0.913
+% claim: ft_d4.band=1.16
+% claim: ft_d5.band=1.26
+% claim: ft_d6.band=1.17
+% allow: 2816 4576 8000 42 43 44 5000 8 10^2 10^{2.5} 10^3 10^{3.5} 10^4 because they are step counts, seeds, the test size, the trial count and the training sizes
+
+\begin{figure}[t]
+\centering
+\includegraphics{../analysis/loop_transfer_uudd/figs_uuddg/uuddg_msesrch_curve.pdf}
+\caption{One-loop $u\bar u\to d\bar dg$, $V/B$ times the exact Born: the test median of $|\ln(|V_{\rm pred}|/|V_{\rm
+true}|)|$ against $D_{\rm train}$. Each arm is its own search's best trial, seeds 42 to 44 (median, bars: min and max).
+Solid: the Gaussian NLL in $(\mu,\sigma)$; dashed, open: $\mu$ on MSE, then the $\sigma$ fit. Blue: from scratch; vermillion:
+fine-tuned from the one-loop $2\to2$ pretraining.}
+\label{fig:uuddg_mse}
+% figure: analysis/loop_transfer_uudd/data/uuddg_specs/uuddg_msesrch_curve.json drawn by tools/plot.py @5a5a71154
+% allow: 42 44 because they are seeds
+\end{figure}
 % ==========================================================================
 \section{Architecture and encoding ablations}\label{sec:arch}
 % ==========================================================================
