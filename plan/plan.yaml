@@ -77369,6 +77369,61 @@ entries:
       its scratch). The 18 x 8 layout must be redone for the 16-trial searches. Terms searched: val_total, val_total_rebuilt,
       sign head selection, sign_loss_weight, objective: val_total, totsel, BCE in docs/results.tex, in plan show loop_transfer_uudd
       (dead ends step 25 and others) and in site decisions --project FA.'
+  - at: '2026-12-05T14:55:49+00:00'
+    question: 'Step 28, sign-head selection attempt 2 (revision 1 after the FIX): in the 18 u u~ -> d d~ one-loop searches
+      at D_train 10^2 and 10^2.5 (shared-standardization arms scr, scrvb, ftT, ftTL, ftTvb, ftTLvb and Maitre-target arms
+      scr, ftT, ftTL, x d4, d5), does selecting the trial on val_total (validation magnitude NLL + sign-head BCE at the trial''s
+      kept checkpoint, the loss the model trains on) pick another trial than the searches'' selection on val_loss_no_reg (NLL
+      only), and where it does, which pick is better on test? Every trial: 8 per search, 16 in the six widened V/B searches
+      (scrvb, ftTvb, ftTLvb at d4, d5; D791/D792), 192 trials; picks among the first 8 (transfer_read.best, the figures''
+      rule) and among all 16 for the widened six. Eval-only re-read (REREAD) of each kept model_run0_best.pt; no training.'
+    prior: '(1) Finding 2026-12-04T02:44 and dead end step 25: result files keep no val_total (128 of 128 read, transfer_read.py
+      totsel @d9e96f37a); cause fixed 130013a48 (single-process runs append val_total = val_loss - reg; tests/test_val_total.py;
+      CPU check FA-ccin2p3-90fc39c4). (2) results.tex ~15250-15253: until 6939d77 a single-process validation of a signed
+      pool included the sign BCE, so its recorded validation, checkpoint and HPO objective were 6-10x the MSE (catalog_v2
+      solo references): BCE then dominated an MSE-scale loss and was removed from selection; here the magnitude loss is a
+      Gaussian NLL (negative, O(1)) and the BCE is small against its trial-to-trial gaps, the opposite regime, so whether
+      it reorders is open. (3) results.tex ~6729-6733: the catalog_v3 sign-head HP search used magnitude MSE + sign cross-entropy
+      as its objective (geometric mean over processes): a multi-process catalog search, never compared with the NLL-only selection,
+      and not on this process. (4) Sign read (finding 2026-12-04T02:33, sign_read_{shstd,maitre}.json): wrong-sign share on
+      test at 10^2 median 6.45% [max 10.2%], 10^2.5 1.75% [6.4%] (Maitre 7.9%, 1.5%). (5) run_trial supports objective val_total
+      (sweep/run_trial.py _objective_value); no ltumk search used it (grep ''objective:'' sweep/sweep_config_ltumk_*: none).'
+    measure: 'Per trial: val_total_rebuilt and val_loss_rebuilt from tools/eval_delta.py (eval_delta.json) on the trial''s
+      kept checkpoint, validation pool as in training, same seed and frames. Per search, for the first 8 and (widened six)
+      all 16: argmin val_loss_rebuilt (rebuild check: must equal the driver''s pick from sweeps_local val_loss) and argmin
+      val_total_rebuilt; SAME or OTHER. Where OTHER: test med|ln(|V_pred|/|V_true|)| and wrong-sign share of both picks on
+      the 5000 test events (preds_test.npz of the same eval, transfer_read collect + measures). Into data/totsel_evals.json,
+      data/totsel_report.json (transfer_read.py totsel evals/report @3b8db4422).'
+    check: 'The BCE term is small but can reorder close trials: FA-jeanzay-3262f0a6 (a trained u u~ -> d d~ model at 10^2.5)
+      val_total_rebuilt -2.6064 against val_loss_rebuilt -2.6711, BCE 0.065; first-8 val_loss gaps best to second-best 0.0057-0.029
+      in 5 searches (shstd scr d4 0.009, d5 0.0057; ftTLvb d4 0.0089; maitre scr d4 0.029, d5 0.011), under the BCE''s size,
+      so a pick can change there; where gaps exceed ~0.1 it cannot unless BCE differs by more. Rebuild check: val_loss_rebuilt
+      against each trial''s driver val_loss (eval_delta matched it before: -2.8721 on scr d6 hp0143, finding 2026-12-04T06:47).
+      Launch path: tools/eval_delta.py via scripts/job_eval_delta.sh --list, the path of every test read of this entry (FA-jeanzay-3262f0a6
+      EVAL_DELTA_DONE 2/2 today, printing val_total_rebuilt). All 192 kept checkpoints present (ls on the sites today: 131
+      Jean Zay, 61 CC after copying the 3 lxplus-only trials, E18569).'
+    fixed: Each trial's config.yaml and kept checkpoint (eval_delta rebuilds the run), its seed, the validation and test pools
+      of uubar_ddbar_qcdborn_nlo, GPU eval with the run's own TF32 setting. Only the selection rule differs.
+    control: 'Each search''s own selection, read from the same rebuilt eval: lowest val_loss_no_reg among the first 8 (transfer_read.best,
+      which the entry''s figures use) and, for the six widened V/B searches, among all 16 (D791/D792 widened read, data/vb_widened_bests.json).'
+    seeds: 'Seed 42 trials only (the searches; D795: reruns only after a final search). Seed reruns of a different val_total
+      pick are not part of this read.'
+    outcome: 'Reported per search, no count threshold: SAME or OTHER, the val_loss and val_total gaps between the two picks.
+      For OTHER: r = test med|ln| of the NLL pick / of the val_total pick, judged against the cell''s measured 3-seed max/min
+      where one exists (transfer_read_shstd.json, transfer_read_maitre.json: scr, scrvb, ftT both families, ftTL shstd d4);
+      for the cells without a 3-seed band (ftTvb, ftTLvb d4/d5, ftTL shstd d5, Maitre ftTL d4/d5) r is reported apart, marked
+      ''no seed band'', no verdict. If any search''s val_total pick is better beyond its band: the result goes to Joaquin
+      with the figure (test med|ln| of both picks per search) and the question whether sign-head searches should select on
+      val_total, since checkpoint selection and the HPO objective stay on val_loss_no_reg (CLAUDE.md, D613/D614/D636) unless
+      he says otherwise. If every search is SAME, or OTHER within/worse: no change, recorded. A failed rebuild check: that
+      search reported apart. Cost: 192 evals at ~40 s each on one GPU (FA-jeanzay-3262f0a6: two evals 14:54:45 and 14:55:20,
+      init to EVAL_DELTA in ~35-40 s), ~2.2 GPU-h with job overheads; 28 jobs, one per search and site (lists analysis/loop_transfer_uudd/data/totsel_lists
+      @3b8db4422, 1-16 runs each), wall limit 1 h, target 0.4 h. Disk: eval out dirs (preds npz) under a few MB each, ~1 GB
+      in $SCRATCH/zz_totsel; free: Jean Zay /lustre/fsn1 400 TB, CC /sps/lpnhe 95 GB (df today).'
+    sources: band <- each cell's measured 3-seed max/min (transfer_read_shstd.json, transfer_read_maitre.json); first 8 <-
+      Joaquin 2026-12-02 (transfer_read.best docstring); all 16 for the widened V/B searches <- D791/D792; selection stays
+      on val_loss_no_reg until Joaquin answers <- D613/D614/D636; seed-42 only <- D795; checking another selection rule is
+      ours <- D298; cost under D824/D825
   step_waits:
     '28': agent af6409046515a8459 (design-reviewer); detach ltu_totsel_lxcopy
     '37': detach ltu_uuddg_msesrch_drive
