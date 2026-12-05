@@ -9,6 +9,10 @@ collect goes through transfer_read.py collect (LTR_FAM=ltumk_uuddg_: data/transf
 transfer_read.measures (median |ln(|V_pred|/|V_true|)| first, V_pred = V/B prediction x exact Born); a cell is the
 3-seed median with min and max; per-region: the same median in terciles of the gluon's E_g/sqrt(s_hat) (soft) and
 of min Delta R(g, d or d~) (collinear) on the test events (pool_coverage.measures, rows [u, u~, d, d~, g]).
+
+D820 (design passed 2026-12-05 00:32 UTC): the same two arms with training.lr and training.batchsize searched
+(scrvbsrch, ftLvbsrch: 8 trials; at 10^4 widened to [c/10, 10c], 16 trials, step 36), each cell the search's best trial
+(seed 42) and its reruns at seeds 43, 44 (trial_<hp>_reruns43/44), read beside the fixed-lr cells above.
 """
 import json
 import os
@@ -26,23 +30,42 @@ import pool_coverage as PC  # noqa: E402
 
 P = "uubar_ddbarg_qcdborn_nlo"
 KS = (4, 5, 6, 7, 8)
-ARMS = ("scrvb", "ftLvb")
+ARMS = ("scrvb", "ftLvb", "scrvbsrch", "ftLvbsrch")
 SEEDS = (42, 43, 44)
 OUT = os.path.join(HERE, "data", "uuddg_read.json")
 SPECS = os.path.join(HERE, "data", "uuddg_specs")
 FIG = os.path.join(HERE, "figs_uuddg")
 LAB = r"$u\bar u\to d\bar d g$, one loop"
-NAME = {"scrvb": r"scratch, $V/B$", "ftLvb": "one-loop $2\\to2$\npretrained, $V/B$"}
-STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple", "marker": "P"}}
+NAME = {"scrvb": r"scratch, $V/B$", "ftLvb": "one-loop $2\\to2$\npretrained, $V/B$",
+        "scrvbsrch": "scratch, $V/B$,\n$\\eta$, $B$ searched", "ftLvbsrch": "pretrained, $V/B$,\n$\\eta$, $B$ searched"}
+STY = {"scrvb": {"color": "orange", "marker": "s"}, "ftLvb": {"color": "purple", "marker": "P"},
+       "scrvbsrch": {"color": "orange", "marker": "s"}, "ftLvbsrch": {"color": "purple", "marker": "P"}}
+FIXED = {"scrvb": r"scratch, $V/B$, $\eta$ from law", "ftLvb": r"pretrained, $V/B$, $\eta$ from law"}
 REG = {"x_g": r"$E_g/\sqrt{\hat s}$", "dR_g": r"$\min\Delta R(g,q)$"}
 
 
 def tag(a, k, s):
-    return f"ltumk_shstd_{a}{'16k' if k >= 7 else ''}_{P}_d{k}__trial_{s:04d}"
+    sw = f"ltumk_shstd_{a}{'16k' if k >= 7 else ''}_{P}_d{k}"
+    if not a.endswith("srch"):
+        return f"{sw}__trial_{s:04d}"
+    tr = best_trial(sw, every=k == 8)
+    return tr and f"{sw}__{tr}{'' if s == 42 else f'_reruns{s}'}"
+
+
+def best_trial(sw, every=False):
+    """A D820 search's best trial dir (lowest val_loss_no_reg): among its first 8 (transfer_read.best), or, for the
+    10^4 searches widened to 16 trials (step 36, D791/D792 extension), among all observed; None before any result."""
+    if not every:
+        b = T.best(sw)
+        return b and b[0]
+    import glob
+    rs = [json.load(open(f)) for f in glob.glob(os.path.join(ROOT, "sweeps_local", sw, "results", "*.json"))]
+    rs = [r for r in rs if r.get("val_loss") is not None and np.isfinite(r["val_loss"])]
+    return os.path.basename(min(rs, key=lambda r: r["val_loss"])["run_dir"].rstrip("/")) if rs else None
 
 
 def collect():
-    args = [f"{tag(a, k, s)}@{P}" for a in ARMS for k in KS for s in SEEDS]
+    args = [f"{t}@{P}" for a in ARMS for k in KS for s in SEEDS if (t := tag(a, k, s))]
     # off CC's login nodes the read is a CPU job: the first call submits it and exits non-zero (CCJ_NO_RESULT); the
     # owner runs the same command again once the job has ended (no waiting here)
     subprocess.run([sys.executable, os.path.join(HERE, "transfer_read.py"), "collect", *args], check=True)
@@ -62,7 +85,7 @@ def read():
             m, reg = {}, {r: [] for r in REG}
             for s in SEEDS:
                 t = tag(a, k, s)
-                if f"{t}/vt" not in z.files:
+                if not t or f"{t}/vt" not in z.files:
                     missing.append(t)
                     continue
                 vt, vp, b = z[f"{t}/vt"], z[f"{t}/vp"], z[f"{t}/born"]
@@ -85,38 +108,50 @@ def read():
                                    "yerr": [med["median"] - med["min"], med["max"] - med["median"]],
                                    "n_seeds": len(m)})
     comp = {}
-    for k in KS:   # ratio > 1: the fine-tune is better; band: the larger of the two cells' seed max/min
-        s, f = cells.get(f"scrvb/d{k}"), cells.get(f"ftLvb/d{k}")
-        if s and f:
+    # ratio num/den of 3-seed medians > 1: den is better; band: the larger of the two cells' seed max/min (design 00:32
+    # outcomes (a) searched against fixed lr, (b) scratch against fine-tune)
+    pairs = (("scrvb", "ftLvb"), ("scrvbsrch", "ftLvbsrch"), ("scrvb", "scrvbsrch"), ("ftLvb", "ftLvbsrch"))
+    for k in KS:
+        for na, da in pairs:
+            s, f = cells.get(f"{na}/d{k}"), cells.get(f"{da}/d{k}")
+            if not (s and f):
+                continue
             r = s["med_abs_ln"]["median"] / f["med_abs_ln"]["median"]
             band = max(c["med_abs_ln"]["max"] / c["med_abs_ln"]["min"] for c in (s, f))
-            comp[f"d{k}"] = {"scrvb_over_ftLvb": r, "band": band,
-                             "verdict": ("beyond, for" if r > band else "beyond, against" if 1 / r > band else "within")
-                             + (" (fewer than 3 seeds)" if s["incomplete"] or f["incomplete"] else "")}
+            comp[f"{na}_over_{da}/d{k}"] = {"ratio": r, "band": band,
+                                            "verdict": (f"beyond, {da} better" if r > band else
+                                                        f"beyond, {na} better" if 1 / r > band else "within")
+                                            + (" (fewer than 3 seeds)" if s["incomplete"] or f["incomplete"] else "")}
     for t in missing:
         print(f"MISSING from {T.NPZ}: {t}")
     json.dump({"src": "analysis/loop_transfer_uudd/uuddg_read.py read", "cells": cells, "comparison": comp,
                "missing": missing},
               open(OUT, "w"), indent=1)
     for k, v in comp.items():
-        print(f"{k}: med|ln| scrvb/ftLvb = {v['scrvb_over_ftLvb']:.3g}, band {v['band']:.3g}: {v['verdict']}")
+        print(f"{k}: med|ln| ratio {v['ratio']:.3g}, band {v['band']:.3g}: {v['verdict']}")
     figures(z, cells, recs)
+    figures(z, cells, recs, ("scrvbsrch", "ftLvbsrch"), "_srch")
 
 
-def figures(z, cells, recs):
+def figures(z, cells, recs, SET=("scrvb", "ftLvb"), sfx=""):
+    """The fixed-lr figures (as sent 2026-12-04), or with SET = the searched arms and sfx "_srch" the D820 ones; the
+    D820 test-error curve uuddg_srch_curve puts the searched cells (filled) beside the fixed-lr ones (open)."""
     os.makedirs(SPECS, exist_ok=True)
-    arms = {a: dict(STY[a], label=NAME[a]) for a in ARMS}
-    specs = [{"kind": "metric", "out": os.path.join(FIG, "uuddg_curve"), "records": recs["metric"], "arms": arms,
+    arms = {a: dict(STY[a], label=NAME[a]) for a in SET}
+    if sfx:
+        arms.update({a: dict(STY[a], label=FIXED[a], open=True, line="--") for a in ("scrvb", "ftLvb")})
+    specs = [{"kind": "metric", "out": os.path.join(FIG, f"uuddg{sfx}_curve"),
+              "records": [r for r in recs["metric"] if r["arm"] in arms], "arms": arms,
               "process": LAB, "legend": "lower left", "xlabel": r"$D_{\rm train}$", "xscale": "log", "yscale": "log",
               "ylabel": T.YLAB}]
     for k in (4, 8):
-        runs = {a: tag(a, k, 42) for a in ARMS if f"{tag(a, k, 42)}/vt" in z.files}
+        runs = {a: tag(a, k, 42) for a in SET if tag(a, k, 42) and f"{tag(a, k, 42)}/vt" in z.files}
         if not runs:
             continue
         d = {a: np.log(np.abs(z[f"{t}/vp"]) / np.abs(z[f"{t}/vt"])) for a, t in runs.items()}
         e = np.linspace(min(v.min() for v in d.values()), max(v.max() for v in d.values()), 61)
         eps = np.logspace(-4, np.log10(max(np.abs(v).max() for v in d.values())), 60)
-        specs.append({"kind": "delta", "out": os.path.join(FIG, f"uuddg_delta_d{k}"), "arms": arms, "process": LAB,
+        specs.append({"kind": "delta", "out": os.path.join(FIG, f"uuddg{sfx}_delta_d{k}"), "arms": {a: arms[a] for a in SET}, "process": LAB,
                       "delta": r"\Delta=\ln(|V_{\rm pred}|/|V_{\rm true}|)",
                       "records": [{"arm": a, "edges": e.tolist(), "counts": np.histogram(v, e)[0].tolist(),
                                    "eps": eps.tolist(), "exceed": [float(np.mean(np.abs(v) > x)) for x in eps],
@@ -125,7 +160,7 @@ def figures(z, cells, recs):
         for key, xl in (("x_g", REG["x_g"]), ("dR_g", REG["dR_g"])):
             x0 = next(iter(km.values()))[key]
             e = np.quantile(x0, np.linspace(0, 1, 31)) if key == "x_g" else np.linspace(x0.min(), x0.max(), 31)
-            specs.append({"kind": "truepred", "out": os.path.join(FIG, f"uuddg_kin_{key}_d{k}"), "arms": arms,
+            specs.append({"kind": "truepred", "out": os.path.join(FIG, f"uuddg{sfx}_kin_{key}_d{k}"), "arms": {a: arms[a] for a in SET},
                           "process": LAB, "xlabel": xl, "ylabel": r"$\sum|V|$ per bin",
                           "ratio_label": "pred/true",
                           "records": [{"arm": a, "edges": e.tolist(),
@@ -133,10 +168,10 @@ def figures(z, cells, recs):
                                        "truth": np.histogram(km[a][key], e, weights=np.abs(z[f"{t}/vt"]))[0].tolist()}
                                       for a, t in runs.items()]})
         for r, xl in REG.items():
-            specs.append({"kind": "metric", "out": os.path.join(FIG, f"uuddg_region_{r}_d{k}"), "arms": arms,
+            specs.append({"kind": "metric", "out": os.path.join(FIG, f"uuddg{sfx}_region_{r}_d{k}"), "arms": {a: arms[a] for a in SET},
                           "process": LAB, "xlabel": xl, "ylabel": T.YLAB, "yscale": "log",
                           "xscale": "log" if r == "x_g" else "linear", "legend": "upper left",
-                          "records": [{"arm": a, "x": x, "y": y} for a in ARMS if f"{a}/d{k}" in cells
+                          "records": [{"arm": a, "x": x, "y": y} for a in SET if f"{a}/d{k}" in cells
                                       for x, y in zip(*cells[f"{a}/d{k}"]["terciles"][r].values())]})
             ys = [d["y"] for d in specs[-1]["records"]]   # headroom above the points for the legend and process label
             sp = max(max(ys) / min(ys), 1.5)   # room below the points for the process label, above for the legend

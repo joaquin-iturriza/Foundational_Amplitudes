@@ -411,13 +411,14 @@ def draw_short():
 UG = os.path.join(HERE, "data", "uuddg_curves.json")
 UG_P = "uubar_ddbarg_qcdborn_nlo"
 UG_UP = """
-import glob, json, sys
+import glob, json, os, sys
 import numpy as np
 out = {}
 for a in sys.argv[1:]:
     sw, tr = a.split("/")
-    f = max(glob.glob(f"sweeps/{sw}/results/hp{tr[-4:]}_t*.json"), default="")
-    if not f:
+    f = f"runs/{sw}/{tr}/result.json"   # a seed rerun (job_rerun_trial.sh) writes its own; a driven trial's is in sweeps/
+    f = f if os.path.exists(f) else max(glob.glob(f"sweeps/{sw}/results/hp{tr.split('_')[1]}_t*.json"), default="")
+    if not f or not os.path.exists(f"runs/{sw}/{tr}/train_steps.npz"):   # a rerun not yet run
         continue
     r = json.load(open(f))
     z = np.load(f"runs/{sw}/{tr}/train_steps.npz")
@@ -428,18 +429,26 @@ print("UGCURVES " + json.dumps(out))
 
 
 def ug_tag(a, k, s):
-    return f"ltumk_shstd_{a}{'16k' if k >= 7 else ''}_{UG_P}_d{k}/trial_{s:04d}"
+    """sweep/trial of a u u~ -> d d~ g run: fixed-lr arms trial_<seed>, D820 searched arms (scrvbsrch, ftLvbsrch) the
+    search's best trial and its reruns (uuddg_read.tag); None before the search has a result."""
+    from uuddg_read import tag
+    t = tag(a, k, s)
+    return t and t.replace("__", "/")
+
+
+UG_ARMS = ("scrvb", "ftLvb", "scrvbsrch", "ftLvbsrch")
 
 
 def collect_uuddg():
     """val_loss_no_reg (result file's val_curve) and the training loss of the 30 u u~ -> d d~ g runs on Jean Zay."""
     from analysis.common.readers import site_python
-    want = [ug_tag(a, k, s) for a in ("scrvb", "ftLvb") for k in range(4, 9) for s in (42, 43, 44)]
-    got = {}
+    want = [t for a in UG_ARMS for k in range(4, 9) for s in (42, 43, 44) if (t := ug_tag(a, k, s))]
+    got = json.load(open(UG)) if os.path.exists(UG) else {}   # kept: a run read once does not change
+    want = [t for t in want if t not in got]
     for i in range(0, len(want), 10):   # Jean Zay: 10 paths per call (long commands are cut)
         got.update(site_python(UG_UP, want[i:i + 10], "UGCURVES", site="jeanzay", job=False))
     json.dump(got, open(UG, "w"))
-    print(f"{len(got)} of {len(want)} runs with curves")
+    print(f"{len(got)} runs with curves; {sum(t not in got for t in want)} of the {len(want)} asked now have none")
 
 
 SH = 9   # loss shift: every plotted loss (min -7.6) stays above 1 on the log axis
@@ -517,7 +526,85 @@ def draw_uuddg_mse():
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
 
 
+def uuddg_collapse():
+    """D820 outcome (d): per u u~ -> d d~ g run, where the NLL selection kept its checkpoint (best_step/T), the
+    validation mu-MSE there over the run's own mu-MSE minimum (kept/min) and the NLL rise after its minimum
+    (end - min, nats); collapsed = best_step/T < 0.43 and kept/min > 1.77 (q10 and q90 of the 411 2->2 runs,
+    sigma_check.json). Writes data/uuddg_collapse.json, prints per cell."""
+    have = json.load(open(UG))
+    out = {}
+    for a in UG_ARMS:
+        for k in range(4, 9):
+            for s in (42, 43, 44):
+                t = ug_tag(a, k, s)
+                r = have.get(t) if t else None
+                if not r:
+                    continue
+                st, v, m = (np.array(r[x], float) for x in ("steps", "val", "mse"))
+                j = int(np.flatnonzero(st == r["best_step"])[0])
+                out[t] = {"arm": a, "k": k, "seed": s, "best_step": r["best_step"], "T": float(st[-1]),
+                          "frac": float(st[j] / st[-1]), "kept_over_min": float(m[j] / np.nanmin(m)),
+                          "nll_rise": float(v[-1] - np.nanmin(v))}
+                out[t]["collapsed"] = out[t]["frac"] < 0.43 and out[t]["kept_over_min"] > 1.77
+    json.dump({"src": "analysis/loop_transfer_uudd/train_curves.py uuddg-collapse", "runs": out},
+              open(os.path.join(HERE, "data", "uuddg_collapse.json"), "w"), indent=0)
+    for a in UG_ARMS:
+        for k in range(4, 9):
+            c = [x for x in out.values() if x["arm"] == a and x["k"] == k]
+            if c:
+                print(f"{a} d{k}: best_step/T {[round(x['frac'], 2) for x in c]}, kept/min mu-MSE "
+                      f"{[round(x['kept_over_min'], 2) for x in c]}, NLL end-min {[round(x['nll_rise'], 1) for x in c]}, "
+                      f"collapsed {sum(x['collapsed'] for x in c)} of {len(c)}")
+
+
+def draw_uuddg_srch():
+    """D820 (Joaquin 2026-12-05 'they meed optimizing', after 'Please show me the training curves for ddg 1 loop'):
+    per D_train one figure, 2 x 2 panels against step: validation NLL (val_loss_no_reg + 9, log) and validation mu-MSE
+    (log), scratch on top, pretrained below; the searched cell (best trial and its two seed reruns, solid) beside the
+    fixed-lr cell (seeds 42-44, dashed grey); the kept checkpoint (NLL minimum) marked."""
+    import subprocess
+    have = json.load(open(UG))
+    lab = {"scrvb": "$\\eta$ from law", "scrvbsrch": "$\\eta$, $B$ searched"}
+    for k in range(4, 9):
+        recs, arms = [], {}
+        for row, (fx, sr, col) in enumerate((("scrvb", "scrvbsrch", "orange"), ("ftLvb", "ftLvbsrch", "purple"))):
+            for a, c, ls in ((fx, "grey", "--"), (sr, col, "-")):
+                for s in (42, 43, 44):
+                    t = ug_tag(a, k, s)
+                    r = have.get(t) if t else None
+                    if not r:
+                        continue
+                    st, v, m = (np.array(r[x], float) for x in ("steps", "val", "mse"))
+                    j = int(np.flatnonzero(st == r["best_step"])[0])
+                    for q, y in ((0, v + SH), (1, m)):
+                        pn = 2 * row + q
+                        n = f"{a}{s}"
+                        arms[n] = {"label": None, "color": c, "marker": None, "line": ls, "lw": 1}
+                        recs += [{"arm": n, "panel": pn, "x": float(x), "y": float(w)} for x, w in zip(st, y) if np.isfinite(w)]
+                        arms[f"sel_{a}"] = {"label": None, "color": c, "marker": "o", "line": ""}
+                        recs.append({"arm": f"sel_{a}", "panel": pn, "x": float(st[j]), "y": float(y[j])})
+        arms["key_fx"] = {"label": lab["scrvb"], "key": True, "color": "grey", "marker": None, "line": "--"}
+        arms["key_sc"] = {"label": "scratch, " + lab["scrvbsrch"], "key": True, "color": "orange", "marker": None, "line": "-"}
+        arms["key_ft"] = {"label": "pretrained, " + lab["scrvbsrch"], "key": True, "color": "purple", "marker": None, "line": "-"}
+        arms["key_sel"] = {"label": "kept checkpoint", "key": True, "color": "grey", "marker": "o", "line": ""}
+        nll, mse = r"$\langle(\mu-y)^2/2\sigma^2+\ln\sigma\rangle+9$", r"$\langle(\mu-y)^2\rangle_{\rm val}$"
+        spec = {"kind": "panels", "out": os.path.join(HERE, "figs_uuddg", f"uuddg_srch_train_curves_d{k}"),
+                "records": recs, "arms": arms, "xlabel": "training step", "sharey": False, "ncols": 2,
+                "panel_loc": "lower left", "legend_panel": 1, "legend": "upper right",
+                "panels": [{"label": "scratch", "ylabel": nll, "yscale": "log"},
+                           {"label": "scratch", "ylabel": mse, "yscale": "log"},
+                           {"label": "pretrained", "ylabel": nll, "yscale": "log"},
+                           {"label": "pretrained", "ylabel": mse, "yscale": "log"}]}
+        f = os.path.join(HERE, "data", "uuddg_specs", f"uuddg_srch_train_curves_d{k}.json")
+        json.dump(spec, open(f, "w"), indent=0)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["uuddg-collapse"]:
+        uuddg_collapse(); sys.exit()
+    if sys.argv[1:] == ["uuddg-srch-draw"]:
+        draw_uuddg_srch(); sys.exit()
     if sys.argv[1:] == ["uuddg-mse"]:
         draw_uuddg_mse(); sys.exit()
     if sys.argv[1:] == ["uuddg-collect"]:
