@@ -90658,6 +90658,19 @@ entries:
       the KIT gain on our pools: with the KIT ladder (K helps at every setting) step 12''s outcome stands at (a), the pools''
       K content. Figure figs/m2d_pairs_d8 (KIT ladder layout). Step 13 driver launched (detach m13_thr_search_drive, configs
       @ae00826cf).'
+  - at: '2026-12-05T20:02:48+00:00'
+    text: '2026-12-05 ~21:30 CET (owner ad630e5f37ceaccc5). Step 3 Part B read (matched.py collect/read/plot --step 3 @0d58ffb9f
+      -> analysis/loop_r/data/matched_step3.json; 90 of 90 runs, eval_delta FA-jeanzay-39937afe/-cacd5c27/-5fe07ca9/-b3c61787/-83a48a4e/-2f13eede).
+      Design bar: pooled over D, A better when mean r < -mean s. e+e- -> c c~ g: soft region (lowest of 12 equal-count x_g
+      bins, median x_g 0.225) K_soft vs K level (r -0.01, s 1.22); both K arms better than V/B there (K r -1.30 s 1.06; K_soft
+      r -1.31 s 1.04); bulk all level (K vs V/B r +0.24 s 0.50; K_soft vs V/B +0.17 s 1.04; K_soft vs K -0.07 s 1.01); K worse
+      than V/B in the three highest x_g bins (r +0.59/+0.77/+1.11 vs s 0.48/0.52/0.58), K_soft not. u u~ -> Z g: every comparison
+      level in bulk and every region (K vs V/B bulk r -0.20 s 0.62; at D 10^4 both K arms 1.5e-4 vs V/B 3.4e-4, a single-D
+      gap inside the pooled bar). Outlier: c c~ g K_soft d8 seed 42 (FA-jeanzay-2c30d354) final val loss -3.07 vs -5.02/-4.89
+      for seeds 43/44, no NaN, curve falling to the end; its test med|ln| 0.036 vs 0.0022. Outcome: Part B neither YES nor
+      NO for the soft arm and level for K vs V/B, so the design''s Part C (lr searches of the K arms, ~56 GPU-h) is next;
+      it is a K-arm search, which D838 holds (as read by the previous owners for step 2): asked. Figures figs/m3_med_vs_D_*,
+      m3_region_v4_epem_ccxg_nlo_x_g_d4/_d8, m3_region_*_sqrt_shat_*, m3_truepred_*.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
