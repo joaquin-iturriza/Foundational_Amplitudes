@@ -89527,8 +89527,9 @@ entries:
       FA-jeanzay-5e4aad8a FA-jeanzay-2c30d354 FA-jeanzay-8d73ea1c FA-jeanzay-4ac09190 FA-jeanzay-554dd21d
     '2': detach m2_collect
     '5': detach m5_cpucheck2
-    '12': 'detach m12_cpucheck (the two step-12 CPU launch checks on Jean Zay); on pass: site pick and the 46-job submission
-      (scratchpad m12_submit.sh), then the step-5 threshold design'
+    '12': 'detach m12_cpucheck_read2 (one delayed read at ~16:12 CET of the CPU launch checks ccj_fe52d5652512 KIT S3 and
+      ccj_82b016cc4709 float64 smoke on Jean Zay; rc 75 there = still running, re-read); on pass: site pick and the 46-job
+      batch (scratchpad m12_submit.sh), then the step-5 threshold design'
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
@@ -89541,7 +89542,7 @@ entries:
     '3': '2026-12-05T11:02:23+00:00'
     '2': '2026-12-05T11:38:45+00:00'
     '5': '2026-12-05T11:55:26+00:00'
-    '12': '2026-12-05T12:45:46+00:00'
+    '12': '2026-12-05T12:47:08+00:00'
   targets:
   - batch: part1_read
     wall_h: 0.5
