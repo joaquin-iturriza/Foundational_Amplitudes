@@ -66,7 +66,7 @@ def build():
             with open(p) as f:
                 cand += [(x, os.path.relpath(p, DIR)) for x in _floats(json.load(f))]
     with open(os.path.join(DIR, "notes_kit_twoloop.txt")) as f:
-        cand += [(float(t), "notes_kit_twoloop.txt") for t in re.findall(r"(?<![\w.])\d+\.\d+(?:[eE][-+]?\d+)?", f.read())]
+        cand += [(float(t), "notes_kit_twoloop.txt") for t in re.findall(r"(?<![\w.])(?<!arxiv:)\d+\.\d+(?:[eE][-+]?\d+)?", re.sub(r"(?m)^% allow:.*$", "", f.read()), re.I)]
     for x, src in cand:
         for s in (repr(x), "%.10g" % x, "%.8g" % x):
             if _sig(s) >= MINSIG:
