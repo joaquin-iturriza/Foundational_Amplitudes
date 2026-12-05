@@ -271,8 +271,8 @@ def plot(step, k):
     _draw(spec, f"m{step}_trainerr")
 
 
-LADDER = (("f64_1e5", "float64"), ("f32_1e5", "float32"), ("f32_1e5_b1638", "batch 1638"),
-          ("f32_1e4", r"$D_{\rm train}=10^4$"), ("f32_1e4_in", "sign head, inputs"))   # step 12's settings S0, S1, S1b, S2, S3
+LADDER = (("f64_1e5", "f64"), ("f32_1e5", "f32"), ("f32_1e5_b1638", "$B$=1638"),
+          ("f32_1e4", "$D$=$10^4$"), ("f32_1e4_in", "+inputs"))   # step 12's settings S0, S1, S1b, S2, S3
 
 
 def kit_ladder():
@@ -304,7 +304,7 @@ def kit_ladder():
     arms = {a: {"label": f"target {ANAME[a]}", "color": ACOL[a], "marker": "o", "line": ""} for a in ARMS}
     ticks = {"xticks": list(range(len(LADDER))), "xticklabels": [lab for _, lab in LADDER]}
     spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "m12_kitladder"), "records": recs, "arms": arms,
-            "panels": [{"label": "test", **ticks}, {"label": "train", **ticks}], "ncols": 2, "yscale": "log",
+            "panels": [{"label": "test", **ticks}, {"label": "train", **ticks}], "ncols": 1, "yscale": "log",
             "ylabel": r"${\rm med}\,|\ln(V_{\rm pred}/V_{\rm true})|$", "legend": "upper left", "legend_panel": 0,
             "panel_loc": "lower right"}
     _draw(spec, "m12_kitladder")

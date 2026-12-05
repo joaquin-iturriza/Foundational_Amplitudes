@@ -228,11 +228,11 @@
 4
 ],
 "xticklabels": [
-"float64",
-"float32",
-"batch 1638",
-"$D_{\\rm train}=10^4$",
-"sign head, inputs"
+"f64",
+"f32",
+"$B$=1638",
+"$D$=$10^4$",
+"+inputs"
 ]
 },
 {
@@ -245,15 +245,15 @@
 4
 ],
 "xticklabels": [
-"float64",
-"float32",
-"batch 1638",
-"$D_{\\rm train}=10^4$",
-"sign head, inputs"
+"f64",
+"f32",
+"$B$=1638",
+"$D$=$10^4$",
+"+inputs"
 ]
 }
 ],
-"ncols": 2,
+"ncols": 1,
 "yscale": "log",
 "ylabel": "${\\rm med}\\,|\\ln(V_{\\rm pred}/V_{\\rm true})|$",
 "legend": "upper left",

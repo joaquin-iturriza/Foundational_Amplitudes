@@ -2,7 +2,7 @@
 "src": "analysis/loop_r/curves.py kitladder",
 "settings": {
 "f64_1e5": {
-"label": "float64",
+"label": "f64",
 "bulk": {
 "values": {
 "vb": [
@@ -39,7 +39,7 @@
 }
 },
 "f32_1e5": {
-"label": "float32",
+"label": "f32",
 "bulk": {
 "values": {
 "vb": [
@@ -76,7 +76,7 @@
 }
 },
 "f32_1e5_b1638": {
-"label": "batch 1638",
+"label": "$B$=1638",
 "bulk": {
 "values": {
 "vb": [
@@ -113,7 +113,7 @@
 }
 },
 "f32_1e4": {
-"label": "$D_{\\rm train}=10^4$",
+"label": "$D$=$10^4$",
 "bulk": {
 "values": {
 "vb": [
@@ -150,7 +150,7 @@
 }
 },
 "f32_1e4_in": {
-"label": "sign head, inputs",
+"label": "+inputs",
 "bulk": {
 "values": {
 "vb": [
