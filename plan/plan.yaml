@@ -87036,6 +87036,20 @@ entries:
       with (tools/nlo_virtual_pipeline.py: MT 172.5, [virt=QCD]), resolvable 3 std(B) < pi <- that closed form and the bootstrap
       spread. Spread bar 20.1 <- part 1''s r_dl, and Joaquin''s words ''add the factor when it matters and not when it doesn''t''.
       All arXiv ids verified on export.arxiv.org.'
+    passed_at: '2026-12-05T00:33:30+00:00'
+    reviewer: 'Third read, at a1f432980 (working tree same). Earlier fixes held, and the two open ones are fixed. Forward:
+      INCONCLUSIVE comes first (3 sigma >= C_F/2 on Z Z, >= 7/12 on d d~), then YES, NO or off-both, each with its consequence.
+      Threshold: each read writes resolvable = 3 std(B) < pi, and an unresolvable read reports ''not resolvable'', never ''absent''.
+      The d d~ fit takes ln|t|/s, ln|u|/s, their squares and product as regressors. The bootstrap std of a linear coefficient
+      does not change when an exact pi*beta_- is injected, so the flag is sound. Check 2, synthetic runs here: Z Z injected
+      C_F L^2 -> a = 1.333 on both sides and windows; d d~ r_dl a = 2.34 / 0.69; dlsw == loop_factor(soft_x0=0.1); B = 3.03
+      +- 0.31 (d d~), 3.23 +- 0.19 (d d~ g), 2.86 +- 0.23 (Z g) for an injected pi, and -0.32 +- 0.32 on the uninjected s_dd~.
+      On data (limits.json): Z Z c0 8.53 against 2.2; soft L^2 coefficient -2.71 +- 0.64 against -0.058 +- 0.012. Check 3:
+      deterministic; bootstrap spread plus the window spread; absolute control |a| < 1e-6 (ee c0 constant to 1e-13). Minor:
+      the central cut in code is |cos| < 0.6 (1 - 2*FWD_Y), the design says 0.5. Not independently checked: the lookup agent''s
+      t -> 0 expansions of hep-ph/0201274 and hep-ph/0010212; the top loop in the MadLoop virtuals (loop_sm, MT 172.5, outputs
+      not kept, D208). Check 5 searched results.tex, plan.yaml and decisions for regge, reggei, forward, s/|t|, internal threshold,
+      top loop, vacuum polarization, soft_x0, switched: no earlier read; D821 quoted for the threshold read.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
