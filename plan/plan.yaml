@@ -88393,6 +88393,22 @@ entries:
       half-width of ln rho_C over the 15 runs; control window <- chosen with no internal threshold (only 2 m_t = 345 GeV below
       1 TeV in the u u~ -> d d~ loops: step 5''s launch check FA-ccin2p3-4c4d0a55 found one top-pair cut); b = 4.24 <- kit_benchmark''s
       measured seed spread (kit_zoom_spread.json, its step-30 verdict); 100 GPU-h <- D824, D825'
+    passed_at: '2026-12-05T05:41:33+00:00'
+    reviewer: 'Re-check of the 05:41 revision at 49122fd62 after the ~07:45 FIX; all three points fixed. (d) data.diagram_skip_loop_lines=false
+      is pinned. The CPU check now passes only when the composed config.yaml matches FA-ccin2p3-18899982''s except for target_loop_factor,
+      the tag/run names and the check''s size settings, and only when K > 1 on the train rows and K reaches the thousands
+      at the beta 1.3e-4 stratum in kit_predict''s rebuild. K''s range is logged per pool (experiment.py, the line after amplitudes
+      / _loopK). (c) transfer_read now saves floored = raw truth != V/B at rtol 1e-5, well above the 4e-7 readout noise. matched.py
+      reads ln rho and ln rho_C with all events and with floored events left out, and counts floored events in W, N and C.
+      The verdict is raised only when both readings are raised. (a)/(b) as in the first review: KREAD_OK ccj_2e4809ab6c5b
+      max |ln| 4.2e-7; run lines match the lr_kfac bests in driver_state (c c~ g d8 lr 0.00905, batch 78, 16000 steps); job_seed_batch
+      already finished a step-2 V/B run (FA-jeanzay-efecd550); step 3''s six CPU checks passed; c c~ g d8 trial 20.2 min on
+      A100 (FA-jeanzay-0bedc4d2) against the 00:55 limit; (b) about 28 GPU-h, batch under D824/D825''s 100 GPU-h. Check 2:
+      KIT asymptotic factor 7.48 -> 0.0230 deepest-threshold log-MSE; V/B arm 7.46 against the factor model''s 0.351 at threshold.
+      Check 3: 3 seeds as the sibling cells; (c) measures its own control-window noise over the 15 runs; (d) 1 seed under
+      D315, b = 4.24 from kit_zoom_spread.json. Check 5 terms: target_loop_factor, (V/B)/K, V/B/K, loop factor, 2 m_t, 345
+      GeV, internal threshold, threshold input (results.tex, the loop_r and kit_benchmark entries, site decisions): no prior
+      trained per-bin error at 2 m_t and no KIT K run.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
