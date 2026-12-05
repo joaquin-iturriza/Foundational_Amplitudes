@@ -77949,6 +77949,14 @@ entries:
       (tested: flag present, absent without the key, an hdr --exclude wins; ExcNodeList=jean-zay-iam46 on job 1316216); 219
       pending smix jobs updated by scontrol. Reruns FA-jeanzay-63725d7b, -06a55a87. All 315 retrain ids recorded (scratchpad
       smix_ids.txt), step 34 waits on them.'
+  - at: '2026-12-05T08:03:24+00:00'
+    text: '2026-12-05 (owner a7eb450886abead8a): D820 u u~ -> d d~ g read with the 10^4 cells (uuddg_read.py read, data/uuddg_read.json;
+      57/60 from Jean Zay + trial_1844_r1 from CC). Test med|ln(|V_pred|/|V_true|)| at 10^4: scratch V/B searched 0.0095 [0.0068-0.0119]
+      (3 seeds) vs law lr 0.049; fine-tune V/B searched 0.0068 (seed 42 only; seeds 43/44 FA-ccin2p3-4729d41a/-cfc5ed38 pending)
+      vs law lr 0.031. Searched over law: scratch 5.2x, fine-tune 4.5x (band 1.15-1.75). Scratch/fine-tune after search at
+      10^4: 1.39, within the band 1.75 (one fine-tune seed). Collapse at 10^4: kept checkpoint at 85-92% of the run, kept/min
+      mu-MSE 1.01-1.09, NLL ends within 0.1 of its minimum. Figures figs_uuddg/uuddg_srch_curve.png, uuddg_srch_train_curves_d{4..8}.png
+      handed back; redraw with 3 seeds when the CC pair ends.'
   handoff:
     state: '2026-12-04 ~20:35 CET (owner ac044ec2798a834a9, closing at ~252k context). (1) u u~ -> d d~ g on the mixture pool
       (D782, D785, Joaquin''s go 2026-12-04 ''then the ddg one loop can start if hasn''t already''): 30 runs (scrvb/ftLvb
