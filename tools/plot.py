@@ -11,7 +11,8 @@ A reader writes the spec (data and labels, no matplotlib); this draws it. Spec k
   arms      {arm: {label, color, marker, line, open, lw, ms}} in legend order; color a plot_style.C name or a colour;
             label null draws without a legend entry; marker null draws the line alone; line "" draws markers alone;
             an arm with "key": true and no records is a legend key only (its label and line style, no data; kind "metric");
-            "density": true (kind "panels") draws an arm of many points as a shaded 2D histogram under the lines
+            "density": true (kind "panels") draws an arm of many points as a 2D histogram (events per bin, log colour bar)
+            under the lines
   process, process_loc   the process label and its corner;  legend   the legend's corner (default "upper left")
 kind "metric": records {arm, x, y, yerr? (a value, or [below, above])}; each arm's records sorted by x. Keys xlabel, ylabel, xscale, yscale
   ("log"|"linear"|"symlog"; symlog for a curve crossing zero, e.g. a signed NLL; ylinthresh its linear band), cbar {label, colors, ticklabels} (a
@@ -170,19 +171,19 @@ def truepred(ps, spec, recs):
     return fig, ax, ax
 
 
-def _density(ax, r, kw, bins=80):
-    """an arm of many points as a 2D histogram under the lines (zorder 1): each bin's alpha grows with ln(1 + count),
-    so the bulk's density reads and two such arms overlaid stay apart; a square patch of the colour in the legend."""
+def _density(ps, ax, r, kw, bins=80):
+    """an arm of many points as a 2D histogram under the lines (zorder 1): events per bin on a log colour scale with
+    its colour bar beside the panel (ps.colorbar, "$N_{\\rm ev}$"), a grey map cut to [0.3, 0.85] so a single event
+    shows and the lines stay visible over the bulk; a grey square in the legend."""
     import matplotlib.colors as mc
+    import matplotlib.pyplot as plt
     x, y = np.array([d["x"] for d in r]), np.array([d["y"] for d in r])
     h, xe, ye = np.histogram2d(x, y, bins=bins)
-    a = np.log1p(h.T) / np.log1p(h.max())
-    rgba = np.zeros(a.shape + (4,))
-    rgba[..., :3] = mc.to_rgb(kw["color"])
-    rgba[..., 3] = np.where(h.T > 0, 0.15 + 0.75 * a, 0)   # a single event still shows
-    ax.imshow(rgba, extent=(xe[0], xe[-1], ye[0], ye[-1]), origin="lower", aspect="auto", interpolation="nearest",
-              zorder=1)
-    ax.plot([], [], marker="s", linestyle="None", ms=6, color=kw["color"], alpha=0.6, label=kw.get("label"))
+    cmap = mc.LinearSegmentedColormap.from_list("ev", plt.get_cmap("Greys")(np.linspace(0.3, 0.85, 256)))
+    m = ax.pcolormesh(xe, ye, np.ma.masked_equal(h.T, 0), cmap=cmap, norm=mc.LogNorm(1, max(h.max(), 2)), zorder=1,
+                      rasterized=True)
+    ps.colorbar(ax, m, r"$N_{\rm ev}$")
+    ax.plot([], [], marker="s", linestyle="None", ms=6, color=cmap(0.6), label=kw.get("label"))
 
 
 def panels(ps, spec, recs):
@@ -210,7 +211,7 @@ def panels(ps, spec, recs):
             if r:
                 kw = dict(_style(ps, a), label=a.get("label") if (i == lp or each) and spare is None else None)
                 if a.get("density"):   # many events: a 2D histogram, shade from clear to the arm's colour by log count
-                    _density(ax, r, kw)
+                    _density(ps, ax, r, kw)
                 elif any("yerr" in d for d in r):   # as in metric: [below, above] per point, or one symmetric value
                     e = np.array([v if isinstance(v, (list, tuple)) else [v, v] for v in (d.get("yerr", 0) for d in r)], float).T
                     ax.errorbar([d["x"] for d in r], [d["y"] for d in r], yerr=e, capsize=2, **kw)

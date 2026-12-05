@@ -208,13 +208,13 @@ def _scatter(key, tag, xlabel, procs=None, legend=(0, "lower right")):
                 sl, ic = np.polyfit(x, y, 1)
                 recs += [{"panel": i, "arm": "fit", "x": float(t), "y": float(sl * t + ic)} for t in g]
             panels.append({"label": PNAME[p], "ylabel": r"$\ln|V/B|$", "xlabel": xl[k] if len(keys) > 1 else xlabel})
-            ys += [d["y"] for d in recs if d["panel"] == i]
+            ys += [d["y"] for d in recs if d["panel"] == i and d["arm"] == "ev"]   # the axes on the events; lines clipped
         lo, hi = min(ys), max(ys)
         room = legend[2] if len(legend) > 2 and legend[0] // len(keys) == procs.index(p) else 0.05
         for pn in panels[-len(keys):]:   # a row's panels on one y range: the same events, every line in it
             pn["ylim"] = [lo - room * (hi - lo), hi + 0.15 * (hi - lo)]   # room: below the events for the legend, above for the process label
     if len(keys) > 1:
-        arms["one"]["label"] = r"$\ln|V/B|=\ln K+c$, $\ln K_{\rm sw}+c$"
+        arms["one"]["label"] = "slope 1"
     spec = {"kind": "panels", "out": os.path.join(HERE, "figs", tag), "records": recs, "arms": arms,
             "panels": panels, "ncols": len(keys) if len(keys) > 1 else 2, "sharey": False, "xlabel": xlabel,
             "legend": legend[1], "legend_panel": legend[0], "panel_loc": "upper left"}
