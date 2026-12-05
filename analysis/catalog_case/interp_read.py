@@ -36,10 +36,10 @@ CELLS = ["v4_qn", "v4_pid", "dan_qn", "dan_pid"]            # one arm order in e
 SEEDS = [42, 43, 44]
 TRAIN = {"v4": "ours", "dan": "Daniel's"}                  # embed_reach.json's training keys
 ARMS = {"v4_qn": {"label": "our catalogue, quantum numbers", "color": "blue", "marker": "o"},
-        "v4_pid": {"label": "our catalogue, PDG ids", "color": "blue", "marker": "s", "open": True, "line": "--"},
+        "v4_pid": {"label": "our catalogue, PDG ids", "color": "orange", "marker": "s", "open": True, "line": "--"},
         "dan_qn": {"label": "Daniel's catalogue, quantum numbers", "color": "vermillion", "marker": "o"},
-        "dan_pid": {"label": "Daniel's catalogue, PDG ids", "color": "vermillion", "marker": "s", "open": True,
-                        "line": "--"}}   # dashed: the delta curves of one catalogue share its colour
+        "dan_pid": {"label": "Daniel's catalogue, PDG ids", "color": "green", "marker": "s", "open": True,
+                        "line": "--"}}   # each arm its own palette colour; PDG ids also dashed and open
 # (key, panel label, probe sets); the first is the interpolation, the rest extrapolations
 GROUPS = [("interp", "Daniel's relabels", None), ("dan_new", "Daniel's new processes", None),
           ("legs", "more legs", ["H2", "H2p5"]), ("loop", "one loop", ["H5", "HD5"]),
@@ -143,7 +143,7 @@ def draw(recs, deltas, figs):
     relabels = interpolation, his new processes) in one 1x2, our four extrapolation axes in one 2x2, one y range."""
     from tools.plot import draw as pdraw
     ys = [r["y"] - r["yerr"][0] for r in recs] + [r["y"] + r["yerr"][1] for r in recs]
-    ylim = [min(ys) / 4, max(ys) * 12] if ys else None   # shared by both canvases; room for the legend above, the label below
+    ylim = [min(ys) / 3, max(ys) * 3] if ys else None   # shared by both canvases, just past the data: legend room above, label below
     for name, keys in (("daniel", ["interp", "dan_new"]), ("ours", ["legs", "loop", "hard", "newcomb"])):
         idx = [i for i, (k, _, _) in enumerate(GROUPS) if k in keys]
         r = [dict(d, panel=idx.index(d["panel"])) for d in recs if d["panel"] in idx]

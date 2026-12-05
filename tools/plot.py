@@ -125,13 +125,15 @@ def delta(ps, spec, recs):
         a.stairs(d["counts"], d["edges"], color=c, linestyle=ls)
         e, p = np.asarray(d["eps"], float), np.asarray(d["exceed"], float)
         b.plot(e[p > 0], p[p > 0], color=c, linestyle=ls, label=s.get("label"))   # P = 0 has no place on a log axis
-        b.plot([d["med_abs"]], [0.5], "o", color=c)
+        b.plot([d["med_abs"]], [0.5], "o", color=c, **({"mfc": "none"} if s.get("open") else {}))   # the arm's own dot
+    pmin = min((min((v for v in d["exceed"] if v > 0), default=1.0) for d in recs), default=1.0)
     a.set_yscale("log")
     a.set_xlabel("$" + spec.get("delta", DELTA) + "$")   # "delta": the symbol of another target (e.g. V)
     a.set_ylabel("events per bin")
     b.set_xscale("log"); b.set_yscale("log")
     if spec.get("eps_xlim"):
         b.set_xlim(*spec["eps_xlim"])
+    b.set_ylim(pmin / 3, 2.0)   # the y range ends at the smallest drawn P, not at autoscale's empty decades
     b.set_xlabel(r"$\epsilon$")
     b.set_ylabel(r"$P(|\Delta|>\epsilon)$")
     b.plot([], [], "o", color=ps.C.grey, label=r"$\mathrm{med}\,|\Delta|$ at $P=1/2$")
