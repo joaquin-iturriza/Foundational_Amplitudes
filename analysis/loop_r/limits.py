@@ -644,6 +644,26 @@ def plot_threshold():
            "panel_loc": "lower right"}, "threshold")
 
 
+def plot_soft():
+    """the switch scan: binned medians of V/B - U against x_g on e+e- -> c c~ g, over the whole x_g range (the
+    spread bar's 12 bins) and over the soft end (x_g < 0.3), one arm per U (data/limits_soft.json)"""
+    d = json.load(open(os.path.join(HERE, "data", "limits_soft.json")))["v4_epem_ccxg_nlo"]
+    arms = {"r_dl": {"label": r"$V/B-U_{\rm dl}$", "color": "green", "marker": "^"},
+            "r_dls": {"label": r"$V/B-U_{\rm dl}-S$", "color": "vermillion", "marker": "s"},
+            "r_dlsw": {"label": r"$V/B-U_{\rm dl}-w_{0.1}S$", "color": "grey", "marker": "v"},
+            "r_dlsw3": {"label": r"$V/B-U_{\rm dl}-w_{0.3}S$", "color": "sky", "marker": "o"},
+            "r_dlsw5": {"label": r"$V/B-U_{\rm dl}-w_{0.5}S$", "color": "orange", "marker": "D"},
+            "r_dlsw7": {"label": r"$V/B-U_{\rm dl}-w_{0.7}S$", "color": "purple", "marker": "P"}}
+    recs = []
+    for i, key in enumerate(("xg", "xg_low")):
+        for a in arms:   # medians alone: the spread bar is on the medians, and six 16-84% bands hide each other
+            recs += [{"arm": a, "panel": i, "x": x, "y": y} for x, y in zip(d[key]["x"], d[key][a + "_q50"])]
+    _draw({"kind": "panels", "records": recs, "arms": arms, "xlabel": r"$x_g=2p_g\cdot P/\hat s$", "ylabel": r"$V/B-U$",
+           "panels": [{"label": PROC["v4_epem_ccxg_nlo"], "ylabel": r"$V/B-U$"}, {"label": PROC["v4_epem_ccxg_nlo"], "ylabel": r"$V/B-U$"}],
+           "ncols": 2, "sharey": False, "room": True, "legend_each": False, "legend": "upper left",
+           "panel_loc": "lower right"}, "soft_switch")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "collect":
@@ -658,6 +678,8 @@ if __name__ == "__main__":
         collect_soft()
     elif cmd == "plot_forward":
         plot_forward()
+    elif cmd == "plot_soft":
+        plot_soft()
     elif cmd == "plot_threshold":
         plot_threshold()
     else:
