@@ -89230,6 +89230,18 @@ entries:
       FA-jeanzay-50d02ecc and FA-jeanzay-b73d2776 ran on da41b23f6, which logs no TF32 line, so for them I check allow_tf32
       in their run dirs'' config.yaml. That read is not done yet: Jean Zay ssh dropped (client_loop broken pipe) on two short
       reads at ~12:20.'
+  - at: '2026-12-05T11:50:06+00:00'
+    text: '2026-12-05 ~13:30 CET. Step 2 and step 12 read (matched.py read --step 2 -> analysis/loop_r/data/matched_step2.json
+      @32ec393b7; 90 of 90 runs collected; the evals scored with TF32 on, as the models trained: FA-jeanzay-91ecc067 logs
+      TF32 matmul=True, run configs allow_tf32: true). Step 12 YES, raised at 2 m_t: on u u~ -> d d~ V/B, the median over
+      15 runs of ln(med_W/med_N) is 1.45, against the control window''s 0.04 with a 16-84% half-width of 0.17. With floored
+      events left out it is 1.48 against 0.02. It grows with D_train, from 0.06-0.53 at 10^2 to 1.8-2.4 at 10^4. Step 2, V/(BK)
+      against V/B at the V/B HPs, mean ln ratio over D_train against the mean seed spread: d d~ -0.03 vs 0.83, Z Z +0.95 vs
+      1.05, t t~ -0.34 vs 1.09, all level. Z Z''s K is the step-4 forward term (data.target_loop_factor_forward=true in the
+      vbk lines; test K min 1, median 2.94, max 42, log of FA-jeanzay-ff3dd2da), so Z Z is not a K = 1 null. Its K arm is
+      worse in the forward bins ln(s_hat/|t|) > 2 at d8. All test events are the same within a D_train for both arms and all
+      seeds, and every 10-GeV bin holds 40-63 events. Figures analysis/loop_r/figs/m2_*.png (37). Fixes: plot_style log-ratio
+      range 5aaf9cb40; matched.py seed refusal f5e1f2ac5 and 845c93a6a.'
   brief_quotes:
   - text: Yes, that's perfect, move on with that then
     said_at: 2026-12-05T00:41
