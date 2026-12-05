@@ -72451,9 +72451,6 @@ entries:
     34: 'D799 single retrain with D818 (''1. 3 seeds please''): once a cell''s lr is final on the flat searches (V/B cells
       after step 32''s widened searches, R cells at their 8-trial bests), retrain that cell on its _smix pool at that lr and
       batch, seeds 42-44, no new search; read on the _smix test set; design and review before any run'
-    36: 'D820 (c): the two 10^4 u u~ -> d d~ g searches (both arms, best at the lr window''s top: scratch lr 0.0308 in [7.4e-4,3.35e-2],
-      fine-tune 0.0123 in [1.5e-3,1.36e-2]) widened to [c/10,10c], 16 trials (sweep/sweep_config_ltumk_shstd_{scrvb,ftLvb}srch16k_uubar_ddbarg_qcdborn_nlo_d8.yaml
-      @5e90c1944), drive ltu_uuddg_d8_widen_drive; then seeds 43/44 of each best, eval_delta, into the read'
     37: 'D831 (Joaquin 2026-12-05: ''Looking at all the ddg runs, it really seems like something is off, could you then try
       once training on mse fully, then doing the sigma refit at the end?''): u u~ -> d d~ g, both arms (scratch V/B ltumk_shstd_scrvbsrch[16k],
       one-loop 2->2 pretrained V/B ltumk_shstd_ftLvbsrch[16k]) at D_train 10^2..10^4, one run per cell (10 runs) at each search''s
@@ -77120,7 +77117,6 @@ entries:
       FA-jeanzay-c478131b FA-jeanzay-c8954181 FA-jeanzay-e8982ebd FA-jeanzay-ea7d0642 FA-jeanzay-eae4571a FA-jeanzay-f7a694b1  FA-jeanzay-858ca6fa
       (19 eval_delta jobs: 18 chunks over the 314 _smix retrains, scratchpad smixev_*, and the moved ftTL g g -> t t~ 10^4
       seed 43; then LTR_FAM=ltumk_smix_ LTR_SITE=jeanzay transfer_read.py collect and read)'
-    '36': FA-jeanzay-053e7900 FA-jeanzay-66efd56e
     '37': 'FA-jeanzay-0288c0b1 FA-jeanzay-3ea9bd3e FA-jeanzay-53344391 FA-jeanzay-897ed29b FA-jeanzay-91f9f48a FA-jeanzay-a5166eeb
       FA-jeanzay-b1bba22c FA-jeanzay-ba9f5101 FA-jeanzay-c764e179 FA-jeanzay-ca1841dd '
   targets:
@@ -78456,11 +78452,6 @@ entries:
       if:
       - 'step 32 done: record the design, review, submit'
       - 'a cell''s lr not final: wait for its search'
-    36:
-      feeds: D820 at D_train 10^4
-      if:
-      - 'best inside the widened window: seed reruns and read'
-      - 'best still at the edge: note it in the read as unresolved'
     37:
       feeds: whether the u u~ -> d d~ g training is off because of the heteroscedastic loss (D831), against the searched HETEROSC
         cells
