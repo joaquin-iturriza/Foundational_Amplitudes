@@ -72448,9 +72448,6 @@ entries:
       with tools/eval_delta.py, which now prints val_total_rebuilt, under a reviewed design; then whether val_total picks
       another trial, and if so both on test (med|ln|, wrong-sign share). Behind step 29 (Joaquin 2026-12-04: Kraemer''s proposal
       first)'
-    34: 'D799 single retrain with D818 (''1. 3 seeds please''): once a cell''s lr is final on the flat searches (V/B cells
-      after step 32''s widened searches, R cells at their 8-trial bests), retrain that cell on its _smix pool at that lr and
-      batch, seeds 42-44, no new search; read on the _smix test set; design and review before any run'
     37: 'D831 (Joaquin 2026-12-05: ''Looking at all the ddg runs, it really seems like something is off, could you then try
       once training on mse fully, then doing the sigma refit at the end?''): u u~ -> d d~ g, both arms (scratch V/B ltumk_shstd_scrvbsrch[16k],
       one-loop 2->2 pretrained V/B ltumk_shstd_ftLvbsrch[16k]) at D_train 10^2..10^4, one run per cell (10 runs) at each search''s
@@ -78478,11 +78475,6 @@ entries:
       if:
       - 'val_total picks the same trial in every search: magnitude-only selection loses nothing, noted'
       - 'it picks another trial: compare both on test, report with the figure'
-    34:
-      feeds: 'D799: the study''s cells on mixture-sampled data'
-      if:
-      - 'step 32 done: record the design, review, submit'
-      - 'a cell''s lr not final: wait for its search'
     37:
       feeds: whether the u u~ -> d d~ g training is off because of the heteroscedastic loss (D831), against the searched HETEROSC
         cells
