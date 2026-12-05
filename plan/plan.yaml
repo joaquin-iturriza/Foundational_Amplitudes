@@ -78430,6 +78430,23 @@ entries:
       0.0074. Pretrained 10^4 cell now 3 seeds (0.0074 [0.0068-0.0081]). Figures figs_uuddg/uuddg_mse_curve, uuddg_msefit_curves_{scrvb,ftLvb},
       uuddg_mse_{delta,region_x_g,region_dR_g,kin_x_g,kin_dR_g}_d{4,8}; delta/truepred now draw each arm''s line style (plot.py
       fd1fa7cec).'
+  - at: '2026-12-05T14:15:00+00:00'
+    text: '2026-12-05 (owner a99f9f34f7cd84c98): (1) step 34 read: 315/315 _smix retrains collected (eval of the two node-fault
+      retries FA-jeanzay-3262f0a6; collect falls back to trial_N_r1, 653a10ef5), LTR_FAM=ltumk_smix_ transfer_read.py read
+      @eac7bdd0c (data/transfer_read_smix.json; spurious _T43 copies of arms without a parent control removed, e758bc5c6),
+      figures figs_smix/ltr_smix_<target> (smixfig, c77edf427). Verdicts (band = larger seed max/min or the search spread):
+      u u~ -> d d~: no pretrained arm beyond the band over scratch V/B at any D; ftT, ftTL, scrvb over scr 1 of 5; u u~ ->
+      Z Z: scrvb over scr YES 3 of 5, the rest NO/1; g g -> t t~: ftTL over ftT YES 2 of 5, ftTL over scr YES 2 of 5, V/B
+      fine-tunes over scrvb NO. TF32 on in 316 of 317 smix configs (off: ftTL g g -> t t~ 10^4 s43). Not comparable point
+      by point with the flat cells (different test distribution). (2) D831 TF32 read from config.yaml on Jean Zay: every NLL
+      uuddg run (seed 42, reruns s43/s44, the 30 law-lr runs) has allow_tf32 true except ftLvbsrch16k d8 trial_1844_r1_reruns43/44
+      (false); all 10 _rerunmse false. (3) heterosc_mu_only path read: experiment.py:4978-4981 returns (mu-y)^2 per event
+      before the NLL, sigma gets no gradient; all 10 MSE configs heterosc_mu_only true, heterosc_sigma_only false, freeze_blocks
+      [], sign_loss_weight 1.0; log FA-jeanzay-897ed29b: lr 0.01152835 (the searched one), CosineAnnealingLR warmup 1600,
+      16000 iterations, MuonAdamW on 64 matrices, no freezing until the sigma stage. Under Muon (orthogonalized) and AdamW
+      (RMS-normalized) a uniform gradient scale does not change the step, so the NLL''s 1/sigma^2 acts as per-event reweighting
+      and as a larger mu-gradient against the sign BCE, not as a different lr; which of the two costs the MSE runs at 10^4
+      is not tested.'
   handoff:
     state: '2026-12-05 (written by a99f9f34f7cd84c98 from owner ad68eeafc6d32a159''s last two reports, spool 1796472145/1796473613_ad68eeafc6d32a159).
       (1) Step 37 (D831, MSE fully then sigma refit): 10 runs on Jean Zay via scripts/job_rerun_trial.sh, run dirs <best trial>_rerunmse,
