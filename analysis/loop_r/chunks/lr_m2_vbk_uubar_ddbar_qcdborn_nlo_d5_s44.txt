@@ -1,0 +1,1 @@
+sweep/sweep_config_ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5.yaml lr_m2_vbk_uubar_ddbar_qcdborn_nlo_d5_s44 4576 training.lr=0.006363649893652266 training.batchsize=39 seed=44 data.diagram_skip_loop_lines=false data.target_loop_factor=true data.target_loop_factor_forward=true
