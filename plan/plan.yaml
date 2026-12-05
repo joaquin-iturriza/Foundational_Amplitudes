@@ -79041,7 +79041,7 @@ entries:
     agent: a556dda892228b4fb
     state: working
     since: '2026-12-05T02:01:13+00:00'
-    state_at: '2026-12-05T11:11:26.958000+00:00'
+    state_at: '2026-12-05T11:17:01.583000+00:00'
     context: 239294
     context_at: '2026-12-05T11:17:20+00:00'
   findings:
@@ -87394,7 +87394,7 @@ entries:
     agent: a03d9f3eeb81f50c0
     state: working
     since: '2026-12-05T10:56:57+00:00'
-    state_at: '2026-12-05T11:11:19.906000+00:00'
+    state_at: '2026-12-05T11:16:24.171000+00:00'
     context: 143626
     context_at: '2026-12-05T11:17:25+00:00'
   setup:
