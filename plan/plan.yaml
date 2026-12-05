@@ -80952,6 +80952,52 @@ entries:
       [c, 9c] per D696, lr only per D692/D696/D738, single fidelity at T = 134156; check 2: step 3 moved the measure 2-58x
       per axis (dan_on_v4.json); check 3: seed spread 0.034-0.10 per axis (dan_on_v4_seed_spread.json), 3 seeds per cell;
       check 5 searched Daniel, dancat, pID, quantum-number, llmcmp, extrap, slim, T/4, quarter in results.tex, plan and decisions.'
+  - at: '2026-12-05T02:09:32+00:00'
+    question: 'Step 10 (re-bracket the lr search of step 8, the ''own searched HPs'' of the entry question, D696 ''let''s
+      also search a little bit the lr''): where is each cell''s lr optimum at T = 134156 when the [c, 9c] window does not
+      bracket it? Both catalog_v4 cells'' best is the top start-up (lr 0.00838 next to 9c = 0.00868), loss monotone in lr,
+      so the 4-trial search can only return the edge and the catalogue comparison would be set by an lr edge. Change: the
+      same four searches (same sweeps catcase_<cell>_fullT, same DyHPO state, observations kept) extended upward to [c, 27c]
+      and from 4 to 6 trials per cell, the same extension for all four cells.'
+    prior: 'Step 8''s own start-ups (analysis/catalog_case/lr_search_read.py @c6d3c1ce2, data/lr_search_read.json; best-checkpoint
+      val_loss_no_reg, CC V100, T=134156): catalog_v4 QN lr 0.00129/0.00419/0.00838 -> -2.233/-2.388/-2.438 (FA-ccin2p3-a066b4ff,
+      9eeba12c, 4d935e31); catalog_v4 pID -> -2.227/-2.358/-2.403 (3888da0f, 0599b6ff, 35c23a84); Daniel''s pID lr 0.00129
+      -> -3.941 (82ad7785); Daniel''s other 5 start-ups not started (lxplus IDLE). Curves: every best at the last validation
+      (T), no rise at the end; lr 0.00838 v4 QN has 6 transient upward jumps of 0.05-0.11 between steps 20k and 67k, all recovered,
+      v4 pID none, Daniel''s pID at 0.00129 has 3 of 0.05-0.10 (so the jumps are not specific to high lr). results.tex (transfer
+      study, fig:ladder_transfer_all): searches whose best sat at the window''s top were extended there too (sweep/extend_sweep.py,
+      the precedent and tool). The sampler''s own check_and_extend_ranges uses a factor 3 per extension (needs 10 observations,
+      so the on-demand extend_range is used). Searched: results.tex (lr window top / edge / extended), plan show catalog_case,
+      site decisions D696 D724 D769.'
+    measure: 'Per cell, the best-checkpoint val_loss_no_reg of each trial (the DyHPO objective, run_trial result[''val_loss''])
+      against lr, read by analysis/catalog_case/lr_search_read.py with each trial''s validation curve (best step, last minus
+      best, isolated jumps > 0.05). The cell''s lr = its lowest trial over the 6. Mechanics @0ac86b7a8: sweep/gen_catalog_case.py
+      writes n_trials 6, search_space lr [c, 27c] = [0.000964, 0.0260], dyhpo.waves [3, 2, 1]; sweep/extend_sweep.py sweeps_local/catcase_<cell>_fullT
+      --param training.lr --high 0.026037807645898824 widens the stored DyHPO state (50 new candidates in [9c, 27c], observations
+      kept; dry run on a copy: range (0.000964, 0.00868) -> (0.000964, 0.0260), 50 candidates in [0.00876, 0.0257]); the driver
+      drive19 is stopped for the edit and restarted with the same command. Waves [3,2,1]: a blind guided pair both went to
+      the new top in the dry run (0.0257, 0.0218), so the last guided trial sees the other 5. Wall: 134156 steps at 0.138
+      s/step (CC V100 incl. validation, FA-ccin2p3-a066b4ff) = 5.1 h + ~0.6 h load, sigma stage, evaluation = 5.7 h per trial;
+      8 added trials = ~46 GPU-h (under 100, the lr search D696 names; JZ hours free, D769); limit --hours 8.7 as running.'
+    check: 'The start-ups already show the objective moving with lr by more than the seed spread: 0.205 (v4 QN) and 0.177
+      (v4 pID) over the window, 0.050 and 0.046 between 0.00419 and 0.00838, against the catalog_v4 seed spread of the step-3
+      read (0.034-0.099 in log10 median |log ratio|, a different quantity) and the cells'' transient curve jumps of 0.05-0.11
+      that end recovered.'
+    fixed: 'Everything of step 8''s passed design: L-GATr slim default widths (D721), encoder off (D709), batch 8192, T =
+      134156 (D710), seed 42, target R (D706), HETEROSC mean, MuonAdamW wd 0.01, eta_min 1e-8 (D697/D738), warmup 0.10, reg
+      1e-8, EMA off, inputs and memmap path as in the configs (only sweep n_trials, dyhpo.waves and the lr high bound change,
+      git diff @0ac86b7a8); same sites and memory (--mem 40G --site-mem jeanzay=60G).'
+    control: Each cell's own first 4 trials (start-ups in [c, 9c]); across cells the extension is identical, so the catalogue
+      and embedding comparisons stay each at its own searched lr.
+    seeds: 42 (the search); seeds 43, 44 at each cell's chosen lr afterwards as in step 8's design
+    outcome: 'Interior optimum (a trial above the best lr worse than the best): the best trial is the cell''s seed-42 run
+      and its lr goes to seeds 43/44. Best again at the new top 27c (loss still falling): a second factor-3 extension to [c,
+      81c] under the same rule, reported. A trial that diverges (NaN or blow-up) is a penalised observation, listed apart
+      with where it blew up, and bounds the optimum from above. Daniel''s cells read the same way; if their optimum is inside
+      [c, 9c] the 2 extra trials still run (same extension for all four, so the cells are searched alike).'
+    sources: D696 (a small lr search around 3x the law), D724 (step 6 approved), D769 (JZ GPU-h), CLAUDE.md budget rule (a
+      decision naming the work, under 100 GPU-h), extend_sweep.py factor-3 precedent (results.tex fig:ladder_transfer_all),
+      jump threshold 0.05 = a third of the smallest start-up spread
   step_why:
     8:
       feeds: 'D629: is the switch to catalog_v4 worth it'
