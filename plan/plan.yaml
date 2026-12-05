@@ -90168,8 +90168,6 @@ entries:
     '10': step 2
     '3': FA-jeanzay-9001554c FA-jeanzay-1e26017a FA-jeanzay-029f8503 FA-jeanzay-853c2632 FA-jeanzay-9c90636d FA-jeanzay-d4f5a6a2
       FA-jeanzay-5e4aad8a FA-jeanzay-2c30d354 FA-jeanzay-8d73ea1c FA-jeanzay-4ac09190 FA-jeanzay-554dd21d
-    '5': 'FA-jeanzay-6da1c9f8 (step 5''s CPU launch-path check: pass = SMOKE_EXIT 0 and an EVAL_DELTA line listing preds_test.npz;
-      then the 30-run batch, analysis/loop_r/chunks_check/m5_submit.sh jeanzay, and the per-run eval_delta jobs)'
     '12': FA-jeanzay-04681421 FA-jeanzay-0a9fc940 FA-jeanzay-20edcaf4 FA-jeanzay-23b34b53 FA-jeanzay-269fde78 FA-jeanzay-2e4c6ff4
       FA-jeanzay-332954bc FA-jeanzay-40d89403 FA-jeanzay-48797646 FA-jeanzay-4a6534fe FA-jeanzay-55157b8b FA-jeanzay-58f84cfc
       FA-jeanzay-614dbab1 FA-jeanzay-6e6a385b FA-jeanzay-709720f2 FA-jeanzay-736cabaa FA-jeanzay-750c983a FA-jeanzay-79a4c571
@@ -90199,7 +90197,6 @@ entries:
     '10': '2026-12-05T00:44:17+00:00'
     '11': '2026-12-05T09:45:59+00:00'
     '3': '2026-12-05T11:02:23+00:00'
-    '5': '2026-12-05T15:58:33+00:00'
     '12': '2026-12-05T16:14:21+00:00'
     '2': '2026-12-05T16:14:25+00:00'
   targets:
