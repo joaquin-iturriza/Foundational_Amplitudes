@@ -71893,7 +71893,6 @@ entries:
     '25': the driver detach zng123_lr_search3 (Jean Zay sync, then drive.py over the six searches; its DONE/FAIL event when
       all 48 trials end)
     '28': detach zng_collab_prelim_read
-    '31': detach zng123_lr_widen (the six Z+1g..3g searches reaching 16 trials)
     '27': 'the main session: cold reads and sending of step 28''s figures (zng_lr_search, zng_lr_curves_{lloca,slim}, prelim
       zng_collab_*)'
     '29': the repo-reviewer pass of the code backlog holding the tools/detach.py systemd-scope change
@@ -72262,7 +72261,6 @@ entries:
     '26': '2026-12-04T03:11:16+00:00'
     '27': '2026-12-04T15:40:27+00:00'
     '28': '2026-12-04T14:32:31+00:00'
-    '31': '2026-12-04T15:39:24+00:00'
     '29': '2026-12-04T15:50:03+00:00'
     '19': '2026-12-05T19:58:14+00:00'
     '21': '2026-12-05T19:58:21+00:00'
