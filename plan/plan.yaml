@@ -72436,6 +72436,12 @@ entries:
     answers_after: '2026-12-05T14:32:46+00:00'
     covers:
     - loop_transfer_uudd
+  - said_at: '2026-12-05T15:03:54.981000+00:00'
+    text: The small training sets.
+    decision: D840
+    answers_after: '2026-12-05T15:02:11+00:00'
+    covers:
+    - loop_transfer_uudd
   decisions:
   - D628
   - D736
@@ -72446,6 +72452,7 @@ entries:
   - D818
   - D820
   - D837
+  - D840
   next:
     28: 'Sign-head selection, attempt 2: cause found and fixed for later runs (130013a48: a single-process run validates through
       base _validate, whose val_loss is the training loss, magnitude NLL + sign_loss_weight x sign BCE, plus reg; experiment._validate
@@ -73007,8 +73014,10 @@ entries:
       steps) was its own reading'
     prior: 'D836 ''The searches should be in the shorter runs, so we can quickly get a result and decide''; finding 2026-12-05
       (MSE-then-sigma at the NLL-searched HPs: better at 10^2-10^3, 1.7-4.2x worse at 10^3.5-10^4)'
-    blocks_steps: &id001
+    blocks_steps:
     - 37
+    answered_at: '2026-12-05T15:03:54.981000+00:00'
+    decision: D840
   owner:
     agent: aabfa5359368f2a84
     state: working
@@ -79220,15 +79229,6 @@ entries:
       by: a2c75cb206b4fb98f
     checked_by: a072882ee05cf374e
     checked_at: '2026-12-04T11:59:42+00:00'
-  ask: 'Scope: your words of 2026-12-05 ''The searches should be in the shorter runs'' (D836): does ''shorter runs'' mean
-    fewer training steps per run, or only the small D_train (10^2, 10^2.5, 10^3) at their usual steps (2816/4576/8000)? The
-    MSE lr+batch search you approved at 14:34 waits on it.'
-  waiting_since: '2026-12-05T15:02:11+00:00'
-  searched: 'site decisions --project FA: D836''s words do not say which; the coordinator''s layout (small D_train at usual
-    steps) was its own reading'
-  ask_prior: 'D836 ''The searches should be in the shorter runs, so we can quickly get a result and decide''; finding 2026-12-05
-    (MSE-then-sigma at the NLL-searched HPs: better at 10^2-10^3, 1.7-4.2x worse at 10^3.5-10^4)'
-  blocks_steps: *id001
 - id: catalog_case
   title: our catalog_v4 against Daniel's catalog, on the extrapolations a foundation model is for
   question: 'For the extrapolations a foundation model is expected to make (to unseen processes inside the SM''s particle
