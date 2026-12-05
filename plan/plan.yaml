@@ -73028,7 +73028,7 @@ entries:
     blocks_steps: &id001 []
   owner:
     agent: a54366d6adec147ec
-    state: working
+    state: closed
     since: '2026-12-05T15:25:43.023000+00:00'
     state_at: '2026-12-05T18:08:56.557000+00:00'
     context: 270353
@@ -78896,35 +78896,28 @@ entries:
       MSE arm''s own spread there is 1.33, 0.0647-0.0859, so the 10^3 margin is within the MSE seeds'' scatter); pretrained
       within at all three (1.13 vs 1.16, 1.22 vs 1.26, 0.91 vs 1.17).'
   handoff:
-    state: '2026-12-05 ~17:30 CET (owner aabfa5359368f2a84, closing at ~300k). (1) Step 37 RELEASED by D840 (Joaquin ''The
-      small training sets.''; my plan answer also wrote a duplicate D841, only Joaquin''s words can undecide it): D837 MSE
-      lr+batch search DESIGNED (passed review after one FIX), SUBMITTED and running: drive ltu_uuddg_msesrch_drive3 (log ~/.local/share/ccorch/detached/*ltu_uuddg_msesrch_drive3.log,
-      --sites ccin2p3 jeanzay since lxplus is unverified), configs sweep/sweep_config_ltumk_shstd_{scrvb,ftLvb}msesrch_uubar_ddbarg_qcdborn_nlo_d{4,5,6}.yaml
-      @6d6c11b5c (gen_ltu_uuddg.sh --mse-search), 8 trials each, waves 3,3,2, TF32 off, target 1 h / 48 trials; step 37 waits
-      on detach ltu_uuddg_msesrch_drive3. Next on its end: eval_delta on the 6 bests (search''s first-8 best, lowest val mu-MSE),
-      LTR_SITE=jeanzay uuddg_read.py collect then read (arms scrvbmsesrch/ftLvbmsesrch added 95388444d: comparison *_s42 =
-      NLL seed-42 search best / MSE seed-42 search best against the NLL cell''s 3-seed band, *_median beside; _msesrch figures),
-      figure for Joaquin as its own report: the best MSE run against the NLL runs at each of the three D_train. (2) train_curves
-      fix: repo-reviewer''s block (msefit cut to 10^3.5/10^4) fixed 8d3a46ffd (all five D_train, one file per arm and D_train,
-      figs_uuddg/uuddg_msefit_curves_{scrvb,ftLvb}_d{4..8}); the reviewer re-checked it and PASSED; captions scratchpad caps_msefit3.json
-      (check_caption OK), handed back to the main session. (3) Step 28 (val_total selection, design passed rev 1): 192 trials
-      in 29 eval_delta jobs; Jean Zay 18 jobs COMPLETED, 131 read into data/totsel_evals.json (); CC 10 jobs done or running
-      (interactive QOS limit 4), waiting on FA-ccin2p3-837af248 -6eadc466 -a4abea8d -3e9cd4df; NOT YET SUBMITTED: list analysis/loop_transfer_uudd/data/totsel_lists/ltumk_shstd_scrvb_uubar_ddbar_qcdborn_nlo_d5@ccin2p3.txt
-      (site submit ccin2p3 FA scripts/job_eval_delta.sh --interactive --allow-stale --item loop_transfer_uudd --est-gpu-hours
-      0.1 --disk-gb 0.1 --hdr=--time=01:00:00 -- --out-dir ''$SCRATCH/zz_totsel'' --list <that file>, after a site pick).
-      Then  (CPU job on CC, call twice),  (first8 and first16 picks, rebuild check vs driver), collect test preds of differing
-      picks, outcome per the passed design.'
-    decisions: 'Joaquin''s: D831, D837 (''1. Yes''), D840 (''The small training sets.'') with D836; D829/D830 TF32 off. Mine:
-      drive without lxplus (unverified by site pick, sync core-dumps); MSE search identical to the *srch twins except heterosc_mu_only/heterosc_select
-      mu_mse/allow_tf32 false (feature rule: same sweep, best against best); step 28 covers all 16 trials of the widened V/B
-      searches per the reviewer; 3 lxplus-only step-28 trials copied to CC (E18569)'
-    ruled_out: none new
-    running: detach ltu_uuddg_msesrch_drive3 (48 MSE trials on Jean Zay); CC eval_delta FA-ccin2p3-837af248 -6eadc466 -a4abea8d
-      -3e9cd4df
-    files: sweep/gen_ltu_uuddg.sh, analysis/loop_transfer_uudd/uuddg_read.py, analysis/loop_transfer_uudd/transfer_read.py
-      (totsel lists/evals/report), analysis/loop_transfer_uudd/train_curves.py, analysis/loop_transfer_uudd/data/totsel_lists/,
-      analysis/loop_transfer_uudd/data/totsel_evals.json
-    written: '2026-12-05T15:24:37+00:00'
+    state: '2026-12-05 ~19:40 CET (owner a54366d6adec147ec, closing at ~280k). Nothing running and no next step (`plan leave-check
+      loop_transfer_uudd`). The D837/D840 MSE search for u u~ -> d d~ g is written up in docs/results.tex sec:uuddg-mse (5275479ff;
+      claims from `python3 analysis/loop_transfer_uudd/uuddg_read.py claims` @db03176e3; notes-editor PASS, watermark 323be7306):
+      scratch MSE better beyond the NLL cell''s seed band at 10^2 (1.53 vs 1.35) and 10^2.5 (2.41 vs 1.19), beyond by the
+      rule at 10^3 (1.13 vs 1.025) but inside the MSE seeds'' spread; fine-tuned within at all three; D831 unsearched MSE
+      reruns at 10^3.5/10^4 worse (NLL/MSE 0.24-0.57). The question of extending the MSE search to 10^3.5 and 10^4 is with
+      Joaquin, recorded by the main session (not checked by me in site decisions); on yes: design that search (16000 steps,
+      generator sweep/gen_ltu_uuddg.sh --mse-search, not checked whether it takes d7/d8) and add it to sec:uuddg-mse. Step
+      28 (val_total selection) done, no change (transfer_read.py totsel report @9da9ed971, data/totsel_report.json). Figures
+      analysis/loop_transfer_uudd/figs_uuddg/uuddg_msesrch_* drawn @fbb6d8b91; captions in the session scratchpad caps_msesrch_comp.json
+      (not durable). Open figure issue: the msesrch delta histograms'' log axis ends ~1e5 with peaks ~1e3 (legend over it,
+      plot.py legend_panel=left @238f667a0); delta_d4 sent, delta_d6 handed back with the 3-seed set; no legend placement
+      found in scratch renders that keeps the 5-row legend clear with the counts axis just above the data at the fixed figure
+      size.'
+    decisions: 'Joaquin''s: D837, D840, D831, D829/D830. Mine: MSE seed reruns 43/44 (coordinator, inside D837/D840); band
+      = the NLL cell''s 3-seed max/min (D837 design, uuddg_read.py @5a5a71154); step-28 pre-sigma val_total reconstruction
+      (exact since the sigma stage zeroes the sign row''s grads, experiment.py:1827-1831).'
+    ruled_out: val_total selection for the u u~ -> d d~ sign-head searches
+    running: none
+    files: docs/results.tex sec:uuddg-mse, analysis/loop_transfer_uudd/uuddg_read.py (read, claims), analysis/loop_transfer_uudd/transfer_read.py
+      (totsel), tools/plot.py, analysis/loop_transfer_uudd/data/uuddg_read.json
+    written: '2026-12-05T18:16:51+00:00'
   step_waits_at:
     '5': '2026-12-03T01:16:15+00:00'
     '6': '2026-12-03T06:06:55+00:00'
