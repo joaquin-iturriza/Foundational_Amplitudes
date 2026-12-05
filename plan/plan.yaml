@@ -78899,6 +78899,14 @@ entries:
       curves for spikes at high lr; when the other cells also sit at the top edge, design an extension of the same searches
       upward (e.g. 2-3 guided trials in [9c, 27c] per cell, same T and seed, the same extension for all four cells), design
       review, then run; the comparison uses each cell''s best at an interior optimum'
+    11: 'Interpolation against extrapolation, pIDs against quantum numbers (Joaquin 2026-12-05: ''It would be nice to have
+      a comparison for interpolation and the possible interpolations with pids and QN''): from step 6''s zero-shot reads of
+      the four cells (seeds 42-44), per probe median |log(|M|^2_pred/|M|^2_true)| sorted by what each embedding can read (analysis/catalog_case/embed_reach.py
+      @0cc76d77a: seen / both (every external id in the training) / qn_only (an unseen id whose quantum numbers lie inside
+      the trained range) / outside), with Daniel''s own interpolation relabels (D488) and his new processes apart; figure
+      per arm, log scale, interpolation and extrapolation side by side. In the b-free step-6 sets no probe is qn_only for
+      either training; the only qn_only probes are the 58 b processes of Daniel''s held-out split for his b-free training,
+      dropped by D646: asked of Joaquin.'
   done_when: null
   notes_ref: null
   match: catcase_*
@@ -81893,6 +81901,13 @@ entries:
       - 'the optimum is at the top edge in the cells: extend all four searches upward under a reviewed design'
       - 'the other cells peak inside the window and the v4_qn curves at 0.00838 spike: keep the window, the edge best is the
         seed-42 run'
+    11:
+      feeds: 'D364/D629: whether quantum numbers interpolate where pIDs cannot, and how both embeddings compare on interpolation
+        vs extrapolation on each catalogue'
+      if:
+      - 'qn_only probes allowed (b held-out of Daniel''s): read them with both QN cells and report the pID cells as unable
+        to read them'
+      - 'not allowed: the figure carries interpolation (both) and extrapolation per arm only'
   step_waits:
     '9': detach catcase_lr_fullT_drive20 placing a trial on Jean Zay (log ~/.local/share/ccorch/detached/20261205-031443_catcase_lr_fullT_drive20.log)
     '8': FA-lxplus-1259288c FA-lxplus-3825eb3c FA-lxplus-821973a3 FA-lxplus-16f907b4 FA-lxplus-94871563 FA-lxplus-9f970192
