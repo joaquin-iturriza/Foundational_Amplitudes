@@ -88194,15 +88194,6 @@ entries:
     10: 'Catalog extension (D828): once step 2''s matched test reads K better, train V/B/K (terms per process, switched soft,
       forward, colour-correlated Borns from step 8, threshold inputs where step 5''s read shows structure) on the catalog''s
       one-loop pools against plain V/B at the catalog''s HPs; designed after step 2''s read'
-    12: 'Step 2 follow-up (Joaquin 2026-12-05 ''I find the 1 loop results you show strange given that for kit we saw a very
-      noticeable improvement not only at extrapolation but also in the training set''): which setup difference makes K help
-      on KIT and not on our pools. Measured so far: not the HETEROSC collapse (curves.py @89cae96d6); K shrinks the fitted
-      target''s spread to 0.40x on KIT and 0.96-1.11x on ours. Configuration test, one difference at a time from the KIT pair
-      where K helps (FA-ccin2p3-18899982 V/B, FA-ccin2p3-c44be0d9 V/(BK)): KIT pair at float32, then at 10^4 train events,
-      then with sign head and our inputs; and our d8 pairs at float64; plus the D831-style MSE-then-sigma pair only if a curve
-      read calls for it. Fold the reviewer''s FIX of ~14:00 (per-D_train time limits from logs: ~0.07 h d4, ~0.35 h d7/d8;
-      search waves 3,3,2 without --parallel) into the K-arm search / step-5 design that follows. Design, review, submit within
-      D824/D825.'
     13: 'Step 5 NO branch (design rev 3, passed 15:52): single-fidelity DyHPO lr search for the threshold arm at each D, sweep_config_ltumk_shstd_scrvb[16k]_uubar_ddbar_qcdborn_nlo_d<k>
       plus data.loop_threshold_inputs=true, TF32 off; d4, d5, d6, d7 (16k), d8 (16k) at 16 trials in waves 3, 7, 6 (sweep/ordering.py
       wave_sizes), no --parallel, through drive.py; its best rerun at 3 seeds, best against best on W_2mt and bulk (matched.py
@@ -90205,13 +90196,6 @@ entries:
       if:
       - 'K better on the catalog: adopt it as the one-loop target'
       - 'not better: report per-process figures, keep V/B'
-    12:
-      feeds: 'D828: whether the K target''s KIT gain carries to the catalog''s one-loop pools, and why not if not'
-      if:
-      - 'KIT gain survives float32, 10^4 events and our inputs: the difference is the pools'' K content (spread ratio); K
-        is kept only for pools where it shrinks the target''s spread; step 10 gates on that ratio'
-      - 'the gain vanishes under one setting: that setting is the cause; it is carried to our pools (e.g. float64) and step
-        2 rerun under it'
     13:
       feeds: 'D821: do internal thresholds passed as inputs lower the error where they matter'
       if:
@@ -90223,9 +90207,6 @@ entries:
     '10': step 2
     '3': FA-jeanzay-9001554c FA-jeanzay-1e26017a FA-jeanzay-029f8503 FA-jeanzay-853c2632 FA-jeanzay-9c90636d FA-jeanzay-d4f5a6a2
       FA-jeanzay-5e4aad8a FA-jeanzay-2c30d354 FA-jeanzay-8d73ea1c FA-jeanzay-4ac09190 FA-jeanzay-554dd21d
-    '12': FA-ccin2p3-9a0ffb0c FA-ccin2p3-741a32bb FA-ccin2p3-e6d251de (eval_delta of the 18 float64 lr_m2d runs, copied to
-      CC; then copy their zz_delta outputs back to Jean Zay for curves.py, and read matched.py collect/read --step 2d with
-      LTR_SITE=ccin2p3)
     '2': 'step 12''s float64 pairs (branch d: a K gain at float64 reruns step 2 at float64); the K-arm lr search itself held
       by D838 (''You just said you were actively changing K, so what sense does it make to decide now to drop it or search.'')'
     '13': 'the next owner of loop_r (owner ae82e6b56c7921f7b closed at ~225k with its hand-off, 2026-12-05 ~20:45 CET); ready
