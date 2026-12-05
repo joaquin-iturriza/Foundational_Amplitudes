@@ -7,7 +7,7 @@ loop_transfer_uudd train_curves.py uuddg-collapse).
     python analysis/loop_r/curves.py collect [--step 2]   # Jean Zay login read: data/curves_step2.json
     python analysis/loop_r/curves.py read [--step 2]      # per run best_step/T, kept/min mu-MSE, train/test med|ln|
     python analysis/loop_r/curves.py plot [--step 2] [--k 8]   # figs/m2_curves_d<k>, figs/m2_beststep
-    python analysis/loop_r/curves.py kittrain             # KIT step-12 runs' train-set error (CC job: call again)
+    python analysis/loop_r/curves.py kittrain             # KIT step-12 runs' train-set error (Jean Zay job: call again)
     python analysis/loop_r/curves.py spread [--step 2]    # the target's log spread with and without K (CC job: call again)
 
 Per run: the result file's val_loss_no_reg (val_curve) and validation mu-MSE (val_mse_curve, the arm's own
@@ -109,13 +109,14 @@ print("KITTRAIN " + json.dumps(out))
 '''
 
 
-def kit_train(runs_json=os.path.join(HERE, "data", "kit_step12_runs.json")):
+def kit_train(runs_json=os.path.join(HERE, "data", "kit_step12_runs.json"), site="jeanzay"):
     """median |ln(V_pred/V_true)| on the 2000 train events (the sigma stage's sigma_stage/preds_train.npz, raw_pred and
-    raw_truth) and on the run's own test split, of every KIT run in `runs_json` (CC CPU job: call again to read).
+    raw_truth) and on the run's own test split, of every KIT run in `runs_json` (CPU job on `site`, where step 12's
+    KIT runs are, the CC seed-42 pair copied there: call again to read).
     Writes data/kit_step12_train.json, prints per setting the 3-seed medians and V/(BK) over V/B."""
     from analysis.common.readers import site_python
     R = json.load(open(runs_json))["ee_tt_virt_finite"]
-    got = site_python(KITTRAIN, sorted({d for v in R.values() for d in v}), "KITTRAIN", site="ccin2p3", job=True)
+    got = site_python(KITTRAIN, sorted({d for v in R.values() for d in v}), "KITTRAIN", site=site, job=True)
     json.dump({"src": "analysis/loop_r/curves.py kittrain", "runs": got}, open(os.path.join(HERE, "data", "kit_step12_train.json"), "w"), indent=0)
     for key in sorted({k.rsplit("_", 1)[0] for k in R}):
         m = {a: [got[d]["train_med_abs_ln"] for d in R[f"{key}_{a}"] if got.get(d)] for a in ARMS}

@@ -220,11 +220,11 @@ SPREAD_RUNS = {"ee_uug_me2": {**{f"d539u {a}": ["runs/" + r for r in v] for a, v
 SPREAD_OUT = os.path.join(DATA, "kit_zoom_spread.json")
 
 
-def collect(runs=None, out=OUT, marker="KITZOOM", site="ccin2p3", bulk_first=0):
+def collect(runs=None, out=OUT, marker="KITZOOM", site="ccin2p3", bulk_first=0, job=None):
     from analysis.common.readers import site_python
     import shlex
     args = [shlex.quote(json.dumps(x)) for x in (runs or RUNS, FAMS, BULKV)] + [str(SQRTS_MAX), str(int(bulk_first))]
-    d = site_python(SITE, args, marker, site=site, timeout=3000)
+    d = site_python(SITE, args, marker, site=site, timeout=3000, job=job)
     json.dump(d, open(out, "w"))
     print(f"-> {out}")
 
@@ -732,6 +732,8 @@ def main():   # dup-ok: argparse collect/plot boilerplate, every kit tool has it
     c.add_argument("--site", default="ccin2p3", help="where the runs are (lxplus-trained runs read there)")
     c.add_argument("--bulk-first", type=int, default=0, help="read the bulk on the first N bulk_test events only (a "
                    "run set with __valtest runs, whose validation is bulk_test's last 1e5: N = 100000); N < 0 the last -N; 0 all")
+    c.add_argument("--job", action="store_true", help="read as a CPU job on any Slurm site (call again to read), not "
+                   "on its login node (CC always runs as a job)")
     sub.add_parser("stability")
     sub.add_parser("summary")
     sub.add_parser("spread").add_argument("--key", default="lnmed", choices=["lnmed", "mse"])
@@ -745,7 +747,7 @@ def main():   # dup-ok: argparse collect/plot boilerplate, every kit tool has it
     a = ap.parse_args()
     if a.cmd == "collect":
         assert not a.runs or a.out != OUT, "collect --runs needs its own --out (kit_zoom.json is RUNS' read)"
-        return collect(json.load(open(a.runs)) if a.runs else None, a.out, site=a.site, bulk_first=a.bulk_first)
+        return collect(json.load(open(a.runs)) if a.runs else None, a.out, site=a.site, bulk_first=a.bulk_first, job=a.job or None)
     if a.cmd == "versus":
         arms = []
         for x in a.arm:
