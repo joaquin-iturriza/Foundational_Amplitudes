@@ -87358,6 +87358,19 @@ entries:
     sources: '1e-10 (Born) <- measured on CC: |m2/B - 1| at most 8.1e-15 over 9 entries x 200 rows (ccj_824330f36873), four
       orders of room; 1e-10 (conservation, Casimir), 1e-12, 1e-9 <- measured noise: the same quantities are 1e-16 to 5.2e-14
       locally and on CC (same job), two to four orders of room'
+    passed_at: '2026-12-05T01:10:46+00:00'
+    reviewer: 'Checked the step-8 design at c63237d6f (CPU only, deterministic, 142 entries / 346 pools / 3.86M rows from
+      inv.json; I listed CC''s top one-loop pools: only 2->2 t t~, so the top-pair exclusion drops nothing). Check 2: tests/test_colour_born.py
+      re-run locally, 4 pass: closed forms 6.7e-16 and 1.1e-15, g g -> g g g conservation 3.5e-14. The CC CPU job ccj_824330f36873
+      CC_BORN lines, read in the owner''s transcript: |m2/B - 1| at most 8.104e-15 over 8 Born-checked entries (incl. 0.0
+      for u d~ -> t b~, 8.1e-15 for u d -> d u Z), so BORN_TOL 1e-10 is sourced. Check 3: deterministic, no seeds. Timing:
+      CC sec_per_event 0.9 ms to 40 ms; g g -> g g g has 2000 rows (inv.json); the critical path is u u~ -> d d~ g, 120k rows
+      at 16 ms = 0.53 h against a 0.6 h target and --time 2 h. Disk: 0.8 GB against 95 GB free on /sps/lpnhe (df read 2026-12-05).
+      The no-branch withdraws every sidecar on a systematic Born failure. Before submission, fix one thing: the job_cc_born.sh
+      header still says ''largest single entry (60k rows ...) 0.27 h: 0.4 h per job'', where the design says 120k rows, 0.53
+      h, 0.6 h. Check 5: searched results.tex, plan.yaml and site decisions for colour-correlated, color-correlated, colour-linked,
+      sborn_sf, cc_born, JAMP, remainder label and I-operator: only the 2026-11-04 two-loop question, which the prior now
+      names.'
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
