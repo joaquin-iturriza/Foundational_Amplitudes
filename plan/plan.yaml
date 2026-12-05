@@ -87144,6 +87144,45 @@ entries:
       is >= 0.988 inside x_g < 0.1, so the soft bar is close to automatic and the x_g spread bar decides. ''Largest passing
       x0'' is a reading of Joaquin''s words; the step-3 matched test is where it gets tested. Check 5: searched the plan''s
       dead ends (x0 = 0.1, 7429a9f1e) and results.tex and the decisions for soft_x0 and switched: no earlier scan.'
+  - at: '2026-12-05T00:56:00+00:00'
+    question: 'Launch-path check of data.loop_threshold_inputs (D821 ''they could be passed as inputs where they matter? Like
+      we do the offshellness?''; D828 approves internal-threshold inputs where V/B shows structure at 2m): does a run with
+      the switch on compose its config, load the four 2->2 one-loop pools of the study (u u~ -> d d~, Z g, Z Z, t t~), place
+      the top-pair loop cuts from their loop-diagram sidecars on the CC checkout, build the model with the extra order column,
+      and take a forward and backward pass on a few events? Code: branch loopthr (commits 532080938, 01c8f4605), merged into
+      trunk after the repo-reviewer passes, before this job.'
+    prior: 'Truth read of V/B at sqrt(s_hat) = 2 m_t (analysis/loop_r/data/limits.json @7429a9f1e, figure analysis/loop_r/figs/threshold.png):
+      a square-root cusp on u u~ -> d d~ (B = 3.17, top bubble in the s-channel gluon) and on u u~ -> Z g (B = -1.69 +- 0.33,
+      the quark triangle g* -> Z g), d d~ g unresolved. Searched docs/results.tex (''internal threshold'', ''threshold input'',
+      ''loop_threshold''), plan show loop_r, site decisions (D821, D828), the code (grep in_loop, loop_threshold): no earlier
+      threshold input. The off-shellness slot (experiment.py _setup_offshell_masks) is the convention reused; its CPU checks
+      are the precedent for this kind of job (scripts/job_config_smoke_cpu.sh).'
+    measure: 'Exit code 0 of scripts/job_config_smoke_cpu.sh (2 training steps through validation, HETEROSC sigma stage and
+      plots at 2000 events per pool); the log line ''loop_threshold_inputs: <pool>: cuts (pair, slots, sqrt threshold GeV)
+      ...'' per pool, and ''loop_threshold_inputs ON: 1 order column(s)''.'
+    check: 'Unit tests tests/test_loop_threshold.py (5 pass at 532080938): on hand-built loop graphs the top bubble in the
+      s-channel gluon gives one cut {1,2}|{3,4} at sqrt threshold 2 m_t, the top triangle g* -> Z g gives the three cuts s,
+      m_Z^2 and 0, a massless box gives none, a massless-b override removes the b pair; on synthetic 2 -> 2 events the column
+      equals s - 4 m_t^2 (and 1 - 4 m_t^2/s under dimensionless_inputs) when the pool''s sqrt(s) range straddles 2 m_t and
+      stays 0 when it does not. On CC the four sidecars exist with loop diagrams (site run read: uubar_ddbar_qcdborn_nlo 11
+      loop diagrams with loop pdgs incl. 6; uubar_Zg_nlo 19, incl. 6; uubar_ZZ_nlo 8, loop pdgs 2 and 21 only; uubar_ttbar_qcdborn_nlo
+      11, incl. 6).'
+    fixed: The V/B scratch setup of the loop-transfer searches, sweep/sweep_config_ltumk_shstd_scrvbsrch_uubar_ddbarg_qcdborn_nlo_d4.yaml
+      fixed_params (lgatr_slim 8 blocks, HETEROSC, sign head, offshell_per_event, target_over_born), with data.processes_file=recipes/loop_r_threshold_check.yaml
+      (the four pools at their stored windows, plain pools as limits.py reads them), data.loop_threshold_inputs=true, data.loop_threshold_pairs=[[6,6]];
+      smoke sizes from the script (2000 events per pool, batch 64, 2 steps).
+    control: 'None needed for a launch-path check (no comparison is read); the expected cuts are the control: d d~ and Z g
+      keep the s-channel top-pair cut (2 m_t = 345 GeV inside 25-1000 and 96-1000 GeV), Z Z has no massive loop line, t t~
+      has its s-channel top bubble below its window (sqrt(s) >= 345.00000001725 > 2 x 172.49996) and its t-g cuts fixed at
+      m_t^2, so none kept.'
+    seeds: seed 42 (the config's), one job
+    outcome: 'YES: exit 0 and the per-pool log lines match the expected cuts above (d d~ and Z g one top-pair cut each on
+      the final pair, Z Z and t t~ none), and the network reads one more order column; then the switch goes to the matched
+      test design. NO: a crash or a cut list that differs; the log is read, the cause fixed in the code (a repair inside D828''s
+      approval) and the check rerun.'
+    sources: D821 and D828 (Joaquin's words, site decisions); the truth read limits.json @7429a9f1e for which pairs matter
+      ([[6,6]]); CLAUDE.md Clusters and jobs (a launch-path change is checked by one CPU job through config composition, model
+      build and a forward and backward pass); the pool windows from analysis/loop_r/limits.py POOLS.
   step_why:
     2:
       feeds: 'D805: does dividing the universal loop structure out of V/B beat plain V/B, bulk and limits'
