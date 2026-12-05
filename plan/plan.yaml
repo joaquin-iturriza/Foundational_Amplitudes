@@ -88194,12 +88194,6 @@ entries:
       in the bulk and per sqrt(s_hat) region (x_g = 1 - m_Z^2/s_hat on Z g). Design, review, CPU launch-path check, submit.
       References: Catani hep-ph/9802439; Catani-Seymour hep-ph/9605323; Catani-Grazzini hep-ph/0007142; Kosower hep-ph/9901201;
       Bern-Del Duca-Kilgore-Schmidt hep-ph/9903516; Catani-Dittmaier-Trocsanyi hep-ph/0011222; Mitov-Moch hep-ph/0612149'
-    5: 'Internal thresholds as inputs (D821: ''The internal thresholds may not be easily divided out, but they could be passed
-      as inputs where they matter? Like we do the offshellness?''): truth read of V/B at sqrt(s_prop) = 2 m_t (top loop in
-      a Born gluon propagator) on u u~ -> d d~, d d~ g, Z g in the same CPU job as steps 3-4 (limits.py _thresholds); if present,
-      propose data.loop_threshold_inputs: per process from the MadGraph loop-diagram sidecar (tools/dump_diagrams.py draws
-      loop diagrams, in_loop edges), every two-edge cut''s (leg mask, (m_a+m_b)^2), fed per event as s_cut - (m_a+m_b)^2 in
-      the offshellness slot (experiment.py _setup_offshell_masks, data.offshell_per_event)'
     9: 'Transfer study on the new target (D828): one-loop 2->2 pretraining then u u~ -> d d~ g fine-tune against scratch at
       each D_train, target (V/B)/K, after loop_transfer_uudd''s optimisation (D820) gives the HPs'
     10: 'Catalog extension (D828): once step 2''s matched test reads K better, train V/B/K (terms per process, switched soft,
@@ -90201,11 +90195,6 @@ entries:
       if:
       - 'the switched arm beats the double-log factor in the soft bins without losing elsewhere: adopt it'
       - 'no gain: keep the double-log factor'
-    5:
-      feeds: 'D821: whether internal thresholds need an input'
-      if:
-      - 'B beyond 3 std at 2 m_t: implement the input, matched test against V/B'
-      - 'no structure: no threshold input for these pools'
     9:
       feeds: 'D828: does the factor help one-loop transfer'
       if:
@@ -90238,11 +90227,6 @@ entries:
       (copy the 18 lr_m2d runs where the pick puts the evals, 3 eval_delta jobs); the KIT ladder is read (finding ~19:20)'
     '2': 'step 12''s float64 pairs (branch d: a K gain at float64 reruns step 2 at float64); the K-arm lr search itself held
       by D838 (''You just said you were actively changing K, so what sense does it make to decide now to drop it or search.'')'
-    '5': 'FA-jeanzay-1baaca56 FA-jeanzay-2bb98f9e FA-jeanzay-800d3aee FA-jeanzay-178f101a FA-jeanzay-6fa3e48f FA-jeanzay-10cc47ae
-      FA-jeanzay-4c572097 FA-jeanzay-5a23f9fb FA-jeanzay-3bbe86d3 FA-jeanzay-7ad5511c FA-jeanzay-41cb7453 FA-jeanzay-9705d135
-      FA-jeanzay-437d460b FA-jeanzay-ced21ab2 FA-jeanzay-2b944fd2 FA-jeanzay-5fa5f3e5 FA-jeanzay-461ce95c FA-jeanzay-ebe73ff1
-      FA-jeanzay-f5276ad1 FA-jeanzay-c7a89a59 FA-jeanzay-767d9804 FA-jeanzay-1baadacb FA-jeanzay-d39a0f4f FA-jeanzay-d9f9abe0
-      FA-jeanzay-94f402cd FA-jeanzay-a367e381 FA-jeanzay-0d3dee9f FA-jeanzay-79b7d0c2 FA-jeanzay-5a30fd15 FA-jeanzay-368c64f4 '
   step_waits_at:
     '1': '2026-12-04T20:29:05+00:00'
     '4': '2026-12-05T00:35:05+00:00'
